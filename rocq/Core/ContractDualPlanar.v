@@ -17,6 +17,9 @@
            of its entries;
      σ  := pcq on Θ′, moved to the positions of Γ₀ and along keep to those of Δ;
      Δ* := the entry σ(e) of D(Δ) at e, renamed by σ⁻¹;   A* := D(A) renamed.
+   A pattern whose type has no cells under it is read by no order; its image is the
+   coherence at the mapped index. A pattern with only coherence heads that is a pasting
+   context has the image of Core/ContractDual.v.
    This is the image of a raw CaTT coherence (DualCoh.v, coh_dual) for a context
    read through the tree. The term is a coherence over Δ* whose arguments are the
    variables of D(Δ), so it is a term over D(Δ), as an image must be.
@@ -67,10 +70,11 @@ Definition lift_perm (keep : Sub K) (p : nat -> nat) (x : nat) : nat :=
 Definition plain_dual_planar (ix0 ix : Data K) : Tm K :=
   match ix0, ix with
   | d_ctx D _ (d_ty _ (d_ctx G0 _ (d_ty A0 (d_sub keep _)))), d_ctx D' _ (d_ty A' _) =>
-      if mixed_ctx rule_ same G0 then plain_dual rule_ T ix0 ix
-      else let '(sg, tau) := perms G0 A0 in
+      if mixed_ctx rule_ same G0 && is_pasting G0 then plain_dual rule_ T ix0 ix
+      else if Generic.wcell A0 then let '(sg, tau) := perms G0 A0 in
         let sD := lift_perm keep sg in let tD := lift_perm keep tau in let n := len D' in
         coh_ rule_ (re_ctx D' sD tD) (subst_ty A' (renaming tD n)) (renaming sD n)
+      else former (rule_ plain_name) ix (ids (len D'))
   | _, _ => plain_dual rule_ T ix0 ix end.
 Definition planar_image (k : K) (ix0 ix : Data K) : option (nat * Tm K) := match name_of k with
   | Some plain_name => Some (len (arity_of ix), plain_dual_planar ix0 ix)

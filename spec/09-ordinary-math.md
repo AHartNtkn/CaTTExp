@@ -6,7 +6,7 @@ The aim of the system is that for any ordinary structure one can build an object
 
 There are two sources.
 - **First and last structures** (§9.3). A *signature* is a list of operations and cells on a variable object. One rule gives its first structure, the one with a map to every other structure, and its last one, the one with a map from every other. Limits, function objects, streams and the groupoid core are last structures. Colimits, free objects, ℕ, truncations and higher inductive objects are first structures. The notation is ∀Δ for the last structure and μΔ for the first one, as in chapter 6.
-- **Descent** (§9.2). A family of ω-categories over a glued object is the same as families over the pieces that agree on the overlap. This does not follow from the first rule.
+- **Descent** (§9.2). A family of ω-categories over a glued object is the same as families over the pieces that agree on the overlap. This is the same rule, applied to families in place of an object. It does not follow from the rule for objects.
 
 The other assumptions are about single objects and maps: (img) and (fill) in chapter 6, §6.8, and (prod) in chapter 8, §8.0. Some results below use them too.
 
@@ -101,11 +101,11 @@ An arrow a : u → v of E is **cocartesian** if every arrow m out of u whose ima
 
 ### Descent
 
-**(effective)** (sheet §7). *Families over the pieces of a glued base, with a map between them over the overlap, glue to a family over the base whose restrictions are the given ones.* There are two cases.
-- **≡.** The base is a pushout B ⊔_A C. Given are fibrations E_B over B and E_C over C, and an equivalence h over A between their restrictions. The glued family is the pushout of the total objects along h.
-- **→.** The base is the cylinder A ⊗ ⟦D¹⟧. Given are fibrations E₀ and E₁ over A, and any map h : E₀ → E₁ over A. The glued family is (A ⊗ ⟦D¹⟧) ×_A E₀, which is E₀ pulled back to the cylinder, with E₁ attached at the end 1 along h.
+**The rule** (sheet §§6, 7). *Families over the pieces of a glued base, with a map between them over the overlap, glue to a family over the base whose restrictions are the given ones.* This is the rule (lift) for first structures (§9.3): a glued base is a first structure, and the given families are a structure of its signature on ⋆. A family over B is written B → ⋆ there. Every case comes from two.
+- **≡.** The base is a pushout B ⊔_A C. Given are fibrations E_B over B and E_C over C, and an equivalence h over A between their restrictions.
+- **→.** The base is the cylinder A ⊗ ⟦D¹⟧. Given are fibrations E₀ and E₁ over A, and any map h : E₀ → E₁ over A.
 
-The rule says that the glued map is a fibration, and that the maps from the given families into its restrictions are invertible.
+The rule gives a fibration over the base, equivalences between its restrictions and the given families, and the statement that its transport along the gluing cell is h.
 
 The rule holds for both sides. For the mirror kind of family the cylinder is ⟦D¹⟧ ⊗ A.
 
@@ -113,12 +113,13 @@ The rule holds for both sides. For the mirror kind of family the cylinder is ⟦
 
 *Example, ≡.* The circle S¹ is a point with a loop, and it is a pushout of points. So an automorphism of an object F gives a family over S¹ with fibre F, and transport around the loop is the automorphism. For F = ℤ and the successor, one gets that the loops of the circle are the integers.
 
-*Why it is assumed.* It does not follow from first and last structures. These also exist in the category of sets, where the circle is a point and has no loops but the identity. There the family above has no place.
+*Why it is assumed.* It does not follow from first and last structures on objects. These also exist in the category of sets, where the circle is a point and has no loops but the identity. There the family above has no place.
 
 *Why there are two cases.* Neither follows from the other. With ≡ one can glue only along equivalences, and a family over ⟦D¹⟧ is given by any map.
 
 **What is derived.**
-- **(universal).** Every fibration over a glued base is glued from its restrictions. So (effective) and (universal) together say that families over the glued base *are* gluing data.
+- **(universal).** Every fibration over a glued base is glued from its restrictions.
+- **(effective).** The total object of the glued family is glued from the given ones. For ≡ it is the pushout of E_B and E_C along h. For → it is (A ⊗ ⟦D¹⟧) ×_A E₀, which is E₀ pulled back to the cylinder, with E₁ attached at the end 1 along h. This and the rule are equivalent (`notes/structures-over-a-base.md` §7). (effective) and (universal) together say that families over the glued base *are* gluing data.
 - **(effective⁻).** The same for cartesian fibrations.
 - **(DESC)** and **(DESC-maps).** These are the forms used in practice. The base is glued from B and C along a cell of type → or ≡ between two maps from A. Fibrations over it correspond to fibrations over B and C with a map over A, and maps of fibrations correspond to compatible pairs of maps.
 - **Other bases.** A finite colimit is reached by attaching one cell at a time, so a family over it is given by families over the pieces, and maps for the cells of the index.
@@ -158,9 +159,10 @@ streams      (X;  hd : X → A;  tl : X → X)                     last
 
 *Why these conditions are right.* For a first structure to exist, one has to be able to form limits of structures, and for a last structure, colimits. An entry e : S(X) → X on each X_i gives one on lim X_i, by restricting along S. An entry e : (K, X ▸ F(X)) on each X_i gives one on colim X_i, since ⊗ with a fixed K preserves colimits.
 
-**Extending a carrier.** A last entry may also start from X.N. Here N → P is any map over Γ, and X → P an earlier entry. A point of X.N is a point x of X, a point of N, and an arrow of P between their images. The arrow may go from N to X, written N ↓ X, or from X to N, written X ↓ N. As a cell between maps out of the carrier it may stand in either gap.
+**Extending a carrier.** A last entry may also start from X.N. Here N → P is any map over Γ, and X → P is an earlier entry, or is made from one. A point of X.N is a point x of X, a point of N, and an arrow of P between their images. The arrow may go from N to X, written N ↓ X, or from X to N, written X ↓ N. As a cell between maps out of the carrier it may stand in either gap.
 - *Examples.* For P a point this is A × X. For P a groupoid it is the pullback N ×_P X, since every arrow of P is invertible.
 - *Families.* Let N → P be a fibration. A map out of N ×_P X is the same as a map out of N ↓ X that inverts the lifts of N. So entries with source N ×_P X may be used as well (sheet §11, (ext)). They give functions between the members of a family.
+- *Over ⋆.* P may be ⋆ (see "Carriers over a base"). For a family El over X, a point of ⊤ ↓ X is a point x of X with a point of El_x.
 - *Other maps.* For a map N → P that is not a fibration, a source N ×_P X is refused. *Why:* the arrow 0 → 2 of [2] is a composite, and pulling back along {0 < 2} → [2] destroys the point 1 at which it is composed. So this pullback does not preserve colimits, and the last structure does not exist. In N ↓ X nothing is destroyed, because the arrow of P is part of the point.
 
 **Sources that are tensors.** In a last signature, a map or cell out of K ⊗ X ⊗ K′, with K and K′ over Γ, is notation for the entry from the list (K, X, K′), and the condition is applied to that entry. *Example:* the last cell of Core(Y), between maps X ⊗ I → X ⊗ I.
@@ -173,9 +175,17 @@ streams      (X;  hd : X → A;  tl : X → X)                     last
 
 The conditions are checked by reading the syntax. *Why there is no exact condition:* whether an arbitrary context has a first structure is undecidable. For example, for a finitely presented group G with classifying object BG, the context with one entry ⊤ → BG has a first structure iff G is trivial, and that is undecidable (Adian–Rabin).
 
-**Carriers over an object.** Consider (X; z : ⊤ → X; p : X → A), with A of two elements. A map of structures preserves p(z), so there is no first structure. The entry p does not end in a carrier. The remedy is to say in advance what p(z) is. So a carrier may be declared *over* an object B, which gives p : X → B, and then each entry that ends in X says what it lies over. In the example one writes X over A, and z over a chosen element a. This stands for the entry z with a cell z ; p ≡ a, and maps of structures preserve it like any other entry.
+**Carriers over a base.** Consider (X; z : ⊤ → X; p : X → A), with A of two elements. A map of structures preserves p(z), so there is no first structure. The entry p does not end in a carrier. The remedy is to say in advance what p(z) is. So a carrier may be declared *over* an object B, which gives p : X → B, and then each entry that ends in X says what it lies over. In the example one writes X over A, and z over a chosen element a. This stands for the entry z with a cell z ; p ≡ a, and maps of structures preserve it like any other entry.
 
 *Example.* Families that are defined by recursion are of this form: the vectors over B are X over ℕ, with an operation over 0 and one over the successor.
+
+*Over ⋆.* The base may also be ⋆. Then X comes with a family El over it, and each entry that ends in X says which object, or family, it stands for. So the points of X are names of objects.
+
+*Example.* (X over ⋆; b : ⊤ → X over ℕ; s : Core(X) → X over a ↦ (El_a → El_a)) names the objects ℕ, ℕ → ℕ, and so on. The source of s is the core, since El_a → El_a is not covariant in a.
+
+*What may be named.* The value over which an entry is declared has one of two forms: a family that is given or is El, at a term; or a first or last structure that depends on points of a core, built from objects over Γ and from values of these two forms (sheet §8). *Why not X itself:* a map of structures h : X → X′ preserves El, so it preserves everything built from El. It does not preserve X, so an entry over "constantly X" could not be preserved.
+
+**Universes.** An object X over ⋆ is full if every map El_a → El_b is given by an arrow a → b of X, essentially uniquely (chapter 6, §6.8, with ⋆ in place of L). A *universe* is the first full X over ⋆ with a chosen list of entries, for example one that names ℕ, one that names function objects and one that names sums of families. Its points stand for objects, and its arrows are the maps between them. No rule is about universes, and there are no levels: a universe that contains U is declared by a longer list, with an entry over U. The proofs are in `notes/structures-over-the-sort.md`.
 
 **What is not an entry.** There is no entry S ≡ T between objects: with X ≡ A and X ≡ B it would give A ≡ B.
 
@@ -194,7 +204,7 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 ### The rule
 
 - **(form)** gives the object and its structure υ. For a first signature it is written μΔ, with structure η, and it is called the **initial model**. For a last one it is ∀Δ, with structure π.
-- **(lift)** gives, for a structure σ on A, a morphism [σ]: from υ to σ, or from σ to υ. It is written rec_σ and Λσ in the two cases.
+- **(lift)** gives, for a structure σ on A, a morphism [σ]: from υ to σ, or from σ to υ. It is written rec_σ and Λσ in the two cases. If all sources of a first signature are over Γ, then A may be ⋆: each operation gets a family and each cell a map of families, and [σ] is a family over μΔ. This is descent (§9.2).
 - **(unit)** says: *to give a cell for every morphism between a structure τ and υ, give it for the lift.* So let C be a type that depends on a morphism h, from υ to τ or from τ to υ. From p : C[[τ]] one gets p⦃h⦄ : C, for all h.
 - **(unit-β)** says that p⦃[τ]⦄ ≡ p.
 - **(nat)** says: *to give a cell for every morphism h out of σ, give it for the identity of σ.* So let C be a type that depends on a structure τ and a morphism h : σ → τ. From p : C[σ, 1_σ] one gets p⟨h⟩ : C, for all τ and h.
@@ -204,7 +214,7 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 
 *(unit)* is contraction as well: h is contracted to [τ], with τ fixed. *Why it is not stated as* [υ] ≡ 1_υ: this would be a cell between two morphisms. At a carrier it is a cell between two maps. At another entry e, the cells [υ]_e and (1_υ)_e have different ends, so one would first have to say how to move one of them. With (unit) in the form above nothing has to be defined. It gives [υ]_e⦃1_υ⦄ ≡ (1_υ)_e, and this is the wanted statement.
 
-*The condition on C in (nat).* An invertible cell can be contracted in any type. A morphism has a direction, so C has to be covariant in τ: the sources of C are objects over Γ, and its target is a covariant expression in the carriers of τ, in the sense of "Sources and targets" above. *What goes wrong otherwise:* for the type of maps B → A, where h : A → B, the identity of A would give a map back for every h. The condition is checked on the syntax of C, which is written in the term.
+*The condition on C in (nat).* An invertible cell can be contracted in any type. A morphism has a direction, so C has to be covariant in τ: the sources of C are objects over Γ, and its target is a covariant expression in the carriers of τ, in the sense of "Sources and targets" above. C may also be a type w ≡ w′ between two values that an entry over ⋆ may have, since a morphism preserves these. *What goes wrong otherwise:* for the type of maps B → A, where h : A → B, the identity of A would give a map back for every h. The condition is checked on the syntax of C, which is written in the term.
 
 *What the two rules are for.*
 - *Every term is natural.* Let c : S → T be a term over the entries of Δ. Then c[σ] ; T(h) ≡ S(h) ; c[τ] for every morphism h, since this holds at the identity. Here c may contain opaque definitions (chapter 1, §1.6). So a library can hide the body of a definition, and its users can still use that it is natural.

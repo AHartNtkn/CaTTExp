@@ -91,13 +91,13 @@ Let cW := cod_ W j. Let ym := mp W H y. Let V := dom cW.
 Definition y1 := tm (cmp (cmp ym gi) g_).
 Definition l1 := tm (cmp cW (cmp ym gi)).
 Definition st1 := [W; y1; j; l1; pf (assoc cW (cmp ym gi) g_)].
-Definition u_ := path (assoc ym gi g_) [pre_ ym mu_; Equations.one_r m_rule ym].
+Definition u_ := path (assoc ym gi g_) [pre_ ym mu_; EquationCells.one_r m_rule ym].
 Definition st2 := with_y par st1 y (pf u_).
 Definition l2 := tm (cmp (cmp cW ym) gi).
 Definition k1 := turn (assoc cW ym gi).
 Definition st3 := with_l par st2 l2 (pf k1).
 (* E(m) : (m ; ḡ) ; g ≡ m *)
-Definition Em (m : map_ (K := K)) := path (assoc m gi g_) [pre_ m mu_; Equations.one_r m_rule m].
+Definition Em (m : map_ (K := K)) := path (assoc m gi g_) [pre_ m mu_; EquationCells.one_r m_rule m].
 Definition st4 := [W; y; j; l2; pf (Em (cmp cW ym))].
 End Chain.
 Definition Gc := ctx_of Fc.
@@ -108,8 +108,8 @@ Definition s1 := st1 (v 8) (v 9) (v 10). Definition s2 := st2 (v 8) (v 9) (v 10)
 Example c1 : checks Gg (fact3 par s1 (v 9) (pf (u_ (v 8) (v 9)))) (PsT par s1 s2) = true. Proof. vm_compute. reflexivity. Qed.
 Example c2 : checks Gg (fact2 par s2 (l2 (v 8) (v 9) (v 10)) (pf (k1 (v 8) (v 9) (v 10)))) (PsT par s2 s3) = true. Proof. vm_compute. reflexivity. Qed.
 (* the two coherences: the cell of st3 is E(cod ; y), and at the end the cell is h again *)
-Definition h3 (cW ym gi g : map_ (K := K)) mu := path (turn (post_ (turn (assoc cW ym gi)) g)) [path (assoc cW (cmp ym gi) g) [pre_ cW (path (assoc ym gi g) [pre_ ym mu; Equations.one_r m_rule ym])]].
-Definition Eg (m gi g : map_ (K := K)) mu := path (assoc m gi g) [pre_ m mu; Equations.one_r m_rule m].
+Definition h3 (cW ym gi g : map_ (K := K)) mu := path (turn (post_ (turn (assoc cW ym gi)) g)) [path (assoc cW (cmp ym gi) g) [pre_ cW (path (assoc ym gi g) [pre_ ym mu; EquationCells.one_r m_rule ym])]].
+Definition Eg (m gi g : map_ (K := K)) mu := path (assoc m gi g) [pre_ m mu; EquationCells.one_r m_rule m].
 Definition gig a b c := mp b a (inv_ a b c).
 Definition muc a b c g r := eqn b b (tm (cmp (gig a b c) (mp a b g))) (one b) (under Ci (ob 1 1) (comp (v 1) (v 0) (inv_ (v 0) (v 1) (v 2)) (v 1) (v 3)) (one (v 1)) [a; b; c; g; r]).
 Definition lamc a b c g r := eqn a a (tm (cmp (mp a b g) (gig a b c))) (one a) (under Ci (ob 0 0) (comp (v 0) (v 1) (v 3) (v 0) (inv_ (v 0) (v 1) (v 2))) (one (v 0)) [a; b; c; g; r]).
@@ -117,7 +117,7 @@ Definition Dth := Ci ++ [star; star; ob 5 6; ob 6 1].
 Definition theta_ := let gi := gig (v 0) (v 1) (v 2) in let g := mp (v 0) (v 1) (v 3) in let mu := muc (v 0) (v 1) (v 2) (v 3) (v 4) in
   let cW := mp (v 5) (v 6) (v 7) in let ym := mp (v 6) (v 1) (v 8) in let a := h3 cW ym gi g mu in
   under Dth (eq_ty a) (pf a) (pf (Eg (cmp cW ym) gi g mu)).
-Definition kback (l m g gi : map_ (K := K)) lam h := path (turn (post_ h gi)) [assoc l g gi; pre_ l lam; Equations.one_r m_rule l].
+Definition kback (l m g gi : map_ (K := K)) lam h := path (turn (post_ h gi)) [assoc l g gi; pre_ l lam; EquationCells.one_r m_rule l].
 Definition Drh := Ci ++ [star; ob 5 0; ob 5 1; eqv (ob 5 1) (comp (v 5) (v 0) (v 6) (v 1) (v 3)) (v 7)].
 Definition rho_ := let gi := gig (v 0) (v 1) (v 2) in let g := mp (v 0) (v 1) (v 3) in let mu := muc (v 0) (v 1) (v 2) (v 3) (v 4) in let lam := lamc (v 0) (v 1) (v 2) (v 3) (v 4) in
   let l := mp (v 5) (v 0) (v 6) in let m := mp (v 5) (v 1) (v 7) in let h := eqn (v 5) (v 1) (tm (cmp l g)) (v 7) (v 8) in

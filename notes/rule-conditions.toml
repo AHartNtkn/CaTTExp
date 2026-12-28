@@ -154,24 +154,26 @@ conditions = [
 
 [[rule]]
 name = "extended carriers"
-read = "f816c8ded031"
+read = "11823996decf"
 proof = "notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md"
 proves = "**The proof of the claim.**"
 where = ["**X.N** is the carrier *extended* by a fixed object", "N ↓ X  :=  ∀(W ; a : W → N,  b : W → X,  r : a ; n → b ; x)"]
 conditions = [
-  { proof = "so it has to be mentioned", rule = "and an earlier entry x : X → P" },
-  { proof = "So this is the present clause at a free fibration, and base change along it preserves colimits.", rule = "for any map n : N → P over Γ", in = "notes/extension-by-comma.md" },
+  { proof = "so it has to be mentioned", rule = "and an earlier x : X → P" },
+  { proof = "So this is the present clause at a free fibration, and base change along it preserves colimits.", rule = "any map n : N → P over Γ", in = "notes/extension-by-comma.md" },
+  { proof = "*Soundness in last entries, for any family n over N.*", rule = "for a base P (below)", in = "notes/reviews/structures-over-a-base-check-2026-12-28.md" },
 ]
 
 [[rule]]
 name = "first signatures"
-read = "61ed7781ce36"
+read = "f972f42102b2"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**Theorem.** For every signature Δ over Γ, Mod(Δ) is accessible and has all limits"
 where = ["first entry  (F₁, …, Fₙ ▸ X)"]
 conditions = [
   { proof = "Let M = lim M_a. As T is `lim`", rule = "first entry  (F₁, …, Fₙ ▸ X)" },
-  { proof = "**First: targets over Γ.**", rule = "In a first signature a carrier may be declared as X : ⋆ over B, with B over Γ.", in = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md" },
+  { proof = "**First: targets over Γ.**", rule = "A **base** B is an object over Γ, or ⋆.", in = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md" },
+  { proof = "The family \"constantly X\" is not fixed: a morphism would have to be an equivalence X ≡ Y.", rule = "*Terms of ⋆* over the entries of a signature are restricted to two forms (§8).", in = "notes/structures-over-the-sort.md" },
   { proof = "This uses only words that the text has already defined.", rule = "For a carrier over B, a morphism preserves p and every cell o, since they are entries.", in = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md" },
 ]
 
@@ -218,11 +220,12 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "46a659ff0fb7"
+read = "276c26b3284d"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
   { proof = "**First: targets over Γ.**", rule = "[σ] : υ → σ if Δ is first", in = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md" },
+  { proof = "The condition \"all sources of Δ over Γ\" is enough.", rule = "**the object A may be ⋆, if all sources of Δ are over Γ.**", in = "notes/reviews/structures-over-a-base-check-2026-12-28.md" },
 ]
 
 [[rule]]
@@ -248,13 +251,14 @@ conditions = [
 
 [[rule]]
 name = "nat"
-read = "63f9ed398d9a"
+read = "bad16ec4ee74"
 proof = "notes/reviews/morphisms-by-contraction-check-2026-12-23.md"
 proves = "**The rule holds, and so do both translations.**"
 conditions = [
   { proof = "S⃗ over Γ, and T a covariant expression of the sheet's grammar in the carriers of Δ, whose terms may mention τ and h.", rule = "**All its sources are over Γ, and its target is a covariant expression in the carriers B**" },
   { proof = "**(ii) holds for any terms**, including ends that pass through objects which are not covariant", rule = "the ends of C are any terms" },
   { proof = "The only way to get one would be a lax morphism, and Δ^σ has none.", rule = "for every τ and h : σ → τ" },
+  { proof = "The restriction of (nat) at ⋆ to fixed families is needed", rule = "C may also be a type w ≡ w′ between terms of ⋆, which a morphism preserves (§8).", in = "notes/reviews/structures-over-the-sort-check-2026-12-27.md" },
 ]
 
 [[rule]]
@@ -270,13 +274,13 @@ conditions = [
 
 [[rule]]
 name = "img"
-read = "bcb8984e9b53"
+read = "7645cfdde21b"
 proof = "notes/reviews/full-by-image-check-2026-12-23.md"
 proves = "Img(g) is the full sub-object on the objects of G."
-where = ["Img(g) := μ( X over L;"]
+where = ["Img(g) := μ( X full over L;", "A carrier X over a base B is **full over B** if it has two entries"]
 conditions = [
   { proof = "A monic G → Core(L) is a full sub-groupoid, a union of components.", rule = "i : Inv(G → G ×_{Core L} G)" },
-  { proof = "With two one-sided inverses it is correct", rule = "c ∘ d ≡ 1,  d′ ∘ c ≡ 1", in = "notes/kernel-soundness.md" },
+  { proof = "**So the \"over 1\" of e removes the free loop.**", rule = "e : d(r ▹ p) ≡ r  over 1", in = "notes/reviews/structures-over-a-base-check-2026-12-28.md" },
 ]
 
 [[rule]]
@@ -568,7 +572,7 @@ conditions = [
 
 [[rule]]
 name = "effective"
-read = "7439f8eb3d50"
+read = "a7a6f9bdc9cf"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 9.** (effective)ᴾ gives (effective)⁺ in the form of the sheet, and conversely."
 where = ["**Side.** A cell between maps W → C stands in the gap after W or before it"]

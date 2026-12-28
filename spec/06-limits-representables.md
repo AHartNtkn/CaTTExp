@@ -103,17 +103,23 @@ A *full sub-object* of L is the full subcategory on some of its objects. It has 
 
 *A monic family is a groupoid.* Let a : x → y be the universal arrow of G. Its image in Core(L) is |c| for some c : g₀x ≡ g₀y, since Core(L) is a groupoid. As g₀ is monic, c lifts to c′ : x ≡ y. After contracting c′, the arrow a and the constant arrow at x agree over Core(L). So they are joined, and a is invertible.
 
-**The full image** Img(g) of g : G → L is the first object X over L with a map j : G → X over g, such that X → L is fully faithful. "Fully faithful" is stated by an inverse on each side of the comparison
+**The full image** Img(g) of g : G → L is the first object X over L with a map j : G → X over g, such that X → L is fully faithful. "Fully faithful" is stated by two entries (sheet §8), for p : X → L:
+- d gives, for a and b in X and an arrow g : p a → p b, an arrow a → b *over* g;
+- e says that every arrow r : a → b with a cell κ : g ≡ p r is joined to the arrow that d gives over g, by a cell *over* κ.
+
+In words: *every arrow g of L between two images has a chosen arrow over it, and every arrow over g is the chosen one.* Together they say that the map
 ```
 c : [⟦D¹⟧, X]  →  (X × X) ×_{L×L} [⟦D¹⟧, L]
 ```
-which sends an arrow of X to its ends and its image in L. The signature is in sheet §8.
+is invertible. It sends an arrow of X to its ends and its image in L. An object X with these entries is called **full over L**.
 
-*Why two inverses and not one.* One map d with both equations is not a property of X (chapter 3, §3.3), and the first structure would get an extra cell.
+*Why e lies over κ.* The map d with two unrelated equations is not a property of X (chapter 3, §3.3), and the first structure would get an extra cell. That e lies over κ says that the arrows over g, as arrows with a cell κ, are one point up to ≡. That is a property (`notes/structures-over-a-base.md` §2).
 
 By the rule for first structures, maps from Img(g) into a fully faithful X → L are the same as maps from G to X over L. But the rule does not say what the objects of Img(g) are. That is an assumption:
 
-> **(img).** If g₀ : G → Core(L) is monic, G → Core(Img(ι ∘ g₀)) is invertible.
+> **(img).** If g₀ : G → Core(L) is monic, Core(j) : Core(G) → Core(Img(ι ∘ g₀)) is invertible, for the map j : G → Img(ι ∘ g₀) of the signature.
+
+G is then a groupoid, since Core(L) is one, so G ≃ Core(G), and the assumption says that G → Core(Img(ι ∘ g₀)) is invertible. The form at Core(j) needs no proof that G is a groupoid to be stated.
 
 In words: *a full image has no objects besides the given ones.*
 

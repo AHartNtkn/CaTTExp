@@ -32,8 +32,6 @@
 [statements]
 # (C1′) and the label mix read the square of a gap. It is a Gray cell built from
 # the right row and (coh) (spec §8.1), so they need no derived rule.
-# The map G → Core(Img(ι ∘ g₀)) needs that Core(L), and so G, is a groupoid.
-img = ["core-grpd"]
 
 # ---------------------------------------------------------------- invertible cells
 
@@ -410,6 +408,13 @@ proof = "notes/descent-is-effectivity.md"
 [rule.uses]
 "DESC" = "`universal-from-descent.md` proves it from (DESC) and (DESC-maps)"
 "DESC-maps" = "`universal-from-descent.md` proves it from (DESC) and (DESC-maps)"
+
+[[rule]]
+name = "effective"
+proof = "notes/structures-over-a-base.md"
+[rule.uses]
+"lift" = "*From (lift) to (effective).* At →: Δ is the cylinder A ⊗ I"
+"universal" = "By (universal) at →, the canonical map P(t) → E over S is invertible."
 
 [[rule]]
 name = "glue-tr"

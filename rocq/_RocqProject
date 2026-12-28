@@ -171,6 +171,7 @@ Core/Abbreviations.v
 Core/CellsNatural.v
 Core/Registry.v
 DesUnits.v
+WhiskerSide.v
 DesUnitLaws.v
 Core/Contract.v
 Core/Variables.v
@@ -241,6 +242,7 @@ Core/MultimapDecidable.v
 Core/StructuresDecidable.v
 Core/ShapeInputsDecidable.v
 Core/KernelDecidable.v
+Core/PremiseTypes.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/ShapeInputs.v
@@ -272,6 +274,8 @@ Core/Structures.v
 Core/StructuresExamples.v
 Core/CommaSourcesExamples.v
 Core/ImageSource.v
+Core/FullOver.v
+Core/FullOverExamples.v
 Core/OverObjectExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v
@@ -296,6 +300,7 @@ Core/DescExamples.v
 Core/DescUniversalExamples.v
 Core/CircleExamples.v
 Core/ConstantTargets.v
+Core/EquationCells.v
 Core/Equations.v
 Core/FamilyCases.v
 Core/FamilyMaps.v
@@ -334,6 +339,7 @@ Core/ConeCells.v
 Core/CarrierData.v
 Core/CarrierDataRows.v
 Core/StructuresGrpd.v
+Core/FillRows.v
 Core/Kernel.v
 Core/MiddleGaps.v
 Core/MiddleGapsJ.v
@@ -363,6 +369,7 @@ Core/PlanarSubstValue.v
 Core/PlanarWhiskerExamples.v
 Core/PlanarWordFuel.v
 Core/WhiskerReading.v
+Core/WhiskerShape.v
 Core/Relabel.v
 Core/RenameHeads.v
 Core/RelabelTyping.v
@@ -392,6 +399,7 @@ Core/StructuresDualBeta.v
 Core/StructuresDualNatBeta.v
 Core/StructuresDualSurvey.v
 Core/StructuresDualGeneral.v
+Core/ExchangedEnds.v
 Core/StructuresDualGeneralTable.v
 Core/GrpdNatural.v
 Core/LastEntries.v
@@ -400,7 +408,10 @@ Core/ConeCellsExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
+Core/MiddleTowers.v
+Core/MiddleTowersKernel.v
 Core/PlanarTreeExamples.v
+Core/PlanarComparison.v
 Core/PlanarWordExamples.v
 Core/PlanarCover.v
 Core/GapExamples.v
@@ -408,6 +419,7 @@ Core/ComparisonExamples.v
 Core/PlanarChain.v
 Core/PlanarCellCheck.v
 Core/ContractDualPlanar.v
+Core/FlatDual.v
 Core/ContractDualPlanarCases.v
 Core/ContractDualWord.v
 Core/ContractDualWordExamples.v

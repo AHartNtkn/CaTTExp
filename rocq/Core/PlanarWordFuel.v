@@ -38,6 +38,20 @@ Proof. intros h. apply sub_terms_mdepth. exact (nth_error_In _ _ h). Qed.
 Lemma entries_nonempty (D : Ctx K) x : In x (Multimap.entries D) -> 1 <= cdepth D.
 Proof. destruct D; cbn; [intros []|lia]. Qed.
 
+(* The arguments that are kept are arguments *)
+Lemma sub_terms_args (l : list (Tm K)) : Generic.sub_terms (fold_left (@sub_extend K) l sub_empty) = l.
+Proof. induction l as [|a l IH] using rev_ind; [reflexivity|]. rewrite fold_left_app. cbn [fold_left Generic.sub_terms]. now rewrite IH. Qed.
+Lemma udepth_bound (s : Sub K) n : (forall a, In a (Generic.sub_terms s) -> mdepth a <= n) -> udepth s <= n.
+Proof. induction s as [|s IH t]; cbn [Generic.sub_terms Generic.udepth]; intros h; [lia|]. pose proof (IH (fun a i => h a (in_or_app _ _ _ (or_introl i)))). assert (mdepth t <= n) by (apply h, in_or_app; right; now left). lia. Qed.
+Lemma kept_args keep (s : Sub K) ns args : Generic.all_some (map (Generic.kept keep s) ns) = Some args -> forall a, In a args -> In a (Generic.sub_terms s).
+Proof.
+  revert args. induction ns as [|n ns IH]; cbn [map Generic.all_some]; intros args e a i; [injection e as <-; destruct i|].
+  destruct (Generic.kept keep s n) as [b|] eqn:k; [|discriminate]. destruct (Generic.all_some _) as [bs|]; [|discriminate]. injection e as <-.
+  destruct i as [<-|i]; [exact (Generic.kept_in _ _ _ _ k)|exact (IH bs eq_refl a i)].
+Qed.
+Lemma kept_depth keep (s : Sub K) ns args : Generic.all_some (map (Generic.kept keep s) ns) = Some args -> udepth (fold_left (@sub_extend K) args sub_empty) <= udepth s.
+Proof. intros e. apply udepth_bound. rewrite sub_terms_args. intros a i. apply sub_terms_mdepth. exact (kept_args keep s ns args e a i). Qed.
+
 Theorem enough f : (forall f' G env B, ydepth B <= f -> ydepth B <= f' -> wty f G env B = wty f' G env B) /\
   (forall f' G env t, mdepth t <= f -> mdepth t <= f' -> wtm f G env t = wtm f' G env t).
 Proof.
@@ -65,17 +79,19 @@ Proof.
       * destruct (nth_error (Generic.sub_terms s) i) eqn:na; [|reflexivity]. apply nth_args_depth in na. apply IHm; lia.
       * destruct (nth_error (Generic.sub_terms s) i) eqn:na; [|reflexivity]. apply nth_args_depth in na. apply IHm; lia.
     + cbn [Generic.wtm]. destruct (Generic.vvalue rule_ same view_ G (former k ix s)); [reflexivity|]. fold wty wtm.
-      destruct ix as [|D [|? ?] [| | A r | |]| | |]; try reflexivity.
+      destruct ix as [|D1 [|? ?] [| | A1 [|D [|? ?] [| | A [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try reflexivity.
       cbn [Generic.mdepth Generic.ddepth] in l, l'.
       destruct (Generic.is_plain rule_ same k); [|reflexivity].
+      destruct (Generic.all_some (map (Generic.kept keep s) (seq 0 (sub_len keep)))) as [args|] eqn:ka; [|reflexivity]. apply kept_depth in ka.
+      set (s1 := fold_left (@sub_extend K) args sub_empty) in *. clearbody s1.
       destruct (Generic.wparts_of view_ D) as [pD|]; [|reflexivity].
       match goal with |- ?L = ?R => match L with context [map ?F1 (Generic.w_outs pD)] => match R with context [map ?F2 (Generic.w_outs pD)] =>
         replace (map F1 (Generic.w_outs pD)) with (map F2 (Generic.w_outs pD)) end end end.
       2: { apply map_ext_in. intros y _. cbv beta. f_equal.
            destruct (Generic.rep_of view_ D y) as [[n ?]|]; [|reflexivity].
            destruct (lookup D n) as [Bn|] eqn:lk; [|reflexivity].
-           destruct (nth_error (Generic.sub_terms s) n); [|reflexivity].
-           apply lookup_depth in lk. pose proof (proj1 (subst_depth s) Bn).
+           destruct (nth_error (Generic.sub_terms s1) n); [|reflexivity].
+           apply lookup_depth in lk. pose proof (proj1 (subst_depth s1) Bn).
            rewrite (IHy f'); [reflexivity|lia|lia]. }
       match goal with |- match ?X with _ => _ end = match ?X with _ => _ end => destruct X as [sps|]; [|reflexivity] end.
       match goal with |- (if ?c then _ else _) = (if ?c then _ else _) => destruct c; [|reflexivity] end.
@@ -84,7 +100,7 @@ Proof.
         assert_fails (constr_eq F1 F2);
         replace (map F1 ll) with (map F2 ll) by (apply map_ext_in; intros [?|e] _; cbv beta iota; [reflexivity|];
           first [destruct (lookup D e) as [Be|] eqn:lk; [|reflexivity]; apply lookup_depth in lk; symmetry; apply IHy; lia
-                |destruct (nth_error (Generic.sub_terms s) e) as [a|] eqn:na; [|reflexivity]; apply nth_args_depth in na; symmetry; apply IHm; lia]) end end end.
+                |destruct (nth_error (Generic.sub_terms s1) e) as [a|] eqn:na; [|reflexivity]; apply nth_args_depth in na; symmetry; apply IHm; lia]) end end end.
       reflexivity.
 Qed.
 

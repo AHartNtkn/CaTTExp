@@ -2167,6 +2167,22 @@ impl Checker {
                 }
                 Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
             }
+            Tm::BetaCL(b, inv, w, c, g) if matches!(self.st.breps.get(b), Brep::Sig(true, _)) => {
+                // slice 2, gap (a): betaC at an arrow entry of a cone with
+                // arrows, read: the old former's 4-cell path_B ⇛ path_A with
+                // the cone formers in place of the old ones (acbca.rs)
+                let n = self.sig_entries(b)?.1.len() - 1;
+                if c.len() != 3 * n || inv {
+                    return Err("betaC at an arrow entry: two cones and the components".into());
+                }
+                let g = g as usize;
+                if g == 0 || g > n || self.cone_legs_at(b, g).is_some() {
+                    return Err("betaC: the read is at an arrow entry only".into());
+                }
+                let ty = self.ac_bca_type(b, w, &c[..n], &c[n..2 * n], &c[2 * n..], g)?;
+                let t = self.infer(ty.path_b)?;
+                Ok(self.st.arr(t, ty.path_b, ty.path_a))
+            }
             Tm::BetaCL(b, inv, w, c, g) => {
                 // β on a 2-cell between cones of a limit, at an object entry g
                 // (S74(a)): the cylinder of the component m_g along β,

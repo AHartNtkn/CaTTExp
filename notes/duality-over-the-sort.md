@@ -6,13 +6,13 @@
 
 > **No, not as the sheet stands.** The D-image of a signature over ⋆ is a signature whose carrier comes with a *cartesian* family, and the sheet has no such base. For descent signatures the image is still derived (the cartesian gluing of `descent-is-effectivity.md` §5). For a signature full in ⋆ the image needs the dual U° of the first structure. When the fibres are groupoids, U° is U^{op 1} and is probably derived. When they are not, as for the cubes, no derivation is known (§2a, corrected after the reading).
 >
-> **The right statement** lets every place that takes a family over ⋆ take one of any of the four variances (cocartesian or cartesian, side ◁ or ▷), as `spec/kernel-summary.md` §7 already does for Fib. D flips the sign, the mirror of §7 flips the side, and the kernel with the signed places is closed under both (§3). Soundness of the new instances is the image of soundness of the old ones under X ↦ X° (§4).
+> **The right statement** lets every place that takes a family over ⋆ take one of any of the four variances (cocartesian or cartesian, side ◁ or ▷), as `spec/kernel-summary.md` §7 already does for Fib. The sheet already reads ⋆ at either side (§6 "Bases"), so the mirror, which flips the side, is not broken today; what is missing is the variance. D flips it, and the kernel with the signed places is closed under D, and still under the mirror (§3). Soundness of the new instances is the image of soundness of the old ones under X ↦ X° (§4).
 
 What is left open is whether the cartesian base is *derived* from the cocartesian one, as the cartesian descent statements are. It is derived for every cocone signature, and open for the universes (§2a). The signed places make closure independent of that question.
 
 ## 1. What D does to a family over ⋆
 
-On the sheet a family F : (S⃗ ▸ ⋆) is notation for F : Fib(S₁ ⊗ … ⊗ Sₙ), with Fib = Fib⁺, the cocartesian side ◁ (sheet §6 "Bases", §7 "Variance"). By S.3 §7, D sends Fib to Fib⁻ and a cocartesian arrow to a cartesian one. So the D-image of a family is a cartesian family over the same names, with D applied to the fibres. Semantically: if F classifies E → S, then DF is E° → S°, a cartesian fibration with fibres (E_s)°.
+On the sheet a family F : (S⃗ ▸ ⋆) is notation for F : Fib(S₁ ⊗ … ⊗ Sₙ), with Fib = Fib⁺ (sheet §6 "Bases", §7 "Variance"). The side is already free: the same paragraph lets ⋆ be read with families at ▷. By S.3 §7, D sends Fib to Fib⁻ and a cocartesian arrow to a cartesian one. So the D-image of a family is a cartesian family over the same names, with D applied to the fibres. Semantically: if F classifies E → S, then DF is E° → S°, a cartesian fibration with fibres (E_s)°.
 
 So D cannot send (S⃗ ▸ ⋆) to itself. A carrier over ⋆ goes as follows:
 
@@ -85,13 +85,21 @@ The theorem also covers the derived (lift) into ⋆ (`structures-over-a-base.md`
 
 **Canonicity.** The gluing model needs the same closure: that it is closed under the total dual and the mirror. The mirror is in S.6 (b) (the co formula, argued by density, read). For the total dual the same density argument applies with the op formula, which is Ara–Maltsiniotis Prop. A.20 (D1). This step is argued here and not read. *Mixed signs (B-5):* §3 of `structures-over-the-sort-canonicity.md` has to be checked at all four variances. Owner: this thread.
 
-**Should the signed places exist?** (Project standard 14.) The reading's verdict: this is a better definition of a base, not an addition. Every other place on the sheet that takes a family already takes Fib^{ε,s}, and the base was the only one fixed to (+, ◁). What it buys is the closure under D and under the mirror that the sheet already claims (S.3, S.6). No literature row needs it directly. If the cartesian base turns out to be derivable in general, the signed places become notation.
+**Canonicity at all four variances (B-5), argued.** §3 of `structures-over-the-sort-canonicity.md` interprets the rules in Fun(J, C) with the classifier V_J(j) := Fun(j/J, V). The total dual acts on Fun(J, C) vertex by vertex: the arrows of J are maps, which it keeps. Put V_J⁻ := (V_J)°, vertex by vertex.
+- *Lemma 4 at the sign −.* Natural maps B → V_J⁻ are natural maps B° → V_J, so cocartesian families over the diagram B°, so (applying °) cartesian families over B. The maps along J stay maps of totals E_j → E_{j′}, because ° keeps maps.
+- *(b), (c).* Smallness of fibres and presentability of Fun(J, C) do not see the sign.
+- *(nat).* Restriction to an end face commutes with °, so V_J⁻ restricted to U is V_U⁻. The extension at a vertex r outside U uses the triples of §2, built from limits and maps of totals, which ° keeps; for a carrier of sign − take the °-image of the extension for its dual. The constant part of Fun(J, V°) is V°, since J has a contractible nerve.
+- *Mixed signs.* Every step of §3 is per carrier (Lemma 1 on carriers over V_J) or per entry (the value (d at the u, w_r)), so a signature may use V_J for some carriers and V_J⁻ for others.
+- *Gluing, §§4–5.* Steps 1 to 4 of §4 use the carrier's classifier M and Lemma 1 only, so they hold with M⁻ := M° for a carrier of sign −. The list base of §5 has a map El_r → El_u of totals at each arrow of J, at either sign. What this needs is that the gluing model is closed under the vertex-wise total dual, which is the step of the paragraph above, argued and unread.
+- *Side ▷.* The sheet already allows it, and the canonicity note treats it through the mirror of S.6 (b).
+
+**Should the signed places exist?** (Project standard 14.) The reading's verdict: this is a better definition of a base, not an addition. Every other place on the sheet that takes a family already takes Fib^{ε,s}, and the base was the only one fixed to the sign +; its side is already free. What it buys is the closure under D that the sheet already claims (S.3). The mirror is already covered by the side clause of "Bases". No literature row needs it directly. If the cartesian base turns out to be derivable in general, the signed places become notation.
 
 ## 5. Open
 
 | | Owner |
 |---|---|
 | Is the cartesian base derivable from the cocartesian one? Derived for cocone signatures (§2a); probably derivable when the fibres are groupoids (B-1). Open when they are not: the cubes and the universe with an entry over ⟦D¹⟧ of the Conjecture in §2a | "Encode BREP β on cells and telescopes" |
-| Canonicity at all four variances, for mixed signs (§4, B-5) | "Encode BREP β on cells and telescopes" |
+| Canonicity at all four variances, for mixed signs (§4, B-5): argued here, needs a reading | the coordinator is asked to assign the reading |
 | A reading of this note | done: `reviews/duality-over-the-sort-reading-2026-12-28.md` (PR 4279), B-1, B-4, B-5 written in |
 | The sheet change, as a draft for Anthony (signed places in sheet §6 "Bases", the D clause in S.3 §7) | "Encode BREP β on cells and telescopes" |

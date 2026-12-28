@@ -3083,6 +3083,24 @@ impl Checker {
             if let (true, true, Some(legs)) = (a0.is_empty(), crate::elab::lim_sheet(), self.cone_legs(cb)) {
                 return legs.iter().all(|&l| self.positive_src(gens, x, l));
             }
+            // slice 2: a cone with arrows, as the Lim{…} it stands for (an
+            // arrow's θ fixed or an identity of X, S74)
+            if a0.is_empty() && self.is_arrow_cone(cb) {
+                let n = match self.st.breps.get(cb) { Brep::Sig(_, es) => es.len(), _ => 0 };
+                for j in 1..n {
+                    if let Some(l) = self.cone_legs_at(cb, j) {
+                        if !self.positive_src(gens, x, l) {
+                            return false;
+                        }
+                    } else {
+                        let Ok((_, _, th)) = self.ac_arrow_ends(cb, j) else { return false };
+                        if self.st.mentions_var(th, gens) && !self.id_of_x(th, x) {
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
             // slice 5: a first structure in a fresh sort Y with X a parameter,
             // as the colimit it stands for (S77(m))
             if let (true, Brep::Sig(false, es)) = (a0.is_empty(), self.st.breps.get(cb).clone()) {
@@ -3163,6 +3181,13 @@ impl Checker {
             Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() && crate::elab::lim_sheet() && self.cone_legs(cb).is_some() => {
                 let legs = self.cone_legs(cb).unwrap();
                 legs.iter().all(|&l| self.limit_src(gens, x, l))
+            }
+            Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() && self.is_arrow_cone(cb) => {
+                let n = match self.st.breps.get(cb) { Brep::Sig(_, es) => es.len(), _ => 0 };
+                (1..n).all(|j| match self.cone_legs_at(cb, j) {
+                    Some(l) => self.limit_src(gens, x, l),
+                    None => true,
+                })
             }
             Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
                 Brep::Sig(..) => return false,
@@ -3375,6 +3400,51 @@ impl Checker {
                         sg.push(self.comp(pj, sub)?);
                     } else {
                         sg.push(pj);
+                    }
+                }
+                let lam = self.st.tm(Tm::Sg(SgK::Lift(0), bbr, sg));
+                self.infer(lam)?;
+                return Ok(lam);
+            }
+            if a0.is_empty() && crate::elab::lim_sheet() && self.is_arrow_cone(cb) {
+                // slice 2: a cone with arrows, as the Lim{…} it stands for:
+                // [π_v ; S_v(h) at the legs, π_f at a fixed arrow, and at an
+                // identity arrow of X ((π_f ▹ h) ; (ru(π_x) ▹ h)) ; ru′(π_x ; h)]
+                let (mut ma, mut mb) = (HashMap::new(), HashMap::new());
+                ma.insert(xv, a);
+                mb.insert(xv, bb);
+                let sa = self.st.subst_tm(s, &ma, &mut HashMap::new());
+                let sb = self.st.subst_tm(s, &mb, &mut HashMap::new());
+                let (Tm::Sg(_, ba, _), Tm::Sg(_, bbr, _)) = (self.st.tmd(sa).clone(), self.st.tmd(sb).clone()) else { unreachable!() };
+                let n = match self.st.breps.get(cb) { Brep::Sig(_, es) => es.len(), _ => 0 };
+                let xt = self.st.var(xv);
+                let idx = self.id(xt)?;
+                let mut sg = vec![sa];
+                for j in 1..n {
+                    let pj = self.st.tm(Tm::Sg(SgK::Up(j as u32), ba, vec![]));
+                    if let Some(l) = self.cone_legs_at(cb, j) {
+                        if self.st.mentions_var(l, &[xv]) {
+                            let sub = self.src_action(l, xv, a, bb, h)?;
+                            sg.push(self.comp(pj, sub)?);
+                        } else {
+                            sg.push(pj);
+                        }
+                        continue;
+                    }
+                    let (ix, _, th) = self.ac_arrow_ends(cb, j)?;
+                    if !self.st.mentions_var(th, &[xv]) {
+                        sg.push(pj);
+                    } else if th == idx {
+                        let px = self.st.tm(Tm::Sg(SgK::Up(ix as u32), ba, vec![]));
+                        let s1 = self.whisk_r(pj, h)?;
+                        let r = self.ru(px)?;
+                        let s2 = self.whisk_r(r, h)?;
+                        let pxh = self.comp(px, h)?;
+                        let s3 = self.ru_inv(pxh)?;
+                        let s12 = self.comp(s1, s2)?;
+                        sg.push(self.comp(s12, s3)?);
+                    } else {
+                        return Err("cone: the action of a source whose arrows mention X other than as X's identity is not in this slice".into());
                     }
                 }
                 let lam = self.st.tm(Tm::Sg(SgK::Lift(0), bbr, sg));
@@ -4127,6 +4197,15 @@ impl Checker {
             let p = self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
             let u = self.st.tm(Tm::Sg(SgK::Up(1), b, vec![]));
             let v = self.st.tm(Tm::Sg(SgK::Up(2), b, vec![]));
+            return Ok((p, u, v));
+        }
+        if m == 2 && crate::elab::lim_sheet() && crate::elab::lim_arrows() {
+            // item 4, slice 2: P₂(C) is the cone with arrows of its diagram,
+            // as the surface's Lim{…} is
+            let b = self.cone_brep_arrows(&es, &th, &names)?;
+            let p = self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
+            let u = self.st.tm(Tm::Sg(SgK::Up(3), b, vec![]));
+            let v = self.st.tm(Tm::Sg(SgK::Up(4), b, vec![]));
             return Ok((p, u, v));
         }
         let cx = self.st.ctxs.intern(es);

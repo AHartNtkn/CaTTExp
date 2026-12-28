@@ -3,6 +3,7 @@
 -arg -w -arg -register-all
 
 Kernel/Syntax.v
+Kernel/Scope.v
 Kernel/Equal.v
 Kernel/Named.v
 Kernel/Coherence.v
@@ -20,6 +21,7 @@ Statements.v
 Checker/Decide.v
 Checker/Check.v
 Facts/CounitUnique.v
+Facts/FiniteSubstitution.v
 Facts/SplitFirstSets.v
 Facts/Substitution.v
 FreeStructure/CheckWith.v

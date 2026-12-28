@@ -41,7 +41,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | Theorem | File and declaration or open obligation |
 | --- | --- |
 | 1 | Open · renaming and weakening |
-| 2 | Open · `Facts/Substitution.v` · `sub_ty_comp`, `sub_tm_comp`, `sub_args_comp` concern total assignments. |
+| 2 | Audited · `Facts/FiniteSubstitution.v` · `finite_substitution_laws` proves `Statements.Thm2` for well-scoped types, terms and substitutions. |
 | 3 | Open · substitution preserves judgments |
 | 4 | Open · presupposition |
 | 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |

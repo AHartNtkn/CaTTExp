@@ -10,11 +10,11 @@ The project pins Rocq 9.3.1 and its standard library 9.2.0 in `cattexp.opam`. In
 cd rocq
 rocq makefile -f _RocqProject -o Makefile.rocq
 make -j4 -f Makefile.rocq     # the default build, about 15 seconds
-Tests/run.sh                  # the tests, about one minute more
+Tests/run.sh                  # the tests, a few seconds more after compiling
 Tests/run.sh slow             # larger tests, not needed after every change
 ```
 
-Of the four groups of larger tests, (img) and (fill) take a minute and "more morphisms over the sort" 16 minutes. The last two, morphisms with an arrow over the sort and morphisms of the small universe, need more than 16 GB of memory: in a container of that size their first tests stop without an answer (tried on 2026-12-28; S160 (viii)).
+The larger tests take about 7 minutes and less than 2 GB: 343 tests in four groups, none wrong on 2026-12-28. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
 
 **Before merging a pull request that touches `rocq/`**, run `./premerge.sh` with the branch checked out and committed. It merges current `main` into the branch, runs `check_project.py`, builds, and pushes the branch only if the build passes. If a file of `Kernel/` or `Checker/` has changed, run `Tests/run.sh` too.
 

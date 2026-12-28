@@ -39,7 +39,7 @@ Context {K : Type} (cell : coh_name -> K) (T : table K).
 Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation shapes := (shapes cell T (has_rows cell T rows) name_refl).
-Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
+Hypothesis sides : (pasting K T = is_pasting) /\ (side_condition K T = gray_operation).
 
 
 (* The images of the other formers *)
@@ -58,7 +58,7 @@ Hypothesis others : forall k ix r, name_of k = None -> term_rows K T k ix = Some
 Definition turnable (k : K) (ix : Data K) : bool := match name_of k with Some (con_name true) => last_gaps (result_of ix) | _ => true end.
 (* The table with (con-β) at these types only *)
 Definition turned_table : table K := {| term_rows := fun k ix => if turnable k ix then term_rows K T k ix else None; same_name := same_name K T; same_name_sound := same_name_sound K T;
-  pasting := pasting K T; coherence_case := coherence_case K T; operation_case := operation_case K T; width := width K T; width_subst := width_subst K T; width_former := width_former K T |}.
+  pasting := pasting K T; side_condition := side_condition K T; width := width K T; width_subst := width_subst K T; width_former := width_former K T |}.
 Local Notation src := turned_table.
 Lemma turned_rows k ix r : term_rows K src k ix = Some r -> term_rows K T k ix = Some r.
 Proof. cbn. now destruct (turnable k ix). Qed.

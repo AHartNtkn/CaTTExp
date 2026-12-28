@@ -110,10 +110,10 @@ End Div.
    arrows live over: coherences over a disk *)
 Hypothesis unit_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (extend (poles A) (generic A)) = true /\
-  operation_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) = true.
+  side_condition K T (extend (poles A) (generic A)) (generic A) (var n) (var n) = true.
 Hypothesis then_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (then_ctx A) = true /\
-  operation_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
+  side_condition K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
 Definition idc (W : Ty K) (x : Tm K) : Tm K := arrow_of cell W x x (refl_ W x).
 Lemma idc_ok G W x : ok_ctx G -> has_arrows W = true -> ok_ty G W -> ok_tm G x W -> ok_tm G (idc W x) (arr W x x).
 Proof.

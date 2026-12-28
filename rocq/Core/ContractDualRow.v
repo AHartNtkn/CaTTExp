@@ -12,7 +12,7 @@ Section Row.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
 Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
 Hypothesis name_refl : forall k, same_name K T k k = true.
-Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
+Hypothesis sides : (pasting K T = is_pasting) /\ (side_condition K T = gray_operation).
 Context (facts : shapes_good cell T).
 Context (name_of : K -> option coh_name) (name_of_cell : forall c, name_of (cell c) = Some c) (name_of_sound : forall k c, name_of k = Some c -> k = cell c).
 Context (terms : K -> Data K -> Data K -> option (nat * Tm K)).
@@ -153,10 +153,10 @@ Qed.
 
 (* The renaming from the dual pasting context *)
 Lemma dual_ctx_ok G : inhabited (Pasting.pasting (plain_ctx G)) -> ok_ctx (dual_ctx G).
-Proof. intros p. destruct sides as [s1 [s2 s3]]. unfold dual_ctx. apply (up_ok_ctx T s1 s3). apply DerivedWithBase.pasting_wf; [intros []|intros []|]. apply PasteDual.pcd_pasting. Qed.
+Proof. intros p. destruct sides as [s1 s3]. unfold dual_ctx. apply (up_ok_ctx T s1 s3). apply DerivedWithBase.pasting_wf; [intros []|intros []|]. apply PasteDual.pcd_pasting. Qed.
 Lemma turned_ok G : is_pasting G = true -> ok_ctx G -> pure_ctx G = true -> ok_ctx (D_ctx G) -> ok_sub (dual_ctx G) (turned G) (D_ctx G).
 Proof.
-  intros ps wG pu wD. pose proof (deep_ok_ctx T G wG pu) as dG. destruct sides as [s1 [s2 s3]]. pose proof (pasting_of G dG ps) as p. pose proof (proj1 (proj2 (proj2 (dual_deep (dual_image cell T name_of terms)))) G dG) as e. change (map_ctx (dual_map (dual_image cell T name_of terms)) G) with (D_ctx G) in e.
+  intros ps wG pu wD. pose proof (deep_ok_ctx T G wG pu) as dG. destruct sides as [s1 s3]. pose proof (pasting_of G dG ps) as p. pose proof (proj1 (proj2 (proj2 (dual_deep (dual_image cell T name_of terms)))) G dG) as e. change (map_ctx (dual_map (dual_image cell T name_of terms)) G) with (D_ctx G) in e.
   assert (pG : pure_ctx (D_ctx G) = true) by (rewrite e; apply up_pure). pose proof (plain_ok_ctx T s1 s3 _ wD pG) as w. rewrite e, (proj1 (proj2 (proj2 plain_up))) in w.
   rewrite e, turned_up. unfold dual_ctx. apply (up_ok_sub T s1 s3); [|now apply dual_ctx_ok].
   assert (pg : Pasting.pasting (plain_ctx G)) by (apply PastingCheck.check_pasting_sound in ps; [exact ps|intros []]).

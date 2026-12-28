@@ -19,7 +19,7 @@ Section Typed.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
 Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
-Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
+Hypothesis sides : (pasting K T = is_pasting) /\ (side_condition K T = gray_operation).
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Local Notation v := (@var K).
 Definition grows (E F : Ctx K) := forall i A, lookup E i = Some A -> lookup F i = Some A.
@@ -117,8 +117,8 @@ Proof.
   assert (q : ok_ctx (Q 0)) by (repeat constructor).
   split; [exact q|repeat constructor|repeat constructor|now split| |].
   - intros D t w g dt. change (Wl 0 t) with (@comp K (v 0) (v 1) (v 2) (v 3) t). unfold comp, composition.
-    match goal with |- ok_tm D (coh ?E ?A ?s) _ => change (ok_tm D (coh E A s) (subst_ty A s)) end. destruct sides as (s1 & s2 & s3).
-    constructor; [now rewrite s1|reflexivity|reflexivity|now rewrite s2, s3|repeat constructor|repeat constructor|].
+    match goal with |- ok_tm D (coh ?E ?A ?s) _ => change (ok_tm D (coh E A s) (subst_ty A s)) end. destruct sides as [s1 s3].
+    constructor; [now rewrite s1|reflexivity|reflexivity|now rewrite s3|repeat constructor|repeat constructor|].
     repeat (constructor; [|first [apply ok_var; apply g; reflexivity|exact dt]]). constructor.
   - intros t s h. change (Wl 0) with (@comp K (v 0) (v 1) (v 2) (v 3)). unfold comp, composition. cbn [subst_tm compose]. now rewrite !h by lia.
 Qed.
@@ -143,7 +143,7 @@ Proof.
     + rewrite W_arrow by assumption. set (s := sub_extend (ids (6 + 2 * j)) t).
       assert (fs : forall i, i < 6 + 2 * j -> sub_lookup s i = v i).
       { intros i ii. unfold s. cbn [sub_lookup]. rewrite ids_len. destruct (Nat.eqb_spec i (6 + 2 * j)); [lia|apply ids_lookup]. }
-      rewrite <- (fix_ty _ s _ fs iR) at 2. rewrite R_S. fold d. rewrite ed. cbn [rel]. destruct sides as (s1 & s2 & s3).
+      rewrite <- (fix_ty _ s _ fs iR) at 2. rewrite R_S. fold d. rewrite ed. cbn [rel]. destruct sides as [s1 s3].
       pose proof (plain_levels (S j) l ltac:(intros i ii; destruct (Nat.eq_dec i j) as [->|]; [exact ed|apply all; auto; lia])) as [_ _ [p1 p2] [p3 _] _].
       destruct (pl eq_refl) as [_ _ _ [_ e1] tops]. rewrite R_S in p3. fold d in p3. rewrite ed in p3.
       constructor.

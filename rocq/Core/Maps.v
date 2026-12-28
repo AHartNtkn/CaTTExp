@@ -83,7 +83,7 @@ Section Typed.
 Context (S : table K) (T : table L).
 (* A coherence goes to a term of the mapped type, at any arguments. *)
 Hypothesis coherences : forall D A t u, pasting K S D = true -> pure_ctx D = true -> pure_ty (arr A t u) = true ->
-  operation_case K S D A t u = true -> ok_ctx K S D -> ok_ty K S D (arr A t u) ->
+  side_condition K S D A t u = true -> ok_ctx K S D -> ok_ty K S D (arr A t u) ->
   ok_ctx L T (map_ctx D) -> ok_ty L T (map_ctx D) (map_ty (arr A t u)) -> forall G s, ok_sub L T G s (map_ctx D) ->
   ok_tm L T G (coh_image m D (arr A t u) (map_ctx D) (map_ty (arr A t u)) s) (subst_ty (map_ty (arr A t u)) s).
 (* A cell in another gap than the last keeps its gap *)
@@ -138,10 +138,10 @@ Proof. induction G; cbn; [reflexivity|]. intros h. parts. now rewrite IHG, map_p
 Context (S : table K) (T : table L).
 Hypothesis same_pasting : forall D, deep_ctx D = true -> pasting K S D = true -> pasting L T (map_ctx D) = true.
 Hypothesis same_side : forall D A t u, deep_ctx D = true -> deep_ty (arr A t u) = true ->
-  operation_case K S D A t u = true ->
-  operation_case L T (map_ctx D) (map_ty A) (map_tm t) (map_tm u) = true.
+  side_condition K S D A t u = true ->
+  side_condition L T (map_ctx D) (map_ty A) (map_tm t) (map_tm u) = true.
 Lemma straight_coherences D A t u : pasting K S D = true -> pure_ctx D = true -> pure_ty (arr A t u) = true ->
-  operation_case K S D A t u = true -> ok_ctx K S D -> ok_ty K S D (arr A t u) ->
+  side_condition K S D A t u = true -> ok_ctx K S D -> ok_ty K S D (arr A t u) ->
   ok_ctx L T (map_ctx D) -> ok_ty L T (map_ctx D) (map_ty (arr A t u)) -> forall G s, ok_sub L T G s (map_ctx D) ->
   ok_tm L T G (coh_image m D (arr A t u) (map_ctx D) (map_ty (arr A t u)) s) (subst_ty (map_ty (arr A t u)) s).
 Proof.

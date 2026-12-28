@@ -29,7 +29,7 @@ Section Typed.
 Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (mm : Multimap.mm_name -> K) (T : table K).
 Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
-Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
+Hypothesis sides : (pasting K T = is_pasting) /\ (side_condition K T = gray_operation).
 Local Notation same := (same_name K T).
 Hypothesis nat_rule : forall k E C r, k = s_nat \/ k = s_nat_beta -> forall q,
   st_rows st cell same mm (mk_st k true q 0) (d_ctx E [] (d_ty C d_nil)) = Some r -> term_rows K T (st (mk_st k true q 0)) (d_ctx E [] (d_ty C d_nil)) = Some r.
@@ -94,9 +94,9 @@ Qed.
 Lemma one_ok G a : ok_tm G a star -> ok_tm G (one a) (arr star a a).
 Proof.
   intros da. change (ok_tm G (coh (extend empty star) (arr star (v 0) (v 0)) (sub_extend sub_empty a)) (subst_ty (arr star (v 0) (v 0)) (sub_extend sub_empty a))).
-  destruct sides as (s1 & s2 & s3).
+  destruct sides as [s1 s3].
   assert (w : ok_ctx (extend empty star)) by (constructor; constructor).
-  constructor; [rewrite s1; reflexivity|reflexivity|reflexivity|rewrite s2, s3; reflexivity|exact w|constructor; try constructor; reflexivity|constructor; [constructor|exact da]].
+  constructor; [rewrite s1; reflexivity|reflexivity|reflexivity|rewrite s3; reflexivity|exact w|constructor; try constructor; reflexivity|constructor; [constructor|exact da]].
 Qed.
 
 (* 2. A morphism of the first e entries of E: points σ, τ of the first n ≥ e entries over the same parameters, a map h_k at

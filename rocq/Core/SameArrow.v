@@ -17,10 +17,10 @@ Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> 
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Hypothesis unit_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (extend (poles A) (generic A)) = true /\
-  operation_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) = true.
+  side_condition K T (extend (poles A) (generic A)) (generic A) (var n) (var n) = true.
 Hypothesis then_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (then_ctx A) = true /\
-  operation_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
+  side_condition K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Local Notation refl_ := (refl_ cell).
 Local Notation div := (div cell).

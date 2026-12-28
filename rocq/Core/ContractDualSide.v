@@ -39,7 +39,7 @@ Section Side.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
 Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
 Hypothesis name_refl : forall k, same_name K T k k = true.
-Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
+Hypothesis sides : (pasting K T = is_pasting) /\ (side_condition K T = gray_operation).
 Context (facts : shapes_good cell T).
 Context (name_of : K -> option coh_name) (name_of_cell : forall c, name_of (cell c) = Some c) (name_of_sound : forall k c, name_of k = Some c -> k = cell c).
 Context (terms : K -> Data K -> Data K -> option (nat * Tm K)).

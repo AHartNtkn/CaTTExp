@@ -14,7 +14,7 @@ Definition def_row (d : definition) : row K := {| premises := []; arity := def_a
 Definition with_definitions (defs : definitions) : table K := {|
   term_rows := fun k ix => match defs k with Some d => match ix with d_nil => Some (def_row d) | _ => None end | None => term_rows K base k ix end;
   same_name := same_name K base; same_name_sound := same_name_sound K base;
-  pasting := pasting K base; coherence_case := coherence_case K base; operation_case := operation_case K base; width := width K base; width_subst := width_subst K base; width_former := width_former K base |}.
+  pasting := pasting K base; side_condition := side_condition K base; width := width K base; width_subst := width_subst K base; width_former := width_former K base |}.
 
 (* The body of a definition is stored with earlier definitions unfolded. *)
 Definition unfold (defs : definitions) : table_map := {|
@@ -45,8 +45,7 @@ Record natural : Type := {
     term_rows K base k (map_data (unfold defs) ix) = Some (map_row (unfold defs) r);
   pasting_natural : forall defs D, let m := unfold defs in deep_ctx D = true -> pasting K base (map_ctx m D) = pasting K base D;
   side_natural : forall defs D A t u, let m := unfold defs in deep_ctx D = true -> deep_ty (arr A t u) = true ->
-    coherence_case K base (map_ctx m D) (map_ty m A) (map_tm m t) (map_tm m u) = coherence_case K base D A t u /\
-    operation_case K base (map_ctx m D) (map_ty m A) (map_tm m t) (map_tm m u) = operation_case K base D A t u;
+    side_condition K base (map_ctx m D) (map_ty m A) (map_tm m t) (map_tm m u) = side_condition K base D A t u;
   (* an object keeps its inputs, so a cell's gap stays a gap (Typing.v, gap_ok) *)
   width_natural : forall defs, separate defs -> forall G t, ok_tm K (with_definitions defs) G t star ->
     Nat.max 1 (width K base t) <= Nat.max 1 (width K base (map_tm (unfold defs) t)) }.

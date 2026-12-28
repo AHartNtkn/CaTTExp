@@ -166,8 +166,7 @@ Local Abbreviation N := (name K).
 Local Abbreviation cell := (@cell K).
 (* The side conditions of Core/Side.v *)
 Hypothesis T_pasting : forall D, pasting K T D = is_pasting D.
-Hypothesis T_coherence : forall D A t u, coherence_case K T D A t u = gray_coherence D A t u.
-Hypothesis T_operation : forall D A t u, operation_case K T D A t u = gray_operation D A t u.
+Hypothesis T_operation : forall D A t u, side_condition K T D A t u = gray_operation D A t u.
 Local Abbreviation ok_ctx := (ok_ctx K T). Local Abbreviation ok_ty := (ok_ty K T).
 Local Abbreviation ok_tm := (ok_tm K T). Local Abbreviation ok_sub := (ok_sub K T).
 

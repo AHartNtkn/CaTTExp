@@ -18,7 +18,7 @@ Definition kernel_name_of (k : H) : option coh_name := match k with rule c => So
 Lemma kernel_name_of_cell c : kernel_name_of (rule c) = Some c. Proof. reflexivity. Qed.
 Lemma kernel_name_of_sound k c : kernel_name_of k = Some c -> k = rule c. Proof. destruct k; cbn; try discriminate. now intros [= ->]. Qed.
 Lemma kernel_name_refl k : same k k = true. Proof. exact (same_head_refl eq_name eq_refl_ k). Qed.
-Lemma kernel_sides : (pasting H T = is_pasting) /\ (coherence_case H T = gray_coherence) /\ (operation_case H T = gray_operation).
+Lemma kernel_sides : (pasting H T = is_pasting) /\ (side_condition H T = gray_operation).
 Proof. now repeat split. Qed.
 Lemma kernel_writes c ix r : coh_rows rule same c ix = Some r -> deep_index rule same c ix = true -> term_rows H T (rule c) ix = Some r.
 Proof. exact (kernel_globular eq_name eq_sound c ix r). Qed.

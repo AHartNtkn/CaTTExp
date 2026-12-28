@@ -64,8 +64,7 @@ Hypothesis rows : forall c ix r, coh_rows rule (same_name K T) c ix = Some r -> 
 Hypothesis plain : plain_reads rule T.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Hypothesis T_pasting : forall D, pasting K T D = is_pasting D.
-Hypothesis T_coherence : forall D A t u, coherence_case K T D A t u = gray_coherence D A t u.
-Hypothesis T_operation : forall D A t u, operation_case K T D A t u = gray_operation D A t u.
+Hypothesis T_operation : forall D A t u, side_condition K T D A t u = gray_operation D A t u.
 Local Abbreviation ok_ctx := (ok_ctx K T). Local Abbreviation ok_ty := (ok_ty K T). Local Abbreviation ok_tm := (ok_tm K T). Local Abbreviation ok_sub := (ok_sub K T).
 Local Abbreviation pdeep_ty := (pdeep_ty rule (same_name K T)). Local Abbreviation pdeep_tm := (pdeep_tm rule (same_name K T)).
 Local Abbreviation pdeep_ctx := (pdeep_ctx rule (same_name K T)). Local Abbreviation pdeep_sub := (pdeep_sub rule (same_name K T)).

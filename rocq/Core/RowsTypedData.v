@@ -19,7 +19,7 @@ Module TS := CaTTExp.Core.Subst.
 
 Section Data.
 Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (mm : Multimap.mm_name -> K) (T : table K).
-Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
+Hypothesis sides : (pasting K T = is_pasting) /\ (side_condition K T = gray_operation).
 Local Notation same := (same_name K T).
 Hypothesis rule : forall b ix r, st_rows st cell same mm b ix = Some r -> term_rows K T (st b) ix = Some r.
 Hypothesis drule : forall b ix r, grpd_rows st cell same mm b ix = Some r -> term_rows K T (st b) ix = Some r.

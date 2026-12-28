@@ -52,8 +52,7 @@ Proof. apply Old.syntax_ind; intros; try (now destruct k); cbn; rewrite ?andb_tr
 (* Typing goes both ways. *)
 Context (T : table K).
 Hypothesis T_pasting : pasting K T = is_pasting.
-Hypothesis T_coherence : coherence_case K T = gray_coherence.
-Hypothesis T_operation : operation_case K T = gray_operation.
+Hypothesis T_operation : side_condition K T = gray_operation.
 Fixpoint up_ok_ctx G (d : W.wf_ctx theory gray G) {struct d} : ok_ctx K T (up_ctx G)
 with up_ok_ty G A (d : W.wf_ty theory gray G A) {struct d} : ok_ctx K T (up_ctx G) -> ok_ty K T (up_ctx G) (up_ty A)
 with up_ok_tm G t A (d : W.wf_tm theory gray G t A) {struct d} : ok_ctx K T (up_ctx G) -> ok_tm K T (up_ctx G) (up_tm t) (up_ty A)
@@ -162,15 +161,15 @@ Proof.
 Qed.
 
 Context (S : table K) (T : table L).
-Hypothesis S_side : (pasting K S = is_pasting) /\ (coherence_case K S = gray_coherence) /\ (operation_case K S = gray_operation).
-Hypothesis T_side : (pasting L T = is_pasting) /\ (coherence_case L T = gray_coherence) /\ (operation_case L T = gray_operation).
+Hypothesis S_side : (pasting K S = is_pasting) /\ (side_condition K S = gray_operation).
+Hypothesis T_side : (pasting L T = is_pasting) /\ (side_condition L T = gray_operation).
 (* The dual of a typed coherence is typed: the condition that Core/Maps.v asks for. *)
 Theorem dual_coherences D A t u : pasting K S D = true -> pure_ctx D = true -> pure_ty (arr A t u) = true ->
-  operation_case K S D A t u = true -> ok_ctx K S D -> ok_ty K S D (arr A t u) ->
+  side_condition K S D A t u = true -> ok_ctx K S D -> ok_ty K S D (arr A t u) ->
   ok_ctx L T (map_ctx m D) -> ok_ty L T (map_ctx m D) (map_ty m (arr A t u)) -> forall G s, ok_sub L T G s (map_ctx m D) ->
   ok_tm L T G (coh_image m D (arr A t u) (map_ctx m D) (map_ty m (arr A t u)) s) (subst_ty (map_ty m (arr A t u)) s).
 Proof.
-  intros ps pc pt side wd ty wd' ty' G s args. destruct S_side as [s1 [s2 s3]], T_side as [t1 [t2 t3]].
+  intros ps pc pt side wd ty wd' ty' G s args. destruct S_side as [s1 s3], T_side as [t1 t3].
   pose proof (deep_ok_ctx S D wd pc) as dc. pose proof (deep_ok_ty S D _ ty pt) as dt.
   assert (here : ok_tm K S D (coh D (arr A t u) (ids (len D))) (arr A t u)).
   { rewrite <- (proj1 (subst_ids (len D)) (arr A t u)) at 2. apply ok_coh; auto. now apply ids_into. }

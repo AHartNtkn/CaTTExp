@@ -481,5 +481,5 @@ Definition star_rows (b : st_name) (ix : Data K) : option (row K) :=
 (* The kernel's table, and these rows where it has none *)
 Definition star_table : table K := {|
   term_rows := fun k ix => match term_rows K T k ix with Some r => Some r | None => match k with Kernel.structure b => star_rows b ix | _ => None end end;
-  same_name := same_name K T; same_name_sound := same_name_sound K T; pasting := pasting K T; coherence_case := coherence_case K T;
-  operation_case := operation_case K T; width := width K T; width_subst := width_subst K T; width_former := width_former K T |}.
+  same_name := same_name K T; same_name_sound := same_name_sound K T; pasting := pasting K T; 
+  side_condition := side_condition K T; width := width K T; width_subst := width_subst K T; width_former := width_former K T |}.

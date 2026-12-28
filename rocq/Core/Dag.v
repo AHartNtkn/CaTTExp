@@ -89,8 +89,7 @@ Section Carry.
 Context {K : Type} (T : table K).
 (* The side conditions of Core/Side.v *)
 Hypothesis T_pasting : forall D, pasting K T D = is_pasting D.
-Hypothesis T_coherence : forall D A t u, coherence_case K T D A t u = gray_coherence D A t u.
-Hypothesis T_operation : forall D A t u, operation_case K T D A t u = gray_operation D A t u.
+Hypothesis T_operation : forall D A t u, side_condition K T D A t u = gray_operation D A t u.
 
 Local Notation side := (GraySupport.gray_side (K:=Empty_set)).
 Local Notation wf_ctx := (TypingWith.wf_ctx CaTTExp.Pure.pure side).

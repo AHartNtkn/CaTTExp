@@ -1901,7 +1901,7 @@ Proof. destruct a as [c|b|m|n]; cbn; [now destruct c as [|[]|[]]| |apply Multima
 Definition st_table : table (snamed N) := {|
   term_rows := fun k ix => match k with srule c => coh_rows srule same_snamed c ix | sstruct b => st_rows sstruct srule same_snamed smm b ix | smm p => Multimap.mm_rows smm p ix | sdefined _ => None end;
   same_name := same_snamed; same_name_sound := same_snamed_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := one_input |}.
+  pasting := is_pasting; side_condition := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := one_input |}.
 Definition is_rule (k : snamed N) : bool := match k with sdefined _ => false | _ => true end.
 
 Lemma some_row : { ix & { r | term_rows (snamed N) st_table (srule plain_name) ix = Some r } }.

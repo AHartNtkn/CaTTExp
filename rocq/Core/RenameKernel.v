@@ -17,8 +17,8 @@ Definition with_constants : table (head N) :=
   let T := kernel eqN sound in {|
   term_rows := fun k ix => match k with defined n => rows n ix | _ => term_rows (head N) T k ix end;
   same_name := same_name (head N) T; same_name_sound := same_name_sound (head N) T;
-  pasting := pasting (head N) T; coherence_case := coherence_case (head N) T;
-  operation_case := operation_case (head N) T; width := width (head N) T;
+  pasting := pasting (head N) T; 
+  side_condition := side_condition (head N) T; width := width (head N) T;
   width_subst := width_subst (head N) T; width_former := width_former (head N) T |}.
 End Constants.
 
@@ -58,8 +58,8 @@ Proof.
   unfold is_pasting. now rewrite (proj1 (proj2 (proj2 (plain_relabel label)))).
 Qed.
 Lemma coherence_renames D A t u :
-  operation_case K S D A t u = true ->
-  operation_case L T (relabel_ctx label D) (relabel_ty label A) (relabel_tm label t) (relabel_tm label u) = true.
+  side_condition K S D A t u = true ->
+  side_condition L T (relabel_ctx label D) (relabel_ty label A) (relabel_tm label t) (relabel_tm label u) = true.
 Proof.
   change (gray_operation D A t u = true ->
     gray_operation (relabel_ctx label D) (relabel_ty label A) (relabel_tm label t) (relabel_tm label u) = true).

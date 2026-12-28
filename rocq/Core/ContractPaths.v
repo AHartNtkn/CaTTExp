@@ -34,7 +34,7 @@ Section Paths.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
 Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
-Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
+Hypothesis sides : (pasting K T = is_pasting) /\ (side_condition K T = gray_operation).
 Local Notation same := (same_name K T).
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 
@@ -49,7 +49,7 @@ Proof.
   assert (dc_ : ok_tm D c (eqv B t u)).
   { rewrite <- (proj1 (subst_ids (len D)) (eqv B t u)). apply (pure_eqv_ok cell T rows name_refl); auto. now apply eqv_ok. }
   assert (dg : ok_tm D g (arr B t u)).
-  { rewrite <- (proj1 (subst_ids (len D)) (arr B t u)). destruct sides as [s1 [s2 s3]]. apply ok_coh; auto; [now rewrite s1|now rewrite s2, case]. }
+  { rewrite <- (proj1 (subst_ids (len D)) (arr B t u)). destruct sides as [s1 s3]. apply ok_coh; auto; [now rewrite s1|now rewrite s2, case]. }
   assert (good := shape_refl _ _ (shapes cell T rows name_refl) B (proper_arrows B below)).
   assert (da : ok_tm D (arrow_of cell B t u c) (arr B t u)) by now apply (arrow_ok cell T rows name_refl).
   apply (clean_ok cell T rows name_refl); auto; [| |apply eqv_ok; auto].

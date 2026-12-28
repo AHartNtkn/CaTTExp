@@ -57,12 +57,12 @@ Proof.
     pose proof (left_typed cell T D wD s xs (ex_intro _ hs e) d (proj2 lx) (proj1 lx)) as dk. cbn zeta in dk.
     constructor. repeat constructor; [exact w0|]. rewrite e0. exact dk.
 Qed.
-Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
+Hypothesis sides : (pasting K T = is_pasting) /\ (side_condition K T = gray_operation).
 Theorem pasting_ok (G : Ctx K) : pure_ctx G = true -> is_pasting G = true -> ok_ctx G.
 Proof.
   intros pu ps. unfold is_pasting in ps. apply PastingCheck.check_pasting_sound in ps; [|intros []].
   assert (d : deep_ctx G = true) by (apply simple_ctx_deep; [exact pu|destruct ps as [G' x h]; now apply dangling_simple in h]).
-  rewrite <- (proj1 (proj2 (proj2 up_plain)) G d). destruct sides as [s1 [s2 s3]]. apply (up_ok_ctx T s1 s3). apply DerivedWithBase.pasting_wf; [intros []|intros []|exact ps].
+  rewrite <- (proj1 (proj2 (proj2 up_plain)) G d). destruct sides as [s1 s3]. apply (up_ok_ctx T s1 s3). apply DerivedWithBase.pasting_wf; [intros []|intros []|exact ps].
 Qed.
 
 Corollary globular_premise A G0 A0 keep r : coh_rows cell same plain_name (index D A G0 A0 keep) = Some r -> inhabited (ok_all K T (premises r)).

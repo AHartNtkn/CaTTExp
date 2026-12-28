@@ -1,6 +1,6 @@
 # Three simplifications: one cell, one coherence; one contraction rule; two products
 
-*2026-12-28, "Consider three simplifications to the checker's rules". Anthony passed on an outside report on the sheet at commit 0fd2f0d with three proposals. This note tests each one. Argument level. The first version was checked by "Check kernel derivations and decidability" (`reviews/three-simplifications-check-2026-12-28.md`): no counterexample, and a better form of proposal 1, which is now §1. Its points W-1 to W-6 are worked in. **What is new since then is unread:** Lemmas 1 and 2, Propositions 1 and 2, and the text in §4. Nothing here is on the sheet yet.*
+*2026-12-28, "Consider three simplifications to the checker's rules". Anthony passed on an outside report on the sheet at commit 0fd2f0d with three proposals. This note tests each one. Argument level. The first version was checked by "Check kernel derivations and decidability" (`reviews/three-simplifications-check-2026-12-28.md`): no counterexample, and a better form of proposal 1, which is now §1. Its points W-1 to W-6 are worked in. The same thread then read §§1 to 5, and they hold with G-1 and G-2, which are worked into §5.1. **(prod) of §3 is on the sheet** (2026-12-28). The rules of §§1 and 2 are not: they change the central rule, so they are shown to Anthony first.*
 
 ## 0. Answer
 
@@ -60,7 +60,7 @@ At the end every entry of type ≡ has become a refl, and the variables left are
 
 > **Lemma 2 (variables are the support).** Lemma 4.2 of `lax-sc-completeness.md` holds for operation-free terms of T over a pasting context that contain coherences over contexts Ψ ⊢ct Ψ₀.
 
-*Proof.* Its induction needs one more case, coh_{Ψ,A}[τ] with Ψ ⊢ct Ψ₀. The value is that over Ψ₀, whose variables all occur in it. A contracted pair (y, c : u ≡ y) goes to τ(y) and τ(c) : τ(u) ≡ τ(y). It is enough that these mention only what the support of ⟦τ(u)⟧ contains. For τ(y) this is the induction hypothesis, since ⟦τ(y)⟧ = ⟦τ(u)⟧. The term τ(c) is itself a coherence coh_{Φ, a ≡ b}[ρ] of the coherence case. The value of a uses all of Φ₀, so by the same argument for Φ, all of ρ is in the support of ⟦a[ρ]⟧ = ⟦τ(u)⟧. ∎
+*Proof.* Its induction needs one more case, coh_{Ψ,A}[τ] with Ψ ⊢ct Ψ₀. The value is that over Ψ₀, whose variables all occur in it. A contracted pair (y, c : u ≡ y) goes to τ(y) and τ(c) : τ(u) ≡ τ(y). It is enough that these mention only what the support of ⟦τ(u)⟧ contains. For τ(y) this is the induction hypothesis, since ⟦τ(y)⟧ = ⟦τ(u)⟧. The term τ(c) is itself a coherence coh_{Φ, a ≡ b}[ρ] of the coherence case, because the pasting context around it has no entry of type ≡, so no variable has such a type. So its ends use every variable of Φ₀. The value of a uses all of Φ₀, so by the same argument for Φ, all of ρ is in the support of ⟦a[ρ]⟧ = ⟦τ(u)⟧. ∎
 
 > **Proposition 1.** Over a context Θ ⊢ct Θ₀, every type of operation-free terms of T that (coh!) accepts is inhabited by an operation-free term of T with the same value. So there is a translation t ↦ t\* from the new system to T that keeps values, commutes with substitution, and is the identity on terms of T.
 
@@ -84,7 +84,7 @@ At the end every entry of type ≡ has become a refl, and the variables left are
 *Proof.* No currying is needed, since each step goes through in one summand K = ⊗ λΘ_v.
 - *Lemma S.* K is a tensor of the same complexes as before, so its cells are composites of atoms. An atom is a tuple (θ_v). Take the tree T with a disk of dimension dim θ_v for each Θ_v. Its total cell is accepted by today's operation case, and the substitution that sends each disk to θ_v gives the atom. Composites inside K are coherences over a tree with one vertex X⃗ → Z that carries a globular pasting context, in gap g. For maps, the tuple of 0-cells is the composite along the tree.
 - *Lemmas 1 and 2, EL.* The projections of K to its factors are the ones used before. The support is a subtree of T with a pasting sub-context at each vertex, so it is a planar tree. The coherence case over it accepts the type. The uniqueness of the contraction holds with any condition on Γ₀ (`contraction-without-display.md` §6).
-- *KC.* Whiskering at levels ≥ 1 is over a tree with one vertex. At level 0 the ends are objects, and \|c\| is plugged into an input or put after the output. ∎
+- *KC.* Whiskering at levels ≥ 1 is over a tree with one vertex. At level 0 the ends are objects. To move s from X to X′ along c : X ≡ X′, put \|c\| : X → X′ after s if X is the output. If X is an input, plug \|c⁻¹\| : X′ → X into it, where c⁻¹ is the coherence X′ ≡ X over (X, X′, c). ∎
 
 ### 1.5 Deciding it
 
@@ -110,7 +110,7 @@ So the quick steps settle 98.7 %, and everything that is accepted today. The pat
 ### 1.6 What it costs
 
 - The decision needs the search of step 3 for types that are refused today. Its complexity is not known.
-- Theorem R and canonicity have rows for the coherence rule that speak of the total cell or of equal values. For them a coherence can be replaced by its translation, a composite of coherences of today's rule, by the cell t ≡ t\*. This has to be written into those rows.
+- Theorem R and canonicity have rows for the coherence rule that speak of the total cell or of equal values. For them a coherence can be replaced by its translation, a composite of coherences of today's rule, by the cell t ≡ t\*. The rows are in §5.
 - (OP-inv) of sheet §11 extends in the same way: a coherence is invertible if every generator in its cell is sent to an invertible cell.
 - The total cell stays on the sheet, for (arrow), (tensor) and pseudo cells. Only its part in SC goes.
 
@@ -206,11 +206,100 @@ The paragraphs of §6 that explain the two rules, the condition on C and the cas
 - *§1, the syntax; the list of assumptions; the table of what is implemented:* names only.
 - Nothing states a rule that depends on what C, ρ or A₀ were.
 
-## 5. What is left
+## 5. Theorem R and canonicity
 
-1. **A second look** at Lemmas 1 and 2 and Propositions 1 and 2, which are new since the check, and at the text of §4.
-2. The rows of Theorem R and canonicity for (coh) and (con), as in §1.6 and §4.
-3. Then the sheet, the checker (S94) and Rocq (S86).
-4. The converse of §1.5, for speed only.
+*Added 2026-12-28, read (same review, Update 2). Theorem R needs no new package, and Lemma P_𝒞 needs one new step.*
+
+**(con) at (lift) and (mor)** is (unit) and (nat), so the rows of `contraction-unit-metatheory.md` and `contraction-nat-metatheory.md` (both read) apply as they stand.
+
+**(con) at (≡).** The rows are those of the general (coh′), with the given p in place of the value of the pattern. By Proposition 3 of `canonicity-one-coherence-rule.md` the general (coh′) with (coh-β) is the plain form with ind and comp, and these two are (con) and (con-β) here.
+- *Soundness.* The space of pairs (y, c : u ≡ y) is a based path space, so it is contractible. A family over it has a section with the value p at (u, refl_u).
+- *Theorem R.* The package is P10 (`theorem-r-proof.md` §4.1, "the general form"), with one based path space in place of an iterated one. *Data:* u, p, (y, c) and the ends of C. *Solutions:* a path from (u, refl_u) to (y, c), and an element of C with an identification with the transport of p along it. This space is contractible at every shape. For (con-β), take the constant path and p.
+- *Canonicity.* Steps 1 to 3 of the row of (coh) in `canonicity-one-coherence-rule.md` §3. Step 2, "the pattern has a value", becomes "p has a value", which is the hypothesis of the induction. (con-β) is used where (coh-β) was.
+
+**(coh) with (coh!).**
+- *Theorem R.* The package is P1 with the complex of Δ (§4.1 there). It adds h to E_A ≃ Δ₀, with an identification with the cell that the side condition gives. The proof that E_A → R_A is a trivial cofibration uses that this is a cell of the free object on Δ₀. It does not use that the cell is total or that it uses every variable. (coh!) gives such a cell.
+- *Canonicity.* Step 4 of the row uses Lemma 4 there: t is joined to a term t̂ of the plain rule with the same value and support.
+  - The term t̂ is t\* of Proposition 1, with its ends moved along the joins of the boundary.
+  - The join t ≡ t̂ is one coherence, since the values are equal. The support is no longer needed for it. This is as well, because a term of the new system may mention variables that its value does not use.
+  - The value of t is then that of t̂, moved along the join.
+- *The algorithm* (`canonicity-algorithm.md` §2.3) evaluates a coherence as its total composite. For a coherence whose cell is not total, evaluate t\* and compose with the join.
+
+### 5.1 Lemma P_𝒞
+
+The lemma joins every term T of the fragment 𝒞 to a normal cell, by a square ⟦T⟧ that is defined by recursion on T (`syn-pair-algebraic-gluing.md` §§10.2, 10.13 and 10.14; for the present rules `canonicity-new-kernel-assembled.md` §§4 and 14). These are the clauses and arguments that mention a coherence.
+
+**(coh) with (coh!).** Let T = coh_{Δ,A}[σ] be a coherence that is not literally a term of today's system. There are two kinds (G-1 of the review):
+  - *(a)* today's rule refuses (Δ, A\*). Then v : A\* is the term of Proposition 1, step 4.
+  - *(b)* today's rule accepts (Δ, A\*), but A ≠ A\*, because the ends of A contain such coherences themselves. Then v := coh_{Δ,A\*}.
+
+  In both kinds v is a term over Δ built with today's rule only. The new clause applies to exactly these coherences, and the present clause to the others. So the two never apply to the same term.
+- *Clause 2 (a coherence).* Add one step in front of it, of the kind of clause 4: e : T ≡ v[σ], where the ends of v are moved to those of A by cells that are defined already (G-2 of the review): the squares ⟦t⟧ and ⟦t\*⟧ of an end t of A and its translation, joined at their normal cells by (NF-coh). No new coherence t ≡ t\* is used for this, because it would be of kind (b) and would need the clause again. With the ends in place, e is one coherence, since the values are equal. Then ⟦T⟧ is e followed by the square of v in the environment ⟦σ⟧.
+- *Termination.* v is not a subterm of T, so this needs a word. v has no refused coherence in it, and the recursion for such terms is the present one, which is complete. So first define the square for terms of today's rule. Then define it for all terms by recursion on T, which calls the first one at v and at the translations t\* of the ends of A, and itself only at σ and at the ends. The measure is (stage, size of T).
+- *Boundary and substitution (L1).* The ends of e are chosen at the given squares of the ends, so ∂⟦T⟧ = ⟦∂T⟧ literally. v depends only on the head (Δ, A), which is closed, so the clause commutes with substitution literally.
+- *Clause 5 (a map applied to a coherence).* The order of evaluation normalizes arguments first. So a map meets v[σ] and not T, and its present clause applies.
+- *Critical pairs.* e fires only at the new heads, and no other clause fires there. The one overlap is a map applied to T, with e inside. Its filler is the action of the map on e, the first kind of the list. The run of the clash script stands, since the heads that it knows are unchanged.
+- *Clause 6 (a step cell as an atom of another term).* e has equal values at its ends, and ⟦T⟧ contains it by definition. This is case (i).
+- *Equal values are joined (NF-coh).* This is relative coherence (RC) over strong Steiner contexts. It is about normal cells, and N(T) = N(v[σ]) is a composite built with today's rule. So RC is used as it stands.
+
+**(con) at (≡).** Let T = con_{E,C}(p)[e] with e = (t, d) and d : u ≡ t.
+- *The square* is that of §4 there, in two pieces. The leg is a cell T ≡ p, moved along d at the ends. It is itself an instance of (con), with (con-β) as its value at the point. The second piece is ⟦p⟧. It was the square of the pattern, and that piece needed Θ, A₀ and ρ.
+- *Termination.* The calls are on p, on t, d and u, and on the ends of C. All are displayed. The leg is a step and is not evaluated.
+- *Boundary.* The leg is chosen relative to the legs of the ends of C. The type of p is C[u, refl_u] literally. This is what A[κ] = A₀[ρ] was used for.
+- *Substitution.* p lives over Γ and is not closed. So (con)[γ] is con(p[γ]), and ⟦p[γ]⟧ = ⟦p⟧(⟦γ⟧) is L1 at the subterm p. The same was needed for ρ.
+
+**(con) at (lift) and (mor)** has the clauses of (nat) and (unit) in §14 there, under new names.
+
+*Result:* one new step, e, and no new kind of filler. [argued, read]
+
+## 6. What a change costs in Rocq and in the native checker
+
+*Counted 2026-12-28 on main, from the files and not by trying the change. The two changes are independent, and (con) is much the cheaper one.*
+
+### 6.1 (con)
+
+**(lift) and (mor) cost names only.** The rows `s_unit`, `s_nat` and their β in `Core/Structures.v`, and `infer_sg` with `nat_condition` in `checker/src/sig.rs`, have the form of (con) already.
+
+**(≡) in Rocq.** The general (coh′) is `via_name` in `Core/Contract.v`. It is named in 21 files, and 14 build its index.
+- *Induction hides it.* 88 files mention the induction files, `ContractInduction.v`, `ContractLater.v` and `ContractPair.v`. If their theorems keep their statements, with (con) in the proofs, the users of these theorems do not change.
+- *What goes:* the computation of the contraction and of the pattern for induction (`contraction_ind` in `ContractInduction.v`, `pattern_good`, a part of `ContractShapes.v`).
+- *What has to be redone:* the new row's laws, that is, naturality under definitions (`ContractNatural.v`), renaming (`RenameCoherenceRows.v`), decidability (`RuleDecidable.v` and the files `*Decidable.v` that build on it) and the duality (`ContractDualImages.v`); the clause for `via` in `SurfaceClauses.v` and `SurfaceFaithful.v`; and the instances that contract in one step what (con) does in several (`FormerAlongEqv.v`, `ExchangedEnds.v`, `MiddleGapsDual.v`).
+
+**(≡) in the native checker.** The form `via [c, …] p(ρ)` with its `_beta`, in `parse.rs`, `elab.rs`, `syntax.rs` and `cohinv.rs`. 3 of the 81 vignettes use it, on 14 lines.
+
+### 6.2 (coh!)
+
+**What does not depend on the two cases in Rocq.** `coh_rows_with` takes the test on (Γ₀, A₀) as a parameter. So these hold for any test: substitution, types of types and uniqueness of types; that a contraction is typed and does not depend on the order (`ContractTyped.v`, `ContractChosen.v`, `ContractComplete.v`, `KernelContraction.v`); naturality under definitions; and decidability.
+
+**What does.**
+
+| Proof | Files | Why |
+|---|---|---|
+| the value of a term | `GraySupport.v`, `StrictInterpret.v`, `StrictSoundness.v` | the value of a coherence is ∅ or the total chain. It becomes the one cell, which has to be found |
+| duality D | `ContractDualSide.v`, `ContractDualRow.v`, `ContractDualPlanarCases.v`, `ContractDualWord.v` (1,454 lines), `DualCoh.v`, `GrayDual*.v` | they go through the cases |
+| renaming of names | `RenamePlanar.v`, `RenameGlobular.v` (1,159 lines) | the same |
+| order of Γ₀ | `PlanarOrderFree.v` (527 lines) | the same |
+| that a given shape is accepted: units, composites, refl, whiskerings (S141) | `ContractShapes.v`, `SortedComposites.v`, `Side.v`, `Whisker*.v` and the examples | they only show that a case holds |
+
+The last row moves with one lemma, *what a case accepts, the new test accepts* (§1.1). It needs that the empty chain and the total chain are alone, that is, that the basis is loop-free, which I have not found in Rocq.
+
+**S141** (does the planar rule accept every whiskering by planar substitution?) becomes neither easier nor pointless. The coherences there are of the operation case, and to show that the total cell is the value is still the way to show that there is exactly one cell. What is proved there stays in use through the lemma.
+
+**In the native checker** the value of a coherence and the test are in `gray.rs`. About 175 of its 478 lines go. In their place come the chains, the linear system and the search of §1.5.
+
+### 6.3 Order
+
+1. (con) in the native checker, with the 3 vignettes.
+2. (con) in Rocq as a new row beside `via_name`; then the proofs of the induction theorems; then the direct uses; then `via_name` goes. The table is sound at every step.
+3. (coh!) in the native checker, with the old test run beside it on all vignettes.
+4. In Rocq, the lemma of §6.2 first, on its own. Then the value of a term, then renaming and order, then the duality.
+
+Steps 1 and 2 make sense without 3 and 4. For (coh!) the sheet gets shorter and the Rocq side gets longer.
+
+## 7. What is left
+
+1. Anthony sees the rules of §§1 and 2 first. The edit of the sheet and of chapters 1, 2, 3, 6, 8 and 9 is written and waits for that.
+2. Then the checker (S94) and Rocq (S86), in the order of §6.3.
+3. The converse of §1.5, for speed only.
 
 The owner of each is on ledger row S149.

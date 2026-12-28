@@ -131,3 +131,21 @@ The note now takes (coh!) in place of a displayed w, and adds Lemmas 1 and 2, Pr
 - **§4, the sheet text and the reread for W-6,** is consistent with the sheet. The contraction text drops the old clause "unless it is itself an entry of C that has not been contracted yet". That is right now that C is all the entries of type ≡, contracted from the highest dimension. Theorem R and canonicity for (coh!) and (con) remain to be read, as §5 of the note says.
 
 **Left:** the two sentences above, and §5 of the note. Owner: "Consider three simplifications to the checker's rules".
+
+## Update 2, 2026-12-28: §5 of the note (Theorem R, canonicity, Lemma P_𝒞)
+
+The note's four questions are answered in order, with one gap (G-1) and one point to state (G-2).
+
+1. **Termination in two stages: right,** also when A or σ contain refused heads. The recursion on T calls itself at σ and at the ends t, u of A, which are subterms. It calls the first stage at v and at t\*, u\*, which have no refused head. So the measure is (stage, size of T). *Condition:* see G-2.
+2. **Critical pairs.** No pair is missing among those that involve e and a map. But there is a gap in where e applies:
+   - **G-1.** "A coherence that today's rule refuses" has to mean: **a head that is not literally a term of today's system.** That covers two kinds. (a) Heads whose (Δ, A\*) today's rule refuses. (b) Heads that today's rule accepts at A\*, but whose A ≠ A\* because the ends contain refused heads.
+   - For kind (b) there is today no clause, since the present clause 2 is for terms of today's system. If (b) were read by values as accepted, both e and the present clause would apply, and the Var check would give different answers for t and t\* (a new term may mention variables that its value does not use).
+   - *Repair:* e applies to every head that is not a term of today's system, with v := coh_{Δ,A\*} in kind (b). Then there is no overlap, and L1 holds as stated.
+3. **(con) at (≡): right.** p is a subterm, so L1 at p is the induction hypothesis. The leg is built uniformly from (E, C, p, e), so it commutes with substitution literally. At e = (u, refl_u) it is (con-β).
+4. **Theorem R, P1: right.** The step from E_A to R_A attaches h with its boundary already present, together with an identification with an existing cell of the free object on Δ₀. That is a trivial cofibration whatever the cell is. So P1 needs only that some cell exists. Uniqueness, totality and Var are not used.
+
+- **G-2 (to state).** In clause 2, the ends of v[σ] are moved to the ends of T. This must be done by cells that are already defined: the squares ⟦t⟧ (second stage, a subterm) and ⟦t\*⟧ (first stage), joined at their normal cells by NF-coh. Joins t ≡ t\* written as new coherences would themselves be heads of kind (b) and need the clause again. That recursion terminates too, since t\* has no refused head, but then the measure has to say so. The simplest is to state the first reading.
+
+Canonicity (step 4, with t̂ := t\* moved and t ≡ t̂ one coherence) and the algorithm (evaluate t\* and compose with the join) hold.
+
+**Left:** G-1 and G-2, owner "Consider three simplifications to the checker's rules". With them, §5 holds, and the text of §4 can go on the sheet.

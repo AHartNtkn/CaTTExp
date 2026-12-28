@@ -44,6 +44,16 @@ Definition over_core (Z : tm) (es : list entry) : Prop := match rev es with
    [lies_over hid Z vis S q] says that the source S has the projection q. Here Z is given over [hid], and S and q over [vis] too *)
 Definition core_at (vis : list entry) (Z : tm) : tm := wk (total entry_size vis) (core Z).
 Definition fixed_in (vis hid : list entry) (t : tm) : Prop := over_ctx (total entry_size (vis ++ hid)) t.
+(* ⟦Dᵏ⟧, with ⟦D¹⟧ = I *)
+Definition disk (k : nat) : tm := let A := fix A j := match j with 0 => maps [] (var 0) | S j => cell To 0 (A j) (var (2 * j + 1)) (var (2 * j + 2)) end in
+  gen (sig First 0 (carrier :: flat_map (fun j => [op_ (A j); op_ (A j)]) (seq 0 k) ++ [op_ (A k)]) []) 0.
+(* S ⊗ ⟦Dᵏ⟧, or ⟦Dᵏ⟧ ⊗ S if [flip], and its projection *)
+Definition with_disk (flip : bool) (S_ : tm) (k : nat) : tm := if flip then tensor (disk k) S_ else tensor S_ (disk k).
+Definition on_disk (flip : bool) (S_ : tm) (k : nat) : list tm := if flip then [disk k; S_] else [S_; disk k].                       (* the two as a list *)
+Definition list_proj (flip : bool) (S_ : tm) (k : nat) (C q : tm) : tm :=
+  term (postc (map_cel (on_disk flip S_ k) S_ (if flip then proj2 (disk k) S_ else proj1 S_ (disk k))) C q).
+Definition disk_proj (flip : bool) (S_ : tm) (k : nat) (C q : tm) : tm :=
+  lft (if flip then tensor_sg (disk k) S_ else tensor_sg S_ (disk k)) [list_proj flip S_ k C q; C] 0.
 (* c ▹ q′ for the map or cell c last declared, of type A into T, and q′ : T → C *)
 Definition followed (A : ty) (C q' : tm) : cel := postc (Cel (view (wk_ty 1 A)) (var 0)) (wk 1 C) (wk 1 q').
 (* w itself, given together with a cell o : f ≡ q, where f : S → C is the map in which the boundary of w starts *)
@@ -51,7 +61,9 @@ Definition based (H : hom) (w q o : tm) : tm := let G := generic 0 H in let n :=
   gencoh (generic_ctx 0 H ++ [ty_of G; B; eqT B (var (S (length (inputs H)))) (var (S n))]) (ty_of G) (shape_args H ++ [w; q; o]).
 (* A map S → T is declared over the projection q of S. A cell r : u → v between such maps is declared over any cell w between
    u ; q′ and v ; q′, together with a cell o : u ; q′ ≡ q. So its boundary compares u with the projection and with no other map.
-   Without o, a point c : ⊤ → Core(Z) from outside would give (W; p : W → Core(Z); p ≡ ! ; c), which pullback does not preserve *)
+   This is a cell of the objects over Core(Z) between u, with o, and
+   v, with the cell that o, r and w give. Without o, a point c : ⊤ → Core(Z) from outside would give (W; p : W → Core(Z); p ≡ ! ; c),
+   which pullback does not preserve *)
 Definition right_base (A : ty) (C q' q w : tm) : Prop := match A with
   | maps _ _ => w = wk 1 q | _ => exists w' o, w = based (hom_of (followed A C q')) w' (wk 1 q) o end.
 Inductive lies_over (hid : list entry) (Z : tm) : list entry -> tm -> tm -> Prop :=
@@ -59,6 +71,7 @@ Inductive lies_over (hid : list entry) (Z : tm) : list entry -> tm -> tm -> Prop
 | lies_carrier vis i A : is_carrier vis (S i) = true -> nth_error (sg_ctx vis) i = Some A -> wk_ty (S i) A = maps [var (S i)] (core_at vis Z) -> lies_over hid Z vis (var (S i)) (var i)
 | lies_el vis i F q : el_of vis i = Some F -> lies_over hid Z vis (var i) q -> lies_over hid Z vis (fam_total F) (thenm (fam_total F) (var i) (core_at vis Z) (fam_map F) q)
 | lies_value vis w : val_source w = core Z -> let k := total entry_size vis in lies_over hid Z vis (wk k (val_total w)) (wk k (val_map w))
+| lies_disk vis flip S_ k q : lies_over hid Z vis S_ q -> lies_over hid Z vis (with_disk flip S_ k) (disk_proj flip S_ k (core_at vis Z) q)
 | lies_structure vis P : over_core (wk (total entry_size vis) Z) (entries P) -> sliced hid Z vis (entries P) -> lies_over hid Z vis (gen P 0) (gen P 1)
 (* K ↓_P X with N, P and N → P over Γ, and the fibre product with a term of ⋆ *)
 | lies_comma vis flip g N X P n x q : lies_over hid Z vis X q ->
@@ -66,21 +79,27 @@ Inductive lies_over (hid : list entry) (Z : tm) : list entry -> tm -> tm -> Prop
     let S_ := comma_ob_sg flip g N X P n x in lies_over hid Z vis (gen S_ 0) (thenm (gen S_ 0) X (core_at vis Z) (gen S_ 2) q)
 | lies_star_comma vis flip N X F x M G r q : lies_over hid Z vis X q -> fixed_in vis hid N ->
     let S_ := star_comma_sg flip N X F x M G r in lies_over hid Z vis (gen S_ 0) (thenm (gen S_ 0) X (core_at vis Z) (gen S_ 2) q)
+(* the list of sources of an entry, with its projection: one source, maybe with a disk after it or before it *)
+with list_over (hid : list entry) (Z : tm) : list entry -> list tm -> tm -> Prop :=
+| over_one vis S_ q : lies_over hid Z vis S_ q -> list_over hid Z vis [S_] q
+| over_disk vis flip S_ k q : lies_over hid Z vis S_ q -> list_over hid Z vis (on_disk flip S_ k) (list_proj flip S_ k (core_at vis Z) q)
 (* the entries of Ψ, under the entries vis around it *)
 with sliced (hid : list entry) (Z : tm) : list entry -> list entry -> Prop :=
 | sliced_nil vis : sliced hid Z vis []
 | sliced_carrier vis es p : sliced hid Z vis es -> let C := core_at (carrier :: es ++ vis) Z in p = proj C \/ (exists r, p = field (maps [var 0] C) r) ->
     sliced hid Z vis (p :: carrier :: es)
 | sliced_star vis es e : match e with el _ _ _ | over_value _ _ _ | over_cell _ _ _ _ => True | _ => False end -> sliced hid Z vis es -> sliced hid Z vis (e :: es)
-| sliced_first vis es A r S_ i q q' w : sliced hid Z vis es -> base_type A = ([S_], var i) -> is_carrier es i = true -> lies_over hid Z (es ++ vis) S_ q -> lies_over hid Z (es ++ vis) (var i) q' ->
+| sliced_first vis es A r Xs i q q' w : sliced hid Z vis es -> base_type A = (Xs, var i) -> is_carrier es i = true -> list_over hid Z (es ++ vis) Xs q -> lies_over hid Z (es ++ vis) (var i) q' ->
     right_base A (core_at (es ++ vis) Z) q' q w -> sliced hid Z vis (over w :: field A r :: es)
-| sliced_fixed vis es A r S_ T q : sliced hid Z vis es -> base_type A = ([S_], T) -> fixed_in (es ++ vis) hid T -> lies_over hid Z (es ++ vis) S_ q ->
+| sliced_fixed vis es A r Xs T q : sliced hid Z vis es -> base_type A = (Xs, T) -> fixed_in (es ++ vis) hid T -> list_over hid Z (es ++ vis) Xs q ->
     sliced hid Z vis (field A r :: es)
-| sliced_last vis es A r r' S_ T q q' w : sliced hid Z vis es -> base_type A = ([S_], T) -> lies_over hid Z (es ++ vis) S_ q -> lies_over hid Z (es ++ vis) T q' ->
+| sliced_last vis es A r r' Xs T q q' w : sliced hid Z vis es -> base_type A = (Xs, T) -> list_over hid Z (es ++ vis) Xs q -> lies_over hid Z (es ++ vis) T q' ->
     let C := core_at (es ++ vis) Z in right_base A C q' q w -> let c := followed A C q' in sliced hid Z vis (field (eqT (ty_of (hom_of c)) (term c) w) r' :: field A r :: es)
 | sliced_cone vis es k F G r bs n q : sliced hid Z vis es -> lies_over hid Z (es ++ vis) (val_source F) q -> sliced hid Z vis (star_cell k F G r bs n :: es).
 
 (* ** The places *)
+(* no entry ends in the total object E of El. In a source E stands for ⊤ ↓ X (§6) *)
+Definition not_total (vis : list entry) (Z : tm) : Prop := match Z with var i => is_place vis i -> is_carrier vis i = true | _ => True end.
 Inductive cov : list entry -> list entry -> option tm -> tm -> Prop :=
 | cov_fixed vis hid bz t : fixed vis hid bz t -> cov vis hid bz t                                 (* K *)
 | cov_carrier vis hid bz i : is_place vis i -> cov vis hid bz (var i)                          (* X *)
@@ -100,7 +119,7 @@ with all_entries : mode -> list entry -> list entry -> option tm -> list entry -
 with entry_ok : mode -> list entry -> list entry -> option tm -> list entry -> entry -> Prop :=
 | ok_carrier m vis hid bz es : closed es -> entry_ok m vis hid bz es carrier
 | ok_proj m vis hid bz es B : m <> LastOnly -> fixed (carrier :: es ++ vis) hid bz B -> entry_ok m vis hid bz (carrier :: es) (proj B)
-| ok_el m vis hid bz es v s n : m <> LastOnly -> match es with carrier :: _ | proj _ :: _ => True | _ => False end -> entry_ok m vis hid bz es (el v s n)
+| ok_el m vis hid bz es v s n : m <> LastOnly -> match es with carrier :: _ => True | proj _ :: _ => bz <> None | _ => False end ->      (* one base, and in a signature over Core(Z) also ⋆ *) entry_ok m vis hid bz es (el v s n)
 | ok_field m vis hid bz es A r : closed es -> of_maps A -> Forall2 (recorded es) (fst (base_type A)) r ->
     between m vis hid bz es (fst (base_type A)) (snd (base_type A)) ->
     (el_of es (target_of A) <> None -> star_type A /\ length (fst (base_type A)) = 1) -> entry_ok m vis hid bz es (field A r)
@@ -115,10 +134,10 @@ with entry_ok : mode -> list entry -> list entry -> option tm -> list entry -> e
     (bs <> [] -> k = Eq /\ Nat.even (length bs) = true) -> recorded es (val_total (fst (star_ends F G))) r -> entry_ok m vis hid bz es (star_cell k F G r bs n)
 (* the three lines of the table: the sources and the target of an entry *)
 with between : mode -> list entry -> list entry -> option tm -> list entry -> list tm -> tm -> Prop :=
-| between_any m vis hid bz es Xs Z : m = AnySignature -> Forall (cov (es ++ vis) hid bz) Xs -> cov (es ++ vis) hid bz Z -> between m vis hid bz es Xs Z
+| between_any m vis hid bz es Xs Z : m = AnySignature -> Forall (cov (es ++ vis) hid bz) Xs -> cov (es ++ vis) hid bz Z -> not_total (es ++ vis) Z -> between m vis hid bz es Xs Z
 | between_first m vis hid bz es Xs i : m = FirstOnly -> Forall (cov (es ++ vis) hid bz) Xs -> is_carrier es i = true -> between m vis hid bz es Xs (var i)
 | between_last m vis hid bz es Ks X Ks' Z : m = LastOnly -> Forall (fixed (es ++ vis) hid bz) Ks -> from_carrier vis hid bz es X -> Forall (fixed (es ++ vis) hid bz) Ks' ->
-    cov (es ++ vis) hid bz Z -> between m vis hid bz es (Ks ++ X :: Ks') Z
+    cov (es ++ vis) hid bz Z -> not_total (es ++ vis) Z -> between m vis hid bz es (Ks ++ X :: Ks') Z
 (* a carrier X of this signature, or X.N: N ↓ X or X ↓ N, with its arrow in either gap *)
 with from_carrier : list entry -> list entry -> option tm -> list entry -> tm -> Prop :=
 | from_X vis hid bz es i : is_carrier es i = true -> from_carrier vis hid bz es (var i)

@@ -55,7 +55,7 @@ Definition star_comma_args (P : sg) (X : tm) : option (bool * tm * family * opti
 Definition fixed_in_b (vis hid : list entry) (t : tm) : bool := over_last (total entry_size (vis ++ hid)) t.
 Definition over_core_b (Z : tm) (es : list entry) : bool := match rev es with
   | carrier :: field A _ :: _ => eqty A (maps [var 0] (wk 1 (core Z))) | carrier :: proj B :: _ => eqtm B (wk 1 (core Z)) | _ => false end.
-Fixpoint lies_b (n : nat) (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : option tm := match n with 0 => None | S n =>
+Fixpoint lies_b (n : nat) (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : option tm := match n with 0 => None | S n => let S0 := S_ in
   let C := core_at vis Z in let k := total entry_size vis in
   if eqtm S_ C then Some (id_ob C) else
   let value := if over_last k S_ then match value_of_total hid (unwk k S_) with
@@ -76,29 +76,41 @@ Fixpoint lies_b (n : nat) (hid : list entry) (Z : tm) (vis : list entry) (S_ : t
         | [star_cell _ _ _ _ _ _; field (maps _ X) _; _; _] => let X := unwk 2 X in match star_comma_args P X with
             | Some (_, N, _, _, _, _) => if fixed_in_b vis hid N then leg X else None | None => None end
         | _ => None end in
-      match comma, star with Some q, _ | None, Some q => Some q | None, None =>
+      let disk_ := match entries P with
+        | [field (maps [a; b] _) _; carrier] => let a := unwk 1 a in let b := unwk 1 b in
+            let try flip S_ D := match D with gen Q 0 => let k := (length (entries Q) - 1) / 2 in
+              if eqtm S0 (with_disk flip S_ k) then option_map (disk_proj flip S_ k C) (lies_b n hid Z vis S_) else None | _ => None end in
+            match try false a b with Some q => Some q | None => try true b a end
+        | _ => None end in
+      match (match comma with Some q => Some q | None => match star with Some q => Some q | None => disk_ end end) with Some q => Some q | None =>
         if over_core_b (wk k Z) (entries P) && sliced_b n hid Z vis (entries P) then Some (gen P 1) else None end
   | _ => None end end end
 with sliced_b (n : nat) (hid : list entry) (Z : tm) (vis es : list entry) : bool := match n with 0 => false | S n =>
   let rec := sliced_b n hid Z vis in let lies es := lies_b n hid Z (es ++ vis) in let C es := core_at (es ++ vis) Z in
-  let source A := match fst (base_type A) with [S_] => Some S_ | _ => None end in let target A := snd (base_type A) in
+  let list_ es A := match fst (base_type A) with
+    | [S_] => lies es S_
+    | [a; b] => let try flip S_ D := match D with gen Q 0 => let k := (length (entries Q) - 1) / 2 in
+          if eqtm D (disk k) then option_map (list_proj flip S_ k (C es)) (lies es S_) else None | _ => None end in
+        match try false a b with Some q => Some q | None => try true b a end
+    | _ => None end in let target A := snd (base_type A) in
   let right A C q' q w := match A with maps _ _ => eqtm w (wk 1 q) | _ => match w with
     | coh _ _ (o :: _ :: w' :: _) => eqtm w (based (hom_of (followed A C q')) w' (wk 1 q) o) | _ => false end end in
   match es with
   | [] => true
   | el _ _ _ :: es | over_value _ _ _ :: es | over_cell _ _ _ _ :: es => rec es
   | star_cell _ F _ _ _ _ :: es => opt (lies es (val_source F)) && rec es
-  | over w :: field A _ :: es => match source A, target A with
-      | Some S_, var i => is_carrier es i && match lies es S_, lies es (target A) with Some q, Some q' => right A (C es) q' q w | _, _ => false end | _, _ => false end && rec es
+  | over w :: field A _ :: es => match target A with
+      | var i => is_carrier es i && match list_ es A, lies es (target A) with Some q, Some q' => right A (C es) q' q w | _, _ => false end | _ => false end && rec es
   | proj B :: carrier :: es => eqtm B (C (carrier :: es)) && rec es
   | field A _ :: es =>
       match es with carrier :: es => eqty A (maps [var 0] (C (carrier :: es))) && rec es | _ => false end
-      || match source A with Some S_ => fixed_in_b (es ++ vis) hid (target A) && opt (lies es S_) | None => false end && rec es
+      || fixed_in_b (es ++ vis) hid (target A) && opt (list_ es A) && rec es
       || match es, A with
-         | field A' _ :: es, cell Eq _ _ _ w => match source A' with None => false | Some S_ => match lies es S_, lies es (target A') with
-             | Some q, Some q' => (let c := followed A' (C es) q' in eqty A (eqT (ty_of (hom_of c)) (term c) w)) && right A' (C es) q' q w && rec es | _, _ => false end end
+         | field A' _ :: es, cell Eq _ _ _ w => match list_ es A', lies es (target A') with
+             | Some q, Some q' => (let c := followed A' (C es) q' in eqty A (eqT (ty_of (hom_of c)) (term c) w)) && right A' (C es) q' q w && rec es | _, _ => false end
          | _, _ => false end
   | _ => false end end.
+Definition not_total_b (vis : list entry) (Z : tm) : bool := match Z with var i => negb (opt (comp_index vis i)) || is_carrier vis i | _ => true end.
 Fixpoint cov_b (n : nat) (vis hid : list entry) (bz : option tm) (t : tm) : bool := match n with 0 => false | S n =>
   fixed_b n vis hid bz t || match t with var i => opt (comp_index vis i)
   | gen P i => (i <? sg_size P) && is_carrier (entries P) (sg_size P - 1 - i) && placed_b n (match dir_of P with First => FirstOnly | Last => LastOnly end) vis hid bz P | _ => false end end
@@ -114,12 +126,12 @@ with entry_b (n : nat) (m : mode) (vis hid : list entry) (bz : option tm) (es : 
   match e with
   | carrier => closed_b es
   | proj B => negb (mode_eqb m LastOnly) && match es with carrier :: _ => fixed_b n (es ++ vis) hid bz B | _ => false end
-  | el _ _ _ => negb (mode_eqb m LastOnly) && match es with carrier :: _ | proj _ :: _ => true | _ => false end
+  | el _ _ _ => negb (mode_eqb m LastOnly) && match es with carrier :: _ => true | proj _ :: _ => opt bz | _ => false end
   | field A r => closed_b es && of_maps_b A && let '(Xs, Z) := base_type A in zipb (recorded_b es) Xs r &&
       (if opt (el_of es (target_of A)) then star_type_b A && (length Xs =? 1) else true) && match m with
-      | AnySignature => forallb (cov_b n (es ++ vis) hid bz) Xs && cov_b n (es ++ vis) hid bz Z
+      | AnySignature => forallb (cov_b n (es ++ vis) hid bz) Xs && cov_b n (es ++ vis) hid bz Z && not_total_b (es ++ vis) Z
       | FirstOnly => forallb (cov_b n (es ++ vis) hid bz) Xs && match Z with var i => is_carrier es i | _ => false end
-      | LastOnly => cov_b n (es ++ vis) hid bz Z && existsb (fun i => from_b n vis hid bz es (nth i Xs (var 0)) && forallb (fixed_b n (es ++ vis) hid bz) (firstn i Xs ++ skipn (S i) Xs)) (seq 0 (length Xs)) end
+      | LastOnly => cov_b n (es ++ vis) hid bz Z && not_total_b (es ++ vis) Z && existsb (fun i => from_b n vis hid bz es (nth i Xs (var 0)) && forallb (fixed_b n (es ++ vis) hid bz) (firstn i Xs ++ skipn (S i) Xs)) (seq 0 (length Xs)) end
   | over _ => negb (mode_eqb m LastOnly) && match es with field A _ :: es => opt (proj_of es (target_of A)) | _ => false end
   | over_value w r _ => negb (mode_eqb m LastOnly) && alone && match fst (fst (declared es)) with maps [S_] (var X) => eqtm S_ (val_source w) &&
         match el_of es X with Some (Fam v s _) => match value_sign w with None => true | Some (v', s') => sign_beq v v' && side_beq s s' end | _ => false end | _ => false end

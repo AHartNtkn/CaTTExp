@@ -80,3 +80,21 @@ By the sheet, a cell F → G at ⋆⁻ is a map of total objects G → F. In ⊤
 - **(fill) holds as stated.** Im(gap(Cube(f))) → Lifts(Cube(f)) being invertible says that every sphere of lifts of a cube merely fills. For a map of groupoids that is the fibre criterion for an equivalence, and (cubes) carries it to f. At j = 0 the sphere is empty, and the premise is mere surjectivity on cubes.
 
 **Not reread:** the derived rules of §11 one by one. They are terms built from the rules, so a mistake there cannot make the kernel inconsistent, only make a name mean the wrong thing. Their readings are listed with each. *Owner:* this thread, at lower priority.
+
+## Update 2, 2026-12-28: reading of the repair (PR 4305)
+
+The repair holds: §6 *Bases* and *Carriers over a base*, §8 after ∫, and `structures-over-a-base.md` §4b. The principle "a family over S⃗ is an object over S⃗, and every cell between families lies over S⃗, in every dimension" covers every place where A-1 could occur. Tried against it:
+- the circle example of §1, which is now refused, since θ ▹ p is the loop and not the identity;
+- the same θ as a cell ≡ of a cone in ⋆ (∀(W; r, r′ : F → G; θ : r ≡ r′));
+- κ in "full" over ⋆;
+- the cell r of X.N at P := ⋆;
+- the fibres of U(Ψ) over Core(Z), §4a;
+- an entry ≡ between cells ≡, one dimension up.
+
+All of them lie over S⃗ by the principle, and none of the false conclusions follows.
+- A-2 is written for E, for ∫ and for Hom_⋆ at ⋆⁻.
+- A-3 is refused, and written as an operation with ⟦D¹⟧ in the gap.
+
+*One wording point:* the formula (θ ▹ p_G) · o′ ≡ o is given at ⋆⁺. At ⋆⁻ it reads (θ ▹ p_F) · o′ ≡ o, with m : E_G → E_F. "At ⋆⁻ reversed" could be added. It is a reading, not a gap.
+
+**The sheet part of S158 is closed.**

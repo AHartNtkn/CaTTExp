@@ -38,7 +38,7 @@ with eqentry (e f : entry) {struct e} : bool := match e, f with
   | el v s n, el v' s' n' => sign_beq v v' && side_beq s s' && (n =? n')
   | field A r, field A' r' => eqty A A' && leqb (oeqb Nat.eqb) r r' | over w, over w' => eqtm w w'
   | over_value w r n, over_value w' r' n' => eqvalue w w' && oeqb Nat.eqb r r' && (n =? n')
-  | over_cell w c r n, over_cell w' c' r' n' => eqtm w w' && eqtm c c' && oeqb Nat.eqb r r' && (n =? n')
+  | over_cell w c i r n, over_cell w' c' i' r' n' => eqtm w w' && eqtm c c' && leqb eqtm i i' && oeqb Nat.eqb r r' && (n =? n')
   | star_cell k F G r bs n, star_cell k' F' G' r' bs' n' => eqk k k' && eqvalue F F' && eqvalue G G' && oeqb Nat.eqb r r' &&
       leqb (fun a b => eqtm (fst a) (fst b) && eqtm (snd a) (snd b)) bs bs' && (n =? n')
   | _, _ => false end

@@ -116,3 +116,7 @@ Definition right_way : list test := [cone_map Cocart left_ right_; cone_map Cart
 Definition wrong_way : list test := [cone_map Cocart right_ left_; cone_map Cart left_ right_].
 (* a cell over ⋆ in the gap of the other side *)
 Definition other_gap : list side_condition := [sg0 First (over_itself (fld (point Cocart After) (cell To 0 (maps [v 22] (v 13)) (v 4) (v 4))))].
+(* z ≡ z over a map with no inverse data, and with inverse data for another map: |refl(P)| ≡ 1 in the place of |refl(P)| ≡ [υ] *)
+Definition no_inverse : list side_condition := [s_any (Sg First (eq_points_with (fun _ => []) Cocart After)); sg0 First (eq_points_with (fun _ => []) Cart Before)].
+Definition wrong_inverse : list test := both (fun o s => [T (FC o s) (gen (Sg First (eq_points_with inverse_of_other o s)) 0)]).
+Definition equal_points : list side_condition := [s_any (Sg First (eq_points Cocart After)); sg0 First (eq_points Cart Before)].

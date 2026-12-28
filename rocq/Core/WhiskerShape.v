@@ -234,25 +234,27 @@ Proof. vm_compute. reflexivity. Qed.
 Lemma accept5 : globular_accept (fold_left extend Ts5 empty) (arr (arr star (var 0) (var 1)) (var 2) (var 3)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
+Lemma fst_combine_seq {A : Type} (l : list A) : forall s, map fst (combine (seq s (length l)) l) = seq s (length l).
+Proof. induction l as [|x l IH]; intros s; [reflexivity|]. cbn. now rewrite IH. Qed.
+
 Section Pat.
-Variables (cs : list bool) (g : nat).
+Variables (cs : list bool) (g : nat) (cl : list (Ty K)).
 Let n := length cs.
 Let m := length (car cs).
 Let Z := n + m.
+Let q := length cl.
 Definition Hty : Ty K := arr star (lgen m_mm n (map var (seq 0 n))) (var Z).
 Definition Cty : Ty K := arrg Hty (var (Z + 1)) (var (Z + 2)) g.
 Definition hty j : Ty K := arr star (var (n + j)) (var (nth j (car cs) 0)).
-Definition pbase : list (Ty K) := repeat star n ++ repeat star m ++ [star; Hty; Hty; Cty] ++ map hty (seq 0 m).
-Lemma pat_ctx : fst (pat cs g) = cx pbase.
-Proof. reflexivity. Qed.
-Lemma es_pat : es (cx pbase) = map (fun i => (i, star)) (seq 0 (S Z)) ++ [(Z + 1, Hty); (Z + 2, Hty); (Z + 3, Cty)] ++ map (fun j => (Z + 4 + j, hty j)) (seq 0 m).
+Definition pbase : list (Ty K) := repeat star n ++ repeat star m ++ [star; Hty; Hty] ++ cl ++ map hty (seq 0 m).
+Lemma es_pat : es (cx pbase) = map (fun i => (i, star)) (seq 0 (S Z)) ++ [(Z + 1, Hty); (Z + 2, Hty)] ++ combine (seq (Z + 3) q) cl ++ map (fun j => (Z + 3 + q + j, hty j)) (seq 0 m).
 Proof.
   unfold Generic.es. rewrite entries_cx. unfold pbase.
   rewrite !combine_seq_app, !repeat_length, length_map, length_seq, !combine_seq_repeat, combine_seq_map. cbn [length seq combine].
   change (0 :: seq 1 Z) with (seq 0 (S Z)).
   assert (e : seq 0 (S Z) = seq 0 n ++ seq n m ++ [Z]) by (unfold Z; rewrite seq_S, seq_app; cbn [Nat.add]; now rewrite <- app_assoc).
   rewrite e, !map_app. cbn [map]. rewrite <- !app_assoc. replace (0 + n) with n by lia. f_equal. f_equal. cbn [app].
-  unfold Z. repeat f_equal; try lia.
+  unfold Z, q. repeat f_equal; try lia.
 Qed.
 Local Abbreviation node_io := (Generic.node_io as_multimap).
 Lemma all_some_vars (l : list nat) : Generic.all_some (map (@Generic.var_of K) (map var l)) = Some l.
@@ -263,11 +265,15 @@ Lemma io_h j : node_io (hty j) = Some ([n + j], nth j (car cs) 0).
 Proof. reflexivity. Qed.
 Lemma io_C : node_io Cty = None.
 Proof. reflexivity. Qed.
-Lemma nodes_pat : Generic.all_nodes as_multimap (cx pbase) = [(Z + 1, (seq 0 n, Z)); (Z + 2, (seq 0 n, Z))] ++ map (fun j => (Z + 4 + j, ([n + j], nth j (car cs) 0))) (seq 0 m).
+Hypothesis cl_cell : forall B, In B cl -> Generic.wcell B = true /\ Generic.wgap B = Some g /\ node_io B = None /\ Generic.out_of as_multimap B = Some Z.
+Lemma cl_nonstar B : In B cl -> B <> star.
+Proof. intros i ->. destruct (cl_cell star i) as [h _]. discriminate h. Qed.
+Lemma nodes_pat : Generic.all_nodes as_multimap (cx pbase) = [(Z + 1, (seq 0 n, Z)); (Z + 2, (seq 0 n, Z))] ++ map (fun j => (Z + 3 + q + j, ([n + j], nth j (car cs) 0))) (seq 0 m).
 Proof.
   unfold Generic.all_nodes. rewrite es_pat, !flat_map_app.
   rewrite flat_map_none by (intros x i; apply in_map_iff in i as (? & <- & _); reflexivity).
-  cbn [flat_map app]. rewrite io_H, io_C. cbn [app].
+  rewrite (flat_map_none _ (combine _ cl)) by (intros [e B] i; apply in_combine_r in i; destruct (cl_cell B i) as (_ & _ & h & _); change (match node_io B with Some io => [(e, io)] | None => [] end = []); now rewrite h).
+  cbn [flat_map app]. rewrite io_H. cbn [app].
   f_equal. f_equal. induction (seq 0 m) as [|j l IH]; [reflexivity|]. cbn [map flat_map]. rewrite IH. reflexivity.
 Qed.
 
@@ -278,13 +284,14 @@ Proof.
   rewrite (forallb_filter_id _ (map _ (seq 0 (S Z)))) by (apply forallb_forall; intros x i; apply in_map_iff in i as (? & <- & _); reflexivity).
   cbn [filter app]. replace (filter _ (map _ (seq 0 m))) with (@nil (nat * Ty K)).
   2:{ symmetry. induction (seq 0 m); [reflexivity|]. exact IHl. }
+  rewrite (filter_none _ (combine _ cl)) by (intros [e B] i; apply in_combine_r in i; destruct B; [now destruct (cl_nonstar _ i)|reflexivity|reflexivity]).
   rewrite app_nil_r, map_map. apply map_id.
 Qed.
 
 Local Abbreviation G := (cx pbase).
 Lemma rep_Z : Generic.rep_of as_multimap G Z = Some (Z + 1, (seq 0 n, Z)).
 Proof. unfold Generic.rep_of. rewrite nodes_pat. cbn [app find]. now rewrite Nat.eqb_refl. Qed.
-Lemma rep_car j : j < m -> Generic.rep_of as_multimap G (nth j (car cs) 0) = Some (Z + 4 + j, ([n + j], nth j (car cs) 0)).
+Lemma rep_car j : j < m -> Generic.rep_of as_multimap G (nth j (car cs) 0) = Some (Z + 3 + q + j, ([n + j], nth j (car cs) 0)).
 Proof.
   intros lt. pose proof (proj1 (nth_car cs j lt)) as below. unfold Generic.rep_of. rewrite nodes_pat. cbn [app find].
   destruct (Nat.eqb_spec (nth j (car cs) 0) Z) as [e|_]; [unfold Z, n in *; lia|]. clear below.
@@ -293,9 +300,9 @@ Proof.
   rewrite (find_seq_nth (car cs) j (car_nodup cs) lt 0) by lia. reflexivity.
 Qed.
 
-Lemma pbase_length : length pbase = Z + 4 + m.
-Proof. unfold pbase. rewrite !length_app, !repeat_length, length_map, length_seq. cbn [length]. unfold Z. lia. Qed.
-Lemma pbase_eq : pbase = (repeat star Z ++ [star; Hty; Hty; Cty]) ++ map hty (seq 0 m).
+Lemma pbase_length : length pbase = Z + 3 + q + m.
+Proof. unfold pbase. rewrite !length_app, !repeat_length, length_map, length_seq. cbn [length]. unfold Z, q. lia. Qed.
+Lemma pbase_eq : pbase = (repeat star Z ++ star :: Hty :: Hty :: cl) ++ map hty (seq 0 m).
 Proof. unfold pbase, Z. rewrite repeat_app, <- !app_assoc. reflexivity. Qed.
 Lemma look_obj e : e <= Z -> lookup G e = Some star.
 Proof.
@@ -304,16 +311,16 @@ Proof.
   - rewrite nth_error_app1 by (rewrite repeat_length; lia). now apply nth_error_repeat.
   - rewrite nth_error_app2 by (rewrite repeat_length; lia). rewrite repeat_length. replace (e - Z) with 0 by lia. reflexivity.
 Qed.
-Lemma look_mid k B : nth_error [Hty; Hty; Cty] k = Some B -> lookup G (Z + 1 + k) = Some B.
+Lemma look_mid k B : nth_error (Hty :: Hty :: cl) k = Some B -> lookup G (Z + 1 + k) = Some B.
 Proof.
-  intros e. assert (k < 3) by (destruct k as [|[|[|k]]]; [lia|lia|lia|destruct k; discriminate]).
-  rewrite lookup_cx, pbase_eq, nth_error_app1 by (rewrite length_app, repeat_length; cbn; lia).
+  intros e. assert (k < 2 + q) by (assert (h : k < length (Hty :: Hty :: cl)) by (apply nth_error_Some; now rewrite e); cbn [length] in h; unfold q; lia).
+  rewrite lookup_cx, pbase_eq, nth_error_app1 by (rewrite length_app, repeat_length; cbn; unfold q in *; lia).
   rewrite nth_error_app2 by (rewrite repeat_length; lia). rewrite repeat_length. replace (Z + 1 + k - Z) with (S k) by lia. exact e.
 Qed.
-Lemma look_h j : j < m -> lookup G (Z + 4 + j) = Some (hty j).
+Lemma look_h j : j < m -> lookup G (Z + 3 + q + j) = Some (hty j).
 Proof.
-  intros lt. rewrite lookup_cx, pbase_eq, nth_error_app2 by (rewrite length_app, repeat_length; cbn; lia).
-  rewrite length_app, repeat_length. cbn [length]. replace (Z + 4 + j - (Z + 4)) with j by lia.
+  intros lt. rewrite lookup_cx, pbase_eq, nth_error_app2 by (rewrite length_app, repeat_length; cbn; unfold q; lia).
+  rewrite length_app, repeat_length. cbn [length]. replace (Z + 3 + q + j - (Z + S (S (S (length cl))))) with j by (unfold q; lia).
   rewrite nth_error_map, nth_error_seq. destruct (Nat.ltb_spec j m); [reflexivity|lia].
 Qed.
 Local Abbreviation out_of := (Generic.out_of as_multimap).
@@ -326,24 +333,27 @@ Lemma out_h j : out_of (hty j) = Some (nth j (car cs) 0).
 Proof. reflexivity. Qed.
 Lemma vout_obj e : e <= Z -> vout e = None.
 Proof. intros le. unfold Generic.vout. now rewrite look_obj. Qed.
-Lemma vout_mid k : k < 3 -> vout (Z + 1 + k) = Some Z.
+Lemma vout_mid k : k < 2 + q -> vout (Z + 1 + k) = Some Z.
 Proof.
-  intros lt. unfold Generic.vout. destruct k as [|[|[|k]]]; try lia;
-  [rewrite (look_mid 0 Hty)|rewrite (look_mid 1 Hty)|rewrite (look_mid 2 Cty)]; try reflexivity; [exact out_H|exact out_H|exact out_C].
+  intros lt. unfold Generic.vout. destruct k as [|[|k]].
+  - rewrite (look_mid 0 Hty) by reflexivity. exact out_H.
+  - rewrite (look_mid 1 Hty) by reflexivity. exact out_H.
+  - destruct (nth_error cl k) as [B|] eqn:e; [|apply nth_error_None in e; unfold q in *; lia].
+    rewrite (look_mid (S (S k)) B) by exact e. apply cl_cell. now apply nth_error_In in e.
 Qed.
-Lemma vout_h j : j < m -> vout (Z + 4 + j) = Some (nth j (car cs) 0).
+Lemma vout_h j : j < m -> vout (Z + 3 + q + j) = Some (nth j (car cs) 0).
 Proof. intros lt. unfold Generic.vout. now rewrite look_h. Qed.
 
 
-Definition ptree : Generic.tr := Generic.Nd (Z + 1) (map (fun i => if nth i cs false then Generic.Nd (Z + 4 + rk cs i) [Generic.Lf] else Generic.Lf) (seq 0 n)).
+Definition ptree : Generic.tr := Generic.Nd (Z + 1) (map (fun i => if nth i cs false then Generic.Nd (Z + 3 + q + rk cs i) [Generic.Lf] else Generic.Lf) (seq 0 n)).
 Definition pleaves : list nat := map (fun i => if nth i cs false then n + rk cs i else i) (seq 0 n).
-Definition hnodes := map (fun j => (Z + 4 + j, ([n + j], nth j (car cs) 0))) (seq 0 m).
+Definition hnodes := map (fun j => (Z + 3 + q + j, ([n + j], nth j (car cs) 0))) (seq 0 m).
 Lemma tnodes_pat : Generic.nodes as_multimap G [Z + 2] = (Z + 1, (seq 0 n, Z)) :: hnodes.
 Proof.
   unfold Generic.nodes. rewrite nodes_pat. cbn [app filter]. unfold Generic.mem. cbn [existsb].
   rewrite !Nat.eqb_refl. replace (Z + 1 =? Z + 2) with false by (symmetry; apply Nat.eqb_neq; lia). cbn [negb orb].
   f_equal. apply forallb_filter_id. apply forallb_forall. intros [i io] h. unfold hnodes in h. apply in_map_iff in h as (j & [= <- _] & _).
-  cbn [existsb]. replace (Z + 4 + j =? Z + 2) with false by (symmetry; apply Nat.eqb_neq; lia). reflexivity.
+  cbn [existsb]. replace (Z + 3 + q + j =? Z + 2) with false by (symmetry; apply Nat.eqb_neq; lia). reflexivity.
 Qed.
 
 Local Abbreviation producer := (Generic.producer as_multimap G [Z + 2]).
@@ -351,7 +361,7 @@ Lemma prod_Z : producer Z = Some (Z + 1, (seq 0 n, Z)).
 Proof. unfold Generic.producer. rewrite tnodes_pat. cbn [find]. now rewrite Nat.eqb_refl. Qed.
 Lemma prod_hn x : x <> Z -> producer x = find (fun '(_, (_, y)) => Nat.eqb x y) hnodes.
 Proof. intros ne. unfold Generic.producer. rewrite tnodes_pat. cbn [find]. now replace (x =? Z) with false by (symmetry; now apply Nat.eqb_neq). Qed.
-Lemma prod_car i : i < n -> nth i cs false = true -> producer i = Some (Z + 4 + rk cs i, ([n + rk cs i], i)).
+Lemma prod_car i : i < n -> nth i cs false = true -> producer i = Some (Z + 3 + q + rk cs i, ([n + rk cs i], i)).
 Proof.
   intros lt e. destruct (car_rk cs i lt e) as [l1 l2]. rewrite prod_hn by (unfold Z; lia). unfold hnodes. rewrite find_map. cbn beta iota.
   replace (seq 0 m) with (seq 0 (length (car cs) - 0)) by (f_equal; unfold m; lia).
@@ -386,7 +396,7 @@ Qed.
 Lemma grow_pat f : 1 + m <= f -> Generic.grow as_multimap G [Z + 2] (S f) Z = Some ptree.
 Proof.
   intros le. cbn [Generic.grow]. rewrite prod_Z. unfold ptree.
-  rewrite (all_some_map _ (fun i => if nth i cs false then Generic.Nd (Z + 4 + rk cs i) [Generic.Lf] else Generic.Lf)); [reflexivity|].
+  rewrite (all_some_map _ (fun i => if nth i cs false then Generic.Nd (Z + 3 + q + rk cs i) [Generic.Lf] else Generic.Lf)); [reflexivity|].
   intros i ii. apply in_seq in ii. destruct f as [|[|f]]; [lia|lia|]. cbn [Generic.grow].
   destruct (nth i cs false) eqn:ci.
   - rewrite prod_car by first [exact ci|unfold n in *; lia]. cbn [map Generic.all_some Generic.grow].
@@ -443,15 +453,15 @@ Qed.
 
 Lemma vout_f : vout (Z + 1) = Some Z. Proof. rewrite <- (Nat.add_0_r (Z + 1)). apply vout_mid. lia. Qed.
 Lemma vout_f' : vout (Z + 2) = Some Z. Proof. replace (Z + 2) with (Z + 1 + 1) by lia. apply vout_mid. lia. Qed.
-Lemma vout_c : vout (Z + 3) = Some Z. Proof. replace (Z + 3) with (Z + 1 + 2) by lia. apply vout_mid. lia. Qed.
+Lemma vout_c k : k < q -> vout (Z + 3 + k) = Some Z. Proof. intros lt. replace (Z + 3 + k) with (Z + 1 + (2 + k)) by lia. apply vout_mid. lia. Qed.
 Definition prep (e : nat) : nat := match vout e with Some y => match Generic.rep_of as_multimap G y with Some (r, _) => r | None => e end | None => e end.
 Lemma prep_f : prep (Z + 1) = Z + 1.
 Proof. unfold prep. rewrite vout_f, rep_Z. reflexivity. Qed.
 Lemma prep_f' : prep (Z + 2) = Z + 1.
 Proof. unfold prep. rewrite vout_f', rep_Z. reflexivity. Qed.
-Lemma prep_c : prep (Z + 3) = Z + 1.
-Proof. unfold prep. rewrite vout_c, rep_Z. reflexivity. Qed.
-Lemma prep_h j : j < m -> prep (Z + 4 + j) = Z + 4 + j.
+Lemma prep_c k : k < q -> prep (Z + 3 + k) = Z + 1.
+Proof. intros lt. unfold prep. rewrite vout_c, rep_Z by exact lt. reflexivity. Qed.
+Lemma prep_h j : j < m -> prep (Z + 3 + q + j) = Z + 3 + q + j.
 Proof. intros lt. unfold prep. rewrite vout_h, rep_car by exact lt. reflexivity. Qed.
 Lemma wparts_pat : Generic.wparts_of as_multimap G = Some {| Generic.w_tree := ptree; Generic.w_leaves := pleaves; Generic.w_root := Z; Generic.w_rep := prep; Generic.w_outs := Z :: car cs |}.
 Proof.
@@ -472,10 +482,14 @@ Proof.
   rewrite forallb_filter_id with (l := map _ (seq 0 m)).
   2:{ apply forallb_forall. intros x i. apply in_map_iff in i as (j & <- & ij). apply in_seq in ij. rewrite out_h.
       apply mem_iff. right. apply nth_In. unfold m in ij. lia. }
-  cbn [filter length]. rewrite out_H, out_C. cbn [Generic.mem existsb]. rewrite Nat.eqb_refl. cbn [orb]. unfold Hty, Cty. cbn [length]. rewrite !length_map, !length_seq. lia.
+  rewrite forallb_filter_id with (l := combine _ cl).
+  2:{ apply forallb_forall. intros [e B] i. apply in_combine_r in i. destruct (cl_cell B i) as (_ & _ & _ & o).
+      destruct B; [now destruct (cl_nonstar _ i)| |]; cbv beta iota; rewrite o; cbn [Generic.mem existsb]; now rewrite Nat.eqb_refl. }
+  cbn [filter length]. rewrite out_H. cbn [Generic.mem existsb]. rewrite Nat.eqb_refl. cbn [orb]. unfold Hty. cbn [length].
+  rewrite length_combine, !length_map, !length_seq. unfold q. lia.
 Qed.
 
-Definition child i : Generic.tr := if nth i cs false then Generic.Nd (Z + 4 + rk cs i) [Generic.Lf] else Generic.Lf.
+Definition child i : Generic.tr := if nth i cs false then Generic.Nd (Z + 3 + q + rk cs i) [Generic.Lf] else Generic.Lf.
 Definition blk j : list Generic.witem := Generic.w_gap (Z + 1) j :: (if Nat.ltb j n then Generic.word_of (child j) else []).
 Lemma word_go (l : list Generic.tr) k : (fix go (cs : list Generic.tr) (k : nat) : list Generic.witem := match cs with
       | [] => [] | c :: cs => Generic.word_of c ++ Generic.w_gap (Z + 1) (S k) :: go cs (S k) end) l k =
@@ -494,9 +508,9 @@ Proof.
   exact (rebracket (fun j => Generic.word_of (child j)) (Generic.w_gap (Z + 1)) n).
 Qed.
 
-Lemma child_word i : Generic.word_of (child i) = if nth i cs false then [Generic.w_gap (Z + 4 + rk cs i) 0; Generic.w_obj; Generic.w_gap (Z + 4 + rk cs i) 1] else [Generic.w_obj].
+Lemma child_word i : Generic.word_of (child i) = if nth i cs false then [Generic.w_gap (Z + 3 + q + rk cs i) 0; Generic.w_obj; Generic.w_gap (Z + 3 + q + rk cs i) 1] else [Generic.w_obj].
 Proof. unfold child. destruct (nth i cs false); reflexivity. Qed.
-Lemma in_blk j y : In y (blk j) -> y = Generic.w_gap (Z + 1) j \/ y = Generic.w_obj \/ exists k, y = Generic.w_gap (Z + 4 + rk cs j) k.
+Lemma in_blk j y : In y (blk j) -> y = Generic.w_gap (Z + 1) j \/ y = Generic.w_obj \/ exists k, y = Generic.w_gap (Z + 3 + q + rk cs j) k.
 Proof.
   unfold blk. intros [<-|i]; [now left|]. right. destruct (Nat.ltb j n); [|destruct i]. rewrite child_word in i.
   destruct (nth j cs false); cbn in i; repeat destruct i as [<-|i]; try contradiction; eauto.
@@ -534,9 +548,9 @@ Proof.
     clear iy. destruct h as (j & [[ne iy]|iy]).
     - destruct (in_blk j y iy) as [->|[->|[k ->]]]; cbn [Generic.shape_at existsb]; [|reflexivity|].
       + rewrite Nat.eqb_refl. cbn [andb]. rewrite orb_false_r. now apply Nat.eqb_neq.
-      + replace (Z + 4 + rk cs j =? Z + 1) with false by (symmetry; apply Nat.eqb_neq; lia). reflexivity.
+      + replace (Z + 3 + q + rk cs j =? Z + 1) with false by (symmetry; apply Nat.eqb_neq; lia). reflexivity.
     - rewrite child_word in iy. destruct (nth kk cs false); cbn in iy; repeat destruct iy as [<-|iy]; try contradiction;
-      cbn [Generic.shape_at existsb]; try reflexivity; replace (Z + 4 + rk cs kk =? Z + 1) with false by (symmetry; apply Nat.eqb_neq; lia); reflexivity. }
+      cbn [Generic.shape_at existsb]; try reflexivity; replace (Z + 3 + q + rk cs kk =? Z + 1) with false by (symmetry; apply Nat.eqb_neq; lia); reflexivity. }
   rewrite ws, (unique_pos _ A _ B Generic.w_obj); [|cbn [Generic.shape_at existsb]; now rewrite !Nat.eqb_refl|exact others]. cbn [List.last].
   replace (existsb _ _) with false.
   2:{ symmetry. apply Bool.not_true_iff_false. rewrite existsb_exists. intros (i & _ & h). apply andb_true_iff in h as [h _].
@@ -551,20 +565,29 @@ Proof.
   - replace (n - kk) with 0 by lia. reflexivity.
 Qed.
 
-Lemma inv_Z : Generic.in_vertex as_multimap G Z = [Z + 1; Z + 2; Z + 3].
+Lemma look_cl k : k < q -> exists B, In B cl /\ lookup G (Z + 3 + k) = Some B.
+Proof.
+  intros lt. destruct (nth_error cl k) as [B|] eqn:e; [|apply nth_error_None in e; unfold q in *; lia].
+  exists B. split; [now apply nth_error_In in e|]. replace (Z + 3 + k) with (Z + 1 + S (S k)) by lia. now apply look_mid.
+Qed.
+Lemma inv_Z : Generic.in_vertex as_multimap G Z = seq (Z + 1) (2 + q).
 Proof.
   unfold Generic.in_vertex. rewrite es_pat, !filter_app, filter_none.
   2:{ intros x i. apply in_map_iff in i as (? & <- & _). reflexivity. }
-  cbn [filter]. rewrite out_H, out_C, Nat.eqb_refl. rewrite filter_none.
+  cbn [filter]. rewrite out_H, Nat.eqb_refl. rewrite (filter_none _ (map _ (seq 0 m))).
   2:{ intros x i. apply in_map_iff in i as (j & <- & ij). apply in_seq in ij. rewrite out_h. apply Nat.eqb_neq.
       pose proof (proj1 (nth_car cs j ltac:(unfold m in ij; lia))). unfold Z, n in *. lia. }
-  reflexivity.
+  rewrite forallb_filter_id.
+  2:{ apply forallb_forall. intros [e B] i. apply in_combine_r in i. destruct (cl_cell B i) as (_ & _ & _ & o). rewrite o. apply Nat.eqb_refl. }
+  rewrite app_nil_r. cbn [map app fst]. unfold q. rewrite fst_combine_seq. cbn [seq Nat.add]. repeat f_equal; lia.
 Qed.
-Lemma inv_car j : j < m -> Generic.in_vertex as_multimap G (nth j (car cs) 0) = [Z + 4 + j].
+Lemma inv_car j : j < m -> Generic.in_vertex as_multimap G (nth j (car cs) 0) = [Z + 3 + q + j].
 Proof.
   intros lt. pose proof (proj1 (nth_car cs j lt)) as below. unfold Generic.in_vertex. rewrite es_pat, !filter_app, filter_none.
   2:{ intros x i. apply in_map_iff in i as (? & <- & _). reflexivity. }
-  cbn [filter]. rewrite out_H, out_C. replace (nth j (car cs) 0 =? Z) with false by (symmetry; apply Nat.eqb_neq; unfold Z, n in *; lia).
+  cbn [filter]. rewrite out_H. replace (nth j (car cs) 0 =? Z) with false by (symmetry; apply Nat.eqb_neq; unfold Z, n in *; lia).
+  rewrite (filter_none _ (combine _ cl)).
+  2:{ intros [e B] i. apply in_combine_r in i. destruct (cl_cell B i) as (_ & _ & _ & o). rewrite o. apply Nat.eqb_neq. unfold Z, n in *. lia. }
   cbn [app]. rewrite filter_map'. cbn beta iota. unfold hty, Generic.out_of. cbn [Generic.wbase Generic.node_io Generic.objects option_map snd].
   replace m with (length (car cs)) by reflexivity.
   rewrite (filter_ext _ (fun j' => Nat.eqb (nth j' (car cs) 0) (nth j (car cs) 0))) by (intros j'; apply Nat.eqb_sym).
@@ -572,16 +595,24 @@ Proof.
 Qed.
 Lemma look_f : lookup G (Z + 1) = Some Hty. Proof. rewrite <- (Nat.add_0_r (Z + 1)). now apply (look_mid 0). Qed.
 Lemma look_f' : lookup G (Z + 2) = Some Hty. Proof. replace (Z + 2) with (Z + 1 + 1) by lia. now apply (look_mid 1). Qed.
-Lemma look_c : lookup G (Z + 3) = Some Cty. Proof. replace (Z + 3) with (Z + 1 + 2) by lia. now apply (look_mid 2). Qed.
+Hypothesis some_cell : 1 <= q.
 Lemma cells_Z : Generic.has_cells as_multimap G Z = true.
-Proof. unfold Generic.has_cells. rewrite inv_Z. cbn [existsb]. rewrite look_c. unfold Cty, Hty. cbn [Generic.wcell existsb orb]. now rewrite !orb_true_r. Qed.
+Proof.
+  unfold Generic.has_cells. rewrite inv_Z. apply existsb_exists. exists (Z + 3 + 0). split; [apply in_seq; lia|].
+  destruct (look_cl 0 some_cell) as (B & i & ->). apply cl_cell, i.
+Qed.
 Lemma cells_car j : j < m -> Generic.has_cells as_multimap G (nth j (car cs) 0) = false.
 Proof. intros lt. unfold Generic.has_cells. rewrite inv_car by exact lt. cbn [existsb]. rewrite look_h by exact lt. reflexivity. Qed.
 Hypothesis gvalid : Generic.gap_valid n g = true.
 Lemma shape_Z : Generic.shape_places as_multimap G Z = Some (Z + 1, [n - Generic.gap_pos n g]).
 Proof.
-  unfold Generic.shape_places. rewrite rep_Z. cbv zeta. rewrite inv_Z, length_seq. cbn [flat_map]. rewrite look_f, look_f', look_c.
-  unfold Cty, Hty. cbn [Generic.wcell Generic.wgap app]. cbn [forallb]. rewrite Nat.eqb_refl, gvalid. reflexivity.
+  unfold Generic.shape_places. rewrite rep_Z. cbv zeta. rewrite inv_Z, length_seq. change (2 + q) with (S (S q)). cbn [seq flat_map]. rewrite look_f.
+  replace (S (Z + 1)) with (Z + 2) by lia. rewrite look_f'. assert (wh : Generic.wcell Hty = false) by reflexivity. rewrite !wh. cbn [app]. replace (S (Z + 2)) with (Z + 3) by lia.
+  rewrite (flat_map_one _ (fun _ => g)).
+  2:{ intros x [l1 l2]%in_seq. destruct (look_cl (x - (Z + 3)) ltac:(lia)) as (B & i & e). replace (Z + 3 + (x - (Z + 3))) with x in e by lia.
+      rewrite e. destruct (cl_cell B i) as (w & gp & _). now rewrite w, gp. }
+  rewrite map_const, length_seq. destruct q as [|q'] eqn:eq; [lia|]. cbn [repeat]. rewrite gvalid, andb_true_r.
+  replace (forallb (Nat.eqb g) (g :: repeat g q')) with true; [reflexivity|]. symmetry. apply forallb_forall. intros x [e|e]; [subst x|apply repeat_spec in e; subst x]; apply Nat.eqb_refl.
 Qed.
 
 Local Abbreviation value := (Generic.value rule sh as_multimap).
@@ -630,7 +661,9 @@ Proof.
 Qed.
 
 Definition src : list (Tm K) := map (fun i => if nth i cs false then var (n + rk cs i) else var i) (seq 0 n).
-Definition hs i : Tm K := var (Z + 4 + rk cs i).
+Definition hs i : Tm K := var (Z + (3 + q) + rk cs i).
+Lemma hs_eq i : hs i = var (Z + 3 + q + rk cs i).
+Proof. unfold hs. f_equal. lia. Qed.
 Definition lstep (cf : list (Tm K) * Tm K) (i : nat) : list (Tm K) * Tm K := let '(cur, f) := cf in
   if carries (nth i (ps_of cs) p_const) then (firstn i cur ++ [nth i src (var 0)] ++ skipn (S i) cur, psub_at m_mm i n cur src (var Z) f (hs i))
   else (cur, f).
@@ -647,7 +680,7 @@ Proof.
     rewrite ps_nth. destruct (nth k cs false) eqn:ek. all: cbv beta iota.
     + destruct (car_rk cs k ltac:(lia) ek) as [lt _]. fold m in lt. cbn [fst snd]. exists (S (S (Nat.max f 1))). split; [|rewrite !length_app, length_firstn, length_skipn; cbn; lia].
       assert (vh : value (S (Nat.max f 1)) G (hs k) = Some (child k)).
-      { unfold hs, child. rewrite ek. rewrite (value_var _ _ [n + rk cs k] (nth (rk cs k) (car cs) 0) (Nat.max f 1) (look_h _ lt) (io_h _)). reflexivity. }
+      { rewrite hs_eq. unfold child. rewrite ek. rewrite (value_var _ _ [n + rk cs k] (nth (rk cs k) (car cs) 0) (Nat.max f 1) (look_h _ lt) (io_h _)). reflexivity. }
       rewrite (value_psub (S (Nat.max f 1)) k cur src (var Z) t (hs k) _ _ lc ltac:(lia) (Generic.value_more rule sh as_multimap f G t _ (S (Nat.max f 1)) vf ltac:(left; lia)) vh).
       rewrite nl_node, ngo_fill by first [exact (kids_single k) | rewrite kids_length; lia | apply kids_nth; lia]. now rewrite kids_step by lia.
     + cbn [fst snd]. exists f. split; [|exact lc]. now rewrite <- (kids_skip k ltac:(lia) ek).
@@ -661,8 +694,7 @@ Proof.
   intros lr. destruct (value_fold r n lr (le_n n)) as (f & vf & _). rewrite <- kids_all. unfold Lf_. rewrite L_fold.
   exact (Generic.vvalue_of rule sh as_multimap _ _ _ _ vf).
 Qed.
-Lemma pat_eq : pat cs g = (G, arrg (arr star (lgen m_mm n src) (var Z)) (Lf_ (var (Z + 1))) (Lf_ (var (Z + 2))) g).
-Proof. reflexivity. Qed.
+Definition A1 : Ty K := arrg (arr star (lgen m_mm n src) (var Z)) (Lf_ (var (Z + 1))) (Lf_ (var (Z + 2))) g.
 Lemma src_eq : src = map var pleaves.
 Proof. unfold src, pleaves. rewrite map_map. apply map_ext. intros i. now destruct (nth i cs false). Qed.
 Lemma io_base : node_io (arr star (lgen m_mm n src) (var Z)) = Some (pleaves, Z).
@@ -682,21 +714,23 @@ Qed.
 
 Definition P : Generic.wparts := {| Generic.w_tree := ptree; Generic.w_leaves := pleaves; Generic.w_root := Z; Generic.w_rep := prep; Generic.w_outs := Z :: car cs |}.
 Definition env := Generic.make_env as_multimap G P [Z].
-Definition L5 := [Generic.ws_obj 0; Generic.ws_obj 1; Generic.ws_entry (Z + 1); Generic.ws_entry (Z + 2); Generic.ws_entry (Z + 3)].
-Lemma layout_pat : Generic.wlayout as_multimap G [Z] = L5.
-Proof. unfold Generic.wlayout. cbn [length seq flat_map nth_error]. rewrite inv_Z. reflexivity. Qed.
+Definition Lq := Generic.ws_obj 0 :: Generic.ws_obj 1 :: map Generic.ws_entry (seq (Z + 1) (2 + q)).
+Lemma layout_pat : Generic.wlayout as_multimap G [Z] = Lq.
+Proof. unfold Generic.wlayout. cbn [length seq flat_map nth_error]. rewrite inv_Z, app_nil_r. reflexivity. Qed.
+Lemma index_entry r : forall s k, k < r -> Generic.wslot_index (Generic.ws_entry (s + k)) (map Generic.ws_entry (seq s r)) = Some k.
+Proof.
+  induction r as [|r IH]; intros s k lt; [lia|]. cbn [seq map Generic.wslot_index Generic.wslot_eqb]. destruct k as [|k].
+  - now rewrite Nat.add_0_r, Nat.eqb_refl.
+  - rewrite (proj2 (Nat.eqb_neq _ _)) by lia. replace (s + S k) with (S s + k) by lia. now rewrite IH by lia.
+Qed.
 Lemma neq_b a b : a <> b -> Nat.eqb a b = false.
 Proof. apply Nat.eqb_neq. Qed.
 Lemma env_obj0 : Generic.e_obj env 0 = 0. Proof. unfold env, Generic.make_env. cbn [Generic.e_obj]. rewrite layout_pat. reflexivity. Qed.
 Lemma env_obj1 : Generic.e_obj env 1 = 1. Proof. unfold env, Generic.make_env. cbn [Generic.e_obj]. rewrite layout_pat. reflexivity. Qed.
-Lemma env_slot k : k < 3 -> Generic.e_slot env (Z + 1 + k) = Some (2 + k).
+Lemma env_slot k : k < 2 + q -> Generic.e_slot env (Z + 1 + k) = Some (2 + k).
 Proof.
-  intros lt. unfold env, Generic.make_env. cbn [Generic.e_slot]. rewrite layout_pat. unfold L5. cbn [Generic.wslot_index Generic.wslot_eqb].
-  destruct k as [|[|[|k]]]; try lia; rewrite ?Nat.add_0_r, ?Nat.eqb_refl; cbn [option_map]; try reflexivity;
-  rewrite ?(neq_b (Z + 1 + 1) (Z + 1)), ?(neq_b (Z + 1 + 2) (Z + 1)), ?(neq_b (Z + 1 + 2) (Z + 2)) by lia; cbn [option_map];
-  repeat (rewrite ?Nat.eqb_refl; cbn [option_map]); try reflexivity.
-  - replace (Z + 1 + 1) with (Z + 2) by lia. now rewrite Nat.eqb_refl.
-  - replace (Z + 1 + 2) with (Z + 3) by lia. now rewrite Nat.eqb_refl.
+  intros lt. unfold env, Generic.make_env. cbn [Generic.e_slot]. rewrite layout_pat. unfold Lq. cbn [Generic.wslot_index Generic.wslot_eqb].
+  now rewrite index_entry by exact lt.
 Qed.
 Lemma env_io : Generic.e_io env = (pleaves, Z). Proof. reflexivity. Qed.
 Lemma env_col : Generic.e_col env Z = Some 0. Proof. cbn. now rewrite Nat.eqb_refl. Qed.
@@ -716,7 +750,7 @@ Proof.
   unfold Hty at 1. cbn [Generic.wty]. fold Hty. rewrite io_H, env_io. unfold Generic.io_eqb. cbn [fst snd]. rewrite pleaves_neq. cbn [andb snd].
   rewrite env_col, env_obj0. change (S 0) with 1. now rewrite env_obj1.
 Qed.
-Lemma wtm_slot f k : k < 3 -> wtm (S f) G env (var (Z + 1 + k)) = Some (var (2 + k)).
+Lemma wtm_slot f k : k < 2 + q -> wtm (S f) G env (var (Z + 1 + k)) = Some (var (2 + k)).
 Proof. intros lt. cbn [Generic.wtm]. now rewrite env_slot. Qed.
 Lemma wty_arrg f C x y k' a b k : wty (S f) G env (arrg (arrg C x y k') a b k) =
   match wty f G env (arrg C x y k'), wtm f G env a, wtm f G env b with Some C', Some a', Some b' => Some (arr C' a' b') | _, _, _ => None end.
@@ -758,37 +792,67 @@ Proof.
   rewrite tr_eqb_refl. change (Generic.e_cols env) with [Z]. cbn [map Generic.tr_nodes find].
   rewrite (vout_mid k) by lia. rewrite Nat.eqb_refl, env_slot by lia. reflexivity.
 Qed.
-Lemma wty_A f : wty (S (S f)) G env (snd (pat cs g)) = Some (arr (arr star (var 0) (var 1)) (var 2) (var 3)).
+Lemma wty_A f : wty (S (S f)) G env A1 = Some (arr (arr star (var 0) (var 1)) (var 2) (var 3)).
 Proof.
-  rewrite pat_eq. cbn [snd]. rewrite wty_arrg. cbn [Generic.wty]. rewrite io_base, env_io, io_eqb_refl', env_obj0, env_m, env_obj1.
+  unfold A1. rewrite wty_arrg. cbn [Generic.wty]. rewrite io_base, env_io, io_eqb_refl', env_obj0, env_m, env_obj1.
   rewrite <- (Nat.add_0_r (Z + 1)) at 1. replace (Z + 2) with (Z + 1 + 1) by lia. rewrite (wtm_L _ 0), (wtm_L _ 1) by lia. reflexivity.
 Qed.
 
-Lemma fuel2 : exists f, Generic.wfuel G (snd (pat cs g)) = S (S f).
-Proof.
-  assert (h : 2 <= Generic.wfuel G (snd (pat cs g))) by (rewrite pat_eq; unfold Generic.wfuel; cbn [snd Generic.ydepth]; lia).
-  exists (Generic.wfuel G (snd (pat cs g)) - 2). lia.
-Qed.
 Lemma forall_car : forallb (fun y => Generic.mem y [Z] || Nat.eqb (length (Generic.in_vertex as_multimap G y)) 1) (car cs) = true.
 Proof.
   apply forallb_forall. rewrite <- (map_nth_seq (car cs)). intros x (j & <- & [_ lj]%in_seq)%in_map_iff.
   rewrite inv_car by exact lj. apply orb_true_r.
 Qed.
-Theorem reading_pat : Generic.word_reading rule sh as_multimap (fst (pat cs g)) (snd (pat cs g)) =
-  Some (fold_left (@extend K) Ts5 empty,
-        arr (arr star (var 0) (var 1)) (var 2) (var 3), [None; None; Some (Z + 1); Some (Z + 2); Some (Z + 3)]).
+Lemma map_cells (F : Ty K -> option (Ty K)) : map (fun sl => match sl with Generic.ws_obj _ => Some star | Generic.ws_entry e => match lookup G e with Some B => F B | None => None end end) (map Generic.ws_entry (seq (Z + 3) q)) = map F cl.
 Proof.
-  destruct fuel2 as [f ef]. rewrite pat_eq in ef |- *. cbn [snd] in ef. unfold Generic.word_reading. cbn [fst snd Generic.wcell negb]. rewrite wparts_pat. cbn [Generic.wbase]. rewrite io_base.
+  rewrite map_map. transitivity (map (fun k => F (nth k cl star)) (seq 0 q)).
+  - rewrite <- (Nat.add_0_r (Z + 3)) at 1. rewrite <- map_add_seq', map_map. apply map_ext_in. intros k [_ lk]%in_seq.
+    destruct (nth_error cl k) as [B|] eqn:e; [|apply nth_error_None in e; unfold q in *; lia].
+    replace (Z + 3 + k) with (Z + 1 + S (S k)) by lia. rewrite (look_mid (S (S k)) B e). now rewrite (nth_error_nth _ _ _ e).
+  - rewrite <- (map_map (fun k => nth k cl star) F). f_equal. unfold q. clear. induction cl as [|B l IH]; [reflexivity|]. cbn [length seq map nth]. f_equal.
+    rewrite <- seq_shift, map_map. exact IH.
+Qed.
+Theorem reading_gen A0 f Tc A' : Generic.wcell A0 = true -> Generic.wbase as_multimap A0 = Some (pleaves, Z) -> Generic.wgap A0 = Some g ->
+  Generic.wfuel G A0 = S f -> Generic.all_some (map (wty (S f) G env) cl) = Some Tc -> wty (S f) G env A0 = Some A' ->
+  Generic.word_reading rule sh as_multimap G A0 =
+  let '(Th, A'', xs) := Generic.sorted_reading (fold_left extend (star :: star :: arr star (var 0) (var 1) :: arr star (var 0) (var 1) :: Tc) empty) A' in
+  if globular_accept Th A'' then Some (Th, A'', map (fun x => match nth_error Lq x with Some (Generic.ws_entry e) => Some e | _ => None end) xs) else None.
+Proof.
+  intros wc wb wg ef tc ta. unfold Generic.word_reading. rewrite wc. cbn [negb]. rewrite wparts_pat, wb.
   cbn [Generic.w_leaves Generic.w_root Generic.w_outs]. rewrite io_eqb_refl'. cbn [negb]. rewrite cells_outs. cbn [map]. rewrite shape_Z.
   cbn [Generic.all_some option_map Generic.assignments flat_map map app Generic.first_some].
   rewrite (wcolumns_pat _ (n - Generic.gap_pos n g)) by (reflexivity || pose proof gap_le; lia).
-  cbn [forallb Generic.wgap]. rewrite forall_car, gvalid. change (Generic.mem Z [Z]) with (Nat.eqb Z Z || false). rewrite Nat.eqb_refl. replace (n - (n - Generic.gap_pos n g)) with (Generic.gap_pos n g) by (pose proof gap_le; lia).
-  rewrite Nat.eqb_refl. cbn [orb andb]. change (Generic.make_env as_multimap G _ [Z]) with env. rewrite layout_pat. unfold L5. cbn [map].
-  rewrite look_f, look_f', look_c. rewrite ef. rewrite !wty_H, wty_C. pose proof (wty_A f) as wa. rewrite pat_eq in wa. cbn [snd] in wa. rewrite wa.
-  cbn [Generic.all_some]. cbn [option_map]. fold Ts5. rewrite sorted5. cbv beta iota zeta. rewrite accept5. reflexivity.
+  cbn [forallb]. rewrite wg, forall_car, gvalid. change (Generic.mem Z [Z]) with (Nat.eqb Z Z || false). rewrite Nat.eqb_refl. replace (n - (n - Generic.gap_pos n g)) with (Generic.gap_pos n g) by (pose proof gap_le; lia).
+  rewrite Nat.eqb_refl. cbn [orb andb]. change (Generic.make_env as_multimap G _ [Z]) with env. rewrite layout_pat. unfold Lq. rewrite ef.
+  change (2 + q) with (S (S q)). cbn [seq map]. replace (S (Z + 1)) with (Z + 2) by lia. replace (S (Z + 2)) with (Z + 3) by lia.
+  rewrite look_f, look_f', !wty_H, (map_cells (wty (S f) G env)). cbn [Generic.all_some]. rewrite tc, ta. cbn [option_map].
+  unfold Lq. change (2 + q) with (S (S q)). cbn [seq map]. replace (S (Z + 1)) with (Z + 2) by lia. replace (S (Z + 2)) with (Z + 3) by lia.
+  destruct (Generic.sorted_reading _ _) as [[Th A''] xs]. destruct (globular_accept Th A''); reflexivity.
 Qed.
-
 End Pat.
+
+(* Height 1: the column of cells over f, f′ is c alone *)
+Lemma cl_Cty cs g : forall B, In B [Cty cs g] -> Generic.wcell B = true /\ Generic.wgap B = Some g /\ Generic.node_io as_multimap B = None /\ Generic.out_of as_multimap B = Some (length cs + length (car cs)).
+Proof. intros B [<-|[]]. split; [reflexivity|split; [reflexivity|split; [reflexivity|apply out_C]]]. Qed.
+Lemma pat_eq cs g : pat cs g = (cx (pbase cs [Cty cs g]), A1 cs g [Cty cs g]).
+Proof. reflexivity. Qed.
+Theorem reading_pat cs g : 1 <= length (car cs) -> Generic.gap_valid (length cs) g = true ->
+  Generic.word_reading rule sh as_multimap (fst (pat cs g)) (snd (pat cs g)) =
+  Some (fold_left (@extend K) Ts5 empty, arr (arr star (var 0) (var 1)) (var 2) (var 3),
+        [None; None; Some (length cs + length (car cs) + 1); Some (length cs + length (car cs) + 2); Some (length cs + length (car cs) + 3)]).
+Proof.
+  intros m1 gv. rewrite pat_eq. cbn [fst snd]. set (cl := [Cty cs g]).
+  assert (h : 2 <= Generic.wfuel (cx (pbase cs cl)) (A1 cs g cl)) by (unfold Generic.wfuel, A1; cbn [Generic.ydepth]; lia).
+  destruct (Generic.wfuel (cx (pbase cs cl)) (A1 cs g cl)) as [|[|f]] eqn:ef; try lia.
+  rewrite (reading_gen cs g cl (cl_Cty cs g) m1 (le_n 1) gv (A1 cs g cl) (S f) [arr (arr star (var 0) (var 1)) (var 2) (var 3)] (arr (arr star (var 0) (var 1)) (var 2) (var 3))).
+  - fold Ts5. rewrite sorted5. cbv beta iota zeta. rewrite accept5. unfold Lq, cl. cbn [length Nat.add seq map nth_error]. repeat f_equal; lia.
+  - reflexivity.
+  - unfold A1. cbn [Generic.wbase]. apply io_base.
+  - reflexivity.
+  - exact ef.
+  - unfold cl. cbn [map Generic.all_some]. rewrite wty_C by first [exact (cl_Cty cs g)|exact m1|exact (le_n 1)|exact gv]. reflexivity.
+  - unfold cl. apply wty_A; first [exact (cl_Cty cs g)|exact m1|exact (le_n 1)|exact gv].
+Qed.
 
 (* S141 at height 1: the kernel's coherence rule's test accepts the whiskering of a cell by
    planar substitution at the places that carry, for every list of n places with a
@@ -805,11 +869,11 @@ Qed.
 Theorem accept_pat cs g : 1 <= length (car cs) -> g <= length cs -> Kernel.accept (fun (e : Empty_set) _ => match e with end) (fst (pat cs g)) (snd (pat cs g)) = true.
 Proof.
   intros m1 le. unfold Kernel.accept, Generic.tree_accept. apply orb_true_iff. right.
-  rewrite (pat_eq cs g). cbn [fst snd]. apply andb_true_iff. split.
+  rewrite (pat_eq cs g). cbn [fst snd]. unfold A1. apply andb_true_iff. split.
   - unfold Generic.classic. rewrite andb_comm. destruct g; cbn [ContractStrict.wm_ty negb andb]; [|reflexivity].
     cbn [ContractStrict.wm_tm lgen]. assert (e : Contract.is_plain rule sh (m_mm (mm_list (length cs - 2))) = false) by reflexivity.
     now rewrite e.
-  - pose proof (reading_pat cs g m1 (gap_valid_le _ _ le)) as r. rewrite pat_eq in r. cbn [fst snd] in r.
+  - pose proof (reading_pat cs g m1 (gap_valid_le _ _ le)) as r. rewrite pat_eq in r. cbn [fst snd] in r. unfold A1 in r.
     cbn [Generic.tree_side]. unfold Generic.word_case. rewrite r. apply orb_true_r.
 Qed.
 

@@ -182,9 +182,9 @@ Definition natural_b (n : nat) (P : sg) (C : ty) : bool :=
   let same a b := match a, b with
     | Some (S_, g), Some (S_', g') => eqtm S_ S_' && match g, g' with Some (v, s), Some (v', s') => sign_beq v v' && side_beq s s' | _, _ => true end | _, _ => true end in
   let both W W' := match value W, value W' with Some a, Some b => same a b | _, _ => false end in
-  match C with
-  | cell Eq 0 star W W' => both W W'
-  | _ => of_maps_b C && forallb (over_last k) (fst (base_type C)) && cov_b n vis [] None (snd (base_type C))
+  match equality_of C with
+  | Some (W, W') => both W W'
+  | None => of_maps_b C && forallb (over_last k) (fst (base_type C)) && cov_b n vis [] None (snd (base_type C))
       || only_eq_b C && match base_type C with
          | ([W], W') => match value W, value W' with Some (Some _ as a), Some (Some _ as b) => same a b | _, _ => false end
              || match value W with Some (Some (S_, _)) => eqtm W' S_ | _ => false end | _ => false end end.

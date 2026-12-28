@@ -178,19 +178,21 @@ Definition entry_families (e : entry) : list fibration := match e with
 
 (* The condition on C at (mor). C is a type over Γ, τ, h. The n components of h are not places.
    1. C is a type of multimaps, or of cells between them, with sources over Γ and a covariant target.
-   2. C is w ≡ w′ for terms of ⋆, maybe after a map, with the same source S over Γ.
-   3. C is w → w′ for such w and w′, or a type of cells ≡ over w → w′ or over w ≡ w′. Such a cell is a map W → W′ of the total
+   2. C is w ≡ w′ for terms of ⋆, maybe after a map, with the same source S over Γ, or a type of cells ≡ over it.
+   3. C is w → w′ for such w and w′, or a type of cells ≡ over it. A cell w → w′ is a map W → W′ of the total
       objects with a cell that says that it lies over S (§6). So C is a type of cells ≡ between maps W → W′, or between maps
       W → S, or it is the type of these maps. A directed cell between two elements of w → w′ is refused.
    [value_at P S W sg fs] says that W is the total object of such a term over S, where sg is its variance and side. [fs] are the
    families in w and w′ *)
 Definition dummies (n : nat) : list entry := repeat (field star []) n.
 Fixpoint only_eq (A : ty) : Prop := match A with maps _ _ => True | cell Eq _ A _ _ => only_eq A | _ => False end.
+(* W and W′ for the type W ≡ W′ and for every type of cells ≡ over it *)
+Fixpoint equality_of (A : ty) : option (tm * tm) := match A with cell Eq _ star W W' => Some (W, W') | cell Eq _ A _ _ => equality_of A | _ => None end.
 Definition same_sign (a b : option (sign * side)) : Prop := match a, b with Some a, Some b => a = b | _, _ => True end.
 Inductive natural (P : sg) : ty -> list fibration -> Prop :=
 | natural_maps C : let vis := dummies (sg_mor P) ++ entries P in of_maps C ->
     Forall (over_ctx (total entry_size vis)) (fst (base_type C)) -> cov vis [] None (snd (base_type C)) -> natural P C []
-| natural_values S_ W W' sg sg' fs fs' : value_at P S_ W sg fs -> value_at P S_ W' sg' fs' -> same_sign sg sg' -> natural P (eqT star W W') (fs ++ fs')
+| natural_values S_ W W' sg sg' fs fs' C : equality_of C = Some (W, W') -> value_at P S_ W sg fs -> value_at P S_ W' sg' fs' -> same_sign sg sg' -> natural P C (fs ++ fs')
 | natural_cells S_ W W' sg sg' fs fs' C : base_type C = ([W], W') -> only_eq C -> value_at P S_ W sg fs -> value_at P S_ W' sg' fs' -> same_sign sg sg' ->
     natural P C (fs ++ fs')
 | natural_over S_ W sg fs C : base_type C = ([W], S_) -> only_eq C -> value_at P S_ W sg fs -> natural P C fs

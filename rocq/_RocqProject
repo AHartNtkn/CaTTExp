@@ -411,6 +411,7 @@ Core/PlanarWordFuel.v
 Core/WhiskerReading.v
 Core/WhiskerShape.v
 Core/WhiskerLevels.v
+Core/WhiskerLevelsKernel.v
 Core/Relabel.v
 Core/RenameHeads.v
 Core/RelabelTyping.v

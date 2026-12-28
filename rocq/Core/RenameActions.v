@@ -339,6 +339,8 @@ Proof.
   assert (lw : length (wcol mm ps g k) = length (wcol mm' ps g k)) by now rewrite <- wcol_relabel, length_map.
   cbn [map relabel_tm]. rewrite !map_map, lw. reflexivity.
 Qed.
+Lemma wpat_relabel ps g k : rctx (fst (wpat cell mm ps g k)) = fst (wpat cell' mm' ps g k) /\ rty (snd (wpat cell mm ps g k)) = snd (wpat cell' mm' ps g k).
+Proof. unfold wpat. cbn [fst snd]. now rewrite cx_relabel, wbase_relabel, wAk_relabel, !wcol_relabel. Qed.
 Local Lemma wargs_relabel ps j t : map rtm (@wargs K ps j t) = @wargs L ps j (rtm t).
 Proof. unfold wargs. rewrite !map_app, !map_map. reflexivity. Qed.
 Local Lemma lcoh_relabel ps j t : rtm (lcoh cell mm ps j t) = lcoh cell' mm' ps j (rtm t).

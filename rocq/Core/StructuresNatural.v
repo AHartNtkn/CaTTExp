@@ -1252,6 +1252,8 @@ Proof.
     - unfold psub_at. cbn [tm_in]. rewrite sb_in, !forallb_app. cbn [forallb]. rewrite (proj1 ifs), (proj2 ifs), inc, ina, iZ, iff, (ih _ pi). reflexivity. }
   apply (gen (seq 0 n) sb_ g lb ib ig). intros i ii. apply in_seq in ii. lia.
 Qed.
+(* The multimap heads that the pattern of the levels of → at a list source uses *)
+Definition mm_extra : Prop := (forall n : nat, extra (mm (Multimap.mm_list n)) = true) /\ (forall a b d : nat, extra (mm (Multimap.mm_psub a b d)) = true).
 Section Lbase.
 Context (ps : list part).
 Hypothesis two : 2 <= length ps.
@@ -1351,7 +1353,7 @@ Qed.
 Lemma wA1_fixed g cl : mT (wA1 mm ps g cl) = wA1 mm ps g cl.
 Proof. unfold wA1. rewrite m_arrg, m_arr, m_star, map_lgen, wsrc_fixed, !wL_map by (exact two || exact wsrc_len). reflexivity. Qed.
 Section Arrows.
-Hypothesis extra_mm : forall p, extra (mm p) = true.
+Hypothesis extra_mm : mm_extra.
 Local Notation mx := (mixed_tm_with cell same extra).
 Lemma sb_mixed (ts : list (Tm K)) : mixed_sub_with cell same extra (sb ts) = forallb mx ts.
 Proof.
@@ -1359,7 +1361,7 @@ Proof.
   induction ts as [|t ts IH]; intros r; cbn [fold_left forallb]; [now rewrite andb_true_r|]. rewrite IH. cbn [mixed_sub_with]. now rewrite andb_assoc.
 Qed.
 Lemma mixed_lgen k vs : mx (lgen mm k vs) = forallb mx vs.
-Proof. unfold lgen. cbn [mixed_tm_with]. now rewrite extra_mm, orb_true_r, sb_mixed. Qed.
+Proof. unfold lgen. cbn [mixed_tm_with]. now rewrite (proj1 extra_mm), orb_true_r, sb_mixed. Qed.
 Lemma mixed_lpre ps' sa sb_ hs Z g : length sa = length ps' -> length sb_ = length ps' -> forallb mx sa = true -> forallb mx sb_ = true ->
   mx Z = true -> (forall i, carries (nth i ps' p_const) = true -> mx (hs i) = true) -> mx g = true -> mx (lpre mm ps' sa sb_ hs Z g) = true.
 Proof.
@@ -1378,7 +1380,7 @@ Proof.
     destruct (carries (nth i ps' p_const)) eqn:pi; [|apply IH; auto; intros; apply below; now right].
     apply IH; [rewrite !length_app, length_firstn, length_skipn; cbn [length]; lia| | |intros; apply below; now right].
     - rewrite !forallb_app. cbn [forallb]. now rewrite (proj1 ifs), (proj2 ifs), ina.
-    - unfold psub_at. cbn [mixed_tm_with]. rewrite extra_mm, orb_true_r, sb_mixed, !forallb_app. cbn [forallb]. rewrite (proj1 ifs), (proj2 ifs), inc, ina, iZ, iff, (ih _ pi). reflexivity. }
+    - unfold psub_at. cbn [mixed_tm_with]. rewrite (proj2 extra_mm), orb_true_r, sb_mixed, !forallb_app. cbn [forallb]. rewrite (proj1 ifs), (proj2 ifs), inc, ina, iZ, iff, (ih _ pi). reflexivity. }
   apply (gen (seq 0 n') sb_ g lb ib ig). intros i ii. apply in_seq in ii. lia.
 Qed.
 Lemma coh_fixed D A s : (forall i : nat, to_go all D (@ids K (len D)) i = false) -> pure_ctx D = false -> mC D = D -> mT A = A ->
@@ -1398,7 +1400,7 @@ Proof.
 Qed.
 End Arrows.
 Section Heights.
-Hypothesis extra_mm : forall p, extra (mm p) = true.
+Hypothesis extra_mm : mm_extra.
 Hypothesis accept_w : forall j, accept (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) = true.
 Local Notation mx := (mixed_tm_with cell same extra).
 Local Notation mX := (mixed_ty_with cell same extra).
@@ -1517,7 +1519,7 @@ Proof.
   unfold lcoh. rewrite (proj2 (wAk_fixed j)), map_sb, wargs_fixed; [reflexivity|]. rewrite sb_len, wargs_len, wpat_len. reflexivity.
 Qed.
 End Heights.
-Lemma fixed_alvl (extra_mm : forall p, extra (mm p) = true) (accept_w : wcar ps <> [] -> forall j, accept (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) = true) k :
+Lemma fixed_alvl (extra_mm : mm_extra) (accept_w : wcar ps <> [] -> forall j, accept (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) = true) k :
   mT (fst (alvl cell mm ps k)) = fst (alvl cell mm ps k) /\ (forall t, mt (snd (alvl cell mm ps k) t) = snd (alvl cell mm ps k) (mt t)).
 Proof.
   induction k as [|j [mR mW]].
@@ -1580,7 +1582,7 @@ Proof.
   unfold apre. apply Forall_app. split; [apply lslots_fixed|]. apply Forall_forall. intros A hA. apply in_flat_map in hA as (j & _ & [<-|[<-|[]]]); apply aty_facts.
 Qed.
 Section Plvl.
-Hypothesis extra_mm : forall p, extra (mm p) = true.
+Hypothesis extra_mm : mm_extra.
 Hypothesis accept_w : wcar ps <> [] -> forall j, accept (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) = true.
 Lemma fixed_plvl p k : mT (fst (plvl cell mm ps p k)) = fst (plvl cell mm ps p k) /\ (forall t, mt (snd (plvl cell mm ps p k) t) = snd (plvl cell mm ps p k) (mt t)).
 Proof.

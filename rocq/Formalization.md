@@ -46,12 +46,12 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. Formation of the result type and typing of displayed parts remain open. |
 | 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
 | 6 | Open · `Facts/InverseFormation.v` · `inverse_rule_formation` proves the (eqv) case. `inverse_comparison_formation_iff` reduces (eqv°) to typing the associated arrow. |
-| 7 | Open · independence of contraction choices |
+| 7 | Open · `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs contract according to Def 9. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. Independence of choices remains open. |
 | 8 | Open · freeness |
 | 9 | Open · term values |
 | 10 | Open · named cases and refusals |
 | 11 | Open · decidability of SC. `FreeStructure/Nu.v` · `filler_top_iff` is a boundary criterion. |
-| 12 | Open · checker correctness and totality. `Checker/Check.v` · `run` uses fuel. |
+| 12 | Open · `Facts/RunSound.v` · `run_sound` assumes a derivable cached context and soundness of the coherence check. The latter and total decision procedures remain open. |
 | 13 | Open · unfolding |
 | 14 | Open · simultaneous coverage of 1–13 |
 | 15 | Open · duality |
@@ -88,3 +88,13 @@ Both runners now use `Checker/Check.v` · `natural_premises`. For a comparison b
 When checking a fixed term, `fixed_step` compares the given term with the total object of the recovered value. The regression `fixed_pull_requires_the_total_of_the_detected_family` in `Tests/Naturality.v` holds the projection fixed and varies the total object.
 
 Theorem 12 remains open. The checker uses a fixed depth for signature checks. The syntax of a total object can omit lift data, and the finite search has no completeness proof. `Tests/Naturality.v` · `no_rank_for_all_rule_premises` exhibits a cycle in the unrestricted premise relation. A termination proof for a chosen search procedure must account for which witnesses it actually explores.
+
+## Contraction, pasting and coherence checks
+
+`Facts/PastingChecks.v` · `is_pasting_sound` proves that a successful tree search gives a planar tree whose names are a permutation of the supplied list. The checker now tests the type of each input edge and each globular successor. `Tests/Pasting.v` covers the two previously accepted malformed inputs and corresponding valid diagrams.
+
+`Facts/ContractionChecks.v` · `contract_sound` follows the kernel substitution at each step. The checker no longer tabulates the substitution after each contraction. This keeps the substitution identical to the one in `step_at`, at the cost of repeating substitutions on lookup. `Tests/ContractionDomain.v` includes a three-step contraction in dimensions 2, 1 and 1.
+
+`Facts/CoherenceChecks.v` · `free_tm_reflect` and `free_ty_reflect` characterize operation-free syntax. `Tests/CoherenceChecks.v` checks rejection of non-variable map inputs, a nested coherence over a non-pasting context and evaluation of an equality variable.
+
+`Facts/CoherenceEvaluation.v` · `eval_sound` and `one_sound` and `Facts/CoherenceSound.v` · `coherent_b_sound` depend on two outstanding proofs. On pasting contexts with distinct names, successful `find_map` and positive-dimensional `find_cell` searches must give exactly one solution up to permutation. `Facts/SideChecks.v` · `side_b_sound` and `Facts/RunSound.v` · `check_sound` and `check__sound` depend on coherence soundness at the checker’s chosen depth. These implications leave completeness and the search bounds open.

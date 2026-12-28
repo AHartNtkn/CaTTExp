@@ -69,12 +69,21 @@ Lemma inverse_table_input Γ b g A x y t s s' l r ps B :
   holds (j_tm Γ t (inverse_input_type g A x y)) /\
   (A = star -> g = 0).
 Proof.
-  destruct A; intros table premises; inversion table; subst ps B; clear table;
-    rewrite !Forall_cons_iff in premises.
-  - destruct premises as (formed & gap & typed & _).
-    apply side_iff in gap. cbn [side_holds] in gap. intuition.
-  - split; [tauto| split; [tauto|discriminate]].
-  - split; [tauto| split; [tauto|discriminate]].
+  intros table premises.
+  pose proof (f_equal (option_map fst) table) as listed. clear table.
+  destruct A as [|Xs Z|k h C u v].
+  all: cbn [rule_tm option_map fst] in listed; injection listed as <-.
+  - apply Forall_cons_iff in premises as [formed tail].
+    apply Forall_cons_iff in tail as [gap tail].
+    apply Forall_cons_iff in tail as [typed _].
+    apply side_iff in gap as [_ [_ gap]].
+    exact (conj formed (conj typed (fun _ => gap))).
+  - apply Forall_cons_iff in premises as [formed tail].
+    apply Forall_cons_iff in tail as [typed _].
+    split; [exact formed|split; [exact typed|discriminate]].
+  - apply Forall_cons_iff in premises as [formed tail].
+    apply Forall_cons_iff in tail as [typed _].
+    split; [exact formed|split; [exact typed|discriminate]].
 Qed.
 
 (* Thm 6 for (eqv), with any registry and any dimension, number of inputs or gap. *)

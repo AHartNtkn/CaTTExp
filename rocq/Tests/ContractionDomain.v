@@ -105,4 +105,25 @@ Example checker_rejects_removed_variable_in_surviving_slot :
   eval 32 lookup names_left (coh parallel_context parallel_map [v 0; v 2; v 1; v 3; v 4]) = None.
 Proof. reflexivity. Qed.
 
-Definition contraction_domain_tests (_ : unit) : list test := [T parallel_context at_map; T parallel_context at_equality].
+(* X, Y, f, g, h, p : f ≡ g, q : f ≡ g, s : p ≡ q, e : g ≡ h.
+   The equality s is contracted first, even though e is declared later. *)
+Local Definition map_equality := cell Eq 0 map_in_levels (v 2) (v 3).
+Local Definition descending_context := G [star; star; map_in_levels; map_in_levels; map_in_levels;
+  map_equality; map_equality; cell Eq 0 map_equality (v 5) (v 6);
+  cell Eq 0 map_in_levels (v 3) (v 4)].
+Local Definition descending_map := lower_ty (length descending_context) map_in_levels.
+Local Definition descending_initial := State var (seq 0 (length descending_context)).
+
+Example contraction_removes_higher_equality_first :
+  option_map rest (try_step descending_context descending_initial) = Some [0; 3; 4; 5; 6; 7; 8].
+Proof. reflexivity. Qed.
+
+(* q and p become reflexivity on f. The substitutions for h and g both end at f. *)
+Example contraction_composes_descending_steps :
+  option_map (fun st => (rest st, map (kappa st) [2; 3; 4; 5])) (contract descending_context) =
+  Some ([6; 7; 8], [refl_at 0 descending_map (v 6); refl_at 0 descending_map (v 6); v 6; v 6]).
+Proof. reflexivity. Qed.
+
+Definition contraction_domain_tests (_ : unit) : list test :=
+  [T parallel_context at_map; T parallel_context at_equality;
+   T descending_context (coh descending_context descending_map (vs 0 (length descending_context)))].

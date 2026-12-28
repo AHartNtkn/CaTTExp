@@ -1088,6 +1088,41 @@ impl Checker {
                 })();
                 match r { Ok(_) => eprintln!("OS: xs down to XC(A), XC(B): pieces ok"), Err(x) => eprintln!("OS: failed: {}", x) }
             }
+            if std::env::var("KBCA_KT").is_ok() {
+                let r = (|| -> R<()> {
+                    let xb = self.rt_xc(bn)?;
+                    let t = self.infer(xb)?;
+                    eprintln!("KT: XC(B) ok: {}", self.pp_ty(t).len());
+                    let (_, l, _) = self.eq_ends(bn)?;
+                    let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("x".into()) };
+                    let (s2, km, kg) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
+                    eprintln!("KT: s2 = {}\n  km = {}\n  kg = {}", self.pp(s2).chars().take(200).collect::<String>(), self.abc_tree(km, 0), self.abc_tree(kg, 0));
+                    if std::env::var("KBCA_KTL").is_ok() {
+                        let (xi, _, _) = self.ac_arrow_ends(b, g)?;
+                        let chx = self.ac_betac_leg(b, w, c, c2, m, xi)?;
+                        let mut fs = vec![]; self.abc_etr_factors(chx, &mut fs);
+                        eprintln!("KT: betaC at x has {} factors", fs.len());
+                        for f in &fs {
+                            let (_, x, y) = self.eq_ends(*f)?;
+                            let mut a = String::new(); self.pp_into_pub(x, &mut a);
+                            let mut bb = String::new(); self.pp_into_pub(y, &mut bb);
+                            eprintln!("   {} :\n      {}\n    ≡ {}", self.abc_tree(*f, 0), a.chars().take(900).collect::<String>(), bb.chars().take(900).collect::<String>());
+                        }
+                    }
+                    let mut lv = vec![]; self.abc_leaves(bn, &mut lv)?;
+                    eprintln!("KT: B has {} leaves", lv.len());
+                    for x in &lv {
+                        let (_, l, rr) = self.eq_ends(*x)?;
+                        let Tm::Coh(_, la) = self.st.tmd(l).clone() else { eprintln!("   {} (not a move)", self.abc_hname(*x).unwrap_or_default()); continue };
+                        let (s1, kf, kmv) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
+                        let mut a = String::new(); self.pp_into_pub(s1, &mut a);
+                        let mut b = String::new(); self.pp_into_pub(rr, &mut b);
+                        eprintln!("   {} : mv(s; {}, {}) ≡ s'\n      s  = {}\n      s' = {}", self.abc_hname(*x).unwrap_or_default(), self.abc_tree(kf, 0), self.abc_tree(kmv, 0), a.chars().take(700).collect::<String>(), b.chars().take(700).collect::<String>());
+                    }
+                    Ok(())
+                })();
+                if let Err(x) = r { eprintln!("KT failed: {}", x); }
+            }
             if std::env::var("KBCA_KA").is_ok() {
                 let bf0 = lp.ends[0].2.iter().flatten().next().copied().ok_or("KA: no B_f")?;
                 let mut f = vec![]; self.abc_etr_factors(bf0, &mut f);

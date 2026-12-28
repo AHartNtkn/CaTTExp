@@ -23,7 +23,7 @@ Theorem kernel_wide : wide_lists T.
 Proof.
   split.
   - intros k ix r l found w. cbn [width kernel mm_width] in w.
-    destruct ix; [|destruct k; lia..]. destruct k as [c|m|b|d|b|p|b|f|n0]; cbn [as_multimap] in w; try lia.
+    destruct ix; [|destruct k; lia..]. destruct k as [c|m|b|d|b|p|b|f|i0|n0]; cbn [as_multimap] in w; try lia.
     destruct m as [n| |]; try lia.
     cbn [term_rows kernel kernel_rows mm_rows] in found. injection found as <-. cbn [arity].
     change (@Multimap.stars K (S (S n)) = fold_left extend (repeat star (len (@Multimap.stars K (S (S n))))) empty). now rewrite Multimap.stars_len, stars_fold.

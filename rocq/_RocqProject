@@ -207,8 +207,8 @@ Core/WordsExamples.v
 Core/SurfaceExamples.v
 Core/SortedWordsExamples.v
 Core/SortedClausesExamples.v
-Core/ImgCells.v
-Core/ImgCellsExamples.v
+Core/ImgRows.v
+Core/ImgRowsExamples.v
 Core/FillFormers.v
 Core/FillGap.v
 Core/Fill.v

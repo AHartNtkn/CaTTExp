@@ -1440,6 +1440,10 @@ impl Checker {
                                                     for (i, y) in a.iter().enumerate() { if !matches!(self.st.tmd(*y), Tm::Sg(..)) { deep.push((format!("{}{}", tag, i), *y)); } else { eprintln!("KA: YR skips Sg atom {}{} = {}", tag, i, self.pp(*y).chars().take(80).collect::<String>()); } }
                                                 }
                                                 let dr: Vec<(&str, TmId)> = deep.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                match self.rt_yr(ika, kfb) {
+                                                    Ok(y) => { let (_, l, r) = self.eq_ends(y)?; eprintln!("KA: YR head ok; lhs is PA: {}; rhs = {}", l == pp, self.abc_hname(r).unwrap_or_default()); }
+                                                    Err(e) => eprintln!("KA: YR head failed: {}", e.chars().take(2500).collect::<String>()),
+                                                }
                                                 // retry, unforcing an atom that the abstraction shows to be recomputed
                                                 let mut dv: Vec<(String, TmId)> = deep.clone();
                                                 let mut res = Err("none".to_string());
@@ -1449,7 +1453,8 @@ impl Checker {
                                                     let Err(e) = &res else { break };
                                                     let Some(ex) = e.split(", expected ").last() else { break };
                                                     if !e.contains("abstracted lhs") { break; }
-                                                    let tok: Option<String> = ex.split(|c: char| !(c.is_alphanumeric() || c == '!' || c == '_')).find(|w| w.starts_with('!') && w.len() > 1).map(|w| w.to_string());
+                                                    let find = |x: &str| -> Option<String> { x.split(|c: char| !(c.is_alphanumeric() || c == '!' || c == '_')).find(|w| w.starts_with('!') && w.len() > 1).map(|w| w.to_string()) };
+                                                    let tok: Option<String> = find(ex).or_else(|| find(e));
                                                     let Some(tok) = tok else { break };
                                                     let before = dv.len();
                                                     dv.retain(|(n, _)| *n != tok);

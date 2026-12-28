@@ -128,6 +128,7 @@ Design/OverSortRows.v
 Design/OverSortMoreRows.v
 Design/OverSortGenerators.v
 Design/OverSortFull.v
+Design/OverSortSum.v
 Schemes/Tower.v
 Schemes/Declarations.v
 Schemes/EvidenceSubstModel.v

@@ -72,6 +72,16 @@ Example refused_out : refused 2 (extend (over_star_ G1) (arr star (v 2) (v 0))) 
 (* an entry with value X: "constantly X" is no term of ⋆ *)
 Example refused_constant : refused 2 (op_ (over_star_ (ctx [star; star])) 2 top0 (v 2) (bang_ (v 2))) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 
+(* A^X := ∀(W; x : W → ⊤; f : X × W → A) over X and El, with A over Γ: X stands in a source, so this is not covariant. With
+   it, (nat) would send every morphism h : X → Y to a map A^X → A^Y (found by the independent reading of this file) *)
+Definition power_sig : Ctx name := fold_left extend [star; star; arr star (v 10) top0; arr star (ext_head n_st true (v 0) top0 (bang_ (v 0)) (v 10) (v 11)) (v 9)]
+  (fib_ctx n_st n_cell (extend empty star) (v 0)).
+Definition power_ (x a : nat) : Tm name := at_head n_st s_form false 10 10 (sig_ix power_sig) (subs (map v (seq x 9) ++ [v a])).
+Example refused_power : let F := over_star_ (ctx [star]) in
+  ok_ctx_ power_sig && last_signature 10 power_sig && match classify 1 F (power_ 1 0) with None => true | _ => false end &&
+  negb (covariant_x 1 F (arr star (power_ 1 0) (power_ (1 + 9) 0))) = true.
+Proof. vm_cast_no_check (eq_refl true). Qed.
+
 (* 4. Rows of E1: 2 X, 3 E, 4 p, 5–8 lifts, 9 10 ℓ is cocartesian, 11 z, 12–15 o_z *)
 Example forms : forallb (fun i => ok_row s_form i 2 (sig E1)) [2; 3] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Example generators : forallb (fun i => ok_row s_gen i 2 (sig E1)) (seq 4 12) = true. Proof. vm_cast_no_check (eq_refl true). Qed.

@@ -1,7 +1,8 @@
 (* In an accepted signature of Design/OverSort.v the first or last structure is one: over a signature that is a
-   well-typed context and passes the test, every carrier U_i and every generator has its type.
+   well-typed context and passes the test, every carrier U_i and every generator has its type. The theorem also
+   assumes [apart], that the kernel's own table has no row at this signature; for each signature this is a computation.
 
-   So for a universe the generators at "full" and at each of its entries need no check of their own, and their types,
+   So for a universe the generators at "full" and at each of its entries need no check of their own once [apart] is computed, and their types,
    which are large, need not be written out. The proof is the same for first and last. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.Kernel.

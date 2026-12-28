@@ -1,5 +1,6 @@
 (* "Full over ⋆", for Design/OverSort.v: the object X ↓ X of arrows of ⋆ between two points of X, and the first full
-   part of ⋆ that has a given object N as a point, which is the smallest example of a universe. *)
+   part of ⋆ that has a given object N as a point, which is the smallest example of a universe. For it the signature,
+   the generators and one (lift) are checked, not (unit) and the other lifts. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortGenerators.

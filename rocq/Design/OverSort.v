@@ -74,7 +74,8 @@ Definition last_entry q (E : Ctx K) j (A : Ty K) : bool := entry_ok n_st same mm
   | _ => false end.
 Definition last_signature q (E : Ctx K) : bool :=
   Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => last_entry q E j A | None => false end) (seq q (len E - q)).
-(* A last structure over X and El, in which X and El occur as targets only (and in ⊤ ↓ W): X ↓ X is one, and so is
+(* A last structure over X and El, in which X and El occur as targets, and in a source only in ⊤ ↓ W, so not
+   in a fixed place as in ∀(W; x : W → ⊤; f : X × W → A): X ↓ X is one, and so is
    {a : X, c : El_a → X}. Its parameters after the first 9 are over Γ *)
 Definition over_block q (E : Ctx K) (t : Tm K) : bool := match t with
   | former h (d_ctx E' [] d_nil) s => let q' := sub_len s in match sub_list s with
@@ -83,7 +84,8 @@ Definition over_block q (E : Ctx K) (t : Tm K) : bool := match t with
           existsb (fun i => sort_at q' E' i && same h (st_ s_form false q' i)) (seq q' (len E' - q')) &&
           forallb (fun j => match lookup E' j with
             | Some A => match cshape_of A with
-              | Some (c_op _ Tg) | Some (c_cells _ _ Tg) => eqt Tg (v 0) || eqt Tg (v 1) || negb (existsb (fun k => mentions k Tg) (seq 0 9))
+              | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => let fixed t := negb (existsb (fun k => mentions k t) (seq 0 9)) in
+                  (fixed Sr || from_total q' E' j Sr) && (eqt Tg (v 0) || eqt Tg (v 1) || fixed Tg)
               | Some c_sort => true | None => false end
             | None => false end) (seq q' (len E' - q'))
       | _ => false end

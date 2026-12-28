@@ -4,7 +4,7 @@ From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import TreeEnumeration.
 From CaTTExp.FreeStructure Require Import GlobeComplex GlobeOrder PlanarPieces.
 
-Local Lemma planar_declaration_site D T c :
+Lemma planar_declaration_site D T c :
   planar D T -> In c (tree_vars T) -> D c = star \/
   exists P g Y Ts, In (Vertex P g Y Ts) (tree_vertices T) /\
     globular D g (maps (map (fun T => var (root T)) Ts) (var Y)) P /\

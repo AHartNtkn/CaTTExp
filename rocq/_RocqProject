@@ -59,6 +59,7 @@ Facts/SubstitutionJudgment.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
 Facts/TreeChecks.v
+Facts/KernelPieces.v
 FreeStructure/CheckWith.v
 FreeStructure/DerivedWithBase.v
 FreeStructure/DirectedComplex.v

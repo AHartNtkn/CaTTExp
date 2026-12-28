@@ -102,3 +102,26 @@ Theorem piece_complex_strongly_loop_free D T (typed : planar D T) g :
   NoDup (tree_vars T) ->
   strongly_loop_free (piece_complex D T typed g) (piece_basis_eq_dec D T typed g).
 Proof. intros distinct. now apply ordered_terms_strongly_loop_free, piece_complex_boundary_terms_ordered. Qed.
+
+Section ConnectedPieceOrder.
+Context (D : look) (T : tree) (typed : planar D T) (S : tree)
+  (connected : connected_subtree S T) (g : nat)
+  (xs : list nat) (survivors : Permutation (tree_vars T) xs).
+
+Local Abbreviation piece_typed := (proj1 (connected_subtree_properties D T S connected) typed).
+
+Theorem connected_piece_complex_unital_basis :
+  NoDup xs -> unital_basis (piece_complex D S piece_typed g).
+Proof.
+  intro distinct. apply piece_complex_unital_basis.
+  exact (connected_subtree_survivors_nodup S T xs connected survivors distinct).
+Qed.
+
+Theorem connected_piece_complex_strongly_loop_free :
+  NoDup xs ->
+  strongly_loop_free (piece_complex D S piece_typed g) (piece_basis_eq_dec D S piece_typed g).
+Proof.
+  intro distinct. apply piece_complex_strongly_loop_free.
+  exact (connected_subtree_survivors_nodup S T xs connected survivors distinct).
+Qed.
+End ConnectedPieceOrder.

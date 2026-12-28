@@ -448,6 +448,81 @@ Proof.
       apply in_flat_map. exists T. split; [assumption|now apply incl_vars].
 Qed.
 
+(* Cutting a tree retains each declaration occurrence at most once.
+   The remainder records what the cut discarded. *)
+Lemma rooted_cut_remainders :
+  (forall S T, rooted_cut S T ->
+    exists discarded, Permutation (tree_vars T) (tree_vars S ++ discarded)) /\
+  (forall Ss Ts, rooted_cuts Ss Ts ->
+    exists discarded, Permutation (flat_map tree_vars Ts) (flat_map tree_vars Ss ++ discarded)).
+Proof.
+  apply cuts_induction.
+  - intros [X|P g Y Ts].
+    + exists []. reflexivity.
+    + exists (globe_vars P ++ flat_map tree_vars Ts). reflexivity.
+  - intros P g Y Ss Ts _ (discarded & rest). exists discarded.
+    cbn [tree_vars app]. rewrite <- app_assoc.
+    apply perm_skip, Permutation_app_head, rest.
+  - exists []. reflexivity.
+  - intros S T Ss Ts _ (discarded & head) _ (discarded_tail & tail).
+    exists (discarded ++ discarded_tail). cbn [flat_map].
+    etransitivity; [apply Permutation_app; [exact head|exact tail]|].
+    rewrite <- !app_assoc. apply Permutation_app_head, Permutation_app_swap_app.
+Qed.
+
+Lemma rooted_cut_nodup S T :
+  rooted_cut S T -> NoDup (tree_vars T) -> NoDup (tree_vars S).
+Proof.
+  intros cut distinct.
+  destruct (proj1 rooted_cut_remainders S T cut) as (discarded & reorder).
+  apply (NoDup_app_remove_r (tree_vars S) discarded).
+  exact (Permutation_NoDup reorder distinct).
+Qed.
+
+Lemma rooted_cuts_nodup Ss Ts :
+  rooted_cuts Ss Ts -> NoDup (flat_map tree_vars Ts) -> NoDup (flat_map tree_vars Ss).
+Proof.
+  intros cuts distinct.
+  destruct (proj2 rooted_cut_remainders Ss Ts cuts) as (discarded & reorder).
+  apply (NoDup_app_remove_r (flat_map tree_vars Ss) discarded).
+  exact (Permutation_NoDup reorder distinct).
+Qed.
+
+Lemma connected_subtree_remainder S T :
+  connected_subtree S T ->
+  exists discarded, Permutation (tree_vars T) (tree_vars S ++ discarded).
+Proof.
+  induction 1 as [T cut|P g Y Ts T occurs _ [discarded rest]].
+  - exact (proj1 rooted_cut_remainders S T cut).
+  - destruct (in_split _ _ occurs) as (before & after & ->).
+    set (prefix := Y :: globe_vars P ++ flat_map tree_vars before).
+    set (suffix := flat_map tree_vars after).
+    exists (prefix ++ discarded ++ suffix).
+    cbn [tree_vars]. rewrite flat_map_app. cbn [flat_map].
+    change (Permutation (Y :: globe_vars P ++ flat_map tree_vars before ++ tree_vars T ++ suffix)
+      (tree_vars S ++ prefix ++ discarded ++ suffix)).
+    replace (Y :: globe_vars P ++ flat_map tree_vars before ++ tree_vars T ++ suffix)
+      with (prefix ++ tree_vars T ++ suffix) by (unfold prefix; cbn [app]; now rewrite <- app_assoc).
+    transitivity (prefix ++ (tree_vars S ++ discarded) ++ suffix).
+    + apply Permutation_app_head, Permutation_app_tail. exact rest.
+    + rewrite <- app_assoc. apply Permutation_app_swap_app.
+Qed.
+
+Theorem connected_subtree_nodup S T :
+  connected_subtree S T -> NoDup (tree_vars T) -> NoDup (tree_vars S).
+Proof.
+  intros cut distinct. destruct (connected_subtree_remainder S T cut) as (discarded & reorder).
+  apply (NoDup_app_remove_r (tree_vars S) discarded).
+  exact (Permutation_NoDup reorder distinct).
+Qed.
+
+Lemma connected_subtree_survivors_nodup S T xs :
+  connected_subtree S T -> Permutation (tree_vars T) xs -> NoDup xs -> NoDup (tree_vars S).
+Proof.
+  intros cut survivors distinct. apply (connected_subtree_nodup S T cut).
+  exact (Permutation_NoDup (Permutation_sym survivors) distinct).
+Qed.
+
 Definition connected_piece_cells D T (typed : planar D T) S
     (connected : connected_subtree S T) g (valid_gap : g <= length (tree_inputs S)) n :=
   piece_cells D S (proj1 (connected_subtree_properties D T S connected) typed) g valid_gap n.

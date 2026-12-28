@@ -551,4 +551,164 @@ impl Checker {
         let r = self.esym_arg_pub(rs)?;
         self.rt_g3([t1, t2, t3, t4, t5], q, b, r, s4).map_err(|x| format!("[G3] {}", x))
     }
+
+    /// SP : (ka ; kb) ▹ p ≡ (ka ▹ p) ; (kb ▹ p), ka : f ≡ f2, kb : f2 ≡ f3 over n inputs
+    pub(crate) fn rt_aplsplit(&mut self, ka: TmId, kb: TmId, p: TmId) -> R<TmId> {
+        let (mt, _, _) = self.eq_ends(ka)?;
+        let (ins, _) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.rt_head(&format!("rt_aplsplit{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let ll = gn.v(ck, "L", st);
+            let mt = ck.st.multi(ws, ll);
+            let f = gn.v(ck, "f", mt);
+            let f2 = gn.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f2));
+            let ka = gn.v(ck, "ka", t);
+            let f3 = gn.v(ck, "f3", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f2, f3));
+            let kb = gn.v(ck, "kb", t);
+            let b = gn.v(ck, "B", st);
+            let pt = ck.st.arr(st, ll, b);
+            let p = gn.v(ck, "p", pt);
+            let kab = ck.mf_etr(ka, kb)?;
+            let l = ck.cone_apl_pub(kab, p)?;
+            let a1 = ck.cone_apl_pub(ka, p)?;
+            let a2 = ck.cone_apl_pub(kb, p)?;
+            let r = ck.mf_etr(a1, a2)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("ka", ka), ("kb", kb), ("p", p)])
+    }
+
+    /// L1AC : L1A(ka ; kb) ≡ MVK(f ◃ π; SP_p, SP_q) ; KCOMP(L1A(ka), L1A(kb))
+    pub(crate) fn rt_l1ac(&mut self, ka: TmId, kb: TmId, pi: TmId) -> R<TmId> {
+        let (mt, _, _) = self.eq_ends(ka)?;
+        let (ins, _) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.rt_head(&format!("rt_l1ac{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let ll = gn.v(ck, "L", st);
+            let mt = ck.st.multi(ws, ll);
+            let f = gn.v(ck, "f", mt);
+            let f2 = gn.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f2));
+            let ka = gn.v(ck, "ka", t);
+            let f3 = gn.v(ck, "f3", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f2, f3));
+            let kb = gn.v(ck, "kb", t);
+            let b = gn.v(ck, "B", st);
+            let pt = ck.st.arr(st, ll, b);
+            let p = gn.v(ck, "p", pt);
+            let q = gn.v(ck, "q", pt);
+            let pit = ck.st.arr(pt, p, q);
+            let pi = gn.v(ck, "pi", pit);
+            let kab = ck.mf_etr(ka, kb)?;
+            let l = ck.abc_l1a(kab, pi)?;
+            let sp = ck.rt_aplsplit(ka, kb, p)?;
+            let sq = ck.rt_aplsplit(ka, kb, q)?;
+            let fp = ck.whisk_l(f, pi)?;
+            let mk = ck.abc_mvk(fp, sp, sq)?;
+            let la = ck.abc_l1a(ka, pi)?;
+            let lb = ck.abc_l1a(kb, pi)?;
+            let kc = ck.abc_kcomp(la, lb)?;
+            let r = ck.mf_etr(mk, kc)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("ka", ka), ("kb", kb), ("pi", pi)])
+    }
+
+    /// PW : ka ; K ≡ (ka ; Kb) ; Kc from P : K ≡ Kb ; Kc (moves over n inputs)
+    fn rt_pw(&mut self, ka: TmId, p: TmId) -> R<TmId> {
+        let (mt, _, _) = self.eq_ends(ka)?;
+        let (ins, _) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.rt_head(&format!("rt_pw{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let (f2, ka) = ck.abc_kv(gn, mt, f, "f");
+            let (f3, kb) = ck.abc_kv(gn, mt, f2, "b");
+            let (_, kc) = ck.abc_kv(gn, mt, f3, "c");
+            let kbc = ck.mf_etr(kb, kc)?;
+            let kt = ck.infer(kbc)?;
+            let k = gn.v(ck, "K", kt);
+            let pt = ck.st.ty(Ty::Eqv(kt, k, kbc));
+            let pp = gn.v(ck, "P", pt);
+            let _ = pp;
+            let l = ck.mf_etr(ka, k)?;
+            let kab = ck.mf_etr(ka, kb)?;
+            let r = ck.mf_etr(kab, kc)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("kf", ka), ("P", p)])
+    }
+
+    /// LV : KCOMP(a, X) ≡ MVK(s; PW(kf, P), PW(kg, Q)) ; KCOMP(KCOMP(a, Y), c)
+    /// from S : X ≡ MVK(s2; P, Q) ; KCOMP(Y, c)
+    pub(crate) fn rt_lv(&mut self, a: TmId, sx: TmId) -> R<TmId> {
+        let (_, l, _) = self.eq_ends(a)?;
+        let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("LV: not a move".into()) };
+        let kf = la[la.len() - 5];
+        let (mt, _, _) = self.eq_ends(kf)?;
+        let (ins, _) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.rt_head(&format!("rt_lv{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let (f2, kf) = ck.abc_kv(gn, mt, f, "f");
+            let g = gn.v(ck, "g", mt);
+            let (g2, kg) = ck.abc_kv(gn, mt, g, "g");
+            let ct = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", ct);
+            let ct2 = ck.st.arr(mt, f2, g2);
+            let (s2, ka) = ck.abc_mvv(gn, s, kf, kg, ct2, "a")?;
+            let (f3, kfb) = ck.abc_kv(gn, mt, f2, "fb");
+            let (g3, kgb) = ck.abc_kv(gn, mt, g2, "gb");
+            let ct3 = ck.st.arr(mt, f3, g3);
+            let (s3, ky) = ck.abc_mvv(gn, s2, kfb, kgb, ct3, "y")?;
+            let (f4, kfc) = ck.abc_kv(gn, mt, f3, "fc");
+            let (g4, kgc) = ck.abc_kv(gn, mt, g3, "gc");
+            let ct4 = ck.st.arr(mt, f4, g4);
+            let (s4, kc) = ck.abc_mvv(gn, s3, kfc, kgc, ct4, "c")?;
+            let kfbc = ck.mf_etr(kfb, kfc)?;
+            let kft = ck.infer(kfbc)?;
+            let kk = gn.v(ck, "K", kft);
+            let pt = ck.st.ty(Ty::Eqv(kft, kk, kfbc));
+            let pp = gn.v(ck, "P", pt);
+            let kgbc = ck.mf_etr(kgb, kgc)?;
+            let kgt = ck.infer(kgbc)?;
+            let gg = gn.v(ck, "G", kgt);
+            let qt = ck.st.ty(Ty::Eqv(kgt, gg, kgbc));
+            let qq = gn.v(ck, "Q", qt);
+            let mvx = ck.mv(s2, kk, gg)?;
+            let xt = ck.eqv_of(mvx, s4)?;
+            let x = gn.v(ck, "X", xt);
+            let mk = ck.abc_mvk(s2, pp, qq)?;
+            let kyc = ck.abc_kcomp(ky, kc)?;
+            let rhs0 = ck.mf_etr(mk, kyc)?;
+            let st = ck.st.ty(Ty::Eqv(xt, x, rhs0));
+            gn.v(ck, "S", st);
+            let l = ck.abc_kcomp(ka, x)?;
+            let p2 = ck.rt_pw(kf, pp)?;
+            let q2 = ck.rt_pw(kg, qq)?;
+            let mk2 = ck.abc_mvk(s, p2, q2)?;
+            let kay = ck.abc_kcomp(ka, ky)?;
+            let kk2 = ck.abc_kcomp(kay, kc)?;
+            let r = ck.mf_etr(mk2, kk2)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("Ka", a), ("S", sx)])
+    }
+
+    /// A ≡ MVK(P)⁻¹-form ; KCOMP(hp, c): from the leaves of A and of hp (equal but
+    /// the last), and LAST : A's last leaf ≡ MVK ; KCOMP(hp's last leaf, c)
+    pub(crate) fn rt_kα1(&mut self, la: &[TmId], last: TmId) -> R<TmId> {
+        let mut cur = last;
+        for i in (0..la.len() - 1).rev() {
+            cur = self.rt_lv(la[i], cur).map_err(|x| format!("[LV {}] {}", i, x))?;
+        }
+        Ok(cur)
+    }
 }

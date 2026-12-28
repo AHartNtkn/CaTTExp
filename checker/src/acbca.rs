@@ -1102,6 +1102,34 @@ impl Checker {
                     let (_, b1, b2) = self.eq_ends(lb[i])?;
                     eprintln!("  leaf {}: same {} ends {} {}  [{} | {}]", i, la[i] == lb[i], a1 == b1, a2 == b2, self.abc_hname(la[i]).unwrap_or_default(), self.abc_hname(lb[i]).unwrap_or_default());
                 }
+                // the last leaf: L1A(za ; un⁻¹) against L1A(za)
+                let Tm::Coh(_, l7) = self.st.tmd(la[7]).clone() else { return Err("KA l7".into()) };
+                let n7 = l7.len();
+                let (kap, pig) = (l7[n7 - 5], l7[n7 - 1]);
+                let (za, uns) = self.etr_parts(kap)?;
+                let Tm::Coh(_, l7b) = self.st.tmd(lb[7]).clone() else { return Err("KA l7b".into()) };
+                eprintln!("KA: κ₀ = za ; un⁻¹ with hp's za: {}", l7b[l7b.len() - 5] == za);
+                match self.rt_l1ac(za, uns, pig) {
+                    Ok(x) => {
+                        let (_, l, _) = self.eq_ends(x)?;
+                        eprintln!("KA: L1AC ok, lhs is A's leaf: {}", l == la[7]);
+                        match self.rt_kα1(&la, x) {
+                            Ok(k1) => {
+                                let (_, l, r) = self.eq_ends(k1)?;
+                                let (_, rest) = self.etr_parts(r)?;
+                                let (_, hpp) = { let Tm::Coh(_, ra) = self.st.tmd(rest).clone() else { return Err("x".into()) }; let _ = ra; self.etr_parts(rest)? };
+                                let _ = hpp;
+                                eprintln!("KA: step 1 ok; lhs is A: {}; rhs = {}", l == an, self.abc_tree(r, 0).chars().take(200).collect::<String>());
+                                let (ab, _kc) = self.etr_parts(rest)?;
+                                let (_, cg) = self.etr_parts(ab)?;
+                                let Tm::Coh(_, cga) = self.st.tmd(cg).clone() else { return Err("x".into()) };
+                                eprintln!("KA: step 1's middle is hp: {}", cga[cga.len() - 5] == hp);
+                            }
+                            Err(x) => eprintln!("KA: step 1 failed: {}", x),
+                        }
+                    }
+                    Err(x) => eprintln!("KA: L1AC failed: {}", x),
+                }
             }
             let ktn = ca[nn + 12];
             let (_, _, spt) = self.abc_split_rec(ktn).map_err(|x| format!("[split ktN] {}", x))?;
@@ -4684,14 +4712,14 @@ impl Checker {
 /// composing splits along ksN's KCOMP nest
 impl Checker {
     /// the ≡-variables f, f2, kf over a map type
-    fn abc_kv(&mut self, gn: &mut crate::grpd::Gen, mt: TyId, a: TmId, nm: &str) -> (TmId, TmId) {
+    pub(crate) fn abc_kv(&mut self, gn: &mut crate::grpd::Gen, mt: TyId, a: TmId, nm: &str) -> (TmId, TmId) {
         let b = gn.v(self, &format!("{}2", nm), mt);
         let t = self.st.ty(Ty::Eqv(mt, a, b));
         let k = gn.v(self, &format!("k{}", nm), t);
         (b, k)
     }
 
-    fn abc_mvv(&mut self, gn: &mut crate::grpd::Gen, s: TmId, kf: TmId, kg: TmId, tgt: TyId, nm: &str) -> R<(TmId, TmId)> {
+    pub(crate) fn abc_mvv(&mut self, gn: &mut crate::grpd::Gen, s: TmId, kf: TmId, kg: TmId, tgt: TyId, nm: &str) -> R<(TmId, TmId)> {
         let s2 = gn.v(self, &format!("{}p", nm), tgt);
         let m = self.mv(s, kf, kg)?;
         let t = self.eqv_of(m, s2)?;

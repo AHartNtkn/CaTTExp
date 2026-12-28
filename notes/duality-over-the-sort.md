@@ -8,7 +8,7 @@
 >
 > **The right statement** lets every place that takes a family over ⋆ take one of any of the four variances (cocartesian or cartesian, side ◁ or ▷), as `spec/kernel-summary.md` §7 already does for Fib. D flips the sign, the mirror of §7 flips the side, and the kernel with the signed places is closed under both (§3). Soundness of the new instances is the image of soundness of the old ones under X ↦ X° (§4).
 
-What is left open is whether the cartesian base is *derived* from the cocartesian one, as the cartesian descent statements are (§5). The signed places make closure independent of that question.
+What is left open is whether the cartesian base is *derived* from the cocartesian one, as the cartesian descent statements are. It is derived for every cocone signature, and open for the universes (§2a). The signed places make closure independent of that question.
 
 ## 1. What D does to a family over ⋆
 
@@ -44,6 +44,20 @@ whose first structure T is the full part of ⋆ on the finite sets. Its homs are
 
 The kernel has no opposite former: D is an operation on derivations, not on objects, and S.3 says that X ↦ X^op (reverse the maps only) is not realised by any operation on C. The first structures over ⋆ are the only rule that produces a full part of ⋆, and they are all covariant. Building T° in another way would mean finding finite sets as a full part of ⋆ that is closed under contravariant operations. The obvious try, x ↦ Fun(x, ℐ) for a two-point object ℐ, is not full: Fun(ℐ^y, ℐ^x) has monotone maps that do not come from functions x → y. So **no derivation is known, and I expect none.** A proof that there is none needs a model of the kernel in which the cocartesian base holds and the cartesian base fails; I have none yet (§5).
 
+## 2a. The derivation question, narrowed
+
+*Added the same day, at the coordinator's request to settle derivability before any sheet change.*
+
+> **Proposition (argued).** For a signature over ⋆ whose sources are all over Γ (a cocone, as in (lift) into ⋆), the cartesian base is derived. So the question is open only for signatures in which a source mentions El: X full over ⋆ (the source H = X ↓ X of the entry d), a source ∫El or El_t beside a carrier (the entry `sum` of a universe), and a middle ⋆.
+
+*Proof.* Let Δ′ be such a signature over ⋆, with underlying first signature Δ and values σ. Sheet §7: U′ ≃ μΔ, by (lift) one way and by the structure (μΔ, [σ]) of Δ′ the other way, with the composites the identity by uniqueness of (lift). The D-image DΔ′ has underlying signature DΔ, and μ(DΔ) is derived because DΔ is an ordinary first signature (S.3). On μ(DΔ) put the cartesian family [Dσ], glued from the Dσ_d along the entries. Sheet §7 reduces every case of (lift) into ⋆ to two, the pushout and the Gray cylinder, and the cartesian versions of both are Theorem 7 and Corollary 8 of `descent-is-effectivity.md` §5, for every base and map, at ≡ and at →. This gives (form) for DΔ′ over ⋆⁻. (lift) against A with a cartesian F: (lift) for DΔ gives u : μ(DΔ) → A, and u ; F ≡ [Dσ] by (universal)⁻, since both restrict to the Dσ_d on the entries. (unit) and (nat) follow from those for DΔ and the uniqueness in (universal)⁻. ∎
+
+*Why a source that mentions El breaks this.* Then U′ is not μ of a signature over Γ, since its entries are indexed by the family itself. For X full over ⋆ the arrows of U′ are *all* maps between the fibres, so U′ is a full part of ⋆, and the D-image needs the same part of ⋆° with its arrows reversed.
+- *Finite cases may still be derived one at a time.* If U′ is equivalent to an object V that some derivation builds without carriers over ⋆, as for the full part on {⊤, ⟦D¹⟧}, then D of that derivation builds V° ≃ U′°. Then the cartesian family and the universal property have to be checked for that V.
+- *Universes are the real case.* A universe U(F) of sheet §8 is full and closed under Fun and sums, so it has infinitely many objects and large homs. No other derivation builds it, and the D-image needs U(F)°, a universe whose El is cartesian. No such derivation is known.
+
+**Conjecture.** The kernel without signed places does not derive the cartesian base for the universe μ(X full over ⋆; nat : ⊤ → X over ℕ; fun : Core(X × X) → X over (a, b) ↦ Hom_⋆(El_a, El_b)). A proof needs a model of the kernel in which this universe exists and its cartesian twin does not. Owner: this thread.
+
 ## 3. The general statement
 
 **The signed places.** For ε ∈ {+, −} and a side s ∈ {◁, ▷}, write (S⃗ ▸ ⋆)^{ε,s} := Fib^{ε,s}(S₁ ⊗ … ⊗ Sₙ). Read every place of `structures-over-the-sort.md` §1 with a sign and a side:
@@ -77,5 +91,6 @@ The theorem also covers the derived (lift) into ⋆ (`structures-over-a-base.md`
 
 | | Owner |
 |---|---|
-| Is the cartesian base derivable from the cocartesian one, for every signature over ⋆? Known for descent signatures (§2). The test case is Δ_Fin's full part T: build T° with its cartesian family, or a model of the kernel in which the cocartesian base holds and the cartesian base fails | "Encode BREP β on cells and telescopes" |
-| A reading of this note, and the sheet change (signed places in sheet §6 "Bases", and the D clause in S.3 §7) if the reading holds | the coordinator is asked to start them |
+| Is the cartesian base derivable from the cocartesian one? Derived for cocone signatures (§2a). Open for signatures whose sources mention El; the test case is the universe of the Conjecture in §2a | "Encode BREP β on cells and telescopes" |
+| A reading of this note | "Prove the whole kernel sound" |
+| The sheet change, as a draft for Anthony (signed places in sheet §6 "Bases", the D clause in S.3 §7) | "Encode BREP β on cells and telescopes" |

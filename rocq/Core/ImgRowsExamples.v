@@ -1,4 +1,4 @@
-(* (img), assumption 11 (spec/kernel-summary.md §8), in the kernel's table (Core/Kernel.v, the family
+(* (img), assumption 9 (spec/kernel-summary.md §8), in the kernel's table (Core/Kernel.v, the family
    `image`; the rows and the terms are in Core/ImgRows.v):
      (img)  L, G : ⋆,  g₀ : G → Core(L),  i : Inv(δ : G → G ×_{Core L} G)
               ⟹   Inv(Core(j) : Core(G) → Core(Img(ι ∘ g₀)))

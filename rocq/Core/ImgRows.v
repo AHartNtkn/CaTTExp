@@ -1,4 +1,4 @@
-(* The rule (img), assumption 11 (spec/kernel-summary.md §8), over any heads (Core/Kernel.v takes it
+(* The rule (img), assumption 9 (spec/kernel-summary.md §8), over any heads (Core/Kernel.v takes it
    in as the family `image`):
 
      (img)  L, G : ⋆,  g₀ : G → Core(L),  i : Inv(δ : G → G ×_{Core L} G)

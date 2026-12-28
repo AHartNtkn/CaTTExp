@@ -27,12 +27,14 @@
    a ; G for a : W → B. That is X.N with P := ⋆ and N := ⊤, and the only case of X.N over ⋆ here ([last_signature]).
 
    Terms of ⋆: only the first form of the sheet, t ; G, for G a family over Γ or El ([family_at]).
-   Not here: entries with a list source beside a carrier over ⋆, terms of ⋆ over a core, X.N over ⋆ for N other
+   Not here: cells of X above dimension 1, such as r → r′; entries with a list source beside a carrier over ⋆, terms of ⋆ over a core, X.N over ⋆ for N other
    than ⊤, and (lift) into ⋆; frames of (nat) and (unit), and C a type ≡ between terms of ⋆.
+   That a morphism has no component at α, o, ℓ, c, and none at an inverse, relies on Fib(X) being a property of (E, p). This
+   is argued in the notes and not proved in Rocq (Core/FibData.v).
    The rows are assumptions. Nothing in this file says that they are sound. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Core.CoreCan.
 From CaTTExp Require Design.CartesianIdentity.
 Import ListNotations.
 Local Abbreviation K := name.
@@ -56,19 +58,50 @@ Definition hom_sig : Ctx K :=
   fold_left extend [star; arr star (v 9) (v 0); arr star (v 9) (v 0); arr star P (v 1);
     eqv (arr star P (v 0)) (comp P (v 1) (v 12) (v 0) (v 2)) (comp P (v 9) (p_down n_st (v 1) (v 0) (v 2) (v 9) (v 10)) (v 0) (v 11))] (fib_ctx n_st n_cell (extend empty star) (v 0)).
 Definition hom_head k i (s : list (Tm K)) : Tm K := at_head n_st k false 9 i (sig_ix hom_sig) (subs s).
+(* Last signatures of the kernel, in which an entry may also start from ⊤ ↓ W, the total object of a ; G, for the carrier W,
+   an earlier a : W → B and a family G over B among the parameters (X.N of the sheet with P := ⋆ and N := ⊤). If B is
+   Core(Z), G is any map into B: a map into a groupoid is a fibration *)
+Definition core_of (Z : Tm K) : Tm K := at_head n_st s_form false 1 1 (sig_ix Ecore2) (subs [Z]).
+Definition core_map (Z : Tm K) : Tm K := at_head n_st s_gen false 1 2 (sig_ix Ecore2) (subs [Z]).
+Definition is_core (t : Tm K) : option (Tm K) := match args_of t with [Z] => if eqt t (core_of Z) then Some Z else None | _ => None end.
+Definition from_total q (E : Ctx K) j (t : Tm K) : bool := match args_of t with
+  | [var g; B; _; var k; var a] => ((Nat.leb (g + 8) q && fam_at E g B) || (Nat.ltb (S g) q && negb (uses_from q B) &&
+        match is_core B, lookup E (S g) with Some _, Some A => eqT A (arr star (v g) B) | _, _ => false end)) && sort_at q E k && Nat.leb q a && Nat.ltb a j &&
+      eqt t (pull n_st (v g) B (v (S g)) (v k) (v a)) && match lookup E a with Some A => eqT A (arr star (v k) B) | None => false end
+  | _ => false end.
+Definition last_entry q (E : Ctx K) j (A : Ty K) : bool := entry_ok n_st same mm false q E A || match cshape_of A with
+  | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => from_total q E j Sr && negb (uses_from q Tg)
+  | _ => false end.
+Definition last_signature q (E : Ctx K) : bool :=
+  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => last_entry q E j A | None => false end) (seq q (len E - q)).
+(* A last structure over X and El, in which X and El occur as targets only (and in ⊤ ↓ W): X ↓ X is one, and so is
+   {a : X, c : El_a → X}. Its parameters after the first 9 are over Γ *)
+Definition over_block q (E : Ctx K) (t : Tm K) : bool := match t with
+  | former h (d_ctx E' [] d_nil) s => let q' := sub_len s in match sub_list s with
+      | var x :: _ => over_star q E x && Nat.leb 9 q' && forallb (fun '(k, a) => if Nat.ltb k 9 then eqt a (v (x + k)) else negb (uses_from q a)) (combine (seq 0 q') (sub_list s)) &&
+          eqb_ctx K same (Brep.take 9 E') (fib_ctx n_st n_cell (extend empty star) (v 0)) && last_signature q' E' &&
+          existsb (fun i => sort_at q' E' i && same h (st_ s_form false q' i)) (seq q' (len E' - q')) &&
+          forallb (fun j => match lookup E' j with
+            | Some A => match cshape_of A with
+              | Some (c_op _ Tg) | Some (c_cells _ _ Tg) => eqt Tg (v 0) || eqt Tg (v 1) || negb (existsb (fun k => mentions k Tg) (seq 0 9))
+              | Some c_sort => true | None => false end
+            | None => false end) (seq q' (len E' - q'))
+      | _ => false end
+  | _ => false end.
 (* A source or target: [classify] of Core/Structures.v, and beside it, for X over ⋆,
-     u ; El over S, for any map u : S → X, given by its total object;    X ↓ X over ⋆.
-   Both are covariant along a map that preserves El *)
-Definition classify q (E : Ctx K) (t : Tm K) : option part :=
+     u ; El over S, for any map u : S → X, given by its total object;    a structure as above;    Core(Z).
+   All are covariant along a map that preserves El *)
+Fixpoint classify_f (n : nat) q (E : Ctx K) (t : Tm K) : option part :=
   match Structures.classify n_st same mm q E t with
   | Some c => Some c
-  | None => match args_of t with
-      | [var g; _; _; S_; u] => let x := g - 1 in
-          if over_star q E x && eqt t (pull n_st (v g) (v x) (v (S g)) S_ u) &&
-             match Structures.classify n_st same mm q E S_ with Some _ => true | None => eqt S_ (hom_head s_form 9 (map v (seq x 9))) end
-          then Some p_open else None
-      | var x :: _ => if over_star q E x && eqt t (hom_head s_form 9 (map v (seq x 9))) then Some p_open else None
-      | _ => None end end.
+  | None => match n with 0 => None | S n =>
+      let ok S_ := match classify_f n q E S_ with Some _ => true | None => false end in
+      if over_block q E t || match args_of t with
+        | [var g; _; _; S_; u] => let x := g - 1 in over_star q E x && eqt t (pull n_st (v g) (v x) (v (S g)) S_ u) && ok S_
+        | [Z] => match is_core t with Some _ => ok Z | None => false end
+        | _ => false end
+      then Some p_open else None end end.
+Definition classify := classify_f 8.
 Definition is_sort_ (c : option part) : option nat := match c with Some (p_sort k) => Some k | _ => None end.
 (* the ends of an entry can be read, and in a first signature it ends in a carrier *)
 Definition ends_read q (E : Ctx K) (to_carrier : bool) (A : Ty K) : bool := match cshape_of A with
@@ -76,7 +109,7 @@ Definition ends_read q (E : Ctx K) (to_carrier : bool) (A : Ty K) : bool := matc
   | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => match classify q E Sr, classify q E Tg with Some _, Some c => negb to_carrier || is_sort c | _, _ => false end
   | None => false end.
 (* w, given by its total W and its map pw, is a term t ; G of ⋆ over S, from entries before j *)
-Definition family_at q (E : Ctx K) j (S_ W pw : Tm K) : bool :=
+Fixpoint family_f (n : nat) q (E : Ctx K) j (S_ W pw : Tm K) {struct n} : bool :=
   let base g := match lookup E (S g) with Some (arr star _ B) => if Nat.leb (g + 8) j && fam_at E g B then Some B else None | _ => None end in
   match W, pw with
   | var g, var g' => Nat.eqb g' (S g) && match base g with Some B => eqt B S_ | None => false end      (* G itself *)
@@ -86,7 +119,12 @@ Definition family_at q (E : Ctx K) j (S_ W pw : Tm K) : bool :=
           | None => false end
       | _ => false end end ||
   (* over ⊤ an object over Γ *)
-  (eqt S_ (CarrierData.top n_st) && negb (uses_from q W || uses_from q pw)).
+  (eqt S_ (CarrierData.top n_st) && negb (uses_from q W || uses_from q pw)) ||
+  (* the total ∫_F G over Core(Z): G over the total object F of a family over Core(Z) *)
+  match n, is_core S_, args_of pw with
+  | S n, Some _, [_; F; a; _; b] => eqt pw (comp W F a S_ b) && family_f n q E j S_ F b && family_f n q E j F W a
+  | _, _, _ => false end.
+Definition family_at := family_f 4.
 (* o_d at the entries j + 1, …, j + 4, for j : S → X *)
 Definition op_over q (E : Ctx K) j : bool :=
   match lookup E j with
@@ -108,22 +146,6 @@ Definition transport (x : nat) (d : bool) (S_ u w r : Tm K) : Tm K :=
   let c f := comp P S_ dn X f in let r' := if d then r else arrow_of n_cell (hom S_ X) u w r in
   let a := comp2 P X (comp P e up X p) (c u) (arrow_of n_cell (hom P X) (comp P e up X p) (c u) (p_cell n_st e X p S_ u)) (c w) (lwhisker P S_ dn X u w r') in
   comp P (comma n_st e X p) (comma_head n_st s_lift 3 (subs [e; X; p; P; up; c w; a])) e (v (3 + x)).
-(* o_r at the entries j + 1, j + 2, for j : u → w or u ≡ w between maps S → X *)
-Definition cell_over q (E : Ctx K) j : bool :=
-  match lookup E j with
-  | Some A => match cshape_of A with
-    | Some (c_cells [(d, u, w)] S_ (var x)) => over_star q E x && match lookup E (1 + j), lookup E (2 + j) with
-      | Some (eqv (arr star P e) t om), Some (eqv _ l b) =>
-          eqt P (pull n_st (v (S x)) (v x) (v (2 + x)) S_ u) && eqt e (v (S x)) && eqt t (transport x d S_ u w (v j)) && negb (mentions j om) &&
-          eqt l (whisk_at n_cell false [false] [P; e; v x; v (2 + x)] [(t, om)] (v (1 + j))) && negb (mentions (1 + j) b)
-      | _, _ => false end
-    | _ => false end
-  | None => false end.
-(* X is full over ⋆, by the entries 9 and 10 after X: the map c : [⟦D¹⟧, X] → X ↓ X that sends an arrow of X to its
-   transport has an inverse. The sheet has two entries d and e here. They are the same data: d with o_d, and e with
-   o_e, are a half adjoint inverse of c (notes/structures-over-a-base.md §2) *)
-Definition arrow_sig : Ctx K := fold_left extend [star; star; arr star (v 1) (v 0); arr star (v 1) (v 0); arr (arr star (v 1) (v 0)) (v 2) (v 3)] empty.
-Definition arrow_head k i (X : Tm K) : Tm K := at_head n_st k false 1 i (sig_ix arrow_sig) (subs [X]).
 (* for a cell r as in [transport], transport ; p ≡ down ; w *)
 Definition transport_over (x : nat) (d : bool) (S_ u w r : Tm K) : Tm K :=
   let e := v (S x) in let p := v (2 + x) in let X := v x in
@@ -133,6 +155,27 @@ Definition transport_over (x : nat) (d : bool) (S_ u w r : Tm K) : Tm K :=
   let dn := comp P S_ (p_down n_st e X p S_ u) X w in
   pf (path n_cell (assoc n_cell l al (mp e X p)) [pre_ n_cell l (eqn T X (comp T e (v (3 + x)) X p) (cod n_st e X p) (v (4 + x)));
     turn n_cell (eqn P X dn (tm (cmp l cd)) (usual_lift_cell_at n_st n_cell same mm false 3 5 (sig_ix comma_sig) args))]).
+(* o_r at the entries j + 1, j + 2, for j : u → w or u ≡ w between maps S → X. The cell over X is t ; p ≡ down ; w ≡ om ; p.
+   Its first half is the one of the transport and mentions r. The second half says that om lies over w, so it and om are
+   given before r: with r in it, o_r could compare the ends after going around r, and a first structure need not exist *)
+Definition cell_over q (E : Ctx K) j : bool :=
+  match lookup E j with
+  | Some A => match cshape_of A with
+    | Some (c_cells [(d, u, w)] S_ (var x)) => over_star q E x && match lookup E (1 + j), lookup E (2 + j) with
+      | Some (eqv (arr star P e) t om), Some (eqv _ l b) =>
+          eqt P (pull n_st (v (S x)) (v x) (v (2 + x)) S_ u) && eqt e (v (S x)) && eqt t (transport x d S_ u w (v j)) && negb (mentions j om) &&
+          eqt l (whisk_at n_cell false [false] [P; e; v x; v (2 + x)] [(t, om)] (v (1 + j))) && 
+          (let dn := comp P S_ (p_down n_st (v (S x)) (v x) (v (2 + x)) S_ u) (v x) w in let be := last (args_of b) (v 0) in
+           eqt b (pf (thn n_cell (eqn P (v x) (comp P e t (v x) (v (2 + x))) dn (transport_over x d S_ u w (v j))) (eqn P (v x) dn (comp P e om (v x) (v (2 + x))) be))) &&
+           negb (mentions j be || mentions (1 + j) be))
+      | _, _ => false end
+    | _ => false end
+  | None => false end.
+(* X is full over ⋆, by the entries 9 and 10 after X: the map c : [⟦D¹⟧, X] → X ↓ X that sends an arrow of X to its
+   transport has an inverse. The sheet has two entries d and e here. They are the same data: d with o_d, and e with
+   o_e, are a half adjoint inverse of c (notes/structures-over-a-base.md §2) *)
+Definition arrow_sig : Ctx K := fold_left extend [star; star; arr star (v 1) (v 0); arr star (v 1) (v 0); arr (arr star (v 1) (v 0)) (v 2) (v 3)] empty.
+Definition arrow_head k i (X : Tm K) : Tm K := at_head n_st k false 1 i (sig_ix arrow_sig) (subs [X]).
 Definition to_hom (x : nat) : Tm K :=
   let X := v x in let A := arrow_head s_form 1 X in let s := arrow_head s_gen 2 X in let t := arrow_head s_gen 3 X in let r := arrow_head s_gen 4 X in
   hom_head s_lift 9 (map v (seq x 9) ++ [A; s; t; transport x true A s t r; transport_over x true A s t r]).
@@ -171,17 +214,6 @@ Definition star_entry q (E : Ctx K) j (A : Ty K) : bool :=
 Definition star_signature q (E : Ctx K) : bool :=
   Nat.leb q (len E) && existsb (over_star q E) (seq q (len E - q)) &&
   forallb (fun j => match lookup E j with Some A => star_entry q E j A | None => false end) (seq q (len E - q)).
-(* Last signatures of the kernel, in which an entry may also start from ⊤ ↓ W, the total object of a ; G, for the carrier W,
-   an earlier a : W → B and a family G over B among the parameters (X.N of the sheet with P := ⋆ and N := ⊤) *)
-Definition from_total q (E : Ctx K) j (t : Tm K) : bool := match args_of t with
-  | [var g; B; _; var k; var a] => Nat.leb (g + 8) q && fam_at E g B && sort_at q E k && Nat.leb q a && Nat.ltb a j &&
-      eqt t (pull n_st (v g) B (v (S g)) (v k) (v a)) && match lookup E a with Some A => eqT A (arr star (v k) B) | None => false end
-  | _ => false end.
-Definition last_entry q (E : Ctx K) j (A : Ty K) : bool := entry_ok n_st same mm false q E A || match cshape_of A with
-  | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => from_total q E j Sr && negb (uses_from q Tg)
-  | _ => false end.
-Definition last_signature q (E : Ctx K) : bool :=
-  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => last_entry q E j A | None => false end) (seq q (len E - q)).
 Definition any_direction (first : bool) q E := if first then star_signature q E else last_signature q E.
 (* what (nat) reads *)
 Definition star_any q (E : Ctx K) : bool :=
@@ -275,14 +307,15 @@ Definition comp_x q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) : Ty K
       eqv (ctype_x q E src tgt hm hc A) (former (st_ s_nat true q 0) (nat_head_x q E e A) (prefix_x q E e src tgt hm hc p)) (whisk_x q E src tgt hm hc A (t e))
   | _, None => star end.
 (* the context of (nat): Γ, σ, τ, h *)
-(* C as in Core/Structures.v, or with a target u ; El or X ↓ X over τ *)
+(* C as in Core/Structures.v, or with a target F(X) for one of the expressions of [classify]: the target is read back
+   as a term over E, by sending the entries of τ to those of E *)
+Definition far : Tm K := v (10 * 10 * 10).
+Definition from_tau q (E : Ctx K) (t : Tm K) : Tm K :=
+  let n := len E in subst_tm t (subs (map v (seq 0 q) ++ map (fun _ => far) (seq q (n - q)) ++ map v (seq q (n - q)))).
 Definition covariant_x q (E : Ctx K) (C : Ty K) : bool :=
   c_covariant n_st same mm q q q E C || match bottom_of C with
-  | Some (s, t) => let n := len E in negb (uses_from n s) && existsb (fun x => over_star q E x &&
-      let B := map (fun k => v (n + (k - q))) (seq x 9) in
-      let H := hom_head s_form 9 B in
-      eqt t H || match args_of t with [e; X; p; S_; u] => eqt t (pull n_st (nth 1 B e) (nth 0 B X) (nth 2 B p) S_ u) &&
-        (eqt S_ H || negb (uses_from n S_) || match S_ with var k => sort_at q E (k - n + q) | _ => false end) | _ => false end) (seq q (n - q))
+  | Some (s, t) => let t0 := from_tau q E t in negb (uses_from (len E) s) && eqt t (subst_tm t0 (tsub q (len E))) &&
+      match classify q E t0 with Some _ => true | None => false end
   | None => false end.
 Definition ncx_x q (E : Ctx K) : Ctx K :=
   let n := len E in fold_left (fun G k => extend G (comp_x q E k (ids n) (tsub q n) (hvx q E n) (hvx q E n))) (comps q E n) (instantiate E q (ids q) E).

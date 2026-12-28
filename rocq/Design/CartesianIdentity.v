@@ -7,7 +7,7 @@
      m ; up  ≡  1                         the cell of the lift *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.FibDataExamples Core.GroupoidFibrations Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.DescExamples Core.CocartesianEquiv Core.LastLifts Core.Equations Core.PointMorphisms Core.PullLifts Core.CoverPoints Core.PullLiftLoops.
+From CaTTExp Require Import Core.FibDataExamples Core.GroupoidFibrations Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.DescExamples Core.CocartesianEquiv Core.LastLifts Core.Equations Core.PointMorphisms Core.PullLifts Core.CoverPoints Core.PullLiftLoops Core.InductionEvery.
 Import ListNotations.
 Local Notation v := (@var name).
 Local Notation under := (FibData.under n_cell).
@@ -53,4 +53,11 @@ Lemma isol_ok : ctm Idc isol (eqv (eq_ty icl) (pf icl) (pf (path iR [turn (post_
 Lemma ifuse_ok : ctm Idc ifuse (eqv (hom iP iP) (tm (cmp iup im)) iself) = true. Proof. vm_compute. reflexivity. Qed.
 Theorem id_inv_ok : ok_tm name T Idc id_inv (eqv star (v 0) iP). Proof. apply ctm_sound. vm_compute. reflexivity. Qed.
 Theorem id_arrow_ok : ok_tm name T Idc id_arrow (eqv (hom (v 0) iP) (arrow_of n_cell star (v 0) iP id_inv) (tm im)). Proof. apply ctm_sound. vm_compute. reflexivity. Qed.
-Print Assumptions id_arrow_ok.
+
+(* The same along a map i : X → X with a cell 1 ≡ i: over E, X, p, i, c, an equivalence E ≡ E ×_X X along i *)
+Definition Along : Ctx name := ctx_of [star; star; ob 0 1; ob 1 1; eqv (ob 1 1) (one1 (v 1)) (v 3)].
+Definition along_ty := eqv star (v 0) (pull n_st (v 0) (v 1) (v 2) (v 1) (v 3)).
+Definition along : Tm name :=
+  let s := under [star; star; ob 0 1] (ob 0 1) (comp (v 0) (v 0) (one1 (v 0)) (v 1) (v 2)) (comp (v 0) (v 1) (v 2) (v 1) (one1 (v 1))) [v 0; v 1; v 2] in
+  InductionEvery.J n_cell (ctx_of [star; star; ob 0 1]) (ob 1 1) (one1 (v 1)) along_ty (list_sub [v 0; v 1; v 2]) (sub_ id_inv [v 0; v 1; v 2; s]) (v 3) (v 4).
+Theorem along_ok : ok_tm name T Along along along_ty. Proof. apply ctm_sound. vm_compute. reflexivity. Qed.

@@ -13,3 +13,5 @@ Definition Cunit : Ty name := eqv (arr star (at_head n_st s_form true 2 2 (sig_i
 Example unit_row : ok_row s_unit 0 2 (d_ctx E1 [] (d_ty Cunit d_nil)) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 (* (nat) at C := (E_σ ▸ X_τ). Its premise uses that 1_σ preserves El *)
 Example nat_row : ok_row s_nat 0 2 (d_ctx E1 [] (d_ty (arr star (v 3) (v 17)) d_nil)) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Example beta_rows : ok_row s_unit_beta 0 2 (d_ctx E1 [] (d_ty Cunit d_nil)) && ok_row s_nat_beta 0 2 (d_ctx E1 [] (d_ty (arr star (v 3) (v 17)) d_nil)) = true.
+Proof. vm_cast_no_check (eq_refl true). Qed.

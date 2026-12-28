@@ -13,21 +13,16 @@ Definition op_ (E : Ctx name) x (S_ W pw : Tm name) := let j := len E in let e :
   let P := pull n_st e X p S_ (v j) in
   fold_left extend [arr star S_ X; arr star W e; eqv (arr star W X) (comp W e (v (1 + j)) X p) (comp W S_ pw X (v j)); inverse1 W P;
     inverse2 n_cell W P (pair_ n_st e X p S_ (v j) W (v (1 + j)) pw (v (2 + j))) (v (3 + j))] E.
-(* z : ⊤ → X over N, and r : z → z (or ≡) over the identity *)
-Definition loop_ (d : bool) (E : Ctx name) x (S_ z : Tm name) : Ctx name :=
+(* r : z → z (or z ≡ z) over the identity, for z : S → X. With around the cell over X goes once around r itself *)
+Definition loop_ (d around : bool) (E : Ctx name) x (S_ z : Tm name) : Ctx name :=
   let j := len E in let e := v (S x) in let p := v (2 + x) in let X := v x in
   let P := pull n_st e X p S_ z in let up := p_up n_st e X p S_ z in let dn := p_down n_st e X p S_ z in
-  let r := v j in let t := transport x d S_ z z r in
-  let mup := mp P e up in let mdn := mp P S_ dn in let mz := mp S_ X z in let mpx := mp e X p in
-  let T := comma n_st e X p in let al := mp T e (v (3 + x)) in let cd := mp T X (cod n_st e X p) in
-  let args := match args_of t with [_; _; l; _; _] => match l with former _ _ s => s | _ => sub_empty end | _ => sub_empty end in
-  let lft := mp P T (match args_of t with [_; _; l; _; _] => l | _ => v 0 end) in
-  let o := eqn T X (tm (cmp al mpx)) (tm cd) (v (4 + x)) in
-  let lc := eqn P X (tm (cmp mdn mz)) (tm (cmp lft cd)) (usual_lift_cell_at n_st n_cell (fun _ _ => false) (fun _ => n_st (mk_st s_form true 0 0)) false 3 5 (sig_ix comma_sig) args) in
-  let ccl := eqn P X (tm (cmp mup mpx)) (tm (cmp mdn mz)) (p_cell n_st e X p S_ z) in
-  let b := path n_cell (assoc n_cell lft al mpx) [pre_ n_cell lft o; turn n_cell lc; turn n_cell ccl] in
-  fold_left extend [(if d then arr (arr star S_ X) z z else eqv (arr star S_ X) z z); eqv (arr star P e) t up;
-    eqv (eq_ty b) (whisk_at n_cell false [false] [P; e; X; p] [(t, up)] (v (1 + j))) (pf b)] E.
+  let t := transport x d S_ z z (v j) in let w := comp P S_ dn X z in
+  let c1 := eqn P X (comp P e t X p) w (transport_over x d S_ z z (v j)) in
+  let c2 := turn n_cell (eqn P X (comp P e up X p) w (p_cell n_st e X p S_ z)) in
+  let c2 := if around then thn n_cell (pre_ n_cell (mp P S_ dn) (eqn S_ X z z (v j))) c2 else c2 in
+  fold_left extend [if d then arr (arr star S_ X) z z else eqv (arr star S_ X) z z; eqv (arr star P e) t up;
+    eqv (eqv (arr star P X) (comp P e t X p) (comp P e up X p)) (whisk_at n_cell false [false] [P; e; X; p] [(t, up)] (v (1 + j))) (pf (thn n_cell c1 c2))] E.
 (* the row k at i for the signature (or index) ix, with its head, is well typed at the row's own arity *)
 Definition row_premises k i q ix : list (premise name) := match star_rows (mk_st k true q i) ix with
   | Some r => [is_tm (arity r) (former (n_st (mk_st k true q i)) ix (ids (len (arity r)))) (result r)]
@@ -53,7 +48,7 @@ Definition E2 := op_ (over_star_ G2) 9 (v 0) (v 1) (v 2).
 (* (X over ⋆;  s : X → X over El), over one parameter that is not used *)
 Definition E3 := op_ (over_star_ (ctx [star])) 1 (v 1) (v 2) (v 3).
 (* E1 with r : z → z, or r : z ≡ z, over the identity of N *)
-Definition E4 d := loop_ d E1 2 top0 (v 11).
+Definition E4 d := loop_ d false E1 2 top0 (v 11).
 Example contexts : forallb ok_ctx_ [E1; E2; E3; E4 true; E4 false] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Example signatures : star_signature 2 E1 && star_signature 9 E2 && star_signature 1 E3 && star_signature 2 (E4 true) && star_signature 2 (E4 false) = true.
 Proof. vm_cast_no_check (eq_refl true). Qed.
@@ -67,6 +62,9 @@ Definition refused q E := ok_ctx_ E && negb (star_signature q E).
 (* z : ⊤ → X with nothing over it, and r : z → z with nothing over it *)
 Example refused_uncovered : refused 2 (extend (over_star_ G1) (arr star top0 (v 2))) && refused 2 (extend E1 (arr (arr star top0 (v 2)) (v 11) (v 11))) = true.
 Proof. vm_cast_no_check (eq_refl true). Qed.
+(* o_r that goes around r itself: it would compare the ends of the transport after a turn along r, so a first
+   structure would have a monodromy with two different values (found by the independent reading of this file) *)
+Example refused_around : refused 2 (loop_ false true E1 2 top0 (v 11)) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 (* a point of the total object of El *)
 Example refused_total : refused 2 (extend (over_star_ G1) (arr star top0 (v 3))) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 (* a map out of X into an object over Γ *)

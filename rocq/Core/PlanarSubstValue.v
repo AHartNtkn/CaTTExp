@@ -5,6 +5,7 @@
    into the a-th leaf only. *)
 From Stdlib Require Import Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Multimap Core.StructureNames Core.Structures Core.MultimapStructures Core.Kernel.
+From CaTTExp Require Core.PlanarTree.
 Import ListNotations.
 
 Local Abbreviation K := mhead.
@@ -33,9 +34,22 @@ Definition wrong_eqv := eqv XX g_first g_both_tree.
 Definition wrong_arr := arr XX g_first g_both_tree.
 Example wrong_refused : checks U (c_ wrong_eqv) wrong_eqv = false /\ checks U (c_ wrong_arr) wrong_arr = false.
 Proof. vm_compute. split; reflexivity. Qed.
-(* controls: the true one, f ∘ (g, g) written both ways *)
+(* The rule refuses every coherence over U, also the true one: x and y are the edges of two places,
+   and a planar pasting context uses each edge once (spec/kernel-summary.md §5; S148). So the
+   control is on the readings: f ∘ (g, 1) and f ∘ (g, g) have different values, and f ∘ (g, g)
+   has one value, written both ways. *)
+Definition read := PlanarTree.Generic.vvalue rule (same_name K T) as_multimap U.
+Definition read_as a b := 
+  match read a, read b with Some v, Some w => Some (PlanarTree.Generic.tr_eqb v w) | _, _ => None end.
+Example values_read : (read_as g_first g_both_tree, read_as g_both g_both_tree) = (Some false, Some true).
+Proof. vm_compute. reflexivity. Qed.
+(* The true cell is the coherence over the linear tree, at the repeated arguments *)
+Definition g_first_ := psub 0 0 1 [var 0; var 1; var 3; var 2; var 5; var 6].
+Definition both_ := psub 1 0 0 [var 3; var 1; var 4; var 2; g_first_; var 7].
+Definition both_tree := coh_ m_rule tree (mh [3; 4] 2) (ids 8).
 Definition right_eqv := eqv XX g_both g_both_tree.
-Example right_accepted : checks U (c_ right_eqv) right_eqv = true.
+Definition right_cell := coh_ m_rule tree (eqv (mh [3; 4] 2) both_ both_tree) (subs [var 0; var 0; var 1; var 0; var 0; var 2; var 3; var 3]).
+Example right_accepted : checks U right_cell right_eqv = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The reading takes as much fuel as the term is deep (Core/PlanarTree.v, [vvalue]); before

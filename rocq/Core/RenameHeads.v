@@ -16,5 +16,6 @@ Definition rename_head {M N : Type} (f : M -> N) (k : head M) : head N :=
   | product p => product p
   | cone_list c => cone_list c
   | filling b => filling b
+  | image b => image b
   | defined x => defined (f x)
   end.

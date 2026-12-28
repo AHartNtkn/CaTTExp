@@ -38,9 +38,9 @@
 > **Full.** X is *full over B* if it has the entries
 > ```
 > d : a → b  over g            for a, b : X  and  g : a ; p → b ; p
-> e : d(r ▹ p) ≡ r  over 1     for r : a → b in X
+> e : d ≡ r  over κ            for a, b, g as in d,  r : a → b  and  κ : g ≡ r ▹ p
 > ```
-> In words: every arrow of B between images has a chosen arrow over it, and every arrow of X is the chosen one over its image.
+> In words: every arrow g of B between images has a chosen arrow over it, and every arrow over g is the chosen one.
 > ```
 > Img(g)  :=  μ( X full over L;   j : G → X over g )                       for g : G → L
 > U       :=  μ( X full over ⋆;   nat : ⊤ → X over ℕ;   fun : Core(X × X) → X over (a, b) ↦ Hom_⋆(El_a, El_b);
@@ -51,13 +51,38 @@ In X.N the middle object P is a base. In a cone, a cell between terms of a base 
 
 ## 2. Full
 
-**Generic arrows.** "for a, b : X and g : a ; p → b ; p" is the source X ↓ X := ∀(W; a, b : W → X; g : a ; p → b ; p), a covariant expression. "for r : a → b in X" is the source [⟦D¹⟧, X]. So both entries are entries of the grammar, a cell → and a cell ≡, and both are declared over a cell of B like every other entry. The exception goes.
+*Changed on 2026-12-28, after the first encoding in Rocq. The first version of e was "d(r ▹ p) ≡ r over 1, for r : a → b in X". It is in §2a, with the reason for the change. The new e is **read and holds** (`reviews/full-over-a-base-entry-e-check-2026-12-28.md`).*
 
-> **Claim.** For any base, the data (d, o_d, e, o_e) are equivalent to the data (d, d′, c ∘ d ≡ 1, d′ ∘ c ≡ 1) of the sheet.
+**Sources.** That of d is H := X ↓ X := ∀(W; a, b : W → X; g : a ; p → b ; p). That of e is
+```
+E  :=  ∀( W;  h : W → H;  r : h ; a → h ; b;  κ : h ◃ g ≡ r ▹ p )
+```
+Both are covariant expressions, so both entries are entries of the grammar, a cell → and a cell ≡, and both are declared over a cell of B like every other entry. The exception goes.
 
-*Proof.* Let c : [⟦D¹⟧, X] → X ↓ X send r to (ends, r ▹ p). A cell d : a → b on X ↓ X is a map D : X ↓ X → [⟦D¹⟧, X] over X × X. The cell o_d : d ▹ p ≡ g is D ; c ≡ 1 over X × X. The entry e is c ; D ≡ 1 over X × X. The cell o_e says that e ▹ p, moved along o_d, is the identity, that is, e ▹ c is the cell o_d at c. So (D, o_d, e, o_e) is a half adjoint inverse of c. Such data form a proposition: they are unique if c is invertible, and they exist iff it is. (This is the standard argument for half adjoint equivalences, in the hom-groupoids of cells of type ≡.) The same is true of a section with a retraction. ∎
+**The cell of e.** Its ends are h ◃ d and r. By the schema h ◃ d lies over h ◃ g, by h ◃ o_d, and r lies over r ▹ p. So e has to be declared over a cell h ◃ g ≡ r ▹ p, and κ is one. o_e is e ▹ p ≡ κ, moved along h ◃ o_d. The one cell that this uses is
+```
+(h ◃ d) ▹ p  ≡  h ◃ (d ▹ p)
+```
+- *For an object B* it is a coherence. No lift cell and no (nat) occur.
+- *For B = ⋆* it says that transport commutes with base change along h. It is **derived**, and not a rule that comes with ▹. Rocq has a proof in the kernel's table, for any cell and any h, without the cell over X (`rocq/Core/TransportBaseChange.v`, [base_change_ok]). By (tr) of the sheet, §11, d ▹ El is α after the map (e, w) ↦ (e, the arrow of X at w) into the comma object T E. For h ◃ d the map is the same one after h, up to the uniqueness of lifts into T E, which is (unit) for a last structure. The proof uses no property of d and no descent, so there is no circle. The same cell is used for every entry over ⋆ whose ends contain a whiskered cell: it is part of "what u lies over, computed from u", and has to be written once. *(Found by "Encode the universe rules in Rocq", 2026-12-28. An earlier version of this section said that coherences are enough at every base.)*
 
-*The free loop.* `structures-over-the-sort.md` §2 warns that "d over g" may not be added to the old entries. That is right: it would repeat c ∘ d ≡ 1. Here it is that equation. Without o_e there would be a free loop, and it is the "over 1" of e that removes it.
+> **Claim.** The data (d, o_d, e, o_e) are a property. They exist iff the comparison c : [⟦D¹⟧, X] → H, which sends r to (its ends, r ▹ p), is invertible. So they are equivalent to the data (d, d′, c ∘ d ≡ 1, d′ ∘ c ≡ 1) that the sheet had.
+
+*Proof.* Let π : E → H be the generator h.
+1. A pair (d, o_d) is a section s of π: s := [1, d, o_d⁻¹]. A pair (e, o_e) is a cell π ; s ≡ 1 of maps E → E over H: its part at r is e, and its part at κ is o_e. So the data say that E is contractible over H, by a center and a contraction. That is a property, since being contractible is one, and it holds iff π is invertible.
+2. The map j : [⟦D¹⟧, X] → E, r ↦ (c r, r, the lift cell of c), has the inverse (h, r, κ) ↦ r. For the composite on E, κ joins g to r ▹ p, so h is joined to c(r), and the pair (h, κ) is contracted. And j ; π ≡ c. So π is invertible iff c is. ∎
+
+*The free loop.* `structures-over-the-sort.md` §2 warns that "d over g" may not be added to the old entries. That is right: it would repeat c ∘ d ≡ 1. Here it is that equation. Without o_e there would be a free loop, and declaring e over κ removes it.
+
+### 2a. Three ways to write the second entry
+
+| | What has to be written before the signature can be formed |
+|---|---|
+| d(r ▹ p) ≡ r over 1, source [⟦D¹⟧, X] (the first version) | the map c. d(r ▹ p) is c ◃ d, whose ends are c ; a and c ; b and not the ends of r, so r is moved along two lift cells. "1" is then a cell (c ◃ g) ≡ (r moved) ▹ p. Its body is the lift cell of c at g, a (nat) former, and a lemma that compares (nat) with moving along ≡, by contraction and (nat-β). Correct, but the text "over 1" hides a derivation |
+| an inverse of c, as two maps and two equations | the map c. The equation d ; c ≡ 1 ends in H, which has a leg into B. So it is no first entry until it is unfolded, and then it needs the same lift cells. Over ⋆ the leg ends in ⋆, which is the exception that §2 removes |
+| **d ≡ r over κ, source E** | over an object, nothing. Over ⋆, that transport commutes with base change, which the schema of cells over ⋆ needs anyway. h, r and κ are generators of E. The map c does not occur in the declaration |
+
+The third is taken. The checker has to know what it knows for every other entry, and c with its lift cells moves to the proof that Img(g) → L is fully faithful, where it belongs.
 
 So one map d takes the place of d and d′, and Img and U use the same two lines.
 
@@ -119,6 +144,29 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 - *What it costs.* The total object of [σ] is a new expression of type ⋆, where (effective) speaks about an object that is already there. For canonicity and soundness nothing is new: read [σ] as G_∼ with the structure of (effective). This is a translation into the present kernel, term by term, since no rule here has a definitional equality.
 - An earlier draft kept (effective), because "its text says which object the glued family is, and that has to stand somewhere". It does not have to: (universal) proves it.
 
+### 7a. The clause at ⋆ is derived from carriers over ⋆
+
+*Found by "Encode the universe rules in Rocq", 2026-12-28. **Read, holds** (`reviews/lift-into-the-sort-derived-check-2026-12-28.md`). The clause is off the sheet.*
+
+> **Proposition.** (lift) with ⋆ for A follows from first structures with a carrier over ⋆. So ⋆ is needed in one place only: as a base.
+
+*Proof.* Let Δ be a first signature with all sources over Γ, and σ a structure of it on ⋆: families σ_d over S⃗_d, and cells σ_r. Put
+```
+Δ′  :=  ( X over ⋆;   d : S⃗_d → X  over σ_d;   r  over σ_r )                 the entries of Δ, each over its part of σ
+```
+1. *Δ′ is legal.* Every value σ_d is a family over Γ, so it is a leaf. Every σ_r is a cell of families in the gap of the side, since that is what a structure on ⋆ is. The value w_u of a term u is computed as for a structure on ⋆.
+2. Let (U′, El′, d′, o′, …) be its first structure. Without El′ and the o′ it is a structure of Δ. So (lift) at the object U′ gives u : μΔ → U′ with cells υ_d ; u ≡ d′, and υ_r ▹ u ≡ r′, moved along them.
+3. Put [σ] := u ; El′. Then υ_d ; [σ] ≡ d′ ; El′ ≡ σ_d, by o′.
+4. Transport of u ; El′ along υ_r is transport of El′ along υ_r ▹ u (base change, §2). That is transport along r′, and so σ_r, by o′. For a cell of dimension 2 or more this goes by induction on the dimension, and "moved along" means along the images under ▹ El′ of the cells for the lower entries. ∎
+
+*Uniqueness.* Let F be a family over μΔ with the cells of a morphism to σ. Then (μΔ, F) is a structure of Δ′. So there is v : U′ → μΔ with v ; F ≡ El′, and u ; v ≡ 1 by (unit) at μΔ. So F ≡ u ; El′ = [σ], also at every entry. This is all that (effective) and §11 of the sheet use. (unit) at ⋆ for an arbitrary type C is not claimed: it would need one more lemma, and nothing uses it (U-1 of the reading).
+
+*Is descent used in forming Δ′?* No. Its values are leaves, so no core occurs, and nothing about Core(Z) being a groupoid is needed. (form), the generators, (lift) at objects, pullback and transport do not use descent. In the model, that Δ′ has a first structure is as strong as descent, so the strength has moved and is not gone. The two cases ≡ and → are still independent of each other: they are now two kinds of signatures over ⋆.
+
+*Both sides.* This gives descent for families at ◁, with cells after the source. For ▷ the base ⋆ has to be read with families at ▷ and cells before the source. So the text on bases has to say that ⋆ may be read at either side.
+
+*What goes.* The sentence of (lift) on ⋆, and one of the two sentences that assumption 4 has on ⋆.
+
 ## 8. What does not go
 
 | | Why |
@@ -134,7 +182,7 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 
 | | Owner |
 |---|---|
-| Rocq: the present form of descent and of "full", and carriers over ⋆ | "Check the researchers' universe formalization" |
+| Rocq: the present form of descent and of "full", and carriers over ⋆ | "Encode the universe rules in Rocq" |
 
 ## 10. The two attempts compared
 
@@ -142,7 +190,7 @@ Neither was read before the other was finished. They agree on the main points: o
 
 | | This note | The other attempt | Taken |
 |---|---|---|---|
-| Full | two entries, d over g and e over 1 | the four of the sheet, not declared over a value | the two, if §2 holds. They need no exception |
+| Full | two entries, d over g and e over 1 | the four of the sheet, not declared over a value | the two. They need no exception. The second was changed later (§2a) |
 | Sources | X.N with a base for P. El_t is N := ⊤ | "El, and every fixed family, is fixed" | X.N, since that clause is on the sheet |
 | Core | one head, Core(Z) | "a core" | one head |
 | Cells into ⋆ | in the gap of the side of the families | in either end gap | the first. The conditions of (lift) at ⋆ are M-1: no carrier in a source, targets are carriers, cells in an end gap |

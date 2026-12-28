@@ -8,7 +8,7 @@
 
    Every list of inputs has rank 1, so the bound [cap] of Core/RuleDecidable.v is 1. The
    heads of structures and of shapes have the weights of Core/StructuresDecidable.v and
-   Core/ShapeInputsDecidable.v. The rows of products, of descent and of (fill) have no parameters
+   Core/ShapeInputsDecidable.v. The rows of products, of descent, of (fill) and of (img) have no parameters
    beyond a number and a case, so each has a closed arity and a closed result, whose
    heights are computed ([closed_run]); a head counts more than these and more than the
    heads of its family before it. *)
@@ -38,7 +38,7 @@ Definition kernel_bonus (k : K) : nat := match k with
 Definition kernel_weight (k : K) (ix : Data K) (first whole : nat) : nat := match k with
   | structure b => st_weight 1 b ix first whole | shape b => sh_weight 1 b
   | product (Products.pr_eqv _) => 50 | product (Products.pr_cell _) => 51
-  | descent d => 193 + d_part d | filling FillRows.fill_c => 5000 | filling FillRows.fill_d => 5001 | _ => 0 end.
+  | descent d => 193 + d_part d | filling FillRows.fill_c => 5000 | filling FillRows.fill_d => 5001 | image ImgRows.image_c => 5000 | image ImgRows.image_d => 5001 | _ => 0 end.
 
 (* A row with no data, checked by computing its heights *)
 Section Closed.
@@ -67,13 +67,15 @@ Lemma descent_run b d : closed_run b (descent d) = true.
 Proof. destruct d as [[|] i]; do 10 (destruct i as [|i]; [vm_compute; reflexivity|]); vm_compute; reflexivity. Qed.
 Lemma filling_run b f : closed_run b (filling f) = true.
 Proof. destruct f; vm_compute; reflexivity. Qed.
+Lemma image_run b i : closed_run b (image i) = true.
+Proof. destruct i; vm_compute; reflexivity. Qed.
 
 Lemma kernel_falls : forall defs b, (forall k, own_name k = true -> b k = kernel_bonus k) ->
   forall k ix r, kernel_rows eq_name k ix = Some r -> ok_all K (with_definitions KT defs) (given r) -> falls_at b 1 kernel_weight k ix r.
 Proof.
-  intros defs b own k ix r found all. destruct k as [c|m|s|d|sh|p|cb|f|n].
+  intros defs b own k ix r found all. destruct k as [c|m|s|d|sh|p|cb|f|i|n].
   - assert (calm_ : forall G A, ok_ty K (with_definitions KT defs) G A -> calm b 1 kernel_weight A).
-    { apply wide_calm. intros t l. destruct t as [i|D A s|k [] s]; try (cbn in l; lia). destruct k as [| m| | | | | | |]; try (cbn in l; lia).
+    { apply wide_calm. intros t l. destruct t as [i|D A s|k [] s]; try (cbn in l; lia). destruct k as [| m| | | | | | | |]; try (cbn in l; lia).
       destruct m as [n| |a' b' c']; try (cbn in l; lia). unfold low_list, rank. rewrite own by reflexivity. apply le_n. }
     assert (via : b (rule (via_name true)) = S (b (rule (via_name false)))) by now rewrite !own.
     assert (eqv_ : 2 <= b (rule (eqv_name false)) /\ b (rule (eqv_name true)) = S (b (rule (eqv_name false)))) by (rewrite !own by reflexivity; split; [apply le_n|reflexivity]).
@@ -88,6 +90,7 @@ Proof.
   - assert (ix = d_nil) as -> by (destruct p as [[|n]|[|n]], ix; try discriminate found; reflexivity). exact (closed_falls b own _ r (products_run b p) found).
   - apply (cones_fall multimap as_multimap rule cone_list b 1 kernel_weight); [intros n; now rewrite own|now rewrite own|now rewrite own|intros b'; now rewrite own|apply le_n|reflexivity..|exact found].
   - assert (ix = d_nil) as -> by (destruct f, ix; try discriminate found; reflexivity). exact (closed_falls b own _ r (filling_run b f) found).
+  - assert (ix = d_nil) as -> by (destruct i, ix; try discriminate found; reflexivity). exact (closed_falls b own _ r (image_run b i) found).
   - discriminate found.
 Qed.
 Definition kernel_list_dec := list_dec KT own_name kernel_bonus 1 kernel_weight.

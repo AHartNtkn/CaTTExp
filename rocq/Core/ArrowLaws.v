@@ -103,7 +103,7 @@ Qed.
 Lemma div_subst x y z p q s : subst_tm (div W x y z p q) s = div (subst_ty W s) (subst_tm x s) (subst_tm y s) (subst_tm z s) (subst_tm p s) (subst_tm q s).
 Proof.
   destruct fork_ok as [[[[w t] vx] _] _]. unfold ArrowLaws.div, fork. rewrite generic_subst, poles_subst, boundary_subst by lists_tac. unfold J, ind, via.
-  rewrite (contracted cell T F H (var n) A w t vx fork_motive (refl_any cell T rows name_refl F H t lH) (last_low H lH)). reflexivity.
+  rewrite (contracted cell T F H (var n) A w t vx fork_motive (refl_typed_at cell T F H (var n) (refl_any cell T rows name_refl F H t lH) (last_low H lH) t vx)). reflexivity.
 Qed.
 End Div.
 

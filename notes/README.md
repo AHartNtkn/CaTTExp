@@ -4,6 +4,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 Section numbers of the kernel sheet are the present ones in the chapters and in the notes. In `reviews/`, `archive/`, `conjectures/` and `closed-issues.md` they are those of the day the text was written. Since 2026-12-23, multimaps are §5 (they were §8), Core, (img) and (cells) are §8 (they were in §6), the data `grpd_k`, `ps` and `mix` and (prod) are in §6 (they were in §4 and §8), and opaque definitions are in §10 (they were §5).
 
+Names of rules: since 2026-12-28 the sheet has one contraction rule (con) with (con-β). Its cases are called (ind) at (≡), (unit) at (lift) and (nat) at (mor). Notes written before use (coh′) and (coh-β) for the general coherence rule over a set C of contracted cells, which is derived now (sheet §11). "The two cases of SC" are now named instances of one condition, exactly one cell (sheet §2).
+
 ## Start here
 
 - [open-issues.md](open-issues.md): the ledger of open items, each with its owner. Closed rows move to [closed-issues.md](closed-issues.md).
@@ -97,7 +99,8 @@ Read in this order. The first five are the present rules and what follows from t
 - [morphisms-by-contraction.md](morphisms-by-contraction.md): (nat) in the form of the coherence rule, so that the type of a morphism needs no program (argued, read)
 - [naturality-independence.md](naturality-independence.md): does (nat) follow from the other rules? Not for unknown terms (a model), yes instance by instance (sketch), and one line of it is enough. §§1, 2 read
 - [naturality-from-bodies.md](naturality-from-bodies.md): every term with a visible body is natural, proved by a translation into relations; what would be lost if (nat) were a derived scheme. Read; its last point, B-7, is settled
-- [one-contraction-rule.md](one-contraction-rule.md): can (coh′) at cells of type ≡, (nat) and (unit) be one rule? Possible, not adopted, because it is path induction and not a coherence rule; with two false closures and examples (§§3 and 4 read)
+- [three-simplifications.md](three-simplifications.md): from an outside report: a coherence for every type with exactly one cell in 𝔉(Δ), one contraction rule beside (coh) over ⊢ct, and (prod) at no factors and at two, on the sheet since 2026-12-28 as the current choice; what it costs in Rocq and in the checker (S149; read)
+- [one-contraction-rule.md](one-contraction-rule.md): can (coh′) at cells of type ≡, (nat) and (unit) be one rule? A form beside (coh) over ⊢ct is on the sheet (S149). The pure form was not adopted, because it is path induction and not a coherence rule; with two false closures and examples (§§3 and 4 read)
 - [signature-places.md](signature-places.md): one condition for signatures and (nat): first entries end in a carrier, last entries start from one; no displayed base; the groupoid core without an exception, from descent. Read: [§§2, 3](reviews/signature-places-check-2026-12-23.md); [§1 against every signature in use](reviews/signature-places-uses-check-2026-12-23.md); [sources that are tensors, and the displayed type in (arrow)](reviews/tensor-sources-and-arrow-display-check-2026-12-23.md)
 - [extension-by-comma.md](extension-by-comma.md): the extended carrier X.N as a lax pullback N ↓ X along any map, with no condition that N → P is a fibration; function objects along exponentiable functors as full images (S126; §§1, 2 read and on the sheet; §3 read, given Theorem 7 of literature-rows-written-out.md)
 - [groupoids-without-directed-descent.md](groupoids-without-directed-descent.md): pushouts of groupoids, ℕ, effective quotients and BAut(F) are groupoids by descent at ≡, without the core; the recount of the wanted results that need descent at →. Read
@@ -299,6 +302,7 @@ Read in this order. The first five are the present rules and what follows from t
 
 - [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
 - [structures-duality-d.md](structures-duality-d.md): the duality D on the rows of `Core/Structures.v`, a plan for Rocq; the lift cell, (unit) and (nat) need (nat) along ≡.
+- [s129-dd-reading.md](s129-dd-reading.md): plan for the (D, D) reading of what the dual index holds, with kept-head comparisons, for the D-images of S129.
 - [t5-rows-for-new-rules.md](t5-rows-for-new-rules.md): the rows of T5 (kernel-soundness §62) for the clause at k-cells of cones, the ℓ-form Fib(X), and (universal) and (effective) in the gluing.
 - [arrows-into-limits-as-shapes.md](arrows-into-limits-as-shapes.md): the clause for arrows into a limit is equivalent to Inv of ⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧; proofs both ways, the restrictions come out by themselves, and a comparison of the two forms.
 - [tensor-rule-independence.md](tensor-rule-independence.md): models in which (tensor) fails from a given dimension on and every other rule holds (cells as families over an acyclic space); (tensor), (prod) and (cells) do not reduce to fewer; the wanted result behind each rule.

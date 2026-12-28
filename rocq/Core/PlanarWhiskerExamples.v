@@ -5,7 +5,8 @@
    (d : c →_g c′) for 2 ≤ n ≤ 3 (a list has at least two places). [pat] is the pattern over x₁ … xₙ, the a_j, Z, f, f′, c and
    the h_j, and its type L(f) →_g L(f′), L := f with h put into the places that carry
    ([lpre] of Core/Structures.v); [pat2] the same one level up. Each check also checks
-   that the type is a type. The theorem for every n is open (S141). *)
+   that the type is a type. The coherence rule's test (not the typing) is proved for every n, at
+   every height, in Core/WhiskerShape.v ([accept_pat] at height 1, [accept_every]). *)
 From Stdlib Require Import Bool.Bool Lists.List Arith.PeanoNat.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.MultimapStructures Core.Kernel Core.PlanarTree Core.ContractInduction Core.Side.
 From CaTTExp Require WhiskerSide.

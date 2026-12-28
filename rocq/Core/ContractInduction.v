@@ -238,9 +238,11 @@ Proof. intros h. unfold Contract.refl_. rewrite dim_subst. now apply refl_at_sub
 Context (P : Ctx K) (B : Ty K) (a : Tm K) (A : Ty K).
 Hypothesis wP : ok_ctx P. Hypothesis dB : ok_ty P B. Hypothesis da : ok_tm P a B.
 Hypothesis sA : is_star A = false. Hypothesis dA : ok_ty (motive_ctx P B a) A.
-Hypothesis goodB : refl_good B. Hypothesis goodA : pattern_good A.
-(* the generic sphere types the cells in the first and the last gap (Cells.v, low_gaps) *)
-Hypothesis lowB : low_gaps B = true. Hypothesis lA : last_gaps A = true.
+(* refl is typed at a: by refl_typed when B is low (refl_good B, low_gaps B), and at
+   middle gaps by MiddleTowersKernel.refl_middle *)
+Hypothesis reflB : ok_tm P (refl_ B a) (eqv B a a). Hypothesis goodA : pattern_good A.
+(* the generic sphere types the cells of A in the last gap (Cells.v, low_gaps) *)
+Hypothesis lA : last_gaps A = true.
 Let lowA : low_gaps A = true := last_low A lA.
 Local Notation n := (len P).
 Local Notation D := (ind_ctx cell P B a A).
@@ -249,7 +251,7 @@ Definition ind (co : bool) (s : Sub K) : Tm K := via co D (ind_labels P) A (disk
 
 Lemma start_ok : ok_sub P (start cell P B a) (motive_ctx P B a).
 Proof.
-  apply motive_sub; rewrite ?(proj1 (subst_ids n)), ?(proj1 (proj2 (subst_ids n))); auto; [now apply ids_into|]. now apply refl_typed.
+  apply motive_sub; rewrite ?(proj1 (subst_ids n)), ?(proj1 (proj2 (subst_ids n))); auto; now apply ids_into.
 Qed.
 Lemma wM : ok_ctx (motive_ctx P B a). Proof. now apply motive_ok. Qed.
 Lemma base_ok : ok_ty P base_ty. Proof. exact (ty_subst K T _ _ _ start_ok (ctx_scope K T _ wM) _ dA). Qed.
@@ -257,7 +259,7 @@ Lemma wD0 : ok_ctx (extend P base_ty). Proof. constructor; [exact wP|exact base_
 Lemma contracted : contraction cell (marked (ind_labels P)) D = Some (extend P base_ty, sub_extend (start cell P B a) (var n), sub_extend (ids n) (var (S (S n)))).
 Proof.
   apply contraction_ind; [exact (ctx_scope K T _ wP)|exact (ty_scope K T _ _ dB)|exact (tm_scope K T _ _ _ da)| |exact (ty_scope K T _ _ dA)].
-  exact (tm_scope K T _ _ _ (refl_typed _ _ _ goodB lowB wP dB da)).
+  exact (tm_scope K T _ _ _ reflB).
 Qed.
 Lemma start_length : sub_len (start cell P B a) = S (S n).
 Proof. unfold start. cbn [sub_len]. now rewrite ids_len. Qed.

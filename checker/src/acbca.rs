@@ -392,8 +392,20 @@ impl Checker {
         let (_, sq2l, _) = self.eq_ends(sqe2)?;
         let (_, _, sqer) = self.eq_ends(sqe)?;
         let (_, s12l, _) = self.eq_ends(s12i)?;
+        // CYLMV, MVI, κᵢ(R)
+        let rp = sgm.rparts.clone();
+        let ev = sgm.ev.clone();
+        let (cy, mi) = self.g2_cyl_mvi(&ws, icar, cc, ups[0], ups[1], ups[2], mm, ev[2], ev[1], ev[9], ev[8], rp[0], rp[6], rp[4], rp[1], rp[5], rp[2]).map_err(|x| format!("[CYLMV/MVI] {}", x))?;
+        let cyi = self.abc_mv2i(cy).map_err(|x| format!("[CYLMV inv] {}", x))?;
+        let mvi_r = self.mf_etr(mi, rp[3]).map_err(|x| format!("[MVI;κᵢ] {}", x))?;
+        let mhi = self.abc_mvhi(mvi_r).map_err(|x| format!("[MVH inv] {}", x))?;
+        let lk = |ck: &mut Checker, a: TmId, b: TmId| -> R<bool> { let (_, _, r) = ck.eq_ends(a)?; let Tm::Coh(_, aa) = ck.st.tmd(r).clone() else { return Ok(false) }; let (_, l, _) = ck.eq_ends(b)?; Ok(*aa.last().unwrap() == l) };
+        let l1 = lk(self, s12i, cyi)?;
+        let l2 = lk(self, cyi, mhi)?;
+        let t = self.infer(mhi)?;
+        let out0 = format!("CY/MVI links {} {} rr {}", l1, l2, self.pp_ty(t).len());
         let t = self.infer(s12i)?;
-        let out = format!("s1 {} s2 {} SQE {} links: {} {}", self.pp(s1).len(), self.pp(s2).len(), self.pp_ty(t).len(), { let Tm::Coh(_, a) = self.st.tmd(sqer).clone() else { return Err("x".into()) }; *a.last().unwrap() == sq2l }, { let (_, _, r) = self.eq_ends(sqe2)?; let Tm::Coh(_, a) = self.st.tmd(r).clone() else { return Err("x".into()) }; *a.last().unwrap() == s12l });
+        let out = out0 + &format!("s1 {} s2 {} SQE {} links: {} {}", self.pp(s1).len(), self.pp(s2).len(), self.pp_ty(t).len(), { let Tm::Coh(_, a) = self.st.tmd(sqer).clone() else { return Err("x".into()) }; *a.last().unwrap() == sq2l }, { let (_, _, r) = self.eq_ends(sqe2)?; let Tm::Coh(_, a) = self.st.tmd(r).clone() else { return Err("x".into()) }; *a.last().unwrap() == s12l });
         Ok(out)
     }
 }
@@ -704,6 +716,47 @@ impl Checker {
         })?;
         let mut a = args0;
         a.extend([b, k]);
+        self.coh_at(h, a)
+    }
+}
+
+impl Checker {
+    /// MVHI : m ≡ mvh(ks⁻¹, kt⁻¹; y) from K : mvh(ks, kt; m) ≡ y
+    pub(crate) fn abc_mvhi(&mut self, k: TmId) -> R<TmId> {
+        let (_, l, y) = self.eq_ends(k)?;
+        let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("MVHI: K's left end is mvh(…)".into()) };
+        let nn = la.len() - 10;
+        let (out, f, g, s, s2, ks, t, t2, kt, m) = (la[nn], la[nn + 1], la[nn + 2], la[nn + 3], la[nn + 4], la[nn + 5], la[nn + 6], la[nn + 7], la[nn + 8], la[nn + 9]);
+        let ins = la[..nn].to_vec();
+        let n = ins.len();
+        if std::env::var("KBCA_DBG").is_ok() { let t = self.infer(f)?; eprintln!("mvh n={} f : {}", n, self.pp_ty(t)); }
+        let h = self.mf_head(&format!("abc_mvhi{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let ct = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", ct);
+            let s2 = gn.v(ck, "s2", ct);
+            let tt = ck.st.ty(Ty::Eqv(ct, s, s2));
+            let ks = gn.v(ck, "ks", tt);
+            let t = gn.v(ck, "t", ct);
+            let t2 = gn.v(ck, "t2", ct);
+            let tt = ck.st.ty(Ty::Eqv(ct, t, t2));
+            let kt = gn.v(ck, "kt", tt);
+            let mty = ck.st.arr(ct, s, t);
+            let m = gn.v(ck, "m", mty);
+            let l = ck.mvh_pub(ks, kt, m)?;
+            let yt = ck.st.arr(ct, s2, t2);
+            let y = gn.v(ck, "y", yt);
+            let tt = ck.eqv_of(l, y)?;
+            gn.v(ck, "K", tt);
+            let a = ck.mf_esym(ks)?;
+            let b = ck.mf_esym(kt)?;
+            let r = ck.mvh_pub(a, b, y)?;
+            ck.eqv_of(m, r)
+        })?;
+        let mut a = ins;
+        a.extend([out, f, g, s, s2, ks, t, t2, kt, m, y, k]);
         self.coh_at(h, a)
     }
 }

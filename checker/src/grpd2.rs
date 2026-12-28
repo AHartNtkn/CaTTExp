@@ -999,4 +999,31 @@ impl Checker {
         let un = self.coh_at(hu, ua)?;
         self.sconj(inv, un)
     }
+
+    /// CYLMV and MVI at (W⃗, I ▸ C) for M := [P, Q, R]: (cy, mi) with
+    /// cy : mv2(…; M[i, –][i]) ≡ R[i] and mi : mvh(…; R[i]) ≡ dmv(R; κ₀(R), κ₁(R))
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn g2_cyl_mvi(&mut self, ws: &[TmId], iu: TmId, c: TmId, x0: TmId, x1: TmId, i: TmId, m: TmId, pf: TmId, k0m: TmId, pg: TmId, k1m: TmId, r: TmId, kim: TmId, pp: TmId, k0r: TmId, qq: TmId, k1r: TmId) -> R<(TmId, TmId)> {
+        let n = ws.len();
+        let idi = self.id(iu)?;
+        let ms = self.plug(m, ws, &[x0, idi])?;
+        let mt_ = self.plug(m, ws, &[x1, idi])?;
+        let mx = self.plug(m, ws, &[i, idi])?;
+        let mut call = ws.to_vec();
+        call.extend([iu, c]);
+        call.extend([ms, mt_, mx, pf, k0m, pg, k1m, r, kim, x0, x1, i]);
+        let hcy = self.h_cylmv(n)?;
+        let cy = self.coh_at(hcy, call)?;
+        let mut ma = ws.to_vec();
+        ma.extend([iu, c]);
+        ma.extend([pf, pg, r, x0, x1, i, pp, k0r, qq, k1r]);
+        let hmi = self.h_mvi(n)?;
+        let mi = self.coh_at(hmi, ma)?;
+        Ok((cy, mi))
+    }
+
+    pub(crate) fn mvh_pub(&mut self, ks: TmId, kt: TmId, m: TmId) -> R<TmId> {
+        self.mvh_at(ks, kt, m)
+    }
 }
+

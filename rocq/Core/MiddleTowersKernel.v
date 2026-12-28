@@ -256,6 +256,102 @@ Proof.
   - exact ids_ok.
   - apply (proj1 (subst_ids _)).
 Qed.
+(* |c| at gap g over the tower: the coherence over Θ, y : B, c : top ≡ y of type
+   top →_g y, with Θ the disk of the tower and B its generic cell *)
+Definition aD k := motive_ctx (dk k) (tA k) (var (S n + 2 * k)).
+Definition aT k := arrg (tA k) (var (S n + 2 * k)) (var (S (S n + 2 * k))) g.
+Lemma dk_lenK k : len (dk k) = S (S n + 2 * k). Proof. exact (dk_len mm n g first k). Qed.
+Lemma tA_dk k : ok_ty _ T (dk k) (tA k).
+Proof. destruct (tower_typed k) as [c a]. unfold MiddleTowersKernel.dk, vctx. rewrite app_assoc, fold_left_app. cbn [fold_left]. now apply wk_ty. Qed.
+Lemma top_dk k : ok_tm _ T (dk k) (var (S n + 2 * k)) (tA k). Proof. constructor. apply top_lookup. Qed.
+Section Arrow.
+Variable k : nat.
+Hypothesis k1 : 1 <= k.
+Hypothesis rk : ok_tm _ T (dk k) (refl_ R (tA k) (var (S n + 2 * k))) (eqv (tA k) (var (S n + 2 * k)) (var (S n + 2 * k))).
+Local Abbreviation m := (S n + 2 * k).
+Local Abbreviation st := (start R (dk k) (tA k) (var m)).
+Lemma arrow_contracted : contraction R all (aD k) = Some (dk k, st, ids (len (dk k))).
+Proof.
+  pose proof (dk_typed k) as w. apply contraction_motive.
+  - exact (ctx_scope K T _ w).
+  - exact (ty_scope K T _ _ (tA_dk k)).
+  - exact (tm_scope K T _ _ _ (top_dk k)).
+  - exact (tm_scope K T _ _ _ rk).
+  - split; [|split; [destruct (tA_form mm n g first k) as (C & t & u & h & e); now rewrite e|split; reflexivity]].
+    intros c lc. destruct (lookup (dk k) c) as [B|] eqn:e; [|reflexivity]. destruct (dk_lookup mm n g first k c B e) as [->|[j ->]]; [reflexivity|].
+    destruct (tA_form mm n g first j) as (C & t & u & h & e'). now rewrite e'.
+Qed.
+Lemma arrow_full : full_contraction R (aD k) = Some (dk k, st, ids (len (dk k))).
+Proof. apply full_impure; [exact arrow_contracted|exact (dk_pure mm n g first k k1)]. Qed.
+Lemma arrow_at_disk : subst_ty (aT k) st = unitT mm n g k.
+Proof.
+  pose proof (ty_scope K T _ _ (tA_dk k)) as inside. rewrite dk_lenK in inside.
+  unfold aT, unitT, top_, start. cbn [subst_ty]. rewrite dk_lenK.
+  rewrite !(proj1 unused); [|cbn [sub_len]; rewrite ids_len; refine (proj1 (in_more (S m) _ _) _ inside); lia..].
+  rewrite (proj1 (subst_ids _)). cbn [subst_tm]. f_equal.
+  - rewrite !sub_before by (cbn [sub_len]; rewrite ids_len; lia). apply ids_lookup.
+  - rewrite sub_before by (cbn [sub_len]; rewrite ids_len; lia). apply sub_last, ids_len.
+Qed.
+Lemma unit_classic : classic R (same_head eqn) (dk k) (unitT mm n g k) = false.
+Proof.
+  unfold classic. apply andb_false_iff. right. unfold unitT. generalize first. destruct g as [|g']; [lia|]. intros _. reflexivity.
+Qed.
+Lemma unit_accept : accept eqn (dk k) (unitT mm n g k) = true.
+Proof.
+  unfold accept, tree_accept. rewrite unit_classic. apply orb_true_iff. right. cbn [negb andb].
+  pose proof (unit_word vw mm (fun _ => eq_refl) R (same_head eqn) n g valid first k k1) as w. unfold MiddleTowersKernel.dk.
+  revert w. unfold unitT. destruct (tA_form mm n g first k) as (C & t & u & h & e). rewrite e. intros w.
+  generalize first. destruct g as [|g']; [lia|]. intros _. unfold tree_side. rewrite w. now rewrite !orb_true_r.
+Qed.
+Lemma aD_ok : ok_ctx _ T (aD k). Proof. apply motive_ok; [apply dk_typed|apply tA_dk|apply top_dk]. Qed.
+Lemma aT_ok : ok_ty _ T (aD k) (aT k).
+Proof.
+  pose proof aD_ok as w. unfold aD, motive_ctx in *. inversion w as [|? ? w1 t1]; subst. inversion w1 as [|? ? w0 t0]; subst.
+  unfold aT. rewrite dk_lenK. pose proof (gap_tA k) as gt. assert (wB : ok_ty _ T (extend (extend (dk k) (tA k)) (eqv (tA k) (var m) (var (S m)))) (tA k)).
+  { apply wk_ty; [exact w1|]. apply wk_ty; [exact w0|apply tA_dk]. }
+  assert (v1 : lookup (extend (extend (dk k) (tA k)) (eqv (tA k) (var m) (var (S m)))) m = Some (tA k)).
+  { apply lookup_wk, lookup_wk. apply top_lookup. }
+  assert (v2 : lookup (extend (extend (dk k) (tA k)) (eqv (tA k) (var m) (var (S m)))) (S m) = Some (tA k)).
+  { apply lookup_wk. rewrite <- dk_lenK. apply lookup_last. }
+  revert gt wB v1 v2. generalize (tA k). generalize first. destruct g as [|g']; [lia|]. intros _ B gt wB v1 v2.
+  apply ok_gap; [exact gt|exact wB|now constructor|now constructor].
+Qed.
+Lemma arrow_row : term_rows K T (R plain_name) (index (aD k) (aT k) (dk k) (unitT mm n g k) (ids (len (dk k)))) =
+  Some {| premises := [is_sub (dk k) st (aD k)]; arity := aD k; result := aT k |}.
+Proof.
+  cbn [term_rows with_definitions]. rewrite no_def_rule. cbn [term_rows kernel kernel_rows]. rewrite <- arrow_at_disk.
+  rewrite (plain_row_with R (same_head eqn) (same_head_refl eqn eqr) in_patterns (accept eqn) (aD k) (aT k) _ _ _ arrow_full).
+  rewrite arrow_at_disk, unit_accept, mixed_dk.
+  assert (mA : mty (tA k) = true) by apply mixed_tA.
+  assert (mD : mctx (aD k) = true) by (unfold aD, motive_ctx; cbn [mixed_ctx_with mixed_ty_with mixed_tm_with]; now rewrite mixed_dk, mA).
+  assert (mT : mty (aT k) = true) by (unfold aT; cbn [mixed_ty_with mixed_tm_with]; now rewrite mA).
+  now rewrite mD, mT.
+Qed.
+Theorem arrow_tower G s a b c : ok_sub _ T G s (vctx n (tl_ k)) -> ok_tm _ T G a (subst_ty (tA k) s) -> ok_tm _ T G b (subst_ty (tA k) s) ->
+  ok_tm _ T G c (eqv (subst_ty (tA k) s) a b) ->
+  ok_tm _ T G (coh_ R (aD k) (aT k) (sub_extend (sub_extend (sub_extend s a) b) c)) (arrg (subst_ty (tA k) s) a b g).
+Proof.
+  intros ds da db dc. pose proof (sub_length _ _ _ _ ds) as L. rewrite vctx_len, (tl_len mm n g first) in L.
+  pose proof (ty_scope K T _ _ (snd (tower_typed k))) as inside. rewrite vctx_len, (tl_len mm n g first) in inside.
+  assert (off : forall r t, m <= sub_len r -> subst_ty (tA k) (sub_extend r t) = subst_ty (tA k) r).
+  { intros r t le. apply unused. exact (proj1 (in_more _ _ le) _ inside). }
+  unfold coh_, coherence. change (option_map arranged (contract (refl_ R) all (aD k))) with (full_contraction R (aD k)). rewrite arrow_full. cbn zeta.
+  rewrite arrow_at_disk.
+  replace (arrg (subst_ty (tA k) s) a b g) with (subst_ty (aT k) (sub_extend (sub_extend (sub_extend s a) b) c)).
+  - apply (by_row T G _ _ _ _ _ arrow_row); cbn [arity result premises].
+    + exact aT_ok.
+    + exact aD_ok.
+    + apply ok_and; [|constructor]. apply ok_is_sub; [apply dk_typed|]. apply start_ok; [apply dk_typed|apply tA_dk|apply top_dk|exact rk].
+    + unfold aD, motive_ctx, MiddleTowersKernel.dk, vctx. rewrite app_assoc, fold_left_app. cbn [fold_left]. fold (vctx n (tl_ k)).
+      repeat (apply ok_snoc; [|]); try exact ds; cbn [subst_ty subst_tm]; rewrite ?off by (cbn [sub_len]; lia).
+      all: try assumption.
+      cbn [len]. rewrite vctx_len, (tl_len mm n g first). rewrite sub_before by (cbn [sub_len]; lia). rewrite !sub_last by (cbn [sub_len]; lia). exact dc.
+    + reflexivity.
+  - unfold aT. cbn [subst_ty subst_tm]. rewrite !off by (cbn [sub_len]; lia).
+    rewrite (sub_before (sub_extend (sub_extend s a) b) c m), (sub_before (sub_extend s a) b m), (sub_last s a m L) by (cbn [sub_len]; lia).
+    rewrite (sub_before (sub_extend (sub_extend s a) b) c (S m)), (sub_last (sub_extend s a) b (S m)) by (cbn [sub_len]; lia). reflexivity.
+Qed.
+End Arrow.
 End InKernel.
 
 Section MiddleGood.

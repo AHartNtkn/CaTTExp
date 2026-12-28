@@ -9,12 +9,12 @@ From CaTTExp.Kernel Require Export Structures Core.
 Inductive mode := FirstOnly | LastOnly | AnySignature.       (* the third line of the table is asked of a first and of a last entry *)
 Definition is_place (es : list entry) (i : nat) : Prop := comp_index es i <> None.        (* a carrier, or the total object of El *)
 Definition over_ctx (k : nat) (t : tm) : Prop := exists t', wk k t' = t.
-Definition full_entry (e : entry) : Prop := match e with el _ _ n => n = 8 | over_value _ _ n => n = 4 | over_cell _ _ _ n => n = 2
+Definition full_entry (e : entry) : Prop := match e with el _ _ n => n = 8 | over_value _ _ n => n = 4 | over_cell _ _ _ _ n => n = 2
   | star_cell k _ _ _ bs n => n = match k, bs with Eq, [] => 4 | _, _ => 2 end | _ => True end.
 (* The component of a morphism at a cell o_d has a type in which (mor) is used at the initial part of Δ that ends with d. So
    (mor) also has the signatures whose last entry is d without its cell o, or a cone's map t without its cell over the apex.
    No other part of an entry may be left out: El has its lifts, and a cell o has its inverse data *)
-Definition cut_entry (e : entry) : Prop := match e with over_value _ _ 1 | over_cell _ _ _ 1 | star_cell _ _ _ _ _ 1 => True | _ => full_entry e end.
+Definition cut_entry (e : entry) : Prop := match e with over_value _ _ 1 | over_cell _ _ _ _ 1 | star_cell _ _ _ _ _ 1 => True | _ => full_entry e end.
 (* an operation or cell into a carrier over a base is followed by its cell o *)
 Definition closed (es : list entry) : Prop := match es with
   | field A _ :: es => proj_of es (target_of A) = None /\ el_of es (target_of A) = None
@@ -95,8 +95,9 @@ with entry_ok : mode -> list entry -> list entry -> option tm -> list entry -> e
 | ok_over m vis hid bz es A r w : m <> LastOnly -> proj_of es (target_of A) <> None -> entry_ok m vis hid bz (field A r :: es) (over w)
 | ok_over_value m vis hid bz es w r n X v s G : m <> LastOnly -> match es with field A _ :: es => proj_of es (target_of A) = None | _ => True end -> (let '(A, _, _) := declared es in A = maps [val_source w] (var X) /\ el_of es X = Some (Fam v s G)) ->
     star_term (es ++ vis) hid bz w -> value_sign w = None \/ value_sign w = Some (v, s) -> recorded es (val_total w) r -> entry_ok m vis hid bz es (over_value w r n)
-| ok_over_cell m vis hid bz es w c r n k g A t u v s G : m <> LastOnly -> match es with field A _ :: es => proj_of es (target_of A) = None | _ => True end -> fst (fst (declared es)) = cell k g A t u -> el_of es (target_of A) = Some (Fam v s G) -> g = gap_at s ->
-    Forall (fun S_ => recorded es S_ r) (inputs (view (pT (fst (cell_over es w c))))) -> entry_ok m vis hid bz es (over_cell w c r n)
+| ok_over_cell m vis hid bz es w c i r n k g A t u v s G : m <> LastOnly -> match es with field A _ :: es => proj_of es (target_of A) = None | _ => True end -> fst (fst (declared es)) = cell k g A t u -> el_of es (target_of A) = Some (Fam v s G) -> g = gap_at s ->
+    length i = match k, A with Eq, maps _ _ => 2 | _, _ => 0 end ->
+    Forall (fun S_ => recorded es S_ r) (inputs (view (pT (fst (cell_over es w c))))) -> entry_ok m vis hid bz es (over_cell w c i r n)
 | ok_star_cell m vis hid bz es k F G r bs n : m <> FirstOnly -> closed es -> star_term (es ++ vis) hid bz F -> star_term (es ++ vis) hid bz G -> val_source F = val_source G ->
     match value_sign F, value_sign G with Some a, Some b => a = b | _, _ => True end ->
     (m = LastOnly -> from_carrier vis hid bz es (val_source F)) -> (m <> LastOnly -> cov (es ++ vis) hid bz (val_source F)) ->
@@ -154,7 +155,7 @@ with sliced : list entry -> tm -> list entry -> list entry -> Prop :=
 | sliced_nil hid Z vis : sliced hid Z vis []
 | sliced_carrier hid Z vis es p : sliced hid Z vis es -> let C := core_at (carrier :: es ++ vis) Z in p = proj C \/ (exists r, p = field (maps [var 0] C) r) ->
     sliced hid Z vis (p :: carrier :: es)
-| sliced_star hid Z vis es e : match e with el _ _ _ | over_value _ _ _ | over_cell _ _ _ _ => True | _ => False end -> sliced hid Z vis es -> sliced hid Z vis (e :: es)
+| sliced_star hid Z vis es e : match e with el _ _ _ | over_value _ _ _ | over_cell _ _ _ _ _ => True | _ => False end -> sliced hid Z vis es -> sliced hid Z vis (e :: es)
 | sliced_first hid Z vis es A r Xs i q q' w : sliced hid Z vis es -> base_type A = (Xs, var i) -> is_carrier es i = true -> list_over hid Z (es ++ vis) Xs q -> lies_over hid Z (es ++ vis) (var i) q' ->
     right_base A (core_at (es ++ vis) Z) q' q w -> sliced hid Z vis (over w :: field A r :: es)
 | sliced_fixed hid Z vis es A r Xs T q : sliced hid Z vis es -> base_type A = (Xs, T) -> fixed_in (es ++ vis) hid T -> list_over hid Z (es ++ vis) Xs q ->

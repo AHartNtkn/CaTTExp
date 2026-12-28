@@ -1666,6 +1666,36 @@ impl Checker {
                                                             } }
                                                     }
                                                 }
+                                                if std::env::var("KIKMS").is_ok() {
+                                                    let (x1, x2) = self.etr_parts(rf)?;
+                                                    for (nm0, x) in [("KREG_pf", x1), ("KCMVK", x2), ("IKM", ikf)] {
+                                                        let Tm::Coh(_, a) = self.st.tmd(x).clone() else { continue };
+                                                        let ty = self.infer(x)?;
+                                                        eprintln!("KT: {} : {}", nm0, self.pp_ty(ty).chars().take(300).collect::<String>());
+                                                        for (i, y) in a.iter().enumerate() {
+                                                            let t = self.infer(*y)?;
+                                                            if matches!(self.st.tyd(t), Ty::Star) { continue; }
+                                                            eprintln!("   [{}] {}  :  {}", i, self.abc_tree(*y, 0).chars().take(160).collect::<String>(), self.pp_ty(t).chars().take(160).collect::<String>());
+                                                        }
+                                                    }
+                                                }
+                                                if std::env::var("KIKMJY").is_ok() {
+                                                    let (_, x2) = self.etr_parts(rf)?;
+                                                    let Tm::Coh(_, ka) = self.st.tmd(x2).clone() else { return Err("KCMVK".into()) };
+                                                    let yr = ka[6];
+                                                    let exj: Vec<(&str, TmId)> = ex.iter().filter(|x| x.0.starts_with('K') && x.0.len() == 3).cloned().collect();
+                                                    let Tm::Coh(_, ia) = self.st.tmd(ikf).clone() else { return Err("IKM".into()) };
+                                                    let n = ia.len() - 20;
+                                                    let w = ia[..n].to_vec();
+                                                    let g = |i: usize| ia[n + i];
+                                                    let yi = self.abc_iky(&w, g(0), g(1), g(2), g(3), g(4), g(5), g(7), g(9), g(11), g(12), g(13), g(15), g(16), g(17)).map_err(|e| format!("[IKY] {}", e))?;
+                                                    { let (_, l1, r1) = self.eq_ends(yr)?; let (_, l2, r2) = self.eq_ends(yi)?; eprintln!("KT: IKY ok; parallel to Y_R: {} {}", l1 == l2, r1 == r2); }
+                                                    let yr2 = if std::env::var("KIKMJY2").is_ok() { yi } else { yr };
+                                                    match self.rt_jarr(yr, yr2, &a2, &exj) {
+                                                        Ok(_) => eprintln!("KT: J over U_θ on Y_R: family well typed, ok"),
+                                                        Err(e) => eprintln!("KT: J over U_θ on Y_R failed: {}", e.chars().take(800).collect::<String>()),
+                                                    }
+                                                }
                                                 if std::env::var("KIKMJ").is_ok() {
                                                     let exj: Vec<(&str, TmId)> = ex.iter().filter(|x| x.0.starts_with('K') && x.0.len() == 3).cloned().collect();
                                                     match self.rt_jarr(rf, ikf, &a2, &exj) {
@@ -3435,6 +3465,46 @@ impl Checker {
         let mut a = ws.to_vec();
         a.extend([jj, kk, c, m, p, q, pp, k0m, cy, kp, py, ky, k, ak, tp, uth, t1, akt, ff, rest]);
         self.coh_at(h, a)
+    }
+
+    /// IKY : A ≡ t₁⁻¹, IKG's statement without REST (the core of the move
+    /// identity: A := kP⁻¹ ; refl ; (k0M at q)⁻¹ ; reo⁻¹ ; (ky⁻¹ ; uth at p)),
+    /// one head over IKG's generic context
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_iky(&mut self, ws: &[TmId], jj: TmId, kk: TmId, c: TmId, m: TmId, p: TmId, q: TmId, k0m: TmId, kp: TmId, ky: TmId, k: TmId, ak: TmId, uth: TmId, t1: TmId, akt: TmId) -> R<TmId> {
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_iky{}", n), &mut |ck, gn| {
+            let v = ck.abc_ikg_ctx_core(gn, n)?;
+            let (l, r) = ck.abc_iky_sides(&v.ws, v.jj, v.kk, v.c, v.m, v.p, v.q, v.k0m, v.kp, v.ky, v.uth, v.t1)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (_, _, pp) = self.eq_ends(k0m)?;
+        let (_, _, cy) = self.eq_ends(kp)?;
+        let (_, py, _) = self.eq_ends(ky)?;
+        let (_, _, tp) = self.eq_ends(uth)?;
+        let mut a = ws.to_vec();
+        a.extend([jj, kk, c, m, p, q, pp, k0m, cy, kp, py, ky, k, ak, tp, uth, t1, akt]);
+        self.coh_at(h, a)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_iky_sides(&mut self, ws: &[TmId], jj: TmId, kk: TmId, c: TmId, m: TmId, p: TmId, q: TmId, k0m: TmId, kp: TmId, ky: TmId, uth: TmId, t1: TmId) -> R<(TmId, TmId)> {
+        let kys = self.esym1(ky)?;
+        let x4 = self.etr_any(kys, uth)?;
+        let kf4 = self.ept_at(x4, p)?;
+        let reo = self.reo_pub(ws, [jj, kk, c], p, q, m)?;
+        let kf5 = self.esym1(reo)?;
+        let e6 = self.ept_at(k0m, q)?;
+        let kf6 = self.esym1(e6)?;
+        let (_, ppq, _) = self.eq_ends(kp)?;
+        let rf = self.refl_any(ppq)?;
+        let kfr = self.esym1(kp)?;
+        let x = self.etr_any(kf5, kf4)?;
+        let x = self.etr_any(kf6, x)?;
+        let x = self.etr_any(rf, x)?;
+        let l = self.etr_any(kfr, x)?;
+        let r = self.esym1(t1)?;
+        Ok((l, r))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -6931,6 +7001,61 @@ pub(crate) struct IkgCtx {
 
 impl Checker {
     /// IKG's generic context (shared with the Kα heads over it)
+    pub(crate) fn abc_ikg_ctx_core(&mut self, gn: &mut crate::grpd::Gen, n: usize) -> R<IkgCtx> {
+        let ck = self;
+        let st = ck.st.star;
+        let ws = ck.objs_n(gn, n, "W");
+        let jj = gn.v(ck, "J", st);
+        let kk = gn.v(ck, "K", st);
+        let c = gn.v(ck, "C", st);
+        let mt3 = ck.st.multi([ws.clone(), vec![jj, kk]].concat(), c);
+        let m = gn.v(ck, "M", mt3);
+        let pj = ck.st.multi(vec![], jj);
+        let p = gn.v(ck, "p", pj);
+        let pk = ck.st.multi(vec![], kk);
+        let q = gn.v(ck, "q", pk);
+        let mtk = ck.st.multi([ws.clone(), vec![kk]].concat(), c);
+        let mtj = ck.st.multi([ws.clone(), vec![jj]].concat(), c);
+        let mt = ck.st.multi(ws.clone(), c);
+        let idk = ck.id(kk)?;
+        let idj = ck.id(jj)?;
+        let mp = ck.plug(m, &ws, &[p, idk])?;
+        let pp = gn.v(ck, "P", mtk);
+        let t = ck.st.ty(Ty::Eqv(mtk, mp, pp));
+        let k0m = gn.v(ck, "k0M", t);
+        let ppq = ck.plug(pp, &ws, &[q])?;
+        let cy = gn.v(ck, "cy", mt);
+        let t = ck.st.ty(Ty::Eqv(mt, ppq, cy));
+        let kp = gn.v(ck, "kP", t);
+        let py = gn.v(ck, "py", mtj);
+        let mq = ck.plug(m, &ws, &[idj, q])?;
+        let t = ck.st.ty(Ty::Eqv(mtj, py, mq));
+        let ky = gn.v(ck, "ky", t);
+        let pyp = ck.plug(py, &ws, &[p])?;
+        let t = ck.st.ty(Ty::Eqv(mt, pyp, cy));
+        let k = gn.v(ck, "k", t);
+        let kyz = ck.acs_wz(ky, &ws, p)?;
+        let xc = ck.acs_xc(&ws, m, p, q)?;
+        let w0 = ck.acs_wz(k0m, &ws, q)?;
+        let r3 = ck.etr_any(w0, kp)?;
+        let r2 = ck.etr_any(xc, r3)?;
+        let r1 = ck.etr_any(kyz, r2)?;
+        let t = ck.eqv_of(k, r1)?;
+        let ak = gn.v(ck, "AK", t);
+        let tp = gn.v(ck, "tp", mtj);
+        let t = ck.st.ty(Ty::Eqv(mtj, py, tp));
+        let uth = gn.v(ck, "uth", t);
+        let tpp = ck.plug(tp, &ws, &[p])?;
+        let t = ck.st.ty(Ty::Eqv(mt, tpp, cy));
+        let t1 = gn.v(ck, "t1", t);
+        let uz = ck.acs_wz(uth, &ws, p)?;
+        let uzs = ck.esym1(uz)?;
+        let r = ck.etr_any(uzs, k)?;
+        let t = ck.eqv_of(t1, r)?;
+        let akt = gn.v(ck, "AKt", t);
+        Ok(IkgCtx { ws, jj, kk, c, m, p, q, k0m, kp, ky, k, ak, uth, t1, akt, rest: t1, ff: tp })
+    }
+
     pub(crate) fn abc_ikg_ctx(&mut self, gn: &mut crate::grpd::Gen, n: usize) -> R<IkgCtx> {
         let ck = self;
         let st = ck.st.star;

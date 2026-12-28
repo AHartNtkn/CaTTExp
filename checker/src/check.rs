@@ -2111,7 +2111,11 @@ impl Checker {
             return Ok(r);
         }
         let r = self.infer_raw(t)?;
-        self.ty_memo.insert(t, r);
+        // while GEN linearizes, mismatches between copy variables are let
+        // through (`lin`), so a result is not stored (review L-1)
+        if self.lin.is_none() {
+            self.ty_memo.insert(t, r);
+        }
         Ok(r)
     }
 

@@ -137,3 +137,9 @@ For a globular pasting with distinct declaration names, `FreeStructure/GlobeOrde
 `FreeStructure/ComplexOrder.v` · `tensor_product_boundary_terms_ordered` and `FreeStructure/TensorAtoms.v` · `tensor_product_unital_basis` extend the constructions to finite ordered tensor products. For any gap of a planar tree with distinct declaration names, `FreeStructure/PlanarComplexOrder.v` · `piece_complex_strongly_loop_free` and `piece_complex_unital_basis` apply them to the tensor of the vertices in that gap.
 
 The comparison with the kernel still needs to account for the fixed zero-dimensional labels at the other vertices and to identify the boundaries of kernel generators with those in the ordered tensor. In particular, an empty top chain alone does not determine the lower rows of an identity in ν.
+
+## Tensor composition and the orientation test in Def 6
+
+`FreeStructure/TensorComposition.v` · `nu_tensor_respects`, `nu_tensor_left_unit`, `nu_tensor_right_unit` and `nu_tensor_associative` give the tensor on ν cells, its compatibility with table equality and its unit and associativity laws after transporting the basis coordinates. The face laws `nu_tensor_face_left_zero` and `nu_tensor_face_right_zero` apply when one factor is zero-dimensional.
+
+For two typed single-arrow globes with distinct names in each, `FreeStructure/GlobeInterchanger.v` · `last_gap_globe_interchanger` and `first_gap_globe_interchanger` give a unique ν filler up to table equality in the specified direction and no filler in reverse. The last gap orders the two factors from input to output, so the path using the second arrow first is the source. The first gap reverses the order. `two_arrow_gap_factors` verifies the two orders in the planar input word. These are statements about the binary tensor of the two globe complexes. Their comparison with the kernel’s side condition remains open.

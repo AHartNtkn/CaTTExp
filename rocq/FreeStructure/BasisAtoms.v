@@ -14,16 +14,21 @@ Record basis_atom (K : directed_complex) (b : dc_basis K) (x : table K) : Prop :
 
 Definition unital_basis K := forall b, exists x, basis_atom K b x.
 
-Theorem point_unital_basis : unital_basis point_complex.
+Definition point_table : table point_complex :=
+  fun i _ => match i with O => [tt] | S _ => [] end.
+
+Lemma point_basis_atom (b : dc_basis point_complex) : basis_atom point_complex b point_table.
 Proof.
-  intros b. exists (fun i _ => match i with O => [b] | S _ => [] end).
-  constructor; [constructor|reflexivity|intros i impossible; cbn in impossible; lia].
+  destruct b. constructor; [constructor|reflexivity|intros i impossible; cbn in impossible; lia].
   - intros [|i] side; cbn; constructor; [reflexivity|constructor].
   - reflexivity.
   - intros [|i] side f; unfold row; cbn; lia.
   - reflexivity.
   - intros [|i] side above; [cbn in above; lia|reflexivity].
 Qed.
+
+Theorem point_unital_basis : unital_basis point_complex.
+Proof. intros b. exists point_table. apply point_basis_atom. Qed.
 
 Local Lemma disjoint_counts {B} (eq_dec : forall a b : B, {a = b} + {a <> b}) neg pos a :
   (forall b, In b neg -> ~ In b pos) ->

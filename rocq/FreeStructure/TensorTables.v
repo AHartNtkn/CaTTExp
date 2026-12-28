@@ -336,4 +336,149 @@ Proof.
     + rewrite (nu_truncate _ _ _ valid_x i s gt) in left. contradiction.
 Qed.
 
+Lemma tensor_table_respects x x' y y' :
+  table_eq K x x' -> table_eq L y y' ->
+  table_eq (tensor_complex K L) (tensor_table x y) (tensor_table x' y').
+Proof.
+  intros left right k s f. rewrite !tensor_table_value.
+  apply diagonal_agree. intros i j _. rewrite (left i s).
+  unfold row at 1 3. apply eval_pos_agree. intros a _. apply right.
+Qed.
+
+Local Lemma tensor_left_zero x y k s :
+  nu_cell K O x -> tensor_table x y k s = list_prod (x O s) (y k s).
+Proof.
+  intros zero. unfold tensor_table.
+  transitivity (list_prod (x O s) (y (k-O)%nat (tensor_side O s))).
+  - apply (flat_map_single (fun i => list_prod (x i s) (y (k-i)%nat (tensor_side i s))) _ O).
+    + apply seq_NoDup.
+    + apply in_seq. lia.
+    + intros i _ positive. now rewrite (nu_truncate _ _ _ zero i s) by lia.
+  - cbn [tensor_side Nat.odd xorb]. now rewrite Nat.sub_0_r.
+Qed.
+
+Local Lemma tensor_right_zero x y k s :
+  nu_cell L O y -> tensor_table x y k s = list_prod (x k s) (y O (tensor_side k s)).
+Proof.
+  intros zero. unfold tensor_table.
+  transitivity (list_prod (x k s) (y (k-k)%nat (tensor_side k s))).
+  - apply (flat_map_single (fun i => list_prod (x i s) (y (k-i)%nat (tensor_side i s))) _ k).
+    + apply seq_NoDup.
+    + apply in_seq. lia.
+    + intros i inside different. apply in_seq in inside.
+      rewrite (nu_truncate _ _ _ zero (k-i)%nat (tensor_side i s)) by lia.
+      induction (x i s); cbn [list_prod map app]; assumption || reflexivity.
+  - now rewrite Nat.sub_diag.
+Qed.
+
+Lemma tensor_row_left_zero x y k s f : nu_cell K O x ->
+  row (tensor_complex K L) (tensor_table x y) k s f =
+  row K x O false (fun a => row L y k s (fun b => f (a,b))).
+Proof.
+  intro zero. transitivity (row K x O s (fun a => row L y k s (fun b => f (a,b)))).
+  - unfold row at 1. rewrite tensor_left_zero by assumption. apply eval_pos_product.
+  - destruct s; [symmetry; apply (nu_top _ _ _ zero)|reflexivity].
+Qed.
+
+Lemma tensor_row_right_zero x y k s f : nu_cell L O y ->
+  row (tensor_complex K L) (tensor_table x y) k s f =
+  row K x k s (fun a => row L y O false (fun b => f (a,b))).
+Proof.
+  intro zero. transitivity (row K x k s (fun a => row L y O (tensor_side k s) (fun b => f (a,b)))).
+  - unfold row at 1. rewrite tensor_right_zero by assumption. apply eval_pos_product.
+  - unfold row at 1 3. apply eval_pos_agree. intros a _.
+    destruct (tensor_side k s); [symmetry; apply (nu_top _ _ _ zero)|reflexivity].
+Qed.
+
+Lemma tensor_face_left_zero x y k s : nu_cell K O x ->
+  table_eq (tensor_complex K L)
+    (tensor_table x (face L k s y))
+    (face (tensor_complex K L) k s (tensor_table x y)).
+Proof.
+  intros zero i side f. rewrite tensor_row_left_zero by assumption.
+  destruct (Nat.lt_trichotomy i k) as [lower|[->|higher]].
+  - unfold row at 2 3. rewrite !face_below by assumption.
+    symmetry. apply tensor_row_left_zero. exact zero.
+  - unfold row at 2 3. rewrite !face_at.
+    symmetry. apply tensor_row_left_zero. exact zero.
+  - unfold row at 2 3. rewrite !face_above by assumption.
+    unfold row. apply evaluate_zero.
+Qed.
+
+Lemma tensor_face_right_zero x y k s : nu_cell L O y ->
+  table_eq (tensor_complex K L)
+    (tensor_table (face K k s x) y)
+    (face (tensor_complex K L) k s (tensor_table x y)).
+Proof.
+  intros zero i side f. rewrite tensor_row_right_zero by assumption.
+  destruct (Nat.lt_trichotomy i k) as [lower|[->|higher]].
+  - unfold row at 1 3. rewrite !face_below by assumption.
+    symmetry. apply tensor_row_right_zero. exact zero.
+  - unfold row at 1 3. rewrite !face_at.
+    symmetry. apply tensor_row_right_zero. exact zero.
+  - unfold row at 1 3. rewrite !face_above by assumption. reflexivity.
+Qed.
+
 End TensorTables.
+
+(* Both nested diagonal sums evaluate the same triples i+j+l = n. *)
+Local Lemma diagonal_assoc n h :
+  diagonal n (fun p l => diagonal p (fun i j => h i j l)) =
+  diagonal n (fun i q => diagonal q (fun j l => h i j l)).
+Proof.
+  revert h. induction n as [|n IH]; intros h.
+  - reflexivity.
+  - rewrite (diagonal_next_left n (fun p l => diagonal p (fun i j => h i j l))),
+      (diagonal_next_left n (fun i q => diagonal q (fun j l => h i j l))).
+    assert (split_first : diagonal n (fun p l => diagonal (S p) (fun i j => h i j l)) =
+      diagonal n (fun p l => h O (S p) l + diagonal p (fun i j => h (S i) j l))).
+    { apply diagonal_agree. intros p l _. apply diagonal_next_left. }
+    rewrite split_first, diagonal_add, IH.
+    rewrite (diagonal_next_left n (fun j l => h O j l)).
+    change (h O O (S n) + 0 +
+      (diagonal n (fun p l => h O (S p) l) + diagonal n (fun i q => diagonal q (fun j l => h (S i) j l))) =
+      h O O (S n) + diagonal n (fun p l => h O (S p) l) +
+      diagonal n (fun i q => diagonal q (fun j l => h (S i) j l))).
+    ring.
+Qed.
+
+Local Lemma row_diagonal K x i s n f :
+  row K x i s (fun a => diagonal n (fun j l => f a j l)) =
+  diagonal n (fun j l => row K x i s (fun a => f a j l)).
+Proof.
+  assert (sums : forall entries (h : dc_basis K -> nat -> Z),
+    row K x i s (fun a => sum_z entries (h a)) =
+    sum_z entries (fun j => row K x i s (fun a => h a j))).
+  { unfold row, sum_z. induction entries as [|j js IH]; intros h; cbn [fold_right].
+    - apply evaluate_zero.
+    - now rewrite evaluate_sum, IH. }
+  unfold diagonal. apply sums.
+Qed.
+
+Local Lemma tensor_side_add i j s : tensor_side (i+j) s = tensor_side j (tensor_side i s).
+Proof.
+  unfold tensor_side. rewrite Nat.odd_add.
+  now destruct (Nat.odd i), (Nat.odd j), s.
+Qed.
+
+Theorem tensor_table_associative_rows K L M x y z k s f :
+  row (tensor_complex (tensor_complex K L) M)
+    (tensor_table (tensor_complex K L) M (tensor_table K L x y) z) k s
+    (fun p => f (let '((a,b),c) := p in (a,(b,c)))) =
+  row (tensor_complex K (tensor_complex L M))
+    (tensor_table K (tensor_complex L M) x (tensor_table L M y z)) k s f.
+Proof.
+  rewrite !tensor_table_value.
+  transitivity (diagonal k (fun p l => diagonal p (fun i j =>
+    row K x i s (fun a => row L y j (tensor_side i s) (fun b =>
+      row M z l (tensor_side j (tensor_side i s)) (fun c => f (a,(b,c)))))))).
+  - apply diagonal_agree. intros p l _. rewrite tensor_table_value.
+    apply diagonal_agree. intros i j total. rewrite <- total, tensor_side_add. reflexivity.
+  - rewrite diagonal_assoc. apply diagonal_agree. intros i q _.
+    transitivity (row K x i s (fun a => diagonal q (fun j l =>
+      row L y j (tensor_side i s) (fun b =>
+        row M z l (tensor_side j (tensor_side i s)) (fun c => f (a,(b,c))))))).
+    + symmetry. apply row_diagonal.
+    + unfold row at 1 4. apply eval_pos_agree. intros a _.
+      symmetry. apply tensor_table_value.
+Qed.

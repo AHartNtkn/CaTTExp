@@ -66,8 +66,12 @@ FreeStructure/ComplexOrder.v
 FreeStructure/DeclarationOrder.v
 FreeStructure/GlobeComplex.v
 FreeStructure/Nu.v
+FreeStructure/BasisTransport.v
 FreeStructure/BasisAtoms.v
 FreeStructure/TensorTables.v
+FreeStructure/TensorComposition.v
+FreeStructure/TensorInterchanger.v
+FreeStructure/GlobeInterchanger.v
 FreeStructure/TensorAtoms.v
 FreeStructure/GlobeOrder.v
 FreeStructure/GlobeAtoms.v

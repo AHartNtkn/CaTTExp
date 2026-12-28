@@ -21,7 +21,7 @@ Tests/run.sh slow
 
 `make timing` builds the library in a temporary directory and reports each file’s wall time and slowest command. It fails if the current library exceeds 120 seconds, a file exceeds 10 seconds, a command exceeds 2 seconds, or timing data is missing. Run it on four cores without competing builds. The test suite and independent proof audit are separate.
 
-The larger tests take about 7 minutes and less than 2 GB: 343 tests in four groups, none wrong on 2026-12-28. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
+The separate slow suite passed all 343 cases in four groups at `ee50f8cbd`. It took 13 minutes 22 seconds on the shared four-core machine, with other verification jobs running concurrently. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
 
 **Before merging a pull request that touches `rocq/`**, run `./premerge.sh` with the branch checked out and committed. It merges current `main` into the branch, runs `check_project.py`, builds, and pushes the branch only if the build passes. If a file of `Kernel/` or `Checker/` has changed, run `Tests/run.sh` too.
 
@@ -45,16 +45,17 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 | `Rules.v` | the judgments, the side conditions, the table, derivability, opaque definitions | §§1–10 |
 | `Notions.v` | defined notions that no rule mentions: instances, `grpd_k`, `trunc n`, pseudo cells, \|W\|, maps of fibrations | §§6–9 |
 
-`rule_tm Σ Γ t` in `Rules.v` gives the premises and the type of the term t. So a term has one rule and at most one type (`Facts/UniqueTypes.v`). `derivable` is the least relation closed under the table. Side conditions are premises of their own and are statements, not programs. No rule has a premise about its own conclusion.
+`rule_tm Σ Γ t` in `Rules.v` gives the premises and the type of the term t. So a term has one rule and at most one type (`Facts/UniqueTypes.v`). `derivable` is the least relation closed under the table. Side conditions have their own premises. The (eqv) row still needs review against Def 4 because it asks for formation of its result type.
 
-`Checker/` decides the side conditions and runs the table. It is **not proved correct**, and no file of `Kernel/` uses it. It exists for the tests.
+`Checker/` implements the tests’ side-condition checks and runs the table with bounded fuel. No file of `Kernel/` uses it. **Checker correctness and completeness remain open.**
 
-`Tests/` runs the checker as an OCaml program. The tests cover every former, all kinds of entries of signatures, the components of the identity morphism and of the lift for each of a list of signatures, and side conditions that must fail. `Tests/replay.ml` runs the table on items that the native checker exports, see [checker/README.md](../checker/README.md), "The second check". A test says that one instance is well typed. That every accepted signature has well-typed rules is a theorem to be proved, not something the tests show.
+`Tests/` runs the checker as an OCaml program. The tests cover every former, all kinds of entries of signatures, the components of the identity morphism and of the lift for each of a list of signatures, and side conditions that must fail. `Tests/replay.ml` runs the table on items that the native checker exports, see [checker/README.md](../checker/README.md), "The second check". Each test compares a checker verdict with its expected outcome. Theorem 6 requires a separate proof of rule typing for every permitted signature.
 
 ## Other files
 
-- `FreeStructure/` has theorems about the strict ω-categories of globular pasting contexts: the complex of a context, chains, tensors, values of terms, and duality. They are about CaTT without equations between objects, in a syntax of their own (`FreeStructure/Syntax.v`), which still has marks. They are kept because the decision of SC needs these facts (Thms 8–11 of the list). They are not part of the kernel, and nothing in `Kernel/` uses them.
-- `Facts/` has single results: uniqueness of types, the counit of an adjunction in a strict 2-category (`CounitUnique.v`), and a fact about signatures split into two sorts, read in sets (`SplitFirstSets.v`).
+- `FreeStructure/DirectedComplex.v` and `FreeStructure/Nu.v` construct directed complexes, ordered tensors and ν. `GlobeComplex.v` and `PlanarPieces.v` use the kernel’s globes and planar trees. Connecting these constructions to the coherence condition remains open. Earlier files use a separate syntax with marks (`FreeStructure/Syntax.v`). Part I requires transferring the useful results and retiring that syntax.
+- `Facts/` contains the substitution laws, the relation between relative arguments and substitutions, support of coherence values after contraction, and uniqueness of types. It also contains earlier results on adjunctions and signatures in sets.
+- `Soundness/Shapes.v` defines the indexing category for Part C.1. A map keeps coordinates of each kind in order and can insert fixed ends. It factors uniquely as a projection followed by an end face. The semantic model and interpretation remain open.
 
 ## Earlier code
 

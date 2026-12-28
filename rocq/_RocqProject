@@ -76,3 +76,4 @@ FreeStructure/Syntax.v
 FreeStructure/TypingWith.v
 FreeStructure/Weakening.v
 Facts/UniqueTypes.v
+Soundness/Shapes.v

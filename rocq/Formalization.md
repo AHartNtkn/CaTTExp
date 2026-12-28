@@ -56,6 +56,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 14 | Open · simultaneous coverage of 1–13 |
 | 15 | Open · duality |
 | 16 | Open · mirror |
+| C.1 | `Soundness/Shapes.v` · `Shape`, `ShapeMap`, `shape_maps_generated`, `shape_factorization_unique` give the diagram shapes, generation by elementary maps and the projection–face factorization. |
 | S1–S13 | Open · all intermediate claims at every shape, Part C.5 |
 | S, S′, S″ | Open · soundness, consequences and adequacy. The model interface is also open. |
 | K, K′ | Open · canonicity and conservativity |
@@ -74,3 +75,11 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 29 | Open · full image |
 | 30 | Open · equivalences on cubes and cells |
 | 31 | Open · products of arbitrary finite arity |
+
+## Open checker discrepancy for Theorem 12
+
+At `ee50f8cbd`, take `P = Sg First []` and `C = cell Eq 0 star (var 0) (var 0)`. The result of `run [] 4 [] (j_natural [] P C)` is `fine`, although the kernel cannot derive that judgment. The reviewer checked both results in Rocq.
+
+The checker treats both endpoints as fixed. The kernel's `r_natural` requires the judgments in `families_ok` for the witnessing family data. Here the family would have to supply `var 0` as its total object in the empty context. The variable rule cannot type that object. Both the Rocq checker and the extracted test runner currently skip the family premises. The counterexample concerns a standalone judgment. The rules for (con) and (con-β) separately check the displayed type.
+
+A repair needs to account for the witnesses that the syntax of a total object leaves implicit. In particular, finding matching endpoints does not recover the lift data of a family. A proof of completeness must explain why the checker can find adequate witnesses whenever the kernel admits them.

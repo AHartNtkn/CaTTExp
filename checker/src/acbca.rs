@@ -1346,6 +1346,27 @@ impl Checker {
                                                 let (ea, ka, eb, kb) = (fba[fba.len() - 7], fba[fba.len() - 6], fba[fba.len() - 3], fba[fba.len() - 2]);
                                                 let mut ex: Vec<(&str, TmId)> = vec![("!ea", ea), ("!eb", eb), ("!ka", ka), ("!kb", kb), ("!Ya", ya), ("!Yb", yb)];
                                                 if std::env::var("KFIN_CELL").is_ok() { ex.push(("!cell", sgm.cell)); }
+                                                let mut objn: Vec<(String, TmId)> = vec![];
+                                                if std::env::var("K5OBJ").is_ok() {
+                                                    for x in ex14.iter().take(4) { ex.push(*x); }
+                                                    if std::env::var("K5OBJ2").is_ok() {
+                                                        let kk0 = ex14[0].1;
+                                                        let mut st = vec![x5, r5]; let mut seen = std::collections::HashSet::new();
+                                                        let mut found: Vec<TmId> = vec![];
+                                                        while let Some(t) = st.pop() {
+                                                            if !seen.insert(t) { continue; }
+                                                            if let Ok(ty) = self.infer(t) {
+                                                                if matches!(self.st.tyd(ty), Ty::Star) && t != kk0 && !matches!(self.st.tmd(t), Tm::Var(_)) && !self.pp(t).starts_with("lst(") && !found.contains(&t) { found.push(t); }
+                                                                let mut ws = vec![]; self.tms_in_ty_pub(ty, &mut ws); st.extend(ws);
+                                                            }
+                                                            match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                        }
+                                                        eprintln!("KT: carriers: {}", found.iter().map(|x| self.pp(*x)).collect::<Vec<_>>().join(", "));
+                                                        let xo = std::env::var("K5OBJX").unwrap_or_default();
+                                                        for (i, x) in found.iter().enumerate() { if !xo.is_empty() && self.pp(*x).contains(xo.as_str()) { continue; } objn.push((format!("K{}", i + 10), *x)); }
+                                                    }
+                                                }
+                                                for (nm, x) in &objn { ex.push((nm.as_str(), *x)); }
                                                 if std::env::var("K5MID").is_ok() { ex.push(("!MID", mid)); ex.push(("!KMB", kgbf)); ex.push(("!KGB", kgbg)); }
                                                 let mut fx3s: Vec<(String, TmId)> = vec![];
                                                 if std::env::var("K5X3").is_ok() {

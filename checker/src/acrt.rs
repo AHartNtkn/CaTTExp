@@ -2722,7 +2722,7 @@ impl Checker {
                 let ty = self.infer(t)?; let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); stack.extend(ws);
                 // a coherence atom that is not forced is still looked into
                 let free = extra.iter().any(|x| x.1 == t && !x.0.starts_with('!') && !x.0.starts_with('+'));
-                if free && std::env::var("KGEN_OLD").is_err() { if let Tm::Coh(_, a) = self.st.tmd(t).clone() { stack.extend(a); } }
+                if free { if let Tm::Coh(_, a) = self.st.tmd(t).clone() { stack.extend(a); } }
                 continue;
             }
             let ty = self.infer(t)?;
@@ -2746,7 +2746,7 @@ impl Checker {
                             if ex.contains(&w) { hit = true; break; }
                             if let Tm::Coh(_, a) | Tm::MM(_, a) | Tm::Sg(_, _, a) = self.st.tmd(w).clone() { st2.extend(a); }
                         }
-                        if !hit || std::env::var("KGEN_OLD").is_ok() { continue; }
+                        if !hit { continue; }
                     }
                     if !found.contains(&t) { found.push(t); }
                     let mut ws = vec![];
@@ -2756,7 +2756,7 @@ impl Checker {
             }
         }
         if std::env::var("KGEN_FOUND").is_ok() { for (i, &t) in found.iter().enumerate() { let ty = self.infer(t)?; eprintln!("GEN found a{} = {} : {}", i, self.pp(t).chars().take(250).collect::<String>(), self.pp_ty(ty).chars().take(200).collect::<String>()); } }
-        let plusnat = std::env::var("KGEN_PLUSNAT").is_ok();
+        let plusnat = false;
         let mut names: Vec<String> = (0..found.len()).map(|i| format!("a{}", i)).collect();
         if plusnat {
             for (i, &t) in found.iter().enumerate() {
@@ -3663,7 +3663,7 @@ impl Checker {
             }
             atoms.retain(|x| occ.contains(&x.1));
         }
-        if std::env::var("KJ_IVL").is_ok() {
+        {
             let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
             atoms.extend([("K", u), ("z0", ups[0]), ("z1", ups[1]), ("zi", ups[2])]);
         }
@@ -3671,7 +3671,7 @@ impl Checker {
         // the other arrunits' Ak at the lift's κ's, in solved form
         let mut snames: Vec<String> = vec![];
         let mut satoms: Vec<TmId> = vec![];
-        if std::env::var("KJ_SOLVE").is_ok() {
+        {
             let mut st = vec![lb, rb];
             let mut seen = std::collections::HashSet::new();
             let mut aks: Vec<TmId> = vec![];
@@ -3681,7 +3681,7 @@ impl Checker {
                     if a.len() > 3 && a[3] != lift {
                         if let Ok((_, l, _)) = self.eq_ends(t) {
                             if let Ok((ws_, k)) = self.etr_parts(l) {
-                                let ok = ((k == kl0 || k == kl1) && self.esym_arg_pub(ws_).is_ok()) || (k == kli && std::env::var("KJ_SOLVE_AI").is_ok());
+                                let ok = ((k == kl0 || k == kl1) && self.esym_arg_pub(ws_).is_ok()) || (k == kli);
                                 if ok && !aks.contains(&t) { aks.push(t); }
                             }
                         }
@@ -3695,7 +3695,7 @@ impl Checker {
                 snames.push(format!("!AKT{}", i)); satoms.push(stt);
             }
             if std::env::var("KJ_DBG").is_ok() { eprintln!("J: {} Ak's solved", aks.len()); }
-            if std::env::var("KJ_SOLVE_MV").is_ok() {
+            {
                 let mut st = vec![lb, rb];
                 let mut seen = std::collections::HashSet::new();
                 let mut mvs: Vec<TmId> = vec![];
@@ -3708,7 +3708,7 @@ impl Checker {
                             let rn = hn(self, r);
                             let ln = hn(self, l);
                             let mlast = match self.st.tmd(r) { Tm::Coh(_, a) => a.last().copied(), _ => None };
-                            let forced = std::env::var("KJ_MVSKIP").is_ok() && mlast == Some(rr);
+                            let forced = false && mlast == Some(rr);
                             if rn.as_deref() == Some("mv") && ln.as_deref() != Some("mv") && !forced && !mvs.contains(&t) { mvs.push(t); }
                             if rn.as_deref() == Some("mv2") && ln.as_deref() != Some("mv2") && !mv2s.contains(&t) { mv2s.push(t); }
                         }
@@ -3721,11 +3721,7 @@ impl Checker {
                     snames.push(format!("!MVT{}", i)); satoms.push(stt);
                 }
                 for (i, t) in mv2s.iter().enumerate() {
-                    if std::env::var("KJ_MV2_SOLVE").is_ok() {
-                        let (sx, stt) = self.rt_mv2s(*t).map_err(|e| format!("[J mv2 solve] {}", e))?;
-                        snames.push(format!("!MV2S{}", i)); satoms.push(sx);
-                        snames.push(format!("!MV2T{}", i)); satoms.push(stt);
-                    } else {
+                    {
                         // the moved 2-cell itself is abstracted (forced):
                         // the ≡ into it then contracts it
                         let (_, _, r) = self.eq_ends(*t)?;
@@ -3738,7 +3734,7 @@ impl Checker {
         for (i, t) in satoms.iter().enumerate() { atoms.push((snames[i].as_str(), *t)); }
         let mut vnames: Vec<String> = vec![];
         let mut vatoms: Vec<TmId> = vec![];
-        if std::env::var("KJ_PQR").is_ok() {
+        {
             atoms.extend([("!p", p), ("!q", q), ("!r", rr)]);
             // the original variables whose types mention p, q or r are
             // renamed, so that their types are abstracted too
@@ -3751,7 +3747,7 @@ impl Checker {
                     let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws);
                     let mut sub = vec![]; let mut st2 = ws.clone(); let mut sn2 = std::collections::HashSet::new();
                     while let Some(x) = st2.pop() { if !sn2.insert(x) { continue; } sub.push(x); match self.st.tmd(x).clone() { Tm::Coh(_, a) | Tm::Sg(_, _, a) | Tm::MM(_, a) => st2.extend(a), _ => {} } }
-                    let skip = std::env::var("KJ_NORN").map(|x| x.split(',').any(|y| y == self.st.vars[v as usize].name)).unwrap_or(false);
+                    let skip = Ok::<String, std::env::VarError>(String::from("mf")).map(|x| x.split(',').any(|y| y == self.st.vars[v as usize].name)).unwrap_or(false);
                     if !skip && sub.iter().any(|x| *x == p || *x == q || *x == rr) && !vatoms.contains(&t) {
                         vnames.push(format!("%{}", self.st.vars[v as usize].name)); vatoms.push(t);
                     }
@@ -4292,14 +4288,7 @@ impl Checker {
             let ds = self.esym1(de)?;
             rs.push(self.etr_any(ce, ds)?);
         }
-        if std::env::var("KFKX_H").is_ok() {
-            for e in 0..2 {
-                match self.rt_gen_k(None, wz[e], rs[e], &atr) {
-                    Ok(h) => { let t = self.infer(h)?; eprintln!("F_kx: H{} ok ({})", e, self.pp_ty(t).len()); }
-                    Err(x) => eprintln!("F_kx: H{} failed: {}", e, x.chars().take(1500).collect::<String>()),
-                }
-            }
-        }
+        {}
         let gl = self.mv(s, wz[0], wz[1])?;
         let gr = self.mv(s, rs[0], rs[1])?;
         let x1 = self.rt_gen_k(Some(&format!("fkx_g{}", n)), gl, gr, &atr).map_err(|x| format!("[F_kx G] {}", x))?;

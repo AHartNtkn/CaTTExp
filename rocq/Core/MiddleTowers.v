@@ -70,6 +70,92 @@ Proof. destruct B as [|[] t u [|g]|]; cbn; try discriminate; reflexivity. Qed.
 Lemma wbase_hom : wbase view_ hom_n = Some io_n.
 Proof. exact node_hom. Qed.
 
+Lemma flat_map_nil {A B} (f : A -> list B) l : (forall x, In x l -> f x = []) -> flat_map f l = [].
+Proof. induction l as [|a l IH]; intros h; [reflexivity|]. cbn. rewrite (h a (or_introl eq_refl)), IH; auto. intros x i. apply h. now right. Qed.
+
+Lemma list_eqb_refl l : list_eqb l l = true.
+Proof. induction l as [|a l IH]; [reflexivity|]. cbn. now rewrite Nat.eqb_refl, IH. Qed.
+Lemma io_eqb_refl io : io_eqb io io = true.
+Proof. unfold io_eqb. now rewrite list_eqb_refl, Nat.eqb_refl. Qed.
+Lemma flat_map_ext_in2 {A B} (f g : A -> list B) l : (forall x, In x l -> f x = g x) -> flat_map f l = flat_map g l.
+Proof. induction l as [|a l IH]; intros h; [reflexivity|]. cbn. rewrite (h a (or_introl eq_refl)), IH; auto. intros x i. apply h. now right. Qed.
+Lemma count_seq x a m : count x (seq a m) <= 1.
+Proof.
+  revert a. induction m as [|m IH]; intros a; cbn [seq count]; [lia|]. destruct (Nat.eqb_spec x a); [|apply IH].
+  subst. enough (h : forall b, S a <= b -> count a (seq b m) = 0) by (rewrite (h (S a)); lia). clear IH. induction m as [|m IH]; intros b l; [reflexivity|].
+  cbn. destruct (Nat.eqb_spec a b); [lia|]. apply IH. lia.
+Qed.
+Lemma mem_seq x a m : mem x (seq a m) = (Nat.leb a x && Nat.ltb x (a + m)).
+Proof.
+  unfold mem. revert a. induction m as [|m IH]; intros a; cbn [seq existsb].
+  - destruct (Nat.leb_spec a x), (Nat.ltb_spec x (a + 0)); cbn; lia || reflexivity.
+  - rewrite IH. destruct (Nat.eqb_spec x a), (Nat.leb_spec a x), (Nat.leb_spec (S a) x), (Nat.ltb_spec x (a + S m)), (Nat.ltb_spec x (S a + m)); cbn; try reflexivity; lia.
+Qed.
+(* A context whose tree is one node of type io_n over the objects 0, …, n *)
+Section OneNode.
+Variables (G0 : Ctx K) (d : list nat).
+Hypothesis objs0 : objs G0 = seq 0 (S n).
+Hypothesis nodes0 : nodes view_ G0 d = [(S n, io_n)].
+Lemma one_grow_leaf f x : x < n -> grow view_ G0 d (S f) x = Some Lf.
+Proof. intros l. cbn [grow]. unfold producer. rewrite nodes0. unfold io_n. cbn [find]. replace (Nat.eqb x n) with false by (symmetry; apply Nat.eqb_neq; lia). reflexivity. Qed.
+Lemma one_leaves_leaf f x : x < n -> leaves_of view_ G0 d (S f) x = [x].
+Proof. intros l. cbn [leaves_of]. unfold producer. rewrite nodes0. unfold io_n. cbn [find]. replace (Nat.eqb x n) with false by (symmetry; apply Nat.eqb_neq; lia). reflexivity. Qed.
+Lemma one_producer : producer view_ G0 d n = Some (S n, (seq 0 n, n)).
+Proof. unfold producer. rewrite nodes0. unfold io_n. cbn [find]. now rewrite Nat.eqb_refl. Qed.
+Lemma one_grow_root : grow view_ G0 d 2 n = Some (Nd (S n) (repeat Lf n)).
+Proof.
+  change (grow view_ G0 d 2 n) with (match producer view_ G0 d n with None => Some Lf | Some (m, (xs, _)) => option_map (Nd m) (all_some (map (grow view_ G0 d 1) xs)) end).
+  rewrite one_producer. rewrite (map_ext_in _ (fun _ => Some Lf)) by (intros x h; apply in_seq in h; apply one_grow_leaf; lia).
+  replace (all_some (map (fun _ => Some Lf) (seq 0 n))) with (Some (repeat Lf n)); [reflexivity|]. generalize 0. clear. induction n as [|m IH]; intros a; [reflexivity|]. cbn. now rewrite <- IH.
+Qed.
+Lemma one_leaves_root : leaves_of view_ G0 d 2 n = seq 0 n.
+Proof.
+  change (leaves_of view_ G0 d 2 n) with (match producer view_ G0 d n with None => [n] | Some (_, (xs, _)) => flat_map (leaves_of view_ G0 d 1) xs end).
+  rewrite one_producer. rewrite (flat_map_ext_in2 _ (fun x => [x])) by (intros x h; apply in_seq in h; apply one_leaves_leaf; lia).
+  generalize (seq 0 n); intros l; induction l; cbn; congruence.
+Qed.
+Lemma one_total : total view_ G0 d = Some (Nd (S n) (repeat Lf n), seq 0 n, n).
+Proof.
+  unfold total, linear, all_inputs, all_outputs. rewrite objs0, nodes0. unfold io_n. cbn [flat_map map app length]. rewrite app_nil_r.
+  rewrite (proj2 (forallb_forall _ _)).
+  2:{ intros x _. apply andb_true_iff. split; apply Nat.leb_le; [apply count_seq|cbn [count]; destruct (Nat.eqb x n); cbn; lia]. }
+  cbn [negb]. rewrite seq_S, filter_app, filter_none.
+  2:{ intros x h. apply in_seq in h. rewrite mem_seq. destruct (Nat.leb_spec 0 x), (Nat.ltb_spec x (0 + n)); cbn; lia || reflexivity. }
+  cbn [filter app]. rewrite mem_seq. change (0 + n) with n. rewrite (proj2 (Nat.ltb_ge n n)) by lia. rewrite andb_false_r. cbn [negb].
+  rewrite one_grow_root, one_leaves_root.
+  cbn [tr_nodes length]. replace (flat_map tr_nodes (repeat Lf n)) with (@nil nat) by (clear; induction n; cbn; congruence). cbn [length Nat.eqb andb].
+  rewrite <- seq_S. rewrite (proj2 (forallb_forall _ _)); [reflexivity|]. intros x h. apply in_seq in h. rewrite mem_seq. unfold mem. cbn [existsb].
+  destruct (Nat.leb_spec 0 x), (Nat.ltb_spec x (0 + n)), (Nat.eqb_spec x n); cbn; try reflexivity; lia.
+Qed.
+End OneNode.
+(* The context of one node: the objects 0, …, n and a map from 0, …, n - 1 to n *)
+Local Abbreviation G1 := (vctx [hom_n]).
+Lemma G1_objs : objs G1 = seq 0 (S n).
+Proof.
+  unfold objs, PlanarTree.Generic.es. rewrite vctx_entries. cbn [length seq combine]. rewrite filter_app, map_app.
+  rewrite filter_all by (intros [i B] h; apply in_map_iff in h as (j & e & _); now injection e as _ <-).
+  rewrite map_map, map_id. unfold hom_n, mm_hom. cbn [filter map]. apply app_nil_r.
+Qed.
+Lemma G1_all_nodes : all_nodes view_ G1 = [(S n, io_n)].
+Proof.
+  unfold all_nodes, PlanarTree.Generic.es. rewrite vctx_entries, flat_map_app.
+  rewrite flat_map_nil by (intros [i B] h; apply in_map_iff in h as (j & e & _); now injection e as _ <-).
+  cbn [length seq combine flat_map app]. now rewrite node_hom.
+Qed.
+Lemma G1_nodes : nodes view_ G1 [] = [(S n, io_n)].
+Proof. unfold nodes. rewrite G1_all_nodes. reflexivity. Qed.
+Lemma G1_trees : only_trees view_ G1 = true.
+Proof.
+  unfold only_trees. rewrite G1_objs, G1_all_nodes. unfold PlanarTree.Generic.es. rewrite vctx_entries.
+  cbn [length combine seq]. rewrite length_app, length_map, length_seq. cbn [length]. rewrite length_seq. apply Nat.eqb_refl.
+Qed.
+(* The operation case at the node itself: the identity of a map is its own tree *)
+Lemma op_one : op_case view_ G1 hom_n = true.
+Proof.
+  unfold op_case. rewrite G1_trees, node_hom, (one_total G1 [] G1_objs G1_nodes). unfold io_n. cbn [andb].
+  now rewrite list_eqb_refl, Nat.eqb_refl.
+Qed.
+
 (* The disk of a tower: two nodes and then cells *)
 Definition cell_n (B : Ty K) := wcell B = true /\ wbase view_ B = Some io_n.
 Variable cs : list (Ty K).
@@ -87,8 +173,6 @@ Proof.
   rewrite map_map, map_id. cbn [filter]. unfold hom_n, mm_hom.
   rewrite filter_none; [cbn [map]; apply app_nil_r|]. intros [i B] h. destruct (in_rest i B h) as [c _]. now destruct B.
 Qed.
-Lemma flat_map_nil {A B} (f : A -> list B) l : (forall x, In x l -> f x = []) -> flat_map f l = [].
-Proof. induction l as [|a l IH]; intros h; [reflexivity|]. cbn. rewrite (h a (or_introl eq_refl)), IH; auto. intros x i. apply h. now right. Qed.
 Lemma G_nodes : all_nodes view_ G = [(S n, io_n); (S (S n), io_n)].
 Proof.
   unfold all_nodes, PlanarTree.Generic.es. rewrite G_entries, flat_map_app.
@@ -110,57 +194,10 @@ Lemma vout_2 : vout view_ G (S (S n)) = Some n.
 Proof. unfold vout. rewrite lookup_G. destruct (Nat.ltb_spec (S (S n)) (S n)); [lia|]. replace (S (S n) - S n) with 1 by lia. apply out_hom. Qed.
 Lemma rep_n : rep_of view_ G n = Some (S n, io_n).
 Proof. unfold rep_of. rewrite G_nodes. cbn. now rewrite Nat.eqb_refl. Qed.
-Lemma list_eqb_refl l : list_eqb l l = true.
-Proof. induction l as [|a l IH]; [reflexivity|]. cbn. now rewrite Nat.eqb_refl, IH. Qed.
-Lemma io_eqb_refl io : io_eqb io io = true.
-Proof. unfold io_eqb. now rewrite list_eqb_refl, Nat.eqb_refl. Qed.
-Lemma flat_map_ext_in2 {A B} (f g : A -> list B) l : (forall x, In x l -> f x = g x) -> flat_map f l = flat_map g l.
-Proof. induction l as [|a l IH]; intros h; [reflexivity|]. cbn. rewrite (h a (or_introl eq_refl)), IH; auto. intros x i. apply h. now right. Qed.
-Lemma count_seq x a m : count x (seq a m) <= 1.
-Proof.
-  revert a. induction m as [|m IH]; intros a; cbn [seq count]; [lia|]. destruct (Nat.eqb_spec x a); [|apply IH].
-  subst. enough (h : forall b, S a <= b -> count a (seq b m) = 0) by (rewrite (h (S a)); lia). clear IH. induction m as [|m IH]; intros b l; [reflexivity|].
-  cbn. destruct (Nat.eqb_spec a b); [lia|]. apply IH. lia.
-Qed.
-Lemma mem_seq x a m : mem x (seq a m) = (Nat.leb a x && Nat.ltb x (a + m)).
-Proof.
-  unfold mem. revert a. induction m as [|m IH]; intros a; cbn [seq existsb].
-  - destruct (Nat.leb_spec a x), (Nat.ltb_spec x (a + 0)); cbn; lia || reflexivity.
-  - rewrite IH. destruct (Nat.eqb_spec x a), (Nat.leb_spec a x), (Nat.leb_spec (S a) x), (Nat.ltb_spec x (a + S m)), (Nat.ltb_spec x (S a + m)); cbn; try reflexivity; lia.
-Qed.
 Lemma tree_nodes : nodes view_ G [S (S n)] = [(S n, io_n)].
 Proof. unfold nodes, mem. rewrite G_nodes. cbn [filter existsb]. rewrite Nat.eqb_refl. replace (Nat.eqb (S n) (S (S n))) with false by (symmetry; apply Nat.eqb_neq; lia). reflexivity. Qed.
-Lemma grow_leaf f x : x < n -> grow view_ G [S (S n)] (S f) x = Some Lf.
-Proof. intros l. cbn [grow]. unfold producer. rewrite tree_nodes. unfold io_n. cbn [find]. replace (Nat.eqb x n) with false by (symmetry; apply Nat.eqb_neq; lia). reflexivity. Qed.
-Lemma leaves_leaf f x : x < n -> leaves_of view_ G [S (S n)] (S f) x = [x].
-Proof. intros l. cbn [leaves_of]. unfold producer. rewrite tree_nodes. unfold io_n. cbn [find]. replace (Nat.eqb x n) with false by (symmetry; apply Nat.eqb_neq; lia). reflexivity. Qed.
-Lemma producer_n : producer view_ G [S (S n)] n = Some (S n, (seq 0 n, n)).
-Proof. unfold producer. rewrite tree_nodes. unfold io_n. cbn [find]. now rewrite Nat.eqb_refl. Qed.
-Lemma grow_root : grow view_ G [S (S n)] 2 n = Some (Nd (S n) (repeat Lf n)).
-Proof.
-  change (grow view_ G [S (S n)] 2 n) with (match producer view_ G [S (S n)] n with None => Some Lf | Some (m, (xs, _)) => option_map (Nd m) (all_some (map (grow view_ G [S (S n)] 1) xs)) end).
-  rewrite producer_n. rewrite (map_ext_in _ (fun _ => Some Lf)) by (intros x h; apply in_seq in h; apply grow_leaf; lia).
-  replace (all_some (map (fun _ => Some Lf) (seq 0 n))) with (Some (repeat Lf n)); [reflexivity|]. generalize 0. clear. induction n as [|m IH]; intros a; [reflexivity|]. cbn. now rewrite <- IH.
-Qed.
-Lemma leaves_root : leaves_of view_ G [S (S n)] 2 n = seq 0 n.
-Proof.
-  change (leaves_of view_ G [S (S n)] 2 n) with (match producer view_ G [S (S n)] n with None => [n] | Some (_, (xs, _)) => flat_map (leaves_of view_ G [S (S n)] 1) xs end).
-  rewrite producer_n. rewrite (flat_map_ext_in2 _ (fun x => [x])) by (intros x h; apply in_seq in h; apply leaves_leaf; lia).
-  generalize (seq 0 n); intros l; induction l; cbn; congruence.
-Qed.
 Lemma G_total : total view_ G [S (S n)] = Some (Nd (S n) (repeat Lf n), seq 0 n, n).
-Proof.
-  unfold total, linear, all_inputs, all_outputs. rewrite G_objs, tree_nodes. unfold io_n. cbn [flat_map map app length]. rewrite app_nil_r.
-  rewrite (proj2 (forallb_forall _ _)).
-  2:{ intros x _. apply andb_true_iff. split; apply Nat.leb_le; [apply count_seq|cbn [count]; destruct (Nat.eqb x n); cbn; lia]. }
-  cbn [negb]. rewrite seq_S, filter_app, filter_none.
-  2:{ intros x h. apply in_seq in h. rewrite mem_seq. destruct (Nat.leb_spec 0 x), (Nat.ltb_spec x (0 + n)); cbn; lia || reflexivity. }
-  cbn [filter app]. rewrite mem_seq. change (0 + n) with n. rewrite (proj2 (Nat.ltb_ge n n)) by lia. rewrite andb_false_r. cbn [negb].
-  rewrite grow_root, leaves_root.
-  cbn [tr_nodes length]. replace (flat_map tr_nodes (repeat Lf n)) with (@nil nat) by (clear; induction n; cbn; congruence). cbn [length Nat.eqb andb].
-  rewrite <- seq_S. rewrite (proj2 (forallb_forall _ _)); [reflexivity|]. intros x h. apply in_seq in h. rewrite mem_seq. unfold mem. cbn [existsb].
-  destruct (Nat.leb_spec 0 x), (Nat.ltb_spec x (0 + n)), (Nat.eqb_spec x n); cbn; try reflexivity; lia.
-Qed.
+Proof. exact (one_total G [S (S n)] G_objs tree_nodes). Qed.
 Lemma firsts_nn : firsts [n; n] [] = [n].
 Proof. cbn. unfold mem. cbn. now rewrite Nat.eqb_refl. Qed.
 Lemma G_parts : exists rep, wparts_of view_ G = Some {| w_tree := Nd (S n) (repeat Lf n); w_leaves := seq 0 n; w_root := n; w_rep := rep; w_outs := [n] |}.

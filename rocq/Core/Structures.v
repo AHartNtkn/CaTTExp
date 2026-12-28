@@ -1633,20 +1633,14 @@ Definition place (E : Ctx K) (G : Ctx K) (g : Sub K) (s : Sub K) : Sub K :=
   let m := len E - sub_len g in let v := extend_sub g (len G) m in
   fold_left (fun r j => sub_extend r (subst_tm (sub_lookup s j) v)) (seq (len E) (sub_len s - len E)) (ids (len G + m)).
 (* The target of C is covariant in B: the bottom source is over Γ, σ, and the bottom target
-   is over Γ, σ, or it is a carrier of τ and C is a type of maps or of cells between maps. The frame has p entries, in the place of the first r of E. *)
+   is a carrier of τ or over Γ, σ. The frame has p entries, in the place of the first r of E.
+   An equivalence S ≡ T of objects has no bottom: h : A → B carries maps S → A to maps S → B, but no S ≡ A to
+   S ≡ B. With C := (A ≡ B), (nat) would make every map an equivalence (S147). *)
 Fixpoint bottom_of (A : Ty K) : option (Tm K * Tm K) :=
   match A with
-  | arr star s t | eqv star s t => Some (s, t)
+  | arr star s t => Some (s, t)
   | arr B _ _ | eqv B _ _ => bottom_of B
   | _ => None
-  end.
-(* The bottom of A is a map, and not an equivalence of objects. A morphism h : A → B carries maps S → A to maps S → B, but no
-   equivalence S ≡ A to an equivalence S ≡ B: with C := (A ≡ B), (nat) would make every map an equivalence. *)
-Fixpoint bottom_map (A : Ty K) : bool :=
-  match A with
-  | arr star _ _ => true
-  | arr B _ _ | eqv B _ _ => bottom_map B
-  | _ => false
   end.
 Definition tau_carrier p r q (E : Ctx K) (t : Tm K) : bool :=
   let n := p + (len E - r) in
@@ -1659,10 +1653,10 @@ Definition c_covariant p r q (E : Ctx K) (C : Ty K) : bool :=
   match bottom_of C with
   | Some (s, t) =>
       negb (uses_from n s) &&
-      (negb (uses_from n t) || bottom_map C && (tau_carrier p r q E t ||
+      (negb (uses_from n t) || tau_carrier p r q E t ||
        (* a former of a first or last structure at leaves (carriers of τ, or such formers) in its open
           parameters and terms over Γ (over the frame) in the others *)
-       open_head (oleaf (tau_entry p r q E) (fun a => negb (uses_from p a))) (fun a => negb (uses_from p a)) t))
+       open_head (oleaf (tau_entry p r q E) (fun a => negb (uses_from p a))) (fun a => negb (uses_from p a)) t)
   | None => false
   end.
 

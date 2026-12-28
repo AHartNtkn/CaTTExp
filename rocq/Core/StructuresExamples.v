@@ -432,16 +432,13 @@ Definition Eend := ctx [star; star; arr star (var 1) (over_prod (var 1) (var 0))
 Example open_end_refused : ctx_ok Eend = true /\ rows (n_st (mk_st s_form true 1 1)) (sig Eend) = None.
 Proof. vm_compute. repeat split; reflexivity. Qed.
 
-(* No C whose bottom is an equivalence of objects that ends at τ. With C := (A ≡ B) the row would take refl_A along any
-   h : A → B to A ≡ B, so every map would be an equivalence (S147). Refused as well: S ≡ B with S over Γ, and cells above
-   A ≡ B. Allowed: maps into B, and an equivalence that mentions σ only *)
+(* C is no equivalence of objects, and no cell above one. With C := (A ≡ B) the row would take refl_A along any h : A → B to
+   A ≡ B, so every map would be an equivalence (S147) *)
 Definition nat_at q E C := rows (n_st (mk_st s_nat true q 0)) (d_ctx E [] (d_ty C d_nil)).
 Example equivalence_refused :
   nat_at 0 (ctx [star]) (eqv star (var 0) (var 1)) = None /\
   nat_at 1 (ctx [star; star]) (eqv star (var 0) (var 2)) = None /\
   nat_at 0 (ctx [star]) (eqv (eqv star (var 0) (var 1)) (var 2) (var 2)) = None.
 Proof. vm_compute. repeat split; reflexivity. Qed.
-Example map_allowed :
-  match nat_at 0 (ctx [star]) (arr star (var 0) (var 1)), nat_at 0 (ctx [star]) (eqv star (var 0) (var 0)) with
-  | Some _, Some _ => true | _, _ => false end = true.
+Example map_allowed : match nat_at 0 (ctx [star]) (arr star (var 0) (var 1)) with Some _ => true | None => false end = true.
 Proof. vm_compute. reflexivity. Qed.

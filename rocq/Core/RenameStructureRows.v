@@ -116,11 +116,6 @@ Proof.
   induction C as [|B IH t u [|g]|B IH t u]; try reflexivity.
   all: destruct B; try reflexivity; exact IH.
 Qed.
-Local Lemma bottom_map_relabel C : bottom_map (rty C) = bottom_map C.
-Proof.
-  induction C as [|B IH t u [|g]|B IH t u]; try reflexivity.
-  all: destruct B; try reflexivity; exact IH.
-Qed.
 Local Lemma tau_carrier_relabel p r q E t :
   tau_carrier p r q (rctx E) (rtm t) = tau_carrier p r q E t.
 Proof.
@@ -132,7 +127,7 @@ Proof. destruct t; try reflexivity. cbn [tau_entry relabel_tm]. now rewrite rela
 Lemma c_covariant_relabel p r q E C :
   c_covariant st' same' mm' p r q (rctx E) (rty C) = c_covariant st same mm p r q E C.
 Proof.
-  unfold c_covariant. rewrite relabel_len, bottom_of_relabel, bottom_map_relabel.
+  unfold c_covariant. rewrite relabel_len, bottom_of_relabel.
   destruct (bottom_of C) as [[src tgt]|]; cbn [option_map pair_tm_rename]; [|reflexivity].
   assert (fixed : forall t, negb (uses_from p (rtm t)) = negb (uses_from p t))
     by (intros t; now rewrite (proj1 (used p))).

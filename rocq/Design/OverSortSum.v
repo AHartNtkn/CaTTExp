@@ -30,9 +30,6 @@ Definition sum_c : Tm name := comp sum_F (pull n_st e X p Z a) sum_in X c.
 Definition sum_W := pull n_st e X p sum_F sum_c.
 Definition sum_pW : Tm name := comp sum_W sum_F (p_down n_st e X p sum_F sum_c) sum_S sum_pF.
 End Sum.
-Example pairs_signature : ok_ctx_ pairs_sig && last_signature 9 pairs_sig = true. Proof. vm_cast_no_check (eq_refl true). Qed.
-Example pairs_rows : ok_last s_form 9 9 (sig pairs_sig) && forallb (fun i => ok_last s_gen i 9 (sig pairs_sig)) [10; 11] && forallb (fun i => ok_last s_lift_cell i 9 (sig pairs_sig)) [10; 11] = true.
-Proof. vm_cast_no_check (eq_refl true). Qed.
 Definition V2 := op_ V1 2 (sum_S 2) (sum_W 2) (sum_pW 2).
 (* o_d for any S, W and p_w, over El and these three; and at given ones *)
 Definition Over : Ctx name := op_ (fold_left extend [star; star; arr star (v 10) (v 9)] (fib_ctx n_st n_cell (extend empty star) (v 0))) 0 (v 9) (v 10) (v 11).

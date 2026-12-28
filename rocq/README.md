@@ -9,8 +9,21 @@ Rocq 9.3.1 and its standard library 9.2.0 in `cattexp.opam`:
 cd rocq
 opam install --deps-only .
 rocq makefile -f _RocqProject -o Makefile.rocq
-make -f Makefile.rocq
+make -j4 -f Makefile.rocq
 ```
+
+**What is in the default build.** `_RocqProject` lists the library: definitions, theorems and the lemmas they need.
+Examples, tables of computed cases, refused terms and the axiom audit (`Examples/Assumptions.v`) are listed in
+`_RocqExamples`. No theorem depends on them. Build them after the library, when a rule or a checker that they run has
+changed:
+
+```sh
+rocq makefile -f _RocqExamples -o Makefile.examples
+make -j4 -f Makefile.examples
+```
+
+`python3 check_project.py` checks this split, and that there is no axiom and no unfinished proof. `premerge.sh` runs it.
+An `Example` may stay in a library file only if a proof there uses it.
 
 **Before merging a pull request that touches `rocq/`**, run `./premerge.sh` right before the merge, with the
 branch checked out and committed. Two pull requests that each build alone can break `main` together. The script

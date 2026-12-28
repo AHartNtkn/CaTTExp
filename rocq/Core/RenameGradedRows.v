@@ -110,5 +110,3 @@ Proof.
       ?instantiate_relabel, ?ucx_d_relabel, ?relabel_len, ?relabel_sub_len.
 Qed.
 End Renaming.
-
-Print Assumptions grpd_rows_relabel.

@@ -59,8 +59,3 @@ Qed.
 (* χ(1_g) : L → R, and the map back *)
 Theorem lift_maps : (ok_tm name T D chi_ (hom L_ Ro_) * ok_tm name T D back_ (hom Ro_ L_))%type.
 Proof. split; apply ck_tm; vm_compute; reflexivity. Qed.
-(* Refused: the same c for a φ with φ̄ but without h, with φ̄ in the place of h *)
-Example without_h_refused : ck D (triv_c n_cell (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 7)) (lift_over n_cell (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 4) (v 7) l_) = false.
-Proof. vm_compute. reflexivity. Qed.
-Print Assumptions lift_data.
-Print Assumptions lift_maps.

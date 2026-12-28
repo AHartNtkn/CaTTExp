@@ -14,9 +14,6 @@ From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Cor
 From CaTTExp Require Design.CartesianIdentity Design.AlongIdentity.
 Import ListNotations.
 Local Notation v := (@var name).
-Example fun_signature : ok_ctx_ fun_sig && last_signature 5 fun_sig = true. Proof. vm_cast_no_check (eq_refl true). Qed.
-Example fun_rows : ok_last s_form 5 5 (sig fun_sig) && forallb (fun i => ok_last s_gen i 5 (sig fun_sig) && ok_last s_lift_cell i 5 (sig fun_sig)) [6; 7; 8] = true.
-Proof. vm_cast_no_check (eq_refl true). Qed.
 
 (* 1. *)
 Definition pi_args x : list (Tm name) :=
@@ -45,13 +42,11 @@ Definition g0 : Tm name := comp F0 S0 b0 (v 0) i0.
 Definition G0 := pull n_st (v 1) (v 0) (v 2) F0 g0. Definition a0 := p_down n_st (v 1) (v 0) (v 2) F0 g0.
 Definition W0 := fun_head s_form 5 [v 0; F0; b0; G0; a0]. Definition w0 := fun_head s_gen 6 [v 0; F0; b0; G0; a0].
 Definition Endo := op_ B0 0 S0 W0 w0.
-Example endo_context : ok_ctx_ Endo && star_signature 0 Endo = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 (* C, its row, and the value of the recursion at 1_σ *)
 Definition Vc := value_C 0 B0 W0 S0 w0.
 Definition ix0 : Data name := d_ctx B0 [] (d_ty Vc d_nil).
 Definition N0 := ncx_x 0 B0.
 Definition C1 := subst_ty Vc (one_sub_x 0 B0).
-Example C_accepted : value_covariant 0 B0 Vc = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Definition S1 := get (shat_e 0 B0 (ids 9) (ids 9) (fun k => one (v k)) (one_x 0 B0) S0).
 Definition cl1 := pf (EquationCells.turn n_cell (eqn S0 S0 S1 (one S0) (get (one_cell_e 0 B0 S0)))).
 Definition al : Sub name := subs [W0; S0; w0; S1; cl1].

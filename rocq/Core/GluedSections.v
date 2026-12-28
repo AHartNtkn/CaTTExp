@@ -96,5 +96,3 @@ Proof.
   - rewrite <- c1. exact a'.
   - unfold sect. rewrite <- c2. exact b'.
 Qed.
-
-Print Assumptions glued_section.

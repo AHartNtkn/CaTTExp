@@ -200,4 +200,3 @@ Proof. apply (args_sound MZ (ZM 7) [] MorArgs); [vmc|discriminate]. Qed.
 Definition thT := sub_ (pf fuG) MorArgs.
 Theorem mor_fused : ok_tm name T MZ thT (subst_ty (eq_ty fuG) (list_sub MorArgs)). Proof. exact (Kernel.kernel_subst _ _ _ MZ _ _ _ ZM_ok mor_args fused). Qed.
 Theorem mor_suc : ok_tm name T MZ (sub_ ATZ MorArgs) (subst_ty ATc (list_sub MorArgs)). Proof. exact (Kernel.kernel_subst _ _ _ MZ _ _ _ ZM_ok mor_args fused_suc). Qed.
-Print Assumptions cells_usual. Print Assumptions fused. Print Assumptions fused_suc. Print Assumptions mor_fused. Print Assumptions mor_suc.

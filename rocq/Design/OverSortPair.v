@@ -129,4 +129,3 @@ Proof. exact (fst (instantiate_ok name star_table Dfull 22 sE Gall (fst first_pa
 Lemma full_pair_is (H a b g gX d o o' W h r k k' : Tm name) : instantiate Dfull 22 (subs (map v (seq 0 9) ++ [H; a; b; g; gX; d; o; o'; W; h; r; k; k'])) Gall =
   fold_left extend (map (fun i => nth (13 + i) (types H a b g gX d o o' W h r k k' (v 12) (v 13)) star) (seq 0 3)) Dfull.
 Proof. vm_cast_no_check (eq_refl (fold_left extend (map (fun i => nth (13 + i) (types H a b g gX d o o' W h r k k' (v 12) (v 13)) star) (seq 0 3)) Dfull)). Qed.
-Print Assumptions full_pair_context.

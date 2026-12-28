@@ -309,4 +309,3 @@ Proof.
 Qed.
 End Arguments.
 End Typed.
-Print Assumptions whiskN_typed.

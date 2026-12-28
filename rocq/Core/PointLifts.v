@@ -180,5 +180,3 @@ Theorem point_fuse : ok_tm name T M3 FU (eq_ty (FUe FU)).
 Proof. assert (a : good M5 PF5) by (apply good_sound; vmc). refine (put _ _ _ _ _ _ M5_ok aM5_ok a _). vmc. Qed.
 Theorem point_fuse_at : ok_tm name T M3 FA (FA_ty FU).
 Proof. assert (a : ok_tm name T M5 Pat5 PatT) by (apply ctm_sound; vmc). refine (put _ _ _ _ _ _ M5_ok aM5_ok a _). vmc. Qed.
-
-Print Assumptions point_agree. Print Assumptions point_fuse. Print Assumptions point_fuse_at.

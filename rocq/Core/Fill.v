@@ -53,9 +53,6 @@ Lemma accepted G t A : checks G t A = true -> ok_ctx K T G * ok_tm K T G t A.
 Proof. exact (checks_sound K T 60 G t A). Qed.
 Definition ctx_ok (G : Ctx K) := check_ctx K T (check_premises K T 60) G.
 Definition v5 := map v (seq 0 5).
-Example im_ok : forallb (fun k => checks im_arity (im k (v 0) (v 1) (v 2)) (im_type k))
-  [im_form; im_to; im_eta; im_eta_over; im_join; im_join_over] = true.
-Proof. vm_compute. reflexivity. Qed.
 Example fill_c_ok : checks fill_arity (fill_at fill_c v5) (eqv star (v 0) (v 1)) = true.
 Proof. vm_cast_no_check (eq_refl true). Qed.
 Example fill_d_ok : checks fill_arity (fill_at fill_d v5) (eqv (ob 0 1) (bar_ (v 0) (v 1) (fill_at fill_c v5)) (v 2)) = true.

@@ -173,4 +173,3 @@ Qed.
 Lemma LX_ok : ok_ctx name T (ctx_of LX). Proof. apply closed_sound. vmc. Qed.
 Theorem lift_then_map : ok_tm name T (ctx_of LX) xfuse (eqv (hom (v 9) (plb (v 5) (v 1) (v 6) (v 2) (v 3))) (comp (v 9) P4 (tm xh) (plb (v 5) (v 1) (v 6) (v 2) (v 3)) lxF) lxs).
 Proof. apply ctm_sound. vmc. Qed.
-Print Assumptions base_change_arrow. Print Assumptions lift_then_map.

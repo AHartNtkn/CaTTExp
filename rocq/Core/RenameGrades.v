@@ -143,6 +143,3 @@ Proof.
   now rewrite <- grade_app_ctx_relabel, datum_at_relabel.
 Qed.
 End Renaming.
-
-Print Assumptions datum_relabel.
-Print Assumptions data_ok_relabel.

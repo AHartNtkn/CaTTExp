@@ -152,4 +152,3 @@ End Fill.
 Definition gid0 := fgid (nt oar 15) (nt oar 16) (nt oar 17) (nt oar 18) pw pwt (sub_ cn_t qcn).
 Theorem endo_is_one : ok_tm name T G0 gid0 (eqv (hom gL gL) (v 23) (unit_ star gL)).
 Proof. exact (filled _ _ _ _ o15 o16 o17 o18 _ _ _ endo_cell endo_cell_at cells_over_E). Qed.
-Print Assumptions endo_is_one.

@@ -111,8 +111,6 @@ Proof.
   assert (e : Par d = Brep.take 19 (Glued d)) by (destruct d; vm_compute; reflexivity). rewrite e.
   apply generators_ok; [destruct d; now apply context_of|destruct d; assumption|intros k i [->| ->]; destruct d; vm_compute; reflexivity].
 Qed.
-Example base_signature : forallb (fun d => ok_ctx_ (Base d) && signature n_st n_cell Kernel.bare_same Kernel.multimap true 19 (Base d)) [true; false] = true.
-Proof. vm_cast_no_check (eq_refl true). Qed.
 Example lift_ok : forallb (fun d => holds (Base d) (lift_types d)) [true; false] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma onto_ok : forallb (fun d => remembers star_table [is_sub (Par d) (onto d) (Base d)]) [true; false] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tms_of G l : holds G l = true -> forall t A, In (t, A) l -> inhabited (ok_ctx name star_table G * ok_tm name star_table G t A).
@@ -127,8 +125,6 @@ Proof.
   pose proof (proj1 (forallb_forall _ _) onto_ok d ltac:(destruct d; cbn; auto)) as s. cbv beta in s. apply remembers_sound in s. inversion s as [|? ? p _]; subst. inversion p; subst.
   eapply (tm_subst name star_table); [eassumption|exact (ctx_scope _ _ _ w)|exact h].
 Qed.
-Example lift_r_end : forallb (fun d => match lift_r_ty d with eqv (arrg _ x y _) _ r | eqv (eqv _ x y) _ r => forallb (fun '(a, b) => eqb_tm name Kernel.bare_same a b) [(x, v 20); (y, v 21); (r, v 22)] | _ => false end) [true; false] = true.
-Proof. vm_compute. reflexivity. Qed.
 (* at b0 for e = false and at b1 for e = true *)
 Definition args_at d (e : bool) := let '(i, j, f) := if e then (21, 33, 9) else (20, 28, 1) in subs [new d 20; U' d; v 0; new d 21; bu d i; new d j; end_cell d i; v f; new d (3 + j)].
 Lemma args_ok : forallb (fun d => remembers star_table [is_sub (Par d) (args_at d false) totals; is_sub (Par d) (args_at d true) totals]) [true; false] = true.
@@ -142,4 +138,3 @@ Proof.
   pose proof same_total_ok as g. unfold holds in g. cbn [map] in g. apply remembers_sound in g. inversion g as [|? ? g1 _]; subst. inversion g1 as [| |? ? ? w t|]; subst.
   pose proof (tm_subst name star_table _ _ _ s (ctx_scope _ _ _ w) _ _ t) as r. destruct e; unfold args_at in r; exact r.
 Qed.
-Print Assumptions restrict_ok.

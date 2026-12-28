@@ -104,5 +104,3 @@ Proof.
   - apply (cast_tm _ _ _ _ y3). vm_compute. reflexivity.
   - apply (cast_tm _ _ _ _ y4). vm_compute. reflexivity.
 Qed.
-Print Assumptions every_cell_invertible.
-Print Assumptions groupoid_fibration.

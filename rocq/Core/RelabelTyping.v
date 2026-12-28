@@ -91,5 +91,3 @@ Proof.
   - destruct d; cbn [map]; constructor; eauto.
 Qed.
 End Relabel.
-Print Assumptions relabel_tm_ok.
-

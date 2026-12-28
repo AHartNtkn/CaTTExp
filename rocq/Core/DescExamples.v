@@ -57,26 +57,13 @@ Qed.
 Definition endo_ctx : Ctx name := extend (extend (fib_ctx n_st n_cell (ctx_of [star]) (v 0)) (ob 1 1)) (ceq (v 1) (v 0) (comp (v 1) (v 1) (v 9) (v 0) (v 2)) (v 2)).
 Definition endo_args : Sub name := subs (map (@var name) [0; 1;2;3;4;5;6;7;8; 1;2;3;4;5;6;7;8; 9;10]).
 Definition endo_part i := former (n_desc (mk_desc t_arr i)) d_nil endo_args.
-Example family_over_cylinder :
-  let L := glued n_st n_cell (v 0) (v 1) (v 2) (v 1) (v 9) in let q := glued_map n_st n_cell (v 0) (v 1) (v 2) (v 1) (v 2) (v 9) (v 10) in
-  (ck endo_ctx (endo_part 0) (hom (comma n_st L (cyl n_st (v 0)) q) L) && ck endo_ctx (endo_part 6) (eqv star (v 1) (pull n_st L (cyl n_st (v 0)) q (v 0) (end0 n_st (v 0))))
-   && ck endo_ctx (endo_part 8) (eqv star (v 1) (pull n_st L (cyl n_st (v 0)) q (v 0) (end1 n_st (v 0))))) = true.
-Proof. vm_cast_no_check (eq_refl true). Qed.
 
 (* h′ and s′ after the arity at ≡. The rule is accepted at h and refused at h′ with the inverse of h. *)
 Definition two_maps : Ctx name := let D := g_ctx (G t_eqv) in match lookup D 21, lookup D 22 with
   | Some H, Some (eqv B _ p) => extend (extend D H) (eqv B (comp (res_l n_st (v 0) (v 1) (v 3) (v 5) (v 6)) (res_r n_st (v 0) (v 2) (v 4) (v 13) (v 14)) (v 25) (v 0) (p_down n_st (v 13) (v 2) (v 14) (v 0) (v 4))) p) | _, _ => D end.
 Definition with_map h s := former (n_desc (mk_desc t_eqv 6)) d_nil (subs (map (@var name) (seq 0 21 ++ [h; s; 23; 24]))).
 Definition type_at h s := match glued_type n_st n_cell n_desc t_eqv 6 with Some A => subst_ty A (subs (map (@var name) (seq 0 21 ++ [h; s; 23; 24]))) | None => star end.
-Example inverse_accepted : ck two_maps (with_map 21 22) (type_at 21 22) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
-Example other_inverse_refused : ck two_maps (with_map 25 26) (type_at 25 26) = false. Proof. vm_cast_no_check (eq_refl false). Qed.
 (* A map E₁ → E₀ over A in place of h *)
 Definition wrong_way : Ctx name := extend (extend (arr_ends n_st n_cell) (ob 9 1)) (ceq (v 9) (v 0) (comp (v 9) (v 1) (v 17) (v 0) (v 2)) (v 10)).
 Definition arr_part i := former (n_desc (mk_desc t_arr i)) d_nil (ids 19).
 Definition arr_type i := match glued_type n_st n_cell n_desc t_arr i with Some A => A | None => star end.
-Example right_way_accepted : ck (g_ctx (G t_arr)) (arr_part 6) (arr_type 6) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
-Example wrong_way_refused : closed_ok wrong_way = true /\ ck wrong_way (arr_part 6) (arr_type 6) = false. Proof. vm_compute. split; reflexivity. Qed.
-
-Print Assumptions desc_rows_ok.
-Print Assumptions part_at.
-Print Assumptions desc_unfold.

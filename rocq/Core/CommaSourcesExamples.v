@@ -31,19 +31,17 @@ Proof. vm_compute. reflexivity. Qed.
 Example ext_dual_nat_context : ctx_ok (ncx 4 (Ecm false) 7) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* N ↓ W is a former at entries, of the sheet's grammar: a source and a target of a last entry
-   (here the target of e : W → N ↓ W), and no target of a first one. (No first signature has
-   x : W → P, so this is tested on the ends.) *)
+   (here the target of e : W → N ↓ W), and no target of a first one. *)
 Example ext_first_ends : ends_ok (K := name) n_st bare_same Kernel.multimap true 4 (Ecm true) (var 3) (NW true) = false /\
   ends_ok (K := name) n_st bare_same Kernel.multimap false 4 (Ecm true) (NW true) (var 3) = true.
 Proof. vm_compute. split; reflexivity. Qed.
 Definition Ecm_target := ctx [star; star; ar 0 1; star; star; ar 4 1; arr star (var 4) (NW true)].
 Example ext_target : ctx_ok Ecm_target = true /\ at_arity (n_st (mk_st s_form false 4 4)) (sig Ecm_target) = true.
 Proof. vm_compute. split; reflexivity. Qed.
-(* A first signature with a base asks for the test of (nat) without open targets (S144) *)
-Example ext_based : any_signature (K := name) n_st bare_same Kernel.multimap false 4 (Ecm true) = true /\
-  any_signature (K := name) n_st bare_same Kernel.multimap false 4 Ecm_target = false /\
-  any_signature (K := name) n_st bare_same Kernel.multimap true 4 Ecm_target = true.
-Proof. vm_compute. repeat split; reflexivity. Qed.
+(* (nat) takes a former at entries at both ends *)
+Example ext_nat_ends : any_signature (K := name) n_st bare_same Kernel.multimap 4 (Ecm true) = true /\
+  any_signature (K := name) n_st bare_same Kernel.multimap 4 Ecm_target = true.
+Proof. vm_compute. split; reflexivity. Qed.
 (* Refused: an N that uses the carrier, an X that is not a carrier, an x that is not an entry *)
 Definition Ecm_moving := ctx [star; star; ar 0 1; star; star; ar 4 1;
   arr star (ext_head (K := name) n_st true (var 4) (var 1) (var 5) (var 4) (var 5)) (var 3)].

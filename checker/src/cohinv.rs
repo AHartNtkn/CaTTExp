@@ -751,6 +751,14 @@ impl Checker {
     /// one Inv whatever its labels say at the moment; a label only where the
     /// rule does not build it.
     fn inv_coh_raw0(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        // Λ on cells into a cone with arrows is a coherence mv(σ(1⃗, i), κ₀,
+        // κ₁); (LAM-inv) reads it like Λ on cells into a cone, every
+        // component inv (a read until slice 6 derives it)
+        if self.lam_inv && self.ac_lamc_inv(t)? {
+            self.cohinv_legacy += 1;
+            *self.cohinv_legacy_kinds.entry("LamC (cone)".into()).or_insert(0) += 1;
+            return self.given_entries(t);
+        }
         let vc = matches!(self.st.tmd(t), Tm::Var(_) | Tm::Coh(..));
         if vc && !self.invrule_fail.contains(&t) {
             match self.inv_coh_rule(t) {
@@ -774,7 +782,7 @@ impl Checker {
         }
         if self.legacy_inv(t)? {
             self.cohinv_legacy += 1;
-            let cone_tgt = self.hd_and_target(t).ok().and_then(|(_, c)| c).map_or(false, |c| matches!(self.st.tmd(c), Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.cone_legs(*b).is_some()));
+            let cone_tgt = self.hd_and_target(t).ok().and_then(|(_, c)| c).map_or(false, |c| match self.st.tmd(c).clone() { Tm::Sg(SgK::Car(0), b, a) if a.is_empty() => self.cone_legs(b).is_some() || self.is_arrow_cone(b), _ => false });
             let k = if self.cone_lamc_cyl(t).is_some() { "LamC (cone)".to_string() } else if cone_tgt && self.obj_k_pub(t)? { "(T-lim) at a cone".to_string() } else if self.obj_k_pub(t)? { format!("grpd_k object ({})", self.grpd1_why(t)) } else { format!("{:?}", self.st.tmd(t)).split(|c: char| !c.is_alphanumeric()).next().unwrap_or("").to_string() };
             if std::env::var("KLEG_DBG").is_ok() { let ty = self.infer(t)?; eprintln!("LEGACY {} : {} [{}]", self.pp(t), self.pp_ty(ty), k); }
             *self.cohinv_legacy_kinds.entry(k).or_insert(0) += 1;

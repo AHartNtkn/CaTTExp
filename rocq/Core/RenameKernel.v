@@ -3,15 +3,12 @@
    A signature here is any table that has the kernel's rows at the kernel's heads
    and its own rows at declared constants ([with_constants]). The map rho has to
    preserve the equality test of names, and to send the row of each constant to the
-   renamed row of its image.
-
-   NOT PROVED YET: the rows of first and last structures commute with the renaming.
-   This is the hypothesis [structure_rows_rename] of the theorem. The proof waits for
-   the new reading of sources in Structures.v (S138 in notes/open-issues.md). *)
+   renamed row of its image. *)
 From Stdlib Require Import Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Kernel Core.Side Core.Multimap
   Core.Relabel Core.RenameHeads Core.RelabelTyping Core.RenameRows Core.RenamePlanar
-  Core.RenameCoherenceRows Core.RenameShapes Core.RenameConeLists.
+  Core.RenameCoherenceRows Core.RenameShapes Core.RenameConeLists
+  Core.RenameGradedRows.
 
 Section Constants.
 Context {N : Type} (eqN : N -> N -> bool) (sound : forall a b, eqN a b = true -> a = b)
@@ -38,16 +35,15 @@ Local Abbreviation T := (with_constants eqN soundN rowsN).
 
 Hypothesis constants_rename : forall n ix r, rowsM n ix = Some r ->
   rowsN (rho n) (relabel_data label ix) = Some (relabel_row label r).
-Hypothesis structure_rows_rename : forall b ix r, kernel_rows eqM (structure b) ix = Some r ->
-  kernel_rows eqN (structure b) (relabel_data label ix) = Some (relabel_row label r).
 
 Lemma rows_rename k ix r : term_rows K S k ix = Some r ->
   term_rows L T (label k) (relabel_data label ix) = Some (relabel_row label r).
 Proof.
   destruct k as [c|m|b|d|b|p|b|n]; cbn [with_constants kernel term_rows rename_head]; intros row;
-    [| |now apply structure_rows_rename| | | | |now apply constants_rename]; cbn [kernel_rows] in *.
+    [| | | | | | |now apply constants_rename]; cbn [kernel_rows] in *.
   - rewrite (coherence_row_relabel (rho := rho) (accept eqM) (accept eqN) kernel_accept_relabel), row. reflexivity.
   - rewrite (multimap_row_relabel (rho := rho)), row. reflexivity.
+  - rewrite (grpd_rows_relabel (rho := rho)), row. reflexivity.
   - rewrite (descent_row_relabel (rho := rho)), row. reflexivity.
   - rewrite (shape_row_relabel (rho := rho)), row. reflexivity.
   - rewrite (product_row_relabel (rho := rho)), row. reflexivity.

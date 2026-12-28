@@ -869,6 +869,20 @@ Lemma list_lgen t ts : list_args same mm t = Some ts -> t = lgen mm (length ts) 
 Proof. intros h. destruct (list_args_form _ _ h) as (s & -> & _ & ->). unfold lgen. now rewrite length_sub_list, sb_sub_list. Qed.
 Lemma linst_len ps (sa sb_ : list (Tm K)) hm Z : length (linst ps sa sb_ hm Z) = S (3 * length ps).
 Proof. unfold linst. rewrite !length_app, !length_map, length_seq. cbn [length]. lia. Qed.
+Lemma alvl_bottom ps k : fst (alvl cell mm ps k) <> star /\ bottom_of (fst (alvl cell mm ps k)) = bottom_of (fst (llvl cell mm ps 0)).
+Proof.
+  induction k as [|j [IH1 IH2]]; [split; [discriminate|reflexivity]|]. cbn [alvl]. destruct (alvl cell mm ps j) as [R W]. cbn [fst] in *.
+  split; [discriminate|]. rewrite <- IH2. destruct R; [now contradiction IH1|reflexivity..].
+Qed.
+Lemma plvl_bottom ps p k : bottom_of (fst (plvl cell mm ps p k)) = bottom_of (fst (llvl cell mm ps k)).
+Proof.
+  assert (lb : bottom_of (fst (llvl cell mm ps k)) = bottom_of (fst (llvl cell mm ps 0))) by (unfold llvl; exact (proj2 (elvl_bottom _ _ (arr star (lgen mm (length ps) (lsrc ps)) (var (3 * length ps))) _ _ ltac:(discriminate)))).
+  rewrite lb. unfold plvl. destruct (Nat.leb k p).
+  - apply alvl_bottom.
+  - destruct (alvl_bottom ps p) as [a1 a2]. rewrite (proj2 (elvl_bottom _ _ _ _ _ a1)). exact a2.
+Qed.
+Lemma ltypeP_ltype_bottom ps p sa sb_ hm Z uvs : bottom_of (ltypeP cell mm ps p sa sb_ hm Z uvs) = bottom_of (ltype cell mm ps sa sb_ hm Z uvs).
+Proof. unfold ltypeP, ltype. now rewrite !bottom_subst, plvl_bottom. Qed.
 Lemma ltype_bottom Sr ts ps src tgt hm Z uvs : list_args same mm Sr = Some ts -> length ps = length ts ->
   bottom_of (ltype cell mm ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) hm Z uvs) = Some (subst_tm Sr src, Z).
 Proof.
@@ -901,7 +915,7 @@ Proof.
   { intros Sa Sb hS Tb rest. induction rest as [|[[d a] b] rest IH]; intros done R W nr; [reflexivity|]. cbn [wtower].
     rewrite IH by (destruct d; discriminate). destruct d, R; cbn [rel bottom_of]; try reflexivity; now contradiction nr. }
   destruct (classify st same mm q E Sr), (list_parts st same mm q E Sr) as [ps|] eqn:lp, (list_args same mm Sr) as [ts|] eqn:la; cbv zeta;
-    try (apply (ltype_bottom _ _ _ _ _ _ _ _ la); unfold list_parts in lp; rewrite la in lp; exact (all_parts_len _ _ _ _ lp)).
+    try (destruct (all_eqv ds); [|rewrite ltypeP_ltype_bottom]; apply (ltype_bottom _ _ _ _ _ _ _ _ la); unfold list_parts in lp; rewrite la in lp; exact (all_parts_len _ _ _ _ lp)).
   all: rewrite wb by discriminate; reflexivity.
 Qed.
 Lemma ctype_covariant q E A : len E = len E -> q <= len E -> ty_in (len E) A = true -> covariant_entry st same mm q E A = true -> A <> star ->
@@ -1238,6 +1252,8 @@ Proof.
     - unfold psub_at. cbn [tm_in]. rewrite sb_in, !forallb_app. cbn [forallb]. rewrite (proj1 ifs), (proj2 ifs), inc, ina, iZ, iff, (ih _ pi). reflexivity. }
   apply (gen (seq 0 n) sb_ g lb ib ig). intros i ii. apply in_seq in ii. lia.
 Qed.
+(* The multimap heads that the pattern of the levels of → at a list source uses *)
+Definition mm_extra : Prop := (forall n : nat, extra (mm (Multimap.mm_list n)) = true) /\ (forall a b d : nat, extra (mm (Multimap.mm_psub a b d)) = true).
 Section Lbase.
 Context (ps : list part).
 Hypothesis two : 2 <= length ps.
@@ -1308,6 +1324,288 @@ Proof.
   intros hmap. unfold ltype. rewrite map_subst, (proj1 (proj2 (fixed_llvl (length uvs)))), map_sb, length_map.
   f_equal. rewrite map_app, (map_linst _ _ _ hm'), map_flat_pairs by exact hmap. reflexivity.
 Qed.
+(* Levels of → (S141): the pattern of the whiskering, its column and its first type are fixed *)
+Lemma wsrc_fixed : map mt (wsrc (K := K) ps) = wsrc ps.
+Proof. unfold wsrc. rewrite map_map. apply map_ext. intros i. now destruct (carries (nth i ps p_const)). Qed.
+Lemma wsrc_len : length (wsrc (K := K) ps) = n. Proof. unfold wsrc. now rewrite length_map, length_seq. Qed.
+Lemma wH_fixed : mT (wH mm ps) = wH mm ps.
+Proof. unfold wH. rewrite m_arr, m_star, map_lgen, map_map by (exact two || now rewrite length_map, length_seq). reflexivity. Qed.
+Lemma wbase_fixed cl : Forall (fun A => mT A = A) cl -> Forall (fun A => mT A = A) (Structures.wbase mm ps cl).
+Proof.
+  intros fc. unfold Structures.wbase.
+  assert (sr : forall k, Forall (fun A => mT A = A) (repeat (@star K) k)) by (intros k; apply Forall_forall; intros A hA; apply repeat_spec in hA; subst A; reflexivity).
+  apply Forall_app. split; [apply sr|]. apply Forall_app. split; [apply sr|]. apply Forall_app. split.
+  - apply Forall_cons; [reflexivity|]. apply Forall_cons; [exact wH_fixed|]. apply Forall_cons; [exact wH_fixed|]. apply Forall_nil.
+  - apply Forall_app. split; [exact fc|]. apply Forall_forall. intros A hA. apply in_map_iff in hA as (j & <- & _). rewrite m_arr, m_star. reflexivity.
+Qed.
+Lemma wCk_fixed g i : mT (wCk mm ps g i) = wCk mm ps g i.
+Proof. induction i as [|i IH]; cbn [wCk]; rewrite m_arrg; [now rewrite wH_fixed|now rewrite IH]. Qed.
+Lemma wcol_fixed g k : Forall (fun A => mT A = A) (wcol mm ps g k).
+Proof.
+  unfold wcol. apply Forall_app. split; [|constructor; [apply wCk_fixed|constructor]].
+  apply Forall_forall. intros A hA. apply in_flat_map in hA as (i & _ & [<-|[<-|[]]]); apply wCk_fixed.
+Qed.
+Lemma wL_map cl t : mt (wL mm ps cl t) = wL mm ps cl (mt t).
+Proof.
+  unfold wL. rewrite (map_lpre _ _ _ _ (fun i => var (wZ ps + (3 + length cl) + wrk ps i))); [|intros; reflexivity|now rewrite length_map, length_seq].
+  rewrite wsrc_fixed, map_map. reflexivity.
+Qed.
+Lemma wA1_fixed g cl : mT (wA1 mm ps g cl) = wA1 mm ps g cl.
+Proof. unfold wA1. rewrite m_arrg, m_arr, m_star, map_lgen, wsrc_fixed, !wL_map by (exact two || exact wsrc_len). reflexivity. Qed.
+Section Arrows.
+Hypothesis extra_mm : mm_extra.
+Local Notation mx := (mixed_tm_with cell same extra).
+Lemma sb_mixed (ts : list (Tm K)) : mixed_sub_with cell same extra (sb ts) = forallb mx ts.
+Proof.
+  unfold sb. change (forallb mx ts) with (mixed_sub_with cell same extra (@sub_empty K) && forallb mx ts). generalize (@sub_empty K) as r.
+  induction ts as [|t ts IH]; intros r; cbn [fold_left forallb]; [now rewrite andb_true_r|]. rewrite IH. cbn [mixed_sub_with]. now rewrite andb_assoc.
+Qed.
+Lemma mixed_lgen k vs : mx (lgen mm k vs) = forallb mx vs.
+Proof. unfold lgen. cbn [mixed_tm_with]. now rewrite (proj1 extra_mm), orb_true_r, sb_mixed. Qed.
+Lemma mixed_lpre ps' sa sb_ hs Z g : length sa = length ps' -> length sb_ = length ps' -> forallb mx sa = true -> forallb mx sb_ = true ->
+  mx Z = true -> (forall i, carries (nth i ps' p_const) = true -> mx (hs i) = true) -> mx g = true -> mx (lpre mm ps' sa sb_ hs Z g) = true.
+Proof.
+  intros la lb ia ib iZ ih ig. unfold lpre. set (n' := length ps') in *.
+  assert (forall xs cur f, length cur = n' -> forallb mx cur = true -> mx f = true -> (forall i, In i xs -> i < n') ->
+    let r := fold_left (fun (cf : list (Tm K) * Tm K) i => let '(cur, f) := cf in
+         if carries (nth i ps' p_const) then (firstn i cur ++ [nth i sa (var 0)] ++ skipn (S i) cur, psub_at mm i n' cur sa Z f (hs i))
+         else (cur, f)) xs (cur, f) in mx (snd r) = true) as gen.
+  { induction xs as [|i xs IH]; intros cur f lc ic iff below; [exact iff|]. cbn [fold_left].
+    pose proof (below i (or_introl eq_refl)) as il.
+    assert (ina : mx (nth i sa (var 0)) = true) by (rewrite forallb_forall in ia; apply ia, nth_In; lia).
+    assert (inc : mx (nth i cur (var 0)) = true) by (rewrite forallb_forall in ic; apply ic, nth_In; lia).
+    assert (ifs : forallb mx (firstn i cur) = true /\ forallb mx (skipn (S i) cur) = true).
+    { split; apply forallb_forall; intros x hx; apply (proj1 (forallb_forall _ _) ic);
+        [rewrite <- (firstn_skipn i cur); apply in_or_app; now left|rewrite <- (firstn_skipn (S i) cur); apply in_or_app; now right]. }
+    destruct (carries (nth i ps' p_const)) eqn:pi; [|apply IH; auto; intros; apply below; now right].
+    apply IH; [rewrite !length_app, length_firstn, length_skipn; cbn [length]; lia| | |intros; apply below; now right].
+    - rewrite !forallb_app. cbn [forallb]. now rewrite (proj1 ifs), (proj2 ifs), ina.
+    - unfold psub_at. cbn [mixed_tm_with]. rewrite (proj2 extra_mm), orb_true_r, sb_mixed, !forallb_app. cbn [forallb]. rewrite (proj1 ifs), (proj2 ifs), inc, ina, iZ, iff, (ih _ pi). reflexivity. }
+  apply (gen (seq 0 n') sb_ g lb ib ig). intros i ii. apply in_seq in ii. lia.
+Qed.
+Lemma coh_fixed D A s : (forall i : nat, to_go all D (@ids K (len D)) i = false) -> pure_ctx D = false -> mC D = D -> mT A = A ->
+  mixed_ctx_with cell same extra D = true -> mixed_ty_with cell same extra A = true -> accept D A = true -> sub_len s = len D ->
+  mt (coh_ cell D A s) = coh_ cell D A (mS s).
+Proof.
+  intros tg pu mD mA xD xA ac ls. unfold coh_. rewrite (map_coherence cell same accept extra m cell_image); [reflexivity| |exact ls].
+  unfold coherence. rewrite contract_nothing by (intros i _; apply tg). cbn [option_map]. unfold arranged. rewrite pu, orb_true_r.
+  intros _. split.
+  - unfold index. change (map_data m (d_ctx D [] (d_ty A (d_ctx D [] (d_ty (subst_ty A (ids (len D))) (d_sub (ids (len D)) d_nil))))))
+      with (d_ctx (mC D) [] (d_ty (mT A) (d_ctx (mC D) [] (d_ty (mT (subst_ty A (ids (len D)))) (d_sub (mS (ids (len D))) d_nil))))).
+    rewrite mD, map_subst, map_ids, mA. reflexivity.
+  - eexists. cbn [coh_rows_with]. unfold index. cbv iota.
+    replace (full_contraction cell D) with (Some (D, @ids K (len D), @ids K (len D))).
+    2:{ unfold full_contraction, contraction. rewrite contract_nothing by (intros i _; apply tg). cbn [option_map]. unfold arranged. now rewrite pu, orb_true_r. }
+    destruct (eqb_refl K same same_refl) as (e1 & _ & e3 & e4 & _). rewrite e4, e3, e1, xD, xA, (proj1 (subst_ids (K := K) _)), ac. reflexivity.
+Qed.
+End Arrows.
+Section Heights.
+Hypothesis extra_mm : mm_extra.
+Hypothesis accept_w : forall j, accept (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) = true.
+Local Notation mx := (mixed_tm_with cell same extra).
+Local Notation mX := (mixed_ty_with cell same extra).
+Lemma lookup_none' (G : Ctx K) i : len G <= i -> lookup G i = None.
+Proof. induction G as [|G IH A]; intros h; [reflexivity|]. cbn [lookup len] in *. destruct (Nat.eqb_spec i (len G)); [lia|]. apply IH. lia. Qed.
+Lemma lookup_fold' (As : list (Ty K)) (G : Ctx K) i : lookup (fold_left extend As G) i = if Nat.ltb i (len G) then lookup G i else nth_error As (i - len G).
+Proof.
+  revert G. induction As as [|A As IH]; intros G; cbn [fold_left].
+  - destruct (Nat.ltb_spec i (len G)); [reflexivity|]. rewrite lookup_none' by exact H. now destruct (i - len G).
+  - rewrite IH. cbn [len lookup]. destruct (Nat.ltb_spec i (S (len G))), (Nat.ltb_spec i (len G)), (Nat.eqb_spec i (len G)); try lia; try reflexivity.
+    + subst. now rewrite Nat.sub_diag.
+    + replace (i - len G) with (S (i - S (len G))) by lia. reflexivity.
+Qed.
+Lemma lookup_cx' (l : list (Ty K)) i : lookup (cx l) i = nth_error l i.
+Proof. unfold cx. rewrite lookup_fold'. cbn [len]. now rewrite Nat.sub_0_r. Qed.
+Definition no_eqv (A : Ty K) : bool := match A with eqv _ _ _ => false | _ => true end.
+Lemma togo_w cl : forallb no_eqv cl = true -> forall i : nat, to_go all (cx (Structures.wbase mm ps cl)) (@ids K (len (cx (Structures.wbase mm ps cl)))) i = false.
+Proof.
+  intros h i. unfold to_go. replace (match lookup (cx (Structures.wbase mm ps cl)) i with Some (eqv _ _ _) => true | _ => false end) with false; [now rewrite !andb_false_r|].
+  rewrite lookup_cx'. destruct (nth_error _ i) as [B|] eqn:e; [|reflexivity]. apply nth_error_In in e. unfold Structures.wbase in e.
+  rewrite !in_app_iff in e. destruct e as [e|[e|[e|[e|e]]]].
+  - apply repeat_spec in e. now subst.
+  - apply repeat_spec in e. now subst.
+  - destruct e as [<-|[<-|[<-|[]]]]; reflexivity.
+  - apply (proj1 (forallb_forall _ _) h) in e. destruct B; [reflexivity|reflexivity|discriminate].
+  - apply in_map_iff in e as (j & <- & _). reflexivity.
+Qed.
+Lemma pure_w cl : pure_ctx (cx (Structures.wbase mm ps cl)) = false.
+Proof.
+  assert (g : forall (l : list (Ty K)) G, pure_ctx (fold_left extend l G) = pure_ctx G && forallb pure_ty l).
+  { induction l as [|A l IH]; intros G; cbn [fold_left forallb]; [now rewrite andb_true_r|]. rewrite IH. cbn [pure_ctx]. now rewrite andb_assoc. }
+  unfold cx. rewrite g. cbn [pure_ctx andb]. unfold Structures.wbase. rewrite !forallb_app. cbn [forallb].
+  replace (pure_ty (wH mm ps)) with false by reflexivity. now rewrite !andb_false_r.
+Qed.
+Lemma vars_mixed (l : list nat) : forallb mx (map var l) = true.
+Proof. induction l; [reflexivity|]. cbn. exact IHl. Qed.
+Lemma wH_mixed : mX (wH mm ps) = true.
+Proof. unfold wH. cbn [mixed_ty_with mixed_tm_with]. rewrite mixed_lgen by exact extra_mm. now rewrite vars_mixed. Qed.
+Lemma wCk_mixed g i : mX (wCk mm ps g i) = true.
+Proof. induction i as [|i IH]; cbn [wCk mixed_ty_with mixed_tm_with]; [now rewrite wH_mixed|now rewrite IH]. Qed.
+Lemma mixed_cx (l : list (Ty K)) : forallb mX l = true -> mixed_ctx_with cell same extra (cx l) = true.
+Proof.
+  unfold cx. intros h. assert (g : forall G, mixed_ctx_with cell same extra G = true -> mixed_ctx_with cell same extra (fold_left extend l G) = true).
+  { induction l as [|A l IH]; intros G hG; [exact hG|]. cbn [forallb] in h. apply andb_true_iff in h as [hA hl]. apply (IH hl). cbn [mixed_ctx_with]. now rewrite hG, hA. }
+  now apply g.
+Qed.
+Lemma wbase_mixed cl : forallb mX cl = true -> mixed_ctx_with cell same extra (cx (Structures.wbase mm ps cl)) = true.
+Proof.
+  intros h. apply mixed_cx. unfold Structures.wbase. rewrite !forallb_app. cbn [forallb]. rewrite wH_mixed, h.
+  assert (r : forall k, forallb mX (repeat (@star K) k) = true) by (induction k; [reflexivity|exact IHk]).
+  rewrite !r. cbn [andb]. apply forallb_forall. intros A hA. apply in_map_iff in hA as (j & <- & _). reflexivity.
+Qed.
+Lemma wcol_mixed g k : forallb mX (wcol mm ps g k) = true.
+Proof.
+  unfold wcol. rewrite forallb_app. cbn [forallb]. rewrite wCk_mixed. cbn [andb]. rewrite andb_true_r.
+  apply forallb_forall. intros A hA. apply in_flat_map in hA as (i & _ & [<-|[<-|[]]]); apply wCk_mixed.
+Qed.
+Lemma wcol_no_eqv g k : forallb no_eqv (wcol mm ps g k) = true.
+Proof.
+  unfold wcol. rewrite forallb_app. cbn [forallb]. replace (no_eqv (wCk mm ps g k)) with true by (destruct k; reflexivity). rewrite andb_true_r.
+  apply forallb_forall. intros A hA. apply in_flat_map in hA as (i & _ & [<-|[<-|[]]]); destruct i; reflexivity.
+Qed.
+Lemma wL_mixed cl t : mx t = true -> mx (wL mm ps cl t) = true.
+Proof.
+  intros ht. unfold wL. apply mixed_lpre; try exact extra_mm; try exact ht; try reflexivity.
+  - apply wsrc_len.
+  - now rewrite length_map, length_seq.
+  - unfold wsrc. apply forallb_forall. intros x hx. apply in_map_iff in hx as (i & <- & _). now destruct (carries (nth i ps p_const)).
+  - apply vars_mixed.
+Qed.
+Lemma coh_form D A s : (forall i : nat, to_go all D (@ids K (len D)) i = false) -> pure_ctx D = false ->
+  coh_ cell D A s = former (cell plain_name) (index D A D (subst_ty A (ids (len D))) (ids (len D))) s.
+Proof. intros tg pu. unfold coh_, coherence. rewrite contract_nothing by (intros i _; apply tg). cbn [option_map]. unfold arranged. now rewrite pu, orb_true_r. Qed.
+Lemma wargs_len j t : length (wargs ps j t) = wZ ps + 3 + length (wcol mm ps 0 j) + length (wcar ps).
+Proof. unfold wargs, wZ. rewrite !length_app, !length_map, !length_seq. unfold wcol. rewrite length_app, flat_len2 by reflexivity. rewrite length_seq. cbn [length]. lia. Qed.
+Lemma wargs_fixed j t : map mt (wargs ps j t) = wargs ps j (mt t).
+Proof. unfold wargs. rewrite !map_app, !map_map. reflexivity. Qed.
+Lemma wargs_mixed j t : mx t = true -> forallb mx (wargs ps j t) = true.
+Proof.
+  intros ht. unfold wargs. rewrite !forallb_app. cbn [forallb]. rewrite ht, !vars_mixed.
+  assert (v : forall (f : nat -> nat) l, forallb mx (map (fun i => var (f i)) l) = true) by (intros f l; induction l; [reflexivity|exact IHl]).
+  now rewrite !v.
+Qed.
+Lemma wpat_len j : len (fst (wpat cell mm ps 0 j)) = wZ ps + 3 + length (wcol mm ps 0 j) + length (wcar ps).
+Proof. cbn [wpat fst]. rewrite cx_len. unfold Structures.wbase, wZ. rewrite !length_app, !repeat_length, length_map, length_seq. cbn [length]. lia. Qed.
+Lemma former_plain_mixed ix s : mx (former (cell plain_name) ix s) = mixed_sub_with cell same extra s.
+Proof.
+  change (mx (former (cell plain_name) ix s)) with ((is_plain cell same (cell plain_name) || extra (cell plain_name)) && mixed_sub_with cell same extra s).
+  unfold is_plain. now rewrite same_refl.
+Qed.
+Lemma wAk_fixed j : (forall cl, mT (wAk cell mm ps 0 j cl) = wAk cell mm ps 0 j cl /\ mX (wAk cell mm ps 0 j cl) = true) /\ (forall s, sub_len s = len (fst (wpat cell mm ps 0 j)) -> mt (coh_ cell (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) s) = coh_ cell (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) (mS s)).
+Proof.
+  assert (step : forall j, (forall cl, mT (wAk cell mm ps 0 j cl) = wAk cell mm ps 0 j cl /\ mX (wAk cell mm ps 0 j cl) = true) ->
+    forall s, sub_len s = len (fst (wpat cell mm ps 0 j)) -> mt (coh_ cell (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) s) = coh_ cell (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) (mS s)).
+  { intros j0 h s ls. cbn [wpat fst snd] in *. destruct (h (wcol mm ps 0 j0)) as [mA xA].
+    apply coh_fixed; [apply togo_w, wcol_no_eqv|apply pure_w|apply map_cx, wbase_fixed, wcol_fixed|exact mA|apply wbase_mixed, wcol_mixed|exact xA|exact (accept_w j0)|exact ls]. }
+  induction j as [|j [IH IHc]].
+  - assert (h0 : forall cl, mT (wAk cell mm ps 0 0 cl) = wAk cell mm ps 0 0 cl /\ mX (wAk cell mm ps 0 0 cl) = true).
+    { intros cl. cbn [wAk]. split; [apply wA1_fixed|]. unfold wA1. cbn [mixed_ty_with mixed_tm_with]. rewrite mixed_lgen by exact extra_mm.
+      rewrite !wL_mixed by reflexivity. unfold wsrc. rewrite (proj2 (forallb_forall _ _)); [reflexivity|]. intros x hx. apply in_map_iff in hx as (i & <- & _). now destruct (carries (nth i ps p_const)). }
+    split; [exact h0|exact (step 0 h0)].
+  - assert (h1 : forall cl, mT (wAk cell mm ps 0 (S j) cl) = wAk cell mm ps 0 (S j) cl /\ mX (wAk cell mm ps 0 (S j) cl) = true).
+    { intros cl. cbn [wAk]. destruct (IH cl) as [mA xA].
+      assert (ls : forall x : Tm K, sub_len (sb (map var (seq 0 (wZ ps + 2 + length (wcol mm ps 0 j))) ++ [x] ++ map (fun i => var (wZ ps + 3 + length cl + i)) (seq 0 (length (wcar ps))))) = len (fst (wpat cell mm ps 0 j))).
+      { intros x. rewrite sb_len, wpat_len, !length_app, !length_map, !length_seq. cbn [length]. lia. }
+      split.
+      - rewrite m_arrg, mA. cbn [wpat fst snd] in IHc, ls. rewrite !IHc by apply ls. rewrite !map_sb, !map_app, !map_map. reflexivity.
+      - cbn [mixed_ty_with]. rewrite xA. rewrite !coh_form by (apply togo_w, wcol_no_eqv || apply pure_w).
+        rewrite !former_plain_mixed, sb_mixed, !forallb_app, !vars_mixed. cbn [forallb mixed_tm_with andb].
+        assert (v : forall (f : nat -> nat) l, forallb mx (map (fun i => var (f i)) l) = true) by (intros f l; induction l; [reflexivity|exact IHl]).
+        rewrite v, sb_mixed, !forallb_app, !vars_mixed. cbn [forallb mixed_tm_with andb]. now rewrite v. }
+    split; [exact h1|exact (step (S j) h1)].
+Qed.
+Lemma map_lcoh j t : mt (lcoh cell mm ps j t) = lcoh cell mm ps j (mt t).
+Proof.
+  unfold lcoh. rewrite (proj2 (wAk_fixed j)), map_sb, wargs_fixed; [reflexivity|]. rewrite sb_len, wargs_len, wpat_len. reflexivity.
+Qed.
+End Heights.
+Lemma fixed_alvl (extra_mm : mm_extra) (accept_w : wcar ps <> [] -> forall j, accept (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) = true) k :
+  mT (fst (alvl cell mm ps k)) = fst (alvl cell mm ps k) /\ (forall t, mt (snd (alvl cell mm ps k) t) = snd (alvl cell mm ps k) (mt t)).
+Proof.
+  induction k as [|j [mR mW]].
+  - cbn [alvl]. destruct (fixed_llvl 0) as (_ & mR & mW & _). split; [exact mR|exact mW].
+  - cbn [alvl]. destruct (alvl cell mm ps j) as [R W]. cbn [fst snd] in *. split.
+    + rewrite m_arr, mR, !mW. reflexivity.
+    + match goal with |- context [match ?w with [] => _ | _ :: _ => _ end] => destruct w as [|c0 cs0] eqn:wc end; [reflexivity|]. intros t. exact (map_lcoh extra_mm (accept_w ltac:(discriminate)) j t).
+Qed.
+Lemma W0_in' n0 t : S (3 * n) <= n0 -> tm_in n0 t = true -> tm_in n0 (snd (llvl cell mm ps 0) t) = true.
+Proof.
+  intros le it. cbn [llvl elvl snd]. apply lpre_in; [rewrite lsrc_len, gparts_len; reflexivity|rewrite gparts_len; now rewrite length_map, length_seq| | | | |exact it].
+  + apply forallb_forall. intros x hx. apply (proj1 (proj2 (in_more (2 * n) n0 ltac:(lia)))). exact (proj1 (forallb_forall _ _) lsrc_in x hx).
+  + apply vars_in. lia.
+  + apply Nat.ltb_lt. lia.
+  + intros i pi. pose proof (gparts_carries _ pi). apply Nat.ltb_lt. lia.
+Qed.
+Lemma lcoh_in j t n0 : S (3 * n) + 2 * S j <= n0 -> tm_in n0 t = true -> tm_in n0 (lcoh cell mm ps j t) = true.
+Proof.
+  intros le it. unfold lcoh. cbn [wpat fst snd]. rewrite coh_form by (apply togo_w, wcol_no_eqv || apply pure_w). cbn [tm_in]. rewrite sb_in.
+  unfold wargs. rewrite !forallb_app. cbn [forallb]. rewrite it, !vars_in by lia. cbn [tm_in andb].
+  assert (cl : forall i, i < length (wcar ps) -> nth i (wcar ps) 0 < n).
+  { intros i li. assert (hi : In (nth i (wcar ps) 0) (wcar ps)) by (apply nth_In; exact li). revert hi. generalize (nth i (wcar ps) 0). intros x hx. unfold wcar in hx. apply filter_In in hx as [hx _]. apply in_seq in hx. lia. }
+  assert (e : forall c0 : nat, c0 + n <= n0 -> forallb (tm_in n0) (map (fun i => @var K (c0 + nth i (wcar ps) 0)) (seq 0 (length (wcar ps)))) = true).
+  { intros c0 hc. apply forallb_forall. intros x hx. apply in_map_iff in hx as (i & <- & hi). apply in_seq in hi. apply Nat.ltb_lt. pose proof (cl i ltac:(lia)). lia. }
+  rewrite !e by lia. replace (Nat.ltb (3 * n) n0) with true by (symmetry; apply Nat.ltb_lt; lia). reflexivity.
+Qed.
+Lemma alvl_in k : CellsTyped.all_arrows (fst (alvl cell mm ps k)) = true /\ ty_in (S (3 * n) + 2 * k) (fst (alvl cell mm ps k)) = true /\
+  (forall n0 t, S (3 * n) + 2 * k <= n0 -> tm_in n0 t = true -> tm_in n0 (snd (alvl cell mm ps k) t) = true).
+Proof.
+  induction k as [|j (aR & iR & iW)].
+  - cbn [alvl]. split; [reflexivity|split; [exact (proj2 (proj2 (proj2 (fixed_llvl 0))))|intros n0 t le; apply W0_in'; lia]].
+  - cbn [alvl]. destruct (alvl cell mm ps j) as [R W]. cbn [fst snd] in *. split; [exact aR|split].
+    + cbn [ty_in]. rewrite (ty_more (S (3 * n) + 2 * j) (S (3 * n) + 2 * S j) R ltac:(lia) iR), !iW by (lia || (apply Nat.ltb_lt; lia)). reflexivity.
+    + intros n0 t le it. destruct (wcar ps); [exact it|]. apply lcoh_in; [lia|exact it].
+Qed.
+Lemma aty_facts j : mT (aty (K := K) mm n j) = aty mm n j /\ CellsTyped.all_arrows (aty (K := K) mm n j) = true /\ ty_in (S (3 * n) + 2 * j) (aty (K := K) mm n j) = true.
+Proof.
+  induction j as [|j (mA & aA & iA)]; cbn [aty].
+  - split; [rewrite m_arr, m_star, map_lgen, map_map by (exact two || now rewrite length_map, length_seq); reflexivity|split; [reflexivity|]].
+    cbn [ty_in]. rewrite tm_in_lgen, vars_in by lia. cbn [andb tm_in]. apply Nat.ltb_lt. lia.
+  - split; [rewrite m_arr, mA; reflexivity|split; [exact aA|]]. cbn [ty_in]. rewrite (ty_more (S (3 * n) + 2 * j) (S (3 * n) + 2 * S j) _ ltac:(lia) iA).
+    cbn [andb tm_in]. apply andb_true_iff. split; apply Nat.ltb_lt; lia.
+Qed.
+Lemma apre_len p : length (apre (K := K) mm n p) = S (3 * n) + 2 * p.
+Proof. unfold apre. rewrite length_app, lslots_len, flat_len2 by reflexivity. rewrite length_seq. lia. Qed.
+Lemma cx_app_in (l : list (Ty K)) A : ctx_in (cx (l ++ [A])) = ctx_in (cx l) && ty_in (length l) A.
+Proof. unfold cx. rewrite fold_left_app. cbn [fold_left ctx_in]. fold (cx l). now rewrite cx_len. Qed.
+Lemma apre_in p : ctx_in (cx (apre (K := K) mm n p)) = true.
+Proof.
+  induction p as [|p IH]; [unfold apre; cbn [seq flat_map]; rewrite ?app_nil_r; apply lslots_in|].
+  unfold apre in *. rewrite seq_S, flat_map_app. cbn [flat_map app]. rewrite ?app_nil_r. rewrite Nat.add_0_l.
+  replace (lslots n ++ flat_map (fun j => [aty mm n j; aty mm n j]) (seq 0 p) ++ [aty mm n p; aty mm n p])
+    with (((lslots n ++ flat_map (fun j => [aty mm n j; aty mm n j]) (seq 0 p)) ++ [aty mm n p]) ++ [aty mm n p]) by (now rewrite <- !app_assoc).
+  change (lslots n ++ flat_map (fun j => [aty mm n j; aty mm n j]) (seq 0 p)) with (apre (K := K) mm n p) in IH |- *.
+  rewrite !cx_app_in, IH, length_app, apre_len. destruct (aty_facts p) as (_ & _ & iA). cbn [length].
+  rewrite iA, (ty_more (S (3 * n) + 2 * p) (S (3 * n) + 2 * p + 1) _ ltac:(lia) iA). reflexivity.
+Qed.
+Lemma apre_fixed p : Forall (fun A => mT A = A) (apre (K := K) mm n p).
+Proof.
+  unfold apre. apply Forall_app. split; [apply lslots_fixed|]. apply Forall_forall. intros A hA. apply in_flat_map in hA as (j & _ & [<-|[<-|[]]]); apply aty_facts.
+Qed.
+Section Plvl.
+Hypothesis extra_mm : mm_extra.
+Hypothesis accept_w : wcar ps <> [] -> forall j, accept (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) = true.
+Lemma fixed_plvl p k : mT (fst (plvl cell mm ps p k)) = fst (plvl cell mm ps p k) /\ (forall t, mt (snd (plvl cell mm ps p k) t) = snd (plvl cell mm ps p k) (mt t)).
+Proof.
+  unfold plvl. destruct (Nat.leb k p); [exact (fixed_alvl extra_mm accept_w k)|].
+  destruct (fixed_alvl extra_mm accept_w p) as [mR mW]. destruct (alvl_in p) as (aR & iR & iW). destruct (aty_facts p) as (mA & aA & iA).
+  destruct (fixed_elvl (apre mm n p) (aty mm n p) (fst (alvl cell mm ps p)) (snd (alvl cell mm ps p)) (apre_in p) (apre_fixed p)
+    ltac:(rewrite apre_len; exact iA) mA (ContractDualSide.proper_arrows _ aA) (ContractDualSide.proper_arrows _ aR) mR mW
+    ltac:(rewrite apre_len; exact iR) ltac:(rewrite apre_len; exact iW) (k - p)) as (_ & mR' & mW' & _).
+  split; [exact mR'|exact mW'].
+Qed.
+Lemma map_lwhiskP p sa sb_ hm hm' Z uvs c : (forall i, carries (nth i ps p_const) = true -> mt (hm i) = hm' i) ->
+  mt (lwhiskP cell mm ps p sa sb_ hm Z uvs c) = lwhiskP cell mm ps p (map mt sa) (map mt sb_) hm' (mt Z) (map map_pair uvs) (mt c).
+Proof.
+  intros hmap. unfold lwhiskP. rewrite map_subst_tm, (proj2 (fixed_plvl p (length uvs))), m_var, map_sb, length_map.
+  f_equal. f_equal. rewrite !map_app, (map_linst _ _ _ hm'), map_flat_pairs by exact hmap. reflexivity.
+Qed.
+Lemma map_ltypeP p sa sb_ hm hm' Z uvs : (forall i, carries (nth i ps p_const) = true -> mt (hm i) = hm' i) ->
+  mT (ltypeP cell mm ps p sa sb_ hm Z uvs) = ltypeP cell mm ps p (map mt sa) (map mt sb_) hm' (mt Z) (map map_pair uvs).
+Proof.
+  intros hmap. unfold ltypeP. rewrite map_subst, (proj1 (fixed_plvl p (length uvs))), map_sb, length_map.
+  f_equal. rewrite map_app, (map_linst _ _ _ hm'), map_flat_pairs by exact hmap. reflexivity.
+Qed.
+End Plvl.
 End Lbase.
 (* S(h) ; c and its type commute with the map *)
 Section Whisk.
@@ -1384,7 +1682,7 @@ Proof.
       apply cshape_upright in up. destruct (shat st same mm q E src tgt hm hc Sr); cbn [option_map]; [|reflexivity].
       rewrite map_whiskN by (exact up || (unfold ends_of, dirs_of, at_tgt; now rewrite !length_map)). rewrite map_levels_dirs, !map_subst_tm.
       f_equal. exact ends.
-    + destruct cS as [cS|[cS _]]; [easy|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [clear cS|easy].
+    + destruct cS as [cS|[cS ae]]; [easy|]. rewrite ae, map_all_eqv, ae. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [clear cS|easy].
       rewrite (map_classify_none _ _ _ _ lp c1), (map_list_parts _ _ _ _ lp).
       assert (lps := lp). unfold list_parts in lps. destruct (list_args same mm Sr) as [ts|] eqn:la; [|discriminate].
       rewrite (proj1 (map_list_args _ _ la)).
@@ -1404,7 +1702,7 @@ Proof.
       * rewrite m_arr, m_star, !map_subst_tm, (map_shat Sr cS'). f_equal. unfold map_levels, at_tgt. rewrite !map_map. apply map_ext. intros [[d a] b]. now rewrite !map_subst_tm.
       * cbn [app]. unfold at_tgt, dirs_of in *. rewrite map_map. rewrite <- up. f_equal. apply map_ext. now intros [[? ?] ?].
       * intros. apply map_pre.
-    + destruct cS as [cS|[cS _]]; [easy|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [clear cS|easy].
+    + destruct cS as [cS|[cS ae]]; [easy|]. rewrite ae, map_all_eqv, ae. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [clear cS|easy].
       rewrite (map_classify_none _ _ _ _ lp c1), (map_list_parts _ _ _ _ lp).
       assert (lps := lp). unfold list_parts in lps. destruct (list_args same mm Sr) as [ts|] eqn:la; [|discriminate].
       rewrite (proj1 (map_list_args _ _ la)). cbv zeta.

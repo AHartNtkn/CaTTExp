@@ -1338,6 +1338,68 @@ Definition lwhisk (ps : list part) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z 
 Definition ltype (ps : list part) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z : Tm K) (uvs : list (Tm K * Tm K)) : Ty K :=
   subst_ty (fst (llvl ps (length uvs))) (sb (linst ps sa sb_ hs Z ++ flat_map (fun '(u, v) => [u; v]) uvs)).
 
+(* Levels of → at a list source (S141, S86 (a)). The pattern of the whiskering S(h) ◃ c of
+   a tower of → cells in gap g at a list ⟪x₁ … xₙ⟫ whose places [wcar] carry: over the
+   x_i, an a_j for each place that carries, Z, f, f′ : ⟪x⟫ → Z, the column [wcol k] of
+   cells c₀, c₀′, …, c_k, and an h_j : a_j → x_j for each place that carries. Its type
+   [wAk k] has as ends the whiskers of the height below, coherences over the pattern one
+   height down. Core/WhiskerLevels.v shows that this is the pattern of
+   Core/WhiskerShape.v, which the kernel accepts at every height. *)
+Definition wcar (ps : list part) : list nat := filter (fun i => carries (nth i ps p_const)) (seq 0 (length ps)).
+Definition wrk (ps : list part) (i : nat) : nat := length (filter carries (firstn i ps)).
+Definition wZ (ps : list part) : nat := length ps + length (wcar ps).
+Definition wsrc (ps : list part) : list (Tm K) :=
+  map (fun i => if carries (nth i ps p_const) then var (length ps + wrk ps i) else var i) (seq 0 (length ps)).
+Definition wH (ps : list part) : Ty K := arr star (lgen (length ps) (map var (seq 0 (length ps)))) (var (wZ ps)).
+Definition wbase (ps : list part) (cl : list (Ty K)) : list (Ty K) :=
+  repeat star (length ps) ++ repeat star (length (wcar ps)) ++ [star; wH ps; wH ps] ++ cl ++
+  map (fun j => arr star (var (length ps + j)) (var (nth j (wcar ps) 0))) (seq 0 (length (wcar ps))).
+Definition wL (ps : list part) (cl : list (Ty K)) (t : Tm K) : Tm K :=
+  lpre ps (wsrc ps) (map var (seq 0 (length ps))) (fun i => var (wZ ps + (3 + length cl) + wrk ps i)) (var (wZ ps)) t.
+Definition wA1 (ps : list part) (g : nat) (cl : list (Ty K)) : Ty K :=
+  arrg (arr star (lgen (length ps) (wsrc ps)) (var (wZ ps))) (wL ps cl (var (wZ ps + 1))) (wL ps cl (var (wZ ps + 2))) g.
+Fixpoint wCk (ps : list part) (g : nat) (i : nat) : Ty K := match i with
+  | 0 => arrg (wH ps) (var (wZ ps + 1)) (var (wZ ps + 2)) g
+  | S i => arrg (wCk ps g i) (var (wZ ps + 3 + 2 * i)) (var (wZ ps + 4 + 2 * i)) g end.
+Definition wcol (ps : list part) (g k : nat) : list (Ty K) := flat_map (fun i => [wCk ps g i; wCk ps g i]) (seq 0 k) ++ [wCk ps g k].
+Fixpoint wAk (ps : list part) (g k : nat) (cl : list (Ty K)) {struct k} : Ty K := match k with
+  | 0 => wA1 ps g cl
+  | S k => let W x := coh_ cell (cx (wbase ps (wcol ps g k))) (wAk ps g k (wcol ps g k))
+                        (sb (map var (seq 0 (wZ ps + 2 + length (wcol ps g k))) ++ [x] ++ map (fun j => var (wZ ps + 3 + length cl + j)) (seq 0 (length (wcar ps))))) in
+           arrg (wAk ps g k cl) (W (var (wZ ps + 3 + 2 * k))) (W (var (wZ ps + 4 + 2 * k))) g end.
+(* The pattern at height k + 1 *)
+Definition wpat (ps : list part) (g k : nat) : Ctx K * Ty K := (cx (wbase ps (wcol ps g k)), wAk ps g k (wcol ps g k)).
+
+(* Levels of → at a list source, over [lslots] and the pairs of the levels: level j + 1
+   whiskers its cell t by the coherence over [wpat] at height j + 1, at the slots of the
+   list, the pairs below and t ([wargs]). *)
+Definition wargs (ps : list part) (j : nat) (t : Tm K) : list (Tm K) :=
+  let n := length ps in let m := length (wcar ps) in
+  map var (seq 0 n) ++ map (fun i => var (n + nth i (wcar ps) 0)) (seq 0 m) ++ [var (3 * n)] ++
+  map var (seq (S (3 * n)) (2 + 2 * j)) ++ [t] ++ map (fun i => var (2 * n + nth i (wcar ps) 0)) (seq 0 m).
+Definition lcoh (ps : list part) (j : nat) (t : Tm K) : Tm K :=
+  coh_ cell (fst (wpat ps 0 j)) (snd (wpat ps 0 j)) (sb (wargs ps j t)).
+Fixpoint alvl (ps : list part) (k : nat) : Ty K * (Tm K -> Tm K) := match k with
+  | 0 => llvl ps 0
+  | S j => let '(R, W) := alvl ps j in
+      let u := var (S (3 * length ps) + 2 * j) in let v := var (S (S (3 * length ps) + 2 * j)) in
+      (arr R (W u) (W v), match wcar ps with [] => fun t => t | _ => lcoh ps j end) end.
+(* A tower at a list source whose first p levels are of type → and the rest of type ≡: the
+   levels of ≡ above are those of [elvl], over the slots and the pairs of the levels of → *)
+Fixpoint lead (ds : list bool) : nat := match ds with true :: ds => S (lead ds) | _ => 0 end.
+Fixpoint aty (n j : nat) : Ty K := match j with
+  | 0 => arr star (lgen n (map var (seq 0 n))) (var (3 * n))
+  | S j => arr (aty n j) (var (S (3 * n) + 2 * j)) (var (S (S (3 * n)) + 2 * j)) end.
+Definition apre (n p : nat) : list (Ty K) := lslots n ++ flat_map (fun j => [aty n j; aty n j]) (seq 0 p).
+Definition plvl (ps : list part) (p k : nat) : Ty K * (Tm K -> Tm K) :=
+  if Nat.leb k p then alvl ps k
+  else elvl (apre (length ps) p) (aty (length ps) p) (fst (alvl ps p)) (snd (alvl ps p)) (k - p).
+Definition lwhiskP (ps : list part) (p : nat) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z : Tm K) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
+  subst_tm (snd (plvl ps p (length uvs)) (var (S (3 * length ps) + 2 * length uvs)))
+    (sb (linst ps sa sb_ hs Z ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
+Definition ltypeP (ps : list part) (p : nat) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z : Tm K) (uvs : list (Tm K * Tm K)) : Ty K :=
+  subst_ty (fst (plvl ps p (length uvs))) (sb (linst ps sa sb_ hs Z ++ flat_map (fun '(u, v) => [u; v]) uvs)).
+
 (* The levels of a tower with their ends moved along τ *)
 Definition at_tgt (tgt : Sub K) (ds : list (bool * Tm K * Tm K)) : list (bool * Tm K * Tm K) :=
   map (fun '(d, u, v) => (d, subst_tm u tgt, subst_tm v tgt)) ds.
@@ -1415,7 +1477,9 @@ Definition whisk q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) (c : Tm 
   | Some (c_cells ds Sr Tg) =>
       match classify q E Sr, list_parts q E Sr, list_args Sr with
       | None, Some ps, Some ts =>
+          if all_eqv ds then
           lwhisk ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) (lmaps q E src tgt hm hc ts) (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
+          else lwhiskP ps (lead (dirs_of ds)) (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) (lmaps q E src tgt hm hc ts) (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
       | _, _, _ =>
       match shat q E src tgt hm hc Sr with
       | Some h => whiskN (dirs_of ds) (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
@@ -1440,7 +1504,9 @@ Definition ctype q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) : Ty K :
   | Some (c_cells ds Sr Tg) =>
       match classify q E Sr, list_parts q E Sr, list_args Sr with
       | None, Some ps, Some ts =>
+          if all_eqv ds then
           ltype ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) (lmaps q E src tgt hm hc ts) (subst_tm Tg tgt) (ends_of (at_tgt tgt ds))
+          else ltypeP ps (lead (dirs_of ds)) (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) (lmaps q E src tgt hm hc ts) (subst_tm Tg tgt) (ends_of (at_tgt tgt ds))
       | _, _, _ =>
       let '(Sa, Sb, hS, Tb) := ends Sr Tg in wtower Sa Sb hS Tb [] (at_tgt tgt ds) (arr star Sa Tb) (pre Sa Sb hS Tb) end
   | _ => star

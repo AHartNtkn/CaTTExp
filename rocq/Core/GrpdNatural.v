@@ -105,7 +105,7 @@ Proof.
   rewrite classify_app, list_parts_app by assumption; destruct (classify st same mm q E0 Sr); try reflexivity;
   destruct (list_parts st same mm q E0 Sr) as [ps|] eqn:lp; try reflexivity; destruct (list_args same mm Sr) as [ts|] eqn:la; try reflexivity.
   - apply lpre_ext. exact (lmaps_app _ _ _ _ _ _ _ _ _ la iS am ac).
-  - unfold lwhisk. now rewrite (linst_ext _ _ _ _ _ _ (lmaps_app _ _ _ _ _ hm' hc' _ ts la iS am ac)).
+  - unfold lwhisk, lwhiskP. destruct (all_eqv ds); now rewrite (linst_ext _ _ _ _ _ _ (lmaps_app _ _ _ _ _ hm' hc' _ ts la iS am ac)).
 Qed.
 Lemma ctype_app q src tgt hm hc hm' hc' A : ty_in (len E0) A = true -> agree hm hm' -> agree hc hc' ->
   ctype st cell same mm q E src tgt hm hc A = ctype st cell same mm q E0 src tgt hm' hc' A.
@@ -114,7 +114,7 @@ Proof.
   destruct sh as [|Sr Tg|ds Sr Tg]; [reflexivity|..]; destruct es as [iS iT]; rewrite ?(shat_app _ _ _ _ _ hm' hc') by assumption; try reflexivity.
   rewrite classify_app, list_parts_app by assumption; destruct (classify st same mm q E0 Sr); try reflexivity;
   destruct (list_parts st same mm q E0 Sr) as [ps|] eqn:lp; try reflexivity; destruct (list_args same mm Sr) as [ts|] eqn:la; try reflexivity.
-  cbv zeta. unfold ltype. now rewrite (linst_ext _ _ _ _ _ _ (lmaps_app _ _ _ _ _ hm' hc' _ ts la iS am ac)).
+  cbv zeta. unfold ltype, ltypeP. destruct (all_eqv ds); now rewrite (linst_ext _ _ _ _ _ _ (lmaps_app _ _ _ _ _ hm' hc' _ ts la iS am ac)).
 Qed.
 Lemma nat_head_app q e A : e <= len E0 -> nat_head st cell same mm q E e A = nat_head st cell same mm q E0 e A.
 Proof. intros le. unfold nat_head. now rewrite take_app. Qed.

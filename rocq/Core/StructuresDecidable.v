@@ -179,25 +179,29 @@ Proof.
   unfold cx. enough (e : forall (G : Ctx K), len (fold_left extend l G) = len G + length l) by (now rewrite e).
   induction l as [|A l IH]; intros G; cbn [fold_left length]; [lia|]. rewrite IH. cbn [len]. lia.
 Qed.
-Lemma elvl_low pre B0 R0 W0 b : cap + 3 <= b -> Forall (fun A => tame b A /\ dim A <= 1) pre -> tame b B0 -> dim B0 = 1 -> tame b R0 -> dim R0 = 1 ->
+Lemma elvl_low_d pre B0 R0 W0 b d : cap + 2 + d <= b -> Forall (fun A => tame b A /\ dim A <= d) pre -> tame b B0 -> dim B0 = d -> tame b R0 -> dim R0 = d ->
   (forall t, tm (W0 t) <= Nat.max b (tm t)) -> forall k, let '(R, W) := elvl cell pre B0 R0 W0 k in
-  tame (b + 2 * k) R /\ dim R = S k /\ (forall t, tm (W t) <= Nat.max (b + 2 * k) (tm t)).
+  tame (b + 2 * k) R /\ dim R = d + k /\ (forall t, tm (W t) <= Nat.max (b + 2 * k) (tm t)).
 Proof.
-  intros big hp hB dB hR dR hW. induction k as [|k IH]; cbn [elvl]; [rewrite Nat.add_0_r; auto|].
+  intros big hp hB dB hR dR hW. induction k as [|k IH]; cbn [elvl]; [rewrite !Nat.add_0_r; auto|].
   destruct (elvl cell pre B0 R0 W0 k) as [R W]. destruct IH as (tR & eR & wW).
   pose proof (wW (var (length pre + 2 * k))) as wu. pose proof (wW (var (S (length pre + 2 * k)))) as wv. rewrite var_h in wu, wv.
   destruct (etys_tame (length pre) B0 b k hB) as [tE dE].
-  assert (all : Forall (fun A => tame b A /\ dim A <= S k) (pre ++ flat_map (fun j => [etys (length pre) B0 j; etys (length pre) B0 j]) (seq 0 k) ++ [etys (length pre) B0 k])).
+  assert (all : Forall (fun A => tame b A /\ dim A <= d + k) (pre ++ flat_map (fun j => [etys (length pre) B0 j; etys (length pre) B0 j]) (seq 0 k) ++ [etys (length pre) B0 k])).
   { apply Forall_app. split; [revert hp; apply Forall_impl; intros A []; split; [assumption|lia]|]. apply Forall_app. split.
     - apply in_pairs. intros j l. destruct (etys_tame (length pre) B0 b j hB) as [a e]. split; [exact a|lia].
     - constructor; [split; [exact tE|lia]|constructor]. }
   split; [split; [destruct tR; hts; lia|exact (proj2 tR)]|]. split; [cbn [dim]; lia|]. intros t.
   destruct (tame_cx b (pre ++ flat_map (fun j => [etys (length pre) B0 j; etys (length pre) B0 j]) (seq 0 k) ++ [etys (length pre) B0 k])) as [hc cc]; [revert all; apply Forall_impl; now intros ? []|].
-  assert (dc : dims (ectx pre B0 k) <= S k) by (unfold ectx; apply cx_dims; revert all; apply Forall_impl; now intros ? []). fold (ectx pre B0 k) in hc, cc.
+  assert (dc : dims (ectx pre B0 k) <= d + k) by (unfold ectx; apply cx_dims; revert all; apply Forall_impl; now intros ? []). fold (ectx pre B0 k) in hc, cc.
   assert (ln : S (length pre + 2 * k) = len (ectx pre B0 k)).
   { unfold ectx. rewrite cx_len, !length_app, pairs_len. cbn [length]. lia. }
   rewrite ln at 2. eapply Nat.le_trans; [apply (ind_step _ _ _ _ _ _ _ (b + 2 * k))|]; try assumption; try lia; try (apply Nat.le_0_l); eauto using tame_more with arith.
 Qed.
+Lemma elvl_low pre B0 R0 W0 b : cap + 3 <= b -> Forall (fun A => tame b A /\ dim A <= 1) pre -> tame b B0 -> dim B0 = 1 -> tame b R0 -> dim R0 = 1 ->
+  (forall t, tm (W0 t) <= Nat.max b (tm t)) -> forall k, let '(R, W) := elvl cell pre B0 R0 W0 k in
+  tame (b + 2 * k) R /\ dim R = S k /\ (forall t, tm (W t) <= Nat.max (b + 2 * k) (tm t)).
+Proof. intros big hp hB dB hR dR hW k. exact (elvl_low_d pre B0 R0 W0 b 1 ltac:(lia) hp hB dB hR dR hW k). Qed.
 Lemma wtys_tame sd dirs k : tame 0 (wtys (K := K) sd dirs k) /\ dim (wtys (K := K) sd dirs k) = S k.
 Proof.
   induction k as [|k [[a b] d]]; [destruct sd; (split; [split; [apply le_n|reflexivity]|reflexivity])|]. cbn [wtys]. unfold tame. rewrite rel_h. split; [split; [hts; lia|]|]; destruct (nth k dirs true); cbn [rel low_gaps dim]; auto; now rewrite b.
@@ -300,6 +304,117 @@ Proof.
 Qed.
 Lemma ltype_dim ps sa sb' hs Z uvs : dim (ltype cell mm ps sa sb' hs Z uvs) = S (length uvs).
 Proof. unfold ltype. rewrite dim_subst. pose proof (llvl_low ps (length uvs)) as l. destruct (llvl cell mm ps (length uvs)). apply l. Qed.
+
+(* Levels of → at a list source (S86 (a)): the pattern [wpat] at height k + 1 has height at
+   most cap + 2 + 2k, so the coherence [lcoh] over it at most cap + 3 + 2k ([lcoh_low]) *)
+Lemma wH_tame ps : tame 1 (wH mm ps) /\ dim (wH mm ps) = 1.
+Proof.
+  unfold wH. split; [|reflexivity]. split; [|reflexivity]. rewrite arr_h, star_h, var_h.
+  pose proof (lgen_low 1 (length ps) (map var (seq 0 (length ps))) (le_n _) (below_vars _ _)). lia.
+Qed.
+Lemma wCk_tame ps i : tame 1 (wCk mm ps 0 i) /\ dim (wCk mm ps 0 i) = S (S i).
+Proof.
+  induction i as [|i [[a b] d]]; cbn [wCk].
+  - destruct (wH_tame ps) as [[a b] d]. split; [split; [rewrite arr_h, !var_h; lia|cbn [low_gaps]; exact b]|cbn [dim]; now rewrite d].
+  - split; [split; [rewrite arr_h, !var_h; lia|cbn [low_gaps]; exact b]|cbn [dim]; now rewrite d].
+Qed.
+Lemma wcol_tame ps k : Forall (fun A => tame 1 A /\ dim A <= S (S k)) (wcol mm ps 0 k).
+Proof.
+  unfold wcol. apply Forall_app. split.
+  - apply in_pairs. intros j l. destruct (wCk_tame ps j) as [a e]. split; [exact a|lia].
+  - destruct (wCk_tame ps k) as [a e]. constructor; [split; [exact a|lia]|constructor].
+Qed.
+Lemma wbase_tame ps cl d : 1 <= d -> Forall (fun A => tame 1 A /\ dim A <= d) cl -> Forall (fun A => tame 1 A /\ dim A <= d) (Structures.wbase mm ps cl).
+Proof.
+  intros one hc. destruct (wH_tame ps) as [h dh].
+  assert (st0 : tame 1 (@star K) /\ dim (K := K) star <= d) by (split; [split; [apply Nat.le_0_l|reflexivity]|cbn; lia]).
+  unfold Structures.wbase. repeat (apply Forall_app; split).
+  - apply Forall_forall. intros A i. apply repeat_spec in i as ->. exact st0.
+  - apply Forall_forall. intros A i. apply repeat_spec in i as ->. exact st0.
+  - constructor; [exact st0|]. constructor; [split; [exact h|lia]|]. constructor; [split; [exact h|lia]|constructor].
+  - exact hc.
+  - apply Forall_map, Forall_forall. intros j _. split; [split; [rewrite arr_h, star_h, !var_h; lia|reflexivity]|cbn; lia].
+Qed.
+Lemma wpat_ctx ps k : cx_ (cx (Structures.wbase mm ps (wcol mm ps 0 k))) <= 1 /\ calm_ctx bonus cap weight (cx (Structures.wbase mm ps (wcol mm ps 0 k))) /\
+  dims (cx (Structures.wbase mm ps (wcol mm ps 0 k))) <= S (S k).
+Proof.
+  assert (all := wbase_tame ps (wcol mm ps 0 k) (S (S k)) ltac:(lia) (wcol_tame ps k)).
+  destruct (tame_cx 1 (Structures.wbase mm ps (wcol mm ps 0 k))) as [a b]; [revert all; apply Forall_impl; now intros ? []|].
+  split; [exact a|split; [exact b|]]. apply cx_dims. revert all. apply Forall_impl. now intros ? [].
+Qed.
+Lemma wL_low ps cl t : tm t <= 2 -> tm (wL mm ps cl t) <= 2.
+Proof.
+  intros ht. unfold wL. apply lpre_low; auto; first [lia|apply below_vars|unfold wsrc; apply Forall_map, Forall_forall; intros i _; destruct (carries _); apply Nat.le_0_l|intros; apply Nat.le_0_l|apply Nat.le_0_l].
+Qed.
+Lemma wAk_low ps k : forall cl, tame (cap + 2 + 2 * k) (wAk cell mm ps 0 k cl).
+Proof.
+  induction k as [|k IH]; intros cl; cbn [wAk].
+  - unfold wA1. split; [|reflexivity]. rewrite arr_h. pose proof (wL_low ps cl (var (wZ ps + 1)) ltac:(rewrite var_h; lia)). pose proof (wL_low ps cl (var (wZ ps + 2)) ltac:(rewrite var_h; lia)). rewrite arr_h, star_h, var_h.
+    assert (tm (lgen mm (length ps) (wsrc ps)) <= 1) by (apply lgen_low; [lia|unfold wsrc; apply Forall_map, Forall_forall; intros i _; destruct (carries _); apply Nat.le_0_l]). lia.
+  - destruct (IH cl) as [a b]. destruct (IH (wcol mm ps 0 k)) as [a' _]. destruct (wpat_ctx ps k) as (c1 & c2 & c3).
+    assert (co : forall x, tm x = 0 -> tm (coh_ cell (cx (Structures.wbase mm ps (wcol mm ps 0 k))) (wAk cell mm ps 0 k (wcol mm ps 0 k))
+      (sb (map var (seq 0 (wZ ps + 2 + length (wcol mm ps 0 k))) ++ [x] ++ map (fun j => var (wZ ps + 3 + length cl + j)) (seq 0 (length (wcar ps)))))) <= cap + 2 + 2 * S k).
+    { intros x hx. unfold coh_. eapply Nat.le_trans; [apply (h_coherence cell bonus cap weight plain_low light _ _ _ _ (cap + 2 + 2 * k))|]; try lia.
+      - exact c2.
+      - intros B' u' q' x1 x2 x3. pose proof (refl_height cell bonus cap weight plain_low light B' u' q'). lia.
+      - apply Nat.max_lub; [lia|]. assert (su (sb (map var (seq 0 (wZ ps + 2 + length (wcol mm ps 0 k))) ++ [x] ++ map (fun j => var (wZ ps + 3 + length cl + j)) (seq 0 (length (wcar ps))))) <= 0); [|lia].
+        apply sb_low, below_app; [apply below_vars|]. apply below_app; [constructor; [lia|constructor]|]. apply Forall_map, Forall_forall. intros. apply Nat.le_0_l. }
+    split; [|cbn [low_gaps]; exact b]. rewrite arr_h. pose proof (co _ (var_h (wZ ps + 3 + 2 * k))). pose proof (co _ (var_h (wZ ps + 4 + 2 * k))). lia.
+Qed.
+Lemma lcoh_low ps j t : tm (lcoh cell mm ps j t) <= Nat.max (cap + 3 + 2 * j) (tm t).
+Proof.
+  unfold lcoh, wpat. cbn [fst snd]. destruct (wAk_low ps j (wcol mm ps 0 j)) as [a _]. destruct (wpat_ctx ps j) as (c1 & c2 & c3).
+  unfold coh_. eapply Nat.le_trans; [apply (h_coherence cell bonus cap weight plain_low light _ _ _ _ (cap + 2 + 2 * j))|]; try lia.
+  - exact c2.
+  - intros B' u' q' x1 x2 x3. pose proof (refl_height cell bonus cap weight plain_low light B' u' q'). lia.
+  - apply Nat.max_lub; [lia|]. assert (su (sb (wargs ps j t)) <= tm t); [|lia]. apply sb_low.
+    unfold wargs. cbv zeta. repeat (apply below_app); try apply below_vars; try (constructor; [|constructor]); try lia; try rewrite var_h; try lia;
+      apply Forall_map, Forall_forall; intros; rewrite var_h; lia.
+Qed.
+Lemma alvl_low ps k : let '(R, W) := alvl cell mm ps k in
+  tame (cap + 3 + 2 * k) R /\ dim R = S k /\ (forall t, tm (W t) <= Nat.max (cap + 3 + 2 * k) (tm t)).
+Proof.
+  induction k as [|k IH]; [apply llvl_low|]. cbn [alvl]. destruct (alvl cell mm ps k) as [R W]. destruct IH as ([a b] & d & w).
+  pose proof (w (var (S (3 * length ps) + 2 * k))) as wu. pose proof (w (var (S (S (3 * length ps) + 2 * k)))) as wv. rewrite var_h in wu, wv.
+  split; [split; [rewrite arr_h; lia|cbn [low_gaps]; exact b]|]. split; [cbn [dim]; now rewrite d|].
+  intros t. destruct (wcar ps); [lia|]. pose proof (lcoh_low ps k t). lia.
+Qed.
+Lemma aty_tame n j : tame 1 (aty mm n j) /\ dim (aty mm n j) = S j.
+Proof.
+  induction j as [|j [[a b] d]]; cbn [aty].
+  - split; [split; [rewrite arr_h, star_h, var_h; pose proof (lgen_low 1 n (map var (seq 0 n)) (le_n _) (below_vars _ _)); lia|reflexivity]|reflexivity].
+  - split; [split; [rewrite arr_h, !var_h; lia|cbn [low_gaps]; exact b]|cbn [dim]; now rewrite d].
+Qed.
+Lemma lslots_tame n : Forall (fun A => tame 0 A /\ dim A <= 1) (lslots (K := K) n).
+Proof.
+  unfold lslots. assert (st0 : tame 0 star /\ dim (K := K) star <= 1) by (split; [split; [apply Nat.le_0_l|reflexivity]|cbn; lia]).
+  repeat (apply Forall_app; split); [apply Forall_forall; intros A i; apply repeat_spec in i as ->; exact st0..| |constructor; [exact st0|constructor]].
+  apply Forall_map, Forall_forall. intros i _. split; [split; [apply Nat.le_0_l|reflexivity]|apply le_n].
+Qed.
+Lemma plvl_low ps p k : let '(R, W) := plvl cell mm ps p k in
+  tame (cap + 3 + 2 * k) R /\ dim R = S k /\ (forall t, tm (W t) <= Nat.max (cap + 3 + 2 * k) (tm t)).
+Proof.
+  unfold plvl. destruct (Nat.leb_spec k p) as [le|gt]; [apply alvl_low|].
+  pose proof (alvl_low ps p) as al. destruct (alvl cell mm ps p) as [R0 W0] eqn:e. destruct al as (t0 & d0 & w0). cbn [fst snd].
+  destruct (aty_tame (length ps) p) as [ta da].
+  assert (pre : Forall (fun A => tame (cap + 3 + 2 * p) A /\ dim A <= S p) (apre mm (length ps) p)).
+  { unfold apre. apply Forall_app. split.
+    - generalize (lslots_tame (length ps)). apply Forall_impl. intros A [a b]. split; [apply (tame_more 0); [lia|exact a]|lia].
+    - apply in_pairs. intros j l. destruct (aty_tame (length ps) j) as [a b]. split; [apply (tame_more 1); [lia|exact a]|lia]. }
+  pose proof (elvl_low_d (apre mm (length ps) p) (aty mm (length ps) p) R0 W0 (cap + 3 + 2 * p) (S p) ltac:(lia) pre
+    (tame_more 1 (cap + 3 + 2 * p) _ ltac:(lia) ta) da t0 d0 w0 (k - p)) as h.
+  destruct (elvl cell (apre mm (length ps) p) (aty mm (length ps) p) R0 W0 (k - p)) as [R W]. destruct h as (a & b & c).
+  replace (cap + 3 + 2 * p + 2 * (k - p)) with (cap + 3 + 2 * k) in a, c by lia. split; [exact a|]. split; [lia|exact c].
+Qed.
+Lemma lwhiskP_low ps p sa sb' hs Z uvs c n : cap + 3 + 2 * length uvs <= n -> below n sa -> below n sb' -> (forall i, i < length ps -> tm (hs i) <= n) -> tm Z <= n ->
+  Forall (fun '(u, v) => tm u <= n /\ tm v <= n) uvs -> (tm c <= n -> tm (lwhiskP cell mm ps p sa sb' hs Z uvs c) <= n) /\ ty (ltypeP cell mm ps p sa sb' hs Z uvs) <= n.
+Proof.
+  intros big a b h z u. unfold lwhiskP, ltypeP. pose proof (plvl_low ps p (length uvs)) as l. destruct (plvl cell mm ps p (length uvs)) as [R W]. destruct l as (l1 & _ & l). cbn [fst snd]. split.
+  - intros hc. apply subst_tm_low; [specialize (l (var (S (3 * length ps) + 2 * length uvs))); rewrite var_h in l; lia|]. apply sb_low, below_app; [now apply linst_low|]. apply below_app; [now apply pairs_low|now repeat constructor].
+  - apply subst_ty_low; [destruct l1; lia|]. apply sb_low, below_app; [now apply linst_low|now apply pairs_low].
+Qed.
+Lemma ltypeP_dim ps p sa sb' hs Z uvs : dim (ltypeP cell mm ps p sa sb' hs Z uvs) = S (length uvs).
+Proof. unfold ltypeP. rewrite dim_subst. pose proof (plvl_low ps p (length uvs)) as l. destruct (plvl cell mm ps p (length uvs)). apply l. Qed.
 
 (* The levels of a cell *)
 Lemma tower_h A : match tower A with
@@ -460,11 +575,12 @@ Proof.
       apply whiskN_low; auto; [unfold dirs_of; rewrite length_map; lia|apply over_src|apply over_tgt|apply over_tgt]; auto; lia. }
     destruct (classify st same mm q E Sr); [exact plain|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:p; [|exact plain]. destruct (list_args same mm Sr) as [ts|] eqn:l; [|exact plain].
     unfold list_parts in p. rewrite l in p. apply all_parts_len in p. apply list_args_h in l as [l1 l2]. specialize (l2 e f1).
-    apply lwhisk_low; auto; [rewrite le; lia|..].
-    + apply Forall_map. rewrite Forall_forall in *. intros t i. apply over_src; [auto|]. specialize (l1 t i). lia.
-    + apply Forall_map. rewrite Forall_forall in *. intros t i. apply over_tgt; [auto|]. specialize (l1 t i). lia.
-    + intros i li. apply lmaps_low; [exact l2|revert l1; apply Forall_impl; intros; lia|lia].
-    + apply over_tgt; auto. lia.
+    destruct (all_eqv ds); [apply lwhisk_low|apply lwhiskP_low]; auto;
+      first [rewrite le; lia
+        |apply Forall_map; rewrite Forall_forall in *; intros t i; apply over_src; [auto|]; specialize (l1 t i); lia
+        |apply Forall_map; rewrite Forall_forall in *; intros t i; apply over_tgt; [auto|]; specialize (l1 t i); lia
+        |intros i li; apply lmaps_low; [exact l2|revert l1; apply Forall_impl; intros; lia|lia]
+        |apply over_tgt; auto; lia|assumption].
 Qed.
 Lemma ctype_low : ty (ctype st cell same mm q E src tgt hm hc A) <= n /\ dim (ctype st cell same mm q E src tgt hm hc A) <= dim A.
 Proof.
@@ -488,13 +604,13 @@ Proof.
       - split; [exact x|]. rewrite y, ld. cbn [dim]. lia. }
     destruct (classify st same mm q E Sr); [exact plain|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:p; [|exact plain]. destruct (list_args same mm Sr) as [ts|] eqn:l; [|exact plain].
     unfold list_parts in p. rewrite l in p. apply all_parts_len in p. apply list_args_h in l as [l1 l2]. specialize (l2 e f1).
-    split; [|rewrite ltype_dim, le; lia]. eapply (proj2 (lwhisk_low ps _ _ _ _ _ (var 0) n _ _ _ _ _ _)). Unshelve.
-    + rewrite le. lia.
-    + apply Forall_map. rewrite Forall_forall in *. intros t i. apply over_src; [auto|]. specialize (l1 t i). lia.
-    + apply Forall_map. rewrite Forall_forall in *. intros t i. apply over_tgt; [auto|]. specialize (l1 t i). lia.
-    + intros i li. apply lmaps_low; [exact l2|revert l1; apply Forall_impl; intros; lia|lia].
-    + exact s3.
-    + exact en.
+    destruct (all_eqv ds); [split; [|rewrite ltype_dim, le; lia]; refine (proj2 (lwhisk_low ps _ _ _ _ _ (var 0) n _ _ _ _ _ _))
+      |split; [|rewrite ltypeP_dim, le; lia]; refine (proj2 (lwhiskP_low ps _ _ _ _ _ _ (var 0) n _ _ _ _ _ _))];
+      first [rewrite le; lia
+        |apply Forall_map; rewrite Forall_forall in *; intros t i; apply over_src; [auto|]; specialize (l1 t i); lia
+        |apply Forall_map; rewrite Forall_forall in *; intros t i; apply over_tgt; [auto|]; specialize (l1 t i); lia
+        |intros i li; apply lmaps_low; [exact l2|revert l1; apply Forall_impl; intros; lia|lia]
+        |apply over_tgt; auto; lia|assumption].
 Qed.
 End At.
 

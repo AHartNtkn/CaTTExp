@@ -2,6 +2,7 @@
 //! `notes/checker-lim-mu-retirement.md`). The type is `betacl.rs`'s
 //! path_B ⇛ path_A with the cone formers in place of the old ones.
 
+use std::collections::HashMap;
 use crate::check::Checker;
 use crate::syntax::*;
 
@@ -594,10 +595,42 @@ impl Checker {
             if std::env::var("KBCA_DBG").is_ok() { eprintln!("KGB ok"); }
             self.mf_etr(kgi, kgb)?
         };
+        // KF′ (from step 1's PA, hp's cy and KFB's Lk term) in place of
+        // IKA ; KFB, so that Kα and the assembly use the same move identity
+        let kfid_mv = if std::env::var("KBCA_KFP").is_ok() {
+            let r = (|| -> R<TmId> {
+                let (an_, _, _) = self.abc_split_rec(ca[nn + 9])?;
+                let la = self.abc_kcomp_leaves(an_)?;
+                let Tm::Coh(_, l7) = self.st.tmd(la[7]).clone() else { return Err("KF′: l7".into()) };
+                let n7 = l7.len();
+                let (kap, pig) = (l7[n7 - 5], l7[n7 - 1]);
+                let (za, uns) = self.etr_parts(kap)?;
+                let x = self.rt_l1ac(za, uns, pig)?;
+                let k1 = self.rt_kα1(&la, x)?;
+                let (_, _, r) = self.eq_ends(k1)?;
+                let (mkp, _) = self.etr_parts(r)?;
+                let Tm::Coh(_, mka) = self.st.tmd(mkp).clone() else { return Err("KF′: MVK".into()) };
+                let pp = mka[mka.len() - 7];
+                let bf0 = lp.ends[0].2.iter().flatten().next().copied().ok_or("KF′: no B_f")?;
+                let (_, xsb) = self.etr_parts(bf0)?;
+                let (x12b, _) = self.etr_parts(xsb)?;
+                let (x1b, _) = self.etr_parts(x12b)?;
+                let Tm::Coh(_, x1ba) = self.st.tmd(x1b).clone() else { return Err("KF′: XS".into()) };
+                let hq_ = self.esym_arg_pub(x1ba[6])?;
+                let (mks, _) = self.etr_parts(hq_)?;
+                let mk = self.esym_arg_pub(mks)?;
+                let Tm::Coh(_, mka) = self.st.tmd(mk).clone() else { return Err("KF′: mk".into()) };
+                let cym = mka[mka.len() - 7];
+                let (_, kfb) = self.etr_parts(kfid)?;
+                let Tm::Coh(_, fa) = self.st.tmd(kfb).clone() else { return Err("KF′: KFB".into()) };
+                self.rt_kfp(pp, cym, *fa.last().unwrap())
+            })();
+            match r { Ok(k) => { let (_, a1, b1) = self.eq_ends(k)?; let (_, a2, b2) = self.eq_ends(kfid)?; eprintln!("KF′ early: same type as KF: {} {}", a1 == a2, b1 == b2); k } Err(e) => { eprintln!("KF′ early failed: {}", e.chars().take(300).collect::<String>()); kfid } }
+        } else { kfid };
         // X′ : ich(Φ, π_g) ≡ mv2(e_y⁻¹, (e′_x ▹ θ)⁻¹ ; as, ks′, kt′; m_g)
         let xp = {
             let (kfn, kgn, ksn, ktn) = (ca[nn + 3], ca[nn + 6], ca[nn + 9], ca[nn + 12]);
-            let k = self.abc_mv2k(kfn, kgn, ksn, ktn, m[g - 1], kfid, kgid).map_err(|x| format!("[MV2K] {}", x))?;
+            let k = self.abc_mv2k(kfn, kgn, ksn, ktn, m[g - 1], kfid_mv, kgid).map_err(|x| format!("[MV2K] {}", x))?;
             self.mf_etr(c1, k)?
         };
         if std::env::var("KBCA_DBG").is_ok() { let t = self.infer(xp)?; eprintln!("X′ ok: {}", self.pp_ty(t).len()); }
@@ -614,6 +647,7 @@ impl Checker {
             let t = self.infer(xiq)?;
             eprintln!("ΞQ ok: {}; |ΞQ| ≡ Q: {}", self.pp_ty(t).len(), r == qq);
             let gl = self.abc_goals(b, w, c, c2, m, g, xp).map_err(|x| format!("[goals] {}", x))?;
+            self.slots.insert("VS", gl.vs); self.slots.insert("XIQ", gl.xiq);
             let ty = self.ac_bca_type(b, w, c, c2, m, g)?;
             let (_, l, _) = self.eq_ends(gl.pb3)?;
             eprintln!("goals ok; pb3's left end is path_B: {}", l == ty.path_b);
@@ -1083,7 +1117,7 @@ impl Checker {
                     eprintln!("OS: ksN is X′'s: {}", ksn0 == ksn);
                     let s3 = self.rt_xcc(spn).map_err(|x| format!("[XCC] {}", x))?;
                     let s4 = self.rt_x2(an, bn).map_err(|x| format!("[X2] {}", x))?;
-                    let _ = (s0, s1, s2, s3, s4);
+                    for (k_, v_) in [("OS0", s0), ("OS1", s1), ("OS2", s2), ("OS3", s3), ("OS4", s4)] { self.slots.insert(k_, v_); }
                     Ok(s4)
                 })();
                 match r { Ok(_) => eprintln!("OS: xs down to XC(A), XC(B): pieces ok"), Err(x) => eprintln!("OS: failed: {}", x) }
@@ -1121,6 +1155,7 @@ impl Checker {
                         let (_, kml, kmr) = self.eq_ends(kmid_out)?;
                         let (_, kgl, kgr) = self.eq_ends(kgid)?;
                         eprintln!("KT: kmid : {} ≡ {}\n  kgid : {} ≡ {}\n  km is B's: {}; kg is B's: {}", self.abc_tree(kml, 0), self.abc_tree(kmr, 0), self.abc_tree(kgl, 0), self.abc_tree(kgr, 0), kml == km, kgl == kg);
+                        self.slots.insert("CHX", chx);
                         match self.rt_kt_mid(chx, kmid_out, kgid, phi, pix, th) {
                             Ok(x) => {
                                 let t = self.infer(x)?; eprintln!("KT: MID ok ({})", self.pp_ty(t).len());
@@ -1927,6 +1962,7 @@ impl Checker {
                                                     let (_, _, a1) = self.eq_ends(ca1)?;
                                                     let s6 = { let t = wl(self, mid, ca3)?; wl(self, a1, t)? };
                                                     let kt = self.mf_chain(vec![s1, s2, s3, s4, s5, s6])?;
+                                                    self.slots.insert("KTH", kt);
                                                     let _ = self.infer(kt)?;
                                                     let (_, l, r) = self.eq_ends(kt)?;
                                                     let xb = self.rt_xc(bn)?;
@@ -2046,27 +2082,7 @@ impl Checker {
                 let hq = { let s_ = x1a[6]; let a_ = self.esym_arg_pub(s_)?; a_ };
                 let (_, hp) = self.etr_parts(hq)?;
                 // leaves of a right-nested KCOMP: (mvmv⁻¹ ; cong(ks)) ; rest
-                let leaves = |ck: &mut Checker, mut t: TmId| -> R<Vec<TmId>> {
-                    let mut out = vec![];
-                    loop {
-                        let isk = match ck.etr_parts(t) {
-                            Ok((ab, _)) => match ck.etr_parts(ab) {
-                                Ok((_, cg)) => ck.abc_hname(cg).map(|n| n.starts_with("acs_mvcong")).unwrap_or(false),
-                                Err(_) => false,
-                            },
-                            Err(_) => false,
-                        };
-                        match ck.etr_parts(t) {
-                            Ok((ab, rest)) if isk => {
-                                let (_, cg) = ck.etr_parts(ab)?;
-                                let Tm::Coh(_, cga) = ck.st.tmd(cg).clone() else { return Err("cong".into()) };
-                                out.push(cga[cga.len() - 5]);
-                                t = rest;
-                            }
-                            _ => { out.push(t); return Ok(out); }
-                        }
-                    }
-                };
+                let leaves = |ck: &mut Checker, t: TmId| -> R<Vec<TmId>> { ck.abc_kcomp_leaves(t) };
                 let la = leaves(self, an)?;
                 let lb = leaves(self, hp)?;
                 eprintln!("KA: leaves A {} hp {}", la.len(), lb.len());
@@ -2780,6 +2796,7 @@ impl Checker {
                                                                                     let tot = self.mf_chain(vec![s1, s2, s3, s4, s5, s6, s7, s8])?;
                                                                                     let c1s = self.mf_esym(c1)?;
                                                                                     let fin = self.mf_etr(tot, c1s)?;
+                                                                                    self.slots.insert("KMN", fin);
                                                                                     let (_, a, b) = self.eq_ends(fin)?;
                                                                                     eprintln!("KA: NAT2 KM″ ≡ KM assembled: ends {} {}", a == k, b == kmid_out);
                                                                                     Ok(fin)
@@ -2921,7 +2938,13 @@ impl Checker {
                                                             if std::env::var("KBCA_KAG").is_ok() {
                                                                 let (k0_, e0_, bfs0_, _) = lp.ends[0].clone();
                                                                 match self.abc_kalpha(b, &sg1, g, k0_, &e0_, &bfs0_, an, k1, pp, qq, hp, lc, kcr, cym, cxm, kfp, k, lkx) {
-                                                                    Ok(x) => { let t = self.infer(x)?; eprintln!("KA: Kα GEN ok ({})", self.pp_ty(t).len()); }
+                                                                    Ok(x) => {
+                                                                        let t = self.infer(x)?; eprintln!("KA: Kα GEN ok ({})", self.pp_ty(t).len());
+                                                                        self.slots.insert("KAL", x);
+                                                                        if std::env::var("KBCA_OSG").is_ok() {
+                                                                            match self.abc_os_glue() { Ok(o) => { let t = self.infer(o)?; eprintln!("OS: glued ({})", self.pp_ty(t).len()); } Err(e) => eprintln!("OS: glue failed: {}", e.chars().take(3000).collect::<String>()) }
+                                                                        }
+                                                                    }
                                                                     Err(e) => eprintln!("KA: Kα failed: {}", e.chars().take(3000).collect::<String>()),
                                                                 }
                                                             }
@@ -5775,11 +5798,11 @@ impl Checker {
         let l1 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg1.clone()));
         let l2 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg2.clone()));
         let aa = self.ac_lamc(b, w, c, c2, m)?;
-        let e = self.cone_beta_eq(b, &sg2, xi)?;
+        let e = self.cone_beta_eq(b, &sg2, xi)?; self.slots.insert("BX2", e);
         let b2x = self.coh_abs(e)?;
-        let e = self.cone_beta_eq(b, &sg1, xi)?;
+        let e = self.cone_beta_eq(b, &sg1, xi)?; self.slots.insert("BX1", e);
         let b1x = self.coh_abs(e)?;
-        let e = self.cone_beta_eq(b, &sg1, yi)?;
+        let e = self.cone_beta_eq(b, &sg1, yi)?; self.slots.insert("BY1", e);
         let b1y = self.coh_abs(e)?;
         let bb = self.ac_beta_arrow(b, &sg1, g)?;
         let b1f = self.coh_abs(bb)?;
@@ -8048,6 +8071,349 @@ impl Checker {
     /// Kα : XC(A) ≡ R_α, one GEN over the K-form facts (υ_g side; every θ-part
     /// inside an atom)
     #[allow(clippy::too_many_arguments)]
+    /// the non-variable objects under the given terms and their atoms' types
+    /// (skipping list objects and signature objects), for forcing as GEN atoms
+    pub(crate) fn rt_objects_under(&mut self, roots: &[TmId]) -> Vec<TmId> {
+        let mut found: Vec<TmId> = vec![];
+        let mut st: Vec<TmId> = roots.to_vec();
+        for &e in roots { if let Ok(t) = self.infer(e) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); } }
+        let mut seen = std::collections::HashSet::new();
+        while let Some(t) = st.pop() {
+            if !seen.insert(t) { continue; }
+            if let Ok(ty) = self.infer(t) {
+                if matches!(self.st.tyd(ty), Ty::Star) && !matches!(self.st.tmd(t), Tm::Var(_)) && !found.contains(&t) {
+                    let p_ = self.pp(t);
+                    if !p_.starts_with("lst(") && !p_.starts_with("(B/") { found.push(t); }
+                }
+            }
+            match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+        }
+        found
+    }
+
+    /// the θ parts of E and Ξ_Q with the arrow cell W (their common leftmost
+    /// leaf) taken out: (E′, X′), each factor stripped of W
+    pub(crate) fn abc_os_core(&mut self, e: TmId, xiq: TmId) -> R<(TmId, TmId)> {
+        let mut fs = vec![]; self.abc_etr_factors(e, &mut fs);
+        let mut xs = vec![]; self.abc_etr_factors(xiq, &mut xs);
+        let args = |ck: &Checker, t: TmId| -> R<Vec<TmId>> { match ck.st.tmd(t) { Tm::Coh(_, a) => Ok(a.clone()), _ => Err("OS core: not a coherence".into()) } };
+        // a pure rebracketing factor, stripped
+        let rebr = |ck: &mut Checker, f: TmId| -> R<TmId> {
+            let (_, a, b) = ck.eq_ends(f)?;
+            let mut la = vec![]; let ta = ck.rt_vtree(a, &mut la);
+            let mut lb = vec![]; let tb = ck.rt_vtree(b, &mut lb);
+            if la != lb { return Err(format!("OS core: {} is not a rebracketing", ck.abc_hname(f).unwrap_or_default())); }
+            let (sa, sb) = (ta.strip0().ok_or("strip")?, tb.strip0().ok_or("strip")?);
+            ck.rt_rebr(&la[1..], &sa, &sb)
+        };
+        let mut ep = vec![];
+        // f1 … f3: evcr((W ; y), X) ↦ evcr(y, X)
+        for i in 0..3 {
+            let a = args(self, fs[i])?;
+            let (p, x) = (a[a.len() - 5], a[a.len() - 1]);
+            let mut lv = vec![]; let _ = self.rt_vtree(p, &mut lv);
+            if lv.len() != 2 { return Err("OS core: f1–f3's whisker".into()); }
+            ep.push(self.evcr_at(lv[1], x)?);
+        }
+        ep.push(rebr(self, fs[3])?);
+        { let a = args(self, fs[4])?; ep.push(a[a.len() - 1]); }
+        ep.push(rebr(self, fs[5])?);
+        {
+            let a = args(self, fs[6])?;
+            let (ra, q) = (a[a.len() - 3], a[a.len() - 1]);
+            let (s1, rest) = self.etr_parts(ra)?;
+            let (bbk, _) = self.etr_parts(rest)?;
+            let (wab, _) = self.etr_parts(bbk)?;
+            let acm = *args(self, s1)?.last().unwrap();
+            let absk = *args(self, wab)?.last().unwrap();
+            let r = self.mf_etr(acm, absk)?;
+            ep.push(self.evcl_at(r, q)?);
+        }
+        let mut xp = vec![];
+        xp.push(rebr(self, xs[0])?);
+        {
+            let a = args(self, xs[1])?;
+            let mi = self.abc_lib_midx("bcl_mid3")?;
+            let (_, src, _) = self.eq_ends(xs[1])?;
+            let mut lv = vec![]; let _ = self.rt_vtree(src, &mut lv);
+            xp.push(self.evcl_at(a[mi], *lv.last().unwrap())?);
+        }
+        xp.push(rebr(self, xs[2])?);
+        {
+            let a = args(self, xs[3])?;
+            let mi = self.abc_lib_midx("bcl_lst3")?;
+            let (_, src, _) = self.eq_ends(xs[3])?;
+            let Tm::Coh(_, sa) = self.st.tmd(src).clone() else { return Err("x4 src".into()) };
+            // vcomp3(a, b, c): b is the middle cell
+            let d = { let ty = self.infer(src)?; self.st.ty_dim(ty) };
+            let cells: Vec<TmId> = sa.iter().copied().filter(|x| self.infer(*x).map(|ty| self.st.ty_dim(ty) == d).unwrap_or(false)).collect();
+            let b = cells[cells.len() - 2];
+            xp.push(self.evcr_at(b, a[mi])?);
+        }
+        xp.push(rebr(self, xs[4])?);
+        for (nm, v) in [("E′", &ep), ("X′", &xp)] {
+            for (i, f) in v.iter().enumerate() { if let Err(e) = self.infer(*f) { return Err(format!("OS core: {}[{}] ill typed: {}", nm, i, e.chars().take(300).collect::<String>())); } }
+        }
+        let el = self.mf_chain(ep)?;
+        let xl = self.mf_chain(xp)?;
+        let (_, a1, b1) = self.eq_ends(el)?; let (_, a2, b2) = self.eq_ends(xl)?;
+        eprintln!("OS: core chains parallel: {} {}", a1 == a2, b1 == b2);
+        Ok((el, xl))
+    }
+
+    /// OS : VS ≡ Ξ_Q from the probes' pieces (slots): XS down to XC(A), XC(B)
+    /// (OS0 … OS4), Kθ (KTH), Kα at KM″ (KAL) and KM″ ≡ KM (KMN)
+    pub(crate) fn abc_os_glue(&mut self) -> R<TmId> {
+        let sl = |ck: &Checker, k: &str| -> R<TmId> { ck.slots.get(k).copied().ok_or_else(|| format!("OS: slot {} missing", k)) };
+        let (vs, xiq) = (sl(self, "VS")?, sl(self, "XIQ")?);
+        let (kth, kal, kmn) = (sl(self, "KTH")?, sl(self, "KAL")?, sl(self, "KMN")?);
+        // Kα at KM: R_α(KM″) ≡ R_α(KM) by congruence of AC along KM″ ≡ KM
+        let (_, _, ra) = self.eq_ends(kal)?;
+        let (s1, rest) = self.etr_parts(ra)?;
+        let (_, kmx, _) = self.eq_ends(kmn)?;
+        let ac0 = self.rt_ac(kmx)?;
+        let ac1 = self.rt_cong_at(ac0, kmx, kmn)?;
+        let s1c = self.rt_cong_at(s1, ac0, ac1)?;
+        let ka2 = { let x = self.rt_cwr(s1c, rest)?; self.mf_etr(kal, x)? };
+        let _ = self.infer(ka2)?;
+        eprintln!("OS: Kα at KM ok");
+        let mut steps = vec![];
+        let mut cur = vs;
+        for k in ["OS0", "OS1", "OS2", "OS3", "OS4", "KTH", "KA2"] {
+            let e = if k == "KA2" { ka2 } else { sl(self, k)? };
+            let st = self.rt_rewrite(cur, e).map_err(|x| format!("[{}] {}", k, x))?;
+            cur = self.eq_rhs_of(st)?;
+            steps.push(st);
+            let _ = self.infer(st)?;
+            eprintln!("OS: rewrite {} ok", k);
+        }
+        let ch = self.mf_chain(steps)?;
+        if std::env::var("KOS_SHOW").is_ok() {
+            for (nm, t) in [("E", cur), ("XIQ", xiq)] {
+                let mut fs = vec![]; self.abc_etr_factors(t, &mut fs);
+                eprintln!("OS: {} has {} factors", nm, fs.len());
+                for f in &fs {
+                    let (_, x, y) = self.eq_ends(*f)?;
+                    let d: u32 = std::env::var("KOS_DIM").ok().and_then(|x| x.parse().ok()).unwrap_or(2);
+                    let dp: usize = std::env::var("KOS_DEPTH").ok().and_then(|x| x.parse().ok()).unwrap_or(8);
+                    let nm = HashMap::new();
+                    let (fs_, xs_, ys_) = (self.rt_shape(*f, d + 1, &nm, dp), self.rt_shape(x, d, &nm, dp), self.rt_shape(y, d, &nm, dp));
+                    eprintln!("   {}\n      : {}\n      ≡ {}", fs_.chars().take(1500).collect::<String>(), xs_.chars().take(1500).collect::<String>(), ys_.chars().take(1500).collect::<String>());
+                }
+            }
+        }
+        let (_, el, er) = self.eq_ends(cur)?;
+        let (_, ql, qr) = self.eq_ends(xiq)?;
+        eprintln!("OS: E parallel to Ξ_Q: {} {}", el == ql, er == qr);
+        if std::env::var("KOS_BT").is_ok() {
+            // the β part after βB: evcl(s5, m▹θ) ; f8 … f12 ≡ x7
+            let mut fs = vec![]; self.abc_etr_factors(cur, &mut fs);
+            let mut xs = vec![]; self.abc_etr_factors(xiq, &mut xs);
+            let Tm::Coh(_, f7a) = self.st.tmd(fs[6]).clone() else { return Err("f7".into()) };
+            let (ra_, q) = (f7a[f7a.len() - 3], f7a[f7a.len() - 1]);
+            let (_, rest) = self.etr_parts(ra_)?;
+            let (bbk, s5) = self.etr_parts(rest)?;
+            let (_, bbx) = self.etr_parts(bbk)?;
+            let (_, bbx) = self.etr_parts(bbx)?;
+            let xb = { let Tm::Coh(_, xa) = self.st.tmd(xs[5]).clone() else { return Err("x6".into()) }; xa[xa.len() - 3] };
+            eprintln!("OS: β: x6 is evcl(bb, q): {}; q's: {}", xb == bbx, { let Tm::Coh(_, xa) = self.st.tmd(xs[5]).clone() else { return Err("x6".into()) }; xa[xa.len() - 1] == q });
+            let mut ch = vec![self.evcl_at(s5, q)?];
+            ch.extend(fs[7..].iter().copied());
+            let l = self.mf_chain(ch)?;
+            let r = xs[6];
+            let (_, l1, l2) = self.eq_ends(l)?; let (_, r1, r2) = self.eq_ends(r)?;
+            eprintln!("OS: β rest parallel to x7: {} {}", l1 == r1, l2 == r2);
+            let (_, cx, cx2) = self.cell_of(q)?;
+            let mut bx: Vec<(String, TmId)> = vec![("!CX".into(), cx), ("!CX2".into(), cx2), ("!MXT".into(), q)];
+            if let Some(t) = self.slots.get("BY1").copied() {
+                if std::env::var("KOS_BTORD").is_ok() {
+                    let (_, lu, cy_) = self.eq_ends(t)?;
+                    let Tm::Coh(_, ca) = self.st.tmd(lu).clone() else { return Err("by1".into()) };
+                    let n = ca.len();
+                    let (w0, tt, l1, bo, uy) = (ca[n - 5], ca[n - 4], ca[n - 3], ca[n - 2], ca[n - 1]);
+                    let _ = (tt, l1, uy);
+                    bx.splice(0..0, [("W".to_string(), w0), ("Bo".into(), bo), ("!LU".into(), lu), ("cy".into(), cy_)]);
+                }
+                bx.push(("!by1".into(), t));
+            }
+            { let Tm::Coh(_, sa) = self.st.tmd(s5).clone() else { return Err("s5".into()) }; bx.push(("%cg".into(), *sa.last().unwrap())); }
+            // KF′ and its source
+            let mut st = vec![l]; let mut seen = std::collections::HashSet::new();
+            while let Some(t) = st.pop() {
+                if !seen.insert(t) { continue; }
+                if let Tm::Coh(_, a) = self.st.tmd(t).clone() {
+                    if self.abc_hname(t).map(|h| h.starts_with("rt_ac")).unwrap_or(false) {
+                        let qq = *a.last().unwrap();
+                        let hq = self.abc_hname(qq).unwrap_or_default();
+                        if hq != "refl" && !hq.starts_with("abc_ess") && !bx.iter().any(|e| e.1 == qq) { let (_, g0, _) = self.eq_ends(qq)?; bx.push(("!gF".into(), g0)); bx.push(("!QF".into(), qq)); }
+                    }
+                    st.extend(a);
+                }
+            }
+            if std::env::var("KOS_BTOBJ").is_ok() {
+                let mut roots = vec![l, r]; roots.extend(bx.iter().map(|x| x.1));
+                for (i, o) in self.rt_objects_under(&roots).into_iter().enumerate() { eprintln!("OS: β object {}", self.pp(o)); bx.insert(0, (format!("O{}", i), o)); }
+            }
+            if std::env::var("KOS_BTORD").is_ok() {
+                let key = ["W", "Bo", "!LU", "cy", "!CX", "%cg", "!CX2", "!MXT", "!by1", "!gF", "!QF"];
+                bx.sort_by_key(|x| key.iter().position(|k| *k == x.0).unwrap_or(99));
+            }
+            if let Ok(d) = std::env::var("KOS_BTDROP") { bx.retain(|x| !d.split(',').any(|q| q == x.0)); }
+            let bxr: Vec<(&str, TmId)> = bx.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+            match self.rt_gen_auto(l, r, &bxr) { Ok(g) => { let _ = self.infer(g)?; eprintln!("OS: β rest GEN ok"); } Err(e) => eprintln!("OS: β rest GEN failed: {}", e.chars().take(2500).collect::<String>()) }
+        }
+        if std::env::var("KOS_VT").is_ok() {
+            let mut fs = vec![]; self.abc_etr_factors(cur, &mut fs);
+            let mut xs = vec![]; self.abc_etr_factors(xiq, &mut xs);
+            let mut lv: Vec<TmId> = vec![];
+            for (nm, list) in [("f", fs.clone()), ("x", xs.clone())] {
+                for (i, f) in list.iter().enumerate() {
+                    let (_, a, b) = self.eq_ends(*f)?;
+                    let sa = self.rt_vleaves(a, &mut lv);
+                    let sb = self.rt_vleaves(b, &mut lv);
+                    eprintln!("OS: {}{} {}: {}  ≡  {}", nm, i + 1, self.abc_hname(*f).unwrap_or_default(), sa, sb);
+                }
+            }
+            let nm = HashMap::new();
+            for (i, l) in lv.iter().enumerate() { let sh = self.rt_shape(*l, 2, &nm, 4); eprintln!("OS:   L{} = {}", i, sh.chars().take(200).collect::<String>()); }
+        }
+        let (gl_, gr_) = if std::env::var("KOS_TC").is_ok() { self.abc_os_core(cur, xiq)? } else { (cur, xiq) };
+        let mut ex: Vec<(String, TmId)> = vec![];
+        if std::env::var("KOS_SOLVE").is_ok() {
+            for (nm, k) in [("chx", "CHX"), ("bb", "BB")] {
+                let y = sl(self, k)?;
+                let s = self.abc_solve(y)?;
+                let r = self.rt_rts(y)?;
+                ex.push((format!("!{}", nm), y)); ex.push((format!("!S{}", nm), s)); ex.push((format!("!RTS{}", nm), r));
+            }
+        }
+        if std::env::var("KOS_BETA").is_ok() {
+            for (nm, k) in [("!bx1", "BX1"), ("!bx2", "BX2"), ("!by1", "BY1")] { if let Some(t) = self.slots.get(k).copied() { ex.push((nm.into(), t)); } }
+        }
+        if let Ok(pfx) = std::env::var("KOS_AC") {
+            // the AC's move identities, forced (with their ends when pfx is '+')
+            let mut seen = std::collections::HashSet::new();
+            let mut st = vec![gl_, gr_];
+            let mut k = 0;
+            while let Some(t) = st.pop() {
+                if !seen.insert(t) { continue; }
+                if let Tm::Coh(_, xs) = self.st.tmd(t).clone() {
+                    if self.abc_hname(t).map(|h| h.starts_with("rt_ac")).unwrap_or(false) {
+                        let q = *xs.last().unwrap();
+                        if !ex.iter().any(|e| e.1 == q) {
+                            let tq = self.infer(q)?;
+                            let same: Vec<String> = ex.iter().filter(|e| e.0.contains('Q')).filter_map(|e| { let t2 = self.infer(e.1).ok()?; if t2 == tq { Some(e.0.clone()) } else { None } }).collect();
+                            ex.push((format!("{}Q{}", pfx, k), q)); k += 1;
+                            eprintln!("OS: AC arg Q{} = {} (same type as {:?})", k - 1, self.abc_tree(q, 0).chars().take(200).collect::<String>(), same);
+                            if same.len() > 0 {
+                                let o = ex.iter().find(|e| e.0 == same[0]).unwrap().1;
+                                if let (Ok((a1, b1)), Ok((a2, b2))) = (self.etr_parts(q), self.etr_parts(o)) { eprintln!("    parts equal: {} {}", a1 == a2, b1 == b2); }
+                            }
+                        }
+                        continue;
+                    }
+                    st.extend(xs);
+                }
+            }
+        }
+        if std::env::var("KOS_AC2").is_ok() {
+            // each AC(Q) (Q a move identity) forced with its source |G⁻¹|, which it contracts
+            let mut seen = std::collections::HashSet::new();
+            let mut st = vec![gl_, gr_];
+            let mut k = 0;
+            while let Some(t) = st.pop() {
+                if !seen.insert(t) { continue; }
+                if let Tm::Coh(_, xs) = self.st.tmd(t).clone() {
+                    if self.abc_hname(t).map(|h| h.starts_with("rt_ac")).unwrap_or(false) {
+                        let q = *xs.last().unwrap();
+                        let hq = self.abc_hname(q).unwrap_or_default();
+                        if hq == "refl" || hq.starts_with("abc_ess") { st.extend(xs); continue; }
+                        if std::env::var("KOS_AC3").is_ok() {
+                            if !ex.iter().any(|e| e.1 == q) {
+                                let (_, g0, _) = self.eq_ends(q)?;
+                                ex.push((format!("!g{}", k), g0)); ex.push((format!("!Q{}", k), q)); k += 1;
+                                eprintln!("OS: Q{} = {}", k - 1, self.abc_tree(q, 0).chars().take(100).collect::<String>());
+                            }
+                        } else if !ex.iter().any(|e| e.1 == t) {
+                            let (_, a, _) = self.eq_ends(t)?;
+                            ex.push((format!("!a{}", k), a)); ex.push((format!("!X{}", k), t)); k += 1;
+                            eprintln!("OS: AC{} over {}", k - 1, self.abc_tree(q, 0).chars().take(100).collect::<String>());
+                        }
+                        continue;
+                    }
+                    st.extend(xs);
+                }
+            }
+        }
+        if std::env::var("KOS_OBJ").is_ok() {
+            let mut found: Vec<TmId> = vec![];
+            let mut st: Vec<TmId> = vec![gl_, gr_];
+            for e in &ex { st.push(e.1); if let Ok(t) = self.infer(e.1) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); } }
+            let mut seen = std::collections::HashSet::new();
+            let skip: Vec<String> = std::env::var("KOS_OBJX").unwrap_or_else(|_| "lst(,(B/".into()).split(',').map(|x| x.to_string()).collect();
+            while let Some(t) = st.pop() {
+                if !seen.insert(t) { continue; }
+                if let Ok(ty) = self.infer(t) {
+                    if matches!(self.st.tyd(ty), Ty::Star) && !matches!(self.st.tmd(t), Tm::Var(_)) && !found.contains(&t) {
+                        let p_ = self.pp(t);
+                        if !skip.iter().any(|x| !x.is_empty() && p_.starts_with(x.as_str())) { found.push(t); }
+                    }
+                }
+                match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+            }
+            for (i, o) in found.iter().enumerate() { eprintln!("OS: object O{} = {}", i, self.pp(*o)); ex.insert(0, (format!("O{}", i), *o)); }
+        }
+        if let Ok(d) = std::env::var("KOS_DROP") { ex.retain(|x| !d.split(',').any(|q| q == x.0)); }
+        if std::env::var("KOS_IVL").is_ok() {
+            // the interval's cell υ₃ : υ₁ → υ₂ with its ends first, source before target
+            let mut st: Vec<TmId> = vec![gl_, gr_];
+            for e in &ex { if let Ok(t) = self.infer(e.1) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); } }
+            let mut seen = std::collections::HashSet::new();
+            let mut hit = None;
+            while let Some(t) = st.pop() {
+                if !seen.insert(t) { continue; }
+                if matches!(self.st.tmd(t), Tm::Sg(..)) && self.pp(t).starts_with("υ3(") { hit = Some(t); break; }
+                match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); st.extend(ws); }
+            }
+            if let Some(u3) = hit {
+                let (_, u1, u2) = self.cell_of(u3)?;
+                let k = ex.iter().take_while(|x| x.0.starts_with('O')).count();
+                ex.splice(k..k, [("i0".to_string(), u1), ("i1".into(), u2), ("i01".into(), u3)]);
+                eprintln!("OS: interval atoms placed");
+            }
+        }
+        let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let fin = self.rt_gen_auto(gl_, gr_, &exr).map_err(|e| format!("[final GEN] {}", e))?;
+        let _ = self.infer(fin)?;
+        eprintln!("OS: final GEN ok");
+        self.mf_etr(ch, fin)
+    }
+
+    /// leaves of a right-nested KCOMP: (mvmv⁻¹ ; cong(ks)) ; rest
+    pub(crate) fn abc_kcomp_leaves(&mut self, mut t: TmId) -> R<Vec<TmId>> {
+        let ck = self;
+        let mut out = vec![];
+        loop {
+            let isk = match ck.etr_parts(t) {
+                Ok((ab, _)) => match ck.etr_parts(ab) {
+                    Ok((_, cg)) => ck.abc_hname(cg).map(|n| n.starts_with("acs_mvcong")).unwrap_or(false),
+                    Err(_) => false,
+                },
+                Err(_) => false,
+            };
+            match ck.etr_parts(t) {
+                Ok((ab, rest)) if isk => {
+                    let (_, cg) = ck.etr_parts(ab)?;
+                    let Tm::Coh(_, cga) = ck.st.tmd(cg).clone() else { return Err("cong".into()) };
+                    out.push(cga[cga.len() - 5]);
+                    t = rest;
+                }
+                _ => { out.push(t); return Ok(out); }
+            }
+        }
+    }
+
     pub(crate) fn abc_kalpha(&mut self, b: BrepId, sg1: &[TmId], g: usize, k0: TmId, e0: &[Option<TmId>], bfs0: &[Option<TmId>], an: TmId, k1: TmId, pa: TmId, qa: TmId, hp: TmId, lc: TmId, kcr: TmId, cym: TmId, cxm: TmId, kfp: TmId, kmx: TmId, lkxs: TmId) -> R<TmId> {
         let dbg = std::env::var("KBCA_KAD").is_ok();
         let (xi, yi, th) = self.ac_arrow_ends(b, g)?;
@@ -8138,6 +8504,7 @@ impl Checker {
         let rwb = self.abc_rwb_k(b, sg1, g)?;
         let lkf3 = self.rt_lkf3(lkf, rwb).map_err(|x| format!("[LKF‴] {}", x))?;
         let bbl = self.ac_beta_arrow(b, sg1, g)?;
+        self.slots.insert("BB", bbl);
         let bblk = self.abc_bbk(bbl, th)?;
         let syl = self.abc_solve(bblk)?;
         let rtsl = self.rt_rts(bblk)?;

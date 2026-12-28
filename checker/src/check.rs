@@ -77,6 +77,7 @@ pub struct Checker {
     /// unions there only grow, so a result found once stays valid in that
     /// session; it never reaches `ty_memo`, review L-1)
     pub(crate) lin_memo: HashMap<TmId, TyId>,
+    pub(crate) slots: HashMap<&'static str, TmId>,
     /// GEN's linearization (elaborator only): while set, a type mismatch
     /// at an argument is retried as a unification of copy variables
     /// (`acrt.rs`, `gen_linearize`); never set while the kernel checks
@@ -197,6 +198,7 @@ impl Checker {
             head_gens: HashMap::new(),
             ty_memo: HashMap::new(),
             lin_memo: HashMap::new(),
+            slots: HashMap::new(),
             lin: None,
             mark_memo: HashMap::new(),
             cm_used: false,

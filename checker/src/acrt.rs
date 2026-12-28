@@ -787,6 +787,162 @@ impl Checker {
         self.rt_inst(hd, &[("kf", kf), ("kg", kg), ("s", s)])
     }
 
+    /// p ; X ≡ p ; Y from X ≡ Y (congruence in the right factor of an ≡ chain)
+    pub(crate) fn rt_cwl(&mut self, p: TmId, l: TmId) -> R<TmId> {
+        let (_, ls, _) = self.eq_ends(l)?;
+        let t = self.mf_etr(p, ls)?;
+        let Tm::Coh(_, ta) = self.st.tmd(t).clone() else { return Err("cwl".into()) };
+        self.rt_hcong(t, ta.len() - 1, l)
+    }
+
+    /// X ; q ≡ Y ; q from X ≡ Y
+    pub(crate) fn rt_cwr(&mut self, l: TmId, q: TmId) -> R<TmId> {
+        let (_, ls, _) = self.eq_ends(l)?;
+        let t = self.mf_etr(ls, q)?;
+        let Tm::Coh(_, ta) = self.st.tmd(t).clone() else { return Err("cwr".into()) };
+        self.rt_hcong(t, ta.len() - 3, l)
+    }
+
+    /// t ≡ t[a := b] for e : a ≡ b, by congruence down every path from t to
+    /// an occurrence of a (through coherence instances' explicit arguments)
+    pub(crate) fn rt_rewrite(&mut self, t: TmId, e: TmId) -> R<TmId> {
+        let (_, a, _) = self.eq_ends(e)?;
+        let mut memo: HashMap<TmId, bool> = HashMap::new();
+        self.rt_rewrite_in(t, a, e, &mut memo)
+    }
+
+    fn rt_contains(&self, t: TmId, a: TmId, memo: &mut HashMap<TmId, bool>) -> bool {
+        if t == a { return true; }
+        if let Some(b) = memo.get(&t) { return *b; }
+        let r = match self.st.tmd(t) {
+            Tm::Coh(_, xs) | Tm::Sg(_, _, xs) | Tm::MM(_, xs) => { let xs = xs.clone(); xs.iter().any(|x| self.rt_contains(*x, a, memo)) }
+            _ => false,
+        };
+        memo.insert(t, r);
+        r
+    }
+
+    fn rt_rewrite_in(&mut self, t: TmId, a: TmId, e: TmId, memo: &mut HashMap<TmId, bool>) -> R<TmId> {
+        if t == a { return Ok(e); }
+        let Tm::Coh(_, xs) = self.st.tmd(t).clone() else { return Err(format!("rewrite: occurrence under a non-coherence: {}", self.pp(t).chars().take(200).collect::<String>())) };
+        let mut steps = vec![];
+        let mut cur = t;
+        for i in 0..xs.len() {
+            if !self.rt_contains(xs[i], a, memo) { continue; }
+            let inner = self.rt_rewrite_in(xs[i], a, e, memo)?;
+            let st = self.rt_hcong(cur, i, inner).map_err(|x| format!("rewrite at {} of {}: {}", i, self.abc_hname(cur).unwrap_or_default(), x))?;
+            cur = self.eq_rhs_of(st)?;
+            steps.push(st);
+        }
+        if steps.is_empty() { return Err("rewrite: no occurrence".into()); }
+        if steps.len() == 1 { Ok(steps[0]) } else { self.mf_chain(steps) }
+    }
+
+    /// the vertical-composite tree of a cell (vcomp / vcomp3 nodes) and its leaves
+    pub(crate) fn rt_vtree(&mut self, t: TmId, out: &mut Vec<TmId>) -> VT {
+        let h = self.abc_hname(t).unwrap_or_default();
+        if h == "vcomp" || h == "vcomp3" {
+            if let Tm::Coh(_, xs) = self.st.tmd(t).clone() {
+                let n = if h == "vcomp" { 2 } else { 3 };
+                let d = { let ty = self.infer(t).unwrap(); self.st.ty_dim(ty) };
+                let cells: Vec<TmId> = xs.iter().copied().filter(|x| self.infer(*x).map(|ty| self.st.ty_dim(ty) == d).unwrap_or(false)).collect();
+                let cells: Vec<TmId> = cells[cells.len() - n..].to_vec();
+                let mut ps: Vec<VT> = cells.iter().map(|c| self.rt_vtree(*c, out)).collect();
+                return if n == 2 { let b = ps.pop().unwrap(); let a = ps.pop().unwrap(); VT::C2(Box::new(a), Box::new(b)) }
+                       else { let c = ps.pop().unwrap(); let b = ps.pop().unwrap(); let a = ps.pop().unwrap(); VT::C3(Box::new(a), Box::new(b), Box::new(c)) };
+            }
+        }
+        out.push(t);
+        VT::L(out.len() - 1)
+    }
+
+    pub(crate) fn rt_vt_build(&mut self, cells: &[TmId], t: &VT) -> R<TmId> {
+        match t {
+            VT::L(i) => Ok(cells[*i]),
+            VT::C2(a, b) => { let x = self.rt_vt_build(cells, a)?; let y = self.rt_vt_build(cells, b)?; self.comp(x, y) }
+            VT::C3(a, b, c) => { let x = self.rt_vt_build(cells, a)?; let y = self.rt_vt_build(cells, b)?; let z = self.rt_vt_build(cells, c)?; self.comp3(x, y, z) }
+        }
+    }
+
+    /// REBR : t₁(a⃗) ≡ t₂(a⃗) for 2-cells a⃗ composable in one hom (a generic head
+    /// over the chain, keyed by the two trees)
+    pub(crate) fn rt_rebr(&mut self, leaves: &[TmId], t1: &VT, t2: &VT) -> R<TmId> {
+        let n = leaves.len();
+        let key = format!("rt_rebr_{}_{}_{}", n, t1.key(), t2.key());
+        let (t1c, t2c) = (t1.clone(), t2.clone());
+        let hd = self.mf_head(&key, &mut |ck, gn| {
+            let s = ck.st.star;
+            let p = gn.v(ck, "P", s);
+            let q = gn.v(ck, "Q", s);
+            let mt = ck.st.arr(s, p, q);
+            let mut cur = gn.v(ck, "f0", mt);
+            let mut cells = vec![];
+            for i in 0..n {
+                let nx = gn.v(ck, &format!("f{}", i + 1), mt);
+                let t = ck.st.arr(mt, cur, nx);
+                cells.push(gn.v(ck, &format!("a{}", i), t));
+                cur = nx;
+            }
+            let l = ck.rt_vt_build(&cells, &t1c)?;
+            let r = ck.rt_vt_build(&cells, &t2c)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (mt, f0, _) = self.cell_of(leaves[0])?;
+        let (_, p, q) = self.arr_parts(mt, "REBR")?;
+        let mut args = vec![p, q, f0];
+        for &x in leaves {
+            let (_, _, y) = self.cell_of(x)?;
+            args.push(y);
+            args.push(x);
+        }
+        self.coh_at(hd, args)
+    }
+
+    /// the vertical-composite tree of a 2-cell: its leaves (left to right)
+    /// and the tree; vcomp and vcomp3 nodes only
+    pub(crate) fn rt_vleaves(&mut self, t: TmId, out: &mut Vec<TmId>) -> String {
+        let h = self.abc_hname(t).unwrap_or_default();
+        if h == "vcomp" || h == "vcomp3" {
+            if let Tm::Coh(_, xs) = self.st.tmd(t).clone() {
+                let n = if h == "vcomp" { 2 } else { 3 };
+                // the cells are the arguments of the top dimension
+                let d = { let ty = self.infer(t).unwrap(); self.st.ty_dim(ty) };
+                let cells: Vec<TmId> = xs.iter().copied().filter(|x| self.infer(*x).map(|ty| self.st.ty_dim(ty) == d).unwrap_or(false)).collect();
+                let cells: Vec<TmId> = cells[cells.len() - n..].to_vec();
+                let parts: Vec<String> = cells.iter().map(|c| self.rt_vleaves(*c, out)).collect();
+                return format!("({})", parts.join(" ; "));
+            }
+        }
+        let i = match out.iter().position(|x| *x == t) { Some(i) => i, None => { out.push(t); out.len() - 1 } };
+        format!("L{}", i)
+    }
+
+    /// debug: a term's shape, cells of dimension ≥ mind only, named atoms by name
+    pub(crate) fn rt_shape(&mut self, t: TmId, mind: u32, names: &HashMap<TmId, String>, depth: usize) -> String {
+        if let Some(n) = names.get(&t) { return n.clone(); }
+        if depth == 0 { return "…".into(); }
+        match self.st.tmd(t).clone() {
+            Tm::Var(_) => self.pp(t),
+            Tm::Coh(_, xs) => {
+                let h = self.abc_hname(t).unwrap_or_else(|| "?".into());
+                let mut parts = vec![];
+                for x in xs {
+                    let d = match self.infer(x) { Ok(ty) => self.st.ty_dim(ty), Err(_) => 0 };
+                    if d >= mind { parts.push(self.rt_shape(x, mind, names, depth - 1)); }
+                }
+                if parts.is_empty() { h } else { format!("{}({})", h, parts.join(", ")) }
+            }
+            _ => self.pp(t).chars().take(30).collect(),
+        }
+    }
+
+    /// congruence of the coherence instance t in its (last) argument x along e
+    pub(crate) fn rt_cong_at(&mut self, t: TmId, x: TmId, e: TmId) -> R<TmId> {
+        let Tm::Coh(_, ta) = self.st.tmd(t).clone() else { return Err("cong: not a coherence".into()) };
+        let i = ta.iter().rposition(|a| *a == x).ok_or("cong: no such argument")?;
+        self.rt_hcong(t, i, e)
+    }
+
     /// XC(ks) : s₂ ; |kg⁻¹| ≡ |kf⁻¹| ; s, for ks : mv(s; kf, kg) ≡ s₂
     pub(crate) fn rt_xc(&mut self, ks: TmId) -> R<TmId> {
         let (_, ml, _) = self.eq_ends(ks)?;
@@ -4203,5 +4359,34 @@ impl Checker {
         let ek = self.mf_esym(k)?;
         let z = self.abc_mvinv(ek)?;
         Ok((z, rts))
+    }
+}
+
+/// a vertical-composite tree over leaves 0 … n−1 (vcomp and vcomp3 nodes)
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum VT {
+    L(usize),
+    C2(Box<VT>, Box<VT>),
+    C3(Box<VT>, Box<VT>, Box<VT>),
+}
+
+impl VT {
+    pub(crate) fn key(&self) -> String {
+        match self { VT::L(i) => format!("{}", i), VT::C2(a, b) => format!("({}.{})", a.key(), b.key()), VT::C3(a, b, c) => format!("({}.{}.{})", a.key(), b.key(), c.key()) }
+    }
+    pub(crate) fn c2(a: VT, b: VT) -> VT { VT::C2(Box::new(a), Box::new(b)) }
+    pub(crate) fn leaves(&self, out: &mut Vec<usize>) {
+        match self { VT::L(i) => out.push(*i), VT::C2(a, b) => { a.leaves(out); b.leaves(out); } VT::C3(a, b, c) => { a.leaves(out); b.leaves(out); c.leaves(out); } }
+    }
+    pub(crate) fn shift(&self, d: usize) -> VT {
+        match self { VT::L(i) => VT::L(i - d), VT::C2(a, b) => VT::c2(a.shift(d), b.shift(d)), VT::C3(a, b, c) => VT::C3(Box::new(a.shift(d)), Box::new(b.shift(d)), Box::new(c.shift(d))) }
+    }
+    /// the tree with its leftmost leaf (leaf 0) taken out, the others renumbered
+    pub(crate) fn strip0(&self) -> Option<VT> {
+        match self {
+            VT::L(_) => None,
+            VT::C2(a, b) => match a.strip0() { None => Some(b.shift(1)), Some(a2) => Some(VT::c2(a2, b.shift(1))) },
+            VT::C3(a, b, c) => match a.strip0() { None => Some(VT::c2(b.shift(1), c.shift(1))), Some(a2) => Some(VT::C3(Box::new(a2), Box::new(b.shift(1)), Box::new(c.shift(1)))) },
+        }
     }
 }

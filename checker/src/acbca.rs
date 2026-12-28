@@ -5413,6 +5413,10 @@ impl Checker {
             let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("x".into()) };
             let (s1, kf, kmv) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
             eprintln!("LEAF {}\n   s1  = {}\n   kf  = {}\n   km  = {}\n   s1' = {}", nm, self.pp(s1).chars().take(260).collect::<String>(), self.abc_tree(kf, 0), self.abc_tree(kmv, 0), self.pp(rr).chars().take(260).collect::<String>());
+            let (_, l, rr) = self.eq_ends(r.1)?;
+            let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("x".into()) };
+            let (s1, kf, kmv) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
+            eprintln!("LEAFB {}\n   s2  = {}\n   km  = {}\n   kg  = {}\n   s2' = {}", nm, self.pp(s1).chars().take(260).collect::<String>(), self.abc_tree(kf, 0), self.abc_tree(kmv, 0), self.pp(rr).chars().take(260).collect::<String>());
         }
         Ok(r)
     }

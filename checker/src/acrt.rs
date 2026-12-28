@@ -2552,7 +2552,13 @@ impl Checker {
         while let Some(t) = stack.pop() {
             if !seen.insert(t) { continue; }
             let t = self.st.strip_ev(t);
-            if ex.contains(&t) { let ty = self.infer(t)?; let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); stack.extend(ws); continue; }
+            if ex.contains(&t) {
+                let ty = self.infer(t)?; let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); stack.extend(ws);
+                // a coherence atom that is not forced is still looked into
+                let free = extra.iter().any(|x| x.1 == t && !x.0.starts_with('!') && !x.0.starts_with('+'));
+                if free { if let Tm::Coh(_, a) = self.st.tmd(t).clone() { stack.extend(a); } }
+                continue;
+            }
             let ty = self.infer(t)?;
             let is_obj = matches!(self.st.tyd(ty), Ty::Star);
             match self.st.tmd(t).clone() {
@@ -2583,6 +2589,7 @@ impl Checker {
                 }
             }
         }
+        if std::env::var("KGEN_FOUND").is_ok() { for (i, &t) in found.iter().enumerate() { let ty = self.infer(t)?; eprintln!("GEN found a{} = {} : {}", i, self.pp(t).chars().take(250).collect::<String>(), self.pp_ty(ty).chars().take(200).collect::<String>()); } }
         let plusnat = std::env::var("KGEN_PLUSNAT").is_ok();
         let mut names: Vec<String> = (0..found.len()).map(|i| format!("a{}", i)).collect();
         if plusnat {

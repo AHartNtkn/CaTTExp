@@ -2,7 +2,7 @@
    disk of a tower of cells in a middle gap of a map, in every dimension. The input
    word accepts it (Core/MiddleTowers.v, refl_word); here the rest of the row. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Subst Core.Cells Core.Contract Core.ContractRun Core.ContractInduction Core.Multimap Core.PlanarTree Core.Kernel Core.Definitions Core.ContractDeep Core.InductionEvery Core.MiddleTowers Core.MiddleGaps.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Subst Core.Cells Core.Side Core.Contract Core.ContractRun Core.ContractInduction Core.Multimap Core.PlanarTree Core.Kernel Core.Definitions Core.ContractDeep Core.InductionEvery Core.MiddleTowers Core.MiddleGaps.
 Import ListNotations.
 Import PlanarTree.Generic.
 
@@ -266,7 +266,6 @@ Proof. destruct (tower_typed k) as [c a]. unfold MiddleTowersKernel.dk, vctx. re
 Lemma top_dk k : ok_tm _ T (dk k) (var (S n + 2 * k)) (tA k). Proof. constructor. apply top_lookup. Qed.
 Section Arrow.
 Variable k : nat.
-Hypothesis k1 : 1 <= k.
 Hypothesis rk : ok_tm _ T (dk k) (refl_ R (tA k) (var (S n + 2 * k))) (eqv (tA k) (var (S n + 2 * k)) (var (S n + 2 * k))).
 Local Abbreviation m := (S n + 2 * k).
 Local Abbreviation st := (start R (dk k) (tA k) (var m)).
@@ -281,8 +280,16 @@ Proof.
     intros c lc. destruct (lookup (dk k) c) as [B|] eqn:e; [|reflexivity]. destruct (dk_lookup mm n g first k c B e) as [->|[j ->]]; [reflexivity|].
     destruct (tA_form mm n g first j) as (C & t & u & h & e'). now rewrite e'.
 Qed.
+(* the disk is kept as it is: from k = 1 on it is not pure; at k = 0 it is one map, a
+   former (not pure) for n ≠ 1 and the pasting context x, y, f : x → y for n = 1 *)
+Lemma dk_kept : is_pasting (dk k) || negb (pure_ctx (dk k)) = true.
+Proof.
+  destruct k as [|k']; [|rewrite (dk_pure mm n g first (S k') ltac:(lia)); apply orb_true_r].
+  destruct n as [|[|n']]; [lia|reflexivity|]. apply orb_true_iff. right. unfold MiddleTowersKernel.dk, vctx. rewrite fold_left_app.
+  cbn [tl_ twr fst snd app fold_left pure_ctx]. change (MiddleTowers.tA mm (S (S n')) g 0) with (arrg star (objlist mm (seq 0 (S (S n')))) (var (S (S n'))) 0). cbn [seq objlist pure_ty pure_tm]. now rewrite andb_false_r.
+Qed.
 Lemma arrow_full : full_contraction R (aD k) = Some (dk k, st, ids (len (dk k))).
-Proof. apply full_impure; [exact arrow_contracted|exact (dk_pure mm n g first k k1)]. Qed.
+Proof. unfold full_contraction. rewrite arrow_contracted. cbn [option_map]. unfold arranged. now rewrite dk_kept. Qed.
 Lemma arrow_at_disk : subst_ty (aT k) st = unitT mm n g k.
 Proof.
   pose proof (ty_scope K T _ _ (tA_dk k)) as inside. rewrite dk_lenK in inside.
@@ -299,9 +306,13 @@ Qed.
 Lemma unit_accept : accept eqn (dk k) (unitT mm n g k) = true.
 Proof.
   unfold accept, tree_accept. rewrite unit_classic. apply orb_true_iff. right. cbn [negb andb].
-  pose proof (unit_word vw mm (fun _ => eq_refl) R (same_head eqn) n g valid first k k1) as w. unfold MiddleTowersKernel.dk.
-  revert w. unfold unitT. destruct (tA_form mm n g first k) as (C & t & u & h & e). rewrite e. intros w.
-  generalize first. destruct g as [|g']; [lia|]. intros _. unfold tree_side. rewrite w. now rewrite !orb_true_r.
+  destruct k as [|k'].
+  - (* a unit at a map: the operation case at the map, over its own tree *)
+    pose proof (op_one vw mm (fun _ => eq_refl) n) as w. unfold MiddleTowersKernel.dk, unitT. cbn [tl_ tA twr fst snd app].
+    generalize first. destruct g as [|g']; [lia|]. intros _. unfold hom_n, mm_hom in *. unfold tree_side, coh_case. cbn [maps_under]. now rewrite w.
+  - pose proof (unit_word vw mm (fun _ => eq_refl) R (same_head eqn) n g valid first (S k') ltac:(lia)) as w. unfold MiddleTowersKernel.dk.
+    revert w. unfold unitT. destruct (tA_form mm n g first (S k')) as (C & t & u & h & e). rewrite e. intros w.
+    generalize first. destruct g as [|g']; [lia|]. intros _. unfold tree_side. rewrite w. now rewrite !orb_true_r.
 Qed.
 Lemma aD_ok : ok_ctx _ T (aD k). Proof. apply motive_ok; [apply dk_typed|apply tA_dk|apply top_dk]. Qed.
 Lemma aT_ok : ok_ty _ T (aD k) (aT k).
@@ -482,6 +493,9 @@ Qed.
 Definition midg (g0 : nat) := match g0 with S (S _) => true | _ => false end.
 Definition arrow_gap (g0 : nat) (B : Ty K) (a b c : Tm K) : Tm K := let '(P, G0, s) := sphere_at (midg g0) B in let n0 := len P in
   coh_ R (extend (extend (extend P G0) G0) (eqv G0 (var n0) (var (S n0)))) (arrg G0 (var n0) (var (S n0)) g0) (sub_extend (sub_extend (sub_extend s a) b) c).
+(* at the last gap it is the |c| of Contract.v *)
+Lemma arrow_gap_0 B a b c : arrow_gap 0 B a b c = arrow_of R B a b c.
+Proof. unfold arrow_gap, arrow_of, poles, generic, boundary. cbn [midg]. now destruct (sphere B) as [[P H] s]. Qed.
 Lemma arrow_shape G B a b c n g k : gap_valid n g = true -> 1 <= g -> 1 <= n -> 1 <= k ->
   ok_tm _ T (dk mm n g k) (refl_ R (tA mm n g k) (var (S n + 2 * k))) (eqv (tA mm n g k) (var (S n + 2 * k)) (var (S n + 2 * k))) ->
   top_gap B = g -> fst (sphere B) = (vctx n (tl_ mm n g k), tA mm n g k) ->
@@ -496,7 +510,7 @@ Proof.
   unfold arrow_gap. rewrite ms. unfold poles, generic, boundary in *. destruct (sphere B) as [[P H] s]. cbn [fst snd] in *. injection e as -> ->.
   rewrite vctx_len, (tl_len mm n g f).
   assert (edk : dk mm n g k = extend (vctx n (tl_ mm n g k)) (tA mm n g k)) by (unfold dk, vctx; now rewrite app_assoc, fold_left_app).
-  pose proof (arrow_tower eqn eqs eqr defs apart n g v f o k k1 rk G s a b c bP) as h.
+  pose proof (arrow_tower eqn eqs eqr defs apart n g v f o k rk G s a b c bP) as h.
   rewrite <- back in da, db, dc. rewrite <- back. unfold aD, aT, motive_ctx in h. rewrite edk in h. cbn [len] in h. rewrite vctx_len, (tl_len mm n g f) in h. exact (h da db dc).
 Qed.
 
@@ -573,7 +587,7 @@ Theorem cells_induction_at_refl P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm
   ok_tm _ T G (J_comp R P B a A s d) (eqv (subst_ty (at_refl R P B a A) s) (J R P B a A s d (subst_tm a s) (subst_tm (refl_ R B a) s)) d).
 Proof. intros wP dB da sA dA co lA. exact (J_comp_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_cells P B a wP dB co da) lA). Qed.
 (* |c| at every cell type with no ≡ level and its cells in a gap g ≥ 1, every dimension:
-   between cells, not between maps (a map type has last_gaps true) *)
+   between cells (between maps: arrow_maps below) *)
 Theorem arrow_cells G B a b c : ok_ty _ T G B -> cells_only B = true -> last_gaps B = false ->
   ok_tm _ T G a B -> ok_tm _ T G b B -> ok_tm _ T G c (eqv B a b) -> ok_tm _ T G (arrow_gap (top_gap B) B a b c) (arrg B a b (top_gap B)).
 Proof.
@@ -585,5 +599,50 @@ Proof.
     apply (arrow_shape G B a b c n g k v (low1 m2) ltac:(lia) k1); auto.
     pose proof (refl_good_tA eqn eqs eqr defs apart n g v m2 k k1) as good. unfold refl_good, top in good.
     rewrite (disk_tA mm n g tw (low1 m2) m2 k k1), (generic_tA mm n g tw (low1 m2) m2 k k1), (poles_len_tA mm n g tw (low1 m2) m2 k k1) in good. exact good.
+Qed.
+
+(* |c| with the sphere of B read at g, from refl at the generic type of the tower over
+   the disk: as arrow_shape, with sphere_at (midg g) in place of sphere *)
+Lemma arrow_sphere G B a b c n g k : gap_valid n g = true -> 1 <= g -> 1 <= n ->
+  ok_tm _ T (dk mm n g k) (refl_ R (tA mm n g k) (var (S n + 2 * k))) (eqv (tA mm n g k) (var (S n + 2 * k)) (var (S n + 2 * k))) ->
+  (midg g = true -> {g' | gap_ok (width K T) B (S (S g')) = true}) ->
+  fst (sphere_at (midg g) B) = (vctx n (tl_ mm n g k), tA mm n g k) ->
+  ok_ty _ T G B -> ok_tm _ T G a B -> ok_tm _ T G b B -> ok_tm _ T G c (eqv B a b) -> ok_tm _ T G (arrow_gap g B a b c) (arrg B a b g).
+Proof.
+  intros v f o rk pm e d da db dc. pose proof (sphere_ok_at T (midg g) G B wide d pm) as h0.
+  unfold arrow_gap. destruct (sphere_at (midg g) B) as [[P H] s]. destruct h0 as [[[wP tP] bP] back]. cbn [fst] in e. injection e as -> ->.
+  rewrite vctx_len, (tl_len mm n g f).
+  assert (edk : dk mm n g k = extend (vctx n (tl_ mm n g k)) (tA mm n g k)) by (unfold dk, vctx; now rewrite app_assoc, fold_left_app).
+  pose proof (arrow_tower eqn eqs eqr defs apart n g v f o k rk G s a b c bP) as h.
+  rewrite <- back in da, db, dc. rewrite <- back. unfold aD, aT, motive_ctx in h. rewrite edk in h. cbn [len] in h. rewrite vctx_len, (tl_len mm n g f) in h. exact (h da db dc).
+Qed.
+(* The sphere of a map type read at a gap g ≥ 1 of the cells between its maps: the map
+   from n objects to one, with n = 1 at the first gap (first_base) and n ≥ 2 above it
+   (base_shape) *)
+Lemma map_shape G x y h a b g : ok_ty _ T G (arrg (arrg star x y h) a b g) -> 1 <= g ->
+  {n | gap_valid n g = true /\ 1 <= n /\ fst (sphere_at (midg g) (arrg star x y h)) = (vctx n (tl_ mm n g 0), tA mm n g 0)}.
+Proof.
+  intros d f.
+  assert (inner : forall n g0, 1 <= g0 -> fst (sphere (arrg (arrg star x y h) a b g0)) = (vctx n (tl_ mm n g0 1), tA mm n g0 1) ->
+    fst (sphere_at (midg g0) (arrg star x y h)) = (vctx n (tl_ mm n g0 0), tA mm n g0 0)).
+  { intros n g0 f0 e. rewrite sphere_arrg in e. rewrite (tl_S mm n g0), vctx_step in e.
+    replace (match g0 with S (S _) => true | _ => false end) with (midg g0) in e by (destruct g0 as [|[|]]; reflexivity).
+    destruct (sphere_at (midg g0) (arrg star x y h)) as [[P H] s]. cbn [fst] in *. injection e as e1 e2. now subst. }
+  destruct g as [|[|g']]; [lia| |].
+  - exists 1. split; [reflexivity|split; [lia|]]. apply inner; [lia|]. exact (first_base G x y h a b d).
+  - destruct (base_shape G x y h a b (S (S g')) d ltac:(lia)) as (n & v & tw & e). exists n. split; [exact v|split; [lia|]]. exact (inner n (S (S g')) ltac:(lia) e).
+Qed.
+(* |c| : a →_g b for c : a ≡ b between maps a, b : x → y, at every gap g ≥ 1 that the
+   type a →_g b allows (at g = 0 it is arrow_of): the coherence over the disk of one map,
+   a unit there, accepted by the operation case at the map (MiddleTowers.op_one) *)
+Theorem arrow_maps G x y h a b c g : ok_ty _ T G (arrg (arrg star x y h) a b g) -> 1 <= g ->
+  ok_tm _ T G a (arrg star x y h) -> ok_tm _ T G b (arrg star x y h) -> ok_tm _ T G c (eqv (arrg star x y h) a b) ->
+  ok_tm _ T G (arrow_gap g (arrg star x y h) a b c) (arrg (arrg star x y h) a b g).
+Proof.
+  intros d f da db dc. destruct (map_shape G x y h a b g d f) as (n & v & o & e).
+  assert (dB : ok_ty _ T G (arrg star x y h)) by (inversion d; subst; assumption).
+  apply (arrow_sphere G _ a b c n g 0 v f o); auto.
+  - apply (refl_ok R T rows_d name_refl_d); [exact (dk_typed eqn eqs defs apart n g v f o 0)|exact (tA_dk eqn eqs defs apart n g v f o 0)|reflexivity|exact (top_dk eqn eqs defs n g f 0)].
+  - intros m. destruct g as [|[|g']]; try discriminate m. exists g'. inversion d; subst. match goal with H : gap_ok _ _ _ = true |- _ => exact H end.
 Qed.
 End Shapes.

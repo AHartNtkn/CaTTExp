@@ -1,7 +1,0 @@
-import "prelude.ktt"
-check "df2" {A B W V : *} (F : A -> B) (cx cx2 : (W, V |> A)) (cy cy2 : (W, V |> B)) (cf : cy -> comp(cx, F)) (cf2 : cy2 -> comp(cx2, F))
-  (my : cy -> cy2) (mx : cx -> cx2)
-  (mf : vcomp(cf, whiskR(mx, F)) -> vcomp(my, cf2))
-  : * := acdf(F; mx; my; cf; cf2; mf)
-let arr {A B : *} (F : A -> B) := Last{ (W : *) (x : W -> A) (y : W -> B) (f : y -> comp(x, F)) }
-check "uniq2" {A B W V : *} (F : A -> B) (a : (W, V |> A)) (b : (W, V |> B)) (c : b -> comp(a, F)) : * := acuniqt(arr(F); lst(W, V); a, b, c)

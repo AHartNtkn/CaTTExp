@@ -2,16 +2,19 @@
 -- first signature, X : ⋆ followed by p : X → B (B over Γ) is a carrier over
 -- B. Each later entry d that ends in X is followed by its cell
 -- o_d : d ; p ≡ w, w a term over the entries before d; for a cell r : u → v
--- between entries, o_r : mv(r ▹ p; o_u, o_v) ≡ ω. Morphisms whisker cells
+-- between entries, o_r : r ▹ p ≡ ω with ω : u ; p → v ; p, nothing moved
+-- (S160 (iii)). Morphisms whisker cells
 -- of type ≡ by the maps at their inputs (one coherence).
 import "prelude.ktt"
+coh esy (A B : *) (f g : A -> B) (c : f == g) : g == f
 let top := Lim{ | }
 -- ℕ over B: a dependent eliminator's data, zero over b0, succ over f
 let NB (B : *) (b0 : top -> B) (f : B -> B) := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (s : X -> X) (os : comp(s, p) == comp(p, f)) }
 check "a carrier over B" (B : *) (b0 : top -> B) (f : B -> B) : * := NB(B, b0, f)
 check "its lift" (B A : *) (b0 : top -> B) (f : B -> B) (q : A -> B) (a : top -> A) (oa : comp(a, q) == b0) (g : A -> A) (og : comp(g, q) == comp(q, f))
   : NB(B, b0, f) -> A := liftS(NB(B, b0, f); A, q, a, oa, g, og; X)
-check "a cell over ω between entries" (B : *) (b0 : top -> B) (w : b0 -> b0) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (l : z -> z) (ol : mv(whiskR(l, p), oz, oz) == w) }
+check "a cell over ω between entries" (B : *) (b0 : top -> B) (w : b0 -> b0) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (l : z -> z) (ol : whiskR(l, p) == mv(w, esy(oz), esy(oz))) }
+fail "o_r with the moved form (the old sheet)" (B : *) (b0 : top -> B) (w : b0 -> b0) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (l : z -> z) (ol : mv(whiskR(l, p), oz, oz) == w) }
 fail "o_d is required" (B : *) (b0 : top -> B) : * := First{ (X : *) (p : X -> B) (z : top -> X) (s : X -> X) }
 fail "o_d of the wrong side" (B : *) (b0 : top -> B) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : b0 == comp(z, p)) }
 fail "p must come right after its carrier" (B : *) (b0 : top -> B) : * := First{ (X : *) (z : top -> X) (p : X -> B) }

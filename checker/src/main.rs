@@ -115,7 +115,14 @@ fn real_main() -> i32 {
             }
             let mut hs: Vec<_> = el.ck.heads.keys().copied().collect();
             hs.sort();
+            // a refused user coherence whose context and type equal an
+            // internal head that was accepted is that HeadId; it is exported
+            // as refused only (review X-1)
+            let refused: std::collections::HashSet<_> = el.rejected_heads.iter().map(|x| x.1).collect();
             for h in hs {
+                if refused.contains(&h) {
+                    continue;
+                }
                 let name = el.ck.st.head_names.get(&h).cloned().unwrap_or(format!("#{}", h));
                 rexport.head(&mut el.ck, &name, h, true);
             }

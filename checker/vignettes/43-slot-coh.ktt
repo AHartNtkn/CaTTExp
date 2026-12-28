@@ -23,8 +23,14 @@ coh swap (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (h : (P, Q |> B
 coh postc (A B C D E : *) (f : (A, B |> C)) (u : C -> D) (v : D -> E)
   : mcomp(comp(u, v); f) -> mcomp(v; mcomp(u; f))
 -- a nullary node removes an input
-coh pt (A B C D : *) (f : (A, B |> C)) (a : ( |> A)) (k : (D, D |> B))
+coh pt (A B C D D2 : *) (f : (A, B |> C)) (a : ( |> A)) (k : (D, D2 |> B))
   : mcomp(mcomp(f; a, id(B)); k) -> mcomp(f; a, k)
+-- the same with D used twice is not a context (a tree uses each object once;
+-- sheet §5, S160 (iv)): it is the instance of pt at D2 := D
+fail coh pt0 (A B C D : *) (f : (A, B |> C)) (a : ( |> A)) (k : (D, D |> B))
+  : mcomp(mcomp(f; a, id(B)); k) -> mcomp(f; a, k)
+-- a cycle beside the tree is not a tree either (review T-1)
+fail coh cycc (A B C D E : *) (f : (A, B |> C)) (p : (D |> E)) (q : (E |> D)) : mcomp(f; id(A), id(B)) -> f
 -- the inverse laws: (SLOT-coh) heads in a (SLOT-coh) type, and a filler
 -- between distinct parallel composites
 coh nestinv (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))

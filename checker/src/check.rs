@@ -73,6 +73,10 @@ pub struct Checker {
     pub heads: HashMap<HeadId, HeadInfo>,
     pub head_gens: HashMap<HeadId, Vec<TmId>>,
     pub ty_memo: HashMap<TmId, TyId>,
+    /// GEN linearization's own memo, kept only while `lin` is set (the
+    /// unions there only grow, so a result found once stays valid in that
+    /// session; it never reaches `ty_memo`, review L-1)
+    pub(crate) lin_memo: HashMap<TmId, TyId>,
     /// GEN's linearization (elaborator only): while set, a type mismatch
     /// at an argument is retried as a unification of copy variables
     /// (`acrt.rs`, `gen_linearize`); never set while the kernel checks
@@ -192,6 +196,7 @@ impl Checker {
             heads: HashMap::new(),
             head_gens: HashMap::new(),
             ty_memo: HashMap::new(),
+            lin_memo: HashMap::new(),
             lin: None,
             mark_memo: HashMap::new(),
             cm_used: false,
@@ -2110,11 +2115,17 @@ impl Checker {
             self.cnt.infer_hits += 1;
             return Ok(r);
         }
+        if self.lin.is_some() {
+            if let Some(&r) = self.lin_memo.get(&t) { return Ok(r); }
+        }
         let r = self.infer_raw(t)?;
         // while GEN linearizes, mismatches between copy variables are let
-        // through (`lin`), so a result is not stored (review L-1)
+        // through (`lin`), so a result is stored only in that session's
+        // memo (review L-1)
         if self.lin.is_none() {
             self.ty_memo.insert(t, r);
+        } else {
+            self.lin_memo.insert(t, r);
         }
         Ok(r)
     }

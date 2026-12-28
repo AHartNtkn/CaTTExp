@@ -1704,8 +1704,10 @@ impl Checker {
         let dorder: Vec<VarId> = all.iter().copied().filter(|v| dset.contains(v)).collect();
         if dbg { eprintln!("GEN linearize: copying {:?}", dorder.iter().map(|&v| nm(self, v)).collect::<Vec<_>>()); }
         self.lin = Some(crate::check::LinUf::default());
+        self.lin_memo.clear();
         let r = self.gen_lin_inner(all, ty, &dorder, &nm);
         self.lin = None;
+        self.lin_memo.clear();
         match r {
             Ok(x) => x,
             Err(e) => { if dbg { eprintln!("GEN linearize: {}", e.chars().take(600).collect::<String>()); } None }
@@ -2714,6 +2716,41 @@ impl Checker {
         let sx = self.coh_at(sh, [base.clone(), vec![x]].concat())?;
         let st = self.coh_at(rth, [base, vec![x]].concat())?;
         Ok((sx, st))
+    }
+
+    /// Congruence of a coherence instance t = h(a⃗) in its argument i, along
+    /// e : a_i ≡ y: h(a⃗) ≡ h(a⃗ with a_i := y), one head over h's context
+    /// with y and e (e contracts y); no later entry of h may depend on a_i
+    pub(crate) fn rt_hcong(&mut self, t: TmId, i: usize, e: TmId) -> R<TmId> {
+        let Tm::Coh(h, args) = self.st.tmd(t).clone() else { return Err("hcong: not a coherence instance".into()) };
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let n = es.len();
+        if i >= n { return Err("hcong: no such argument".into()); }
+        let hh = self.mf_head(&format!("rt_hcong_{}_{}", h, i), &mut |ck, gn| {
+            let mut g: Vec<TmId> = vec![];
+            for (j, en) in es.iter().enumerate() {
+                let ty = ck.st.inst_ty(en.ty, &g);
+                if j > i {
+                    let mut ws = vec![]; ck.st.vars_in_ty(ty, &mut ws);
+                    if let Tm::Var(vi) = ck.st.tmd(g[i]).clone() { if ws.contains(&vi) { return Err(format!("hcong: entry {} depends on entry {}", j, i)); } }
+                }
+                let v = gn.v(ck, &format!("x{}", j), ty);
+                g.push(v);
+            }
+            let ti = ck.infer(g[i])?;
+            let y = gn.v(ck, "y", ti);
+            let et = ck.st.ty(Ty::Eqv(ti, g[i], y));
+            gn.v(ck, "e", et);
+            let l = ck.coh_at(h, g.clone())?;
+            let mut g2 = g.clone(); g2[i] = y;
+            let r = ck.coh_at(h, g2)?;
+            ck.eqv_of(l, r)
+        })?;
+        let y = self.eq_rhs_of(e)?;
+        let mut a = args;
+        a.extend([y, e]);
+        self.coh_at(hh, a)
     }
 
     /// The solve round trip of X : L ≡ mv2(kf, kg, ks, kt; m) (a 2-cell

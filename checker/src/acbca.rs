@@ -1692,6 +1692,29 @@ impl Checker {
                                                     { let (_, l1, r1) = self.eq_ends(yr)?; let (_, l2, r2) = self.eq_ends(yi)?; eprintln!("KT: IKY ok; parallel to Y_R: {} {}", l1 == l2, r1 == r2); }
                                                     let yr2 = if std::env::var("KIKMJY2").is_ok() { yi } else { yr };
                                                     match self.rt_jarr(yr, yr2, &a2, &exj) {
+                                                        Ok(z) if std::env::var("KIKMW").is_ok() => {
+                                                            eprintln!("KT: J over U_θ on Y_R: family well typed, ok");
+                                                            let r = (|| -> R<()> {
+                                                                let c1 = self.rt_hcong(x2, 6, z).map_err(|e| format!("[cong KCMVK] {}", e))?;
+                                                                let Tm::Coh(_, ra) = self.st.tmd(rf).clone() else { return Err("etr".into()) };
+                                                                let c2 = self.rt_hcong(rf, ra.len() - 1, c1).map_err(|e| format!("[cong etr] {}", e))?;
+                                                                let (_, _, wi) = self.eq_ends(c2)?;
+                                                                eprintln!("KT: R_f ≡ W(Y_I) ok");
+                                                                let mut exw = ex.clone();
+                                                                if std::env::var("KIKMWG").is_ok() {
+                                                                    let Tm::Coh(_, ia) = self.st.tmd(ikf).clone() else { return Err("IKM".into()) };
+                                                                    let skip: Vec<usize> = std::env::var("KIKMWG").unwrap().split(',').filter_map(|x| x.parse().ok()).collect();
+                                                                    let nocoh = std::env::var("KIKMWG").unwrap().contains("coh");
+                                                                    for (ix, t) in ia.iter().enumerate() { if skip.contains(&ix) { continue; } if nocoh && matches!(self.st.tmd(*t), Tm::Coh(..)) { eprintln!("KT: W: not forcing G{} = {}", ix, self.abc_tree(*t, 0).chars().take(100).collect::<String>()); continue; } if !exw.iter().any(|e| e.1 == *t) { exw.push((Box::leak(format!("!G{}", ix).into_boxed_str()), *t)); } }
+                                                                }
+                                                                match self.rt_gen_auto(ikf, wi, &exw) {
+                                                                    Ok(g) => { let _ = self.infer(g)?; eprintln!("KT: IKM ≡ W(Y_I) ok"); }
+                                                                    Err(e) => { let n = e.chars().count(); eprintln!("KT: IKM ≡ W(Y_I) failed: {} ... {}", e.chars().take(300).collect::<String>(), e.chars().skip(n.saturating_sub(700)).collect::<String>()) }
+                                                                }
+                                                                Ok(())
+                                                            })();
+                                                            if let Err(e) = r { eprintln!("KT: W step failed: {}", e.chars().take(600).collect::<String>()); }
+                                                        }
                                                         Ok(_) => eprintln!("KT: J over U_θ on Y_R: family well typed, ok"),
                                                         Err(e) => eprintln!("KT: J over U_θ on Y_R failed: {}", { let c: Vec<char> = e.chars().collect(); let n = c.len(); format!("{} ... {}", c[..n.min(300)].iter().collect::<String>(), c[n.saturating_sub(500)..].iter().collect::<String>()) }),
                                                     }

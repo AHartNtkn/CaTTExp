@@ -27,10 +27,9 @@
    entries, below), and the ends u, v, r,
    r′ are any terms: nothing reads them. A list is read place by place, left to right
    (`list_parts`), and a list is never a target. The ends of cells are maps with one source.
-     - first: every target is a carrier, or the index displays a base
-       t : E over Γ, `d_ctx E [] (d_sub t d_nil)`, and then targets may also be
-       over Γ. With a base the rows read E followed by the entries of
-       ! : σ → t (`based`), so structures come with ! and morphisms are over t.
+     - first: every target is a carrier. A carrier X may be over an object B over Γ: it is
+       followed by a map p : X → B, and then every entry that ends in X is followed by its
+       cell over B (`over_base`, `covered`). These are the only entries that end over Γ.
      - last: the one source is a carrier, the linear case with one input; a list
        source has exactly one carrier and fixed objects at its other places
        (spec/kernel-summary.md §6, (K⃗, X, K⃗′ ▸ F)). For first every place is open.
@@ -156,6 +155,60 @@ Definition list_args (t : Tm K) : option (list (Tm K)) :=
   | _ => None
   end.
 Definition sort_entry q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some star => true | _ => false end.
+Definition rel (dir : bool) (B : Ty K) (a b : Tm K) : Ty K := if dir then arr B a b else eqv B a b.
+Definition obs2 (x y : nat) : Ty K := arr star (var x) (var y).
+Definition cx (As : list (Ty K)) : Ctx K := fold_left extend As empty.
+Definition sb (ts : list (Tm K)) : Sub K := fold_left sub_extend ts sub_empty.
+(* Whiskering by a map at every dimension. With the directions dirs = d₁ … dₙ:
+   side = true, on the left:     w x : ⋆, h : w → x, y : ⋆,  T₀ = x → y,  the result is h ◃ c, R₀ = w → y
+   side = false, on the right:   x y z : ⋆, h : y → z,       T₀ = x → y,  the result is c ▹ h, R₀ = x → z
+   then for each level k a pair of the type T_{k−1} (T_k = the pair at level k related by
+   d_k), and the cell c : T_n; the result is of type R_n, R_k = the whiskered pair k related by d_k.
+   At n = 1 this is whiskL and whiskR. [wlvl] builds h ◃ – or – ▹ h level by level. A level of → is a
+   coherence of CaTT over the context of the levels so far, all of →, so a pasting
+   scheme. A level of ≡ is induction on ≡ (Core/ContractInduction.v): on
+   k : u ≡ v it sends k to refl at the whiskering of u, so its row has no side condition. No
+   level of → comes after one of ≡ (S130), so these are the only cases. *)
+Definition wpre (side : bool) : list (Ty K) := if side then [star; star; obs2 0 1; star] else [star; star; star; obs2 1 2].
+Definition wty0 (side : bool) : Ty K := if side then obs2 1 3 else obs2 0 1.
+Definition wres (side : bool) : Ty K := if side then obs2 0 3 else obs2 0 2.
+Definition wmap (side : bool) (t : Tm K) : Tm K := if side then comp (var 0) (var 1) (var 2) (var 3) t else comp (var 0) (var 1) t (var 2) (var 3).
+Fixpoint wtys (side : bool) (dirs : list bool) (k : nat) : Ty K := match k with
+  | 0 => wty0 side
+  | S j => rel (nth j dirs true) (wtys side dirs j) (var (4 + 2 * j)) (var (5 + 2 * j)) end.
+Definition wctx (side : bool) (dirs : list bool) : Ctx K :=
+  let n := length dirs in
+  cx (wpre side ++ flat_map (fun j => [wtys side dirs j; wtys side dirs j]) (seq 0 n) ++ [wtys side dirs n]).
+(* On the right the context above is not in pasting order, which the coherence rule asks for:
+   it is x, y, the pairs, c, z, h : y → z, and [wplace] puts the variables above in it *)
+Definition wplace (n : nat) : Sub K := sb ([var 0; var 1; var (3 + 2 * n); var (4 + 2 * n)] ++ map var (seq 2 (S (2 * n)))).
+Definition wpaste (dirs : list bool) : Ctx K :=
+  let n := length dirs in let T j := subst_ty (wtys false dirs j) (wplace n) in
+  cx ([star; star] ++ flat_map (fun j => [T j; T j]) (seq 0 n) ++ [T n; star; obs2 1 (3 + 2 * n)]).
+Definition wcoh (side : bool) (dirs : list bool) (R : Ty K) (t : Tm K) : Tm K :=
+  let us := map var (seq 4 (2 * length dirs)) in
+  if side then coh (wctx true dirs) R (sb ([var 0; var 1; var 2; var 3] ++ us ++ [t]))
+  else coh (wpaste dirs) (subst_ty R (wplace (length dirs))) (sb ([var 0; var 1] ++ us ++ [t; var 2; var 3])).
+Fixpoint wlvl (side : bool) (dirs : list bool) (k : nat) : Ty K * (Tm K -> Tm K) := match k with
+  | 0 => (wres side, wmap side)
+  | S j => let '(R, W) := wlvl side dirs j in
+      let u := var (4 + 2 * j) in let v := var (5 + 2 * j) in
+      if nth j dirs true then
+        let R' := arr R (W u) (W v) in
+        (R', wcoh side (firstn (S j) dirs) R')
+      else
+        let R' := eqv R (W u) (W v) in
+        (R', fun t => ind cell (wctx side (firstn j dirs)) (wtys side dirs j) u R' false
+                        (sub_extend (sub_extend (sub_extend (ids (5 + 2 * j)) v) t) (refl_ cell R (W u)))) end.
+(* The generic whiskering at the arguments: h ◃ c at w, x, h, y, and c ▹ h at x, y, z, h *)
+Definition whisk_at (side : bool) (dirs : list bool) (args : list (Tm K)) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
+  subst_tm (snd (wlvl side dirs (length dirs)) (var (4 + 2 * length dirs))) (sb (args ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
+Definition whiskN (dirs : list bool) (w x h y : Tm K) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
+  whisk_at true dirs [w; x; h; y] uvs c.
+
+(* The levels of a tower: their directions and their ends *)
+Definition dirs_of (ds : list (bool * Tm K * Tm K)) : list bool := map (fun '(d, _, _) => d) ds.
+Definition ends_of (ds : list (bool * Tm K * Tm K)) : list (Tm K * Tm K) := map (fun '(_, u, v) => (u, v)) ds.
 (* Formers applied to entries (spec/kernel-summary.md §6, F ::= K | X | μΔ′ | ∀Δ′): the
    former U of a first or last structure of a signature E′ with q′ parameters, at arguments
    that are terms over Γ, or entries at the open parameters of E′, or again such formers
@@ -359,12 +412,9 @@ Definition ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
       | p_sort _ => true | p_open => negb first && (prod_source q E Sr || ext_source q E Sr) | p_const => false end
   | _, _ => false
   end.
-(* (nat) is for every signature of the fragment (any = true). For a first signature with a
-   base (any = false), a former applied to entries is not a target: an entry of a first
-   signature ends in a carrier, or over Γ where the base gives its value (S144) *)
-Definition covariant_ends (any : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
+(* (nat) is for every signature of the fragment, first, last or neither *)
+Definition covariant_ends q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr, classify q E Tg with
-  | Some _, Some p_open => any
   | Some _, Some _ => true
   | _, _ => false
   end.
@@ -395,15 +445,10 @@ Definition op_ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
       | _, _ => false
       end
   end.
-Definition op_covariant_ends (any : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
+Definition op_covariant_ends q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr with
-  | Some _ => covariant_ends any q E Sr Tg
-  | None =>
-      match list_parts q E Sr, classify q E Tg with
-      | Some _, Some p_open => any
-      | Some _, Some _ => true
-      | _, _ => false
-      end
+  | Some _ => covariant_ends q E Sr Tg
+  | None => match list_parts q E Sr, classify q E Tg with Some _, Some _ => true | _, _ => false end
   end.
 (* A cell between operations with a list source: every level is of type ≡. A level of →
    there would be a cell in the gap of a slot (S127), which S(h) ◃ – does not reach yet. *)
@@ -417,19 +462,88 @@ Definition entry_ok (first : bool) q (E : Ctx K) (A : Ty K) : bool :=
   | Some (c_cells ds Sr Tg) => cell_source_ok q E ds Sr && op_ends_ok first q E Sr Tg
   | None => false
   end.
-Definition signature (first : bool) q (E : Ctx K) : bool :=
-  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => entry_ok first q E A | None => false end)
-                                (seq q (len E - q)).
-Definition covariant_entry any q (E : Ctx K) (A : Ty K) : bool :=
+Definition covariant_entry q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
-  | Some (c_op Sr Tg) => op_covariant_ends any q E Sr Tg
-  | Some (c_cells ds Sr Tg) => cell_source_ok q E ds Sr && op_covariant_ends any q E Sr Tg
+  | Some (c_op Sr Tg) => op_covariant_ends q E Sr Tg
+  | Some (c_cells ds Sr Tg) => cell_source_ok q E ds Sr && op_covariant_ends q E Sr Tg
   | None => false
   end.
-Definition any_signature any q (E : Ctx K) : bool :=
-  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => covariant_entry any q E A | None => false end)
+Definition any_signature q (E : Ctx K) : bool :=
+  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => covariant_entry q E A | None => false end)
                                 (seq q (len E - q)).
+(* Carriers over an object (spec/kernel-summary.md §6). In a first signature a carrier X may
+   be followed by one map p : X → B, with B over Γ: X is over B. Then every entry e that ends in
+   X is followed by its cell over B, in place of the sheet's "e over w":
+     d : S → X          is followed by   d ; p ≡ w
+     r : u → v, u ≡ v   is followed by   r ▹ p ≡ ω,   ω : u ; p → v ; p, u ; p ≡ v ; p
+   where the left side is this term ([over_map]), and w, ω are any terms in which e does not
+   occur. (The sheet's ω : w_u → w_v is this ω moved along the cells of u and v.) No other
+   entry of a first signature ends over Γ. *)
+Definition carrier_end q (E : Ctx K) (A : Ty K) : option nat :=
+  match cshape_of A with
+  | Some (c_op _ Tg) | Some (c_cells _ _ Tg) => match classify q E Tg with Some (p_sort k) => Some k | _ => None end
+  | _ => None end.
+Definition base_map q (E : Ctx K) j (A : Ty K) : bool :=
+  match A with
+  | arr star a B => match classify q E a, classify q E B with Some (p_sort i), Some p_const => Nat.eqb (S i) j | _, _ => false end
+  | _ => false end.
+(* the object that the carrier k is over, if it is over one *)
+Definition base_of q (E : Ctx K) k : option (Tm K) :=
+  match lookup E (S k) with Some A => if base_map q E (S k) A then match A with arr star _ B => Some B | _ => None end else None | None => None end.
+Definition over_map (A : Ty K) (e p B : Tm K) : option (Tm K) :=
+  match cshape_of A with
+  | Some (c_op Sr Tg) => Some (comp Sr Tg e B p)
+  | Some (c_cells ds Sr Tg) => Some (whisk_at false (dirs_of ds) [Sr; Tg; B; p] (ends_of ds) e)
+  | _ => None end.
+(* A′ is the type of the cell over B of the entry j : A *)
+Definition over_cell q (E : Ctx K) j (A A' : Ty K) : bool :=
+  match carrier_end q E A with
+  | Some k => match base_of q E k, A' with
+      | Some B, eqv _ l w => match over_map A (var j) (var (S k)) B with Some l' => eqb_tm K same l l' && negb (mentions j w) | None => false end
+      | _, _ => false end
+  | None => false end.
+(* every entry that ends in a carrier over an object has its cell *)
+Definition covered q (E : Ctx K) j (A : Ty K) : bool :=
+  match carrier_end q E A with
+  | Some k => match base_of q E k with
+      | Some _ => match lookup E (S j) with Some A' => over_cell q E j A A' | None => false end
+      | None => true end
+  | None => true end.
+Definition over_base q (E : Ctx K) j (A : Ty K) : bool :=
+  base_map q E j A || match j with 0 => false | S i => Nat.leb q i && match lookup E i with Some A0 => over_cell q E i A0 A | None => false end end.
+Definition entry_at (first : bool) q (E : Ctx K) j (A : Ty K) : bool :=
+  if first then (entry_ok true q E A || (covariant_entry q E A && over_base q E j A)) && covered q E j A else entry_ok false q E A.
+Definition signature (first : bool) q (E : Ctx K) : bool :=
+  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => entry_at first q E j A | None => false end)
+                                (seq q (len E - q)).
+
+(* A signature all of whose entries end as they do with no carrier over an object *)
+Definition unbased (first : bool) q (E : Ctx K) : bool :=
+  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => entry_ok first q E A | None => false end)
+                                (seq q (len E - q)).
+Lemma base_of_entry q (E : Ctx K) k B : base_of q E k = Some B ->
+  lookup E (S k) = Some (arr star (var k) B) /\ sort_at q E k = true /\ classify q E B = Some p_const.
+Proof.
+  unfold base_of. destruct (lookup E (S k)) as [A|] eqn:l; [|discriminate]. destruct A as [|[] a B' [|g]|]; try discriminate; unfold base_map.
+  destruct (classify q E a) as [[i| |]|] eqn:c; try discriminate. destruct (classify q E B') as [[| |]|] eqn:cB; try discriminate.
+  destruct (Nat.eqb_spec (S i) (S k)) as [e|]; [|discriminate]. injection e as ->. intros [= <-].
+  destruct (classify_sort _ _ _ _ c) as [-> so]. auto.
+Qed.
+Lemma entry_ok_end q (E : Ctx K) a B : entry_ok true q E (arr star a B) = true -> classify q E B <> Some p_const.
+Proof.
+  unfold entry_ok. cbn [cshape_of tower]. unfold op_ends_ok, ends_ok. intros h c. rewrite c in h.
+  destruct (classify q E a); [discriminate|destruct (list_parts q E a); [|discriminate]]. now rewrite andb_false_r in h.
+Qed.
+Lemma unbased_signature first q E : unbased first q E = true -> signature first q E = true.
+Proof.
+  unfold unbased, signature. rewrite !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|]. intros j i. pose proof (h j i) as o.
+  destruct (lookup E j) as [A|]; [|discriminate]. destruct first; [|exact o]. cbn [entry_at]. rewrite o. cbn [orb andb]. unfold covered.
+  destruct (carrier_end q E A) as [k|]; [|reflexivity]. destruct (base_of q E k) as [B|] eqn:b; [exfalso|reflexivity].
+  destruct (base_of_entry _ _ _ _ b) as (lk & so & u). assert (In (S k) (seq q (len E - q))) as i'.
+  { apply in_seq. pose proof (lookup_below _ _ _ lk). unfold sort_at in so. apply andb_true_iff in so as [so _]. apply Nat.leb_le in so. lia. }
+  specialize (h _ i'). rewrite lk in h. exact (entry_ok_end _ _ _ _ h u).
+Qed.
 
 (* Formers applied to carriers: what the recognizer reads, and that a nested signature is a
    signature (so the former has its row) *)
@@ -939,14 +1053,14 @@ Proof.
     unfold ends_ok. rewrite (nbasic_g_classify _ _ _ _ bs), (nbasic_g_classify _ _ _ _ bt).
     destruct ct, first, cs; cbn [is_sort]; try discriminate; reflexivity.
 Qed.
-Lemma nested_sig_g_signature first q E : nested_sig_g ns po first q E = true -> signature first q E = true.
+Lemma nested_sig_g_unbased first q E : nested_sig_g ns po first q E = true -> unbased first q E = true.
 Proof.
-  unfold nested_sig_g, signature. rewrite !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|]. intros j i. specialize (h j i).
+  unfold nested_sig_g, unbased. rewrite !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|]. intros j i. specialize (h j i).
   destruct (lookup E j); [now apply nested_entry_g_ok|exact h].
 Qed.
 End ToSignature.
 Lemma nested_signature first q' E' : nested_sig first q' E' = true -> signature first q' E' = true.
-Proof. rewrite nested_sig_level. apply nested_sig_g_signature; [exact (proj1 (lv_final _))|exact (proj2 (lv_final _))]. Qed.
+Proof. rewrite nested_sig_level. intros h. apply unbased_signature. revert h. apply nested_sig_g_unbased; [exact (proj1 (lv_final _))|exact (proj2 (lv_final _))]. Qed.
 Lemma nested_sig_len first q' E' : nested_sig first q' E' = true -> q' <= len E'.
 Proof. intros h. apply nested_signature in h. unfold signature in h. apply andb_true_iff in h as [h _]. now apply Nat.leb_le. Qed.
 
@@ -1152,10 +1266,6 @@ Definition pre (Sa Sb : Tm K) (hS : option (Tm K)) (Tb g : Tm K) : Tm K :=
   match hS with Some h => comp Sa Sb h Tb g | None => g end.
 Definition hat q E (hmap : nat -> Tm K) (t : Tm K) : option (Tm K) :=
   match classify q E t with Some (p_sort k) => Some (hmap k) | _ => None end.
-Definition rel (dir : bool) (B : Ty K) (a b : Tm K) : Ty K := if dir then arr B a b else eqv B a b.
-Definition obs2 (x y : nat) : Ty K := arr star (var x) (var y).
-Definition cx (As : list (Ty K)) : Ctx K := fold_left extend As empty.
-Definition sb (ts : list (Tm K)) : Sub K := fold_left sub_extend ts sub_empty.
 (* S(h) ; g at an operation g : ⟪T₁ … Tₙ⟫ → Z with a list source: the map hs i at each slot i
    that holds a carrier (h_X) or a former applied to carriers (1⟨h⟩ by (nat)) put into it, by
    planar substitution (mm_psub i 0 (n − 1 − i)), from left to right. cur is the list as it
@@ -1185,37 +1295,7 @@ Definition mv dir x y a a' ka b b' kb m : Tm K :=
   coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; eqv (obs2 0 1) (var 2) (var 3); obs2 0 1; obs2 0 1;
                  eqv (obs2 0 1) (var 5) (var 6); rel dir (obs2 0 1) (var 2) (var 5)])
     (rel dir (obs2 0 1) (var 3) (var 6)) (sb [x; y; a; a'; ka; b; b'; kb; m]).
-(* Whiskering on the left at every dimension. With the directions dirs = d₁ … dₙ:
-   w x : ⋆, h : w → x, y : ⋆, then for each level k a pair of the type T_{k−1}
-   (T₀ = x → y, T_k = the pair at level k related by d_k), and the cell c : T_n;
-   the result is h ◃ c, of type R_n, R₀ = w → y, R_k = h ◃ (pair k) related by d_k.
-   At n = 1 this is whiskL. [wlvl] builds h ◃ – level by level. A level of → is a
-   coherence of CaTT over the context of the levels so far, all of →, so a pasting
-   scheme. A level of ≡ is induction on ≡ (Core/ContractInduction.v): on
-   k : u ≡ v it sends k to refl at h ◃ u, so its row has no side condition. No
-   level of → comes after one of ≡ (S130), so these are the only cases. *)
-Fixpoint wtys (dirs : list bool) (k : nat) : Ty K := match k with
-  | 0 => obs2 1 3
-  | S j => rel (nth j dirs true) (wtys dirs j) (var (4 + 2 * j)) (var (5 + 2 * j)) end.
-Definition wctx (dirs : list bool) : Ctx K :=
-  let n := length dirs in
-  cx ([star; star; obs2 0 1; star] ++ flat_map (fun j => [wtys dirs j; wtys dirs j]) (seq 0 n) ++ [wtys dirs n]).
-Fixpoint wlvl (dirs : list bool) (k : nat) : Ty K * (Tm K -> Tm K) := match k with
-  | 0 => (obs2 0 3, fun t => comp (var 0) (var 1) (var 2) (var 3) t)
-  | S j => let '(R, W) := wlvl dirs j in
-      let u := var (4 + 2 * j) in let v := var (5 + 2 * j) in
-      if nth j dirs true then
-        let R' := arr R (W u) (W v) in
-        (R', fun t => coh (wctx (firstn (S j) dirs)) R' (sb ([var 0; var 1; var 2; var 3] ++ map var (seq 4 (2 * S j)) ++ [t])))
-      else
-        let R' := eqv R (W u) (W v) in
-        (R', fun t => ind cell (wctx (firstn j dirs)) (wtys dirs j) u R' false
-                        (sub_extend (sub_extend (sub_extend (ids (5 + 2 * j)) v) t) (refl_ cell R (W u)))) end.
-(* h ◃ c, the generic whiskering at the arguments *)
-Definition whiskN (dirs : list bool) (w x h y : Tm K) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
-  subst_tm (snd (wlvl dirs (length dirs)) (var (4 + 2 * length dirs))) (sb ([w; x; h; y] ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
-
-(* The same at a list source ⟪T₁ … Tₙ⟫, where every level is of type ≡. Over a base: the
+(* Whiskering on the left at a list source ⟪T₁ … Tₙ⟫, where every level is of type ≡. Over a base: the
    context pre, of length m, and the type B₀ of the pairs at level 0; R₀ and W₀ are the type
    and the whiskering at level 0. [etys] are the types of the pairs, [ectx] the context of
    the levels up to k, and each level is induction on ≡ as in [wlvl]. *)
@@ -1258,9 +1338,7 @@ Definition lwhisk (ps : list part) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z 
 Definition ltype (ps : list part) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z : Tm K) (uvs : list (Tm K * Tm K)) : Ty K :=
   subst_ty (fst (llvl ps (length uvs))) (sb (linst ps sa sb_ hs Z ++ flat_map (fun '(u, v) => [u; v]) uvs)).
 
-(* The levels of a tower: their directions, their ends, and the ends moved along τ *)
-Definition dirs_of (ds : list (bool * Tm K * Tm K)) : list bool := map (fun '(d, _, _) => d) ds.
-Definition ends_of (ds : list (bool * Tm K * Tm K)) : list (Tm K * Tm K) := map (fun '(_, u, v) => (u, v)) ds.
+(* The levels of a tower with their ends moved along τ *)
 Definition at_tgt (tgt : Sub K) (ds : list (bool * Tm K * Tm K)) : list (bool * Tm K * Tm K) :=
   map (fun '(d, u, v) => (d, subst_tm u tgt, subst_tm v tgt)) ds.
 
@@ -1580,41 +1658,15 @@ Definition c_covariant p r q (E : Ctx K) (C : Ty K) : bool :=
   | None => false
   end.
 
-(* A first signature with its base t : E over Γ (spec/kernel-summary.md §6). A
-   structure comes with a morphism ! : σ → t, and morphisms are over t; the
-   entries of ! count as entries. So the signature that the rows read is E
-   followed by the entries of ! : E → t: for a carrier X its map !_X : X → t_X,
-   and for an operation or cell e its cell, as for the type of a morphism. Its
-   targets may then be over Γ. *)
-Definition bang q (E : Ctx K) k : Tm K := var (len E + (k - q)).
-Definition bang_entry q (E : Ctx K) (t : Sub K) j : Ty K :=
-  match lookup E j with
-  | Some star => arr star (var j) (sub_lookup t j)
-  | Some A => comp_ty q E j A (ids (len E)) t (bang q E) (bang q E)
-  | None => star
-  end.
-Definition based q (E : Ctx K) (t : Sub K) : Ctx K :=
-  fold_left (fun G j => extend G (bang_entry q E t j)) (seq q (len E - q)) E.
-Definition base_ok q (E : Ctx K) (t : Sub K) : bool :=
-  Nat.eqb (sub_len t) (len E) &&
-  (forallb (fun j => match sub_lookup t j with var k => Nat.eqb j k | _ => false end) (seq 0 q) &&
-   forallb (fun j => negb (uses_from q (sub_lookup t j))) (seq q (len E - q))).
-(* The signature that the rows of a first or last structure read, if the index is one *)
+(* The signature of an index that displays nothing else *)
 Definition structure_sig first q (ix : Data K) : option (Ctx K) :=
-  match ix with
-  | d_ctx E [] d_nil => if signature first q E then Some E else None
-  | d_ctx E [] (d_sub t d_nil) =>
-      if first && (base_ok q E t && any_signature false q (based q E t)) then Some (based q E t) else None
-  | _ => None
-  end.
+  match ix with d_ctx E [] d_nil => if signature first q E then Some E else None | _ => None end.
 
 (* (unit) and (unit-β) (spec/kernel-summary.md §6): over Γ, a structure τ on B (E itself),
    and a generic morphism h : υ → τ (first) or τ → υ (last), with h at level n + (k − q):
      (unit)     p : C[[τ]]  ⟹  p⦃h⦄ : C          (unit-β)  p⦃[τ]⦄ ≡ p
-   C is any type over that context, displayed: `d_ctx E [] (d_ty C d_nil)`, or with a base
-   `d_ctx E [] (d_sub t (d_ty C d_nil))`, and in both cases with a frame before C. *)
-Definition unit_parts (rest : Data K) : Data K * Data K :=
-  match rest with d_sub t rest => (d_sub t d_nil, rest) | _ => (d_nil, rest) end.
+   C is any type over that context, displayed, `d_ctx E [] (d_ty C d_nil)`, with or without
+   a frame before C. *)
 Definition uh (E : Ctx K) q k : Tm K := var (len E + (k - q)).
 Definition ucx first q (sx : Data K) (E : Ctx K) : Ctx K :=
   let gs := gen_sub first q sx E in let n := len E in
@@ -1675,8 +1727,7 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
       | None => None
       end
   | s_unit, d_ctx E0 [] rest | s_unit_beta, d_ctx E0 [] rest =>
-      let '(base, rest) := unit_parts rest in
-      let sx := d_ctx E0 [] base in
+      let sx := d_ctx E0 [] d_nil in
       match structure_sig first q sx with
       | Some E =>
           match framed q E rest with
@@ -1696,7 +1747,7 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
   | s_nat, d_ctx E [] rest | s_nat_beta, d_ctx E [] rest =>
       match framed q E rest with
       | Some (G, g, prem, C) =>
-          if any_signature true q E && (c_covariant (len G) (sub_len g) q E C && (Nat.eqb i 0 && first)) then
+          if any_signature q E && (c_covariant (len G) (sub_len g) q E C && (Nat.eqb i 0 && first)) then
             let n := len G + (len E - sub_len g) in let L := place E G g (one_sub q E (len E)) in let C1 := subst_ty C L in
             match s_kind b with
             | s_nat => Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g (ncx q E (len E))) C1) C)
@@ -1731,12 +1782,12 @@ Definition usual_lift_cell_at first q i (ix : Data K) (s : Sub K) : Tm K := subs
    at τ := υ and h := 1_υ *)
 Definition usual_unit first q i (sx : Data K) : Tm K :=
   match structure_sig first q sx, sx with
-  | Some E, d_ctx E0 [] base =>
+  | Some E, d_ctx E0 [] d_nil =>
       let n := len E in let gs := gen_sub first q sx E in
       let U := at_head st s_form first q i sx (ids q) in
       let AU := if first then arr star U (var i) else arr star (var i) U in
       let C := eqv AU (at_head st s_lift first q i sx (ids n)) (uh E q i) in
-      let ix := d_ctx E0 [] (match base with d_sub t _ => d_sub t (d_ty C d_nil) | _ => d_ty C d_nil end) in
+      let ix := d_ctx E0 [] (d_ty C d_nil) in
       let one_k k := match lookup E k with Some star => one (at_head st s_form first q k sx (ids q)) | _ => subst_tm (one_at q E k) gs end in
       let args := fold_left (fun s k => sub_extend s (one_k k)) (seq q (n - q)) gs in
       let lu := at_head st s_lift first q i sx gs in

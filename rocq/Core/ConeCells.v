@@ -67,7 +67,7 @@ Definition cone_entry q (E : Ctx K) j : bool := match lookup E j with
    no extended carrier N ↓ X and no list source is recognized (so the multimap heads given
    are never compared), and a cone is narrower than a last signature *)
 Definition cone q (E : Ctx K) : bool :=
-  signature st (fun _ _ => false) (fun _ => st (mk_st s_form true 0 0)) false q E && Nat.ltb q (len E) &&
+  unbased st (fun _ _ => false) (fun _ => st (mk_st s_form true 0 0)) false q E && Nat.ltb q (len E) &&
   match lookup E q with Some star => true | _ => false end &&
   forallb (cone_entry q E) (seq (S q) (len E - S q)).
 

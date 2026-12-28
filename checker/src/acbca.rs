@@ -97,3 +97,131 @@ impl Checker {
         Ok(AcBcaTy { path_b, path_a })
     }
 }
+
+impl Checker {
+    /// PA : mv(x(k₀) ; t(e), Z(p, k₀), Z(q, k₁)) ≡ (F(k₀) ◃ π) ; (F(e) ▹ q) for x := F ◃ π, t := F ; q
+    /// (src = true), or s(e) ; x(k₁) ≡ (F(e) ▹ p) ; (F(k₁) ◃ π) (src = false),
+    /// for F : (W⃗, K ▸ L), π : p → q between maps L → B, e : k₀ → k₁ in K
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_pa(&mut self, ws: &[TmId], kk: TmId, k0: TmId, k1: TmId, e: TmId, f: TmId, pi: TmId, src: bool) -> R<TmId> {
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_pa{}{}", n, if src { "s" } else { "t" }), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let kk = gn.v(ck, "K", st);
+            let (k0, k1, e) = ck.points(gn, kk, "k");
+            let ll = gn.v(ck, "L", st);
+            let ft = ck.st.multi([ws.clone(), vec![kk]].concat(), ll);
+            let f = gn.v(ck, "F", ft);
+            let b = gn.v(ck, "B", st);
+            let pt = ck.st.arr(st, ll, b);
+            let p = gn.v(ck, "p", pt);
+            let q = gn.v(ck, "q", pt);
+            let pit = ck.st.arr(pt, p, q);
+            let pi = gn.v(ck, "pi", pit);
+            let (l, r) = ck.abc_pa_sides(&ws, k0, k1, e, f, p, q, pi, src)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (ft, _, _) = (self.infer(f)?, 0, 0);
+        let (_, ll) = self.io(ft)?;
+        let (pt, p, q) = self.cell_of(pi)?;
+        let (_, _, b) = self.arr_parts(pt, "PA")?;
+        let mut args = ws.to_vec();
+        args.extend([kk, k0, k1, e, ll, f, b, p, q, pi]);
+        self.coh_at(h, args)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn abc_pa_sides(&mut self, ws: &[TmId], k0: TmId, k1: TmId, e: TmId, f: TmId, p: TmId, q: TmId, pi: TmId, src: bool) -> R<(TmId, TmId)> {
+        let x = self.mcomp_canon(vec![pi, f])?;
+        self.infer(x)?;
+        let fe = self.plug(f, ws, &[e])?;
+        let za = self.adf_za(f, p, ws, k0)?;
+        let zb = self.adf_za(f, q, ws, k1)?;
+        if src {
+            let t = self.mcomp_canon(vec![q, f])?;
+            let xk = self.plug(x, ws, &[k0])?;
+            let te = self.plug(t, ws, &[e])?;
+            let l0 = self.vc(xk, te)?;
+            let l = self.mv(l0, za, zb)?;
+            let fk = self.plug(f, ws, &[k0])?;
+            let a = self.whisk_l(fk, pi)?;
+            let bq = self.whisk_r(fe, q)?;
+            Ok((l, self.vc(a, bq)?))
+        } else {
+            let s = self.mcomp_canon(vec![p, f])?;
+            let se = self.plug(s, ws, &[e])?;
+            let xk = self.plug(x, ws, &[k1])?;
+            let l0 = self.vc(se, xk)?;
+            let l = self.mv(l0, za, zb)?;
+            let bp = self.whisk_r(fe, p)?;
+            let fk = self.plug(f, ws, &[k1])?;
+            let a = self.whisk_l(fk, pi)?;
+            Ok((l, self.vc(bp, a)?))
+        }
+    }
+
+    /// L2 : ich(F(e), π) ≡ mv2(Z(p, k₀), Z(q, k₁), PA_s, PA_t; sqa(F ◃ π, e))
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_ich_sqa(&mut self, ws: &[TmId], kk: TmId, k0: TmId, k1: TmId, e: TmId, f: TmId, pi: TmId) -> R<TmId> {
+        self.betacl_lib()?;
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_ich_sqa{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let kk = gn.v(ck, "K", st);
+            let (k0, k1, e) = ck.points(gn, kk, "k");
+            let ll = gn.v(ck, "L", st);
+            let ft = ck.st.multi([ws.clone(), vec![kk]].concat(), ll);
+            let f = gn.v(ck, "F", ft);
+            let b = gn.v(ck, "B", st);
+            let pt = ck.st.arr(st, ll, b);
+            let p = gn.v(ck, "p", pt);
+            let q = gn.v(ck, "q", pt);
+            let pit = ck.st.arr(pt, p, q);
+            let pi = gn.v(ck, "pi", pit);
+            let fe = ck.plug(f, &ws, &[e])?;
+            let l = ck.lib_app("bcl_ich", &[fe, pi])?;
+            let x = ck.mcomp_canon(vec![pi, f])?;
+            let s = ck.mcomp_canon(vec![p, f])?;
+            let t = ck.mcomp_canon(vec![q, f])?;
+            let sq = ck.sqa_at(&ws, kk, b, s, t, x, k0, k1, e)?;
+            let ka = ck.abc_pa(&ws, kk, k0, k1, e, f, pi, true)?;
+            let kb = ck.abc_pa(&ws, kk, k0, k1, e, f, pi, false)?;
+            let za = ck.adf_za(f, p, &ws, k0)?;
+            let zb = ck.adf_za(f, q, &ws, k1)?;
+            let r = ck.mv2_at(za, zb, ka, kb, sq)?;
+            ck.eqv_of(l, r)
+        })?;
+        let ft = self.infer(f)?;
+        let (_, ll) = self.io(ft)?;
+        let (pt, p, q) = self.cell_of(pi)?;
+        let (_, _, b) = self.arr_parts(pt, "L2")?;
+        let mut args = ws.to_vec();
+        args.extend([kk, k0, k1, e, ll, f, b, p, q, pi]);
+        self.coh_at(h, args)
+    }
+}
+
+impl Checker {
+    /// development probe (KBCA_TEST): the lemmas over fresh variables
+    pub(crate) fn abc_probe(&mut self) -> R<String> {
+        let mut g = crate::grpd::Gen { vs: vec![] };
+        let st = self.st.star;
+        let ws = self.objs_n(&mut g, 1, "W");
+        let kk = g.v(self, "K", st);
+        let (k0, k1, e) = self.points(&mut g, kk, "k");
+        let ll = g.v(self, "L", st);
+        let ft = self.st.multi([ws.clone(), vec![kk]].concat(), ll);
+        let f = g.v(self, "F", ft);
+        let b = g.v(self, "B", st);
+        let pt = self.st.arr(st, ll, b);
+        let p = g.v(self, "p", pt);
+        let q = g.v(self, "q", pt);
+        let pit = self.st.arr(pt, p, q);
+        let pi = g.v(self, "pi", pit);
+        let r = self.abc_ich_sqa(&ws, kk, k0, k1, e, f, pi)?;
+        let t = self.infer(r)?;
+        Ok(format!("L2 ok: {}", self.pp_ty(t).len()))
+    }
+}

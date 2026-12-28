@@ -366,6 +366,9 @@ impl Checker {
             return Err("betaC: not at the apex".into());
         }
         if self.cone_legs_at(b, j).is_none() {
+            if std::env::var("KBCA_TEST").is_ok() {
+                return Err(format!("probe: {}", self.abc_probe()?));
+            }
             let ty = self.ac_bca_type(b, w, c, c2, m, j)?;
             let t = self.infer(ty.path_b)?;
             return Err(format!("betaC at an arrow entry of a cone with arrows: not yet (slice 2, gap (a)); its type would be {} -> {} over {}", self.pp(ty.path_b).len(), self.pp(ty.path_a).len(), self.pp_ty(t).len()));

@@ -42,8 +42,9 @@ Example inverse_data : holds Inv (eqv_of rule_ star (ids 7)) (e (v 0) (v 1)) && 
 Proof. vm_compute. reflexivity. Qed.
 Example inverse_data_2 : holds Inv2 (eqv_of rule_ H (ids 9)) (eqv H (v 2) (v 3)) && holds Inv2 (eqv_arrow rule_ H (ids 9)) (eqv (arr H (v 2) (v 3)) (arrow_of rule_ H (v 2) (v 3) (eqv_of rule_ H (ids 9))) (v 4)) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* The second form and (coh-β) *)
-Example second_forms : holds C1 (through false (ids 3)) (e (v 1) (v 0)) && holds (ctx [star]) (through true (ids 1)) (eqv (e (v 0) (v 0)) (through false point_sub) (inverse (v 0) (v 0) (rf star (v 0)))) = true.
+(* (con) and (con-β) *)
+Example contractions : holds C1 (inv_ false (args [v 0; v 1; v 2; rf star (v 0)])) (e (v 1) (v 0)) &&
+  holds (ctx [star; e (v 0) (v 0)]) (inv_ true (ids 2)) (eqv (e (v 0) (v 0)) (inv_ false (args [v 0; v 0; rf star (v 0); v 1])) (v 1)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* D twice is not the identity on terms: refl_u goes to refl_(D u), whose

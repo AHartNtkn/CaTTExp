@@ -60,7 +60,7 @@ Ltac typ := unfold ArrowProperty.jn, ArrowProperty.inv in *; repeat first [ assu
   end ].
 Ltac push := unfold ArrowProperty.jn, ArrowProperty.inv in *; repeat first [ progress cbn [subst_ty] | match goal with
   | |- context [subst_tm (refl_ ?W ?u) ?s] => rewrite (refl_subst cell W u s) by lists_tac
-  | dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T rows name_refl G W dW ltac:(solve_last) x y z p q s)
+  | dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T G W dW ltac:(solve_last) x y z p q s)
   | o : op ?M ?E ?E' ?f |- context [subst_tm (?f ?e) ?s] => rewrite (op_nat o s e) by fx
   | d : Typing.ok_tm _ _ ?G ?t ?A |- context [subst_tm ?t ?s] => rewrite (fst (ltac:(fx) : fixes G s) t A d)
   | d : Typing.ok_ty _ _ ?G ?A |- context [subst_ty ?A ?s] => rewrite (snd (ltac:(fx) : fixes G s) A d)
@@ -92,8 +92,7 @@ Proof.
 Qed.
 Lemma act_nat s y p : fixes M s -> subst_tm (act M E E' f e y p) s = act M E E' f e (subst_tm y s) (subst_tm p s).
 Proof.
-  intros fs. assert (de' : ok_tm M (f e) E') by typ. unfold act, J, ind, via.
-  rewrite (contracted cell T M E e A wM dE de act_motive (refl_typed_at cell T M E e (refl_any cell T rows name_refl M E dE lE) (last_low _ lE) dE de)). cbn [subst_tm compose]. rewrite (ids_fixed T M s wM fs). now push.
+  intros fs. assert (de' : ok_tm M (f e) E') by typ. unfold act, J, ind, con. cbn [subst_tm compose]. rewrite (ids_fixed T M s wM fs). now push.
 Qed.
 End Act.
 

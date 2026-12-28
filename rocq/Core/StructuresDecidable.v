@@ -35,7 +35,7 @@ Section Heights.
 Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (same : K -> K -> bool) (mm : Multimap.mm_name -> K).
 Context (bonus : K -> nat) (cap : nat) (weight : K -> Data K -> nat -> nat -> nat).
 Hypothesis plain_low : bonus (cell plain_name) = 0.
-Hypothesis via_flat : bonus (cell (via_name false)) = 0.
+Hypothesis con_flat : bonus (cell (con_name false)) = 0.
 Hypothesis light : forall c ix a b, weight (cell c) ix a b = 0.
 Hypothesis flat : forall n, bonus (mm (Multimap.mm_list n)) = 0.
 Hypothesis nearly_flat : forall a b c, bonus (mm (Multimap.mm_psub a b c)) <= 1.
@@ -143,26 +143,7 @@ Lemma ind_low P B a A s n : calm_ctx bonus cap weight P -> calm bonus cap weight
   cx_ P <= n -> ty B <= n -> tm a <= n -> ty A <= n -> cap + dims P <= n -> cap + S (dim B) <= n -> cap + dim A <= n ->
   tm (ind cell P B a A false s) <= Nat.max (S (S n)) (su s).
 Proof.
-  intros cP cB cA l1 l2 l3 l4 d1 d2 d3. unfold ind, via.
-  assert (r : tm (refl_ cell B a) <= n) by (pose proof (refl_height cell bonus cap weight plain_low light B a cB); lia).
-  assert (st_ : su (start cell P B a) <= n) by (unfold start; hts; lia).
-  assert (b1 : ty (subst_ty A (start cell P B a)) <= n) by (now apply subst_ty_low).
-  set (D := ind_ctx cell P B a A).
-  assert (cD : calm_ctx bonus cap weight D).
-  { unfold D, ind_ctx, motive_ctx. repeat apply calm_extend; auto. now apply calm_subst. }
-  assert (hD : cx_ D <= n) by (unfold D, ind_ctx, motive_ctx; hts; lia).
-  assert (sD : cap + dims D <= n) by (unfold D, ind_ctx, motive_ctx; cbn [dims dim]; rewrite dim_subst; lia).
-  destruct (contraction cell _ D) as [[[G k] l]|] eqn:c; [|hts; lia].
-  destruct (h_contraction cell bonus cap weight plain_low light _ D G k l n cD hD sD c) as (g1 & g2 & g3).
-  destruct (h_shape bonus cap weight A cA) as (s1 & s2 & s3 & s4 & s5 & s6 & s7).
-  assert (p : tm (coh_ cell (ContractInduction.disk A) (generic A) (ids (len (ContractInduction.disk A)))) <= S n).
-  { unfold coh_. eapply Nat.le_trans; [apply (h_coherence cell bonus cap weight plain_low light _ _ _ _ n)|]; unfold ContractInduction.disk; [now apply calm_extend|..]; try (hts; cbn [dims]; lia).
-    intros B' u' q' x1 x2 x3. pose proof (refl_height cell bonus cap weight plain_low light B' u' q'). cbn [dims] in x1. lia. }
-  assert (bb : su (boundary (base_ty cell P B a A)) <= n).
-  { destruct (h_shape bonus cap weight (base_ty cell P B a A) ltac:(now apply calm_subst)) as (_ & _ & z & _). unfold base_ty in *. lia. }
-  rewrite former_h. unfold rank. rewrite via_flat, light. unfold via_ix. cbn [size].
-  apply Nat.max_lub; [|lia].
-  assert (di : cx_ (ContractInduction.disk A) <= n) by (unfold ContractInduction.disk; hts; lia). hts. lia.
+  intros cP cB cA l1 l2 l3 l4 d1 d2 d3. unfold ind, con. rewrite former_h. unfold rank. rewrite con_flat, light. unfold con_ix, motive_ctx. cbn [size dims dim]. hts. lia.
 Qed.
 
 (* Whiskering *)

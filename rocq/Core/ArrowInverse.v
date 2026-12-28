@@ -46,7 +46,7 @@ Ltac typ := repeat first [ assumption | reflexivity | match goal with
 Ltac push := repeat first [ progress cbn [subst_ty] | match goal with
   | |- context [subst_tm (refl_ ?W ?u) ?s] => rewrite (refl_subst cell W u s) by lists_tac
   | |- context [subst_tm (arrow_of cell ?W ?x ?y ?z) ?s] => rewrite (arrow_subst_any cell W x y z s) by lists_tac
-  | dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T rows name_refl G W dW ltac:(solve_last) x y z p q s)
+  | dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T G W dW ltac:(solve_last) x y z p q s)
   | h : has_arrows ?W = true, dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (arrow_cell ?W ?x ?y ?c ?d ?p) ?s] => rewrite (arrow_cell_subst cell T rows name_refl G W h dW x y c d p s)
   | f : SameArrow.fixes _ ?G ?s, d : Typing.ok_tm _ _ ?G ?t ?A |- context [subst_tm ?t ?s] => rewrite (fst f t A d)
   | f : SameArrow.fixes _ ?G ?s, d : Typing.ok_ty _ _ ?G ?A |- context [subst_ty ?A ?s] => rewrite (snd f A d)

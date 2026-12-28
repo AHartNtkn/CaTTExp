@@ -35,17 +35,28 @@
    contract, because cells of type ≡ may also stay. The marked cells go in the same
    computed order, and it is no restriction either: if some order contracts them,
    this one does, with the same κ (Core/ContractChosen.v). The comparison cell of the second form, (coh-β), says
-   that at κ the term is the pattern's. *)
+   that at κ the term is the pattern's.
+
+   Contraction (con), at a cell of type ≡ (sheet §4, notes/three-simplifications.md §4):
+
+       E = (y : B, c : u ≡ y) or (y : B, c : y ≡ u), u over Γ;   C a type of cells over Γ, E
+       p : C[u, refl_u]   ⟹   con_{E,C}(p) : C over Γ, E;        con_{E,C}(p)[u, refl_u] ≡ p.
+
+   The index displays Γ, E and C, and the direction is read off E ([contractible]). p is an
+   argument, so the row is over Γ, E, p : C[u, refl_u], and every p over Γ is an instance.
+   That u, refl_u is a point of Γ, E is a premise, as κ is one above.
+   Nothing is asked of C but that it is a type of cells: it may contain any former, and be in any gap.
+   (nat) and (unit) of Core/Structures.v have the same form. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side.
 From CaTTExp Require GraySupport PastingCheck PasteOrder.
 Import ListNotations.
 Local Notation "'do' x <- e ; f" := (match e with Datatypes.Some x => f | Datatypes.None => Datatypes.None end) (at level 200, x name, f at level 200).
 
-(* The two forms of the rule, and (eqv). [co] marks the comparison cell. *)
-Inductive coh_name := plain_name | via_name (co : bool) | eqv_name (co : bool).
-Definition coh_name_eqb a b := match a, b with plain_name, plain_name => true | via_name a, via_name b | eqv_name a, eqv_name b => Bool.eqb a b | _, _ => false end.
-Lemma coh_name_eqb_sound a b : coh_name_eqb a b = true -> a = b. Proof. destruct a as [|[]|[]], b as [|[]|[]]; cbn; congruence. Qed.
+(* The two forms of the rule, (eqv), and contraction (con). [co] marks the comparison cell. *)
+Inductive coh_name := plain_name | via_name (co : bool) | eqv_name (co : bool) | con_name (co : bool).
+Definition coh_name_eqb a b := match a, b with plain_name, plain_name => true | via_name a, via_name b | eqv_name a, eqv_name b | con_name a, con_name b => Bool.eqb a b | _, _ => false end.
+Lemma coh_name_eqb_sound a b : coh_name_eqb a b = true -> a = b. Proof. destruct a as [|[]|[]|[]], b as [|[]|[]|[]]; cbn; congruence. Qed.
 
 Abbreviation index_in := PasteOrder.index_in.
 
@@ -201,6 +212,14 @@ Definition via_ix D ls A G0 P B b r : Data K := d_ctx D ls (d_ty A (d_ctx G0 [] 
    and A besides coherences. [coh_rows_with] takes both as parameters, so that a planar context can use its own (Core/PlanarRule.v, Core/PlanarTree.v);
    [coh_rows] is the globular one. *)
 Definition globular_accept (G0 : Ctx K) (A0 : Ty K) : bool := pure_ctx G0 && (is_pasting G0 && side G0 A0).
+(* Γ, E ▷ (u, refl_u): from Γ, y : B, c, the context Γ, the type B and the end u of c other than y *)
+Definition contractible (D : Ctx K) : option (Ctx K * Ty K * Tm K) := match D with
+  | extend (extend G B) (eqv B' l r) => let n := len G in
+      if eq_ty B' B then if eq_tm r (var n) && tm_in n l then Some (G, B, l) else if eq_tm l (var n) && tm_in n r then Some (G, B, r) else None else None
+  | _ => None end.
+(* The point u, refl_u *)
+Definition start (G : Ctx K) (B : Ty K) (u : Tm K) : Sub K := sub_extend (sub_extend (ids (len G)) u) (refl_ B u).
+Definition con_ix (D : Ctx K) (C : Ty K) : Data K := d_ctx D [] (d_ty C d_nil).
 Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : Data K) : option (row K) := match k, ix with
   | plain_name, d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))) => do c <- full_contraction D; let '(G, k, l) := c in
       if eq_sub keep l && (eq_ctx G G0 && (eq_ty (subst_ty A k) A0 && (mixed_ctx_with extra D && (mixed_ctx_with extra G0 && (mixed_ty_with extra A && accept G0 A0))))) then
@@ -215,6 +234,11 @@ Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k
         Some {| premises := [is_ty (poles G) G]; arity := inverse_ctx G;
           result := if co then eqv (arr G a b) (arrow_of G a b (former (cell (eqv_name false)) ix (ids (n + 7)))) (var (n + 2)) else eqv G a b |}
       else None
+  | con_name co, d_ctx D [] (d_ty C d_nil) => do e <- contractible D; let '(G, B, u) := e in
+      if negb (eq_ty C star) then let C0 := subst_ty C (start G B u) in
+        let given := [is_ty D C; is_sub G (start G B u) D] in
+        Some (if co then {| premises := given; arity := extend G C0; result := eqv C0 (former (cell (con_name false)) ix (sub_extend (start G B u) (var (len G)))) (var (len G)) |}
+              else {| premises := given; arity := extend D C0; result := C |}) else None
   | _, _ => None end.
 (* With no extra heads, the extended check is the plain one *)
 Lemma mixed_none : (forall t, mixed_tm_with (fun _ => false) t = mixed_tm t) /\ (forall s, mixed_sub_with (fun _ => false) s = mixed_sub s).
@@ -232,4 +256,6 @@ Definition via (co : bool) (D : Ctx K) (ls : labels) (A : Ty K) (P : Ctx K) (B :
   | Some (G0, _, _) => former (cell (via_name co)) (via_ix D ls A G0 P B (coh_ P B (ids (len P))) r) s | None => coh empty star s end.
 Definition eqv_of (B : Ty K) (s : Sub K) : Tm K := former (cell (eqv_name false)) (cell_ix B) s.
 Definition eqv_arrow (B : Ty K) (s : Sub K) : Tm K := former (cell (eqv_name true)) (cell_ix B) s.
+(* con_{E,C}(p) at arguments for Γ, E and p, and its comparison cell at arguments for Γ and p *)
+Definition con (co : bool) (D : Ctx K) (C : Ty K) (s : Sub K) : Tm K := former (cell (con_name co)) (con_ix D C) s.
 End Contract.

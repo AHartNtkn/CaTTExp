@@ -103,8 +103,9 @@ Proof.
   assert (calm_ : forall G A, ok_ty (named N) (with_definitions T defs) G A -> calm b 0 no_weight A) by
     (intros G A d; apply low_calm; exact (typed_low (with_definitions T defs) (fun _ => le_n 1) G A d)).
   assert (via : b (rule (via_name true)) = S (b (rule (via_name false)))) by now rewrite !own.
+  assert (con_ : b (rule (con_name true)) = S (b (rule (con_name false)))) by now rewrite !own.
   assert (eqv_ : 2 <= b (rule (eqv_name false)) /\ b (rule (eqv_name true)) = S (b (rule (eqv_name false)))) by (rewrite !own by reflexivity; split; [apply le_n|reflexivity]).
-  exact (rule_falls rule b 0 no_weight (own (rule plain_name) eq_refl) (fun _ _ _ _ => eq_refl) via eqv_ _ _ _ (with_definitions T defs) calm_ c ix r found all).
+  exact (rule_falls rule b 0 no_weight (own (rule plain_name) eq_refl) (fun _ _ _ _ => eq_refl) via con_ eqv_ _ _ _ (same_name_sound _ T) (with_definitions T defs) calm_ c ix r found all).
 Qed.
 Definition typed_over := defined_dec T (@rule_bonus N) 0 no_weight.
 Definition definitions_dec := list_dec T is_rule (@rule_bonus N) 0 no_weight.

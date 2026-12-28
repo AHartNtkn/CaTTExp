@@ -345,9 +345,9 @@ Proof.
 Qed.
 End Run.
 
-(* Tables with the same rows and side conditions have the same derivations. *)
+(* A table with more rows and the same side conditions has all the derivations. *)
 Section Same.
-Context {K : Type} (T T' : table K) (terms : forall k ix, term_rows K T k ix = term_rows K T' k ix)
+Context {K : Type} (T T' : table K) (terms : forall k ix r, term_rows K T k ix = Some r -> term_rows K T' k ix = Some r)
   (past : forall D, pasting K T D = pasting K T' D)
   (side : forall D A t u, coherence_case K T D A t u || operation_case K T D A t u = coherence_case K T' D A t u || operation_case K T' D A t u)
   (widths : width K T = width K T').
@@ -360,7 +360,7 @@ with same_all hs (d : ok_all K T hs) {struct d} : ok_all K T' hs.
 Proof.
   - destruct d; constructor; auto.
   - destruct d; [constructor|constructor; auto|constructor; auto|rewrite widths in e; constructor; auto].
-  - destruct d; [now constructor|..]. + rewrite past in e. rewrite side in e2. constructor; auto. + rewrite terms in e. apply (ok_former K T' _ _ _ _ _ e); auto.
+  - destruct d; [now constructor|..]. + rewrite past in e. rewrite side in e2. constructor; auto. + apply terms in e. apply (ok_former K T' _ _ _ _ _ e); auto.
   - destruct d; constructor; auto.
   - destruct d; constructor; auto.
   - destruct d; constructor; auto.
@@ -382,9 +382,9 @@ Proof.
 Qed.
 Definition over es := with_definitions base (stated es).
 Definition over_registered es G t A (d : ok_tm K (over es) G t A) : ok_tm K (with_definitions base (registered base es)) G t A :=
-  same_tm (over es) _ (stated_rows es) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) eq_refl G t A d.
+  same_tm (over es) _ (fun k ix r e => eq_trans (eq_sym (stated_rows es k ix)) e) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) eq_refl G t A d.
 Definition over_registered_ctx es G (d : ok_ctx K (over es) G) : ok_ctx K (with_definitions base (registered base es)) G :=
-  same_ctx (over es) _ (stated_rows es) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) eq_refl G d.
+  same_ctx (over es) _ (fun k ix r e => eq_trans (eq_sym (stated_rows es k ix)) e) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) eq_refl G d.
 
 Record certificate := { rows : list (row_ K); defines : list (K * claim); root : claim }.
 Fixpoint define st (es : list (K * definition)) (qs : list (K * claim)) : option (list (K * definition)) := match qs with

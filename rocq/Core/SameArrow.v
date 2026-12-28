@@ -115,7 +115,7 @@ Ltac push := repeat first [ progress cbn [subst_ty] | match goal with
   | |- context [subst_tm (right_cell cell ?W ?x ?y ?z) ?s] => rewrite (right_cell_subst cell W x y z s) by lists_tac
   | |- context [subst_tm (left_cell cell ?W ?x ?y ?z) ?s] => rewrite (left_cell_subst cell W x y z s) by lists_tac
   | |- context [subst_tm (eqv_at ?W ?a ?b ?t ?s ?s' ?l ?r) ?q] => rewrite (eqv_at_subst cell W a b t s s' l r q) by lists_tac
-  | dW : Typing.ok_ty _ _ ?G ?W, lW : last_gaps ?W = true |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T rows name_refl G W dW lW x y z p q s)
+  | dW : Typing.ok_ty _ _ ?G ?W, lW : last_gaps ?W = true |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T G W dW lW x y z p q s)
   | f : fixes ?G ?s, d : Typing.ok_tm _ _ ?G ?t ?A |- context [subst_tm ?t ?s] => rewrite (fst f t A d)
   | f : fixes ?G ?s, d : Typing.ok_ty _ _ ?G ?A |- context [subst_ty ?A ?s] => rewrite (snd f A d)
   end ].
@@ -266,7 +266,7 @@ Proof.
   assert (eA : subst_ty goal_at_t q = eqv (eqv B x x) (refl_ B x) (div B x x x e1 (eqv_at B x x w (subst_tm v2 q) (subst_tm v3 q) (subst_tm v4 q) (subst_tm v5 q)))).
   { unfold goal_at_t. push. now rewrite loop_subst, e0 by exact f. }
   rewrite <- eA in dd.
-  pose proof (later_ok cell T rows name_refl G U w wG dU dw lU inverses_at_t goal_at_t d wD eq_refl dA lB dd G) as result.
+  pose proof (later_ok cell T rows name_refl G U w wG dU dw lU inverses_at_t goal_at_t d wD ltac:(cbn; rewrite ?lU, ?lB; reflexivity) eq_refl dA lB dd G) as result.
   assert (f2 := fixes_two G t h). assert (f3 := fixes_more G _ s f2 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f4 := fixes_more G _ s' f3 ltac:(cbn [sub_len]; rewrite ids_len; lia)).
   assert (f5 := fixes_more G _ l f4 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f6 := fixes_more G _ r f5 ltac:(cbn [sub_len]; rewrite ids_len; lia)).
   specialize (result (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (ids n) t) h) s) s') l) r)).
@@ -332,7 +332,7 @@ Proof.
   assert (eA : subst_ty (goal_at_c G B x) q = eqv (eqv B x x) (refl_ B x) (div B x x x e1 (eqv_at B x x (subst_tm (v (S (S n))) q) (subst_tm (v (S (S (S (S n))))) q) (subst_tm (v (S (S (S (S (S n)))))) q) (subst_tm (v (S (S (S (S (S (S n))))))) q) (subst_tm (v (S (S (S (S (S (S (S n)))))))) q)))).
   { unfold goal_at_c. push. now rewrite (loop_subst G B x wG hB dB dx), e0, e2 by exact f. }
   rewrite <- eA in dd.
-  pose proof (later_ok cell T rows name_refl G B x wG dB dx lB zs (goal_at_c G B x) d wD eq_refl dA lB dd G) as result.
+  pose proof (later_ok cell T rows name_refl G B x wG dB dx lB zs (goal_at_c G B x) d wD ltac:(cbn; rewrite ?lU, ?lB; reflexivity) eq_refl dA lB dd G) as result.
   assert (f1 := fixes_two G y c). assert (f2 := fixes_more G _ t f1 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f3 := fixes_more G _ h f2 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f4 := fixes_more G _ s f3 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f5 := fixes_more G _ s' f4 ltac:(cbn [sub_len]; rewrite ids_len; lia)).
   assert (f6 := fixes_more G _ l f5 ltac:(cbn [sub_len]; rewrite ids_len; lia)). assert (f7 := fixes_more G _ r f6 ltac:(cbn [sub_len]; rewrite ids_len; lia)).
   set (args := sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (ids n) y) c) t) h) s) s') l) r) in *.

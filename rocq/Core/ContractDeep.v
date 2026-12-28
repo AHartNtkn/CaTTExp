@@ -121,7 +121,7 @@ Lemma mixed_more_ctx G : mixed_ctx cell same G = true -> mixed_ctx_with cell sam
 Proof. induction G; cbn [mixed_ctx mixed_ctx_with]; intros; auto; parts; rewrite ?andb_true_iff; auto using mixed_more_ty. Qed.
 Theorem wider_rows c ix r : coh_rows cell same c ix = Some r -> deep_index cell same c ix = true -> coh_rows_with cell same extra accept c ix = Some r.
 Proof.
-  destruct c as [|co|co]; [|intros e _; exact e..]. unfold coh_rows. cbn [coh_rows_with deep_index].
+  destruct c as [|co|co|co]; [|intros e _; exact e..]. unfold coh_rows. cbn [coh_rows_with deep_index].
   destruct ix as [|D [|? ?] [|? ? ?|A [|G0 [|? ?] [|? ? ?|A0 [|? ? ?|? ?|? ?|keep [|? ? ?|? ?|? ?|? ?]]|? ?|? ?]|? ?|? ?|? ?]|? ?|? ?]|? ?|? ?|? ?]; try discriminate.
   destruct (full_contraction cell D) as [[[G k] l]|]; [|discriminate]. cbn. intros e deep.
   match type of e with (if ?b then _ else _) = _ => destruct b eqn:t; [|discriminate] end. rewrite <- e. parts.

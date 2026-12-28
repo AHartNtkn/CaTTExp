@@ -33,6 +33,7 @@ Fixpoint inv_at (G : Ctx name) : Sub name := match G with
 (* the move of (nat) back along k : c ≡ c′ at its component 6 (in the type of the lift cell at s) *)
 Definition Dkb := extend (extend NA T6) (eqv T6 (v 6) (v 8)).
 Definition Akb := eqv (result nr) (F6 (v 8)) (F6 (v 6)).
+Definition Pm := context (K := name) [star; star; arr star (v 0) (v 1)].
 Definition congb := via n_cell false Dkb [9] Akb Pm (eqv (arr star (v 0) (v 1)) (v 2) (v 2)) (args [v 1; v 3; F6 (v 6)]) (ids 10).
 Example congb_ok : checks Dkb congb Akb = true. Proof. vm_compute. reflexivity. Qed.
 (* the image of the lift cell at s, over its arity: inv(trans(congb, lc′)) *)

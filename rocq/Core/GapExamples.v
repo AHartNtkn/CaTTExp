@@ -52,18 +52,17 @@ Proof. vm_compute. reflexivity. Qed.
 Example arrow_two_inputs : map (fun g => coh_ok (cx (st 3 ++ [H2; H2; eqv H2 (v 3) (v 4)])) (arrg H2 (v 3) (v 4) g)) [0; 1; 2] = (true, true) :: yes.
 Proof. vm_compute. reflexivity. Qed.
 
-(* The general form at a type A in each gap (what is contracted here is a cell between maps): m : f → f is moved along c : f ≡ f′ to
-   f → f′. The pattern is the generic cell, and the list names c. *)
-Definition moved g := cx (st 2 ++ [H; H; eqv H (v 2) (v 3); arrg H (v 2) (v 2) g]).
-Definition move ls g co s := via rule co (moved g) ls (arrg H (v 2) (v 3) g) (cell_ g) (arrg H (v 2) (v 3) g) (sl (vs [0; 1; 2; 2; 3])) s.
-Definition moves ls g := accepts (moved g) (move ls g false (ids 6)) (arrg H (v 2) (v 3) g).
-Example move_in_each_gap : each (fun g => (ty_ok (moved g) (arrg H (v 2) (v 3) g), moves [4] g)) = yes. Proof. vm_compute. reflexivity. Qed.
-(* At refl it is the pattern's value *)
-Definition loop g := cx (st 2 ++ [H; arrg H (v 2) (v 2) g]).
+(* (con) at a type in each gap (what is contracted here is a cell between maps): m : f → f
+   is moved along c : f ≡ f′ to f → f′. *)
+Definition moved g := cx (st 2 ++ [H; arrg H (v 2) (v 2) g; H; eqv H (v 2) (v 4)]).
+Definition move g co s := con rule co (moved g) (arrg H (v 2) (v 4) g) s.
+Definition moves g p := accepts (moved g) (move g false (sl (vs [0; 1; 2; 3; 4; 5] ++ [p]))) (arrg H (v 2) (v 4) g).
+Example move_in_each_gap : each (fun g => (ty_ok (moved g) (arrg H (v 2) (v 4) g), moves g (v 3))) = yes. Proof. vm_compute. reflexivity. Qed.
+(* p has to be over f ≡ f: c itself is refused, and refl_f *)
+Example wrong_p : each (fun g => (moves g (v 5), moves g (refl_ rule H (v 2)))) = [(false, false); (false, false)]. Proof. vm_compute. reflexivity. Qed.
+(* At refl_f it is p *)
+Definition loop g := cx (st 2 ++ [H; arrg H (v 2) (v 2) g; arrg H (v 2) (v 2) g]).
 Definition refl_f := refl_ rule H (v 2).
-Example move_at_refl : each (fun g => accepts (loop g) (move [4] g true (ids 4))
-  (eqv (arrg H (v 2) (v 2) g) (move [4] g false (sl (vs [0; 1; 2; 2] ++ [refl_f; v 3]))) (cs (cell_ g) (arrg H (v 2) (v 3) g) (vs [0; 1; 2; 2; 3])))) = [true; true].
+Example move_at_refl : each (fun g => accepts (loop g) (move g true (ids 5))
+  (eqv (arrg H (v 2) (v 2) g) (move g false (sl (vs [0; 1; 2; 3; 2] ++ [refl_f; v 4]))) (v 4))) = [true; true].
 Proof. vm_compute. reflexivity. Qed.
-(* The list has to be increasing and to name entries of type ≡ only (S132). The empty
-   list passes that test; it is refused because A itself is not the pattern's type. *)
-Example one_list : map (fun ls => moves ls 1) [[4]; [4; 4]; [2; 4]; [3; 4]; [4; 7]; []] = [true; false; false; false; false; false]. Proof. vm_compute. reflexivity. Qed.

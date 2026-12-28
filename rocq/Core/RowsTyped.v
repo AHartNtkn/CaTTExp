@@ -6,15 +6,17 @@
      [form_rows_typed]  (form), (gen), (lift) at a carrier and at any other entry;
      [unit_rows_typed]  (unit) and (unit-β), first and last;
      [nat_rows_typed]   (nat) and (nat-β).
-   For (unit) and (nat), C is any type over the context of the generic morphism, moved along any frame g : G → E|r that the row
-   accepts. The two facts behind each pair are that this context is well formed and that [τ], or (σ, 1_σ), is a point of it:
-   [ucx_ok], [lift_point] here, and [nat_facts] of Core/MorphismTyped.v. Section Frame moves both along the frame, and section
-   Recursion gets the row and its β from them.
+   For (unit) and (nat), C is any type that the row accepts (for (nat) it is covariant), over the context of the generic
+   morphism, moved along any frame g : G → E|r that the row accepts. The two facts behind each pair are that this context is well formed and that [τ], or (σ, 1_σ), is a point of it:
+   [ucx_ok], [lift_point] here, and [nat_facts] of Core/MorphismTyped.v. Section Frame moves both along the frame, and sections
+   Recursion and Framed get the row and its β from them.
 
    These theorems are for any table, under [all_act] of Core/MorphismTyped.v. For the kernel's table
      [kernel_form_typed], [kernel_unit_typed], [kernel_nat_typed]
-   have in its place the test [no_lists]: no entry of E has a source that is a list ⟪T₁ … Tₙ⟫. An index that shows data
-   (Core/StructuresGrpd.v) has other rows, which are not treated. Examples: Core/RowsTypedExamples.v. *)
+   have in its place the test [no_lists]: no entry of E has as its source a list ⟪T₁ … Tₙ⟫ that uses a carrier or another entry
+   of E. A list of parameters only passes. These three are stated for the table [kernel]. With definitions ([with_definitions])
+   the general theorems apply in the same way, when no name of a structure or coherence is defined. An index that shows data
+   (Core/StructuresGrpd.v) has other rows: Core/RowsTypedData.v. Examples: Core/RowsTypedExamples.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax GraySupport PastingCheck.
 From CaTTExp Require Core.StructuresNatural Core.BrepNatural Core.Desc.
@@ -117,7 +119,49 @@ Proof.
 Qed.
 End Recursion.
 
-(* 3. The rows of first and last structures *)
+(* 3. A row of the recursion rule whose type C is displayed over a frame g : G → the first r entries of E *)
+Section Framed.
+Context {K : Type} (T : table K) (q : nat) (E : Ctx K).
+Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_sub := (ok_sub K T).
+Local Notation v := (@var K). Local Notation E_ j := (Brep.take j E). Local Notation n := (len E).
+Hypothesis wE : ok_ctx E. Hypothesis qn : q <= n.
+(* the frame of C, and C over it, when the row's own premises hold *)
+Definition frame_data G (g : Sub K) : Type := (ok_ctx G * ok_sub G g (E_ (sub_len g)) * (q <= sub_len g <= n))%type.
+Lemma framed_data rest G g prem C : framed q E rest = Some (G, g, prem, C) -> ok_all K T prem -> frame_data G g.
+Proof.
+  unfold framed. destruct rest as [|D ls d|C' d|t d|s d]; try discriminate.
+  - destruct ls; [|discriminate]. destruct d as [| | | |s d]; try discriminate. destruct d as [| |C' d| |]; try discriminate. destruct d; try discriminate.
+    destruct (Nat.leb q (sub_len s) && Nat.leb (sub_len s) n) eqn:b; [|discriminate]. apply andb_true_iff in b as [b1 b2]. apply Nat.leb_le in b1, b2.
+    intros [= <- <- <- <-] h. inversion h as [|? ? p ps]; subst. inversion p; subst. repeat split; auto.
+  - destruct d; try discriminate. intros [= <- <- <- <-] _. unfold frame_data. rewrite ids_len. repeat split; try lia; [exact (wEj T E wE q)|].
+    apply (more_entries T E wE); lia.
+Qed.
+Section Rule.
+(* M over E with a point L that starts with the entries of E: Γ, σ, τ, h with (σ, 1_σ), or Γ, τ, h with [τ] *)
+Context (M : Ctx K) (L : Sub K) (b : K).
+Hypothesis wM : ok_ctx M. Hypothesis ext : exts E M. Hypothesis point : ok_sub E L M. Hypothesis low : forall i, i < n -> sub_lookup L i = v i.
+Context (rest : Data K) (G : Ctx K) (g : Sub K) (prem : list (premise K)) (C : Ty K).
+Hypothesis fr : framed q E rest = Some (G, g, prem, C). Hypothesis dp : ok_all K T prem.
+Local Notation M' := (instantiate G (sub_len g) g M). Local Notation L' := (place E G g L). Local Notation E' := (instantiate G (sub_len g) g E).
+Context (ix : Data K).
+Hypothesis dC : ok_ty M' C.
+Let m := len G + (n - sub_len g).
+Theorem rule_typed : typed_row T (mk_row (is_ctx E :: prem) (extend M' (subst_ty C L')) C).
+Proof.
+  destruct (framed_data _ _ _ _ _ fr dp) as [[wG dg] l]. eapply (rec_typed T E'); [exact (fst (fE T E wE G g wG ltac:(lia) dg))|exact (fM T E M wM ext G g wG ltac:(lia) dg)
+    |apply exts_grows, f_ext; [exact ext|lia]|exact (f_point T E M L wE wM ext point low G g wG ltac:(lia) dg)|exact dC].
+Qed.
+Theorem rule_beta_typed : term_rows K T b ix = Some (mk_row (is_ctx E :: prem) (extend M' (subst_ty C L')) C) ->
+  typed_row T (mk_row (is_ctx E :: prem) (extend E' (subst_ty C L')) (eqv (subst_ty C L') (former b ix (sub_extend L' (v m))) (v m))).
+Proof.
+  intros row. destruct (framed_data _ _ _ _ _ fr dp) as [[wG dg] l]. replace m with (len E') by (rewrite instantiate_len; reflexivity).
+  eapply (rec_beta_typed T E' M'); [exact (fst (fE T E wE G g wG ltac:(lia) dg))|exact (fM T E M wM ext G g wG ltac:(lia) dg)
+    |apply exts_grows, f_ext; [exact ext|lia]|exact (f_point T E M L wE wM ext point low G g wG ltac:(lia) dg)|exact (f_low E L G g)|exact dC|constructor; [now constructor|exact dp]|exact row].
+Qed.
+End Rule.
+End Framed.
+
+(* 4. The rows of first and last structures *)
 Section Rows.
 Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (mm : Multimap.mm_name -> K) (T : table K).
 Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
@@ -148,41 +192,6 @@ Qed.
 Lemma exts_own (P : Ctx K) r s F : exts P (instantiate P r s F).
 Proof. induction F as [|F IH A]; cbn [instantiate]; [now exists []|]. destruct (Nat.leb _ r); [now exists []|]. destruct IH as [l ->]. exists (l ++ [subst_ty A (extend_sub s (len P) (len F - r))]). now rewrite fold_left_app. Qed.
 
-(* the frame of C, and C over it, when the row's own premises hold *)
-Definition frame_data G (g : Sub K) : Type := (ok_ctx G * ok_sub G g (E_ (sub_len g)) * (q <= sub_len g <= n))%type.
-Lemma framed_data rest G g prem C : framed q E rest = Some (G, g, prem, C) -> ok_all K T prem -> frame_data G g.
-Proof.
-  unfold framed. destruct rest as [|D ls d|C' d|t d|s d]; try discriminate.
-  - destruct ls; [|discriminate]. destruct d as [| | | |s d]; try discriminate. destruct d as [| |C' d| |]; try discriminate. destruct d; try discriminate.
-    destruct (Nat.leb q (sub_len s) && Nat.leb (sub_len s) n) eqn:b; [|discriminate]. apply andb_true_iff in b as [b1 b2]. apply Nat.leb_le in b1, b2.
-    intros [= <- <- <- <-] h. inversion h as [|? ? p ps]; subst. inversion p; subst. repeat split; auto.
-  - destruct d; try discriminate. intros [= <- <- <- <-] _. unfold frame_data. rewrite ids_len. pose proof qn. repeat split; try lia; [exact (wEj T E wE q)|].
-    apply (more_entries T E wE); lia.
-Qed.
-Section Rule.
-(* M over E with a point L that starts with the entries of E: Γ, σ, τ, h with (σ, 1_σ), or Γ, τ, h with [τ] *)
-Context (M : Ctx K) (L : Sub K) (b bb : st_name).
-Hypothesis wM : ok_ctx M. Hypothesis ext : exts E M. Hypothesis point : ok_sub E L M. Hypothesis low : forall i, i < n -> sub_lookup L i = v i.
-Context (rest : Data K) (G : Ctx K) (g : Sub K) (prem : list (premise K)) (C : Ty K).
-Hypothesis fr : framed q E rest = Some (G, g, prem, C). Hypothesis dp : ok_all K T prem.
-Local Notation M' := (instantiate G (sub_len g) g M). Local Notation L' := (place E G g L). Local Notation E' := (instantiate G (sub_len g) g E).
-Local Notation ix := (d_ctx E [] rest).
-Hypothesis dC : ok_ty M' C.
-Let m := len G + (n - sub_len g).
-Theorem rule_typed : typed_row T (mk_row (is_ctx E :: prem) (extend M' (subst_ty C L')) C).
-Proof.
-  destruct (framed_data _ _ _ _ _ fr dp) as [[wG dg] l]. eapply (rec_typed T E'); [exact (fst (fE T E wE G g wG ltac:(lia) dg))|exact (fM T E M wM ext G g wG ltac:(lia) dg)
-    |apply exts_grows, f_ext; [exact ext|lia]|exact (f_point T E M L wE wM ext point low G g wG ltac:(lia) dg)|exact dC].
-Qed.
-Theorem rule_beta_typed : term_rows K T (st b) ix = Some (mk_row (is_ctx E :: prem) (extend M' (subst_ty C L')) C) ->
-  typed_row T (mk_row (is_ctx E :: prem) (extend E' (subst_ty C L')) (eqv (subst_ty C L') (former (st b) ix (sub_extend L' (v m))) (v m))).
-Proof.
-  intros row. destruct (framed_data _ _ _ _ _ fr dp) as [[wG dg] l]. replace m with (len E') by (rewrite instantiate_len; reflexivity).
-  eapply (rec_beta_typed T E' M'); [exact (fst (fE T E wE G g wG ltac:(lia) dg))|exact (fM T E M wM ext G g wG ltac:(lia) dg)
-    |apply exts_grows, f_ext; [exact ext|lia]|exact (f_point T E M L wE wM ext point low G g wG ltac:(lia) dg)|exact (f_low E L G g)|exact dC|constructor; [now constructor|exact dp]|exact row].
-Qed.
-End Rule.
-
 (* (nat) and (nat-β), with a frame or without *)
 Local Notation Mn := (ncx st cell same mm q E n). Local Notation Ln := (one_sub st cell same mm q E n).
 Lemma nat_ctx : ok_ctx Mn. Proof. exact (fst (nat_facts st cell mm T sides nat_rule q E wE sg act qn)). Qed.
@@ -203,9 +212,9 @@ Proof.
   assert (row : st_rows st cell same mm (mk_st s_nat true q 0) (d_ctx E [] rest) = Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g Mn) (subst_ty C (place E G g Ln))) C)).
   { unfold st_rows. cbn [s_kind s_first s_q s_i]. now rewrite fr, rn. }
   assert (kk' : {k = s_nat} + {k = s_nat_beta}) by (clear -kk; destruct k; first [now left|now right|exfalso; destruct kk; discriminate]). destruct kk' as [->| ->].
-  - rewrite row in found. injection found as <-. exact (rule_typed Mn Ln nat_ctx nat_ext nat_point nat_low rest G g prem C fr dp dC').
+  - rewrite row in found. injection found as <-. exact (rule_typed T q E wE qn Mn Ln nat_ctx nat_ext nat_point nat_low rest G g prem C fr dp dC').
   - unfold st_rows in found. cbn [s_kind s_first s_q s_i] in found. rewrite fr, rn in found. injection found as <-.
-    exact (rule_beta_typed Mn Ln (mk_st s_nat true q 0) nat_ctx nat_ext nat_point nat_low rest G g prem C fr dp dC' (rule _ _ _ row)).
+    exact (rule_beta_typed T q E wE qn Mn Ln (st (mk_st s_nat true q 0)) nat_ctx nat_ext nat_point nat_low rest G g prem C fr dp _ dC' (rule _ _ _ row)).
 Qed.
 
 (* The universal structure υ over the parameters, the generic morphism from or to it, and the lift *)
@@ -373,15 +382,15 @@ Proof.
   assert (row : st_rows st cell same mm (mk_st s_unit first q 0) (d_ctx E [] rest) = Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g (ucx st cell same mm first q sx E)) (subst_ty C (place E G g (lift_sub st first q sx E)))) C)).
   { unfold st_rows. cbn [s_kind s_first s_q s_i]. cbv zeta. rewrite ow, fr. reflexivity. }
   assert (kk' : {k = s_unit} + {k = s_unit_beta}) by (clear -kk; destruct k; first [now left|now right|exfalso; destruct kk; discriminate]). destruct kk' as [->| ->].
-  - rewrite row in found. injection found as <-. exact (rule_typed _ _ ucx_ok (part_exts _) lift_point lift_low rest G g prem C fr dp dC').
+  - rewrite row in found. injection found as <-. exact (rule_typed T q E wE qn _ _ ucx_ok (part_exts _) lift_point lift_low rest G g prem C fr dp dC').
   - unfold st_rows in found. cbn [s_kind s_first s_q s_i] in found. cbv zeta in found. rewrite ow, fr in found. cbn [Nat.eqb] in found. injection found as <-.
-    exact (rule_beta_typed _ _ (mk_st s_unit first q 0) ucx_ok (part_exts _) lift_point lift_low rest G g prem C fr dp dC' (rule _ _ _ row)).
+    exact (rule_beta_typed T q E wE qn _ _ (st (mk_st s_unit first q 0)) ucx_ok (part_exts _) lift_point lift_low rest G g prem C fr dp _ dC' (rule _ _ _ row)).
 Qed.
 End Unit.
 End Rows.
 
-(* 4. The kernel. Its rows at an index that shows no data are these (Core/GrpdNatural.v, [grpd_plain]). A source that is a
-   list ⟪T₁ … Tₙ⟫ is left out: [no_lists] is a test on the signature *)
+(* 5. The kernel. Its rows at an index that shows no data are these (Core/GrpdNatural.v, [grpd_plain]). A source that is a
+   list ⟪T₁ … Tₙ⟫ with a carrier or another entry of E in it is left out: [no_lists] is a test on the signature *)
 Section Kernel.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Abbreviation H := (head N).
@@ -403,18 +412,34 @@ Proof.
   intros e A qe lk. unfold direct. unfold no_lists in nl. rewrite forallb_forall in nl. pose proof (lookup_below _ _ _ lk) as b. specialize (nl e ltac:(apply in_seq; lia)). rewrite lk in nl.
   destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|]; auto; intros c; change (classify structure (same_name H T) mm q E Sr) with (classify structure same mm q E Sr) in c; rewrite c in nl; discriminate.
 Qed.
-Theorem kernel_nat_typed k rest r : any_signature structure same mm q E = true -> k = s_nat \/ k = s_nat_beta -> st_rows structure Kernel.rule same mm (mk_st k true q 0) (d_ctx E [] rest) = Some r ->
+(* a row of (nat) is there only when E passes [any_signature], the other rows only when it passes [signature] *)
+Lemma any_of k rest r : k = s_nat \/ k = s_nat_beta -> st_rows structure Kernel.rule same mm (mk_st k true q 0) (d_ctx E [] rest) = Some r -> any_signature structure same mm q E = true.
+Proof.
+  intros kk h. destruct (any_signature structure same mm q E) eqn:s; [reflexivity|exfalso].
+  destruct k; try (exfalso; destruct kk; discriminate); unfold st_rows in h; cbn [s_kind s_first s_q s_i] in h; destruct (framed q E rest) as [[[[? ?] ?] ?]|]; try discriminate; rewrite s in h; discriminate.
+Qed.
+Lemma sig_of first k i rest r : (k = s_unit \/ k = s_unit_beta) \/ rest = d_nil /\ (k = s_form \/ k = s_gen \/ k = s_lift \/ k = s_lift_cell) ->
+  st_rows structure Kernel.rule same mm (mk_st k first q i) (d_ctx E [] rest) = Some r -> signature structure Kernel.rule same mm first q E = true.
+Proof.
+  intros kk h. destruct (signature structure Kernel.rule same mm first q E) eqn:s; [reflexivity|exfalso].
+  destruct k; try (exfalso; intuition discriminate); try (destruct kk as [[e|e]|[-> _]]; try discriminate e);
+    unfold st_rows in h; cbn [s_kind s_first s_q s_i] in h; cbv zeta in h; unfold structure_sig in h; rewrite s in h; discriminate.
+Qed.
+Theorem kernel_nat_typed k rest r : k = s_nat \/ k = s_nat_beta -> st_rows structure Kernel.rule same mm (mk_st k true q 0) (d_ctx E [] rest) = Some r ->
   (forall G g prem C, framed q E rest = Some (G, g, prem, C) -> ok_all H T prem * ok_ty H T (instantiate G (sub_len g) g (ncx structure Kernel.rule same mm q E (len E))) C) -> typed_row T r.
-Proof. intros sg. exact (nat_rows_typed structure Kernel.rule mm T (kernel_sides eq_name eq_sound) kernel_plain q E wE sg (kernel_act sg) k rest r). Qed.
-Context (first : bool).
-Hypothesis sig : signature structure Kernel.rule same mm first q E = true.
-Let sg := N.signature_any structure Kernel.rule same mm first q E sig.
-Theorem kernel_form_typed k i r : (k = s_form \/ k = s_gen \/ k = s_lift \/ k = s_lift_cell) ->
+Proof. intros kk h. pose proof (any_of k rest r kk h) as sg. exact (nat_rows_typed structure Kernel.rule mm T (kernel_sides eq_name eq_sound) kernel_plain q E wE sg (kernel_act sg) k rest r kk h). Qed.
+Theorem kernel_form_typed first k i r : (k = s_form \/ k = s_gen \/ k = s_lift \/ k = s_lift_cell) ->
   st_rows structure Kernel.rule same mm (mk_st k first q i) (d_ctx E [] d_nil) = Some r -> typed_row T r.
-Proof. exact (form_rows_typed structure Kernel.rule mm T (kernel_sides eq_name eq_sound) kernel_plain q E wE sg (kernel_act sg) first sig k i r). Qed.
-Theorem kernel_unit_typed k rest r : k = s_unit \/ k = s_unit_beta -> st_rows structure Kernel.rule same mm (mk_st k first q 0) (d_ctx E [] rest) = Some r ->
+Proof.
+  intros kk h. pose proof (sig_of first k i d_nil r (or_intror (conj eq_refl kk)) h) as sig. pose proof (N.signature_any structure Kernel.rule same mm first q E sig) as sg.
+  exact (form_rows_typed structure Kernel.rule mm T (kernel_sides eq_name eq_sound) kernel_plain q E wE sg (kernel_act sg) first sig k i r kk h).
+Qed.
+Theorem kernel_unit_typed first k rest r : k = s_unit \/ k = s_unit_beta -> st_rows structure Kernel.rule same mm (mk_st k first q 0) (d_ctx E [] rest) = Some r ->
   (forall G g prem C, framed q E rest = Some (G, g, prem, C) -> ok_all H T prem * ok_ty H T (instantiate G (sub_len g) g (ucx structure Kernel.rule same mm first q (d_ctx E [] d_nil) E)) C) -> typed_row T r.
-Proof. exact (unit_rows_typed structure Kernel.rule mm T (kernel_sides eq_name eq_sound) kernel_plain q E wE sg (kernel_act sg) first sig k rest r). Qed.
+Proof.
+  intros kk h. pose proof (sig_of first k 0 rest r (or_introl kk) h) as sig. pose proof (N.signature_any structure Kernel.rule same mm first q E sig) as sg.
+  exact (unit_rows_typed structure Kernel.rule mm T (kernel_sides eq_name eq_sound) kernel_plain q E wE sg (kernel_act sg) first sig k rest r kk h).
+Qed.
 End At.
 End Kernel.
 Print Assumptions kernel_nat_typed. Print Assumptions kernel_form_typed. Print Assumptions kernel_unit_typed.

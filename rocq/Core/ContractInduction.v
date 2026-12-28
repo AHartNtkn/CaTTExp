@@ -2,13 +2,10 @@
    (spec chapter 3, Proposition 3.3.1).
 
    Θ is any context, a : B in it, and A a type of cells over Θ, y : B, c : a ≡ y,
-   with any formers in it. From d : A[a, refl] the second form of the rule gives
-   ind : A at any y, c. The entry c is contracted, and A becomes the type of d.
-   The type of a generic cell, over that cell and its poles, is a pattern. Its
-   comparison cell says that ind at a, refl is the pattern at d, which is the
-   composite of the one cell d. *)
+   with any formers in it. From d : A[a, refl] contraction (con) gives ind : A at any
+   y, c, and (con-β) says that ind at a, refl is d (Core/ContractPoint.v). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractRun Core.ContractDeep.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractPoint Core.ContractRun Core.ContractDeep.
 Import ListNotations.
 
 (* A table has the coherence rule when it has every row of the globular rule. It may
@@ -36,8 +33,9 @@ Lemma plain_row same (name_refl : forall k, same k k = true) accept D A G k l : 
 Proof. intros c. rewrite (plain_row_with same name_refl _ _ _ _ _ _ _ c), !mixed_none_ctx, mixed_none_ty. reflexivity. Qed.
 
 (* Θ, y : B, c : a ≡ y, d : A[a, refl] *)
-Definition start (P : Ctx K) (B : Ty K) (a : Tm K) : Sub K := sub_extend (sub_extend (ids (len P)) a) (refl_ B a).
+Local Notation start := (start cell).
 Definition ind_ctx P B a A : Ctx K := extend (motive_ctx P B a) (subst_ty A (start P B a)).
+(* The set {c}, for the instances of the second form of the rule that contract c alone *)
 Definition ind_labels (P : Ctx K) : labels := [S (len P)].
 Context (P : Ctx K) (B : Ty K) (a : Tm K) (A : Ty K) (inP : ctx_in P = true) (inB : ty_in (len P) B = true) (ina : tm_in (len P) a = true)
   (inr : tm_in (len P) (refl_ B a) = true) (inA : ty_in (S (S (len P))) A = true).
@@ -127,43 +125,6 @@ Proof.
   - intros c hc. rewrite marked_ind. replace (Nat.eqb c (S n)) with false by (symmetry; apply Nat.eqb_neq; lia). now destruct (lookup P c) as [[]|].
   - destruct a as [x| |]; auto. cbn [tm_in] in ina. apply Nat.ltb_lt in ina. rewrite marked_ind. apply Nat.eqb_neq. lia.
 Qed.
-Theorem contraction_ind : contraction cell (marked (ind_labels P)) (ind_ctx P B a A) =
-  Some (extend P (subst_ty A (start P B a)), sub_extend (start P B a) (var n), sub_extend (ids n) (var (S (S n)))).
-Proof.
-  set (A0 := subst_ty A (start P B a)). set (D := ind_ctx P B a A). set (s := put (len D) n (S n) a (refl_ B a)).
-  assert (inA0 : ty_in n A0 = true).
-  { apply (subst_in n); unfold start; cbn [sub_len sub_in]; [now rewrite ids_len|]. now rewrite ids_in, ina, inr. }
-  assert (small : forall i, i < n -> sub_lookup s i = var i) by (intros i hi; apply put_below; [exact hi|cbn; lia]).
-  assert (atP : forall x, x < n -> lookup D x = lookup P x) by (intros x hx; unfold D, ind_ctx; rewrite lookup_down by (cbn; lia); now apply lookup_motive_P).
-  assert (at0 : entry D (S (S n)) = A0) by (unfold entry, D, ind_ctx; exact (f_equal (fun o => match o with Some X => X | None => star end) (lookup_top (motive_ctx P B a) A0))).
-  assert (sl : sub_len s = S (S (S n))) by apply put_len.
-  set (xs := seq 0 n ++ [S (S n)]).
-  unfold contraction. rewrite (contract_result refl_ (marked (ind_labels P)) D s xs).
-  - cbn zeta. set (new := arguments (map (fun i => var (index_in i xs)) (seq 0 (len D)))).
-    assert (nl : sub_len new = S (S (S n))) by (unfold new; now rewrite arguments_length, length_map, length_seq).
-    assert (app_ : forall ys l y, In y ys -> index_in y (ys ++ l) = index_in y ys).
-    { induction ys as [|z ys IH]; intros l y; [intros []|]. cbn [app index_in]. destruct (Nat.eqb_spec z y) as [|nz]; [reflexivity|]. intros [->|h]; [contradiction|now rewrite IH]. }
-    assert (last_ : index_in (S (S n)) xs = n).
-    { pose proof (index_nth xs n) as h. unfold xs in h. rewrite app_nth2, length_seq, Nat.sub_diag in h by (rewrite length_seq; lia). cbn [nth] in h. apply h; [|rewrite length_app, length_seq; cbn; lia].
-      apply NoDup_app; [apply seq_NoDup|repeat constructor; intros []|]. intros y hy [<-|[]]. apply in_seq in hy. lia. }
-    assert (ne : forall i, i < n -> sub_lookup new i = var i) by (intros i hi; unfold new; rewrite lookup_list by (cbn; lia); unfold xs; rewrite app_ by (apply in_seq; lia); now rewrite index_seq).
-    assert (nn : sub_lookup new (S (S n)) = var n) by (unfold new; rewrite lookup_list by (cbn; lia); now rewrite last_).
-    assert (ek : compose s new = sub_extend (start P B a) (var n)).
-    { apply sub_ext; [rewrite compose_len, sl; unfold start; cbn [sub_len]; now rewrite ids_len|]. rewrite compose_len, sl. intros i hi. rewrite compose_at by lia. unfold s. rewrite put_at by exact hi.
-      assert (ls : sub_len (start P B a) = S (S n)) by (unfold start; cbn [sub_len]; now rewrite ids_len).
-      destruct (Nat.eqb_spec i (S n)) as [->|ne1]; [rewrite snoc_old by lia; unfold start; rewrite snoc_last by (cbn [sub_len]; now rewrite ids_len); now apply fix_tm|].
-      destruct (Nat.eqb_spec i n) as [->|ne2]; [rewrite snoc_old by lia; unfold start; rewrite snoc_old, snoc_last by (cbn [sub_len]; rewrite ids_len; lia); now apply fix_tm|].
-      destruct (Nat.eq_dec i (S (S n))) as [->|ne3]; [rewrite snoc_last by lia; exact nn|]. rewrite snoc_old by lia. unfold start. rewrite !snoc_old, ids_lookup by (cbn [sub_len]; rewrite ids_len; lia). apply ne. lia. }
-    rewrite ek. assert (es : forall i, i < n -> sub_lookup (sub_extend (start P B a) (var n)) i = var i) by (intros i hi; unfold start; rewrite !snoc_old, ids_lookup by (cbn [sub_len]; rewrite ids_len; lia); reflexivity).
-    unfold xs. rewrite !map_app. cbn [map]. rewrite types_kept by (auto; intros x hx; unfold entry; now rewrite atP). rewrite context_snoc, context_entries, arguments_snoc, arguments_ids by reflexivity.
-    rewrite at0, (fix_ty _ n A0) by (auto; exact inA0). reflexivity.
-  - apply one_step; [unfold D, ind_ctx; rewrite lookup_down by (cbn; lia); unfold motive_ctx; exact (lookup_top (extend P B) _)| |apply end_fits, ind_fit].
-    intros c hc. rewrite to_go_ok, ids_lookup, marked_ind. split; [intros [g _]; now apply Nat.eqb_eq in g|]. intros ->. rewrite Nat.eqb_refl. repeat split. exists B, a, (var n). unfold D, ind_ctx. rewrite lookup_down by (cbn; lia). unfold motive_ctx. exact (lookup_top (extend P B) _).
-  - assert (lf : forall x, x < S (S (S n)) -> is_left s x = negb (Nat.eqb x n) && negb (Nat.eqb x (S n))) by (intros x hx; apply (put_left (len D)); [exact hx|apply refl_no_var|exact a_no]).
-    change (len D) with (S (S (S n))). rewrite !seq_S, !filter_app. cbn [plus filter]. rewrite !lf by lia. rewrite !Nat.eqb_refl, andb_false_r. replace (Nat.eqb (S (S n)) n) with false by (symmetry; apply Nat.eqb_neq; lia). replace (Nat.eqb (S (S n)) (S n)) with false by (symmetry; apply Nat.eqb_neq; lia).
-    cbn [negb andb]. rewrite !app_nil_r. unfold xs. f_equal.
-    apply filter_seq. intros x hx. rewrite lf by lia. destruct (Nat.eqb_spec x n) as [E_|_]; [lia|]. destruct (Nat.eqb_spec x (S n)) as [E_|_]; [lia|reflexivity].
-Qed.
 End Contraction.
 
 Section Typed.
@@ -172,7 +133,6 @@ Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> 
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Local Notation refl_ := (refl_ cell).
-Local Notation via := (via cell).
 
 (* The generic cell of the shape of A, with its poles *)
 Definition disk (A : Ty K) : Ctx K := extend (poles A) (generic A).
@@ -240,88 +200,49 @@ Hypothesis wP : ok_ctx P. Hypothesis dB : ok_ty P B. Hypothesis da : ok_tm P a B
 Hypothesis sA : is_star A = false. Hypothesis dA : ok_ty (motive_ctx P B a) A.
 (* refl is typed at a: by refl_typed when B is low (refl_good B, low_gaps B), and at
    middle gaps by MiddleTowersKernel.refl_middle *)
-Hypothesis reflB : ok_tm P (refl_ B a) (eqv B a a). Hypothesis goodA : pattern_good A.
-(* the generic sphere types the cells of A in the last gap (Cells.v, low_gaps) *)
-Hypothesis lA : last_gaps A = true.
-Let lowA : low_gaps A = true := last_low A lA.
+Hypothesis reflB : ok_tm P (refl_ B a) (eqv B a a).
 Local Notation n := (len P).
-Local Notation D := (ind_ctx cell P B a A).
 Definition base_ty : Ty K := subst_ty A (start cell P B a).
-Definition ind (co : bool) (s : Sub K) : Tm K := via co D (ind_labels P) A (disk A) (generic A) (sub_extend (boundary base_ty) (var n)) s.
+Definition ind (co : bool) (s : Sub K) : Tm K := con cell co (motive_ctx P B a) A s.
 
-Lemma start_ok : ok_sub P (start cell P B a) (motive_ctx P B a).
-Proof.
-  apply motive_sub; rewrite ?(proj1 (subst_ids n)), ?(proj1 (proj2 (subst_ids n))); auto; now apply ids_into.
-Qed.
+Lemma start_ok : ok_sub P (start cell P B a) (motive_ctx P B a). Proof. exact (point_sub cell T true P B a wP dB da reflB). Qed.
 Lemma wM : ok_ctx (motive_ctx P B a). Proof. now apply motive_ok. Qed.
-Lemma base_ok : ok_ty P base_ty. Proof. exact (ty_subst K T _ _ _ start_ok (ctx_scope K T _ wM) _ dA). Qed.
+Lemma base_ok : ok_ty P base_ty. Proof. exact (point_ty_ok cell T true P B a wP dB da reflB A dA). Qed.
 Lemma wD0 : ok_ctx (extend P base_ty). Proof. constructor; [exact wP|exact base_ok]. Qed.
-Lemma contracted : contraction cell (marked (ind_labels P)) D = Some (extend P base_ty, sub_extend (start cell P B a) (var n), sub_extend (ids n) (var (S (S n)))).
-Proof.
-  apply contraction_ind; [exact (ctx_scope K T _ wP)|exact (ty_scope K T _ _ dB)|exact (tm_scope K T _ _ _ da)| |exact (ty_scope K T _ _ dA)].
-  exact (tm_scope K T _ _ _ reflB).
-Qed.
-Lemma start_length : sub_len (start cell P B a) = S (S n).
-Proof. unfold start. cbn [sub_len]. now rewrite ids_len. Qed.
-Lemma kappa_ok : ok_sub (extend P base_ty) (sub_extend (start cell P B a) (var n)) D.
-Proof.
-  unfold ind_ctx. fold base_ty. constructor; [exact (wk_sub_any T P base_ty _ _ wP wM start_ok)|].
-  replace (subst_ty base_ty (start cell P B a)) with base_ty; [apply last_ok|].
-  pose proof (ty_scope K T _ _ base_ok) as inside. unfold start. rewrite !(proj1 unused); [symmetry; apply (subst_ids n)|..]; cbn [sub_len]; rewrite ids_len; refine (proj1 (in_more n _ _) _ inside); lia.
-Qed.
-Lemma ind_ctx_ok : ok_ctx D.
-Proof.
-  constructor; [exact wM|]. fold base_ty. unfold motive_ctx.
-  assert (w1 : ok_ctx (extend P B)) by now constructor. apply wk_ty; [exact w1|]. apply wk_ty; [exact wP|exact base_ok].
-Qed.
-Lemma kappa_type : subst_ty A (sub_extend (start cell P B a) (var n)) = base_ty.
-Proof. rewrite (proj1 unused); [reflexivity|]. rewrite start_length. exact (ty_scope K T _ _ dA). Qed.
-Lemma rho_ok : ok_sub (extend P base_ty) (sub_extend (boundary base_ty) (var n)) (disk A) * (subst_ty (generic A) (sub_extend (boundary base_ty) (var n)) = base_ty).
-Proof.
-  destruct (sphere_ok T P base_ty base_ok (eq_trans (low_subst _ _) lowA)) as [[[w t] b] back]. destruct (sphere_subst A (start cell P B a) (low_lists A lowA)) as [e1 e2]. fold base_ty in e1, e2.
-  rewrite e1 in w, t, b. rewrite e2 in t, back. pose proof (sub_length T _ _ _ b) as L. split.
-  - unfold disk. constructor; [now apply wk_sub_any|]. rewrite back. apply last_ok.
-  - rewrite (proj1 unused); [exact back|]. rewrite L. exact (ty_scope K T _ _ t).
-Qed.
-Lemma ind_row co : term_rows K T (cell (via_name co)) (via_ix D (ind_labels P) A (extend P base_ty) (disk A) (generic A) (pattern A) (sub_extend (boundary base_ty) (var n))) =
-  Some (let k := sub_extend (start cell P B a) (var n) in let r := sub_extend (boundary base_ty) (var n) in
-    let given := [is_ty D A; is_sub (extend P base_ty) k D; is_sub (extend P base_ty) r (disk A); is_tm (disk A) (pattern A) (generic A)] in
-    if co then {| premises := given; arity := extend P base_ty; result := eqv base_ty (ind false k) (subst_tm (pattern A) r) |}
-    else {| premises := given; arity := D; result := A |}).
-Proof.
-  assert (not_star : eqb_ty K (same_name K T) A star = false) by (now destruct A).
-  assert (at_c : lookup D (S n) = Some (eqv B a (var n))) by (unfold ind_ctx; apply lookup_up; exact (lookup_top (extend P B) _)).
-  pose proof (listed_one _ _ _ _ _ at_c) as lC. change [S n] with (ind_labels P) in lC.
-  apply rows; [|reflexivity]. unfold via_ix. cbn [coh_rows coh_rows_with]. rewrite contracted, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), kappa_type, (snd rho_ok),
-    (proj1 (eqb_refl K (same_name K T) name_refl)), not_star, lC, (fst goodA). cbn [andb negb]. unfold ind, Contract.via. rewrite contracted. reflexivity.
-Qed.
-Lemma given_ok : ok_all K T [is_ty D A; is_sub (extend P base_ty) (sub_extend (start cell P B a) (var n)) D;
-  is_sub (extend P base_ty) (sub_extend (boundary base_ty) (var n)) (disk A); is_tm (disk A) (pattern A) (generic A)].
-Proof.
-  destruct (sphere_ok T _ A dA lowA) as [[[w t] _] _]. assert (wd : ok_ctx (disk A)) by now constructor.
-  apply ok_and; [constructor; [exact ind_ctx_ok|unfold ind_ctx; apply wk_ty; [exact wM|exact dA]]|].
-  apply ok_and; [constructor; [exact wD0|exact kappa_ok]|].
-  apply ok_and; [constructor; [exact wD0|exact (fst rho_ok)]|].
-  apply ok_and; [constructor; [exact wd|exact (snd goodA)]|constructor].
-Qed.
+Let con_rows co ix r : coh_rows cell (same_name K T) (con_name co) ix = Some r -> term_rows K T (cell (con_name co)) ix = Some r.
+Proof. intros e. now apply rows. Qed.
 (* Induction: from d : A[a, refl] a term of A, at any arguments for Θ, y, c *)
-Theorem ind_ok G s : ok_sub G s D -> ok_tm G (ind false s) (subst_ty A s).
-Proof.
-  intros args. unfold ind, Contract.via. rewrite contracted. eapply (by_row T); [exact (ind_row false)|..]; cbn [arity result premises]; [|exact ind_ctx_ok|exact given_ok|exact args|reflexivity].
-  unfold ind_ctx. apply wk_ty; [exact wM|exact dA].
-Qed.
-(* At y := a, c := refl it is joined to the pattern at d *)
-Theorem ind_at_base G s : ok_sub G s (extend P base_ty) ->
-  ok_tm G (ind true s) (subst_ty (eqv base_ty (ind false (sub_extend (start cell P B a) (var n))) (subst_tm (pattern A) (sub_extend (boundary base_ty) (var n)))) s).
-Proof.
-  intros args. unfold ind at 1, Contract.via. rewrite contracted. eapply (by_row T); [exact (ind_row true)|..]; cbn [arity result premises]; [|exact wD0|exact given_ok|exact args|reflexivity].
-  constructor.
-  - apply wk_ty; [exact wP|exact base_ok].
-  - rewrite <- kappa_type at 2. apply ind_ok. exact kappa_ok.
-  - destruct (sphere_ok T _ A dA lowA) as [[[w t] _] _]. assert (wd : ok_ctx (disk A)) by now constructor.
-    pose proof (tm_subst K T _ _ _ (fst rho_ok) (ctx_scope K T _ wd) _ _ (snd goodA)) as moved. now rewrite (snd rho_ok) in moved.
-Qed.
+Theorem ind_ok G s : ok_sub G s (ind_ctx cell P B a A) -> ok_tm G (ind false s) (subst_ty A s).
+Proof. exact (con_ok cell T con_rows name_refl true P B a wP dB da reflB A sA dA G s). Qed.
+(* At y := a, c := refl it is joined to d *)
+Theorem ind_at_base G s : ok_sub G s (extend P base_ty) -> ok_tm G (ind true s) (subst_ty (eqv base_ty (ind false (sub_extend (start cell P B a) (var n))) (var n)) s).
+Proof. exact (con_beta_ok cell T con_rows name_refl true P B a wP dB da reflB A sA dA G s). Qed.
 End Typed.
+
+(* c : a ≡ b gives b ≡ a, over the context itself and at any type where refl is typed *)
+Section Turn.
+Context {K : Type} (cell : coh_name -> K) (T : table K).
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
+Hypothesis name_refl : forall k, same_name K T k k = true.
+Definition turn_at (G : Ctx K) (A : Ty K) (a b c : Tm K) : Tm K :=
+  ind cell G A a (eqv A (var (len G)) a) false (sub_extend (sub_extend (sub_extend (ids (len G)) b) c) (refl_ cell A a)).
+Lemma turn_at_ok G A a b c : ok_ctx K T G -> ok_tm K T G c (eqv A a b) -> ok_tm K T G (refl_ cell A a) (eqv A a a) -> ok_tm K T G (turn_at G A a b c) (eqv A b a).
+Proof.
+  intros wG dc dr. set (n := len G). assert (all : (ok_ty K T G A * ok_tm K T G a A * ok_tm K T G b A)%type) by (pose proof (typed_type K T _ _ _ wG dc) as h; inversion h; subst; now repeat split).
+  destruct all as [[dA da] db]. pose proof (motive_ok T G A a wG dA da) as wM. assert (w1 : ok_ctx K T (extend G A)) by now constructor.
+  assert (dM : ok_ty K T (motive_ctx G A a) (eqv A (var n) a)).
+  { unfold motive_ctx in *. apply eqv_ok; [exact wM|..]; (apply wk_tm; [exact w1|]); [apply last_ok|now apply wk_tm]. }
+  assert (at_ : forall x y, subst_ty (eqv A (var n) a) (sub_extend (sub_extend (ids n) x) y) = eqv A x a).
+  { intros x y. pose proof (ty_scope K T _ _ dA) as iA. pose proof (tm_scope K T _ _ _ da) as ia. cbn [subst_ty]. rewrite !(proj1 unused A), !(proj1 (proj2 unused) a) by (cbn [sub_len]; rewrite ids_len; first [assumption|refine (proj1 (in_more n _ _) _ iA); lia|refine (proj1 (proj2 (in_more n _ _)) _ ia); lia]).
+    rewrite (proj1 (subst_ids n)), (proj1 (proj2 (subst_ids n))). f_equal. cbn [subst_tm]. rewrite sub_before by (cbn [sub_len]; rewrite ids_len; lia). apply sub_last, ids_len. }
+  assert (into : ok_sub K T G (sub_extend (sub_extend (ids n) b) c) (motive_ctx G A a)).
+  { apply motive_sub; rewrite ?(proj1 (subst_ids n)), ?(proj1 (proj2 (subst_ids n))); auto. now apply ids_into. }
+  assert (e : subst_ty (eqv A (var n) a) (sub_extend (sub_extend (sub_extend (ids n) b) c) (refl_ cell A a)) = eqv A b a).
+  { rewrite (proj1 unused); [apply at_|]. cbn [sub_len]. rewrite ids_len. exact (ty_scope K T _ _ dM). }
+  rewrite <- e. apply (ind_ok cell T rows name_refl G A a (eqv A (var n) a) wG dA da eq_refl dM dr). unfold ind_ctx. constructor; [exact into|].
+  unfold start. fold n. rewrite at_, (proj1 unused) by (cbn [sub_len]; rewrite ids_len; refine (proj1 (in_more n _ _) _ (ty_scope K T _ _ (eqv_ok T G A a a wG da da))); lia). cbn [sub_len]. rewrite (proj1 unused) by (rewrite ids_len; exact (ty_scope K T _ _ (eqv_ok T G A a a wG da da))). now rewrite (proj1 (subst_ids n)).
+Qed.
+End Turn.
 
 (* The shapes of types of cells: m levels of →, then k levels of ≡. The two
    closed facts above are about the shape only. *)

@@ -1056,6 +1056,9 @@ impl Checker {
         let st = self.infer(s)?;
         let (mty, b, c) = self.cell_parts(st, "Cut")?;
         let (ws, z) = self.op_parts(mty).ok_or("Cut: a cell between multimaps")?;
+        if self.cell_gap(st)? as usize != ws.len() {
+            return Err("tcut: the cell must be in the last gap (a 2-cell out of T is a cell after the last input)".into());
+        }
         let bi = self.interval()?;
         let icar = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
         let x0 = self.st.tm(Tm::Sg(SgK::Up(1), bi, vec![]));

@@ -1,0 +1,43 @@
+-- Vignette 82. The terms that rocq/Tests/Refused.v (the new Rocq kernel,
+-- rocq/Kernel/) must refuse, for the rules this checker already has: the
+-- side condition of (coh) with its gaps and directions, the gaps of a type,
+-- and the places of a signature. Each refused item stands beside one that
+-- holds, as in Refused.v. The rows about carriers over ⋆, El, Core and U(Ψ)
+-- wait for those rows here (open-issues S156).
+import "prelude.ktt"
+
+-- two2: α : f → f′ and β : g → g′
+coh ich_l1_l2 (A B : *) (f f' : A -> B) (a : f -> f') (C : *) (g g' : B -> C) (b : g -> g')
+  : vcomp(whiskL(f, b), whiskR(a, g')) -> vcomp(whiskR(a, g), whiskL(f', b))
+-- the interchanger in the other direction
+fail coh ich_l2_l1 (A B : *) (f f' : A -> B) (a : f -> f') (C : *) (g g' : B -> C) (b : g -> g')
+  : vcomp(whiskR(a, g), whiskL(f', b)) -> vcomp(whiskL(f, b), whiskR(a, g'))
+-- two cells f ; g → f′ ; g′, so no coherence of that type
+fail coh two_composites (A B : *) (f f' : A -> B) (a : f -> f') (C : *) (g g' : B -> C) (b : g -> g')
+  : comp(f, g) -> comp(f', g')
+-- and no map A → C from that context
+fail coh a_map (A B : *) (f f' : A -> B) (a : f -> f') (C : *) (g g' : B -> C) (b : g -> g') : A -> C
+-- no map back, no ≡ between two arbitrary maps, no cell backwards
+fail coh back (A B : *) (f : A -> B) : B -> A
+fail coh eq_any (A B : *) (f f' : A -> B) : f == f'
+fail coh cell_back (A B : *) (f f' : A -> B) (a : f -> f') : f' -> f
+coh cell_fwd (A B : *) (f f' : A -> B) (a : f -> f') : f -> f'
+-- the other gap: from α in the last gap, no cell in gap 0 (Refused.v,
+-- finding 4 of the review of the new kernel)
+fail coh other_gap (A B : *) (f f' : A -> B) (a : f -> f') : f ->[0] f'
+-- no multimap out of objects, no diagonal, no map from an unrelated loop
+fail coh a_multimap (A B C : *) : (A, B |> C)
+fail coh diagonal (A B : *) (m : (A, A |> B)) : A -> B
+fail coh beside_a_loop (A B : *) (f : A -> B) (e : A -> A) : A -> B
+
+-- gaps: a type in a gap that does not exist
+fail "gap 2 of a map with one input" (A B : *) (f f' : A -> B) (a : f ->[2] f') : * := A
+check "gap 1 of a map with one input" (A B : *) (f f' : A -> B) (a : f ->[1] f') : * := A
+
+-- signatures (vignette 69 has the rest of the rows for a carrier over a base)
+check "a carrier over a base, with its value" (A : *) (f : A -> A) : * := First{ (X : *) (p : X -> A) (s : X -> X) (os : comp(s, p) == comp(p, f)) }
+-- over a base, an operation must lie over it
+fail "no value over a base" (A : *) : * := First{ (X : *) (p : X -> A) (s : X -> X) }
+-- Refused.v's "no base in a last signature" has no counterpart here: in a
+-- last signature an entry X → A right after X is a destructor (streams'
+-- hd), and a carrier over a base is a first-signature form only

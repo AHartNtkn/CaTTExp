@@ -1,8 +1,9 @@
 (* S141 (notes/open-issues.md) at height 1: the input word reads the generic whiskering
    pattern ([pat] of Core/PlanarWhiskerExamples.v), for every list of n places, every
    nonempty set of places that carry and every gap g ≤ n, as the disk of dimension 2 with
-   the type of its top cell ([reading_pat], [reads_disk]), so the kernel's coherence rule
-   accepts it ([accept_pat]). The steps follow [Generic.word_reading]: the entries and
+   the type of its top cell ([reading_pat], [reads_disk]), so the kernel's coherence rule's
+   test [Kernel.accept] holds on it ([accept_pat]); that the pattern is a type is checked
+   separately in Core/PlanarWhiskerExamples.v. The steps follow [Generic.word_reading]: the entries and
    nodes of the context, its tree (the node f with h_j above the places that carry), its
    parts, the input word and the columns of the shape placed in gap g, the vertices,
    the value of f with h put in (the tree itself), the layout o₀, o₁, f, f′, c and the
@@ -789,7 +790,7 @@ Qed.
 
 End Pat.
 
-(* S141 at height 1: the kernel's coherence rule accepts the whiskering of a cell by
+(* S141 at height 1: the kernel's coherence rule's test accepts the whiskering of a cell by
    planar substitution at the places that carry, for every list of n places with a
    nonempty set of places that carry, in every gap g ≤ n: the input word reads the
    pattern as the disk of dimension 2 with the type of its top cell. *)

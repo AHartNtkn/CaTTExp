@@ -1330,6 +1330,12 @@ impl Checker {
                                                 let pix = bu[xi];
                                                 let mid = self.rt_kt_mid(chx, kmid_out, kgid, phi, pix, th)?;
                                                 let r5 = self.rt_kt_target(kgbf, kgbg, mid, br, *bla.last().unwrap())?;
+                                                if std::env::var("K5TREE").is_ok() {
+                                                    for (i, x) in lv.iter().enumerate().skip(5) { let t = self.infer(*x)?; eprintln!("KT: leaf {} = {}\n   : {}", i + 1, self.abc_tree(*x, 0).chars().take(400).collect::<String>(), self.pp_ty(t).chars().take(600).collect::<String>()); }
+                                                    let mut fs = vec![]; self.abc_etr_factors(chx, &mut fs);
+                                                    for (i, x) in fs.iter().enumerate() { let t = self.infer(*x)?; eprintln!("KT: betaC factor {} = {}\n   : {}", i, self.abc_tree(*x, 0).chars().take(300).collect::<String>(), self.pp_ty(t).chars().take(500).collect::<String>()); }
+                                                    eprintln!("KT: Y′ = {}", self.abc_tree(b5a[b5a.len() - 4], 0).chars().take(300).collect::<String>());
+                                                }
                                                 let x5 = self.rt_xc(b5)?;
                                                 let (t5, _, _) = self.eq_ends(x5)?; let (tr5, _, _) = self.eq_ends(r5)?;
                                                 let (_, x5l, x5r) = self.eq_ends(x5)?; let (_, r5l, r5r) = self.eq_ends(r5)?;

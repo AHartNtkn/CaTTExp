@@ -1109,6 +1109,23 @@ impl Checker {
                 let (za, uns) = self.etr_parts(kap)?;
                 let Tm::Coh(_, l7b) = self.st.tmd(lb[7]).clone() else { return Err("KA l7b".into()) };
                 eprintln!("KA: κ₀ = za ; un⁻¹ with hp's za: {}", l7b[l7b.len() - 5] == za);
+                {
+                    let (_, xsb) = self.etr_parts(bf0)?;
+                    let (x12b, x3b) = self.etr_parts(xsb)?;
+                    let _ = x3b;
+                    let (x1b, _) = self.etr_parts(x12b)?;
+                    let Tm::Coh(_, x1ba) = self.st.tmd(x1b).clone() else { return Err("x".into()) };
+                    let hqs = x1ba[6];
+                    let hq_ = self.esym_arg_pub(hqs)?;
+                    let (_, ml, _) = self.eq_ends(hq_)?;
+                    let Tm::Coh(_, ma) = self.st.tmd(ml).clone() else { return Err("x".into()) };
+                    let (kf, kb) = (ma[ma.len() - 5], ma[ma.len() - 2]);
+                    let e = self.esym_arg_pub(kf)?;
+                    match self.rt_xsxc(e, kb, hq_) {
+                        Ok(x) => { let (_, l, _) = self.eq_ends(x)?; eprintln!("KA: XSXC ok; lhs is B_f(0)'s XS: {}", l == xsb); }
+                        Err(x) => eprintln!("KA: XSXC failed: {}", x),
+                    }
+                }
                 match self.rt_l1ac(za, uns, pig) {
                     Ok(x) => {
                         let (_, l, _) = self.eq_ends(x)?;

@@ -937,4 +937,33 @@ impl Checker {
         let args: Vec<TmId> = all.iter().map(|&v| self.st.var(v)).collect();
         self.coh_at(hd, args)
     }
+
+    /// XSXC : XS(e, kb, ks) ≡ XC(ks) ; (ESS ▹ s), ESS : |e⁻¹⁻¹| ≡ |e|, for
+    /// ks : mv(s; e⁻¹, kb) ≡ s₂
+    pub(crate) fn rt_xsxc(&mut self, e: TmId, kb: TmId, ks: TmId) -> R<TmId> {
+        let n = self.rt_n_of_move(e)?;
+        let hd = self.rt_head(&format!("rt_xsxc{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f2 = gn.v(ck, "f2", mt);
+            let f = gn.v(ck, "f", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f2, f));
+            let e = gn.v(ck, "e", t);
+            let g = gn.v(ck, "g", mt);
+            let (g2, kb) = ck.abc_kv(gn, mt, g, "g");
+            let st = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", st);
+            let es = ck.esym1(e)?;
+            let st2 = ck.st.arr(mt, f2, g2);
+            let (_, ks) = ck.abc_mvv(gn, s, es, kb, st2, "s")?;
+            let l = ck.abc_xs(e, kb, ks)?;
+            let xc = ck.rt_xc(ks)?;
+            let ess = { let a = ck.esym1(es)?; ck.coh_abs(a)? };
+            let ae = ck.coh_abs(e)?;
+            let d = ck.rt_cohq("rt_ess", n, ess, ae)?;
+            let w = ck.evcl_at(d, s)?;
+            let r = ck.mf_etr(xc, w)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("e", e), ("kg", kb), ("Ks", ks)])
+    }
 }

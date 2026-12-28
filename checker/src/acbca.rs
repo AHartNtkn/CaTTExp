@@ -2942,7 +2942,14 @@ impl Checker {
                                                                         let t = self.infer(x)?; eprintln!("KA: Kα GEN ok ({})", self.pp_ty(t).len());
                                                                         self.slots.insert("KAL", x);
                                                                         if std::env::var("KBCA_OSG").is_ok() {
-                                                                            match self.abc_os_glue() { Ok(o) => { let t = self.infer(o)?; eprintln!("OS: glued ({})", self.pp_ty(t).len()); } Err(e) => eprintln!("OS: glue failed: {}", e.chars().take(3000).collect::<String>()) }
+                                                                            match self.abc_os_glue() { Ok(o) => {
+                                                                                let t = self.infer(o)?; eprintln!("OS: glued ({})", self.pp_ty(t).len());
+                                                                                let (_, ol, or) = self.eq_ends(o)?;
+                                                                                eprintln!("OS: type is VS ≡ Ξ_Q: {} {}", ol == gl.vs, or == gl.xiq);
+                                                                                let asm = self.abc_assemble(&gl, o, ot, ty.path_a).map_err(|x| format!("[assemble OS] {}", x))?;
+                                                                                let t = self.infer(asm)?;
+                                                                                eprintln!("ASSEMBLY ok with OS built (OT still a hypothesis): {}", self.pp_ty(t).len());
+                                                                            } Err(e) => eprintln!("OS: glue failed: {}", e.chars().take(3000).collect::<String>()) }
                                                                         }
                                                                     }
                                                                     Err(e) => eprintln!("KA: Kα failed: {}", e.chars().take(3000).collect::<String>()),

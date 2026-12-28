@@ -594,6 +594,24 @@ impl Checker {
             if std::env::var("KBCA_DBG").is_ok() { eprintln!("KGB ok"); }
         }
         let _ = kgi;
+        if std::env::var("KBCA_LKF").is_ok() {
+            let mut sg1 = vec![w]; sg1.extend_from_slice(c);
+            let b1f = self.ac_beta_arrow(b, &sg1, g)?;
+            let sy = self.abc_solve(b1f).map_err(|x| format!("[SOLVE] {}", x))?;
+            let (_, l, r) = self.eq_ends(sy)?;
+            eprintln!("SY ok: {} ≡ {}", self.abc_tree(l, 0), self.pp(r).len());
+            let (k0, e0, bf0, _) = lp.ends[0].clone();
+            let (_, _, hm) = self.ac_uniq_parts(b, &sg1, k0, &e0, &bf0)?;
+            let rw = self.abc_rw(b, &sg1, &hm, g).map_err(|x| format!("[RW] {}", x))?;
+            let (_, rl, rr) = self.eq_ends(rw)?;
+            let bh = self.ac_beta_arrow_at(b, &sg1, &hm, g).map_err(|x| format!("[βB(hm)] {}", x))?;
+            let syh = self.abc_solve(bh)?;
+            let (_, _, gh) = self.eq_ends(syh)?;
+            eprintln!("RW ok: lhs = Γ(hm) {}, rhs = Γ(σ) {}", rl == gh, rr == r);
+            let lkf = self.abc_lkf(b, &sg1, &hm, g)?;
+            let t = self.infer(lkf)?;
+            eprintln!("LKF ok: {}", self.pp_ty(t).len());
+        }
         if std::env::var("KBCA_DBG").is_ok() {
             for (nm, off) in [("ks", 9usize), ("kt", 12usize)] {
                 eprintln!("{}N tree = {}", nm, self.abc_tree(ca[nn + off], 0));
@@ -1927,5 +1945,288 @@ impl Checker {
             Tm::MM(_, a) => { for y in a { self.abc_atoms(y, seen, out); } }
             _ => {}
         }
+    }
+}
+
+impl Checker {
+    /// SOLVE : γ ≡ |e⁻¹| ; A from Y : A ≡ |e| ; γ (2-cells between arrows)
+    pub(crate) fn abc_solve(&mut self, y: TmId) -> R<TmId> {
+        let h = self.mf_head("abc_solve", &mut |ck, gn| {
+            let s = ck.st.star;
+            let x = gn.v(ck, "x", s);
+            let z = gn.v(ck, "z", s);
+            let at = ck.st.arr(s, x, z);
+            let g = gn.v(ck, "g", at);
+            let hh = gn.v(ck, "h", at);
+            let gt = ck.st.arr(at, g, hh);
+            let gm = gn.v(ck, "gm", gt);
+            let f = gn.v(ck, "f", at);
+            let et = ck.st.ty(Ty::Eqv(at, f, g));
+            let e = gn.v(ck, "e", et);
+            let ft = ck.st.arr(at, f, hh);
+            let a = gn.v(ck, "A", ft);
+            let ae = ck.coh_abs(e)?;
+            let r = ck.comp(ae, gm)?;
+            let yt = ck.st.ty(Ty::Eqv(ft, a, r));
+            gn.v(ck, "Y", yt);
+            let es = ck.esym1(e)?;
+            let aes = ck.coh_abs(es)?;
+            let r = ck.comp(aes, a)?;
+            Ok(ck.st.ty(Ty::Eqv(gt, gm, r)))
+        })?;
+        let yt = self.infer(y)?;
+        let Ty::Eqv(ft, a, r) = self.st.tyd(yt).clone() else { return Err("SOLVE: not an ≡".into()) };
+        let (_, f, hh) = self.arr_parts(ft, "SOLVE")?;
+        let (_, x, z) = { let t = self.infer(f)?; self.arr_parts(t, "SOLVE")? };
+        let Tm::Coh(_, ra) = self.st.tmd(r).clone() else { return Err("SOLVE: |e| ; γ".into()) };
+        let (ae, gm) = (ra[ra.len() - 3], ra[ra.len() - 1]);
+        let Tm::Coh(_, aa) = self.st.tmd(ae).clone() else { return Err("SOLVE: |e|".into()) };
+        let e = *aa.last().unwrap();
+        let (_, _, g) = self.eq_ends(e)?;
+        self.coh_at(h, vec![x, z, g, hh, gm, f, e, a, y])
+    }
+}
+
+impl Checker {
+    /// FL : a ; comp3(b, c, d) ≡ ((a ; b) ; c) ; d
+    pub(crate) fn abc_fl(&mut self, a: TmId, b: TmId, c: TmId, d: TmId) -> R<TmId> {
+        let h = self.mf_head("abc_fl", &mut |ck, gn| {
+            let (_, v) = Self::ac_2cells(ck, gn, 4);
+            let (a, b, c, d) = (v[1], v[3], v[5], v[7]);
+            let c3 = ck.comp3(b, c, d)?;
+            let l = ck.comp(a, c3)?;
+            let r = ck.lnest(&[a, b, c, d])?;
+            ck.eqv_of(l, r)
+        })?;
+        let args = self.ac_2args(&[a, b, c, d])?;
+        self.coh_at(h, args)
+    }
+
+    /// ABSY : |e⁻¹| ≡ |b⁻¹| ; |a| from J : a⁻¹ ; b ≡ e; with th, ABSX :
+    /// |e| ▹ θ ≡ (|a⁻¹| ▹ θ) ; (|b| ▹ θ)
+    pub(crate) fn abc_absj(&mut self, j: TmId, th: Option<TmId>) -> R<TmId> {
+        let (_, ab, e) = self.eq_ends(j)?;
+        let (asy, b) = self.etr_parts(ab)?;
+        let a = self.esym_arg_pub(asy)?;
+        let (mt, f, g) = self.eq_ends(a)?;
+        let (_, _, c) = self.eq_ends(b)?;
+        let (_, p, q) = self.arr_parts(mt, "ABSJ")?;
+        let x = th.is_some();
+        let h = self.mf_head(if x { "abc_absx" } else { "abc_absy" }, &mut |ck, gn| {
+            let s = ck.st.star;
+            let p = gn.v(ck, "P", s);
+            let q = gn.v(ck, "Q", s);
+            let mt = ck.st.arr(s, p, q);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, g));
+            let a = gn.v(ck, "a", t);
+            let c = gn.v(ck, "c", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, c));
+            let b = gn.v(ck, "b", t);
+            let t = ck.st.ty(Ty::Eqv(mt, g, c));
+            let e = gn.v(ck, "e", t);
+            let asy = ck.esym1(a)?;
+            let l = ck.etr_any(asy, b)?;
+            let t = ck.eqv_of(l, e)?;
+            gn.v(ck, "J", t);
+            if x {
+                let r = gn.v(ck, "R", s);
+                let tt = ck.st.arr(s, q, r);
+                let th = gn.v(ck, "th", tt);
+                let ae = ck.coh_abs(e)?;
+                let l = ck.whisk_r(ae, th)?;
+                let aas = ck.coh_abs(asy)?;
+                let x1 = ck.whisk_r(aas, th)?;
+                let ab = ck.coh_abs(b)?;
+                let x2 = ck.whisk_r(ab, th)?;
+                let r = ck.comp(x1, x2)?;
+                ck.eqv_of(l, r)
+            } else {
+                let es = ck.esym1(e)?;
+                let l = ck.coh_abs(es)?;
+                let bs = ck.esym1(b)?;
+                let x1 = ck.coh_abs(bs)?;
+                let x2 = ck.coh_abs(a)?;
+                let r = ck.comp(x1, x2)?;
+                ck.eqv_of(l, r)
+            }
+        })?;
+        let mut args = vec![p, q, f, g, a, c, b, e, j];
+        if let Some(th) = th {
+            let (_, r) = self.ends3(th)?;
+            args.extend([r, th]);
+        }
+        self.coh_at(h, args)
+    }
+
+    /// N1 : |U ▹ υ| ; (h₀ ◃ α) ≡ (S ◃ α) ; |U ▹ q| for U : S ≡ h₀, α : υ → q
+    pub(crate) fn abc_n1(&mut self, u: TmId, al: TmId) -> R<TmId> {
+        let h = self.mf_head("abc_n1", &mut |ck, gn| {
+            let s = ck.st.star;
+            let w = gn.v(ck, "W", s);
+            let l = gn.v(ck, "L", s);
+            let wl = ck.st.arr(s, w, l);
+            let ss = gn.v(ck, "S", wl);
+            let h0 = gn.v(ck, "h0", wl);
+            let t = ck.st.ty(Ty::Eqv(wl, ss, h0));
+            let u = gn.v(ck, "U", t);
+            let b = gn.v(ck, "B", s);
+            let lb = ck.st.arr(s, l, b);
+            let up = gn.v(ck, "up", lb);
+            let q = gn.v(ck, "q", lb);
+            let at = ck.st.arr(lb, up, q);
+            let al = gn.v(ck, "al", at);
+            let a1 = ck.cone_apl_pub(u, up)?;
+            let a1 = ck.coh_abs(a1)?;
+            let w1 = ck.whisk_l(h0, al)?;
+            let l = ck.comp(a1, w1)?;
+            let w2 = ck.whisk_l(ss, al)?;
+            let a2 = ck.cone_apl_pub(u, q)?;
+            let a2 = ck.coh_abs(a2)?;
+            let r = ck.comp(w2, a2)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (wl, ss, h0) = self.eq_ends(u)?;
+        let (_, w, l) = self.arr_parts(wl, "N1")?;
+        let (at, up, q) = { let t = self.infer(al)?; self.arr_parts(t, "N1")? };
+        let (_, _, b) = self.arr_parts(at, "N1")?;
+        self.coh_at(h, vec![w, l, ss, h0, u, b, up, q, al])
+    }
+
+    /// N2 : |U ▹ (υ ; θ)| ; assoc(h₀, υ, θ) ; (|(U ▹ υ)⁻¹| ▹ θ) ≡ assoc(S, υ, θ)
+    pub(crate) fn abc_n2(&mut self, u: TmId, up: TmId, th: TmId) -> R<TmId> {
+        let h = self.mf_head("abc_n2", &mut |ck, gn| {
+            let s = ck.st.star;
+            let w = gn.v(ck, "W", s);
+            let l = gn.v(ck, "L", s);
+            let wl = ck.st.arr(s, w, l);
+            let ss = gn.v(ck, "S", wl);
+            let h0 = gn.v(ck, "h0", wl);
+            let t = ck.st.ty(Ty::Eqv(wl, ss, h0));
+            let u = gn.v(ck, "U", t);
+            let a = gn.v(ck, "A", s);
+            let la = ck.st.arr(s, l, a);
+            let up = gn.v(ck, "up", la);
+            let b = gn.v(ck, "B", s);
+            let ab = ck.st.arr(s, a, b);
+            let th = gn.v(ck, "th", ab);
+            let q = ck.comp(up, th)?;
+            let a1 = ck.cone_apl_pub(u, q)?;
+            let a1 = ck.coh_abs(a1)?;
+            let a2 = ck.assoc_r(h0, up, th)?;
+            let a3 = ck.cone_apl_pub(u, up)?;
+            let a3 = ck.esym1(a3)?;
+            let a3 = ck.coh_abs(a3)?;
+            let a3 = ck.whisk_r(a3, th)?;
+            let l = ck.lnest(&[a1, a2, a3])?;
+            let r = ck.assoc_r(ss, up, th)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (wl, ss, h0) = self.eq_ends(u)?;
+        let (_, w, l) = self.arr_parts(wl, "N2")?;
+        let (_, a) = self.ends3(up)?;
+        let (_, b) = self.ends3(th)?;
+        self.coh_at(h, vec![w, l, ss, h0, u, a, up, b, th])
+    }
+}
+
+impl Checker {
+    /// RW(h⃗) : |e_y(h⃗)⁻¹| ; comp3(h₀ ◃ υ_g, assoc, |e_x(h⃗)| ▹ θ) ≡ the same at the
+    /// lifts, from U(h⃗) and the legs' Lk J-terms at h⃗ (h⃗ terms or variables)
+    pub(crate) fn abc_rw(&mut self, b: BrepId, sg: &[TmId], ht: &[TmId], g: usize) -> R<TmId> {
+        let (ix, iy, th) = self.ac_arrow_ends(b, g)?;
+        let ups = self.sig_upsilon(b)?;
+        let n = ups.len();
+        let lifts: Vec<TmId> = (0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg.to_vec()))).collect();
+        let c0 = self.ac_c0(b, sg)?;
+        let rl = self.refl_any(lifts[0])?;
+        let mut ua = sg.to_vec();
+        ua.extend(ht.iter().copied());
+        ua.push(rl);
+        let u = self.st.tm(Tm::Sg(SgK::Unit(c0), b, ua));
+        self.infer(u)?;
+        let jv = |ck: &mut Checker, v: usize| -> R<TmId> {
+            let (cj, base) = ck.ac_lk_fam(b, sg, v)?;
+            let mut a = sg.to_vec();
+            a.extend(ht.iter().copied());
+            a.push(base);
+            let t = ck.st.tm(Tm::Sg(SgK::Unit(cj), b, a));
+            ck.infer(t)?;
+            Ok(t)
+        };
+        let jx = jv(self, ix)?;
+        let jy = jv(self, iy)?;
+        let (_, _, ey) = self.eq_ends(jy)?;
+        let (_, _, ex) = self.eq_ends(jx)?;
+        let (_, axb, _) = self.eq_ends(jx)?;
+        let (_, bx) = self.etr_parts(axb)?;
+        let (_, ayb, _) = self.eq_ends(jy)?;
+        let (_, by) = self.etr_parts(ayb)?;
+        let h0 = ht[0];
+        let wh = self.whisk_l(h0, ups[g])?;
+        let ash = self.assoc_r(h0, ups[ix], th)?;
+        let aex = self.coh_abs(ex)?;
+        let bxh = self.whisk_r(aex, th)?;
+        let eys = self.esym1(ey)?;
+        let ah = self.coh_abs(eys)?;
+        let fl = self.abc_fl(ah, wh, ash, bxh).map_err(|x| format!("[FL] {}", x))?;
+        let xs0 = vec![ah, wh, ash, bxh];
+        let absy = self.abc_absj(jy, None).map_err(|x| format!("[ABSY] {}", x))?;
+        let (_, _, ar) = self.eq_ends(absy)?;
+        let (y1, y2) = { let Tm::Coh(_, a) = self.st.tmd(ar).clone() else { return Err("internal: ABSY".into()) }; (a[a.len() - 3], a[a.len() - 1]) };
+        let (r1, xs1) = self.ch_rw(&xs0, 0, 1, &[y1, y2], absy).map_err(|x| format!("[rw1] {}", x))?;
+        let absx = self.abc_absj(jx, Some(th)).map_err(|x| format!("[ABSX] {}", x))?;
+        let (_, _, xr) = self.eq_ends(absx)?;
+        let (z1, z2) = { let Tm::Coh(_, a) = self.st.tmd(xr).clone() else { return Err("internal: ABSX".into()) }; (a[a.len() - 3], a[a.len() - 1]) };
+        let (r2, xs2) = self.ch_rw(&xs1, 4, 5, &[z1, z2], absx).map_err(|x| format!("[rw2] {}", x))?;
+        let n1 = self.abc_n1(u, ups[g]).map_err(|x| format!("[N1] {}", x))?;
+        let (_, _, nr) = self.eq_ends(n1)?;
+        let (w1, w2) = { let Tm::Coh(_, a) = self.st.tmd(nr).clone() else { return Err("internal: N1".into()) }; (a[a.len() - 3], a[a.len() - 1]) };
+        let (r3, xs3) = self.ch_rw(&xs2, 1, 3, &[w1, w2], n1).map_err(|x| format!("[rw3] {}", x))?;
+        let n2 = self.abc_n2(u, ups[ix], th).map_err(|x| format!("[N2] {}", x))?;
+        let (_, _, asg) = self.eq_ends(n2)?;
+        let (r4, xs4) = self.ch_rw(&xs3, 2, 5, &[asg], n2).map_err(|x| format!("[rw4] {}", x))?;
+        let fl2 = self.abc_fl(xs4[0], xs4[1], xs4[2], xs4[3])?;
+        let fl2s = self.mf_esym(fl2)?;
+        let _ = (bx, by);
+        self.mf_chain(vec![fl, r1, r2, r3, r4, fl2s])
+    }
+}
+
+impl Checker {
+    /// LKF, Lk at an arrow entry g, by (unit) as J over the morphisms h⃗ : σ → υ:
+    /// SY(lifts) ; RW(lifts) ≡ SY(h⃗) ; RW(h⃗) at the given h⃗, with SY := βB solved
+    /// for σ_g and RW the transport along U(h⃗) (the base at the lifts is refl)
+    pub(crate) fn abc_lkf(&mut self, b: BrepId, sg: &[TmId], hm: &[TmId], g: usize) -> R<TmId> {
+        let ups = self.sig_upsilon(b)?;
+        let n = ups.len();
+        let lifts: Vec<TmId> = (0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg.to_vec()))).collect();
+        let side = |ck: &mut Checker, h: &[TmId]| -> R<TmId> {
+            let bb = ck.ac_beta_arrow_at(b, sg, h, g)?;
+            let sy = ck.abc_solve(bb)?;
+            let rw = ck.abc_rw(b, sg, h, g)?;
+            ck.mf_etr(sy, rw)
+        };
+        let l0 = side(self, &lifts)?;
+        let mut hv: Vec<VarId> = vec![];
+        let mut ht: Vec<TmId> = vec![];
+        for i in 0..n {
+            let ty = self.sig_mor_ty(b, sg, &ups, &ht, i)?;
+            let v = self.st.fresh_var(&format!("h{}", i), ty, Marks::default());
+            hv.push(v);
+            ht.push(self.st.var(v));
+        }
+        let r = side(self, &ht).map_err(|x| format!("[LKF family] {}", x))?;
+        let t = self.infer(l0)?;
+        let body = self.st.ty(Ty::Eqv(t, l0, r));
+        let cg = self.st.close_ty(body, &hv);
+        let base = self.refl_any(l0)?;
+        let mut a = sg.to_vec();
+        a.extend_from_slice(hm);
+        a.push(base);
+        let raw = self.st.tm(Tm::Sg(SgK::Unit(cg), b, a));
+        self.infer(raw).map_err(|x| format!("[LKF (unit)] {}", x))?;
+        Ok(raw)
     }
 }

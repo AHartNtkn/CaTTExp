@@ -11,7 +11,7 @@ Local Notation under := (FibData.under n_cell).
 Local Notation thn := (thn n_cell). Local Notation path := (path n_cell). Local Notation turn := (turn n_cell).
 Local Notation pre_ := (pre_ n_cell). Local Notation post_ := (post_ n_cell). Local Notation assoc := (assoc n_cell). Local Notation one_l := (one_l n_cell). Local Notation one_r := (one_r n_cell).
 From CaTTExp Require Import Core.BaseChangeArrow Core.PullLiftLoops Core.PointValues Core.GluedSections Core.PointLifts.
-From CaTTExp Require Core.LoopOverCover.
+From CaTTExp Require Core.LoopOverCover Core.UsualForms.
 From CaTTExp Require Import Core.PullUnit.
 From CaTTExp Require Import Core.PieceEquations Core.PieceMaps Core.PushFuseAt Core.CanOverBase.
 (* 0 E, 1 S, 2 p, 3 C, 4 ι_C, 5 A, 6 B, 7 j, 8 k, 9 ι_B, 10 j ; ι_B ≡ k ; ι_C, 11 E_B, 12 e_B, 13 p_B, 14 e_B ; p ≡ p_B ; ι_B, 15 U, 16 up, 17 dn, 18 up ; p_B ≡ dn ; j *)
@@ -25,15 +25,15 @@ Definition ICl : list (Ty name) := [star; star; ob 0 1; star; ob 3 1; star; star
 Definition iU := v 15.
 Definition icE := path (assoc iup ieB ip) [pre_ iup iaB; turn (assoc iup ipB imB); post_ icU imB; assoc idn ij imB; pre_ idn icS; turn (assoc idn ik imC)].
 Definition isE := [iU; tm (cmp iup ieB); tm (cmp idn ik); pf icE].
-Definition itE := mp iU iEC (lft 5 PS ibC isE). Definition ia1 := lk 5 PS ibC isE 6 (v 0). Definition ia1' := lk 5 PS ibC isE 7 (v 3).
+Definition itE := mp iU iEC (lft 5 PS ibC isE). Definition ia1 := UsualForms.lkd ibC isE 6 (v 0). Definition ia1' := UsualForms.lkd ibC isE 7 (v 3).
 Definition ish := [iU; tm itE; tm idn; pf (turn ia1')]. Definition ih := mp iU iV (lft 5 PS ibV ish).
 Definition iur := mp iV iEC (gV 6). Definition idr := mp iV (v 5) (gV 7). Definition icV : eq_ (K := name) := eqn iV (v 3) (tm (cmp iur ipC)) (tm (cmp idr ik)) (gV 8).
-Definition ia2 := lk 5 PS ibV ish 6 iEC. Definition ia3 := lk 5 PS ibV ish 7 (v 5). Definition ilg := cmp ih iur.
+Definition ia2 := UsualForms.lkd ibV ish 6 iEC. Definition ia3 := UsualForms.lkd ibV ish 7 (v 5). Definition ilg := cmp ih iur.
 Definition ilo := path (assoc ih iur ipC) [pre_ ih icV; turn (assoc ih idr ik); post_ (turn ia3) ik].
 Definition iQ2 : Tm name := calc [(0, true, post_ ia2 ipC); (1, true, assoc ih iur ipC); (2, true, pre_ ih icV); (3, false, assoc ih idr ik); (4, false, post_ ia3 ik)]
-  [(4, 5, post_ (turn ia3) ik, (fun g s => turn (g 4)), pstT ia3 ik); (1, 5, ilo, (fun g s => path (g 1) [g 2; turn (g 3); s 0]), rfl2 ilo); (0, 5, turn ia1', (fun g s => path (g 0) [g 1; g 2; turn (g 3); turn (g 4)]), ls_ ibV ish)]
+  [(4, 5, post_ (turn ia3) ik, (fun g s => turn (g 4)), pstT ia3 ik); (1, 5, ilo, (fun g s => path (g 1) [g 2; turn (g 3); s 0]), rfl2 ilo); (0, 5, turn ia1', (fun g s => path (g 0) [g 1; g 2; turn (g 3); turn (g 4)]), UsualForms.lsd ibV ish)]
   (fun g s => g 0) (fun g s => path (s 2) [turn (s 1)]).
-Definition ika := [iU; v 11; iEC; v 0; v 1; v 6; v 3; v 5; v 16; v 12; v 2; v 13; v 9; v 17; v 7; v 8; v 4; tm ieC; tm ipC; tm itE; tm ilg; v 14; gC 8; v 18; v 10; pf ia1; pf ia1'; pf ia2; pf ilo; ls_ ibC isE; iQ2].
+Definition ika := [iU; v 11; iEC; v 0; v 1; v 6; v 3; v 5; v 16; v 12; v 2; v 13; v 9; v 17; v 7; v 8; v 4; tm ieC; tm ipC; tm itE; tm ilg; v 14; gC 8; v 18; v 10; pf ia1; pf ia1'; pf ia2; pf ilo; UsualForms.lsd ibC isE; iQ2].
 Definition icc := path ia1 [post_ ia2 ieC]. Definition itt := path (turn (assoc iup ipB imB)) [post_ icU imB; assoc idn ij imB; pre_ idn icS; turn (assoc idn ik imC); post_ (turn ilo) imC; assoc ilg ipC imC].
 Definition igp := [iU; v 11; iEC; v 16; tm ilg]. Definition iL := push_ igp. Definition ikE := [v 0; v 12; tm ieC; pf icc]. Definition ikS := [v 1; tm (cmp ipB imB); tm (cmp ipC imC); pf itt].
 Definition ican := mp iL (v 0) (recS igp ikE). Definition ipi := mp iL (v 1) (recS igp ikS).

@@ -15,7 +15,7 @@ Local Notation under := (FibData.under n_cell).
 Local Notation thn := (thn n_cell). Local Notation path := (path n_cell). Local Notation turn := (turn n_cell).
 Local Notation pre_ := (pre_ n_cell). Local Notation post_ := (post_ n_cell). Local Notation assoc := (assoc n_cell). Local Notation one_l := (one_l n_cell). Local Notation one_r := (one_r n_cell).
 From CaTTExp Require Import Core.BaseChangeArrow Core.PullLiftLoops Core.PointValues Core.GluedSections Core.PointLifts.
-From CaTTExp Require Core.LoopOverCover.
+From CaTTExp Require Core.LoopOverCover Core.UsualForms.
 From CaTTExp Require Import Core.PullUnit.
 From CaTTExp Require Import Core.PieceEquations Core.PieceMaps Core.PushFuseAt Core.CanOverBase Core.PieceEndo Core.PieceCells Core.GluedEndo.
 (* 0 E, 1 S, 2 p, 3 C, 4 ι_C, 5 A, 6 B, 7 j, 8 k, 9 ι_B, 10 j ; ι_B ≡ k ; ι_C, 11 U, 12 up : U → ι_B*E, 13 dn : U → A, 14 the cell; 15 t, 16 lg : U → ι_C*E, 17-22 their cells (as in Core/CanOverBase.v);
@@ -29,7 +29,7 @@ Definition uQ i := let B := if Nat.eqb i 0 then v 6 else v 3 in let b := if Nat.
 Definition uP i := if Nat.eqb i 0 then uEB else uEC. Definition udn i := if Nat.eqb i 0 then uB 7 else uC 7.
 Definition ulg i := uo_ (tm (yl i)).
 (* the map of the rule, and the one of Core/PieceInclusion.v *)
-Definition umr i := lft 5 PS (uQ i) [uP i; ulg i; udn i; uo_ (pf (lkS ygp ykS i))].
+Definition umr i := lft 5 PS (uQ i) [uP i; ulg i; udn i; uo_ (pf (UsualForms.lkSd ygp ykS i))].
 Definition ums i := lft 5 PS (uQ i) [uP i; ulg i; udn i; uo_ (pf (yay i))].
 Definition uQo i := Uo 5 PS (uQ i).
 Definition uinv i a : list (Ty name) := let m := mp (uP i) (uQo i) (umr i) in [hom (uQo i) (uP i); hom (uQo i) (uP i); eqv (hom (uQo i) (uQo i)) (tm (cmp (mp (uQo i) (uP i) (v a)) m)) (unit_ star (uQo i)); eqv (hom (uP i) (uP i)) (tm (cmp m (mp (uQo i) (uP i) (v (S a))))) (unit_ star (uP i))].
@@ -39,7 +39,7 @@ Definition UAl : list (Ty name) := [star; star; ob 0 1; star; ob 3 1; star; star
   ++ map ukt [19; 20; 25; 26; 27; 28; 29; 30] ++ uinv 0 23 ++ uinv 1 27 ++ [hom uL uL; eqv (hom uL (v 0)) (tm (cmp uf_ ucan_)) (tm ucan_)].
 Definition UA := ctx_of UAl.
 Definition ucs i := list_sub [uL; v 1; nt (uQ i) 3; nt (uQ i) 4; tm upi; uP i; ulg i; udn i; uo_ (pf (yay i))].
-Definition ucg_ i : eq_ (K := name) := eqn (uP i) (uQo i) (ums i) (umr i) (cg (ucs i) (uo_ (pf (lkS ygp ykS i))) (uo_ (yct i))).
+Definition ucg_ i : eq_ (K := name) := eqn (uP i) (uQo i) (ums i) (umr i) (cg (ucs i) (uo_ (pf (UsualForms.lkSd ygp ykS i))) (uo_ (ctr (yct i) (UsualForms.lkS_same ygp ykS i) (yay i) (lkS ygp ykS i) (UsualForms.lkSd ygp ykS i)))).
 Definition ulm i a : eq_ (K := name) := let l := mp (uQo i) (uP i) (v a) in path (pre_ l (ucg_ i)) [eqn (uQo i) (uQo i) (tm (cmp l (mp (uP i) (uQo i) (umr i)))) (unit_ star (uQo i)) (v (a + 2))].
 Definition umr_ i a : eq_ (K := name) := let r := mp (uQo i) (uP i) (v (S a)) in path (post_ (ucg_ i) r) [eqn (uP i) (uP i) (tm (cmp (mp (uP i) (uQo i) (umr i)) r)) (unit_ star (uP i)) (v (a + 3))].
 Definition uga := [v 1; v 0; v 2; v 6; v 9; v 3; v 4; v 11; v 12; v 16; tm upi; tm ucan_; uo_ (pf ykc); uo_ (pf (lkS ygp ykE 0)); uo_ (pf (lkS ygp ykE 1)); v 23; v 24; pf (ulm 0 23); pf (umr_ 0 23); v 27; v 28; pf (ulm 1 27); pf (umr_ 1 27); v 31; v 32].

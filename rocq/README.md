@@ -428,6 +428,9 @@ are listed by decreasing level, as for coherence rows.
 | `PushFuseAt.v`, `CanOverBase.v` | the cell of `push_fuse` along each leg (`push_fuse_at`); the map can : L → E from the object glued from the restrictions of E is over S (`can_over_base`, `can_over_base_at`) |
 | `PieceEquations.v`, `PieceMaps.v`, `PieceUnique.v`, `PieceFaithful.v`, `PieceInclusion.v`, `PieceEndo.v`, `PieceCells.v`, `PieceEntries.v` | one piece ι : B → S of such an L, when ι\*E → ι\*L has an inverse: cells into L out of the piece are determined after can (`unique_in_piece`, `cells_over_E`), and an endomorphism of L over E fixes the piece (`endo_cell`, `endo_cell_at`) |
 | `GluedEndo.v`, `GluedFamily.v` | every endomorphism of L over E is the identity (`endo_is_one`, `over_E_is_one`), so a section of can is its inverse (`section_is_inverse`) |
+| `UsualForms.v` | the usual form of the cells of a lift in `Structures.v`, which `Desc.v` uses, and the one of `PointMorphisms.v` and `PushMaps.v` are equal (`same_cell_up`, `same_cell_down`, `same_cell_l`, `same_cell_r`), and the condition of a lift into a base change in the first form (`lift_condition`) |
+| `LegsAgree.v`, `LegsOfFamily.v`, `SectionOfCan1.v`, `SectionOfCan2.v` | for p : E → S over S = B ⊔_A C with the data of Fib(S): the restrictions of can are the projections e_B, e_C, and the legs of L agree over A, also after can (`vkf_ok`); so can has a section (`section_of_can`) |
+| `RestrictionsGlued.v`, `SectionInverse.v`, `Universal.v` | **(universal) at ≡**: the restrictions of E are an input of the rule (`gl_ok`), any section of can is its inverse (`inverse_here`), and so can : L → E of `Desc.v` is invertible (`universal`). The data of a fibration for the two restrictions are a hypothesis |
 
 **Adding a former.** One file per family, `Core/<Family>.v`:
 

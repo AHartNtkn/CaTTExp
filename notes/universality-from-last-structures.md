@@ -76,6 +76,16 @@ Steps 1 and 3 are in Rocq in a more general form, and step 5 up to the instantia
 2. For f over E this gives in ≡ in ; f on each piece, with known composite with can. Over j\*ι_B\*E the two agree, because they do after can.
 3. So the universal map 1 : L → L followed by f is again 1.
 
-The comparison j\*ι_B\*E → k\*ι_C\*E over A is invertible, with the comparison in the other direction as inverse (`rocq/Core/ComparisonInverse.v`). That is a datum of the rule. *Left:* the instance of `glued_section` at L and can, for which the two legs have to be shown to agree over A as maps to L and after can; and that the restrictions ι_B\*E, ι_C\*E have the data of a fibration, which the rule asks for; and that L, `lg` and the maps ι\*E → ι\*L of `GluedFamily.v` are the rule's glued object, leg and `end_l`, `end_r` at this instance, so that the inverses that the rule gives fill entries 23 to 30 of its context UA.
+The comparison j\*ι_B\*E → k\*ι_C\*E over A is invertible, with the comparison in the other direction as inverse (`rocq/Core/ComparisonInverse.v`). That is a datum of the rule.
+
+**The theorem is in Rocq** (2026-12-28, `rocq/Core/Universal.v`, `universal`, no axioms). The context is j : A → B, k : A → C, p : E → B ⊔_A C, the data of Fib(B ⊔_A C) for p, and any data of a fibration for ι_B\*E → B and ι_C\*E → C. The map can : L → E has an inverse s, with cells s ; can ≡ 1 and can ; s ≡ 1. L and can are `can_from` and `can` of `rocq/Core/Desc.v`, the ones for which (effective) is stated. How the parts go together:
+
+1. The restrictions of can to E_B and E_C are the projections e_B, e_C, and the two legs of L agree over A, also after can (`rocq/Core/LegsAgree.v`, `rocq/Core/LegsOfFamily.v`). So `glued_section` applies with F := L and m := can, and can has a section (`rocq/Core/SectionOfCan1.v`, `rocq/Core/SectionOfCan2.v`, `section_of_can`).
+2. The restrictions with the comparison over A are an instance of the arity of (effective) (`rocq/Core/RestrictionsGlued.v`, `gl_ok`). So the rule gives the inverses of E_B → ι_B\*L and E_C → ι_C\*L that step 1 of the shorter proof uses.
+3. Hence any section of can is its inverse (`rocq/Core/SectionInverse.v`, `inverse_here`).
+
+`Desc.v` writes the cells of a lift in the usual form of `rocq/Core/Structures.v`, and the files on equations derive them in another way. The two agree by (nat) (`rocq/Core/UsualForms.v`).
+
+*Left:* the data of a fibration for ι_B\*E and ι_C\*E is a hypothesis. It should follow from the data for E, by base change of fibrations.
 
 *Where the work is.* Steps 4 and 5 compare cells over A, so they need the cell that (lift) gives for a cell entry of a first structure and not only the ones for its maps. In `FamilyCases.v` there was no such entry.

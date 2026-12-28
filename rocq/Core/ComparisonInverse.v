@@ -15,7 +15,7 @@ Local Notation under := (FibData.under n_cell).
 Local Notation thn := (thn n_cell). Local Notation path := (path n_cell). Local Notation turn := (turn n_cell).
 Local Notation pre_ := (pre_ n_cell). Local Notation post_ := (post_ n_cell). Local Notation assoc := (assoc n_cell). Local Notation one_l := (one_l n_cell). Local Notation one_r := (one_r n_cell).
 From CaTTExp Require Import Core.BaseChangeArrow Core.PullLiftLoops Core.PointValues Core.GluedSections Core.PointLifts.
-From CaTTExp Require Core.LoopOverCover.
+From CaTTExp Require Core.LoopOverCover Core.UsualForms.
 From CaTTExp Require Import Core.PullUnit Core.PieceMaps Core.CanOverBase Core.RestrictedCan Core.PointIsLift Core.DoublePull.
 (* 0 U, 1 E_B, 2 E_C, 3 E, 4 S, 5 B, 6 C, 7 A, 8 V; 9 up, 10 e_B, 11 p, 12 p_B, 13 ι_B, 14 dn, 15 j, 16 k, 17 ι_C, 18 e_C, 19 p_C, 20 t : U → E_C, 21 up : V → E_C, 22 dn : V → A, 23 h : U → V; 24-32 the cells, 33 34 the conditions of the two lifts *)
 Definition qup := mpv 0 1 9. Definition qeB := mpv 1 3 10. Definition qp := mpv 3 4 11. Definition qpB := mpv 1 5 12. Definition qiB := mpv 5 4 13. Definition qdn := mpv 0 7 14. Definition qj := mpv 7 5 15. Definition qk := mpv 7 6 16. Definition qiC := mpv 6 4 17.
@@ -52,7 +52,7 @@ Definition qL := path qsU [pre_ qdn qcS]. Definition qR := path (post_ qH1 qp) [
 Lemma KB_ok : ok_ctx name T (ctx_of KBl). Proof. apply closed_sound. vmc. Qed.
 Lemma qpf_ok : ok_tm name T (ctx_of KBl) qpf (eqt_ qL qR). Proof. apply ctm_sound. vmc. Qed.
 (* over the context IC of Core/RestrictedCan.v *)
-Definition cqb := [iU; v 11; iEC; v 0; v 1; v 6; v 3; v 5; iV; v 16; v 12; v 2; v 13; v 9; v 17; v 7; v 8; v 4; tm ieC; tm ipC; tm itE; tm iur; tm idr; tm ih; v 14; gC 8; v 18; v 10; gV 8; pf ia1; pf ia1'; pf ia2; pf ia3; ls_ ibC isE; ls_ ibV ish].
+Definition cqb := [iU; v 11; iEC; v 0; v 1; v 6; v 3; v 5; iV; v 16; v 12; v 2; v 13; v 9; v 17; v 7; v 8; v 4; tm ieC; tm ipC; tm itE; tm iur; tm idr; tm ih; v 14; gC 8; v 18; v 10; gV 8; pf ia1; pf ia1'; pf ia2; pf ia3; UsualForms.lsd ibC isE; UsualForms.lsd ibV ish].
 Lemma cqb_ok : ok_sub name T IC (list_sub cqb) (ctx_of KBl). Proof. apply (args_known _ _ []); [vmc|exact tt]. Qed.
 Definition cqq (e : eq_ (K := name)) := LoopOverCover.esb e cqb.
 Lemma cq_ok : ok_tm name T IC (sub_ qpf cqb) (eqt_ (cqq qL) (cqq qR)). Proof. refine (put _ _ _ _ _ _ KB_ok cqb_ok qpf_ok _). vm_compute. reflexivity. Qed.

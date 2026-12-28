@@ -1365,6 +1365,40 @@ impl Checker {
                                                     eprintln!("KT: X3 lhs is XC(B⁵): {}", x3l == x5);
                                                     let xk1 = self.rt_xc(k1)?; let xk2 = self.rt_xc(k2)?;
                                                     fx3s = vec![("!X5".into(), x5), ("!FX3".into(), fx3), ("!kf0".into(), km5), ("!kg0".into(), kg5), ("!XK1".into(), xk1), ("!XK2".into(), xk2)];
+                                                    if std::env::var("K5SPLIT").is_ok() {
+                                                        // split k₆₈ along its KCOMPs: each node gets X3, each leaf its XC
+                                                        fx3s.retain(|x| x.0 != "!XK2");
+                                                        let mut stack = vec![k2]; let mut ni = 0;
+                                                        while let Some(k) = stack.pop() {
+                                                            let node: Option<(TmId, TmId)> = (|| -> Option<(TmId, TmId)> {
+                                                                let (ab, kk2) = self.etr_parts(k).ok()?;
+                                                                let (a0, mc) = self.etr_parts(ab).ok()?;
+                                                                if !self.abc_hname(a0).unwrap_or_default().contains("mvmv") && !self.pp(a0).starts_with("esym") { return None; }
+                                                                let Tm::Coh(_, ca) = self.st.tmd(mc).clone() else { return None };
+                                                                if ca.len() < 5 { return None; }
+                                                                let kk1 = ca[ca.len() - 5];
+                                                                self.eq_ends(kk1).ok()?;
+                                                                Some((kk1, kk2))
+                                                            })();
+                                                            match node {
+                                                                Some((a, b)) => {
+                                                                    match self.rt_x3(a, b) {
+                                                                        Ok(f) => {
+                                                                            let xa = self.rt_xc(a)?; let xb = self.rt_xc(b)?; let xk = self.rt_xc(k)?;
+                                                                            let (_, la, _) = self.eq_ends(a)?; let Tm::Coh(_, laa) = self.st.tmd(la).clone() else { return Err("K5 split".into()) };
+                                                                            eprintln!("KT: split node {}: {} | {}", ni, self.abc_tree(a, 0).chars().take(80).collect::<String>(), self.abc_tree(b, 0).chars().take(80).collect::<String>());
+                                                                            fx3s.push((format!("!XN{}", ni), xk)); fx3s.push((format!("!FXN{}", ni), f));
+                                                                            fx3s.push((format!("!kfN{}", ni), laa[laa.len() - 5])); fx3s.push((format!("!kgN{}", ni), laa[laa.len() - 2]));
+                                                                            let _ = (xa, xb);
+                                                                            ni += 1; stack.push(a); stack.push(b);
+                                                                        }
+                                                                        Err(e) => { eprintln!("KT: split X3 failed: {}", e.chars().take(300).collect::<String>()); let xk = self.rt_xc(k)?; fx3s.push((format!("!XL{}", ni), xk)); ni += 1; }
+                                                                    }
+                                                                }
+                                                                None => { let xk = self.rt_xc(k)?; eprintln!("KT: split leaf {} = {}", ni, self.abc_tree(k, 0).chars().take(100).collect::<String>()); fx3s.push((format!("!XL{}", ni), xk)); ni += 1; }
+                                                            }
+                                                        }
+                                                    }
                                                 }
                                                 for (nm, x) in &fx3s { ex.push((nm.as_str(), *x)); }
                                                 if std::env::var("K5OCC").is_ok() {

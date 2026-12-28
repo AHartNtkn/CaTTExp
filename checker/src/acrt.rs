@@ -7,6 +7,11 @@ use crate::check::{Checker, R};
 use crate::syntax::*;
 use std::collections::HashMap;
 
+pub(crate) enum RestCtx {
+    A(crate::acbca::IkaCtx),
+    G(crate::acbca::IkgCtx),
+}
+
 impl Checker {
     /// mf_head, keeping the generic context's names (for rt_inst)
     fn rt_head(&mut self, key: &str, build: &mut dyn FnMut(&mut Checker, &mut crate::grpd::Gen) -> R<TyId>) -> R<HeadId> {
@@ -78,6 +83,17 @@ impl Checker {
             args.push(*sol.get(&vids[i]).ok_or(format!("rt_inst: entry {} unsolved", names.get(i).cloned().unwrap_or_default()))?);
         }
         self.coh_at(h, args)
+    }
+
+    /// rt_inst with the head's first entries given by `pre` (an instance of a
+    /// head whose context is a prefix of h's), and more entries by name
+    fn rt_inst_prefix(&mut self, h: HeadId, pre: &[TmId], more: &[(&str, TmId)]) -> R<TmId> {
+        let hd = self.st.heads.get(h).clone();
+        let names = self.st.ctx_names.get(&hd.ctx).cloned().unwrap_or_default();
+        let mut known: Vec<(String, TmId)> = names.iter().take(pre.len()).cloned().zip(pre.iter().copied()).collect();
+        for &(n, t) in more { known.push((n.to_string(), t)); }
+        let k2: Vec<(&str, TmId)> = known.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        self.rt_inst(h, &k2)
     }
 
     /// generic 2-cells of hom(P, Q): objects P, Q and the arrow type P → Q
@@ -1146,56 +1162,75 @@ impl Checker {
         Ok(c)
     }
 
-    /// IKAC : IKA(REST) ≡ LC(S) ; IKA(REST2) ; (k⁻¹ ◃ S)⁻¹
+    /// the IKA-like head (IKA or IKG) at its generic context: (instance at REST, REST, F)
+    fn rt_restk(&mut self, kind: u8, gn: &mut crate::grpd::Gen, n: usize) -> R<(RestCtx, TmId, TmId)> {
+        if kind == 0 {
+            let v = self.abc_ika_ctx(gn, n)?;
+            let (r, f) = (v.rest, v.ff);
+            Ok((RestCtx::A(v), r, f))
+        } else {
+            let v = self.abc_ikg_ctx(gn, n)?;
+            let (r, f) = (v.rest, v.ff);
+            Ok((RestCtx::G(v), r, f))
+        }
+    }
+    fn rt_rest_inst(&mut self, v: &RestCtx, rest: TmId) -> R<TmId> {
+        match v { RestCtx::A(x) => self.abc_ika_inst(x, rest), RestCtx::G(x) => self.abc_ikg_inst(x, rest) }
+    }
+
+    /// IKAC : H(REST) ≡ LC(S) ; H(REST2) ; (X⁻¹ ◃ S)⁻¹, for H = IKA or IKG, whose
+    /// left end is p₁ ; (… ; (p₅ ; REST)) and right end X⁻¹ ; REST
     pub(crate) fn rt_ikac(&mut self, ika: TmId, s: TmId) -> R<TmId> {
+        let kind: u8 = if self.abc_hname(ika).map(|x| x.starts_with("abc_ikg")).unwrap_or(false) { 1 } else { 0 };
         let Tm::Coh(_, a) = self.st.tmd(ika).clone() else { return Err("IKAC: not IKA".into()) };
-        let n = a.len() - 17 + 0;
-        let n = n + (a.len() - 17).min(0);
-        let _ = n;
-        let nws = a.len() - 16;
-        let hd = self.rt_head(&format!("rt_ikac{}", nws), &mut |ck, gn| {
-            let v = ck.abc_ika_ctx(gn, nws)?;
-            let rt = ck.infer(v.rest)?;
+        let nws = a.len() - if kind == 0 { 16 } else { 20 };
+        let hd = self.rt_head(&format!("rt_ikac{}_{}", kind, nws), &mut |ck, gn| {
+            let (v, rest, _) = ck.rt_restk(kind, gn, nws)?;
+            let rt = ck.infer(rest)?;
             let r2 = gn.v(ck, "REST2", rt);
-            let st = ck.st.ty(Ty::Eqv(rt, v.rest, r2));
+            let st = ck.st.ty(Ty::Eqv(rt, rest, r2));
             let sv = gn.v(ck, "S", st);
-            let i1 = ck.abc_ika_inst(&v, v.rest)?;
-            let i2 = ck.abc_ika_inst(&v, r2)?;
-            let lc = ck.rt_lc(&v, sv)?;
-            let ks = ck.esym1(v.k)?;
-            let kc = ck.rt_etrcr(ks, sv)?;
+            let i1 = ck.rt_rest_inst(&v, rest)?;
+            let i2 = ck.rt_rest_inst(&v, r2)?;
+            let (_, l1, rr) = ck.eq_ends(i1)?;
+            let mut pre = vec![];
+            let mut t = l1;
+            for _ in 0..5 { let (x, y) = ck.etr_parts(t)?; pre.push(x); t = y; }
+            let mut lc = sv;
+            for &x in pre.iter().rev() { lc = ck.rt_etrcr(x, lc)?; }
+            let (xs, _) = ck.etr_parts(rr)?;
+            let kc = ck.rt_etrcr(xs, sv)?;
             let kcs = ck.mf_esym(kc)?;
             let r = ck.mf_chain(vec![lc, i2, kcs])?;
             ck.eqv_of(i1, r)
         })?;
-        let mut known: Vec<(&str, TmId)> = vec![("AK", a[a.len() - 3]), ("REST", a[a.len() - 1]), ("S", s)];
-        let _ = &mut known;
-        self.rt_inst(hd, &known)
+        self.rt_inst_prefix(hd, &a, &[("S", s)])
     }
 
-    /// IKAN : IKA(REST ; Y) ≡ A1 ; (IKA(REST) ; Y) ; A2 (A's: regroupings)
+    /// IKAN : H(REST ; Y) ≡ A1 ; (H(REST) ; Y) ; A2 (A's: regroupings)
     pub(crate) fn rt_ikan(&mut self, ika: TmId, y: TmId) -> R<TmId> {
+        let kind: u8 = if self.abc_hname(ika).map(|x| x.starts_with("abc_ikg")).unwrap_or(false) { 1 } else { 0 };
         let Tm::Coh(_, a) = self.st.tmd(ika).clone() else { return Err("IKAN: not IKA".into()) };
-        let nws = a.len() - 16;
-        let hd = self.rt_head(&format!("rt_ikan{}", nws), &mut |ck, gn| {
-            let v = ck.abc_ika_ctx(gn, nws)?;
-            let mt = { let (_, _, f) = ck.eq_ends(v.rest)?; ck.infer(f)? };
-            let (_, yy) = ck.abc_kv(gn, mt, v.ff, "Y");
-            let ry = ck.mf_etr(v.rest, yy)?;
-            let l = ck.abc_ika_inst(&v, ry)?;
-            let i1 = ck.abc_ika_inst(&v, v.rest)?;
+        let nws = a.len() - if kind == 0 { 16 } else { 20 };
+        let hd = self.rt_head(&format!("rt_ikan{}_{}", kind, nws), &mut |ck, gn| {
+            let (v, rest, ff) = ck.rt_restk(kind, gn, nws)?;
+            let mt = { let (_, _, f) = ck.eq_ends(rest)?; ck.infer(f)? };
+            let (_, yy) = ck.abc_kv(gn, mt, ff, "Y");
+            let ry = ck.mf_etr(rest, yy)?;
+            let l = ck.rt_rest_inst(&v, ry)?;
+            let i1 = ck.rt_rest_inst(&v, rest)?;
             let c = ck.rt_etrcl(i1, yy)?;
             let (_, l1, _) = ck.eq_ends(l)?;
             let (_, il, ir) = ck.eq_ends(i1)?;
             let ilr = ck.mf_etr(il, yy)?;
-            let a1 = ck.rt_cohq("rt_ikan_a1", nws, l1, ilr)?;
+            let a1 = ck.rt_cohq(&format!("rt_ikan_a1_{}", kind), nws, l1, ilr)?;
             let irr = ck.mf_etr(ir, yy)?;
             let (_, _, lr) = ck.eq_ends(l)?;
-            let a2 = ck.rt_cohq("rt_ikan_a2", nws, irr, lr)?;
+            let a2 = ck.rt_cohq(&format!("rt_ikan_a2_{}", kind), nws, irr, lr)?;
             let r = ck.mf_chain(vec![a1, c, a2])?;
             ck.eqv_of(l, r)
         })?;
-        self.rt_inst(hd, &[("AK", a[a.len() - 3]), ("REST", a[a.len() - 1]), ("kY", y)])
+        self.rt_inst_prefix(hd, &a, &[("kY", y)])
     }
 
     /// REG : a ; (b ; (x ; y)) ≡ (a ; (b ; x)) ; y, a regrouping coherence

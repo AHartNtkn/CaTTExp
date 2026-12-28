@@ -12,7 +12,8 @@
        (two entries) of the map W → S ×_X E that they give;
      - r : u → v (or u ≡ v) over ω, for u, v : S → X, is r followed by o_r. Here ω is a map of the total
        objects u ; El → v ; El over S. It is given by its map u ; El → E, and o_r says that the transport of
-       El along r is that map: one cell between maps to E, and its cell over X.
+       El along r is that map: one cell between maps to E, and its cell over X. For r : u ≡ v this map has to be
+       given by an equivalence u ; El ≡ v ; El ([by_cell]).
 
    So nearly every entry is an entry of Core/Structures.v, with E as a second carrier, and the component of a
    morphism at it is the one there. Three kinds of entry are different ([role]):
@@ -197,13 +198,19 @@ Definition over_by (x : nat) (P t om o w be : Tm K) : Tm K := let e := v (S x) i
   pf (path n_cell (post_ n_cell (eqn P e t om o) (mp e X p)) [eqn P X (comp P e om X p) w be]).
 (* o_r at the entries j + 1, j + 2, for j : u → w or u ≡ w between maps S → X: t ≡ om, and the cell of t over X is the one of om.
    om and its cell be : om ; p ≡ down ; w are given before r: with r in it, o_r could compare the ends after going around r, and
-   a first structure need not exist *)
+   a first structure need not exist.
+   For r : u ≡ w the transport is invertible, so om has to be an equivalence for which that is known: om = ω ; (w ; El → El) for a cell
+   ω : u ; El ≡ w ; El of objects ([by_cell]). With any map f in that place, a first structure would make f invertible *)
+Definition by_cell (x : nat) (S_ u w om : Tm K) : bool := let e := v (S x) in let X := v x in let p := v (2 + x) in
+  let P := pull n_st e X p S_ u in let Q := pull n_st e X p S_ w in match args_of om with
+  | [_; _; a; _; _] => eqt om (comp P Q (arrow_of n_cell star P Q (last (args_of a) (v 0))) e (p_up n_st e X p S_ w))
+  | _ => false end.
 Definition cell_over q (E : Ctx K) j : bool :=
   match lookup E j with
   | Some A => match cshape_of A with
     | Some (c_cells [(d, u, w)] S_ (var x)) => over_star q E x && match lookup E (1 + j), lookup E (2 + j) with
       | Some (eqv (arr star P e) t om), Some (eqv _ l b) => let be := last (args_of b) (v 0) in
-          eqt P (pull n_st (v (S x)) (v x) (v (2 + x)) S_ u) && eqt e (v (S x)) && eqt t (transport x d S_ u w (v j)) && negb (mentions j om) &&
+          eqt P (pull n_st (v (S x)) (v x) (v (2 + x)) S_ u) && eqt e (v (S x)) && eqt t (transport x d S_ u w (v j)) && negb (mentions j om) && (d || by_cell x S_ u w om) &&
           eqt l (transport_over x d S_ u w (v j)) && eqt b (over_by x P t om (v (1 + j)) (comp P S_ (p_down n_st (v (S x)) (v x) (v (2 + x)) S_ u) (v x) w) be) &&
           negb (mentions j be || mentions (1 + j) be)
       | _, _ => false end

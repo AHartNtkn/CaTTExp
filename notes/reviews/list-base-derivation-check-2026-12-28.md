@@ -42,4 +42,4 @@ So the morphisms are those of the unbased signature, and nothing changes. ✓ If
 ## Open items
 
 - The convention of §1 (middle cells in both directions): to write in `structures-over-the-sort.md` §1, "Design a universe of ω-categories". That thread also decides whether the list goes on the sheet.
-- The remark of §4: "Verify the repaired inner interchange proof", if it wants it.
+- The remark of §4: **answered** in `structures-over-the-sort-canonicity-check-2026-12-27.md` §5, *Consequences* ("Check canonicity of the closure rule").

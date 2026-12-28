@@ -1246,6 +1246,29 @@ impl Checker {
                             for (n, t) in [("kfA", kfid), ("kmA", kmid_out), ("kf0", cym), ("km0", cxm)] { let (_, l, _) = self.eq_ends(t)?; self.fold.insert(l, (n.into(), vec![])); }
                             nm.push(("CYM".into(), cym)); nm.push(("CXM".into(), cxm)); nm.push(("KF".into(), kfid)); nm.push(("KM".into(), kmid_out));
                         }
+                        {
+                            // XREL : K₀ ≡ KL ; (U ▹ (υ_x ; θ)) from LK_x, by GEN
+                            let (_, xsb) = self.etr_parts(bf0)?;
+                            let (x12b, _) = self.etr_parts(xsb)?;
+                            let (x1b, _) = self.etr_parts(x12b)?;
+                            let Tm::Coh(_, x1ba) = self.st.tmd(x1b).clone() else { return Err("x".into()) };
+                            let hq_ = self.esym_arg_pub(x1ba[6])?;
+                            let (mks, _) = self.etr_parts(hq_)?;
+                            let mk = self.esym_arg_pub(mks)?;
+                            let Tm::Coh(_, mka) = self.st.tmd(mk).clone() else { return Err("x".into()) };
+                            let cxm = mka[mka.len() - 2];
+                            let (_, _, k0r) = self.eq_ends(cxm)?;
+                            let (_, _, klr) = self.eq_ends(kmid_out)?;
+                            let ugt = self.infer(ups[g])?;
+                            let (_, _, gg) = self.arr_parts(ugt, "x")?;
+                            let ug2 = self.mf_wr(uh, gg)?;
+                            let rhs = self.mf_etr(klr, ug2)?;
+                            let tt = { let t = self.infer(lifts0)?; let (_, _, x) = self.arr_parts(t, "x")?; x };
+                            let (aa, bb) = { let t = self.infer(ups[xi])?; let (_, _, a) = self.arr_parts(t, "x")?; let t = self.infer(th)?; let (_, _, b) = self.arr_parts(t, "x")?; (a, b) };
+                            let ex0 = e0[xi - 1].unwrap();
+                            let atoms = [("W", w), ("T", tt), ("l1", lifts0), ("k0", k0), ("U", uh), ("A", aa), ("ux", ups[xi]), ("cx", sg1[xi]), ("exL", exl), ("ex0", ex0), ("LKx", lkx), ("B", bb), ("th", th)];
+                            match self.rt_gen_k(Some("xrel"), k0r, rhs, &atoms) { Ok(_) => eprintln!("KA: GEN XREL ok"), Err(e) => eprintln!("KA: GEN XREL failed: {}", e) }
+                        }
                         for (n, t) in nm.clone() { show(self, &n, t); }
                         show(self, "LKy", lk0); show(self, "LKx", lkx); show(self, "RW", rw);
                     }

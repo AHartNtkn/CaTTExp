@@ -1428,10 +1428,27 @@ impl Checker {
     /// variable end). The kernel checks the head; the result is its instance
     /// at the atoms, checked to have type l ≡ r. Heads are cached by shape.
     pub(crate) fn rt_gen(&mut self, l: TmId, r: TmId, atoms: &[(&str, TmId)]) -> R<TmId> {
+        self.rt_gen_k(None, l, r, atoms)
+    }
+
+    /// GEN with a key: the head is built at the first instance and later
+    /// instances are matched against it by the atoms' names, so an instance
+    /// whose atoms coincide (two objects equal) still uses the general head
+    pub(crate) fn rt_gen_k(&mut self, key: Option<&str>, l: TmId, r: TmId, atoms: &[(&str, TmId)]) -> R<TmId> {
+        if let Some(k) = key {
+            if let Some(&h) = self.cone_heads.get(&format!("rt_genk_{}", k)) {
+                let res = self.rt_inst(h, atoms)?;
+                let (_, l2, r2) = self.eq_ends(res)?;
+                if l2 != l || r2 != r { return Err(format!("GEN {}: instance has the wrong ends", k)); }
+                return Ok(res);
+            }
+        }
         let mut seed: HashMap<(TmId, u32), TmId> = HashMap::new();
         let mut avs: Vec<VarId> = vec![];
         let mut sub: HashMap<VarId, TmId> = HashMap::new();
         for &(nm, a) in atoms {
+            // an atom equal to an earlier one is the same variable
+            if seed.contains_key(&(a, 0)) { continue; }
             let at = self.infer(a).map_err(|e| format!("GEN: atom {}: {}", nm, e))?;
             let mut memo = seed.clone();
             let atab = self.st.map_ty(at, 0, &mut |_, _, _| None, &mut memo);
@@ -1475,14 +1492,16 @@ impl Checker {
         }
         let lty = self.st.subst_ty(ty, &map, &mut memo);
         let c = self.st.ctxs.intern(es.clone());
-        let key = format!("rt_gen_{}_{}", c, lty);
-        let hd = if let Some(&h) = self.cone_heads.get(&key) { h } else {
-            let h = self.mk_head(es, lty, &key);
+        let skey = format!("rt_gen_{}_{}", c, lty);
+        let hd = if let Some(&h) = self.cone_heads.get(&skey) { h } else {
+            let h = self.mk_head(es, lty, &skey);
             let names: Vec<String> = all.iter().map(|&v| self.st.vars[v as usize].name.clone()).collect();
             self.check_head(h).map_err(|e| format!("GEN head over {:?}: {}", names, e))?;
-            self.cone_heads.insert(key.clone(), h);
+            self.head_entry_names.insert(h, names);
+            self.cone_heads.insert(skey.clone(), h);
             h
         };
+        if let Some(k) = key { self.cone_heads.insert(format!("rt_genk_{}", k), hd); }
         let args: Vec<TmId> = all.iter().map(|&v| sub.get(&v).copied().unwrap_or_else(|| self.st.var(v))).collect();
         let res = self.coh_at(hd, args)?;
         let (_, l2, r2) = self.eq_ends(res)?;

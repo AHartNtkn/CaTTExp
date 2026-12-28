@@ -351,6 +351,99 @@ impl Checker {
         self.coh_at(h, args)
     }
 
+    /// Ak, (arrow)'s analogue of slice 0's Lk at j = 0 (I in the last
+    /// slot): for U := arr_uniq0(p, q, r; c, k₀, k₁, kᵢ) : [p, q, r] ≡ c,
+    /// etr((U ▹ x₀)⁻¹, κ₀[p, q, r]) ≡ k₀, by (unit) at the type of that ≡
+    /// with (unit-β) and L1z at the lift
+    pub(crate) fn arr_ak(&mut self, p: TmId, q: TmId, r: TmId, c: TmId, k0: TmId, k1: TmId, ki: TmId) -> R<TmId> {
+        let bi = self.interval()?;
+        let x0 = self.st.tm(Tm::Sg(SgK::Up(1), bi, vec![]));
+        let (ins, out, g, tp, tr) = self.arrow_parts(p, q, r)?;
+        if g as usize != ins.len() {
+            return Err("internal: Ak at the last slot only".into());
+        }
+        let u = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
+        let mut ins2 = ins.clone();
+        ins2.push(u);
+        let cty = self.st.multi(ins2, out);
+        let f = vec![p, q, r];
+        let lift = self.acs_sg(SgK::ArrL, f.clone())?;
+        let kl0 = self.acs_sg(SgK::ArrK0, f.clone())?;
+        let kl1 = self.acs_sg(SgK::ArrK1, f.clone())?;
+        let kli = self.acs_sg(SgK::ArrKi, f.clone())?;
+        let m0 = Marks::default();
+        // the family's variables (d, d₀, d₁, dᵢ)
+        let mk = |ck: &mut Checker| -> R<(Vec<VarId>, Vec<TmId>)> {
+            let dv = ck.st.fresh_var("d", cty, m0);
+            let d = ck.st.var(dv);
+            let c0 = ck.arrow_end(bi, d, g, 1)?;
+            let c1 = ck.arrow_end(bi, d, g, 2)?;
+            let t0 = ck.st.ty(Ty::Eqv(tp, c0, p));
+            let t1 = ck.st.ty(Ty::Eqv(tp, c1, q));
+            let d0v = ck.st.fresh_var("d0", t0, m0);
+            let d1v = ck.st.fresh_var("d1", t1, m0);
+            let (d0, d1) = (ck.st.var(d0v), ck.st.var(d1v));
+            let (_, _, ti) = ck.arrow_cells_ty(bi, d, g, p, q, r, tp, tr, d0, d1)?;
+            let div = ck.st.fresh_var("di", ti, m0);
+            let di = ck.st.var(div);
+            Ok((vec![dv, d0v, d1v, div], vec![d, d0, d1, di]))
+        };
+        // C₀ := lift ≡ d, as in arr_uniq0
+        let (v0, t0v) = mk(self)?;
+        let body0 = self.st.ty(Ty::Eqv(cty, lift, t0v[0]));
+        let cc = self.st.close_ty(body0, &v0);
+        let pc = self.refl_any(lift)?;
+        // C′ := etr((U(d…) ▹ x₀)⁻¹, κ₀(lift)) ≡ d₀
+        let (v1, t1v) = mk(self)?;
+        let ud = self.acs_sg(SgK::ArrU(cc), [f.clone(), t1v.clone(), vec![pc]].concat())?;
+        let w = self.acs_wz(ud, &ins, x0)?;
+        let ws = self.esym1(w)?;
+        let lhs = self.etr_any(ws, kl0)?;
+        let lt = self.infer(lhs)?;
+        let body1 = self.st.ty(Ty::Eqv(lt, lhs, t1v[1]));
+        let c1 = self.st.close_ty(body1, &v1);
+        // at the lift: U(lift…) ≡ refl by (unit-β)
+        let ul = self.acs_sg(SgK::ArrU(cc), [f.clone(), vec![lift, kl0, kl1, kli, pc]].concat())?;
+        let ub = self.acs_sg(SgK::ArrUB(cc), [f.clone(), vec![pc]].concat())?;
+        let base = self.acs_l1z(&ins, x0, kl0, ul, ub)?;
+        self.acs_sg(SgK::ArrU(c1), [f, vec![c, k0, k1, ki, base]].concat())
+    }
+
+    /// L1z : etr((X ▹ z)⁻¹, k) ≡ k from u : X ≡ refl(s), k : s(1⃗, z) ≡ f
+    fn acs_l1z(&mut self, ws: &[TmId], z: TmId, k: TmId, x: TmId, u: TmId) -> R<TmId> {
+        let n = ws.len();
+        let h = self.mf_head(&format!("acs_l1z{}", n), &mut |ck, g| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(g, n, "W");
+            let kk = g.v(ck, "K", st);
+            let c = g.v(ck, "C", st);
+            let mtk = ck.st.multi([ws.clone(), vec![kk]].concat(), c);
+            let s = g.v(ck, "s", mtk);
+            let pk = ck.st.multi(vec![], kk);
+            let z = g.v(ck, "z", pk);
+            let mt = ck.st.multi(ws.clone(), c);
+            let f = g.v(ck, "f", mt);
+            let sz = ck.plug(s, &ws, &[z])?;
+            let kt = ck.st.ty(Ty::Eqv(mt, sz, f));
+            let k = g.v(ck, "k", kt);
+            let xt = ck.st.ty(Ty::Eqv(mtk, s, s));
+            let x = g.v(ck, "X", xt);
+            let rs = ck.refl_any(s)?;
+            let ut = ck.st.ty(Ty::Eqv(xt, x, rs));
+            g.v(ck, "u", ut);
+            let w = ck.acs_wz(x, &ws, z)?;
+            let wsy = ck.esym1(w)?;
+            let l = ck.etr_any(wsy, k)?;
+            Ok(ck.st.ty(Ty::Eqv(kt, l, k)))
+        })?;
+        let (mtk, s, _) = self.eq_ends(x)?;
+        let (ins, c) = self.io(mtk)?;
+        let (_, _, f) = self.eq_ends(k)?;
+        let mut args = ws.to_vec();
+        args.extend([ins[n], c, s, z, f, k, x, u]);
+        self.coh_at(h, args)
+    }
+
     /// σ_f and its ends' identifications (module comment)
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn ac_sigma(&mut self, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId) -> R<AcSigma> {
@@ -422,6 +515,9 @@ impl Checker {
             let h23 = self.etr_any(h2, h3)?;
             let kzi = self.etr_any(h1, h23)?;
             ends.push(self.arr_uniq0(f, g, mm, cz, kz0, kz1, kzi)?);
+            if std::env::var("KPROBE_AK").is_ok() && ends.len() == 1 {
+                return Ok(AcSigma { sigma, ky: self.arr_ak(f, g, mm, cz, kz0, kz1, kzi)?, kx: sigma, cell: sigma });
+            }
         }
         // [θ c_x, θ c′_x, m_x ▹ θ] ≡ θ ∘ [c_x, c′_x, m_x]
         let (_, cx, cx2) = self.cell_of(mx)?;

@@ -119,6 +119,30 @@ Proof.
   intuition.
 Qed.
 
+(* Relabelling respects composites and identities of maps of names, so a renaming
+   with an inverse can be undone. *)
+Theorem relabel_comp {A B C : Type} (f : A -> B) (g : B -> C) :
+  let h := fun x => g (f x) in
+  (forall X, relabel_ty g (relabel_ty f X) = relabel_ty h X) /\
+  (forall X, relabel_tm g (relabel_tm f X) = relabel_tm h X) /\
+  (forall X, relabel_ctx g (relabel_ctx f X) = relabel_ctx h X) /\
+  (forall X, relabel_sub g (relabel_sub f X) = relabel_sub h X) /\
+  (forall X, relabel_data g (relabel_data f X) = relabel_data h X).
+Proof.
+  apply syntax_data_ind; intros;
+    cbn [relabel_ty relabel_tm relabel_ctx relabel_sub relabel_data]; f_equal; auto.
+Qed.
+Theorem relabel_id {A : Type} (f : A -> A) (fixes : forall x, f x = x) :
+  (forall X, relabel_ty f X = X) /\ (forall X, relabel_tm f X = X) /\
+  (forall X, relabel_ctx f X = X) /\ (forall X, relabel_sub f X = X) /\
+  (forall X, relabel_data f X = X).
+Proof.
+  apply syntax_data_ind; intros;
+    cbn [relabel_ty relabel_tm relabel_ctx relabel_sub relabel_data]; try rewrite fixes; f_equal; auto.
+Qed.
+
 Print Assumptions relabel_substitution.
 Print Assumptions relabel_eqb.
 Print Assumptions plain_relabel.
+Print Assumptions relabel_comp.
+Print Assumptions relabel_id.

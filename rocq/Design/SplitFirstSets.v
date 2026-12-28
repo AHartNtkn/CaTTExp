@@ -1,8 +1,16 @@
-(* The split construction for mixed first declarations, in sets (notes/reviews/universe-formalization-audit-2026-12-27.md
-   §5). Sorts are of two kinds: parts of a fixed type R of grades (proofs in SProp, so any two are
-   equal by conversion), and witnesses over a type S of grades. An operation has any types of positions for its inputs
-   of the two kinds. Theorems: (M, A(M)) maps to every simultaneous algebra, uniquely on witnesses,
-   and M is the least part closed at every probe. Nothing here is about the kernel's syntax. *)
+(* The split construction for mixed first declarations, in sets
+   (notes/reviews/universe-formalization-audit-2026-12-27.md §5). Sorts are of two
+   kinds: parts of a fixed type R of grades (proofs in SProp, so any two are equal by
+   conversion), and witnesses over a type S of grades. An operation has any types of
+   positions for its inputs of the two kinds.
+
+   Proved: (M, A(M)) maps to every simultaneous algebra, uniquely on witnesses; M is
+   closed under its operations; and M is the least part closed at every probe.
+
+   Not covered: a signature has operations only, so no equations or cells between
+   witnesses. (M, A(M)) is not shown to be an [algebra]: [act_ext] for it says that
+   [node] respects pointwise equality of its arguments, which needs function
+   extensionality. Nothing here is about the kernel's syntax. *)
 Record signature (R S : Type) := {
   op : Type;                    (* operations that end in a witness sort *)
   op_part : op -> Type;  op_part_at : forall o, op_part o -> R;
@@ -38,10 +46,6 @@ Inductive M : R -> SProp :=
 | gen (T : R -> SProp) (inside : forall r, T r -> M r) o :
     (forall p, T (rel_part_at E o p)) -> (forall p, A T (rel_wit_at E o p)) -> M (rel_out E o).
 
-(* Witness trees whose node functions are compared pointwise *)
-Inductive same {T} : forall s, A T s -> A T s -> Prop :=
-| same_node o a u v : (forall p, same _ (u p) (v p)) -> same _ (node o a u) (node o a v).
-
 Section Into.
 Context (Z : algebra).
 
@@ -53,7 +57,7 @@ Fixpoint into {r} (m : M r) : part Z r :=
     closed Z o (fun p => into (inside _ (a p))) (fun p => eval (fun r t => into (inside r t)) (u p)) end.
 End Into.
 
-(* (M, A(M)) is a model: use the probe T = M *)
+(* M is closed under its operations: use the probe T = M *)
 Definition M_closed o (a : forall p, M (rel_part_at E o p)) (u : forall p, A M (rel_wit_at E o p)) : M (rel_out E o) :=
   gen M (fun _ m => m) o a u.
 

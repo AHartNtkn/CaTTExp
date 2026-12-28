@@ -410,7 +410,7 @@ Lemma map_data_ok first q E0 D : data_ok structure rule (same_head eq_name) (Ker
   data_ok structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q (map_ctx m E0) (map_ctx m D) = true.
 Proof.
   unfold data_ok. rewrite !map_len, !andb_true_iff, !forallb_forall. intros [p [ev [sg h]]]. split; [exact p|split; [exact ev|split]].
-  - exact (map_signature structure rule (same_head eq_name) (Kernel.multimap (N := N)) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) k_st_image k_mm_image first q E0 sg).
+  - exact (map_unbased structure rule (same_head eq_name) (Kernel.multimap (N := N)) (same_head_refl eq_name eq_refl_) (same_head_sound eq_name eq_sound) m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) k_st_image k_mm_image first q E0 sg).
   - intros k ink. rewrite <- map_app_ctx. apply map_datum_at, h, ink.
 Qed.
 
@@ -515,8 +515,8 @@ Proof.
   rewrite mix_is, (separate_itself KT defs (structure b) ix mix r apart found). cbn [put_tm]. rewrite map_sub_len, length, Nat.eqb_refl.
   cbn [andb tm_in]. rewrite ids_in by lia. cbn [subst_tm]. rewrite <- length, <- (map_sub_len m s). now rewrite compose_ids.
 Qed.
-Lemma sig0 : signature structure (same_head eq_name) (Kernel.multimap (N := N)) first q E0 = true.
-Proof. unfold data_ok in ok. now rewrite !andb_true_iff in ok. Qed.
+Lemma sig0 : signature structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q E0 = true.
+Proof. apply unbased_signature. unfold data_ok in ok. now rewrite !andb_true_iff in ok. Qed.
 Lemma q_le : q <= len E0.
 Proof. pose proof sig0 as h. unfold signature in h. apply andb_true_iff in h as [h _]. now apply Nat.leb_le. Qed.
 Lemma m_form k s : sort_entry q E0 k = true -> sub_len s = q ->
@@ -593,7 +593,7 @@ Proof.
   intros sc found. rewrite mix_is. pose proof found as found0.
   unfold ix in found. cbn [kernel_rows] in found. unfold grpd_rows in found. cbn [s_first s_q s_i s_kind] in found. rewrite ok in found. fold E in found. fold ix in found.
   destruct (lookup E0 i) as [A|] eqn:lk; [|discriminate]. destruct (op_entry q E0 i) eqn:oe; [|discriminate]. injection found as <-.
-  pose proof (signature_any structure (same_head eq_name) (Kernel.multimap (N := N)) _ _ _ sig0) as sg. pose proof (ctx_in_app E0 D sc) as sc0.
+  pose proof (signature_any structure rule (same_head eq_name) (Kernel.multimap (N := N)) _ _ _ sig0) as sg. pose proof (ctx_in_app E0 D sc) as sc0.
   assert (entry_guard structure (same_head eq_name) (Kernel.multimap (N := N)) q E0 i A) as g.
   { unfold op_entry in oe. rewrite lk in oe. apply andb_true_iff in oe as [qi ns]. apply Nat.leb_le in qi.
     repeat split; auto. intros ->. discriminate ns. }
@@ -654,7 +654,7 @@ Proof.
 Qed.
 Lemma m_ucx : ctx_in E = true -> map_ctx m (ucx_d structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q ix E (len E0)) = ucx_d structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q mix mE (len E0).
 Proof.
-  intros sc. pose proof (signature_any structure (same_head eq_name) (Kernel.multimap (N := N)) _ _ _ sig0) as sg. pose proof (ctx_in_app E0 D sc) as sc0. pose proof m_gen_sub as gs.
+  intros sc. pose proof (signature_any structure rule (same_head eq_name) (Kernel.multimap (N := N)) _ _ _ sig0) as sg. pose proof (ctx_in_app E0 D sc) as sc0. pose proof m_gen_sub as gs.
   pose proof no_carrier0 as nc0. pose proof no_carrier_m as ncm. pose proof lenE as le. pose proof (ctx_in_m E0 sc0) as scm.
   unfold ucx_d. rewrite (m_fold_ctx _ (fun k => match lookup mE k with
     | Some star => if first then arr star (at_head structure s_form first q k mix (ids q)) (var k) else arr star (var k) (at_head structure s_form first q k mix (ids q))

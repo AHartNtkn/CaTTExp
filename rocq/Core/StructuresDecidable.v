@@ -6,7 +6,7 @@
    their rank counts the highest rank in E, the length of E and its dimension
    ([st_weight]). With a base, or with data at the carriers, the rows read a longer
    signature that they compute from the index; its height is bounded by the same count
-   ([based_low], [data_fits]). The heads at one signature are ordered by [st_position]: the
+   ([data_fits]). The heads at one signature are ordered by [st_position]: the
    carriers, the operations and cells in their order, the lifts, the cells of the lifts in
    their order, (unit), (unit-β).
 
@@ -217,46 +217,60 @@ Proof.
   { unfold ectx. rewrite cx_len, !length_app, pairs_len. cbn [length]. lia. }
   rewrite ln at 2. eapply Nat.le_trans; [apply (ind_step _ _ _ _ _ _ _ (b + 2 * k))|]; try assumption; try lia; try (apply Nat.le_0_l); eauto using tame_more with arith.
 Qed.
-Lemma wtys_tame dirs k : tame 0 (wtys (K := K) dirs k) /\ dim (wtys (K := K) dirs k) = S k.
+Lemma wtys_tame sd dirs k : tame 0 (wtys (K := K) sd dirs k) /\ dim (wtys (K := K) sd dirs k) = S k.
 Proof.
-  induction k as [|k [[a b] d]]; [split; [split; [apply le_n|reflexivity]|reflexivity]|]. cbn [wtys]. unfold tame. rewrite rel_h. split; [split; [hts; lia|]|]; destruct (nth k dirs true); cbn [rel low_gaps dim]; auto; now rewrite b.
+  induction k as [|k [[a b] d]]; [destruct sd; (split; [split; [apply le_n|reflexivity]|reflexivity])|]. cbn [wtys]. unfold tame. rewrite rel_h. split; [split; [hts; lia|]|]; destruct (nth k dirs true); cbn [rel low_gaps dim]; auto; now rewrite b.
 Qed.
-Lemma wtys_firstn (dirs : list bool) m k : k <= m -> wtys (K := K) (firstn m dirs) k = wtys dirs k.
+Lemma wtys_firstn sd (dirs : list bool) m k : k <= m -> wtys (K := K) sd (firstn m dirs) k = wtys sd dirs k.
 Proof.
   induction k as [|k IH]; intros l; [reflexivity|]. cbn [wtys]. rewrite IH by lia. f_equal. rewrite nth_firstn. destruct (Nat.ltb_spec k m); [reflexivity|lia].
 Qed.
-Lemma wctx_tame dirs : cx_ (wctx dirs) = 0 /\ calm_ctx bonus cap weight (wctx dirs) /\ dims (wctx (K := K) dirs) <= S (length dirs) /\ len (wctx (K := K) dirs) = 5 + 2 * length dirs.
+Lemma wctx_tame sd dirs : cx_ (wctx sd dirs) = 0 /\ calm_ctx bonus cap weight (wctx sd dirs) /\ dims (wctx (K := K) sd dirs) <= S (length dirs) /\ len (wctx (K := K) sd dirs) = 5 + 2 * length dirs.
 Proof.
   unfold wctx. set (L := _ ++ _). assert (all : Forall (fun A => tame 0 A /\ dim A <= S (length dirs)) L).
-  { unfold L. apply Forall_app. split; [repeat (apply Forall_cons; [split; [split; [exact (le_n 0)|reflexivity]|cbn [obs2 dim]; lia]|]); apply Forall_nil|]. apply Forall_app. split.
-    - apply in_pairs. intros j l. destruct (wtys_tame dirs j) as [a e]. split; [exact a|lia].
-    - destruct (wtys_tame dirs (length dirs)) as [a e]. constructor; [split; [exact a|lia]|constructor]. }
+  { unfold L. apply Forall_app. split; [destruct sd; cbn [wpre]; repeat (apply Forall_cons; [split; [split; [exact (le_n 0)|reflexivity]|cbn [obs2 dim]; lia]|]); apply Forall_nil|]. apply Forall_app. split.
+    - apply in_pairs. intros j l. destruct (wtys_tame sd dirs j) as [a e]. split; [exact a|lia].
+    - destruct (wtys_tame sd dirs (length dirs)) as [a e]. constructor; [split; [exact a|lia]|constructor]. }
   destruct (tame_cx 0 L) as [a b]; [revert all; apply Forall_impl; now intros ? []|]. split; [lia|]. split; [exact b|]. split; [apply cx_dims; revert all; apply Forall_impl; now intros ? []|].
-  rewrite cx_len. unfold L. rewrite !length_app, pairs_len. cbn [length]. lia.
+  rewrite cx_len. unfold L. rewrite !length_app, pairs_len. destruct sd; cbn [wpre length]; lia.
 Qed.
-Lemma wlvl_low dirs k : k <= length dirs -> let '(R, W) := wlvl cell dirs k in
+Lemma wcoh_low sd dirs R t n : ty R <= n -> tm t <= n -> tm (wcoh sd dirs R t) <= n.
+Proof.
+  intros r h. assert (us : below n (map (@var K) (seq 4 (2 * length dirs)))) by apply below_vars.
+  assert (pl : su (wplace (K := K) (length dirs)) <= 0) by (unfold wplace; apply sb_low, below_app; [repeat constructor|apply below_vars]).
+  unfold wcoh. destruct sd; rewrite coh_h.
+  - rewrite (proj1 (wctx_tame _ _)). apply Nat.max_lub; [lia|]. apply Nat.max_lub; [exact r|]. apply sb_low, below_app; [repeat constructor; hts; lia|]. apply below_app; [exact us|now repeat constructor].
+  - apply Nat.max_lub; [|apply Nat.max_lub; [apply subst_ty_low; [exact r|lia]|]].
+    + assert (e : forall j, ty (subst_ty (wtys (K := K) false dirs j) (wplace (length dirs))) <= 0) by (intros j; apply subst_ty_low; [exact (proj1 (proj1 (wtys_tame false dirs j)))|exact pl]).
+      enough (z : cx_ (wpaste (K := K) dirs) <= 0) by lia. apply cx_low. apply Forall_app; split; [repeat constructor|].
+      apply Forall_app; split; [apply in_pairs; intros j _; apply e|constructor; [apply e|repeat constructor]].
+    + apply sb_low, below_app; [repeat constructor; hts; lia|]. apply below_app; [exact us|]. constructor; [exact h|]. repeat constructor; hts; lia.
+Qed.
+Lemma wlvl_low sd dirs k : k <= length dirs -> let '(R, W) := wlvl cell sd dirs k in
   tame (cap + 3 + 2 * k) R /\ dim R = S k /\ (forall t, tm (W t) <= Nat.max (cap + 3 + 2 * k) (tm t)).
 Proof.
   induction k as [|k IH]; intros l; cbn [wlvl].
-  - split; [split; [apply Nat.le_0_l|reflexivity]|]. split; [reflexivity|]. intros t. apply comp_low; hts; lia.
-  - specialize (IH ltac:(lia)). destruct (wlvl cell dirs k) as [R W]. destruct IH as (tR & eR & wW).
+  - destruct sd; (split; [split; [apply Nat.le_0_l|reflexivity]|]; split; [reflexivity|]; intros t; apply comp_low; hts; lia).
+  - specialize (IH ltac:(lia)). destruct (wlvl cell sd dirs k) as [R W]. destruct IH as (tR & eR & wW).
     pose proof (wW (var (4 + 2 * k))) as wu. pose proof (wW (var (5 + 2 * k))) as wv. rewrite var_h in wu, wv. pose proof tR as [hR gR].
     destruct (nth k dirs true).
-    + split; [split; [hts; lia|exact gR]|]. split; [cbn [dim]; lia|]. intros t. rewrite coh_h, arr_h, (proj1 (wctx_tame _)). apply Nat.max_lub; [lia|]. apply Nat.max_lub; [lia|].
-      apply sb_low, below_app; [repeat constructor; hts; lia|]. apply below_app; [apply below_vars|]. repeat constructor. lia.
+    + split; [split; [hts; lia|exact gR]|]. split; [cbn [dim]; lia|]. intros t. apply wcoh_low; [rewrite arr_h; lia|lia].
     + split; [split; [hts; lia|exact gR]|]. split; [cbn [dim]; lia|]. intros t.
-      destruct (wctx_tame (firstn k dirs)) as (c1 & c2 & c3 & c4). rewrite length_firstn, Nat.min_l in c3, c4 by lia. destruct (wtys_tame dirs k) as [tT dT].
+      destruct (wctx_tame sd (firstn k dirs)) as (c1 & c2 & c3 & c4). rewrite length_firstn, Nat.min_l in c3, c4 by lia. destruct (wtys_tame sd dirs k) as [tT dT].
       rewrite <- c4 at 2. eapply Nat.le_trans; [apply (ind_step _ _ _ _ _ _ _ (cap + 3 + 2 * k))|]; try assumption; try lia; try (apply Nat.le_0_l).
       apply (tame_more 0); [lia|exact tT].
 Qed.
 Lemma pairs_low n (uvs : list (Tm K * Tm K)) : Forall (fun '(u, v) => tm u <= n /\ tm v <= n) uvs -> below n (flat_map (fun '(u, v) => [u; v]) uvs).
 Proof. intros a. apply Forall_flat_map. revert a. apply Forall_impl. intros [u v] []. repeat constructor; assumption. Qed.
+Lemma whisk_at_low sd dirs args uvs c n : cap + 3 + 2 * length dirs <= n -> below n args -> Forall (fun '(u, v) => tm u <= n /\ tm v <= n) uvs -> tm c <= n ->
+  tm (whisk_at cell sd dirs args uvs c) <= n.
+Proof.
+  intros big. intros. unfold whisk_at. pose proof (wlvl_low sd dirs (length dirs) (le_n _)) as l. destruct (wlvl cell sd dirs (length dirs)) as [R W]. destruct l as (_ & _ & l). cbn [snd].
+  apply subst_tm_low; [specialize (l (var (4 + 2 * length dirs))); rewrite var_h in l; lia|]. apply sb_low, below_app; [assumption|]. apply below_app; [now apply pairs_low|now repeat constructor].
+Qed.
 Lemma whiskN_low dirs w x h y uvs c n : cap + 3 + 2 * length dirs <= n -> tm w <= n -> tm x <= n -> tm h <= n -> tm y <= n -> Forall (fun '(u, v) => tm u <= n /\ tm v <= n) uvs -> tm c <= n ->
   tm (whiskN cell dirs w x h y uvs c) <= n.
-Proof.
-  intros big. intros. unfold whiskN. pose proof (wlvl_low dirs (length dirs) (le_n _)) as l. destruct (wlvl cell dirs (length dirs)) as [R W]. destruct l as (_ & _ & l). cbn [snd].
-  apply subst_tm_low; [specialize (l (var (4 + 2 * length dirs))); rewrite var_h in l; lia|]. apply sb_low, below_app; [repeat constructor; assumption|]. apply below_app; [now apply pairs_low|now repeat constructor].
-Qed.
+Proof. intros. unfold whiskN. apply whisk_at_low; auto. Qed.
 
 (* Whiskering at a list source *)
 Lemma psub_at_low i m cur sa Z f g n : 2 <= n -> below n cur -> below n sa -> tm Z <= n -> tm f <= n -> tm g <= n -> tm (psub_at mm i m cur sa Z f g) <= n.
@@ -597,23 +611,6 @@ Qed.
 Lemma rows_need E ps Ar R : (forall T : table K, ok_all K T (given {| premises := is_ctx E :: ps; arity := Ar; result := R |}) -> ctx_in E = true).
 Proof. intros T all. inversion all as [|? ? _ more]; subst. inversion more as [|? ? here _]; subst. inversion here; subst. now apply (ctx_scope K T). Qed.
 
-(* A first signature with a base, and its entries of ! *)
-Lemma based_low q E t H dm : cx_ E <= H -> su t <= H -> dims E <= dm -> ctx_in E = true ->
-  cx_ (based st cell same mm q E t) <= 2 + bound H dm (len E) /\ dims (based st cell same mm q E t) <= S dm /\ len (based st cell same mm q E t) <= 2 * len E.
-Proof.
-  intros a b c d. unfold based.
-  assert (e : forall j, In j (seq q (len E - q)) -> ty (bang_entry st cell same mm q E t j) <= 2 + bound H dm (len E) /\ dim (bang_entry st cell same mm q E t j) <= S dm).
-  { intros j i. apply in_seq in i. unfold bang_entry. destruct (lookup E j) as [A|] eqn:l; [|split; apply Nat.le_0_l].
-    assert (go : ty (comp_ty st cell same mm q E j A (ids (len E)) t (bang q E) (bang q E)) <= 2 + bound H dm (len E) /\ dim (comp_ty st cell same mm q E j A (ids (len E)) t (bang q E) (bang q E)) <= S dm).
-    { destruct (comp_ty_low q E H dm a c d j A (ids (len E)) t (bang q E) (bang q E) (2 + bound H dm (len E))) as [x y]; auto; try (intros; apply Nat.le_0_l); try (unfold bound; lia); [rewrite ids_h; lia|].
-      split; [exact x|]. pose proof (lookup_h_ty E j A l). lia. }
-    destruct A; [|exact go..]. split; [|cbn [dim]; lia]. rewrite arr_h, star_h, var_h. pose proof (lookup_h t H b j). unfold bound. lia. }
-  split; [|split].
-  - apply ctx_steps; [unfold bound; lia|]. intros; now apply e.
-  - apply dims_steps; [lia|]. intros; now apply e.
-  - enough (z : forall l (G : Ctx K) (f : nat -> Ty K), len (fold_left (fun G j => extend G (f j)) l G) = len G + length l) by (rewrite z, length_seq; lia).
-    induction l as [|x l IH]; intros G f; cbn [fold_left length]; [lia|]. rewrite IH. cbn [len]. lia.
-Qed.
 Lemma steps_closed (f : nat -> Ty K) l : forall G : Ctx K, ctx_in (fold_left (fun G j => extend G (f j)) l G) = true -> ctx_in G = true.
 Proof. induction l as [|x l IH]; intros G; [auto|]. cbn [fold_left]. intros h. apply IH in h. cbn [ctx_in] in h. now parts. Qed.
 
@@ -630,10 +627,8 @@ Qed.
 Lemma sig_low first q D l d E : structure_sig st cell same mm first q (d_ctx D l d) = Some E -> ctx_in E = true ->
   2 + bound (cx_ E) (dims E) (len E) <= top (d_ctx D l d) /\ len E <= 2 * spread (d_ctx D l d).
 Proof.
-  unfold structure_sig. destruct l; [|discriminate]. destruct d as [| | | |t [| | | |]]; try discriminate.
-  - destruct (signature _ _ _ _ _ _); [|discriminate]. intros [= <-] _. unfold top, bound. cbn [spread tallest]. hts. lia.
-  - destruct (_ && _); [|discriminate]. intros [= <-] c. assert (c0 : ctx_in D = true) by (exact (steps_closed _ _ _ c)).
-    destruct (based_low q D t (Nat.max (cx_ D) (su t)) (dims D)) as (x & y & z); try lia; [exact c0|]. unfold top, bound in *. cbn [spread tallest]. hts. lia.
+  unfold structure_sig. destruct l; [|discriminate]. destruct d; try discriminate.
+  destruct (signature _ _ _ _ _ _); [|discriminate]. intros [= <-] _. unfold top, bound. cbn [spread tallest]. hts. lia.
 Qed.
 Section One.
 Context (first : bool) (q : nat) (D : Ctx K) (l0 : labels) (d : Data K) (E : Ctx K).
@@ -698,8 +693,6 @@ Proof.
   intros m a b' c d. destruct (high_is bonus cap weight) as (h1 & _ & h3 & _). unfold falls_at. rewrite h1, h3. cbn [arity result premises]. repeat split; try lia.
   constructor; [cbn [high_premise]; rewrite h3; lia|]. revert d. apply Forall_impl. intros. lia.
 Qed.
-Lemma unit_parts_h d : let '(b, r) := unit_parts d in da b <= da d /\ spread b <= spread d /\ tallest b <= tallest d /\ da r <= da d.
-Proof. destruct d; cbn [unit_parts]; cbn [spread tallest]; hts; lia. Qed.
 Section Units.
 Context (first : bool) (q : nat) (D : Ctx K) (l0 : labels) (d rest rest' : Data K) (E : Ctx K) (n0 : nat).
 Hypothesis closed : ctx_in E = true.
@@ -774,16 +767,16 @@ Proof.
     unfold op_entry in op. apply andb_true_iff in op as [qi _]. apply Nat.leb_le in qi.
     destruct ix as [|D l0 d| | |]; try discriminate. apply (simple D l0 d E _ _ (3 + 2 * spread (d_ctx D l0 d) + i) eq_refl eq_refl eq_refl (le_n _)). intros c s1 s2. split; [unfold bound in s1; lia|].
     pose proof (lift_cell_low first q D l0 d E s1 s2 E i A (len E) c s1 qi l (len E)) as x. cbv zeta in x. destruct x as [x y]. destruct first; lia.
-  - destruct ix as [|E0 [|] rest| | |]; try discriminate. pose proof (unit_parts_h rest) as u. destruct (unit_parts rest) as [base rest']. cbv beta iota zeta.
-    destruct (structure_sig st cell same mm first q (d_ctx E0 [] base)) as [E|] eqn:sg; [|discriminate]. destruct (framed q E rest') as [[[[G g] prem] C]|] eqn:f; [|discriminate]. destruct (Nat.eqb_spec i 0) as [->|]; [|discriminate]. intros found all. cbv beta iota zeta in found. injection found as <-.
-    apply rows_need in all as c. destruct (sig_low _ _ _ _ _ _ sg c) as [s1 s2]. exact (units_fall first q E0 [] base rest rest' E (len E) c s1 s2 (le_n _) ltac:(unfold top; cbn [spread tallest]; hts; lia) false G g prem C f).
+  - destruct ix as [|E0 [|] rest| | |]; try discriminate. cbv beta iota zeta.
+    destruct (structure_sig st cell same mm first q (d_ctx E0 [] d_nil)) as [E|] eqn:sg; [|discriminate]. destruct (framed q E rest) as [[[[G g] prem] C]|] eqn:f; [|discriminate]. destruct (Nat.eqb_spec i 0) as [->|]; [|discriminate]. intros found all. cbv beta iota zeta in found. injection found as <-.
+    apply rows_need in all as c. destruct (sig_low _ _ _ _ _ _ sg c) as [s1 s2]. exact (units_fall first q E0 [] d_nil rest rest E (len E) c s1 s2 (le_n _) ltac:(unfold top; cbn [spread tallest]; hts; lia) false G g prem C f).
   - destruct ix as [|E [|] rest| | |]; try discriminate. destruct (framed q E rest) as [[[[G g] prem] C]|] eqn:f; [|discriminate]. destruct (_ && _) eqn:ok; [|discriminate]. intros found all. cbv beta iota zeta in found. injection found as <-.
     rewrite !andb_true_iff in ok. destruct ok as (_ & _ & i0 & ->). apply Nat.eqb_eq in i0 as ->. apply rows_need in all as c. exact (naturals_fall false q E rest G g prem C c f).
   - destruct ix as [|E [|] rest| | |]; try discriminate. destruct (framed q E rest) as [[[[G g] prem] C]|] eqn:f; [|discriminate]. destruct (_ && _) eqn:ok; [|discriminate]. intros found all. cbv beta iota zeta in found. injection found as <-.
     rewrite !andb_true_iff in ok. destruct ok as (_ & _ & i0 & ->). apply Nat.eqb_eq in i0 as ->. apply rows_need in all as c. exact (naturals_fall true q E rest G g prem C c f).
-  - destruct ix as [|E0 [|] rest| | |]; try discriminate. pose proof (unit_parts_h rest) as u. destruct (unit_parts rest) as [base rest']. cbv beta iota zeta.
-    destruct (structure_sig st cell same mm first q (d_ctx E0 [] base)) as [E|] eqn:sg; [|discriminate]. destruct (framed q E rest') as [[[[G g] prem] C]|] eqn:f; [|discriminate]. destruct (Nat.eqb_spec i 0) as [->|]; [|discriminate]. intros found all. cbv beta iota zeta in found. injection found as <-.
-    apply rows_need in all as c. destruct (sig_low _ _ _ _ _ _ sg c) as [s1 s2]. exact (units_fall first q E0 [] base rest rest' E (len E) c s1 s2 (le_n _) ltac:(unfold top; cbn [spread tallest]; hts; lia) true G g prem C f).
+  - destruct ix as [|E0 [|] rest| | |]; try discriminate. cbv beta iota zeta.
+    destruct (structure_sig st cell same mm first q (d_ctx E0 [] d_nil)) as [E|] eqn:sg; [|discriminate]. destruct (framed q E rest) as [[[[G g] prem] C]|] eqn:f; [|discriminate]. destruct (Nat.eqb_spec i 0) as [->|]; [|discriminate]. intros found all. cbv beta iota zeta in found. injection found as <-.
+    apply rows_need in all as c. destruct (sig_low _ _ _ _ _ _ sg c) as [s1 s2]. exact (units_fall first q E0 [] d_nil rest rest E (len E) c s1 s2 (le_n _) ltac:(unfold top; cbn [spread tallest]; hts; lia) true G g prem C f).
 Qed.
 
 (* The rows with data at the carriers *)

@@ -33,7 +33,6 @@ Qed.
 Section Heads.
 Context {K : Type} (st : st_name -> K).
 Definition sig_ix (E : Ctx K) : Data K := d_ctx E [] d_nil.
-(* A head at the signature given by the index ix: d_ctx E [] d_nil, or a first
-   signature with its base, d_ctx E [] (d_sub t d_nil) *)
+(* A head at the signature given by the index ix, d_ctx E [] d_nil *)
 Definition at_head k first q i (ix : Data K) (s : Sub K) : Tm K := former (st (mk_st k first q i)) ix s.
 End Heads.

@@ -261,7 +261,7 @@ Core/Structures.v
 Core/StructuresExamples.v
 Core/CommaSourcesExamples.v
 Core/ImageSource.v
-Core/StructuresSlowExamples.v
+Core/OverObjectExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v
 Core/CotensorsExamples.v

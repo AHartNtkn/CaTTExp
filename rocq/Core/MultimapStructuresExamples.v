@@ -396,7 +396,7 @@ Example nested_inner_refused : checks (ctx [star]) (hd s_form 1 1 Eb (ids 1)) st
 Proof. split; vm_compute; reflexivity. Qed.
 Definition Eprodv := ctx [star; star; arr star (hl s_form 2 2 (ctx [star; star; star; arr star (var 2) (var 0); arr star (var 2) (var 1)])
   (subs [var 1; var 0])) (var 1)].
-Example nested_sig_stricter : signature m_st bare_same Kernel.multimap false 1 Eprodv = true /\
+Example nested_sig_stricter : signature m_st m_rule bare_same Kernel.multimap false 1 Eprodv = true /\
   nested_sig m_st bare_same Kernel.multimap false 1 Eprodv = false.
 Proof. split; vm_compute; reflexivity. Qed.
 Definition Ecact := ctx [star; star; arr star (var 1) (tenAt (var 1) (hl s_form 1 1 Eact (subs [var 0])))].

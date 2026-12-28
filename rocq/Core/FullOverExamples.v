@@ -43,3 +43,30 @@ Proof. vm_compute. reflexivity. Qed.
 Definition Ei := fold_left extend (full_inverse n_cell (arrows X) (comma_over X L p) (to_comma n_st n_cell X L p) 7) Ej.
 Example inverse_context : ctx_ok Ei = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(* (5) E is a last signature with its (form), (gen) and (lift) rows *)
+Example every_rows : ctx_ok (every_sig n_st n_cell) && signature (K := name) n_st n_cell bare_same Kernel.multimap false 3 (every_sig n_st n_cell) &&
+  at_arity (n_st (mk_st s_form false 3 3)) (sig (every_sig n_st n_cell)) &&
+  forallb (fun i => at_arity (n_st (mk_st s_gen false 3 i)) (sig (every_sig n_st n_cell))) [4; 5; 6] &&
+  at_arity (n_st (mk_st s_lift false 3 3)) (sig (every_sig n_st n_cell)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* κ needs the move: r ▹ p does not have the ends of h ◃ g *)
+Example kappa_moved : let H := comma_over (v 0) (v 1) (v 2) in let ha := comp (v 3) H (v 4) (v 0) (co_a (v 0) (v 1) (v 2)) in
+  let hb := comp (v 3) H (v 4) (v 0) (co_b (v 0) (v 1) (v 2)) in
+  let hg := lwhisk n_cell (v 3) H (v 4) (v 1) (comp H (v 0) (co_a (v 0) (v 1) (v 2)) (v 1) (v 2)) (comp H (v 0) (co_b (v 0) (v 1) (v 2)) (v 1) (v 2)) (co_cell (v 0) (v 1) (v 2)) in
+  let E5 := fold_left extend [star; star; ar 0 1; star; arr star (v 3) H; arr (arr star (v 3) (v 0)) ha hb] empty in
+  match infer name T (check_premises name T 60) E5 hg with Some A => checks E5 (rwhisk n_cell (v 3) (v 0) (v 1) (v 2) ha hb (v 5)) A | None => true end = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* (5) over the prefix of Img(g), with d at 7 and o_d at 8: e at 9 and o_e at 10. The left side of
+   o_e is the cell over L that the kernel computes; the signature (d, o_d, e, o_e) is a first
+   signature over L, and Img(g) is formed *)
+Definition Ee := fold_left extend [e_entry n_st n_cell X L p 7; e_over n_st n_cell X L p 7] Ed.
+Example e_over_left : over_map n_cell (e_entry n_st n_cell X L p 7) (v 9) p L =
+  match e_over n_st n_cell X L p 7 with eqv _ l _ => Some l | _ => None end.
+Proof. vm_compute. reflexivity. Qed.
+Example e_signature : ctx_ok Ee && signature (K := name) n_st n_cell bare_same Kernel.multimap true 3 Ee && at_arity (n_st (mk_st s_form true 3 3)) (sig Ee) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* e alone, without its cell over L, is refused *)
+Example e_uncovered : signature (K := name) n_st n_cell bare_same Kernel.multimap true 3 (extend Ed (e_entry n_st n_cell X L p 7)) = false.
+Proof. vm_compute. reflexivity. Qed.

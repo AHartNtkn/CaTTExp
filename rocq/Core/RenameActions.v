@@ -545,7 +545,3 @@ Proof.
   - intros k. now rewrite cast_tm, one_at_relabel.
 Qed.
 End Renaming.
-
-Print Assumptions whisk_relabel.
-Print Assumptions ctype_relabel.
-Print Assumptions comp_ty_relabel.

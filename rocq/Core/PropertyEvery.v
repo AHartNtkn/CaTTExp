@@ -356,4 +356,3 @@ Proof.
 Qed.
 End Arrow.
 End Levels.
-Print Assumptions arrow_property.

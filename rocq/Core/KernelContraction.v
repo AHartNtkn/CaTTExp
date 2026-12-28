@@ -60,11 +60,3 @@ Theorem kernel_runs_agree s hs k hk : run cell D chosen s hs -> done D chosen s 
 Proof. exact (runs_agree cell T kernel_reads D wD chosen s hs k hk). Qed.
 End Chosen.
 End Contraction.
-Print Assumptions kernel_accepts_only.
-Print Assumptions kernel_accepts_iff.
-Print Assumptions kernel_accepts_in_order.
-Print Assumptions kernel_one_index.
-Print Assumptions kernel_premise_iff.
-Print Assumptions kernel_kappa_typed.
-Print Assumptions kernel_chosen_iff.
-Print Assumptions kernel_runs_agree.

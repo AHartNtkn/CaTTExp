@@ -162,4 +162,3 @@ Proof.
 Qed.
 Theorem total_is_point : ok_tm name T empty (sub_ (pf fin) Fl) (eqv (hom zE_ zE_) roundE (unit_ star zE_)).
 Proof. exact (puts _ _ _ _ _ _ Fc_ok Fl_ok fin_ok (fin_at _ _ _ _ _)). Qed.
-Print Assumptions total_is_point.

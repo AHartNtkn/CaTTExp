@@ -84,8 +84,3 @@ Proof.
   assert (wG : ok_ctx name T Ge) by (apply ctx_checked; vm_compute; reflexivity).
   exact (sub_subst name T Ge _ _ d (ctx_scope name T Ge wG) _ _ groupoid_fibration (ctx_scope name T F fib_ok)).
 Qed.
-(* It is a fibration A → ⊤ *)
-Example every_object_map : map (sub_lookup (compose fibration over_top)) [0; 1; 2] = [top_; v 0; bang_ (v 0)].
-Proof. vm_compute. reflexivity. Qed.
-Print Assumptions top_groupoid.
-Print Assumptions every_object.

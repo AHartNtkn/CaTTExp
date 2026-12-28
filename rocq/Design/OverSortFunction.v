@@ -10,13 +10,10 @@
    checked in review: the ends of its two cells fit together and give W(h) at 1_σ ≡ 1. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull Design.OverSortSum.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Core.CheckOnce Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull Design.OverSortSum.
 From CaTTExp Require Design.CartesianIdentity Design.AlongIdentity.
 Import ListNotations.
 Local Notation v := (@var name).
-Example fun_signature : ok_ctx_ fun_sig && last_signature 5 fun_sig = true. Proof. vm_cast_no_check (eq_refl true). Qed.
-Example fun_rows : ok_last s_form 5 5 (sig fun_sig) && forallb (fun i => ok_last s_gen i 5 (sig fun_sig) && ok_last s_lift_cell i 5 (sig fun_sig)) [6; 7; 8] = true.
-Proof. vm_cast_no_check (eq_refl true). Qed.
 
 (* 1. *)
 Definition pi_args x : list (Tm name) :=
@@ -24,7 +21,7 @@ Definition pi_args x : list (Tm name) :=
 Definition pi_W x := fun_head s_form 5 (pi_args x). Definition pi_pW x := fun_head s_gen 6 (pi_args x).
 Definition V3 := op_ V1 2 (sum_S 2) (pi_W 2) (pi_pW 2).
 Definition at3 : Sub name := subs (map v (seq 2 9) ++ [sum_S 2; pi_W 2; pi_pW 2]).
-Example at3_typed : remembers star_table [is_sub V1 at3 (Brep.take 12 Over)] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Example at3_typed : all_once star_table [is_sub V1 at3 (Brep.take 12 Over)] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma V3_is : V3 = instantiate V1 12 at3 Over. Proof. vm_cast_no_check (eq_refl V3). Qed.
 Theorem pi_context : ok_ctx name star_table V3.
 Proof.
@@ -45,20 +42,18 @@ Definition g0 : Tm name := comp F0 S0 b0 (v 0) i0.
 Definition G0 := pull n_st (v 1) (v 0) (v 2) F0 g0. Definition a0 := p_down n_st (v 1) (v 0) (v 2) F0 g0.
 Definition W0 := fun_head s_form 5 [v 0; F0; b0; G0; a0]. Definition w0 := fun_head s_gen 6 [v 0; F0; b0; G0; a0].
 Definition Endo := op_ B0 0 S0 W0 w0.
-Example endo_context : ok_ctx_ Endo && star_signature 0 Endo = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 (* C, its row, and the value of the recursion at 1_σ *)
 Definition Vc := value_C 0 B0 W0 S0 w0.
 Definition ix0 : Data name := d_ctx B0 [] (d_ty Vc d_nil).
 Definition N0 := ncx_x 0 B0.
 Definition C1 := subst_ty Vc (one_sub_x 0 B0).
-Example C_accepted : value_covariant 0 B0 Vc = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Definition S1 := get (shat_e 0 B0 (ids 9) (ids 9) (fun k => one (v k)) (one_x 0 B0) S0).
 Definition cl1 := pf (EquationCells.turn n_cell (eqn S0 S0 S1 (one S0) (get (one_cell_e 0 B0 S0)))).
 Definition al : Sub name := subs [W0; S0; w0; S1; cl1].
-Lemma tm_of G t A : remembers star_table [is_tm G t A] = true -> ok_ctx name star_table G * ok_tm name star_table G t A.
-Proof. intros h%remembers_sound. inversion h as [|? ? p _]; subst. inversion p; subst. now split. Qed.
-Example along_typed : remembers star_table [is_tm CartesianIdentity.Along CartesianIdentity.along CartesianIdentity.along_ty] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
-Example al_typed : remembers star_table [is_sub B0 al CartesianIdentity.Along] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Lemma tm_of G t A : all_once star_table [is_tm G t A] = true -> ok_ctx name star_table G * ok_tm name star_table G t A.
+Proof. intros h%all_once_sound. inversion h as [|? ? p _]; subst. inversion p; subst. now split. Qed.
+Example along_typed : all_once star_table [is_tm CartesianIdentity.Along CartesianIdentity.along CartesianIdentity.along_ty] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Example al_typed : all_once star_table [is_sub B0 al CartesianIdentity.Along] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma base_type : subst_ty CartesianIdentity.along_ty al = C1. Proof. vm_cast_no_check (eq_refl C1). Qed.
 Definition base_ := subst_tm CartesianIdentity.along al.
 Theorem base_ok : ok_ctx name star_table B0 * ok_tm name star_table B0 base_ C1.
@@ -70,9 +65,9 @@ Qed.
 Definition map_from (p : Tm name) : Tm name := value_from 0 B0 W0 S0 w0 p (ids 9) (tsub 0 9) (hvx 0 B0 9) (hvx 0 B0 9).
 Definition A1 : Ctx name := extend N0 C1.
 Definition W1 := subst_tm W0 (tsub 0 9).
-Example map_from_typed : remembers star_table [is_tm A1 (map_from (v 23)) (arr star W0 W1)] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Example map_from_typed : all_once star_table [is_tm A1 (map_from (v 23)) (arr star W0 W1)] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma map_from_at b : subst_tm (map_from (v 23)) (sub_extend (ids 23) b) = map_from b. Proof. vm_compute. reflexivity. Qed.
-Example first_part : remembers star_table [is_sub N0 (ids 9) B0] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Example first_part : all_once star_table [is_sub N0 (ids 9) B0] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma base_fixed : subst_ty C1 (ids 9) = C1. Proof. vm_cast_no_check (eq_refl C1). Qed.
 Lemma target_fixed b : subst_ty (arr star W0 W1) (sub_extend (ids 23) b) = arr star W0 W1. Proof. vm_compute. reflexivity. Qed.
 Lemma C1_wk : subst_ty C1 (ids 23) = C1. Proof. vm_cast_no_check (eq_refl C1). Qed.

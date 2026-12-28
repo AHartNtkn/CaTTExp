@@ -102,5 +102,3 @@ Proof.
   pose proof Gy_ok as w0. assert (w' : ok_ctx name T GF) by exact w. unfold GF in w' |- *. cbn [fold_left] in w' |- *.
   do 4 (apply weak1; [now inversion w'|]; apply ctx_tail in w'). exact section_return.
 Qed.
-
-Print Assumptions section_return. Print Assumptions section_of.

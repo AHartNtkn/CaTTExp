@@ -86,4 +86,3 @@ Proof.
   exists back_, back_cell, (sub_ (sub_ (sub_ ures uba) (ful back_ back_cell)) fin). rewrite <- e1, <- e2. repeat split; [exact (to_VF _ _ a)|exact (to_VF _ _ b)|].
   refine (puts _ _ _ _ _ _ WF_ok fin_ok (inverse_here _ _ (to_WF _ _ a, to_WF _ _ b)) _). apply fin_stays, scope_swap. exact (ty_scope name T VS _ (typed_type name T VS _ _ VS_ok b)).
 Qed.
-Print Assumptions universal.

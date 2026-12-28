@@ -219,11 +219,9 @@ Proof.
   unfold list_sub, fnC, fnD, ctx_of. cbn [fold_left]. repeat (apply ok_snoc; [|first [exact (U0_ok G d0)|exact d1|exact df|exact dg|exact dp|exact dp'|exact e|exact x|exact y|exact z|exact t0|exact t1|exact c0|exact c1]]). constructor.
 Qed.
 End Two.
-Print Assumptions two_ok.
 (* 4. As one closed term over A, X, F, G, P, P′ and the two cells *)
 Definition TT : Ctx name := ctx_of [star; star; HU0; HU0; eqv HU0 (v 2) (v 3); eqv HU0 (v 2) (v 3); eqv (aTT 0 (v 2) (v 3)) (pto 0 (v 2) (v 3) (v 4)) (pto 0 (v 2) (v 3) (v 5)); eqv (aTT 1 (v 2) (v 3)) (pto 1 (v 2) (v 3) (v 4)) (pto 1 (v 2) (v 3) (v 5))].
 Lemma TT_ok : ok_ctx name T TT. Proof. apply closed_sound. vm_compute. reflexivity. Qed.
 Definition twoT := two_ alU (v 2) (v 3) (v 4) (v 5) (v 6) (v 7).
 Theorem cells_by_points : ok_tm name T TT twoT (eqv (eqv HU0 (v 2) (v 3)) (v 4) (v 5)).
 Proof. pose proof TT_ok as w. apply (two_ok alU alU_ok TT w); var_. Qed.
-Print Assumptions cells_by_points.

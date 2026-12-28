@@ -127,4 +127,3 @@ Proof.
   - cbn [subst_tm]. rewrite (at_ e (le_n _)). now apply (whisk_same q m e E); auto; lia.
 Qed.
 End Prefix.
-Print Assumptions comp_ty_prefix.

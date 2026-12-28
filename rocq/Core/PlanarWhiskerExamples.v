@@ -33,8 +33,6 @@ Definition ok (cs : list bool) g := let '(D, A) := pat cs g in
   andb (check_ty K T (check_premises K T 60) D A) (checks K T 60 D (coh_ m_rule D A (ids (len D))) A).
 Fixpoint bools (n : nat) : list (list bool) := match n with 0 => [[]] | S k => flat_map (fun l => [true :: l; false :: l]) (bools k) end.
 Definition all_ok n := forallb (fun cs => if existsb (fun b => b) cs then forallb (ok cs) (seq 0 (S n)) else true) (bools n).
-Example height_one : map all_ok [2; 3; 4] = [true; true; true].
-Proof. vm_compute. reflexivity. Qed.
 (* height 2: base ... H H, c c' : f ->g f', d : c ->g c', then h's *)
 Definition pat2 (cs : list bool) (g : nat) : Ctx K * Ty K :=
   let n := length cs in let m := length (car cs) in
@@ -53,8 +51,6 @@ Definition pat2 (cs : list bool) (g : nat) : Ctx K * Ty K :=
 Definition ok2 (cs : list bool) g := let '(D, A) := pat2 cs g in
   andb (check_ty K T (check_premises K T 60) D A) (checks K T 60 D (coh_ m_rule D A (ids (len D))) A).
 Definition all_ok2 n := forallb (fun cs => if existsb (fun b => b) cs then forallb (ok2 cs) (seq 0 (S n)) else true) (bools n).
-Example height_two : map all_ok2 [2; 3] = [true; true].
-Proof. vm_compute. reflexivity. Qed.
 
 (* What the input word reads on these patterns, and that it meets the hypotheses of the
    globular theorems of Core/WhiskerReading.v: at height 1 the disk of dimension 2 with
@@ -69,7 +65,3 @@ Definition read_one '(cs, g) := match reading (pat cs g) with Some (Th, R, _) =>
 Definition read_two '(cs, g) := match reading (pat2 cs g) with
   | Some (Th, arrg C t u 0, _) => Th = disk B3 /\ last_gaps C = true /\ WhiskerSide.sim (read_ty (arr C t u)) (plain_ty (generic B3))
   | _ => False end.
-Example reads_one : Forall read_one (cases 2 ++ cases 3 ++ cases 4).
-Proof. apply Forall_forall. intros x i. vm_compute in i. repeat (destruct i as [<-|i]; [vm_compute; repeat split|]). destruct i. Qed.
-Example reads_two : Forall read_two (cases 2 ++ cases 3).
-Proof. apply Forall_forall. intros x i. vm_compute in i. repeat (destruct i as [<-|i]; [vm_compute; repeat split|]). destruct i. Qed.

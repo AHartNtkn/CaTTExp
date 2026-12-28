@@ -145,4 +145,3 @@ Theorem integers_same : ok_tm name T QZ same_b (eqv (hom ZO (v 1)) (v 2) (v 3)).
 Proof. refine (put _ _ _ _ _ _ WL_ok Wa_ok bb_ok _). vmc. Qed.
 Theorem integers_same_suc : ok_tm name T QZ (sub_ sucW Wa) (eq2_ (pre_ sS same_e) (path (mui 0) [same_e; turn (mui 1)])).
 Proof. refine (put _ _ _ _ _ _ WL_ok Wa_ok sucW_ok _). vmc. Qed.
-Print Assumptions integers_same. Print Assumptions integers_same_suc.

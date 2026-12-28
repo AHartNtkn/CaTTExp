@@ -78,6 +78,3 @@ Theorem M_least (N : R -> SProp) :
      (forall p, A T (rel_wit_at E o p)) -> N (rel_out E o)) -> forall r, M r -> N r.
 Proof. intros c. fix rec 2. intros r m. destruct m as [T inside o a u]. exact (c T (fun r t => rec r (inside r t)) o a u). Qed.
 End Split.
-Print Assumptions comparison_unique.
-Print Assumptions comparison.
-Print Assumptions M_least.

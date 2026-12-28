@@ -186,8 +186,3 @@ Proof.
   vm_compute in h. discriminate h.
 Qed.
 End Exchange.
-Print Assumptions exchange_fails.
-Print Assumptions kernel_surface_sound.
-Print Assumptions kernel_surface_words.
-Print Assumptions kernel_words_iff.
-Print Assumptions kernel_words_free.

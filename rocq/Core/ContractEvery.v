@@ -89,12 +89,3 @@ Theorem defined_same_arrow G B a b c c' h : Typing.ok_ctx K D G -> has_arrows B 
 Proof. intros. eapply (same_arrow cell D (has_rows cell D rows_defined) name_refl unit_shape then_shape); eassumption. Qed.
 End Defined.
 End Kernel.
-Print Assumptions defined_same_arrow.
-Print Assumptions kernel_induction.
-Print Assumptions kernel_induction_at_refl.
-Print Assumptions kernel_eqv_arrow.
-Print Assumptions kernel_same_arrow.
-Print Assumptions kernel_arrow_onto.
-Print Assumptions kernel_inverse_property_every.
-Print Assumptions kernel_arrow_cell_inverse.
-Print Assumptions kernel_inverse_property.

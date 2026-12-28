@@ -335,5 +335,3 @@ Proof.
 Qed.
 End Unit.
 End Frames.
-Print Assumptions unit_frame_derived.
-Print Assumptions unframed_beta.

@@ -14,7 +14,7 @@ Let S := S₁ ⊗ … ⊗ Sₙ, and let X be the outer carrier over ⋆. **w : (
 (structure)  U_Y(Ψ) → S         S a core,  Ψ a first or last signature over S with carrier Y,
                                 whose places hold totals of fixed families over S
 ```
-In (structure) the carrier Y has a map to S. For a first Ψ this is a carrier over S, and for a last Ψ it is an entry s : Y → S. Every other entry lies over S: its sources are fibre products over S. X and S do not occur in Ψ in any other way.
+In (structure) the carrier Y has a map to S. For a first Ψ this is a carrier over S, and for a last Ψ it is an entry s : Y → S. Every other entry lies over S: its sources are fibre products over S. X and S do not occur in Ψ in any other way. *[2026-12-28, S157: "lies over S" has to be read as the proof below uses it. Every entry is a map over S, and every cell lies over its identity. Fibre products as sources are not enough (`structures-over-a-base.md` §4a, `reviews/core-base-fibrewise-soundness-reading-2026-12-28.md`).]*
 
 - *S a core* means Core(Z), ⊤, or a fibre product of cores over Γ. This is a syntactic test (F-2). "S is a groupoid" would be a property to prove.
 - *Family.* U_Y(Ψ) → S is a family without further data, since every map into a groupoid is one: arrows of S are invertible, so the lift of an arrow is e itself, moved along a cell of type ≡.

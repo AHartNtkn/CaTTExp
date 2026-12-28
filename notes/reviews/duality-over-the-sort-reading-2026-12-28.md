@@ -1,5 +1,7 @@
 # Reading: the total dual D with carriers over ⋆ (`duality-over-the-sort.md`, S153 (b))
 
+
+*[Correction 2026-12-28: this reading did not check cell entries of dimension ≥ 2 over ⋆. The sheet allowed values there that made it inconsistent, and the proofs read silently only arrows and cells ≡. With the repair of PR 4263 the verdict holds (`reviews/cells-over-the-sort-soundness-recheck-2026-12-28.md`).]*
 *2026-12-28. Thread "Prove the whole kernel sound", at the coordinator's request. I did not write the note. I tried to break both halves: that the D-image is not derivable, and that the kernel with signed places is closed and sound. I also judge it by project standard 14. Argument level.*
 
 ## 0. Verdict

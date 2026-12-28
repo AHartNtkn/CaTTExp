@@ -51,7 +51,13 @@ It is functorial in A, and it is a presheaf because S(yw) = y S(w): a functor θ
 2. By Gepner–Heine Thm 2.4.8 for W_Θ ⊂ 𝒲, the presheaves local for (Segal) and (hom) are the nerves of 𝒲-enriched categories. In that theorem enriched categories need not be univalent (their §2.1).
 3. For such a Z, Map(N𝔼, Z) = Map(N_Δ𝔼, UZ), and UZ is the Segal space of the underlying category. An enriched category is univalent iff its underlying category is, and that is locality for 𝔼 → ∗ (Gepner–Haugseng, Def. 5.2.2 and §5.4; Rezk §6). ∎
 
-*Input (G).* As in `models-comparison-extensions.md` §B.3: the lax Gray tensors of Campion and of Gepner–Heine agree, with the same orientation. Nothing below depends on it except that Proposition 1 names the right ∞-category. **Theorems 3 to 7 hold for any small set F.**
+**Input (G) of `models-comparison-extensions.md` §B.3 is not needed.** (G) says that the Gray tensors of Campion and of Gepner–Heine are the same. Here ⊗ is Campion's throughout, on flagged (∞,ω)-categories and on their Rezk completion, and the two places that seemed to need the other one do not:
+- *Thm 2.4.8* of Gepner–Heine holds for every presentably monoidal 𝒲 with a small dense full monoidal subcategory. Take 𝒲 with Campion's tensor, and W_Θ, which is closed under it: on these shapes it is the strict one (Campion, Cor. 3.5).
+- *Θ^or is a 1-category.* A map from S(w) to θ is a pair of objects a, b with a map w → θ(a, b), and maps between strict gaunt shapes form a set, since the nerve of strict ω-categories is fully faithful. The rest is the wedge formula.
+
+*The orientations agree as well* (looked up 2026-12-28). In Gepner–Heine, Rem. 3.2.3, for α : f → f′ in Mor(X, Y) and β : g → g′ in Mor(Y, Z) the square of α ⊠ β goes from (f, then β) ; (α, then g′) to (α, then g) ; (f′, then β). This is the interchanger of `conventions.md` §4, with composition Mor(X, Y) ⊠ Mor(Y, Z) → Mor(X, Z) in execution order as there. In the version read (v2 of June 2026) "oriented" means *right* enriched, Def. 3.2.1.
+
+**Theorems 3 to 7 hold for any small set F.**
 
 **Why the third class is needed.** Without it N𝔼 is local and is not equivalent to a point. Then the presentation has two objects that are joined by an invertible arrow and by no path, Y → Y^{N𝔼} is not an equivalence, and a path in Map(R, Y) is more than an equivalence of tuples.
 
@@ -118,7 +124,7 @@ X_θ  :=  yθ ×_{NΔ[k]} NX.
 
 ## 5. H2(b)
 
-**Ordinary categories as objects of Or.** For a complete Segal space K, NK is local. *Proof:* NK(θ) = K_k, so (Segal) is the Segal condition of K. The presheaf NK(a, b) is constant with value the space K(a, b). It is the nerve of that space as an ω-groupoid, since every w in W_Θ has a contractible classifying space (the classifying space functor is monoidal, Gepner–Heine Rem. 3.1.6), so it is F-local. And U(NK) = K, because p ∘ j = 1. ∎ So for a category J, with completion Ĵ, the object of Or that J presents is NĴ, and NJ → NĴ is a local equivalence by Corollary 4.1 (b). For J = Λ and its powers, Ĵ = J. For 𝔼 it is the point.
+**Ordinary categories as objects of Or.** For a complete Segal space K, NK is local. *Proof:* NK(θ) = K_k, so (Segal) is the Segal condition of K. The presheaf NK(a, b) is constant with value the space K(a, b). It is the nerve of that space as an ω-groupoid, since every w in W_Θ has a contractible classifying space, so it is F-local. (The classifying space functor is monoidal: |A ⊗ B| → |A| × |B| is a map of functors that preserve colimits in each variable, both sides are points at cubes, and cubes are dense. So it takes Gray products of objects of Θ to products of points.) And U(NK) = K, because p ∘ j = 1. ∎ So for a category J, with completion Ĵ, the object of Or that J presents is NĴ, and NJ → NĴ is a local equivalence by Corollary 4.1 (b). For J = Λ and its powers, Ĵ = J. For 𝔼 it is the point.
 
 > **Theorem 5.** Let J be a small category, and let 𝒱 in Or be presented by a fibrant Y.
 > 1. *(Exponential.)* The product functor − × J : Or → Or has a right adjoint 𝒱 ↦ 𝒱^{(J)}, and Y^{NJ} is fibrant and presents 𝒱^{(J)}.
@@ -180,14 +186,14 @@ H2(b) is about the diagram categories and nothing else. These parts of H3 and th
 - H6b, that a cell of type ≡ extends to 𝔼. For cells between objects and maps it is univalence of Y, which §1 now supplies. For its scope see §0 there;
 - the gluing Gl. Theorems 3 to 6 apply to any fibrant object, so to the marked gluing of `kernel-soundness.md` §48.1 as well. Propositions 8 and 9 do not, since Gl is not presentable.
 
-Input (G), the agreement of two published Gray tensors, is needed for Proposition 1 only. It was an input of Theorem L already.
+Input (G), the agreement of two published Gray tensors, is not needed (§1).
 
 ## 8. The published statements used
 
 | Statement | Source | Opened |
 |---|---|---|
 | Density: a presheaf on Θ(V) is a nerve iff it is Segal and its hom presheaves are nerves. Enriched categories there need not be univalent | Gepner–Heine arXiv:2510.10504v2, Thm 2.4.8, §§1.8, 2.1, Def. 2.5.3 | yes |
-| The classifying space functor is monoidal for the Gray tensor | the same, Rem. 3.1.6 | yes |
+| The orientation of the interchange square | the same, Def. 3.2.1, Rem. 3.2.3 | yes |
 | Rezk completion is compatible with the Gray tensor | Campion arXiv:2311.00205v1, Thm 3.14, Cor. 3.15 | yes |
 | An enriched category is complete iff it is local for the walking equivalence | Gepner–Haugseng arXiv:1312.3178, Def. 5.2.2, Prop. 5.4.2 | yes |
 | A saturated class of monomorphisms with right cancellation that contains the spine inclusions contains the inner anodyne maps | Joyal–Tierney arXiv:math/0607820, Lemma 3.5 | yes |

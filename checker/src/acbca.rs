@@ -1060,6 +1060,49 @@ impl Checker {
             }
             let t = self.infer(spn)?;
             eprintln!("split ksN ok: {}", self.pp_ty(t).len());
+            if std::env::var("KBCA_KA").is_ok() {
+                let bf0 = lp.ends[0].2.iter().flatten().next().copied().ok_or("KA: no B_f")?;
+                let mut f = vec![]; self.abc_etr_factors(bf0, &mut f);
+                eprintln!("KA: B_f(0) has {} factors", f.len());
+                for x in &f { eprintln!("   {}", self.abc_tree(*x, 0).chars().take(200).collect::<String>()); }
+                let (_, al, ar) = self.eq_ends(an)?;
+                eprintln!("KA: A : {}  ≡  {}", self.abc_tree(al, 0).chars().take(300).collect::<String>(), self.abc_tree(ar, 0).chars().take(300).collect::<String>());
+                let mut af = vec![]; self.abc_etr_factors(an, &mut af);
+                // hq = mk⁻¹ ; hp from XS's first step vwr(hq⁻¹, |kb⁻¹|)
+                let Tm::Coh(_, x1a) = self.st.tmd(f[2]).clone() else { return Err("KA x1".into()) };
+                let hq = { let s_ = x1a[6]; let a_ = self.esym_arg_pub(s_)?; a_ };
+                let (_, hp) = self.etr_parts(hq)?;
+                // leaves of a right-nested KCOMP: (mvmv⁻¹ ; cong(ks)) ; rest
+                let leaves = |ck: &mut Checker, mut t: TmId| -> R<Vec<TmId>> {
+                    let mut out = vec![];
+                    loop {
+                        let isk = match ck.etr_parts(t) {
+                            Ok((ab, _)) => match ck.etr_parts(ab) {
+                                Ok((_, cg)) => ck.abc_hname(cg).map(|n| n.starts_with("acs_mvcong")).unwrap_or(false),
+                                Err(_) => false,
+                            },
+                            Err(_) => false,
+                        };
+                        match ck.etr_parts(t) {
+                            Ok((ab, rest)) if isk => {
+                                let (_, cg) = ck.etr_parts(ab)?;
+                                let Tm::Coh(_, cga) = ck.st.tmd(cg).clone() else { return Err("cong".into()) };
+                                out.push(cga[cga.len() - 5]);
+                                t = rest;
+                            }
+                            _ => { out.push(t); return Ok(out); }
+                        }
+                    }
+                };
+                let la = leaves(self, an)?;
+                let lb = leaves(self, hp)?;
+                eprintln!("KA: leaves A {} hp {}", la.len(), lb.len());
+                for i in 0..la.len().min(lb.len()) {
+                    let (_, a1, a2) = self.eq_ends(la[i])?;
+                    let (_, b1, b2) = self.eq_ends(lb[i])?;
+                    eprintln!("  leaf {}: same {} ends {} {}  [{} | {}]", i, la[i] == lb[i], a1 == b1, a2 == b2, self.abc_hname(la[i]).unwrap_or_default(), self.abc_hname(lb[i]).unwrap_or_default());
+                }
+            }
             let ktn = ca[nn + 12];
             let (_, _, spt) = self.abc_split_rec(ktn).map_err(|x| format!("[split ktN] {}", x))?;
             let t = self.infer(spt)?;

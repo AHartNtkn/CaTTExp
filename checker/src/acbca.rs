@@ -1148,6 +1148,11 @@ impl Checker {
                                                     aix.push((format!("!ki{}", nm), a[6]));
                                                     aix.push((format!("!Ai{}", nm), ai));
                                                 }
+                                                if std::env::var("KGEN_E").is_ok() {
+                                                    let (ea, eb) = (fba[fba.len() - 7], fba[fba.len() - 3]);
+                                                    aix.insert(0, ("!eb".into(), eb));
+                                                    aix.insert(0, ("!ea".into(), ea));
+                                                }
                                             }
                                             let ex: Vec<(&str, TmId)> = if std::env::var("KGEN_AI").is_ok() { aix.iter().map(|(n, t)| (n.as_str(), *t)).collect() } else if std::env::var("KGEN_AUTO0").is_ok() { vec![] } else { {
                                                 let (ea, ka, eb, kb) = (fba[fba.len() - 7], fba[fba.len() - 6], fba[fba.len() - 3], fba[fba.len() - 2]);

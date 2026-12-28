@@ -102,4 +102,4 @@ The theorem also covers the derived (lift) into ⋆ (`structures-over-a-base.md`
 | Is the cartesian base derivable from the cocartesian one? Derived for cocone signatures (§2a); probably derivable when the fibres are groupoids (B-1). Open when they are not: the cubes and the universe with an entry over ⟦D¹⟧ of the Conjecture in §2a | "Encode BREP β on cells and telescopes" |
 | Canonicity at all four variances, for mixed signs (§4, B-5): argued here, needs a reading | the coordinator is asked to assign the reading |
 | A reading of this note | done: `reviews/duality-over-the-sort-reading-2026-12-28.md` (PR 4279), B-1, B-4, B-5 written in |
-| The sheet change, as a draft for Anthony (signed places in sheet §6 "Bases", the D clause in S.3 §7) | "Encode BREP β on cells and telescopes" |
+| The sheet change (signed places in sheet §6 "Bases", the D clause in S.3 §7): PR 4280, merges once the reading of canonicity at mixed signs passes | "Encode BREP β on cells and telescopes" |

@@ -1,6 +1,6 @@
-(* The morphism type of a lift may depend on the syntax of an ambient source. *)
-From CaTTExp.Facts Require Import Equality RunSound UniqueTypes.
+(* An ambient source retains its recorded naturality prefix under substitution. *)
 From CaTTExp.Checker Require Import Check.
+From CaTTExp.Facts Require Import Equality RunSound.
 Import ListNotations.
 
 Local Definition Γlift := [maps [var 0] (var 0); star].
@@ -8,26 +8,29 @@ Local Definition Plift := Sg First [field (maps [var 2] (var 0)) [Some 0]; carri
 Local Definition tlift := lft Plift [var 0; var 1] 1.
 Local Definition σlift := [id_ob top; top].
 
-Theorem lift_substitution_counterexample :
+Theorem lift_substitution_regression :
   exists A, derivable [] (j_tm Γlift tlift A) /\
     derivable [] (j_sub [] σlift Γlift) /\
-    ~ derivable [] (j_tm [] (tlift[! σlift]) (A[^ σlift])).
+    derivable [] (j_tm [] (tlift[! σlift]) (A[^ σlift])).
 Proof.
   assert (accepted : check_ [] Γlift tlift = fine) by (vm_compute; reflexivity).
   assert (substituted : check_ [] [] (tlift[! σlift]) = fine) by (vm_compute; reflexivity).
   destruct (check__sound [] _ _ accepted) as (A & inferred & typed).
   destruct (check__sound [] _ _ substituted) as (B & inferred_sub & typed_sub).
-  assert (different :
+  assert (same :
     match infer [] Γlift tlift, infer [] [] (tlift[! σlift]) with
-    | Some A0, Some B0 => eqty (A0[^ σlift]) B0 = false
+    | Some A0, Some B0 => eqty (A0[^ σlift]) B0 = true
     | _, _ => False
     end) by (vm_compute; reflexivity).
-  rewrite inferred, inferred_sub in different.
-  exists A. split; [exact typed|]. split.
-  - apply (run_sound [] 400 []).
-    + eapply derive; [apply r_empty|constructor].
-    + vm_compute. reflexivity.
-  - intros typed_expected.
-    pose proof (unique_types [] [] _ _ _ typed_expected typed_sub) as same.
-    apply eqty_eq in same. congruence.
+  rewrite inferred, inferred_sub in same. apply eqty_eq in same.
+  exists A. split; [exact typed|]. split; [|now rewrite same].
+  apply (run_sound [] 400 []).
+  - eapply derive; [apply r_empty|constructor].
+  - vm_compute. reflexivity.
 Qed.
+
+Example recorded_family_total_uses_naturality :
+  let w := itself (var 8) (Fam Cocart After (vs 0 fib_size)) in
+  source_map self_pull First [] [] [] [] [] (of_value w (Some 0)) =
+  Some ([var 7], con (eMor (Sg First []) []) (maps [var 7] (var 7)) (id_ob (var 7)) []).
+Proof. vm_compute. reflexivity. Qed.

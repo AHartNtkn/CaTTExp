@@ -177,3 +177,11 @@ The current syntax represents the first part of an entry by `over_value_first`, 
 `Facts/SignaturePrefixes.v` · `first_part_type` and `first_part_sources` preserve the first displayed type and its sources. For entries with at most two morphism components and a valid component index, `cut_context`, `cut_signature` and `cut_signature_premises` describe the context suffix and preserve signature admissibility and derivability of the signature premises. `cut_scoped` preserves raw scope. `Facts/ScopeTraversal.v` proves scope laws for renaming, weakening and substitution under binders. The general implication from typing to scope remains open.
 
 An independent issue concerns structural side judgments. `Tests/NaturalityScope.v` · `standalone_natural_type_unscoped` shows that the isolated naturality judgment accepts the target variable 0 in the empty context for an ordinary map with no inputs. The enclosing term rule also checks type formation. A scope theorem for typing judgments must distinguish these premises.
+
+## Recorded sources and substitution
+
+At `6d828177d`, `Tests/LiftSubstitution.v` · `lift_substitution_counterexample` derives a lift and a substitution and proves that the substituted term cannot have the substituted type. The source was an ambient variable with record `Some 0`. Its map was omitted. Substitution of the terminal object introduced a naturality term, changing the computed lift type.
+
+For ordinary sources and non-structure family totals, `Kernel/Morphisms.v` · `object_source_map` now uses the component when one exists and naturality over the recorded prefix otherwise. A record of `None` still omits the source map. This follows the [recorded-source convention](../notes/rules-typed-at-every-signature.md).
+
+`Facts/SourceMap.v` · `source_comp_index_substituted_signature` proves stability of component selection under simultaneous substitution in the signature and the source. `Tests/LiftSubstitution.v` · `lift_substitution_regression` derives the expected substituted judgment in the example. Commutation of the complete source map with substitution and the general statement of Theorem 3 remain open.

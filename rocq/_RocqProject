@@ -57,6 +57,7 @@ Facts/SliceChecks.v
 Facts/SplitFirstSets.v
 Facts/Substitution.v
 Facts/ScopeTraversal.v
+Facts/SourceMap.v
 Facts/SubstitutionJudgment.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v

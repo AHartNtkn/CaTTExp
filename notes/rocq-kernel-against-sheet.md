@@ -21,7 +21,7 @@
 | §8 | the two forms of terms of ⋆; every source and entry of Ψ over Core(Z) | `value`, `family`; `Places.v` : `star_term`, `lies_over`, `sliced` | see (f) |
 | §6 | structures, morphisms, S(h), 1_σ | `Structures.v` : `sg_ctx`, `mor_ctx`, `one_mor`; `Morphisms.v` : `source_map` | see (g) |
 | §6 | (form), (lift) | cases `gen`, `lft` | no |
-| §6 | (con) at (lift) and at (mor), with the condition on C | `contracts_to`, cases `eLift`, `eMor`; `Places.v` : `natural` | no |
+| §6 | (con) at (lift) and at (mor), with the condition on C | `contracts_to`, cases `eLift`, `eMor`; `Places.v` : `natural` | see (i) |
 | §6 | (arrow), for every j | cases `arr` and `eArr`; `Named.v` : `tens`, `mv` | no |
 | §6 | residuals on lists | cases `res` and `eRes` | no |
 | §6 | (prod), at no factors and at two | `Operations.v` : symbols 0 to 3 | see (d) |
@@ -46,6 +46,8 @@
 
 (h) The sheet declares a cell r over ω with ω : w_u → w_v, moved along the cells o of u and v. Here ω goes from u ; p to v ; p, which is the same datum after the move.
 
+(i) In the condition on C at (mor), a cell w → w′ of families is a map W → W′ of the total objects with a cell that says that it lies over S. So the condition admits the type of maps W → W′, and types of cells ≡ between maps W → W′ or W → S (`natural_cells`, `natural_over`). It does not ask that a map W → W′ in C lies over S. By conjugation with W ≡ w₀, which is Lemma F of `morphisms-by-contraction.md` §8a for the objects alone, this too is derived. The component of a morphism at a cell of a cone does not need this clause: its C is a type of maps from an object over Γ to the total object W′, which is covariant.
+
 A family over Γ is given by the eight terms of Fib(N). They are premises of the rules for signatures and of (con) at (mor) (`entry_premises`, `families_ok`), since the types of the entries mention only the total object and its map.
 
 ## What was checked
@@ -57,7 +59,7 @@ A family over Γ is given by the eight terms of Fib(N). They are premises of the
 - **Signatures over objects:** ℕ, monoids with associativity, cells up to dimension 2, a list source that contains a tensor, a carrier over an object, two commas. For each: all components of 1_υ and of [υ], and the telescopes of (lift) and (mor).
 - **Signatures over ⋆:** a point over a family, an arrow between points in each of the four variances, and ≡ between points, between arrows and between cells ≡. Cones with cells → and ≡ between families, and ≡ between those. A carrier beside a carrier over ⋆ with a binary operation. A small universe with a function object, Core(X × X) → X over (a, b) ↦ Hom_⋆(El_a, El_b).
 - **The identity morphism at El** (`SelfPull.v`). A morphism has at El an equivalence of the total objects over the base. For 1_σ this is E ≡ E ×_X X, and its term was only described in `rules-typed-at-every-signature.md` §4. It is now written, with (unit) and (nat) for the pullback.
-- **55 judgments that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record, and the examples of the next section.
+- **63 judgments that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record, and the examples of the next section.
 
 ## Found by the check
 

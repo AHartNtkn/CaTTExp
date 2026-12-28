@@ -43,7 +43,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 1 | Open · renaming and weakening |
 | 2 | Audited · `Facts/FiniteSubstitution.v` · `finite_substitution_laws` proves `Statements.Thm2` for well-scoped types, terms and substitutions. |
 | 3 | Open · substitution preserves judgments |
-| 4 | Open · presupposition |
+| 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. Formation of the result type and typing of displayed parts remain open. |
 | 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
 | 6 | Open · `Facts/InverseFormation.v` · `inverse_rule_formation` proves the (eqv) case. `inverse_comparison_formation_iff` reduces (eqv°) to typing the associated arrow. |
 | 7 | Open · independence of contraction choices |

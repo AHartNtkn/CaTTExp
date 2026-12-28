@@ -177,14 +177,31 @@ Example no_last_from_former : rows (n_st (mk_st s_form false 1 1)) (d_ctx Egram 
 Proof. vm_compute. reflexivity. Qed.
 Example nat_from_former : at_arity (nat_ 1) (cix Egram (arr star (var 0) (var 3))) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* Outside the grammar: the former of Epar at X, where its parameter P is in the type of e
-   (the argument at e, an entry, is not over Γ either), is refused in both directions and by (nat) *)
+(* The argument at a parameter may be an earlier entry: the former of Epar at X and e : X → X *)
 Definition Egram' := ctx [star; star; ar 1 1; arr star (hd s_form true 2 2 Epar (subs [var 1; var 2])) (var 1)].
-Example no_first_outside_grammar : rows (n_st (mk_st s_form true 1 1)) (d_ctx Egram' [] d_nil) = None.
+Example first_from_former_at_entry : at_arity (n_st (mk_st s_form true 1 1)) (d_ctx Egram' [] d_nil) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example no_last_outside_grammar : rows (n_st (mk_st s_form false 1 1)) (d_ctx Egram' [] d_nil) = None.
+Example nat_from_former_at_entry : at_arity (nat_ 1) (cix Egram' (arr star (var 0) (var 4))) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example no_nat_outside_grammar : rows (nat_ 1) (cix Egram' (arr star (var 0) (var 4))) = None.
+Example no_last_from_former_at_entry : rows (n_st (mk_st s_form false 1 1)) (d_ctx Egram' [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* Outside the grammar: X in a place that is not open. ∀(Z ; e : ⟪Z, P⟫ → K) is formed, and it is a
+   nested signature: X may stand at K, in a target of the last signature, and at P, in a source,
+   X is refused in both directions and by (nat) *)
+Definition Ehom := ctx [star; star; star; arr star (former (Kernel.multimap (Multimap.mm_list 0)) d_nil (subs [var 2; var 0])) (var 1)].
+Example hom_formed : at_arity (n_st (mk_st s_form false 2 2)) (d_ctx Ehom [] d_nil) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition from_hom (P V : nat) := ctx [star; star; arr star (hd s_form false 2 2 Ehom (subs [var P; var V])) (var 1)].
+Example first_from_hom_at_values : at_arity (n_st (mk_st s_form true 1 1)) (d_ctx (from_hom 0 1) [] d_nil) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition Eexp := from_hom 1 0.
+Example exp_context : ctx_ok Eexp = true.
+Proof. vm_compute. reflexivity. Qed.
+Example no_first_outside_grammar : rows (n_st (mk_st s_form true 1 1)) (d_ctx Eexp [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example no_last_outside_grammar : rows (n_st (mk_st s_form false 1 1)) (d_ctx Eexp [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example no_nat_outside_grammar : rows (nat_ 1) (cix Eexp (arr star (var 0) (var 3))) = None.
 Proof. vm_compute. reflexivity. Qed.
 Definition Ep := ctx [star; star; ar 1 0].
 Example no_first_p : rows (n_st (mk_st s_form true 1 1)) (d_ctx Ep [] d_nil) = None.
@@ -463,3 +480,11 @@ Proof. vm_compute. reflexivity. Qed.
 Example no_old_unit : rows (n_st (mk_st s_unit true 1 1)) (sig Enat) = None.
 Proof. vm_compute. reflexivity. Qed.
 
+(* An entry of a first signature ends in a carrier, or over Γ where the base gives its value
+   (S144). Over V, B and b : B → B × V, the signature (X, d : X → X × V) with the base (B, b)
+   has an entry that ends in X × V, and it is refused, as it is without a base. *)
+Definition over_prod (a b : Tm name) : Tm name := hd s_form false 2 2 (prod_sig (K := name)) (subs [a; b]).
+Definition Eend := ctx [star; star; arr star (var 1) (over_prod (var 1) (var 0)); star; arr star (var 3) (over_prod (var 3) (var 0))].
+Example open_end_refused : ctx_ok Eend = true /\ rows (n_st (mk_st s_form true 3 3)) (sig Eend) = None /\
+  rows (n_st (mk_st s_form true 3 3)) (d_ctx Eend [] (d_sub (subs [var 0; var 1; var 2; var 1; var 2]) d_nil)) = None.
+Proof. vm_compute. repeat split; reflexivity. Qed.

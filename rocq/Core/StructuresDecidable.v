@@ -395,13 +395,10 @@ Proof.
 Qed.
 Lemma shat_low t : tm_in e t = true -> tm t <= H -> match shat st same mm q E src tgt hm hc t with Some h => tm h <= n | None => True end.
 Proof.
-  intros inside ht. assert (Hn : H <= n) by (unfold bound in room; lia). unfold shat. destruct (classify st same mm q E t) as [[k|k d| |]|] eqn:c; try exact I.
+  intros inside ht. assert (Hn : H <= n) by (unfold bound in room; lia). unfold shat. destruct (classify st same mm q E t) as [[k| |]|] eqn:c; try exact I.
   - apply classify_sort in c as [-> so]. unfold sort_at in so. apply andb_true_iff in so as [so _]. apply Nat.leb_le in so. cbn [tm_in] in inside. apply Nat.ltb_lt in inside. now apply at_m.
-  - pose proof c as c'. apply (classify_ext st same mm sound) in c' as (dir & N & P & m & et & _ & _ & _ & _ & kd & _). assert (de : d < e).
-    { rewrite et in inside. unfold ext_head in inside. cbn [tm_in sub_in] in inside. parts. now apply Nat.ltb_lt. }
-    apply shat_index; [lia|exact ht|]. rewrite one_h. apply over_src; [exact inside|lia].
-  - assert (oe : open_top q E t <= e).
-    { apply fold_vtop_le; [exact qe|]. intros k i _. pose proof (proj1 (proj1 (proj2 vars_below) _ _) inside) as f. rewrite Forall_forall in f. exact (f k i). }
+  - assert (oe : open_top q t <= e).
+    { apply open_top_le; [exact qe|]. intros k i. pose proof (proj1 (proj1 (proj2 vars_below) _ _) inside) as f. rewrite Forall_forall in f. exact (f k i). }
     apply shat_index; [exact oe|exact ht|]. rewrite one_h. apply over_src; [exact inside|lia].
 Qed.
 Lemma all_parts_len ts ps : all_parts st same mm q E ts = Some ps -> length ps = length ts.

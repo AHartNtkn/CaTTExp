@@ -1462,6 +1462,18 @@ impl Elab {
                 self.ck.infer(t)?;
                 return Ok(t);
             }
+            // slice 2, step 2: tcut(s) : [T; Z, b] → [T; Z, c] for s : b → c
+            // between multimaps (W⃗ ▸ Z), T := First{ (X : *) (m : (W⃗ ▸ X)) },
+            // derived through the residual (curry, lift, evaluate)
+            "tcut" => {
+                one(g, 1)?;
+                let sc = self.expr(&g[0][0])?;
+                let st = self.ck.infer(sc)?;
+                let (mty, _, _) = self.ck.cell_parts(st, "tcut")?;
+                let (ws, _) = self.ck.op_parts(mty).ok_or("tcut: a cell between multimaps")?;
+                let (tb, _, _) = self.ck.ac_tsig(&ws)?;
+                return Ok(self.ck.ac_cut(tb, sc)?.0);
+            }
             "cutc" | "cute" => {
                 one(g, 2)?;
                 let row = match &g[0][0] {

@@ -3284,9 +3284,13 @@ impl Checker {
         }
     }
 
+    /// t is an iterated identity of x: id(x), id(id(x)), … up to t's own
+    /// dimension (no fixed depth)
     fn id_of_x(&mut self, t: TmId, x: TmId) -> bool {
+        let Ok(tt) = self.infer(t) else { return false };
+        let d = self.st.ty_dim(tt);
         let mut cur = x;
-        for _ in 0..3 {
+        for _ in 0..=d {
             match self.id(cur) {
                 Ok(i) if i == t => return true,
                 Ok(i) => cur = i,
@@ -3925,7 +3929,8 @@ impl Checker {
             // p = comp(u, v) with v = ι_F or itself such a composite
             let mut v = p;
             let mut iota_f = None;
-            for _ in 0..64 {
+            // the chain is finite: each step moves to a proper subterm
+            loop {
                 match self.st.tmd(v).clone() {
                     Tm::Cm(Cmp::Iota, a, None) => {
                         iota_f = Some(a[0]);

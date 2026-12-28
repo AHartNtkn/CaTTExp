@@ -10,8 +10,8 @@
    coherence of the operation case has, as its value, its tree with each
    vertex replaced by the value of its argument ([value]), so composites
    written as coherences are read like planar substitutions. The coherence
-   case asks for equal values, every node used on both sides, and every
-   object used.
+   case asks for the same of the type of the maps under a type of cells, in any
+   dimension ([coh_case]): over a tree with no cells every cell is an identity.
 
    Cells at one vertex ([cell_case]): a chain of 2-cells between nodes of
    the same type, so whiskering a cell (or a vertical composite of cells) by
@@ -30,7 +30,7 @@
    cells are all of type ≡ may stand in any of its gaps. So the type of a
    cell is the total cell of the Gray tensor of the shapes in the order of
    the word: of two cells, the one later in the word is first in the source.
-   Not here yet: the coherence case between cells across vertices, and contexts
+   Not here yet: contexts
    where one object is the edge of several nodes (f, f′, h : (X ▸ X),
    α : f ⇒ f′ gives no f ; h ⇒ f′ ; h here): a tree context has a variable
    for each edge, as for the operation case, so these are refused
@@ -225,15 +225,20 @@ Fixpoint tr_eqb (t u : tr) : bool := match t, u with
       | [], [] => true | c :: cs, d :: ds => tr_eqb c d && go cs ds | _, _ => false end) cs ds
   | _, _ => false end.
 
-(* The coherence case between two maps: equal trees, every node used on both
-   sides, every object of the context in some type *)
-Definition coh_case (G0 : Ctx K) (B : Ty K) (s t : Tm K) : bool :=
-  match B, vvalue G0 s, vvalue G0 t with
-  | arr star _ _, Some v, Some w =>
-      only_trees G0 && tr_eqb v w &&
-      forallb (fun '(n, _) => mem n (tr_nodes v) && mem n (tr_nodes w)) (all_nodes G0) &&
-      forallb (fun x => mem x (flat_map (fun '(_, (xs, y)) => y :: xs) (all_nodes G0)) || mem x (match node_io B with Some (xs, y) => y :: xs | None => [] end)) (objs G0)
-  | _, _, _ => false end.
+(* The coherence case over a tree with no cells: a type of any dimension above the maps from
+   the leaves to the root ([maps_under]). Its sides are not read, since there is nothing to
+   compare. The row asks that the type be well formed, with coherence heads and the heads of
+   PlanarRule.v's [extra_with] only, and each object is the output of at most one node and an
+   input of at most one. So a map from the leaves to the root is the tree of the context, with
+   every node used once; and a cell is an identity, because there is no cell to build another
+   from. Before 2026-12-28 the case was for two maps only, with their values compared. It refused
+   every coherence between cells. It also read contexts where an object is the edge of several
+   places, such as x, y, z, f : x → y, m : (x, y ▸ z), which are no pasting contexts of the
+   sheet and are refused now; a cell there is a coherence over the linear tree at repeated
+   arguments (Core/PlanarSubstValue.v; notes/open-issues.md S148). *)
+Fixpoint maps_under (B : Ty K) : Ty K := match B with
+  | arrg star _ _ _ | star => B | arrg C _ _ _ | eqv C _ _ => maps_under C end.
+Definition coh_case (G0 : Ctx K) (B : Ty K) : bool := op_case G0 (maps_under B).
 
 (* Cells at one vertex: a chain c₁ : n₀ ⇒ n₁, …, c_k : n_{k-1} ⇒ n_k of cells
    between nodes (a globular pasting context of 2-cells at that vertex). The
@@ -559,8 +564,8 @@ Definition cell_gap (G0 : Ctx K) (g : nat) : bool :=
 
 Definition tree_side (G0 : Ctx K) (A0 : Ty K) : bool := match A0 with
   | arrg star _ _ 0 => op_case G0 A0
-  | arrg B s t g => coh_case G0 B s t || (cell_case G0 B s t && cell_gap G0 g) || word_case G0 A0
-  | eqv B s t => coh_case G0 B s t || word_case G0 A0
+  | arrg B s t g => coh_case G0 B || (cell_case G0 B s t && cell_gap G0 g) || word_case G0 A0
+  | eqv B _ _ => coh_case G0 B || word_case G0 A0
   | _ => false end.
 (* A pattern of the globular rule: coherence heads only, in Γ₀ and A₀ and in the
    Δ and A of each coherence in them, and no cell in another gap than the last.
@@ -595,7 +600,7 @@ Definition total := Generic.total view.
 Definition op_case := Generic.op_case view.
 Definition is_plain := Generic.is_plain rule pname_eqb.
 Definition value := Generic.value rule pname_eqb view.
-Definition coh_case := Generic.coh_case rule pname_eqb view.
+Definition coh_case := Generic.coh_case view.
 Definition cell_case := Generic.cell_case rule pname_eqb view.
 Definition tree_side := Generic.tree_side rule pname_eqb view.
 Definition tree_accept := Generic.tree_accept rule pname_eqb view.

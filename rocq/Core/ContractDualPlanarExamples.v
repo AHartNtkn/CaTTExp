@@ -67,8 +67,7 @@ Lemma tree_self k m r : view k = Some m -> term_rows K tree_table k d_nil = Some
 Proof. destruct k; [discriminate|]. intros [= ->] row. unfold mm_terms. change (term_rows K tree_table (mmh m) d_nil) with (mm_rows mmh m d_nil) in row. now rewrite row. Qed.
 Lemma tree_refl k : same_name K tree_table k k = true. Proof. destruct k as [[|[]|[]]|m]; cbn; [reflexivity..|apply mm_eqb_refl]. Qed.
 Definition tree_op_side := dual_op_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self.
-Definition tree_coh_side := dual_coh_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self
-  (fun _ => eq_refl) tree_extra tree_accept (fun _ _ => eq_refl) tree_refl.
+Definition tree_coh_side := dual_coh_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self.
 Definition tree_cell_side := dual_cell_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self
   (fun _ => eq_refl) tree_extra tree_accept (fun _ _ => eq_refl) tree_refl.
 

@@ -2,7 +2,7 @@
    disk of a tower of cells in a middle gap of a map, in every dimension. The input
    word accepts it (Core/MiddleTowers.v, refl_word); here the rest of the row. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Subst Core.Cells Core.Contract Core.ContractRun Core.ContractInduction Core.Multimap Core.PlanarTree Core.Kernel Core.MiddleTowers Core.MiddleGaps.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Subst Core.Cells Core.Contract Core.ContractRun Core.ContractInduction Core.Multimap Core.PlanarTree Core.Kernel Core.Definitions Core.ContractDeep Core.InductionEvery Core.MiddleTowers Core.MiddleGaps.
 Import ListNotations.
 Import PlanarTree.Generic.
 
@@ -87,8 +87,19 @@ End Spheres.
 (* In the kernel *)
 Section InKernel.
 Context {N : Type} (eqn : N -> N -> bool) (eqs : forall a b, eqn a b = true -> a = b) (eqr : forall a, eqn a a = true).
+Context (defs : @definitions (head N)) (apart : separate (kernel eqn eqs) defs).
 Local Abbreviation K := (head N).
-Local Abbreviation T := (kernel eqn eqs).
+Local Abbreviation T := (with_definitions (kernel eqn eqs) defs).
+Lemma no_def_rule c : defs (@rule N c) = None.
+Proof. destruct (rule_has_row eqn eqs c) as (ix & r & f). exact (proj1 apart _ _ _ f). Qed.
+Lemma no_def_mm p : defs (@multimap N p) = None.
+Proof.
+  destruct p as [m| |a b c]; [refine (proj1 apart (multimap (mm_list m)) d_nil {| premises := []; arity := stars (S (S m)); result := star |} eq_refl)
+    |refine (proj1 apart (multimap mm_nil) d_nil {| premises := []; arity := empty; result := star |} eq_refl)
+    |refine (proj1 apart (multimap (mm_psub a b c)) d_nil {| premises := []; arity := psub_arity (@multimap N) a b c; result := psub_result (@multimap N) a b c |} eq_refl)].
+Qed.
+Lemma has_mm p ix : term_rows K T (@multimap N p) ix = mm_rows (@multimap N) p ix.
+Proof. cbn [term_rows with_definitions]. now rewrite no_def_mm. Qed.
 Local Abbreviation mm := (@multimap N).
 Local Abbreviation vw := (@as_multimap N).
 Local Abbreviation R := (@rule N).
@@ -123,14 +134,14 @@ Proof. pose proof two as t. destruct n as [|[|m]]; [lia|lia|]. cbn [seq objlist 
 Lemma gap_tA k : gap_ok (width K T) (tA k) g = true.
 Proof.
   destruct k as [|k].
-  - cbn [Typing.width kernel]. change (tA 0) with (arr star (objlist mm (seq 0 n)) (var (K := K) n)). cbn [gap_ok]. rewrite width_seq.
+  - cbn [Typing.width with_definitions kernel]. change (tA 0) with (arr star (objlist mm (seq 0 n)) (var (K := K) n)). cbn [gap_ok]. rewrite width_seq.
     unfold gap_valid in valid. apply orb_true_iff in valid as [v|v]; [apply Nat.leb_le in v; lia|apply Nat.ltb_lt in v; apply Nat.leb_le; lia].
   - rewrite (tA_S mm n g middle). destruct (tA_form mm n g middle k) as (C & t & u & h & e). rewrite e. cbn [gap_ok]. apply Nat.eqb_refl.
 Qed.
 Lemma tower_typed k : ok_ctx _ T (vctx n (tl_ k)) * ok_ty _ T (vctx n (tl_ k)) (tA k).
 Proof.
   induction k as [|k [c a]].
-  - change (vctx n (tl_ 0)) with (vctx n (K := K) []). rewrite stars_vctx. split; [apply stars_ctx|]. apply (hom_typed T mm (fun _ _ => eq_refl)).
+  - change (vctx n (tl_ 0)) with (vctx n (K := K) []). rewrite stars_vctx. split; [apply stars_ctx|]. apply (hom_typed T mm has_mm).
     + pose proof two. destruct n; [lia|discriminate].
     + apply seq_stars. intros v lv. rewrite <- stars_vctx. apply vctx_star. lia.
     + rewrite <- stars_vctx. apply vctx_star. lia.
@@ -193,7 +204,7 @@ Proof.
   { apply eqv_ok; [apply dk_typed|..]; constructor; apply top_lookup. }
   assert (ids_ok : ok_sub _ T (dk k) (ids (len (dk k))) (dk k)) by (apply ids_into; [now intros|apply dk_typed]).
   apply (by_row T (dk k) _ _ {| premises := [is_sub (dk k) (ids (len (dk k))) (dk k)]; arity := dk k; result := reflT mm n g k |}).
-  - cbn [term_rows kernel kernel_rows]. pose proof (plain_row_with R (same_head eqn) (same_head_refl eqn eqr) in_patterns (accept eqn) (dk k) (reflT mm n g k) _ _ _ (dk_full mm n g two middle R k l)) as e.
+  - cbn [term_rows with_definitions]. rewrite no_def_rule. cbn [term_rows kernel kernel_rows]. pose proof (plain_row_with R (same_head eqn) (same_head_refl eqn eqr) in_patterns (accept eqn) (dk k) (reflT mm n g k) _ _ _ (dk_full mm n g two middle R k l)) as e.
     rewrite (proj1 (subst_ids _)) in e. rewrite e, mixed_dk, (accept_dk k l). assert (mr : mty (reflT mm n g k) = true) by (unfold reflT; cbn [mixed_ty_with mixed_tm_with]; now rewrite mixed_tA). now rewrite mr.
   - exact ty.
   - apply dk_typed.
@@ -207,8 +218,9 @@ End InKernel.
    ≡ level, has a middle tower as its generic type *)
 Section Shapes.
 Context {N : Type} (eqn : N -> N -> bool) (eqs : forall a b, eqn a b = true -> a = b) (eqr : forall a, eqn a a = true).
+Context (defs : @definitions (head N)) (apart : separate (kernel eqn eqs) defs).
 Local Abbreviation K := (head N).
-Local Abbreviation T := (kernel eqn eqs).
+Local Abbreviation T := (with_definitions (kernel eqn eqs) defs).
 Local Abbreviation mm := (@multimap N).
 Local Abbreviation R := (@rule N).
 
@@ -220,14 +232,14 @@ Proof.
   match goal with H : ok_ty _ _ G (arrg star src tgt h) |- _ => rename H into dB end.
   inversion dB; subst; [|discriminate].
   match goal with H : ok_tm _ _ G src star |- _ => rename H into ds end.
-  cbn [gap_ok Typing.width kernel] in gt. apply Nat.leb_le in gt.
+  cbn [gap_ok Typing.width with_definitions kernel] in gt. apply Nat.leb_le in gt.
   destruct src as [i| |k ix l]; [cbn [mm_width] in gt; lia|cbn [mm_width] in gt; lia|].
   destruct ix; [|destruct k; cbn [mm_width] in gt; lia..].
   destruct k; cbn [mm_width as_multimap] in gt; try lia. match goal with |- context [former (multimap ?m0) _ _] => destruct m0 as [m| |] end; cbn [mm_width as_multimap] in gt; try lia.
   inversion ds; subst.
   match goal with H : term_rows _ _ _ _ = Some _ |- _ => rename H into found end.
   match goal with H : ok_sub _ _ G l _ |- _ => rename H into dl end.
-  cbn [term_rows kernel kernel_rows mm_rows] in found. injection found as <-. cbn [arity] in dl.
+  rewrite (has_mm eqn eqs defs apart) in found. cbn [mm_rows] in found. injection found as <-. cbn [arity] in dl.
   pose proof (sub_length _ _ _ _ dl) as L. change (len (extend (extend (stars m) star) star)) with (len (@Multimap.stars K (S (S m)))) in L. rewrite Multimap.stars_len in L.
   exists (S (S m)). split; [|split; [lia|]].
   { unfold gap_valid. apply orb_true_iff. right. apply Nat.ltb_lt. lia. }
@@ -237,6 +249,18 @@ Proof.
   rewrite (tA_S mm (S (S m)) _ m2 0). change (tA mm (S (S m)) (S (S g')) 0) with (arr star (objlist mm (seq 0 (S (S m)))) (var (K := K) (S (S m)))).
   rewrite (objlist_seq mm (S (S m)) _ two m2). cbn [sphere_at fst snd]. rewrite L, ids_len. replace (S (S m) - 2) with m by lia. reflexivity.
 Qed.
+(* kernel_wide (MiddleGaps.v) with definitions *)
+Lemma wide : wide_lists T.
+Proof.
+  split.
+  - intros k ix r l found w. cbn [Typing.width with_definitions kernel mm_width] in w.
+    destruct ix; [|destruct k; lia..]. destruct k; cbn [as_multimap] in w; try lia.
+    lazymatch goal with x : mm_name |- _ => destruct x as [m| |] end; try lia.
+    rewrite (has_mm eqn eqs defs apart) in found. cbn [mm_rows] in found. injection found as <-. cbn [arity].
+    change (@Multimap.stars K (S (S m)) = fold_left extend (repeat star (len (@Multimap.stars K (S (S m))))) empty). now rewrite Multimap.stars_len, stars_fold.
+  - intros k ix l _. apply le_n.
+Qed.
+
 Fixpoint cells_only (A : Ty K) : bool := match A with star => true | arrg B _ _ _ => cells_only B | eqv _ _ _ => false end.
 Definition top_gap (A : Ty K) : nat := match A with arrg _ _ _ g => g | _ => 0 end.
 Lemma vctx_step n0 l (B : Ty K) : vctx n0 (l ++ [B; B]) = extend (extend (vctx n0 l) B) B.
@@ -273,7 +297,7 @@ Qed.
    with sphere_ok_wide in place of sphere_ok, so with no condition on the gaps *)
 Lemma refl_typed_wide G A a : refl_good R T A -> ok_ty _ T G A -> ok_tm _ T G a A -> ok_tm _ T G (refl_ R A a) (eqv A a a).
 Proof.
-  intros good ty da. destruct (kernel_sphere_ok eqn eqs G A ty) as [[[wP tP] bP] back]. pose proof (sub_length _ _ _ _ bP) as L.
+  intros good ty da. destruct (sphere_ok_wide T G A wide ty) as [[[wP tP] bP] back]. pose proof (sub_length _ _ _ _ bP) as L.
   assert (into : ok_sub _ T G (sub_extend (boundary A) a) (disk A)) by (constructor; [exact bP|now rewrite back]).
   assert (wD : ok_ctx _ T (disk A)) by now constructor.
   pose proof (tm_subst K T _ _ _ into (ctx_scope K T _ wD) _ _ good) as moved. rewrite refl_generic in moved by (rewrite <- L; apply compose_ids).
@@ -285,7 +309,23 @@ Theorem refl_middle G A a : ok_ty _ T G A -> cells_only A = true -> low_gaps A =
 Proof.
   intros d co lg da. apply refl_typed_wide; [|exact d|exact da].
   destruct (mid_shape G A d co lg) as (n & g & k & v & tw & m2 & k1 & _ & e).
-  pose proof (refl_good_tA eqn eqs eqr n g v m2 k k1) as good.
+  pose proof (refl_good_tA eqn eqs eqr defs apart n g v m2 k k1) as good.
   unfold refl_good, disk, top, poles, generic in *. rewrite e. rewrite (sphere_false mm n g tw m2 k k1) in good. exact good.
 Qed.
+(* J along a cell c : a ≡_B y whose type B has its cells in a middle gap, into a type
+   of cells A in the last gaps, with its comparison cell (InductionEvery.v, J_ok_at and
+   J_comp_ok_at, with refl at a from refl_middle) *)
+Lemma rows_d c ix r : coh_rows R (same_name K T) c ix = Some r -> deep_index R (same_name K T) c ix = true -> term_rows K T (R c) ix = Some r.
+Proof. exact (defined_globular eqn eqs defs apart c ix r). Qed.
+Lemma name_refl_d k : same_name K T k k = true. Proof. exact (same_head_refl eqn eqr k). Qed.
+Theorem middle_induction P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
+  cells_only B = true -> low_gaps B = false -> last_gaps A = true ->
+  forall G s d b c, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) -> ok_tm _ T G b (subst_ty B s) -> ok_tm _ T G c (eqv (subst_ty B s) (subst_tm a s) b) ->
+  ok_tm _ T G (J R P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
+Proof. intros wP dB da sA dA co lg lA. exact (J_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_middle P B a dB co lg da) lA). Qed.
+Theorem middle_induction_at_refl P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
+  cells_only B = true -> low_gaps B = false -> last_gaps A = true ->
+  forall G s d, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) ->
+  ok_tm _ T G (J_comp R P B a A s d) (eqv (subst_ty (at_refl R P B a A) s) (J R P B a A s d (subst_tm a s) (subst_tm (refl_ R B a) s)) d).
+Proof. intros wP dB da sA dA co lg lA. exact (J_comp_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_middle P B a dB co lg da) lA). Qed.
 End Shapes.

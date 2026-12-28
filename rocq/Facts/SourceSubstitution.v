@@ -1,11 +1,11 @@
 (* Substitution in the source maps of morphism components. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Morphisms Places.
-From CaTTExp.Facts Require Import SourceMap Substitution FiniteSubstitution.
+From CaTTExp.Facts Require Import NamedScope SourceMap Substitution FiniteSubstitution.
 From CaTTExp.Kernel Require Import Scope.
 Import ListNotations.
 
-Local Lemma wk_as_sub a t : wk a t = sub (fun i => var (a + i)) t.
+Lemma wk_as_sub a t : wk a t = sub (fun i => var (a + i)) t.
 Proof.
   pose proof (ren_ty_as_sub (Nat.add a) (maps [] t)) as same.
   now injection same.
@@ -235,7 +235,7 @@ Proof.
     rewrite length_skipn, morphisms, <- mor_count. lia.
 Qed.
 
-Local Lemma subst_scoped_macro f t args :
+Lemma subst_scoped_macro f t args :
   scoped_tm (length args) t -> sub f (t[! args]) = t[! sub_args f args].
 Proof.
   intros scoped.
@@ -250,7 +250,7 @@ Lemma subst_pull_part f E S_ X p u j :
 Proof.
   change (sub f ((gen (pull_sg (var 4) (var 3) (var 2) (var 1) (var 0)) j)[! [u; p; X; S_; E]]) =
     (gen (pull_sg (var 4) (var 3) (var 2) (var 1) (var 0)) j)[! sub_args f [u; p; X; S_; E]]).
-  apply subst_scoped_macro. vm_compute. repeat split; lia.
+  apply subst_scoped_macro, pull_template_scope.
 Qed.
 
 Local Lemma subst_part_of f G i :

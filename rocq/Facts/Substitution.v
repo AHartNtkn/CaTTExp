@@ -222,6 +222,19 @@ Proof.
     intros f' g' h' agree n. apply agree.
 Qed.
 
+Lemma ren_value_as_sub f w :
+  tr_value (nat -> nat) (fun f i => var (f i)) up_ren f w =
+  sub_value (fun i => var (f i)) w.
+Proof.
+  transitivity (sub_value var (tr_value (nat -> nat) rename_var up_ren f w)).
+  - symmetry. destruct traverse_identity as (_ & _ & _ & _ & _ & identity & _).
+    now apply identity.
+  - pose proof (traverse_comp rename_var subst_var subst_var up_ren up_sub up_sub
+      (fun f g h => forall i, g (f i) = h i)
+      (fun f g h same i => same i) up_ren_sub) as (_ & _ & _ & _ & _ & fusion & _).
+    exact (fusion w f var (fun i => var (f i)) (fun i => eq_refl)).
+Qed.
+
 Lemma shift_lookup m g n : up_ren m g (m + n) = m + g n.
 Proof.
   unfold up_ren. assert (above : (m + n <? m) = false) by (apply Nat.ltb_ge; lia).

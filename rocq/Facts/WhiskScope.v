@@ -297,3 +297,33 @@ Proof.
   destruct b; cbn [the_I I_0 I_1 Iend arrow_sg scoped_tm scoped_sg scoped_bindings total entry_size scoped_entry
     scoped_ty scoped_all length Nat.add]; repeat split; lia.
 Qed.
+
+Lemma end_hom_scope n I Xs X Ys A H (b : bool) :
+  I_at I = length Xs -> base_of H = Some (Xs ++ X :: Ys,A) ->
+  scoped_hom n H -> scoped_tm n (if b then I_1 I else I_0 I) ->
+  scoped_hom n (end_hom I b H).
+Proof.
+  intros slot shape hom_scope endpoint_scope. unfold end_hom, at_end.
+  cbn [hom_of]. rewrite slot.
+  set (f := if b then I_1 I else I_0 I).
+  set (after := length (inputs H) - S (length Xs)).
+  assert (same : hom_of (whisk_ (2 + dim H) (one_plug (length Xs) after [] f) None (Cel H (var 0))) =
+    hom_of (whisk_ (2 + dim H) (one_plug (length Xs) after [] f) None (Cel H f))).
+  { replace (2 + dim H) with (S (S (dim H))) by lia.
+    now rewrite !whisk_one_step. }
+  change (scoped_hom n
+    (hom_of (whisk_ (2 + dim H) (one_plug (length Xs) after [] f) None (Cel H (var 0))))).
+  rewrite same.
+  exact (Logic.proj1 (whisk_one_scope (2 + dim H) n H f Xs X Ys A [] f after
+    shape hom_scope endpoint_scope Logic.I endpoint_scope)).
+Qed.
+
+Lemma end_hom_dimension I b H : dim (end_hom I b H) = dim H.
+Proof.
+  unfold end_hom, at_end, whisk. cbn [hom_of].
+  change (dim (hom_of (whisk_ (S (S (dim H)))
+    (one_plug (I_at I) (length (inputs H) - S (I_at I)) [] (if b then I_1 I else I_0 I)) None
+    (Cel H (var 0)))) = dim H).
+  rewrite whisk_one_step. unfold dim at 1. cbn [hom_of whisk_hom faces].
+  now rewrite length_map, length_combine, length_seq, Nat.min_id.
+Qed.

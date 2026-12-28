@@ -145,6 +145,14 @@ Proof.
   exact (entry_scope e n m f).
 Qed.
 
+Lemma rename_value_scope w n m f :
+  (forall i, i < n -> f i < m) -> scoped_value n w ->
+  scoped_value m (tr_value (nat -> nat) (fun f i => var (f i)) up_ren f w).
+Proof.
+  destruct (renaming_scope false) as (_ & _ & _ & _ & _ & value_scope & _).
+  exact (value_scope w n m f).
+Qed.
+
 Lemma wk_ty_scope_iff A n d : scoped_ty (d + n) (wk_ty d A) <-> scoped_ty n A.
 Proof.
   split.
@@ -207,6 +215,26 @@ Proof.
   revert i. induction s as [|t s IH]; intros [|i] scope bound; cbn [length] in bound; try lia.
   - exact (proj1 scope).
   - apply IH; [exact (proj2 scope)|now apply Nat.succ_lt_mono].
+Qed.
+
+Lemma scoped_args_wk n k s :
+  scoped_args n s -> scoped_args (k+n) (map (wk k) s).
+Proof.
+  induction s as [|t s IH]; [exact (fun scope => scope)|].
+  intros [head tail]. split; [now apply wk_tm_scope_iff|now apply IH].
+Qed.
+
+Lemma scoped_args_skipn n k s : scoped_args n s -> scoped_args n (skipn k s).
+Proof.
+  revert s. induction k as [|k IH]; intros [|t s]; try exact (fun h => h).
+  intros [_ tail]. now apply IH.
+Qed.
+
+Lemma scoped_sg_skipn n d k es :
+  scoped_sg n (Sg d es) -> scoped_sg n (Sg d (skipn k es)).
+Proof.
+  revert es. induction k as [|k IH]; intros [|e es]; try exact (fun scoped => scoped).
+  intros [_ tail]. now apply IH.
 Qed.
 
 Lemma partial_substitution_ty_scope n s A :

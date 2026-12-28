@@ -54,7 +54,7 @@ Proof.
     do 3 eexists. split; [reflexivity|unfold vs; now rewrite length_map, length_seq].
 Qed.
 
-Local Lemma ordinary_family_shape vis N F :
+Lemma ordinary_family_shape vis N F :
   family_ok vis [] None N F ->
   exists v s G, F = Fam v s G /\ length G = fib_size.
 Proof.
@@ -64,7 +64,7 @@ Proof.
   - contradiction.
 Qed.
 
-Local Lemma wk_value_zero w : wkv 0 w = w.
+Lemma wk_value_zero w : wkv 0 w = w.
 Proof.
   set (vr := fun (f : nat -> nat) i => var (f i)).
   set (vs := fun (f : nat -> tm) i => f i).
@@ -284,7 +284,7 @@ Proof.
   - exact IH.
 Qed.
 
-Local Lemma projection_shift A r es :
+Lemma projection_shift A r es :
   proj_of es (target_of A) <> None ->
   proj_of (field A r :: es) (target_of (wk_ty 1 A)) <> None.
 Proof.

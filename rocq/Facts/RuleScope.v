@@ -37,7 +37,7 @@ Local Lemma scope_type_head Γ A ps :
   Forall full_premise_scope (j_ty Γ A :: ps) -> scoped_ty (length Γ) A.
 Proof. intro scoped. exact (Logic.proj2 (Logic.proj1 (Forall_inv scoped))). Qed.
 
-Local Lemma side_derivation Σ s :
+Lemma side_derivation Σ s :
   derivable Σ (j_side s) -> side_holds s.
 Proof. inversion 1 as [J ps row _]; subst. now inversion row. Qed.
 

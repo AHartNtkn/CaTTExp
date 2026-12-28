@@ -1,6 +1,6 @@
 (* Scope of types and coherences written with names and levels. *)
 From CaTTExp.Kernel Require Import Limits Scope.
-From CaTTExp.Facts Require Import ScopeTraversal Substitution.
+From CaTTExp.Facts Require Import ScopeReflection ScopeTraversal Substitution.
 Import ListNotations.
 
 Lemma scoped_all_app {A} (P : A -> Prop) xs ys :
@@ -292,4 +292,32 @@ Proof.
     split; [|lia]. apply ty_of_scope, (scoped_hom_weaken_depth (shape_size H));
       [lia|apply generic_hom_scope].
   - apply scoped_all_app. split; [now apply scoped_shape_arguments|now split].
+Qed.
+
+
+Lemma pull_template_scope i :
+  scoped_tm 5 (gen (pull_sg (var 4) (var 3) (var 2) (var 1) (var 0)) i).
+Proof.
+  change (scoped_tm 5 (gen (pull_sg (var 4) (var 3) (var 2) (var 1) (var 0)) 0)).
+  apply check_tm_scope_sound. vm_compute. reflexivity.
+Qed.
+
+Lemma id_ob_scope n X : scoped_tm n X -> scoped_tm n (id_ob X).
+Proof.
+  intros scope. apply gencoh_scope.
+  - intros [|i] A declared; [|destruct i; discriminate]. now injection declared as <-.
+  - cbn [length scoped_ty scoped_all scoped_tm]. repeat split; lia.
+  - now split.
+Qed.
+
+Lemma thenm_scope n X Y Z f g :
+  scoped_tm n X -> scoped_tm n Y -> scoped_tm n Z -> scoped_tm n f -> scoped_tm n g ->
+  scoped_tm n (thenm X Y Z f g).
+Proof.
+  intros X_scope Y_scope Z_scope f_scope g_scope.
+  assert (template : scoped_tm 5 (thenm (var 4) (var 3) (var 2) (var 1) (var 0)))
+    by (apply check_tm_scope_sound; vm_compute; reflexivity).
+  destruct template as [context [result _]].
+  exact (conj context (conj result (conj g_scope (conj f_scope
+    (conj X_scope (conj Z_scope (conj Y_scope I))))))).
 Qed.

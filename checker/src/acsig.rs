@@ -34,7 +34,8 @@ pub(crate) struct AcSigma {
     pub kx: TmId,
     /// σ_f moved: [c_y, c′_y, m_y] → θ ∘ [c_x, c′_x, m_x]
     pub cell: TmId,
-    /// for the evaluation at x₀: [M, κ₀(M), P, κ₀(P), κ₁(P), κᵢ(P), U₁, U_θ]
+    /// for the evaluation at x_ε: [M, κ₀(M), P, κ₀(P), κ₁(P), κᵢ(P), U₁, U_θ,
+    /// κ₁(M), Q, κ₀(Q), κ₁(Q), κᵢ(Q)]
     /// with U₁ := ends[1], U_θ : [θ c_x, θ c′_x, m_x ▹ θ] ≡ θ ∘ p_x
     pub ev: Vec<TmId>,
     /// the arguments (p, q, r, c, k₀, k₁, kᵢ) of arr_uniq0 for ky, U₁, U_θ
@@ -373,8 +374,14 @@ impl Checker {
     /// etr((U ▹ x₀)⁻¹, κ₀[p, q, r]) ≡ k₀, by (unit) at the type of that ≡
     /// with (unit-β) and L1z at the lift
     pub(crate) fn arr_ak(&mut self, p: TmId, q: TmId, r: TmId, c: TmId, k0: TmId, k1: TmId, ki: TmId) -> R<TmId> {
+        self.arr_ak_at(p, q, r, c, k0, k1, ki, 0)
+    }
+
+    /// Ak at the end ε: etr((U ▹ x_ε)⁻¹, κ_ε[p, q, r]) ≡ k_ε
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn arr_ak_at(&mut self, p: TmId, q: TmId, r: TmId, c: TmId, k0: TmId, k1: TmId, ki: TmId, eps: usize) -> R<TmId> {
         let bi = self.interval()?;
-        let x0 = self.st.tm(Tm::Sg(SgK::Up(1), bi, vec![]));
+        let x0 = self.st.tm(Tm::Sg(SgK::Up(1 + eps as u32), bi, vec![]));
         let (ins, out, g, tp, tr) = self.arrow_parts(p, q, r)?;
         if g as usize != ins.len() {
             return Err("internal: Ak at the last slot only".into());
@@ -410,19 +417,20 @@ impl Checker {
         let body0 = self.st.ty(Ty::Eqv(cty, lift, t0v[0]));
         let cc = self.st.close_ty(body0, &v0);
         let pc = self.refl_any(lift)?;
-        // C′ := etr((U(d…) ▹ x₀)⁻¹, κ₀(lift)) ≡ d₀
+        // C′ := etr((U(d…) ▹ x_ε)⁻¹, κ_ε(lift)) ≡ d_ε
+        let kle = if eps == 0 { kl0 } else { kl1 };
         let (v1, t1v) = mk(self)?;
         let ud = self.acs_sg(SgK::ArrU(cc), [f.clone(), t1v.clone(), vec![pc]].concat())?;
         let w = self.acs_wz(ud, &ins, x0)?;
         let ws = self.esym1(w)?;
-        let lhs = self.etr_any(ws, kl0)?;
+        let lhs = self.etr_any(ws, kle)?;
         let lt = self.infer(lhs)?;
-        let body1 = self.st.ty(Ty::Eqv(lt, lhs, t1v[1]));
+        let body1 = self.st.ty(Ty::Eqv(lt, lhs, t1v[1 + eps]));
         let c1 = self.st.close_ty(body1, &v1);
         // at the lift: U(lift…) ≡ refl by (unit-β)
         let ul = self.acs_sg(SgK::ArrU(cc), [f.clone(), vec![lift, kl0, kl1, kli, pc]].concat())?;
         let ub = self.acs_sg(SgK::ArrUB(cc), [f.clone(), vec![pc]].concat())?;
-        let base = self.acs_l1z(&ins, x0, kl0, ul, ub)?;
+        let base = self.acs_l1z(&ins, x0, kle, ul, ub)?;
         self.acs_sg(SgK::ArrU(c1), [f, vec![c, k0, k1, ki, base]].concat())
     }
 
@@ -553,7 +561,7 @@ impl Checker {
         let kx = self.etr_any(ekx, uth)?;
         let eky = self.esym1(ends[0])?;
         let cell = self.mv(sigma, eky, kx)?;
-        let ev = vec![m, k0m, pf, k0p, k1p, kip, ends[1], uth];
+        let ev = vec![m, k0m, pf, k0p, k1p, kip, ends[1], uth, k1m, pg, k0q, k1q, kiq];
         Ok(AcSigma { sigma, ky: ends[0], kx: ends[1], cell, ev, aks })
     }
 

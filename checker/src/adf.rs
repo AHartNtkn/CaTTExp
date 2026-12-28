@@ -562,23 +562,27 @@ impl Checker {
         self.coh_at(h, args)
     }
 
-    /// EA : σ_f.cell(1⃗, x₀) ≡ mv(c_f, κ₀(p_y)⁻¹, t₀⁻¹)
-    pub(crate) fn adf_ea(&mut self, th: TmId, mx: TmId, sg: &crate::acsig::AcSigma, ws: &[TmId]) -> R<TmId> {
+    /// EA at the end ε: σ_f.cell(1⃗, x_ε) ≡ mv(c, κ_ε(p_y)⁻¹, t_ε⁻¹) with
+    /// c := c_f (ε = 0) or c′_f (ε = 1)
+    pub(crate) fn adf_ea(&mut self, sg: &crate::acsig::AcSigma, ws: &[TmId], eps: usize) -> R<TmId> {
         let bi = self.interval()?;
         let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
         let (x0, x1, i) = (ups[0], ups[1], ups[2]);
-        let (m, k0m, _pf, k0p, k1p, kip, e1, uth) = (sg.ev[0], sg.ev[1], sg.ev[2], sg.ev[3], sg.ev[4], sg.ev[5], sg.ev[6], sg.ev[7]);
-        let _ = x1;
+        let z = ups[eps];
+        let ev = sg.ev.clone();
+        let (m, e1, uth) = (ev[0], ev[6], ev[7]);
+        // κ_ε(M), and κ₀, κ₁, κᵢ of P (ε = 0) or Q (ε = 1)
+        let (kem, kz0, kz1, kzi) = if eps == 0 { (ev[1], ev[3], ev[4], ev[5]) } else { (ev[8], ev[10], ev[11], ev[12]) };
         // the cell is mv(σ, ky⁻¹, kx)
         let (ka0, kb0) = self.adf_mvk(sg.cell)?;
-        let s0 = self.adf_plmv(sg.sigma, ka0, kb0, ws, x0)?;
+        let s0 = self.adf_plmv(sg.sigma, ka0, kb0, ws, z)?;
         let (_, _, s0r) = self.eq_ends(s0)?;
         let (c1, d1) = self.adf_mvk(s0r)?;
-        let xcc = self.adf_xcc(ws, m, x0, i)?;
+        let xcc = self.adf_xcc(ws, m, z, i)?;
         let e_x = self.acc_mvi(xcc)?;
-        let cc = self.acc_cc(k0m, ws, i)?;
+        let cc = self.acc_cc(kem, ws, i)?;
         let e_c = self.acc_mvi(cc)?;
-        let e_p = self.acc_mvi(kip)?;
+        let e_p = self.acc_mvi(kzi)?;
         let st1 = self.adf_sub(e_x, c1, d1)?;
         let (_, _, r1) = self.eq_ends(st1)?;
         let (c2, d2) = self.adf_mvk(r1)?;
@@ -587,21 +591,23 @@ impl Checker {
         let (c3, d3) = self.adf_mvk(r2)?;
         let st3 = self.adf_sub(e_p, c3, d3)?;
         let chain = self.mf_chain(vec![s0, st1, st2, st3])?;
-        // the ≡'s
-        let a0 = self.arr_ak(sg.aks[0][0], sg.aks[0][1], sg.aks[0][2], sg.aks[0][3], sg.aks[0][4], sg.aks[0][5], sg.aks[0][6])?;
-        let a1 = self.arr_ak(sg.aks[1][0], sg.aks[1][1], sg.aks[1][2], sg.aks[1][3], sg.aks[1][4], sg.aks[1][5], sg.aks[1][6])?;
-        let a2 = self.arr_ak(sg.aks[2][0], sg.aks[2][1], sg.aks[2][2], sg.aks[2][3], sg.aks[2][4], sg.aks[2][5], sg.aks[2][6])?;
-        let ak0 = self.adf_sl(a0)?;
-        let ak1 = self.adf_sl(a1)?;
-        let xc0 = self.acs_xc(ws, m, x0, x0)?;
-        let xc1 = self.acs_xc(ws, m, x0, x1)?;
-        let w0 = self.acs_wz(k0m, ws, x0)?;
-        let w1 = self.acs_wz(k0m, ws, x1)?;
+        // the ≡'s, by Ak at ε for ky, U₁ and U_θ
+        let mut aks = vec![];
+        for q in 0..3 {
+            let a = sg.aks[q].clone();
+            aks.push(self.arr_ak_at(a[0], a[1], a[2], a[3], a[4], a[5], a[6], eps)?);
+        }
+        let ak0 = self.adf_sl(aks[0])?;
+        let ak1 = self.adf_sl(aks[1])?;
+        let xc0 = self.acs_xc(ws, m, z, x0)?;
+        let xc1 = self.acs_xc(ws, m, z, x1)?;
+        let w0 = self.acs_wz(kem, ws, x0)?;
+        let w1 = self.acs_wz(kem, ws, x1)?;
         let (_, k, _) = self.eq_ends(ak0)?;
-        let ys = self.adf_ysrc(ws, x0, sg.ky, xc0, w0, k0p, k, ak0)?;
+        let ys = self.adf_ysrc(ws, z, sg.ky, xc0, w0, kz0, k, ak0)?;
         let (_, kk, _) = self.eq_ends(ak1)?;
-        let (_, _, t0) = self.eq_ends(a2)?;
-        let yt = self.adf_ytgt(ws, x0, e1, xc1, w1, k1p, kk, ak1, uth, t0, a2)?;
+        let (_, _, t0) = self.eq_ends(aks[2])?;
+        let yt = self.adf_ytgt(ws, z, e1, xc1, w1, kz1, kk, ak1, uth, t0, aks[2])?;
         let (_, _, cr) = self.eq_ends(chain)?;
         let ra = match self.st.tmd(cr).clone() {
             Tm::Coh(_, v) => v,
@@ -609,23 +615,23 @@ impl Checker {
         };
         let cf = ra[ra.len() - 1];
         let fin = self.acc_mvc2(cf, ys, yt)?;
-        let _ = (th, mx);
         self.mf_chain(vec![chain, fin])
     }
 
     /// D_f for the arrow component â_f, and G_x, G_y
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn adf_df(&mut self, tb: BrepId, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId) -> R<(TmId, TmId, TmId)> {
+    pub(crate) fn adf_df(&mut self, tb: BrepId, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId, eps: usize) -> R<(TmId, TmId, TmId)> {
         let bi = self.interval()?;
-        let x0 = self.st.tm(Tm::Sg(SgK::Up(1), bi, vec![]));
+        let x0 = self.st.tm(Tm::Sg(SgK::Up(1 + eps as u32), bi, vec![]));
+        let ke = if eps == 0 { SgK::ArrK0 } else { SgK::ArrK1 };
         let sg = self.ac_sigma(th, mx, my, cf, cf2, mf)?;
         let (cut, _, _, _) = self.ac_cut(tb, sg.cell)?;
         let (_, cx, cx2) = self.cell_of(mx)?;
         let px = self.acs_sg_pub(SgK::ArrL, vec![cx, cx2, mx])?;
-        let k0x = self.acs_sg_pub(SgK::ArrK0, vec![cx, cx2, mx])?;
+        let k0x = self.acs_sg_pub(ke.clone(), vec![cx, cx2, mx])?;
         let (_, cy, cy2) = self.cell_of(my)?;
         let py = self.acs_sg_pub(SgK::ArrL, vec![cy, cy2, my])?;
-        let k0y = self.acs_sg_pub(SgK::ArrK0, vec![cy, cy2, my])?;
+        let k0y = self.acs_sg_pub(ke, vec![cy, cy2, my])?;
         let (ax, bx) = self.acs_tlift(tb, px)?;
         let (ay, by) = self.acs_tlift(tb, py)?;
         let ups = self.sig_upsilon(tb)?;
@@ -651,7 +657,7 @@ impl Checker {
         let (_, _, b1r) = self.eq_ends(b1)?;
         let (r1, u1) = self.adf_mvk(b1r)?;
         let s1 = self.adf_sub(pb, r1, u1)?;
-        let ea = self.adf_ea(th, mx, &sg, &ws)?;
+        let ea = self.adf_ea(&sg, &ws, eps)?;
         let (_, _, s1r) = self.eq_ends(s1)?;
         let (c2, d2) = self.adf_mvk(s1r)?;
         let s2 = self.adf_sub(ea, c2, d2)?;
@@ -681,7 +687,12 @@ impl Checker {
         let g1 = self.ch_group(&xs, 1, 3)?;
         let v = self.comp(a1, a2)?;
         let g2 = self.ch_cong(&[w, v], 0, d0)?;
-        let fd = self.adf_fd(cf, gy, yy, kbv, v, zp)?;
+        let (_, _, d0r2) = self.eq_ends(d0)?;
+        let ce = match self.st.tmd(d0r2).clone() {
+            Tm::Coh(_, v) => v[v.len() - 1],
+            _ => return Err("internal: D_f".into()),
+        };
+        let fd = self.adf_fd(ce, gy, yy, kbv, v, zp)?;
         let df = self.mf_chain(vec![g1, g2, fd])?;
         Ok((df, gx, gy))
     }

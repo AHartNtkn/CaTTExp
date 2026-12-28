@@ -4,7 +4,7 @@
      (M; p : M → H; η : G → M; t : pr₁ ≡ pr₂ : M ×_H M → M),
    at its carriers and operations. The signature is one of (nat), whose context at t is typed
    ([image_nat_context]): S(h) at M ×_H M is 1⟨h⟩ over the entries M and p ([image_prefix]).
-   p ends over Γ, so the first structure itself asks for a base (Core/Fill.v). *)
+   p ends over Γ, so the first structure itself asks for a base with a cell pr₁ ≡ pr₂ over H (S138). *)
 From Stdlib Require Import Lists.List Bool.Bool.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.StructureNames Core.Structures Core.Kernel Core.Desc Core.StructuresExamples.
 Import ListNotations.

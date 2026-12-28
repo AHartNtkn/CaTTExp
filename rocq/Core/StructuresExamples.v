@@ -185,12 +185,18 @@ Example nat_from_former_at_entry : at_arity (nat_ 1) (cix Egram' (arr star (var 
 Proof. vm_compute. reflexivity. Qed.
 Example no_last_from_former_at_entry : rows (n_st (mk_st s_form false 1 1)) (d_ctx Egram' [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
-(* Outside the grammar: X in a place that is not open, here the exponent P of
-   ∀(Z ; Z × P → K), is refused in both directions and by (nat) *)
-Definition Ehom := ctx [star; star; star; arr star (hd s_form false 2 2 (prod_sig (K := name)) (subs [var 2; var 0])) (var 1)].
+(* Outside the grammar: X in a place that is not open. ∀(Z ; e : ⟪Z, P⟫ → K) is formed, and it is a
+   nested signature: X may stand at K, in a target of the last signature, and at P, in a source,
+   X is refused in both directions and by (nat) *)
+Definition Ehom := ctx [star; star; star; arr star (former (Kernel.multimap (Multimap.mm_list 0)) d_nil (subs [var 2; var 0])) (var 1)].
 Example hom_formed : at_arity (n_st (mk_st s_form false 2 2)) (d_ctx Ehom [] d_nil) = true.
 Proof. vm_compute. reflexivity. Qed.
-Definition Eexp := ctx [star; star; arr star (hd s_form false 2 2 Ehom (subs [var 1; var 0])) (var 1)].
+Definition from_hom (P V : nat) := ctx [star; star; arr star (hd s_form false 2 2 Ehom (subs [var P; var V])) (var 1)].
+Example first_from_hom_at_values : at_arity (n_st (mk_st s_form true 1 1)) (d_ctx (from_hom 0 1) [] d_nil) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition Eexp := from_hom 1 0.
+Example exp_context : ctx_ok Eexp = true.
+Proof. vm_compute. reflexivity. Qed.
 Example no_first_outside_grammar : rows (n_st (mk_st s_form true 1 1)) (d_ctx Eexp [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
 Example no_last_outside_grammar : rows (n_st (mk_st s_form false 1 1)) (d_ctx Eexp [] d_nil) = None.

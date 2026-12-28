@@ -34,7 +34,7 @@ impl Checker {
         self.st.ctx_names.entry(c).or_insert(names.clone());
         let h = self.mk_head(es, lty, key);
         self.check_head(h).map_err(|e| format!("head {}: {}", key, e))?;
-        self.head_entry_names.insert(h, names);
+        self.head_entry_names.entry(h).or_default().push(names);
         self.cone_heads.insert(key.to_string(), h);
         Ok(h)
     }
@@ -57,7 +57,11 @@ impl Checker {
         let gens = self.head_gens_pub(h);
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
-        let names = self.head_entry_names.get(&h).cloned().or_else(|| self.st.ctx_names.get(&hd.ctx).cloned()).unwrap_or_default();
+        // the same head may be built under several names (identical heads
+        // are shared): take a list that has every given name
+        let lists = self.head_entry_names.get(&h).cloned().unwrap_or_default();
+        let names = lists.iter().find(|ns| known.iter().all(|(k, _)| ns.iter().any(|x| x == k))).cloned()
+            .or_else(|| self.st.ctx_names.get(&hd.ctx).cloned()).unwrap_or_default();
         let vids: Vec<VarId> = gens.iter().map(|&g| match self.st.tmd(g) { Tm::Var(v) => *v, _ => unreachable!() }).collect();
         let mut sol: HashMap<VarId, TmId> = HashMap::new();
         for &(nm, t) in known {
@@ -90,7 +94,9 @@ impl Checker {
     /// head whose context is a prefix of h's), and more entries by name
     fn rt_inst_prefix(&mut self, h: HeadId, pre: &[TmId], more: &[(&str, TmId)]) -> R<TmId> {
         let hd = self.st.heads.get(h).clone();
-        let names = self.head_entry_names.get(&h).cloned().or_else(|| self.st.ctx_names.get(&hd.ctx).cloned()).unwrap_or_default();
+        let lists = self.head_entry_names.get(&h).cloned().unwrap_or_default();
+        let names = lists.iter().find(|ns| more.iter().all(|(k, _)| ns.iter().any(|x| x == k))).cloned()
+            .or_else(|| self.st.ctx_names.get(&hd.ctx).cloned()).unwrap_or_default();
         let mut known: Vec<(String, TmId)> = names.iter().take(pre.len()).cloned().zip(pre.iter().copied()).collect();
         for &(n, t) in more { known.push((n.to_string(), t)); }
         let k2: Vec<(&str, TmId)> = known.iter().map(|(n, t)| (n.as_str(), *t)).collect();
@@ -1437,18 +1443,98 @@ impl Checker {
     pub(crate) fn rt_gen_k(&mut self, key: Option<&str>, l: TmId, r: TmId, atoms: &[(&str, TmId)]) -> R<TmId> {
         if let Some(k) = key {
             if let Some(&h) = self.cone_heads.get(&format!("rt_genk_{}", k)) {
-                let res = self.rt_inst(h, atoms)?;
-                let (_, l2, r2) = self.eq_ends(res)?;
-                if l2 != l || r2 != r { return Err(format!("GEN {}: instance has the wrong ends", k)); }
-                return Ok(res);
+                // reuse the general head when it matches; otherwise build afresh
+                if let Ok(res) = self.rt_inst(h, atoms) {
+                    let (_, l2, r2) = self.eq_ends(res)?;
+                    if l2 == l && r2 == r { return Ok(res); }
+                }
+                return self.rt_gen_k(None, l, r, atoms);
             }
         }
+        // order the atoms so that each comes after the atoms in its type
+        // (stable: ties keep the given order)
+        // '+' atoms (≡'s) bring their two ends as forced atoms first
+        let mut ext: Vec<(String, TmId)> = vec![];
+        let nfree0 = ext.len();
+        // '+' : an ≡ with its ends forced (ends that are comp(…) are recomputed
+        // by whiskerings, so they stay); '*' : a move cell ks : mv(s; kf, kg) ≡ s₂
+        // with s, s₂ and '+' kf, kg forced
+        let mut plus = |ck: &mut Checker, ext: &mut Vec<(String, TmId)>, rest: &str, a: TmId| -> R<()> {
+            let (_, x, y) = ck.eq_ends(a)?;
+            for (k, e) in [("s", x), ("t", y)] {
+                if matches!(ck.st.tmd(e), Tm::Coh(..)) && !ck.abc_hname(e).map(|h| h == "comp").unwrap_or(false) { ext.push((format!("!{}_{}", rest, k), e)); }
+            }
+            ext.push((format!("!{}", rest), a));
+            Ok(())
+        };
+        for &(nm, a) in atoms {
+            if let Some(rest) = nm.strip_prefix('+') {
+                plus(self, &mut ext, rest, a)?;
+            } else if let Some(rest) = nm.strip_prefix('*') {
+                let (_, mvl, s2) = self.eq_ends(a)?;
+                let Tm::Coh(_, ma) = self.st.tmd(mvl).clone() else { return Err("GEN: '*' wants a move cell".into()) };
+                let n = ma.len();
+                plus(self, &mut ext, &format!("{}_kf", rest), ma[n - 5])?;
+                plus(self, &mut ext, &format!("{}_kg", rest), ma[n - 2])?;
+                if matches!(self.st.tmd(ma[n - 1]), Tm::Coh(..)) { ext.push((format!("!{}_s", rest), ma[n - 1])); }
+                if matches!(self.st.tmd(s2), Tm::Coh(..)) { ext.push((format!("!{}_s2", rest), s2)); }
+                ext.push((format!("!{}", rest), a));
+            } else {
+                ext.push((nm.to_string(), a));
+            }
+        }
+        // a Var atom given by the caller takes the caller's place
+        let given: Vec<TmId> = atoms.iter().map(|x| x.1).collect();
+        let ext: Vec<(String, TmId)> = {
+            let mut out: Vec<(String, TmId)> = vec![];
+            let nfree = nfree0;
+            for (i, x) in ext.iter().enumerate() {
+                if i < nfree && given.contains(&x.1) { continue; }
+                out.push(x.clone());
+            }
+            out
+        };
+        let mut uniq: Vec<(&str, TmId)> = vec![];
+        for (nm, a) in ext.iter().map(|(n, a)| (n.as_str(), *a)) {
+            if uniq.iter().any(|x| x.1 == a) { continue; }
+            // a coherence instance (comp, whiskering, etr, a local head) is
+            // recomputed by inference from its parts, so it is abstracted only
+            // when forced (name starting with '!'): then its parts must not be
+            // recomposed elsewhere
+            if matches!(self.st.tmd(a), Tm::Coh(..)) && !nm.starts_with('!') { continue; }
+            uniq.push((nm, a));
+        }
+        let n = uniq.len();
+        let tys: Vec<TyId> = uniq.iter().map(|x| self.infer(x.1)).collect::<R<Vec<_>>>()?;
+        let dummy = { let st = self.st.star; let v = self.st.fresh_var("_occ", st, Marks::default()); self.st.var(v) };
+        let mut dep = vec![vec![false; n]; n];
+        for j in 0..n {
+            let mut seed1: HashMap<(TmId, u32), TmId> = HashMap::new();
+            seed1.insert((uniq[j].1, 0), dummy);
+            for i in 0..n {
+                if i == j { continue; }
+                let mut memo = seed1.clone();
+                let t2 = self.st.map_ty(tys[i], 0, &mut |_, _, _| None, &mut memo);
+                if t2 != tys[i] { dep[i][j] = true; }
+            }
+        }
+        let mut done = vec![false; n];
+        let mut order: Vec<(&str, TmId)> = vec![];
+        while order.len() < n {
+            let i = (0..n).find(|&i| !done[i] && (0..n).all(|j| done[j] || !dep[i][j])).ok_or("GEN: atoms depend on each other in a cycle")?;
+            done[i] = true;
+            order.push(uniq[i]);
+        }
+        let atoms = &order[..];
         let mut seed: HashMap<(TmId, u32), TmId> = HashMap::new();
         let mut avs: Vec<VarId> = vec![];
         let mut sub: HashMap<VarId, TmId> = HashMap::new();
         for &(nm, a) in atoms {
             // an atom equal to an earlier one is the same variable
             if seed.contains_key(&(a, 0)) { continue; }
+            // an original variable keeps its name (it may occur inside a
+            // signature, where nothing is renamed); it only takes its place
+            if let Tm::Var(v) = self.st.tmd(a).clone() { avs.push(v); continue; }
             let at = self.infer(a).map_err(|e| format!("GEN: atom {}: {}", nm, e))?;
             let mut memo = seed.clone();
             let atab = self.st.map_ty(at, 0, &mut |_, _, _| None, &mut memo);
@@ -1481,7 +1567,21 @@ impl Checker {
         let mut rest: Vec<VarId> = all.iter().copied().filter(|v| !avs.contains(v)).collect();
         rest.sort();
         rest.extend(avs.iter().copied());
-        let all = rest;
+        // stable topological order: a variable after the variables of its type
+        let all = {
+            let mut out: Vec<VarId> = vec![];
+            let mut left = rest.clone();
+            while !left.is_empty() {
+                let k = (0..left.len()).find(|&k| {
+                    let mut ws = vec![];
+                    let vt = self.st.vars[left[k] as usize].ty;
+                    self.st.vars_in_ty(vt, &mut ws);
+                    ws.iter().all(|w| out.contains(w) || !left.contains(w))
+                }).ok_or("GEN: variables depend on each other in a cycle")?;
+                out.push(left.remove(k));
+            }
+            out
+        };
         let map: HashMap<VarId, TmId> = all.iter().enumerate().map(|(i, &v)| (v, self.st.lvl(i as u32))).collect();
         let mut memo = HashMap::new();
         let mut es = vec![];
@@ -1497,7 +1597,7 @@ impl Checker {
             let h = self.mk_head(es, lty, &skey);
             let names: Vec<String> = all.iter().map(|&v| self.st.vars[v as usize].name.clone()).collect();
             self.check_head(h).map_err(|e| format!("GEN head over {:?}: {}", names, e))?;
-            self.head_entry_names.insert(h, names);
+            self.head_entry_names.entry(h).or_default().push(names);
             self.cone_heads.insert(skey.clone(), h);
             h
         };

@@ -115,7 +115,7 @@ pub struct Checker {
     /// so that error messages print what the author wrote
     pub fold: HashMap<TmId, (String, Vec<TmId>)>,
     /// entry names of local heads (per head: two heads may share a context)
-    pub head_entry_names: HashMap<HeadId, Vec<String>>,
+    pub head_entry_names: HashMap<HeadId, Vec<Vec<String>>>,
     /// explicit (locally maximal) argument positions of each named head
     pub head_explicit: HashMap<HeadId, Vec<u32>>,
     /// print elaborated terms in full (no folding), as before K6
@@ -558,6 +558,8 @@ impl Checker {
             s
         }
     }
+    pub fn pp_into_pub(&self, t: TmId, out: &mut String) { self.pp_into_big(t, out) }
+    fn pp_into_big(&self, t: TmId, out: &mut String) { self.pp_into(t, out, 0) }
     fn pp_into(&self, t: TmId, out: &mut String, depth: u32) {
         if out.len() > 2000 {
             return;

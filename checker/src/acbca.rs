@@ -647,7 +647,7 @@ impl Checker {
                 let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("x".into()) };
                 let (kf0, km0) = (la[la.len() - 5], la[la.len() - 2]);
                 eprintln!("A0 : … ≡ {}", self.pp(r).chars().take(300).collect::<String>());
-                for (nm, k) in [("kf0", kf0), ("km0", km0)] {
+                for (nm, k) in [("!kf0", kf0), ("km0", km0)] {
                     let (_, x, y) = self.eq_ends(k)?;
                     eprintln!("  {} = {}\n     [{} ≡ {}]", nm, self.abc_tree(k, 0), self.pp(x).chars().take(120).collect::<String>(), self.pp(y).chars().take(200).collect::<String>());
                 }
@@ -1232,7 +1232,7 @@ impl Checker {
                         let (uys, eyl) = self.etr_parts(jyl)?;
                         let (uxs, exl) = self.etr_parts(jxl)?;
                         let uyw = self.esym_arg_pub(uys)?; let uxw = self.esym_arg_pub(uxs)?;
-                        for (n, t) in [("eyL", eyl), ("exL", exl), ("eyP", jyr), ("exP", jxr), ("Uy", uyw), ("Ux", uxw)] { nm.push((n.into(), t)); self.fold.insert(t, (n.into(), vec![])); }
+                        for (n, t) in [("!eyL", eyl), ("!exL", exl), ("eyP", jyr), ("exP", jxr), ("Uy", uyw), ("Ux", uxw)] { nm.push((n.into(), t)); self.fold.insert(t, (n.into(), vec![])); }
                         {
                             let (_, xsb) = self.etr_parts(bf0)?;
                             let (x12b, _) = self.etr_parts(xsb)?;
@@ -1266,7 +1266,7 @@ impl Checker {
                             let tt = { let t = self.infer(lifts0)?; let (_, _, x) = self.arr_parts(t, "x")?; x };
                             let (aa, bb) = { let t = self.infer(ups[xi])?; let (_, _, a) = self.arr_parts(t, "x")?; let t = self.infer(th)?; let (_, _, b) = self.arr_parts(t, "x")?; (a, b) };
                             let ex0 = e0[xi - 1].unwrap();
-                            let atoms = [("W", w), ("T", tt), ("l1", lifts0), ("k0", k0), ("U", uh), ("A", aa), ("ux", ups[xi]), ("cx", sg1[xi]), ("exL", exl), ("ex0", ex0), ("LKx", lkx), ("B", bb), ("th", th)];
+                            let atoms = [("W", w), ("T", tt), ("l1", lifts0), ("!k0", k0), ("U", uh), ("A", aa), ("ux", ups[xi]), ("cx", sg1[xi]), ("!exL", exl), ("!ex0", ex0), ("!LKx", lkx), ("B", bb), ("th", th)];
                             match self.rt_gen_k(Some("xrel"), k0r, rhs, &atoms) { Ok(_) => eprintln!("KA: GEN XREL ok"), Err(e) => eprintln!("KA: GEN XREL failed: {}", e) }
                         }
                         for (n, t) in nm.clone() { show(self, &n, t); }
@@ -1320,9 +1320,78 @@ impl Checker {
                                         let (_, uns) = self.etr_parts(lp.ends[0].3)?;
                                         let un = self.esym_arg_pub(uns)?;
                                         let (bb, ww) = { let t = self.infer(uy)?; let (_, _, x) = self.arr_parts(t, "x")?; (x, w) };
-                                        let atoms = [("W", ww), ("T", tt), ("l1", l1), ("k0", k0), ("U", un), ("B", bb), ("uy", uy), ("G", gg), ("ug", ug)];
+                                        let atoms = [("W", ww), ("T", tt), ("l1", l1), ("!k0", k0), ("U", un), ("B", bb), ("uy", uy), ("!G", gg), ("ug", ug)];
                                         match self.rt_gen(xll, xlr, &atoms) { Ok(_) => eprintln!("KA: GEN XC(L1A) as a coherence ok"), Err(e) => eprintln!("KA: GEN XC(L1A) failed: {}", e) }
                                         match self.rt_gen(xll, xlr, &atoms).and_then(|cc| self.rt_gen(xl, cc, &atoms)) { Ok(_) => eprintln!("KA: GEN XC(L1A) ≡ coherence ok"), Err(e) => eprintln!("KA: GEN XC(L1A) ≡ coh failed: {}", e) }
+                                    }
+                                    {
+                                        // YR: PA against KF, cy and the leg's Lk term
+                                        let (_, xsb) = self.etr_parts(bf0)?;
+                                        let (x12b, _) = self.etr_parts(xsb)?;
+                                        let (x1b, _) = self.etr_parts(x12b)?;
+                                        let Tm::Coh(_, x1ba) = self.st.tmd(x1b).clone() else { return Err("x".into()) };
+                                        let hq_ = self.esym_arg_pub(x1ba[6])?;
+                                        let (mks, _) = self.etr_parts(hq_)?;
+                                        let mk = self.esym_arg_pub(mks)?;
+                                        let Tm::Coh(_, mka) = self.st.tmd(mk).clone() else { return Err("x".into()) };
+                                        let cym = mka[mka.len() - 7];
+                                        let (_xi, yi, _) = self.ac_arrow_ends(b, g)?;
+                                        let ups = self.sig_upsilon(b)?;
+                                        let mut sg1 = vec![w]; sg1.extend_from_slice(c);
+                                        let l1 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg1.clone()));
+                                        let (k0, e0, bfs0, _) = lp.ends[0].clone();
+                                        let lk0 = self.ac_lk(b, &sg1, k0, &e0, &bfs0, yi)?;
+                                        let (jy, l2y) = self.etr_parts(lk0)?;
+                                        let (_, jyl, eyp) = self.eq_ends(jy)?;
+                                        let (_, eyl) = self.etr_parts(jyl)?;
+                                        let ey0 = e0[yi - 1].unwrap();
+                                        let (_, kfa, _) = self.eq_ends(kfid)?;
+                                        let (_, kf0, _) = self.eq_ends(cym)?;
+                                        let (_, _, parhs) = self.eq_ends(pp)?;
+                                        let tt = { let t = self.infer(l1)?; let (_, _, x) = self.arr_parts(t, "x")?; x };
+                                        let bb = { let t = self.infer(ups[yi])?; let (_, _, x) = self.arr_parts(t, "x")?; x };
+                                        let (_, uns) = self.etr_parts(lp.ends[0].3)?;
+                                        let un = self.esym_arg_pub(uns)?;
+                                        let facts = [("W", w), ("T", tt), ("l1", l1), ("!k0", k0), ("U", un), ("B", bb), ("uy", ups[yi]), ("cy", sg1[yi]), ("!eyL", eyl), ("!eyP", eyp), ("!Jy", jy), ("!ey0", ey0), ("!L2y", l2y), ("!kfA", kfa), ("!KF", kfid), ("!kf0", kf0), ("!CYM", cym)];
+                                        match self.rt_gen_k(Some("yr_r"), kfa, parhs, &facts) {
+                                            Ok(rr) => {
+                                                eprintln!("KA: GEN R_Y ok");
+                                                let (ika, kfb) = self.etr_parts(kfid)?;
+                                                let (ika0, kfb0) = self.etr_parts(cym)?;
+                                                let mut deep: Vec<(String, TmId)> = facts.iter().filter(|(n, _)| !["!kfA", "!KF", "!kf0", "!CYM"].contains(n)).map(|(n, t)| (n.to_string(), *t)).collect();
+                                                for (i, x) in la.iter().enumerate().take(la.len() - 1) {
+                                                    let (_, l, _) = self.eq_ends(*x)?;
+                                                    let Tm::Coh(_, xa) = self.st.tmd(l).clone() else { return Err("x".into()) };
+                                                    if std::env::var("KBCA_YRLEAF").is_ok() { deep.push((format!("*leaf{}", i), *x)); }
+                                                    if std::env::var("KBCA_YRKF").is_ok() { deep.push((format!("{}kf{}", if i + 2 < la.len() { "+" } else { "!" }, i), xa[xa.len() - 5])); }
+                                                }
+                                                let (_, zs, _) = self.eq_ends(za)?;
+                                                deep.push(("!zs".into(), zs));
+                                                deep.push(("!za".into(), za));
+                                                let iky = match self.rt_ika_y(ika, ika0) { Ok(x) => x, Err(e) => { eprintln!("KA: GEN YR failed: IKY {}", e); return Err(e) } };
+                                                let kfr = match self.rt_kfbr(kfb) { Ok(x) => x, Err(e) => { eprintln!("KA: GEN YR failed: KFBR {}", e); return Err(e) } };
+                                                for (n, t) in [("!IKA", ika), ("!IKA0", ika0), ("!KFB0", kfb0), ("!KFB", kfb), ("!IKY", iky), ("!KFBR", kfr)] { deep.push((n.into(), t)); }
+                                                if std::env::var("KBCA_YRWHO").is_ok() {
+                                                    let dummy = { let st = self.st.star; let v = self.st.fresh_var("_occ", st, crate::syntax::Marks::default()); self.st.var(v) };
+                                                    for (li, leaf) in la.iter().enumerate() {
+                                                        for (n, t) in [("PA", pp), ("R", rr), ("IKA", ika), ("IKA0", ika0), ("KFB", kfb), ("KFB0", kfb0), ("IKY", iky), ("KFBR", kfr)] {
+                                                            let mut memo: std::collections::HashMap<(TmId, u32), TmId> = std::collections::HashMap::new();
+                                                            memo.insert((*leaf, 0), dummy);
+                                                            let t2 = self.st.map_tm(t, 0, &mut |_, _, _| None, &mut memo);
+                                                            if t2 != t { eprintln!("KA: YRWHO leaf {} occurs in {}", li, n); }
+                                                        }
+                                                    }
+                                                }
+                                                for (tag, x) in [("ia", ika), ("ib", ika0), ("fa", kfb), ("fb", kfb0)] {
+                                                    if std::env::var("KBCA_YRDEEP").is_err() { break; }
+                                                    let Tm::Coh(_, a) = self.st.tmd(x).clone() else { return Err("x".into()) };
+                                                    for (i, y) in a.iter().enumerate() { if !matches!(self.st.tmd(*y), Tm::Sg(..)) { deep.push((format!("{}{}", tag, i), *y)); } else { eprintln!("KA: YR skips Sg atom {}{} = {}", tag, i, self.pp(*y).chars().take(80).collect::<String>()); } }
+                                                }
+                                                let dr: Vec<(&str, TmId)> = deep.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                match self.rt_gen_k(Some("yr"), pp, rr, &dr) { Ok(_) => eprintln!("KA: GEN YR ok"), Err(e) => eprintln!("KA: GEN YR failed: {}", e.chars().take(1500).collect::<String>()) }
+                                            }
+                                            Err(e) => eprintln!("KA: GEN R_Y failed: {}", e),
+                                        }
                                     }
                                     for (n, t) in [("XC(L1A(un))", xl), ("PA", pp), ("QA", qq), ("XC(A)", self.rt_xc(an)?)] {
                                         let ty = self.infer(t)?; eprintln!("TY {}: {}", n, self.pp_ty(ty).chars().take(3000).collect::<String>());

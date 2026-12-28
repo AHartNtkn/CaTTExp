@@ -18,11 +18,10 @@ Definition loop_ (d around : bool) (E : Ctx name) x (S_ z : Tm name) : Ctx name 
   let j := len E in let e := v (S x) in let p := v (2 + x) in let X := v x in
   let P := pull n_st e X p S_ z in let up := p_up n_st e X p S_ z in let dn := p_down n_st e X p S_ z in
   let t := transport x d S_ z z (v j) in let w := comp P S_ dn X z in
-  let c1 := eqn P X (comp P e t X p) w (transport_over x d S_ z z (v j)) in
-  let c2 := turn n_cell (eqn P X (comp P e up X p) w (p_cell n_st e X p S_ z)) in
-  let c2 := if around then thn n_cell (pre_ n_cell (mp P S_ dn) (eqn S_ X z z (v j))) c2 else c2 in
+  let c := eqn P X (comp P e up X p) w (p_cell n_st e X p S_ z) in
+  let c := if around then thn n_cell c (pre_ n_cell (mp P S_ dn) (eqn S_ X z z (v j))) else c in
   fold_left extend [if d then arr (arr star S_ X) z z else eqv (arr star S_ X) z z; eqv (arr star P e) t up;
-    eqv (eqv (arr star P X) (comp P e t X p) (comp P e up X p)) (whisk_at n_cell false [false] [P; e; X; p] [(t, up)] (v (1 + j))) (pf (thn n_cell c1 c2))] E.
+    eqv (eqv (arr star P X) (comp P e t X p) w) (transport_over x d S_ z z (v j)) (over_by x P t up (v (1 + j)) w (pf c))] E.
 (* the row k at i for the signature (or index) ix, with its head, is well typed at the row's own arity *)
 Definition row_premises k i q ix : list (premise name) := match star_rows (mk_st k true q i) ix with
   | Some r => [is_tm (arity r) (former (n_st (mk_st k true q i)) ix (ids (len (arity r)))) (result r)]

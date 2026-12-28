@@ -2,7 +2,8 @@
 
    The comma object of p : E → X is the last structure ([comma_sig] of Core/FibData.v) with y : W → E, x : W → X
    and a cell r : y ; p → x. Let σ and τ be such points, h : W → W′, and y ≡ h ; y′, x ≡ h ; x′ two cells along
-   which r is carried to h ◃ r′ ([agree_d]). Then h ; [τ] ≡ [σ] ([comma_fuse], CF). Core/PullLifts.v has this for the
+   which r is carried to h ◃ r′ ([agree_d]). Then h ; [τ] ≡ [σ] ([comma_fuse], CF),
+   and [cod_at] says what this cell is after the universal map to X. Core/PullLifts.v has this for the
    base change, where the last cell is ≡; here it is →. *)
 From Stdlib Require Import NArith Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.Kernel.
@@ -67,6 +68,20 @@ Definition Md1 := Md0 ++ map (fun i => match lookup CS (3 + i) with Some A => su
 Definition UEd := eqn (v 3) (v 0) (v 4) (comp (v 3) (v 7) (v 11) (v 0) (v 8)) (v 12). Definition UXd := eqn (v 3) (v 1) (v 5) (comp (v 3) (v 7) (v 11) (v 1) (v 9)) (v 13).
 Definition Md := Md1 ++ [agree_d (Row 0 3) (Row 3 4) (Row 7 4) (v 11) UEd UXd].
 Definition CF := comma_fuse (Row 0 3) (Row 3 4) (Row 7 4) (v 11) UEd UXd (v 14).
+(* 3. what the fused cell is after cod *)
+Definition cod_at ps sg ta h ue ux KK : Tm name := let hs := hd4 ps sg ta h ue ux KK in let F := nt ps 1 in
+  let a := subst_tm (fuse_at_g 3 CS 5 (v 1)) (list_sub (ps ++ sg ++ ta ++ hs)) in
+  let W := nt sg 0 in let hm := mp W (nt ta 0) h in let L := assoc hm (mp (nt ta 0) (Uo 3 CS ps) (lft 3 CS ps ta)) (mp (Uo 3 CS ps) F (gn 3 CS ps 5)) in
+  let P := path L [pre_ hm (turn (lk 3 CS ps ta 5 F))] in let Q := lk 3 CS ps sg 5 F in let u' := usual_op 3 CS 5 ps sg ta hs F in
+  let D : list (Ty name) := [star; star; ob 0 1; ob 0 1; ob 0 1; eqv (ob 0 1) (v 3) (v 4); eqv (ob 0 1) (v 3) (v 4); eqv (eqv (ob 0 1) (v 3) (v 4)) (v 5) (v 6); eqv (ob 0 1) (v 2) (v 4); ob 0 1; eqv (ob 0 1) (v 3) (v 9)] in
+  let t i := let e a b c := eqn (v 0) (v 1) (v a) (v b) (v c) in pf (path (e 2 4 8) [turn (e 3 4 i); e 3 9 10]) in
+  let c := under D (eqv (ob 0 1) (v 2) (v 9)) (t 5) (t 6) [W; F; lhs P; nt sg 2; rhs ux; pf u'; pf ux; uo 3 CS 5 ps sg ta (hd3 ps sg ta h ue ux) F ux; pf P; rhs Q; pf Q] in
+  ctr a c (at_k 3 CS ps sg ta hs 5 F) (path P [turn u'; Q]) (path P [turn ux; Q]).
+Definition cod_at' ps sg ta h ux : eq_ := let F := nt ps 1 in let hm := mp (nt sg 0) (nt ta 0) h in
+  path (path (assoc hm (mp (nt ta 0) (Uo 3 CS ps) (lft 3 CS ps ta)) (mp (Uo 3 CS ps) F (gn 3 CS ps 5))) [pre_ hm (turn (lk 3 CS ps ta 5 F))]) [turn ux; lk 3 CS ps sg 5 F].
+Definition cod_ty ps sg ta h ue ux KK := let e := at_k 3 CS ps sg ta (hd4 ps sg ta h ue ux KK) 5 (nt ps 1) in eqv (eq_ty e) (pf e) (pf (cod_at' ps sg ta h ux)).
 Theorem Md_ok : ok_ctx name T (ctx_of Md). Proof. apply closed_sound. vmc. Qed.
 Theorem comma_fuse_ok : good (ctx_of Md) CF. Proof. apply good_sound. vmc. Qed.
+Theorem cod_at_ok : ok_tm name T (ctx_of Md) (cod_at (Row 0 3) (Row 3 4) (Row 7 4) (v 11) UEd UXd (v 14)) (cod_ty (Row 0 3) (Row 3 4) (Row 7 4) (v 11) UEd UXd (v 14)).
+Proof. apply ctm_sound. vmc. Qed.
 Print Assumptions comma_fuse_ok.

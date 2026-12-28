@@ -24,7 +24,8 @@
 
    "Full over ⋆" is one inverse of the map from the arrows of X to X ↓ X ([full_at]). The sheet has two entries instead,
    d : a → b over g and e : h ◃ d ≡ r over κ. They are the same data on paper (notes/structures-over-a-base.md §2). d is accepted as an
-   entry like every other (Design/OverSortFull.v), and what h ◃ d lies over is computed there. e is a cell of dimension 2 and is not here yet.
+   entry like every other (Design/OverSortFull.v). e is a cell of dimension 2 ([cell2_over]). What h ◃ d lies over is computed, so no
+   rule is needed for it (Design/OverSortPair.v, and Design/OverSortPairTest.v for the test).
    X ↓ X is a last structure with an entry out of ⊤ ↓ W, the total object of
    a ; G for a : W → B. That is X.N with P := ⋆ and N := ⊤, and the only case of X.N over ⋆ here ([last_signature]).
 
@@ -32,18 +33,18 @@
    and a function object of two families ([fun_sig]). The sheet allows any first or last signature over Core(Z) here.
    (nat) is also allowed at C := w ≡ u ; w_τ, for w such a term over Core(Z) ([value_covariant]). It gives the map of a morphism at a
    function object, where El stands in a source ([value_hat], Design/OverSortFunction.v).
-   Not here: cells of X above dimension 1, such as r → r′; entries with a list source beside a carrier over ⋆; other
+   Not here: cells of X of dimension 2 with a direction, r → r′, and cells of dimension 3 and higher; entries with a list source beside a carrier over ⋆; other
    terms of ⋆ over a core; X.N over ⋆ for N other than ⊤; (lift) into ⋆; frames of (nat) and (unit); other types ≡ between terms of ⋆ as C.
    That a morphism has no component at α, o, ℓ, c, and none at an inverse, relies on Fib(X) being a property of (E, p). This
    is argued in the notes and not proved in Rocq (Core/FibData.v).
    The rows are assumptions. That they are sound is a paper argument (notes/structures-over-the-sort-canonicity.md) and not
    proved here. What is checked: that the rows are well typed, on the examples of the files OverSort*.v; for every accepted signature, that
    the carriers and generators have their types (OverSortGenerators.v). Not checked: the types of (lift) at the entries of o_r,
-   and (lift), (unit) and (nat) at sums and function objects, which are too large to be written out. *)
+   and (lift), (unit) and (nat) at sums, at function objects and at signatures with d or e, which are too large to be written out. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Core.CoreCan.
-From CaTTExp Require Core.FullOver Design.CartesianIdentity Design.AlongIdentity.
+From CaTTExp Require Core.FullOver Core.PointMorphisms Core.TransportCells Design.CartesianIdentity Design.AlongIdentity.
 Import ListNotations.
 Local Abbreviation K := name.
 Local Notation v := (@var K).
@@ -72,10 +73,17 @@ Definition hom_head k i (s : list (Tm K)) : Tm K := at_head n_st k false 9 i (si
 Definition core_of (Z : Tm K) : Tm K := at_head n_st s_form false 1 1 (sig_ix Ecore2) (subs [Z]).
 Definition core_map (Z : Tm K) : Tm K := at_head n_st s_gen false 1 2 (sig_ix Ecore2) (subs [Z]).
 Definition is_core (t : Tm K) : option (Tm K) := match args_of t with [Z] => if eqt t (core_of Z) then Some Z else None | _ => None end.
+(* a is an earlier entry W → B, or one W → N followed by a map N → B over the parameters *)
+Definition leg_to q (E : Ctx K) j k (B a : Tm K) : bool :=
+  let entry i N := Nat.leb q i && Nat.ltb i j && match lookup E i with Some A => eqT A (arr star (v k) N) | None => false end in match a with
+  | var i => entry i B
+  | _ => match args_of a with
+      | [_; N; var i; _; c] => entry i N && negb (uses_from q N || uses_from q c) && eqt a (comp (v k) N (v i) B c)
+      | _ => false end end.
 Definition from_total q (E : Ctx K) j (t : Tm K) : bool := match args_of t with
-  | [var g; B; _; var k; var a] => ((Nat.leb (g + 8) q && fam_at E g B) || (Nat.ltb (S g) q && negb (uses_from q B) &&
-        match is_core B, lookup E (S g) with Some _, Some A => eqT A (arr star (v g) B) | _, _ => false end)) && sort_at q E k && Nat.leb q a && Nat.ltb a j &&
-      eqt t (pull n_st (v g) B (v (S g)) (v k) (v a)) && match lookup E a with Some A => eqT A (arr star (v k) B) | None => false end
+  | [var g; B; _; var k; a] => ((Nat.leb (g + 8) q && fam_at E g B) || (Nat.ltb (S g) q && negb (uses_from q B) &&
+        match is_core B, lookup E (S g) with Some _, Some A => eqT A (arr star (v g) B) | _, _ => false end)) && sort_at q E k &&
+      eqt t (pull n_st (v g) B (v (S g)) (v k) a) && leg_to q E j k B a
   | _ => false end.
 Definition last_entry q (E : Ctx K) j (A : Ty K) : bool := entry_ok n_st same mm false q E A || match cshape_of A with
   | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => from_total q E j Sr && negb (uses_from q Tg)
@@ -85,7 +93,7 @@ Definition last_signature q (E : Ctx K) : bool :=
 (* A last structure over X and El, in which X and El occur as targets, and in a source only in ⊤ ↓ W, so not
    in a fixed place as in ∀(W; x : W → ⊤; f : X × W → A): X ↓ X is one, and so is
    {a : X, c : El_a → X}. Its parameters after the first 9 are over Γ *)
-Definition over_block q (E : Ctx K) (t : Tm K) : bool := match t with
+Fixpoint over_block_f (n : nat) q (E : Ctx K) (t : Tm K) {struct n} : bool := match n with 0 => false | S n => match t with
   | former h (d_ctx E' [] d_nil) s => let q' := sub_len s in match sub_list s with
       | var x :: _ => over_star q E x && Nat.leb 9 q' && forallb (fun '(k, a) => if Nat.ltb k 9 then eqt a (v (x + k)) else negb (uses_from q a)) (combine (seq 0 q') (sub_list s)) &&
           eqb_ctx K same (Brep.take 9 E') (fib_ctx n_st n_cell (extend empty star) (v 0)) && last_signature q' E' &&
@@ -93,11 +101,12 @@ Definition over_block q (E : Ctx K) (t : Tm K) : bool := match t with
           forallb (fun j => match lookup E' j with
             | Some A => match cshape_of A with
               | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => let fixed t := negb (existsb (fun k => mentions k t) (seq 0 9)) in
-                  (fixed Sr || from_total q' E' j Sr) && (eqt Tg (v 0) || eqt Tg (v 1) || fixed Tg)
+                  (fixed Sr || from_total q' E' j Sr) && (eqt Tg (v 0) || eqt Tg (v 1) || fixed Tg || over_block_f n 0 E' Tg)
               | Some c_sort => true | None => false end
             | None => false end) (seq q' (len E' - q'))
       | _ => false end
-  | _ => false end.
+  | _ => false end end.
+Definition over_block := over_block_f 3.
 (* A source or target: [classify] of Core/Structures.v, and beside it, for X over ⋆,
      u ; El over S, for any map u : S → X, given by its total object;    a structure as above;    Core(Z).
    All are covariant along a map that preserves El *)
@@ -179,27 +188,44 @@ Definition transport (x : nat) (d : bool) (S_ u w r : Tm K) : Tm K :=
 Definition transport_over (x : nat) (d : bool) (S_ u w r : Tm K) : Tm K :=
   let e := v (S x) in let p := v (2 + x) in let X := v x in
   let P := pull n_st e X p S_ u in let T := comma n_st e X p in
-  let lf := nth 2 (args_of (transport x d S_ u w r)) (v 0) in let args := match lf with former _ _ s => s | _ => sub_empty end in
+  let lf := nth 2 (args_of (transport x d S_ u w r)) (v 0) in let args := match lf with former _ _ s => sub_list s | _ => [] end in
   let al := mp T e (v (3 + x)) in let cd := mp T X (cod n_st e X p) in let l := mp P T lf in
-  let dn := comp P S_ (p_down n_st e X p S_ u) X w in
   pf (path n_cell (assoc n_cell l al (mp e X p)) [pre_ n_cell l (eqn T X (comp T e (v (3 + x)) X p) (cod n_st e X p) (v (4 + x)));
-    turn n_cell (eqn P X dn (tm (cmp l cd)) (usual_lift_cell_at n_st n_cell same mm false 3 5 (sig_ix comma_sig) args))]).
-(* o_r at the entries j + 1, j + 2, for j : u → w or u ≡ w between maps S → X. The cell over X is t ; p ≡ down ; w ≡ om ; p.
-   Its first half is the one of the transport and mentions r. The second half says that om lies over w, so it and om are
-   given before r: with r in it, o_r could compare the ends after going around r, and a first structure need not exist *)
+    turn n_cell (PointMorphisms.lk 3 comma_sig (firstn 3 args) (skipn 3 args) 5 X)]).
+(* the cell t ; p ≡ down ; w over X, from o : t ≡ om and be : om ; p ≡ down ; w *)
+Definition over_by (x : nat) (P t om o w be : Tm K) : Tm K := let e := v (S x) in let X := v x in let p := v (2 + x) in
+  pf (path n_cell (post_ n_cell (eqn P e t om o) (mp e X p)) [eqn P X (comp P e om X p) w be]).
+(* o_r at the entries j + 1, j + 2, for j : u → w or u ≡ w between maps S → X: t ≡ om, and the cell of t over X is the one of om.
+   om and its cell be : om ; p ≡ down ; w are given before r: with r in it, o_r could compare the ends after going around r, and
+   a first structure need not exist *)
 Definition cell_over q (E : Ctx K) j : bool :=
   match lookup E j with
   | Some A => match cshape_of A with
     | Some (c_cells [(d, u, w)] S_ (var x)) => over_star q E x && match lookup E (1 + j), lookup E (2 + j) with
-      | Some (eqv (arr star P e) t om), Some (eqv _ l b) =>
+      | Some (eqv (arr star P e) t om), Some (eqv _ l b) => let be := last (args_of b) (v 0) in
           eqt P (pull n_st (v (S x)) (v x) (v (2 + x)) S_ u) && eqt e (v (S x)) && eqt t (transport x d S_ u w (v j)) && negb (mentions j om) &&
-          eqt l (whisk_at n_cell false [false] [P; e; v x; v (2 + x)] [(t, om)] (v (1 + j))) && 
-          (let dn := comp P S_ (p_down n_st (v (S x)) (v x) (v (2 + x)) S_ u) (v x) w in let be := last (args_of b) (v 0) in
-           eqt b (pf (thn n_cell (eqn P (v x) (comp P e t (v x) (v (2 + x))) dn (transport_over x d S_ u w (v j))) (eqn P (v x) dn (comp P e om (v x) (v (2 + x))) be))) &&
-           negb (mentions j be || mentions (1 + j) be))
+          eqt l (transport_over x d S_ u w (v j)) && eqt b (over_by x P t om (v (1 + j)) (comp P S_ (p_down n_st (v (S x)) (v x) (v (2 + x)) S_ u) (v x) w) be) &&
+          negb (mentions j be || mentions (1 + j) be)
       | _, _ => false end
     | _ => false end
   | None => false end.
+(* Cells of dimension 2. For e : r ≡ r′ between cells u → w of maps S → X, o_e is T(e) ≡ κ for a cell κ : T(r) ≡ T(r′) with its
+   equation la over X, and then the equation of T(e) over X (Core/TransportCells.v), moved along the first, is la. κ and la are given
+   before e *)
+Definition fib_args (x : nat) (l : list (Tm K)) : Sub K := subs (map v (seq x 9) ++ l).
+Definition cell_transport x S_ u w r r' c : Tm K := subst_tm TransportCells.Tcg (fib_args x [S_; u; w; r; r'; c]).
+Definition cell_over_X x S_ u w r r' c k o : Tm K := let e := v (S x) in let X := v x in let p := v (2 + x) in
+  TransportCells.along_o [pull n_st e X p S_ u; e; X; p; transport x true S_ u w r; transport x true S_ u w r'; comp (pull n_st e X p S_ u) S_ (p_down n_st e X p S_ u) X w;
+    transport_over x true S_ u w r'; cell_transport x S_ u w r r' c; transport_over x true S_ u w r; subst_tm TransportCells.Ocg (fib_args x [S_; u; w; r; r'; c]); k; o].
+Definition cell2_over q (E : Ctx K) j : bool := match lookup E j with
+  | Some (eqv (arr (arr star S_ (var x)) u w) r r') => over_star q E x && match lookup E (1 + j), lookup E (2 + j) with
+      | Some (eqv A t k), Some (eqv B l la) => let e := v (S x) in let X := v x in let p := v (2 + x) in let P := pull n_st e X p S_ u in
+          let t0 := transport x true S_ u w r in let t1 := transport x true S_ u w r' in let dw := comp P S_ (p_down n_st e X p S_ u) X w in
+          eqT A (eqv (arr star P e) t0 t1) && eqt t (cell_transport x S_ u w r r' (v j)) && negb (mentions j k) &&
+          eqT B (eqv (eqv (arr star P X) (comp P e t0 X p) dw) (transport_over x true S_ u w r) (over_by x P t0 t1 k dw (transport_over x true S_ u w r'))) &&
+          eqt l (cell_over_X x S_ u w r r' (v j) k (v (1 + j))) && negb (mentions j la || mentions (1 + j) la)
+      | _, _ => false end
+  | _ => false end.
 (* X is full over ⋆, by the entries 9 and 10 after X: the map c : [⟦D¹⟧, X] → X ↓ X that sends an arrow of X to its
    transport has an inverse (Core/FullOver.v). The sheet has two entries d and e here. They are the same data: d with o_d, and e with
    o_e, are a half adjoint inverse of c (notes/structures-over-a-base.md §2) *)
@@ -238,9 +264,9 @@ Definition star_entry q (E : Ctx K) j (A : Ty K) : bool :=
   match role_at q E j with
   | plain => match ends_at q E A with
       | at_base x => ends_read q E true A &&
-          (Nat.eqb j (2 + x) || op_over q E j || after j 2 (op_over q E) || cell_over q E j || after j 2 (cell_over q E)) ||
+          (Nat.eqb j (2 + x) || op_over q E j || after j 2 (op_over q E) || cell_over q E j || after j 2 (cell_over q E) || cell2_over q E j || after j 2 (cell2_over q E)) ||
           value_read q E A && after j 2 (op_over q E)
-      | at_total => ends_read q E true A && (after j 1 (op_over q E) || after j 1 (cell_over q E)) || value_read q E A && after j 1 (op_over q E)
+      | at_total => ends_read q E true A && (after j 1 (op_over q E) || after j 1 (cell_over q E) || after j 1 (cell2_over q E)) || value_read q E A && after j 1 (op_over q E)
       | elsewhere => entry_at n_st n_cell same mm true q E j A end
   | _ => true end.
 Definition star_signature q (E : Ctx K) : bool :=

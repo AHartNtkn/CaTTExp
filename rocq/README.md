@@ -2,7 +2,7 @@
 
 The plan and status of the formalization are in [port-scope.md](../notes/port-scope.md). `Design/` holds the
 prototype of the kernel with formers ([rocq-kernel-design.md](../notes/rocq-kernel-design.md)); it only computes,
-and nothing may depend on it. `Design/SplitFirstSets.v` is a theorem about sets and not about the kernel (S143). `Design/OverSort.v` has the rows of first structures over ⋆, among them universes (S139), beside the kernel's table and not in it; its header says what is checked. Universes with sums and with dependent function objects are in `OverSortSum.v` and `OverSortFunction.v`. The project pins
+and nothing may depend on it. `Design/SplitFirstSets.v` is a theorem about sets and not about the kernel (S143). `Design/OverSort.v` has the rows of first structures over ⋆, among them universes (S139), beside the kernel's table and not in it; its header says what is checked. Universes with sums and with dependent function objects are in `OverSortSum.v` and `OverSortFunction.v`. "Full over ⋆" by the two entries d and e is in `OverSortPair.v`, and the test accepts it in `OverSortPairTest.v`. The project pins
 Rocq 9.3.1 and its standard library 9.2.0 in `cattexp.opam`:
 
 ```sh
@@ -411,6 +411,8 @@ are listed by decreasing level, as for coherence rows.
 | `Retraction.v` | over the data of Fib(X) of `FibData.v`, with T = p ↓ X, q : T → E and the transport α : T → E: the lift ℓ : q → α is invertible at every point where the cell of T is (`transport_id`), so for η : E → T given by (1, p, 1) there is η ; α ≡ 1 (`retraction`), in the kernel's table. |
 | `PointMorphisms.v` | tools for morphisms h : σ → τ between points of a last structure: the cells σ_k ≡ h ; τ_k behind the kernel's raw components, the cell h ; [τ] ≡ [σ] between the lifts, and what it is after each universal component. Also lemmas that type a term at long arguments |
 | `PullLifts.v` | maps into a base change i\*E: h ; [τ] ≡ [σ] from e ≡ h ; e′ and x ≡ h ; x′ that agree over the base (`pull_fuse`), and what this cell is after the two universal maps (`pull_fuse_at`) |
+| `CommaMaps.v`, `TransportBaseChange.v`, `TransportOverBase.v` | for E over X with the data of Fib(X), and a cell d : u → w of maps S → X: its transport T(d) : u\*E → E commutes with base change, T(h ◃ d) ≡ b_h ; T(d) for h : W → S (`base_change_ok`), and this holds over X (`over_base_change_ok`). The first file has the lemma on maps into a comma object |
+| `TransportCells.v` | T(e) : T(r) ≡ T(r′) for a cell e : r ≡ r′, and T(e) over X; and the cell over X that "full over ⋆" needs, from its data (`over_kappa`) |
 | `PointTransport.v` | for p : E → S with a transport, how E ↓ x, S(x) ; α and the comparison r_x : E ↓ x → E_x with the base change vary with x : W → S: r_x ; b_h ≡ S(h) ; r_x′ over E (`square`) |
 | `PointLifts.v` | the last structure over S of maps E_x → F over E: a map φ : f ≡ b_h ; f′ over h : W → W′ gives h ; [x′, f′] ≡ [x, f] over S (`point_fuse`, `point_fuse_at`) |
 | `PushMaps.v` | maps out of S = B ⊔_A C: [σ] ; h ≡ [τ] from the pieces (`push_fuse`), and for x : P → S with points over ι_B and ι_C that agree over A, a map Φ : S → P with Φ ; x ≡ 1 (`push_section`) |

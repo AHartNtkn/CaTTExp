@@ -768,7 +768,7 @@ impl Checker {
     }
 
     /// C5 : mv(mv(y, a, b), a₂, b₂) ≡ mv(y, a ; a₂, b ; b₂)
-    fn cone_c5(&mut self, y: TmId, a: TmId, b: TmId, a2: TmId, b2: TmId) -> R<TmId> {
+    pub(crate) fn cone_c5(&mut self, y: TmId, a: TmId, b: TmId, a2: TmId, b2: TmId) -> R<TmId> {
         let (v, aa, f, gg) = self.cone_cell_ends(y)?;
         let (f1, g1, f2, g2) = (self.eq_rhs(a)?, self.eq_rhs(b)?, self.eq_rhs(a2)?, self.eq_rhs(b2)?);
         let vs = self.cone_ins(v);
@@ -799,7 +799,7 @@ impl Checker {
     }
 
     /// C7 : mv(y, a, b) ≡ mv(y₂, a, b) from r : y ≡ y₂
-    fn cone_c7(&mut self, r: TmId, a: TmId, b: TmId) -> R<TmId> {
+    pub(crate) fn cone_c7(&mut self, r: TmId, a: TmId, b: TmId) -> R<TmId> {
         let rt = self.infer(r)?;
         let Ty::Eqv(_, y, y2) = self.st.tyd(rt).clone() else { return Err("internal: cone_c7".into()) };
         let (v, aa, f, gg) = self.cone_cell_ends(y)?;

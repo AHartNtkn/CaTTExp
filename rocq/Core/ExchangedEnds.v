@@ -6,7 +6,7 @@
    ([joined]): contract c. Each side is then at refl, where (con-β) gives its value, and the
    two values are the same term ([value_same]). *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractDual Core.Cells Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualSurvey Core.StructuresDualGeneral.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractPairs Core.ContractDual Core.Cells Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualSurvey Core.StructuresDualGeneral.
 Import ListNotations.
 Local Notation v := (@var name). Local Notation W := StructuresDualGeneral.W.
 Local Notation Tm := (Tm name).
@@ -26,7 +26,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* The contraction of c, with b := a *)
 Definition G0 := ctx [star; star; ar 0 1; star; ar 1 3].
 Definition kap : Sub name := subs [v 0; v 1; v 2; v 3; v 4; v 4; refl_ n_cell (ar 1 3) (v 4)].
-Example kap_is : option_map fst (pairs_at n_cell (same_name name T) 1 DG) = Some (G0, kap).
+Example kap_is : pairs_at n_cell (same_name name T) 1 DG = Some (G0, kap).
 Proof. vm_compute. reflexivity. Qed.
 (* (con-β) at a term by contraction: its arguments without b and c *)
 Definition beta (t : Tm) : Tm := match t with

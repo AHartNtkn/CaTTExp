@@ -641,6 +641,132 @@ impl Checker {
                     let (_, l, r) = self.eq_ends(k)?;
                     eprintln!("{} tree = {}\n  lhs = {}\n  rhs = {}", nm, self.abc_tree(k, 0), self.abc_tree(l, 0), self.abc_tree(r, 0));
                 }
+                let (_, l, _) = self.eq_ends(an)?;
+                let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("x".into()) };
+                let km = la[la.len() - 2];
+                let mut fs = vec![]; self.abc_etr_factors(km, &mut fs);
+                eprintln!("km has {} factors:", fs.len());
+                for f in &fs { let (_, a, b2) = self.eq_ends(*f)?; eprintln!("   {}   [{} ≡ {}]", self.abc_tree(*f, 0).chars().take(300).collect::<String>(), self.pp(a).chars().take(150).collect::<String>(), self.pp(b2).chars().take(150).collect::<String>()); }
+            }
+            {
+            let (_, l, _) = self.eq_ends(an)?;
+            let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("x".into()) };
+            let km_n = la[la.len() - 2];
+        // kg ≡ thz(κ₁(p_x))⁻¹ ; REST: IKG (Ak at U₁ and at U_θ)
+        let kmi = {
+            let kgn = km_n;
+            let mut kmf = vec![];
+            self.abc_etr_factors(km_n, &mut kmf);
+            if kmf.len() != 8 { return Err("internal: km's shape".into()) }
+            let rest = { let x = self.etr_any(kmf[6], kmf[7])?; self.etr_any(kmf[5], x)? };
+            let a = sgm.aks[1].clone();
+            let ak = self.arr_ak_at(a[0], a[1], a[2], a[3], a[4], a[5], a[6], 0)?;
+            let ak1 = self.adf_sl(ak).map_err(|x| format!("[AK1 sl] {}", x))?;
+            let (_, k, _) = self.eq_ends(ak1)?;
+            let a = sgm.aks[2].clone();
+            let ak = self.arr_ak_at(a[0], a[1], a[2], a[3], a[4], a[5], a[6], 0)?;
+            let akt = self.adf_sl(ak).map_err(|x| format!("[AKθ sl] {}", x))?;
+            let (_, kt0, akr) = self.eq_ends(akt)?;
+            if kt0 != k {
+                return Err("internal: the two Ak's at x₁ are about different κ's".into());
+            }
+            let (_, t1) = self.etr_parts(akr)?;
+            let akt2 = self.abc_mvl(akt).map_err(|x| format!("[MVL] {}", x))?;
+            let ikg = self.abc_ikg(&ws, icar, icar, cc, mm, ups[0], ups[1], ev[1], ev[4], sgm.kx, k, ak1, ev[7], t1, akt2, rest).map_err(|x| format!("[IKM] {}", x))?;
+            let (_, il, _) = self.eq_ends(ikg)?;
+            if il != kgn {
+                let mut f1 = vec![]; self.abc_etr_factors(il, &mut f1);
+                let mut f2 = vec![]; self.abc_etr_factors(kgn, &mut f2);
+                let same: Vec<bool> = f1.iter().zip(f2.iter()).map(|(a, b)| a == b).collect();
+                return Err(format!("IKM's left end is not km: {} vs {} factors, {:?}", f1.len(), f2.len(), same));
+            }
+            ikg
+        };
+        // the parts of kg's rest
+        let kmid = {
+            let (_, _, ir) = self.eq_ends(kmi)?;
+            let (t1s, rest) = self.etr_parts(ir)?;
+            let t1 = self.esym_arg_pub(t1s)?;
+            let Tm::Coh(_, ta) = self.st.tmd(t1).clone() else { return Err("internal: thz".into()) };
+            let (ppx, kap) = (ta[ta.len() - 4], ta[ta.len() - 1]);
+            let k3 = kf_of(self, sqe, 6)?;
+            let Tm::Coh(_, a) = self.st.tmd(k3).clone() else { return Err("internal: kg₃".into()) };
+            let x3 = a[a.len() - 2];
+            let mut lv = vec![];
+            self.abc_etr_factors(x3, &mut lv);
+            if lv.len() != 4 {
+                return Err("internal: KA′'s shape".into());
+            }
+            let betap = self.esym_arg_pub(lv[0])?;
+            let Tm::Coh(_, a) = self.st.tmd(lv[1]).clone() else { return Err("internal: unit".into()) };
+            let unit = *a.last().unwrap();
+            let Tm::Coh(_, a) = self.st.tmd(lv[2]).clone() else { return Err("internal: E′".into()) };
+            let ev2 = *a.last().unwrap();
+            let mut sg1 = vec![w];
+            sg1.extend_from_slice(c);
+            let ejx = self.cone_beta_eq(b, &sg1, xi)?;
+            let (k0, e0, bf0, _) = lp.ends[0].clone();
+            let lk0 = self.ac_lk(b, &sg1, k0, &e0, &bf0, xi)?;
+            let lkx = self.adf_sl(lk0)?;
+            let (_, _, lkr) = self.eq_ends(lkx)?;
+            let (upi, _) = self.etr_parts(lkr)?;
+            let uux = self.cone_apl_arg(upi)?;
+            let lhs = self.abc_kgb_lhs(lp.um, lp.l2, bu[xi], th, &ws, ups[0], ppx, kap, unit, betap, ev2, uux)?;
+            if lhs != ir {
+                let mut f1 = vec![]; self.abc_etr_factors(lhs, &mut f1);
+                let mut f2 = vec![]; self.abc_etr_factors(ir, &mut f2);
+                let same: Vec<bool> = f1.iter().zip(f2.iter()).map(|(a, b)| a == b).collect();
+                return Err(format!("KMB's generic left end is not kg's: {} vs {} factors, {:?}", f1.len(), f2.len(), same));
+            }
+            let _ = rest;
+            // E′ ≡ E″
+            let elx = self.cone_beta_eq(b, &lp.sgt.clone(), xi)?;
+            let mut ef = vec![];
+            self.abc_etr_factors(ev2, &mut ef);
+            let mut xf = vec![];
+            self.abc_etr_factors(elx, &mut xf);
+            if ef.len() != 4 || xf.len() != 3 {
+                return Err("internal: E′ / e_Lx shapes".into());
+            }
+            let v1 = self.esym_arg_pub(xf[0])?;
+            let ge = self.abc_ge(v1, xf[1], xf[2]).map_err(|x| format!("[GE] {}", x))?;
+            let (p12, q) = self.etr_parts(ev2)?;
+            let (p1, mid) = (ef[0], p12);
+            let _ = mid;
+            let Tm::Coh(_, wa) = self.st.tmd(ef[2]).clone() else { return Err("internal: E′ ▹ θ".into()) };
+            let zz = wa[wa.len() - 3];
+            let (_, gl, _) = self.eq_ends(ge)?;
+            if gl != zz {
+                return Err(format!("internal: GE's left end is not E′'s Z: {} / {}", self.abc_tree(gl, 0), self.abc_tree(zz, 0)));
+            }
+            let cg = self.abc_cg(p1, ef[1], th, ef[3], ge).map_err(|x| format!("[CG] {}", x))?;
+            let (_, cl, cr) = self.eq_ends(cg)?;
+            let ahx = { let (_, _, a) = self.eq_ends(elx)?; a };
+            let e2 = self.abc_e2(ahx, th, elx, lp.l2, bu[xi])?;
+            if cl != ev2 || cr != e2 {
+                return Err(format!("internal: CG's ends: {} {} ({} vs {})", cl == ev2, cr == e2, self.abc_tree(cr, 0), self.abc_tree(e2, 0)));
+            }
+            let _ = q;
+            let tk0 = self.ac_tlk(tb, unit).map_err(|x| format!("[Tk] {}", x))?;
+            let tk = self.abc_mvl2(tk0).map_err(|x| format!("[MVL2] {}", x))?;
+            let betax = lp.tl[xi].ok_or("internal: β_x")?.1;
+            let kgb = self.abc_kgb(lp.um, lp.l2, bu[xi], th, &ws, ups[0], elx, betax, kap, uux, ejx, lkx, unit, betap, tk, ev2, cg).map_err(|x| format!("[KMB] {}", x))?;
+            let (_, kl, _) = self.eq_ends(kgb)?;
+            if kl != ir {
+                return Err("internal: KMB's left end".into());
+            }
+            if std::env::var("KBCA_DBG").is_ok() { eprintln!("KMB ok"); }
+            self.mf_etr(kmi, kgb)?
+        };
+            let t = self.infer(kmid)?;
+            let (_, _, kr) = self.eq_ends(kmid)?;
+            eprintln!("KM ok: {}; rhs = {}", self.pp_ty(t).len(), self.abc_tree(kr, 0));
+            }
+            if std::env::var("KBCA_SPL").is_ok() {
+                let kgn = ca[nn + 6];
+                let mut fs = vec![]; self.abc_etr_factors(kgn, &mut fs);
+                eprintln!("kgN has {} factors:", fs.len());
+                for f in &fs { eprintln!("   {}", self.abc_tree(*f, 0).chars().take(300).collect::<String>()); }
             }
             let t = self.infer(spn)?;
             eprintln!("split ksN ok: {}", self.pp_ty(t).len());

@@ -1,8 +1,8 @@
-(* The rows of multimaps, products and descent under a renaming of declared names. *)
+(* The rows of multimaps, products, descent and (fill) under a renaming of declared names. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Kernel Core.Brep
   Core.Multimap Core.Contract Core.Desc Core.Products Core.FibData
-  Core.Relabel Core.RenameHeads.
+  Core.FillRows Core.Relabel Core.RenameHeads.
 From CaTTExp Require Import Core.RelabelTyping.
 Import ListNotations.
 Section Renaming.
@@ -90,8 +90,13 @@ Proof.
   destruct ix; try reflexivity. unfold desc_rows. rewrite relabel_glue_type.
   destruct (d_type M (d_glue d) (d_part d)); [now destruct (d_glue d)|reflexivity].
 Qed.
+(* The two rows of (fill) have no index and no declared constant in them: both sides compute *)
+Local Abbreviation fill_at_ N := (@fill_rows (head N) (@structure N) (@rule N) (@multimap N) (@shape N) (@product N) (@cone_list N) (@filling N)).
+Lemma fill_row_relabel f ix : fill_at_ N f (rix ix) = option_map (relabel_row label) (fill_at_ M f ix).
+Proof. destruct ix; try reflexivity. destruct f; vm_compute; reflexivity. Qed.
 End Renaming.
 
 Print Assumptions multimap_row_relabel.
 Print Assumptions product_row_relabel.
 Print Assumptions descent_row_relabel.
+Print Assumptions fill_row_relabel.

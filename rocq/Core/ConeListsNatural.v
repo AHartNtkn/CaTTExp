@@ -97,7 +97,7 @@ Proof.
   assert (one : forall p, items vw (former k ix s) = [former k ix s] -> split_at q [former k ix s] = Some p -> False)
     by (intros p _ h; apply split_one in h; discriminate h).
   destruct ix; try (exfalso; exact (one _ eq_refl e)).
-  destruct k as [c|p| | | | | |]; try (exfalso; exact (one _ eq_refl e)).
+  destruct k as [c|p| | | | | | |]; try (exfalso; exact (one _ eq_refl e)).
   destruct p as [n| |a b c]; try (exfalso; exact (one _ eq_refl e)); cbn [items as_multimap] in e |- *;
     inversion d as [| |? ? ? r0 ? found all args]; subst;
     rewrite (MultimapNatural.mm_image KT mm has_mm defs apart _ d_nil r0 s found (proj2 (sub_scope H T' _ _ _ args)));

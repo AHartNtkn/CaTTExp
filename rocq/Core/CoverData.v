@@ -33,8 +33,8 @@ Definition dA (x : bool) := [A_; tm ea; UA; tm cUp; tm cLg; C (aP 0); C (aP 1); 
 Lemma l02 : 0 < 2. Proof. lia. Qed. Lemma l12 : 1 < 2. Proof. lia. Qed.
 Lemma k_ok : ok_tm name T D (tm k0) (hom (C (aP 0)) A_) * ok_tm name T D (tm k1) (hom (C (aP 1)) A_).
 Proof. destruct maps_ok as [[[[[g1 g2] _] _] _] _]. split; [exact (over_pt_ok i1 g1 eq_refl eq_refl 0 l02)|exact (over_pt_ok ea g2 eq_refl eq_refl 1 l12)]. Qed.
-Ltac gx := unfold Equations.path; lazymatch goal with
-  | |- Equations.good _ (Equations.thn _ _ _) => apply good_thn; [exact wD|gx|gx|reflexivity..]
+Ltac gx := unfold EquationCells.path; lazymatch goal with
+  | |- Equations.good _ (EquationCells.thn _ _ _) => apply good_thn; [exact wD|gx|gx|reflexivity..]
   | |- Equations.good _ (turn _) => apply good_turn; [exact wD|gx]
   | |- Equations.good _ (pre_ _ _) => apply good_pre; [exact wD|gx|gx|reflexivity]
   | |- Equations.good _ (post_ _ _) => apply good_post; [exact wD|gx|gx|reflexivity]

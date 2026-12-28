@@ -37,7 +37,7 @@ use crate::syntax::*;
 type R<T> = Result<T, String>;
 
 impl Checker {
-    fn vc(&mut self, a: TmId, b: TmId) -> R<TmId> {
+    pub(crate) fn vc(&mut self, a: TmId, b: TmId) -> R<TmId> {
         self.comp(a, b)
     }
 
@@ -288,7 +288,7 @@ impl Checker {
     }
 
     /// over (W⃗, J ▸ C): objects, J, C and the map type
-    fn gmaps_j(&mut self, g: &mut Gen, n: usize) -> (Vec<TmId>, TmId, TmId, TyId, TyId) {
+    pub(crate) fn gmaps_j(&mut self, g: &mut Gen, n: usize) -> (Vec<TmId>, TmId, TmId, TyId, TyId) {
         let ws = self.objs_n(g, n, "W");
         let star = self.st.star;
         let j = g.v(self, "J", star);
@@ -328,6 +328,15 @@ impl Checker {
         let tl = self.infer(l)?;
         let ty = self.st.arr(tl, l, r);
         self.gen_head(&g, ty, "sqa")
+    }
+
+    /// sqa at x : s → t in the last gap of (W⃗, J ▸ C) and e : p₀ → p₁ in J
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn sqa_at(&mut self, ws: &[TmId], j: TmId, c: TmId, s: TmId, t: TmId, x: TmId, p0: TmId, p1: TmId, e: TmId) -> R<TmId> {
+        let h = self.h_sqa(ws.len())?;
+        let mut a = ws.to_vec();
+        a.extend([j, c, s, t, x, p0, p1, e]);
+        self.coh_at(h, a)
     }
 
     // over (W⃗, J, K ▸ C) with points of J and of K
@@ -464,7 +473,7 @@ impl Checker {
         self.gen_head(&g, ty, "S12")
     }
 
-    fn ept_at(&mut self, r: TmId, p: TmId) -> R<TmId> {
+    pub(crate) fn ept_at(&mut self, r: TmId, p: TmId) -> R<TmId> {
         let (mj, a, b) = self.eq_ends(r)?;
         let (ins, c) = self.io(mj)?;
         let n = ins.len() - 1;

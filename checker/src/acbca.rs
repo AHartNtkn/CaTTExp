@@ -1148,6 +1148,23 @@ impl Checker {
                     let Tm::Coh(_, ma) = self.st.tmd(ml).clone() else { return Err("x".into()) };
                     let (kf, kb) = (ma[ma.len() - 5], ma[ma.len() - 2]);
                     let e = self.esym_arg_pub(kf)?;
+                    {
+                        let (mks, _) = self.etr_parts(hq_)?;
+                        let mk = self.esym_arg_pub(mks)?;
+                        let Tm::Coh(_, mka) = self.st.tmd(mk).clone() else { return Err("x".into()) };
+                        let cy = mka[mka.len() - 7];
+                        let (ika0, kfb0) = self.etr_parts(cy)?;
+                        let (ika, kfb) = self.etr_parts(kfid)?;
+                        let Tm::Coh(_, ia) = self.st.tmd(ika).clone() else { return Err("x".into()) };
+                        let Tm::Coh(_, ib) = self.st.tmd(ika0).clone() else { return Err("x".into()) };
+                        eprintln!("KA: IKA args {} {}; same but REST: {}", ia.len(), ib.len(), ia[..ia.len()-2] == ib[..ib.len()-2]);
+                        let mut fa = vec![]; self.abc_etr_factors(*ia.last().unwrap(), &mut fa);
+                        let mut fb = vec![]; self.abc_etr_factors(*ib.last().unwrap(), &mut fb);
+                        eprintln!("KA: REST factors {} {}: {:?}", fa.len(), fb.len(), fa.iter().zip(fb.iter()).map(|(a, b)| a == b).collect::<Vec<_>>());
+                        for x in fa.iter().chain(fb.iter()) { eprintln!("    {}", self.abc_tree(*x, 0).chars().take(150).collect::<String>()); }
+                        eprintln!("KA: KFB {} KFB0 {}", self.abc_hname(kfb).unwrap_or_default(), self.abc_hname(kfb0).unwrap_or_default());
+                        match self.rt_ika_y(ika, ika0) { Ok(_) => eprintln!("KA: IKA y-side ok"), Err(x) => eprintln!("KA: IKA y-side failed: {}", x) }
+                    }
                     match self.rt_xsxc(e, kb, hq_) {
                         Ok(x) => { let (_, l, _) = self.eq_ends(x)?; eprintln!("KA: XSXC ok; lhs is B_f(0)'s XS: {}", l == xsb); }
                         Err(x) => eprintln!("KA: XSXC failed: {}", x),
@@ -1966,48 +1983,8 @@ impl Checker {
     pub(crate) fn abc_ika(&mut self, ws: &[TmId], jj: TmId, kk: TmId, c: TmId, m: TmId, p: TmId, q: TmId, k0m: TmId, kp: TmId, ky: TmId, k: TmId, ak: TmId, rest: TmId) -> R<TmId> {
         let n = ws.len();
         let h = self.mf_head(&format!("abc_ika{}", n), &mut |ck, gn| {
-            let st = ck.st.star;
-            let ws = ck.objs_n(gn, n, "W");
-            let jj = gn.v(ck, "J", st);
-            let kk = gn.v(ck, "K", st);
-            let c = gn.v(ck, "C", st);
-            let mt3 = ck.st.multi([ws.clone(), vec![jj, kk]].concat(), c);
-            let m = gn.v(ck, "M", mt3);
-            let pj = ck.st.multi(vec![], jj);
-            let p = gn.v(ck, "p", pj);
-            let pk = ck.st.multi(vec![], kk);
-            let q = gn.v(ck, "q", pk);
-            let mtk = ck.st.multi([ws.clone(), vec![kk]].concat(), c);
-            let mtj = ck.st.multi([ws.clone(), vec![jj]].concat(), c);
-            let mt = ck.st.multi(ws.clone(), c);
-            let idk = ck.id(kk)?;
-            let idj = ck.id(jj)?;
-            let mp = ck.plug(m, &ws, &[p, idk])?;
-            let pp = gn.v(ck, "P", mtk);
-            let t = ck.st.ty(Ty::Eqv(mtk, mp, pp));
-            let k0m = gn.v(ck, "k0M", t);
-            let ppq = ck.plug(pp, &ws, &[q])?;
-            let cy = gn.v(ck, "cy", mt);
-            let t = ck.st.ty(Ty::Eqv(mt, ppq, cy));
-            let kp = gn.v(ck, "kP", t);
-            let py = gn.v(ck, "py", mtj);
-            let mq = ck.plug(m, &ws, &[idj, q])?;
-            let t = ck.st.ty(Ty::Eqv(mtj, py, mq));
-            let ky = gn.v(ck, "ky", t);
-            let pyp = ck.plug(py, &ws, &[p])?;
-            let t = ck.st.ty(Ty::Eqv(mt, pyp, cy));
-            let k = gn.v(ck, "k", t);
-            let kyz = ck.acs_wz(ky, &ws, p)?;
-            let xc = ck.acs_xc(&ws, m, p, q)?;
-            let w0 = ck.acs_wz(k0m, &ws, q)?;
-            let r3 = ck.etr_any(w0, kp)?;
-            let r2 = ck.etr_any(xc, r3)?;
-            let r1 = ck.etr_any(kyz, r2)?;
-            let t = ck.eqv_of(k, r1)?;
-            gn.v(ck, "AK", t);
-            let ff = gn.v(ck, "F", mt);
-            let t = ck.st.ty(Ty::Eqv(mt, pyp, ff));
-            let rest = gn.v(ck, "REST", t);
+            let v = ck.abc_ika_ctx(gn, n)?;
+            let (ws, jj, kk, c, m, p, q, k0m, kp, ky, k, rest) = (v.ws.clone(), v.jj, v.kk, v.c, v.m, v.p, v.q, v.k0m, v.kp, v.ky, v.k, v.rest);
             let (l, r) = ck.abc_ika_sides(&ws, jj, kk, c, m, p, q, k0m, kp, ky, k, rest)?;
             ck.eqv_of(l, r)
         })?;
@@ -5726,5 +5703,71 @@ impl Checker {
                 eprintln!("{}B = {}", " ".repeat(d), self.pp(b).chars().take(400).collect::<String>());
             }
         }
+    }
+}
+
+impl Checker {
+    /// IKA at its generic context, with REST replaced
+    pub(crate) fn abc_ika_inst(&mut self, v: &IkaCtx, rest: TmId) -> R<TmId> {
+        let n = v.ws.len();
+        let _ = n;
+        // AK is the entry after k: rebuild its type's instance by name
+        self.abc_ika(&v.ws, v.jj, v.kk, v.c, v.m, v.p, v.q, v.k0m, v.kp, v.ky, v.k, v.ak, rest)
+    }
+}
+
+pub(crate) struct IkaCtx {
+    pub ws: Vec<TmId>,
+    pub jj: TmId, pub kk: TmId, pub c: TmId, pub m: TmId, pub p: TmId, pub q: TmId,
+    pub k0m: TmId, pub kp: TmId, pub ky: TmId, pub k: TmId, pub rest: TmId, pub ff: TmId, pub ak: TmId,
+}
+
+impl Checker {
+    /// IKA's generic context (shared with the RT/Kα heads over it)
+    pub(crate) fn abc_ika_ctx(&mut self, gn: &mut crate::grpd::Gen, n: usize) -> R<IkaCtx> {
+        let ck = self;
+        let st = ck.st.star;
+        let ws = ck.objs_n(gn, n, "W");
+        let jj = gn.v(ck, "J", st);
+        let kk = gn.v(ck, "K", st);
+        let c = gn.v(ck, "C", st);
+        let mt3 = ck.st.multi([ws.clone(), vec![jj, kk]].concat(), c);
+        let m = gn.v(ck, "M", mt3);
+        let pj = ck.st.multi(vec![], jj);
+        let p = gn.v(ck, "p", pj);
+        let pk = ck.st.multi(vec![], kk);
+        let q = gn.v(ck, "q", pk);
+        let mtk = ck.st.multi([ws.clone(), vec![kk]].concat(), c);
+        let mtj = ck.st.multi([ws.clone(), vec![jj]].concat(), c);
+        let mt = ck.st.multi(ws.clone(), c);
+        let idk = ck.id(kk)?;
+        let idj = ck.id(jj)?;
+        let mp = ck.plug(m, &ws, &[p, idk])?;
+        let pp = gn.v(ck, "P", mtk);
+        let t = ck.st.ty(Ty::Eqv(mtk, mp, pp));
+        let k0m = gn.v(ck, "k0M", t);
+        let ppq = ck.plug(pp, &ws, &[q])?;
+        let cy = gn.v(ck, "cy", mt);
+        let t = ck.st.ty(Ty::Eqv(mt, ppq, cy));
+        let kp = gn.v(ck, "kP", t);
+        let py = gn.v(ck, "py", mtj);
+        let mq = ck.plug(m, &ws, &[idj, q])?;
+        let t = ck.st.ty(Ty::Eqv(mtj, py, mq));
+        let ky = gn.v(ck, "ky", t);
+        let pyp = ck.plug(py, &ws, &[p])?;
+        let t = ck.st.ty(Ty::Eqv(mt, pyp, cy));
+        let k = gn.v(ck, "k", t);
+        let kyz = ck.acs_wz(ky, &ws, p)?;
+        let xc = ck.acs_xc(&ws, m, p, q)?;
+        let w0 = ck.acs_wz(k0m, &ws, q)?;
+        let r3 = ck.etr_any(w0, kp)?;
+        let r2 = ck.etr_any(xc, r3)?;
+        let r1 = ck.etr_any(kyz, r2)?;
+        let t = ck.eqv_of(k, r1)?;
+        let ak = gn.v(ck, "AK", t);
+        let ff = gn.v(ck, "F", mt);
+        let t = ck.st.ty(Ty::Eqv(mt, pyp, ff));
+        let rest = gn.v(ck, "REST", t);
+        Ok(IkaCtx { ws, jj, kk, c, m, p, q, k0m, kp, ky, k, rest, ff, ak })
     }
 }

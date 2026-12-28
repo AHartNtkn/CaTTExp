@@ -204,35 +204,6 @@ impl Checker {
 }
 
 impl Checker {
-    /// development probe (KBCA_TEST): the lemmas over fresh variables
-    pub(crate) fn abc_probe(&mut self) -> R<String> {
-        let mut g = crate::grpd::Gen { vs: vec![] };
-        let st = self.st.star;
-        let ws = self.objs_n(&mut g, 1, "W");
-        let kk = g.v(self, "K", st);
-        let (k0, k1, e) = self.points(&mut g, kk, "k");
-        let ll = g.v(self, "L", st);
-        let ft = self.st.multi([ws.clone(), vec![kk]].concat(), ll);
-        let f = g.v(self, "F", ft);
-        let b = g.v(self, "B", st);
-        let pt = self.st.arr(st, ll, b);
-        let p = g.v(self, "p", pt);
-        let q = g.v(self, "q", pt);
-        let pit = self.st.arr(pt, p, q);
-        let pi = g.v(self, "pi", pit);
-        let r = self.abc_ich_sqa(&ws, kk, k0, k1, e, f, pi)?;
-        let t = self.infer(r)?;
-        let mut out = format!("L2 ok: {}", self.pp_ty(t).len());
-        let mut g = crate::grpd::Gen { vs: vec![] };
-        let [x, ka, kb, pi, ..] = self.abc_l1_ctx(&mut g, 1)?;
-        let r = self.abc_l1(x, ka, kb, pi)?;
-        let t = self.infer(r)?;
-        out += &format!("; L1 ok: {}", self.pp_ty(t).len());
-        Ok(out)
-    }
-}
-
-impl Checker {
     /// the context of L1: X : f → g between (W⃗ ▸ L), ka : f ≡ f2,
     /// kb : g ≡ g2, π : p → q between maps L → B
     fn abc_l1_ctx(&mut self, gn: &mut crate::grpd::Gen, n: usize) -> R<[TmId; 8]> {

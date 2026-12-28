@@ -14,6 +14,8 @@ Tests/run.sh                  # the tests, about one minute more
 Tests/run.sh slow             # larger tests, not needed after every change
 ```
 
+Of the four groups of larger tests, (img) and (fill) take a minute and "more morphisms over the sort" 16 minutes. The last two, morphisms with an arrow over the sort and morphisms of the small universe, need more than 16 GB of memory: in a container of that size their first tests stop without an answer (tried on 2026-12-28; S160 (viii)).
+
 **Before merging a pull request that touches `rocq/`**, run `./premerge.sh` with the branch checked out and committed. It merges current `main` into the branch, runs `check_project.py`, builds, and pushes the branch only if the build passes. If a file of `Kernel/` or `Checker/` has changed, run `Tests/run.sh` too.
 
 ## The kernel

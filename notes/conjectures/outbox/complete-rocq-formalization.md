@@ -4,7 +4,7 @@ This document says when the formalization is finished. It lists every definition
 
 **The subject.** The *kernel* is a type theory for (∞,ω)-categories in the style of CaTT (Finster–Mimram). Its objects are read as (∞,ω)-categories, its maps as functors, and its higher cells as lax transformations. It has one coherence rule, one contraction rule, invertible cells, and first and last structures (initial and terminal models of finite signatures). Equality of terms is syntactic identity.
 
-**The normative text** is §§1–10 of `spec/kernel-summary.md` at commit `0b53d34a4` of <https://github.com/ahartntkn/cattexp>, called *the sheet* below. The notes and the code in `rocq/` are cited at the same commit. The paragraph *What is implemented* in §10 is a status report and no part of the requirement. "§6" without a file name is a section of the sheet. If a chapter in `spec/`, a note, or existing code differs from the sheet, the sheet wins. Where Part A says that it replaces a wording of the sheet (ω in Def 14, and the initial parts at (mor) in Defs 11 and 14), Part A wins. Where the sheet leaves something open, Part A of this document fixes it. §11 of the sheet lists derived rules. They are not part of the kernel. Of these, and of the statements that §§1–10 mark as derived, only those named in Part E are required.
+**The normative text** is §§1–10 of `spec/kernel-summary.md` at commit `a437d37cf` of <https://github.com/ahartntkn/cattexp>, called *the sheet* below. The notes and the code in `rocq/` are cited at the same commit. The paragraph *What is implemented* in §10 is a status report and no part of the requirement. "§6" without a file name is a section of the sheet. If a chapter in `spec/`, a note, or existing code differs from the sheet, the sheet wins. Where Part A says that it replaces a wording of the sheet (ω in Def 14, and the initial parts at (mor) in Defs 11 and 14), Part A wins. Where the sheet leaves something open, Part A of this document fixes it. §11 of the sheet lists derived rules. They are not part of the kernel. Of these, and of the statements that §§1–10 mark as derived, only those named in Part E are required.
 
 **What the result is for.**
 1. *Soundness* (Part C) is the most important theorem. It shows that everything proved in the kernel is true of (∞,ω)-categories.
@@ -358,7 +358,7 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 
 `rocq/` has about 11,400 lines for Rocq 9.3.1 with standard library 9.2.0, pinned in `rocq/cattexp.opam`. It is axiom-free. The default build takes about 15 seconds. `rocq/README.md` explains the layout and the build.
 
-**In short.** The kernel is defined, in `rocq/Kernel/` (about 1,750 lines), with every rule of §§1–10 in one table. Of its theorems only uniqueness of types (Thm 5) is proved. There is no soundness or canonicity proof. The team may keep this code or start again. What counts is Parts A–E and the standards of Part H.
+**In short.** The kernel is defined, in `rocq/Kernel/` (about 1,780 lines), with every rule of §§1–10 in one table. Of its theorems only uniqueness of types (Thm 5) is proved. There is no soundness or canonicity proof. The team may keep this code or start again. What counts is Parts A–E and the standards of Part H.
 
 ### G.1 The definitions of Part A in the current kernel
 
@@ -437,7 +437,7 @@ Some unfinished work is in the history and may also be copied from. The last com
 ### G.5 Lessons
 
 - Test cases at chosen signatures missed three defects that a general proof found. A first version whose cells did not record their gap was unsound: it typed the interchanger in both directions.
-- Three side conditions of the current kernel were too weak in its first version, and each made the rules inconsistent: a family over Γ was not required to be a fibration, a signature could contain a part of El, and a value U(Ψ) was not required to lie over Core(Z). A reader found them, not the tests. The refused tests of H.6 contain all of them.
+- Four side conditions of the current kernel were too weak in its first versions, and each made the rules inconsistent: a family over Γ was not required to be a fibration, a signature could contain a part of El, a value U(Ψ) was not required to lie over Core(Z), and the value of an entry r : u ≡ v over ⋆ was not required to be invertible. Readers found them, not the tests. The refused tests of H.6 contain all of them.
 - Checking large closed terms by computation took from minutes to hours. Lemmas in a small generic context, instantiated by typed substitution, are fast.
 - For Part E a tactic that finds the coherence between two composites of the same cells is worth having first, since associativity and units are not definitional.
 - Each construction needs its lemmas on renaming, substitution, duality and typing together.

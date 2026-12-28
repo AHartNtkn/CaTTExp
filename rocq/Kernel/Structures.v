@@ -85,6 +85,13 @@ Definition star_types (F G : value) (bs : list (tm * tm)) : ty * ty :=
      (eqT (maps [val_total F'] (val_source F')) (thenm (val_total F') (val_total G') (val_source F') (var 0) (val_map G')) (val_map F')) bs.
 Definition cell_over (es : list entry) (w c : tm) : pair * pair :=               (* r ▹ El and its value *)
   let '(A, _, o) := declared es in let T := transport (dim (view A)) (target_fam es A) (view A) (var o) in (T, Pair (pT T) (pS T) w c).
+(* F ≡ G for families over S⃗ is an equivalence over S⃗. So the value (w, c) of a cell r : u ≡ v comes with inverse data for the
+   map S ×_u E → S ×_v E that it gives (from S ×_v E to S ×_u E for cartesian families) *)
+Definition value_map (es : list entry) (w c : tm) : tm * tm * tm :=
+  let '(A, _, _) := declared es in let H := view A in let So := nth 0 (inputs H) (var 0) in let X := output H in
+  let F := target_fam es A in let E := fam_total F in let p := fam_map F in
+  let '(a, b) := match F with Fam Cart _ _ => (tgt H 0, src H 0) | _ => (src H 0, tgt H 0) end in
+  let P := gen (pull_sg E So X p a) in (P 0, pull E So X p b, into_pull E So X p b (P 0) w (P 2) c).
 Definition part_ty (es : list entry) (e : entry) (j : nat) : ty := let v := var in match e with
   | carrier => star
   | proj B => maps [v 0] B
@@ -97,7 +104,7 @@ Definition part_ty (es : list entry) (e : entry) (j : nat) : ty := let v := var 
       let W := val_total w in let f := val_map w in let PB := pull E So X p d in
       match j with 0 => maps [W] E | 1 => eqT (maps [W] X) (thenm W E X (v 0) p) (thenm W So X f d) | 2 => Inv1 W PB
       | _ => Inv2 W PB (into_pull E So X p d W (v 2) f (v 1)) (v 0) end
-  | over_cell w c _ _ => let '(T, V) := cell_over es w c in match j with 0 => eq_fst T V | _ => eq_snd_over T V end
+  | over_cell w c _ _ _ => let '(T, V) := cell_over es w c in match j with 0 => eq_fst T V | _ => eq_snd_over T V end
   | star_cell _ F G _ bs _ => let '(T, S_) := star_types F G bs in let '(F, G) := star_ends F G in
       match j with 0 => T | 1 => S_ | 2 => Inv1 (wk 2 (val_total F)) (wk 2 (val_total G)) | _ => Inv2 (wk 3 (val_total F)) (wk 3 (val_total G)) (v 2) (v 0) end end.
 Definition with_records (Ss : list tm) (r : list (option nat)) : list source := map (fun p => of_ty (fst p) (snd p)) (combine Ss r).
@@ -105,7 +112,7 @@ Definition part_sources (es : list entry) (e : entry) (j : nat) : list source :=
   | field A r => with_records (inputs (view A)) r
   | over _ => let '(A, r, _) := declared es in with_records (inputs (view A)) r
   | over_value w r _ => [of_value (wkv j w) r]
-  | over_cell w c r _ => with_records (map (wk j) (inputs (view (pT (fst (cell_over es w c)))))) [r]
+  | over_cell w c _ r _ => with_records (map (wk j) (inputs (view (pT (fst (cell_over es w c)))))) [r]
   | star_cell _ F G r _ _ => [of_value (wkv j (fst (star_ends F G))) r]
   | proj _ => [of_ty (var 0) (Some (length es))] | _ => [] end.
 Fixpoint sg_ctx (es : list entry) : list ty := match es with [] => []
@@ -113,7 +120,7 @@ Fixpoint sg_ctx (es : list entry) : list ty := match es with [] => []
 
 (* ** The types of the components, and 1_σ *)
 Definition cut (e : entry) (j : nat) (es : list entry) : list entry := match j with 0 => es | _ => match e with
-  | el v s _ => el v s j | over_value w r _ => over_value w r j | over_cell w c r _ => over_cell w c r j | star_cell k F G r bs _ => star_cell k F G r bs j
+  | el v s _ => el v s j | over_value w r _ => over_value w r j | over_cell w c i r _ => over_cell w c i r j | star_cell k F G r bs _ => star_cell k F G r bs j
   | e => e end :: es end.
 Section Mor.
 Context (d : dir).

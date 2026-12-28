@@ -57,9 +57,9 @@ A family over Γ is given by the eight terms of Fib(N). They are premises of the
 - **The named terms:** composites and whiskerings in dimensions 0 to 3, cells at the free arrow, mv.
 - **Every former:** (arrow) at j = 0 and 1 with (con) along it, residuals on both sides, (eqv) between objects and between multimaps, the types of all eight operation symbols.
 - **Signatures over objects:** ℕ, monoids with associativity, cells up to dimension 2, a list source that contains a tensor, a carrier over an object, two commas. For each: all components of 1_υ and of [υ], and the telescopes of (lift) and (mor).
-- **Signatures over ⋆:** a point over a family, an arrow between points in each of the four variances, and ≡ between points, between arrows and between cells ≡. Cones with cells → and ≡ between families, and ≡ between those. A carrier beside a carrier over ⋆ with a binary operation. A small universe with a function object, Core(X × X) → X over (a, b) ↦ Hom_⋆(El_a, El_b).
+- **Signatures over ⋆:** a point over a family, an arrow between points in each of the four variances, and ≡ between points (with inverse data), between arrows and between cells ≡. Cones with cells → and ≡ between families, and ≡ between those, also between two cells F ≡ G. A carrier beside a carrier over ⋆ with a binary operation. A small universe with a function object, Core(X × X) → X over (a, b) ↦ Hom_⋆(El_a, El_b).
 - **The identity morphism at El** (`SelfPull.v`). A morphism has at El an equivalence of the total objects over the base. For 1_σ this is E ≡ E ×_X X, and its term was only described in `rules-typed-at-every-signature.md` §4. It is now written, with (unit) and (nat) for the pullback.
-- **65 judgments that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record, and the examples of the next section.
+- **69 judgments that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record, and the examples of the next section.
 
 ## Found by the check
 
@@ -71,6 +71,8 @@ A family over Γ is given by the eight terms of Fib(N). They are premises of the
 A second reading found that a term of ⋆ used as a source inside another one was not checked in the same way. It is now (`lies_value`).
 
 *The sheet against its proofs* (S158) named three more places where the text over ⋆ allowed too much. The kernel has none of them, and there are tests. A value of a cell ≡ between cells of families is θ with the cell that says that θ lies over the source (`over_cell`, `star_cell`). A cell F → G at ⋆⁻ is a map from G to F (`star_ends`). A cell over ⋆ stands in the gap of its side only (`ok_over_cell`).
+
+A third gap was found by the thread that writes the specification for the external team. An entry r : u ≡ v between multimaps into a carrier over ⋆ has a value ω, a map of total objects over the source. The sheet says that F ≡ G is an equivalence over S⃗, but the kernel took any map ω, as it does for u → v. The signature is then inconsistent: with a point whose family is ⊤ and one whose family is ⊤ ⊔ ⊤, both over ⊤, a cell ≡ between them over a map ⊤ → ⊤ ⊔ ⊤ gives ⊤ ≡ ⊤ ⊔ ⊤. The entry `over_cell` now carries inverse data for the map S ×_u E → S ×_v E that ω gives, exchanged for cartesian families, and `inverse_ok` types them. They are terms given with ω and not new variables, which would only assert that ω is invertible. Cells of higher dimension have none, since their values are cells already. The tests accept z ≡ z over the identity of its family with the inverse data of an identity, and refuse it with none and with those of another map.
 
 Also settled with it: a carrier has one base, apart from Core(Z) in Ψ, and an entry may start from E and not end in it. The condition on C at (mor) does admit a type C that ends in E, which the components at the entries over ⋆ need.
 

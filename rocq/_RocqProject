@@ -120,6 +120,12 @@ Design/HeadReview.v
 Design/InvertibleCells.v
 Design/FibrationTests.v
 Design/SplitFirstSets.v
+Design/CartesianIdentity.v
+Design/OverSort.v
+Design/Remembering.v
+Design/OverSortExamples.v
+Design/OverSortRows.v
+Design/OverSortMoreRows.v
 Schemes/Tower.v
 Schemes/Declarations.v
 Schemes/EvidenceSubstModel.v

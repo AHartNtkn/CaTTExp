@@ -2,7 +2,7 @@
 
 The plan and status of the formalization are in [port-scope.md](../notes/port-scope.md). `Design/` holds the
 prototype of the kernel with formers ([rocq-kernel-design.md](../notes/rocq-kernel-design.md)); it only computes,
-and nothing may depend on it. `Design/SplitFirstSets.v` is a theorem about sets and not about the kernel (S143). The project pins
+and nothing may depend on it. `Design/SplitFirstSets.v` is a theorem about sets and not about the kernel (S143). `Design/OverSort.v` has the rows of first structures over ⋆ (S139), beside the kernel's table and not in it. The project pins
 Rocq 9.3.1 and its standard library 9.2.0 in `cattexp.opam`:
 
 ```sh

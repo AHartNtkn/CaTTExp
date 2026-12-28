@@ -48,7 +48,7 @@ Inductive role := plain | lifting | cartesian1 (x : nat) | cartesian2 (x : nat) 
 Definition args_of (t : Tm K) : list (Tm K) := match t with coh _ _ s | former _ _ s => sub_list s | _ => [] end.
 (* w, given by its total W and its map pw, is a term t ; G of ⋆ over S, from entries before j *)
 Definition family_at q (E : Ctx K) j (S_ W pw : Tm K) : bool :=
-  let base g := match lookup E (S g) with Some (arr star _ B) => if Nat.ltb (g + 8) j && fam_at E g B then Some B else None | _ => None end in
+  let base g := match lookup E (S g) with Some (arr star _ B) => if Nat.leb (g + 8) j && fam_at E g B then Some B else None | _ => None end in
   match W, pw with
   | var g, var g' => Nat.eqb g' (S g) && match base g with Some B => eqt B S_ | None => false end      (* G itself *)
   | _, _ => match args_of W with

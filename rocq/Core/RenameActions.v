@@ -104,44 +104,13 @@ Proof.
     now rewrite open_index_relabel, open_top_relabel, (prefix_args_relabel _ _ _ _ _ _ _ _ _ _ hm_eq hc_eq), one_relabel, cast_tm.
 Qed.
 
-Local Lemma via_relabel co P ls A D B r s :
-  rtm (via cell co P ls A D B r s) =
-    via cell' co (rctx P) ls (rty A) (rctx D) (rty B) (rsub r) (rsub s).
-Proof.
-  unfold via. rewrite (contraction_relabel (rho := rho)).
-  destruct (contraction cell (marked ls) P) as [[[Z k] l]|]; cbn [option_map RenameContraction.mapped_cone]; [|reflexivity].
-  unfold via_ix. cbn [relabel_tm relabel_data].
-  fold (relabel_ctx label) (relabel_ty label) (relabel_tm label) (relabel_sub label).
-  now rewrite (coh_relabel (rho := rho)), relabel_len, ids_relabel.
-Qed.
-Local Lemma start_relabel P B a :
-  rsub (start cell P B a) = start cell' (rctx P) (rty B) (rtm a).
-Proof.
-  unfold start. cbn [relabel_sub]. fold (relabel_tm label) (relabel_sub label).
-  now rewrite relabel_len, ids_relabel, refl_relabel.
-Qed.
-Local Lemma disk_relabel A : rctx (disk A) = disk (rty A).
-Proof.
-  unfold disk. cbn [relabel_ctx].
-  now rewrite (RenameContraction.poles_relabel (rho := rho)), (RenameContraction.generic_relabel (rho := rho)).
-Qed.
 Local Lemma motive_relabel P B a : rctx (motive_ctx P B a) = motive_ctx (rctx P) (rty B) (rtm a).
 Proof. unfold motive_ctx. cbn [relabel_ctx relabel_ty relabel_tm]. now rewrite relabel_len. Qed.
-Local Lemma ind_ctx_relabel P B a A :
-  rctx (ind_ctx cell P B a A) = ind_ctx cell' (rctx P) (rty B) (rtm a) (rty A).
-Proof.
-  unfold ind_ctx.
-  change (extend (rctx (motive_ctx P B a)) (rty (subst_ty A (start cell P B a))) =
-    extend (motive_ctx (rctx P) (rty B) (rtm a)) (subst_ty (rty A) (start cell' (rctx P) (rty B) (rtm a)))).
-  now rewrite motive_relabel, cast_ty, start_relabel.
-Qed.
 Local Lemma ind_relabel P B a A co s :
   rtm (ind cell P B a A co s) = ind cell' (rctx P) (rty B) (rtm a) (rty A) co (rsub s).
 Proof.
-  unfold ind, base_ty, ind_labels.
-  rewrite via_relabel, ind_ctx_relabel, disk_relabel, (RenameContraction.generic_relabel (rho := rho)), relabel_len.
-  cbn [relabel_sub relabel_tm]. fold (relabel_sub label).
-  now rewrite <- (RenameContraction.boundary_relabel (rho := rho)), cast_ty, start_relabel.
+  unfold ind, con, con_ix. cbn [relabel_tm relabel_data]. fold (relabel_ctx label) (relabel_ty label) (relabel_sub label).
+  now rewrite motive_relabel.
 Qed.
 Local Lemma rel_relabel d A x y : rty (rel d A x y) = rel d (rty A) (rtm x) (rtm y).
 Proof. now destruct d. Qed.

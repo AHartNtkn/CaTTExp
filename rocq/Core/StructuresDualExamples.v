@@ -8,7 +8,7 @@
    - at s, it does not ([lc3_turned_wrong]): the type has (nat) at the component of z,
      which D turns twice;
    - at s, the turned lift cell, composed with (nat) moved along turn(turn(c)) ≡ c
-     ([twice], Core/TurnTwice.v) by the second form of the rule ([cong]), has the dual
+     ([twice], Core/TurnTwice.v) by the row (con) ([cong]), has the dual
      type ([lc3_dual]).
    [twice] is also checked here, in the table with the rule alone and in the kernel's. *)
 From Stdlib Require Import Lists.List.
@@ -58,8 +58,7 @@ Definition T6 := match lookup NA 6 with Some A => A | None => star end.
 Definition F6 (t : Tm name) := former nk nix (subs [v 0; v 1; v 2; v 3; v 4; v 5; t; v 7]).
 Definition Dk := extend (extend NA T6) (eqv T6 (v 8) (v 6)).
 Definition Ak := eqv (result nr) (F6 (v 6)) (F6 (v 8)).
-Definition Pm := context (K := name) [star; star; arr star (v 0) (v 1)].
-Definition cong := via n_cell false Dk [9] Ak Pm (eqv (arr star (v 0) (v 1)) (v 2) (v 2)) (args [v 1; v 3; F6 (v 6)]) (ids 10).
+Definition cong := con n_cell false Dk Ak (sub_extend (ids 10) (refl_ n_cell (result nr) (F6 (v 6)))).
 Example cong_ok : checks Dk cong Ak = true. Proof. vm_compute. reflexivity. Qed.
 Definition Da := map_tm D1 a3.
 Definition Da6 := match Da with former _ _ s => sub_lookup s 6 | _ => dflt end.

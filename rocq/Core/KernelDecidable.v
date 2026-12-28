@@ -33,7 +33,7 @@ Local Notation KT := (kernel eq_name eq_sound).
 (* The names that a definition cannot take: those of every former of the kernel *)
 Definition own_name (k : K) : bool := match k with defined _ => false | _ => true end.
 Definition kernel_bonus (k : K) : nat := match k with
-  | rule (via_name true) => 1 | rule (eqv_name co) => if co then 3 else 2 | multimap (mm_psub _ _ _) => 1
+  | rule (via_name true) | rule (con_name true) => 1 | rule (eqv_name co) => if co then 3 else 2 | multimap (mm_psub _ _ _) => 1
   | cone_list b => cl_bonus b | structure b => st_bonus b | shape b => sh_bonus b | _ => 0 end.
 Definition kernel_weight (k : K) (ix : Data K) (first whole : nat) : nat := match k with
   | structure b => st_weight 1 b ix first whole | shape b => sh_weight 1 b
@@ -78,10 +78,11 @@ Proof.
     { apply wide_calm. intros t l. destruct t as [i|D A s|k [] s]; try (cbn in l; lia). destruct k as [| m| | | | | | | |]; try (cbn in l; lia).
       destruct m as [n| |a' b' c']; try (cbn in l; lia). unfold low_list, rank. rewrite own by reflexivity. apply le_n. }
     assert (via : b (rule (via_name true)) = S (b (rule (via_name false)))) by now rewrite !own.
+    assert (con_ : b (rule (con_name true)) = S (b (rule (con_name false)))) by now rewrite !own.
     assert (eqv_ : 2 <= b (rule (eqv_name false)) /\ b (rule (eqv_name true)) = S (b (rule (eqv_name false)))) by (rewrite !own by reflexivity; split; [apply le_n|reflexivity]).
-    exact (rule_falls rule b 1 kernel_weight (own (rule plain_name) eq_refl) (fun _ _ _ _ => eq_refl) via eqv_ _ _ _ (with_definitions KT defs) calm_ c ix r found all).
+    exact (rule_falls rule b 1 kernel_weight (own (rule plain_name) eq_refl) (fun _ _ _ _ => eq_refl) via con_ eqv_ _ _ _ (same_name_sound _ KT) (with_definitions KT defs) calm_ c ix r found all).
   - apply (lists_fall multimap b 1 kernel_weight); [intros n; now rewrite own|now rewrite own|reflexivity|intros a' b' c'; now rewrite own|exact found].
-  - apply (graded_fall structure rule (same_head eq_name) multimap b 1 kernel_weight (own (rule plain_name) eq_refl) (own (rule (via_name false)) eq_refl)) with (T := with_definitions KT defs); try reflexivity; try exact found; try exact all.
+  - apply (graded_fall structure rule (same_head eq_name) multimap b 1 kernel_weight (own (rule plain_name) eq_refl) (own (rule (con_name false)) eq_refl)) with (T := with_definitions KT defs); try reflexivity; try exact found; try exact all.
     + intros n. now rewrite own.
     + intros a' b' c'. now rewrite own.
     + intros s'. now rewrite own.

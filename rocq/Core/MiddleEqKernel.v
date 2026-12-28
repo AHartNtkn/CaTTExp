@@ -242,16 +242,14 @@ Theorem refl_every G A a : ok_ctx _ (with_definitions (kernel eqn eqs) defs) G -
 Proof. intros w d da. exact (refl_levels eqn eqs eqr defs apart G A a w d (typed_levels _ G A d) da). Qed.
 Local Abbreviation T := (with_definitions (kernel eqn eqs) defs).
 Local Abbreviation R := (@rule N).
-(* J and its comparison cell along c : a ≡_B y for every typed B, into a motive in the
-   last gaps (InductionEvery.v, J_ok_at and J_comp_ok_at, with refl at a from refl_every) *)
+(* J and its comparison cell along c : a ≡_B y for every typed B, into every typed
+   motive but ⋆ (InductionEvery.v, J_ok_at and J_comp_ok_at, with refl at a from refl_every) *)
 Theorem induction_every P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
-  last_gaps A = true ->
   forall G s d b c, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) -> ok_tm _ T G b (subst_ty B s) -> ok_tm _ T G c (eqv (subst_ty B s) (subst_tm a s) b) ->
   ok_tm _ T G (J R P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
-Proof. intros wP dB da sA dA lA. exact (J_ok_at R T (rows_d eqn eqs defs apart) (name_refl_d eqn eqs eqr defs) P B a A wP dB da sA dA (refl_every P B a wP dB da) lA). Qed.
+Proof. intros wP dB da sA dA. exact (J_ok_at R T (rows_d eqn eqs defs apart) (name_refl_d eqn eqs eqr defs) P B a A wP dB da sA dA (refl_every P B a wP dB da)). Qed.
 Theorem induction_every_at_refl P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
-  last_gaps A = true ->
   forall G s d, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) ->
   ok_tm _ T G (J_comp R P B a A s d) (eqv (subst_ty (at_refl R P B a A) s) (J R P B a A s d (subst_tm a s) (subst_tm (refl_ R B a) s)) d).
-Proof. intros wP dB da sA dA lA. exact (J_comp_ok_at R T (rows_d eqn eqs defs apart) (name_refl_d eqn eqs eqr defs) P B a A wP dB da sA dA (refl_every P B a wP dB da) lA). Qed.
+Proof. intros wP dB da sA dA. exact (J_comp_ok_at R T (rows_d eqn eqs defs apart) (name_refl_d eqn eqs eqr defs) P B a A wP dB da sA dA (refl_every P B a wP dB da)). Qed.
 End Every.

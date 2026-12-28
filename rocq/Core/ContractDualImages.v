@@ -3,7 +3,7 @@
    so where a comparison cell is needed the other way round it is turned by
    induction (Core/InductionEvery.v). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractStrict Core.ContractDeep Core.ContractShapes Core.InductionEvery Core.ContractDual Core.ContractDualSide Core.ContractDualRow Core.ContractDualCells.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractPoint Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractStrict Core.ContractDeep Core.ContractShapes Core.InductionEvery Core.ContractDual Core.ContractDualSide Core.ContractDualRow Core.ContractDualCells.
 Import ListNotations.
 
 Ltac subs L := cbn [subst_ty subst_tm sub_lookup sub_len]; rewrite ?L; decide_eqs.
@@ -249,6 +249,67 @@ Proof.
       pose proof (tm_scope K T _ _ _ first_) as inside. rewrite !map_len in inside. rewrite !map_len, inside. cbn [subst_tm]. f_equal. rewrite <- (sub_length T _ _ _ dk), <- (map_sub_len dual). apply compose_ids. }
   rewrite goal_. apply turned_cell_ok; [assumption|rewrite ?last_subst, ?dual_last; solve_last|easy].
 Qed.
+
+Lemma image_not_star A : is_star A = false -> is_star (D_ty A) = false.
+Proof. destruct A as [|? ? ? []|]; try discriminate; intros _; rewrite ?step_arr, ?step_gap, ?step_eqv; now destruct (back _). Qed.
+(* (con). D reads refl at B through the sphere, so B is in the first and last gaps. The
+   image of (con-β) turns it round, so refl has to be typed at the type of p, which may
+   be in any gap (it is at the last gap, and at the middle ones by MiddleTowersKernel.refl_middle). *)
+Definition con_low (ix : Data K) : Prop := match ix with d_ctx (extend (extend _ B) _) _ _ => low_gaps B = true | _ => True end.
+Theorem con_image_w co ix r : con_low ix -> coh_rows cell same (con_name co) ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
+  (co = true -> forall A p a, D_ty (result r) = eqv A p a -> ok_tm (D_ctx (arity r)) a A -> ok_tm (D_ctx (arity r)) (refl_ A a) (eqv A a a)) ->
+  (dual_image cell T name_of terms (cell (con_name co)) ix (D_data ix) = Some (len (arity r), con_dual cell T co (D_data ix))) * ok_tm (D_ctx (arity r)) (con_dual cell T co (D_data ix)) (D_ty (result r)).
+Proof.
+  intros low found all all' refls. unfold coh_rows in found. destruct ix as [|D [|] [| |C [| | | |]| |]| | |]; try (exfalso; discriminate found). cbn [coh_rows_with] in found.
+  destruct (contractible same D) as [[[P B] u]|] eqn:c; [|discriminate]. destruct (negb (eqb_ty K same C star)) eqn:s; [|discriminate].
+  assert (sC : is_star C = false) by (now destruct C). clear s. apply (contractible_sound same (same_name_sound K T)) in c as [inu [d ->]]. cbn [con_low pair_ctx] in low.
+  set (n := len P) in *. set (C0 := subst_ty C (start cell P B u)) in *. set (D := pair_ctx d P B u) in *.
+  set (P' := D_ctx P) in *. set (B' := D_ty B) in *. set (u' := D_tm u) in *. set (C' := D_ty C) in *. set (d' := if back (dim B) then negb d else d).
+  assert (nP : len P' = n) by apply map_len.
+  assert (iu : tm_in (len P') u' = true).
+  { rewrite nP. apply (proj1 (proj2 vars_below)). apply (proj1 (proj2 vars_below)) in inu. rewrite Forall_forall in *. intros x hx. apply inu. exact (proj1 (dual_vars cell T name_of terms) u x hx). }
+  assert (eD : D_ctx D = pair_ctx d' P' B' u').
+  { unfold D, pair_ctx. rewrite !step_ctx, nP. f_equal. unfold towards, d'. fold n. destruct d; rewrite step_eqv; now destruct (back (dim B)). }
+  assert (pr : ok_sub P (start cell P B u) D * ok_ctx (D_ctx D) * ok_ty (D_ctx D) C' * ok_sub P' (D_sub (start cell P B u)) (D_ctx D)).
+  { assert (e : premises r = [is_ty D C; is_sub P (start cell P B u) D]) by (destruct co; now injection found as <-). unfold given in all, all'. rewrite e in all, all'. cbn [map map_premise] in all'. clear found refls e.
+    inversion all as [|? ? _ a1]; subst. inversion a1 as [|? ? _ a2]; subst. inversion a2 as [|? ? a3 _]; subst. inversion all' as [|? ? _ b1]; subst. inversion b1 as [|? ? b0 b2]; subst. inversion b2 as [|? ? b3 _]; subst.
+    inversion a3; subst. inversion b0; subst. inversion b3; subst. repeat split; assumption. }
+  destruct pr as [[[ds wD'] dC'] ds']. apply (typed_all_fine T sides) in ds as [_ fr].
+  assert (es : D_sub (start cell P B u) = start cell P' B' u').
+  { unfold start in *. rewrite !step_snoc, (dual_refl cell T name_refl name_of name_of_cell terms B u low fr), nP. fold n. now rewrite Maps.map_ids. }
+  rewrite es, eD in ds'. rewrite eD in wD', dC'. assert (w2 := wD'). unfold pair_ctx in w2. inversion w2 as [|? ? w1 dc]; subst. inversion w1 as [|? ? wP' dB']; subst.
+  assert (du' : ok_tm P' u' B').
+  { inversion ds' as [|? ? ? ? ? h0 h1]; subst. inversion h0 as [|? ? ? ? ? h2 h3]; subst. now rewrite (proj1 (subst_ids _)) in h3. }
+  assert (dr' : ok_tm P' (refl_ B' u') (eqv B' u' u')).
+  { inversion ds' as [|? ? ? ? ? h0 h1]; subst. rewrite (towards_subst d' (len P') B' u' (ids (len P')) u' iu (ty_scope K T _ _ dB') (ids_len _)), (proj1 (subst_ids _)), (proj1 (proj2 (subst_ids _))) in h1. now destruct d'. }
+  assert (sC' : is_star C' = false) by exact (image_not_star C sC).
+  assert (rows' : forall co ix r, coh_rows cell same (con_name co) ix = Some r -> term_rows K T (cell (con_name co)) ix = Some r) by (intros; now apply writes).
+  set (C1 := point_ty cell P' B' u' C'). assert (eC : D_ty C0 = C1) by (unfold C0, C1, point_ty; now rewrite map_subst, es).
+  assert (data : D_data (d_ctx D [] (d_ty C d_nil)) = con_ix (pair_ctx d' P' B' u') C') by (rewrite <- eD; reflexivity).
+  assert (value : forall co, con_dual cell T co (D_data (d_ctx D [] (d_ty C d_nil))) = if co then
+      turn_at cell (extend P' C1) C1 (con cell false (pair_ctx d' P' B' u') C' (sub_extend (start cell P' B' u') (var n))) (var n) (con cell true (pair_ctx d' P' B' u') C' (ids (S n)))
+      else con cell false (pair_ctx d' P' B' u') C' (ids (S (len D)))).
+  { intros co'. rewrite data. unfold con_dual, con_ix. rewrite (contractible_pair same name_refl _ _ _ _ iu), nP. replace (len (pair_ctx d' P' B' u')) with (len D) by (rewrite <- eD; symmetry; apply map_len). reflexivity. }
+  assert (im : forall co, dual_image cell T name_of terms (cell (con_name co)) (d_ctx D [] (d_ty C d_nil)) (D_data (d_ctx D [] (d_ty C d_nil))) = Some (if co then S n else S (len D), con_dual cell T co (D_data (d_ctx D [] (d_ty C d_nil))))).
+  { intros co'. unfold dual_image. rewrite name_of_cell, data. cbn [arity_of con_ix]. rewrite <- eD, map_len. now destruct co'. }
+  assert (al : len (arity r) = if co then S n else S (len D)) by (destruct co; injection found as <-; reflexivity).
+  split; [now rewrite im, al|]. rewrite value.
+  assert (ec : extend (pair_ctx d' P' B' u') C1 = D_ctx (extend D C0)) by (now rewrite step_ctx, eC, eD).
+  assert (eg : extend P' C1 = D_ctx (extend P C0)) by (now rewrite step_ctx, eC).
+  pose proof (con_ctx_ok cell T d' P' B' u' wP' dB' du' dr' C' dC') as wc. pose proof (point_ctx_ok cell T d' P' B' u' wP' dB' du' dr' C' dC') as wp. fold C1 in wc, wp.
+  destruct co; injection found as <-; cbn [arity result] in *.
+  - rewrite <- eg in *. assert (up : back (dim C0) = true) by (unfold C0; rewrite dim_subst; now destruct C).
+    assert (image : D_ty (eqv C0 (former (cell (con_name false)) (d_ctx D [] (d_ty C d_nil)) (sub_extend (start cell P B u) (var n))) (var n)) =
+      eqv C1 (var n) (con cell false (pair_ctx d' P' B' u') C' (sub_extend (start cell P' B' u') (var n)))).
+    { rewrite step_eqv, up, eC. f_equal. rewrite step_former, im, value. cbn [put_tm]. rewrite step_snoc, es. cbn [sub_len]. rewrite start_len, nP. change (len D) with (S (S n)). rewrite Nat.eqb_refl.
+      unfold con. cbn [tm_in andb subst_tm]. rewrite ids_in by lia. f_equal. change (D_tm (var n)) with (@var K n). replace (S (S (S n))) with (sub_len (sub_extend (start cell P' B' u') (var n))) by (cbn [sub_len]; now rewrite start_len, nP). apply compose_ids. }
+    rewrite image in *. pose proof (con_beta_ok cell T rows' name_refl d' P' B' u' wP' dB' du' dr' C' sC' dC' (extend P' C1) (ids (S n)) ltac:(rewrite <- nP; exact (ids_into K T (extend P' C1) _ (fun _ _ h => h) wp))) as beta.
+    rewrite (proj1 (subst_ids _)), nP in beta. fold C1 in beta. apply (turn_at_ok cell T writes name_refl); [exact wp|exact beta|].
+    apply (refls eq_refl C1 (var n)); [reflexivity|]. pose proof (typed_type K T _ _ _ wp beta) as h. now inversion h.
+  - rewrite <- ec. assert (all_ : ok_sub (extend (pair_ctx d' P' B' u') C1) (ids (S (len D))) (extend (pair_ctx d' P' B' u') C1)).
+    { replace (S (len D)) with (len (extend (pair_ctx d' P' B' u') C1)) by (rewrite ec, map_len; reflexivity). exact (ids_into K T _ _ (fun _ _ h => h) wc). }
+    pose proof (con_ok cell T rows' name_refl d' P' B' u' wP' dB' du' dr' C' sC' dC' _ _ all_) as k. rewrite (proj1 (subst_ids _)) in k. exact k.
+Qed.
 End Read.
 (* At a table whose rows are the globular ones *)
 Lemma plain_parts_at_rows ix r : term_rows K T (cell plain_name) ix = Some r -> arity r = arity_of ix /\ result r = result_of ix.
@@ -259,4 +320,19 @@ Proof. exact (eqv_image_w (has_rows cell T rows) co G r). Qed.
 Theorem via_image (narrow : forall t, width K T t <= 1) co ix r : coh_rows cell same (via_name co) ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell (via_name co)) ix (D_data ix) = Some (len (arity r), via_dual cell co ix (D_data ix))) * ok_tm (D_ctx (arity r)) (via_dual cell co ix (D_data ix)) (D_ty (result r)).
 Proof. intros found. exact (via_image_w false (reads_rows cell T rows) (has_rows cell T rows) plain_parts_at_rows co ix r (or_intror narrow) found eq_refl). Qed.
+Theorem con_image (narrow : forall t, width K T t <= 1) co ix r : (co = true -> last_gaps (result_of ix) = true) -> coh_rows cell same (con_name co) ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
+  (dual_image cell T name_of terms (cell (con_name co)) ix (D_data ix) = Some (len (arity r), con_dual cell T co (D_data ix))) * ok_tm (D_ctx (arity r)) (con_dual cell T co (D_data ix)) (D_ty (result r)).
+Proof.
+  intros last found all all'. apply (con_image_w (has_rows cell T rows)); [|exact found|exact all|exact all'|].
+  - unfold coh_rows in found. destruct ix as [|D [|] [| |C [| | | |]| |]| | |]; try exact I; try discriminate found. cbn [coh_rows_with] in found. destruct D as [|[|P B] E]; try exact I. cbn [con_low].
+    destruct (contractible same _) as [[[P0 B0] u]|]; [|discriminate]. destruct (negb _); [|discriminate]. assert (d : ok_ctx (extend (extend P B) E)) by (destruct co; injection found as <-; inversion all as [|? ? _ a1]; inversion a1 as [|? ? a2 _]; inversion a2; assumption).
+    inversion d as [|? ? d1 _]; subst. inversion d1 as [|? ? _ d2]; subst. exact (typed_low T narrow _ _ d2).
+  - intros -> A p a e da. apply (refl_ok cell T (has_rows cell T rows) name_refl); [| | |exact da].
+    + unfold given in all'. cbn [map map_premise] in all'. inversion all' as [|? ? d _]; subst. now inversion d.
+    + unfold given in all'. cbn [map map_premise] in all'. inversion all' as [|? ? d _]; subst. rewrite e in d. inversion d; subst. match goal with h : Typing.ok_ty _ _ _ (eqv _ _ _) |- _ => now inversion h | _ => assumption end.
+    + rewrite <- (last_subst A (ids 0)), last_subst. specialize (last eq_refl). unfold coh_rows in found. destruct ix as [|D [|] [| |C [| | | |]| |]| | |]; try discriminate found. cbn [coh_rows_with] in found.
+      destruct (contractible same D) as [[[P0 B0] u]|]; [|discriminate]. destruct (negb _); [|discriminate]. injection found as <-. cbn [result] in e. cbn [result_of] in last.
+      assert (h : last_gaps (D_ty (eqv (subst_ty C (start cell P0 B0 u)) (con cell false D C (sub_extend (start cell P0 B0 u) (var (len P0)))) (var (len P0)))) = true) by (rewrite dual_last; cbn [last_gaps]; now rewrite last_subst).
+      unfold con, con_ix in h. now rewrite e in h.
+Qed.
 End Images.

@@ -106,7 +106,7 @@ Qed.
 Lemma fix_ty n s (A : Ty K) : (forall i, i < n -> sub_lookup s i = v i) -> ty_in n A = true -> subst_ty A s = A.
 Proof. intros h i. rewrite (proj1 (agree_in n s (ids n) ltac:(intros; rewrite ids_lookup; auto)) A i). apply (subst_ids n). Qed.
 Lemma ind_subst P C a A s r : subst_tm (ind cell P C a A false s) r = ind cell P C a A false (compose s r).
-Proof. unfold ind, via. now destruct (contraction cell _ _) as [[[? ?] ?]|]. Qed.
+Proof. reflexivity. Qed.
 Lemma ids_ok (E F : Ctx K) n : ok_ctx E -> grows E F -> len E = n -> ok_sub F (ids n) E. Proof. intros w g <-. now apply ids_into. Qed.
 Lemma R_scope j : j <= length dirs -> ty_in (4 + 2 * j) (Rl j) = true. Proof. intros l. exact (proj1 (wlvl_scope cell true dirs j l)). Qed.
 Lemma B_scope j : ty_in (4 + 2 * j) (B j) = true. Proof. apply N.wtys_in. Qed.
@@ -170,7 +170,7 @@ Proof.
       assert (dA : ok_ty (motive_ctx P (B j) (low j)) (Rl (S j))).
       { unfold motive_ctx, P. rewrite <- Q_S. apply wk_ty; [exact q'|exact r']. }
       destruct l' as [_ lA].
-      apply (ind_ok cell T rows name_refl P (B j) (low j) (Rl (S j)) qB bP aP sA dA (refl_ok cell T rows name_refl P (B j) (low j) qB bP lb aP) (pattern_any cell T rows name_refl _ _ sA dA lA) lA).
+      apply (ind_ok cell T rows name_refl P (B j) (low j) (Rl (S j)) qB bP aP sA dA (refl_ok cell T rows name_refl P (B j) (low j) qB bP lb aP)).
       assert (gP : grows P D) by (intros i A h; apply g; rewrite Q_S; now apply lookup_wk).
       assert (gQ : grows (Q j) D) by (intros i A h; now apply g, Q_grows).
       assert (iBj : ty_in (5 + 2 * j) (B j) = true) by (apply (proj1 (in_more (4 + 2 * j) (5 + 2 * j) ltac:(lia))), B_scope).

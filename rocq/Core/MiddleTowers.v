@@ -336,3 +336,58 @@ Proof.
     rewrite (IH f rC) by lia. destruct f as [|f]; [destruct it as (a0 & -> & _); cbn [mdepth] in d; lia|]. rewrite !wtm_slot by assumption. reflexivity.
 Qed.
 End Vertex.
+
+Section Reading.
+Context {K : Type} (view_ : K -> option mm_name) (mm : mm_name -> K) (view_mm : forall m, view_ (mm m) = Some m).
+Context (rule_ : Contract.coh_name -> K) (same : K -> K -> bool).
+Variables (n g : nat) (cs : list (Ty K)).
+Hypothesis cells_n : Forall (cell_n view_ n) cs.
+Hypothesis gaps_g : Forall (fun B => wgap B = Some g) cs.
+Hypothesis some_cell : cs <> [].
+Hypothesis valid : gap_valid n g = true.
+Hypothesis middle : 2 <= g.
+Hypothesis rb_cs : Forall (rb mm n cs) cs.
+Local Abbreviation G := (vctx n (hom_n mm n :: hom_n mm n :: cs)).
+Variable A0 : Ty K.
+Hypothesis cell_A0 : wcell A0 = true.
+Hypothesis base_A0 : wbase view_ A0 = Some (io_n n).
+Hypothesis gap_A0 : wgap A0 = Some g.
+Hypothesis rb_A0 : rb mm n cs A0.
+
+Lemma all_some_seq {A B} (f : nat -> option B) (h : A -> B) (L : list A) (d : A) a : (forall j, j < length L -> f (a + j) = Some (h (nth j L d))) ->
+  all_some (map f (seq a (length L))) = Some (map h L).
+Proof.
+  revert a. induction L as [|x L IH]; intros a e; [reflexivity|]. cbn [length seq map all_some]. rewrite <- (Nat.add_0_r a) at 1. rewrite (e 0) by (cbn; lia). cbn [nth].
+  rewrite IH; [reflexivity|]. intros j l. replace (S a + j) with (a + S j) by lia. apply (e (S j)). cbn. lia.
+Qed.
+Lemma rb_hom : rb mm n cs (hom_n mm n). Proof. reflexivity. Qed.
+Lemma lookup_depth (D : Ctx K) i B : lookup D i = Some B -> ydepth B <= cdepth D.
+Proof.
+  induction D as [|D IH C]; cbn [lookup cdepth]; [discriminate|]. destruct (Nat.eqb i (len D)); [intros e; injection e as <-; lia|intros e; specialize (IH e); lia].
+Qed.
+Lemma gap_pos_le : gap_pos n g <= n.
+Proof. unfold gap_valid in valid. destruct g as [|[|j]]; [lia|lia|]. cbn [gap_pos]. apply orb_true_iff in valid as [v|v]; apply Nat.leb_le in v || apply Nat.ltb_lt in v; lia. Qed.
+
+Theorem tower_word : let Ts := star :: star :: map (rd n) (hom_n mm n :: hom_n mm n :: cs) in
+  globular_accept (fst (fst (sorted_reading (fold_left extend Ts empty) (rd n A0)))) (snd (fst (sorted_reading (fold_left extend Ts empty) (rd n A0)))) = true ->
+  word_case rule_ same view_ G A0 = true.
+Proof.
+  intros Ts acc. unfold word_case, word_reading. rewrite cell_A0. cbn [negb].
+  destruct (G_parts view_ mm view_mm n cs cells_n) as [rep e]. rewrite e, base_A0. unfold io_n at 1. cbn [w_leaves w_root fst snd]. rewrite io_eqb_refl. cbn [negb w_outs filter].
+  rewrite (G_has view_ mm view_mm n cs cells_n g gaps_g some_cell). cbn [map]. rewrite (G_places view_ mm view_mm n cs cells_n g gaps_g some_cell valid).
+  cbn [all_some option_map assignments flat_map map first_some app].
+  rewrite (G_columns view_ mm view_mm n cs {| w_tree := Nd (S n) (repeat Lf n); w_leaves := seq 0 n; w_root := n; w_rep := rep; w_outs := [n] |} eq_refl (n - gap_pos n g)) by lia.
+  unfold mem. cbn [forallb existsb]. rewrite Nat.eqb_refl. cbn [orb andb]. rewrite gap_A0, valid. cbn [andb].
+  replace (Nat.eqb (gap_pos n g) (n - (n - gap_pos n g))) with true by (symmetry; apply Nat.eqb_eq; pose proof gap_pos_le; lia). cbn [andb].
+  set (P := {| w_tree := Nd (S n) (repeat Lf n); w_leaves := seq 0 n; w_root := n; w_rep := rep; w_outs := [n] |}).
+  rewrite (wty_rd view_ mm view_mm n cs cells_n P eq_refl eq_refl rule_ same A0 (wfuel G A0) rb_A0) by apply Nat.le_max_r.
+  rewrite (G_layout view_ mm view_mm n cs cells_n). cbn [map all_some]. rewrite map_map.
+  rewrite (all_some_seq _ (rd n) (hom_n mm n :: hom_n mm n :: cs) star (S n)).
+  - cbn [option_map]. fold Ts. revert acc. destruct (sorted_reading (fold_left extend Ts empty) (rd n A0)) as [[Th A''] xs]. cbn [fst snd]. intros ->. reflexivity.
+  - intros j l. rewrite (lookup_G mm n cs). destruct (Nat.ltb_spec (S n + j) (S n)); [lia|]. replace (S n + j - S n) with j by lia.
+    rewrite (nth_error_nth' _ star l). apply (wty_rd view_ mm view_mm n cs cells_n P eq_refl eq_refl rule_ same).
+    + destruct j as [|[|j]]; [apply rb_hom|apply rb_hom|]. cbn [nth]. rewrite Forall_forall in rb_cs. apply rb_cs, nth_In. cbn in l. lia.
+    + eapply Nat.le_trans; [|apply Nat.le_max_l]. apply (lookup_depth G (S n + j)). rewrite (lookup_G mm n cs). destruct (Nat.ltb_spec (S n + j) (S n)); [lia|].
+      replace (S n + j - S n) with j by lia. now apply nth_error_nth'.
+Qed.
+End Reading.

@@ -1459,7 +1459,12 @@ impl Checker {
             self.st.vars_in_ty(vt, &mut ws);
             stack.extend(ws);
         }
-        all.sort();
+        // the other free variables first (by creation), then the atoms in the
+        // given order (callers list them in pasting order)
+        let mut rest: Vec<VarId> = all.iter().copied().filter(|v| !avs.contains(v)).collect();
+        rest.sort();
+        rest.extend(avs.iter().copied());
+        let all = rest;
         let map: HashMap<VarId, TmId> = all.iter().enumerate().map(|(i, &v)| (v, self.st.lvl(i as u32))).collect();
         let mut memo = HashMap::new();
         let mut es = vec![];

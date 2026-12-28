@@ -1296,7 +1296,8 @@ impl Checker {
                                         let _ = th;
                                         let (_, uns) = self.etr_parts(lp.ends[0].3)?;
                                         let un = self.esym_arg_pub(uns)?;
-                                        let atoms = [("T", tt), ("l1", l1), ("k0", k0), ("U", un), ("uy", uy), ("G", gg), ("ug", ug)];
+                                        let (bb, ww) = { let t = self.infer(uy)?; let (_, _, x) = self.arr_parts(t, "x")?; (x, w) };
+                                        let atoms = [("W", ww), ("T", tt), ("l1", l1), ("k0", k0), ("U", un), ("B", bb), ("uy", uy), ("G", gg), ("ug", ug)];
                                         match self.rt_gen(xll, xlr, &atoms) { Ok(_) => eprintln!("KA: GEN XC(L1A) as a coherence ok"), Err(e) => eprintln!("KA: GEN XC(L1A) failed: {}", e) }
                                         match self.rt_gen(xll, xlr, &atoms).and_then(|cc| self.rt_gen(xl, cc, &atoms)) { Ok(_) => eprintln!("KA: GEN XC(L1A) ≡ coherence ok"), Err(e) => eprintln!("KA: GEN XC(L1A) ≡ coh failed: {}", e) }
                                     }

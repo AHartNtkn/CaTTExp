@@ -56,3 +56,8 @@ fail "no carrier among the inputs of a last entry" (A : *) : * := Last{ (X : *) 
 -- Refused.v's "no base in a last signature" has no counterpart here: in a
 -- last signature an entry X → A right after X is a destructor (streams'
 -- hd), and a carrier over a base is a first-signature form only
+
+-- S160 (v): → only over types with no ≡ in them (sheet §1); a cell
+-- between invertible cells is itself a ≡.
+fail coh arr_over_eqv (x y : *) (a b : x -> y) (k : a == b) : k -> k
+coh eqv_over_eqv (x y : *) (a b : x -> y) (k : a == b) : k == k

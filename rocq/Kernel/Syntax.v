@@ -1,4 +1,4 @@
-(* Raw syntax and substitution (spec/kernel-summary.md §1).
+(* Defs 1–3. Raw syntax, substitution and gaps (spec/kernel-summary.md §§1, 5).
 
    Variables are de Bruijn indices, and a context is the list of its types, the last entry first.
    There is one syntax. The mutual parts are types, terms, the telescopes E of contraction (§§4, 6),
@@ -135,13 +135,24 @@ Definition wk_ty (m : nat) : ty -> ty := ren_ty (Nat.add m).
 Definition up_sub (m : nat) (f : nat -> tm) (n : nat) : tm := if Nat.ltb n m then var n else wk m (f (n - m)).
 Definition sub := tr_tm (nat -> tm) (fun f n => f n) up_sub.
 Definition sub_ty := tr_ty (nat -> tm) (fun f n => f n) up_sub.
+Definition sub_tel := tr_tel (nat -> tm) (fun f n => f n) up_sub.
 Definition sub_sg := tr_sg (nat -> tm) (fun f n => f n) up_sub.
 Definition sub_entry := tr_entry (nat -> tm) (fun f n => f n) up_sub.
 Definition sub_value := tr_value (nat -> tm) (fun f n => f n) up_sub.
+Definition sub_fam := tr_fam (nat -> tm) (fun f n => f n) up_sub.
 Definition wk_sg (m : nat) := tr_sg (nat -> nat) (fun f n => var (f n)) up_ren (Nat.add m).
 Definition wk_value (m : nat) := tr_value (nat -> nat) (fun f n => var (f n)) up_ren (Nat.add m).
+(* Each context entry binds a variable in the entries to its left. *)
+Fixpoint sub_ctx (f : nat -> tm) (Γ : list ty) : list ty := match Γ with
+  | [] => []
+  | A :: Δ => sub_ty (up_sub (length Δ) f) A :: sub_ctx f Δ
+  end.
+Definition sub_args (f : nat -> tm) (s : list tm) : list tm := map (sub f) s.
+Definition compose_sub (s t : nat -> tm) : nat -> tm := fun n => sub t (s n).
 (* A list s for the last entries, before the rest of the context *)
 Definition at_ (s : list tm) (n : nat) : tm := nth n s (var (n - length s)).
 Notation "t [! s ]" := (sub (at_ s) t) (at level 1, left associativity, format "t [! s ]").
 Notation "A [^ s ]" := (sub_ty (at_ s) A) (at level 1, left associativity, format "A [^ s ]").
 Definition ids (n : nat) : list tm := map var (seq 0 n).
+(* First apply [s], then [t]. Both are complete finite substitutions for their domains. *)
+Definition compose_args (s t : list tm) : list tm := sub_args (at_ t) s.

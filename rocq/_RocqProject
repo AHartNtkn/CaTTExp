@@ -21,6 +21,7 @@ Checker/Decide.v
 Checker/Check.v
 Facts/CounitUnique.v
 Facts/SplitFirstSets.v
+Facts/Substitution.v
 FreeStructure/CheckWith.v
 FreeStructure/DerivedWithBase.v
 FreeStructure/DirectedComplex.v

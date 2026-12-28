@@ -2367,6 +2367,84 @@ impl Checker {
                                                     match self.rt_kmx(qq, cxm, lkx, th) {
                                                         Ok(k) => {
                                                             let (_, l, r) = self.eq_ends(k)?; let (_, kl, kr) = self.eq_ends(kmid_out)?; eprintln!("KA: KM″ ok; same type as KM: {} {}", l == kl, r == kr);
+                                                            if std::env::var("KA_KMS").is_ok() {
+                                                                let (x1, x2) = self.etr_parts(kmid_out)?;
+                                                                let Tm::Coh(_, ka) = self.st.tmd(k).clone() else { return Err("x".into()) };
+                                                                eprintln!("KA: KM = {} ; {}", self.abc_hname(x1).unwrap_or_default(), self.abc_hname(x2).unwrap_or_default());
+                                                                for (nm0, x) in [("IKM", x1), ("KMB", x2)] {
+                                                                    let Tm::Coh(_, a) = self.st.tmd(x).clone() else { continue };
+                                                                    for (i, y) in a.iter().enumerate() {
+                                                                        let t = self.infer(*y)?;
+                                                                        if matches!(self.st.tyd(t), Ty::Star) { continue; }
+                                                                        eprintln!("KA: {}[{}] in KM″: {:?}: {} : {}", nm0, i, ka.iter().position(|z| z == y), self.abc_tree(*y, 0).chars().take(80).collect::<String>(), self.pp_ty(t).chars().take(150).collect::<String>());
+                                                                    }
+                                                                }
+                                                                for (i, y) in ka.iter().enumerate() {
+                                                                    let t = self.infer(*y)?;
+                                                                    if matches!(self.st.tyd(t), Ty::Star) { continue; }
+                                                                    eprintln!("KA: KM″[{}]: {} : {}", i, self.abc_tree(*y, 0).chars().take(80).collect::<String>(), self.pp_ty(t).chars().take(150).collect::<String>());
+                                                                }
+                                                            }
+                                                            if std::env::var("KA_KMDIFF").is_ok() {
+                                                                let (x1, x2) = self.etr_parts(kmid_out)?;
+                                                                let Tm::Coh(_, ka) = self.st.tmd(k).clone() else { return Err("x".into()) };
+                                                                let (y1, y2) = self.etr_parts(ka[12])?;
+                                                                for (nm0, a, b) in [("IKM", x1, y1), ("KGB", x2, y2)] {
+                                                                    let Tm::Coh(h1, aa) = self.st.tmd(a).clone() else { continue };
+                                                                    let Tm::Coh(h2, bb) = self.st.tmd(b).clone() else { continue };
+                                                                    eprintln!("KA: DIFF {} heads same {} lens {} {}", nm0, h1 == h2, aa.len(), bb.len());
+                                                                    for i in 0..aa.len().min(bb.len()) { if aa[i] != bb[i] { eprintln!("KA: DIFF {}[{}]: {}  vs  {}", nm0, i, self.abc_tree(aa[i], 0).chars().take(90).collect::<String>(), self.abc_tree(bb[i], 0).chars().take(90).collect::<String>()); } }
+                                                                }
+                                                            }
+                                                            if let Ok(spec) = std::env::var("KA_KMCMP2") {
+                                                                // spec: "f:3,13,14;g:4-19;b:..." forced KM″ args, IKM args, KGB args
+                                                                let (x1, x2) = self.etr_parts(kmid_out)?;
+                                                                let Tm::Coh(_, ka) = self.st.tmd(k).clone() else { return Err("x".into()) };
+                                                                let Tm::Coh(_, ia) = self.st.tmd(x1).clone() else { return Err("x".into()) };
+                                                                let Tm::Coh(_, ga) = self.st.tmd(x2).clone() else { return Err("x".into()) };
+                                                                let parse = |s: &str| -> Vec<usize> { s.split(',').flat_map(|x| { if let Some((a, b)) = x.split_once('-') { let a: usize = a.parse().unwrap_or(0); let b: usize = b.parse().unwrap_or(0); (a..=b).collect::<Vec<_>>() } else { x.parse().ok().into_iter().collect() } }).collect() };
+                                                                let mut ex: Vec<(String, TmId)> = vec![];
+                                                                for part in spec.split(';') {
+                                                                    let Some((tag, lst)) = part.split_once(':') else { continue };
+                                                                    let src = match tag { "f" => &ka, "g" => &ia, "b" => &ga, _ => continue };
+                                                                    for i in parse(lst) { if i < src.len() && !ex.iter().any(|e| e.1 == src[i]) { ex.push((format!("!{}{}", tag, i), src[i])); } }
+                                                                }
+                                                                // objects
+                                                                let mut found: Vec<TmId> = vec![];
+                                                                let mut st = vec![k, kmid_out]; let mut seen = std::collections::HashSet::new();
+                                                                while let Some(t) = st.pop() {
+                                                                    if !seen.insert(t) { continue; }
+                                                                    if let Ok(ty) = self.infer(t) {
+                                                                        if matches!(self.st.tyd(ty), Ty::Star) && !matches!(self.st.tmd(t), Tm::Var(_)) && !self.pp(t).starts_with("lst(") && !self.pp(t).starts_with("(B/") && !found.contains(&t) { found.push(t); }
+                                                                    }
+                                                                    match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                                }
+                                                                for (i, x) in found.iter().enumerate() { if !ex.iter().any(|e| e.1 == *x) { ex.push((format!("K{}", i + 10), *x)); } }
+                                                                if std::env::var("KA_KMIVL").is_ok() {
+                                                                    let bi = self.interval()?;
+                                                                    let u = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
+                                                                    let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
+                                                                    for (n_, t) in [("K", u), ("z0", ups[0]), ("z1", ups[1]), ("zi", ups[2])] { if !ex.iter().any(|e| e.1 == t) { ex.push((n_.to_string(), t)); } }
+                                                                }
+                                                                // only atoms that occur outside forced ones
+                                                                {
+                                                                    let forced: std::collections::HashSet<TmId> = ex.iter().filter(|x| x.0.starts_with('!')).map(|x| x.1).collect();
+                                                                    let mut occ = std::collections::HashSet::new();
+                                                                    let mut st = vec![k, kmid_out];
+                                                                    while let Some(t) = st.pop() {
+                                                                        if !occ.insert(t) { continue; }
+                                                                        if forced.contains(&t) { if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); st.extend(ws); } continue; }
+                                                                        if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); st.extend(ws); }
+                                                                        match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                                    }
+                                                                    ex.retain(|x| occ.contains(&x.1));
+                                                                }
+                                                                let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                                match self.rt_gen_auto(k, kmid_out, &exr) {
+                                                                    Ok(_) => eprintln!("KA: KM″ ≡ KM (2) ok"),
+                                                                    Err(e) => { let n = e.chars().count(); { let _ = n; let i = e.find(" of type ").unwrap_or(0); eprintln!("KA: KM″ ≡ KM (2) failed: {} ... {}", e.chars().take(200).collect::<String>(), e[i..].chars().take(2500).collect::<String>()) } }
+                                                                }
+                                                            }
                                                             if std::env::var("KA_KMCMP").is_ok() {
                                                                 let mut ex: Vec<(&str, TmId)> = vec![];
                                                                 let mut found: Vec<TmId> = vec![];

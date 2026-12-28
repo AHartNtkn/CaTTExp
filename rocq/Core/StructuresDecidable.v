@@ -4,7 +4,7 @@
    the shorter prefixes of E, with types C that the row computes ([nat_head], [one_f]), and
    whiskerings of a cell of dimension d, which nest d inductions on ≡ ([wlvl], [elvl]). So
    their rank counts the highest rank in E, the length of E and its dimension
-   ([st_weight]). With a base, or with data at the carriers, the rows read a longer
+   ([st_weight]). With data at the carriers, the rows read a longer
    signature that they compute from the index; its height is bounded by the same count
    ([data_fits]). The heads at one signature are ordered by [st_position]: the
    carriers, the operations and cells in their order, the lifts, the cells of the lifts in

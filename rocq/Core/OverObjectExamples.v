@@ -38,7 +38,7 @@ Example disks_c_formed : at_arity (gd s_form 4) (sig Edc) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example disks_c_gens : forallb (fun i => at_arity (gd s_gen i) (sig Edc)) [12; 13] = true.
 Proof. vm_compute. reflexivity. Qed.
-Example disks_c_lift_cell_c : at_arity (gd s_lift_cell 12) (sig Edc) = true.
+Example disks_c_lift_cells : forallb (fun i => at_arity (gd s_lift_cell i) (sig Edc)) [12; 13] = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* (X, p : X → A, z : P → X over f) over (P, A, f : P → A), accepted, and what is refused:

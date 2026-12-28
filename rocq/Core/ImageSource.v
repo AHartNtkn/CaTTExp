@@ -31,10 +31,21 @@ Example image_gens : forallb (fun i => at_arity (st_im s_gen i) (sig Eimage)) [4
 Proof. vm_compute. reflexivity. Qed.
 Example image_lift : at_arity (st_im s_lift 3) (sig Eimage) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example image_lift_cells : forallb (fun i => at_arity (st_im s_lift_cell i) (sig Eimage)) [4; 5; 6; 7] = true.
+Example image_lift_cells : forallb (fun i => at_arity (st_im s_lift_cell i) (sig Eimage)) [4; 5; 6; 7; 8] = true.
 Proof. vm_compute. reflexivity. Qed.
-(* Without the cell over H, or with another cell in its place, t is refused *)
+(* (unit) at the image, in the usual form: the lift of M's own entries to M is 1 *)
+Definition UM := hd s_form true 3 3 Eimage (ids 3).
+Example image_unit : checks (Brep.take 3 Eimage) (uunit true 3 3 (sig Eimage))
+  (eqv (arr star UM UM) (hd s_lift true 3 3 Eimage (gen_sub n_st true 3 (sig Eimage) Eimage)) (one UM)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Without the cell over H, or with another cell in its place, t is refused. The other cells are the right one
+   with its sides exchanged, and refl of either side; each of the three contexts is well typed. *)
 Example image_uncovered : rows (st_im s_form 3) (sig (Brep.take 8 Eimage)) = None.
+Proof. vm_compute. reflexivity. Qed.
+Definition with_cell a b := extend (Brep.take 8 Eimage)
+  (eqv (eqv (arr star MM (var 1)) (comp MM (var 3) pr1 (var 1) (var 4)) (comp MM (var 3) pr2 (var 1) (var 4))) a b).
+Example image_wrong_cell : map (fun E => (ctx_ok E, rows (st_im s_form 3) (sig E))) [with_cell join join_over; with_cell join_over join_over; with_cell join join] =
+  repeat (true, None) 3.
 Proof. vm_compute. reflexivity. Qed.
 (* An argument that is no entry: M ×_H M along the composite 1 ; p is refused *)
 Definition along : Tm name := comp (var 3) (var 3) (one (var 3)) (var 1) (var 4).

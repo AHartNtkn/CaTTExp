@@ -86,6 +86,6 @@ The comparison j\*ι_B\*E → k\*ι_C\*E over A is invertible, with the comparis
 
 `Desc.v` writes the cells of a lift in the usual form of `rocq/Core/Structures.v`, and the files on equations derive them in another way. The two agree by (nat) (`rocq/Core/UsualForms.v`).
 
-*Left:* the data of a fibration for ι_B\*E and ι_C\*E is a hypothesis. It should follow from the data for E, by base change of fibrations.
+*Left:* the data of a fibration for ι_B\*E and ι_C\*E is a hypothesis. It follows from the data for E, since the base change of a fibration is a fibration (`rocq/Core/BaseChange/FibrationBaseChange.v`, `fibration_base_change`, on the branch `claude/project-thread-nqvw83`, checked against an earlier main and neither merged nor reviewed). See S86 (d).
 
 *Where the work is.* Steps 4 and 5 compare cells over A, so they need the cell that (lift) gives for a cell entry of a first structure and not only the ones for its maps. In `FamilyCases.v` there was no such entry.

@@ -5,6 +5,10 @@ Design/AlongIdentity.v
 Design/OverSort.v
 Design/OverSortExamples.v
 Design/OverSortGenerators.v
+Design/OverSortRowsTyped.v
+Design/OverSortComponents.v
+Design/OverSortSubst.v
+Design/OverSortSquare.v
 Design/OverSortFull.v
 Design/OverSortPair.v
 Design/OverSortDescent.v

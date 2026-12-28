@@ -53,5 +53,4 @@ Proof.
   apply (generators_ok true 2 V2).
   - exact sum_context.
   - exact sum_signature.
-  - intros k i [->| ->]; vm_compute; reflexivity.
 Qed.

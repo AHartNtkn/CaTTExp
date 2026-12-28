@@ -104,7 +104,7 @@ A family F over S is a context (W, p_F : W → S, λ_F), where λ_F is the lift 
 - **X over ⋆** has one more entry El = (E, p : E → X, λ). *It is one entry (F4).* An initial part has all of it or none of it.
 - **E counts as a covariant expression,** as the sheet's X.N does at N := ⊤: E is ⊤ ↓ X. So is the total object S ×_X E of t ; El, for t : S → X.
 - **d over w,** with total object W → S of w: o_d : d ; El ≡ w is a map d̂ : W → E, the cell sq : d̂ ; p ≡ p_w ; d, and the datum that W → S ×_X E is invertible.
-- **r : u → v over ω:** o_r says that two maps S ×_u E → E are joined by ≡, the transport r ▹ El and ω, and that their cells over X agree. If r is a cell between cells, the same with cells between such maps. The sources S ×_u E are covariant.
+- **r : u → v over ω:** o_r says that two maps S ×_u E → E are joined by ≡, the transport r ▹ El and ω, and that their cells over X agree. If r is a cell ≡ between arrows, the same with cells ≡ between such maps. Directed cells of dimension 2 and higher are written as arrows (`directed-cells-over-the-sort.md`). The sources S ×_u E are covariant.
 
 This is what "an equivalence over S⃗" and "a map of the total objects over S⃗" (sheet §6) say, written out.
 

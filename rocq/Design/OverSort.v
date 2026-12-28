@@ -287,9 +287,10 @@ Definition star_signature q (E : Ctx K) : bool :=
   Nat.leb q (len E) && existsb (over_star q E) (seq q (len E - q)) &&
   forallb (fun j => match lookup E j with Some A => star_entry q E j A | None => false end) (seq q (len E - q)).
 Definition any_direction (first : bool) q E := if first then star_signature q E else last_signature q E.
-(* what (nat) reads *)
+(* What (nat) reads. It need not have a carrier over ⋆: the type of a component is read over the entries before it, and those before the
+   first family can have a source that only [classify] reads, such as Core(Z) (Examples/OverSortCoreFirst.v) *)
 Definition star_any q (E : Ctx K) : bool :=
-  Nat.leb q (len E) && existsb (over_star q E) (seq q (len E - q)) &&
+  Nat.leb q (len E) &&
   forallb (fun j => match lookup E j with Some A => negb (is_plain (role_at q E j)) || ends_read q E false A || value_read q E A | None => false end) (seq q (len E - q)).
 
 (* 3. Morphisms. As in Core/Structures.v, with the components counted by [comps] *)

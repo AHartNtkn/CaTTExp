@@ -154,7 +154,7 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 
 > **Proposition.** (lift) with ⋆ for A follows from first structures with a carrier over ⋆. So ⋆ is needed in one place only: as a base.
 
-*Proof.* Let Δ be a first signature with all sources over Γ, and σ a structure of it on ⋆: families σ_d over S⃗_d, and cells σ_r. Put
+*Proof.* Let Δ be a first signature with all sources over Γ, whose cells are of the kinds allowed over ⋆ (sheet §6), and σ a structure of it on ⋆: families σ_d over S⃗_d, and cells σ_r. Put
 ```
 Δ′  :=  ( X over ⋆;   d : S⃗_d → X  over σ_d;   r  over σ_r )                 the entries of Δ, each over its part of σ
 ```
@@ -163,7 +163,7 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 3. Put [σ] := u ; El′. Then υ_d ; [σ] ≡ d′ ; El′ ≡ σ_d, by o′.
 4. Transport of u ; El′ along υ_r is transport of El′ along υ_r ▹ u (base change, §2). That is transport along r′, and so σ_r, by o′. For a cell ≡ between arrows, "moved along" means along the images under ▹ El′ of the cells for the lower entries. ∎
 
-*Corrected on 2026-12-28.* An earlier version allowed entries → of dimension 2 or more in Δ, with any cell between maps of total objects as σ_r. **That is inconsistent**: the transport along a 2-cell is pseudo in the fibre, and such a σ_r need not be (found by "Prove every rule is well typed"). So over ⋆ an entry → goes between multimaps, and an entry ≡ between multimaps, arrows, or cells ≡. A directed k-cell, k ≥ 2, is written as an arrow with the further input ⟦Dᵏ⁻¹⟧. The Proposition holds for such Δ. Descent for the pushout and the cylinder, "full", and all universes use only such entries: d is an arrow, and e is a cell ≡ between arrows.
+*Corrected on 2026-12-28.* An earlier version allowed entries → of dimension 2 or more in Δ, with any cell between maps of total objects as σ_r. **That is inconsistent**: the transport along a 2-cell is pseudo in the fibre, and such a σ_r need not be (found by "Prove every rule is well typed"). So over ⋆ an entry → goes between multimaps, and an entry ≡ between multimaps, arrows, or cells ≡. A directed k-cell, k ≥ 2, is written as an arrow with the further input ⟦Dᵏ⁻¹⟧. The Proposition holds for such Δ (S155, `directed-cells-over-the-sort.md`). Descent for the pushout and the cylinder, "full", and all universes use only such entries: d is an arrow, and e is a cell ≡ between arrows.
 
 *Uniqueness.* Let F be a family over μΔ with the cells of a morphism to σ. Then (μΔ, F) is a structure of Δ′. So there is v : U′ → μΔ with v ; F ≡ El′, and u ; v ≡ 1 by (unit) at μΔ. So F ≡ u ; El′ = [σ], also at every entry. This is all that (effective) and §11 of the sheet use. (unit) at ⋆ for an arbitrary type C is not claimed: it would need one more lemma, and nothing uses it (U-1 of the reading).
 

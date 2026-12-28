@@ -28,7 +28,6 @@ Proof.
   apply (generators_ok true 2 V1).
   - pose proof (all_once_sound star_table _ universe_context) as h. inversion h as [|? ? p _]; subst. now inversion p.
   - exact (proj1 (proj1 (andb_true_iff _ _) universe_signature)).
-  - intros k i [->| ->]; vm_compute; reflexivity.
 Qed.
 
 (* 3. The entry d : a → b over g, with source X ↓ X, and o_d: the transport along d is g, as for every r over ω *)

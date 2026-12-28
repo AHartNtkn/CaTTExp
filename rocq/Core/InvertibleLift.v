@@ -11,7 +11,7 @@
    maps. That their composites are identities, which completes the lift, is in
    Core/InvertibleLiftEquiv.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.FibDataExamples.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.CheckOnce Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.FibDataExamples.
 Import ListNotations.
 
 Section Data.
@@ -54,7 +54,7 @@ Theorem lift_data : (ok_ctx name T D * ok_tm name T D l_ (arr (hom (v 3) (v 0)) 
 Proof.
   assert (a : ck D l_ (arr (hom (v 3) (v 0)) (v 4) (v 4)) = true) by (vm_compute; reflexivity).
   assert (b : ck D c_ (lift_over n_cell (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 4) (v 7) l_) = true) by (vm_compute; reflexivity).
-  apply checks_sound in a as [w a]. apply checks_sound in b as [_ b]. repeat split; assumption.
+  apply checks_once_sound in a as [w a]. apply checks_once_sound in b as [_ b]. repeat split; assumption.
 Qed.
 (* χ(1_g) : L → R, and the map back *)
 Theorem lift_maps : (ok_tm name T D chi_ (hom L_ Ro_) * ok_tm name T D back_ (hom Ro_ L_))%type.

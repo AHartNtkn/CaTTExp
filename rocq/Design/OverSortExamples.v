@@ -1,9 +1,9 @@
 (* Signatures over ⋆ that are accepted and refused, and the first rows, for Design/OverSort.v.
-   All are checked by computation in its table, with the checker of Design/Remembering.v. The larger rows are in
+   All are checked by computation in its table, with the checker of Core/CheckOnce.v. The larger rows are in
    Design/OverSortRows.v and Design/OverSortMoreRows.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Core.TopGroupoid Design.OverSort Design.Remembering.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Core.TopGroupoid Design.OverSort Core.CheckOnce.
 Import ListNotations.
 Local Notation v := (@var name).
 (* 1. Writing signatures *)
@@ -31,12 +31,12 @@ Definition loop_ (d around : bool) (E : Ctx name) x (S_ z : Tm name) : Ctx name 
 Definition row_premises k i q ix : list (premise name) := match star_rows (mk_st k true q i) ix with
   | Some r => [is_tm (arity r) (former (n_st (mk_st k true q i)) ix (ids (len (arity r)))) (result r)]
   | None => [is_ctx (extend empty (arr star (v 0) (v 0)))] end.   (* no row: a context that is ill typed *)
-Definition ok_row k i q ix := remembers star_table (row_premises k i q ix).
-Definition ok_ctx_ E := remembers star_table [is_ctx E].
+Definition ok_row k i q ix := all_once star_table (row_premises k i q ix).
+Definition ok_ctx_ E := all_once star_table [is_ctx E].
 Lemma row_sound k i q ix : ok_row k i q ix = true -> exists r, star_rows (mk_st k true q i) ix = Some r /\
   inhabited (ok_tm name star_table (arity r) (former (n_st (mk_st k true q i)) ix (ids (len (arity r)))) (result r)).
 Proof.
-  unfold ok_row, row_premises. intros h. apply remembers_sound in h. destruct (star_rows _ ix) as [r|].
+  unfold ok_row, row_premises. intros h. apply all_once_sound in h. destruct (star_rows _ ix) as [r|].
   - exists r. split; [reflexivity|]. constructor. inversion h as [|? ? p]; subst. now inversion p.
   - exfalso. inversion h as [|? ? p _]; subst. inversion p as [? w| | |]; subst. inversion w as [|? ? _ t]; subst.
     inversion t; subst; match goal with d : ok_tm _ _ empty _ _ |- _ => apply ok_candidate in d; discriminate end.

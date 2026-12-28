@@ -5,7 +5,7 @@
     mark of an ∃-clause or the conclusion of a ∀-clause. It may occur nowhere
     else: not in the parameters of a ∀-clause (types or marks), not in the
     type of a clause, not in a term, and not inside a former there. This file
-    has the check ([block_ok]), examples on both sides, the reason for it
+    has the check ([block_ok]), the reason for it
     ([no_self_marking]: such a scheme has no towers), and the check that a
     scheme needs before (S-coh₁) may be used ([coh1_ok]).
 
@@ -104,46 +104,7 @@ Definition coh1_ok (done : list positive) (b : list (positive * decl)) : bool :=
       negb (ty_mentions p (ex_type c) || marks_mention p (ex_marks c))) (exs d)) b.
 End Check.
 
-(** * Examples, over the disc context (u v : ⋆) (t : u → v) = levels 0, 1, 2 *)
-Section Examples.
-(* One head, standing for FULL: its name lists the marks it asks for. *)
-Definition Kx := list mark.
-Definition marks_ofx (k : Kx) : list mark := k.
-Abbreviation P := (scheme 1). Abbreviation Q := (scheme 2). Abbreviation Old := (scheme 9).
-Definition hom : Ty Kx := arr star (var 0) (var 1).
-Definition all ps s R : @all_clause Kx := mk_all ps s R.
-Abbreviation ok := (block_ok marks_ofx). Abbreviation coh1 := (coh1_ok marks_ofx).
-
-(* Curry: ∀ (y : u → v)^P (c : y → t)^inv. t carries inv *)
-Definition curry : decl := mk_decl [] [all [(hom, [P]); (arr hom (var 3) (var 2), [inv])] (var 2) inv].
-(* Two schemes that mark each other's parameters. *)
-Definition mutual1 : decl := mk_decl [] [all [(hom, [Q])] (var 2) inv].
-Definition mutual2 : decl := mk_decl [] [all [(hom, [P])] (var 2) inv].
-(* The name hidden one step away: P's parameter carries Q, and Q asks for P. *)
-Definition asks : decl := mk_decl [mk_ex hom [P]] [].
-(* In a former's name (FULL at the mark P) or in its index (a context with a
-   marked variable), in a parameter's type, a clause's type and a term. *)
-Definition full_at (m : mark) : Tm Kx := former [m] d_nil sub_empty.
-Definition bound_at (m : mark) : Tm Kx := former [] (d_ctx (extend empty star) [(0, m)] d_nil) sub_empty.
-
-
-(* (S-coh₁): "every arrow out of v is inv" has no ∃-clause, so a check that
-   looks at clause cells only would pass it, and 1_v would make every arrow
-   out of v invertible. It has a parameter, so it is refused, and so is a
-   scheme that names it. *)
-Definition collapse : decl := mk_decl [] [all [(star, []); (arr star (var 1) (var 3), [])] (var 4) inv].
-(* The same collapse without parameters, over the 2-disc (x y : ⋆) (u v : x → y)
-   (t : u → v) = levels 0 to 4: "the source u of t is inv". At t = 1_u it holds
-   for every arrow u, so (S-coh₁) would make every arrow invertible. (The note
-   has "u ; 1_y is inv"; u itself is enough.) The clause has no cell, so
-   (S-coh₁) proves nothing for it. (S-intro) owes its evidence, and (PROP)
-   looks at its conclusion. *)
-Definition free_clause : decl := mk_decl [] [all [] (var 2) inv].
-(* A scheme named inside a former in a clause's type must be accepted first. *)
-Definition asks_inside : decl := mk_decl [mk_ex (arr star (full_at P) (var 0)) []] [].
-End Examples.
-
-(** * Why: the declaration [curry] has no towers *)
+(** * Why: no scheme may mark its own parameters *)
 
 (** Whatever family [X] interprets P, if P-evidence for t is the same thing as
     a function from the instances (y, c, e, p) of the parameters, with e : [Inv2 c]

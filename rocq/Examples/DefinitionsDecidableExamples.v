@@ -5,8 +5,6 @@ From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped C
 Import ListNotations.
 From CaTTExp Require Import Core.RegistryExamples.
 From CaTTExp Require Import Core.DefinitionsDecidable.
-Local Notation same := (same_name K base).
-Local Notation T := (kernel_table eq_name eq_sound).
 Local Notation dec := (definitions_dec Nat.eqb same_nat_sound).
 
 Example lists : (dec listed, dec [(defined 0, sym_def); (defined 1, twice_def)]) = (true, false).

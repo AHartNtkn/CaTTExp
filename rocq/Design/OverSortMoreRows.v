@@ -3,7 +3,7 @@
    they are not checked. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Design.OverSort Design.Remembering Design.OverSortExamples.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Design.OverSort Core.CheckOnce Design.OverSortExamples.
 Import ListNotations.
 Local Notation v := (@var name).
 Example lift_d : ok_row s_lift_cell 18 9 (sig E2) = true. Proof. vm_cast_no_check (eq_refl true). Qed.

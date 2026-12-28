@@ -5,12 +5,12 @@
    needs: what h ◃ d lies over; and the source E of e ([arrows_sig]). e is in Design/OverSortPair.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortGenerators.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Core.CheckOnce Design.OverSortExamples Design.OverSortGenerators.
 From CaTTExp Require Core.TransportBaseChange Core.TransportOverBase Core.TransportCells.
 Import ListNotations.
 Local Notation v := (@var name).
 (* a row for a last structure, at its own arity *)
-Definition ok_last k i q ix := remembers star_table (match star_rows (mk_st k false q i) ix with
+Definition ok_last k i q ix := all_once star_table (match star_rows (mk_st k false q i) ix with
   | Some r => [is_tm (arity r) (former (n_st (mk_st k false q i)) ix (ids (len (arity r)))) (result r)]
   | None => [is_ctx (extend empty (arr star (v 0) (v 0)))] end).
 
@@ -26,7 +26,7 @@ Example universe_signature : star_signature 2 V1 && full_at 2 V1 2 = true. Proof
 Theorem universe_generators : ok_sub name star_table G1 (gens true 2 V1) V1.
 Proof.
   apply (generators_ok true 2 V1).
-  - pose proof (remembers_sound star_table _ universe_context) as h. inversion h as [|? ? p _]; subst. now inversion p.
+  - pose proof (all_once_sound star_table _ universe_context) as h. inversion h as [|? ? p _]; subst. now inversion p.
   - exact (proj1 (proj1 (andb_true_iff _ _) universe_signature)).
   - intros k i [->| ->]; vm_compute; reflexivity.
 Qed.

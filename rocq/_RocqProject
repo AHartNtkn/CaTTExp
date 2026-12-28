@@ -119,7 +119,6 @@ Design/SplitFirstSets.v
 Design/CartesianIdentity.v
 Design/AlongIdentity.v
 Design/OverSort.v
-Design/Remembering.v
 Design/OverSortExamples.v
 Design/OverSortGenerators.v
 Design/OverSortFull.v
@@ -147,6 +146,7 @@ Surface/Values.v
 Surface/RenameAtoms.v
 Core/Syntax.v
 Core/Typing.v
+Core/CheckOnce.v
 Core/Subst.v
 Core/SurfaceTheory.v
 Core/SortedWords.v

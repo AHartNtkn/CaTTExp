@@ -1,7 +1,7 @@
 (* Examples for Core/Structures.v: the first and the last structure, with
    naturality by contraction, beside the coherence rule for ≡, in the kernel's table. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractInduction Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Kernel.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.CheckOnce Core.Contract Core.ContractInduction Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Kernel.
 From CaTTExp Require Core.FibData.
 Import ListNotations.
 (* The kernel's table, with no definitions *)
@@ -10,9 +10,9 @@ Abbreviation n_cell := rule.
 Abbreviation n_st := structure.
 Definition T : table name := bare_kernel.
 Local Abbreviation rows := (term_rows name T).
-Definition checks (G : Ctx name) t A := Typing.checks name T 60 G t A.
+Definition checks (G : Ctx name) t A := checks_once name T 60 G t A.
 Lemma accepted G t A : checks G t A = true -> ok_ctx name T G * ok_tm name T G t A.
-Proof. apply checks_sound. Qed.
+Proof. apply checks_once_sound. Qed.
 Lemma no_row G k ix s A : rows k ix = None -> ok_tm name T G (former k ix s) A -> False.
 Proof. intros none d. inversion d. cbn in *. congruence. Qed.
 

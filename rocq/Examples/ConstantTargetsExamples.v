@@ -5,11 +5,6 @@ From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.LastLifts.
 Import ListNotations.
 From CaTTExp Require Import Core.ConstantTargets.
-Local Notation Tm := (Tm K).
-Local Notation Ty := (Ty K).
-Local Notation Ctx := (Ctx K).
-Local Notation v := (@var K).
-Local Notation under := (FibData.under cell).
 Local Notation name := (Kernel.head Empty_set).
 Local Notation v := (@var name).
 Local Notation n_st := (@Kernel.structure Empty_set).

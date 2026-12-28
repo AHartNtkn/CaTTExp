@@ -4,7 +4,6 @@ From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractRun Core.ContractInduction Core.ContractInverse.
 Import ListNotations.
 From CaTTExp Require Import Core.ContractExamples.
-Local Notation S := (table_with hs).
 
 Example arrow_accepted : accepted C1 (o (v 0) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 Example inverse_accepted : accepted C1 (e (v 1) (v 0)) = true. Proof. vm_compute. reflexivity. Qed.

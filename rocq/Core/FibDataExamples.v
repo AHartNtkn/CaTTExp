@@ -3,17 +3,17 @@
    and R of the condition that an arrow is cocartesian. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.CheckOnce Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData.
 Import ListNotations.
 Abbreviation name := (Kernel.head Empty_set).
 Abbreviation n_cell := (@Kernel.rule Empty_set).
 Abbreviation n_st := (@Kernel.structure Empty_set).
 Abbreviation T := Kernel.bare_kernel.
-Lemma ctx_checked G : checks name T 60 (extend G star) (var (len G)) star = true -> ok_ctx name T G.
-Proof. intros c. apply checks_sound in c as [w _]. now inversion w. Qed.
-Definition ck G t A := checks name T 60 G t A.
+Lemma ctx_checked G : checks_once name T 60 (extend G star) (var (len G)) star = true -> ok_ctx name T G.
+Proof. intros c. apply checks_once_sound in c as [w _]. now inversion w. Qed.
+Definition ck G t A := checks_once name T 60 G t A.
 Lemma ck_tm G t A : ck G t A = true -> ok_tm name T G t A.
-Proof. intros c. apply checks_sound in c as [_ d]. exact d. Qed.
+Proof. intros c. apply checks_once_sound in c as [_ d]. exact d. Qed.
 Definition F := fib n_st n_cell.
 Definition M := fib_map n_st n_cell.
 Theorem fib_ok : ok_ctx name T F. Proof. apply ctx_checked. vm_compute. reflexivity. Qed.

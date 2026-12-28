@@ -7,16 +7,16 @@
    - Refused: at ≡, a map h′ with the inverse of another map h; at →, a map h : E₁ → E₀. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData Core.Desc.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.CheckOnce Core.CellsTyped Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData Core.Desc.
 Import ListNotations.
 Abbreviation name := (Kernel.head Empty_set).
 Abbreviation n_cell := (@Kernel.rule Empty_set).
 Abbreviation n_st := (@Kernel.structure Empty_set).
 Abbreviation n_desc := (@Kernel.descent Empty_set).
 Abbreviation T := Kernel.bare_kernel.
-Definition ck G t A := checks name T 60 G t A.
+Definition ck G t A := checks_once name T 60 G t A.
 Local Notation v := (@var name).
-Lemma ck_sound D t A : ck D t A = true -> ok_ctx name T D * ok_tm name T D t A. Proof. apply checks_sound. Qed.
+Lemma ck_sound D t A : ck D t A = true -> ok_ctx name T D * ok_tm name T D t A. Proof. apply checks_once_sound. Qed.
 Definition closed_ok (D : Ctx name) := ck (extend D star) (v (len D)) star.
 Lemma closed_sound D : closed_ok D = true -> ok_ctx name T D.
 Proof. intros e. apply ck_sound in e as [w _]. now inversion w. Qed.

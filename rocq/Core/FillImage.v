@@ -27,5 +27,5 @@ Definition t_back := path (eqn I I (tm a1) (tm (cmp pr up)) (pair_up st cell I (
    turn (eqn I I (tm i1) (tm (cmp pr down)) (pair_down st cell I (v 1) (tm t_) I (tm t_) I (tm a1) (tm i1) (pf cc_)))].
 Definition inv_c := inverse_of cell I (v 1) (tm t_) (tm back) (pf back_t) (pf t_back).
 Definition inv_d := inverse_arrow cell I (v 1) (tm t_) (tm back) (pf back_t) (pf t_back).
-Example inv_c_ok : checks Dim inv_c (eqv star I (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
-Example inv_d_ok : checks Dim inv_d (eqv (hom I (v 1)) (bar_ I (v 1) inv_c) (tm t_)) = true. Proof. vm_compute. reflexivity. Qed.
+Example inv_c_ok : checks Dim inv_c (eqv star I (v 1)) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Example inv_d_ok : checks Dim inv_d (eqv (hom I (v 1)) (bar_ I (v 1) inv_c) (tm t_)) = true. Proof. vm_cast_no_check (eq_refl true). Qed.

@@ -712,6 +712,44 @@ impl Checker {
                 }
             }
         }
+        if std::env::var("KBCA_KS").is_ok() {
+            let mut names: Vec<(TmId, String)> = vec![(lp.um, "um".into()), (lp.l2, "l".into()), (bu[yi], "πy".into()), (bu[xi], "πx".into()), (pig, "πg".into()), (ups[0], "x0".into()), (ups[1], "x1".into()), (ups[2], "i".into()), (icar, "I".into()), (th, "θ".into()), (sgm.ky, "ky".into()), (sgm.kx, "kx".into()), (lp.phi, "Φ".into()), (lp.ci, "ci".into()), (kap0, "κ0".into()), (kap1, "κ1".into()), (sgm.cell, "σf".into()), (m[xi - 1], "mx".into()), (m[yi - 1], "my".into()), (m[g - 1], "mg".into()), (c[g - 1], "cg".into()), (c2[g - 1], "c'g".into()), (c[xi - 1], "cx".into()), (c[yi - 1], "cy".into()), (c2[xi - 1], "c'x".into()), (c2[yi - 1], "c'y".into()), (w, "W".into()), (ee, "E".into()), (ef, "Ef".into())];
+            for (i, q) in sgm.ev.iter().enumerate() { names.push((*q, format!("ev{}", i))); }
+            for (i, q) in sgm.rparts.iter().enumerate() { names.push((*q, format!("rp{}", i))); }
+            for (i, wv) in ws.iter().enumerate() { names.push((*wv, format!("W{}", i))); }
+            let nm = |ck: &mut Checker, names: &Vec<(TmId, String)>, x: TmId| -> String { names.iter().find(|(t, _)| *t == x).map(|(_, n)| n.clone()).unwrap_or_else(|| { let s = ck.abc_tree(x, 0); s.chars().take(60).collect() }) };
+            for (q, st) in [s1, s2, sqe, sqe2, s12i, cyi].iter().enumerate() {
+                for off in [9usize, 12] {
+                    let k = kf_of(self, *st, off)?;
+                    let Tm::Coh(h, a) = self.st.tmd(k).clone() else { continue };
+                    let hn = self.st.head_names.get(&h).cloned().unwrap_or_default();
+                    let an: Vec<String> = a.iter().map(|x| nm(self, &names, *x)).collect();
+                    eprintln!("STEP {} {} {} [{}]", q + 1, if off == 9 { "ks" } else { "kt" }, hn, an.join(" | "));
+                }
+            }
+            let Tm::Coh(_, ra) = self.st.tmd(rp[7]).clone() else { return Err("x".into()) };
+            let k = ra[ra.len() - 14 + 9];
+            eprintln!("r′ ks = {}", self.pp(k).chars().take(600).collect::<String>());
+            let k = ra[ra.len() - 14 + 12];
+            eprintln!("r′ kt = {}", self.pp(k).chars().take(600).collect::<String>());
+            let mut defs = vec![];
+            for (q, st) in [s1, s2, sqe, sqe2, s12i, cyi].iter().enumerate() {
+                let k = kf_of(self, *st, 9)?;
+                let t = self.infer(k)?;
+                let Ty::Eqv(_, l, r) = self.st.tyd(t).clone() else { continue };
+                let ls = self.abc_pn(l, &mut names, &mut defs, 0);
+                let rs = self.abc_pn(r, &mut names, &mut defs, 0);
+                eprintln!("KS{} : {}\n     ≡ {}", q + 1, ls, rs);
+            }
+            let k = ra[ra.len() - 14 + 9];
+            let t = self.infer(k)?;
+            if let Ty::Eqv(_, l, r) = self.st.tyd(t).clone() {
+                let ls = self.abc_pn(l, &mut names, &mut defs, 0);
+                let rs = self.abc_pn(r, &mut names, &mut defs, 0);
+                eprintln!("KSr : {}\n     ≡ {}", ls, rs);
+            }
+            for d in defs { eprintln!("DEF {}", d); }
+        }
         if false {
             let nn = ca.len() - 14;
             let kf = ca[nn + 3];
@@ -2617,5 +2655,52 @@ impl Checker {
     pub(crate) fn ac_lifts_pub(&mut self, b: BrepId, sg: &[TmId]) -> R<Vec<TmId>> {
         let n = self.sig_entries(b)?.1.len();
         Ok((0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg.to_vec()))).collect())
+    }
+}
+
+impl Checker {
+    /// debug printer: heads with their non-object arguments, named subterms
+    pub(crate) fn abc_pn(&mut self, t: TmId, names: &mut Vec<(TmId, String)>, defs: &mut Vec<String>, depth: usize) -> String {
+        if let Some((_, n)) = names.iter().find(|(x, _)| *x == t) {
+            return n.clone();
+        }
+        if depth > 40 {
+            return "…".into();
+        }
+        match self.st.tmd(t).clone() {
+            Tm::Coh(h, a) => {
+                let hn = self.st.head_names.get(&h).cloned().unwrap_or_else(|| "coh".into());
+                let mut parts = vec![];
+                for x in a.iter() {
+                    let keep = match self.infer(*x) { Ok(ty) => !matches!(self.st.tyd(ty), Ty::Star), Err(_) => true };
+                    if keep {
+                        parts.push(self.abc_pn(*x, names, defs, depth + 1));
+                    }
+                }
+                format!("{}({})", hn, parts.join(", "))
+            }
+            Tm::Sg(..) | Tm::Lam(..) | Tm::Pi(..) | Tm::LamC(..) => {
+                let s = self.pp(t);
+                let hd: String = s.chars().take_while(|c| *c != '[' && *c != '(').collect();
+                let n = format!("{}#{}", hd, names.len());
+                names.push((t, n.clone()));
+                let body = if let Tm::Sg(_, _, a) = self.st.tmd(t).clone() {
+                    let mut ps: Vec<String> = vec![];
+                    for x in a.iter() {
+                        let keep = match self.infer(*x) { Ok(ty) => !matches!(self.st.tyd(ty), Ty::Star), Err(_) => true };
+                        if keep { ps.push(self.abc_pn(*x, names, defs, depth + 1)); }
+                    }
+                    format!("{}({})", hd, ps.join(", "))
+                } else {
+                    s.chars().take(200).collect()
+                };
+                defs.push(format!("{} := {}", n, body));
+                n
+            }
+            _ => {
+                let s = self.pp(t);
+                s.chars().take(80).collect()
+            }
+        }
     }
 }

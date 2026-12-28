@@ -135,6 +135,8 @@ Design/OverSortFull.v
 Design/OverSortPair.v
 Design/OverSortPairTest.v
 Design/OverSortDescent.v
+Design/OverSortEveryType.v
+Design/OverSortEveryTypeExamples.v
 Design/OverSortSum.v
 Design/OverSortFunction.v
 Schemes/Tower.v
@@ -451,6 +453,9 @@ Core/PlanarRuleExamples.v
 Core/PlanarTree.v
 Core/MiddleTowers.v
 Core/MiddleTowersKernel.v
+Core/EqLevels.v
+Core/MiddleEqWord.v
+Core/MiddleEqKernel.v
 Core/PlanarTreeExamples.v
 Core/PlanarComparison.v
 Core/PlanarCellComparison.v

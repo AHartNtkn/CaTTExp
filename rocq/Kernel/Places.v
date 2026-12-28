@@ -67,7 +67,7 @@ Definition based (H : hom) (w q o : tm) : tm := let G := generic 0 H in let n :=
 Definition right_base (A : ty) (C q' q w : tm) : Prop := match A with
   | maps _ _ => w = wk 1 q | _ => exists w' o, w = based (hom_of (followed A C q')) w' (wk 1 q) o end.
 (* ** The places *)
-(* no entry ends in the total object E of El. In a source E stands for ⊤ ↓ X (§6) *)
+(* no entry ends in the total object E of El. In a source E stands for ⊤ ↓ X at ⋆⁺ and for X ↓ ⊤ at ⋆⁻ (§6) *)
 Definition not_total (vis : list entry) (Z : tm) : Prop := match Z with var i => is_place vis i -> is_carrier vis i = true | _ => True end.
 Inductive cov : list entry -> list entry -> option tm -> tm -> Prop :=
 | cov_fixed vis hid bz t : fixed vis hid bz t -> cov vis hid bz t                                 (* K *)

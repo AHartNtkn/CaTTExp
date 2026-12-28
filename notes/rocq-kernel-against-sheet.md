@@ -57,7 +57,7 @@ A family over Γ is given by the eight terms of Fib(N). They are premises of the
 - **Signatures over objects:** ℕ, monoids with associativity, cells up to dimension 2, a list source that contains a tensor, a carrier over an object, two commas. For each: all components of 1_υ and of [υ], and the telescopes of (lift) and (mor).
 - **Signatures over ⋆:** a point over a family, an arrow between points in each of the four variances, and ≡ between points, between arrows and between cells ≡. Cones with cells → and ≡ between families, and ≡ between those. A carrier beside a carrier over ⋆ with a binary operation. A small universe with a function object, Core(X × X) → X over (a, b) ↦ Hom_⋆(El_a, El_b).
 - **The identity morphism at El** (`SelfPull.v`). A morphism has at El an equivalence of the total objects over the base. For 1_σ this is E ≡ E ×_X X, and its term was only described in `rules-typed-at-every-signature.md` §4. It is now written, with (unit) and (nat) for the pullback.
-- **49 judgments that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record, and the examples of the next section.
+- **55 judgments that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record, and the examples of the next section.
 
 ## Found by the check
 
@@ -65,6 +65,10 @@ A family over Γ is given by the eight terms of Fib(N). They are premises of the
 1. *A family over Γ was not checked to be a fibration.* Only E and p were typed, so every map p was a pullback of El. The rules now have all eight parts as premises.
 2. *A signature could contain a part of El.* With E, p, α alone, (con) at (mor) joins any two maps α, α′. See (g) for what is left.
 3. *A term U(Ψ) was not checked to lie over Core(Z).* See (f). The sheet refused one of the two examples and not the other, (W; p : W → Core(Z); p ≡ ! ; c). Its §8 has the condition for entries now (S157, `structures-over-a-base.md` §4a).
+
+A second reading found that a term of ⋆ used as a source inside another one was not checked in the same way. It is now (`lies_value`).
+
+*The sheet against its proofs* (S158) named three more places where the text over ⋆ allowed too much. The kernel has none of them, and there are tests. A value of a cell ≡ between cells of families is θ with the cell that says that θ lies over the source (`over_cell`, `star_cell`). A cell F → G at ⋆⁻ is a map from G to F (`star_ends`). A cell over ⋆ stands in the gap of its side only (`ok_over_cell`).
 
 Also settled with it: a carrier has one base, apart from Core(Z) in Ψ, and an entry may start from E and not end in it. The condition on C at (mor) does admit a type C that ends in E, which the components at the entries over ⋆ need.
 

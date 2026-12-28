@@ -79,3 +79,25 @@ Definition not_fibration : list test :=
   [T (G [star; star; maps [v 0] (v 1)]) (gen (Sg Last [star_cell To F F (Some 2) [] 2; field (maps [v 0] (v 2)) [Some 1]; carrier]) 0)].
 Definition parts_missing : list side_condition := let es := over_star (maps [v 8] (v 8)) in let w := itself (v 9) (fam Cocart After 1) in
   map (fun n => s_any (Sg First [el Cocart After n; carrier])) [1; 2; 3; 5; 7] ++ map (fun n => s_any (Sg First (over_value w (Some 2) n :: es))) [2; 3].
+(* A term of ⋆ as a source must be one itself: W over Core(X) with an operation from U(Ψ₀), for the refused Ψ₀ of [one_point] *)
+Definition point_again : list entry := let P0 k := Sg Last (fold_right (fun e es => record es e :: es) [] (let C j := core (v (j + k + 10)) in
+    [f_ (eqT (maps [v 1] (C 2)) (v 0) (thenm (v 1) top (C 2) (bang (v 1)) (v (k + 3)))); f_ (maps [v 0] (C 1)); carrier])) in
+  from_outside (First, [over (gen (P0 3) 1); f_ (maps [gen (P0 2) 0] (v 1)); proj (core (v 11)); carrier]).
+
+(* A cell ≡ between cells of families lies over the source: its value is θ with a cell c that says so. For the cell s : r ≡ r
+   between arrows over ⋆, [T] is the pair of s ▹ El, and θ is a variable. With a variable c of the right type the value is
+   accepted, and with the c of another cell it is refused *)
+Definition value_over (o : sign) (s : side) : pair * list ty :=
+  let es := fld (arrow1 o s) (cell Eq (gap_at s) (cell To (gap_at s) (maps [v 25] (v 16)) (v 7) (v 7)) (v 2) (v 2)) in (fst (cell_over es (v 0) (v 0)), sg_ctx es ++ FC o s).
+Definition theta_over : list test := both (fun o s => let '(T, Δ) := value_over o s in let T1 := wk_pair 1 T in let T2 := wk_pair 2 T in let T3 := wk_pair 3 T in
+  let V := Pair (pT T2) (pS T2) (v 1) (v 0) in let D := ty_at (pS T1) (v 0) :: pT T :: Δ in
+  [J (j_ty D (eq_fst T2 V)); J (j_ty (eq_fst T2 V :: D) (eq_snd_over T2 V))]).
+Definition theta_not_over : list test := both (fun o s => let '(T, Δ) := value_over o s in let T1 := wk_pair 1 T in let V := Pair (pT T1) (pS T1) (v 0) (snd_ T1) in
+  [J (j_ty (eq_fst T1 V :: pT T :: Δ) (eq_snd_over T1 V))]).
+(* a cell F → G of families is a map from F to G at ⋆⁺ and from G to F at ⋆⁻, so E is ⊤ ↓ X at ⋆⁺ and X ↓ ⊤ at ⋆⁻ *)
+Definition cone_map (o : sign) (F G : sign -> side -> nat -> value) : test :=
+  let s := After in J (j_tm (sg_ctx (cone To o s) ++ F2 o s) (v 1) (maps [val_total (F o s 2)] (val_total (G o s 2)))).
+Definition right_way : list test := [cone_map Cocart left_ right_; cone_map Cart right_ left_].
+Definition wrong_way : list test := [cone_map Cocart right_ left_; cone_map Cart left_ right_].
+(* a cell over ⋆ in the gap of the other side *)
+Definition other_gap : list side_condition := [sg0 First (over_itself (fld (point Cocart After) (cell To 0 (maps [v 22] (v 13)) (v 4) (v 4))))].

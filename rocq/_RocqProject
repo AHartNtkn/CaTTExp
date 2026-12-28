@@ -135,6 +135,9 @@ Design/OverSortPairTest.v
 Design/OverSortDescent.v
 Design/OverSortEveryType.v
 Design/OverSortCoreFirst.v
+Design/OverSortComponents.v
+Design/OverSortSubst.v
+Design/OverSortSquare.v
 Design/OverSortEveryTypeExamples.v
 Design/OverSortSum.v
 Design/OverSortFunction.v

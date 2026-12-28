@@ -157,7 +157,7 @@ Proof.
     + unfold etype. cbn [etw fst]. exact t.
   - assert (next : ok_tm _ T (E 0) (rho (S j)) (T_ (S j))).
     { rewrite ecell_step, etype_step. apply (refl_typed_wide eqn eqs defs apart); [|exact dT|exact dr].
-      destruct (shape_facts R T (T_ j)) as [to _]. apply to. rewrite (proj1 (etype_shape P0 (tA k) b sph pl (refl_ R) j)). exact (refl_eshape j dk). }
+      apply (shape_facts R T (T_ j)). rewrite (proj1 (etype_shape P0 (tA k) b sph pl (refl_ R) j)). exact (refl_eshape j dk). }
     split; [split|].
     + cbn [ekappa etower]. constructor; [constructor; [exact dk|]|].
       * now rewrite (ekappa_shape P0 (tA k) b sph pl bin).

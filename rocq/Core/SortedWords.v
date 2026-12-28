@@ -126,10 +126,6 @@ Lemma word_last c : last_ctx G = true -> word c -> last_gaps (fst c) = true.
 Proof.
   intros lG. induction 1 as [i A h|u c w IH|c e w IH|k c d cd w IH w' IH']; [exact (last_lookup G i A lG h)|now apply unit_last|now rewrite bar_last|apply join_last].
 Qed.
-Lemma word_low c : (forall i A, lookup G i = Some A -> low_gaps A = true) -> word c -> low_gaps (fst c) = true.
-Proof.
-  intros lG. induction 1 as [i A h|u c w IH|c e w IH|k c d cd w IH w' IH']; [exact (lG i A h)|now apply unit_low|now rewrite bar_low|apply last_low, join_last].
-Qed.
 Inductive word_eq (ok : cell -> Prop) : cell -> cell -> Prop :=
 | eq_refl_ c : word c -> ok c -> word_eq ok c c
 | eq_sym_ c d : word_eq ok c d -> word_eq ok d c

@@ -11,11 +11,11 @@ Definition try_step (D : list ty) (st : state) : option state :=
   let eqs := filter (fun p => match snd p with cell Eq _ _ _ _ => true | _ => false end) T in
   let top := fold_right (fun p n => Nat.max (levels (snd p)) n) 0 eqs in
   let good y u := mem y (rest st) && misses_b y u && match u with var z => y <? z | _ => true end in
-  let go c y u B := State (fun x => sub (fun n => if n =? y then u else if n =? c then refl (view B) u else var n) (kappa st x)) (without c y (rest st)) in
+  let go c y u g B := State (fun x => sub (fun n => if n =? y then u else if n =? c then refl_at g B u else var n) (kappa st x)) (without c y (rest st)) in
   fold_right (fun p r => match p with
     | (c, cell Eq g B l r') => if levels (snd p) =? top then
-        match r' with var y => if good y l then Some (go c y l B) else match l with var y => if good y r' then Some (go c y r' B) else r | _ => r end
-        | _ => match l with var y => if good y r' then Some (go c y r' B) else r | _ => r end end else r
+        match r' with var y => if good y l then Some (go c y l g B) else match l with var y => if good y r' then Some (go c y r' g B) else r | _ => r end
+        | _ => match l with var y => if good y r' then Some (go c y r' g B) else r | _ => r end end else r
     | _ => r end) None eqs.
 (* κ is tabulated at each step *)
 Definition tabulate (n : nat) (st : state) : state := let l := map (kappa st) (seq 0 n) in State (fun x => nth x l (var x)) (rest st).
@@ -82,9 +82,9 @@ Fixpoint solve (n : nat) (Gs : list (gcell * list gcell * list gcell)) (a b : li
   let a' := minus a b in let b' := minus b a in
   match a', b' with
   | [], [] => [z]
-  | x :: _, _ => match n with 0 => [z; z ++ z] | S n =>                    (* some G starts at x *)
+  | x :: _, _ => match n with 0 => [z; GE 0 :: z] | S n =>                    (* some G starts at x *)
       flat_map (fun '(G, s, t) => match remove1 x s with Some _ => solve n Gs (a' ++ t) (b' ++ s) (G :: z) | None => [] end) Gs end
-  | [], y :: _ => match n with 0 => [z; z ++ z] | S n =>
+  | [], y :: _ => match n with 0 => [z; GE 0 :: z] | S n =>
       flat_map (fun '(G, s, t) => match remove1 y t with Some _ => solve n Gs (a' ++ t) (b' ++ s) (G :: z) | None => [] end) Gs end end.
 Definition all_same (zs : list (list gcell)) : option (list gcell) := match zs with z :: zs => if forallb (perm z) zs then Some z else None | [] => None end.
 Definition find_cell (g : nat) (Xs : list nat) (Z n : nat) (a b : list gcell) : option (list gcell) :=

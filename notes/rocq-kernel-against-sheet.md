@@ -16,10 +16,10 @@
 | §4 | (≡) and (con), (con-β) at it | `contracts_to`, case `ePt`; cases `con`, `conb` | no |
 | §4 | (eqv), (eqv°) | case `inv` | no |
 | §6 | signatures, first, last, the three-line table, X.N | `Places.v` : `entry_ok`, `between`, `from_carrier` | records of sources are data, as the sheet's "elaborator chooses". See (b) |
-| §6 | carriers over an object, cells o | entries `proj`, `over`; `Structures.v` : `part_ty` | no |
+| §6 | carriers over an object, cells o | entries `proj`, `over`; `Structures.v` : `part_ty` | see (h) |
 | §§6, 8 | carriers over ⋆ in four variances, El as one entry, cells o with inverse data | entries `el`, `over_value`, `over_cell`, `star_cell` | see (c) |
-| §8 | the two forms of terms of ⋆ | `value`, `family`; `Places.v` : `star_term` | no |
-| §6 | structures, morphisms, S(h), 1_σ | `Structures.v` : `sg_ctx`, `mor_ctx`, `one_mor`; `Morphisms.v` : `source_map` | no |
+| §8 | the two forms of terms of ⋆; every source and entry of Ψ over Core(Z) | `value`, `family`; `Places.v` : `star_term`, `lies_over`, `sliced` | see (f) |
+| §6 | structures, morphisms, S(h), 1_σ | `Structures.v` : `sg_ctx`, `mor_ctx`, `one_mor`; `Morphisms.v` : `source_map` | see (g) |
 | §6 | (form), (lift) | cases `gen`, `lft` | no |
 | §6 | (con) at (lift) and at (mor), with the condition on C | `contracts_to`, cases `eLift`, `eMor`; `Places.v` : `natural` | no |
 | §6 | (arrow), for every j | cases `arr` and `eArr`; `Named.v` : `tens`, `mv` | no |
@@ -40,6 +40,14 @@
 
 (e) Written: hom objects, function objects, sums, pushouts, the circle, streams, ⟦Θ⟧, C_kC and P_m(C), `grpd_k` with its form over a base, `trunc n` for every n with its form over a base, |W|, maps of fibrations, mix(A|B) for two inputs, and pseudo for cells in the first gap. Not written: pseudo for cells in the last gap, mix for a cut of a longer list, lim_Θ and colim_Θ, the k-th free groupoid for k ≥ 2, a universe that is full over ⋆ as an example, the dual D and the mirror M.
 
+(f) "Fibre product over Core(Z)" is a relation, `lies_over`, that gives the projection of a source. It accepts Core(Z), the carriers, their total objects, terms of ⋆ over Core(Z), K ↓ X and X ↓ K for K over Γ, the fibre product of X with a term of ⋆, and first and last structures that are themselves over Core(Z). The projection has to be the one that the relation gives, up to equality of terms and not up to ≡. Every source has one place. A tensor K ⊗ X is not a fibre product, and K × X stands in its stead. A cell r : u → v is over a cell ω that is given together with u ; q′ ≡ q (`based`).
+
+(g) (mor) also takes a signature whose last entry is d without its cell o, or the map of a cone without its cell over the apex. The sheet says that an initial part has all of an entry over ⋆ or none. The type of the component at o uses (con) at the part with d alone. No other part is accepted.
+
+(h) The sheet declares a cell r over ω with ω : w_u → w_v, moved along the cells o of u and v. Here ω goes from u ; p to v ; p, which is the same datum after the move.
+
+A family over Γ is given by the eight terms of Fib(N). They are premises of the rules for signatures and of (con) at (mor) (`entry_premises`, `families_ok`), since the types of the entries mention only the total object and its map.
+
 ## What was checked
 
 `rocq/Tests/run.sh` runs a checker extracted from the table. The checker is not proved. Its answer "yes" on a term means that every type that the table writes for this term, at any depth, is a type and equals the one that is asked for.
@@ -49,7 +57,16 @@
 - **Signatures over objects:** ℕ, monoids with associativity, cells up to dimension 2, a list source that contains a tensor, a carrier over an object, two commas. For each: all components of 1_υ and of [υ], and the telescopes of (lift) and (mor).
 - **Signatures over ⋆:** a point over a family, an arrow between points in each of the four variances, and ≡ between points, between arrows and between cells ≡. Cones with cells → and ≡ between families, and ≡ between those. A carrier beside a carrier over ⋆ with a binary operation. A small universe with a function object, Core(X × X) → X over (a, b) ↦ Hom_⋆(El_a, El_b).
 - **The identity morphism at El** (`SelfPull.v`). A morphism has at El an equivalence of the total objects over the base. For 1_σ this is E ≡ E ×_X X, and its term was only described in `rules-typed-at-every-signature.md` §4. It is now written, with (unit) and (nat) for the pullback.
-- **31 side conditions that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record.
+- **47 judgments that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record, and the examples of the next section.
+
+## Found by the check
+
+"Review the Rocq port" read the kernel against the sheet and found three side conditions that were too weak. Each one made the rules inconsistent.
+1. *A family over Γ was not checked to be a fibration.* Only E and p were typed, so every map p was a pullback of El. The rules now have all eight parts as premises.
+2. *A signature could contain a part of El.* With E, p, α alone, (con) at (mor) joins any two maps α, α′. See (g) for what is left.
+3. *A term U(Ψ) was not checked to lie over Core(Z).* See (f). The sheet refused one of the two examples and not the other, (W; p : W → Core(Z); p ≡ ! ; c), so its §8 has the condition for entries now.
+
+The checker also accepted a coherence for a cell that does not exist, when the search had no generators. The relation was right. The tests contain all of these examples.
 
 **Found on the way.**
 1. In a tower over ⋆, U(Ψ) → Core(Z) may use Core(Z) itself as an object, and of the carriers around it only that. A first version of the relation refused Core(Z) inside Ψ when Z contained a carrier, and so refused every function object of a universe.

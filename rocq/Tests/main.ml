@@ -24,7 +24,7 @@ let rec share (x : Obj.t) : int * Obj.t =
 let shared (x : 'a) : int * 'a = let (k, y) = share (Obj.repr x) in (k, Obj.obj y)
 
 (* ** The checker *)
-type error = No_rule of judgment | Other_type of tm * ty * ty | Side_fails of side_condition
+type error = No_rule of judgment | Other_type of tm * ty * ty | Side_fails of judgment
 exception Bad of error
 exception Slow
 let known : (int, unit) Hashtbl.t = Hashtbl.create 100000
@@ -38,7 +38,8 @@ let rec run (j : judgment) : unit =
     | J_ty (g, Cell (k, n, b, t, u)) -> List.iter run [J_ty (g, b); J_tm (g, t, b); J_tm (g, u, b); J_side (S_gap (k, n, b))]
     | J_tm (g, t, a) -> (match rule_tm [] g t with None -> raise (Bad (No_rule j))
        | Some (ps, b) -> if fst (shared a) <> fst (shared b) then raise (Bad (Other_type (t, b, a))); List.iter run ps)
-    | J_side s -> if not (side_b s) then raise (Bad (Side_fails s)));
+    | J_side s -> if not (side_b s) then raise (Bad (Side_fails j))
+    | J_natural (_, p, c) -> if not (natural_ok p c) then raise (Bad (Side_fails j)));
     Hashtbl.replace known k () end
 let run_test t = match t () with Inl j -> run j
   | Inr (g, t) -> run (J_ctx g); (match rule_tm [] g t with None -> raise (Bad (No_rule (J_tm (g, t, Star)))) | Some (_, a) -> run (J_tm (g, t, a)))
@@ -73,8 +74,10 @@ let show = function
   | No_rule (J_tm (g, t, a)) -> Printf.sprintf "NO RULE (%d) %s" (List.length g) (pt !pd t) | No_rule _ -> "no rule"
   | Other_type (t, f, w) -> Printf.sprintf "TYPE of %s\n   found  %s\n   wanted %s\n%s" (pt 3 t) (py !pd f) (py !pd w)
      (String.concat "\n" (List.filteri (fun i _ -> i < 4) (List.map (function `T (a, b) -> "   · " ^ pt !pd a ^ "\n   ≠ " ^ pt !pd b | `Y (a, b) -> "   · " ^ py !pd a ^ "\n   ≠ " ^ py !pd b | `S s -> "   " ^ s) (dy f w))))
-  | Side_fails s -> "SIDE " ^ (match s with S_gap (_, g, a) -> Printf.sprintf "gap %d %s" g (py !pd a) | S_coherent (d, a) -> Printf.sprintf "coherent [%s] |- %s" (String.concat "; " (List.rev_map (py !pd) d)) (py !pd a)
-     | S_cells _ -> "cells" | S_maps _ -> "maps" | S_signature p -> "signature " ^ ps !pd p | S_any p -> "any " ^ ps !pd p | S_natural (p, c) -> "natural " ^ ps 3 p ^ " |- " ^ py !pd c)
+  | Side_fails (J_natural (_, p, c)) -> "SIDE natural " ^ ps 3 p ^ " |- " ^ py !pd c
+  | Side_fails (J_side s) -> "SIDE " ^ (match s with S_gap (_, g, a) -> Printf.sprintf "gap %d %s" g (py !pd a) | S_coherent (d, a) -> Printf.sprintf "coherent [%s] |- %s" (String.concat "; " (List.rev_map (py !pd) d)) (py !pd a)
+     | S_cells _ -> "cells" | S_maps _ -> "maps" | S_signature p -> "signature " ^ ps !pd p | S_any p -> "any " ^ ps !pd p)
+  | _ -> "no answer"
 
 let names = ["identities, composites, whiskerings and cells at the free arrow"; "(arrow), and (con) along it"; "residuals"; "(eqv)"; "objects named by the rules, and (prod)";
   "signatures over objects"; "entries over the sort"; "cones of families"; "a small universe"; "morphisms over the sort"; "notions that no rule mentions"; "side conditions that hold"; "side conditions that fail"]

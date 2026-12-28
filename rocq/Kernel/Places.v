@@ -11,8 +11,10 @@ Definition is_place (es : list entry) (i : nat) : Prop := comp_index es i <> Non
 Definition over_ctx (k : nat) (t : tm) : Prop := exists t', wk k t' = t.
 Definition full_entry (e : entry) : Prop := match e with el _ _ n => n = 8 | over_value _ _ n => n = 4 | over_cell _ _ _ n => n = 2
   | star_cell k _ _ _ bs n => n = match k, bs with Eq, [] => 4 | _, _ => 2 end | _ => True end.
-Definition cut_entry (e : entry) : Prop := match e with el _ _ n => 1 <= n <= 8 | over_value _ _ n => 1 <= n <= 4 | over_cell _ _ _ n => 1 <= n <= 2
-  | star_cell k _ _ _ bs n => 1 <= n <= match k, bs with Eq, [] => 4 | _, _ => 2 end | _ => True end.
+(* The component of a morphism at a cell o_d has a type in which (mor) is used at the initial part of Δ that ends with d. So
+   (mor) also has the signatures whose last entry is d without its cell o, or a cone's map t without its cell over the apex.
+   No other part of an entry may be left out: El has its lifts, and a cell o has its inverse data *)
+Definition cut_entry (e : entry) : Prop := match e with over_value _ _ 1 | over_cell _ _ _ 1 | star_cell _ _ _ _ _ 1 => True | _ => full_entry e end.
 (* an operation or cell into a carrier over a base is followed by its cell o *)
 Definition closed (es : list entry) : Prop := match es with
   | field A _ :: es => proj_of es (target_of A) = None /\ el_of es (target_of A) = None
@@ -27,14 +29,58 @@ Fixpoint of_maps (A : ty) : Prop := match A with maps _ _ => True | cell _ _ A _
 Fixpoint star_type (A : ty) : Prop := match A with star => False | maps _ _ => True
   | cell To _ A _ _ => match A with maps _ _ => True | _ => False end | cell Eq _ A _ _ => star_type A end.
 
-(* the second entry of Ψ, for the term U(Ψ) of ⋆ over Core(Z), is a map to Core(Z) *)
-Definition over_core (Z : tm) (es : list entry) : Prop := match rev es with
-  | carrier :: field A _ :: _ => A = maps [var 0] (wk 1 (core Z)) | carrier :: proj B :: _ => B = wk 1 (core Z) | _ => False end.
 (* N ↓ X and X ↓ N over ⋆, for a family F over N and the term x ; G of ⋆ over X, or G if x is None *)
 Definition star_comma_sg (flip : bool) (N X : tm) (F : family) (x : option tm) (M : tm) (G : family) (r : option nat) : sg :=
   let an := pulled (var 2) (var 1) (wk 3 N) (wk_fam 3 F) in
   let bx := pulled (var 2) (match x with Some x => thenm (var 2) (wk 3 X) (wk 3 M) (var 0) (wk 3 x) | None => var 0 end) (wk 3 M) (wk_fam 3 G) in
   Sg Last [if flip then star_cell To bx an r [] 2 else star_cell To an bx r [] 2; field (maps [var 1] (wk 2 X)) [Some 1]; field (maps [var 0] (wk 1 N)) [Some 1]; carrier].
+(* the second entry of Ψ, for the term U(Ψ) of ⋆ over Core(Z), is a map to Core(Z) *)
+Definition over_core (Z : tm) (es : list entry) : Prop := match rev es with
+  | carrier :: field A _ :: _ => A = maps [var 0] (wk 1 (core Z)) | carrier :: proj B :: _ => B = wk 1 (core Z) | _ => False end.
+
+(* ** Signatures over Core(Z) (§8). In a term U(Ψ) every carrier has its map to Core(Z), every source is a fibre product over
+   Core(Z), with its projection, and every map lies over Core(Z): it is followed by the cell that says so, unless it goes to an
+   object over Γ. So a morphism, which changes Z, changes U(Ψ) by pullback along Core(Z).
+   [lies_over hid Z vis S q] says that the source S has the projection q. Here Z is given over [hid], and S and q over [vis] too *)
+Definition core_at (vis : list entry) (Z : tm) : tm := wk (total entry_size vis) (core Z).
+Definition fixed_in (vis hid : list entry) (t : tm) : Prop := over_ctx (total entry_size (vis ++ hid)) t.
+(* c ▹ q′ for the map or cell c last declared, of type A into T, and q′ : T → C *)
+Definition followed (A : ty) (C q' : tm) : cel := postc (Cel (view (wk_ty 1 A)) (var 0)) (wk 1 C) (wk 1 q').
+(* w itself, given together with a cell o : f ≡ q, where f : S → C is the map in which the boundary of w starts *)
+Definition based (H : hom) (w q o : tm) : tm := let G := generic 0 H in let n := shape_size H in let B := base_ty (base_of G) in
+  gencoh (generic_ctx 0 H ++ [ty_of G; B; eqT B (var (S (length (inputs H)))) (var (S n))]) (ty_of G) (shape_args H ++ [w; q; o]).
+(* A map S → T is declared over the projection q of S. A cell r : u → v between such maps is declared over any cell w between
+   u ; q′ and v ; q′, together with a cell o : u ; q′ ≡ q. So its boundary compares u with the projection and with no other map.
+   Without o, a point c : ⊤ → Core(Z) from outside would give (W; p : W → Core(Z); p ≡ ! ; c), which pullback does not preserve *)
+Definition right_base (A : ty) (C q' q w : tm) : Prop := match A with
+  | maps _ _ => w = wk 1 q | _ => exists w' o, w = based (hom_of (followed A C q')) w' (wk 1 q) o end.
+Inductive lies_over (hid : list entry) (Z : tm) : list entry -> tm -> tm -> Prop :=
+| lies_core vis : lies_over hid Z vis (core_at vis Z) (id_ob (core_at vis Z))
+| lies_carrier vis i A : is_carrier vis (S i) = true -> nth_error (sg_ctx vis) i = Some A -> wk_ty (S i) A = maps [var (S i)] (core_at vis Z) -> lies_over hid Z vis (var (S i)) (var i)
+| lies_el vis i F q : el_of vis i = Some F -> lies_over hid Z vis (var i) q -> lies_over hid Z vis (fam_total F) (thenm (fam_total F) (var i) (core_at vis Z) (fam_map F) q)
+| lies_value vis w : val_source w = core Z -> let k := total entry_size vis in lies_over hid Z vis (wk k (val_total w)) (wk k (val_map w))
+| lies_structure vis P : over_core (wk (total entry_size vis) Z) (entries P) -> sliced hid Z vis (entries P) -> lies_over hid Z vis (gen P 0) (gen P 1)
+(* K ↓_P X with N, P and N → P over Γ, and the fibre product with a term of ⋆ *)
+| lies_comma vis flip g N X P n x q : lies_over hid Z vis X q ->
+    (fixed_in vis hid N /\ fixed_in vis hid P /\ fixed_in vis hid n) \/ (P = core_at vis Z /\ x = q /\ lies_over hid Z vis N n) ->
+    let S_ := comma_ob_sg flip g N X P n x in lies_over hid Z vis (gen S_ 0) (thenm (gen S_ 0) X (core_at vis Z) (gen S_ 2) q)
+| lies_star_comma vis flip N X F x M G r q : lies_over hid Z vis X q -> fixed_in vis hid N ->
+    let S_ := star_comma_sg flip N X F x M G r in lies_over hid Z vis (gen S_ 0) (thenm (gen S_ 0) X (core_at vis Z) (gen S_ 2) q)
+(* the entries of Ψ, under the entries vis around it *)
+with sliced (hid : list entry) (Z : tm) : list entry -> list entry -> Prop :=
+| sliced_nil vis : sliced hid Z vis []
+| sliced_carrier vis es p : sliced hid Z vis es -> let C := core_at (carrier :: es ++ vis) Z in p = proj C \/ (exists r, p = field (maps [var 0] C) r) ->
+    sliced hid Z vis (p :: carrier :: es)
+| sliced_star vis es e : match e with el _ _ _ | over_value _ _ _ | over_cell _ _ _ _ => True | _ => False end -> sliced hid Z vis es -> sliced hid Z vis (e :: es)
+| sliced_first vis es A r S_ i q q' w : sliced hid Z vis es -> base_type A = ([S_], var i) -> is_carrier es i = true -> lies_over hid Z (es ++ vis) S_ q -> lies_over hid Z (es ++ vis) (var i) q' ->
+    right_base A (core_at (es ++ vis) Z) q' q w -> sliced hid Z vis (over w :: field A r :: es)
+| sliced_fixed vis es A r S_ T q : sliced hid Z vis es -> base_type A = ([S_], T) -> fixed_in (es ++ vis) hid T -> lies_over hid Z (es ++ vis) S_ q ->
+    sliced hid Z vis (field A r :: es)
+| sliced_last vis es A r r' S_ T q q' w : sliced hid Z vis es -> base_type A = ([S_], T) -> lies_over hid Z (es ++ vis) S_ q -> lies_over hid Z (es ++ vis) T q' ->
+    let C := core_at (es ++ vis) Z in right_base A C q' q w -> let c := followed A C q' in sliced hid Z vis (field (eqT (ty_of (hom_of c)) (term c) w) r' :: field A r :: es)
+| sliced_cone vis es k F G r bs n q : sliced hid Z vis es -> lies_over hid Z (es ++ vis) (val_source F) q -> sliced hid Z vis (star_cell k F G r bs n :: es).
+
+(* ** The places *)
 Inductive cov : list entry -> list entry -> option tm -> tm -> Prop :=
 | cov_fixed vis hid bz t : fixed vis hid bz t -> cov vis hid bz t                                 (* K *)
 | cov_carrier vis hid bz i : is_place vis i -> cov vis hid bz (var i)                          (* X *)
@@ -91,24 +137,34 @@ with star_term : list entry -> list entry -> option tm -> value -> Prop :=
 | itself_ok vis hid bz N F : family_ok vis hid bz N F -> star_term vis hid bz (itself N F)
 | structure_ok vis hid bz Z P m : m = match dir_of P with First => FirstOnly | Last => LastOnly end ->
     cov vis hid bz Z \/ option_map (wk (total entry_size vis)) bz = Some Z ->
-    placed m [] (vis ++ hid) (Some Z) P -> over_core Z (entries P) -> star_term vis hid bz (structure Z P)
+    placed m [] (vis ++ hid) (Some Z) P -> over_core Z (entries P) -> sliced (vis ++ hid) Z [] (entries P) -> star_term vis hid bz (structure Z P)
 (* a family over N: over Γ, or the El of the carrier N; inside a term of ⋆ over Core(Z) also a term of ⋆ over N = Core(Z) *)
 with family_ok : list entry -> list entry -> option tm -> tm -> family -> Prop :=
-| family_over vis hid bz N v s G : over_ctx (total entry_size (vis ++ hid)) N -> Forall (over_ctx (total entry_size (vis ++ hid))) G -> family_ok vis hid bz N (Fam v s G)
+| family_over vis hid bz N v s G : over_ctx (total entry_size (vis ++ hid)) N -> Forall (over_ctx (total entry_size (vis ++ hid))) G -> length G = fib_size -> family_ok vis hid bz N (Fam v s G)
 | family_el vis hid bz i F : el_of (vis ++ hid) i = Some F -> family_ok vis hid bz (var i) F
 | family_value vis hid bz w : bz <> None -> star_term [] hid bz w -> let k := total entry_size vis in family_ok vis hid bz (wk k (val_source w)) (Val (wkv k w)).
 
-(* Δ is a first, or a last, signature over Γ, and Δ is any signature, or an initial part of one *)
+(* Δ is a first, or a last, signature over Γ, and Δ is any signature *)
 Definition first_or_last (P : sg) : Prop := placed match dir_of P with First => FirstOnly | Last => LastOnly end [] [] None P.
-Definition any_signature (P : sg) : Prop := all_entries AnySignature [] [] None (entries P) /\ Forall cut_entry (entries P).
+Definition any_signature (P : sg) : Prop := all_entries AnySignature [] [] None (entries P) /\
+  match entries P with [] => True | e :: es => cut_entry e /\ Forall full_entry es end.
+
+(* ** The families in a signature. A family is given by all the data of Fib(N), of which the total object and the map stand in
+   the types of the entries. The rules ask that all of it is well typed, so that no other map passes for a fibration *)
+Record fibration := Fibration { base : tm; variance : sign; its_side : side; data : list tm }.
+Fixpoint value_families (w : value) : list fibration := match w with pulled _ _ N F | itself N F => family_data N F | structure _ _ => [] end   (* its rule is (form) at Ψ *)
+with family_data (N : tm) (F : family) : list fibration := match F with Fam v s G => [Fibration N v s G] | Val w => value_families w end.
+Definition entry_families (e : entry) : list fibration := match e with
+  | over_value w _ _ => value_families w | star_cell _ F G _ _ _ => value_families F ++ value_families G | _ => [] end.
+
 (* The condition on C at (mor): C is a type over Γ, τ, h with sources over Γ and a covariant target, or w ≡ w′ for terms of ⋆ with
-   sources over Γ, maybe after a map. The n components of h are not places *)
+   sources over Γ, maybe after a map. The n components of h are not places. [fs] are the families in w and w′ *)
 Definition dummies (n : nat) : list entry := repeat (field star []) n.
-Inductive natural (P : sg) : ty -> Prop :=
+Inductive natural (P : sg) : ty -> list fibration -> Prop :=
 | natural_maps C : let vis := dummies (sg_mor P) ++ entries P in of_maps C ->
-    Forall (over_ctx (total entry_size vis)) (fst (base_type C)) -> cov vis [] None (snd (base_type C)) -> natural P C
-| natural_values W W' : value_at P W -> value_at P W' -> natural P (eqT star W W')
-with value_at (P : sg) : tm -> Prop :=
-| value_itself w : let vis := dummies (sg_mor P) ++ entries P in star_term vis [] None w -> over_ctx (total entry_size vis) (val_source w) -> value_at P (val_total w)
+    Forall (over_ctx (total entry_size vis)) (fst (base_type C)) -> cov vis [] None (snd (base_type C)) -> natural P C []
+| natural_values W W' fs fs' : value_at P W fs -> value_at P W' fs' -> natural P (eqT star W W') (fs ++ fs')
+with value_at (P : sg) : tm -> list fibration -> Prop :=
+| value_itself w : let vis := dummies (sg_mor P) ++ entries P in star_term vis [] None w -> over_ctx (total entry_size vis) (val_source w) -> value_at P (val_total w) (value_families w)
 | value_after w S_ f : let vis := dummies (sg_mor P) ++ entries P in star_term vis [] None w -> over_ctx (total entry_size vis) S_ ->
-    value_at P (pull (val_total w) S_ (val_source w) (val_map w) f).
+    value_at P (pull (val_total w) S_ (val_source w) (val_map w) f) (value_families w).

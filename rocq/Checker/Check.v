@@ -8,6 +8,7 @@ Definition opt {A} (o : option A) : bool := match o with Some _ => true | None =
 Definition over_b (k : nat) (t : tm) : bool := over_last k t.
 Definition full_entry_b (e : entry) : bool := match e with el _ _ n => n =? 8 | over_value _ _ n => n =? 4 | over_cell _ _ _ n => n =? 2
   | star_cell k _ _ _ bs n => n =? match k, bs with Eq, [] => 4 | _, _ => 2 end | _ => true end.
+Definition cut_entry_b (e : entry) : bool := match e with over_value _ _ 1 | over_cell _ _ _ 1 | star_cell _ _ _ _ _ 1 => true | _ => full_entry_b e end.
 Definition closed_b (es : list entry) : bool := match es with
   | field A _ :: es => negb (opt (proj_of es (target_of A))) && negb (opt (el_of es (target_of A)))
   | over _ :: field A _ :: es => negb (opt (el_of es (target_of A))) | _ => true end.
@@ -37,6 +38,67 @@ Definition value_of_total (hid : list entry) (t : tm) : option value := match t 
           option_map (fun p => pulled S_ f (var (fst p)) (snd p)) (find (fun p => eqtm t (pull E S_ (var (fst p)) (fam_map (snd p)) f)) (els hid))
       | carrier :: field (maps _ B) _ :: _ | carrier :: proj B :: _ => option_map (fun Z => structure Z P) (core_arg (unwk 1 B)) | _ => None end
   | _ => None end.
+(* N ↓ X and X ↓ N over ⋆: the arguments flip, N, F, x, M, G, r of [star_comma_sg], for the carrier X = var i *)
+Definition star_comma_args (P : sg) (X : tm) : option (bool * tm * family * option tm * tm * family) := match entries P with
+  | [star_cell To F G r [] 2; field _ _; field _ _; carrier] =>
+      let un := tr_fam (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - 3) in
+      let try flip F G := match F, G with
+        | pulled _ (var 1) N F, pulled _ x M G =>
+            let x' := match x with coh _ _ (g :: _) => Some (unwk 3 g) | _ => None end in
+            let N := unwk 3 N in let M := unwk 3 M in let F := un F in let G := un G in
+            if eqsg P (star_comma_sg flip N X F x' M G r) then Some (flip, N, F, x', M, G) else None
+        | _, _ => None end in
+      match try false F G with Some a => Some a | None => try true G F end
+  | _ => None end.
+
+(* signatures over Core(Z): the projection of a source, and [sliced] *)
+Definition fixed_in_b (vis hid : list entry) (t : tm) : bool := over_last (total entry_size (vis ++ hid)) t.
+Definition over_core_b (Z : tm) (es : list entry) : bool := match rev es with
+  | carrier :: field A _ :: _ => eqty A (maps [var 0] (wk 1 (core Z))) | carrier :: proj B :: _ => eqtm B (wk 1 (core Z)) | _ => false end.
+Fixpoint lies_b (n : nat) (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : option tm := match n with 0 => None | S n =>
+  let C := core_at vis Z in let k := total entry_size vis in
+  if eqtm S_ C then Some (id_ob C) else
+  let value := if over_last k S_ then match value_of_total hid (unwk k S_) with
+    | Some w => if eqtm (val_source w) (core Z) && eqtm S_ (wk k (val_total w)) then Some (wk k (val_map w)) else None | None => None end else None in
+  match value with Some q => Some q | None => match S_ with
+  | var 0 => None
+  | var (S i) => if is_carrier vis (S i) then match nth_error (sg_ctx vis) i with
+        | Some A => if eqty (wk_ty (S i) A) (maps [S_] C) then Some (var i) else None | None => None end
+      else match find (fun p => eqtm (fam_total (snd p)) S_) (els vis) with
+        | Some (i, F) => option_map (thenm S_ (var i) C (fam_map F)) (lies_b n hid Z vis (var i)) | None => None end
+  | gen P 0 =>
+      let leg X := option_map (thenm S_ X C (gen P 2)) (lies_b n hid Z vis X) in
+      let comma := match comma_args P with
+        | Some (flip, g, N, X, Q, a, x) => if eqsg P (comma_ob_sg flip g N X Q a x) &&
+             (forallb (fixed_in_b vis hid) [N; Q; a] || (eqtm Q C && match lies_b n hid Z vis X, lies_b n hid Z vis N with Some q, Some q' => eqtm x q && eqtm a q' | _, _ => false end))
+             then leg X else None | None => None end in
+      let star := match entries P with
+        | [star_cell _ _ _ _ _ _; field (maps _ X) _; _; _] => let X := unwk 2 X in match star_comma_args P X with
+            | Some (_, N, _, _, _, _) => if fixed_in_b vis hid N then leg X else None | None => None end
+        | _ => None end in
+      match comma, star with Some q, _ | None, Some q => Some q | None, None =>
+        if over_core_b (wk k Z) (entries P) && sliced_b n hid Z vis (entries P) then Some (gen P 1) else None end
+  | _ => None end end end
+with sliced_b (n : nat) (hid : list entry) (Z : tm) (vis es : list entry) : bool := match n with 0 => false | S n =>
+  let rec := sliced_b n hid Z vis in let lies es := lies_b n hid Z (es ++ vis) in let C es := core_at (es ++ vis) Z in
+  let source A := match fst (base_type A) with [S_] => Some S_ | _ => None end in let target A := snd (base_type A) in
+  let right A C q' q w := match A with maps _ _ => eqtm w (wk 1 q) | _ => match w with
+    | coh _ _ (o :: _ :: w' :: _) => eqtm w (based (hom_of (followed A C q')) w' (wk 1 q) o) | _ => false end end in
+  match es with
+  | [] => true
+  | el _ _ _ :: es | over_value _ _ _ :: es | over_cell _ _ _ _ :: es => rec es
+  | star_cell _ F _ _ _ _ :: es => opt (lies es (val_source F)) && rec es
+  | over w :: field A _ :: es => match source A, target A with
+      | Some S_, var i => is_carrier es i && match lies es S_, lies es (target A) with Some q, Some q' => right A (C es) q' q w | _, _ => false end | _, _ => false end && rec es
+  | proj B :: carrier :: es => eqtm B (C (carrier :: es)) && rec es
+  | field A _ :: es =>
+      match es with carrier :: es => eqty A (maps [var 0] (C (carrier :: es))) && rec es | _ => false end
+      || match source A with Some S_ => fixed_in_b (es ++ vis) hid (target A) && opt (lies es S_) | None => false end && rec es
+      || match es, A with
+         | field A' _ :: es, cell Eq _ _ _ w => match source A' with None => false | Some S_ => match lies es S_, lies es (target A') with
+             | Some q, Some q' => (let c := followed A' (C es) q' in eqty A (eqT (ty_of (hom_of c)) (term c) w)) && right A' (C es) q' q w && rec es | _, _ => false end end
+         | _, _ => false end
+  | _ => false end end.
 Fixpoint cov_b (n : nat) (vis hid : list entry) (bz : option tm) (t : tm) : bool := match n with 0 => false | S n =>
   fixed_b n vis hid bz t || match t with var i => opt (comp_index vis i)
   | gen P i => (i <? sg_size P) && is_carrier (entries P) (sg_size P - 1 - i) && placed_b n (match dir_of P with First => FirstOnly | Last => LastOnly end) vis hid bz P | _ => false end end
@@ -75,27 +137,21 @@ with from_b (n : nat) (vis hid : list entry) (bz : option tm) (es : list entry) 
       | Some (flip, g, N, var i, Q, a, x) => eqtm t (gen (comma_ob_sg flip g N (var i) Q a x) 0) && is_carrier es i && (g <=? 1) && fixed_b n (es ++ vis) hid bz N && fixed_b n (es ++ vis) hid bz Q &&
           (over_last (total entry_size (es ++ vis ++ hid)) a || match bz with None => false | _ => let k := total entry_size (es ++ vis) in
              match value_of_total hid (unwk k N) with Some w => term_b n [] hid bz w && eqtm N (wk k (val_total w)) && eqtm Q (wk k (val_source w)) && eqtm a (wk k (val_map w)) | None => false end end)
-      | _ => match entries P with
-        | [star_cell To F G r [] 2; field _ _; field _ _; carrier] =>
-            let try flip F G := match F, G with
-              | pulled _ (var 1) N F, pulled X x M G => let k := 3 in let un := tr_fam (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - 3) in
-                  let x' := match x with coh _ _ (g :: _) => Some (unwk 3 g) | _ => None end in
-                  let N := unwk 3 N in let M := unwk 3 M in let F := un F in let G := un G in
-                  match es with _ => existsb (fun i => is_carrier es i && eqtm t (gen (star_comma_sg flip N (var i) F x' M G r) 0) && fixed_b n (es ++ vis) hid bz N && family_b n (es ++ vis) hid bz N F &&
-                    family_b n (es ++ vis) hid bz M G && match x' with None => eqtm M (var i) | _ => true end) (seq 0 (total entry_size es)) end
-              | _, _ => false end in try false F G || try true G F
-        | _ => false end end
+      | _ => existsb (fun i => is_carrier es i && match star_comma_args P (var i) with
+          | Some (_, N, F, x, M, G) => fixed_b n (es ++ vis) hid bz N && family_b n (es ++ vis) hid bz N F && family_b n (es ++ vis) hid bz M G && match x with None => eqtm M (var i) | _ => true end
+          | None => false end) (seq 0 (total entry_size es)) end
   | _ => false end end
 with term_b (n : nat) (vis hid : list entry) (bz : option tm) (w : value) : bool := match n with 0 => false | S n => match w with
   | pulled _ _ N F | itself N F => family_b n vis hid bz N F
   | structure Z P => (cov_b n vis hid bz Z || match bz with Some Z0 => eqtm Z (wk (total entry_size vis) Z0) | None => false end) && placed_b n (match dir_of P with First => FirstOnly | Last => LastOnly end) [] (vis ++ hid) (Some Z) P &&
-      match rev (entries P) with carrier :: field A _ :: _ => eqty A (maps [var 0] (wk 1 (core Z))) | carrier :: proj B :: _ => eqtm B (wk 1 (core Z)) | _ => false end end end
+      over_core_b Z (entries P) && sliced_b n (vis ++ hid) Z [] (entries P) end end
 with family_b (n : nat) (vis hid : list entry) (bz : option tm) (N : tm) (F : family) : bool := match n with 0 => false | S n =>
   let all := vis ++ hid in let k := total entry_size all in match F with
-  | Fam _ _ G => (over_last k N && forallb (over_last k) G) || match N with var i => match el_of all i with Some F' => eqfam F F' | None => false end | _ => false end
+  | Fam _ _ G => (over_last k N && forallb (over_last k) G && (length G =? fib_size)) || match N with var i => match el_of all i with Some F' => eqfam F F' | None => false end | _ => false end
   | Val w => match bz with None => false | _ => let j := total entry_size vis in let w' := tr_value (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - j) w in
       eqvalue w (wkv j w') && eqtm N (val_source w) && term_b n [] hid bz w' end end end.
 Definition dir_mode (P : sg) := match dir_of P with First => FirstOnly | Last => LastOnly end.
+(* it finds only the families El of carriers in C, and these are well typed since they are variables *)
 Definition natural_b (n : nat) (P : sg) (C : ty) : bool :=
   let vis := dummies (sg_mor P) ++ entries P in let k := total entry_size vis in
   match C with
@@ -109,15 +165,16 @@ Definition natural_b (n : nat) (P : sg) (C : ty) : bool :=
             | _ => false end | _ => false end end in at_ W && at_ W'
   | _ => of_maps_b C && forallb (over_last k) (fst (base_type C)) && cov_b n vis [] None (snd (base_type C)) end.
 Definition depth := 60.
+Definition natural_ok := natural_b depth.
 Fixpoint directed_b (A : ty) : bool := match A with cell k _ A _ _ => eqk k To && directed_b A | _ => true end.
 Definition side_b (s : side_condition) : bool := match s with
   | s_gap k g A => (eqk k Eq || directed_b A) && match A with star => eqk k Eq && (g =? 0) | maps Xs _ => g <=? length Xs | cell _ g' _ _ _ => g =? g' end
   | s_coherent Θ A => coherent_b depth Θ A | s_cells A => match A with star => false | _ => true end | s_maps A => of_maps_b A
   | s_signature P => placed_b depth (dir_mode P) [] [] None P
-  | s_any P => entries_b depth AnySignature [] [] None (entries P) | s_natural P C => natural_b depth P C end.
+  | s_any P => entries_b depth AnySignature [] [] None (entries P) && match entries P with [] => true | e :: es => cut_entry_b e && forallb full_entry_b es end end.
 
 (* What went wrong: the first judgment that fails, with the type that the table gives *)
-Inductive result_ := fine | no_rule (J : judgment) | other_type (t : tm) (found wanted : ty) | side_fails (s : side_condition) | out_of_fuel.
+Inductive result_ := fine | no_rule (J : judgment) | other_type (t : tm) (found wanted : ty) | side_fails (J : judgment) | out_of_fuel.
 Definition ctx_eqb := leqb eqty.
 Section Run.
 Context (Σ : list opaque).
@@ -131,7 +188,8 @@ Fixpoint run (n : nat) (known : list ty) (J : judgment) : result_ := match n wit
   | j_tm Γ t A => match rule_tm Σ Γ t with None => no_rule J
       | Some (ps, B) => if eqty A B then all_fine (fun J => match J with
           | j_ty Δ _ => match run n known (j_ctx Δ) with fine => run n Δ J | r => r end | _ => run n known J end) ps else other_type t B A end
-  | j_side s => if side_b s then fine else side_fails s end end.
+  | j_side s => if side_b s then fine else side_fails J
+  | j_natural _ P C => if natural_ok P C then fine else side_fails J end end.
 Definition check (Γ : list ty) (t : tm) (A : ty) : result_ := match run 400 [] (j_ctx Γ) with fine => run 400 Γ (j_tm Γ t A) | r => r end.
 Definition infer (Γ : list ty) (t : tm) : option ty := option_map snd (rule_tm Σ Γ t).
 Definition check_ (Γ : list ty) (t : tm) : result_ := match infer Γ t with Some A => check Γ t A | None => no_rule (j_tm Γ t star) end.

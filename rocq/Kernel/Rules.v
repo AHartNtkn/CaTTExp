@@ -13,9 +13,9 @@ Inductive side_condition :=
 | s_cells (A : ty)                               (* a type of cells: any type but ⋆ *)
 | s_maps (A : ty)                                (* a type of multimaps, or of cells between multimaps *)
 | s_signature (P : sg)                           (* Δ is first or last *)
-| s_any (P : sg)                                 (* Δ is a signature *)
-| s_natural (P : sg) (C : ty).                   (* the condition on C at (mor) *)
-Inductive judgment := j_ctx (Γ : list ty) | j_ty (Γ : list ty) (A : ty) | j_tm (Γ : list ty) (t : tm) (A : ty) | j_side (s : side_condition).
+| s_any (P : sg).                                (* Δ is a signature *)
+Inductive judgment := j_ctx (Γ : list ty) | j_ty (Γ : list ty) (A : ty) | j_tm (Γ : list ty) (t : tm) (A : ty) | j_side (s : side_condition)
+| j_natural (Γ : list ty) (P : sg) (C : ty).     (* the condition on C at (mor), over Γ, τ, h *)
 
 Fixpoint directed (A : ty) : Prop := match A with cell k _ A _ _ => k = To /\ directed A | _ => True end.
 Definition side_holds (s : side_condition) : Prop := match s with
@@ -23,11 +23,18 @@ Definition side_holds (s : side_condition) : Prop := match s with
       | star => k = Eq /\ g = 0 | maps Xs _ => g <= length Xs | cell _ g' _ _ _ => g = g' end
   | s_coherent Θ A => coherent Θ A
   | s_cells A => A <> star | s_maps A => of_maps A
-  | s_signature P => first_or_last P | s_any P => any_signature P | s_natural P C => natural P C end.
+  | s_signature P => first_or_last P | s_any P => any_signature P end.
 
 (* Γ ⊢ σ : Δ. The arity Δ is given over Γ, so its entry i is a type over Γ and the earlier entries *)
 Fixpoint subst_ok (Γ : list ty) (s : list tm) (Δ : list ty) : option (list judgment) := match s, Δ with
   | [], [] => Some [j_ctx Γ] | t :: s, A :: Δ => option_map (cons (j_tm Γ t (A[^ s]))) (subst_ok Γ s Δ) | _, _ => None end.
+
+(* Γ ⊢ Δ: the entries are well typed, and the families in them are fibrations *)
+Definition families_ok (Γ : list ty) (fs : list fibration) : list judgment := flat_map (fun f =>
+  map (fun i => j_tm Γ (part_of (data f) i) (fib_ty_at (variance f) (its_side f) (base f) (data f) i)) (seq 0 fib_size)) fs.
+Fixpoint entry_premises (Γ : list ty) (es : list entry) : list judgment := match es with [] => []
+  | e :: es => families_ok (sg_ctx es ++ Γ) (entry_families e) ++ entry_premises Γ es end.
+Definition sg_ok (Γ : list ty) (P : sg) : list judgment := j_ctx (sg_ctx (entries P) ++ Γ) :: entry_premises Γ (entries P).
 
 (* ** (arrow): the type of the part i of (c, κ₀, κ₁, κᵢ), where c is the cell with one more input I (§6) *)
 Definition arr_hom (Xs Ys : list tm) (A : tm) (bs : list (tm * tm)) : hom :=
@@ -45,28 +52,28 @@ Definition res_part (lf : bool) (A C : tm) (Ws : list tm) (t : tm) (i : nat) (f 
 (* ** Γ ⊢ E ▷ δ (§§4, 6): the premises, the entries of E and its point δ, the last entry first *)
 Definition wkp (n : nat) := map (fun b : tm * tm => (wk n (fst b), wk n (snd b))).
 Definition wks (n : nat) := map (wk n).
-Record contraction := Contraction { premises : list judgment; telescope : list ty; point_ : list tm; condition : ty -> side_condition }.
+Record contraction := Contraction { premises : list judgment; telescope : list ty; point_ : list tm; condition : ty -> judgment }.
 Definition contracts_to (Γ : list ty) (E : tel) : option contraction := match E with
   | ePt lf g A u =>                            (* (≡) *)
       let c := if lf then cell Eq g (wk_ty 1 A) (wk 1 u) (var 0) else cell Eq g (wk_ty 1 A) (var 0) (wk 1 u) in
-      Some (Contraction [j_ty Γ A; j_tm Γ u A; j_side (s_gap Eq g A)] [c; A] [refl (match faces (view A) with [] => set_gap g (view A) | _ => view A end) u; u] s_cells)
+      Some (Contraction [j_ty Γ A; j_tm Γ u A; j_side (s_gap Eq g A)] [c; A] [refl (match faces (view A) with [] => set_gap g (view A) | _ => view A end) u; u] (fun C => j_side (s_cells C)))
   | eLift P s =>                                 (* (lift): h : υ → σ for a first signature and h : σ → υ for a last one *)
       let u := gens P in let '(σ, τ) := match dir_of P with First => (u, s) | Last => (s, u) end in
-      option_map (fun ps => Contraction (j_side (s_signature P) :: j_ctx (sg_ctx (entries P) ++ Γ) :: ps)
-        (mor_ctx P σ τ (one_mor (dir_of P) (entries P) σ)) (lifts P s (sg_mor P)) s_maps) (subst_ok Γ s (sg_ctx (entries P)))
+      option_map (fun ps => Contraction (j_side (s_signature P) :: sg_ok Γ P ++ ps)
+        (mor_ctx P σ τ (one_mor (dir_of P) (entries P) σ)) (lifts P s (sg_mor P)) (fun C => j_side (s_maps C))) (subst_ok Γ s (sg_ctx (entries P)))
   | eMor P s =>                                  (* (mor): (B, τ, h : σ → τ) *)
       let n := sg_size P in let ones := one_mor (dir_of P) (entries P) s in
-      option_map (fun ps => Contraction (j_side (s_any P) :: j_ctx (sg_ctx (entries P) ++ Γ) :: ps)
-        (mor_ctx (wk_sg n P) (wks n s) (vs 0 n) (wks n ones) ++ sg_ctx (entries P)) (ones ++ s) (s_natural P)) (subst_ok Γ s (sg_ctx (entries P)))
+      let E := mor_ctx (wk_sg n P) (wks n s) (vs 0 n) (wks n ones) ++ sg_ctx (entries P) in
+      option_map (fun ps => Contraction (j_side (s_any P) :: sg_ok Γ P ++ ps) E (ones ++ s) (j_natural (E ++ Γ) P)) (subst_ok Γ s (sg_ctx (entries P)))
   | eArr Xs Ys A bs p q r =>
       let part i := arr_part (wks i Xs) (wks i Ys) (wk i A) (wkp i bs) (wk i p) (wk i q) (wk i r) i (var (i - 1)) (var (i - 2)) (var (i - 3)) in
       let H := arr_hom Xs Ys A bs in let n := length Xs in
       Some (Contraction [j_ty Γ (ty_of H); j_tm Γ p (ty_of (arr_end n H false)); j_tm Γ q (ty_of (arr_end n H true)); j_tm Γ r (ty_of (tens (the_I n) H p q))]
-        (map part [3; 2; 1; 0]) (map (arr Xs Ys A bs p q r) [3; 2; 1; 0]) s_maps)
+        (map part [3; 2; 1; 0]) (map (arr Xs Ys A bs p q r) [3; 2; 1; 0]) (fun C => j_side (s_maps C)))
   | eRes lf A C Ws t =>
       let T := maps (if lf then A :: Ws else Ws ++ [A]) C in
       Some (Contraction [j_ty Γ T; j_tm Γ t T] [res_part lf (wk 1 A) (wk 1 C) (wks 1 Ws) (wk 1 t) 1 (var 0); maps Ws (resid lf A C)]
-        [res lf A C Ws t 1; res lf A C Ws t 0] s_maps) end.
+        [res lf A C Ws t 1; res lf A C Ws t 0] (fun C => j_side (s_maps C))) end.
 
 (* ** The rules for terms: the premises and the type *)
 Section Table.
@@ -79,9 +86,9 @@ Definition rule_tm (Γ : list ty) (t : tm) : option (list judgment * ty) := matc
       let k := length Θ in option_map (fun ps => (j_ctx Θ :: j_ty Θ A :: j_side (s_coherent Θ A) :: ps, A[^ s])) (subst_ok Γ s Θ)
   | op h s => match symbol h with None => None | Some (Δ, A) => option_map (fun ps => (ps, A[^ s])) (subst_ok Γ s Δ) end
   | con E C p e => match contracts_to Γ E with None => None | Some K =>
-      option_map (fun ps => (premises K ++ j_ty (telescope K ++ Γ) C :: j_side (condition K C) :: j_tm Γ p (C[^ point_ K]) :: ps, C[^ e])) (subst_ok Γ e (telescope K)) end
+      option_map (fun ps => (premises K ++ j_ty (telescope K ++ Γ) C :: condition K C :: j_tm Γ p (C[^ point_ K]) :: ps, C[^ e])) (subst_ok Γ e (telescope K)) end
   | conb E C p => match contracts_to Γ E with None => None | Some K =>
-      Some (premises K ++ [j_ty (telescope K ++ Γ) C; j_side (condition K C); j_tm Γ p (C[^ point_ K])], eqT (C[^ point_ K]) (con E C p (point_ K)) p) end
+      Some (premises K ++ [j_ty (telescope K ++ Γ) C; condition K C; j_tm Γ p (C[^ point_ K])], eqT (C[^ point_ K]) (con E C p (point_ K)) p) end
   | inv b g A x y t s s' l r =>                  (* (eqv), between objects, multimaps and cells *)
       let H := match faces (view A) with [] => set_gap g (view A) | _ => view A end in let e := inv false g A x y t s s' l r in
       match A with
@@ -94,10 +101,10 @@ Definition rule_tm (Γ : list ty) (t : tm) : option (list judgment * ty) := matc
                     j_tm Γ r (eq_ (with_face H To x x) (term (seqc (c x y t) (c y x s'))) (idt H x))],
                    if b then eq_ (with_face H To x y) (arrow_of H x y e) t else cell Eq g A x y) end
   | gen P i => if i <? sg_size P then                                                                   (* (form) *)
-      Some ([j_side (s_signature P); j_ctx (sg_ctx (entries P) ++ Γ)], (nth (sg_size P - 1 - i) (sg_ctx (entries P)) star)[^ map (gen P) (rev (seq 0 i))]) else None
+      Some (j_side (s_signature P) :: sg_ok Γ P, (nth (sg_size P - 1 - i) (sg_ctx (entries P)) star)[^ map (gen P) (rev (seq 0 i))]) else None
   | lft P s i => if i <? sg_mor P then                                                                  (* (lift) *)
       let u := gens P in let '(σ, τ) := match dir_of P with First => (u, s) | Last => (s, u) end in
-      option_map (fun ps => (j_side (s_signature P) :: j_ctx (sg_ctx (entries P) ++ Γ) :: ps,
+      option_map (fun ps => (j_side (s_signature P) :: sg_ok Γ P ++ ps,
         mor_ty (dir_of P) (entries P) i σ τ (lifts P s i) (one_mor (dir_of P) (entries P) σ))) (subst_ok Γ s (sg_ctx (entries P))) else None
   | arr Xs Ys A bs p q r i => if i <? 4 then
       let H := arr_hom Xs Ys A bs in let n := length Xs in let a := arr Xs Ys A bs p q r in
@@ -112,7 +119,8 @@ Inductive rule : judgment -> list judgment -> Prop :=
 | r_maps Γ Xs Z : rule (j_ty Γ (maps Xs Z)) (j_ctx Γ :: map (fun X => j_tm Γ X star) (Z :: Xs))
 | r_cell Γ k g A t u : rule (j_ty Γ (cell k g A t u)) [j_ty Γ A; j_tm Γ t A; j_tm Γ u A; j_side (s_gap k g A)]     (* (→) and ≡ *)
 | r_tm Γ t A ps : rule_tm Γ t = Some (ps, A) -> rule (j_tm Γ t A) ps
-| r_side s : side_holds s -> rule (j_side s) [].
+| r_side s : side_holds s -> rule (j_side s) []
+| r_natural Γ P C fs : natural P C fs -> rule (j_natural Γ P C) (families_ok Γ fs).
 Inductive derivable : judgment -> Prop := derive J ps : rule J ps -> Forall derivable ps -> derivable J.
 End Table.
 

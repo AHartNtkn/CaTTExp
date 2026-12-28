@@ -42,12 +42,14 @@ Definition misses (y : nat) (u : tm) : Prop := exists u', ren (skip y) u' = u.
 Definition without (c y : nat) (R : list nat) : list nat := filter (fun x => negb ((x =? c) || (x =? y))) R.
 Record state := State { kappa : nat -> tm; rest : list nat }.
 Definition now (D : list ty) (st : state) : look := fun x => sub_ty (kappa st) (tyat D x).
+(* refl(u) at c : l ≡ r of type B in the gap g *)
+Definition refl_at (g : nat) (B : ty) (u : tm) : tm := refl (match faces (view B) with [] => set_gap g (view B) | _ => view B end) u.
 Inductive step (D : list ty) : state -> state -> Prop :=
 | step_at st c y u g B l r : In c (rest st) -> In y (rest st) ->
     now D st c = cell Eq g B l r -> (l = u /\ r = var y) \/ (l = var y /\ r = u) -> misses y u ->
     (forall c', In c' (rest st) -> is_eq (now D st c') -> levels (now D st c') <= levels (now D st c)) ->
     (forall z, u = var z -> y < z) ->                                  (* of two variables the later one is removed *)
-    step D st (State (fun x => sub (fun n => if n =? y then u else if n =? c then refl (view B) u else var n) (kappa st x)) (without c y (rest st))).
+    step D st (State (fun x => sub (fun n => if n =? y then u else if n =? c then refl_at g B u else var n) (kappa st x)) (without c y (rest st))).
 Inductive steps (D : list ty) : state -> state -> Prop :=
 | steps_none st : steps D st st | steps_one st st' st'' : step D st st' -> steps D st' st'' -> steps D st st''.
 Definition contracts (D : list ty) (st : state) : Prop :=

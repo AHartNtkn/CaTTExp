@@ -46,8 +46,8 @@ with entry :=                                    (* §6. A declaration "d over w
 | carrier                                        (* X : ⋆ *)
 | proj (B : tm)                                  (* p : X → B, for the carrier X just before it: X over B *)
 | el (v : sign) (s : side) (n : nat)             (* El : Fib(X), for the carrier X just before it: X over ⋆^v, with families at
-                                                    the side s. It is one entry of eight parts (§7), so n = 8 in a signature.
-                                                    A smaller n occurs only inside the types of the components at El *)
+                                                    the side s. It is one entry of eight parts (§7), so n = 8 in every signature
+                                                    that a rule accepts. A smaller n occurs only while the components at El are computed *)
 | field (A : ty) (r : list (option nat))         (* an operation or a cell of type A. For each source of A, r records the
                                                     initial part of the signature over which it is typed, as a number of
                                                     entries, or None if it is over Γ *)

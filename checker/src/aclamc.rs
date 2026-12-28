@@ -100,7 +100,11 @@ impl Checker {
                     bf.push(None);
                 } else {
                     let (ix, iy, th) = arrows[j].ok_or("internal: Λ on cells, arrows")?;
-                    if std::env::var("KLAMC_W2").is_ok() {
+                    // W2 is not yet at a list apex: the β equations are
+                    // whiskerings at lst(W⃗) and the forward chain's are
+                    // apl at W⃗; the bridge between them is open
+                    let list_apex = matches!(self.st.tmd(w), Tm::MM(Mm::Lst, _));
+                    if std::env::var("KLAMC_W2").is_ok() && !list_apex {
                         let cx = crate::acbca::W2Ctx { b, sgt: sgt.clone(), l2, um, ws: ws.clone(), tl: tl.clone(), tb, g: j };
                         let bfw = self.abc_bf_w2(&cx, c, c2, m, &e, eps).map_err(|x| format!("[B_f (W2) {}] {}", j, x))?;
                         e.push(None);

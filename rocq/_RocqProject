@@ -477,3 +477,11 @@ Core/GrpdDatum.v
 Density/CounitUnique.v
 Core/KernelDual.v
 Core/KernelDualExamples.v
+WhiskerGray.v
+Core/StructuresSubst.v
+Core/StructuresPrefix.v
+Core/WhiskerTyped.v
+Core/MorphismTyped.v
+Core/RowsTyped.v
+Core/RowsTypedData.v
+Core/RowsTypedExamples.v

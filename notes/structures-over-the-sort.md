@@ -1,6 +1,6 @@
 # First structures over ⋆
 
-*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level. The rules are **attacked and hold** (`reviews/structures-over-the-sort-check-2026-12-27.md`, "Check kernel derivations and decidability"), and its points N-1 to N-6 are written in. Strength, existence and sizes are **read** (`reviews/structures-over-the-sort-strength-reading-2026-12-27.md`, called SR), with E-1 and E-2 written in. Canonicity is in `structures-over-the-sort-canonicity.md`, unread. Anthony asked for something that generalizes first and last structures, keeps the style of the kernel, and may be a bit more complicated. This is a proposal for it. Nothing is adopted. It continues `families-as-maps-to-the-sort.md`, and it would replace the rule of `universe-as-last-family.md`.*
+*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level. The rules are **attacked and hold** (`reviews/structures-over-the-sort-check-2026-12-27.md`, "Check kernel derivations and decidability"), and its points N-1 to N-6 are written in. Strength, existence and sizes are **read** (`reviews/structures-over-the-sort-strength-reading-2026-12-27.md`, called SR), with E-1 and E-2 written in. Soundness in open contexts and canonicity are in `structures-over-the-sort-canonicity.md`, **read** too. Anthony asked for something that generalizes first and last structures, keeps the style of the kernel, and may be a bit more complicated. This is a proposal for it. Nothing is adopted. It continues `families-as-maps-to-the-sort.md`, and it would replace the rule of `universe-as-last-family.md`.*
 
 ## 0. Outcome
 
@@ -27,17 +27,19 @@ d : S⃗ → X  over w           w : (S⃗ ▸ ⋆) a fixed family           sta
 r : u → v  over ω           ω : w_u → w_v                          stands for   r   and   the cell r ▹ El ≡ ω
 ```
 
-A carrier may lie over an object and over ⋆ at once. The general base is a finite list, of which each part may be missing:
+**A list as base, derived.** Two constructions need a carrier over more than ⋆:
 ```
 X : ⋆   over  (k : B;   W : ⋆;   v : W → D_k)                          B an object, D families over B
 ```
-(k : B) alone is the base of the sheet, and (W : ⋆) alone is the one above. A family of universes over B needs the first two parts (E-2). The third is needed for canonicity of instances under a binder (`structures-over-the-sort-canonicity.md` §5). It also gives universes of objects with a map to a fixed D. What (form) says about it (`reviews/structures-over-the-sort-two-bases-check-2026-12-27.md` §4, where it is found decidable, with unique types):
-- *Parts.* The parts that are present are displayed. v requires W. If k is missing, B is ⊤.
-- *Entries.* d : S⃗ → X is declared over (b, w, ν), with b : (S⃗ ▸ B), w a fixed family and ν : w → b ; D. It stands for d, o : d ; k ≡ b, o′ : d ; El ≡ w, and o″ : d ▹ v ≡ ν, moved along o and o′.
-- *Cells.* r : u → v′ is declared over (ω, ω′, ω″). Here ω″ is a cell of type ≡, the square of ν_u, ω′, ν_v′ and the transport of D along ω. For a carrier over the parts k and W only, ν and ω″ are absent.
-- El, v and the cells o′, o″ are the only parts of a first signature that end in ⋆ or in a family. A morphism preserves k, El and v by cells of type ≡.
+A family of universes over B needs k and W (E-2). Instances under a binder need v as well, for canonicity. An earlier version made this a rule. It is not needed (`reviews/structures-over-the-sort-canonicity-check-2026-12-27.md` §5):
+```
+P(T)  :=  ∀( W;  k : W → B,  a : W → T,  v : a ; El → k ; D )                          the triples
+T     :=  μ( T full in ⋆;   op_d : S⃗(P(T)) → T   over w_d,   for each entry d )        the values that occur
+X     :=  μ( X over P(T);   the entries of Δ,   d over (b_d, op_d, ν_d) )               an ordinary first structure
+```
+X is the first structure of Δ over the list, with El_X the family of its code in T. So the list is a *named derived former.* Its rules, with the cells that an entry stands for, are in `reviews/structures-over-the-sort-two-bases-check-2026-12-27.md` §4.
 
-*Why a base and not an entry.* As an entry, v would need a value at every point that the other entries make. That is the reason why the sheet has bases at all.
+*What this says about the base ⋆.* With B := ⊤ and D := ⊤ the same construction applies to every signature over ⋆. So the base ⋆ is needed as a primitive only for signatures that are full in ⋆. All others, such as Ty in §3, are ordinary first structures over such a T. In one sentence: *what is new is the first full part of ⋆ that is closed under given operations.*
 
 *The use for a family of universes* needs a lemma, which holds (T-1 in §3 of the same review): over a groupoid S, the fibre at s of a first structure over S and ⋆ is the first structure of the signature at s, if every source is a fibre product over S and every b is a projection.
 
@@ -175,7 +177,7 @@ So **a first structure over ⋆ is a first structure over an object V, and V dro
 
 ### Canonicity
 
-It is written in `structures-over-the-sort-canonicity.md`, relative to the inputs of S107, and it is unread. In the gluing, ⋆ is replaced by the object of triples (k, L, v): a syntactic code k, a small ω-category L, and a map L → El_k. The semantic part of U is the full part of the triples that the entries generate.
+It is written in `structures-over-the-sort-canonicity.md`, relative to the inputs of S107, and it is read (`reviews/structures-over-the-sort-canonicity-check-2026-12-27.md`). In the gluing, ⋆ is replaced by the object of triples (k, L, v): a syntactic code k, a small ω-category L, and a map L → El_k. The semantic part of U is the full part of the triples that the entries generate.
 
 ## 5. What it means for the assumptions
 
@@ -235,4 +237,4 @@ In both cases there is an assumption more and no new result. So (B ▸ ⋆) stay
 
 | | Owner |
 |---|---|
-| Reading of `structures-over-the-sort-canonicity.md` | "Check canonicity of the closure rule" |
+| A reading of the derivation of lists (`reviews/structures-over-the-sort-canonicity-check-2026-12-27.md` §5) | "Check kernel derivations and decidability" |

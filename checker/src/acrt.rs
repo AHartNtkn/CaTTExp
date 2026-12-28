@@ -1615,10 +1615,242 @@ impl Checker {
             }
             out
         };
+        let (hd, all, orig) = match self.genk_head(&all, ty, &vname) {
+            Ok(h) => (h, all.clone(), all.iter().map(|&v| (v, v)).collect::<HashMap<VarId, VarId>>()),
+            Err(e) => match self.gen_linearize(&all, ty, &vname) {
+                Some((all2, ty2, orig, names2)) => {
+                    let h = self.genk_head(&all2, ty2, &names2).map_err(|e2| format!("{} / named apart: {}", e, e2))?;
+                    (h, all2, orig)
+                }
+                None => return Err(e),
+            },
+        };
+        if let Some(k) = key { self.cone_heads.insert(format!("rt_genk_{}", k), hd); }
+        let args: Vec<TmId> = all.iter().map(|&v| { let o = orig[&v]; sub.get(&o).copied().unwrap_or_else(|| self.st.var(o)) }).collect();
+        let res = self.coh_at(hd, args)?;
+        let (_, l2, r2) = self.eq_ends(res)?;
+        if l2 != l || r2 != r { return Err("GEN: instance has the wrong ends".into()); }
+        Ok(res)
+    }
+
+    /// GEN's linearization ("copies named apart", `one-pasting-rule.md` §1,
+    /// in the elaborator): when an object X stands at two inputs of one
+    /// multimap entry, X and the entries over X alone (its points and the
+    /// cells between them) get one copy per occurrence, entry types are
+    /// re-inferred with the copies unified wherever typing forces it, and
+    /// each class becomes its own variable. Returns the new variables (in
+    /// context order), the statement, each new variable's original, and
+    /// names; None when nothing is to be named apart or the copies collapse.
+    /// The kernel checks the head over the new context as any other; the
+    /// instance sets every copy to its original.
+    fn gen_linearize(&mut self, all: &[VarId], ty: TyId, vname: &HashMap<VarId, String>) -> Option<(Vec<VarId>, TyId, HashMap<VarId, VarId>, HashMap<VarId, String>)> {
+        let dbg = std::env::var("KGEN_DEBUG").is_ok();
+        let star = self.st.star;
+        let nm = |ck: &Checker, v: VarId| vname.get(&v).cloned().unwrap_or_else(|| ck.st.vars[v as usize].name.clone());
+        // objects at two inputs of one multimap entry
+        let mut dset: Vec<VarId> = vec![];
+        for &v in all {
+            let mut t = self.st.vars[v as usize].ty;
+            loop {
+                if t == star { break; }
+                if let Some((ins, _)) = self.op_parts(t) {
+                    for (k, &x) in ins.iter().enumerate() {
+                        if let Tm::Var(xv) = self.st.tmd(x).clone() {
+                            if ins[..k].contains(&x) && all.contains(&xv) && self.st.vars[xv as usize].ty == star && !dset.contains(&xv) { dset.push(xv); }
+                        }
+                    }
+                    break;
+                }
+                match self.st.tyd(t).clone() {
+                    Ty::Arr(b, _, _) | Ty::Gap(_, b, _, _) | Ty::Eqv(b, _, _) => t = b,
+                    _ => break,
+                }
+            }
+        }
+        if dset.is_empty() { return None; }
+        // the entries over the copied objects alone
+        for &v in all {
+            if dset.contains(&v) { continue; }
+            let t = self.st.vars[v as usize].ty;
+            if t == star { continue; }
+            let mut ws = vec![];
+            self.st.vars_in_ty(t, &mut ws);
+            if !ws.is_empty() && ws.iter().all(|w| dset.contains(w)) { dset.push(v); }
+        }
+        let dorder: Vec<VarId> = all.iter().copied().filter(|v| dset.contains(v)).collect();
+        if dbg { eprintln!("GEN linearize: copying {:?}", dorder.iter().map(|&v| nm(self, v)).collect::<Vec<_>>()); }
+        self.lin = Some(crate::check::LinUf::default());
+        let r = self.gen_lin_inner(all, ty, &dorder, &nm);
+        self.lin = None;
+        match r {
+            Ok(x) => x,
+            Err(e) => { if dbg { eprintln!("GEN linearize: {}", e.chars().take(600).collect::<String>()); } None }
+        }
+    }
+
+    fn gen_lin_inner(&mut self, all: &[VarId], ty: TyId, dorder: &[VarId], nm: &dyn Fn(&Checker, VarId) -> String) -> R<Option<(Vec<VarId>, TyId, HashMap<VarId, VarId>, HashMap<VarId, String>)>> {
+        let star = self.st.star;
+        // (has a copied variable, has an entry that fixes the copies)
+        fn scan(ck: &Checker, t: TmId, d: &[VarId], memo: &mut HashMap<TmId, (bool, bool)>) -> (bool, bool) {
+            if let Some(&r) = memo.get(&t) { return r; }
+            let r = match ck.st.tmd(t).clone() {
+                Tm::Var(v) => (d.contains(&v), !d.contains(&v) && ck.st.vars[v as usize].ty != ck.st.star),
+                Tm::Coh(_, a) | Tm::MM(_, a) => a.iter().fold((false, false), |acc, &x| { let (p, q) = scan(ck, x, d, memo); (acc.0 || p, acc.1 || q) }),
+                _ => (false, true),
+            };
+            memo.insert(t, r);
+            r
+        }
+        struct Tg { newv: HashMap<VarId, TmId>, anch: HashMap<TmId, TmId>, sc: HashMap<TmId, (bool, bool)> }
+        fn tag_tm(ck: &mut Checker, t: TmId, d: &[VarId], g: &mut Tg) -> R<TmId> {
+            let (hd, an) = scan(ck, t, d, &mut g.sc);
+            match ck.st.tmd(t).clone() {
+                Tm::Var(v) => {
+                    if d.contains(&v) {
+                        let vt = ck.st.vars[v as usize].ty;
+                        let tt = tag_ty(ck, vt, d, g)?;
+                        let name = ck.st.vars[v as usize].name.clone();
+                        let c = ck.st.fresh_var(&name, tt, Marks::default());
+                        ck.lin.as_mut().unwrap().base.insert(c, v);
+                        Ok(ck.st.var(c))
+                    } else {
+                        Ok(g.newv.get(&v).copied().unwrap_or(t))
+                    }
+                }
+                Tm::Coh(h, a) => {
+                    if !hd && !an { return Ok(t); }
+                    if an { if let Some(&r) = g.anch.get(&t) { return Ok(r); } }
+                    let a2 = a.iter().map(|&x| tag_tm(ck, x, d, g)).collect::<R<Vec<_>>>()?;
+                    let r = ck.st.tm(Tm::Coh(h, a2));
+                    if an { g.anch.insert(t, r); }
+                    Ok(r)
+                }
+                Tm::MM(k, a) => {
+                    if !hd && !an { return Ok(t); }
+                    if an { if let Some(&r) = g.anch.get(&t) { return Ok(r); } }
+                    let a2 = a.iter().map(|&x| tag_tm(ck, x, d, g)).collect::<R<Vec<_>>>()?;
+                    let r = ck.st.tm(Tm::MM(k, a2));
+                    if an { g.anch.insert(t, r); }
+                    Ok(r)
+                }
+                _ => Err("GEN linearize: a term former it does not read".into()),
+            }
+        }
+        fn tag_ty(ck: &mut Checker, t: TyId, d: &[VarId], g: &mut Tg) -> R<TyId> {
+            Ok(match ck.st.tyd(t).clone() {
+                Ty::Star => t,
+                Ty::Arr(a, s, u) => { let a2 = tag_ty(ck, a, d, g)?; let s2 = tag_tm(ck, s, d, g)?; let u2 = tag_tm(ck, u, d, g)?; ck.st.arr(a2, s2, u2) }
+                Ty::Eqv(a, s, u) => { let a2 = tag_ty(ck, a, d, g)?; let s2 = tag_tm(ck, s, d, g)?; let u2 = tag_tm(ck, u, d, g)?; ck.st.ty(Ty::Eqv(a2, s2, u2)) }
+                Ty::Gap(k, a, s, u) => { let a2 = tag_ty(ck, a, d, g)?; let s2 = tag_tm(ck, s, d, g)?; let u2 = tag_tm(ck, u, d, g)?; ck.st.ty(Ty::Gap(k, a2, s2, u2)) }
+                Ty::Multi(ins, o) => { let i2 = ins.iter().map(|&x| tag_tm(ck, x, d, g)).collect::<R<Vec<_>>>()?; let o2 = tag_tm(ck, o, d, g)?; ck.st.multi(i2, o2) }
+            })
+        }
+        fn check_lin(ck: &mut Checker, t: TyId) -> R<()> {
+            match ck.st.tyd(t).clone() {
+                Ty::Star | Ty::Multi(..) => Ok(()),
+                Ty::Arr(a, s, u) | Ty::Eqv(a, s, u) | Ty::Gap(_, a, s, u) => {
+                    check_lin(ck, a)?;
+                    for x in [s, u] {
+                        let tx = ck.infer(x)?;
+                        let ok = ck.lin_unify_ty(tx, a);
+                        let m = format!("{} : {} vs {}", ck.pp(x), ck.pp_ty(tx), ck.pp_ty(a));
+                        ck.lin_watch("an entry type", m);
+                        if !ok { return Err(format!("{} has type {}, expected {}", ck.pp(x), ck.pp_ty(tx), ck.pp_ty(a))); }
+                    }
+                    Ok(())
+                }
+            }
+        }
+        let mut g = Tg { newv: HashMap::new(), anch: HashMap::new(), sc: HashMap::new() };
+        let mut mids: Vec<(VarId, VarId, TyId)> = vec![];
+        for &v in all {
+            if dorder.contains(&v) { continue; }
+            let t = self.st.vars[v as usize].ty;
+            if t == star { continue; }
+            let tt = tag_ty(self, t, dorder, &mut g)?;
+            let name = self.st.vars[v as usize].name.clone();
+            let nv = self.st.fresh_var(&name, tt, Marks::default());
+            g.newv.insert(v, self.st.var(nv));
+            mids.push((v, nv, tt));
+        }
+        let ty2 = tag_ty(self, ty, dorder, &mut g)?;
+        for &(_, _, tt) in &mids {
+            let mut t = tt;
+            loop {
+                if t == star { break; }
+                if let Some((ins, _)) = self.op_parts(t) {
+                    let vs: Vec<VarId> = ins.iter().filter_map(|&x| if let Tm::Var(v) = self.st.tmd(x).clone() { Some(v) } else { None }).filter(|v| self.lin.as_ref().unwrap().base.contains_key(v)).collect();
+                    for i in 0..vs.len() { for j in i + 1..vs.len() { let l = self.lin.as_ref().unwrap(); if l.base[&vs[i]] == l.base[&vs[j]] { self.lin.as_mut().unwrap().watch.push((vs[i], vs[j])); } } }
+                    break;
+                }
+                match self.st.tyd(t).clone() { Ty::Arr(b, _, _) | Ty::Gap(_, b, _, _) | Ty::Eqv(b, _, _) => t = b, _ => break }
+            }
+        }
+        for &(_, _, tt) in &mids { check_lin(self, tt)?; }
+        check_lin(self, ty2)?;
+        // the classes, base by base: a class's variable has its
+        // representative's type with the earlier classes put in
+        let lin = self.lin.clone().unwrap();
+        let mut tags: Vec<VarId> = lin.base.keys().copied().collect();
+        tags.sort();
+        let mut fin: HashMap<VarId, TmId> = HashMap::new();
+        let mut finals: HashMap<VarId, Vec<(VarId, TyId)>> = HashMap::new();
+        let mut orig: HashMap<VarId, VarId> = HashMap::new();
+        let mut names: HashMap<VarId, String> = HashMap::new();
+        let fmap = |ck: &mut Checker, fin: &HashMap<VarId, TmId>, t: TyId| -> TyId {
+            let lin = &lin;
+            let mut memo = HashMap::new();
+            ck.st.map_ty(t, 0, &mut |_, n, _| if let Tm::Var(v) = n { if lin.base.contains_key(v) { fin.get(&lin.find(*v)).copied() } else { fin.get(v).copied() } } else { None }, &mut memo)
+        };
+        for &d in dorder {
+            for &c in tags.iter().filter(|c| lin.base[c] == d) {
+                let r = lin.find(c);
+                if fin.contains_key(&r) { continue; }
+                let rt = self.st.vars[r as usize].ty;
+                let ft = fmap(self, &fin, rt);
+                let fs = finals.entry(d).or_default();
+                let fv = if let Some(&(fv, _)) = fs.iter().find(|x| x.1 == ft && ft != star) { fv } else {
+                    let k = fs.len();
+                    let name = format!("{}{}", nm(self, d), "′".repeat(k));
+                    let fv = self.st.fresh_var(&name, ft, Marks::default());
+                    finals.get_mut(&d).unwrap().push((fv, ft));
+                    orig.insert(fv, d);
+                    names.insert(fv, name);
+                    fv
+                };
+                let ft = self.st.var(fv);
+                fin.insert(r, ft);
+            }
+        }
+        if dorder.iter().all(|d| finals.get(d).map(|f| f.len() <= 1).unwrap_or(true)) { return Ok(None); }
+        let mut mfin: HashMap<VarId, VarId> = HashMap::new();
+        for &(v, nv, tt) in &mids {
+            let ft = fmap(self, &fin, tt);
+            let fv = self.st.fresh_var(&self.st.vars[v as usize].name.clone(), ft, Marks::default());
+            let fvt = self.st.var(fv);
+            fin.insert(nv, fvt);
+            mfin.insert(v, fv);
+            orig.insert(fv, v);
+            names.insert(fv, nm(self, v));
+        }
+        let ty3 = fmap(self, &fin, ty2);
+        let mut all2 = vec![];
+        for &v in all {
+            if dorder.contains(&v) { for &(fv, _) in finals.get(&v).map(|x| x.as_slice()).unwrap_or(&[]) { all2.push(fv); } }
+            else if let Some(&fv) = mfin.get(&v) { all2.push(fv); }
+            else { all2.push(v); orig.insert(v, v); names.insert(v, nm(self, v)); }
+        }
+        if std::env::var("KGEN_DEBUG").is_ok() { eprintln!("GEN linearize: named apart into {:?}", all2.iter().map(|v| names[v].clone()).collect::<Vec<_>>()); }
+        Ok(Some((all2, ty3, orig, names)))
+    }
+
+    /// GEN's head over the variables `all` (in context order) with the
+    /// statement `ty`, built once per context and type, and checked
+    fn genk_head(&mut self, all: &[VarId], ty: TyId, vname: &HashMap<VarId, String>) -> R<HeadId> {
         let map: HashMap<VarId, TmId> = all.iter().enumerate().map(|(i, &v)| (v, self.st.lvl(i as u32))).collect();
         let mut memo = HashMap::new();
         let mut es = vec![];
-        for &v in &all {
+        for &v in all {
             let vt = self.st.vars[v as usize].ty;
             let lt = self.st.subst_ty(vt, &map, &mut memo);
             es.push(Entry { ty: lt, marks: Marks::default() });
@@ -1629,17 +1861,18 @@ impl Checker {
         let hd = if let Some(&h) = self.cone_heads.get(&skey) { h } else {
             let h = self.mk_head(es, lty, &skey);
             let names: Vec<String> = all.iter().map(|&v| vname.get(&v).cloned().unwrap_or_else(|| self.st.vars[v as usize].name.clone())).collect();
-            self.check_head(h).map_err(|e| format!("GEN head over {:?}: {}", names, e))?;
+            if let Err(e) = self.check_head(h) {
+                if std::env::var("KGEN_CTX").is_ok() {
+                    for (k, &v) in all.iter().enumerate() { let t = self.st.vars[v as usize].ty; eprintln!("  GENCTX {} {} : {}", k, names[k], self.pp_ty(t).chars().take(400).collect::<String>()); }
+                    eprintln!("  GENCTX ⊢ {}", self.pp_ty(ty).chars().take(1500).collect::<String>());
+                }
+                return Err(format!("GEN head over {:?}: {}", names, e));
+            }
             self.head_entry_names.entry(h).or_default().push(names);
             self.cone_heads.insert(skey.clone(), h);
             h
         };
-        if let Some(k) = key { self.cone_heads.insert(format!("rt_genk_{}", k), hd); }
-        let args: Vec<TmId> = all.iter().map(|&v| sub.get(&v).copied().unwrap_or_else(|| self.st.var(v))).collect();
-        let res = self.coh_at(hd, args)?;
-        let (_, l2, r2) = self.eq_ends(res)?;
-        if l2 != l || r2 != r { return Err("GEN: instance has the wrong ends".into()); }
-        Ok(res)
+        Ok(hd)
     }
 
     /// R_Y : kf_A ≡ kf₀ ; (U⁻¹ ▹ p) from KF : kf_A ≡ ej⁻¹, CYM : kf₀ ≡ ek⁻¹ and

@@ -42,6 +42,7 @@ fail coh unused (A B C D : *) (f : (A, B |> C)) (k : (D, D |> B)) : mcomp(f; id(
 fail coh twoNodes (A B C : *) (f g : (A, B |> C)) : f -> g
 -- refused by the shape and head checks
 fail coh marked (A B C : *) (f : (A, B |> C))^inv : mcomp(f; id(A), id(B)) -> f
-fail coh withCell (A B C : *) (f g : (A, B |> C)) (a : f -> g) : mcomp(f; id(A), id(B)) -> f
+-- (coh!): an unused cell does not stop the unit coherence (its one cell is empty)
+coh withCell (A B C : *) (f g : (A, B |> C)) (a : f -> g) : mcomp(f; id(A), id(B)) -> f
 fail coh foreignHead (A C : *) : mcomp(evl(A, C); id(A), id(lres(A, C))) -> evl(A, C)
 fail coh dimOne (A B C : *) (f : (A, B |> C)) : (A, B |> C)

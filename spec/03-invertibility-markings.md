@@ -2,11 +2,11 @@
 
 The core makes every interchanger across objects directed (chapter 2). But limits, free objects and equivalences are stated with invertible cells, and so are pseudo transformations and groupoids. So beside the type t → u of arrows there is a type **t ≡ u** of invertible cells.
 
-There is one rule for it, and it is the coherence rule. In CaTT the context of a coherence is a pasting context. Here it may also contain invertible cells. A cell c : u ≡ y says that y is another name for u. So put u for y and an identity for c. If the coherence rule accepts what is left, it accepts the original.
+There are two rules that use such a cell. The first is the coherence rule. In CaTT the context of a coherence is a pasting context. Here it may also contain invertible cells. A cell c : u ≡ y says that y is another name for u. So put u for y and an identity for c. If the coherence rule accepts what is left, it accepts the original.
 - With no invertible cells in the context, this is CaTT's rule.
 - With nothing but invertible cells, it is Brunerie's rule for weak ω-groupoids.
 
-One more operation, (eqv), turns an arrow with an inverse into an invertible cell. Everything else is defined or derived.
+The second rule, (con), moves a cell of any type along one invertible cell. One more operation, (eqv), turns an arrow with an inverse into an invertible cell. Everything else is defined or derived.
 
 ## 3.1 Notation
 
@@ -21,7 +21,9 @@ t ≡ u is formed for t and u of the same type of cells, and for parallel maps, 
 
 ### Contraction
 
-Let c : u ≡ y or c : y ≡ u be an entry of a context Δ, where y is a variable that does not occur in u. **Contracting** c removes y and c, and puts u for y and refl_u for c in the later entries. A set C of such entries is contracted one after the other. If both ends of c are variables, the later one is removed, unless it is a member of C that is still to be contracted; then the other one is. The result is a context Γ₀ of the variables that are left, in the order of Δ, and a substitution κ : Γ₀ → Δ. If a variable that is left stands before a variable of u that its type now mentions, Γ₀ is not a context, and the entries of Δ have to be written in another order first.
+Let c : u ≡ y or c : y ≡ u be an entry of a context Θ, where y is a variable that does not occur in u. **Contracting** c removes y and c, and puts u for y and refl_u for c in the later entries. If both ends of c are variables, the later one is removed.
+
+**Θ ⊢ct Θ₀** says that Θ contracts in this way until no cell of type ≡ is left, and that the variables that remain, in some order, are the pasting context Θ₀. There is then a substitution κ : Θ₀ → Θ. It is a judgment on Θ, as ⊢ps is. Θ₀ is determined by Θ, because a pasting context has no symmetries. It is decided without search: contract any cell of the highest dimension, and repeat.
 
 *The order of the steps does not matter.* Contracting solves the equations u = y and c = refl_u, and κ is their most general solution.
 
@@ -29,23 +31,23 @@ Let c : u ≡ y or c : y ≡ u be an entry of a context Δ, where y is a variabl
 
 A loop c : x ≡ x cannot be contracted, since both ends are the same variable.
 
-**Θ ⊢ct Θ₀** says that Θ contracts until no cell of type ≡ is left, and that the rest, in some order, is the pasting context Θ₀. It is a judgment on Θ, as ⊢ps is. Θ₀ is determined by Θ, because a pasting context has no symmetries. It is decided without search: contract any cell of the highest dimension, and repeat.
-
 ### The rule
 
-The rule is (coh′), (coh-β) of sheet §4. It is built in two steps.
+The rules are (coh), (con) and (con-β) of sheet §4.
 
-**A pattern** is a context Θ with a type A₀ of cells over it such that Θ ⊢ct Θ₀ and A₀, after contraction, satisfies the side condition of chapter 2 over Θ₀. The types in Θ and A₀ are built from variables and from coherences over patterns. If A₀ is a type t ≡ u, the *coherence* case is required, since only that case gives invertible cells. Over a pattern there is a coherence coh_{Θ, A₀}[σ] : A₀[σ]. This is CaTT's rule with ⊢ct in place of ⊢ps, and it is called (coh).
+**(coh)** is CaTT's rule with ⊢ct in place of ⊢ps. Let Θ ⊢ct Θ₀, and let A be a type of cells over Θ. Θ and A are built from variables and coherences. If A, after contraction, satisfies the side condition of chapter 2 over Θ₀, there is a coherence coh_{Θ, A}[σ] : A[σ]. For a type t ≡ u the side condition says that both sides have the same value.
 
 *Example.* In the context above, f ; g ≡ f′ ; g is accepted. After contraction it is f ; g ≡ f ; g. So whiskering takes invertible cells to invertible cells.
 
-**The general case.** Moving a cell along c : a ≡ b needs more, because its type may contain any former, and a coherence type may not (chapter 1, §1.4). So the rule asks for a pattern only after contraction, up to a substitution: if Δ contracts along C to Γ₀ by κ, and A[κ] = A₀[ρ] for a pattern (Θ, A₀) and some ρ : Θ over Γ₀, there is a term of type A over Δ.
+**(con)** is for types that contain other formers, which the type of a coherence may not (chapter 1, §1.4). Let C be a type of cells that depends on a variable y and a cell c : u ≡ y. From p : C[u, refl_u] one gets con(p)[y, c] : C, for every y and c. In words: *to give a cell for everything joined to u, give it for u.* The same holds with c : y ≡ u.
 
-*Example.* Let L(y) be an object built from y by any formers, and c : x ≡ y. The type L(x) ≡ L(y) contracts to L(x) ≡ L(x). That is the pattern z ≡ z at z := L(x). So L(x) ≡ L(y) has a term.
+*Example.* Let L(y) be an object built from y by any formers, and c : x ≡ y. The type L(x) ≡ L(y) is L(x) ≡ L(x) at the point (x, refl). So p := refl gives a term of it.
 
-**Why C is written in the term.** To move a cell d : p ≡ q along c, one contracts c and not d. And there is no best choice of C. Over x, c₁ : x ≡ g ; 1 and c₂ : x ≡ 1 ; g only one of the two cells can be contracted, and each choice accepts a type that the other refuses.
+This is the first of three cases of one rule. The others are about morphisms of structures: a morphism to or from a first or last structure, and a morphism out of any structure (chapter 9, §9.3). In each there is a short context E with a point δ, such that E contracts to δ.
 
-**(coh-β)** says that the general term, at identities for the contracted cells, is joined to the pattern's term. *Why it is there.* Take a loop w : x ≡ x and a cell c : x ≡ y. The type x ≡ y has a term, by contracting c. It could be c or w · c, and without (coh-β) no rule would say which. Then a circle would have loops that are joined to no power of its generator.
+**(con-β)** says that at the point con(p) is joined to p. *Why it is there.* Take a loop w : x ≡ x and a cell c : x ≡ y. The type x ≡ y has a term, by contracting c. It could be c or w · c, and without (con-β) no rule would say which. Then a circle would have loops that are joined to no power of its generator.
+
+*Why there are two rules.* (coh) treats a whole diagram at once, so associativity is one coherence. With (con) alone it would be three inductions, one inside the other (`notes/one-contraction-rule.md` §7). (coh) alone does not reach types with other formers.
 
 ### Definitions
 ```
@@ -68,7 +70,7 @@ Inv(t)   :=  (c : a ≡ b,  d : |c| ≡ t)                                    fo
 - **Signatures** (chapter 9, §9.3) may have entries of type ≡ between parallel maps or cells. They have no entry S ≡ T between objects, since that would make any two objects equivalent.
 - **No infinite towers.** No rule concludes a cell of type ≡ from infinitely many cells. So the rules hold both in the coinductive and in the inductive (∞,ω)-categories.
 
-**Decision.** The term shows Δ, A, C, Θ, A₀ and ρ. The checker contracts, compares two expressions, and decides the side condition. It searches for nothing.
+**Decision.** For (coh), the checker contracts Θ and decides the side condition. For (con), the term shows C and p, and the checker compares the type of p with C[u, refl_u].
 
 **What is refused.**
 
@@ -95,7 +97,7 @@ Constructed objects get their data from library terms, one for each former: limi
 
 ## 3.3 What is derived
 
-**From the coherence rule.** Each line is one coherence.
+**From (coh).** Each line is one coherence.
 
 | Statement | Context | After contraction | Name |
 |---|---|---|---|
@@ -114,9 +116,9 @@ So a composite of invertible cells is invertible, and a Gray cell with an invert
 
 > **Proposition 3.3.1.** Let Γ, y : B, c : a ≡_B y ⊢ A be a type of cells, with any formers in it, and d : A[a, refl_a]. There are terms ind(A; d) : A over Γ, y, c, and comp(A; d) : ind(A; d)[a, refl_a] ≡ d.
 
-*Proof.* Contract c in the context (Γ, d, y, c). A becomes A[a, refl_a], which is the type of d. A generic cell with its boundary is a pattern, so the general rule applies, with ρ sending the generic cell to d. By (coh-β), ind(A; d)[a, refl_a] is joined to the coherence "x has the type of x" at d, and one more coherence joins that to d. ∎
+*Proof.* These are con(d) and (con-β). ∎
 
-So whatever holds of a holds of b when a ≡ b, and induction needs no rule. The case where A is a list of types, or where later variables depend on y and c, follows by using the proposition for one entry after another. Moving a term along invertible cells between all its parameters is the case used most, and later chapters call it **(CYL-ind)**.
+So whatever holds of a holds of b when a ≡ b, and induction is a case of (con). The case where A is a list of types, or where later variables depend on y and c, follows by using the proposition for one entry after another. If later entries Φ depend on y and c, first move them back to the point. Moving a term along invertible cells between all its parameters is the case used most, and later chapters call it **(CYL-ind)**.
 
 **From (eqv).**
 - Inv(t) has an element iff t has an inverse on each side. The left and the right inverse are joined.
@@ -181,7 +183,7 @@ This needs no data: it is a coherence of the coherence case (chapter 2, §2.3 (c
 The alternatives are compared in `notes/kernel-without-marks.md` §5.
 - *A judgment "t is invertible".* It needs a list of closure rules that grows with every former. It cannot be decidable, sound, and closed under giving an inverse all at once.
 - *A free-standing invertible arrow, built from the other formers.* This is circular, because the universal properties of those formers are stated with invertible cells.
-- *A type ≡ with its own rules* for reflexivity, induction and each source of invertible cells. That is a longer list, and all of it follows from the coherence rule and (eqv).
+- *A type ≡ with its own rules* for reflexivity, induction and each source of invertible cells. That is a longer list, and all of it follows from (coh), (con) and (eqv).
 
 For statements that do not mention invertibility, these forms prove the same (`notes/kernel-without-marks-rules.md`, Theorem 5.1). One condition remains: a fibration structure that is assumed in a context has to be one on a variable map, and not on a composite term.
 

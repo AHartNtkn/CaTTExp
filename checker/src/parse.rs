@@ -143,10 +143,11 @@ pub enum Expr {
 #[derive(Clone, Debug)]
 pub enum Item {
     Import(String),
-    /// `via [c₁, …] p(ρ)`: notes/invertible-cells-by-coherence.md §2, a
-    /// type with other formers: the listed cells are contracted, and the
-    /// contracted type is the pattern p's type at ρ (with its (coh-β))
-    Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool, via: Option<(Vec<String>, Expr)>, disp: Option<(Vec<(String, String)>, Vec<String>)> },
+    Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool, disp: Option<(Vec<(String, String)>, Vec<String>)> },
+    /// `con J (Γ) (y : B) (c : u == y) : C := p` (or `c : y == u`): the
+    /// contraction rule (con) at (≡), spec/kernel-summary.md §4. J over
+    /// Γ, y, c has type C; J_beta over Γ is (con-β), J[Γ, u, refl u] ≡ p.
+    Con { name: String, ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool },
     Let { name: String, ctx: Vec<Binder>, ty: Option<Type>, body: Expr, line: usize },
     Check { ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool, label: Option<String> },
     /// `section S (assumptions)` … `end S` (spec Q3.3 option D)
@@ -223,8 +224,12 @@ impl Parser {
                 self.expect(":")?;
                 let ty = self.ty()?;
                 let disp = self.disp()?;
-                let via = self.via()?;
-                Ok(Item::Coh { name, ctx, ty, line, expect_fail: false, via, disp })
+                Ok(Item::Coh { name, ctx, ty, line, expect_fail: false, disp })
+            }
+            "con" => self.con(line, false),
+            "fail" if self.is_id("con") => {
+                self.pos += 1;
+                self.con(line, true)
             }
             "let" => {
                 let name = self.ident()?;
@@ -246,8 +251,7 @@ impl Parser {
                 self.expect(":")?;
                 let ty = self.ty()?;
                 let disp = self.disp()?;
-                let via = self.via()?;
-                Ok(Item::Coh { name, ctx, ty, line, expect_fail: true, via, disp })
+                Ok(Item::Coh { name, ctx, ty, line, expect_fail: true, disp })
             }
             "check" | "fail" => {
                 let label = if let Some(Tok::Str(s)) = self.peek().cloned() {
@@ -313,22 +317,14 @@ impl Parser {
         Ok(Some((steps, order)))
     }
 
-    fn via(&mut self) -> PR<Option<(Vec<String>, Expr)>> {
-        if !self.is_id("via") {
-            return Ok(None);
-        }
-        self.pos += 1;
-        self.expect("[")?;
-        let mut names = vec![];
-        while !self.is_sym("]") {
-            names.push(self.ident()?);
-            if self.is_sym(",") {
-                self.pos += 1;
-            }
-        }
-        self.expect("]")?;
-        let e = self.expr()?;
-        Ok(Some((names, e)))
+    fn con(&mut self, line: usize, expect_fail: bool) -> PR<Item> {
+        let name = self.ident()?;
+        let ctx = self.ctx()?;
+        self.expect(":")?;
+        let ty = self.ty()?;
+        self.expect(":=")?;
+        let body = self.expr()?;
+        Ok(Item::Con { name, ctx, ty, body, line, expect_fail })
     }
 
     pub fn ctx(&mut self) -> PR<Vec<Binder>> {

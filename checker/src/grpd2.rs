@@ -157,7 +157,7 @@ impl Checker {
 
     /// mv2: m : s → t moved along kf : f ≡ f₂, kg : g ≡ g₂ and ks : mv(s; kf,
     /// kg) ≡ s₂, kt : mv(t; kf, kg) ≡ t₂
-    fn mv2_ctx(&mut self, g: &mut Gen, n: usize) -> R<Vec<TmId>> {
+    pub(crate) fn mv2_ctx(&mut self, g: &mut Gen, n: usize) -> R<Vec<TmId>> {
         let (_, _, mt) = self.gmaps(g, n);
         let f = g.v(self, "f", mt);
         let f2 = g.v(self, "f2", mt);
@@ -196,7 +196,7 @@ impl Checker {
     }
 
     /// the arguments of mv2 at (kf, kg, ks, kt, m)
-    fn mv2_args(&mut self, kf: TmId, kg: TmId, ks: TmId, kt: TmId, m: TmId) -> R<Vec<TmId>> {
+    pub(crate) fn mv2_args(&mut self, kf: TmId, kg: TmId, ks: TmId, kt: TmId, m: TmId) -> R<Vec<TmId>> {
         let (mt, f, f2) = self.eq_ends(kf)?;
         let (_, gg, g2) = self.eq_ends(kg)?;
         let (_, _, s2) = self.eq_ends(ks)?;
@@ -431,7 +431,7 @@ impl Checker {
         self.gen_head(&g, ty, if which == 0 { "rvs" } else { "rvt" })
     }
 
-    fn gm2_args(ws: &[TmId], jkc: [TmId; 3], v: &[TmId]) -> Vec<TmId> {
+    pub(crate) fn gm2_args(ws: &[TmId], jkc: [TmId; 3], v: &[TmId]) -> Vec<TmId> {
         let mut a = ws.to_vec();
         a.extend(jkc);
         a.extend_from_slice(v);
@@ -439,7 +439,7 @@ impl Checker {
     }
 
     /// N ⊗ e moved to M's other reading: mv2(reo, reo, rvs, rvt; sqa(N, e))
-    fn sq2m(&mut self, ws: &[TmId], jkc: [TmId; 3], v: &[TmId]) -> R<TmId> {
+    pub(crate) fn sq2m(&mut self, ws: &[TmId], jkc: [TmId; 3], v: &[TmId]) -> R<TmId> {
         let [j, _, c] = jkc;
         let n = ws.len();
         let (p0, p1, e, q0, q1, e2, m) = (v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
@@ -462,7 +462,7 @@ impl Checker {
     }
 
     /// S12 : mv2(…; N ⊗ e) ≡ M[e, –][e₂]
-    fn h_s12(&mut self, n: usize) -> R<HeadId> {
+    pub(crate) fn h_s12(&mut self, n: usize) -> R<HeadId> {
         let mut g = Gen { vs: vec![] };
         let (ws, jkc, v) = self.gm2(&mut g, n, true);
         let l = self.sq2m(&ws, jkc, &v)?;
@@ -594,7 +594,7 @@ impl Checker {
         self.gen_head(&g, ty, if right { "evcr" } else { "evcl" })
     }
 
-    fn evcr_at(&mut self, a: TmId, k: TmId) -> R<TmId> {
+    pub(crate) fn evcr_at(&mut self, a: TmId, k: TmId) -> R<TmId> {
         let (mt, f, gg) = self.cell_of(a)?;
         let (_, b, b2) = self.eq_ends(k)?;
         let (_, _, h) = self.cell_of(b)?;
@@ -605,7 +605,7 @@ impl Checker {
         self.coh_at(hh, args)
     }
 
-    fn evcl_at(&mut self, k: TmId, b: TmId) -> R<TmId> {
+    pub(crate) fn evcl_at(&mut self, k: TmId, b: TmId) -> R<TmId> {
         let (_, a, a2) = self.eq_ends(k)?;
         let (mt, f, gg) = self.cell_of(a)?;
         let (_, _, h) = self.cell_of(b)?;
@@ -998,5 +998,35 @@ impl Checker {
         ua.extend([c, f, gg, a, b, theta]);
         let un = self.coh_at(hu, ua)?;
         self.sconj(inv, un)
+    }
+
+    /// CYLMV and MVI at (W⃗, I ▸ C) for M := [P, Q, R]: (cy, mi) with
+    /// cy : mv2(…; M[i, –][i]) ≡ R[i] and mi : mvh(…; R[i]) ≡ dmv(R; κ₀(R), κ₁(R))
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn g2_cyl_mvi(&mut self, ws: &[TmId], iu: TmId, c: TmId, x0: TmId, x1: TmId, i: TmId, m: TmId, pf: TmId, k0m: TmId, pg: TmId, k1m: TmId, r: TmId, kim: TmId, pp: TmId, k0r: TmId, qq: TmId, k1r: TmId) -> R<(TmId, TmId)> {
+        let n = ws.len();
+        let idi = self.id(iu)?;
+        let ms = self.plug(m, ws, &[x0, idi])?;
+        let mt_ = self.plug(m, ws, &[x1, idi])?;
+        let mx = self.plug(m, ws, &[i, idi])?;
+        let mut call = ws.to_vec();
+        call.extend([iu, c]);
+        call.extend([ms, mt_, mx, pf, k0m, pg, k1m, r, kim, x0, x1, i]);
+        let hcy = self.h_cylmv(n)?;
+        let cy = self.coh_at(hcy, call)?;
+        let mut ma = ws.to_vec();
+        ma.extend([iu, c]);
+        ma.extend([pf, pg, r, x0, x1, i, pp, k0r, qq, k1r]);
+        let hmi = self.h_mvi(n)?;
+        let mi = self.coh_at(hmi, ma)?;
+        Ok((cy, mi))
+    }
+
+    pub(crate) fn mvh_pub(&mut self, ks: TmId, kt: TmId, m: TmId) -> R<TmId> {
+        self.mvh_at(ks, kt, m)
+    }
+
+    pub(crate) fn reo_pub(&mut self, ws: &[TmId], jkc: [TmId; 3], p: TmId, q: TmId, m: TmId) -> R<TmId> {
+        self.reo(ws, jkc, p, q, m)
     }
 }

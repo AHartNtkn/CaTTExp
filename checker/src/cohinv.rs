@@ -173,6 +173,15 @@ impl Checker {
     /// the two ends, the later variable is removed. The entries left keep
     /// their order, or are put in dependency order when that breaks one.
     pub fn plan_contraction(&mut self, h: HeadId) -> R<Disp> {
+        match self.plan_contraction_dir(h, false) {
+            Ok(d) => Ok(d),
+            // the greedy order can strand an entry (x ≡ y, x ≡ y, and a ≡
+            // between them); the other order then contracts the top first
+            Err(e) => self.plan_contraction_dir(h, true).map_err(|_| e),
+        }
+    }
+
+    fn plan_contraction_dir(&mut self, h: HeadId, rev: bool) -> R<Disp> {
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
         let gens = self.head_gens_pub(h);
@@ -183,7 +192,8 @@ impl Checker {
         let mut steps = vec![];
         loop {
             let mut step = None;
-            for j in 0..n {
+            let js: Vec<usize> = if rev { (0..n).rev().collect() } else { (0..n).collect() };
+            for j in js {
                 if !alive[j] || !matches!(self.st.tyd(es[j].ty), Ty::Eqv(..)) {
                     continue;
                 }
@@ -202,6 +212,9 @@ impl Checker {
             let Some((j, i, u)) = step else { break };
             self.apply_step(&vids, &mut alive, &mut sub, j, i, u)?;
             steps.push((j as u32, i as u32));
+        }
+        if (0..n).any(|j| alive[j] && matches!(self.st.tyd(es[j].ty), Ty::Eqv(..))) {
+            return Err("an entry of type ≡ is left uncontracted".into());
         }
         // the order of what is left
         let kept: Vec<usize> = (0..n).filter(|&j| alive[j]).collect();
@@ -237,7 +250,7 @@ impl Checker {
         if hd.disp != 0 || !self.is_mixed_head(h) {
             return h;
         }
-        let Ok(d) = self.plan_contraction(h) else { return h };
+        let d = match self.plan_contraction(h) { Ok(d) => d, Err(e) => { if std::env::var("KPLAN_DBG").is_ok() { eprintln!("plan failed: {}", e); } return h } };
         if d == Disp::default() {
             return h;
         }
@@ -465,7 +478,21 @@ impl Checker {
             eprintln!("KCONTR {} entries {}: {}", hd.disp, es0.len(), self.pp_ty(t0));
         }
         self.plain_heads.insert(c.h0);
-        let info = self.check_head(c.h0).map_err(|e| format!("after contraction: {}", e))?;
+        let info = match self.check_head(c.h0) {
+            Ok(i) => i,
+            Err(e) => {
+                if std::env::var("KPLAN_DBG").is_ok() {
+                    let es0 = self.st.ctxs.get(h0.ctx).clone();
+                    let g0 = self.head_gens_pub(c.h0);
+                    for (i, en) in es0.iter().enumerate() {
+                        let t = self.st.inst_ty(en.ty, &g0);
+                        eprintln!("  h0 entry {}: {}", i, self.pp_ty(t));
+                    }
+                    eprintln!("  steps {:?}", self.st.disps.get(hd.disp).steps);
+                }
+                return Err(format!("after contraction: {}", e));
+            }
+        };
         if eqv && !info.coh_case {
             return Err("after contraction the type is accepted by the operation case only; a type ≡ needs the coherence case".into());
         }
@@ -525,8 +552,55 @@ impl Checker {
         // a of type x ≡ y over B (dim B = k): the coherence over
         // (S_k, x y : T_k, a : x ≡ y) at a ≡ a
         if let Ty::Eqv(b0, x0, y0) = self.st.tyd(ta).clone() {
-            if matches!(self.st.tyd(b0), Ty::Eqv(..) | Ty::Multi(..)) {
-                return Err("refl at a cell of type ≡ over ≡ is not built".into());
+            if matches!(self.st.tyd(b0), Ty::Multi(..)) {
+                return Err("refl at a cell of type ≡ over a multimap type is not built".into());
+            }
+            if matches!(self.st.tyd(b0), Ty::Eqv(..)) {
+                // a of type ≡ over ≡ … over B (m levels of ≡, dim B = k):
+                // the coherence over (S_k, x₁ y₁ : T_k, x₂ y₂ : x₁ ≡ y₁, …,
+                // a : x_m ≡ y_m) at a ≡ a
+                let mut lv = vec![];
+                let mut t = ta;
+                while let Ty::Eqv(b, x, y) = self.st.tyd(t).clone() {
+                    lv.push((x, y));
+                    t = b;
+                }
+                if !matches!(self.st.tyd(t), Ty::Star | Ty::Arr(..)) {
+                    return Err("refl at a cell of this type is not built".into());
+                }
+                lv.reverse();
+                let m = lv.len();
+                let k = self.st.ty_dim(t);
+                let name: &'static str = Box::leak(format!("refl_eqv{}_{}", k, m).into_boxed_str());
+                let h = match self.canon.get(name) {
+                    Some(&h) => h,
+                    None => {
+                        let mut es = self.sphere(k);
+                        let mut cur = self.kcell_ty(k);
+                        let mut pos = 2 * k;
+                        for _ in 0..m {
+                            es.push(Entry { ty: cur, marks: Marks::default() });
+                            es.push(Entry { ty: cur, marks: Marks::default() });
+                            let (x, y) = (self.st.lvl(pos), self.st.lvl(pos + 1));
+                            cur = self.st.ty(Ty::Eqv(cur, x, y));
+                            pos += 2;
+                        }
+                        es.push(Entry { ty: cur, marks: Marks::default() });
+                        let c = self.st.lvl(pos);
+                        let ty = self.st.ty(Ty::Eqv(cur, c, c));
+                        let h = self.mk_head(es, ty, "refl");
+                        self.canon.insert(name, h);
+                        h
+                    }
+                };
+                let mut sig = self.sphere_args(t);
+                for (x, y) in lv {
+                    sig.extend([x, y]);
+                }
+                sig.push(a);
+                let r = self.st.tm(Tm::Coh(h, sig));
+                self.infer(r)?;
+                return Ok(r);
             }
             let k = self.st.ty_dim(b0);
             let name: &'static str = Box::leak(format!("refl_eqv{}", k).into_boxed_str());

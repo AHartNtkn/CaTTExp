@@ -1349,6 +1349,7 @@ impl Checker {
                                         })();
                                         match r { Ok(x) => { let t = self.infer(x)?; eprintln!("RTK: ok ({})", self.pp_ty(t).len()); }, Err(e) => eprintln!("RTK: failed: {}", e.chars().take(2500).collect::<String>()) }
                                         match self.abc_lkf_k(b, &sg1, &hm, g) { Ok(x) => { let t = self.infer(x)?; eprintln!("LKF′: ok ({})", self.pp_ty(t).len()); }, Err(e) => eprintln!("LKF′: failed: {}", e.chars().take(2500).collect::<String>()) }
+                                        match self.abc_rwb_k(b, &sg1, g) { Ok(x) => { let t = self.infer(x)?; eprintln!("RWB′: ok ({})", self.pp_ty(t).len()); }, Err(e) => eprintln!("RWB′: failed: {}", e.chars().take(2500).collect::<String>()) }
                                     }
                                     Err(e) => eprintln!("TX: XRELL2 failed: {}", e.chars().take(1500).collect::<String>()),
                                 }
@@ -6467,5 +6468,72 @@ impl Checker {
         let raw = self.st.tm(Tm::Sg(SgK::Unit(cg), b, a));
         self.infer(raw).map_err(|x| format!("[LKF′ (con) at (lift)] {}", x))?;
         Ok(raw)
+    }
+}
+
+impl Checker {
+    /// RWB′ : RW′(lifts) ≡ refl, from (unit-β) of U and of the legs' Lk
+    pub(crate) fn abc_rwb_k(&mut self, b: BrepId, sg: &[TmId], g: usize) -> R<TmId> {
+        let (ix, iy, th) = self.ac_arrow_ends(b, g)?;
+        let ups = self.sig_upsilon(b)?;
+        let n = ups.len();
+        let lifts: Vec<TmId> = (0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg.to_vec()))).collect();
+        let (_, rw) = self.abc_sidek(b, sg, &lifts, g, Some("rw_k"))?;
+        let c0 = self.ac_c0(b, sg)?;
+        let rl = self.refl_any(lifts[0])?;
+        let mut ua = sg.to_vec();
+        ua.extend(lifts.iter().copied());
+        ua.push(rl);
+        let u = self.st.tm(Tm::Sg(SgK::Unit(c0), b, ua));
+        let mut uba = sg.to_vec();
+        uba.push(rl);
+        let ub = self.st.tm(Tm::Sg(SgK::UnitB(c0), b, uba));
+        self.infer(ub)?;
+        let jv = |ck: &mut Checker, v: usize| -> R<(TmId, TmId)> {
+            let (cj, base) = ck.ac_lk_fam(b, sg, v)?;
+            let mut a = sg.to_vec();
+            a.extend(lifts.iter().copied());
+            a.push(base);
+            let t = ck.st.tm(Tm::Sg(SgK::Unit(cj), b, a));
+            ck.infer(t)?;
+            let mut a2 = sg.to_vec();
+            a2.push(base);
+            let tb = ck.st.tm(Tm::Sg(SgK::UnitB(cj), b, a2));
+            ck.infer(tb)?;
+            Ok((t, tb))
+        };
+        let (jx, jbx) = jv(self, ix)?;
+        let (jy, jby) = jv(self, iy)?;
+        let xrj = self.rt_xrelj(jx, th)?;
+        let (_, kl, klr) = self.eq_ends(xrj)?;
+        let (_, cxx, _) = self.eq_ends(kl)?;
+        let ugt = self.infer(ups[g])?;
+        let (_, _, gg) = self.arr_parts(ugt, "RWB′")?;
+        let lt = self.infer(lifts[0])?;
+        let (wins, tt) = self.io(lt)?;
+        let bt = { let t = self.infer(ups[iy])?; let (_, _, x) = self.arr_parts(t, "RWB′")?; x };
+        let wn: Vec<String> = (0..wins.len()).map(|i| format!("W{}", i)).collect();
+        // C : KL ≡ KL ; (U ▹ G), a coherence once ub contracts U
+        let mut ca: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
+        ca.extend([("T", tt), ("l1", lifts[0]), ("U", u), ("UB", ub), ("B", bt), ("!G", gg), ("!CX", cxx), ("!KL", kl)]);
+        let cc = self.rt_gen(kl, klr, &ca).map_err(|x| format!("[C] {}", x))?;
+        // BXR : XRELJ(lifts) ≡ C (θ-only)
+        let (_, jxl, _) = self.eq_ends(jx)?;
+        let (uxs, exl) = self.etr_parts(jxl)?;
+        let _ = uxs;
+        let (_, _, cx) = self.eq_ends(exl)?;
+        let at = { let t = self.infer(ups[ix])?; let (_, _, x) = self.arr_parts(t, "RWB′")?; x };
+        let tb = { let t = self.infer(th)?; let (_, _, x) = self.arr_parts(t, "RWB′")?; x };
+        let mut xa: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
+        xa.extend([("L", tt), ("S", lifts[0]), ("U", u), ("UB", ub), ("A", at), ("p", ups[ix]), ("c", cx), ("!ej", exl), ("!J", jx), ("!JB", jbx), ("B", tb), ("th", th)]);
+        let bxr = self.rt_gen(xrj, cc, &xa).map_err(|x| format!("[BXR] {}", x))?;
+        // RWB′
+        let (_, rl_, _) = self.eq_ends(rw)?;
+        let rr = self.refl_any(rl_)?;
+        let (_, jyl, _) = self.eq_ends(jy)?;
+        let (_, eyl) = self.etr_parts(jyl)?;
+        let mut atoms: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
+        atoms.extend([("T", tt), ("l1", lifts[0]), ("U", u), ("UB", ub), ("B", bt), ("uy", ups[iy]), ("!G", gg), ("ug", ups[g]), ("cy", sg[iy]), ("!eyL", eyl), ("!CX", cxx), ("!KL", kl), ("!Jy", jy), ("!JBy", jby), ("!XRJ", xrj), ("!BXR", bxr)]);
+        self.rt_gen(rw, rr, &atoms).map_err(|x| format!("[RWB′] {}", x))
     }
 }

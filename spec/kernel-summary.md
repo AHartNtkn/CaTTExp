@@ -21,7 +21,7 @@ The kernel makes ten assumptions, on top of contexts, substitution and operation
 - 4 and 5 each stand for the rules (form), (lift), (unit) and (unit-β), for every signature of their kind. The forms with inputs beside the carrier belong to them: (arrow), which says what a cell between multimaps with the free arrow ⟦D¹⟧ as an input is, to 4, and lists of inputs for function objects to 5. (arrow) could be counted by itself, which would make eleven, and so could descent. It is a family of cases, one for each dimension j ≥ 0 of the cell. No case with j ≥ 1 follows from the other rules and cases (`notes/reviews/free-arrow-check-2026-12-23.md` §4).
 - 5 includes a clause about what an entry may start from: X.N, a point of the object together with an arrow to or from a point of a fixed object.
 - 3 covers objects and cells in one rule. It gives the cell of type ≡ and the cell that relates it to the arrow.
-- 8 has two independent cases, no factors and two factors. The others follow.
+- 8 has two independent cases, no factors and two factors. More factors follow.
 - Descent, in 4, has two independent cases, gluing along an equivalence (≡) and along any map (→). Neither follows from the rest of 4. It is stated for both sides of ⊗, with the gluing cell after the object or before it. Whether one side follows from the other is not known, at either type: no derivation and no separating model is known (`notes/descent-four-variances.md` §4).
 
 Fibrations (§7), invertibility (§4), `grpd_k` (§6), and `trunc n` (§9) are definitions, and opaque definitions (§10) only hide terms. None of them is an assumption.
@@ -151,7 +151,7 @@ N ↓ X  :=  ∀(W ; a : W → N,  b : W → X,  r : a ; n → b ; x)           
 ```
 where r is a cell between maps W → P in either gap, after W or before it. So an entry may start from a point of X, a point of N, and an arrow of P between their images. There is no condition on n, because that arrow is part of the point and nothing has to be lifted (`notes/extension-by-comma.md`). For P = ⊤ this is A × X, and for P a groupoid it is N ×_P X. An entry with source N ×_P X, for a fibration N → P of either variance and side (§7), is derived (§11, (ext)). For other maps N → P such an entry is refused: pulling back along them need not preserve colimits.
 
-**Bases.** A **base** B is an object over Γ, or ⋆. A map S⃗ → ⋆ is a *family*, written F : (S⃗ ▸ ⋆). This is notation for F : Fib(S₁ ⊗ … ⊗ Sₙ) (§7), and f ; F is the pullback. A cell F → G is a map of the total objects over S⃗, which need not preserve lifts. It stands in the gap after S⃗, for families at the side ◁. F ≡ G is an equivalence over S⃗. *Terms of ⋆* over the entries of a signature are restricted to two forms (§8). A base may stand under a carrier (next paragraph), for P in X.N, and as the object in which the cells of a cone lie. For example, for x := a ; El into ⋆ and n := ⊤, a point of ⊤ ↓ W is a point w of W with a point of El_{a(w)}. Here x is an earlier entry a followed by a fixed family, and not an entry. ⋆ itself is not a source, and no entry of a last signature ends in ⋆.
+**Bases.** A **base** B is an object over Γ, or ⋆. A map S⃗ → ⋆ is a *family*, written F : (S⃗ ▸ ⋆). This is notation for F : Fib(S₁ ⊗ … ⊗ Sₙ) (§7), and f ; F is the pullback. A cell F → G is a map of the total objects over S⃗, which need not preserve lifts. It stands in the gap after S⃗, for families at the side ◁. F ≡ G is an equivalence over S⃗. *Terms of ⋆* over the entries of a signature are restricted to two forms (§8). A base may stand under a carrier (next paragraph), for P in X.N, and as the object in which the cells of a cone lie, of any dimension. For example, for x := a ; El into ⋆ and n := ⊤, a point of ⊤ ↓ W is a point w of W with a point of El_{a(w)}. Here x is an earlier entry a followed by a fixed family, and not an entry. The same holds for r ▹ El, for an earlier cell r of X. ⋆ itself is not a source, and no entry of a last signature ends in ⋆.
 
 **Carriers over a base.** In a first signature a carrier may be declared as X : ⋆ over B. This gives a map p : X → B, written El if B is ⋆, and an entry that ends in X is then declared *over* a term of B:
 ```
@@ -268,12 +268,11 @@ A sort X, and μΔ, have an absolute datum m only when X is unbased or the objec
 
 ### Products (ch. 8)
 
-One operation, for each n ≥ 0, gives an element of Inv of a canonical map.
+Two operations give an element of Inv of a canonical map.
 ```
-(prod)   A₁, …, Aₙ : ⋆      ⟹   Inv( P(A₁, …, Aₙ) → A₁ × … × Aₙ )
-         P(A₁, …, Aₙ) := μ(X, m : (A₁, …, Aₙ ▸ X), m has mix(P|Q) at every cut of A₁, …, Aₙ into two parts P, Q that are not empty)
+(prod)     Inv( μ(X, x : ( ▸ X)) → ⊤ )                  A, B : ⋆   ⟹   Inv( μ(X, m : (A, B ▸ X), m has mix(A|B)) → A × B )
 ```
-So a product is the tensor with its mixed cells inverted. The map is the lift of the projections (A₁, …, Aₙ ▸ Aᵢ), which discard the other inputs by the case n = 0, so the cases are read in order of n. The case n = 0 is called (A1): the map from the unit μ(X, x : ( ▸ X)) to ⊤ is invertible. The case n = 2 is called (C1′). These two are what is assumed: n = 1 is derivable, and n ≥ 3 follows from n = 2 (`notes/what-could-still-go.md` §3a, read). The rule is stated for every n because it is one statement. Neither case follows from the other rules (the models 𝒢 and 𝒬 there).
+So a product is the tensor with its mixed cells inverted. The first case is called (A1). The second is called (C1′): its map is the lift of the two projections (A, B ▸ A) and (A, B ▸ B), which discard an input by (A1). Neither follows from the other rules (`notes/what-could-still-go.md` §3a, the models 𝒢 and 𝒬). For more factors, the tensor with the mixed cells inverted at every cut of the list into two parts is the product too. This follows from two factors (the same section, read).
 
 ## 7. Fibrations and descent (ch. 9 §9.2)
 
@@ -330,10 +329,12 @@ Core(Y) says that the squares of X ⊗ I are invertible. *Derived* from (effecti
 
 A carrier X over a base B is **full over B** if it has two entries, a cell → and a cell ≡:
 ```
-d : a → b  over g              for a, b : X  and  g : a ; p → b ; p          that is, with the source  X ↓ X := ∀(W;  a, b : W → X;  g : a ; p → b ; p)
-e : d(r ▹ p) ≡ r  over 1       for r : a → b in X                           that is, with the source  [⟦D¹⟧, X]
+d : a → b  over g        for a, b : X  and  g : a ; p → b ; p
+                         source   H := X ↓ X := ∀(W;  a, b : W → X;  g : a ; p → b ; p)
+e : d ≡ r  over κ        for a, b, g  as in d,  r : a → b  and  κ : g ≡ r ▹ p
+                         source   ∀(W;  h : W → H;  r : h ; a → h ; b;  κ : h ◃ g ≡ r ▹ p)
 ```
-In words: *every arrow of B between two images has a chosen arrow over it, and every arrow of X is the chosen one over its image.* So the map c : [⟦D¹⟧, X] → X ↓ X, which sends r to its image, is invertible. d, e and their cells over B are a half adjoint inverse of c, and such data are a property (`notes/structures-over-a-base.md` §2, read).
+In words: *every arrow g of B between two images has a chosen arrow over it, and every arrow over g is the chosen one.* In e, the cell d is h ◃ d. It lies over h ◃ g and r lies over r ▹ p, so κ, a variable of the source, is the cell that e lies over. The cell o_e : e ▹ p ≡ κ is moved along h ◃ o_d. For an object B this uses only (h ◃ d) ▹ p ≡ h ◃ (d ▹ p), a coherence. For B = ⋆ the same cell says that transport commutes with base change along h. That is derived, by (unit) for the last structure T E of §7, and is no rule. So the arrows of X over g are one object with one point, up to ≡, and the map [⟦D¹⟧, X] → H that sends r to its image is invertible. The data d, e with their cells are a property (`notes/structures-over-a-base.md` §2, read).
 
 The full sub-object is an initial model. (img) says what its objects are, and (fill) says when a map is an equivalence. Both are operation symbols (§10).
 ```
@@ -414,7 +415,7 @@ The types of `rocq/Core/` record the gap of a cell between multimaps, as here (�
 | §6: coinductive objects | one example, streams | no |
 | §6: inputs beside the carrier | (shape) yes; cones over a list and (arrow) at j = 1 in own tables | no |
 | §6: object data `grpd_k` | yes, k ≤ 2 | no: decided as a judgment |
-| §6: (prod) | with no factors, (A1) | no |
+| §6: (prod) | (A1) | no |
 | §7: Fib(X), and (lift) into ⋆ | in the equivalent form (effective), on one side of ⊗ | no: it has an earlier rule |
 | §8: carriers over ⋆, "full" as two entries, universes | no | no |
 | §8: Core | the earlier form, as a last structure with the `grpd_1` datum | no |

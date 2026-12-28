@@ -1693,7 +1693,7 @@ impl Checker {
                                                     let yr2 = if std::env::var("KIKMJY2").is_ok() { yi } else { yr };
                                                     match self.rt_jarr(yr, yr2, &a2, &exj) {
                                                         Ok(_) => eprintln!("KT: J over U_θ on Y_R: family well typed, ok"),
-                                                        Err(e) => eprintln!("KT: J over U_θ on Y_R failed: {}", e.chars().take(800).collect::<String>()),
+                                                        Err(e) => eprintln!("KT: J over U_θ on Y_R failed: {}", { let c: Vec<char> = e.chars().collect(); let n = c.len(); format!("{} ... {}", c[..n.min(300)].iter().collect::<String>(), c[n.saturating_sub(500)..].iter().collect::<String>()) }),
                                                     }
                                                 }
                                                 if std::env::var("KIKMJ").is_ok() {

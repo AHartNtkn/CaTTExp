@@ -148,6 +148,8 @@ Vignette 78 checks these over the walking arrow, a lax pullback and the parallel
 
 Until these land, `Lim{ … }` with arrows stays the old former by default.
 
+**Gaps under KLIM_ARROWS=1 (2026-12-28).** With Λ on cells and betaC at legs built, the corpus under KLIM_ARROWS=1 fails in 12 files. By cause: (a) betaC at an arrow entry (18, 38); (b) Inv of Λ on cells, which the (DES) marks need (04 at the lax pullback, maybe 23): tcut(s) is not inv even when s is (review of step 2a), so Inv(Cut(s)) must be derived, or wait for slice 6; (c) `rw` does not look inside arrow-cone lifts (21); (d) the source and positivity conditions for operations whose sources are limits with arrows, and the P₂-based truncation library on top of them (22, 24, 39, 40, 41); (e) list and multimap apexes, where unary heads instantiated at lst(…) meet n-ary esym and etr (25, and the list-apex case above); (f) a hole in Λ on cells' components gets no expected type yet (44). This thread owns all six; KLIM_ARROWS stays off by default until they are closed.
+
 Progress on point 2 (local, not merged yet): `acsig.rs` builds σ_f : [c_y, c′_y, m_y] → θ ∘ [c_x, c′_x, m_x] from the old arrow component (the same derivation shape as `grpd2.rs`: P, Q, p′, q′, r′ := mv2(Ks, Kt; m_f), R by (arrow) at j = 1, M := [P, Q, R], σ_f := M[–, i], and its ends identified by (arrow)'s (unit) at j = 0 through the heads acs_ki, acs_mvcong, acs_mvcancel, acs_thz, acs_thi), and â_f : â_y → â_x ; θ as Cut(σ_f) moved along T's (unit) (`ac_tuniq`, `acs_tas`). All heads pass the rule.
 
 ## Status (slice 5, step 4)

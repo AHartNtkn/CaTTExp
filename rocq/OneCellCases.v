@@ -158,4 +158,12 @@ Proof.
     { intros d cell. exact (total_alone G diagram n _ _ d grade whole cell). }
     exists d. split; [|rewrite <- grade; exact h]. unfold only_cell. rewrite ends. cbn [dim]. rewrite Nat.sub_succ, Nat.sub_0_r. rewrite !top_tower_of in e. exact e.
 Qed.
+Corollary total_accepted A t u : cell_term G t A -> cell_term G u A -> A <> star -> total_case G A (term_support t A) (term_support u A) = true -> gray_side G A t u = true.
+Proof.
+  intros ct cu high total. destruct (total_only A t u ct cu) as (c & e & _); [now destruct A|]. unfold gray_side, gray_operation. now rewrite e.
+Qed.
 End Accepted.
+
+(* The value of a coherence, by the one cell of its type *)
+Lemma coh_value {K : Type} (D : Ctx K) A t u s c : only_cell D A t u (top_support t) (top_support u) = Some c -> top_support (coh D (arr A t u) s) = image_support (sub_tops s) c.
+Proof. intros e. cbn [top_support]. now rewrite e. Qed.

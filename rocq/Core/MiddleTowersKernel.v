@@ -477,6 +477,29 @@ Proof.
   pose proof (refl_good_tA eqn eqs eqr defs apart n g v m2 k k1) as good.
   unfold refl_good, disk, top, poles, generic in *. rewrite e. rewrite (sphere_false mm n g tw (low1 m2) m2 k k1) in good. exact good.
 Qed.
+(* |c| : a →_g b for c : a ≡ b at a cell type B whose cells are in the gap g ≥ 1,
+   with the sphere of B read at g (as MiddleGapsJ.arrow_at) *)
+Definition midg (g0 : nat) := match g0 with S (S _) => true | _ => false end.
+Definition arrow_gap (g0 : nat) (B : Ty K) (a b c : Tm K) : Tm K := let '(P, G0, s) := sphere_at (midg g0) B in let n0 := len P in
+  coh_ R (extend (extend (extend P G0) G0) (eqv G0 (var n0) (var (S n0)))) (arrg G0 (var n0) (var (S n0)) g0) (sub_extend (sub_extend (sub_extend s a) b) c).
+Lemma arrow_shape G B a b c n g k : gap_valid n g = true -> 1 <= g -> 1 <= n -> 1 <= k ->
+  ok_tm _ T (dk mm n g k) (refl_ R (tA mm n g k) (var (S n + 2 * k))) (eqv (tA mm n g k) (var (S n + 2 * k)) (var (S n + 2 * k))) ->
+  top_gap B = g -> fst (sphere B) = (vctx n (tl_ mm n g k), tA mm n g k) ->
+  ok_ty _ T G B -> ok_tm _ T G a B -> ok_tm _ T G b B -> ok_tm _ T G c (eqv B a b) -> ok_tm _ T G (arrow_gap g B a b c) (arrg B a b g).
+Proof.
+  intros v f o k1 rk tg e d da db dc.
+  destruct (sphere_ok_wide T G B wide d) as [[[wP tP] bP] back].
+  assert (ms : sphere_at (midg g) B = sphere B).
+  { destruct B as [|C t u h|C t u]; cbn [top_gap] in tg; [lia| |lia]. subst h.
+    destruct C as [|C' t' u' h'|C' t' u']; [inversion d; subst; [lia|]; match goal with H : gap_ok _ star _ = true |- _ => discriminate H end| |];
+      destruct g as [|[|g']]; first [lia|reflexivity]. }
+  unfold arrow_gap. rewrite ms. unfold poles, generic, boundary in *. destruct (sphere B) as [[P H] s]. cbn [fst snd] in *. injection e as -> ->.
+  rewrite vctx_len, (tl_len mm n g f).
+  assert (edk : dk mm n g k = extend (vctx n (tl_ mm n g k)) (tA mm n g k)) by (unfold dk, vctx; now rewrite app_assoc, fold_left_app).
+  pose proof (arrow_tower eqn eqs eqr defs apart n g v f o k k1 rk G s a b c bP) as h.
+  rewrite <- back in da, db, dc. rewrite <- back. unfold aD, aT, motive_ctx in h. rewrite edk in h. cbn [len] in h. rewrite vctx_len, (tl_len mm n g f) in h. exact (h da db dc).
+Qed.
+
 (* The first gap: a typed cell type with no ≡ level, low gaps and a cell in the first
    gap has the tower of a map with one input as its generic type *)
 Lemma first_base G c1 c2 h t u : ok_ty _ T G (arrg (arrg star c1 c2 h) t u 1) ->
@@ -549,4 +572,17 @@ Theorem cells_induction_at_refl P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm
   forall G s d, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) ->
   ok_tm _ T G (J_comp R P B a A s d) (eqv (subst_ty (at_refl R P B a A) s) (J R P B a A s d (subst_tm a s) (subst_tm (refl_ R B a) s)) d).
 Proof. intros wP dB da sA dA co lA. exact (J_comp_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_cells P B a wP dB co da) lA). Qed.
+(* |c| at every cell type with no ≡ level and its cells in a gap g ≥ 1, every dimension *)
+Theorem arrow_cells G B a b c : ok_ty _ T G B -> cells_only B = true -> last_gaps B = false ->
+  ok_tm _ T G a B -> ok_tm _ T G b B -> ok_tm _ T G c (eqv B a b) -> ok_tm _ T G (arrow_gap (top_gap B) B a b c) (arrg B a b (top_gap B)).
+Proof.
+  intros d co la da db dc. destruct (low_gaps B) eqn:lw.
+  - destruct (first_shape G B d co lw la) as (k & k1 & tg & e). rewrite tg.
+    apply (arrow_shape G B a b c 1 1 k eq_refl (le_n 1) (le_n 1) k1); auto.
+    pose proof (refl_good_first eqn eqs eqr defs apart k k1) as good. unfold refl_good, top in good. rewrite disk1, generic1, poles_len1 in good. exact good.
+  - destruct (mid_shape G B d co lw) as (n & g & k & v & tw & m2 & k1 & tg & e). rewrite tg.
+    apply (arrow_shape G B a b c n g k v (low1 m2) ltac:(lia) k1); auto.
+    pose proof (refl_good_tA eqn eqs eqr defs apart n g v m2 k k1) as good. unfold refl_good, top in good.
+    rewrite (disk_tA mm n g tw (low1 m2) m2 k k1), (generic_tA mm n g tw (low1 m2) m2 k k1), (poles_len_tA mm n g tw (low1 m2) m2 k k1) in good. exact good.
+Qed.
 End Shapes.

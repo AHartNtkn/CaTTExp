@@ -4,7 +4,7 @@ This document says when the formalization is finished. It lists every definition
 
 **The subject.** The *kernel* is a type theory for (∞,ω)-categories in the style of CaTT (Finster–Mimram). Its objects are read as (∞,ω)-categories, its maps as functors, and its higher cells as lax transformations. It has one coherence rule, one contraction rule, invertible cells, and first and last structures (initial and terminal models of finite signatures). Equality of terms is syntactic identity.
 
-**The normative text** is §§1–10 of `spec/kernel-summary.md` at commit `@PIN@` of <https://github.com/ahartntkn/cattexp>, called *the sheet* below. The notes and the code in `rocq/` are cited at the same commit. The paragraph *What is implemented* in §10 is a status report and no part of the requirement. "§6" without a file name is a section of the sheet. If a chapter in `spec/`, a note, or existing code differs from the sheet, the sheet wins. Where Part A says that it replaces a wording of the sheet (ω in Def 14, and the initial parts at (mor) in Defs 11 and 14), Part A wins. Where the sheet leaves something open, Part A of this document fixes it. §11 of the sheet lists derived rules. They are not part of the kernel. Of these, and of the statements that §§1–10 mark as derived, only those named in Part E are required.
+**The normative text** is §§1–10 of `spec/kernel-summary.md` at commit `0b53d34a4` of <https://github.com/ahartntkn/cattexp>, called *the sheet* below. The notes and the code in `rocq/` are cited at the same commit. The paragraph *What is implemented* in §10 is a status report and no part of the requirement. "§6" without a file name is a section of the sheet. If a chapter in `spec/`, a note, or existing code differs from the sheet, the sheet wins. Where Part A says that it replaces a wording of the sheet (ω in Def 14, and the initial parts at (mor) in Defs 11 and 14), Part A wins. Where the sheet leaves something open, Part A of this document fixes it. §11 of the sheet lists derived rules. They are not part of the kernel. Of these, and of the statements that §§1–10 mark as derived, only those named in Part E are required.
 
 **What the result is for.**
 1. *Soundness* (Part C) is the most important theorem. It shows that everything proved in the kernel is true of (∞,ω)-categories.
@@ -369,7 +369,7 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 | 1, 2 | `Syntax.v` | written |
 | 3, 4 | `Syntax.v`, `Rules.v` (`rule_tm`, `rule`, `derivable`) | written |
 | 5–8 | `Coherence.v` (`globular`, `planar`, `pasting`, `the_cell`, `SC`) | in part, see G.2 |
-| 9–12 | `Coherence.v` (`ct`), `Rules.v` (`contracts_to`, cases `coh`, `con`, `conb`, `inv`), `Places.v` (`natural`) | written, except the condition on C at (mor), see G.2 |
+| 9–12 | `Coherence.v` (`ct`), `Rules.v` (`contracts_to`, cases `coh`, `con`, `conb`, `inv`), `Places.v` (`natural`) | written |
 | 13 | `Syntax.v` (`sg`, `entry`), `Places.v` | written, without the notations, see G.2 |
 | 14 | `Syntax.v` (`value`, `family`), `Places.v` (`star_term`, `lies_over`, `sliced`), `Rules.v` (`families_ok`) | written, with the differences in G.2 |
 | 15, 16 | `Morphisms.v`, `Structures.v`, `SelfPull.v`, `Cones.v`, `Rules.v` | written |
@@ -386,17 +386,16 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 This list was made by reading. It is no proof that nothing else differs.
 
 1. **Defs 5 and 6.** The input word w(T) and the total cell τ_T are not defined. Neither are the complexes λΘ, their tensor and ν(K) as objects. The code has chains of generators instead: a cell between given ends is a list of generators z with ∂z = b − a. That these are the cells of ν(K) has to be proved with Thms 8–10.
-2. **Def 11, C at (mor).** Of the types between families the code has only the equivalence W ≡ W′ of total objects. It does not require a common source, variance and side. The cell over S⃗ is accepted only where W is over Γ. The types w → w′, and cells ≡ over them, are missing.
-3. **Def 13.** `lim` targets and tensor sources have no translation into entries. A first entry must end in a carrier.
-4. **Def 14, sources over ⋆.** An entry over ⋆ has one source S. A list S₁, …, Sₙ is written as S₁ ⊗ … ⊗ Sₙ. Part A allows the list.
-5. **Def 14, terms of ⋆.** There is a third form, `itself N F`, for t ; F with t the identity of N. Its total object is that of F and not a pullback.
-6. **Def 14, values U(Ψ).** "Is a fibre product over Core(Z)" is a relation `lies_over` on expressions, which accepts a fixed list of forms and compares projections by syntactic equality. The team has to show that it accepts every form that Def 14 allows, or extend it.
-7. **Def 17.** The relative form of `grpd_k` for p : S → T is stated by k-cells a of S with a cell u ▹ p ≡ v ▹ p that is a ▹ p, in place of a pullback. As entries of a signature, `grpd_k` exists for a carrier without a base only, and `trunc n` not at all. mix(P|Q) is written for two inputs only, and *pseudo* for cells in the first gap only. The labels `inv` and `ps` are missing.
-8. **Def 19.** "X is full over ⋆" is missing.
-9. **Def 20.** The second symbol of (prod) at two factors states its equation for the composite with the universal multimap of A ⊗ B, and not for the two projections. By (unit) this is the same up to ≡.
-10. **Def 21.** Pullback of a family gives the total object and its map, without the rest of the Fib data. The comparison of lifts and the canonical map of descent (§7) are missing.
-11. **Def 22.** lim_Θ and colim_Θ are missing. ⟦Θ⟧ is right only for contexts Θ in which the ends of cells are variables. The example universe has El, one point and function objects. It has no sums and is not full.
-12. **Data in the syntax.** The entries over ⋆ carry the number of their parts, which is constant in every signature that a rule accepts. This has no effect on what is derivable. It has to be removed if Def 1 is read strictly.
+2. **Def 13.** `lim` targets and tensor sources have no translation into entries. A first entry must end in a carrier.
+3. **Def 14, sources over ⋆.** An entry over ⋆ has one source S. A list S₁, …, Sₙ is written as S₁ ⊗ … ⊗ Sₙ. Part A allows the list.
+4. **Def 14, terms of ⋆.** There is a third form, `itself N F`, for t ; F with t the identity of N. Its total object is that of F and not a pullback.
+5. **Def 14, values U(Ψ).** "Is a fibre product over Core(Z)" is a relation `lies_over` on expressions, which accepts a fixed list of forms and compares projections by syntactic equality. The team has to show that it accepts every form that Def 14 allows, or extend it.
+6. **Def 17.** The relative form of `grpd_k` for p : S → T is stated by k-cells a of S with a cell u ▹ p ≡ v ▹ p that is a ▹ p, in place of a pullback. As entries of a signature, `grpd_k` exists for a carrier without a base only, and `trunc n` not at all. mix(P|Q) is written for two inputs only, and *pseudo* for cells in the first gap only. The labels `inv` and `ps` are missing.
+7. **Def 19.** "X is full over ⋆" is missing.
+8. **Def 20.** The second symbol of (prod) at two factors states its equation for the composite with the universal multimap of A ⊗ B, and not for the two projections. By (unit) this is the same up to ≡.
+9. **Def 21.** Pullback of a family gives the total object and its map, without the rest of the Fib data. The comparison of lifts and the canonical map of descent (§7) are missing.
+10. **Def 22.** lim_Θ and colim_Θ are missing. ⟦Θ⟧ is right only for contexts Θ in which the ends of cells are variables. The example universe has El, one point and function objects. It has no sums and is not full.
+11. **Data in the syntax.** The entries over ⋆ carry the number of their parts, which is constant in every signature that a rule accepts. This has no effect on what is derivable. It has to be removed if Def 1 is read strictly.
 
 Where the current code and Part A differ, Part A is the requirement. A different but equivalent form is acceptable only with a proof of the equivalence in the library, or if Part A leaves the choice open.
 

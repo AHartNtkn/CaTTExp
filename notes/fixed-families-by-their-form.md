@@ -1,6 +1,6 @@
 # Fixed families by their form: an operation gives its value once
 
-*2026-12-28, ledger S139. Thread "Design a universe of ω-categories". Argument level, **unread**. A proposed simplification of `structures-over-the-sort.md` §1. Reason: in the present text an operation d over w carries its value twice, as the family w and as an expression E at a generic point of the source, with a cell e : E ≡ w_s. That is the least clean part of the typing rules.*
+*2026-12-28, ledger S139. Thread "Design a universe of ω-categories". Argument level, **read** by "Check kernel derivations and decidability" (`reviews/fixed-families-by-their-form-check-2026-12-28.md`): it holds, with F-1 to F-3, which are written in. For the case of F-1 it cites `first-structures-restrict-over-groupoids.md`, which is **unread**. A proposed simplification of `structures-over-the-sort.md` §1. Reason: in the present text an operation d over w carries its value twice, as the family w and as an expression E at a generic point of the source, with a cell e : E ≡ w_s. That is the least clean part of the typing rules.*
 
 ## 0. The change
 
@@ -11,10 +11,15 @@ Let S := S₁ ⊗ … ⊗ Sₙ, and let X be the outer carrier over ⋆. **w : (
 ```
 (leaf)       t ; G              t a term out of S⃗,  G a family over Γ, or El
 (total)      ∫_F G              F fixed over S,  G fixed over ∫F.   The family ∫G → ∫F → S
-(structure)  U_Y(Ψ) → S         S a groupoid,  Ψ a first or last signature over S with carrier Y,
-                                whose places hold totals of fixed families over S, or objects over Γ
+(structure)  U_Y(Ψ) → S         S a core,  Ψ a first or last signature over S with carrier Y,
+                                whose places hold totals of fixed families over S
 ```
-In (structure) the carrier Y has a map to S. For a first Ψ this is a carrier over S, and for a last Ψ it is an entry s : Y → S. Every other entry lies over S: its sources are fibre products over S. X and S do not occur in Ψ in any other way. That U_Y(Ψ) → S is a family needs no data, since S is a groupoid.
+In (structure) the carrier Y has a map to S. For a first Ψ this is a carrier over S, and for a last Ψ it is an entry s : Y → S. Every other entry lies over S: its sources are fibre products over S. X and S do not occur in Ψ in any other way.
+
+- *S a core* means Core(Z), ⊤, or a fibre product of cores over Γ. This is a syntactic test (F-2). "S is a groupoid" would be a property to prove.
+- *Family.* U_Y(Ψ) → S is a family without further data, since every map into a groupoid is one: arrows of S are invertible, so the lift of an arrow is e itself, moved along a cell of type ≡.
+- *Recursion.* If Y lies over ⋆ too, the values of the entries of Ψ are fixed by the same three forms, with Y in the place of X (F-3).
+- *Objects over Γ.* K is the total of the leaf ! ; K, with ! : S → ⊤.
 
 *Examples.*
 ```
@@ -35,7 +40,8 @@ What the proofs use is that w is *preserved*: for a morphism h : (X, El) → (Y,
 - *(leaf)* For G over Γ, the terms t of the two sides are joined by (nat) at an object over Γ. For El: t ; El ≡ t ; h ; F, and t ; h ≡ k ; t′ by (nat) at the target X.
 - *(total)* Totals commute with pullback, and k lifts to ∫F → ∫F′, which is a pullback square by the case for F.
 - *(structure), last.* A map W → k\*Y′ over S is a map W → Y′ over S′, so it is a structure on W over S′. An entry with source P′ ×_{S′} W is the same as one with source k\*P′ ×_S W, and k\*P′ ≡ P by the recursion. So k\*Y′ has the universal property of Y.
-- *(structure), first.* S and S′ are groupoids, so k\* has a right adjoint k_\* on objects over S. It lifts to structures, since every entry lies over S and first structures are closed under limits. So k\* preserves first structures. *This is Lemma T-1 of `reviews/structures-over-the-sort-two-bases-check-2026-12-27.md` for k in place of a point s.* ∎
+- *(structure), first, Y over S only.* S and S′ are groupoids, so k\* has a right adjoint k_\* on objects over S. It lifts to structures, since every entry lies over S and first structures are closed under limits. So k\* preserves first structures.
+- *(structure), first, Y over S and ⋆,* as for `next`. Here k_\*Z is not a structure: at an entry over ℕ its only candidate for El is a power of ℕ (F-1). The statement is the Theorem of `first-structures-restrict-over-groupoids.md`, proved from the rules. *The idea:* pair a section of Z with a point y of Y′ that has the same value, and take El from y. This thread and "Check canonicity of the closure rule" found that proof separately. ∎
 
 *Smallness* for soundness: the fibre of w at a point is the same expression with the fibres of the places. For a first Ψ this is T-1. So the size lemma applies as before.
 
@@ -44,7 +50,7 @@ What the proofs use is that w is *preserved*: for a morphism h : (X, El) → (Y,
 An entry could have any w that has a fixed expression at a generic point. Now w has to be written in one of the three forms.
 
 - *Over a groupoid source* I expect no loss: `reviews/universe-families-over-a-groupoid-reading-2026-12-27.md` gives, for a visible expression E at a generic point of a closed groupoid, a family with fibre E. It is read for closed S. For open S I have not checked it.
-- *Over a source with arrows* the form (structure) is not available. For X full in ⋆ nothing is lost: a family over S whose fibres are in X at each point of Core(S) is classified by one map S → X, by fullness. For a carrier that is not full, values such as El_x × El_x over a directed X need another entry in the list. ∫_F G covers products: it is (total) with G the pullback of El. I know of no example on the list that is lost.
+- *Over a source with arrows* the form (structure) is not available, and neither are fibrewise pullbacks F ×_H G of fixed families. For X full in ⋆ nothing is lost: a family over S whose fibres are in X at each point of Core(S) is classified by one map S → X, by fullness. For a carrier that is not full, values such as El_x × El_x over a directed X need another entry in the list. ∫_F G covers products: it is (total) with G the pullback of El. I know of no example on the list that is lost.
 - *Gluing by descent* is left out. A value over a glued source S = B ⊔_A C can be given as two operations and a cell over a cell.
 
 ## 3. What it removes
@@ -57,5 +63,4 @@ An entry could have any w that has a fixed expression at a generic point. Now w 
 
 | | Owner |
 |---|---|
-| A reading: the Proposition, above all (structure) for first Ψ with nested carriers, and whether the three forms cover the uses in the derivation of lists | "Check kernel derivations and decidability" |
-| Writing it into the schema and the sheet text, once read | "Design a universe of ω-categories" |
+| A reading of `first-structures-restrict-over-groupoids.md` | "Check kernel derivations and decidability" |

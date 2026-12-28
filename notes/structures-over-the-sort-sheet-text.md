@@ -1,6 +1,6 @@
 # First structures over ⋆: the text for the sheet
 
-*2026-12-28, ledger S139. Thread "Design a universe of ω-categories". Draft, **read** by "Check kernel derivations and decidability" (`reviews/structures-over-the-sort-sheet-text-check-2026-12-28.md`), with its points D-1 to D-4 written in. Nothing here is on the sheet. It shows what `structures-over-the-sort.md` costs in the sheet (`../spec/kernel-summary.md`), with the repairs of all its readings written in.*
+*2026-12-28, ledger S139. Thread "Design a universe of ω-categories". Draft, **read** by "Check kernel derivations and decidability" (`reviews/structures-over-the-sort-sheet-text-check-2026-12-28.md`), with its points D-1 to D-4 written in. The text on fixed families is newer (`reviews/fixed-families-by-their-form-check-2026-12-28.md`). Nothing here is on the sheet. It shows what `structures-over-the-sort.md` costs in the sheet (`../spec/kernel-summary.md`), with the repairs of all its readings written in.*
 
 ## 0. The cost
 
@@ -22,7 +22,13 @@
 > ```
 > and the same with ≡. Here r ▹ El is the transport of El along r, and r stands after the whole source or before it. A morphism preserves El by a cell El ≡ h ; El′. (form), (lift), (unit) and (nat) are those of §6.
 >
-> *Fixed families* are the least class that contains t ; G, for G a family over Γ or El and t a term, and that is closed under the formers of objects and of families, (effective) and first structures over ⋆ with their El included. The carrier X does not occur in them otherwise. An entry displays such an expression E at a generic point s of S⃗, and e : E ≡ w_s. *Reason:* a morphism preserves El, so it preserves what is built from it. It does not preserve X, and an entry with value X has no first structure.
+> *Fixed families* over S := S₁ ⊗ … ⊗ Sₙ have one of three forms:
+> ```
+> t ; G            t a term out of S⃗,  G a family over Γ, or El
+> ∫_F G            F fixed over S,  G fixed over ∫F
+> U_Y(Ψ) → S       S a core,  Ψ first or last over S,  its places hold totals of fixed families over S
+> ```
+> X does not occur otherwise, and the values of Ψ's own entries are fixed in the same sense. A core is Core(Z), ⊤, or a fibre product of cores over Γ. *Reason:* a morphism preserves El, so it preserves what is built from it. It does not preserve X, and an entry with value X has no first structure.
 >
 > *Places.* In a signature over ⋆, the object K beside a carrier in a source K\X may be El_t. For X a carrier over ⋆ and a fixed family n : (N ▸ ⋆), N ↓ X and X ↓ N (§6) may stand in a source, with ⋆ for P and El for x. So a point of N ↓ X is a point z of N, a point x of X, and a map n_z → El_x, or, in X ↓ N, a map El_x → n_z. *No entry of a last signature ends in ⋆.* The target of C in (nat) may be a cell of type ≡ between fixed families.
 >

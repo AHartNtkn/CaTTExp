@@ -161,6 +161,8 @@ Hypothesis rd_b : rdt n (var (K := K) b) = var (m + m).
 Hypothesis m_pos : 1 <= m.
 Local Abbreviation T' := (type_at (refl_ rule_) m).
 Local Abbreviation rho' := (cell_at (refl_ rule_) m).
+Lemma read_coherence k A : read_tm (coh_ rule_ (tower_ctx m k) A (kappa_at (refl_ rule_) m k)) = Old.coh (DesArity.disk m) (read_ty (subst_ty A (kappa_at (refl_ rule_) m k))) (old_ids (S (m + m))).
+Proof. unfold coh_. rewrite coherence_tower by (first [exact (refl_in rule_)|intros _; exact (refl_steady_ rule_)]). cbn [read_tm index]. now rewrite read_base, pick_ids by (apply read_kappa). Qed.
 Lemma gread i : read_ty (gtype i) = read_ty (T' i) /\ read_tm (gcell i) = read_tm (rho' i) /\ last_gaps (gtype i) = true /\ (exists C x y, gtype i = arr C x y \/ gtype i = eqv C x y).
 Proof.
   induction i as [|i (IHt & IHc & IHl & IHs)].
@@ -169,7 +171,7 @@ Proof.
   - rewrite gtype_step, type_step. split; [|split; [|split]].
     + cbn [read_ty]. now rewrite IHt, IHc.
     + rewrite gcell_step, (cell_next (rule_) m i). rewrite GT_tower, tower_len.
-      rewrite !Nat.add_0_r. change (ids (S (m + m))) with (kappa_at (refl_ rule_) m 0). rewrite !(read_coherence rule_).
+      rewrite !Nat.add_0_r. change (ids (S (m + m))) with (kappa_at (refl_ rule_) m 0). rewrite !read_coherence.
       change (kappa_at r m 0) with (ids (K := K) (S (m + m))). rewrite (proj1 (subst_ids _)), (refl_type rule_), type_step. cbn [read_ty]. rewrite gtype_step. cbn [read_ty]. now rewrite IHt, IHc.
     + exact IHl.
     + eauto.

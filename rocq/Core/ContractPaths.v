@@ -60,7 +60,7 @@ Proof.
     pose proof (deep_last _ dt) as lB. cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
     unfold side. cbn [last_gaps Nat.eqb andb] in lB |- *. rewrite lB. cbn [andb]. unfold side_cells. cbn [read_ty]. rewrite (cx D dc), (ty B d1), (tm t d2), (tm u d3). unfold gray_coherence in case. destruct B as [|C a b [|gg]|]; [now destruct pos| |(cbn in lB; discriminate)|discriminate].
     cbn [plain_ty] in *. apply join_above; [exact case|]. rewrite e, value. unfold g. cbn [read_tm read_ty]. rewrite (cx D dc). cbn [deep_ty] in d1. apply andb_true_iff in d1 as [d4 d5]. apply andb_true_iff in d5 as [d5 d6].
-    rewrite (ty C d4), (tm a d5), (tm b d6), (tm t d2), (tm u d3), GrayDual.top_coh_arr. unfold GraySupport.gray_coherence, GraySupport.term_support in case. rewrite case. cbn [dim identity_value]. unfold GrayBasis.image_support. reflexivity.
+    rewrite (ty C d4), (tm a d5), (tm b d6), (tm t d2), (tm u d3), GrayDual.top_coh, equal_empty; [reflexivity| |discriminate|exact case]. apply PastingCheck.check_pasting_sound in ps; [exact ps|intros []].
 Qed.
 (* Between objects a coherence x ≡ x is refl over a point, and its arrow is 1_x. *)
 Theorem path_object G x : ok_ctx G -> ok_tm G x star -> let A := eqv (arr star (var 0) (var 0)) (arrow_of cell star (var 0) (var 0) (refl_ cell star (var 0))) (unit_ star (var 0)) in

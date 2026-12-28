@@ -116,7 +116,8 @@ Proof. vm_compute. reflexivity. Qed.
 Definition vhalf : Ty K := arr (hom [3; 1] 2) (in_left 0 1 2 3 (var 4) (var 9)) (in_left 0 1 2 3 (var 5) (var 9)).
 Example vertical_half_control : ty_ok V vhalf = true.
 Proof. vm_compute. reflexivity. Qed.
-Example vertical_half_refused : accepts V (c_ V vhalf) vhalf = true.
+(* Accepted: the whiskering of α alone is the only cell of its type; β is not used *)
+Example vertical_half : accepts V (c_ V vhalf) vhalf = true.
 Proof. vm_compute. reflexivity. Qed.
 (* An unused cell is refused: α : f ⇒ f, and f ⇒ f *)
 Definition loop : Ctx K := extend (extend (stars 2) (hom [0] 1)) (arr (hom [0] 1) (var 2) (var 2)).
@@ -160,9 +161,9 @@ Example cell3_back_control : ty_ok H hback = true.
 Proof. vm_compute. reflexivity. Qed.
 Example cell3_back_refused : accepts H (c_ H hback) hback = false.
 Proof. vm_compute. reflexivity. Qed.
-(* Γ unused: α ⇛ α *)
+(* Γ unused: α ⇛ α, the identity, which is the only cell of this type *)
 Definition hloop : Ty K := arr fg_ty (wh 6) (wh 6).
-Example cell3_unused_refused : accepts H (c_ H hloop) hloop = true.
+Example cell3_unused : accepts H (c_ H hloop) hloop = true.
 Proof. vm_compute. reflexivity. Qed.
 (* the type of Γ as ≡ is a different cell: Γ : α ⇛ β does not give α ≡ β *)
 Definition heqv : Ty K := eqv fg_ty (wh 6) (wh 7).
@@ -269,17 +270,15 @@ Example gamma_whisker_back_refused : accepts GR (c_ GR gamma_p_back) gamma_p_bac
 Proof. vm_compute. reflexivity. Qed.
 (* With a at the leaf: (Γ ◃ p) ; (a ▹ m′), from (p ◃ α) ; (a ▹ m′) to (p ◃ β) ; (a ▹ m′),
    at the level of then_. It is the whiskering of Γ ◃ p by a ▹ m′, a CaTT coherence over
-   the two ([gamma_then]). As one coherence over the whole context it is refused: the
-   input word reads Θ′ = u →p,p′→ X →m,m′→ Z with a, α, β, Γ, curried the Gray tensor
-   D¹ ⊗ D² of dimension 3 in the hom, and the globular rule takes operations of the
-   full dimension only, while this cell has dimension 2 there; in the Gray tensor it
-   is a composite, not a generator, as the term shows. *)
+   the two ([gamma_then]). It is also one coherence over the whole context: the input word
+   reads Θ′ = u →p,p′→ X →m,m′→ Z with a, α, β, Γ, curried the Gray tensor D¹ ⊗ D² in the
+   hom, and there it is the only cell of its type, although it is not the total cell. *)
 Definition GRa' : Ctx K := extend (extend GR (hom [] 0)) (arr (hom [] 0) (var 7) (var 8)).
 Definition via al := then_ (hom [] 1) (mp 2 7) (mp 3 7) (mp 3 8) (wal 2 3 al 7) (wa 3 7 8 9).
 Definition gamma_then : Ty K := arr (arr (hom [] 1) (mp 2 7) (mp 3 8)) (via 4) (via 5).
 Example gamma_then_control : ty_ok GRa' gamma_then = true.
 Proof. vm_compute. reflexivity. Qed.
-Example gamma_then_one_coherence_refused : accepts GRa' (c_ GRa' gamma_then) gamma_then = false.
+Example gamma_then_one_coherence : accepts GRa' (c_ GRa' gamma_then) gamma_then = true.
 Proof. vm_compute. reflexivity. Qed.
 Definition o01 : Ty K := arr star (var 0) (var 1).
 Definition W3 : Ctx K := extend (extend (extend (extend (extend (extend (extend (stars 2) o01) o01) o01) (arr o01 (var 2) (var 3))) (arr o01 (var 2) (var 3))) (arr (arr o01 (var 2) (var 3)) (var 5) (var 6))) (arr o01 (var 3) (var 4)).

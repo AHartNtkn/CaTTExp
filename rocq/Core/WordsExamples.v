@@ -26,13 +26,13 @@ Lemma atoms_ok a : ok_tm K T G (snd (at_ a)) (fst (at_ a)).
 Proof. destruct a; [now apply ok_var..| | |]; apply (checks_sound K T 40); vm_compute; reflexivity. Qed.
 Definition words_ok_here e : composites (W.adim at_) e -> inhabited (ok_tm K T G (snd (W.raw at_ e)) (fst (W.raw at_ e))) <-> W.exact at_ e.
 Proof.
-  apply (W.words_ok T (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) at_ aface);
+  apply (W.words_ok T (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) at_ aface);
     [now intros []|now intros [] []|exact atoms_ok].
 Qed.
 Definition equal_words_here a b : composites (W.adim at_) a -> composites (W.adim at_) b ->
   W.word_eq T at_ G (W.raw at_ a) (W.raw at_ b) -> nf (W.adim at_) a = nf (W.adim at_) b.
 Proof.
-  apply (W.equal_words T (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) at_ aface).
+  apply (W.equal_words T (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) at_ aface).
   - now intros [].
   - now intros [] [].
   - exact atoms_ok.

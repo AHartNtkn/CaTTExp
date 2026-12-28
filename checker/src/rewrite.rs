@@ -247,7 +247,7 @@ impl Checker {
         }
         match self.st.tmd(t) {
             Tm::Lam(..) => out.push(t),
-            Tm::Sg(SgK::Lift(0), b, _) if self.cone_legs(*b).is_some() => out.push(t),
+            Tm::Sg(SgK::Lift(0), b, _) if matches!(self.st.breps.get(*b), Brep::Sig(true, _)) => out.push(t),
             Tm::Coh(_, a) => {
                 for x in a.clone() {
                     self.lam_nodes(x, out, seen);
@@ -650,6 +650,10 @@ impl Checker {
         let only_lim = self.st.ty_dim(lb) == dim + 1 && dim == 1 && {
             let mut lams = vec![];
             self.lam_nodes(cur, &mut lams, &mut Default::default());
+            lams.retain(|&l| match self.st.tmd(l).clone() {
+                Tm::Sg(SgK::Lift(0), b, _) => self.cone_legs(b).is_some() || self.is_arrow_cone(b),
+                _ => true,
+            });
             let mut recs = vec![];
             self.rec_nodes(cur, &mut recs, &mut Default::default());
             lams.iter().any(|l| matches!(self.st.tmd(*l), Tm::Lam(bb, _, _) if matches!(self.st.breps.get(*bb), Brep::Lim(..))) || matches!(self.st.tmd(*l), Tm::Sg(..))) || !recs.is_empty()
@@ -755,11 +759,74 @@ impl Checker {
         if dim == 1 && found.len() < limit {
             let mut lams = vec![];
             self.lam_nodes(cur, &mut lams, &mut Default::default());
+            // lifts into cones, with or without arrows
+            lams.retain(|&l| match self.st.tmd(l).clone() {
+                Tm::Sg(SgK::Lift(0), b, _) => self.cone_legs(b).is_some() || self.is_arrow_cone(b),
+                _ => true,
+            });
             for lam in lams {
                 if let Tm::Sg(SgK::Lift(0), bb, sg) = self.st.tmd(lam).clone() {
+                    let (w, body) = (sg[0], sg[1..].to_vec());
+                    if self.is_arrow_cone(bb) {
+                        // a cone with arrows (item 4, slice 2): as over a
+                        // limit, the arrow components at the changed leg move
+                        let mut ends = vec![];
+                        let mut th = vec![];
+                        let mut bad = false;
+                        for j in 0..body.len() {
+                            if self.cone_legs_at(bb, j + 1).is_some() {
+                                ends.push(None);
+                                th.push(SK);
+                            } else if let Ok((ix, iy, t)) = self.ac_arrow_ends(bb, j + 1) {
+                                ends.push(Some((ix - 1, iy - 1)));
+                                th.push(t);
+                            } else {
+                                bad = true;
+                            }
+                        }
+                        if bad {
+                            continue;
+                        }
+                        for k in 0..body.len() {
+                            let Ok(lt) = self.infer(body[k]) else { continue };
+                            let Ok((inner, _)) = self.rw_cands(lt, body[k], lem, target_side, inverse, limit) else { continue };
+                            for st in inner {
+                                let (lc, l1, l2) = match self.lim_lamc_core(bb, w, &th, &body, k, &st, !target_side, &ends) {
+                                    Ok(x) => x,
+                                    Err(e) => {
+                                        note.get_or_insert(Try::Refused(format!("{} occurs in leg {} of {}, but {}", lem.label, k + 1, self.pp(lam), e)));
+                                        continue;
+                                    }
+                                };
+                                if (target_side && l2 != lam) || (!target_side && l1 != lam) {
+                                    continue;
+                                }
+                                let note2 = match (self.st.tmd(l1).clone(), self.st.tmd(l2).clone()) {
+                                    (Tm::Sg(SgK::Lift(0), _, a), Tm::Sg(SgK::Lift(0), _, b2)) => self.moved_note(&a[1..], &b2[1..], k, lc, "legs"),
+                                    _ => String::new(),
+                                };
+                                let how = format!("{}, {}, in leg {} of the cone {} by Λ on cells{} ({})", side, dir, k + 1, self.pp(lam), note2, st.how);
+                                if lam == cur {
+                                    if !found.iter().any(|f| (f.from, f.to) == (l1, l2)) {
+                                        found.push(Step { cell: lc, from: l1, to: l2, how, inst: st.inst });
+                                    }
+                                } else if let Ok(v) = self.cong_step(b, cur, lam, l1, l2, lc) {
+                                    for (h, s2, t2, w2) in v {
+                                        if found.iter().any(|f| (f.from, f.to) == (s2, t2)) {
+                                            continue;
+                                        }
+                                        found.push(Step { cell: h, from: s2, to: t2, how: format!("{}; {}", how, w2), inst: st.inst.clone() });
+                                    }
+                                }
+                                if found.len() >= limit {
+                                    return Ok((found, note));
+                                }
+                            }
+                        }
+                        continue;
+                    }
                     // a cone (item 4): an occurrence in one leg, by Λ on cells
                     // with identities on the other legs
-                    let (w, body) = (sg[0], sg[1..].to_vec());
                     for k in 0..body.len() {
                         let Ok(lt) = self.infer(body[k]) else { continue };
                         let Ok((inner, _)) = self.rw_cands(lt, body[k], lem, target_side, inverse, limit) else { continue };
@@ -1359,7 +1426,6 @@ impl Checker {
         st: &Step,
         known_src: bool,
     ) -> R<(TmId, TmId, TmId)> {
-        let n = c.len();
         let mut ends = vec![];
         for e in es {
             ends.push(match self.st.tyv(e.ty) {
@@ -1373,6 +1439,24 @@ impl Checker {
                 _ => return Err("the diagram is not 1-dimensional (not in this slice)".into()),
             });
         }
+        self.lim_lamc_core(bb, w, th, c, k, st, known_src, &ends)
+    }
+
+    /// lim_lamc over the arrows' ends (x, y) (None at an object entry); also
+    /// for a cone with arrows, where the result is built by ac_lamc
+    #[allow(clippy::too_many_arguments)]
+    fn lim_lamc_core(
+        &mut self,
+        bb: BrepId,
+        w: TmId,
+        th: &[TmId],
+        c: &[TmId],
+        k: usize,
+        st: &Step,
+        known_src: bool,
+        ends: &[Option<(usize, usize)>],
+    ) -> R<(TmId, TmId, TmId)> {
+        let n = c.len();
         let obj_k = ends[k].is_none();
         if obj_k {
             // which arrows touch k, and whether the known side makes them easy
@@ -1402,12 +1486,12 @@ impl Checker {
                     let rho = self.des(DesKind::Rho, st.cell)?;
                     let e = self.des(DesKind::L, rho)?;
                     self.infer(e).map_err(|e| format!("{}: {}", lax, e))?;
-                    return self.lim_lamc_easy(bb, w, es, th, c, k, st, true, &ends, Some((ir, e)));
+                    return self.lim_lamc_easy(bb, w, th, c, k, st, true, ends, Some((ir, e)));
                 }
                 let inv = self.des(DesKind::L, st.cell)?;
                 self.infer(inv).map_err(|e| format!("{}: {}", lax, e))?;
                 let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
-                let (lc, a, b2) = self.lim_lamc(bb, w, es, th, c, k, &rs, true)?;
+                let (lc, a, b2) = self.lim_lamc_core(bb, w, th, c, k, &rs, true, ends)?;
                 let d = self.des(DesKind::L, lc)?;
                 self.infer(d).map_err(|e| format!("Λ on cells of the inverse step is not invertible: {}", e))?;
                 return Ok((d, b2, a));
@@ -1417,20 +1501,19 @@ impl Checker {
                 let inv = self.des(DesKind::L, st.cell)?;
                 self.infer(inv).map_err(|e| format!("the cone extends only the other way, and the step is not invertible: {}", e))?;
                 let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
-                let (lc, a, b2) = self.lim_lamc_easy(bb, w, es, th, c, k, &rs, !known_src, &ends, None)?;
+                let (lc, a, b2) = self.lim_lamc_easy(bb, w, th, c, k, &rs, !known_src, ends, None)?;
                 let d = self.des(DesKind::L, lc)?;
                 self.infer(d).map_err(|e| format!("Λ on cells of the inverse step is not invertible: {}", e))?;
                 return Ok((d, b2, a));
             }
         }
-        self.lim_lamc_easy(bb, w, es, th, c, k, st, known_src, &ends, None)
+        self.lim_lamc_easy(bb, w, th, c, k, st, known_src, ends, None)
     }
 
     fn lim_lamc_easy(
         &mut self,
         bb: BrepId,
         w: TmId,
-        _es: &[Entry],
         th: &[TmId],
         c: &[TmId],
         k: usize,
@@ -1514,10 +1597,14 @@ impl Checker {
                 };
             }
         }
-        let mut args = c1.clone();
-        args.extend(c2.iter().copied());
-        args.extend(m);
-        let lc = self.st.tm(Tm::LamC(bb, w, args));
+        let lc = if self.is_arrow_cone(bb) {
+            self.ac_lamc(bb, w, &c1, &c2, &m)?
+        } else {
+            let mut args = c1.clone();
+            args.extend(c2.iter().copied());
+            args.extend(m);
+            self.st.tm(Tm::LamC(bb, w, args))
+        };
         let lt = self.infer(lc)?;
         let Ty::Arr(_, l1, l2) = self.st.tyv(lt) else { return Err("LamC is not a cell".into()) };
         Ok((lc, l1, l2))

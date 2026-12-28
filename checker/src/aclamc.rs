@@ -115,6 +115,8 @@ impl Checker {
         }
         let ci = self.plug(sig, &ws, &[ii])?;
         let phi = self.mv(ci, kap[0], kap[1])?;
+        self.cone_lamc_of.insert(phi, (b, w, c.to_vec(), c2.to_vec(), m.to_vec()));
+        self.ac_lamc_cyl.insert(phi, m.to_vec());
         Ok(AcLamc { phi, ci, l2, sgt, um, ws, tl, ends })
     }
 

@@ -1626,9 +1626,11 @@ impl Checker {
     /// MV2MV2 : mv2(kf2, kg2, ks2, kt2; mv2(kf, kg, ks, kt; m)) ≡ mv2(kf ; kf2, kg ; kg2, KS, KT; m)
     pub(crate) fn abc_mv2mv2(&mut self, outer: TmId) -> R<TmId> {
         let Tm::Coh(_, oa) = self.st.tmd(outer).clone() else { return Err("MV2MV2: not mv2".into()) };
+        if oa.len() < 14 { return Err("MV2MV2: not mv2".into()) }
         let no = oa.len() - 14;
         let (kf2, kg2, ks2, kt2, inner) = (oa[no + 3], oa[no + 6], oa[no + 9], oa[no + 12], oa[no + 13]);
         let Tm::Coh(_, ia) = self.st.tmd(inner).clone() else { return Err("MV2MV2: inner not mv2".into()) };
+        if ia.len() < 14 { return Err("MV2MV2: inner not mv2".into()) }
         let ni = ia.len() - 14;
         let (kf, kg, ks, kt, m) = (ia[ni + 3], ia[ni + 6], ia[ni + 9], ia[ni + 12], ia[ni + 13]);
         let n = ni;
@@ -1675,6 +1677,9 @@ impl Checker {
     /// MVH2 : mvh(ks, kt; m) ≡ mv2(refl, refl, MVR(s) ; ks, MVR(t) ; kt; m), MVR(s) : mv(s, refl, refl) ≡ s
     pub(crate) fn abc_mvh2(&mut self, x: TmId) -> R<TmId> {
         let Tm::Coh(_, la) = self.st.tmd(x).clone() else { return Err("MVH2: not mvh".into()) };
+        if la.len() < 10 {
+            return Err("MVH2: not mvh".into());
+        }
         let n = la.len() - 10;
         let h = self.mf_head(&format!("abc_mvh2{}", n), &mut |ck, gn| {
             let (_, _, mt) = ck.gmaps(gn, n);
@@ -4792,11 +4797,29 @@ impl Checker {
 
     /// split a forward ks (a KCOMP nest of step moves) as (A, B, ks ≡ VCMV(A, B))
     pub(crate) fn abc_split_rec(&mut self, k: TmId) -> R<(TmId, TmId, TmId)> {
+        thread_local! { static DEPTH: std::cell::Cell<usize> = std::cell::Cell::new(0); static CALLS: std::cell::Cell<usize> = std::cell::Cell::new(0); }
+        let d = DEPTH.with(|c| { c.set(c.get() + 1); c.get() });
+        let n = CALLS.with(|c| { c.set(c.get() + 1); c.get() });
+        if std::env::var("KBCA_SPLITDBG").is_ok() && (d > 40 || n % 1000 == 0) {
+            eprintln!("SPLIT depth {} calls {} k = {}", d, n, self.abc_tree(k, 0));
+        }
+        if d > 200 {
+            DEPTH.with(|c| c.set(c.get() - 1));
+            return Err("split: too deep".into());
+        }
+        let r = self.abc_split_rec0(k);
+        DEPTH.with(|c| c.set(c.get() - 1));
+        r
+    }
+
+    fn abc_split_rec0(&mut self, k: TmId) -> R<(TmId, TmId, TmId)> {
         // KCOMP(ks1, ks2) = (mvmv⁻¹ ; mvcong(ks1)) ; ks2
         if let Ok((x, ks2)) = self.etr_parts(k) {
             if let Ok((_, cong)) = self.etr_parts(x) {
                 if let Tm::Coh(_, ca) = self.st.tmd(cong).clone() {
-                    if self.abc_hname(cong).is_some_and(|s| s.starts_with("acs_mvcong")) {
+                    // the congruence is acs_mvcong, or the cone's C7 where
+                    // acs_mvcong builds that (C7's r is at len − 5 too)
+                    if self.abc_hname(cong).is_some_and(|s| s.starts_with("acs_mvcong") || s.starts_with("C7_")) {
                         let ks1 = ca[ca.len() - 5];
                         if self.abc_kcomp(ks1, ks2)? == k {
                             let (a1, b1, s1) = self.abc_split_rec(ks1)?;
@@ -4985,7 +5008,9 @@ impl Checker {
         if let Ok((x, ks2)) = self.etr_parts(k) {
             if let Ok((_, cong)) = self.etr_parts(x) {
                 if let Tm::Coh(_, ca) = self.st.tmd(cong).clone() {
-                    if self.abc_hname(cong).is_some_and(|s| s.starts_with("acs_mvcong")) {
+                    // the congruence is acs_mvcong, or the cone's C7 where
+                    // acs_mvcong builds that (C7's r is at len − 5 too)
+                    if self.abc_hname(cong).is_some_and(|s| s.starts_with("acs_mvcong") || s.starts_with("C7_")) {
                         let ks1 = ca[ca.len() - 5];
                         if self.abc_kcomp(ks1, ks2)? == k {
                             self.abc_leaves(ks1, out)?;
@@ -5263,7 +5288,10 @@ impl Checker {
         let v1 = self.esym_arg_pub(lv[0])?;
         let kfb0 = self.abc_kfb0(cx.um, cx.l2, bu[yi], &cx.ws, ups[eps], [v1, lv[1], lv[2]], beta, k).map_err(|x| format!("[KFB0 {}] {}", eps, x))?;
         let (_, bl, _) = self.eq_ends(kfb0)?;
-        if bl != ir { return Err(format!("W2: KFB0 at {} does not continue IKA", eps)) }
+        if bl != ir {
+            if std::env::var("KBCA_DIFF").is_ok() { self.abc_diff(bl, ir, 0); }
+            return Err(format!("W2: KFB0 at {} does not continue IKA", eps))
+        }
         self.mf_etr(ika, kfb0)
     }
 
@@ -5446,5 +5474,69 @@ impl Checker {
         let l = self.mf_etr(mw, vi)?;
         let r = self.abc_vcmv(pa, pb)?;
         Ok((l, r, pa, pb))
+    }
+}
+
+impl Checker {
+    /// x ; rest ≡ x₂ ; rest from E : x ≡ x₂ (x, x₂ : A ≡ B, rest : B ≡ C, cells between maps)
+    pub(crate) fn abc_etrl(&mut self, e: TmId, rest: TmId) -> R<TmId> {
+        let (_, x, x2) = self.eq_ends(e)?;
+        let (ct, a, b) = self.eq_ends(x)?;
+        let (_, _, c) = self.eq_ends(rest)?;
+        let (mt, f, g) = self.cell_of_ty(ct)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.mf_head(&format!("abc_etrl_{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let ct = ck.st.arr(mt, f, g);
+            let a = gn.v(ck, "A", ct);
+            let b = gn.v(ck, "B", ct);
+            let xt = ck.st.ty(Ty::Eqv(ct, a, b));
+            let x = gn.v(ck, "x", xt);
+            let x2 = gn.v(ck, "x2", xt);
+            let et = ck.st.ty(Ty::Eqv(xt, x, x2));
+            let e = gn.v(ck, "E", et);
+            let _ = e;
+            let c = gn.v(ck, "Cc", ct);
+            let rt = ck.st.ty(Ty::Eqv(ct, b, c));
+            let rest = gn.v(ck, "rest", rt);
+            let l = ck.mf_etr(x, rest)?;
+            let r = ck.mf_etr(x2, rest)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = ins;
+        args.extend([out, f, g, a, b, x, x2, e, c, rest]);
+        self.coh_at(hd, args)
+    }
+
+    fn cell_of_ty(&mut self, ct: TyId) -> R<(TyId, TmId, TmId)> {
+        match self.st.tyd(ct).clone() {
+            Ty::Arr(mt, f, g) => Ok((mt, f, g)),
+            _ => Err("not a cell type between maps".into()),
+        }
+    }
+}
+
+impl Checker {
+    /// debug: the first places where two terms differ (KBCA_DIFF)
+    pub(crate) fn abc_diff(&mut self, a: TmId, b: TmId, d: usize) {
+        if a == b || d > 12 { return }
+        match (self.st.tmd(a).clone(), self.st.tmd(b).clone()) {
+            (Tm::Coh(h1, x), Tm::Coh(h2, y)) if h1 == h2 && x.len() == y.len() => {
+                for (i, (u, v)) in x.iter().zip(y.iter()).enumerate() {
+                    if u != v {
+                        eprintln!("{}arg {} of {}", " ".repeat(d), i, self.abc_hname(a).unwrap_or_default());
+                        self.abc_diff(*u, *v, d + 1);
+                        return;
+                    }
+                }
+            }
+            _ => {
+                eprintln!("{}A = {}", " ".repeat(d), self.pp(a).chars().take(400).collect::<String>());
+                eprintln!("{}B = {}", " ".repeat(d), self.pp(b).chars().take(400).collect::<String>());
+            }
+        }
     }
 }

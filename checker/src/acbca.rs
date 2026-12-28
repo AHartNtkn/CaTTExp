@@ -1552,7 +1552,13 @@ impl Checker {
                                                             match r {
                                                                 Ok((b_, t_)) => {
                                                                     eprintln!("KT: BRT at {} leg {} ok", self.pp(tau[0]), j);
-                                                                    if std::env::var("K5BRTD").is_ok() { let (_, dd) = self.etr_parts(b_)?; lkn.push((format!("!BD{}", k), dd)); }
+                                                                    if std::env::var("K5SRT").is_ok() {
+                                                                        let (_, dd) = self.etr_parts(b_)?;
+                                                                        let (d0, lam) = self.etr_parts(dd)?;
+                                                                        let (sv, rts) = self.rt_srt(d0, lam)?;
+                                                                        lkn.push((format!("!SL{}", k), sv)); lkn.push((format!("!RTSL{}", k), rts));
+                                                                    }
+                                                                    else if std::env::var("K5BRTD").is_ok() { let (_, dd) = self.etr_parts(b_)?; lkn.push((format!("!BD{}", k), dd)); }
                                                                     else { lkn.push((format!("!BB{}", k), b_)); lkn.push((format!("!BRT{}", k), t_)); }
                                                                     k += 1; }
                                                                 Err(e) => eprintln!("KT: BRT at {} leg {}: {}", self.pp(tau[0]), j, e.chars().take(150).collect::<String>()),

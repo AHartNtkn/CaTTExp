@@ -2669,6 +2669,35 @@ impl Checker {
         self.coh_at(hd, args)
     }
 
+    /// SRT : d ≡ (S⁻¹ ; E⁻¹) for d : N ≡ Q, E : Q ≡ P, S := E⁻¹ ; d⁻¹ : P ≡ N
+    /// (the solve round trip for a (con) cell whose end is P behind E)
+    pub(crate) fn rt_srt(&mut self, d: TmId, e: TmId) -> R<(TmId, TmId)> {
+        let (mt, nn, qq) = self.eq_ends(d)?;
+        let (_, _, pp) = self.eq_ends(e)?;
+        let (ws, c) = self.io(mt)?;
+        let n = ws.len();
+        let hd = self.mf_head(&format!("rt_srt{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let c = gn.v(ck, "C", st);
+            let mt = ck.st.multi(ws.clone(), c);
+            let nn = gn.v(ck, "N", mt);
+            let qq = gn.v(ck, "Q", mt);
+            let pp = gn.v(ck, "P", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, nn, qq)); let d = gn.v(ck, "d", t);
+            let t = ck.st.ty(Ty::Eqv(mt, qq, pp)); let e = gn.v(ck, "E", t);
+            let es = ck.esym1(e)?; let ds = ck.esym1(d)?;
+            let s = ck.etr_any(es, ds)?;
+            let ss = ck.esym1(s)?; let r = ck.etr_any(ss, es)?;
+            ck.eqv_of(d, r)
+        })?;
+        let es = self.esym1(e)?; let ds = self.esym1(d)?;
+        let s = self.etr_any(es, ds)?;
+        let mut args = ws;
+        args.extend([c, nn, qq, pp, d, e]);
+        Ok((s, self.coh_at(hd, args)?))
+    }
+
     pub(crate) fn tms_in_ty_pub(&self, t: TyId, out: &mut Vec<TmId>) { self.tms_in_ty_c(t, out) }
 
     fn tms_in_ty_c(&self, t: TyId, out: &mut Vec<TmId>) {

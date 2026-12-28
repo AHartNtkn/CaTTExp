@@ -23,6 +23,7 @@ Checker/Check.v
 Facts/NaturalityPremises.v
 Facts/CoherenceDomain.v
 Facts/CounitUnique.v
+Facts/Equality.v
 Facts/FiniteSubstitution.v
 Facts/InverseFormation.v
 Facts/Presupposition.v

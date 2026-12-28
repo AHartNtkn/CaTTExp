@@ -2688,6 +2688,39 @@ impl Checker {
         self.rt_gen_k(Some("kt_mid"), l, r, &[("W", ww), ("T", tt), ("l1", l1), ("l2", l2), ("!Phi", phi), ("A", aa), ("pix", pix), ("cx", cx), ("!ex", ex), ("cx2", cx2), ("!ex2", ex2), ("mx", mx), ("B", bb), ("th", th), ("!chx", chx), ("!S", s), ("!RTS", rts)])
     }
 
+    /// MID at an end without θ: Φ ▹ q ; |KR⁻¹| ≡ |KL⁻¹| ; m from the leg ch
+    /// (the betaC leg at that entry), kl : kl₀ ≡ KL, kr : kr₀ ≡ KR
+    pub(crate) fn rt_kt_mid_y(&mut self, ch: TmId, kl: TmId, kr: TmId, phi: TmId, q: TmId) -> R<TmId> {
+        let (_, _, kk) = self.eq_ends(kl)?;
+        let (_, _, kp) = self.eq_ends(kr)?;
+        let wq = self.whisk_r(phi, q)?;
+        let a = { let x = self.esym1(kp)?; self.coh_abs(x)? };
+        let l = self.comp(wq, a)?;
+        let (_, cl, cr) = self.eq_ends(ch)?;
+        let Tm::Coh(_, cra) = self.st.tmd(cr).clone() else { return Err("MIDy: ch rhs".into()) };
+        let mx = *cra.last().unwrap();
+        let Tm::Coh(_, cla) = self.st.tmd(cl).clone() else { return Err("MIDy: ch lhs".into()) };
+        let abe2 = *cla.last().unwrap();
+        let abe = cra[cra.len() - 3];
+        let b = { let x = self.esym1(kk)?; self.coh_abs(x)? };
+        let r = self.comp(b, mx)?;
+        let (abe, abe2) = (self.st.strip_ev(abe), self.st.strip_ev(abe2));
+        let ex = self.abs_arg(abe)?;
+        let ex2 = self.abs_arg(abe2)?;
+        let (_, _, cx) = self.eq_ends(ex)?;
+        let (_, _, cx2) = self.eq_ends(ex2)?;
+        let (_, l1, l2) = { let t = self.infer(phi)?; match self.st.tyd(t).clone() { Ty::Arr(b, x, y) => (b, x, y), _ => return Err("MIDy: Φ".into()) } };
+        let (ww, tt) = { let t = self.infer(l1)?; let (i, c) = self.io(t)?; (i[0], c) };
+        let aa = { let t = self.infer(q)?; let (_, c) = self.io(t)?; c };
+        let s = self.abc_solve(ch)?;
+        let rts = self.rt_rts(ch)?;
+        if std::env::var("KMIDY_DEBUG").is_ok() {
+            let (_, ll, lr) = self.eq_ends(ch)?;
+            eprintln!("MIDy: l {} r {} / ch {} {}", self.pp(l).chars().take(600).collect::<String>(), self.pp(r).chars().take(600).collect::<String>(), self.pp(ll).chars().take(600).collect::<String>(), self.pp(lr).chars().take(600).collect::<String>());
+        }
+        self.rt_gen_k(Some("kt_mid_y"), l, r, &[("W", ww), ("T", tt), ("l1", l1), ("l2", l2), ("!Phi", phi), ("A", aa), ("q", q), ("cx", cx), ("!ex", ex), ("cx2", cx2), ("!ex2", ex2), ("mx", mx), ("!ch", ch), ("!S", s), ("!RTS", rts)])
+    }
+
     /// R_θ : s₂′ ; |kg⁻¹| ≡ |km⁻¹| ; s₂ (XC(B)'s type), from MID and the
     /// move identities km ≡ K, kg ≡ K′
     pub(crate) fn rt_kt_target(&mut self, kmid: TmId, kgid: TmId, mid: TmId, s2p: TmId, s2: TmId) -> R<TmId> {

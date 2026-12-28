@@ -32,13 +32,6 @@ pub fn lim_sheet() -> bool {
     *ON.get_or_init(|| std::env::var("KLIM_LEGACY").is_err())
 }
 
-/// slice 2: limits with lax arrows as cones, on by default
-/// (KLIM_ARROWS_LEGACY=1 turns the old former back on, for comparison only)
-pub fn lim_arrows() -> bool {
-    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("KLIM_ARROWS_LEGACY").is_err())
-}
-
 pub struct Elab {
     pub ck: Checker,
     item_note: Option<String>,
@@ -63,7 +56,6 @@ pub struct Elab {
     /// the rejected `fail` items (negative controls), for the export's
     /// `checks Γ t A ≡ false` claims (ledger S77(g)): (label, Γ, A, t)
     pub rejected: Vec<(String, Vec<VarId>, TyId, TmId)>,
-    pub base_dir: std::path::PathBuf,
     pub imported: Vec<String>,
     pub file: String,
     /// The variable of a closed telescope is canonical in its prefix: two
@@ -245,7 +237,7 @@ impl Elab {
         Ok(if matches!(self.ck.st.tmd(t), Tm::MM(Mm::Comp, _)) { None } else { Some(t) })
     }
 
-    pub fn new(base_dir: std::path::PathBuf) -> Elab {
+    pub fn new() -> Elab {
         Elab {
             ck: Checker::new(),
             item_note: None,
@@ -256,7 +248,6 @@ impl Elab {
             defs: HashMap::new(),
             scopes: vec![],
             results: vec![],
-            base_dir,
             imported: vec![],
             file: String::new(),
             canon: HashMap::new(),
@@ -474,7 +465,7 @@ impl Elab {
         if matches!(self.ck.st.tmd(out), Tm::Var(v) if car.contains(v)) || !self.ck.st.mentions_var(out, &car) {
             return Ok(None);
         }
-        let mut push = |me: &mut Self, nm: &str, t: TyId, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>| -> R<TmId> {
+        let push = |me: &mut Self, nm: &str, t: TyId, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>| -> R<TmId> {
             if let Some(x) = me.lim_expand(nm, t, es, names, vs)? {
                 return x.ok_or_else(|| format!("signature entry {} is a map, not a cell", nm));
             }
@@ -1179,7 +1170,7 @@ impl Elab {
                     let b = self.ck.cone_brep(&th, &names)?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
                 }
-                if lim_sheet() && lim_arrows() && es.iter().all(|e| e.marks == Marks::default() && (e.ty == star || matches!(self.ck.st.tyd(e.ty), Ty::Arr(a0, _, _) if *a0 == star))) {
+                if lim_sheet() && es.iter().all(|e| e.marks == Marks::default() && (e.ty == star || matches!(self.ck.st.tyd(e.ty), Ty::Arr(a0, _, _) if *a0 == star))) {
                     // slice 2: a diagram with lax arrows is the cone with a
                     // cell entry per arrow
                     let th = self.exprs(args)?;
@@ -1242,7 +1233,7 @@ impl Elab {
                 Ok(self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![])))
             }
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
-            Expr::Mu(ctx) if crate::mufirst::mu_sheet() && self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(false, ctx.clone())),
+            Expr::Mu(ctx) if self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(false, ctx.clone())),
             Expr::Mu(ctx) => {
                 self.scopes.push(HashMap::new());
                 self.in_legacy_mu += 1;
@@ -3274,7 +3265,7 @@ impl Elab {
             }
             self.file = fname.clone();
             match &it {
-                Item::Section { name, ctx, .. } => {
+                Item::Section { name, ctx } => {
                     self.sections.push((name.clone(), ctx.clone()));
                     continue;
                 }
@@ -3728,7 +3719,7 @@ impl Elab {
             }
             marks_of(&ms).close_obj()
         };
-        let mut try_lv = |el: &mut Elab, lv: &[u32]| -> bool {
+        let try_lv = |el: &mut Elab, lv: &[u32]| -> bool {
             let it2 = Item::Check { ctx: render(lv), ty: ty.clone(), body: body.clone(), line, expect_fail: false, label: label.clone() };
             el.item_inner(&it2).is_ok()
         };

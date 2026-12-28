@@ -53,7 +53,8 @@ Definition full_d (E : Ctx name) x : Ctx name :=
     eqv (eqv (arr star P X) (comp P e t X p) (comp P e (g 12) X p)) (whisk_at n_cell false [false] [P; e; X; p] [(t, g 12)] (v (1 + j))) (pf (thn n_cell c1 c2))] E.
 Definition Dfull := full_d (over_star_ (ctx [])) 0.
 Example d_context : ok_ctx_ Dfull = true. Proof. vm_cast_no_check (eq_refl true). Qed.
-(* it is an entry like the others: a morphism has a component at it *)
+(* it is an entry like the others: a morphism has a component at it. Only the context and the signature are checked here, and
+   not (lift), (unit) and (nat) *)
 Example d_signature : star_signature 0 Dfull && cell_over 0 Dfull 9 = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Example d_roles : map (role_at 0 Dfull) (seq 9 3) = [plain; plain; plain]. Proof. vm_compute. reflexivity. Qed.
 Example d_with_a_point : star_signature 2 (op_ (full_d (over_star_ G1) 2) 2 top0 (v 0) (v 1)) = true. Proof. vm_cast_no_check (eq_refl true). Qed.

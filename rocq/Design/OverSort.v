@@ -42,8 +42,8 @@
    and (lift), (unit) and (nat) at sums and function objects, which are too large to be written out. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Core.CoreCan Core.FullOver.
-From CaTTExp Require Design.CartesianIdentity Design.AlongIdentity.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Core.CoreCan.
+From CaTTExp Require Core.FullOver Design.CartesianIdentity Design.AlongIdentity.
 Import ListNotations.
 Local Abbreviation K := name.
 Local Notation v := (@var K).
@@ -204,11 +204,11 @@ Definition cell_over q (E : Ctx K) j : bool :=
    transport has an inverse (Core/FullOver.v). The sheet has two entries d and e here. They are the same data: d with o_d, and e with
    o_e, are a half adjoint inverse of c (notes/structures-over-a-base.md §2) *)
 Definition to_hom (x : nat) : Tm K :=
-  let X := v x in let A := arrows n_st X in let s := a_src n_st X in let t := a_tgt n_st X in let r := a_cell n_st X in
+  let X := v x in let A := FullOver.arrows n_st X in let s := FullOver.a_src n_st X in let t := FullOver.a_tgt n_st X in let r := FullOver.a_cell n_st X in
   hom_head s_lift 9 (map v (seq x 9) ++ [A; s; t; transport x true A s t r; transport_over x true A s t r]).
 Definition full_types (x : nat) : list (Ty K) :=
-  let A := arrows n_st (v x) in let H := hom_head s_form 9 (map v (seq x 9)) in
-  full_inverse n_cell A H (to_hom x) (9 + x).
+  let A := FullOver.arrows n_st (v x) in let H := hom_head s_form 9 (map v (seq x 9)) in
+  FullOver.full_inverse n_cell A H (to_hom x) (9 + x).
 Definition full_at q (E : Ctx K) x : bool :=
   over_star q E x && match lookup E (9 + x), lookup E (10 + x) with
     | Some A, Some B => forallb (fun '(a, b) => eqT a b) (combine [A; B] (full_types x)) | _, _ => false end.

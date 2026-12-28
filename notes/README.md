@@ -283,7 +283,8 @@ Read in this order. The first five are the present rules and what follows from t
 - [universe-as-last-family.md](universe-as-last-family.md): our design of a universe, as the last object with a small family, where "small" is read off an expression (S139; attacked once, holds after small repairs).
 - [universe-as-last-family-canonicity.md](universe-as-last-family-canonicity.md): soundness in open contexts and canonicity for that design (S139; read, holds with four repairs: `reviews/universe-as-last-family-canonicity-check-2026-12-27.md`).
 - [families-as-maps-to-the-sort.md](families-as-maps-to-the-sort.md): a family over B read as a map from B to ⋆; then descent is a case of first structures and the universe a case of last ones (S139; read).
-- [structures-over-the-sort.md](structures-over-the-sort.md): first structures over ⋆, a generalization in which a universe is an example like ℕ and descent is a case (S139; unread).
+- [structures-over-the-sort.md](structures-over-the-sort.md): first structures over ⋆, a generalization in which a universe is an example like ℕ and descent is a case (S139; rules and strength read, hold).
+- [structures-over-the-sort-canonicity.md](structures-over-the-sort-canonicity.md): soundness in open contexts and canonicity for first structures over ⋆ (S139; read, holds: `reviews/structures-over-the-sort-canonicity-check-2026-12-27.md`, whose §5 derives the base as a list).
 - [universe-as-hypothesis.md](universe-as-hypothesis.md): a closed family over a groupoid as a context, so that a universe can be assumed without a new rule (S139; unread).
 - [universe-by-small-places.md](universe-by-small-places.md): a universe rule as a condition on (form): if every fixed place holds a small object, the result is small, with a unique code. No finite list, no entry "closed under formation"; equivalent to the researchers' unique classification (S139, unread).
 - [universe-cost.md](universe-cost.md): what "no universes" costs.

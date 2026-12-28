@@ -158,7 +158,9 @@ In §4a S⃗ is Core(Z). The proofs read everything in this way.
 
 ## 5. (nat)
 
-The sheet asks that the target of C is a covariant expression. Now: *a covariant expression, or a base.* For an object over Γ this is the present text. For ⋆ the ends of C are terms of ⋆, so C is a cell between two of them, and the restriction "of type ≡" has to stay: w[σ] → w[τ] with other ends would carry a map h covariantly into a contravariant place of w. So the clause reads "or it is ≡ between terms of ⋆". This is not shorter than the accepted text. It only stands in one sentence with the condition on objects.
+The sheet asks that the target of C is a covariant expression. Now: *a covariant expression, or a base.* For an object over Γ this is the present text. For ⋆ the ends of C are terms of ⋆, or such terms after a map, and C is a cell between two of them, → or ≡, or a cell ≡ between such cells.
+
+*Corrected 2026-12-28.* This section said that only ≡ is allowed, because w[σ] → w[τ] might carry h into a contravariant place of w. That is unfounded. With the sources over Γ, (nat) at w[σ] ≡ w gives a cell ≡ between the value at σ and the value at τ, and conjugating with it turns every such C into a type of maps between total objects over Γ (`morphisms-by-contraction.md` §8a, Lemma F). So the wider clause adds no strength. It is needed on the sheet to give the type of the component h_r of a morphism at a cell r : u → v of a cone in ⋆, as in N ↓ X with P := ⋆.
 
 ## 6. One gap
 

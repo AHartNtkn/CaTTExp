@@ -205,6 +205,7 @@ Proof.
 Qed.
 Lemma pasting_deep (G : Ctx K) : pure_ctx G = true -> is_pasting G = true -> deep_ctx G = true.
 Proof.
+  clear - G.
   intros pG h. apply PastingCheck.check_pasting_sound in h; [|intros []]. pose proof (GrayDual.dual_vars _ (inhabits h)) as all. clear h.
   assert (every : forall i A, lookup G i = Some A -> PasteDual.vo (plain_ty A)) by (intros i A e; apply (all i); now rewrite plain_lookup, e). clear all.
   induction G as [|G IH A]; [reflexivity|]. cbn [pure_ctx] in pG. apply andb_true_iff in pG as [pG pA]. cbn [deep_ctx]. rewrite IH, variables_deep; auto.

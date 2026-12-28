@@ -50,12 +50,9 @@ def emit_extraction(names, out):
     print('Extraction "cross_runner.ml" parity_verdicts.', file=out)
 
 
-def generate(lines, out, symbolic=False, extract=False):
+def generate(lines, out, extract=False):
     """Consume only the definition and refl forms written by the exporter."""
     print(PREAMBLE, file=out)
-    if symbolic:
-        print("From CaTTExp Require Import GraySymbolicRule.", file=out)
-        print("Definition infer_symbolic := infer pure symbolic_side.", file=out)
     if extract:
         print("""From Stdlib Require Import Bool.Bool.
 Definition same_verdict a b := Bool.eqb (jinv a) (jinv b) && Bool.eqb (jps a) (jps b).
@@ -87,8 +84,6 @@ Definition same_verdict a b := Bool.eqb (jinv a) (jinv b) && Bool.eqb (jps a) (j
             raise ValueError(f"line {n}: expected an Agda refl proof")
         counts[kind] += 1
         expression = translate(claim)
-        if symbolic:
-            expression = expression.replace("gray_side ", "symbolic_side ").replace("infer_pure ", "infer_symbolic ")
         name = f"{kind}_{n}"
         if extract:
             actual, expected = expression.rsplit(" = ", 1)
@@ -107,10 +102,9 @@ Definition same_verdict a b := Bool.eqb (jinv a) (jinv b) && Bool.eqb (jps a) (j
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="KcheckCross.agda emitted by kcheck --agda")
-    parser.add_argument("--symbolic", action="store_true", help="check the symbolic Gray side condition")
     parser.add_argument("--extract", action="store_true", help="extract the verdict comparisons to OCaml")
     args = parser.parse_args()
-    counts = generate(args.source.read_text(encoding="utf-8").splitlines(), sys.stdout, args.symbolic, args.extract)
+    counts = generate(args.source.read_text(encoding="utf-8").splitlines(), sys.stdout, args.extract)
     print(", ".join(f"{n} {kind} checks" for kind, n in counts.items()), file=sys.stderr)
 
 

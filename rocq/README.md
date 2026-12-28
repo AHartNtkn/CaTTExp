@@ -125,9 +125,8 @@ python3 dag_query.py --scheduled \
 
 Use `--catt` for Finster–Mimram CaTT certificates, including DagSmall, DagMid
 and Horiz3 query 2. This mode caches head free-variable sets. The default
-uses the direct directed Gray rule and caches term supports by table ID.
-`--symbolic` uses the verified cache for small supports and keeps larger
-products factored. All three modes use a short reference comparison before
+uses the directed Gray rule (exactly one cell, `GrayChain.v`) and caches the
+values of terms by table ID. Both modes use a short reference comparison before
 starting the memoized comparison for a larger instantiation.
 Convert native mark claims with `dag_query.py --marks` and pass the result
 with `cattexp-reference --marks MARKS FILE`.
@@ -197,13 +196,13 @@ rocq compile -Q . CaTTExp ConeNegatives.v
 
 ## Theorems and remaining scope
 
-`GraySupport.v` defines the direct variable-form Gray rule.
-`WhiskerSide.v` proves that it reads a term only through its support (`gray_side_sim`), and that a unary coherence of the top cell of a disk has the support of that cell (`unary_image`, the tool for the general case of S141, not yet used); `gray_side_sim` is used in `Core/WhiskerReading.v`.
-`GraySymbolicRule.v` proves that the symbolic rule gives the same verdict,
-and `GrayFast.v` proves soundness and completeness of the symbolic typing
-checker. Factored supports avoid materializing products of tuple sets.
-Use `cross_check.py --symbolic` to evaluate this checker on the parity
-export. The direct implementation ran faster on that export.
+**The side condition is (coh!)** (sheet §4, `notes/three-simplifications.md` §1): a type t → u over a pasting context has a coherence when the free structure on the context has exactly one cell from ⟦t⟧ to ⟦u⟧, and t ≡ u when ⟦t⟧ = ⟦u⟧.
+
+- `GrayBasis.v`: the generators of the hom complexes of a pasting context, their boundaries, and the total chain. `GrayChain.v`: the search for the chains with a given boundary (`one_chain`, it stops at two), and the condition (`only_cell`, `same_cell`). `GraySupport.v`: the value of a term (`top_support`, where a coherence has the value of the one cell of its type), and the two tests `gray_operation` and `gray_coherence`.
+- `OneCell.v`: a chain with no boundary is empty (`no_cycle`), since the order of `StrictOrder.v` puts the sources of a generator before it and its targets after it. `OneCellSearch.v` and `OneCellTest.v`: the search finds a chain exactly when it is the only one (`one_chain_solution`, `solution_one_chain`).
+- `OneCellCases.v`: what the two cases of the former rule accepted is accepted, with the same value: with equal ends the identity is the only cell (`same_only`), and with total ends the total cell is (`total_only`).
+- `StrictSoundness.v`, `StrictModel.v`: every typed term is a cell of the free structure (`strict_soundness`), and the rules one by one, over any set of names (`model_coh`, `model_snoc`).
+- `WhiskerSide.v`: a term is read only through its value (`gray_side_sim`, `value_sim`), and a unary coherence of the top cell of a disk has the value of that cell (`unary_image`).
 
 ### The kernel with formers
 
@@ -497,8 +496,8 @@ What these theorems do not say:
   filler. In the replays an ambient `trunc n` is written as the groupoid mark it
   entails. The mark `linv_p` of the spec has no clause.
 
-`Print Assumptions` reports no global axioms for the core and symbolic
-checkers, mark substitution, the CaTT certificate and typed mark
+`Print Assumptions` reports no global axioms for the core
+checker, mark substitution, the CaTT certificate and typed mark
 checkers, the kernel with formers (soundness, completeness, substitution,
 presupposition, unfolding of definitions),
 closed-support reconstruction, total-cell construction, and
@@ -544,7 +543,6 @@ regenerating the answer from the committed query.
 - `Words.v`: composites, whiskers and identities as raw coherences in every dimension, their dimensions and their behaviour under substitution, and the equations (A), (U) and (D₀). That the composites are typed is proved in `CompositesTyped.v`, and checked for 13 small cases in `WordExamples.v`.
 - `Composites.v`: two disks glued along a k-cell are a pasting context, the faces of the generic composite are parallel, and the substitution given by two cells that meet is typed. The judgment is a parameter, and the side condition is a hypothesis.
 - `CompositeSide.v`: the Gray side condition for every generic composite, in every dimension (`composite_side`). It computes the support of each face: it is a boundary of the glued disks. So a composite is always an operation, and from dimension 2 on its two faces do not have the same value.
-- `CompositeFull.v`: the generic composite uses every variable of its glued disks, so the condition Gray.CcV holds between it and itself (`composite_full`).
 - `CompositesTyped.v`: `comp_wf`. The composite of two typed cells along a k-cell is typed when the k-target of the first is literally the k-source of the second, one of the two has dimension k + 1, and both have dimension > k. This holds over every signature whose constants have closed, typed types. Each cell is asked to be typed with its whole boundary, which follows from the cell being typed (`wf_cell`). `Core/Words.v` has the theorem for the kernel.
 - `NormalForm.v`: the normal form (NF′) of words over atoms, computed by structural recursion. `nf_equal`: words that are equal by (A), (U) and (D₀) have the same normal form, in every dimension. A block needs a whisker on both sides. Clause (ii) is in `TrivialCoherences.v`. `WordTerms.v` connects the words here to the raw terms of `Words.v`.
 - `NormalFormSound.v`: the converse, for typed words over a typed globular signature. `equal_iff_nf`: two typed words are equal by (A), (U) and (D₀), through typed words, exactly when they have the same normal form. A composite counts as typed when the faces it is glued along have the same normal form. Typed words fit (`typed_fits`), have typed faces and satisfy the globular equations. `WordExamples.v` gives a signature that meets the hypotheses.

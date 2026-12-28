@@ -311,6 +311,8 @@ Core/OverIdentity.v
 Core/Retraction.v
 Core/PointMorphisms.v
 Core/PullLifts.v
+Core/CommaMaps.v
+Core/TransportBaseChange.v
 Core/PointTransport.v
 Core/PointLifts.v
 Core/PushMaps.v

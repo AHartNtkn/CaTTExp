@@ -1409,7 +1409,7 @@ impl Checker {
                                                             deep.push((format!("{}{}{}", if eq { "!" } else { "" }, tag, i), *y));
                                                         }
                                                     }
-                                                    deep.retain(|(n, _)| !["!IKA", "!IKA0", "!KFB0", "!KFB", "!IKY", "!KFBR", "!zs", "!za", "!k0"].contains(&n.as_str()));
+                                                    deep.retain(|(n, _)| !["!IKA", "!IKA0", "!KFB0", "!KFB", "!IKY", "!KFBR", "!zs", "!za", "!k0", "!ey0", "!eyL", "!eyP", "!L2y", "!Jy"].contains(&n.as_str()));
                                                     deep.push(("!IKY".into(), iky)); deep.push(("!KFBR".into(), kfr));
                                                     if std::env::var("KBCA_YRSG").is_err() { let st = &self.st; deep.retain(|(_, t)| !matches!(st.tmd(*t), Tm::Sg(..) | Tm::Pi(..))); }
                                                 }
@@ -1440,7 +1440,23 @@ impl Checker {
                                                     for (i, y) in a.iter().enumerate() { if !matches!(self.st.tmd(*y), Tm::Sg(..)) { deep.push((format!("{}{}", tag, i), *y)); } else { eprintln!("KA: YR skips Sg atom {}{} = {}", tag, i, self.pp(*y).chars().take(80).collect::<String>()); } }
                                                 }
                                                 let dr: Vec<(&str, TmId)> = deep.iter().map(|(n, t)| (n.as_str(), *t)).collect();
-                                                match self.rt_gen_k(Some("yr"), pp, rr, &dr) { Ok(_) => eprintln!("KA: GEN YR ok"), Err(e) => eprintln!("KA: GEN YR failed: {}", e.chars().take(1500).collect::<String>()) }
+                                                // retry, unforcing an atom that the abstraction shows to be recomputed
+                                                let mut dv: Vec<(String, TmId)> = deep.clone();
+                                                let mut res = Err("none".to_string());
+                                                for _round in 0..40 {
+                                                    let dr: Vec<(&str, TmId)> = dv.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                    res = self.rt_gen_k(None, pp, rr, &dr);
+                                                    let Err(e) = &res else { break };
+                                                    let Some(ex) = e.split(", expected ").last() else { break };
+                                                    if !e.contains("abstracted lhs") { break; }
+                                                    let tok: Option<String> = ex.split(|c: char| !(c.is_alphanumeric() || c == '!' || c == '_')).find(|w| w.starts_with('!') && w.len() > 1).map(|w| w.to_string());
+                                                    let Some(tok) = tok else { break };
+                                                    let before = dv.len();
+                                                    dv.retain(|(n, _)| *n != tok);
+                                                    if dv.len() == before { break; }
+                                                    eprintln!("KA: YR unforces {}", tok);
+                                                }
+                                                match res { Ok(_) => eprintln!("KA: GEN YR ok"), Err(e) => eprintln!("KA: GEN YR failed: {}", e) }
                                             }
                                             Err(e) => eprintln!("KA: GEN R_Y failed: {}", e),
                                         }

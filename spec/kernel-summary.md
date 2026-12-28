@@ -419,7 +419,7 @@ The types of `rocq/Core/` record the gap of a cell between multimaps, as here (�
 | §7: Fib(X), and (lift) into ⋆ | in the equivalent form (effective), on one side of ⊗ | no: it has an earlier rule |
 | §8: carriers over ⋆, "full" as two entries, universes | no | no |
 | §8: Core | the earlier form, as a last structure with the `grpd_1` datum | no |
-| §8: Img, (img), (fill) | (fill), in a table over the kernel's, with a stand-in for Im only, and (cubes) derived from it; (img), in an own table, over stand-ins for Core and Img | no: it has a rule for full subobjects in their place |
+| §8: Img, (img), (fill) | (fill), with the kernel's own Im, and (cubes) derived from it; Img as a first structure, its lift cells and (unit) not checked; (img) | no: it has a rule for full subobjects in their place |
 | §9: `trunc n` | yes, after a carrier of a first structure, n ≤ 1 | no: a mark with a filler, in a few cases |
 | §10: opaque definitions | yes | yes |
 

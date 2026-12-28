@@ -73,3 +73,10 @@ Proof. refused. Qed.
 (* G ≡ Core(Img(ι ∘ g₀)), the form of the rule before 2026-12-28; it follows with (core-grpd), as G is a groupoid *)
 Example without_core_G_refused : (type_ok (eqv star (v 1) CI), checks arity (at_ image_c) (eqv star (v 1) CI)) = (true, false).
 Proof. refused. Qed.
+(* |c| ≡ m for a map m : Core(G) → Core(Img(ι ∘ g₀)) of the context, in place of Core(j). (By "Review the Rocq port".) *)
+Definition with_m : Ctx K := extend arity (hom CG CI).
+Definition at_m : Ty K := eqv (hom CG CI) (bar_ CG CI (at_ image_c)) (v 5).
+Example other_arrow_refused : (check_ty K T (check_premises K T 60) with_m at_m && ctx_ok with_m, checks with_m (at_ image_d) at_m) = (true, false).
+Proof. refused. Qed.
+Example same_arrow_accepted : checks with_m (at_ image_d) d_type = true.
+Proof. vm_cast_no_check (eq_refl true). Qed.

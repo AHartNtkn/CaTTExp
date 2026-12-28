@@ -1346,6 +1346,7 @@ impl Checker {
                                                 let (ea, ka, eb, kb) = (fba[fba.len() - 7], fba[fba.len() - 6], fba[fba.len() - 3], fba[fba.len() - 2]);
                                                 let mut ex: Vec<(&str, TmId)> = vec![("!ea", ea), ("!eb", eb), ("!ka", ka), ("!kb", kb), ("!Ya", ya), ("!Yb", yb)];
                                                 if std::env::var("KFIN_CELL").is_ok() { ex.push(("!cell", sgm.cell)); }
+                                                if std::env::var("K5MID").is_ok() { ex.push(("!MID", mid)); ex.push(("!KMB", kgbf)); ex.push(("!KGB", kgbg)); }
                                                 if std::env::var("K5OCC").is_ok() {
                                                     let pr = |ck: &mut Self, root: TmId, pat: &str| -> Vec<String> {
                                                         let mut out = vec![];

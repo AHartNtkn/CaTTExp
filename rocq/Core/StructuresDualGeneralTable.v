@@ -85,7 +85,73 @@ Definition DY (md : bool) (tb : tbl) (A : Ty name) := if md then map_ty (Dof tb)
 Definition subsL (ts : list (Tm name)) : Sub name := fold_left (@sub_extend name) ts sub_empty.
 (* a kept comparison is keyed by its head and the arguments that differ at its use *)
 Definition key (md : bool) (mask : list bool) (a : Tm name) :=
-  if md then a else coh empty star (subsL (map (fun b : bool => if b then var 1 else var 0) mask ++ [a])).
+  if md && negb (existsb (fun b => b) mask) then a else
+  coh empty (if md then eqv star (var 0) (var 0) else star) (subsL (map (fun b : bool => if b then var 1 else var 0) mask ++ [a])).
+(* Exchanged ends (notes/s129-dd-reading.md, step 4), in the form of (con). A whiskering
+   W(a, b, c) is a term by (con): its arity is Γ, y, c, p with p the value at refl. D reverses c,
+   and the row at the dual index has the reversed entry, so D(W(a, b, c)) and W(b, a, c) pair their
+   arguments only up to the exchange of a and b, and their values p are at different ends.
+   Compared as wholes ([xwhole_con]): over the arity of the D side without p, with p and the
+   arguments of the P side written over its entries ([abs_alls]: where arguments repeat, the first
+   choice for which both sides are typed with one type); contract the pair (y, c), which is
+   then last (Core/ContractPairs.v); each side is at refl, where (con-β) gives its value; the
+   two values are joined by refl or by one coherence; one (con) with that value finishes it, as in
+   Core/ExchangedEnds.v. The result is checked by the kernel before it is used. *)
+Definition is_con (k : name) := eqt (former k d_nil sub_empty) (former (n_cell (con_name false)) d_nil sub_empty).
+Definition row_arity (k : name) (ix : Data name) := match term_rows name T k ix with Some r => arity r | None => empty end.
+(* each subterm equal to one of the first m arguments becomes its variable; fails if a variable is left *)
+Fixpoint abs_in (sD : list (Tm name)) (m f : nat) (t : Tm name) : option (Tm name) := match f with 0 => None | S f =>
+  match List.find (fun i => eqt (nth i sD dflt) t) (seq 0 m) with Some i => Some (var i) | None =>
+  match t with
+  | var _ => None
+  | former k ix s => option_map (fun l => former k ix (subsL l)) (abs_l sD m f (sub_terms s))
+  | coh D A s => option_map (fun l => coh D A (subsL l)) (abs_l sD m f (sub_terms s)) end end end
+with abs_l (sD : list (Tm name)) (m f : nat) (l : list (Tm name)) : option (list (Tm name)) := match f with 0 => None | S f =>
+  match l with [] => Some [] | t :: l => match abs_in sD m f t, abs_l sD m f l with Some a, Some b => Some (a :: b) | _, _ => None end end end.
+(* all such abstractions, when arguments repeat (at most 256) *)
+Fixpoint abs_all (sD : list (Tm name)) (m f : nat) (t : Tm name) : list (Tm name) := match f with 0 => [] | S f =>
+  match filter (fun i => eqt (nth i sD dflt) t) (seq 0 m) with
+  | [] => match t with
+    | var _ => []
+    | former k ix s => map (fun l => former k ix (subsL l)) (abs_alls sD m f (sub_terms s))
+    | coh D A s => map (fun l => coh D A (subsL l)) (abs_alls sD m f (sub_terms s)) end
+  | ns => map var ns end end
+with abs_alls (sD : list (Tm name)) (m f : nat) (l : list (Tm name)) : list (list (Tm name)) := match f with 0 => [] | S f =>
+  match l with [] => [[]] | t :: l =>
+    firstn 256 (concat (map (fun a => map (fun b => a :: b) (abs_alls sD m f l)) (abs_all sD m f t))) end end.
+Definition prefix (G : Ctx name) (m : nat) : Ctx name := fold_left (fun H i => extend H (entryT G i)) (seq 0 m) empty.
+(* (con-β) at a term by (con): its arguments without y and c *)
+Definition con_beta (t : Tm name) : Tm name := match t with
+  | former _ ix (sub_extend (sub_extend (sub_extend s _) _) p) => former (n_cell (con_name true)) ix (sub_extend s p)
+  | t => t end.
+Definition xwhole_con (Dside Pside : Tm name) : option (Tm name) :=
+  match Dside, Pside with
+  | former kD ixD sD, former kP ixP sP => if negb (is_con kD && is_con kP) then None else
+    let PD := row_arity kD ixD in let n := len PD in let l := sub_terms sD in
+    if negb (Nat.eqb n (sub_len sD)) || Nat.ltb n 3 then None else
+    let m := n - 1 in
+    let G := prefix PD m in
+    let typed (D0 P0 : Tm name) := match ty_of2 G D0, ty_of2 G P0 with Some A, Some A' => eqT A A' | _, _ => false end in
+    let cands := concat (map (fun restD => map (fun argsP => (former kD ixD (subsL (map var (seq 0 m) ++ restD)), former kP ixP (subsL argsP)))
+                    (abs_alls l m 200 (sub_terms sP))) (abs_alls l m 200 (skipn m l))) in
+    match List.find (fun dp => typed (fst dp) (snd dp)) (firstn 256 cands) with
+    | Some (D0, P0) =>
+      match ty_of2 G D0, ty_of2 G P0, pairs_at n_cell (same_name name T) 1 G with
+      | Some A, Some A', Some (G0, kap) => if negb (eqT A A') then None else
+        let Dk := subst_tm D0 kap in let Pk := subst_tm P0 kap in let Ak := subst_ty A kap in
+        let b1 := con_beta Dk in let b2 := con_beta Pk in
+        match ty_of2 G0 b1, ty_of2 G0 b2 with
+        | Some (eqv _ _ v1), Some (eqv _ _ v2) =>
+          match (if eqt v1 v2 then option_map (fun B => rfl B v1) (ty_of2 G0 v1)
+                 else option_map (fun Tv => cc G0 (eqv Tv v1 v2) (ids (len G0))) (ty_of2 G0 v1)) with None => None | Some vj =>
+          let Three := ext_all (poles Ak) [Gm Ak; Gm Ak; Gm Ak; Gm Ak; eqv (Gm Ak) (W Ak 0) (W Ak 1); eqv (Gm Ak) (W Ak 1) (W Ak 2); eqv (Gm Ak) (W Ak 3) (W Ak 2)] in
+          let val := cc Three (eqv (Gm Ak) (W Ak 0) (W Ak 3)) (withb Ak [Dk; v1; v2; Pk; b1; vj; b2]) in
+          let both := con n_cell false G (eqv A D0 P0) (sub_extend (ids m) val) in
+          if checks G both (eqv A D0 P0) then Some (subst_tm both (subsL (firstn m l))) else None end
+        | _, _ => None end
+      | _, _, _ => None end
+    | None => None end
+  | _, _ => None end.
 Section S.
 Variable md : bool.
 Variable rec : list bool -> Tm name -> Tm name -> M hat. (* the comparison of a pair of heads, computed and stored *)
@@ -99,7 +165,8 @@ Fixpoint cmpS (f : nat) (q : st) (t0 t0' : Tm name) (tb : tbl) : option (Tm name
       | None => (option_map (fun B => rfl B Dside) (ty_of2 (s_G q) Dside), tb) end else (None, tb)
   | former _ _ s, former _ _ s' | coh _ _ s, coh _ _ s' =>
       if eqt Dside Pside then (option_map (fun B => rfl B Dside) (ty_of2 (s_G q) Dside), tb) else
-      let mask := if md then [] else map (fun p => negb (eqt (subst_tm (fst p) (s_D q)) (subst_tm (snd p) (s_P q)))) (combine (sub_terms s) (sub_terms s')) in
+      let dif := map (fun p => negb (eqt (subst_tm (DT md tb (fst p)) (s_D q)) (subst_tm (snd p) (s_P q)))) (combine (sub_terms s) (sub_terms s')) in
+      let use (mask : list bool) (tb : tbl) : option (Tm name) * tbl :=
       let '(oh, tb) := match find tb (key md mask (hd t0)) (hd t0') with Some h => (Some h, tb) | None => rec mask (hd t0) (hd t0') tb end in
       match oh with None => (None, tb) | Some h =>
         let tbm := tb in (* D as it stands once the head's comparison is made *)
@@ -112,6 +179,14 @@ Fixpoint cmpS (f : nat) (q : st) (t0 t0' : Tm name) (tb : tbl) : option (Tm name
               | (None, tb) => (None, tb) end
           | _, _, _ => (None, tb) end in
         match inst (h_lay h) (sub_terms s) (sub_terms s') sub_empty [] tb with (Some r, tb) => (Some (subst_tm (h_term h) r), tb) | (None, tb) => (None, tb) end end
+ in
+      let '(res, tb) := use (if md then [] else dif) tb in
+      let '(res, tb) := match res with Some c => (Some c, tb) | None =>
+        if md && existsb (fun b => b) dif then use dif tb else (None, tb) end in
+      match res with Some c => (Some c, tb) | None => if negb md then (None, tb) else
+        match xwhole_con Dside Pside, ty_of2 (s_G q) Dside with
+        | Some c, Some A => if checks (s_G q) c (eqv A Dside Pside) then (Some c, tb) else (None, tb)
+        | _, _ => (None, tb) end end
   | _, _ => (None, tb) end end.
 End S.
 Section S2.
@@ -212,7 +287,7 @@ Definition make_genS (D0 : Ctx name) (R0 : Ty name) (D' : Ctx name) (R' : Ty nam
    for coherence heads only so far *)
 Definition makeS (mask : list bool) (t t' : Tm name) (tb : tbl) : option hat * tbl :=
   if negb md && negb (eqt t t') then (None, tb) else match t, t' with
-  | former k ix0 _, former _ ix _ => if negb md && negb (is_coh k) then (None, tb) else
+  | former k ix0 _, former k' ix _ => if negb (eqt (former k d_nil sub_empty) (former k' d_nil sub_empty)) then (None, tb) else if negb md && negb (is_coh k) then (None, tb) else
       match term_rows name T k ix0, term_rows name T k ix with
       | Some r0, Some r' => make_genS (arity r0) (result r0) (arity r') (result r') (former k ix)
           (if is_coh k then Some (fun tb => DT md tb (former k ix0 (ids (len (arity r0))))) else None) mask tb

@@ -1185,6 +1185,53 @@ impl Checker {
                     }
                     let mut lv = vec![]; self.abc_leaves(bn, &mut lv)?;
                     eprintln!("KT: B has {} leaves", lv.len());
+                    {
+                        let mut fs = vec![]; self.abc_etr_factors(km, &mut fs);
+                        for f in &fs {
+                            let f0 = if let Ok(a) = self.esym_arg_pub(*f) { a } else { *f };
+                            if self.abc_hname(f0).map(|h| h.starts_with("acs_wz")).unwrap_or(false) {
+                                let Tm::Coh(_, a) = self.st.tmd(f0).clone() else { continue };
+                                let (k, z) = (a[a.len() - 2], a[a.len() - 1]);
+                                let kk = self.st.strip_ev(k);
+                                eprintln!("KT: km's wz: k = {} [{}], z = {}", self.abc_tree(kk, 0), self.pp(kk).chars().take(200).collect::<String>(), self.pp(z));
+                            }
+                        }
+                    }
+                    if std::env::var("KBCA_L5").is_ok() {
+                        let (xi, yi, th) = self.ac_arrow_ends(b, g)?;
+                        let sgm = self.ac_sigma(th, m[xi - 1], m[yi - 1], c[g - 1], c2[g - 1], m[g - 1])?;
+                        let u1 = sgm.kx;
+                        let a2 = sgm.aks[2].clone();
+                        let uth = self.arr_uniq0(a2[0], a2[1], a2[2], a2[3], a2[4], a2[5], a2[6])?;
+                        fn has(ck: &Checker, t: TmId, x: TmId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+                            if t == x { return true; }
+                            if !seen.insert(t) { return false; }
+                            let ch: Vec<TmId> = match ck.st.tmd(t).clone() { Tm::Coh(_, a) | Tm::MM(_, a) | Tm::Sg(_, _, a) => a, Tm::Des(_, a) => vec![a], _ => vec![] };
+                            ch.into_iter().any(|c| has(ck, c, x, seen))
+                        }
+                        for (li, x) in lv.iter().enumerate() {
+                            let a = match self.st.tmd(*x).clone() { Tm::Coh(_, a) => a, _ => continue };
+                            let mut s1 = Default::default(); let mut s2 = Default::default();
+                            eprintln!("L5: leaf {} {} has U1 {} uth {}", li + 1, self.abc_hname(*x).unwrap_or_default(), has(self, *x, u1, &mut s1), has(self, *x, uth, &mut s2));
+                            if li == 4 || li == 5 || li == 6 {
+                                for (j, y) in a.iter().enumerate() {
+                                    let mut s1 = Default::default(); let mut s2 = Default::default();
+                                    let (h1, h2) = (has(self, *y, u1, &mut s1), has(self, *y, uth, &mut s2));
+                                    let ty = self.infer(*y)?;
+                                    eprintln!("   arg {}: {} U1 {} uth {} : {}", j, self.abc_tree(*y, 0).chars().take(120).collect::<String>(), h1, h2, self.pp_ty(ty).chars().take(160).collect::<String>());
+                                }
+                            }
+                        }
+                    }
+                    if std::env::var("KBCA_FKX").is_ok() {
+                        let (xi, yi, th) = self.ac_arrow_ends(b, g)?;
+                        let sgm = self.ac_sigma(th, m[xi - 1], m[yi - 1], c[g - 1], c2[g - 1], m[g - 1])?;
+                        let (a1, a2) = (sgm.aks[1].clone(), sgm.aks[2].clone());
+                        match self.rt_fkx(&a1, &a2, lv[4]) {
+                            Ok((_, _, f)) => { let t = self.infer(f)?; eprintln!("KT: F_kx ok ({})", self.pp_ty(t).len()); }
+                            Err(e) => eprintln!("KT: F_kx failed: {}", e.chars().take(2500).collect::<String>()),
+                        }
+                    }
                     for x in &lv {
                         let (_, l, rr) = self.eq_ends(*x)?;
                         let Tm::Coh(_, la) = self.st.tmd(l).clone() else { eprintln!("   {} (not a move)", self.abc_hname(*x).unwrap_or_default()); continue };

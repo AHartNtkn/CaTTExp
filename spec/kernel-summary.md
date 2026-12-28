@@ -151,7 +151,7 @@ N ↓ X  :=  ∀(W ; a : W → N,  b : W → X,  r : a ; n → b ; x)           
 ```
 where r is a cell between maps W → P in either gap, after W or before it. So an entry may start from a point of X, a point of N, and an arrow of P between their images. There is no condition on n, because that arrow is part of the point and nothing has to be lifted (`notes/extension-by-comma.md`). For P = ⊤ this is A × X, and for P a groupoid it is N ×_P X. An entry with source N ×_P X, for a fibration N → P of either variance and side (§7), is derived (§11, (ext)). For other maps N → P such an entry is refused: pulling back along them need not preserve colimits.
 
-**Bases.** A **base** B is an object over Γ, or ⋆. A map S⃗ → ⋆ is a *family*, written F : (S⃗ ▸ ⋆). This is notation for F : Fib(S₁ ⊗ … ⊗ Sₙ) (§7), and f ; F is the pullback. A cell F → G is a map of the total objects over S⃗, which need not preserve lifts. It stands in the gap after S⃗, for families at the side ◁. F ≡ G is an equivalence over S⃗. *Terms of ⋆* over the entries of a signature are restricted to two forms (§8). A base may stand under a carrier (next paragraph), for P in X.N, and as the object in which the cells of a cone lie. For example, for x := a ; El into ⋆ and n := ⊤, a point of ⊤ ↓ W is a point w of W with a point of El_{a(w)}. Here x is an earlier entry a followed by a fixed family, and not an entry. ⋆ itself is not a source, and no entry of a last signature ends in ⋆.
+**Bases.** A **base** B is an object over Γ, or ⋆. A map S⃗ → ⋆ is a *family*, written F : (S⃗ ▸ ⋆). This is notation for F : Fib(S₁ ⊗ … ⊗ Sₙ) (§7), and f ; F is the pullback. A cell F → G is a map of the total objects over S⃗, which need not preserve lifts. It stands in the gap after S⃗, for families at the side ◁. F ≡ G is an equivalence over S⃗. *Terms of ⋆* over the entries of a signature are restricted to two forms (§8). A base may stand under a carrier (next paragraph), for P in X.N, and as the object in which the cells of a cone lie, of any dimension. For example, for x := a ; El into ⋆ and n := ⊤, a point of ⊤ ↓ W is a point w of W with a point of El_{a(w)}. Here x is an earlier entry a followed by a fixed family, and not an entry. The same holds for r ▹ El, for an earlier cell r of X. ⋆ itself is not a source, and no entry of a last signature ends in ⋆.
 
 **Carriers over a base.** In a first signature a carrier may be declared as X : ⋆ over B. This gives a map p : X → B, written El if B is ⋆, and an entry that ends in X is then declared *over* a term of B:
 ```
@@ -330,10 +330,12 @@ Core(Y) says that the squares of X ⊗ I are invertible. *Derived* from (effecti
 
 A carrier X over a base B is **full over B** if it has two entries, a cell → and a cell ≡:
 ```
-d : a → b  over g              for a, b : X  and  g : a ; p → b ; p          that is, with the source  X ↓ X := ∀(W;  a, b : W → X;  g : a ; p → b ; p)
-e : d(r ▹ p) ≡ r  over 1       for r : a → b in X                           that is, with the source  [⟦D¹⟧, X]
+d : a → b  over g        for a, b : X  and  g : a ; p → b ; p
+                         source   H := X ↓ X := ∀(W;  a, b : W → X;  g : a ; p → b ; p)
+e : d ≡ r  over κ        for a, b, g  as in d,  r : a → b  and  κ : g ≡ r ▹ p
+                         source   ∀(W;  h : W → H;  r : h ; a → h ; b;  κ : h ◃ g ≡ r ▹ p)
 ```
-In words: *every arrow of B between two images has a chosen arrow over it, and every arrow of X is the chosen one over its image.* So the map c : [⟦D¹⟧, X] → X ↓ X, which sends r to its image, is invertible. d, e and their cells over B are a half adjoint inverse of c, and such data are a property (`notes/structures-over-a-base.md` §2, read).
+In words: *every arrow g of B between two images has a chosen arrow over it, and every arrow over g is the chosen one.* In e, the cell d is h ◃ d. It lies over h ◃ g and r lies over r ▹ p, so κ, a variable of the source, is the cell that e lies over. Nothing has to be derived to write it: the cell o_e : e ▹ p ≡ κ is moved along h ◃ o_d by a coherence. So the arrows of X over g are one object with one point, up to ≡, and the map [⟦D¹⟧, X] → H that sends r to its image is invertible. The data d, e with their cells are a property (`notes/structures-over-a-base.md` §2, read).
 
 The full sub-object is an initial model. (img) says what its objects are, and (fill) says when a map is an equivalence. Both are operation symbols (§10).
 ```

@@ -1,0 +1,104 @@
+diff --git a/checker/src/gray.rs b/checker/src/gray.rs
+index 47cb33d2e..1a4ec779b 100644
+--- a/checker/src/gray.rs
++++ b/checker/src/gray.rs
+@@ -302,7 +302,10 @@ impl Gray {
+                         }
+                         out.extend(acc);
+                     }
+-                    norm(out)
++                    let n0 = out.len();
++                    let o = norm(out);
++                    if o.len() != n0 { eprintln!("MULT {} {}", n0, o.len()); }
++                    o
+                 }
+             }
+         };
+@@ -396,6 +399,87 @@ impl Gray {
+     /// coherence case, with nested coherence-case cohs read as identities, and
+     /// the operation case in closure form), with the case reported.
+     pub fn side(&mut self, st: &Store, h: HeadId) -> Result<Option<bool>, String> {
++        let old = self.side_old(st, h)?;
++        let new = self.side_chain(st, h);
++        let hd = st.heads.get(h).clone();
++        let ci = self.info(st, hd.ctx);
++        if let Ty::Arr(a, t, u) = st.tyd(hd.ty) {
++            let (a, t, u) = (*a, *t, *u);
++            let mut w2 = false;
++            let mut other = -1i64;
++            if !matches!(st.tyd(a), Ty::Star) && old.is_none() {
++                if let (Ok(x), Ok(y)) = (self.top_s(st, t), self.top_s(st, u)) {
++                    w2 = true;
++                    other = 0;
++                    // any other witness: exhaustive over sets of generators of the right degree, if few
++                    let n = st.ty_dim(a);
++                    let mut d = std::collections::BTreeMap::new();
++                    for g in y.iter() { *d.entry(g.clone()).or_insert(0i64) += 1; }
++                    for g in x.iter() { *d.entry(g.clone()).or_insert(0i64) -= 1; }
++                    d.retain(|_, v| *v != 0);
++                    let mut gens: Vec<Tuple> = vec![vec![]];
++                    for hm in &ci.homs { let mut g2 = vec![]; for g in &gens { for c in &hm.hcs { let mut k = g.clone(); k.push(c.lvl); g2.push(k); } } gens = g2; }
++                    let len = x.iter().chain(y.iter()).map(|g| g.len()).next().unwrap_or(ci.homs.len());
++                    if len == ci.homs.len() {
++                        let gs: Vec<Tuple> = gens.into_iter().filter(|g| g.iter().map(|v| Self::find_el(&ci, *v).unwrap().hdim).sum::<u32>() == n).collect();
++                        if gs.len() <= 14 { for m in 1u32..(1 << gs.len()) { let w: TSet = gs.iter().enumerate().filter(|(i, _)| m >> i & 1 == 1).map(|(_, g)| g.clone()).collect(); if Self::bd_chain(&ci, &w) == d { other += 1; } } } else { other = -2; }
++                    } else { other = -3; }
++                }
++            }
++            eprintln!("CHAIN old={:?} new={:?} star={} typed={} other={} homs={} vars={} w={} gens={}", old, new, matches!(st.tyd(a), Ty::Star), w2, other, ci.homs.len(), ci.len, ci.top.len(), ci.homs.iter().map(|h| h.hcs.len()).product::<usize>());
++        }
++        Ok(old)
++    }
++
++    /// signed boundary of a set of generators, by the Leibniz formula
++    fn bd_chain(ci: &CtxInfo, w: &TSet) -> std::collections::BTreeMap<Tuple, i64> {
++        let mut m = std::collections::BTreeMap::new();
++        for t in w {
++            let mut sg = 1i64;
++            for i in 0..t.len() {
++                let c = Self::find_el(ci, t[i]).unwrap();
++                if c.hdim > 0 {
++                    for (b, e) in [(c.tgt, 1i64), (c.src, -1i64)] {
++                        let mut u = t.clone();
++                        u[i] = b;
++                        *m.entry(u).or_insert(0) += sg * e;
++                    }
++                }
++                if c.hdim % 2 == 1 { sg = -sg; }
++            }
++        }
++        m.retain(|_, v| *v != 0);
++        m
++    }
++
++    /// proposal 1 at the two witnesses of today's rule: (accepted with w = 0, accepted with w = top)
++    /// No use of `down`, `bdry`, `var_full`, or the two cases.
++    fn side_chain(&mut self, st: &Store, h: HeadId) -> Result<(bool, bool), String> {
++        let hd = st.heads.get(h).clone();
++        let (a, t, u) = match st.tyd(hd.ty) {
++            Ty::Arr(a, t, u) => (*a, *t, *u),
++            _ => return Err("not an arrow".into()),
++        };
++        let ci = self.info(st, hd.ctx);
++        if matches!(st.tyd(a), Ty::Star) {
++            // w is one generator of dimension 0 from t to u; here only the total one is tried
++            let ok = ci.dimk == 0 && ci.top.len() == 1
++                && lvl_of(st, t) == ci.objs.first().copied() && lvl_of(st, u) == ci.objs.last().copied();
++            return Ok((false, ok));
++        }
++        let x = self.top_s(st, t)?;
++        let y = self.top_s(st, u)?;
++        let zero = *x == *y;
++        let mut d = std::collections::BTreeMap::new();
++        for g in y.iter() { *d.entry(g.clone()).or_insert(0i64) += 1; }
++        for g in x.iter() { *d.entry(g.clone()).or_insert(0i64) -= 1; }
++        d.retain(|_, v| *v != 0);
++        // the top chain has degree dimk; it is a witness only one dimension above t and u
++        let top = Self::ends_ok(st, &ci, a) && st.ty_dim(a) == ci.dimk && Self::bd_chain(&ci, &ci.top.clone()) == d;
++        Ok((zero, top))
++    }
++
++    fn side_old(&mut self, st: &Store, h: HeadId) -> Result<Option<bool>, String> {
+         let hd = st.heads.get(h).clone();
+         let (a, t, u) = match st.tyd(hd.ty) {
+             Ty::Arr(a, t, u) => (*a, *t, *u),

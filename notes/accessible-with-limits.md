@@ -1,6 +1,6 @@
 # An accessible ∞-category with small limits is presentable
 
-*2026-12-28, ledger E11. Thread "Prove the kernel sound in Rocq". Argument level, **unread**. It supplies the citation that `reviews/accessibility-lemma-second-reading-2026-12-23.md` (point W) asks for: the ∞-version of Adámek–Rosický, Corollary 2.47. The lemma on first and last structures (`reviews/section-6-and-last-structures-check-2026-12-23.md` §4) uses it for first structures.*
+*2026-12-28, ledger E11. Thread "Prove the kernel sound in Rocq". Argument level, **read, holds** (`reviews/diagram-models-independent-reading-2026-12-28.md`). It supplies the citation that `reviews/accessibility-lemma-second-reading-2026-12-23.md` (point W) asks for: the ∞-version of Adámek–Rosický, Corollary 2.47. The lemma on first and last structures (`reviews/section-6-and-last-structures-check-2026-12-23.md` §4) uses it for first structures.*
 
 **What the kernel needs is less than the title.** A first signature Δ has an accessible category of structures Str(Δ), with small limits. (form), (lift) and (unit) ask only for an initial object of it. Proposition 1 gives that, from one published statement.
 

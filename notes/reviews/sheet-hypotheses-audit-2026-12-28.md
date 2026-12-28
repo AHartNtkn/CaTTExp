@@ -71,3 +71,12 @@ By the sheet, a cell F → G at ⋆⁻ is a map of total objects G → F. In ⊤
 | A-1, A-2, A-3: the sheet text in §§6 and 8 | "Design a universe of ω-categories" |
 | The same three in the formalization spec (S152) | "Specify the complete Rocq formalization" |
 | §§9 to 11, and (img) and (fill), against their proofs | "Check kernel derivations and decidability" |
+
+## Update, 2026-12-28: §§9, 10, and (img) and (fill)
+
+- **§9 holds.** δ_n at n = −2, −1 and n ≥ 0 gives contractible, proposition and "every parallel pair of level n + 1 is a pair of equal identities". The retraction used for "one equation is enough" is the projection for n = −1 and the common source for n ≥ 0. The relative datum over a groupoid is the iterated diagonal, as in `wanted-rows-second-batch.md` §3. An absolute `⋆^{≤n}` on a carrier over ⋆ is refused by §6, as noted in §3 above.
+- **§10 holds.** The ban on a body that is a single variable is the condition that keeps contraction stable when a body is replaced.
+- **(img) holds as stated.** Img(g) is the initial X full over L with j over g, so it is the full image. Core(j) is invertible exactly when g₀ : G → Core(L) is monic, which is the premise i. G is then a groupoid, which the text derives and does not assume.
+- **(fill) holds as stated.** Im(gap(Cube(f))) → Lifts(Cube(f)) being invertible says that every sphere of lifts of a cube merely fills. For a map of groupoids that is the fibre criterion for an equivalence, and (cubes) carries it to f. At j = 0 the sphere is empty, and the premise is mere surjectivity on cubes.
+
+**Not reread:** the derived rules of §11 one by one. They are terms built from the rules, so a mistake there cannot make the kernel inconsistent, only make a name mean the wrong thing. Their readings are listed with each. *Owner:* this thread, at lower priority.

@@ -44,7 +44,7 @@ impl Checker {
     }
 
     /// p, q : (X⃗, Y⃗ ▸ A) and r : p → q in gap k = |X⃗|: the inputs, A and k
-    fn arrow_parts(&mut self, p: TmId, q: TmId, r: TmId) -> R<(Vec<TmId>, TmId, u32, TyId, TyId)> {
+    pub(crate) fn arrow_parts(&mut self, p: TmId, q: TmId, r: TmId) -> R<(Vec<TmId>, TmId, u32, TyId, TyId)> {
         let tp = self.infer(p)?;
         let (ins, out) = self.op_parts(tp).filter(|_| tp != self.st.star).ok_or("(arrow): p is a map or multimap")?;
         let tq = self.infer(q)?;
@@ -132,7 +132,7 @@ impl Checker {
     }
 
     /// the arrow's three cells, for c with κ₀, κ₁: their types
-    fn arrow_cells_ty(&mut self, bi: BrepId, c: TmId, k: u32, p: TmId, q: TmId, r: TmId, tp: TyId, tr: TyId, k0: TmId, k1: TmId) -> R<(TyId, TyId, TyId)> {
+    pub(crate) fn arrow_cells_ty(&mut self, bi: BrepId, c: TmId, k: u32, p: TmId, q: TmId, r: TmId, tp: TyId, tr: TyId, k0: TmId, k1: TmId) -> R<(TyId, TyId, TyId)> {
         let c0 = self.arrow_end(bi, c, k, 1)?;
         let c1 = self.arrow_end(bi, c, k, 2)?;
         let ci = self.arrow_end(bi, c, k, 3)?;

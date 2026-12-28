@@ -636,6 +636,22 @@ impl Checker {
             eprintln!("split l1s ok");
             let ksn = ca[nn + 9];
             let (an, bn, spn) = self.abc_split_rec(ksn).map_err(|x| format!("[split ksN] {}", x))?;
+            if std::env::var("KBCA_RT").is_ok() {
+                let mut sg1 = vec![w]; sg1.extend_from_slice(c);
+                let (k0, e0, bf0, _) = lp.ends[0].clone();
+                let (_, _, hm) = self.ac_uniq_parts(b, &sg1, k0, &e0, &bf0)?;
+                let bbh = self.ac_beta_arrow_at(b, &sg1, &hm, g)?;
+                let bf = bf0[g - 1].unwrap();
+                for (nm, k) in [("βB(hm0)", bbh), ("bf0", bf)] {
+                    let (_, l, r) = self.eq_ends(k)?;
+                    let mut fs = vec![]; self.abc_etr_factors(k, &mut fs);
+                    eprintln!("{} : {} ≡ {}  ({} factors)", nm, self.abc_tree(l, 0), self.abc_tree(r, 0), fs.len());
+                    for f in &fs { eprintln!("    {}", self.abc_tree(*f, 0).chars().take(400).collect::<String>()); }
+                }
+                let (_, l1, r1) = self.eq_ends(bbh)?;
+                let (_, l2, r2) = self.eq_ends(bf)?;
+                eprintln!("same ends: {} {}", l1 == l2, r1 == r2);
+            }
             if std::env::var("KBCA_SPL").is_ok() {
                 for (nm, k) in [("A", an), ("B", bn)] {
                     let (_, l, r) = self.eq_ends(k)?;

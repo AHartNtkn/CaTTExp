@@ -54,10 +54,8 @@ TypingWith.v has typing rules for variables, coherences and constants only. So `
 
 `GrayDual.v` proves `side_dual` for the Gray side condition (Theorem D2): `gray_side_dual`. D keeps the objects and the order of the hom factors and reverses the cells of hom dimension ≥ 1. So:
 - the cells of the dual context are the renamed cells of the original, with source and target exchanged (`cells_pcd`, `homs_pcd`);
-- pieces and chains below the top swap sign (`piece_dual`, `chain_dual`);
-- maximal chains, lower chains and face closure do not depend on the sign (`maximal_chain_dual`, `lower_chains_dual`, `close_faces_dual`);
 - the supports of dual terms are the renamed supports (`supports_dual`);
-- `coherence_case`, `variable_full` and `ends_ok` are invariant, with the two ends exchanged.
+- the one cell of a type t → u goes to the one cell of the dual type (`dual_cell`, `cell_dual`), and equal values stay equal (`dual_same`).
 
 Hence `gray_dual_wf_tm` and `gray_dual_wf_ty`: D preserves Gray typing, meaning typing of variables, coherences and constants (TypingWith has no rule for formers, so this is not yet duality for the full kernel; that is ledger item (R-form)), for any signature whose constants have closed, well-formed types with well-formed coherences and a dual constant (`dk_ty`, `dk_valid`). `pure_gray_dual` is the case with no constants, where no premises are left. `Print Assumptions` reports no axioms. `GrayDualExamples.v` (from the honesty review) runs `infer_pure` on whiskered composites, the interchanger, the vertical associator and their duals, and refutes the raw `side_dual`.
 
@@ -307,7 +305,7 @@ are listed by decreasing level, as for coherence rows.
 | `MiddleTowersKernel.v` | refl and J at nonzero gaps, at `with_definitions (kernel …) defs`, in every dimension: refl at a tower is one plain coherence over its disk (`refl_tA`, `refl_tA1`), whose row is accepted and typed (`refl_former_ok`); every typed cell type with no ≡ level has a tower as generic type, in a middle gap (`mid_shape`) or the first (`first_shape`), so refl is typed at every cell of every such type in every gap (`refl_middle`, `refl_first`, `refl_cells`, via `refl_typed_wide`), and J with its comparison cell along a cell of such a type into a last-gap motive (`cells_induction`, `cells_induction_at_refl`); \|c\| : a →_g b at a gap g ≥ 1 between cells (`arrow_gap`, `arrow_cells`) and between maps, where it is a unit over the disk of one map, accepted by the operation case (`arrow_maps`); at g = 0 it is Contract.v's \|c\| (`arrow_gap_0`) |
 | `EqLevels.v` | j levels of ≡ over the disk of a cell type A₀ whose sources are read as lists: the generic cell `eshape j`, its disk `etower j`, and the contraction of the disk back to A₀'s disk (`contract_etower`), with κ_j's entries the nested refl terms (`ekappa_last`, `ecell_step`); refl at the generic cell is one plain coherence over that contraction (`erefl_generic`, `erefl_type`) |
 | `MiddleEqWord.v` | the input word reads the refl terms of κ_j over a tower in a nonzero gap as the globular coherences over the tower read as a disk (`read_levels`), and accepts the contracted type (`tower_eq_word`) |
-| `MiddleEqKernel.v` | refl at types with ≡ levels, every gap and dimension, at `with_definitions (kernel …) defs`: the word accepts at the towers (`tower_eqv_word`), refl at the generic cell and κ_j are typed together by induction (`ekappa_ok`, `refl_good_levels`), and refl is typed at every term of every typed type made of levels of ≡ over a type of cells (`refl_levels`); every typed type has that form (`typed_levels`), so refl is typed at every term of every typed type (`refl_every`), and J with its comparison cell along any typed B into any typed motive (`induction_every`, `induction_every_at_refl`) |
+| `MiddleEqKernel.v` | refl at types with ≡ levels, every gap and dimension, at `with_definitions (kernel …) defs`: the word accepts at the towers (`tower_eqv_word`), refl at the generic cell and κ_j are typed together by induction (`ekappa_ok`, `refl_good_levels`), and refl is typed at every term of every typed type made of levels of ≡ over a type of cells (`refl_levels`); every typed type has that form (`typed_levels`), so refl is typed at every term of every typed type (`refl_every`), and J with its comparison cell along any typed B into any typed motive (`induction_every`, `induction_every_at_refl`), also with later entries in any gap (`later_every`) |
 | `Side.v` | the pasting check and the Gray side condition, read through the pure syntax of `Syntax.v`, and that composites and units pass them in every dimension. No side condition or mark judgment that reads marks is among its dependencies: the shapes of composition and identity are in `DesArity.v`, not `DesHeads.v`. The old `Syntax.v` is there, and defines `mark`, but at `Empty_set` there is no former whose index holds marks |
 | `Pure.v` | a typed coherence is pure all the way down |
 | `Maps.v` | maps between tables: every former goes to a term over its arity, a coherence to a term, and arrows may change direction from a given dimension on. If each image has the announced type, derivations go to derivations |
@@ -455,8 +453,6 @@ are listed by decreasing level, as for coherence rows.
 Substitution, uniqueness of types and the checker then hold with nothing to prove. The table of the whole kernel will take the names of all families as one sum type.
 
 Missing against the sheet: multimap motives.
-
-The Gray condition as programmed (`GraySupport.v`) has no coherence case between objects. It is stricter there than the sheet, where 1_x over the context x is in the coherence case. 1_x is accepted there in the operation case.
 
 ### Naturality cylinders (port part R4, in progress)
 

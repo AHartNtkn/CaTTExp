@@ -65,6 +65,7 @@ Facts/SourceSubstitution.v
 Facts/StructureSourceWeakening.v
 Facts/StructureSourceSubstitution.v
 Facts/ConeSubstitution.v
+Facts/NamedTermSubstitution.v
 Facts/ConePartsSubstitution.v
 Facts/PullConeSubstitution.v
 Facts/PasteSubstitution.v
@@ -87,6 +88,12 @@ Facts/WhiskScope.v
 Facts/CompositeScope.v
 Facts/ArrowTensorScope.v
 Facts/ArrowMoveScope.v
+Facts/CompositionSubstitution.v
+Facts/InverseResidualSubstitution.v
+Facts/WhiskSubstitution.v
+Facts/ArrowTensorSubstitution.v
+Facts/ArrowMoveSubstitution.v
+Facts/ArrowRuleSubstitution.v
 Facts/ArrowResultScope.v
 Facts/ResidualResultScope.v
 Facts/MorphismWhiskScope.v

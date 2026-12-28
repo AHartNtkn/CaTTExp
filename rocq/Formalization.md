@@ -42,7 +42,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | --- | --- |
 | 1 | Open · [ambient renaming and weakening](#ambient-renaming-and-naturality) |
 | 2 | Audited · `Facts/FiniteSubstitution.v` · `finite_substitution_laws` proves `Statements.Thm2` for well-scoped types, terms and substitutions. See [the typed laws](#from-rule-premises-to-scope) for checked registries. |
-| 3 | Open · substitution preserves judgments |
+| 3 | Open · substitution preserves judgments · [rules with local premises](#substitution-in-rules-with-local-premises) |
 | 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. Formation of the result type and typing of displayed parts remain open. |
 | 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
 | 6 | Open · `Facts/InverseFormation.v` · `inverse_rule_formation` proves the (eqv) case. `inverse_comparison_formation_iff` reduces (eqv°) to typing the associated arrow. |
@@ -187,6 +187,16 @@ An independent issue concerns structural side judgments. `Tests/NaturalityScope.
 `Tests/NaturalityRenaming.v` swaps two object variables. Both standalone motives are formed, yet renaming the entire motive loses naturality. In the morphism rule the signature and morphism components bind a prefix. Lifting the swap under that prefix preserves the carrier variable and moves the ambient source.
 
 `Facts/NaturalityAmbient.v` proves naturality after ambient renaming for maps with fixed sources and a fixed or carrier-place target, and for `natural_over` with fixed family data in either variance. Theorem 1 still needs the other naturality cases, including generated covariant signatures, and transport of the typing premises throughout the rules.
+
+## Substitution in rules with local premises
+
+`Facts/NamedTermSubstitution.v` · `local_row_substitution` compares successful computations of `rule_tm` before and after an arbitrary raw substitution. It compares the result type and the full ordered list of type, term and gap premises. `local_contraction_substitution` compares the premises, telescope and point returned by `contracts_to`. The condition on the motive is a separate obligation.
+
+`Facts/InverseResidualSubstitution.v` · `inverse_row_substitution` covers both inverse rules at objects, multimaps and higher cells. `residual_row_substitution` and `residual_contraction_substitution` cover both orientations of the residual.
+
+`Facts/CompositionSubstitution.v` proves substitution for composition at a face in range for both operands. `Facts/WhiskSubstitution.v` and `Facts/ArrowTensorSubstitution.v` treat whiskering without a postcomposition, the tensor, and the cell at the arrow for homs based on multimaps. The proofs cover arbitrary dimensions.
+
+`Facts/ArrowMoveSubstitution.v` proves substitution for the move both at a map and at a higher cell. `Facts/ArrowRuleSubstitution.v` · `arr_part_substitution`, `arrow_row_substitution` and `arrow_contraction_substitution` cover the part types, the term rule and the contraction data for (arrow). These are syntactic equalities. Theorem 3 also requires derivations of the transported premises.
 
 ## Recorded sources and substitution
 

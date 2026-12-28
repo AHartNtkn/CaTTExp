@@ -24,7 +24,7 @@ Proof.
   unfold ty_of. rewrite view_fold_base. now destruct (base_of H) as [[Xs Z]|].
 Qed.
 
-Local Lemma view_ren_base f A :
+Lemma view_ren_base f A :
   base_of (view (ren_ty f A)) =
   option_map (fun '(Xs,Z) => (map (ren f) Xs, ren f Z)) (base_of (view A)).
 Proof.

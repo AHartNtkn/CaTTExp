@@ -3,7 +3,7 @@ From CaTTExp.Kernel Require Import Named Scope.
 From CaTTExp.Facts Require Import NamedScope ScopeTraversal.
 Import ListNotations.
 
-Local Definition one_plug before after Ws f : plugs :=
+Definition one_plug before after Ws f : plugs :=
   repeat None before ++ Some (Ws,f) :: repeat None after.
 
 Local Lemma plug_obs_none o count :
@@ -168,7 +168,7 @@ Proof.
   replace offset with (offset + 2*0) at 1 by lia. apply levels.
 Qed.
 
-Local Lemma whisk_one_step fuel H t before after Ws f :
+Lemma whisk_one_step fuel H t before after Ws f :
   whisk_ (S fuel) (one_plug before after Ws f) None (Cel H t) =
   let k := length (inputs H) in
   let o := S k in let offset := S (o + length Ws) in

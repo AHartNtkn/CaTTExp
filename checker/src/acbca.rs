@@ -1,0 +1,656 @@
+//! betaC at an arrow entry of a cone with arrows (slice 2, gap (a); plan in
+//! `notes/checker-lim-mu-retirement.md`). The type is `betacl.rs`'s
+//! path_B ⇛ path_A with the cone formers in place of the old ones.
+
+use crate::check::Checker;
+use crate::syntax::*;
+
+type R<T> = Result<T, String>;
+
+pub(crate) struct AcBcaTy {
+    pub path_b: TmId,
+    pub path_a: TmId,
+}
+
+impl Checker {
+    /// (path_B, path_A) at the arrow entry g (1-based entry index) of the
+    /// cone b, for cones c, c′ and components m (apex entry left out)
+    pub(crate) fn ac_bca_type(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize) -> R<AcBcaTy> {
+        self.betacl_lib()?;
+        let (xi, yi, theta) = self.ac_arrow_ends(b, g)?;
+        let bu = self.sig_upsilon(b)?;
+        let (pif, pix, piy) = (bu[g], bu[xi], bu[yi]);
+        let mut sg1 = vec![w];
+        sg1.extend_from_slice(c);
+        let mut sg2 = vec![w];
+        sg2.extend_from_slice(c2);
+        let l1 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg1.clone()));
+        let l2 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg2.clone()));
+        self.infer(l1)?;
+        self.infer(l2)?;
+        let aa = self.ac_lamc(b, w, c, c2, m)?;
+        let e = self.cone_beta_eq(b, &sg2, xi)?;
+        let b2x = self.coh_abs(e)?;
+        let e = self.cone_beta_eq(b, &sg1, xi)?;
+        let b1x = self.coh_abs(e)?;
+        let e = self.cone_beta_eq(b, &sg2, yi)?;
+        let b2y = self.coh_abs(e)?;
+        let e = self.cone_beta_eq(b, &sg1, yi)?;
+        let b1y = self.coh_abs(e)?;
+        let e = self.ac_beta_arrow(b, &sg1, g)?;
+        let b1f = self.coh_abs(e)?;
+        let e = self.ac_beta_arrow(b, &sg2, g)?;
+        let b2f = self.coh_abs(e)?;
+        let e = self.ac_betac_leg(b, w, c, c2, m, xi)?;
+        let bcx = self.coh_abs(e)?;
+        let e = self.ac_betac_leg(b, w, c, c2, m, yi)?;
+        let bcy = self.coh_abs(e)?;
+        let (mx, my, mf) = (m[xi - 1], m[yi - 1], m[g - 1]);
+        let (c1f, c2f) = (c[g - 1], c2[g - 1]);
+        let v = |ck: &mut Checker, xs: &[TmId]| -> R<TmId> {
+            let mut acc = *xs.last().unwrap();
+            for x in xs[..xs.len() - 1].iter().rev() {
+                acc = ck.comp(*x, acc)?;
+            }
+            Ok(acc)
+        };
+        let l1pif = self.whisk_l(l1, pif)?;
+        let l2pif = self.whisk_l(l2, pif)?;
+        let a2 = self.assoc_r(l2, pix, theta)?;
+        let a1 = self.assoc_r(l1, pix, theta)?;
+        let b2xt = self.whisk_r(b2x, theta)?;
+        let b1xt = self.whisk_r(b1x, theta)?;
+        let aapy = self.whisk_r(aa, piy)?;
+        let mxt = self.whisk_r(mx, theta)?;
+        let rest = self.comp(a2, b2xt)?;
+        let ich = self.lib_app("bcl_ich", &[aa, pif])?;
+        let p1 = self.lib_app("bcl_wr3v", &[ich, rest])?;
+        let p2 = self.lib_app("bcl_brk1", &[aapy, l2pif, a2, b2xt])?;
+        let p3 = self.lib_app("bcl_wl3", &[aapy, b2f])?;
+        let p4 = self.lib_app("bcl_va", &[aapy, b2y, c2f])?;
+        let p5 = self.lib_app("bcl_wr3v", &[bcy, c2f])?;
+        let p6 = self.lib_app("bcl_va'", &[b1y, my, c2f])?;
+        let path_b = v(self, &[p1, p2, p3, p4, p5, p6])?;
+        let pxt = self.comp(pix, theta)?;
+        let aapxt = self.whisk_r(aa, pxt)?;
+        let q1 = self.lib_app("bcl_brk2", &[l1pif, aapxt, a2, b2xt])?;
+        let an = self.lib_app("bcl_anat", &[aa, pix, theta])?;
+        let q2 = self.lib_app("bcl_mid3", &[l1pif, an, b2xt])?;
+        let aapx = self.whisk_r(aa, pix)?;
+        let aapxt2 = self.whisk_r(aapx, theta)?;
+        let q3 = self.lib_app("bcl_brk3", &[l1pif, a1, aapxt2, b2xt])?;
+        let w1 = self.lib_app("bcl_wrv'", &[aapx, b2x, theta])?;
+        let w2 = self.lib_app("bcl_wr3", &[bcx, theta])?;
+        let w3 = self.lib_app("bcl_wrv", &[b1x, mx, theta])?;
+        let ww = v(self, &[w1, w2, w3])?;
+        let q4 = self.lib_app("bcl_lst3", &[l1pif, a1, ww])?;
+        let q5 = self.lib_app("bcl_brk4", &[l1pif, a1, b1xt, mxt])?;
+        let q6 = self.lib_app("bcl_wr3v", &[b1f, mxt])?;
+        let q7 = self.lib_app("bcl_va'", &[b1y, c1f, mxt])?;
+        let q8 = self.lib_app("bcl_wl3", &[b1y, mf])?;
+        let path_a = v(self, &[q1, q2, q3, q4, q5, q6, q7, q8])?;
+        let tb = self.infer(path_b)?;
+        let ta = self.infer(path_a)?;
+        if tb != ta {
+            return Err(format!("internal: betaC at an arrow: the two paths have types {} and {}", self.pp_ty(tb), self.pp_ty(ta)));
+        }
+        Ok(AcBcaTy { path_b, path_a })
+    }
+}
+
+impl Checker {
+    /// PA : mv(x(k₀) ; t(e), Z(p, k₀), Z(q, k₁)) ≡ (F(k₀) ◃ π) ; (F(e) ▹ q) for x := F ◃ π, t := F ; q
+    /// (src = true), or s(e) ; x(k₁) ≡ (F(e) ▹ p) ; (F(k₁) ◃ π) (src = false),
+    /// for F : (W⃗, K ▸ L), π : p → q between maps L → B, e : k₀ → k₁ in K
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_pa(&mut self, ws: &[TmId], kk: TmId, k0: TmId, k1: TmId, e: TmId, f: TmId, pi: TmId, src: bool) -> R<TmId> {
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_pa{}{}", n, if src { "s" } else { "t" }), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let kk = gn.v(ck, "K", st);
+            let (k0, k1, e) = ck.points(gn, kk, "k");
+            let ll = gn.v(ck, "L", st);
+            let ft = ck.st.multi([ws.clone(), vec![kk]].concat(), ll);
+            let f = gn.v(ck, "F", ft);
+            let b = gn.v(ck, "B", st);
+            let pt = ck.st.arr(st, ll, b);
+            let p = gn.v(ck, "p", pt);
+            let q = gn.v(ck, "q", pt);
+            let pit = ck.st.arr(pt, p, q);
+            let pi = gn.v(ck, "pi", pit);
+            let (l, r) = ck.abc_pa_sides(&ws, k0, k1, e, f, p, q, pi, src)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (ft, _, _) = (self.infer(f)?, 0, 0);
+        let (_, ll) = self.io(ft)?;
+        let (pt, p, q) = self.cell_of(pi)?;
+        let (_, _, b) = self.arr_parts(pt, "PA")?;
+        let mut args = ws.to_vec();
+        args.extend([kk, k0, k1, e, ll, f, b, p, q, pi]);
+        self.coh_at(h, args)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn abc_pa_sides(&mut self, ws: &[TmId], k0: TmId, k1: TmId, e: TmId, f: TmId, p: TmId, q: TmId, pi: TmId, src: bool) -> R<(TmId, TmId)> {
+        let x = self.mcomp_canon(vec![pi, f])?;
+        self.infer(x)?;
+        let fe = self.plug(f, ws, &[e])?;
+        let za = self.adf_za(f, p, ws, k0)?;
+        let zb = self.adf_za(f, q, ws, k1)?;
+        if src {
+            let t = self.mcomp_canon(vec![q, f])?;
+            let xk = self.plug(x, ws, &[k0])?;
+            let te = self.plug(t, ws, &[e])?;
+            let l0 = self.vc(xk, te)?;
+            let l = self.mv(l0, za, zb)?;
+            let fk = self.plug(f, ws, &[k0])?;
+            let a = self.whisk_l(fk, pi)?;
+            let bq = self.whisk_r(fe, q)?;
+            Ok((l, self.vc(a, bq)?))
+        } else {
+            let s = self.mcomp_canon(vec![p, f])?;
+            let se = self.plug(s, ws, &[e])?;
+            let xk = self.plug(x, ws, &[k1])?;
+            let l0 = self.vc(se, xk)?;
+            let l = self.mv(l0, za, zb)?;
+            let bp = self.whisk_r(fe, p)?;
+            let fk = self.plug(f, ws, &[k1])?;
+            let a = self.whisk_l(fk, pi)?;
+            Ok((l, self.vc(bp, a)?))
+        }
+    }
+
+    /// L2 : ich(F(e), π) ≡ mv2(Z(p, k₀), Z(q, k₁), PA_s, PA_t; sqa(F ◃ π, e))
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_ich_sqa(&mut self, ws: &[TmId], kk: TmId, k0: TmId, k1: TmId, e: TmId, f: TmId, pi: TmId) -> R<TmId> {
+        self.betacl_lib()?;
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_ich_sqa{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let kk = gn.v(ck, "K", st);
+            let (k0, k1, e) = ck.points(gn, kk, "k");
+            let ll = gn.v(ck, "L", st);
+            let ft = ck.st.multi([ws.clone(), vec![kk]].concat(), ll);
+            let f = gn.v(ck, "F", ft);
+            let b = gn.v(ck, "B", st);
+            let pt = ck.st.arr(st, ll, b);
+            let p = gn.v(ck, "p", pt);
+            let q = gn.v(ck, "q", pt);
+            let pit = ck.st.arr(pt, p, q);
+            let pi = gn.v(ck, "pi", pit);
+            let fe = ck.plug(f, &ws, &[e])?;
+            let l = ck.lib_app("bcl_ich", &[fe, pi])?;
+            let x = ck.mcomp_canon(vec![pi, f])?;
+            let s = ck.mcomp_canon(vec![p, f])?;
+            let t = ck.mcomp_canon(vec![q, f])?;
+            let sq = ck.sqa_at(&ws, kk, b, s, t, x, k0, k1, e)?;
+            let ka = ck.abc_pa(&ws, kk, k0, k1, e, f, pi, true)?;
+            let kb = ck.abc_pa(&ws, kk, k0, k1, e, f, pi, false)?;
+            let za = ck.adf_za(f, p, &ws, k0)?;
+            let zb = ck.adf_za(f, q, &ws, k1)?;
+            let r = ck.mv2_at(za, zb, ka, kb, sq)?;
+            ck.eqv_of(l, r)
+        })?;
+        let ft = self.infer(f)?;
+        let (_, ll) = self.io(ft)?;
+        let (pt, p, q) = self.cell_of(pi)?;
+        let (_, _, b) = self.arr_parts(pt, "L2")?;
+        let mut args = ws.to_vec();
+        args.extend([kk, k0, k1, e, ll, f, b, p, q, pi]);
+        self.coh_at(h, args)
+    }
+}
+
+impl Checker {
+    /// development probe (KBCA_TEST): the lemmas over fresh variables
+    pub(crate) fn abc_probe(&mut self) -> R<String> {
+        let mut g = crate::grpd::Gen { vs: vec![] };
+        let st = self.st.star;
+        let ws = self.objs_n(&mut g, 1, "W");
+        let kk = g.v(self, "K", st);
+        let (k0, k1, e) = self.points(&mut g, kk, "k");
+        let ll = g.v(self, "L", st);
+        let ft = self.st.multi([ws.clone(), vec![kk]].concat(), ll);
+        let f = g.v(self, "F", ft);
+        let b = g.v(self, "B", st);
+        let pt = self.st.arr(st, ll, b);
+        let p = g.v(self, "p", pt);
+        let q = g.v(self, "q", pt);
+        let pit = self.st.arr(pt, p, q);
+        let pi = g.v(self, "pi", pit);
+        let r = self.abc_ich_sqa(&ws, kk, k0, k1, e, f, pi)?;
+        let t = self.infer(r)?;
+        let mut out = format!("L2 ok: {}", self.pp_ty(t).len());
+        let mut g = crate::grpd::Gen { vs: vec![] };
+        let [x, ka, kb, pi, ..] = self.abc_l1_ctx(&mut g, 1)?;
+        let r = self.abc_l1(x, ka, kb, pi)?;
+        let t = self.infer(r)?;
+        out += &format!("; L1 ok: {}", self.pp_ty(t).len());
+        Ok(out)
+    }
+}
+
+impl Checker {
+    /// the context of L1: X : f → g between (W⃗ ▸ L), ka : f ≡ f2,
+    /// kb : g ≡ g2, π : p → q between maps L → B
+    fn abc_l1_ctx(&mut self, gn: &mut crate::grpd::Gen, n: usize) -> R<[TmId; 8]> {
+        let st = self.st.star;
+        let ws = self.objs_n(gn, n, "W");
+        let ll = gn.v(self, "L", st);
+        let mt = self.st.multi(ws, ll);
+        let f = gn.v(self, "f", mt);
+        let f2 = gn.v(self, "f2", mt);
+        let t = self.st.ty(Ty::Eqv(mt, f, f2));
+        let ka = gn.v(self, "ka", t);
+        let g = gn.v(self, "g", mt);
+        let g2 = gn.v(self, "g2", mt);
+        let t = self.st.ty(Ty::Eqv(mt, g, g2));
+        let kb = gn.v(self, "kb", t);
+        let xt = self.st.arr(mt, f, g);
+        let x = gn.v(self, "x", xt);
+        let b = gn.v(self, "B", st);
+        let pt = self.st.arr(st, ll, b);
+        let p = gn.v(self, "p", pt);
+        let q = gn.v(self, "q", pt);
+        let pit = self.st.arr(pt, p, q);
+        let pi = gn.v(self, "pi", pit);
+        Ok([x, ka, kb, pi, f, g, p, q])
+    }
+
+    fn abc_l1_args(&mut self, x: TmId, ka: TmId, kb: TmId, pi: TmId) -> R<Vec<TmId>> {
+        let (mt, f, f2) = self.eq_ends(ka)?;
+        let (_, g, g2) = self.eq_ends(kb)?;
+        let (ins, ll) = self.io(mt)?;
+        let (pt, p, q) = self.cell_of(pi)?;
+        let (_, _, b) = self.arr_parts(pt, "L1")?;
+        let mut a = ins;
+        a.extend([ll, f, f2, ka, g, g2, kb, x, b, p, q, pi]);
+        Ok(a)
+    }
+
+    /// L1s : mv((f ◃ π) ; (x ▹ q), ka ▹ p, kb ▹ q) ≡ (f2 ◃ π) ; (mv(x) ▹ q)
+    /// (src), or mv((x ▹ p) ; (g ◃ π), …) ≡ (mv(x) ▹ p) ; (g2 ◃ π)
+    pub(crate) fn abc_l1k(&mut self, x: TmId, ka: TmId, kb: TmId, pi: TmId, src: bool) -> R<TmId> {
+        let (mt, _, _) = self.eq_ends(ka)?;
+        let n = self.io(mt)?.0.len();
+        let h = self.mf_head(&format!("abc_l1k{}{}", n, if src { "s" } else { "t" }), &mut |ck, gn| {
+            let [x, ka, kb, pi, f, g, p, q] = ck.abc_l1_ctx(gn, n)?;
+            let (_, _, f2) = ck.eq_ends(ka)?;
+            let (_, _, g2) = ck.eq_ends(kb)?;
+            let mx = ck.mv(x, ka, kb)?;
+            let (l0, r) = if src {
+                let a = ck.whisk_l(f, pi)?;
+                let bq = ck.whisk_r(x, q)?;
+                let a2 = ck.whisk_l(f2, pi)?;
+                let bq2 = ck.whisk_r(mx, q)?;
+                (ck.vc(a, bq)?, ck.vc(a2, bq2)?)
+            } else {
+                let bp = ck.whisk_r(x, p)?;
+                let a = ck.whisk_l(g, pi)?;
+                let bp2 = ck.whisk_r(mx, p)?;
+                let a2 = ck.whisk_l(g2, pi)?;
+                (ck.vc(bp, a)?, ck.vc(bp2, a2)?)
+            };
+            let kf = ck.cone_apl_pub(ka, p)?;
+            let kg = ck.cone_apl_pub(kb, q)?;
+            let l = ck.mv(l0, kf, kg)?;
+            ck.eqv_of(l, r)
+        })?;
+        let args = self.abc_l1_args(x, ka, kb, pi)?;
+        self.coh_at(h, args)
+    }
+
+    /// L1 : ich(mv(x, ka, kb), π) ≡ mv2(ka ▹ p, kb ▹ q, L1s, L1t; ich(x, π))
+    pub(crate) fn abc_l1(&mut self, x: TmId, ka: TmId, kb: TmId, pi: TmId) -> R<TmId> {
+        self.betacl_lib()?;
+        let (mt, _, _) = self.eq_ends(ka)?;
+        let n = self.io(mt)?.0.len();
+        let h = self.mf_head(&format!("abc_l1_{}", n), &mut |ck, gn| {
+            let [x, ka, kb, pi, _, _, p, q] = ck.abc_l1_ctx(gn, n)?;
+            let mx = ck.mv(x, ka, kb)?;
+            let l = ck.lib_app("bcl_ich", &[mx, pi])?;
+            let i0 = ck.lib_app("bcl_ich", &[x, pi])?;
+            let kf = ck.cone_apl_pub(ka, p)?;
+            let kg = ck.cone_apl_pub(kb, q)?;
+            let ks = ck.abc_l1k(x, ka, kb, pi, true)?;
+            let kt = ck.abc_l1k(x, ka, kb, pi, false)?;
+            let r = ck.mv2_at(kf, kg, ks, kt, i0)?;
+            ck.eqv_of(l, r)
+        })?;
+        let args = self.abc_l1_args(x, ka, kb, pi)?;
+        self.coh_at(h, args)
+    }
+}
+
+impl Checker {
+    /// the forward chain at the arrow entry g: ich(Φ, π_g) ≡ … (in progress)
+    pub(crate) fn abc_fwd(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize) -> R<String> {
+        let lp = self.ac_lamc_parts(b, w, c, c2, m)?;
+        let bi = self.interval()?;
+        let icar = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
+        let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
+        let bu = self.sig_upsilon(b)?;
+        let pig = bu[g];
+        let ws = lp.ws.clone();
+        let (kap0, kap1) = (lp.ends[0].3, lp.ends[1].3);
+        let s1 = self.abc_l1(lp.ci, kap0, kap1, pig)?;
+        let sig = self.mcomp_canon(vec![lp.l2, lp.um])?;
+        let s2 = self.abc_ich_sqa(&ws, icar, ups[0], ups[1], ups[2], sig, pig)?;
+        let x1 = self.mcomp_canon(vec![pig, sig])?;
+        let lpg = self.whisk_l(lp.l2, pig)?;
+        let x2 = self.mcomp_canon(vec![lpg, lp.um])?;
+        let _ = (x1, x2);
+        let xp = self.ac_det_conj(b, &lp.sgt, g)?;
+        let t = self.infer(xp)?;
+        let _ = t;
+        let e1 = self.abc_as(lp.um, lp.l2, pig)?;
+        let (_, _, cj) = self.eq_ends(xp)?;
+        let (ke, ag, ke2) = self.ac_conj_parts(cj)?;
+        let cm = self.abc_cm(ke, ag, ke2)?;
+        let xpm = self.mf_etr(xp, cm)?;
+        // â_g = mv(Cut(σ_f), refl, u), then Cut-β
+        // 1 ◃ â_g ≡ mv(â_g, λ⁻¹, λ⁻¹)
+        let ag1 = ag;
+        let Tm::Coh(_, wa) = self.st.tmd(ag1).clone() else { return Err("internal: 1 ◃ â_g".into()) };
+        let ag = *wa.last().unwrap();
+        if ag != lp.sgt[g] { return Err(format!("â_g differs: {}", self.pp(ag))); }
+        let ul = self.abc_ul(ag)?;
+        let uli = self.acc_mvi(ul)?;
+        let (_, _, ulr) = self.eq_ends(uli)?;
+        let Tm::Coh(_, ula) = self.st.tmd(ulr).clone() else { return Err("internal: UL".into()) };
+        let (l0, l1) = (ula[ula.len() - 5], ula[ula.len() - 2]);
+        let u2 = self.acs_mvcong_pub(uli, ke, ke2)?;
+        let u3 = self.acc_mvmv(ag, l0, l1, ke, ke2)?;
+        let xpm = self.mf_chain(vec![xpm, u2, u3])?;
+        let (_, _, xr) = self.eq_ends(xpm)?;
+        let Tm::Coh(_, xa) = self.st.tmd(xr).clone() else { return Err("internal: X".into()) };
+        let (ke, ke2) = (xa[xa.len() - 5], xa[xa.len() - 2]);
+        let e2 = self.abc_wle(lp.um, xpm)?;
+        let e3 = self.acc_wmv(lp.um, ag, ke, ke2)?;
+        let Tm::Coh(_, aa) = self.st.tmd(ag).clone() else { return Err("internal: â_g".into()) };
+        let (cut, rf, uu) = (aa[aa.len() - 1], aa[aa.len() - 5], aa[aa.len() - 2]);
+        let (_, _, e3r) = self.eq_ends(e3)?;
+        let Tm::Coh(_, e3a) = self.st.tmd(e3r).clone() else { return Err("internal: E3".into()) };
+        let (w0, w1) = (e3a[e3a.len() - 5], e3a[e3a.len() - 2]);
+        let e4a = self.acc_wmv(lp.um, cut, rf, uu).map_err(|x| format!("[e4a] {}", x))?;
+        let e4 = self.acs_mvcong_pub(e4a, w0, w1).map_err(|x| format!("[e4] {}", x))?;
+        let (_, _, e4ar) = self.eq_ends(e4a)?;
+        let Tm::Coh(_, e4aa) = self.st.tmd(e4ar).clone() else { return Err("internal: E4".into()) };
+        let (v0, v1, wcut) = (e4aa[e4aa.len() - 5], e4aa[e4aa.len() - 2], e4aa[e4aa.len() - 1]);
+        let e5 = self.acc_mvmv(wcut, v0, v1, w0, w1).map_err(|x| format!("[e5] {}", x))?;
+        let mut wsi = ws.clone();
+        wsi.push(icar);
+        let (tb, _, _) = self.ac_tsig(&wsi)?;
+        let (xi, yi, th) = self.ac_arrow_ends(b, g)?;
+        let sgm = self.ac_sigma(th, m[xi - 1], m[yi - 1], c[g - 1], c2[g - 1], m[g - 1])?;
+        let cb = self.acc_cutbeta(tb, sgm.cell).map_err(|x| format!("[cb] {}", x))?;
+        let (_, _, e5r) = self.eq_ends(e5)?;
+        let Tm::Coh(_, e5a) = self.st.tmd(e5r).clone() else { return Err("internal: E5".into()) };
+        let (y0, y1) = (e5a[e5a.len() - 5], e5a[e5a.len() - 2]);
+        let e6 = self.acs_mvcong_pub(cb, y0, y1).map_err(|x| format!("[e6] {}", x))?;
+        let (_, _, cbr) = self.eq_ends(cb)?;
+        let Tm::Coh(_, cba) = self.st.tmd(cbr).clone() else { return Err("internal: Cut-β".into()) };
+        let (sf, z0, z1) = (cba[cba.len() - 1], cba[cba.len() - 5], cba[cba.len() - 2]);
+        let e7 = self.acc_mvmv(sf, z0, z1, y0, y1).map_err(|x| format!("[e7] {}", x))?;
+        let ee = self.mf_chain(vec![e1, e2, e3, e4, e5, e6, e7])?;
+        let t = self.infer(ee)?;
+        // x1 ≡ mv(σ_f, Ka ; ap⁻¹, Kb ; aq⁻¹)
+        let _ = t;
+        let ei = self.acc_mvi(ee).map_err(|x| format!("[mvi] {}", x))?;
+        let (_, _, eir) = self.eq_ends(ei)?;
+        let Tm::Coh(_, eia) = self.st.tmd(eir).clone() else { return Err("internal: E′".into()) };
+        let (inner, q0, q1) = (eia[eia.len() - 1], eia[eia.len() - 5], eia[eia.len() - 2]);
+        let Tm::Coh(_, ina) = self.st.tmd(inner).clone() else { return Err("internal: E′".into()) };
+        let (ka0, kb0) = (ina[ina.len() - 5], ina[ina.len() - 2]);
+        let mm = self.acc_mvmv(sgm.cell, ka0, kb0, q0, q1)?;
+        let ef = self.mf_etr(ei, mm)?;
+        let sqe = self.abc_sqe(&ws, icar, ef, ups[0], ups[1], ups[2]).map_err(|x| format!("[SQE] {}", x))?;
+        let t = self.infer(sqe)?;
+        let out = format!("s1 {} s2 {} SQE {}", self.pp(s1).len(), self.pp(s2).len(), self.pp_ty(t).len());
+        Ok(out)
+    }
+}
+
+impl Checker {
+    /// AS : (υ ; l) ◃ π ≡ υ ◃ (l ◃ π) for υ : (W⃗ ▸ T), l : T → L, π : p → q : L → B
+    pub(crate) fn abc_as(&mut self, um: TmId, l: TmId, pi: TmId) -> R<TmId> {
+        let umt = self.infer(um)?;
+        let (ins, t) = self.io(umt)?;
+        let n = ins.len();
+        let h = self.mf_head(&format!("abc_as{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let t = gn.v(ck, "T", st);
+            let ut = ck.st.multi(ws, t);
+            let um = gn.v(ck, "um", ut);
+            let ll = gn.v(ck, "L", st);
+            let lt = ck.st.arr(st, t, ll);
+            let l = gn.v(ck, "l", lt);
+            let b = gn.v(ck, "B", st);
+            let pt = ck.st.arr(st, ll, b);
+            let p = gn.v(ck, "p", pt);
+            let q = gn.v(ck, "q", pt);
+            let pit = ck.st.arr(pt, p, q);
+            let pi = gn.v(ck, "pi", pit);
+            let sg = ck.mcomp_canon(vec![l, um])?;
+            let x1 = ck.mcomp_canon(vec![pi, sg])?;
+            let lp = ck.whisk_l(l, pi)?;
+            let x2 = ck.whisk_l(um, lp)?;
+            let ap = ck.abc_masc(um, l, p)?;
+            let aq = ck.abc_masc(um, l, q)?;
+            let x1m = ck.mv(x1, ap, aq)?;
+            ck.eqv_of(x1m, x2)
+        })?;
+        let (_, ll) = self.ends3(l)?;
+        let (pt, p, q) = self.cell_of(pi)?;
+        let (_, _, b) = self.arr_parts(pt, "AS")?;
+        let mut a = ins;
+        a.extend([t, um, ll, l, b, p, q, pi]);
+        self.coh_at(h, a)
+    }
+
+    /// WLE : υ ◃ x ≡ υ ◃ y from E : x ≡ y (cells between maps T → B)
+    pub(crate) fn abc_wle(&mut self, um: TmId, e: TmId) -> R<TmId> {
+        let umt = self.infer(um)?;
+        let (ins, t) = self.io(umt)?;
+        let n = ins.len();
+        let h = self.mf_head(&format!("abc_wle{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let t = gn.v(ck, "T", st);
+            let ut = ck.st.multi(ws, t);
+            let um = gn.v(ck, "um", ut);
+            let b = gn.v(ck, "B", st);
+            let pt = ck.st.arr(st, t, b);
+            let p = gn.v(ck, "p", pt);
+            let q = gn.v(ck, "q", pt);
+            let xt = ck.st.arr(pt, p, q);
+            let x = gn.v(ck, "x", xt);
+            let y = gn.v(ck, "y", xt);
+            let et = ck.st.ty(Ty::Eqv(xt, x, y));
+            gn.v(ck, "E", et);
+            let l = ck.whisk_l(um, x)?;
+            let r = ck.whisk_l(um, y)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (xt, x, y) = self.eq_ends(e)?;
+        let (pt, p, q) = self.arr_parts(xt, "WLE")?;
+        let (_, _, b) = self.arr_parts(pt, "WLE")?;
+        let mut a = ins;
+        a.extend([t, um, b, p, q, x, y, e]);
+        self.coh_at(h, a)
+    }
+
+    /// CM : conj(e, m, e2) ≡ mv(m, e, e2) (maps)
+    pub(crate) fn abc_cm(&mut self, e: TmId, m: TmId, e2: TmId) -> R<TmId> {
+        let h = self.mf_head("abc_cm", &mut |ck, gn| {
+            let s = ck.st.star;
+            let p = gn.v(ck, "P", s);
+            let nn = gn.v(ck, "N", s);
+            let mt = ck.st.arr(s, p, nn);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let et = ck.st.ty(Ty::Eqv(mt, f, g));
+            let e = gn.v(ck, "e", et);
+            let f2 = gn.v(ck, "f2", mt);
+            let g2 = gn.v(ck, "g2", mt);
+            let et2 = ck.st.ty(Ty::Eqv(mt, f2, g2));
+            let e2 = gn.v(ck, "e2", et2);
+            let mty = ck.st.arr(mt, f, f2);
+            let m = gn.v(ck, "m", mty);
+            let l = ck.mf_conj(e, m, e2)?;
+            let r = ck.mv(m, e, e2)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (mt, f, g) = self.eq_ends(e)?;
+        let (_, f2, g2) = self.eq_ends(e2)?;
+        let (_, p, nn) = self.arr_parts(mt, "CM")?;
+        self.coh_at(h, vec![p, nn, f, g, e, f2, g2, e2, m])
+    }
+}
+
+impl Checker {
+    /// (υ ; l) ; p ≡ υ ; (l ; p) for υ : (W⃗ ▸ T), l : T → L, p : L → B
+    pub(crate) fn abc_masc(&mut self, um: TmId, l: TmId, p: TmId) -> R<TmId> {
+        let umt = self.infer(um)?;
+        let (ins, t) = self.io(umt)?;
+        let n = ins.len();
+        let h = self.mf_head(&format!("abc_masc{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let t = gn.v(ck, "T", st);
+            let ut = ck.st.multi(ws, t);
+            let um = gn.v(ck, "um", ut);
+            let ll = gn.v(ck, "L", st);
+            let lt = ck.st.arr(st, t, ll);
+            let l = gn.v(ck, "l", lt);
+            let b = gn.v(ck, "B", st);
+            let pt = ck.st.arr(st, ll, b);
+            let p = gn.v(ck, "p", pt);
+            let sg = ck.mcomp_canon(vec![l, um])?;
+            let x = ck.mcomp_canon(vec![p, sg])?;
+            let lp = ck.comp(l, p)?;
+            let y = ck.mcomp_canon(vec![lp, um])?;
+            ck.eqv_of(x, y)
+        })?;
+        let (_, ll) = self.ends3(l)?;
+        let (_, b) = self.ends3(p)?;
+        let mut a = ins;
+        a.extend([t, um, ll, l, b, p]);
+        self.coh_at(h, a)
+    }
+}
+
+impl Checker {
+    /// UL : mv(1 ◃ x, λ, λ) ≡ x for a cell x : f → g between maps T → B
+    pub(crate) fn abc_ul(&mut self, x: TmId) -> R<TmId> {
+        let h = self.mf_head("abc_ul", &mut |ck, gn| {
+            let s = ck.st.star;
+            let t = gn.v(ck, "T", s);
+            let b = gn.v(ck, "B", s);
+            let mt = ck.st.arr(s, t, b);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let xt = ck.st.arr(mt, f, g);
+            let x = gn.v(ck, "x", xt);
+            let it = ck.id(t)?;
+            let wx = ck.whisk_l(it, x)?;
+            let lf = ck.cone_lueq(f)?;
+            let lg = ck.cone_lueq(g)?;
+            let l = ck.mv(wx, lf, lg)?;
+            ck.eqv_of(l, x)
+        })?;
+        let (mt, f, g) = self.cell_of(x)?;
+        let (_, t, b) = self.arr_parts(mt, "UL")?;
+        self.coh_at(h, vec![t, b, f, g, x])
+    }
+}
+
+impl Checker {
+    /// SQE's context: y : s2 → t2, ka : s2 ≡ s, kb : t2 ≡ t, x : s → t and
+    /// E : x ≡ mv(y, ka, kb) in the last gap of (W⃗, J ▸ C), e : p₀ → p₁ in J;
+    /// returns W⃗ and [J, C, s2, t2, y, s, ka, t, kb, x, E, p₀, p₁, e]
+    fn abc_sqe_ctx(&mut self, gn: &mut crate::grpd::Gen, n: usize) -> R<(Vec<TmId>, Vec<TmId>)> {
+        let (ws, j, c, _, mj) = self.gmaps_j(gn, n);
+        let s2 = gn.v(self, "s2", mj);
+        let t2 = gn.v(self, "t2", mj);
+        let yt = self.st.arr(mj, s2, t2);
+        let y = gn.v(self, "y", yt);
+        let s = gn.v(self, "s", mj);
+        let t = self.st.ty(Ty::Eqv(mj, s2, s));
+        let ka = gn.v(self, "ka", t);
+        let tt = gn.v(self, "t", mj);
+        let t = self.st.ty(Ty::Eqv(mj, t2, tt));
+        let kb = gn.v(self, "kb", t);
+        let xt = self.st.arr(mj, s, tt);
+        let x = gn.v(self, "x", xt);
+        let my = self.mv(y, ka, kb)?;
+        let et = self.eqv_of(x, my)?;
+        let e = gn.v(self, "E", et);
+        let (p0, p1, pe) = self.points(gn, j, "p");
+        Ok((ws, vec![j, c, s2, t2, y, s, ka, tt, kb, x, e, p0, p1, pe]))
+    }
+
+    /// KS (src) : mv(y[p₀] ; t2[e], ka[p₀], kb[p₁]) ≡ x[p₀] ; t[e], or
+    /// KT : mv(s2[e] ; y[p₁], …) ≡ s[e] ; x[p₁]
+    fn abc_sqe_k(&mut self, ws: &[TmId], v: &[TmId], src: bool) -> R<TmId> {
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_sqe_k{}{}", n, if src { "s" } else { "t" }), &mut |ck, gn| {
+            let (ws, v) = ck.abc_sqe_ctx(gn, n)?;
+            let (l, r) = ck.abc_sqe_k_sides(&ws, &v, src)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut a = ws.to_vec();
+        a.extend_from_slice(v);
+        self.coh_at(h, a)
+    }
+
+    fn abc_sqe_k_sides(&mut self, ws: &[TmId], v: &[TmId], src: bool) -> R<(TmId, TmId)> {
+        let (s2, t2, y, s, ka, t, kb, x, p0, p1, pe) = (v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[11], v[12], v[13]);
+        let kf = self.ept_at(ka, p0)?;
+        let kg = self.ept_at(kb, p1)?;
+        let (l0, r) = if src {
+            let a = self.plug(y, ws, &[p0])?;
+            let b = self.plug(t2, ws, &[pe])?;
+            let c = self.plug(x, ws, &[p0])?;
+            let d = self.plug(t, ws, &[pe])?;
+            (self.vc(a, b)?, self.vc(c, d)?)
+        } else {
+            let a = self.plug(s2, ws, &[pe])?;
+            let b = self.plug(y, ws, &[p1])?;
+            let c = self.plug(s, ws, &[pe])?;
+            let d = self.plug(x, ws, &[p1])?;
+            (self.vc(a, b)?, self.vc(c, d)?)
+        };
+        let l = self.mv(l0, kf, kg)?;
+        Ok((l, r))
+    }
+
+    /// SQE : sqa(x, e) ≡ mv2(ka[p₀], kb[p₁], KS, KT; sqa(y, e)) from E : x ≡ mv(y, ka, kb)
+    pub(crate) fn abc_sqe(&mut self, ws: &[TmId], j: TmId, ee: TmId, p0: TmId, p1: TmId, pe: TmId) -> R<TmId> {
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_sqe{}", n), &mut |ck, gn| {
+            let (ws, v) = ck.abc_sqe_ctx(gn, n)?;
+            let (j, c, s2, t2, y, s, ka, t, kb, x, p0, p1, pe) = (v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[11], v[12], v[13]);
+            let l = ck.sqa_at(&ws, j, c, s, t, x, p0, p1, pe)?;
+            let r0 = ck.sqa_at(&ws, j, c, s2, t2, y, p0, p1, pe)?;
+            let kf = ck.ept_at(ka, p0)?;
+            let kg = ck.ept_at(kb, p1)?;
+            let ks = ck.abc_sqe_k(&ws, &v, true)?;
+            let kt = ck.abc_sqe_k(&ws, &v, false)?;
+            let r = ck.mv2_at(kf, kg, ks, kt, r0)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (_, x, my) = self.eq_ends(ee)?;
+        let Tm::Coh(_, ma) = self.st.tmd(my).clone() else { return Err("SQE: E's right end is mv(y, ka, kb)".into()) };
+        let (y, ka, kb) = (ma[ma.len() - 1], ma[ma.len() - 5], ma[ma.len() - 2]);
+        let (mj, s2, s) = self.eq_ends(ka)?;
+        let (_, t2, t) = self.eq_ends(kb)?;
+        let (_, c) = self.io(mj)?;
+        let mut a = ws.to_vec();
+        a.extend([j, c, s2, t2, y, s, ka, t, kb, x, ee, p0, p1, pe]);
+        self.coh_at(h, a)
+    }
+}

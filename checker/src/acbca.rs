@@ -635,7 +635,13 @@ impl Checker {
             self.infer(sp1)?;
             eprintln!("split l1s ok");
             let ksn = ca[nn + 9];
-            let (_, _, spn) = self.abc_split_rec(ksn).map_err(|x| format!("[split ksN] {}", x))?;
+            let (an, bn, spn) = self.abc_split_rec(ksn).map_err(|x| format!("[split ksN] {}", x))?;
+            if std::env::var("KBCA_SPL").is_ok() {
+                for (nm, k) in [("A", an), ("B", bn)] {
+                    let (_, l, r) = self.eq_ends(k)?;
+                    eprintln!("{} tree = {}\n  lhs = {}\n  rhs = {}", nm, self.abc_tree(k, 0), self.abc_tree(l, 0), self.abc_tree(r, 0));
+                }
+            }
             let t = self.infer(spn)?;
             eprintln!("split ksN ok: {}", self.pp_ty(t).len());
             let ktn = ca[nn + 12];

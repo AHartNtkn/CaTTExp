@@ -1,7 +1,36 @@
-(* Equality and permutation tests on generator lists. *)
+(* Parsing variable lists and checking equality and permutation of generators. *)
 From CaTTExp.Checker Require Import Decide.
 From CaTTExp.Facts Require Import Equality.
 Import ListNotations.
+
+Lemma names_sound Xs ns : names Xs = Some ns -> Xs = map var ns.
+Proof.
+  revert ns. induction Xs as [|X Xs IH]; intros ns; cbn [names].
+  - intros [= <-]. reflexivity.
+  - destruct X as [x| | | | | | | | |]; try discriminate.
+    destruct (names Xs) as [ys|]; [|discriminate].
+    intros [= <-]. cbn [map]. now rewrite (IH ys eq_refl).
+Qed.
+
+Lemma all_to_b_sound A : all_to_b A = true -> all_to A.
+Proof.
+  induction A as [|Xs Z|k g A IH t u]; cbn [all_to_b all_to].
+  - discriminate.
+  - exact (fun _ => I).
+  - rewrite andb_true_iff, eqk_eq. intros [kind body]. split; [exact kind|now apply IH].
+Qed.
+
+Lemma names_vars Xs : names (map var Xs) = Some Xs.
+Proof.
+  induction Xs as [|X Xs IH]; [reflexivity|].
+  cbn [map names]. now rewrite IH.
+Qed.
+
+Lemma all_to_check A : all_to A -> all_to_b A = true.
+Proof.
+  induction A as [|Xs Z|k g A IH t u]; cbn [all_to all_to_b]; auto.
+  intros [-> directed]. now apply IH.
+Qed.
 
 Lemma eqg_eq G H : eqg G H = true <-> G = H.
 Proof.
@@ -62,4 +91,26 @@ Proof.
     destruct (remove1_complete G ys occurs) as [rest removed].
     rewrite removed. apply IH, Permutation_cons_inv with G.
     transitivity ys; [exact same|now apply remove1_sound].
+Qed.
+
+Lemma stands_b_reflect D g o G : stands_b D g o G = true <-> stands D g o G.
+Proof.
+  revert G o. fix generator 1. intros [X|c Gs] o; cbn [stands_b stands].
+  - split; [intros _; exact I|reflexivity].
+  - rewrite andb_true_iff, orb_true_iff, !Nat.eqb_eq.
+    split.
+    + intros [gap checked]. split; [exact gap|].
+      clear gap. revert o checked.
+      induction Gs as [|G Gs IH]; intros o; cbn beta iota zeta.
+      * intros _. exact I.
+      * rewrite andb_true_iff. intros [this tail]. split.
+        -- now apply (generator G o).
+        -- now apply IH.
+    + intros [gap checked]. split; [exact gap|].
+      clear gap. revert o checked.
+      induction Gs as [|G Gs IH]; intros o; cbn beta iota zeta.
+      * reflexivity.
+      * intros [this tail]. apply andb_true_iff. split.
+        -- now apply (generator G o).
+        -- now apply IH.
 Qed.

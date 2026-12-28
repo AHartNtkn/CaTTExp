@@ -21,6 +21,7 @@ Statements.v
 Checker/Decide.v
 Checker/Check.v
 Facts/NaturalityPremises.v
+Facts/CellSolver.v
 Facts/CheckerLists.v
 Facts/CoherenceChecks.v
 Facts/CoherenceDomain.v
@@ -44,6 +45,9 @@ Facts/SliceChecks.v
 Facts/SplitFirstSets.v
 Facts/Substitution.v
 Facts/SubstitutionJudgment.v
+Facts/TreeEnumeration.v
+Facts/PastingOrder.v
+Facts/TreeChecks.v
 FreeStructure/CheckWith.v
 FreeStructure/DerivedWithBase.v
 FreeStructure/DirectedComplex.v

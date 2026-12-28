@@ -6,23 +6,6 @@ Import ListNotations.
 Lemma pasting_b_sound D xs : pasting_b D xs = true -> pasting D xs.
 Proof. apply is_pasting_sound. Qed.
 
-Lemma names_sound Xs ns : names Xs = Some ns -> Xs = map var ns.
-Proof.
-  revert ns. induction Xs as [|X Xs IH]; intros ns; cbn [names].
-  - intros [= <-]. reflexivity.
-  - destruct X as [x| | | | | | | | |]; try discriminate.
-    destruct (names Xs) as [ys|]; [|discriminate].
-    intros [= <-]. cbn [map]. now rewrite (IH ys eq_refl).
-Qed.
-
-Lemma all_to_b_sound A : all_to_b A = true -> all_to A.
-Proof.
-  induction A as [|Xs Z|k g A IH t u]; cbn [all_to_b all_to].
-  - discriminate.
-  - exact (fun _ => I).
-  - rewrite andb_true_iff, eqk_eq. intros [kind body]. split; [exact kind|now apply IH].
-Qed.
-
 Local Lemma evaluated_argument {A} (get : nat -> option A) n x :
   x < n -> forallb (fun o => match o with Some _ => true | None => false end)
       (map get (seq 0 n)) = true ->

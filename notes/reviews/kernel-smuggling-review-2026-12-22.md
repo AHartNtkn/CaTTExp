@@ -187,7 +187,7 @@ Vignettes 22, 23 and 30 pass as they are. For the empty check in item 3 the evid
 |---|---|---|---|
 | 1 | S92 | Nothing computes. comp and path° are cells, and a projection of a certificate is joined to the recipe's cell by a term (§§0.3, 3.2, 3.9). The exception in §0.3 is gone | yes |
 | 2 | S93 | FULL is kept. §§0.2 and 6.8 say that it turns one statement about fixed terms into an object. pr(q) names its point, so there is nothing to search for, and a body that ignores its point is harmless. The condition that the point occurs is therefore gone too | yes |
-| 3 | S94 | The sheet's §10 has a table of what each program implements, and §0.5 points to it. Both programs still implement the former kernel. The native one still has `trunc_witness` with `TrW`, SUB, and the separate η and inverses. The changes are listed by file with owners (`port-scope.md`, "Kernel without marks") | **no** |
+| 3 | S94 | The sheet's §10 has a table of what each program implements, and §0.5 points to it. Both programs still implement the former kernel. The native one still has `trunc_witness` with `TrW`, SUB, and the separate η and inverses. The changes are listed by file with owners (`archive/port-scope.md`, "Kernel without marks") | **no** |
 | 4 | S95 | `clock` is gone. No rule concludes a ≡ b from a certificate, and that is a condition on later rules too (§3.2). The kernel is sound in the inductive model as well | yes |
 | 5 | S96 | (SLOT-coh⊗) is gone. The translation builds those cells itself | yes |
 | 6 | S97 | Users cannot declare predicates. There are five fibration types and one rule, (fib), for them. That rule had to stay | yes |
@@ -203,7 +203,7 @@ Vignettes 22, 23 and 30 pass as they are. For the empty check in item 3 the evid
 
 | Item | Owner |
 |---|---|
-| The Rocq kernel for the new rules (N1–N14 of `port-scope.md`) | the threads named there |
+| The Rocq kernel for the new rules (N1–N14 of `archive/port-scope.md`) | the threads named there |
 | The native checker (K1–K6), with `trunc_witness`, SUB and the separate inverses out | "Build a runnable kernel checker and dogfood proofs" |
 | D preserves typing, for the new rules | "Move the formalization to Rocq" |
 

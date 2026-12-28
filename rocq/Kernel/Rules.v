@@ -1,209 +1,131 @@
-From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import TypingWith Weakening Subst GraySupport GrayMarks.
-Import ListNotations.
+(* The kernel (spec/kernel-summary.md §§1–10), as one table.
 
-(* A former is described by closed data computed from its name and index.
-   notes/rocq-kernel-design.md explains the fields. *)
-Section Rules.
-Context (K : Type).
+   [rule Σ J] gives the premises of the judgment J, and [holds Σ J] is derivability: the least relation with J derivable if
+   its premises are. A term t has one rule, [rule_tm], which gives the premises and the type of t. The side conditions are
+   premises of their own, and they are statements. No rule has a premise about its own conclusion. *)
+From CaTTExp.Kernel Require Export Coherence Places Operations.
 
-(* The first [parameters] entries of every premise context are the first entries
-   of the arity. Premises are checked under the marks that the arguments have. *)
-Inductive premise :=
-| has_ctx (D : Ctx K) (ms : marks)
-| has_ty (D : Ctx K) (ms : marks) (A : Ty K)
-| has_tm (D : Ctx K) (ms : marks) (t : Tm K) (A : Ty K) (required : list mark)
-| has_sub (D : Ctx K) (ms : marks) (s : Sub K) (E : Ctx K) (ns : marks)
-(* The n-th term of the index. When [lifted] is set, the former is a lift of
-   this cell, and possibly of others, and it is inv when all of them are. *)
-| has_item (D : Ctx K) (ms : marks) (n : nat) (A : Ty K) (required : list mark) (lifted : bool).
+(* An opaque definition: its arity, its type and its body (§10) *)
+Record opaque := Opaque { arity : list ty; result : ty; body : tm }.
+Inductive side_condition :=
+| s_gap (k : kind) (g : nat) (A : ty)            (* t →_A u and t ≡_A u may be formed in the gap g *)
+| s_coherent (Θ : list ty) (A : ty)              (* Θ ⊢ct Θ₀, Θ and A operation-free, SC(Θ₀, A[κ]) *)
+| s_cells (A : ty)                               (* a type of cells: any type but ⋆ *)
+| s_maps (A : ty)                                (* a type of multimaps, or of cells between multimaps *)
+| s_signature (P : sg)                           (* Δ is first or last *)
+| s_any (P : sg).                                (* Δ is a signature *)
+Inductive judgment := j_ctx (Γ : list ty) | j_ty (Γ : list ty) (A : ty) | j_tm (Γ : list ty) (t : tm) (A : ty) | j_side (s : side_condition)
+| j_natural (Γ : list ty) (P : sg) (C : ty).     (* the condition on C at (mor), over Γ, τ, h *)
 
-Record rule := {
-  parameters : nat;
-  premises : list premise;
-  arity : Ctx K;
-  arity_marks : marks;
-  result : Ty K;
-  declared : verdict;                 (* marks that every application has *)
-  is_lift : bool;                     (* inv when every lifted premise is *)
-  shape : option (Tm K)               (* what a side condition reads: only (DES) has one *)
-}.
-End Rules.
+Fixpoint directed (A : ty) : Prop := match A with cell k _ A _ _ => k = To /\ directed A | _ => True end.
+Definition side_holds (s : side_condition) : Prop := match s with
+  | s_gap k g A => (k = To -> directed A) /\ match A with
+      | star => k = Eq /\ g = 0 | maps Xs _ => g <= length Xs | cell _ g' _ _ _ => g = g' end
+  | s_coherent Θ A => coherent Θ A
+  | s_cells A => A <> star | s_maps A => of_maps A
+  | s_signature P => first_or_last P | s_any P => any_signature P end.
 
-Arguments has_ctx {K} _ _.
-Arguments has_ty {K} _ _ _.
-Arguments has_tm {K} _ _ _ _ _.
-Arguments has_sub {K} _ _ _ _ _.
-Arguments has_item {K} _ _ _ _ _ _.
-Arguments parameters {K} _.
-Arguments premises {K} _.
-Arguments arity {K} _.
-Arguments arity_marks {K} _.
-Arguments result {K} _.
-Arguments declared {K} _.
-Arguments is_lift {K} _.
-Arguments shape {K} _.
+(* Γ ⊢ σ : Δ. The arity Δ is given over Γ, so its entry i is a type over Γ and the earlier entries *)
+Fixpoint subst_ok (Γ : list ty) (s : list tm) (Δ : list ty) : option (list judgment) := match s, Δ with
+  | [], [] => Some [j_ctx Γ] | t :: s, A :: Δ => option_map (cons (j_tm Γ t (A[^ s]))) (subst_ok Γ s Δ) | _, _ => None end.
 
-Section Scope.
-Context {K : Type}.
+(* Γ ⊢ Δ: the entries are well typed, and the families in them are fibrations *)
+Definition families_ok (Γ : list ty) (fs : list fibration) : list judgment := flat_map (fun f =>
+  map (fun i => j_tm Γ (part_of (data f) i) (fib_ty_at (variance f) (its_side f) (base f) (data f) i)) (seq 0 fib_size)) fs.
+Fixpoint entry_premises (Γ : list ty) (es : list entry) : list judgment := match es with [] => []
+  | e :: es => families_ok (sg_ctx es ++ Γ) (entry_families e) ++ entry_premises Γ es end.
+Definition sg_ok (Γ : list ty) (P : sg) : list judgment := j_ctx (sg_ctx (entries P) ++ Γ) :: entry_premises Γ (entries P).
 
-Fixpoint item (n : nat) (ix : Data K) : option (Tm K) :=
-  match ix with
-  | d_nil => None
-  | d_ctx _ _ rest | d_ty _ rest | d_sub _ rest => item n rest
-  | d_tm t rest => match n with 0 => Some t | S n => item n rest end
-  end.
+(* ** (arrow): the type of the part i of (c, κ₀, κ₁, κᵢ), where c is the cell with one more input I (§6) *)
+Definition arr_hom (Xs Ys : list tm) (A : tm) (bs : list (tm * tm)) : hom :=
+  Hom (Some (Xs ++ I_ :: Ys, A)) (length Xs) (map (fun b => (To, fst b, snd b)) bs).
+Definition arr_end (n : nat) (H : hom) (b : bool) : hom := set_gap n (end_hom (the_I n) b H).
+Definition arr_part (Xs Ys : list tm) (A : tm) (bs : list (tm * tm)) (p q r : tm) (i : nat) (c k0 k1 : tm) : ty :=
+  let n := length Xs in let H := arr_hom Xs Ys A bs in let I := the_I n in let C := Cel H c in
+  let c0 := term (at_end I false C) in let c1 := term (at_end I true C) in
+  match i with 0 => ty_of H | 1 => eqT (ty_of (arr_end n H false)) c0 p | 2 => eqT (ty_of (arr_end n H true)) c1 q
+  | _ => eq_ (tens I H p q) (mv n H c0 c1 p q (term (at_arrow I C)) k0 k1) r end.
+(* the residuals: the type of the part i of (f, κ) *)
+Definition res_part (lf : bool) (A C : tm) (Ws : list tm) (t : tm) (i : nat) (f : tm) : ty :=
+  match i with 0 => maps Ws (resid lf A C) | _ => eqT (maps (if lf then A :: Ws else Ws ++ [A]) C) (eval_at lf A C Ws f) t end.
 
-Fixpoint tm_scoped (n : nat) (t : Tm K) : bool :=
-  match t with
-  | var i => Nat.ltb i n
-  | coh _ _ s => sub_scoped n s
-  | former _ _ s => sub_scoped n s
-  | cst _ => true
-  end
-with sub_scoped n s :=
-  match s with
-  | sub_empty => true
-  | sub_extend r t => sub_scoped n r && tm_scoped n t
-  end.
+(* ** Γ ⊢ E ▷ δ (§§4, 6): the premises, the entries of E and its point δ, the last entry first *)
+Definition wkp (n : nat) := map (fun b : tm * tm => (wk n (fst b), wk n (snd b))).
+Definition wks (n : nat) := map (wk n).
+Record contraction := Contraction { premises : list judgment; telescope : list ty; point_ : list tm; condition : ty -> judgment }.
+Definition contracts_to (Γ : list ty) (E : tel) : option contraction := match E with
+  | ePt lf g A u =>                            (* (≡) *)
+      let c := if lf then cell Eq g (wk_ty 1 A) (wk 1 u) (var 0) else cell Eq g (wk_ty 1 A) (var 0) (wk 1 u) in
+      Some (Contraction [j_ty Γ A; j_tm Γ u A; j_side (s_gap Eq g A)] [c; A] [refl (match faces (view A) with [] => set_gap g (view A) | _ => view A end) u; u] (fun C => j_side (s_cells C)))
+  | eLift P s =>                                 (* (lift): h : υ → σ for a first signature and h : σ → υ for a last one *)
+      let u := gens P in let '(σ, τ) := match dir_of P with First => (u, s) | Last => (s, u) end in
+      option_map (fun ps => Contraction (j_side (s_signature P) :: sg_ok Γ P ++ ps)
+        (mor_ctx P σ τ (one_mor (dir_of P) (entries P) σ)) (lifts P s (sg_mor P)) (fun C => j_side (s_maps C))) (subst_ok Γ s (sg_ctx (entries P)))
+  | eMor P s =>                                  (* (mor): (B, τ, h : σ → τ) *)
+      let n := sg_size P in let ones := one_mor (dir_of P) (entries P) s in
+      let E := mor_ctx (wk_sg n P) (wks n s) (vs 0 n) (wks n ones) ++ sg_ctx (entries P) in
+      option_map (fun ps => Contraction (j_side (s_any P) :: sg_ok Γ P ++ ps) E (ones ++ s) (j_natural (E ++ Γ) P)) (subst_ok Γ s (sg_ctx (entries P)))
+  | eArr Xs Ys A bs p q r =>
+      let part i := arr_part (wks i Xs) (wks i Ys) (wk i A) (wkp i bs) (wk i p) (wk i q) (wk i r) i (var (i - 1)) (var (i - 2)) (var (i - 3)) in
+      let H := arr_hom Xs Ys A bs in let n := length Xs in
+      Some (Contraction [j_ty Γ (ty_of H); j_tm Γ p (ty_of (arr_end n H false)); j_tm Γ q (ty_of (arr_end n H true)); j_tm Γ r (ty_of (tens (the_I n) H p q))]
+        (map part [3; 2; 1; 0]) (map (arr Xs Ys A bs p q r) [3; 2; 1; 0]) (fun C => j_side (s_maps C)))
+  | eRes lf A C Ws t =>
+      let T := maps (if lf then A :: Ws else Ws ++ [A]) C in
+      Some (Contraction [j_ty Γ T; j_tm Γ t T] [res_part lf (wk 1 A) (wk 1 C) (wks 1 Ws) (wk 1 t) 1 (var 0); maps Ws (resid lf A C)]
+        [res lf A C Ws t 1; res lf A C Ws t 0] (fun C => j_side (s_maps C))) end.
 
-Fixpoint ty_scoped (n : nat) (A : Ty K) : bool :=
-  match A with
-  | star => true
-  | arr B t u => ty_scoped n B && (tm_scoped n t && tm_scoped n u)
-  end.
+(* ** The rules for terms: the premises and the type *)
+Section Table.
+Context (Σ : list opaque).
+Definition symbol (h : nat) : option (list ty * ty) :=
+  if h <? symbol_count then Some (kernel_symbol h) else option_map (fun o => (arity o, result o)) (nth_error Σ (h - symbol_count)).
+Definition rule_tm (Γ : list ty) (t : tm) : option (list judgment * ty) := match t with
+  | var n => option_map (fun A => ([j_ctx Γ], wk_ty (S n) A)) (nth_error Γ n)
+  | coh Θ A s =>
+      let k := length Θ in option_map (fun ps => (j_ctx Θ :: j_ty Θ A :: j_side (s_coherent Θ A) :: ps, A[^ s])) (subst_ok Γ s Θ)
+  | op h s => match symbol h with None => None | Some (Δ, A) => option_map (fun ps => (ps, A[^ s])) (subst_ok Γ s Δ) end
+  | con E C p e => match contracts_to Γ E with None => None | Some K =>
+      option_map (fun ps => (premises K ++ j_ty (telescope K ++ Γ) C :: condition K C :: j_tm Γ p (C[^ point_ K]) :: ps, C[^ e])) (subst_ok Γ e (telescope K)) end
+  | conb E C p => match contracts_to Γ E with None => None | Some K =>
+      Some (premises K ++ [j_ty (telescope K ++ Γ) C; condition K C; j_tm Γ p (C[^ point_ K])], eqT (C[^ point_ K]) (con E C p (point_ K)) p) end
+  | inv b g A x y t s s' l r =>                  (* (eqv), between objects, multimaps and cells *)
+      let H := match faces (view A) with [] => set_gap g (view A) | _ => view A end in let e := inv false g A x y t s s' l r in
+      match A with
+      | star => Some ([j_ty Γ (eqT star x y); j_side (s_gap Eq g star); j_tm Γ t (maps [x] y); j_tm Γ s (maps [y] x); j_tm Γ s' (maps [y] x);
+                       j_tm Γ l (eqT (maps [y] y) (thenm y x y s t) (id_ob y)); j_tm Γ r (eqT (maps [x] x) (thenm x y x t s') (id_ob x))],
+                      if b then eqT (maps [x] y) (cong_T star x y e) t else cell Eq g star x y)
+      | _ => let c a b t := Cel (with_face H To a b) t in
+             Some ([j_ty Γ (cell Eq g A x y); j_tm Γ t (to_ H x y); j_tm Γ s (to_ H y x); j_tm Γ s' (to_ H y x);
+                    j_tm Γ l (eq_ (with_face H To y y) (term (seqc (c y x s) (c x y t))) (idt H y));
+                    j_tm Γ r (eq_ (with_face H To x x) (term (seqc (c x y t) (c y x s'))) (idt H x))],
+                   if b then eq_ (with_face H To x y) (arrow_of H x y e) t else cell Eq g A x y) end
+  | gen P i => if i <? sg_size P then                                                                   (* (form) *)
+      Some (j_side (s_signature P) :: sg_ok Γ P, (nth (sg_size P - 1 - i) (sg_ctx (entries P)) star)[^ map (gen P) (rev (seq 0 i))]) else None
+  | lft P s i => if i <? sg_mor P then                                                                  (* (lift) *)
+      let u := gens P in let '(σ, τ) := match dir_of P with First => (u, s) | Last => (s, u) end in
+      option_map (fun ps => (j_side (s_signature P) :: sg_ok Γ P ++ ps,
+        mor_ty (dir_of P) (entries P) i σ τ (lifts P s i) (one_mor (dir_of P) (entries P) σ))) (subst_ok Γ s (sg_ctx (entries P))) else None
+  | arr Xs Ys A bs p q r i => if i <? 4 then
+      let H := arr_hom Xs Ys A bs in let n := length Xs in let a := arr Xs Ys A bs p q r in
+      Some ([j_ty Γ (ty_of H); j_tm Γ p (ty_of (arr_end n H false)); j_tm Γ q (ty_of (arr_end n H true)); j_tm Γ r (ty_of (tens (the_I n) H p q))],
+            arr_part Xs Ys A bs p q r i (a 0) (a 1) (a 2)) else None
+  | res lf A C Ws t i => if i <? 2 then
+      let T := maps (if lf then A :: Ws else Ws ++ [A]) C in Some ([j_ty Γ T; j_tm Γ t T], res_part lf A C Ws t i (res lf A C Ws t 0)) else None end.
+Inductive rule : judgment -> list judgment -> Prop :=
+| r_empty : rule (j_ctx []) []                                                                          (* (ε) *)
+| r_ext Γ A : rule (j_ctx (A :: Γ)) [j_ty Γ A]                                                          (* (ext) *)
+| r_star Γ : rule (j_ty Γ star) [j_ctx Γ]                                                               (* (⋆) *)
+| r_maps Γ Xs Z : rule (j_ty Γ (maps Xs Z)) (j_ctx Γ :: map (fun X => j_tm Γ X star) (Z :: Xs))
+| r_cell Γ k g A t u : rule (j_ty Γ (cell k g A t u)) [j_ty Γ A; j_tm Γ t A; j_tm Γ u A; j_side (s_gap k g A)]     (* (→) and ≡ *)
+| r_tm Γ t A ps : rule_tm Γ t = Some (ps, A) -> rule (j_tm Γ t A) ps
+| r_side s : side_holds s -> rule (j_side s) []
+| r_natural Γ P C fs : natural P C fs -> rule (j_natural Γ P C) (families_ok Γ fs).
+Inductive derivable : judgment -> Prop := derive J ps : rule J ps -> Forall derivable ps -> derivable J.
+End Table.
 
-Lemma scope_test n :
-  (forall A, ty_scoped n A = true <-> scoped_ty n A) /\
-  (forall t, tm_scoped n t = true <-> scoped_tm n t) /\
-  (forall G : Ctx K, True) /\
-  (forall s, sub_scoped n s = true <-> scoped_sub n s).
-Proof.
-  apply syntax_ind; cbn [ty_scoped tm_scoped sub_scoped scoped_ty scoped_tm scoped_sub]; intros;
-    rewrite ?andb_true_iff, ?Nat.ltb_lt; tauto.
-Qed.
-
-Fixpoint ctx_scoped (G : Ctx K) : bool :=
-  match G with
-  | empty => true
-  | extend G A => ctx_scoped G && ty_scoped (len G) A
-  end.
-
-Definition closed_context (D : Ctx K) :=
-  forall i A, lookup D i = Some A -> scoped_ty i A.
-
-Lemma closed_context_prefix D A : closed_context (extend D A) -> closed_context D.
-Proof. intros closed i B found. exact (closed i B (lookup_extend D i B A found)). Qed.
-
-Lemma closed_context_last D A : closed_context (extend D A) -> scoped_ty (len D) A.
-Proof. intros closed. apply closed. cbn [lookup]. now rewrite Nat.eqb_refl. Qed.
-
-Lemma closed_context_extend D A :
-  closed_context D -> scoped_ty (len D) A -> closed_context (extend D A).
-Proof.
-  intros closed last i B. cbn [lookup]. destruct (Nat.eqb i (len D)) eqn:test.
-  - apply Nat.eqb_eq in test. subst i. now intros [= <-].
-  - apply closed.
-Qed.
-
-Lemma ctx_scope_test G : ctx_scoped G = true <-> closed_context G.
-Proof.
-  induction G as [|G IH A]; [split; [discriminate|reflexivity]|].
-  cbn [ctx_scoped]. rewrite andb_true_iff, IH, (proj1 (scope_test (len G)) A).
-  split.
-  - intros [closed last]. now apply closed_context_extend.
-  - intros closed. split; [exact (closed_context_prefix G A closed)|exact (closed_context_last G A closed)].
-Qed.
-
-(* Only rules whose result and arity mention nothing else are used, so no
-   former has to prove this by itself. *)
-Definition rule_scoped (r : rule K) : bool :=
-  Nat.leb (parameters r) (len (arity r)) &&
-  (ctx_scoped (arity r) && ty_scoped (len (arity r)) (result r)).
-
-End Scope.
-
-Section Heads.
-Context {K : Type}.
-Context (rule_of : K -> Data K -> option (rule K)).
-
-Definition head k ix : option (rule K) :=
-  match rule_of k ix with
-  | Some r => if rule_scoped r then Some r else None
-  | None => None
-  end.
-
-Lemma head_rule k ix r : head k ix = Some r -> rule_of k ix = Some r.
-Proof.
-  unfold head. destruct (rule_of k ix) as [r'|]; [|discriminate].
-  now destruct (rule_scoped r').
-Qed.
-
-Lemma head_scope k ix r : head k ix = Some r ->
-  parameters r <= len (arity r) /\ closed_context (arity r) /\ scoped_ty (len (arity r)) (result r).
-Proof.
-  unfold head. destruct (rule_of k ix) as [r'|]; [|discriminate].
-  destruct (rule_scoped r') eqn:scope; [|discriminate]. intros [= <-].
-  unfold rule_scoped in scope.
-  rewrite !andb_true_iff, Nat.leb_le, ctx_scope_test, (proj1 (scope_test _)) in scope. tauto.
-Qed.
-
-(* A coherence's context and type may contain no former except (DES)'s
-   destructors, which are read through their cell argument (spec 1.4). *)
-Fixpoint shape_ty (A : Ty K) : option (Ty K) :=
-  match A with
-  | star => Some star
-  | arr B t u =>
-      match shape_ty B, shape_tm t, shape_tm u with
-      | Some B, Some t, Some u => Some (arr B t u)
-      | _, _, _ => None
-      end
-  end
-with shape_tm (t : Tm K) : option (Tm K) :=
-  match t with
-  | var i => Some (var i)
-  | cst _ => None
-  | coh D A r =>
-      match shape_ctx D, shape_ty A, shape_sub r with
-      | Some D, Some A, Some r => Some (coh D A r)
-      | _, _, _ => None
-      end
-  | former k ix r =>
-      match head k ix with
-      | Some h =>
-          match shape h, shape_sub r with
-          | Some u, Some r => Some (subst_tm K u r)
-          | _, _ => None
-          end
-      | None => None
-      end
-  end
-with shape_ctx (G : Ctx K) : option (Ctx K) :=
-  match G with
-  | empty => Some empty
-  | extend G A =>
-      match shape_ctx G, shape_ty A with
-      | Some G, Some A => Some (extend G A)
-      | _, _ => None
-      end
-  end
-with shape_sub (s : Sub K) : option (Sub K) :=
-  match s with
-  | sub_empty => Some sub_empty
-  | sub_extend r t =>
-      match shape_sub r, shape_tm t with
-      | Some r, Some t => Some (sub_extend r t)
-      | _, _ => None
-      end
-  end.
-
-Definition shape_side (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool) D A t u :=
-  match shape_ctx D, shape_ty A, shape_tm t, shape_tm u with
-  | Some D, Some A, Some t, Some u => side D A t u
-  | _, _, _, _ => false
-  end.
-
-Definition coherence_case := shape_side gray_coherence.
-Definition operation_case := shape_side gray_operation.
-Definition kernel_side D A t u := coherence_case D A t u || operation_case D A t u.
-End Heads.
+(* The table of opaque definitions: each is checked over the earlier ones, and its body is not a variable (§10) *)
+Definition not_var (t : tm) : Prop := match t with var _ => False | _ => True end.
+Inductive definitions_ok : list opaque -> Prop :=
+| no_definitions : definitions_ok []
+| one_more Σ D A t : definitions_ok Σ -> derivable Σ (j_tm D t A) -> derivable Σ (j_ty D A) -> not_var t -> definitions_ok (Σ ++ [Opaque D A t]).

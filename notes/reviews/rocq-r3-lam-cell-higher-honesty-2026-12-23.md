@@ -26,7 +26,7 @@ Branch `claude/rocq-r3-lam-cell-higher`, commit f558666a, `rocq/` only. Independ
 **Minor issues, all fixed:**
 - slow-checks.sh's timing header;
 - a stale comment in BrepPhiExamples.v;
-- the R3 row in port-scope.md;
+- the R3 row in archive/port-scope.md;
 - an unneeded import in BrepPhiHigher.v.
 
 `premerge.sh` in the diff is main's own file, unchanged.

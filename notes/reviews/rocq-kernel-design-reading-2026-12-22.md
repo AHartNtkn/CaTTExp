@@ -1,6 +1,6 @@
 # Reading of the Rocq kernel design (closed heads, one record per former)
 
-*Thread "Encode BREP β on cells and telescopes", 2026-12-22, for "Move the formalization to Rocq" (ledger S86, part R0). Object of the reading: `notes/rocq-kernel-design.md`, `rocq/Design/HeadKernel.v`, `rocq/Design/HeadExamples.v`, at main on 2026-12-22. The checks below that compute are in `rocq/Design/HeadReview.v`, which builds with Rocq 9.3.1.*
+*Thread "Encode BREP β on cells and telescopes", 2026-12-22, for "Move the formalization to Rocq" (ledger S86, part R0). Object of the reading: `notes/archive/rocq-kernel-design.md`, `rocq/Design/HeadKernel.v`, `rocq/Design/HeadExamples.v`, at main on 2026-12-22. The checks below that compute are in `rocq/Design/HeadReview.v`, which builds with Rocq 9.3.1.*
 
 ## Verdict
 

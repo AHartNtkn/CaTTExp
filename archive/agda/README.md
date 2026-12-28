@@ -1,6 +1,6 @@
 # The Agda development (archived 2026-12-23)
 
-This is the project's first formalization. It is kept as a record, and nothing is added to it. The formalization is in Rocq, in [`rocq/`](../../rocq/README.md). What happened to each part is in [notes/port-scope.md](../../notes/port-scope.md).
+This is the project's first formalization. It is kept as a record, and nothing is added to it. The formalization is in Rocq, in [`rocq/`](../../rocq/README.md). What happened to each part is in [notes/archive/port-scope.md](../../notes/archive/port-scope.md).
 
 It formalizes earlier forms of the kernel, with marks and with rules that were removed later. A statement here is evidence about today's rules only where a note says so. The notes that describe the encoding are in `notes/archive/` (`archive/integrated-kernel.md`, `archive/operation-heads.md`, `archive/agda-gray-findings.md` and others).
 

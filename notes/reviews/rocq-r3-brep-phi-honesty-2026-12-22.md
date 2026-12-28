@@ -1,6 +1,6 @@
 # Honesty review: R3 part 1, BREP at a general cone target (Rocq)
 
-Date: 2026-12-22. Scope: `git diff origin/main...r3-local -- rocq notes`, that is `rocq/Kernel/Cones.v`, `BrepPhi.v`, `BrepPhiNatural.v`, `BrepPhiTyped.v`, `BrepPhiExamples.v`, `rocq/_RocqProject`, the S86 edit in `notes/open-issues.md` (line 178) and row R3 in `notes/port-scope.md` (line 35). I also read the uncommitted working-tree change to `BrepPhi.v` and `BrepPhiExamples.v`, which adds `top_tm`, `to_top_tm` and two `reflexivity` examples. I compared against spec 09 §9.3 (BREP-form, BREP-leg, BREP-intro), spec 05 §5.4.1–5.4.2, `notes/rocq-kernel-design.md` §5, `rocq/Kernel/Brep.v`, and the handoff note `rocq-handoff/brep-general-diagrams.md` §1, §3.
+Date: 2026-12-22. Scope: `git diff origin/main...r3-local -- rocq notes`, that is `rocq/Kernel/Cones.v`, `BrepPhi.v`, `BrepPhiNatural.v`, `BrepPhiTyped.v`, `BrepPhiExamples.v`, `rocq/_RocqProject`, the S86 edit in `notes/open-issues.md` (line 178) and row R3 in `notes/archive/port-scope.md` (line 35). I also read the uncommitted working-tree change to `BrepPhi.v` and `BrepPhiExamples.v`, which adds `top_tm`, `to_top_tm` and two `reflexivity` examples. I compared against spec 09 §9.3 (BREP-form, BREP-leg, BREP-intro), spec 05 §5.4.1–5.4.2, `notes/archive/rocq-kernel-design.md` §5, `rocq/Kernel/Brep.v`, and the handoff note `rocq-handoff/brep-general-diagrams.md` §1, §3.
 
 **Verdict: PASS WITH FIXES.** I found no axiom, no hidden postulate and no unsound rule. The fixes are to the ledger text, to two comments, and to test coverage. The cone construction is covered by premises, as claimed. The main gap is that the ledger claims composite boundaries, which no example tests.
 
@@ -66,18 +66,18 @@ Composite boundaries with a real filler are untested.
 
 ## 6. Ledger text
 
-- `port-scope.md:35`: `| R2 || in progress` has a doubled pipe, so the row has 6 cells in a 5-column table (F2).
+- `archive/port-scope.md:35`: `| R2 || in progress` has a doubled pipe, so the row has 6 cells in a 5-column table (F2).
 - S86 and R3 both say "cones over any globular Θ with composite boundaries". A globular context has variable boundaries by definition (spec §5.4.1), so the phrase contradicts itself, and the composite part is untested (F3).
 - R3 names `top_tm` and `to_top_tm`, which exist only in the uncommitted working tree. `BrepPhi.v:24` calls ⊤ "`top` below" (F1).
-- `notes/rocq-kernel-design.md` §5 lists "Cones … each needs a theorem that its output is well typed", and `Cones.v:5` calls them "trusted algorithms". R3 replaces that theorem by premises, which is the better design, but the two texts now disagree with it (F5).
+- `notes/archive/rocq-kernel-design.md` §5 lists "Cones … each needs a theorem that its output is well typed", and `Cones.v:5` calls them "trusted algorithms". R3 replaces that theorem by premises, which is the better design, but the two texts now disagree with it (F5).
 
 ## Fixes
 
 - **F1.** Commit the working-tree change (`top_tm`, `to_top_tm`, `top_is_generic`, `to_top_is_generic`), and change `BrepPhi.v:24` "is `top` below" to "is `top_tm` below".
-- **F2.** `notes/port-scope.md:35`: change `| R2 || in progress` to `| R2 | in progress`.
+- **F2.** `notes/archive/port-scope.md:35`: change `| R2 || in progress` to `| R2 | in progress`.
 - **F3.** Either add examples or reword. Preferred: add to `BrepPhiExamples.v` (a) spec §5.4.2's τ : f ∗₀ g ⇒ h with its filler Π, with the ∀ formed and the τ-leg typed; (b) the control with no filler (`rejected`; the Θ of §4 works); (c) a 2-cell Θ (∀ formed, α-leg typed); (d) a Δ-nonempty target with a sort, plus the `target_ok` control θ = z. If (a) is not done now, reword S86 and R3 from "cones over any globular Θ with composite boundaries" to "cones over any finite Θ; composite boundaries through index fillers (not yet exercised by an example)".
 - **F4.** S86 and R3: qualify `natural` as "`natural` in BrepNatural's form, for tables that define no BrepPhi name (`separate`, stronger than `plain`; the bridge is R2's open item)".
-- **F5.** `Cones.v:5`: drop "trusted"; say they are computed and checked where used. `Cones.v:135`: change "junk, which the kernel rejects" to "junk; the has_ctx premise of the head that uses the cone decides". Add one sentence to `rocq-kernel-design.md` §5 (or S86) saying that for cones the typing theorem is replaced by premises, which moves it to completeness.
+- **F5.** `Cones.v:5`: drop "trusted"; say they are computed and checked where used. `Cones.v:135`: change "junk, which the kernel rejects" to "junk; the has_ctx premise of the head that uses the cone decides". Add one sentence to `archive/rocq-kernel-design.md` §5 (or S86) saying that for cones the typing theorem is replaced by premises, which moves it to completeness.
 - **F6.** S86 and R3: record the restrictions relative to spec §9.3. θ's objects must be sorts or Δ-free (not every `lim` object), and Θ, its fillers and its cone must be former-free.
 - **F7 (minor).** Reject non-empty Θ marks in the three `phi_rule` patterns (match `[]` or test `ns' = []`), so that the index is canonical.
 - **F8 (minor).** S86: "soundness needs no cone theorem" should read "`result_typed` needs no cone theorem; that the checked context is spec §5.4's cone holds by construction, and for filler types it is not proved".

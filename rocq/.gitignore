@@ -28,3 +28,4 @@ Makefile.examples.conf
 Makefile.derived
 Makefile.derived.conf
 .Makefile.derived.d
+Tests/_build/

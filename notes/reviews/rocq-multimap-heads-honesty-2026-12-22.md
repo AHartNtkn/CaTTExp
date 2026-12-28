@@ -1,6 +1,6 @@
 # Honesty review: chapter 8's multimaps in the Rocq kernel (PR 1942)
 
-2026-12-22. Reviewed at `dc2a492f`: `rocq/Kernel/Multimap.v`, `MultimapExamples.v`, and the `multimap` case in `Names.v`. Compared with spec §8.1, `spec/kernel-summary.md` §8 and `notes/rocq-kernel-design.md` ("Chapter 8").
+2026-12-22. Reviewed at `dc2a492f`: `rocq/Kernel/Multimap.v`, `MultimapExamples.v`, and the `multimap` case in `Names.v`. Compared with spec §8.1, `spec/kernel-summary.md` §8 and `notes/archive/rocq-kernel-design.md` ("Chapter 8").
 
 **Verdict: passes.** There are no hidden axioms, the theorems are not weakened, and the examples pass and fail for the reasons they give. One comment is out of date (point 1). The other points are for later parts of R8 and do not block the merge.
 

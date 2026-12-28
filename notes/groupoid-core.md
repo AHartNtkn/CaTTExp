@@ -1371,7 +1371,7 @@ Two points for the checkers. The proof works at paper level and is not yet a raw
 - spec ch. 6 §6.8 (invertibility at maps) and §6.9 (k-cores "from (EQ-pt)"), and ch. 3 (INV-pt): unchanged in substance. They now derive from a lemma.
 - `notes/kernel-soundness.md` row 53, `notes/kernel-coverage.md` row (EQ-pt), `notes/theorem-r-proof.md` P12: row 53 and its package are no longer an independent obligation.
 - `notes/chosen-cells.md` row: unchanged (marks only).
-- `notes/port-scope.md` D1 (Rocq): the evidence form may stay as a clause until the term is built, as with `trhom_C`.
+- `notes/archive/port-scope.md` D1 (Rocq): the evidence form may stay as a clause until the term is built, as with `trhom_C`.
 - This note's §1.28/§1.30 counts: K_A's one new primitive was (EQ-pt), so K_A adds no primitive rule; §1.32 "(EQ-pt) is still needed" is superseded.
 - `eq-pt-derivability.md`, `eq-pt-independence.md`, README: the question is answered.
 - r6 (`conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`): settled for every finite k by this response together with the k-core theorem. The file stays unchanged; the outbox status is for the coordinator.

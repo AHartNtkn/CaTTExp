@@ -1,6 +1,6 @@
 # Honesty review: FULL joins `Names.v` (PR 2311, 2026-12-22)
 
-*Reviewed:* commit `fd56f75d` on `claude/project-thread-qhskng`. Scope: `git diff $(git merge-base origin/main HEAD) HEAD`. That covers `rocq/Kernel/Names.v`, the new `rocq/Kernel/FullKernelExamples.v`, `rocq/_RocqProject`, `notes/port-scope.md` (R5 row) and `notes/g-abs-rocq.md`. The FULL files (`Full*.v`, `FullMark.v`, `ObjectHook.v`) were reviewed before and are not re-reviewed here.
+*Reviewed:* commit `fd56f75d` on `claude/project-thread-qhskng`. Scope: `git diff $(git merge-base origin/main HEAD) HEAD`. That covers `rocq/Kernel/Names.v`, the new `rocq/Kernel/FullKernelExamples.v`, `rocq/_RocqProject`, `notes/archive/port-scope.md` (R5 row) and `notes/g-abs-rocq.md`. The FULL files (`Full*.v`, `FullMark.v`, `ObjectHook.v`) were reviewed before and are not re-reviewed here.
 
 *Method:*
 - The branch tree is up to date: `make -n -f Makefile.rocq` has nothing to do, so every dependent of `Names.v` builds with the hook on.
@@ -18,7 +18,7 @@
 
 Two fixes are required:
 - **Fix 1:** the PR does not build once main is merged in (`Transparent.v`, from main, breaks on the new constructor).
-- **Fix 2:** two pieces of text contradict the change: a code comment in `Names.v` and the R7 row of `port-scope.md`.
+- **Fix 2:** two pieces of text contradict the change: a code comment in `Names.v` and the R7 row of `archive/port-scope.md`.
 
 ## Points
 
@@ -51,7 +51,7 @@ This says SUB is postponed. The commit message and the R5 row say something else
 
 What to do: change the comment to cite §1.30 and say that SUB is not planned for this kernel. `as_sub := None` is then a permanent choice, not a placeholder.
 
-### 3. Required: the R7 row of `port-scope.md` is now false
+### 3. Required: the R7 row of `archive/port-scope.md` is now false
 
 The R7 row still says of `ObjectHook.v`: "Its instance in Names.v waits on R3 (⊤ = lim_ε)". It also lists "the FULL cases plugged in, the assembled hook_stable/hook_natural" under Next. This PR does both: `primitive_kit` uses `kernel_hooks`, and `primitive_stable` and `primitive_hooks_natural` are the assembled proofs.
 
@@ -103,7 +103,7 @@ The diff changes no theorem statement in `Names.v`. It changes only proofs (`pri
 
 The row's own caveat still holds: the object half of (FULL-mark) has no example in the kernel either.
 
-### 8. Pass, with Recommended points: the R5 row of `port-scope.md`
+### 8. Pass, with Recommended points: the R5 row of `archive/port-scope.md`
 
 The new sentences are accurate: "`full` names, ⊤ = `BrepPhi.top_tm`, the kernel hook of `ObjectHook.v` switched on; `FullKernelExamples.v`". So is "SUB is not joined and will not be: the target kernel has no SUB (`groupoid-core.md` §1.30)". §1.30, with its precondition 6, supports the second sentence.
 

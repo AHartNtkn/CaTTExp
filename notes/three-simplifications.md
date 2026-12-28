@@ -156,4 +156,4 @@ Counted as the sheet counts, ten assumptions become nine: (coh-β), (nat) and (n
 4. (con) without later entries (§2.3).
 5. The mixed system as a whole: is there something that the general (coh′) gives and an iterated (con) does not?
 
-The owner is on ledger row S147.
+The owner is on ledger row S149.

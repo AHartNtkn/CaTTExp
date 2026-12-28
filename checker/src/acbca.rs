@@ -2467,6 +2467,144 @@ impl Checker {
                                                                     let c1 = self.rt_hcong(kmid_out, kma.len() - 3, nat)?;
                                                                     let (_, _, kmt) = self.eq_ends(c1)?;
                                                                     eprintln!("KA: NAT KM ≡ T ; KGB ok");
+                                                                    if std::env::var("KA_NAT2").is_ok() {
+                                                                        let r2 = (|| -> R<()> {
+                                                                            let Tm::Coh(kh, ka) = self.st.tmd(k).clone() else { return Err("KM″".into()) };
+                                                                            let (qa, cxm, km0) = (ka[14], ka[12], ka[11]);
+                                                                            let (_, _, qr) = self.eq_ends(qa)?;
+                                                                            let Tm::Coh(_, qra) = self.st.tmd(qr).clone() else { return Err("QA rhs".into()) };
+                                                                            let ee = *qra.last().unwrap();
+                                                                            let (_, _, k0t) = self.eq_ends(cxm)?;
+                                                                            let (x0c, kgb0) = self.etr_parts(cxm)?;
+                                                                            eprintln!("KA: NAT2 CXM = X0 ; KGB0: {}", x0c == y1);
+                                                                            let (_, _, n0) = self.eq_ends(y1)?;
+                                                                            // whiskering an ≡ of ≡'s by the ≡ w on the right
+                                                                            let hcw = |ck: &mut Checker, x: TmId, w: TmId| -> R<TmId> {
+                                                                                let (_, s, _) = ck.eq_ends(x)?;
+                                                                                let t = ck.mf_etr(s, w)?;
+                                                                                let Tm::Coh(_, ta) = ck.st.tmd(t).clone() else { return Err("hcw".into()) };
+                                                                                ck.rt_hcong(t, ta.len() - 3, x)
+                                                                            };
+                                                                            // R₀: KM″'s head at km₀ := K₀ with reflexivities
+                                                                            let mut a0 = ka.clone();
+                                                                            a0[10] = self.mf_etr(k0t, ee)?; a0[11] = k0t; a0[12] = self.refl_any(k0t)?; a0[14] = self.refl_any(a0[10])?;
+                                                                            let r0 = self.coh_at(kh, a0)?;
+                                                                            let _ = self.infer(r0)?;
+                                                                            eprintln!("KA: NAT2 R0 ok");
+                                                                            let filt = |ck: &mut Checker, l: TmId, r: TmId, ex: &Vec<(String, TmId)>| -> R<Vec<(String, TmId)>> {
+                                                                                let forced: std::collections::HashSet<TmId> = ex.iter().map(|x| x.1).collect();
+                                                                                let mut occ = std::collections::HashSet::new();
+                                                                                let mut st = vec![l, r];
+                                                                                while let Some(t) = st.pop() {
+                                                                                    if !occ.insert(t) { continue; }
+                                                                                    if let Ok(ty) = ck.infer(t) { let mut ws = vec![]; ck.tms_in_ty_c(ty, &mut ws); st.extend(ws); }
+                                                                                    if forced.contains(&t) { continue; }
+                                                                                    match ck.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                                                }
+                                                                                Ok(ex.iter().filter(|x| occ.contains(&x.1)).cloned().collect())
+                                                                            };
+                                                                            let mut base: Vec<(String, TmId)> = vec![];
+                                                                            for (i, x) in found.iter().enumerate() { base.push((format!("K{}", i + 10), *x)); }
+                                                                            for (n_, t) in [("K", u), ("z0", ups[0]), ("z1", ups[1]), ("zi", ups[2])] { if !base.iter().any(|e| e.1 == t) { base.push((n_.to_string(), t)); } }
+                                                                            let run = |ck: &mut Checker, tag: &str, l: TmId, r: TmId, ex: Vec<(String, TmId)>| -> R<TmId> {
+                                                                                let ex = filt(ck, l, r, &ex)?;
+                                                                                let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                                                match ck.rt_gen_auto(l, r, &exr) {
+                                                                                    Ok(g) => { let _ = ck.infer(g)?; eprintln!("KA: NAT2 {} ok", tag); Ok(g) }
+                                                                                    Err(e) => { let n = e.chars().count(); eprintln!("KA: NAT2 {} failed: {} ... {}", tag, e.chars().take(300).collect::<String>(), e.chars().skip(n.saturating_sub(1200)).collect::<String>()); Err(format!("{} failed", tag)) }
+                                                                                }
+                                                                            };
+                                                                            // GEN-c: KM″ ≡ QA ; ((CXM ▹ e) ; R₀), over KM″'s own atoms
+                                                                            let hcx = hcw(self, cxm, ee)?;
+                                                                            let rc = { let t = self.mf_etr(hcx, r0)?; self.mf_etr(qa, t)? };
+                                                                            let mut exc: Vec<(String, TmId)> = vec![];
+                                                                            for (i, x) in ka.iter().enumerate() {
+                                                                                let ty = self.infer(*x)?;
+                                                                                if matches!(self.st.tyd(ty), Ty::Star) || i == 2 || i == 7 { if !exc.iter().any(|e| e.1 == *x) { exc.push((format!("F{}", i), *x)); } }
+                                                                                else if !exc.iter().any(|e| e.1 == *x) { exc.push((format!("!f{}", i), *x)); }
+                                                                            }
+                                                                            let gc = {
+                                                                                let at = self.rt_kmx_atoms(qa, cxm, lkx, th)?;
+                                                                                let atr: Vec<(&str, TmId)> = at.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                                                match self.rt_gen_k(None, k, rc, &atr) { Ok(g) => { let _ = self.infer(g)?; eprintln!("KA: NAT2 GEN-c ok"); Ok(g) } Err(e) => { eprintln!("KA: NAT2 GEN-c failed: {}", e.chars().take(1500).collect::<String>()); Err(e) } }
+                                                                            };
+                                                                            // T's halves
+                                                                            let (tt, kgbl) = self.etr_parts(kmt)?;
+                                                                            let (t4, c5) = self.etr_parts(tt)?;
+                                                                            let (t3, c4s) = self.etr_parts(t4)?;
+                                                                            let (aa, c3) = self.etr_parts(t3)?;
+                                                                            let bb = self.mf_etr(c4s, c5)?;
+                                                                            let (_, s3, _) = self.eq_ends(c3)?;
+                                                                            let Tm::Coh(_, s3a) = self.st.tmd(s3).clone() else { return Err("c3".into()) };
+                                                                            let e19s = *s3a.last().unwrap();
+                                                                            eprintln!("KA: NAT2 c3 whiskers X0: {}", s3a[s3a.len() - 3] == km0);
+                                                                            let eps = run(self, "eps e19s ≡ e", e19s, ee, exc.clone())?;
+                                                                            let epsw = |ck: &mut Checker, m: TmId| -> R<TmId> {
+                                                                                let t = ck.mf_etr(m, e19s)?;
+                                                                                let Tm::Coh(_, ta) = ck.st.tmd(t).clone() else { return Err("epsw".into()) };
+                                                                                ck.rt_hcong(t, ta.len() - 1, eps)
+                                                                            };
+                                                                            let epm = epsw(self, km0)?;
+                                                                            let epn = epsw(self, n0)?;
+                                                                            // H1: QA ≡ A ; ε_M
+                                                                            let mut ex1 = if std::env::var("KA_NAT2E").is_ok() { ex.iter().map(|(n, t)| (n.to_string(), *t)).collect() } else { base.clone() };
+                                                                            ex1.push(("S".into(), ka[2])); ex1.push(("U".into(), ka[7]));
+            if std::env::var("KA_NAT2KF").is_ok() {
+                                                                                let mut kf0 = vec![]; let km0s = self.st.strip_ev(km0); self.abc_etr_factors(km0s, &mut kf0);
+                                                                                for (i, f) in kf0.iter().enumerate() { if !f0v.contains(f) && i + 1 < kf0.len() && !ex1.iter().any(|e| e.1 == *f) { ex1.push((format!("!kf{}", i), *f)); } }
+                                                                                eprintln!("KA: NAT2 km0 has {} factors: {} | {}", kf0.len(), self.abc_tree(km0s, 0).chars().take(300).collect::<String>(), self.pp(km0s).chars().take(300).collect::<String>());
+                                                                            }
+                                                                            if let Ok(spec) = std::env::var("KA_NAT2X") { let dr: Vec<String> = spec.split(',').map(|x| format!("!{}", x)).collect(); ex1.retain(|x| !dr.contains(&x.0)); }
+                                                                            if let Ok(spec) = std::env::var("KA_NAT2K") { for i in spec.split(',').filter_map(|x| x.parse::<usize>().ok()) { ex1.push((format!("!f{}", i), ka[i])); } }
+                                                                            if std::env::var("KA_NAT2F").is_ok() { ex1.extend([("!wz".to_string(), f0v[0]), ("!za".into(), f0v[1]), ("!za2".into(), za2)]); }
+                                                                            let h1r = self.mf_etr(aa, epm)?;
+                                                                            if std::env::var("KA_NAT2T").is_ok() { eprintln!("KA: NAT2 QA tree: {}", self.abc_tree(qa, 0).chars().take(3000).collect::<String>()); eprintln!("KA: NAT2 A tree: {}", self.abc_tree(aa, 0).chars().take(3000).collect::<String>()); let t = self.infer(km0)?; eprintln!("KA: NAT2 km0 is var {} : {}", matches!(self.st.tmd(km0), Tm::Var(_)), self.pp_ty(t).chars().take(300).collect::<String>()); }
+                                                                            let h1 = run(self, "H1 QA ≡ A ; εM", qa, h1r, ex1.clone());
+                                                                            // H2: ε_N ; (KGB0 ▹ e ; R₀) ≡ B ; KGB(l₁)
+                                                                            let hk = hcw(self, kgb0, ee)?;
+                                                                            let h2l = { let t = self.mf_etr(hk, r0)?; self.mf_etr(epn, t)? };
+                                                                            let h2r = self.mf_etr(bb, kgbl)?;
+                                                                            let mut ex2h = ex1.clone();
+                                                                            if let Ok(spec) = std::env::var("KA_NAT2G") {
+                                                                                let Tm::Coh(_, ga) = self.st.tmd(kgbl).clone() else { return Err("KGB".into()) };
+                                                                                let ng = ga.len() - 26;
+                                                                                let skip: Vec<usize> = spec.split(',').filter_map(|x| x.parse::<usize>().ok()).collect();
+                                                                                for j in 0..26 {
+                                                                                    let x = ga[ng + j];
+                                                                                    if ex2h.iter().any(|e| e.1 == x) { continue; }
+                                                                                    let ty = self.infer(x)?;
+                                                                                    if matches!(self.st.tyd(ty), Ty::Star) { ex2h.push((format!("O{}", j), x)); continue; }
+                                                                                    if (16..=19).contains(&j) || skip.contains(&j) { ex2h.push((format!("V{}", j), x)); } else { ex2h.push((format!("!g{}", j), x)); }
+                                                                                }
+                                                                            }
+                                                                            if let Ok(nms) = std::env::var("KA_NAT2LF") {
+                                                                                let nms: Vec<String> = nms.split(',').map(|x| x.to_string()).collect();
+                                                                                let mut st = vec![h2l, h2r]; let mut sn = std::collections::HashSet::new();
+                                                                                while let Some(t) = st.pop() {
+                                                                                    if !sn.insert(t) { continue; }
+                                                                                    if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); st.extend(ws); }
+                                                                                    let pp = self.pp(t);
+                                                                                    if nms.contains(&pp) && !ex2h.iter().any(|e| e.1 == t) { eprintln!("KA: NAT2 adds atom {}", pp); ex2h.push((format!("LF{}", ex2h.len()), t)); }
+                                                                                    match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                                                }
+                                                                            }
+                                                                            let h2 = run(self, "H2", h2l, h2r, ex2h);
+                                                                            // D: ε_M ; (X0 ▹ e) ≡ (X0 ▹ e19s) ; ε_N
+                                                                            let hx = hcw(self, y1, ee)?;
+                                                                            let dl = self.mf_etr(epm, hx)?;
+                                                                            let dr = self.mf_etr(c3, epn)?;
+                                                                            let mut exd = base.clone();
+                                                                            exd.push(("S".into(), ka[2])); exd.push(("!k0".into(), ka[3])); exd.push(("U".into(), ka[7])); exd.push(("!G".into(), ka[5]));
+                                                                            exd.push(("+X0".into(), y1)); exd.push(("+eps".into(), eps));
+                                                                            let d = if std::env::var("KA_NAT2D").is_ok() {
+                                                                                let at: Vec<(&str, TmId)> = vec![("W", ka[0]), ("L", ka[1]), ("S", ka[2]), ("!k0", ka[3]), ("B", ka[4]), ("!G", ka[5]), ("!CX", ka[6]), ("U", ka[7]), ("+X0", y1)];
+                                                                                match self.rt_gen_k(None, dl, dr, &at) { Ok(g) => { let _ = self.infer(g)?; eprintln!("KA: NAT2 D ok"); Ok(g) } Err(e) => { eprintln!("KA: NAT2 D failed: {}", e.chars().take(1500).collect::<String>()); Err(e) } }
+                                                                            } else { run(self, "D interchange", dl, dr, exd) };
+                                                                            eprintln!("KA: NAT2 summary gc {} h1 {} h2 {} d {}", gc.is_ok(), h1.is_ok(), h2.is_ok(), d.is_ok());
+                                                                            Ok(())
+                                                                        })();
+                                                                        if let Err(e) = r2 { eprintln!("KA: NAT2 failed: {}", e); }
+                                                                    }
                                                                     // the final GEN: KM″ ≡ T(IKM(k₀)) ; KGB(l₁)
                                                                     let mut ex2: Vec<(String, TmId)> = vec![];
                                                                     for (i, x) in found.iter().enumerate() { ex2.push((format!("K{}", i + 10), *x)); }

@@ -2163,6 +2163,27 @@ impl Checker {
         self.rt_gen_k(Some("rt_kmx"), kma, kl, &atoms)
     }
 
+    /// KM″'s atoms, named as in `rt_kmx`
+    pub(crate) fn rt_kmx_atoms(&mut self, qa: TmId, cxm: TmId, lk: TmId, th: TmId) -> R<Vec<(String, TmId)>> {
+        let (xrel, kl, k0t) = self.rt_xrel(lk, th)?;
+        let (_, kma, _) = self.eq_ends(qa)?;
+        let (_, km0, _) = self.eq_ends(cxm)?;
+        let (_, _, lkr) = self.eq_ends(lk)?;
+        let (up, _) = self.etr_parts(lkr)?;
+        let uu = self.cone_apl_arg(up)?;
+        let (lt, ss, k0) = self.eq_ends(uu)?;
+        let (wins, ll) = self.io(lt)?;
+        let Tm::Coh(_, ua) = self.st.tmd(up).clone() else { return Err("KM″: apl".into()) };
+        let p = *ua.last().unwrap();
+        let g = self.comp(p, th)?;
+        let (_, cx_, _) = self.eq_ends(kl)?;
+        let tht = self.infer(th)?;
+        let (_, _, tb) = self.arr_parts(tht, "KM″")?;
+        let mut atoms: Vec<(String, TmId)> = wins.iter().enumerate().map(|(i, w)| (format!("W{}", i), *w)).collect();
+        for (n, t) in [("L", ll), ("S", ss), ("!k0", k0), ("U", uu), ("B", tb), ("!G", g), ("!CX", cx_), ("!KL", kl), ("!K0", k0t), ("!XREL", xrel), ("!kmA", kma), ("!km0", km0), ("!QA", qa), ("!CXM", cxm)] { atoms.push((n.to_string(), t)); }
+        Ok(atoms)
+    }
+
     /// Kα's right side R_α : W ; |km_A⁻¹| ≡ |kf_A⁻¹| ; c_g, βB at the lifts moved
     /// by KF′ (kf_A ≡ e_y⁻¹) and KM″ (km_A ≡ KL): (W ◃ AC(KM″)) ; (W ◃ ABSK) ;
     /// RA ; βB ; ((AC(KF′) ; ESS)⁻¹ ▹ c_g), RA : W ; (as ; X) ≡ comp3(W, as, X)
@@ -2542,7 +2563,19 @@ impl Checker {
                 _ => {
                     let mut vs = vec![];
                     self.st.vars_in(t, &mut vs);
-                    if vs.is_empty() { continue; }
+                    if vs.is_empty() {
+                        // a closed term whose type mentions a given atom is an atom too
+                        let mut ws = vec![];
+                        self.tms_in_ty_c(ty, &mut ws);
+                        let mut hit = false;
+                        let mut st2 = ws.clone(); let mut sn2 = std::collections::HashSet::new();
+                        while let Some(w) = st2.pop() {
+                            if !sn2.insert(w) { continue; }
+                            if ex.contains(&w) { hit = true; break; }
+                            if let Tm::Coh(_, a) | Tm::MM(_, a) | Tm::Sg(_, _, a) = self.st.tmd(w).clone() { st2.extend(a); }
+                        }
+                        if !hit { continue; }
+                    }
                     if !found.contains(&t) { found.push(t); }
                     let mut ws = vec![];
                     self.tms_in_ty_c(ty, &mut ws);

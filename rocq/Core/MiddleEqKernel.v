@@ -221,3 +221,37 @@ Proof.
     exact (good_levels G A n g k d v (low1 m2) ltac:(lia) k1 (sphere_false mm n g tw (low1 m2) m2 k k1) e).
 Qed.
 End General.
+
+Section Every.
+Context {N : Type} (eqn : N -> N -> bool) (eqs : forall a b, eqn a b = true -> a = b) (eqr : forall a, eqn a a = true).
+Context (defs : @definitions (head N)) (apart : separate (kernel eqn eqs) defs).
+(* Every typed type is levels of ≡ over a type of cells: no cell stands over a level of ≡
+   (`ok_arr` asks has_arrows, and `gap_ok` refuses a nonzero gap over ≡) *)
+Lemma typed_levels (T : table (head N)) G (A : Ty (head N)) : ok_ty _ T G A -> cells_only (eq_base A) = true.
+Proof.
+  induction A as [|B IH t u g|B IH t u]; intros d; [reflexivity| |cbn [eq_base]; apply IH; now inversion d].
+  cbn [eq_base cells_only]. assert (dB : ok_ty _ T G B) by (inversion d; subst; assumption). specialize (IH dB).
+  destruct B as [|C c1 c2 h|C c1 c2]; [reflexivity|exact IH|].
+  exfalso. inversion d; subst.
+  - match goal with H : has_arrows _ = true |- _ => discriminate H end.
+  - match goal with H : gap_ok _ _ _ = true |- _ => discriminate H end.
+Qed.
+(* refl is typed at every term of every typed type, in every gap and dimension *)
+Theorem refl_every G A a : ok_ctx _ (with_definitions (kernel eqn eqs) defs) G -> ok_ty _ (with_definitions (kernel eqn eqs) defs) G A ->
+  ok_tm _ (with_definitions (kernel eqn eqs) defs) G a A -> ok_tm _ (with_definitions (kernel eqn eqs) defs) G (refl_ (@rule N) A a) (eqv A a a).
+Proof. intros w d da. exact (refl_levels eqn eqs eqr defs apart G A a w d (typed_levels _ G A d) da). Qed.
+Local Abbreviation T := (with_definitions (kernel eqn eqs) defs).
+Local Abbreviation R := (@rule N).
+(* J and its comparison cell along c : a ≡_B y for every typed B, into a motive in the
+   last gaps (InductionEvery.v, J_ok_at and J_comp_ok_at, with refl at a from refl_every) *)
+Theorem induction_every P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
+  last_gaps A = true ->
+  forall G s d b c, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) -> ok_tm _ T G b (subst_ty B s) -> ok_tm _ T G c (eqv (subst_ty B s) (subst_tm a s) b) ->
+  ok_tm _ T G (J R P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
+Proof. intros wP dB da sA dA lA. exact (J_ok_at R T (rows_d eqn eqs defs apart) (name_refl_d eqn eqs eqr defs) P B a A wP dB da sA dA (refl_every P B a wP dB da) lA). Qed.
+Theorem induction_every_at_refl P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
+  last_gaps A = true ->
+  forall G s d, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) ->
+  ok_tm _ T G (J_comp R P B a A s d) (eqv (subst_ty (at_refl R P B a A) s) (J R P B a A s d (subst_tm a s) (subst_tm (refl_ R B a) s)) d).
+Proof. intros wP dB da sA dA lA. exact (J_comp_ok_at R T (rows_d eqn eqs defs apart) (name_refl_d eqn eqs eqr defs) P B a A wP dB da sA dA (refl_every P B a wP dB da) lA). Qed.
+End Every.

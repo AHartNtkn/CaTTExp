@@ -1241,4 +1241,67 @@ impl Checker {
         let _ = s2;
         Ok(s1)
     }
+
+    /// X⁻¹ ≡ X2⁻¹ from S : X ≡ X2 (≡'s between maps over n inputs)
+    pub(crate) fn rt_esymc(&mut self, sx: TmId) -> R<TmId> {
+        let (_, x, _) = self.eq_ends(sx)?;
+        let n = self.rt_n_of_eq(x)?;
+        let hd = self.rt_head(&format!("rt_esymc{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let a = gn.v(ck, "a", mt);
+            let b = gn.v(ck, "b", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, a, b));
+            let x = gn.v(ck, "X", t);
+            let x2 = gn.v(ck, "X2", t);
+            let st = ck.st.ty(Ty::Eqv(t, x, x2));
+            gn.v(ck, "S", st);
+            let l = ck.esym1(x)?;
+            let r = ck.esym1(x2)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("S", sx)])
+    }
+
+    /// KFBR : KFB(LK) ≡ (k⁻¹ ◃ (kf3 ◃ (kf2 ◃ WRS))) ; R5 ; (KFB₀ ; w) ; D⁻¹ ; |LK|⁻¹-ish,
+    /// w = U⁻¹ ▹ p: KFB is KFB₀ followed by the transport along U, closed by LK
+    pub(crate) fn rt_kfbr(&mut self, kfb: TmId) -> R<TmId> {
+        let Tm::Coh(_, a) = self.st.tmd(kfb).clone() else { return Err("KFBR: not KFB".into()) };
+        let n = a.len() - 22;
+        let hd = self.rt_head(&format!("rt_kfbr{}", n), &mut |ck, gn| {
+            let v = ck.abc_kfb_ctx(gn, n)?;
+            let l = ck.abc_kfb(v.um, v.l, v.p, &v.ws, v.z, v.v, v.beta, v.kap, v.uu, v.ej, v.lk)?;
+            let k0 = ck.abc_kfb0(v.um, v.l, v.p, &v.ws, v.z, v.v, v.beta, v.kap)?;
+            // the lhs's parts: kap⁻¹ ; (kf3 ; (kf2 ; ((za ; U⁻¹) ▹ p)))
+            let (_, lhs, _) = ck.eq_ends(l)?;
+            let (ks, r1) = ck.etr_parts(lhs)?;
+            let (kf3, r2) = ck.etr_parts(r1)?;
+            let (kf2, kf1) = ck.etr_parts(r2)?;
+            let Tm::Coh(_, wa) = ck.st.tmd(kf1).clone() else { return Err("KFBR: kf1".into()) };
+            let (zu, p) = (wa[4], wa[6]);
+            let (za, us) = ck.etr_parts(zu)?;
+            let wrs = ck.rt_wrs(za, us, p)?;
+            let c = ck.rt_etrcr(kf2, wrs)?;
+            let c = ck.rt_etrcr(kf3, c)?;
+            let c = ck.rt_etrcr(ks, c)?;
+            let wz = ck.mf_wr(za, p)?;
+            let w = ck.mf_wr(us, p)?;
+            let r5l = { let x = ck.mf_etr(wz, w)?; let x = ck.mf_etr(kf2, x)?; let x = ck.mf_etr(kf3, x)?; ck.mf_etr(ks, x)? };
+            let r5r = { let x = ck.mf_etr(kf2, wz)?; let x = ck.mf_etr(kf3, x)?; let x = ck.mf_etr(ks, x)?; ck.mf_etr(x, w)? };
+            let r5 = ck.rt_cohq("rt_kfbr_r5", n, r5l, r5r)?;
+            let k0w = ck.rt_etrcl(k0, w)?;
+            // D : ((U ▹ p) ; ek)⁻¹ ≡ ek⁻¹ ; w
+            let up = ck.cone_apl_pub(v.uu, v.p)?;
+            let upek = ck.mf_etr(up, v.ek)?;
+            let dl = ck.esym1(upek)?;
+            let eks = ck.esym1(v.ek)?;
+            let dr = ck.mf_etr(eks, w)?;
+            let d = ck.rt_cohq("rt_kfbr_d", n, dl, dr)?;
+            let ds = ck.mf_esym(d)?;
+            let el = ck.rt_esymc(v.lk)?;
+            let els = ck.mf_esym(el)?;
+            let r = ck.mf_chain(vec![c, r5, k0w, ds, els])?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("v1", a[n + 9]), ("v2", a[n + 11]), ("v3", a[n + 13]), ("beta", a[n + 15]), ("kap", a[n + 17]), ("U", a[n + 19]), ("LK", a[n + 21])])
+    }
 }

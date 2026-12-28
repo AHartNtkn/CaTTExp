@@ -36,6 +36,7 @@ Proof.
   apply (generators_ok true 2 V1).
   - pose proof (remembers_sound star_table _ universe_context) as h. inversion h as [|? ? p _]; subst. now inversion p.
   - exact (proj1 (proj1 (andb_true_iff _ _) universe_signature)).
+  - intros k i [->| ->]; vm_compute; reflexivity.
 Qed.
 Example universe_lift : ok_row s_lift 2 2 (sig V1) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 (* half of "full" is refused *)

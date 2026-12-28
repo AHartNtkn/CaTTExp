@@ -109,7 +109,7 @@ Theorem glued_generators d : ok_sub name star_table (Par d) (gens true 19 (Glued
 Proof.
   destruct (proj1 (andb_true_iff _ _) glued_context) as [w1 w2]. destruct (proj1 (andb_true_iff _ _) glued_signature) as [s1 s2].
   assert (e : Par d = Brep.take 19 (Glued d)) by (destruct d; vm_compute; reflexivity). rewrite e.
-  apply generators_ok; [destruct d; now apply context_of|destruct d; assumption].
+  apply generators_ok; [destruct d; now apply context_of|destruct d; assumption|intros k i [->| ->]; destruct d; vm_compute; reflexivity].
 Qed.
 Example base_signature : forallb (fun d => ok_ctx_ (Base d) && signature n_st n_cell Kernel.bare_same Kernel.multimap true 19 (Base d)) [true; false] = true.
 Proof. vm_cast_no_check (eq_refl true). Qed.

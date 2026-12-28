@@ -159,7 +159,7 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 
 | | Owner |
 |---|---|
-| Rocq: the present form of descent and of "full", and carriers over ⋆ | "Check the researchers' universe formalization" |
+| Rocq: the present form of descent and of "full", and carriers over ⋆ | "Encode the universe rules in Rocq" |
 
 ## 10. The two attempts compared
 

@@ -23,11 +23,11 @@ A\ᵐC   :=  ∀(W;  e : A × W → C)
 ```
 So no rule is added for ⊗ or for function objects.
 
-**The assumption about products.** (prod) of sheet §6 says how ⊗ and × are related: *a product is the tensor with its mixed cells inverted*. Let P(A₁, …, Aₙ) be the first object X with a multimap m : (A₁, …, Aₙ ▸ X) that inverts all mixed cells (§8.1, "Pseudo gaps"). Then the canonical map P(A₁, …, Aₙ) → A₁ × … × Aₙ is invertible. It is stated for all n, and two cases carry the content:
-- **(A1)**, n = 0: the unit of the tensor, the first object with a multimap ( ▸ X), is ⊤. *Why it is needed:* an input can then be discarded, and there are projections (A, B ▸ A) and A ⊗ B → A.
-- **(C1′)**, n = 2: a map out of A × B is the same as a multimap (A, B ▸ Z) that inverts the mixed cells. *Why it is needed:* it gives that the arrows of A\ᵐB are natural transformations with invertible naturality squares, given by components, and that functors into a groupoid form a groupoid.
+**The assumption about products.** (prod) of sheet §6 says how ⊗ and × are related: *a product is the tensor with its mixed cells inverted*. It has two cases. Each says that the canonical map from a first object X with a multimap that inverts all mixed cells (§8.1, "Pseudo gaps") to the product is invertible:
+- **(A1)**, no factors: the unit of the tensor, the first object with a multimap ( ▸ X), is ⊤. *Why it is needed:* an input can then be discarded, and there are projections (A, B ▸ A) and A ⊗ B → A.
+- **(C1′)**, two factors: a map out of A × B is the same as a multimap (A, B ▸ Z) that inverts the mixed cells. *Why it is needed:* it gives that the arrows of A\ᵐB are natural transformations with invertible naturality squares, given by components, and that functors into a groupoid form a groupoid.
 
-Neither case follows from the other rules. The case n = 1 does, and n ≥ 3 follows from n = 2.
+Neither case follows from the other rules. For one factor the statement is formal, and for three or more it follows from two.
 
 **Cells and the tensor.** The coherence rule says how a cell and an arrow in neighbouring gaps combine, and ⊗ is a first structure. The kernel has to say that the two agree. It does so for one object, the free arrow I := ⟦D¹⟧, in (arrow) of sheet §6: *a j-cell between multimaps (L, I, R ▸ Z), in the gap before I, is the same as a cylinder*, two j-cells between multimaps (L, R ▸ Z), one for each end of I, and a (j+1)-cell between them.
 - For j = 0: a multimap (L, I, R ▸ Z) is two multimaps (L, R ▸ Z) and an arrow between them.

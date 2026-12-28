@@ -53,11 +53,13 @@ The cell r may go either way between El and a fixed family, or between two pullb
 
 **Beside a carrier.** In a source like K\X, maps from K into a carrier, the object K may be El_t for a point t of a carrier, and not only an object over Γ.
 
-**Fixed families.** The value w has to be *fixed.* Fixed families are the least class that
-- contains the leaves t ; G, for t a term out of the source and G a family over Γ or El;
-- is closed under every former of objects and families: the formations of sheet §6, descent, and first structures over ⋆ with their El′ and k′.
-
-The outer carrier occurs in it only through leaves. It is not a place, a base or a source of an inner signature. An entry displays this: at a generic point s of S⃗ an expression E of this kind, with e : E ≡ w_s. *This is the K of §6, with one more leaf.*
+**Fixed families.** The value w has to be *fixed.* This is read off its form (`fixed-families-by-their-form.md`). Let S be the source.
+```
+(leaf)       t ; G              t a term out of S⃗,  G a family over Γ, or El
+(total)      ∫_F G              F fixed over S,  G fixed over ∫F
+(structure)  U_Y(Ψ) → S         S a core,  Ψ first or last over S,  its places hold totals of fixed families over S
+```
+The outer carrier does not occur otherwise. The values of Ψ's own entries are fixed in the same sense. *(An earlier version asked for an expression E at a generic point of S, with a cell e : E ≡ w_s. That is no longer needed.)* So a value such as Fun(El_a, El_b) needs a core as its source, and it may be written `over (a, b). Fun(El_a, El_b)` in the surface language.
 
 *Reason for the condition.* A morphism h : (X, El) → (Y, F) satisfies El ≡ h ; F. So it does not change El_t, and it does not change anything built from the El_t. It does change X. The family "constantly X" is not fixed: a morphism would have to be an equivalence X ≡ Y.
 
@@ -92,13 +94,13 @@ In words: *the first full part of ⋆ that contains ℕ and is closed under func
 
 **Recursion with objects as values.** With X = ℕ, a family F over ℕ with F₀ ≡ A and F(n+1) ≡ Fun(F(n), F(n)):
 ```
-μ( X over ⋆, a groupoid;   z : ⊤ → X over A;   s : X → X over  x ↦ Fun(El_x, El_x) )
+μ( X over ⋆, a groupoid;   z : ⊤ → X over A;   s : Core X → X over  x ↦ Fun(El_x, El_x) )
 ```
-X has the zero and successor of ℕ, and El is the family. The present kernel does this for covariant steps only. No universe is mentioned.
+X is a groupoid, so Core X ≡ X. X has the zero and successor of ℕ, and El is the family. The present kernel does this for covariant steps only. No universe is mentioned.
 
 **A small language and its meaning.**
 ```
-Ty  :=  μ( X over ⋆, a groupoid;   base : ⊤ → X over ℕ;   arr : X × X → X  over  (a, b) ↦ Fun(El_a, El_b) )
+Ty  :=  μ( X over ⋆, a groupoid;   base : ⊤ → X over ℕ;   arr : Core X × Core X → X  over  (a, b) ↦ Fun(El_a, El_b) )
 ```
 Here X is *not* full in ⋆. So its points are the written types, and El_t is the meaning of t. Terms and their evaluation are first structures over Ty.
 
@@ -217,7 +219,7 @@ In both cases there is an assumption more and no new result. So (B ▸ ⋆) stay
 
 ## 6. What is still unattractive
 
-1. **The condition "fixed".** It is a reading of the places that §6 has, but the expression E is given at a generic point of the source. No code at a generic point is turned into a map: w is given as a family over the whole source. But (nat) at ⋆ says that w is preserved over the whole source, on evidence at a generic point. That is a test at generic points again, in a weaker place than before.
+1. **The condition "fixed".** It is a small grammar of its own, beside the one for sources. No test at a generic point is left.
 2. **A universe is closed only under what is listed.** There may be no finite list that gives all first and last structures. If a construction needs one more, one adds an entry and gets a larger universe. For Kan extensions and the adjoint functor theorem the list is short (`kan-extensions-with-a-universe.md` §7).
 3. **Core in the sources of `fun` and `sum`.** Fun is contravariant in its first place, so it is defined on the core.
 4. **Descent still has its own text,** and Fib(B) its seven entries.

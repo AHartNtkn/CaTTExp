@@ -143,6 +143,24 @@ So **u and v occur only as the substituted terms u[ρ] and v[ρ]**. The chain ne
 - *Uniqueness.* The cells k(h) : [τ] ≡ h are now item 2 of §9, and no longer Lemma U's. They are cells between morphisms. They are moved by the second tool, and composed by (a) and (c′).
 
 
+
+## 8a. Signatures with carriers over a base
+
+*Added 2026-12-28 by "Check kernel derivations and decidability" (B-1 of `reviews/sheet-hypotheses-audit-2026-12-28.md`). Argument level, **unread**. §§2 to 9 were written for unbased signatures. Since then a carrier may lie over an object B or over ⋆^v, and a term of ⋆ may be U(Ψ) over Core(Z) (sheet §§6, 8). The statements of §8, and those of §§3 and 9 that rest on them, are used for all signatures (sheet §11). The new entries are these.*
+
+The induction of §8 uses three things about an entry e: the type of h_e, (b) and (c) on the prefix, and determination at a type that (nat) allows. It does not use that e is a first or a last entry. So it is enough to check, for each new kind of entry, that its component has the form of §2 and that the types used in step 3 are allowed in (nat).
+
+- **p : X → B, for B an object over Γ.** The component is h_p : σ_p ≡ h_X ; τ_p. This is the form of an operation whose target is over Γ, with T(h) left out. Steps 1 to 4 apply as written. The type in step 3 has its sources over Γ and its target B over Γ.
+- **o_d : d ; p ≡ w and o_r : r ▹ p ≡ ω, over an object.** These are cell entries with composite ends, the case treated at the end of §8. w and ω are terms over the earlier entries, so they occur only substituted.
+- **El, over ⋆^v.** The component is an equivalence El_σ ≡ h_X ; El_τ over σ_X. Put (f ; g)_El := El_σ ≡ f_X ; El_τ ≡ f_X ; g_X ; El_ρ, the second step being g_El after base change along f_X.
+  - (b) and (c) are needed at the type of this cell. It is a type w ≡ w′ of terms of ⋆, which (nat) allows (sheet §6), so determination applies there.
+  - (c′) at El is base change along 1, which is ≡ 1 by (nat-β).
+  - The lifts of El are a property. Any two elements are joined, so they get no component and no case.
+- **The cells o over ⋆, and entries from a total object.** These are cell entries, or operations, whose sources include total objects W_u of terms of ⋆. The map S(h) at a total object is w[σ] ≡ S(h) ; w[τ] followed by the projection (sheet §6). So (c) for it, S(f ; g) ≡ S(f) ; S(g), is the composite just given for El, together with the functoriality of pullback. After that the case is that of a cell entry or an operation. Their inverse data are a property, as for El.
+- **Ψ over Core(Z).** Ψ is a signature in the objects over Core(Z) (sheet §8). Its morphisms are morphisms in that slice. The induction runs there unchanged, with Core(Z) for ⊤.
+
+So (a), (b), (c) and (c′) hold for every signature of the sheet. With them, the consequences at the end of §8 (nat_c(f ; h), change of structure, uniqueness) and determination (§3) hold as stated in sheet §11.
+
 ## 9. (unit) by contraction [in the spec; the same form was found independently by "Ask researchers for the smallest kernel"; ledger S117]
 
 *The defect* (`reviews/kernel-summary-newcomer-reading-2026-12-23.md` §2). [υ] ≡ 1_υ is a cell between two morphisms. At a carrier it is [υ]_X ≡ 1. At another entry e the cells [υ]_e and (1_υ)_e have different ends, so a cell between morphisms has to be defined first, by recursion on Δ. If only the carriers are stated, the cell there may be the right one followed by a loop, and nothing decides which.

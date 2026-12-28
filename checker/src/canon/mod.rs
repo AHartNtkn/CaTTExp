@@ -5,14 +5,14 @@
 //! the witness to the kernel (`Checker::infer`), which must give it the
 //! type t ≡ v. Nothing the evaluator computes is believed without that
 //! check, and every auxiliary head it needs goes through the elaborator's
-//! ordinary `coh` path.
+//! ordinary `coh` and `con` paths.
 //!
-//! What is implemented (the coherence fragment of §2, with (coh-β)):
-//! - a `via` head G applied at arguments that factor through its
-//!   contraction κ is a redex: G[κ][τ] ≡ p(ρ)[τ] by G_beta[τ];
+//! What is implemented (the coherence fragment of §2, with (con-β)):
+//! - a `con` head J applied at arguments whose last two are u, refl_u is
+//!   a redex: J[τ, u, refl_u] ≡ p[τ] by J_beta[τ];
 //! - arguments are evaluated first, at the locally maximal positions, and
 //!   a step inside an argument is carried out by a congruence cell, a
-//!   `via` head over the head's own context (pattern `refl`);
+//!   `con` head over the head's own context (p = refl);
 //! - steps are composed by a transitivity coherence at the dimension of
 //!   the term.
 //!
@@ -44,7 +44,7 @@ pub struct Canon<'a> {
     head_names: HashMap<HeadId, (String, Vec<usize>)>,
     memo: HashMap<TmId, (TmId, Option<TmId>)>,
     tmp: usize,
-    /// (coh-β) steps fired in the current item
+    /// (con-β) steps fired in the current item
     pub beta_steps: usize,
     /// congruence steps in the current item
     pub cong_steps: usize,
@@ -127,7 +127,7 @@ impl<'a> Canon<'a> {
                 }
             }
         }
-        // 2. (coh-β) at the head
+        // 2. (con-β) at the head
         if prim {
             if let Some((rhs, b)) = self.beta(cur, &sig)? {
                 self.beta_steps += 1;
@@ -247,8 +247,8 @@ impl<'a> Canon<'a> {
         }
     }
 
-    /// (coh-β) at G[σ]: if σ factors as κ[τ] (the contracted ≡-entries at
-    /// refl, the removed ends at the other ends), the cell G_beta[τ].
+    /// (con-β) at J[σ]: if σ ends with u[τ], refl_{u[τ]} (τ the rest), the
+    /// cell J_beta[τ].
     fn beta(&mut self, t: TmId, sig: &[TmId]) -> R<Option<(TmId, TmId)>> {
         let o = match self.el.ck.st.tmd(t) {
             Tm::Opq(o, _) => *o,
@@ -256,8 +256,9 @@ impl<'a> Canon<'a> {
         };
         let gname = self.el.ck.st.opqs[o as usize].name.clone();
         let Some(b) = self.opq_by_name(&format!("{}_beta", gname)) else { return Ok(None) };
-        // G_beta : G[κ] ≡ p(ρ) over Γ₀ (level form); an entry k of Γ₀ is
-        // the position j of Δ where κ_j is the level k, so τ_k := σ_j
+        // J_beta : J[Γ, u, refl u] ≡ p over Γ (level form); an entry k of Γ
+        // is the position j where the argument of the lhs is the level k,
+        // so τ_k := σ_j
         let bty = self.el.ck.st.opqs[b as usize].ty;
         let kappa = match self.el.ck.st.tyd(bty).clone() {
             Ty::Eqv(_, l, _) => match self.el.ck.st.tmd(l).clone() {
@@ -295,8 +296,8 @@ impl<'a> Canon<'a> {
 
     /// A cell F[σ] ≡ F[σ[i := v]] from w : σᵢ ≡ v, where F is the head of
     /// `cur`. The cell is the head
-    ///   coh canon_ap_F_i (Δ_F) (a′ : Tᵢ) (w : nᵢ == a′)
-    ///     : F(…nᵢ…) == F(…a′…) via [w] refl(F(…nᵢ…))
+    ///   con canon_ap_F_i (Δ_F) (a′ : Tᵢ) (w : nᵢ == a′)
+    ///     : F(…nᵢ…) == F(…a′…) := refl(F(…nᵢ…))
     /// declared through the elaborator, at σ, v, w.
     fn cong(&mut self, name: &str, i: usize, cur: TmId, sig: &[TmId], v: TmId, w: TmId) -> R<Option<TmId>> {
         let key = (name.to_string(), i);
@@ -332,7 +333,7 @@ impl<'a> Canon<'a> {
         let names = self.el.ck.st.ctx_names.get(&ctx).cloned()?;
         let mut src = String::new();
         let apn = format!("canon_ap_{}_{}", name, i);
-        src.push_str(&format!("coh {}", apn));
+        src.push_str(&format!("con {}", apn));
         for (j, e) in es.iter().enumerate() {
             src.push_str(&format!(" ({} : {})", names[j], self.pr_ty(e.ty, &names)?));
         }
@@ -345,7 +346,7 @@ impl<'a> Canon<'a> {
         let mut names2 = names.clone();
         names2[i] = a2.to_string();
         let refl = "refl";
-        src.push_str(&format!(" : {} == {} via [canon_w] {}({})\n", call(&names), call(&names2), refl, call(&names)));
+        src.push_str(&format!(" : {} == {} := {}({})\n", call(&names), call(&names2), refl, call(&names)));
         if self.run_src(&src) && self.el.defs.contains_key(&apn) {
             Some(apn)
         } else {
@@ -435,7 +436,7 @@ pub fn run(el: &mut Elab) -> bool {
                 }
                 let s = if cn.stuck.is_empty() { String::new() } else { format!("; kept unevaluated: {}", cn.stuck.join(", ")) };
                 println!(
-                    "canon {:<40} value {}  ({} (coh-β), {} congruence; witness {}){}",
+                    "canon {:<40} value {}  ({} (con-β), {} congruence; witness {}){}",
                     label,
                     cn.el.ck.pp(v),
                     cn.beta_steps,

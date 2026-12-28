@@ -32,15 +32,16 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 ## The slice
 
 - **Core.** CaTT with coh over pasting contexts; the side condition is
-  two-tier L's, decided in the free Gray-enriched category 𝔉(Γ) by Steiner
-  supports, in the variable form of spec ch. 2: coherence case (equal
-  downward-closed images, every non-object variable used; a nested
-  coherence-case coh is an identity) or operation case (dim A = dim Γ,
-  supports' closures are the boundaries of the total cell). This is the side
-  condition `sideG` of `Gray/SupportG ∅ ccV` (`Gray/CohCaseVarSound.agda`),
-  not `graySideV`, whose support function reads nested cohs with the
-  full-support clause (review `notes/archive/reviews/kernel-checker-2026-12-16.md`,
-  K-R1). `src/gray.rs` follows `Gray/Support.agda` otherwise.
+  (coh!) (spec/kernel-summary.md §2, notes/three-simplifications.md §1): a
+  type t → u has a coherence iff the free Gray-enriched category 𝔉(Γ) has
+  exactly one cell from ⟦t⟧ to ⟦u⟧, a set w of generators one dimension
+  up with ∂w = ⟦u⟧ − ⟦t⟧ (§1.5: w = ∅ when ⟦t⟧ = ⟦u⟧, otherwise a bounded
+  0/1 search that stops at two). That cell is the coherence's value, and
+  (OP-inv)/(OP-ps) read it. `src/gray.rs`; with `KSC_COMPARE=1` the old
+  two-case test (`sideG` of `Gray/SupportG ∅ ccV`) runs beside it and
+  every head is reported (same cell, or accepted by one rule only). Over
+  the corpus the two agree wherever the old one accepts, and 11 heads are
+  accepted only by (coh!) (unused variables, whiskers beside an unused cell).
 - **Marks** (spec §3.2–3.3). Cell marks `inv`, `ps`; object marks
   `grpd k`, `trunc n`, `linv p` with their entailments, decided as a
   judgment (see "What the checker accepts beyond the kernel"). `trunc n` is
@@ -139,8 +140,9 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 - **Cells of type ≡ (rebuild item 1, `notes/eqv-checker.md`).** `t == u` at
   any type. `refl(a)` and `abs(c)` are coherences. A head whose context or
   type has ≡ is contracted (y := u, c := refl_u) before SC, and for ≡ only
-  the coherence case counts. `coh G (Δ) : A via [c, …] p(ρ)` is (coh′),
-  with its (coh-β) `G_beta`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
+  the coherence case counts. `con J (Γ) (y : B) (c : u == y) : C := p`
+  is the contraction rule (con) at (≡) (spec/kernel-summary.md §4), with
+  its (con-β) `J_beta : J[Γ, u, refl u] ≡ p`; it replaced `coh … via`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
   with two inverses. Planar contexts with ≡-entries and with cells are read
   by the input word (vignettes 51–55).
 - **Signatures (rebuild item 4, sheet §6, `src/sig.rs`).** `First{ Δ }` and

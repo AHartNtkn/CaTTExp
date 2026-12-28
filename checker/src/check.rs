@@ -1393,6 +1393,10 @@ impl Checker {
             return Err("a coherence's context and type may contain only its variables and coherences".into());
         }
         let case = self.gray.side(&self.st, h)?;
+        if std::env::var("KSC_COMPARE").is_ok() {
+            let names = self.st.ctx_names.get(&hd.ctx).cloned().unwrap_or_default();
+            eprintln!("SCTY head={} ({}) : {}", h, names.join(" "), self.pp_ty(ty));
+        }
         self.cnt.heads_checked += 1;
         match case {
             Some(cc) => {
@@ -1414,9 +1418,10 @@ impl Checker {
                 if tys.chars().count() > 160 {
                     tys = tys.chars().take(160).collect::<String>() + "…";
                 }
+                let why = self.gray.refusal.get(&h).cloned().unwrap_or_default();
                 Err(format!(
-                    "side condition fails for the coherence of type {}: neither the coherence nor the operation clause holds in 𝔉.{}",
-                    tys, hint
+                    "side condition fails for the coherence of type {}: {}.{}",
+                    tys, if why.is_empty() { "𝔉(Δ) does not have exactly one cell of it".to_string() } else { why }, hint
                 ))
             }
         }
@@ -4658,10 +4663,12 @@ impl Checker {
                     true // (COH-inv)
                 } else {
                     // (OP-inv): every top generator g[γ] inv
+                    // over its one cell (coh!); a mixed head keeps the total chain
                     let hd = self.st.heads.get(h).clone();
                     let ci = self.gray.info(&self.st, hd.ctx);
+                    let cell = self.op_cell(h, &ci)?;
                     let mut all = true;
-                    for tup in ci.top.clone().iter() {
+                    for tup in cell.iter() {
                         if !self.gray_inv(&ci, info, &g, tup)? {
                             all = false;
                             break;
@@ -4793,8 +4800,9 @@ impl Checker {
                     // (OP-ps)
                     let hdd = self.st.heads.get(h).clone();
                     let ci = self.gray.info(&self.st, hdd.ctx);
+                    let cell = self.op_cell(h, &ci)?;
                     let mut all = true;
-                    for tup in ci.top.clone().iter() {
+                    for tup in cell.iter() {
                         if self.gray_inv(&ci, info, &g, tup)? {
                             continue;
                         }
@@ -4821,6 +4829,18 @@ impl Checker {
     /// Is the Gray cell g[γ] invertible, for a top generator g (a tuple)?
     /// (INV-fac), (INV-obj), (PS-fac), (OBJ-seg); restricted outside the
     /// all-`ord` fragment as described in checker/README.md.
+    /// the cell an (OP-inv)/(OP-ps) test reads: the head's one cell (coh!);
+    /// the total chain only for a head that gray.side did not decide
+    /// (review B-2: mixed and (SLOT-coh) heads; over the corpus only mixed
+    /// heads reach it)
+    fn op_cell(&mut self, h: HeadId, ci: &crate::gray::CtxInfo) -> R<crate::gray::TSet> {
+        match self.gray.witness.get(&h) {
+            Some(w) => Ok((**w).clone()),
+            None if self.st.mixed.contains_key(&h) || self.slot_heads.contains(&h) => Ok(ci.top.clone()),
+            None => Err("internal: an operation-case head with no cell from (coh!)".into()),
+        }
+    }
+
     fn gray_inv(&mut self, ci: &crate::gray::CtxInfo, _info: HeadInfo, g: &[TmId], tup: &[u32]) -> R<bool> {
         let dims: Vec<u32> = tup.iter().map(|x| ci.cells.iter().find(|c| c.lvl == *x).map(|c| c.hdim).unwrap_or(0)).collect();
         // (INV-fac)

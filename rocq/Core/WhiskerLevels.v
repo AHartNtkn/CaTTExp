@@ -45,7 +45,7 @@ Qed.
 Theorem wpat_ps cs g k : wpat rule (K := K) m_mm (ps_of cs) g k = patk cs g k.
 Proof. unfold wpat, patk. now rewrite wcol_ps, wbase_ps, wAk_ps. Qed.
 
-(* Any list of parts: only which places carry matters *)
+(* For lists of the form ps_of cs; that any list of parts reduces to one by which places carry is not proved here *)
 Theorem accept_wpat cs g k : 1 <= length (car cs) -> g <= length cs ->
   Kernel.accept (fun (e : Empty_set) _ => match e with end) (fst (wpat rule (K := K) m_mm (ps_of cs) g k)) (snd (wpat rule (K := K) m_mm (ps_of cs) g k)) = true.
 Proof. intros m1 le. rewrite wpat_ps. exact (accept_every cs g k m1 le). Qed.

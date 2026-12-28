@@ -13,7 +13,7 @@ pub enum View {
     Var,
     /// a coherence application: head and full argument list
     Coh(crate::syntax::HeadId, Vec<TmId>),
-    /// an opaque head (a `via` head, its (coh-β), or an opaque definition)
+    /// an opaque head (a `con` head, its (con-β), or an opaque definition)
     Opq(OpqId, Vec<TmId>),
     /// every other former: not evaluated yet (kept as it is, as B1 asks
     /// of cells; the clauses for first and last structures go here)

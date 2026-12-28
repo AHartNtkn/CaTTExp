@@ -343,8 +343,8 @@ pub struct OpqDef {
     pub obj: Option<Marks>,
     /// explicit parameters, for printing
     pub explicit: Vec<bool>,
-    /// a primitive with no body: a coherence over a type with other
-    /// formers (`via`), or its (coh-β). Never unfolded.
+    /// a primitive with no body: a head of the contraction rule (`con`),
+    /// its (con-β), or a head that cohinv declares. Never unfolded.
     pub prim: bool,
 }
 

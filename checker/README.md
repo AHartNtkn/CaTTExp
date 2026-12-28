@@ -139,8 +139,9 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 - **Cells of type ≡ (rebuild item 1, `notes/eqv-checker.md`).** `t == u` at
   any type. `refl(a)` and `abs(c)` are coherences. A head whose context or
   type has ≡ is contracted (y := u, c := refl_u) before SC, and for ≡ only
-  the coherence case counts. `coh G (Δ) : A via [c, …] p(ρ)` is (coh′),
-  with its (coh-β) `G_beta`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
+  the coherence case counts. `con J (Γ) (y : B) (c : u == y) : C := p`
+  is the contraction rule (con) at (≡) (spec/kernel-summary.md §4), with
+  its (con-β) `J_beta : J[Γ, u, refl u] ≡ p`; it replaced `coh … via`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
   with two inverses. Planar contexts with ≡-entries and with cells are read
   by the input word (vignettes 51–55).
 - **Signatures (rebuild item 4, sheet §6, `src/sig.rs`).** `First{ Δ }` and

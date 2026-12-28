@@ -115,7 +115,7 @@ impl Checker {
         let Ty::Eqv(_, lhs, _) = self.st.tyd(lhs_ty).clone() else { return Err("internal: ac_det_cell".into()) };
         let (c, bj, pj) = match self.st.tmd(lhs).clone() {
             Tm::Sg(SgK::Nat(c), bj, a) => (c, bj, *a.last().unwrap()),
-            _ => return Err("internal: ac_det_cell, not a (nat) term".into()),
+            _ => return Err("internal: ac_det_cell, not a (con) at (mor) term".into()),
         };
         let mut tv: Vec<VarId> = vec![];
         let mut tt: Vec<TmId> = vec![];
@@ -384,17 +384,24 @@ impl Checker {
 
     pub(crate) fn ac_beta_arrow(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
         self.sig_structure(b, sg, "β of a cone")?;
-        let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
         let n = self.sig_entries(b)?.1.len();
         let lifts: Vec<TmId> = (0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg.to_vec()))).collect();
+        self.ac_beta_arrow_at(b, sg, &lifts, j)
+    }
+
+    /// βB(h⃗): the β-shaped cell at an arrow entry j of a morphism h⃗ : σ → υ
+    /// (`ac_beta_arrow` is its value at the lifts), with e_v(h⃗) := h_v⁻¹ ;
+    /// (det_v(h⃗) ; λ): comp3(h₀ ◃ υ_j, assoc(h₀, υ_x, θ), |e_x| ▹ θ) ≡ |e_y| ; σ_j
+    pub(crate) fn ac_beta_arrow_at(&mut self, b: BrepId, sg: &[TmId], hm: &[TmId], j: usize) -> R<TmId> {
+        let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
         let ups = self.sig_upsilon(b)?;
-        let k = lifts[0];
+        let k = hm[0];
         // X′ : k ◃ υ_j ≡ conj(k′_y, p, K(k′_x))
-        let dc = self.ac_det_cell(b, sg, &ups, &lifts, j)?;
-        let dcs = self.mf_esym(lifts[j])?;
+        let dc = self.ac_det_cell(b, sg, &ups, hm, j)?;
+        let dcs = self.mf_esym(hm[j])?;
         let xp = self.mf_etr(dcs, dc)?;
-        let ky = self.ac_kprime(b, sg, &ups, &lifts, iy)?;
-        let kx = self.ac_kprime(b, sg, &ups, &lifts, ix)?;
+        let ky = self.ac_kprime(b, sg, &ups, hm, iy)?;
+        let kx = self.ac_kprime(b, sg, &ups, hm, ix)?;
         let kk = self.ac_k(kx, th)?;
         let w = self.whisk_l(k, ups[j])?;
         let p = {
@@ -410,18 +417,17 @@ impl Checker {
         let kks = self.esym1(kk)?;
         let z = self.ac_h4(kys, w, kks, p, x2)?;
         // the β's: e_v : k ; υ_v ≡ σ_v, and k′_v ≡ λ ; e_v⁻¹
-        let ex = self.cone_beta_eq(b, sg, ix)?;
-        let ey = self.cone_beta_eq(b, sg, iy)?;
-        let lx = {
-            let d = self.cone_det(b, sg, &ups, &lifts, ix)?;
-            let lam = self.cone_lueq(sg[ix])?;
-            self.ac_l1(d, lifts[ix], lam)?
+        let ev = |ck: &mut Checker, v: usize| -> R<(TmId, TmId)> {
+            let d = ck.cone_det(b, sg, &ups, hm, v)?;
+            let lam = ck.cone_lueq(sg[v])?;
+            let s = ck.esym1(hm[v])?;
+            let dl = ck.etr_any(d, lam)?;
+            let e = ck.etr_any(s, dl)?;
+            let l = ck.ac_l1(d, hm[v], lam)?;
+            Ok((e, l))
         };
-        let ly = {
-            let d = self.cone_det(b, sg, &ups, &lifts, iy)?;
-            let lam = self.cone_lueq(sg[iy])?;
-            self.ac_l1(d, lifts[iy], lam)?
-        };
+        let (ex, lx) = ev(self, ix)?;
+        let (ey, ly) = ev(self, iy)?;
         // the final step, one head over e_x, e_y and the cells
         self.ac_fin(z, ex, ey, lx, ly, th, sg[j], w)
     }
@@ -608,7 +614,7 @@ impl Checker {
     }
 
     /// f ; a ≡ g ; a from e : f ≡ g, for 2-cells
-    fn ac_vwr(&mut self, e: TmId, a: TmId) -> R<TmId> {
+    pub(crate) fn ac_vwr(&mut self, e: TmId, a: TmId) -> R<TmId> {
         let hd = self.mf_head("ac_vwr", &mut |ck, gn| {
             let s = ck.st.star;
             let p = gn.v(ck, "P", s);
@@ -1285,7 +1291,7 @@ impl Checker {
     }
 
     /// w ; 1 ≡ w for a 2-cell w
-    fn ac_ru2(&mut self, w: TmId) -> R<TmId> {
+    pub(crate) fn ac_ru2(&mut self, w: TmId) -> R<TmId> {
         let hd = self.mf_head("ac_ru2", &mut |ck, gn| {
             let s = ck.st.star;
             let p = gn.v(ck, "P", s);

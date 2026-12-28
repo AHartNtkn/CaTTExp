@@ -2732,6 +2732,55 @@ impl Checker {
         self.rt_gen_k(None, ti, rhs, &atoms)
     }
 
+    /// KREG : KCOMP(k₁, …, kₙ) ≡ MVK(s; P_f, P_g) ; KCOMP(KCOMP(k₁, …, k_j), KCOMP(k_{j+1}, …, kₙ))
+    /// (right-nested KCOMPs, regrouped at j; P_f, P_g the associators of the
+    /// composite moves; one generic head over n moves)
+    pub(crate) fn rt_kreg(&mut self, ks: &[TmId], j: usize) -> R<TmId> {
+        let nk = ks.len();
+        if j == 0 || j >= nk { return Err("KREG: split out of range".into()); }
+        let (_, ml, _) = self.eq_ends(ks[0])?;
+        let Tm::Coh(_, ma) = self.st.tmd(ml).clone() else { return Err("KREG: not a move".into()) };
+        let n = self.rt_n_of_move(ma[ma.len() - 5])?;
+        let names: Vec<String> = (0..nk).map(|i| format!("K{}", i)).collect();
+        let hd = self.rt_head(&format!("rt_kreg{}_{}_{}", n, nk, j), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f0 = gn.v(ck, "f", mt);
+            let g0 = gn.v(ck, "g", mt);
+            let (mut fs, mut gs, mut kfs, mut kgs) = (vec![f0], vec![g0], vec![], vec![]);
+            for i in 0..nk {
+                let (f2, kf) = ck.abc_kv(gn, mt, fs[i], &format!("f{}", i));
+                fs.push(f2); kfs.push(kf);
+                let (g2, kg) = ck.abc_kv(gn, mt, gs[i], &format!("g{}", i));
+                gs.push(g2); kgs.push(kg);
+            }
+            let st = ck.st.arr(mt, f0, g0);
+            let s = gn.v(ck, "s", st);
+            let mut cur = s;
+            let mut kv = vec![];
+            for i in 0..nk {
+                let t = ck.st.arr(mt, fs[i + 1], gs[i + 1]);
+                let (s2, k) = ck.abc_mvv(gn, cur, kfs[i], kgs[i], t, &format!("{}", i))?;
+                kv.push(k);
+                cur = s2;
+            }
+            let l = ck.abc_kcomp_n(&kv)?;
+            let ka = ck.abc_kcomp_n(&kv[..j])?;
+            let kb = ck.abc_kcomp_n(&kv[j..])?;
+            let rr = ck.abc_kcomp(ka, kb)?;
+            let (_, ll, _) = ck.eq_ends(l)?;
+            let (_, rl, _) = ck.eq_ends(rr)?;
+            let Tm::Coh(_, la) = ck.st.tmd(ll).clone() else { return Err("KREG: lhs".into()) };
+            let Tm::Coh(_, ra) = ck.st.tmd(rl).clone() else { return Err("KREG: rhs".into()) };
+            let pf = ck.rt_cohq(&format!("rt_kreg_pf{}_{}", nk, j), n, la[la.len() - 5], ra[ra.len() - 5])?;
+            let pg = ck.rt_cohq(&format!("rt_kreg_pg{}_{}", nk, j), n, la[la.len() - 2], ra[ra.len() - 2])?;
+            let mk = ck.abc_mvk(s, pf, pg)?;
+            let r = ck.mf_etr(mk, rr)?;
+            ck.eqv_of(l, r)
+        })?;
+        let known: Vec<(&str, TmId)> = names.iter().zip(ks.iter()).map(|(a, &b)| (a.as_str(), b)).collect();
+        self.rt_inst(hd, &known)
+    }
+
     pub(crate) fn rt_fkx(&mut self, a1: &[TmId], a2: &[TmId], l5: TmId) -> R<(TmId, TmId, TmId)> {
         let bi = self.interval()?;
         let (p, q, r) = (a1[0], a1[1], a1[2]);

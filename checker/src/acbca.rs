@@ -1288,6 +1288,12 @@ impl Checker {
                             })();
                             if let Err(e) = r { eprintln!("KT: L14 failed: {}", e); }
                         }
+                        if std::env::var("KBCA_KREG").is_ok() {
+                            match self.rt_kreg(&lv, 4) {
+                                Ok(x) => { let t = self.infer(x)?; let (_, l, _) = self.eq_ends(x)?; eprintln!("KT: KREG ok ({}); lhs is B: {}", self.pp_ty(t).len(), l == bn); }
+                                Err(e) => eprintln!("KT: KREG failed: {}", e.chars().take(2500).collect::<String>()),
+                            }
+                        }
                         if std::env::var("KBCA_THI").is_ok() {
                             match self.rt_thi(a2[6]) {
                                 Ok(x) => { let t = self.infer(x)?; eprintln!("KT: THI ok ({})", self.pp_ty(t).len()); }

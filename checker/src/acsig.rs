@@ -40,6 +40,8 @@ pub(crate) struct AcSigma {
     pub ev: Vec<TmId>,
     /// the arguments (p, q, r, c, k₀, k₁, kᵢ) of arr_uniq0 for ky, U₁, U_θ
     pub aks: Vec<Vec<TmId>>,
+    /// [R, κ₀(R), κ₁(R), κᵢ(R), p′, q′, κᵢ(M), r′]
+    pub rparts: Vec<TmId>,
 }
 
 impl Checker {
@@ -555,7 +557,8 @@ impl Checker {
         let eky = self.esym1(ends[0])?;
         let cell = self.mv(sigma, eky, kx)?;
         let ev = vec![m, k0m, pf, k0p, k1p, kip, ends[1], uth, k1m, pg, k0q, k1q, kiq];
-        Ok(AcSigma { sigma, ky: ends[0], kx: ends[1], cell, ev, aks })
+        let rparts = vec![r, k0r, k1r, self.acs_sg(SgK::ArrKi, vec![pf, pg, pp, qq, rr])?, pp, qq, kim, rr];
+        Ok(AcSigma { sigma, ky: ends[0], kx: ends[1], cell, ev, aks, rparts })
     }
 
     /// (a ; θ) ∘ u ≡ θ ∘ p from k : a ∘ u ≡ p, u : (V⃗ ▸ T₀), a : T₀ → A, θ : A → B

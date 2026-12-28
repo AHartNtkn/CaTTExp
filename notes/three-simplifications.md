@@ -1,6 +1,6 @@
 # Three simplifications: one cell, one coherence; one contraction rule; two products
 
-*2026-12-28, "Consider three simplifications to the checker's rules". Anthony passed on an outside report on the sheet at commit 0fd2f0d with three proposals. This note tests each one. Argument level. The first version was checked by "Check kernel derivations and decidability" (`reviews/three-simplifications-check-2026-12-28.md`): no counterexample, and a better form of proposal 1, which is now §1. Its points W-1 to W-6 are worked in. The same thread then read §§1 to 5, and they hold with G-1 and G-2, which are worked into §5.1. **(prod) of §3 is on the sheet** (2026-12-28). The rules of §§1 and 2 are not: they change the central rule, so they are shown to Anthony first.*
+*2026-12-28, "Consider three simplifications to the checker's rules". Anthony passed on an outside report on the sheet at commit 0fd2f0d with three proposals. This note tests each one. Argument level. The first version was checked by "Check kernel derivations and decidability" (`reviews/three-simplifications-check-2026-12-28.md`): no counterexample, and a better form of proposal 1, which is now §1. Its points W-1 to W-6 are worked in. The same thread then read §§1 to 5, and they hold with G-1 and G-2, which are worked into §5.1. **(prod) of §3 is on the sheet** (2026-12-28). So are (coh) of §1 and (con) of §2, since 2026-12-28, as the current choice. This is not a standing decision: alternatives and later changes stay open. Rocq and the native checker still have the earlier form. In this note, "today" and "the sheet" mean the state before the change.*
 
 ## 0. Answer
 
@@ -298,8 +298,7 @@ Steps 1 and 2 make sense without 3 and 4. For (coh!) the sheet gets shorter and 
 
 ## 7. What is left
 
-1. Anthony sees the rules of §§1 and 2 first. The edit of the sheet and of chapters 1, 2, 3, 6, 8 and 9 is written and waits for that.
-2. Then the checker (S94) and Rocq (S86), in the order of §6.3.
-3. The converse of §1.5, for speed only.
+1. The checker (S94) and Rocq (S86), in the order of §6.3. (con) comes first.
+2. The converse of §1.5, for speed only.
 
 The owner of each is on ledger row S149.

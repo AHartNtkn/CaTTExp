@@ -661,25 +661,25 @@ impl Checker {
                 let pc = a[a.len() - 1];
                 let tpc = self.infer(pc)?;
                 if tpc != exp {
-                    return Err(format!("(arrow)'s (unit): p = {} has type {}, expected C at the lift = {}", self.pp(pc), self.pp_ty(tpc), self.pp_ty(exp)));
+                    return Err(format!("(arrow)'s (con) at (lift): p = {} has type {}, expected C at the lift = {}", self.pp(pc), self.pp_ty(tpc), self.pp_ty(exp)));
                 }
                 if unit {
                     let (c0, k0, k1, ki) = (a[5], a[6], a[7], a[8]);
                     let tc = self.infer(c0)?;
                     if tc != cty {
-                        return Err(format!("(arrow)'s (unit): c has type {}, expected {}", self.pp_ty(tc), self.pp_ty(cty)));
+                        return Err(format!("(arrow)'s (con) at (lift): c has type {}, expected {}", self.pp_ty(tc), self.pp_ty(cty)));
                     }
                     let (t0, t1, _) = self.arrow_cells_ty1(bi, &f, c0, None, None)?;
                     for (x, t, nm) in [(k0, t0, "κ₀"), (k1, t1, "κ₁")] {
                         let tx = self.infer(x)?;
                         if tx != t {
-                            return Err(format!("(arrow)'s (unit): {} = {} has type {}, expected {}", nm, self.pp(x), self.pp_ty(tx), self.pp_ty(t)));
+                            return Err(format!("(arrow)'s (con) at (lift): {} = {} has type {}, expected {}", nm, self.pp(x), self.pp_ty(tx), self.pp_ty(t)));
                         }
                     }
                     let ti = self.arrow_cells_ty1(bi, &f, c0, Some(k0), Some(k1))?.2.unwrap();
                     let tx = self.infer(ki)?;
                     if tx != ti {
-                        return Err(format!("(arrow)'s (unit): κᵢ = {} has type {}, expected {}", self.pp(ki), self.pp_ty(tx), self.pp_ty(ti)));
+                        return Err(format!("(arrow)'s (con) at (lift): κᵢ = {} has type {}, expected {}", self.pp(ki), self.pp_ty(tx), self.pp_ty(ti)));
                     }
                     Ok(self.st.open_ty(c, &[c0, k0, k1, ki]))
                 } else {
@@ -765,7 +765,7 @@ impl Checker {
                 let unit = matches!(k, SgK::ArrU(_));
                 let want = if unit { 8 } else { 4 };
                 if a.len() != want {
-                    return Err(format!("(arrow)'s (unit): {} arguments, expected {}", a.len(), want));
+                    return Err(format!("(arrow)'s (con) at (lift): {} arguments, expected {}", a.len(), want));
                 }
                 let lc = vec![lift, kk0, kk1, kki];
                 let exp = self.st.open_ty(c, &lc);
@@ -773,19 +773,19 @@ impl Checker {
                 let pc = a[a.len() - 1];
                 let tpc = self.infer(pc)?;
                 if tpc != exp {
-                    return Err(format!("(arrow)'s (unit): p = {} has type {}, expected C at the lift = {}", self.pp(pc), self.pp_ty(tpc), self.pp_ty(exp)));
+                    return Err(format!("(arrow)'s (con) at (lift): p = {} has type {}, expected C at the lift = {}", self.pp(pc), self.pp_ty(tpc), self.pp_ty(exp)));
                 }
                 if unit {
                     let (c0, k0, k1, ki) = (a[3], a[4], a[5], a[6]);
                     let tc = self.infer(c0)?;
                     if tc != cty {
-                        return Err(format!("(arrow)'s (unit): c has type {}, expected {}", self.pp_ty(tc), self.pp_ty(cty)));
+                        return Err(format!("(arrow)'s (con) at (lift): c has type {}, expected {}", self.pp_ty(tc), self.pp_ty(cty)));
                     }
                     let (t0, t1, ti) = self.arrow_cells_ty(bi, c0, g, p, q, r, tp, tr, k0, k1)?;
                     for (x, t, nm) in [(k0, t0, "κ₀"), (k1, t1, "κ₁"), (ki, ti, "κᵢ")] {
                         let tx = self.infer(x)?;
                         if tx != t {
-                            return Err(format!("(arrow)'s (unit): {} = {} has type {}, expected {}", nm, self.pp(x), self.pp_ty(tx), self.pp_ty(t)));
+                            return Err(format!("(arrow)'s (con) at (lift): {} = {} has type {}, expected {}", nm, self.pp(x), self.pp_ty(tx), self.pp_ty(t)));
                         }
                     }
                     Ok(self.st.open_ty(c, &[c0, k0, k1, ki]))
@@ -864,25 +864,25 @@ impl Checker {
                 let unit = matches!(k, ResK::U(..));
                 let want = if unit { 4 } else { 2 };
                 if a.len() != want {
-                    return Err(format!("the residual (unit): {} arguments, expected {}", a.len(), want));
+                    return Err(format!("the residual (con) at (lift): {} arguments, expected {}", a.len(), want));
                 }
                 let exp = self.st.open_ty(c, &[lift, cell]);
                 self.check_ty(exp)?;
                 let pc = a[a.len() - 1];
                 let tpc = self.infer(pc)?;
                 if tpc != exp {
-                    return Err(format!("the residual (unit): p = {} has type {}, expected C at [σ] = {}", self.pp(pc), self.pp_ty(tpc), self.pp_ty(exp)));
+                    return Err(format!("the residual (con) at (lift): p = {} has type {}, expected C at [σ] = {}", self.pp(pc), self.pp_ty(tpc), self.pp_ty(exp)));
                 }
                 if unit {
                     let (f, kap) = (a[1], a[2]);
                     let tf = self.infer(f)?;
                     if tf != fty {
-                        return Err(format!("the residual (unit): f has type {}, expected {}", self.pp_ty(tf), self.pp_ty(fty)));
+                        return Err(format!("the residual (con) at (lift): f has type {}, expected {}", self.pp_ty(tf), self.pp_ty(fty)));
                     }
                     let kt = self.res_cell_ty(row, s, f)?;
                     let tk = self.infer(kap)?;
                     if tk != kt {
-                        return Err(format!("the residual (unit): κ = {} has type {}, expected {}", self.pp(kap), self.pp_ty(tk), self.pp_ty(kt)));
+                        return Err(format!("the residual (con) at (lift): κ = {} has type {}, expected {}", self.pp(kap), self.pp_ty(tk), self.pp_ty(kt)));
                     }
                     Ok(self.st.open_ty(c, &[f, kap]))
                 } else {

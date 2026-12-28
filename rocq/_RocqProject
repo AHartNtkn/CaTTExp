@@ -412,6 +412,7 @@ Core/MiddleTowers.v
 Core/MiddleTowersKernel.v
 Core/PlanarTreeExamples.v
 Core/PlanarComparison.v
+Core/PlanarCellComparison.v
 Core/PlanarWordExamples.v
 Core/PlanarCover.v
 Core/GapExamples.v

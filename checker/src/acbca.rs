@@ -1312,6 +1312,36 @@ impl Checker {
                                         let t = self.infer(bs)?;
                                         let (_, l, _) = self.eq_ends(bs)?;
                                         eprintln!("KT: BSUB ok ({}); lhs is B: {}", self.pp_ty(t).len(), l == bn);
+                                        if std::env::var("KBCA_KFIN").is_ok() {
+                                            let (xi, _, th) = self.ac_arrow_ends(b, g)?;
+                                            let chx = self.ac_betac_leg(b, w, c, c2, m, xi)?;
+                                            let (_, bl, br) = self.eq_ends(bn)?;
+                                            let Tm::Coh(_, bra) = self.st.tmd(br).clone() else { return Err("KFIN: B rhs".into()) };
+                                            let Tm::Coh(_, bla) = self.st.tmd(bl).clone() else { return Err("KFIN: B lhs".into()) };
+                                            let phi = bra[bra.len() - 3];
+                                            let pix = bu[xi];
+                                            let mid = self.rt_kt_mid(chx, kmid_out, kgid, phi, pix, th)?;
+                                            let rt = self.rt_kt_target(kmid_out, kgid, mid, br, *bla.last().unwrap())?;
+                                            let (_, _, b2) = self.eq_ends(bs)?;
+                                            let xb2 = self.rt_xc(b2)?;
+                                            let (_, fb) = self.etr_parts(chx)?;
+                                            let Tm::Coh(_, fba) = self.st.tmd(fb).clone() else { return Err("KFIN: fb".into()) };
+                                            let (ya, yb) = (fba[fba.len() - 5], fba[fba.len() - 1]);
+                                            let (ea, ka, eb, kb) = (fba[fba.len() - 7], fba[fba.len() - 6], fba[fba.len() - 3], fba[fba.len() - 2]);
+                                            let (_, kml, _) = self.eq_ends(kmid_out)?;
+                                            let (_, kgl, _) = self.eq_ends(kgid)?;
+                                            let mut ex: Vec<(&str, TmId)> = vec![("!ea", ea), ("!eb", eb), ("!kma", kml), ("!kga", kgl), ("!ka", ka), ("!kb", kb), ("!KM", kmid_out), ("!KG", kgid), ("!Ya", ya), ("!Yb", yb)];
+                                            if std::env::var("KFIN_CELL").is_ok() { ex.push(("!cell", sgm.cell)); }
+                                            let (mk, _) = self.etr_parts(b2)?;
+                                            let Tm::Coh(_, mka) = self.st.tmd(mk).clone() else { return Err("KFIN: MVK".into()) };
+                                            let (pf, pg) = (mka[mka.len() - 7], mka[mka.len() - 2]);
+                                            ex.push(("+Pf", pf)); ex.push(("+Pg", pg));
+                                            let kf = self.rt_gen_auto(xb2, rt, &ex)?;
+                                            let xs = self.rt_xcc(bs)?;
+                                            let kt = self.mf_etr(xs, kf)?;
+                                            let t = self.infer(kt)?;
+                                            eprintln!("KT: Kθ ok ({})", self.pp_ty(t).len());
+                                        }
                                         Ok(bs)
                                     })();
                                     if let Err(e) = r { eprintln!("KT: BSUB failed: {}", e.chars().take(2500).collect::<String>()); }

@@ -176,11 +176,12 @@ impl Checker {
     /// Three orders are tried: the greedy one, the reversed one, and the
     /// sheet's (spec/kernel-summary.md §4: always a ≡-entry of the highest
     /// dimension left). Every order that ends in a pasting context gives the
-    /// same Θ₀ (contraction-without-display.md §§2, 3), so a success of any
-    /// of them is ⊢ct, and the last one accepts every context the sheet's
+    /// same Θ₀ up to renaming (contraction-without-display.md §§2, 3: which
+    /// end of a step survives depends on the order), so a success of any of
+    /// them is ⊢ct, and the last one accepts every context the sheet's
     /// order contracts. The first two come first because producers
     /// (cohinv's inverses) build their arguments against the variables that
-    /// the greedy order keeps.
+    /// the greedy order keeps; the kernel checks whichever display is used.
     pub fn plan_contraction(&mut self, h: HeadId) -> R<Disp> {
         match self.plan_contraction_dir(h, 0) {
             Ok(d) => Ok(d),

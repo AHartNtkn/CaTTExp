@@ -32,11 +32,8 @@ DagMarks.v
 DagQueryEq.v
 GrayMarksSubst.v
 StrictCell.v
-GraySymbolic.v
 DagFreeVars.v
 DagCatt.v
-GraySymbolicClosure.v
-GraySymbolicRule.v
 StrictComplex.v
 StrictInterpret.v
 StrictSubstitution.v
@@ -44,7 +41,6 @@ CattSuspension.v
 DesArity.v
 DesHeads.v
 TypingMonotone.v
-GrayFast.v
 StrictTensor.v
 StrictSigned.v
 StrictTensorMap.v
@@ -55,6 +51,7 @@ OneCellSearch.v
 OneCellTest.v
 StrictSoundness.v
 OneCellCases.v
+StrictModel.v
 StrictOrder.v
 StrictFaces.v
 StrictCut.v
@@ -148,7 +145,6 @@ CylinderMoves.v
 Surface/Words.v
 Surface/Composites.v
 Surface/CompositeSide.v
-Surface/CompositeFull.v
 Surface/CompositesTyped.v
 Surface/NormalForm.v
 Surface/NormalFormSound.v

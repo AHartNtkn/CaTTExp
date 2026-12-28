@@ -11,7 +11,7 @@
      h' ≡ h', and [join_above] goes up from there. If not, h is the composite of
      arrows, and it uses every variable of the glued disks ([composite_full]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Subst Pasting PastingCheck GraySupport GraySupportFacts StrictFaces StrictReach StrictComplex Surface.Words Surface.Composites Surface.CompositeSide Surface.CompositeFull.
+From CaTTExp Require Subst Pasting PastingCheck GraySupport GraySupportFacts StrictFaces StrictReach StrictComplex Surface.Words Surface.Composites Surface.CompositeSide OneCellCases.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Dag Core.Contract Core.ContractDeep Core.ContractOrder Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.ContractPaths Core.PairContexts Core.Raise.
 Import ListNotations.
 Module C := CaTTExp.Surface.Composites.
@@ -312,8 +312,6 @@ Proof.
       assert (lA : up_ty A = lift_ty A) by (apply lift_composite; lia). assert (G : left_ctx k p' q' = W.glued k p' q') by (unfold left_ctx; rewrite (proj2 (Nat.ltb_lt k M)) by lia; now rewrite !Nat.min_l by lia).
       unfold h. rewrite is_id, (proj1 (subst_ids _)), lA, (proj1 read_lift), G. unfold coh_at. rewrite (proj2 (Nat.leb_gt _ _)) by lia. rewrite lift_glued by lia. cbn [read_tm]. rewrite (proj1 (proj2 (proj2 read_lift))), (proj1 read_lift).
       destruct A as [|B t u] eqn:shapeA; [cbn in d; lia|]. split; [now exists B, t, u|]. split; [exists (lift_ty B), (lift_tm t), (lift_tm u); now left|].
-      apply (CompositeFull.composite_full fuel k p' q'); auto; try lia.
-      * rewrite read_len, ids_len. symmetry. apply C.glued_len.
-      * intros i _. apply read_ids_lookup.
+      apply OneCellCases.same_value_refl.
 Qed.
 End Values.

@@ -3,14 +3,8 @@ From CaTTExp Require Import TypingWith Subst Weakening DerivedWithBase GraySuppo
   StrictCell StrictComplex StrictInterpret StrictSubstitution StrictSupports StrictTypedMap StrictFaces OneCellTest.
 Import ListNotations.
 
-Local Notation K := (constants pure).
-Local Notation typed_tm := (wf_tm pure gray_side).
-Local Notation typed_ty := (wf_ty pure gray_side).
-Local Notation typed_ctx := (wf_ctx pure gray_side).
-Local Notation typed_sub := (wf_sub pure gray_side).
-
-Definition pure_closed k : scoped_ty 0 (const_ty pure k) := match k with end.
-
+Section Transport.
+Context {K : Type}.
 Lemma coherence_image D B a b t u (s : Sub K) :
   scoped_ty (sub_len K s) (arr B a b) ->
   scoped_tm (sub_len K s) t -> scoped_tm (sub_len K s) u ->
@@ -48,15 +42,14 @@ Proof.
 Qed.
 
 Lemma transport_coherence D G A t u s :
-  pasting D -> gray_side D A t u = true -> typed_sub G s D ->
+  pasting D -> gray_side D A t u = true -> sub_len K s = len D ->
   cellular D G s ->
   scoped_ty (len D) A -> scoped_tm (len D) t -> scoped_tm (len D) u ->
   cell_term D t A -> cell_term D u A ->
   cell_term G (coh D (arr A t u) s) (subst_ty (arr A t u) s).
 Proof.
-  intros pasting_D allowed typed_s cellular_s A_ok t_ok u_ok cell_t cell_u.
+  intros pasting_D allowed length_s cellular_s A_ok t_ok u_ok cell_t cell_u.
   pose proof (pasting_context_invariant D pasting_D) as inv_D.
-  pose proof (proj2 (sub_scoped pure gray_side pure_closed G s D typed_s)) as length_s.
   destruct A as [|B a b].
   - destruct cell_t as (x & -> & lookup_x). destruct cell_u as (y & -> & lookup_y).
     destruct (object_image D G s cellular_s x lookup_x) as [mapped_x lookup_x'].
@@ -93,6 +86,16 @@ Proof.
       * exact (transport_cellular D G s inv_D length_s cellular_s x y _ _ local).
 Qed.
 
+End Transport.
+
+Local Notation K := (constants pure).
+Local Notation typed_tm := (wf_tm pure gray_side).
+Local Notation typed_ty := (wf_ty pure gray_side).
+Local Notation typed_ctx := (wf_ctx pure gray_side).
+Local Notation typed_sub := (wf_sub pure gray_side).
+
+Definition pure_closed k : scoped_ty 0 (const_ty pure k) := match k with end.
+
 Definition cellular_bounds G (A : Ty K) : Prop :=
   match A with
   | star => True
@@ -112,7 +115,7 @@ Proof.
       destruct (strict_sound_bounds D (arr A t u) bounds inv_D) as [ct cu].
       pose proof (ty_scoped pure gray_side pure_closed D (arr A t u) bounds) as scope.
       destruct scope as [A_ok [t_ok u_ok]].
-      exact (transport_coherence D G A t u s pasting_D ok ds
+      exact (transport_coherence D G A t u s pasting_D ok (proj2 (sub_scoped pure gray_side pure_closed G s D ds))
         (strict_sound_sub G s D ds inv_G ctx_D) A_ok t_ok u_ok ct cu).
     + destruct k.
   - destruct d as [G ctx|G A t u dt du]; intros inv_G; [exact I|].

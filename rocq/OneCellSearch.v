@@ -129,3 +129,13 @@ Proof.
     + rewrite (all a), (all b) in nr by (cbn; auto). inversion nr as [|? ? out _]; subst. exfalso. apply out. now left.
     + rewrite (all a), (all b) in nr by (cbn; auto). inversion nr as [|? ? out _]; subst. exfalso. apply out. now left.
 Qed.
+
+(* The search reads a boundary only through its coefficients *)
+Lemma search_ext gs : forall r r', NoDup (names r) -> NoDup (names r') -> (forall a, coef r a = coef r' a) -> search gs r = search gs r'.
+Proof.
+  induction gs as [|g gs IH]; intros r r' nd nd' same; cbn [search].
+  - replace (is_zero r') with (is_zero r); [reflexivity|]. apply eq_true_iff_eq. rewrite !zero_spec by assumption. split; intros h a; specialize (h a); [rewrite <- same|rewrite same]; exact h.
+  - assert (step : forall a, coef (minus g r) a = coef (minus g r') a) by (intros a; unfold minus; now rewrite !coef_add_all, same).
+    assert (open : forall q q', (forall a, coef q a = coef q' a) -> open_ gs g q = open_ gs g q') by (intros q q' h; unfold open_; apply eq_true_iff_eq; rewrite !forallb_forall; split; intros f a i; specialize (f a i); [rewrite <- h|rewrite h]; exact f).
+    rewrite (open r r' same), (open _ _ step), (IH r r' nd nd' same), (IH _ _ (minus_nodup g r nd) (minus_nodup g r' nd') step). reflexivity.
+Qed.

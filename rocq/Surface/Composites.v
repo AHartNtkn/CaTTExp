@@ -396,13 +396,12 @@ Proof.
 Qed.
 
 (* ** The generic composites are typed *)
-Hypothesis composite_side : forall fuel k p q A t u, k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel ->
-  composite_type fuel k p q = arr A t u -> side (glued k p q) A t u = true.
-
-Lemma generic_typed fuel k p q : k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel ->
+(* the type is typed when the smaller composites pass the side condition *)
+Lemma generic_typed_below fuel k p q : (forall fuel' p q A t u, fuel' < fuel -> k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel' -> composite_type fuel' k p q = arr A t u -> side (glued k p q) A t u = true) -> k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel ->
   is_ty (glued k p q) (composite_type fuel k p q).
 Proof.
-  revert p q. induction fuel as [|fuel IH]; intros p q lt lt' thin enough; [lia|].
+  revert p q. induction fuel as [|fuel IH]; intros p q below_ lt lt' thin enough; [lia|].
+  assert (IH' := IH). clear IH. assert (IH := fun p q => IH' p q (fun fuel' p q A t u less => below_ fuel' p q A t u (Nat.lt_lt_succ_r _ _ less))). clear IH'.
   pose proof (ctx_pasting _ (glued_pasting (K := K) k p q lt)) as ctx.
   destruct (Nat.eq_dec p (S k)) as [ep|np]; [destruct (Nat.eq_dec q (S k)) as [eq|nq]|].
   1: { subst p q. cbn [composite_type]. rewrite !Nat.eqb_refl. cbn [andb]. apply ty_arr.
@@ -420,11 +419,18 @@ Proof.
     assert (dA : dim K A = Nat.max (first_face p q) (second_face p q)) by (now apply dim_composite);
     assert (faced : forall s, s < 2 -> is_tm (glued k p q) (coh (glued k (first_face p q) (second_face p q)) A (face_sub k p q s))
       (subst_ty A (face_sub k p q s)))
-      by (intros s two; pose proof (fun B t u => composite_side fuel k _ _ B t u low low' thin' drop) as sided; fold A in sided;
+      by (intros s two; pose proof (fun B t u => below_ fuel _ _ B t u (Nat.lt_succ_diag_r fuel) low low' thin' drop) as sided; fold A in sided;
           pose proof (face_sub_typed k p q s low low' two) as [[[[sub _] _] _] _];
           destruct A as [|B t u]; [cbn in dA; lia|]; apply tm_coh; auto; apply glued_pasting; lia);
     apply ty_arr; [apply faced; lia|]; unfold A at 2; rewrite faces_parallel by assumption; apply faced; lia.
 Qed.
+
+Hypothesis composite_side : forall fuel k p q A t u, k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel ->
+  composite_type fuel k p q = arr A t u -> side (glued k p q) A t u = true.
+
+Lemma generic_typed fuel k p q : k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel ->
+  is_ty (glued k p q) (composite_type fuel k p q).
+Proof. apply generic_typed_below. intros. now apply (composite_side fuel' k p0 q0). Qed.
 
 (* The composite of two typed cells that meet *)
 Theorem comp_typed G k c d : is_ctx G -> composable k c d -> typed_cell G c -> typed_cell G d -> meet k c d ->

@@ -1,7 +1,7 @@
 (* The test of GrayChain.v is right: [one_chain] finds the chain between two parallel cells
    exactly when there is one and only one ([one_chain_sound], [one_chain_complete]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List ZArith Sorting.Permutation Lia.
-From CaTTExp Require Import Syntax Pasting Weakening GrayBasis GrayChain StrictCell StrictComplex StrictInterpret StrictTypedMap StrictOrder StrictFaces
+From CaTTExp Require Import Syntax Pasting Weakening GrayBasis GrayChain GraySupportFacts StrictCell StrictComplex StrictInterpret StrictTypedMap StrictOrder StrictFaces
   StrictClosureReconstruct OneCell OneCellSearch.
 Import ListNotations.
 
@@ -186,13 +186,20 @@ Proof.
   - intros d p s. apply (parts_agree d e p q). rewrite same. apply only. cbn [is_cell]. repeat (split; [assumption|]). split; [now apply (part_solves _ _ _ nX nY)|now apply part_names].
 Qed.
 
-(* The same without a cell: the test for any two supports, read as sets *)
-Definition solution (s u : support) (d : bag) := NoDup d /\ Forall (tensor_basis G x y (S n)) d /\ chain_equation C d (dedup s) (dedup u).
 Lemma dedup_nodup (u : support) : NoDup (dedup u).
 Proof.
   induction u as [|w u IH]; [constructor|]. cbn [dedup]. destruct (tuple_member w u) eqn:e; [exact IH|]. constructor; [|exact IH].
   intros h. enough (tuple_member w u = true) by congruence. apply member_in. clear - h. induction u as [|v u IH]; [easy|]. cbn [dedup] in h. destruct (tuple_member v u); [right; auto|destruct h; [now left|right; auto]].
 Qed.
+Lemma one_chain_congr s u s' u' : (forall w, In w s <-> In w s') -> (forall w, In w u <-> In w u') -> one_chain G x y n s u = one_chain G x y n s' u'.
+Proof.
+  intros hs hu. unfold one_chain. replace (search gs (difference u' s')) with (search gs (difference u s)); [reflexivity|]. apply search_ext; [apply difference_names..|].
+  assert (same : forall p q : support, (forall w, In w p <-> In w q) -> forall a, count (dedup p) a = count (dedup q) a).
+  { intros p q h. apply Permutation_count_occ, NoDup_Permutation; [apply dedup_nodup..|]. intros w. now rewrite !dedup_in. }
+  intros a. unfold difference. rewrite !coef_add_all. now rewrite (same _ _ hs a), (same _ _ hu a).
+Qed.
+(* The same without a cell: the test for any two supports, read as sets *)
+Definition solution (s u : support) (d : bag) := NoDup d /\ Forall (tensor_basis G x y (S n)) d /\ chain_equation C d (dedup s) (dedup u).
 Lemma part_solution c s u : part c gs -> solves c (difference u s) <-> solution s u (map gen_name c).
 Proof.
   intros p. assert (e : difference u s = difference (dedup u) (dedup s)) by (unfold difference; now rewrite !(dedup_same (dedup _)) by apply dedup_nodup).

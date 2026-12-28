@@ -124,8 +124,10 @@ Proof.
 Qed.
 Corollary same_accepted A t u : cell_term G t A -> cell_term G u A -> gray_coherence G A t u = true -> gray_side G A t u = true.
 Proof. intros ct cu same. unfold gray_side, gray_operation. now rewrite (same_only A t u ct cu same). Qed.
+Lemma same_value_refl B a b t : gray_coherence G (arr B a b) t t = true.
+Proof. apply difference_zero. reflexivity. Qed.
 Lemma same_refl A t : cell_term G t A -> gray_coherence G A t t = true.
-Proof. destruct A; [intros (x & -> & _); cbn; apply Nat.eqb_refl|]. intros _. apply difference_zero. reflexivity. Qed.
+Proof. destruct A; [intros (x & -> & _); cbn; apply Nat.eqb_refl|]. intros _. apply same_value_refl. Qed.
 
 (* Total ends: the cell is the total one *)
 Theorem total_only A t u : cell_term G t A -> cell_term G u A -> match A with star => tensor_dim (homs G) = 0 /\ t = var (hd 0 (objects G)) /\ u = var (last (objects G) 0)

@@ -1465,6 +1465,29 @@ impl Elab {
             // slice 2, step 2: tcut(s) : [T; Z, b] → [T; Z, c] for s : b → c
             // between multimaps (W⃗ ▸ Z), T := First{ (X : *) (m : (W⃗ ▸ X)) },
             // derived through the residual (curry, lift, evaluate)
+            "acuniqt" => {
+                // slice 2 step 2c probe: uniq at Λ(σ) from its own β's
+                one(g, 3)?;
+                let b = self.brep_of(&g[0][0])?;
+                let mut sg = vec![self.expr(&g[1][0])?];
+                for e in g[2].iter() {
+                    sg.push(self.expr(e)?);
+                }
+                let k = self.ck.st.tm(Tm::Sg(SgK::Lift(0), b, sg.clone()));
+                self.ck.infer(k)?;
+                let mut e = vec![];
+                let mut bf = vec![];
+                for j in 1..sg.len() {
+                    if self.ck.cone_legs_at(b, j).is_some() {
+                        e.push(Some(self.ck.cone_beta_eq(b, &sg, j)?));
+                        bf.push(None);
+                    } else {
+                        e.push(None);
+                        bf.push(Some(self.ck.ac_beta_arrow(b, &sg, j)?));
+                    }
+                }
+                return self.ck.ac_uniq(b, &sg, k, &e, &bf);
+            }
             "acsig" | "acsigy" | "acsigx" => {
                 // slice 2 step 2b probe: σ_f from (θ; m_x; m_y; c_f; c′_f; m_f)
                 one(g, 6)?;

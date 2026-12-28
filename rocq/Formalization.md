@@ -13,7 +13,7 @@ Paths are relative to `Kernel/` unless a directory is shown.
 | 3 | `Syntax.v` · `maps`, `cell` and `Rules.v` · `directed`, `side_holds` | Multimaps and gaps. |
 | 4 | `Rules.v` · `judgment`, `rule_tm`, `rule`, `derivable` | The table expands some judgments into lists of premises. |
 | 5 | `Coherence.v` · `globular`, `planar`, `pasting` | Input word and total cell open. |
-| 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | The pieces in `Coherence.v` still need a comparison with ν. |
+| 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | `FreeStructure/GlobeComplex.v` · `lambda_complex` constructs λΘ from `globular`. Comparing planar pieces with ν remains open. |
 | 7 | `Coherence.v` · `value_of` | Interpretation in the free structure open. |
 | 8 | `Coherence.v` · `SC` | The connection to ν and decidability remain open. |
 | 9 | `Coherence.v` · `step`, `steps`, `ct` | Context contraction. |

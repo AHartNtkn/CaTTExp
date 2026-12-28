@@ -25,6 +25,7 @@ Facts/Substitution.v
 FreeStructure/CheckWith.v
 FreeStructure/DerivedWithBase.v
 FreeStructure/DirectedComplex.v
+FreeStructure/GlobeComplex.v
 FreeStructure/Nu.v
 FreeStructure/Duality.v
 FreeStructure/GrayDual.v

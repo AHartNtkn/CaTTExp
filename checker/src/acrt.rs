@@ -918,12 +918,21 @@ impl Checker {
     /// a coherence l ≡ r over the variables it mentions, as its own head
     /// (keyed: the same key must always give the same shape)
     fn rt_cohq(&mut self, key: &str, n: usize, l: TmId, r: TmId) -> R<TmId> {
+        self.rt_cohq_x(key, n, l, r, &[])
+    }
+
+    /// rt_cohq whose context also has the given variables (≡ hypotheses that
+    /// contract variables of the type, so that the context contracts)
+    fn rt_cohq_x(&mut self, key: &str, n: usize, l: TmId, r: TmId, extra: &[TmId]) -> R<TmId> {
         let key = format!("{}_{}", key, n);
         // the head is over all free variables of l and r, in creation order
         let mut vs = vec![];
         let t = self.infer(l)?;
         let ty = self.st.ty(Ty::Eqv(t, l, r));
         self.st.vars_in_ty(ty, &mut vs);
+        for &x in extra {
+            if let Tm::Var(v) = self.st.tmd(x).clone() { vs.push(v); }
+        }
         let mut all: Vec<VarId> = vec![];
         let mut stack = vs.clone();
         while let Some(v) = stack.pop() {
@@ -1338,5 +1347,75 @@ impl Checker {
             ck.eqv_of(l, r)
         })?;
         self.rt_inst(hd, &[("v1", a[n + 9]), ("v2", a[n + 11]), ("v3", a[n + 13]), ("beta", a[n + 15]), ("kap", a[n + 17]), ("U", a[n + 19]), ("LK", a[n + 21])])
+    }
+
+    /// (e ▹ h) ≡ (e2 ▹ h) from S : e ≡ e2 (mf_wr)
+    pub(crate) fn rt_wrc(&mut self, sx: TmId, h: TmId) -> R<TmId> {
+        let hd = self.rt_head("rt_wrc", &mut |ck, gn| {
+            let s = ck.st.star;
+            let x = gn.v(ck, "x", s);
+            let y = gn.v(ck, "y", s);
+            let ut = ck.st.arr(s, x, y);
+            let u = gn.v(ck, "u", ut);
+            let v = gn.v(ck, "v", ut);
+            let t = ck.st.ty(Ty::Eqv(ut, u, v));
+            let e = gn.v(ck, "E", t);
+            let e2 = gn.v(ck, "E2", t);
+            let st = ck.st.ty(Ty::Eqv(t, e, e2));
+            gn.v(ck, "S", st);
+            let z = gn.v(ck, "z", s);
+            let ht = ck.st.arr(s, y, z);
+            let h = gn.v(ck, "h", ht);
+            let l = ck.mf_wr(e, h)?;
+            let r = ck.mf_wr(e2, h)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("S", sx), ("h", h)])
+    }
+
+    /// KGBR : KGB(LK) ≡ (t1⁻¹ ◃ (kf3 ◃ (kf2 ◃ WRS))) ; R5 ; (KGB₀ ; w) ; D′, w = U⁻¹ ▹ (p ; θ)
+    pub(crate) fn rt_kgbr(&mut self, kgb: TmId) -> R<TmId> {
+        let Tm::Coh(_, a) = self.st.tmd(kgb).clone() else { return Err("KGBR: not KGB".into()) };
+        let n = a.len() - 26;
+        let hd = self.rt_head(&format!("rt_kgbr{}", n), &mut |ck, gn| {
+            let v = ck.abc_kgb_ctx(gn, n)?;
+            let l = ck.abc_kgb(v.um, v.l, v.p, v.th, &v.ws, v.z, v.el, v.beta, v.kap, v.uu, v.ej, v.lk, v.unit, v.betap, v.tk, v.ev, v.he)?;
+            let k0 = ck.abc_kgb0(v.um, v.l, v.p, v.th, &v.ws, v.z, v.el, v.beta, v.kap, v.unit, v.betap, v.tk, v.ev, v.he)?;
+            let (_, lhs, rhs) = ck.eq_ends(l)?;
+            let (ts, r1) = ck.etr_parts(lhs)?;
+            let (kf3, r2) = ck.etr_parts(r1)?;
+            let (kf2, kf1) = ck.etr_parts(r2)?;
+            let Tm::Coh(_, wa) = ck.st.tmd(kf1).clone() else { return Err("KGBR: kf1".into()) };
+            let (zu, pth) = (wa[4], wa[6]);
+            let (za, us) = ck.etr_parts(zu)?;
+            let wrs = ck.rt_wrs(za, us, pth)?;
+            let c = ck.rt_etrcr(kf2, wrs)?;
+            let c = ck.rt_etrcr(kf3, c)?;
+            let c = ck.rt_etrcr(ts, c)?;
+            let wz = ck.mf_wr(za, pth)?;
+            let w = ck.mf_wr(us, pth)?;
+            let r5l = { let x = ck.mf_etr(wz, w)?; let x = ck.mf_etr(kf2, x)?; let x = ck.mf_etr(kf3, x)?; ck.mf_etr(ts, x)? };
+            let r5r = { let x = ck.mf_etr(kf2, wz)?; let x = ck.mf_etr(kf3, x)?; let x = ck.mf_etr(ts, x)?; ck.mf_etr(x, w)? };
+            let r5 = ck.rt_cohq_x("rt_kgbr_r5", n, r5l, r5r, &[v.tk, v.he])?;
+            let k0w = ck.rt_etrcl(k0, w)?;
+            // D′ : (KGB₀'s rhs) ; w ≡ ((((U ▹ p) ; ek) ▹ θ)⁻¹ ; as(S, p, θ)), then LK
+            let (_, _, k0r) = ck.eq_ends(k0)?;
+            let dl = ck.mf_etr(k0r, w)?;
+            let up = ck.cone_apl_pub(v.uu, v.p)?;
+            let upek = ck.mf_etr(up, v.ek)?;
+            let (wjs, asp) = ck.etr_parts(rhs)?;
+            let wj2 = ck.mf_wr(upek, v.th)?;
+            let wj2s = ck.esym1(wj2)?;
+            let dr = ck.mf_etr(wj2s, asp)?;
+            let d = ck.rt_cohq_x("rt_kgbr_d", n, dl, dr, &[v.tk, v.he])?;
+            let _ = wjs;
+            let wc = ck.rt_wrc(v.lk, v.th)?;
+            let wcs = ck.rt_esymc(wc)?;
+            let e = ck.rt_etrcl(wcs, asp)?;
+            let es = ck.mf_esym(e)?;
+            let r = ck.mf_chain(vec![c, r5, k0w, d, es])?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst_prefix(hd, &a, &[])
     }
 }

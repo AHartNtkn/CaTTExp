@@ -1178,6 +1178,7 @@ impl Checker {
                             let Tm::Coh(_, ga) = self.st.tmd(kgb).clone() else { return Err("x".into()) };
                             let Tm::Coh(_, gb) = self.st.tmd(kgb0).clone() else { return Err("x".into()) };
                             eprintln!("KA: KGB {} ({}) KGB0 {} ({})", self.abc_hname(kgb).unwrap_or_default(), ga.len(), self.abc_hname(kgb0).unwrap_or_default(), gb.len());
+                            match self.rt_kgbr(kgb) { Ok(x) => { let (_, l, _) = self.eq_ends(x)?; eprintln!("KA: KGBR ok, lhs is KM's KGB: {}", l == kgb) }, Err(x) => eprintln!("KA: KGBR failed: {}", x) }
                             match self.rt_ika_y(ikg, ikg0) { Ok(_) => eprintln!("KA: IKG x-side ok"), Err(x) => eprintln!("KA: IKG x-side failed: {}", x) }
                         }
                         match self.rt_kfbr(kfb) { Ok(x) => { let (_, l, _) = self.eq_ends(x)?; eprintln!("KA: KFBR ok, lhs is KF's KFB: {}", l == kfb) }, Err(x) => eprintln!("KA: KFBR failed: {}", x) }
@@ -5875,5 +5876,89 @@ impl Checker {
 
     pub(crate) fn abc_ikg_inst(&mut self, v: &IkgCtx, rest: TmId) -> R<TmId> {
         self.abc_ikg(&v.ws, v.jj, v.kk, v.c, v.m, v.p, v.q, v.k0m, v.kp, v.ky, v.k, v.ak, v.uth, v.t1, v.akt, rest)
+    }
+}
+
+pub(crate) struct KgbCtx {
+    pub ws: Vec<TmId>, pub um: TmId, pub l: TmId, pub p: TmId, pub th: TmId, pub z: TmId, pub el: TmId, pub beta: TmId,
+    pub kap: TmId, pub s: TmId, pub uu: TmId, pub ej: TmId, pub lk: TmId, pub ek: TmId, pub unit: TmId, pub betap: TmId, pub tk: TmId, pub ev: TmId, pub he: TmId,
+}
+
+impl Checker {
+    /// KGB's generic context (shared with the Kα heads over it)
+    pub(crate) fn abc_kgb_ctx(&mut self, gn: &mut crate::grpd::Gen, n: usize) -> R<KgbCtx> {
+        let ck = self;
+        let st = ck.st.star;
+        let ws = ck.objs_n(gn, n, "W");
+        let kk = gn.v(ck, "K", st);
+        let t = gn.v(ck, "T", st);
+        let ut = ck.st.multi([ws.clone(), vec![kk]].concat(), t);
+        let um = gn.v(ck, "um", ut);
+        let ll = gn.v(ck, "L", st);
+        let lt = ck.st.arr(st, t, ll);
+        let l = gn.v(ck, "l", lt);
+        let a = gn.v(ck, "A", st);
+        let pt = ck.st.arr(st, ll, a);
+        let p = gn.v(ck, "p", pt);
+        let bb = gn.v(ck, "B", st);
+        let tht = ck.st.arr(st, a, bb);
+        let th = gn.v(ck, "th", tht);
+        let pk = ck.st.multi(vec![], kk);
+        let z = gn.v(ck, "z", pk);
+        let at = ck.st.arr(st, t, a);
+        let ah = gn.v(ck, "ah", at);
+        let lp = ck.comp(l, p)?;
+        let tt = ck.st.ty(Ty::Eqv(at, lp, ah));
+        let el = gn.v(ck, "eL", tt);
+        let mta = ck.st.multi([ws.clone(), vec![kk]].concat(), a);
+        let pp = gn.v(ck, "pp", mta);
+        let ua = ck.comp(um, ah)?;
+        let tt = ck.st.ty(Ty::Eqv(mta, ua, pp));
+        let beta = gn.v(ck, "beta", tt);
+        let mt = ck.st.multi(ws.clone(), a);
+        let c = gn.v(ck, "c", mt);
+        let ppz = ck.plug(pp, &ws, &[z])?;
+        let tt = ck.st.ty(Ty::Eqv(mt, ppz, c));
+        let kap = gn.v(ck, "kap", tt);
+        let mtl = ck.st.multi(ws.clone(), ll);
+        let s = gn.v(ck, "S", mtl);
+        let u = ck.plug(um, &ws, &[z])?;
+        let ul = ck.comp(u, l)?;
+        let tt = ck.st.ty(Ty::Eqv(mtl, s, ul));
+        let uu = gn.v(ck, "U", tt);
+        let sp = ck.comp(s, p)?;
+        let tt = ck.st.ty(Ty::Eqv(mt, sp, c));
+        let ej = gn.v(ck, "ej", tt);
+        let s1 = ck.mf_as(u, l, p)?;
+        let s2 = ck.mf_wl(u, el)?;
+        let g = ck.adf_g(um, ah, beta, &ws, z, kap)?;
+        let ek = ck.mf_chain(vec![s1, s2, g])?;
+        let up = ck.cone_apl_pub(uu, p)?;
+        let r = ck.etr_any(up, ek)?;
+        let tt = ck.eqv_of(ej, r)?;
+        let lk = gn.v(ck, "LK", tt);
+        let bt = ck.st.arr(st, t, bb);
+        let ap = gn.v(ck, "ap", bt);
+        let ath = ck.comp(ah, th)?;
+        let tt = ck.st.ty(Ty::Eqv(bt, ap, ath));
+        let unit = gn.v(ck, "unit", tt);
+        let mtb = ck.st.multi([ws.clone(), vec![kk]].concat(), bb);
+        let uap = ck.comp(um, ap)?;
+        let thp = ck.mcomp_canon(vec![th, pp])?;
+        let tt = ck.st.ty(Ty::Eqv(mtb, uap, thp));
+        let betap = gn.v(ck, "betap", tt);
+        let wu = ck.mf_wl(um, unit)?;
+        let tas = ck.acs_tas(um, ah, th, beta)?;
+        let r = ck.etr_any(wu, tas)?;
+        let tt = ck.eqv_of(betap, r)?;
+        let tk = gn.v(ck, "Tk", tt);
+        let pth = ck.comp(p, th)?;
+        let lpt = ck.comp(l, pth)?;
+        let tt = ck.st.ty(Ty::Eqv(bt, ath, lpt));
+        let ev = gn.v(ck, "Ev", tt);
+        let e2 = ck.abc_e2(ah, th, el, l, p)?;
+        let tt = ck.eqv_of(ev, e2)?;
+        let he = gn.v(ck, "HE", tt);
+        Ok(KgbCtx { ws, um, l, p, th, z, el, beta, kap, s, uu, ej, lk, ek, unit, betap, tk, ev, he })
     }
 }

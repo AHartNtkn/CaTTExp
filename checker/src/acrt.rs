@@ -2233,4 +2233,53 @@ impl Checker {
         let x = self.mf_etr(mid, a3)?;
         self.mf_etr(a1, x)
     }
+
+    /// GEN with its atoms found automatically: every maximal subterm of l, r
+    /// (and of the atoms' types) that is not a coherence instance, a variable
+    /// or an object, and has free variables; `extra` atoms (forced) first
+    pub(crate) fn rt_gen_auto(&mut self, l: TmId, r: TmId, extra: &[(&str, TmId)]) -> R<TmId> {
+        let mut found: Vec<TmId> = vec![];
+        let mut seen: std::collections::HashSet<TmId> = std::collections::HashSet::new();
+        let ex: Vec<TmId> = extra.iter().map(|x| x.1).collect();
+        let mut stack: Vec<TmId> = vec![l, r];
+        stack.extend(ex.iter().copied());
+        while let Some(t) = stack.pop() {
+            if !seen.insert(t) { continue; }
+            let t = self.st.strip_ev(t);
+            if ex.contains(&t) { let ty = self.infer(t)?; let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); stack.extend(ws); continue; }
+            let ty = self.infer(t)?;
+            let is_obj = matches!(self.st.tyd(ty), Ty::Star);
+            match self.st.tmd(t).clone() {
+                Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(..) => {}
+                Tm::Coh(_, args) | Tm::MM(_, args) => stack.extend(args),
+                Tm::Sg(_, _, a) if is_obj => stack.extend(a),
+                _ if is_obj => {}
+                _ => {
+                    let mut vs = vec![];
+                    self.st.vars_in(t, &mut vs);
+                    if vs.is_empty() { continue; }
+                    if !found.contains(&t) { found.push(t); }
+                    let mut ws = vec![];
+                    self.tms_in_ty_c(ty, &mut ws);
+                    stack.extend(ws);
+                }
+            }
+        }
+        let names: Vec<String> = (0..found.len()).map(|i| format!("a{}", i)).collect();
+        let mut atoms: Vec<(&str, TmId)> = extra.to_vec();
+        for (i, &t) in found.iter().enumerate() { atoms.push((names[i].as_str(), t)); }
+        if std::env::var("KGEN_DEBUG").is_ok() {
+            eprintln!("GEN auto: {} atoms", atoms.len());
+            for (n, a) in &atoms { let s = self.pp(*a); eprintln!("   {} = {}", n, s.chars().take(200).collect::<String>()); }
+        }
+        self.rt_gen_k(None, l, r, &atoms)
+    }
+
+    fn tms_in_ty_c(&self, t: TyId, out: &mut Vec<TmId>) {
+        match self.st.tyd(t).clone() {
+            Ty::Star => {}
+            Ty::Arr(b, x, y) | Ty::Eqv(b, x, y) | Ty::Gap(_, b, x, y) => { out.push(x); out.push(y); self.tms_in_ty_c(b, out); }
+            Ty::Multi(ws, z) => { out.extend(ws); out.push(z); }
+        }
+    }
 }

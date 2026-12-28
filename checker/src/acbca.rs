@@ -1132,6 +1132,23 @@ impl Checker {
                                         let xb = self.rt_xc(bn)?;
                                         let t1 = self.infer(xb)?; let t2 = self.infer(rt)?;
                                         eprintln!("KT: R_θ ok; parallel to XC(B): {}", t1 == t2);
+                                        if std::env::var("KGEN_AUTO").is_ok() {
+                                            let (xi, _, _) = self.ac_arrow_ends(b, g)?;
+                                            let chx = self.ac_betac_leg(b, w, c, c2, m, xi)?;
+                                            let (_, fb) = self.etr_parts(chx)?;
+                                            let Tm::Coh(_, fba) = self.st.tmd(fb).clone() else { return Err("KT: fb".into()) };
+                                            let (ya, yb) = (fba[fba.len() - 5], fba[fba.len() - 1]);
+                                            let ex: Vec<(&str, TmId)> = if std::env::var("KGEN_AUTO0").is_ok() { vec![] } else { {
+                                                let (ea, ka, eb, kb) = (fba[fba.len() - 7], fba[fba.len() - 6], fba[fba.len() - 3], fba[fba.len() - 2]);
+                                                let (_, kml, _) = self.eq_ends(kmid_out)?;
+                                                let (_, kgl, _) = self.eq_ends(kgid)?;
+                                                vec![("!ea", ea), ("!eb", eb), ("!kma", kml), ("!kga", kgl), ("!ka", ka), ("!kb", kb), ("!KM", kmid_out), ("!KG", kgid), ("!Ya", ya), ("!Yb", yb)]
+                                            } };
+                                            match self.rt_gen_auto(xb, rt, &ex) {
+                                                Ok(_) => eprintln!("KT: Kθ by auto GEN ok"),
+                                                Err(e) => eprintln!("KT: Kθ auto GEN failed: {}", e.chars().take(1500).collect::<String>()),
+                                            }
+                                        }
                                     }
                                     Err(e) => eprintln!("KT: R_θ failed: {}", e.chars().take(600).collect::<String>()),
                                 }

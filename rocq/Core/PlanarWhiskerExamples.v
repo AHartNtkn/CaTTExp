@@ -1,8 +1,8 @@
 (* Evidence for S141 (notes/open-issues.md): the kernel's coherence rule accepts the
    whiskering S(h) ◃ c of a cell c by planar substitution, for every list of n places
    with any nonempty set of places that carry (h_j : a_j → x_j there), in every gap g
-   of the list (0 … n), at height 1 (c : f →_g f′) for n ≤ 4 and at height 2
-   (d : c →_g c′) for n ≤ 3. [pat] is the pattern over x₁ … xₙ, the a_j, Z, f, f′, c and
+   of the list (0 … n), at height 1 (c : f →_g f′) for 2 ≤ n ≤ 4 and at height 2
+   (d : c →_g c′) for 2 ≤ n ≤ 3 (a list has at least two places). [pat] is the pattern over x₁ … xₙ, the a_j, Z, f, f′, c and
    the h_j, and its type L(f) →_g L(f′), L := f with h put into the places that carry
    ([lpre] of Core/Structures.v); [pat2] the same one level up. Each check also checks
    that the type is a type. The theorem for every n is open (S141). *)

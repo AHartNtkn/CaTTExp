@@ -21,6 +21,18 @@ Definition inverse_of_id (B : sg) : list tm := let P := gen B 0 in let υ := gen
   let c := refl (view star) P in let refl_id := gencoh [star] (eqT (maps [v 0] (v 0)) (cong_T star (v 0) (v 0) (refl (view star) (v 0))) (id_ob (v 0))) [P] in
   [glue (last_gap (view T)) [id_ob P; cong_T star P P c; t] [(1, 0, refl_id); (2, 0, to_id)] 1 2; c].
 Definition eq_points := eq_points_with inverse_of_id.
+(* inverse data of another map, the identity: refl(P) and |refl(P)| ≡ 1 *)
+Definition inverse_of_other (B : sg) : list tm := let P := gen B 0 in
+  [gencoh [star] (eqT (maps [v 0] (v 0)) (cong_T star (v 0) (v 0) (refl (view star) (v 0))) (id_ob (v 0))) [P]; refl (view star) P].
+(* [value_map] for r : z₁ ≡ z₂ between two points over one family, with variables for the value (w, c): the map goes from the
+   source of the transport to the pullback along the other point, in all four variances *)
+Definition value_maps (_ : unit) : list test := all_four (fun o s =>
+  let es := fld (valued (fld (point o s) (maps [v 22] (v 13))) (itself (v 23) (fam o s 15))) (cell Eq (gap_at s) (maps [v 27] (v 18)) (v 9) (v 4)) in
+  let '(A, _, _) := declared es in let T := fst (cell_over es (v 0) (v 0)) in let Γ := pS T :: pT T :: sg_ctx es ++ FC o s in
+  let H := view (wk_ty 2 A) in let F := wk_fam 2 (target_fam es A) in let So := nth 0 (inputs H) (v 0) in let X := output H in let E := fam_total F in let p := fam_map F in
+  let '(a, b) := match F with Fam Cart _ _ => (tgt H 0, src H 0) | _ => (src H 0, tgt H 0) end in let P := gen (pull_sg E So X p a) in
+  let Q := pull E So X p b in let m := into_pull E So X p b (P 0) (v 1) (P 2) (v 0) in
+  [context_ok Γ; J (j_tm Γ m (maps [P 0] Q)); J (j_ty Γ (Inv1 (P 0) Q))]).
 Definition eq_eqs o s := let g := gap_at s in
   over_itself (fld (eq_arrows o s) (cell Eq g (cell Eq g (cell To g (maps [v 28] (v 19)) (v 10) (v 10)) (v 5) (v 5)) (v 2) (v 2))).
 Definition wrap o s es := [signature_ok (Sg First es); context_ok (sg_ctx es ++ FC o s); T (FC o s) (gen (Sg First es) 0)].

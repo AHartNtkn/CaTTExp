@@ -325,6 +325,10 @@ impl Checker {
     }
 
     /// the e of esym1(e)
+    pub(crate) fn esym_arg_pub(&mut self, t: TmId) -> R<TmId> {
+        self.esym_arg(t)
+    }
+
     fn esym_arg(&mut self, t: TmId) -> R<TmId> {
         let Tm::Coh(_, a) = self.st.tmd(t).clone() else { return Err("internal: esym_arg".into()) };
         Ok(*a.last().unwrap())
@@ -1444,5 +1448,130 @@ impl Checker {
         let u = self.st.tm(Tm::Sg(SgK::Unit(cc), tb, args));
         self.infer(u)?;
         Ok(u)
+    }
+
+    /// Tk, T's analogue of slice 0's Lk: for tu := ac_tuniq(tb, τ, h₀, H),
+    /// etr((tu ▹ υ_m)⁻¹, β_τ) ≡ H with β_τ : [τ] ∘ υ_m ≡ e T's β at m;
+    /// by (unit) at the type of that ≡, with (unit-β) and L1t at the lift
+    pub(crate) fn ac_tlk(&mut self, tb: BrepId, tu: TmId) -> R<TmId> {
+        let Tm::Sg(SgK::Unit(cc), _, args) = self.st.tmd(tu).clone() else { return Err("internal: Tk".into()) };
+        let tau = args[..2].to_vec();
+        let k = args[2..4].to_vec();
+        let ups = self.sig_upsilon(tb)?;
+        let um = ups[1];
+        let lift = self.st.tm(Tm::Sg(SgK::Lift(0), tb, tau.clone()));
+        self.infer(lift)?;
+        let l1 = self.st.tm(Tm::Sg(SgK::Lift(1), tb, tau.clone()));
+        self.infer(l1)?;
+        let bt = self.ac_tbeta(tb, &tau)?;
+        let mut hv: Vec<VarId> = vec![];
+        let mut ht: Vec<TmId> = vec![];
+        for q in 0..2 {
+            let ty = self.sig_mor_ty(tb, &ups, &tau, &ht, q)?;
+            let vv = self.st.fresh_var(&format!("h{}", q), ty, Marks::default());
+            hv.push(vv);
+            ht.push(self.st.var(vv));
+        }
+        let rl = self.refl_any(lift)?;
+        let uh = self.st.tm(Tm::Sg(SgK::Unit(cc), tb, [tau.clone(), ht.clone(), vec![rl]].concat()));
+        self.infer(uh)?;
+        let au = self.eqv_whisk_pub(uh, &[um])?;
+        let aus = self.esym1(au)?;
+        let lhs = self.etr_any(aus, bt)?;
+        let dh = self.cone_det_at(tb, &ups, &tau, &[ht[0]], 1, true)?;
+        let dhs = self.esym1(dh)?;
+        let rhs = self.etr_any(dhs, ht[1])?;
+        let lt = self.infer(lhs)?;
+        let body = self.st.ty(Ty::Eqv(lt, lhs, rhs));
+        let cj = self.st.close_ty(body, &hv);
+        let ulift = self.st.tm(Tm::Sg(SgK::Unit(cc), tb, [tau.clone(), vec![lift, l1, rl]].concat()));
+        self.infer(ulift)?;
+        let ubeta = self.st.tm(Tm::Sg(SgK::UnitB(cc), tb, [tau.clone(), vec![rl]].concat()));
+        self.infer(ubeta)?;
+        let base = self.ac_l1t(lift, um, bt, ulift, ubeta)?;
+        let raw = self.st.tm(Tm::Sg(SgK::Unit(cj), tb, [tau.clone(), k.clone(), vec![base]].concat()));
+        self.infer(raw)?;
+        let (d, hh) = self.etr_parts(k[1])?;
+        let c = self.acn_cancel(d, hh)?;
+        self.mf_etr(raw, c)
+    }
+
+    /// β_τ : [τ] ∘ υ_m ≡ e, T's β at m (det at the lift, then (lift)'s cell)
+    pub(crate) fn ac_tbeta(&mut self, tb: BrepId, tau: &[TmId]) -> R<TmId> {
+        let ups = self.sig_upsilon(tb)?;
+        let lift = self.st.tm(Tm::Sg(SgK::Lift(0), tb, tau.to_vec()));
+        self.infer(lift)?;
+        let l1 = self.st.tm(Tm::Sg(SgK::Lift(1), tb, tau.to_vec()));
+        self.infer(l1)?;
+        let dl = self.cone_det_at(tb, &ups, tau, &[lift], 1, true)?;
+        let dls = self.esym1(dl)?;
+        self.etr_any(dls, l1)
+    }
+
+    /// L1t : etr((X ▹ υ)⁻¹, b) ≡ b from u : X ≡ refl(s), b : s ∘ υ ≡ e,
+    /// υ : (V⃗ ▸ T₀) with n inputs
+    fn ac_l1t(&mut self, s: TmId, um: TmId, b: TmId, x: TmId, u: TmId) -> R<TmId> {
+        let umt = self.infer(um)?;
+        let (vs, t0) = self.op_parts(umt).ok_or("internal: L1t")?;
+        let n = vs.len();
+        let hd = self.mf_head(&format!("ac_l1t{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let v = ck.objs_n(gn, n, "V");
+            let t0 = gn.v(ck, "T0", st);
+            let ut = ck.st.multi(v.clone(), t0);
+            let um = gn.v(ck, "um", ut);
+            let z = gn.v(ck, "Z", st);
+            let sty = ck.st.arr(st, t0, z);
+            let s = gn.v(ck, "s", sty);
+            let et = ck.st.multi(v.clone(), z);
+            let e = gn.v(ck, "e", et);
+            let su = ck.comp(um, s)?;
+            let bt = ck.st.ty(Ty::Eqv(et, su, e));
+            let b = gn.v(ck, "b", bt);
+            let xt = ck.st.ty(Ty::Eqv(sty, s, s));
+            let x = gn.v(ck, "X", xt);
+            let rs = ck.refl_any(s)?;
+            let utt = ck.st.ty(Ty::Eqv(xt, x, rs));
+            gn.v(ck, "u", utt);
+            let ax = ck.eqv_whisk_pub(x, &[um])?;
+            let axs = ck.esym1(ax)?;
+            let l = ck.etr_any(axs, b)?;
+            Ok(ck.st.ty(Ty::Eqv(bt, l, b)))
+        })?;
+        let st = self.infer(s)?;
+        let (_, _, z) = self.arr_parts(st, "L1t")?;
+        let e = self.eq_rhs_of(b)?;
+        let mut args = vs;
+        args.extend([t0, um, z, s, e, b, x, u]);
+        self.coh_at(hd, args)
+    }
+
+    /// d⁻¹ ; (d ; r) ≡ r, between multimaps with n inputs
+    pub(crate) fn acn_cancel(&mut self, d: TmId, r: TmId) -> R<TmId> {
+        let dt = self.infer(d)?;
+        let Ty::Eqv(mt, x, y) = self.st.tyd(dt).clone() else { return Err("internal: cancel".into()) };
+        let (vs, q) = self.op_parts(mt).ok_or("internal: cancel")?;
+        let n = vs.len();
+        let hd = self.mf_head(&format!("acn_cancel{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let v = ck.objs_n(gn, n, "V");
+            let q = gn.v(ck, "Q", st);
+            let mt = ck.st.multi(v, q);
+            let x = gn.v(ck, "x", mt);
+            let y = gn.v(ck, "y", mt);
+            let dt = ck.st.ty(Ty::Eqv(mt, x, y));
+            let d = gn.v(ck, "d", dt);
+            let z = gn.v(ck, "z", mt);
+            let rt = ck.st.ty(Ty::Eqv(mt, y, z));
+            let r = gn.v(ck, "r", rt);
+            let ds = ck.esym1(d)?;
+            let dr = ck.etr_any(d, r)?;
+            let l = ck.etr_any(ds, dr)?;
+            Ok(ck.st.ty(Ty::Eqv(rt, l, r)))
+        })?;
+        let z = self.eq_rhs_of(r)?;
+        let mut args = vs;
+        args.extend([q, x, y, d, z, r]);
+        self.coh_at(hd, args)
     }
 }

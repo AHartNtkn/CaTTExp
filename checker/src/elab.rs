@@ -1479,6 +1479,18 @@ impl Elab {
                 let j = match &g[6][0] { Expr::Id(x, _) => x.parse::<usize>().map_err(|_| "j")?, _ => return Err("j".into()) };
                 return self.ck.acb_bf(b, u, &sg, j, gx, gy, None);
             }
+            "tlkt" => {
+                // probe: Tk at Cut's κ₀ for tcut(s)
+                one(g, 1)?;
+                let sc = self.expr(&g[0][0])?;
+                let st = self.ck.infer(sc)?;
+                let (mty, _, _) = self.ck.cell_parts(st, "tlkt")?;
+                let (ws, _) = self.ck.op_parts(mty).ok_or("tlkt")?;
+                let (tb, _, _) = self.ck.ac_tsig(&ws)?;
+                let (_, _, k0, _) = self.ck.ac_cut(tb, sc)?;
+                let tu = self.ck.esym_arg_pub(k0)?;
+                return self.ck.ac_tlk(tb, tu);
+            }
             "acuniqt" => {
                 // slice 2 step 2c probe: uniq at Λ(σ) from its own β's
                 one(g, 3)?;

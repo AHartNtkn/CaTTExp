@@ -66,8 +66,8 @@ Proof. intros h c. unfold entry. destruct (lookup D c) eqn:e; [exact (low_lookup
 Lemma ctx_low (narrow : forall t, width K T t <= 1) D : ok_ctx D -> low_ctx D = true.
 Proof. induction 1 as [|G A wG IH dA]; cbn [low_ctx]; [reflexivity|]. now rewrite IH, (typed_low T narrow G A dA). Qed.
 (* over contexts with every gap the first or the last (ContractDual.v, dual_sphere) *)
-Theorem contraction_dual chosen D G k l : low_at chosen D -> contraction cell chosen D = Some (G, k, l) -> all_fine fine k ->
-  contraction cell chosen (D_ctx D) = Some (D_ctx G, D_sub k, l).
+Theorem contraction_dual D G k l : low_at D -> contraction cell D = Some (G, k, l) -> all_fine fine k ->
+  contraction cell (D_ctx D) = Some (D_ctx G, D_sub k, l).
 Proof.
   unfold low_at. apply (contraction_commutes cell dual (proj1 dual_vars) dual_ty_vars (dual_solid cell T name_of terms solid_terms) fine fine_before (fun B => low_gaps B = true)).
   - intros B s h. now rewrite low_subst.
@@ -168,7 +168,7 @@ Lemma map_lookup_all G i : lookup (D_ctx G) i = option_map (map_ty dual) (lookup
 Proof. induction G as [|G IH B]; [reflexivity|]. rewrite step_ctx. cbn [lookup]. rewrite map_len. now destruct (Nat.eqb i (len G)). Qed.
 
 (* The row of the dual index *)
-Lemma dual_row D A G0 A0 keep r (w0 : ok_ctx G0) (w0' : ok_ctx (D_ctx G0)) (goodA0 : good_ty cell T A0) (kfine : forall G k l, contraction cell Contract.all D = Some (G, k, l) -> all_fine fine k) (wD : ok_ctx D) (lD : low_ctx D = true) (wD' : ok_ctx (D_ctx D)) (mD' : mixed_ctx (D_ctx D) = true) (goodA : good_ty cell T A) (goodIn : ty_in (len D) (D_ty A) = true) :
+Lemma dual_row D A G0 A0 keep r (w0 : ok_ctx G0) (w0' : ok_ctx (D_ctx G0)) (goodA0 : good_ty cell T A0) (kfine : forall G k l, contraction cell D = Some (G, k, l) -> all_fine fine k) (wD : ok_ctx D) (lD : low_ctx D = true) (wD' : ok_ctx (D_ctx D)) (mD' : mixed_ctx (D_ctx D) = true) (goodA : good_ty cell T A) (goodIn : ty_in (len D) (D_ty A) = true) :
   coh_rows cell same plain_name (index D A G0 A0 keep) = Some r ->
   exists k, premises r = [is_sub G0 k D] /\ arity r = D /\ result r = A /\
   coh_rows cell same plain_name (index (D_ctx D) (D_ty A) (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) (reorder (pcq (plain_ctx G0)) keep)) =
@@ -258,7 +258,7 @@ Proof.
     exists D, A, G0, A0, keep. destruct shape as (? & ? & ? & ? & ? & e). unfold index in *. injection e as -> -> -> -> -> -> -> ->. reflexivity. }
   destruct get as [D [A [G0 [A0 [keep e0]]]]]. clear shape.
   assert (goodA0 : good_ty cell T A0 /\ proper A = true) by (rewrite e0 in good; destruct good as [_ [_ [_ [_ [pA [_ [_ [gA0 _]]]]]]]]; now split). destruct goodA0 as [goodA0 pA].
-  assert (ar : arity r = D /\ result r = A /\ (exists k, premises r = [is_sub G0 k D]) /\ forall G k l, contraction cell Contract.all D = Some (G, k, l) -> exists k2, premises r = [is_sub G0 (compose k k2) D]).
+  assert (ar : arity r = D /\ result r = A /\ (exists k, premises r = [is_sub G0 k D]) /\ forall G k l, contraction cell D = Some (G, k, l) -> exists k2, premises r = [is_sub G0 (compose k k2) D]).
   { pose proof found as found'. rewrite e0 in found'. destruct (plain_facts_of cell T _ _ _ _ _ _ found') as [(G & k & l & ys & c & el & nd & below & xs & ek & l1 & l2 & inc & eA & er & _) _ _].
     rewrite er. repeat split; [eexists; reflexivity|]. intros G' k' l' c'. rewrite c in c'. injection c' as <- <- <-. eexists. reflexivity. }
   destruct ar as [ar [re [pr pr']]].
@@ -294,7 +294,7 @@ Proof.
   - assert (kin : ok_ctx G0 * ok_sub G0 k0 D * ok_ctx (D_ctx G0) * ok_sub (D_ctx G0) (D_sub k0) (D_ctx D)).
     { unfold given in all, all'. rewrite ep, ar, re in all, all'. cbn [map map_premise] in all'. inversion all as [|? ? _ two]; subst. inversion two as [|? ? one _]; subst. inversion one; subst. inversion all' as [|? ? _ two']; subst. inversion two' as [|? ? one' _]; subst. inversion one'; subst. repeat split; assumption. }
     destruct kin as [[[w0 dk] w0'] dk']. pose proof found as found'. rewrite e0 in found'.
-    assert (kf : forall G k l, contraction cell Contract.all D = Some (G, k, l) -> all_fine fine k).
+    assert (kf : forall G k l, contraction cell D = Some (G, k, l) -> all_fine fine k).
     { intros G k l c. destruct (pr' _ _ _ c) as [k2 e]. rewrite ep in e. injection e as ->. eapply fine_part, typed_all_fine. eassumption. }
     pose proof (accepted_index _ _ _ _ _ _ found') as [a1 a2].
     pose proof (ty_scope K T _ _ tA') as iA. rewrite map_len in iA. rewrite e0 in hd. destruct (wm_index cell T strict reads _ _ _ _ _ hd (proj1 (pf_mixed cell T _ _ _ _ _ _ (plain_facts_of cell T _ _ _ _ _ _ found'))) (mixed_index _ _ _ _ _ _ found')) as [wmD wmA].

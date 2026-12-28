@@ -53,7 +53,7 @@ Local Notation D_sub := (map_sub dual). Local Notation D_data := (map_data dual)
 
 (* What the row of (coh) says about its index *)
 Record plain_facts D A G0 A0 keep (r : row K) : Prop := {
-  pf_row : exists G k l ys, contraction cell all D = Some (G, k, l) /\ l = arguments (map (var (K := K)) ys) /\ NoDup ys /\ Forall (fun y => y < len D) ys /\
+  pf_row : exists G k l ys, contraction cell D = Some (G, k, l) /\ l = arguments (map (var (K := K)) ys) /\ NoDup ys /\ Forall (fun y => y < len D) ys /\
     exists xs, keep = arguments (map (var (K := K)) xs) /\ length xs = length ys /\ length xs = len G0 /\ incl ys xs /\ A0 = subst_ty A (compose k (reordering l keep)) /\
     r = {| premises := [is_sub G0 (compose k (reordering l keep)) D]; arity := D; result := A |} /\ G0 = laid_out D k l keep xs;
   pf_mixed : mixed_ctx cell same D = true /\ mixed_ctx cell same G0 = true /\ mixed_ty cell same A = true;

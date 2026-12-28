@@ -2,7 +2,7 @@
    planar patterns in it and with definitions. The rule accepts what some order of steps
    contracts and nothing else, no order can be wrong, and κ is always typed. *)
 From Stdlib Require Import Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Contract Core.ContractDeep Core.Definitions Core.ContractSteps Core.ContractOrder Core.Eliminate Core.ContractChosen Core.ContractComplete Core.ContractTyped Core.ContractPremise Core.ContractTable Core.Kernel.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Contract Core.ContractDeep Core.Definitions Core.ContractSteps Core.ContractOrder Core.Eliminate Core.ContractOrderFree Core.ContractComplete Core.ContractTyped Core.ContractPremise Core.ContractTable Core.Kernel.
 Section Contraction.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Notation K := (head N).
@@ -48,17 +48,11 @@ Proof. rewrite !plain_rows. exact (contraction_unique cell T _ _ D A G1 A1 keep1
 (* Contraction is typed for contexts whose cells are in the last gap (notes/open-issues.md, S127). *)
 Theorem kernel_premise_iff A G0 A0 keep r : last_ctx D = true -> rows (index D A G0 A0 keep) = Some r -> (inhabited (ok_all K T (premises r)) <-> inhabited (ok_ctx K T G0)).
 Proof. intros lD. rewrite plain_rows. exact (premise_iff cell T globular name_refl D wD lD _ _ A G0 A0 keep r). Qed.
-Theorem kernel_kappa_typed chosen G k l : last_ctx D = true -> contraction cell chosen D = Some (G, k, l) -> ok_sub K T G k D.
-Proof. intros lD. exact (kappa_typed cell T globular name_refl D wD lD chosen G k l). Qed.
-(* The same for any set of cells: *)
-Section Chosen.
-Context (chosen : nat -> bool).
-Theorem kernel_chosen_iff : (exists G k l, contraction cell chosen D = Some (G, k, l)) <->
-  exists k hk, eliminates cell D k hk /\ (forall c, In c hk -> chosen c = true) /\ keeps D chosen k /\ done D chosen k.
-Proof. exact (chosen_contracts_iff cell T kernel_reads D wD chosen). Qed.
-Theorem kernel_runs_agree s hs k hk : run cell D chosen s hs -> done D chosen s -> run cell D chosen k hk -> done D chosen k -> s = k.
-Proof. exact (runs_agree cell T kernel_reads D wD chosen s hs k hk). Qed.
-End Chosen.
+Theorem kernel_kappa_typed G k l : last_ctx D = true -> contraction cell D = Some (G, k, l) -> ok_sub K T G k D.
+Proof. intros lD. exact (kappa_typed cell T globular name_refl D wD lD G k l). Qed.
+(* The order of the steps does not matter. *)
+Theorem kernel_runs_agree s hs k hk : run cell D s hs -> no_cell D s -> run cell D k hk -> no_cell D k -> s = k.
+Proof. exact (runs_agree cell T kernel_reads D wD s hs k hk). Qed.
 End Contraction.
 Print Assumptions kernel_accepts_only.
 Print Assumptions kernel_accepts_iff.
@@ -66,5 +60,4 @@ Print Assumptions kernel_accepts_in_order.
 Print Assumptions kernel_one_index.
 Print Assumptions kernel_premise_iff.
 Print Assumptions kernel_kappa_typed.
-Print Assumptions kernel_chosen_iff.
 Print Assumptions kernel_runs_agree.

@@ -171,18 +171,18 @@ Proof.
 Qed.
 
 (* The computation sends names down as well, so it leaves the same variables. *)
-Lemma reduce_down D fuel : forall s s', sub_len s = len D -> down D s -> reduce refl_ all fuel D s = Some s' -> down D s'.
+Lemma reduce_down D fuel : forall s s', sub_len s = len D -> down D s -> reduce refl_ fuel D s = Some s' -> down D s'.
 Proof.
-  induction fuel as [|fuel IH]; intros s s' L dn; cbn [reduce]; destruct (next all D s) as [c|]; try discriminate; try (intros [= <-]; exact dn).
-  destruct (take refl_ all D s c) as [s1|] eqn:t; [|discriminate]. revert t. unfold take. destruct (subst_ty (entry D c) s) as [|B a b|B a b]; try discriminate.
-  destruct (gone_end all a b) as [[y u]|] eqn:g; [|discriminate]. destruct (_ || _); [discriminate|]. intros [= <-]. apply IH; [now rewrite compose_len|].
+  induction fuel as [|fuel IH]; intros s s' L dn; cbn [reduce]; destruct (next D s) as [c|]; try discriminate; try (intros [= <-]; exact dn).
+  destruct (take refl_ D s c) as [s1|] eqn:t; [|discriminate]. revert t. unfold take. destruct (subst_ty (entry D c) s) as [|B a b|B a b]; try discriminate.
+  destruct (gone_end a b) as [[y u]|] eqn:g; [|discriminate]. destruct (_ || _); [discriminate|]. intros [= <-]. apply IH; [now rewrite compose_len|].
   assert (le : forall x, u = var x -> x <= y).
-  { intros x ->. revert g. unfold gone_end, all. destruct a as [p| |], b as [q| |]; cbn [Bool.eqb]; try discriminate; try (intros [= _ e]; discriminate e). destruct (Nat.ltb_spec p q); intros [= <- <-]; lia. }
+  { intros x ->. revert g. unfold gone_end. destruct a as [p| |], b as [q| |]; cbn [Bool.eqb]; try discriminate; try (intros [= _ e]; discriminate e). destruct (Nat.ltb_spec p q); intros [= <- <-]; lia. }
   intros i x lt. rewrite compose_at by lia. destruct (sub_lookup s i) as [j| |] eqn:at_i; try discriminate. pose proof (dn i j lt at_i) as ji. cbn [subst_tm]. unfold step. rewrite put_at by lia.
   destruct (Nat.eqb j c); [intros r; pose proof (refl_no_var cell (subst_ty B (set_var (len D) y u)) u) as nv; rewrite r in nv; discriminate|].
   destruct (Nat.eqb_spec j y) as [->|]; [intros r; specialize (le x r); lia|intros [= <-]; lia].
 Qed.
-Theorem contraction_pairs D G k : pairs D G k -> exists l, contraction cell all D = Some (G, k, l) /\ sub_len l = len G.
+Theorem contraction_pairs D G k : pairs D G k -> exists l, contraction cell D = Some (G, k, l) /\ sub_len l = len G.
 Proof.
   intros p. destruct (contracts D G k p) as [s [[hs e] no dn nm lf]]. destruct (pairs_typed _ _ _ p) as [[wD _] _].
   destruct (computed cell T plain D wD s hs e no) as (r & hr & run & er & nr & sr & rs). exists (arguments (map var (left_over D r))).
@@ -202,8 +202,8 @@ Qed.
 Theorem pairs_coherence D G k A H s : pairs D G k -> pdeep_ctx cell (same_name K T) D = true -> pdeep_ty cell (same_name K T) A = true -> globular_accept G (subst_ty A k) = true ->
   ok_ty D A -> ok_sub H s D -> ok_tm H (coh_ cell D A s) (subst_ty A s).
 Proof.
-  intros p pD pA ac dA ds. destruct (pdeep_mixed cell (same_name K T)) as [mt _]. pose proof (mt _ pA) as mA. assert (mD : mixed_ctx cell (same_name K T) D = true) by (clear - pD mt; induction D as [|D IH B]; [reflexivity|]; rewrite pdeep_extend in pD; apply andb_true_iff in pD as [d b]; cbn [mixed_ctx]; now rewrite (IH d), (mt _ b)). destruct (pairs_typed _ _ _ p) as [[wD wG] dk]. assert (found : { l | contraction cell all D = Some (G, k, l) }).
-  { destruct (contraction cell all D) as [[[G' k'] l]|] eqn:c; [exists l|exfalso]; destruct (contraction_pairs D G k p) as [l' [c' _]]; rewrite c in c'; [congruence|discriminate]. }
+  intros p pD pA ac dA ds. destruct (pdeep_mixed cell (same_name K T)) as [mt _]. pose proof (mt _ pA) as mA. assert (mD : mixed_ctx cell (same_name K T) D = true) by (clear - pD mt; induction D as [|D IH B]; [reflexivity|]; rewrite pdeep_extend in pD; apply andb_true_iff in pD as [d b]; cbn [mixed_ctx]; now rewrite (IH d), (mt _ b)). destruct (pairs_typed _ _ _ p) as [[wD wG] dk]. assert (found : { l | contraction cell D = Some (G, k, l) }).
+  { destruct (contraction cell D) as [[[G' k'] l]|] eqn:c; [exists l|exfalso]; destruct (contraction_pairs D G k p) as [l' [c' _]]; rewrite c in c'; [congruence|discriminate]. }
   destruct found as [l c].
   assert (mG : mixed_ctx cell (same_name K T) G = true) by (apply andb_true_iff in ac as [ac _]; now apply pure_mixed_ctx).
   assert (ps : Side.is_pasting G = true) by (apply andb_true_iff in ac as [_ ac]; now apply andb_true_iff in ac as [ac _]).

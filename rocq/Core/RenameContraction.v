@@ -239,7 +239,7 @@ Local Lemma coherence_relabel r r' : reflects r r' -> forall D A s,
 Proof.
   intros natural D A s. unfold coherence.
   rewrite (contract_relabel r r' natural).
-  destruct (contract r all D) as [[[G k] l]|]; cbn [option_map mapped_cone]; [|reflexivity].
+  destruct (contract r D) as [[[G k] l]|]; cbn [option_map mapped_cone]; [|reflexivity].
   rewrite arranged_relabel. destruct (arranged (G,k,l)) as [[G0 k0] keep].
   lazymatch goal with |- _ = ?rhs =>
   change (former (rc' plain_name)

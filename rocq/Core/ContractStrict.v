@@ -87,7 +87,7 @@ Definition wm_base (D : Ctx K) : bool := if strict then v_ctx D else wm_ctx D.
 Lemma wm_base_ctx D : wm_base D = true -> wm_ctx D = true.
 Proof. unfold wm_base. destruct strict; [apply v_wm_ctx|exact (fun h => h)]. Qed.
 Lemma wm_coherence r D A s : wm_base D = true -> wm_ty A = true -> wm_sub s = true -> wm_tm (coherence cell r D A s) = true.
-Proof. intros d a h. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. unfold wm_base in d. rewrite name_refl, h, d, a. now destruct strict. Qed.
+Proof. intros d a h. unfold coherence. destruct (option_map arranged (contract r D)) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. unfold wm_base in d. rewrite name_refl, h, d, a. now destruct strict. Qed.
 Lemma v_sphere B : strict = true -> wm_ty B = true -> v_ctx (poles B) = true /\ v_ty (generic B) = true.
 Proof.
   intros es. unfold poles, generic. induction B as [|B IH t u [|g]|B IH t u]; intros hB; [now split|..]; cbn [sphere_at wm_ty] in *; destruct (sphere B) as [[P G] r]; cbn [fst snd v_ctx v_ty is_var] in *;
@@ -115,13 +115,13 @@ Lemma wm_step n y c B u : wm_ty B = true -> wm_tm u = true -> wm_sub (step (refl
 Proof.
   intros mB mu. unfold step, put. apply wm_arguments. intros i. destruct (Nat.eqb i c); [|destruct (Nat.eqb i y); [exact mu|reflexivity]]. apply wm_refl; [|exact mu]. apply wm_subst; [exact mB|now apply wm_set].
 Qed.
-Lemma wm_reduce chosen D fuel : wm_ctx D = true -> forall s s', wm_sub s = true -> reduce (refl_ cell) chosen fuel D s = Some s' -> wm_sub s' = true.
+Lemma wm_reduce D fuel : wm_ctx D = true -> forall s s', wm_sub s = true -> reduce (refl_ cell) fuel D s = Some s' -> wm_sub s' = true.
 Proof.
-  intros mD. induction fuel as [|fuel IH]; intros s s' ms; cbn [reduce]; destruct (next chosen D s) as [c|]; try discriminate; try (intros [= <-]; exact ms).
+  intros mD. induction fuel as [|fuel IH]; intros s s' ms; cbn [reduce]; destruct (next D s) as [c|]; try discriminate; try (intros [= <-]; exact ms).
   destruct (take _ _ _ _ _) as [s1|] eqn:t; [|discriminate]. apply IH. apply take_parts in t as (B & a & b & y & u & e & g & _ & _ & ->). pose proof (proj1 wm_subst _ _ (wm_entry D c mD) ms) as m1. rewrite e in m1. cbn [wm_ty] in m1. parts.
   apply wm_subst; [exact ms|]. apply wm_step; [assumption|]. apply gone_end_of in g as [[_ <-]|[_ <-]]; assumption.
 Qed.
-Lemma wm_contraction chosen D G k l : wm_ctx D = true -> contraction cell chosen D = Some (G, k, l) -> wm_sub k = true.
+Lemma wm_contraction D G k l : wm_ctx D = true -> contraction cell D = Some (G, k, l) -> wm_sub k = true.
 Proof.
   intros h c. apply contract_names in c as (s & xs & r & _ & _ & _ & -> & _). apply wm_subst; [exact (wm_reduce _ _ _ h _ _ (wm_ids _) r)|now apply wm_arguments].
 Qed.

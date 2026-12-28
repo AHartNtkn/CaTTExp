@@ -18,15 +18,15 @@ Proof.
 Qed.
 
 Section Run.
-Context {K : Type} (r : Ty K -> Tm K -> Tm K) (chosen : nat -> bool).
+Context {K : Type} (r : Ty K -> Tm K -> Tm K).
 Implicit Types (D G : Ctx K) (s k l : Sub K).
-Local Notation to_go := (to_go chosen). Local Notation next := (next chosen). Local Notation take := (take r chosen). Local Notation reduce := (reduce r chosen). Local Notation contract := (contract r chosen).
+Local Notation take := (take r). Local Notation reduce := (reduce r). Local Notation contract := (contract r).
 
 Lemma is_left_ok (s : Sub K) x : is_left s x = true <-> sub_lookup s x = var x.
 Proof. unfold is_left. destruct (sub_lookup s x); [rewrite Nat.eqb_eq|..]; split; congruence. Qed.
-Lemma to_go_ok D s c : to_go D s c = true <-> chosen c = true /\ sub_lookup s c = var c /\ exists B a b, lookup D c = Some (eqv B a b).
+Lemma to_go_ok D s c : to_go D s c = true <-> sub_lookup s c = var c /\ exists B a b, lookup D c = Some (eqv B a b).
 Proof.
-  unfold Contract.to_go. rewrite !andb_true_iff, is_left_ok. destruct (lookup D c) as [[|B a b|B a b]|]; split; intros (h1 & h2 & h3); repeat split; auto; try discriminate; try (destruct h3 as (? & ? & ? & [= ])). now exists B, a, b.
+  unfold Contract.to_go. rewrite !andb_true_iff, is_left_ok. destruct (lookup D c) as [[|B a b|B a b]|]; split; intros (h1 & h2); repeat split; auto; try discriminate; try (destruct h2 as (? & ? & ? & [= ])). now exists B, a, b.
 Qed.
 Lemma highest_ok (D : Ctx K) cs : match highest D cs with None => cs = [] | Some c => In c cs /\ forall d, In d cs -> level D d <= level D c end.
 Proof.
@@ -98,15 +98,15 @@ End Run.
 (* The contraction of (coh), whose Γ₀ is in its order *)
 Section Full.
 Context {K : Type} (cell : coh_name -> K).
-Lemma full_ok (D : Ctx K) G0 k0 keep : full_contraction cell D = Some (G0, k0, keep) -> exists G k l, contraction cell all D = Some (G, k, l) /\ k0 = compose k (reordering l keep) /\
+Lemma full_ok (D : Ctx K) G0 k0 keep : full_contraction cell D = Some (G0, k0, keep) -> exists G k l, contraction cell D = Some (G, k, l) /\ k0 = compose k (reordering l keep) /\
   exists ys xs, l = arguments (map (var (K := K)) ys) /\ NoDup ys /\ (forall y, In y ys -> y < len D) /\
     keep = arguments (map var xs) /\ length xs = length ys /\ length xs = len G0 /\ NoDup xs /\ incl ys xs /\ incl xs ys /\ G0 = laid_out D k l keep xs.
-Proof. unfold full_contraction. destruct (contraction cell all D) as [[[G k] l]|] eqn:c; [|discriminate]. cbn [option_map]. intros [= e]. exists G, k, l. split; [reflexivity|]. exact (arranged_ok _ _ _ _ _ _ _ _ _ c e). Qed.
-Lemma full_pasting (D : Ctx K) G k l : contraction cell all D = Some (G, k, l) -> is_pasting G = true -> full_contraction cell D = Some (G, k, l).
+Proof. unfold full_contraction. destruct (contraction cell D) as [[[G k] l]|] eqn:c; [|discriminate]. cbn [option_map]. intros [= e]. exists G, k, l. split; [reflexivity|]. exact (arranged_ok _ _ _ _ _ _ _ _ _ c e). Qed.
+Lemma full_pasting (D : Ctx K) G k l : contraction cell D = Some (G, k, l) -> is_pasting G = true -> full_contraction cell D = Some (G, k, l).
 Proof. intros c p. unfold full_contraction. rewrite c. cbn [option_map]. now rewrite arranged_pasting. Qed.
-Lemma coh_pasting (D : Ctx K) G k l A s : contraction cell all D = Some (G, k, l) -> is_pasting G = true -> coh_ cell D A s = former (cell plain_name) (index D A G (subst_ty A k) l) s.
+Lemma coh_pasting (D : Ctx K) G k l A s : contraction cell D = Some (G, k, l) -> is_pasting G = true -> coh_ cell D A s = former (cell plain_name) (index D A G (subst_ty A k) l) s.
 Proof. intros c p. unfold coh_, coherence. change (option_map arranged _) with (full_contraction cell D). now rewrite (full_pasting D G k l c p). Qed.
 (* A context with multimaps keeps the order of Δ. *)
-Lemma full_impure (D : Ctx K) G k l : contraction cell all D = Some (G, k, l) -> pure_ctx G = false -> full_contraction cell D = Some (G, k, l).
+Lemma full_impure (D : Ctx K) G k l : contraction cell D = Some (G, k, l) -> pure_ctx G = false -> full_contraction cell D = Some (G, k, l).
 Proof. intros c p. unfold full_contraction. rewrite c. cbn [option_map]. unfold arranged. now rewrite p, orb_true_r. Qed.
 End Full.

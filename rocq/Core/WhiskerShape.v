@@ -247,7 +247,7 @@ Proof. induction l as [|x l IH]; intros s; [reflexivity|]. cbn. now rewrite IH. 
 
 (* A coherence over a context without cells of type ≡ is a former at its index, with
    the context and type as given: nothing is contracted *)
-Lemma coh_shape (D : Ctx K) A s : (forall c, Contract.to_go all D (ids (len D)) c = false) ->
+Lemma coh_shape (D : Ctx K) A s : (forall c, Contract.to_go D (ids (len D)) c = false) ->
   exists G0 k keep, coh_ m_rule D A s = former (m_rule plain_name) (d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty (subst_ty A k) (d_sub keep d_nil))))) s.
 Proof.
   intros h. assert (r : forall fuel, reduce (refl_ m_rule) all fuel D (ids (len D)) = Some (ids (len D))).
@@ -256,7 +256,7 @@ Proof.
   destruct ec as [c ec]. unfold coh_, coherence. rewrite ec. cbn [option_map]. destruct (arranged c) as [[G0 k] keep]. unfold index. eauto.
 Qed.
 
-Lemma coh_exact (D : Ctx K) A s : (forall c, Contract.to_go all D (ids (len D)) c = false) -> pure_ctx D = false ->
+Lemma coh_exact (D : Ctx K) A s : (forall c, Contract.to_go D (ids (len D)) c = false) -> pure_ctx D = false ->
   coh_ m_rule D A s = former (m_rule plain_name) (d_ctx D [] (d_ty A (d_ctx D [] (d_ty (subst_ty A (ids (len D))) (d_sub (ids (len D)) d_nil))))) s.
 Proof.
   intros h p. unfold coh_, coherence. rewrite contract_nothing by (intros c _; apply h). cbn [option_map]. unfold arranged. rewrite p, orb_true_r. reflexivity.
@@ -916,7 +916,7 @@ Proof.
   unfold Lq. change (2 + q) with (S (S q)). cbn [seq map]. replace (S (Z + 1)) with (Z + 2) by lia. replace (S (Z + 2)) with (Z + 3) by lia.
   destruct (Generic.sorted_reading _ _) as [[Th A''] xs]. destruct (globular_accept Th A''); reflexivity.
 Qed.
-Lemma togo_pat : (forall B, In B cl -> match B with eqv _ _ _ => False | _ => True end) -> forall c, Contract.to_go all G (ids (len G)) c = false.
+Lemma togo_pat : (forall B, In B cl -> match B with eqv _ _ _ => False | _ => True end) -> forall c, Contract.to_go G (ids (len G)) c = false.
 Proof.
   intros h c. unfold Contract.to_go. replace (match lookup G c with Some (eqv _ _ _) => true | _ => false end) with false; [now rewrite !andb_false_r|].
   rewrite lookup_cx. destruct (nth_error pbase c) as [B|] eqn:e; [|reflexivity]. apply nth_error_In in e. unfold pbase in e.
@@ -1274,7 +1274,7 @@ Proof.
   rewrite (proj1 (subst_ids _)). rewrite (map_ext _ (entry (Thk k))) by (intros x; apply (proj1 (subst_ids _))).
   rewrite <- (len_Thk k), Variables.context_entries. reflexivity.
 Qed.
-Lemma togo_Thk k c : Contract.to_go all (Thk k) (ids (len (Thk k))) c = false.
+Lemma togo_Thk k c : Contract.to_go (Thk k) (ids (len (Thk k))) c = false.
 Proof.
   unfold Contract.to_go. replace (match lookup (Thk k) c with Some (eqv _ _ _) => true | _ => false end) with false; [now rewrite !andb_false_r|].
   unfold Thk. change (fold_left (@extend K) ?l empty) with (CarrierData.cxs l). rewrite CarrierDataRows.lookup_cxs.
@@ -1283,7 +1283,7 @@ Proof.
   destruct e as [<-|[<-|[<-|[<-|e]]]]; try reflexivity. unfold Tck in e. apply in_app_iff in e. destruct e as [e|[<-|[]]]; [|symmetry; apply nb].
   apply in_flat_map in e. destruct e as (j & _ & [<-|[<-|[]]]); symmetry; apply nb.
 Qed.
-Lemma coh_paste (D : Ctx K) A s : (forall c, Contract.to_go all D (ids (len D)) c = false) -> Side.is_pasting D = true ->
+Lemma coh_paste (D : Ctx K) A s : (forall c, Contract.to_go D (ids (len D)) c = false) -> Side.is_pasting D = true ->
   coh_ m_rule D A s = former (m_rule plain_name) (d_ctx D [] (d_ty A (d_ctx D [] (d_ty (subst_ty A (ids (len D))) (d_sub (ids (len D)) d_nil))))) s.
 Proof.
   intros h p. unfold coh_, coherence. rewrite contract_nothing by (intros c _; apply h). cbn [option_map]. unfold arranged. rewrite p. reflexivity.

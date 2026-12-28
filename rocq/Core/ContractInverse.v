@@ -16,13 +16,13 @@ Context {K : Type} (cell : coh_name -> K).
 (* A context without ≡ has nothing to contract. *)
 Lemma pure_lookup (G : Ctx K) i A : pure_ctx G = true -> lookup G i = Some A -> pure_ty A = true.
 Proof. induction G as [|G IH B]; [discriminate|]. cbn [pure_ctx lookup]. intros h. apply andb_true_iff in h as [a b]. destruct (Nat.eqb _ _); [intros [= <-]; exact b|auto]. Qed.
-Lemma contraction_pure chosen (G : Ctx K) : pure_ctx G = true -> contraction cell chosen G = Some (G, ids (len G), ids (len G)).
+Lemma contraction_pure (G : Ctx K) : pure_ctx G = true -> contraction cell G = Some (G, ids (len G), ids (len G)).
 Proof.
-  intros pure. apply contract_nothing. intros c lc. destruct (to_go chosen G _ c) eqn:g; [|reflexivity]. apply to_go_ok in g as (_ & _ & B & a & b & e). now apply pure_lookup in e.
+  intros pure. apply contract_nothing. intros c lc. destruct (to_go G _ c) eqn:g; [|reflexivity]. apply to_go_ok in g as (_ & B & a & b & e). now apply pure_lookup in e.
 Qed.
-Lemma pure_fits (P : Ctx K) (B : Ty K) k : pure_ctx P = true -> pure_ty B = true -> motive_labels_fit P B (var k) all.
+Lemma pure_fits (P : Ctx K) (B : Ty K) k : pure_ctx P = true -> pure_ty B = true -> no_cells P B.
 Proof.
-  intros p b. split; [|split; [now destruct B|now split]]. intros c _. destruct (lookup P c) as [A|] eqn:e; [|reflexivity]. apply pure_lookup in e; [|exact p]. now destruct A.
+  intros p b. split; [|now destruct B]. intros c _. destruct (lookup P c) as [A|] eqn:e; [|reflexivity]. apply pure_lookup in e; [|exact p]. now destruct A.
 Qed.
 End Contraction.
 
@@ -62,7 +62,7 @@ Theorem clean_ok D A G s : is_pasting D = true -> pure_ctx D = true -> pdeep_ty 
   ok_ctx D -> ok_ty D A -> ok_sub G s D -> ok_tm G (coh_ cell D A s) (subst_ty A s).
 Proof.
   intros ps pc deep sd wD dA args. pose proof (proj1 (pdeep_mixed cell same) A deep) as m.
-  pose proof (contraction_pure cell all D pc) as c. rewrite (coh_pasting cell _ _ _ _ _ _ c ps), (proj1 (subst_ids (len D))).
+  pose proof (contraction_pure cell D pc) as c. rewrite (coh_pasting cell _ _ _ _ _ _ c ps), (proj1 (subst_ids (len D))).
   pose proof (plain_row cell same name_refl globular_accept _ A _ _ _ (full_pasting cell _ _ _ _ c ps)) as row. rewrite (proj1 (subst_ids (len D))) in row.
   rewrite globular_spec in row. rewrite (pure_mixed_ctx D pc), pc, ps, sd, m in row.
   eapply (by_row T).
@@ -112,7 +112,7 @@ Proof.
 Qed.
 
 Definition arrow_ix : Data K := index D B (disk A) (arr H (var n) (var n)) (ids (len (disk A))).
-Lemma arrow_contracted : contraction cell all D = Some (disk A, start cell (disk A) H (var n), ids (len (disk A))).
+Lemma arrow_contracted : contraction cell D = Some (disk A, start cell (disk A) H (var n), ids (len (disk A))).
 Proof.
   apply contraction_motive; [exact (ctx_scope K T _ wdisk)|exact (ty_scope K T _ _ ddisk)|exact (tm_scope K T _ _ _ dtop)|..].
   - exact (tm_scope K T _ _ _ (refl_typed cell T _ _ _ good_generic lowH wdisk ddisk dtop)).

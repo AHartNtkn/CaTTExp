@@ -150,15 +150,15 @@ Lemma down_start : down k (ids N).
 Proof.
   constructor; [apply ids_len|intros; apply ids_lookup|intros; rewrite tower_len in *; lia| |intros; now rewrite ids_lookup]. intros i lt. rewrite ids_lookup. cbn [tm_in]. rewrite tower_len in lt. now apply Nat.ltb_lt.
 Qed.
-Lemma down_next j s : j < k -> down (S j) s -> next all D s = Some (S (at_ j)).
+Lemma down_next j s : j < k -> down (S j) s -> next D s = Some (S (at_ j)).
 Proof.
-  intros lt d. pose proof (next_ok all D s) as h. destruct (tower_y j lt) as [_ e2]. assert (here : to_go all D s (S (at_ j)) = true) by (apply to_go_ok; split; [reflexivity|]; split; [apply (down_left _ _ d); lia|]; now exists (shape m j), (var ((m + j) + (m + j))), (var (at_ j))).
-  assert (lN : S (at_ j) < N) by (rewrite tower_len; lia). destruct (next all D s) as [c|]; [|now rewrite h in here]. destruct h as [lc [gc top]]. f_equal. pose proof gc as gc'. apply to_go_ok in gc as (_ & kc & eq_).
+  intros lt d. pose proof (next_ok D s) as h. destruct (tower_y j lt) as [_ e2]. assert (here : to_go D s (S (at_ j)) = true) by (apply to_go_ok; split; [apply (down_left _ _ d); lia|]; now exists (shape m j), (var ((m + j) + (m + j))), (var (at_ j))).
+  assert (lN : S (at_ j) < N) by (rewrite tower_len; lia). destruct (next D s) as [c|]; [|now rewrite h in here]. destruct h as [lc [gc top]]. f_equal. pose proof gc as gc'. apply to_go_ok in gc as (kc & eq_).
   assert (lj : c < at_ (S j)) by (destruct (Nat.lt_ge_cases c (at_ (S j))) as [|ge]; [assumption|]; pose proof (down_gone _ _ d c ge lc) as no; apply is_left_ok in kc; congruence).
   specialize (top _ lN here). unfold level in top. rewrite e2, shape_dim in top. destruct eq_ as (B & a & b & ec). rewrite ec in top. rewrite (lookup_tower (S j)) in ec by (assumption || lia).
   destruct (tower_cells _ _ _ ec) as [u v]; [now exists B, a, b|]. specialize (v ltac:(lia)). rewrite tower_len in v. lia.
 Qed.
-Lemma down_take j s : j < k -> down (S j) s -> exists s', take r all D s (S (at_ j)) = Some s' /\ down j s'.
+Lemma down_take j s : j < k -> down (S j) s -> exists s', take r D s (S (at_ j)) = Some s' /\ down j s'.
 Proof.
   intros lt d. destruct (r_steady ltac:(lia)) as [r_subst r_solid]. destruct (tower_y j lt) as [_ e2]. assert (lN : S (at_ j) < N) by (rewrite tower_len; lia). set (y := at_ j) in *. set (u := var (K := K) ((m + j) + (m + j))).
   assert (low : forall A, ty_in (at_ (S j)) A = true -> subst_ty A s = A) by (intros A inA; apply (proj1 fixes); intros i hi; apply (down_left _ _ d); pose proof (proj1 (proj1 vars_below _ _) inA) as f; rewrite Forall_forall in f; now apply f).
@@ -166,8 +166,8 @@ Proof.
   { apply (proj1 fixes). intros i hi. rewrite lookup_set by lia. pose proof (proj1 (proj1 vars_below _ _) (shape_in m j _ (le_n _))) as f. rewrite Forall_forall in f. specialize (f i hi). destruct (Nat.eqb_spec i y); [lia|reflexivity]. }
   set (st := step r N y (S y) (shape m j) u).
   assert (sa : forall i, i < N -> sub_lookup st i = if Nat.eqb i (S y) then r (shape m j) u else if Nat.eqb i y then u else var i) by (intros i hi; unfold st, step; rewrite put_at by exact hi; now rewrite one).
-  assert (t : take r all D s (S y) = Some (compose s st)).
-  { unfold take, entry. rewrite e2, low by (apply shape_in; lia). cbn [shape gone_end all Bool.eqb]. replace (Nat.ltb ((m + j) + (m + j)) (S ((m + j) + (m + j)))) with true by (symmetry; apply Nat.ltb_lt; lia). cbn [tm_vars is_in existsb].
+  assert (t : take r D s (S y) = Some (compose s st)).
+  { unfold take, entry. rewrite e2, low by (apply shape_in; lia). cbn [shape gone_end]. replace (Nat.ltb ((m + j) + (m + j)) (S ((m + j) + (m + j)))) with true by (symmetry; apply Nat.ltb_lt; lia). cbn [tm_vars is_in existsb].
     replace (Nat.eqb (S ((m + j) + (m + j))) ((m + j) + (m + j))) with false by (symmetry; apply Nat.eqb_neq; lia). cbn [orb].
     assert (no : is_in (S y) (ty_vars (shape (K := K) m (S j))) = false) by (apply (proj1 vars_in); apply shape_in; unfold y; lia). cbn [shape] in no. rewrite no. reflexivity. }
   assert (leN : at_ (S j) <= N) by (rewrite tower_len; lia).
@@ -190,16 +190,16 @@ Proof.
     destruct (Nat.eqb_spec z (S y)) as [->|]; [|destruct (Nat.eqb_spec z y) as [->|]; [unfold u; cbn [subst_tm]; unfold y; now rewrite k1, k3|reflexivity]].
     unfold y at 1. rewrite k2, cell_step, r_subst by (apply low_lists, last_low, shape_last). unfold u. cbn [subst_tm]. rewrite k3. f_equal. rewrite <- kappa_shape. apply (proj1 agree). intros x hx. apply kappa_low; [lia|]. pose proof (proj1 (proj1 vars_below _ _) (shape_in m j _ (le_n _))) as f'. rewrite Forall_forall in f'. specialize (f' x hx). lia.
 Qed.
-Lemma down_all j : j <= k -> forall fuel s, j <= fuel -> down j s -> exists s', reduce r all fuel D s = Some s' /\ down 0 s'.
+Lemma down_all j : j <= k -> forall fuel s, j <= fuel -> down j s -> exists s', reduce r fuel D s = Some s' /\ down 0 s'.
 Proof.
   induction j as [|j IH]; intros le fuel s f d.
-  - exists s. split; [|exact d]. apply reduce_done, next_none. intros c lc. destruct (to_go all D s c) eqn:g; [|reflexivity]. exfalso. apply to_go_ok in g as (_ & kc & eq_).
+  - exists s. split; [|exact d]. apply reduce_done, next_none. intros c lc. destruct (to_go D s c) eqn:g; [|reflexivity]. exfalso. apply to_go_ok in g as (kc & eq_).
     assert (l0 : c < at_ 0) by (destruct (Nat.lt_ge_cases c (at_ 0)) as [|ge]; [assumption|]; pose proof (down_gone _ _ d c ge lc) as no; apply is_left_ok in kc; congruence). destruct eq_ as (B & a & b & ec). rewrite (lookup_tower 0) in ec by (lia || assumption).
     destruct (tower_cells _ _ _ ec) as [u v]; [now exists B, a, b|]. pose proof (tower_pure m) as pure. revert ec pure. clear. generalize (tower_ctx m 0) as G. induction G as [|G IH C]; [discriminate|]. cbn [lookup pure_ctx]. intros at_ p. apply andb_true_iff in p as [p q].
     destruct (Nat.eqb c (len G)); [injection at_ as ->; discriminate|now apply IH].
   - destruct fuel as [|fuel]; [lia|]. cbn [reduce]. rewrite (down_next j s) by (assumption || lia). destruct (down_take j s) as [s1 [t d1]]; [lia|exact d|]. rewrite t. apply IH; [lia|lia|exact d1].
 Qed.
-Theorem contract_tower : contract r all D = Some (tower_ctx m 0, kap, ids (S (m + m))).
+Theorem contract_tower : contract r D = Some (tower_ctx m 0, kap, ids (S (m + m))).
 Proof.
   destruct (down_all k (le_n _) N (ids N)) as [s [e d]]; [rewrite tower_len; lia|exact down_start|]. destruct d as [dl dleft dgone din dk]. rewrite Nat.add_0_r in *.
   assert (small : S (m + m) <= N) by (rewrite tower_len; lia).
@@ -209,7 +209,7 @@ Proof.
   assert (xs : filter (is_left s) (seq 0 N) = seq 0 (S (m + m))).
   { replace N with (S (m + m) + (N - S (m + m))) by lia. rewrite seq_app, filter_app. rewrite (filter_ext_in _ (fun _ => true)), filter_true; [|intros x hx; apply in_seq in hx; apply is_left_ok, dleft; lia].
     rewrite (filter_ext_in _ (fun _ => false)), filter_false; [apply app_nil_r|]. intros x hx. apply in_seq in hx. apply dgone; lia. }
-  rewrite (contract_result r all D s _ e xs). cbn zeta. set (new := arguments (map _ (seq 0 N))).
+  rewrite (contract_result r D s _ e xs). cbn zeta. set (new := arguments (map _ (seq 0 N))).
   assert (nx : forall i, i < S (m + m) -> sub_lookup new i = var i) by (intros i hi; unfold new; rewrite lookup_list by lia; now rewrite index_seq).
   assert (ek : compose s new = kap).
   { rewrite sk. apply (proj2 (proj2 fixes)). intros i hi. apply nx. pose proof (proj1 (proj2 (proj2 vars_below) _ _) (proj2 (proj2 (tower_scope k)))) as f. rewrite Forall_forall in f. now apply f. }
@@ -227,7 +227,7 @@ Local Notation refl_at := (refl_at cell).
 Local Notation refl_ := (refl_ cell).
 Local Notation v m k := (var (K := K) ((m + k) + (m + k))).
 Lemma coherence_in (r : Ty K -> Tm K -> Tm K) D A s n : sub_in n s = true -> tm_in n (coherence cell r D A s) = true.
-Proof. intros inside. unfold coherence. now destruct (option_map arranged (contract r all D)) as [[[? ?] ?]|]. Qed.
+Proof. intros inside. unfold coherence. now destruct (option_map arranged (contract r D)) as [[[? ?] ?]|]. Qed.
 Lemma refl_at_in f n B u : 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (refl_at f B u) = true.
 Proof. intros pos b t. destruct f as [|f]; [now apply Nat.ltb_lt|]. cbn [Contract.refl_at]. apply coherence_in. cbn [sub_in]. now rewrite b, t. Qed.
 Lemma refl_in n B u : 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (refl_ B u) = true.

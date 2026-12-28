@@ -80,21 +80,19 @@ Definition entry (D : Ctx K) x := match lookup D x with Some A => A | None => st
 Definition index (D : Ctx K) (A : Ty K) (G0 : Ctx K) (A0 : Ty K) (keep : Sub K) : Data K :=
   d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))).
 Section Steps.
-(* refl_u at the type B, for the cells that are contracted, and the cells to
-   contract. While contracting, variables keep their levels in Δ, and a
+(* refl_u at the type B, for the cells that are contracted. While contracting, variables keep their levels in Δ, and a
    substitution s from Δ to its own variables is κ so far. A variable is left
    when s sends it to itself. *)
-Context (refl_ : Ty K -> Tm K -> Tm K) (chosen : nat -> bool).
+Context (refl_ : Ty K -> Tm K -> Tm K).
 Definition is_left (s : Sub K) x : bool := match sub_lookup s x with var y => Nat.eqb y x | _ => false end.
-Definition to_go (D : Ctx K) (s : Sub K) c : bool := chosen c && (is_left s c && match lookup D c with Some (eqv _ _ _) => true | _ => false end).
+Definition to_go (D : Ctx K) (s : Sub K) c : bool := is_left s c && match lookup D c with Some (eqv _ _ _) => true | _ => false end.
 (* The first of the cells of the highest dimension *)
 Fixpoint highest (D : Ctx K) (cs : list nat) : option nat := match cs with [] => None
   | c :: cs => match highest D cs with Some d => if Nat.ltb (level D c) (level D d) then Some d else Some c | None => Some c end end.
 Definition next (D : Ctx K) (s : Sub K) : option nat := highest D (filter (to_go D s) (seq 0 (len D))).
-(* The end y that goes, and the other one. Of two variables it is the later one,
-   but not a cell that is still to be contracted, if the other is none. *)
+(* The end y that goes, and the other one. Of two variables it is the later one. *)
 Definition gone_end (a b : Tm K) : option (nat * Tm K) := match a, b with
-  | var x, var y => if (if Bool.eqb (chosen x) (chosen y) then Nat.ltb x y else chosen x) then Some (y, a) else Some (x, b)
+  | var x, var y => if Nat.ltb x y then Some (y, a) else Some (x, b)
   | _, var y => Some (y, a) | var x, _ => Some (x, b) | _, _ => None end.
 (* The step y := u, c := refl_u *)
 Definition step (n y c : nat) (B : Ty K) (u : Tm K) : Sub K := put n y c u (refl_ (subst_ty B (set_var n y u)) u).
@@ -112,7 +110,6 @@ Definition contract (D : Ctx K) : option (Ctx K * Sub K * Sub K) := do s <- redu
   let xs := left_over D s in let k := compose s (arguments (map (fun i => var (index_in i xs)) (seq 0 (len D)))) in
   Some (context (map (fun x => subst_ty (entry D x) k) xs), k, arguments (map var xs)).
 End Steps.
-Definition all (c : nat) : bool := true.
 (* Γ₀ in its order: that of Δ, unless what is left is a pasting context in another
    order, which PasteOrder.v computes. Then it is that one. So Δ determines the order.
    [reordering] renames the variables that are left, from their order in Δ (l) to that in Γ₀ (keep). *)
@@ -121,7 +118,7 @@ Definition arranged (c : Ctx K * Sub K * Sub K) : Ctx K * Sub K * Sub K := let '
   let keep := arguments (map (sub_lookup l) (PasteOrder.canonical no_name (plain_ctx G))) in let new := reordering l keep in
   let entry y := match lookup G (index_in y (sub_vars l)) with Some T => subst_ty T new | None => star end in
   (context (map entry (sub_vars keep)), compose k new, keep).
-Definition coherence (refl_ : Ty K -> Tm K -> Tm K) (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := match option_map arranged (contract refl_ all D) with
+Definition coherence (refl_ : Ty K -> Tm K -> Tm K) (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := match option_map arranged (contract refl_ D) with
   | Some (G0, k, keep) => former (cell plain_name) (index D A G0 (subst_ty A k) keep) s | None => coh empty star s end.
 (* refl_u is the coherence u ≡ u over the generic cell of the shape of B. The
    contraction of that context needs refl one dimension down. *)
@@ -131,7 +128,7 @@ Fixpoint refl_at (n : nat) (B : Ty K) (u : Tm K) : Tm K := match n with 0 => var
 Definition refl_ (B : Ty K) (u : Tm K) : Tm K := refl_at (S (dim B)) B u.
 Definition contraction := contract refl_.
 (* The contraction of the rule (coh): every cell goes, and Γ₀ is in its order *)
-Definition full_contraction (D : Ctx K) := option_map arranged (contraction all D).
+Definition full_contraction (D : Ctx K) := option_map arranged (contraction D).
 Definition coh_ := coherence refl_.
 (* |c| : a → b for c : a ≡_B b *)
 Definition arrow_of (B : Ty K) (a b c : Tm K) : Tm K := let G := generic B in let n := len (poles B) in

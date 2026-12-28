@@ -37,7 +37,7 @@ Definition Wh : Ctx K := extend (extend (extend (extend (stars 4) (hom [0; 1] 2)
 Definition order_swapped := [1; 0; 2; 3; 4; 5; 6; 7].
 Definition wh_ty : Ty K := arr (hom [0; 1] 3) (cs (extend (extend (stars 4) (hom [0; 1] 2)) (hom [2] 3)) (hom [0; 1] 3) [var 0; var 1; var 2; var 3; var 4; var 7])
                                          (cs (extend (extend (stars 4) (hom [0; 1] 2)) (hom [2] 3)) (hom [0; 1] 3) [var 0; var 1; var 2; var 3; var 5; var 7]).
-Definition listed_as order (D : Ctx K) (A : Ty K) : Tm K := match contraction rl Contract.all D with
+Definition listed_as order (D : Ctx K) (A : Ty K) : Tm K := match contraction rl D with
   | Some (_, k, l) => let keep := sl (map var order) in former (rl plain_name) (index D A (laid_out D k l keep order) (subst_ty A (compose k (reordering l keep))) keep) (ids (len D))
   | None => var 0 end.
 Example same_order : eqb_tm _ (same_name _ bare_kernel) (c_ Wh wh_ty) (listed_as (seq 0 8) Wh wh_ty) = true. Proof. vm_compute. reflexivity. Qed.

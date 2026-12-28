@@ -29,9 +29,9 @@ Proof.
 Qed.
 Lemma sphere_eqv (B : Ty K) t u : let P := @poles K B in let G := generic B in poles (eqv B t u) = extend (extend P G) G /\ generic (eqv B t u) = eqv G (var (len P)) (var (S (len P))) /\ boundary (eqv B t u) = sub_extend (sub_extend (boundary B) t) u.
 Proof. unfold poles, generic, boundary. cbn [sphere_at]. now destruct (sphere B) as [[P G] s]. Qed.
-Lemma coherence_form r D A s : (exists G k l, option_map arranged (contract r all D) = Some (G, k, l) /\ coherence cell r D A s = former (cell plain_name) (index D A G (subst_ty A k) l) s) \/
+Lemma coherence_form r D A s : (exists G k l, option_map arranged (contract r D) = Some (G, k, l) /\ coherence cell r D A s = former (cell plain_name) (index D A G (subst_ty A k) l) s) \/
   coherence cell r D A s = coh empty star s.
-Proof. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; [left; now exists G, k, l|now right]. Qed.
+Proof. unfold coherence. destruct (option_map arranged (contract r D)) as [[[G k] l]|]; [left; now exists G, k, l|now right]. Qed.
 Lemma boundary_vars (B : Ty K) : incl (sub_vars (boundary B)) (ty_vars B). Proof. apply boundary_vars_at. Qed.
 Lemma refl_vars (B : Ty K) u : incl (tm_vars (refl_ B u)) (ty_vars B ++ tm_vars u).
 Proof.
@@ -102,10 +102,10 @@ Proof.
 Qed.
 
 
-(* The computation is an elimination of chosen cells, and stops when none is left. *)
-Lemma take_step chosen s hs c s' : eliminates s hs -> is_left s c = true -> take refl_ chosen D s c = Some s' -> eliminates s' (c :: hs).
+(* The computation is an elimination, and stops when none is left. *)
+Lemma take_step s hs c s' : eliminates s hs -> is_left s c = true -> take refl_ D s c = Some s' -> eliminates s' (c :: hs).
 Proof.
-  intros e k t. apply is_left_ok in k. unfold take in t. destruct (subst_ty (entry D c) s) as [|B a b|B a b] eqn:h; try discriminate. destruct (gone_end chosen a b) as [[y u]|] eqn:g; [|discriminate].
+  intros e k t. apply is_left_ok in k. unfold take in t. destruct (subst_ty (entry D c) s) as [|B a b|B a b] eqn:h; try discriminate. destruct (gone_end a b) as [[y u]|] eqn:g; [|discriminate].
   destruct (_ || _) eqn:o; [discriminate|]. apply orb_false_iff in o as [o1 o2]. injection t as <-.
   unfold entry in h. destruct (lookup D c) as [[|B0 a0 b0|B0 a0 b0]|] eqn:at_; try discriminate. cbn [subst_ty] in h. injection h as <- <- <-.
   assert (no : forall z l, is_in z l = false -> ~ In z l) by (intros z l f i; apply is_in_ok in i; congruence).
@@ -116,16 +116,15 @@ Proof.
   - apply (steps s hs c B0 a0 b0 a0 b0 y); auto; [now left|]. intros ->. apply o2. rewrite e1. right. left. now left.
   - apply (steps s hs c B0 a0 b0 b0 a0 y); auto; [now right|]. intros ->. apply o2. rewrite e1. right. right. now left.
 Qed.
-Lemma reduce_steps chosen fuel : forall s hs s', eliminates s hs -> reduce refl_ chosen fuel D s = Some s' ->
-  exists hs', eliminates s' hs' /\ next chosen D s' = None /\ (forall c, In c hs -> In c hs') /\ forall c, In c hs' -> In c hs \/ chosen c = true.
+Lemma reduce_steps fuel : forall s hs s', eliminates s hs -> reduce refl_ fuel D s = Some s' ->
+  exists hs', eliminates s' hs' /\ next D s' = None /\ forall c, In c hs -> In c hs'.
 Proof.
-  induction fuel as [|fuel IH]; intros s hs s' e; cbn [reduce]; pose proof (next_ok chosen D s) as nx; destruct (next chosen D s) as [c|] eqn:nx'; try discriminate; try (intros [= <-]; exists hs; auto; fail).
-  destruct (take _ _ _ _ _) as [s1|] eqn:t; [|discriminate]. intros h. destruct nx as [_ [g _]]. apply to_go_ok in g as [ch [k _]].
-  destruct (IH s1 (c :: hs) s' ltac:(eapply take_step; eauto; now apply is_left_ok) h) as (hs' & e' & no & up & ok). exists hs'. split; [exact e'|]. split; [exact no|]. split; [intros d hd; apply up; now right|].
-  intros d hd. destruct (ok d hd) as [[<-|i]|i]; auto.
+  induction fuel as [|fuel IH]; intros s hs s' e; cbn [reduce]; pose proof (next_ok D s) as nx; destruct (next D s) as [c|] eqn:nx'; try discriminate; try (intros [= <-]; exists hs; auto; fail).
+  destruct (take _ _ _ _ _) as [s1|] eqn:t; [|discriminate]. intros h. destruct nx as [_ [g _]]. apply to_go_ok in g as [k _].
+  destruct (IH s1 (c :: hs) s' ltac:(eapply take_step; eauto; now apply is_left_ok) h) as (hs' & e' & no & up). exists hs'. split; [exact e'|]. split; [exact no|]. intros d hd; apply up; now right.
 Qed.
 (* What is left is listed, and κ uses only that. *)
-Lemma contraction_scope chosen G k l : contraction cell chosen D = Some (G, k, l) -> sub_len k = n /\ sub_in (sub_len l) k = true.
+Lemma contraction_scope G k l : contraction cell D = Some (G, k, l) -> sub_len k = n /\ sub_in (sub_len l) k = true.
 Proof.
   intros h. destruct (contract_names _ _ _ _ _ _ h) as (s & xs & r & -> & nd & left_ & -> & _). destruct (reduce_steps _ _ _ _ _ starts r) as (hs & e & _). destruct (elim_scope s hs e) as [L [v _]].
   rewrite compose_len, arguments_length, length_map. split; [exact L|]. apply sub_in_all. intros i x li hx. rewrite compose_len, L in li. rewrite compose_at in hx by lia. apply vars_here in hx as [j [h1 h2]].

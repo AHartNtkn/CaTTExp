@@ -123,7 +123,7 @@ So "h preserves El" is El_σ ≡ h_X ; El_τ, an equivalence over σ_X. Lift dat
 
 *The induction of §2 goes on.* The telescope M(Δ) now has no variable for some entries of Δ. The proof used of M(Δ_{<e}) only that it is a telescope with the point (σ, 1_σ), and that σ and τ are structures of all of Δ_{<e}. Both hold. S(h) for a source S that mentions the lift data, such as a pullback along α, is (nat) over the part up to and with El, at (S(σ) ▸ S(τ)). Nothing asks for a component at α.
 
-*Why El may not be cut.* Over a part of El the lift data would look like ordinary entries, with components. A morphism of the whole signature does not give them, so S(h) could not be written. This is what goes wrong in `rocq/Design/OverSort.v` (S151).
+*Why El may not be cut.* Over a part of El the lift data would look like ordinary entries, with components. A morphism of the whole signature does not give them, so S(h) could not be written. This is what goes wrong in `rocq/Design/OverSort.v` (S151 (i)).
 
 ### 4.3 Values that are not covariant (F2)
 

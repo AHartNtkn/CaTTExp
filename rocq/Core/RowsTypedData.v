@@ -8,7 +8,8 @@
    compute the component types from E while the induction has them from E₀ ([ent_cell_d], by [comp_ty_prefix]).
 
    As in Core/RowsTyped.v what is left to check at a use is that E is well formed, the premises of the frame, and that the
-   displayed type C is a type. Kernel: [kernel_data_typed]. Examples: Core/RowsTypedExamples.v. *)
+   displayed type C is a type. Kernel: [kernel_data_typed]. By [all_rows], this
+   theorem and those of Core/RowsTyped.v take in every row that the kernel has for a structure. Examples: Core/RowsTypedExamples.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax GraySupport PastingCheck.
 From CaTTExp Require Core.StructuresNatural Core.BrepNatural Core.Desc Core.LastEntries.
@@ -259,5 +260,33 @@ Proof.
   apply (data_rows_typed structure Kernel.rule mm T (kernel_sides eq_name eq_sound) (kernel_plain eq_name eq_sound) (fun b ix r h => h) q E0 D wE sg (kernel_act eq_name eq_sound eq_refl_ q E0 w0 nl sg) ok) with (k := k) (i := i) (rest := rest); auto.
   intros j l e. discriminate (data_entry eq_name eq_sound true q E0 D j star ok l e).
 Qed.
+(* Every row that the kernel has for a structure is in [kernel_data_typed] here or in one of the three theorems of Core/RowsTyped.v.
+   So only what [no_lists] refuses is left out *)
+Definition covered k (first : bool) i (ix : Data H) : Prop :=
+  (exists E, ix = d_ctx E [] d_nil /\ (k = s_form \/ k = s_gen \/ k = s_lift \/ k = s_lift_cell)) \/
+  (exists E rest, ix = d_ctx E [] rest /\ (k = s_unit \/ k = s_unit_beta) /\ i = 0) \/
+  (exists E rest, ix = d_ctx E [] rest /\ (k = s_nat \/ k = s_nat_beta) /\ i = 0 /\ first = true).
+Lemma all_plain k first q i ix r : st_rows structure Kernel.rule same mm (mk_st k first q i) ix = Some r -> covered k first i ix.
+Proof.
+  intros h. unfold st_rows in h. cbn [s_kind s_first s_q s_i] in h. cbv zeta in h. unfold covered.
+  destruct k; try (unfold structure_sig in h; destruct ix as [|E [|? ?] [| | | |]| | |]; try discriminate h; left; exists E; split; [reflexivity|auto]).
+  all: destruct ix as [|E [|? ?] rest| | |]; try discriminate h; right.
+  1,4: left; exists E, rest; split; [reflexivity|split; [auto|]]; unfold structure_sig in h; destruct i; [reflexivity|exfalso]; cbn [Nat.eqb] in h; repeat (match type of h with context [match ?x with _ => _ end] => destruct x end; try discriminate h).
+  all: right; exists E, rest; destruct (framed q E rest) as [[[[G g] p] C]|]; try discriminate h;
+    destruct (any_signature structure same mm q E && _) eqn:b in h; try discriminate h; rewrite !andb_true_iff in b; destruct b as (_ & _ & e & f); apply Nat.eqb_eq in e; subst; repeat split; auto.
+Qed.
+Theorem all_rows k first q i ix r : term_rows H T (structure (mk_st k first q i)) ix = Some r ->
+  (exists E0 D rest, ix = d_ctx E0 [] (d_ctx D [] rest) /\ (forall g d, rest <> d_sub g d) /\ first = true /\ k <> s_nat /\ k <> s_nat_beta) \/
+  (st_rows structure Kernel.rule same mm (mk_st k first q i) ix = Some r /\ covered k first i ix).
+Proof.
+  intros h. change (grpd_rows structure Kernel.rule same mm (mk_st k first q i) ix = Some r) in h. destruct (shows_data ix) eqn:s.
+  - left. destruct ix as [|E0 [|? ?] [|D [|? ?] rest| | |]| | |]; try discriminate s. exists E0, D, rest. split; [reflexivity|].
+    assert (nd : forall g d, rest <> d_sub g d) by (intros g d ->; discriminate s). split; [exact nd|].
+    unfold grpd_rows in h. cbn [s_kind s_first s_q s_i] in h. destruct first.
+    + split; [reflexivity|]. destruct rest; try (destruct (nd _ _ eq_refl)); destruct (data_ok _ _ _ _ _ _ _ _); try discriminate h; cbv zeta in h; split; intros ->; discriminate h.
+    + rewrite no_last_data in h. destruct rest; try discriminate h. destruct (nd _ _ eq_refl).
+  - right. rewrite grpd_plain in h by exact s. split; [exact h|]. exact (all_plain _ _ _ _ _ _ h).
+Qed.
 End KernelData.
 Print Assumptions kernel_data_typed.
+Print Assumptions all_rows.

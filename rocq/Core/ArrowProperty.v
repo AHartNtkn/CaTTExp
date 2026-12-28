@@ -55,7 +55,7 @@ Proof.
   destruct image_facts as [[[[w dQ] vp] dM] hH]. pose proof (arrow_subst_any cell W x y c s ltac:(lists_tac)) as ea. pose proof (refl_subst cell (arr W x y) (arrow_of cell W x y c) s ltac:(lists_tac)) as er. cbn [subst_ty] in er. rewrite ea in er.
   assert (e1 : image_ctx (subst_ty W s) = F) by (unfold image_ctx; now rewrite generic_subst, poles_subst by lists_tac). assert (e2 : image_ty (subst_ty W s) = image_ty W) by (unfold image_ty; now rewrite generic_subst, poles_subst by lists_tac).
   unfold arrow_cell. rewrite e1, e2. rewrite generic_subst, poles_subst, boundary_subst by lists_tac. unfold J, ind, via.
-  rewrite (contracted cell T F Q (var (n + 2)) (image_ty W) w dQ vp dM (refl_any cell T rows name_refl F Q dQ lH) (last_low _ lH)). cbn [subst_tm compose]. now rewrite er.
+  rewrite (contracted cell T F Q (var (n + 2)) (image_ty W) w dQ vp dM (refl_typed_at cell T F Q (var (n + 2)) (refl_any cell T rows name_refl F Q dQ lH) (last_low _ lH) dQ vp)). cbn [subst_tm compose]. now rewrite er.
 Qed.
 (* |·| takes refl to refl *)
 Theorem arrow_cell_refl x y c : ok_ctx G -> ok_tm G x W -> ok_tm G y W -> ok_tm G c (eqv W x y) ->
@@ -352,7 +352,7 @@ Qed.
 Lemma turn_subst q y c : fixes G q -> subst_tm (turn y c) q = turn (subst_tm y q) (subst_tm c q).
 Proof.
   intros f. unfold turn, J, ind, via.
-  rewrite (contracted cell T G B x _ wG dB dx turn_ty_ok (refl_any cell T rows name_refl G B dB (all_last B (arrows_below T G B hB dB))) (last_low _ (all_last B (arrows_below T G B hB dB)))). cbn [subst_tm compose]. now rewrite (ids_fixed G q wG f), (fst f _ _ d0).
+  rewrite (contracted cell T G B x _ wG dB dx turn_ty_ok (refl_typed_at cell T G B x (refl_any cell T rows name_refl G B dB (all_last B (arrows_below T G B hB dB))) (last_low _ (all_last B (arrows_below T G B hB dB))) dB dx)). cbn [subst_tm compose]. now rewrite (ids_fixed G q wG f), (fst f _ _ d0).
 Qed.
 Lemma turn_at : { t & ok_tm G t (eqv (eqv U w w) (turn x (refl_ B x)) w0) }.
 Proof.

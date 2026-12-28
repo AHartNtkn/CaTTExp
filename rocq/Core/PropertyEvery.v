@@ -93,7 +93,7 @@ Qed.
 Lemma act_nat s y p : fixes M s -> subst_tm (act M E E' f e y p) s = act M E E' f e (subst_tm y s) (subst_tm p s).
 Proof.
   intros fs. assert (de' : ok_tm M (f e) E') by typ. unfold act, J, ind, via.
-  rewrite (contracted cell T M E e A wM dE de act_motive (refl_any cell T rows name_refl M E dE lE) (last_low _ lE)). cbn [subst_tm compose]. rewrite (ids_fixed T M s wM fs). now push.
+  rewrite (contracted cell T M E e A wM dE de act_motive (refl_typed_at cell T M E e (refl_any cell T rows name_refl M E dE lE) (last_low _ lE) dE de)). cbn [subst_tm compose]. rewrite (ids_fixed T M s wM fs). now push.
 Qed.
 End Act.
 

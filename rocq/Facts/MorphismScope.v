@@ -3,8 +3,8 @@ From CaTTExp.Kernel Require Import Rules Scope.
 From CaTTExp.Facts Require Import NamedScope RuleResultScope RuleScope RuleWidths
   ScopePremises ScopeTraversal SubstitutionJudgment.
 
-(* The local obligations include the checked signature and the exact lengths of
-   the substitutions and preceding components. *)
+(* The local obligations require entry placement, scope of the signature and
+   its computed context, and the exact substitution and component widths. *)
 Definition identity_component_scope :=
   forall n m d es e j σ ones,
     j < mor_size e ->
@@ -128,13 +128,6 @@ Proof.
   eapply one_mor_scope; try eassumption.
   - now destruct P.
   - rewrite <- sg_ctx_length. now apply (subst_ok_length Γ s _ ps).
-Qed.
-
-Lemma morphism_beta_result_scope (component : identity_component_scope) Σ Γ P s C p :
-  term_row_result_scope Σ Γ (conb (eMor P s) C p).
-Proof.
-  apply contraction_beta_result_scope.
-  exact (morphism_point_scope component Σ Γ P s).
 Qed.
 
 Local Lemma signature_generated_scope n P :

@@ -92,3 +92,70 @@ Proof.
   - now apply scoped_args_skipn.
   - now apply recorded_source_scope.
 Qed.
+
+Lemma pull_signature_scope n E S X p t :
+  scoped_tm n E -> scoped_tm n S -> scoped_tm n X -> scoped_tm n p -> scoped_tm n t ->
+  scoped_sg n (pull_sg E S X p t).
+Proof.
+  intros E_scope S_scope X_scope p_scope t_scope.
+  change (scoped_tm n ((gen (pull_sg (var 4) (var 3) (var 2) (var 1) (var 0)) 0)
+    [! [t; p; X; S; E]])).
+  apply (substitute_tm_scope _ 5 n (at_ [t; p; X; S; E])).
+  - intros i bound. apply scoped_args_nth; [repeat split; try assumption|exact bound].
+  - apply pull_template_scope.
+Qed.
+
+Local Lemma explicit_family_part_scope n v s G i :
+  scoped_fam n (Fam v s G) -> length G = fib_size -> i < fib_size ->
+  scoped_tm n (part_of G i).
+Proof.
+  intros parts width inside.
+  assert (7 - i < length G) by (rewrite width; unfold fib_size; lia).
+  pose proof (scoped_args_nth _ _ _ parts H) as scope.
+  unfold part_of, at_ in *. now rewrite (nth_indep G (var (7 - i - length G)) (var 0) H) in scope.
+Qed.
+
+Lemma value_projections_scope n w :
+  scoped_value n w ->
+  Forall (fun F => length (data F) = fib_size) (value_families w) ->
+  scoped_tm n (val_total w) /\ scoped_tm n (val_map w).
+Proof.
+  revert w. fix recurse 1.
+  intros [S t X F|X F|Z P] scope lengths.
+  - destruct scope as (S_scope & t_scope & X_scope & F_scope).
+    assert (base_scope : scoped_tm n (fam_total F) /\ scoped_tm n (fam_map F)).
+    { destruct F as [v s G|w]; [|exact (recurse w F_scope lengths)].
+      pose proof (Forall_inv lengths) as width.
+      change (length G = fib_size) in width.
+      split; apply (explicit_family_part_scope n v s G); try assumption; unfold fib_size; lia. }
+    destruct base_scope as [E_scope p_scope].
+    pose proof (pull_signature_scope n (fam_total F) S X (fam_map F) t
+      E_scope S_scope X_scope p_scope t_scope) as signature.
+    exact (conj signature signature).
+  - destruct scope as [_ F_scope].
+    destruct F as [v s G|w]; [|exact (recurse w F_scope lengths)].
+    pose proof (Forall_inv lengths) as width.
+    change (length G = fib_size) in width.
+    split; apply (explicit_family_part_scope n v s G); try assumption; unfold fib_size; lia.
+  - destruct scope as [_ signature]. exact (conj signature signature).
+Qed.
+
+Lemma recorded_nonstructure_source_scope n self d es σ τ h ones w r result :
+  (forall Z P, w <> structure Z P) ->
+  scoped_sg n (Sg d es) ->
+  length σ = total entry_size es -> scoped_args n σ ->
+  scoped_args n τ ->
+  length h = total mor_size es -> scoped_args n h ->
+  scoped_value (total entry_size es + n) w ->
+  Forall (fun F => length (data F) = fib_size) (value_families w) ->
+  recorded es (val_total w) (Some r) ->
+  source_map self d es σ τ h ones (of_value w (Some r)) = Some result ->
+  scoped_args n (fst result) /\ scoped_tm n (snd result).
+Proof.
+  intros nonstructure signature σ_width σ_scope τ_scope h_width h_scope scope lengths recorded mapped.
+  destruct (value_projections_scope _ _ scope lengths) as [total_scope _].
+  apply (recorded_object_source_scope n self d es σ τ h ones (val_total w) r result);
+    try assumption.
+  destruct w as [S t X F|X F|Z P]; try exact mapped.
+  now destruct (nonstructure Z P eq_refl).
+Qed.

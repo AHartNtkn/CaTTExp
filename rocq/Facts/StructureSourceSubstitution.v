@@ -155,7 +155,7 @@ Local Lemma lower_weakened_signature a P :
   tr_sg (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - a) (wk_sg a P) = P.
 Proof. pose proof (SourceSubstitution.unwk_wk a (gen P 0)) as same. now injection same. Qed.
 
-Local Lemma lower_weakened_structure a Z P :
+Lemma lower_weakened_structure a Z P :
   tr_value (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - a)
     (structure (wk a Z) (wk_sg a P)) = structure Z P.
 Proof.

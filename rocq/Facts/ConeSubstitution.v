@@ -473,7 +473,7 @@ Proof.
 Qed.
 
 (* The cones used by self-pull have one carrier. Every field is a multimap
-   from that carrier, or an equality of maps there, and records that part. *)
+   from that carrier, or a cell between those unary maps, and records that part. *)
 Inductive carrier_cone : list entry -> Prop :=
 | carrier_cone_base : carrier_cone [carrier]
 | carrier_cone_field later A Z :
@@ -516,4 +516,28 @@ Proof.
     unfold es.
     rewrite (one_at_from_carrier_substitution no_self f Last later A Z σ (cone_ones (later ++ [carrier]) σ) x) by assumption.
     rewrite (IH σ len). reflexivity.
+Qed.
+
+Lemma pull_signature_carrier_cone E S_ X p u :
+  carrier_cone (entries (pull_sg E S_ X p u)).
+Proof.
+  set (es := entries (pull_sg E S_ X p u)).
+  eapply (carrier_cone_field [nth 1 es carrier; nth 2 es carrier]).
+  - eapply (carrier_cone_field [nth 2 es carrier]).
+    + eapply (carrier_cone_field []); [apply carrier_cone_base|reflexivity|apply Nat.le_0_l|apply Nat.le_0_l].
+    + reflexivity.
+    + apply Nat.le_0_l.
+    + apply Nat.le_0_l.
+  - reflexivity.
+  - reflexivity.
+  - reflexivity.
+Qed.
+
+Lemma pull_signature_tail_carrier_cone E S_ X p u :
+  carrier_cone (skipn 1 (entries (pull_sg E S_ X p u))).
+Proof.
+  assert (tail : forall es, carrier_cone es -> 1 < length es -> carrier_cone (skipn 1 es)).
+  { intros es shape bound. destruct shape; [cbn in bound; lia|assumption]. }
+  apply tail; [apply pull_signature_carrier_cone|].
+  change (1 < 4). lia.
 Qed.

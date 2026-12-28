@@ -215,6 +215,13 @@ Proof.
   intros [_ tail]. now apply IH.
 Qed.
 
+Lemma scoped_sg_skipn n d k es :
+  scoped_sg n (Sg d es) -> scoped_sg n (Sg d (skipn k es)).
+Proof.
+  revert es. induction k as [|k IH]; intros [|e es]; try exact (fun scoped => scoped).
+  intros [_ tail]. now apply IH.
+Qed.
+
 Lemma partial_substitution_ty_scope n s A :
   scoped_args n s -> (scoped_ty n (A[^ s]) <-> scoped_ty (length s + n) A).
 Proof.

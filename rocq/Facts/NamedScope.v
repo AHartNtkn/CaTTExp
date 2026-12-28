@@ -1,6 +1,6 @@
 (* Scope of types and coherences written with names and levels. *)
 From CaTTExp.Kernel Require Import Limits Scope.
-From CaTTExp.Facts Require Import ScopeTraversal Substitution.
+From CaTTExp.Facts Require Import ScopeReflection ScopeTraversal Substitution.
 Import ListNotations.
 
 Lemma scoped_all_app {A} (P : A -> Prop) xs ys :
@@ -292,4 +292,12 @@ Proof.
     split; [|lia]. apply ty_of_scope, (scoped_hom_weaken_depth (shape_size H));
       [lia|apply generic_hom_scope].
   - apply scoped_all_app. split; [now apply scoped_shape_arguments|now split].
+Qed.
+
+
+Lemma pull_template_scope i :
+  scoped_tm 5 (gen (pull_sg (var 4) (var 3) (var 2) (var 1) (var 0)) i).
+Proof.
+  change (scoped_tm 5 (gen (pull_sg (var 4) (var 3) (var 2) (var 1) (var 0)) 0)).
+  apply check_tm_scope_sound. vm_compute. reflexivity.
 Qed.

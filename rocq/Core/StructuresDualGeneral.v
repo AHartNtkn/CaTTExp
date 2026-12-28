@@ -67,7 +67,8 @@ Example cancel_shape : let M := arr star (v 0) (v 1) in
     (cancel true M (v 2) (v 4) (v 3) (v 5) (v 6) (v 7) (v 8)) (eqv (eqv M (v 3) (v 5)) (fwdT true M (v 2) (v 4) (v 3) (v 5) (v 6) (v 7) (backT true M (v 2) (v 4) (v 3) (v 5) (v 6) (v 7) (v 8))) (v 8)) = true.
 Proof. vm_compute. reflexivity. Qed.
 Fixpoint sub_terms (s : Sub name) : list (Tm name) := match s with sub_empty => [] | sub_extend s t => sub_terms s ++ [t] end.
-(* sizes, for the fuels: each recursion below goes to a strict part of its input *)
+(* sizes, for the fuels: the recursions of [cmp], [tdata] and [trans] go to strict parts of their
+   inputs; for [ty_of2] the size is only a choice, not shown to suffice *)
 Fixpoint szY (A : Ty name) : nat := match A with star => 1 | arrg B t u _ | eqv B t u => S (szY B + szT t + szT u) end
 with szT (t : Tm name) : nat := match t with var _ => 1 | coh G A s => S (szC G + szY A + szS s) | former _ d s => S (szD d + szS s) end
 with szC (G : Ctx name) : nat := match G with empty => 1 | extend G A => S (szC G + szY A) end

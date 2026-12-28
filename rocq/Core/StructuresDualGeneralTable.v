@@ -8,10 +8,11 @@
    its image there. Nothing is iterated, so no number of levels has to be chosen. The fuels of
    [ens_tm] and [cmpS] are the sizes of their inputs, which each recursion makes smaller, so
    they never run out. The fuel of [mk] bounds the nesting of missing heads: a head is built
-   inside the build of one whose arity or result holds it, so the nesting follows the order on
-   heads, whose chains have length at most 6 over the survey's rows ([order_ok] of
-   Core/StructuresDualGeneral.v); 8 is enough there, and is not shown to be enough in general
-   (S145). The typing inside the construction ([ty_of2]) also takes the size as its fuel.
+   inside the build of one whose arity, result or index holds it. The order on heads of
+   [order_ok] (Core/StructuresDualGeneral.v, chains of length at most 6) leaves out heads inside
+   indexes, so it does not bound this nesting, and 8 is not shown to be enough, even on the
+   survey's rows (S145). At the refused rows a fuel of 16 refuses them too (a run outside the
+   build). The typing inside the construction ([ty_of2]) also takes the size as its fuel.
 
    The dual index ([dix]) is map_data of the index, except at (unit) and (unit-β), whose index
    holds a type C over the components of h. D reverses the components of type ≡, and the row at

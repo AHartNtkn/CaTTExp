@@ -805,6 +805,54 @@ impl Checker {
                     let asx = self.mf_as(k0, bu[xi], th)?;
                     let want = self.etr_any(wxs, asx)?;
                     eprintln!("KM0 ok; rhs is (e_x(k0) ▹ θ)⁻¹ ; as: {}", kr == want);
+                    // B_f from A₀′: comp3(w, a, bx) ≡ w ; (a ; bx) ≡ w ; |want⁻¹| ≡ |e_y| ; c_g
+                    let ey = lp.ends[0].1[yi - 1].unwrap();
+                    let (_, l, w0) = self.eq_ends(a0p)?;
+                    let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("x".into()) };
+                    let cg = *la.last().unwrap();
+                    let kf0 = la[la.len() - 5];
+                    let (_, _, kfr) = { let ika_kfb = 0; let _ = ika_kfb; self.eq_ends(kf0)? };
+                    let _ = kfr;
+                    // KF₀ again (cheap: heads are cached)
+                    let k2 = kf_of(self, s2, 3)?;
+                    let k3 = kf_of(self, sqe, 3)?;
+                    let wz = self.mf_wr(za, bu[yi])?;
+                    let rest = { let x = self.etr_any(k2, wz)?; self.etr_any(k3, x)? };
+                    let a = sgm.aks[0].clone();
+                    let ak = self.arr_ak_at(a[0], a[1], a[2], a[3], a[4], a[5], a[6], 0)?;
+                    let ak0 = self.adf_sl(ak)?;
+                    let (_, k, _) = self.eq_ends(ak0)?;
+                    let ika = self.abc_ika(&ws, icar, icar, cc, mm, ups[0], ups[0], ev[1], ev[3], sgm.ky, k, ak0, rest)?;
+                    let el = self.cone_beta_eq(b, &lp.sgt.clone(), yi)?;
+                    let beta = lp.tl[yi].ok_or("internal: β_y")?.1;
+                    let mut lv = vec![];
+                    self.abc_etr_factors(el, &mut lv);
+                    let v1 = self.esym_arg_pub(lv[0])?;
+                    let kfb0 = self.abc_kfb0(lp.um, lp.l2, bu[yi], &ws, ups[0], [v1, lv[1], lv[2]], beta, k)?;
+                    let kf0e = self.mf_etr(ika, kfb0)?;
+                    let mk = self.abc_mvk(cg, kf0e, kmid0)?;
+                    let mks = self.mf_esym(mk)?;
+                    let a0q = self.mf_etr(mks, a0p)?;
+                    let xs = self.abc_xs(ey, want, a0q)?;
+                    let ex = lp.ends[0].1[xi - 1].unwrap();
+                    let absk = self.abc_absk(ex, th).map_err(|x| format!("[ABSK] {}", x))?;
+                    let absks = self.mf_esym(absk)?;
+                    let vw = self.mf_vwl(w0, absks)?;
+                    let a = self.assoc_r(k0, bu[xi], th)?;
+                    let aex = self.coh_abs(ex)?;
+                    let bx = self.whisk_r(aex, th)?;
+                    let v3 = self.ac_v3(w0, a, bx)?;
+                    let bfn = self.mf_chain(vec![v3, vw, xs])?;
+                    let bf0 = lp.ends[0].2[g - 1].unwrap();
+                    let (_, l1, r1) = self.eq_ends(bfn)?;
+                    let (_, l2, r2) = self.eq_ends(bf0)?;
+                    eprintln!("B_f from A0′: same ends as B_f: {} {}", l1 == l2, r1 == r2);
+                    let mut sg1 = vec![w]; sg1.extend_from_slice(c);
+                    let mut bfs = lp.ends[0].2.clone();
+                    bfs[g - 1] = Some(bfn);
+                    let un = self.ac_uniq(b, &sg1, k0, &lp.ends[0].1.clone(), &bfs).map_err(|x| format!("[uniq with the new B_f] {}", x))?;
+                    let t = self.infer(un)?;
+                    eprintln!("uniq accepts the new B_f: {}", self.pp_ty(t).len());
                 }
                 let (_, l, r) = self.eq_ends(a0p)?;
                 let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("x".into()) };
@@ -4991,5 +5039,53 @@ impl Checker {
         let mut a = ins;
         a.extend([ll, f, f2, ka, b, p, q, pi]);
         self.coh_at(h, a)
+    }
+}
+
+impl Checker {
+    /// ABSK : |((e_x ▹ θ)⁻¹ ; as(k, u_x, θ))⁻¹| ≡ assoc_r(k, u_x, θ) ; (|e_x| ▹ θ), for e_x : k ; u_x ≡ c_x
+    pub(crate) fn abc_absk(&mut self, ex: TmId, th: TmId) -> R<TmId> {
+        let hd = self.mf_head("abc_absk", &mut |ck, gn| {
+            let s = ck.st.star;
+            let v = gn.v(ck, "V", s);
+            let l = gn.v(ck, "L", s);
+            let kt = ck.st.arr(s, v, l);
+            let k = gn.v(ck, "k", kt);
+            let ax = gn.v(ck, "Ax", s);
+            let uxt = ck.st.arr(s, l, ax);
+            let ux = gn.v(ck, "ux", uxt);
+            let ay = gn.v(ck, "Ay", s);
+            let tht = ck.st.arr(s, ax, ay);
+            let th = gn.v(ck, "th", tht);
+            let vx = ck.st.arr(s, v, ax);
+            let cx = gn.v(ck, "cx", vx);
+            let kux = ck.comp(k, ux)?;
+            let ext = ck.st.ty(Ty::Eqv(vx, kux, cx));
+            let ex = gn.v(ck, "ex", ext);
+            let (l, r) = ck.abc_absk_sides(k, ux, th, ex)?;
+            ck.eqv_of(l, r)
+        })?;
+        let ext = self.infer(ex)?;
+        let Ty::Eqv(vx, kux, cx) = self.st.tyd(ext).clone() else { return Err("ABSK".into()) };
+        let Tm::Coh(_, ka) = self.st.tmd(kux).clone() else { return Err("ABSK".into()) };
+        let (k, ux) = (ka[ka.len() - 3], ka[ka.len() - 1]);
+        let (_, v, ax) = self.arr_parts(vx, "ABSK")?;
+        let (_, l) = self.ends3(k)?;
+        let (_, ay) = self.ends3(th)?;
+        self.coh_at(hd, vec![v, l, k, ax, ux, ay, th, cx, ex])
+    }
+
+    fn abc_absk_sides(&mut self, k: TmId, ux: TmId, th: TmId, ex: TmId) -> R<(TmId, TmId)> {
+        let wx = self.mf_wr(ex, th)?;
+        let wxs = self.esym1(wx)?;
+        let asx = self.mf_as(k, ux, th)?;
+        let want = self.etr_any(wxs, asx)?;
+        let ws = self.esym1(want)?;
+        let l = self.coh_abs(ws)?;
+        let a = self.assoc_r(k, ux, th)?;
+        let aex = self.coh_abs(ex)?;
+        let bx = self.whisk_r(aex, th)?;
+        let r = self.comp(a, bx)?;
+        Ok((l, r))
     }
 }

@@ -518,7 +518,110 @@ impl Checker {
             }
             ikg
         };
+        // the parts of kg's rest
+        {
+            let (_, _, ir) = self.eq_ends(kgi)?;
+            let (t1s, rest) = self.etr_parts(ir)?;
+            let t1 = self.esym_arg_pub(t1s)?;
+            let Tm::Coh(_, ta) = self.st.tmd(t1).clone() else { return Err("internal: thz".into()) };
+            let (ppx, kap) = (ta[ta.len() - 4], ta[ta.len() - 1]);
+            let k3 = kf_of(self, sqe, 6)?;
+            let Tm::Coh(_, a) = self.st.tmd(k3).clone() else { return Err("internal: kg₃".into()) };
+            let x3 = a[a.len() - 2];
+            let mut lv = vec![];
+            self.abc_etr_factors(x3, &mut lv);
+            if lv.len() != 4 {
+                return Err("internal: KA′'s shape".into());
+            }
+            let betap = self.esym_arg_pub(lv[0])?;
+            let Tm::Coh(_, a) = self.st.tmd(lv[1]).clone() else { return Err("internal: unit".into()) };
+            let unit = *a.last().unwrap();
+            let Tm::Coh(_, a) = self.st.tmd(lv[2]).clone() else { return Err("internal: E′".into()) };
+            let ev2 = *a.last().unwrap();
+            let mut sg2 = vec![w];
+            sg2.extend_from_slice(c2);
+            let ejx = self.cone_beta_eq(b, &sg2, xi)?;
+            let (k1, e1, bf1, _) = lp.ends[1].clone();
+            let lk0 = self.ac_lk(b, &sg2, k1, &e1, &bf1, xi)?;
+            let lkx = self.adf_sl(lk0)?;
+            let (_, _, lkr) = self.eq_ends(lkx)?;
+            let (upi, _) = self.etr_parts(lkr)?;
+            let uux = self.cone_apl_arg(upi)?;
+            let lhs = self.abc_kgb_lhs(lp.um, lp.l2, bu[xi], th, &ws, ups[1], ppx, kap, unit, betap, ev2, uux)?;
+            if lhs != ir {
+                let mut f1 = vec![]; self.abc_etr_factors(lhs, &mut f1);
+                let mut f2 = vec![]; self.abc_etr_factors(ir, &mut f2);
+                let same: Vec<bool> = f1.iter().zip(f2.iter()).map(|(a, b)| a == b).collect();
+                return Err(format!("KGB's generic left end is not kg's: {} vs {} factors, {:?}", f1.len(), f2.len(), same));
+            }
+            let _ = rest;
+            // E′ ≡ E″
+            let elx = self.cone_beta_eq(b, &lp.sgt.clone(), xi)?;
+            let mut ef = vec![];
+            self.abc_etr_factors(ev2, &mut ef);
+            let mut xf = vec![];
+            self.abc_etr_factors(elx, &mut xf);
+            if ef.len() != 4 || xf.len() != 3 {
+                return Err("internal: E′ / e_Lx shapes".into());
+            }
+            let v1 = self.esym_arg_pub(xf[0])?;
+            let ge = self.abc_ge(v1, xf[1], xf[2]).map_err(|x| format!("[GE] {}", x))?;
+            let (p12, q) = self.etr_parts(ev2)?;
+            let (p1, mid) = (ef[0], p12);
+            let _ = mid;
+            let Tm::Coh(_, wa) = self.st.tmd(ef[2]).clone() else { return Err("internal: E′ ▹ θ".into()) };
+            let zz = wa[wa.len() - 3];
+            let (_, gl, _) = self.eq_ends(ge)?;
+            if gl != zz {
+                return Err(format!("internal: GE's left end is not E′'s Z: {} / {}", self.abc_tree(gl, 0), self.abc_tree(zz, 0)));
+            }
+            let cg = self.abc_cg(p1, ef[1], th, ef[3], ge).map_err(|x| format!("[CG] {}", x))?;
+            let (_, cl, cr) = self.eq_ends(cg)?;
+            let ahx = { let (_, _, a) = self.eq_ends(elx)?; a };
+            let e2 = self.abc_e2(ahx, th, elx, lp.l2, bu[xi])?;
+            if cl != ev2 || cr != e2 {
+                return Err(format!("internal: CG's ends: {} {} ({} vs {})", cl == ev2, cr == e2, self.abc_tree(cr, 0), self.abc_tree(e2, 0)));
+            }
+            let _ = q;
+            let tk0 = self.ac_tlk(tb, unit).map_err(|x| format!("[Tk] {}", x))?;
+            let tk = self.abc_mvl2(tk0).map_err(|x| format!("[MVL2] {}", x))?;
+            let betax = lp.tl[xi].ok_or("internal: β_x")?.1;
+            let kgb = self.abc_kgb(lp.um, lp.l2, bu[xi], th, &ws, ups[1], elx, betax, kap, uux, ejx, lkx, unit, betap, tk, ev2, cg).map_err(|x| format!("[KGB] {}", x))?;
+            let (_, kl, _) = self.eq_ends(kgb)?;
+            if kl != ir {
+                return Err("internal: KGB's left end".into());
+            }
+            if std::env::var("KBCA_DBG").is_ok() { eprintln!("KGB ok"); }
+        }
         let _ = kgi;
+        if std::env::var("KBCA_DBG").is_ok() {
+            let k3 = kf_of(self, sqe, 6)?;
+            let Tm::Coh(_, a) = self.st.tmd(k3).clone() else { return Err("x".into()) };
+            let x3 = a[a.len() - 2];
+            let mut lv = vec![]; self.abc_etr_factors(x3, &mut lv);
+            let Tm::Coh(_, a) = self.st.tmd(lv[1]).clone() else { return Err("x".into()) };
+            let unit = *a.last().unwrap();
+            let Tm::Coh(_, a) = self.st.tmd(lv[2]).clone() else { return Err("x".into()) };
+            let e2 = *a.last().unwrap();
+            eprintln!("E' tree = {}", self.abc_tree(e2, 0));
+            let mut ef = vec![]; self.abc_etr_factors(e2, &mut ef);
+            let ex = self.cone_beta_eq(b, &lp.sgt.clone(), xi)?;
+            let mut exf = vec![]; self.abc_etr_factors(ex, &mut exf);
+            eprintln!("eLx tree = {}", self.abc_tree(ex, 0));
+            for f in ef.iter() { let (_, l, r) = self.eq_ends(*f)?; eprintln!("  E'f {} [in eLx: {:?}] : {} ≡ {}", self.abc_tree(*f, 0), exf.iter().position(|x| x == f), self.pp(l).chars().take(100).collect::<String>(), self.pp(r).chars().take(100).collect::<String>()); }
+            for f in ef.iter() { if let Ok(g) = self.esym_arg_pub(*f) { eprintln!("   inv of eLx factor {:?}", exf.iter().position(|x| *x == g)); } else if let Tm::Coh(_, a) = self.st.tmd(*f).clone() { let l = *a.last().unwrap(); eprintln!("   last arg in eLx {:?}; is esym of eLx factor {:?}", exf.iter().position(|x| *x == l), self.esym_arg_pub(l).ok().and_then(|g| exf.iter().position(|x| *x == g))); } }
+            let tk = self.ac_tlk(tb, unit).map_err(|x| format!("[Tk] {}", x))?;
+            let (_, tl, trr) = self.eq_ends(tk)?;
+            eprintln!("Tk : {} ≡ {}", self.abc_tree(tl, 0), self.abc_tree(trr, 0));
+            let bx = lp.tl[xi].unwrap().1;
+            let mut hf = vec![]; self.abc_etr_factors(trr, &mut hf);
+            for f in hf { let Tm::Coh(_, a) = self.st.tmd(f).clone() else { continue }; eprintln!("  H factor {} ; last arg is β_x: {}", self.abc_tree(f, 0), *a.last().unwrap() == bx); }
+            let (tla, _) = self.etr_parts(tl)?;
+            let w1 = self.mf_wl(lp.um, unit)?; let w1s = self.esym1(w1)?;
+            eprintln!("Tk's first factor == mf_wl(um,unit)⁻¹: {}; == leaf: {}", tla == w1s, w1 == lv[1]);
+            let (_, tlb) = self.etr_parts(tl)?;
+            eprintln!("Tk's β' == X3's β: {}", self.esym1(tlb)? == lv[0]);
+        }
         if std::env::var("KBCA_DBG").is_ok() {
             let t = self.infer(kfid)?;
             eprintln!("KFID ok: {}", self.pp_ty(t).len());
@@ -1494,5 +1597,274 @@ impl Checker {
         let ts = self.esym1(t1)?;
         let r = self.etr_any(ts, rest)?;
         Ok((l, r))
+    }
+}
+
+impl Checker {
+    /// GE : v₂⁻¹ ; v₁ ≡ v₃ ; (v₁⁻¹ ; (v₂ ; v₃))⁻¹ (≡'s between arrows)
+    pub(crate) fn abc_ge(&mut self, v1: TmId, v2: TmId, v3: TmId) -> R<TmId> {
+        let h = self.mf_head("abc_ge", &mut |ck, gn| {
+            let s = ck.st.star;
+            let x = gn.v(ck, "x", s);
+            let y = gn.v(ck, "y", s);
+            let at = ck.st.arr(s, x, y);
+            let pp = gn.v(ck, "P", at);
+            let n1 = gn.v(ck, "N1", at);
+            let t = ck.st.ty(Ty::Eqv(at, n1, pp));
+            let v1 = gn.v(ck, "v1", t);
+            let n2 = gn.v(ck, "N2", at);
+            let t = ck.st.ty(Ty::Eqv(at, n1, n2));
+            let v2 = gn.v(ck, "v2", t);
+            let a = gn.v(ck, "a", at);
+            let t = ck.st.ty(Ty::Eqv(at, n2, a));
+            let v3 = gn.v(ck, "v3", t);
+            let v2s = ck.esym1(v2)?;
+            let l = ck.etr_any(v2s, v1)?;
+            let v1s = ck.esym1(v1)?;
+            let x = ck.etr_any(v2, v3)?;
+            let el = ck.etr_any(v1s, x)?;
+            let els = ck.esym1(el)?;
+            let r = ck.etr_any(v3, els)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (at, n1, pp) = self.eq_ends(v1)?;
+        let (_, x, y) = self.arr_parts(at, "GE")?;
+        let (_, _, n2) = self.eq_ends(v2)?;
+        let (_, _, a) = self.eq_ends(v3)?;
+        self.coh_at(h, vec![x, y, pp, n1, v1, n2, v2, a, v3])
+    }
+
+    /// CG : p₁ ; ((p₂ ; (Z ▹ θ)) ; q) ≡ p₁ ; ((p₂ ; (Z′ ▹ θ)) ; q) from G : Z ≡ Z′
+    pub(crate) fn abc_cg(&mut self, p1: TmId, p2: TmId, th: TmId, q: TmId, g: TmId) -> R<TmId> {
+        let h = self.mf_head("abc_cg", &mut |ck, gn| {
+            let s = ck.st.star;
+            let t = gn.v(ck, "T", s);
+            let a = gn.v(ck, "A", s);
+            let ft = ck.st.arr(s, t, a);
+            let f = gn.v(ck, "f", ft);
+            let b = gn.v(ck, "B", s);
+            let tht = ck.st.arr(s, a, b);
+            let th = gn.v(ck, "th", tht);
+            let g = gn.v(ck, "g", ft);
+            let zt = ck.st.ty(Ty::Eqv(ft, f, g));
+            let z = gn.v(ck, "Z", zt);
+            let z2 = gn.v(ck, "Z2", zt);
+            let gt = ck.eqv_of(z, z2)?;
+            gn.v(ck, "G", gt);
+            let bt = ck.st.arr(s, t, b);
+            let fth = ck.comp(f, th)?;
+            let gth = ck.comp(g, th)?;
+            let x1 = gn.v(ck, "x1", bt);
+            let t2 = ck.st.ty(Ty::Eqv(bt, x1, fth));
+            let p2 = gn.v(ck, "p2", t2);
+            let x0 = gn.v(ck, "x0", bt);
+            let t1 = ck.st.ty(Ty::Eqv(bt, x0, x1));
+            let p1 = gn.v(ck, "p1", t1);
+            let x3 = gn.v(ck, "x3", bt);
+            let t3 = ck.st.ty(Ty::Eqv(bt, gth, x3));
+            let q = gn.v(ck, "q", t3);
+            let side = |ck: &mut Checker, zz: TmId| -> R<TmId> {
+                let w = ck.mf_wr(zz, th)?;
+                let x = ck.etr_any(p2, w)?;
+                let x = ck.etr_any(x, q)?;
+                ck.etr_any(p1, x)
+            };
+            let l = side(ck, z)?;
+            let r = side(ck, z2)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (ft, f, gg) = self.eq_ends(g).and_then(|(_, z, _)| self.eq_ends(z))?;
+        let (_, t, a) = self.arr_parts(ft, "CG")?;
+        let (_, b) = self.ends3(th)?;
+        let (_, z, z2) = self.eq_ends(g)?;
+        let (_, x1, _) = self.eq_ends(p2)?;
+        let (_, x0, _) = self.eq_ends(p1)?;
+        let (_, _, x3) = self.eq_ends(q)?;
+        self.coh_at(h, vec![t, a, f, b, th, gg, z, z2, g, x1, p2, x0, p1, x3, q])
+    }
+}
+
+impl Checker {
+    /// E″ := λ(â ; θ)⁻¹ ; ((as(1, â, θ)⁻¹ ; ((λ(â) ; e_L⁻¹) ▹ θ)) ; as(l, p, θ))
+    pub(crate) fn abc_e2(&mut self, ah: TmId, th: TmId, el: TmId, l: TmId, p: TmId) -> R<TmId> {
+        let ath = self.comp(ah, th)?;
+        let lt = self.cone_lueq(ath)?;
+        let lts = self.esym1(lt)?;
+        let (t, _) = self.ends3(ah)?;
+        let it = self.id(t)?;
+        let a1 = self.mf_as(it, ah, th)?;
+        let a1s = self.esym1(a1)?;
+        let la = self.cone_lueq(ah)?;
+        let els = self.esym1(el)?;
+        let z = self.etr_any(la, els)?;
+        let w = self.mf_wr(z, th)?;
+        let a2 = self.mf_as(l, p, th)?;
+        let x = self.etr_any(a1s, w)?;
+        let x = self.etr_any(x, a2)?;
+        self.etr_any(lts, x)
+    }
+
+    /// kg's left end after IKG, from the parts:
+    /// thz(κ)⁻¹ ; (ept(KA′, z) ; (za(υ;l, p;θ) ; ((za(υ, l) ; U⁻¹) ▹ (p;θ))))
+    /// with KA′ = (β′⁻¹ ; (wl(υ, unit) ; wl(υ, E))) ; masc(υ, l, p;θ)⁻¹
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_kgb_lhs(&mut self, um: TmId, l: TmId, p: TmId, th: TmId, ws: &[TmId], z: TmId, ppx: TmId, kap: TmId, unit: TmId, betap: TmId, ev: TmId, uu: TmId) -> R<TmId> {
+        let pth = self.comp(p, th)?;
+        let bs = self.esym1(betap)?;
+        let w1 = self.mf_wl(um, unit)?;
+        let w2 = self.mf_wl(um, ev)?;
+        let w = self.etr_any(w1, w2)?;
+        let x = self.etr_any(bs, w)?;
+        let ms = self.abc_masc(um, l, pth)?;
+        let mss = self.esym1(ms)?;
+        let ka = self.etr_any(x, mss)?;
+        let kf3 = self.ept_at(ka, z)?;
+        let sig = self.mcomp_canon(vec![l, um])?;
+        let kf2 = self.adf_za(sig, pth, ws, z)?;
+        let za = self.adf_za(um, l, ws, z)?;
+        let us = self.esym1(uu)?;
+        let k0 = self.etr_any(za, us)?;
+        let kf1 = self.mf_wr(k0, pth)?;
+        let x = self.etr_any(kf2, kf1)?;
+        let x = self.etr_any(kf3, x)?;
+        let t1 = self.acs_thz(th, ppx, z, kap)?;
+        let ts = self.esym1(t1)?;
+        self.etr_any(ts, x)
+    }
+}
+
+impl Checker {
+    /// MVL2 : b ≡ e ; h from A : e⁻¹ ; b ≡ h (≡'s between multimaps W⃗ ▸ C)
+    pub(crate) fn abc_mvl2(&mut self, a: TmId) -> R<TmId> {
+        let (_, eb, hh) = self.eq_ends(a)?;
+        let (es, bb) = self.etr_parts(eb)?;
+        let e = self.esym_arg_pub(es)?;
+        let (mt, x, y) = self.eq_ends(e)?;
+        let (_, _, z) = self.eq_ends(bb)?;
+        let (ws, c) = self.io(mt)?;
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_mvl2_{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let c = gn.v(ck, "C", st);
+            let mt = ck.st.multi(ws.clone(), c);
+            let x = gn.v(ck, "X", mt);
+            let y = gn.v(ck, "Y", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, x, y));
+            let e = gn.v(ck, "e", t);
+            let z = gn.v(ck, "Z", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, x, z));
+            let bb = gn.v(ck, "b", t);
+            let t = ck.st.ty(Ty::Eqv(mt, y, z));
+            let hh = gn.v(ck, "h", t);
+            let es = ck.esym1(e)?;
+            let l = ck.etr_any(es, bb)?;
+            let t = ck.eqv_of(l, hh)?;
+            gn.v(ck, "A", t);
+            let r = ck.etr_any(e, hh)?;
+            ck.eqv_of(bb, r)
+        })?;
+        let mut args = ws;
+        args.extend([c, x, y, e, z, bb, hh, a]);
+        self.coh_at(h, args)
+    }
+
+    /// KGB : kg (after IKG) ≡ (e_x(c′) ▹ θ)⁻¹ ; as(S, π, θ), from LK at x, T's Tk′ at the
+    /// unit and HE : E ≡ E″
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_kgb(&mut self, um: TmId, l: TmId, p: TmId, th: TmId, ws: &[TmId], z: TmId, el: TmId, beta: TmId, kap: TmId, uu: TmId, ej: TmId, lk: TmId, unit: TmId, betap: TmId, tk: TmId, ev: TmId, he: TmId) -> R<TmId> {
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_kgb{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let kk = gn.v(ck, "K", st);
+            let t = gn.v(ck, "T", st);
+            let ut = ck.st.multi([ws.clone(), vec![kk]].concat(), t);
+            let um = gn.v(ck, "um", ut);
+            let ll = gn.v(ck, "L", st);
+            let lt = ck.st.arr(st, t, ll);
+            let l = gn.v(ck, "l", lt);
+            let a = gn.v(ck, "A", st);
+            let pt = ck.st.arr(st, ll, a);
+            let p = gn.v(ck, "p", pt);
+            let bb = gn.v(ck, "B", st);
+            let tht = ck.st.arr(st, a, bb);
+            let th = gn.v(ck, "th", tht);
+            let pk = ck.st.multi(vec![], kk);
+            let z = gn.v(ck, "z", pk);
+            let at = ck.st.arr(st, t, a);
+            let ah = gn.v(ck, "ah", at);
+            let lp = ck.comp(l, p)?;
+            let tt = ck.st.ty(Ty::Eqv(at, lp, ah));
+            let el = gn.v(ck, "eL", tt);
+            let mta = ck.st.multi([ws.clone(), vec![kk]].concat(), a);
+            let pp = gn.v(ck, "pp", mta);
+            let ua = ck.comp(um, ah)?;
+            let tt = ck.st.ty(Ty::Eqv(mta, ua, pp));
+            let beta = gn.v(ck, "beta", tt);
+            let mt = ck.st.multi(ws.clone(), a);
+            let c = gn.v(ck, "c", mt);
+            let ppz = ck.plug(pp, &ws, &[z])?;
+            let tt = ck.st.ty(Ty::Eqv(mt, ppz, c));
+            let kap = gn.v(ck, "kap", tt);
+            let mtl = ck.st.multi(ws.clone(), ll);
+            let s = gn.v(ck, "S", mtl);
+            let u = ck.plug(um, &ws, &[z])?;
+            let ul = ck.comp(u, l)?;
+            let tt = ck.st.ty(Ty::Eqv(mtl, s, ul));
+            let uu = gn.v(ck, "U", tt);
+            let sp = ck.comp(s, p)?;
+            let tt = ck.st.ty(Ty::Eqv(mt, sp, c));
+            let ej = gn.v(ck, "ej", tt);
+            let s1 = ck.mf_as(u, l, p)?;
+            let s2 = ck.mf_wl(u, el)?;
+            let g = ck.adf_g(um, ah, beta, &ws, z, kap)?;
+            let ek = ck.mf_chain(vec![s1, s2, g])?;
+            let up = ck.cone_apl_pub(uu, p)?;
+            let r = ck.etr_any(up, ek)?;
+            let tt = ck.eqv_of(ej, r)?;
+            gn.v(ck, "LK", tt);
+            let bt = ck.st.arr(st, t, bb);
+            let ap = gn.v(ck, "ap", bt);
+            let ath = ck.comp(ah, th)?;
+            let tt = ck.st.ty(Ty::Eqv(bt, ap, ath));
+            let unit = gn.v(ck, "unit", tt);
+            let mtb = ck.st.multi([ws.clone(), vec![kk]].concat(), bb);
+            let uap = ck.comp(um, ap)?;
+            let thp = ck.mcomp_canon(vec![th, pp])?;
+            let tt = ck.st.ty(Ty::Eqv(mtb, uap, thp));
+            let betap = gn.v(ck, "betap", tt);
+            let wu = ck.mf_wl(um, unit)?;
+            let tas = ck.acs_tas(um, ah, th, beta)?;
+            let r = ck.etr_any(wu, tas)?;
+            let tt = ck.eqv_of(betap, r)?;
+            gn.v(ck, "Tk", tt);
+            let pth = ck.comp(p, th)?;
+            let lpt = ck.comp(l, pth)?;
+            let tt = ck.st.ty(Ty::Eqv(bt, ath, lpt));
+            let ev = gn.v(ck, "Ev", tt);
+            let e2 = ck.abc_e2(ah, th, el, l, p)?;
+            let tt = ck.eqv_of(ev, e2)?;
+            gn.v(ck, "HE", tt);
+            let lhs = ck.abc_kgb_lhs(um, l, p, th, &ws, z, pp, kap, unit, betap, ev, uu)?;
+            let wj = ck.mf_wr(ej, th)?;
+            let wjs = ck.esym1(wj)?;
+            let asp = ck.mf_as(s, p, th)?;
+            let rhs = ck.etr_any(wjs, asp)?;
+            ck.eqv_of(lhs, rhs)
+        })?;
+        let ut = self.infer(um)?;
+        let (ins, t) = self.io(ut)?;
+        let (_, ll) = self.ends3(l)?;
+        let (_, a) = self.ends3(p)?;
+        let (_, bb) = self.ends3(th)?;
+        let (_, _, ah) = self.eq_ends(el)?;
+        let (_, _, pp) = self.eq_ends(beta)?;
+        let (_, _, c) = self.eq_ends(kap)?;
+        let (_, s, _) = self.eq_ends(uu)?;
+        let (_, ap, _) = self.eq_ends(unit)?;
+        let mut args = ws.to_vec();
+        args.extend([ins[n], t, um, ll, l, a, p, bb, th, z, ah, el, pp, beta, c, kap, s, uu, ej, lk, ap, unit, betap, tk, ev, he]);
+        self.coh_at(h, args)
     }
 }

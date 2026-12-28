@@ -20,6 +20,7 @@ Kernel/Notions.v
 Statements.v
 Checker/Decide.v
 Checker/Check.v
+Facts/CoherenceDomain.v
 Facts/CounitUnique.v
 Facts/FiniteSubstitution.v
 Facts/SplitFirstSets.v

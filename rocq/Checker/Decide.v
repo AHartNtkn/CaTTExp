@@ -67,11 +67,12 @@ Section Find.
 Context (D : look) (xs : list nat).
 (* all generators with output Z whose leaves are a prefix of Xs, with the leaves that are left *)
 Fixpoint trees (n : nat) (Z : nat) (Xs : list nat) : list (gcell * list nat) := match n with 0 => [] | S n =>
-  match Xs with X :: Xs' => if X =? Z then [(GE X, Xs')] else [] | [] => [] end ++
+  if mem Z xs then
+  match D Z, Xs with star, X :: Xs' => if X =? Z then [(GE X, Xs')] else [] | _, _ => [] end ++
   flat_map (fun c => match base_of (view (D c)) with
     | Some (Ys, var Y) => if Y =? Z then map (fun p => (GN c (fst p), snd p))
         (fold_right (fun Y k => fun Xs => match Y with var Y => flat_map (fun p => map (fun q => (fst p :: fst q, snd q)) (k (snd p))) (trees n Y Xs) | _ => [] end) (fun Xs => [([], Xs)]) Ys Xs) else []
-    | _ => [] end) xs end.
+    | _ => [] end) xs else [] end.
 Definition gens_of (Z : nat) (Xs : list nat) : list gcell :=
   flat_map (fun p => match snd p with [] => [fst p] | _ => [] end) (trees (S (length xs)) Z Xs).
 Fixpoint stands_b (g o : nat) (G : gcell) : bool := match G with GE _ => true | GN c Gs =>
@@ -88,17 +89,21 @@ Fixpoint solve (n : nat) (Gs : list (gcell * list gcell * list gcell)) (a b : li
       flat_map (fun '(G, s, t) => match remove1 y t with Some _ => solve n Gs (a' ++ t) (b' ++ s) (G :: z) | None => [] end) Gs end end.
 Definition all_same (zs : list (list gcell)) : option (list gcell) := match zs with z :: zs => if forallb (perm z) zs then Some z else None | [] => None end.
 Definition find_cell (g : nat) (Xs : list nat) (Z n : nat) (a b : list gcell) : option (list gcell) :=
+  if mem Z xs && forallb (fun X => mem X xs) Xs then
   let Gs := filter (fun G => (degree D G =? n) && stands_b g 0 G) (gens_of Z Xs) in
-  all_same (solve (length Gs * 2) (map (fun G => (G, part D true [G], part D false [G])) Gs) a b []).
+  all_same (solve (length Gs * 2) (map (fun G => (G, part D true [G], part D false [G])) Gs) a b []) else None.
 Definition names (Xs : list tm) : list nat := flat_map (fun X => match X with var X => [X] | _ => [] end) Xs.
 Definition find_map (Xs : list nat) (Z : nat) : option (list gcell) := match filter (fun G => degree D G =? 0) (gens_of Z Xs) with [G] => Some [G] | _ => None end.
 End Find.
-Fixpoint eval (n : nat) (D : look) (t : tm) : option (list gcell) := match n with 0 => None | S n => match t with
-  | var x => match D x with star => Some [GE x] | A => match base_of (view A) with Some (Xs, _) => Some [GN x (map GE (names Xs))] | None => None end end
+Fixpoint eval (n : nat) (D : look) (xs : list nat) (t : tm) : option (list gcell) := match n with 0 => None | S n => match t with
+  | var x => if mem x xs then match D x with star => Some [GE x] | A => match base_of (view A) with
+      | Some (Xs, var Y) => let ins := names Xs in
+          if mem Y xs && forallb (fun X => mem X xs) ins then Some [GN x (map GE ins)] else None
+      | _ => None end end else None
   | coh Θ A s => match contract Θ with None => None | Some st =>
       let D0 := now Θ st in
       match one n D0 (rest st) (sub_ty (kappa st) A) with None => None | Some z =>
-      let vs := map (fun x => if mem x (rest st) then eval n D (nth x s (var 0)) else Some []) (seq 0 (length Θ)) in
+      let vs := map (fun x => if mem x (rest st) then eval n D xs (nth x s (var 0)) else Some []) (seq 0 (length Θ)) in
       if forallb (fun v => match v with Some _ => true | None => false end) vs
       then Some (flat_map (image (fun x => match nth x vs None with Some v => v | None => [] end)) z) else None end end
   | _ => None end end
@@ -106,7 +111,7 @@ with one (n : nat) (D : look) (xs : list nat) (A : ty) : option (list gcell) := 
   | star => None
   | maps Xs (var Z) => find_map D xs (names Xs) Z
   | maps _ _ => None
-  | cell k g A t u => match eval n D t, eval n D u with
+  | cell k g A t u => match eval n D xs t, eval n D xs u with
       | Some a, Some b => match k with Eq => if perm a b then Some [] else None
           | To => match base_of (view A) with Some (Xs, var Z) => find_cell D xs g (names Xs) Z (S (levels A)) a b | _ => None end end
       | _, _ => None end end end.

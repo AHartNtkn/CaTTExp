@@ -14,7 +14,7 @@ Paths are relative to `Kernel/` unless a directory is shown.
 | 4 | `Rules.v` · `judgment`, `rule_tm`, `rule`, `derivable` | `j_sub` checks a context target and `j_args` handles a telescope. See `Facts/SubstitutionJudgment.v` · `substitution_telescope_iff` for the identity suffix. |
 | 5 | `Coherence.v` · `globular`, `planar`, `pasting` | `FreeStructure/PlanarPieces.v` · `input_word` orders inputs and vertices. Total cell open. |
 | 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | `FreeStructure/GlobeComplex.v` · `lambda_complex` constructs λΘ from `globular`. `FreeStructure/PlanarPieces.v` · `connected_piece_cells` gives ν cells for a connected subtree. Comparison with SC remains open. |
-| 7 | `Coherence.v` · `value_of` | Interpretation in the free structure open. |
+| 7 | `Coherence.v` · `value_of` | `Facts/CoherenceDomain.v` · `values_supported` restricts generators to the surviving domain, including nested coherences. Interpretation in the free structure remains open. |
 | 8 | `Coherence.v` · `SC` | The connection to ν and decidability remain open. |
 | 9 | `Coherence.v` · `step`, `steps`, `ct` | Context contraction. |
 | 10 | `Coherence.v` · `coherent` and `Rules.v` · `rule_tm` | Coherence uses Def 8. |

@@ -1,0 +1,108 @@
+From CaTTExp.Tests Require Import Common.
+From Stdlib Require Import Lia.
+
+(* X, Y, f : X → Y, g : X → Y, c : f ≡ g. Contraction removes c and g. *)
+Local Definition map_in_levels := maps [v 0] (v 1).
+Local Definition parallel_context := G [star; star; map_in_levels; map_in_levels; cell Eq 0 map_in_levels (v 2) (v 3)].
+Local Definition parallel_map := lower_ty (length parallel_context) map_in_levels.
+Local Definition initial := State var (seq 0 (length parallel_context)).
+Local Definition contracted := match try_step parallel_context initial with Some st => st | None => initial end.
+Local Definition surviving := GN 2 [GE 4].
+Local Definition at_map := coh parallel_context parallel_map (vs 0 (length parallel_context)).
+Local Definition at_equality := coh parallel_context (cell Eq 0 parallel_map at_map (v 2)) (vs 0 (length parallel_context)).
+
+Local Lemma contraction : ct parallel_context contracted.
+Proof.
+  split.
+  - split.
+    + eapply steps_one with (st' := contracted); [|constructor].
+      eapply step_at with (c := 0) (y := 1) (u := v 2) (g := 0) (B := parallel_map) (l := v 2) (r := v 1).
+      * now left.
+      * now right; left.
+      * reflexivity.
+      * now left.
+      * exists (v 1). reflexivity.
+      * intros [|[|[|[|[|x]]]]] inside eq; cbn in *; try contradiction; lia.
+      * intros z eq. inversion eq. lia.
+    + intros [|[|[|[|[|x]]]]] inside; cbn in *; intuition lia.
+  - exists (Vertex (Glob 2 []) 0 3 [Edge 4]). split.
+    + constructor; [reflexivity | cbn; lia | constructor; [reflexivity | constructor] |].
+      constructor; [constructor; reflexivity | constructor].
+    + apply perm_swap.
+Qed.
+
+Local Abbreviation lookup := (now parallel_context contracted).
+Local Abbreviation names_left := (rest contracted).
+
+Local Lemma only_map_declaration c Xs Y : In c names_left ->
+  base_of (view (lookup c)) = Some (map var Xs, v Y) -> c = 2 /\ Xs = [4] /\ Y = 3.
+Proof.
+  intros inside shape. destruct c as [|[|[|[|[|c]]]]]; cbn in *; try discriminate; try (intuition lia).
+  destruct Xs as [|X [|X' Xs]]; inversion shape; now subst.
+Qed.
+
+Local Lemma piece_at_source G0 Xs : piece lookup names_left G0 Xs 4 -> G0 = GE 4.
+Proof.
+  intro part. inversion part; subst; [reflexivity|].
+  match goal with
+  | inside : In ?c names_left, shape : base_of (view (lookup ?c)) = _ |- _ =>
+      destruct (only_map_declaration _ _ _ inside shape) as (_ & _ & impossible); discriminate
+  end.
+Qed.
+
+Local Lemma unique_map z : is_map lookup names_left [4] 3 z -> z = [surviving].
+Proof.
+  intros (G0 & -> & part & _). inversion part; subst.
+  match goal with
+  | inside : In ?c names_left, shape : base_of (view (lookup ?c)) = _ |- _ =>
+      destruct (only_map_declaration _ _ _ inside shape) as (-> & -> & _)
+  end.
+  match goal with children : pieces _ _ _ _ [4] |- _ => inversion children end.
+  match goal with
+  | input : ?ins ++ ?ins' = [4], output : ?X :: ?Xs = ?ins ++ ?ins' |- _ =>
+      rewrite input in output; injection output as -> ->
+  end.
+  match goal with tail : pieces _ _ _ _ [] |- _ => inversion tail; subst end.
+  match goal with child : piece _ _ ?G _ 4 |- _ => rewrite (piece_at_source G _ child) end.
+  reflexivity.
+Qed.
+
+Local Lemma the_surviving_map : the_cell lookup names_left (sub_ty (kappa contracted) parallel_map) [surviving].
+Proof.
+  change (the_cell lookup names_left (maps (map var [4]) (v 3)) [surviving]).
+  apply one_map. split.
+  - exists surviving. split; [reflexivity|]. split; [|reflexivity].
+    eapply piece_vertex with (Xs := [4]); try reflexivity; try (cbn; tauto).
+    apply pieces_cons with (ins := [4]) (ins' := []); [constructor; cbn; tauto|constructor].
+  - intros z map. now rewrite (unique_map _ map).
+Qed.
+
+Example contraction_preserves_coherence : coherent parallel_context parallel_map.
+Proof.
+  split; [discriminate|]. split; [repeat constructor|]. split; [repeat constructor|].
+  exists contracted. split; [exact contraction|]. exists [surviving]. exact the_surviving_map.
+Qed.
+
+Example nested_value_uses_surviving_arguments : value_of lookup names_left at_map [surviving].
+Proof.
+  set (values := fun x => if x =? 2 then [surviving] else [GE x]).
+  change (value_of lookup names_left (coh parallel_context parallel_map (vs 0 (length parallel_context))) (flat_map (image values) [surviving])).
+  eapply value_coh with (st := contracted); [exact contraction|exact the_surviving_map|].
+  intros [|[|[|[|[|x]]]]] inside; cbn in inside; try (intuition lia).
+  - eapply value_var with (Xs := [4]) (Y := 3); cbn; try tauto; try reflexivity.
+    constructor; [cbn; tauto|constructor].
+  - constructor; cbn; auto.
+  - constructor; cbn; auto.
+Qed.
+
+Example checker_ignores_removed_arguments : eval 32 lookup names_left at_map = Some [surviving].
+Proof. reflexivity. Qed.
+
+Example checker_rejects_removed_generator : eval 32 lookup names_left (v 1) = None.
+Proof. reflexivity. Qed.
+
+Example checker_rejects_removed_variable_in_surviving_slot :
+  eval 32 lookup names_left (coh parallel_context parallel_map [v 0; v 2; v 1; v 3; v 4]) = None.
+Proof. reflexivity. Qed.
+
+Definition contraction_domain_tests (_ : unit) : list test := [T parallel_context at_map; T parallel_context at_equality].

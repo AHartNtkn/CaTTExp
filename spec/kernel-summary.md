@@ -438,7 +438,7 @@ Nothing in this section is a rule that the checker implements. Each rule stands 
 ```
 (ind)       c : a ≡_B b,   A a type of cells or a multimap type over y : B, c : a ≡ y,   d : A[a, refl_a]
             ⟹  ind(A; d; b, c) : A[b, c],   comp(A; d) : ind(A; d; a, refl_a) ≡ d.   These are (con) and (con-β) at (≡)
-(ind-Φ)     (ind) with later entries Φ that mention y and c, by moving Φ to the point first
+(ind-Φ)     (ind) with later entries Φ that mention y and c, by moving Φ to the point first.  Its value at the point is ≡ to d, by a cell that moves Φ
 (coh′)      Δ contracts along a set C of cells to Γ₀ by κ,   p : A[κ] over Γ₀   ⟹   a term of A over Δ that is ≡ p at κ.   (con) once for each cell of C
 (DES)       Inv(t) holds iff t has inverse data (s, s′, l, r).  Inverse data, and Inv(t), are properties
 (DES-inv)   c : a ≡ b  ⟹  c⁻¹ : b ≡ a,   |c⁻¹| ; |c| ≡ 1,   |c| ; |c⁻¹| ≡ 1.   An inverse that was given is ≡ to the derived one

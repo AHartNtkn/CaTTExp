@@ -59,7 +59,12 @@ E  :=  ∀( W;  h : W → H;  r : h ; a → h ; b;  κ : h ◃ g ≡ r ▹ p )
 ```
 Both are covariant expressions, so both entries are entries of the grammar, a cell → and a cell ≡, and both are declared over a cell of B like every other entry. The exception goes.
 
-**The cell of e.** Its ends are h ◃ d and r. By the schema h ◃ d lies over h ◃ g, by h ◃ o_d, and r lies over r ▹ p. So e has to be declared over a cell h ◃ g ≡ r ▹ p, and κ is one. o_e is e ▹ p ≡ κ, moved along h ◃ o_d. The types need the coherences of whiskering and nothing else: no lift cell and no (nat).
+**The cell of e.** Its ends are h ◃ d and r. By the schema h ◃ d lies over h ◃ g, by h ◃ o_d, and r lies over r ▹ p. So e has to be declared over a cell h ◃ g ≡ r ▹ p, and κ is one. o_e is e ▹ p ≡ κ, moved along h ◃ o_d. The one cell that this uses is
+```
+(h ◃ d) ▹ p  ≡  h ◃ (d ▹ p)
+```
+- *For an object B* it is a coherence. No lift cell and no (nat) occur.
+- *For B = ⋆* it says that transport commutes with base change along h. It is **derived**, and not a rule that comes with ▹. By (tr) of the sheet, §11, d ▹ El is α after the map (e, w) ↦ (e, the arrow of X at w) into the comma object T E. For h ◃ d the map is the same one after h, up to the uniqueness of lifts into T E, which is (unit) for a last structure. The proof uses no property of d and no descent, so there is no circle. The same cell is used for every entry over ⋆ whose ends contain a whiskered cell: it is part of "what u lies over, computed from u", and has to be written once. *(Found by "Encode the universe rules in Rocq", 2026-12-28. An earlier version of this section said that coherences are enough at every base.)*
 
 > **Claim.** The data (d, o_d, e, o_e) are a property. They exist iff the comparison c : [⟦D¹⟧, X] → H, which sends r to (its ends, r ▹ p), is invertible. So they are equivalent to the data (d, d′, c ∘ d ≡ 1, d′ ∘ c ≡ 1) that the sheet had.
 
@@ -75,7 +80,7 @@ Both are covariant expressions, so both entries are entries of the grammar, a ce
 |---|---|
 | d(r ▹ p) ≡ r over 1, source [⟦D¹⟧, X] (the first version) | the map c. d(r ▹ p) is c ◃ d, whose ends are c ; a and c ; b and not the ends of r, so r is moved along two lift cells. "1" is then a cell (c ◃ g) ≡ (r moved) ▹ p. Its body is the lift cell of c at g, a (nat) former, and a lemma that compares (nat) with moving along ≡, by contraction and (nat-β). Correct, but the text "over 1" hides a derivation |
 | an inverse of c, as two maps and two equations | the map c. The equation d ; c ≡ 1 ends in H, which has a leg into B. So it is no first entry until it is unfolded, and then it needs the same lift cells. Over ⋆ the leg ends in ⋆, which is the exception that §2 removes |
-| **d ≡ r over κ, source E** | nothing: h, r and κ are generators of E. The map c does not occur in the declaration |
+| **d ≡ r over κ, source E** | over an object, nothing. Over ⋆, that transport commutes with base change, which the schema of cells over ⋆ needs anyway. h, r and κ are generators of E. The map c does not occur in the declaration |
 
 The third is taken. The checker has to know what it knows for every other entry, and c with its lift cells moves to the proof that Img(g) → L is fully faithful, where it belongs.
 

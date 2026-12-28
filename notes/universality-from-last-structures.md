@@ -70,4 +70,22 @@ This paragraph is checked in Rocq (2026-12-23). `rocq/Core/OverIdentity.v`: for 
 
 Steps 1 and 3 are in Rocq in a more general form, and step 5 up to the instantiation at L (2026-12-23, `rocq/Core/GluedSections.v`, `glued_section`). Let m : F → E be any map, with f_B : E_B → F and f_C : E_C → F over E that agree over A, up to cells that agree with the cells to E. Then there is a map E → F with E → F → E ≡ 1. The proof uses the last structure Π over S with points (x : W → S, e : E ↓ x → F, e ; m ≡ S(x) ; t). The two maps give points β over ι_B and γ over ι_C. That j ; β ≡ k ; γ lies over the cell of S gives Φ : S → Π, a section of Π → S. The map E → F is then E → E ↓ Π → F, with first map (1, p ; Φ). At F := L and m := can it is `back`, with back ; can ≡ 1 (this instance is not written out in Rocq). The theorem says nothing about E_B → E → F. That it is f_B, and the same for C and over A, is what step 4 needs.
 
+*Step 4 has a shorter proof, which is in Rocq (2026-12-27).* It does not need to know what `back` is on the pieces. Every f : L → L with f ; can ≡ can is ≡ 1 (`rocq/Core/GluedEndo.v`, `endo_is_one`; `rocq/Core/GluedFamily.v`, `over_E_is_one`), and can ; back is such a map by step 5 (`section_is_inverse`). The proof uses (effective)'s last datum, the inverses of ι_B\*E → ι_B\*L and ι_C\*E → ι_C\*L:
+
+1. The inverse of ι_B\*E → ι_B\*L is the restriction of can, since it is a one-sided inverse of it. So for a point (e, b) of ι_B\*E and y : W → L over b, a cell e ≡ y ; can gives [e, b] ; in ≡ y, and induction shows that cells [e, b] ; in ≡ y are determined by what they are after can.
+2. For f over E this gives in ≡ in ; f on each piece, with known composite with can. Over j\*ι_B\*E the two agree, because they do after can.
+3. So the universal map 1 : L → L followed by f is again 1.
+
+The comparison j\*ι_B\*E → k\*ι_C\*E over A is invertible, with the comparison in the other direction as inverse (`rocq/Core/ComparisonInverse.v`). That is a datum of the rule.
+
+**The theorem is in Rocq** (2026-12-28, `rocq/Core/Universal.v`, `universal`, no axioms). The context is j : A → B, k : A → C, p : E → B ⊔_A C, the data of Fib(B ⊔_A C) for p, and any data of a fibration for ι_B\*E → B and ι_C\*E → C. The map can : L → E has an inverse s, with cells s ; can ≡ 1 and can ; s ≡ 1. L and can are `can_from` and `can` of `rocq/Core/Desc.v`, the ones for which (effective) is stated. How the parts go together:
+
+1. The restrictions of can to E_B and E_C are the projections e_B, e_C, and the two legs of L agree over A, also after can (`rocq/Core/LegsAgree.v`, `rocq/Core/LegsOfFamily.v`). So `glued_section` applies with F := L and m := can, and can has a section (`rocq/Core/SectionOfCan1.v`, `rocq/Core/SectionOfCan2.v`, `section_of_can`).
+2. The restrictions with the comparison over A are an instance of the arity of (effective) (`rocq/Core/RestrictionsGlued.v`, `gl_ok`). So the rule gives the inverses of E_B → ι_B\*L and E_C → ι_C\*L that step 1 of the shorter proof uses.
+3. Hence any section of can is its inverse (`rocq/Core/SectionInverse.v`, `inverse_here`).
+
+`Desc.v` writes the cells of a lift in the usual form of `rocq/Core/Structures.v`, and the files on equations derive them in another way. The two agree by (nat) (`rocq/Core/UsualForms.v`).
+
+*Left:* the data of a fibration for ι_B\*E and ι_C\*E is a hypothesis. It should follow from the data for E, by base change of fibrations.
+
 *Where the work is.* Steps 4 and 5 compare cells over A, so they need the cell that (lift) gives for a cell entry of a first structure and not only the ones for its maps. In `FamilyCases.v` there was no such entry.

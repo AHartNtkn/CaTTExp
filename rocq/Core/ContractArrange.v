@@ -50,7 +50,7 @@ Proof.
   rewrite <- IH at 2. apply map_ext_in. intros i ii. apply in_seq in ii. now rewrite app_nth1 by lia.
 Qed.
 
-Theorem arranged_found D (iD : ctx_in D = true) G k l ys xs : contraction cell D = Some (G, k, l) -> l = arguments (map (var (K := K)) ys) ->
+Theorem arranged_found D (iD : ctx_in D = true) G k l ys xs : contraction cell all D = Some (G, k, l) -> l = arguments (map (var (K := K)) ys) ->
   NoDup xs -> incl xs ys -> length xs = length ys -> let keep := arguments (map var xs) in
   pure_ctx (laid_out D k l keep xs) = true -> is_pasting (laid_out D k l keep xs) = true -> full_contraction cell D = Some (laid_out D k l keep xs, compose k (reordering l keep), keep).
 Proof.

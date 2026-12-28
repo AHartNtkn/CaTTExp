@@ -53,7 +53,7 @@ Proof.
   apply (entries cell T (fun co ix r h => rows (con_name co) ix r h eq_refl) name_refl last_gaps) with (k := length zs); auto.
   - exact last_subst.
   - intros G C x wG dC lC dx. exact (refl_typed_at cell T G C x (refl_any cell T rows name_refl G C dC lC) (last_low C lC) dC dx).
-  - intros G C x s _ lC. apply refl_subst, low_lists, last_low, lC.
+  - intros C x s lC. apply refl_subst, low_lists, last_low, lC.
 Qed.
 (* The same at any arguments *)
 Theorem later_ok zs A d : ok_ctx (D zs) -> forallb last_gaps zs = true -> is_star A = false -> ok_ty (D zs) A -> last_gaps A = true -> ok_tm (base zs) d (subst_ty A (kap zs)) ->

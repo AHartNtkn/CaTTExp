@@ -8,9 +8,9 @@
        cells below have those of the lower whiskerings, satisfies the side condition (the operation case);
      [whisker_top]  a coherence at such a type has the support h ⊗ c, the support of its two arguments.
    Used in Core/WhiskerTyped.v to show that the whiskerings of Core/Structures.v are typed at every dimension. *)
-From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Sorting.Permutation Lia.
-From CaTTExp Require Import Syntax Pasting GrayBasis GraySupport GraySupportFacts DesArity DesIdentity DesUnits DesComposition StrictCell StrictComplex StrictReach
-  StrictSubstitution StrictTensorRows StrictRowAttachment StrictHomAttachment StrictHomIndex StrictIntervals StrictCut StrictPieceUpdate Subst Weakening StrictInterpret StrictTypedMap StrictSoundness StrictModel DerivedWithBase OneCell OneCellTest OneCellCases.
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
+From CaTTExp Require Import Syntax Pasting GraySupport GraySupportFacts DesArity DesIdentity DesComposition StrictCell StrictComplex StrictReach
+  StrictSubstitution StrictTensorRows StrictRowAttachment StrictHomAttachment StrictHomIndex StrictIntervals StrictCut StrictPieceUpdate.
 Import ListNotations.
 
 Section Whisker.
@@ -99,88 +99,69 @@ Proof.
   cbn [map app]. rewrite Nat.add_0_r. replace (4 + 2 * k + 1) with (5 + 2 * k) by lia. reflexivity.
 Qed.
 
-(* 2. The whiskerings [ww n i] = h ◃ i over [wd n], and their types [wr n] *)
-Fixpoint wr n : Ty K := match n with 0 => arr star (var 0) (var 3) | S m =>
-  let w i := coh (wd m) (wr m) (sub_extend (id_sub_n K (4 + 2 * m)) (var i)) in arr (wr m) (w (4 + 2 * m)) (w (5 + 2 * m)) end.
-Definition ww n i : Tm K := coh (wd n) (wr n) (sub_extend (id_sub_n K (4 + 2 * n)) (var i)).
-Lemma wr_S n : wr (S n) = arr (wr n) (ww n (4 + 2 * n)) (ww n (5 + 2 * n)). Proof. reflexivity. Qed.
-Lemma wr_dim n : dim K (wr n) = S n. Proof. induction n as [|n IH]; [reflexivity|]. rewrite wr_S. cbn [dim]. now rewrite IH. Qed.
-Lemma wr_shape n : match wr n with star => False | _ => True end. Proof. now destruct n. Qed.
-Lemma wr_ends n : endpoints (wr n) = Some (var 0, var 3).
-Proof. induction n as [|n IH]; [reflexivity|]. rewrite wr_S. cbn [endpoints]. pose proof (wr_shape n). now destruct (wr n). Qed.
-Lemma wd_ends n m : ends_ok (wd m) (wr n) = true. Proof. unfold ends_ok. rewrite wr_ends, wd_objects. reflexivity. Qed.
-
-(* The first entries, and the two cells of an added pair *)
-Lemma wd_pair n i A : lookup (wd n) i = Some A -> lookup (wd (S n)) i = Some A.
-Proof. intros h. cbn [wd]. unfold add_pair. now do 2 apply lookup_extend. Qed.
-Lemma wd_last n : lookup (wd n) (4 + 2 * n) = Some (wd_ty n).
-Proof. exact (proj2 (pasting_dangling_invariant _ _ _ (wd_dangling n))). Qed.
-Lemma wd_next n : lookup (wd (S n)) (5 + 2 * n) = Some (wd_ty n).
-Proof. cbn [wd]. unfold add_pair. apply lookup_extend. rewrite <- (wd_len n). apply last_lookup. Qed.
-
-(* 3. The whiskerings are cells, and their types satisfy the side condition *)
-Record whiskers n : Prop := {
-  w_type : is_type (wd n) (wr n);
-  w_side : match wr n with arr B t u => gray_side (wd n) B t u = true | star => False end;
-  w_top : forall i, top_support (ww n i) = [[2; i]];
-  w_support : type_support (wr n) = below n }.
-Lemma id_map G D (n := len D) : scoped_ctx D -> pasting G -> (forall i A, lookup D i = Some A -> lookup G i = Some A) -> n <= len G -> is_map G (id_sub_n K n) D.
+(* 2. A face of a cell stands before it *)
+Lemma wd_entries n v A : In (v, A) (entries (wd n)) -> dim K A <= 1 \/ exists j, A = wd_ty (S j) /\ 5 + 2 * j < v.
 Proof.
-  intros sc p grow le. subst n. induction D as [|D IH A]; [apply model_nil|]. destruct sc as [sc sA]. cbn [len id_sub_n]. apply model_snoc.
-  - apply IH; auto; [|cbn [len] in le; lia]. intros i B h. now apply grow, lookup_extend.
-  - rewrite (proj1 (subst_identity (len D)) A). apply model_var; [exact p|]. apply grow, last_lookup.
+  induction n as [|n IH].
+  - unfold wd, wd1, add_pair. cbn [entries app In]. intuition (match goal with H : (_, _) = (_, _) |- _ => injection H as <- <- end; left; cbn; lia).
+  - cbn [wd]. unfold add_pair. cbn [entries]. rewrite !in_app_iff. intros [[h|[[= <- <-]|[]]]|[[= <- <-]|[]]]; [now apply IH|..].
+    + rewrite wd_len. destruct n as [|m]; [left; cbn; lia|right]. exists m. split; [reflexivity|lia].
+    + cbn [len]. rewrite wd_len. right. exists n. split; [cbn [wd_ty]; repeat f_equal; lia|lia].
 Qed.
-Definition we n : Ctx K := match n with 0 => extend wd1 star | S m => extend (wd m) (wd_ty m) end.
-Lemma wd_extend n : wd n = extend (we n) (wd_ty n).
-Proof. destruct n as [|m]; [reflexivity|]. cbn [wd we wd_ty]. unfold add_pair. rewrite wd_len. repeat f_equal. all: lia. Qed.
-Lemma we_len n : len (we n) = 4 + 2 * n. Proof. pose proof (wd_len n) as h. rewrite wd_extend in h. cbn [len] in h. lia. Qed.
-Lemma id_scoped n m : n <= m -> scoped_sub m (id_sub_n K n).
-Proof. induction n as [|n IH]; intros le; [exact I|]. split; [apply IH; lia|cbn; lia]. Qed.
-Lemma wr_scoped n : scoped_ty (4 + 2 * n) (wr n).
+Lemma wd_face n v i : In i (entry_faces (cells (wd n)) v) -> i < v.
 Proof.
-  induction n as [|n IH]; [cbn; lia|]. rewrite wr_S. split; [apply (proj1 (scoped_mono (4 + 2 * n) _)); [exact IH|lia]|].
-  split; (split; [apply id_scoped; lia|cbn; lia]).
+  unfold entry_faces. destruct (find _ _) as [c|] eqn:e; [|contradiction]. apply find_some in e as [present same]. apply Nat.eqb_eq in same.
+  destruct (Nat.eqb_spec (hom_dim c) 0) as [z|z]; [contradiction|]. unfold cells in present. apply in_flat_map in present as ([v' A] & listed & made).
+  apply wd_entries in listed. unfold entry_cell in made. destruct (endpoints A) as [[s [b| | |]]|]; try contradiction.
+  destruct (position b _); [|contradiction]. destruct (cell_boundary A) as [p q] eqn:ends. destruct made as [<-|[]]. cbn [level hom_dim cell_src cell_tgt] in *. subst v'.
+  destruct listed as [le|(j & -> & lt)]; [lia|]. cbn [wd_ty] in ends. pose proof (wd_shape j). destruct (wd_ty j); [contradiction|]. cbn [cell_boundary] in ends. injection ends as <- <-. cbn [In]. lia.
 Qed.
-Lemma wr_subst n t : subst_ty (wr n) (sub_extend (id_sub_n K (4 + 2 * n)) t) = wr n.
-Proof. rewrite subst_ty_extend by (rewrite id_sub_len; apply wr_scoped). apply (proj1 (subst_identity (4 + 2 * n))). Qed.
-Lemma ww_term n i : whiskers n -> lookup (wd (S n)) i = Some (wd_ty n) -> is_term (wd (S n)) (ww n i) (wr n).
+Lemma wd_faces n b x : Forall (fun i => i < b) x -> forall w, In w (tuple_faces (cells (wd n)) x) -> Forall (fun i => i < b) w.
 Proof.
-  intros [ty side _ _] found. unfold ww. rewrite <- (wr_subst n (var i)) at 2. destruct (wr n) as [|B t u] eqn:e; [contradiction|].
-  apply model_coh; [apply wd_pasting|exact ty|exact side|]. pose proof (pasting_scoped _ (wd_pasting n)) as sc. rewrite (wd_extend n) in sc |- *. destruct sc as [sc sA].
-  apply model_snoc.
-  - rewrite <- we_len. apply id_map; [exact sc|apply wd_pasting| |rewrite we_len, wd_len; lia].
-    intros j A h. apply wd_pair. rewrite (wd_extend n). now apply lookup_extend.
-  - rewrite <- we_len, (proj1 (subst_identity (len (we n))) (wd_ty n)). apply model_var; [apply wd_pasting|exact found].
+  induction 1 as [|v x lt fx IH]; cbn [tuple_faces]; [contradiction|]. intros w. rewrite in_app_iff, !in_map_iff. intros [(i & <- & f)|(y & <- & f)]; constructor; auto.
+  apply wd_face in f. lia.
+Qed.
+Lemma wd_down n b X w : (forall x, In x X -> Forall (fun i => i < b) x) -> In w (down (wd n) X) -> Forall (fun i => i < b) w.
+Proof.
+  intros h. rewrite down_paths. intros (x & steps & start & _ & path). apply h in start. revert start. induction path; [auto|]. intros start. apply IHpath. unfold face_step in *. eapply wd_faces; eassumption.
+Qed.
+Lemma below_in n x : In x (below n) -> Forall (fun i => i < 4 + 2 * n) x.
+Proof.
+  induction n as [|n IH]; [contradiction|]. cbn [below]. rewrite !in_app_iff. intros [h|[[<-|[]]|[<-|[]]]]; [|repeat (apply Forall_cons; [lia|]); apply Forall_nil..].
+  eapply Forall_impl; [|exact (IH h)]. cbn. lia.
+Qed.
+
+(* 3. The side condition, at types with the supports of the whiskerings *)
+Definition over_wy (B : Ty K) := endpoints B = Some (var 0, var 3).
+Lemma wd_ends m B : over_wy B -> ends_ok (wd m) B = true. Proof. unfold ends_ok, over_wy. intros ->. rewrite wd_objects. reflexivity. Qed.
+Lemma operation_arrow (G : Ctx K) B t u : endpoints B <> None -> gray_operation G B t u = ends_ok G B && (Nat.eqb (dim K B) (tensor_dim (homs G)) &&
+  (support_eqb (down G (term_support t B)) (down G (GraySupport.boundary false (homs G))) && support_eqb (down G (term_support u B)) (down G (GraySupport.boundary true (homs G))))).
+Proof. destruct B; [now intros []|reflexivity]. Qed.
+Theorem whisker_side n B t u : over_wy B -> dim K B = S n -> type_support B = below n -> top_support t = [[2; 4 + 2 * n]] -> top_support u = [[2; 5 + 2 * n]] ->
+  gray_side (wd (S n)) B t u = true.
+Proof.
+  intros ends height lower tt uu. apply orb_true_iff. right. rewrite operation_arrow by (rewrite ends; discriminate).
+  rewrite !andb_true_iff. split; [now apply wd_ends|split].
+  - apply Nat.eqb_eq. now rewrite wd_height, height.
+  - assert (formula : forall sign, GraySupport.boundary sign (homs (wd (S n))) = below n ++ [[2; 4 + 2 * n + if sign then 1 else 0]]).
+    { intros sign. unfold GraySupport.boundary. rewrite wd_height, Nat.sub_1_r. cbn [Nat.pred]. rewrite wd_lower, wd_chain by lia. unfold tower_levels. now destruct (Nat.ltb_spec n (S n)); [|lia]. }
+    rewrite !formula, Nat.add_0_r. replace (4 + 2 * n + 1) with (5 + 2 * n) by lia. unfold term_support. rewrite lower, tt, uu.
+    split; apply support_eqb_spec; intros w; apply down_congr; intros x; rewrite !in_app_iff; tauto.
 Qed.
 Lemma wd_top_chain n : top_chain (homs (wd n)) = [[2; 4 + 2 * n]].
 Proof. unfold top_chain. rewrite <- chain_at_top, wd_height, wd_chain, top_level. reflexivity. Qed.
-Lemma image_top n i : image_support (sub_tops (sub_extend (id_sub_n K (4 + 2 * n)) (var i))) [[2; 4 + 2 * n]] = [[2; i]].
+(* The support of a coherence at such a type is the image of the top cell h ⊗ c: the cell c itself is in no end *)
+Theorem whisker_top n B t u s : type_support B = below n -> top_support t = [[2; 4 + 2 * n]] ->
+  endpoints B <> None -> top_support (coh (wd (S n)) (arr B t u) s) = image_support (sub_tops s) [[2; 4 + 2 * S n]].
 Proof.
-  unfold image_support. cbn [flat_map image_tuple sub_tops]. rewrite app_nth1 by (rewrite DesUnits.tops_length; lia). rewrite DesUnits.tops_ids by lia.
-  rewrite app_nth2 by (rewrite DesUnits.tops_length; lia). rewrite DesUnits.tops_length, Nat.sub_diag. reflexivity.
+  intros lower tt ns. destruct B as [|B a b]; [now destruct ns|]. cbn [top_support].
+  replace (coherence_case (wd (S n)) (arr B a b) (top_support t ++ type_support (arr B a b)) (top_support u ++ type_support (arr B a b))) with false; [now rewrite wd_top_chain|].
+  symmetry. destruct (coherence_case _ _ _ _) eqn:e; [|reflexivity]. exfalso. rewrite coherence_case_one_full, lower, tt in e.
+  apply andb_true_iff in e as [_ e]. apply andb_true_iff in e as [_ full]. unfold variable_full in full. rewrite forallb_forall in full.
+  specialize (full (4 + 2 * S n) ltac:(apply in_seq; rewrite wd_len; lia)). rewrite wd_objects in full. apply orb_true_iff in full as [h|h].
+  - cbn [existsb] in h. repeat (apply orb_true_iff in h as [h|h]; [apply Nat.eqb_eq in h; lia|]). discriminate.
+  - apply uses_variable_spec in h as (w & iw & v_in). apply (wd_down _ (4 + 2 * S n)) in iw.
+    + rewrite Forall_forall in iw. specialize (iw _ v_in). lia.
+    + intros x [<-|ix]; [repeat (apply Forall_cons; [lia|]); apply Forall_nil|]. eapply Forall_impl; [|exact (below_in _ _ ix)]. cbn. lia.
 Qed.
-Lemma whiskers_all n : whiskers n.
-Proof.
-  induction n as [|n IH].
-  - split; [|reflexivity|reflexivity|reflexivity]. split; (apply model_var; [apply wd_pasting|reflexivity]).
-  - pose proof (ww_term n _ IH (wd_pair n _ _ (wd_last n))) as tt. pose proof (ww_term n _ IH (wd_next n)) as tu. pose proof IH as [_ _ top_ lower].
-    assert (total : total_case (wd (S n)) (wr n) (term_support (ww n (4 + 2 * n)) (wr n)) (term_support (ww n (5 + 2 * n)) (wr n)) = true).
-    { unfold total_case. cbv zeta. rewrite wd_ends, wr_dim, wd_height, Nat.eqb_refl. cbn [andb].
-      assert (formula : forall sign, GrayBasis.boundary sign (homs (wd (S n))) = below n ++ [[2; 4 + 2 * n + if sign then 1 else 0]]).
-      { intros sign. unfold GrayBasis.boundary. rewrite wd_height, Nat.sub_1_r. cbn [Nat.pred]. rewrite wd_lower, wd_chain by lia. unfold tower_levels. now destruct (Nat.ltb_spec n (S n)); [|lia]. }
-      rewrite !formula, Nat.add_0_r. replace (4 + 2 * n + 1) with (5 + 2 * n) by lia. unfold term_support. rewrite lower, !top_. apply andb_true_iff.
-      split; apply support_eqb_spec; intros w; apply down_congr; intros x; rewrite !in_app_iff; tauto. }
-    destruct (total_only (wd (S n)) (wd_pasting (S n)) (wr n) (ww n (4 + 2 * n)) (ww n (5 + 2 * n)) (proj2 (proj2 tt)) (proj2 (proj2 tu))) as (c & one & same).
-    { pose proof (wr_shape n). destruct (wr n); [contradiction|exact total]. }
-    rewrite wd_top_chain in same. apply Permutation_sym, Permutation_length_1_inv in same. subst c. split.
-    + rewrite wr_S. now split.
-    + rewrite wr_S. unfold gray_side, gray_operation. now rewrite one.
-    + intros i. unfold ww. rewrite wr_S, (coh_value _ _ _ _ _ _ one). apply image_top.
-    + rewrite wr_S. cbn [below]. rewrite <- lower, !app_assoc. pose proof (wr_shape n). cbn [type_support]. destruct (wr n); [contradiction|]. now rewrite !top_, !app_assoc.
-Qed.
-Theorem whisker_side n : gray_side (wd (S n)) (wr n) (ww n (4 + 2 * n)) (ww n (5 + 2 * n)) = true.
-Proof. pose proof (w_side _ (whiskers_all (S n))) as h. now rewrite wr_S in h. Qed.
-Theorem whisker_top n i : top_support (ww n i) = [[2; i]].
-Proof. apply (w_top _ (whiskers_all n)). Qed.
 End Whisker.
-Print Assumptions whisker_side. Print Assumptions whisker_top. Print Assumptions wd_pasting.

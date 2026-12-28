@@ -2,7 +2,7 @@
    the input word accepts the contracted type (EqLevels.v, MiddleEqWord.v), and refl is
    typed in the kernel at every such type, in every dimension. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Subst Core.Cells Core.Side Core.Variables Core.Contract Core.ContractRun Core.ContractInduction Core.ContractShapes Core.Multimap Core.PlanarTree Core.MiddleTowers Core.MiddleTowersKernel Core.EqLevels Core.MiddleEqWord Core.Kernel Core.Definitions Core.ContractStrict Core.InductionEvery Core.LaterEntries Core.ContractLater.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Subst Core.Cells Core.Side Core.Variables Core.Contract Core.ContractRun Core.ContractInduction Core.ContractShapes Core.Multimap Core.PlanarTree Core.MiddleTowers Core.MiddleTowersKernel Core.EqLevels Core.MiddleEqWord Core.Kernel Core.Definitions Core.ContractStrict Core.InductionEvery.
 Import ListNotations.
 Import PlanarTree.Generic.
 
@@ -157,7 +157,7 @@ Proof.
     + unfold etype. cbn [etw fst]. exact t.
   - assert (next : ok_tm _ T (E 0) (rho (S j)) (T_ (S j))).
     { rewrite ecell_step, etype_step. apply (refl_typed_wide eqn eqs defs apart); [|exact dT|exact dr].
-      apply (shape_facts R T (T_ j)). rewrite (proj1 (etype_shape P0 (tA k) b sph pl (refl_ R) j)). exact (refl_eshape j dk). }
+      destruct (shape_facts R T (T_ j)) as [to _]. apply to. rewrite (proj1 (etype_shape P0 (tA k) b sph pl (refl_ R) j)). exact (refl_eshape j dk). }
     split; [split|].
     + cbn [ekappa etower]. constructor; [constructor; [exact dk|]|].
       * now rewrite (ekappa_shape P0 (tA k) b sph pl bin).
@@ -252,16 +252,4 @@ Theorem induction_every_at_refl P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm
   forall G s d, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) ->
   ok_tm _ T G (J_comp R P B a A s d) (eqv (subst_ty (at_refl R P B a A) s) (J R P B a A s d (subst_tm a s) (subst_tm (refl_ R B a) s)) d).
 Proof. intros wP dB da sA dA. exact (J_comp_ok_at R T (rows_d eqn eqs defs apart) (name_refl_d eqn eqs eqr defs) P B a A wP dB da sA dA (refl_every P B a wP dB da)). Qed.
-(* The same with entries after y and c (Core/LaterEntries.v), in any gap: from d : A[κ] over what is
-   left, a term of A, and a cell from its value at κ to d *)
-Theorem later_every P B a zs A d : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> ok_ctx _ T (later_ctx P B a zs) -> is_star A = false -> ok_ty _ T (later_ctx P B a zs) A ->
-  ok_tm _ T (later_base R P B a zs) d (subst_ty A (later_kap R P B a zs)) ->
-  { p & (ok_tm _ T (later_ctx P B a zs) p A * { b & ok_tm _ T (later_base R P B a zs) b (eqv (subst_ty A (later_kap R P B a zs)) (subst_tm p (later_kap R P B a zs)) d) })%type }.
-Proof.
-  intros wP dB da w sA dA dd. rewrite later_tsub, later_up in *. rewrite later_ext in *.
-  apply (entries R T (fun co ix r h => rows_d eqn eqs defs apart (con_name co) ix r h eq_refl) (name_refl_d eqn eqs eqr defs) (fun _ => true)) with (k := length zs); auto.
-  - intros G C x wG dC _ dx. exact (refl_every G C x wG dC dx).
-  - intros G C x s dC _. apply refl_subst. exact (proj1 (typed_lists_at _ G C dC)).
-  - now apply forallb_forall.
-Qed.
 End Every.

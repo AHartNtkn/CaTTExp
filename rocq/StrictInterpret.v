@@ -35,7 +35,23 @@ Lemma same_type_parallel t u A s v :
 Proof. destruct A; simpl; [exact I|split; apply tower_eq_refl]. Qed.
 
 Definition coherence_tower (D : Ctx K) A t u :=
-  cell_step (tower_of t A) (tower_of u A) (value_between D A t u).
+  cell_step (tower_of t A) (tower_of u A)
+    (if gray_coherence D A t u then [] else top_chain (homs D)).
+
+Theorem coherent_identity_cell D x y B s v t u :
+  gray_coherence D (arr B s v) t u = true ->
+  is_cell (tensor_complex D x y) (dim K B) (tower_of t (arr B s v)) ->
+  is_cell (tensor_complex D x y) (dim K B) (tower_of u (arr B s v)) ->
+  tower_eq (tower_of t (arr B s v)) (tower_of u (arr B s v)) ->
+  is_cell (tensor_complex D x y) (dim K (arr B s v)) (coherence_tower D (arr B s v) t u).
+Proof.
+  unfold coherence_tower. intros is_identity source target same.
+  rewrite is_identity. cbn [dim is_cell].
+  split; [exact source|]. split; [exact target|].
+  split; [apply same_type_parallel|].
+  split; [|constructor].
+  exact (tower_eq_top _ _ same).
+Qed.
 
 Definition variable_boundary (G : Ctx K) A : Prop :=
   match A with

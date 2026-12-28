@@ -1,5 +1,6 @@
 (* Coherences in each gap of a map with one input, by the one rule of
-   Core/PlanarTree.v ([word_case]), and contraction (con) there. Each example runs with the cells in the last gap (0) and in the first (1),
+   Core/PlanarTree.v ([word_case]), and the general form of the coherence rule
+   there. Each example runs with the cells in the last gap (0) and in the first (1),
    on well formed contexts and types. Refl and |c| are also checked at a map with
    two inputs, in its three gaps. The refusals are about direction: a directed
    cell has no inverse in either gap, and what is made in one gap is no cell of the

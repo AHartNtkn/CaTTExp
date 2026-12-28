@@ -25,7 +25,8 @@ Record table := {
   same_name_sound : forall k l, same_name k l = true -> k = l;
   (* CaTT's rule: the contexts of a coherence, and its two side conditions *)
   pasting : Ctx K -> bool;
-  side_condition : Ctx K -> Ty K -> Tm K -> Tm K -> bool;
+  coherence_case : Ctx K -> Ty K -> Tm K -> Tm K -> bool;
+  operation_case : Ctx K -> Ty K -> Tm K -> Tm K -> bool;
   (* The number of inputs of the source of a map (Syntax.v, arrg). It may only grow
      under substitution, when a list is put for an object variable *)
   width : Tm K -> nat;
@@ -83,7 +84,7 @@ with ok_ty : Ctx K -> Ty K -> Type :=
 with ok_tm : Ctx K -> Tm K -> Ty K -> Type :=
 | ok_var G i A : lookup G i = Some A -> ok_tm G (var i) A
 | ok_coh G D A t u s : pasting K T D = true -> pure_ctx D = true -> pure_ty (arr A t u) = true ->
-    side_condition K T D A t u = true ->
+    coherence_case K T D A t u || operation_case K T D A t u = true ->
     ok_ctx D -> ok_ty D (arr A t u) -> ok_sub G s D -> ok_tm G (coh D (arr A t u) s) (subst_ty (arr A t u) s)
 | ok_former G k ix r s : row_of k ix = Some r -> ok_all (given r) -> ok_sub G s (arity r) ->
     ok_tm G (former k ix s) (subst_ty (result r) s)
@@ -127,7 +128,7 @@ with check_ty (G : Ctx K) (A : Ty K) {struct A} : bool := match A with
 with infer (G : Ctx K) (t : Tm K) {struct t} : option (Ty K) := match t with
   | var i => lookup G i
   | coh D A s => match A with
-      | arr B t u => if pasting K T D && (pure_ctx D && (pure_ty (arr B t u) && ((side_condition K T D B t u) &&
+      | arr B t u => if pasting K T D && (pure_ctx D && (pure_ty (arr B t u) && ((coherence_case K T D B t u || operation_case K T D B t u) &&
             (check_ctx D && (check_ty D A && check_sub G s D)))))
           then Some (subst_ty A s) else None
       | _ => None end

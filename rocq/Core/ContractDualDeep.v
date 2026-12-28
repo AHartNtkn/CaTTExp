@@ -1,5 +1,5 @@
 (* D keeps the patterns that hold coherences only, at every depth
-   ([pdeep], Core/ContractDeep.v). The kernel types a coherence (coh)
+   ([pdeep], Core/ContractDeep.v). The kernel types a coherence of the first form
    by its globular row when its index is deep (`kernel_globular`), so this is
    what lets the image of such a coherence be typed there (notes/open-issues.md
    S129, step (2)). *)

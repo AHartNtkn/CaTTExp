@@ -1,5 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import GrayBasis GraySupport GraySupportFacts StrictCell StrictCut StrictTensorRows StrictRowAttachment.
+From CaTTExp Require Import GraySupport GraySupportFacts StrictCell StrictCut StrictTensorRows StrictRowAttachment.
 Import ListNotations.
 
 Local Lemma filter_none {A} (test : A -> bool) xs :
@@ -213,13 +213,13 @@ Theorem hom_rows_attachment cs old right f :
   (forall x, In x cs -> level x <> level right) ->
   cellular_rows G (hom_rows (hom_from_cells cs)) ->
   In [level old] (hom_rows (hom_from_cells cs) true (hom_dim old)) ->
-  GrayBasis.degree G [level old] = hom_dim old ->
-  GrayBasis.degree G [level right] = hom_dim old ->
-  GrayBasis.degree G [level f] = S (hom_dim old) ->
-  (forall sign, GrayBasis.tensor_boundary G sign [level old] =
-    GrayBasis.tensor_boundary G sign [level right]) ->
-  GrayBasis.tensor_boundary G false [level f] = [[level old]] ->
-  GrayBasis.tensor_boundary G true [level f] = [[level right]] ->
+  StrictComplex.degree G [level old] = hom_dim old ->
+  StrictComplex.degree G [level right] = hom_dim old ->
+  StrictComplex.degree G [level f] = S (hom_dim old) ->
+  (forall sign, StrictComplex.tensor_boundary G sign [level old] =
+    StrictComplex.tensor_boundary G sign [level right]) ->
+  StrictComplex.tensor_boundary G false [level f] = [[level old]] ->
+  StrictComplex.tensor_boundary G true [level f] = [[level right]] ->
   cellular_rows G (hom_rows (hom_from_cells (cs ++ [right; f]))).
 Proof.
   intros in_old nodup same_rank same_faces rank_f src_f tgt_f fresh no_r no_f new_r

@@ -28,6 +28,7 @@ Lemma shapes : shapes_good cell T.
 Proof.
   constructor.
   - intros A p. destruct (proper_code A p) as [[m k] [g _]]. apply (shape_facts cell T A). rewrite g. apply refl_every; auto.
+  - intros A p star_. destruct (proper_code A p) as [[m k] [g [e _]]]. cbn [fst snd] in *. apply (shape_facts cell T A). rewrite g. apply pattern_every; auto. rewrite <- e. now destruct A.
   - intros A p. destruct (proper_code A p) as [[m k] [g _]]. cbn [fst snd] in *. destruct (generic_shape A) as [_ [ep _]]. pose proof (shape_ok T m k) as h. rewrite <- g, ep in h. exact h.
   - intros A u ix s p e. destruct (proper_code A p) as [[m k] [g [d _]]]. cbn [fst snd] in *. 
     destruct (refl_glob cell A m k u ix s g ltac:(rewrite <- (proj1 (proj2 (generic_shape A))), g; reflexivity) d e) as (D & A' & A0 & keep & -> & h). exact h.
@@ -39,7 +40,7 @@ Context {K : Type} (cell : coh_name -> K) (T : table K).
 Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation shapes := (shapes cell T (has_rows cell T rows) name_refl).
-Hypothesis sides : (pasting K T = is_pasting) /\ (side_condition K T = gray_operation).
+Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
 
 
 (* The images of the other formers *)
@@ -58,7 +59,7 @@ Hypothesis others : forall k ix r, name_of k = None -> term_rows K T k ix = Some
 Definition turnable (k : K) (ix : Data K) : bool := match name_of k with Some (con_name true) => last_gaps (result_of ix) | _ => true end.
 (* The table with (con-β) at these types only *)
 Definition turned_table : table K := {| term_rows := fun k ix => if turnable k ix then term_rows K T k ix else None; same_name := same_name K T; same_name_sound := same_name_sound K T;
-  pasting := pasting K T; side_condition := side_condition K T; width := width K T; width_subst := width_subst K T; width_former := width_former K T |}.
+  pasting := pasting K T; coherence_case := coherence_case K T; operation_case := operation_case K T; width := width K T; width_subst := width_subst K T; width_former := width_former K T |}.
 Local Notation src := turned_table.
 Lemma turned_rows k ix r : term_rows K src k ix = Some r -> term_rows K T k ix = Some r.
 Proof. cbn. now destruct (turnable k ix). Qed.
@@ -66,8 +67,9 @@ Lemma dual_images k ix r : term_rows K src k ix = Some r -> ok_all K src (given 
   { t & (tm_image D k ix (map_data D ix) = Some (len (arity r), t)) * ok_tm K T (map_ctx D (arity r)) t (map_ty D (result r)) }%type.
 Proof.
   intros found' all0 all'. pose proof (turned_rows _ _ _ found') as found. pose proof (Shared.same_all src T turned_rows (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) eq_refl _ all0) as all. change (tm_image D k ix (map_data D ix)) with (dual_image cell T name_of terms k ix (map_data D ix)). destruct (name_of k) as [c|] eqn:nk.
-  - assert (low : turnable k ix = true) by (cbn in found'; now destruct (turnable k ix)). unfold turnable in low. rewrite nk in low. apply name_of_sound in nk. subst k. rewrite rows in found. destruct c as [|co|co].
+  - assert (low : turnable k ix = true) by (cbn in found'; now destruct (turnable k ix)). unfold turnable in low. rewrite nk in low. apply name_of_sound in nk. subst k. rewrite rows in found. destruct c as [|co|co|co].
     + eexists. now apply (plain_image cell T rows name_refl sides shapes name_of name_of_cell terms solid_terms narrow).
+    + eexists. now apply (via_image cell T rows name_refl sides shapes name_of name_of_cell terms solid_terms narrow).
     + assert (form : {G | ix = d_ty G d_nil}) by (destruct ix as [| |G [| | | |]| |]; try (exfalso; discriminate found); now exists G). destruct form as [G ->].
       eexists. now apply (eqv_image cell T rows name_refl sides name_of name_of_cell terms).
     + eexists. apply (con_image cell T rows name_refl sides name_of name_of_cell terms narrow); auto. now intros ->.

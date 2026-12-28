@@ -78,10 +78,10 @@ Local Notation refl_ := (refl_ cell). Local Notation start := (start cell).
 (* The types at which refl is typed, and moves with a substitution *)
 Context (fine : Ty K -> bool) (fine_subst : forall A s, fine (subst_ty A s) = fine A) (fine_eqv : forall A a b, fine (eqv A a b) = fine A) (fine_star : fine star = true)
   (refl_fine : forall G A a, ok_ctx G -> ok_ty G A -> fine A = true -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a))
-  (refl_move : forall G A a s, ok_ty G A -> fine A = true -> subst_tm (refl_ A a) s = refl_ (subst_ty A s) (subst_tm a s)).
+  (refl_move : forall A a s, fine A = true -> subst_tm (refl_ A a) s = refl_ (subst_ty A s) (subst_tm a s)).
 
 Ltac isfine := rewrite ?fine_eqv, ?fine_subst, ?fine_eqv; assumption.
-Ltac mv A a s := let h := fresh in eassert (h : ok_ty _ A) by eassumption; rewrite (refl_move _ A a s h) by isfine; clear h.
+Ltac mv A a s := rewrite (refl_move A a s) by isfine.
 Ltac nf := subst_nf mv. Ltac fit H := fit_by mv H. Ltac give H := give_by mv H.
 
 Local Notation retr := (retr T). Local Notation undone := (undone T).

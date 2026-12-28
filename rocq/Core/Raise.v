@@ -64,7 +64,8 @@ Hypothesis rows : forall c ix r, coh_rows rule (same_name K T) c ix = Some r -> 
 Hypothesis plain : plain_reads rule T.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Hypothesis T_pasting : forall D, pasting K T D = is_pasting D.
-Hypothesis T_operation : forall D A t u, side_condition K T D A t u = gray_operation D A t u.
+Hypothesis T_coherence : forall D A t u, coherence_case K T D A t u = gray_coherence D A t u.
+Hypothesis T_operation : forall D A t u, operation_case K T D A t u = gray_operation D A t u.
 Local Abbreviation ok_ctx := (ok_ctx K T). Local Abbreviation ok_ty := (ok_ty K T). Local Abbreviation ok_tm := (ok_tm K T). Local Abbreviation ok_sub := (ok_sub K T).
 Local Abbreviation pdeep_ty := (pdeep_ty rule (same_name K T)). Local Abbreviation pdeep_tm := (pdeep_tm rule (same_name K T)).
 Local Abbreviation pdeep_ctx := (pdeep_ctx rule (same_name K T)). Local Abbreviation pdeep_sub := (pdeep_sub rule (same_name K T)).
@@ -115,7 +116,7 @@ Proof. intros p. destruct (raised_pairs D p) as [G [k q]]. apply (pairs_typed ru
 Definition accepts (D : Old.Ctx E) (A : Old.Ty E) : bool := if m <=? Old.dim _ A
   then match contraction rule all (up_ctx D) with Some (G, k, _) => globular_accept G (subst_ty (up_ty A) k) | None => false end
   else is_pasting (up_ctx D) && (pure_ctx (up_ctx D) && (pure_ty (up_ty A) && match up_ty A with
-    | arr B t u => gray_operation (up_ctx D) B t u | _ => false end)).
+    | arr B t u => gray_coherence (up_ctx D) B t u || gray_operation (up_ctx D) B t u | _ => false end)).
 Theorem raised_coh D A G s : Pasting.pasting D -> ok_ty (up_ctx D) (up_ty A) -> accepts D A = true -> ok_sub G s (up_ctx D) ->
   ok_tm G (coh_at (Old.dim _ A) (up_ctx D) (up_ty A) s) (subst_ty (up_ty A) s).
 Proof.
@@ -124,7 +125,7 @@ Proof.
     assert (c : exists l, contraction rule all (up_ctx D) = Some (G0, k, l)) by (destruct (contraction_pairs rule T rows plain name_refl _ _ _ q) as [l [c _]]; eauto).
     apply (pairs_coherence rule T rows plain name_refl _ G0 k); auto; [apply up_deep|apply up_deep|]. destruct c as [l c]. now rewrite c in ac.
   - apply andb_true_iff in ac as [a1 ac]. apply andb_true_iff in ac as [a2 ac]. apply andb_true_iff in ac as [a3 ac]. pose proof (up_last A) as lu. destruct (up_ty A) as [|B t u [|g]|]; try discriminate; try (cbn in lu; discriminate).
-    apply (ok_coh K T); auto; [now rewrite T_pasting|now rewrite T_operation|now apply raised_ctx].
+    apply (ok_coh K T); auto; [now rewrite T_pasting|now rewrite T_coherence, T_operation|now apply raised_ctx].
 Qed.
 
 (* The judgment on raised terms, with the rules of pure CaTT *)

@@ -110,4 +110,3 @@ Proof.
 Qed.
 Definition ONz := Qa ++ yy.
 Theorem cover_args : ok_sub name T empty (list_sub ONz) ON. Proof. exact (ON_from Qa yy eq_refl eq_refl Qa_ok yy_ok). Qed.
-Print Assumptions cover_args.

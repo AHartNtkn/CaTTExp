@@ -133,15 +133,15 @@ Lemma edown_start : edown k (ids N).
 Proof.
   constructor; [apply ids_len|intros; apply ids_lookup|intros; rewrite etower_len in *; lia| |intros; now rewrite ids_lookup]. intros i lt. rewrite ids_lookup. cbn [tm_in]. rewrite etower_len in lt. now apply Nat.ltb_lt.
 Qed.
-Lemma edown_next j s : j < k -> edown (S j) s -> next D s = Some (S (at_ j)).
+Lemma edown_next j s : j < k -> edown (S j) s -> next all D s = Some (S (at_ j)).
 Proof.
-  intros lt d. pose proof (next_ok D s) as h. destruct (etower_y j lt) as [_ e2]. assert (here : to_go D s (S (at_ j)) = true) by (apply to_go_ok; split; [apply (edown_left _ _ d); lia|]; now exists (eshape j), (var (b + j + j)), (var (at_ j))).
-  assert (lN : S (at_ j) < N) by (rewrite etower_len; lia). destruct (next D s) as [c|]; [|now rewrite h in here]. destruct h as [lc [gc top]]. f_equal. pose proof gc as gc'. apply to_go_ok in gc as (kc & eq_).
+  intros lt d. pose proof (next_ok all D s) as h. destruct (etower_y j lt) as [_ e2]. assert (here : to_go all D s (S (at_ j)) = true) by (apply to_go_ok; split; [reflexivity|]; split; [apply (edown_left _ _ d); lia|]; now exists (eshape j), (var (b + j + j)), (var (at_ j))).
+  assert (lN : S (at_ j) < N) by (rewrite etower_len; lia). destruct (next all D s) as [c|]; [|now rewrite h in here]. destruct h as [lc [gc top]]. f_equal. pose proof gc as gc'. apply to_go_ok in gc as (_ & kc & eq_).
   assert (lj : c < at_ (S j)) by (destruct (Nat.lt_ge_cases c (at_ (S j))) as [|ge]; [assumption|]; pose proof (edown_gone _ _ d c ge lc) as no; apply is_left_ok in kc; congruence).
   specialize (top _ lN here). unfold level in top. rewrite e2, edim in top. destruct eq_ as (B & x & y & ec). rewrite ec in top. rewrite (lookup_etower (S j)) in ec by (assumption || lia).
   destruct (etower_cells _ _ _ ec) as [u v]; [now exists B, x, y|]. specialize (v ltac:(lia)). rewrite etower_len in v. lia.
 Qed.
-Lemma edown_take j s : j < k -> edown (S j) s -> exists s', take r D s (S (at_ j)) = Some s' /\ edown j s'.
+Lemma edown_take j s : j < k -> edown (S j) s -> exists s', take r all D s (S (at_ j)) = Some s' /\ edown j s'.
 Proof.
   intros lt d. destruct (r_steady ltac:(lia)) as [r_subst r_solid]. destruct (etower_y j lt) as [_ e2]. assert (lN : S (at_ j) < N) by (rewrite etower_len; lia). set (y := at_ j) in *. set (u := var (K := K) (b + j + j)).
   assert (low : forall A, ty_in (at_ (S j)) A = true -> subst_ty A s = A) by (intros A inA; apply (proj1 fixes); intros i hi; apply (edown_left _ _ d); pose proof (proj1 (proj1 vars_below _ _) inA) as f; rewrite Forall_forall in f; now apply f).
@@ -149,8 +149,8 @@ Proof.
   { apply (proj1 fixes). intros i hi. rewrite lookup_set by lia. pose proof (proj1 (proj1 vars_below _ _) (eshape_in j _ (le_n _))) as f. rewrite Forall_forall in f. specialize (f i hi). destruct (Nat.eqb_spec i y); [lia|reflexivity]. }
   set (st := step r N y (S y) (eshape j) u).
   assert (sa : forall i, i < N -> sub_lookup st i = if Nat.eqb i (S y) then r (eshape j) u else if Nat.eqb i y then u else var i) by (intros i hi; unfold st, step; rewrite put_at by exact hi; now rewrite one).
-  assert (t : take r D s (S y) = Some (compose s st)).
-  { unfold take, entry. rewrite e2, low by (apply eshape_in; lia). cbn [eshape gone_end]. replace (Nat.ltb (b + j + j) (S (b + j + j))) with true by (symmetry; apply Nat.ltb_lt; lia). cbn [tm_vars is_in existsb].
+  assert (t : take r all D s (S y) = Some (compose s st)).
+  { unfold take, entry. rewrite e2, low by (apply eshape_in; lia). cbn [eshape gone_end all Bool.eqb]. replace (Nat.ltb (b + j + j) (S (b + j + j))) with true by (symmetry; apply Nat.ltb_lt; lia). cbn [tm_vars is_in existsb].
     replace (Nat.eqb (S (b + j + j)) (b + j + j)) with false by (symmetry; apply Nat.eqb_neq; lia). cbn [orb].
     assert (no : is_in (S y) (ty_vars (eshape (S j))) = false) by (apply (proj1 vars_in); apply eshape_in; unfold y; lia). cbn [eshape] in no. rewrite no. reflexivity. }
   assert (leN : at_ (S j) <= N) by (rewrite etower_len; lia).
@@ -173,15 +173,15 @@ Proof.
     destruct (Nat.eqb_spec z (S y)) as [->|]; [|destruct (Nat.eqb_spec z y) as [->|]; [unfold u; cbn [subst_tm]; unfold y; now rewrite k1, k3|reflexivity]].
     unfold y at 1. rewrite k2, ecell_step, r_subst by (apply eshape_lists). unfold u. cbn [subst_tm]. rewrite k3. f_equal. rewrite <- ekappa_shape. apply (proj1 agree). intros x hx. apply ekappa_low; [lia|]. pose proof (proj1 (proj1 vars_below _ _) (eshape_in j _ (le_n _))) as f'. rewrite Forall_forall in f'. specialize (f' x hx). lia.
 Qed.
-Lemma edown_all j : j <= k -> forall fuel s, j <= fuel -> edown j s -> exists s', reduce r fuel D s = Some s' /\ edown 0 s'.
+Lemma edown_all j : j <= k -> forall fuel s, j <= fuel -> edown j s -> exists s', reduce r all fuel D s = Some s' /\ edown 0 s'.
 Proof.
   induction j as [|j IH]; intros le fuel s f d.
-  - exists s. split; [|exact d]. apply reduce_done, next_none. intros c lc. destruct (to_go D s c) eqn:g; [|reflexivity]. exfalso. apply to_go_ok in g as (kc & eq_).
+  - exists s. split; [|exact d]. apply reduce_done, next_none. intros c lc. destruct (to_go all D s c) eqn:g; [|reflexivity]. exfalso. apply to_go_ok in g as (_ & kc & eq_).
     assert (l0 : c < at_ 0) by (destruct (Nat.lt_ge_cases c (at_ 0)) as [|ge]; [assumption|]; pose proof (edown_gone _ _ d c ge lc) as no; apply is_left_ok in kc; congruence). destruct eq_ as (B & x & y & ec). rewrite (lookup_etower 0) in ec by (lia || assumption).
     exact (base_no_eqv c B x y ec).
   - destruct fuel as [|fuel]; [lia|]. cbn [reduce]. rewrite (edown_next j s) by (assumption || lia). destruct (edown_take j s) as [s1 [t d1]]; [lia|exact d|]. rewrite t. apply IH; [lia|lia|exact d1].
 Qed.
-Theorem contract_etower : contract r D = Some (base, kap, ids (S b)).
+Theorem contract_etower : contract r all D = Some (base, kap, ids (S b)).
 Proof.
   destruct (edown_all k (le_n _) N (ids N)) as [s [e d]]; [rewrite etower_len; lia|exact edown_start|]. destruct d as [dl dleft dgone din dk]. rewrite ?Nat.add_0_r in *.
   assert (small : S b <= N) by (rewrite etower_len; lia).
@@ -191,7 +191,7 @@ Proof.
   assert (xs : filter (is_left s) (seq 0 N) = seq 0 (S b)).
   { replace N with (S b + (N - S b)) by lia. rewrite seq_app, filter_app. rewrite (filter_ext_in _ (fun _ => true)), filter_true; [|intros x hx; apply in_seq in hx; apply is_left_ok, dleft; lia].
     rewrite (filter_ext_in _ (fun _ => false)), filter_false; [apply app_nil_r|]. intros x hx. apply in_seq in hx. apply dgone; lia. }
-  rewrite (contract_result r D s _ e xs). cbn zeta. set (new := arguments (map _ (seq 0 N))).
+  rewrite (contract_result r all D s _ e xs). cbn zeta. set (new := arguments (map _ (seq 0 N))).
   assert (nx : forall i, i < S b -> sub_lookup new i = var i) by (intros i hi; unfold new; rewrite lookup_list by lia; now rewrite index_seq).
   assert (ek : compose s new = kap).
   { rewrite sk. apply (proj2 (proj2 fixes)). intros i hi. apply nx. pose proof (proj1 (proj2 (proj2 vars_below) _ _) (proj2 (proj2 (etower_scope k)))) as f. rewrite Forall_forall in f. now apply f. }

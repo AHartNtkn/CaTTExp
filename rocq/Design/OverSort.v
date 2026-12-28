@@ -287,9 +287,10 @@ Definition star_signature q (E : Ctx K) : bool :=
   Nat.leb q (len E) && existsb (over_star q E) (seq q (len E - q)) &&
   forallb (fun j => match lookup E j with Some A => star_entry q E j A | None => false end) (seq q (len E - q)).
 Definition any_direction (first : bool) q E := if first then star_signature q E else last_signature q E.
-(* what (nat) reads *)
+(* What (nat) reads. It need not have a carrier over ⋆: the type of a component is read over the entries before it, and those before the
+   first family can have a source that only [classify] reads, such as Core(Z) (Examples/OverSortCoreFirst.v) *)
 Definition star_any q (E : Ctx K) : bool :=
-  Nat.leb q (len E) && existsb (over_star q E) (seq q (len E - q)) &&
+  Nat.leb q (len E) &&
   forallb (fun j => match lookup E j with Some A => negb (is_plain (role_at q E j)) || ends_read q E false A || value_read q E A | None => false end) (seq q (len E - q)).
 
 (* 3. Morphisms. As in Core/Structures.v, with the components counted by [comps] *)
@@ -481,5 +482,5 @@ Definition star_rows (b : st_name) (ix : Data K) : option (row K) :=
 (* The kernel's table, and these rows where it has none *)
 Definition star_table : table K := {|
   term_rows := fun k ix => match term_rows K T k ix with Some r => Some r | None => match k with Kernel.structure b => star_rows b ix | _ => None end end;
-  same_name := same_name K T; same_name_sound := same_name_sound K T; pasting := pasting K T; 
-  side_condition := side_condition K T; width := width K T; width_subst := width_subst K T; width_former := width_former K T |}.
+  same_name := same_name K T; same_name_sound := same_name_sound K T; pasting := pasting K T; coherence_case := coherence_case K T;
+  operation_case := operation_case K T; width := width K T; width_subst := width_subst K T; width_former := width_former K T |}.

@@ -14,7 +14,7 @@ Definition def_row (d : definition) : row K := {| premises := []; arity := def_a
 Definition with_definitions (defs : definitions) : table K := {|
   term_rows := fun k ix => match defs k with Some d => match ix with d_nil => Some (def_row d) | _ => None end | None => term_rows K base k ix end;
   same_name := same_name K base; same_name_sound := same_name_sound K base;
-  pasting := pasting K base; side_condition := side_condition K base; width := width K base; width_subst := width_subst K base; width_former := width_former K base |}.
+  pasting := pasting K base; coherence_case := coherence_case K base; operation_case := operation_case K base; width := width K base; width_subst := width_subst K base; width_former := width_former K base |}.
 
 (* The body of a definition is stored with earlier definitions unfolded. *)
 Definition unfold (defs : definitions) : table_map := {|
@@ -45,7 +45,8 @@ Record natural : Type := {
     term_rows K base k (map_data (unfold defs) ix) = Some (map_row (unfold defs) r);
   pasting_natural : forall defs D, let m := unfold defs in deep_ctx D = true -> pasting K base (map_ctx m D) = pasting K base D;
   side_natural : forall defs D A t u, let m := unfold defs in deep_ctx D = true -> deep_ty (arr A t u) = true ->
-    side_condition K base (map_ctx m D) (map_ty m A) (map_tm m t) (map_tm m u) = side_condition K base D A t u;
+    coherence_case K base (map_ctx m D) (map_ty m A) (map_tm m t) (map_tm m u) = coherence_case K base D A t u /\
+    operation_case K base (map_ctx m D) (map_ty m A) (map_tm m t) (map_tm m u) = operation_case K base D A t u;
   (* an object keeps its inputs, so a cell's gap stays a gap (Typing.v, gap_ok) *)
   width_natural : forall defs, separate defs -> forall G t, ok_tm K (with_definitions defs) G t star ->
     Nat.max 1 (width K base t) <= Nat.max 1 (width K base (map_tm (unfold defs) t)) }.
@@ -59,7 +60,7 @@ Context (defs : definitions) (apart : separate defs) (entries : forall k d, defs
 Definition unfold_coherences :=
   straight_coherences (unfold defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) (with_definitions defs) base
     (fun D pc ps => eq_trans (pasting_natural nat_ defs D pc) ps)
-    (fun D A t u pc pt side => eq_trans (proj2 (side_natural nat_ defs D A t u pc pt)) side).
+    (fun D A t u pc pt side => eq_trans (f_equal2 orb (proj1 (side_natural nat_ defs D A t u pc pt)) (proj2 (side_natural nat_ defs D A t u pc pt))) side).
 Lemma unfold_images k ix r : term_rows K (with_definitions defs) k ix = Some r -> ok_all K (with_definitions defs) (given r) ->
   ok_all K base (map (map_premise (unfold defs)) (given r)) ->
   { t & (tm_image (unfold defs) k ix (map_data (unfold defs) ix) = Some (len (arity r), t)) *

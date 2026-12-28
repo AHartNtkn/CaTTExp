@@ -101,4 +101,3 @@ Definition Gback := sub_ (sub_ sect vkf) (vwa (pf mth0) mup0). Definition Gcell 
 Lemma dq0 : ok_tm name T S0 mup0 (subst_ty Qq (list_sub (Row 0 11 ++ [pf mth0]))). Proof. refine (ok_as _ _ _ _ (snd (fst same_components)) _). vm_compute. reflexivity. Qed.
 Theorem section_G : is_back VG (v 13) (v 14) Gback Gcell.
 Proof. exact (sect_G (pf mth0) mup0 (fst (fst same_components)) dq0 _ _ (sect_W _ _ (snd (fst glued_section)) (snd glued_section))). Qed.
-Print Assumptions section_G.

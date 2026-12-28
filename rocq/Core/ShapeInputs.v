@@ -28,7 +28,7 @@
        along the cells κ at the boundary of c by one coherence [move j], over
        x, y and, at each level i < j, p_i, p′_i, MV_i(p_i) ≡ p′_i and the same
        for q. At j = 1 that is mv of Core/Structures.v.
-   So κ has one cell for each cell of Dᵏ. (unit) has the form of (con): the
+   So κ has one cell for each cell of Dᵏ. (unit) has the form of (coh′): the
    generic (f, κ) is contracted to ([α], the cells of (lift)), and C is any
    type over them, as the sheet has it (no condition on C).
 

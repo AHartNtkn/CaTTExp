@@ -166,9 +166,9 @@ Proof.
     + destruct hz as [<-|[]]. destruct (is_in x V) eqn:i; [apply inV, stay, inV in i; now rewrite i|]. destruct (is_in w V) eqn:j; [apply inV, below in j; lia|lia].
 Qed.
 (* The computation, with its derivation *)
-Lemma take_typed s hs c s' : eliminates s hs -> typed s -> to_go D s c = true -> take refl_ D s c = Some s' -> typed s'.
+Lemma take_typed chosen s hs c s' : eliminates s hs -> typed s -> to_go chosen D s c = true -> take refl_ chosen D s c = Some s' -> typed s'.
 Proof.
-  intros e d g t. apply to_go_ok in g as (k & _). unfold take in t. destruct (subst_ty (entry D c) s) as [|B a b|B a b] eqn:h; try discriminate. destruct (gone_end a b) as [[y u]|] eqn:ge; [|discriminate].
+  intros e d g t. apply to_go_ok in g as (_ & k & _). unfold take in t. destruct (subst_ty (entry D c) s) as [|B a b|B a b] eqn:h; try discriminate. destruct (gone_end chosen a b) as [[y u]|] eqn:ge; [|discriminate].
   destruct (_ || _) eqn:o; [discriminate|]. apply orb_false_iff in o as [o1 o2]. injection t as <-.
   unfold entry in h. destruct (lookup D c) as [[|B0 a0 b0|B0 a0 b0]|] eqn:at_; try discriminate. cbn [subst_ty] in h. injection h as <- <- <-.
   assert (no : forall z l, is_in z l = false -> ~ In z l) by (intros z l f i; apply is_in_ok in i; congruence).
@@ -179,11 +179,11 @@ Proof.
   - apply (typed_step s hs c B0 a0 b0 a0 b0 y); auto. intros ->. apply o2. rewrite e1. right. left. now left.
   - apply (typed_step s hs c B0 a0 b0 b0 a0 y); auto. intros ->. apply o2. rewrite e1. right. right. now left.
 Qed.
-Lemma reduce_typed fuel : forall s hs s', eliminates s hs -> typed s -> reduce refl_ fuel D s = Some s' -> typed s'.
+Lemma reduce_typed chosen fuel : forall s hs s', eliminates s hs -> typed s -> reduce refl_ chosen fuel D s = Some s' -> typed s'.
 Proof.
-  induction fuel as [|fuel IH]; intros s hs s' e d; cbn [reduce]; pose proof (next_ok D s) as nx; destruct (next D s) as [c|]; try discriminate; try (intros [= <-]; exact d).
-  destruct (take _ _ _ _ _) as [s1|] eqn:t; [|discriminate]. destruct nx as [_ [g _]]. apply (IH s1 (c :: hs)); [|exact (take_typed s hs c s1 e d g t)].
-  eapply take_step; [exact e| |exact t]. apply to_go_ok in g as (k & _). now apply is_left_ok.
+  induction fuel as [|fuel IH]; intros s hs s' e d; cbn [reduce]; pose proof (next_ok chosen D s) as nx; destruct (next chosen D s) as [c|]; try discriminate; try (intros [= <-]; exact d).
+  destruct (take _ _ _ _ _) as [s1|] eqn:t; [|discriminate]. destruct nx as [_ [g _]]. apply (IH s1 (c :: hs)); [|exact (take_typed chosen s hs c s1 e d g t)].
+  eapply take_step; [exact e| |exact t]. apply to_go_ok in g as (_ & k & _). now apply is_left_ok.
 Qed.
 (* Every elimination, in any order *)
 Theorem elim_typed s hs : eliminates s hs -> inhabited (typed s).
@@ -205,11 +205,11 @@ Proof.
   rewrite lookup_list by exact lx. constructor. rewrite context_lookup, nth_error_map. destruct (In_nth _ _ 0 hx') as [m [lm em]]. rewrite <- em, index_nth by assumption.
   rewrite (nth_error_nth' _ 0 lm). cbn [option_map]. f_equal. unfold k. rewrite (proj1 assoc); [reflexivity|]. rewrite L. rewrite em. exact (lookup_scope D x _ iD (entry_at x lx)).
 Qed.
-Theorem kappa_typed G k l : contraction cell D = Some (G, k, l) -> ok_sub G k D.
+Theorem kappa_typed chosen G k l : contraction cell chosen D = Some (G, k, l) -> ok_sub G k D.
 Proof.
-  unfold contraction, contract. destruct (reduce refl_ n D (ids n)) as [s|] eqn:r; [|discriminate]. intros [= <- <- _].
+  unfold contraction, contract. destruct (reduce refl_ chosen n D (ids n)) as [s|] eqn:r; [|discriminate]. intros [= <- <- _].
   assert (e : exists hs, eliminates s hs) by (destruct (reduce_steps cell D _ _ _ _ _ (starts cell D) r) as (hs & e & _); now exists hs).
-  pose proof (reduce_typed n _ _ _ (starts cell D) typed_start r) as d.
+  pose proof (reduce_typed chosen n _ _ _ (starts cell D) typed_start r) as d.
   assert (all : forall x, In x (left_over D s) <-> x < n /\ is_left s x = true) by (intros x; unfold left_over; rewrite filter_In, in_seq; split; intros [h1 h2]; (split; [lia|exact h2])).
   assert (nd : NoDup (left_over D s)) by apply NoDup_filter, seq_NoDup.
   exact (left_typed s (left_over D s) e d all nd).

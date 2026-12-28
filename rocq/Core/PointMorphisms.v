@@ -12,7 +12,7 @@
    long arguments. Sections 2 and 4 have tools for cells between cells. *)
 From Stdlib Require Import NArith Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.CellsTyped Core.Contract Core.ContractInduction Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.DescExamples Core.CocartesianForm Core.CocartesianEquiv Core.LastLifts Core.GroupoidFibrations Core.ConstantTargets Core.Equations Core.InductionEvery.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.CheckOnce Core.Subst Core.CellsTyped Core.Contract Core.ContractInduction Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.DescExamples Core.CocartesianForm Core.CocartesianEquiv Core.LastLifts Core.GroupoidFibrations Core.ConstantTargets Core.Equations Core.InductionEvery.
 Import ListNotations.
 Local Notation v := (@var name).
 Local Notation under := (FibData.under n_cell).
@@ -20,10 +20,10 @@ Local Notation thn := (thn n_cell). Local Notation path := (path n_cell). Local 
 Local Notation pre_ := (pre_ n_cell). Local Notation post_ := (post_ n_cell). Local Notation assoc := (assoc n_cell). Local Notation one_l := (one_l n_cell). Local Notation one_r := (one_r n_cell).
 
 (* 1. Typing without checking the context again, and typing of long lists of arguments *)
-Definition ctm (G : Ctx name) t A := is_type name T (infer name T (check_premises name T 60) G t) A.
+Definition ctm (G : Ctx name) t A := has_type_once name T 60 G t A.
 Definition same_ty (A B : Ty name) := is_type name T (Some A) B.
 Lemma ctm_sound G t A : ctm G t A = true -> ok_tm name T G t A.
-Proof. intros e. apply (infer_sound _ _ _ (check_premises_sound name T 60)). exact (is_type_sound _ _ _ _ e). Qed.
+Proof. apply has_type_once_sound. Qed.
 Definition sub_ (t : Tm name) l := subst_tm t (list_sub l).
 (* the type that a list of arguments gives to the entry i of D *)
 Definition typ (D : Ctx name) i (l : list (Tm name)) := match lookup D i with Some A => subst_ty A (list_sub (firstn i l)) | None => star end.
@@ -122,7 +122,7 @@ Definition usual_one q E k (ps sg : list (Tm name)) F : Tm name := let m := k - 
     [W; F; x; a1; pf c; one_; kn_beta q (con_ix q E k (tgt_ E k)) (ps ++ firstn m sg ++ [opP W X; along_one n_st q (Brep.take k E) (arr star (v q) (tgt_ E k)) (ps ++ firstn m sg) (opP W X)])].
 
 (* 3. The kernel's whiskering of ≡ by a map, which is an induction term, and the same as one coherence *)
-(* whiskering by contraction (con) and by one coherence *)
+(* whiskering by the kernel's second form and by one coherence *)
 Definition Pw : list (Ty name) := [star; star; ob 0 1; star; ob 1 3].
 Definition Pwc := ctx_of Pw.
 Definition hv_ f := comp (v 0) (v 1) (v 2) (v 3) f.

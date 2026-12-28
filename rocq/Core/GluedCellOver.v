@@ -123,4 +123,3 @@ Definition QGl := [v 5; v 13; v 1; v 2; oU; tm oup; tm oleg; oE; nt (upsS ops) 1
 Definition OQl := [v 0; v 0; top_; top_; v 2; v 3; v 4; v 15; v 16; v 17; v 18; v 26; v 27; v 28; v 28; v 31; v 32; v 33; v 34; v 35; v 36; v 39; v 40; v 41; v 42; v 43].
 Theorem glued_cell_over : ok_ctx name T Gc * ok_tm name T Gc ov2 (subst_ty bH2 (list_sub QGl)).
 Proof. split; [exact (fst (fst (fst (gluing_ok t_eqv))))|apply ctm_sound; vmc]. Qed.
-Print Assumptions glued_cell_over.

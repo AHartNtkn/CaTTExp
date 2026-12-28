@@ -9,7 +9,7 @@
    word reads on the whiskering pattern is like that, used in Core/WhiskerShape.v
    ([Rk_sim]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax GraySupport DesArity DesUnits OneCellCases.
+From CaTTExp Require Import Syntax GraySupport DesArity DesUnits.
 Import ListNotations.
 
 Section Side.
@@ -28,17 +28,11 @@ Proof.
   - intros [-> ->]. auto.
   - intros [s [et eu]]. destruct (IH _ s) as [e1 [e2 e3]]. cbn [endpoints dim type_support] in *. rewrite e1, e2, e3, et, eu. auto.
 Qed.
-Lemma value_sim G A A' t t' u u' : sim A A' -> A <> star -> top_support t = top_support t' -> top_support u = top_support u' ->
-  only_cell G A t u (top_support t) (top_support u) = only_cell G A' t' u' (top_support t') (top_support u').
-Proof.
-  intros s high et eu. destruct (sim_parts _ _ s) as [e1 [e2 _]]. destruct A as [|B a b]; [easy|]. destruct A' as [|B' a' b']; [destruct B; easy|].
-  unfold only_cell. now rewrite e1, e2, et, eu.
-Qed.
 Theorem gray_side_sim G B a b B' a' b' t t' u u' : sim (arr B a b) (arr B' a' b') -> top_support t = top_support t' -> top_support u = top_support u' ->
   gray_side G (arr B a b) t u = gray_side G (arr B' a' b') t' u'.
 Proof.
-  intros s et eu.
-  unfold gray_side, gray_operation. now rewrite (value_sim G _ _ _ _ _ _ s ltac:(discriminate) et eu).
+  intros s et eu. destruct (sim_parts _ _ s) as [e1 [e2 e3]].
+  unfold gray_side, gray_coherence, gray_operation, coherence_case, ends_ok, term_support. rewrite e1, e2, e3, et, eu. reflexivity.
 Qed.
 (* A coherence over D depends on its type only through [sim] *)
 Lemma coh_top_sim D A A' s : sim A A' -> top_support (coh D A s) = top_support (coh D A' s).
@@ -46,13 +40,18 @@ Proof.
   intros h. destruct A as [|B a b], A' as [|B' a' b']; cbn [sim] in h; try contradiction; try reflexivity.
   all: destruct B as [|C c d]; try destruct B' as [|C' c' d']; cbv iota in h; try contradiction.
   - destruct h as [-> ->]. reflexivity.
-  - destruct h as [h [ea eb]]. cbn [top_support]. now rewrite (value_sim D _ _ a a' b b' h ltac:(discriminate) ea eb).
+  - destruct h as [h [ea eb]]. destruct (sim_parts _ _ h) as [f1 [f2 f3]]. cbn [top_support].
+    unfold coherence_case, ends_ok. rewrite f1, f3, ea, eb. reflexivity.
 Qed.
 
 (* A unary coherence of the top cell of a disk: its support is the image of the top *)
 Theorem unary_image n s : top_support (coh (disk (K:=K) (S n)) (disk_ty (S n)) s) = image_support (sub_tops s) [[S n + S n]].
 Proof.
-  cbn [disk_ty]. now erewrite coh_value by exact (disk_one n).
+  change (disk_ty (K:=K) (S n)) with (arr (disk_ty (K:=K) n) (var (n + n)) (var (S (n + n)))). cbn [top_support].
+  destruct n as [|m]; [now rewrite disk_top_chain|].
+  change (disk_ty (K:=K) (S m)) with (arr (disk_ty (K:=K) m) (var (m + m)) (var (S (m + m)))) at 1. cbv iota.
+  change (arr (disk_ty (K:=K) m) (var (m + m)) (var (S (m + m)))) with (disk_ty (K:=K) (S m)). rewrite ends_differ.
+  now rewrite disk_top_chain.
 Qed.
 Corollary unary_sim n A s : sim A (disk_ty (S n)) -> top_support (coh (disk (K:=K) (S n)) A s) = image_support (sub_tops s) [[S n + S n]].
 Proof. intros h. rewrite (coh_top_sim _ _ _ s h). apply unary_image. Qed.

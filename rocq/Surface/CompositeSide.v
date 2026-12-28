@@ -1,6 +1,6 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Sorting.Permutation Lia.
-From CaTTExp Require Import Syntax Pasting Weakening Subst GrayBasis GraySupport GraySupportFacts StrictCell StrictComplex
-  StrictInterpret StrictSubstitution StrictFaces StrictReach StrictHomIndex StrictTensorRows StrictIntervals Surface.Words Surface.Composites OneCellCases StrictModel.
+From CaTTExp Require Import Syntax Pasting Weakening Subst GraySupport GraySupportFacts StrictCell StrictComplex
+  StrictInterpret StrictSubstitution StrictFaces StrictReach StrictHomIndex StrictTensorRows StrictIntervals Surface.Words Surface.Composites.
 Import ListNotations.
 
 (* The generic composites of Words.v satisfy the Gray side condition, in every dimension.
@@ -114,14 +114,28 @@ Proof.
   - intros (i & s & lt & here). destruct (Nat.eq_dec i n) as [->|]; [destruct s; auto|]. left. exists i, s. split; [lia|exact here].
 Qed.
 
-(* ** Total ends *)
-Lemma conclude (G : Ctx) (B : Ty) t u d : tensor_dim (homs G) = d -> dim K B = d -> ends_ok G B = true ->
-  (forall w, In w (term_support t B) <-> In w (GrayBasis.boundary false (homs G))) ->
-  (forall w, In w (term_support u B) <-> In w (GrayBasis.boundary true (homs G))) ->
-  total_case G B (term_support t B) (term_support u B) = true.
+(* ** Closed supports *)
+Lemma conclude (G : Ctx) (C : Ty) a b t u d x y : let B := arr C a b in
+  pasting_invariant G -> tensor_dim (homs G) = S d -> dim K B = S d -> ends_ok G B = true ->
+  (forall w, In w (term_support t B) <-> In w (GraySupport.boundary false (homs G))) ->
+  (forall w, In w (term_support u B) <-> In w (GraySupport.boundary true (homs G))) ->
+  bounded_support G x y d (GraySupport.boundary true (homs G)) ->
+  (exists w, degree G w = d /\ In w (GraySupport.boundary false (homs G)) /\ ~ In w (GraySupport.boundary true (homs G))) ->
+  gray_operation G B t u = true /\ coherence_case G B (top_support t ++ type_support B) (top_support u ++ type_support B) = false.
 Proof.
-  intros height dB ends src tgt. unfold total_case. rewrite ends, dB, height, Nat.eqb_refl. cbn [andb].
-  apply andb_true_iff. split; now apply support_eqb_spec, down_congr.
+  intros B inv height dB ends src tgt bound (w & deg & here & away).
+  assert (src' : support_eqb (down G (term_support t B)) (down G (GraySupport.boundary false (homs G))) = true)
+    by (apply support_eqb_spec, down_congr; exact src).
+  assert (tgt' : support_eqb (down G (term_support u B)) (down G (GraySupport.boundary true (homs G))) = true)
+    by (apply support_eqb_spec, down_congr; exact tgt).
+  split.
+  - unfold gray_operation. cbn [B]. fold B. rewrite ends, src', tgt', dB, height, Nat.eqb_refl. reflexivity.
+  - unfold coherence_case. rewrite ends. cbn [andb]. fold (term_support t B) (term_support u B).
+    destruct (support_eqb (down G (term_support t B)) (down G (term_support u B))) eqn:same; [exfalso|reflexivity].
+    rewrite support_eqb_spec in same, src', tgt'. apply away.
+    assert (valid : bounded_support G x y d (dedup (GraySupport.boundary true (homs G)))) by (intros v; rewrite dedup_in; apply bound).
+    rewrite <- dedup_in. apply (proj2 (face_closure_grade G inv x y (tensor_dim (homs G)) d _ valid) w deg).
+    fold (down G (GraySupport.boundary true (homs G))). apply tgt', same, src'. now apply down_contains.
 Qed.
 
 (* ** Renaming *)
@@ -373,9 +387,9 @@ Proof.
         rewrite (proj2 (Nat.eqb_neq k 0)) by lia; eauto.
 Qed.
 Lemma boundary_at k p q s w : k < p -> k < q -> p = S k \/ q = S k -> 2 <= Nat.max p q ->
-  In w (GrayBasis.boundary s (homs (glued k p q))) <-> low k p q (Nat.max p q - 1) w \/ surface s k p q w.
+  In w (GraySupport.boundary s (homs (glued k p q))) <-> low k p q (Nat.max p q - 1) w \/ surface s k p q w.
 Proof.
-  intros lt lt' thin big. unfold GrayBasis.boundary. rewrite in_app_iff, glued_tensor by assumption.
+  intros lt lt' thin big. unfold GraySupport.boundary. rewrite in_app_iff, glued_tensor by assumption.
   rewrite low_chains, chain_at by (auto; lia). replace (S (Nat.max p q - 1 - 1)) with (Nat.max p q - 1) by lia. unfold surface.
   destruct (Nat.eqb_spec k 0) as [->|ne]; [|tauto]. split; (intros [here|here]; [now left|right]).
   - destruct here as (_ & e & w' & pr & side). now rewrite <- side by lia.
@@ -643,21 +657,31 @@ Lemma composite_sided fuel k p q A t u : k < p -> k < q -> p = S k \/ q = S k ->
   composite_type fuel k p q = arr A t u ->
   (forall w, In w (type_support A) <-> low k p q (Nat.max p q - 1) w) ->
   (forall w, In w (top_support t) <-> surface false k p q w) -> (forall w, In w (top_support u) <-> surface true k p q w) ->
-  total_case (glued k p q) A (term_support t A) (term_support u A) = true.
+  gray_operation (glued k p q) A t u = true /\ coherence_case (glued k p q) A (top_support t ++ type_support A) (top_support u ++ type_support A) = false.
 Proof.
   intros lt lt' thin enough big eq sa st su. pose proof (dim_composite (K := K) fuel k p q lt lt' enough) as dA. rewrite eq in dA. cbn [dim] in dA.
   pose proof (composite_ends fuel k p q lt lt' thin enough) as ends. rewrite eq in ends.
-  assert (all : forall s w, (surface s k p q w \/ low k p q (Nat.max p q - 1) w) <-> In w (GrayBasis.boundary s (homs (glued k p q))))
+  destruct A as [|C a b]; [cbn in dA; lia|].
+  assert (all : forall s w, (surface s k p q w \/ low k p q (Nat.max p q - 1) w) <-> In w (GraySupport.boundary s (homs (glued k p q))))
     by (intros s w; rewrite boundary_at by assumption; tauto).
-  apply (conclude (glued k p q) A t u (Nat.max p q - 1)).
+  apply (conclude (glued k p q) C a b t u (Nat.max p q - 2) 0 (right_variable k p 1)).
+  - now apply glued_invariant.
   - rewrite glued_tensor by assumption. lia.
   - lia.
-  - destruct A as [|C a b]; [cbn in dA; lia|]. unfold ends_ok. change (endpoints (arr C a b)) with (endpoints (arr (arr C a b) t u)). rewrite ends. cbn zeta. rewrite glued_objects by exact lt.
+  - unfold ends_ok. change (endpoints (arr C a b)) with (endpoints (arr (arr C a b) t u)). rewrite ends. cbn zeta. rewrite glued_objects by exact lt.
     destruct (Nat.eqb_spec k 0) as [->|ne]; [rewrite (proj2 (Nat.eqb_neq q 0)) by lia|]; cbn [hd last var_at Nat.eqb andb].
     + rewrite name_high by lia. apply Nat.eqb_eq. lia.
     + rewrite name_low by lia. reflexivity.
   - intros w. unfold term_support. rewrite in_app_iff, st, sa. apply all.
   - intros w. unfold term_support. rewrite in_app_iff, su, sa. apply all.
+  - intros w here. apply all in here. assert (some : exists j e, 1 <= j /\ j <= Nat.max p q - 1 /\ shape k p q j e w).
+    { destruct here as [here|here]; [apply surface_shape in here as (e & here); auto; exists (Nat.max p q - 1), e; repeat split; auto; lia|].
+      apply low_shape in here as (j & e & pos & less & here); auto; [|lia]. exists j, e. repeat split; auto; lia. }
+    destruct some as (j & e & pos & less & here'). apply shape_graded in here' as [c d]; auto. split; [exact c|lia].
+  - destruct (source_only k p q lt lt' thin big) as (w & src & a' & b'). exists w. split; [|split].
+    + apply surface_shape in src as (e & here); auto. apply shape_graded in here as [_ d]; auto; lia.
+    + apply all. now left.
+    + intros bad. apply all in bad. tauto.
 Qed.
 
 Lemma globe_support n w : In w (type_support (globe (K := K) id n)) <-> exists j e, 1 <= j /\ j < n /\ e < 2 /\ w = [2 * j + e].
@@ -670,32 +694,12 @@ Proof.
   - intros (j & e & pos & less & two & ->). destruct (Nat.eq_dec j (S n)) as [->|]; [|left; exists j, e; repeat split; auto; lia].
     right. destruct e as [|[|e]]; [left; left; now rewrite Nat.add_0_r|right; left; reflexivity|lia].
 Qed.
-(* The composites with fuel below [fuel] pass the side condition *)
-Definition sides_below fuel k := forall fuel' p q (A : Ty) (t u : Tm), fuel' < fuel -> k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel' ->
-  composite_type fuel' k p q = arr A t u -> gray_side (glued k p q) A t u = true.
-Lemma composite_cells fuel k p q (A : Ty) (t u : Tm) : sides_below fuel k -> k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel ->
-  composite_type fuel k p q = arr A t u -> cell_term (glued k p q) t A /\ cell_term (glued k p q) u A.
-Proof.
-  intros below lt lt' thin enough eq.
-  pose proof (generic_typed_below gray_side pasting is_type is_term is_map (fun G p => p) model_arr model_var model_coh (fun G _ => model_nil G) model_snoc fuel k p q below lt lt' thin enough) as h.
-  rewrite eq in h. destruct h as [(_ & _ & ct) (_ & _ & cu)]. now split.
-Qed.
-Lemma composite_one fuel k p q (A : Ty) (t u : Tm) : sides_below fuel k -> k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel -> composite_type fuel k p q = arr A t u ->
-  (2 <= Nat.max p q -> total_case (glued k p q) A (term_support t A) (term_support u A) = true) ->
-  exists c, only_cell (glued k p q) A t u (top_support t) (top_support u) = Some c /\ bag_eq c (top_chain (homs (glued k p q))).
-Proof.
-  intros below lt lt' thin enough eq total. destruct (composite_cells fuel k p q A t u below lt lt' thin enough eq) as [ct cu].
-  apply total_only; [now apply glued_pasting|exact ct|exact cu|]. pose proof (dim_composite (K := K) fuel k p q lt lt' enough) as d. rewrite eq in d. cbn [dim] in d.
-  destruct A as [|C a b]; [|apply total; cbn [dim] in d; lia].
-  assert (k = 0 /\ p = 1 /\ q = 1) as (-> & -> & ->) by (cbn [dim] in d; lia). destruct fuel as [|fuel]; [lia|]. injection eq as <- <-. repeat split; reflexivity.
-Qed.
-Lemma composite_supports fuel k p q (A : Ty) (t u : Tm) : sides_below fuel k -> k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel -> 2 <= Nat.max p q ->
+Lemma composite_supports fuel k p q (A : Ty) (t u : Tm) : k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel -> 2 <= Nat.max p q ->
   composite_type fuel k p q = arr A t u ->
   (forall w, In w (type_support A) <-> low k p q (Nat.max p q - 1) w) /\
   (forall w, In w (top_support t) <-> surface false k p q w) /\ (forall w, In w (top_support u) <-> surface true k p q w).
 Proof.
-  revert p q A t u. induction fuel as [|fuel IH]; intros p q A t u sides lt lt' thin enough big eq; [lia|].
-  assert (sides' : sides_below fuel k) by (intros fuel' p' q' A' t' u' less; now apply sides, Nat.lt_lt_succ_r).
+  revert p q A t u. induction fuel as [|fuel IH]; intros p q A t u lt lt' thin enough big eq; [lia|].
   destruct (composite_type_step (K := K) fuel k p q lt lt') as [(-> & -> & step)|(low1 & low2 & step)]; rewrite step in eq; clear step.
   - unfold stacked_type in eq. injection eq as <- <- <-. rewrite Nat.max_id. replace (S k - 1) with k by lia.
     unfold low, surface, surviving. rewrite Nat.max_id. replace (S k - 1) with k by lia. rewrite (proj2 (Nat.eqb_neq k 0)) by lia.
@@ -722,16 +726,13 @@ Proof.
     assert (tops : (forall w, In w (type_support (arr B t' u')) <-> low k (first_face p q) (second_face p q) (Nat.max p q - 1) w) /\
       forall s w, In w (top_support (coh (glued k (first_face p q) (second_face p q)) (arr B t' u') s)) <->
         In w (image_support (sub_tops s) (top_chain (homs (glued k (first_face p q) (second_face p q)))))).
-    { assert (parts : (forall w, In w (type_support (arr B t' u')) <-> low k (first_face p q) (second_face p q) (Nat.max p q - 1) w) /\
-        (2 <= Nat.max (first_face p q) (second_face p q) -> total_case (glued k (first_face p q) (second_face p q)) B (term_support t' B) (term_support u' B) = true)).
-      { destruct B as [|C a b].
-        - cbn [dim] in dA. split; [|lia]. intros w. split; [contradiction|]. intros (j & e & pos & bad & _). lia.
-        - cbn [dim] in dA. destruct (IH _ _ _ _ _ sides' low1 low2 thin' ltac:(lia) ltac:(lia) inner) as (sa & st & su). split.
-          + intros w. change (type_support (arr (arr C a b) t' u')) with (type_support (arr C a b) ++ top_support t' ++ top_support u').
-            rewrite !in_app_iff, sa, st, su, <- less. symmetry. apply low_step; auto; lia.
-          + intros _. exact (composite_sided fuel k _ _ _ _ _ low1 low2 thin' ltac:(lia) ltac:(lia) inner sa st su). }
-      destruct parts as [types total]. split; [exact types|]. destruct (composite_one fuel k _ _ _ _ _ sides' low1 low2 thin' ltac:(lia) inner total) as (c & e & h).
-      intros s w. rewrite (coh_value _ _ _ _ s c e). unfold image_support. rewrite !in_flat_map. split; intros (x & here & i); exists x; (split; [|exact i]); [exact (Permutation_in _ h here)|exact (Permutation_in _ (Permutation_sym h) here)]. }
+    { destruct B as [|C a b].
+      - cbn [dim] in dA. split; [|reflexivity]. intros w. split; [contradiction|]. intros (j & e & pos & bad & _). lia.
+      - cbn [dim] in dA. destruct (IH _ _ _ _ _ low1 low2 thin' ltac:(lia) ltac:(lia) inner) as (sa & st & su).
+        destruct (composite_sided fuel k _ _ _ _ _ low1 low2 thin' ltac:(lia) ltac:(lia) inner sa st su) as [_ no]. split.
+        + intros w. change (type_support (arr (arr C a b) t' u')) with (type_support (arr C a b) ++ top_support t' ++ top_support u').
+          rewrite !in_app_iff, sa, st, su, <- less. symmetry. apply low_step; auto; lia.
+        + intros s w. cbn [top_support]. fold (top_support (K := K)). cbn [type_support] in no |- *. rewrite no. reflexivity. }
     destruct tops as [types tops]. injection eq as <- <- <-.
     assert (faces : forall (last : bool) w, In w (top_support (coh (glued k (first_face p q) (second_face p q)) (arr B t' u') (face_sub k p q (if last then 1 else 0)))) <-> surface last k p q w).
     { intros last w. rewrite tops. rewrite (image_rename_in _ (face_name k p q (if last then 1 else 0)) _ (2 * first_face p q + 1 + 2 * (second_face p q - k))).
@@ -749,26 +750,13 @@ Proof.
     + intros x here. apply types, low_bounded in here; auto. lia.
 Qed.
 
-Lemma composite_total fuel k p q A t u : sides_below fuel k -> k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel -> composite_type fuel k p q = arr A t u -> 2 <= Nat.max p q ->
-  total_case (glued k p q) A (term_support t A) (term_support u A) = true.
-Proof.
-  intros below lt lt' thin enough eq big. destruct (composite_supports fuel k p q A t u below lt lt' thin enough big eq) as (sa & st & su).
-  exact (composite_sided fuel k p q A t u lt lt' thin enough big eq sa st su).
-Qed.
-Lemma sides_all fuel k : sides_below fuel k.
-Proof.
-  induction fuel as [|fuel IH]; intros fuel' p q A t u less lt lt' thin enough eq; [lia|].
-  assert (below : sides_below fuel' k) by (intros f p' q' A' t' u' h; apply IH; lia).
-  destruct (composite_one fuel' k p q A t u below lt lt' thin enough eq (composite_total fuel' k p q A t u below lt lt' thin enough eq)) as (c & e & _).
-  unfold gray_side, gray_operation. now rewrite e.
-Qed.
 Theorem composite_side fuel k p q A t u : k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel ->
   composite_type fuel k p q = arr A t u -> gray_side (glued k p q) A t u = true.
-Proof. exact (sides_all (S fuel) k fuel p q A t u (Nat.lt_succ_diag_r fuel)). Qed.
-(* The cell is the total one *)
-Theorem composite_value fuel k p q (A : Ty) (t u : Tm) : k < p -> k < q -> p = S k \/ q = S k -> p + q <= fuel -> composite_type fuel k p q = arr A t u ->
-  exists c, only_cell (glued k p q) A t u (top_support t) (top_support u) = Some c /\ bag_eq c (top_chain (homs (glued k p q))).
 Proof.
-  intros lt lt' thin enough eq. pose proof (sides_all fuel k) as below. exact (composite_one fuel k p q A t u below lt lt' thin enough eq (composite_total fuel k p q A t u below lt lt' thin enough eq)).
+  intros lt lt' thin enough eq. unfold gray_side. apply orb_true_iff. right.
+  destruct (Nat.le_gt_cases 2 (Nat.max p q)) as [big|small].
+  - destruct (composite_supports fuel k p q A t u lt lt' thin enough big eq) as (sa & st & su).
+    exact (proj1 (composite_sided fuel k p q A t u lt lt' thin enough big eq sa st su)).
+  - assert (k = 0 /\ p = 1 /\ q = 1) as (-> & -> & ->) by lia. destruct fuel as [|fuel]; [lia|]. injection eq as <- <- <-. reflexivity.
 Qed.
 End Side.

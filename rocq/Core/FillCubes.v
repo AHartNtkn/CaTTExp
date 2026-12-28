@@ -4,7 +4,7 @@
    Proof. gap(Cube(f)) has a section (Core/FillGap.v), so the map from its image is invertible
    (Core/FillImage.v), which is the premise of (fill). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures Core.Kernel Core.FibData Core.Equations Core.Fill Core.FillImage.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.CheckOnce Core.Subst Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures Core.Kernel Core.FibData Core.Equations Core.Fill Core.FillImage.
 From CaTTExp Require Core.FillFormers Core.FillGap.
 Import ListNotations.
 Local Abbreviation K := Fill.K. Local Abbreviation T := Fill.T.
@@ -12,9 +12,9 @@ Local Notation Tm := (Tm K). Local Notation v := (@var K).
 Local Ltac vmc := vm_cast_no_check (eq_refl true).
 Local Abbreviation okt := (ok_tm K T).
 (* a term checked in a context that is known *)
-Definition ctm (G : Ctx K) t A := is_type K T (infer K T (check_premises K T 60) G t) A.
+Definition ctm (G : Ctx K) t A := has_type_once K T 60 G t A.
 Lemma ctm_sound G t A : ctm G t A = true -> okt G t A.
-Proof. intros e. apply (infer_sound _ _ _ (check_premises_sound K T 60)). exact (is_type_sound _ _ _ _ e). Qed.
+Proof. apply has_type_once_sound. Qed.
 Lemma at_ G D s t A B : ok_ctx K T D -> ok_sub K T G s D -> okt D t A -> subst_ty A s = B -> okt G (subst_tm t s) B.
 Proof. intros w ds d <-. exact (tm_subst K T D G s ds (ctx_scope K T D w) t A d). Qed.
 Definition same_ty (A B : Ty K) := is_type K T (Some A) B.

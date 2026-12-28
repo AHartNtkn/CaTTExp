@@ -209,5 +209,3 @@ Proof.
     now rewrite !cast_ty, !place_relabel, !lift_sub_relabel, instantiate_relabel, !relabel_len, relabel_sub_len.
 Qed.
 End Renaming.
-
-Print Assumptions st_rows_relabel.

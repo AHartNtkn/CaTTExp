@@ -86,52 +86,67 @@ Proof.
   destruct B; [reflexivity|]. exact IH.
 Qed.
 
+Lemma e_entries G : entries (e_ctx G) = map (fun e => (fst e, e_ty (snd e))) (entries G).
+Proof. induction G; cbn; [reflexivity|]. now rewrite IHG, map_app, e_len. Qed.
+
+Lemma e_objects G : objects (e_ctx G) = objects G.
+Proof.
+  unfold objects. rewrite e_entries. induction (entries G) as [|[v A] rest IH]; [reflexivity|].
+  cbn. destruct A; cbn; [now rewrite IH|exact IH].
+Qed.
+
+Lemma e_cell_boundary A : cell_boundary (e_ty A) = cell_boundary A.
+Proof.
+  destruct A as [|B t u]; [reflexivity|]. destruct B; [reflexivity|].
+  destruct t; kill; destruct u; kill; reflexivity.
+Qed.
+
+Lemma e_entry_cell os v A : entry_cell os (v, e_ty A) = entry_cell os (v, A).
+Proof.
+  unfold entry_cell. rewrite e_endpoints, e_cell_boundary, e_dim.
+  destruct (endpoints A) as [[s t]|]; cbn; [|reflexivity].
+  destruct t; kill; reflexivity.
+Qed.
+
+Lemma e_cells G : cells (e_ctx G) = cells G.
+Proof.
+  unfold cells. rewrite e_objects, e_entries, flat_map_concat_map, map_map, <- flat_map_concat_map.
+  apply flat_map_ext. intros [v A]. apply e_entry_cell.
+Qed.
+
+Lemma e_homs G : homs (e_ctx G) = homs G.
+Proof. unfold homs. now rewrite e_cells, e_objects. Qed.
+
+Lemma e_down G xs : down (e_ctx G) xs = down G xs.
+Proof. unfold down. now rewrite e_homs, e_cells. Qed.
+
 Lemma e_var_at t i : var_at (e_tm t) i = var_at t i.
 Proof. destruct t; kill; reflexivity. Qed.
-Lemma e_variable_endpoints G v : variable_endpoints (e_ctx G) v = variable_endpoints G v.
+
+Lemma e_ends_ok G A : ends_ok (e_ctx G) (e_ty A) = ends_ok G A.
 Proof.
-  unfold variable_endpoints. rewrite e_lookup. destruct (lookup G v) as [A|]; [|reflexivity]. cbn [option_map]. rewrite e_endpoints.
-  destruct (endpoints A) as [[t u]|]; [|reflexivity]. destruct t; kill; [|reflexivity]. destruct u; kill; reflexivity.
+  unfold ends_ok. rewrite e_endpoints, e_objects.
+  destruct (endpoints A) as [[s t]|]; cbn; [|reflexivity]. now rewrite !e_var_at.
 Qed.
-Lemma e_hom_degree G v : hom_degree (e_ctx G) v = hom_degree G v.
-Proof. unfold hom_degree. rewrite e_lookup. destruct (lookup G v) as [A|]; [|reflexivity]. cbn [option_map]. now rewrite e_dim. Qed.
-Lemma e_coordinate_face G b v w : coordinate_face (e_ctx G) b v w = coordinate_face G b v w.
-Proof.
-  unfold coordinate_face. rewrite e_lookup. destruct (lookup G v) as [[|[|B a c] t u]|]; try reflexivity. destruct t; kill; [|reflexivity]. destruct u; kill; reflexivity.
-Qed.
-Lemma e_tensor_boundary G w : forall b, tensor_boundary (e_ctx G) b w = tensor_boundary G b w.
-Proof. induction w as [|v w IH]; intros b; [reflexivity|]. cbn [tensor_boundary]. now rewrite e_coordinate_face, e_hom_degree, IH. Qed.
-Lemma e_steps G : steps (e_ctx G) = steps G.
-Proof. unfold steps. rewrite e_len. apply flat_map_ext. intros v. now rewrite e_variable_endpoints, e_hom_degree. Qed.
-Lemma e_in_order G : in_order (e_ctx G) = in_order G /\ forall A, in_order (e_ctx (extend G A)) = in_order (extend G A).
-Proof.
-  induction G as [|G [IH step] B]; [split; [reflexivity|intros A; reflexivity]|]. split; [exact (step B)|]. intros [|C t u]; [exact (step B)|].
-  destruct t; kill; [|exact (step B)]. cbn. now rewrite IH, e_len.
-Qed.
-Lemma e_later G rs xs : forall ys b, later (e_ctx G) rs b xs ys = later G rs b xs ys.
-Proof. induction xs as [|x xs IH]; intros [|y ys] b; try reflexivity. cbn [later]. now rewrite e_hom_degree, IH. Qed.
-Lemma e_last_first G l : last_first (e_ctx G) l = last_first G l.
-Proof.
-  unfold last_first, ranks. rewrite (proj1 (e_in_order G)), e_len. cbv zeta. induction l as [|w l IH]; [reflexivity|]. cbn [fold_right]. rewrite IH. generalize (fold_right (insert G (map (fun v => match position v (in_order G) with Some i => i | None => 0 end) (seq 0 (len G)))) [] l) as m.
-  induction m as [|v m IHm]; [reflexivity|]. cbn [insert]. now rewrite e_later, IHm.
-Qed.
-Lemma e_generators G x y k : generators (e_ctx G) x y k = generators G x y k.
-Proof. unfold generators. now rewrite e_steps, e_len. Qed.
-Lemma e_only_cell G A t u st su : only_cell (e_ctx G) (e_ty A) (e_tm t) (e_tm u) st su = only_cell G A t u st su.
-Proof.
-  destruct A as [|B a b].
-  - destruct t; kill; [|reflexivity]. destruct u; kill; [|reflexivity]. cbn [e_tm e_ty only_cell]. now rewrite e_generators.
-  - unfold only_cell. change (e_ty (arr B a b)) with (arr (e_ty B) (e_tm a) (e_tm b)). cbv iota. change (arr (e_ty B) (e_tm a) (e_tm b)) with (e_ty (arr B a b)). rewrite e_endpoints, e_dim.
-    destruct (endpoints (arr B a b)) as [[p q]|]; [|reflexivity]. cbn [option_map fst snd]. destruct p; kill; [|reflexivity]. destruct q; kill; [|reflexivity]. cbn [e_tm].
-    unfold one_chain. rewrite e_generators, e_last_first.
-    rewrite (map_ext (gen_of (e_ctx G)) (gen_of G)); [reflexivity|]. intros w. unfold gen_of. now rewrite !e_tensor_boundary.
-Qed.
+
+Lemma e_variable_full G xs : variable_full (e_ctx G) xs = variable_full G xs.
+Proof. unfold variable_full. now rewrite e_objects, e_len. Qed.
+
+Lemma e_coherence_case G A st su :
+  coherence_case (e_ctx G) (e_ty A) st su = coherence_case G A st su.
+Proof. unfold coherence_case. now rewrite e_ends_ok, !e_down, !e_variable_full. Qed.
 
 Lemma ts_arr {K} (B : Ty K) x y : type_support (arr B x y) =
   match B with star => [] | arr _ _ _ => type_support B ++ top_support x ++ top_support y end.
 Proof. reflexivity. Qed.
 
-Lemma top_coh {K} (D : Ctx K) B u v s : top_support (coh D (arr B u v) s) = image_support (sub_tops s) (value_between D B u v).
+Lemma top_coh {K} (D : Ctx K) B u v s : top_support (coh D (arr B u v) s) =
+  image_support (sub_tops s) (match B with
+    | star => top_chain (homs D)
+    | arr _ _ _ =>
+        if coherence_case D B (top_support u ++ type_support B) (top_support v ++ type_support B)
+        then [] else top_chain (homs D)
+    end).
 Proof. reflexivity. Qed.
 
 Lemma tops_extend {K} (s : Sub K) t : sub_tops (sub_extend s t) = sub_tops s ++ [top_support t].
@@ -148,7 +163,8 @@ Proof.
   - destruct t as [i|D A s|k|k ix s]; [reflexivity| |destruct k|destruct k].
     destruct A as [|B u v]; [reflexivity|].
     change (e_tm (coh D (arr B u v) s)) with (coh (e_ctx D) (arr (e_ty B) (e_tm u) (e_tm v)) (e_sub s)).
-    rewrite !top_coh, (e_sub_tops s). unfold value_between. now rewrite e_only_cell, (e_top_support u), (e_top_support v).
+    rewrite !top_coh, (e_sub_tops s), e_homs, (e_top_support u), (e_top_support v), (e_type_support B).
+    destruct B as [|B0 a b]; [reflexivity|]. rewrite e_coherence_case. reflexivity.
   - destruct s as [|r t]; [reflexivity|].
     change (e_sub (sub_extend r t)) with (sub_extend (e_sub r) (e_tm t)).
     rewrite !tops_extend, (e_sub_tops r), (e_top_support t). reflexivity.
@@ -156,7 +172,12 @@ Qed.
 
 Lemma e_gray_side G A t u : gray_side (e_ctx G) (e_ty A) (e_tm t) (e_tm u) = gray_side G A t u.
 Proof.
-  unfold gray_side, gray_operation. now rewrite e_only_cell, !e_top_support.
+  unfold gray_side, gray_coherence, gray_operation, term_support.
+  destruct A as [|B x y].
+  - cbn [e_ty]. now rewrite e_homs, e_objects, !e_var_at.
+  - change (e_ty (arr B x y)) with (e_ty (arr B x y)).
+    rewrite !e_top_support, e_type_support, e_coherence_case, e_ends_ok, e_dim, e_homs, !e_down.
+    reflexivity.
 Qed.
 
 End Embed.

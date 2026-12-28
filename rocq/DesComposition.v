@@ -1,7 +1,7 @@
 From Stdlib Require Import Arith.PeanoNat Arith.Compare_dec Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax Pasting GrayBasis GraySupport GraySupportFacts DesArity
+From CaTTExp Require Import Syntax Pasting GraySupport GraySupportFacts DesArity
   DesIdentity StrictCell StrictComplex StrictSubstitution StrictTensorRows StrictRowAttachment StrictHomAttachment StrictHomIndex
-  StrictIntervals StrictCut StrictPieceUpdate StrictInterpret StrictFaces OneCellCases DerivedWithBase Weakening.
+  StrictIntervals StrictCut StrictPieceUpdate.
 Import ListNotations.
 
 Section Composition.
@@ -211,15 +211,11 @@ Proof.
   reflexivity.
 Qed.
 
-Lemma composition_ends_cells n : cell_term (composition_context (K:=K) n) (var (n+n)) (disk_ty n) /\ cell_term (composition_context (K:=K) n) (var (3+(n+n))) (disk_ty n).
+Theorem composition_gray_side n :
+  gray_side (composition_context (K:=K) n) (disk_ty n) (var (n+n)) (var (3+(n+n))) = true.
 Proof.
-  split; (apply variable_cell; [exact (pasting_context_invariant _ (composition_pasting n))|]); unfold composition_context.
-  - cbn [disk]. do 4 apply lookup_extend. apply disk_top_lookup.
-  - apply lookup_extend. replace (3+(n+n)) with (len (disk (K:=K) (S n))) by (rewrite disk_len; lia). apply last_lookup.
-Qed.
-Theorem composition_total n : let G := composition_context (K:=K) (S n) in let A := disk_ty (S n) in total_case G A (term_support (var (S n+S n)) A) (term_support (var (3+(S n+S n))) A) = true.
-Proof.
-  intros G A. subst G A. unfold total_case. cbv zeta.
+  destruct n as [|n]; [reflexivity|].
+  apply orb_true_iff. right. cbn [gray_operation disk_ty].
   repeat rewrite andb_true_iff.
   pose proof (composition_height n) as height.
   split.
@@ -229,9 +225,9 @@ Proof.
   - split.
     + apply Nat.eqb_eq. rewrite height. exact (disk_dim (K:=K) (S n)).
     + assert (boundary_formula : forall sign,
-        GrayBasis.boundary sign (homs (composition_context (K:=K) (S n))) =
+        GraySupport.boundary sign (homs (composition_context (K:=K) (S n))) =
         type_support (disk_ty (K:=K) (S n)) ++ [[(if sign then 5 else 2)+(n+n)]]).
-      { intros sign. unfold GrayBasis.boundary. rewrite height, Nat.sub_1_r.
+      { intros sign. unfold GraySupport.boundary. rewrite height, Nat.sub_1_r.
         cbn [Nat.pred]. rewrite composition_lower by lia.
         rewrite composition_homs, chain_single_hom, composition_row_formula.
         unfold composition_levels. now rewrite Nat.ltb_irrefl, Nat.eqb_refl. }
@@ -242,10 +238,4 @@ Proof.
         intros a; unfold term_support; cbn [top_support]; rewrite !in_app_iff; tauto.
 Qed.
 
-Theorem composition_gray_side n :
-  gray_side (composition_context (K:=K) n) (disk_ty n) (var (n+n)) (var (3+(n+n))) = true.
-Proof.
-  destruct n as [|n]; [reflexivity|]. destruct (composition_ends_cells (S n)) as [ct cu].
-  apply total_accepted; [apply composition_pasting|exact ct|exact cu|discriminate|apply composition_total].
-Qed.
 End Composition.

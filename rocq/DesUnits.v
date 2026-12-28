@@ -2,8 +2,7 @@
    Its type is the type of the top cell, so it is a coherence of the operation
    case, and its support is the support of that cell. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax GrayBasis GraySupport GraySupportFacts DesArity DesIdentity DesComposition StrictReach StrictHomIndex StrictRowAttachment StrictTensorRows Pasting StrictInterpret StrictFaces OneCellCases DerivedWithBase Weakening StrictIntervals.
-From Stdlib Require Import Sorting.Permutation.
+From CaTTExp Require Import Syntax GraySupport GraySupportFacts DesArity DesIdentity DesComposition StrictReach StrictHomIndex StrictRowAttachment StrictTensorRows.
 Import ListNotations.
 
 Section Units.
@@ -37,30 +36,21 @@ Proof.
 Qed.
 
 (* x → y over the disk whose top cell is x → y *)
-Lemma disk_end_cells n : cell_term (D n) (var (n + n)) (disk_ty n) /\ cell_term (D n) (var (S (n + n))) (disk_ty n).
+Theorem disk_top_side n : gray_side (D n) (disk_ty n) (var (n + n)) (var (S (n + n))) = true.
 Proof.
-  split; (apply variable_cell; [exact (pasting_context_invariant _ (disk_pasting (S n)))|]); cbn [disk]; apply lookup_extend.
-  - apply lookup_extend, disk_top_lookup.
-  - rewrite <- (disk_len (K:=K) n). apply last_lookup.
-Qed.
-Theorem disk_total n : let A := disk_ty (K:=K) (S n) in total_case (D (S n)) A (term_support (var (S n + S n)) A) (term_support (var (S (S n + S n))) A) = true.
-Proof. intros A. subst A.
-  unfold total_case. cbv zeta. rewrite !andb_true_iff. split; [|split].
+  destruct n as [|n]; [reflexivity|]. apply orb_true_iff. right. change (disk_ty (K:=K) (S n)) with (arr (disk_ty (K:=K) n) (var (n + n)) (var (S (n + n)))) at 1. cbn [gray_operation].
+  change (arr (disk_ty (K:=K) n) (var (n + n)) (var (S (n + n)))) with (disk_ty (K:=K) (S n)). rewrite !andb_true_iff. split; [|split].
   - unfold ends_ok. rewrite disk_endpoints, disk_objects. reflexivity.
   - apply Nat.eqb_eq. rewrite disk_height. exact (disk_dim (K:=K) (S n)).
-  - assert (formula : forall sign, GrayBasis.boundary sign (homs (D (S n))) = type_support (disk_ty (K:=K) (S n)) ++ [[2 + (n + n) + if sign then 1 else 0]]).
-    { intros sign. unfold GrayBasis.boundary. rewrite disk_height, Nat.sub_1_r. cbn [Nat.pred]. rewrite disk_lower by lia.
+  - assert (formula : forall sign, GraySupport.boundary sign (homs (D (S n))) = type_support (disk_ty (K:=K) (S n)) ++ [[2 + (n + n) + if sign then 1 else 0]]).
+    { intros sign. unfold GraySupport.boundary. rewrite disk_height, Nat.sub_1_r. cbn [Nat.pred]. rewrite disk_lower by lia.
       rewrite disk_homs, chain_single_hom, disk_row_formula. unfold disk_levels. now destruct (Nat.ltb_spec n (S n)); [|lia]. }
     change (S (n + S n)) with (S n + S n). rewrite !formula. replace (S n + S n) with (2 + (n + n)) by lia.
     replace (2 + (n + n) + 0) with (2 + (n + n)) by lia. replace (2 + (n + n) + 1) with (S (2 + (n + n))) by lia.
     split; apply support_eqb_spec; intros w; apply down_congr; intros x; unfold term_support; cbn [top_support]; rewrite !in_app_iff; tauto.
 Qed.
 
-Theorem disk_top_side n : gray_side (D n) (disk_ty n) (var (n + n)) (var (S (n + n))) = true.
-Proof.
-  destruct n as [|n]; [reflexivity|]. destruct (disk_end_cells (S n)) as [ct cu]. apply total_accepted; [apply disk_pasting|exact ct|exact cu|discriminate|apply disk_total].
-Qed.
-
+(* Its support is the top cell alone: it is not a coherence of the coherence case *)
 Lemma disk_entries n v A : In (v, A) (entries (K:=K) (disk n)) -> exists j, A = disk_ty j /\ (v = j + j \/ v = S (j + j)).
 Proof.
   induction n as [|n IH]; cbn [disk entries len].
@@ -90,6 +80,13 @@ Proof.
   change (In x (type_support (disk_ty (K:=K) (S n)) ++ [[S n + S n]] ++ [[S (S n + S n)]]) -> exists i, x = [i] /\ i < S (S n) + S (S n)). rewrite !in_app_iff.
   intros [found|[[<-|[]]|[<-|[]]]]; [destruct (IH found) as (i & -> & lt)| |]; eexists; (split; [reflexivity|lia]).
 Qed.
+Lemma ends_differ n : coherence_case (D (S n)) (disk_ty (K:=K) (S n)) ([[S n + S n]] ++ type_support (disk_ty (K:=K) (S n))) ([[S (S n + S n)]] ++ type_support (disk_ty (K:=K) (S n))) = false.
+Proof.
+  destruct (coherence_case _ _ _ _) eqn:e; [|reflexivity]. rewrite coherence_case_one_full in e. apply andb_true_iff in e as [_ e]. apply andb_true_iff in e as [e _].
+  exfalso. pose proof (proj1 (support_eqb_spec _ _) e [S (S n + S n)]) as [_ same]. specialize (same ltac:(apply down_contains; now left)).
+  apply (disk_down _ _ _ (S (S n + S n))) in same; [destruct same as (i & [= <-] & lt); lia|]. intros x [<-|found]; [eexists; split; [reflexivity|lia]|].
+  destruct (type_support_below _ _ found) as (i & -> & lt). exists i. split; [reflexivity|lia].
+Qed.
 Lemma disk_top_chain n : top_chain (homs (D n)) = [[S n + S n]].
 Proof.
   unfold top_chain. rewrite <- chain_at_top, disk_height, disk_homs, chain_single_hom, disk_row_formula, disk_level_top. now replace (S n + S n) with (2 + (n + n)) by lia.
@@ -102,15 +99,12 @@ Proof.
   - rewrite app_nth2; rewrite tops_length; [|lia]. now rewrite Nat.sub_diag.
   - rewrite app_nth1 by (rewrite tops_length; lia). apply IH. lia.
 Qed.
-Lemma disk_one n : only_cell (D n) (disk_ty (K:=K) n) (var (n + n)) (var (S (n + n))) [[n + n]] [[S (n + n)]] = Some [[S n + S n]].
-Proof.
-  destruct (disk_end_cells n) as [ct cu]. destruct (total_only _ (disk_pasting (S n)) _ _ _ ct cu) as (c & e & h).
-  - destruct n as [|n]; [now split|exact (disk_total n)].
-  - rewrite disk_top_chain in h. apply Permutation_sym, Permutation_length_1_inv in h as ->. exact e.
-Qed.
 Theorem unary_top n : top_support (coh (disk (K:=K) n) (disk_ty n) (id_sub_n K (S (n + n)))) = match n with 0 => [] | _ => [[n + n]] end.
 Proof.
-  destruct n as [|n]; [reflexivity|]. cbn [disk_ty]. erewrite coh_value by exact (disk_one n).
-  unfold image_support. cbn [flat_map image_tuple]. rewrite tops_ids by lia. reflexivity.
+  destruct n as [|n]; [reflexivity|]. change (disk_ty (K:=K) (S n)) with (arr (disk_ty (K:=K) n) (var (n + n)) (var (S (n + n)))). cbn [top_support].
+  assert (image : image_support (sub_tops (id_sub_n K (S (S n + S n)))) (top_chain (homs (D n))) = [[S n + S n]]).
+  { rewrite disk_top_chain. unfold image_support. cbn [flat_map image_tuple]. rewrite tops_ids by lia. reflexivity. }
+  destruct n as [|n]; [reflexivity|]. change (disk_ty (K:=K) (S n)) with (arr (disk_ty (K:=K) n) (var (n + n)) (var (S (n + n)))) at 1.
+  cbv iota. change (arr (disk_ty (K:=K) n) (var (n + n)) (var (S (n + n)))) with (disk_ty (K:=K) (S n)). rewrite ends_differ. exact image.
 Qed.
 End Units.

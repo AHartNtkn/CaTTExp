@@ -1,5 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax GraySupport GraySupportFacts DesArity StrictReach Pasting StrictInterpret StrictFaces OneCellCases.
+From CaTTExp Require Import Syntax GraySupport GraySupportFacts DesArity StrictReach.
 Import ListNotations.
 
 Section Disks.
@@ -29,13 +29,35 @@ Proof.
     destruct index as [-> | ->]; [left|right]; now left.
 Qed.
 
-Lemma disk_top_cell n : cell_term (disk (K:=K) n) (var (n + n)) (disk_ty n).
-Proof. apply variable_cell; [exact (pasting_context_invariant _ (disk_pasting n))|apply disk_top_lookup]. Qed.
-Theorem disk_identity_coherence n : gray_coherence (disk (K:=K) n) (disk_ty n) (var (n + n)) (var (n + n)) = true.
-Proof. exact (same_refl _ _ _ (disk_top_cell n)). Qed.
+Theorem disk_identity_coherence n :
+  gray_coherence (disk (K:=K) (S n)) (disk_ty (S n)) (var (S n + S n)) (var (S n + S n)) = true.
+Proof.
+  unfold gray_coherence, coherence_case.
+  apply andb_true_iff. split.
+  - unfold ends_ok. rewrite disk_endpoints, disk_objects. reflexivity.
+  - apply andb_true_iff. split.
+    + apply support_eqb_spec. tauto.
+    + assert (full :
+        variable_full (disk (K:=K) (S n)) (down (disk (K:=K) (S n))
+          (term_support (var (S n + S n)) (disk_ty (K:=K) (S n)))) = true).
+      { unfold variable_full. apply forallb_forall. intros i present.
+      apply in_seq in present as [_ upper].
+      rewrite disk_len in upper. rewrite Nat.max_r in upper by lia.
+      apply orb_true_iff. rewrite disk_objects. destruct i as [|[|i]].
+      * left. reflexivity.
+      * left. reflexivity.
+      * right. apply uses_variable_spec. exists [S (S i)]. split; [|now left].
+        apply down_contains. unfold term_support. cbn [top_support].
+        destruct (Nat.eq_dec (S (S i)) (S n + S n)) as [->|different]; [now left|].
+        right. apply disk_type_support; lia. }
+      apply andb_true_iff. split; exact full.
+Qed.
 
 Theorem disk_identity_side n :
   gray_side (disk (K:=K) n) (disk_ty n) (var (n + n)) (var (n + n)) = true.
-Proof. apply same_accepted; [apply disk_pasting|apply disk_top_cell|apply disk_top_cell|apply disk_identity_coherence]. Qed.
+Proof.
+  destruct n as [|n]; [reflexivity|].
+  apply orb_true_iff. left. apply disk_identity_coherence.
+Qed.
 
 End Disks.

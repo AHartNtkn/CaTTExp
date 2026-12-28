@@ -27,8 +27,9 @@ Hypothesis rows : forall k ix r, term_rows K source k ix = Some r ->
 Hypothesis preserves_pasting : forall D, pasting K source D = true ->
   pasting L target (rctx D) = true.
 Hypothesis preserves_coherence : forall D A t u,
-  side_condition K source D A t u = true ->
-  side_condition L target (rctx D) (rty A) (rtm t) (rtm u) = true.
+  coherence_case K source D A t u || operation_case K source D A t u = true ->
+  coherence_case L target (rctx D) (rty A) (rtm t) (rtm u) ||
+  operation_case L target (rctx D) (rty A) (rtm t) (rtm u) = true.
 Hypothesis preserves_width : forall t, width L target (rtm t) = width K source t.
 
 Local Lemma arrows_relabel A : has_arrows (rty A) = has_arrows A.
@@ -90,5 +91,3 @@ Proof.
   - destruct d; cbn [map]; constructor; eauto.
 Qed.
 End Relabel.
-Print Assumptions relabel_tm_ok.
-

@@ -272,7 +272,8 @@ def emit_rocq(query, items, actions=None, external=None, *, theory="catt", packe
               mark_data=None, native=False):
     ctx, term, *ty = query
     module, side = {"catt": ("CattSide", "catt_side"),
-                    "gray": ("GraySupport", "gray_side")}[theory]
+                    "gray": ("GraySupport", "gray_side"),
+                    "symbolic": ("GraySymbolicRule", "symbolic_side")}[theory]
     scheduled = f"check_scheduled_{theory}"
     against = f"check_external_{theory}"
     hint = f"{theory}_hint"
@@ -475,7 +476,7 @@ def main():
     mode.add_argument("--marks", action="store_true", help="emit annotations and mark claims")
     mode.add_argument("--scheduled", action="store_true", help="emit the typing claims in dependency order")
     parser.add_argument("--query-table", type=Path, help="independent Agda *QTable.agda query")
-    parser.add_argument("--theory", choices=["catt", "gray"],
+    parser.add_argument("--theory", choices=["catt", "gray", "symbolic"],
                         help="side condition for the Rocq module")
     parser.add_argument("--packed", action="store_true", help="emit packed primitive strings in Rocq")
     parser.add_argument("--with-marks", action="store_true", help="check the exported mark claims in Rocq")

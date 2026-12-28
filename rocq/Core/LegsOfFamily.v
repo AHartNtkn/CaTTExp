@@ -61,4 +61,3 @@ Lemma k18 : ok_tm name T VW (sub_ ypB vlb) (typ Kf 18 vkf). Proof. kp ypB_ok. Qe
 Lemma k19 : ok_tm name T VW (sub_ (pf yfC) vlb) (typ Kf 19 vkf). Proof. kp yfC_ok. Qed.
 Lemma k20 : ok_tm name T VW (sub_ ypC vlb) (typ Kf 20 vkf). Proof. kp ypC_ok. Qed.
 Theorem vkf_ok : ok_sub name T VW (list_sub vkf) Kf. Proof. apply (args_known _ _ [16; 18; 19; 20]); [vmc|exact (k16, (k18, (k19, (k20, tt))))]. Qed.
-Print Assumptions vkf_ok.

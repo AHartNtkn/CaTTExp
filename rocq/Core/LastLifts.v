@@ -9,7 +9,7 @@
 
    [change]: a lift does not change, up to ≡, when its last entries k : f₁ → f₂ and
    r : M ≡ y ; k are replaced by k′ and r′ along κ : k ≡ k′ and ρ : (r, then κ) ≡ r′. It is
-   contraction (con), used twice.
+   the second form of the coherence rule, used twice.
 
    These are programs that write terms. The kernel's table checks the terms where they are used
    (Core/CocartesianEquiv.v, Core/InvertibleLiftEquiv.v). *)

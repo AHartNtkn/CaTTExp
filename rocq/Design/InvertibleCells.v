@@ -308,18 +308,6 @@ Proof.
 Defined.
 End Weak.
 
-Print Assumptions data_prop.
-Print Assumptions Inv_prop.
-Print Assumptions Inv_of_data.
-Print Assumptions data_of_Inv.
-Print Assumptions co_lift_full.
-Print Assumptions Inv_comp.
-Print Assumptions Inv_conj.
-Print Assumptions Inv_inverse.
-Print Assumptions supplied_inverse.
-Print Assumptions Inv_factor.
-Print Assumptions const_motive.
-Print Assumptions co'_path.
 
 (* The assumptions hold together, and they do not make every cell invertible:
    one object, the natural numbers as cells, addition as composition. The cell
@@ -353,6 +341,3 @@ Definition supplied := @supplied_inverse I r (@J) (@Jb) unit H zero plus
 Lemma one_not_invertible : Inv (Id := I) (@J) zero (a := tt) (b := tt) 1 -> False.
 Proof. intros [c e]. destruct c. now apply eq_I in e. Qed.
 End Instance.
-Print Assumptions Instance.embedding.
-Print Assumptions Instance.supplied.
-Print Assumptions Instance.one_not_invertible.

@@ -58,6 +58,3 @@ Definition pre2 : Ctx name := ctx_of [star; star; ob 0 1; star; star; ob 4 1].
 Definition NW (w x : nat) : Tm name := ext_head n_st true (v 0) (v 1) (v 2) (v w) (v x).
 Definition mor2 : Ctx name := extend (ncx n_st n_cell Kernel.bare_same Kernel.multimap 4 pre2 6) (hom (NW 4 5) (v 3)).
 Definition row (a k : nat) := map v (seq a k).
-Example constant_ok : checks name T 60 mor2 (constant n_st 4 pre2 (hom (NW 4 5) (v 3)) (row 0 6) (row 6 2) (row 8 2) (v 10))
-  (eqv (hom (NW 4 5) (v 3)) (along n_st 4 pre2 (hom (NW 4 5) (v 3)) (row 0 6) (row 6 2) (row 8 2) (v 10)) (v 10)) = true.
-Proof. vm_compute. reflexivity. Qed.

@@ -45,7 +45,7 @@ An arrow (k, L, v) → (k′, L′, v′) is an arrow k → k′ with a map L �
 
 *Proof.*
 - *Entries d over w.* Let S_c be the semantic part of the source at (M, X_s). The value w is fixed, so it is formed from families of the model and from El. So w has a glued value over S_c: a family w_c, small by (b), with a map w_c → G w_s ≃ G(d_s ; El_s). By Lemma 1 that is a map d_c : S_c → M over G d_s, and El_M pulled back along it is w_c.
-- *Cells over ω.* An arrow of M is an arrow k → k′ with a map over it. Take G of the syntactic cell, and ω_c. If the cell is of type ≡, so are both parts. This uses that the schema declares every cell with its ω.
+- *Cells over ω.* An arrow of M is an arrow k → k′ with a map over it. Take G of the syntactic cell, and ω_c. If the cell is of type ≡, so are both parts. This uses that the schema declares every cell with its ω. *[2026-12-28: this covers arrows only. For a cell of dimension ≥ 2 the cells of M are pseudo in the fibre, and ω_c need not be. It holds for the repaired rule of PR 4263, where every directed entry over ⋆ is an arrow over a larger base (`reviews/cells-over-the-sort-soundness-recheck-2026-12-28.md`).]*
 - *Full in ⋆.* The semantic part of [I, –] at (M, X_s) is the object of arrows of M. The semantic part of Arr(M, X_s) consists of two points of M, a syntactic map g_s from El_s at k to El_s at k′, and a map L → L′ over it. Since X_s is full in ⋆ in the syntax, g_s is the same as an arrow k → k′. So the two agree, and d, d′ are the comparison and its inverse. ∎
 
 Since M is itself a structure, the first structure of the model maps to M. For a universe it is a full part of M:
@@ -103,7 +103,7 @@ This is the ordinary row for a first structure, relative to X_s, with base M. Th
 
 **No condition is hidden.** X_c is generated inside M, whose points are *all* triples. So nothing is defined by induction on codes, and no code is looked up. Each instance of (lift) is glued at its own place in the derivation.
 
-**Descent,** (lift) at the test ⋆ itself: a glued family is given by its parts, as in `canonicity-descent-and-image.md` §1.1. That row treats the two cases of (effective). For any signature that the test ⋆ allows, the semantic data are a structure on Fun(I, V) over the one on V given by G F_s. By the universal property of P_c this is one map P_c → Fun(I, V), so a family with a map to G F_s.
+**Descent,** (lift) at the test ⋆ itself: *[2026-12-28: this holds with the repaired condition of PR 4263 on the cells of Δ (`reviews/cells-over-the-sort-soundness-recheck-2026-12-28.md`).]* a glued family is given by its parts, as in `canonicity-descent-and-image.md` §1.1. That row treats the two cases of (effective). For any signature that the test ⋆ allows, the semantic data are a structure on Fun(I, V) over the one on V given by G F_s. By the universal property of P_c this is one map P_c → Fun(I, V), so a family with a map to G F_s.
 
 **Conclusion.** With the inputs of S107, a closed term of a free shape or of ℕ has a canonical value, also if it uses first structures over ⋆ through closed instances.
 

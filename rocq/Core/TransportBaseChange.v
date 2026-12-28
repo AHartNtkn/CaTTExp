@@ -79,4 +79,3 @@ Definition tr_ s := cmp (mp (nt s 0) TC (lC s)) al_.
 Definition base_change := path (post_ (turn F2) al_) [assoc (id_ P') (mp P' TC (lC sC0)) al_; one_l (tr_ sC0); post_ (turn F1) al_; assoc (mp P' P_ hb) (mp P_ TC (lC tC)) al_].
 Theorem Bc_ok : ok_ctx name T Bc. Proof. apply closed_sound. vmc. Qed.
 Theorem base_change_ok : good Bc base_change. Proof. apply good_sound. vmc. Qed.
-Print Assumptions base_change_ok.

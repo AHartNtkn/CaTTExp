@@ -1,12 +1,11 @@
 (* Two translations of the kernel, compared entry by entry (notes/comparing-translations.md).
    For each entry x : A of a context there are a second one x′ and a cell
    x̂ : T_A(x) ≡ x′, where T_A transports cells along the comparisons of the ends of A.
-   Checked here: T and the comparison of a composite are coherences (coh),
-   and for a former F the comparison over all entries is given by contracting the pairs
-   (x′, x̂) one after the other (con_pairs, Core/ContractPairs.v), from a value given where
-   every x̂ is refl. The pairs stand after all the entries x. *)
+   Checked here: T and the comparison of a composite are coherences of the first form,
+   and for a former F the comparison over all entries is one coherence of the
+   general form, from a value given where every x̂ is refl. *)
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractPairs Core.ContractExamples.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractExamples.
 Import ListNotations.
 (* T for a 1-cell: a, a′, â, b, b′, b̂, f ⊢ a′ → b′ *)
 Definition Tc := ctx [star; star; e (v 0) (v 1); star; star; e (v 3) (v 4); o (v 0) (v 3)].
@@ -118,44 +117,46 @@ Definition ob x := former (head_ 0) d_nil (args [x]).
 Definition TH := table_with [(ctx [star], star); (ctx [star; o (ob (v 0)) (v 0)], o (ob (v 0)) (v 0))].
 Definition H_ x h := former (head_ 1) d_nil (args [x; h]).
 Definition P0 := ctx [star; star; e (v 0) (v 1)].
-Definition Fh x x' p := con rule_ false P0 (e (ob (v 0)) (ob (v 1))) (args [x; x'; p; rf star (ob x)]).
-Definition DH := ctx [star; o (ob (v 0)) (v 0); star; e (v 0) (v 2); o (ob (v 2)) (v 2);
-   eqv (o (ob (v 2)) (v 2)) (tr1 (ob (v 0)) (ob (v 2)) (Fh (v 0) (v 2) (v 3)) (v 0) (v 2) (v 3) (v 1)) (v 4)].
+Definition Fh x x' p := via rule_ false P0 [2] (e (ob (v 0)) (ob (v 1))) (ctx [star]) (e (v 0) (v 0)) (args [ob (v 0)]) (args [x; x'; p]).
+Definition DH := ctx [star; star; e (v 0) (v 1); o (ob (v 0)) (v 0); o (ob (v 1)) (v 1);
+   eqv (o (ob (v 1)) (v 1)) (tr1 (ob (v 0)) (ob (v 1)) (Fh (v 0) (v 1) (v 2)) (v 0) (v 1) (v 2) (v 3)) (v 4)].
 Definition chk G t A := checks name TH 40 G t A.
-Example entries_ok : chk DH (v 5) (eqv (o (ob (v 2)) (v 2)) (tr1 (ob (v 0)) (ob (v 2)) (Fh (v 0) (v 2) (v 3)) (v 0) (v 2) (v 3) (v 1)) (v 4)) = true. Proof. vm_compute. reflexivity. Qed.
+Example entries_ok : chk DH (v 5) (eqv (o (ob (v 1)) (v 1)) (tr1 (ob (v 0)) (ob (v 1)) (Fh (v 0) (v 1) (v 2)) (v 0) (v 1) (v 2) (v 3)) (v 4)) = true. Proof. vm_compute. reflexivity. Qed.
 (* The value at the diagonal, as a head V : (X, h) ⊢ T(H(X, h)) ≡ H(X, T h), where
    both x̂ are refl. The comparison over all entries follows. *)
 Definition tm_ x x' p h := tr1 (ob x) (ob x') (Fh x x' p) x x' p h.
 Definition diagTy := eqv (o (ob (v 0)) (v 0)) (tm_ (v 0) (v 0) (rf star (v 0)) (H_ (v 0) (v 1))) (H_ (v 0) (tm_ (v 0) (v 0) (rf star (v 0)) (v 1))).
 Definition TG := table_with [(ctx [star], star); (ctx [star; o (ob (v 0)) (v 0)], o (ob (v 0)) (v 0)); (ctx [star; o (ob (v 0)) (v 0)], diagTy)].
 Definition G0_ x h := former (head_ 2) d_nil (args [x; h]).
-Definition goal := eqv (o (ob (v 2)) (v 2)) (tm_ (v 0) (v 2) (v 3) (H_ (v 0) (v 1))) (H_ (v 2) (v 4)).
+Definition goal := eqv (o (ob (v 1)) (v 1)) (tm_ (v 0) (v 1) (v 2) (H_ (v 0) (v 3))) (H_ (v 1) (v 4)).
 Definition S3 := ctx [star; star; o (v 0) (v 1); o (v 0) (v 1); eqv (o (v 0) (v 1)) (v 2) (v 3)].
-Definition pairs m D A p := con_pairs rule_ name_eqb m D A p.
-Definition Hhat_at A := pairs 2 DH A (G0_ (v 0) (v 1)).
+Definition Hhat_at A := via rule_ false DH [2; 5] A S3 (eqv (o (v 0) (v 1)) (v 2) (v 3))
+  (args [ob (v 0); v 0; tm_ (v 0) (v 0) (rf star (v 0)) (H_ (v 0) (v 1)); H_ (v 0) (tm_ (v 0) (v 0) (rf star (v 0)) (v 1)); G0_ (v 0) (v 1)]) (ids 6).
 Definition Hhat := Hhat_at goal.
 Example former_ok : checks name TG 40 DH Hhat goal = true. Proof. vm_compute. reflexivity. Qed.
 (* refused at the well formed type T(H(X, h)) ≡ h′, where H is missing on the right:
    at the diagonal it is not the type of the value *)
-Definition goal' := eqv (o (ob (v 2)) (v 2)) (tm_ (v 0) (v 2) (v 3) (H_ (v 0) (v 1))) (v 4).
+Definition goal' := eqv (o (ob (v 1)) (v 1)) (tm_ (v 0) (v 1) (v 2) (H_ (v 0) (v 3))) (v 4).
 Example former_wrong : (check_ty name TG (check_premises name TG 40) DH goal', checks name TG 40 DH (Hhat_at goal') goal') = (true, false). Proof. vm_compute. reflexivity. Qed.
 
 (* When both translations keep F and H, the value needs no head V: it is built from the
    entries (notes/comparing-translations.md §5). At the diagonal T(y) ≡ y for every
-   y : F X → X, since the comparison of F is refl there up to (con-β) ([V_]). So a cell
+   y : F X → X, since the comparison of F is refl there up to (coh-β) ([V_]). So a cell
    h ≡ h′ gives T(H(X, h)) ≡ H(X, h′), by contracting it ([kept_at]). At h′ := T h this is the
    value. No step looks at what H is: it is only an argument. *)
-Definition Fhb x := con rule_ true P0 (e (ob (v 0)) (ob (v 1))) (args [x; rf star (ob x)]).
+Definition Fhb x := via rule_ true P0 [2] (e (ob (v 0)) (ob (v 1))) (ctx [star]) (e (v 0) (v 0)) (args [ob (v 0)]) (args [x]).
 Definition Loops := ctx [star; e (v 0) (v 0); eqv (e (v 0) (v 0)) (v 1) (rf star (v 0)); star; e (v 3) (v 3); eqv (e (v 3) (v 3)) (v 4) (rf star (v 3)); o (v 0) (v 3)].
 Definition V_ x y := c_ Loops (eqv (o (v 0) (v 3)) (tr1 (v 0) (v 0) (v 1) (v 3) (v 3) (v 4) (v 6)) (v 6))
   (args [ob x; Fh x x (r_ x); Fhb x; x; r_ x; rf (e x x) (r_ x); y]).
 Definition back_ x y := c_ S3 (eqv (o (v 0) (v 1)) (v 3) (v 2)) (args [ob x; x; tm_ x x (r_ x) y; y; V_ x y]).
 Definition Hx := o (ob (v 0)) (v 0).
 Definition W := ctx [star; Hx; Hx; eqv Hx (v 1) (v 2)].
-Definition kept_at (u : Tm name -> Tm name) x h h' k := con rule_ false W (eqv Hx (tm_ (v 0) (v 0) (r_ (v 0)) (u (v 1))) (u (v 2))) (args [x; h; h'; k; V_ x (u h)]).
-Definition kept u := pairs 2 DH (eqv (o (ob (v 2)) (v 2)) (tm_ (v 0) (v 2) (v 3) (u (v 0) (v 1))) (u (v 2) (v 4)))
-  (kept_at (u (v 0)) (v 0) (v 1) (tm_ (v 0) (v 0) (r_ (v 0)) (v 1)) (back_ (v 0) (v 1))).
-Definition kept_ty (u : Tm name -> Tm name -> Tm name) := eqv (o (ob (v 2)) (v 2)) (tm_ (v 0) (v 2) (v 3) (u (v 0) (v 1))) (u (v 2) (v 4)).
+Definition kept_at (u : Tm name -> Tm name) s := via rule_ false W [3] (eqv Hx (tm_ (v 0) (v 0) (r_ (v 0)) (u (v 1))) (u (v 2))) S3 (eqv (o (v 0) (v 1)) (v 2) (v 3))
+  (args [ob (v 0); v 0; tm_ (v 0) (v 0) (r_ (v 0)) (u (v 1)); u (v 1); V_ (v 0) (u (v 1))]) (args s).
+Definition kept u := via rule_ false DH [2; 5] (eqv (o (ob (v 1)) (v 1)) (tm_ (v 0) (v 1) (v 2) (u (v 0) (v 3))) (u (v 1) (v 4))) S3 (eqv (o (v 0) (v 1)) (v 2) (v 3))
+  (args [ob (v 0); v 0; tm_ (v 0) (v 0) (r_ (v 0)) (u (v 0) (v 1)); u (v 0) (tm_ (v 0) (v 0) (r_ (v 0)) (v 1));
+         kept_at (u (v 0)) [v 0; v 1; tm_ (v 0) (v 0) (r_ (v 0)) (v 1); back_ (v 0) (v 1)]]) (ids 6).
+Definition kept_ty (u : Tm name -> Tm name -> Tm name) := eqv (o (ob (v 1)) (v 1)) (tm_ (v 0) (v 1) (v 2) (u (v 0) (v 3))) (u (v 1) (v 4)).
 Example diagonal_unit : chk (ctx [star; Hx]) (V_ (v 0) (v 1)) (eqv Hx (tm_ (v 0) (v 0) (r_ (v 0)) (v 1)) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 Example kept_ok : chk DH (kept H_) (kept_ty H_) = true. Proof. vm_compute. reflexivity. Qed.
 (* and at H(X, H(X, h)), as one term *)
@@ -165,18 +166,19 @@ Example kept_wrong : chk DH (kept H_) (kept_ty (fun x h => H_ x (H_ x h))) = fal
 
 (* Trading f̂ : T f ≡ f′ for w : f ≡ f′, also under a later entry that mentions f̂ (step 2 of
    §5; from the review by "Review the Rocq port"). θ : T f ≡ f is the unit cell. Over w, f̂,
-   r : θ ; w ≡ f̂, both r and w are contracted ([trade_ok]), also under later entries (later_ok,
-   Core/ContractLater.v). Every f̂
+   r : θ ; w ≡ f̂ and a later entry z, both r and w are contracted ([trade_later]). Every f̂
    gives such a w := θ⁻¹ ; f̂ ([trade_back]), and r ([trade_returns]). *)
 Definition C3 := ctx [star; star; H01; H01; H01; eqv H01 (v 2) (v 3); eqv H01 (v 3) (v 4)].
 Definition ecomp a b f g h p q := c_ C3 (eqv H01 (v 2) (v 4)) (args [a; b; f; g; h; p; q]).
 Definition theta := eta (v 0) (v 1) (v 2).
 Definition hatT := eqv H01 (t1 (v 0) (v 1) (v 2)) (v 3).
 Definition theta_then w := ecomp (v 0) (v 1) (t1 (v 0) (v 1) (v 2)) (v 2) (v 3) theta w.
-Definition Trade := ctx [star; star; H01; H01; eqv H01 (v 2) (v 3); hatT; eqv hatT (theta_then (v 4)) (v 5)].
-Definition loop_f := eqv hatT (v 5) (v 5).
-Definition trade := pairs 2 Trade loop_f (rf (eqv H01 (t1 (v 0) (v 1) (v 2)) (v 2)) (ecomp (v 0) (v 1) (t1 (v 0) (v 1) (v 2)) (v 2) (v 2) theta (rf H01 (v 2)))).
-Example trade_ok : chk Trade trade loop_f = true. Proof. vm_compute. reflexivity. Qed.
+Definition Trade z := ctx [star; star; H01; H01; eqv H01 (v 2) (v 3); hatT; eqv hatT (theta_then (v 4)) (v 5); z].
+Definition S5 := ctx [star; star; H01; H01; eqv H01 (v 2) (v 3); eqv H01 (v 2) (v 3); eqv (eqv H01 (v 2) (v 3)) (v 4) (v 5)].
+Definition later := eqv hatT (v 5) (v 5).
+Definition trade := let t := ecomp (v 0) (v 1) (t1 (v 0) (v 1) (v 2)) (v 2) (v 2) theta (rf H01 (v 2)) in
+  via rule_ false (Trade later) [4; 6] later S5 (eqv (eqv H01 (v 2) (v 3)) (v 4) (v 5)) (args [v 0; v 1; t1 (v 0) (v 1) (v 2); v 2; t; t; v 3]) (ids 8).
+Example trade_later : chk (Trade later) trade later = true. Proof. vm_compute. reflexivity. Qed.
 Definition Ghat := ctx [star; star; H01; H01; hatT].
 Definition Two_from := ctx [star; star; H01; H01; H01; eqv H01 (v 3) (v 2); eqv H01 (v 3) (v 4)].
 Definition w_of := c_ Two_from (eqv H01 (v 2) (v 4)) (args [v 0; v 1; v 2; t1 (v 0) (v 1) (v 2); v 3; theta; v 4]).

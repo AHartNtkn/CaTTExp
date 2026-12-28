@@ -67,14 +67,14 @@ Qed.
 Theorem des_side_identity n : des_side (disk n) (disk_ty n) (var (n+n)) (var (n+n)) = true.
 Proof.
   unfold kernel_side, coherence_case, operation_case, shape_side.
-  rewrite shape_disk, shape_disk_ty. apply orb_true_iff. right. apply disk_identity_side.
+  rewrite shape_disk, shape_disk_ty. apply disk_identity_side.
 Qed.
 
 Theorem des_side_composition n :
   des_side (composition_context n) (disk_ty n) (var (n+n)) (var (3+(n+n))) = true.
 Proof.
   unfold kernel_side, coherence_case, operation_case, shape_side.
-  rewrite shape_composition_context, shape_disk_ty. apply orb_true_iff. right. apply composition_gray_side.
+  rewrite shape_composition_context, shape_disk_ty. apply composition_gray_side.
 Qed.
 
 Inductive variables_ty (G : Ctx K) : Ty K -> Type :=

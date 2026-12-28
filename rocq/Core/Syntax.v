@@ -11,8 +11,8 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 Import ListNotations.
 
-(* The marked entries of an index context, by their levels. No rule of the
-   kernel table marks any now: the label list of its indices is empty. *)
+(* The marked entries of an index context, by their levels. Only the general form of
+   the coherence rule (Core/Contract.v) marks any: they are the cells that it contracts. *)
 Definition labels := list nat.
 Fixpoint labels_eqb (xs ys : labels) : bool := match xs, ys with
   | [], [] => true | i :: xs, j :: ys => Nat.eqb i j && labels_eqb xs ys | _, _ => false end.

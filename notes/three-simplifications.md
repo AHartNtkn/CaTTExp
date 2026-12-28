@@ -282,7 +282,7 @@ The lemma joins every term T of the fragment 𝒞 to a normal cell, by a square 
 
 ### 6.2 (coh!)
 
-**What does not depend on the two cases in Rocq.** `coh_rows_with` takes the test on (Γ₀, A₀) as a parameter. So these hold for any test: substitution, types of types and uniqueness of types; that a contraction is typed and does not depend on the order (`ContractTyped.v`, `ContractOrderFree.v`, `ContractComplete.v`, `KernelContraction.v`); naturality under definitions; and decidability.
+**What does not depend on the two cases in Rocq.** `coh_rows_with` takes the test on (Γ₀, A₀) as a parameter. So these hold for any test: substitution, types of types and uniqueness of types; that a contraction is typed and does not depend on the order (`ContractTyped.v`, `ContractChosen.v`, `ContractComplete.v`, `KernelContraction.v`); naturality under definitions; and decidability.
 
 **What does.**
 

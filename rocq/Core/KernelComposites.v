@@ -54,19 +54,14 @@ Proof. intros g e size. apply surface_fixed. now apply (clause_sorted K T same_v
 Theorem kernel_read_typed m w : typed m w -> typed_cell (read w).
 Proof.
   exact (read_typed T surface comparable (surface_subst K T comparable same_value rule) comparable_refl comparable_sym rule (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_)
-    (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) G surface_words G_ok at_ asort aface at_word at_typed at_sorted asort_bounds aface_sorted eface_dim eface_typed eface_globular at_faces m w).
+    (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) G surface_words G_ok at_ asort aface at_word at_typed at_sorted asort_bounds aface_sorted eface_dim eface_typed eface_globular at_faces m w).
 Qed.
 Theorem kernel_read_equal m v w : typed m v -> typed m w -> nf (TwoSorts.erase v) = nf (TwoSorts.erase w) ->
   approx_ty K T surface comparable G (fst (read v)) (fst (read w)) /\ approx K T surface comparable G (fst (read v)) (snd (read v)) (snd (read w)).
 Proof.
   intros tv tw e. assert (r := read_equal T surface comparable (surface_subst K T comparable same_value rule) comparable_refl comparable_sym rule (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_)
-    (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) G surface_words G_ok at_ asort aface at_word at_typed at_sorted asort_bounds aface_sorted eface_dim eface_typed eface_globular at_faces m v w tv tw e).
+    (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) G surface_words G_ok at_ asort aface at_word at_typed at_sorted asort_bounds aface_sorted eface_dim eface_typed eface_globular at_faces m v w tv tw e).
   split; [exact (cell_types T surface comparable G _ _ r)|exact (cell_terms T surface comparable comparable_sym G _ _ r)].
 Qed.
 End Surface.
 End Composites.
-Print Assumptions kernel_composite.
-Print Assumptions kernel_join.
-Print Assumptions kernel_equal_words.
-Print Assumptions kernel_read_typed.
-Print Assumptions kernel_read_equal.

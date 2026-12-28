@@ -506,8 +506,3 @@ Proof.
   rewrite relabel_lookup. destruct (lookup D i); cbn [option_map]; [apply covariant_entry_relabel|reflexivity].
 Qed.
 End Renaming.
-
-Print Assumptions nested_sig_relabel.
-Print Assumptions param_open_relabel.
-Print Assumptions signature_relabel_from.
-Print Assumptions any_signature_relabel.

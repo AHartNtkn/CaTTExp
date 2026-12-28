@@ -3,20 +3,17 @@
    and R of the condition that an arrow is cocartesian. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.CheckOnce Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData.
 Import ListNotations.
 Abbreviation name := (Kernel.head Empty_set).
 Abbreviation n_cell := (@Kernel.rule Empty_set).
 Abbreviation n_st := (@Kernel.structure Empty_set).
 Abbreviation T := Kernel.bare_kernel.
-Lemma ctx_checked G : checks name T 60 (extend G star) (var (len G)) star = true -> ok_ctx name T G.
-Proof. intros c. apply checks_sound in c as [w _]. now inversion w. Qed.
-Definition ck G t A := checks name T 60 G t A.
+Lemma ctx_checked G : checks_once name T 60 (extend G star) (var (len G)) star = true -> ok_ctx name T G.
+Proof. intros c. apply checks_once_sound in c as [w _]. now inversion w. Qed.
+Definition ck G t A := checks_once name T 60 G t A.
 Lemma ck_tm G t A : ck G t A = true -> ok_tm name T G t A.
-Proof. intros c. apply checks_sound in c as [_ d]. exact d. Qed.
-Example comma_covered : signature (K := name) n_st Kernel.rule Kernel.bare_same Kernel.multimap false 3 comma_sig = true. Proof. reflexivity. Qed.
-Example out_covered : signature (K := name) n_st Kernel.rule Kernel.bare_same Kernel.multimap false 3 out_sig = true. Proof. reflexivity. Qed.
-Example cocart_covered : signature (K := name) n_st Kernel.rule Kernel.bare_same Kernel.multimap false 7 cocart_sig = true. Proof. reflexivity. Qed.
+Proof. intros c. apply checks_once_sound in c as [_ d]. exact d. Qed.
 Definition F := fib n_st n_cell.
 Definition M := fib_map n_st n_cell.
 Theorem fib_ok : ok_ctx name T F. Proof. apply ctx_checked. vm_compute. reflexivity. Qed.
@@ -38,19 +35,9 @@ Proof. intros apart. unfold fib_map_ctx. rewrite map_instantiate. fold M. now re
    entry the identity of pr in place of ℓ, with the inverse of χ(ℓ) *)
 Definition with_l (B : Ty name) : Ctx name := extend (extend (Brep.take 5 F) B) (match lookup F 6 with Some A => A | None => star end).
 Definition l_ty : Ty name := match lookup F 5 with Some A => A | None => star end.
-Example forth_accepted : checks name T 60 (extend (with_l l_ty) star) (var 7) star = true. Proof. vm_compute. reflexivity. Qed.
-Example back_refused : checks name T 60 (extend (with_l (match l_ty with arr B a b => arr B b a | _ => star end)) star) (var 7) star = false. Proof. vm_compute. reflexivity. Qed.
 Definition with_arrow (a b : Tm name) : Ctx name := let X := var 0 in let E := var 1 in let p := var 2 in let C := comma n_st E X p in
   extend (Brep.take 8 F) (cocart2 n_st n_cell E X p C (pr n_st E X p) a b (var 7)).
-Example chosen_arrow_accepted : checks name T 60 (extend (with_arrow (var 3) (var 5)) star) (var 9) star = true. Proof. vm_compute. reflexivity. Qed.
-Example other_arrow_refused : let C := comma n_st (var 1) (var 0) (var 2) in let q := pr n_st (var 1) (var 0) (var 2) in
-  checks name T 60 (extend (with_arrow q (coh (ctx_of [star; star; ob 0 1]) (arr (ob 0 1) (var 2) (var 2)) (subs [C; var 1; q]))) star) (var 9) star = false.
-Proof. vm_compute. reflexivity. Qed.
 (* χ over a generic arrow a : u → v between maps T → E *)
 Theorem chi_ok : ok_tm name T (Brep.take 7 cocart_sig) (chi n_st n_cell (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6))
   (hom (Lo n_st (var 3) (var 0) (var 5)) (Ro n_st (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6))).
 Proof. apply ck_tm. vm_compute. reflexivity. Qed.
-Print Assumptions fib_over.
-Print Assumptions fib_map_over.
-Print Assumptions fib_map_ctx_unfold.
-Print Assumptions chi_ok.

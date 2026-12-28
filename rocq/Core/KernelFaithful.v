@@ -19,18 +19,21 @@ Local Abbreviation K := (Kernel.head N).
 Context (defs : @definitions K) (apart : separate (kernel eq_name eq_sound) defs).
 Local Abbreviation T := (with_definitions (kernel eq_name eq_sound) defs).
 Local Abbreviation rule := (@Kernel.rule N).
-(* The name of the coherence rule *)
-Definition rule_name (k : K) : option bool := match k with Kernel.rule plain_name => Some true | _ => None end.
+(* The two names of the coherence rule *)
+Definition rule_name (k : K) : option bool := match k with Kernel.rule plain_name => Some true | Kernel.rule (via_name false) => Some false | _ => None end.
 Lemma star_rejected G : accept eq_name G star = false.
 Proof. unfold accept, Generic.tree_accept, PlanarRule.globular_half_with, globular_accept. cbn. now rewrite !andb_false_r. Qed.
 Lemma rule_rows k b D ms A d r : rule_name k = Some b -> term_rows K T k (d_ctx D ms (d_ty A d)) = Some r -> arity r = D /\ result r = A /\ is_arrow A.
 Proof.
   destruct k as [c| | | | | | | | |]; try discriminate. intros named. cbn [term_rows with_definitions]. destruct (rule_has_row eq_name eq_sound c) as [iy [r' found]]. rewrite (proj1 apart _ _ _ found). clear iy r' found. cbn [term_rows kernel kernel_rows].
-  destruct c as [|co|co]; try discriminate; cbn [coh_rows_with].
-  destruct ms; [|discriminate]. destruct d as [|G0 ms0 d| | |]; try discriminate. destruct ms0; [|discriminate]. destruct d as [| |A0 d| |]; try discriminate. destruct d as [| | | |keep d]; try discriminate. destruct d; [|discriminate..].
+  destruct c as [|[|]| |]; try discriminate; cbn [coh_rows_with].
+  - destruct ms; [|discriminate]. destruct d as [|G0 ms0 d| | |]; try discriminate. destruct ms0; [|discriminate]. destruct d as [| |A0 d| |]; try discriminate. destruct d as [| | | |keep d]; try discriminate. destruct d; [|discriminate..].
     destruct (full_contraction _ D) as [[[G k] l]|]; [|discriminate]. destruct (_ && _) eqn:test; [|discriminate]. intros [= <-]. cbn. repeat split.
     apply andb_true_iff in test as [_ test]. apply andb_true_iff in test as [_ test]. apply andb_true_iff in test as [same test]. repeat (apply andb_true_iff in test as [_ test]).
     destruct A; [|exact I..]. apply (proj1 (eqb_sound K (same_name K T) (same_name_sound K T))) in same. cbn in same. subst A0. now rewrite star_rejected in test.
+  - destruct d as [|G0 ms0 d| | |]; try discriminate. destruct ms0; [|discriminate]. destruct d as [|P ms1 d| | |]; try discriminate. destruct ms1; [|discriminate]. destruct d as [| |B d| |]; try discriminate. destruct d as [| | |b0 d|]; try discriminate.
+    destruct d as [| | | |r0 d]; try discriminate. destruct d; [|discriminate..]. destruct (contraction rule (marked ms) D) as [[[G k] l]|]; [|discriminate]. destruct (_ && _) eqn:test; [|discriminate]. intros [= <-]. cbn. repeat split.
+    apply andb_true_iff in test as [_ test]. apply andb_true_iff in test as [_ test]. apply andb_true_iff in test as [test _]. destruct A; [|exact I..]. discriminate.
 Qed.
 Context (comparable : K -> Data K -> Data K -> Prop) (same_value : Ctx K -> Tm K -> Tm K -> Prop).
 Local Abbreviation surface := (surface K T comparable same_value rule).
@@ -41,7 +44,7 @@ Hypothesis values : respects_values.
 Context (G : Ctx K) (G_ok : inhabited (sf_ctx K T surface comparable G)).
 Theorem kernel_surface_sound A t u e : approx K T surface comparable G A t u -> fits rule_name G e -> tm_value rule_name t e (ty_value rule_name A e) = tm_value rule_name u e (ty_value rule_name A e).
 Proof.
-  destruct G_ok as [w]. exact (surface_sound T comparable same_value rule rule_name eq_refl rule_rows (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_) values G A t u e w).
+  destruct G_ok as [w]. exact (surface_sound T comparable same_value rule rule_name eq_refl eq_refl rule_rows (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_) values G A t u e w).
 Qed.
 Local Abbreviation at_ := (typed_var G). Local Abbreviation adim := (SortedSurface.adim at_). Local Abbreviation read := (SortedSurface.read rule at_). Local Abbreviation nf := (NormalForm.nf adim).
 Local Abbreviation typed_cell := (typed_cell T surface comparable G).
@@ -52,7 +55,7 @@ Proof.
   assert (c : forall e, NormalFormSound.composites adim e -> NormalFormSound.composites (WordTerms.adim (SortedForms.at_ rule T G)) e).
   { assert (ed : forall e, NormalForm.edim (WordTerms.adim (SortedForms.at_ rule T G)) e = NormalForm.edim adim e) by (induction e; cbn; congruence || apply d). induction e as [x|e IH|a IHa b IHb]; cbn [NormalFormSound.composites]; auto. intros (ca & cb & pa & pb). rewrite <- ed in pa, pb. auto. }
   intros cv cw [_ tv] [_ tw] a. rewrite <- !(nf_same _ _ _ d).
-  exact (surface_words T comparable same_value rule rule_name eq_refl rule_rows (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_) values G v w A G_ok (c _ cv) (c _ cw) tv tw a).
+  exact (surface_words T comparable same_value rule rule_name eq_refl eq_refl rule_rows (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_) values G v w A G_ok (c _ cv) (c _ cw) tv tw a).
 Qed.
 
 (* ** Words over a chosen set of variables.
@@ -151,7 +154,7 @@ Context (defs : @definitions K) (apart : separate (kernel eq_name eq_sound) defs
 Local Abbreviation T := (with_definitions (kernel eq_name eq_sound) defs).
 Theorem free_respects : respects_values eq_name eq_sound defs (free_value T).
 Proof.
-  exact (free_sound T (fun _ _ _ => True) (@Kernel.rule N) rule_name eq_refl (rule_rows eq_name eq_sound defs apart) (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_)).
+  exact (free_sound T (fun _ _ _ => True) (@Kernel.rule N) rule_name eq_refl eq_refl (rule_rows eq_name eq_sound defs apart) (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_)).
 Qed.
 Definition kernel_words_free comparable := kernel_words_iff eq_name eq_sound eq_refl_ defs apart comparable (free_value T) free_respects.
 End FreeEquality.
@@ -183,8 +186,3 @@ Proof.
   vm_compute in h. discriminate h.
 Qed.
 End Exchange.
-Print Assumptions exchange_fails.
-Print Assumptions kernel_surface_sound.
-Print Assumptions kernel_surface_words.
-Print Assumptions kernel_words_iff.
-Print Assumptions kernel_words_free.

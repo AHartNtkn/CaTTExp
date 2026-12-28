@@ -89,7 +89,8 @@ Section Carry.
 Context {K : Type} (T : table K).
 (* The side conditions of Core/Side.v *)
 Hypothesis T_pasting : forall D, pasting K T D = is_pasting D.
-Hypothesis T_operation : forall D A t u, side_condition K T D A t u = gray_operation D A t u.
+Hypothesis T_coherence : forall D A t u, coherence_case K T D A t u = gray_coherence D A t u.
+Hypothesis T_operation : forall D A t u, operation_case K T D A t u = gray_operation D A t u.
 
 Local Notation side := (GraySupport.gray_side (K:=Empty_set)).
 Local Notation wf_ctx := (TypingWith.wf_ctx CaTTExp.Pure.pure side).
@@ -119,7 +120,7 @@ Proof.
         exact (PastingCheck.check_pasting_complete Side.no_name D pD).
       * apply lift_pure_ctx.
       * exact (proj1 (proj1 lift_pure (Old.arr A t u))).
-      * rewrite T_operation. unfold gray_operation.
+      * rewrite T_coherence, T_operation. unfold gray_coherence, gray_operation.
         rewrite (proj1 (proj2 (proj2 plain_lift))), (proj1 plain_lift), !(proj1 (proj2 plain_lift)). exact sd.
     + destruct k.
   - intros cG. destruct d as [G dG|G s D t A ds dt].

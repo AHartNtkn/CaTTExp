@@ -20,6 +20,7 @@ Section Faithful.
 Context {K : Type} (T : table K) (comparable : K -> Data K -> Data K -> Prop) (same_value : Ctx K -> Tm K -> Tm K -> Prop).
 Context (rule : coh_name -> K) (rule_name : K -> option bool).
 Hypothesis plain_is : rule_name (rule plain_name) = Some true.
+Hypothesis via_is : rule_name (rule (via_name false)) = Some false.
 Hypothesis rule_rows : forall k b D ms A d r, rule_name k = Some b -> term_rows K T k (d_ctx D ms (d_ty A d)) = Some r -> arity r = D /\ result r = A /\ is_arrow A.
 Hypothesis rows : forall c ix r, coh_rows rule (same_name K T) c ix = Some r -> deep_index rule (same_name K T) c ix = true -> term_rows K T (rule c) ix = Some r.
 Hypothesis plain : plain_reads rule T.
@@ -104,7 +105,7 @@ Lemma ends_agree D A l r : ok_ctx K T D -> approx K T P comparable D A l r -> fo
 Proof. intros w a e f. apply (approx_sound T rule_name rule_rows P comparable sound D A l r e); auto. now apply T_ctx. Qed.
 Theorem clauses_sound : clause_sound rule_name (clauses K T same_value rule (context_with K T comparable P) (typed_with K T comparable P) (approx K T P comparable)).
 Proof.
-  intros t u e p c g ht hu. destruct c as [G c d s [wG] eq size|D A l r s [d] rel size|G A B l r s pG pl pr [dl] [dr] same size|G c d s [wG] eq size|D A h s lin [wD] o [dt] [dw] [dw'] size|b D A l r G0 A0 keep s k [wD] [dk] rel size].
+  intros t u e p c g ht hu. destruct c as [G c d s [wG] eq size|D A l r s [d] rel size|G A B l r s pG pl pr [dl] [dr] same size|G c d s [wG] eq size|D A h s lin [wD] o [dt] [dw] [dw'] size|b D A l r G0 A0 keep s k [wD] [dk] rel size|b D ls A l r G0 P0 B l0 r0 p0 q s k [wD] [dk] rel _ size].
   - (* words of arrows *)
     pose proof (out_equal rule G _ _ _ eq) as eq'. rewrite !out_in in eq'. destruct (word_eq_ends rule _ _ _ _ eq') as [[wc (c' & ec & c1 & e1 & [d1])] [wd (d' & ed & d2 & e2 & [d3])]].
     assert (fulls : forall e, fits G e -> forall x, (exists c, x = out_cell c /\ exists c0, c = in_cell c0 /\ typed_with K T comparable P G (snd c0) (fst c0)) -> full e x).
@@ -142,8 +143,10 @@ Proof.
       * intros r fr. now apply bind_ids.
     + right. eauto.
     + now apply rigid_wordy.
-  - (* the coherence rule *)
+  - (* the coherence rule, first form *)
     rewrite trivial_is in hu |- *. rewrite (unit_fill b (subst_ty A s, subst_tm l s) e p g hu). apply (coherence_fill _ true b D A l r s e p); auto; [subst k; cbn; now rewrite plain_is|now apply ends_agree].
+  - (* and second form *)
+    rewrite trivial_is in hu |- *. rewrite (unit_fill b (subst_ty A s, subst_tm l s) e p g hu). apply (coherence_fill _ false b D A l r s e p); auto; [subst k; cbn; now rewrite via_is|now apply ends_agree].
 Qed.
 End Level.
 Local Abbreviation level := (level K T comparable same_value rule).

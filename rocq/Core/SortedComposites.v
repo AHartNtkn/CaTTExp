@@ -9,9 +9,9 @@
      term h, and its type becomes h ≡ h.
    - [composite_accepted]: CaTT's condition holds for h ≡ h. If the type of h has a level ≡, it is of the form
      h' ≡ h', and [join_above] goes up from there. If not, h is the composite of
-     arrows. In both cases the two sides have the same value. *)
+     arrows, and it uses every variable of the glued disks ([composite_full]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Subst Pasting PastingCheck GraySupport GraySupportFacts StrictFaces StrictReach StrictComplex Surface.Words Surface.Composites Surface.CompositeSide OneCellCases.
+From CaTTExp Require Subst Pasting PastingCheck GraySupport GraySupportFacts StrictFaces StrictReach StrictComplex Surface.Words Surface.Composites Surface.CompositeSide Surface.CompositeFull.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Dag Core.Contract Core.ContractDeep Core.ContractOrder Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.ContractPaths Core.PairContexts Core.Raise.
 Import ListNotations.
 Module C := CaTTExp.Surface.Composites.
@@ -88,7 +88,8 @@ Hypothesis rows : forall c ix r, coh_rows rule (same_name K T) c ix = Some r -> 
 Hypothesis plain : plain_reads rule T.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Hypothesis T_pasting : forall D, pasting K T D = is_pasting D.
-Hypothesis T_operation : forall D A t u, side_condition K T D A t u = gray_operation D A t u.
+Hypothesis T_coherence : forall D A t u, coherence_case K T D A t u = gray_coherence D A t u.
+Hypothesis T_operation : forall D A t u, operation_case K T D A t u = gray_operation D A t u.
 Local Abbreviation ok_ctx := (ok_ctx K T). Local Abbreviation ok_ty := (ok_ty K T). Local Abbreviation ok_tm := (ok_tm K T). Local Abbreviation ok_sub := (ok_sub K T).
 Local Abbreviation pairs := (pairs rule T).
 
@@ -248,7 +249,7 @@ Lemma left_pasting k p q : k < p -> k < q -> Pasting.pasting (left_ctx k p q).
 Proof. intros lt lt'. unfold left_ctx. destruct (k <? M) eqn:c; [apply C.glued_pasting; apply Nat.ltb_lt in c; lia|apply C.disk_pasting]. Qed.
 Lemma left_accept k p q A : k < p -> k < q -> side (up_ctx (left_ctx k p q)) A = true -> globular_accept (up_ctx (left_ctx k p q)) A = true.
 Proof.
-  intros lt lt' s. rewrite globular_spec. rewrite s, andb_true_r. rewrite (left_lift k p q lt lt'), lift_pure_ctx. cbn [andb].
+  intros lt lt' s. unfold globular_accept. rewrite s, andb_true_r. rewrite (left_lift k p q lt lt'), lift_pure_ctx. cbn [andb].
   unfold is_pasting. rewrite (proj1 (proj2 (proj2 plain_lift))). exact (PastingCheck.check_pasting_complete Side.no_name _ (left_pasting k p q lt lt')).
 Qed.
 
@@ -288,7 +289,7 @@ Proof.
       rewrite (globe_value id id k s) by (intros; apply f; unfold within; lia). cbn [subst_tm]. rewrite <- (Nat.add_0_r (2 * k)) at 1. rewrite f, g by (unfold within; lia).
       unfold Raise.level_ty. rewrite (proj2 (Nat.leb_le _ _)) by lia. rewrite !value_low by lia. unfold name2. now rewrite (proj2 (Nat.ltb_ge k M) le).
     + rewrite <- tower_disk by lia. apply refl_side.
-    + intros X. rewrite read_disk. apply join; [lia|reflexivity].
+    + intros X. rewrite read_disk. apply join; [lia|reflexivity|discriminate].
   - pose proof (CS.face_cases k p q low1 low2 thin) as cases. pose proof (values_face k p q 0 s low1 low2 ltac:(lia) thin big vals) as v0. pose proof (values_face k p q 1 s low1 low2 ltac:(lia) thin big vals) as v1.
     pose proof (left_face k p q low1 low2 thin big) as same. pose proof (values_same k _ _ _ _ low1 low2 v1 v0) as eq.
     set (p' := W.first_face p q) in *. set (q' := W.second_face p q) in *. set (r := compose (up_sub (W.face_sub k p q 0)) s) in *.
@@ -311,6 +312,8 @@ Proof.
       assert (lA : up_ty A = lift_ty A) by (apply lift_composite; lia). assert (G : left_ctx k p' q' = W.glued k p' q') by (unfold left_ctx; rewrite (proj2 (Nat.ltb_lt k M)) by lia; now rewrite !Nat.min_l by lia).
       unfold h. rewrite is_id, (proj1 (subst_ids _)), lA, (proj1 read_lift), G. unfold coh_at. rewrite (proj2 (Nat.leb_gt _ _)) by lia. rewrite lift_glued by lia. cbn [read_tm]. rewrite (proj1 (proj2 (proj2 read_lift))), (proj1 read_lift).
       destruct A as [|B t u] eqn:shapeA; [cbn in d; lia|]. split; [now exists B, t, u|]. split; [exists (lift_ty B), (lift_tm t), (lift_tm u); now left|].
-      apply OneCellCases.same_value_refl.
+      apply (CompositeFull.composite_full fuel k p' q'); auto; try lia.
+      * rewrite read_len, ids_len. symmetry. apply C.glued_len.
+      * intros i _. apply read_ids_lookup.
 Qed.
 End Values.

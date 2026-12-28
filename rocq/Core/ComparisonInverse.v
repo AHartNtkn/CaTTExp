@@ -96,4 +96,3 @@ Lemma ch_ok : ok_tm name T CI ch (hom cU_ cV_). Proof. apply ctm_sound. vmc. Qed
 Lemma ch'_ok : ok_tm name T CI ch' (hom cV_ cU_). Proof. apply ctm_sound. vmc. Qed.
 Theorem comparison_round : ok_tm name T CI ch_ (eqv (hom cU_ cU_) (unit_ star cU_) (comp cU_ cV_ ch cU_ ch')). Proof. exact (fst (both_ways cq cq_ok rt_ round_trip)). Qed.
 Theorem comparison_back : ok_tm name T CI ch_' (eqv (hom cV_ cV_) (unit_ star cV_) (comp cV_ cU_ ch' cV_ ch)). Proof. exact (snd (both_ways cq cq_ok rt_ round_trip)). Qed.
-Print Assumptions comparison_round. Print Assumptions comparison_back.

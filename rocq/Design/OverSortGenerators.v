@@ -1,20 +1,32 @@
 (* In an accepted signature of Design/OverSort.v the first or last structure is one: over a signature that is a
-   well-typed context and passes the test, every carrier U_i and every generator has its type. The theorem also
-   assumes [apart], that the kernel's own table has no row at this signature; for each signature this is a computation.
+   well-typed context and passes the test, every carrier U_i and every generator has its type. The kernel's own
+   table comes first in [star_table]. It can have a row at such a signature only when E is a last signature with entries of the kernel
+   only, and then it is the same row ([star_here]). So nothing else is assumed.
 
-   So for a universe the generators at "full" and at each of its entries need no check of their own once [apart] is computed, and their types,
-   which are large, need not be written out. The proof is the same for first and last. *)
+   So for a universe the generators at "full" and at each of its entries need no check of their own, and their types, which are large,
+   need not be written out. The proof is the same for first and last. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.Desc Core.StructuresExamples Design.OverSort.
 Import ListNotations.
 Local Notation v := (@var name).
+(* A row (form) or (gen) over ⋆ is the one of [star_table]: if the kernel has a row there too, at a last signature with entries of the
+   kernel only, it is the same row *)
+Lemma star_here first q E k i r : k = s_form \/ k = s_gen -> star_rows (mk_st k first q i) (sig_ix E) = Some r ->
+  term_rows name star_table (n_st (mk_st k first q i)) (sig_ix E) = Some r.
+Proof.
+  intros kk h. cbn [term_rows star_table]. change (term_rows name T (n_st (mk_st k first q i)) (sig_ix E)) with (st_rows n_st n_cell Kernel.bare_same Kernel.multimap (mk_st k first q i) (sig_ix E)).
+  destruct (st_rows n_st n_cell Kernel.bare_same Kernel.multimap (mk_st k first q i) (sig_ix E)) as [r'|] eqn:e; [|exact h]. rewrite <- h, <- e.
+  unfold st_rows, star_rows, sig_ix in *. destruct k; try (exfalso; destruct kk; discriminate); cbn [s_kind s_first s_q s_i] in *; cbv zeta in *.
+  - unfold structure_sig in *. destruct (signature n_st n_cell Kernel.bare_same Kernel.multimap first q E); [|discriminate].
+    destruct (any_direction first q E); [|discriminate]. change (sort_at q E i) with (sort_entry q E i) in *. destruct (sort_entry q E i); [reflexivity|discriminate].
+  - unfold structure_sig in *. destruct (signature n_st n_cell Kernel.bare_same Kernel.multimap first q E); [|discriminate].
+    destruct (lookup E i); [|discriminate]. destruct (any_direction first q E); [|discriminate]. destruct (op_entry q E i); [reflexivity|discriminate].
+Qed.
 Section Generators.
 Context (first : bool) (q : nat) (E : Ctx name).
 Hypothesis wE : ok_ctx name star_table E.
 Hypothesis accepted_ : any_direction first q E = true.
-(* the kernel has no row at this signature, so [star_table] has the ones of [star_rows]; a computation *)
-Hypothesis apart : forall k i, k = s_form \/ k = s_gen -> term_rows name T (n_st (mk_st k first q i)) (sig_ix E) = None.
 Let P := Brep.take q E.
 Let g j := gen_term n_st first q (sig_ix E) E j.
 Let gs n : Sub name := fold_left (fun s j => sub_extend s (g j)) (seq q n) (ids q).
@@ -58,15 +70,15 @@ Proof.
     destruct A as [|B a b w|B a b].
     + unfold at_head. change (subst_ty star (gs n)) with (subst_ty (@star name) (ids q)).
       apply (ok_former name star_table P _ _ (mk_row [is_ctx E] P star)).
-      * cbn [term_rows star_table]. rewrite apart by now left. cbn [star_rows s_kind s_q s_i s_first sig_ix]. now rewrite accepted_, so.
+      * apply star_here; [now left|]. cbn [star_rows s_kind s_q s_i s_first sig_ix]. now rewrite accepted_, so.
       * repeat constructor; assumption.
       * exact self.
     + rewrite <- one, <- tyA. unfold at_head. apply (ok_former name star_table P _ _ (mk_row [is_ctx E] P (subst_ty (arrg B a b w) (gens first q E)))).
-      * cbn [term_rows star_table]. rewrite apart by now right. cbn [star_rows s_kind s_q s_i s_first sig_ix]. unfold op_entry. rewrite e, accepted_. now rewrite (proj2 (Nat.leb_le q (q + n)) ltac:(lia)).
+      * apply star_here; [now right|]. cbn [star_rows s_kind s_q s_i s_first sig_ix]. unfold op_entry. rewrite e, accepted_. now rewrite (proj2 (Nat.leb_le q (q + n)) ltac:(lia)).
       * rewrite tyA. exact (ok_and _ _ _ _ (ok_is_ty _ _ _ _ wP dT) (ok_and _ _ _ _ (ok_is_ctx _ _ _ wE) (ok_none _ _))).
       * exact self.
     + rewrite <- one, <- tyA. unfold at_head. apply (ok_former name star_table P _ _ (mk_row [is_ctx E] P (subst_ty (eqv B a b) (gens first q E)))).
-      * cbn [term_rows star_table]. rewrite apart by now right. cbn [star_rows s_kind s_q s_i s_first sig_ix]. unfold op_entry. rewrite e, accepted_. now rewrite (proj2 (Nat.leb_le q (q + n)) ltac:(lia)).
+      * apply star_here; [now right|]. cbn [star_rows s_kind s_q s_i s_first sig_ix]. unfold op_entry. rewrite e, accepted_. now rewrite (proj2 (Nat.leb_le q (q + n)) ltac:(lia)).
       * rewrite tyA. exact (ok_and _ _ _ _ (ok_is_ty _ _ _ _ wP dT) (ok_and _ _ _ _ (ok_is_ctx _ _ _ wE) (ok_none _ _))).
       * exact self.
 Qed.
@@ -77,4 +89,3 @@ Proof.
   now rewrite take_all in d by lia.
 Qed.
 End Generators.
-Print Assumptions generators_ok.

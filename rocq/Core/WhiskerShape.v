@@ -9,15 +9,16 @@
    the value of f with h put in (the tree itself), the layout o₀, o₁, f, f′, c and the
    reading of each type. At every height k + 1: the pattern [patk k] (its column of cells
    c₀, c₀′, …, c_k and its type, whose ends are the whiskers of the height below; [pat] at
-   height 1, and [pat2] at height 2 on the lists of [patk_two]) is read as the disk of dimension k + 2 with a type like
+   height 1, and [pat2] at height 2 on the lists of [patk_two] in Examples/WhiskerShapeExamples.v) is read as the disk of dimension k + 2 with a type like
    that of its top cell ([reading_patk], [reads_disk_every]), and [Kernel.accept] holds on
    it ([accept_every]), for every list, nonempty set of places that carry and gap g ≤ n.
    The reading of an inner whisker is [wtm_W]; the type at each height is read by
    induction ([read_Ak]); the disk at each height is accepted ([accept_Thk]). That
-   [patk] is a type is checked by computation up to height 5 only. *)
+   [patk] is a type is checked by computation up to height 5 only,
+   in Examples/WhiskerShapeExamples.v. *)
 From Stdlib Require Import Bool.Bool Lists.List Arith.PeanoNat Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractRun Core.Multimap Core.Structures Core.MultimapStructures Core.Kernel Core.PlanarTree Core.PlanarWhiskerExamples.
-From CaTTExp Require Core.Side Core.ContractInduction Core.ContractInverse Core.CellsTyped Core.WhiskerReading WhiskerSide DesArity Core.Variables PasteOrder Core.CarrierData Core.CarrierDataRows Core.Pure GrayBasis GraySupport.
+From CaTTExp Require Core.Side Core.ContractInduction Core.ContractInverse Core.CellsTyped Core.WhiskerReading WhiskerSide DesArity Core.Variables PasteOrder Core.CarrierData Core.CarrierDataRows Core.Pure GraySupport.
 Import ListNotations.
 
 Local Abbreviation K := mhead.
@@ -247,7 +248,7 @@ Proof. induction l as [|x l IH]; intros s; [reflexivity|]. cbn. now rewrite IH. 
 
 (* A coherence over a context without cells of type ≡ is a former at its index, with
    the context and type as given: nothing is contracted *)
-Lemma coh_shape (D : Ctx K) A s : (forall c, Contract.to_go D (ids (len D)) c = false) ->
+Lemma coh_shape (D : Ctx K) A s : (forall c, Contract.to_go all D (ids (len D)) c = false) ->
   exists G0 k keep, coh_ m_rule D A s = former (m_rule plain_name) (d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty (subst_ty A k) (d_sub keep d_nil))))) s.
 Proof.
   intros h. assert (r : forall fuel, reduce (refl_ m_rule) all fuel D (ids (len D)) = Some (ids (len D))).
@@ -256,7 +257,7 @@ Proof.
   destruct ec as [c ec]. unfold coh_, coherence. rewrite ec. cbn [option_map]. destruct (arranged c) as [[G0 k] keep]. unfold index. eauto.
 Qed.
 
-Lemma coh_exact (D : Ctx K) A s : (forall c, Contract.to_go D (ids (len D)) c = false) -> pure_ctx D = false ->
+Lemma coh_exact (D : Ctx K) A s : (forall c, Contract.to_go all D (ids (len D)) c = false) -> pure_ctx D = false ->
   coh_ m_rule D A s = former (m_rule plain_name) (d_ctx D [] (d_ty A (d_ctx D [] (d_ty (subst_ty A (ids (len D))) (d_sub (ids (len D)) d_nil))))) s.
 Proof.
   intros h p. unfold coh_, coherence. rewrite contract_nothing by (intros c _; apply h). cbn [option_map]. unfold arranged. rewrite p, orb_true_r. reflexivity.
@@ -916,7 +917,7 @@ Proof.
   unfold Lq. change (2 + q) with (S (S q)). cbn [seq map]. replace (S (Z + 1)) with (Z + 2) by lia. replace (S (Z + 2)) with (Z + 3) by lia.
   destruct (Generic.sorted_reading _ _) as [[Th A''] xs]. destruct (globular_accept Th A''); reflexivity.
 Qed.
-Lemma togo_pat : (forall B, In B cl -> match B with eqv _ _ _ => False | _ => True end) -> forall c, Contract.to_go G (ids (len G)) c = false.
+Lemma togo_pat : (forall B, In B cl -> match B with eqv _ _ _ => False | _ => True end) -> forall c, Contract.to_go all G (ids (len G)) c = false.
 Proof.
   intros h c. unfold Contract.to_go. replace (match lookup G c with Some (eqv _ _ _) => true | _ => false end) with false; [now rewrite !andb_false_r|].
   rewrite lookup_cx. destruct (nth_error pbase c) as [B|] eqn:e; [|reflexivity]. apply nth_error_In in e. unfold pbase in e.
@@ -1102,8 +1103,6 @@ Fixpoint Ak cs g (k : nat) (cl : list (Ty K)) {struct k} : Ty K :=
                         (sbs (map var (seq 0 (Z + 2 + length (col cs g k))) ++ [x] ++ map (fun j => var (Z + 3 + length cl + j)) (seq 0 (length (car cs))))) in
            arrg (Ak cs g k cl) (W (var (Z + 3 + 2 * k))) (W (var (Z + 4 + 2 * k))) g end.
 Definition patk cs g k := (cx (pbase cs (col cs g k)), Ak cs g k (col cs g k)).
-Example patk_two : forall cs, In cs [[true; false]; [false; true]; [true; true]; [true; false; true]] -> forall g, g <= 3 -> patk cs g 1 = pat2 cs g.
-Proof. intros cs i g lg. destruct i as [<-|[<-|[<-|[<-|[]]]]]; (destruct g as [|[|[|[|g]]]]; [| | | |lia]); vm_compute; reflexivity. Qed.
 
 Section Heights.
 Variables (cs : list bool) (g : nat).
@@ -1274,7 +1273,7 @@ Proof.
   rewrite (proj1 (subst_ids _)). rewrite (map_ext _ (entry (Thk k))) by (intros x; apply (proj1 (subst_ids _))).
   rewrite <- (len_Thk k), Variables.context_entries. reflexivity.
 Qed.
-Lemma togo_Thk k c : Contract.to_go (Thk k) (ids (len (Thk k))) c = false.
+Lemma togo_Thk k c : Contract.to_go all (Thk k) (ids (len (Thk k))) c = false.
 Proof.
   unfold Contract.to_go. replace (match lookup (Thk k) c with Some (eqv _ _ _) => true | _ => false end) with false; [now rewrite !andb_false_r|].
   unfold Thk. change (fold_left (@extend K) ?l empty) with (CarrierData.cxs l). rewrite CarrierDataRows.lookup_cxs.
@@ -1283,7 +1282,7 @@ Proof.
   destruct e as [<-|[<-|[<-|[<-|e]]]]; try reflexivity. unfold Tck in e. apply in_app_iff in e. destruct e as [e|[<-|[]]]; [|symmetry; apply nb].
   apply in_flat_map in e. destruct e as (j & _ & [<-|[<-|[]]]); symmetry; apply nb.
 Qed.
-Lemma coh_paste (D : Ctx K) A s : (forall c, Contract.to_go D (ids (len D)) c = false) -> Side.is_pasting D = true ->
+Lemma coh_paste (D : Ctx K) A s : (forall c, Contract.to_go all D (ids (len D)) c = false) -> Side.is_pasting D = true ->
   coh_ m_rule D A s = former (m_rule plain_name) (d_ctx D [] (d_ty A (d_ctx D [] (d_ty (subst_ty A (ids (len D))) (d_sub (ids (len D)) d_nil))))) s.
 Proof.
   intros h p. unfold coh_, coherence. rewrite contract_nothing by (intros c _; apply h). cbn [option_map]. unfold arranged. rewrite p. reflexivity.
@@ -1315,7 +1314,7 @@ Proof.
   assert (top : forall x, x = k + 2 + (k + 2) \/ x = S (k + 2 + (k + 2)) -> GraySupport.top_support (read_tm (coh_ m_rule (Thk k) (Rk k) (arguments (map var (seq 0 (4 + 2 * k)) ++ [var x])))) = GraySupport.top_support (OldS.var (K := Empty_set) x)).
   { intros x hx. rewrite coh_paste by (apply togo_Thk || apply pasting_Thk). cbn [read_tm]. rewrite read_Thk, (proj1 (subst_ids _)).
     replace (k + 2) with (S (k + 1)) by lia. rewrite (WhiskerSide.unary_sim (k + 1)) by (replace (S (k + 1)) with (k + 2) by lia; exact IH).
-    rewrite tops_pick, len_Thk, read_args. unfold GrayBasis.image_support. cbn [flat_map GrayBasis.image_tuple].
+    rewrite tops_pick, len_Thk, read_args. unfold GraySupport.image_support. cbn [flat_map GraySupport.image_tuple].
     rewrite nth_indep with (d' := GraySupport.top_support (OldS.sub_lookup _ (OldS.sub_extend (read_sub (arguments (map (@var K) (seq 0 (4 + 2 * k))))) (OldS.var x)) (S (k + 1) + S (k + 1)))) by (rewrite length_map, length_seq; lia).
     rewrite map_nth with (f := fun i => GraySupport.top_support (OldS.sub_lookup _ _ i)). rewrite seq_nth by lia.
     cbn [OldS.sub_lookup]. rewrite read_args_len. replace (Nat.eqb (0 + (S (k + 1) + S (k + 1))) (4 + 2 * k)) with true by (symmetry; apply Nat.eqb_eq; lia).
@@ -1402,9 +1401,6 @@ Proof.
     destruct C; [contradiction| |]; cbn [Generic.tree_side]; unfold Generic.word_case; rewrite r; apply orb_true_r.
 Qed.
 End Every.
-(* Height 1 is the pattern of PlanarWhiskerExamples.v; height 2 is its pat2 on the lists checked in [patk_two] *)
-Example patk_one cs g : patk cs g 0 = pat cs g.
-Proof. reflexivity. Qed.
 Theorem reads_disk_every cs g k : 1 <= length (car cs) -> g <= length cs ->
   match Generic.word_reading rule sh as_multimap (fst (patk cs g k)) (snd (patk cs g k)) with
   | Some (Th, R, _) => Th = ContractInduction.disk (Bk k) /\ WhiskerSide.sim (read_ty R) (Side.plain_ty (generic (Bk k))) | None => False end.
@@ -1421,5 +1417,3 @@ Proof. intros m1 le. exact (accept_patk cs g m1 (gap_valid_le _ _ le) k). Qed.
 Definition ok_k k (cs : list bool) g := let '(D, A) := patk cs g k in
   andb (check_ty K mtable (check_premises K mtable 60) D A) (checks K mtable 60 D (coh_ m_rule D A (ids (len D))) A).
 Definition all_ok_k k n := forallb (fun cs => if existsb (fun b => b) cs then forallb (ok_k k cs) (seq 0 (S n)) else true) (bools n).
-Example heights_three_to_five : map (fun k => all_ok_k k 3) [2; 3] = [true; true] /\ all_ok_k 4 2 = true.
-Proof. split; vm_compute; reflexivity. Qed.

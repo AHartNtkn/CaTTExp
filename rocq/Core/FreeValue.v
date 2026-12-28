@@ -29,7 +29,7 @@ Section Free.
 Context {K : Type} (T : table K).
 (* CaTT with the coherences of T, and no formers *)
 Definition pure : table K := {| term_rows := fun _ _ => None; same_name := same_name K T; same_name_sound := same_name_sound K T;
-  pasting := pasting K T; side_condition := side_condition K T; width := width K T; width_subst := width_subst K T; width_former := width_former K T |}.
+  pasting := pasting K T; coherence_case := coherence_case K T; operation_case := operation_case K T; width := width K T; width_subst := width_subst K T; width_former := width_former K T |}.
 Local Abbreviation none := (fun (_ : K) (_ _ : Data K) => False).
 
 (* The word of a linear pasting context (S135), as [tree_word], but with the composites of CaTT *)
@@ -116,7 +116,7 @@ Theorem free_related G l r : free_value G l r -> exists A, approx K T (surface K
 Proof. intros (_ & _ & n & A & a). exists A. revert a. apply approx_wider. intros t u h. exists n. now apply free_level_into. Qed.
 
 (* ** It respects values *)
-Context (rule_name : K -> option bool) (plain_is : rule_name (rule plain_name) = Some true).
+Context (rule_name : K -> option bool) (plain_is : rule_name (rule plain_name) = Some true) (via_is : rule_name (rule (via_name false)) = Some false).
 Hypothesis rule_rows : forall k b D ms A d r, rule_name k = Some b -> term_rows K T k (d_ctx D ms (d_ty A d)) = Some r -> arity r = D /\ result r = A /\ is_arrow A.
 Hypothesis rows : forall c ix r, coh_rows rule (same_name K T) c ix = Some r -> deep_index rule (same_name K T) c ix = true -> term_rows K T (rule c) ix = Some r.
 Hypothesis plain : plain_reads rule T.
@@ -140,7 +140,7 @@ Theorem free_sound G A B l r : free_value G l r -> inhabited (ok_tm K T G l A) -
   inhabited (ok_ctx K T G) /\ forall e, fits rule_name G e -> SurfaceWords.value_of rule_name e (A, l) = SurfaceWords.value_of rule_name e (B, r).
 Proof.
   intros v [dl] [dr]. destruct (free_related G l r v) as [C a]. destruct v as (_ & [g] & _). apply pure_ok_ctx in g. split; [now constructor|]. intros e f.
-  assert (sound : clause_sound rule_name surface) by (apply (surface_clauses T comparable nothing rule rule_name plain_is rule_rows rows plain name_refl); intros ? ? ? ? ? []).
+  assert (sound : clause_sound rule_name surface) by (apply (surface_clauses T comparable nothing rule rule_name plain_is via_is rule_rows rows plain name_refl); intros ? ? ? ? ? []).
   pose proof (T_ctx K T surface comparable G g) as w. destruct (approx_typed _ _ _ _ _ _ _ _ a) as [[cl] [cr]].
   assert (one : forall t E, ok_tm K T G t E -> sf_tm K T surface comparable G t C -> ty_value rule_name C e = ty_value rule_name E e).
   { intros t E d d'. destruct (type_value surface sound G t C e w d' f) as (F & c & q). rewrite (ok_candidate K T _ _ _ d) in c. now injection c as <-. }
@@ -148,5 +148,3 @@ Proof.
   f_equal. exact (approx_sound T rule_name rule_rows surface comparable sound G C l r e w a f).
 Qed.
 End Free.
-Print Assumptions free_related.
-Print Assumptions free_sound.

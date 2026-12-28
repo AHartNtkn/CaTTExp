@@ -1,5 +1,5 @@
 (* A context has at most one coherence of each type (`contraction_unique`): two
-   accepted indexes of (coh) over the same Δ and A are equal, with any
+   accepted indexes of the first form over the same Δ and A are equal, with any
    condition on Γ₀ and A₀. Γ₀, A₀ and the order in which Γ₀ lists what is left are
    stored in an index because reading a term is by recursion on it, and they are not a
    choice: the rule computes all three. Core/ContractArrange.v says why the order that

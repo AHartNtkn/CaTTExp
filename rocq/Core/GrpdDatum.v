@@ -66,6 +66,6 @@ Proof. vm_compute. reflexivity. Qed.
 
 (* The checks are sound: both telescopes are well formed. *)
 Lemma section_datum_wf : ok_ctx name T section_datum.
-Proof. exact (fst (Typing.checks_sound name T 60 _ _ _ section_datum_ok)). Qed.
+Proof. exact (fst (accepted _ _ _ section_datum_ok)). Qed.
 Lemma inv_u_wf : ok_ctx name T inv_u.
-Proof. exact (fst (Typing.checks_sound name T 60 _ _ _ inv_u_ok)). Qed.
+Proof. exact (fst (accepted _ _ _ inv_u_ok)). Qed.

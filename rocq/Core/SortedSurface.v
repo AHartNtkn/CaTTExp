@@ -128,7 +128,8 @@ Hypothesis rows : forall c ix r, coh_rows rule (same_name K T) c ix = Some r -> 
 Hypothesis plain : plain_reads rule T.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Hypothesis T_pasting : forall D, pasting K T D = is_pasting D.
-Hypothesis T_operation : forall D A t u, side_condition K T D A t u = gray_operation D A t u.
+Hypothesis T_coherence : forall D A t u, coherence_case K T D A t u = gray_coherence D A t u.
+Hypothesis T_operation : forall D A t u, operation_case K T D A t u = gray_operation D A t u.
 Lemma glued_starts m k p n : ok_ctx K T (glued_from m k p n) -> ok_ctx K T (disk m p).
 Proof. induction n as [|n IH]; cbn [glued_from]; intros w; [exact w|]. inversion w as [|? ? w1 _]; subst. inversion w1; subst. auto. Qed.
 Lemma composite_at m k p q s : composite rule m k p q s = subst_tm (composite rule m k p q (ids (sub_len s))) s.
@@ -138,9 +139,9 @@ Qed.
 Theorem sf_composite m k p q G s : 0 < m -> k < p -> k < q -> p = S k \/ q = S k -> sf_sub G s (glued m k p q) ->
   sf_tm G (composite rule m k p q s) (subst_ty (glued_type rule m k p q) s).
 Proof.
-  intros pos lt lt' thin ds. destruct (type_typed rule T rows plain name_refl T_pasting T_operation m k p q pos lt lt' thin) as [w dA].
+  intros pos lt lt' thin ds. destruct (type_typed rule T rows plain name_refl T_pasting T_coherence T_operation m k p q pos lt lt' thin) as [w dA].
   pose proof (proj2 (sf_sub_scope K T P comparable _ _ _ ds)) as size. rewrite composite_at, size.
-  assert (g := composite_typed rule T rows plain name_refl T_pasting T_operation m k p q _ _ pos lt lt' thin (ids_into K T _ _ (fun i A h => h) w)). rewrite (proj1 (subst_ids _)) in g.
+  assert (g := composite_typed rule T rows plain name_refl T_pasting T_coherence T_operation m k p q _ _ pos lt lt' thin (ids_into K T _ _ (fun i A h => h) w)). rewrite (proj1 (subst_ids _)) in g.
   apply (sf_tm_subst K T P comparable clause_subst comparable_refl _ G s ds); [exact (ctx_scope K T _ w)|now apply T_tm].
 Qed.
 
@@ -275,7 +276,7 @@ Lemma glue_met m k c d : 0 < m -> SortedWords.composable k c d -> sorted m (fst 
   inhabited (sf_sub G (glue_sub k (tower c) (tower d)) (glued m k (cdim c) (cdim d))).
 Proof.
   intros pos (lt & lt' & thin) sc sd [[tc] [dc]] td fits. destruct (met k c d m lt lt' fits td sd) as (d' & same & e & dm & sd' & lit & glue). destruct (cell_typed _ _ same) as [_ [[td'] [dd']]].
-  destruct (type_typed rule T rows plain name_refl T_pasting T_operation m k _ _ pos lt lt' thin) as [w _]. rewrite <- glue, <- dm. rewrite <- dm in w. constructor.
+  destruct (type_typed rule T rows plain name_refl T_pasting T_coherence T_operation m k _ _ pos lt lt' thin) as [w _]. rewrite <- glue, <- dm. rewrite <- dm in w. constructor.
   apply sf_glue; auto; [now apply T_ctx|apply T_ctx; exact (glued_starts _ _ _ _ w)|lia|]. intros i z small. rewrite (lit i z small). apply same_tm.
 Qed.
 (* The composite in the sort m *)
@@ -283,7 +284,7 @@ Definition join_at m k (c d : cell) : cell := let s := glue_sub k (tower c) (tow
 Theorem join_met m k c d : 0 < m -> SortedWords.composable k c d -> sorted m (fst c) = true -> sorted m (fst d) = true -> typed_cell c -> typed_cell d -> meets k c d -> typed_cell (join_at m k c d).
 Proof.
   intros pos cd sc sd tc td fits. destruct (glue_met m k c d pos cd sc sd tc td fits) as [ds]. destruct cd as (lt & lt' & thin).
-  destruct (type_typed rule T rows plain name_refl T_pasting T_operation m k _ _ pos lt lt' thin) as [w dA].
+  destruct (type_typed rule T rows plain name_refl T_pasting T_coherence T_operation m k _ _ pos lt lt' thin) as [w dA].
   split; constructor; [|now apply sf_composite]. apply (sf_ty_subst K T P comparable clause_subst comparable_refl _ G _ ds); [exact (ctx_scope K T _ w)|now apply T_ty].
 Qed.
 Lemma step_list ts us s r : Forall2 step_tm ts us -> step_sub K P comparable s r -> step_sub K P comparable (of_list ts s) (of_list us r).
@@ -334,7 +335,7 @@ Definition generic_cell m n : cell := (globe m id n, var (2 * n)).
 Lemma disk_ok m n : 0 < m -> ok_ctx K T (disk m n).
 Proof.
   intros pos. destruct n as [|n]; [repeat constructor|].
-  destruct (type_typed rule T rows plain name_refl T_pasting T_operation m n (S n) (S n) pos ltac:(lia) ltac:(lia) ltac:(lia)) as [w _]. exact (glued_starts _ _ _ _ w).
+  destruct (type_typed rule T rows plain name_refl T_pasting T_coherence T_operation m n (S n) (S n) pos ltac:(lia) ltac:(lia) ltac:(lia)) as [w _]. exact (glued_starts _ _ _ _ w).
 Qed.
 Lemma disk_len m n : len (disk (K := K) m n) = 2 * n + 1. Proof. induction n as [|n IH]; cbn [disk len]; [reflexivity|]. rewrite IH. lia. Qed.
 Lemma generic_there m n : lookup (disk m n) (2 * n) = Some (globe (K := K) m id n).
@@ -388,7 +389,7 @@ Lemma globe_all m n : n < m -> all_arrows (globe (K := K) m id n) = true.
 Proof. induction n as [|n IH]; [reflexivity|]. intros lt. cbn [globe]. unfold cell_ty. rewrite (proj2 (Nat.leb_gt _ _) lt). apply IH. lia. Qed.
 Lemma one_generic m n : n < m -> ok_ty K T (disk m n) (fst (one (generic_cell m n))) * ok_tm K T (disk m n) (snd (one (generic_cell m n))) (fst (one (generic_cell m n))).
 Proof.
-  intros lt. destruct (generic_ok m n ltac:(lia)) as [a b]. assert (d := one_ok T T_pasting T_operation (disk m n) (generic_cell m n) (globe_arrows m n lt) a b). split; [|exact d]. exact (typed_type K T _ _ _ (disk_ok m n ltac:(lia)) d).
+  intros lt. destruct (generic_ok m n ltac:(lia)) as [a b]. assert (d := one_ok T T_pasting T_coherence T_operation (disk m n) (generic_cell m n) (globe_arrows m n lt) a b). split; [|exact d]. exact (typed_type K T _ _ _ (disk_ok m n ltac:(lia)) d).
 Qed.
 Lemma refl_generic m n : 0 < m -> ok_ty K T (disk m n) (fst (refl_cell rule (generic_cell m n))) * ok_tm K T (disk m n) (snd (refl_cell rule (generic_cell m n))) (fst (refl_cell rule (generic_cell m n))).
 Proof.
@@ -489,7 +490,7 @@ Proof.
   { unfold join_at, glued_type. cbv zeta. fold p q s. rewrite drop. cbn [composite_type]. assert (no : (p =? S k) && (q =? S k) = false) by (apply andb_false_iff; rewrite !Nat.eqb_neq; lia). rewrite no. cbv zeta. fold p' q' A.
     unfold cell_ty. unfold side. destruct (_ <=? _), l; reflexivity. }
   rewrite left_. assert (same : subst_ty A (SortedWords.face_sub k p q 0) = subst_ty A (SortedWords.face_sub k p q side)) by (unfold side; destruct l; [|reflexivity]; now apply sides). rewrite same, head_at.
-  destruct (type_typed rule T rows plain name_refl T_pasting T_operation m k p' q' pos l1 l2 thin') as [_ dA]. pose proof (ty_scope K T _ _ dA) as inside. change (glued_type rule m k p' q') with A in inside.
+  destruct (type_typed rule T rows plain name_refl T_pasting T_coherence T_operation m k p' q' pos l1 l2 thin') as [_ dA]. pose proof (ty_scope K T _ _ dA) as inside. change (glued_type rule m k p' q') with A in inside.
   rewrite glued_len in inside by lia. rewrite (proj1 assoc) by (rewrite face_len by assumption; exact inside). rewrite args. unfold join_at. cbv zeta.
   assert (ends : forall c : cell, cdim (end_ l c) = pred (cdim c)) by (intros [[| |] x]; reflexivity).
   destruct (Nat.ltb_spec p q) as [a|a].
@@ -659,7 +660,7 @@ Proof.
   assert (sf : sorted m (fst f) = true) by (rewrite ef; apply globe_sorted).
   assert (all : u = true -> all_arrows (fst f) = true) by (intros ->; rewrite ef; apply globe_all; lia).
   assert (e2 : ok_tm K T (disk m n) (snd e) (fst e)).
-  { unfold e. destruct u; cbn [unit_]; [apply (one_ok T T_pasting T_operation); auto; rewrite ef; apply globe_arrows; lia|]. apply (InductionEvery.refl_ok rule T rows name_refl); auto; exact (sorted_last _ _ sf). }
+  { unfold e. destruct u; cbn [unit_]; [apply (one_ok T T_pasting T_coherence T_operation); auto; rewrite ef; apply globe_arrows; lia|]. apply (InductionEvery.refl_ok rule T rows name_refl); auto; exact (sorted_last _ _ sf). }
   assert (e1 : ok_ty K T (disk m n) (fst e)) by exact (typed_type K T _ _ _ wD e2).
   assert (te : fst e = (if u then arr_last else eqv) (fst f) (snd f) (snd f)) by (unfold e; destruct u; cbn [unit_]; [now apply one_type, all|reflexivity]).
   assert (de : cdim e = S k) by (unfold cdim in *; rewrite te; destruct u; cbn [dim]; lia).
@@ -679,14 +680,14 @@ Proof.
     assert (cd : SortedWords.composable k c0 e) by (repeat split; lia).
     pose proof (word_clause (disk m n) (join rule k c0 e) c0 s) as h. rewrite j in h. rewrite <- join_subst, at_c in h. replace (subst_tm (snd c0) s) with (snd c) in h by (rewrite <- at_c at 1; reflexivity). apply h; [constructor; now apply T_ctx| |exact len_]. clear h. rewrite <- j.
     apply eq_law; [now apply word_join|exact wc| |now apply typ|unfold e, f; apply law_unit_right; exact cd].
-    apply typ. apply (join_typed rule T rows plain name_refl T_pasting T_operation); auto; rewrite ?js; auto.
+    apply typ. apply (join_typed rule T rows plain name_refl T_pasting T_coherence T_operation); auto; rewrite ?js; auto.
     intros i z small. rewrite <- tower_target by lia. unfold target. fold f. rewrite <- (ends_e false). symmetry. apply tower_source; lia.
   - assert (js : join_sort e c0 = m) by (unfold join_sort; rewrite d0, de; destruct (Nat.ltb_spec (S k) n); [exact sort_c|apply sort_e; lia]).
     assert (j : join rule k e c0 = join_at m k e c0) by (unfold join, join_at; cbv zeta; fold (join_sort e c0); now rewrite js).
     assert (cd : SortedWords.composable k e c0) by (repeat split; lia).
     pose proof (word_clause (disk m n) (join rule k e c0) c0 s) as h. rewrite j in h. rewrite <- join_subst, at_c in h. replace (subst_tm (snd c0) s) with (snd c) in h by (rewrite <- at_c at 1; reflexivity). apply h; [constructor; now apply T_ctx| |exact len_]. clear h. rewrite <- j.
     apply eq_law; [now apply word_join|exact wc| |now apply typ|unfold e, f; apply law_unit_left; exact cd].
-    apply typ. apply (join_typed rule T rows plain name_refl T_pasting T_operation); auto; rewrite ?js; auto.
+    apply typ. apply (join_typed rule T rows plain name_refl T_pasting T_coherence T_operation); auto; rewrite ?js; auto.
     intros i z small. rewrite <- tower_target by lia. unfold target. rewrite ends_e. unfold f. symmetry. apply tower_source; lia.
 Qed.
 End UnitLaw.

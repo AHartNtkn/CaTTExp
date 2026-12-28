@@ -120,5 +120,3 @@ Theorem pull_fuse : good (ctx_of Mg) PF_. Proof. apply good_sound. vmc. Qed.
 Theorem pull_fuse_at : (ok_tm name T (ctx_of Mg) PAt (pat_ty 6 UE) * ok_tm name T (ctx_of Mg) PAd (pat_ty 7 UX))%type.
 Proof. split; apply ctm_sound; vmc. Qed.
 Theorem pull_agree : ok_tm name T PS (lift_agree (Row 0 5) (Row 5 4)) (lift_ty (Row 0 5) (Row 5 4)). Proof. apply ctm_sound. vmc. Qed.
-
-Print Assumptions pull_fuse. Print Assumptions pull_fuse_at. Print Assumptions pull_agree.

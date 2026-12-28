@@ -6,7 +6,7 @@ From CaTTExp Require DagTable DagSchedule DagGray Core.Dag.
 Import ListNotations.
 Local Open Scope positive_scope.
 Definition certificates := Core.Dag.check_scheduled_gray_core T
-  (fun _ => eq_refl) (fun _ _ _ _ => eq_refl).
+  (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl).
 (* 1_f : f → f over x, y : ⋆ and f : x → y. Ids count from 1. *)
 Definition unit_items : list DagTable.item :=
   [DagTable.item_var 0%nat; DagTable.item_var 1%nat; DagTable.item_var 2%nat; DagTable.item_empty;

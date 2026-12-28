@@ -9,7 +9,7 @@
    Core/StructuresDualBeta.v, each kind of structure former has an image of the dual type at
    one index of this example. *)
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractPairs Core.ContractDual Core.TurnTwice Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualBeta.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractDual Core.TurnTwice Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualBeta.
 Import ListNotations.
 Open Scope bool_scope.
 (* a cell F′ : a ≡ b between maps, with (nat) at nix at a, moved back along its component 6 *)
@@ -62,12 +62,12 @@ Definition Y := trans2 (fst UX6) (snd UX6) N6' N6 cnatg w6 (v 9).
 Definition Dd := extend (extend (extend (extend UA T5) (eqv T5 (v 8) (v 11))) T6') (eqv T6' Y (v 13)).
 Example Dd_ok : ctx_ok Dd = true. Proof. vm_compute. reflexivity. Qed.
 Definition Ad := eqv Cu (Fu (sub11 (fun j => if Nat.eqb j 8 then v 11 else if Nat.eqb j 9 then v 13 else v j))) (Fu (ids 11)).
-Definition kap := pairs_at n_cell (same_name name T) 2 Dd.
+Definition kap := match contraction n_cell (marked [12; 14]) Dd with Some (G0, k, _) => Some (G0, k) | None => None end.
 Example kap_ok : match kap with Some (G0, _) => eqb_ctx name (same_name name T) G0 UA | None => false end = true. Proof. vm_compute. reflexivity. Qed.
 Definition kp := match kap with Some (_, k) => k | None => sub_empty end.
 Definition Y0 := subst_tm Y kp.
 Definition cnatg0 := subst_tm cnatg kp.
-Definition beta_n := subst_tm (con n_cell true Dkb Akb (sub_extend (ids 8) (refl_ n_cell (result nr) (F6 (v 6))))) s6.
+Definition beta_n := subst_tm (via n_cell true Dkb [9] Akb Pm (eqv (arr star (v 0) (v 1)) (v 2) (v 2)) (args [v 1; v 3; F6 (v 6)]) (ids 8)) s6.
 Definition ty_of G t := infer name T (check_premises name T 60) G t.
 Example beta_n_ok : match ty_of UA beta_n with Some (eqv _ l _) => eqb_tm name (same_name name T) l cnatg0 | _ => false end = true. Proof. vm_compute. reflexivity. Qed.
 Definition pat0 := match ty_of UA beta_n with Some (eqv _ _ r) => r | _ => dflt end.
@@ -100,11 +100,14 @@ Definition e0' := coh_ n_cell I3t I3ty (args [xx; zz; N6; w6; Y0; v 9; e0]).
 (* the move of (nat) at its component at s, back: F[9 ↦ Y0] ≡ F *)
 Definition Dk2 := extend (extend UA T6u) (eqv T6u (v 9) (v 11)).
 Definition A2 := eqv Cu (Fu (sub11 (fun j => if Nat.eqb j 9 then v 11 else v j))) (Fu (ids 11)).
-Definition cu0 := con n_cell false Dk2 A2 (sub_extend (ids 13) (refl_ n_cell Cu (Fu (ids 11)))).
+Definition cu0 := via n_cell false Dk2 [12] A2 Pm (eqv (arr star (v 0) (v 1)) (v 2) (v 2)) (args [CX0; CX1; Fu (ids 11)]) (ids 13).
 Example cu0_ok : checks Dk2 cu0 A2 = true. Proof. vm_compute. reflexivity. Qed.
 Definition C0 := subst_tm cu0 (sub_extend (sub_extend (ids 11) Y0) e0').
 (* the dependent move: over Dd, F[8 ↦ a8', 9 ↦ a9'] ≡ F, contracting k5 and k6 *)
-Definition cdep := con_pairs n_cell (same_name name T) 2 Dd Ad C0.
+Definition Pc := context (K := name) [star; star; Mz; Mz; eqv Mz (v 2) (v 3)].
+Definition Bc := eqv Mz (v 2) (v 3).
+Definition rc := args [CX0; CX1; Fu (sub11 (fun j => if Nat.eqb j 9 then Y0 else v j)); Fu (ids 11); C0].
+Definition cdep := via n_cell false Dd [12; 14] Ad Pc Bc rc (ids 15).
 Example cdep_ok : checks Dd cdep Ad = true. Proof. vm_compute. reflexivity. Qed.
 (* the image of (nat-β) *)
 Definition su := match result nbr with eqv _ (former _ _ s) _ => s | _ => sub_empty end.

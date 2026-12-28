@@ -44,9 +44,9 @@ Qed.
 Lemma refl_at_S (r : nat) (cell : coh_name -> K) B u : refl_at cell (S r) B u =
   coherence cell (refl_at cell r) (extend (poles B) (generic B)) (eqv (generic B) (var (len (poles B))) (var (len (poles B)))) (sub_extend (boundary B) u).
 Proof. reflexivity. Qed.
-Lemma dk_contract (r : Ty K -> Tm K -> Tm K) k : contract r (dk k) = Some (dk k, ids (len (dk k)), ids (len (dk k))).
+Lemma dk_contract (r : Ty K -> Tm K -> Tm K) chosen k : contract r chosen (dk k) = Some (dk k, ids (len (dk k)), ids (len (dk k))).
 Proof.
-  apply contract_nothing. intros c lc. destruct (to_go _ (dk k) _ c) eqn:t; [|reflexivity]. apply to_go_ok in t as (_ & B & a & b & e).
+  apply contract_nothing. intros c lc. destruct (to_go _ (dk k) _ c) eqn:t; [|reflexivity]. apply to_go_ok in t as (_ & _ & B & a & b & e).
   destruct (dk_lookup k c _ e) as [d|[j d]]; [discriminate|]. destruct (tA_form mm n g first j) as (C & t' & u' & h & e'). congruence.
 Qed.
 Lemma dk_full (cell : coh_name -> K) k : 1 <= k -> full_contraction cell (dk k) = Some (dk k, ids (len (dk k)), ids (len (dk k))).
@@ -269,14 +269,14 @@ Variable k : nat.
 Hypothesis rk : ok_tm _ T (dk k) (refl_ R (tA k) (var (S n + 2 * k))) (eqv (tA k) (var (S n + 2 * k)) (var (S n + 2 * k))).
 Local Abbreviation m := (S n + 2 * k).
 Local Abbreviation st := (start R (dk k) (tA k) (var m)).
-Lemma arrow_contracted : contraction R (aD k) = Some (dk k, st, ids (len (dk k))).
+Lemma arrow_contracted : contraction R all (aD k) = Some (dk k, st, ids (len (dk k))).
 Proof.
   pose proof (dk_typed k) as w. apply contraction_motive.
   - exact (ctx_scope K T _ w).
   - exact (ty_scope K T _ _ (tA_dk k)).
   - exact (tm_scope K T _ _ _ (top_dk k)).
   - exact (tm_scope K T _ _ _ rk).
-  - split; [|destruct (tA_form mm n g first k) as (C & t & u & h & e); now rewrite e].
+  - split; [|split; [destruct (tA_form mm n g first k) as (C & t & u & h & e); now rewrite e|split; reflexivity]].
     intros c lc. destruct (lookup (dk k) c) as [B|] eqn:e; [|reflexivity]. destruct (dk_lookup mm n g first k c B e) as [->|[j ->]]; [reflexivity|].
     destruct (tA_form mm n g first j) as (C & t & u & h & e'). now rewrite e'.
 Qed.

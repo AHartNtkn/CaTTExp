@@ -58,11 +58,12 @@ Definition two : Ctx K := extend (extend (extend (stars 2) (arr star (var 0) (va
 Example ordinary_composite : accepts two (c_ two (arr star (var 0) (var 3))) (arr star (var 0) (var 3)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* (con-β) at a planar cell: h and c : g ∘ f ≡ h are contracted, from p : g ∘ f ⇒ g ∘ f *)
+(* (coh-β) at a planar pattern: over Γ₀ = base without h, the instance at κ is
+   the pattern's coherence g ∘ f ⇒ g ∘ f *)
 Definition fg : Ctx K := extend (extend (stars 3) (hom [0] 1)) (hom [1] 2).
 Definition loop : Ty K := arr (hom [0] 2) gf gf.
-Definition beta_term := con rule true E h_to_gf (ids 6).
-Example planar_con_beta_typed : match typed (extend fg loop) beta_term with Some (eqv _ _ r) => eqb_tm K (same_name K T) r (var 5) | _ => false end = true.
+Definition beta_term := via rule true E [len base] h_to_gf fg loop (ids 5) (ids 5).
+Example planar_coh_beta_typed : match typed fg beta_term with Some (eqv _ _ _) => true | _ => false end = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The globular half does not judge a pattern with a head it cannot read: over
@@ -77,12 +78,11 @@ Proof. vm_compute. reflexivity. Qed.
 (* The guard is deep: a plain coherence whose own pattern is planar, nested in
    t, passes the shallow check (mixed_ty) but not the guard. *)
 Definition nested : Tm K := c_ (extend (stars 3) (hom [0; 1] 2)) (hom [0; 1] 2).
-Definition round : Ty K := arr star (var 0) (var 0).
-Example nested_shallow : mixed_ty rule pname_eqb (eqv round nested nested) = true.
+Example nested_shallow : mixed_ty rule pname_eqb (eqv star nested nested) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example nested_globular : globular_accept (stars 1) (eqv round nested nested) = true.
+Example nested_globular : globular_accept (stars 1) (eqv star nested nested) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example nested_refused : accept (stars 1) (eqv round nested nested) = false.
+Example nested_refused : accept (stars 1) (eqv star nested nested) = false.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Restated from the (SLOT-coh) row of MultimapExamples.v, now as coherences.

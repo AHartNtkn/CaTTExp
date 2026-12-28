@@ -152,6 +152,3 @@ Lemma classic_relabel D A :
   Generic.classic cell' same' (rctx D) (rty A) = Generic.classic cell same D A.
 Proof. unfold Generic.classic. now rewrite wmctx_relabel, wmty_relabel. Qed.
 End Renaming.
-
-Print Assumptions globular_accept_relabel.
-Print Assumptions classic_relabel.

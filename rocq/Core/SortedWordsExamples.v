@@ -17,7 +17,7 @@ Example all_accepted : in_every 4 (fun m k p q => accepted (glued m k p q) (glue
 Proof. vm_compute. reflexivity. Qed.
 
 Lemma name_refl k : same_name K T k k = true.
-Proof. destruct k as [[|[]|[]]|n]; try reflexivity. exact (Nat.eqb_refl n). Qed.
+Proof. destruct k as [[|[]|[]|[]]|n]; try reflexivity. exact (Nat.eqb_refl n). Qed.
 (* SortedTyped.v at this table: every composite with typed arguments is typed, for all dimensions and sorts *)
 Theorem every_composite m k p q G s : 0 < m -> k < p -> k < q -> p = S k \/ q = S k -> ok_sub K T G s (glued m k p q) ->
   ok_tm K T G (composite rule_ m k p q s) (subst_ty (glued_type rule_ m k p q) s).
@@ -83,7 +83,7 @@ Proof.
   { intros x. assert (d : ok_tm K T cycle (snd (atoms x)) (fst (atoms x))) by (destruct x as [|[|[|x]]]; constructor; reflexivity).
     split; constructor; [apply T_ty; exact (Subst.typed_type K T _ _ _ cycle_ok d)|now apply T_tm]. }
   apply (SortedSurface.read_typed T surface comparable (surface_subst K T comparable same_value rule_) (fun _ _ => eq_refl) (fun _ _ _ e => eq_sym e) rule_ (fun c ix r e _ => e) (with_reads rule_ T _ _ (fun _ => eq_refl)) name_refl
-    (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) cycle) with (asort := fun _ => 1) (aface := ends) (m := 1).
+    (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) cycle) with (asort := fun _ => 1) (aface := ends) (m := 1).
   - intros D c d s g e size. apply surface_fixed. now apply (clause_sorted K T same_value rule_ _ _ _ D).
   - constructor. now apply T_ctx, cycle_ok.
   - intros [|[|[|x]]]; apply word_variable; reflexivity.

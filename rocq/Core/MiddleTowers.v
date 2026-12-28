@@ -449,7 +449,7 @@ Proof.
   destruct (deep_sphere (arrows (K := K) m) below) as [dc dt]. rewrite ge in dt.
   destruct (pure_sphere (K := K) (arrows m) below) as [pc pt].
   assert (dD : deep_ctx (tower_ctx (K := K) m 0) = true) by (cbn [tower_ctx]; unfold disk; cbn [deep_ctx]; now rewrite dc, ge, dt).
-  rewrite globular_spec. rewrite tower_pure, base_pasting. cbn [andb].
+  unfold globular_accept. rewrite tower_pure, base_pasting. cbn [andb].
   unfold side. cbn [last_gaps]. rewrite (all_last _ below). cbn [andb]. unfold side_cells. destruct (read_plain (K := K)) as [ty [_ [cx _]]]. rewrite (cx _ dD), (ty _ dt).
   cbn [tower_ctx] in *. unfold disk. rewrite ge. exact op.
 Qed.
@@ -555,7 +555,7 @@ Proof.
   - unfold reflT. cbn [rb]. split; [apply tA_rb; lia|]. assert (L : length (tcs k) = 2 * k - 1) by (apply tcs_len; lia).
     split; exists (S n + 2 * k); (split; [reflexivity|]); rewrite L; lia.
   - cbn zeta. rewrite disk_read by exact l. rewrite reflT_rd, sorted_pasting by apply base_pasting. cbn [fst snd].
-    rewrite globular_spec. rewrite tower_pure, base_pasting. cbn [andb].
+    unfold globular_accept. rewrite tower_pure, base_pasting. cbn [andb].
     exact (refl_side rule_ (S k) 0).
 Qed.
 (* |c| at gap g over the tower: its contracted type, a unit cell over the disk *)

@@ -80,7 +80,7 @@ Proof.
     destruct (classify st same mm q E Sr); [reflexivity|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [|reflexivity]. unfold list_parts in lp.
     destruct (list_args same mm Sr) as [ts|] eqn:la; [|reflexivity]. destruct (args_in same mm same_sound _ _ _ la iS) as [its _].
     pose proof (N.all_parts_len _ _ _ _ _ _ _ lp) as lps.
-    rewrite (each_same src src' ts src_same its), (each_same tgt tgt' ts tgt_same its). unfold lwhisk.
+    rewrite (each_same src src' ts src_same its), (each_same tgt tgt' ts tgt_same its). unfold lwhisk, lwhiskP.
     rewrite (linst_low ps _ _ _ (lmaps st same mm q E' src' tgt' hm' hc' ts)); [reflexivity|]. intros i l. apply lmaps_same; [exact its|lia].
 Qed.
 Lemma ctype_same A : ty_in e A = true -> ctype st cell same mm q E src tgt hm hc A = ctype st cell same mm q E' src' tgt' hm' hc' A.
@@ -91,7 +91,7 @@ Proof.
     destruct (classify st same mm q E Sr); [reflexivity|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [|reflexivity]. unfold list_parts in lp.
     destruct (list_args same mm Sr) as [ts|] eqn:la; [|reflexivity]. destruct (args_in same mm same_sound _ _ _ la iS) as [its _].
     pose proof (N.all_parts_len _ _ _ _ _ _ _ lp) as lps.
-    rewrite (each_same src src' ts src_same its), (each_same tgt tgt' ts tgt_same its). unfold ltype.
+    rewrite (each_same src src' ts src_same its), (each_same tgt tgt' ts tgt_same its). unfold ltype, ltypeP.
     rewrite (linst_low ps _ _ _ (lmaps st same mm q E' src' tgt' hm' hc' ts)); [reflexivity|]. intros i l. apply lmaps_same; [exact its|lia].
 Qed.
 End Acts.
@@ -127,4 +127,3 @@ Proof.
   - cbn [subst_tm]. rewrite (at_ e (le_n _)). now apply (whisk_same q m e E); auto; lia.
 Qed.
 End Prefix.
-Print Assumptions comp_ty_prefix.

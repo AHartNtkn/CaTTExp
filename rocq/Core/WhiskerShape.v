@@ -204,6 +204,15 @@ Proof.
   - rewrite nl_single by (exact sc || lia). replace (S (S k) - 1) with (S k) by lia. cbn [nth] in e. rewrite IH by (lia || exact e). reflexivity.
 Qed.
 
+Lemma ps_nth cs i : carries (nth i (ps_of cs) p_const) = nth i cs false.
+Proof. unfold ps_of. revert i. induction cs as [|[|] cs IH]; intros [|i]; cbn; try reflexivity; apply IH. Qed.
+
+Lemma tr_eqb_refl t : Generic.tr_eqb t t = true.
+Proof.
+  revert t. fix IH 1. intros [|n cs]; cbn; [reflexivity|]. rewrite Nat.eqb_refl. cbn.
+  induction cs as [|c cs IHc]; [reflexivity|]. apply andb_true_iff. split; [apply IH|exact IHc].
+Qed.
+
 Section Pat.
 Variables (cs : list bool) (g : nat).
 Let n := length cs.
@@ -567,6 +576,87 @@ Proof.
     with ((firstn i cur ++ [nth i cur (var 0)] ++ skipn (S i) cur) ++ [nth i sa (var 0); Zt; ft; gt]) by now rewrite <- !app_assoc.
   rewrite !nth_error_app2 by lia. rewrite lp.
   replace (n + 2 - n) with 2 by lia. replace (n + 3 - n) with 3 by lia. cbn [nth_error]. rewrite vf, vg. reflexivity.
+Qed.
+
+Definition kids k := map (fun i => if Nat.ltb i k then child i else Generic.Lf) (seq 0 n).
+Lemma kids_single k : Forall single (kids k).
+Proof.
+  apply Forall_forall. unfold kids. intros t (i & <- & _)%in_map_iff. destruct (Nat.ltb i k); [|now left].
+  unfold child. destruct (nth i cs false); [right; eexists; reflexivity|now left].
+Qed.
+Lemma kids_length k : length (kids k) = n.
+Proof. unfold kids. now rewrite length_map, length_seq. Qed.
+Lemma seq_split k : k < n -> seq 0 n = seq 0 k ++ k :: seq (S k) (n - S k).
+Proof. intros lt. replace n with (k + S (n - S k)) at 1 by lia. now rewrite seq_app. Qed.
+Lemma kids_nth k : k < n -> nth k (kids k) Generic.Lf = Generic.Lf.
+Proof.
+  intros lt. unfold kids. rewrite (seq_split k lt), map_app, app_nth2 by (rewrite length_map, length_seq; lia).
+  rewrite length_map, length_seq, Nat.sub_diag. cbn [nth map]. now rewrite Nat.ltb_irrefl.
+Qed.
+Lemma kids_step k : k < n -> firstn k (kids k) ++ child k :: skipn (S k) (kids k) = kids (S k).
+Proof.
+  intros lt. unfold kids. rewrite (seq_split k lt), !map_app. cbn [map].
+  rewrite firstn_app, length_map, length_seq, Nat.sub_diag, firstn_O, app_nil_r, firstn_all2 by (rewrite length_map, length_seq; lia).
+  rewrite skipn_app, length_map, length_seq, skipn_all2 by (rewrite length_map, length_seq; lia).
+  replace (S k - k) with 1 by lia. cbn [skipn app]. rewrite (proj2 (Nat.ltb_lt k (S k))) by lia. f_equal.
+  - apply map_ext_in. intros i [_ li]%in_seq. rewrite (proj2 (Nat.ltb_lt i k)), (proj2 (Nat.ltb_lt i (S k))) by lia. reflexivity.
+  - f_equal. apply map_ext_in. intros i [li _]%in_seq. rewrite (proj2 (Nat.ltb_ge i k)), (proj2 (Nat.ltb_ge i (S k))) by lia. reflexivity.
+Qed.
+Lemma kids_skip k : k < n -> nth k cs false = false -> kids k = kids (S k).
+Proof.
+  intros lt e. unfold kids. apply map_ext_in. intros i [_ li]%in_seq. destruct (Nat.ltb_spec i k), (Nat.ltb_spec i (S k)); try lia; try reflexivity.
+  replace i with k by lia. unfold child. now rewrite e.
+Qed.
+
+Definition src : list (Tm K) := map (fun i => if nth i cs false then var (n + rk cs i) else var i) (seq 0 n).
+Definition hs i : Tm K := var (Z + 4 + rk cs i).
+Definition lstep (cf : list (Tm K) * Tm K) (i : nat) : list (Tm K) * Tm K := let '(cur, f) := cf in
+  if carries (nth i (ps_of cs) p_const) then (firstn i cur ++ [nth i src (var 0)] ++ skipn (S i) cur, psub_at m_mm i n cur src (var Z) f (hs i))
+  else (cur, f).
+Lemma L_fold t : lpre m_mm (ps_of cs) src (map var (seq 0 n)) hs (var Z) t = snd (fold_left lstep (seq 0 n) (map var (seq 0 n), t)).
+Proof. unfold lpre, ps_of. rewrite length_map. reflexivity. Qed.
+Lemma value_fold r k : lookup G r = Some Hty -> k <= n -> exists f, value f G (snd (fold_left lstep (seq 0 k) (map var (seq 0 n), var r))) = Some (Generic.Nd r (kids k)) /\
+  length (fst (fold_left lstep (seq 0 k) (map var (seq 0 n), var r))) = n.
+Proof.
+  intros lr. induction k as [|k IH]; intros le.
+  - exists 1. cbn [seq fold_left fst snd]. split; [|now rewrite length_map, length_seq].
+    rewrite (value_var r Hty (seq 0 n) Z 0 lr io_H). unfold kids. rewrite <- map_const. do 2 f_equal. 
+  - destruct (IH ltac:(lia)) as (f & vf & lc). rewrite seq_S, fold_left_app, Nat.add_0_l. cbn [fold_left].
+    destruct (fold_left lstep (seq 0 k) (map var (seq 0 n), var r)) as [cur t] eqn:ef. cbn [fst snd] in vf, lc. cbn [lstep].
+    rewrite ps_nth. destruct (nth k cs false) eqn:ek. all: cbv beta iota.
+    + destruct (car_rk cs k ltac:(lia) ek) as [lt _]. fold m in lt. cbn [fst snd]. exists (S (S (Nat.max f 1))). split; [|rewrite !length_app, length_firstn, length_skipn; cbn; lia].
+      assert (vh : value (S (Nat.max f 1)) G (hs k) = Some (child k)).
+      { unfold hs, child. rewrite ek. rewrite (value_var _ _ [n + rk cs k] (nth (rk cs k) (car cs) 0) (Nat.max f 1) (look_h _ lt) (io_h _)). reflexivity. }
+      rewrite (value_psub (S (Nat.max f 1)) k cur src (var Z) t (hs k) _ _ lc ltac:(lia) (Generic.value_more rule sh as_multimap f G t _ (S (Nat.max f 1)) vf ltac:(left; lia)) vh).
+      rewrite nl_node, ngo_fill by first [exact (kids_single k) | rewrite kids_length; lia | apply kids_nth; lia]. now rewrite kids_step by lia.
+    + cbn [fst snd]. exists f. split; [|exact lc]. now rewrite <- (kids_skip k ltac:(lia) ek).
+Qed.
+
+Lemma kids_all : kids n = map child (seq 0 n).
+Proof. unfold kids. apply map_ext_in. intros i [_ li]%in_seq. now rewrite (proj2 (Nat.ltb_lt i n)) by lia. Qed.
+Definition Lf_ (t : Tm K) := lpre m_mm (ps_of cs) src (map var (seq 0 n)) hs (var Z) t.
+Lemma vvalue_L r : lookup G r = Some Hty -> Generic.vvalue rule sh as_multimap G (Lf_ (var r)) = Some (Generic.Nd r (map child (seq 0 n))).
+Proof.
+  intros lr. destruct (value_fold r n lr (le_n n)) as (f & vf & _). rewrite <- kids_all. unfold Lf_. rewrite L_fold.
+  exact (Generic.vvalue_of rule sh as_multimap _ _ _ _ vf).
+Qed.
+Lemma pat_eq : pat cs g = (G, arrg (arr star (lgen m_mm n src) (var Z)) (Lf_ (var (Z + 1))) (Lf_ (var (Z + 2))) g).
+Proof. reflexivity. Qed.
+Lemma src_eq : src = map var pleaves.
+Proof. unfold src, pleaves. rewrite map_map. apply map_ext. intros i. now destruct (nth i cs false). Qed.
+Lemma io_base : node_io (arr star (lgen m_mm n src) (var Z)) = Some (pleaves, Z).
+Proof. cbn [Generic.node_io lgen Generic.objects as_multimap]. rewrite sub_terms_sb, src_eq, all_some_vars. reflexivity. Qed.
+Lemma gap_le : Generic.gap_pos n g <= n.
+Proof. pose proof gvalid as h. unfold Generic.gap_valid, Generic.gap_pos in *. destruct g as [|[|k]]; try lia. apply orb_true_iff in h as [h|h]; [apply Nat.leb_le in h|apply Nat.ltb_lt in h]; lia. Qed.
+Lemma cells_outs : filter (Generic.has_cells as_multimap G) (Z :: car cs) = [Z].
+Proof.
+  cbn [filter]. rewrite cells_Z. f_equal. rewrite <- (map_nth_seq (car cs)). rewrite filter_none; [reflexivity|].
+  intros x (j & <- & [_ lj]%in_seq)%in_map_iff. now apply cells_car.
+Qed.
+Lemma tmap_ptree r : prep r = Z + 1 -> Generic.tr_map prep (Generic.Nd r (map child (seq 0 n))) = ptree.
+Proof.
+  intros e. cbn [Generic.tr_map]. rewrite e, map_map. unfold ptree. f_equal. apply map_ext_in. intros i [_ li]%in_seq.
+  unfold child. destruct (nth i cs false) eqn:ei; [|reflexivity]. cbn. destruct (car_rk cs i li ei) as [lt _]. now rewrite prep_h.
 Qed.
 
 End Pat.

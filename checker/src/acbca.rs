@@ -4426,7 +4426,14 @@ impl Checker {
             return Err(format!("split: unknown step {} = {}", nm, self.abc_tree(k, 0)));
         };
         let tag = format!("{}_{:?}", nm, match self.st.tmd(k) { Tm::Coh(h, _) => *h, _ => unreachable!() });
-        self.abc_split(k, &tag, &km).map_err(|e| format!("[split {}] {}", nm, e))
+        let r = self.abc_split(k, &tag, &km).map_err(|e| format!("[split {}] {}", nm, e))?;
+        if std::env::var("KBCA_LEAF").is_ok() {
+            let (_, l, rr) = self.eq_ends(r.0)?;
+            let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("x".into()) };
+            let (s1, kf, kmv) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
+            eprintln!("LEAF {}\n   s1  = {}\n   kf  = {}\n   km  = {}\n   s1' = {}", nm, self.pp(s1).chars().take(260).collect::<String>(), self.abc_tree(kf, 0), self.abc_tree(kmv, 0), self.pp(rr).chars().take(260).collect::<String>());
+        }
+        Ok(r)
     }
 }
 

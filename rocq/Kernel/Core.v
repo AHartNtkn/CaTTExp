@@ -32,17 +32,19 @@ Definition proj2 (A B : tm) : tm := discard false B A.
 
 Definition tensor_sg (A B : tm) : sg := sig First 2 [carrier; op_ (maps [v 0; v 1] (v 2))] [A; B].
 Definition tensor (A B : tm) : tm := gen (tensor_sg A B) 0.
-(* N ↓ X and X ↓ N for maps n : N → P and x : X → P, with r in the gap g *)
+(* N ↓ X and X ↓ N for maps n : N → P and x : X → P, with r in the gap g. The leg to the source of r comes first *)
 Definition comma_ob_sg (flip : bool) (g : nat) (N X P n x : tm) : sg :=
-  let an := thenm (v 5) (v 0) (v 2) (v 6) (v 3) in let bx := thenm (v 5) (v 1) (v 2) (v 7) (v 4) in
-  sig Last 5 [carrier; op_ (maps [v 5] (v 0)); op_ (maps [v 5] (v 1)); op_ (if flip then cell To g (maps [v 5] (v 2)) bx an else cell To g (maps [v 5] (v 2)) an bx)] [N; X; P; n; x].
-(* A × B, as A ↓ B over ⊤, so that A may be a carrier. Its entry 1 is the map to B and its entry 2 the map to A *)
+  let leg i X x := thenm (v 5) X (v 2) (v i) x in let P_ := maps [v 5] (v 2) in
+  sig Last 5 (if flip then [carrier; op_ (maps [v 5] (v 1)); op_ (maps [v 5] (v 0)); op_ (cell To g P_ (leg 6 (v 1) (v 4)) (leg 7 (v 0) (v 3)))]
+              else [carrier; op_ (maps [v 5] (v 0)); op_ (maps [v 5] (v 1)); op_ (cell To g P_ (leg 6 (v 0) (v 3)) (leg 7 (v 1) (v 4)))]) [N; X; P; n; x].
+Definition comma_leg (flip : bool) : nat := if flip then 1 else 2.               (* the entry that is the leg to X *)
+(* A × B, as A ↓ B over ⊤, so that A may be a carrier. Its entry 1 is the map to A and its entry 2 the map to B *)
 Definition times_sg (A B : tm) : sg := comma_ob_sg true 1 B A top (bang B) (bang A).
 Definition times (A B : tm) : tm := gen (times_sg A B) 0.
 (* W → A × B from W → A and W → B *)
 Definition pairing (A B W a b : tm) : tm :=
   let H := set_gap 1 (view (maps [W] top)) in let f := thenm W A top a (bang A) in let g := thenm W B top b (bang B) in
-  lft (times_sg A B) [arrow_of H f g (top_eq W f g); a; b; W] 0.
+  lft (times_sg A B) [arrow_of H f g (top_eq W f g); b; a; W] 0.
 Definition can (A B : tm) : tm :=                                                   (* A ⊗ B → A × B *)
   let T := tensor_sg A B in pairing A B (gen T 0) (lft T [proj1 A B; A] 0) (lft T [proj2 A B; B] 0).
 

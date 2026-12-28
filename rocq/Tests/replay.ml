@@ -51,8 +51,8 @@ let rec tel = function
   | EArr (x, y, a, b, p, q, r) -> EArr (list x, list y, tm a, pairs b, tm p, tm q, tm r) | ERes (b, a, c, w, t) -> ERes (b, tm a, tm c, list w, tm t)
 and sg (Sg (d, es)) = Sg (d, List.map entry es)
 and entry = function
-  | Proj t -> Proj (tm t) | Field (a, r) -> Field (ty a, r) | Over t -> Over (tm t) | Over_cell (t, u, r, n) -> Over_cell (tm t, tm u, r, n)
-  | Carrier | El _ | Over_value _ | Star_cell _ as e -> e      (* the entries over ⋆ are not exported *)
+  | Proj t -> Proj (tm t) | Field (a, r) -> Field (ty a, r) | Over t -> Over (tm t)
+  | Carrier | El _ | Over_value _ | Over_cell _ | Star_cell _ as e -> e      (* the entries over ⋆ are not exported *)
 let normal_tm = function
   | Var n -> Var n
   | Coh (d, a, s) -> let (d, a, p) = order (snd (shared (List.map ty d))) (ty a) in Coh (d, a, permute p (list s))

@@ -14,6 +14,5 @@ coherence:43-slot-coh.ktt:48 the type is a type of multimaps, and kcheck wants c
 coherence:73-s136-first-node.ktt:26 the cell does not use all shapes of the tree, and kcheck reads only the composite of all
 
 # rocq/Kernel has another form than the sheet
-68-extended-carriers.ktt:16 the sheet writes X ↓ N with the leg to X first, and the table with the leg to N first
 69-carriers-over.ktt:14 a cell r over ω: kcheck moves r along the cells o of its ends as the sheet does, and in the table ω has moved ends
 70-lim-targets.ktt:29 the same

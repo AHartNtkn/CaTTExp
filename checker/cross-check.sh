@@ -11,14 +11,14 @@
 set -e
 cd "$(dirname "$0")"
 . ../rocq/env.sh
-cargo build --release -q 2>/dev/null || cargo build --release
+cargo build --release -q 2>/dev/null || cargo build --release      # the second one shows the error
 ( cd ../rocq && rocq makefile -f _RocqProject -o Makefile.rocq 2>/dev/null && make -j4 -s -f Makefile.rocq )
 
 T=../rocq/Tests; B=$T/_build/replay
 mkdir -p "$B"
 rocq compile -native-compiler no -w none -Q ../rocq CaTTExp -output-directory "$B" $T/Replay.v
 cp $T/run.ml $T/replay.ml "$B"
-( cd "$B" && ocamlfind ocamlopt -O3 -w -a -package unix -linkpkg kernel.mli kernel.ml run.ml replay.ml -o replay 2>/dev/null )
+( cd "$B" && ocamlfind ocamlopt -w -a -package unix -linkpkg kernel.mli kernel.ml run.ml replay.ml -o replay )
 
 if [ -z "$OUT" ]; then OUT=$(mktemp -d); trap 'rm -rf "$OUT"' EXIT; fi
 mkdir -p "$OUT"; rm -f "$OUT"/*.rx "$OUT"/*.txt

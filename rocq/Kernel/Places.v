@@ -31,9 +31,10 @@ Fixpoint star_type (A : ty) : Prop := match A with star => False | maps _ _ => T
 
 (* N ↓ X and X ↓ N over ⋆, for a family F over N and the term x ; G of ⋆ over X, or G if x is None *)
 Definition star_comma_sg (flip : bool) (N X : tm) (F : family) (x : option tm) (M : tm) (G : family) (r : option nat) : sg :=
-  let an := pulled (var 2) (var 1) (wk 3 N) (wk_fam 3 F) in
-  let bx := pulled (var 2) (match x with Some x => thenm (var 2) (wk 3 X) (wk 3 M) (var 0) (wk 3 x) | None => var 0 end) (wk 3 M) (wk_fam 3 G) in
-  Sg Last [if flip then star_cell To bx an r [] 2 else star_cell To an bx r [] 2; field (maps [var 1] (wk 2 X)) [Some 1]; field (maps [var 0] (wk 1 N)) [Some 1]; carrier].
+  let an a := pulled (var 2) a (wk 3 N) (wk_fam 3 F) in
+  let bx b := pulled (var 2) (match x with Some x => thenm (var 2) (wk 3 X) (wk 3 M) b (wk 3 x) | None => b end) (wk 3 M) (wk_fam 3 G) in
+  Sg Last (if flip then [star_cell To (bx (var 1)) (an (var 0)) r [] 2; field (maps [var 1] (wk 2 N)) [Some 1]; field (maps [var 0] (wk 1 X)) [Some 1]; carrier]
+           else [star_cell To (an (var 1)) (bx (var 0)) r [] 2; field (maps [var 1] (wk 2 X)) [Some 1]; field (maps [var 0] (wk 1 N)) [Some 1]; carrier]).
 (* the second entry of Ψ, for the term U(Ψ) of ⋆ over Core(Z), is a map to Core(Z) *)
 Definition over_core (Z : tm) (es : list entry) : Prop := match rev es with
   | carrier :: field A _ :: _ => A = maps [var 0] (wk 1 (core Z)) | carrier :: proj B :: _ => B = wk 1 (core Z) | _ => False end.
@@ -143,9 +144,9 @@ with lies_over : list entry -> tm -> list entry -> tm -> tm -> Prop :=
 (* K ↓_P X with N, P and N → P over Γ, and the fibre product with a term of ⋆ *)
 | lies_comma hid Z vis flip g N X P n x q : lies_over hid Z vis X q ->
     (fixed_in vis hid N /\ fixed_in vis hid P /\ fixed_in vis hid n) \/ (P = core_at vis Z /\ x = q /\ lies_over hid Z vis N n) ->
-    let S_ := comma_ob_sg flip g N X P n x in lies_over hid Z vis (gen S_ 0) (thenm (gen S_ 0) X (core_at vis Z) (gen S_ 2) q)
+    let S_ := comma_ob_sg flip g N X P n x in lies_over hid Z vis (gen S_ 0) (thenm (gen S_ 0) X (core_at vis Z) (gen S_ (comma_leg flip)) q)
 | lies_star_comma hid Z vis flip N X F x M G r q : lies_over hid Z vis X q -> fixed_in vis hid N ->
-    let S_ := star_comma_sg flip N X F x M G r in lies_over hid Z vis (gen S_ 0) (thenm (gen S_ 0) X (core_at vis Z) (gen S_ 2) q)
+    let S_ := star_comma_sg flip N X F x M G r in lies_over hid Z vis (gen S_ 0) (thenm (gen S_ 0) X (core_at vis Z) (gen S_ (comma_leg flip)) q)
 (* the list of sources of an entry, with its projection: one source, maybe with a disk after it or before it *)
 with list_over : list entry -> tm -> list entry -> list tm -> tm -> Prop :=
 | over_one hid Z vis S_ q : lies_over hid Z vis S_ q -> list_over hid Z vis [S_] q

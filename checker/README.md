@@ -39,15 +39,16 @@ gives the term the same type and all its premises hold, or if both refuse it.
 Two types count as the same if they differ only in the order of the entries in
 the context of a coherence.
 
-Result on 2026-12-28: 6,745 items accepted by both, 138 refused by both, 22
-known differences (11 different ones, `rocq/Tests/replay-known.txt`), 16 without
+Result on 2026-12-28: 6,746 items accepted by both, 138 refused by both, 21
+known differences (10 different ones, `rocq/Tests/replay-known.txt`), 16 without
 an answer in 5 seconds, and no other. A coherence that several files import is
 counted in each.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms
-reach would show. The first run found one: the type of mv in the Rocq table was
-ill formed when the free arrow is not the last input.
+reach would show. The first run found two in the Rocq table: the type of mv was
+ill formed when the free arrow is not the last input, and X ↓ N had its two
+legs in another order than on the sheet.
 
 **What it does not show.**
 

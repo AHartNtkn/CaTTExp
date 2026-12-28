@@ -1700,6 +1700,34 @@ impl Checker {
                                                                 let c2 = self.rt_hcong(rf, ra.len() - 1, c1).map_err(|e| format!("[cong etr] {}", e))?;
                                                                 let (_, _, wi) = self.eq_ends(c2)?;
                                                                 eprintln!("KT: R_f ≡ W(Y_I) ok");
+                                                                if std::env::var("KIKMWS").is_ok() {
+                                                                    let Tm::Coh(_, ia) = self.st.tmd(ikf).clone() else { return Err("IKM".into()) };
+                                                                    let (x1, x2) = self.etr_parts(rf)?;
+                                                                    for (nm0, x) in [("KREG_pf", x1), ("KCMVK", x2)] {
+                                                                        let Tm::Coh(_, a) = self.st.tmd(x).clone() else { continue };
+                                                                        for (i, y) in a.iter().enumerate() {
+                                                                            let t = self.infer(*y)?;
+                                                                            if matches!(self.st.tyd(t), Ty::Star) { continue; }
+                                                                            let pos = ia.iter().position(|z| z == y);
+                                                                            eprintln!("KT: {}[{}] = IKM arg {:?}: {}", nm0, i, pos, self.abc_tree(*y, 0).chars().take(120).collect::<String>());
+                                                                        }
+                                                                    }
+                                                                    let mut f = vec![]; self.abc_etr_factors(ia[ia.len() - 1], &mut f);
+                                                                    eprintln!("KT: rest factors: {}", f.iter().map(|x| self.abc_tree(*x, 0).chars().take(40).collect::<String>()).collect::<Vec<_>>().join(" ; "));
+                                                                }
+                                                                let mut c3o: Option<TmId> = None;
+                                                                // W′: the regrouping with the shared tail as one factor
+                                                                let wi = if std::env::var("KIKMW2").is_ok() {
+                                                                    let (k8, x2i) = self.etr_parts(wi)?;
+                                                                    let e = self.rt_regroup_tail(k8, 5).map_err(|e| format!("[regroup tail] {}", e))?;
+                                                                    let Tm::Coh(_, wa) = self.st.tmd(wi).clone() else { return Err("etr".into()) };
+                                                                    let c3 = self.rt_hcong(wi, wa.len() - 3, e).map_err(|e| format!("[cong regroup] {}", e))?;
+                                                                    let (_, _, w2) = self.eq_ends(c3)?;
+                                                                    let _ = x2i;
+                                                                    eprintln!("KT: W(Y_I) ≡ W′(Y_I) ok");
+                                                                    c3o = Some(c3);
+                                                                    w2
+                                                                } else { wi };
                                                                 let mut exw = ex.clone();
                                                                 if std::env::var("KIKMWG").is_ok() {
                                                                     let Tm::Coh(_, ia) = self.st.tmd(ikf).clone() else { return Err("IKM".into()) };
@@ -1707,8 +1735,30 @@ impl Checker {
                                                                     let nocoh = std::env::var("KIKMWG").unwrap().contains("coh");
                                                                     for (ix, t) in ia.iter().enumerate() { if skip.contains(&ix) { continue; } if nocoh && matches!(self.st.tmd(*t), Tm::Coh(..)) { eprintln!("KT: W: not forcing G{} = {}", ix, self.abc_tree(*t, 0).chars().take(100).collect::<String>()); continue; } if !exw.iter().any(|e| e.1 == *t) { exw.push((Box::leak(format!("!G{}", ix).into_boxed_str()), *t)); } }
                                                                 }
+                                                                {
+                                                                    let mut occ = std::collections::HashSet::new();
+                                                                    let forced: std::collections::HashSet<TmId> = exw.iter().filter(|x| x.0.starts_with('!')).map(|x| x.1).collect();
+                                                                    let mut st = vec![ikf, wi];
+                                                                    while let Some(t) = st.pop() {
+                                                                        if !occ.insert(t) { continue; }
+                                                                        if forced.contains(&t) { if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); st.extend(ws); } continue; }
+                                                                        if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); st.extend(ws); }
+                                                                        match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                                    }
+                                                                    exw.retain(|x| occ.contains(&x.1));
+                                                                }
                                                                 match self.rt_gen_auto(ikf, wi, &exw) {
-                                                                    Ok(g) => { let _ = self.infer(g)?; eprintln!("KT: IKM ≡ W(Y_I) ok"); }
+                                                                    Ok(g) => {
+                                                                        let _ = self.infer(g)?; eprintln!("KT: IKM ≡ W(Y_I) ok");
+                                                                        if let Some(c3) = c3o {
+                                                                            let c3s = self.mf_esym(c3)?;
+                                                                            let c2s = self.mf_esym(c2)?;
+                                                                            let t = self.mf_etr(c3s, c2s)?;
+                                                                            let kth = self.mf_etr(g, t)?;
+                                                                            let (_, l, r) = self.eq_ends(kth)?;
+                                                                            eprintln!("KT: IKM ≡ R_f assembled: ends {} {}", l == ikf, r == rf);
+                                                                        }
+                                                                    }
                                                                     Err(e) => { let n = e.chars().count(); eprintln!("KT: IKM ≡ W(Y_I) failed: {} ... {}", e.chars().take(300).collect::<String>(), e.chars().skip(n.saturating_sub(700)).collect::<String>()) }
                                                                 }
                                                                 Ok(())

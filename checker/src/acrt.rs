@@ -2718,6 +2718,77 @@ impl Checker {
         Ok((sx, st))
     }
 
+    /// The right nest k₁ ; (k₂ ; (… ; kₘ)) of a chain of ≡'s
+    pub(crate) fn rt_rnest(&mut self, ks: &[TmId]) -> R<TmId> {
+        let mut r = *ks.last().ok_or("rnest: empty")?;
+        for &k in ks[..ks.len() - 1].iter().rev() { r = self.mf_etr(k, r)?; }
+        Ok(r)
+    }
+
+    /// Regrouping of a chain of ≡'s between maps: rnest(k⃗) ≡
+    /// rnest(k₁..k_j) ; rnest(k_{j+1}..kₘ), one generic head per (n, m, j)
+    pub(crate) fn rt_regroup(&mut self, ks: &[TmId], j: usize) -> R<TmId> {
+        let m = ks.len();
+        if j == 0 || j >= m { return Err("regroup: split out of range".into()); }
+        let (mt, x0, _) = self.eq_ends(ks[0])?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.mf_head(&format!("rt_regroup{}_{}_{}", n, m, j), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let c = gn.v(ck, "C", st);
+            let mt = ck.st.multi(ws, c);
+            let mut x = gn.v(ck, "x0", mt);
+            let mut kv = vec![];
+            for i in 0..m {
+                let y = gn.v(ck, &format!("x{}", i + 1), mt);
+                let t = ck.st.ty(Ty::Eqv(mt, x, y));
+                kv.push(gn.v(ck, &format!("k{}", i + 1), t));
+                x = y;
+            }
+            let l = ck.rt_rnest(&kv)?;
+            let a = ck.rt_rnest(&kv[..j])?;
+            let b = ck.rt_rnest(&kv[j..])?;
+            let r = ck.mf_etr(a, b)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = ins;
+        args.push(out);
+        args.push(x0);
+        for &k in ks {
+            let (_, _, y) = self.eq_ends(k)?;
+            args.push(y);
+            args.push(k);
+        }
+        self.coh_at(hd, args)
+    }
+
+    /// For a regrouping coherence K : rnest(f₁..f_N) ≡ rnest(f₁..f_j) ;
+    /// rnest(f_{j+1}..f_N) (an instance of a head h), K ≡ rt_regroup(f₁..f_j,
+    /// rnest(f_{j+1}..f_N)) at j: the same regrouping with the tail as one
+    /// factor; one head over h's context
+    pub(crate) fn rt_regroup_tail(&mut self, kreg: TmId, j: usize) -> R<TmId> {
+        let Tm::Coh(h, args) = self.st.tmd(kreg).clone() else { return Err("regroup tail: not a coherence instance".into()) };
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let hh = self.mf_head(&format!("rt_regtail_{}_{}", h, j), &mut |ck, gn| {
+            let mut g: Vec<TmId> = vec![];
+            for (i, en) in es.iter().enumerate() {
+                let ty = ck.st.inst_ty(en.ty, &g);
+                g.push(gn.v(ck, &format!("x{}", i), ty));
+            }
+            let l = ck.coh_at(h, g.clone())?;
+            let (_, flat, _) = ck.eq_ends(l)?;
+            let mut f = vec![]; ck.abc_etr_factors(flat, &mut f);
+            if j >= f.len() { return Err("regroup tail: split out of range".into()); }
+            let tail = ck.rt_rnest(&f[j..])?;
+            let mut f2 = f[..j].to_vec(); f2.push(tail);
+            let r = ck.rt_regroup(&f2, j)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.coh_at(hh, args)
+    }
+
     /// Congruence of a coherence instance t = h(a⃗) in its argument i, along
     /// e : a_i ≡ y: h(a⃗) ≡ h(a⃗ with a_i := y), one head over h's context
     /// with y and e (e contracts y); no later entry of h may depend on a_i
@@ -3040,7 +3111,7 @@ impl Checker {
 
     pub(crate) fn tms_in_ty_pub(&self, t: TyId, out: &mut Vec<TmId>) { self.tms_in_ty_c(t, out) }
 
-    fn tms_in_ty_c(&self, t: TyId, out: &mut Vec<TmId>) {
+    pub(crate) fn tms_in_ty_c(&self, t: TyId, out: &mut Vec<TmId>) {
         match self.st.tyd(t).clone() {
             Ty::Star => {}
             Ty::Arr(b, x, y) | Ty::Eqv(b, x, y) | Ty::Gap(_, b, x, y) => { out.push(x); out.push(y); self.tms_in_ty_c(b, out); }

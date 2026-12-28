@@ -2906,7 +2906,7 @@ impl Checker {
         a.extend_from_slice(hm);
         a.push(base);
         let raw = self.st.tm(Tm::Sg(SgK::Unit(cg), b, a));
-        self.infer(raw).map_err(|x| format!("[LKF (unit)] {}", x))?;
+        self.infer(raw).map_err(|x| format!("[LKF (con) at (lift)] {}", x))?;
         Ok(raw)
     }
 }

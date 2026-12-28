@@ -218,7 +218,7 @@ impl Checker {
         let Ty::Eqv(pt, lhs, _) = self.st.tyd(lhs_ty).clone() else { return Err("internal: cone_det".into()) };
         let (c, bj, pj) = match self.st.tmd(lhs).clone() {
             Tm::Sg(SgK::Nat(c), bj, a) => (c, bj, *a.last().ok_or("internal: cone_det")?),
-            _ => return Err("internal: cone_det, not a (nat) term".into()),
+            _ => return Err("internal: cone_det, not a (con) at (mor) term".into()),
         };
         // C′ over (τ⃗, h⃗) of the first j entries
         let mut tv: Vec<VarId> = vec![];

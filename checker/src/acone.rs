@@ -115,7 +115,7 @@ impl Checker {
         let Ty::Eqv(_, lhs, _) = self.st.tyd(lhs_ty).clone() else { return Err("internal: ac_det_cell".into()) };
         let (c, bj, pj) = match self.st.tmd(lhs).clone() {
             Tm::Sg(SgK::Nat(c), bj, a) => (c, bj, *a.last().unwrap()),
-            _ => return Err("internal: ac_det_cell, not a (nat) term".into()),
+            _ => return Err("internal: ac_det_cell, not a (con) at (mor) term".into()),
         };
         let mut tv: Vec<VarId> = vec![];
         let mut tt: Vec<TmId> = vec![];

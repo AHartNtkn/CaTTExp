@@ -184,4 +184,13 @@ At `6d828177d`, `Tests/LiftSubstitution.v` · `lift_substitution_counterexample`
 
 For ordinary sources and non-structure family totals, `Kernel/Morphisms.v` · `object_source_map` now uses the component when one exists and naturality over the recorded prefix otherwise. A record of `None` still omits the source map. This follows the [recorded-source convention](../notes/rules-typed-at-every-signature.md).
 
-`Facts/SourceMap.v` · `source_comp_index_substituted_signature` proves stability of component selection under simultaneous substitution in the signature and the source. `Tests/LiftSubstitution.v` · `lift_substitution_regression` derives the expected substituted judgment in the example. Commutation of the complete source map with substitution and the general statement of Theorem 3 remain open.
+`Facts/SourceMap.v` · `source_comp_index_substituted_signature` proves stability of component selection under simultaneous substitution in the signature and the source. `Tests/LiftSubstitution.v` · `lift_substitution_regression` derives the expected substituted judgment and proves formation of both the original and substituted result types in the example.
+`Facts/SourceSubstitution.v` · `recorded_object_source_map_substitution` proves commutation for an ordinary source recorded over a prefix, given a valid record and structure and morphism argument lists of the required lengths. `recorded_value_source_map_substitution` extends this to family totals for non-structure values with complete fibration data. The structure-value branch and the general statement of Theorem 3 remain open.
+
+## From rule premises to scope
+
+`Facts/ScopePremises.v` · `full_premise_scope` includes the result type of each term premise. This matters for a family whose base appears in the type of its projection. `Facts/SignatureScope.v` · `any_signature_scoped` and `first_or_last_scoped` recover scope of the entire signature from its structural conditions and scope of the `sg_ok` premises.
+
+`Facts/RuleWidths.v` gives telescope and argument lengths. `Facts/NamedScope.v` treats hom types and generated coherences. `Facts/RuleScope.v` · `rule_inputs_scope` uses derivability and full scope of the premises to recover scope of the inputs of a rule. Its derivation induction yields context, type, term, argument and substitution scope **conditional on** `term_result_scope Σ`. This hypothesis requires the computed result type of each term rule to be scoped given the scoped inputs and scoped, derivable premises.
+
+`Facts/RuleResultScope.v` covers variables, coherences, generators, contractions with explicit arguments and operations. The operation case assumes scoped built-in and registry result types. Discharging the remaining row and symbol obligations is open. These results make no scope assertion for isolated side or naturality judgments.

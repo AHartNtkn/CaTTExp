@@ -58,7 +58,14 @@ Facts/SplitFirstSets.v
 Facts/Substitution.v
 Facts/ScopeTraversal.v
 Facts/SourceMap.v
+Facts/SourceSubstitution.v
 Facts/SubstitutionJudgment.v
+Facts/ScopePremises.v
+Facts/SignatureScope.v
+Facts/RuleWidths.v
+Facts/NamedScope.v
+Facts/RuleResultScope.v
+Facts/RuleScope.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
 Facts/TreeChecks.v

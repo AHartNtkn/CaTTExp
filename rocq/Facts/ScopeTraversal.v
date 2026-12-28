@@ -236,3 +236,7 @@ Proof.
     exact (proj1 scope).
   - destruct scope as [_ tail]. exact (IH i tail lookup).
 Qed.
+
+Lemma scoped_all_iff_Forall {A} (P : A -> Prop) xs :
+  scoped_all P xs <-> Forall P xs.
+Proof. induction xs; cbn [scoped_all]; [split; constructor|now rewrite Forall_cons_iff, IHxs]. Qed.

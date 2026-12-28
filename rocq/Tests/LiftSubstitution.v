@@ -8,10 +8,15 @@ Local Definition Plift := Sg First [field (maps [var 2] (var 0)) [Some 0]; carri
 Local Definition tlift := lft Plift [var 0; var 1] 1.
 Local Definition σlift := [id_ob top; top].
 
+Local Lemma empty_context : derivable [] (j_ctx []).
+Proof. eapply derive; [apply r_empty|constructor]. Qed.
+
 Theorem lift_substitution_regression :
   exists A, derivable [] (j_tm Γlift tlift A) /\
+    derivable [] (j_ty Γlift A) /\
     derivable [] (j_sub [] σlift Γlift) /\
-    derivable [] (j_tm [] (tlift[! σlift]) (A[^ σlift])).
+    derivable [] (j_tm [] (tlift[! σlift]) (A[^ σlift])) /\
+    derivable [] (j_ty [] (A[^ σlift])).
 Proof.
   assert (accepted : check_ [] Γlift tlift = fine) by (vm_compute; reflexivity).
   assert (substituted : check_ [] [] (tlift[! σlift]) = fine) by (vm_compute; reflexivity).
@@ -23,10 +28,22 @@ Proof.
     | _, _ => False
     end) by (vm_compute; reflexivity).
   rewrite inferred, inferred_sub in same. apply eqty_eq in same.
-  exists A. split; [exact typed|]. split; [|now rewrite same].
-  apply (run_sound [] 400 []).
-  - eapply derive; [apply r_empty|constructor].
-  - vm_compute. reflexivity.
+  assert (formed :
+    match infer [] Γlift tlift with
+    | Some A0 => run [] 400 [] (j_ty Γlift A0) = fine
+    | None => False
+    end) by (vm_compute; reflexivity).
+  assert (formed_sub :
+    match infer [] [] (tlift[! σlift]) with
+    | Some B0 => run [] 400 [] (j_ty [] B0) = fine
+    | None => False
+    end) by (vm_compute; reflexivity).
+  rewrite inferred in formed. rewrite inferred_sub in formed_sub.
+  exists A. repeat split; try assumption.
+  - exact (run_sound [] 400 [] _ empty_context formed).
+  - apply (run_sound [] 400 [] _ empty_context). vm_compute. reflexivity.
+  - now rewrite same.
+  - rewrite same. exact (run_sound [] 400 [] _ empty_context formed_sub).
 Qed.
 
 Example recorded_family_total_uses_naturality :

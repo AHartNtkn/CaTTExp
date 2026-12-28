@@ -45,7 +45,63 @@ Qed.
 Theorem wpat_ps cs g k : wpat rule (K := K) m_mm (ps_of cs) g k = patk cs g k.
 Proof. unfold wpat, patk. now rewrite wcol_ps, wbase_ps, wAk_ps. Qed.
 
-(* For lists of the form ps_of cs; that any list of parts reduces to one by which places carry is not proved here *)
+(* For lists of the form ps_of cs; any list of parts reduces to one by which places carry ([accept_wpat_any] below) *)
 Theorem accept_wpat cs g k : 1 <= length (car cs) -> g <= length cs ->
   Kernel.accept (fun (e : Empty_set) _ => match e with end) (fst (wpat rule (K := K) m_mm (ps_of cs) g k)) (snd (wpat rule (K := K) m_mm (ps_of cs) g k)) = true.
 Proof. intros m1 le. rewrite wpat_ps. exact (accept_every cs g k m1 le). Qed.
+
+(* Any list of parts: the pattern reads only which places carry ([wpat_carries]), so the
+   kernel accepts it at every list with a place that carries ([accept_wpat_any]) *)
+Section Carries.
+Context (ps ps' : list part).
+Hypothesis same_c : map carries ps = map carries ps'.
+Lemma len_c : length ps = length ps'.
+Proof. rewrite <- (length_map carries ps), <- (length_map carries ps'). now rewrite same_c. Qed.
+Lemma nth_c i : carries (nth i ps p_const) = carries (nth i ps' p_const).
+Proof. change false with (carries p_const). rewrite <- !(map_nth carries). now rewrite same_c. Qed.
+Lemma filter_len_c (l : list part) : length (filter carries l) = length (filter (fun b => b) (map carries l)).
+Proof. induction l as [|x l IH]; [reflexivity|]. cbn [filter map]. destruct (carries x); cbn [length]; now rewrite IH. Qed.
+Lemma wcar_c : wcar ps = wcar ps'.
+Proof. unfold wcar. rewrite len_c. apply filter_ext. intros i. apply nth_c. Qed.
+Lemma wrk_c i : wrk ps i = wrk ps' i.
+Proof. unfold wrk. now rewrite !filter_len_c, <- !firstn_map, same_c. Qed.
+Lemma wZ_c : wZ ps = wZ ps'.
+Proof. unfold wZ. now rewrite len_c, wcar_c. Qed.
+Lemma wsrc_c : wsrc (K := K) ps = wsrc ps'.
+Proof. unfold wsrc. rewrite len_c. apply map_ext. intros i. now rewrite nth_c, wrk_c. Qed.
+Lemma wH_c : wH (K := K) m_mm ps = wH m_mm ps'.
+Proof. unfold wH. now rewrite len_c, wZ_c. Qed.
+Lemma wbase_c cl : Structures.wbase (K := K) m_mm ps cl = Structures.wbase m_mm ps' cl.
+Proof. unfold Structures.wbase. now rewrite len_c, wcar_c, wH_c. Qed.
+Lemma lpre_c sa sb_ hs (Z g : Tm K) : lpre m_mm ps sa sb_ hs Z g = lpre m_mm ps' sa sb_ hs Z g.
+Proof.
+  unfold lpre. rewrite len_c. f_equal. generalize (sb_, g). induction (seq 0 (length ps')) as [|i l IH]; intros [cur f]; [reflexivity|].
+  cbn [fold_left]. rewrite nth_c. apply IH.
+Qed.
+Lemma wL_c cl t : wL (K := K) m_mm ps cl t = wL m_mm ps' cl t.
+Proof.
+  unfold wL. rewrite lpre_c, wsrc_c, len_c, wZ_c. apply lpre_ext'. intros i. now rewrite wrk_c.
+Qed.
+Lemma wA1_c g cl : wA1 (K := K) m_mm ps g cl = wA1 m_mm ps' g cl.
+Proof. unfold wA1. now rewrite !wL_c, len_c, wsrc_c, wZ_c. Qed.
+Lemma wCk_c g i : wCk (K := K) m_mm ps g i = wCk m_mm ps' g i.
+Proof. induction i as [|i IH]; cbn [wCk]; [now rewrite wH_c, wZ_c|now rewrite IH, wZ_c]. Qed.
+Lemma wcol_c g k : wcol (K := K) m_mm ps g k = wcol m_mm ps' g k.
+Proof. unfold wcol. rewrite wCk_c. f_equal. apply flat_map_ext. intros i. now rewrite wCk_c. Qed.
+Lemma wAk_c g k cl : wAk rule (K := K) m_mm ps g k cl = wAk rule m_mm ps' g k cl.
+Proof.
+  revert cl. induction k as [|k IH]; intros cl; cbn [wAk]; [apply wA1_c|]. cbv zeta.
+  rewrite !IH, wcol_c, wbase_c, wZ_c, wcar_c. reflexivity.
+Qed.
+Lemma wpat_c g k : wpat rule (K := K) m_mm ps g k = wpat rule m_mm ps' g k.
+Proof. unfold wpat. now rewrite wcol_c, wbase_c, wAk_c. Qed.
+End Carries.
+Lemma ps_of_carries ps : map carries (ps_of (map carries ps)) = map carries ps.
+Proof. unfold ps_of. rewrite map_map. induction ps as [|x l IH]; [reflexivity|]. cbn [map]. rewrite IH. now destruct x. Qed.
+Theorem accept_wpat_any ps g k : wcar ps <> [] -> g <= length ps ->
+  Kernel.accept (fun (e : Empty_set) _ => match e with end) (fst (wpat rule (K := K) m_mm ps g k)) (snd (wpat rule (K := K) m_mm ps g k)) = true.
+Proof.
+  intros nz le. rewrite <- (wpat_c _ _ (ps_of_carries ps)). apply accept_wpat.
+  - rewrite <- wcar_ps, (wcar_c _ _ (ps_of_carries ps)). destruct (wcar ps); [easy|cbn; lia].
+  - now rewrite length_map.
+Qed.

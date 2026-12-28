@@ -367,7 +367,7 @@ impl Checker {
         }
         if self.cone_legs_at(b, j).is_none() {
             if std::env::var("KBCA_TEST").is_ok() {
-                return Err(format!("probe: {}", self.abc_probe()?));
+                return Err(format!("probe: {}", self.abc_fwd(b, w, c, c2, m, j)?));
             }
             let ty = self.ac_bca_type(b, w, c, c2, m, j)?;
             let t = self.infer(ty.path_b)?;

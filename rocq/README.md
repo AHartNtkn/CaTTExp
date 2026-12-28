@@ -443,7 +443,37 @@ are listed by decreasing level, as for coherence rows.
 | `GluedEndo.v`, `GluedFamily.v` | every endomorphism of L over E is the identity (`endo_is_one`, `over_E_is_one`), so a section of can is its inverse (`section_is_inverse`) |
 | `UsualForms.v` | the usual form of the cells of a lift in `Structures.v`, which `Desc.v` uses, and the one of `PointMorphisms.v` and `PushMaps.v` are equal (`same_cell_up`, `same_cell_down`, `same_cell_l`, `same_cell_r`), and the condition of a lift into a base change in the first form (`lift_condition`) |
 | `LegsAgree.v`, `LegsOfFamily.v`, `SectionOfCan1.v`, `SectionOfCan2.v` | for p : E → S over S = B ⊔_A C with the data of Fib(S): the restrictions of can are the projections e_B, e_C, and the legs of L agree over A, also after can (`vkf_ok`); so can has a section (`section_of_can`) |
-| `RestrictionsGlued.v`, `SectionInverse.v`, `Universal.v` | **(universal) at ≡**: the restrictions of E are an input of the rule (`gl_ok`), any section of can is its inverse (`inverse_here`), and so can : L → E of `Desc.v` is invertible (`universal`). The data of a fibration for the two restrictions are a hypothesis |
+| `RestrictionsGlued.v`, `SectionInverse.v`, `Universal.v` | **(universal) at ≡**: the restrictions of E are an input of the rule (`gl_ok`), any section of can is its inverse (`inverse_here`), and so can : L → E of `Desc.v` is invertible (`universal`). The data of a fibration for the two restrictions are a hypothesis; they exist by `BaseChange/FibrationBaseChange.v`, which is not applied here yet |
+| `BaseChange/` (142 files) | **the base change of a fibration is a fibration** (`BaseChange/FibrationBaseChange.v`, `fibration_base_change`): over the data of Fib(X) and a map b : X′ → X, the projection of the base change to X′ has terms for all the data of `Core/FibData.v`. No other hypothesis. The files are in the table below |
+
+The files of `BaseChange/`, in the order of the proof. P is the base change of p : E → S along a map X → S. An arrow into P has an image in E, an image in X, and a cell between their images in S; these are its components.
+
+| Files | What is there |
+|---|---|
+| `ProblemCells.v`, `SolveCoherences.v` | Factorisation problems (W, t, e, m, k, r) over an arrow a, and the coherences that solve them (used in CocartSolve.v) |
+| `Cylinder.v`, `CylinderArrow.v`, `CylinderLadder.v`, `FuseCongruent.v`, `CylinderUnique.v` | Maps out of the cylinder W ⊗ D¹, and when two of them are equal |
+| `AgreeAlong.v` | Agreement over S of the components of a map into the base change, along a map before it |
+| `ArrowIntoA.v`, `ArrowIntoB.v`, `ArrowInto.v`, `ArrowData.v`, `ArrowCylinder.v`, `Agreement.v`, `ArrowMoves.v`, `ArrowAgree.v` | An arrow a → b into the base change P from its components α (in E), β (in X) and κ (over S), and its components computed |
+| `Ladders.v`, `LadderSteps.v` | Ladders: cells between arrows along equations at their ends, their composites, and the calculation of equations between them |
+| `Cylinder2.v`, `Cylinder2A.v`, `Cylinder2L.v`, `Cylinder2G.v`, `Cylinder2B0.v`, `Cylinder2B1.v`, `Cylinder2F.v`, `Cylinder2C.v`, `Cylinder2U.v` | Maps out of the object D with two parallel arrows on W, and when two of them are equal |
+| `LaterInduction.v`, `PairInduction.v` | Induction along ≡ over closed contexts given as lists |
+| `ArrowFromPartsA.v` | An arrow into the base change against the one made from its components |
+| `MoveArrowA.v`, `ThirdValue.v`, `ThirdValueAt.v`, `ThirdChoice.v`, `MoveArrow.v`, `MoveArrowB.v`, `PointFor.v`, `MoveArrowC.v`, `MoveArrowEnds.v` | An arrow of the base change moved along equations at its ends, with its components |
+| `ExactArrowA.v`, `ExactArrowB.v`, `ExactArrowC.v`, `ExactArrowD.v`, `ExactArrowE.v`, `ExactArrowF.v`, `ExactArrowG.v`, `ExactArrowH.v`, `ExactArrowI.v`, `ExactArrowJ.v`, `ExactArrow.v` | Existence: an arrow of the base change with exactly the given components (`exact_arrow` in ExactArrow.v) |
+| `EndsOnly.v`, `TwoEndsA.v`, `LadderEnds0.v`, `LadderEnds1.v`, `LadderEnds2.v`, `LadderEnds.v`, `TwoEndsC.v`, `TwoEndsB.v`, `TwoEndsD.v`, `TwoEndsE.v` | The ends of an equation of ladders do not depend on the arrows, and agree for two parallel arrows |
+| `ArrowControlA.v`, `ArrowControlB.v`, `ArrowControlC.v`, `ArrowControlD.v`, `ArrowControlE.v`, `ArrowControlF.v`, `ArrowControlG.v`, `ArrowControlH.v`, `ArrowControlI.v`, `ArrowControlJ.v`, `ArrowControlK.v`, `ArrowControlL.v`, `ArrowControlM.v`, `ArrowControlN.v`, `ArrowControlO.v`, `ArrowControlP.v`, `ArrowControlQ.v`, `ArrowControlR.v`, `ArrowControlS.v`, `ArrowControlT.v`, `ArrowControlU.v` | Uniqueness with control: the cell between two arrows with the same components can be chosen with a given image in X (ArrowControlU.v) |
+| `TwoArrowsA.v`, `TwoArrowsB.v`, `TwoArrowsC.v`, `TwoArrowsD.v`, `TwoArrowsE.v`, `TwoArrowsF.v`, `TwoArrowsH.v`, `TwoArrowsG.v`, `SameArrows.v` | Uniqueness: two arrows of the base change with the same components are equal (`same_arrows` in SameArrows.v) |
+| `PointLadders.v`, `PointLaddersA.v`, `PointLaddersB.v`, `PointLaddersC.v`, `PointLaddersD.v`, `PointLaddersE.v` | Two maps V → P compared over S, along an arrow of V |
+| `ComposeLadders.v`, `CompositeExact.v` | The components of a composite of two arrows are the composites of their components (`composite_exact`) |
+| `FactorInto.v`, `FactorIntoOk.v`, `FactorIntoAt.v`, `LadderSquares.v`, `BaseTriangle.v`, `FactorBase.v`, `FactorBaseAt.v`, `FactorBaseTypes.v`, `FactorBaseAll.v` | A factorisation of the image in E gives a factorisation in the base change (`factor_base` in FactorBaseAll.v) |
+| `CocartSolve.v`, `CocartRho0.v`, `CocartRhoL.v`, `CocartRho1.v`, `CocartRho2.v`, `CocartRho3.v`, `CocartRho.v` | A factorisation problem over a cocartesian arrow has a solution, with its cell over the base |
+| `CocartUnique.v`, `CocartControlA.v`, `CocartEquations.v`, `CocartControlB.v`, `CocartFactorisations.v` | Two solutions of a factorisation problem over a cocartesian arrow are joined by a cell with a chosen image in the base (`factorisations_agree` in CocartFactorisations.v) |
+| `FactorProblem.v`, `BaseFactorisation.v` | Every factorisation problem over an arrow of the base change, whose image in E is a cocartesian arrow after a map T → T₀, has a solution (`factorisation`) |
+| `EqualLadders.v`, `ImageKappa.v`, `SwapLadder.v`, `ImageFactor.v`, `LaddersOver.v`, `SameFactor.v`, `BaseFactors.v`, `SameFactorBase.v`, `ImageFactorOk.v` | Two factorisations in the base change are equal when their images in E are joined by a cell with the right image in S (`same_factor_base` in SameFactorBase.v) |
+| `TwoFactors.v`, `TwoImages.v`, `TwoImagesA.v`, `TwoImagesB.v`, `SameFactorisation.v` | Two solutions of a factorisation problem in the base change are equal (`same_factorisation` in SameFactorisation.v) |
+| `LiftArrow.v`, `LiftOverParts.v`, `LiftPieces.v` | The lift of the universal cell of the comma of the base change: the object, the arrow, that it lies over the cell, and that it is cocartesian |
+| `NaturalAny.v`, `TrivialFactorisation.v`, `CocartesianOver.v` | An arrow of the base change is cocartesian when its image in E is a cocartesian arrow after a map T → T₀ (`cocartesian_over`) |
+| `FibrationBaseChange.v` | The restriction of a fibration along any map has the data of a fibration (`fibration_base_change`) |
 
 **Adding a former.** One file per family, `Core/<Family>.v`:
 

@@ -157,6 +157,17 @@ Proof.
   apply (syntax_ind K (fun _ => True) (fun t => Generic.tdepth (rtm t) = Generic.tdepth t) (fun r => Generic.sdepth (relabel_sub label r) = Generic.sdepth r));
     intros; cbn [relabel_tm relabel_sub Generic.tdepth Generic.sdepth]; auto; congruence.
 Qed.
+Local Lemma wdepth_relabel : (forall A, Generic.ydepth (rty A) = Generic.ydepth A) /\ (forall t, Generic.mdepth (rtm t) = Generic.mdepth t) /\
+  (forall D, Generic.cdepth (rctx D) = Generic.cdepth D) /\ (forall r, Generic.udepth (relabel_sub label r) = Generic.udepth r) /\
+  (forall ix, Generic.ddepth (relabel_data label ix) = Generic.ddepth ix).
+Proof.
+  apply (syntax_data_ind K (fun A => Generic.ydepth (rty A) = Generic.ydepth A) (fun t => Generic.mdepth (rtm t) = Generic.mdepth t)
+    (fun D => Generic.cdepth (rctx D) = Generic.cdepth D) (fun r => Generic.udepth (relabel_sub label r) = Generic.udepth r)
+    (fun ix => Generic.ddepth (relabel_data label ix) = Generic.ddepth ix));
+    intros; cbn [relabel_ty relabel_tm relabel_ctx relabel_sub relabel_data Generic.ydepth Generic.mdepth Generic.cdepth Generic.udepth Generic.ddepth]; auto; congruence.
+Qed.
+Local Lemma wfuel_relabel D A : Generic.wfuel (rctx D) (rty A) = Generic.wfuel D A.
+Proof. unfold Generic.wfuel. now rewrite (proj1 (proj2 (proj2 wdepth_relabel))), (proj1 wdepth_relabel). Qed.
 Local Lemma vvalue_relabel D t : vval' (rctx D) (rtm t) = vval D t.
 Proof. unfold Generic.vvalue. rewrite (proj1 depth_relabel). apply value_relabel. Qed.
 
@@ -877,19 +888,19 @@ Local Definition top_candidate {N : Type}
         | Some (Generic.ws_entry i) => Some i | _ => None end) xs)
     else None
   | _, _ => None end.
-Local Lemma top_candidate_relabel D A p' p cols : parts_agree p' p ->
-  top_candidate (wty' 60) vw' (rctx D) (rty A) p' cols =
-  option_map reading_result (top_candidate (wty 60) vw D A p cols).
+Local Lemma top_candidate_relabel f D A p' p cols : parts_agree p' p ->
+  top_candidate (wty' f) vw' (rctx D) (rty A) p' cols =
+  option_map reading_result (top_candidate (wty f) vw D A p cols).
 Proof.
   intros parts. unfold top_candidate. rewrite wlayout_relabel.
   pose proof (env_relabel D p' p cols parts) as agrees.
-  destruct (word_relabel 60) as [ty _].
+  destruct (word_relabel f) as [ty _].
   rewrite (ty D _ _ A agrees).
-  rewrite (list_map_agree rty (word_layout_ty (wty 60 D (Generic.make_env vw D p cols)) D)).
+  rewrite (list_map_agree rty (word_layout_ty (wty f D (Generic.make_env vw D p cols)) D)).
   2: intros sl; apply layout_ty_relabel; intros; now apply ty.
-  destruct (Generic.all_some (map (word_layout_ty (wty 60 D (Generic.make_env vw D p cols)) D)
+  destruct (Generic.all_some (map (word_layout_ty (wty f D (Generic.make_env vw D p cols)) D)
     (Generic.wlayout vw D cols))) as [Ts|],
-    (wty 60 D (Generic.make_env vw D p cols) A) as [B|]; cbn [option_map]; try reflexivity.
+    (wty f D (Generic.make_env vw D p cols) A) as [B|]; cbn [option_map]; try reflexivity.
   pose proof ((RenameContraction.fold_ctx_relabel (rho := rho)) Ts empty) as read_context.
   change (rctx (fold_left extend Ts empty) = fold_left extend (map rty Ts) empty) in read_context.
   rewrite <- read_context, sorted_reading_relabel.
@@ -938,8 +949,9 @@ Proof.
   { apply forallb_pointwise. intros y. now rewrite in_vertex_relabel. }
   rewrite outside.
   destruct (_ && _); [|reflexivity].
-  change (top_candidate (wty' 60) vw' (rctx D) (rty A) p' cols =
-    option_map reading_result (top_candidate (wty 60) vw D A p cols)).
+  rewrite wfuel_relabel.
+  change (top_candidate (wty' (Generic.wfuel D A)) vw' (rctx D) (rty A) p' cols =
+    option_map reading_result (top_candidate (wty (Generic.wfuel D A)) vw D A p cols)).
   now apply top_candidate_relabel.
 Qed.
 

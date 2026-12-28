@@ -413,15 +413,15 @@ The types of `rocq/Core/` record the gap of a cell between multimaps, as here (�
 | §§1–2: syntax, (coh) | yes; the index of a coherence also stores Γ₀, its order and A₀, which (Δ, A) determine | yes |
 | §4: (coh′), (coh-β), (eqv) | yes; (eqv) between objects, cells and multimaps, in the last gap | yes |
 | §5: multimaps, coherences over planar trees | yes: maps in every dimension of the trees, and cells in every gap by the input word, one gap at each vertex; not yet a context where two vertices share an object; a multimap is a map out of a list of objects, and planar substitution is still a head of its own | cells in every gap |
-| §6: signatures, (form), (lift) | yes, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; sources N ↓ X and X ↓ N, with the arrow not in a planar gap; the test on places is an earlier form | first slices |
+| §6: signatures, (form), (lift) | yes, for operations with one source or a list of sources, cells of every dimension between maps with one source, carriers over an object, and formers in open places; sources N ↓ X and X ↓ N, with the arrow not in a planar gap; the test on places is an earlier form | first slices |
 | §6: (unit), (unit-β), (nat), (nat-β) | yes, by contraction, for these signatures; (nat) for first structures, with a syntactic test on C | first slices |
 | §6: coinductive objects | one example, streams | no |
-| §6: inputs beside the carrier | (shape) yes; cones over a list and (arrow) at j = 1 in own tables | no |
-| §6: object data `grpd_k` | yes, k ≤ 2 | no: decided as a judgment |
+| §6: inputs beside the carrier | (shape) and cones over a list, yes; (arrow) at j = 1 in an own table | no |
+| §6: object data `grpd_k` | yes, at every k | no: decided as a judgment |
 | §6: (prod) | (A1) | no |
 | §7: Fib(X), and descent | descent as a rule, in the equivalent form (effective), on one side of ⊗ | no: it has an earlier rule |
 | §8: carriers over ⋆, "full" as two entries, universes | no | no |
-| §8: Core | the earlier form, as a last structure with the `grpd_1` datum | no |
+| §8: Core | yes, as a last structure | no |
 | §8: Img, (img), (fill) | (fill), with the kernel's own Im, and (cubes) derived from it; Img as a first structure, its lift cells and (unit) not checked; (img) | no: it has a rule for full subobjects in their place |
 | §9: `trunc n` | yes, after a carrier of a first structure, n ≤ 1 | no: a mark with a filler, in a few cases |
 | §10: opaque definitions | yes | yes |

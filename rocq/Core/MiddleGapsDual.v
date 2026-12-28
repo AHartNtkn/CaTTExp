@@ -14,7 +14,7 @@ Definition cx (As : list (Ty K)) : Ctx K := fold_left (@extend K) As empty.
 Definition mt : Ty K := arr star (Lst (var 0) (var 1)) (var 2).
 Definition mid := [star; star; star; mt; mt; arrg mt (var 3) (var 4) 2].
 Definition D := cx (mid ++ [star; star; eqv star (var 6) (var 7)]).
-Definition ix : Data K := con_ix K D (eqv star (var 6) (var 7)).
+Definition ix : Data K := con_ix D (eqv star (var 6) (var 7)).
 (* the rows of both directions are found, with typed premises *)
 Example rows_found : map (fun co => match term_rows K T (rule (con_name co)) ix with Some r => check_premises K T 20 (given r) | None => false end) [false; true] = [true; true].
 Proof. vm_compute. reflexivity. Qed.

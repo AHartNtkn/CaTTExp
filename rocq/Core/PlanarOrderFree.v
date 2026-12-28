@@ -11,8 +11,8 @@
    The one fact about Γ₀ used besides the permutation: the output of every node is
    an object, which holds in a context (the type (X⃗ ▸ y) asks y : ⋆).
 
-   Also coh_case, the coherence case between two maps ([coh_case_free]): the
-   values of map terms are carried by the renaming ([value_free], with planar
+   Also coh_case, the coherence case over a tree with no cells ([coh_case_free]).
+   The values of map terms are carried by the renaming ([value_free], with planar
    substitution and nested operation-case coherences). And cell_case, cells at
    one vertex in a chain ([cell_case_free]): the cells are permuted too, and
    the chain is found the same way because Core/PlanarTree.v's cell_case now
@@ -370,7 +370,6 @@ Proof.
 Qed.
 Lemma vvalue_free t : Generic.vvalue rule_ same view_ G' (subst_tm t sg) = option_map (mapt f) (Generic.vvalue rule_ same view_ G t).
 Proof. unfold Generic.vvalue. rewrite (proj1 depth_ren). apply value_free. Qed.
-(* The coherence case between two maps *)
 Hypothesis f_inj : forall a b, f a = f b -> a = b.
 Lemma tr_eqb_true t : forall u, Generic.tr_eqb t u = true <-> t = u.
 Proof.
@@ -395,27 +394,15 @@ Hypothesis pn : Permutation (Generic.all_nodes view_ G') (map (mapn f) (Generic.
 Hypothesis les : length (es G') = length (es G).
 Lemma only_trees_free : Generic.only_trees view_ G' = Generic.only_trees view_ G.
 Proof. unfold Generic.only_trees. now rewrite (Permutation_length po), (Permutation_length pn), !length_map, les. Qed.
-Lemma ends_perm : Permutation (flat_map (fun '(_, (xs, y)) => y :: xs) (Generic.all_nodes view_ G')) (map f (flat_map (fun '(_, (xs, y)) => y :: xs) (Generic.all_nodes view_ G))).
-Proof.
-  eapply perm_trans; [apply Permutation_flat_map, pn|]. clear. induction (Generic.all_nodes view_ G) as [|[i [xs y]] l IH]; cbn; [constructor|].
-  rewrite map_app. apply perm_skip. now apply Permutation_app_head.
-Qed.
-Theorem coh_case_free B s t : Generic.coh_case rule_ same view_ G' (subst_ty B sg) (subst_tm s sg) (subst_tm t sg) = Generic.coh_case rule_ same view_ G B s t.
-Proof.
-  unfold Generic.coh_case. rewrite !vvalue_free.
-  destruct B as [|C x y [|g]|C x y]; try reflexivity. 2: { destruct C; reflexivity. } destruct C; try reflexivity. cbn [subst_ty option_map].
-  destruct (Generic.vvalue rule_ same view_ G s) as [v|]; [|reflexivity]. destruct (Generic.vvalue rule_ same view_ G t) as [w|]; [|reflexivity]. cbn -[Generic.node_io mem tr_nodes Generic.only_trees].
-  rewrite only_trees_free, tr_eqb_map. f_equal; [f_equal|].
-  - rewrite (forallb_perm _ _ _ pn), forallb_map_. apply forallb_ext. intros [n [xs z]]. cbn. now rewrite !tr_nodes_free, !(mem_map f f_inj).
-  - rewrite (forallb_perm _ _ _ po), forallb_map_. apply forallb_ext. intros z. rewrite (mem_perm _ _ _ ends_perm), (mem_map f f_inj).
-    change (arr star (subst_tm x sg) (subst_tm y sg)) with (subst_ty (arr star x y) sg). rewrite node_io_ren.
-    destruct (Generic.node_io view_ (arr star x y)) as [[xs y']|]; cbn; [|reflexivity]. pose proof (mem_map f f_inj z (y' :: xs)) as h. unfold mem in h. cbn in h. now rewrite h.
-Qed.
-
 (* The cell case *)
 Definition mapc (e : nat * (nat * nat)) : nat * (nat * nat) := let '(i, (a, b)) := e in (f i, (f a, f b)).
 Hypothesis pc : Permutation (Generic.cells view_ G') (map mapc (Generic.cells view_ G)).
 Hypothesis out_obj : forall i xs y, In (i, (xs, y)) (Generic.all_nodes view_ G) -> In y (Generic.objs G).
+(* The coherence case is the operation case at the type of the maps *)
+Lemma maps_under_free B : Generic.maps_under (subst_ty B sg) = subst_ty (Generic.maps_under B) sg.
+Proof. induction B as [|C IH x y [|g]|C IH x y]; [reflexivity|..]; cbn [subst_ty Generic.maps_under]; destruct C; first [reflexivity | exact IH]. Qed.
+Theorem coh_case_free B : Generic.coh_case view_ G' (subst_ty B sg) = Generic.coh_case view_ G B.
+Proof. unfold Generic.coh_case. rewrite maps_under_free. apply (op_case_free view_ f f_inj); [exact po|exact pn|exact les|exact out_obj|apply node_io_ren]. Qed.
 Definition srcs (cs : list (nat * (nat * nat))) := map (fun '(_, (a', _)) => a') cs.
 Definition tgts (cs : list (nat * (nat * nat))) := map (fun '(_, (_, b)) => b) cs.
 Lemma srcs_map cs : srcs (map mapc cs) = map f (srcs cs). Proof. unfold srcs. rewrite !map_map. apply map_ext. now intros [? [? ?]]. Qed.

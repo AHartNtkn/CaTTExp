@@ -11,8 +11,8 @@
      over the same tree and type, at the mapped arguments (dual_plain_op), in
      each branch of plain_dual_planar; so D keeps the value of a typed map
      term (value_dual);
-   - the coherence case: D swaps the two sides s, t of the type, and the check
-     is symmetric (dual_coh_case, dual_coh_side);
+   - the coherence case: it asks only that the type of the maps under the pattern
+     is that of the tree, and D keeps it (dual_coh_case, dual_coh_side);
    - the cell case: D reverses the cells c : a ⇒ b between nodes, so the chain
      n₀ ⇒ … ⇒ n_f is read backwards from n_f (Core/PlanarChain.v), its two
      trees are exchanged, and so are s and t (dual_cell_case, dual_cell_side).
@@ -277,36 +277,33 @@ Proof.
     destruct (Generic.total view_ G0 []) as [[[tree ls] r]|]; [|discriminate e]. refine (replace_mono _ _ tree v _ e). intros n w. unfold Generic.kept. destruct (nth_error (Generic.sub_terms keep) n) as [[m| |]|]; try discriminate. exact (pt m w).
 Qed.
 
-(* ---- The coherence case: D swaps the two sides, and the check is symmetric ---- *)
-Lemma tr_eqb_sound t u : Generic.tr_eqb t u = true -> t = u.
+(* ---- The coherence case: it is the operation case at the type of the maps, which D keeps ---- *)
+Lemma maps_under_dual B : Generic.maps_under (D_ty B) = D_ty (Generic.maps_under B).
 Proof.
-  revert u. induction t as [|n cs IH] using tr_ind'; intros [|m ds] e; try discriminate; [reflexivity|]. cbn [Generic.tr_eqb] in e.
-  apply andb_true_iff in e as [en e]. apply Nat.eqb_eq in en. subst m. f_equal. revert ds e. induction IH as [|c cs hc _ IHcs]; intros [|d ds] e; try discriminate; [reflexivity|].
-  apply andb_true_iff in e as [e1 e2]. f_equal; [exact (hc d e1)|exact (IHcs ds e2)].
+  assert (nonstar : forall C, C <> star -> D_ty C <> star).
+  { intros [|C x y [|g]|C x y] ne; [contradiction|..]; cbn [map_ty]; unfold directed, directed_gap, directed_eqv; destruct (reverse D (dim C)); discriminate. }
+  assert (under : forall C x y g, C <> star -> Generic.maps_under (@arrg K C x y g) = Generic.maps_under C) by (intros C x y g ne; destruct C; [contradiction|reflexivity..]).
+  induction B as [|C IH x y g|C IH x y]; [reflexivity|..].
+  - destruct C as [|C a b g'|C a b]; [destruct g; cbn [map_ty Generic.maps_under]; unfold directed, directed_gap; now destruct (reverse D (dim (@star K)))|..].
+    all: rewrite (under _ x y g) by discriminate; rewrite <- IH; destruct g; cbn [map_ty]; unfold directed at 1, directed_gap at 1.
+    all: match goal with |- context [if reverse D ?n then _ else _] => destruct (reverse D n) end; apply under.
+    all: match goal with |- ?X <> star => first [exact (nonstar (arrg C a b g') ltac:(discriminate)) | exact (nonstar (eqv C a b) ltac:(discriminate))] end.
+  - cbn [map_ty Generic.maps_under]. unfold directed_eqv at 1. destruct (reverse D (dim C)); exact IH.
 Qed.
-Theorem dual_coh_case G0 B s t : ok_ctx K T G0 -> ok_ty K T G0 B -> ok_tm K T G0 s B -> ok_tm K T G0 t B ->
-  Generic.coh_case rule_ same view_ G0 B s t = true -> Generic.coh_case rule_ same view_ (D_ctx G0) (D_ty B) (D_tm t) (D_tm s) = true.
-Proof.
-  intros w dB ds dt h. unfold Generic.coh_case in *. destruct B as [|C x y [|g]|C x y]; try discriminate h; destruct C; try discriminate h.
-  destruct (Generic.vvalue rule_ same view_ G0 s) as [v|] eqn:ev; [|discriminate h]. destruct (Generic.vvalue rule_ same view_ G0 t) as [u|] eqn:eu; [|discriminate h].
-  rewrite !andb_true_iff in h. destruct h as [[[tr eq] nodes] objs]. pose proof (tr_eqb_sound _ _ eq) as <-.
-  rewrite (dual_fixed G0 w (trees_entries G0 tr)). change (D_ty (arr star x y)) with (arr star (D_tm x) (D_tm y)).
-  rewrite (Generic.vvalue_of _ _ _ _ _ _ _ (value_dual _ G0 t _ v dt eu)), (Generic.vvalue_of _ _ _ _ _ _ _ (value_dual _ G0 s _ v ds ev)). rewrite tr, eq, nodes. cbn [andb].
-  destruct (Generic.node_io view_ (arr star x y)) as [io|] eqn:en.
-  - change (arr star (D_tm x) (D_tm y)) with (D_ty (arr star x y)). now rewrite (dual_node G0 _ io dB en), en.
-  - rewrite forallb_forall in objs |- *. intros z i. specialize (objs z i). apply orb_true_iff in objs as [o|o]; [now rewrite o|discriminate].
-Qed.
+Lemma maps_under_ok G B : ok_ty K T G B -> ok_ty K T G (Generic.maps_under B).
+Proof. induction B as [|C IH x y g|C IH x y]; intros d; [exact d|..]; [destruct C; [exact d|..]|]; apply IH; now inversion d. Qed.
+Theorem dual_coh_case G0 B : ok_ctx K T G0 -> ok_ty K T G0 B -> Generic.coh_case view_ G0 B = true -> Generic.coh_case view_ (D_ctx G0) (D_ty B) = true.
+Proof. intros w d h. unfold Generic.coh_case in *. rewrite maps_under_dual. apply dual_op_case; [exact w|now apply maps_under_ok|exact h]. Qed.
 (* At the type of the pattern: D A₀ is again a type that the case reads. *)
 Corollary dual_coh_side G0 A0 B s t : ok_ctx K T G0 -> ok_ty K T G0 A0 -> ({A0 = arr B s t} + {A0 = eqv B s t}) ->
-  Generic.coh_case rule_ same view_ G0 B s t = true -> Generic.tree_side rule_ same view_ (D_ctx G0) (D_ty A0) = true.
+  Generic.coh_case view_ G0 B = true -> Generic.tree_side rule_ same view_ (D_ctx G0) (D_ty A0) = true.
 Proof.
-  intros w d form h. assert (parts : ok_ty K T G0 B * ok_tm K T G0 s B * ok_tm K T G0 t B).
-  { destruct form as [->| ->]; inversion d; subst; repeat split; assumption. }
-  destruct parts as [[dB ds] dt]. pose proof (dual_coh_case G0 B s t w dB ds dt h) as h'.
-  unfold Generic.coh_case in h. destruct B as [|C x y [|g]|C x y]; try discriminate h; destruct C; try discriminate h.
-  destruct form as [->| ->].
-  - change (D_ty (arr (arr star x y) s t)) with (arr (arr star (D_tm x) (D_tm y)) (D_tm t) (D_tm s)). cbn [Generic.tree_side]. change (D_ty (arr star x y)) with (arr star (D_tm x) (D_tm y)) in h'. now rewrite h'.
-  - change (D_ty (eqv (arr star x y) s t)) with (eqv (arr star (D_tm x) (D_tm y)) (D_tm t) (D_tm s)). cbn [Generic.tree_side]. change (D_ty (arr star x y)) with (arr star (D_tm x) (D_tm y)) in h'. now rewrite h'.
+  intros w d form h. assert (dB : ok_ty K T G0 B) by (destruct form as [->| ->]; now inversion d).
+  pose proof (dual_coh_case G0 B w dB h) as h'.
+  assert (cell : forall C x y, Generic.coh_case view_ (D_ctx G0) C = true -> Generic.tree_side rule_ same view_ (D_ctx G0) (arr C x y) = true).
+  { intros C x y c. destruct C; [unfold Generic.coh_case, Generic.op_case in c; cbn in c; now rewrite andb_false_r in c|..]; cbn [Generic.tree_side]; now rewrite c. }
+  destruct form as [->| ->]; cbn [map_ty]; unfold directed, directed_eqv; destruct (reverse D (dim B)); try now apply cell.
+  all: cbn [Generic.tree_side]; now rewrite h'.
 Qed.
 Corollary dual_op_side G0 A0 : ok_ctx K T G0 -> ok_ty K T G0 A0 -> Generic.op_case view_ G0 A0 = true -> Generic.tree_side rule_ same view_ (D_ctx G0) (D_ty A0) = true.
 Proof.

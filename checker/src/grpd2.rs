@@ -76,6 +76,17 @@ impl Checker {
         self.op_parts(mt).ok_or_else(|| "internal: use₁ at level 2: a map type expected".to_string())
     }
 
+    /// a map type as the generic ≡ heads (esym, etr, refl) read it: a
+    /// multimap (W⃗ ▸ C) is a map out of the list object (S1′), lst(W⃗) → C,
+    /// so that an ≡ over it has one spelling whether it is built here or
+    /// inside a unary head instantiated at lst(W⃗) (slice 2, list apexes)
+    pub(crate) fn io_eq(&mut self, mt: TyId) -> R<(Vec<TmId>, TmId)> {
+        match self.st.tyd(mt).clone() {
+            Ty::Arr(a, x, z) if a == self.st.star => Ok((vec![x], z)),
+            _ => Err("internal: a map type expected".to_string()),
+        }
+    }
+
     fn args_of(g: &Gen, ck: &mut Checker) -> Vec<TmId> {
         g.vs.iter().map(|&v| ck.st.var(v)).collect()
     }
@@ -105,7 +116,7 @@ impl Checker {
 
     pub(crate) fn esym1(&mut self, k: TmId) -> R<TmId> {
         let (mt, a, b) = self.eq_ends(k)?;
-        let (ins, out) = self.io(mt)?;
+        let (ins, out) = self.io_eq(mt)?;
         let h = self.h_esym1(ins.len())?;
         let mut args = ins;
         args.extend([out, a, b, k]);
@@ -791,7 +802,7 @@ impl Checker {
     pub(crate) fn refl_any(&mut self, x: TmId) -> R<TmId> {
         let ty = self.infer(x)?;
         let Some((base, pairs)) = self.hsphere(ty) else { return self.refl(x) };
-        let Ok((ins, out)) = self.io(base) else { return self.refl(x) };
+        let Ok((ins, out)) = self.io_eq(base) else { return self.refl(x) };
         let (n, depth) = (ins.len(), pairs.len());
         let key = format!("refl_any_{}_{}", n, depth);
         let h = match self.cone_heads.get(&key) {
@@ -825,7 +836,7 @@ impl Checker {
         let (ty, x, y) = self.eq_ends(k)?;
         let (_, _, z) = self.eq_ends(l)?;
         let (base, pairs) = self.hsphere(ty).ok_or("internal: etr over a cell type")?;
-        let (ins, out) = self.io(base)?;
+        let (ins, out) = self.io_eq(base)?;
         let h = self.h_etr_any(ins.len(), pairs.len())?;
         let mut args = ins;
         args.push(out);

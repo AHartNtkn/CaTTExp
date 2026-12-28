@@ -55,8 +55,8 @@ Definition AU s (X : Tm H) : Ty H := if first then arr star (U s) X else arr sta
 Definition frame_ix G g C : Data H := d_ctx E [] (d_ctx G [] (d_sub g (d_ty C d_nil))).
 Definition plain_ix C : Data H := d_ctx E [] (d_ty C d_nil).
 Definition unit_ : H := structure (mk_st s_unit first q 0). Definition unitb : H := structure (mk_st s_unit_beta first q 0).
-Lemma sig_E : signature structure (same_head eq_name) (Kernel.multimap (N := N)) first q E = true.
-Proof. unfold signature, E, q. cbn [len]. replace (S (len Γ) - len Γ) with 1 by lia. cbn [seq forallb lookup]. rewrite Nat.eqb_refl. cbn. rewrite andb_true_r. apply Nat.leb_le. lia. Qed.
+Lemma sig_E : signature structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q E = true.
+Proof. apply unbased_signature. unfold unbased, E, q. cbn [len]. replace (S (len Γ) - len Γ) with 1 by lia. cbn [seq forallb lookup]. rewrite Nat.eqb_refl. cbn. rewrite andb_true_r. apply Nat.leb_le. lia. Qed.
 Lemma len_diff : S (len Γ) - len Γ = 1. Proof. lia. Qed.
 Lemma ucx_E : ucx structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q sx E = extend E (AU (ids q) (var q)).
 Proof. unfold ucx, E, q. cbn [len]. rewrite len_diff. cbn [seq fold_left lookup]. rewrite Nat.eqb_refl. reflexivity. Qed.
@@ -88,13 +88,13 @@ Definition C1 C : Ty H := subst_ty C (sub_extend (ids (S n)) (L up)).
 Lemma frame_fits : Nat.leb q (sub_len g) && Nat.leb (sub_len g) (len E) = true.
 Proof. rewrite lg. unfold E. cbn [len]. fold q. rewrite Nat.leb_refl. apply Nat.leb_le. lia. Qed.
 Lemma frame_row C : rows unit_ (frame_ix G g C) = Some (mk_row [is_ctx E; is_sub G g (Brep.take q E)] (extend (extend P AUg) (C1 C)) C).
-Proof. unfold unit_, frame_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed unit_parts structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. rewrite frame_fits, lg. fold sx. now rewrite ucx_over, lift_over. Qed.
+Proof. unfold unit_, frame_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. rewrite frame_fits, lg. fold sx. now rewrite ucx_over, lift_over. Qed.
 End Over.
 Lemma take_E : Brep.take q E = Γ.
 Proof. unfold E. rewrite take_snoc by (unfold q; lia). now apply StructuresNatural.take_all. Qed.
 Lemma plain_row C : rows unit_ (plain_ix C) = Some (mk_row [is_ctx E] (extend (extend E (AU (ids q) (var q))) (subst_ty C (sub_extend (ids (S q)) (L (ids (S q)))))) C).
 Proof.
-  unfold unit_, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed unit_parts structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. fold sx. rewrite take_E, ids_len.
+  unfold unit_, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. fold sx. rewrite take_E, ids_len.
   pose proof (ucx_over Γ (ids q) (ids_len q)) as a. pose proof (lift_over Γ (ids q) (ids_len q)) as b. fold q in a, b. now rewrite a, b.
 Qed.
 Lemma U_ok D s : ok_ctx Γ -> ok_sub D s Γ -> ok_tm D (U s) star.
@@ -222,7 +222,7 @@ Qed.
 Lemma plain_beta_row C : rows unitb (plain_ix C) = Some (mk_row [is_ctx E] (extend E (subst_ty C (sub_extend (ids (S q)) (L (ids (S q))))))
   (eqv (subst_ty C (sub_extend (ids (S q)) (L (ids (S q))))) (former unit_ (plain_ix C) (sub_extend (sub_extend (ids (S q)) (L (ids (S q)))) (var (S q)))) (var (S q)))).
 Proof.
-  unfold unitb, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed unit_parts structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. fold sx. rewrite take_E, ids_len.
+  unfold unitb, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed structure_sig]. rewrite sig_E. cbn [framed Nat.eqb]. fold sx. rewrite take_E, ids_len.
   pose proof (lift_over Γ (ids q) (ids_len q)) as b. fold q in b. rewrite b.
   replace (instantiate Γ q (ids q) E) with E.
   2: { unfold E. rewrite instantiate_snoc by (unfold q; lia). rewrite instantiate_nothing by (unfold q; lia). reflexivity. }

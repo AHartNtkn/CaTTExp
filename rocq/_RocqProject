@@ -261,7 +261,7 @@ Core/Structures.v
 Core/StructuresExamples.v
 Core/CommaSourcesExamples.v
 Core/ImageSource.v
-Core/StructuresSlowExamples.v
+Core/OverObjectExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v
 Core/CotensorsExamples.v
@@ -368,6 +368,7 @@ Core/GapDefect.v
 Core/PlanarSubstValue.v
 Core/PlanarWhiskerExamples.v
 Core/PlanarWordFuel.v
+Core/WhiskerReading.v
 Core/Relabel.v
 Core/RenameHeads.v
 Core/RelabelTyping.v

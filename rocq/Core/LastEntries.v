@@ -126,8 +126,8 @@ Proof.
   all: assert (ok : exists k, at_carrier q E S k) by (destruct ds; [exact (op_src _ _ _ _ h)|destruct (upright _); [exact (op_src _ _ _ _ (proj2 (proj1 (andb_true_iff _ _) h)))|discriminate h]]).
   all: destruct ok as (k & ok'); eexists _, _, k; split; [exact (tower_base _ _ _ _ t)|exact ok'].
 Qed.
-Lemma sig_entries q (E : Ctx K) : signature st eqK mm false q E = true -> forall j A, q <= j -> lookup E j = Some A -> from_carrier q E A.
-Proof. unfold signature. rewrite andb_true_iff, forallb_forall. intros [le h] j A qj l.
+Lemma sig_entries q (E : Ctx K) : signature st cell eqK mm false q E = true -> forall j A, q <= j -> lookup E j = Some A -> from_carrier q E A.
+Proof. unfold signature. cbn [entry_at]. rewrite andb_true_iff, forallb_forall. intros [le h] j A qj l.
   assert (j < len E). { clear -l. induction E as [|E IH B]; [discriminate|]. cbn in *. destruct (Nat.eqb_spec j (len E)); [lia|]. specialize (IH l). lia. }
   specialize (h j ltac:(apply in_seq; lia)). rewrite l in h. now apply entry_source. Qed.
 Lemma lookup_take n (E : Ctx K) j : j < n -> lookup (Brep.take n E) j = lookup E j.
@@ -142,28 +142,26 @@ Proof. induction D as [|D IH B]; [reflexivity|]. intros h. cbn [app_ctx lookup].
   destruct (Nat.eqb_spec j (len G + len D)); [lia|]. now apply IH. Qed.
 (* The rows of Core/Structures.v for a last structure: the index is a signature, with
    nothing after it, or with a type C, possibly over a frame, after it at (unit) and (unit-β). (nat) and (nat-β)
-   have no last rows, and a base is only for a first signature. *)
-Lemma sig_last q iy (E : Ctx K) : structure_sig st cell eqK mm false q iy = Some E -> iy = d_ctx E [] d_nil /\ signature st eqK mm false q E = true.
+   have no last rows. *)
+Lemma sig_last q iy (E : Ctx K) : structure_sig st cell eqK mm false q iy = Some E -> iy = d_ctx E [] d_nil /\ signature st cell eqK mm false q E = true.
 Proof. unfold structure_sig. intros T.
   repeat match type of T with match ?x with _ => _ end = _ => destruct x eqn:?; try discriminate T end; try discriminate.
   all: try (injection T as <-; auto). Qed.
 Definition shown kd (rest : Data K) := rest = d_nil \/ ((kd = s_unit \/ kd = s_unit_beta) /\ exists C : Ty K, rest = d_ty C d_nil \/ exists G g, rest = d_ctx G [] (d_sub g (d_ty C d_nil))).
-Lemma framed_shape q (E : Ctx K) rest C fr : unit_parts rest = (d_nil, C) -> framed q E C = Some fr ->
+Lemma framed_shape q (E : Ctx K) rest fr : framed q E rest = Some fr ->
   exists C : Ty K, rest = d_ty C d_nil \/ exists G g, rest = d_ctx G [] (d_sub g (d_ty C d_nil)).
-Proof. intros u f. assert (rest = C) as -> by (destruct rest; cbn in u; congruence).
-  unfold framed in f. repeat match type of f with match ?x with _ => _ end = _ => destruct x; try discriminate f end; eauto. Qed.
+Proof. intros f. unfold framed in f. repeat match type of f with match ?x with _ => _ end = _ => destruct x; try discriminate f end; eauto. Qed.
 Lemma st_last q i kd iy r : st_rows st cell eqK mm (mk_st kd false q i) iy = Some r ->
-  exists E rest, iy = d_ctx E [] rest /\ signature st eqK mm false q E = true /\ shown kd rest.
+  exists E rest, iy = d_ctx E [] rest /\ signature st cell eqK mm false q E = true /\ shown kd rest.
 Proof. unfold st_rows; cbn [s_kind s_first s_q s_i]. intros h.
   destruct kd.
   all: try (destruct (structure_sig st cell eqK mm false q iy) as [E|] eqn:T; [|discriminate h];
             destruct (sig_last _ _ _ T) as [-> s]; exists E, d_nil; repeat split; [exact s|now left]).
   all: try (destruct iy as [|G ls rest|A0 d0|a0 d0|s0 d0]; try discriminate h; destruct ls; try discriminate h;
-            destruct (unit_parts rest) as [base C] eqn:u;
-            destruct (structure_sig st cell eqK mm false q (d_ctx G [] base)) as [E|] eqn:T; [|discriminate h];
-            destruct (sig_last _ _ _ T) as [[= <- ->] s];
-            destruct (framed q G C) as [fr|] eqn:f; [|discriminate h];
-            exists G, rest; repeat split; [exact s|right; split; [auto|exact (framed_shape _ _ _ _ _ u f)]]).
+            destruct (structure_sig st cell eqK mm false q (d_ctx G [] d_nil)) as [E|] eqn:T; [|discriminate h];
+            destruct (sig_last _ _ _ T) as [[= <-] s];
+            destruct (framed q G rest) as [fr|] eqn:f; [|discriminate h];
+            exists G, rest; repeat split; [exact s|right; split; [auto|exact (framed_shape _ _ _ _ f)]]).
   all: destruct iy as [|G ls rest|A0 d0|a0 d0|s0 d0]; try discriminate h; destruct ls; try discriminate h;
        destruct (framed q G rest) as [[[[F g] prem] C]|]; [|discriminate h];
        cbv zeta in h; rewrite ?andb_false_r in h; discriminate h.

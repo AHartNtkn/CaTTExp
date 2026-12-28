@@ -162,6 +162,48 @@ Proof.
   - intros i ii. apply in_seq in ii. rewrite app_nth1 by lia. apply others. left. apply nth_In. lia.
 Qed.
 
+Lemma filter_seq_nth (l : list nat) j0 : NoDup l -> j0 < length l ->
+  filter (fun j => Nat.eqb (nth j l 0) (nth j0 l 0)) (seq 0 (length l)) = [j0].
+Proof.
+  intros nd lt. assert (e : seq 0 (length l) = seq 0 j0 ++ [j0] ++ seq (S j0) (length l - S j0)).
+  { replace (length l) with (j0 + S (length l - S j0)) at 1 by lia. rewrite seq_app. reflexivity. }
+  rewrite e, !filter_app. cbn [filter].
+  rewrite Nat.eqb_refl, !filter_none; [reflexivity| |].
+  - intros j ij. apply in_seq in ij. apply Nat.eqb_neq. intros e'. apply (proj1 (NoDup_nth l 0) nd) in e'; lia.
+  - intros j ij. apply in_seq in ij. apply Nat.eqb_neq. intros e'. apply (proj1 (NoDup_nth l 0) nd) in e'; lia.
+Qed.
+
+Lemma filter_map' {A B : Type} (p : B -> bool) (f : A -> B) l : filter p (map f l) = map f (filter (fun x => p (f x)) l).
+Proof. induction l as [|x l IH]; cbn; [reflexivity|]. destruct (p (f x)); cbn; now rewrite IH. Qed.
+
+(* The leaf filling of [Generic.value] at planar substitution (a copy, as in
+   Core/PlanarOrderFree.v) *)
+Definition nl (gv : Generic.tr) := fix nth_leaf (i : nat) (t : Generic.tr) {struct t} : option (Generic.tr * nat) := match t with
+  | Generic.Lf => match i with 0 => Some (Generic.Lf, 0) | S 0 => Some (gv, 0) | S j => Some (Generic.Lf, j) end
+  | Generic.Nd n cs => let fix go (cs : list Generic.tr) (i : nat) : option (list Generic.tr * nat) := match cs with
+      | [] => Some ([], i)
+      | c :: cs => match nth_leaf i c with Some (c', j) => match go cs j with Some (cs', k) => Some (c' :: cs', k) | None => None end | None => None end end in
+      match go cs i with Some (cs', j) => Some (Generic.Nd n cs', j) | None => None end end.
+Definition ngo gv := fix go (cs : list Generic.tr) (i : nat) : option (list Generic.tr * nat) := match cs with
+      | [] => Some ([], i)
+      | c :: cs => match nl gv i c with Some (c', j) => match go cs j with Some (cs', k) => Some (c' :: cs', k) | None => None end | None => None end end.
+Lemma nl_node gv x cs i : nl gv i (Generic.Nd x cs) = match ngo gv cs i with Some (cs', j) => Some (Generic.Nd x cs', j) | None => None end.
+Proof. reflexivity. Qed.
+Definition single (t : Generic.tr) : Prop := t = Generic.Lf \/ exists y, t = Generic.Nd y [Generic.Lf].
+Lemma nl_single gv t k : single t -> 2 <= k -> nl gv k t = Some (t, k - 1).
+Proof. intros [->|[y ->]] le; destruct k as [|[|k]]; try lia; cbn; repeat f_equal; lia. Qed.
+Lemma nl_zero gv t : single t -> nl gv 0 t = Some (t, 0).
+Proof. intros [->|[y ->]]; reflexivity. Qed.
+Lemma ngo_zero gv cs : Forall single cs -> ngo gv cs 0 = Some (cs, 0).
+Proof. induction 1 as [|c cs sc _ IH]; [reflexivity|]. cbn [ngo]. fold (ngo gv). rewrite nl_zero by exact sc. now rewrite IH. Qed.
+Lemma ngo_fill gv cs : Forall single cs -> forall k, k < length cs -> nth k cs Generic.Lf = Generic.Lf ->
+  ngo gv cs (S k) = Some (firstn k cs ++ gv :: skipn (S k) cs, 0).
+Proof.
+  induction 1 as [|c cs sc scs IH]; intros k lt e; cbn [length] in lt; [lia|]. cbn [ngo]. fold (ngo gv). destruct k as [|k].
+  - cbn [nth] in e. subst c. cbn [nl]. rewrite ngo_zero by exact scs. reflexivity.
+  - rewrite nl_single by (exact sc || lia). replace (S (S k) - 1) with (S k) by lia. cbn [nth] in e. rewrite IH by (lia || exact e). reflexivity.
+Qed.
+
 Section Pat.
 Variables (cs : list bool) (g : nat).
 Let n := length cs.
@@ -477,6 +519,54 @@ Proof.
   - rewrite child_word. replace (n - kk) with (S (n - S kk)) by lia. rewrite (count_tail (n - S kk) (S kk)) by lia.
     destruct (nth kk cs false); cbn [filter Generic.is_obj length]; reflexivity.
   - replace (n - kk) with 0 by lia. reflexivity.
+Qed.
+
+Lemma inv_Z : Generic.in_vertex as_multimap G Z = [Z + 1; Z + 2; Z + 3].
+Proof.
+  unfold Generic.in_vertex. rewrite es_pat, !filter_app, filter_none.
+  2:{ intros x i. apply in_map_iff in i as (? & <- & _). reflexivity. }
+  cbn [filter]. rewrite out_H, out_C, Nat.eqb_refl. rewrite filter_none.
+  2:{ intros x i. apply in_map_iff in i as (j & <- & ij). apply in_seq in ij. rewrite out_h. apply Nat.eqb_neq.
+      pose proof (proj1 (nth_car cs j ltac:(unfold m in ij; lia))). unfold Z, n in *. lia. }
+  reflexivity.
+Qed.
+Lemma inv_car j : j < m -> Generic.in_vertex as_multimap G (nth j (car cs) 0) = [Z + 4 + j].
+Proof.
+  intros lt. pose proof (proj1 (nth_car cs j lt)) as below. unfold Generic.in_vertex. rewrite es_pat, !filter_app, filter_none.
+  2:{ intros x i. apply in_map_iff in i as (? & <- & _). reflexivity. }
+  cbn [filter]. rewrite out_H, out_C. replace (nth j (car cs) 0 =? Z) with false by (symmetry; apply Nat.eqb_neq; unfold Z, n in *; lia).
+  cbn [app]. rewrite filter_map'. cbn beta iota. unfold hty, Generic.out_of. cbn [Generic.wbase Generic.node_io Generic.objects option_map snd].
+  replace m with (length (car cs)) by reflexivity.
+  rewrite (filter_ext _ (fun j' => Nat.eqb (nth j' (car cs) 0) (nth j (car cs) 0))) by (intros j'; apply Nat.eqb_sym).
+  rewrite filter_seq_nth by (apply car_nodup || exact lt). reflexivity.
+Qed.
+Lemma look_f : lookup G (Z + 1) = Some Hty. Proof. rewrite <- (Nat.add_0_r (Z + 1)). now apply (look_mid 0). Qed.
+Lemma look_f' : lookup G (Z + 2) = Some Hty. Proof. replace (Z + 2) with (Z + 1 + 1) by lia. now apply (look_mid 1). Qed.
+Lemma look_c : lookup G (Z + 3) = Some Cty. Proof. replace (Z + 3) with (Z + 1 + 2) by lia. now apply (look_mid 2). Qed.
+Lemma cells_Z : Generic.has_cells as_multimap G Z = true.
+Proof. unfold Generic.has_cells. rewrite inv_Z. cbn [existsb]. rewrite look_c. unfold Cty, Hty. cbn [Generic.wcell existsb orb]. now rewrite !orb_true_r. Qed.
+Lemma cells_car j : j < m -> Generic.has_cells as_multimap G (nth j (car cs) 0) = false.
+Proof. intros lt. unfold Generic.has_cells. rewrite inv_car by exact lt. cbn [existsb]. rewrite look_h by exact lt. reflexivity. Qed.
+Hypothesis gvalid : Generic.gap_valid n g = true.
+Lemma shape_Z : Generic.shape_places as_multimap G Z = Some (Z + 1, [n - Generic.gap_pos n g]).
+Proof.
+  unfold Generic.shape_places. rewrite rep_Z. cbv zeta. rewrite inv_Z, length_seq. cbn [flat_map]. rewrite look_f, look_f', look_c.
+  unfold Cty, Hty. cbn [Generic.wcell Generic.wgap app]. cbn [forallb]. rewrite Nat.eqb_refl, gvalid. reflexivity.
+Qed.
+
+Local Abbreviation value := (Generic.value rule sh as_multimap).
+Lemma value_var e B xs y f : lookup G e = Some B -> node_io B = Some (xs, y) -> value (S f) G (var e) = Some (Generic.Nd e (repeat Generic.Lf (length xs))).
+Proof. intros l io. cbn [Generic.value]. rewrite l. change (Generic.node_io as_multimap B) with (node_io B). now rewrite io. Qed.
+Lemma value_psub f i cur sa Zt ft gt fv gv : length cur = n -> i < n -> value f G ft = Some fv -> value f G gt = Some gv ->
+  value (S f) G (psub_at m_mm i n cur sa Zt ft gt) = match nl gv (S i) fv with Some (v, _) => Some v | None => None end.
+Proof.
+  intros lc lt vf vg. unfold psub_at. cbn [Generic.value as_multimap]. rewrite sub_terms_sb.
+  replace (i + (n - S i) + 0 + 3) with (n + 2) by lia. replace (i + (n - S i) + 0 + 4) with (n + 3) by lia.
+  assert (lp : length (firstn i cur ++ [nth i cur (var 0)] ++ skipn (S i) cur) = n) by (rewrite !length_app, length_firstn, length_skipn; cbn; lia).
+  replace (firstn i cur ++ [nth i cur (var 0)] ++ skipn (S i) cur ++ [nth i sa (var 0); Zt; ft; gt])
+    with ((firstn i cur ++ [nth i cur (var 0)] ++ skipn (S i) cur) ++ [nth i sa (var 0); Zt; ft; gt]) by now rewrite <- !app_assoc.
+  rewrite !nth_error_app2 by lia. rewrite lp.
+  replace (n + 2 - n) with 2 by lia. replace (n + 3 - n) with 3 by lia. cbn [nth_error]. rewrite vf, vg. reflexivity.
 Qed.
 
 End Pat.

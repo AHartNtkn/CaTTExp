@@ -5,7 +5,7 @@
 **Answer.** Neither has to be assumed. The clause on lifts and the equation half of (coh) are both theorems of the other rules (`associativity-from-connection.md` §§0, 4h, by hand and read).
 - **I recommend to keep the text of (coh) as it is.** Its condition is one phrase for both halves: *the free structure has exactly one cell of the type.* To leave out the equations one has to exclude t ≡ u and then put identities and each unit law back, so the rule gets longer and not shorter. It also loses the decision by values, and associativity becomes a long derived term.
 - What changes is what we say about it: the equations of (coh) are no extra strength over its other instances. They are there for uniformity and for short terms.
-- The sentence on lifts in §6 of the sheet should say that it is an abbreviation, justified by a theorem (§3).
+- The sentence on lifts in §6 of the sheet is an abbreviation, justified by a theorem (§3), and the sheet says so.
 
 ## 1. The two statements
 
@@ -41,4 +41,4 @@ So leaving the component out loses nothing and assumes nothing, if the equations
 - *Is one a special case of a better one?* The operation case and the equations are one uniform rule. The clause on lifts is a consequence of either.
 - *Was an earlier choice the cause?* The overlap came from writing "properties get no component" as part of the description of ⋆, without saying what it rests on.
 
-**For the sheet, when it is next edited:** at that sentence in §6, add that it is an abbreviation, justified by §3 here. Beside (coh), say that its equations follow from its other instances and the other rules. No rule changes.
+**On the sheet** (since 2026-12-29): the sentence on lifts in §6 is marked as an abbreviation, and the list of assumptions says that the equations of (coh) follow from its other instances and the other rules. No rule changed.

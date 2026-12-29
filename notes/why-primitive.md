@@ -17,7 +17,7 @@ How to read the second column of §§1–3:
 
 | Rule or clause | Wanted result that needs it |
 |---|---|
-| (coh) | the theory itself |
+| (coh) | the theory itself. Its equations t ≡ u follow from the composites, identities and unit laws with the other rules (`associativity-from-connection.md` §0); they stay for uniformity |
 | t ≡ u and its rules | every universal property, since it is stated with ≡. Function sets, quotients and ℤ mention invertible cells in their definition |
 | inverse data give ≡ (witness `data`, or group (B)) | every equivalence shown by two maps that are inverse, such as encode–decode for Hom_{⟦Γ⟧}(a, b) |
 | limits | homs, commas, pullbacks, h-levels |
@@ -46,7 +46,8 @@ How to read the second column of §§1–3:
 | Rule or clause | Status | Reason |
 |---|---|---|
 | structural rules, (op) | not an assumption | |
-| (coh), both cases of the side condition | the theory | |
+| (coh), the operation case, identities and unit laws | the theory | |
+| (coh), the other equations t ≡ u | derived (2026-12-29, by hand, read), kept in the text of the rule | `which-rule-carries-associativity.md` |
 | t ≡ u with (refl), (ind), comp | being replaced | "Make the kernel uniform in CaTT style". The earlier reason, that no finite context of arrows says that a cell is invertible, says something about contexts of arrows. It is not a reason to add a type with an induction rule |
 | witness `data` | model, for the core rules only | read ≡ as paths in ω-categories that are not complete. An equivalence is then not always a path. Not checked against (C1′) and DESC |
 | witness `coh` | untried, given the rest | strict equality for ≡ in weak ω-categories refutes it for the core rules only |

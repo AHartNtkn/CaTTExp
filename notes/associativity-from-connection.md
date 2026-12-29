@@ -88,4 +88,4 @@ Nothing changes on it. If either input gets a proof that avoids associativity, t
 |---|---|
 | mix(I \| I) for min, or (effective) at a cone, without associativity; or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | Contexts with cells of dimension ≥ 2, and with several factors | the same thread |
-| An independent reading of §§2 and 3 | requested from the coordinator |
+| An independent reading of §§2 to 4 and of the prompt | "Check kernel derivations and decidability" |

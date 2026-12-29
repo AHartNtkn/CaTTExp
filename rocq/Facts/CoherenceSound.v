@@ -20,7 +20,8 @@ Local Lemma free_checks_reflect :
   (forall A, free_ty A = true <-> operation_free_ty A) /\
   (forall t, free_tm t = true <-> operation_free t) /\
   (forall E : tel, True) /\ (forall P : sg, True) /\
-  (forall e : entry, True) /\ (forall w : value, True) /\ (forall F : family, True).
+  (forall e : entry, True) /\ (forall w : value, True) /\ (forall F : family, True) /\
+  (forall M : contraction_motive, True) /\ (forall w : motive_value, True).
 Proof.
   apply syntax_ind; intros; cbn [free_ty free_tm]; try exact I;
     try solve [split; [intros _; constructor | reflexivity]];

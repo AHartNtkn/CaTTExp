@@ -221,12 +221,10 @@ Proof.
   now apply place_recorded.
 Qed.
 
-Lemma place_not_total f vis hid Z :
-  not_total vis Z -> not_total (place_visible f vis hid) (sub (place_visible_sub f vis hid) Z).
+Lemma place_not_total f vis hid es Z :
+  not_total es Z -> not_total (place_entries f vis hid es) (sub (place_entry_sub f vis hid es) Z).
 Proof.
-  intros valid. unfold place_visible, place_visible_sub.
-  rewrite total_entry_size_app.
-  rewrite (SourceSubstitution.sub_agree Z _ _
-    (fun i => eq_sym (up_sub_nested f (total entry_size vis) (total entry_size hid) i))).
+  intros valid. unfold place_entries.
+  rewrite (SourceSubstitution.sub_agree Z _ _ (place_entry_sub_under f vis hid es)).
   now apply not_total_ambient_substitution.
 Qed.

@@ -107,11 +107,11 @@ Lemma contraction_result_scope Σ Γ E C p e :
   term_row_result_scope Σ Γ (con E C p e).
 Proof.
   unfold term_row_result_scope. intros A ps row derived _ [_ [motive [_ args]]].
-  cbn [rule_tm] in row. destruct (contracts_to Γ E) as [K|] eqn:contracted; [|discriminate].
+  cbn [rule_tm] in row. destruct (contracts_to Γ (motive_tel E)) as [K|] eqn:contracted; [|discriminate].
   injection row as <- <-. apply (Logic.proj2 (partial_substitution_ty_scope _ _ _ args)).
   apply Forall_app in derived as [_ tail].
-  assert (width : length e = tel_size E).
-  { rewrite <- (contraction_telescope_length Γ E K contracted).
+  assert (width : length e = tel_size (motive_tel E)).
+  { rewrite <- (contraction_telescope_length Γ (motive_tel E) K contracted).
     apply (arguments_length Σ Γ e).
     exact (Forall_inv (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail tail)))). }
   now rewrite width.
@@ -143,20 +143,22 @@ Proof.
 Qed.
 
 Lemma contraction_beta_result_scope Σ Γ E C p :
-  (forall K, contracts_to Γ E = Some K ->
+  (forall K, contracts_to Γ (motive_tel E) = Some K ->
     Forall (derivable Σ) (premises K) -> Forall full_premise_scope (premises K) ->
-    scoped_tel (length Γ) E -> scoped_args (length Γ) (point_ K)) ->
+    scoped_tel (length Γ) (motive_tel E) -> scoped_args (length Γ) (point_ K)) ->
   term_row_result_scope Σ Γ (conb E C p).
 Proof.
   intros point A ps row derived scoped [display [motive body]].
-  cbn [rule_tm] in row. destruct (contracts_to Γ E) as [K|] eqn:contracted; [|discriminate].
+  cbn [rule_tm] in row. destruct (contracts_to Γ (motive_tel E)) as [K|] eqn:contracted; [|discriminate].
   injection row as <- <-.
   apply Forall_app in derived as [premises_derived _].
   apply Forall_app in scoped as [premises_scoped _].
-  pose proof (point K eq_refl premises_derived premises_scoped display) as args.
+  assert (telescope_scope : scoped_tel (length Γ) (motive_tel E)).
+  { destruct E; [exact display|]. exact (conj (Logic.proj1 display) (Logic.proj1 (Logic.proj2 display))). }
+  pose proof (point K eq_refl premises_derived premises_scoped telescope_scope) as args.
   apply eqT_scope.
   - apply (Logic.proj2 (partial_substitution_ty_scope _ _ _ args)).
-    now rewrite (contraction_point_length Γ E K contracted).
+    now rewrite (contraction_point_length Γ (motive_tel E) K contracted).
   - exact (conj display (conj motive (conj body args))).
   - exact body.
 Qed.

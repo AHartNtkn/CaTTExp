@@ -14,11 +14,13 @@ Proof.
   constructor.
   - intros Ω P s C p e A ps. now apply rename_lift_con_aligned.
   - intros Ω P s C p e A ps. now apply rename_morphism_con_aligned.
+  - intros Ω P s sources d F G C p e A ps. now apply rename_family_con_aligned.
   - intros Ω P s C p A ps. now apply rename_lift_conb_aligned.
   - intros Ω P s C p A ps. now apply rename_morphism_conb_aligned.
+  - intros Ω P s sources d F G C p A ps. now apply rename_family_conb_aligned.
   - intros Ω P i A ps. now apply rename_generator_aligned.
   - intros Ω P s i A ps. now apply rename_lift_aligned.
-  - intros Ω P C fs. now apply rename_natural_aligned.
+  - intros Ω P C D. now apply rename_natural_aligned.
 Qed.
 
 Lemma weaken_typed_term_aligned Σ Δ F t A :

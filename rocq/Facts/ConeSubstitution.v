@@ -151,7 +151,7 @@ Proof.
   assert (inst : sub f (F[! [u]]) = (sub (up_sub 1 f) F)[! [sub f u]]).
   { exact (SourceSubstitution.subst_instantiated_source f [u] F). }
   destruct flip; unfold path_to, path_from.
-  all: cbn [sub tr_tm tr_tel tel_size]; fold sub_ty sub.
+  all: cbn [sub tr_tm tr_motive tr_tel motive_tel tel_size]; fold sub_ty sub.
   all: rewrite !subst_eq_, !view_substitution, !last_gap_substitution.
   all: rewrite <- (view_substitution (up_sub 2 f) (wk_ty 2 (ty_of H))).
   all: rewrite !subst_wk_ty, !ty_of_substitution, !refl_hom_substitution, !path_body_substitution,

@@ -25,7 +25,7 @@ Proof.
   - intros Ω E C p A ps. apply substitute_conb_with. now apply substitute_contraction_action_aligned.
   - intros Ω P i A ps. now apply substitute_generator_aligned.
   - intros Ω P s i A ps. now apply substitute_lift_aligned.
-  - intros Ω P C fs. now apply substitute_natural_aligned.
+  - intros Ω P C D. now apply substitute_natural_aligned.
 Qed.
 
 Definition signature_over_substitution Σ : Prop :=
@@ -93,7 +93,7 @@ Proof. intros agreement. apply map_ext. intro t. now apply SourceSubstitution.su
 
 Local Lemma sub_telescope_ext E f g : (forall i, f i = g i) -> sub_tel f E = sub_tel g E.
 Proof.
-  intros agreement. exact (f_equal (fun t => match t with conb E' _ _ => E' | _ => E end)
+  intros agreement. exact (f_equal (fun t => match t with conb E' _ _ => motive_tel E' | _ => E end)
     (SourceSubstitution.sub_agree (conb E star (var 0)) f g agreement)).
 Qed.
 

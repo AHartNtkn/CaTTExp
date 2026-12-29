@@ -16,8 +16,8 @@ with eqtm (t u : tm) {struct t} : bool := match t, u with
   | var n, var m => n =? m
   | coh D A s, coh D' A' s' => leqb eqtm s s' && eqty A A' && leqb eqty D D'
   | op h s, op h' s' => (h =? h') && leqb eqtm s s'
-  | con E C p e, con E' C' p' e' => eqtel E E' && eqty C C' && eqtm p p' && leqb eqtm e e'
-  | conb E C p, conb E' C' p' => eqtel E E' && eqty C C' && eqtm p p'
+  | con M C p e, con M' C' p' e' => eq_motive M M' && eqty C C' && eqtm p p' && leqb eqtm e e'
+  | conb M C p, conb M' C' p' => eq_motive M M' && eqty C C' && eqtm p p'
   | inv b g A x y t s u l r, inv b' g' A' x' y' t' s' u' l' r' => eqb b b' && (g =? g') && eqty A A' && eqtm x x' && eqtm y y' && eqtm t t' && eqtm s s' && eqtm u u' && eqtm l l' && eqtm r r'
   | gen P i, gen Q j => (i =? j) && eqsg P Q
   | lft P s i, lft Q s' j => (i =? j) && eqsg P Q && leqb eqtm s s'
@@ -49,5 +49,18 @@ with eqentry (e f : entry) {struct e} : bool := match e, f with
 with eqvalue (w w' : value) {struct w} : bool := match w, w' with
   | pulled X t N F, pulled X' t' N' F' => eqtm X X' && eqtm t t' && eqtm N N' && eqfam F F' | itself N F, itself N' F' => eqtm N N' && eqfam F F'
   | structure Z P, structure Z' P' => eqtm Z Z' && eqsg P P' | _, _ => false end
-with eqfam (F F' : family) {struct F} : bool := match F, F' with Fam v s G, Fam v' s' G' => sign_beq v v' && side_beq s s' && leqb eqtm G G' | Val w, Val w' => eqvalue w w' | _, _ => false end.
+with eqfam (F F' : family) {struct F} : bool := match F, F' with Fam v s G, Fam v' s' G' => sign_beq v v' && side_beq s s' && leqb eqtm G G' | Val w, Val w' => eqvalue w w' | _, _ => false end
+with eq_motive (M M' : contraction_motive) {struct M} : bool := match M, M' with
+  | ordinary_motive E, ordinary_motive E' => eqtel E E'
+  | family_motive P sigma sources variance F G, family_motive P' sigma' sources' variance' F' G' =>
+      eqsg P P' && leqb eqtm sigma sigma' && leqb eqtm sources sources' &&
+      oeqb (fun '(v, s) '(v', s') => sign_beq v v' && side_beq s s') variance variance' &&
+      eq_motive_value F F' && eq_motive_value G G'
+  | _, _ => false
+  end
+with eq_motive_value (w w' : motive_value) {struct w} : bool := match w, w' with
+  | motive_direct w, motive_direct w' => eqvalue w w'
+  | motive_after w f, motive_after w' f' => eqvalue w w' && eqtm f f'
+  | _, _ => false
+  end.
 End Eqb.

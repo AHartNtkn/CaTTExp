@@ -115,14 +115,14 @@ Proof.
 Qed.
 
 Corollary contraction_pasting_substitution_from_ambient_transport Σ D st T :
-  definitions_ok Σ -> supported_naturality_with_missing_names Σ ->
+  definitions_ok Σ ->
   derivable Σ (j_ctx D) ->
   contracts D st -> planar (now D st) T -> Permutation (tree_vars T) (rest st) ->
   let names := rev (tree_declarations T) in
   derivable Σ (j_sub (compact_context D st names) (compact_arguments D st names) D).
 Proof.
-  intros checked naturality formed.
-  destruct (supported_type_and_term_substitution Σ checked naturality)
+  intros checked formed.
+  destruct (supported_type_and_term_substitution Σ checked)
     as [transport_type transport_term].
   apply (contraction_pasting_substitution_from_endpoint_action Σ D st T checked formed).
   exact (declaration_endpoint_action_from_supported_substitution Σ D checked transport_type transport_term).

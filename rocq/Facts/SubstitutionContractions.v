@@ -3,7 +3,7 @@
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution NamedTermSubstitution PlacesAmbientSyntax
-  RenamingContractions RenamingInduction RuleWidths SubstitutionInduction SubstitutionJudgment.
+  RenamingContractions RenamingInduction RenamingSyntax RuleWidths SubstitutionInduction SubstitutionJudgment.
 Import ListNotations.
 
 Definition contraction_input_substitution Σ E : Prop :=
@@ -35,17 +35,17 @@ Qed.
 
 Lemma assemble_substituted_contraction_body Σ Ω Γ Δ F f E K K' C p :
   Ω = F ++ Γ -> typed_substitution_action Σ Γ Δ f ->
-  contracts_to Ω E = Some K ->
+  contracts_to Ω (motive_tel E) = Some K ->
   let target := sub_ctx f F ++ Δ in
   let lifted := up_sub (length F) f in
-  let C' := sub_ty (up_sub (tel_size E) lifted) C in
+  let C' := sub_ty (up_sub (tel_size (motive_tel E)) lifted) C in
   telescope K' = sub_ctx lifted (telescope K) ->
   point_ K' = sub_args lifted (point_ K) ->
   Forall (derivable Σ) (premises K') ->
   substitution_preserves_at Σ (j_ty (telescope K ++ Ω) C) ->
-  derivable Σ (condition K' C') ->
+  derivable Σ (motive_condition target K' (sub_motive lifted E) C') ->
   substitution_preserves_at Σ (j_tm Ω p (C[^ point_ K])) ->
-  contraction_body Σ target K' C' (sub lifted p).
+  contraction_body Σ target K' (sub_motive lifted E) C' (sub lifted p).
 Proof.
   intros shape typed row target lifted C' telescope_image point_image core motive guard point.
   unfold contraction_body. apply Forall_app. split; [exact core|].
@@ -63,27 +63,27 @@ Qed.
 Definition contraction_row_substitution Σ E : Prop :=
   forall Ω Γ Δ F f K C p,
     Ω = F ++ Γ -> typed_substitution_action Σ Γ Δ f ->
-    contracts_to Ω E = Some K ->
-    contraction_body Σ Ω K C p ->
+    contracts_to Ω (motive_tel E) = Some K ->
+    contraction_body Σ Ω K E C p ->
     Forall (substitution_preserves_at Σ) (premises K) ->
     substitution_preserves_at Σ (j_ty (telescope K ++ Ω) C) ->
-    substitution_preserves_at Σ (condition K C) ->
+    substitution_preserves_at Σ (motive_condition Ω K E C) ->
     substitution_preserves_at Σ (j_tm Ω p (C[^ point_ K])) ->
     let target := sub_ctx f F ++ Δ in
     let lifted := up_sub (length F) f in
-    let C' := sub_ty (up_sub (tel_size E) lifted) C in
+    let C' := sub_ty (up_sub (tel_size (motive_tel E)) lifted) C in
     exists K',
-      contracts_to target (sub_tel lifted E) = Some K' /\
+      contracts_to target (sub_tel lifted (motive_tel E)) = Some K' /\
       telescope K' = sub_ctx lifted (telescope K) /\
       point_ K' = sub_args lifted (point_ K) /\
-      contraction_body Σ target K' C' (sub lifted p).
+      contraction_body Σ target K' (sub_motive lifted E) C' (sub lifted p).
 
 Local Lemma substitute_con_syntax f E C p s :
-  sub f (con E C p s) = con (sub_tel f E) (sub_ty (up_sub (tel_size E) f) C) (sub f p) (sub_args f s).
+  sub f (con E C p s) = con (sub_motive f E) (sub_ty (up_sub (tel_size (motive_tel E)) f) C) (sub f p) (sub_args f s).
 Proof. reflexivity. Qed.
 
 Local Lemma substitute_conb_syntax f E C p :
-  sub f (conb E C p) = conb (sub_tel f E) (sub_ty (up_sub (tel_size E) f) C) (sub f p).
+  sub f (conb E C p) = conb (sub_motive f E) (sub_ty (up_sub (tel_size (motive_tel E)) f) C) (sub f p).
 Proof. reflexivity. Qed.
 
 Lemma substitute_con_with Σ Ω E C p s A ps :
@@ -93,10 +93,10 @@ Lemma substitute_con_with Σ Ω E C p s A ps :
 Proof.
   intros action table premises IH Γ Δ F f shape typed.
   cbn [rule_tm] in table.
-  destruct (contracts_to Ω E) as [K|] eqn:contracted; [|discriminate].
+  destruct (contracts_to Ω (motive_tel E)) as [K|] eqn:contracted; [|discriminate].
   injection table as <- <-.
   apply Forall_app in premises as [prefix premises]. apply Forall_app in IH as [core IH].
-  assert (body : contraction_body Σ Ω K C p).
+  assert (body : contraction_body Σ Ω K E C p).
   { unfold contraction_body. apply Forall_app. split; [exact prefix|].
     constructor; [exact (Forall_inv premises)|].
     constructor; [exact (Forall_inv (Forall_inv_tail premises))|].
@@ -105,13 +105,13 @@ Proof.
     core (Forall_inv IH) (Forall_inv (Forall_inv_tail IH))
     (Forall_inv (Forall_inv_tail (Forall_inv_tail IH))))
     as (K' & image & telescope_image & _ & common).
-  assert (width : length s = tel_size E).
+  assert (width : length s = tel_size (motive_tel E)).
   { rewrite <- (contraction_telescope_length _ _ _ contracted).
     apply (arguments_length Σ Ω s). exact (Forall_inv (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail premises)))). }
   rewrite substitute_con_syntax, subst_instantiated_type, width.
   unfold contraction_body in common. apply Forall_app in common as [renamed tail].
   eapply derive.
-  - apply r_tm. cbn [rule_tm]. now rewrite image.
+  - apply r_tm. cbn [rule_tm]. now rewrite motive_tel_substitution, image.
   - apply Forall_app. split; [exact renamed|].
     constructor; [exact (Forall_inv tail)|].
     constructor; [exact (Forall_inv (Forall_inv_tail tail))|].
@@ -127,7 +127,7 @@ Lemma substitute_conb_with Σ Ω E C p A ps :
 Proof.
   intros action table premises IH Γ Δ F f shape typed.
   cbn [rule_tm] in table.
-  destruct (contracts_to Ω E) as [K|] eqn:contracted; [|discriminate].
+  destruct (contracts_to Ω (motive_tel E)) as [K|] eqn:contracted; [|discriminate].
   injection table as <- <-.
   apply Forall_app in IH as [core IH].
   destruct (action Ω Γ Δ F f K C p shape typed contracted premises
@@ -136,7 +136,7 @@ Proof.
     as (K' & image & _ & point_image & common).
   rewrite substitute_conb_syntax, subst_eqT, subst_instantiated_type, (contraction_point_length _ _ _ contracted).
   rewrite substitute_con_syntax, <- point_image.
-  eapply derive; [apply r_tm; cbn [rule_tm]; now rewrite image|exact common].
+  eapply derive; [apply r_tm; cbn [rule_tm]; now rewrite motive_tel_substitution, image|exact common].
 Qed.
 
 Local Lemma local_contraction_guard_substitution Σ Ω target E K K' f C :
@@ -167,6 +167,7 @@ Proof.
     as (K' & image & telescope_image & point_image & core).
   exists K'. split; [exact image|]. split; [exact telescope_image|]. split; [exact point_image|].
   apply (assemble_substituted_contraction_body Σ Ω Γ Δ F f E K K' C p shape typed row); try assumption.
+  cbn [sub_motive tr_motive motive_condition].
   eapply local_contraction_guard_substitution; [exact ordinary|exact row|exact image|].
   exact (Forall_inv (Forall_inv_tail rest)).
 Qed.

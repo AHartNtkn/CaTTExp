@@ -109,17 +109,29 @@ Definition cell_pull (S_ z : tm) : tm :=
   let f := thenm S_ (gen PX 0) (v 13) z (v 4) in
   pull (val_total w) S_ (v 13) (val_map w) f.
 Definition cell_pull_equality := eqT star (cell_pull (v 17) (v 14)) (cell_pull (v 17) (v 15)).
+Local Definition from_ambient_pull S_ z :=
+  maps [pull (gen PX 1) S_ (gen PX 0) (gen PX 2) z] (cell_pull (v 17) (v 15)).
 Definition cell_types : list (bool * ty) :=
   let w := itself (v 13) (fam Cocart After 5) in let S_ := v 17 in let S' := v 18 in
   let W := cell_pull S_ (v 14) in let W' := cell_pull S_ (v 15) in let A := maps [W] W' in
   let To_ A := cell To 1 A (v 0) (v 0) in let Eq_ A := cell Eq 1 A (v 0) (v 0) in
   let E := cell_pull_equality in
-  let given S_ z := pull (gen PX 1) S_ (gen PX 0) (gen PX 2) z in                           (* a family over Γ: that of the first structure *)
-  [(true, E); (true, Eq0 E); (true, Eq0 (Eq0 E)); (false, To0 E); (false, Eq0 (To0 E)); (true, A); (true, Eq_ A); (true, Eq_ (Eq_ A)); (true, Eq_ (maps [W] S_)); (true, maps [given S_ (v 14)] W'); (false, maps [given S' (v 16)] W');
+  [(true, E); (true, Eq0 E); (true, Eq0 (Eq0 E)); (false, To0 E); (false, Eq0 (To0 E)); (false, A); (false, Eq_ A); (false, Eq_ (Eq_ A)); (true, Eq_ (maps [W] S_)); (false, from_ambient_pull S_ (v 14)); (false, from_ambient_pull S' (v 16));
    (false, eqT star W (cell_pull S' (v 16))); (false, maps [W] (cell_pull S' (v 16))); (false, To_ A); (false, Eq_ (To_ A)); (false, maps [W] S');    (* another source, and a directed cell *)
    (false, maps [val_total w] (val_total w)); (false, eqT star (val_total w) (val_total w)); (false, maps [W] (v 13))].                (* a source that is not over Γ *)
+Local Definition cell_data :=
+  let S_ := v 17 in
+  let w := itself (v 13) (fam Cocart After 5) in
+  let move z := motive_after w (thenm S_ (gen PX 0) (v 13) z (v 4)) in
+  displayed_families [S_] None (move (v 14)) (move (v 15)).
 Definition cell_types_that (ok : bool) : list test :=
-  map (fun p => J (j_natural cell_context PX (snd p))) (filter (fun p => Bool.eqb (fst p) ok) cell_types).
+  map (fun p => J (j_natural cell_context PX (snd p) cell_data)) (filter (fun p => Bool.eqb (fst p) ok) cell_types).
+
+(* These maps are also admitted by the ordinary covariant row once a nested
+   signature can target an enclosing El total. The family row still refuses them. *)
+Definition ordinary_pullback_targets : list test :=
+  map (fun A => J (j_natural cell_context PX A no_families))
+    [from_ambient_pull (v 17) (v 14); from_ambient_pull (v 18) (v 16)].
 
 Definition cell_pulls_form_a_type : test := J (j_ty cell_context cell_pull_equality).
 

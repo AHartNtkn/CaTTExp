@@ -24,7 +24,7 @@ Local Lemma rule_context_suffix_support Σ J ps :
   context_suffix_support J.
 Proof.
   intros checked R premises support suffixes.
-  destruct R as [|Γ A|Γ|Γ Xs Z|Γ k g A t u|Γ|Γ s Δ t A|Γ s Δ|Γ t A ps computed|s H|Γ P C fs H];
+  destruct R as [|Γ A|Γ|Γ Xs Z|Γ k g A t u|Γ|Γ s Δ t A|Γ s Δ|Γ t A ps computed|s H|Γ P C D H];
     intros prefix tail member; cbn [judgment_contexts] in member; try contradiction.
   - destruct member as [empty|[]]. symmetry in empty. apply app_eq_nil in empty as [_ ->].
     intros x invalid. cbn [length] in invalid. lia.
@@ -100,7 +100,7 @@ Proof.
   { eapply Forall_impl; [|exact IH]. intros J' support_J'. exact (Logic.proj2 support_J'). }
   pose proof (rule_context_suffix_support Σ K ps checked row premises supports suffixes) as ctx.
   split; [|exact ctx].
-  destruct row as [|Γ A|Γ|Γ Xs Z|Γ k g A t u|Γ|Γ s Δ t A|Γ s Δ|Γ t A ps computed|s H|Γ P C fs H];
+  destruct row as [|Γ A|Γ|Γ Xs Z|Γ k g A t u|Γ|Γ s Δ t A|Γ s Δ|Γ t A ps computed|s H|Γ P C D H];
     cbn [derivation_support]; try exact I.
   - exact (ctx [] [] (or_introl eq_refl)).
   - exact (ctx [] (A :: Γ) (or_introl eq_refl)).
@@ -119,6 +119,10 @@ Proof.
   - exact (Forall_inv (Forall_inv_tail supports)).
   - apply rule_tm_iff in computed.
     exact (term_row_support Σ Γ t A ps checked others computed premises supports).
+  - split; [exact H|].
+    eapply Forall_impl; [|exact supports].
+    intros J' support. destruct J'; cbn [natural_premise_support]; try exact I.
+    exact support.
 Qed.
 
 Corollary typed_original_endpoint_closure_from_other_rows Σ D :

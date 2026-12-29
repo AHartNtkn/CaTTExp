@@ -124,7 +124,7 @@ Definition nat_paste (E X p : tm) (σ e : list tm) : tm :=
   let x0 := carried_ D3 (ones ++ s) in let x1 := wh W W X (id_ob W) f g i in
   let F1 := let w := wk 1 in three (mH (w W) (w X)) (w (on f)) (w f) (w g) (w (on g)) (v 0) (w i) (w u2) in
   let F2 := let w := wk 1 in three (mH (w W) (w X)) (w (on f)) (w f) (w g) (w (on g)) (w L1) (w i) (v 0) in
-  con (eMor Q s) C
+  con (ordinary_motive (eMor Q s)) C
     (glue H [x0; x1; T3 u1 u2; T3 L1 u2; T3 L1 L2]
        [(0, 1, carried_one D3); (1, 2, one_whisk W X f g i); (2, 3, cong H F1 true (eqm W X (on f) f) u1 L1 l1); (3, 4, cong H F2 true (eqm W X (on g) g) u2 L2 l2)] 0 4) e.
 
@@ -223,7 +223,7 @@ Definition self_i : tm :=
      (6, 7, whisk2 B E B X u m f f' i)] 0 7.
 (* [υ] ≡ h for a morphism h : υ → υ, by (unit) *)
 Definition self_unit (h : list tm) : tm :=
-  let T := mapT B B in let t := lft P υ 0 in con (eLift P υ) (eqT (wk_ty 4 T) (wk 4 t) (v 3)) (reflT T t) h.
+  let T := mapT B B in let t := lft P υ 0 in con (ordinary_motive (eLift P υ)) (eqT (wk_ty 4 T) (wk 4 t) (v 3)) (reflT T t) h.
 Definition self_pull : tm * tm :=
   let l := glue (mH B B) [k; lft P υ 0; id_ob B] [(1, 0, self_unit [self_i; self_x; self_e; k]); (1, 2, self_unit (cone_ones (entries P) υ))] 0 2 in
   let r := cone_beta P σ 1 in

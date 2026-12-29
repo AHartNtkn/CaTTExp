@@ -67,9 +67,9 @@ Definition full_omega (X L p d od : tm) : tm :=
       (let c := Hc (v 1) (v 2) (v 5) (v 6) (v 8) in
        eqc (postc (pre (v 0) (v 4) c) (v 3) (v 7)) (reassoc move_out (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (pre (v 0) (v 4) (postc c (v 3) (v 7)))))
       [W; H; X; L; h; a; b; p; d] in
-  let second := con (ePt true 1 (cell To 1 (maps [H] L) ap bp) (term (postc (Hc H X a b d) L p)))
+  let second := con (ordinary_motive (ePt true 1 (cell To 1 (maps [H] L) ap bp) (term (postc (Hc H X a b d) L p))))
       (eq_ (view (wk_ty 2 (ty_of O))) (wk 2 (term y1)) (term (out 2 (pre (wk 2 W) (wk 2 h) (Hc (wk 2 H) (wk 2 L) (wk 2 ap) (wk 2 bp) (v 1)))))) (refl O (term y1)) [od; g] in
-  let third := con (ePt true 1 (cell To 1 (maps [W] L) hap hbp) (term (pre W h (Hc H L ap bp g))))
+  let third := con (ordinary_motive (ePt true 1 (cell To 1 (maps [W] L) hap hbp) (term (pre W h (Hc H L ap bp g)))))
       (eq_ (view (wk_ty 2 (ty_of O))) (wk 2 (term y2)) (term (out 2 (Hc (wk 2 W) (wk 2 L) (wk 2 hap) (wk 2 hbp) (v 1))))) (refl O (term y2)) [gen Q 3; term (reassoc move_in W H X L h a b p rp)] in
   let fourth := gencoh [star; star; maps [v 0] (v 1); maps [v 0] (v 1); eqT (maps [v 0] (v 1)) (v 2) (v 3); maps [v 0] (v 1); maps [v 0] (v 1); eqT (maps [v 0] (v 1)) (v 5) (v 6);
        cell To 1 (maps [v 0] (v 1)) (v 3) (v 6)]

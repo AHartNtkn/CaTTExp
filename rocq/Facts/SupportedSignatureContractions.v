@@ -121,129 +121,125 @@ Proof.
   - intros x member. now apply used, point.
 Qed.
 
-Local Lemma family_premises_supported_or_missing Ω fs V :
-  (forall J, In J (families_ok Ω fs) -> List.incl (local_typing_names Ω J) V) \/
-  exists J i, In J (families_ok Ω fs) /\ In i (local_typing_names Ω J) /\ ~ In i V.
+Local Lemma morphism_motive_condition Γ M P s K C :
+  motive_tel M = eMor P s -> contracts_to Γ (motive_tel M) = Some K ->
+  motive_condition Γ K M C = j_natural (telescope K ++ Γ) P C (motive_data M).
 Proof.
-  set (names := flat_map (local_typing_names Ω) (families_ok Ω fs)).
-  set (missing := fun i => negb (existsb (Nat.eqb i) V)).
-  destruct (find missing names) as [i|] eqn:search.
-  - right. apply find_some in search as [present absent].
-    apply in_flat_map in present as (J & premise & used).
-    exists J, i. repeat split; try assumption.
-    intros member. unfold missing in absent.
-    apply Bool.negb_true_iff in absent.
-    assert (present : existsb (Nat.eqb i) V = true).
-    { apply existsb_exists. exists i. now rewrite Nat.eqb_refl. }
-    congruence.
-  - left. intros J premise i used.
-    assert (present : In i names).
-    { unfold names. apply in_flat_map. now exists J. }
-    pose proof (find_none missing names search i present) as found.
-    unfold missing in found. apply Bool.negb_false_iff in found.
-    apply existsb_exists in found as (j & member & same).
-    apply Nat.eqb_eq in same. now subst j.
+  destruct M as [E|Q args sources d F G]; cbn [motive_tel motive_data motive_condition].
+  - intros -> row. now rewrite (contraction_condition_at _ _ _ _ row).
+  - now intros [= -> ->] _.
 Qed.
 
-(* The motive can store only the total object of a family used in its
-   naturality witness. If some premise uses a name outside the support,
-   a replacement witness with typed fibration data is needed. *)
-Definition supported_naturality_with_missing_names Σ : Prop :=
-  forall Γ Δ W f P s K C fs,
-    supported_substitution Σ Γ Δ W f ->
-    contracts_to Γ (eMor P s) = Some K ->
-    List.incl (telescope_names (length Γ) (eMor P s)) W ->
-    List.incl (ambient_context_names (length Γ) (telescope K)) W ->
-    List.incl (ambient_type_names (length Γ) (tel_size (eMor P s)) C) W ->
-    let T := telescope K in
-    let C' := sub_ty (up_sub (tel_size (eMor P s)) f) C in
-    derivable Σ (j_ty (T ++ Γ) C) ->
-    derivable Σ (j_ty (sub_ctx f T ++ Δ) C') ->
-    natural P C fs ->
-    Forall (derivable Σ) (families_ok (T ++ Γ) fs) ->
-    (exists J i, In J (families_ok (T ++ Γ) fs) /\
-      In i (local_typing_names (T ++ Γ) J) /\ ~ In i (framed_support (length T) W)) ->
-    exists fs', natural (sub_sg f P) C' fs' /\
-      Forall (derivable Σ) (families_ok (sub_ctx f T ++ Δ) fs').
-
-Local Lemma supported_morphism_naturality_guard Σ P s :
-  definitions_ok Σ -> typed_term_weakening Σ ->
-  supported_naturality_with_missing_names Σ ->
-  supported_contraction_guard Σ (eMor P s).
+Local Lemma displayed_premise_support Γ T M P C W J :
+  length T = tel_size (motive_tel M) ->
+  displayed_natural P C (motive_data M) ->
+  List.incl (motive_names (length Γ) M) W ->
+  In J (natural_data_ok (T ++ Γ) (motive_data M)) ->
+  List.incl (local_typing_names (T ++ Γ) J) (framed_support (length T) W).
 Proof.
-  intros checked weaken existence Γ Δ W f K K' C typed row image telescope_image input frame names
+  intros width valid supported member i used.
+  apply framed_support_member.
+  destruct (Nat.lt_ge_cases i (length T)) as [protected|ambient]; [now left|].
+  pose proof (local_typing_name_bound _ _ _ used) as bound. rewrite length_app in bound.
+  set (x := i - length T).
+  assert (same : i = length T + x) by (unfold x; lia).
+  assert (within : x < length Γ) by lia.
+  right. exists x. split; [exact same|].
+  apply supported.
+  apply (Logic.proj2 (ContractionTelescopeSupport.motive_names_split Γ T M P C x width valid within)).
+  apply in_or_app. right. unfold ContractionTelescopeSupport.motive_premise_names.
+  apply in_flat_map. exists J. split; [exact member|].
+  destruct (ContractionTelescopeSupport.natural_data_premise_context _ _ _ member) as (t & A & ->).
+  unfold ContractionSignatureSupport.premise_names. rewrite length_app, Nat.add_sub.
+  apply (Logic.proj2 (ContractionSignatureSupport.project_support_member _ _ _)).
+  now rewrite <- same.
+Qed.
+
+Local Lemma supported_morphism_naturality_guard Σ M P s :
+  definitions_ok Σ -> typed_term_weakening Σ -> motive_tel M = eMor P s ->
+  supported_contraction_guard Σ M.
+Proof.
+  intros checked weaken shape Γ Δ W f K K' C typed row image telescope_image annotation frame _
     source_motive target_motive _ transport.
-  rewrite (contraction_condition_at _ _ _ _ row) in transport.
-  rewrite (contraction_condition_at _ _ _ _ image), sub_morphism_tel, telescope_image.
+  assert (shape' : motive_tel (sub_motive f M) = eMor (sub_sg f P) (sub_args f s)).
+  { now rewrite RenamingSyntax.motive_tel_substitution, shape. }
+  rewrite (morphism_motive_condition _ _ _ _ _ _ shape row) in transport.
+  rewrite (morphism_motive_condition _ _ _ _ _ _ shape' image).
+  destruct transport as (valid & _ & IH).
+  pose proof (contraction_telescope_length _ _ _ row) as width.
+  assert (order : sg_mor P + sg_size P = tel_size (motive_tel M)).
+  { rewrite shape. cbn [tel_size]. apply Nat.add_comm. }
   rewrite telescope_image in target_motive.
-  destruct transport as (fs & naturality & original & IH).
-  destruct (family_premises_supported_or_missing (telescope K ++ Γ) fs
-    (framed_support (length (telescope K)) W)) as [supported|missing].
-  - assert (width : length (telescope K) = tel_size (eMor P s)).
-    { exact (contraction_telescope_length _ _ _ row). }
-    assert (order : sg_mor P + sg_size P = tel_size (eMor P s)).
-    { cbn [tel_size]. apply Nat.add_comm. }
-    destruct covariance_and_star_terms_ambient as [covariance star_terms].
-    pose proof (natural_ambient_substitution star_terms covariance f P C fs naturality) as natural_image.
-    rewrite order, <- width in natural_image.
-    rewrite <- width.
-    eapply derive; [apply r_natural; exact natural_image|].
-    eapply supported_local_premises.
-    + apply supported_substitution_prefix; [exact checked|exact weaken|exact typed|exact frame| |].
-      * exact (type_context Σ _ _ source_motive).
-      * exact (type_context Σ _ _ target_motive).
-    + apply families_ok_local.
-    + exact (Logic.proj2 (supported_family_premises_ordinary Σ (telescope K ++ Γ) fs) IH).
-    + exact supported.
-    + apply families_ok_substitution. now apply (natural_fibration_widths P C).
-  - destruct (existence Γ Δ W f P s K C fs typed row input frame names
-      source_motive target_motive naturality original missing)
-      as (fs' & natural_image & families).
-    eapply derive; [apply r_natural; exact natural_image|exact families].
+  destruct covariance_and_star_terms_ambient as [covariance star_terms].
+  pose proof (displayed_natural_ambient_substitution star_terms covariance f P C (motive_data M) valid)
+    as natural_image.
+  rewrite order, <- width in natural_image.
+  rewrite telescope_image, motive_data_substitution, <- width.
+  eapply derive; [apply r_natural; exact natural_image|].
+  eapply supported_local_premises.
+  - apply supported_substitution_prefix; [exact checked|exact weaken|exact typed|exact frame| |].
+    + exact (type_context Σ _ _ source_motive).
+    + exact (type_context Σ _ _ target_motive).
+  - apply natural_data_ok_local.
+  - exact (Logic.proj2 (supported_natural_data_premises_ordinary Σ (telescope K ++ Γ) (motive_data M)) IH).
+  - intros J member. exact (displayed_premise_support Γ (telescope K) M P C W J width valid annotation member).
+  - exact (natural_data_ok_substitution _ _ _ P C _ valid).
 Qed.
 
 (* [j_natural] is handled by the morphism row with its computed frame.
    The exported consequences below concern types and terms. *)
 Local Theorem derivable_supported_substitution_aligned Σ :
-  definitions_ok Σ -> supported_naturality_with_missing_names Σ ->
+  definitions_ok Σ ->
   forall J, derivable Σ J ->
   supported_substitution_preserves_at Σ J /\ supported_context_suffix_at Σ J.
 Proof.
-  intros checked naturality.
+  intros checked.
   assert (weaken : typed_term_weakening Σ).
   { intros Δ F t A. exact (weaken_typed_term_aligned Σ Δ F t A checked). }
   apply derivable_supported_substitution_from_signature_rows; [exact checked|exact weaken|].
   intros Γ t A ps signature_row row premises IH suffixes.
   destruct t as [i|T B s|h s|E C p s|E C p|b g B x y t s s' l r|P i|P s i
                 |Xs Ys B bs p q r i|left B C Ws t i]; try contradiction.
-  - destruct E as [left g B q|P args|P args|Xs Ys B bs x y z|left B Z Ws t]; try contradiction.
+  - destruct E as [E|P args sources d F G].
+    2: {
+      eapply supported_con_at; [exact checked|exact weaken| | |exact row|exact premises|exact IH|exact suffixes].
+      - apply supported_morphism_contraction_input; assumption.
+      - eapply supported_morphism_naturality_guard; [exact checked|exact weaken|reflexivity].
+    }
+    destruct E as [left g B q|P args|P args|Xs Ys B bs x y z|left B Z Ws t]; try contradiction.
     + eapply supported_con_at; [exact checked|exact weaken| | |exact row|exact premises|exact IH|exact suffixes].
       * now apply supported_lift_contraction_input.
       * apply supported_nonmorphism_contraction_guard. discriminate.
     + eapply supported_con_at; [exact checked|exact weaken| | |exact row|exact premises|exact IH|exact suffixes].
       * now apply supported_morphism_contraction_input.
-      * now apply supported_morphism_naturality_guard.
-  - destruct E as [left g B q|P args|P args|Xs Ys B bs x y z|left B Z Ws t]; try contradiction.
+      * eapply supported_morphism_naturality_guard; [exact checked|exact weaken|reflexivity].
+  - destruct E as [E|P args sources d F G].
+    2: {
+      eapply supported_conb_at; [exact checked|exact weaken| | |exact row|exact premises|exact IH|exact suffixes].
+      - apply supported_morphism_contraction_input; assumption.
+      - eapply supported_morphism_naturality_guard; [exact checked|exact weaken|reflexivity].
+    }
+    destruct E as [left g B q|P args|P args|Xs Ys B bs x y z|left B Z Ws t]; try contradiction.
     + eapply supported_conb_at; [exact checked|exact weaken| | |exact row|exact premises|exact IH|exact suffixes].
       * now apply supported_lift_contraction_input.
       * apply supported_nonmorphism_contraction_guard. discriminate.
     + eapply supported_conb_at; [exact checked|exact weaken| | |exact row|exact premises|exact IH|exact suffixes].
       * now apply supported_morphism_contraction_input.
-      * now apply supported_morphism_naturality_guard.
+      * eapply supported_morphism_naturality_guard; [exact checked|exact weaken|reflexivity].
   - exact (supported_generator_aligned Σ Γ P i A ps checked weaken row premises IH suffixes).
   - exact (supported_lift_aligned Σ Γ P s i A ps checked weaken row premises IH suffixes).
 Qed.
 
 Theorem supported_type_and_term_substitution Σ :
-  definitions_ok Σ -> supported_naturality_with_missing_names Σ ->
+  definitions_ok Σ ->
   (forall Γ A, derivable Σ (j_ty Γ A) ->
     supported_substitution_preserves_at Σ (j_ty Γ A)) /\
   (forall Γ t A, derivable Σ (j_tm Γ t A) ->
     supported_substitution_preserves_at Σ (j_tm Γ t A)).
 Proof.
-  intros checked naturality. split.
+  intros checked. split.
   - intros Γ A typed. exact (Logic.proj1
-      (derivable_supported_substitution_aligned Σ checked naturality _ typed)).
+      (derivable_supported_substitution_aligned Σ checked _ typed)).
   - intros Γ t A typed. exact (Logic.proj1
-      (derivable_supported_substitution_aligned Σ checked naturality _ typed)).
+      (derivable_supported_substitution_aligned Σ checked _ typed)).
 Qed.

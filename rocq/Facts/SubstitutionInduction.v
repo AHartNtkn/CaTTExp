@@ -3,7 +3,7 @@
 From Stdlib Require Import Lia List PeanoNat.
 From CaTTExp.Kernel Require Import Renaming Rules.
 From CaTTExp.Facts Require Import ConeSubstitution NamedTermSubstitution
-  RenamingInduction RenamingSyntax SignatureContextSubstitution SourceSubstitution
+  PlacesAmbientNaturality RenamingInduction RenamingSyntax SignatureContextSubstitution SourceSubstitution
   StructureSourceSubstitution Substitution SubstitutionJudgment TypedRenaming.
 Import ListNotations.
 
@@ -123,12 +123,13 @@ Definition substitution_preserves_at Σ J : Prop :=
   | j_sub Ω s T => substitute_under Σ Ω
       (fun target f => derivable Σ (j_sub target (sub_args f s) T))
   | j_side s => derivable Σ (j_side s)
-  | j_natural Ω P C =>
+  | j_natural Ω P C D =>
       forall Γ Δ E F f, Ω = E ++ F ++ Γ ->
         length E = sg_mor P + sg_size P -> typed_substitution_action Σ Γ Δ f ->
         derivable Σ (j_natural (sub_ctx f (E ++ F) ++ Δ)
           (sub_sg (up_sub (length F) f) P)
-          (sub_ty (up_sub (length (E ++ F)) f) C))
+          (sub_ty (up_sub (length (E ++ F)) f) C)
+          (sub_natural_data (up_sub (length (E ++ F)) f) D))
   end.
 
 Lemma substitute_local_premises Σ Ω Γ Δ F f ps qs :
@@ -142,7 +143,7 @@ Proof.
     cbn [map] in same; try discriminate; [constructor|].
   injection same as head tail. constructor.
   - pose proof (Forall_inv images) as action.
-    destruct J as [G|G A|G t A|G s T|G s T|guard|G P C]; cbn in local, head; try contradiction.
+    destruct J as [G|G A|G t A|G s T|G s T|guard|G P C D]; cbn in local, head; try contradiction.
     + subst G. injection head as <-. exact (action Γ Δ F f shape typed).
     + subst G. injection head as <-. exact (action Γ Δ F f shape typed).
     + destruct guard; cbn in local, head; try contradiction.

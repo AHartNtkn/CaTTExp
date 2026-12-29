@@ -13,7 +13,7 @@ Definition local_contraction_renaming Σ E : Prop :=
 
 Local Lemma rename_con_syntax ρ E C p s :
   ren ρ (con E C p s) =
-  con (sub_tel (fun i => var (ρ i)) E) (ren_ty (up_ren (tel_size E) ρ) C)
+  con (sub_motive (fun i => var (ρ i)) E) (ren_ty (up_ren (tel_size (motive_tel E)) ρ) C)
     (ren ρ p) (ren_args ρ s).
 Proof.
   rewrite !ren_tm_as_sub, ren_ty_as_sub, ren_args_as_sub_args.
@@ -22,7 +22,7 @@ Qed.
 
 Local Lemma rename_conb_syntax ρ E C p :
   ren ρ (conb E C p) =
-  conb (sub_tel (fun i => var (ρ i)) E) (ren_ty (up_ren (tel_size E) ρ) C) (ren ρ p).
+  conb (sub_motive (fun i => var (ρ i)) E) (ren_ty (up_ren (tel_size (motive_tel E)) ρ) C) (ren ρ p).
 Proof.
   rewrite !ren_tm_as_sub, ren_ty_as_sub.
   cbn [sub tr_tm]. f_equal. apply sub_ty_ext, up_sub_ren_as_sub.
@@ -32,9 +32,9 @@ Local Lemma rename_eqT ρ A x y :
   ren_ty ρ (eqT A x y) = eqT (ren_ty ρ A) (ren ρ x) (ren ρ y).
 Proof. now rewrite !ren_ty_as_sub, !ren_tm_as_sub, subst_eqT. Qed.
 
-Definition contraction_body Σ Ω K C p : Prop :=
+Definition contraction_body Σ Ω K M C p : Prop :=
   Forall (derivable Σ) (premises K ++
-    [j_ty (telescope K ++ Ω) C; condition K C; j_tm Ω p (C[^ point_ K])]).
+    [j_ty (telescope K ++ Ω) C; motive_condition Ω K M C; j_tm Ω p (C[^ point_ K])]).
 
 (* Read the condition from the computed row before transporting it to K. *)
 Local Lemma contraction_result_property (P : contraction -> Prop) result K :
@@ -47,7 +47,7 @@ Lemma contraction_condition_at Γ E K C :
   condition K C =
     match E with
     | ePt _ _ _ _ => j_side (s_cells C)
-    | eMor P _ => j_natural (telescope K ++ Γ) P C
+    | eMor P _ => j_natural (telescope K ++ Γ) P C no_families
     | _ => j_side (s_maps C)
     end.
 Proof.
@@ -63,17 +63,17 @@ Qed.
 
 Lemma assemble_contraction_body Σ Ω Γ Δ F ρ E K K' C p :
   Ω = F ++ Γ -> typed_renaming Σ Γ Δ ρ ->
-  contracts_to Ω E = Some K ->
+  contracts_to Ω (motive_tel E) = Some K ->
   let target := ren_prefix ρ F ++ Δ in
   let lifted := up_ren (length F) ρ in
-  let C' := ren_ty (up_ren (tel_size E) lifted) C in
+  let C' := ren_ty (up_ren (tel_size (motive_tel E)) lifted) C in
   telescope K' = ren_prefix lifted (telescope K) ->
   point_ K' = ren_args lifted (point_ K) ->
   Forall (derivable Σ) (premises K') ->
   renaming_preserves_at Σ (j_ty (telescope K ++ Ω) C) ->
-  derivable Σ (condition K' C') ->
+  derivable Σ (motive_condition target K' (sub_motive (fun i => var (lifted i)) E) C') ->
   renaming_preserves_at Σ (j_tm Ω p (C[^ point_ K])) ->
-  contraction_body Σ target K' C' (ren lifted p).
+  contraction_body Σ target K' (sub_motive (fun i => var (lifted i)) E) C' (ren lifted p).
 Proof.
   intros shape typed row target lifted C' telescope_image point_image core motive guard point.
   unfold contraction_body. apply Forall_app. split; [exact core|].
@@ -121,20 +121,20 @@ Qed.
 Definition contraction_row_renaming Σ E : Prop :=
   forall Ω Γ Δ F ρ K C p,
     Ω = F ++ Γ -> typed_renaming Σ Γ Δ ρ ->
-    contracts_to Ω E = Some K ->
-    contraction_body Σ Ω K C p ->
+    contracts_to Ω (motive_tel E) = Some K ->
+    contraction_body Σ Ω K E C p ->
     Forall (renaming_preserves_at Σ) (premises K) ->
     renaming_preserves_at Σ (j_ty (telescope K ++ Ω) C) ->
-    renaming_preserves_at Σ (condition K C) ->
+    renaming_preserves_at Σ (motive_condition Ω K E C) ->
     renaming_preserves_at Σ (j_tm Ω p (C[^ point_ K])) ->
     let target := ren_prefix ρ F ++ Δ in
     let lifted := up_ren (length F) ρ in
-    let C' := ren_ty (up_ren (tel_size E) lifted) C in
+    let C' := ren_ty (up_ren (tel_size (motive_tel E)) lifted) C in
     exists K',
-      contracts_to target (sub_tel (fun i => var (lifted i)) E) = Some K' /\
+      contracts_to target (sub_tel (fun i => var (lifted i)) (motive_tel E)) = Some K' /\
       telescope K' = ren_prefix lifted (telescope K) /\
       point_ K' = ren_args lifted (point_ K) /\
-      contraction_body Σ target K' C' (ren lifted p).
+      contraction_body Σ target K' (sub_motive (fun i => var (lifted i)) E) C' (ren lifted p).
 
 Local Lemma local_contraction_row_renaming Σ E :
   local_contraction_renaming Σ E -> contraction_row_renaming Σ E.
@@ -156,10 +156,10 @@ Lemma rename_con_with Σ Ω E C p s A ps :
 Proof.
   intros action table premises IH Γ Δ F ρ shape typed.
   cbn [rule_tm] in table.
-  destruct (contracts_to Ω E) as [K|] eqn:contracted; [|discriminate].
+  destruct (contracts_to Ω (motive_tel E)) as [K|] eqn:contracted; [|discriminate].
   injection table as <- <-.
   apply Forall_app in premises as [prefix premises]. apply Forall_app in IH as [core IH].
-  assert (body : contraction_body Σ Ω K C p).
+  assert (body : contraction_body Σ Ω K E C p).
   { unfold contraction_body. apply Forall_app. split; [exact prefix|].
     constructor; [exact (Forall_inv premises)|].
     constructor; [exact (Forall_inv (Forall_inv_tail premises))|].
@@ -168,13 +168,13 @@ Proof.
     core (Forall_inv IH) (Forall_inv (Forall_inv_tail IH))
     (Forall_inv (Forall_inv_tail (Forall_inv_tail IH))))
     as (K' & image & telescope_image & _ & common).
-  assert (width : length s = tel_size E).
+  assert (width : length s = tel_size (motive_tel E)).
   { rewrite <- (contraction_telescope_length _ _ _ contracted).
     apply (arguments_length Σ Ω s). exact (Forall_inv (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail premises)))). }
   rewrite rename_con_syntax, ren_ty_args, width.
   unfold contraction_body in common. apply Forall_app in common as [renamed tail].
   eapply derive.
-  - apply r_tm. cbn [rule_tm]. now rewrite image.
+  - apply r_tm. cbn [rule_tm]. now rewrite motive_tel_substitution, image.
   - apply Forall_app. split; [exact renamed|].
     constructor; [exact (Forall_inv tail) |].
     constructor; [exact (Forall_inv (Forall_inv_tail tail)) |].
@@ -190,7 +190,7 @@ Lemma rename_conb_with Σ Ω E C p A ps :
 Proof.
   intros action table premises IH Γ Δ F ρ shape typed.
   cbn [rule_tm] in table.
-  destruct (contracts_to Ω E) as [K|] eqn:contracted; [|discriminate].
+  destruct (contracts_to Ω (motive_tel E)) as [K|] eqn:contracted; [|discriminate].
   injection table as <- <-.
   apply Forall_app in IH as [core IH].
   destruct (action Ω Γ Δ F ρ K C p shape typed contracted premises
@@ -199,7 +199,7 @@ Proof.
     as (K' & image & _ & point_image & common).
   rewrite rename_conb_syntax, rename_eqT, ren_ty_args, (contraction_point_length _ _ _ contracted).
   rewrite rename_con_syntax, <- point_image.
-  eapply derive; [apply r_tm; cbn [rule_tm]; now rewrite image | exact common].
+  eapply derive; [apply r_tm; cbn [rule_tm]; now rewrite motive_tel_substitution, image | exact common].
 Qed.
 
 Lemma rename_local_con_at Σ Ω E C p s A ps :

@@ -8,6 +8,10 @@ Lemma ren_tm_as_sub ρ t : ren ρ t = sub (fun i => var (ρ i)) t.
 Proof. exact (f_equal (fun A => match A with maps _ Z => Z | _ => t end)
   (ren_ty_as_sub ρ (maps [] t))). Qed.
 
+Lemma motive_tel_substitution f M :
+  motive_tel (sub_motive f M) = sub_tel f (motive_tel M).
+Proof. apply motive_tel_tr. Qed.
+
 Lemma ren_ty_ren f g h : (forall i, g (f i) = h i) ->
   forall A, ren_ty g (ren_ty f A) = ren_ty h A.
 Proof.

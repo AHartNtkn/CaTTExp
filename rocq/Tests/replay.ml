@@ -50,6 +50,13 @@ let list = List.map tm and pairs = List.map (fun (x, y) -> (tm x, tm y))
 let rec tel = function
   | EPt (b, g, a, u) -> EPt (b, g, ty a, tm u) | ELift (p, s) -> ELift (sg p, list s) | EMor (p, s) -> EMor (sg p, list s)
   | EArr (x, y, a, b, p, q, r) -> EArr (list x, list y, tm a, pairs b, tm p, tm q, tm r) | ERes (b, a, c, w, t) -> ERes (b, tm a, tm c, list w, tm t)
+and motive = function
+  | Ordinary_motive e -> Ordinary_motive (tel e)
+  | Family_motive (p, s, sources, d, f, g) ->
+      Family_motive (sg p, list s, list sources, d, motive_value f, motive_value g)
+and motive_value = function
+  | Motive_direct w -> Motive_direct (value w)
+  | Motive_after (w, f) -> Motive_after (value w, tm f)
 and sg (Sg (d, es)) = Sg (d, List.map entry es)
 and entry = function
   | Proj t -> Proj (tm t) | Field (a, r) -> Field (ty a, r) | Over t -> Over (tm t)
@@ -64,7 +71,7 @@ let normal_tm = function
   | Var n -> Var n
   | Coh (d, a, s) -> let (d, a, p) = order (snd (shared (List.map ty d))) (ty a) in Coh (d, a, permute p (list s))
   | Op (h, s) -> Op (h, list s)
-  | Con (e, c, p, s) -> Con (tel e, ty c, tm p, list s) | Conb (e, c, p) -> Conb (tel e, ty c, tm p)
+  | Con (e, c, p, s) -> Con (motive e, ty c, tm p, list s) | Conb (e, c, p) -> Conb (motive e, ty c, tm p)
   | Inv (b, g, a, x, y, t, s, s', l, r) -> Inv (b, g, ty a, tm x, tm y, tm t, tm s, tm s', tm l, tm r)
   | Gen (p, i) -> Gen (sg p, i) | Lft (p, s, i) -> Lft (sg p, list s, i)
   | Arr (x, y, a, b, p, q, r, i) -> Arr (list x, list y, tm a, pairs b, tm p, tm q, tm r, i)
@@ -96,13 +103,16 @@ let read file : item list =
   let put_tm t = add (T (snd (shared t))) and put_ty a = add (Y (snd (shared a))) in
   let rec split n l = if n = 0 then ([], l) else match l with x :: l -> let (a, b) = split (n - 1) l in (x :: a, b) | [] -> failwith "too short" in
   let pair s = match String.split_on_char '/' s with [a; b] -> (a, b) | _ -> failwith "a pair is expected" in
+  let motive_endpoint s = match pair s with
+    | w, "-" -> Motive_direct (value w)
+    | w, f -> Motive_after (value w, tm f) in
   let inputs a = match a with Maps (xs, z) -> (xs, z) | _ -> failwith "a multimap is expected" in
   (* the arguments of (arrow): its telescope has the same ones *)
   let arrow t g p q r = let h = view (ty t) in let (xs, a) = match h.base_of with Some b -> b | None -> failwith "(arrow) at an object" in
     let (l, rest) = split (int g) xs in (l, List.tl rest, a, List.map (fun ((_, s), t) -> (s, t)) h.faces, tm p, tm q, tm r) in
   let residual lf t = let (xs, c) = inputs (ty t) in
     if lf = "l" then (true, List.hd xs, c, List.tl xs) else let (w, a) = split (List.length xs - 1) xs in (false, List.hd a, c, w) in
-  let con e c p s = put_tm (Con (e, ty c, tm p, tms s)) and conb e c p = put_tm (Conb (e, ty c, tm p)) in
+  let con e c p s = put_tm (Con (Ordinary_motive e, ty c, tm p, tms s)) and conb e c p = put_tm (Conb (Ordinary_motive e, ty c, tm p)) in
   let items = ref [] in
   let line s = match String.split_on_char ' ' s with
     | ["file"] -> ()
@@ -116,6 +126,13 @@ let read file : item list =
         con (if k = "n" then EMor (sg p, tms s) else ELift (sg p, tms s)) c (List.hd l) (List.tl l)
     | ("N" | "U" as k) :: p :: c :: n :: l -> let (s, l) = split (int n) l in
         conb (if k = "N" then EMor (sg p, tms s) else ELift (sg p, tms s)) c (List.hd l)
+    | ("nv" | "Nv" as k) :: p :: c :: source :: left :: right :: n :: l ->
+        let (s, l) = split (int n) l in
+        let motive = Family_motive (sg p, tms s, [tm source], None, motive_endpoint left, motive_endpoint right) in
+        (match k, l with
+         | "nv", pt :: args -> put_tm (Con (motive, ty c, tm pt, tms args))
+         | "Nv", [pt] -> put_tm (Conb (motive, ty c, tm pt))
+         | _ -> failwith "incorrect family contraction arguments")
     | ["a"; i; t; g; p; q; r] -> let (xs, ys, a, bs, p, q, r) = arrow t g p q r in put_tm (Arr (xs, ys, a, bs, p, q, r, int i))
     | ("q" | "Q" as k) :: t :: g :: p :: q :: r :: c :: x :: l -> let (xs, ys, a, bs, p, q, r) = arrow t g p q r in
         let e = EArr (xs, ys, a, bs, p, q, r) in if k = "q" then con e c x l else conb e c x

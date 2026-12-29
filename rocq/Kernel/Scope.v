@@ -25,8 +25,8 @@ with scoped_tm (n : nat) (t : tm) {struct t} : Prop := match t with
   | var i => i < n
   | coh D A s => scoped_bindings (@length ty) scoped_ty 0 D /\ scoped_ty (length D) A /\ scoped_all (scoped_tm n) s
   | op _ s => scoped_all (scoped_tm n) s
-  | con E C p e => scoped_tel n E /\ scoped_ty (tel_size E + n) C /\ scoped_tm n p /\ scoped_all (scoped_tm n) e
-  | conb E C p => scoped_tel n E /\ scoped_ty (tel_size E + n) C /\ scoped_tm n p
+  | con M C p e => scoped_motive n M /\ scoped_ty (tel_size (motive_tel M) + n) C /\ scoped_tm n p /\ scoped_all (scoped_tm n) e
+  | conb M C p => scoped_motive n M /\ scoped_ty (tel_size (motive_tel M) + n) C /\ scoped_tm n p
   | inv _ _ A x y t s s' l r => scoped_ty n A /\ scoped_tm n x /\ scoped_tm n y /\ scoped_tm n t /\
       scoped_tm n s /\ scoped_tm n s' /\ scoped_tm n l /\ scoped_tm n r
   | gen P _ => scoped_sg n P
@@ -63,6 +63,17 @@ with scoped_value (n : nat) (w : value) {struct w} : Prop := match w with
 with scoped_fam (n : nat) (F : family) {struct F} : Prop := match F with
   | Fam _ _ G => scoped_all (scoped_tm n) G
   | Val w => scoped_value n w
+  end
+with scoped_motive (n : nat) (M : contraction_motive) {struct M} : Prop := match M with
+  | ordinary_motive E => scoped_tel n E
+  | family_motive P sigma sources _ F G =>
+      let under := tel_size (eMor P sigma) + n in
+      scoped_sg n P /\ scoped_all (scoped_tm n) sigma /\ scoped_all (scoped_tm under) sources /\
+      scoped_motive_value under F /\ scoped_motive_value under G
+  end
+with scoped_motive_value (n : nat) (w : motive_value) {struct w} : Prop := match w with
+  | motive_direct w => scoped_value n w
+  | motive_after w f => scoped_value n w /\ scoped_tm n f
   end.
 
 Definition scoped_ctx := scoped_bindings (@length ty) scoped_ty.

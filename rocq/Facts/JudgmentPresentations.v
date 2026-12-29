@@ -65,26 +65,26 @@ Proof. intros computed. now rewrite Forall_app, (computed_telescope_contracts_if
 
 Lemma con_uses_telescope_contraction Σ Γ E C p args A ps :
   rule_tm Σ Γ (con E C p args) = Some (ps, A) ->
-  exists K, contracts_to Γ E = Some K /\
+  exists K, contracts_to Γ (motive_tel E) = Some K /\
     (Forall (derivable Σ) ps <->
-      telescope_contracts Σ Γ E (telescope K) (point_ K) /\
-      Forall (derivable Σ) [j_ty (telescope K ++ Γ) C; condition K C;
+      telescope_contracts Σ Γ (motive_tel E) (telescope K) (point_ K) /\
+      Forall (derivable Σ) [j_ty (telescope K ++ Γ) C; motive_condition Γ K E C;
         j_tm Γ p (C[^ point_ K]); j_args Γ args (telescope K)]).
 Proof.
-  cbn [rule_tm]. destruct (contracts_to Γ E) as [K|] eqn:computed; [|discriminate].
+  cbn [rule_tm]. destruct (contracts_to Γ (motive_tel E)) as [K|] eqn:computed; [|discriminate].
   intros row. injection row as <- _. exists K. split; [reflexivity|].
   now apply contraction_premises_iff.
 Qed.
 
 Lemma conb_uses_telescope_contraction Σ Γ E C p A ps :
   rule_tm Σ Γ (conb E C p) = Some (ps, A) ->
-  exists K, contracts_to Γ E = Some K /\
+  exists K, contracts_to Γ (motive_tel E) = Some K /\
     (Forall (derivable Σ) ps <->
-      telescope_contracts Σ Γ E (telescope K) (point_ K) /\
-      Forall (derivable Σ) [j_ty (telescope K ++ Γ) C; condition K C;
+      telescope_contracts Σ Γ (motive_tel E) (telescope K) (point_ K) /\
+      Forall (derivable Σ) [j_ty (telescope K ++ Γ) C; motive_condition Γ K E C;
         j_tm Γ p (C[^ point_ K])]).
 Proof.
-  cbn [rule_tm]. destruct (contracts_to Γ E) as [K|] eqn:computed; [|discriminate].
+  cbn [rule_tm]. destruct (contracts_to Γ (motive_tel E)) as [K|] eqn:computed; [|discriminate].
   intros row. injection row as <- _. exists K. split; [reflexivity|].
   now apply contraction_premises_iff.
 Qed.

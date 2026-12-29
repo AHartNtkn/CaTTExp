@@ -168,10 +168,10 @@ Record remaining_substitution_steps Σ : Prop := {
   substitute_contraction_beta_step : forall Ω E C p, term_substitution_step Σ Ω (conb E C p);
   substitute_generator_step : forall Ω P i, term_substitution_step Σ Ω (gen P i);
   substitute_lift_step : forall Ω P s i, term_substitution_step Σ Ω (lft P s i);
-  substitute_natural_step : forall Ω P C fs, natural P C fs ->
-    Forall (derivable Σ) (families_ok Ω fs) ->
-    Forall (substitution_preserves_at Σ) (families_ok Ω fs) ->
-    substitution_preserves_at Σ (j_natural Ω P C)
+  substitute_natural_step : forall Ω P C D, displayed_natural P C D ->
+    Forall (derivable Σ) (natural_data_ok Ω D) ->
+    Forall (substitution_preserves_at Σ) (natural_data_ok Ω D) ->
+    substitution_preserves_at Σ (j_natural Ω P C D)
 }.
 
 Theorem derivable_substitution_induction_with Σ :
@@ -180,7 +180,7 @@ Theorem derivable_substitution_induction_with Σ :
 Proof.
   intros weaken checked remaining. apply derivable_induction.
   intros J ps row premises IH.
-  destruct row as [|Ω A|Ω|Ω Xs Z|Ω k g A t u|Ω|Ω s T t A|Ω s T|Ω t A ps table|guard holds|Ω P C fs naturality].
+  destruct row as [|Ω A|Ω|Ω Xs Z|Ω k g A t u|Ω|Ω s T t A|Ω s T|Ω t A ps table|guard holds|Ω P C D naturality].
   - apply substitute_context_empty.
   - exact (substitute_context_extend Σ Ω A (Forall_inv IH)).
   - exact (substitute_star_at Σ Ω (Forall_inv IH)).
@@ -206,5 +206,5 @@ Proof.
     + exact (substitute_arrow_at Σ Ω Xs Ys B bs p q r i A ps table IH).
     + exact (substitute_residual_at Σ Ω left B C Ws t i A ps table IH).
   - eapply derive; [apply r_side, holds|constructor].
-  - exact (substitute_natural_step Σ remaining Ω P C fs naturality premises IH).
+  - exact (substitute_natural_step Σ remaining Ω P C D naturality premises IH).
 Qed.

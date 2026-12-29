@@ -10,9 +10,11 @@ Scheme syntax_ty_ind := Induction for ty Sort Prop
   with syntax_sg_ind := Induction for sg Sort Prop
   with syntax_entry_ind := Induction for entry Sort Prop
   with syntax_value_ind := Induction for value Sort Prop
-  with syntax_family_ind := Induction for family Sort Prop.
+  with syntax_family_ind := Induction for family Sort Prop
+  with syntax_motive_ind := Induction for contraction_motive Sort Prop
+  with syntax_motive_value_ind := Induction for motive_value Sort Prop.
 Combined Scheme syntax_ind from syntax_ty_ind, syntax_tm_ind, syntax_tel_ind, syntax_sg_ind,
-  syntax_entry_ind, syntax_value_ind, syntax_family_ind.
+  syntax_entry_ind, syntax_value_ind, syntax_family_ind, syntax_motive_ind, syntax_motive_value_ind.
 
 Local Lemma map_all {A B} (P : A -> Prop) (f g : A -> B) xs :
   (forall x, P x -> f x = g x) -> list_all A P xs -> map f xs = map g xs.
@@ -20,6 +22,20 @@ Proof.
   intros pointwise all. induction all; cbn [map]; [reflexivity|].
   f_equal; auto.
 Qed.
+
+(* Split constructor applications without comparing entire traversals for convertibility. *)
+Local Ltac equal_fields :=
+  lazymatch goal with
+  | |- ?lhs = ?rhs =>
+      first [constr_eq lhs rhs; reflexivity |
+        lazymatch lhs with
+        | ?f ?x => lazymatch rhs with
+          | ?g ?y =>
+              simple apply (@f_equal2 _ _ _ (fun h z => h z) f g x y);
+              [equal_fields | try (constr_eq x y; reflexivity)]
+          end
+        end]
+  end.
 
 (* Traversing a signature or telescope preserves the number of variables it binds. *)
 Section Sizes.
@@ -56,6 +72,17 @@ Proof.
       total entry_size es + total mor_size es).
     now rewrite (total_tr f es entry_size entry_size_tr), (total_tr f es mor_size mor_size_tr).
 Qed.
+
+Lemma motive_tel_tr f M :
+  motive_tel (tr_motive V at_var up f M) = tr_tel V at_var up f (motive_tel M).
+Proof. destruct M; reflexivity. Qed.
+
+Lemma motive_size_tr f M : tel_size (motive_tel (tr_motive V at_var up f M)) = tel_size (motive_tel M).
+Proof. rewrite motive_tel_tr. apply tel_size_tr. Qed.
+
+Lemma mor_telescope_size_tr f P :
+  sg_size (tr_sg V at_var up f P) + sg_mor (tr_sg V at_var up f P) = sg_size P + sg_mor P.
+Proof. exact (tel_size_tr f (eMor P [])). Qed.
 End Sizes.
 
 (* Two traversals agree with a third whenever their actions agree on variables and
@@ -82,6 +109,10 @@ Local Definition comp_value w := forall f g h, compatible f g h ->
   tr_value V b up_b g (tr_value U a up_a f w) = tr_value W c up_c h w.
 Local Definition comp_fam F := forall f g h, compatible f g h ->
   tr_fam V b up_b g (tr_fam U a up_a f F) = tr_fam W c up_c h F.
+Local Definition comp_motive M := forall f g h, compatible f g h ->
+  tr_motive V b up_b g (tr_motive U a up_a f M) = tr_motive W c up_c h M.
+Local Definition comp_motive_value w := forall f g h, compatible f g h ->
+  tr_motive_value V b up_b g (tr_motive_value U a up_a f w) = tr_motive_value W c up_c h w.
 
 Lemma traverse_comp :
   (forall A, comp_ty A) /\
@@ -90,13 +121,21 @@ Lemma traverse_comp :
   (forall P, comp_sg P) /\
   (forall e, comp_entry e) /\
   (forall w, comp_value w) /\
-  (forall F, comp_fam F).
+  (forall F, comp_fam F) /\
+  (forall M, comp_motive M) /\
+  (forall w, comp_motive_value w).
 
 Proof.
-  apply syntax_ind; unfold comp_ty, comp_tm, comp_tel, comp_sg, comp_entry, comp_value, comp_fam; intros.
-  all: simpl; try rewrite tel_size_tr; f_equal;
-    try solve [eapply variable; eassumption | eauto using binder].
-  all: try solve [rewrite map_map; eapply map_all; [|eassumption]; intros x ih; apply ih; assumption].
+  apply syntax_ind; unfold comp_ty, comp_tm, comp_tel, comp_sg, comp_entry, comp_value, comp_fam,
+    comp_motive, comp_motive_value; intros.
+  all: simpl.
+  all: try lazymatch goal with
+    | |- context [tel_size (motive_tel (tr_motive U a up_a ?env ?M))] => rewrite (motive_size_tr a up_a env M)
+    | |- context [sg_size (tr_sg U a up_a ?env ?P) + sg_mor (tr_sg U a up_a ?env ?P)] =>
+        rewrite (mor_telescope_size_tr a up_a env P)
+    end.
+  all: first [solve [eapply variable; eassumption] | equal_fields]; try solve [eauto using binder].
+  all: try solve [rewrite map_map; eapply map_all; [|eassumption]; intros x ih; apply ih; eauto using binder].
   all: try solve [match goal with all_pairs : list_all (tm * tm) _ _ |- _ =>
     rewrite map_map;
     induction all_pairs as [|xy both xs tail ih]; [reflexivity|];
@@ -138,6 +177,8 @@ Local Definition id_sg P := forall f, identity f -> sub_sg f P = P.
 Local Definition id_entry e := forall f, identity f -> sub_entry f e = e.
 Local Definition id_value w := forall f, identity f -> sub_value f w = w.
 Local Definition id_fam F := forall f, identity f -> sub_fam f F = F.
+Local Definition id_motive M := forall f, identity f -> sub_motive f M = M.
+Local Definition id_motive_value w := forall f, identity f -> sub_motive_value f w = w.
 
 Lemma traverse_identity :
   (forall A, id_ty A) /\
@@ -146,15 +187,18 @@ Lemma traverse_identity :
   (forall P, id_sg P) /\
   (forall e, id_entry e) /\
   (forall w, id_value w) /\
-  (forall F, id_fam F).
+  (forall F, id_fam F) /\
+  (forall M, id_motive M) /\
+  (forall w, id_motive_value w).
 
 Proof.
-  apply syntax_ind; unfold id_ty, id_tm, id_tel, id_sg, id_entry, id_value, id_fam; intros.
-  all: unfold sub_ty, sub, sub_tel, sub_sg, sub_entry, sub_value, sub_fam; simpl;
-    try solve [apply H]; f_equal; try solve [eauto using up_sub_identity].
+  apply syntax_ind; unfold id_ty, id_tm, id_tel, id_sg, id_entry, id_value, id_fam, id_motive,
+    id_motive_value; intros.
+  all: unfold sub_ty, sub, sub_tel, sub_sg, sub_entry, sub_value, sub_fam, sub_motive, sub_motive_value; simpl;
+    first [solve [apply H] | equal_fields]; try solve [eauto using up_sub_identity].
   all: try solve [match goal with all_terms : list_all tm _ _ |- _ =>
     induction all_terms as [|x ix xs tail ih]; cbn [map]; [reflexivity|];
-    f_equal; [apply ix; assumption | exact ih]
+    f_equal; [apply ix; eauto using up_sub_identity | exact ih]
   end].
   all: try solve [match goal with all_pairs : list_all (tm * tm) _ _ |- _ =>
     induction all_pairs as [|xy both xs tail ih]; [reflexivity|];

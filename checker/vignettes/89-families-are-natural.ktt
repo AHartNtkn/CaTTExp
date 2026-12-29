@@ -71,3 +71,7 @@ fail "to X" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G
 fail "X to X" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y)  : _ := Nat{ D | Y, G | [Z H ; k kE => Z -> Z] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | id(Y) }
 check "== above" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, x) == Pb(G.p, y)) : _ := Nat{ D | Y, G | [Z H ; k kE => e == e] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | refl(e) }
 fail "directed above" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, x) == Pb(G.p, y)) (a : e -> e) : _ := Nat{ D | Y, G | [Z H ; k kE => e -> e] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | a }
+
+-- The replay export carries both values at (nat-β), including after maps.
+check "paired direct beta" (S Y : *) (G : Fib(Y)) (x y : S -> Y) (e : Pb(G.p, comp(x, id(Y))) == Pb(G.p, comp(y, id(Y)))) : _ := NatB{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) == Pb(H.p, comp(y, k))] | e }
+check "paired after maps beta" (S T U Y : *) (G : Fib(Y)) (x : S -> Y) (y : T -> Y) (s : U -> S) (t : U -> T) (e : Pb(ups(Pb(G.p, comp(x, id(Y))); s), s) == Pb(ups(Pb(G.p, comp(y, id(Y))); s), t)) : _ := NatB{ D | Y, G | [Z H ; k kE => Pb(ups(Pb(H.p, comp(x, k)); s), s) == Pb(ups(Pb(H.p, comp(y, k)); s), t)] | e }

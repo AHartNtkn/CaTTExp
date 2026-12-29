@@ -457,6 +457,12 @@ Proof.
     + apply context. cbn [length] in within. lia.
 Qed.
 
+Definition natural_premise_support J :=
+  match J with
+  | j_tm Ω t A => typed_term_support Ω t A
+  | _ => True
+  end.
+
 Definition derivation_support J :=
   match J with
   | j_ctx Γ => typed_context_support Γ
@@ -464,7 +470,9 @@ Definition derivation_support J :=
   | j_tm Γ t A => typed_term_support Γ t A
   | j_args Γ s Δ => typed_argument_support Γ s Δ
   | j_sub Γ s Δ => typed_argument_support Γ s Δ
-  | j_side _ | j_natural _ _ _ => True
+  | j_side _ => True
+  | j_natural Γ P C D =>
+      displayed_natural P C D /\ Forall natural_premise_support (natural_data_ok Γ D)
   end.
 
 Lemma ambient_type_name_membership n k A x :

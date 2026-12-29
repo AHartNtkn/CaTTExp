@@ -1,8 +1,5 @@
 # Items of checker/vignettes where kcheck and the table of rocq/Kernel/ are known to differ: the name of the item, then the reason.
-# checker/cross-check.sh fails if one of them agrees, so that the line is removed. The ledger rows are S160, S165 and S167 in notes/open-issues.md.
-89-families-are-natural.ktt:61 S165: C is a type of maps out of a total object that varies (w → w′, dropped from the sheet)
-89-families-are-natural.ktt:62 S165: C is a type of maps out of a total object that varies (w → w′, dropped from the sheet)
-89-families-are-natural.ktt:67 S165: S ×_X E is covariant, but the table refuses E as the target of an entry of a nested last signature
+# checker/cross-check.sh fails if a listed item agrees, so the line can be removed. See S167 in notes/open-issues.md.
 99-two-bases.ktt:12 S167: a carrier over Core(Z) and ⋆ is refused at (form)
 99-two-bases.ktt:13 S167: a carrier over Core(Z) and ⋆ is refused at (form)
 99-two-bases.ktt:15 S167: a carrier over Core(Z) and ⋆ is refused at (form)

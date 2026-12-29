@@ -15,7 +15,6 @@
 
 use crate::check::Checker;
 use crate::syntax::*;
-use std::collections::HashMap;
 
 type R<T> = Result<T, String>;
 
@@ -105,7 +104,7 @@ impl Checker {
                     // whiskerings at lst(W⃗) and the forward chain's are
                     // apl at W⃗; the bridge between them is open
                     let list_apex = matches!(self.st.tmd(w), Tm::MM(Mm::Lst, _));
-                    if crate::elab::kenv("KLAMC_W2").is_ok() && !list_apex {
+                    if !list_apex {
                         let cx = crate::acbca::W2Ctx { b, sgt: sgt.clone(), l2, um, ws: ws.clone(), tl: tl.clone(), tb, g: j };
                         let bfw = self.abc_bf_w2(&cx, c, c2, m, &e, eps).map_err(|x| format!("[B_f (W2) {}] {}", j, x))?;
                         e.push(None);
@@ -373,109 +372,19 @@ impl Checker {
         self.coh_at(h, args)
     }
 
-    /// betaC at an arrow entry j: the construction of `acbca.rs` at a generic
-    /// cone (fresh θ, carrier, cones and cells, so that no two of its atoms
-    /// coincide), then substituted
-    pub(crate) fn abc_bca_generic(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
-        if std::env::var("KBCA_GEN").is_err() {
-            self.slots.clear();
-            let r = self.abc_fwd(b, w, c, c2, m, j);
-            let e = self.slots.remove("BCA_ARROW");
-            self.slots.clear();
-            let pr = r?;
-            return e.ok_or_else(|| format!("betaC at an arrow entry: the construction did not close ({})", pr.chars().take(300).collect::<String>()));
-        }
-        let Brep::Sig(true, es, ..) = self.st.breps.get(b).clone() else { return Err("betaC: not a cone".into()) };
-        let star = self.st.star;
-        let names: Vec<String> = self.st.brep_names.get(&b).cloned().unwrap_or_default();
-        if names.len() != es.len() { return Err("betaC: the cone's names".into()); }
-        let mut des = vec![];
-        let mut th = vec![];
-        for e in &es[1..] {
-            match self.st.tyd(e.ty).clone() {
-                Ty::Arr(s0, x, a) if s0 == star && matches!(self.st.tmd(x), Tm::BVar(0, 0)) => { des.push(Entry { ty: star, marks: Marks::default() }); th.push(a); }
-                Ty::Arr(_, ay, r) => {
-                    let Tm::BVar(0, yi) = *self.st.tmd(ay) else { return Err("betaC: an arrow entry's target".into()) };
-                    let Tm::Coh(_, ra) = self.st.tmd(r).clone() else { return Err("betaC: an arrow entry's composite".into()) };
-                    let (ax, t) = (ra[ra.len() - 3], ra[ra.len() - 1]);
-                    let Tm::BVar(0, xi) = *self.st.tmd(ax) else { return Err("betaC: an arrow entry's source".into()) };
-                    let (lx, ly) = (self.st.tm(Tm::Lvl(xi - 1)), self.st.tm(Tm::Lvl(yi - 1)));
-                    des.push(Entry { ty: self.st.arr(star, lx, ly), marks: Marks::default() });
-                    th.push(t);
-                }
-                _ => return Err("betaC: an entry of the cone".into()),
-            }
-        }
-        let mut sub: HashMap<VarId, TmId> = HashMap::new();
-        // created in the order of a pasting context: W, the θ's, then entry by entry
-        let wv = self.st.fresh_var("W", star, Marks::default());
-        sub.insert(wv, w);
-        let wg = self.st.var(wv);
-        let mut thg = vec![];
-        for (i, d) in des.iter().enumerate() {
-            let ty = if d.ty == star { star } else {
-                let Ty::Arr(_, x, y) = self.st.tyd(d.ty).clone() else { unreachable!() };
-                let (xi, yi) = (self.lvl_idx(x)? as usize, self.lvl_idx(y)? as usize);
-                self.st.arr(star, thg[xi], thg[yi])
-            };
-            let nmx = match std::env::var("KGN_NM") { Ok(m) => m.split(',').nth(i).unwrap_or("Θ").to_string(), Err(_) => format!("Θ{}", names[i + 1]) }; let v = self.st.fresh_var(&nmx, ty, Marks::default());
-            sub.insert(v, th[i]);
-            thg.push(self.st.var(v));
-        }
-        let bg = self.cone_brep_arrows(&des, &thg, &names[1..])?;
-        let Brep::Sig(true, eg, ..) = self.st.breps.get(bg).clone() else { return Err("betaC: generic cone".into()) };
-        let mut cg = [vec![], vec![]];
-        let mut env = [vec![wg], vec![wg]];
-        for (i, e) in eg[1..].iter().enumerate() {
-            for (k, cc) in [c, c2].iter().enumerate() {
-                let ty = self.st.open_ty(e.ty, &env[k]);
-                let nm = if des[i].ty == star { format!("u{}{}", k + 1, names[i + 1]) } else { format!("c{}{}", k + 1, names[i + 1]) };
-                let v = self.st.fresh_var(&nm, ty, Marks::default());
-                sub.insert(v, cc[i]);
-                let t = self.st.var(v);
-                env[k].push(t);
-                cg[k].push(t);
-            }
-        }
-        let mut mg: Vec<TmId> = vec![];
-        for (i, d) in des.iter().enumerate() {
-            let ty = if d.ty == star {
-                let bt = self.infer(cg[0][i])?;
-                self.st.arr(bt, cg[0][i], cg[1][i])
-            } else {
-                let Ty::Arr(_, x, y) = self.st.tyd(d.ty).clone() else { unreachable!() };
-                let (xi, yi) = (self.lvl_idx(x)? as usize, self.lvl_idx(y)? as usize);
-                let mxt = self.whisk_r(mg[xi], thg[i])?;
-                let src = self.comp(cg[0][i], mxt)?;
-                let tgt = self.comp(mg[yi], cg[1][i])?;
-                let bt = self.infer(src)?;
-                self.st.arr(bt, src, tgt)
-            };
-            let v = self.st.fresh_var(&format!("m{}", names[i + 1]), ty, Marks::default());
-            sub.insert(v, m[i]);
-            mg.push(self.st.var(v));
-        }
-        if std::env::var("KGN_DBG").is_ok() {
-            for (i, x) in m.iter().enumerate() { let t = self.infer(*x)?; let t2 = self.infer(mg[i])?; eprintln!("GN m{} : {} | {}", i, self.pp_ty(t), self.pp_ty(t2)); }
-            for (i, x) in c.iter().enumerate() { let t = self.infer(*x)?; let t2 = self.infer(cg[0][i])?; eprintln!("GN c{} : {} | {}", i, self.pp_ty(t), self.pp_ty(t2)); }
-            let mut memo = HashMap::new();
-            for (i, x) in mg.iter().enumerate() { let t2 = self.infer(*x)?; let t3 = self.st.subst_ty(t2, &sub, &mut memo); let t = self.infer(m[i])?; eprintln!("GN m{} subst same: {}", i, t == t3); }
-            let bs = { let t = self.st.tm(Tm::Sg(SgK::Car(0), bg, vec![])); let t2 = self.st.subst_tm(t, &sub, &mut memo); t2 == self.st.tm(Tm::Sg(SgK::Car(0), b, vec![])) };
-            eprintln!("GN brep subst same: {}", bs);
-        }
+    /// betaC at an arrow entry j: the construction of `acbca.rs`, its result
+    /// checked against betaC's type
+    pub(crate) fn abc_bca_arrow(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
         self.slots.clear();
-        let r = self.abc_fwd(bg, wg, &cg[0], &cg[1], &mg, j);
+        let r = self.abc_fwd(b, w, c, c2, m, j);
         let e = self.slots.remove("BCA_ARROW");
         self.slots.clear();
         let pr = r?;
-        let e = e.ok_or_else(|| format!("betaC at an arrow entry: the construction did not close ({})", pr.chars().take(300).collect::<String>()))?;
-        let mut memo = HashMap::new();
-        let e = self.st.subst_tm(e, &sub, &mut memo);
+        let e = e.ok_or_else(|| format!("the construction did not close ({})", pr.chars().take(300).collect::<String>()))?;
         let ty = self.ac_bca_type(b, w, c, c2, m, j)?;
-        let got = self.infer(e)?;
         let pt = self.infer(ty.path_b)?;
         let gt = self.st.ty(Ty::Eqv(pt, ty.path_b, ty.path_a));
-        if got != gt { return Err(format!("betaC at an arrow entry: the substituted construction has another type: {}", self.pp_ty(got).chars().take(300).collect::<String>())); }
+        if self.infer(e)? != gt { return Err("the construction's result does not have betaC's type".into()); }
         Ok(e)
     }
 
@@ -489,17 +398,16 @@ impl Checker {
             // stop with a panic, which here counts as not closing
             let prev = std::panic::take_hook();
             std::panic::set_hook(Box::new(|_| {}));
-            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.abc_bca_generic(b, w, c, c2, m, j)));
+            // the printer's names and the head-check depth are restored, also after a panic
+            let fold0 = self.fold.clone();
+            let depth0 = self.internal_depth;
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.abc_bca_arrow(b, w, c, c2, m, j)));
             std::panic::set_hook(prev);
+            self.fold = fold0;
+            self.internal_depth = depth0;
             self.slots.clear();
-            let r = r.unwrap_or_else(|_| Err("betaC at an arrow entry: the construction does not fit this cone's shape".into()));
-            match r {
-                Ok(e) => return Ok(e),
-                Err(e) => if std::env::var("KBCA_TEST").is_ok() { return Err(format!("probe: {}", e)); },
-            }
-            let ty = self.ac_bca_type(b, w, c, c2, m, j)?;
-            let t = self.infer(ty.path_b)?;
-            return Err(format!("betaC at an arrow entry of a cone with arrows: not yet (slice 2, gap (a)); its type would be {} -> {} over {}", self.pp(ty.path_b).len(), self.pp(ty.path_a).len(), self.pp_ty(t).len()));
+            let r = r.unwrap_or_else(|_| Err("the construction does not fit this cone's shape".into()));
+            return r.map_err(|e| format!("betaC at an arrow entry of a cone with arrows: not derived for this cone yet (slice 2, gap (a)): {}", e.chars().take(400).collect::<String>()));
         }
         let lp = self.ac_lamc_parts(b, w, c, c2, m)?;
         let bi = self.interval()?;

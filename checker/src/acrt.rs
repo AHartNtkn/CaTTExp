@@ -84,21 +84,8 @@ impl Checker {
                     let pt = self.st.inst_ty(es[i].ty, &gens);
                     let at = self.infer(a)?;
                     if !self.rt_mty(pt, at, &vids, &mut sol) {
-                        if std::env::var("KINST_DBG").is_ok() {
-                            if let (Ty::Eqv(pb, ps, pt2), Ty::Eqv(ab, as_, at2)) = (self.st.tyd(pt).clone(), self.st.tyd(at).clone()) {
-                                let mut s2 = sol.clone();
-                                let a1 = self.pmatch(ps, as_, &vids, &mut s2);
-                                let a2 = self.pmatch(pt2, at2, &vids, &mut s2);
-                                let a3 = self.rt_mty(pb, ab, &vids, &mut s2);
-                                eprintln!("rt_inst parts: lhs {} rhs {} base {}; base pattern {} actual {}", a1, a2, a3, self.pp_ty(pb), self.pp_ty(ab).chars().take(300).collect::<String>());
-                                if let (Tm::Coh(ph, pa), Tm::Coh(ah, aa)) = (self.st.tmd(ps).clone(), self.st.tmd(as_).clone()) {
-                                    eprintln!("   heads same {} arity {} {}", ph == ah, pa.len(), aa.len());
-                                    let mut s3 = sol.clone();
-                                    for (k, (x, y)) in pa.iter().zip(aa.iter()).enumerate() { let ok = self.pmatch(*x, *y, &vids, &mut s3); if !ok { eprintln!("   arg {} fails: {} vs {}", k, self.pp(*x), self.pp(*y).chars().take(200).collect::<String>()); break; } }
-                                }
-                            }
-                        }
-                        if std::env::var("KINST_DBG").is_ok() { eprintln!("rt_inst mismatch:\n  pattern {}\n  actual  {}", self.pp_ty(pt).chars().take(1500).collect::<String>(), self.pp_ty(at).chars().take(1500).collect::<String>()); }
+                        {}
+                        {}
                         return Err(format!("rt_inst: entry {} does not match", names.get(i).cloned().unwrap_or_default()));
                     }
                 }
@@ -1626,7 +1613,7 @@ impl Checker {
         // by their types as abstracted (an atom inside another doesn't count)
         match self.rt_gen_k_in(key, l, r, atoms, false) {
             Ok(x) => Ok(x),
-            Err(e) => self.rt_gen_k_in(key, l, r, atoms, true).map_err(|e2| if std::env::var("KGEN_DEBUG").is_ok() { format!("{} / abstracted order: {}", e, e2) } else { e }),
+            Err(e) => self.rt_gen_k_in(key, l, r, atoms, true).map_err(|e2| { e }),
         }
     }
 
@@ -1638,9 +1625,9 @@ impl Checker {
                     Ok(res) => {
                         let (_, l2, r2) = self.eq_ends(res)?;
                         if l2 == l && r2 == r { return Ok(res); }
-                        if std::env::var("KGEN_DEBUG").is_ok() { eprintln!("GEN reuse {}: ends differ {} {}", k, l2 == l, r2 == r); }
+                        {}
                     }
-                    Err(e) => if std::env::var("KGEN_DEBUG").is_ok() { eprintln!("GEN reuse {}: {}", k, e.chars().take(600).collect::<String>()); }
+                    Err(e) => {}
                 }
                 return self.rt_gen_k_in(None, l, r, atoms, abs_order);
             }
@@ -1742,37 +1729,21 @@ impl Checker {
             let at = self.infer(a).map_err(|e| format!("GEN: atom {}: {}", nm, e))?;
             let mut memo = seed.clone();
             let atab = self.st.map_ty(at, 0, &mut |_, _, _| None, &mut memo);
-            if std::env::var("KGEN_DEBUG").is_ok() {
-                let bad = match self.st.tyd(atab).clone() {
-                    Ty::Eqv(t, x, y) | Ty::Arr(t, x, y) => {
-                        let tx = self.infer(x); let ty_ = self.infer(y);
-                        match (tx, ty_) { (Ok(a1), Ok(a2)) => if a1 != t || a2 != t { Some(format!("ends' types differ from {}", self.pp_ty(t).chars().take(200).collect::<String>())) } else { None }, (Err(e), _) | (_, Err(e)) => Some(e) }
-                    }
-                    _ => None,
-                };
-                if let Some(e) = bad { eprintln!("GEN atom {} has an ill-formed abstracted type: {}", nm, e.chars().take(400).collect::<String>()); }
-            }
+            {}
             let v = self.st.fresh_var(nm, atab, Marks::default());
             let vt = self.st.var(v);
-            seed.insert((a, 0), vt); if std::env::var("KGEN_DEEP").is_ok() { for k in 1..8u32 { seed.insert((a, k), vt); } }
+            seed.insert((a, 0), vt); {}
             avs.push(v);
             sub.insert(v, a);
         }
-        if std::env::var("KGEN_DEEP").is_ok() {
-            // atoms are closed: replace them under binders too (inside signatures)
-            let s0: Vec<((TmId, u32), TmId)> = seed.iter().map(|(k, v)| (*k, *v)).collect();
-            for ((a, d), v) in s0 { if d == 0 { for k in 1..8u32 { seed.entry((a, k)).or_insert(v); } } }
-        }
+        {}
         let mut memo = seed.clone();
         let la = self.st.map_tm(l, 0, &mut |_, _, _| None, &mut memo);
         let ra = self.st.map_tm(r, 0, &mut |_, _, _| None, &mut memo);
         let t = match self.infer(la) {
             Ok(t) => t,
             Err(e) => {
-                if std::env::var("KGEN_ABS").is_ok() {
-                    for &v in &avs { let ty = self.st.vars[v as usize].ty; eprintln!("GENABS {} : {}", vname.get(&v).cloned().unwrap_or_else(|| self.st.vars[v as usize].name.clone()), self.pp_ty(ty).chars().take(300).collect::<String>()); }
-                    eprintln!("GENABS lhs = {}", self.pp(la).chars().take(1500).collect::<String>());
-                }
+                {}
                 return Err(format!("GEN: abstracted lhs: {}", e));
             }
         };
@@ -1879,7 +1850,7 @@ impl Checker {
     /// The kernel checks the head over the new context as any other; the
     /// instance sets every copy to its original.
     fn gen_linearize(&mut self, all: &[VarId], ty: TyId, vname: &HashMap<VarId, String>) -> Option<(Vec<VarId>, TyId, HashMap<VarId, VarId>, HashMap<VarId, String>)> {
-        let dbg = std::env::var("KGEN_DEBUG").is_ok();
+        let dbg = false;
         let star = self.st.star;
         let nm = |ck: &Checker, v: VarId| vname.get(&v).cloned().unwrap_or_else(|| ck.st.vars[v as usize].name.clone());
         // objects at two inputs of one multimap entry
@@ -1913,7 +1884,7 @@ impl Checker {
             if !ws.is_empty() && ws.iter().all(|w| dset.contains(w)) { dset.push(v); }
         }
         let dorder: Vec<VarId> = all.iter().copied().filter(|v| dset.contains(v)).collect();
-        if dbg { eprintln!("GEN linearize: copying {:?}", dorder.iter().map(|&v| nm(self, v)).collect::<Vec<_>>()); }
+        if dbg { (); }
         self.lin = Some(crate::check::LinUf::default());
         self.lin_memo.clear();
         let r = self.gen_lin_inner(all, ty, &dorder, &nm);
@@ -1921,7 +1892,7 @@ impl Checker {
         self.lin_memo.clear();
         match r {
             Ok(x) => x,
-            Err(e) => { if dbg { eprintln!("GEN linearize: {}", e.chars().take(600).collect::<String>()); } None }
+            Err(e) => { if dbg { (); } None }
         }
     }
 
@@ -2077,7 +2048,7 @@ impl Checker {
             else if let Some(&fv) = mfin.get(&v) { all2.push(fv); }
             else { all2.push(v); orig.insert(v, v); names.insert(v, nm(self, v)); }
         }
-        if std::env::var("KGEN_DEBUG").is_ok() { eprintln!("GEN linearize: named apart into {:?}", all2.iter().map(|v| names[v].clone()).collect::<Vec<_>>()); }
+        {}
         Ok(Some((all2, ty3, orig, names)))
     }
 
@@ -2099,10 +2070,7 @@ impl Checker {
             let h = self.mk_head(es, lty, &skey);
             let names: Vec<String> = all.iter().map(|&v| vname.get(&v).cloned().unwrap_or_else(|| self.st.vars[v as usize].name.clone())).collect();
             if let Err(e) = self.check_head(h) {
-                if std::env::var("KGEN_CTX").is_ok() {
-                    for (k, &v) in all.iter().enumerate() { let t = self.st.vars[v as usize].ty; eprintln!("  GENCTX {} {} : {}", k, names[k], self.pp_ty(t).chars().take(std::env::var("KGEN_W").ok().and_then(|x| x.parse().ok()).unwrap_or(400)).collect::<String>()); }
-                    eprintln!("  GENCTX ⊢ {}", self.pp_ty(ty).chars().take(1500).collect::<String>());
-                }
+                {}
                 return Err(format!("GEN head over {:?}: {}", names, e));
             }
             self.head_entry_names.entry(h).or_default().push(names);
@@ -2716,23 +2684,13 @@ impl Checker {
         let b = { let x = self.esym1(kk)?; self.coh_abs(x)? };
         let r = self.comp(b, mt)?;
         let (abe, abe2) = (self.st.strip_ev(abe), self.st.strip_ev(abe2));
-        if std::env::var("KGEN_DEBUG").is_ok() { eprintln!("KT mid: abe = {:?} {}\n abe2 = {:?} {}", std::mem::discriminant(self.st.tmd(abe)), self.pp(abe).chars().take(200).collect::<String>(), std::mem::discriminant(self.st.tmd(abe2)), self.pp(abe2).chars().take(200).collect::<String>()); }
+        {}
         let ex = self.abs_arg(abe)?;
         let ex2 = self.abs_arg(abe2)?;
         let (_, lw, cx) = self.eq_ends(ex)?;
         let (_, lw2, cx2) = self.eq_ends(ex2)?;
         let (_, l1, l2) = { let t = self.infer(phi)?; match self.st.tyd(t).clone() { Ty::Arr(b, x, y) => (b, x, y), _ => return Err("Kθ: Φ".into()) } };
-        if std::env::var("KGEN_DEBUG").is_ok() {
-            for (nm, k, e) in [("K", kk, ex), ("K'", kp, ex2)] {
-                let (a, _) = self.etr_parts(k)?;
-                let a = self.esym_arg_pub(a)?;
-                let Tm::Coh(_, aa) = self.st.tmd(a).clone() else { continue };
-                let ek = aa[aa.len() - 3];
-                let (_, x1, y1) = self.eq_ends(ek)?;
-                let (_, x2, y2) = self.eq_ends(e)?;
-                eprintln!("KT mid: {}'s e is chx's: {} (ends {} {})", nm, ek == e, x1 == x2, y1 == y2);
-            }
-        }
+        {}
         let (ww, tt) = { let t = self.infer(l1)?; let (i, c) = self.io(t)?; (i[0], c) };
         let aa = { let t = self.infer(pix)?; let (_, c) = self.io(t)?; c };
         let bb = { let t = self.infer(th)?; let (_, c) = self.io(t)?; c };
@@ -2768,10 +2726,7 @@ impl Checker {
         let aa = { let t = self.infer(q)?; let (_, c) = self.io(t)?; c };
         let s = self.abc_solve(ch)?;
         let rts = self.rt_rts(ch)?;
-        if std::env::var("KMIDY_DEBUG").is_ok() {
-            let (_, ll, lr) = self.eq_ends(ch)?;
-            eprintln!("MIDy: l {} r {} / ch {} {}", self.pp(l).chars().take(600).collect::<String>(), self.pp(r).chars().take(600).collect::<String>(), self.pp(ll).chars().take(600).collect::<String>(), self.pp(lr).chars().take(600).collect::<String>());
-        }
+        {}
         self.rt_gen_k(Some("kt_mid_y"), l, r, &[("W", ww), ("T", tt), ("l1", l1), ("l2", l2), ("!Phi", phi), ("A", aa), ("q", q), ("cx", cx), ("!ex", ex), ("cx2", cx2), ("!ex2", ex2), ("mx", mx), ("!ch", ch), ("!S", s), ("!RTS", rts)])
     }
 
@@ -2824,7 +2779,7 @@ impl Checker {
                 Tm::Coh(_, args) | Tm::MM(_, args) => stack.extend(args),
                 Tm::Sg(_, _, a) if is_obj => stack.extend(a),
                 _ if is_obj => {}
-                Tm::Sg(k0, b0, a) if std::env::var("KGEN_NOAUTO_ON").is_ok() && !std::env::var("KGEN_AUTO_IDS").unwrap_or_default().split(',').any(|x| x.parse::<TmId>().ok() == Some(t)) && matches!(k0, SgK::Lift(_) | SgK::Nat(_) | SgK::NatB(_) | SgK::Unit(_) | SgK::UnitB(_) | SgK::Up(_) | SgK::Car(_)) && !ex.iter().any(|e| matches!(self.st.tmd(*e), Tm::Sg(k2, b2, a2) if *b2 == b0 && *a2 == a && *k2 != k0)) => stack.extend(a),
+                Tm::Sg(k0, b0, a) if false && !String::from("").split(',').any(|x| x.parse::<TmId>().ok() == Some(t)) && matches!(k0, SgK::Lift(_) | SgK::Nat(_) | SgK::NatB(_) | SgK::Unit(_) | SgK::UnitB(_) | SgK::Up(_) | SgK::Car(_)) && !ex.iter().any(|e| matches!(self.st.tmd(*e), Tm::Sg(k2, b2, a2) if *b2 == b0 && *a2 == a && *k2 != k0)) => stack.extend(a),
                 _ => {
                     let mut vs = vec![];
                     self.st.vars_in(t, &mut vs);
@@ -2848,25 +2803,8 @@ impl Checker {
                 }
             }
         }
-        if std::env::var("KGEN_FOUND2").is_ok() {
-            let mut nm: Vec<(String, String)> = found.iter().enumerate().map(|(i, &t)| (self.pp(t), format!("a{}", i))).collect();
-            for (n, t) in extra.iter() { nm.push((self.pp(*t), n.to_string())); }
-            nm.sort_by_key(|x| std::cmp::Reverse(x.0.len()));
-            for (i, &t) in found.iter().enumerate() {
-                let ty = self.infer(t)?;
-                let mut s = self.pp_ty(ty);
-                for (p_, n) in nm.iter() { if p_.len() > 3 { s = s.replace(p_.as_str(), n.as_str()); } }
-                eprintln!("GEN2 a{} : {}", i, s.chars().take(700).collect::<String>());
-                if std::env::var("KGEN_FOUND2T").is_ok() { let mut s2 = self.pp(t); for (p_, n) in nm.iter() { if p_.len() > 3 && *p_ != s2 { s2 = s2.replace(p_.as_str(), n.as_str()); } } eprintln!("GEN2T a{} = {}", i, s2.chars().take(300).collect::<String>()); }
-            }
-            for (n, t) in extra.iter() {
-                let ty = self.infer(*t)?;
-                let mut s = self.pp_ty(ty);
-                for (p_, nn) in nm.iter() { if p_.len() > 3 { s = s.replace(p_.as_str(), nn.as_str()); } }
-                eprintln!("GEN2 {} : {}", n, s.chars().take(500).collect::<String>());
-            }
-        }
-        if std::env::var("KGEN_FOUND").is_ok() { for (i, &t) in found.iter().enumerate() { let ty = self.infer(t)?; eprintln!("GEN found a{} = {} : {}", i, self.pp(t).chars().take(250).collect::<String>(), self.pp_ty(ty).chars().take(200).collect::<String>()); } }
+        {}
+        {}
         let plusnat = false;
         let mut names: Vec<String> = (0..found.len()).map(|i| format!("a{}", i)).collect();
         if plusnat {
@@ -2877,10 +2815,7 @@ impl Checker {
         }
         let mut atoms: Vec<(&str, TmId)> = extra.iter().filter(|x| !x.0.starts_with('=')).copied().collect();
         for (i, &t) in found.iter().enumerate() { atoms.push((names[i].as_str(), t)); }
-        if std::env::var("KGEN_DEBUG").is_ok() {
-            eprintln!("GEN auto: {} atoms", atoms.len());
-            for (n, a) in &atoms { let s = self.pp(*a); eprintln!("   {} = {}", n, s.chars().take(200).collect::<String>()); }
-        }
+        {}
         self.rt_gen_k(None, l, r, &atoms)
     }
 
@@ -3734,19 +3669,8 @@ impl Checker {
         let (_, _, ti) = self.arrow_cells_ty(bi, d, g, p, q, rr, tp, tr, d0, d1)?;
         let div = self.st.fresh_var("di", ti, m0);
         let di = self.st.var(div);
-        let frozen: Vec<TmId> = std::env::var("KJ_FREEZE_IDS").unwrap_or_default().split(',').filter_map(|x| x.parse::<TmId>().ok()).collect();
-        if std::env::var("KJ_FREEZE_DBG").is_ok() {
-            for &x in frozen.iter() {
-                let mut st = vec![x]; let mut sn = std::collections::HashSet::new(); let mut hit = vec![];
-                while let Some(z) = st.pop() { if !sn.insert(z) { continue; } if z != x && matches!(self.st.tmd(z), Tm::Sg(SgK::Lift(_), ..)) && frozen.contains(&z) { continue; } if let Some(i) = orig.iter().position(|o| *o == z) { hit.push(i); } if let Ok(t) = self.infer(z) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); } match self.st.tmd(z).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } }
-                eprintln!("JFZ: {} orig-hits {:?}: {}", x, hit, self.pp(x).chars().take(150).collect::<String>());
-                if let Tm::Sg(_, _, aa) = self.st.tmd(x).clone() { if !hit.is_empty() { for (j, &y) in aa.iter().enumerate() {
-                    let mut st = vec![y]; let mut sn = std::collections::HashSet::new(); let mut h2 = false;
-                    while let Some(z) = st.pop() { if !sn.insert(z) { continue; } if matches!(self.st.tmd(z), Tm::Sg(SgK::Lift(_), ..)) && frozen.contains(&z) { continue; } if orig.contains(&z) { h2 = true; break; } if let Ok(t) = self.infer(z) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); } match self.st.tmd(z).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } }
-                    if h2 { eprintln!("JFZ   arg {} hits: {}", j, self.pp(y).chars().take(300).collect::<String>()); }
-                } } }
-            }
-        }
+        let frozen: Vec<TmId> = String::from("").split(',').filter_map(|x| x.parse::<TmId>().ok()).collect();
+        {}
         let sub = |ck: &mut Checker, t: TmId, to: &[TmId]| -> TmId {
             let mut memo: HashMap<(TmId, u32), TmId> = HashMap::new();
             for &x in frozen.iter() { for k in 0..8 { memo.insert((x, k), x); } }
@@ -3754,7 +3678,7 @@ impl Checker {
             ck.st.map_tm(t, 0, &mut |_, _, _| None, &mut memo)
         };
         let gv = [d, d0, d1, di];
-        let auto = std::env::var("KJ_AUTOFREEZE").is_ok();
+        let auto = false;
         let mut kept_v: Vec<TmId> = vec![];
         let mut kept_b: Vec<TmId> = vec![];
         let mut has: HashMap<TmId, bool> = HashMap::new();
@@ -3765,7 +3689,7 @@ impl Checker {
             let rv = self.jarr_auto(r, &orig, &gv, &mut mm, &mut me, &mut has, &mut kept_v);
             (lv, rv)
         } else { (sub(self, l, &gv), sub(self, r, &gv)) };
-        if auto && std::env::var("KJ_FREEZE_DBG").is_ok() { for x in &kept_v { eprintln!("JAF: kept {}", self.pp(*x).chars().take(160).collect::<String>()); } }
+        {}
         let lt = self.infer(lv).map_err(|e| format!("J: L over d: {}", e))?;
         let rt = self.infer(rv).map_err(|e| format!("J: R over d: {}", e))?;
         if lt != rt { return Err(format!("J: L and R over d differ: {} vs {}", self.pp_ty(lt).chars().take(400).collect::<String>(), self.pp_ty(rt).chars().take(400).collect::<String>())); }
@@ -3782,19 +3706,10 @@ impl Checker {
         } else { (sub(self, l, &[lift, kl0, kl1, kli]), sub(self, r, &[lift, kl0, kl1, kli])) };
         let mut frozen = frozen;
         if auto { frozen = kept_b.clone(); }
-        if std::env::var("KJ_FREEZE_ATOMS").map(|x| x == "lift2").unwrap_or(false) {
-            // the frozen lifts' other components and their arrow argument are opaque too
-            let mut more = vec![];
-            for &x in frozen.iter() { if let Tm::Sg(SgK::Lift(_), b, a) = self.st.tmd(x).clone() {
-                for k in 0..4u32 { let t = self.st.tm(Tm::Sg(SgK::Lift(k), b, a.clone())); if self.infer(t).is_ok() && !more.contains(&t) { more.push(t); } }
-                if let Some(&ar) = a.last() { more.push(ar); }
-            } }
-            if std::env::var("KJ_FREEZE_KEEPC").is_ok() { for &x in frozen.iter() { if !matches!(self.st.tmd(x), Tm::Sg(..)) && !more.contains(&x) { more.push(x); } } }
-            frozen = more;
-        }
+        {}
         let fnames: Vec<String> = (0..frozen.len()).map(|i| format!("!FZ{}", i)).collect();
         let mut ex2: Vec<(&str, TmId)> = extra.to_vec();
-        if std::env::var("KJ_FREEZE_ATOMS").is_ok() { for (i, &x) in frozen.iter().enumerate() { if std::env::var("KJ_FREEZE_ATOMS").unwrap() == "sg" && !matches!(self.st.tmd(x), Tm::Sg(..)) { continue; } if std::env::var("KJ_FREEZE_ATOMS").unwrap() == "lift" && !matches!(self.st.tmd(x), Tm::Sg(SgK::Lift(_), ..)) { continue; } ex2.push((fnames[i].as_str(), x)); } }
+        {}
         let base = self.rt_jarr_base(lb, rb, p, q, rr, &ex2)?;
         self.acs_sg_pub(SgK::ArrU(fam), [f, orig.to_vec(), vec![base]].concat())
     }
@@ -3836,13 +3751,7 @@ impl Checker {
                 }
             }
         };
-        if res != t && std::env::var("KJ_AUTO_DBG").is_ok() {
-            if let Err(e) = self.infer(res) {
-                let hn = self.abc_hname(t).unwrap_or_default();
-                let ty = self.infer(t).map(|y| self.pp_ty(y)).unwrap_or_default();
-                eprintln!("JAD: rebuilt {} fails: {} | type {} | err {}", hn, self.pp(t).chars().take(100).collect::<String>(), ty.chars().take(300).collect::<String>(), e.chars().take(200).collect::<String>());
-            }
-        }
+        {}
         me.insert(t, res);
         res
     }
@@ -3883,7 +3792,7 @@ impl Checker {
         }
         {
             let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
-            if std::env::var("KGEN_NOAUTO_ON").is_err() { atoms.extend([("K", u), ("z0", ups[0]), ("z1", ups[1]), ("zi", ups[2])]); }
+            { atoms.extend([("K", u), ("z0", ups[0]), ("z1", ups[1]), ("zi", ups[2])]); }
         }
         for (i, &t) in found.iter().enumerate() { let b = self.rt_akb(t)?; atoms.push((names[i].as_str(), b)); }
         // the other arrunits' Ak at the lift's κ's, in solved form
@@ -3912,7 +3821,7 @@ impl Checker {
                 snames.push(format!("!AKS{}", i)); satoms.push(sx);
                 snames.push(format!("!AKT{}", i)); satoms.push(stt);
             }
-            if std::env::var("KJ_DBG").is_ok() { eprintln!("J: {} Ak's solved", aks.len()); }
+            {}
             {
                 let mut st = vec![lb, rb];
                 let mut seen = std::collections::HashSet::new();
@@ -3946,16 +3855,14 @@ impl Checker {
                         snames.push(format!("!MV2{}", i)); satoms.push(r);
                     }
                 }
-                if std::env::var("KJ_DBG").is_ok() { eprintln!("J: {} moves, {} mv2's solved", mvs.len(), mv2s.len()); }
+                {}
             }
         }
         for (i, t) in satoms.iter().enumerate() { atoms.push((snames[i].as_str(), *t)); }
         let mut vnames: Vec<String> = vec![];
         let mut vatoms: Vec<TmId> = vec![];
         {
-            if std::env::var("KJB_FREEPQ").is_ok() && matches!(self.st.tmd(p), Tm::Var(_)) && matches!(self.st.tmd(q), Tm::Var(_)) {
-                atoms.extend([("p", p), ("q", q), ("!r", rr)]);
-            } else { atoms.extend([("!p", p), ("!q", q), ("!r", rr)]); }
+            { atoms.extend([("!p", p), ("!q", q), ("!r", rr)]); }
             // the original variables whose types mention p, q or r are
             // renamed, so that their types are abstracted too
             let mut st = vec![lb, rb];
@@ -3977,7 +3884,7 @@ impl Checker {
                 if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); st.extend(ws); }
                 match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
             }
-            if std::env::var("KJ_DBG").is_ok() { eprintln!("J: renamed {:?}", vnames); }
+            {}
         }
         for (i, t) in vatoms.iter().enumerate() { atoms.push((vnames[i].as_str(), *t)); }
         self.rt_gen_auto(lb, rb, &atoms).map_err(|e| format!("[J base] {}", e))
@@ -4640,9 +4547,6 @@ impl VT {
         match self { VT::L(i) => format!("{}", i), VT::C2(a, b) => format!("({}.{})", a.key(), b.key()), VT::C3(a, b, c) => format!("({}.{}.{})", a.key(), b.key(), c.key()) }
     }
     pub(crate) fn c2(a: VT, b: VT) -> VT { VT::C2(Box::new(a), Box::new(b)) }
-    pub(crate) fn leaves(&self, out: &mut Vec<usize>) {
-        match self { VT::L(i) => out.push(*i), VT::C2(a, b) => { a.leaves(out); b.leaves(out); } VT::C3(a, b, c) => { a.leaves(out); b.leaves(out); c.leaves(out); } }
-    }
     pub(crate) fn shift(&self, d: usize) -> VT {
         match self { VT::L(i) => VT::L(i - d), VT::C2(a, b) => VT::c2(a.shift(d), b.shift(d)), VT::C3(a, b, c) => VT::C3(Box::new(a.shift(d)), Box::new(b.shift(d)), Box::new(c.shift(d))) }
     }

@@ -373,8 +373,9 @@ following, which the kernel does not have (ledger E32; each is owned there):
   whose entries are legs W → A, `pi`, `Lam`, `beta`, `eta` and `LamC` are
   notation for (lift), (unit), (nat) and (arrow) terms, and Inv of β and η
   is built, as are `betaC`, `LamCU`, `betaCU`, `etaTri` and (T-lim) at a
-  cone. A discrete `Lim{…}`, ⊤ and P₁ are such cones (`KLIM_LEGACY` turns
-  the old former back on, for comparison). Limits of diagrams with lax
+  cone. A discrete `Lim{…}`, ⊤ and P₁ are such cones; a `Lim{…}` with
+  marked entries or 2-cells, P₃ and a `Mu{…}` outside the sheet's class are
+  refused (the old formers are no longer built). Limits of diagrams with lax
   arrows are cones too (next item). Inv of `LamC` with invertible legs
   still reads (LAM-inv).
 - **Cones of diagrams with lax arrows** (rebuild item 4, slice 2,
@@ -383,9 +384,9 @@ following, which the kernel does not have (ledger E32; each is owned there):
   arrows) and `eta`, built from (lift), (nat) and (unit), and Λ on cells
   and `betaC` at a leg, built from 2-cells out of a free object on a
   multimap (vignette 81). `Lim{ … }` with lax arrows is such a cone.
-  `betaC` at an arrow entry still reads: its type is the old former's
-  4-cell path_B ⇛ path_A, and the audit names it "betaC at an arrow
-  (cone)" (`src/acbca.rs`, gap (a) of the plan).
+  `betaC` at an arrow entry (a 4-cell path_B ⇛ path_A) is the construction
+  of `src/acbca.rs` (gap (a) of the plan), checked against that type; where
+  it does not close, which at present is every arrow entry, it is refused.
 - **2-cells out of a free object on a multimap** (`tcut(s)`, vignette 80):
   derived through the residual (curry, lift, evaluate), for Λ on cells
   into cones with arrows.

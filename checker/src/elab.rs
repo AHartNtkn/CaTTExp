@@ -24,51 +24,6 @@ pub enum Def {
     Let { params: Vec<VarId>, explicit: Vec<bool>, body: TmId },
 }
 
-/// item 4, slices 1 and 3: discrete limits, ⊤ and P₁ are the sheet's
-/// cones (`notes/checker-lim-mu-retirement.md`); KLIM_LEGACY turns the
-/// old Lim former back on for comparison
-pub fn lim_sheet() -> bool {
-    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("KLIM_LEGACY").is_err())
-}
-
-/// the arrow-entry construction's settings (`checker/src/acbca.rs`): an
-/// environment variable of the same name overrides its default here
-pub fn kenv(k: &str) -> Result<String, std::env::VarError> {
-    const DEF: &[(&str, &str)] = &[
-        ("KOT_KA", "1"),
-        ("KOT_L14", "1"),
-        ("KNN_SPLIT", "1"),
-        ("KNS_EXC_ARGS", "1"),
-        ("KNS_LKF", "1"),
-        ("KNS_H1B_DROPG", "!g18"),
-        ("KTHY_W_FORCE", "1"),
-        ("KTHY_W_REST", "1"),
-        ("KTHY_W_AKS", "1"),
-        ("KOT_HF", "1"),
-        ("KOT_KGN", "1"),
-        ("KOT_GLUE", "1"),
-        ("KOT_CORE2", "1"),
-        ("KOTI_E", "!"),
-        ("KOTI_L", "all"),
-        ("KOTL_QQ", "9"),
-        ("KOTL_FS", "1"),
-        ("KOTL_SY", "all"),
-        ("KOTL_LV", "!"),
-        ("KOTL_WIN", "2"),
-        ("KOTL_AC", "!"),
-        ("KOTL_KFN", "1"),
-        ("KOTL_OBJ", "W,L,l1,k1,B,uy"),
-        ("KOTL_LVS", "17"),
-        ("KOTL_ORD", "W,L,l1,k1,!L0,B,uy"),
-        ("KOTF2", "1"),
-        ("KLAMC_W2", "1"),
-    ];
-    match std::env::var(k) {
-        Ok(v) => Ok(v),
-        Err(e) => DEF.iter().find(|(n, _)| *n == k).map(|(_, v)| v.to_string()).ok_or(e),
-    }
-}
 
 pub struct Elab {
     pub ck: Checker,
@@ -80,8 +35,6 @@ pub struct Elab {
     /// cells between families
     fams: HashMap<String, Vs>,
     star_cells: HashMap<String, (Val, Val, Vec<(TmId, TmId)>)>,
-    /// slice 5: inside the entries of an old `Mu{…}` (a source there stays an old initial model)
-    in_legacy_mu: u32,
     /// item 2: give objects labelled grpd 1 their datum entries (check
     /// contexts only, for now)
     datum_here: bool,
@@ -292,7 +245,6 @@ impl Elab {
             notation: HashMap::new(),
             fams: HashMap::new(),
             star_cells: HashMap::new(),
-            in_legacy_mu: 0,
             datum_here: false,
             no_grpd_datum: false,
             defs: HashMap::new(),
@@ -1536,7 +1488,7 @@ impl Elab {
             Expr::Lim(ctx, args) => {
                 let (es, names, _) = self.closed_ctx(ctx, true)?;
                 let star = self.ck.st.star;
-                if lim_sheet() && es.iter().all(|e| e.ty == star && e.marks == Marks::default()) {
+                if es.iter().all(|e| e.ty == star && e.marks == Marks::default()) {
                     // rebuild item 4, slice 1: a discrete limit is the cone
                     // Last{ (W : *) (a_v : W -> A_v) … } (sheet §6)
                     let th = self.exprs(args)?;
@@ -1546,7 +1498,7 @@ impl Elab {
                     let b = self.ck.cone_brep(&th, &names)?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
                 }
-                if lim_sheet() && es.iter().all(|e| e.marks == Marks::default() && (e.ty == star || matches!(self.ck.st.tyd(e.ty), Ty::Arr(a0, _, _) if *a0 == star))) {
+                if es.iter().all(|e| e.marks == Marks::default() && (e.ty == star || matches!(self.ck.st.tyd(e.ty), Ty::Arr(a0, _, _) if *a0 == star))) {
                     // slice 2: a diagram with lax arrows is the cone with a
                     // cell entry per arrow
                     let th = self.exprs(args)?;
@@ -1560,11 +1512,7 @@ impl Elab {
                     let b = self.ck.cone_brep_arrows(&es, &th, &names)?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
                 }
-                let c = self.ck.st.ctxs.intern(es);
-                self.ck.st.name_ctx(c, names);
-                let th = self.exprs(args)?;
-                let b = self.ck.st.breps.intern(Brep::Lim(c, th));
-                Ok(self.ck.st.tm(Tm::Obj(b)))
+                Err("Lim{ Θ | θ }: a diagram with marked entries or 2-cells is not a cone of the sheet yet (slice 4 of checker-lim-mu-retirement.md)".into())
             }
             Expr::Sig(last, ctx) => {
                 self.scopes.push(HashMap::new());
@@ -1625,34 +1573,7 @@ impl Elab {
             }
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
             Expr::Mu(ctx) if self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(Some(false), ctx.clone())),
-            Expr::Mu(ctx) => {
-                self.scopes.push(HashMap::new());
-                self.in_legacy_mu += 1;
-                let res = (|| -> R<(Vec<Entry>, Vec<String>)> {
-                    let mut es = vec![];
-                    let mut names = vec![];
-                    let mut vs: Vec<VarId> = vec![];
-                    for b in ctx {
-                        for n in &b.names {
-                            let ty = self.ty(&b.ty)?;
-                            let m = marks_of(&b.marks);
-                            let v = self.ck.st.fresh_var(n, ty, m);
-                            let t = self.ck.st.var(v);
-                            self.bind(n, t)?;
-                            es.push(Entry { ty: self.ck.st.close_ty(ty, &vs), marks: m });
-                            names.push(n.clone());
-                            vs.push(v);
-                        }
-                    }
-                    Ok((es, names))
-                })();
-                self.in_legacy_mu -= 1;
-                self.scopes.pop();
-                let (es, names) = res?;
-                let b = self.ck.st.breps.intern(Brep::Mu(es));
-                self.ck.st.brep_names.entry(b).or_insert(names);
-                Ok(self.ck.st.tm(Tm::Obj(b)))
-            }
+            Expr::Mu(_) => Err("Mu{ Δ }: this Δ is not a first structure of the sheet yet (marks, cell entries, sources that are limits or cotensors of X, multimap entries: slice 5 of checker-lim-mu-retirement.md); write it as a signature".into()),
             Expr::Sub(n, args, line) => {
                 if let Some(m) = self.notation.get(n) {
                     return Err(format!("line {}: {}", line, m));
@@ -2224,19 +2145,7 @@ impl Elab {
                         let c2 = self.lim_cone(b, w, &g[3])?;
                         let m = self.exprs(&g[4])?;
                         let j = self.cone_entry(b, &g[5][0])?;
-                        let e = match self.ck.ac_betac_leg(b, w, &c, &c2, &m, j) {
-                            Err(e) if self.ck.cone_legs_at(b, j).is_none() && std::env::var("KBCA_TEST").is_err() => {
-                                // slice 2, gap (a): where the construction of acbca.rs does not
-                                // yet close (a cone with more than one arrow), betaC at an arrow
-                                // entry is still a read, the old former's 4-cell over the cone formers
-                                let _ = e;
-                                let mut a = c.clone();
-                                a.extend(c2.iter().copied());
-                                a.extend(m.iter().copied());
-                                return Ok(self.ck.des_if(inv, Tm::BetaCL(b, false, w, a, j as u32)));
-                            }
-                            r => r?,
-                        };
+                        let e = self.ck.ac_betac_leg(b, w, &c, &c2, &m, j)?;
                         let e = if inv { self.ck.cone_esym(e)? } else { e };
                         return self.ck.coh_abs(e);
                     }
@@ -3245,9 +3154,6 @@ impl Elab {
     /// Any other Δ keeps the old former (marks, cell entries, sources that
     /// are limits or cotensors of X, multimap entries).
     fn mu_on_sheet(&mut self, ctx: &[Binder]) -> R<bool> {
-        if self.in_legacy_mu > 0 {
-            return Ok(false);
-        }
         self.scopes.push(HashMap::new());
         let res = (|| -> R<bool> {
             let mut first = true;

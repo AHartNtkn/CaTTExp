@@ -874,16 +874,11 @@ impl Checker {
     }
 
     pub fn top_obj(&mut self) -> TmId {
-        if crate::elab::lim_sheet() {
-            // item 4, slice 1: ⊤ is the cone Last{ (W : *) }
-            let star = self.st.star;
-            let b = self.st.breps.intern(Brep::Sig(true, vec![Entry { ty: star, marks: Marks::default() }], vec![vec![]], vec![]));
-            self.st.brep_names.entry(b).or_insert(vec!["W".into()]);
-            return self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
-        }
-        let c = self.st.ctxs.intern(vec![]);
-        let b = self.st.breps.intern(Brep::Lim(c, vec![]));
-        self.st.tm(Tm::Obj(b))
+        // item 4, slice 1: ⊤ is the cone Last{ (W : *) }
+        let star = self.st.star;
+        let b = self.st.breps.intern(Brep::Sig(true, vec![Entry { ty: star, marks: Marks::default() }], vec![vec![]], vec![]));
+        self.st.brep_names.entry(b).or_insert(vec!["W".into()]);
+        self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]))
     }
 
     pub(crate) fn mm(&mut self, k: Mm, a: Vec<TmId>) -> TmId {
@@ -3210,7 +3205,7 @@ impl Checker {
         }
         if let Tm::Sg(SgK::Car(0), cb, a0) = self.st.tmd(s).clone() {
             // item 4, slice 1: a discrete cone, as the limit it stands for
-            if let (true, true, Some(legs)) = (a0.is_empty(), crate::elab::lim_sheet(), self.cone_legs(cb)) {
+            if let (true, true, Some(legs)) = (a0.is_empty(), true, self.cone_legs(cb)) {
                 return legs.iter().all(|&l| self.positive_src(gens, x, l));
             }
             // slice 2: a cone with arrows, as the Lim{…} it stands for (an
@@ -3311,7 +3306,7 @@ impl Checker {
         match self.st.tmd(s).clone() {
             Tm::MM(Mm::LRes, a) => !self.st.mentions_var(a[0], gens) && self.limit_src(gens, x, a[1]),
             Tm::MM(Mm::RRes, a) => !self.st.mentions_var(a[1], gens) && self.limit_src(gens, x, a[0]),
-            Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() && crate::elab::lim_sheet() && self.cone_legs(cb).is_some() => {
+            Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() && self.cone_legs(cb).is_some() => {
                 let legs = self.cone_legs(cb).unwrap();
                 legs.iter().all(|&l| self.limit_src(gens, x, l))
             }
@@ -3479,7 +3474,7 @@ impl Checker {
         }
         if let Tm::Sg(SgK::Up(j), lb, a0) = self.st.tmd(e).clone() {
             // item 4, slice 1: a projection of a cone, as `usize::MAX - (j - 1)`
-            if a0.is_empty() && j >= 1 && crate::elab::lim_sheet() && self.st.tm(Tm::Sg(SgK::Car(0), lb, vec![])) == src {
+            if a0.is_empty() && j >= 1 && self.st.tm(Tm::Sg(SgK::Car(0), lb, vec![])) == src {
                 if let Some(legs) = self.cone_legs(lb) {
                     if legs.get(j as usize - 1) == Some(&x) {
                         return Some(usize::MAX - (j as usize - 1));
@@ -3517,7 +3512,7 @@ impl Checker {
             return self.id(s);
         }
         if let Tm::Sg(SgK::Car(0), cb, a0) = self.st.tmd(s).clone() {
-            if let (true, true, Some(legs)) = (a0.is_empty(), crate::elab::lim_sheet(), self.cone_legs(cb)) {
+            if let (true, true, Some(legs)) = (a0.is_empty(), true, self.cone_legs(cb)) {
                 // item 4, slice 1: at a discrete cone, [π_j ; θ_j(h)]
                 let (mut ma, mut mb) = (HashMap::new(), HashMap::new());
                 ma.insert(xv, a);
@@ -3539,7 +3534,7 @@ impl Checker {
                 self.infer(lam)?;
                 return Ok(lam);
             }
-            if a0.is_empty() && crate::elab::lim_sheet() && self.is_arrow_cone(cb) {
+            if a0.is_empty() && self.is_arrow_cone(cb) {
                 // slice 2: a cone with arrows, as the Lim{…} it stands for:
                 // [π_v ; S_v(h) at the legs, π_f at a fixed arrow, and at an
                 // identity arrow of X ((π_f ▹ h) ; (ru(π_x) ▹ h)) ; ru′(π_x ; h)]
@@ -4174,10 +4169,7 @@ impl Checker {
             Tm::Var(v) => self.st.vars[v as usize].marks.obj_part().close_obj(),
             // (T-lim) at a cone (item 4, slice 1): as at the limit it stands
             // for, a decision only until slice 6 derives the datum
-            // under KLIM_LEGACY a cone gains notation only: no object marks
-            // (review K-1)
-            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && !crate::elab::lim_sheet() && self.cone_legs(b).is_some() => Marks::default().close_obj(),
-            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && crate::elab::lim_sheet() && self.cone_legs(b).is_some() => {
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.cone_legs(b).is_some() => {
                 let legs = self.cone_legs(b).unwrap();
                 let mut acc = Marks { trunc: Some(-2), ..Marks::default() }.close_obj();
                 for l in legs {
@@ -4307,7 +4299,7 @@ impl Checker {
             }
         }
         let k = th.len() as u32;
-        if m == 1 && crate::elab::lim_sheet() {
+        if m == 1 {
             // item 4, slice 1: P₁(C) = C × C, a cone
             let b = self.cone_brep(&th, &names)?;
             let p = self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
@@ -4315,7 +4307,7 @@ impl Checker {
             let v = self.st.tm(Tm::Sg(SgK::Up(2), b, vec![]));
             return Ok((p, u, v));
         }
-        if m == 2 && crate::elab::lim_sheet() {
+        if m == 2 {
             // item 4, slice 2: P₂(C) is the cone with arrows of its diagram,
             // as the surface's Lim{…} is
             let b = self.cone_brep_arrows(&es, &th, &names)?;
@@ -4324,20 +4316,8 @@ impl Checker {
             let v = self.st.tm(Tm::Sg(SgK::Up(4), b, vec![]));
             return Ok((p, u, v));
         }
-        let cx = self.st.ctxs.intern(es);
-        self.st.name_ctx(cx, names);
-        let b = self.st.breps.intern(Brep::Lim(cx, th));
-        // P₃'s ⊢hpol report is about the checker's own construction, not
-        // the item's diagrams: keep it out of the item's reports
-        let nrep = self.reports.len();
-        let r = self.check_brep(b);
-        self.reports.truncate(nrep);
-        self.cnt.reports = self.reports.len() as u64;
-        r?;
-        let p = self.st.tm(Tm::Obj(b));
-        let u = self.st.tm(Tm::Pi(b, vec![], k - 2));
-        let v = self.st.tm(Tm::Pi(b, vec![], k - 1));
-        Ok((p, u, v))
+        let _ = (es, names, k);
+        Err(format!("P_{}(C) is the limit of a diagram with 2-cells, which the sheet's cones do not have yet (slice 4 of checker-lim-mu-retirement.md)", m))
     }
 
     /// The type of fill_C for `C : ⋆^{≤n}`: u₀ → v₀ over P_{max(n+2,1)}(C).

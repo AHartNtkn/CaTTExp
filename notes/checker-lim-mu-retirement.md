@@ -392,6 +392,41 @@ Most of the square machinery exists in `grpd2.rs` (use₁ at level 2): `sqa`, th
 
 Progress on point 2 (local, not merged yet): `acsig.rs` builds σ_f : [c_y, c′_y, m_y] → θ ∘ [c_x, c′_x, m_x] from the old arrow component (the same derivation shape as `grpd2.rs`: P, Q, p′, q′, r′ := mv2(Ks, Kt; m_f), R by (arrow) at j = 1, M := [P, Q, R], σ_f := M[–, i], and its ends identified by (arrow)'s (unit) at j = 0 through the heads acs_ki, acs_mvcong, acs_mvcancel, acs_thz, acs_thi), and â_f : â_y → â_x ; θ as Cut(σ_f) moved along T's (unit) (`ac_tuniq`, `acs_tas`). All heads pass the rule.
 
+## Refused after the removal (2026-12-29)
+
+Anthony ruled out any fallback to old code. So the elaborator no longer builds the old formers, and the fallback to the betaC read at arrow entries is gone. What the sheet does not cover yet is refused, with the slice it waits on:
+
+- a `Lim{…}` whose diagram has marked entries or 2-cells (slice 4);
+- a `Mu{…}` outside the sheet's class: marks, cell entries, sources that are limits or cotensors of X, multimap entries, a list as the apex (slice 5);
+- P₃(C), the limit of a diagram with 2-cells (slice 4);
+- betaC at an arrow entry where the construction of `acbca.rs` does not close. At the checker's defaults that is every arrow entry for now: the construction closed on vignette 38's first item only with settings that the folded defaults do not reproduce (review B-1 of PR 4467), and cones with two or more arrows are not covered at all ("Coverage" above).
+
+The probe flags of the construction files are folded to the values they had by default. Their dead branches, the debug printing and the methods that only the probes used are deleted (`acbca.rs` went from 11.2k to 9.4k lines). The old formers' code (`Obj`, `Pi`, `Lam`, `Beta`, `BetaC`, `BetaCL`, `Cone`, `LamCU`, `BetaCU`, `Brep::Lim`, `Brep::Mu`) is no longer reachable from the surface. Deleting it is the next step.
+
+Items now refused, by vignette. "Later items" fail because they name a refused item.
+
+| Vignette | Refused: old `Mu` | old `Lim` | P₃ | betaC at an arrow | Later items that use them |
+|---|---|---|---|---|---|
+| 04-limits | 0 | 2 | 0 | 0 | 6 |
+| 06-int | 1 | 0 | 0 | 0 | 12 |
+| 07-circle | 1 | 0 | 0 | 0 | 5 |
+| 08-marks | 0 | 0 | 1 | 0 | 0 |
+| 09-lam-inv | 2 | 0 | 0 | 0 | 2 |
+| 10-surface | 1 | 0 | 0 | 0 | 0 |
+| 13-trees | 1 | 0 | 0 | 0 | 3 |
+| 14-diagrams | 0 | 4 | 0 | 0 | 5 |
+| 18-trunc-defined | 0 | 0 | 0 | 1 | 0 |
+| 21-rewrite | 0 | 1 | 0 | 0 | 3 |
+| 22-trunc | 6 | 1 | 2 | 0 | 8 |
+| 24-sources | 10 | 1 | 0 | 0 | 14 |
+| 25-multimap-entries | 3 | 0 | 0 | 0 | 18 |
+| 26-boundary-cylinders | 4 | 0 | 0 | 0 | 3 |
+| 27-inv-operations | 4 | 0 | 0 | 0 | 0 |
+| 38-betac-arrow | 0 | 0 | 0 | 4 | 0 |
+| 39-trunc-m1 | 0 | 0 | 0 | 2 | 5 |
+| 40-trunc-m1-unique | 0 | 0 | 0 | 2 | 12 |
+| 41-trunc-cum | 0 | 1 | 1 | 3 | 15 |
+
 ## Status (slice 5, step 4)
 
 Review of step 3: `notes/reviews/checker-mu-first-step3-check-2026-12-27.md` (no findings).

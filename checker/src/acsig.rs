@@ -554,7 +554,7 @@ impl Checker {
         aks.push(vec![tcx, tcx2, mxt, tpx, t0, t1, ti]);
         let ekx = self.esym1(ends[1])?;
         // with KAC_LT, σ_f ends at the lift L_θ and U_θ enters only T's (unit) witness
-        let kx = if std::env::var("KAC_LT").is_ok() { ekx } else { self.etr_any(ekx, uth)? };
+        let kx = { self.etr_any(ekx, uth)? };
         let eky = self.esym1(ends[0])?;
         let cell = self.mv(sigma, eky, kx)?;
         let ev = vec![m, k0m, pf, k0p, k1p, kip, ends[1], uth, k1m, pg, k0q, k1q, kiq];
@@ -635,7 +635,7 @@ impl Checker {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn ac_arrow_comp(&mut self, tb: BrepId, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId) -> R<TmId> {
         let sg = self.ac_sigma(th, mx, my, cf, cf2, mf)?;
-        let lt = std::env::var("KAC_LT").is_ok();
+        let lt = false;
         // with KAC_LT: σ_f ends at the lift L_θ of θ's arrow, and U_θ enters only T's (unit) witness
         let (cut, _, _, _) = self.ac_cut(tb, sg.cell)?;
         let (_, cx, cx2) = self.cell_of(mx)?;

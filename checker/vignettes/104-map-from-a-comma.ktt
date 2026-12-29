@@ -371,7 +371,8 @@ check "the map E -> Z sends the arrow of a section of E over J to q" (E : *) (p 
   (L : D -> E) (ep : comp(L, p) == id(D)) (rk : comp(kp(E, D, p, Z), RL(E, D, D, Z, p, id(D), L, ep)) == kp(D, D, id(D), Z)) (r2 : comp(g2, RL(E, D, D, Z, p, id(D), L, ep)) == comp(H2(Z, z), kp(D, D, id(D), Z)))
   (Q : tr(wr(sy(md), RL(E, D, D, Z, p, id(D), L, ep)), tr(asE(HZ(Z, z), kp(E, D, p, Z), RL(E, D, D, Z, p, id(D), L, ep)), wl(HZ(Z, z), rk))) == cpt(j0, g2, r2, bp(Z, z, Pi(id(D), Z), kp(D, D, id(D), Z))))
   : comp(L, PHI(E, p, Z, z, s, q, g2, i2, md)) == TZ(Z, z, s, q) := PHL(E, p, Z, z, s, q, g2, i2, md, L, ep, rk, r2, Q)
--- the cells me, mb and mf again, under names that no other vignette uses
+-- the map mk and the cells me, mb and mf again, under names that no other vignette uses
+let mkC (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(e, p) ->[0] comp(b, x)) : V -> CC(E, A, B, p, x) := mk(E, A, B, p, x, V, e, b, f)
 let meC (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(e, p) ->[0] comp(b, x)) : comp(mk(E, A, B, p, x, V, e, b, f), cce(E, A, B, p, x)) == e := me(E, A, B, p, x, V, e, b, f)
 let mbC (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(e, p) ->[0] comp(b, x)) : comp(mk(E, A, B, p, x, V, e, b, f), ccb(E, A, B, p, x)) == b := mb(E, A, B, p, x, V, e, b, f)
 let mfC (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(e, p) ->[0] comp(b, x)) : mfw(me(E, A, B, p, x, V, e, b, f), mb(E, A, B, p, x, V, e, b, f), ccf(E, A, B, p, x)) == f := mf(E, A, B, p, x, V, e, b, f)

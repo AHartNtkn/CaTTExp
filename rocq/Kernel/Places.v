@@ -187,7 +187,19 @@ with sliced : list entry -> tm -> list entry -> list entry -> Prop :=
     lies_over hid Z (es ++ vis) (val_source F) q -> sliced hid Z vis (star_cell k F G r bs :: es).
 
 (* Δ is a first, or a last, signature over Γ, and Δ is any signature *)
-Definition first_or_last (P : sg) : Prop := placed match dir_of P with First => FirstOnly | Last => LastOnly end [] [] None P.
+Inductive first_or_last (P : sg) : Prop :=
+| ordinary_signature : placed (mode_of P) [] [] None P -> first_or_last P
+| core_slice_signature Z :
+    placed (mode_of P) [] [] (Some Z) P ->
+    over_core Z (entries P) -> sliced [] Z [] (entries P) -> first_or_last P.
+
+Lemma first_or_last_entries P :
+  first_or_last P -> exists bz, all_entries (mode_of P) [] [] bz (entries P).
+Proof.
+  intros [ordinary|Z placed_slice _ _].
+  - exists None. now inversion ordinary.
+  - exists (Some Z). now inversion placed_slice.
+Qed.
 Definition any_signature (P : sg) : Prop := all_entries AnySignature [] [] None (entries P) /\
   match entries P with [] => True | _ :: es => Forall full_entry es end.
 

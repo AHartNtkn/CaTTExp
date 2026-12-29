@@ -38,8 +38,8 @@ Proof.
   now rewrite substitute_entries_direction in same.
 Qed.
 
-Local Lemma fixed_generated_identities n f m d es s :
-  all_entries m [] [] None es ->
+Local Lemma fixed_generated_identities n f m d es s {bz} :
+  all_entries m [] [] bz es ->
   scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length s = total entry_size es ->
   sub_sg f (Sg d es) = Sg d es -> sub_args f s = s ->
@@ -48,12 +48,12 @@ Proof.
   intros placed scope ctx width sig_same args_same.
   rewrite (one_mor_checked_substitution n f m d es s placed scope ctx).
   - now rewrite (fixed_entry_substitution f d es sig_same), args_same.
-  - exact (placed_signature_cut_atoms_substitution f d m [] [] None es placed).
+  - exact (placed_signature_cut_atoms_substitution f d m [] [] bz es placed).
   - exact width.
 Qed.
 
-Local Lemma fixed_lift_morphism_context n f m d es σ τ :
-  all_entries m [] [] None es ->
+Local Lemma fixed_lift_morphism_context n f m d es σ τ {bz} :
+  all_entries m [] [] bz es ->
   scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   scoped_args n σ -> scoped_args n τ ->
@@ -79,8 +79,8 @@ Proof.
   apply in_seq in inside. cbn [scoped_tm]. lia.
 Qed.
 
-Local Lemma fixed_morphism_context n f m d es s :
-  all_entries m [] [] None es ->
+Local Lemma fixed_morphism_context n f m d es s {bz} :
+  all_entries m [] [] bz es ->
   scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length s = total entry_size es -> scoped_args n s ->
   sub_sg f (Sg d es) = Sg d es -> sub_args f s = s ->
@@ -93,7 +93,7 @@ Proof.
   pose proof (one_mor_scope TypingScope.checked_identity_components n m d es s
     placed scope ctx width args) as ones.
   assert (display : sub_ctx f (sg_ctx es) = sg_ctx es).
-  { rewrite <- (placed_signature_context_action f d m [] [] None es placed [] es eq_refl).
+  { rewrite <- (placed_signature_context_action f d m [] [] bz es placed [] es eq_refl).
     change (sg_ctx (substitute_entries f es) = sg_ctx es).
     now rewrite (fixed_entry_substitution f d es sig_same). }
   rewrite sub_ctx_app, display, sg_ctx_length. f_equal.
@@ -110,8 +110,8 @@ Proof.
 Qed.
 
 Definition checked_signature_display_support Σ :=
-  forall Γ d mode es,
-    all_entries mode [] [] None es ->
+  forall Γ d mode es bz,
+    all_entries mode [] [] bz es ->
     Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
     Forall derivation_support (sg_ok Γ (Sg d es)) ->
     dependency_closed (original_dependencies Γ) (tm_names (length Γ) (gen (Sg d es) 0)).
@@ -174,9 +174,9 @@ Proof.
   apply scoped_ctx_app in scope as [head _]. now rewrite Nat.add_0_r in head.
 Qed.
 
-Local Lemma signature_telescope_support_closed Σ Γ d mode es s ps E :
+Local Lemma signature_telescope_support_closed Σ Γ d mode es s ps E {bz} :
   definitions_ok Σ -> checked_signature_display_support Σ ->
-  all_entries mode [] [] None es ->
+  all_entries mode [] [] bz es ->
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
   Forall derivation_support (sg_ok Γ (Sg d es)) ->
   subst_ok Γ s (sg_ctx es) = Some ps ->
@@ -191,7 +191,7 @@ Proof.
   - intros x. symmetry. now apply signature_telescope_name_support.
   - apply (flat_arguments_support Γ s (sg_ctx es) ps args args_IH).
     + exact (checked_signature_context Σ Γ d es checked signature).
-    + exact (signatures Γ d mode es placed signature signature_IH).
+    + exact (signatures Γ d mode es bz placed signature signature_IH).
     + exact (signature_context_names_in_generator (length Γ) d mode es placed).
 Qed.
 
@@ -236,8 +236,8 @@ Proof.
   destruct d.
   all: unfold P in row; cbn [contracts_to entries dir_of] in row; rewrite args in row; injection row as <-.
   all: pose proof (derivable_side_holds Σ (s_signature P) (Forall_inv premises)) as side.
-  all: assert (placed : all_entries (match dir_of P with First => FirstOnly | Last => LastOnly end)
-        [] [] None es) by (change (first_or_last P) in side; now inversion side).
+  all: change (first_or_last P) in side.
+  all: destruct (first_or_last_entries _ side) as [bz placed].
   all: pose proof (Forall_inv_tail premises) as actual.
   all: change (Forall (derivable Σ) (sg_ok Γ P ++ ps)) in actual.
   all: apply Forall_app in actual as [signature _].

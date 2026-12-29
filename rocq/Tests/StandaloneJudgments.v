@@ -58,7 +58,7 @@ Qed.
 
 Local Lemma placed_carrier d : first_or_last (Sg d [carrier]).
 Proof.
-  destruct d; constructor.
+  destruct d; apply ordinary_signature; constructor.
   all: try solve [constructor; [constructor|apply ok_carrier; exact I]].
   all: try solve [repeat constructor].
 Qed.

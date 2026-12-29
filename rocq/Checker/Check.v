@@ -342,10 +342,22 @@ Definition depth := 60.
 Definition natural_premises Γ P C D :=
   if natural_b depth P C D then Some (natural_data_ok Γ D) else None.
 Fixpoint directed_b (A : ty) : bool := match A with cell k _ A _ _ => eqk k To && directed_b A | _ => true end.
+(* A slice parameter is read from the initial carrier's projection. The
+   candidate is checked against both the signature and its slice conditions. *)
+Definition signature_core_arg (es : list entry) : option tm := match rev es with
+  | carrier :: proj B :: _ | carrier :: field (maps _ B) _ :: _ => core_arg (unwk 1 B)
+  | _ => None end.
+Definition first_or_last_b (n : nat) (P : sg) : bool :=
+  placed_b n (mode_of P) [] [] None P ||
+  match signature_core_arg (entries P) with
+  | Some Z =>
+      placed_b n (mode_of P) [] [] (Some Z) P &&
+      over_core_b Z (entries P) && check_sliced (checks_at n) [] Z [] (entries P)
+  | None => false end.
 Definition side_b (s : side_condition) : bool := match s with
   | s_gap k g A => (eqk k Eq || directed_b A) && match A with star => eqk k Eq && (g =? 0) | maps Xs _ => g <=? length Xs | cell _ g' _ _ _ => g =? g' end
   | s_coherent Θ A => coherent_b depth Θ A | s_cells A => match A with star => false | _ => true end | s_maps A => of_maps_b A
-  | s_signature P => placed_b depth (dir_mode P) [] [] None P
+  | s_signature P => first_or_last_b depth P
   | s_any P => entries_b depth AnySignature [] [] None (entries P) && match entries P with [] => true | _ :: es => forallb full_entry_b es end end.
 
 (* What went wrong: the first judgment that fails, with the type that the table gives *)

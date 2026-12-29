@@ -15,9 +15,8 @@ Theorem rename_generator_aligned Σ Ω P i A ps :
 Proof.
   destruct P as [d es]. intros row _ IH.
   apply (rename_generator_from_context_action Σ Ω d es i A ps row IH).
-  - intros ρ checked. apply (placed_signature_context_action _ d
-      (match d with First => FirstOnly | Last => LastOnly end) [] [] None).
-    unfold first_or_last in checked. now inversion checked.
+  - intros ρ checked. destruct (first_or_last_entries _ checked) as [bz entries_ok].
+    exact (placed_signature_context_action _ d _ [] [] bz _ entries_ok).
   - intro ρ. apply first_or_last_ambient_substitution.
 Qed.
 
@@ -31,8 +30,7 @@ Proof.
   { rewrite LiftRenaming.lift_row in row. destruct (i <? sg_mor (Sg d es)); [|discriminate].
     injection row as <- _.
     exact (derivable_side_holds Σ (s_signature (Sg d es)) (Forall_inv premises)). }
-  assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
-  { unfold first_or_last in placement. now inversion placement. }
+  destruct (first_or_last_entries _ placement) as [bz entries_ok].
   apply (rename_lift_from_checked_signature Σ Ω d es s i A ps); try assumption.
   - intros ρ prefix e tail ->.
     pose proof (SignatureSourceSubstitution.placed_suffix _ _ _ _ prefix _ entries_ok) as suffix.
@@ -51,12 +49,11 @@ Proof.
   cbn [rule_tm] in row. destruct (i <? sg_size P) eqn:bound; [|discriminate].
   injection row as <- <-.
   pose proof (derivable_side_holds Σ (s_signature P) (Forall_inv premises)) as placed.
-  assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
-  { unfold first_or_last in placed. now inversion placed. }
+  destruct (first_or_last_entries _ placed) as [bz entries_ok].
   set (target := sub_ctx f F ++ Δ).
   set (lifted := up_sub (length F) f).
-  pose proof (placed_signature_context_action lifted d _ [] [] None es entries_ok) as contexts.
-  pose proof (signature_entry_action_from_checked_entries lifted d _ [] [] None es entries_ok) as entry_action.
+  pose proof (placed_signature_context_action lifted d _ [] [] bz es entries_ok) as contexts.
+  pose proof (signature_entry_action_from_checked_entries lifted d _ [] [] bz es entries_ok) as entry_action.
   change (derivable Σ (j_tm target (gen (sub_sg lifted P) i)
     (sub_ty lifted (generator_result_type P i)))).
   rewrite generator_result_substitution.
@@ -84,8 +81,7 @@ Proof.
   destruct (i <? sg_mor P) eqn:bound; [|discriminate].
   injection row as <- <-.
   pose proof (derivable_side_holds Σ (s_signature P) (Forall_inv premises)) as placed.
-  assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
-  { unfold first_or_last in placed. now inversion placed. }
+  destruct (first_or_last_entries _ placed) as [bz entries_ok].
   apply Forall_cons_iff in premises as [_ premises].
   change (Forall (derivable Σ) (sg_ok Ω P ++ [j_args Ω s (sg_ctx es)])) in premises.
   apply Forall_app in premises as [formed args].
@@ -99,9 +95,9 @@ Proof.
   rewrite sg_ctx_length in width. change (length s = sg_size P) in width.
   set (target := sub_ctx f F ++ Δ).
   set (lifted := up_sub (length F) f).
-  pose proof (placed_signature_context_action lifted d _ [] [] None es entries_ok) as contexts.
-  pose proof (signature_entry_action_from_checked_entries lifted d _ [] [] None es entries_ok) as entries_action.
-  pose proof (placed_signature_cut_atoms_substitution lifted d _ [] [] None es entries_ok) as atoms.
+  pose proof (placed_signature_context_action lifted d _ [] [] bz es entries_ok) as contexts.
+  pose proof (signature_entry_action_from_checked_entries lifted d _ [] [] bz es entries_ok) as entries_action.
+  pose proof (placed_signature_cut_atoms_substitution lifted d _ [] [] bz es entries_ok) as atoms.
   change (derivable Σ (j_tm target (lft (sub_sg lifted P) (sub_args lifted s) i)
     (sub_ty lifted (lift_result_type P s i)))).
   pose proof (lift_result_substitution (length Ω) lifted d es s i placed scope context atoms width

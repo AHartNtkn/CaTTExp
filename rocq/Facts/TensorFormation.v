@@ -10,7 +10,7 @@ Proof. reflexivity. Qed.
 
 Local Lemma tensor_signature_placed A B : first_or_last (tensor_sg A B).
 Proof.
-  rewrite tensor_signature_shape. apply placed_sg.
+  rewrite tensor_signature_shape. apply ordinary_signature, placed_sg.
   - constructor; [repeat constructor|]. apply ok_field.
     + exact I.
     + exact I.

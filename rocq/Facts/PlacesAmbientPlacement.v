@@ -526,11 +526,30 @@ Theorem first_or_last_ambient_substitution f P :
   first_or_last P -> first_or_last (sub_sg f P).
 Proof.
   destruct placement_ambient_transport as (_ & _ & placement & _).
-  destruct P as [d es]. intro valid.
-  pose proof (placement _ _ _ _ _ valid f) as result.
-  change (placed (match d with First => FirstOnly | Last => LastOnly end) [] [] None
-    (Sg d (substitute_entries (up_sub 0 f) es))) in result.
-  now rewrite substitute_entries_zero_lift in result.
+  assert (unlift : forall i, up_sub 0 f i = f i).
+  { intro i. change (up_sub 0 f (0 + i) = f i). now rewrite up_sub_shift, wk_zero. }
+  assert (image : sub_sg (up_sub 0 f) P = sub_sg f P).
+  { pose proof (RenamingSyntax.sub_ty_ext (maps [] (gen P 0)) _ _ unlift) as same.
+    now injection same. }
+  assert (base_image : forall Z, sub (up_sub 0 f) Z = sub f Z).
+  { intro Z. pose proof (RenamingSyntax.sub_ty_ext (maps [] Z) _ _ unlift) as same.
+    now injection same. }
+  assert (image_mode : mode_of (sub_sg f P) = mode_of P) by (now destruct P).
+  intros [ordinary|Z placed_slice over_Z slice].
+  - apply ordinary_signature. rewrite image_mode, <- image.
+    exact (placement _ _ _ _ _ ordinary f).
+  - pose proof (placement _ _ _ _ _ placed_slice f) as placed_image.
+    pose proof (aligned_slice_ambient_transport_holds f _ [] Z P eq_refl
+      placed_slice over_Z slice placed_image) as slice_image.
+    change (placed (mode_of P) [] [] (Some (sub (up_sub 0 f) Z)) (sub_sg (up_sub 0 f) P))
+      in placed_image.
+    change (sliced [] (sub (up_sub 0 f) Z) [] (entries (sub_sg (up_sub 0 f) P)))
+      in slice_image.
+    rewrite image, base_image in placed_image, slice_image.
+    apply (core_slice_signature _ (sub f Z)).
+    + now rewrite image_mode.
+    + rewrite substitute_entries_direction. now apply over_core_substituted_entries.
+    + exact slice_image.
 Qed.
 
 Theorem any_signature_ambient_substitution f P :

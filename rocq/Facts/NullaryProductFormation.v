@@ -36,7 +36,7 @@ Qed.
 
 Local Lemma carrier_signature_placement d : first_or_last (Sg d [carrier]).
 Proof.
-  apply placed_sg.
+  apply ordinary_signature, placed_sg.
   - apply more_entries; [apply no_entries|now apply ok_carrier].
   - constructor; [exact I|constructor].
   - exact I.
@@ -53,7 +53,7 @@ Lemma point_signature Γ : holds (j_ctx Γ) ->
   first_signature_over Σ Γ [field (maps [] (var 0)) []; carrier].
 Proof.
   intros formed. constructor.
-  - apply placed_sg.
+  - apply ordinary_signature, placed_sg.
     + apply more_entries.
       * apply more_entries; [apply no_entries|now apply ok_carrier].
       * apply ok_field.

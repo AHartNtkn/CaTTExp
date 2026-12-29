@@ -58,8 +58,7 @@ Proof.
        | Forall _ (j_side (s_signature ?P) :: _) =>
            pose proof (derivable_side_holds Σ (s_signature P) (Forall_inv core)) as placed
        end.
-  all: assert (entries_ok : all_entries _ [] [] None es)
-       by (unfold first_or_last in placed; inversion placed; eassumption).
+  all: destruct (first_or_last_entries _ placed) as [bz entries_ok].
   all: pose proof (Forall_inv_tail core) as actual.
   all: lazymatch type of row with contracts_to _ (eLift ?P _) = _ =>
     change (Forall (derivable Σ) (sg_ok Ω P ++ ps)) in actual
@@ -214,8 +213,7 @@ Proof.
   rewrite premise_list in core, IH.
   pose proof (derivable_side_holds Σ _ (Forall_inv core)) as placed.
   change (first_or_last (Sg d es)) in placed.
-  assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
-  { unfold first_or_last in placed. now inversion placed. }
+  destruct (first_or_last_entries _ placed) as [bz entries_ok].
   pose proof (Forall_inv_tail core) as actual. apply Forall_app in actual as [actual _].
   destruct (substitute_signature_contraction_inputs Σ Ω Γ Δ F f d es _ s ps
     checked shape typed entries_ok args actual (Forall_inv_tail IH))

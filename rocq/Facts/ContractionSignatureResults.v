@@ -30,15 +30,15 @@ Local Lemma fixed_generator_signature f P i :
   sub f (gen P i) = gen P i -> sub_sg f P = P.
 Proof. now injection 1. Qed.
 
-Lemma generator_result_names n d m es i :
-  all_entries m [] [] None es -> i < sg_size (Sg d es) ->
+Lemma generator_result_names n d m es i {bz} :
+  all_entries m [] [] bz es -> i < sg_size (Sg d es) ->
   List.incl (ty_names n (generator_result_type (Sg d es) i)) (tm_names n (gen (Sg d es) i)).
 Proof.
   intros entries_ok bound. set (P := Sg d es).
   apply type_names_from_fixed_term.
   intros x _ fixed.
   pose proof (fixed_generator_signature _ P i fixed) as signature.
-  pose proof (placed_signature_context_action (omit_name x) d m [] [] None es entries_ok
+  pose proof (placed_signature_context_action (omit_name x) d m [] [] bz es entries_ok
     [] es eq_refl) as display.
   change (sg_ctx (entries (sub_sg (omit_name x) P)) = sub_ctx (omit_name x) (sg_ctx (entries P))) in display.
   now rewrite (generator_result_substitution _ P i bound display), signature.
@@ -51,9 +51,8 @@ Theorem typed_generator_support Γ P i :
 Proof.
   destruct P as [d es]. intros placed bound signature.
   apply term_support_from_syntax.
-  { apply (generator_result_names _ d (match d with First => FirstOnly | Last => LastOnly end)).
-    - now inversion placed.
-    - exact bound. }
+  { destruct (first_or_last_entries _ placed) as [bz checked].
+    exact (generator_result_names _ d _ es i checked bound). }
   set (P := Sg d es) in *.
   eapply ContractionTypedSupport.dependency_closed_equiv; [|exact signature].
   intro x. destruct (Nat.lt_ge_cases x (length Γ)) as [within|outside].
@@ -70,8 +69,8 @@ Proof.
     (in_dec Nat.eq_dec x (tm_names (length Γ) (gen P i))); tauto.
 Qed.
 
-Lemma signature_context_names_in_generator n d m es :
-  all_entries m [] [] None es ->
+Lemma signature_context_names_in_generator n d m es {bz} :
+  all_entries m [] [] bz es ->
   List.incl (ambient_context_names n (sg_ctx es)) (tm_names n (gen (Sg d es) 0)).
 Proof.
   intros entries_ok x used.
@@ -85,7 +84,7 @@ Proof.
   exfalso.
   apply (Logic.proj1 (tm_name_detection _ _ _ bound)) in absent.
   pose proof (fixed_generator_signature _ (Sg d es) 0 absent) as same.
-  pose proof (placed_signature_context_action (omit_name x) d m [] [] None es entries_ok [] es eq_refl)
+  pose proof (placed_signature_context_action (omit_name x) d m [] [] bz es entries_ok [] es eq_refl)
     as display.
   rewrite same in display.
   exact (Logic.proj2 (ambient_context_name_detection n _ x bound) (eq_sym display) used).
@@ -125,8 +124,7 @@ Lemma lift_result_names (Γ : list ty) d es s i :
     (tm_names (length Γ) (lft (Sg d es) s i)).
 Proof.
   intros placed scoped display width bound.
-  assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
-  { now inversion placed. }
+  destruct (first_or_last_entries _ placed) as [bz entries_ok].
   apply type_names_from_fixed_term. intros x _ fixed.
   change (lft (sub_sg (omit_name x) (Sg d es)) (sub_args (omit_name x) s) i =
     lft (Sg d es) s i) in fixed.
@@ -136,7 +134,7 @@ Proof.
   change (sub_args (omit_name x) s = s) in args.
   rewrite (lift_result_substitution (length Γ) (omit_name x) d es s i placed scoped display
     (placed_signature_cut_atoms_substitution (omit_name x) d
-      (match d with First => FirstOnly | Last => LastOnly end) [] [] None es entries_ok) width bound).
+      (match d with First => FirstOnly | Last => LastOnly end) [] [] bz es entries_ok) width bound).
   now rewrite signature, args.
 Qed.
 
@@ -152,7 +150,6 @@ Proof.
   apply term_support_from_syntax; [now apply lift_result_names|].
   eapply ContractionTypedSupport.dependency_closed_equiv; [intro x; symmetry; apply lift_names|].
   apply arguments; try assumption.
-  apply (signature_context_names_in_generator _ d
-    (match d with First => FirstOnly | Last => LastOnly end)).
-  now inversion placed.
+  destruct (first_or_last_entries _ placed) as [bz checked].
+  exact (signature_context_names_in_generator _ d _ es checked).
 Qed.

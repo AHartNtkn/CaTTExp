@@ -30,8 +30,8 @@ Proof. unfold lifts. now rewrite length_map, length_rev, length_seq. Qed.
 Local Lemma lift_direction_substitution f P : dir_of (sub_sg f P) = dir_of P.
 Proof. now destruct P. Qed.
 
-Local Lemma lift_pair_result_substitution n f m d es i σ τ h :
-  all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
+Local Lemma lift_pair_result_substitution n f m d es i σ τ h {bz} :
+  all_entries m [] [] bz es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   signature_cut_atoms_substitution f es -> i < total mor_size es ->
   length σ = total entry_size es -> length τ = total entry_size es -> length h = i ->
   sub_ty f (mor_ty d es i σ τ h (one_mor d es σ)) =
@@ -39,9 +39,9 @@ Local Lemma lift_pair_result_substitution n f m d es i σ τ h :
     (one_mor d (substitute_entries f es) (sub_args f σ)).
 Proof.
   intros placed signature context atoms index σ_width τ_width h_width.
-  rewrite (mor_ty_checked_substitution n f m d es i σ τ h (one_mor d es σ))
+  rewrite (mor_ty_checked_substitution n f m d es i σ τ h (one_mor d es σ) (bz := bz))
     by (try assumption; apply one_mor_length).
-  rewrite (one_mor_checked_substitution n f m d es σ) by assumption.
+  rewrite (one_mor_checked_substitution n f m d es σ (bz := bz)) by assumption.
   reflexivity.
 Qed.
 
@@ -53,6 +53,7 @@ Theorem lift_result_substitution n f d es s i :
   lift_result_type (sub_sg f (Sg d es)) (sub_args f s) i.
 Proof.
   intros placement signature context atoms s_width i_bound.
+  destruct (first_or_last_entries _ placement) as [bz entries_ok].
   pose proof (gens_length (Sg d es)) as gen_width.
   pose proof (lifts_length (Sg d es) s i) as lift_width.
   unfold lift_result_type.
@@ -60,7 +61,6 @@ Proof.
   rewrite <- gens_substitution, <- lifts_substitution.
   destruct d; cbn [dir_of entries].
   all: eapply (lift_pair_result_substitution n f); try eassumption.
-  all: unfold first_or_last in placement; inversion placement; eassumption.
 Qed.
 
 Lemma signature_cut_atoms_from_parts_and_sources f d es :
@@ -126,8 +126,8 @@ Proof.
   pose proof (placement lifted side) as placed_image.
   pose proof (signature_context_action_from_parts f d es (parts lifted)) as contexts.
   assert (entries_commute : signature_entry_action f d es).
-  { eapply (signature_entry_action_from_checked_entries f d _ [] [] None).
-    unfold first_or_last in side. inversion side. eassumption. }
+  { destruct (first_or_last_entries _ side) as [bz entries_ok].
+    exact (signature_entry_action_from_checked_entries f d _ [] [] bz _ entries_ok). }
   change (derivable Σ (j_tm target (ren lifted (lft P s i)) (ren_ty lifted (lift_result_type P s i)))).
   rewrite ren_tm_as_sub, ren_ty_as_sub.
   change (derivable Σ (j_tm target (sub f (lft P s i)) (sub_ty f (lift_result_type (Sg d es) s i)))).

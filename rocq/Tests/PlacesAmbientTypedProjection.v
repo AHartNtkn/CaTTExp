@@ -152,7 +152,7 @@ Proof.
   - apply r_tm. reflexivity.
   - constructor.
     + eapply derive; [apply r_side|constructor].
-      exact (placement None).
+      apply ordinary_signature. exact (placement None).
     + constructor; [exact context|constructor].
 Qed.
 

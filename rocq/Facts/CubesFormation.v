@@ -50,7 +50,7 @@ Qed.
 
 Local Lemma cubes_signature_placed X : first_or_last (cubes_sg X).
 Proof.
-  rewrite cubes_signature_shape. apply placed_sg.
+  rewrite cubes_signature_shape. apply ordinary_signature, placed_sg.
   - constructor.
     + constructor; [repeat constructor|].
       apply ok_field; try exact I.

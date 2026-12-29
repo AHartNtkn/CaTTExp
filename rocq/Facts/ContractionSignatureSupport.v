@@ -127,8 +127,8 @@ Proof.
   tauto.
 Qed.
 
-Local Lemma fields_fixed_by_signature f m (d : dir) Γ es :
-  all_entries m [] [] None es ->
+Local Lemma fields_fixed_by_signature f m (d : dir) Γ es {bz} :
+  all_entries m [] [] bz es ->
   substitute_entries f es = es ->
   Forall (fixed_ambient_fields (length Γ) f) (entry_premises Γ es).
 Proof.
@@ -141,7 +141,7 @@ Proof.
   change (substitute_entries f es = es) in earlier.
   cbn [entry_premises]. rewrite app_assoc.
   apply Forall_app. split; [|exact (IH tail earlier)].
-  pose proof (signature_entry_action_from_checked_entries f d m [] [] None (e :: es)
+  pose proof (signature_entry_action_from_checked_entries f d m [] [] bz (e :: es)
     all [] e es eq_refl Γ Γ) as images.
   cbn beta zeta in images.
   assert (signature : sub_sg f (Sg d es) = Sg d es) by exact (f_equal (Sg d) earlier).
@@ -154,8 +154,8 @@ Proof.
   rewrite length_app, Nat.add_sub, sg_ctx_length. now split.
 Qed.
 
-Local Lemma signature_name_coverage Γ d m es x :
-  all_entries m [] [] None es -> x < length Γ ->
+Local Lemma signature_name_coverage Γ d m es x {bz} :
+  all_entries m [] [] bz es -> x < length Γ ->
   (In x (tm_names (length Γ) (gen (Sg d es) 0)) <->
    In x (ambient_context_names (length Γ) (sg_ctx es) ++
      flat_map (premise_names Γ) (entry_premises Γ es))).
@@ -196,8 +196,8 @@ Proof.
     (in_dec Nat.eq_dec x (display ++ auxiliary)); tauto.
 Qed.
 
-Theorem placed_signature_names_closed Σ Γ d m es :
-  definitions_ok Σ -> all_entries m [] [] None es ->
+Theorem placed_signature_names_closed Σ Γ d m es {bz} :
+  definitions_ok Σ -> all_entries m [] [] bz es ->
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
   Forall derivation_support (sg_ok Γ (Sg d es)) ->
   dependency_closed (original_dependencies Γ) (tm_names (length Γ) (gen (Sg d es) 0)).

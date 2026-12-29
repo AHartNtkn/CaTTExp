@@ -7,22 +7,22 @@ From CaTTExp.Facts Require Import SignaturePlacedContextSubstitution SignatureSo
   SignatureContextSubstitution SourceSubstitution StructureSourceSubstitution.
 Import ListNotations.
 
-Local Lemma lift_mor_context_substitution n f m d es σ τ :
-  all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
+Local Lemma lift_mor_context_substitution n f m d es σ τ {bz} :
+  all_entries m [] [] bz es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   sub_ctx f (mor_ctx (Sg d es) σ τ (one_mor d es σ)) =
   mor_ctx (sub_sg f (Sg d es)) (sub_args f σ) (sub_args f τ)
     (one_mor d (substitute_entries f es) (sub_args f σ)).
 Proof.
   intros placed scope display widthσ widthτ.
-  rewrite (mor_ctx_checked_substitution n f m d es) by (try assumption; apply one_mor_length).
-  rewrite (one_mor_checked_substitution n f m d es) by
-    (try assumption; exact (placed_signature_cut_atoms_substitution f d m [] [] None es placed)).
+  rewrite (mor_ctx_checked_substitution n f m d es σ τ (one_mor d es σ) (bz := bz)) by (try assumption; apply one_mor_length).
+  rewrite (one_mor_checked_substitution n f m d es σ (bz := bz)) by
+    (try assumption; exact (placed_signature_cut_atoms_substitution f d m [] [] bz es placed)).
   reflexivity.
 Qed.
 
-Lemma lift_contraction_data_substitution n f m d es s :
-  all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
+Lemma lift_contraction_data_substitution n f m d es s {bz} :
+  all_entries m [] [] bz es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length s = total entry_size es ->
   let P := Sg d es in
   let Q := sub_sg f P in
@@ -44,8 +44,8 @@ Proof.
   - rewrite substituted_signature_mor_size. apply LiftRenaming.lifts_substitution.
 Qed.
 
-Lemma morphism_contraction_data_substitution n f m d es s :
-  all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
+Lemma morphism_contraction_data_substitution n f m d es s {bz} :
+  all_entries m [] [] bz es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length s = total entry_size es ->
   let P := Sg d es in let Q := sub_sg f P in
   let k := sg_size P in let k' := sg_size Q in
@@ -57,12 +57,12 @@ Lemma morphism_contraction_data_substitution n f m d es s :
 Proof.
   intros placed scope display width P Q k k' t ones ones'.
   pose proof (one_mor_checked_substitution n f m d es s placed scope display
-    (placed_signature_cut_atoms_substitution f d m [] [] None es placed) width) as identity.
+    (placed_signature_cut_atoms_substitution f d m [] [] bz es placed) width) as identity.
   fold t ones in identity.
   change (sub_args f ones = ones') in identity.
   assert (same_width : k' = k) by apply substituted_signature_entry_size.
   rewrite same_width. split.
-  - pose proof (placed_signature_context_action f d m [] [] None es placed [] es eq_refl) as displayed.
+  - pose proof (placed_signature_context_action f d m [] [] bz es placed [] es eq_refl) as displayed.
     fold P Q in displayed.
     rewrite sub_ctx_app, sg_ctx_length, <- displayed.
     change (total entry_size es) with k. f_equal.
@@ -107,8 +107,7 @@ Lemma checked_lift_contraction_image Σ Ω target f d es s ps qs K :
     Forall (derivable Σ) (premises K').
 Proof.
   intros P Q placed scope context row args args_image signature_ok typed_args.
-  assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
-  { unfold first_or_last in placed. unfold P in placed. now inversion placed. }
+  destruct (first_or_last_entries _ placed) as [bz entries_ok].
   pose proof (subst_ok_length _ _ _ _ args) as width. rewrite sg_ctx_length in width.
   pose proof (lift_contraction_data_substitution (length Ω) f _ d es s
     entries_ok scope context width) as data.

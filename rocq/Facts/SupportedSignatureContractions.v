@@ -7,9 +7,9 @@ From CaTTExp.Facts Require Import ContractionNameSupport ContractionRank Contrac
   SubstitutionInduction SupportedContractionSubstitution SupportedFlatArguments
   SupportedSubstitution SupportedSubstitutionRows SupportedSubstitutionSignature TypedSignaturePremises.
 
-Local Lemma supported_signature_contraction_inputs Σ Γ Δ W f d es m s ps :
+Local Lemma supported_signature_contraction_inputs Σ Γ Δ W f d es m s ps {bz} :
   definitions_ok Σ -> typed_term_weakening Σ -> supported_substitution Σ Γ Δ W f ->
-  all_entries m [] [] None es ->
+  all_entries m [] [] bz es ->
   List.incl (tm_names (length Γ) (gen (Sg d es) 0) ++ argument_names (length Γ) s) W ->
   subst_ok Γ s (sg_ctx es) = Some ps ->
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
@@ -29,7 +29,7 @@ Proof.
   - apply (supported_signature_ok Σ Γ Δ W f d es m checked weaken typed placed);
       [|exact actual|exact signature_IH|exact signature_suffixes].
     intros x member. apply used, in_or_app. now left.
-  - rewrite (placed_signature_context_action f d m [] [] None es placed [] es eq_refl).
+  - rewrite (placed_signature_context_action f d m [] [] bz es placed [] es eq_refl).
     exact (supported_flat_arguments Σ Γ Δ W f s (sg_ctx es) ps typed context
       (supported_signature_argument_names Γ W d es m s placed used) row args_IH).
 Qed.
@@ -41,7 +41,7 @@ Local Lemma checked_contraction_telescope_support Σ Γ E K :
 Proof.
   intros checked row original.
   assert (signature : checked_signature_display_support Σ).
-  { intros G d m es. exact (placed_signature_names_closed Σ G d m es checked). }
+  { intros G d m es bz. exact (placed_signature_names_closed Σ G d m es (bz := bz) checked). }
   apply (ContractionTypedAgreement.checked_telescope_support_from_signatures Σ
     checked signature Γ E K row original).
   eapply Forall_impl; [|exact original].
@@ -66,8 +66,7 @@ Proof.
   rewrite premise_list in original, IH, suffixes.
   pose proof (derivable_side_holds Σ _ (Forall_inv original)) as placed.
   change (first_or_last (Sg d es)) in placed.
-  assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
-  { unfold first_or_last in placed. now inversion placed. }
+  destruct (first_or_last_entries _ placed) as [bz entries_ok].
   pose proof (Forall_inv_tail original) as actual. apply Forall_app in actual as [actual _].
   assert (names : List.incl (tm_names (length Γ) (gen (Sg d es) 0) ++ argument_names (length Γ) s) W).
   { intros x member. apply used.

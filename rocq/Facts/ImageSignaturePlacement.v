@@ -11,10 +11,10 @@ Local Definition image_entries_with w :=
       (Hc W X (thenm W H X (gen Q 1) a) (thenm W H X (gen Q 1) b) (gen Q 2)));
    over w; op_ (maps [v 0] X); over (v 2)].
 Local Definition image_with w := sig First 3 (image_entries_with w) [v 2;v 1;v 0].
-Local Lemma image_stub_placed : first_or_last (image_with (v 1)).
+Local Lemma image_stub_placed : placed FirstOnly [] [] None (image_with (v 1)).
 Proof.
-  change (side_holds (s_signature (image_with (v 1)))).
-  apply side_b_sound. vm_compute. reflexivity.
+  apply (PlaceChecks.check_placed_sound _ (PlacesSound.checks_at_sound depth)).
+  vm_compute. reflexivity.
 Qed.
 
 Local Definition prefix := entries (sig First 3 (firstn 5 (image_entries_with (v 0))) [v 2;v 1;v 0]).
@@ -32,7 +32,6 @@ Proof. destruct 1; assumption. Qed.
 Local Lemma image_prefix_placed : all_entries FirstOnly [] [] None prefix.
 Proof.
   pose proof image_stub_placed as stub_placement.
-  change (placed FirstOnly [] [] None (image_with (v 1))) in stub_placement.
   pose proof (placed_entries _ _ _ _ _ stub_placement) as checked.
   rewrite image_with_entries in checked.
   exact (SignaturePlacedContextSubstitution.all_entries_suffix _ _ _ _ [over (v 7); image_last_field; over (image_witness (v 1))] _ checked).
@@ -41,6 +40,7 @@ Qed.
 Local Lemma image_with_placed w : over_ctx 1 (image_witness w) -> first_or_last (image_with w).
 Proof.
   intros earlier.
+  apply ordinary_signature.
   change (placed FirstOnly [] [] None (image_with w)).
   apply placed_sg; rewrite image_with_entries.
   - apply more_entries.

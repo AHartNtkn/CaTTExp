@@ -32,32 +32,32 @@ Proof.
   rewrite width. cbn [total entry_size]. lia.
 Qed.
 
-Lemma top_el_carrier m v s es :
-  all_entries m [] [] None (el v s :: es) ->
-  exists tail, es = carrier :: tail.
+Lemma top_el_carrier m v s es {bz} :
+  all_entries m [] [] bz (el v s :: es) ->
+  (exists tail, es = carrier :: tail) \/ (exists B tail, es = proj B :: carrier :: tail).
 Proof.
-  intros placed. inversion placed as [|? ? ? ? ? ? _ head]; subst.
+  intros placed. inversion placed as [|? ? ? ? ? ? preceding head]; subst.
   inversion head; subst.
   destruct es as [|e es]; [contradiction|].
-  destruct e; cbn in *; try contradiction. now exists es.
+  destruct e; cbn in *; try contradiction.
+  - left. now exists es.
+  - inversion preceding as [|? ? ? ? ? ? _ projection]; subst.
+    inversion projection; subst. right. do 2 eexists. reflexivity.
 Qed.
 
-Lemma el_structure_args_scope n m v s es σ :
-  all_entries m [] [] None (el v s :: es) ->
+Lemma el_structure_args_scope n m v s es σ {bz} :
+  all_entries m [] [] bz (el v s :: es) ->
   length σ = total entry_size (el v s :: es) -> scoped_args n σ ->
   let '(X,E,p) := el_at es σ in scoped_tm n X /\ scoped_tm n E /\ scoped_tm n p.
 Proof.
   intros placed width args.
-  destruct (top_el_carrier m v s es placed) as (tail & ->).
-  change (scoped_tm n (nth 8 σ (var 0)) /\ scoped_tm n (nth 7 σ (var 0)) /\
-    scoped_tm n (nth 6 σ (var 0))).
-  assert (available : 8 < length σ).
-  { rewrite width. change (8 < 8 + (1 + total entry_size tail)). lia. }
-  repeat split; apply scoped_args_nth_default; [exact args|lia|exact args|lia|exact args|lia].
+  destruct (top_el_carrier m v s es placed) as [[tail ->]|[B [tail ->]]].
+  all: cbn [el_at fib_size Nat.add Nat.sub total entry_size] in *.
+  all: repeat split; apply scoped_args_nth_default; [exact args|lia|exact args|lia|exact args|lia].
 Qed.
 
-Theorem identity_el_scope (self_scope : self_pull_display_scope) n m d v s es j σ ones :
-  all_entries m [] [] None (el v s :: es) ->
+Theorem identity_el_scope (self_scope : self_pull_display_scope) n m d v s es j σ ones {bz} :
+  all_entries m [] [] bz (el v s :: es) ->
   length σ = total entry_size (el v s :: es) -> scoped_args n σ ->
   scoped_tm n (one_comp d es (el v s) j σ ones).
 Proof.

@@ -2,7 +2,7 @@
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Places Scope.
 From CaTTExp.Facts Require Import IdentityComponentScope MorphismAtomScope
-  MorphismComponentScope MorphismSourceWeakening NamedScope PartSourceArity ScopeTraversal
+  MorphismComponentScope MorphismSourceWeakening NamedScope PartSourceArity PlacesAmbientSyntax ScopeTraversal
   SignaturePrefixes SignatureScope SourceSubstitution StructureSourceScope StructureSourceWeakening.
 Import ListNotations.
 
@@ -67,9 +67,9 @@ Proof.
   - apply map_id.
 Qed.
 
-Lemma over_cell_records_scope n m es w c i r j :
+Lemma over_cell_records_scope n m es w c i r j {bz} :
   j < mor_size (over_cell w c i r) ->
-  all_entries m [] [] None (over_cell w c i r :: es) ->
+  all_entries m [] [] bz (over_cell w c i r :: es) ->
   scoped_ctx n (sg_ctx (over_cell w c i r :: es)) ->
   Forall (scoped_recorded_source n (cut (over_cell w c i r) j es))
     (part_sources es (over_cell w c i r) j).
@@ -93,9 +93,9 @@ Proof.
     now apply singleton_record_cons.
 Qed.
 
-Lemma over_cell_first_records_scope n m es w r j :
+Lemma over_cell_first_records_scope n m es w r j {bz} :
   j < mor_size (over_cell_first w r) ->
-  all_entries m [] [] None (over_cell_first w r :: es) ->
+  all_entries m [] [] bz (over_cell_first w r :: es) ->
   scoped_ctx n (sg_ctx (over_cell_first w r :: es)) ->
   Forall (scoped_recorded_source n (cut (over_cell_first w r) j es))
     (part_sources es (over_cell_first w r) j).
@@ -148,26 +148,21 @@ Proof.
   - now apply term_record_cons.
 Qed.
 
-Local Lemma family_ok_width vis N F :
-  family_ok vis [] None N F ->
-  Forall (fun f => length (data f) = fib_size) (family_data N F).
-Proof.
-  intros checked.
-  destruct (SignatureScope.ordinary_family_shape _ _ _ checked) as (v & s & args & -> & width).
-  cbn [family_data data]. now constructor.
-Qed.
-
-Local Lemma checked_value_sources vis w :
-  star_term vis [] None w ->
+Local Lemma checked_value_sources vis w {bz} :
+  star_term vis [] bz w ->
   match w with
   | structure Z P => over_core Z (entries P)
   | _ => Forall (fun f => length (data f) = fib_size) (value_families w)
   end.
-Proof. intros checked. inversion checked; subst; cbn [value_families]; eauto using family_ok_width. Qed.
+Proof.
+  intro checked.
+  pose proof (star_term_fibration_widths _ _ _ _ checked) as widths.
+  inversion checked; subst; assumption.
+Qed.
 
-Local Lemma value_record_scope n es w r :
+Local Lemma value_record_scope n es w r {bz} :
   scoped_value (total entry_size es+n) w ->
-  star_term (es ++ []) [] None w -> recorded es (val_total w) r ->
+  star_term (es ++ []) [] bz w -> recorded es (val_total w) r ->
   scoped_recorded_source n es (of_value w r).
 Proof.
   destruct r; [|intros; exact I].
@@ -201,14 +196,14 @@ Proof.
   split; [lia|]. rewrite Nat.sub_diag. exists (var 0). reflexivity.
 Qed.
 
-Local Lemma star_end_source n es F G r :
+Local Lemma star_end_source n es F G r {bz} :
   scoped_value (total entry_size es+n) F -> scoped_value (total entry_size es+n) G ->
-  star_term (es ++ []) [] None F -> star_term (es ++ []) [] None G ->
+  star_term (es ++ []) [] bz F -> star_term (es ++ []) [] bz G ->
   recorded es (val_total (fst (star_ends F G))) r ->
   scoped_recorded_source n es (of_value (fst (star_ends F G)) r).
 Proof.
   unfold star_ends. destruct (star_sign F G); cbn [fst]; intros;
-    now apply value_record_scope.
+    now apply (value_record_scope _ _ _ _ (bz := bz)).
 Qed.
 
 Local Lemma field_sources_scoped n es A records :
@@ -239,26 +234,26 @@ Proof.
   now apply record_sources_cons.
 Qed.
 
-Local Lemma first_value_component_source n es w r :
+Local Lemma first_value_component_source n es w r {bz} :
   scoped_value (total entry_size es+n) w ->
-  star_term (es ++ []) [] None w -> recorded es (val_total w) r ->
+  star_term (es ++ []) [] bz w -> recorded es (val_total w) r ->
   Forall (scoped_recorded_source n es) [of_value (wkv 0 w) r].
-Proof. intros. rewrite SignatureScope.wk_value_zero. constructor; [now apply value_record_scope|constructor]. Qed.
+Proof. intros. rewrite SignatureScope.wk_value_zero. constructor; [now apply (value_record_scope _ _ _ _ (bz := bz))|constructor]. Qed.
 
-Local Lemma next_value_component_source n es w r e :
+Local Lemma next_value_component_source n es w r e {bz} :
   entry_size e = 1 ->
   scoped_value (total entry_size es+n) w ->
-  star_term (es ++ []) [] None w -> recorded es (val_total w) r ->
+  star_term (es ++ []) [] bz w -> recorded es (val_total w) r ->
   Forall (scoped_recorded_source n (e :: es)) [of_value (wkv 1 w) r].
 Proof.
   intros width scoped checked record.
   constructor; [|constructor].
-  rewrite <- width. now apply value_record_cons, value_record_scope.
+  rewrite <- width. now apply value_record_cons, (value_record_scope _ _ _ _ (bz := bz)).
 Qed.
 
-Local Lemma ordinary_part_records_scope n m d es e j :
+Local Lemma ordinary_part_records_scope n m d es e j {bz} :
   e <> carrier -> mor_size e <= 2 -> j < mor_size e ->
-  all_entries m [] [] None (e :: es) ->
+  all_entries m [] [] bz (e :: es) ->
   scoped_sg n (Sg d (e :: es)) -> scoped_ctx n (sg_ctx (e :: es)) ->
   Forall (scoped_recorded_source n (cut e j es)) (part_sources es e j).
 Proof.
@@ -287,11 +282,11 @@ Proof.
   - destruct (Logic.proj1 signature) as (left & right & _).
     destruct j as [|[|j]]; cbn [mor_size] in index; try lia.
     + cbn [cut part_sources]. rewrite SignatureScope.wk_value_zero.
-      constructor; [now apply star_end_source|constructor].
+      constructor; [now apply (star_end_source _ _ _ _ _ (bz := bz))|constructor].
     + cbn [cut first_part part_sources]. constructor; [|constructor].
       change (scoped_recorded_source n (star_cell_first F G r (first_star_faces bs) :: es)
         (of_value (wkv (entry_size (star_cell_first F G r (first_star_faces bs))) (fst (star_ends F G))) r)).
-      now apply value_record_cons, star_end_source.
+      now apply value_record_cons, (star_end_source _ _ _ _ _ (bz := bz)).
   - assert (j = 0) by (cbn [mor_size] in index; lia). subst j.
     cbn [cut part_sources]. eapply first_value_component_source; try eassumption.
     exact (Logic.proj1 signature).
@@ -299,12 +294,12 @@ Proof.
   - destruct (Logic.proj1 signature) as (left & right & _).
     assert (j = 0) by (cbn [mor_size] in index; lia). subst j.
     cbn [cut part_sources]. rewrite SignatureScope.wk_value_zero.
-    constructor; [now apply star_end_source|constructor].
+    constructor; [now apply (star_end_source _ _ _ _ _ (bz := bz))|constructor].
 Qed.
 
 Theorem ordinary_component_sources_scoped : ordinary_component_sources_scope.
 Proof.
-  intros n m d es e j noncarrier width index placements signature context.
+  intros n m d es e j bz noncarrier width index placements signature context.
   assert (ordinary : match e with carrier | el _ _ => False | _ => True end).
   { destruct e; cbn [mor_size] in width; try exact I; [contradiction|lia]. }
   destruct (part_sources_base _ _ _ _ placements index ordinary) as (Xs & Z & base & bounded).

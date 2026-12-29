@@ -164,6 +164,6 @@ Proof.
   change (derivable Σ (j_tm Γ
     (gen (Sg Last ([] ++ star_cell To malformed malformed None [] :: Cs)) 0) A)) in typed.
   destruct (generated_star_values Σ Γ Last [] Cs To malformed malformed None [] 0 A typed)
-    as [value _].
+    as [bz [value _]].
   eapply malformed_not_value; eassumption.
 Qed.

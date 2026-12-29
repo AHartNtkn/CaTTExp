@@ -301,6 +301,11 @@ Facts/AmbientOperationFormation.v
 Facts/RecordedObjectSourceFormation.v
 Facts/CarrierSourceFormation.v
 Facts/MorphismTelescopeFormation.v
+Facts/RecordedOperationFormation.v
+Facts/RecordedSourceActions.v
+Facts/RecordedSignatureSyntax.v
+Facts/RecordedSignatureActions.v
+Facts/RecordedSignatureFormation.v
 Facts/AmbientSignatureFormation.v
 Facts/AmbientLiftFormation.v
 Facts/TypedSignaturePremises.v

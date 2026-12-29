@@ -105,6 +105,7 @@ with entry_ok : mode -> list entry -> list entry -> option tm -> list entry -> e
 | ok_star_cell m vis hid bz es k F G r bs : m <> FirstOnly -> closed es -> star_term (es ++ vis) hid bz F -> star_term (es ++ vis) hid bz G -> val_source F = val_source G ->
     match value_sign F, value_sign G with Some a, Some b => a = b | _, _ => True end ->
     (m = LastOnly -> from_carrier vis hid bz es (val_source F)) -> (m <> LastOnly -> cov (es ++ vis) hid bz (val_source F)) ->
+    cov (es ++ vis) [] bz (val_total (snd (star_ends F G))) ->
     (bs <> [] -> k = Eq /\ Nat.Even (length bs)) -> recorded es (val_total (fst (star_ends F G))) r -> entry_ok m vis hid bz es (star_cell k F G r bs)
 | ok_over_value_first vis hid bz es w r X v s G : value_over_ctx (from_declaration es) w ->
     match es with field A _ :: es => proj_of es (target_of A) = None | _ => True end ->
@@ -120,7 +121,8 @@ with entry_ok : mode -> list entry -> list entry -> option tm -> list entry -> e
     closed es -> star_term (es ++ vis) hid bz F -> star_term (es ++ vis) hid bz G ->
     val_source F = val_source G ->
     match value_sign F, value_sign G with Some a, Some b => a = b | _, _ => True end ->
-    cov (es ++ vis) hid bz (val_source F) -> recorded es (val_total (fst (star_ends F G))) r ->
+    cov (es ++ vis) hid bz (val_source F) -> cov (es ++ vis) [] bz (val_total (snd (star_ends F G))) ->
+    recorded es (val_total (fst (star_ends F G))) r ->
     entry_ok AnySignature vis hid bz es (star_cell_first F G r bs)
 (* the three lines of the table: the sources and the target of an entry *)
 with between : mode -> list entry -> list entry -> option tm -> list entry -> list tm -> tm -> Prop :=

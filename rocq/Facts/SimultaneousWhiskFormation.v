@@ -32,8 +32,8 @@ Proof.
     generic gap_of face_args flat_map combine map].
   rewrite !whisk_hom_map.
   cbn [ty_of faces base_of base_ty fold_left].
-  unfold gencoh, whisk_map_context, whisk_map_levels, whisk_map_prefix, whisk_map_result, whisk_map_arguments.
-  unfold whisk_map_levels, whisk_map_prefix.
+  unfold gencoh, whisk_map_context, whisk_map_result, whisk_map_arguments,
+    whisk_map_levels, whisk_map_prefix.
   cbn [app]. rewrite ?app_nil_r, ?repeat_app, <- !app_assoc. reflexivity.
 Qed.
 

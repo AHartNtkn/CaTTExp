@@ -5,7 +5,8 @@ From CaTTExp.Facts Require Import AmbientOperationFormation ConeSubstitution
   JudgmentPresentations MorphismTelescopeFormation OrdinaryMorphismFormation PlacesAmbientSyntax Presupposition ProductProjectionTyping ResidualFormation
   RenamingInduction RenamingSound RuleScope RuleWidths StructureSourceSubstitution SignaturePlacedContextSubstitution
   ScopeTraversal SignatureScope SourceMap SourceSubstitution Substitution SubstitutionJudgment
-  TermFormation TypedRenaming TypingScope LiftComponentSubstitution.
+  TermFormation TypedRenaming TypingScope LiftComponentSubstitution
+  RecordedSignatureFormation RecordedSignatureSyntax.
 Import ListNotations.
 
 Definition ambient_operation_entry es Xs i : entry :=
@@ -171,20 +172,17 @@ Qed.
 Definition ambient_entry es e : Prop :=
   or (e = carrier) (exists Xs i, e = ambient_operation_entry es Xs i /\ carrier_at es i).
 
-Local Lemma ambient_entry_dimensions es e :
-  ambient_entry es e -> entry_size e = 1 /\ mor_size e = 1.
-Proof. intros [-> | (Xs & i & -> & _)]; now split. Qed.
+Lemma ambient_entries_are_operation_entries es :
+  ambient_entries es -> operation_entries es.
+Proof.
+  induction 1 as [|es tail IH|es Xs i tail IH bound]; [constructor|now constructor|].
+  change (operation_entries
+    (recorded_operation_entry (map (wk (total entry_size es)) Xs) (repeat None (length Xs)) i :: es)).
+  apply operation_field; try assumption.
+  induction Xs as [|X Xs IH_Xs]; constructor; [constructor|exact IH_Xs].
+Qed.
 
-Local Lemma ambient_entry_signature es e :
-  ambient_entries es -> ambient_entry es e -> ambient_entries (e :: es).
-Proof. intros tail [-> | (Xs & i & -> & bound)]; now constructor. Qed.
-
-Definition formed_morphism_contexts Σ es :=
-  forall Γ d σ τ,
-    derivable Σ (j_ctx (sg_ctx es ++ Γ)) ->
-    derivable Σ (j_args Γ σ (sg_ctx es)) ->
-    derivable Σ (j_args Γ τ (sg_ctx es)) ->
-    derivable Σ (j_ctx (mor_ctx (Sg d es) σ τ (one_mor d es σ) ++ Γ)).
+Definition formed_morphism_contexts := RecordedSignatureFormation.formed_morphism_contexts.
 
 Lemma ambient_frame_formed_from_weakened_contexts Σ Γ d es σ :
   definitions_ok Σ -> ambient_entries es ->
@@ -193,82 +191,8 @@ Lemma ambient_frame_formed_from_weakened_contexts Σ Γ d es σ :
   derivable Σ (j_ctx (morphism_frame (Sg d es) σ ++ Γ)).
 Proof.
   intros checked fragment formed source context.
-  destruct (ambient_signature_scopes Σ Γ d es checked fragment formed) as (placed & scope & display).
-  pose proof (arguments_length _ _ _ _ source) as width. rewrite sg_ctx_length in width.
-  set (k := total entry_size es). set (P := Sg d es).
-  set (W := wk_sg k P).
-  change (formed_morphism_contexts Σ (entries W)) in context.
-  assert (displayW : sg_ctx (entries W) = sub_ctx (shift_variables k) (sg_ctx es)).
-  { now apply weakened_ambient_signature_context. }
-  assert (well_formed : derivable Σ (j_ctx (sg_ctx (entries W) ++ sg_ctx es ++ Γ))).
-  { rewrite displayW. pose proof (weaken_relative_context Σ Γ (sg_ctx es) (sg_ctx es) checked formed formed) as image.
-    now rewrite sg_ctx_length in image. }
-  assert (sourceW : derivable Σ (j_args (sg_ctx es ++ Γ) (map (wk k) σ) (sg_ctx (entries W)))).
-  { rewrite displayW. pose proof (weaken_relative_arguments Σ Γ (sg_ctx es) σ (sg_ctx es) checked formed source) as image.
-    now rewrite sg_ctx_length in image. }
-  assert (targetW : derivable Σ (j_args (sg_ctx es ++ Γ) (vs 0 k) (sg_ctx (entries W)))).
-  { rewrite displayW. pose proof (variables_of_weakened_telescope Σ Γ (sg_ctx es) [] formed) as variables.
-    change (derivable Σ (j_args (sg_ctx es ++ Γ) (vs 0 (length (sg_ctx es)))
-      (sub_ctx (shift_variables (length (sg_ctx es))) (sg_ctx es)))) in variables.
-    now rewrite sg_ctx_length in variables. }
-  specialize (context _ d _ _ well_formed sourceW targetW).
-  change (Sg d (entries W)) with W in context.
-  unfold W, P in context. rewrite (weakened_morphism_identity (length Γ) d es k σ placed scope display width) in context.
-  unfold morphism_frame. rewrite <- app_assoc.
-  exact context.
-Qed.
-
-Local Lemma ambient_new_component Σ Γ d es e σ τ h x y :
-  definitions_ok Σ -> ambient_entries es -> ambient_entry es e ->
-  derivable Σ (j_ctx (sg_ctx (e :: es) ++ Γ)) ->
-  derivable Σ (j_args Γ (x :: σ) (sg_ctx (e :: es))) ->
-  derivable Σ (j_args Γ (y :: τ) (sg_ctx (e :: es))) ->
-  derivable Σ (j_args Γ h (mor_ctx (Sg d es) σ τ (one_mor d es σ))) ->
-  derivable Σ (j_ctx (morphism_frame (Sg d es) σ ++ Γ)) ->
-  let ones := one_mor d es σ in
-  derivable Σ (j_ty Γ (comp_ty d es e 0 (x :: σ) (y :: τ) h ones)) /\
-  derivable Σ (j_tm Γ (one_comp d es e 0 (x :: σ) ones)
-    (comp_ty d es e 0 (x :: σ) (x :: σ) ones ones)).
-Proof.
-  intros checked fragment entry formed source target components frame ones.
-  destruct (ambient_entry_dimensions es e entry) as [width _].
-  assert (split_ctx : sg_ctx (e :: es) = part_ty es e 0 :: sg_ctx es).
-  { cbn [sg_ctx]. now rewrite width. }
-  rewrite split_ctx in formed, source, target.
-  apply arguments_ext_iff in source as [source x_at].
-  apply arguments_ext_iff in target as [target y_at].
-  pose proof (context_suffix Σ [part_ty es e 0] _ formed) as prefix_ctx.
-  destruct entry as [-> | (Xs & i & -> & carrier_bound)].
-  - cbn [part_ty sub_ty tr_ty comp_ty one_comp nth] in x_at, y_at |- *.
-    split; [|now apply object_identity_typed].
-    apply maps_formation_iff. split; [exact (term_context Σ Γ x star x_at)|].
-    split; [exact y_at|now constructor].
-  - destruct (ambient_signature_scopes Σ Γ d es checked fragment prefix_ctx) as (placed & scope & display).
-    pose proof (morphism_frame_arguments Σ Γ d es σ τ h placed scope display source target components) as args.
-    assert (contract : telescope_contracts Σ Γ (eMor (Sg d es) σ)
-      (morphism_frame (Sg d es) σ) (morphism_point (Sg d es) σ)).
-    { apply ordinary_morphism_contraction; [now apply ambient_signature_placement| |exact source].
-      now apply ambient_signature_premises. }
-    assert (σ_width : length σ = total entry_size es).
-    { rewrite <- sg_ctx_length. now apply (arguments_length Σ Γ). }
-    assert (τ_width : length τ = total entry_size es).
-    { rewrite <- sg_ctx_length. now apply (arguments_length Σ Γ). }
-    assert (inputs : Forall (fun X => derivable Σ (j_tm Γ X star)) Xs).
-    { pose proof (TypedRenaming.context_head _ _ _ formed) as head.
-      pose proof (substitute_relative_type Σ Γ (sg_ctx es) σ _ checked source head) as instance.
-      rewrite ambient_operation_instantiated in instance by exact σ_width.
-      now apply maps_formation_iff in instance as (_ & _ & typed). }
-    rewrite ambient_operation_instantiated in x_at, y_at by assumption.
-    set (e := ambient_operation_entry es Xs i).
-    change (derivable Σ (j_ty Γ (comp_at self_pull d es
-      (Atom (part_ty es e 0) (part_sources es e 0)) σ τ h ones x y)) /\
-      derivable Σ (j_tm Γ (one_at self_pull d es
-        (Atom (part_ty es e 0) (part_sources es e 0)) σ ones x)
-        (comp_at self_pull d es (Atom (part_ty es e 0) (part_sources es e 0))
-          σ σ ones ones x x))).
-    unfold e. rewrite !ambient_operation_entry_atom.
-    exact (ambient_operation_component_formation Σ Γ d es Xs i σ τ h x y checked carrier_bound
-      contract frame source target args inputs x_at y_at).
+  exact (operation_frame_formed_from_weakened_contexts Σ Γ d es σ checked
+    (ambient_entries_are_operation_entries es fragment) formed source context).
 Qed.
 
 Lemma ambient_entry_substitution f es e :
@@ -280,96 +204,6 @@ Proof.
   apply ambient_operation_sub_entry. now apply carrier_at_inside.
 Qed.
 
-Local Lemma ambient_generic_component Σ Γ d es e σ τ x y o :
-  definitions_ok Σ -> ambient_entries es -> ambient_entry es e ->
-  derivable Σ (j_ctx (sg_ctx (e :: es) ++ Γ)) ->
-  derivable Σ (j_args Γ (x :: σ) (sg_ctx (e :: es))) ->
-  derivable Σ (j_args Γ (y :: τ) (sg_ctx (e :: es))) ->
-  let P := Sg d es in let k := sg_mor P in
-  let W := wk_sg k P in
-  let F := mor_ctx P σ τ (one_mor d es σ) in
-  derivable Σ (j_ctx (F ++ Γ)) ->
-  formed_morphism_contexts Σ (entries (wk_sg (sg_size W) W)) ->
-  derivable Σ (j_ty (F ++ Γ)
-    (mor_ty d (entries (wk_sg k (Sg d (e :: es)))) k
-      (map (wk k) (x :: σ)) (map (wk k) (y :: τ)) (vs 0 k)
-      (map (wk k) (o :: one_mor d es σ)))).
-Proof.
-  intros checked fragment entry formed source target P k W F context contexts_weak.
-  destruct (ambient_entry_dimensions es e entry) as [entry_width mor_width].
-  pose proof (ambient_entry_signature es e fragment entry) as full_fragment.
-  assert (split_ctx : sg_ctx (e :: es) = part_ty es e 0 :: sg_ctx es).
-  { cbn [sg_ctx]. now rewrite entry_width. }
-  assert (prefix_ctx : derivable Σ (j_ctx (sg_ctx es ++ Γ))).
-  { rewrite split_ctx in formed. exact (context_suffix Σ [_] _ formed). }
-  destruct (ambient_signature_scopes Σ Γ d es checked fragment prefix_ctx) as (placed & scope & display).
-  assert (source_prefix : derivable Σ (j_args Γ σ (sg_ctx es))).
-  { rewrite split_ctx in source. now apply arguments_ext_iff in source as [prefix _]. }
-  assert (target_prefix : derivable Σ (j_args Γ τ (sg_ctx es))).
-  { rewrite split_ctx in target. now apply arguments_ext_iff in target as [prefix _]. }
-  pose proof (arguments_length _ _ _ _ source_prefix) as widthσ. rewrite sg_ctx_length in widthσ.
-  pose proof (arguments_length _ _ _ _ target_prefix) as widthτ. rewrite sg_ctx_length in widthτ.
-  assert (widthF : length F = k) by apply mor_ctx_length.
-  set (U := wk_sg k (Sg d (e :: es))).
-  set (e' := sub_entry (up_sub (total entry_size es) (shift_variables k)) e).
-  assert (weak_shape : entries U = e' :: entries W).
-  { unfold U, W, P. rewrite !ConeSubstitution.wk_sg_as_sub, !substitute_entries_direction.
-    apply substitute_entries_cons. }
-  assert (entryW : ambient_entry (entries W) e').
-  { unfold W, P. rewrite ConeSubstitution.wk_sg_as_sub, substitute_entries_direction.
-    now apply ambient_entry_substitution. }
-  assert (fragW : ambient_entries (entries W)) by now apply ambient_entries_weaken.
-  assert (displayW : sg_ctx (entries W) = sub_ctx (shift_variables k) (sg_ctx es)) by
-    exact (weakened_ambient_signature_context d k es fragment).
-  assert (displayU : sg_ctx (entries U) = sub_ctx (shift_variables k) (sg_ctx (e :: es))) by
-    exact (weakened_ambient_signature_context d k (e :: es) full_fragment).
-  assert (formedW : derivable Σ (j_ctx (sg_ctx (entries W) ++ F ++ Γ))).
-  { rewrite displayW.
-    pose proof (weaken_relative_context Σ Γ F _ checked context prefix_ctx) as image.
-    now rewrite widthF in image. }
-  assert (formedU : derivable Σ (j_ctx (sg_ctx (entries U) ++ F ++ Γ))).
-  { rewrite displayU.
-    pose proof (weaken_relative_context Σ Γ F _ checked context formed) as image.
-    now rewrite widthF in image. }
-  assert (sourceW : derivable Σ (j_args (F ++ Γ) (map (wk k) σ) (sg_ctx (entries W)))).
-  { rewrite displayW.
-    pose proof (weaken_relative_arguments Σ Γ F _ _ checked context source_prefix) as image.
-    now rewrite widthF in image. }
-  assert (sourceU : derivable Σ (j_args (F ++ Γ) (map (wk k) (x :: σ)) (sg_ctx (entries U)))).
-  { rewrite displayU.
-    pose proof (weaken_relative_arguments Σ Γ F _ _ checked context source) as image.
-    now rewrite widthF in image. }
-  assert (targetU : derivable Σ (j_args (F ++ Γ) (map (wk k) (y :: τ)) (sg_ctx (entries U)))).
-  { rewrite displayU.
-    pose proof (weaken_relative_arguments Σ Γ F _ _ checked context target) as image.
-    now rewrite widthF in image. }
-  assert (hW : derivable Σ (j_args (F ++ Γ) (vs 0 k)
-    (mor_ctx W (map (wk k) σ) (map (wk k) τ) (one_mor d (entries W) (map (wk k) σ))))).
-  { pose proof (variables_of_weakened_telescope Σ Γ F [] context) as image.
-    change (derivable Σ (j_args (F ++ Γ) (vs 0 (length F))
-      (sub_ctx (shift_variables (length F)) F))) in image.
-    rewrite widthF in image. unfold F, W, P in *.
-    now rewrite (weakened_morphism_context (length Γ) d es k σ τ placed scope display widthσ widthτ) in image. }
-  assert (frameW : derivable Σ (j_ctx (morphism_frame W (map (wk k) σ) ++ F ++ Γ))).
-  { change (derivable Σ (j_ctx (morphism_frame (Sg d (entries W)) (map (wk k) σ) ++ F ++ Γ))).
-    apply ambient_frame_formed_from_weakened_contexts; try assumption.
-  }
-  rewrite weak_shape in formedU, sourceU, targetU |- *.
-  change (derivable Σ (j_args (F ++ Γ) (vs 0 k)
-    (mor_ctx (Sg d (entries W)) (map (wk k) σ) (map (wk k) τ) (one_mor d (entries W) (map (wk k) σ))))) in hW.
-  assert (kW : total mor_size (entries W) = k).
-  { exact (RuleWidths.wk_signature_mor_length k P). }
-  assert (new_width : mor_size e' = 1) by (unfold e'; now rewrite sub_entry_mor_size).
-  cbn [map]. rewrite <- kW at 1.
-  rewrite mor_type_at_new_entry by exact new_width.
-  assert (ones_image := weakened_morphism_identity (length Γ) d es k σ placed scope display widthσ).
-  change (one_mor d (entries W) (map (wk k) σ) = map (wk k) (one_mor d es σ)) in ones_image.
-  rewrite <- ones_image.
-  exact (Logic.proj1 (ambient_new_component Σ (F ++ Γ) d (entries W) e'
-    (map (wk k) σ) (map (wk k) τ) (vs 0 k) (wk k x) (wk k y)
-    checked fragW entryW formedU sourceU targetU hW frameW)).
-Qed.
-
 Theorem ambient_morphism_context_and_identity Σ :
   definitions_ok Σ ->
   forall es, ambient_entries es ->
@@ -379,86 +213,9 @@ Theorem ambient_morphism_context_and_identity Σ :
     derivable Σ (j_args Γ σ (sg_ctx es)) ->
     derivable Σ (j_args Γ (one_mor d es σ) (mor_ctx (Sg d es) σ σ (one_mor d es σ))).
 Proof.
-  intros checked.
-  assert (main : forall n es, length es = n -> ambient_entries es ->
-    formed_morphism_contexts Σ es /\
-    forall Γ d σ, derivable Σ (j_ctx (sg_ctx es ++ Γ)) ->
-    derivable Σ (j_args Γ σ (sg_ctx es)) ->
-    derivable Σ (j_args Γ (one_mor d es σ) (mor_ctx (Sg d es) σ σ (one_mor d es σ)))).
-  { induction n using lt_wf_ind. intros [|e es] width fragment.
-    - split.
-      + intros Γ d σ τ formed _ _. exact formed.
-      + intros Γ d σ formed _. now apply arguments_empty_iff.
-    - assert (tail : ambient_entries es).
-      { inversion fragment; assumption. }
-      assert (entry : ambient_entry es e).
-      { inversion fragment; subst; [now left|right; eauto]. }
-      destruct (ambient_entry_dimensions es e entry) as [entries_one morphisms_one].
-      assert (cut_ctx : sg_ctx (e :: es) = part_ty es e 0 :: sg_ctx es).
-      { cbn [sg_ctx]. now rewrite entries_one. }
-      assert (smaller : forall es', length es' = length es -> ambient_entries es' ->
-        formed_morphism_contexts Σ es' /\
-        forall Γ d σ, derivable Σ (j_ctx (sg_ctx es' ++ Γ)) ->
-          derivable Σ (j_args Γ σ (sg_ctx es')) ->
-          derivable Σ (j_args Γ (one_mor d es' σ) (mor_ctx (Sg d es') σ σ (one_mor d es' σ)))).
-      { intros es' size frag. apply (H (length es)); [cbn [length] in width; lia|exact size|exact frag]. }
-      destruct (smaller es eq_refl tail) as [prefix_context prefix_identity].
-      assert (weakened_context : forall d k, formed_morphism_contexts Σ (entries (wk_sg k (Sg d es)))).
-      { intros d k.
-        assert (len : length (entries (wk_sg k (Sg d es))) = length es).
-        { rewrite ConeSubstitution.wk_sg_as_sub, substitute_entries_direction. apply substitute_entries_length. }
-        exact (Logic.proj1 (smaller _ len (ambient_entries_weaken d k es tail))). }
-      split.
-      + intros Γ d σ τ formed source target.
-        destruct σ as [|x σ].
-        { pose proof (arguments_length _ _ _ _ source) as invalid. now rewrite cut_ctx in invalid. }
-        destruct τ as [|y τ].
-        { pose proof (arguments_length _ _ _ _ target) as invalid. now rewrite cut_ctx in invalid. }
-        assert (formed_prefix : derivable Σ (j_ctx (sg_ctx es ++ Γ))).
-        { rewrite cut_ctx in formed. exact (context_suffix Σ [_] _ formed). }
-        assert (source_tail : derivable Σ (j_args Γ σ (sg_ctx es))).
-        { rewrite cut_ctx in source. now apply arguments_ext_iff in source as [source _]. }
-        assert (target_tail : derivable Σ (j_args Γ τ (sg_ctx es))).
-        { rewrite cut_ctx in target. now apply arguments_ext_iff in target as [target _]. }
-        set (P := Sg d es). set (k := sg_mor P).
-        set (W := wk_sg k P). set (o := one_comp d es e 0 (x :: σ) (one_mor d es σ)).
-        pose proof (prefix_context Γ d σ τ formed_prefix source_tail target_tail) as context.
-        assert (generic : formed_morphism_contexts Σ (entries (wk_sg (sg_size W) W))).
-        { assert (len : length (entries (wk_sg (sg_size W) W)) = length es).
-          { unfold W, P. rewrite !ConeSubstitution.wk_sg_as_sub, !substitute_entries_direction,
-              !substitute_entries_length. reflexivity. }
-          assert (weakened : ambient_entries (entries (wk_sg (sg_size W) W))).
-          { change (ambient_entries (entries (wk_sg (sg_size W) (Sg d (entries W))))).
-            apply ambient_entries_weaken. now apply ambient_entries_weaken. }
-          exact (Logic.proj1 (smaller _ len weakened)). }
-        pose proof (ambient_generic_component Σ Γ d es e σ τ x y o checked tail entry formed source target
-          context generic) as head.
-        rewrite identity_at_new_entry by assumption.
-        fold o. rewrite morphism_context_new_entry by assumption.
-        eapply derive; [apply r_ext|]. now constructor.
-      + intros Γ d σ formed source.
-        destruct σ as [|x σ].
-        { pose proof (arguments_length _ _ _ _ source) as invalid. now rewrite cut_ctx in invalid. }
-        assert (formed_prefix : derivable Σ (j_ctx (sg_ctx es ++ Γ))).
-        { rewrite cut_ctx in formed. exact (context_suffix Σ [_] _ formed). }
-        assert (source_tail : derivable Σ (j_args Γ σ (sg_ctx es))).
-        { rewrite cut_ctx in source. now apply arguments_ext_iff in source as [source _]. }
-        pose proof (prefix_identity Γ d σ formed_prefix source_tail) as identity.
-        pose proof (ambient_frame_formed_from_weakened_contexts Σ Γ d es σ checked tail formed_prefix
-          source_tail (weakened_context d (total entry_size es))) as frame.
-        destruct (ambient_new_component Σ Γ d es e σ σ (one_mor d es σ) x x checked tail entry
-          formed source source identity frame) as [_ component].
-        destruct (ambient_signature_scopes Σ Γ d _ checked fragment formed) as (placed & scope & display).
-        pose proof (arguments_length _ _ _ _ source) as widthσ. rewrite sg_ctx_length in widthσ.
-        rewrite !identity_at_new_entry by assumption. rewrite morphism_context_new_entry by assumption.
-        apply arguments_ext_iff. split; [exact identity|].
-        rewrite <- (identity_at_new_entry d es e σ x entries_one morphisms_one).
-        rewrite (instantiate_indexed_morphism_type (length Γ) d (e :: es)) by
-          (try eassumption; try apply one_mor_length;
-           change (total mor_size es < mor_size e + total mor_size es); lia).
-        rewrite identity_at_new_entry by assumption.
-        now rewrite mor_type_at_new_entry by assumption. }
-  intros es fragment. now apply (main (length es)).
+  intros checked es fragment.
+  exact (operation_morphism_context_and_identity Σ checked es
+    (ambient_entries_are_operation_entries es fragment)).
 Qed.
 
 Theorem ambient_morphism_contraction_formation Σ Γ d es σ :
@@ -469,17 +226,9 @@ Theorem ambient_morphism_contraction_formation Σ Γ d es σ :
   derivable Σ (j_ctx (morphism_frame P σ ++ Γ)) /\
   derivable Σ (j_args Γ (morphism_point P σ) (morphism_frame P σ)).
 Proof.
-  intros checked fragment formed source P.
-  split.
-  - apply ordinary_morphism_contraction; [now apply ambient_signature_placement| |exact source].
-    now apply ambient_signature_premises.
-  - split.
-    + apply ambient_frame_formed_from_weakened_contexts; try assumption.
-      exact (Logic.proj1 (ambient_morphism_context_and_identity Σ checked _
-        (ambient_entries_weaken d (total entry_size es) es fragment))).
-    + destruct (ambient_signature_scopes Σ Γ d es checked fragment formed) as (placed & scope & display).
-      unfold morphism_point. apply morphism_frame_arguments; try assumption.
-      now apply (Logic.proj2 (ambient_morphism_context_and_identity Σ checked es fragment)).
+  intros checked fragment.
+  exact (operation_morphism_contraction_formation Σ Γ d es σ checked
+    (ambient_entries_are_operation_entries es fragment)).
 Qed.
 
 Theorem ambient_mor_rule_formation Σ Γ d es σ T δ :
@@ -487,18 +236,7 @@ Theorem ambient_mor_rule_formation Σ Γ d es σ T δ :
   telescope_contracts Σ Γ (eMor (Sg d es) σ) T δ ->
   derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
 Proof.
-  intros checked fragment contract.
-  apply JudgmentPresentations.telescope_contracts_iff in contract as (K & row & -> & -> & premises).
-  assert (premise_shape : exists ps, subst_ok Γ σ (sg_ctx es) = Some ps /\
-    K = Contraction (j_side (s_any (Sg d es)) :: sg_ok Γ (Sg d es) ++ ps)
-      (morphism_frame (Sg d es) σ) (morphism_point (Sg d es) σ)
-      (fun C => j_natural (morphism_frame (Sg d es) σ ++ Γ) (Sg d es) C no_families)).
-  { cbn [contracts_to entries] in row.
-    destruct (subst_ok Γ σ (sg_ctx es)) as [ps|] eqn:computed; [|discriminate].
-    exists ps. split; [reflexivity|]. now injection row as <-. }
-  destruct premise_shape as (ps & flat & ->).
-  change (Forall (derivable Σ) (j_side (s_any (Sg d es)) :: sg_ok Γ (Sg d es) ++ ps)) in premises.
-  apply Forall_cons_iff in premises as [_ rest]. apply Forall_app in rest as [display checked_args].
-  assert (typed : derivable Σ (j_args Γ σ (sg_ctx es))) by (apply arguments_premises_iff; now exists ps).
-  exact (Logic.proj2 (ambient_morphism_contraction_formation Σ Γ d es σ checked fragment (Forall_inv display) typed)).
+  intros checked fragment.
+  exact (operation_mor_rule_formation Σ Γ d es σ T δ checked
+    (ambient_entries_are_operation_entries es fragment)).
 Qed.

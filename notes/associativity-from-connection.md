@@ -336,7 +336,7 @@ So this route needs, of all the texts in the audit of §4b, only those on (effec
 
 ## 4h. (thin) is proved, given naturality of families
 
-*Added 2026-12-29. First reading holds, second requested.* `conjectures/outbox/associativity-from-units-resolution.md` proves (thin) from the axioms of the prompt and the naturality of families in their data. The steps are in `reviews/associativity-from-units-answer-check-2026-12-29.md`, *The resolution*. So with that naturality (P), associativity and every equation of (coh) follow from the operation case, identities and units.
+*Added 2026-12-29. Read twice, holds (review, Update 22).* `conjectures/outbox/associativity-from-units-resolution.md` proves (thin) from the axioms of the prompt and the naturality of families in their data. The steps are in `reviews/associativity-from-units-answer-check-2026-12-29.md`, *The resolution*. So with that naturality (P), associativity and every equation of (coh) follow from the operation case, identities and units.
 
 **What it means in the kernel.** On the sheet as it is written, naturality is there, by (nat) and the clause that lifts get no component. So the equation half of (coh) and (no-lift-data) give each other, over K₀ (§4f here and `which-rule-carries-associativity.md` §3 for the other direction). This needs the transfer of the researchers' proof to K₀, which is audited only in part (C-1).
 
@@ -344,15 +344,38 @@ So this route needs, of all the texts in the audit of §4b, only those on (effec
 
 ### Associativity without (no-lift-data)
 
-*2026-12-29, unread.* Let K₀′ be K₀ with the clause replaced by the plain reading: El with its lifts is one entry, so a morphism, and a cell ≡ over ⋆, preserves the lifts too, by a component. No statement that lifts are a property is made or used. This changes two things. (con) at (≡) and (mor) over ⋆ asks for more in its telescope, so it is weaker. (lift) gives a morphism, so it gives more: the restrictions of the family [σ] to the ends are the given families *with their lifts*.
+*2026-12-29, read, holds; V-1 of the review (Update 22) written in.* Let K₀′ be K₀ with the clause replaced by the plain reading: El with its lifts is one entry, so a morphism, and a cell ≡ over ⋆, preserves the lifts too, by a component. No statement that lifts are a property is made or used. This changes two things. (con) at (≡) and (mor) over ⋆ asks for more in its telescope, so it is weaker. (lift) gives a morphism, so it gives more: the restrictions of the family [σ] to the ends are the given families *with their lifts*.
 
 > **Proposition V.** K₀′ proves associativity of arrows.
 
-*Proof.* Take E → I from (lift) into ⋆ with the ends ⊤ and Z and the transport z. Give Z → ⊤ the lifts α(e, 1) := e, with the identity as ℓ. This is a family by units alone (§4f). The cell o at the end 1 is an equivalence i₁^*E ≡ Z that preserves lifts. So ζ(e) = α(i₁e, 1) ≡ i₁e, that is, ζ ≡ 1. Then ξ ≡ 1, and *The map E → Z, written out* in §4 gives associativity. That argument uses (nat) only for the carrier Z, which is not over ⋆. ∎
+*Proof.* Take E → I from (lift) into ⋆ with the ends ⊤ and Z and the transport z. Give Z → ⊤ the lifts α(e, 1) := e, with the identity as ℓ. This is a family by units alone (§4f). The cell o at the end 1 is an equivalence i₁^*E ≡ Z that preserves lifts. So ζ(e) = α(i₁e, 1) ≡ i₁e, that is, ζ ≡ 1. Then ξ ≡ 1, and *The map E → Z, written out* in §4 gives associativity. That argument uses (nat) for the object carrier Z with its point z. The family Z → ⊤ with identity lifts is formed from Z by units, so it is the same construction at Z and at ⊤, and no further data has to be compared. ∎
+
+*Is this (lift) an assumption of the property?* Not as a rule: nothing says that two choices of lifts are ≡. Its soundness in the model does use that lifts there are unique up to a contractible choice, as the soundness of the clause does.
 
 So associativity does not rest on the clause. In §4 ζ ≡ 1 looked like an extra assumption because the lifts of Z → ⊤ that E restricts to were left unspecified.
 
-**What is left for "nothing traded".** (1) Fib(X) is a property in K₀′: `fibrations-by-lifts.md` §2 from associativity and interchange, with a check that its step 1 uses no pasting law in the comma Q. Then the clause is a theorem, K₀′ and K₀ with the clause agree, and (thin) and all equations follow by the transfer of the resolution. (2) Or directly: naturality of families over a general A in K₀′, for the rectangle and suspension notes.
+### (thin) and the clause on lifts, from K₀′
+
+*2026-12-29, unread.* The review (Update 22, V-2) found that the proof that Fib(X) is a property needs, besides associativity, an equation of pentagon shape between cells ≡. It can be had in this order.
+
+> **Lemma N.** In K₀′, let E → I be the family with ends Z₀, Z₁ and transport h, let e be a point of Z₀, and let D be a multimap (S ▸ Z₁) that is made from E, its lifts, e, and arrows of I with parameter S, uniformly in (Z₀, Z₁, h, e). Then D is ≡ to the constant at h e.
+
+*Proof.* (e, h e) is a morphism from (⊤, ⊤, 1) with its point to (Z₀, Z₁, h, e). Z₀ and Z₁ are plain object carriers, not declared over ⋆, and all families over ⊤ are given identity lifts. The type D ≡ const has sources over Γ, and its target is the carrier Z₁, so (nat) applies. At (⊤, ⊤, 1) both sides are maps into ⊤. ∎
+
+This replaces naturality with A = ⊤ wherever the researchers use it for a map from the identity family.
+
+> **Proposition W.** K₀′ proves (thin), that any two cells ≡ between composites of a string of arrows are ≡ (in every dimension, so the pentagon), and that Fib(X) is a property.
+
+*Proof.*
+1. *Associativity* is Proposition V, and Question A follows with (eqv).
+2. *D₀ is invertible* (resolution §3): it is a multimap into the end fibre [I, I] made from E, its lift at the point and P. Use Lemma N. The lift retraction §§1 to 3 uses besides this the axioms 4, 6, 7 and Hom_I(0, 0) ≡ ⊤, and gives the two interval equations.
+3. *(thin).* By the interval test §1, 0↓I → I is a family with the lifts L(r, y) from r to r ; y. Let t : 0 → 1 have a parameter. The transport of 1₀ along t is 1₀ ; t ≡ t by L, and it is 1₀ ; i ≡ i by Lemma N. So t ≡ i.
+4. *Strings.* For W = I ∨ Z the chain comparison §1 gives Hom_W(o, x) ≡ Hom_I(0, 1) × Hom_Z(z, x). It needs R with R ∘ j ≡ 1, which is ζ ≡ 1, and that R sends the lift of t at the first point to an identity, which is Lemma N. (The same map gives Hom_I(0, 0) ≡ ⊤ for step 2.) With (thin) and induction, Hom(0, n) ≡ ⊤ in the string of n arrows. So its cells ≡, and those between them, are all ≡ when parallel. Any string in X is a map out of this object.
+5. *Fib(X) is a property.* In step 1 of `fibrations-by-lifts.md` §2 contract o and c by (con) at (≡). What is left to compare are cells ≡ between composites of the string ℓ, v, w and its image under p. By (nat) for p, out of the string, this image can be taken in the string itself, and step 4 applies. The other steps are as they are there. ∎
+
+**What it gives.** With 5 the clause (no-lift-data) is a theorem of K₀′ (`which-rule-carries-associativity.md` §3, which used nothing else of (coh)). So K₀′ has naturality of families over every A, as the sheet has it, and the resolution applies in full. **Then the equation half of (coh) follows from the other rules, and nothing is traded for it.** Conditions: a reading of Lemma N and Proposition W, and the transfer to K₀ of the rectangle, suspension and coherence notes (C-1).
+
+*Two checks for the transfer.* (a) The residual with Map(T, [A, X]) = Map(A ⊗ T, X) is A\X = ∀(X′; (A, X′ ▸ X)) on the sheet. Its arrows with parameter T are the cells (A, T, I ▸ X), so the parameter stands on the left and time last, as families at ◁ ask. (b) The Gray boundaries of the generators of Dᵐ ⊗ Dⁿ in the coherence note §4 (V-3): induct on n. A ⊗ Dⁿ is a quotient of (A ⊗ I) ⊗ Dⁿ⁻¹, since ⊗ preserves colimits. The generators of A ⊗ I have the right boundaries by (arrow), so those of (A ⊗ I) ⊗ Dⁿ⁻¹ do by induction, and the quotient map preserves the strict structure and sends x ⊗ i ⊗ y to x ⊗ Σy.
 
 ## 5. What this says about the sheet
 
@@ -364,9 +387,10 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 |---|---|
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | Whether the free object of (P) is `trunc n` for some n in K₀ (§4e) | the same thread as (P) |
-| (thin) of §4g | proved given naturality (§4h); second reading requested from "Check kernel derivations and decidability" |
-| Points (1) and (2) after Proposition V (§4h), and the rest of the transfer to K₀ | "Derive the coherence rule's equations" (S162) |
-| A reading of Proposition V | requested from "Check kernel derivations and decidability" |
+| (thin) of §4g | proved given naturality (§4h), read twice |
+| The transfer of the rectangle, suspension and coherence notes to K₀ (C-1) | "Derive the coherence rule's equations" (S162) |
+| Proposition V | read, V-1 applied |
+| A reading of Lemma N and Proposition W (§4h) | requested from "Check kernel derivations and decidability" |
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
 | A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | done, holds; W-1, Q-1 and Q-2 applied |
 | A reading of the cone test, §§3 to 5, and of the researchers' seven notes after it | done, nothing wrong found; some parts read as a plan only (review, Update 16) |

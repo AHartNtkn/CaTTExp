@@ -117,7 +117,7 @@ If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.
 
 ## The resolution
 
-*2026-12-29. `…-resolution.md` (commit 299eec93f, 04:55 UTC), with `…-lift-retraction.md`, `…-defect-composition.md`, `…-two-projections.md` and `…-filler-comparison.md`. The first three are read in full by this thread, by hand, and hold. The last two were read quickly, and the proof does not use them. A second reading is requested.*
+*2026-12-29. `…-resolution.md` (commit 299eec93f, 04:55 UTC), with `…-lift-retraction.md`, `…-defect-composition.md`, `…-two-projections.md` and `…-filler-comparison.md`. The first three are read in full by this thread, by hand, and hold. The last two were read quickly, and the proof does not use them. The second reading (`associativity-from-connection-check-2026-12-29.md`, Update 22) agrees, and also covers the parts of the suspension and coherence notes that had been read in outline.*
 
 > **Claim.** Under 1–10 and the naturality of families, K := Hom_I(0, 1) ≡ ⊤. So (P) holds, and question 1 of the prompt has the answer yes, in all dimensions and for all tensors of shapes, with no bound on the objects.
 

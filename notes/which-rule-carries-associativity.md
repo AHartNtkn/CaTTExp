@@ -2,9 +2,13 @@
 
 *2026-12-29, thread "Derive the coherence rule's equations" (S162). Argument level. §3 is read and holds (`reviews/associativity-from-connection-check-2026-12-29.md`, Update 15). It compares two places of the sheet that state associativity, and does not change the sheet.*
 
-> **To be redone (2026-12-29).** A proof is in that naturality of families gives (thin), so (P) and all equations of (coh) (`associativity-from-connection.md` §4h, second reading requested). Then the rows marked open below are theorems, and the reason "the clause is not known to give (P)" is gone. The two statements would be equivalent over K₀, and the choice rests on the form of the rules alone. §3 is not affected.
+**Answer, 2026-12-29, redone after the researchers' resolution.** Neither has to be assumed.
+- With associativity proved in K₀′ (`associativity-from-connection.md` §4h) the clause on lifts is a theorem of the other rules, and by the resolution so is the equation half of (coh). This is conditional on the reading of Proposition W and on the transfer of three notes to K₀.
+- **I recommend to keep the text of (coh) as it is.** Its condition is one phrase for both halves: *the free structure has exactly one cell of the type.* To leave out the equations one has to exclude t ≡ u and then put identities and each unit law back, so the rule gets longer and not shorter. It also loses the decision by values, and associativity becomes a long derived term.
+- What changes is what we say about it: the equations of (coh) are no extra strength over the directed instances with identities and units. They are there for uniformity and for short terms.
+- The sentence on lifts in §6 of the sheet should say that it is an abbreviation, justified by a theorem (§3).
 
-**Answer, as of before that proof.** (coh) is the better primitive. With it, the clause on lifts is a theorem. With the clause instead, only a part of (coh) is known to come back, and the rule (coh) does not go away. So the clause should be read as an abbreviation that the equations of (coh) justify, and the sheet should say so.
+*Sections 2 and 4 to 7 are from before the resolution. The rows marked open in §2, and the statement in §4 that the clause is not known to give (P), are superseded. §3 stands.*
 
 ## 1. The two statements
 

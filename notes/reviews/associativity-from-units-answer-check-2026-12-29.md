@@ -80,3 +80,9 @@ If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.
 - *Checked:* K ≡ ⊤ with Hom_I(0, 0) ≡ ⊤ gives associativity. Maps into I are then discrete, so min is a map out of I × I, and Theorem A applies.
 - *Not checked in detail:* the choice of an unused branch in a large wedge (§§1, 2), and §§4, 5. That choice uses that 𝒱 is presentable, so it is an argument about models and not one in the kernel. In K₀ the kernel gets Hom_I(0, 0) ≡ ⊤ from cartesian families instead (Update 15, Q-1).
 - *Not claimed:* that K ≡ ⊤ gives (P) without naturality. K ≡ ⊤ itself stays open.
+
+**Second reading of these seven notes:** `associativity-from-connection-check-2026-12-29.md`, Update 16. It finds nothing wrong, checks most parts marked "not checked" here, and names the parts that it read as a plan only.
+
+**Two more notes** (04:16 and 04:17 UTC). *First pass.* Neither settles K ≡ ⊤.
+- `…-arrow-equations.md`: once the binary composite is associative, all equations between composites of arrows hold iff the operation of each arity n ≥ 3 gives back p when all its other inputs are identities. The necessity is clear: keep one edge and collapse the others. The sufficiency expands each operation by the chain comparison. Its extension without naturality (§2 there) is not checked.
+- `…-padding.md`: two total composites of one diagram P are joined by cells in both directions, and so on for both inverse equations at every level, by an operation on P with one more globe attached. So they agree in every X whose cells above some dimension are invertible. §2, that each inverse equation is again a problem of the same form, is right as far as I can see. It reaches the conclusion of our Proposition T for diagrams in one hom, without (P) in the homs, and it needs no naturality.

@@ -106,7 +106,7 @@ pub struct Checker {
     pub cohinv_legacy_kinds: HashMap<String, usize>,
     pub cohinv_given: u64,
     /// (eqv) and eqv° at each dimension of B (primitive heads)
-    pub eqv_prims: HashMap<(u32, bool), crate::syntax::OpqId>,
+    pub eqv_prims: HashMap<(u32, bool, bool), crate::syntax::OpqId>,
     pub invcoh_memo: HashMap<TmId, (TmId, TmId)>,
     /// variables whose Inv was derived from the datum and is kept as the
     /// names c⟨t⟩, d⟨t⟩ (review H-1: only these are typed without a label)

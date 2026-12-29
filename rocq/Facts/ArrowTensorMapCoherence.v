@@ -4,43 +4,6 @@ From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import ArrowTensorMapShape ArrowTensorMapCells NullaryWhiskCoherence Substitution.
 Import ListNotations.
 
-Lemma arrow_map_sources_range o l r i :
-  In i (arrow_map_sources o l r) -> o < i < o + S (S (l+r)).
-Proof.
-  rewrite arrow_map_sources_seq. intros inside. apply in_rev, in_seq in inside. lia.
-Qed.
-
-Lemma arrow_map_external_range o l r i :
-  In i (arrow_map_external o l r) ->
-  o < i < o + S (S (l+r)) /\ i <> arrow_map_slot o r.
-Proof.
-  unfold arrow_map_external, arrow_map_left, arrow_map_right, arrow_map_slot.
-  rewrite in_app_iff. intros [inside|inside]; apply in_rev, in_seq in inside; lia.
-Qed.
-
-Local Lemma shift_seq k o n : map (Nat.add k) (seq o n) = seq (k + o) n.
-Proof.
-  revert o. induction n as [|n IH]; intro o; [reflexivity|].
-  cbn [seq map]. rewrite IH. now rewrite Nat.add_succ_r.
-Qed.
-
-Lemma arrow_map_base_weaken k o l r :
-  wk_ty k (arrow_map_base o l r) = arrow_map_base (k+o) l r.
-Proof.
-  unfold arrow_map_base. rewrite !arrow_map_sources_seq.
-  change (maps (map (wk k) (map var (rev (seq (S o) (l + S r))))) (var (k+o)) =
-    maps (map var (rev (seq (S (k+o)) (l+S r)))) (var (k+o))).
-  rewrite map_map, <- (map_map (Nat.add k) var), map_rev, shift_seq.
-  now rewrite Nat.add_succ_r.
-Qed.
-
-Lemma arrow_map_nullary_weaken k o r :
-  wk_ty k (arrow_map_nullary o r) = arrow_map_nullary (k+o) r.
-Proof.
-  unfold arrow_map_nullary, arrow_map_slot, wk_ty. cbn [ren_ty tr_ty tr_tm].
-  now rewrite Nat.add_succ_r, Nat.add_assoc.
-Qed.
-
 Local Lemma arrow_planar_edges D roots :
   (forall i, In i roots -> D i = star) ->
   Forall (planar D) (map Edge roots).
@@ -230,17 +193,6 @@ Proof.
       * exact D_finish.
       * constructor.
 Qed.
-
-Local Lemma arrow_map_left_shift k o l r :
-  map (Nat.add k) (arrow_map_left o l r) = arrow_map_left (k+o) l r.
-Proof.
-  unfold arrow_map_left. rewrite map_rev, shift_seq.
-  now rewrite !Nat.add_succ_r, Nat.add_assoc.
-Qed.
-
-Local Lemma arrow_map_right_shift k o r :
-  map (Nat.add k) (arrow_map_right o r) = arrow_map_right (k+o) r.
-Proof. unfold arrow_map_right. now rewrite map_rev, shift_seq, Nat.add_succ_r. Qed.
 
 Local Lemma arrow_map_external_typed D len o l r :
   (forall i, o <= i -> D i = star) ->

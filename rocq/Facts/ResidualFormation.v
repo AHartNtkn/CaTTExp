@@ -4,7 +4,7 @@ From CaTTExp.Facts Require Import BinaryWhiskFormation InverseResidualSubstituti
   Presupposition RenamingSound RenamingSyntax Substitution SubstitutionJudgment TermFormation TypedRenaming.
 Import ListNotations.
 
-Local Lemma maps_formation_iff Σ Γ Xs Z :
+Lemma maps_formation_iff Σ Γ Xs Z :
   derivable Σ (j_ty Γ (maps Xs Z)) <->
   derivable Σ (j_ctx Γ) /\ derivable Σ (j_tm Γ Z star) /\
   Forall (fun X => derivable Σ (j_tm Γ X star)) Xs.

@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import ArrowFuel ArrowMapShape ArrowTensorMapShape ArrowIntervalFormation ArrowTensorMapCoherence
   ContractionReflexivityTyping
-  Presupposition SubstitutionJudgment TypedRenaming.
+  Presupposition ResidualFormation SubstitutionJudgment TypedRenaming.
 Import ListNotations.
 
 Local Lemma arrow_object_context Σ n : derivable Σ (j_ctx (repeat star n)).
@@ -262,29 +262,30 @@ Proof.
     rewrite length_map, length_app, !length_rev, !length_seq. lia.
 Qed.
 
-Local Lemma arrow_map_apply_arguments Σ Γ Xs Ys Z c :
-  derivable Σ (j_ty Γ (maps (Xs ++ I_ :: Ys) Z)) ->
-  derivable Σ (j_tm Γ c (maps (Xs ++ I_ :: Ys) Z)) ->
-  derivable Σ (j_sub Γ (Iarr :: Iend true :: Iend false :: c :: Z :: rev (Xs ++ I_ :: Ys))
+Local Lemma arrow_map_apply_arguments Σ Γ Xs X Ys Z c p q e :
+  derivable Σ (j_ty Γ (maps (Xs ++ X :: Ys) Z)) ->
+  derivable Σ (j_tm Γ c (maps (Xs ++ X :: Ys) Z)) ->
+  derivable Σ (j_tm Γ p (maps [] X)) ->
+  derivable Σ (j_tm Γ q (maps [] X)) ->
+  derivable Σ (j_tm Γ e (cell To 0 (maps [] X) p q)) ->
+  derivable Σ (j_sub Γ (e :: q :: p :: c :: Z :: rev (Xs ++ X :: Ys))
     (arrow_map_tensor_ctx (length Xs) (length Ys))).
 Proof.
-  intros formed m. pose proof (term_context Σ _ _ _ m) as ctx.
-  destruct (free_arrow_typed Σ Γ ctx) as (_ & end_typed & arr_typed).
+  intros formed typed start finish arrow.
   apply substitution_iff. split; [apply arrow_map_tensor_ctx_formed|].
   unfold arrow_map_tensor_ctx. rewrite !arguments_ext_iff.
   split; [split; [split; [split|]|]|].
   - now apply arrow_map_objects_arguments.
-  - change (derivable Σ (j_tm Γ c ((arrow_map_base (length ([] : list tm)) (length Xs) (length Ys))[^ [] ++ Z :: rev (Xs ++ I_ :: Ys)]))).
+  - change (derivable Σ (j_tm Γ c ((arrow_map_base (length ([] : list tm)) (length Xs) (length Ys))[^ [] ++ Z :: rev (Xs ++ X :: Ys)]))).
     now rewrite arrow_map_base_instance.
-  - change (derivable Σ (j_tm Γ (Iend false)
-      ((arrow_map_nullary (length [c]) (length Ys))[^ [c] ++ Z :: rev (Xs ++ I_ :: Ys)]))).
-    rewrite arrow_map_nullary_instance. exact (end_typed false).
-  - change (derivable Σ (j_tm Γ (Iend true)
-      ((arrow_map_nullary (length [Iend false;c]) (length Ys))[^ [Iend false;c] ++ Z :: rev (Xs ++ I_ :: Ys)]))).
-    rewrite arrow_map_nullary_instance. exact (end_typed true).
-  - change (derivable Σ (j_tm Γ Iarr
-      (cell To 0 ((arrow_map_nullary (length [Iend true;Iend false;c]) (length Ys))
-        [^ [Iend true;Iend false;c] ++ Z :: rev (Xs ++ I_ :: Ys)]) (Iend false) (Iend true)))).
+  - change (derivable Σ (j_tm Γ p
+      ((arrow_map_nullary (length [c]) (length Ys))[^ [c] ++ Z :: rev (Xs ++ X :: Ys)]))).
+    now rewrite arrow_map_nullary_instance.
+  - change (derivable Σ (j_tm Γ q
+      ((arrow_map_nullary (length [p;c]) (length Ys))[^ [p;c] ++ Z :: rev (Xs ++ X :: Ys)]))).
+    now rewrite arrow_map_nullary_instance.
+  - change (derivable Σ (j_tm Γ e
+      (cell To 0 ((arrow_map_nullary (length [q;p;c]) (length Ys))[^ [q;p;c] ++ Z :: rev (Xs ++ X :: Ys)]) p q))).
     now rewrite arrow_map_nullary_instance.
 Qed.
 
@@ -311,6 +312,36 @@ Proof.
   unfold arrow_map_generic_endpoint. cbn [sub tr_tm map]. now rewrite !names.
 Qed.
 
+Theorem arrow_map_at_arrow_slot_typed Σ Γ Xs Ys Z c I :
+  let H := Hom (Some (Xs ++ I_ob I :: Ys,Z)) (length Xs) [] in
+  I_at I = length Xs ->
+  derivable Σ (j_ty Γ (ty_of H)) ->
+  derivable Σ (j_tm Γ c (ty_of H)) ->
+  derivable Σ (j_tm Γ (I_0 I) (maps [] (I_ob I))) ->
+  derivable Σ (j_tm Γ (I_1 I) (maps [] (I_ob I))) ->
+  derivable Σ (j_tm Γ (I_i I) (cell To 0 (maps [] (I_ob I)) (I_0 I) (I_1 I))) ->
+  derivable Σ (j_tm Γ (term (at_arrow I (Cel H c))) (ty_of (hom_of (at_arrow I (Cel H c))))).
+Proof.
+  cbn zeta. intros slot formed typed start finish arrow.
+  rewrite at_arrow_hom. cbn [hom_of].
+  set (H := Hom (Some (Xs ++ I_ob I :: Ys,Z)) (length Xs) []).
+  assert (result : forall p q, ty_of (tens I H p q) =
+    cell To (length Xs) (maps (Xs ++ Ys) Z) p q).
+  { intros p q.
+    change (ty_of (with_face (set_gap (I_at I) (end_hom I false H)) To p q) =
+      cell To (length Xs) (maps (Xs ++ Ys) Z) p q).
+    unfold end_hom, H. rewrite nullary_at_end_map_shape by exact slot.
+    now rewrite slot. }
+  rewrite result. unfold H.
+  rewrite arrow_map_dim0_at_arrow, !nullary_at_end_map_term by exact slot.
+  replace (rev (Xs ++ I_ob I :: Ys ++ [Z])) with (Z :: rev (Xs ++ I_ob I :: Ys)).
+  - rewrite <- (arrow_map_tensor_instantiated Xs (I_ob I) Ys Z c (I_0 I) (I_1 I) (I_i I)).
+    apply reflexivity_apply_coherence; [apply arrow_map_tensor_type_formed|apply arrow_map_tensor_coherent|].
+    now apply arrow_map_apply_arguments.
+  - replace (Xs ++ I_ob I :: Ys ++ [Z]) with ((Xs ++ I_ob I :: Ys) ++ [Z]) by now rewrite <- app_assoc.
+    now rewrite (rev_app_distr (Xs ++ I_ob I :: Ys) [Z]).
+Qed.
+
 Theorem arrow_map_at_arrow_typed Σ Γ Xs Ys Z c :
   let H := arr_hom Xs Ys Z [] in
   let I := the_I (length Xs) in
@@ -319,19 +350,9 @@ Theorem arrow_map_at_arrow_typed Σ Γ Xs Ys Z c :
   derivable Σ (j_tm Γ (term (at_arrow I (Cel H c))) (ty_of (hom_of (at_arrow I (Cel H c))))).
 Proof.
   cbn zeta. intros formed typed.
-  rewrite at_arrow_hom. cbn [hom_of].
-  rewrite arrow_tensor_map_shape.
-  unfold arr_hom. cbn [map].
-  rewrite arrow_map_dim0_at_arrow, !nullary_at_end_map_term by reflexivity.
-  change (I_0 (the_I (length Xs))) with (Iend false).
-  change (I_1 (the_I (length Xs))) with (Iend true).
-  change (I_i (the_I (length Xs))) with Iarr.
-  replace (rev (Xs ++ I_ :: Ys ++ [Z])) with (Z :: rev (Xs ++ I_ :: Ys)).
-  - rewrite <- (arrow_map_tensor_instantiated Xs I_ Ys Z c (Iend false) (Iend true) Iarr).
-    apply reflexivity_apply_coherence; [apply arrow_map_tensor_type_formed|apply arrow_map_tensor_coherent|].
-    now apply arrow_map_apply_arguments.
-  - replace (Xs ++ I_ :: Ys ++ [Z]) with ((Xs ++ I_ :: Ys) ++ [Z]) by now rewrite <- app_assoc.
-    now rewrite (rev_app_distr (Xs ++ I_ :: Ys) [Z]).
+  destruct (free_arrow_typed Σ Γ (type_context Σ _ _ formed)) as (_ & ends & arrow).
+  exact (arrow_map_at_arrow_slot_typed Σ Γ Xs Ys Z c (the_I (length Xs))
+    eq_refl formed typed (ends false) (ends true) arrow).
 Qed.
 
 (* The carrier of the resulting directed cell follows from the formed input
@@ -349,15 +370,10 @@ Proof.
   unfold arr_end in source, target. rewrite arrow_endpoint_map_shape in source, target.
   change (derivable Σ (j_ty Γ (maps (Xs ++ I_ :: Ys) Z))) in formed.
   apply reflexivity_cell_formation; [|exact source|exact target|].
-  - pose proof (type_context Σ _ _ formed) as ctx.
-    inversion formed as [J ps instance derivations]; subst. inversion instance; subst.
-    pose proof (Forall_inv_tail derivations) as objects. rewrite Forall_map in objects.
-    inversion objects as [|z words Z_typed words_typed]; subst.
-    apply Forall_app in words_typed as [before with_slot].
-    eapply derive; [apply r_maps|].
-    constructor; [exact ctx|]. apply Forall_map. constructor.
-    + exact Z_typed.
-    + apply Forall_app. split; [exact before|exact (Forall_inv_tail with_slot)].
+  - apply maps_formation_iff in formed as (ctx & output & inputs).
+    apply Forall_app in inputs as [before with_slot].
+    apply maps_formation_iff. split; [exact ctx|]. split; [exact output|].
+    apply Forall_app. split; [exact before|exact (Forall_inv_tail with_slot)].
   - split; [exact (fun _ => I)|].
     change (length Xs <= length (Xs ++ Ys)). rewrite length_app. lia.
 Qed.

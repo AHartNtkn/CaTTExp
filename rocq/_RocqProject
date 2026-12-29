@@ -140,10 +140,12 @@ Facts/NullaryWhiskTemplateSC.v
 Facts/ArrowEndpointRules.v
 Facts/ArrowTensorMapShape.v
 Facts/ArrowTensorMapCells.v
+Facts/ArrowTensorTopCells.v
 Facts/ArrowTensorMapCoherence.v
 Facts/ArrowTensorMapTyping.v
 Facts/ArrowMoveZero.v
 Facts/ArrowRuleZero.v
+Facts/ArrowTelescopeContext.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

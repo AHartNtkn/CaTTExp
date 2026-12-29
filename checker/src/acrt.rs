@@ -1761,7 +1761,16 @@ impl Checker {
         let mut memo = seed.clone();
         let la = self.st.map_tm(l, 0, &mut |_, _, _| None, &mut memo);
         let ra = self.st.map_tm(r, 0, &mut |_, _, _| None, &mut memo);
-        let t = self.infer(la).map_err(|e| format!("GEN: abstracted lhs: {}", e))?;
+        let t = match self.infer(la) {
+            Ok(t) => t,
+            Err(e) => {
+                if std::env::var("KGEN_ABS").is_ok() {
+                    for &v in &avs { let ty = self.st.vars[v as usize].ty; eprintln!("GENABS {} : {}", vname.get(&v).cloned().unwrap_or_else(|| self.st.vars[v as usize].name.clone()), self.pp_ty(ty).chars().take(300).collect::<String>()); }
+                    eprintln!("GENABS lhs = {}", self.pp(la).chars().take(1500).collect::<String>());
+                }
+                return Err(format!("GEN: abstracted lhs: {}", e));
+            }
+        };
         let ty = self.st.ty(Ty::Eqv(t, la, ra));
         let mut vs = vec![];
         self.st.vars_in_ty(ty, &mut vs);

@@ -1144,6 +1144,28 @@ impl Checker {
                                                     let ka_ = self.rt_kfp_atoms(pp, cym, lk_)?;
                                                     let Tm::Coh(_, ia) = self.st.tmd(ika_).clone() else { return Err("IKA".into()) };
                                                     let Tm::Coh(_, fa2) = self.st.tmd(knb).clone() else { return Err("KNB".into()) };
+                                                    {
+                                                        let (_, rl, rr_) = self.eq_ends(rn_)?; let (_, il, ir) = self.eq_ends(ika_)?;
+                                                        eprintln!("OTK: R_n vs IKA parallel {} {}", rl == il, rr_ == ir);
+                                                        for force_all in [false, true] {
+                                                            let mut ex: Vec<(String, TmId)> = base.clone();
+                                                            for (k, &x) in ia.iter().enumerate() {
+                                                                if ex.iter().any(|e| e.1 == x) || matches!(self.st.tmd(x), Tm::Var(_)) { continue; }
+                                                                { let p_ = self.pp(x); if p_.starts_with("comp(") || p_.starts_with("mcomp(") || p_.starts_with("id(") || (matches!(self.st.tmd(x), Tm::Coh(..)) && std::env::var("KNN_COHF").is_err()) { continue; } }
+                                                                let ty = self.infer(x)?;
+                                                                let f_ = force_all || matches!(self.st.tyd(ty), Ty::Eqv(..));
+                                                                ex.push((format!("{}i{}", if f_ { "!" } else { "" }, k), x));
+                                                            }
+                                                            // a coherence argument that contracts one of the atoms above
+                                                            for (k, &x) in ia.iter().enumerate() {
+                                                                if ex.iter().any(|e| e.1 == x) || !matches!(self.st.tmd(x), Tm::Coh(..)) { continue; }
+                                                                let Ok((_, l_, r_)) = self.eq_ends(x) else { continue };
+                                                                if ex.iter().any(|e| (e.1 == l_ || e.1 == r_) && e.0.starts_with('!')) { ex.push((format!("!ic{}", k), x)); }
+                                                            }
+                                                            let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                            match self.rt_gen_auto(rn_, ika_, &exr) { Ok(_) => eprintln!("OTK: R_n ≡ IKA ({}) ok", force_all), Err(e) => { let i = e.find("argument for").or(e.find("GEN head over")).unwrap_or(0); eprintln!("OTK: R_n ≡ IKA ({}) failed: {}", force_all, e[i..].chars().take(20000).collect::<String>()) } }
+                                                        }
+                                                    }
                                                     for (vn, other) in [("IKA;KNB", knid), ("R_n;KNB", knid2)] {
                                                         let mut ex: Vec<(String, TmId)> = base.clone();
                                                         let onlyf = std::env::var("KNN_ONLYF").is_ok();
@@ -1158,7 +1180,7 @@ impl Checker {
                                                                     if ex.iter().any(|e| e.1 == x) || matches!(self.st.tmd(x), Tm::Var(_)) { continue; }
                                                                     let hn = self.abc_hname(x).unwrap_or_default();
                                                                     if hn == "comp" || hn == "id" { continue; }
-                                                                    { let p_ = self.pp(x); if p_.starts_with("comp(") || p_.starts_with("mcomp(") || p_.starts_with("id(") { continue; } }
+                                                                    { let p_ = self.pp(x); if p_.starts_with("comp(") || p_.starts_with("mcomp(") || p_.starts_with("id(") || (matches!(self.st.tmd(x), Tm::Coh(..)) && std::env::var("KNN_COHF").is_err()) { continue; } }
                                                                     let ty = self.infer(x)?;
                                                                     let f_ = matches!(self.st.tyd(ty), Ty::Eqv(..));
                                                                     ex.push((format!("{}{}{}", if f_ { "!" } else { "" }, pre, k), x));

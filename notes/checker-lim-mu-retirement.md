@@ -301,6 +301,13 @@ One kernel change came with it. In the planar check's values, a coherence over a
 
 *OT, progress (2026-12-29).* The plan above had the pairing backwards: Ξ_P's second factor is the β arrow over c₂ (v₃ ; (L₂ ◃ υ₃ ◃ e₁) ; va ; (h₄ ▹ abs) ; e₂) and its fourth is the betaC leg at y (ch_cong ; fb). By the shape of each half's right end the pairing is the same as at end 0: B′ (whiskL, right end L₂ ◃ υ₃) goes with the β arrow, as A does at end 0, and A′ (whiskR) goes with the betaC leg, as B does. The four moves form a square: A = mv(kf, km), B = mv(km, kg), A′ = mv(kf, kn), B′ = mv(kn, kg), where kn is the end-1 copy of kf (dlift₀ at c₂ with υ₁). Built on item 1, all under KBCA_TEST:
 
+*kn's two identities (2026-12-29, later).* Both identities type kn_A ≡ ej⁻¹, and every piece of both mentions the arrow lift ℓ = [u₁y, u₂y, m_y] and the point lift at c₂. Their ≡'s dlift₁(ℓ) and dlift₀(c₂-lift) both end at u₂y. A GEN can contract u₂y with only one of them, so a joint GEN needs the J-transport cell that IKA carries (its argument 14, dlift₁(ℓ) ≡ (arrunit ▹ z₁) ; …). Things tried, with the probe's KOT_KNN switch:
+- Direct GENs: KN′ ≡ R_n ; KNB and KN′ ≡ IKA ; KNB stop at "not contracted" (the second ≡ into u₂y).
+- R_n ≡ IKA over IKA's own arguments, forced: an IKA argument that is a coherence instance has to stay unforced, or its expansion inside R_n no longer matches (the abstracted-lhs errors). The J-transport argument has to be forced, since it contracts dlift₁(ℓ).
+- With both rules applied, the abstraction is consistent. Contraction now stops because the planner refuses steps whose substitution leaves a forced atom's type out of step with its expansion ("step … is ill typed" under KPLAN_DBG2). That is the copies-apart problem of (b1) again.
+
+Next: name those atoms apart (a copy of each forced atom whose type the substitution changes), or do J over ky's arrunit before the GEN so that dlift₁(ℓ) enters only as the lift's κ₁.
+
 - kn's move identity: IKA at level 1 (p = υ₂, q = υ₁, κ₁(M), κ₀(Q)), then KFB at y with end-1 data.
 - MID′ (`rt_kt_mid_y`): Φ ▹ υ₂ ; |KN⁻¹| ≡ |KF⁻¹| ; m_y from the betaC leg at y. R_θ′ is parallel to XC(A′).
 - Kθ′ : XC(A′) ≡ R_θ′. A′'s leaves are B's with the θ part dropped. L14″ uses ky's arr_uniq data. F_ky and its move form, Ω and BSUB2 take the lift's own k₀, k₁, kᵢ in place of U_θ's. The leaf GEN K5 (`abc_xc_gen` in y mode: no Tk, the B-leg SRT) closes, and the end-0 glue (`abc_kth_glue`) gives Kθ′, which rewrites E_t.

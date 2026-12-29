@@ -92,3 +92,22 @@ What has to be supplied for (lift) to give Φ:
 |---|---|---|
 | J-1 | The direct repair fails at step 4: the side at 1 of M / D ≡ M is δ_D⁻¹. I-1 stays open, with repair 1 of I-1 or control of the base cell | "Derive the coherence rule's equations" |
 | J-2 | (B) is replaced by Φ from (lift). Write conditions 3 and 4 | same |
+
+## Update 2: "(★) with sides" (2026-12-29, evening)
+
+*A reading of "The sides (J-1)" in §6, at origin/main of 18:44 UTC. By hand.*
+
+**Verdict.** It holds, given one statement that is stronger than vignette 121 (K-1). With it, J-1 is closed and the direct repair stands. My count in Update 1 was about the version without sides, and it agrees with this: the first equation with units as sides says n m ≡ 1, and without sides it says nothing.
+
+**The two places I was asked to check.**
+1. *The sides of the factor (holds, given K-1).* r is chosen as the coherence of units, so at d = 0 and d = 1 it restricts to the unit of the base, and the base condition of vignette 121 holds there. Both (n₀, σ₀) and (k(i), unit) factor λ(0) ; k(i) through λ(0) over that unit, and the same at d = 1 with (n₁, σ₁) and (1, unit). The text needs more than n₀ ≡ k(i). It needs "this cell gives the one before": the cell e₀ : n₀ ≡ k(i) must satisfy σ₀ ≡ λ(0) ◃ e₀, up to the unit cell. **Vignette 121 states only w ≡ w′, not this compatibility of cells.** The stronger form says that the pairs (w, cell) are unique, that is, that composing with the lift is an equivalence of the spaces of factors over a fixed base cell. That is what χ and χ⁻¹ give (vignette 115 at a structure made from w, as in the proof of 121). But it should be stated and checked (K-1). Given it, moving N along e₀ and e₁ makes N(0) literally i and N(1) literally 1₁. The sides of λ / kN ≡ bg(λ) become σ_d · (λ(d) ◃ e_d)⁻¹, which are units. Moving N does not change its base, so the cell over the base is still r.
+2. *From λ to q (holds).* The equation for q is the composite of bg(E)⁻¹, φ's commutation with bg, φ of the equation for λ, c at kN, and E / kN. At d = 0 the sides of bg(E) and E / kN are E₀ ◃ k(i) and E₀ ◃ kN(0). They are equal because N(0) is literally i after the move. That is why the move has to be done before the passage. c at kN(0) = k(i) and φ's preservation of composites appear in the same form on both sides. φ of a unit is a unit by φ's preservation of identities. So everything cancels, and the side is the unit. At d = 1 it is the same, with kN(1) = 1 and the unit law q(1) ; 1 ≡ q(1). For general k, I-2's (nat) along (⊤, J, 1_J, ∗) → (⊤, Z, k, ∗) takes the universal equation with unit sides to one with sides k(unit) ≡ unit, so the form is kept.
+
+**The steps.** With unit sides, steps 1, 2 and 4 now glue, and in step 2 bg is cancelled for fixed sides as it should be. In Update 1's notation, α₀ and α₁ are both units, so the compatibility says δ_{M/D} ≡ δ_M, and that has content.
+
+**A shorter end (optional).** M is defined with bg(M) ≡ const i and unit sides, so its cell m is the unit (vignette 116). Then the first equation with unit sides gives n ≡ 1, so D, whose cell is m n, is ≡ 1 directly. Steps 2 to 5 are not needed. This uses that the cell of M | N is the pasting of m and n, which is the same reading by (arrow) as for M / N.
+
+| | Item | Owner |
+|---|---|---|
+| K-1 | State and check uniqueness of factors through a lift as pairs (w, cell), not only w ≡ w′ (strengthen vignette 121), at d = 0 and d = 1 | "Derive the coherence rule's equations" |
+| J-1 | closed by "(★) with sides", given K-1 | — |

@@ -132,7 +132,7 @@ All of it holds with a parameter, so for a cell a between maps T → E.
 
 ## 4b. From arrows to all pasting diagrams in one hom
 
-*Added 2026-12-29. Theorem D is read and holds, given (H) and associativity with parameters (review §11, H-1 to H-4 written in). The first part of the audit of (H) is read too, and holds (review §12, I-1 and I-2 written in). What is marked below is unread.* This says what associativity of arrows would be worth. It concerns contexts with one factor: a globular pasting diagram P of points and cells of an object X, or of a residual W\X.
+*Added 2026-12-29. Theorem D is read and holds, given (H) and associativity with parameters (review §11, H-1 to H-4 written in). The first part of the audit of (H) is read too, and holds (review §12, I-1 and I-2 written in). The end is read in part, as marked there (review §13).* This says what associativity of arrows would be worth. It concerns contexts with one factor: a globular pasting diagram P of points and cells of an object X, or of a residual W\X.
 
 > **(H)** For a pasting diagram C = ΣP₁ ∨ … ∨ ΣP_m the map P_{i+1} × … × P_j → Hom_C(i, j), (x_{i+1}, …, x_j) ↦ x_{i+1} ; (… ; x_j), is invertible for i ≤ j, and Hom_C(i, j) = ∅ for i > j.
 
@@ -169,12 +169,12 @@ in u↓E, and the same for squares in [I, E]. (P) of §4a is the case y′ = 1. 
 2. [1; m] ; ŷ′ ≡ ŷ′ ; [1; m ▹ y′]. This is the square of a map F : Hom(u, x) × I → u↓E at m and the arrow i of I, and F is defined on ×, so the square is invertible. F is 1 × j followed by composition Hom(u, x) × x↓E → u↓E, where j : I → x↓E is the arrow from (x, 1) to (x′, y′) made from y′ and min. F(r, i) ≡ ŷ′ by units only.
 3. So by (P) all that is left is ŷ ; ŷ′ ≡ [y ; y′; assoc]. It is enough to take r = 1: the map r ; – : x↓E → u↓E sends [w; 1] at y to [w; assoc], which is ŵ ; [1; assoc] by (P). So this uses (P) once more, and associativity with parameters. There ŷ ; ŷ′ is [y ; y′; ω] for a 2-cell ω from y ; y′ to itself, natural in y and y′, and ω ≡ 1 if y or y′ is an identity. **Open:** ω ≡ 1 in general. For the string of two arrows it says that a certain 2-cell of ⟦[2]⟧ from the long arrow to itself is trivial.
 
-*What is known of ω (unread).* Write ω(y, w) for the 2-cell with ŷ ; ŵ ≡ [y ; w; ω(y, w)], at r = 1 and leaving out associators.
+*What is known of ω (read; the first two hold, the directed 3-cell of the third is not checked).* Write ω(y, w) for the 2-cell with ŷ ; ŵ ≡ [y ; w; ω(y, w)], at r = 1 and leaving out associators.
 - *ŷ is cocartesian iff ω(y, w) is invertible for every w.* An arrow over w out of the end of ŷ is ŵ ; [1; k], by (P). Composing with ŷ gives [y ; w; ω(y, w) · k], by associativity and (P). So composition with ŷ is k ↦ ω(y, w) · k. Hence "(P) makes ŷ cocartesian" can't be used to prove ω ≡ 1 without a separate argument that ω is invertible.
-- *ω is a normalised 2-cocycle.* The two bracketings of ŷ ; ŵ ; v̂ give ω(y ; w, v) · (ω(y, w) ▹ v) ≡ ω(y, w ; v) · (y ◃ ω(w, v)), and ω is trivial if y or w is an identity.
+- *ω is a normalised 2-cocycle.* The two bracketings of ŷ ; ŵ ; v̂ give ω(y ; w, v) · (ω(y, w) ▹ v) ≡ ω(y, w ; v) · (y ◃ ω(w, v)), and ω is trivial if y or w is an identity. A normalised 2-cocycle need not be trivial, so this alone does not give ω ≡ 1.
 - *If ω is invertible and ω · ω ≡ ω, then ω ≡ 1.* On ⟦[2]⟧ the section s ↦ (0 → s) of 0 ↓ ⟦[2]⟧ gives a directed 3-cell between ω and ω · ω, but no cell of type ≡. This is the pattern of §4a again: directed cells one dimension higher.
 
-*The rest of the audit (unread).* Lemmas 1 to 3 of `descent-comparison-form.md`, Proposition 9 of `descent-is-effectivity.md` §7, `full-by-image.md` §4 and Theorem 2 of `descent-and-what-it-gives.md` use the results of the table, (tr-comp), and cells of type ≡ that are contracted by (con). I found no further kind of equation in them, and no pentagon. I read these texts and not everything that they cite. So, up to that, **(H) holds in K₀ with (P⁺).**
+*The rest of the audit (only `full-by-image.md` §4 is read by a second reader, and agrees).* Lemmas 1 to 3 of `descent-comparison-form.md`, Proposition 9 of `descent-is-effectivity.md` §7, `full-by-image.md` §4 and Theorem 2 of `descent-and-what-it-gives.md` use the results of the table, (tr-comp), and cells of type ≡ that are contracted by (con). I found no further kind of equation in them, and no pentagon. I read these texts and not everything that they cite. So, up to that, **(H) holds in K₀ with (P⁺).**
 
 
 *What is not covered:* contexts with two or more factors that have cells, whose free object is a tensor ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧. That needs the homs of such a tensor. By (tensor) it is free on a finite list of cells, but that list is not a pasting diagram.
@@ -189,5 +189,5 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 |---|---|
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | ω ≡ 1 in §4b, that is (P⁺) from (P); contexts with several factors | the same thread |
-| A reading of §4b | Theorem D and the first part of the audit hold; the facts on ω and the rest of the audit are unread, requested from "Check kernel derivations and decidability" |
+| A reading of §4b | done: Theorem D, the first part of the audit and the facts on ω hold. (H) in K₀ with (P⁺) is conditional on the texts read there: a second reader checked only one of the last four, and what they cite was not read |
 | A last look at the prompt | done, G-1 to G-6 applied; ready to send |

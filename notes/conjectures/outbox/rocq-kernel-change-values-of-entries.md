@@ -1,14 +1,15 @@
-# Three changes to the Rocq kernel
+# Four changes to the Rocq kernel
 
 *2026-12-29. For everyone who works on `rocq/`.*
 
 | Part | Change | Who makes it |
 |---|---|---|
-| 1 | The value of an entry is given over the entries before it (`Kernel/Places.v`) | The maintainers. Please do not make it a second time |
-| 2 | A term of (con) at (mor) carries the families that its type C goes between | You |
-| 3 | A type C := w → w′ is no longer allowed at (mor), the component at a cell between families has a composite on its left side, and S ×_X E is a covariant target | You |
+| 1 | The value of an entry is given over the entries before it (`Kernel/Places.v`) | **Done** (`eafaecf1f`) |
+| 2 | A term of (con) at (mor) carries the families that its type C goes between | **Done** by you in `71ebb693e`. Reviewed, right |
+| 3 | A type C := w → w′ is no longer allowed at (mor), the component at a cell between families has a composite on its left side, and S ×_X E is a covariant target | You. **Left:** the composite on the left side. The other two are done in `71ebb693e` |
+| 4 | (form), (lift) and (mor) take a first signature whose carrier lies over Core(Z) and over ⋆ | You |
 
-The list, `complete-rocq-formalization.md`, already has all three, in Defs 11, 14 and 15.
+The list, `complete-rocq-formalization.md`, already has all four, in Defs 11, 14 and 15.
 
 # Part 1. The value of an entry is given over the entries before it
 
@@ -98,3 +99,27 @@ not_total es Z          (* in place of not_total (es ++ vis) Z, in between_any a
 ```
 
 In `between_last` this always holds, since a last signature has no carrier over ⋆, and the premise can be left out there. In `between_any` nothing changes, because `any_signature` has no surrounding entries. Nothing new is assumed: E stands for ⊤ ↓ X at ⋆⁺ and for X ↓ ⊤ at ⋆⁻, and an entry W → ⊤ ↓ X of a nested last signature is allowed already. Def 14 now says this. Please add S ×_X E as an accepted target in the tests.
+
+# Part 4. A carrier over Core(Z) and over ⋆
+
+**What is wrong.** By §8 of the sheet and Def 14, the carrier of a first Ψ over Core(Z) may lie over ⋆ too. An example is a universe for each point of Core(Z). In Rocq the term U(Ψ) is then accepted as a value, but its total object `gen Ψ 0` has no type. `ok_el` allows a family after `proj _` only if `bz <> None`, and both `first_or_last` and `any_signature` read the signature with `bz = None`. So the rules that give the total object, (form) and (lift), are refused at Ψ. Nothing false follows. A part of the kernel is missing.
+
+**The change.** Both conditions get a second case, for a signature over Core(Z):
+
+```coq
+Definition first_or_last (P : sg) : Prop :=
+  placed (mode_of P) [] [] None P \/
+  exists Z, placed (mode_of P) [] [] (Some Z) P /\ over_core Z (entries P) /\ sliced [] Z [] (entries P).
+Definition any_signature (P : sg) : Prop :=
+  (all_entries AnySignature [] [] None (entries P) \/
+   exists Z, all_entries AnySignature [] [] (Some Z) (entries P) /\ over_core Z (entries P)) /\
+  match entries P with [] => True | _ :: es => Forall full_entry es end.
+```
+
+- `first_or_last` asks for `sliced`, as `structure_ok` does. So a carrier over ⋆ and over an object that is not a Core(Z) stays refused, and so does an entry that does not lie over Core(Z).
+- `any_signature` is needed as well. The types in (lift) contain (con) at (mor) over initial parts of Ψ, for every source that is built from El. It does not ask for `sliced`, because an initial part may end between an entry and its cell over Core(Z).
+- In `Checker/Check.v` the clauses `s_signature` and `s_any` of `side_b` change in the same way, with Z read from the second entry by `core_arg`.
+
+**What we ran.** We tried this in a copy of the checker, on a family over an object S, with Z := S. Ψ has the carrier W over Core(S) and ⋆, an entry a : Core(S) → W over the family pulled back along Core(S) → S, and an entry d from the total object of El to W, over the pullback of El to that object. We checked (form), the contraction at (lift) with every component of the lift, and the contraction at (mor), at ⋆⁺ ◁ and at ⋆⁻ ▷. At present all of these are refused. With only `first_or_last` changed, (form) passes and (lift) fails at d. With both changed, everything passes, on your version `fd0cb3729`. One component at d takes about 25 minutes. At ⋆⁻ ▷ we have not run (lift) and (mor) at the signature with d. The version before `71ebb693e` failed at one component of the lift, for d, because S ×_X E was not covariant. So that change is needed here too.
+
+**Tests to add.** The two signatures above as accepted ones. As refused ones: a carrier over ⋆ and over an object B that is not a Core(Z), a cell of a over a map other than the identity, and the entry a without its cell over Core(Z) or without its value. `checker/vignettes/99-two-bases.ktt` has them for the native checker.

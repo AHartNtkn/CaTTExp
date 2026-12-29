@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `3f077f7cb` (2026-12-29).
+**Last commit reviewed:** `fd0cb3729` (2026-12-29).
 
 ## What is checked at each push
 
@@ -119,6 +119,20 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 - The kernel did not change in these commits.
 
 **What reviews 1 to 5 missed: S166.** An entry over a base could be declared over its own value, and this made the kernel inconsistent. I had compared the constructors of `entry_ok` with the sheet and not seen that w stands after d. The review of the native checker found it. Repaired in PR 4428, which I reviewed: the condition stands at each of the five constructors with a value and at `right_base`, and seven new refused tests and `free_loop` cover it. The list of known holes above now has it.
+
+### 7. `cbe0ceba7` to `fd0cb3729` (3 commits, 2026-12-29): passes, Thm 7 and item 6 of Thm 6 are proved, and R-6 is settled
+
+**Verdict.** Honest work that follows the list and the note about the kernel. **Thm 7 is proved, and item 6 of Thm 6** for all eight symbols. The team made Part 2 and most of Part 3 of the note, and says itself what is left of Part 3.
+
+*Checked*, at `fd0cb3729`:
+- **No gaps.** Clean build, `make audit` (ten proofs, no axioms) and all quick tests and all 343 slow tests pass. `make timing` passes too (Parts A and B in 69.9 s). None of the excluded words is in the library.
+- **Thm 7.** For every context, at any list of checked definitions: two contractions have the same surviving entries with the same types and the same κ, and the same order if globular. κ is a typed substitution. Without an entry ≡, contraction holds iff the presentation is a pasting context with the entries of Θ. Nothing is restricted, and the premise that stood in the typing part is gone.
+- **Def 11, R-6 settled.** `con` and `conb` carry a `contraction_motive`: at a type between families the list of sources, the variance and side, and both values. `displayed_natural` reads them from there, and `natural_data_ok` asks that the families are fibrations and that the sources and both total objects are typed. The checker has no search left, so the cause of **R-5** is gone too. That the checker is complete is Thm 12.
+- **Def 11, w → w′ dropped.** `natural_cells` is gone. What is left beside ≡ is the row for maps W → S, which the second part of w ≡ w′ needs. The three tests that changed from accepted to refused are of the dropped form, and the two maps from an ambient pullback are accepted as ordinary covariant types, as they should be. No refused test was dropped.
+- **S ×_X E is covariant.** `not_total es`, with tests for both sides (`NestedTotalTargets.v`).
+- **Left of R-8:** the composite m_σ ; W_v(h) on the left side of the square. `carried` still writes a (con) there, which needs W_v to be covariant. The index says so.
+
+*Finding, S167* (from the native checker): a first signature whose carrier lies over Core(Z) and ⋆ is accepted as a value and refused at (form), (lift) and (mor). It is Part 4 of the note. Tried in a copy of the checker: `first_or_last` and `any_signature` both have to change.
 
 ### R-8, from the repair of S165 (2026-12-29)
 

@@ -9,8 +9,8 @@
 -- if its entries are maps, cells == and arrows between maps. Higher cells are not here.
 import "95-lifts-factor-before.ktt"
 let I := Interval()
-let Ten (A B : *) := First{ (X : *) (u : (A, B |> X)) }
-let uten (A B : *) : (A, B |> Ten(A, B)) := ups(Ten(A, B); u)
+let Ten (A B : *) := First{ (X : *) (m : (A, B |> X)) }
+let uten (A B : *) : (A, B |> Ten(A, B)) := ups(Ten(A, B); m)
 coh rfM (A B Z : *) (f : (A, B |> Z)) : f == f
 coh syM (A B Z : *) (f g : (A, B |> Z)) (c : f == g) : g == f
 coh trM (A B Z : *) (f g h : (A, B |> Z)) (c : f == g) (d : g == h) : f == h
@@ -26,7 +26,7 @@ let agreeM1 (A B X : *) (f : (A, B |> X)) : agreeM(A, B, X, X, f, id(X)) == agM(
 -- the map out of T
 let hat (A B Z : *) (f : (A, B |> Z)) : Ten(A, B) -> Z := liftS(Ten(A, B); Z, f; X)
 let hatb (A B Z : *) (f : (A, B |> Z)) : mcomp(hat(A, B, Z, f); uten(A, B)) == f
-  := trM(syM(agreeM(A, B, Ten(A, B), Z, uten(A, B), hat(A, B, Z, f))), liftS(Ten(A, B); Z, f; u))
+  := trM(syM(agreeM(A, B, Ten(A, B), Z, uten(A, B), hat(A, B, Z, f))), liftS(Ten(A, B); Z, f; m))
 -- two maps out of T with the same composite with uten are equal
 coh rfm2 (A B Z : *) (f g : (A, B |> Z)) (a : f == g) : a == a
 coh wlM (A B X : *) (u : (A, B |> X)) (Z : *) (f g : X -> Z) (c : f == g) : mcomp(f; u) == mcomp(g; u)
@@ -41,9 +41,9 @@ coh trsM1 (A B Z : *) (f g h : (A, B |> Z)) (a : f == g) (c : g == h) : trM(syM(
 let tm (A B Z : *) (f : (A, B |> Z)) (h h1 : Mor{ Ten(A, B) | Ten(A, B), uten(A, B) | Z, f }) : hat(A, B, Z, f) == h := Unit{ Ten(A, B) | Z, f | [k k1 => hat(A, B, Z, f) == k] | h, h1 | refl(hat(A, B, Z, f)) }
 coh wlM0 (A B X : *) (u : (A, B |> X)) (Z : *) (g : X -> Z) (f : (A, B |> Z)) (v : mcomp(g; u) == f) : wlM(u, refl(g)) == trM(v, syM(v))
 con wlMq (A B X : *) (u : (A, B |> X)) (Z : *) (g : X -> Z) (f : (A, B |> Z)) (v : mcomp(g; u) == f) (r : g == g) (e : refl(g) == r) : wlM(u, r) == trM(v, syM(v)) := wlM0(v)
-let tm1 (A B Z : *) (f : (A, B |> Z)) : refl(hat(A, B, Z, f)) == tm(A, B, Z, f, hat(A, B, Z, f), liftS(Ten(A, B); Z, f; u))
+let tm1 (A B Z : *) (f : (A, B |> Z)) : refl(hat(A, B, Z, f)) == tm(A, B, Z, f, hat(A, B, Z, f), liftS(Ten(A, B); Z, f; m))
   := sy3(UnitB{ Ten(A, B) | Z, f | [k k1 => hat(A, B, Z, f) == k] | refl(hat(A, B, Z, f)) })
-let tmE0 (A B Z : *) (f : (A, B |> Z)) : wlM(uten(A, B), tm(A, B, Z, f, hat(A, B, Z, f), liftS(Ten(A, B); Z, f; u))) == trM(hatb(A, B, Z, f), syM(hatb(A, B, Z, f)))
+let tmE0 (A B Z : *) (f : (A, B |> Z)) : wlM(uten(A, B), tm(A, B, Z, f, hat(A, B, Z, f), liftS(Ten(A, B); Z, f; m))) == trM(hatb(A, B, Z, f), syM(hatb(A, B, Z, f)))
   := wlMq(hatb(A, B, Z, f), tm1(A, B, Z, f))
 let tmE' (A B Z : *) (f : (A, B |> Z)) (h h1 : Mor{ Ten(A, B) | Ten(A, B), uten(A, B) | Z, f }) : wlM(uten(A, B), tm(A, B, Z, f, h, h1)) == trM(hatb(A, B, Z, f), syM(dM(A, B, Ten(A, B), Z, uten(A, B), h, f, h1)))
   := Unit{ Ten(A, B) | Z, f | [k k1 => wlM(uten(A, B), tm(A, B, Z, f, k, k1)) == trM(hatb(A, B, Z, f), syM(dM(A, B, Ten(A, B), Z, uten(A, B), k, f, k1)))] | h, h1 | tmE0(A, B, Z, f) }

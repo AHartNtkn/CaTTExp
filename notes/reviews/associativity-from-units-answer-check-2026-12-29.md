@@ -38,3 +38,21 @@
 | §5 | (P) follows from the case (†) | holds. The associator is changed by a loop so that it agrees with the units at (p, 1, 1). Then the path projects to the unit law of y. (†) itself is not proved. Its third step is (P) at y = 1. That is free if the composite of 2-cells is the one in the hom, as in our (P), and otherwise one more case |
 
 If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.
+
+## The three further notes
+
+*2026-12-29, first reading of `…-interval-test.md`, `…-chain-comparison.md` and `…-rectangle.md` in `../conjectures/outbox/`, at commit e31b84c65. They assume the naturality of families.* A second reading is requested.
+
+| Part | Claim | Reading |
+|---|---|---|
+| interval test §1 | H(r) / M(y) is a cocartesian lift in u↓X, if M \| N and M / N are identity squares | holds. Both grids have matching sides, and the grid rule is subdivision in two tensor slots, so it is no equation of (coh) |
+| §2, §3 | then 0↓I is a retract of I over I, and Hom_I(0, 1) ≡ ⊤ | holds, with associativity and Question A |
+| §6 | conversely Hom_I(0, 1) ≡ ⊤ gives both equations | holds: by (arrow) each is a 2-cell i → i in a contractible hom |
+| chain comparison §1 | Hom_W(o, x) ≡ Hom_I(0, 1) × Hom_Z(z, x) for W = I ∨ Z | holds. The comparison over a second arrow t of I uses that naturality is stated for lifts of all arrows |
+| §§2 to 4 | it is enough that a certain map of 2-cells is an equivalence; (P) gives Hom_I(0, 1) ≡ ⊤ | not checked in detail. The second statement is also (H) at D¹ in our notes |
+| rectangle §1 | maps into I are discrete, min and max descend to I × I, J is a retract of I × I | holds as far as I can see. It uses 9 and generation by cubes |
+| §2 | arrows from corner to corner of J ⊗ I are unique between given points | the plan holds, and the result agrees with Lemma H of our note (§4c), which finds this hom as pairs of arrows in J. **The step that j₁ preserves cocartesian arrows is not checked** |
+| §3 | the whole of (P), with y = 1 | holds, given §2 |
+| §4 | (†) alone gives (P) | follows, given the parts above. This answers P-1 without identifying the two composites of 2-cells |
+
+**Outcome.** Under the naturality assumption (P) is equivalent to Hom_I(0, 1) ≡ ⊤. The notes say themselves that this statement is not proved.

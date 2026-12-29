@@ -264,6 +264,33 @@ With (P), §4b reduces (P⁺) to this. ∎
 ```
 *Which composite of 2-cells.* In (P), m · κ is composition in the hom, taken as an object. Then (P) at y = 1 is free, since the hom maps into u↓E. If · is the 2-cell composite of (coh) instead, the case y = 1 has to be added (P-1 of the review). That the two composites agree is itself an equation of (coh). It follows afterwards: with (P⁺) a top cell of a pasting diagram is determined by its ends (Theorem D, step 2).
 
+## 4g. The last case is one hom: 0 → 1 in I
+
+*Added 2026-12-29, unread.* Three further notes of the researchers (`conjectures/outbox/associativity-from-units-interval-test.md`, `…-chain-comparison.md`, `…-rectangle.md`) reduce (P) to a statement about the walking arrow I = ⟦D¹⟧. Write K for the object Hom_I(0, 1), and i for its point. All of this section is in K₀ with associativity and the naturality of families in their data, that is, with (no-lift-data) of §4f.
+```
+(thin)     K ≡ ⊤          every arrow 0 → 1 of I, with any parameter, is i
+```
+> **Their result.** (thin) is equivalent to (P).
+
+(thin) ⟸ (P) is also in our notes: it is (H) at D¹. The new direction starts from a proof that u ↓ X → X is a family. The lift is H(r) / M(y), a square identity above a minimum, and the inverse of its comparison is written with a maximum. It needs only that the two composites of a minimum and a maximum are identity squares, and with (thin) they are. My reading of the three notes is in `reviews/associativity-from-units-answer-check-2026-12-29.md`.
+
+So a separating model with (no-lift-data) is a model in which **the walking arrow has a second arrow from 0 to 1.** The next two facts say what such an arrow t : 0 → 1, with a parameter S, looks like. For p : x → y in X write pᵗ for the composite of t with the map I → X that names p.
+
+> **Lemma K1 (families do not see t).** For a family F over I with ends E₀, E₁ and transport h, transport along t is h.
+
+*Proof.* In I × E₀ the arrow (t, 1_e) is cocartesian over t, by units in the second factor. The pair (1, h) is a map of data from (1 : E₀ → E₀) to (h : E₀ → E₁) over ⊤. So it gives a map I × E₀ → E over I that preserves cocartesian arrows and is h on the fibre over 1. It takes (t, 1_e) to a cocartesian arrow over t from e to h e. Here e is generic. ∎
+
+> **Lemma K2 (t acts on every hom).** p ↦ pᵗ keeps the ends of p and is natural in X. Also 1ᵗ ≡ 1, (p ; q)ᵗ ≡ pᵗ ; qᵗ, pⁱ ≡ p. There are 2-cells p → pᵗ and pᵗ → p, equal to 1 at t = i.
+
+*Proof.* The first claims hold since t has the ends 0 and 1, and I → ⊤ kills t. For composites take the free pair of arrows J. By (1) of the chain comparison, Hom_J(0, 2) ≡ K × K by the two collapses. Both sides have the components (t, t). For the 2-cells, take the square with constant top and left side, bottom p, right side p and filler 1. Precompose it with t in one of its two variables. By (arrow) this is a 2-cell between p and pᵗ, and the other variable gives the other direction. ∎
+
+In the first of these cells the parameter S stands on the left, and in the second between the two factors I. So they are not yet natural in the same gap.
+
+**What this says.**
+- *The argument that the universal property of families forces t ≡ i does not exist in this form.* Families can't tell t from i (K1), unless 0 ↓ I is itself a family, and that is the claim. So (con) at (mor) and descent, used on families that are glued from given ones, can't prove (thin).
+- *Shape of a separating model.* Every hom carries an action of the monoid K, compatible with composition. K has cells from i to every point and back, and by Proposition T it is not truncated at any n if it is not ⊤. So K is contractible in the directed sense at every level, and not ≡ ⊤.
+- *One attempt, without result.* Take (∞, ∞)-categories with inductive equivalences, and call a map K → Hom_X(x, y) an arrow, for a fixed K with that property. Units and associativity hold, by the diagonal of K. (arrow) is the problem: a square on edges p, q, p′, q′ has a filler p(a) ; q(b) → p′(a) ; q′(b) for independent a and b, and the 2-cell in (arrow) has a = b. The two are related by cells in both directions, not by an equivalence as (arrow) asks. So this is not a model as it stands, and no model is known.
+
 ## 5. What this says about the sheet
 
 Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With that it loses every equation (§§4b to 4d, conditional on the audit in §4b).
@@ -274,7 +301,9 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 |---|---|
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | Whether the free object of (P) is `trunc n` for some n in K₀ (§4e) | the same thread as (P) |
-| (†) of §4f; whether (coh) or (no-lift-data) should carry associativity | the same thread |
+| (thin) of §4g, which is what is left of (P) and of (†), or a separating model | the same thread |
+| Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (unread) |
+| A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | requested from "Check kernel derivations and decidability" |
 | A reading of §4f and of the researchers' second answer | done, Z-1, Z-3 and P-1 applied |
 | A reading of §4d, and of the texts in the audit of §4b with one level of what they cite | done, holds |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |

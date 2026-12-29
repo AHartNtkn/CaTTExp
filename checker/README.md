@@ -46,7 +46,8 @@ differences (they would be in `rocq/Tests/replay-known.txt`), no other verdicts,
 without an answer from the table in 20 seconds. A coherence that several files
 import is counted in each, and so is an item without an answer. The 42 are 28
 different items. Most of them agree when they get minutes, and S170 lists the
-others. `ONLY=NAME,… LIMIT=3000 replay FILE.rx` runs single items.
+others. `ONLY=NAME,… LIMIT=7000 MEM=5 replay FILE.rx` runs single items, here with 7000
+seconds and 5 GB for each.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms

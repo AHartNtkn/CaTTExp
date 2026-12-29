@@ -2,7 +2,7 @@
 
 *2026-12-29, thread "Derive the coherence rule's equations" (S162). Argument level. §3 is read and holds (`reviews/associativity-from-connection-check-2026-12-29.md`, Update 15). It compares two places of the sheet that state associativity, and does not change the sheet.*
 
-**Answer.** Neither has to be assumed. The clause on lifts and the equation half of (coh) are both theorems of the other rules (`associativity-from-connection.md` §4h, with the condition named in its §0).
+**Answer.** Neither has to be assumed. The clause on lifts and the equation half of (coh) are both theorems of the other rules (`associativity-from-connection.md` §§0, 4h, by hand and read).
 - **I recommend to keep the text of (coh) as it is.** Its condition is one phrase for both halves: *the free structure has exactly one cell of the type.* To leave out the equations one has to exclude t ≡ u and then put identities and each unit law back, so the rule gets longer and not shorter. It also loses the decision by values, and associativity becomes a long derived term.
 - What changes is what we say about it: the equations of (coh) are no extra strength over its other instances. They are there for uniformity and for short terms.
 - The sentence on lifts in §6 of the sheet should say that it is an abbreviation, justified by a theorem (§3).

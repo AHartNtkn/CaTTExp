@@ -207,16 +207,36 @@ Contexts with two or more factors that have cells, whose free object is a tensor
 
 **What a separating model has to look like** *(a constraint, not a model).* In the smallest case ω is a 2-cell of ⟦[2]⟧ from the arrow 0 → 2 to itself. The arrows 0 → s → 2 give, for s from 0 to 1 and from 1 to 2, two more such 2-cells N and N′. If all 3-cells are taken to be identities, naturality of ω in s gives N · ω = N and ω · N′ = N′. These equations and the cocycle identity do not force ω = 1: ω = N = N′ = e with e · e = e satisfies the first two. So the thing to look for is an *idempotent* ω that is not invertible, and not a twist by an invertible cocycle. Whether the rules on families allow it is open: the lift of an arrow in u↓E would have to come from a splitting of e.
 
+## 4d. (P) gives (P⁺)
+
+*Added 2026-12-29, unread.* The cell ω of §4b is trivial, by the argument of Theorem B with the family E → I and the maps φ_q : E → Z of §4 in place of (effective).
+
+*ω without (P).* For y : x → x′ and w : x′ → x″ in X, ŷ ; ŵ in x↓X lies over y ; w. So it is [y ; w; ω(y, w)] for a 2-cell ω(y, w) from y ; w to itself, and this needs no (P). It is preserved by every map X → X′, and ω(1, w) ≡ 1 and ω(y, 1) ≡ 1 by units.
+
+> **Theorem F.** In K₀, if ζ ≡ 1 (so with (P), by Theorem C, or with associativity), ω(q, m) ≡ 1 for all composable q, m. Hence **(P) gives (P⁺)**.
+
+*Proof.* Let q : y → z and m : z → z′ be arrows of Z. Let E be the family over I with ends ⊤ and Z and transport z, and λ : ∗ → i₁ z its lift. Since ζ ≡ 1, also ξ ≡ 1, so i₁ ; φ_q ≡ 1 and φ_q(λ) ≡ q, for every q with target z.
+1. Put ω_E := ω(λ, i₁ m), a 2-cell from λ ; i₁ m to itself. The map p : E → I sends it to ω(i, 1) ≡ 1.
+2. λ is cocartesian, and Inv(P) is an equivalence of objects, so it holds for 2-cells too. So there is ω″ : i₁ m → i₁ m over the identity with λ ◃ ω″ ≡ ω_E. Being over an identity it lies in the fibre: ω″ ≡ i₁(ω₀) for a 2-cell ω₀ : m → m of Z.
+3. Apply φ₁, for q := 1_z. It sends λ to 1_z, so ω_E to ω(1_z, m) ≡ 1, and λ ◃ ω″ to 1_z ◃ ω₀ ≡ ω₀. So ω₀ ≡ 1, and ω_E ≡ 1.
+4. Apply φ_q. It sends ω_E to ω(q, m). So ω(q, m) ≡ 1.
+
+With (P), §4b reduces (P⁺) to this. ∎
+
+**So the one law left is (P).** Up to the audit in §4b, the equation half of (coh) is equivalent to (P) over K₀. In particular the idempotent ω at the end of §4c is no way to a separating model in which ζ ≡ 1: (P) itself has to fail.
+
+**A case of (P) in K₀.** The same argument without ζ ≡ 1 gives (P) for m = 1, y = q and κ = q ◃ ξ(κ₀), for κ₀ : 1_z → b in Z. In E, λ̂ ; [1; λ ◃ i₁κ₀] is [λ; κ′], where κ′ lies over the identity by units. So κ′ ≡ λ ◃ i₁κ₁, and φ₁ gives ξκ₁ ≡ ξκ₀, since (P) at y = 1 is free. Then φ_q gives the claim. Theorem C uses (P) for such κ, but also for the cell s ; a → 1_v, which is not of this form. That is what is missing.
+
 ## 5. What this says about the sheet
 
-Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With (P⁺) it loses every equation (§§4b, 4c, conditional on the audit there).
+Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With that it loses every equation (§§4b to 4d, conditional on the audit in §4b; §4d is unread).
 
 ## 6. Items
 
 | Item | Owner |
 |---|---|
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
-| ω ≡ 1 in §4b, that is (P⁺) from (P) | the same thread |
+| A reading of §4d, and of the texts in the audit of §4b with what they cite | requested from "Check kernel derivations and decidability" |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |
 | A reading of §4b | done: Theorem D, the first part of the audit and the facts on ω hold. (H) in K₀ with (P⁺) is conditional on the texts read there: a second reader checked only one of the last four, and what they cite was not read |
 | A last look at the prompt | done, G-1 to G-6 applied; ready to send |

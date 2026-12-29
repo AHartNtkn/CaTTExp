@@ -1156,6 +1156,33 @@ impl Checker {
                                                                 if let Ok(t) = self.infer(x) { if t == t4 && matches!(self.st.tmd(x), Tm::Sg(..)) && !found.contains(&x) { found.push(x); } let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); }
                                                                 match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
                                                             }
+                                                            {
+                                                                // the arrunits in R_n and IKA, and J over each for R_n ≡ IKA
+                                                                let mut us: Vec<TmId> = vec![];
+                                                                for root in [rn_, ika_] {
+                                                                    let mut st = vec![root]; let mut sn = std::collections::HashSet::new();
+                                                                    while let Some(x) = st.pop() {
+                                                                        if !sn.insert(x) { continue; }
+                                                                        if let Tm::Sg(SgK::ArrU(_), _, a) = self.st.tmd(x).clone() { if !us.iter().any(|u| { if let Tm::Sg(_, _, b) = self.st.tmd(*u).clone() { b[..7] == a[..7] } else { false } }) { us.push(x); } }
+                                                                        if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); }
+                                                                        match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                                    }
+                                                                }
+                                                                let mut exj: Vec<(String, TmId)> = base.clone();
+                                                                for (k, &x) in ia.iter().enumerate() {
+                                                                    if exj.iter().any(|e| e.1 == x) || matches!(self.st.tmd(x), Tm::Var(_) | Tm::Coh(..)) { continue; }
+                                                                    let ty = self.infer(x)?;
+                                                                    if matches!(self.st.tyd(ty), Ty::Eqv(..)) { exj.push((format!("!i{}", k), x)); }
+                                                                }
+                                                                for (ui, u) in us.iter().enumerate() {
+                                                                    let Tm::Sg(_, _, a) = self.st.tmd(*u).clone() else { continue };
+                                                                    eprintln!("OTK: arrunit {} over [{} | {}]", ui, self.pp(a[0]).chars().take(80).collect::<String>(), self.pp(a[1]).chars().take(80).collect::<String>());
+                                                                    if std::env::var("KNN_J").is_ok() {
+                                                                        let exr: Vec<(&str, TmId)> = exj.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                                        match self.rt_jarr(rn_, ika_, &a[..7], &exr) { Ok(_) => eprintln!("OTK: R_n ≡ IKA by J over arrunit {} ok", ui), Err(e) => eprintln!("OTK: J over arrunit {} failed: {}", ui, e.chars().take(500).collect::<String>()) }
+                                                                    }
+                                                                }
+                                                            }
                                                             eprintln!("OTK: IKA i4 = {}", self.pp(i4).chars().take(1500).collect::<String>());
                                                             for f in &found { eprintln!("OTK: R_n 2-lift (same {}) = {}", *f == i4, self.pp(*f).chars().take(1500).collect::<String>()); if *f != i4 { eprintln!("OTK: diff {}", self.tm_diff(*f, i4).chars().take(1500).collect::<String>()); } }
                                                         }
@@ -8758,7 +8785,22 @@ impl Checker {
         let mut ex: Vec<(String, TmId)> = base.to_vec();
         let keep: Vec<usize> = std::env::var("KTHY_KEEP").unwrap_or_else(|_| "all".into()).split(',').filter_map(|x| x.parse().ok()).collect();
         let all = std::env::var("KTHY_KEEP").map(|x| x == "all").unwrap_or(true);
+        if std::env::var("KTHY_RULES").is_ok() {
+            // IKA's arguments: ≡'s that are not coherence instances forced,
+            // and a coherence ≡ forced when it contracts one of those
+            for (ix, &t) in ia.iter().enumerate() {
+                if ix == n + 15 || ix == n + 14 || ex.iter().any(|e| e.1 == t) || matches!(self.st.tmd(t), Tm::Var(_) | Tm::Coh(..)) { continue; }
+                let ty = self.infer(t)?;
+                ex.push((format!("{}i{}", if matches!(self.st.tyd(ty), Ty::Eqv(..)) { "!" } else { "" }, ix), t));
+            }
+            for (ix, &t) in ia.iter().enumerate() {
+                if ex.iter().any(|e| e.1 == t) || !matches!(self.st.tmd(t), Tm::Coh(..)) { continue; }
+                let Ok((_, l_, r_)) = self.eq_ends(t) else { continue };
+                if ex.iter().any(|e| (e.1 == l_ || e.1 == r_) && e.0.starts_with('!')) { ex.push((format!("!ic{}", ix), t)); }
+            }
+        } else {
         for (ix, t) in ia.iter().enumerate() { if (all || keep.contains(&ix)) && ix != n + 15 && ix != n + 14 && !ex.iter().any(|e| e.1 == *t) { ex.push((format!("i{}", ix), *t)); } }
+        }
         let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
         let z = match self.rt_gen_auto(yr, yi, &exr) {
             Ok(z) => z,

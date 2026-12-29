@@ -160,4 +160,4 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | (H) of §4b from K₀ with associativity; contexts with several factors | the same thread |
 | A reading of §4b | requested from "Check kernel derivations and decidability" |
-| A last look at the prompt | "Check kernel derivations and decidability" |
+| A last look at the prompt | done, G-1 to G-6 applied; ready to send |

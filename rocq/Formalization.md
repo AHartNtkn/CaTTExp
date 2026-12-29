@@ -113,9 +113,9 @@ These theorems concern the Rocq functions and current kernel relations. They do 
 
 ## Theorem 7 and the domain of contraction
 
-The project’s [S152 entry](../notes/open-issues.md) and [review finding R-1](../notes/reviews/rocq-formalization-review.md) require “Let Θ be a context” before the whole of Theorem 7. The raw step relation is unchanged. The following counterexample explains the correction.
+[Theorem 7](../notes/conjectures/outbox/complete-rocq-formalization.md#part-b-metatheory) now begins “Let Θ be a context.” This hypothesis covers choice independence, typing of κ and the characterization of pasting contexts. The circulated version stated the hypothesis only for typing κ. [S152](../notes/open-issues.md) and [review finding R-1](../notes/reviews/rocq-formalization-review.md) record the correction.
 
-The first sentence of the circulated [Theorem 7](../notes/conjectures/outbox/complete-rocq-formalization.md#part-b-metatheory) fails if its contraction judgment is read as the current raw `Kernel/Coherence.v` relation `ct`. Part B ranges over raw expressions, and the next sentence of Theorem 7 separately requires context formation for typing the substitution. The following example distinguishes those two readings.
+The raw relation `ct` in `Kernel/Coherence.v` is unchanged. The following example shows why choice independence needs the hypothesis.
 
 Let `u = coh [] star []`. In declaration order take the raw list
 

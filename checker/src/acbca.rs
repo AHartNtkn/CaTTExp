@@ -1588,9 +1588,43 @@ impl Checker {
                                                                                     match jr { Ok(_) => eprintln!("OTK: R_n ≡ IKA by J over U_θ ok"), Err(e) => { let i = e.find("argument for").or(e.find("GEN head over")).unwrap_or(0); eprintln!("OTK: R_n ≡ IKA by J over U_θ failed: {} … {}", e.chars().take(300).collect::<String>(), e[i..].chars().take(3000).collect::<String>()) } }
                                                                                 }
                                                                                 if std::env::var("KNN_UT_JB").is_ok() {
-                                                                                    let exr: Vec<(&str, TmId)> = exr.iter().filter(|e| !(std::env::var("KNN_UT_NOIC").is_ok() && e.0.starts_with("!ic"))).copied().collect();
+                                                                                    let mut exr: Vec<(&str, TmId)> = exr.iter().filter(|e| !(std::env::var("KNN_UT_NOIC").is_ok() && e.0.starts_with("!ic"))).copied().collect();
+                                                                                    let b2n: Vec<String> = (0..16).map(|i| format!("!LB{}", i)).collect();
+                                                                                    if std::env::var("KNN_B2").is_ok() {
+                                                                                        let mut st = vec![rn_, ika_]; let mut sn = std::collections::HashSet::new(); let mut fl: Vec<TmId> = vec![];
+                                                                                        while let Some(x) = st.pop() {
+                                                                                            if !sn.insert(x) { continue; }
+                                                                                            if let Tm::Sg(k, _, a) = self.st.tmd(x).clone() { let txt = self.pp(x); if (txt.contains("(B2, W, u2x, u2y") || txt.contains("(B2, W, u1x, u1y")) && txt.len() < 400 && !fl.contains(&x) { let _ = (k, &a); fl.push(x); } }
+                                                                                            if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); }
+                                                                                            match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                                                        }
+                                                                                        if std::env::var("KNN_B2U").is_ok() {
+                                                                                            let taus: Vec<Vec<TmId>> = fl.iter().filter_map(|x| if let Tm::Sg(_, _, a) = self.st.tmd(*x).clone() { Some(a) } else { None }).collect();
+                                                                                            let mut st = vec![rn_, ika_]; let mut sn = std::collections::HashSet::new();
+                                                                                            while let Some(x) = st.pop() {
+                                                                                                if !sn.insert(x) { continue; }
+                                                                                                if let Tm::Sg(k, _, a) = self.st.tmd(x).clone() { if !matches!(k, SgK::Lift(_)) && taus.iter().any(|t| a.len() > t.len() && a[..t.len()] == t[..]) && !fl.contains(&x) { fl.push(x); } }
+                                                                                                if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); }
+                                                                                                match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                                                            }
+                                                                                        }
+                                                                                        for (i, x) in fl.iter().enumerate().take(16) { eprintln!("OTK: B2 atom {} = {}", i, self.pp(*x).chars().take(120).collect::<String>()); exr.push((b2n[i].as_str(), *x)); }
+                                                                                    }
                                                                                     let Tm::Sg(_, _, la_) = self.st.tmd(p_).clone() else { return Err("ℓ_y".into()) };
                                                                                     if std::env::var("KGEN_NOAUTO").is_ok() { std::env::set_var("KGEN_NOAUTO_ON", "1"); }
+                                                                                    if std::env::var("KNN_JU3").is_ok() {
+                                                                                        let mut st = vec![rn_, ika_]; let mut sn = std::collections::HashSet::new(); let mut cands: Vec<Vec<TmId>> = vec![];
+                                                                                        while let Some(x) = st.pop() {
+                                                                                            if !sn.insert(x) { continue; }
+                                                                                            if let Tm::Sg(SgK::ArrU(_), _, a) = self.st.tmd(x).clone() { if a.len() >= 7 && self.pp(a[0]).starts_with("comp(") && !self.pp(a[3]).starts_with("comp(") && !cands.iter().any(|c| c[..7] == a[..7]) { cands.push(a.clone()); } }
+                                                                                            match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                                                        }
+                                                                                        for (ci, a) in cands.iter().enumerate() {
+                                                                                            eprintln!("OTK: JU3 cand {} target {}", ci, self.pp(a[3]).chars().take(100).collect::<String>());
+                                                                                            let jr = self.rt_jarr(rn_, ika_, &a[..7], &exr);
+                                                                                            match jr { Ok(_) => eprintln!("OTK: R_n ≡ IKA by J over U3 ok"), Err(e) => { let n = e.chars().count(); eprintln!("OTK: J over U3 failed: {} … {}", e.chars().take(400).collect::<String>(), e.chars().skip(n.saturating_sub(400)).collect::<String>()) } }
+                                                                                        }
+                                                                                    }
                                                                                     let jb = self.rt_jarr_base(rn_, ika_, la_[0], la_[1], la_[2], &exr);
                                                                                     std::env::remove_var("KGEN_NOAUTO_ON");
                                                                                     match jb { Ok(_) => eprintln!("OTK: R_n ≡ IKA (jarr_base, U_T) ok"), Err(e) => { let i = e.find("argument for").or(e.find("GEN head over")).unwrap_or(0); eprintln!("OTK: R_n ≡ IKA (jarr_base, U_T) failed: {}", e[i..].chars().take(30000).collect::<String>()) } }

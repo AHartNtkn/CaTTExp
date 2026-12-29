@@ -1448,6 +1448,22 @@ impl Checker {
                                         let ka = self.abc_kalpha(b, &sg2, g, k1e, &e1e, &bfs1e, bnt, k1, pp, qq, hp, lc, kcr, cym, cxm, kfp, kmx, lkx).map_err(|e| format!("[Kα′] {}", e.chars().take(1500).collect::<String>()))?;
                                         eprintln!("OTK: Kα′ ok");
                                         self.slots.insert("OTKAL", ka);
+                                        if let Some(&fin) = self.slots.get("KNN_FIN") {
+                                            // Kα′ at IKA;KNB: R_α′(KN′) ≡ R_α′(IKA;KNB) by congruence of AC along KN′ ≡ IKA;KNB
+                                            let r_ = (|| -> R<TmId> {
+                                                let (_, _, ra) = self.eq_ends(ka)?;
+                                                let (s1, rest) = self.etr_parts(ra)?;
+                                                let (_, kn1, _) = self.eq_ends(fin)?;
+                                                let ac0 = self.rt_ac(kn1)?;
+                                                if std::env::var("KA2_DBG").is_ok() { eprintln!("KA2: kn1 == kfp {}; s1 = {}", kn1 == kfp, self.abc_dtree(s1, 2).chars().take(600).collect::<String>()); let mut fs = vec![]; self.abc_etr_factors(ra, &mut fs); for f in fs.iter() { eprintln!("KA2: factor {}", self.abc_dtree(*f, 1).chars().take(200).collect::<String>()); } let mut st = vec![ra]; let mut sn = std::collections::HashSet::new(); while let Some(t) = st.pop() { if !sn.insert(t) { continue; } if self.pp(t).starts_with("rt_ac") { eprintln!("KA2: ac {} = ac0 {}", self.abc_dtree(t, 1).chars().take(200).collect::<String>(), t == ac0); } if let Tm::Coh(_, a) = self.st.tmd(t).clone() { st.extend(a); } } }
+                                                let ac1 = self.rt_cong_at(ac0, kn1, fin)?;
+                                                let x = match self.rt_cong_at(s1, ac0, ac1) { Ok(s1c) => self.rt_cwr(s1c, rest)?, Err(_) => self.rt_rewrite(ra, ac1)? };
+                                                let ka2 = self.mf_etr(ka, x)?;
+                                                self.infer(ka2)?;
+                                                Ok(ka2)
+                                            })();
+                                            match r_ { Ok(ka2) => { eprintln!("OTK: Kα′ at IKA;KNB ok"); self.slots.insert("OTKA2", ka2); } Err(e) => eprintln!("OTK: Kα′ at IKA;KNB failed: {}", e.chars().take(800).collect::<String>()) }
+                                        }
                                         {
                                             let (_, a1_, a2_) = self.eq_ends(kfp)?; let (_, b1_, b2_) = self.eq_ends(knid2)?;
                                             eprintln!("OTK: KN′ vs R_n;KNB: same {} parallel {} {}", kfp == knid2, a1_ == b1_, a2_ == b2_);
@@ -2183,6 +2199,25 @@ impl Checker {
                                     match self.abc_kth_half_y(ik, rr, &base, &a1) { Ok(k_) => { let _ = self.infer(k_)?; eprintln!("OTK: half {} ok", nm); self.slots.insert(if nm == "F" { "OTHF" } else { "OTHN" }, k_); } Err(x) => { let _ = std::fs::write(format!("/tmp/half{}.err", nm), &x); let n = x.chars().count(); eprintln!("OTK: half {} failed: {} … {}", nm, x.chars().take(300).collect::<String>(), x.chars().skip(n.saturating_sub(400)).collect::<String>()) } }
                                     let mut fa = vec![]; self.abc_etr_factors(rr, &mut fa);
                                     for f in &fa { eprintln!("OTK:   R_{} factor {}", nm, self.abc_dtree(*f, 2).chars().take(300).collect::<String>()); }
+                                }
+                                if let (Some(&kt), Some(&hn)) = (self.slots.get("OTKTH"), self.slots.get("OTHN")) {
+                                    // Kθ′ at IKA;KNB: rewrite R_n to IKA in R_θ′ by half N
+                                    let r_ = (|| -> R<TmId> {
+                                        let (_, _, rt) = self.eq_ends(kt)?;
+                                        let (_, ikn_, rn_) = self.eq_ends(hn)?;
+                                        let mut memo = std::collections::HashMap::new();
+                                        let has_rn = self.rt_contains_pub(rt, rn_, &mut memo);
+                                        let mut memo2 = std::collections::HashMap::new();
+                                        let has_ik = self.rt_contains_pub(rt, ikn_, &mut memo2);
+                                        eprintln!("OTK: R_θ′ contains R_n {} IKA {}", has_rn, has_ik);
+                                        if !has_rn { return Ok(kt); }
+                                        let hs = self.mf_esym(hn)?;
+                                        let x = self.rt_rewrite(rt, hs)?;
+                                        let k2 = self.mf_etr(kt, x)?;
+                                        self.infer(k2)?;
+                                        Ok(k2)
+                                    })();
+                                    match r_ { Ok(k2) => { eprintln!("OTK: Kθ′ at IKA;KNB ok"); self.slots.insert("OTKTH2", k2); } Err(e) => eprintln!("OTK: Kθ′ at IKA;KNB failed: {}", e.chars().take(800).collect::<String>()) }
                                 }
                                 Ok(())
                             })();

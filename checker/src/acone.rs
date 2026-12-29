@@ -1519,7 +1519,7 @@ impl Checker {
         let base = self.ac_l1t(lift, um, bt, ulift, ubeta)?;
         let raw = self.st.tm(Tm::Sg(SgK::Unit(cj), tb, [tau.clone(), k.clone(), vec![base]].concat()));
         self.infer(raw)?;
-        let (d, hh) = self.etr_parts(k[1])?;
+        let (d, hh) = match self.etr_parts(k[1]) { Ok(x) => x, Err(e) => { if std::env::var("KTLK_RAW").is_ok() { return Ok(raw); } return Err(e); } };
         let c = self.acn_cancel(d, hh)?;
         self.mf_etr(raw, c)
     }

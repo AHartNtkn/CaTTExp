@@ -5,7 +5,8 @@
 -- universal multimap uten : (A, B |> T). A multimap f factors through it (hat,
 -- hatb), a map out of T is determined by its composite with uten (tu, with tuE),
 -- and an arrow between two such composites is uten followed by an arrow (tc, with
--- tcb). So a structure of a last signature on the list (A, B) is one on T.
+-- tcb). So a structure of a last signature on the list (A, B) is one on T,
+-- if its entries are maps, cells == and arrows between maps. Higher cells are not here.
 import "95-lifts-factor-before.ktt"
 let I := Interval()
 let Ten (A B : *) := First{ (X : *) (u : (A, B |> X)) }

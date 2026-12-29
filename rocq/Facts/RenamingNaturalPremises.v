@@ -29,14 +29,6 @@ Proof.
   - exact (value_at_fibration_widths P N W g fs left).
 Qed.
 
-Local Lemma families_ok_local Ω fs : Forall (local_premise_in Ω) (families_ok Ω fs).
-Proof.
-  unfold families_ok.
-  apply Forall_forall. intros J present.
-  apply in_flat_map in present as (F & _ & present).
-  apply in_map_iff in present as (i & <- & _). reflexivity.
-Qed.
-
 Local Lemma substitute_fibration_ext f g F :
   (forall i, f i = g i) -> substitute_fibration f F = substitute_fibration g F.
 Proof.

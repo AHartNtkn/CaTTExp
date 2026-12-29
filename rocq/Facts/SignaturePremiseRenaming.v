@@ -48,14 +48,6 @@ Proof.
   intros i. rewrite up_sub_ren_as_sub, length_app, up_ren_plus. reflexivity.
 Qed.
 
-Local Lemma local_family_premises Ω fs :
-  Forall (local_premise_in Ω) (families_ok Ω fs).
-Proof.
-  unfold families_ok. apply Forall_forall. intros J member.
-  apply in_flat_map in member as [fam [_ member]].
-  apply in_map_iff in member as [i [<- _]]. reflexivity.
-Qed.
-
 Local Lemma local_inverse_premises Ω es e :
   Forall (local_premise_in Ω) (inverse_ok Ω es e).
 Proof.
@@ -82,7 +74,7 @@ Proof.
     cbn [entry_premises] in premises |- *. rewrite !app_assoc in premises |- *.
     apply Forall_app in premises as [head rest]. apply Forall_app. split.
     + apply (rename_prefixed_local_premises Σ Ω Γ Δ (sg_ctx es) F ρ (families_ok (sg_ctx es ++ Ω) (entry_families e) ++ inverse_ok (sg_ctx es ++ Ω) es e)); [exact shape|exact typed| |exact head|].
-      * apply Forall_app. split; [apply local_family_premises | apply local_inverse_premises].
+      * apply Forall_app. split; [apply families_ok_local | apply local_inverse_premises].
       * pose proof (contexts [e] es eq_refl) as tail_context. fold es' in tail_context.
         change (sg_ctx es' = ren_prefix (up_ren (length F) ρ) (sg_ctx es)) in tail_context.
         rewrite <- tail_context, sg_ctx_length.

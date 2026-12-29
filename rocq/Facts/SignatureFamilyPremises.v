@@ -72,11 +72,6 @@ Local Lemma el_base_index_substitution f d es :
   el_base_index (entries (sub_sg f (Sg d es))) = el_base_index es.
 Proof. destruct es as [|e es]; [reflexivity|]. now destruct e. Qed.
 
-Local Lemma substitute_bound_variable f k i : i < k -> sub (up_sub k f) (var i) = var i.
-Proof. intro bound. change (up_sub k f i = var i). unfold up_sub.
-  apply Nat.ltb_lt in bound. now rewrite bound.
-Qed.
-
 Lemma el_parts_substitution f d es v s :
   (match es with proj _ :: _ => 1 | _ => 0 end) < total entry_size es ->
   entry_parts_substitution f d (el v s) es.
@@ -90,7 +85,7 @@ Proof.
   rewrite el_base_index_substitution.
   rewrite (sub_ty_agree_globally _ _ _ (up_sub_nested f j (total entry_size es))).
   rewrite fib_ty_substitution.
-  now rewrite !substitute_bound_variable by lia.
+  cbn [sub tr_tm]. now rewrite !up_sub_keeps by lia.
 Qed.
 
 Lemma checked_el_parts_substitution f d m vis hid bz es v s :

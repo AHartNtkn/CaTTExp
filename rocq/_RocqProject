@@ -133,6 +133,11 @@ Facts/SignatureContextSubstitution.v
 Facts/SignaturePremiseRenaming.v
 Facts/SignatureFamilyPremises.v
 Facts/GeneratorRenaming.v
+Facts/SignatureInversePremises.v
+Facts/StructurePairSubstitution.v
+Facts/SignatureStarPartsSubstitution.v
+Facts/SignatureOverValuePartsSubstitution.v
+Facts/LiftAtomSubstitution.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
 Facts/TreeChecks.v

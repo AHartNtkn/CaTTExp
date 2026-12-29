@@ -47,6 +47,14 @@ Definition local_premise_in Ω J : Prop :=
   | _ => False
   end.
 
+Lemma families_ok_local Ω fs : Forall (local_premise_in Ω) (families_ok Ω fs).
+Proof.
+  unfold families_ok.
+  apply Forall_forall. intros J present.
+  apply in_flat_map in present as (F & _ & present).
+  apply in_map_iff in present as (i & <- & _). reflexivity.
+Qed.
+
 Local Lemma rename_local_premise Σ Ω Γ Δ E ρ J image :
   Ω = E ++ Γ -> typed_renaming Σ Γ Δ ρ ->
   local_premise_in Ω J -> renaming_preserves_at Σ J ->

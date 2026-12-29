@@ -50,6 +50,45 @@ Definition paired_motive_terms (_ : unit) : list test :=
    T ambient_family (con ambient_motive ambient_projection_comparison ambient_projection_point []);
    T ambient_family (conb ambient_motive ambient_projection_comparison ambient_projection_point)].
 
+(* The second value keeps the base, total and projection of the ambient
+   family, and supplies its projection in place of the lift at index 2. *)
+Local Definition wrong_lift_value := motive_direct
+  (itself (var 8) (Fam Cocart After (vs 0 5 ++ [var 6; var 6; var 7]))).
+
+Local Definition wrong_lift_motive :=
+  family_motive P [] [var 8] None ambient_value wrong_lift_value.
+
+Local Definition second_displayed_lift (D : natural_data) : option judgment :=
+  match natural_premises ambient_family P ambient_equality D with
+  | Some ps => nth_error ps (fib_size + 2)
+  | None => None
+  end.
+
+Example same_total_uses_each_displayed_lift :
+  let original := second_displayed_lift ambient_data in
+  let changed := second_displayed_lift (motive_data wrong_lift_motive) in
+  motive_total (var 8) ambient_value = motive_total (var 8) wrong_lift_value /\
+  val_source (motive_value_term ambient_value) = val_source (motive_value_term wrong_lift_value) /\
+  val_map (motive_value_term ambient_value) = val_map (motive_value_term wrong_lift_value) /\
+  (exists A, original = Some (j_tm ambient_family (var 5) A) /\
+    changed = Some (j_tm ambient_family (var 6) A)) /\
+  (match changed with
+   | Some J => match run [] 1 ambient_family J with
+       | other_type (var 6) _ _ => true
+       | _ => false
+       end
+   | None => false
+   end) = true.
+Proof.
+  cbn zeta.
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split.
+  - vm_compute. eexists. split; reflexivity.
+  - vm_compute. reflexivity.
+Qed.
+
 Local Definition bad_second_boundary :=
   displayed_families [var 8] None ambient_value
     (motive_after (motive_value_term ambient_value) (var 9)).
@@ -61,7 +100,9 @@ Definition missing_family_naturality : list test :=
    J (j_natural ambient_family P ambient_equality no_families);
    J (j_natural ambient_family P ambient_projection_comparison bad_second_boundary);
    T ambient_family (con (eMor P []) ambient_equality ambient_point []);
-   J bad_judgment].
+   J bad_judgment;
+   T ambient_family (con wrong_lift_motive ambient_equality ambient_point []);
+   T ambient_family (conb wrong_lift_motive ambient_equality ambient_point)].
 
 Example malformed_family_has_displayed_premises :
   natural_b 4 P ambient_equality ambient_data = true.

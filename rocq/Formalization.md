@@ -107,6 +107,8 @@ Both runners now use `Checker/Check.v` · `natural_premises`. For a family compa
 
 `Facts/NaturalityPremises.v` · `natural_premises_sound` relates the premises computed from the annotation to the kernel rule. `Facts/Equality.v` · `syntax_eqb_eq` proves that the kernel equality tests characterize syntactic identity. `Facts/PlacesSound.v` · `checks_at_sound` proves soundness of all ten mutually recursive signature checks at every fuel. In particular, this discharges the term and covariance hypotheses of the naturality lemma.
 
+For [R-6](../notes/reviews/rocq-formalization-review.md), `Facts/NaturalityPremises.v` · `displayed_family_contraction_naturality` proves that (con) and (con-β) at (mor) both generate the naturality judgment for the two displayed values. Its rule fixes the entire list of premises, including the fibration data of each value. The checker never has to recover a lift from a total object. In `Tests/Naturality.v`, `same_total_uses_each_displayed_lift` keeps the source, total object and projection fixed and replaces one lift of the second family by the projection. The checker reports a type error on that projection. The extracted tests reject both terms even though the context still contains the correct lift.
+
 When checking a fixed term, `fixed_step` compares the given term with the total object of the recovered value. The regression `fixed_pull_requires_the_total_of_the_detected_family` in `Tests/Naturality.v` holds the projection fixed and varies the total object.
 
 Theorem 12 remains open. The checker uses a fixed depth for signature checks. Motive checking uses the displayed values directly. Slice placement still has the witness issue above, and a completeness proof for the checker remains open.

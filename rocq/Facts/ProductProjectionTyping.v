@@ -26,7 +26,7 @@ Local Ltac apply_map_template :=
       |apply substitution_iff; split; [reflect_closed_template|]]
   end.
 
-Local Lemma object_identity_typed Σ Γ A :
+Lemma object_identity_typed Σ Γ A :
   derivable Σ (j_tm Γ A star) -> derivable Σ (j_tm Γ (id_ob A) (maps [A] A)).
 Proof.
   intros object_typed.
@@ -47,7 +47,7 @@ Proof.
   apply arguments_empty_iff. exact (term_context Σ Γ X star X_typed).
 Qed.
 
-Local Lemma thenm_typed Σ Γ X Y Z p q :
+Lemma thenm_typed Σ Γ X Y Z p q :
   derivable Σ (j_tm Γ X star) -> derivable Σ (j_tm Γ Y star) -> derivable Σ (j_tm Γ Z star) ->
   derivable Σ (j_tm Γ p (maps [X] Y)) -> derivable Σ (j_tm Γ q (maps [Y] Z)) ->
   derivable Σ (j_tm Γ (thenm X Y Z p q) (maps [X] Z)).

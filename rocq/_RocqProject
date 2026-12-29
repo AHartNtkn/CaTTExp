@@ -185,6 +185,12 @@ Facts/ProductProjectionTyping.v
 Facts/ProductComparisonTyping.v
 Facts/BinaryPostcompositionTyping.v
 Facts/BinaryProductFormation.v
+Facts/CoreFormation.v
+Facts/PullbackFormation.v
+Facts/ArrowsOverFormation.v
+Facts/FillersOverFormation.v
+Facts/ImageArityFormation.v
+Facts/ImageOperationSubstitution.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

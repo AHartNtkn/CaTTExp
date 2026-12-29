@@ -581,3 +581,51 @@ The claim for all dimensions (resolution §4.5) rests on these.
 - **W-2, part 2.** At a general t, the coherences that move t past ℓ and p, t ◃ (ℓ ▹ p) ≡ (t ◃ ℓ) ▹ p, are over t and ℓ, not over a string. But step 2 of `fibrations-by-lifts.md` §2 uses step 1 only at W := T E, t := 1, where these are units. Say that step 1 is needed only there.
 
 **Consequence.** With W-1 and W-2, K₀′ proves (thin), every equation between cells ≡ over a string, and that Fib(X) is a property. Then the clause is a theorem (`which-rule-carries-associativity.md` §3), and the resolution applies in full. The condition left is the one the note names: the transfer to K₀ of the rectangle, suspension and coherence notes (C-1).
+
+## Update 24: "The order of the steps", §4h
+
+*2026-12-29. Reads the subsection "The order of the steps: no circle, and what C-1 comes to" in §4h of `associativity-from-connection.md` (PR 4407), at the four points its author named. I also read the texts it cites: `universality-from-last-structures.md` §1, `extension-by-comma.md` §2, `descent-is-effectivity.md` §§1–2, and §1 of the first answer.*
+
+**Verdict.** No circle through (P⁺): no composite in a comma is used before (thin). **But one step is not proved in K₀′: (ext), on which (universal) at ≡ rests (X-1).** It is used before (thin) and in step 4. Points 2, 3 and 4 hold apart from this.
+
+### Point 1: (universal) at ≡ and the source N ×_P X (X-1)
+
+Universality §1 itself compares maps into Π_Z and cells ≡ between them. As the subsection says, it uses no composite in a comma. But Π_Z has an entry e : E ×_S X → Z, with a source N ×_P X. On the sheet that source is **derived** by (ext) (§6, line "An entry with source N ×_P X … is derived (§11, (ext))"), from `extension-by-comma.md` §2. The step to attack is that note's Lemma: "u ▹ t at (a, b, r) is the vertical arrow r_!(a) → 1_!(r_!(a)) which, after the lift of r, is the lift of r followed by the lift of 1. **By j there is one such arrow, and it is the lift of 1.**"
+
+- The first sentence is the naturality of ℓ at the comma arrow u. The square of u is filled by c, so it is of type ≡. No pasting is involved, and (P⁺) does not enter.
+- The second sentence uses the injectivity of P. That α(u) and ℓ₁ both satisfy ℓ_r ; v ≡ ℓ_r ; ℓ₁ is not enough. P(α(u)) ≡ P(ℓ₁) has to hold as an ≡ of points of Q. That includes the r component, matched along the paths for the a component (the naturality cell) and the k component (o at u, and c).
+- That r component is an equation between cells ≡ in a hom of the base, of the same kind as V-2. In K₀′ it is not available before step 4. After contracting o and c, it seems to be a coherence over a string in the base: r, followed by images of vertical arrows. Step 4 would then give it. But step 4 itself uses (universal) at ≡, through the pushout I ∨ Z in chain comparison §1. There the base is I ∨ S_{n−1}, and the string in the base reaches the hom from 0 to n that step 4 is proving.
+- **Uses before (thin) that this affects:**
+  - the pushout W ⊔_I F of lift retraction §3, in step 2;
+  - the wedge I ∨ I of the first answer §1, which gives Hom_I(1, 1) ≡ ⊤ (and Hom_I(0, 0) ≡ ⊤ at ⋆⁻), in step 2;
+  - descent-is-effectivity Lemma 1, through Π(E, Z), after step 4.
+- In the full kernel the equation comes from (coh), which is why the reading of 2026-12-23 had no reason to ask for it.
+
+**Possible repairs.**
+- (a) Prove that u ▹ t is invertible without the injectivity of P. For example, use a triangle identity for t ⊣ η with η ; t ≡ 1, but that is itself an equation of this kind.
+- (b) Show that the r equation is a coherence over a string *shorter* than the one in step 4, so that step 4 can be done by induction with (ext) at each stage. I have not checked whether the hom reached is always a lower one.
+- (c) For the uses before (thin), avoid (universal) at ≡. All the families there are made by (lift) into ⋆ from data (⊤, I, i), (∅, ⊤) and so on. A map out of the total object might be had from (effective) at ≡ proved for these alone. But (effective) is derived from (universal) too.
+
+I have not found a repair. As far as I can see, the claim "the equation half of (coh) follows from the other rules" stands or falls with X-1, which is now the one open step.
+
+### Point 2: Hom_I(0, 0) ≡ ⊤ from (lift) into ⋆⁻
+
+Holds, apart from X-1. First answer §1 at ⋆⁺ uses only existence in 6, base change, and 7 at ≡ for the wedge I ∨ I. The family with fibres ∅ and ⊤ becomes ⊤ → I, so every loop at 1 is the image of 1_∗ and Hom_I(1, 1) ≡ ⊤. At ⋆⁻ the mirror argument gives Hom_I(0, 0) ≡ ⊤, with (lift) into ⋆⁻ from sheet §7, and (ext) for X ↓ N. Nothing relates the two variances: no step moves a family from one variance to the other. So `descent-is-effectivity.md` §5 and (DESC-maps) are not used. The 7 at ≡ here is (universal) at ≡, so X-1 applies.
+
+### Point 3 (the subsection's point 2): squares in descent-is-effectivity §§1–2
+
+Holds after step 4, apart from X-1. The squares composed there are:
+- the max square I ⊗ I → I with sides c, 1, c, 1 and the unit filler, an image of a square in I;
+- the squares over W ⊗ ⟦[2]⟧, images of squares in the string [2].
+
+In a string a square is determined by its sides, because 4 identifies fillers with cells between the two routes in the hom from first to last vertex, which is ⊤. Lemma 1 also uses (universal) at ≡ for W ⊗ ⟦[2]⟧ and Π(E, Z), so (ext) again.
+
+### Point 4 (the subsection's point 3): the two facts that replace rectangle §1
+
+Holds.
+- *Points of J.* The full image of the vertices is fully faithful over J and monic, by (eqv). J is generated by its vertices and edges, which lie in the image, so J → Im is a section and Im ≡ J. Core(J) is the set of vertices because of three facts. Endomorphism homs are ⊤, by the first answer §1 and chain comparison. Reverse homs are ∅, because an edge collapse sends i < j to 0 and 1, and arrows out of 1 stay at 1. Invertible arrows are a subobject of the endomorphisms.
+- *Maps into J are determined by points.* The comparison is the identity on homs, because the homs of J are ⊤ or ∅, so the compatibility with the paths at the ends is automatic. It is an equivalence on points. The criterion of `smallest-type-theory-comparison.md` §3.1 then gives an equivalence.
+- The map J ⊗ I → J for §2 of the rectangle note exists by (arrow), since every cell needed has its boundary in a hom that is ⊤.
+- The remaining families over J ⊗ I use (lift) into ⋆ at →, and through it (universal) at ≡. So X-1 applies here too.
+
+Points 3 and 4 of the subsection (Theorems F and E, so the suspension and coherence notes are not needed) are right as an order of citations, given the readings of F and E and the condition of the audit of §4b.

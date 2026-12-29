@@ -104,7 +104,12 @@ impl Checker {
         // both removed entries are replaced in the earlier replacements:
         // an earlier one can mention the ≡-entry j itself (a variable m
         // removed by X : t ≡ m, where t mentions e, before e is contracted)
+        // refl(u) is built from the declared type of u, which can mention an
+        // entry removed by an earlier step (be : c ≡ e, then r : n ≡ n' with
+        // n : e → e'), so the earlier replacements are applied to it too
         let r = self.refl(u)?;
+        let mut memo = HashMap::new();
+        let r = self.st.subst_tm(r, sub, &mut memo);
         let mut s1: HashMap<VarId, TmId> = HashMap::new();
         s1.insert(vids[i], u);
         s1.insert(vids[j], r);

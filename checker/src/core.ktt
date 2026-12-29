@@ -1,10 +1,10 @@
 -- The sheet's operation symbols (prod) and its Core(Y) (spec/kernel-summary.md
 -- §§6, 8), as terms. This file is part of the checker: `import "core"` reads
--- it, and `symbol` is allowed nowhere else. A symbol is a constant of the
+-- it after the checker's own copy of vignettes/prelude.ktt, with nothing else
+-- in scope, and `symbol` is allowed nowhere else. A symbol is a constant of the
 -- kernel, given by its context and its type (rule (op), §10). The rest are
 -- definitions, written like those of rocq/Kernel/Core.v and Operations.v. The
 -- rule for terms of ⋆ over Core(Z) compares with `Core` here.
-import "prelude.ktt"
 
 let I := Interval()
 let Top := Last{ (W : *) }

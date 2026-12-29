@@ -1,0 +1,3 @@
+-- Read by nothing: `import "core"` uses the checker's own prelude and not this
+-- file. See client.ktt.
+symbol bad (X Y : *) : X == Y

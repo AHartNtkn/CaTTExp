@@ -3473,12 +3473,20 @@ impl Elab {
         if !self.ck.core.is_empty() {
             return Ok(());
         }
+        // Both files are part of the checker, and nothing that the user has
+        // written is in scope: a symbol says what these two files say
         let n = self.results.len();
-        let saved = std::mem::replace(&mut self.file, "core".into());
-        self.in_core = true;
-        let r = self.run_source(include_str!("core.ktt"), &dir.join("core"));
-        self.in_core = false;
-        self.file = saved;
+        let file = self.file.clone();
+        let mine = std::mem::take(&mut self.defs);
+        let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
+        let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
+        let prelude: Vec<String> = self.defs.keys().cloned().collect();
+        if r.is_ok() {
+            self.in_core = true;
+            r = self.run_source(include_str!("core.ktt"), &dir.join("core"));
+            self.in_core = false;
+        }
+        (self.sections, self.opaques, self.file) = (sections, opaques, file);
         r?;
         if let Some(e) = self.results[n..].iter().find(|r| !r.ok) {
             return Err(format!("core.ktt:{}: {}", e.line, e.msg));
@@ -3492,6 +3500,13 @@ impl Elab {
         // names that a user's file may want for itself
         for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed"] {
             self.defs.remove(n);
+        }
+        // the names of core.ktt are new, and for the others the user's
+        // definitions stay
+        for (n, d) in mine {
+            if prelude.contains(&n) || !self.defs.contains_key(&n) {
+                self.defs.insert(n, d);
+            }
         }
         Ok(())
     }

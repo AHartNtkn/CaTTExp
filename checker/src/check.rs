@@ -1812,7 +1812,7 @@ impl Checker {
     // S101 (kernel-without-marks.md §1.1): the ≡ layer. Experimental; it
     // sits beside the marks and nothing reads it yet.
 
-    /// Is `t` a comparison cell (β, η, ε, cone, the descent square, …)?
+    /// Is `t` a comparison cell (β, η, ε, cone, …)?
     pub fn eqv_cmp_cell_pub(&self, t: TmId) -> bool {
         self.eqv_cmp_cell(t)
     }

@@ -11,6 +11,7 @@ check" below. Findings and measurements are in
 cargo build --release
 ./target/release/kcheck vignettes/05-nat.ktt          # one line per item
 ./target/release/kcheck --quiet vignettes/*.ktt       # failures and totals only
+./target/release/kcheck --quiet vignettes/own-prelude/{client,order}.ktt   # `import "core"` reads no file
 ./target/release/kcheck --md FILE                     # a markdown table
 ./target/release/kcheck --rocq OUT.rx FILE...          # export the items for the second check
 ./target/release/kcheck --no-lam-inv FILE                # without the (LAM-inv) clause
@@ -276,7 +277,8 @@ legs in another order than on the sheet.
   `src/overcore.rs`).** `import "core"` gives `Top`, `Point`, `Times(A, B)`,
   `Core(X)` with `incl(X)`, and the operation symbol (prod) at no factors and at
   two (`prod0`, `prod2` with their cells). `symbol` declares an operation symbol,
-  and is allowed in `core.ktt` only. `U(Z; Ψ)` is the family z ↦ U(Ψ_z) over
+  and is allowed in `core.ktt` only. That file is read after the checker's own
+  prelude, with no definition of the user in scope (`vignettes/own-prelude/`). `U(Z; Ψ)` is the family z ↦ U(Ψ_z) over
   Core(Z), for a signature Ψ = `First{…}` or `Last{…}` in the objects over
   Core(Z). Its first entries are W : ⋆ and p : W → Core(Z). Every source must be
   a fibre product over Core(Z), and every map and cell is followed by the cell

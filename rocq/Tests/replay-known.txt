@@ -12,3 +12,6 @@
 99-two-bases.ktt:19 S167: a carrier over Core(Z) and ⋆ is refused at (form)
 99-two-bases.ktt:20 S167: a carrier over Core(Z) and ⋆ is refused at (form)
 99-two-bases.ktt:23 S167: a carrier over Core(Z) and ⋆ is refused at (form)
+99-two-bases.ktt:50 S167: a carrier over Core(Z) and ⋆ is refused at (form)
+99-two-bases.ktt:51 S167: a carrier over Core(Z) and ⋆ is refused at (form)
+99-two-bases.ktt:52 S167: a carrier over Core(Z) and ⋆ is refused at (form)

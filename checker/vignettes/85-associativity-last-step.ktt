@@ -1,0 +1,106 @@
+-- Vignette 85 (notes/associativity-from-connection.md §4, "The map E → Z,
+-- written out", step 6). The last step of the proof that arrows compose
+-- associatively, without the equation half of the coherence rule.
+--
+-- What is used of the coherence rule: composites, identities, the two unit
+-- laws, and the operations on cells of type ≡ (contracted at refl, their
+-- types compare a term with itself). NOT used: any associativity, exchange
+-- or pentagon. This file imports nothing, so the list below is complete.
+--
+-- What is assumed, as entries of the contexts, and NOT checked here: the
+-- family E → I, that its lift lam is cocartesian (this gives w and e), and
+-- the maps phi_q with their values (steps 1 to 5 there).
+
+-- arrows between maps W → Z
+coh id   (x : *) : x -> x
+coh id2  (x y : *) (f : x -> y) : f -> f
+coh vcomp (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) : f -> h
+-- cells of type ≡ on objects of arrows: refl, |–|, inverse
+coh rf2  (x y : *) (f : x -> y) : f == f
+coh rf3  (x y : *) (f g : x -> y) (a : f -> g) : a == a
+coh ab2  (x y : *) (f g : x -> y) (c : f == g) : f -> g
+coh inv2 (x y : *) (f g : x -> y) (c : f == g) : g == f
+-- unit laws, for identities written |refl|
+coh luR (x y : *) (f g : x -> y) (a : f -> g) : vcomp(ab2(refl(f)), a) == a
+coh luI (x y : *) (f g : x -> y) (a : f -> g) : vcomp(ab2(inv2(refl(f))), a) == a
+coh ruR (x y : *) (f g : x -> y) (a : f -> g) : vcomp(a, ab2(refl(g))) == a
+
+-- equality of cells: transitivity, symmetry, congruence, by (con) at (≡)
+con tr3 (x y : *) (f g : x -> y) (a b : f -> g) (c : a == b) (d : f -> g) (e : b == d) : a == d := c
+con sy3 (x y : *) (f g : x -> y) (a : f -> g) (b : f -> g) (c : a == b) : b == a := rf3(a)
+con cgL (x y : *) (f g h : x -> y) (a : f -> g) (b : g -> h) (a' : f -> g) (c : a == a')
+  : vcomp(a, b) == vcomp(a', b) := rf3(vcomp(a, b))
+con cgR (x y : *) (f g h : x -> y) (a : f -> g) (b : g -> h) (b' : g -> h) (c : b == b')
+  : vcomp(a, b) == vcomp(a, b') := rf3(vcomp(a, b))
+let cg2 (x y : *) (f g h : x -> y) (a a' : f -> g) (b b' : g -> h) (c : a == a') (d : b == b')
+  : vcomp(a, b) == vcomp(a', b') := tr3(cgL(b, c), cgR(a', d))
+
+-- an arrow moved along cells of type ≡ at its ends
+let cj (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f -> g) : f' -> g'
+  := vcomp(ab2(inv2(p)), vcomp(a, ab2(q)))
+let cj0 (x y : *) (f g : x -> y) (a : f -> g) : cj(x, y, f, g, f, g, refl(f), refl(g), a) == a
+  := tr3(luI(vcomp(a, ab2(refl(g)))), ruR(a))
+
+-- 1. phi applied to (lam ; m) ; n == lam ; w. L, M, N, V are phi of lam, i m,
+-- i n, i w. Their ends u0, u1, u2 are phi (i z0), … , and k0, k1, k2 are the
+-- cells of i ; phi ≡ 1 there. The equation is moved along them.
+let bs (x y : *) (s u0 u1 u2 : x -> y) (L : s -> u0) (M : u0 -> u1) (N : u1 -> u2) (V : u0 -> u2)
+  (e : vcomp(vcomp(L, M), N) == vcomp(L, V))
+  : vcomp(vcomp(vcomp(L, ab2(refl(u0))), cj(x, y, u0, u1, u0, u1, refl(u0), refl(u1), M)), cj(x, y, u1, u2, u1, u2, refl(u1), refl(u2), N))
+    == vcomp(vcomp(L, ab2(refl(u0))), cj(x, y, u0, u2, u0, u2, refl(u0), refl(u2), V))
+  := tr3(cg2(x, y, s, u1, u2, vcomp(vcomp(L, ab2(refl(u0))), cj(x, y, u0, u1, u0, u1, refl(u0), refl(u1), M)), vcomp(L, M),
+             cj(x, y, u1, u2, u1, u2, refl(u1), refl(u2), N), N,
+             cg2(x, y, s, u0, u1, vcomp(L, ab2(refl(u0))), L, cj(x, y, u0, u1, u0, u1, refl(u0), refl(u1), M), M, ruR(L), cj0(x, y, u0, u1, M)),
+             cj0(x, y, u1, u2, N)),
+     tr3(e, sy3(cg2(x, y, s, u0, u2, vcomp(L, ab2(refl(u0))), L, cj(x, y, u0, u2, u0, u2, refl(u0), refl(u2), V), V, ruR(L), cj0(x, y, u0, u2, V)))))
+con c2 (x y : *) (s u0 u1 u2 : x -> y) (L : s -> u0) (M : u0 -> u1) (N : u1 -> u2) (V : u0 -> u2)
+  (e : vcomp(vcomp(L, M), N) == vcomp(L, V)) (z2 : x -> y) (k2 : u2 == z2)
+  : vcomp(vcomp(vcomp(L, ab2(refl(u0))), cj(x, y, u0, u1, u0, u1, refl(u0), refl(u1), M)), cj(x, y, u1, u2, u1, z2, refl(u1), k2, N))
+    == vcomp(vcomp(L, ab2(refl(u0))), cj(x, y, u0, u2, u0, z2, refl(u0), k2, V))
+  := bs(x, y, s, u0, u1, u2, L, M, N, V, e)
+con c1 (x y : *) (s u0 u1 u2 : x -> y) (L : s -> u0) (M : u0 -> u1) (N : u1 -> u2) (V : u0 -> u2)
+  (e : vcomp(vcomp(L, M), N) == vcomp(L, V)) (z2 : x -> y) (k2 : u2 == z2) (z1 : x -> y) (k1 : u1 == z1)
+  : vcomp(vcomp(vcomp(L, ab2(refl(u0))), cj(x, y, u0, u1, u0, z1, refl(u0), k1, M)), cj(x, y, u1, u2, z1, z2, k1, k2, N))
+    == vcomp(vcomp(L, ab2(refl(u0))), cj(x, y, u0, u2, u0, z2, refl(u0), k2, V))
+  := c2(e, k2)
+con c0 (x y : *) (s u0 u1 u2 : x -> y) (L : s -> u0) (M : u0 -> u1) (N : u1 -> u2) (V : u0 -> u2)
+  (e : vcomp(vcomp(L, M), N) == vcomp(L, V)) (z2 : x -> y) (k2 : u2 == z2) (z1 : x -> y) (k1 : u1 == z1) (z0 : x -> y) (k0 : u0 == z0)
+  : vcomp(vcomp(vcomp(L, ab2(k0)), cj(x, y, u0, u1, z0, z1, k0, k1, M)), cj(x, y, u1, u2, z1, z2, k1, k2, N))
+    == vcomp(vcomp(L, ab2(k0)), cj(x, y, u0, u2, z0, z2, k0, k2, V))
+  := c1(e, k2, k1)
+
+-- 2. With the values of phi: q is phi of lam, and m, n, w are phi of i m, i n,
+-- i w. Then (q ; m) ; n == q ; w.
+let val (x y : *) (s u0 u1 u2 z0 z1 z2 : x -> y) (L : s -> u0) (M : u0 -> u1) (N : u1 -> u2) (V : u0 -> u2)
+  (e : vcomp(vcomp(L, M), N) == vcomp(L, V)) (k0 : u0 == z0) (k1 : u1 == z1) (k2 : u2 == z2)
+  (q : s -> z0) (m : z0 -> z1) (n : z1 -> z2) (w : z0 -> z2)
+  (hq : q == vcomp(L, ab2(k0))) (hm : m == cj(x, y, u0, u1, z0, z1, k0, k1, M))
+  (hn : n == cj(x, y, u1, u2, z1, z2, k1, k2, N)) (hw : w == cj(x, y, u0, u2, z0, z2, k0, k2, V))
+  : vcomp(vcomp(q, m), n) == vcomp(q, w)
+  := tr3(cg2(x, y, s, z1, z2, vcomp(q, m), vcomp(vcomp(L, ab2(k0)), cj(x, y, u0, u1, z0, z1, k0, k1, M)), n, cj(x, y, u1, u2, z1, z2, k1, k2, N),
+             cg2(x, y, s, z0, z1, q, vcomp(L, ab2(k0)), m, cj(x, y, u0, u1, z0, z1, k0, k1, M), hq, hm), hn),
+     tr3(c0(e, k2, k1, k0), sy3(cg2(x, y, s, z0, z2, q, vcomp(L, ab2(k0)), w, cj(x, y, u0, u2, z0, z2, k0, k2, V), hq, hw))))
+
+-- 3. For q an identity |c| this gives m ; n == w.
+con can1 (x y : *) (z0 z1 z2 : x -> y) (m : z0 -> z1) (n : z1 -> z2) (s : x -> y) (c : s == z0)
+  : vcomp(ab2(inv2(c)), vcomp(vcomp(ab2(c), m), n)) == vcomp(m, n)
+  := tr3(luI(vcomp(vcomp(ab2(refl(z0)), m), n)), cgL(n, luR(m)))
+con can2 (x y : *) (z0 z2 : x -> y) (w : z0 -> z2) (s : x -> y) (c : s == z0)
+  : vcomp(ab2(inv2(c)), vcomp(ab2(c), w)) == w := tr3(luI(vcomp(ab2(refl(z0)), w)), luR(w))
+let one (x y : *) (s z0 z1 z2 : x -> y) (c : s == z0) (m : z0 -> z1) (n : z1 -> z2) (w : z0 -> z2)
+  (h : vcomp(vcomp(ab2(c), m), n) == vcomp(ab2(c), w)) : vcomp(m, n) == w
+  := tr3(sy3(can1(m, n, c)), tr3(cgR(ab2(inv2(c)), h), can2(w, c)))
+
+-- 4. Associativity. The first line of data is phi_1, the second phi_q.
+check "associativity from the values of phi_1 and phi_q" (x y : *) (z0 z1 z2 : x -> y) (m : z0 -> z1) (n : z1 -> z2) (w : z0 -> z2)
+  (s : x -> y) (c : s == z0) (h1 : vcomp(vcomp(ab2(c), m), n) == vcomp(ab2(c), w))
+  (t : x -> y) (q : t -> z0) (hq : vcomp(vcomp(q, m), n) == vcomp(q, w))
+  : vcomp(vcomp(q, m), n) == vcomp(q, vcomp(m, n))
+  := tr3(hq, cgR(q, sy3(one(x, y, s, z0, z1, z2, c, m, n, w, h1))))
+check "phi applied to a factorisation through lam" (x y : *) (s u0 u1 u2 z0 z1 z2 : x -> y) (L : s -> u0) (M : u0 -> u1) (N : u1 -> u2) (V : u0 -> u2)
+  (e : vcomp(vcomp(L, M), N) == vcomp(L, V)) (k0 : u0 == z0) (k1 : u1 == z1) (k2 : u2 == z2)
+  (q : s -> z0) (m : z0 -> z1) (n : z1 -> z2) (w : z0 -> z2)
+  (hq : q == vcomp(L, ab2(k0))) (hm : m == cj(x, y, u0, u1, z0, z1, k0, k1, M))
+  (hn : n == cj(x, y, u1, u2, z1, z2, k1, k2, N)) (hw : w == cj(x, y, u0, u2, z0, z2, k0, k2, V))
+  : vcomp(vcomp(q, m), n) == vcomp(q, w)
+  := val(x, y, s, u0, u1, u2, z0, z1, z2, L, M, N, V, e, k0, k1, k2, q, m, n, w, hq, hm, hn, hw)

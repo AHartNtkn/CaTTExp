@@ -1551,7 +1551,7 @@ impl Elab {
                             let m = marks_of(&b.marks);
                             // sheet §6: in a first signature an entry with a `lim`
                             // target is notation for the entries of a map into it
-                            if !*last && m.is_empty() && !matches!(b.ty, Type::Part(..)) {
+                            if *last == Some(false) && m.is_empty() && !matches!(b.ty, Type::Part(..)) {
                                 if let Some(t) = self.lim_expand(n, ty, &mut es, &mut names, &mut vs)? {
                                     if let Some(t) = t {
                                         self.bind(n, t)?;
@@ -1574,17 +1574,19 @@ impl Elab {
                 let (es, names, stars) = res?;
                 let star = self.ck.st.star;
                 let c0 = es.iter().position(|e| e.ty == star).ok_or("a signature needs a carrier X : *")? as u32;
-                let b = self.ck.sig_mk_star(*last, es, stars);
+                let b = self.ck.sig_mk_star(*last == Some(true), es, stars);
                 self.ck.st.brep_names.entry(b).or_insert(names);
                 let t = self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![]));
-                if let Err(e) = self.ck.check_brep(b).and_then(|_| self.ck.sig_table(b)) {
+                // Any{…} has no table of places: it is a signature only for (mor).
+                // `infer` asks for the table at its first or last structure
+                if let Err(e) = self.ck.check_brep(b).and_then(|_| if last.is_some() { self.ck.sig_table(b) } else { Ok(()) }) {
                     self.refuse(t, star);
                     return Err(e);
                 }
                 Ok(t)
             }
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
-            Expr::Mu(ctx) if self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(false, ctx.clone())),
+            Expr::Mu(ctx) if self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(Some(false), ctx.clone())),
             Expr::Mu(ctx) => {
                 self.scopes.push(HashMap::new());
                 self.in_legacy_mu += 1;

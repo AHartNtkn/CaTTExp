@@ -66,6 +66,46 @@ impl Checker {
         Ok(())
     }
 
+    /// "Δ any signature", for (mor): the sources and the target of an entry are
+    /// covariant expressions in the carriers before it, and no entry ends in
+    /// the total object of a carrier over ⋆. For the entries over ⋆ see
+    /// `check_star`
+    pub(crate) fn sig_any(&mut self, b: BrepId) -> R<()> {
+        if self.sig_table_ok.contains(&b) || self.sig_any_ok.contains(&b) {
+            return Ok(());
+        }
+        let (_, es) = self.sig_entries(b)?;
+        let gens = self.gens_tm(b)?;
+        let st = self.sig_stars(b);
+        let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
+        let mut pl = Places::default();
+        let mut totals = vec![];
+        for (j, e) in es.iter().enumerate() {
+            let Tm::Var(v) = *self.st.tmd(gens[j]) else { unreachable!() };
+            let star = star_at(&st, j);
+            if e.ty == self.st.star {
+                pl.places.push(v);
+            } else if let Some(s) = star {
+                if matches!(s.k, StarK::El(_)) && s.at as usize == j {
+                    pl.places.push(v);
+                    totals.push(v);
+                }
+            } else {
+                let ty = self.st.open_ty(e.ty, &gens[..j]);
+                let (ins, out) = self.sig_entry_parts(ty)?;
+                for &x in ins.iter().chain([&out]) {
+                    if !self.covariant(x, &pl) || (x == out && matches!(self.st.tmd(x), Tm::Var(v) if totals.contains(v))) {
+                        let n = names.get(j).cloned().unwrap_or(format!("#{}", j + 1));
+                        return Err(format!("(con) at (mor): signature entry {}: {} is not covariant in the carriers", n, self.pp(x)));
+                    }
+                }
+            }
+            pl.all.push(v);
+        }
+        self.sig_any_ok.insert(b);
+        Ok(())
+    }
+
     pub(crate) fn check_sig(&mut self, b: BrepId, _last: bool, es: &[Entry]) -> R<()> {
         self.check_sig_at(b, _last, es, None)?;
         self.check_sig_rec(b, es)
@@ -552,7 +592,11 @@ impl Checker {
     /// generic τ⃗ and h⃗ : σ → τ over the first j entries: (τ⃗ ++ h⃗ variables, τ⃗ terms).
     /// The same call gives the same variables, so that what is known of terms
     /// over them is used again. They are made after b and σ, so b and σ do not
-    /// mention them. Another term that is put under them may: see `generic_for`
+    /// mention them. Another term that is put under them may: see `generic_for`.
+    /// Rule for a caller that builds a C and closes it over these variables:
+    /// before that, no term that mentions them from an outer call may stand in
+    /// C. The callers here build C from b and σ opened with their own τ, and an
+    /// inner call with the same key has closed its C before it is embedded
     pub(crate) fn sig_generic(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<(Vec<VarId>, Vec<TmId>)> {
         let key = (b, j as u32, sg.to_vec());
         if let Some((tv, tt)) = self.sig_generic_memo.get(&key).cloned() {
@@ -910,6 +954,7 @@ impl Checker {
             return Ok(());
         }
         let (_, es) = self.sig_entries(b)?;
+        self.sig_any(b)?;
         let (blk, _) = self.generic_for(b, sg, es.len(), c, wit)?;
         let bt: Vec<TmId> = blk.iter().map(|&v| self.st.var(v)).collect();
         let co = self.st.open_ty(c, &bt);

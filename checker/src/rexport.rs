@@ -374,6 +374,35 @@ impl RExport {
 
     /// A signature. The first signature's X with p : X → B is `P`, and the
     /// cell o after an entry that ends in such an X is `V`
+    /// The carrier before the entry j : X → B lies over B. In a signature for
+    /// (mor) that is not first, j may be an entry like any other: then B is
+    /// not over Γ, or an entry that ends in X has no cell after it
+    fn over_object(ck: &mut Checker, es: &[Entry], j: usize) -> bool {
+        let gens: Vec<TmId> = (0..es.len()).map(|k| { let ty = ck.st.star; let v = ck.st.fresh_var(&format!("e{}", k), ty, Marks::default()); ck.st.var(v) }).collect();
+        let var = |ck: &Checker, k: usize| match *ck.st.tmd(gens[k]) { Tm::Var(v) => v, _ => unreachable!() };
+        let p = var(ck, j);
+        let tj = ck.st.open_ty(es[j].ty, &gens[..j]);
+        let Some(b) = end_of(ck, tj) else { return false };
+        let all: Vec<VarId> = (0..es.len()).map(|k| var(ck, k)).collect();
+        if ck.st.mentions_var(b, &all) {
+            return false;
+        }
+        let mut k = j + 1;
+        while k < es.len() {
+            let t = ck.st.open_ty(es[k].ty, &gens[..k]);
+            if t != ck.st.star && end_of(ck, t) == Some(gens[j - 1]) && k + 1 < es.len() {
+                let next = ck.st.open_ty(es[k + 1].ty, &gens[..k + 1]);
+                let d = var(ck, k);
+                match ck.st.tyd(next).clone() {
+                    Ty::Eqv(_, l, w) if ck.st.mentions_var(l, &[d]) && ck.st.mentions_var(l, &[p]) && !ck.st.mentions_var(w, &[d]) => k += 1,
+                    _ => return false,
+                }
+            }
+            k += 1;
+        }
+        true
+    }
+
     fn sig(&mut self, ck: &mut Checker, sc: &Scope, b: BrepId) -> R<usize> {
         let Brep::Sig(last, es, rec, stars) = ck.st.breps.get(b).clone() else { return Err("a limit or initial model of the old formers".into()) };
         let key = (sc.id, sc.size, b);
@@ -421,7 +450,7 @@ impl RExport {
             }
             let a = ck.st.open_ty(e.ty, &gens);
             let proj = match ck.st.tyd(a).clone() {
-                Ty::Arr(b0, x, z) if !last && b0 == star && j > 0 && es[j - 1].ty == star && gens.last() == Some(&x) => Some(z),
+                Ty::Arr(b0, x, z) if !last && b0 == star && j > 0 && es[j - 1].ty == star && gens.last() == Some(&x) && Self::over_object(ck, &es, j) => Some(z),
                 _ => None,
             };
             if a == star {

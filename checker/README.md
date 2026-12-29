@@ -68,7 +68,11 @@ legs in another order than on the sheet.
   written as the term `Con{…}` that it stands for.
 - A cell u ≡ v between maps has no gap in the checker, and in the table it stands
   in the first gap if it is an entry over ⋆ of the side `before`. The export writes
-  that gap in the signature. Terms that use such an entry are not exported.
+  that gap in the signature. Terms that use such an entry are not exported. No
+  item of the vignettes is left out for this reason now.
+- A type C at (nat) with terms of ⋆ has an orientation in Rocq that the checker does
+  not write. For two terms U(Ψ) any is allowed, and the replay takes the one that
+  the table writes.
 - What the Rocq kernel does not have is not exported, about 380 items, and the
   script prints how many for each reason: limits and initial models of the old
   formers, Full, inverses that are read off a label, and refused items with
@@ -297,6 +301,12 @@ legs in another order than on the sheet.
   `whiskl(f; c)` and `whiskr(c; f)` whisker a cell of any dimension by a map.
   Vignette 97 has the accepted and refused forms, vignette 100 a universe with
   objects of maps and of pairs.
+- **Any signature at (mor) (sheet §6).** `Any{ Δ }` is a signature that need
+  not be first or last. It stands in `Mor{…}`, `Nat{…}` and `NatB{…}` only, since
+  it has no first or last structure. The sources and the target of each entry are
+  covariant in the carriers. One case of the sheet is refused, as in the Rocq
+  kernel: a cell between families over Core(X) that ends in a term U(Ψ) which is
+  not covariant (S156 (h)). Vignette 110.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

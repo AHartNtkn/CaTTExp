@@ -1433,7 +1433,18 @@ impl Checker {
                                                                                     // J over U_θ (sgm.aks[2]), as R_f ≡ IKM at end 0
                                                                                     let (xi_, yi_, th_) = self.ac_arrow_ends(b, g)?;
                                                                                     let sgm2 = self.ac_sigma(th_, m[xi_ - 1], m[yi_ - 1], c[g - 1], c2[g - 1], m[g - 1])?;
-                                                                                    let a2u = sgm2.aks[2].clone();
+                                                                                    let mut a2u = sgm2.aks[2].clone();
+                                                                                    if std::env::var("KNN_UT_JU3").is_ok() {
+                                                                                        let mut st8 = vec![rn_, ika_]; let mut sn8 = std::collections::HashSet::new(); let mut us: Vec<Vec<TmId>> = vec![];
+                                                                                        while let Some(x) = st8.pop() {
+                                                                                            if !sn8.insert(x) { continue; }
+                                                                                            if let Tm::Sg(SgK::ArrU(_), _, a) = self.st.tmd(x).clone() { if a.len() > 6 && a[..3] == a2u[..3] && a[3] != a2u[3] && !us.iter().any(|u| u[3] == a[3]) { us.push(a[..7].to_vec()); } }
+                                                                                            if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st8.extend(ws); }
+                                                                                            match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st8.extend(a), _ => {} }
+                                                                                        }
+                                                                                        for u in &us { eprintln!("OTK: other arrunit at L_θ, d = {}", self.pp(u[3]).chars().take(120).collect::<String>()); }
+                                                                                        if let Some(u) = us.first() { a2u = u.clone(); }
+                                                                                    }
                                                                                     eprintln!("OTK: U_θ d = {}", self.pp(a2u[3]).chars().take(120).collect::<String>());
                                                                                     let exr2: Vec<(&str, TmId)> = exr.iter().filter(|e| !(std::env::var("KNN_UT_NOIC").is_ok() && e.0.starts_with("!ic"))).copied().collect();
                                                                                     if std::env::var("KGEN_NOAUTO").is_ok() { std::env::set_var("KGEN_NOAUTO_ON", "1"); }
@@ -1490,7 +1501,32 @@ impl Checker {
                                                                                         for x in &au { eprintln!("OTK: auto {}", self.pp(*x).chars().take(90).collect::<String>()); }
                                                                                         std::env::set_var("KGEN_AUTO_IDS", au.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(","));
                                                                                     }
-                                                                                    let jr = self.rt_jarr(rn_, ika_, &a2u[..7], &exr2);
+                                                                                    let (mut rn_j, mut ika_j) = (rn_, ika_);
+                                                                                    if std::env::var("KNN_UT_HFIX").is_ok() {
+                                                                                        // B4's unit at θℓ_x takes h : υ₁ ; g ≡ θℓ_x; write it as (h ; U_θ⁻¹) ; U_θ, so that J moves only the last U_θ
+                                                                                        let uth = self.arr_uniq0(a2u[0], a2u[1], a2u[2], a2u[3], a2u[4], a2u[5], a2u[6])?;
+                                                                                        let mut st7 = vec![rn_, ika_]; let mut sn7 = std::collections::HashSet::new(); let mut hs: Vec<TmId> = vec![];
+                                                                                        while let Some(x) = st7.pop() {
+                                                                                            if !sn7.insert(x) { continue; }
+                                                                                            if let Tm::Sg(SgK::Unit(_), _, a) = self.st.tmd(x).clone() {
+                                                                                                for &y in a.iter() { if let Ok((_, _, rr9)) = self.eq_ends(y) { if rr9 == a2u[3] && !hs.contains(&y) && !matches!(self.st.tmd(y), Tm::Sg(SgK::Lift(_), ..)) { hs.push(y); } } }
+                                                                                            }
+                                                                                            if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st7.extend(ws); }
+                                                                                            match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st7.extend(a), _ => {} }
+                                                                                        }
+                                                                                        let mut memo: HashMap<(TmId, u32), TmId> = HashMap::new();
+                                                                                        for &h in &hs {
+                                                                                            eprintln!("OTK: HFIX h = {}", self.pp(h).chars().take(160).collect::<String>());
+                                                                                            let us = self.esym1(uth)?;
+                                                                                            let h0 = self.etr_any(h, us)?;
+                                                                                            let h1 = self.etr_any(h0, uth)?;
+                                                                                            for k in 0..8 { memo.insert((h, k), h1); }
+                                                                                        }
+                                                                                        rn_j = self.st.map_tm(rn_, 0, &mut |_, _, _| None, &mut memo);
+                                                                                        ika_j = self.st.map_tm(ika_, 0, &mut |_, _, _| None, &mut memo);
+                                                                                        match (self.infer(rn_j), self.infer(ika_j)) { (Ok(a9), Ok(b9)) => eprintln!("OTK: HFIX sides ok, same type {}", a9 == b9), (e1, e2) => eprintln!("OTK: HFIX sides fail {:?} {:?}", e1.err().map(|e| e.chars().take(300).collect::<String>()), e2.err().map(|e| e.chars().take(300).collect::<String>())) }
+                                                                                    }
+                                                                                    let jr = self.rt_jarr(rn_j, ika_j, &a2u[..7], &exr2);
                                                                                     std::env::remove_var("KJ_FREEZE_IDS");
                                                                                     std::env::remove_var("KGEN_NOAUTO_ON");
                                                                                     match jr { Ok(_) => eprintln!("OTK: R_n ≡ IKA by J over U_θ ok"), Err(e) => { let i = e.find("argument for").or(e.find("GEN head over")).unwrap_or(0); eprintln!("OTK: R_n ≡ IKA by J over U_θ failed: {} … {}", e.chars().take(300).collect::<String>(), e[i..].chars().take(3000).collect::<String>()) } }

@@ -634,14 +634,23 @@ impl Checker {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn ac_arrow_comp(&mut self, tb: BrepId, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId) -> R<TmId> {
         let sg = self.ac_sigma(th, mx, my, cf, cf2, mf)?;
-        let (cut, _, _, _) = self.ac_cut(tb, sg.cell)?;
+        let lt = std::env::var("KAC_LT").is_ok();
+        // with KAC_LT: σ_f ends at the lift L_θ of θ's arrow, and U_θ enters only T's (unit) witness
+        let cell = if lt { let eky = self.esym1(sg.ky)?; let ekx = self.esym1(sg.kx)?; self.mv(sg.sigma, eky, ekx)? } else { sg.cell };
+        let (cut, _, _, _) = self.ac_cut(tb, cell)?;
         let (_, cx, cx2) = self.cell_of(mx)?;
         let px = self.acs_sg(SgK::ArrL, vec![cx, cx2, mx])?;
         let (ax, bx) = self.acs_tlift(tb, px)?;
         let ups = self.sig_upsilon(tb)?;
         let h0 = self.comp(ax, th)?;
         let hh = self.acs_tas(ups[1], ax, th, bx)?;
-        let tpx = self.mcomp_canon(vec![th, px])?;
+        let (hh, tpx) = if lt {
+            let a2 = &sg.aks[2];
+            let uth = self.arr_uniq0(a2[0], a2[1], a2[2], a2[3], a2[4], a2[5], a2[6])?;
+            let us = self.esym1(uth)?;
+            let lth = self.acs_sg(SgK::ArrL, vec![a2[0], a2[1], a2[2]])?;
+            (self.etr_any(hh, us)?, lth)
+        } else { (hh, self.mcomp_canon(vec![th, px])?) };
         let tpt = self.infer(tpx)?;
         let (_, ay) = self.io(tpt)?;
         let u = self.ac_tuniq(tb, &[ay, tpx], h0, hh)?;

@@ -3721,6 +3721,18 @@ impl Checker {
         let div = self.st.fresh_var("di", ti, m0);
         let di = self.st.var(div);
         let frozen: Vec<TmId> = std::env::var("KJ_FREEZE_IDS").unwrap_or_default().split(',').filter_map(|x| x.parse::<TmId>().ok()).collect();
+        if std::env::var("KJ_FREEZE_DBG").is_ok() {
+            for &x in frozen.iter() {
+                let mut st = vec![x]; let mut sn = std::collections::HashSet::new(); let mut hit = vec![];
+                while let Some(z) = st.pop() { if !sn.insert(z) { continue; } if z != x && matches!(self.st.tmd(z), Tm::Sg(SgK::Lift(_), ..)) && frozen.contains(&z) { continue; } if let Some(i) = orig.iter().position(|o| *o == z) { hit.push(i); } if let Ok(t) = self.infer(z) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); } match self.st.tmd(z).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } }
+                eprintln!("JFZ: {} orig-hits {:?}: {}", x, hit, self.pp(x).chars().take(150).collect::<String>());
+                if let Tm::Sg(_, _, aa) = self.st.tmd(x).clone() { if !hit.is_empty() { for (j, &y) in aa.iter().enumerate() {
+                    let mut st = vec![y]; let mut sn = std::collections::HashSet::new(); let mut h2 = false;
+                    while let Some(z) = st.pop() { if !sn.insert(z) { continue; } if matches!(self.st.tmd(z), Tm::Sg(SgK::Lift(_), ..)) && frozen.contains(&z) { continue; } if orig.contains(&z) { h2 = true; break; } if let Ok(t) = self.infer(z) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); } match self.st.tmd(z).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } }
+                    if h2 { eprintln!("JFZ   arg {} hits: {}", j, self.pp(y).chars().take(300).collect::<String>()); }
+                } } }
+            }
+        }
         let sub = |ck: &mut Checker, t: TmId, to: &[TmId]| -> TmId {
             let mut memo: HashMap<(TmId, u32), TmId> = HashMap::new();
             for &x in frozen.iter() { for k in 0..8 { memo.insert((x, k), x); } }
@@ -3728,18 +3740,97 @@ impl Checker {
             ck.st.map_tm(t, 0, &mut |_, _, _| None, &mut memo)
         };
         let gv = [d, d0, d1, di];
-        let lv = sub(self, l, &gv);
-        let rv = sub(self, r, &gv);
+        let auto = std::env::var("KJ_AUTOFREEZE").is_ok();
+        let mut kept_v: Vec<TmId> = vec![];
+        let mut kept_b: Vec<TmId> = vec![];
+        let mut has: HashMap<TmId, bool> = HashMap::new();
+        let (lv, rv) = if auto {
+            let mut mm: HashMap<(TmId, u32), TmId> = HashMap::new();
+            let mut me: HashMap<TmId, TmId> = HashMap::new();
+            let lv = self.jarr_auto(l, &orig, &gv, &mut mm, &mut me, &mut has, &mut kept_v);
+            let rv = self.jarr_auto(r, &orig, &gv, &mut mm, &mut me, &mut has, &mut kept_v);
+            (lv, rv)
+        } else { (sub(self, l, &gv), sub(self, r, &gv)) };
+        if auto && std::env::var("KJ_FREEZE_DBG").is_ok() { for x in &kept_v { eprintln!("JAF: kept {}", self.pp(*x).chars().take(160).collect::<String>()); } }
         let lt = self.infer(lv).map_err(|e| format!("J: L over d: {}", e))?;
         let rt = self.infer(rv).map_err(|e| format!("J: R over d: {}", e))?;
         if lt != rt { return Err(format!("J: L and R over d differ: {} vs {}", self.pp_ty(lt).chars().take(400).collect::<String>(), self.pp_ty(rt).chars().take(400).collect::<String>())); }
         let body = self.st.ty(Ty::Eqv(lt, lv, rv));
         let fam = self.st.close_ty(body, &[dv, d0v, d1v, div]);
         // the base at the lift
-        let lb = sub(self, l, &[lift, kl0, kl1, kli]);
-        let rb = sub(self, r, &[lift, kl0, kl1, kli]);
-        let base = self.rt_jarr_base(lb, rb, p, q, rr, extra)?;
+        let (lb, rb) = if auto {
+            let bv = [lift, kl0, kl1, kli];
+            let mut mm: HashMap<(TmId, u32), TmId> = HashMap::new();
+            let mut me: HashMap<TmId, TmId> = HashMap::new();
+            let lb = self.jarr_auto(l, &orig, &bv, &mut mm, &mut me, &mut has, &mut kept_b);
+            let rb = self.jarr_auto(r, &orig, &bv, &mut mm, &mut me, &mut has, &mut kept_b);
+            (lb, rb)
+        } else { (sub(self, l, &[lift, kl0, kl1, kli]), sub(self, r, &[lift, kl0, kl1, kli])) };
+        let mut frozen = frozen;
+        if auto { frozen = kept_b.clone(); }
+        if std::env::var("KJ_FREEZE_ATOMS").map(|x| x == "lift2").unwrap_or(false) {
+            // the frozen lifts' other components and their arrow argument are opaque too
+            let mut more = vec![];
+            for &x in frozen.iter() { if let Tm::Sg(SgK::Lift(_), b, a) = self.st.tmd(x).clone() {
+                for k in 0..4u32 { let t = self.st.tm(Tm::Sg(SgK::Lift(k), b, a.clone())); if self.infer(t).is_ok() && !more.contains(&t) { more.push(t); } }
+                if let Some(&ar) = a.last() { more.push(ar); }
+            } }
+            if std::env::var("KJ_FREEZE_KEEPC").is_ok() { for &x in frozen.iter() { if !matches!(self.st.tmd(x), Tm::Sg(..)) && !more.contains(&x) { more.push(x); } } }
+            frozen = more;
+        }
+        let fnames: Vec<String> = (0..frozen.len()).map(|i| format!("!FZ{}", i)).collect();
+        let mut ex2: Vec<(&str, TmId)> = extra.to_vec();
+        if std::env::var("KJ_FREEZE_ATOMS").is_ok() { for (i, &x) in frozen.iter().enumerate() { if std::env::var("KJ_FREEZE_ATOMS").unwrap() == "sg" && !matches!(self.st.tmd(x), Tm::Sg(..)) { continue; } if std::env::var("KJ_FREEZE_ATOMS").unwrap() == "lift" && !matches!(self.st.tmd(x), Tm::Sg(SgK::Lift(_), ..)) { continue; } ex2.push((fnames[i].as_str(), x)); } }
+        let base = self.rt_jarr_base(lb, rb, p, q, rr, &ex2)?;
         self.acs_sg_pub(SgK::ArrU(fam), [f, orig.to_vec(), vec![base]].concat())
+    }
+
+    fn jarr_has(&mut self, t: TmId, orig: &[TmId], has: &mut HashMap<TmId, bool>) -> bool {
+        if let Some(&h) = has.get(&t) { return h; }
+        has.insert(t, false);
+        let mut h = orig.contains(&t);
+        if !h { if let Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) = self.st.tmd(t).clone() { for x in a { if self.jarr_has(x, orig, has) { h = true; break; } } } }
+        if !h { if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); for x in ws { if x != t && self.jarr_has(x, orig, has) { h = true; break; } } } }
+        has.insert(t, h);
+        h
+    }
+
+    /// J's substitution of d's data, top-down: a subterm whose substituted form
+    /// does not type-check but whose own type does not mention d is kept as it is
+    #[allow(clippy::too_many_arguments)]
+    fn jarr_auto(&mut self, t: TmId, orig: &[TmId], to: &[TmId], mm: &mut HashMap<(TmId, u32), TmId>, me: &mut HashMap<TmId, TmId>, has: &mut HashMap<TmId, bool>, kept: &mut Vec<TmId>) -> TmId {
+        if let Some(&x) = me.get(&t) { return x; }
+        if let Some(i) = orig.iter().position(|o| *o == t) { return to[i]; }
+        if !self.jarr_has(t, orig, has) { return t; }
+        for (a, b) in orig.iter().zip(to.iter()) { for k in 0..8 { mm.insert((*a, k), *b); } }
+        let s = self.st.map_tm(t, 0, &mut |_, _, _| None, mm);
+        let res = if self.infer(s).is_ok() { s } else {
+            let ty_has = match self.infer(t) { Ok(ty) => { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); ws.into_iter().any(|x| x != t && self.jarr_has(x, orig, has)) } Err(_) => true };
+            if !ty_has { if !kept.contains(&t) { kept.push(t); } t } else {
+                match self.st.tmd(t).clone() {
+                    Tm::Sg(k, b, a) => {
+                        let a2: Vec<TmId> = a.iter().map(|&x| self.jarr_auto(x, orig, to, mm, me, has, kept)).collect();
+                        // the kind's displayed type, substituted
+                        let e = self.st.tm(Tm::Sg(k.clone(), b, vec![]));
+                        let e2 = self.st.map_tm(e, 0, &mut |_, _, _| None, mm);
+                        let k2 = match self.st.tmd(e2).clone() { Tm::Sg(k2, _, _) => k2, _ => k };
+                        self.st.tm(Tm::Sg(k2, b, a2))
+                    }
+                    Tm::Coh(h, a) => { let a2: Vec<TmId> = a.iter().map(|&x| self.jarr_auto(x, orig, to, mm, me, has, kept)).collect(); self.st.tm(Tm::Coh(h, a2)) }
+                    Tm::MM(m, a) => { let a2: Vec<TmId> = a.iter().map(|&x| self.jarr_auto(x, orig, to, mm, me, has, kept)).collect(); self.st.tm(Tm::MM(m, a2)) }
+                    _ => s,
+                }
+            }
+        };
+        if res != t && std::env::var("KJ_AUTO_DBG").is_ok() {
+            if let Err(e) = self.infer(res) {
+                let hn = self.abc_hname(t).unwrap_or_default();
+                let ty = self.infer(t).map(|y| self.pp_ty(y)).unwrap_or_default();
+                eprintln!("JAD: rebuilt {} fails: {} | type {} | err {}", hn, self.pp(t).chars().take(100).collect::<String>(), ty.chars().take(300).collect::<String>(), e.chars().take(200).collect::<String>());
+            }
+        }
+        me.insert(t, res);
+        res
     }
 
     /// J's base: L ≡ R at the lift ℓ = [p, q, r] (every arrunit at ℓ meets its

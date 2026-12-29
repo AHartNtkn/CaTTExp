@@ -141,7 +141,7 @@ Proof.
   now apply residual_object_typed.
 Qed.
 
-Local Lemma drop_object_weaken X V : (wk 1 X)[! [V]] = X.
+Lemma drop_object_weaken X V : (wk 1 X)[! [V]] = X.
 Proof.
   unfold wk. rewrite ren_tm_as_sub.
   transitivity (sub var X).

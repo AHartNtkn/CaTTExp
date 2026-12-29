@@ -3,6 +3,7 @@
 From CaTTExp Require Import Statements.
 From CaTTExp.Facts Require Import CompleteRenaming CompleteSubstitution FiniteSubstitution UniqueTypes.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeFormation.
+From CaTTExp.Facts Require Import BinaryProductFormation.
 
 Definition proof_Thm1 : Statements.Thm1 := CompleteRenaming.renaming_and_weakening.
 Print Assumptions proof_Thm1.
@@ -27,3 +28,8 @@ Definition proof_Thm6_arrow : Statements.Thm6_arrow :=
   (conj ArrowTelescopeFormation.arrow_contraction_point_typing
         ArrowTelescopeFormation.arrow_contraction_beta_formation))))))).
 Print Assumptions proof_Thm6_arrow.
+
+Definition proof_Thm6_prod : Statements.Thm6_prod :=
+  conj BinaryProductFormation.product_symbols_formation
+       BinaryProductFormation.product_rule_formation.
+Print Assumptions proof_Thm6_prod.

@@ -49,7 +49,7 @@ Proof.
   constructor; [now apply extend_context, form_star|constructor].
 Qed.
 
-Local Lemma point_signature Γ : holds (j_ctx Γ) ->
+Lemma point_signature Γ : holds (j_ctx Γ) ->
   first_signature_over Σ Γ [field (maps [] (var 0)) []; carrier].
 Proof.
   intros formed. constructor.
@@ -74,19 +74,19 @@ Proof.
     + constructor.
 Qed.
 
-Local Lemma top_typed Γ : holds (j_ctx Γ) -> holds (j_tm Γ top star).
+Lemma top_typed Γ : holds (j_ctx Γ) -> holds (j_tm Γ top star).
 Proof.
   intros formed. apply top_signature, signature_over_iff in formed.
   eapply derive; [apply r_tm; reflexivity|exact formed].
 Qed.
 
-Local Lemma point_typed Γ : holds (j_ctx Γ) -> holds (j_tm Γ point star).
+Lemma point_typed Γ : holds (j_ctx Γ) -> holds (j_tm Γ point star).
 Proof.
   intros formed. apply point_signature, signature_over_iff in formed.
   eapply derive; [apply r_tm; reflexivity|exact formed].
 Qed.
 
-Local Lemma bang_typed Γ X : holds (j_tm Γ X star) ->
+Lemma bang_typed Γ X : holds (j_tm Γ X star) ->
   holds (j_tm Γ (bang X) (maps [X] top)).
 Proof.
   intros X_typed. pose proof (term_context Σ Γ X star X_typed) as formed.
@@ -115,7 +115,7 @@ Theorem nullary_product_first_formation :
   holds (j_ty (fst (kernel_symbol 0)) (snd (kernel_symbol 0))).
 Proof. split; [exact empty_context|apply first_component_formed, empty_context]. Qed.
 
-Local Lemma first_component_typed Γ : holds (j_ctx Γ) -> holds (j_tm Γ (op 0 []) (Inv1 point top)).
+Lemma first_component_typed Γ : holds (j_ctx Γ) -> holds (j_tm Γ (op 0 []) (Inv1 point top)).
 Proof.
   intros formed. eapply (derive Σ _ [j_sub Γ [] []]); [apply r_tm; reflexivity|].
   constructor; [now apply substitution_empty_iff|constructor].

@@ -176,6 +176,15 @@ Facts/ArrowFormation.v
 Facts/DoubleWhiskFormation.v
 Facts/ProductSquareFormation.v
 Facts/ProductSquareTyping.v
+Facts/ProductMixGeometry.v
+Facts/ProductMixCells.v
+Facts/ProductMixFormation.v
+Facts/CommaObjectFormation.v
+Facts/TensorFormation.v
+Facts/ProductProjectionTyping.v
+Facts/ProductComparisonTyping.v
+Facts/BinaryPostcompositionTyping.v
+Facts/BinaryProductFormation.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

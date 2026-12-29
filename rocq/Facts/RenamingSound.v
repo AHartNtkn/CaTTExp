@@ -124,10 +124,9 @@ Proof.
   intros Γ Δ F ρ d es typed signature lifted.
   destruct signature as [es placed premises].
   set (f := fun i => var (lifted i)).
-  assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
-  { unfold first_or_last in placed. now inversion placed. }
-  pose proof (placed_signature_context_action f d _ [] [] None es entries_ok) as context.
-  pose proof (signature_entry_action_from_checked_entries f d _ [] [] None es entries_ok) as entry.
+  destruct (first_or_last_entries _ placed) as [bz entries_ok].
+  pose proof (placed_signature_context_action f d _ [] [] bz es entries_ok) as context.
+  pose proof (signature_entry_action_from_checked_entries f d _ [] [] bz es entries_ok) as entry.
   assert (IH : Forall (renaming_preserves_at Σ) (sg_ok (F ++ Γ) (Sg d es))).
   { eapply Forall_impl; [|exact premises]. exact (derivable_renaming_aligned Σ checked). }
   constructor.

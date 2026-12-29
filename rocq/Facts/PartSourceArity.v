@@ -163,8 +163,8 @@ Proof.
   exists Xs,Z. now rewrite width.
 Qed.
 
-Theorem part_sources_base m es e j :
-  all_entries m [] [] None (e :: es) ->
+Theorem part_sources_base m es e j {bz} :
+  all_entries m [] [] bz (e :: es) ->
   j < mor_size e ->
   match e with carrier | el _ _ => False | _ => True end ->
   exists Xs Z, base_of (view (part_ty es e j)) = Some (Xs,Z) /\

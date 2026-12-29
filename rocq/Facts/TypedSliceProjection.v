@@ -31,8 +31,8 @@ Proof.
       now apply in_map.
 Qed.
 
-Local Lemma structure_value_slice es Y Q :
-  star_term es [] None (structure Y Q) ->
+Local Lemma structure_value_slice es Y Q {bz} :
+  star_term es [] bz (structure Y Q) ->
   placed (match dir_of Q with First => FirstOnly | Last => LastOnly end)
     [] es (Some Y) Q /\ over_core Y (entries Q) /\ sliced es Y [] (entries Q).
 Proof. intro value. inversion value; subst. now rewrite app_nil_r in *. Qed.
@@ -54,7 +54,7 @@ Theorem generated_cone_value_slice_image Σ Γ Δ d prefix es k Y Q G r bs i f A
 Proof.
   intros P original image m action Y' Q'.
   pose proof (generated_star_values Σ Γ d prefix es k (structure Y Q) G r bs i A original)
-    as [old_value _].
+    as [old_bz [old_value _]].
   destruct (structure_value_slice _ _ _ old_value) as (old_placed & core & old_slice).
   change (derivable Σ (j_tm Δ (gen
     (Sg d (substitute_entries f (prefix ++ star_cell k (structure Y Q) G r bs :: es))) i) B))
@@ -64,7 +64,7 @@ Proof.
     (substitute_entries
       (up_sub (total entry_size (star_cell k (structure Y Q) G r bs :: es)) f) prefix)
     (substitute_entries f es) k
-    (structure Y' Q') (sub_value action G) r _ i B image) as [new_value _].
+    (structure Y' Q') (sub_value action G) r _ i B image) as [new_bz [new_value _]].
   destruct (structure_value_slice _ _ _ new_value) as (new_placed & _ & new_slice).
   assert (direction : dir_of Q' = dir_of Q) by (unfold Q'; now destruct Q).
   split; [exact old_placed|]. split; [exact old_slice|].

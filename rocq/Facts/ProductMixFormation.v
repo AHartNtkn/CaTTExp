@@ -101,7 +101,7 @@ Local Lemma mix_template_placed : first_or_last (Sg First mix_fields).
 Proof.
   destruct mix_inverse_head as [inv_maps inv_head].
   destruct mix_comparison_head as [cmp_maps cmp_head].
-  apply placed_sg.
+  apply ordinary_signature, placed_sg.
   - unfold mix_fields. repeat apply more_entries.
     + constructor.
     + now constructor.

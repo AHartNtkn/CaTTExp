@@ -384,6 +384,8 @@ In `Tests/IntrinsicRenaming.v` · `equality_swap_requires_a_new_contraction_witn
 
 ## Slice witnesses and placement
 
+For [S167](../notes/open-issues.md), `Kernel/Places.v` · `first_or_last` also recognizes a signature placed over Core(Z) when the same Z satisfies `over_core` and `sliced` for the entire signature. This permits the carrier of a first signature over Core(Z) to carry El. `Tests/TwoBases.v` checks the carrier and rejects a non-Core base, an inconsistent slice and a last signature with El. The default checker tests include the generated object. Placement at (mor) still needs a rule for the initial parts used in lifts. Four cases in [vignette 99](../checker/vignettes/99-two-bases.ktt) remain in `Tests/replay-known.txt`.
+
 `Kernel/Places.v` · `lies_structure` requires a nested signature to be placed in its own first or last mode over the visible and hidden entries of the slice. A nested source may refer to a surrounding carrier. The rule keeps those carriers visible. The cone rule `sliced_cone` requires the structural placement judgment `star_term` for its source value before using the value’s source projection. Ordinary placement of a cone already supplies this proof. The checker makes both checks, and `Facts/SliceChecks.v` recovers both premises from an accepting result.
 
 At `afc1bb07e`, a raw slice could use a cone whose structure value began with El where a carrier was required. A shift of ambient variables changed the base while leaving the malformed value unchanged. `Tests/PlacesAmbientCounterexample.v` · `malformed_cone_cannot_slice_before_or_after_substitution` proves that the slice relation now rejects both cones. The test also proves that the source projects only over the original base.

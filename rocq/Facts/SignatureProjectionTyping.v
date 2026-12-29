@@ -231,12 +231,11 @@ Qed.
 
 Lemma generated_entry_placement Σ Γ d prefix e es i B :
   derivable Σ (j_tm Γ (gen (Sg d (prefix ++ e :: es)) i) B) ->
-  entry_ok (match d with First => FirstOnly | Last => LastOnly end) [] [] None es e.
+  exists bz, entry_ok (mode_of (Sg d (prefix ++ e :: es))) [] [] bz es e.
 Proof.
   intro typed. apply generated_object_signature_premises in typed as [placed _].
-  unfold first_or_last in placed. inversion placed as [? ? ? ? ? entries _ _].
-  change (all_entries (match d with First => FirstOnly | Last => LastOnly end)
-    [] [] None (prefix ++ e :: es)) in entries.
+  destruct (first_or_last_entries _ placed) as [bz entries].
+  exists bz.
   pose proof (SignaturePlacedContextSubstitution.all_entries_suffix _ _ _ _ prefix _ entries)
     as suffix.
   now inversion suffix.
@@ -244,8 +243,8 @@ Qed.
 
 Lemma generated_star_values Σ Γ d prefix es k F G r bs i B :
   derivable Σ (j_tm Γ (gen (Sg d (prefix ++ star_cell k F G r bs :: es)) i) B) ->
-  star_term es [] None F /\ star_term es [] None G.
+  exists bz, star_term es [] bz F /\ star_term es [] bz G.
 Proof.
-  intro typed. apply generated_entry_placement in typed.
-  inversion typed; subst. now rewrite app_nil_r in *.
+  intro typed. apply generated_entry_placement in typed as [bz placed].
+  exists bz. inversion placed; subst. now rewrite app_nil_r in *.
 Qed.

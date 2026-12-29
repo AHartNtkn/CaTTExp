@@ -69,8 +69,8 @@ Proof.
   f_equal. lia.
 Qed.
 
-Local Lemma mor_ty_ambient_under_binders n k f m d es i σ τ ones :
-  all_entries m [] [] None es ->
+Local Lemma mor_ty_ambient_under_binders n k f m d es i σ τ ones {bz} :
+  all_entries m [] [] bz es ->
   scoped_sg n (Sg d es) ->
   scoped_ctx n (sg_ctx es) ->
   i < total mor_size es ->
@@ -99,8 +99,8 @@ Proof.
       (sub_args g (sub_args move σ)) (sub_args g (sub_args move τ))
       (sub_args g (vs (n+k) i)) (sub_args g (sub_args move ones))).
   { intros g. unfold before. rewrite substitute_entries_direction.
-    apply (mor_ty_checked_substitution n g m d); try assumption.
-    - exact (placed_signature_cut_atoms_substitution g d m [] [] None es placed).
+    apply (mor_ty_checked_substitution n g m d es i _ _ _ _ (bz := bz)); try assumption.
+    - exact (placed_signature_cut_atoms_substitution g d m [] [] bz es placed).
     - unfold sub_args. now rewrite length_map.
     - unfold sub_args. now rewrite length_map.
     - unfold vs. now rewrite length_map, length_seq.
@@ -126,8 +126,8 @@ Proof.
   reflexivity.
 Qed.
 
-Theorem morphism_context_ambient_under_binders n k f m d es σ τ ones :
-  all_entries m [] [] None es ->
+Theorem morphism_context_ambient_under_binders n k f m d es σ τ ones {bz} :
+  all_entries m [] [] bz es ->
   scoped_sg n (Sg d es) ->
   scoped_ctx n (sg_ctx es) ->
   length σ = total entry_size es -> length τ = total entry_size es ->
@@ -143,6 +143,6 @@ Proof.
   rewrite <- !ConeSubstitution.wk_sg_as_sub.
   rewrite SignatureContextSubstitution.sub_ctx_numbered_parts. apply map_ext_in. intros i inside.
   apply in_rev in inside. apply in_seq in inside.
-  cbn [dir_of]. apply (mor_ty_ambient_under_binders n k f m d es); try assumption.
+  cbn [dir_of]. apply (mor_ty_ambient_under_binders n k f m d es i σ τ ones (bz := bz)); try assumption.
   exact (Logic.proj2 inside).
 Qed.

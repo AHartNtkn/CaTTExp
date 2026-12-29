@@ -54,9 +54,9 @@ Proof.
     exact (IH Γ Δ F ρ shape typed).
 Qed.
 
-Lemma rename_signature_contraction_inputs Σ Ω Γ Δ F ρ d es m s ps :
+Lemma rename_signature_contraction_inputs Σ Ω Γ Δ F ρ d es m s ps {bz} :
   definitions_ok Σ -> Ω = F ++ Γ -> typed_renaming Σ Γ Δ ρ ->
-  all_entries m [] [] None es ->
+  all_entries m [] [] bz es ->
   subst_ok Ω s (sg_ctx es) = Some ps ->
   Forall (derivable Σ) (sg_ok Ω (Sg d es)) ->
   Forall (renaming_preserves_at Σ) (sg_ok Ω (Sg d es) ++ ps) ->
@@ -70,8 +70,8 @@ Lemma rename_signature_contraction_inputs Σ Ω Γ Δ F ρ d es m s ps :
 Proof.
   intros checked shape typed placed row actual IH target lifted P'.
   set (f := fun i => var (lifted i)).
-  pose proof (placed_signature_context_action f d m [] [] None es placed) as contexts.
-  pose proof (signature_entry_action_from_checked_entries f d m [] [] None es placed) as entries_action.
+  pose proof (placed_signature_context_action f d m [] [] bz es placed) as contexts.
+  pose proof (signature_entry_action_from_checked_entries f d m [] [] bz es placed) as entries_action.
   apply Forall_app in IH as [signature_IH args_IH].
   split.
   - pose proof (checked_context_scope Σ checked _ (Forall_inv actual)) as context.
@@ -135,9 +135,9 @@ Proof.
   - intros t A IH. exact (IH Γ Δ F f shape typed).
 Qed.
 
-Lemma substitute_signature_contraction_inputs Σ Ω Γ Δ F f d es m s ps :
+Lemma substitute_signature_contraction_inputs Σ Ω Γ Δ F f d es m s ps {bz} :
   definitions_ok Σ -> Ω = F ++ Γ -> typed_substitution_action Σ Γ Δ f ->
-  all_entries m [] [] None es ->
+  all_entries m [] [] bz es ->
   subst_ok Ω s (sg_ctx es) = Some ps ->
   Forall (derivable Σ) (sg_ok Ω (Sg d es)) ->
   Forall (substitution_preserves_at Σ) (sg_ok Ω (Sg d es) ++ ps) ->
@@ -150,8 +150,8 @@ Lemma substitute_signature_contraction_inputs Σ Ω Γ Δ F f d es m s ps :
     Forall (derivable Σ) qs.
 Proof.
   intros checked shape typed placed row actual IH target lifted P'.
-  pose proof (placed_signature_context_action lifted d m [] [] None es placed) as contexts.
-  pose proof (signature_entry_action_from_checked_entries lifted d m [] [] None es placed) as entry_action.
+  pose proof (placed_signature_context_action lifted d m [] [] bz es placed) as contexts.
+  pose proof (signature_entry_action_from_checked_entries lifted d m [] [] bz es placed) as entry_action.
   apply Forall_app in IH as [signature_IH args_IH].
   split.
   - pose proof (checked_context_scope Σ checked _ (Forall_inv actual)) as context.

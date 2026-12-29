@@ -46,7 +46,7 @@ Proof. destruct i; now split. Qed.
 
 Local Lemma res_placed lf A C : first_or_last (res_sg lf A C).
 Proof.
-  rewrite res_signature_explicit. apply placed_sg.
+  rewrite res_signature_explicit. apply ordinary_signature, placed_sg.
   - change (all_entries LastOnly [] [] None (res_entries lf A C)).
     unfold res_entries. constructor.
     + repeat constructor.

@@ -16,7 +16,7 @@ Qed.
 
 Local Lemma arrow_signature_placed : first_or_last arrow_sg.
 Proof.
-  apply placed_sg.
+  apply ordinary_signature, placed_sg.
   - repeat apply more_entries.
     + constructor.
     + now constructor.

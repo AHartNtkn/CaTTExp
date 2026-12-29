@@ -6,18 +6,18 @@ From CaTTExp.Facts Require Import NamedScope RuleResultScope RuleScope RuleWidth
 (* The local obligations require entry placement, scope of the signature and
    its computed context, and the exact substitution and component widths. *)
 Definition identity_component_scope :=
-  forall n m d es e j σ ones,
+  forall n m d es e j σ ones bz,
     j < mor_size e ->
-    all_entries m [] [] None (e :: es) ->
+    all_entries m [] [] bz (e :: es) ->
     scoped_sg n (Sg d (e :: es)) -> scoped_ctx n (sg_ctx (e :: es)) ->
     length σ = total entry_size (e :: es) -> scoped_args n σ ->
     length ones = total mor_size es + j -> scoped_args n ones ->
     scoped_tm n (one_comp d es e j σ ones).
 
 Definition morphism_component_scope :=
-  forall n m d es e j σ τ h ones,
+  forall n m d es e j σ τ h ones bz,
     j < mor_size e ->
-    all_entries m [] [] None (e :: es) ->
+    all_entries m [] [] bz (e :: es) ->
     scoped_sg n (Sg d (e :: es)) -> scoped_ctx n (sg_ctx (e :: es)) ->
     length σ = total entry_size (e :: es) -> scoped_args n σ ->
     length τ = total entry_size (e :: es) -> scoped_args n τ ->
@@ -32,8 +32,8 @@ Proof.
 Qed.
 
 Local Lemma add_identity_components_scope
-    (component : identity_component_scope) n m d e es σ :
-  all_entries m [] [] None (e :: es) ->
+    (component : identity_component_scope) n m d e es σ {bz} :
+  all_entries m [] [] bz (e :: es) ->
   scoped_sg n (Sg d (e :: es)) -> scoped_ctx n (sg_ctx (e :: es)) ->
   length σ = total entry_size (e :: es) -> scoped_args n σ ->
   forall count j ones, j + count <= mor_size e ->
@@ -51,28 +51,28 @@ Proof.
     eapply component; try eassumption. lia.
 Qed.
 
-Lemma one_mor_scope (component : identity_component_scope) n m d es σ :
-  all_entries m [] [] None es ->
+Lemma one_mor_scope (component : identity_component_scope) n m d es σ {bz} :
+  all_entries m [] [] bz es ->
   scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length σ = total entry_size es -> scoped_args n σ ->
   scoped_args n (one_mor d es σ).
 Proof.
   revert σ. induction es as [|e es IH]; [intros; exact I|].
   intros σ entries_ok signature context width args.
-  assert (tail_ok : all_entries m [] [] None es) by now inversion entries_ok.
+  assert (tail_ok : all_entries m [] [] bz es) by now inversion entries_ok.
   assert (tail_width : length (skipn (entry_size e) σ) = total entry_size es).
   { rewrite length_skipn, width. cbn [total]. lia. }
   pose proof (IH _ tail_ok (Logic.proj2 signature) (signature_tail_context _ _ _ context)
     tail_width (scoped_args_skipn _ _ _ args)) as tail_scope.
   cbn [one_mor].
-  apply (add_identity_components_scope component n m d e es σ);
+  apply (add_identity_components_scope component n m d e es σ (bz := bz));
     try assumption; try lia.
   rewrite one_mor_length. lia.
 Qed.
 
-Lemma mor_ty_scope (component : morphism_component_scope) n m d es i σ τ h ones :
+Lemma mor_ty_scope (component : morphism_component_scope) n m d es i σ τ h ones {bz} :
   i < total mor_size es ->
-  all_entries m [] [] None es ->
+  all_entries m [] [] bz es ->
   scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length σ = total entry_size es -> scoped_args n σ ->
   length τ = total entry_size es -> scoped_args n τ ->
@@ -159,8 +159,8 @@ Proof.
   { destruct (dir_of P); now injection row. }
   subst ps.
   pose proof (side_derivation Σ _ (Forall_inv derived)) as placed.
-  assert (exists m, all_entries m [] [] None (entries P)) as [m entries_ok]
-    by (inversion placed; subst; eauto).
+  destruct (first_or_last_entries P placed) as [bz entries_ok].
+  set (m := mode_of P) in *.
   pose proof (Forall_inv_tail derived) as tail_derived.
   apply Forall_app in tail_derived as [_ tail_derived].
   pose proof (arguments_length Σ Γ _ _ (Forall_inv tail_derived)) as width.

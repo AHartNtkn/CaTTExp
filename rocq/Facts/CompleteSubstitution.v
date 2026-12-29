@@ -57,10 +57,9 @@ Theorem substitute_signature_over_aligned : signature_over_substitution Σ.
 Proof.
   intros Γ Δ F f d es typed signature lifted.
   destruct signature as [es placed premises].
-  assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
-  { unfold first_or_last in placed. now inversion placed. }
-  pose proof (placed_signature_context_action lifted d _ [] [] None es entries_ok) as context.
-  pose proof (signature_entry_action_from_checked_entries lifted d _ [] [] None es entries_ok) as entry.
+  destruct (first_or_last_entries _ placed) as [bz entries_ok].
+  pose proof (placed_signature_context_action lifted d _ [] [] bz es entries_ok) as context.
+  pose proof (signature_entry_action_from_checked_entries lifted d _ [] [] bz es entries_ok) as entry.
   assert (IH : Forall (substitution_preserves_at Σ) (sg_ok (F ++ Γ) (Sg d es))).
   { eapply Forall_impl; [exact (derivable_substitution_aligned Σ checked)|exact premises]. }
   constructor.

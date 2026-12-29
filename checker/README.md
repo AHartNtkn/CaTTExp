@@ -41,10 +41,12 @@ Two terms or types count as the same if they differ only in the order of the
 entries in the contexts of coherences. This is a change that `replay.ml` makes to
 the equality of the extracted table, and Rocq has no proof about it.
 
-Result on 2026-12-29: 9,981 items accepted by both, 227 refused by both, 3 known
-differences (`rocq/Tests/replay-known.txt`, S165 and S167), no other verdicts, and
-107 items without an answer from the table in 5 seconds. A coherence that several
-files import is counted in each, and so is an item without an answer.
+Result on 2026-12-29: 10,276 items accepted by both, 228 refused by both, 7 known
+differences (`rocq/Tests/replay-known.txt`, S165), no other verdicts, and 36 items
+without an answer from the table in 20 seconds. A coherence that several files
+import is counted in each, and so is an item without an answer. The 36 are 26
+different items. Most of them agree when they get minutes, and S170 lists the
+others. `ONLY=NAME,… LIMIT=3000 replay FILE.rx` runs single items.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms

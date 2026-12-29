@@ -160,6 +160,25 @@ Proof.
   cbn [app total]. rewrite !skipn_sum, morphism_context_entry_suffix. apply IH.
 Qed.
 
+Theorem typed_signature_arguments_at_prefix Σ Γ d later es σ τ h :
+  derivable Σ (j_args Γ σ (sg_ctx (later ++ es))) ->
+  derivable Σ (j_args Γ τ (sg_ctx (later ++ es))) ->
+  derivable Σ (j_args Γ h (mor_ctx (Sg d (later ++ es)) σ τ (one_mor d (later ++ es) σ))) ->
+  let s := skipn (total entry_size later) σ in
+  let t := skipn (total entry_size later) τ in
+  let k := skipn (total mor_size later) h in
+  derivable Σ (j_args Γ s (sg_ctx es)) /\
+  derivable Σ (j_args Γ t (sg_ctx es)) /\
+  derivable Σ (j_args Γ k (mor_ctx (Sg d es) s t (one_mor d es s))).
+Proof.
+  intros source target morphism s t k.
+  repeat split.
+  - unfold s. rewrite <- (signature_context_suffix later es). now apply arguments_skipn.
+  - unfold t. rewrite <- (signature_context_suffix later es). now apply arguments_skipn.
+  - unfold k, s, t. rewrite <- signature_identity_suffix, <- signature_morphism_context_suffix.
+    now apply arguments_skipn.
+Qed.
+
 Theorem typed_signature_prefix Σ Γ d later es σ τ h :
   derivable Σ (j_ctx (sg_ctx (later ++ es) ++ Γ)) ->
   derivable Σ (j_args Γ σ (sg_ctx (later ++ es))) ->
@@ -173,16 +192,11 @@ Theorem typed_signature_prefix Σ Γ d later es σ τ h :
   derivable Σ (j_args Γ t (sg_ctx es)) /\
   derivable Σ (j_args Γ k (mor_ctx (Sg d es) s t (one_mor d es s))).
 Proof.
-  intros formed source target morphism s t k.
-  repeat split.
+  intros formed source target morphism s t k. split.
   - rewrite <- (firstn_skipn (total entry_size later) (sg_ctx (later ++ es))) in formed.
-    rewrite <- app_assoc in formed.
-    rewrite signature_context_suffix in formed.
+    rewrite <- app_assoc, signature_context_suffix in formed.
     exact (context_suffix Σ _ _ formed).
-  - unfold s. rewrite <- (signature_context_suffix later es). now apply arguments_skipn.
-  - unfold t. rewrite <- (signature_context_suffix later es). now apply arguments_skipn.
-  - unfold k, s, t. rewrite <- signature_identity_suffix, <- signature_morphism_context_suffix.
-    now apply arguments_skipn.
+  - exact (typed_signature_arguments_at_prefix Σ Γ d later es σ τ h source target morphism).
 Qed.
 
 Theorem morphism_entry_prefix_formation Σ Γ m bz d es e σ τ :

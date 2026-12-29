@@ -274,9 +274,6 @@ Qed.
 Definition instantiate_indexed_morphism_type := fun n d es k σ τ h ones =>
   instantiate_indexed_morphism_type_at_placement n d es k σ τ h ones (m := AnySignature) (bz := None).
 
-Definition morphism_frame_instantiation := fun n d es σ τ =>
-  morphism_frame_instantiation_at_placement n d es σ τ (m := AnySignature) (bz := None).
-
 Definition morphism_frame_arguments := fun Σ Γ d es σ τ h =>
   morphism_frame_arguments_at_placement Σ Γ d es σ τ h (m := AnySignature) (bz := None).
 

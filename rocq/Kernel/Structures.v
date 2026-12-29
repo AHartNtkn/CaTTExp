@@ -8,7 +8,7 @@ Definition under1 (S_ : ty) : ty := ren_ty (fun n => match n with 0 => 1 | S n =
 Definition ty_at (S_ : ty) (t : tm) : ty := S_[^ [t]].
 Definition wk_tel2 (E : tel) : tel := tr_tel (nat -> nat) (fun f n => var (f n)) up_ren (Nat.add 2) E.
 (* s, moved along o : t ≡ t′ *)
-Definition moved (T S_ : ty) (t s t' o : tm) : tm := con (path_from T t) (under1 S_) s [o; t'].
+Definition moved (T S_ : ty) (t s t' o : tm) : tm := con (ordinary_motive (path_from T t)) (under1 S_) s [o; t'].
 (* (t, s) ≡ (t′, s′): the type of the first part, and that of the second over the first *)
 Definition eq_fst (a b : pair) : ty := eqT (pT a) (fst_ a) (fst_ b).
 Definition eq_snd (a b : pair) (o : tm) : ty := eqT ((pS b)[^ [fst_ b]]) (moved (pT a) (pS a) (fst_ a) (snd_ a) (fst_ b) o) (snd_ b).
@@ -52,15 +52,15 @@ Fixpoint transport (n : nat) (F : family) (H : hom) (r : tm) : pair := match n w
       let y := transport n (wk_fam 2 F) (view (wk_ty 2 A)) (var 1) in          (* over (y : A, c : a ≡ y) *)
       let E := ePt true g A a in let T := pT Ta in let ρ := reflT T (fst_ Ta) in
       let C := eqT (wk_ty 2 T) (wk 2 (fst_ Ta)) (fst_ y) in
-      let o := con (wk_tel2 E) (ren_ty (wk_in 2 2) C) (wk 2 ρ) [var 0; var 1] in
+      let o := con (ordinary_motive (wk_tel2 E)) (ren_ty (wk_in 2 2) C) (wk 2 ρ) [var 0; var 1] in
       let mv0 (z : tm) := moved T (pS Ta) (fst_ Ta) (snd_ Ta) (fst_ Ta) z in
-      Pair (eq_fst Ta Tb) (eq_snd_over Ta Tb) (con E C ρ [r; b])
-        (con E (eq_snd (wk_pair 2 Ta) y o)
+      Pair (eq_fst Ta Tb) (eq_snd_over Ta Tb) (con (ordinary_motive E) C ρ [r; b])
+        (con (ordinary_motive E) (eq_snd (wk_pair 2 Ta) y o)
            (* at the point the cell to move along is con(ρ)[a, refl], which is ≡ ρ, and moving along ρ does nothing *)
-           (con (path_to (eq_fst Ta Ta) ρ)
+           (con (ordinary_motive (path_to (eq_fst Ta Ta) ρ))
                 (eqT (wk_ty 2 (ty_at (pS Ta) (fst_ Ta))) (moved (wk_ty 2 T) (ren_ty (wk_in 1 2) (pS Ta)) (wk 2 (fst_ Ta)) (wk 2 (snd_ Ta)) (wk 2 (fst_ Ta)) (var 1)) (wk 2 (snd_ Ta)))
-                (conb (path_from T (fst_ Ta)) (under1 (pS Ta)) (snd_ Ta))
-                [conb E C ρ; con E C ρ [refl (view A) a; a]])
+                (conb (ordinary_motive (path_from T (fst_ Ta))) (under1 (pS Ta)) (snd_ Ta))
+                [conb (ordinary_motive E) C ρ; con (ordinary_motive E) C ρ [refl (view A) a; a]])
            [r; b]) end end.
 
 (* ** The context of a signature. [part_ty es e j] is the type of the part j of the entry e, over the entries es and the

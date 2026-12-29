@@ -71,8 +71,8 @@ Definition based (H : hom) (w q o : tm) : tm := let G := generic 0 H in let n :=
 Definition right_base (A : ty) (C q' q w : tm) : Prop := match A with
   | maps _ _ => w = wk 1 q | _ => exists w' o, w = based (hom_of (followed A C q')) (wk 1 w') (wk 1 q) (wk 1 o) end.
 (* ** The places *)
-(* no entry ends in the total object E of El. In a source E stands for ⊤ ↓ X at ⋆⁺ and for X ↓ ⊤ at ⋆⁻ (§6) *)
-Definition not_total (vis : list entry) (Z : tm) : Prop := match Z with var i => is_place vis i -> carrier_at vis i | _ => True end.
+(* No entry ends in an El total object of its own signature. Nested signatures can target it. *)
+Definition not_total (es : list entry) (Z : tm) : Prop := match Z with var i => is_place es i -> carrier_at es i | _ => True end.
 Inductive cov : list entry -> list entry -> option tm -> tm -> Prop :=
 | cov_fixed vis hid bz t : fixed vis hid bz t -> cov vis hid bz t                                 (* K *)
 | cov_carrier vis hid bz i : is_place vis i -> cov vis hid bz (var i)                          (* X *)
@@ -124,10 +124,10 @@ with entry_ok : mode -> list entry -> list entry -> option tm -> list entry -> e
     entry_ok AnySignature vis hid bz es (star_cell_first F G r bs)
 (* the three lines of the table: the sources and the target of an entry *)
 with between : mode -> list entry -> list entry -> option tm -> list entry -> list tm -> tm -> Prop :=
-| between_any m vis hid bz es Xs Z : m = AnySignature -> Forall (cov (es ++ vis) hid bz) Xs -> cov (es ++ vis) hid bz Z -> not_total (es ++ vis) Z -> between m vis hid bz es Xs Z
+| between_any m vis hid bz es Xs Z : m = AnySignature -> Forall (cov (es ++ vis) hid bz) Xs -> cov (es ++ vis) hid bz Z -> not_total es Z -> between m vis hid bz es Xs Z
 | between_first m vis hid bz es Xs i : m = FirstOnly -> Forall (cov (es ++ vis) hid bz) Xs -> carrier_at es i -> between m vis hid bz es Xs (var i)
 | between_last m vis hid bz es Ks X Ks' Z : m = LastOnly -> Forall (fixed (es ++ vis) hid bz) Ks -> from_carrier vis hid bz es X -> Forall (fixed (es ++ vis) hid bz) Ks' ->
-    cov (es ++ vis) hid bz Z -> not_total (es ++ vis) Z -> between m vis hid bz es (Ks ++ X :: Ks') Z
+    cov (es ++ vis) hid bz Z -> not_total es Z -> between m vis hid bz es (Ks ++ X :: Ks') Z
 (* a carrier X of this signature, or X.N: N ↓ X or X ↓ N, with its arrow in either gap *)
 with from_carrier : list entry -> list entry -> option tm -> list entry -> tm -> Prop :=
 | from_X vis hid bz es i : carrier_at es i -> from_carrier vis hid bz es (var i)
@@ -204,25 +204,66 @@ Definition entry_families (e : entry) : list fibration := match e with
 (* The condition on C at (mor). C is a type over Γ, τ, h. The n components of h are not places.
    1. C is a type of multimaps, or of cells between them, with sources over Γ and a covariant target.
    2. C is w ≡ w′ for terms of ⋆, maybe after a map, with the same source S over Γ, or a type of cells ≡ over it.
-   3. C is w → w′ for such w and w′, or a type of cells ≡ over it. A cell w → w′ is a map W → W′ of the total
-      objects with a cell that says that it lies over S (§6). So C is a type of cells ≡ between maps W → W′, or between maps
-      W → S, or it is the type of these maps. A directed cell between two elements of w → w′ is refused.
-   [value_at P S W sg fs] says that W is the total object of such a term over S, where sg is its variance and side. [fs] are the
-   families in w and w′ *)
+   3. C is the type of maps W → S from a total object to its source over Γ, or a type of cells ≡ over those maps.
+   The comparison cases use the displayed values below. *)
 Definition dummies (n : nat) : list entry := repeat (field star []) n.
 Fixpoint only_eq (A : ty) : Prop := match A with maps _ _ => True | cell Eq _ A _ _ => only_eq A | _ => False end.
 (* W and W′ for the type W ≡ W′ and for every type of cells ≡ over it *)
 Fixpoint equality_of (A : ty) : option (tm * tm) := match A with cell Eq _ star W W' => Some (W, W') | cell Eq _ A _ _ => equality_of A | _ => None end.
 Definition same_sign (a b : option (sign * side)) : Prop := match a, b with Some a, Some b => a = b | _, _ => True end.
-Inductive natural (P : sg) : ty -> list fibration -> Prop :=
-| natural_maps C : let vis := dummies (sg_mor P) ++ entries P in of_maps C ->
-    Forall (over_ctx (total entry_size vis)) (fst (base_type C)) -> cov vis [] None (snd (base_type C)) -> natural P C []
-| natural_values S_ W W' sg sg' fs fs' C : equality_of C = Some (W, W') -> value_at P S_ W sg fs -> value_at P S_ W' sg' fs' -> same_sign sg sg' -> natural P C (fs ++ fs')
-| natural_cells S_ W W' sg sg' fs fs' C : base_type C = ([W], W') -> only_eq C -> value_at P S_ W sg fs -> value_at P S_ W' sg' fs' -> same_sign sg sg' ->
-    natural P C (fs ++ fs')
-| natural_over S_ W sg fs C : base_type C = ([W], S_) -> only_eq C -> value_at P S_ W sg fs -> natural P C fs
-with value_at (P : sg) : tm -> tm -> option (sign * side) -> list fibration -> Prop :=
-| value_itself w : let vis := dummies (sg_mor P) ++ entries P in star_term vis [] None w -> over_ctx (total entry_size vis) (val_source w) ->
-    value_at P (val_source w) (val_total w) (value_sign w) (value_families w)
-| value_after w S_ f : let vis := dummies (sg_mor P) ++ entries P in star_term vis [] None w -> over_ctx (total entry_size vis) S_ ->
-    value_at P S_ (pull (val_total w) S_ (val_source w) (val_map w) f) (value_sign w) (value_families w).
+(* The annotation is read from the contraction. The tensor of the displayed
+   sources is the common base and the source of each additional pullback. *)
+Inductive natural_data :=
+| no_families
+| displayed_families (sources : list tm) (d : option (sign * side)) (F G : motive_value).
+
+Fixpoint motive_source (sources : list tm) : tm :=
+  match sources with
+  | [] => top
+  | S_ :: rest => match rest with [] => S_ | _ :: _ => tensor S_ (motive_source rest) end
+  end.
+
+Definition motive_data (M : contraction_motive) : natural_data :=
+  match M with
+  | ordinary_motive _ => no_families
+  | family_motive _ _ sources d F G => displayed_families sources d F G
+  end.
+
+Definition motive_value_term (F : motive_value) : value :=
+  match F with motive_direct w | motive_after w _ => w end.
+
+Definition motive_total (S_ : tm) (F : motive_value) : tm :=
+  match F with
+  | motive_direct w => val_total w
+  | motive_after w f => pull (val_total w) S_ (val_source w) (val_map w) f
+  end.
+
+Definition motive_value_ok (vis : list entry) (S_ : tm) (F : motive_value) : Prop :=
+  star_term vis [] None (motive_value_term F) /\
+  match F with motive_direct w => val_source w = S_ | motive_after _ _ => True end.
+
+Definition natural_families (D : natural_data) : list fibration :=
+  match D with
+  | no_families => []
+  | displayed_families _ _ F G =>
+      value_families (motive_value_term F) ++ value_families (motive_value_term G)
+  end.
+
+Definition family_motive_type (S_ W W' : tm) (C : ty) : Prop :=
+  equality_of C = Some (W, W') \/
+  (only_eq C /\ (base_type C = ([W], S_) \/ base_type C = ([W'], S_))).
+
+Inductive displayed_natural (P : sg) (C : ty) : natural_data -> Prop :=
+| displayed_maps :
+    let vis := dummies (sg_mor P) ++ entries P in
+    of_maps C -> Forall (over_ctx (total entry_size vis)) (fst (base_type C)) ->
+    cov vis [] None (snd (base_type C)) -> displayed_natural P C no_families
+| displayed_values sources d F G :
+    let vis := dummies (sg_mor P) ++ entries P in
+    let g := value_sign (motive_value_term F) in
+    let h := value_sign (motive_value_term G) in
+    let S_ := motive_source sources in
+    Forall (over_ctx (total entry_size vis)) sources -> motive_value_ok vis S_ F -> motive_value_ok vis S_ G ->
+    same_sign g h -> same_sign d g -> same_sign d h ->
+    family_motive_type S_ (motive_total S_ F) (motive_total S_ G) C ->
+    displayed_natural P C (displayed_families sources d F G).

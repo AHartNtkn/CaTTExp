@@ -175,7 +175,7 @@ Definition at_arrow (I : arrow_slot) (c : cel) : cel := tens_cel (3 * S (dim (ho
 
 (* mv(m; k, l) moves m : ∂ᵢ(a, b) along k : a ≡ a' and l : b ≡ b' to ∂ᵢ(a', b'). For maps it is one coherence, and for
    cells it is (con) along k and then along l. H is the type of c, and A and B those of a and of b. *)
-Definition con_eq (H : hom) (left : bool) (u : tm) (C : tm -> ty) (p y c : tm) : tm := con (ePt left (gap_of H) (ty_of H) u) (C (var 1)) p [c; y].
+Definition con_eq (H : hom) (left : bool) (u : tm) (C : tm -> ty) (p y c : tm) : tm := con (ordinary_motive (ePt left (gap_of H) (ty_of H) u)) (C (var 1)) p [c; y].
 Definition mv (n : nat) (H : hom) (a b a' b' m k l : tm) : tm :=
   let I := the_I n in
   match faces H with

@@ -90,22 +90,22 @@ Proof.
 Qed.
 
 (* The point supplies the extra argument premise of (con) at (con-β). *)
-Lemma contraction_beta_formation_from_point Σ Γ E C p B ps :
+Lemma contraction_beta_formation_from_point Σ Γ M C p B ps :
   definitions_ok Σ ->
-  (forall T δ, telescope_contracts Σ Γ E T δ -> derivable Σ (j_args Γ δ T)) ->
-  rule_tm Σ Γ (conb E C p) = Some (ps, B) ->
+  (forall T δ, telescope_contracts Σ Γ (motive_tel M) T δ -> derivable Σ (j_args Γ δ T)) ->
+  rule_tm Σ Γ (conb M C p) = Some (ps, B) ->
   Forall (derivable Σ) ps -> derivable Σ (j_ty Γ B).
 Proof.
   intros checked typed_point row inputs. cbn [rule_tm] in row.
-  destruct (contracts_to Γ E) as [K|] eqn:contracted; [|discriminate].
+  destruct (contracts_to Γ (motive_tel M)) as [K|] eqn:contracted; [|discriminate].
   injection row as <- <-.
   apply Forall_app in inputs as [base_inputs motive_inputs].
-  pose proof (typed_point _ _ (telescope_contraction Σ Γ E K contracted base_inputs)) as point.
+  pose proof (typed_point _ _ (telescope_contraction Σ Γ (motive_tel M) K contracted base_inputs)) as point.
   rewrite !Forall_cons_iff in motive_inputs.
   destruct motive_inputs as (motive & condition_formed & typed & _).
   apply equality_type_formation_at_last_gap.
   - exact (substitute_relative_type Σ Γ (telescope K) (point_ K) C checked point motive).
-  - eapply (derive Σ _ (premises K ++ [j_ty (telescope K ++ Γ) C; condition K C;
+  - eapply (derive Σ _ (premises K ++ [j_ty (telescope K ++ Γ) C; motive_condition Γ K M C;
         j_tm Γ p (C[^ point_ K]); j_args Γ (point_ K) (telescope K)])).
     + apply r_tm. cbn [rule_tm]. now rewrite contracted.
     + apply Forall_app. split; [exact base_inputs|].

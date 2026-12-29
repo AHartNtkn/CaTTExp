@@ -18,7 +18,7 @@ Inductive judgment := j_ctx (Γ : list ty) | j_ty (Γ : list ty) (A : ty) | j_tm
 | j_args (Γ : list ty) (s : list tm) (Δ : list ty) (* arguments for Δ, with ambient variables in Γ *)
 | j_sub (Γ : list ty) (s : list tm) (Δ : list ty)  (* Γ ⊢ s : Δ, for a target context Δ *)
 | j_side (s : side_condition)
-| j_natural (Γ : list ty) (P : sg) (C : ty).     (* the condition on C at (mor), over Γ, τ, h *)
+| j_natural (Γ : list ty) (P : sg) (C : ty) (D : natural_data).
 
 Fixpoint directed (A : ty) : Prop := match A with cell k _ A _ _ => k = To /\ directed A | _ => True end.
 Definition side_holds (s : side_condition) : Prop := match s with
@@ -35,6 +35,16 @@ Fixpoint subst_ok (Γ : list ty) (s : list tm) (Δ : list ty) : option (list jud
 (* Γ ⊢ Δ: the entries are well typed, and the families in them are fibrations *)
 Definition families_ok (Γ : list ty) (fs : list fibration) : list judgment := flat_map (fun f =>
   map (fun i => j_tm Γ (part_of (data f) i) (fib_ty_at (variance f) (its_side f) (base f) (data f) i)) (seq 0 fib_size)) fs.
+(* The projection comparison can display a value whose total does not appear in C. *)
+Definition natural_data_ok (Γ : list ty) (D : natural_data) : list judgment :=
+  families_ok Γ (natural_families D) ++
+  match D with
+  | displayed_families sources _ F G =>
+      let S_ := motive_source sources in
+      map (fun S => j_tm Γ S star) sources ++
+      [j_tm Γ (motive_total S_ F) star; j_tm Γ (motive_total S_ G) star]
+  | no_families => []
+  end.
 (* the inverse data of the value of a cell u ≡ v over ⋆ *)
 Definition inverse_ok (Γ : list ty) (es : list entry) (e : entry) : list judgment := match e with
   | over_cell w c [i2; i1] _ => let '(P, Q, m) := value_map es w c in [j_tm Γ i1 (Inv1 P Q); j_tm Γ i2 (Inv2 P Q m i1)] | _ => [] end.
@@ -70,7 +80,7 @@ Definition contracts_to (Γ : list ty) (E : tel) : option contraction := match E
   | eMor P s =>                                  (* (mor): (B, τ, h : σ → τ) *)
       let n := sg_size P in let ones := one_mor (dir_of P) (entries P) s in
       let E := mor_ctx (wk_sg n P) (wks n s) (vs 0 n) (wks n ones) ++ sg_ctx (entries P) in
-      option_map (fun ps => Contraction (j_side (s_any P) :: sg_ok Γ P ++ ps) E (ones ++ s) (j_natural (E ++ Γ) P)) (subst_ok Γ s (sg_ctx (entries P)))
+      option_map (fun ps => Contraction (j_side (s_any P) :: sg_ok Γ P ++ ps) E (ones ++ s) (fun C => j_natural (E ++ Γ) P C no_families)) (subst_ok Γ s (sg_ctx (entries P)))
   | eArr Xs Ys A bs p q r =>
       let part i := arr_part (wks i Xs) (wks i Ys) (wk i A) (wkp i bs) (wk i p) (wk i q) (wk i r) i (var (i - 1)) (var (i - 2)) (var (i - 3)) in
       let H := arr_hom Xs Ys A bs in let n := length Xs in
@@ -80,6 +90,13 @@ Definition contracts_to (Γ : list ty) (E : tel) : option contraction := match E
       let T := maps (if lf then A :: Ws else Ws ++ [A]) C in
       Some (Contraction [j_ty Γ T; j_tm Γ t T] [res_part lf (wk 1 A) (wk 1 C) (wks 1 Ws) (wk 1 t) 1 (var 0); maps Ws (resid lf A C)]
         [res lf A C Ws t 1; res lf A C Ws t 0] (fun C => j_side (s_maps C))) end.
+
+Definition motive_condition (Γ : list ty) (K : contraction) (M : contraction_motive) (C : ty) : judgment :=
+  match M with
+  | ordinary_motive _ => condition K C
+  | family_motive P _ sources d F G =>
+      j_natural (telescope K ++ Γ) P C (displayed_families sources d F G)
+  end.
 
 Definition inverse_hom (g : nat) (A : ty) : hom :=
   match faces (view A) with [] => set_gap g (view A) | _ => view A end.
@@ -104,17 +121,17 @@ Local Notation "'term_table' Γ subject ordinary bounded" :=
        ordinary (Some ([j_ty Θ A; j_side (s_coherent Θ A); j_sub Γ s Θ], A[^ s]))
    | op h s => ordinary (option_map (fun '(Δ, A) => ([j_sub Γ s Δ], A[^ s])) (symbol h))
    | con E C p e =>
-       ordinary (match contracts_to Γ E with
+       ordinary (match contracts_to Γ (motive_tel E) with
        | None => None
        | Some K =>
-           Some (premises K ++ [j_ty (telescope K ++ Γ) C; condition K C;
+           Some (premises K ++ [j_ty (telescope K ++ Γ) C; motive_condition Γ K E C;
                  j_tm Γ p (C[^ point_ K]); j_args Γ e (telescope K)], C[^ e])
        end)
    | conb E C p =>
-       ordinary (match contracts_to Γ E with
+       ordinary (match contracts_to Γ (motive_tel E) with
        | None => None
        | Some K =>
-           Some (premises K ++ [j_ty (telescope K ++ Γ) C; condition K C; j_tm Γ p (C[^ point_ K])],
+           Some (premises K ++ [j_ty (telescope K ++ Γ) C; motive_condition Γ K E C; j_tm Γ p (C[^ point_ K])],
                  eqT (C[^ point_ K]) (con E C p (point_ K)) p)
        end)
    | inv b g A x y t s s' l r =>                  (* (eqv), between objects, multimaps and cells *)
@@ -183,7 +200,7 @@ Inductive rule : judgment -> list judgment -> Prop :=
 | r_sub Γ s Δ : rule (j_sub Γ s Δ) [j_ctx Δ; j_args Γ s Δ]
 | r_term Γ t A ps : term_row_holds Γ t A ps -> rule (j_tm Γ t A) ps
 | r_side s : side_holds s -> rule (j_side s) []
-| r_natural Γ P C fs : natural P C fs -> rule (j_natural Γ P C) (families_ok Γ fs).
+| r_natural Γ P C D : displayed_natural P C D -> rule (j_natural Γ P C D) (natural_data_ok Γ D).
 (* Use the evaluator equations when computing or comparing rows in proofs. *)
 Lemma r_tm Γ t A ps : rule_tm Γ t = Some (ps, A) -> rule (j_tm Γ t A) ps.
 Proof.

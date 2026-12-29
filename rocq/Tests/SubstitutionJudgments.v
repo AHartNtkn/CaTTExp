@@ -114,10 +114,10 @@ Proof.
 Qed.
 
 Local Lemma morphism_motive_natural :
-  derivable [] (j_natural (display ++ source_context) morphism_signature motive).
+  derivable [] (j_natural (display ++ source_context) morphism_signature motive no_families).
 Proof.
-  eapply derive; [eapply r_natural with (fs := [])|constructor].
-  apply natural_maps.
+  eapply derive; [apply r_natural|constructor].
+  apply displayed_maps.
   - exact I.
   - constructor; [exists (var 1); reflexivity|constructor].
   - apply cov_carrier. unfold is_place. discriminate.

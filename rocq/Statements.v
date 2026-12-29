@@ -1,5 +1,5 @@
 (* Statements in notes/conjectures/outbox/complete-rocq-formalization.md. *)
-From CaTTExp.Kernel Require Import Judgments Renaming Scope.
+From CaTTExp.Kernel Require Import CompactContext Judgments PastingRules Renaming Scope.
 
 (* Thm 1 for the current judgments. Ambient renamings leave the target of a
    complete substitution fixed. Pasting and context contraction are intrinsic
@@ -195,3 +195,46 @@ Definition Thm6_6 : Prop :=
       rule_tm Σ Γ (op h s) = Some (ps, B) ->
       Forall (derivable Σ) ps ->
       derivable Σ (j_ty Γ B)).
+
+(* A named declaration can use only names from its suffix. Its type is
+   unchanged under any two substitutions that coincide on that suffix. *)
+Fixpoint contraction_presentation_order D st names : Prop :=
+  match names with
+  | [] => True
+  | x :: suffix =>
+      (forall f g, (forall i, In i suffix -> f i = g i) ->
+        sub_ty f (now D st x) = sub_ty g (now D st x)) /\
+      contraction_presentation_order D st suffix
+  end.
+
+(* Thm 7. Let Θ be a context. Contraction does not depend on choices.
+   Surviving names identify declarations across presentations. Concrete
+   contexts list the newest declaration first. The (ps) rules introduce
+   declarations in the order from oldest to newest. *)
+Definition Thm7 : Prop :=
+  forall Σ D, definitions_ok Σ -> derivable Σ (j_ctx D) ->
+    (forall s t, ct D s -> ct D t ->
+      rest s = rest t /\
+      (forall i, In i (rest s) -> now D s i = now D t i) /\
+      (forall i, i < length D -> kappa s i = kappa t i)) /\
+    (forall s t first second, ct D s -> ct D t ->
+      Permutation first (rest s) -> named_ps (now D s) first ->
+      Permutation second (rest t) -> named_ps (now D t) second ->
+      first = second /\
+      (forall i, In i first -> now D s i = now D t i) /\
+      (forall i, i < length D -> kappa s i = kappa t i)) /\
+    (forall st names, ct D st -> Permutation (rest st) names ->
+      contraction_presentation_order D st names ->
+      let target := compact_context D st names in
+      pasting (tyat target) (seq 0 (length target)) /\
+      derivable Σ (j_sub target (compact_arguments D st names) D)) /\
+    (forall st, ct D st ->
+      exists names, Permutation (rest st) names /\
+        contraction_presentation_order D st names /\
+        let target := compact_context D st names in
+        pasting (tyat target) (seq 0 (length target)) /\
+        derivable Σ (j_sub target (compact_arguments D st names) D)) /\
+    (forall st names, Forall (fun A => ~ is_eq A) D ->
+      (ct D st /\ Permutation (rest st) names /\ contraction_presentation_order D st names <->
+        st = State var (seq 0 (length D)) /\ Permutation (seq 0 (length D)) names /\
+        contraction_presentation_order D st names /\ pasting (tyat D) names)).

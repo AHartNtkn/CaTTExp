@@ -19,7 +19,7 @@ Definition judgment_contexts (J : judgment) : list (list ty) :=
   match J with
   | j_ctx Γ | j_ty Γ _ | j_tm Γ _ _ | j_args Γ _ _ => [Γ]
   | j_sub Γ _ Δ => [Γ; Δ]
-  | j_side _ | j_natural _ _ _ => []
+  | j_side _ | j_natural _ _ _ _ => []
   end.
 
 Local Definition contexts_formed Σ J : Prop :=
@@ -49,9 +49,9 @@ Proof.
   - inversion computed; subst. exists [], (j_sub Γ s Θ). cbn; auto.
   - destruct (symbol Σ h) as [[Δ B]|]; inversion computed; subst.
     exists [], (j_sub Γ s Δ). cbn; auto.
-  - destruct (contracts_to Γ E) as [K|]; inversion computed; subst.
+  - destruct (contracts_to Γ (motive_tel E)) as [K|]; inversion computed; subst.
     exists (telescope K), (j_ty (telescope K ++ Γ) C). split; [apply in_or_app; right|]; now left.
-  - destruct (contracts_to Γ E) as [K|]; inversion computed; subst.
+  - destruct (contracts_to Γ (motive_tel E)) as [K|]; inversion computed; subst.
     exists (telescope K), (j_ty (telescope K ++ Γ) C). split; [apply in_or_app; right|]; now left.
   - destruct C; eexists [], (j_ty Γ _).
     all: split; [eapply first_premise; [exact computed | reflexivity] | now left].

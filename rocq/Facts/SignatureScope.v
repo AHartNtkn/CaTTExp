@@ -237,6 +237,45 @@ Proof.
     exact (conj (structure_parameter_scope _ _ _ core total_scope) total_scope).
 Qed.
 
+Local Lemma displayed_value_scope Γ vis S F :
+  motive_value_ok vis S F ->
+  scoped_tm (length Γ) (motive_total S F) ->
+  Forall full_premise_scope (families_ok Γ (value_families (motive_value_term F))) ->
+  scoped_motive_value (length Γ) F.
+Proof.
+  destruct F as [w|w t]; intros [term source] total parts.
+  - exact (ordinary_value_scope Γ vis w term total parts).
+  - split.
+    + apply (ordinary_value_scope Γ vis w term); [|exact parts].
+      destruct total as [_ [_ [projection _]]].
+      change (scoped_ty (1 + length Γ) (maps [var 0] (wk 1 (val_total w)))) in projection.
+      exact (Logic.proj1 (wk_tm_scope_iff (val_total w) (length Γ) 1) (Logic.proj2 projection)).
+    + exact (Logic.proj2 (pull_parameters_scope _ _ _ _ _ _ total)).
+Qed.
+
+Lemma displayed_natural_scope Γ P C D :
+  displayed_natural P C D ->
+  Forall full_premise_scope (natural_data_ok Γ D) ->
+  natural_data_scope (length Γ) D.
+Proof.
+  intros valid. destruct valid as
+    [vis maps sources target | sources d F G vis g h S fixed left right signs sign_left sign_right ends].
+  - exact (fun _ => I).
+  - unfold natural_data_ok. cbn [natural_families]. intros scopes.
+    apply Forall_app in scopes as [families totals].
+    unfold families_ok in families. rewrite flat_map_app in families.
+    apply Forall_app in families as [left_parts right_parts].
+    apply Forall_app in totals as [source_scopes totals].
+    split.
+    + apply scoped_all_iff_Forall. rewrite Forall_map in source_scopes.
+      eapply Forall_impl; [|exact source_scopes].
+      intros t scope. exact (Logic.proj1 scope).
+    + split.
+      * exact (displayed_value_scope Γ vis S F left (Logic.proj1 (Forall_inv totals)) left_parts).
+      * exact (displayed_value_scope Γ vis S G right
+          (Logic.proj1 (Forall_inv (Forall_inv_tail totals))) right_parts).
+Qed.
+
 Local Lemma first_maps_scope n F G :
   scoped_ty n (let '(a, b) := star_ends F G in maps [val_total a] (val_total b)) ->
   scoped_tm n (val_total F) /\ scoped_tm n (val_total G).

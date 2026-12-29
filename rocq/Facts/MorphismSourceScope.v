@@ -33,7 +33,7 @@ Proof.
   - split; [exact (conj source I)|].
     cbn [snd scoped_tm]. split; [now split|].
     split.
-    + cbn [tel_size sg_mor sg_size entries].
+    + cbn [motive_tel tel_size sg_mor sg_size entries].
       split.
       * split; [|exact I]. now apply wk_tm_scope_iff.
       * eapply substitute_tm_scope; [|exact scope].

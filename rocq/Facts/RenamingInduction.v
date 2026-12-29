@@ -1,6 +1,6 @@
 (* The induction motive for ambient renaming under relative context prefixes. *)
 From CaTTExp.Kernel Require Import Renaming.
-From CaTTExp.Facts Require Import NamedTermSubstitution TypedRenaming.
+From CaTTExp.Facts Require Import NamedTermSubstitution PlacesAmbientNaturality TypedRenaming.
 
 Local Lemma substitute_directed f A : directed (sub_ty f A) <-> directed A.
 Proof.
@@ -40,14 +40,15 @@ Definition renaming_preserves_at Σ J : Prop :=
   (* A context-free side premise is available unchanged. The rules that use
      a renamed side condition must establish that condition at its use site. *)
   | j_side s => derivable Σ (j_side s)
-  | j_natural Ω P C =>
+  | j_natural Ω P C D =>
       (* The morphism variables are protected, and the ambient context itself
          can already extend the source of the renaming. *)
       forall Γ Δ E F ρ, Ω = E ++ F ++ Γ ->
         length E = sg_mor P + sg_size P -> typed_renaming Σ Γ Δ ρ ->
         derivable Σ (j_natural (ren_prefix ρ (E ++ F) ++ Δ)
           (sub_sg (fun i => var (up_ren (length F) ρ i)) P)
-          (ren_ty (up_ren (length (E ++ F)) ρ) C))
+          (ren_ty (up_ren (length (E ++ F)) ρ) C)
+          (sub_natural_data (fun i => var (up_ren (length (E ++ F)) ρ i)) D))
   end.
 
 Lemma derivable_side_holds Σ s : derivable Σ (j_side s) -> side_holds s.
@@ -76,7 +77,7 @@ Local Lemma rename_local_premise Σ Ω Γ Δ E ρ J image :
   derivable Σ image.
 Proof.
   intros context typed local IH action.
-  destruct J as [G|G A|G t A|G s T|G s T|guard|G P C]; try contradiction.
+  destruct J as [G|G A|G t A|G s T|G s T|guard|G P C D]; try contradiction.
   - cbn [local_premise_in] in local. subst G. injection action as <-.
     rewrite <- ren_ty_as_sub. exact (IH Γ Δ E ρ context typed).
   - cbn [local_premise_in] in local. subst G. injection action as <-.

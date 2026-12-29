@@ -316,6 +316,7 @@ Facts/CompleteRenaming.v
 Facts/ContractionPastingReindex.v
 Facts/ContractionCompactTyping.v
 Facts/ContractionImageTyping.v
+Facts/CompleteContraction.v
 Facts/TreeChecks.v
 Facts/KernelPieces.v
 Facts/PieceGapLabels.v

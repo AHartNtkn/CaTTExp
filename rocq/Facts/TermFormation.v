@@ -176,7 +176,7 @@ Theorem contraction_rule_formation Σ Γ E C p s A ps :
   Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
 Proof.
   intros checked row premises. cbn [rule_tm] in row.
-  destruct (contracts_to Γ E) as [K|]; [|discriminate].
+  destruct (contracts_to Γ (motive_tel E)) as [K|]; [|discriminate].
   injection row as <- <-.
   apply Forall_app in premises as [_ ordinary].
   apply (substitute_relative_type Σ Γ (telescope K) s C checked).

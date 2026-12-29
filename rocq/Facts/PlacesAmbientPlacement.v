@@ -306,7 +306,7 @@ Proof.
     + unfold sub_args. eapply place_forall_map; [exact sourceIH|].
       intros X IH. specialize (IH f). now rewrite place_visible_app in IH.
     + specialize (targetIH f). now rewrite place_visible_app in targetIH.
-    + rewrite <- place_visible_app. now apply place_not_total.
+    + now apply place_not_total.
   - intros m vis hid bz es Xs i mode sources sourceIH carrier f.
     change (between m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es) (sub_args (place_entry_sub f vis hid es) Xs)
@@ -328,7 +328,7 @@ Proof.
     + eapply place_forall_map; [exact afterIH|].
       intros Y IH. specialize (IH f). now rewrite place_visible_app in IH.
     + specialize (targetIH f). now rewrite place_visible_app in targetIH.
-    + rewrite <- place_visible_app. now apply place_not_total.
+    + now apply place_not_total.
   - intros vis hid bz es i carrier f.
     change (from_carrier (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es) (sub (place_entry_sub f vis hid es) (var i))).

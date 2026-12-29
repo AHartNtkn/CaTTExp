@@ -24,14 +24,14 @@ Local Definition supported_ordinary_substitution_at Σ J : Prop :=
       forall Δ W f, supported_substitution Σ Γ Δ W f ->
         List.incl (argument_names (length Γ) s) W -> derivable Σ (j_sub Δ (sub_args f s) T)
   | j_side condition => derivable Σ (j_side condition)
-  | j_natural _ _ _ => True
+  | j_natural _ _ _ _ => True
   end.
 
 Definition supported_substitution_preserves_at Σ J : Prop :=
   match J with
-  | j_natural Γ P C =>
-      exists fs, natural P C fs /\ Forall (derivable Σ) (families_ok Γ fs) /\
-        Forall (supported_ordinary_substitution_at Σ) (families_ok Γ fs)
+  | j_natural Γ P C D =>
+      displayed_natural P C D /\ Forall (derivable Σ) (natural_data_ok Γ D) /\
+        Forall (supported_ordinary_substitution_at Σ) (natural_data_ok Γ D)
   | _ => supported_ordinary_substitution_at Σ J
   end.
 
@@ -45,6 +45,18 @@ Proof.
     apply in_flat_map in member as (F & _ & member);
     apply in_map_iff in member as (i & <- & _);
     exact transport.
+Qed.
+
+Lemma supported_natural_data_premises_ordinary Σ Γ D :
+  Forall (supported_substitution_preserves_at Σ) (natural_data_ok Γ D) <->
+  Forall (supported_ordinary_substitution_at Σ) (natural_data_ok Γ D).
+Proof.
+  unfold natural_data_ok.
+  rewrite !Forall_app, supported_family_premises_ordinary.
+  assert (empty : Forall (supported_substitution_preserves_at Σ) [] <->
+    Forall (supported_ordinary_substitution_at Σ) []) by (split; constructor).
+  destruct D as [|sources d F G]; [now rewrite empty|].
+  rewrite !Forall_app, !Forall_map, !Forall_cons_iff, empty. reflexivity.
 Qed.
 
 Local Lemma supported_star_at Σ Γ :
@@ -294,7 +306,7 @@ Local Lemma supported_context_suffix_step Σ J ps :
   Forall (supported_context_suffix_at Σ) ps -> supported_context_suffix_at Σ J.
 Proof.
   intros checked weaken row premises transport suffixes.
-  destruct row as [|Ω A|Ω|Ω Xs Z|Ω k g A t u|Ω|Ω s T t A|Ω s T|Ω t A ps table|guard holds|Ω P C fs valid];
+  destruct row as [|Ω A|Ω|Ω Xs Z|Ω k g A t u|Ω|Ω s T t A|Ω s T|Ω t A ps table|guard holds|Ω P C D valid];
     intros E Γ Δ F W f member typed frame; cbn [judgment_contexts] in member; try contradiction.
   - destruct member as [empty|[]]. symmetry in empty.
     apply app_eq_nil in empty as [_ empty]. apply app_eq_nil in empty as [-> _].
@@ -353,7 +365,7 @@ Proof.
   assert (suffixes : Forall (supported_context_suffix_at Σ) ps).
   { eapply Forall_impl; [|exact IH]. intros K. apply Logic.proj2. }
   split; [|exact (supported_context_suffix_step Σ J ps checked weaken row premises transport suffixes)].
-  destruct row as [|Γ A|Γ|Γ Xs Z|Γ k g A t u|Γ|Γ s T t A|Γ s T|Γ t A ps table|guard holds|Γ P C fs valid].
+  destruct row as [|Γ A|Γ|Γ Xs Z|Γ k g A t u|Γ|Γ s T t A|Γ s T|Γ t A ps table|guard holds|Γ P C D valid].
   - intros Δ W f typed. exact (supported_target_formed typed).
   - intros Δ W f typed. exact (supported_target_formed typed).
   - apply supported_star_at.
@@ -389,6 +401,6 @@ Proof.
       * exact (residual_premises_local Σ Γ left B C Ws t i A ps table).
       * intros Δ f. apply residual_row_substitution.
   - eapply derive; [apply r_side, holds|constructor].
-  - exists fs. split; [exact valid|]. split; [exact premises|].
-    now apply supported_family_premises_ordinary.
+  - split; [exact valid|]. split; [exact premises|].
+    now apply supported_natural_data_premises_ordinary.
 Qed.

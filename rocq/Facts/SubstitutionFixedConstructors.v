@@ -37,6 +37,11 @@ Definition value_comparison w := forall f f' g g',
 Definition family_comparison w := forall f f' g g',
   preserves_images f f' g g' -> sub_fam f w = sub_fam f' w -> sub_fam g w = sub_fam g' w.
 
+Definition motive_comparison M := forall f f' g g',
+  preserves_images f f' g g' -> sub_motive f M = sub_motive f' M -> sub_motive g M = sub_motive g' M.
+Definition motive_value_comparison w := forall f f' g g',
+  preserves_images f f' g g' -> sub_motive_value f w = sub_motive_value f' w -> sub_motive_value g w = sub_motive_value g' w.
+
 Local Lemma compare_map {A B} (P : A -> Prop) (f f' g g' : A -> B) xs :
   list_all A P xs ->
   (forall x, P x -> f x = f' x -> g x = g' x) ->
@@ -117,7 +122,7 @@ Ltac compare_substituted_constructor build fields :=
   | cbv beta; repeat apply compare_pair_fields;
     first [
       solve [eauto 3 using up_preserves_images with nocore] |
-      solve [eapply compare_terms; eassumption] |
+      solve [eapply compare_terms; try eapply up_preserves_images; eassumption] |
       solve [eapply compare_faces; eassumption] ] ].
 
 Lemma compare_eq_telescope :

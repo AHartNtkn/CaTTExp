@@ -1,7 +1,7 @@
 (* Recover fixed raw signature fields from their displayed types and checked
    auxiliary premises. The original placement gives the field shapes. *)
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import PlacesAmbientProjectionSupport PlacesAmbientSyntax
+From CaTTExp.Facts Require Import PlacesAmbientNaturality PlacesAmbientProjectionSupport PlacesAmbientSyntax
   RenamingSyntax RuleWidths SignatureContextSubstitution SignaturePartsSubstitution SignatureScope SourceSubstitution
   StructurePairSubstitution StructureSourceWeakening.
 Import ListNotations.
@@ -100,6 +100,66 @@ Proof.
     injection total as fixed. pose proof (structure_parameter_fixed _ _ _ core fixed) as base.
     change (structure (sub f Z) (sub_sg f P) = structure Z P).
     now rewrite base, fixed.
+Qed.
+
+Local Definition pull_left_base t :=
+  match t with
+  | gen P _ => match nth_error (entries P) 2 with
+      | Some (field (maps _ E) _) => E
+      | _ => var 0
+      end
+  | _ => var 0
+  end.
+
+Local Lemma pull_left_fixed f E S N p t :
+  sub f (pull E S N p t) = pull E S N p t -> sub f E = E.
+Proof.
+  unfold pull. rewrite subst_pull_part. intro same.
+  apply (f_equal pull_left_base) in same.
+  change (wk 1 (sub f E) = wk 1 E) in same.
+  apply (f_equal (unwk 1)) in same. now rewrite !unwk_wk in same.
+Qed.
+
+Local Lemma motive_value_fields_fixed f Γ vis S F :
+  motive_value_ok vis S F ->
+  sub f (motive_total S F) = motive_total S F ->
+  Forall (fixed_typing_fields f) (families_ok Γ (value_families (motive_value_term F))) ->
+  sub_motive_value f F = F.
+Proof.
+  destruct F as [w|w q]; intros [shape _] total families.
+  - change (motive_direct (sub_value f w) = motive_direct w).
+    f_equal. now apply (ordinary_value_fixed f Γ vis).
+  - cbn [motive_total] in total.
+    pose proof (pull_left_fixed _ _ _ _ _ _ total) as fixed_total.
+    pose proof (Logic.proj2 (pull_map_fixed _ _ _ _ _ _ total)) as fixed_map.
+    change (motive_after (sub_value f w) (sub f q) = motive_after w q).
+    now rewrite (ordinary_value_fixed f Γ vis w shape fixed_total families), fixed_map.
+Qed.
+
+Lemma natural_data_fields_fixed f Γ P C D :
+  displayed_natural P C D -> Forall (fixed_typing_fields f) (natural_data_ok Γ D) ->
+  sub_natural_data f D = D.
+Proof.
+  intros valid fixed.
+  destruct valid as
+    [vis maps sources target|sources d F G vis g h S source left right same vF vG boundary].
+  - reflexivity.
+  - cbn [natural_data_ok] in fixed.
+    apply Forall_app in fixed as [families sources_and_totals].
+    apply Forall_app in sources_and_totals as [source_terms totals].
+    unfold families_ok in families. cbn [natural_families] in families. rewrite flat_map_app in families.
+    apply Forall_app in families as [first second].
+    assert (fixed_sources : sub_args f sources = sources).
+    {
+      unfold sub_args. rewrite <- (map_id sources) at 2. apply map_ext_in.
+      rewrite Forall_map, Forall_forall in source_terms.
+      intros X member. exact (Logic.proj1 (source_terms X member)).
+    }
+    pose proof (Logic.proj1 (Forall_inv totals)) as fixed_left.
+    pose proof (Logic.proj1 (Forall_inv (Forall_inv_tail totals))) as fixed_right.
+    cbn [sub_natural_data].
+    now rewrite fixed_sources, (motive_value_fields_fixed f Γ vis S F left fixed_left first),
+      (motive_value_fields_fixed f Γ vis S G right fixed_right second).
 Qed.
 
 (* An omission changes the terms of a type while preserving its gap labels. *)

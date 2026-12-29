@@ -16,6 +16,8 @@
 //! c k T₁…T_k A a₁…    coh_{Θ,A}[a]
 //! g S i   l S i a₁…   the entry i of the universal structure, and of a lift
 //! n S C k σ₁…σ_k p e…       (con) at (mor); N … p for conβ
+//! nv S C B F/f G/g k σ₁…σ_k p e…    (con) with families over B; Nv … p for conβ
+//!                                 f and g are maps to the families' bases or "-"
 //! u S C k σ₁…σ_k p e…       (con) at (lift); U … p for conβ
 //! w T f g₁…           f with multimaps in its slots; g is "-" or "T/g"
 //! x n T f T′ g        a cell g in the slot n of f
@@ -485,14 +487,8 @@ impl RExport {
         })
     }
 
-    /// C, displayed over n variables. `vars` gives them, with their types
-    fn displayed(&mut self, ck: &mut Checker, sc: &Scope, c: TyId, n: usize, vars: &mut dyn FnMut(&mut Checker) -> R<Vec<VarId>>) -> R<usize> {
-        let key = (sc.id, sc.size, c, n);
-        if let Some(&i) = self.bound.get(&key) {
-            return Ok(i);
-        }
+    fn displayed_scope(&mut self, ck: &mut Checker, sc: &Scope, vs: Vec<VarId>) -> (Scope, Vec<TmId>) {
         let mut sc = sc.clone();
-        let vs = vars(ck)?;
         let (mut map, mut ts) = (HashMap::new(), vec![]);
         for v in vs {
             let ty = ck.st.vars[v as usize].ty;
@@ -501,10 +497,45 @@ impl RExport {
             map.insert(v, t);
             ts.push(t);
         }
+        (sc, ts)
+    }
+
+    /// C, displayed over n variables. `vars` gives them, with their types
+    fn displayed(&mut self, ck: &mut Checker, sc: &Scope, c: TyId, n: usize, vars: &mut dyn FnMut(&mut Checker) -> R<Vec<VarId>>) -> R<usize> {
+        let key = (sc.id, sc.size, c, n);
+        if let Some(&i) = self.bound.get(&key) {
+            return Ok(i);
+        }
+        let vs = vars(ck)?;
+        let (sc, ts) = self.displayed_scope(ck, sc, vs);
         let c = ck.st.open_ty(c, &ts);
         let i = self.ty(ck, &sc, c)?;
         self.bound.insert(key, i);
         Ok(i)
+    }
+
+    /// The family values are bound by the same generic τ and h as C.
+    fn motive_families(&mut self, ck: &mut Checker, sc: &Scope, w: WitId, ts: &[TmId]) -> R<String> {
+        let witnesses = ck.st.wits.get(w).clone();
+        let [left, right] = witnesses.as_slice() else {
+            return Err("a family motive must display two values".into());
+        };
+        let (left, left_map) = (ck.st.open_val(&left.0, ts), left.1.map(|f| ck.st.open_tm(f, ts)));
+        let (right, right_map) = (ck.st.open_val(&right.0, ts), right.1.map(|f| ck.st.open_tm(f, ts)));
+        let base = match left_map {
+            Some(f) => ck.ends(f)?.0,
+            None => ck.val_source(&left),
+        };
+        let base = self.tm(ck, sc, base)?;
+        let mut endpoint = |w: &Val, f: Option<TmId>| -> R<String> {
+            let w = self.val(ck, sc, w)?;
+            let f = match f {
+                Some(f) => self.tm(ck, sc, f)?.to_string(),
+                None => "-".into(),
+            };
+            Ok(format!("{}/{}", w, f))
+        };
+        Ok(format!(" {} {} {}", base, endpoint(&left, left_map)?, endpoint(&right, right_map)?))
     }
 
     fn tm(&mut self, ck: &mut Checker, sc: &Scope, t: TmId) -> R<usize> {
@@ -602,23 +633,34 @@ impl RExport {
         }
         let n = ck.sig_entries(b)?.1.len();
         let s = self.sig(ck, sc, b)?;
-        let (l, c, mor) = match k {
+        let (l, c, mor, witness) = match k {
             SgK::Car(j) | SgK::Up(j) => return Ok(self.line(format!("g {} {}", s, j))),
             SgK::Lift(j) => {
                 let xs = self.args(ck, sc, a)?;
                 return Ok(self.line(format!("l {} {}{}", s, j, join(&xs))));
             }
-            SgK::Nat(c) | SgK::NatV(c, _) => ("n", c, true),
-            SgK::NatB(c) | SgK::NatVB(c, _) => ("N", c, true),
-            SgK::Unit(c) => ("u", c, false),
-            SgK::UnitB(c) => ("U", c, false),
+            SgK::Nat(c) => ("n", c, true, None),
+            SgK::NatB(c) => ("N", c, true, None),
+            SgK::NatV(c, w) => ("nv", c, true, Some(w)),
+            SgK::NatVB(c, w) => ("Nv", c, true, Some(w)),
+            SgK::Unit(c) => ("u", c, false, None),
+            SgK::UnitB(c) => ("U", c, false, None),
             _ => unreachable!(),
         };
         let m = ck.sig_comps(b).len();
-        let c = self.displayed(ck, sc, c, if mor { n + m } else { m }, &mut |ck| if mor { Ok(ck.generic_for(b, &a[..n], n, c, None)?.0) } else { Self::lift_generic(ck, b, &a[..n]) })?;
+        let mut vars = |ck: &mut Checker| if mor { Ok(ck.generic_for(b, &a[..n], n, c, witness)?.0) } else { Self::lift_generic(ck, b, &a[..n]) };
+        let (c, families) = match witness {
+            Some(w) => {
+                let vs = vars(ck)?;
+                let (displayed, ts) = self.displayed_scope(ck, sc, vs);
+                let c = ck.st.open_ty(c, &ts);
+                (self.ty(ck, &displayed, c)?, self.motive_families(ck, &displayed, w, &ts)?)
+            }
+            None => (self.displayed(ck, sc, c, if mor { n + m } else { m }, &mut vars)?, String::new()),
+        };
         let xs = self.args(ck, sc, a)?;
         let p = xs[xs.len() - 1];
-        Ok(self.line(format!("{} {} {} {}{} {}{}", l, s, c, n, join(&xs[..n]), p, join(&xs[n..xs.len() - 1]))))
+        Ok(self.line(format!("{} {} {}{} {}{} {}{}", l, s, c, families, n, join(&xs[..n]), p, join(&xs[n..xs.len() - 1]))))
     }
 
     /// generic h : υ → σ (h : σ → υ for a last signature)

@@ -207,6 +207,31 @@ Lemma subst_mor_conb f P σ C p :
   conb (eMor (sub_sg f P) (sub_args f σ)) (sub_ty (up_sub (sg_size P + sg_mor P) f) C) (sub f p).
 Proof. reflexivity. Qed.
 
+Local Lemma subst_family_con f P σ sources d F G C p e :
+  let lifted := up_sub (sg_size P + sg_mor P) f in
+  sub f (con (family_motive P σ sources d F G) C p e) =
+  con (family_motive (sub_sg f P) (sub_args f σ) (sub_args lifted sources) d
+    (sub_motive_value lifted F) (sub_motive_value lifted G))
+    (sub_ty lifted C) (sub f p) (sub_args f e).
+Proof. reflexivity. Qed.
+
+Local Lemma subst_motive_direct f w :
+  sub_motive_value f (motive_direct w) = motive_direct (sub_value f w).
+Proof. reflexivity. Qed.
+
+Local Lemma subst_motive_after f w t :
+  sub_motive_value f (motive_after w t) = motive_after (sub_value f w) (sub f t).
+Proof. reflexivity. Qed.
+
+Local Lemma subst_wk_value_ambient f k w :
+  sub_value (up_sub k f) (wk_value k w) = wk_value k (sub_value f w).
+Proof.
+  unfold wk_value. rewrite !ren_value_as_sub.
+  transitivity (sub_value (fun i => wk k (f i)) w).
+  - apply sub_value_comp, SourceSubstitution.up_sub_shift.
+  - symmetry. apply sub_value_comp. intro i. symmetry. apply SourceSubstitution.wk_as_sub.
+Qed.
+
 Local Lemma subst_pt_con f b g A u C p e :
   sub f (con (ePt b g A u) C p e) =
   con (ePt b g (sub_ty f A) (sub f u)) (sub_ty (up_sub 2 f) C) (sub f p) (sub_args f e).
@@ -353,6 +378,22 @@ Proof.
   set (Wg := val_total (sub_value g v)).
   set (Yg := val_source (sub_value g v)).
   set (pg := val_map (sub_value g v)).
+  assert (weaken_source : forall g0,
+    val_source (wk_value K (sub_value g0 v)) = wk K (val_source (sub_value g0 v))).
+  { intro g0. unfold wk_value. rewrite ren_value_as_sub, projection_source, <- SourceSubstitution.wk_as_sub.
+    reflexivity. }
+  assert (weaken_source_after : forall g0 f0,
+    val_source (wk_value K (sub_value f0 (sub_value g0 v))) =
+    wk K (val_source (sub_value f0 (sub_value g0 v)))).
+  { intros. rewrite (sub_value_comp _ g0 f0 (compose_sub g0 f0)) by reflexivity. apply weaken_source. }
+  assert (weaken_total : forall g0,
+    val_total (wk_value K (sub_value g0 v)) = wk K (val_total (sub_value g0 v))) by reflexivity.
+  assert (weaken_total_after : forall g0 f0,
+    val_total (wk_value K (sub_value f0 (sub_value g0 v))) =
+    wk K (val_total (sub_value f0 (sub_value g0 v)))) by reflexivity.
+  rewrite !weaken_source_after, !weaken_source, !projection_source, !weaken_total_after,
+    !weaken_total, !projection_total.
+  fold W Y.
   set (CS := maps [wk K Y] Yg).
   assert (CS_sub : sub_ty (up_sub K f) CS = maps [wk K (sub f Y)] (sub (up_sub K f) Yg)).
   { unfold CS. change (maps [sub (up_sub K f) (wk K Y)] (sub (up_sub K f) Yg) = maps [wk K (sub f Y)] (sub (up_sub K f) Yg)).
@@ -360,14 +401,16 @@ Proof.
   rewrite <- CS_sub.
   rewrite subst_thenm, subst_cong_star, !SourceSubstitution.subst_pull_part.
   rewrite !initial_morphism_source_substitution, !subst_args_app.
-  rewrite subst_mor_con, subst_pt_con. cbn [sub_args map].
+  rewrite subst_family_con, subst_pt_con.
+  rewrite subst_motive_direct, subst_motive_after.
+  cbn [sub_args map]. fold sub sub_value.
   rewrite subst_mor_conb, initial_morphism_source_substitution.
   change (sg_size Q + sg_mor Q) with K.
   rewrite !subst_star_eq.
   unfold pull. rewrite !SourceSubstitution.subst_pull_part.
-  rewrite shifted_morphism_source_substitution.
+  rewrite !shifted_morphism_source_substitution, subst_wk_value_ambient.
   change (sub f (fst (self W Y p)) = fst (self (sub f W) (sub f Y) (sub f p))) in self_sub.
-  rewrite !SourceSubstitution.sub_wk_ambient, subst_vs, !subst_id_ob, self_sub.
+  rewrite !SourceSubstitution.sub_wk_ambient, !subst_vs, !subst_id_ob, self_sub.
   rewrite !subst_args_app. cbn [sub_args map].
   reflexivity.
 Qed.

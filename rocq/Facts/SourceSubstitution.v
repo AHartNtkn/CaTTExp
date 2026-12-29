@@ -133,7 +133,7 @@ Proof.
     unfold sg_size in entries_size. unfold sg_mor in morphism_size.
     rewrite entries_size, morphism_size.
     destruct P as [d es].
-    cbn [sub tr_tm tr_tel tel_size sub_ty tr_ty dir_of entries sg_size sg_mor].
+    cbn [sub tr_tm tr_motive tr_tel motive_tel tel_size sub_ty tr_ty dir_of entries sg_size sg_mor].
     cbn [map sg_size sg_mor entries]. fold sub sub_sg sub_args.
     rewrite sub_wk_ambient, subst_source_body.
     unfold sub_args. now rewrite map_app.

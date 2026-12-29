@@ -26,6 +26,11 @@ Local Definition value_agreement w := forall n f g,
 Local Definition fam_agreement F := forall n f g,
   scoped_fam n F -> agree_below n f g -> sub_fam f F = sub_fam g F.
 
+Local Definition motive_agreement M := forall n f g,
+  scoped_motive n M -> agree_below n f g -> sub_motive f M = sub_motive g M.
+Local Definition motive_value_agreement w := forall n f g,
+  scoped_motive_value n w -> agree_below n f g -> sub_motive_value f w = sub_motive_value g w.
+
 (* Arguments outside the ambient context cannot affect a well-scoped expression. *)
 Lemma sub_agreement :
   (forall A, ty_agreement A) /\
@@ -34,19 +39,22 @@ Lemma sub_agreement :
   (forall P, sg_agreement P) /\
   (forall e, entry_agreement e) /\
   (forall w, value_agreement w) /\
-  (forall F, fam_agreement F).
+  (forall F, fam_agreement F) /\
+  (forall M, motive_agreement M) /\
+  (forall w, motive_value_agreement w).
 Proof.
   apply syntax_ind;
-    unfold ty_agreement, tm_agreement, tel_agreement, sg_agreement, entry_agreement, value_agreement, fam_agreement;
+    unfold ty_agreement, tm_agreement, tel_agreement, sg_agreement, entry_agreement, value_agreement, fam_agreement,
+      motive_agreement, motive_value_agreement;
     intros; simpl in *.
   all: repeat match goal with part : _ /\ _ |- _ => destruct part end.
-  all: unfold sub_ty, sub, sub_tel, sub_sg, sub_entry, sub_value, sub_fam; simpl;
+  all: unfold sub_ty, sub, sub_tel, sub_sg, sub_entry, sub_value, sub_fam, sub_motive, sub_motive_value; simpl;
     try solve [eapply H0; eassumption]; f_equal; try solve [eauto using up_sub_agree].
   all: try solve [match goal with
     | each : list_all tm _ ?xs, inside : scoped_all (scoped_tm _) ?xs |- _ =>
       revert inside; induction each as [|head_term ih xs tail ih_tail]; cbn [scoped_all map];
       [reflexivity|]; intros [head rest]; f_equal;
-      [eapply ih; eassumption | apply ih_tail; exact rest]
+      [eapply ih; eauto using up_sub_agree | apply ih_tail; exact rest]
   end].
   all: try solve [match goal with
     | each : list_all (tm * tm) _ ?xs, inside : scoped_faces scoped_tm _ ?xs |- _ =>

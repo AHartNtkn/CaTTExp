@@ -1,6 +1,6 @@
 (* A slice whose source is an ambient object with a displayed ambient map to
-   the core. The raw grammar can witness the source with an unrecorded Fam.
-   The checker can recover only an El or a structure from a total object. *)
+   the core. The slice judgment can still use a witness for this source
+   that the executable slice check does not recover. *)
 From CaTTExp.Checker Require Import Check.
 From CaTTExp.Facts Require Import PlaceChecks Presupposition SourceMap SourceSubstitution StructureSourceWeakening.
 From CaTTExp.Kernel Require Import Rules.
@@ -110,14 +110,36 @@ Qed.
 Local Definition empty_signature := Sg First [].
 Local Definition motive := eqT star (gen Psi 0) (gen Psi 0).
 
-Theorem ambient_projection_raw_naturality :
-  derivable [] (j_natural ambient empty_signature motive).
+Local Definition motive_data_over_core :=
+  let w := motive_direct value_over_core in
+  displayed_families [C] None w w.
+
+Local Lemma ambient_motive_value_ok :
+  motive_value_ok [] C (motive_direct value_over_core).
 Proof.
-  eapply derive; [eapply (r_natural [] _ _ _ ([] ++ []))|constructor].
-  eapply (natural_values _ (val_source value_over_core) (val_total value_over_core)
-    (val_total value_over_core) None None [] []); [reflexivity| | |exact I].
-  all: apply (value_itself _ value_over_core); [exact ambient_projection_raw_term|].
-  all: exists (val_source value_over_core); apply wk_zero.
+  split; [exact ambient_projection_raw_term|].
+  change (unwk 1 (wk 1 C) = C). apply unwk_wk.
+Qed.
+
+Theorem ambient_projection_raw_naturality :
+  derivable [] (j_tm ambient C star) ->
+  derivable [] (j_tm ambient (gen Psi 0) star) ->
+  derivable [] (j_natural ambient empty_signature motive motive_data_over_core).
+Proof.
+  intros base total. eapply derive; [apply r_natural|].
+  - apply displayed_values.
+    + constructor; [exists C; apply wk_zero|constructor].
+    + exact ambient_motive_value_ok.
+    + exact ambient_motive_value_ok.
+    + exact I.
+    + exact I.
+    + exact I.
+    + left. reflexivity.
+  - change (Forall (derivable [])
+      [j_tm ambient C star; j_tm ambient (gen Psi 0) star; j_tm ambient (gen Psi 0) star]).
+    constructor; [exact base|].
+    constructor; [exact total|].
+    now constructor.
 Qed.
 
 (* Formation of the actual types only uses the ordinary projection h and
@@ -146,33 +168,28 @@ Proof.
   - now constructor.
 Qed.
 
-Local Lemma ambient_projection_only_candidate :
-  value_witnesses [] ambient (gen Psi 0) = [direct_value value_over_core].
-Proof. vm_compute. reflexivity. Qed.
-
-Theorem ambient_projection_no_naturality_premises fuel :
-  natural_premises_from fuel ambient empty_signature motive
-    (fun vis => value_witnesses vis ambient) = [].
+Theorem ambient_projection_no_naturality_premises :
+  natural_premises ambient empty_signature motive motive_data_over_core = None.
 Proof.
-  assert (failed : witness_at fuel [] (gen Psi 0) (direct_value value_over_core) = None).
+  assert (invalid : motive_value_b depth [] C (motive_direct value_over_core) = false).
   {
-    unfold witness_at. rewrite ambient_projection_checker_rejects, andb_false_r.
-    reflexivity.
+    change (term_b depth [] [] None value_over_core && eqtm (val_source value_over_core) C = false).
+    now rewrite ambient_projection_checker_rejects.
   }
-  unfold natural_premises_from.
-  cbn [empty_signature sg_mor entries total dummies repeat app base_type
-       motive eqT last_gap eq_ view base_of faces gap_of set_gap inputs length ty_of fold_left base_ty of_maps_b andb equality_of].
-  rewrite ambient_projection_only_candidate. cbn [flat_map].
-  now rewrite failed.
+  assert (rejected : natural_b depth empty_signature motive motive_data_over_core = false).
+  {
+    cbn [natural_b empty_signature sg_mor entries total dummies repeat app
+         motive_data_over_core motive_source].
+    do 5 (apply andb_false_iff; left).
+    apply andb_false_iff. now right.
+  }
+  unfold natural_premises. now rewrite rejected.
 Qed.
 
 Theorem ambient_projection_naturality_refused fuel :
-  run [] (S fuel) [] (j_natural ambient empty_signature motive) =
-  side_fails (j_natural ambient empty_signature motive).
-Proof.
-  cbn [run]. unfold natural_premises.
-  now rewrite ambient_projection_no_naturality_premises.
-Qed.
+  run [] (S fuel) [] (j_natural ambient empty_signature motive motive_data_over_core) =
+  side_fails (j_natural ambient empty_signature motive motive_data_over_core).
+Proof. cbn [run]. now rewrite ambient_projection_no_naturality_premises. Qed.
 
 Theorem ambient_projection_motive_forms_when_context_forms :
   derivable [] (j_ctx (sg_ctx (entries Psi) ++ ambient)) ->

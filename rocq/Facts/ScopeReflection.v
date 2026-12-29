@@ -21,9 +21,9 @@ with sc_tm n t := match t with
   | coh D A s => scope_bindings_b (@length ty) sc_ty 0 D &&
       sc_ty (length D) A && forallb (sc_tm n) s
   | op _ s => forallb (sc_tm n) s
-  | con E C p e => sc_tel n E && sc_ty (tel_size E+n) C &&
+  | con M C p e => sc_motive n M && sc_ty (tel_size (motive_tel M) + n) C &&
       sc_tm n p && forallb (sc_tm n) e
-  | conb E C p => sc_tel n E && sc_ty (tel_size E+n) C && sc_tm n p
+  | conb M C p => sc_motive n M && sc_ty (tel_size (motive_tel M) + n) C && sc_tm n p
   | inv _ _ A x y t s s' l r => sc_ty n A && sc_tm n x && sc_tm n y &&
       sc_tm n t && sc_tm n s && sc_tm n s' && sc_tm n l && sc_tm n r
   | gen P _ => sc_sg n P
@@ -60,6 +60,17 @@ with sc_value n w := match w with
 with sc_fam n F := match F with
   | Fam _ _ G => forallb (sc_tm n) G
   | Val w => sc_value n w
+  end
+with sc_motive n M := match M with
+  | ordinary_motive E => sc_tel n E
+  | family_motive P sigma sources _ F G =>
+      let under := tel_size (eMor P sigma) + n in
+      sc_sg n P && forallb (sc_tm n) sigma && forallb (sc_tm under) sources &&
+      sc_motive_value under F && sc_motive_value under G
+  end
+with sc_motive_value n w := match w with
+  | motive_direct w => sc_value n w
+  | motive_after w f => sc_value n w && sc_tm n f
   end.
 
 Local Lemma scope_list_sound {A} (check : nat -> A -> bool) scope n xs :
@@ -98,11 +109,13 @@ Local Lemma syntax_scope_sound :
   (forall P n, sc_sg n P = true -> scoped_sg n P) /\
   (forall e n, sc_entry n e = true -> scoped_entry n e) /\
   (forall w n, sc_value n w = true -> scoped_value n w) /\
-  (forall F n, sc_fam n F = true -> scoped_fam n F).
+  (forall F n, sc_fam n F = true -> scoped_fam n F) /\
+  (forall M n, sc_motive n M = true -> scoped_motive n M) /\
+  (forall w n, sc_motive_value n w = true -> scoped_motive_value n w).
 Proof.
   apply syntax_ind; intros;
-    cbn [sc_ty sc_tm sc_tel sc_sg sc_entry sc_value sc_fam
-      scoped_ty scoped_tm scoped_tel scoped_sg scoped_entry scoped_value scoped_fam] in *;
+    cbn [sc_ty sc_tm sc_tel sc_sg sc_entry sc_value sc_fam sc_motive sc_motive_value
+      scoped_ty scoped_tm scoped_tel scoped_sg scoped_entry scoped_value scoped_fam scoped_motive scoped_motive_value] in *;
     repeat rewrite andb_true_iff in *;
     repeat match goal with H : _ /\ _ |- _ => destruct H end;
     repeat split; eauto using scope_list_sound, scope_faces_sound, scope_bindings_sound.

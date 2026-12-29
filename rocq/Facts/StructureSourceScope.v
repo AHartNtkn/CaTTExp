@@ -51,7 +51,7 @@ Proof.
     change (scoped_tm (k+n) (wk k (gen (Sg d es) 0))).
     now apply wk_tm_scope_iff.
   - split.
-    + rewrite width. apply (rename_ty_scope C (K+n) _ (wk_in K k)); [|exact C_scope].
+    + cbn [motive_tel]. rewrite width. apply (rename_ty_scope C (K+n) _ (wk_in K k)); [|exact C_scope].
       intros i bound. unfold wk_in, up_ren. destruct (i <? K) eqn:inside.
       * now apply Nat.ltb_lt in inside; lia.
       * now apply Nat.ltb_ge in inside; lia.
@@ -130,7 +130,9 @@ Proof.
   assert (oneσ_scope : scoped_args n (ones' ++ σ')).
   { apply scoped_all_app. split; [now apply scoped_args_skipn|exact σ'_scope]. }
   rewrite shape in structure_scope.
-  destruct structure_scope as [_ P_scope].
+  destruct structure_scope as [Z_scope P_scope].
+  replace (total entry_size es+n) with (a+(N+n)) in Z_scope by lia.
+  apply wk_tm_scope_iff in Z_scope.
   replace (total entry_size es+n) with (a+(N+n)) in P_scope by lia.
   change (scoped_tm (a+(N+n)) (wk a (gen P0 0))) in P_scope.
   apply wk_tm_scope_iff in P_scope.
@@ -159,6 +161,26 @@ Proof.
   fold w wσ W q Y in W_scope, q_scope, Y_scope.
   fold w wτ in τ_total, τ_map, τ_source.
   fold w wgen in gen_total, gen_map, gen_source.
+  assert (initial_source : val_source (wk_value K wσ) = wk K Y).
+  {
+    unfold Y, wσ, w, wk_value. rewrite ren_value_as_sub,
+      StructureSourceSubstitution.structure_source_substitution_after by exact prefix_core.
+    symmetry. apply wk_as_sub.
+  }
+  rewrite initial_source in mapped.
+  change (val_total (wk_value K wσ)) with (wk K W) in mapped.
+  destruct (ScopeTraversal.substitution_scope false) as (_ & _ & _ & _ & _ & scoped_sub_value & _).
+  assert (initial_scope : scoped_value (K+n) (wk_value K wσ)).
+  {
+    unfold wk_value. apply (rename_value_scope _ n); [intros i bound; lia|].
+    apply (scoped_sub_value w (N+n)); [|exact (conj Z_scope P_scope)].
+    intros i bound. apply scoped_argument_lookup; [exact σ'_scope|now rewrite σ'_width].
+  }
+  assert (generic_scope : scoped_value (K+n) wgen).
+  {
+    apply (scoped_sub_value w (N+n)); [|exact (conj Z_scope P_scope)].
+    intros i bound. unfold gen_var, K. destruct (i <? N); cbn [scoped_tm]; lia.
+  }
   set (CS := maps [wk K Y] (val_source wgen)) in *.
   assert (CS_scope : scoped_ty (K+n) CS).
   { exact (conj (conj (Logic.proj2 (wk_tm_scope_iff Y n K) Y_scope) I) gen_source). }
@@ -186,9 +208,16 @@ Proof.
     - split; [now split|]. split; [exact CS_scope|now apply id_ob_scope].
     - now apply (Sh_scope 0).
   }
-  set (κ := con (eMor (Sg d prefix) σ') C p (h' ++ τ')) in *.
+  set (κ := con (family_motive (Sg d prefix) σ' [wk K Y] (Some (Cocart, After))
+    (motive_direct (wk_value K wσ)) (motive_after wgen (Sh K (vs 0 K)))) C p (h' ++ τ')) in *.
   assert (κ_scope : scoped_tm n κ).
-  { unfold κ. split; [now split|]. exact (conj C_scope (conj p_scope hτ_scope)). }
+  {
+    unfold κ. split; [|exact (conj C_scope (conj p_scope hτ_scope))].
+    split; [exact prefix_signature|]. split; [exact σ'_scope|].
+    split; [exact (conj (Logic.proj2 (wk_tm_scope_iff Y n K) Y_scope) I)|].
+    split; [exact initial_scope|]. split; [exact generic_scope|].
+    apply Sh_scope, scoped_variable_list. lia.
+  }
   set (B := pull_sg (val_total wτ) Y (val_source wτ) (val_map wτ) (Sh 0 (h' ++ τ'))) in *.
   assert (B_scope : scoped_sg n B).
   { unfold B. apply pull_signature_scope; try assumption. now apply (Sh_scope 0). }

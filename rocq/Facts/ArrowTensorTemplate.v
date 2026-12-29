@@ -2,7 +2,7 @@
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import ArrowFuel ArrowMoveScope ArrowTensorMapShape ArrowTensorTopCells
-  CompositeScope ContractionReflexivityTyping NamedScope NullaryWhiskTemplate
+  CompositeScope NamedScope ReflexivityDeclarations
   ReflexivityTemplate RenamingSyntax.
 Import ListNotations.
 
@@ -82,87 +82,6 @@ Proof.
   exact (reflexivity_prefix_lookup [_;_;_] _ c).
 Qed.
 
-Local Lemma reflexivity_outer_declarations left X right Z fs :
-  let H := Hom (Some (left ++ X :: right,Z)) (length left) fs in
-  let D := tyat (reflexivity_context H) in let o := S (2 * dim H) in
-  (forall c, c < o ->
-    base_of (view (D c)) = base_of (view (arrow_map_base o (length left) (length right))) /\
-    (Forall (fun f : kind * tm * tm => fst (fst f) = To) fs -> all_to (D c)) /\
-    levels (D c) <= dim H /\ (levels (D c) = dim H <-> c = 0)) /\
-  (forall c, o <= c -> D c = star).
-Proof.
-  induction fs as [|[[k t] u] fs IH] using rev_ind.
-  - cbn zeta.
-    destruct (reflexivity_shape_map_base (left ++ X :: right) Z (length left)) as (C & A & _).
-    unfold reflexivity_context. rewrite C, A. rewrite length_app. cbn [length].
-    split.
-    + intros c small. change (c < 1) in small. replace c with 0 by lia.
-      change (base_of (view (wk_ty 1 (reflexivity_map_indices (length left + S (length right)) 0))) =
-        base_of (view (arrow_map_base 1 (length left) (length right))) /\
-        (Forall (fun f : kind * tm * tm => fst (fst f) = To) [] ->
-          all_to (wk_ty 1 (reflexivity_map_indices (length left + S (length right)) 0))) /\
-        levels (wk_ty 1 (reflexivity_map_indices (length left + S (length right)) 0)) <= 0 /\
-        (levels (wk_ty 1 (reflexivity_map_indices (length left + S (length right)) 0)) = 0 <-> 0 = 0)).
-      rewrite reflexivity_map_indices_weaken.
-      unfold reflexivity_map_indices, arrow_map_base. now rewrite arrow_map_sources_seq.
-    + intros [|c] greater; [inversion greater|]. unfold tyat. cbn [nth_error].
-      destruct (nth_error (repeat star (S (length left + S (length right)))) c) eqn:found; [|reflexivity].
-      apply nth_error_In, repeat_spec in found. now subst.
-  - set (H := Hom (Some (left ++ X :: right,Z)) (length left) fs) in *.
-    set (K := with_face H k t u).
-    set (o := S (2 * dim H)).
-    set (D := tyat (reflexivity_context H)).
-    set (E := tyat (reflexivity_context K)).
-    set (g := length left). set (r := length right).
-    cbn zeta in *. destruct IH as (older & objects).
-    change ((forall c, c < S (2 * dim K) ->
-      base_of (view (E c)) = base_of (view (arrow_map_base (S (2 * dim K)) g r)) /\
-      (Forall (fun f : kind * tm * tm => fst (fst f) = To) (fs ++ [(k,t,u)]) -> all_to (E c)) /\
-      levels (E c) <= dim K /\ (levels (E c) = dim K <-> c = 0)) /\
-      (forall c, S (2 * dim K) <= c -> E c = star)).
-    assert (new_dim : dim K = S (dim H)) by (unfold K; apply with_face_dimension).
-    assert (new_names : S (2 * dim K) = S (S o)) by (rewrite new_dim; unfold o; lia).
-    assert (shift : forall c, E (S (S c)) = wk_ty 2 (D c)).
-    { intro c. unfold D, E, K. rewrite reflexivity_context_add_face.
-      exact (reflexivity_prefix_lookup [_;_] _ c). }
-    assert (faces : E 1 = E 2 /\ E 0 = cell k g (E 2) (var 2) (var 1)).
-    { unfold E, K. rewrite reflexivity_context_add_face. cbn [tyat nth_error].
-      rewrite !wk_ty_plus. change (wk_ty 3 (reflexivity_shape_type H) = wk_ty 3 (reflexivity_shape_type H) /\
-        cell k g (wk_ty 1 (wk_ty 2 (reflexivity_shape_type H))) (var 2) (var 1) =
-          cell k g (wk_ty 3 (reflexivity_shape_type H)) (var 2) (var 1)).
-      now rewrite wk_ty_plus. }
-    destruct faces as [parallel tip]. rewrite new_names, new_dim.
-    assert (former : forall c, c < o ->
-      base_of (view (E (S (S c)))) = base_of (view (arrow_map_base (S (S o)) g r)) /\
-      (Forall (fun f : kind * tm * tm => fst (fst f) = To) fs -> all_to (E (S (S c)))) /\
-      levels (E (S (S c))) <= dim H /\ (levels (E (S (S c))) = dim H <-> c = 0)).
-    { intros c small. destruct (older c small) as (base & directed & level & top).
-      rewrite shift.
-      destruct (NullaryWhiskTemplate.lookup_wk_shape 2 (D c)) as [wk_directed wk_level].
-      rewrite wk_directed, wk_level. split; [|exact (conj directed (conj level top))].
-      fold D o g r in base. unfold wk_ty. rewrite view_ren_base, base.
-      exact (eq_trans (eq_sym (view_ren_base (Nat.add 2) (arrow_map_base o g r)))
-        (f_equal (fun A => base_of (view A)) (arrow_map_base_weaken 2 o g r))). }
-    split.
-    + intros [|[|c]] small.
-      * destruct (former 0 ltac:(unfold o; lia)) as (base & directed & level & top).
-        rewrite tip. cbn [levels view base_of]. split; [exact base|].
-        split.
-        -- rewrite Forall_app. intros [all last]. pose proof (Forall_inv last) as kind.
-           cbn in kind. split; [exact kind|now apply directed].
-        -- pose proof (Logic.proj2 top eq_refl). lia.
-      * rewrite parallel.
-        destruct (former 0 ltac:(unfold o; lia)) as (base & directed & level & top).
-        split; [exact base|]. split.
-        -- rewrite Forall_app. now intros [all _]; apply directed.
-        -- lia.
-      * destruct (former c ltac:(lia)) as (base & directed & level & top).
-        split; [exact base|]. split.
-        -- rewrite Forall_app. now intros [all _]; apply directed.
-        -- lia.
-    + intros [|[|c]] large; try lia. now rewrite shift, objects by lia.
-Qed.
-
 Lemma arrow_tensor_template_lookup_declarations left X right Z fs :
   let H := Hom (Some (left ++ X :: right,Z)) (length left) fs in
   let D := arrow_tensor_template_look H in let o := arrow_tensor_template_output H in
@@ -172,24 +91,18 @@ Lemma arrow_tensor_template_lookup_declarations left X right Z fs :
     levels (D c) <= dim H /\ (levels (D c) = dim H <-> c = 3)) /\
   (forall c, o <= c -> D c = star).
 Proof.
-  cbn zeta. set (H := Hom _ _ _). set (D := arrow_tensor_template_look H).
-  set (o := S (2 * dim H)). set (p := arrow_tensor_template_output H).
-  assert (shift_names : p = 3 + o) by reflexivity.
-  destruct (reflexivity_outer_declarations left X right Z fs) as (outer & objects).
-  fold H o in outer, objects.
-  split.
-  - intros c [lower upper]. replace c with (3+(c-3)) by lia.
-    pose proof (arrow_tensor_template_outer_lookup left X right Z fs (c-3)) as row. cbn zeta in row. fold H D in row.
-    destruct (outer (c-3) ltac:(lia)) as (base & directed & level & highest).
-    rewrite row. destruct (NullaryWhiskTemplate.lookup_wk_shape 3 (tyat (reflexivity_context H) (c-3))) as [kind degree].
-    rewrite kind, degree. split.
-    + unfold wk_ty. rewrite view_ren_base, base.
-      exact (eq_trans (eq_sym (view_ren_base (Nat.add 3) (arrow_map_base o (length left) (length right))))
-        (f_equal (fun A => base_of (view A)) (arrow_map_base_weaken 3 o (length left) (length right)))).
-    + split; [exact directed|]. split; [exact level|]. rewrite highest. lia.
-  - intros c lower. replace c with (3+(c-3)) by lia.
-    pose proof (arrow_tensor_template_outer_lookup left X right Z fs (c-3)) as row. cbn zeta in row. fold H D in row.
-    now rewrite row, objects by lia.
+  cbn zeta. set (H := Hom _ _ _). set (d := dim H). set (r := length right).
+  set (prefix := [cell To 0 (arrow_map_nullary (3+2*d) r) (var 1) (var 0);
+    arrow_map_nullary (2+2*d) r; arrow_map_nullary (1+2*d) r]).
+  assert (context : arrow_tensor_template_ctx H = prefix ++ reflexivity_context H)
+    by (unfold prefix, d, r, H; apply arrow_tensor_template_context).
+  destruct (reflexivity_lookup_declarations prefix (left ++ X :: right) Z (length left) fs) as (outer & objects).
+  fold H in outer, objects. rewrite <- context in outer, objects.
+  fold (arrow_tensor_template_look H) in outer, objects. cbn [length prefix] in outer, objects.
+  fold (arrow_tensor_template_output H) in outer, objects. split; [|exact objects].
+  intros c inside. destruct (outer c inside) as (base & directed & level & highest & _).
+  rewrite base. unfold arrow_map_base. rewrite arrow_map_sources_seq, length_app. cbn [length].
+  exact (conj eq_refl (conj directed (conj level highest))).
 Qed.
 
 Lemma arrow_tensor_template_outer_faces left X right Z fs :
@@ -211,11 +124,11 @@ Proof.
     cell To (length left) (wk_ty 3 (tyat (reflexivity_context (with_face H To t u)) 2)) (var 5) (var 4) /\
     wk_ty 3 (tyat (reflexivity_context (with_face H To t u)) 1) =
     wk_ty 3 (tyat (reflexivity_context (with_face H To t u)) 2)).
-  rewrite reflexivity_context_add_face. unfold reflexivity_context. cbn [tyat nth_error]. rewrite !wk_ty_plus.
-  set (A := reflexivity_shape_type H). change (gap_of H) with (length left).
-  change (cell To (length left) (wk_ty 4 (wk_ty 2 A)) (var 5) (var 4) =
-    cell To (length left) (wk_ty 6 A) (var 5) (var 4) /\ wk_ty 6 A = wk_ty 6 A).
-  now rewrite !wk_ty_plus.
+  rewrite reflexivity_context_add_face. unfold reflexivity_context.
+  change (gap_of H) with (length left).
+  destruct (reflexivity_ladder_lookup_snoc To (length left) (reflexivity_shape_type H)
+    (reflexivity_shape_context H)) as (_ & parallel & tip).
+  now rewrite tip, parallel.
 Qed.
 
 Local Lemma template_map_word_injective (roots other : list nat) :

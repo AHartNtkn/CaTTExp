@@ -1,7 +1,7 @@
 (* The declarations and pasting state for the generic nullary whisk. *)
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import ArrowEndpointFormation ArrowMoveScope CompositeScope ContractionIdentity
-  ContractionReflexivityTyping PastingRenaming ReflexivityDirected ReflexivityTemplate RenamingSyntax Substitution.
+From CaTTExp.Facts Require Import ArrowEndpointFormation CompositeScope ContractionIdentity
+  ContractionReflexivityTyping PastingRenaming ReflexivityDeclarations ReflexivityDirected ReflexivityTemplate RenamingSyntax Substitution.
 Import ListNotations.
 
 Definition nullary_whisk_context H := nullary_template_A H :: nullary_template_D H.
@@ -44,18 +44,8 @@ Lemma nullary_whisk_lookup_snoc Xs Z g fs k t u :
   nullary_whisk_look K 1 = nullary_whisk_look K 2 /\
   nullary_whisk_look K 0 = cell k g (nullary_whisk_look K 2) (var 2) (var 1).
 Proof.
-  cbn zeta. unfold nullary_whisk_look. rewrite nullary_whisk_context_snoc.
-  split.
-  - intro c.
-    exact (reflexivity_prefix_lookup
-      [nullary_template_A (with_face (Hom (Some (Xs,Z)) g fs) k t u); wk_ty 1 (nullary_template_A (Hom (Some (Xs,Z)) g fs))]
-      (nullary_whisk_context (Hom (Some (Xs,Z)) g fs)) c).
-  - unfold nullary_whisk_context. cbn [tyat nth_error]. rewrite nullary_A_snoc.
-    rewrite !wk_ty_plus.
-    set (A := nullary_template_A (Hom (Some (Xs,Z)) g fs)).
-    change (wk_ty 3 A = wk_ty 3 A /\
-      cell k g (wk_ty 1 (wk_ty 2 A)) (var 2) (var 1) = cell k g (wk_ty 3 A) (var 2) (var 1)).
-    now rewrite wk_ty_plus.
+  cbn zeta. unfold nullary_whisk_look. rewrite nullary_whisk_context_snoc, nullary_A_snoc.
+  apply reflexivity_ladder_lookup_snoc.
 Qed.
 
 Lemma nullary_whisk_raw_plug Xs Z g fs :
@@ -72,25 +62,6 @@ Proof.
     exact IH.
 Qed.
 
-Lemma lookup_wk_shape m A :
-  (all_to (wk_ty m A) <-> all_to A) /\ levels (wk_ty m A) = levels A.
-Proof.
-  induction A as [|Xs Z|k g A [directed degree] t u]; [now split|now split|].
-  change ((k = To /\ all_to (wk_ty m A) <-> k = To /\ all_to A) /\
-    S (levels (wk_ty m A)) = S (levels A)).
-  now rewrite directed, degree.
-Qed.
-
-Local Lemma same_input_names m n o :
-  map (ren (Nat.add m)) (map var (rev (seq (S o) n))) =
-  map var (rev (seq (S (m+o)) n)).
-Proof.
-  pose proof (reflexivity_map_indices_weaken n o m) as same.
-  unfold reflexivity_map_indices in same.
-  change (maps (map (ren (Nat.add m)) (map var (rev (seq (S o) n)))) (var (m+o)) = maps (map var (rev (seq (S (m+o)) n))) (var (m+o))) in same.
-  now injection same.
-Qed.
-
 Lemma nullary_whisk_lookup_declarations Xs Z g fs :
   let H := Hom (Some (Xs,Z)) g fs in let D := nullary_whisk_look H in
   let p := nullary_whisk_plug H in let z := nullary_whisk_root H in let ins := nullary_whisk_inputs H in
@@ -101,64 +72,34 @@ Lemma nullary_whisk_lookup_declarations Xs Z g fs :
   D p = maps [] (var (nullary_whisk_slot H)) /\
   (forall c, p < c -> D c = star).
 Proof.
-  induction fs as [|[[k t] u] fs IH] using rev_ind.
-  - cbn zeta. destruct (template_lookup_base Xs Z g) as (top & plug & obs).
-    split; [|now split].
-    intros c less. change (c < 1) in less. replace c with 0 by lia.
-    rewrite top. cbn [reflexivity_map_indices view base_of all_to levels dim faces]. now repeat split.
-  - set (H := Hom (Some (Xs,Z)) g fs) in *. set (K := with_face H k t u).
-    cbn zeta in *.
-    change ((forall c, c < nullary_whisk_plug K ->
-      base_of (view (nullary_whisk_look K c)) =
-        Some (map var (nullary_whisk_inputs K), var (nullary_whisk_root K)) /\
-      (Forall (fun f : kind * tm * tm => fst (fst f) = To) (fs ++ [(k,t,u)]) ->
-        all_to (nullary_whisk_look K c)) /\
-      levels (nullary_whisk_look K c) <= dim K /\
-      (levels (nullary_whisk_look K c) = dim K <-> c = 0)) /\
-      nullary_whisk_look K (nullary_whisk_plug K) = maps [] (var (nullary_whisk_slot K)) /\
-      (forall c, nullary_whisk_plug K < c -> nullary_whisk_look K c = star)).
-    destruct IH as (old_globe & old_plug & old_objects).
-    destruct (nullary_whisk_lookup_snoc Xs Z g fs k t u) as (shift & parallel & tip).
-    fold H K in shift, parallel, tip.
-    assert (dim_K : dim K = S (dim H)) by (unfold K; apply with_face_dimension).
-    assert (p_K : nullary_whisk_plug K = S (S (nullary_whisk_plug H))).
-    { unfold nullary_whisk_plug. rewrite dim_K. lia. }
-    assert (z_K : nullary_whisk_root K = 2 + nullary_whisk_root H).
-    { unfold nullary_whisk_root. rewrite p_K. lia. }
-    assert (slot_K : nullary_whisk_slot K = 2 + nullary_whisk_slot H).
-    { unfold nullary_whisk_slot. rewrite z_K. reflexivity. }
-    rewrite p_K. split.
-    + assert (root_names : map (ren (Nat.add 2)) (map var (nullary_whisk_inputs H)) =
-        map var (nullary_whisk_inputs K)).
-      { unfold nullary_whisk_inputs. rewrite same_input_names, z_K. reflexivity. }
-      assert (former : forall c, c < nullary_whisk_plug H ->
-        base_of (view (nullary_whisk_look K (S (S c)))) =
-          Some (map var (nullary_whisk_inputs K), var (nullary_whisk_root K)) /\
-        (Forall (fun f : kind * tm * tm => fst (fst f) = To) fs ->
-          all_to (nullary_whisk_look K (S (S c)))) /\
-        levels (nullary_whisk_look K (S (S c))) <= dim H /\
-        (levels (nullary_whisk_look K (S (S c))) = dim H <-> c = 0)).
-      { intros c less. destruct (old_globe c less) as (base & directed & degree & top).
-        rewrite shift, (Logic.proj1 (lookup_wk_shape 2 _)), (Logic.proj2 (lookup_wk_shape 2 _)).
-        unfold wk_ty. rewrite view_ren_base, base. cbn [option_map].
-        rewrite root_names, z_K. exact (conj eq_refl (conj directed (conj degree top))). }
-      intros [|[|c]] less.
-      * destruct (former 0 ltac:(unfold nullary_whisk_plug; lia)) as (base & directed & degree & top).
-        rewrite tip, dim_K. cbn [view base_of all_to levels]. split; [exact base|].
-        split.
-        -- rewrite Forall_app. intros [all last]. pose proof (Forall_inv last) as kind. cbn in kind. subst k. auto.
-        -- pose proof (Logic.proj2 top eq_refl) as level. lia.
-      * rewrite parallel.
-        destruct (former 0 ltac:(unfold nullary_whisk_plug; lia)) as (base & directed & degree & top).
-        rewrite dim_K. split; [exact base|]. split.
-        -- rewrite Forall_app. now intros [all _]; apply directed.
-        -- lia.
-      * destruct (former c ltac:(lia)) as (base & directed & degree & top).
-        rewrite dim_K. split; [exact base|]. split.
-        -- rewrite Forall_app. now intros [all _]; apply directed.
-        -- lia.
-    + rewrite shift, old_plug, slot_K. split; [reflexivity|].
-      intros [|[|c]] greater; try lia. now rewrite shift, old_objects by lia.
+  cbn zeta. set (F := fun faces => Hom (Some (Xs,Z)) g faces).
+  set (H := F fs). set (A := fun faces => nullary_template_A (F faces)).
+  set (Γ := fun faces => nullary_template_D (F faces)). set (d := length fs).
+  set (p := nullary_whisk_plug H).
+  destruct (template_lookup_base Xs Z g) as (initial & _ & objects).
+  change (wk_ty 1 (A []) = reflexivity_map_indices (length Xs) 2) in initial.
+  assert (snoc : forall faces k t u, A (faces ++ [(k,t,u)]) :: Γ (faces ++ [(k,t,u)]) =
+    cell k g (wk_ty 2 (A faces)) (var 1) (var 0) :: wk_ty 1 (A faces) :: A faces :: Γ faces).
+  { intros faces k t u. unfold A, Γ.
+    change (nullary_whisk_context (with_face (F faces) k t u) =
+      cell k g (wk_ty 2 (nullary_template_A (F faces))) (var 1) (var 0) ::
+      wk_ty 1 (nullary_template_A (F faces)) :: nullary_whisk_context (F faces)).
+    unfold F. now rewrite nullary_whisk_context_snoc, nullary_A_snoc. }
+  destruct (reflexivity_ladder_declarations A Γ g (length Xs) 2 initial snoc fs) as (globe & rest).
+  assert (root : 2*d+2 = nullary_whisk_root H) by (change (2*d+2 = S (S (2*d))); lia).
+  split.
+  - intros c below. destruct (globe c below) as (base & directed & degree & top & _).
+    fold d in base. rewrite root in base.
+    exact (conj base (conj directed (conj degree top))).
+  - split.
+    + pose proof (nullary_whisk_raw_plug Xs Z g fs) as raw. change (nth_error (nullary_whisk_context H) p = Some (maps [] (var (length Xs-g)))) in raw.
+      unfold nullary_whisk_look, tyat. now rewrite raw.
+    + intros c above. change (S (2*d) < c) in above.
+      pose proof (rest c ltac:(fold d; lia)) as lookup.
+      fold d in lookup.
+      change (nullary_whisk_look H c = wk_ty (2*d) (nullary_whisk_look (F []) (c-2*d))) in lookup.
+      rewrite lookup. fold F in objects. rewrite objects; [reflexivity|].
+      lia.
 Qed.
 
 Lemma nullary_whisk_context_length Xs Z g fs :

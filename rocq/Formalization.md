@@ -163,6 +163,8 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 `Facts/ArrowEndpointResultFormation.v` · `nullary_template_result_base_formed` forms the result for a map. `nullary_template_result_step_formed` gives the induction step from formation and coherence of the shorter template. `Facts/NullaryWhiskTemplateFree.v` proves that the context and result are operation-free and that the result differs from the object type.
 
+`Facts/ReflexivityDeclarations.v` · `reflexivity_lookup_declarations` identifies bases, dimensions and gaps in a generic directed ladder under any prefix of fresh declarations. Both the nullary insertion and the tensor use this classification.
+
 `Facts/NullaryWhiskTemplate.v` · `nullary_whisk_pasting` and `nullary_whisk_ct` prove that the generic context for insertion at an input of a directed cell is a pasting context and admits the identity contraction. `nullary_whisk_lookup_declarations` identifies the outer cell, the inserted map and the object declarations.
 
 `Facts/NullaryWhiskTemplateSC.v` · `nullary_whisk_template_coherent` proves the coherence condition by induction on the directed faces. `Facts/ArrowEndpointRules.v` · `nullary_whisk_typed` types insertion of a nullary map at the given gap. `arrow_at_end_typed` applies it at either endpoint of the free arrow. `arrow_rule_formation_first_three` proves formation of the result types at indices 0, 1 and 2 of (arrow) in every dimension.
@@ -178,6 +180,8 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 `Facts/ArrowTensorTemplate.v` · `at_arrow_as_template` identifies the coherence term and its arguments at the indicated slot. `arrow_tensor_template_top_exactly_one_iff` proves the signed boundary criterion for the actual generic context in every positive dimension. `Facts/ArrowTensorTemplatePasting.v` · `arrow_tensor_template_pasting` and `arrow_tensor_template_ct` give its pasting diagram and identity contraction. The two computed composites still need to have the required boundary values.
 
 `Facts/CompositeTemplate.v` · `composite_template_term` identifies the coherence used by `cmp_`. `composite_template_pasting` and `composite_template_ct` prove pasting and identity contraction for both orders of composition along a face of a directed cell over a multimap.
+
+`Facts/CompositeTyping.v` · `composite_template_context_formed` and `composite_template_arguments_typed` form the generic context and type the arguments for either order of composition at every permitted face. `composite_template_result_instance` recovers the computed result type by substitution. `composite_template_local_inputs` types the generic inputs in that context. These results leave formation and coherence of the generic result open.
 
 `Facts/ArrowRuleZero.v` · `arrow_map_comparison_formation` forms the last comparison from typed terms for the three preceding declarations. `arrow_map_rule_formation` proves formation at all four indices of (arrow) when the input is a map. Index 3 in positive dimensions remains open.
 

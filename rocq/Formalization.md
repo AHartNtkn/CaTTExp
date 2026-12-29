@@ -155,6 +155,8 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 `Facts/ArrowFuel.v` · `at_arrow_hom` identifies the boundary computed by `at_arrow` with `tens` at its two endpoints. The recursive calls use different step counts. `tensor_fuel_stable` proves that both counts suffice in every dimension. `end_hom_face_term` identifies each endpoint face term, and `end_hom_upto` compares the face prefixes after setting their gaps alike. These are equalities of the computed data. Typing the associated coherence terms remains a separate obligation.
 
+`Facts/NullaryWhiskCoherence.v` treats the two vertices used to insert a nullary map into a directed globe. For the generic labels, `nullary_whisk_exactly_one_map` and `nullary_whisk_exactly_one_cell` prove uniqueness at dimension zero and in positive dimensions. `nullary_whisk_value_image` computes the image of the composite when the values of both vertices and the remaining inputs are the indicated generators.
+
 `Facts/ArrowTelescopeFormation.v` · `arrow_contraction_point_typing` proves that the four terms supplied by (arrow) give typed arguments for its telescope. Substituting the earlier terms into each declaration recovers the type in the corresponding rule. `arrow_contraction_beta_formation` uses the resulting point to prove formation of the (con-β) result. Formation of the arrow telescope itself remains open. The lift and morphism telescopes still need both formation and point typing.
 
 ## Theorem 7 and the domain of contraction

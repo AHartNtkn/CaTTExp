@@ -23,15 +23,18 @@ Qed.
 Theorem arrow_contraction_point_typing Σ Γ Xs Ys A bs p q r T δ :
   telescope_contracts Σ Γ (eArr Xs Ys A bs p q r) T δ -> derivable Σ (j_args Γ δ T).
 Proof.
-  intros [K row inputs]. cbv beta iota zeta delta [contracts_to] in row. injection row as <-.
+  intros [K row inputs].
+  (* Project the option before rewriting to keep the row's types folded. *)
+  pose proof (f_equal (fun result => match result with Some data => data | None => K end) row) as same.
+  cbv beta iota zeta delta [contracts_to] in same. subst K.
   cbv beta iota zeta delta [telescope point_ premises map] in *.
   repeat (apply arguments_ext_iff; split).
   all: try solve [apply arguments_empty_iff; exact (type_context Σ Γ _ (Forall_inv inputs))].
-  all: match goal with |- derivable _ (j_tm _ _ (?B [^ ?s])) =>
-    let i := constr:(length s) in
-    change B with (arr_part (wks i Xs) (wks i Ys) (wk i A) (wkp i bs)
-      (wk i p) (wk i q) (wk i r) i (var (i - 1)) (var (i - 2)) (var (i - 3)));
-    rewrite (arrow_point_part Xs Ys A bs p q r s)
+  all: match goal with |- derivable _ (j_tm _ _ (_ [^ ?s])) =>
+    let instantiated := fresh "instantiated" in
+    pose proof (arrow_point_part Xs Ys A bs p q r s) as instantiated;
+    cbv beta iota zeta delta [length] in instantiated;
+    rewrite instantiated
   end.
   all: refine (derive Σ _ _ _ inputs); apply r_tm; reflexivity.
 Qed.

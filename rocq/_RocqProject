@@ -120,6 +120,7 @@ Facts/TypingScope.v
 Facts/TypedSubstitutionLaws.v
 Facts/ContractionIdentity.v
 Facts/BinaryWhiskFormation.v
+Facts/NullaryWhiskCoherence.v
 Facts/ResidualFormation.v
 Facts/ReflexivityTemplate.v
 Facts/ContractionReflexivityTyping.v

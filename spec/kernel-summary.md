@@ -420,11 +420,13 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §4: (coh) over ⊢ct, (con) at (≡), (eqv) | yes |
 | §5: multimaps, coherences over planar trees | cells in every gap |
 | §6: signatures, (form), (lift), (con) at (lift) and (mor) | first slices |
-| §6: coinductive objects, inputs beside the carrier, (prod) | no |
+| §6: (prod) | at no factors and at two |
+| §6: coinductive objects, inputs beside the carrier | no |
 | §6: object data `grpd_k` | no: decided as a judgment |
-| §7: Fib(X), and descent | no: it has an earlier rule |
-| §8: carriers over ⋆, "full" as two entries, universes, Core | no |
-| §8: Img, (img), (fill) | no: it has a rule for full subobjects in their place |
+| §7: Fib(X), and descent | yes, as (lift) into a carrier over ⋆ |
+| §8: carriers over ⋆, terms U(Ψ) of ⋆, Core, universes | yes |
+| §8: "full" as two entries | over an object; over ⋆ the first entry (S156) |
+| §8: Img; (img) and (fill) | Img is defined; for the two symbols it has a rule for full subobjects |
 | §9: `trunc n` | no: a mark with a filler, in a few cases |
 | §10: opaque definitions | yes |
 

@@ -146,14 +146,6 @@ impl Checker {
         Ok(b)
     }
 
-    /// is t the carrier of a discrete cone with no legs (⊤)?
-    pub(crate) fn is_top_cone(&self, t: TmId) -> Option<BrepId> {
-        match self.st.tmd(t) {
-            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.cone_legs(*b).map_or(false, |l| l.is_empty()) => Some(*b),
-            _ => None,
-        }
-    }
-
     /// λ : comp(id(x), f) ≡ f, for f : x → y
     pub(crate) fn cone_lueq(&mut self, f: TmId) -> R<TmId> {
         let ty = self.infer(f)?;

@@ -1,4 +1,4 @@
--- Vignette 96 (S156). Descent as (lift) into a carrier over ⋆ (sheet §7).
+-- Vignette 98 (S156). Descent as (lift) into a carrier over ⋆ (sheet §7).
 -- PO is the lax pushout of f : C -> A and g : C -> B. Given families EA over A,
 -- EB over B and a map h : f*EA -> g*EB over C, the same signature over ⋆ has a
 -- first structure GL with a family El. (lift) of PO at GL is the map
@@ -49,3 +49,17 @@ check "the restriction to A is EA" (A B C : *) (f : C -> A) (g : C -> B) (EA : F
 check "the restriction to B is EB" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : EB.E == Pb(ups(GL(A, B, C, f, g, EA, EB, h, hc); F.p), ups(GL(A, B, C, f, g, EA, EB, h, hc); b)) := ups(GL(A, B, C, f, g, EA, EB, h, hc); wb.i)
 check "the transport along the arrow is h" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : _ := ups(GL(A, B, C, f, g, EA, EB, h, hc); o.m)
 check "and lies over C" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : _ := ups(GL(A, B, C, f, g, EA, EB, h, hc); o.c)
+
+-- A family over a coproduct from one over each summand. The summands need not
+-- be groupoids. (An arrow of the coproduct is an arrow of one summand.)
+let SUM (A B : *) := First{ (X : *) (l : A -> X) (r : B -> X) }
+let SF (A B : *) (EA : Fib(A)) (EB : Fib(B)) := First{ (X : *) (F : Fib(X)) (l : A -> X) (wl : l over EA) (r : B -> X) (wr : r over EB) }
+check "the map from the coproduct" (A B : *) (EA : Fib(A)) (EB : Fib(B)) : SUM(A, B) -> SF(A, B, EA, EB) := liftS(SUM(A, B); SF(A, B, EA, EB), ups(SF(A, B, EA, EB); l), ups(SF(A, B, EA, EB); r); X)
+check "over A it is EA" (A B : *) (EA : Fib(A)) (EB : Fib(B)) : EA.E == Pb(ups(SF(A, B, EA, EB); F.p), ups(SF(A, B, EA, EB); l)) := ups(SF(A, B, EA, EB); wl.i)
+check "over B it is EB" (A B : *) (EA : Fib(A)) (EB : Fib(B)) : EB.E == Pb(ups(SF(A, B, EA, EB); F.p), ups(SF(A, B, EA, EB); r)) := ups(SF(A, B, EA, EB); wr.i)
+
+-- refused: no value for r, a value over another source, and a map in the place
+-- of a family
+fail "a summand without its family" (A B : *) (EA : Fib(A)) : * := car(First{ (X : *) (F : Fib(X)) (l : A -> X) (wl : l over EA) (r : B -> X) }; X)
+fail "the family of the other summand" (A B : *) (EA : Fib(A)) (EB : Fib(B)) : * := car(First{ (X : *) (F : Fib(X)) (l : A -> X) (wl : l over EB) }; X)
+fail "a map that is no family" (A E : *) (p : E -> A) : * := car(First{ (X : *) (F : Fib(X)) (l : A -> X) (wl : l over p) }; X)

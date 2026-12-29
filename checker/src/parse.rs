@@ -175,9 +175,6 @@ pub enum Expr {
     /// `match B { e => t | … }`: a map out of the initial model B given by
     /// its values on B's operations (Q7.2), elaborated to rec(B; A, t, …)
     Match(Box<Expr>, Vec<(String, Expr)>, usize),
-    /// `fam S { op => E | … }`: a family over the discrete colimit S given
-    /// by its piece over each operation (Q9.3), elaborated to DESC₀'s glue
-    Fam(Box<Expr>, Vec<(String, Expr)>, usize),
 }
 
 #[derive(Clone, Debug)]
@@ -639,8 +636,7 @@ impl Parser {
             self.pos += 1;
             return Ok(Expr::Hole(line));
         }
-        if self.is_id("match") || self.is_id("fam") {
-            let is_fam = self.is_id("fam");
+        if self.is_id("match") {
             self.pos += 1;
             let b = self.expr()?;
             self.expect("{")?;
@@ -655,7 +651,7 @@ impl Parser {
                 cl.push((n, e));
             }
             self.pos += 1;
-            return Ok(if is_fam { Expr::Fam(Box::new(b), cl, line) } else { Expr::Match(Box::new(b), cl, line) });
+            return Ok(Expr::Match(Box::new(b), cl, line));
         }
         // FULL and SUB (spec §6.8, §6.9): `Full{ L ; x => c ; ^ms }`,
         // `Sub{ … }` is still parsed so that the elaborator can refuse it with a
@@ -817,7 +813,7 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
             }
         }
         Expr::Mu(_) | Expr::Sig(..) | Expr::SgF(..) | Expr::Hole(_) => {}
-        Expr::Match(b, cl, _) | Expr::Fam(b, cl, _) => {
+        Expr::Match(b, cl, _) => {
             idents_expr(b, out);
             for (_, x) in cl {
                 idents_expr(x, out);

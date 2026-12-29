@@ -22,8 +22,9 @@
 //! (`place_nat`). A last entry may start from X.N (`extended_carrier`).
 //! Carriers over an object B are X : ⋆ followed by p : X → B, with the
 //! cells o_d after the entries that end in X. Carriers over ⋆ are in
-//! `starsig.rs`. Not yet here: cells over X whose ends are composites, `lim`
-//! targets as notation, Core and U(Ψ).
+//! `starsig.rs`, and signatures over Core(Z) (the terms U(Ψ) of ⋆) in
+//! `overcore.rs`. Not yet here: cells over X whose ends are composites, and
+//! `lim` targets as notation.
 
 use crate::check::Checker;
 use crate::starsig::{comps, star_at, whole, Comp, Places};

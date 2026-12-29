@@ -36,7 +36,10 @@ check "cyl r" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B
 check "cyl o.m" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); o.m)
 check "cyl o.c" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); o.c)
 
--- two carriers, and X.N over ⋆
+-- two carriers, and X.N over ⋆. In a last signature a map s : W -> Pb(F.p, a)
+-- is an ordinary entry into a fixed or covariant object. It is no section of
+-- a ; F, since nothing says that it lies over W: a section is a cell between
+-- families.
 check "two carriers" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (Y : *) (m : (Y, Y |> Y)) (n : (Y, X, Y |> Y)) }
 let TC (S : *) (E : Fib(S)) := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (Y : *) (m : (Y, Y |> Y)) (n : (Y, X, Y |> Y)) }
 check "tc lift" (S : *) (E : Fib(S)) (A : *) (G : Fib(A)) (a : S -> A) (b : a over E) (B : *) (m : (B, B |> B)) (n : (B, A, B |> B)) : _ := liftS(TC(S, E); A, G, a, b, B, m, n; n)

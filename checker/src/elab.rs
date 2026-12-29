@@ -83,8 +83,6 @@ pub struct Elab {
     /// declarations of one context are one object (Q7.1), so the names a
     /// `match` uses belong to the declaration, not to the object
     mu_names: HashMap<String, Vec<String>>,
-    /// the operation names a `let F := fam S {…}` used, for famin(op; F) etc.
-    fam_names: HashMap<String, Vec<String>>,
     /// named heads in order of declaration (the library a hole searches)
     head_order: Vec<String>,
     /// --hole-sweep: (item, replaced head, verdict)
@@ -276,7 +274,6 @@ impl Elab {
             sizes: Default::default(),
             insert: false,
             mu_names: HashMap::new(),
-            fam_names: HashMap::new(),
             sweep: false,
             head_order: vec![],
             sweep_out: vec![],
@@ -1606,11 +1603,6 @@ impl Elab {
             )),
             Expr::Match(_, _, line) => Err(format!("line {}: match needs the type of the map (B -> A): give it", line)),
             Expr::App(n, _, line) if n == "rw" => Err(format!("line {}: rw needs its goal: put it where the type is given (a check, a let with a type, an argument whose type the others fix)", line)),
-            Expr::Fam(b, cl, line) => self.fam(b, cl).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) }),
-            Expr::App(n, g, line) if matches!(n.as_str(), "famp" | "famin" | "famsq" | "famfib") => {
-                self.fam_access(n, g).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) })
-            }
-            Expr::App(..) if needs_want(e) && matches!(e, Expr::App(n, g, _) if self.app_wants(n, g)) => self.expr_want(e, None),
             Expr::App(n, g, line) if !matches!(n.as_str(), "El" | "carry" | "carryc" | "carryid" | "Tot" | "tmap" | "pull") && g.iter().any(|xs| self.with_parts(xs).is_some()) => {
                 let g = g.iter().map(|xs| self.with_parts(xs).unwrap_or_else(|| xs.clone())).collect();
                 self.expr(&Expr::App(n.clone(), g, *line))
@@ -1747,29 +1739,6 @@ impl Elab {
                     }
                 }
                 return Ok(self.ck.st.tm(Tm::MM(Mm::Comp, a)));
-            }
-            // DESC₀ over a discrete colimit: glue(S; E₁, p₁, …), gp(S; …),
-            // gin(j; S; …), gsq(j; S; …), gcmp(j; S; …) (the comparison)
-            "glue" | "gp" => {
-                one(g, 2)?;
-                let mut a = vec![self.expr(&g[0][0])?];
-                a.extend(self.exprs(&g[1])?);
-                let k = if n == "glue" { Mm::Glue } else { Mm::Gp };
-                return Ok(self.ck.st.tm(Tm::MM(k, a)));
-            }
-            "gin" | "gsq" | "gcmp" => {
-                one(g, 3)?;
-                let j: u32 = match &g[0][0] {
-                    Expr::Id(r, _) => r.trim_start_matches('p').parse().map_err(|_| "gin(pJ; S; …): J the piece, from 0".to_string())?,
-                    _ => return Err("gin(pJ; S; …): J the piece, from 0".into()),
-                };
-                let mut a = vec![self.expr(&g[1][0])?];
-                a.extend(self.exprs(&g[2])?);
-                return match n {
-                    "gin" => Ok(self.ck.st.tm(Tm::MM(Mm::Gin(j), a))),
-                    "gsq" => Ok(self.ck.st.tm(Tm::MM(Mm::Gsq(j), a))),
-                    _ => self.ck.desc_comparison(&a, j as usize),
-                };
             }
             // the residual case of sheet §6: rescell(l; σ) : [σ] ; υ ≡ σ, [σ] = cutc(l; σ)
             "rescell" => {
@@ -2882,126 +2851,6 @@ impl Elab {
             Expr::Id(n, _) | Expr::App(n, _, _) if self.mu_names.contains_key(n) => self.mu_names[n].clone(),
             Expr::Mu(ctx) => ctx.iter().flat_map(|x| x.names.clone()).collect(),
             _ => self.ck.st.brep_names.get(&bb).cloned().unwrap_or_default(),
-        }
-    }
-
-    /// Q9.3 B on the slice DESC₀ has in the checker (discrete colimits):
-    /// `fam S { op => v | … }` is glue(S; E₀, p₀, …), one piece per
-    /// operation op : A → X of S, in S's order. The value v is the piece's
-    /// map p : E → A, or, when A is the terminal object, just the fibre E
-    /// (p is then the unique map E → ⊤). There are no higher compatibility
-    /// cells over a discrete index; families over diagrams with arrows wait
-    /// on DESC there.
-    fn fam(&mut self, b: &Expr, cl: &[(String, Expr)]) -> R<TmId> {
-        let bt = self.expr(b)?;
-        let bb = match self.ck.st.tmd(bt) {
-            Tm::Obj(x) if self.is_mu(*x) => *x,
-            Tm::Sg(SgK::Car(0), x, a) if a.is_empty() && self.is_first(*x) => *x,
-            _ => return Err(format!("fam is over a colimit Mu{{…}}; {} is not one", self.ck.pp(bt))),
-        };
-        let es = match self.ck.st.breps.get(bb).clone() {
-            Brep::Mu(es) | Brep::Sig(false, es, ..) => es,
-            _ => unreachable!(),
-        };
-        let names = self.op_names(b, bb);
-        for (n, _) in cl {
-            if !names.contains(n) || es[names.iter().position(|m| m == n).unwrap()].ty == self.ck.st.star {
-                return Err(format!("{} is not an operation of {}", n, self.ck.pp(bt)));
-            }
-            if cl.iter().filter(|(m, _)| m == n).count() > 1 {
-                return Err(format!("two clauses for {}", n));
-            }
-        }
-        let mut args = vec![bt];
-        for (j, e) in es.iter().enumerate() {
-            if e.ty == self.ck.st.star {
-                continue;
-            }
-            let nm = names.get(j).cloned().unwrap_or_default();
-            let ex = cl.iter().find(|(m, _)| *m == nm).map(|(_, x)| x).ok_or(format!("no clause for {}", nm))?;
-            // the piece A of op : A -> X
-            let a = match self.ck.st.tyv(e.ty) {
-                Ty::Arr(_, s, _) => s,
-                _ => return Err(format!("{} is not a map into the sort; fam covers point and map operations", nm)),
-            };
-            if self.ck.st.has_dangling_bvar(a) {
-                return Err(format!("{} is recursive (its source mentions the sort): fam covers discrete colimits, the slice DESC₀ has in the checker", nm));
-            }
-            let v = self.expr(ex)?;
-            let vt = self.ck.infer(v)?;
-            if vt == self.ck.st.star {
-                let is_top = match self.ck.st.tmd(a).clone() {
-                    Tm::Obj(t) => matches!(self.ck.st.breps.get(t), Brep::Lim(c, _) if self.ck.st.ctxs.get(*c).is_empty()),
-                    _ => false,
-                };
-                let top_cone = self.ck.is_top_cone(a);
-                if !is_top && top_cone.is_none() {
-                    return Err(format!("the clause for {} is an object, but its piece {} is not ⊤: give the map E -> {}", nm, self.ck.pp(a), self.ck.pp(a)));
-                }
-                let bang = if let Some(tb) = top_cone {
-                    self.ck.st.tm(Tm::Sg(SgK::Lift(0), tb, vec![v]))
-                } else {
-                    let tb = match self.ck.st.tmd(a) { Tm::Obj(t) => *t, _ => unreachable!() };
-                    self.ck.st.tm(Tm::Lam(tb, v, vec![]))
-                };
-                args.push(v);
-                args.push(bang);
-            } else {
-                let src = match self.ck.st.tyv(vt) {
-                    Ty::Arr(base, s, _) if base == self.ck.st.star => s,
-                    _ => return Err(format!("the clause for {} must be an object or a map E -> {}", nm, self.ck.pp(a))),
-                };
-                args.push(src);
-                args.push(v);
-            }
-        }
-        self.ck.cnt.lifts += 1;
-        Ok(self.ck.st.tm(Tm::MM(Mm::Glue, args)))
-    }
-
-    /// famp(E), famin(op; E), famsq(op; E), famfib(op; E) for E a family
-    /// made by `fam`: DESC₀'s gp, gin, gsq and the comparison gcmp, at the
-    /// piece named by the operation.
-    fn fam_access(&mut self, n: &str, g: &[Vec<Expr>]) -> R<TmId> {
-        let (op, fe) = match (n, g.len()) {
-            ("famp", 1) => (None, &g[0][0]),
-            (_, 2) if n != "famp" => (Some(&g[0][0]), &g[1][0]),
-            _ => return Err(format!("{} takes {}", n, if n == "famp" { "(E)" } else { "(op; E)" })),
-        };
-        let e = self.expr(fe)?;
-        let a = match self.ck.st.tmd(e).clone() {
-            Tm::MM(Mm::Glue, a) => a,
-            _ => return Err(format!("{} takes a family made by fam (a glue object); {} is not one", n, self.ck.pp(e))),
-        };
-        let Some(op) = op else { return Ok(self.ck.st.tm(Tm::MM(Mm::Gp, a))) };
-        let bb = match self.ck.st.tmd(a[0]) {
-            Tm::Obj(x) | Tm::Sg(SgK::Car(0), x, _) => *x,
-            _ => unreachable!(),
-        };
-        let es = match self.ck.st.breps.get(bb).clone() {
-            Brep::Mu(es) | Brep::Sig(false, es, ..) => es,
-            _ => return Err("not a colimit".into()),
-        };
-        let opn = match op {
-            Expr::Id(s, _) => s.clone(),
-            _ => return Err(format!("{}(op; E): op names an operation", n)),
-        };
-        // operation names: those of the family's declaration, if it was
-        // made from a named colimit, else the object's
-        let names = match fe {
-            Expr::Id(fname, _) => self.fam_names.get(fname).cloned(),
-            _ => None,
-        }
-        .unwrap_or_else(|| self.ck.st.brep_names.get(&bb).cloned().unwrap_or_default());
-        let k = names.iter().position(|m| *m == opn).ok_or(format!("{} is not an operation of the family's colimit", opn))?;
-        if es[k].ty == self.ck.st.star {
-            return Err(format!("{} is the sort, not a piece", opn));
-        }
-        let j = es[..k].iter().filter(|x| x.ty != self.ck.st.star).count() as u32;
-        match n {
-            "famin" => Ok(self.ck.st.tm(Tm::MM(Mm::Gin(j), a))),
-            "famsq" => Ok(self.ck.st.tm(Tm::MM(Mm::Gsq(j), a))),
-            _ => self.ck.desc_comparison(&a, j as usize),
         }
     }
 
@@ -4364,14 +4213,6 @@ impl Elab {
                 let (t, tt) = res?;
                 if let Expr::Mu(c) = body {
                     self.mu_names.insert(name.clone(), c.iter().flat_map(|x| x.names.clone()).collect());
-                }
-                if let Expr::Fam(fb, _, _) = body {
-                    if let Ok(bt) = self.expr(fb) {
-                        if let Tm::Obj(bb) = self.ck.st.tmd(bt).clone() {
-                            let ns = self.op_names(fb, bb);
-                            self.fam_names.insert(name.clone(), ns);
-                        }
-                    }
                 }
                 self.defs.insert(name.clone(), Def::Let { params: vs, explicit: imp.iter().map(|x| !x).collect(), body: t });
                 Ok((Some(t), Some(tt)))

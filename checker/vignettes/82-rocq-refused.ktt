@@ -3,7 +3,7 @@
 -- side condition of (coh) with its gaps and directions, the gaps of a type,
 -- and the places of a signature. Each refused item stands beside one that
 -- holds, as in Refused.v. The rows about carriers over ⋆ and El are in
--- vignettes 88 to 90. Those about Core and U(Ψ) wait for them (S156).
+-- vignettes 88 to 90, and those about Core and U(Ψ) in vignettes 94 and 96.
 import "prelude.ktt"
 
 -- two2: α : f → f′ and β : g → g′

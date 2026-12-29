@@ -239,38 +239,41 @@ Proof.
   intros [a <-]. rewrite total_entry_size_app, wk_add. now exists a.
 Qed.
 
+Lemma covariance_of_ordinary_comma vis bz (flip : bool) g N X C n x :
+  let E := if flip then X else N in
+  let S := if flip then N else X in
+  cov (carrier :: vis) [] bz (wk 1 E) ->
+  cov (canonical_first E :: carrier :: vis) [] bz (wk 2 S) ->
+  cov (canonical_second S :: canonical_first E :: carrier :: vis) [] bz (wk 3 C) ->
+  cov vis [] bz (gen (comma_ob_sg flip g N X C n x) 0).
+Proof.
+  destruct flip; cbv beta iota zeta; intros left right comparison.
+  - change (cov vis [] bz (gen (Sg Last [canonical_third To g C
+      (thenm (var 2) (wk 3 X) (wk 3 C) (var 1) (wk 3 x))
+      (thenm (var 2) (wk 3 N) (wk 3 C) (var 0) (wk 3 n));
+      canonical_second N; canonical_first X; carrier]) 0)).
+    now apply covariance_of_last_pair_fields.
+  - change (cov vis [] bz (gen (Sg Last [canonical_third To g C
+      (thenm (var 2) (wk 3 N) (wk 3 C) (var 1) (wk 3 n))
+      (thenm (var 2) (wk 3 X) (wk 3 C) (var 0) (wk 3 x));
+      canonical_second X; canonical_first N; carrier]) 0)).
+    now apply covariance_of_last_pair_fields.
+Qed.
+
 Lemma covariance_of_ordinary_carrier_comma vis bz flip g N X C n x i :
   over_ctx (total entry_size vis) N -> over_ctx (total entry_size vis) C ->
   X = var i -> carrier_at vis i ->
   cov vis [] bz (gen (comma_ob_sg flip g N X C n x) 0).
 Proof.
-  intros N_over C_over -> carrier_found. destruct flip.
-  - change (cov vis [] bz (gen (Sg Last [canonical_third To g C
-      (thenm (var 2) (wk 3 (var i)) (wk 3 C) (var 1) (wk 3 x))
-      (thenm (var 2) (wk 3 N) (wk 3 C) (var 0) (wk 3 n));
-      canonical_second N; canonical_first (var i); carrier]) 0)).
-    apply covariance_of_last_pair_fields.
-    + change (cov ([carrier] ++ vis) [] bz (wk (total entry_size [carrier]) (var i))).
-      now apply covariance_of_carrier_after_prefix.
-    + change (cov ([canonical_first (var i); carrier] ++ vis) [] bz
-        (wk (total entry_size [canonical_first (var i); carrier]) N)).
-      now apply covariance_of_fixed_after_prefix.
-    + change (cov ([canonical_second N; canonical_first (var i); carrier] ++ vis) [] bz
-        (wk (total entry_size [canonical_second N; canonical_first (var i); carrier]) C)).
-      now apply covariance_of_fixed_after_prefix.
-  - change (cov vis [] bz (gen (Sg Last [canonical_third To g C
-      (thenm (var 2) (wk 3 N) (wk 3 C) (var 1) (wk 3 n))
-      (thenm (var 2) (wk 3 (var i)) (wk 3 C) (var 0) (wk 3 x));
-      canonical_second (var i); canonical_first N; carrier]) 0)).
-    apply covariance_of_last_pair_fields.
-    + change (cov ([carrier] ++ vis) [] bz (wk (total entry_size [carrier]) N)).
-      now apply covariance_of_fixed_after_prefix.
-    + change (cov ([canonical_first N; carrier] ++ vis) [] bz
-        (wk (total entry_size [canonical_first N; carrier]) (var i))).
-      now apply covariance_of_carrier_after_prefix.
-    + change (cov ([canonical_second (var i); canonical_first N; carrier] ++ vis) [] bz
-        (wk (total entry_size [canonical_second (var i); canonical_first N; carrier]) C)).
-      now apply covariance_of_fixed_after_prefix.
+  intros N_over C_over -> carrier_found. destruct flip; apply covariance_of_ordinary_comma.
+  - exact (covariance_of_carrier_after_prefix [carrier] vis bz i carrier_found).
+  - exact (covariance_of_fixed_after_prefix [canonical_first (var i); carrier] vis bz N N_over).
+  - exact (covariance_of_fixed_after_prefix
+      [canonical_second N; canonical_first (var i); carrier] vis bz C C_over).
+  - exact (covariance_of_fixed_after_prefix [carrier] vis bz N N_over).
+  - exact (covariance_of_carrier_after_prefix [canonical_first N; carrier] vis bz i carrier_found).
+  - exact (covariance_of_fixed_after_prefix
+      [canonical_second (var i); canonical_first N; carrier] vis bz C C_over).
 Qed.
 
 Local Lemma covariance_of_ordinary_comma_after_prefix prefix es bz flip g N C n x i :

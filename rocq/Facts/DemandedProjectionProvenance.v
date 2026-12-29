@@ -2,8 +2,8 @@
 From CaTTExp.Kernel Require Import Syntax.
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Checker Require Import RecursiveSliceWitnesses.
-From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders PlacesAmbientSyntax.
-From CaTTExp.Facts Require Import PullbackOriginComplete PullbackWitnesses SignatureProjectionTyping SignatureScope SliceWitnesses SourceSubstitution StarCommaWitnesses.
+From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders PlacesAmbientSyntax PlacesSound.
+From CaTTExp.Facts Require Import PullbackOriginComplete PullbackWitnesses SignatureProjectionTyping SignatureScope SliceWitnesses SourceMap SourceSubstitution StarCommaWitnesses.
 
 Local Lemma els_complete vis i F : el_of vis i = Some F -> In (i, F) (els vis).
 Proof.
@@ -12,21 +12,6 @@ Proof.
     destruct (i <? total entry_size vis) eqn:bound; [now apply Nat.ltb_lt|].
     apply Nat.ltb_ge in bound. rewrite (el_of_outside vis i bound) in family. discriminate.
   - rewrite family. now left.
-Qed.
-
-Lemma displayed_el_projection_sound source hid Z vis S_ p :
-  projection_test_sound source ->
-  displayed_el_projection_b source hid Z vis S_ p = true ->
-  lies_over hid Z vis S_ p.
-Proof.
-  intros sound. unfold displayed_el_projection_b.
-  destruct (hd_error (displayed_coherence_args p)) as [q|]; [|discriminate].
-  rewrite existsb_exists. intros [[i F] [family checked]].
-  apply els_sound in family. cbn beta iota in checked.
-  apply andb_true_iff in checked as [outer recursive].
-  apply andb_true_iff in outer as [total demanded].
-  apply eqtm_eq in total, demanded. subst p S_.
-  apply lies_el; [exact family|now apply sound].
 Qed.
 
 Lemma displayed_el_projection_complete source hid Z vis i F p :
@@ -43,67 +28,6 @@ Proof.
   apply existsb_exists. exists (i, F). split; [now apply els_complete|].
   cbn beta iota. repeat rewrite (Logic.proj2 (eqtm_eq _ _) eq_refl).
   exact projected.
-Qed.
-
-Local Lemma demanded_alternatives_sound left right :
-  projection_test_sound left -> projection_test_sound right ->
-  projection_test_sound (fun hid Z vis S_ p =>
-    left hid Z vis S_ p || right hid Z vis S_ p).
-Proof.
-  intros left_ok right_ok hid Z vis S_ p tested.
-  apply orb_true_iff in tested as [tested|tested].
-  - now apply left_ok.
-  - now apply right_ok.
-Qed.
-
-Local Lemma demanded_identity_sound :
-  projection_test_sound (fun hid Z vis S_ p =>
-    eqtm S_ (core_at vis Z) && eqtm p (id_ob (core_at vis Z))).
-Proof.
-  intros hid Z vis S_ p tested. apply andb_true_iff in tested as [at_core exact_map].
-  apply eqtm_eq in at_core, exact_map. subst S_ p. apply lies_core.
-Qed.
-
-Local Lemma demanded_carrier_or_structure_sound previous :
-  signature_checks_sound previous ->
-  projection_test_sound (fun hid Z vis S_ p =>
-    match S_ with
-    | var i =>
-        match slice_carrier_projection Z vis i with
-        | Some q => eqtm p q
-        | None => false
-        end
-    | gen P 0 => eqtm p (gen P 1) && structure_projection_b previous hid Z vis P
-    | _ => false
-    end).
-Proof.
-  intros sound hid Z vis S_ p tested.
-  destruct S_ as [i| | | | | |P [|j]| | |]; try discriminate.
-  - destruct (slice_carrier_projection Z vis i) as [q|] eqn:declared; [|discriminate].
-    apply eqtm_eq in tested. subst p. now apply slice_carrier_projection_sound.
-  - apply andb_true_iff in tested as [map structure].
-    apply eqtm_eq in map. subst p. now apply (structure_projection_b_sound previous hid Z vis P sound).
-Qed.
-
-Lemma direct_demanded_projection_sound previous :
-  signature_checks_sound previous -> projection_test_sound (direct_demanded_projection previous).
-Proof.
-  intro sound. unfold direct_demanded_projection.
-  apply demanded_alternatives_sound.
-  - intros hid Z vis S_ p tested. exact (demanded_projection_sound previous hid Z vis S_ p sound tested).
-  - apply demanded_alternatives_sound; [apply demanded_identity_sound|now apply demanded_carrier_or_structure_sound].
-Qed.
-
-Lemma displayed_comma_projection_either_sound source hid Z vis P p :
-  projection_test_sound source ->
-  displayed_comma_projection_either_b source hid Z vis P p = true ->
-  lies_over hid Z vis (gen P 0) p.
-Proof.
-  intros sound. unfold displayed_comma_projection_either_b.
-  rewrite existsb_exists. intros (flip & _ & tested).
-  apply orb_true_iff in tested as [ordinary|star].
-  - now apply (displayed_comma_projection_sound source sound hid Z vis flip).
-  - now apply (displayed_star_comma_projection_sound source hid Z vis flip).
 Qed.
 
 Lemma displayed_comma_projection_either_complete source hid Z vis P p flip :
@@ -125,19 +49,6 @@ Proof.
   apply postcomposition_argument_exact.
 Qed.
 
-Local Lemma displayed_disk_projection_at_sound source hid Z vis flip P S_ D demanded :
-  projection_test_sound source ->
-  displayed_disk_projection_at_b source hid Z vis flip P S_ D demanded = true ->
-  lies_over hid Z vis (gen P 0) demanded.
-Proof.
-  intros sound. unfold displayed_disk_projection_at_b.
-  destruct D as [| | | | | |Q [|i]| | |]; try discriminate.
-  destruct (disk_lift_source_candidate demanded) as [p|]; [|discriminate].
-  rewrite !andb_true_iff. intros [[tensor_eq projected] checked].
-  apply eqtm_eq in tensor_eq, projected. rewrite tensor_eq, projected.
-  apply lies_disk. now apply sound.
-Qed.
-
 Local Lemma displayed_disk_projection_at_complete source hid Z vis flip P S_ k p :
   gen P 0 = with_disk flip S_ k ->
   source hid Z vis S_ p = true ->
@@ -153,22 +64,6 @@ Proof.
   unfold displayed_disk_projection_at_b. rewrite disk_lift_source_candidate_exact, dimension.
   apply andb_true_iff. split; [|exact checked].
   apply andb_true_iff. split; apply eqtm_eq; [exact object|reflexivity].
-Qed.
-
-Lemma displayed_disk_projection_sound source hid Z vis P demanded :
-  projection_test_sound source ->
-  displayed_disk_projection_b source hid Z vis P demanded = true ->
-  lies_over hid Z vis (gen P 0) demanded.
-Proof.
-  intros sound. unfold displayed_disk_projection_b.
-  destruct (entries P) as [|e es]; [discriminate|].
-  destruct e as [| | |[|Xs T|] records| | | | | | |]; try discriminate.
-  destruct Xs as [|left [|right [|x rest]]]; try discriminate.
-  destruct es as [|e es]; [discriminate|].
-  destruct e, es; try discriminate.
-  rewrite orb_true_iff. intros [normal|flipped].
-  - exact (displayed_disk_projection_at_sound _ _ _ _ _ _ _ _ _ sound normal).
-  - exact (displayed_disk_projection_at_sound _ _ _ _ _ _ _ _ _ sound flipped).
 Qed.
 
 Lemma displayed_disk_projection_complete source hid Z vis (flip : bool) S_ k p :
@@ -190,40 +85,6 @@ Proof.
       (unwk 1 (wk 1 (disk k))) (unwk 1 (wk 1 S_)) (disk_proj false S_ k (core_at vis Z) p) = true).
     rewrite !unwk_wk. apply orb_true_iff. left.
     now apply displayed_disk_projection_at_complete.
-Qed.
-
-Local Lemma displayed_projection_step_sound source :
-  projection_test_sound source -> projection_test_sound (displayed_projection_step source).
-Proof.
-  intros sound hid Z vis S_ p tested. unfold displayed_projection_step in tested.
-  apply orb_true_iff in tested as [el|comma].
-  - now apply (displayed_el_projection_sound _ _ _ _ _ _ sound).
-  - destruct S_ as [| | | | | |P [|i]| | |]; try discriminate comma.
-    apply orb_true_iff in comma as [comma|disk].
-    + now apply (displayed_comma_projection_either_sound _ _ _ _ _ _ sound).
-    + now apply (displayed_disk_projection_sound _ _ _ _ _ _ sound).
-Qed.
-
-Theorem recursive_demanded_projection_sound previous fuel :
-  signature_checks_sound previous ->
-  projection_test_sound (recursive_demanded_projection fuel previous).
-Proof.
-  intros sound. induction fuel as [|fuel IH].
-  - change (projection_test_sound (fun hid Z vis S_ p =>
-      direct_demanded_projection previous hid Z vis S_ p ||
-        (demanded_value_projection_b 0 previous hid Z vis S_ p || false))).
-    apply demanded_alternatives_sound; [now apply direct_demanded_projection_sound|].
-    apply demanded_alternatives_sound.
-    + intros hid Z vis S_ p checked. now apply (demanded_value_projection_sound previous 0).
-    + intros hid Z vis S_ p. discriminate.
-  - change (projection_test_sound (fun hid Z vis S_ p =>
-      direct_demanded_projection previous hid Z vis S_ p ||
-        (demanded_value_projection_b (S fuel) previous hid Z vis S_ p ||
-         displayed_projection_step (recursive_demanded_projection fuel previous) hid Z vis S_ p))).
-    apply demanded_alternatives_sound; [now apply direct_demanded_projection_sound|].
-    apply demanded_alternatives_sound.
-    + intros hid Z vis S_ p checked. now apply (demanded_value_projection_sound previous (S fuel)).
-    + now apply displayed_projection_step_sound.
 Qed.
 
 Corollary recursive_demanded_projection_recovers_value previous hid Z vis w :
@@ -402,4 +263,123 @@ Proof.
     pose proof (family_value [] hid (Some Z) w ltac:(discriminate) placed) as family.
     cbn [total] in family. rewrite wk_zero, SignatureScope.wk_value_zero, source in family.
     exact family.
+Qed.
+
+Local Lemma fixed_step_checks_value_total previous fuel hid Z vis E :
+  checked_value_total_b fuel previous hid Z E = true ->
+  fixed_step previous fuel vis hid (Some Z) (wk (total entry_size vis) E) = true.
+Proof.
+  intro total. unfold fixed_step. apply orb_true_iff. right.
+  apply andb_true_iff. split.
+  - apply over_last_iff. now exists E.
+  - rewrite unwk_wk. now apply orb_true_iff; right.
+Qed.
+
+Theorem fixed_b_eventually_recovers_pullback hid Z vis X f N F :
+  let w := pulled X f N F in
+  star_term [] hid (Some Z) w ->
+  (exists bound, forall fuel, bound <= fuel -> value_structures_checked (checks_at fuel) hid Z w) ->
+  exists bound, forall fuel, bound <= fuel ->
+    fixed_b fuel vis hid (Some Z) (wk (total entry_size vis) (val_total w)) = true.
+Proof.
+  intros w placed (structure_bound & structures).
+  destruct (checked_value_total_pullback_cutoff hid Z X f N F placed)
+    as (search_bound & accepted).
+  exists (S (Nat.max structure_bound search_bound)). intros [|fuel] enough; [lia|].
+  change (fixed_step (checks_at fuel) fuel vis hid (Some Z)
+    (wk (total entry_size vis) (val_total w)) = true).
+  apply fixed_step_checks_value_total.
+  apply accepted; [lia|apply checks_at_sound|apply structures; lia].
+Qed.
+
+Theorem fixed_b_eventually_recovers_structure hid Z vis Y P :
+  over_core Y (entries P) ->
+  (exists bound, forall fuel, bound <= fuel ->
+    term_b fuel [] hid (Some Z) (structure Y P) = true) ->
+  exists bound, forall fuel, bound <= fuel ->
+    fixed_b fuel vis hid (Some Z) (wk (total entry_size vis) (gen P 0)) = true.
+Proof.
+  intros base (bound & structures).
+  exists (S bound). intros [|fuel] enough; [lia|].
+  change (fixed_step (checks_at fuel) fuel vis hid (Some Z)
+    (wk (total entry_size vis) (gen P 0)) = true).
+  apply fixed_step_checks_value_total.
+  apply checked_value_total_recovers_structure with (Y := Y); [exact base|].
+  apply structures. lia.
+Qed.
+
+Local Lemma ordinary_from_step_checks_map previous fuel hid Z vis es flip g i E N p x :
+  carrier_at es i -> g <= 1 ->
+  check_fixed previous (es ++ vis) hid (Some Z) E = true ->
+  check_fixed previous (es ++ vis) hid (Some Z) N = true ->
+  displayed_fixed_value_map_b fuel previous hid Z (es ++ vis) E N p = true ->
+  from_step previous fuel vis hid (Some Z) es (gen (comma_ob_sg flip g E (var i) N p x) 0) = true.
+Proof.
+  intros carrier gap E_fixed N_fixed map.
+  cbn [from_step]. apply orb_true_iff. left. apply existsb_exists.
+  exists flip. split; [destruct flip; cbn; auto|].
+  rewrite SliceWitnesses.comma_args_complete.
+  apply is_carrier_iff in carrier. apply Nat.leb_le in gap.
+  rewrite carrier, gap, E_fixed, N_fixed. cbn [andb].
+  now apply orb_true_iff; right.
+Qed.
+
+Theorem ordinary_from_b_eventually_recovers_value hid Z vis es w flip g i x :
+  let visible := es ++ vis in let width := total entry_size visible in
+  let E := wk width (val_total w) in let N := wk width (val_source w) in
+  let p := wk width (val_map w) in
+  carrier_at es i -> g <= 1 -> star_term [] hid (Some Z) w ->
+  (exists bound, forall fuel, bound <= fuel -> value_structures_checked (checks_at fuel) hid Z w) ->
+  (exists bound, forall fuel, bound <= fuel -> fixed_b fuel visible hid (Some Z) E = true) ->
+  (exists bound, forall fuel, bound <= fuel -> fixed_b fuel visible hid (Some Z) N = true) ->
+  exists bound, forall fuel, bound <= fuel ->
+    from_b fuel vis hid (Some Z) es (gen (comma_ob_sg flip g E (var i) N p x) 0) = true.
+Proof.
+  intros visible width E N p carrier gap placed
+    (structure_bound & structures) (total_bound & E_fixed) (source_bound & N_fixed).
+  destruct (displayed_fixed_value_map_cutoff hid Z visible w placed)
+    as (search_bound & accepted).
+  exists (S (Nat.max search_bound (Nat.max structure_bound (Nat.max total_bound source_bound)))).
+  intros [|fuel] enough; [lia|].
+  change (from_step (checks_at fuel) fuel vis hid (Some Z) es
+    (gen (comma_ob_sg flip g E (var i) N p x) 0) = true).
+  apply ordinary_from_step_checks_map; try assumption.
+  - apply E_fixed. lia.
+  - apply N_fixed. lia.
+  - apply accepted; [lia|apply checks_at_sound|apply structures; lia].
+Qed.
+
+Corollary fixed_step_recovers_pullback previous hid Z vis X f N F :
+  let w := pulled X f N F in
+  signature_checks_sound previous ->
+  star_term [] hid (Some Z) w ->
+  value_structures_checked previous hid Z w ->
+  exists bound, forall fuel, bound <= fuel ->
+    fixed_step previous fuel vis hid (Some Z) (wk (total entry_size vis) (val_total w)) = true.
+Proof.
+  intros w sound placed checked.
+  destruct (checked_value_total_recovers_pullback previous hid Z X f N F sound placed checked)
+    as (bound & eventually).
+  exists bound. intros fuel enough.
+  apply fixed_step_checks_value_total. now apply eventually.
+Qed.
+
+Theorem ordinary_from_step_recovers_value previous hid Z vis es w flip g i x :
+  let visible := es ++ vis in let width := total entry_size visible in
+  let E := wk width (val_total w) in let N := wk width (val_source w) in
+  let p := wk width (val_map w) in
+  signature_checks_sound previous ->
+  carrier_at es i -> g <= 1 ->
+  star_term [] hid (Some Z) w ->
+  value_structures_checked previous hid Z w ->
+  check_fixed previous visible hid (Some Z) E = true ->
+  check_fixed previous visible hid (Some Z) N = true ->
+  exists bound, forall fuel, bound <= fuel ->
+    from_step previous fuel vis hid (Some Z) es (gen (comma_ob_sg flip g E (var i) N p x) 0) = true.
+Proof.
+  intros visible width E N p sound carrier gap placed checked E_fixed N_fixed.
+  destruct (displayed_fixed_value_map_complete previous hid Z visible w sound placed checked)
+    as (bound & eventually).
+  exists bound. intros fuel enough.
+  apply ordinary_from_step_checks_map; try assumption. now apply eventually.
 Qed.

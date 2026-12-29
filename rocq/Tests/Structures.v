@@ -21,6 +21,15 @@ Definition mixed_middle_fields :=
   let B := cell To 1 (wk_ty 2 A) (v 1) (v 0) in
   Sg First [field (cell Eq 1 (wk_ty 1 B) (v 0) (v 0)) records;
     field B records; field (wk_ty 1 A) records; field A records; carrier; carrier].
+(* The comma source is over the older carrier and the ambient object. The
+   target also uses the newer carrier, through a nested pullback. *)
+Definition nested_last_comma_fields :=
+  let S := times (v 1) (v 2) in
+  let P := pull (v 0) (v 2) top (bang (v 0)) (bang (v 2)) in
+  Sg Last [field (maps [v 2; S] (times (v 1) P)) [None; Some 1]; carrier; carrier].
+
 Definition structures (_ : unit) : list test := mor_ok [] nat_sg ++ lift_ok [] nat_sg ++ mor_ok [] monoid ++ lift_ok [] monoid ++ mor_ok (G [star]) cells ++ mor_ok (G [star]) list_source
   ++ gens_ok Gmw (cell_over_base moved_back) ++ mor_ok Gmw (cell_over_base moved_back) ++ lift_ok Gmw (cell_over_base moved_back) ++ gens_ok Gm over_base ++ mor_ok Gm over_base ++ lift_ok Gm over_base ++ lift_ok Gm (comma_sg Cocart After (v 2) (v 1) (v 0)) ++ lifts_ok Gm (comma_sg Cart Before (v 2) (v 1) (v 0)) (gens (comma_sg Cart Before (v 2) (v 1) (v 0)))
-  ++ mor_ok [star] mixed_middle_fields ++ lift_ok [star] mixed_middle_fields.
+  ++ mor_ok [star] mixed_middle_fields ++ lift_ok [star] mixed_middle_fields
+  ++ gens_ok [star] nested_last_comma_fields
+  ++ mor_ok [star] nested_last_comma_fields ++ lift_ok [star] nested_last_comma_fields.

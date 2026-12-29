@@ -1,5 +1,5 @@
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders SourceMap.
+From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders RawProjectionChecks SourceMap.
 
 Local Lemma first_some_sound {A} (valid : A -> Prop) (a b : option A) q :
   (forall u, a = Some u -> valid u) ->
@@ -137,67 +137,31 @@ Proof.
         intros [= <-]. now apply (structure_projection_b_sound previous hid Z vis P sound).
 Qed.
 
-Local Lemma slice_disk_test_sound hid Z vis flip S_ D r :
-  slice_disk_test previous hid Z vis flip S_ D = Some r ->
-  list_over hid Z vis (if flip then [D; S_] else [S_; D]) r.
+Local Lemma slice_projection_choice_sound fuel hid Z vis S_ q :
+  slice_projection_choice previous fuel hid Z vis S_ = Some q -> lies_over hid Z vis S_ q.
 Proof.
-  unfold slice_disk_test.
-  destruct D as [| | | | | |Q [|j]| | |]; try discriminate.
-  set (k := (length (entries Q) - 1) / 2).
-  destruct (eqtm (gen Q 0) (disk k)) eqn:same; [|discriminate].
-  destruct (check_lies previous hid Z vis S_) as [q|] eqn:proj; [|discriminate].
-  intro H. injection H as <-.
-  apply eqtm_eq in same. rewrite same.
-  apply over_disk. eapply check_lies_sound; eassumption.
+  unfold slice_projection_choice. apply choose_projection_rule.
+  - intros p. now apply (check_lies_sound previous sound).
+  - intros p. apply select_carrier_source_projection_sound.
+    now apply recursive_demanded_projection_sound.
 Qed.
 
-Local Lemma slice_list_test_sound hid Z vis A q :
-  slice_list_test previous hid Z vis A = Some q ->
-  list_over hid Z vis (fst (base_type A)) q.
+Lemma sliced_step_sound fuel hid Z vis es :
+  sliced_step previous fuel hid Z vis es = true -> sliced hid Z vis es.
 Proof.
-  unfold slice_list_test.
-  destruct (fst (base_type A)) as [|a [|b [|c Xs]]]; try discriminate.
-  - intros H. apply over_one. eapply check_lies_sound; eassumption.
-  - eapply (first_some_sound (list_over hid Z vis [a; b])).
-    + exact (slice_disk_test_sound hid Z vis false a b).
-    + exact (slice_disk_test_sound hid Z vis true b a).
-Qed.
-
-Local Lemma based_test_sound H q w :
-  (match w with
-  | coh _ _ (o :: _ :: w' :: _) => over_last 1 w' && over_last 1 o && eqtm w (based H w' q o)
-  | _ => false end) = true ->
-  exists w' o, w = based H (wk 1 w') q (wk 1 o).
-Proof.
-  destruct w as [|D B [|o [|t [|w' ws]]]| | | | | | | |]; try discriminate.
-  rewrite !andb_true_iff. intros [[earlier_cell earlier_start] same]. apply eqtm_eq in same.
-  apply over_last_sound in earlier_cell as [cell <-]. apply over_last_sound in earlier_start as [start <-].
-  now exists cell, start.
-Qed.
-
-Local Lemma slice_right_test_sound A C q' q w :
-  slice_right_test A C q' q w = true -> right_base A C q' q w.
-Proof.
-  destruct A.
-  - exact (based_test_sound (hom_of (followed star C q')) (wk 1 q) w).
-  - apply eqtm_eq.
-  - exact (based_test_sound (hom_of (followed (cell k g A t u) C q')) (wk 1 q) w).
-Qed.
-
-Lemma sliced_step_sound hid Z vis es :
-  sliced_step previous hid Z vis es = true -> sliced hid Z vis es.
-Proof.
-  unfold sliced_step. cbn beta iota zeta.
+  pose proof (recursive_demanded_projection_sound previous fuel sound) as source_sound.
+  pose proof (displayed_list_projection_sound _ source_sound) as list_sound.
+  unfold sliced_step; cbn beta iota zeta.
   destruct es as [|e es]; [intros; apply sliced_nil|].
   destruct e as [|B|v s|A r|w|w r|w c i r|k F G r bs|w r|w r|F G r bs]; try discriminate.
   - destruct es as [|e es]; [discriminate|].
     destruct e; try discriminate.
     intros H. apply andb_true_iff in H as [same rest].
     apply sliced_carrier.
-    + eapply check_sliced_sound; eassumption.
+    + now apply (check_sliced_sound previous sound).
     + left. apply eqtm_eq in same. now subst B.
   - intro H. apply sliced_star; [exact I|].
-    eapply check_sliced_sound; eassumption.
+    now apply (check_sliced_sound previous sound).
   - intro H. apply orb_true_iff in H as [H|last].
     + apply orb_true_iff in H as [carrier_case|fixed].
       * destruct es as [|e es]; [discriminate carrier_case|].
@@ -205,58 +169,42 @@ Proof.
         apply andb_true_iff in carrier_case as [same rest].
         apply eqty_eq in same. subst A.
         apply sliced_carrier.
-        -- eapply check_sliced_sound; eassumption.
+        -- now apply (check_sliced_sound previous sound).
         -- right. now exists r.
       * apply andb_true_iff in fixed as [fixed rest].
         apply andb_true_iff in fixed as [target sources].
-        destruct (slice_list_test previous hid Z (es ++ vis) A) as [q|] eqn:projection;
-          [|discriminate sources].
-        apply slice_list_test_sound in projection.
-        apply fixed_in_b_sound in target.
-        destruct (base_type A) as [Xs T] eqn:base.
-        eapply sliced_fixed; [eapply check_sliced_sound; eassumption|exact base|exact target|exact projection].
+        destruct (select_list_projection (slice_projection_choice previous fuel hid Z (es ++ vis))
+          Z (es ++ vis) (fst (base_type A))) as [q|] eqn:projection; [|discriminate sources].
+        apply (select_list_projection_sound _ hid) in projection.
+        -- apply fixed_in_b_sound in target.
+           destruct (base_type A) as [Xs T] eqn:base.
+           eapply sliced_fixed; [now apply (check_sliced_sound previous sound)|exact base|exact target|exact projection].
+        -- intros U p. apply slice_projection_choice_sound.
     + destruct es as [|e es]; [discriminate last|].
       destruct e as [| | |A' r'| | | | | | |]; try discriminate last.
-      destruct A as [| |k g A a w]; try discriminate last.
-      destruct k; try discriminate last.
-      destruct (slice_list_test previous hid Z (es ++ vis) A') as [q|] eqn:source; [|discriminate last].
-      destruct (check_lies previous hid Z (es ++ vis) (snd (base_type A'))) as [q'|]
-        eqn:target; [|discriminate last].
-      apply andb_true_iff in last as [last rest].
-      apply andb_true_iff in last as [same right_base].
-      apply eqty_eq in same.
-      apply slice_list_test_sound in source.
-      apply (check_lies_sound _ sound) in target.
-      apply slice_right_test_sound in right_base.
-      rewrite same.
+      apply andb_true_iff in last as [comparison rest].
+      destruct (last_comparison_b_sound _ _ _ _ _ _ _ list_sound source_sound comparison)
+        as (q & q' & w & -> & source & target & right).
       destruct (base_type A') as [Xs T] eqn:base.
-      eapply sliced_last; [eapply check_sliced_sound; eassumption|exact base|exact source|exact target|exact right_base].
+      eapply sliced_last; [now apply (check_sliced_sound previous sound)|exact base|exact source|exact target|exact right].
   - destruct es as [|e es]; [discriminate|].
     destruct e as [| | |A r| | | | | | |]; try discriminate.
-    intro H. apply andb_true_iff in H as [H rest].
-    destruct (base_type A) as [Xs [i| | | | | | | | |]] eqn:base; try discriminate H.
-    apply andb_true_iff in H as [carrier_case check].
-    cbn [snd] in check.
-    destruct (slice_list_test previous hid Z (es ++ vis) A) as [q|] eqn:source; [|discriminate check].
-    destruct (check_lies previous hid Z (es ++ vis) (var i)) as [q'|] eqn:target; [|discriminate check].
-    apply slice_list_test_sound in source. rewrite base in source.
-    apply slice_right_test_sound in check.
-    apply is_carrier_iff in carrier_case.
-    eapply sliced_first; try eassumption.
-    + eapply check_sliced_sound; eassumption.
-    + eapply check_lies_sound; eassumption.
+    intro H. apply andb_true_iff in H as [comparison rest].
+    destruct (first_comparison_b_sound _ _ _ _ _ _ _ list_sound comparison)
+      as (Xs & i & q & q' & base & local & source & target & right).
+    eapply sliced_first; [now apply (check_sliced_sound previous sound)|exact base|exact local|exact source|exact target|exact right].
   - intro H. apply sliced_star; [exact I|].
-    eapply check_sliced_sound; eassumption.
+    now apply (check_sliced_sound previous sound).
   - intro H. apply sliced_star; [exact I|].
-    eapply check_sliced_sound; eassumption.
+    now apply (check_sliced_sound previous sound).
   - intro H. apply andb_true_iff in H as [source rest].
     apply andb_true_iff in source as [value source].
-    destruct (check_lies previous hid Z (es ++ vis) (val_source F)) as [q|] eqn:proj;
+    destruct (slice_projection_choice previous fuel hid Z (es ++ vis) (val_source F)) as [q|] eqn:proj;
       [|discriminate source].
-    eapply sliced_cone.
-    + eapply check_sliced_sound; eassumption.
+    eapply sliced_cone with (q := q).
+    + now apply (check_sliced_sound previous sound).
     + now apply (check_term_sound previous sound).
-    + eapply check_lies_sound; eassumption.
+    + now apply slice_projection_choice_sound in proj.
 Qed.
 
 End SliceStep.

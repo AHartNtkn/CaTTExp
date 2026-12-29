@@ -138,24 +138,6 @@ Proof.
       now apply (check_placed_sound previous sound).
 Qed.
 
-Lemma fixed_step_sound previous : signature_checks_sound previous ->
-  forall vis hid bz t, fixed_step previous vis hid bz t = true -> fixed vis hid bz t.
-Proof.
-  intros sound vis hid bz t. unfold fixed_step. rewrite orb_true_iff.
-  intros [over|relative].
-  - apply fixed_over. now apply over_last_sound.
-  - destruct bz as [Z|]; [|discriminate].
-    apply andb_true_iff in relative as [weakening relative].
-    set (k := total entry_size vis) in *.
-    apply eqtm_eq in weakening.
-    apply orb_true_iff in relative as [core_Z|total].
-    + apply eqtm_eq in core_Z. rewrite <- weakening, core_Z. apply fixed_core.
-    + destruct (value_of_total hid (unwk k t)) as [w|]; [|discriminate].
-      apply andb_true_iff in total as [same checked].
-      apply eqtm_eq in same. rewrite <- weakening, same.
-      apply fixed_total; [discriminate|now apply (check_term_sound previous sound)].
-Qed.
-
 Lemma placed_step_sound previous : signature_checks_sound previous ->
   forall m vis hid bz P, placed_step previous m vis hid bz P = true -> placed m vis hid bz P.
 Proof.

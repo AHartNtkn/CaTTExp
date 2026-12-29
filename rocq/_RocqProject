@@ -20,6 +20,7 @@ Kernel/Places.v
 Kernel/Operations.v
 Kernel/Rules.v
 Kernel/Unfolding.v
+Kernel/OperationHeads.v
 Kernel/Judgments.v
 Kernel/Renaming.v
 Kernel/Notions.v
@@ -29,6 +30,7 @@ Checker/CellOrder.v
 Checker/PacketOptions.v
 Checker/CellSearch.v
 Checker/Decide.v
+Checker/SignatureChecks.v
 Checker/Check.v
 Checker/SliceWitnesses.v
 Checker/PullbackWitnesses.v
@@ -72,6 +74,7 @@ Facts/SignaturePrefixes.v
 Facts/RunSound.v
 Facts/RegistrySound.v
 Facts/SideChecks.v
+Facts/RawProjectionChecks.v
 Facts/SliceChecks.v
 Facts/SliceWitnesses.v
 Facts/StarCommaWitnesses.v
@@ -343,6 +346,7 @@ Facts/RecordedSignatureSyntax.v
 Facts/RecordedMotivePlacement.v
 Facts/FirstRelativePlaces.v
 Facts/LastCommaCovariance.v
+Facts/LastOrdinaryTargets.v
 Facts/TypedLastStarCovariance.v
 Facts/TypedLastRecordedSources.v
 Facts/TypedFirstRecordedSources.v
@@ -422,6 +426,11 @@ Facts/UnfoldingRules.v
 Facts/UnfoldingPlaceLookups.v
 Facts/UnfoldingPlaceTerms.v
 Facts/UnfoldingPlacementData.v
+Facts/UnfoldingPlacement.v
+Facts/UnfoldingTransport.v
+Facts/UnfoldingSignature.v
+Facts/UnfoldingSignatureMorphisms.v
+Facts/UnfoldingLiftRows.v
 Facts/UnfoldingHom.v
 Facts/UnfoldingContraction.v
 Facts/UnfoldingPasting.v
@@ -465,12 +474,20 @@ Facts/OrdinaryHeadBounds.v
 Facts/UnfoldingBuilders.v
 Facts/UnfoldingCell.v
 Facts/UnfoldingComposite.v
+Facts/UnfoldingArrow.v
+Facts/UnfoldingArrowRows.v
+Facts/UnfoldingWhisk.v
 Facts/UnfoldingValues.v
 Facts/UnfoldingNaturalData.v
+Facts/UnfoldingFibration.v
 Facts/UnfoldingResidual.v
 Facts/UnfoldingInverse.v
 Facts/UnfoldingContractionRows.v
 Facts/UnfoldingDerivation.v
+Facts/UnfoldingRegistry.v
+Facts/OpaqueConservativity.v
+Facts/UnfoldingSelfPull.v
+Facts/UnfoldingSourceMaps.v
 Facts/UnfoldingJudgmentBounds.v
 Soundness/Shapes.v
 Soundness/ShapeReedy.v

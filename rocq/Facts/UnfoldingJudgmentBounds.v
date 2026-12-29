@@ -1,31 +1,6 @@
 (* A judgment using only primitive operation heads is fixed by registry unfolding. *)
-From CaTTExp.Kernel Require Import Rules Unfolding.
+From CaTTExp.Kernel Require Import OperationHeads Rules Unfolding.
 From CaTTExp.Facts Require Import OperationHeadBounds UnfoldingHeadBounds.
-
-Definition side_condition_operation_head_bound (s : side_condition) : nat :=
-  match s with
-  | s_gap _ _ A | s_cells A | s_maps A => type_head_bound A
-  | s_coherent D A => Nat.max (context_head_bound D) (type_head_bound A)
-  | s_signature P | s_any P => signature_head_bound P
-  end.
-
-Definition natural_data_operation_head_bound (D : natural_data) : nat :=
-  match D with
-  | no_families => 0
-  | displayed_families sources _ F G => Nat.max (args_head_bound sources)
-      (Nat.max (motive_value_head_bound F) (motive_value_head_bound G))
-  end.
-
-Definition judgment_operation_head_bound (J : judgment) : nat :=
-  match J with
-  | j_ctx Γ => context_head_bound Γ
-  | j_ty Γ A => Nat.max (context_head_bound Γ) (type_head_bound A)
-  | j_tm Γ t A => Nat.max (context_head_bound Γ) (Nat.max (term_head_bound t) (type_head_bound A))
-  | j_args Γ s Δ | j_sub Γ s Δ => Nat.max (context_head_bound Γ) (Nat.max (args_head_bound s) (context_head_bound Δ))
-  | j_side s => side_condition_operation_head_bound s
-  | j_natural Γ P C D => Nat.max (context_head_bound Γ)
-      (Nat.max (signature_head_bound P) (Nat.max (type_head_bound C) (natural_data_operation_head_bound D)))
-  end.
 
 Section Stable.
 Context (h : nat) (b : tm).

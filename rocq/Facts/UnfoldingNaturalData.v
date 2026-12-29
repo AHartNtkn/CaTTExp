@@ -1,6 +1,6 @@
 (* Unfolding the data and guards of the displayed-naturality rule. *)
 From CaTTExp.Kernel Require Import Rules Unfolding.
-From CaTTExp.Facts Require Import UnfoldingBuilders UnfoldingRules UnfoldingTraversal UnfoldingValues.
+From CaTTExp.Facts Require Import UnfoldingBuilders UnfoldingFibration UnfoldingRules UnfoldingTraversal UnfoldingValues.
 
 Section Data.
 Context (h : nat) (b : tm).
@@ -87,10 +87,6 @@ Proof.
     + now rewrite unfold_motive_value_term, unfold_value_sign.
     + rewrite <- unfold_motive_source, <- !unfold_motive_total. now apply unfold_family_motive_type.
 Qed.
-Section Premises.
-Hypothesis fibration_type : forall v s X G i,
-  T (fib_ty_at v s X G i) = fib_ty_at v s (U X) (Args G) i.
-
 Lemma unfold_families_ok Γ fs :
   families_ok (Ctx Γ) (map (unfold_fibration h b) fs) = map J' (families_ok Γ fs).
 Proof.
@@ -99,7 +95,7 @@ Proof.
   fold (families_ok (Ctx Γ) (map (unfold_fibration h b) fs)) (families_ok Γ fs).
   rewrite map_app, IH. apply (f_equal (fun prefix => prefix ++ map J' (families_ok Γ fs))).
   rewrite map_map. apply map_ext. intro i. cbn [unfold_judgment].
-  now rewrite unfold_part_of, fibration_type.
+  now rewrite unfold_part_of, unfold_fib_ty_at.
 Qed.
 
 Lemma unfold_natural_data_ok Γ D :
@@ -111,5 +107,4 @@ Proof.
   unfold unfold_args. rewrite map_map. cbn [map unfold_judgment].
   now rewrite !unfold_motive_total.
 Qed.
-End Premises.
 End Data.

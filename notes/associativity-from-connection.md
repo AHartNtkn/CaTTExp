@@ -520,7 +520,12 @@ No rule changes. The equations of (coh) are no extra strength over its other ins
 
 *What the grid uses.* A square on two parameter intervals is a map out of the string 0 → 1 → 2, and restriction along the composite J → (0 → 1 → 2) preserves composites of arrows between maps. No filler is pasted, no family over J is used, and no statement about Hom_J(1, 1).
 - *One place needs more.* In row 2 of step 2, κM | κN is the arrow M at t followed by the arrow N at t, in the object of arrows of J, and κ(M | N) is (M ; N) at t. Write pᵗ for κ followed by the map that names p. So the row needs (p ; q)ᵗ ≡ pᵗ ; qᵗ, which is in Lemma K2. The rows with κ on the other side need only that maps preserve composites.
-- *A proof of it that fits the vignettes.* Let E be the family with ends ⊤ and Z and transport z, and λ its lift at ∗, for q : s → z and m : z → z₁ in Z. The arrows λᵗ and (λ ; m)ᵗ lie over t. By Lemma N the lift of t at ∗ ends at z, and λᵗ is that lift, up to a cell ≡. So (λ ; m)ᵗ ≡ λᵗ ; v with v in Z. The map φ for q := 1 gives v ≡ mᵗ, and then φ_q gives (q ; m)ᵗ ≡ qᵗ ; mᵗ. ∎
+- *A proof of it that fits the vignettes.* Let E be the family with ends ⊤ and Z and transport z, and λ its lift at ∗, for q : s → z and m : z → z₁ in Z. The arrows λᵗ and (λ ; m)ᵗ lie over t. Let α : ∗ → z′ be the chosen lift of t at ∗, with z′ : ⊤ → Z.
+    1. The factorisation of vignette 95 gives λᵗ ≡ α ; v₂ and (λ ; m)ᵗ ≡ α ; v₁, with v₂ : z′ → z and v₁ : z′ → z₁ in Z.
+    2. *v₂ is invertible.* It is not assumed that λᵗ is a lift. z′ and v₂ are made from (Z, z) and the fixed arrow t alone, uniformly, with neither q nor m. So Lemma N applies twice. The type z′ ≡ z has a source over Γ and the target Z, and for Z = ⊤ it holds, so there is a cell c : z′ ≡ z for every (Z, z). The type v₂ ≡ |c| is of the same kind, one dimension higher, and for Z = ⊤ it holds, since any two parallel arrows into ⊤ agree.
+    3. So (λ ; m)ᵗ ≡ λᵗ ; v with v := |c⁻¹| ; v₁. The map φ for q := 1 gives v ≡ mᵗ, and then φ_q gives (q ; m)ᵗ ≡ qᵗ ; mᵗ, since v does not depend on q. ∎
+
+  This is no proof of t ≡ i: it says that families do not see t (Lemma K1), and λᵗ and λ lie over different arrows.
 
 The interval test uses the same kind of grid to show that 0 ↓ J is a family. Here it is used on t directly.
 

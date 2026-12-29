@@ -6,8 +6,8 @@
 |---|---|---|
 | 1 | The value of an entry is given over the entries before it (`Kernel/Places.v`) | **Done** (`eafaecf1f`) |
 | 2 | A term of (con) at (mor) carries the families that its type C goes between | **Done** by you in `71ebb693e`. Reviewed, right |
-| 3 | A type C := w → w′ is no longer allowed at (mor), the component at a cell between families has a composite on its left side, and S ×_X E is a covariant target | You. **Left:** the composite on the left side, with the components at the ends of cells ≡ (new text in Part 3). The other two are done in `71ebb693e` |
-| 4 | (form), (lift) and (mor) take a first signature whose carrier lies over Core(Z) and over ⋆ | You. **Left:** `any_signature`, for (mor). `first_or_last` is done in `b4b36dbc5` |
+| 3 | A type C := w → w′ is no longer allowed at (mor), the component at a cell between families has a composite on its left side, and S ×_X E is a covariant target | The other two are done in `71ebb693e`. **Please hold the composite on the left side and Lemma 3:** a simpler change is being prepared, see the start of Part 3 |
+| 4 | (form), (lift) and (mor) take a first signature whose carrier lies over Core(Z) and over ⋆ | **Done** by you in `b4b36dbc5` and `a398290c8`. Reviewed, right |
 
 The list, `complete-rocq-formalization.md`, already has all four, in Defs 11, 14 and 15.
 
@@ -77,6 +77,8 @@ The case of a map does not change. The Boolean functions in `Checker/Check.v` ge
 
 # Part 3. Cells between families at (mor)
 
+> **Hold, 2026-12-29.** Please do not start on the composite m_σ ; W_v(h), on Lemma 3, or on keeping both parts of the ends in `star_cell_first`. They are needed for one case only: a cell between families in a signature at (mor) whose map ends in a total object W_v that is not covariant. We expect to refuse that entry instead. No first signature has a cell between families, and in a last one W_v is covariant already, so nothing that (form) or (lift) uses is lost. The expected change in Rocq is one premise, that the target of the map is covariant (`cov`), at `ok_star_cell` and `ok_star_cell_first`. `carried` stays as it is. The text will be replaced here when the sheet has changed. The parts on C := w → w′ and on S ×_X E are done and stay.
+
 **C := w → w′ is dropped.** Def 11 now allows w ≡ w′ and cells ≡ over it, beside the types of multimaps. So `natural_cells` goes. `natural_over` stays, for the second part of w ≡ w′, which is a cell between maps W → S. (nat) at w → w′ is derived from (nat) at w ≡ w′ (`notes/rules-typed-at-every-signature.md` §4.6, Lemma 2), so nothing is lost.
 
 **The component of a morphism at a cell r = (m, q) : u → v between families.** You found that the pullback formula fails at a signature that ends with the first part of r (`notes/reviews/f7-first-part-contraction.md`). That is right. The corrected formula has a square of total objects and a cell over the source, here at ⋆⁺:
@@ -113,9 +115,9 @@ In `between_last` this always holds, since a last signature has no carrier over 
 
 # Part 4. A carrier over Core(Z) and over ⋆
 
-*State:* you made the change of `first_or_last` in `b4b36dbc5`, in the form below, and asked for a rule for the initial parts at (mor). It is the second definition below.
+*State:* **done.** You made the change of `first_or_last` in `b4b36dbc5` and that of `any_signature` in `a398290c8`, both in the form below. Reviewed, right. Nothing is left here. The text stays as the reason for the change.
 
-**What is wrong.** By §8 of the sheet and Def 14, the carrier of a first Ψ over Core(Z) may lie over ⋆ too. An example is a universe for each point of Core(Z). Before `b4b36dbc5` the term U(Ψ) was accepted as a value in Rocq, but its total object `gen Ψ 0` had no type. `ok_el` allows a family after `proj _` only if `bz <> None`, and both `first_or_last` and `any_signature` read the signature with `bz = None`. `any_signature` still does. So (mor) is refused at Ψ and its initial parts, and (lift) with it. Nothing false follows. A part of the kernel is missing.
+**What is wrong.** By §8 of the sheet and Def 14, the carrier of a first Ψ over Core(Z) may lie over ⋆ too. An example is a universe for each point of Core(Z). Before the change the term U(Ψ) was accepted as a value in Rocq, but its total object `gen Ψ 0` had no type. `ok_el` allows a family after `proj _` only if `bz <> None`, and both `first_or_last` and `any_signature` read the signature with `bz = None`. So (mor) was refused at Ψ and its initial parts, and (lift) with it. Nothing false followed. A part of the kernel was missing.
 
 **The change.** Both conditions get a second case, for a signature over Core(Z):
 
@@ -133,6 +135,6 @@ Definition any_signature (P : sg) : Prop :=
 - `any_signature` is needed as well. The types in (lift) contain (con) at (mor) over initial parts of Ψ, for every source that is built from El. It does not ask for `sliced`, because an initial part may end between an entry and its cell over Core(Z).
 - In `Checker/Check.v` the clauses `s_signature` and `s_any` of `side_b` change in the same way, with Z read from the second entry by `core_arg`.
 
-**What we ran.** We tried this in a copy of the checker, on a family over an object S, with Z := S. Ψ has the carrier W over Core(S) and ⋆, an entry a : Core(S) → W over the family pulled back along Core(S) → S, and an entry d from the total object of El to W, over the pullback of El to that object. We checked (form), the contraction at (lift) with every component of the lift, and the contraction at (mor), at ⋆⁺ ◁ and at ⋆⁻ ▷. Without a change all of these are refused. With only `first_or_last` changed, (form) passes and (lift) fails at d. With both changed, everything passes, on your version `fd0cb3729`. One component at d takes about 25 minutes. At ⋆⁻ ▷ we have not run (lift) and (mor) at the signature with d. The version before `71ebb693e` failed at one component of the lift, for d, because S ×_X E was not covariant. So that change is needed here too.
+**What we ran.** We tried this in a copy of the checker, on a family over an object S, with Z := S. Ψ has the carrier W over Core(S) and ⋆, an entry a : Core(S) → W over the family pulled back along Core(S) → S, and an entry d from the total object of El to W, over the pullback of El to that object. We checked (form), the contraction at (lift) with every component of the lift, and the contraction at (mor), at ⋆⁺ ◁ and at ⋆⁻ ▷. Without a change all of these are refused. With only `first_or_last` changed, (form) passes and (lift) fails at d. With both changed, everything passes, on your version `fd0cb3729`. One component at d takes about 25 minutes. Your tests in `CoreSliceMorphisms.v` have since run (lift) and (mor) at both signatures on both sides, and all pass. The version before `71ebb693e` failed at one component of the lift, for d, because S ×_X E was not covariant. So that change is needed here too.
 
 **Tests to add.** The two signatures above as accepted ones. As refused ones: a carrier over ⋆ and over an object B that is not a Core(Z), a cell of a over a map other than the identity, and the entry a without its cell over Core(Z) or without its value. `checker/vignettes/99-two-bases.ktt` has them for the native checker.

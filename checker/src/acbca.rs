@@ -2798,7 +2798,7 @@ impl Checker {
                                                                                 let he = match self.st.tmd(km0) { Tm::Coh(h, _) => *h, _ => return Err("km0".into()) };
                                                                                 let mut kf0 = vec![]; { let mut st = vec![km0]; while let Some(t) = st.pop() { let ise = matches!(self.st.tmd(t), Tm::Coh(h, _) if *h == he); if ise { let (a, b) = self.etr_parts(t)?; st.push(b); st.push(a); } else { kf0.push(t) } } }
                                                                                 ();
-                                                                                for (i, f) in kf0.iter().enumerate() { let (_, fx, fy) = self.eq_ends(*f)?; if i + 1 < kf0.len() && fx != fy && !ex2h.iter().any(|e| e.1 == *f) {
+                                                                                for (i, f) in kf0.iter().enumerate() { let (_, fx, fy) = self.eq_ends(*f)?; if std::env::var("KKF_OFF").is_err() && i + 1 < kf0.len() && fx != fy && !ex2h.iter().any(|e| e.1 == *f) {
                                                                                     { let (_, x, y) = self.eq_ends(*f)?; let nlast = kf0.len() - 2; for (k_, e) in [("s", x), ("t", y)] { if i == nlast && k_ == "t" { continue; } if !matches!(self.st.tmd(e), Tm::Var(_)) && !ex2h.iter().any(|q| q.1 == e) && !ltk_ends.contains(&e) { ex2h.push((format!("!kf{}{}", i, k_), e)); } } }
                                                                                     ex2h.push((format!("!kf{}", i), *f)); } }
                                                                                 if std::env::var("KKF_DBG").is_ok() { for (i, f) in kf0.iter().enumerate() { eprintln!("KF{} = {}", i, self.abc_dtree(*f, 3).chars().take(500).collect::<String>()); } }
@@ -4568,8 +4568,9 @@ impl Checker {
             }
         }
         if std::env::var("KARRU_OFF").is_ok() { us.clear(); }
+        if std::env::var("KARRU_FACE").is_ok() { us.retain(|a| matches!(self.st.tmd(a[3]), Tm::MM(..))); if std::env::var("KARRU_DBG").is_ok() { eprintln!("ARRU face {}", us.len()); } }
         let us0 = us.clone();
-        us.retain(|a| us0.iter().filter(|b| b[..3] == a[..3]).count() >= 2);
+        if std::env::var("KARRU_FACE").is_err() { us.retain(|a| us0.iter().filter(|b| b[..3] == a[..3]).count() >= 2); }
         for (j, a2) in us.iter().enumerate() {
             let r = (|| -> R<Vec<(String, TmId)>> {
                 let mut v = vec![];

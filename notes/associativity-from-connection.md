@@ -518,7 +518,16 @@ No rule changes. The equations of (coh) are no extra strength over its other ins
    The rows compose to κM / κN = κ(M / N) ≡ const i.
 4. So U is invertible, and t ≡ i by (eqv). ∎
 
-*What the grid uses.* A square on two parameter intervals is a map out of the string 0 → 1 → 2, and restriction along the composite J → (0 → 1 → 2) preserves composites of arrows between maps. No filler is pasted, no family over J is used, and no statement about Hom_J(1, 1). The interval test uses the same kind of grid to show that 0 ↓ J is a family. Here it is used on t directly.
+*What the grid uses.* A square on two parameter intervals is a map out of the string 0 → 1 → 2, and restriction along the composite J → (0 → 1 → 2) preserves composites of arrows between maps. No filler is pasted, no family over J is used, and no statement about Hom_J(1, 1).
+- *One place needs more.* In row 2 of step 2, κM | κN is the arrow M at t followed by the arrow N at t, in the object of arrows of J, and κ(M | N) is (M ; N) at t. Write pᵗ for κ followed by the map that names p. So the row needs (p ; q)ᵗ ≡ pᵗ ; qᵗ, which is in Lemma K2. The rows with κ on the other side need only that maps preserve composites.
+- *A proof of it that fits the vignettes.* Let E be the family with ends ⊤ and Z and transport z, and λ its lift at ∗, for q : s → z and m : z → z₁ in Z. The arrows λᵗ and (λ ; m)ᵗ lie over t. By Lemma N the lift of t at ∗ ends at z, and λᵗ is that lift, up to a cell ≡. So (λ ; m)ᵗ ≡ λᵗ ; v with v in Z. The map φ for q := 1 gives v ≡ mᵗ, and then φ_q gives (q ; m)ᵗ ≡ qᵗ ; mᵗ. ∎
+
+The interval test uses the same kind of grid to show that 0 ↓ J is a family. Here it is used on t directly.
+
+*What comes next in the checker.* 2026-12-29.
+- The pullback u\*F of a family F over X along u : A → X, as a family over A with all its eight parts (`fibrations-from-cells.md` Proposition 2). The maps φ_q start from the pullback of E to the free arrow, not from E itself, since a map out of the base X would need a family over its target. The factorisation of vignette 95 is there for E → X. For the proof of (q ; m)ᵗ ≡ qᵗ ; mᵗ it is needed in the pullback. The two parts of an arrow there are compared over X, and this uses the last component r of the comparison χ, which vignette 95 does not compute.
+- The two interval equations need the same factorisation, over the collapsed square, for an arrow with the parameter J.
+- Then the grids of Lemma Z, as maps out of the string 0 → 1 → 2.
 
 *What the whole proof uses of (coh).* I listed the coherences of vignettes 94 to 96 and 104 to 109 by a script, 162 of them. In each, after the entries of type ≡ are contracted, there are at most two arrows between maps in a string, and all arrows are in one factor. `LamC` does not occur. So no instance is associativity or an interchange. The type of χ in the checker uses that whiskering preserves a composite, as said above.
 

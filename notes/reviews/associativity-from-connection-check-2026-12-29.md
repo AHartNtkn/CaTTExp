@@ -312,3 +312,43 @@ I read the texts named at the end of §4b, and each text that they cite, one lev
 - **It cannot be cheaper than associativity.** By §§1–3 of the researchers' answer, naturality of families in their data, which is what the clause gives, already implies associativity. So any derivation of the clause in K₀ would itself be a proof of associativity.
 
 **What this says for S162.** Proposition Z shows that the equation half of (coh) can be traded for the stipulation "the lifts of a family are no data" as a rule. It does not show that half to be redundant in K₀ as intended, which is the sheet minus those equations with every "property" still derived. *Repair to §4f:* replace "with no equation of (coh) except units" and "No new rule is used" by this. Then add to the ledger that the description of ⋆ depends on (coh)'s equations through `fibrations-by-lifts.md` §2. *Judgement, per standard 14:* the trade is not a simplification. It replaces a CaTT-style equation by the Yoneda lemma for cocartesian arrows, stated as a convention about what a cell between families is. If that convention were ever made primitive, it would have to be listed as an assumption, with this dependence noted.
+
+## Update 15: the rectangle and chain notes, which-rule-carries-associativity, and §4g
+
+*2026-12-29. Reads, in this order: `conjectures/outbox/associativity-from-units-rectangle.md` §2 (the step that j₁ preserves cocartesian arrows) and the rest of it; `…-chain-comparison.md` §§1–4; `…-interval-test.md` §§2–3; `which-rule-carries-associativity.md` §3; `associativity-from-connection.md` §4g.*
+
+### Rectangle §2: j₁ preserves cocartesian arrows. Holds.
+
+Conventions are those of the interval test: in C = o↓X the arrow r runs vertically, and the family direction is horizontal. L(r, y) = H(r) / M(y).
+- *j₁ is a map over J.* On an arrow Σ of R₁ = Ar(J) → J, by target, with top edge τ, j₁(Σ) = a(τ) / f₁(Σ). This is vertical composition in the residual with the horizontal coordinate as a parameter. The bottom of a(τ) is f₁τ, which is the top of f₁Σ, and the bottom of j₁(Σ) is f₁ of the bottom of Σ. So it is a map R₁ → C₁ over J.
+- *The specified lift of R₁ over b at g* has top 1_s. Since maps into J are detected at vertices (§1), it is H(g) / M(b), with M(b) := M followed by b. Its image is a(1_s) / (H(f₁g) / M(f₁b)), and a(1_s) is the identity of a_s in C₁, that is H(a_s).
+- *Comparison with the specified lift of C₁ at a_s ; f₁g over f₁b,* which is H(a_s ; f₁g) / M(f₁b) by base change of the grid formula. H(a_s) / H(f₁g) ≡ H(a_s ; f₁g) holds on the nose up to the subdivision, since H(r) = r ∘ pr and the projection commutes with the subdivision in the vertical slot. What is left is vertical associativity of three squares, that is, associativity with the horizontal coordinate as a parameter, from §§1–4 of the follow-up answer. That path is relative to the ends, so its restrictions to the top edge (constant o) and the bottom edge (f₁b) are constant. So it lies in the pullback that defines C₁. This is what the note's paragraph on the top and bottom says.
+- *Any other cocartesian lift* differs from the specified one by a vertical equivalence (interval test §2, now with associativity). So preserving the specified lifts suffices. j₁ k ≃ a holds by the vertical right unit, since k(τ) = V(τ). The square (k, h; j₀, j₁) commutes, since h j₀ = a. j₀ and j₁ preserve cocartesian arrows, as N-3 for A = J requires, so naturality applies, and R_v is thin. **The new direction rests on this step, and the step holds,** conditional on the premise of §1 (K_I(0, 1) terminal).
+
+*Rest of the rectangle note.* §1: the contraction of an endpoint component G is right. The inclusion of a component is null-homotopic, so G is contractible. The retraction of I × I onto J and the discreteness of maps into J follow. §§3–4 were read at the level of the steps, and the reduction of the words to *, I, J is right. I did not redo every unit path.
+
+### Chain comparison §§1–4. Holds at the level of the steps.
+
+- §1: the fibrewise argument over every S-point t of K_I(0, 1) is right. Naturality preserves the chosen lift over t, and not only over i. Then (1) = (2) ∘ s_*, with s_* split mono, and (1) also has a section, so it is an equivalence.
+- §2: (4) is checked by the two collapses on the generic chain, with L(1, b) = M(b) and L(y, 1) = H(y), since M(1) factors through ⊤. (5) uses only the grid interchange, which is strict, since both orders precompose by the tensor of the subdivisions, and H(r) | H(r) = H(r) on the nose.
+- §3 and §4: right. §4's endomorphism of T is a fair reformulation, and its last paragraph is honest.
+
+### Interval test §§2–3. Holds.
+
+In §3, a retract of I over I is equivalent to I, since every map I → I over I is the identity.
+
+### `which-rule-carries-associativity.md` §3. Holds, with one citation to fix (W-1).
+
+- *Step 1, no cells over ⋆:* right. `fibrations-by-lifts.md` §2 works with one (E, p): T E, the last structures L and R, the map P, and (eqv), with (coh) for associativity and interchange inside a hom.
+- **W-1.** Its step 3 cites "Invertible cells v are the cells of type ≡ (`descent-finite-colimits.md`, Lemma E)". That Lemma E says something else: an equivalence over the base is a map of fibrations. Its proof uses "a map has at most one fibration structure", which is the claim being proved. The fact that is needed is the sheet's (eqv) with |·| and (path). *Repair:* cite that instead. Then nothing over ⋆ is used and there is no circle.
+- *Steps 2–4: right.* At (mor) the component El_σ ≡ h_X ; El_τ is an ≡ between families over σ_X, so step 2 extends it uniquely. Entries of type → between families ask nothing about lifts. The judgement in §7 is consistent with Update 14.
+
+### §4g. K1 and K2 hold. Two claims under "What this says" go too far (Q-1, Q-2).
+
+- *Lemma K1: holds.* (t, 1_e) is cocartesian in I × E₀ by units. (1, h) is a map of data over ⊤. The induced map preserves the chosen lifts, and so all cocartesian arrows, by the vertical-equivalence argument with associativity. Transport along t is h, since lifts are unique up to a vertical equivalence.
+- *Lemma K2: holds.* (p ; q)ᵗ ≡ pᵗ ; qᵗ by chain comparison (1) on J: both have the components (t, t) up to units. For the 2-cells, with σ the square (top and left constant, bottom and right p, filler 1): σ ∘ (t ⊗ 1) read by (arrow) in its last variable gives p → pᵗ with S on the left, and σ ∘ (1 ⊗ t) gives pᵗ → p with S between the two factors I. At t = i both are the filler, 1. The remark about the gaps is right.
+- **Q-1 ("by Proposition T, K is not truncated at any n if it is not ⊤").** It goes like this: K `trunc n` ⇒ I `trunc (n+1)` ⇒ (P) in I with parameters ⇒ K ≡ ⊤ (chain comparison §4, which needs B only in I with left parameters). The middle step also needs the other homs and the points of I to be truncated. Hom_I(1, 1) ≡ ⊤ and Hom_I(1, 0) empty come from the endpoint family of the partial answer §1. Hom_I(0, 0) ≡ ⊤ needs the mirror argument, {0} → I as a cartesian family, which K₀ has through ⋆⁻. The components of points are then contractible, since their loops are invertible elements of Hom(e, e). *Repair:* say this in one sentence.
+- **Q-2 ("K is contractible in the directed sense at every level").** K2 gives cells i → t and t → i, which is level 1 only. Going one level up needs the step-3 construction of §4e, and that uses (P) in the iterated homs, which is the point at issue (M-2). *Repair:* keep "cells from i to every point and back", and drop "at every level", or state it as the dichotomy of M-2.
+- *The attempted model:* no claim is made, and the obstruction is stated correctly.
+
+**Open items.** W-1, Q-1 and Q-2 belong to the author of the two notes. The premise K_I(0, 1) ≡ ⊤, that is (thin), stays open under S162.

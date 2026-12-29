@@ -4,14 +4,17 @@
 
 ## 0. Outcome
 
-**The question is open.** Write K₀ for the sheet with (coh) only for the operation case, identities and unit laws. Neither a derivation of all t ≡ u in K₀ nor a separating model is known. For associativity of arrows (cells composed inside a hom) there are two reductions:
+**Yes, by a proof by hand.** Write K₀ for the sheet with (coh) only for the operation case, identities and unit laws. **K₀ proves every instance t ≡ u of (coh)** (§4h; each step is read, nothing is machine-checked). One condition is left: the last step, Theorem E, cites older notes that were audited to one level of their citations (§4b). The end of §4h names a second route for this step that does without them; that these texts suffice is unread.
 
-1. **Theorem A.** In K₀, associativity follows from one closed statement: *min : (I, I ▸ I) has mix(I | I)*, so that min is a map I × I → I. The proof is a square in I × I, where composition is by components and unit laws are enough.
-2. **Theorem B.** In K₀, associativity follows from (effective) at → for A = ⊤, E₀ = ⊤. This was a rule until 2026-12-28 and is now derived.
+The proof in one line each:
+1. Associativity of arrows, from (lift) into ⋆ and (nat) (Proposition V, or §4f with the clause on lifts).
+2. The walking arrow I has one arrow 0 → 1 (Proposition W). This is the researchers' argument with Lemma N in place of naturality of families.
+3. Hence the pasting law (P), by the rectangle argument, and then (P⁺) (Theorem F).
+4. Hence all equations, in every context (Theorem E).
 
-3. **From (P) alone.** In K₀ with one pasting law (P), about a triangle followed by a 2-cell, associativity of arrows follows, with neither input (§§4, 4a; read, holds).
+The clause of the sheet that lifts are no data is a theorem on the way (Proposition W, 5). So nothing is traded for the equations.
 
-This does not close the question. The proofs of the inputs in 1 and 2 use associativity (§4), and (P) is not known in K₀. What is left is to prove (P) in K₀, or to find a model of K₀ where it fails.
+*What the other sections are.* §§2 to 4g are the way there, and they speak of (P) and (thin) as open. Theorems A to F and the Propositions in them are used or stand by themselves. **For the sheet:** `which-rule-carries-associativity.md`.
 
 ## 1. Reading of `cayley-and-contraction.md`
 
@@ -376,13 +379,13 @@ This replaces naturality with A = ⊤ wherever the researchers use it for a map 
 4. *Strings.* For W = I ∨ Z the chain comparison §1 gives Hom_W(o, x) ≡ Hom_I(0, 1) × Hom_Z(z, x). It needs R with R ∘ j ≡ 1, which is ζ ≡ 1, and that R sends the lift of t at the first point to an identity, which is Lemma N. (The same map gives Hom_I(0, 0) ≡ ⊤ for step 2.) With (thin) and induction, Hom(0, n) ≡ ⊤ in the string of n arrows. So its cells ≡, and those between them, are all ≡ when parallel. Any string in X is a map out of this object.
 5. *Fib(X) is a property.* In step 1 of `fibrations-by-lifts.md` §2 contract o and c by (con) at (≡). What is left to compare are cells ≡ between composites of the string ℓ, v, w and its image under p. The morphism (E, 1_E) → (X, p) contracts p: the target of the cells compared is over X, so the type is covariant and (nat) applies. Then the image is taken in the string itself, and step 4 applies. *(W-2)* Step 1 there is needed only at W := T E and t := 1, where step 2 uses it. At a general t it would also need coherences that move t past ℓ and p, and those are not over a string. At t := 1 they are units. The other steps are as they are there. ∎
 
-**What it gives.** With 5 the clause (no-lift-data) is a theorem of K₀′ (`which-rule-carries-associativity.md` §3, which used nothing else of (coh)). So K₀′ has naturality of families over every A, as the sheet has it, and the resolution applies in full. **Then the equation half of (coh) follows from the other rules, and nothing is traded for it.** Condition: a reading of the repair of X-1 in the transfer (C-1), which is in *The order of the steps* below. Lemma N and Proposition W are read.
+**What it gives.** With 5 the clause (no-lift-data) is a theorem of K₀′ (`which-rule-carries-associativity.md` §3, which used nothing else of (coh)). So K₀′ has naturality of families over every A, as the sheet has it, and the resolution applies in full. **Then the equation half of (coh) follows from the other rules, and nothing is traded for it.** The transfer (C-1) is in *The order of the steps* below. All of it is read.
 
 *Two checks for the transfer.* (a) The residual with Map(T, [A, X]) = Map(A ⊗ T, X) is A\X = ∀(X′; (A, X′ ▸ X)) on the sheet. Its arrows with parameter T are the cells (A, T, I ▸ X), so the parameter stands on the left and time last, as families at ◁ ask. (b) The Gray boundaries of the generators of Dᵐ ⊗ Dⁿ in the coherence note §4 (V-3): induct on n. A ⊗ Dⁿ is a quotient of (A ⊗ I) ⊗ Dⁿ⁻¹, since ⊗ preserves colimits. The generators of A ⊗ I have the right boundaries by (arrow), so those of (A ⊗ I) ⊗ Dⁿ⁻¹ do by induction, and the quotient map preserves the strict structure and sends x ⊗ i ⊗ y to x ⊗ Σy.
 
 ### The order of the steps: no circle, and what C-1 comes to
 
-*2026-12-29. Read (review, Update 24): no circle through (P⁺), but the proof of (universal) at ≡ first cited here has a gap in K₀′ (X-1). The repair is below, unread: another proof of (universal) at ≡, and no descent at → before (P).* The table in §4g says that the kernel's proof of descent uses (P⁺). Proposition W uses axioms 6 and 7 and comes before (P). So it has to be checked that (P⁺) is not used too early. "Before (thin)" means steps 1 to 3 of Proposition W.
+*2026-12-29. Read (review, Update 24): no circle through (P⁺), but the proof of (universal) at ≡ first cited here has a gap in K₀′ (X-1). The repair is below, read, holds (Update 25): another proof of (universal) at ≡, and no descent at → before (P).* The table in §4g says that the kernel's proof of descent uses (P⁺). Proposition W uses axioms 6 and 7 and comes before (P). So it has to be checked that (P⁺) is not used too early. "Before (thin)" means steps 1 to 3 of Proposition W.
 
 **1. What is used before (thin).**
 
@@ -414,20 +417,33 @@ So (universal) at ≡ is available before (thin), over every base. (effective) a
 
 **4. From (P) to all equations.** Theorem F gives (P⁺), and Theorem E gives the equation half of (coh). Both are read. So **the suspension and coherence notes are not needed**, and C-1 comes down to 1 to 3 above, with the repair of X-1. The condition of Theorem E stays: the audit in §4b holds up to deeper citations. The second proof in §4g does without most of those texts.
 
-**Outcome.** If this subsection holds, then K₀′ proves the equation half of (coh), and K₀ does too. (For K₀ alone use §4f in place of Proposition V.)
+**Outcome.** K₀′ proves the equation half of (coh), and K₀ does too. (For K₀ alone use §4f in place of Proposition V.)
+
+### The last step without the audit of (H)
+
+*2026-12-29, unread.* Theorem E uses the homs of pasting diagrams (H), (DESC-maps) and Yoneda, and the audit of their proofs goes one level down. The researchers' suspension and coherence notes prove the same from (thin), and both are read (review, Updates 16 and 22). What they use of the kernel is in *The order of the steps* already:
+- families over a quotient of A ⊗ I, from (lift) into ⋆, their uniqueness and naturality, and pullback of families;
+- (universal) at ≡, for the subdivided cylinders and for wedges;
+- the two grids and the retract argument, with associativity;
+- full images, at a finite set of vertices only. The copower of ⊤ by a component of the points is replaced as in point 3 there: a cube is generated by its vertices and cells of positive dimension, so it is the full image of its vertices, and these have no endomorphisms but 1;
+- transport along a composite is the composite of transports, where the r component is over a string of two arrows.
+
+The strict structure on cells is made outside the kernel, by induction on the dimension, as in Theorem E. So by this route **the condition on the audit of §4b falls away**. The list is mine and has to be read against the two notes.
 
 ## 5. What this says about the sheet
 
-Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With that it loses every equation (§§4b to 4d, conditional on the audit in §4b).
+No rule changes. The equations of (coh) are no extra strength over its other instances. The text of (coh) should stay for its uniformity, and the sentence on lifts in §6 of the sheet is an abbreviation justified by a theorem (`which-rule-carries-associativity.md`).
 
 ## 6. Items
 
 | Item | Owner |
 |---|---|
-| (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
-| Whether the free object of (P) is `trunc n` for some n in K₀ (§4e) | the same thread as (P) |
+| (P) of §4a in K₀, or a separating model | done: (P) is proved, §4h |
+| Whether the free object of (P) is `trunc n` for some n in K₀ (§4e) | no longer needed, since (P) is proved |
 | (thin) of §4g | proved given naturality (§4h), read twice |
-| The transfer to K₀ (C-1) | written, §4h *The order of the steps*. The suspension and coherence notes are not needed. Read, one gap (X-1), repaired there; a reading of the repair is requested from "Check kernel derivations and decidability" |
+| The transfer to K₀ (C-1) | written, §4h *The order of the steps*. The suspension and coherence notes are not needed. read; its one gap (X-1) is repaired, and the repair is read, holds (review, Update 25) |
+| *The last step without the audit of (H)*, §4h | unread; requested from "Check kernel derivations and decidability" |
+| A machine check, beginning with Proposition V | "Derive the coherence rule's equations" (S162), not started |
 | Proposition V | read, V-1 applied |
 | A reading of Lemma N and Proposition W (§4h) | done, holds; W-1 and W-2 applied |
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |

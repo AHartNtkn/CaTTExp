@@ -2443,6 +2443,7 @@ impl Elab {
                         }
                     }
                 }
+                self.solve_from_types(&es, &mut sig);
                 let sig: Vec<TmId> = sig
                     .into_iter()
                     .enumerate()
@@ -3062,6 +3063,7 @@ impl Elab {
                 if want.is_some() { " and the expected type" } else { "" }
             )));
         }
+        self.solve_from_types(&es, &mut sig);
         let sig: Vec<TmId> = sig
             .into_iter()
             .enumerate()
@@ -3386,8 +3388,24 @@ impl Elab {
         }
     }
 
-    /// match_lvl at a term: a level is solved, a coherence is matched
-    /// argument by argument, anything else is left
+    /// An argument that no explicit one displays may still occur in the type
+    /// of one that is solved, as X does for a plug (A, B |> X)
+    fn solve_from_types(&mut self, es: &[Entry], sig: &mut Vec<Option<TmId>>) {
+        for i in (0..es.len()).rev() {
+            if sig.iter().all(|x| x.is_some()) {
+                return;
+            }
+            let Some(t) = sig[i] else { continue };
+            let Ok(ta) = self.ck.infer(t) else { continue };
+            let mut trial = sig.clone();
+            if self.match_lvl(es[i].ty, ta, &mut trial).is_ok() {
+                *sig = trial;
+            }
+        }
+    }
+
+    /// match_lvl at a term: a level is solved, a coherence or a composite of
+    /// multimaps is matched argument by argument, anything else is left
     fn match_lvl_tm(&mut self, pp: TmId, x: TmId, sig: &mut Vec<Option<TmId>>) -> R<()> {
         match (self.ck.st.tmd(pp).clone(), self.ck.st.tmd(x).clone()) {
             (Tm::Lvl(i), _) => match sig[i as usize] {
@@ -3399,6 +3417,13 @@ impl Elab {
                 Some(y) => Err(format!("argument mismatch: {} and {} must be the same", self.ck.pp(y), self.ck.pp(x))),
             },
             (Tm::Coh(h1, a1), Tm::Coh(h2, a2)) if h1 == h2 => {
+                for (p2, x2) in a1.into_iter().zip(a2) {
+                    self.match_lvl_tm(p2, x2, sig)?;
+                }
+                Ok(())
+            }
+            // a composite of multimaps, whose places correspond
+            (Tm::MM(k1, a1), Tm::MM(k2, a2)) if k1 == k2 && a1.len() == a2.len() => {
                 for (p2, x2) in a1.into_iter().zip(a2) {
                     self.match_lvl_tm(p2, x2, sig)?;
                 }
@@ -3490,6 +3515,13 @@ impl Elab {
             }
             (Tm::Des(k1, x), Tm::Des(k2, y)) if k1 == k2 => self.match_tm(*x, *y, metas, sol),
             (Tm::Opq(o1, s1), Tm::Opq(o2, s2)) if o1 == o2 => {
+                for (x, y) in s1.iter().zip(s2.iter()) {
+                    self.match_tm(*x, *y, metas, sol)?;
+                }
+                Ok(())
+            }
+            // a list or a composite of multimaps, whose places correspond
+            (Tm::MM(k1, s1), Tm::MM(k2, s2)) if k1 == k2 && s1.len() == s2.len() => {
                 for (x, y) in s1.iter().zip(s2.iter()) {
                     self.match_tm(*x, *y, metas, sol)?;
                 }
@@ -4306,6 +4338,9 @@ impl Elab {
                     self.ck.check_ty(exp)?;
                     let t = self.expr_want(body, Some(exp))?;
                     self.pending_reject = Some((vs.clone(), exp, t));
+                    if exp == self.ck.st.star {
+                        self.ck.not_list(t)?;
+                    }
                     let tt = self.ck.infer(t)?;
                     let (t, tt) = self.close_gap(t, tt, exp)?;
                     if exp != tt {

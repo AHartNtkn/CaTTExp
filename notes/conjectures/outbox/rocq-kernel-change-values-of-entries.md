@@ -44,7 +44,7 @@ Each of these constructors of `entry_ok` gets one more premise. All other premis
 | `ok_over_cell` | `Forall (over_ctx (from_declaration es)) (w :: c :: i)` |
 | `ok_over_cell_first` | `over_ctx (from_declaration es) w` |
 
-The new premise comes right after `m <> LastOnly`, and first in the two constructors that end in `_first`.
+The new premise comes last in `ok_over`, right after `m <> LastOnly` in `ok_over_value` and `ok_over_cell`, and first in the two constructors that end in `_first`.
 
 `right_base` has the same error. In a last signature over Core(Z) an entry r : u → v into a source over Core(Z) is followed by an entry r ▹ q′ ≡ w, where w is built from a cell w′, and w′ could be r ▹ q′ itself. In the case of a cell `right_base` becomes
 

@@ -89,7 +89,7 @@ Proof.
   now rewrite nth_error_repeat by lia.
 Qed.
 
-Local Lemma edges_names Xs : flat_map tree_vars (map Edge Xs) = Xs.
+Lemma edges_names Xs : flat_map tree_vars (map Edge Xs) = Xs.
 Proof. induction Xs; cbn [map tree_vars flat_map app]; congruence. Qed.
 
 Lemma reflexivity_directed_ladder H Γ :

@@ -149,8 +149,10 @@ Facts/ArrowTensorTemplatePasting.v
 Facts/CompositeTemplate.v
 Facts/CompositeTyping.v
 Facts/CompositeBoundarySyntax.v
-Facts/CompositeBoundaryTyping.v
 Facts/CompositeTemplateChains.v
+Facts/CompositeTemplateSC.v
+Facts/CompositeTemplateCoherence.v
+Facts/CompositeBoundaryTyping.v
 Facts/ArrowTensorMapTyping.v
 Facts/ArrowTensorTemplateTyping.v
 Facts/ArrowMoveZero.v

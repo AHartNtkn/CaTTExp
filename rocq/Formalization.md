@@ -187,7 +187,9 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 `Facts/CompositeBoundarySyntax.v` · `composite_fuel_stable` proves that sufficient recursion depths give the same composite. `Facts/CompositeBoundaryTyping.v` · `composite_fuel_typed_from_coherence` proves formation and typing for either order of directed composition over a multimap, conditional on `composite_templates_coherent`.
 
-`Facts/CompositeTemplateChains.v` · `composite_template_exactly_one` proves uniqueness for the indicated source and target chains. Composition at the highest face uses the two top generators. Composition at a lower face uses only the higher generator. To discharge the coherence premise it remains to evaluate the actual faces and verify the other conditions of coherence.
+`Facts/CompositeTemplateChains.v` · `composite_template_exactly_one` proves uniqueness for the indicated source and target chains. Composition at the highest face uses the two top generators. Composition at a lower face uses only the higher generator.
+
+`Facts/CompositeTemplateSC.v` · `composite_template_the_cell` evaluates the actual boundary faces. `Facts/CompositeTemplateCoherence.v` · `composite_template_coherent` proves coherence of the generic result. Thus `Facts/CompositeBoundaryTyping.v` · `composite_fuel_typed` forms the result and types the composite for both orders, given matching endpoints and sufficient recursion depth. The required endpoint agreement can fail for the [dimension-two arrow join](../notes/reviews/arrow-dimension-two-join.md).
 
 `Facts/ArrowRuleZero.v` · `arrow_map_comparison_formation` forms the last comparison from typed terms for the three preceding declarations. `arrow_map_rule_formation` proves formation at all four indices of (arrow) when the input is a map. Index 3 in positive dimensions remains open.
 

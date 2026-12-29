@@ -75,6 +75,35 @@ Proof.
   now rewrite flat_map_app, <- app_assoc.
 Qed.
 
+Lemma reflexivity_generic_size H :
+  shape_size (generic 0 H) = shape_size H.
+Proof.
+  destruct H as [base g fs]. induction fs as [|[[k t] u] fs IH] using rev_ind.
+  - destruct base as [[Xs Z]|]; [|reflexivity].
+    change (shape_size (Hom (Some (vs 0 (length Xs), var (length Xs))) g []) =
+      shape_size (Hom (Some (Xs,Z)) g [])).
+    unfold shape_size, dim, vs. cbn [base_of faces length].
+    now rewrite length_map, length_seq.
+  - change (Hom base g (fs ++ [(k,t,u)])) with (with_face (Hom base g fs) k t u).
+    now rewrite reflexivity_generic_add_face, !reflexivity_generic_size_add_face, IH.
+Qed.
+
+Lemma reflexivity_generic_args H :
+  shape_args (generic 0 H) = vs 0 (shape_size H).
+Proof.
+  destruct H as [base g fs]. induction fs as [|[[k t] u] fs IH] using rev_ind.
+  - destruct base as [[Xs Z]|]; [|reflexivity].
+    change ((vs 0 (length Xs) ++ [var (length Xs)]) ++ [] = vs 0 (S (length Xs)+0)).
+    unfold vs. rewrite Nat.add_0_r, app_nil_r.
+    now rewrite seq_S, map_app, Nat.add_0_l.
+  - change (Hom base g (fs ++ [(k,t,u)])) with (with_face (Hom base g fs) k t u).
+    rewrite reflexivity_generic_add_face, reflexivity_shape_args_add_face, IH, reflexivity_generic_size_add_face.
+    unfold vs. replace (shape_size (Hom base g fs) + 2) with (S (S (shape_size (Hom base g fs)))) by lia.
+    rewrite !seq_S, !map_app. cbn [map].
+    replace (0 + shape_size (Hom base g fs) + 1) with (S (shape_size (Hom base g fs))) by lia.
+    simpl Nat.add. now rewrite <- app_assoc.
+Qed.
+
 Lemma reflexivity_lower_ambient n k A :
   scoped_ty n A -> lower_ty (n+k) A = wk_ty k (lower_ty n A).
 Proof.

@@ -1,6 +1,6 @@
 (* Formation of the boundary of a composite from its recursively typed faces. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompositeBoundarySyntax CompositeScope CompositeTemplate CompositeTyping
+From CaTTExp.Facts Require Import CompositeBoundarySyntax CompositeScope CompositeTemplate CompositeTemplateChains CompositeTemplateCoherence CompositeTyping
   CompositionSubstitution ConeSubstitution ContractionReflexivityTyping GenericTemplateInstantiation ReflexivityTemplate
   NamedTermSubstitution RenamingSyntax SubstitutionJudgment.
 Import ListNotations.
@@ -263,4 +263,21 @@ Proof.
       * apply substitution_iff. split.
         -- exact (composite_template_context_formed Σ Γ after m H inside formed).
         -- exact (composite_template_arguments_typed Σ Γ after m H t v f inside formed t_typed v_typed f_typed).
+Qed.
+
+Theorem composite_fuel_typed Σ fuel Γ after m H t v f :
+  dim H < fuel -> m < dim H -> all_to (ty_of H) ->
+  gap_of H <= length (inputs H) ->
+  derivable Σ (j_ty Γ (ty_of H)) ->
+  derivable Σ (j_tm Γ t (ty_of H)) ->
+  derivable Σ (j_tm Γ v (ty_of (upto m H))) ->
+  derivable Σ (j_tm Γ f (ty_of (composite_matched_partner after m H v))) ->
+  let out := cmp_ fuel after m (Cel H t) (Cel (composite_matched_partner after m H v) f) in
+  derivable Σ (j_ty Γ (ty_of (hom_of out))) /\ derivable Σ (j_tm Γ (term out) (ty_of (hom_of out))).
+Proof.
+  intros enough cut directed arity formed main endpoint partner.
+  assert (based : base_of H <> None).
+  { destruct (composite_directed_base H directed) as (Xs & Z & ->). discriminate. }
+  exact (composite_fuel_typed_from_coherence composite_template_coherent Σ fuel Γ after m H t v f
+    enough cut based directed arity formed main endpoint partner).
 Qed.

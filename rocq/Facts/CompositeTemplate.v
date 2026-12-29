@@ -375,14 +375,6 @@ Proof.
   - apply Nat.eqb_neq in same. apply IH; lia.
 Qed.
 
-Local Lemma composite_old_globe_globular D g p A G :
-  reflexivity_globe D g p A G -> globular D g A G.
-Proof.
-  induction 1 as [A top|A x y child source target shape typed].
-  - constructor; [exact top|constructor].
-  - constructor; [exact source|]. constructor; [exact typed|exact target|constructor].
-Qed.
-
 Local Lemma composite_cut_through_globe D g p A G :
   reflexivity_globe D g p A G ->
   forall m, m < levels A -> composite_cut m (D p) = composite_cut m A.
@@ -416,7 +408,7 @@ Proof.
     + rewrite (composite_cut_through_globe _ _ _ _ _ shape m) in cut by (cbn [levels]; lia).
       cbn [composite_cut] in cut. rewrite at_cut, Nat.eqb_refl in cut.
       injection cut as <- <- <-.
-      pose proof (composite_old_globe_globular _ _ _ _ _ shape) as child_typed.
+      pose proof (reflexivity_globe_is_globular _ _ _ _ _ shape) as child_typed.
       destruct after.
       * exists (Glob x [(child, y); (Glob 0 [], 1)]). split.
         -- constructor; [exact source|].
@@ -442,10 +434,6 @@ Proof.
         -- apply perm_skip, Permutation_app_tail. exact names.
         -- cbn [app]. apply permute_two_fresh.
 Qed.
-
-Local Lemma composite_edges_names Xs :
-  flat_map tree_vars (map Edge Xs) = Xs.
-Proof. induction Xs; cbn [map tree_vars flat_map app]; congruence. Qed.
 
 Lemma composite_template_pasting after m H :
   all_to (ty_of H) -> gap_of H <= length (inputs H) -> m < dim H ->
@@ -478,7 +466,7 @@ Proof.
     + now rewrite length_map.
     + now rewrite map_map.
     + apply Forall_map. eapply Forall_impl; [|exact ins]. intros x found. now constructor.
-  - cbn [tree_vars]. rewrite composite_edges_names.
+  - cbn [tree_vars]. rewrite edges_names.
     rewrite <- context. change (Permutation (Y :: globe_vars G' ++ Xs)
       (0 :: 1 :: seq 2 (length (reflexivity_context H)))).
     eapply Permutation_trans.

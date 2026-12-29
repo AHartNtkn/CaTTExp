@@ -351,6 +351,29 @@ Proof.
     now rewrite map_map.
 Qed.
 
+Local Lemma graft_map_edges Xs c :
+  graft (GN c (map GE Xs)) (map GE Xs) = (GN c (map GE Xs), []).
+Proof.
+  change ((let '(Gs,Ks) := graft_children (map GE Xs) (map GE Xs) in (GN c Gs, Ks)) =
+    (GN c (map GE Xs), [])).
+  pose proof (graft_edges (map GE Xs) Xs [] ltac:(now rewrite length_map)) as grafted.
+  rewrite app_nil_r in grafted. now rewrite grafted.
+Qed.
+
+Lemma image_map_edges v rho Xs c :
+  (forall x, In x Xs -> v x = [GE (rho x)]) ->
+  v c = [GN (rho c) (map GE (map rho Xs))] ->
+  image v (GN c (map GE Xs)) = [GN (rho c) (map GE (map rho Xs))].
+Proof.
+  intros edges vertex. cbn [image]. fold image_args. rewrite vertex.
+  assert (args : image_args v (map GE Xs) = [map GE (map rho Xs)]).
+  { pose proof (image_args_edges v rho Xs [] edges) as gather.
+    rewrite app_nil_r in gather. rewrite gather. cbn [image_args map fold_right]. now rewrite app_nil_r. }
+  change (flat_map (fun H => map (fun Ks => fst (graft H Ks)) (image_args v (map GE Xs)))
+    [GN (rho c) (map GE (map rho Xs))] = [GN (rho c) (map GE (map rho Xs))]).
+  rewrite args. cbn [flat_map map app]. now rewrite graft_map_edges.
+Qed.
+
 Lemma nullary_whisk_value_image v ρ p left X right c :
   (forall x, In x (left ++ right) -> v x = [GE (ρ x)]) ->
   v p = [GN (ρ p) []] ->

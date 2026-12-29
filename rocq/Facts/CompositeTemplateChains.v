@@ -304,11 +304,26 @@ Proof.
     intuition lia.
 Qed.
 
+Lemma composite_lookup_declarations_ext after m H (D : look) :
+  all_to (ty_of H) -> m < dim H ->
+  (forall c, D c = tyat (composite_template_context after m H) c) ->
+  (forall c, c < composite_output H ->
+    base_of (view (D c)) = Some (map var (composite_inputs H), var (composite_output H)) /\
+    all_to (D c) /\
+    (0 < levels (D c) -> gap_of (view (D c)) = gap_of H) /\
+    (levels (D c) = dim H <-> c = 2 \/ (c = 0 /\ dim H = S m))) /\
+  (forall c, composite_output H <= c -> D c = star).
+Proof.
+  intros directed cut lookup.
+  destruct (composite_lookup_declarations after m H directed cut) as [vertices objects].
+  split; intros c bound; rewrite lookup; [now apply vertices|now apply objects].
+Qed.
+
 Section Template.
 Context (after : bool) (m : nat) (H : hom).
 Context (directed : all_to (ty_of H)) (cut : m < dim H).
 
-Let D := tyat (composite_template_context after m H).
+Context (D : look) (lookup : forall c, D c = tyat (composite_template_context after m H) c).
 Let names := composite_names after m H.
 Let Xs := composite_inputs H.
 Let Y := composite_output H.
@@ -316,7 +331,7 @@ Let g := gap_of H.
 Let node := composite_node H.
 
 Local Lemma composite_objects : forall c, Y <= c -> D c = star.
-Proof. exact (Logic.proj2 (composite_lookup_declarations after m H directed cut)). Qed.
+Proof. exact (Logic.proj2 (composite_lookup_declarations_ext after m H D directed cut lookup)). Qed.
 
 Local Lemma composite_inputs_declared : Forall (fun X => In X names /\ D X = star) Xs.
 Proof.
@@ -341,7 +356,7 @@ Local Lemma composite_vertex_base c ins out :
   base_of (view (D c)) = Some (map var ins, var out) -> ins = Xs /\ out = Y.
 Proof.
   intro based. destruct (Nat.lt_ge_cases c Y) as [vertex | object].
-  - destruct ((Logic.proj1 (composite_lookup_declarations after m H directed cut)) c vertex)
+  - destruct ((Logic.proj1 (composite_lookup_declarations_ext after m H D directed cut lookup)) c vertex)
       as (base & _). change (base_of (view (D c)) = Some (map var Xs, var Y)) in base.
     rewrite base in based. injection based as same <-. split; [|reflexivity].
     apply (f_equal (map (fun t => match t with var i => i | _ => 0 end))) in same.
@@ -358,9 +373,9 @@ Proof.
   - now apply composite_vertex_member.
   - eapply Forall_impl; [|exact composite_inputs_declared]. intros x [declared _]; exact declared.
   - exact composite_output_declared.
-  - exact (Logic.proj1 (Logic.proj1 (composite_lookup_declarations after m H directed cut) c vertex)).
+  - exact (Logic.proj1 (Logic.proj1 (composite_lookup_declarations_ext after m H D directed cut lookup) c vertex)).
   - exact (Logic.proj1 (Logic.proj2 (Logic.proj1
-      (composite_lookup_declarations after m H directed cut) c vertex))).
+      (composite_lookup_declarations_ext after m H D directed cut lookup) c vertex))).
 Qed.
 
 Lemma composite_object_value c :
@@ -372,7 +387,7 @@ Local Lemma composite_generator_exists (gap : g <= length (inputs H)) c :
   piece D names (node c) Xs Y /\ degree D (node c) = dim H /\ stands D g 0 (node c).
 Proof.
   intros vertex top.
-  destruct (Logic.proj1 (composite_lookup_declarations after m H directed cut) c vertex) as
+  destruct (Logic.proj1 (composite_lookup_declarations_ext after m H D directed cut lookup) c vertex) as
     (base & all_to' & at_gap & _).
   rewrite <- top. apply one_vertex_exists.
   - exact composite_inputs_declared.
@@ -397,7 +412,7 @@ Proof.
   assert (vertex : c < Y).
   { destruct (Nat.lt_ge_cases c Y) as [small | large]; [exact small|].
     rewrite composite_objects in degree_c by lia. cbn [levels] in degree_c. lia. }
-  destruct (Logic.proj1 (composite_lookup_declarations after m H directed cut) c vertex)
+  destruct (Logic.proj1 (composite_lookup_declarations_ext after m H D directed cut lookup) c vertex)
     as (_ & _ & _ & levels_at_top).
   assert (top_c : levels (D c) = dim H) by lia.
   apply levels_at_top in top_c as [->|[-> equal]]; subst F.
@@ -411,7 +426,7 @@ Proof.
   assert (inside : 2 < Y) by (unfold Y, composite_output; lia).
   apply composite_generator_exists; try assumption.
   apply (Logic.proj2 (Logic.proj2 (Logic.proj2 (Logic.proj2
-    (Logic.proj1 (composite_lookup_declarations after m H directed cut) 2 inside))))).
+    (Logic.proj1 (composite_lookup_declarations_ext after m H D directed cut lookup) 2 inside))))).
   now left.
 Qed.
 
@@ -422,7 +437,7 @@ Proof.
   intro same. assert (inside : 0 < Y) by (unfold Y, composite_output; lia).
   apply composite_generator_exists; try assumption.
   apply (Logic.proj2 (Logic.proj2 (Logic.proj2 (Logic.proj2
-    (Logic.proj1 (composite_lookup_declarations after m H directed cut) 0 inside))))).
+    (Logic.proj1 (composite_lookup_declarations_ext after m H D directed cut lookup) 0 inside))))).
   now right.
 Qed.
 
@@ -431,7 +446,7 @@ Lemma composite_main_packets :
 Proof.
   unfold node, composite_node. eapply one_vertex_parts with (k := To)
     (g := g) (A := composite_carrier H (pred (dim H))).
-  now apply composite_lookup_main_top.
+  rewrite lookup. now apply composite_lookup_main_top.
 Qed.
 
 Lemma composite_partner_packets :
@@ -441,7 +456,7 @@ Lemma composite_partner_packets :
 Proof.
   intro same. unfold node, composite_node.
   eapply one_vertex_parts with (k := To) (g := g) (A := composite_carrier H m).
-  unfold D. rewrite composite_template_lookup_f, composite_directed_kind by assumption.
+  rewrite lookup, composite_template_lookup_f, composite_directed_kind by assumption.
   destruct (composite_old_top_indices H m cut) as [source target].
   rewrite source, target. replace (dim H - m) with 1 by lia. reflexivity.
 Qed.
@@ -524,15 +539,25 @@ Definition composite_lower_chain (after : bool) m H (last : bool) :=
     [composite_node H (if last then 3 else 4)] ++
       (if dim H =? S (S m) then [composite_node H 0] else []).
 
+Lemma composite_template_exactly_one_ext after m H (D : look) :
+  all_to (ty_of H) -> m < dim H -> gap_of H <= length (inputs H) ->
+  (forall c, D c = tyat (composite_template_context after m H) c) ->
+  exactly_one (is_cell D (composite_names after m H)
+    (gap_of H) (composite_inputs H) (composite_output H) (dim H)
+    (composite_lower_chain after m H false) (composite_lower_chain after m H true))
+    (composite_top_chain m H).
+Proof.
+  intros directed cut gap lookup. unfold composite_lower_chain, composite_top_chain.
+  destruct (dim H =? S m) eqn:same.
+  - apply Nat.eqb_eq in same. now apply composite_two_top_chain.
+  - apply Nat.eqb_neq in same. apply composite_one_top_chain; assumption || lia.
+Qed.
+
+
 Lemma composite_template_exactly_one after m H :
   all_to (ty_of H) -> m < dim H -> gap_of H <= length (inputs H) ->
   exactly_one (is_cell (tyat (composite_template_context after m H)) (composite_names after m H)
     (gap_of H) (composite_inputs H) (composite_output H) (dim H)
     (composite_lower_chain after m H false) (composite_lower_chain after m H true))
     (composite_top_chain m H).
-Proof.
-  intros directed cut gap. unfold composite_lower_chain, composite_top_chain.
-  destruct (dim H =? S m) eqn:same.
-  - apply Nat.eqb_eq in same. now apply composite_two_top_chain.
-  - apply Nat.eqb_neq in same. apply composite_one_top_chain; lia || assumption.
-Qed.
+Proof. intros. now apply composite_template_exactly_one_ext. Qed.

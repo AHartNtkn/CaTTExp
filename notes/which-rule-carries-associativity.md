@@ -17,7 +17,7 @@ K₀ is the sheet with (coh) for the operation case, identities and unit laws on
 |---|---|---|
 | Text of (coh) | one side condition: the values agree | the operation case, and separate clauses for identities and each unit law |
 | Text at ⋆ | the clause is an abbreviation (§3) | the clause is an assumption about ≡ at ⋆ |
-| Associativity of arrows, with parameters | an instance | a theorem (Proposition Z with §4 of the note; also the researchers' proof) |
+| Associativity of the binary composite of arrows, with parameters | an instance | a theorem (Proposition Z with §4 of the note; also the researchers' proof) |
 | Fib(X) is a property | a theorem, `fibrations-by-lifts.md` §2 | assumed in effect, and also a theorem once associativity is there, up to the interchange inside a hom that its step 1 uses |
 | Interchange inside a hom | an instance | holds along a point, since composition is a map out of × (§4b, audit) |
 | (P), and pasting in a comma | an instance | **open**; equivalent to (thin) |
@@ -43,7 +43,8 @@ It gives associativity. It does not give (P) by any argument we have, and Lemma 
 **Examples.**
 - *Three arrows p, q, r.* (p ; q) ; r ≡ p ; (q ; r). With (coh) this is one term. With the clause it is a derivation through a family over I, its comparison with I × Z, and a subdivision.
 - *A triangle m : r ; y → r′ and a 2-cell κ : r′ → r″.* [y; m] ; [1; κ] ≡ [y; m · κ]. With (coh) it is one term. With the clause no term is known.
-- *A family F over ⊤ with lifts α.* α(e, 1) ≡ e. With (coh) the lift of an identity is an arrow with an inverse, by associativity. With the clause it is moved from the family with identity lifts. This is the only one of the three where the clause is shorter.
+- *The ternary composite at (p, 1, 1).* (coh) has an operation for three arrows at once. comp₃(p, 1, 1) ≡ p is an instance of (coh). With the clause, associativity of the binary composite does not give it: the unit laws of K₀ speak about two arrows (`conjectures/outbox/associativity-from-units-arrow-equations.md`, first reading). It would follow from (thin).
+- *A family F over ⊤ with lifts α.* α(e, 1) ≡ e. With (coh) the lift of an identity is an arrow with an inverse, by associativity. With the clause it is moved from the family with identity lifts. This is the only one of the four where the clause is shorter.
 
 ## 5. What would be lost
 
@@ -52,7 +53,7 @@ It gives associativity. It does not give (P) by any argument we have, and Lemma 
 
 ## 6. A third candidate, (thin)
 
-With the clause, (thin) gives (P), so all equations of (coh). It is one closed statement, "the walking arrow has one arrow from 0 to 1". It is no better as a primitive. It is a theorem on the present sheet, associativity follows from it without the clause (a first reading: `reviews/associativity-from-units-answer-check-2026-12-29.md`, seventh note), but the proof of (P) that we have still needs the clause beside it, and it would replace instances of a rule by long derivations. Its use is as the exact measure of what is missing in K₀.
+With the clause, (thin) gives (P), so all equations of (coh). It is one closed statement, "the walking arrow has one arrow from 0 to 1". It is no better as a primitive. It is a theorem on the present sheet, associativity follows from it without the clause (`reviews/associativity-from-connection-check-2026-12-29.md`, Update 16), but the proof of (P) that we have still needs the clause beside it, and it would replace instances of a rule by long derivations. Its use is as the exact measure of what is missing in K₀.
 
 ## 7. Judgement under standard 14
 

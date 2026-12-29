@@ -5,25 +5,13 @@ From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import NaturalityAmbient PlacesAmbientSyntax
   SourceMap SourceSubstitution.
 
-Local Lemma locate_width_before es later i ls e rs j :
-  locate_ later es i = Some (ls, e, rs, j) ->
-  total entry_size ls + j = total entry_size later + i.
-Proof.
-  revert later i. induction es as [|d es IH]; intros later i found; [discriminate|].
-  cbn [locate_] in found. destruct (i <? entry_size d) eqn:inside.
-  - now inversion found.
-  - apply Nat.ltb_ge in inside.
-    specialize (IH (d :: later) (i - entry_size d) found).
-    cbn [total] in IH. lia.
-Qed.
-
 Local Lemma protected_el_parts es i F :
   el_of es i = Some F ->
   exists v s k, F = Fam v s (vs k fib_size) /\ k + fib_size <= i /\ i < total entry_size es.
 Proof.
   unfold el_of, locate.
   destruct (locate_ [] es i) as [(((later, e), rs), j)|] eqn:found; [|discriminate].
-  pose proof (locate_width_before _ _ _ _ _ _ _ found) as width.
+  destruct (locate_decomposition _ _ _ _ _ _ _ found) as (_ & _ & width).
   pose proof (locate_inside_entries _ _ _ _ _ _ _ found) as inside.
   destruct later as [|d later]; [discriminate|].
   destruct d; try discriminate.

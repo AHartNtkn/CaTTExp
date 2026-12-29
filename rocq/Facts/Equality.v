@@ -74,6 +74,16 @@ Proof. apply leqb_eq, oeqb_eq, Nat.eqb_eq. Qed.
 Local Lemma oeqb_nat_eq x y : oeqb Nat.eqb x y = true <-> x = y.
 Proof. apply oeqb_eq, Nat.eqb_eq. Qed.
 
+Local Lemma oeqb_variance_eq x y :
+  oeqb (fun '(v, s) '(v', s') => if sign_beq v v' then side_beq s s' else false) x y = true <-> x = y.
+Proof.
+  apply oeqb_eq. intros [v s] [v' s'].
+  change (sign_beq v v' && side_beq s s' = true <-> (v, s) = (v', s')).
+  rewrite andb_true_iff, sign_beq_eq, side_beq_eq. split.
+  - intros [-> ->]. reflexivity.
+  - now injection 1.
+Qed.
+
 Local Lemma andb_reflect a b P Q :
   (a = true <-> P) -> (b = true <-> Q) -> (a && b = true <-> P /\ Q).
 Proof. now intros left right; rewrite andb_true_iff, left, right. Qed.
@@ -95,6 +105,7 @@ Local Ltac reflect_fields :=
   | |- leqb (oeqb Nat.eqb) ?xs ?ys = true <-> _ =>
       exact (leqb_option_nat_eq xs ys)
   | |- oeqb Nat.eqb ?x ?y = true <-> _ => exact (oeqb_nat_eq x y)
+  | |- oeqb _ ?x ?y = true <-> _ => exact (oeqb_variance_eq x y)
   | |- leqb (peqb ?e) ?xs ?ys = true <-> _ =>
       match goal with
       | H : list_all _ _ xs |- _ => exact (leqb_pairs_eq e xs H ys)
@@ -116,7 +127,9 @@ Lemma syntax_eqb_eq :
   (forall P Q, eqsg P Q = true <-> P = Q) /\
   (forall e f, eqentry e f = true <-> e = f) /\
   (forall w w', eqvalue w w' = true <-> w = w') /\
-  (forall F F', eqfam F F' = true <-> F = F').
+  (forall F F', eqfam F F' = true <-> F = F') /\
+  (forall M M', eq_motive M M' = true <-> M = M') /\
+  (forall w w', eq_motive_value w w' = true <-> w = w').
 Proof.
   apply syntax_ind; intros;
     match goal with
@@ -127,8 +140,10 @@ Proof.
     | |- eqentry _ ?y = true <-> _ => destruct y
     | |- eqvalue _ ?y = true <-> _ => destruct y
     | |- eqfam _ ?y = true <-> _ => destruct y
+    | |- eq_motive _ ?y = true <-> _ => destruct y
+    | |- eq_motive_value _ ?y = true <-> _ => destruct y
     end;
-    cbn [eqty eqtm eqtel eqsg eqentry eqvalue eqfam];
+    cbn [eqty eqtm eqtel eqsg eqentry eqvalue eqfam eq_motive eq_motive_value];
     try solve [split; discriminate | split; reflexivity].
   (* The comparisons of boundary pairs use the body of [peqb] inline. *)
   all: change (fun a b : tm * tm =>
@@ -158,4 +173,4 @@ Lemma eqvalue_eq w w' : eqvalue w w' = true <-> w = w'.
 Proof. destruct syntax_eqb_eq as (_ & _ & _ & _ & _ & correct & _). apply correct. Qed.
 
 Lemma eqfam_eq F F' : eqfam F F' = true <-> F = F'.
-Proof. destruct syntax_eqb_eq as (_ & _ & _ & _ & _ & _ & correct). apply correct. Qed.
+Proof. destruct syntax_eqb_eq as (_ & _ & _ & _ & _ & _ & correct & _). apply correct. Qed.

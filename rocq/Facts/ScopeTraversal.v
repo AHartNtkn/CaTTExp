@@ -35,6 +35,10 @@ Local Definition value_transfer w := forall n m f, scope_action n m f ->
   scope_bridge backwards (scoped_value n w) (scoped_value m (tr_value V at_var up f w)).
 Local Definition family_transfer F := forall n m f, scope_action n m f ->
   scope_bridge backwards (scoped_fam n F) (scoped_fam m (tr_fam V at_var up f F)).
+Local Definition motive_transfer M := forall n m f, scope_action n m f ->
+  scope_bridge backwards (scoped_motive n M) (scoped_motive m (tr_motive V at_var up f M)).
+Local Definition motive_value_transfer w := forall n m f, scope_action n m f ->
+  scope_bridge backwards (scoped_motive_value n w) (scoped_motive_value m (tr_motive_value V at_var up f w)).
 
 Local Lemma scoped_list_transfer n m f ts :
   list_all tm tm_transfer ts -> scope_action n m f ->
@@ -77,30 +81,24 @@ Qed.
 Local Lemma traversal_scope :
   (forall A, ty_transfer A) /\ (forall t, tm_transfer t) /\ (forall E, tel_transfer E) /\
   (forall P, sg_transfer P) /\ (forall e, entry_transfer e) /\
-  (forall w, value_transfer w) /\ (forall F, family_transfer F).
+  (forall w, value_transfer w) /\ (forall F, family_transfer F) /\
+  (forall M, motive_transfer M) /\ (forall w, motive_value_transfer w).
 Proof.
   apply syntax_ind;
-    unfold ty_transfer, tm_transfer, tel_transfer, sg_transfer, entry_transfer, value_transfer, family_transfer;
+    unfold ty_transfer, tm_transfer, tel_transfer, sg_transfer, entry_transfer, value_transfer, family_transfer,
+      motive_transfer, motive_value_transfer;
     intros.
   all: try solve [apply scoped_entries_transfer; assumption].
-  all: cbn [scoped_ty scoped_tm scoped_tel scoped_entry scoped_value scoped_fam tr_ty tr_tm tr_tel tr_entry tr_value tr_fam];
-    try rewrite tel_size_tr.
+  all: simpl.
+  all: try lazymatch goal with
+    | |- context [tel_size (motive_tel (tr_motive V at_var up ?env ?M))] => rewrite (motive_size_tr at_var up env M)
+    | |- context [sg_size (tr_sg V at_var up ?env ?P) + sg_mor (tr_sg V at_var up ?env ?P)] =>
+        rewrite (mor_telescope_size_tr at_var up env P)
+    end.
   all: try solve [
-    repeat (first [apply scope_bridge_same | apply scoped_list_transfer; assumption |
+    repeat (first [apply scope_bridge_same | apply scoped_list_transfer; [assumption | eauto using under_binder] |
       apply scoped_faces_transfer; assumption | apply scope_bridge_and |
       solve [eauto 4 using under_binder] ])].
-  - change (scope_bridge backwards (scoped_tel n E /\ scoped_ty (tel_size E + n) C /\ scoped_tm n p /\ scoped_all (scoped_tm n) e)
-      (scoped_tel m (tr_tel V at_var up f E) /\
-       scoped_ty (tel_size (tr_tel V at_var up f E) + m) (tr_ty V at_var up (up (tel_size E) f) C) /\
-       scoped_tm m (tr_tm V at_var up f p) /\ scoped_all (scoped_tm m) (map (tr_tm V at_var up f) e))).
-    rewrite tel_size_tr.
-    repeat (first [apply scope_bridge_and | solve [eauto 4 using under_binder, scoped_list_transfer]]).
-  - change (scope_bridge backwards (scoped_tel n E /\ scoped_ty (tel_size E + n) C /\ scoped_tm n p)
-      (scoped_tel m (tr_tel V at_var up f E) /\
-       scoped_ty (tel_size (tr_tel V at_var up f E) + m) (tr_ty V at_var up (up (tel_size E) f) C) /\
-       scoped_tm m (tr_tm V at_var up f p))).
-    rewrite tel_size_tr.
-    repeat (first [apply scope_bridge_and | solve [eauto 4 using under_binder]]).
 Qed.
 End Traversal.
 
@@ -126,7 +124,9 @@ Local Lemma renaming_scope backwards :
   (forall P, sg_transfer (fun f i => var (f i)) up_ren backwards P) /\
   (forall e, entry_transfer (fun f i => var (f i)) up_ren backwards e) /\
   (forall w, value_transfer (fun f i => var (f i)) up_ren backwards w) /\
-  (forall F, family_transfer (fun f i => var (f i)) up_ren backwards F).
+  (forall F, family_transfer (fun f i => var (f i)) up_ren backwards F) /\
+  (forall M, motive_transfer (fun f i => var (f i)) up_ren backwards M) /\
+  (forall w, motive_value_transfer (fun f i => var (f i)) up_ren backwards w).
 Proof. apply traversal_scope, ren_under_scope. Qed.
 
 Lemma rename_ty_scope A n m f :
@@ -190,7 +190,9 @@ Local Lemma substitution_scope backwards :
   (forall P, sg_transfer (fun f i => f i) up_sub backwards P) /\
   (forall e, entry_transfer (fun f i => f i) up_sub backwards e) /\
   (forall w, value_transfer (fun f i => f i) up_sub backwards w) /\
-  (forall F, family_transfer (fun f i => f i) up_sub backwards F).
+  (forall F, family_transfer (fun f i => f i) up_sub backwards F) /\
+  (forall M, motive_transfer (fun f i => f i) up_sub backwards M) /\
+  (forall w, motive_value_transfer (fun f i => f i) up_sub backwards w).
 Proof. apply traversal_scope, sub_under_scope. Qed.
 
 Lemma substitute_ty_scope A n m f :

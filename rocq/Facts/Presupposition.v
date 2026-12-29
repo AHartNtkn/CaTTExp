@@ -19,7 +19,7 @@ Definition judgment_contexts (J : judgment) : list (list ty) :=
   match J with
   | j_ctx Γ | j_ty Γ _ | j_tm Γ _ _ | j_args Γ _ _ => [Γ]
   | j_sub Γ _ Δ => [Γ; Δ]
-  | j_side _ | j_natural _ _ _ => []
+  | j_side _ | j_natural _ _ _ _ => []
   end.
 
 Local Definition contexts_formed Σ J : Prop :=
@@ -49,9 +49,9 @@ Proof.
   - inversion computed; subst. exists [], (j_sub Γ s Θ). cbn; auto.
   - destruct (symbol Σ h) as [[Δ B]|]; inversion computed; subst.
     exists [], (j_sub Γ s Δ). cbn; auto.
-  - destruct (contracts_to Γ E) as [K|]; inversion computed; subst.
+  - destruct (contracts_to Γ (motive_tel E)) as [K|]; inversion computed; subst.
     exists (telescope K), (j_ty (telescope K ++ Γ) C). split; [apply in_or_app; right|]; now left.
-  - destruct (contracts_to Γ E) as [K|]; inversion computed; subst.
+  - destruct (contracts_to Γ (motive_tel E)) as [K|]; inversion computed; subst.
     exists (telescope K), (j_ty (telescope K ++ Γ) C). split; [apply in_or_app; right|]; now left.
   - destruct C; eexists [], (j_ty Γ _).
     all: split; [eapply first_premise; [exact computed | reflexivity] | now left].
@@ -88,6 +88,7 @@ Proof.
     + apply (premise_context Σ _ (j_args Γ s Δ) IH) with (Δ := prefix); [right; now left | now left].
     + apply (premise_context Σ _ (j_ctx Δ) IH) with (Δ := prefix); now left.
   - destruct member as [eq|[]].
+    apply rule_tm_iff in computed.
     destruct (term_rule_context Σ Γ t A ps computed) as (Δ & premise & listed & context).
     apply (premise_context Σ ps premise IH listed) with (Δ := Δ ++ prefix).
     now rewrite <- app_assoc, <- eq.
@@ -106,6 +107,15 @@ Proof. intros H. eapply (derivable_context_suffix Σ _ Δ); [exact H | now left]
 Corollary type_context Σ Γ A :
   derivable Σ (j_ty Γ A) -> derivable Σ (j_ctx Γ).
 Proof. intros H. eapply (derivable_context_suffix Σ _ []); [exact H | now left]. Qed.
+
+Lemma typed_cell_endpoints Σ Γ k g A t u :
+  derivable Σ (j_ty Γ (cell k g A t u)) ->
+  derivable Σ (j_tm Γ t A) /\ derivable Σ (j_tm Γ u A).
+Proof.
+  inversion 1 as [J ps row checked]; subst.
+  inversion row; subst. pose proof (Forall_inv_tail checked) as endpoints.
+  exact (conj (Forall_inv endpoints) (Forall_inv (Forall_inv_tail endpoints))).
+Qed.
 
 Corollary term_context Σ Γ t A :
   derivable Σ (j_tm Γ t A) -> derivable Σ (j_ctx Γ).

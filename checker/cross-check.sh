@@ -7,19 +7,19 @@
 # It fails if an exported item gets another verdict than kcheck's, unless it is
 # listed in rocq/Tests/replay-known.txt. What the check does and does not show
 # is in README.md, "The second check". An item without an answer in LIMIT
-# seconds (default 5) is printed and is not a failure. OUT keeps the exports.
+# seconds (default 20) is printed and is not a failure. OUT keeps the exports.
 set -e
 cd "$(dirname "$0")"
 . ../rocq/env.sh
 cargo build --release -q 2>/dev/null || cargo build --release      # the second one shows the error
-( cd ../rocq && rocq makefile -f _RocqProject -o Makefile.rocq 2>/dev/null && make -j4 -s -f Makefile.rocq )
+( cd ../rocq && rocq makefile -f _RocqProject -o Makefile.rocq 2>/dev/null && make -j4 -s -f Makefile.rocq Kernel/Notions.vo Checker/Check.vo )      # what Replay.v reads
 
 T=../rocq/Tests; B=$T/_build/replay
 mkdir -p "$B"
 rocq compile -native-compiler no -w none -Q ../rocq CaTTExp -output-directory "$B" $T/Replay.v
 cp $T/share.ml $T/run.ml $T/replay.ml "$B"
 bash $T/sharing.sh "$B/kernel.ml"
-( cd "$B" && ocamlfind ocamlopt -w -a -package unix -linkpkg share.ml kernel.mli kernel.ml run.ml replay.ml -o replay )
+( cd "$B" && ocamlfind ocamlopt -inline 200 -w -a -package unix -linkpkg share.ml kernel.mli kernel.ml run.ml replay.ml -o replay )
 
 if [ -z "$OUT" ]; then OUT=$(mktemp -d); trap 'rm -rf "$OUT"' EXIT; fi
 mkdir -p "$OUT"; rm -f "$OUT"/*.rx "$OUT"/*.txt

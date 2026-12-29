@@ -1,0 +1,42 @@
+-- Vignette 100 (S156). A universe (sheet §8): a first part of ⋆ with chosen
+-- entries. X stands for the objects, and El is their family. `pt` gives an
+-- object over the family E on ⊤, `fun` the object of maps El_a -> El_b, and
+-- `sum` the object of pairs. The parameter K is a family on ⊤. A point of El_a
+-- is a cell from K to El_a, so with the family 1 on ⊤ for K `sum` is that of
+-- the sheet. Vignette 103 has it with X full over ⋆.
+import "core"
+-- Hom(El_a, El_b) over Core(X x X)
+let Hom (X : *) (F : Fib(X)) := Last{ (W : *) (p : W -> Core(Times(X, X)))
+  (r : pull(comp(p, comp(incl(Times(X, X)), ups(Times(X, X); a))); F) ~> pull(comp(p, comp(incl(Times(X, X)), ups(Times(X, X); b))); F)) }
+-- a : X with c : El_a -> X. The source of c is the extension T.N of the carrier
+-- T by the family K, over ⋆
+let Pt (K : Fib(Top)) (X : *) (F : Fib(X)) (T : *) (a : T -> X) := Last{ (U : *) (n : U -> Top) (b : U -> T) (x : pull(n; K) ~> pull(comp(b, a); F)) }
+let Sg (K : Fib(Top)) (X : *) (F : Fib(X)) := Last{ (T : *) (a : T -> X) (c : Pt(K, X, F, T, a) -> X) }
+-- the pairs x : El_a and y : El_(c x), over Core{a, c}
+let Sum (K : Fib(Top)) (X : *) (F : Fib(X)) := Last{ (W : *) (p : W -> Core(Sg(K, X, F)))
+   (x : pull(comp(p, bang(Core(Sg(K, X, F)))); K) ~> pull(comp(comp(p, incl(Sg(K, X, F))), ups(Sg(K, X, F); a)); F))
+   (y : pull(comp(p, bang(Core(Sg(K, X, F)))); K) ~> pull(comp(liftS(Pt(K, X, F, Sg(K, X, F), ups(Sg(K, X, F); a)); W, comp(p, bang(Core(Sg(K, X, F)))), comp(p, incl(Sg(K, X, F))), x; U), ups(Sg(K, X, F); c)); F)) }
+
+let Uni (E : Fib(Top)) (K : Fib(Top)) := First{ (X : *) (F : Fib(X)) (z : Top -> X) (w : z over E)
+  (fun : Core(Times(X, X)) -> X) (o : fun over U(Times(X, X); Hom(X, F)))
+  (sum : Core(Sg(K, X, F)) -> X) (q : sum over U(Sg(K, X, F); Sum(K, X, F))) }
+check "the universe" (E : Fib(Top)) (K : Fib(Top)) : * := car(Uni(E, K); X)
+check "its total object" (E : Fib(Top)) (K : Fib(Top)) : * := car(Uni(E, K); F.E)
+check "the object of maps between two objects" (E : Fib(Top)) (K : Fib(Top)) : Core(Times(car(Uni(E, K); X), car(Uni(E, K); X))) -> car(Uni(E, K); X) := ups(Uni(E, K); fun)
+check "its points are the maps" (E : Fib(Top)) (K : Fib(Top)) : _ := ups(Uni(E, K); o.i)
+check "the object of pairs" (E : Fib(Top)) (K : Fib(Top)) : _ := ups(Uni(E, K); sum)
+check "its points are the pairs" (E : Fib(Top)) (K : Fib(Top)) : _ := ups(Uni(E, K); q.i)
+-- (lift)
+check "(lift) at X" (E : Fib(Top)) (K : Fib(Top)) : _ := liftS(Uni(E, K); car(Uni(E, K); X), El(Uni(E, K); F), ups(Uni(E, K); z), ups(Uni(E, K); w.m), ups(Uni(E, K); w.c), ups(Uni(E, K); w.i), ups(Uni(E, K); w.j), ups(Uni(E, K); fun), ups(Uni(E, K); o.m), ups(Uni(E, K); o.c), ups(Uni(E, K); o.i), ups(Uni(E, K); o.j), ups(Uni(E, K); sum), ups(Uni(E, K); q.m), ups(Uni(E, K); q.c), ups(Uni(E, K); q.i), ups(Uni(E, K); q.j); X)
+check "(lift) at El" (E : Fib(Top)) (K : Fib(Top)) : _ := liftS(Uni(E, K); car(Uni(E, K); X), El(Uni(E, K); F), ups(Uni(E, K); z), ups(Uni(E, K); w.m), ups(Uni(E, K); w.c), ups(Uni(E, K); w.i), ups(Uni(E, K); w.j), ups(Uni(E, K); fun), ups(Uni(E, K); o.m), ups(Uni(E, K); o.c), ups(Uni(E, K); o.i), ups(Uni(E, K); o.j), ups(Uni(E, K); sum), ups(Uni(E, K); q.m), ups(Uni(E, K); q.c), ups(Uni(E, K); q.i), ups(Uni(E, K); q.j); F.E)
+check "(lift) at pt" (E : Fib(Top)) (K : Fib(Top)) : _ := liftS(Uni(E, K); car(Uni(E, K); X), El(Uni(E, K); F), ups(Uni(E, K); z), ups(Uni(E, K); w.m), ups(Uni(E, K); w.c), ups(Uni(E, K); w.i), ups(Uni(E, K); w.j), ups(Uni(E, K); fun), ups(Uni(E, K); o.m), ups(Uni(E, K); o.c), ups(Uni(E, K); o.i), ups(Uni(E, K); o.j), ups(Uni(E, K); sum), ups(Uni(E, K); q.m), ups(Uni(E, K); q.c), ups(Uni(E, K); q.i), ups(Uni(E, K); q.j); z)
+check "(lift) at fun" (E : Fib(Top)) (K : Fib(Top)) : _ := liftS(Uni(E, K); car(Uni(E, K); X), El(Uni(E, K); F), ups(Uni(E, K); z), ups(Uni(E, K); w.m), ups(Uni(E, K); w.c), ups(Uni(E, K); w.i), ups(Uni(E, K); w.j), ups(Uni(E, K); fun), ups(Uni(E, K); o.m), ups(Uni(E, K); o.c), ups(Uni(E, K); o.i), ups(Uni(E, K); o.j), ups(Uni(E, K); sum), ups(Uni(E, K); q.m), ups(Uni(E, K); q.c), ups(Uni(E, K); q.i), ups(Uni(E, K); q.j); fun)
+check "(lift) at sum" (E : Fib(Top)) (K : Fib(Top)) : _ := liftS(Uni(E, K); car(Uni(E, K); X), El(Uni(E, K); F), ups(Uni(E, K); z), ups(Uni(E, K); w.m), ups(Uni(E, K); w.c), ups(Uni(E, K); w.i), ups(Uni(E, K); w.j), ups(Uni(E, K); fun), ups(Uni(E, K); o.m), ups(Uni(E, K); o.c), ups(Uni(E, K); o.i), ups(Uni(E, K); o.j), ups(Uni(E, K); sum), ups(Uni(E, K); q.m), ups(Uni(E, K); q.c), ups(Uni(E, K); q.i), ups(Uni(E, K); q.j); sum)
+
+-- refused
+fail "fun without the core: El_a stands in a contravariant place" (E : Fib(Top)) : * := car(First{ (X : *) (F : Fib(X)) (z : Top -> X) (w : z over E)
+  (fun : Times(X, X) -> X) (o : fun over U(Times(X, X); Last{ (W : *) (p : W -> Times(X, X)) (r : pull(comp(p, ups(Times(X, X); a)); F) ~> pull(comp(p, ups(Times(X, X); b)); F)) })) }; X)
+fail "fun over another object" (E : Fib(Top)) : * := car(First{ (X : *) (F : Fib(X)) (z : Top -> X) (w : z over E)
+  (fun : Core(X) -> X) (o : fun over U(Times(X, X); Hom(X, F))) }; X)
+fail "X itself as a value" (E : Fib(Top)) : * := car(First{ (X : *) (F : Fib(X)) (z : Top -> X) (w : z over E)
+  (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (x : W -> X) })) }; X)

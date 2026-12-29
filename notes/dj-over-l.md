@@ -372,7 +372,7 @@ Every use, across the spec, the notes, the checker and the Agda, of DESC_{≥1} 
 | §9.7 object-indexed colimits | spec/09 row 9.7 and §9.7 | "lax colimit as total space": groupoid fibres only. Pseudo colimit as localisation of the DESC₀ total space at cocartesian cells: survives for every index (checked 2026-12-22: maps out of E[cocart⁻¹] are cocartesian functors to Z × I, hence by straightening of cocartesian functors maps out of the pseudo colimit). Sequential colimits: survive. Left Kan extensions: survive for indices with groupoid homs; in general they depend on the Gray vs cartesian weighting (outbox Q2) | §9.7 revised |
 | Prop G_k, Fib(⟦Γ⟧) ≃ lax diagrams | higher-inductive §6 | survives on objects and cocartesian maps; fails on all maps | revision note; F11c reopened |
 | ℕ, ℤ, encode–decode, T-graph, T-loc, EX, coequalisers | notes passim | survive (set/groupoid fibres) | none |
-| Checker vignette 16, `desc_datum` | checker | survives (DESC₀, discrete colimits, groupoid pieces) | none |
+| Checker vignette 16, `desc_datum` | checker | survives (DESC₀, discrete colimits, groupoid pieces); removed 2026-12-29 for descent as (lift) at ⋆ (S156) | none |
 | EffectiveGroupoidQuotient | Agda | survives (groupoid data) | none |
 | Map^{cc} in universe-classifiers | notes | survives (cocartesian maps) | none |
 | Collage.agda | Agda | survives as the cartesian collage; its header's identification with the Gray pushout holds only for groupoid A | header corrected |

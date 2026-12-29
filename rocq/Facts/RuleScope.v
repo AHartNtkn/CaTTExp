@@ -93,13 +93,29 @@ Proof.
     + exact (scope_term_head _ _ _ _ (Forall_inv_tail scoped)).
 Qed.
 
-Local Lemma scoped_motive Γ E K C ps :
+Local Lemma scoped_motive_type Γ E K C ps :
   contracts_to Γ E = Some K ->
   Forall full_premise_scope (j_ty (telescope K ++ Γ) C :: ps) ->
   scoped_ty (tel_size E + length Γ) C.
 Proof.
   intros row scoped. rewrite <- (contraction_telescope_length Γ E K row), <- length_app.
   exact (scope_type_head _ _ _ scoped).
+Qed.
+
+Local Lemma scoped_contraction_display Σ Γ M K C ps :
+  contracts_to Γ (motive_tel M) = Some K ->
+  Forall (derivable Σ) (premises K) -> Forall full_premise_scope (premises K) ->
+  Forall full_premise_scope (j_ty (telescope K ++ Γ) C :: motive_condition Γ K M C :: ps) ->
+  scoped_motive (length Γ) M.
+Proof.
+  intros row derived scoped body.
+  pose proof (contraction_input_scope Σ Γ (motive_tel M) K row derived scoped) as telescope_scope.
+  destruct M as [E|P s sources d F G]; [exact telescope_scope|].
+  destruct telescope_scope as [signature args].
+  pose proof (Logic.proj1 (Forall_inv (Forall_inv_tail body))) as data_scope.
+  change (natural_data_scope (length (telescope K ++ Γ)) (displayed_families sources d F G)) in data_scope.
+  rewrite length_app, (contraction_telescope_length _ _ _ row) in data_scope.
+  exact (conj signature (conj args data_scope)).
 Qed.
 
 Local Lemma scoped_inverse_terms Γ t s s' l r A B B' L R :
@@ -126,19 +142,19 @@ Proof.
     now repeat split.
   - destruct (symbol Σ h) as [[Δ B]|]; [|discriminate].
     intros [= <- <-] _ scoped. exact (Logic.proj2 (Logic.proj1 (Forall_inv scoped))).
-  - destruct (contracts_to Γ E) as [K|] eqn:row; [|discriminate].
+  - destruct (contracts_to Γ (motive_tel E)) as [K|] eqn:row; [|discriminate].
     intros [= <- <-] derived scoped. apply Forall_app in derived as [tel_derived _].
     apply Forall_app in scoped as [tel_scoped body_scoped].
-    cbn [scoped_tm]. split; [exact (contraction_input_scope Σ Γ E K row tel_derived tel_scoped)|].
-    split; [exact (scoped_motive Γ E K C _ row body_scoped)|].
+    cbn [scoped_tm]. split; [exact (scoped_contraction_display Σ Γ E K C _ row tel_derived tel_scoped body_scoped)|].
+    split; [exact (scoped_motive_type Γ (motive_tel E) K C _ row body_scoped)|].
     pose proof (Forall_inv_tail (Forall_inv_tail body_scoped)) as point_and_args.
     split; [exact (scope_term_head _ _ _ _ point_and_args)|].
     exact (Logic.proj1 (Forall_inv (Forall_inv_tail point_and_args))).
-  - destruct (contracts_to Γ E) as [K|] eqn:row; [|discriminate].
+  - destruct (contracts_to Γ (motive_tel E)) as [K|] eqn:row; [|discriminate].
     intros [= <- <-] derived scoped. apply Forall_app in derived as [tel_derived _].
     apply Forall_app in scoped as [tel_scoped body_scoped].
-    cbn [scoped_tm]. split; [exact (contraction_input_scope Σ Γ E K row tel_derived tel_scoped)|].
-    split; [exact (scoped_motive Γ E K C _ row body_scoped)|].
+    cbn [scoped_tm]. split; [exact (scoped_contraction_display Σ Γ E K C _ row tel_derived tel_scoped body_scoped)|].
+    split; [exact (scoped_motive_type Γ (motive_tel E) K C _ row body_scoped)|].
     exact (scope_term_head _ _ _ _ (Forall_inv_tail (Forall_inv_tail body_scoped))).
   - destruct B; intros [= <- <-] _ scoped; cbn [scoped_tm].
     + destruct (scope_type_head _ _ _ scoped) as [[left _] right].
@@ -179,7 +195,7 @@ Theorem rule_inputs_scope Σ J ps :
   Forall full_premise_scope ps -> premise_scope J.
 Proof.
   intros row derived scoped.
-  destruct row as [|Γ A|Γ|Γ Xs Z|Γ k g A t u|Γ|Γ s Δ t A|Γ s Δ|Γ t A ps computed|s side|Γ P C fs condition].
+  destruct row as [|Γ A|Γ|Γ Xs Z|Γ k g A t u|Γ|Γ s Δ t A|Γ s Δ|Γ t A ps computed|s side|Γ P C D condition].
   - exact I.
   - cbn [premise_scope scoped_ctx scoped_bindings]. rewrite Nat.add_0_r.
     destruct (Forall_inv scoped) as [[ctx ty] _]. now split.
@@ -202,9 +218,9 @@ Proof.
     + exact (Logic.proj1 (Forall_inv scoped)).
   - split; [exact (Logic.proj1 (Forall_inv scoped))|].
     exact (Logic.proj1 (Forall_inv (Forall_inv_tail scoped))).
-  - exact (rule_term_input_scope Σ Γ t A ps computed derived scoped).
+  - apply rule_tm_iff in computed. exact (rule_term_input_scope Σ Γ t A ps computed derived scoped).
   - exact I.
-  - exact I.
+  - exact (displayed_natural_scope Γ P C D condition scoped).
 Qed.
 
 (* Only scope of the type computed by the term row remains to be supplied. *)
@@ -221,7 +237,7 @@ Proof.
   pose proof (rule_inputs_scope Σ J ps row derived scoped) as input.
   split; [exact input|].
   destruct row; try exact I.
-  eapply result_scope; [eassumption|exact derived|exact scoped|exact input].
+  eapply result_scope; [apply rule_tm_iff; eassumption|exact derived|exact scoped|exact input].
 Qed.
 
 Section Derivable.

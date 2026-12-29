@@ -1,5 +1,5 @@
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders.
+From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders SourceMap.
 
 Local Lemma first_some_sound {A} (valid : A -> Prop) (a b : option A) q :
   (forall u, a = Some u -> valid u) ->
@@ -95,7 +95,8 @@ Proof.
     + destruct (is_carrier vis (S i)) eqn:carrier.
       * destruct (nth_error (sg_ctx vis) i) as [A|] eqn:decl; [|discriminate].
         destruct (eqty (wk_ty (S i) A) (maps [var (S i)] C)) eqn:ty; [|discriminate].
-        intro H. injection H as <-. apply eqty_eq in ty. now apply lies_carrier with A.
+        intro H. injection H as <-. apply eqty_eq in ty.
+        apply is_carrier_iff in carrier. now apply lies_carrier with A.
       * destruct (find _ (els vis)) as [(j, F)|] eqn:found; [|discriminate].
         apply find_some in found as [el total]. apply els_sound in el.
         apply eqtm_eq in total.
@@ -132,12 +133,15 @@ Proof.
               eapply (first_some_sound (lies_over hid Z vis (gen P 0)));
                 apply lies_disk_test_sound.
       * intros r.
-        destruct (over_core_b (wk k Z) (entries P) && check_sliced previous hid Z vis (entries P))
+        destruct (over_core_b (wk k Z) (entries P) && check_placed previous (mode_of P) vis hid (Some Z) P &&
+          check_sliced previous hid Z vis (entries P))
           eqn:accepted; [|discriminate].
         intro H. injection H as <-.
-        apply andb_true_iff in accepted as [base checks].
+        apply andb_true_iff in accepted as [accepted checks].
+        apply andb_true_iff in accepted as [base placement].
         apply lies_structure.
         -- now apply over_core_b_sound.
+        -- now apply (check_placed_sound previous sound).
         -- eapply check_sliced_sound; eassumption.
 Qed.
 
@@ -169,12 +173,14 @@ Qed.
 
 Local Lemma based_test_sound H q w :
   (match w with
-  | coh _ _ (o :: _ :: w' :: _) => eqtm w (based H w' q o)
+  | coh _ _ (o :: _ :: w' :: _) => over_last 1 w' && over_last 1 o && eqtm w (based H w' q o)
   | _ => false end) = true ->
-  exists w' o, w = based H w' q o.
+  exists w' o, w = based H (wk 1 w') q (wk 1 o).
 Proof.
   destruct w as [|D B [|o [|t [|w' ws]]]| | | | | | | |]; try discriminate.
-  intros eq. apply eqtm_eq in eq. now exists w', o.
+  rewrite !andb_true_iff. intros [[earlier_cell earlier_start] same]. apply eqtm_eq in same.
+  apply over_last_sound in earlier_cell as [cell <-]. apply over_last_sound in earlier_start as [start <-].
+  now exists cell, start.
 Qed.
 
 Local Lemma slice_right_test_sound A C q' q w :
@@ -243,6 +249,7 @@ Proof.
     destruct (check_lies previous hid Z (es ++ vis) (var i)) as [q'|] eqn:target; [|discriminate check].
     apply slice_list_test_sound in source. rewrite base in source.
     apply slice_right_test_sound in check.
+    apply is_carrier_iff in carrier_case.
     eapply sliced_first; try eassumption.
     + eapply check_sliced_sound; eassumption.
     + eapply check_lies_sound; eassumption.
@@ -251,10 +258,12 @@ Proof.
   - intro H. apply sliced_star; [exact I|].
     eapply check_sliced_sound; eassumption.
   - intro H. apply andb_true_iff in H as [source rest].
+    apply andb_true_iff in source as [value source].
     destruct (check_lies previous hid Z (es ++ vis) (val_source F)) as [q|] eqn:proj;
       [|discriminate source].
     eapply sliced_cone.
     + eapply check_sliced_sound; eassumption.
+    + now apply (check_term_sound previous sound).
     + eapply check_lies_sound; eassumption.
 Qed.
 

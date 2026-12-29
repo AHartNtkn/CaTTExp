@@ -11,23 +11,6 @@ Proof.
   intro tail. constructor; [now apply sound|now apply IH].
 Qed.
 
-Local Lemma any_fine_sound f options failure :
-  failure <> fine -> any_fine f options failure = fine ->
-  exists ps, In ps options /\ f ps = fine.
-Proof.
-  revert failure. induction options as [|ps options IH]; cbn [any_fine].
-  - contradiction.
-  - intros failure failed.
-    assert (accepted_tail : forall status, status <> fine -> any_fine f options status = fine ->
-      exists ps', In ps' (ps :: options) /\ f ps' = fine).
-    { intros status not_fine accepted.
-      destruct (IH status not_fine accepted) as (ps' & occurs & good).
-      exists ps'. split; [now right|exact good]. }
-    destruct (f ps) eqn:result.
-    1: { intros _. exists ps. split; [now left|exact result]. }
-    all: destruct failure; try contradiction; apply accepted_tail; discriminate.
-Qed.
-
 Section RunSoundness.
 Context (Σ : list opaque).
 
@@ -36,7 +19,7 @@ Theorem run_sound fuel known J :
 Proof.
   revert known J. induction fuel as [|fuel IH]; [discriminate|].
   intros known J known_ok.
-  destruct J as [Γ|Γ A|Γ t A|Γ s Δ|Γ s Δ|s|Γ P A]; cbn [run].
+  destruct J as [Γ|Γ A|Γ t A|Γ s Δ|Γ s Δ|s|Γ P A D]; cbn [run].
   - destruct (ctx_eqb Γ known) eqn:same.
     + intros _. apply (leqb_eq eqty eqty_eq) in same. now subst Γ.
     + (* The context loop also recurses on the length at this fuel. *)
@@ -63,7 +46,7 @@ Proof.
     apply eqty_eq in same. subst B.
     intro accepted. eapply derive; [now apply r_tm, premises|].
     eapply all_fine_sound; [|exact accepted].
-    intros [Γ'|Δ T|Γ' u T|Γ' args Δ|Γ' args Δ|s|Γ' R T] result;
+    intros [Γ'|Δ T|Γ' u T|Γ' args Δ|Γ' args Δ|s|Γ' R T D] result;
       try solve [now apply (IH known _ known_ok)].
     (* The context of a type premise can become the cache after a successful check. *)
     destruct (run Σ fuel known (j_ctx Δ)) eqn:context; try discriminate.
@@ -76,11 +59,9 @@ Proof.
   - destruct (side_b s) eqn:checked; [|discriminate].
     intros _. apply side_b_sound in checked.
     eapply derive; [now apply r_side|constructor].
-  - intro accepted.
-    apply any_fine_sound in accepted as (ps & returned & fine_ps); [|discriminate].
-    eapply derive.
-    + unfold natural_premises in returned. eapply natural_premises_from_sound. exact returned.
-    + eapply all_fine_sound; [exact (fun J => IH known J known_ok)|exact fine_ps].
+  - destruct (natural_premises Γ P A D) as [ps|] eqn:premises; [|discriminate].
+    intro accepted. eapply derive; [eapply natural_premises_sound; exact premises|].
+    eapply all_fine_sound; [exact (fun J => IH known J known_ok)|exact accepted].
 Qed.
 
 Theorem check_sound Γ t A : check Σ Γ t A = fine -> derivable Σ (j_tm Γ t A).

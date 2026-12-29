@@ -101,6 +101,6 @@ Proof.
     exact (derivable_side_holds Σ (s_signature (Sg d es)) (Forall_inv premises)). }
   apply (rename_generator_at Σ Ω d es i A ps); [exact row|exact premises| | |exact placement].
   - intro ρ. now apply contexts.
-  - intros ρ. eapply (signature_entry_action_from_checked_entries _ d _ [] [] None).
-    unfold first_or_last in checked. inversion checked. eassumption.
+  - intros ρ. destruct (first_or_last_entries _ checked) as [bz entries_ok].
+    exact (signature_entry_action_from_checked_entries _ d _ [] [] bz _ entries_ok).
 Qed.

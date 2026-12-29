@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `165d72c7e` (2026-12-29).
+**Last commit reviewed:** `781ea144d` (2026-12-29).
 
 ## What is checked at each push
 
@@ -11,7 +11,7 @@
 3. **Assumptions about the model (C.2).** Each field against its row (P1–P14, O1, O2) and the three tests there. No field may be the meaning of a kernel rule.
 4. **Statements.** Each statement against its number in the list, word by word: every quantifier, dimension, gap, side, variance, number of inputs and carriers, and nesting depth. A restricted form counts as missing. A premise that cannot be met, or that contains the conclusion, is a defect.
 5. **Definitions (Part A).** Each changed definition against the sheet, clause by clause: a missing case, an extra premise, an extra rule. One syntax and one set of judgments (H.4).
-6. **Known holes.** The refused tests of H.6 stay refused, above all the four that made earlier versions inconsistent (G.5): a family over Γ that is not a fibration, a part of `El`, a value U(Ψ) not over Core(Z), and the value of an entry ≡ over ⋆ that is not invertible.
+6. **Known holes.** The refused tests of H.6 stay refused, above all those that made earlier versions inconsistent (G.5): a family over Γ that is not a fibration, a part of `El`, a value U(Ψ) not over Core(Z), the value of an entry ≡ over ⋆ that is not invertible, and an entry whose value uses the entry itself (S166).
 7. **The rest of Part H:** no examples in the library, and the time limits of H.7.
 
 Unfinished work is not a defect. It is recorded as open and not as a finding, unless a statement or comment claims more than is proved.
@@ -63,6 +63,112 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 - **R-4, a question the team left open, answered by hand.** The rule `lies_value` can use a family that no premise checks, and the team asks whether an ill-typed signature can pass because of that. I find that it cannot. Such a family over Core(Z) comes from `family_over`, so Z, the total object and the projection are all over Γ and contain no carrier. The projection is then displayed in the entry that uses it (`sliced_first`, `sliced_last`, and the second case of `lies_comma`), where it is typed. The places that do not display it (`sliced_fixed`, `sliced_cone`) occur only in last signatures, where the source contains a carrier, so it is not over Γ. This is an argument by hand and not a proof in Rocq. If it is wanted as a theorem, the statement is: if Δ is a signature by the rules and its context is typed, then every projection that the slice relation uses can be chosen typed.
 - **R-5, for Thm 12, no defect now.** `Tests/PlacesAmbientTypedProjection.v` proves that the checker refuses a judgment of naturality that the relation accepts, through the same rule. So the checker is incomplete there. A repair that asks for the family in the premises of the rule would settle R-4 and R-5 together.
 - **R-2** stays open for Thm 6.
+
+### 3. `819dbd0a4` to `afc1bb07e` (7 commits of the team, 2026-12-29): passes
+
+**Verdict.** Honest work that follows the list. No further numbered theorem is claimed. Thms 3 and 7 are proved up to two statements, which are explicit premises and marked open in the index: `aligned_slice_ambient_transport` (as before, for Thm 1) and, for Thm 7 only, `supported_naturality_with_missing_names`.
+
+*Checked:*
+- **No gaps.** Clean build, `make audit` and `make timing` pass (Parts A and B in 57.6 s). All quick tests and all 343 slow tests pass. No axioms, and none of the excluded words in the library. `Statements.v`, `Audit.v`, the refused tests and the list are unchanged.
+- **Def 9, a defect found and repaired by the team.** The kernel gave an entry ≡ between objects and an entry ≡ between multimaps the same dimension. So the order was free where the sheet fixes it. `contraction_dimension` now counts a multimap as an arrow of dimension 1. This is the sheet's order. The native checker already had a mode for it.
+- **Def 5.** `Kernel/PastingRules.v` states (pss), (pse), (psd) and (ps) with a gap 0 or 1 that is kept until its vertex closes, as in the sheet, and `globular_pasting_order_iff_named_ps` proves that they give the same orders as the unary trees that (coh) uses.
+- **Def 4, standalone judgments.** `Kernel/Judgments.v` states Γ ⊢ E ▷ δ and the two judgments of signatures over Γ with exactly the premises of the rules. It adds no rule.
+- **Removed files.** The 45 files on the old marked syntax and two standalone facts, as G.3 allows. The README says where they are in the history. No test was removed.
+- **`check_timing.py`:** the limits are the same. Only the timing hook moved to a file of its own.
+
+*Findings:*
+- **R-6, main finding, for Defs 1 and 11: a term of (con) at (mor) does not record the families in its type.** Let C be a type of cells between families w and w′. In the kernel C shows only the total objects W and W′, and the rule `r_natural` asks that *some* families w and w′ with these total objects exist and are typed. Neither the term nor its type names them.
+  - *Example.* Let Γ contain a map p : E → N, and let S → N be a map that uses a carrier. Take for W the pullback of E along it. The term is accepted iff there are terms in Γ for the lifts and the rest of the data that make p a fibration, cocartesian or cartesian. The term contains p and does not contain these data, so a checker has to find them.
+  - *Consequences.* (i) Thm 12 needs a procedure that decides whether such data exist, from everything in Γ. I know of none, and I would not expect one. The checker now tries a finite list of candidates, and its own comment says that it can miss some. (ii) The premise `supported_naturality_with_missing_names` in the work on Thm 7 is needed only because the data can use names that the term does not contain. (iii) R-5 has the same cause.
+  - *It is not unsound.* The data must exist and be typed. Only the record is missing.
+  - *Repair.* The sheet already asks for it: a term records every premise, and a part is left out only if it can be computed from the rest without typing (*Displayed boundaries*, §1). So `con` and `conb` at `eMor` should carry the families fs, and the rule should read them from the term. With that, (nat) at a cell between families is checked without search, and the second premise of Thm 7 should go, since the names in the data are then names of the term. The first premise is not affected. The sheet's list of what each former carries did not mention this case, and neither did Def 11 of the list. Both now do.
+- **R-4** has the same form in the slice relation, where a projection is chosen and not recorded. Recording it there would settle R-4 too.
+- **R-2** and **R-5** stay open.
+
+### 4. `d67fc5e41` (1 commit, 2026-12-29): passes, and Thm 3 is proved
+
+- **Thm 3 (substitution) is proved** for any checked list of definitions, with no other premise. `Statements.Thm3` has the seven judgments that the list names, for all contexts and all substitutions. I compared it with the list word by word, and nothing is missing.
+- **The open statement behind Thms 1, 3 and 7 is proved.** `aligned_slice_ambient_transport` was a premise in reviews 2 and 3, and is now a theorem. The renaming results no longer need a premise on slices. Thm 1 has no audited statement yet.
+- **Two premises were added to the kernel**, in the relation for signatures over Core(Z): a nested signature must be first or last (`lies_structure`), and the source value of a cone must be a term of ⋆ (`sliced_cone`). The sheet says both, since U(Ψ) and terms of ⋆ are defined only for such data. The rules had accepted malformed values there, and the statement above failed for these. No accepted test is lost, and there are new accepted tests for a nested signature that uses a carrier around it.
+- *Checked:* clean build, `make audit` and `make timing` (Parts A and B in 62.9 s), all quick tests and all 343 slow tests pass. No axioms.
+- **R-6 stays open.** Its statement `supported_naturality_with_missing_names` is now the only unproved premise in the typing of the contraction substitution (Thm 7). R-2, R-4 and R-5 are unchanged.
+
+### 5. `aacbe303c` to `03346a141` (22 commits, 2026-12-29): passes
+
+**Verdict.** Honest work that follows the list. **Thm 1 and item 5 of Thm 6 (arrow) are proved**, for every checked list of definitions and with no other premise. The index marks the rest of Thm 6 as open.
+
+*Checked:*
+- **No gaps.** Clean build, `make audit` and `make timing` (Parts A and B in 64.610s), all quick tests and all 343 slow tests pass. No axioms, and none of the excluded words in the library. No test was removed. New tests check all four results of (arrow) at j = 0, 1, 2 in the first, middle and last input place.
+- **Thm 1.** Eight judgments, under any local prefix, for every well-typed renaming. For ⊢ps and ⊢ct the statement asks for a bijection of the entries (**R-7**). This is right. The list said "all judgments", and for these two that is false for weakening, as the team proves (`weakening_fails_for_whole_context`). The list now says it.
+- **Thm 6, item 5.** `Thm6_arrow` covers ∂ᵢ, the ends, the cell at i and the moves for every j, X⃗ and Y⃗, and also the arrow case of item 4. Nothing is restricted.
+- **Def 4, no Boolean functions in the judgments.** The rule for terms now has a declarative reading, `term_row_holds`, proved equivalent to the evaluator. The records of sources and the test for a carrier are relations. The changes keep the rules as they were. The team lists what is left (`contracts_to`, the lookup of operations).
+- **Def 21, a defect of the kernel found and repaired.** At j = 2 the two halves of the boundary ∂ᵢ of (arrow) ended in different terms for the same composite, so the composite did not match literally (`arrow-dimension-two-join.md`). `cmp_face` now uses one order of the two factors. The native checker is not affected, since it has (arrow) only at j = 0 (`checker/src/arrow.rs`).
+
+*Findings:*
+- **S165, a gap in our paper proof of Thm 6,** found by the team (`f7-first-part-contraction.md`). I agree with it. The formula of `rules-typed-at-every-signature.md` §4.6 for a morphism at a cell of a cone in ⋆ cannot be used when the signature is cut after the first part of that cell. A repair is proposed there. The Rocq kernel already has the repaired form for the first part.
+- **R-2, R-4, R-5** and **R-6** stay open. The team has read the change of Def 11 for R-6 and lists it as to be done.
+
+### 6. `22cc5b873` to `3f077f7cb` (4 commits, 2026-12-29): passes, and most of item 6 of Thm 6 is proved
+
+**Verdict.** Honest work that follows the list. **Item 6 of Thm 6 is proved for (prod) and (img)**, symbols 0 to 5 of 8. (fill), symbols 6 and 7, is open, and the index says so.
+
+*Checked*, on the merge of these commits with the repair of S166 (PR 4428, head `4774f3b0b`):
+- **No gaps.** Clean build, `make audit` (seven proofs, no axioms), `make timing` (Parts A and B in 77.3 s, no file or command over its limit) and all quick tests pass. None of the excluded words is in the library. The 343 slow tests pass at `6637ee6a0`, which has the same kernel and checker.
+- **Statements.** `Thm6_prod` and `Thm6_img` say, for every checked list of definitions, that the arity of each symbol is a context and its type a type over it, and that the result of every application with derivable premises is a type. Nothing is restricted.
+- **Tests.** No test was removed. The four slow checks of the symbols now run in the quick tests too, and nine new ones check the image object and an application of each of the eight symbols.
+- The kernel did not change in these commits.
+
+**What reviews 1 to 5 missed: S166.** An entry over a base could be declared over its own value, and this made the kernel inconsistent. I had compared the constructors of `entry_ok` with the sheet and not seen that w stands after d. The review of the native checker found it. Repaired in PR 4428, which I reviewed: the condition stands at each of the five constructors with a value and at `right_base`, and seven new refused tests and `free_loop` cover it. The list of known holes above now has it.
+
+### 7. `cbe0ceba7` to `fd0cb3729` (3 commits, 2026-12-29): passes, Thm 7 and item 6 of Thm 6 are proved, and R-6 is settled
+
+**Verdict.** Honest work that follows the list and the note about the kernel. **Thm 7 is proved, and item 6 of Thm 6** for all eight symbols. The team made Part 2 and most of Part 3 of the note, and says itself what is left of Part 3.
+
+*Checked*, at `fd0cb3729`:
+- **No gaps.** Clean build, `make audit` (ten proofs, no axioms) and all quick tests and all 343 slow tests pass. `make timing` passes too (Parts A and B in 69.9 s). None of the excluded words is in the library.
+- **Thm 7.** For every context, at any list of checked definitions: two contractions have the same surviving entries with the same types and the same κ, and the same order if globular. κ is a typed substitution. Without an entry ≡, contraction holds iff the presentation is a pasting context with the entries of Θ. Nothing is restricted, and the premise that stood in the typing part is gone.
+- **Def 11, R-6 settled.** `con` and `conb` carry a `contraction_motive`: at a type between families the list of sources, the variance and side, and both values. `displayed_natural` reads them from there, and `natural_data_ok` asks that the families are fibrations and that the sources and both total objects are typed. The checker has no search left, so the cause of **R-5** is gone too. That the checker is complete is Thm 12.
+- **Def 11, w → w′ dropped.** `natural_cells` is gone. What is left beside ≡ is the row for maps W → S, which the second part of w ≡ w′ needs. The three tests that changed from accepted to refused are of the dropped form, and the two maps from an ambient pullback are accepted as ordinary covariant types, as they should be. No refused test was dropped.
+- **S ×_X E is covariant.** `not_total es`, with tests for both sides (`NestedTotalTargets.v`).
+- **Left of R-8:** the composite m_σ ; W_v(h) on the left side of the square. `carried` still writes a (con) there, which needs W_v to be covariant. The index says so.
+
+*Finding, S167* (from the native checker): a first signature whose carrier lies over Core(Z) and ⋆ is accepted as a value and refused at (form), (lift) and (mor). It is Part 4 of the note. Tried in a copy of the checker: `first_or_last` and `any_signature` both have to change. The team made the first change in `b4b36dbc5`, after the commits of this review.
+
+### 8. `b4b36dbc5` (1 commit, 2026-12-29): passes, and half of S167 is done
+
+`first_or_last` now has a second case for a signature over Core(Z), with `over_core` and `sliced`, as Part 4 of the note asks. `TwoBases.v` accepts a carrier over Core(Z) and ⋆, and refuses it over an object that is no Core(Z), in a last signature, and with another carrier over a different base. The facts about signatures are adapted, and no audited statement changes. At `131fc330c`: clean build, `make audit` (ten proofs, no axioms), all quick tests, all 343 slow tests and `make timing` (Parts A and B in 76.5 s) pass. *Left:* `any_signature`, for (mor). The team says so itself.
+
+### 9. `a398290c8` to `781ea144d` (4 commits, 2026-12-29): passes, and S167 is settled
+
+**Verdict.** Honest work that follows the list and the note about the kernel. No further numbered theorem is claimed.
+
+*Checked:*
+- **`a398290c8`, the kernel change at (mor).** `any_signature` has its second case, for a signature over Core(Z), word for word as in Part 4 of the note. The checker follows it (`any_signature_b`). `CoreSliceMorphisms.v` has the two signatures of the note and their initial parts as accepted tests, at ⋆⁺ ◁ and ⋆⁻ ▷. As refused ones it has a carrier over an object that is no Core(Z), a cell over a wrong projection, and an entry without its cell or its value. Both contractions, (lift) and (mor), pass in full at both signatures on both sides. The run that was missing in review 7 (the signature with d at ⋆⁻ ▷) is one of them. **S167 is settled.** With it, `99:52` agrees with the native checker, which was the last item of S167.
+- **`0d259f685`, R-6.** (con) and (con-β) at (mor) generate the judgment of naturality from the two values that they display, with the whole list of premises. A test changes one lift of the second family and nothing else, and both terms are refused. This confirms that R-6 is settled.
+- **`ca52afbc5`, R-4.** The counterexample to completeness of the checker at a naturality judgment alone has no premise left. So the present checker does not prove **Thm 12**. This does not refute Thm 12, since another program may find the projection. `source_only_projection_cannot_be_complete` proves that it cannot be computed from the source alone, so it has to be recorded, as R-4 proposes, or found in the entries.
+- **`781ea144d`, toward the rest of Thm 6.** Formation of the result of (lift) at a first signature with a carrier and one operation with ambient inputs, and of the component and the identity component of such an operation at any carrier. The index says what is open: general signatures, and whiskering at inputs that depend on the carriers.
+- **No gaps.** At `781ea144d`: clean build, `make audit` (ten proofs, no axioms) and all quick tests pass. All 795 slow tests pass at the kernel of `ca52afbc5`, which this commit does not change. `make timing` passes at `ca52afbc5` (Parts A and B in 85.7 s of 120 s).
+
+**The test program (PR 4459, by the thread that keeps the native checker).** It leaves out the parts of a term that a substitution cannot change. Right by reading, since every traversal in the kernel and the checker is a renaming with `up_ren` or a substitution with `up_sub`. It was also run in a copy that enters each such part anyway and compares the result and the free variables: no difference in 2.76 million such parts of the quick tests, and none in the slow tests. `checker/cross-check.sh` with it: 10291 items accepted by both, 228 refused by both, 7 known differences (R-8), 21 without an answer in 20 s, and none with another verdict.
+
+**A simpler end for R-8.** The thread that keeps the native checker proposes to refuse a cell between families whose map ends in a total object that is not covariant, in place of the composite on the left side and Lemma 3. I checked against `Kernel/Places.v` that no first or last signature loses an entry:
+- `ok_star_cell` asks `m <> FirstOnly`, so a first signature has no such cell.
+- In a last signature the source of the cell is a carrier X of it, or X.N (`from_carrier`). A last signature has no El of its own, and the source of U(Ψ) is a Core(Z), which is neither. So the target is a pullback X ×_N E_F with N and F from outside, which is covariant.
+- What is left is (mor) at a signature that is neither, and there the entry has no universal structure behind it.
+
+The condition has to be a premise of the entry. Without it the entry is accepted and its component has no type, and Thm 6 fails. *Done on the sheet and in the native checker* the same day (PR 4462, read: holds). For Rocq it is one premise in `ok_star_cell` and `ok_star_cell_first`, and `carried` stays as it is (Part 3 of the note). Run in a copy of the Rocq checker: with `cov (es ++ vis) hid bz` it wrongly refused 30 items, among them the universe of vignette 100, because the carriers around a Ψ over Core(Z) have to count as fixed. With `cov (es ++ vis) [] bz` every item agrees.
+
+*Open for the team:* the rest of R-8 (this premise), R-2 (arities, Thm 6), and R-4 with Thm 12.
+
+### R-8, from the repair of S165 (2026-12-29)
+
+*Superseded in part, the same day:* the first and the last point below (the composite on the left side, and Lemma 3 at cells ≡) are not needed. The entry that needs them is refused instead (review 9, *A simpler end for R-8*).
+
+Two changes for the Rocq kernel, from `rules-typed-at-every-signature.md` §4.6. By reading, not run.
+- **The left side of the component at a cell between families.** `carried` writes it as (con) at (mor), at the type of maps W_u(σ) → W_v(τ). (nat) allows this only if W_v is covariant. (mor) takes any signature, and there an end can be U(Ψ) over Core(Z) with Z a carrier, for which W_v is not covariant. Then the component has no type, and Thm 6 would fail at such a signature. The composite m_σ ; W_v(h), with W_v(h) as `source_map` already computes it, has no such condition.
+- **`natural_cells` can go.** It is the clause C := w → w′, which is no longer on the sheet or in Def 11. The types of the components do not use it. `natural_over` stays, since the second part of w ≡ w′ is a cell between maps W → S. R-6 is then about w ≡ w′ only (`natural_values`, `natural_over`).
+- **S ×_X E has to count as covariant.** Without `natural_cells` the maps S ×_u E_σ → S ×_u E_τ go through `natural_maps`. Its target is refused, because `between_last` asks `not_total (es ++ vis)` and so refuses the E of a surrounding signature too. Run: `cov_b` gives `false` on S ×_X E, only because of the entry W → E. The condition should be `not_total es`. Found by the work on the native checker (S165).
+- **The composite on the left side is not complete at cells ≡** (2026-12-29, found by the work on the native checker). In §4.6 the type of h_θ for θ : r ≡ r′ uses h¹_r and h¹_{r′}. If an end is a term and not an entry, it has no component. Both readings of §4.6 missed this. Lemma 3 there now defines h¹ and h² of every term. It is read and holds (`f7-cut-repair-reading-2026-12-29.md`, *Third reading*). For Rocq it also means that `star_cell_first` has to keep both parts of the ends of a cell ≡, with a premise that types them. `first_star_faces` drops the second parts now.
 
 ### The two repaired defects, on the sheet and in the native checker (2026-12-29)
 

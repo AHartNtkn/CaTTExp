@@ -5,10 +5,7 @@ From CaTTExp.Facts Require Import Presupposition.
 Local Lemma typed_term_rule Σ Γ t A :
   derivable Σ (j_tm Γ t A) ->
   exists ps, rule_tm Σ Γ t = Some (ps, A) /\ Forall (derivable Σ) ps.
-Proof.
-  intros typed. inversion typed as [J ps instance premises]; subst.
-  inversion instance; subst. eauto.
-Qed.
+Proof. apply term_derivation_iff. Qed.
 
 Local Lemma derived_side_condition Σ condition :
   derivable Σ (j_side condition) -> side_holds condition.

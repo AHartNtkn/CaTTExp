@@ -1,0 +1,6 @@
+-- A file prelude.ktt beside this one declares a symbol. `import "core"` is
+-- allowed symbols, and must not read that file (finding S-1 of
+-- notes/reviews/checker-over-core-check-2026-12-29.md).
+import "core"
+check "the checker's own prelude is there" (X Y : *) (f : X -> Y) : X -> Top := comp(f, bang(Y))
+fail "the symbol of the file beside this one" (X Y : *) : X == Y := bad(X, Y)

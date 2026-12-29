@@ -1,0 +1,92 @@
+-- Vignette 88 (S156). Last signatures over ⋆: entries (r : F ~> G) from the
+-- carrier W with families over it, F and G pulled back along earlier legs,
+-- (r : F ~= G) with inverse data, and cells (q : r ~~ s). Each entry is a map
+-- r.m of total objects and its cell r.c over W.
+import "prelude.ktt"
+-- cocart after
+let CT (N M : *) (F : Fib(N)) (G : Fib(M)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) }
+let CE (N M : *) (F : Fib(N)) (G : Fib(M)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~= pull(b; G)) }
+let CC (N M : *) (F : Fib(N)) (G : Fib(M)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) }
+let CC2 (N M : *) (F : Fib(N)) (G : Fib(M)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) (q' : r ~~ s) (t : q ~~ q') }
+check "ct, cocart after" (N M : *) (F : Fib(N)) (G : Fib(M)) : CT(N, M, F, G) -> N := ups(CT(N, M, F, G); a)
+check "ce, cocart after" (N M : *) (F : Fib(N)) (G : Fib(M)) : CE(N, M, F, G) -> N := ups(CE(N, M, F, G); a)
+check "cc, cocart after" (N M : *) (F : Fib(N)) (G : Fib(M)) : CC(N, M, F, G) -> N := ups(CC(N, M, F, G); a)
+check "cc2, cocart after" (N M : *) (F : Fib(N)) (G : Fib(M)) : CC2(N, M, F, G) -> N := ups(CC2(N, M, F, G); a)
+check "l1, cocart after" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) : _ := liftS(CT(N, M, F, G); V, a, b, r; r.m)
+check "l2, cocart after" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) : _ := liftS(CT(N, M, F, G); V, a, b, r; r.c)
+check "l3, cocart after" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~= pull(b; G)) : _ := liftS(CE(N, M, F, G); V, a, b, r; r.c)
+check "l4, cocart after" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) : _ := liftS(CC(N, M, F, G); V, a, b, r, s, q; q.c)
+
+-- cart after
+let CTc (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) }
+let CEc (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~= pull(b; G)) }
+let CCc (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) }
+let CC2c (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) (q' : r ~~ s) (t : q ~~ q') }
+check "ct, cart after" (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) : CTc(N, M, F, G) -> N := ups(CTc(N, M, F, G); a)
+check "ce, cart after" (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) : CEc(N, M, F, G) -> N := ups(CEc(N, M, F, G); a)
+check "cc, cart after" (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) : CCc(N, M, F, G) -> N := ups(CCc(N, M, F, G); a)
+check "cc2, cart after" (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) : CC2c(N, M, F, G) -> N := ups(CC2c(N, M, F, G); a)
+check "l1, cart after" (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) : _ := liftS(CTc(N, M, F, G); V, a, b, r; r.m)
+check "l2, cart after" (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) : _ := liftS(CTc(N, M, F, G); V, a, b, r; r.c)
+check "l3, cart after" (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~= pull(b; G)) : _ := liftS(CEc(N, M, F, G); V, a, b, r; r.c)
+check "l4, cart after" (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) : _ := liftS(CCc(N, M, F, G); V, a, b, r, s, q; q.c)
+
+-- cocart before
+let CTb (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) }
+let CEb (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~= pull(b; G)) }
+let CCb (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) }
+let CC2b (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) (q' : r ~~ s) (t : q ~~ q') }
+check "ct, cocart before" (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) : CTb(N, M, F, G) -> N := ups(CTb(N, M, F, G); a)
+check "ce, cocart before" (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) : CEb(N, M, F, G) -> N := ups(CEb(N, M, F, G); a)
+check "cc, cocart before" (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) : CCb(N, M, F, G) -> N := ups(CCb(N, M, F, G); a)
+check "cc2, cocart before" (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) : CC2b(N, M, F, G) -> N := ups(CC2b(N, M, F, G); a)
+check "l1, cocart before" (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) : _ := liftS(CTb(N, M, F, G); V, a, b, r; r.m)
+check "l2, cocart before" (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) : _ := liftS(CTb(N, M, F, G); V, a, b, r; r.c)
+check "l3, cocart before" (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~= pull(b; G)) : _ := liftS(CEb(N, M, F, G); V, a, b, r; r.c)
+check "l4, cocart before" (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) : _ := liftS(CCb(N, M, F, G); V, a, b, r, s, q; q.c)
+
+-- cart before
+let CTcb (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) }
+let CEcb (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~= pull(b; G)) }
+let CCcb (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) }
+let CC2cb (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) (q' : r ~~ s) (t : q ~~ q') }
+check "ct, cart before" (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) : CTcb(N, M, F, G) -> N := ups(CTcb(N, M, F, G); a)
+check "ce, cart before" (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) : CEcb(N, M, F, G) -> N := ups(CEcb(N, M, F, G); a)
+check "cc, cart before" (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) : CCcb(N, M, F, G) -> N := ups(CCcb(N, M, F, G); a)
+check "cc2, cart before" (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) : CC2cb(N, M, F, G) -> N := ups(CC2cb(N, M, F, G); a)
+check "l1, cart before" (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) : _ := liftS(CTcb(N, M, F, G); V, a, b, r; r.m)
+check "l2, cart before" (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) : _ := liftS(CTcb(N, M, F, G); V, a, b, r; r.c)
+check "l3, cart before" (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~= pull(b; G)) : _ := liftS(CEcb(N, M, F, G); V, a, b, r; r.c)
+check "l4, cart before" (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) (V : *) (a : V -> N) (b : V -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) : _ := liftS(CCcb(N, M, F, G); V, a, b, r, s, q; q.c)
+
+-- a cell F → G of families is a map of total objects from F to G, and from G to F if they are cartesian
+check "its way, cocart after" (N M : *) (F : Fib(N)) (G : Fib(M)) : Pb(F.p, ups(CT(N, M, F, G); a)) -> Pb(G.p, ups(CT(N, M, F, G); b)) := ups(CT(N, M, F, G); r.m)
+fail "the other way, cocart after" (N M : *) (F : Fib(N)) (G : Fib(M)) : Pb(G.p, ups(CT(N, M, F, G); b)) -> Pb(F.p, ups(CT(N, M, F, G); a)) := ups(CT(N, M, F, G); r.m)
+check "its way, cart after" (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) : Pb(G.p, ups(CTc(N, M, F, G); b)) -> Pb(F.p, ups(CTc(N, M, F, G); a)) := ups(CTc(N, M, F, G); r.m)
+fail "the other way, cart after" (N M : *) (F : Fib(N; cart)) (G : Fib(M; cart)) : Pb(F.p, ups(CTc(N, M, F, G); a)) -> Pb(G.p, ups(CTc(N, M, F, G); b)) := ups(CTc(N, M, F, G); r.m)
+check "its way, cocart before" (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) : Pb(F.p, ups(CTb(N, M, F, G); a)) -> Pb(G.p, ups(CTb(N, M, F, G); b)) := ups(CTb(N, M, F, G); r.m)
+fail "the other way, cocart before" (N M : *) (F : Fib(N; before)) (G : Fib(M; before)) : Pb(G.p, ups(CTb(N, M, F, G); b)) -> Pb(F.p, ups(CTb(N, M, F, G); a)) := ups(CTb(N, M, F, G); r.m)
+check "its way, cart before" (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) : Pb(G.p, ups(CTcb(N, M, F, G); b)) -> Pb(F.p, ups(CTcb(N, M, F, G); a)) := ups(CTcb(N, M, F, G); r.m)
+fail "the other way, cart before" (N M : *) (F : Fib(N; cart, before)) (G : Fib(M; cart, before)) : Pb(F.p, ups(CTcb(N, M, F, G); a)) -> Pb(G.p, ups(CTcb(N, M, F, G); b)) := ups(CTcb(N, M, F, G); r.m)
+
+-- morphisms: at a cell of families one component for each of r.m and r.c. (con)
+-- at (mor) for the second is over the signature that ends with r.m alone, and there
+-- the first component is a square of total objects (S165)
+let MCT (N M : *) (F : Fib(N)) (G : Fib(M)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) }
+check "mor CT" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~> pull(b1; G)) (U : *) (a2 : U -> N) (b2 : U -> M) (r2 : pull(a2; F) ~> pull(b2; G)) (hW ha hb hrm hrc : Mor{ MCT(N, M, F, G) | V, a1, b1, r1 | U, a2, b2, r2 }) : _ := hrm
+check "mor MCT c" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~> pull(b1; G)) (U : *) (a2 : U -> N) (b2 : U -> M) (r2 : pull(a2; F) ~> pull(b2; G)) (hW ha hb hrm hrc : Mor{ MCT(N, M, F, G) | V, a1, b1, r1 | U, a2, b2, r2 }) : _ := hrc
+let MCE (N M : *) (F : Fib(N)) (G : Fib(M)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~= pull(b; G)) }
+check "mor CE" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~= pull(b1; G)) (U : *) (a2 : U -> N) (b2 : U -> M) (r2 : pull(a2; F) ~= pull(b2; G)) (hW ha hb hrm hrc : Mor{ MCE(N, M, F, G) | V, a1, b1, r1 | U, a2, b2, r2 }) : _ := hrm
+check "mor MCE c" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~= pull(b1; G)) (U : *) (a2 : U -> N) (b2 : U -> M) (r2 : pull(a2; F) ~= pull(b2; G)) (hW ha hb hrm hrc : Mor{ MCE(N, M, F, G) | V, a1, b1, r1 | U, a2, b2, r2 }) : _ := hrc
+let MCC (N M : *) (F : Fib(N)) (G : Fib(M)) := Last{ (W : *) (a : W -> N) (b : W -> M) (r : pull(a; F) ~> pull(b; G)) (s : pull(a; F) ~> pull(b; G)) (q : r ~~ s) }
+check "mor CC" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~> pull(b1; G)) (s1 : pull(a1; F) ~> pull(b1; G)) (q1 : r1 ~~ s1) (U : *) (a2 : U -> N) (b2 : U -> M) (r2 : pull(a2; F) ~> pull(b2; G)) (s2 : pull(a2; F) ~> pull(b2; G)) (q2 : r2 ~~ s2) (hW ha hb hrm hrc hsm hsc hqm hqc : Mor{ MCC(N, M, F, G) | V, a1, b1, r1, s1, q1 | U, a2, b2, r2, s2, q2 }) : _ := hqm
+check "mor MCC c" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~> pull(b1; G)) (s1 : pull(a1; F) ~> pull(b1; G)) (q1 : r1 ~~ s1) (U : *) (a2 : U -> N) (b2 : U -> M) (r2 : pull(a2; F) ~> pull(b2; G)) (s2 : pull(a2; F) ~> pull(b2; G)) (q2 : r2 ~~ s2) (hW ha hb hrm hrc hsm hsc hqm hqc : Mor{ MCC(N, M, F, G) | V, a1, b1, r1, s1, q1 | U, a2, b2, r2, s2, q2 }) : _ := hqc
+check "nat CT" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~> pull(b1; G)) (U : *) (a2 : U -> N) (b2 : U -> M) (r2 : pull(a2; F) ~> pull(b2; G)) (hW ha hb hrm hrc : Mor{ MCT(N, M, F, G) | V, a1, b1, r1 | U, a2, b2, r2 } ) (T : *) (x : T -> V) : _ := Nat{ MCT(N, M, F, G) | V, a1, b1, r1 | [Z az bz rz ; k ka kb kr => T -> Z] | U, a2, b2, r2 | hW, ha, hb, hrm, hrc | x }
+check "natb CT" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~> pull(b1; G)) (T : *) (x : T -> V) : _ := NatB{ MCT(N, M, F, G) | V, a1, b1, r1 | [Z az bz rz ; k ka kb kr => T -> Z] | x }
+check "unit CT" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~> pull(b1; G)) : _ := UnitB{ MCT(N, M, F, G) | V, a1, b1, r1 | [k ka kb kr => V -> N] | a1 }
+check "nat CE" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~= pull(b1; G)) (U : *) (a2 : U -> N) (b2 : U -> M) (r2 : pull(a2; F) ~= pull(b2; G)) (hW ha hb hrm hrc : Mor{ MCE(N, M, F, G) | V, a1, b1, r1 | U, a2, b2, r2 } ) (T : *) (x : T -> V) : _ := Nat{ MCE(N, M, F, G) | V, a1, b1, r1 | [Z az bz rz ; k ka kb kr => T -> Z] | U, a2, b2, r2 | hW, ha, hb, hrm, hrc | x }
+check "natb CE" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~= pull(b1; G)) (T : *) (x : T -> V) : _ := NatB{ MCE(N, M, F, G) | V, a1, b1, r1 | [Z az bz rz ; k ka kb kr => T -> Z] | x }
+check "unit CE" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~= pull(b1; G)) : _ := UnitB{ MCE(N, M, F, G) | V, a1, b1, r1 | [k ka kb kr => V -> N] | a1 }
+check "nat CC" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~> pull(b1; G)) (s1 : pull(a1; F) ~> pull(b1; G)) (q1 : r1 ~~ s1) (U : *) (a2 : U -> N) (b2 : U -> M) (r2 : pull(a2; F) ~> pull(b2; G)) (s2 : pull(a2; F) ~> pull(b2; G)) (q2 : r2 ~~ s2) (hW ha hb hrm hrc hsm hsc hqm hqc : Mor{ MCC(N, M, F, G) | V, a1, b1, r1, s1, q1 | U, a2, b2, r2, s2, q2 } ) (T : *) (x : T -> V) : _ := Nat{ MCC(N, M, F, G) | V, a1, b1, r1, s1, q1 | [Z az bz rz sz qz ; k ka kb kr ks kq => T -> Z] | U, a2, b2, r2, s2, q2 | hW, ha, hb, hrm, hrc, hsm, hsc, hqm, hqc | x }
+check "natb CC" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~> pull(b1; G)) (s1 : pull(a1; F) ~> pull(b1; G)) (q1 : r1 ~~ s1) (T : *) (x : T -> V) : _ := NatB{ MCC(N, M, F, G) | V, a1, b1, r1, s1, q1 | [Z az bz rz sz qz ; k ka kb kr ks kq => T -> Z] | x }
+check "unit CC" (N M : *) (F : Fib(N)) (G : Fib(M)) (V : *) (a1 : V -> N) (b1 : V -> M) (r1 : pull(a1; F) ~> pull(b1; G)) (s1 : pull(a1; F) ~> pull(b1; G)) (q1 : r1 ~~ s1) : _ := UnitB{ MCC(N, M, F, G) | V, a1, b1, r1, s1, q1 | [k ka kb kr ks kq => V -> N] | a1 }

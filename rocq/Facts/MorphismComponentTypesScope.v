@@ -24,31 +24,37 @@ Proof.
   exact (conj i_scope (conj x_scope (conj e_scope (conj W_scope I)))).
 Qed.
 
-Lemma el_component_type_scope n m d es v s j σ τ h ones :
-  j < mor_size (el v s) -> all_entries m [] [] None (el v s :: es) ->
+Lemma el_component_type_scope n m d es v s j σ τ h ones {bz} :
+  j < mor_size (el v s) -> all_entries m [] [] bz (el v s :: es) ->
   length σ = total entry_size (el v s :: es) -> scoped_args n σ ->
   length τ = total entry_size (el v s :: es) -> scoped_args n τ ->
   length h = total mor_size es + j -> scoped_args n h ->
   scoped_ty n (comp_ty d es (el v s) j σ τ h ones).
 Proof.
   intros index placed σ_width σ_scope τ_width τ_scope h_width h_scope.
-  destruct (top_el_carrier _ _ _ _ placed) as [rest ->].
-  cbn [total mor_size entry_size] in *.
-  unfold fib_size in σ_width, τ_width.
-  assert (σ_nth : forall i, i < 9 -> scoped_tm n (nth i σ (var 0))).
+  cbn [mor_size] in index.
+  set (offset := match es with proj _ :: _ => 1 | _ => 0 end).
+  assert (σ_bound : fib_size + offset < length σ).
+  { rewrite σ_width. destruct (top_el_carrier _ _ _ _ placed) as [[tail ->]|[B [tail ->]]];
+      unfold offset; cbn [total entry_size]; lia. }
+  assert (τ_bound : fib_size + offset < length τ) by lia.
+  assert (h_bound : offset + j < length h).
+  { rewrite h_width. destruct (top_el_carrier _ _ _ _ placed) as [[tail ->]|[B [tail ->]]];
+      unfold offset; cbn [total mor_size]; lia. }
+  unfold fib_size in σ_bound, τ_bound.
+  assert (σ_nth : forall i, i <= 8 + offset -> scoped_tm n (nth i σ (var 0))).
   { intros i bound. apply scoped_args_nth_default; [exact σ_scope|lia]. }
-  assert (τ_nth : forall i, i < 9 -> scoped_tm n (nth i τ (var 0))).
+  assert (τ_nth : forall i, i <= 8 + offset -> scoped_tm n (nth i τ (var 0))).
   { intros i bound. apply scoped_args_nth_default; [exact τ_scope|lia]. }
-  assert (h_nth : forall i, i <= j -> scoped_tm n (nth i h (var 0))).
+  assert (h_nth : forall i, i <= offset + j -> scoped_tm n (nth i h (var 0))).
   { intros i bound. apply scoped_args_nth_default; [exact h_scope|lia]. }
-  cbn [comp_ty el_at].
-  set (X := nth 8 σ (var 0)).
+  set (X := nth (8 + offset) σ (var 0)).
   set (E := nth 7 σ (var 0)).
   set (p := nth 6 σ (var 0)).
-  set (X' := nth 8 τ (var 0)).
+  set (X' := nth (8 + offset) τ (var 0)).
   set (E' := nth 7 τ (var 0)).
   set (p' := nth 6 τ (var 0)).
-  set (hX := nth j h (var 0)).
+  set (hX := nth (offset + j) h (var 0)).
   set (PB := pull E' X X' p' hX).
   assert (X_scope : scoped_tm n X) by (apply σ_nth; lia).
   assert (E_scope : scoped_tm n E) by (apply σ_nth; lia).

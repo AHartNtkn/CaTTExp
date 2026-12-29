@@ -11,12 +11,15 @@ let run_test t = match t () with Inl j -> run j
   | Inr (g, t) -> run (J_ctx g); (match rule_tm [] g t with None -> raise (Bad (No_rule (J_tm (g, t, Star)))) | Some (_, a) -> run (J_tm (g, t, a)); run (J_ty (g, a)))
 let names = ["identities, composites, whiskerings and cells at the free arrow"; "(arrow), and (con) along it"; "residuals"; "(eqv)"; "objects named by the rules, and (prod)";
   "signatures over objects"; "entries over the sort"; "cones of families"; "a small universe"; "morphisms over the sort"; "notions that no rule mentions"; "side conditions that hold"; "side conditions that fail";
-  "valid substitutions and relative arguments"; "invalid substitutions"; "coherence after contraction"; "inverse rules with the wrong gap"; "first parts of morphism signatures"; "invalid first parts of morphism signatures"]
-let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe"]
+  "valid substitutions and relative arguments"; "invalid substitutions"; "coherence after contraction"; "inverse rules with the wrong gap"; "first parts of morphism signatures"; "invalid first parts of morphism signatures";
+  "result types of (img) and (fill)"; "the image object and applications of operation symbols"]
+let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe";
+  "Core slice over ⋆⁺ at ◁"; "Core slice over ⋆⁻ at ▷";
+  "Core slice with the total-object source at ⋆⁺ ◁"; "Core slice with the total-object source at ⋆⁻ ▷"]
 let stopped = "stopped at the time limit"                 (* wrong in every group, also where a test must be refused *)
 let verdict limit t =
   tidy ();
-  Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> raise Slow)); ignore (Unix.alarm limit);
+  Share.reset (); Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> raise Slow)); ignore (Unix.alarm limit);
   let r = (try run_test t; Ok () with Bad e -> Error (show e) | Slow -> Error stopped) in ignore (Unix.alarm 0); r
 let () =
   let args = List.tl (Array.to_list Sys.argv) in

@@ -8,6 +8,32 @@ Proof.
   rewrite andb_true_iff, eqk_eq. intros [kind checked]. split; [exact kind|now apply IH].
 Qed.
 
+Lemma first_or_last_b_sound n P : first_or_last_b n P = true -> first_or_last P.
+Proof.
+  unfold first_or_last_b. rewrite orb_true_iff. intros [ordinary|slice].
+  - apply ordinary_signature. exact (check_placed_sound _ (checks_at_sound n) _ _ _ _ _ ordinary).
+  - destruct (signature_core_arg (entries P)) as [Z|]; [|discriminate].
+    rewrite !andb_true_iff in slice. destruct slice as [[placed core_base] sliced].
+    apply (core_slice_signature P Z).
+    + exact (check_placed_sound _ (checks_at_sound n) _ _ _ _ _ placed).
+    + now apply over_core_b_sound.
+    + exact (check_sliced_sound _ (checks_at_sound n) _ _ _ _ sliced).
+Qed.
+
+Lemma any_signature_b_sound n P : any_signature_b n P = true -> any_signature P.
+Proof.
+  unfold any_signature_b. rewrite andb_true_iff, orb_true_iff.
+  intros [checked complete]. split.
+  - destruct checked as [ordinary | slice].
+    + left. exact (check_entries_sound _ (checks_at_sound n) _ _ _ _ _ ordinary).
+    + right. destruct (signature_core_arg (entries P)) as [Z|]; [|discriminate].
+      apply andb_true_iff in slice as [placed over_Z]. exists Z. split.
+      * exact (check_entries_sound _ (checks_at_sound n) _ _ _ _ _ placed).
+      * now apply over_core_b_sound.
+  - destruct (entries P) as [|e es]; [exact I|].
+    exact (forallb_sound full_entry_b full_entry full_entry_b_sound es complete).
+Qed.
+
 Theorem side_b_sound s : side_b s = true -> side_holds s.
 Proof.
   destruct s as [k g A|Θ A|A|A|P|P]; cbn [side_b side_holds].
@@ -21,9 +47,6 @@ Proof.
   - apply coherent_b_sound.
   - destruct A; discriminate.
   - apply of_maps_b_sound.
-  - exact (check_placed_sound _ (checks_at_sound depth) (dir_mode P) [] [] None P).
-  - rewrite andb_true_iff. intros [checked complete]. split.
-    + exact (check_entries_sound _ (checks_at_sound depth) AnySignature [] [] None (entries P) checked).
-    + destruct (entries P) as [|e es]; [exact I|].
-      exact (forallb_sound full_entry_b full_entry full_entry_b_sound es complete).
+  - apply first_or_last_b_sound.
+  - apply any_signature_b_sound.
 Qed.

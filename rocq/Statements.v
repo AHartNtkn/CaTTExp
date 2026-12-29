@@ -1,5 +1,43 @@
 (* Statements in notes/conjectures/outbox/complete-rocq-formalization.md. *)
-From CaTTExp.Kernel Require Import Rules Scope.
+From CaTTExp.Kernel Require Import CompactContext Judgments PastingRules Renaming Scope.
+
+(* Thm 1 for the current judgments. Ambient renamings leave the target of a
+   complete substitution fixed. Pasting and context contraction are intrinsic
+   to the declaration domain and use a typed permutation of the entire domain.
+   In a contraction, the bijection of survivors may change when the order of
+   two variable endpoints changes. *)
+Definition Thm1 : Prop :=
+  (forall Σ, definitions_ok Σ -> forall Γ Δ F ρ,
+    typed_renaming Σ Γ Δ ρ ->
+    let source := F ++ Γ in
+    let target := ren_prefix ρ F ++ Δ in
+    let lifted := up_ren (length F) ρ in
+    (derivable Σ (j_ctx source) -> derivable Σ (j_ctx target)) /\
+    (forall A, derivable Σ (j_ty source A) -> derivable Σ (j_ty target (ren_ty lifted A))) /\
+    (forall t A, derivable Σ (j_tm source t A) -> derivable Σ (j_tm target (ren lifted t) (ren_ty lifted A))) /\
+    (forall τ T, derivable Σ (j_sub source τ T) -> derivable Σ (j_sub target (ren_args lifted τ) T)) /\
+    (forall E T δ, telescope_contracts Σ source E T δ ->
+      telescope_contracts Σ target (sub_tel (fun i => var (lifted i)) E) (ren_prefix lifted T) (ren_args lifted δ)) /\
+    (forall es, first_signature_over Σ source es ->
+      first_signature_over Σ target (entries (sub_sg (fun i => var (lifted i)) (Sg First es)))) /\
+    (forall es, last_signature_over Σ source es ->
+      last_signature_over Σ target (entries (sub_sg (fun i => var (lifted i)) (Sg Last es)))) /\
+    (forall t Xs Z, multimap_over Σ source t Xs Z ->
+      multimap_over Σ target (ren lifted t) (ren_args lifted Xs) (ren lifted Z))) /\
+  (forall Σ D E ρ,
+    typed_renaming Σ D E ρ ->
+    Permutation (map ρ (seq 0 (length D))) (seq 0 (length E)) ->
+    pasting (tyat D) (seq 0 (length D)) ->
+    pasting (tyat E) (seq 0 (length E))) /\
+  (forall Σ D E ρ s,
+    definitions_ok Σ -> typed_renaming Σ D E ρ ->
+    Permutation (map ρ (seq 0 (length D))) (seq 0 (length E)) ->
+    ct D s ->
+    exists t ψ, ct E t /\
+      (Permutation (map ψ (rest s)) (rest t) /\
+       (forall x y, In x (rest s) -> In y (rest s) -> ψ x = ψ y -> x = y)) /\
+      (forall x, In x (rest s) -> now E t (ψ x) = ren_ty ψ (now D s x)) /\
+      (forall i, i < length D -> ren ψ (kappa s i) = kappa t (ρ i))).
 
 (* Thm 2. Substitution by complete argument lists. The length of σ counts the
    variables it replaces and n counts the variables available after applying τ. *)
@@ -14,9 +52,189 @@ Definition Thm2 : Prop :=
   (forall n ρ σ τ, scoped_args (length σ) ρ -> scoped_args (length τ) σ -> scoped_args n τ ->
     compose_args (compose_args ρ σ) τ = compose_args ρ (compose_args σ τ)).
 
+(* Thm 3. A typed substitution acts on judgments over its target context.
+   A contraction carries both an annotation E and the displayed telescope T. *)
+Definition Thm3 : Prop :=
+  forall Σ, definitions_ok Σ -> forall Γ Δ σ,
+    derivable Σ (j_sub Δ σ Γ) ->
+    (forall A, derivable Σ (j_ty Γ A) -> derivable Σ (j_ty Δ (A[^ σ]))) /\
+    (forall t A, derivable Σ (j_tm Γ t A) -> derivable Σ (j_tm Δ (t[! σ]) (A[^ σ]))) /\
+    (forall t Xs Z, multimap_over Σ Γ t Xs Z ->
+      multimap_over Σ Δ (t[! σ]) (sub_args (at_ σ) Xs) (Z[! σ])) /\
+    (forall τ Θ, derivable Σ (j_sub Γ τ Θ) -> derivable Σ (j_sub Δ (compose_args τ σ) Θ)) /\
+    (forall E T δ, telescope_contracts Σ Γ E T δ ->
+      telescope_contracts Σ Δ (sub_tel (at_ σ) E) (sub_ctx (at_ σ) T) (sub_args (at_ σ) δ)) /\
+    (forall es, first_signature_over Σ Γ es ->
+      first_signature_over Σ Δ (entries (sub_sg (at_ σ) (Sg First es)))) /\
+    (forall es, last_signature_over Σ Γ es ->
+      last_signature_over Σ Δ (entries (sub_sg (at_ σ) (Sg Last es)))).
+
 (* Thm 5. Uniqueness of types, for any table of opaque definitions. *)
 Definition Thm5 : Prop :=
   forall Σ Γ t A B,
     derivable Σ (j_tm Γ t A) ->
     derivable Σ (j_tm Γ t B) ->
     A = B.
+
+(* Thm 6 item 5, with the arrow cases of telescope and contraction-β
+   formation. The two move clauses apply to the raw term mv. *)
+Definition Thm6_arrow : Prop :=
+  (forall Σ Γ Xs Ys Z bs p q,
+    let n := length Xs in
+    let H := arr_hom Xs Ys Z bs in
+    definitions_ok Σ ->
+    derivable Σ (j_ty Γ (ty_of H)) ->
+    derivable Σ (j_tm Γ p (ty_of (arr_end n H false))) ->
+    derivable Σ (j_tm Γ q (ty_of (arr_end n H true))) ->
+    derivable Σ (j_ty Γ (ty_of (tens (the_I n) H p q)))) /\
+  (forall Σ Γ Xs Ys Z bs c b,
+    let n := length Xs in
+    let H := arr_hom Xs Ys Z bs in
+    let A := ty_of (arr_end n H b) in
+    definitions_ok Σ ->
+    derivable Σ (j_ty Γ (ty_of H)) ->
+    derivable Σ (j_tm Γ c (ty_of H)) ->
+    derivable Σ (j_ty Γ A) /\
+    derivable Σ (j_tm Γ (term (at_end (the_I n) b (Cel H c))) A)) /\
+  (forall Σ Γ Xs Ys Z bs c,
+    let H := arr_hom Xs Ys Z bs in
+    let v := at_arrow (the_I (length Xs)) (Cel H c) in
+    definitions_ok Σ ->
+    derivable Σ (j_ty Γ (ty_of H)) ->
+    derivable Σ (j_tm Γ c (ty_of H)) ->
+    derivable Σ (j_tm Γ (term v) (ty_of (hom_of v)))) /\
+  (forall Σ Γ Xs Ys Z a b p q m k l,
+    let n := length Xs in
+    let H := arr_hom Xs Ys Z [] in
+    let B := maps (Xs ++ Ys) Z in
+    let A := cell To n B a b in
+    let gap := length (Xs ++ Ys) in
+    derivable Σ (j_ty Γ A) ->
+    derivable Σ (j_tm Γ p B) ->
+    derivable Σ (j_tm Γ q B) ->
+    derivable Σ (j_tm Γ m A) ->
+    derivable Σ (j_tm Γ k (cell Eq gap B a p)) ->
+    derivable Σ (j_tm Γ l (cell Eq gap B b q)) ->
+    derivable Σ (j_tm Γ (mv n H a b p q m k l) (ty_of (tens (the_I n) H p q)))) /\
+  (forall Σ Γ Xs Ys Z bs a b a' b' m k l,
+    let n := length Xs in
+    let H := arr_hom Xs Ys Z bs in
+    let A := ty_of (arr_end n H false) in
+    let B := ty_of (arr_end n H true) in
+    let I := the_I n in
+    definitions_ok Σ -> bs <> [] ->
+    derivable Σ (j_ty Γ (ty_of H)) ->
+    derivable Σ (j_ty Γ A) ->
+    derivable Σ (j_ty Γ B) ->
+    derivable Σ (j_tm Γ a A) ->
+    derivable Σ (j_tm Γ b B) ->
+    derivable Σ (j_tm Γ a' A) ->
+    derivable Σ (j_tm Γ b' B) ->
+    derivable Σ (j_tm Γ k (eqT A a a')) ->
+    derivable Σ (j_tm Γ l (eqT B b b')) ->
+    derivable Σ (j_tm Γ m (ty_of (tens I H a b))) ->
+    derivable Σ (j_tm Γ (mv n H a b a' b' m k l) (ty_of (tens I H a' b')))) /\
+  (forall Σ Γ Xs Ys Z bs p q r i A ps,
+    definitions_ok Σ ->
+    rule_tm Σ Γ (arr Xs Ys Z bs p q r i) = Some (ps, A) ->
+    Forall (derivable Σ) ps ->
+    derivable Σ (j_ty Γ A)) /\
+  (forall Σ Γ Xs Ys Z bs p q r T δ,
+    definitions_ok Σ ->
+    telescope_contracts Σ Γ (eArr Xs Ys Z bs p q r) T δ ->
+    derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T)) /\
+  (forall Σ Γ Xs Ys Z bs p q r T δ,
+    telescope_contracts Σ Γ (eArr Xs Ys Z bs p q r) T δ ->
+    derivable Σ (j_args Γ δ T)) /\
+  (forall Σ Γ Xs Ys Z bs p q r D t A ps,
+    definitions_ok Σ ->
+    rule_tm Σ Γ (conb (eArr Xs Ys Z bs p q r) D t) = Some (ps, A) ->
+    Forall (derivable Σ) ps ->
+    derivable Σ (j_ty Γ A)).
+
+(* Thm 6 item 6 for the nullary and binary product symbols and their rules. *)
+Definition Thm6_prod : Prop :=
+  (forall Σ, definitions_ok Σ -> forall h, h < 4 ->
+    let D := fst (kernel_symbol h) in
+    let A := snd (kernel_symbol h) in
+    derivable Σ (j_ctx D) /\ derivable Σ (j_ty D A)) /\
+  (forall Σ, definitions_ok Σ -> forall Γ h s A ps, h < 4 ->
+    rule_tm Σ Γ (op h s) = Some (ps, A) ->
+    Forall (derivable Σ) ps ->
+    derivable Σ (j_ty Γ A)).
+
+(* Thm 6 item 6 for both image symbols and their rules. *)
+Definition Thm6_img : Prop :=
+  (forall Σ, definitions_ok Σ -> forall h, 4 <= h < 6 ->
+    let D := fst (kernel_symbol h) in
+    let A := snd (kernel_symbol h) in
+    derivable Σ (j_ctx D) /\ derivable Σ (j_ty D A)) /\
+  (forall Σ, definitions_ok Σ -> forall Γ h s A ps, 4 <= h < 6 ->
+    rule_tm Σ Γ (op h s) = Some (ps, A) ->
+    Forall (derivable Σ) ps ->
+    derivable Σ (j_ty Γ A)).
+
+(* Thm 6 item 6 for both filling symbols and their rules. *)
+Definition Thm6_fill : Prop :=
+  (forall Σ, definitions_ok Σ -> forall h, 6 <= h < 8 ->
+    let D := fst (kernel_symbol h) in
+    let A := snd (kernel_symbol h) in
+    derivable Σ (j_ctx D) /\ derivable Σ (j_ty D A)) /\
+  (forall Σ, definitions_ok Σ -> forall Γ h s A ps, 6 <= h < 8 ->
+    rule_tm Σ Γ (op h s) = Some (ps, A) ->
+    Forall (derivable Σ) ps ->
+    derivable Σ (j_ty Γ A)).
+
+(* Thm 6 item 6 for the kernel operation symbols. *)
+Definition Thm6_6 : Prop :=
+  forall Σ, definitions_ok Σ -> forall h, h < symbol_count ->
+    let D := fst (kernel_symbol h) in
+    let A := snd (kernel_symbol h) in
+    (derivable Σ (j_ctx D) /\ derivable Σ (j_ty D A)) /\
+    (forall Γ s B ps,
+      rule_tm Σ Γ (op h s) = Some (ps, B) ->
+      Forall (derivable Σ) ps ->
+      derivable Σ (j_ty Γ B)).
+
+(* A named declaration can use only names from its suffix. Its type is
+   unchanged under any two substitutions that coincide on that suffix. *)
+Fixpoint contraction_presentation_order D st names : Prop :=
+  match names with
+  | [] => True
+  | x :: suffix =>
+      (forall f g, (forall i, In i suffix -> f i = g i) ->
+        sub_ty f (now D st x) = sub_ty g (now D st x)) /\
+      contraction_presentation_order D st suffix
+  end.
+
+(* Thm 7. Let Θ be a context. Contraction does not depend on choices.
+   Surviving names identify declarations across presentations. Concrete
+   contexts list the newest declaration first. The (ps) rules introduce
+   declarations in the order from oldest to newest. *)
+Definition Thm7 : Prop :=
+  forall Σ D, definitions_ok Σ -> derivable Σ (j_ctx D) ->
+    (forall s t, ct D s -> ct D t ->
+      rest s = rest t /\
+      (forall i, In i (rest s) -> now D s i = now D t i) /\
+      (forall i, i < length D -> kappa s i = kappa t i)) /\
+    (forall s t first second, ct D s -> ct D t ->
+      Permutation first (rest s) -> named_ps (now D s) first ->
+      Permutation second (rest t) -> named_ps (now D t) second ->
+      first = second /\
+      (forall i, In i first -> now D s i = now D t i) /\
+      (forall i, i < length D -> kappa s i = kappa t i)) /\
+    (forall st names, ct D st -> Permutation (rest st) names ->
+      contraction_presentation_order D st names ->
+      let target := compact_context D st names in
+      pasting (tyat target) (seq 0 (length target)) /\
+      derivable Σ (j_sub target (compact_arguments D st names) D)) /\
+    (forall st, ct D st ->
+      exists names, Permutation (rest st) names /\
+        contraction_presentation_order D st names /\
+        let target := compact_context D st names in
+        pasting (tyat target) (seq 0 (length target)) /\
+        derivable Σ (j_sub target (compact_arguments D st names) D)) /\
+    (forall st names, Forall (fun A => ~ is_eq A) D ->
+      (ct D st /\ Permutation (rest st) names /\ contraction_presentation_order D st names <->
+        st = State var (seq 0 (length D)) /\ Permutation (seq 0 (length D)) names /\
+        contraction_presentation_order D st names /\ pasting (tyat D) names)).

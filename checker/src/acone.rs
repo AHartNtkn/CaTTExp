@@ -20,10 +20,10 @@ impl Checker {
     /// a_y → a_x ; θ between earlier legs (the cone of a diagram with lax
     /// arrows, slice 2)
     pub(crate) fn is_arrow_cone(&mut self, b: BrepId) -> bool {
-        let Brep::Sig(true, es, ..) = self.st.breps.get(b).clone() else { return false };
+        let Brep::Sig(true, es, _, st) = self.st.breps.get(b).clone() else { return false };
         let mut thetas = vec![];
         let star = self.st.star;
-        if es.is_empty() || es[0].ty != star {
+        if !st.is_empty() || es.is_empty() || es[0].ty != star {
             return false;
         }
         let mut cells = 0;

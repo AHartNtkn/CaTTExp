@@ -12,6 +12,10 @@ Fixpoint locate_ (later es : list entry) (i : nat) : option (list entry * entry 
   | [] => None | e :: es => if i <? entry_size e then Some (later, e, es, i) else locate_ (e :: later) es (i - entry_size e) end.
 Definition locate := locate_ [].
 Definition is_carrier (es : list entry) (i : nat) : bool := match locate es i with Some (_, carrier, _, _) => true | _ => false end.
+(* Later entries contribute all of their variables to the carrier's index. *)
+Inductive carrier_at : list entry -> nat -> Prop :=
+| carrier_at_prefix later earlier :
+    carrier_at (later ++ carrier :: earlier) (total entry_size later).
 (* p and B, and El, of the carrier X = var i *)
 Definition proj_of (es : list entry) (i : nat) : option (tm * tm) := match locate es i with
   | Some (proj B :: _, carrier, _, _) => Some (var (i - 1), wk i B) | _ => None end.
@@ -61,7 +65,7 @@ Definition object_source_map (es : list entry) (σ τ h : list tm) (t : tm) : li
            Substitution for ambient variables can change the shape of the source. *)
         let n := total entry_size es in let m := total mor_size es in
         let body := sub (fun x => if x <? n then var (m + x) else var (x + m)) t in
-        con (eMor (Sg d es) σ) (maps [wk (n + m) tσ] body) (id_ob tσ) (h ++ τ)
+        con (ordinary_motive (eMor (Sg d es) σ)) (maps [wk (n + m) tσ] body) (id_ob tσ) (h ++ τ)
     end in ([tσ], map_).
 
 (* S(h) for a source S that is typed over the first m entries: h_X at a carrier, and 1⟨h⟩ otherwise. [ones] is 1_σ *)
@@ -69,7 +73,6 @@ Definition source_map (es : list entry) (σ τ h ones : list tm) (s : source) : 
   let at_part (m : nat) (k : nat -> nat -> list entry -> list tm -> list tm -> list tm -> list tm -> option (list tm * tm)) :=
     let later := firstn (length es - m) es in let a := total entry_size later in let b := total mor_size later in
     k a b (skipn (length es - m) es) (skipn a σ) (skipn a τ) (skipn b h) (skipn b ones) in
-  let nat_ es σ C p e := con (eMor (Sg d es) σ) C p e in
   match s with
   | of_ty _ None | of_value _ None => None
   | of_ty t (Some m) => at_part m (fun a _ es σ τ h _ =>
@@ -82,13 +85,17 @@ Definition source_map (es : list entry) (σ τ h ones : list tm) (s : source) : 
         let gvar := fun x => if x <? n then var (m + x) else var (x + m) in let K := n + m in
         let W := val_total (inst σ) in let q := val_map (inst σ) in let Y := val_source (inst σ) in
         let wτ := inst τ in let wgen := sub_value gvar w in
+        let wσ := wk_value K (inst σ) in let S_ := val_source wσ in
         (* S(h), and S(h) over k more variables *)
-        let CS := maps [wk K Y] (val_source wgen) in
-        let Sh k (e : list tm) := con (eMor (wk_sg k (Sg d es)) (map (wk k) σ)) (ren_ty (wk_in K k) CS) (id_ob (wk k Y)) e in
-        let C := eqT star (wk K W) (pull (val_total wgen) (wk K Y) (val_source wgen) (val_map wgen) (Sh K (vs 0 K))) in
-        let p := con (ePt false 1 (maps [Y] Y) (id_ob Y)) (eqT star (wk 2 W) (pull (wk 2 W) (wk 2 Y) (wk 2 Y) (wk 2 q) (var 1))) (fst (self W Y q))
-                   [conb (eMor (Sg d es) σ) CS (id_ob Y); Sh 0 (ones ++ σ)] in
-        let κ := nat_ es σ C p (h ++ τ) in
+        let CS := maps [S_] (val_source wgen) in
+        let Sh k (e : list tm) := con (ordinary_motive (eMor (wk_sg k (Sg d es)) (map (wk k) σ))) (ren_ty (wk_in K k) CS) (id_ob (wk k Y)) e in
+        let f := Sh K (vs 0 K) in
+        let C := eqT star (val_total wσ) (pull (val_total wgen) S_ (val_source wgen) (val_map wgen) f) in
+        let M := family_motive (Sg d es) σ [S_] (Some (Cocart, After))
+                   (motive_direct wσ) (motive_after wgen f) in
+        let p := con (ordinary_motive (ePt false 1 (maps [Y] Y) (id_ob Y))) (eqT star (wk 2 W) (pull (wk 2 W) (wk 2 Y) (wk 2 Y) (wk 2 q) (var 1))) (fst (self W Y q))
+                   [conb (ordinary_motive (eMor (Sg d es) σ)) CS (id_ob Y); Sh 0 (ones ++ σ)] in
+        let κ := con M C p (h ++ τ) in
         let B := pull_sg (val_total wτ) Y (val_source wτ) (val_map wτ) (Sh 0 (h ++ τ)) in
         Some ([W], thenm W (gen B 0) (val_total wτ) (cong_T star W (gen B 0) κ) (gen B 1)))
     | _ => at_part m (fun a _ es σ τ h _ =>
@@ -102,9 +109,9 @@ Definition gen_C (es : list entry) (a : atom) (σ ones : list tm) : ty :=
   ty_of (hom_of (along (entries (wk_sg K (Sg d es))) (wk_atom n K a) (map (wk K) σ) (vs m n) (vs 0 m) (map (wk K) ones) (var 0))).
 Definition point_of (es : list entry) (a : atom) (σ ones : list tm) (x : tm) : tm := term (along es a σ σ ones ones x).
 Definition carried (es : list entry) (a : atom) (σ τ h ones : list tm) (x : tm) : tm :=
-  con (eMor (Sg d es) σ) (gen_C es a σ ones) (point_of es a σ ones x) (h ++ τ).
+  con (ordinary_motive (eMor (Sg d es) σ)) (gen_C es a σ ones) (point_of es a σ ones x) (h ++ τ).
 Definition comp_at (es : list entry) (a : atom) (σ τ h ones : list tm) (x y : tm) : ty :=
   let R := along es a σ τ h ones y in eqT (ty_of (hom_of R)) (carried es a σ τ h ones x) (term R).
 Definition one_at (es : list entry) (a : atom) (σ ones : list tm) (x : tm) : tm :=
-  conb (eMor (Sg d es) σ) (gen_C es a σ ones) (point_of es a σ ones x).
+  conb (ordinary_motive (eMor (Sg d es) σ)) (gen_C es a σ ones) (point_of es a σ ones x).
 End Components.

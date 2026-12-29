@@ -1,9 +1,8 @@
-(* A carrier-dependent comma cannot use the raw structure projection
-   witness. Its ordinary or star comma projection is checked separately. *)
+(* An ordinary comma on a protected carrier cannot use the structure projection witness. *)
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import PlacesAmbientSyntax SourceSubstitution.
 
-Local Lemma protected_variable_not_fixed vis hid i :
+Lemma protected_variable_not_fixed vis hid i :
   i < total entry_size (vis ++ hid) -> ~ fixed_in vis hid (var i).
 Proof.
   intros inside [t same].
@@ -27,15 +26,6 @@ Local Lemma sliced_To_above_field_tail hid Z vis es k A t u r B s :
   sliced hid Z vis (field B s :: es).
 Proof.
   intro valid. inversion valid; subst; try contradiction; assumption.
-Qed.
-
-Local Lemma sliced_cone_tail hid Z vis es k F G r bs :
-  sliced hid Z vis (star_cell k F G r bs :: es) -> sliced hid Z vis es.
-Proof.
-  intro valid. inversion valid; subst; try contradiction; try assumption.
-  match goal with projection : or (star_cell _ _ _ _ _ = proj _) _ |- _ =>
-    destruct projection as [absurd|[record absurd]]; discriminate absurd
-  end.
 Qed.
 
 Local Lemma sliced_second_carrier_leg_impossible hid Z vis i Xs r A r' :
@@ -71,17 +61,5 @@ Proof.
   - destruct (comma_entries_false g N (var i) P n x) as (A & t & u & r & r' & r'' & entries).
     rewrite entries. intros _ slice.
     apply sliced_To_above_field_tail in slice.
-    exact (sliced_second_carrier_leg_impossible hid Z vis i _ _ _ _ inside slice).
-Qed.
-
-Theorem star_carrier_comma_not_sliced_structure hid Z vis flip N i F x M G r :
-  i < total entry_size vis ->
-  over_core (wk (total entry_size vis) Z) (entries (star_comma_sg flip N (var i) F x M G r)) ->
-  ~ sliced hid Z vis (entries (star_comma_sg flip N (var i) F x M G r)).
-Proof.
-  intro inside. destruct flip.
-  - intro over. discriminate over.
-  - intros _ slice.
-    apply sliced_cone_tail in slice.
     exact (sliced_second_carrier_leg_impossible hid Z vis i _ _ _ _ inside slice).
 Qed.

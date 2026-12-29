@@ -7,7 +7,7 @@ Definition top_sg : sg := Sg Last [carrier].
 Definition top : tm := gen top_sg 0.
 Definition bang (X : tm) : tm := lft top_sg [X] 0.                                (* ! : X → ⊤ *)
 (* f ≡ g for f, g : X → ⊤, by (unit): both are ≡ to [X] *)
-Definition to_bang (X f : tm) : tm := con (eLift top_sg [X]) (eqT (maps [wk 1 X] top) (bang (wk 1 X)) (var 0)) (reflT (maps [X] top) (bang X)) [f].
+Definition to_bang (X f : tm) : tm := con (ordinary_motive (eLift top_sg [X])) (eqT (maps [wk 1 X] top) (bang (wk 1 X)) (var 0)) (reflT (maps [X] top) (bang X)) [f].
 Definition top_eq (X f g : tm) : tm := glue (last_gap (view (maps [X] top))) [bang X; f; g] [(0, 1, to_bang X f); (0, 2, to_bang X g)] 1 2.
 Definition point_sg : sg := Sg First [field (maps [] (v 0)) []; carrier].          (* μ(X, x : ( ▸ X)) *)
 Definition point : tm := gen point_sg 0.

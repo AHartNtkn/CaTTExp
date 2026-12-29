@@ -24,19 +24,19 @@ Proof.
     rewrite up_sub_shift. apply wk_tm_scope_iff, action. lia.
 Qed.
 
-Lemma morphism_signature_weakening (slices : aligned_slice_ambient_transport) n k d es m :
-  all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
+Lemma morphism_signature_weakening n k d es m {bz} :
+  all_entries m [] [] bz es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   let P := wk_sg k (Sg d es) in
-  all_entries m [] [] None (entries P) /\
+  all_entries m [] [] (place_base (fun i => var (k + i)) [] bz) (entries P) /\
   scoped_sg (k + n) P /\ scoped_ctx (k + n) (sg_ctx (entries P)).
 Proof.
   intros placed signature context P.
-  destruct (placement_ambient_transport slices) as (_ & _ & _ & entries_place & _).
+  destruct placement_ambient_transport as (_ & _ & _ & entries_place & _).
   set (f := fun i => var (k + i)).
   assert (shift : P = sub_sg f (Sg d es)) by apply ConeSubstitution.wk_sg_as_sub.
   split.
   - pose proof (entries_place _ _ _ _ _ placed f) as image.
-    change (all_entries m [] [] None (substitute_entries (up_sub 0 f) es)) in image.
+    change (all_entries m [] [] (place_base f [] bz) (substitute_entries (up_sub 0 f) es)) in image.
     rewrite (PlacesAmbientPlacement.substitute_entries_zero_lift f es) in image.
     rewrite shift, substitute_entries_direction. exact image.
   - split.
@@ -44,14 +44,13 @@ Proof.
       destruct (ScopeTraversal.renaming_scope false) as (_ & _ & _ & scope_act & _).
       apply (scope_act _ n); [|exact signature].
       intros i bound. change (k + i < k + n). lia.
-    + pose proof (placed_signature_context_action f d m [] [] None es placed [] es eq_refl) as display.
+    + pose proof (placed_signature_context_action f d m [] [] bz es placed [] es eq_refl) as display.
       rewrite shift, display. apply (scoped_context_substitution n); [|exact context].
       intros i bound. change (k + i < k + n). lia.
 Qed.
 
-Lemma mor_ctx_checked_substitution (slices : aligned_slice_ambient_transport)
-    n f m d es σ τ ones :
-  all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
+Lemma mor_ctx_checked_substitution n f m d es σ τ ones {bz} :
+  all_entries m [] [] bz es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   length ones = total mor_size es ->
   sub_ctx f (mor_ctx (Sg d es) σ τ ones) =
@@ -70,10 +69,10 @@ Proof.
     apply substitute_entries_size. }
   assert (mor : total mor_size (entries P) = total mor_size es).
   { exact (RuleWidths.wk_signature_mor_length i (Sg d es)). }
-  destruct (morphism_signature_weakening slices n i d es m placed signature context)
+  destruct (morphism_signature_weakening n i d es m placed signature context)
     as (weak_placed & weak_signature & weak_context).
   cbv zeta in weak_placed, weak_signature, weak_context. fold P in weak_placed, weak_signature, weak_context.
-  pose proof (placed_signature_cut_atoms_substitution F d m [] [] None (entries P) weak_placed) as atoms.
+  pose proof (placed_signature_cut_atoms_substitution F d m [] [] _ (entries P) weak_placed) as atoms.
   assert (action := mor_ty_checked_substitution (i + n) F m d (entries P) i
     (map (wk i) σ) (map (wk i) τ) (vs 0 i) (map (wk i) ones) weak_placed).
   rewrite same in action.

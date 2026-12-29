@@ -24,7 +24,7 @@ Proof.
   - apply operation_result_scope; [exact kernel_symbols_scoped|exact registry].
   - apply contraction_result_scope.
   - apply contraction_beta_result_scope.
-    destruct E as [lf g A u|P s|P s|Xs Ys A bs p' q r|lf A B Ws t].
+    destruct (motive_tel E) as [lf g A u|P s|P s|Xs Ys A bs p' q r|lf A B Ws t].
     + intros K row _ _. exact (equality_point_scope Γ lf g A u K row).
     + intros K row _ _. exact (lift_point_scope Γ P s K row).
     + exact (morphism_point_scope checked_identity_components Σ Γ P s).
@@ -41,6 +41,14 @@ Theorem checked_registry_term_results Σ : definitions_ok Σ -> term_result_scop
 Proof.
   intros defined. apply scoped_registry_term_results.
   exact (definitions_ok_scoped_registry scoped_registry_term_results Σ defined).
+Qed.
+
+Theorem checked_symbol_scope Σ h Δ A :
+  definitions_ok Σ -> symbol Σ h = Some (Δ, A) -> scoped_ty (length Δ) A.
+Proof.
+  intros checked found.
+  apply (symbol_result_scope Σ h Δ A kernel_symbols_scoped); [|exact found].
+  exact (definitions_ok_scoped_registry scoped_registry_term_results Σ checked).
 Qed.
 
 Section CheckedRegistry.

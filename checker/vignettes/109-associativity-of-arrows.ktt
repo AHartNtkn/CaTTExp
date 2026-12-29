@@ -1,0 +1,128 @@
+-- Vignette 109 (S162, notes/associativity-from-connection.md §6). Composition of
+-- arrows between points top -> Z is associative (assoc, the last check), with no
+-- hypotheses, and without any equation of the coherence rule that says so.
+--
+-- For arrows m : z -> z1 and n : z1 -> z2 let L3 be the section of the family
+-- EJ(Z, z) over the free arrow that classifies (lift ; m) ; n. For q : s -> z the
+-- map phq(q) sends the lift to q and is 1 on the end Z (vignettes 105 and 106).
+-- So its value along L3 is (q ; m) ; n. By vignette 107 the value is also
+-- q ; psi, where psi depends on m and n only. For q = 1 this gives psi == m ; n.
+-- All this is up to loops of the points s, z and z2. By (nat) it is enough to
+-- have the equation in the free string, and there vignette 108 removes them.
+--
+-- What is used of the coherence rule, in this file and in all that it imports
+-- from vignettes 94 to 108: operations, identities, unit laws, and equations with
+-- at most two arrows between maps, all in one factor, whiskered by maps, or about
+-- composites of maps. No string of three arrows, no interchange, and no LamC.
+-- Associativity of composites of maps (asE) is used. It follows from (nat) by
+-- cayley-and-contraction.md §2, and vignette 83 has it for three maps (S168).
+import "108-loops-in-a-string.ktt"
+-- a point of the family over the end 1 comes from the end Z
+let FZn (E X : *) (p : E -> X) (z1 : T0 -> X) (Z : *) (i1 : Z == PB(E, T0, X, p, z1)) (u : D -> X) (j : T0 -> D) (uj : comp(j, u) == z1) (W : *) (m : W -> PB(E, D, X, p, u)) (r : comp(m, pb(E, D, X, p, u)) == comp(bang(W), j)) : W -> Z
+  := comp(pk(E, T0, X, p, z1, W, comp(m, pe(E, D, X, p, u)), bang(W), cje(refl(comp(comp(m, pe(E, D, X, p, u)), p)), sy(bc(bang(W), uj)), pfw(refl(comp(m, pe(E, D, X, p, u))), r, po(E, D, X, p, u)))), back(i1))
+let FZ (E X : *) (p : E -> X) (z1 : T0 -> X) (Z : *) (i1 : Z == PB(E, T0, X, p, z1)) (u : D -> X) (j : T0 -> D) (uj : comp(j, u) == z1) (W : *) (m : W -> PB(E, D, X, p, u)) (r : comp(m, pb(E, D, X, p, u)) == comp(bang(W), j))
+  : m == comp(FZn(E, X, p, z1, Z, i1, u, j, uj, W, m, r), comp(abs(i1), pbm(E, T0, D, X, p, z1, u, j, uj)))
+  := tr(sy(pku(E, D, X, p, u, W, comp(m, pe(E, D, X, p, u)), comp(bang(W), j), pfw(refl(comp(m, pe(E, D, X, p, u))), r, po(E, D, X, p, u)), m, refl(comp(m, pe(E, D, X, p, u))), r, rf3(pfw(refl(comp(m, pe(E, D, X, p, u))), r, po(E, D, X, p, u))))),
+     tr(pfac(E, T0, D, X, p, z1, u, j, uj, W, comp(m, pe(E, D, X, p, u)), bang(W), pfw(refl(comp(m, pe(E, D, X, p, u))), r, po(E, D, X, p, u))),
+        sy(tr(asE(pk(E, T0, X, p, z1, W, comp(m, pe(E, D, X, p, u)), bang(W), cje(refl(comp(comp(m, pe(E, D, X, p, u)), p)), sy(bc(bang(W), uj)), pfw(refl(comp(m, pe(E, D, X, p, u))), r, po(E, D, X, p, u)))), back(i1), comp(abs(i1), pbm(E, T0, D, X, p, z1, u, j, uj))), wl(pk(E, T0, X, p, z1, W, comp(m, pe(E, D, X, p, u)), bang(W), cje(refl(comp(comp(m, pe(E, D, X, p, u)), p)), sy(bc(bang(W), uj)), pfw(refl(comp(m, pe(E, D, X, p, u))), r, po(E, D, X, p, u)))), tr(sy(asE(back(i1), abs(i1), pbm(E, T0, D, X, p, z1, u, j, uj))), tr(wr(bki(i1), pbm(E, T0, D, X, p, z1, u, j, uj)), luE(pbm(E, T0, D, X, p, z1, u, j, uj)))))))))
+-- the end of the lift is the point z of the end Z
+let LJ1 (Z : *) (z : T0 -> Z) : comp(comp(j1, LJ(Z, z)), yJ(Z, z)) == comp(bang(T0), j1)
+  := tr(asE(j1, LJ(Z, z), yJ(Z, z)), tr(wl(j1, LJy(Z, z)), tr(ruE(j1), sy(tr(wr(eqT(T0, bang(T0), id(T0)), j1), luE(j1))))))
+let zJ (Z : *) (z : T0 -> Z) : T0 -> Z := FZn(sE(Z, z), sX(Z, z), ups(SH(Z, z); F.p), ups(SH(Z, z); z1), Z, ups(SH(Z, z); w1.i), ua(Z, z), j1, u1J(Z, z), T0, comp(j1, LJ(Z, z)), LJ1(Z, z))
+let zJz (Z : *) (z : T0 -> Z) : zJ(Z, z) == z := Nat{ Po | T0, id(T0) | [Y y ; k k0 => zJ(Y, y) == y] | Z, z | z, ud(T0, T0, Z, id(T0), z, z, luE(z)) | eqT(T0, zJ(T0, id(T0)), id(T0)) }
+let cL (Z : *) (z : T0 -> Z) : comp(j1, LJ(Z, z)) == comp(z, iZ(Z, z))
+  := tr(FZ(sE(Z, z), sX(Z, z), ups(SH(Z, z); F.p), ups(SH(Z, z); z1), Z, ups(SH(Z, z); w1.i), ua(Z, z), j1, u1J(Z, z), T0, comp(j1, LJ(Z, z)), LJ1(Z, z)), wr(zJz(Z, z), iZ(Z, z)))
+check "the lift, as an arrow into the end Z" (Z : *) (z : T0 -> Z) : comp(j0, LJ(Z, z)) ->[0] comp(z, iZ(Z, z)) := cj(refl(comp(j0, LJ(Z, z))), cL(Z, z), whiskR(jy, LJ(Z, z)))
+-- the section of EJ over J given by the lift, then m, then n
+let iq (Z : *) (z h : T0 -> Z) := comp(h, iZ(Z, z))
+let ll (Z : *) (z : T0 -> Z) : comp(j0, LJ(Z, z)) ->[0] iq(Z, z, z) := cj(refl(comp(j0, LJ(Z, z))), cL(Z, z), whiskR(jy, LJ(Z, z)))
+let mi (Z : *) (z g h : T0 -> Z) (m : g ->[0] h) : iq(Z, z, g) ->[0] iq(Z, z, h) := whiskR(m, iZ(Z, z))
+let a3 (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) : comp(j0, LJ(Z, z)) ->[0] iq(Z, z, z2) := vcomp(vcomp(ll(Z, z), mi(Z, z, z, z1, m)), mi(Z, z, z1, z2, n))
+let L3 (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) : D -> EJ(Z, z) := Vm(T0, EJ(Z, z), comp(j0, LJ(Z, z)), iq(Z, z, z2), a3(Z, z, z1, z2, m, n))
+let X0 (Z : *) (z : T0 -> Z) : comp(comp(j0, LJ(Z, z)), yJ(Z, z)) == j0 := tr(asE(j0, LJ(Z, z), yJ(Z, z)), tr(wl(j0, LJy(Z, z)), ruE(j0)))
+let X1' (Z : *) (z : T0 -> Z) : comp(comp(j1, LJ(Z, z)), yJ(Z, z)) == j1 := tr(asE(j1, LJ(Z, z), yJ(Z, z)), tr(wl(j1, LJy(Z, z)), ruE(j1)))
+let kb (Z : *) (h : T0 -> Z) : comp(h, comp(bang(Z), j1)) == j1 := tr(sy(asE(h, bang(Z), j1)), tr(wr(eqT(T0, comp(h, bang(Z)), id(T0)), j1), luE(j1)))
+let ki (Z : *) (z h : T0 -> Z) : comp(iq(Z, z, h), yJ(Z, z)) == j1 := tr(asE(h, iZ(Z, z), yJ(Z, z)), tr(wl(h, k1J(sX(Z, z), car(SH(Z, z); F.E), ups(SH(Z, z); F.p), ups(SH(Z, z); F.al), ups(SH(Z, z); F.o), ups(SH(Z, z); F.l), ups(SH(Z, z); F.c), ups(SH(Z, z); F.j), ups(SH(Z, z); F.k), ua(Z, z), ups(SH(Z, z); z1), u1J(Z, z), Z, ups(SH(Z, z); w1.i))), kb(Z, h)))
+let kiy (Z : *) (z g h : T0 -> Z) (m : g ->[0] h) : cj(ki(Z, z, g), ki(Z, z, h), whiskR(mi(Z, z, g, h, m), yJ(Z, z))) == id0(j1)
+  := tr2(whc(m, k1J(sX(Z, z), car(SH(Z, z); F.E), ups(SH(Z, z); F.p), ups(SH(Z, z); F.al), ups(SH(Z, z); F.o), ups(SH(Z, z); F.l), ups(SH(Z, z); F.c), ups(SH(Z, z); F.j), ups(SH(Z, z); F.k), ua(Z, z), ups(SH(Z, z); z1), u1J(Z, z), Z, ups(SH(Z, z); w1.i)), kb(Z, g), kb(Z, h)), tr2(ctau(m, eqT(T0, comp(g, bang(Z)), id(T0)), eqT(T0, comp(h, bang(Z)), id(T0)), luE(j1), luE(j1)),
+     tr2(ctau2(luE(j1), luE(j1), eqA(T0, id(T0), id(T0), cj(eqT(T0, comp(g, bang(Z)), id(T0)), eqT(T0, comp(h, bang(Z)), id(T0)), whiskR(m, bang(Z))), id0(id(T0)))), w1c(j1))))
+coh cjzr (x y : *) (u z : x -> y) (P0 : u == z) (v : x -> y) (P1 : v == z) (z2 : x -> y) (X : u == z2) : cj(X, tr(P1, tr(sy(P0), X)), cj(sy(P0), sy(P1), id0(z))) == id0(z2)
+let cjzs {x y : *} {u z v : x -> y} (P0 : u == z) (P1 : v == z) {z2 : x -> y} (X : u == z2) {B : u ->[0] v} (e : cj(P0, P1, B) == id0(z)) : cj(X, tr(P1, tr(sy(P0), X)), B) == id0(z2)
+  := tr2(sy2(cjc3(X, tr(P1, tr(sy(P0), X)), cjiv2(e))), cjzr(P0, P1, X))
+let X1 (Z : *) (z : T0 -> Z) : comp(iq(Z, z, z), yJ(Z, z)) == j1 := tr(sy(wr(cL(Z, z), yJ(Z, z))), X1'(Z, z))
+let X2 (Z : *) (z z1 : T0 -> Z) : comp(iq(Z, z, z1), yJ(Z, z)) == j1 := tr(ki(Z, z, z1), tr(sy(ki(Z, z, z)), X1(Z, z)))
+let X3 (Z : *) (z z1 z2 : T0 -> Z) : comp(iq(Z, z, z2), yJ(Z, z)) == j1 := tr(ki(Z, z, z2), tr(sy(ki(Z, z, z1)), X2(Z, z, z1)))
+coh wsw (x y : *) (g g' : x -> y) (u : g == g') (z : *) (t : y -> z) (f : x -> z) (l : comp(g, t) == f) : tr(wr(u, t), tr(sy(wr(u, t)), l)) == l
+let lly (Z : *) (z : T0 -> Z) : cj(X0(Z, z), X1(Z, z), whiskR(ll(Z, z), yJ(Z, z))) == jy
+  := tr2(wcj(whiskR(jy, LJ(Z, z)), refl(comp(j0, LJ(Z, z))), cL(Z, z), X0(Z, z), X1(Z, z)), tr2(cjc(whiskR(whiskR(jy, LJ(Z, z)), yJ(Z, z)), trre(X0(Z, z)), wsw(cL(Z, z), X1'(Z, z))), tr2(whc(jy, LJy(Z, z), ruE(j0), ruE(j1)), cjr(jy))))
+let a3y (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) : cj(X0(Z, z), X3(Z, z, z1, z2), whiskR(a3(Z, z, z1, z2, m, n), yJ(Z, z))) == jy
+  := tr2(vj(vcomp(ll(Z, z), mi(Z, z, z, z1, m)), mi(Z, z, z1, z2, n), X0(Z, z), X2(Z, z, z1), X3(Z, z, z1, z2)),
+     tr2(vcd(cj(X0(Z, z), X2(Z, z, z1), whiskR(vcomp(ll(Z, z), mi(Z, z, z, z1, m)), yJ(Z, z))), cjzs(ki(Z, z, z1), ki(Z, z, z2), X2(Z, z, z1), kiy(Z, z, z1, z2, n))), tr2(vru(cj(X0(Z, z), X2(Z, z, z1), whiskR(vcomp(ll(Z, z), mi(Z, z, z, z1, m)), yJ(Z, z)))),
+     tr2(vj(ll(Z, z), mi(Z, z, z, z1, m), X0(Z, z), X1(Z, z), X2(Z, z, z1)),
+     tr2(vcd(cj(X0(Z, z), X1(Z, z), whiskR(ll(Z, z), yJ(Z, z))), cjzs(ki(Z, z, z), ki(Z, z, z1), X1(Z, z), kiy(Z, z, z, z1, m))), tr2(vru(cj(X0(Z, z), X1(Z, z), whiskR(ll(Z, z), yJ(Z, z)))), lly(Z, z)))))))
+let L3y (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) : comp(L3(Z, z, z1, z2, m, n), yJ(Z, z)) == id(D)
+  := VIu2(T0, D, j0, j1, jy, comp(L3(Z, z, z1, z2, m, n), yJ(Z, z)), id(D),
+       tr(sy(asE(j0, L3(Z, z, z1, z2, m, n), yJ(Z, z))), tr(wr(v0(T0, EJ(Z, z), comp(j0, LJ(Z, z)), iq(Z, z, z2), a3(Z, z, z1, z2, m, n)), yJ(Z, z)), X0(Z, z))), tr(sy(asE(j1, L3(Z, z, z1, z2, m, n), yJ(Z, z))), tr(wr(v1(T0, EJ(Z, z), comp(j0, LJ(Z, z)), iq(Z, z, z2), a3(Z, z, z1, z2, m, n)), yJ(Z, z)), X3(Z, z, z1, z2))),
+       tr2(ctau(jy, v0(T0, EJ(Z, z), comp(j0, LJ(Z, z)), iq(Z, z, z2), a3(Z, z, z1, z2, m, n)), v1(T0, EJ(Z, z), comp(j0, LJ(Z, z)), iq(Z, z, z2), a3(Z, z, z1, z2, m, n)), X0(Z, z), X3(Z, z, z1, z2)), tr2(ctau2(X0(Z, z), X3(Z, z, z1, z2), vy(T0, EJ(Z, z), comp(j0, LJ(Z, z)), iq(Z, z, z2), a3(Z, z, z1, z2, m, n))), a3y(Z, z, z1, z2, m, n))),
+       ruE(j0), ruE(j1), cjr(jy))
+-- the values of phq along that section
+let K1 (Z : *) (z s : T0 -> Z) (q : s ->[0] z) (h : T0 -> Z) : comp(iq(Z, z, h), phq(Z, z, s, q)) == h := tr(asE(h, iZ(Z, z), phq(Z, z, s, q)), tr(wl(h, phqi(Z, z, s, q)), ruE(h)))
+let K1y (Z : *) (z s : T0 -> Z) (q : s ->[0] z) (g h : T0 -> Z) (m : g ->[0] h) : cj(K1(Z, z, s, q, g), K1(Z, z, s, q, h), whiskR(mi(Z, z, g, h, m), phq(Z, z, s, q))) == m := tr2(whc(m, phqi(Z, z, s, q), ruE(g), ruE(h)), cjr(m))
+let Y0 (Z : *) (z s : T0 -> Z) (q : s ->[0] z) : comp(comp(j0, LJ(Z, z)), phq(Z, z, s, q)) == s := tr(asE(j0, LJ(Z, z), phq(Z, z, s, q)), tr(wl(j0, phqL(Z, z, s, q)), tz0(Z, z, s, q)))
+let Y1 (Z : *) (z s : T0 -> Z) (q : s ->[0] z) : comp(comp(j1, LJ(Z, z)), phq(Z, z, s, q)) == z := tr(asE(j1, LJ(Z, z), phq(Z, z, s, q)), tr(wl(j1, phqL(Z, z, s, q)), tz1(Z, z, s, q)))
+let tht (Z : *) (z s : T0 -> Z) (q : s ->[0] z) : z == z := tr(sy(Y1(Z, z, s, q)), tr(wr(cL(Z, z), phq(Z, z, s, q)), K1(Z, z, s, q, z)))
+coh cje2 (x y : *) (u v : x -> y) (A : u ->[0] v) (s : x -> y) (a : u == s) (w : x -> y) (b' : v == w) (w' : x -> y) (b : v == w') : cj(a, b, A) == vcomp(cj(a, b', A), ab0(tr(sy(b'), b)))
+let llv (Z : *) (z s : T0 -> Z) (q : s ->[0] z) : cj(Y0(Z, z, s, q), K1(Z, z, s, q, z), whiskR(ll(Z, z), phq(Z, z, s, q))) == vcomp(q, ab0(tht(Z, z, s, q)))
+  := tr2(wcj(whiskR(jy, LJ(Z, z)), refl(comp(j0, LJ(Z, z))), cL(Z, z), Y0(Z, z, s, q), K1(Z, z, s, q, z)), tr2(cjc1(whiskR(whiskR(jy, LJ(Z, z)), phq(Z, z, s, q)), tr(wr(cL(Z, z), phq(Z, z, s, q)), K1(Z, z, s, q, z)), trre(Y0(Z, z, s, q))),
+     tr2(cje2(whiskR(whiskR(jy, LJ(Z, z)), phq(Z, z, s, q)), Y0(Z, z, s, q), Y1(Z, z, s, q), tr(wr(cL(Z, z), phq(Z, z, s, q)), K1(Z, z, s, q, z))), vcg(ab0(tht(Z, z, s, q)), tr2(whc(jy, phqL(Z, z, s, q), tz0(Z, z, s, q), tz1(Z, z, s, q)), tzy(Z, z, s, q))))))
+let a3v (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) (s : T0 -> Z) (q : s ->[0] z) : cj(Y0(Z, z, s, q), K1(Z, z, s, q, z2), whiskR(a3(Z, z, z1, z2, m, n), phq(Z, z, s, q))) == vcomp(vcomp(vcomp(q, ab0(tht(Z, z, s, q))), m), n)
+  := tr2(vj(vcomp(ll(Z, z), mi(Z, z, z, z1, m)), mi(Z, z, z1, z2, n), Y0(Z, z, s, q), K1(Z, z, s, q, z1), K1(Z, z, s, q, z2)),
+     tr2(vcd(cj(Y0(Z, z, s, q), K1(Z, z, s, q, z1), whiskR(vcomp(ll(Z, z), mi(Z, z, z, z1, m)), phq(Z, z, s, q))), K1y(Z, z, s, q, z1, z2, n)),
+         vcg(n, tr2(vj(ll(Z, z), mi(Z, z, z, z1, m), Y0(Z, z, s, q), K1(Z, z, s, q, z), K1(Z, z, s, q, z1)),
+                tr2(vcd(cj(Y0(Z, z, s, q), K1(Z, z, s, q, z), whiskR(ll(Z, z), phq(Z, z, s, q))), K1y(Z, z, s, q, z, z1, m)), vcg(m, llv(Z, z, s, q)))))))
+let b0L (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) (s : T0 -> Z) (q : s ->[0] z) := tr(sy(asE(j0, L3(Z, z, z1, z2, m, n), phq(Z, z, s, q))), tr(wr(v0(T0, EJ(Z, z), comp(j0, LJ(Z, z)), iq(Z, z, z2), a3(Z, z, z1, z2, m, n)), phq(Z, z, s, q)), Y0(Z, z, s, q)))
+let b1L (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) (s : T0 -> Z) (q : s ->[0] z) := tr(sy(asE(j1, L3(Z, z, z1, z2, m, n), phq(Z, z, s, q))), tr(wr(v1(T0, EJ(Z, z), comp(j0, LJ(Z, z)), iq(Z, z, z2), a3(Z, z, z1, z2, m, n)), phq(Z, z, s, q)), K1(Z, z, s, q, z2)))
+let L3v (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) (s : T0 -> Z) (q : s ->[0] z) : cj(b0L(Z, z, z1, z2, m, n, s, q), b1L(Z, z, z1, z2, m, n, s, q), whiskR(jy, comp(L3(Z, z, z1, z2, m, n), phq(Z, z, s, q)))) == vcomp(vcomp(vcomp(q, ab0(tht(Z, z, s, q))), m), n)
+  := tr2(ctau(jy, v0(T0, EJ(Z, z), comp(j0, LJ(Z, z)), iq(Z, z, z2), a3(Z, z, z1, z2, m, n)), v1(T0, EJ(Z, z), comp(j0, LJ(Z, z)), iq(Z, z, z2), a3(Z, z, z1, z2, m, n)), Y0(Z, z, s, q), K1(Z, z, s, q, z2)), tr2(ctau2(Y0(Z, z, s, q), K1(Z, z, s, q, z2), vy(T0, EJ(Z, z), comp(j0, LJ(Z, z)), iq(Z, z, z2), a3(Z, z, z1, z2, m, n))), a3v(Z, z, z1, z2, m, n, s, q)))
+-- the two readings of the value together
+let g0L (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) (s : T0 -> Z) (q : s ->[0] z) := tr(wl(j0, PHR(EJ(Z, z), yJ(Z, z), Z, z, s, q, g2(EJ(Z, z), yJ(Z, z), Z, VJ(Z, z)), g2i(Z, z), mdJ(Z, z), L3(Z, z, z1, z2, m, n), L3y(Z, z, z1, z2, m, n))), gcV0(Z, z, s, q, Pi(yJ(Z, z), Z), kp(EJ(Z, z), D, yJ(Z, z), Z), g2(EJ(Z, z), yJ(Z, z), Z, VJ(Z, z)), mdJ(Z, z), RD(EJ(Z, z), yJ(Z, z), Z, L3(Z, z, z1, z2, m, n), L3y(Z, z, z1, z2, m, n)), kRD(EJ(Z, z), yJ(Z, z), Z, L3(Z, z, z1, z2, m, n), L3y(Z, z, z1, z2, m, n))))
+let g1L (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) (s : T0 -> Z) (q : s ->[0] z) := tr(wl(j1, PHR(EJ(Z, z), yJ(Z, z), Z, z, s, q, g2(EJ(Z, z), yJ(Z, z), Z, VJ(Z, z)), g2i(Z, z), mdJ(Z, z), L3(Z, z, z1, z2, m, n), L3y(Z, z, z1, z2, m, n))), gcV1(Z, z, s, q, Pi(yJ(Z, z), Z), kp(EJ(Z, z), D, yJ(Z, z), Z), g2(EJ(Z, z), yJ(Z, z), Z, VJ(Z, z)), mdJ(Z, z), RD(EJ(Z, z), yJ(Z, z), Z, L3(Z, z, z1, z2, m, n), L3y(Z, z, z1, z2, m, n))))
+let psL (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) := psi(Z, z, Pi(yJ(Z, z), Z), kp(EJ(Z, z), D, yJ(Z, z), Z), g2(EJ(Z, z), yJ(Z, z), Z, VJ(Z, z)), mdJ(Z, z), RD(EJ(Z, z), yJ(Z, z), Z, L3(Z, z, z1, z2, m, n), L3y(Z, z, z1, z2, m, n)), kRD(EJ(Z, z), yJ(Z, z), Z, L3(Z, z, z1, z2, m, n), L3y(Z, z, z1, z2, m, n)))
+coh cj4 (x y : *) (u v : x -> y) (A : u ->[0] v) (s : x -> y) (a : u == s) (s' : x -> y) (a' : u == s') (w : x -> y) (b : v == w) (w' : x -> y) (b' : v == w')
+  : cj(a, b, A) == vcomp(ab0(tr(sy(a), a')), vcomp(cj(a', b', A), ab0(tr(sy(b'), b))))
+let sgL (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) (s : T0 -> Z) (q : s ->[0] z) := tr(sy(b0L(Z, z, z1, z2, m, n, s, q)), g0L(Z, z, z1, z2, m, n, s, q))
+let taL (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) (s : T0 -> Z) (q : s ->[0] z) := tr(sy(g1L(Z, z, z1, z2, m, n, s, q)), b1L(Z, z, z1, z2, m, n, s, q))
+let EQ (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) (s : T0 -> Z) (q : s ->[0] z) : vcomp(vcomp(vcomp(q, ab0(tht(Z, z, s, q))), m), n) == vcomp(ab0(sgL(Z, z, z1, z2, m, n, s, q)), vcomp(vcomp(q, vcomp(ab0(omg(Z, z, s, q)), psL(Z, z, z1, z2, m, n))), ab0(taL(Z, z, z1, z2, m, n, s, q))))
+  := tr2(sy2(L3v(Z, z, z1, z2, m, n, s, q)), tr2(cj4(whiskR(jy, comp(L3(Z, z, z1, z2, m, n), phq(Z, z, s, q))), b0L(Z, z, z1, z2, m, n, s, q), g0L(Z, z, z1, z2, m, n, s, q), b1L(Z, z, z1, z2, m, n, s, q), g1L(Z, z, z1, z2, m, n, s, q)), vcd(ab0(sgL(Z, z, z1, z2, m, n, s, q)), vcg(ab0(taL(Z, z, z1, z2, m, n, s, q)), SV(EJ(Z, z), yJ(Z, z), Z, z, s, q, g2(EJ(Z, z), yJ(Z, z), Z, VJ(Z, z)), g2i(Z, z), mdJ(Z, z), L3(Z, z, z1, z2, m, n), L3y(Z, z, z1, z2, m, n))))))
+-- the loop of z in the value of the lift vanishes on q, by (nat) from the free arrow
+let unL {x y : *} {f g : x -> y} (a : f ->[0] g) (l : g == g) (e : vcomp(ab0(l), id0(g)) == id0(g)) : vcomp(a, ab0(l)) == a := tr2(vcd(a, tr2(sy2(vru(ab0(l))), e)), vru(a))
+let thq (Z : *) (z s : T0 -> Z) (q : s ->[0] z) : vcomp(q, ab0(tht(Z, z, s, q))) == q
+  := Nat{ VI(T0) | D, j0, j1, jy | [Y y0 y1 y ; k k0 k1 k2 => vcomp(y, ab0(tht(Y, y1, y0, y))) == y] | Z, s, z, q | Vm(T0, Z, s, z, q), liftS(VI(T0); Z, s, z, q; y0), liftS(VI(T0); Z, s, z, q; y1), liftS(VI(T0); Z, s, z, q; y)
+     | unL(jy, tht(D, j1, j0, jy), loopD(tht(D, j1, j0, jy))) }
+let EQ' (Z : *) (z z1 z2 : T0 -> Z) (m : z ->[0] z1) (n : z1 ->[0] z2) (s : T0 -> Z) (q : s ->[0] z) : vcomp(vcomp(q, m), n) == vcomp(ab0(sgL(Z, z, z1, z2, m, n, s, q)), vcomp(vcomp(q, vcomp(ab0(omg(Z, z, s, q)), psL(Z, z, z1, z2, m, n))), ab0(taL(Z, z, z1, z2, m, n, s, q))))
+  := tr2(sy2(vcg(n, vcg(m, thq(Z, z, s, q)))), EQ(Z, z, z1, z2, m, n, s, q))
+-- associativity for the free string
+let c23 : t1 == vcomp(c2, c3) := vcd(c2, vru(c3))
+let lp1 (l : p1 == p1) : vcomp(ab0(l), vcomp(c2, c3)) == vcomp(c2, c3) := tr2(vcd(ab0(l), sy2(c23)), tr2(loop1(l), c23))
+let c123 : t0 == vcomp(c1, vcomp(c2, c3)) := vcd(c1, c23)
+let lp0 (l : p0 == p0) : vcomp(ab0(l), vcomp(c1, vcomp(c2, c3))) == vcomp(c1, vcomp(c2, c3)) := tr2(vcd(ab0(l), sy2(c123)), tr2(loop0(l), c123))
+coh as1 (x y : *) (a b c : x -> y) (l : a == b) (w : b == c) (d : x -> y) (P : c ->[0] d) (e : x -> y) (t : d == e) : vcomp(ab0(l), vcomp(vcomp(id0(b), vcomp(ab0(w), P)), ab0(t))) == vcomp(ab0(tr(l, w)), vcomp(P, ab0(t)))
+coh as2 (x y : *) (a b : x -> y) (l : a == b) (c : x -> y) (A : b ->[0] c) : vcomp(ab0(sy(l)), vcomp(ab0(l), A)) == A
+coh as3 (x y : *) (a b : x -> y) (l : a == b) (c : x -> y) (Q : b ->[0] c) (c' : x -> y) (w : c == c') (d : x -> y) (P : c' ->[0] d) (e : x -> y) (t1 : d == e) (e' : x -> y) (t : d == e')
+  : vcomp(ab0(l), vcomp(vcomp(Q, vcomp(ab0(w), P)), ab0(t))) == vcomp(vcomp(ab0(l), vcomp(Q, vcomp(ab0(w), vcomp(P, ab0(t1))))), ab0(tr(sy(t1), t)))
+let s1 := sgL(S, p1, p2, p3, c2, c3, p1, id0(p1))
+let w1' := omg(S, p1, p1, id0(p1))
+let T1' := taL(S, p1, p2, p3, c2, c3, p1, id0(p1))
+let P1 := psL(S, p1, p2, p3, c2, c3)
+let psA : vcomp(P1, ab0(T1')) == vcomp(c2, c3)
+  := tr2(sy2(as2(tr(s1, w1'), vcomp(P1, ab0(T1')))),
+     tr2(vcd(ab0(sy(tr(s1, w1'))), sy2(tr2(sy2(vcg(c3, vlu(c2))), tr2(EQ'(S, p1, p2, p3, c2, c3, p1, id0(p1)), as1(s1, w1', P1, T1'))))), lp1(sy(tr(s1, w1')))))
+let asS : vcomp(vcomp(c1, c2), c3) == vcomp(c1, vcomp(c2, c3))
+  := tr2(EQ'(S, p1, p2, p3, c2, c3, p0, c1), tr2(as3(sgL(S, p1, p2, p3, c2, c3, p0, c1), c1, omg(S, p1, p0, c1), P1, T1', taL(S, p1, p2, p3, c2, c3, p0, c1)),
+     tr2(unL(vcomp(ab0(sgL(S, p1, p2, p3, c2, c3, p0, c1)), vcomp(c1, vcomp(ab0(omg(S, p1, p0, c1)), vcomp(P1, ab0(T1'))))), tr(sy(T1'), taL(S, p1, p2, p3, c2, c3, p0, c1)), loop3(tr(sy(T1'), taL(S, p1, p2, p3, c2, c3, p0, c1)))),
+     tr2(vcd(ab0(sgL(S, p1, p2, p3, c2, c3, p0, c1)), vcd(c1, tr2(vcd(ab0(omg(S, p1, p0, c1)), psA), lp1(omg(S, p1, p0, c1))))), lp0(sgL(S, p1, p2, p3, c2, c3, p0, c1))))))
+-- and so for every string, by (nat)
+let assoc (Z : *) (s z z1 z2 : T0 -> Z) (q : s ->[0] z) (m : z ->[0] z1) (n : z1 ->[0] z2) : vcomp(vcomp(q, m), n) == vcomp(q, vcomp(m, n))
+  := Nat{ Rs7 | S, p0, p1, p2, p3, c1, c2, c3 | [Y x0 x1 x2 x3 a b c ; k k0 k1 k2 k3 k4 k5 k6 => vcomp(vcomp(a, b), c) == vcomp(a, vcomp(b, c))] | Z, s, z, z1, z2, q, m, n
+     | Rm(Z, s, z, z1, z2, q, m, n), liftS(Rs7; Z, s, z, z1, z2, q, m, n; y0), liftS(Rs7; Z, s, z, z1, z2, q, m, n; y1), liftS(Rs7; Z, s, z, z1, z2, q, m, n; y2), liftS(Rs7; Z, s, z, z1, z2, q, m, n; y3), liftS(Rs7; Z, s, z, z1, z2, q, m, n; e0), liftS(Rs7; Z, s, z, z1, z2, q, m, n; e1), liftS(Rs7; Z, s, z, z1, z2, q, m, n; e2) | asS }
+check "composition of arrows is associative, with no hypotheses" (Z : *) (s z z1 z2 : T0 -> Z) (q : s ->[0] z) (m : z ->[0] z1) (n : z1 ->[0] z2) : vcomp(vcomp(q, m), n) == vcomp(q, vcomp(m, n)) := assoc(Z, s, z, z1, z2, q, m, n)

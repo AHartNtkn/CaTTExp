@@ -823,6 +823,8 @@ impl Checker {
     pub(crate) fn infer_res(&mut self, k: ResK, a: &[TmId]) -> R<TyId> {
         let row = match k {
             ResK::Cell(r) | ResK::U(r, _) | ResK::UB(r, _) => r,
+            ResK::Pt(b, c) => return self.infer_pt(b, c, a, false),
+            ResK::PtB(b, c) => return self.infer_pt(b, c, a, true),
         };
         if a.is_empty() {
             return Err("the residual case: σ first".into());
@@ -836,6 +838,7 @@ impl Checker {
         }
         let cell = self.st.tm(Tm::Res(ResK::Cell(row), vec![s]));
         match k {
+            ResK::Pt(..) | ResK::PtB(..) => unreachable!(),
             ResK::Cell(_) => {
                 if a.len() != 1 {
                     return Err("the residual cell takes σ".into());

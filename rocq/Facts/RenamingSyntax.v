@@ -8,6 +8,10 @@ Lemma ren_tm_as_sub ρ t : ren ρ t = sub (fun i => var (ρ i)) t.
 Proof. exact (f_equal (fun A => match A with maps _ Z => Z | _ => t end)
   (ren_ty_as_sub ρ (maps [] t))). Qed.
 
+Lemma motive_tel_substitution f M :
+  motive_tel (sub_motive f M) = sub_tel f (motive_tel M).
+Proof. apply motive_tel_tr. Qed.
+
 Lemma ren_ty_ren f g h : (forall i, g (f i) = h i) ->
   forall A, ren_ty g (ren_ty f A) = ren_ty h A.
 Proof.
@@ -90,16 +94,11 @@ Lemma ren_prefix_length ρ E : length (ren_prefix ρ E) = length E.
 Proof. apply sub_ctx_length. Qed.
 
 Lemma ren_prefix_closed ρ E : scoped_ctx 0 E -> ren_prefix ρ E = E.
-Proof.
-  induction E as [|A E IH]; intros scope; [reflexivity|].
-  change (scoped_ty (length E + 0) A /\ scoped_ctx 0 E) in scope.
-  destruct scope as [head tail]. rewrite Nat.add_0_r in head.
-  rewrite ren_prefix_cons, (IH tail). f_equal.
-  rewrite ren_ty_as_sub. transitivity (sub_ty var A).
-  - apply (sub_ty_agree _ _ _ _ head). intros i bound.
-    now rewrite up_ren_below.
-  - apply sub_ty_identity. intros i. reflexivity.
-Qed.
+Proof. unfold ren_prefix. apply substitute_closed_context. Qed.
+
+Lemma ren_args_as_sub_args ρ s :
+  ren_args ρ s = sub_args (fun i => var (ρ i)) s.
+Proof. unfold ren_args, sub_args. apply map_ext. intros t. apply ren_tm_as_sub. Qed.
 
 Lemma ren_args_length ρ s : length (ren_args ρ s) = length s.
 Proof. apply length_map. Qed.

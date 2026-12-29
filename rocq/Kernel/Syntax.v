@@ -2,7 +2,7 @@
 
    Variables are de Bruijn indices, and a context is the list of its types, the last entry first.
    There is one syntax. The mutual parts are types, terms, the telescopes E of contraction (§§4, 6),
-   signatures and their entries (§6), and values over ⋆ (§8). An argument list s for a context D has
+   signatures and their entries (§6), values over ⋆ (§8), and contraction motives. An argument list s for a context D has
    one term for each entry of D, in the same order, so the last entry first.
 
    Displayed boundaries (§1): a former carries the types that its other arguments do not fix. *)
@@ -23,8 +23,8 @@ with tm :=
 | var (n : nat)
 | coh (D : list ty) (A : ty) (s : list tm)       (* coh_{D,A}[s] (§§2, 4, 5); D and A are closed *)
 | op (h : nat) (s : list tm)                     (* h[s], an operation symbol (§10) *)
-| con (E : tel) (C : ty) (p : tm) (e : list tm)  (* con_{E,C}(p)[e]; C is over Γ, E *)
-| conb (E : tel) (C : ty) (p : tm)               (* conβ_{E,C}(p) *)
+| con (M : contraction_motive) (C : ty) (p : tm) (e : list tm)  (* C is over Γ and the telescope of M *)
+| conb (M : contraction_motive) (C : ty) (p : tm)
 | inv (b : bool) (g : nat) (A : ty) (x y t s s' l r : tm)   (* eqv(t; s, s′; l, r) for b = false, eqv° for b = true;
                                                                t : x → y over A, in the gap g *)
 | gen (S : sg) (i : nat)                         (* U_X(Φ) and υ_e(Φ): the entry i of the context of Φ, the first one is 0 *)
@@ -73,7 +73,18 @@ with value :=                                    (* terms of ⋆ (§8), over the
 | structure (Z : tm) (P : sg)                    (* U(Ψ) → Core(Z), the second entry of Ψ *)
 with family :=
 | Fam (v : sign) (s : side) (G : list tm)        (* G : Fib(N): over Γ, or the El of a carrier *)
-| Val (w : value).                               (* N = Core(Z) and a term of ⋆ over it: inside another term of ⋆ *)
+| Val (w : value)                                (* N = Core(Z) and a term of ⋆ over it: inside another term of ⋆ *)
+with contraction_motive :=
+| ordinary_motive (E : tel)
+| family_motive (P : sg) (sigma : list tm)       (* the telescope is eMor P sigma *)
+    (sources : list tm) (variance : option (sign * side)) (F G : motive_value)
+    (* The source list and both values are under the telescope. The source list fixes their common
+       base and the domain of each additional pullback. A displayed orientation must agree
+       with each value that fixes one. Two structures over a core permit any orientation,
+       including an unspecified orientation. *)
+with motive_value :=
+| motive_direct (w : value)
+| motive_after (w : value) (f : tm).            (* pullback of w along f from the shared base *)
 
 (* ** Sizes *)
 Definition fib_size := 8.                        (* E, p, α, o, ℓ, c and the two entries of j (§7) *)
@@ -96,6 +107,11 @@ Definition sg_size (P : sg) : nat := total entry_size (entries P).
 Definition sg_mor (P : sg) : nat := total mor_size (entries P).
 Definition tel_size (E : tel) : nat := match E with
   | ePt _ _ _ _ => 2 | eLift P _ => sg_mor P | eMor P _ => sg_size P + sg_mor P | eArr _ _ _ _ _ _ _ => 4 | eRes _ _ _ _ _ => 2 end.
+Definition motive_tel (M : contraction_motive) : tel := match M with
+  | ordinary_motive E => E
+  | family_motive P sigma _ _ _ _ => eMor P sigma
+  end.
+Coercion ordinary_motive : tel >-> contraction_motive.
 
 (* ** Substitution. A map f sends the variables that are free to terms; [up] is how it goes under m binders. The same
    traversal is used for renaming, with f ending in variables. *)
@@ -109,8 +125,8 @@ with tr_tm (f : V) (t : tm) {struct t} : tm := let m := map (tr_tm f) in let mm 
   | var n => at_var f n
   | coh D A s => coh D A (m s)
   | op h s => op h (m s)
-  | con E C p e => con (tr_tel f E) (tr_ty (up (tel_size E) f) C) (tr_tm f p) (m e)
-  | conb E C p => conb (tr_tel f E) (tr_ty (up (tel_size E) f) C) (tr_tm f p)
+  | con M C p e => con (tr_motive f M) (tr_ty (up (tel_size (motive_tel M)) f) C) (tr_tm f p) (m e)
+  | conb M C p => conb (tr_motive f M) (tr_ty (up (tel_size (motive_tel M)) f) C) (tr_tm f p)
   | inv b g A x y t s s' l r => inv b g (tr_ty f A) (tr_tm f x) (tr_tm f y) (tr_tm f t) (tr_tm f s) (tr_tm f s') (tr_tm f l) (tr_tm f r)
   | gen P i => gen (tr_sg f P) i
   | lft P s i => lft (tr_sg f P) (m s) i
@@ -137,7 +153,18 @@ with tr_value (f : V) (w : value) {struct w} : value := match w with
   | pulled X t N F => pulled (tr_tm f X) (tr_tm f t) (tr_tm f N) (tr_fam f F)
   | itself N F => itself (tr_tm f N) (tr_fam f F)
   | structure Z P => structure (tr_tm f Z) (tr_sg f P) end
-with tr_fam (f : V) (F : family) {struct F} : family := match F with Fam v s G => Fam v s (map (tr_tm f) G) | Val w => Val (tr_value f w) end.
+with tr_fam (f : V) (F : family) {struct F} : family := match F with Fam v s G => Fam v s (map (tr_tm f) G) | Val w => Val (tr_value f w) end
+with tr_motive (f : V) (M : contraction_motive) {struct M} : contraction_motive := match M with
+  | ordinary_motive E => ordinary_motive (tr_tel f E)
+  | family_motive P sigma sources variance F G =>
+      let under := up (tel_size (eMor P sigma)) f in
+      family_motive (tr_sg f P) (map (tr_tm f) sigma) (map (tr_tm under) sources) variance
+        (tr_motive_value under F) (tr_motive_value under G)
+  end
+with tr_motive_value (f : V) (w : motive_value) {struct w} : motive_value := match w with
+  | motive_direct w => motive_direct (tr_value f w)
+  | motive_after w t => motive_after (tr_value f w) (tr_tm f t)
+  end.
 End Traverse.
 Definition up_ren (m : nat) (f : nat -> nat) (n : nat) : nat := if Nat.ltb n m then n else m + f (n - m).
 Definition ren := tr_tm (nat -> nat) (fun f n => var (f n)) up_ren.
@@ -152,6 +179,8 @@ Definition sub_sg := tr_sg (nat -> tm) (fun f n => f n) up_sub.
 Definition sub_entry := tr_entry (nat -> tm) (fun f n => f n) up_sub.
 Definition sub_value := tr_value (nat -> tm) (fun f n => f n) up_sub.
 Definition sub_fam := tr_fam (nat -> tm) (fun f n => f n) up_sub.
+Definition sub_motive := tr_motive (nat -> tm) (fun f n => f n) up_sub.
+Definition sub_motive_value := tr_motive_value (nat -> tm) (fun f n => f n) up_sub.
 Definition wk_sg (m : nat) := tr_sg (nat -> nat) (fun f n => var (f n)) up_ren (Nat.add m).
 Definition wk_value (m : nat) := tr_value (nat -> nat) (fun f n => var (f n)) up_ren (Nat.add m).
 (* Each context entry binds a variable in the entries to its left. *)

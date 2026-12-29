@@ -1,0 +1,57 @@
+-- Vignette 86 (open-issues S156). Carriers over ⋆ (sheet §§6 to 8,
+-- notes/structures-over-a-base.md). (F : Fib(X)) right after a carrier X is
+-- El: a total object F.E, its display F.p, and the lifts F.al, F.o, F.l, F.c
+-- with inverse data F.j, F.k. An entry that ends in such an X is followed by
+-- its value: (w : z over E) for a family E over the source of z. Its parts
+-- are the map w.m of total objects, the cell w.c, and inverse data w.i, w.j.
+--
+-- PT is the free family on one point z with the value E. Each variance
+-- (Fib(X), Fib(X; cart)) and side (nothing, before) has its (form), (lift)
+-- and (β) at every part.
+import "prelude.ktt"
+-- cocart after
+let PT (S : *) (E : Fib(S)) := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) }
+check "lift pt, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) : PT(S, E) -> Y := liftS(PT(S, E); Y, G, y, m; X)
+check "lift pt E, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) : car(PT(S, E); F.E) -> G.E := liftS(PT(S, E); Y, G, y, m; F.E)
+check "lift pt p, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) : comp(liftS(PT(S, E); Y, G, y, m; F.E), G.p) == comp(ups(PT(S,E); F.p), liftS(PT(S, E); Y, G, y, m; X)) := liftS(PT(S, E); Y, G, y, m; F.p)
+check "zbeta, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) : _ := liftS(PT(S, E); Y, G, y, m; z)
+check "mbeta, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) : _ := liftS(PT(S, E); Y, G, y, m; w.m)
+check "cbeta, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) : _ := liftS(PT(S, E); Y, G, y, m; w.c)
+
+-- cart after
+let PTc (S : *) (E : Fib(S; cart)) := First{ (X : *) (F : Fib(X; cart)) (z : S -> X) (w : z over E) }
+check "lift pt, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) : PTc(S, E) -> Y := liftS(PTc(S, E); Y, G, y, m; X)
+check "lift pt E, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) : car(PTc(S, E); F.E) -> G.E := liftS(PTc(S, E); Y, G, y, m; F.E)
+check "lift pt p, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) : comp(liftS(PTc(S, E); Y, G, y, m; F.E), G.p) == comp(ups(PTc(S,E); F.p), liftS(PTc(S, E); Y, G, y, m; X)) := liftS(PTc(S, E); Y, G, y, m; F.p)
+check "zbeta, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) : _ := liftS(PTc(S, E); Y, G, y, m; z)
+check "mbeta, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) : _ := liftS(PTc(S, E); Y, G, y, m; w.m)
+check "cbeta, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) : _ := liftS(PTc(S, E); Y, G, y, m; w.c)
+
+-- cocart before
+let PTb (S : *) (E : Fib(S; before)) := First{ (X : *) (F : Fib(X; before)) (z : S -> X) (w : z over E) }
+check "lift pt, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) : PTb(S, E) -> Y := liftS(PTb(S, E); Y, G, y, m; X)
+check "lift pt E, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) : car(PTb(S, E); F.E) -> G.E := liftS(PTb(S, E); Y, G, y, m; F.E)
+check "lift pt p, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) : comp(liftS(PTb(S, E); Y, G, y, m; F.E), G.p) == comp(ups(PTb(S,E); F.p), liftS(PTb(S, E); Y, G, y, m; X)) := liftS(PTb(S, E); Y, G, y, m; F.p)
+check "zbeta, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) : _ := liftS(PTb(S, E); Y, G, y, m; z)
+check "mbeta, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) : _ := liftS(PTb(S, E); Y, G, y, m; w.m)
+check "cbeta, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) : _ := liftS(PTb(S, E); Y, G, y, m; w.c)
+
+-- cart before
+let PTcb (S : *) (E : Fib(S; cart, before)) := First{ (X : *) (F : Fib(X; cart, before)) (z : S -> X) (w : z over E) }
+check "lift pt, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) : PTcb(S, E) -> Y := liftS(PTcb(S, E); Y, G, y, m; X)
+check "lift pt E, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) : car(PTcb(S, E); F.E) -> G.E := liftS(PTcb(S, E); Y, G, y, m; F.E)
+check "lift pt p, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) : comp(liftS(PTcb(S, E); Y, G, y, m; F.E), G.p) == comp(ups(PTcb(S,E); F.p), liftS(PTcb(S, E); Y, G, y, m; X)) := liftS(PTcb(S, E); Y, G, y, m; F.p)
+check "zbeta, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) : _ := liftS(PTcb(S, E); Y, G, y, m; z)
+check "mbeta, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) : _ := liftS(PTcb(S, E); Y, G, y, m; w.m)
+check "cbeta, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) : _ := liftS(PTcb(S, E); Y, G, y, m; w.c)
+
+-- u ≡ v between maps into X: the value is an equivalence, so inverse data for
+-- its map comes with it. Here z ≡ z has the identity of the family of z
+let IV (P : *) (E X S : *) (p : E -> X) (z : S -> X) := Unit{ Pb(p, z) | car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i) | [kW ke ks ki => liftS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); W) == kW] | oneS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); W), oneS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); e), oneS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); s), oneS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); i) | refl(liftS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); W)) }
+coh absrefl (P : *) (f : P -> P) (c : f == id(P)) : abs(refl(P)) == f
+let inv2 (E X S : *) (p : E -> X) (z : S -> X) := absrefl(IV(S, E, X, S, p, z))
+check "z == z, cocart after" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z == z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i), refl(Pb(F.p, z)), inv2(F.E, X, S, F.p, z))) }
+fail "other inverse" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z == z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i), refl(Pb(F.p, z)), refl(abs(refl(Pb(F.p, z)))))) }
+check "z == z, cocart before" (S : *) (E : Fib(S; before)) : _ := First{ (X : *) (F : Fib(X; before)) (z : S -> X) (w : z over E) (r : z == z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i), refl(Pb(F.p, z)), inv2(F.E, X, S, F.p, z))) }
+check "z == z, cart after" (S : *) (E : Fib(S; cart)) : _ := First{ (X : *) (F : Fib(X; cart)) (z : S -> X) (w : z over E) (r : z == z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i), refl(Pb(F.p, z)), inv2(F.E, X, S, F.p, z))) }
+check "z == z, cart before" (S : *) (E : Fib(S; cart, before)) : _ := First{ (X : *) (F : Fib(X; cart, before)) (z : S -> X) (w : z over E) (r : z == z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i), refl(Pb(F.p, z)), inv2(F.E, X, S, F.p, z))) }

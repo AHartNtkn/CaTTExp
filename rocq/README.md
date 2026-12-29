@@ -17,7 +17,7 @@ make -j4 timing  # clean stage builds, file and command timings, fast tests
 Tests/run.sh slow
 ```
 
-`Statements.v` records Thm 2 (finite substitution laws) and Thm 5 (uniqueness of types). The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
+`Statements.v` records Thm 1 (renaming and weakening), Thm 2 (finite substitution laws), Thm 3 (substitution for the seven listed judgments), Thm 5 (uniqueness of types), the arrow and built-in operation cases of Thm 6 (item 5 and all eight kernel symbols of item 6), and Thm 7 (contraction in a formed context). The rest of Thm 6 and the comparison of the binary product equation with the sheet in G.2.10 remain open. The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
 
 The default build runs the following targets in order. You can also run any one with `make -j4`. Its dependencies are built as needed.
 
@@ -31,7 +31,9 @@ The default build runs the following targets in order. You can also run any one 
 
 Run `make timing` on four cores without competing builds. It verifies the pinned versions, builds in a fresh directory with four jobs, and runs the fast tests. Each nonempty stage has 120 seconds, and the fast tests have another 120 seconds. Each library file has 10 seconds and each command has 2 seconds. The check fails for missing timing data or a command reported at the limit where measurement precision cannot rule out an overrun. The independent proof audit and extended suite are separate.
 
-The separate slow suite passed all 343 cases in four groups with the ordered solver in `847954555`. The run took 18 minutes 37 seconds on the shared four-core machine, including pauses during other timing checks. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
+`make tests` checks the result types of both components of `(img)` and `(fill)`. The same four checks are group 0 in `Tests/run.sh slow`. The default suite also checks the image object and the application of each of the eight operation symbols to the variables of its arity.
+
+The slow suite passed all 343 cases in four groups with the ordered solver in `847954555`. The run took 18 minutes 37 seconds on the shared four-core machine, including pauses during other timing checks. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), it does not enter a part of a term that a substitution cannot change, since the part has none of the variables that it replaces, and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
 
 **Before merging a pull request that touches `rocq/`**, run `./premerge.sh` with the branch checked out and committed. It merges current `main` into the branch, runs `check_project.py`, builds, and pushes the branch only if the build passes. If a file of `Kernel/` or `Checker/` has changed, run `Tests/run.sh` too.
 
@@ -55,7 +57,7 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 | `Rules.v` | the judgments, the side conditions, the table, derivability, opaque definitions | §§1–10 |
 | `Notions.v` | defined notions that no rule mentions: instances, `grpd_k`, `trunc n`, pseudo cells, \|W\|, maps of fibrations | §§6–9 |
 
-`rule_tm Σ Γ t` in `Rules.v` gives the premises and the type of the term t. So a term has one rule and at most one type (`Facts/UniqueTypes.v`). `derivable` is the least relation closed under the table. Side conditions have their own premises. The (eqv) row checks the displayed directed input type. `Facts/InverseFormation.v` derives formation of the equality type from these premises. The comparison (eqv°) still needs the typing of the arrow associated to that equality.
+`rule_tm Σ Γ t` in `Rules.v` computes the premises and type of the term t. The equivalence `rule_tm_iff` relates this computation to `term_row_holds`. A term has one rule and at most one type (`Facts/UniqueTypes.v`). `derivable` is the least relation closed under the table. Side conditions have their own premises. The (eqv) row checks the displayed directed input type. `Facts/InverseFormation.v` proves formation for both (eqv) and (eqv°). The comparison uses `Facts/ObjectArrowTyping.v` for objects and `Facts/HigherArrowTyping.v` for multimaps and higher cells.
 
 `Checker/` implements the tests’ side-condition checks and runs the table with bounded fuel. No file of `Kernel/` uses it. `Facts/RunSound.v` proves that successful Rocq checks yield derivations in this kernel. Completeness and a total decision procedure remain open. See the [formalization index](Formalization.md) for the scope of the proof.
 
@@ -63,11 +65,26 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 
 ## Other files
 
-- `FreeStructure/DirectedComplex.v` and `FreeStructure/Nu.v` construct directed complexes, ordered tensors and ν. `GlobeComplex.v` and `PlanarPieces.v` use the kernel’s globes and planar trees. Connecting these constructions to the coherence condition remains open. Earlier files use a separate syntax with marks (`FreeStructure/Syntax.v`). Part I requires transferring the useful results and retiring that syntax.
-- `Facts/` contains the substitution laws, the relation between relative arguments and substitutions, support of coherence values after contraction, and uniqueness of types. It also contains earlier results on adjunctions and signatures in sets.
+- `FreeStructure/DirectedComplex.v` and `FreeStructure/Nu.v` construct directed complexes, ordered tensors and ν. `GlobeComplex.v` and `PlanarPieces.v` use the kernel’s globes and planar trees. Connecting these constructions to the coherence condition remains open.
+- `Facts/` contains the substitution laws, the relation between relative arguments and substitutions, support of coherence values after contraction, and uniqueness of types.
 - `Soundness/Shapes.v` defines the indexing category for Part C.1. A map keeps coordinates of each kind in order and can insert fixed ends. It factors uniquely as a projection followed by an end face. The semantic model and interpretation remain open.
 
 ## Earlier code
+
+### Proofs on the marked syntax
+
+Commit `acfa399eb` preserves the 45 files of the former `FreeStructure/Syntax.v` development. They formed a separate library on marked terms. No current kernel, checker, statement or test imports it. The 18 files retained in `FreeStructure/` cover directed complexes, tensors, globes, planar pieces and their orders and cells. The full proofs for the current syntax remain open.
+
+| Historical reference at `acfa399eb` | Scope |
+| --- | --- |
+| `rocq/FreeStructure/PasteRigid.v`, `PasteOrder.v` | Rigidity and reconstruction of globular pastings on the earlier syntax. These arguments may guide the ordering proof in Theorem 7. |
+| `rocq/FreeStructure/StrictSoundness.v`, `StrictInterpret.v`, `GrayDual.v` | Values and duality for the earlier pure calculus. Theorems 8–10 and 15–16 require the current kernel. |
+| `rocq/Facts/CounitUnique.v` | Uniqueness of the counit for two adjoints with fixed unit in a strict 2-category. |
+| `rocq/Facts/SplitFirstSets.v` | The split construction for operations in sets. It does not cover higher cells. |
+
+The last two files are the independent results named in [G.3](../notes/conjectures/outbox/complete-rocq-formalization.md#g3-other-files-in-the-current-tree). To read a historical proof, use `git show acfa399eb:rocq/FreeStructure/PasteRigid.v` with the corresponding path.
+
+### Previous kernels
 
 The last commit with the earlier kernels is `ead440351`. Notes written before 2026-12-28 refer to files at that commit, such as `rocq/Core/Typing.v` or `rocq/Design/OverSort.v`. Among them are proofs that a new proof can follow:
 

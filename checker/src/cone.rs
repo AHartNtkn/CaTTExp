@@ -66,8 +66,8 @@ impl Checker {
     }
 
     fn cone_legs_raw(&self, b: BrepId) -> Option<Vec<TmId>> {
-        let Brep::Sig(true, es, ..) = self.st.breps.get(b) else { return None };
-        if es.is_empty() || es[0].ty != self.st.star {
+        let Brep::Sig(true, es, _, st) = self.st.breps.get(b) else { return None };
+        if !st.is_empty() || es.is_empty() || es[0].ty != self.st.star {
             return None;
         }
         let mut out = vec![];
@@ -144,14 +144,6 @@ impl Checker {
         self.check_brep(b)?;
         self.sig_table(b)?;
         Ok(b)
-    }
-
-    /// is t the carrier of a discrete cone with no legs (⊤)?
-    pub(crate) fn is_top_cone(&self, t: TmId) -> Option<BrepId> {
-        match self.st.tmd(t) {
-            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.cone_legs(*b).map_or(false, |l| l.is_empty()) => Some(*b),
-            _ => None,
-        }
     }
 
     /// λ : comp(id(x), f) ≡ f, for f : x → y

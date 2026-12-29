@@ -11,6 +11,7 @@ check" below. Findings and measurements are in
 cargo build --release
 ./target/release/kcheck vignettes/05-nat.ktt          # one line per item
 ./target/release/kcheck --quiet vignettes/*.ktt       # failures and totals only
+./target/release/kcheck --quiet vignettes/own-prelude/{client,order}.ktt   # `import "core"` reads no file
 ./target/release/kcheck --md FILE                     # a markdown table
 ./target/release/kcheck --rocq OUT.rx FILE...          # export the items for the second check
 ./target/release/kcheck --no-lam-inv FILE                # without the (LAM-inv) clause
@@ -25,7 +26,7 @@ cargo build --release
 ./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
-./cross-check.sh                                      # check the exported items with the rules of rocq/Kernel (about 1 min)
+./cross-check.sh                                      # check the exported items with the rules of rocq/Kernel (about 5 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
 
@@ -36,13 +37,16 @@ vignettes, with its context and its type, as terms of the Rocq kernel
 (`src/rexport.rs`). `rocq/Tests/replay.ml` then runs the table of
 `rocq/Kernel/Rules.v`, extracted to OCaml, on them. An item passes if the table
 gives the term the same type and all its premises hold, or if both refuse it.
-Two types count as the same if they differ only in the order of the entries in
-the context of a coherence.
+Two terms or types count as the same if they differ only in the order of the
+entries in the contexts of coherences. This is a change that `replay.ml` makes to
+the equality of the extracted table, and Rocq has no proof about it.
 
-Result on 2026-12-28: 6,781 items accepted by both, 156 refused by both, 6 known
-differences (2 different ones, `rocq/Tests/replay-known.txt`), none without an
-answer, and no other. A coherence that several files import is
-counted in each.
+Result on 2026-12-29: 10,564 items accepted by both, 228 refused by both, no known
+differences (they would be in `rocq/Tests/replay-known.txt`), no other verdicts, and 42 items
+without an answer from the table in 20 seconds. A coherence that several files
+import is counted in each, and so is an item without an answer. The 42 are 28
+different items. Most of them agree when they get minutes, and S170 lists the
+others. `ONLY=NAME,… LIMIT=3000 replay FILE.rx` runs single items.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms
@@ -62,8 +66,16 @@ legs in another order than on the sheet.
 - Two of the checker's coherences are translated to other terms of the table,
   c[i] and mv(c[i]; κ₀, κ₁). For j ≥ 1 the table writes mv with (con), as on the
   sheet, and `kcheck` has one coherence (S160).
-- Opaque definitions are unfolded, so opacity is not checked.
-- What the Rocq kernel does not have is not exported, about 380 items, and the
+- Opaque definitions are unfolded, so opacity is not checked. A head of `con` is
+  written as the term `Con{…}` that it stands for.
+- A cell u ≡ v between maps has no gap in the checker, and in the table it stands
+  in the first gap if it is an entry over ⋆ of the side `before`. The export writes
+  that gap in the signature. Terms that use such an entry are not exported. No
+  item of the vignettes is left out for this reason now.
+- A type C at (nat) with terms of ⋆ has an orientation in Rocq that the checker does
+  not write. For two terms U(Ψ) any is allowed, and the replay takes the one that
+  the table writes.
+- What the Rocq kernel does not have is not exported, about 370 items, and the
   script prints how many for each reason: limits and initial models of the old
   formers, Full, inverses that are read off a label, and refused items with
   labels.
@@ -171,11 +183,6 @@ legs in another order than on the sheet.
   With the insert pragma, mismatches along the left and right rows get
   implicit currying (Q8.3).
 
-- **DESC₀, first slice.** Over a discrete colimit `Mu{ (X : *) (i_j : A_j -> X) … }`
-  with `grpd 1` pieces A_j (Lemma G0): `glue(S; E1, p1, …)`, `gp`, `gin(pJ; …)`,
-  `gsq(pJ; …)` (inv), and `gcmp(pJ; …)`, the comparison into the pullback,
-  which is inv (`16-desc`).
-
 - **Cells of type ≡ (rebuild item 1, `notes/eqv-checker.md`).** `t == u` at
   any type. `refl(a)` and `abs(c)` are coherences. A head whose context or
   type has ≡ is contracted (y := u, c := refl_u) before SC, and for ≡ only
@@ -195,11 +202,10 @@ legs in another order than on the sheet.
   `(h₁ … hₙ : Mor{ Δ | σ⃗ | τ⃗ })`. `Nat{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | τ⃗ | h⃗ | p }`,
   `NatB{…}`, `Unit{ Δ | τ⃗ | [k⃗ => C] | h⃗ | p }` and `UnitB{…}` are (nat),
   (nat-β), (unit), (unit-β) with C displayed; (nat) checks that C's sources
-  are over Γ and its target is a carrier or fixed. Not yet: places that are
-  first or last structures with carriers in them, carriers over B and X.N,
-  `lim` targets and tensor sources as notation, and the residuals at inputs
-  beside the carrier; `Lim{…}` and `Mu{…}` stay until the corpus moves
+  are over Γ and its target is a carrier or fixed. `Lim{…}` and `Mu{…}` stay until the corpus moves
   (vignettes 61–62).
+  `Con{ u | [y c => C] | y′, c′ | p }` and `ConB{ u | [y c => C] | p }` are
+  (con) and (con-β) at (≡), with C displayed over y and c : u ≡ y.
 - **(arrow), case j = 0 (`src/arrow.rs`).** `Interval()` is U of I = ⟦D¹⟧
   (entries X, x0, x1, i). For p, q : (X⃗, Y⃗ ▸ A) and r : p → q in the gap
   after X⃗, `dlift(p, q, r)` : (X⃗, I, Y⃗ ▸ A) is [p, q, r], with
@@ -252,6 +258,63 @@ legs in another order than on the sheet.
   into the residual or the limit is not built (vignette 70). Not yet: cells over X whose
   ends are composites, the surface `X : * over B`, and cells between maps
   into a last Δ′ that has cells.
+- **Carriers over ⋆ (S156, sheet §§6 to 8, `src/starsig.rs`,
+  `src/star.rs`, `src/selfpull.rs`, `notes/structures-over-a-base.md`).** In a
+  first signature `(F : Fib(X))` right after a carrier X is El: a total object
+  F.E, its display F.p, the lifts F.al, F.o, F.l, F.c, and inverse data F.j,
+  F.k. `Fib(X; cart)` and `Fib(X; before)` give the other variance and the other
+  side. Every later entry d that ends in X is followed by its value: `(o : d
+  over w)` for a map d and a term w of ⋆ over its source, `(o : r over (w, c))`
+  for a cell r. The value may not mention d or r: over its own value an entry
+  would have no condition, and that gives a contradiction (vignette 90). A term of ⋆ is a family over an object, or `pull(t; F)`. In a
+  last signature `(r : F ~> G)`, `(r : F ~= G)` and `(q : r ~~ s)` are cells
+  between families over the carrier. All rows of (form), (lift), (unit) and
+  (nat) apply to such signatures. A morphism has four components at El and two
+  at a value or a cell. The sources of a type C at (nat) are over Γ. Its
+  target may be a total object E or a pullback S ×_X E, which are covariant. C
+  may also be w ≡ w′ for terms of ⋆ over one source over Γ.
+  The checker looks for these terms itself, writes them in the term, and checks
+  them. A total object that is found this way is trusted no more than one that
+  the author writes. Vignettes 86 to 89 have the rules, vignette 90 the
+  signatures that are refused, and vignette 91 a cylinder: two families and a
+  map between them as one family. An entry over ⋆ has one source; for several,
+  take their tensor. Descent is (lift) into a carrier over ⋆, and there is no
+  rule for it (vignette 101). A carrier over an object can be full over it, by
+  two entries, and the full image is an example (vignette 98). A carrier can
+  be full over ⋆ too, and a universe with objects of maps and of pairs is an
+  example (vignette 103). Its second entry needs that transport commutes with
+  base change, which is derived in vignette 102. An entry `(k : F ~> G | (m, c)
+  ~~ (m′, c′))` is a cell ≡ between two maps of families given by terms, or by
+  names.
+- **Core and terms of ⋆ over Core(Z) (S156, sheet §8, `src/core.ktt`,
+  `src/overcore.rs`).** `import "core"` gives `Top`, `Point`, `Times(A, B)`,
+  `Core(X)` with `incl(X)`, and the operation symbol (prod) at no factors and at
+  two (`prod0`, `prod2` with their cells). `symbol` declares an operation symbol,
+  and is allowed in `core.ktt` only. That file is read after the checker's own
+  prelude, with no definition of the user in scope (`vignettes/own-prelude/`). `U(Z; Ψ)` is the family z ↦ U(Ψ_z) over
+  Core(Z), for a signature Ψ = `First{…}` or `Last{…}` in the objects over
+  Core(Z). Its first entries are W : ⋆ and p : W → Core(Z). Every source must be
+  a fibre product over Core(Z), and every map and cell is followed by the cell
+  that says that it lies over Core(Z): the projection of the source for a map,
+  `based(w; o)` for a cell. No entry compares p with another map. Inside Ψ,
+  `pull(t; F)` may use the families of the carriers around, and
+  `pull(p; U(Z; …))` a term of ⋆ over Core(Z). A first Ψ may have its carrier
+  over ⋆ too (vignette 99; the Rocq kernel does not accept this yet).
+  `whiskl(f; c)` and `whiskr(c; f)` whisker a cell of any dimension by a map.
+  Vignette 97 has the accepted and refused forms, vignette 100 a universe with
+  objects of maps and of pairs.
+- **Any signature at (mor) (sheet §6).** `Any{ Δ }` is a signature that need
+  not be first or last. It stands in `Mor{…}`, `Nat{…}` and `NatB{…}` only, since
+  it has no first or last structure. The sources and the target of each entry are
+  covariant in the carriers, and an entry into a carrier over ⋆ is followed by its
+  value, unless it is the last one. The map of a cell between
+  families ends in a covariant total object too. So a U(Ψ) that is not covariant
+  may be a value or the source of such a cell, and not its target. Vignette 110.
+- **Lists are no objects (S169).** `lst(A, B)` writes the sources of a map or of a
+  coherence. The sheet has (lift) at an object only, so a list is refused as an
+  object, as a target, and as the apex of a structure. What holds at a list is
+  derived from the tensor of the inputs (vignette 112). The old former `Mu` still
+  takes a list as the apex, until it is removed.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in
@@ -275,7 +338,7 @@ legs in another order than on the sheet.
 Not in the slice: diagrams of dimension ≥ 3 and β/η/Λ on cells over
 2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
 variables over cells, coproducts, ⊗ and cotensors in operation sources,
-chapter 8's inner-gap cells, probe pair row, gap marks and n ≥ 1 cuts, DESC beyond discrete colimits with groupoid pieces (and DESC_{k≥1}, DESC-univ, DESC-tr), the evidence forms `rel` and `clock`, schemes and certificates (the evidence layer is a first slice, K28), and (INV-clock).
+chapter 8's inner-gap cells, probe pair row, gap marks and n ≥ 1 cuts, the evidence forms `rel` and `clock`, schemes and certificates (the evidence layer is a first slice, K28), and (INV-clock).
 
 ## What the checker accepts beyond the kernel
 
@@ -330,7 +393,7 @@ following, which the kernel does not have (ledger E32; each is owned there):
   4, slice 5, `src/mufirst.rs`, vignette 76). On a `First{…}` structure,
   `rec`, `Lam`, `beta`, `eta`, `etaTri`, `cone` and `LamC` are notation
   for (lift), (unit) and (nat) terms; β is built by recursion on the body,
-  and `match`, `fam`, DESC₀, hole filling and `rw` work there. A `Mu{…}`
+  and `match`, hole filling and `rw` work there. A `Mu{…}`
   with one carrier and unmarked operations S → X (S X, a fixed object or a
   discrete cone of these), and unmarked cell entries between points with
   fixed sources, is elaborated as such a structure (`betaC` at a cell entry
@@ -339,9 +402,6 @@ following, which the kernel does not have (ledger E32; each is owned there):
 - **A coherence head's `trunc n` parameter.** At each use the checker builds
   the filler term and checks its type, but the head's substitution does not
   keep it: the stored term has the object only.
-- **DESC₀'s pieces are `cocart` on the checker's word** (E32 (9c)). Over a
-  discrete colimit of `grpd_1` objects, each p_j : E_j → A_j is taken as
-  cocartesian by Lemma G0, a derived lemma, without its structure.
 - **The evidence layer is a first slice** (K28, S85). `by(t; e)` carries
   evidence that t is `inv`, checked structurally: `!`, inv-intro
   (`inv(t; s, s′, l, r; e_l, e_r)`), `can` for coherence applications, `dinv`,
@@ -374,6 +434,15 @@ opaque S                          -- typed lets until `end S` become opaque ther
 end S
 ```
 
+- `check "label" (Γ) : _ := t` infers the type.
+- Over ⋆: the parts of an entry are written `F.E`, `o.m`, `o.c`, `o.i`, `o.j`. In
+  a list of arguments the name of the entry stands for all its parts. `carry(r;
+  F)` and `carryc(r; F)` are the transport of the family F along the cell r and
+  its cell, and `(refl(carry(r; F)), carryid(r; F))` is the value of 1 : r ≡ r. `Pb(p, f)` is the pullback, with entries W, e, s and i. `Tot(w)` and
+  `tmap(w)` are the total object of a term of ⋆ and its map. `oneS(Δ; σ⃗; c)` is
+  the component c of the identity morphism, with the components at El named `X`,
+  `F.E`, `F.p`, `F.i`, `F.j`. `family(N; 8 parts; cart, before)` is a family
+  given by its parts.
 - Marks: `(f : x -> y)^inv`, `^ps`, `(C : *)^{grpd 1, trunc 0, linv 2}` (k ≥ 1 for `grpd`, n ≥ −2 for `trunc`, p ≥ 1 for `linv`).
 - Sections (spec Q3.3 D): `section S (assumptions…)` … `end S`. Each `check` and `let` inside receives the assumptions it names, closed under dependency (used-only scoping), prepended to its context; in a `let` they are implicit parameters.
 - Errors print terms as the definitions the author applied (`hc_plus(a, b)`), and a failed side condition reports both supports, the failed clause, and whether the reversed type is accepted (Q2.3, `notes/surface-decisions.md`).
@@ -405,25 +474,21 @@ end S
     fixed, `rw` rewrites forward from the source.
   - `match B { op => value | … }` at a type `B -> A` is `rec(B; A, values…)`
     (Q7.2 B); computation cells are then holes.
-  - `fam S { op => v | … }` is DESC₀'s `glue(S; …)` (Q9.3 B, discrete S): v
-    is the piece's map E → A, or the fibre E when A is ⊤. `famp(F)`,
-    `famin(op; F)`, `famsq(op; F)`, `famfib(op; F)` are gp, gin, gsq and the
-    comparison at the piece named by its operation.
 
 ## Files
 
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
   de Bruijn depth), `gray.rs` (𝔉 side condition), `pasting.rs`,
   `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
-  `parse.rs`, `stats.rs` (DAG and tree sizes), `rexport.rs` (export to the Rocq kernel).
+  `sig.rs` (signatures), `starsig.rs`, `star.rs` and `selfpull.rs` (entries over ⋆: conditions, terms, inverse data), `overcore.rs` (Core(Z) and the signatures over it), `core.ktt` (its definitions), `parse.rs`, `stats.rs` (DAG and tree sizes), `rexport.rs` (export to the Rocq kernel).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
   Eckmann–Hilton; limits; ℕ; ℤ; the circle, with uniqueness out of S¹), the
   mark rules one at a time (`08-marks`), (LAM-inv) (`09-lam-inv`), the
   surface tests (`10-surface`), coherence insertion (`11-insertion`, and
   `12-nat-insert`, which is `05-nat` without its hand-written coherences),
   binary trees (`13-trees`), 2-dimensional limit diagrams
-  (`14-diagrams`) multimaps (`15-multimaps`), descent (`16-desc`) and the
-  surface producers (`17-producers`: holes, `match`, `fam`), truncation as data (`18-trunc-defined`, S74(a)), opaque definitions (`19-opaque`, and `20-opaque-refactor`, the same client over a second implementation of addition; shared files in `vignettes/opaque/`) and directed rewriting (`21-rewrite`), each with negative controls
+  (`14-diagrams`) multimaps (`15-multimaps`), and the
+  surface producers (`17-producers`: holes, `match`), truncation as data (`18-trunc-defined`, S74(a)), opaque definitions (`19-opaque`, and `20-opaque-refactor`, the same client over a second implementation of addition; shared files in `vignettes/opaque/`) and directed rewriting (`21-rewrite`), each with negative controls
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
 

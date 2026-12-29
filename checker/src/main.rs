@@ -30,6 +30,10 @@ mod acrt;
 mod grpd;
 mod grpd2;
 mod rewrite;
+mod star;
+mod starsig;
+mod overcore;
+mod selfpull;
 mod syntax;
 
 use std::time::Instant;

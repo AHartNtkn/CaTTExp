@@ -25,6 +25,33 @@ Definition a1 := arr [v 7] [v 6] (v 5) [(v 4, v 3)] (v 2) (v 1) (v 0).
 Definition arrows (_ : unit) : list test := map (T G0) (map a0 [0; 1; 2; 3]) ++ map (T G1) (map a1 [0; 1; 2; 3] ++
   let E := eArr [v 7] [v 6] (v 5) [(v 4, v 3)] (v 2) (v 1) (v 0) in let H := arr_hom [v 7] [v 6] (v 5) [(v 4, v 3)] in
   let C := cell Eq 1 (wk_ty 4 (ty_of H)) (wk 4 (a1 0)) (v 3) in let p := refl H (a1 0) in [con E C p [a1 3; a1 2; a1 1; a1 0]; conb E C p]).
+
+(* The last join of the target of a two-dimensional cylinder is a literal equality. *)
+Example arrow_tensor_two_dimensional_target_join :
+  let H := arr_hom [] [] (v 5) [(v 4, v 3); (v 2, v 1)] in
+  let I := the_I 0 in
+  let left := pcmp 0 (at_arrow I (face false 0 H)) (Cel (arr_end 0 H true) (v 0)) in
+  let right := at_arrow I (face true 1 H) in
+  tgt (hom_of left) 1 = src (hom_of right) 1.
+Proof. vm_compute; reflexivity. Qed.
+
+(* The lift and its three comparisons in each slot of a three-input multimap. *)
+Local Definition arrow_in_slot (j slot : nat) : list test :=
+  let Xs := firstn slot [v 0; v 1] in let Ys := skipn slot [v 0; v 1] in let Z := v 2 in
+  let bs := map (fun i => (v (3 + 2 * i), v (4 + 2 * i))) (seq 0 j) in
+  let H := arr_hom Xs Ys Z bs in
+  let boundaries := flat_map (fun i => let A := ty_of (upto i H) in [A; A]) (seq 0 j) in
+  let Γ := G ([star; star; star] ++ boundaries ++
+    [ty_of (arr_end slot H false); ty_of (arr_end slot H true);
+     ty_of (tens (the_I slot) H (v (3 + 2 * j)) (v (4 + 2 * j)))]) in
+  let index := lower (length Γ) in
+  let lift := arr (map index Xs) (map index Ys) (index Z)
+    (map (fun '(s, t) => (index s, index t)) bs) (v 2) (v 1) (v 0) in
+  map (T Γ) (map lift [0; 1; 2; 3]).
+
+Definition arrows_by_dimension (_ : unit) : list test :=
+  flat_map (fun j => flat_map (arrow_in_slot j) [0; 1; 2]) [0; 1; 2].
+
 Definition Gr := G [star; star; star; star; maps [v 0; v 1; v 2] (v 3)].
 Definition residuals (_ : unit) : list test := map (T Gr) (map (res true (v 4) (v 1) [v 3; v 2] (v 0)) [0; 1] ++ map (res false (v 2) (v 1) [v 4; v 3] (v 0)) [0; 1] ++
   let E := eRes true (v 4) (v 1) [v 3; v 2] (v 0) in let A := maps [v 3; v 2] (resid true (v 4) (v 1)) in let r := res true (v 4) (v 1) [v 3; v 2] (v 0) in
@@ -48,4 +75,31 @@ Definition symbols hs : list test := map (fun h _ => inl (j_ty (fst (kernel_symb
 Definition objects (_ : unit) : list test :=
   (let Γ := G [star; star; maps [v 0] (v 1)] in [T Γ (fst (self_pull (v 2) (v 1) (v 0))); T Γ (snd (self_pull (v 2) (v 1) (v 0)))]) ++
   map (T (G [star; star])) [proj1 (v 1) (v 0); proj2 (v 1) (v 0); can (v 1) (v 0)] ++ gens_ok (G [star]) (core_sg (v 0)) ++ gens_ok [] S_sg ++ gens_ok [] Q_sg ++ symbols [0; 1; 2; 3].
-Definition large (_ : unit) : list test := symbols [4; 5; 6; 7].
+Definition image_and_fill_symbols (_ : unit) : list test := symbols [4; 5; 6; 7].
+
+Definition symbol_applications (_ : unit) : list test :=
+  let Γ := G [star; star; maps [v 0] (v 1)] in
+  T Γ (Img (v 2) (v 1) (v 0)) ::
+  map (fun h => let D := fst (kernel_symbol h) in T D (op h (ids (length D))))
+    (seq 0 symbol_count).
+
+Example operation_symbols_at_registry_boundary :
+  let Σ := [Opaque [] star point] in
+  symbol Σ 7 = Some (kernel_symbol 7) /\
+  symbol Σ 8 = Some ([], star) /\
+  symbol [] 8 = None /\
+  symbol Σ 9 = None.
+Proof. repeat split; reflexivity. Qed.
+
+Example term_rules_reject_indices_at_the_bound :
+  let P := Sg First [carrier] in
+  Forall (fun t => rule_tm [] [] t = None /\ forall A ps, ~ rule [] (j_tm [] t A) ps)
+    [gen P (sg_size P); lft P [point] (sg_mor P); a0 4; res true (v 4) (v 1) [v 3; v 2] (v 0) 2].
+Proof.
+  assert (reject : forall t, rule_tm [] [] t = None ->
+    rule_tm [] [] t = None /\ forall A ps, ~ rule [] (j_tm [] t A) ps).
+  { intros t missing. split; [exact missing|].
+    intros A ps found. apply term_rule_iff in found. now rewrite missing in found. }
+  repeat (apply Forall_cons; [apply reject; reflexivity|]).
+  constructor.
+Qed.

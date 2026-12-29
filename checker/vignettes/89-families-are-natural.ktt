@@ -1,0 +1,77 @@
+-- Vignette 89 (S156). (nat), (nat-β), (unit) and (unit-β) with families.
+-- A morphism h : σ → τ has four components at El (h.E on total objects, h.p
+-- over the base, and the comparison of the lifts with its inverse, h.i and
+-- h.j) and two at a value. The type C at (nat) may be about total objects.
+-- The total object F.E and the pullback S ×_X F.E are covariant, so C may be
+-- a type of maps from a source over Γ into them. A type of maps out of a total
+-- object that varies is refused. C may also be w == w' for terms of ⋆ over one
+-- source over Γ.
+import "prelude.ktt"
+-- cocart after
+let PT (S : *) (E : Fib(S)) := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) }
+-- x ; h for a map x : S -> X, and the lift of it to the total objects
+check "act, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PT(S, E) | Y, G, y, m | Z, H, z, n }) : _ := Nat{ PT(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => S -> Z'] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | y }
+let actE (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PT(S, E) | Y, G, y, m | Z, H, z, n }) := Nat{ PT(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => E.E -> H'.E] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | m.m }
+check "one, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) : _ := NatB{ PT(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => S -> Z'] | y }
+check "oneE, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) : _ := NatB{ PT(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => E.E -> H'.E] | m.m }
+-- into the total object of a pulled back family
+check "pb, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PT(S, E) | Y, G, y, m | Z, H, z, n }) : _ := Nat{ PT(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => Pb(G.p, y) -> Pb(H'.p, z')] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | id(Pb(G.p, y)) }
+check "same, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) : _ := actE(S, E, Y, G, y, m, Y, G, y, m, oneS(PT(S, E); Y, G, y, m; X), oneS(PT(S, E); Y, G, y, m; F.E), oneS(PT(S, E); Y, G, y, m; F.p), oneS(PT(S, E); Y, G, y, m; F.i), oneS(PT(S, E); Y, G, y, m; F.j), oneS(PT(S, E); Y, G, y, m; z), oneS(PT(S, E); Y, G, y, m; w.m), oneS(PT(S, E); Y, G, y, m; w.c))
+check "ub, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) : _ := UnitB{ PT(S, E) | Y, G, y, m | [k kE kz kw => S -> Y] | y }
+
+-- cart after
+let PTc (S : *) (E : Fib(S; cart)) := First{ (X : *) (F : Fib(X; cart)) (z : S -> X) (w : z over E) }
+-- x ; h for a map x : S -> X, and the lift of it to the total objects
+check "act, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z; cart)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PTc(S, E) | Y, G, y, m | Z, H, z, n }) : _ := Nat{ PTc(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => S -> Z'] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | y }
+let actEc (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z; cart)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PTc(S, E) | Y, G, y, m | Z, H, z, n }) := Nat{ PTc(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => E.E -> H'.E] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | m.m }
+check "one, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) : _ := NatB{ PTc(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => S -> Z'] | y }
+check "oneE, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) : _ := NatB{ PTc(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => E.E -> H'.E] | m.m }
+-- into the total object of a pulled back family
+check "pb, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z; cart)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PTc(S, E) | Y, G, y, m | Z, H, z, n }) : _ := Nat{ PTc(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => Pb(G.p, y) -> Pb(H'.p, z')] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | id(Pb(G.p, y)) }
+check "same, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) : _ := actEc(S, E, Y, G, y, m, Y, G, y, m, oneS(PTc(S, E); Y, G, y, m; X), oneS(PTc(S, E); Y, G, y, m; F.E), oneS(PTc(S, E); Y, G, y, m; F.p), oneS(PTc(S, E); Y, G, y, m; F.i), oneS(PTc(S, E); Y, G, y, m; F.j), oneS(PTc(S, E); Y, G, y, m; z), oneS(PTc(S, E); Y, G, y, m; w.m), oneS(PTc(S, E); Y, G, y, m; w.c))
+check "ub, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) : _ := UnitB{ PTc(S, E) | Y, G, y, m | [k kE kz kw => S -> Y] | y }
+
+-- cocart before
+let PTb (S : *) (E : Fib(S; before)) := First{ (X : *) (F : Fib(X; before)) (z : S -> X) (w : z over E) }
+-- x ; h for a map x : S -> X, and the lift of it to the total objects
+check "act, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z; before)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PTb(S, E) | Y, G, y, m | Z, H, z, n }) : _ := Nat{ PTb(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => S -> Z'] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | y }
+let actEb (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z; before)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PTb(S, E) | Y, G, y, m | Z, H, z, n }) := Nat{ PTb(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => E.E -> H'.E] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | m.m }
+check "one, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) : _ := NatB{ PTb(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => S -> Z'] | y }
+check "oneE, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) : _ := NatB{ PTb(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => E.E -> H'.E] | m.m }
+-- into the total object of a pulled back family
+check "pb, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z; before)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PTb(S, E) | Y, G, y, m | Z, H, z, n }) : _ := Nat{ PTb(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => Pb(G.p, y) -> Pb(H'.p, z')] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | id(Pb(G.p, y)) }
+check "same, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) : _ := actEb(S, E, Y, G, y, m, Y, G, y, m, oneS(PTb(S, E); Y, G, y, m; X), oneS(PTb(S, E); Y, G, y, m; F.E), oneS(PTb(S, E); Y, G, y, m; F.p), oneS(PTb(S, E); Y, G, y, m; F.i), oneS(PTb(S, E); Y, G, y, m; F.j), oneS(PTb(S, E); Y, G, y, m; z), oneS(PTb(S, E); Y, G, y, m; w.m), oneS(PTb(S, E); Y, G, y, m; w.c))
+check "ub, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) : _ := UnitB{ PTb(S, E) | Y, G, y, m | [k kE kz kw => S -> Y] | y }
+
+-- cart before
+let PTcb (S : *) (E : Fib(S; cart, before)) := First{ (X : *) (F : Fib(X; cart, before)) (z : S -> X) (w : z over E) }
+-- x ; h for a map x : S -> X, and the lift of it to the total objects
+check "act, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z; cart, before)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PTcb(S, E) | Y, G, y, m | Z, H, z, n }) : _ := Nat{ PTcb(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => S -> Z'] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | y }
+let actEcb (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z; cart, before)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PTcb(S, E) | Y, G, y, m | Z, H, z, n }) := Nat{ PTcb(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => E.E -> H'.E] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | m.m }
+check "one, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) : _ := NatB{ PTcb(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => S -> Z'] | y }
+check "oneE, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) : _ := NatB{ PTcb(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => E.E -> H'.E] | m.m }
+-- into the total object of a pulled back family
+check "pb, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) (Z : *) (H : Fib(Z; cart, before)) (z : S -> Z) (n : z over E) (h.X h.E h.p h.i h.j h.z h.m h.c : Mor{ PTcb(S, E) | Y, G, y, m | Z, H, z, n }) : _ := Nat{ PTcb(S, E) | Y, G, y, m | [Z' H' z' n' ; k kE kz kw => Pb(G.p, y) -> Pb(H'.p, z')] | Z, H, z, n | h.X, h.E, h.p, h.i, h.j, h.z, h.m, h.c | id(Pb(G.p, y)) }
+check "same, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) : _ := actEcb(S, E, Y, G, y, m, Y, G, y, m, oneS(PTcb(S, E); Y, G, y, m; X), oneS(PTcb(S, E); Y, G, y, m; F.E), oneS(PTcb(S, E); Y, G, y, m; F.p), oneS(PTcb(S, E); Y, G, y, m; F.i), oneS(PTcb(S, E); Y, G, y, m; F.j), oneS(PTcb(S, E); Y, G, y, m; z), oneS(PTcb(S, E); Y, G, y, m; w.m), oneS(PTcb(S, E); Y, G, y, m; w.c))
+check "ub, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) : _ := UnitB{ PTcb(S, E) | Y, G, y, m | [k kE kz kw => S -> Y] | y }
+
+-- the condition on C
+let D := First{ (X : *) (F : Fib(X)) }
+check "eq" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) == Pb(G.p, comp(y, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) == Pb(H.p, comp(y, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+fail "map" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> Pb(G.p, comp(y, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> Pb(H.p, comp(y, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+fail "map to S" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> S) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> S] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+check "given" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, x) -> Pb(G.p, comp(y, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(G.p, x) -> Pb(H.p, comp(y, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+fail "two sources" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> Pb(G.p, comp(t, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> Pb(H.p, comp(t, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+fail "two sources, ==" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) == Pb(G.p, comp(t, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) == Pb(H.p, comp(t, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+fail "to another source" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> T) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> T] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+check "given, other source" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, t) -> Pb(G.p, comp(y, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(G.p, t) -> Pb(H.p, comp(y, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+fail "E to E" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y)  : _ := Nat{ D | Y, G | [Z H ; k kE => H.E -> H.E] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | id(G.E) }
+fail "E == E" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y)  : _ := Nat{ D | Y, G | [Z H ; k kE => H.E == H.E] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | refl(G.E) }
+fail "to X" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> Y) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> Z] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+fail "X to X" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y)  : _ := Nat{ D | Y, G | [Z H ; k kE => Z -> Z] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | id(Y) }
+check "== above" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, x) == Pb(G.p, y)) : _ := Nat{ D | Y, G | [Z H ; k kE => e == e] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | refl(e) }
+fail "directed above" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, x) == Pb(G.p, y)) (a : e -> e) : _ := Nat{ D | Y, G | [Z H ; k kE => e -> e] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | a }
+
+-- The replay export carries both values at (nat-β), including after maps.
+check "paired direct beta" (S Y : *) (G : Fib(Y)) (x y : S -> Y) (e : Pb(G.p, comp(x, id(Y))) == Pb(G.p, comp(y, id(Y)))) : _ := NatB{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) == Pb(H.p, comp(y, k))] | e }
+check "paired after maps beta" (S T U Y : *) (G : Fib(Y)) (x : S -> Y) (y : T -> Y) (s : U -> S) (t : U -> T) (e : Pb(ups(Pb(G.p, comp(x, id(Y))); s), s) == Pb(ups(Pb(G.p, comp(y, id(Y))); s), t)) : _ := NatB{ D | Y, G | [Z H ; k kE => Pb(ups(Pb(H.p, comp(x, k)); s), s) == Pb(ups(Pb(H.p, comp(y, k)); s), t)] | e }

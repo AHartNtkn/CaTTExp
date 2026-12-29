@@ -12,6 +12,7 @@
 //!   spec §1.1 "Binders").
 
 use std::collections::HashMap;
+use std::rc::Rc;
 
 pub type TmId = u32;
 pub type TyId = u32;
@@ -147,13 +148,6 @@ pub enum Mm {
     /// the goals of (GB-cut_{ρ,0}) at a ball b: c (args [b]) and ε (args [b])
     CutC(Row),
     CutE(Row),
-    /// DESC₀ (spec §9.2) over a discrete colimit S = μ(X, i_j : A_j → X):
-    /// args [S, E₁, p₁, …, Eₙ, pₙ]: the glued object, its map to S, the
-    /// map E_j → glue, and the invertible square gin_j ; gp ⇒ p_j ; ι_j
-    Glue,
-    Gp,
-    Gin(u32),
-    Gsq(u32),
 }
 
 /// Provenance of a truncation witness (spec §9.1 after S74), computed from
@@ -291,6 +285,11 @@ pub enum ResK {
     Cell(Row),
     U(Row, TyId),
     UB(Row, TyId),
+    /// (con) at (≡), over (y, c : u ≡ y), or (y, c : y ≡ u) if the flag is
+    /// set, with C displayed over (y, c); arguments u, p, y, c. And (con-β);
+    /// arguments u, p
+    Pt(bool, TyId),
+    PtB(bool, TyId),
 }
 
 /// The formers of sheet §6 on a signature Δ.
@@ -306,6 +305,9 @@ pub enum SgK {
     Nat(TyId),
     /// (nat-β): p⟨1_σ⟩ ≡ p; arguments σ⃗, p
     NatB(TyId),
+    /// (nat) and (nat-β) at a type C between terms of ⋆, with these terms
+    NatV(TyId, WitId),
+    NatVB(TyId, WitId),
     /// (unit): p⦃h⦄ with C displayed, closed over h⃗; arguments τ⃗, h⃗, p
     Unit(TyId),
     /// (unit-β): p⦃[τ]⦄ ≡ p; arguments τ⃗, p
@@ -381,8 +383,115 @@ pub enum Brep {
     /// and cells; entry types use BVar(0, j) for earlier entries. Whether
     /// the flag says which structure is meant (μΔ: false, ∀Δ: true), and
     /// the table of places (sig.rs) must allow it.
-    Sig(bool, Vec<Entry>, SigRec),
+    ///
+    /// The last field lists the entries over ⋆ (`Star`): each is written in
+    /// `es` as its parts, so that a structure has one term for each part, and
+    /// says what the parts are. The types of the parts are computed from it
+    /// (star.rs) and compared with `es`.
+    Sig(bool, Vec<Entry>, SigRec, Vec<Star>),
 }
+
+/// Variance and side of a family (sheet §7): cartesian or cocartesian, and
+/// cells before the object (▷) or after it (◁).
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub struct Vs {
+    pub cart: bool,
+    pub before: bool,
+}
+
+/// A family over an object N, by its parts E, p, α, o, ℓ, c, j₁, j₂ (sheet
+/// §7), or a term of ⋆ over N inside another term of ⋆.
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum Fam {
+    Fib(Vs, Vec<TmId>),
+    Val(Box<Val>),
+}
+
+/// A term of ⋆ over an object S (sheet §8), in one of its forms.
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum Val {
+    /// t ; F for t : S → N and F over N
+    Pull { s: TmId, t: TmId, n: TmId, f: Fam },
+    /// F over N = S
+    Itself { n: TmId, f: Fam },
+    /// U(Ψ) over S = Core(z), for a signature Ψ over Core(z)
+    Struct { z: TmId, s: TmId, b: BrepId },
+}
+
+/// An entry over ⋆ (sheet §6, "Carriers over a base"). `BVar(0, j)` in it is
+/// the part j of the signature.
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum StarK {
+    /// El : Fib(X) for the carrier X just before it: eight parts
+    El(Vs),
+    /// o : d ; El ≡ w for the operation d just before it: a map from the
+    /// total object of w to E, its cell over X, and inverse data
+    OverV(Val),
+    /// o : r ▹ El ≡ (w, c) for the cell r just before it: two parts. If r is
+    /// u ≡ v between maps, i is inverse data for the value (w, c)
+    OverC(TmId, TmId, Vec<TmId>),
+    /// a cell between families, → or (if the flag is set) ≡: a map of total
+    /// objects with its cell over the source, and inverse data for ≡. With a
+    /// boundary it is a cell ≡ between the last two pairs of it
+    Cell(bool, Val, Val, Vec<(TmId, TmId)>),
+    /// the first part alone, at the end of a signature at (mor)
+    OverV1(Val),
+    OverC1(TmId),
+    /// the boundary has the maps of total objects only
+    Cell1(Val, Val, Vec<(TmId, TmId)>),
+}
+
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub struct Star {
+    /// the part at which the entry starts
+    pub at: u32,
+    pub k: StarK,
+}
+
+impl Star {
+    /// the number of parts
+    pub fn size(&self) -> usize {
+        match &self.k {
+            StarK::El(_) => 8,
+            StarK::OverV(_) => 4,
+            StarK::Cell(true, _, _, bs) if bs.is_empty() => 4,
+            StarK::OverC(..) | StarK::Cell(..) => 2,
+            StarK::OverV1(_) | StarK::OverC1(_) | StarK::Cell1(..) => 1,
+        }
+    }
+    /// the number of components of a morphism at the entry. At El they are
+    /// the two of the square and its inverse data; lifts have none
+    pub fn comps(&self) -> usize {
+        match &self.k {
+            StarK::El(_) => 4,
+            StarK::OverV(_) | StarK::OverC(..) | StarK::Cell(..) => 2,
+            StarK::OverV1(_) | StarK::OverC1(_) | StarK::Cell1(..) => 1,
+        }
+    }
+}
+
+impl StarK {
+    /// the entry up to its first part
+    pub fn first(&self) -> StarK {
+        match self {
+            StarK::OverV(w) => StarK::OverV1(w.clone()),
+            StarK::OverC(w, _, _) => StarK::OverC1(*w),
+            StarK::Cell(_, f, g, bs) => StarK::Cell1(f.clone(), g.clone(), bs.chunks(2).map(|c| (c[0].0, c[1].0)).collect()),
+            k => k.clone(),
+        }
+    }
+}
+
+impl Star {
+    pub fn first_part(&self) -> bool {
+        matches!(self.k, StarK::OverV1(_) | StarK::OverC1(_) | StarK::Cell1(..))
+    }
+}
+
+/// The families that (nat) at a type between terms of ⋆ rests on: terms of ⋆
+/// over (τ⃗, h⃗), each maybe after a map (sheet §6, the condition on C).
+pub type Wit = Vec<(Val, Option<TmId>)>;
+pub type WitId = u32;
 
 /// What a signature records with each source of each entry (sheet §6): per
 /// entry, per input of the multimap type it is or lies over, the length of
@@ -429,6 +538,18 @@ impl<T: std::hash::Hash + Eq + Clone> Interner<T> {
     }
 }
 
+/// The terms that a traversal does not change, so that it need not enter them
+enum Keep {
+    /// it may change every term
+    Nothing,
+    /// it changes bound variables that are free in the term
+    Closed,
+    /// it changes these variables
+    Without(Vec<VarId>),
+    /// none: it only lists the subterms of one node, with their depth
+    List(Vec<(TmId, u32)>, bool),
+}
+
 pub struct Store {
     pub tms: Interner<Tm>,
     pub tys: Interner<Ty>,
@@ -436,8 +557,15 @@ pub struct Store {
     pub heads: Interner<Head>,
     pub disps: Interner<Disp>,
     pub breps: Interner<Brep>,
+    pub wits: Interner<Wit>,
     pub vars: Vec<VarInfo>,
     pub star: TyId,
+    /// what `map_tm` may leave as it is, at this moment
+    keep: Keep,
+    /// KEEP_CHECK, see `map_tm`
+    keep_check: bool,
+    /// the variables and the free binder levels of the terms asked for so far
+    facts: Vec<Option<(Rc<[VarId]>, u32)>>,
     /// display names for closed contexts and binders (first seen)
     pub ctx_names: HashMap<CtxId, Vec<String>>,
     /// every naming a closed context was given (diagram entries are found
@@ -471,8 +599,12 @@ impl Store {
             heads: Interner::new(),
             disps: { let mut d = Interner::new(); d.intern(Disp::default()); d },
             breps: Interner::new(),
+            wits: Interner::new(),
             vars: vec![],
             star,
+            keep: Keep::Nothing,
+            keep_check: std::env::var("KEEP_CHECK").is_ok(),
+            facts: vec![],
             ctx_names: HashMap::new(),
             ctx_alias: HashMap::new(),
             brep_names: HashMap::new(),
@@ -595,9 +727,65 @@ impl Store {
 
     // ---------- generic traversal ----------
 
+    /// The variables of t, sorted, and the number of binders around t that it
+    /// may refer to: t is closed at a depth of at least this. Kept for each
+    /// term. (The arguments of heads are not entered: heads are closed.)
+    fn facts(&mut self, t: TmId) -> (Rc<[VarId]>, u32) {
+        if let Some(Some(x)) = self.facts.get(t as usize) {
+            return x.clone();
+        }
+        let r: (Rc<[VarId]>, u32) = match self.tmd(t) {
+            Tm::Var(v) => (Rc::from([*v]), 0),
+            Tm::BVar(k, _) => (Rc::from([]), k + 1),
+            _ => {
+                // one step of the traversal, which rebuilds the node as it is
+                let keep = std::mem::replace(&mut self.keep, Keep::List(vec![], true));
+                let strip = std::mem::replace(&mut self.strip_ev, false);
+                self.map_tm(t, 0, &mut |_, _, _| None, &mut HashMap::new());
+                self.strip_ev = strip;
+                let Keep::List(l, _) = std::mem::replace(&mut self.keep, keep) else { unreachable!() };
+                let (mut vs, mut n): (Rc<[VarId]>, u32) = (Rc::from([]), 0);
+                for (x, d) in l {
+                    let (ws, m) = self.facts(x);
+                    n = n.max(m.saturating_sub(d));
+                    if vs.is_empty() {
+                        vs = ws;
+                    } else if ws.iter().any(|w| vs.binary_search(w).is_err()) {
+                        let mut u = [&vs[..], &ws[..]].concat();
+                        u.sort_unstable();
+                        u.dedup();
+                        vs = u.into();
+                    }
+                }
+                (vs, n)
+            }
+        };
+        if self.facts.len() <= t as usize {
+            self.facts.resize(self.tms.len(), None);
+        }
+        self.facts[t as usize] = Some(r.clone());
+        r
+    }
+    /// run a traversal that leaves the terms of `k` as they are
+    fn keeping<A>(&mut self, k: Keep, g: impl FnOnce(&mut Store) -> A) -> A {
+        let old = std::mem::replace(&mut self.keep, k);
+        let r = g(self);
+        self.keep = old;
+        r
+    }
+
     /// Rebuild a term bottom-up with a variable map `f` applied at the
     /// leaves (Var/Lvl/BVar), with the binder depth passed along. Memoised
     /// per (term, depth).
+    ///
+    /// Invariant: every variable of a term is reached through calls of
+    /// `map_tm` on its subterms, with the right depth. `facts` reads the
+    /// variables of a term off these calls, and `mentions_var`, substitution,
+    /// `open` and `close` leave a term alone if `facts` says so. So a node that
+    /// holds a VarId, or a traversal that returns before it has seen all
+    /// subterms, would make them wrong without a message. With KEEP_CHECK=1
+    /// each term that is left alone is gone through, to see that nothing in it
+    /// would have changed.
     pub fn map_tm(
         &mut self,
         t: TmId,
@@ -605,6 +793,32 @@ impl Store {
         f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>,
         memo: &mut HashMap<(TmId, u32), TmId>,
     ) -> TmId {
+        let kept = match &mut self.keep {
+            Keep::Nothing => false,
+            Keep::List(_, top @ true) => {
+                *top = false;
+                false
+            }
+            Keep::List(l, false) => {
+                l.push((t, depth));
+                true
+            }
+            Keep::Closed => self.facts(t).1 <= depth,
+            Keep::Without(_) => {
+                let vs = self.facts(t).0;
+                matches!(&self.keep, Keep::Without(w) if !w.iter().any(|v| vs.binary_search(v).is_ok()))
+            }
+        };
+        if kept {
+            if self.keep_check && !matches!(self.keep, Keep::List(..)) {
+                // the term is left alone: go through all of it, and see
+                let keep = std::mem::replace(&mut self.keep, Keep::Nothing);
+                let r = self.map_tm(t, depth, f, &mut HashMap::new());
+                self.keep = keep;
+                assert!(r == t, "KEEP_CHECK: a traversal would have changed the term {} at depth {}", t, depth);
+            }
+            return t;
+        }
         if let Some(&r) = memo.get(&(t, depth)) {
             return r;
         }
@@ -647,6 +861,8 @@ impl Store {
                 let k2 = match *k {
                     SgK::Nat(c) => SgK::Nat(self.map_ty(c, depth + 1, f, memo)),
                     SgK::NatB(c) => SgK::NatB(self.map_ty(c, depth + 1, f, memo)),
+                    SgK::NatV(c, w) => SgK::NatV(self.map_ty(c, depth + 1, f, memo), self.map_wit(w, depth + 1, f, memo)),
+                    SgK::NatVB(c, w) => SgK::NatVB(self.map_ty(c, depth + 1, f, memo), self.map_wit(w, depth + 1, f, memo)),
                     SgK::Unit(c) => SgK::Unit(self.map_ty(c, depth + 1, f, memo)),
                     SgK::UnitB(c) => SgK::UnitB(self.map_ty(c, depth + 1, f, memo)),
                     SgK::ArrU(c) => SgK::ArrU(self.map_ty(c, depth + 1, f, memo)),
@@ -660,6 +876,8 @@ impl Store {
                 let k2 = match *k {
                     ResK::U(r, c) => ResK::U(r, self.map_ty(c, depth + 1, f, memo)),
                     ResK::UB(r, c) => ResK::UB(r, self.map_ty(c, depth + 1, f, memo)),
+                    ResK::Pt(b, c) => ResK::Pt(b, self.map_ty(c, depth + 1, f, memo)),
+                    ResK::PtB(b, c) => ResK::PtB(b, self.map_ty(c, depth + 1, f, memo)),
                     k => k,
                 };
                 self.tm(Tm::Res(k2, a2))
@@ -807,6 +1025,75 @@ impl Store {
         }
     }
 
+    fn map_wit(&mut self, w: WitId, depth: u32, f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>, memo: &mut HashMap<(TmId, u32), TmId>) -> WitId {
+        let ws = self.wits.get(w).clone();
+        let ws2 = ws.iter().map(|(v, t)| (self.map_val(v, depth, f, memo), t.map(|t| self.map_tm(t, depth, f, memo)))).collect();
+        self.wits.intern(ws2)
+    }
+
+    pub fn map_val(&mut self, v: &Val, depth: u32, f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>, memo: &mut HashMap<(TmId, u32), TmId>) -> Val {
+        let mut fam = |st: &mut Store, x: &Fam, memo: &mut HashMap<(TmId, u32), TmId>| match x {
+            Fam::Fib(vs, g) => Fam::Fib(*vs, st.map_vec(g, depth, f, memo)),
+            Fam::Val(w) => Fam::Val(Box::new(st.map_val(w, depth, f, memo))),
+        };
+        match v {
+            Val::Pull { s, t, n, f: x } => {
+                let x = fam(self, x, memo);
+                Val::Pull { s: self.map_tm(*s, depth, f, memo), t: self.map_tm(*t, depth, f, memo), n: self.map_tm(*n, depth, f, memo), f: x }
+            }
+            Val::Itself { n, f: x } => {
+                let x = fam(self, x, memo);
+                Val::Itself { n: self.map_tm(*n, depth, f, memo), f: x }
+            }
+            Val::Struct { z, s, b } => Val::Struct { z: self.map_tm(*z, depth, f, memo), s: self.map_tm(*s, depth, f, memo), b: self.map_brep(*b, depth, f, memo) },
+        }
+    }
+
+    pub fn map_star(&mut self, k: &StarK, depth: u32, f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>, memo: &mut HashMap<(TmId, u32), TmId>) -> StarK {
+        let bd = |st: &mut Store, bs: &Vec<(TmId, TmId)>, f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>, memo: &mut HashMap<(TmId, u32), TmId>| -> Vec<(TmId, TmId)> {
+            bs.iter().map(|&(a, b)| (st.map_tm(a, depth, f, memo), st.map_tm(b, depth, f, memo))).collect()
+        };
+        match k {
+            StarK::El(v) => StarK::El(*v),
+            StarK::OverV(w) => StarK::OverV(self.map_val(w, depth, f, memo)),
+            StarK::OverV1(w) => StarK::OverV1(self.map_val(w, depth, f, memo)),
+            StarK::OverC(w, c, i) => StarK::OverC(self.map_tm(*w, depth, f, memo), self.map_tm(*c, depth, f, memo), self.map_vec(i, depth, f, memo)),
+            StarK::OverC1(w) => StarK::OverC1(self.map_tm(*w, depth, f, memo)),
+            StarK::Cell(e, a, b, bs) => StarK::Cell(*e, self.map_val(a, depth, f, memo), self.map_val(b, depth, f, memo), bd(self, bs, f, memo)),
+            StarK::Cell1(a, b, bs) => StarK::Cell1(self.map_val(a, depth, f, memo), self.map_val(b, depth, f, memo), bd(self, bs, f, memo)),
+        }
+    }
+
+    /// A value or an entry over ⋆ with BVar(0, j) replaced by args[j], and back
+    pub fn open_val(&mut self, v: &Val, args: &[TmId]) -> Val {
+        let a = args.to_vec();
+        self.keeping(Keep::Closed, |st| st.map_val(v, 0, &mut |_, n, d| if let Tm::BVar(k, j) = n { if *k == d { a.get(*j as usize).copied() } else { None } } else { None }, &mut HashMap::new()))
+    }
+    pub fn open_star(&mut self, v: &StarK, args: &[TmId]) -> StarK {
+        let a = args.to_vec();
+        self.keeping(Keep::Closed, |st| st.map_star(v, 0, &mut |_, n, d| if let Tm::BVar(k, j) = n { if *k == d { a.get(*j as usize).copied() } else { None } } else { None }, &mut HashMap::new()))
+    }
+    pub fn close_val(&mut self, v: &Val, gens: &[VarId]) -> Val {
+        let g = gens.to_vec();
+        self.keeping(Keep::Without(gens.to_vec()), |st| st.map_val(v, 0, &mut |st, n, d| if let Tm::Var(v) = n { g.iter().position(|x| x == v).map(|j| st.tm(Tm::BVar(d, j as u32))) } else { None }, &mut HashMap::new()))
+    }
+    pub fn close_star(&mut self, v: &StarK, gens: &[VarId]) -> StarK {
+        let g = gens.to_vec();
+        self.keeping(Keep::Without(gens.to_vec()), |st| st.map_star(v, 0, &mut |st, n, d| if let Tm::Var(v) = n { g.iter().position(|x| x == v).map(|j| st.tm(Tm::BVar(d, j as u32))) } else { None }, &mut HashMap::new()))
+    }
+    /// does the entry over ⋆ mention the variable?
+    pub fn star_mentions(&mut self, k: &StarK, x: VarId) -> bool {
+        let mut found = false;
+        self.map_star(k, 0, &mut |_, n, _| { found |= matches!(n, Tm::Var(v) if *v == x); None }, &mut HashMap::new());
+        found
+    }
+    /// does the value mention one of the variables?
+    pub fn val_mentions(&mut self, v: &Val, vs: &[VarId]) -> bool {
+        let mut found = false;
+        self.keeping(Keep::Without(vs.to_vec()), |st| st.map_val(v, 0, &mut |_, n, _| { if let Tm::Var(v) = n { found |= vs.contains(v); } None }, &mut HashMap::new()));
+        found
+    }
+
     fn map_brep(
         &mut self,
         b: BrepId,
@@ -826,12 +1113,13 @@ impl Store {
                     .collect();
                 Brep::Mu(es2)
             }
-            Brep::Sig(last, es, rec) => {
+            Brep::Sig(last, es, rec, st) => {
                 let es2 = es
                     .iter()
                     .map(|e| Entry { ty: self.map_ty(e.ty, depth + 1, f, memo), marks: e.marks })
                     .collect();
-                Brep::Sig(last, es2, rec)
+                let st2 = st.iter().map(|x| Star { at: x.at, k: self.map_star(&x.k, depth + 1, f, memo) }).collect();
+                Brep::Sig(last, es2, rec, st2)
             }
         };
         let nb = self.breps.intern(r);
@@ -870,61 +1158,51 @@ impl Store {
 
     /// Replace free variables by terms.
     pub fn subst_tm(&mut self, t: TmId, s: &HashMap<VarId, TmId>, memo: &mut HashMap<(TmId, u32), TmId>) -> TmId {
-        self.map_tm(t, 0, &mut |_, n, _| if let Tm::Var(v) = n { s.get(v).copied() } else { None }, memo)
+        self.keeping(Keep::Without(s.keys().copied().collect()), |st| st.map_tm(t, 0, &mut |_, n, _| if let Tm::Var(v) = n { s.get(v).copied() } else { None }, memo))
     }
     pub fn subst_ty(&mut self, t: TyId, s: &HashMap<VarId, TmId>, memo: &mut HashMap<(TmId, u32), TmId>) -> TyId {
-        self.map_ty(t, 0, &mut |_, n, _| if let Tm::Var(v) = n { s.get(v).copied() } else { None }, memo)
+        self.keeping(Keep::Without(s.keys().copied().collect()), |st| st.map_ty(t, 0, &mut |_, n, _| if let Tm::Var(v) = n { s.get(v).copied() } else { None }, memo))
     }
 
     /// Open: BVar(k, j) at binder depth k ↦ args[j].
     pub fn open_tm(&mut self, t: TmId, args: &[TmId]) -> TmId {
         let a = args.to_vec();
         let mut memo = HashMap::new();
-        self.map_tm(t, 0, &mut |_, n, d| if let Tm::BVar(k, j) = n { if *k == d { a.get(*j as usize).copied() } else { None } } else { None }, &mut memo)
+        self.keeping(Keep::Closed, |st| st.map_tm(t, 0, &mut |_, n, d| if let Tm::BVar(k, j) = n { if *k == d { a.get(*j as usize).copied() } else { None } } else { None }, &mut memo))
     }
     pub fn open_ty(&mut self, t: TyId, args: &[TmId]) -> TyId {
         let a = args.to_vec();
         let mut memo = HashMap::new();
-        self.map_ty(t, 0, &mut |_, n, d| if let Tm::BVar(k, j) = n { if *k == d { a.get(*j as usize).copied() } else { None } } else { None }, &mut memo)
+        self.keeping(Keep::Closed, |st| st.map_ty(t, 0, &mut |_, n, d| if let Tm::BVar(k, j) = n { if *k == d { a.get(*j as usize).copied() } else { None } } else { None }, &mut memo))
     }
     /// Close: Var(gens[j]) ↦ BVar(depth, j).
     pub fn close_tm(&mut self, t: TmId, gens: &[VarId]) -> TmId {
         let g = gens.to_vec();
         let mut memo = HashMap::new();
-        self.map_tm(t, 0, &mut |st, n, d| {
+        self.keeping(Keep::Without(gens.to_vec()), |st| st.map_tm(t, 0, &mut |st, n, d| {
             if let Tm::Var(v) = n {
                 g.iter().position(|x| x == v).map(|j| st.tm(Tm::BVar(d, j as u32)))
             } else {
                 None
             }
-        }, &mut memo)
+        }, &mut memo))
     }
     pub fn close_ty(&mut self, t: TyId, gens: &[VarId]) -> TyId {
         let g = gens.to_vec();
         let mut memo = HashMap::new();
-        self.map_ty(t, 0, &mut |st, n, d| {
+        self.keeping(Keep::Without(gens.to_vec()), |st| st.map_ty(t, 0, &mut |st, n, d| {
             if let Tm::Var(v) = n {
                 g.iter().position(|x| x == v).map(|j| st.tm(Tm::BVar(d, j as u32)))
             } else {
                 None
             }
-        }, &mut memo)
+        }, &mut memo))
     }
 
     /// Does t mention BVar(0, _) relative to its own position (a dangling
     /// bound variable)? Used for "W over Γ alone".
     pub fn has_dangling_bvar(&mut self, t: TmId) -> bool {
-        let mut found = false;
-        let mut memo = HashMap::new();
-        self.map_tm(t, 0, &mut |_, n, d| {
-            if let Tm::BVar(k, _) = n {
-                if *k >= d {
-                    found = true;
-                }
-            }
-            None
-        }, &mut memo);
-        found
+        self.facts(t).1 > 0
     }
     /// Every variable in t (bound motive variables included).
     pub fn vars_in(&mut self, t: TmId, out: &mut Vec<VarId>) {
@@ -949,16 +1227,13 @@ impl Store {
     /// S101: an (ind) node; the motive is already closed.
 
     pub fn mentions_var(&mut self, t: TmId, vs: &[VarId]) -> bool {
+        let ws = self.facts(t).0;
+        vs.iter().any(|v| ws.binary_search(v).is_ok())
+    }
+
+    pub fn mentions_var_ty(&mut self, t: TyId, vs: &[VarId]) -> bool {
         let mut found = false;
-        let mut memo = HashMap::new();
-        self.map_tm(t, 0, &mut |_, n, _| {
-            if let Tm::Var(v) = n {
-                if vs.contains(v) {
-                    found = true;
-                }
-            }
-            None
-        }, &mut memo);
+        self.keeping(Keep::Without(vs.to_vec()), |st| st.map_ty(t, 0, &mut |_, n, _| { if let Tm::Var(v) = n { found |= vs.contains(v); } None }, &mut HashMap::new()));
         found
     }
 

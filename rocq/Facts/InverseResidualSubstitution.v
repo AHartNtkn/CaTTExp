@@ -154,13 +154,24 @@ Proof.
   cbn [sub_ty tr_ty]. fold sub. now rewrite residual_object_substitution.
 Qed.
 
+Local Lemma residual_input_type_substitution f (left : bool) A C Ws :
+  sub_ty f (maps (if left then A :: Ws else Ws ++ [A]) C) =
+  maps (if left then sub f A :: sub_args f Ws else sub_args f Ws ++ [sub f A]) (sub f C).
+Proof.
+  rewrite subst_maps. destruct left; [reflexivity|].
+  now rewrite NamedTermSubstitution.subst_args_app.
+Qed.
+
 Theorem residual_contraction_substitution Γ Δ f left A C Ws t :
   local_contraction_substitution Γ Δ f (eRes left A C Ws t).
 Proof.
   unfold local_contraction_substitution.
-  cbn [sub_tel tr_tel contracts_to option_map premises telescope point_].
-  fold sub sub_args.
-  rewrite residual_telescope_substitution.
-  destruct left; cbn [map substitute_local_judgment sub_ty tr_ty sub_args]; fold sub.
-  all: now rewrite ?map_app.
+  change (sub_tel f (eRes left A C Ws t)) with
+    (eRes left (sub f A) (sub f C) (sub_args f Ws) (sub f t)).
+  cbn [contracts_to option_map premises telescope point_].
+  apply (f_equal (@Some _)).
+  apply (f_equal2 (@Datatypes.pair _ _)); [apply (f_equal2 (@Datatypes.pair _ _))|].
+  - cbn [map substitute_local_judgment]. now rewrite residual_input_type_substitution.
+  - apply residual_telescope_substitution.
+  - reflexivity.
 Qed.

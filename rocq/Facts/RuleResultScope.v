@@ -37,6 +37,29 @@ Definition scoped_kernel_symbols :=
   forall h, h < symbol_count ->
     scoped_ty (length (fst (kernel_symbol h))) (snd (kernel_symbol h)).
 
+Lemma symbol_check_equation Σ h :
+  symbol Σ h =
+    if h <? symbol_count then Some (kernel_symbol h)
+    else option_map (fun o => (arity o, result o)) (nth_error Σ (h - symbol_count)).
+Proof.
+  unfold symbol, kernel_symbol_ids. rewrite nth_error_seq.
+  now destruct (h <? symbol_count).
+Qed.
+
+Lemma symbol_result_scope Σ h Δ A :
+  scoped_kernel_symbols -> scoped_opaque_registry Σ ->
+  symbol Σ h = Some (Δ, A) -> scoped_ty (length Δ) A.
+Proof.
+  intros kernel registry found. rewrite symbol_check_equation in found.
+  destruct (h <? symbol_count) eqn:primitive.
+  - apply Nat.ltb_lt in primitive. injection found as stored.
+    pose proof (kernel h primitive) as scope. now rewrite stored in scope.
+  - destruct (nth_error Σ (h - symbol_count)) as [o|] eqn:lookup; [|discriminate].
+    injection found as <- <-.
+    unfold scoped_opaque_registry in registry. rewrite Forall_forall in registry.
+    apply registry. now apply nth_error_In in lookup.
+Qed.
+
 Lemma operation_result_scope Σ Γ h s :
   scoped_kernel_symbols -> scoped_opaque_registry Σ -> term_row_result_scope Σ Γ (op h s).
 Proof.
@@ -47,12 +70,7 @@ Proof.
   { apply (substitution_length Σ Γ s Δ). exact (Forall_inv derived). }
   apply (substitute_ty_scope B (length Δ) (length Γ) (at_ s)).
   - intros i bound. apply scoped_args_nth; [exact args|lia].
-  - unfold symbol in lookup. destruct (h <? symbol_count) eqn:primitive.
-    + apply Nat.ltb_lt in primitive. injection lookup as stored.
-      pose proof (kernel h primitive) as scope. now rewrite stored in scope.
-    + destruct (nth_error Σ (h - symbol_count)) as [o|] eqn:found; [|discriminate].
-      injection lookup as <- <-.
-      unfold scoped_opaque_registry in registry. rewrite Forall_forall in registry. apply registry. now apply nth_error_In in found.
+  - exact (symbol_result_scope Σ h Δ B kernel registry lookup).
 Qed.
 
 Local Lemma scoped_generator_arguments n P i :
@@ -89,11 +107,11 @@ Lemma contraction_result_scope Σ Γ E C p e :
   term_row_result_scope Σ Γ (con E C p e).
 Proof.
   unfold term_row_result_scope. intros A ps row derived _ [_ [motive [_ args]]].
-  cbn [rule_tm] in row. destruct (contracts_to Γ E) as [K|] eqn:contracted; [|discriminate].
+  cbn [rule_tm] in row. destruct (contracts_to Γ (motive_tel E)) as [K|] eqn:contracted; [|discriminate].
   injection row as <- <-. apply (Logic.proj2 (partial_substitution_ty_scope _ _ _ args)).
   apply Forall_app in derived as [_ tail].
-  assert (width : length e = tel_size E).
-  { rewrite <- (contraction_telescope_length Γ E K contracted).
+  assert (width : length e = tel_size (motive_tel E)).
+  { rewrite <- (contraction_telescope_length Γ (motive_tel E) K contracted).
     apply (arguments_length Σ Γ e).
     exact (Forall_inv (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail tail)))). }
   now rewrite width.
@@ -125,20 +143,22 @@ Proof.
 Qed.
 
 Lemma contraction_beta_result_scope Σ Γ E C p :
-  (forall K, contracts_to Γ E = Some K ->
+  (forall K, contracts_to Γ (motive_tel E) = Some K ->
     Forall (derivable Σ) (premises K) -> Forall full_premise_scope (premises K) ->
-    scoped_tel (length Γ) E -> scoped_args (length Γ) (point_ K)) ->
+    scoped_tel (length Γ) (motive_tel E) -> scoped_args (length Γ) (point_ K)) ->
   term_row_result_scope Σ Γ (conb E C p).
 Proof.
   intros point A ps row derived scoped [display [motive body]].
-  cbn [rule_tm] in row. destruct (contracts_to Γ E) as [K|] eqn:contracted; [|discriminate].
+  cbn [rule_tm] in row. destruct (contracts_to Γ (motive_tel E)) as [K|] eqn:contracted; [|discriminate].
   injection row as <- <-.
   apply Forall_app in derived as [premises_derived _].
   apply Forall_app in scoped as [premises_scoped _].
-  pose proof (point K eq_refl premises_derived premises_scoped display) as args.
+  assert (telescope_scope : scoped_tel (length Γ) (motive_tel E)).
+  { destruct E; [exact display|]. exact (conj (Logic.proj1 display) (Logic.proj1 (Logic.proj2 display))). }
+  pose proof (point K eq_refl premises_derived premises_scoped telescope_scope) as args.
   apply eqT_scope.
   - apply (Logic.proj2 (partial_substitution_ty_scope _ _ _ args)).
-    now rewrite (contraction_point_length Γ E K contracted).
+    now rewrite (contraction_point_length Γ (motive_tel E) K contracted).
   - exact (conj display (conj motive (conj body args))).
   - exact body.
 Qed.

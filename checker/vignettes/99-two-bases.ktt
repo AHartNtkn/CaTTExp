@@ -1,0 +1,59 @@
+-- Vignette 99 (S156). A carrier over Core(Z) and over ⋆ (sheet §8: "the
+-- carrier of a first Ψ may lie over ⋆ too"): a first part of ⋆ for each point
+-- of Core(Z). A carrier has at most one base, and Core(Z) is not counted in a
+-- signature over Core(Z), since it stands for ⊤ there. So a carrier with a map
+-- to an object and a family is accepted only if that object is a Core(Z) and
+-- the whole signature is one over Core(Z).
+-- An entry a that ends in W is followed by its cell over Core(Z), and then by
+-- its value over ⋆.
+import "core"
+-- one object E for each point z, with its family E_z over ⊤
+let P (Z : *) (E : Fib(Core(Z))) := First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == id(Core(Z))) (wa : a over E) }
+check "a family of parts of *" (Z : *) (E : Fib(Core(Z))) : * := car(P(Z, E); W)
+check "its family" (Z : *) (E : Fib(Core(Z))) : * := car(P(Z, E); G.E)
+let lW (Z : *) (E : Fib(Core(Z))) := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); W)
+check "(lift) at the carrier" (Z : *) (E : Fib(Core(Z))) : car(P(Z, E); W) -> car(P(Z, E); W) := lW(Z, E)
+check "the map to Core(Z) is preserved" (Z : *) (E : Fib(Core(Z))) : _ := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); p)
+check "the total object" (Z : *) (E : Fib(Core(Z))) : _ := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); G.E)
+check "a" (Z : *) (E : Fib(Core(Z))) : _ := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); a)
+check "oa" (Z : *) (E : Fib(Core(Z))) : _ := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); oa)
+check "wa" (Z : *) (E : Fib(Core(Z))) : _ := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); wa.m)
+
+-- as a value over ⋆, with the family of the carrier around as a value inside
+check "a part of * with El_x, for each x" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X)
+  (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (G : Fib(W)) (a : Core(X) -> W) (oa : comp(a, p) == id(Core(X))) (wa : a over pull(incl(X); F)) })) }; X)
+
+-- refused
+fail "two bases, the first one no core" (Z B : *) (E : Fib(B)) : * := car(First{ (W : *) (p : W -> B) (G : Fib(W)) (a : B -> W) (oa : comp(a, p) == id(B)) (wa : a over E) }; W)
+fail "not over Core(Z)" (Z : *) (c : Core(Z) -> Core(Z)) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == c) (wa : a over E) }; W)
+fail "no value" (Z : *) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == id(Core(Z))) }; W)
+fail "no cell over Core(Z)" (Z : *) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (wa : a over E) }; W)
+fail "a last one" (Z : *) : * := car(Last{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) }; W)
+
+-- An arrow r : a -> b of such a signature has its cell over Core(Z) and then
+-- its value over ⋆: here a map h : E1 -> E2 over Core(Z), as a map a*G -> G over b
+coh ends (A B : *) (u v k : A -> B) (c : u == k) (d : v == k) : u == v
+coh inv (A B : *) (c : A == B) : B -> A
+coh turn (A P T : *) (i : A == P) (f : A -> P) (j : abs(i) == f) (q : P -> T) (pA : A -> T) (b : comp(f, q) == pA) : comp(inv(i), pA) == q
+coh asL (P A : *) (k : P -> A) (B : *) (h : A -> B) (E : *) (m : B -> E) (X : *) (p : E -> X) : comp(comp(comp(k, h), m), p) == comp(comp(k, h), comp(m, p))
+coh asR (P A : *) (k : P -> A) (B : *) (h : A -> B) (T : *) (q : B -> T) (X : *) (z : T -> X) : comp(comp(k, h), comp(q, z)) == comp(comp(k, comp(h, q)), z)
+coh wl (A B : *) (f : A -> B) (X : *) (u v : B -> X) (c : u == v) : comp(f, u) == comp(f, v)
+coh wr (A B : *) (u v : A -> B) (c : u == v) (X : *) (f : B -> X) : comp(u, f) == comp(v, f)
+coh trs (X Y : *) (s t : X -> Y) (a : s == t) (u : X -> Y) (b : t == u) (v : X -> Y) (c : u == v) (w : X -> Y) (d : v == w) : s == w
+coh two (X Y : *) (s t : X -> Y) (a : s == t) (u : X -> Y) (b : t == u) : s == u
+let shift {P A B E X T : *} {k : P -> A} {q : P -> T} {pA : A -> T} (e : comp(k, pA) == q) {h : A -> B} {pB : B -> T} (hc : comp(h, pB) == pA) {m : B -> E} {p : E -> X} {z : T -> X} (c : comp(m, p) == comp(pB, z)) : comp(comp(comp(k, h), m), p) == comp(q, z)
+  := trs(asL(k, h, m, p), wl(comp(k, h), c), asR(k, h, pB, z), wr(two(wl(k, hc), e), z))
+let Q (Z : *) (E1 E2 : Fib(Core(Z))) (h : E1.E -> E2.E) (hc : comp(h, E2.p) == E1.p) := First{ (W : *) (p : W -> Core(Z)) (G : Fib(W))
+  (a : Core(Z) -> W) (oa : comp(a, p) == id(Core(Z))) (va : a over E1) (b : Core(Z) -> W) (ob : comp(b, p) == id(Core(Z))) (vb : b over E2)
+  (r : a -> b) (or : whiskr(r; p) == based(abs(ends(oa, ob)); oa))
+  (vr : r over (comp(comp(inv(va.i), h), vb.m), shift(turn(va.j, betaSE(Pb(G.p, a); E1.E, va.m, E1.p, va.c; s)), hc, vb.c))) }
+check "an arrow over Core(Z) and *" (Z : *) (E1 E2 : Fib(Core(Z))) (h : E1.E -> E2.E) (hc : comp(h, E2.p) == E1.p) : * := car(Q(Z, E1, E2, h, hc); W)
+check "its transport is h" (Z : *) (E1 E2 : Fib(Core(Z))) (h : E1.E -> E2.E) (hc : comp(h, E2.p) == E1.p) : _ := ups(Q(Z, E1, E2, h, hc); vr.m)
+check "(lift) at the arrow" (Z : *) (E1 E2 : Fib(Core(Z))) (h : E1.E -> E2.E) (hc : comp(h, E2.p) == E1.p) : _
+  := liftS(Q(Z, E1, E2, h, hc); car(Q(Z, E1, E2, h, hc); W), ups(Q(Z, E1, E2, h, hc); p), El(Q(Z, E1, E2, h, hc); G), ups(Q(Z, E1, E2, h, hc); a), ups(Q(Z, E1, E2, h, hc); oa), ups(Q(Z, E1, E2, h, hc); va.m), ups(Q(Z, E1, E2, h, hc); va.c), ups(Q(Z, E1, E2, h, hc); va.i), ups(Q(Z, E1, E2, h, hc); va.j), ups(Q(Z, E1, E2, h, hc); b), ups(Q(Z, E1, E2, h, hc); ob), ups(Q(Z, E1, E2, h, hc); vb.m), ups(Q(Z, E1, E2, h, hc); vb.c), ups(Q(Z, E1, E2, h, hc); vb.i), ups(Q(Z, E1, E2, h, hc); vb.j), ups(Q(Z, E1, E2, h, hc); r), ups(Q(Z, E1, E2, h, hc); or), ups(Q(Z, E1, E2, h, hc); vr.m), ups(Q(Z, E1, E2, h, hc); vr.c); r)
+fail "an arrow without its cell over Core(Z)" (Z : *) (E1 E2 : Fib(Core(Z))) (h : E1.E -> E2.E) (hc : comp(h, E2.p) == E1.p) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W))
+  (a : Core(Z) -> W) (oa : comp(a, p) == id(Core(Z))) (va : a over E1) (b : Core(Z) -> W) (ob : comp(b, p) == id(Core(Z))) (vb : b over E2)
+  (r : a -> b) (vr : r over (comp(comp(inv(va.i), h), vb.m), shift(turn(va.j, betaSE(Pb(G.p, a); E1.E, va.m, E1.p, va.c; s)), hc, vb.c))) }; W)
+fail "an arrow without its value" (Z : *) (E1 E2 : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W))
+  (a : Core(Z) -> W) (oa : comp(a, p) == id(Core(Z))) (va : a over E1) (b : Core(Z) -> W) (ob : comp(b, p) == id(Core(Z))) (vb : b over E2)
+  (r : a -> b) (or : whiskr(r; p) == based(abs(ends(oa, ob)); oa)) }; W)

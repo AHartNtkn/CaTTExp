@@ -2,8 +2,8 @@
 -- rocq/Kernel/) must refuse, for the rules this checker already has: the
 -- side condition of (coh) with its gaps and directions, the gaps of a type,
 -- and the places of a signature. Each refused item stands beside one that
--- holds, as in Refused.v. The rows about carriers over ⋆, El, Core and U(Ψ)
--- wait for those rows here (open-issues S156).
+-- holds, as in Refused.v. The rows about carriers over ⋆ and El are in
+-- vignettes 88 to 90, and those about Core and U(Ψ) in vignettes 97 and 99.
 import "prelude.ktt"
 
 -- two2: α : f → f′ and β : g → g′

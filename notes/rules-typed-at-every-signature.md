@@ -12,7 +12,7 @@
 
 For signatures without ⋆ this is an induction on the length of Δ. It never looks into a term (§§2, 3). `morphisms-by-contraction.md` §2 has its main step. Over ⋆ the same induction works once the parts of a morphism at El and at the cells o are written out (§4).
 
-**The sheet had to say seven things for this**, and since 2026-12-28 it does. Each is judged by standard 14: does it make explicit what the sheet means, or does it change the kernel?
+**The sheet had to say these things for this**, and it does. Each is judged by standard 14: does it make explicit what the sheet means, or does it change the kernel?
 
 | | What | Where it is used | Kind |
 |---|---|---|---|
@@ -22,7 +22,8 @@ For signatures without ⋆ this is an induction on the length of Δ. It never lo
 | F4 | El with its lifts is one entry, and so is each cell o with its inverse data. An initial part of Δ never cuts them | §4.1 | explicit. El is one family, and o is one equivalence |
 | F5 | S(h) is (nat) over the initial part that the signature *records* with S. Before, it was the shortest part that has the entries S mentions | §§2, 5 | a better definition of the same strength. With it, unfolding an opaque definition commutes with the type of a morphism |
 | F6 | mv in (arrow) at j ≥ 1 is (con) along its two cells. The sheet called it one coherence, but for j ≥ 2 the type ∂ᵢ need not be operation-free | §3 | a correction |
-| F7 | (nat) at w → w′, and at cells ≡ between two elements of w → w′ or w ≡ w′, for terms of ⋆ with sources over Γ. A cell r : u → v of a cone in ⋆ has a component of this type | §4.6 | allows more types C and proves nothing new: derived from F2 (Lemma 2) |
+| F7, **dropped 2026-12-29** (§4.6) | (nat) at w → w′, and at cells ≡ between two elements of w → w′ or w ≡ w′, for terms of ⋆ with sources over Γ. A cell r : u → v of a cone in ⋆ has a component of this type | §4.6 | allows more types C and proves nothing new: derived from F2 (Lemma 2) |
+| F8, 2026-12-29 | the map of a cell between families ends in a covariant expression, as the target of every other entry | §4.6 | refuses entries that only signatures without a universal structure can have |
 
 ## 1. Whiskering by a list of maps
 
@@ -181,6 +182,36 @@ The cell r stands at the side, after S⃗ at ◁ and before S⃗ at ▷. In any 
 
 *Why the text should have it.* Without F7 the type of h_r has to be written with c_u and c_v. Then there are moves in the type of a morphism again, and only at this one kind of entry. With F7 the formula of §2 holds at every entry of a last signature. The second half of F7, cells ≡ over C, is what determination uses (`morphisms-by-contraction.md` §8a).
 
+*Correction, 2026-12-29 (S165): the formula above does not work at a cut entry.* The external team found this (`reviews/f7-first-part-contraction.md`). The component h_r has two parts: a cell between maps of total objects, and the cell that says that it lies over S⃗. To type the second part one uses (nat) over the signature that ends with the first part of r alone. There τ_r is only a map m of total objects, without its cell q over the source. But the pullback S⃗(h) ◃ (m, q) uses q already in its map of total objects. So the first part of h_r, as written above, is not a term over the cut signature. The team's example with B(ℤ/2) shows that this is not a matter of notation: two choices of q over one m have different pullbacks.
+
+*Repair* (2026-12-29). Do not pull back. Write both parts of r as entries between total objects, as the cells o_d and o_r in §4.1, and use the formula of §2 for each.
+
+*The maps W(h).* Let w be a term of ⋆ over the source S⃗, with total object W and projection p. Along h it has a map W(h) : W(σ) → W(τ). For w = t ; G, W is covariant and W(h) is 1_W⟨h⟩. For w = U(Ψ) it is |κ_w| followed by the projection (§4.3).
+
+*A map r = (m, q) : u → v at ⋆⁺* is m : W_u → W_v with q : m ; p_v ≡ p_u.
+```
+h¹_r :  (W_u(1) ; m_σ)⟨h⟩  ≡  W_u(h) ; m_τ        C := maps ( W_u(σ) ▸ W_v(τ) )
+h²_r :  (W_u(1) ◃ q_σ)⟨h⟩  ≡  W_u(h) ◃ q_τ        C := ( W_u(h) ; m_τ ; p_v[τ]  ≡  W_u(h) ; p_u[τ] ),  cells between maps ( W_u(σ) ▸ S⃗(τ) )
+```
+At ⋆⁻ the map goes from W_v to W_u, and the same is written with u and v exchanged. *A cell ≡,* θ : a ≡ a′ with its second part θ̂, between maps a = (m, q) and a′ = (m′, q′) or between such cells, has the same two lines, with θ and θ̂ in place of m and q.
+
+> **Condition.** The total object where m ends, W_v at ⋆⁺ and W_u at ⋆⁻, is a covariant expression in the carriers of the signature. This is a premise of the entry r, as it is for the target of every other entry.
+
+- *All of these are types at every signature and at every cut.* The sources of C are over G and its target is covariant: W_v by the condition, and S⃗ since it is a source of the signature. The first line uses m_τ and not q_τ, so it is the same in the signature that ends with the first part of r. At h = 1_σ and τ = σ, C is literally the type of W_u(1) ; m_σ, or of W_u(1) ◃ q_σ. So this is the step of §2, and 1_σ has the cells of (nat-β).
+- *Ends that are terms.* C is the type of W_u(h) ◃ θ_τ, so its ends are W_u(h) ; a[τ] and W_u(h) ; a′[τ], for any terms a and a′ over the entries before θ. No component at a or a′ occurs, and nothing depends on whether they are entries. (nat) at C carries W_u(1) ◃ θ_σ from h = 1_σ to h with both of its ends. That (W_u(1) ; a_σ)⟨h⟩ ≡ W_u(h) ; a_τ holds for a term a is a consequence, by determination, and not part of the type.
+- *It agrees with the square* m_σ ; W_v(h) ≡ W_u(h) ; m_τ, since p⟨h⟩ ≡ p ; T(h) (sheet §6). It also agrees with the pullback formula, at a signature that has q: a map into S⃗(h)*W_v over S⃗(σ) is a map into W_v(τ) that lies over S⃗(h).
+- *Determination* is that of §2, for the first part and then for the second.
+
+*Why the condition is right.* Only W_v = U(Ψ) over Core(Z), with a carrier in Z, can fail it. For t ; G the total object is covariant.
+- *No entry of a first or last signature is lost.* A first signature has no cell between families. In a last one the source of r is the carrier or X.N, and not Core(Z). So v is t ; G, or U(Ψ) after a map to a Core(Z) with Z over Γ, and W_v is covariant. The condition refuses entries only in signatures that are neither first nor last, and these have no universal structure.
+- *What it says can be written out.* For a last Ψ, a map W_u → U(Ψ) over Core(Z) is by (lift) the same as the entries of Ψ at W_u, and these can be entries of the signature, each with its own conditions. This is how the sheet treats targets that are limits. An example is in `checker/vignettes/110-any-signature.ktt` ("it can be written out"). This is so for a covariant W_u. If u is itself a U(Ψ′) that is not covariant, W_u may be the source of a cell between families and not of an ordinary entry, and then what r says is refused in both forms. For a first Ψ it is a map into a first structure, which is no entry of a first signature either.
+- *Sources stay as they are.* A U(Ψ) that is not covariant may be the value of an entry (§4.3) or the source u of r, since only W(h) is used there.
+- *Inside a Ψ over Core(Z)* the condition is about the carriers of Ψ. The carriers around Ψ change only by pullback along Core(h), so no component at an entry of Ψ is taken along h, and they count as fixed here. A universe that is itself given by such maps needs this (`checker/vignettes/100-universe.ktt`).
+
+*An earlier version* did without the condition. It wrote the left side as m_σ ; W_v(h). Then the two sides of h¹_r have no common C, and the type of h¹_θ needs a cell between them at each end of θ. If an end is a term, this cell had to be defined first, by a lemma that conjugates with κ_u and κ_v in every dimension. It was read and holds (`reviews/f7-cut-repair-reading-2026-12-29.md`, second and third reading; the text is in the history of this file, commit `5c2cb1ed9`). It is not needed: it covered one kind of entry that no signature with a universal structure has. (Standard 14: the definition of the signature was wrong, not the rule too weak.)
+
+*F7 is dropped from the sheet* (P-3, 2026-12-29). No component of a morphism uses C := w → w′ any more, and determination at these entries is shown above. A cell p⟨h⟩ at such a C is still derived, by Lemma 2, whose proof uses only F2. So nothing is lost. The clause w ≡ w′, with cells ≡ over it, stays: El and κ_w use it.
+
 *The restriction to ≡ was not needed.* `structures-over-a-base.md` §5 had kept it because a map w[σ] → w[τ] might carry h covariantly into a contravariant place of w. But every w that is allowed here satisfies w₀ ≡ w, so no direction is left in it.
 
 ## 5. Opaque definitions
@@ -199,7 +230,7 @@ The condition on the sheet that a body is not a single variable stays. Contracti
 
 ## 6. Where the sheet says it
 
-`../spec/kernel-summary.md`: F3 in §1; F1, F4 and F5 in §6, "Structures and morphisms"; F2 and F7 in the condition on C in §6; F6 after (arrow).
+`../spec/kernel-summary.md`: F3 in §1; F1, F4 and F5 in §6, "Structures and morphisms"; F2 in the condition on C in §6; F6 after (arrow). F7 was there from 2026-12-28 to 29. F8 in §6, "Structures and morphisms".
 
 ## 7. What this does not show
 

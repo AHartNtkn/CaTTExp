@@ -55,8 +55,7 @@ Local Lemma variable_rule_lookup Σ Δ i A :
   derivable Σ (j_tm Δ (var i) A) ->
   exists B, nth_error Δ i = Some B /\ A = wk_ty (S i) B.
 Proof.
-  intros derived. inversion derived as [? ps row _]; subst.
-  inversion row as [| | | | | | | |Γ t T qs computed| |]; subst.
+  intros derived. apply term_derivation_iff in derived as (ps & computed & _).
   cbn [rule_tm] in computed. destruct (nth_error Δ i) as [B|] eqn:found; [|discriminate].
   injection computed as _ <-. now exists B.
 Qed.

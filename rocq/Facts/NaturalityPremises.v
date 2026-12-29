@@ -1,77 +1,103 @@
+From Stdlib Require Import Lia.
 From CaTTExp.Facts Require Import Equality PlaceChecks PlacesSound.
 Import ListNotations.
 
-Local Lemma equality_test_sound A : only_eq_b A = true -> only_eq A.
-Proof. induction A as [|Xs Z|k g A IH t u]; cbn; try discriminate; auto. destruct k; cbn; auto; discriminate. Qed.
-
-Local Lemma witness_at_sound fuel P W w S variance fs :
-  witness_at fuel (dummies (sg_mor P) ++ entries P) W w = Some (S, variance, fs) ->
-  value_at P S W variance fs.
+Local Lemma only_eq_b_sound A : only_eq_b A = true -> only_eq A.
 Proof.
-  set (vis := dummies (sg_mor P) ++ entries P).
-  set (k := total entry_size vis).
-  destruct w as [w | w S' f]; cbn [witness_at]; fold k.
-  - destruct (eqtm W (val_total w) && over_last k (val_source w) && term_b fuel vis [] None w) eqn:valid;
-      intro H; inversion H; subst; clear H.
-    apply andb_true_iff in valid as [valid term].
-    apply andb_true_iff in valid as [same fixed].
-    apply eqtm_eq in same. subst W.
-    apply value_itself; [now apply (term_places_sound fuel)|now apply over_last_sound].
-  - destruct (eqtm W (pull (val_total w) S' (val_source w) (val_map w) f) && over_last k S'
-      && term_b fuel vis [] None w) eqn:valid;
-      intro H; inversion H; subst; clear H.
-    apply andb_true_iff in valid as [valid term].
-    apply andb_true_iff in valid as [same fixed].
-    apply eqtm_eq in same. subst W.
-    apply value_after; [now apply (term_places_sound fuel)|now apply over_last_sound].
+  induction A as [|Xs Z|k g A IH t u]; cbn; try discriminate; auto.
+  destruct k; cbn; auto; discriminate.
 Qed.
 
-Theorem natural_premises_from_sound fuel Σ Γ P A choose ps :
-  In ps (natural_premises_from fuel Γ P A choose) -> rule Σ (j_natural Γ P A) ps.
+Local Lemma motive_value_b_sound n vis S_ F :
+  motive_value_b n vis S_ F = true -> motive_value_ok vis S_ F.
 Proof.
-  set (vis := dummies (sg_mor P) ++ entries P).
-  set (witnesses := fun W => flat_map (fun w => match witness_at fuel vis W w with
-    | Some data => [data] | None => [] end) (choose vis W)).
-  assert (witnesses_sound : forall W S g fs,
-    In (S, g, fs) (witnesses W) -> value_at P S W g fs).
-  { intros W S g fs. unfold witnesses. intro H. apply in_flat_map in H as (w & _ & H).
-    destruct (witness_at fuel vis W w) as [p|] eqn:valid; [|contradiction].
-    cbn in H. destruct H as [H|[]]. subst p. eapply witness_at_sound; eassumption. }
-  set (both := fun l r => flat_map (fun '(S_, g, fs) =>
-    flat_map (fun '(T, h, gs) => if eqtm S_ T && same_sign_b g h
-      then [families_ok Γ (fs ++ gs)] else []) r) l).
-  assert (both_sound : forall W W',
-    In ps (both (witnesses W) (witnesses W')) ->
-    exists S g g' fs fs', value_at P S W g fs /\ value_at P S W' g' fs' /\
-      same_sign g g' /\ ps = families_ok Γ (fs ++ fs')).
-  { intros W W'. unfold both. intro H. apply in_flat_map in H as ([[S g] fs] & left & H).
-    apply in_flat_map in H as ([[T h] gs] & right & H).
-    destruct (eqtm S T && same_sign_b g h) eqn:good; [|contradiction].
-    apply andb_true_iff in good as [same sign].
-    apply eqtm_eq in same. subst T.
-    cbn in H. destruct H as [<-|[]].
-    exists S, g, h, fs, gs. repeat split; eauto using witnesses_sound, same_sign_b_sound. }
-  unfold natural_premises_from. fold vis witnesses both.
-  destruct (base_type A) as [Xs Z] eqn:base.
-  destruct (of_maps_b A && forallb (over_last (total entry_size vis)) Xs && cov_b fuel vis [] None Z) eqn:maps.
-  - cbn. intros [<-|[]]. apply (r_natural Σ Γ P A []).
-    apply andb_true_iff in maps as [maps target].
-    apply andb_true_iff in maps as [maps sources].
-    apply natural_maps.
+  unfold motive_value_b, motive_value_ok.
+  rewrite andb_true_iff. intros [placed source].
+  split; [now apply (term_places_sound n)|].
+  destruct F; [now apply eqtm_eq|exact I].
+Qed.
+
+Local Lemma family_motive_type_b_sound S_ W W' C :
+  family_motive_type_b S_ W W' C = true -> family_motive_type S_ W W' C.
+Proof.
+  unfold family_motive_type_b, family_motive_type.
+  rewrite orb_true_iff. intros [total | over].
+  - left. destruct (equality_of C) as [[U U']|]; try discriminate.
+    apply andb_true_iff in total as [left right].
+    apply eqtm_eq in left, right. now subst U U'.
+  - right. apply andb_true_iff in over as [eqs base].
+    split; [now apply only_eq_b_sound|].
+    destruct (base_type C) as [[|U [|V Xs]] T]; try discriminate.
+    apply andb_true_iff in base as [source domain].
+    apply eqtm_eq in source. subst T.
+    apply orb_true_iff in domain as [left | right].
+    + apply eqtm_eq in left. now subst U; left.
+    + apply eqtm_eq in right. now subst U; right.
+Qed.
+
+Theorem natural_b_sound n P C D : natural_b n P C D = true -> displayed_natural P C D.
+Proof.
+  destruct D as [|sources d F G].
+  - set (vis := dummies (sg_mor P) ++ entries P).
+    unfold natural_b. fold vis.
+    destruct (base_type C) as [Xs Z] eqn:base.
+    repeat rewrite andb_true_iff.
+    intros [[maps src] tgt].
+    apply displayed_maps.
     + now apply of_maps_b_sound.
-    + rewrite base. eapply forallb_sound; [apply over_last_sound|exact sources].
-    + rewrite base. now apply (covariant_places_sound fuel).
-  - destruct (equality_of A) as [[W W']|] eqn:ends.
-    + intro H. apply both_sound in H as (S & g & g' & fs & fs' & w & w' & sign & ->).
-      apply r_natural. eapply natural_values; eassumption.
-    + destruct (only_eq_b A) eqn:eqs; [|contradiction].
-      destruct Xs as [|W [|W' Ws]]; try contradiction.
-      intro H. apply in_app_or in H as [H|H].
-      * apply in_flat_map in H as ([[S g] fs] & w & H).
-        destruct (eqtm S Z) eqn:same; [|contradiction].
-        apply eqtm_eq in same. subst S.
-        cbn in H. destruct H as [<-|[]].
-        apply r_natural. eapply natural_over; eauto using equality_test_sound.
-      * apply both_sound in H as (S & g & g' & fs & fs' & w & w' & sign & ->).
-        apply r_natural. eapply natural_cells; eauto using equality_test_sound.
+    + rewrite base. eapply forallb_sound; [apply over_last_sound|exact src].
+    + rewrite base. now apply (covariant_places_sound n).
+  - unfold natural_b. repeat rewrite andb_true_iff.
+    intros [[[[[[source first] second] same] first_sign] second_sign] boundary].
+    apply displayed_values.
+    + eapply forallb_sound; [apply over_last_sound|exact source].
+    + now apply (motive_value_b_sound n).
+    + now apply (motive_value_b_sound n).
+    + now apply same_sign_b_sound.
+    + now apply same_sign_b_sound.
+    + now apply same_sign_b_sound.
+    + now apply family_motive_type_b_sound.
+Qed.
+
+Theorem natural_premises_sound Σ Γ P C D ps :
+  natural_premises Γ P C D = Some ps -> rule Σ (j_natural Γ P C D) ps.
+Proof.
+  unfold natural_premises.
+  destruct (natural_b depth P C D) eqn:checked; try discriminate.
+  intros same. injection same as <-.
+  apply r_natural. now apply (natural_b_sound depth).
+Qed.
+
+
+(* At the condition slot, both forms use the same displayed judgment.
+   Its fibration premises are generated by the two values in that judgment. *)
+Theorem displayed_family_contraction_naturality Σ Γ P sigma sources d F G C p e K :
+  contracts_to Γ (eMor P sigma) = Some K ->
+  let M := family_motive P sigma sources d F G in
+  let D := displayed_families sources d F G in
+  let local_context := telescope K ++ Γ in
+  let J := j_natural local_context P C D in
+  let condition_of t :=
+    match rule_tm Σ Γ t with
+    | Some (ps, _) => nth_error ps (S (length (premises K)))
+    | None => None
+    end in
+  condition_of (con M C p e) = Some J /\
+  condition_of (conb M C p) = Some J /\
+  (forall ps, rule Σ J ps <->
+    displayed_natural P C D /\
+    ps = families_ok local_context
+      (value_families (motive_value_term F) ++ value_families (motive_value_term G)) ++
+      map (fun S_ => j_tm local_context S_ star) sources ++
+      [j_tm local_context (motive_total (motive_source sources) F) star;
+       j_tm local_context (motive_total (motive_source sources) G) star]).
+Proof.
+  intros contracts. cbn zeta.
+  cbn [rule_tm motive_tel]. rewrite contracts.
+  rewrite !nth_error_app2 by lia.
+  replace (S (length (premises K)) - length (premises K)) with 1 by lia.
+  split; [reflexivity|split; [reflexivity|]].
+  intro ps. split.
+  - intro row. inversion row; subst. now split.
+  - intros [valid ->]. now apply r_natural.
 Qed.

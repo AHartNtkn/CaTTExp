@@ -33,7 +33,7 @@ Definition refused : list side_condition :=
    sig_ Last 1 [carrier; op_ (maps [v 1; v 1] (v 0))];                                      (* X twice in a last signature *)
    sg0 First (over_star (maps [v 8] (v 8)));                                                 (* no value over ⋆ *)
    sig_ First 1 [carrier; proj (v 0); op_ (maps [v 0] (v 1))];                              (* no value over a base *)
-   sg0 First two_cell; sg0 First (over_itself two_cell);                                      (* a directed 2-cell over ⋆ *)
+   sg0 First two_cell; sg0 First (over_identity two_cell);                                      (* a directed 2-cell over ⋆ *)
    sg0 First (valued (over_star (maps [v 8; v 8] (v 8))) (itself (v 9) (fam Cocart After 1)));       (* two sources over ⋆ *)
    sg0 First (valued (over_star (maps [v 8] (v 8))) (itself (v 9) (Fam Cart After (vs 1 8))));          (* the other variance *)
    sg0 First (valued (over_star (maps [Core.core (v 8)] (v 8))) (structure (v 9) (Sg Last [field (maps [times (v 0) (v 11)] (v 11)) [Some 1]; field (maps [v 0] (wk 1 (Core.core (v 9)))) [Some 1]; carrier])));
@@ -61,17 +61,25 @@ Definition from_outside (es : dir * list entry) : list entry :=                 
 Definition one_point : list (dir * list entry) := let C k := Core.core (v (k + 10)) in
  [ (Last, [f_ (eqT (maps [v 1] (C 2)) (v 0) (thenm (v 1) top (C 2) (bang (v 1)) (v 3))); f_ (maps [v 0] (C 1)); carrier]);
    (First, [over (v 4); f_ (maps [top] (v 1)); proj (C 1); carrier]) ].
+(* r : p ≡ p for W over Core(X), with r ; 1 over a cell p ; 1 ≡ p ; 1. Over the identity this is a loop that is given over a
+   point. Over r ; 1 it is a loop with no condition, and pullback does not preserve the free loop *)
+Definition loop_of_base (over_cell : tm -> tm) := let A := eqT (maps [v 1] (CX 2)) (v 0) (v 0) in
+  let c := followed A (CX 2) (id_ob (CX 2)) in
+  f_ (eqT (ty_of (hom_of c)) (term c) (based (hom_of c) (over_cell (term c)) (v 1) (unit_r (v 2) (CX 3) (v 1)))) :: f_ A :: W_.
+Definition identity_loop := loop_of_base (fun _ => refl (last_gap (view (maps [v 2] (CX 3)))) (thenm (v 2) (CX 3) (CX 3) (v 1) (id_ob (CX 3)))).
+Definition free_loop := loop_of_base (fun r => r).
 Definition lies : list (list entry) :=
  [ with_value Last (cell_at 3 (v 2) (v 1) :: f_ (maps [v 1] (val_total (TX 2))) :: W_);                                                    (* a : W → T over Core(X) *)
    with_value First (over (id_ob (CX 3)) :: f_ (maps [CX 2] (v 1)) :: P_);                                                                  (* a point of W over each point *)
    with_value First (over (wk 1 (val_map (TX 2))) :: f_ (maps [val_total (TX 2)] (v 1)) :: P_);
-   with_value Last (loop (v 3));
+   with_value Last (loop (v 3)); with_value Last identity_loop;
    with_value Last (f_ (maps (on_disk false (v 1) 2) (v 20)) :: W_); with_value Last (f_ (maps (on_disk true (v 1) 1) (v 20)) :: W_);         (* K over Γ, with a disk *)
    with_value First (over (disk_proj false (CX 3) 2 (CX 3) (id_ob (CX 3))) :: f_ (maps [with_disk false (CX 2) 2] (v 1)) :: P_) ].
 (* the same outer signature with W over Core(X) and nothing else, which is accepted *)
 Definition from_outside_ok : list entry := from_outside (Last, [f_ (maps [v 0] (core (v 11))); carrier]).
 Definition does_not_lie : list (list entry) :=
  [ with_value Last (f_ (maps [v 1] (val_total (TX 2))) :: W_);                                                                              (* a map to T that need not be over Core(X) *)
+   with_value Last free_loop;
    with_value First (over (lft point_sg [v 0; v 0] 0) :: f_ (maps [top] (v 1)) :: P_);                                                      (* a source that has no projection *)
    with_value First (over (gen (W_and_X 3) 1) :: f_ (maps [gen (W_and_X 2) 0] (v 1)) :: P_);                                                (* a source over the wrong projection *)
    with_value Last (f_ (maps [v 1; v 1] (CX 2)) :: W_); with_value First (f_ (maps [] (v 0)) :: [carrier]) ]                                (* two sources, and W not over Core(X) *).
@@ -101,17 +109,29 @@ Definition cell_pull (S_ z : tm) : tm :=
   let f := thenm S_ (gen PX 0) (v 13) z (v 4) in
   pull (val_total w) S_ (v 13) (val_map w) f.
 Definition cell_pull_equality := eqT star (cell_pull (v 17) (v 14)) (cell_pull (v 17) (v 15)).
+Local Definition from_ambient_pull S_ z :=
+  maps [pull (gen PX 1) S_ (gen PX 0) (gen PX 2) z] (cell_pull (v 17) (v 15)).
 Definition cell_types : list (bool * ty) :=
   let w := itself (v 13) (fam Cocart After 5) in let S_ := v 17 in let S' := v 18 in
   let W := cell_pull S_ (v 14) in let W' := cell_pull S_ (v 15) in let A := maps [W] W' in
   let To_ A := cell To 1 A (v 0) (v 0) in let Eq_ A := cell Eq 1 A (v 0) (v 0) in
   let E := cell_pull_equality in
-  let given S_ z := pull (gen PX 1) S_ (gen PX 0) (gen PX 2) z in                           (* a family over Γ: that of the first structure *)
-  [(true, E); (true, Eq0 E); (true, Eq0 (Eq0 E)); (false, To0 E); (false, Eq0 (To0 E)); (true, A); (true, Eq_ A); (true, Eq_ (Eq_ A)); (true, Eq_ (maps [W] S_)); (true, maps [given S_ (v 14)] W'); (false, maps [given S' (v 16)] W');
+  [(true, E); (true, Eq0 E); (true, Eq0 (Eq0 E)); (false, To0 E); (false, Eq0 (To0 E)); (false, A); (false, Eq_ A); (false, Eq_ (Eq_ A)); (true, Eq_ (maps [W] S_)); (false, from_ambient_pull S_ (v 14)); (false, from_ambient_pull S' (v 16));
    (false, eqT star W (cell_pull S' (v 16))); (false, maps [W] (cell_pull S' (v 16))); (false, To_ A); (false, Eq_ (To_ A)); (false, maps [W] S');    (* another source, and a directed cell *)
    (false, maps [val_total w] (val_total w)); (false, eqT star (val_total w) (val_total w)); (false, maps [W] (v 13))].                (* a source that is not over Γ *)
+Local Definition cell_data :=
+  let S_ := v 17 in
+  let w := itself (v 13) (fam Cocart After 5) in
+  let move z := motive_after w (thenm S_ (gen PX 0) (v 13) z (v 4)) in
+  displayed_families [S_] None (move (v 14)) (move (v 15)).
 Definition cell_types_that (ok : bool) : list test :=
-  map (fun p => J (j_natural cell_context PX (snd p))) (filter (fun p => Bool.eqb (fst p) ok) cell_types).
+  map (fun p => J (j_natural cell_context PX (snd p) cell_data)) (filter (fun p => Bool.eqb (fst p) ok) cell_types).
+
+(* These maps are also admitted by the ordinary covariant row once a nested
+   signature can target an enclosing El total. The family row still refuses them. *)
+Definition ordinary_pullback_targets : list test :=
+  map (fun A => J (j_natural cell_context PX A no_families))
+    [from_ambient_pull (v 17) (v 14); from_ambient_pull (v 18) (v 16)].
 
 Definition cell_pulls_form_a_type : test := J (j_ty cell_context cell_pull_equality).
 
@@ -131,7 +151,23 @@ Definition cone_map (o : sign) (F G : sign -> side -> nat -> value) : test :=
 Definition right_way : list test := [cone_map Cocart left_ right_; cone_map Cart right_ left_].
 Definition wrong_way : list test := [cone_map Cocart right_ left_; cone_map Cart left_ right_].
 (* a cell over ⋆ in the gap of the other side *)
-Definition other_gap : list side_condition := [sg0 First (over_itself (fld (point Cocart After) (cell To 0 (maps [v 22] (v 13)) (v 4) (v 4))))].
+Definition other_gap : list side_condition := [sg0 First (over_identity (fld (point Cocart After) (cell To 0 (maps [v 22] (v 13)) (v 4) (v 4))))].
+(* The value of an entry d is a term over the entries before d. If it uses d, it says nothing: z over z ; El, r : z → z and r ≡ r
+   over their own transport, with all parts or with the first one, and d over d ; p *)
+Definition over_itself (es : list entry) : list entry := let T := cell_transport es in valued_by (fst_ T) (snd_ T) [] es.
+Definition point_of_itself o s := let es := fld [el o s; carrier] (maps [v 17] (v 8)) in (pulled (v 18) (v 0) (v 9) (fam o s 1), es).
+Definition first_part (es : list entry) : list entry := match es with
+  | over_value w r :: es => over_value_first w r :: es | over_cell w _ _ r :: es => over_cell_first w r :: es | _ => es end.
+Definition cell_of_itself A := over_itself (fld (point Cocart After) A). Definition z_to_z := cell To 1 (maps [v 22] (v 13)) (v 4) (v 4).
+Definition uses_itself : list side_condition :=
+ [ sg0 First (let '(w, es) := point_of_itself Cocart After in valued es w); sg0 First (let '(w, es) := point_of_itself Cart Before in valued es w);
+   s_any (Sg First (let '(w, es) := point_of_itself Cocart After in first_part (valued es w)));
+   sg0 First (cell_of_itself z_to_z); s_any (Sg First (first_part (cell_of_itself z_to_z)));
+   sg0 First (over_itself (fld (arrow1 Cocart After) (cell Eq 1 (cell To 1 (maps [v 25] (v 16)) (v 7) (v 7)) (v 2) (v 2))));
+   sg0 First [over (thenm (v 5) (v 2) (v 4) (v 0) (v 1)); field (maps [v 4] (v 1)) [None]; proj (v 2); carrier] ].
+Definition earlier_values : list side_condition :=
+ [ s_any (Sg First (first_part (point Cocart After))); s_any (Sg First (first_part (arrow1 Cocart After)));
+   sg0 First [over (v 3); field (maps [v 4] (v 1)) [None]; proj (v 2); carrier] ].
 (* z ≡ z over a map with no inverse data, and with inverse data for another map: |refl(P)| ≡ 1 in the place of |refl(P)| ≡ [υ] *)
 Definition no_inverse : list side_condition := [s_any (Sg First (eq_points_with (fun _ => []) Cocart After)); sg0 First (eq_points_with (fun _ => []) Cart Before)].
 Definition wrong_inverse : list test := both (fun o s => [T (FC o s) (gen (Sg First (eq_points_with inverse_of_other o s)) 0)]).

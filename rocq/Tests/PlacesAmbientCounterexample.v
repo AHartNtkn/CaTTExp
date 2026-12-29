@@ -1,8 +1,9 @@
-(* The raw [sliced] relation admits a cone with a malformed structure value.
-   Its ambient substitution changes the base but preserves the putative
-   projection, which stands under the eight parts of the oldest El. *)
+(* A projection for a cone source does not suffice when the cone value is
+   malformed. Ambient substitution changes the base but preserves the
+   value, whose projection stands under the eight parts of the oldest El. *)
+From CaTTExp.Checker Require Import Check.
 From CaTTExp.Kernel Require Import Places Rules.
-From CaTTExp.Facts Require Import SignatureScope SourceSubstitution StructureSourceWeakening.
+From CaTTExp.Facts Require Import PlaceChecks SignatureScope SourceSubstitution StructureSourceWeakening.
 
 Local Definition old_base := op 42 [var 0; var 1].
 Local Definition new_base := op 42 [var 0; var 2].
@@ -88,7 +89,7 @@ Proof.
     |hid Z vis i F q family child
     |hid Z vis w term base
     |hid Z vis flip S k q child
-    |hid Z vis P over slice
+    |hid Z vis P over placed slice
     |hid Z vis flip g N X P n x q child side
     |hid Z vis flip N X F x M G r q child fixed].
   - intros _ -> -> same. change (wk 0 (core new_base) = core old_base) in same.
@@ -104,36 +105,67 @@ Proof.
   - intros _ _ _ same. destruct flip; apply (f_equal generated_arity) in same; discriminate same.
 Qed.
 
-Theorem raw_sliced_ambient_substitution_fails :
-  let f i := var (S i) in
-  sliced [carrier] old_base [] [bad_cone] /\
-  ~ sliced [carrier] (sub (up_sub 1 f) old_base) [] [sub_entry (up_sub 1 f) bad_cone].
+Local Lemma malformed_cone_value vis hid bz :
+  ~ star_term vis hid bz cone_family.
 Proof.
-  intros f. split.
-  - unfold bad_cone.
-    eapply sliced_cone with (q := id_ob (core_at [] old_base)); [constructor|].
-    change (lies_over [carrier] old_base [] (unwk 1 (wk 1 (core old_base))) (id_ob (core_at [] old_base))).
-    rewrite unwk_wk. pose proof (lies_core [carrier] old_base []) as core_projection.
-    change (lies_over [carrier] old_base [] (wk 0 (core old_base)) (id_ob (core_at [] old_base))) in core_projection.
-    exact (eq_ind _ (fun T => lies_over [carrier] old_base [] T (id_ob (core_at [] old_base)))
-      core_projection _ (wk_zero (core old_base))).
-  - assert (unchanged : sub_value (up_sub 1 f) cone_family = cone_family).
-    { change (structure (var 0)
-        (Sg First [proj (sub (up_sub (1 + 7) (up_sub 1 f)) (wk 1 (core old_base))); el Cocart After]) =
-        structure (var 0) (Sg First [proj (wk 1 (core old_base)); el Cocart After])).
-      now rewrite (sub_wk_across 1 7), StructureSourceWeakening.core_substitution. }
-    change (~ sliced [carrier] new_base []
-      [star_cell To (sub_value (up_sub 1 f) cone_family) (sub_value (up_sub 1 f) cone_family) None []]).
-    rewrite unchanged.
-
-    intros valid. inversion valid; subst; try contradiction.
-    match goal with
-    | over : lies_over [carrier] new_base _ (val_source cone_family) ?projection |- False =>
-      change (lies_over [carrier] new_base [] (unwk 1 (wk 1 (core old_base))) projection) in over;
-      rewrite unwk_wk in over;
-      exact (old_core_not_over_new_base _ _ _ _ _ over eq_refl eq_refl eq_refl eq_refl)
-    end.
+  unfold cone_family. intro valid. inversion valid; subst; contradiction.
 Qed.
+
+Local Lemma malformed_cone_rejected hid Z :
+  ~ sliced hid Z [] [bad_cone].
+Proof.
+  unfold bad_cone. intro valid. inversion valid; subst; try contradiction.
+  eapply malformed_cone_value; eassumption.
+Qed.
+
+Local Lemma core_projection_without_visible_entries hid Z :
+  lies_over hid Z [] (core Z) (id_ob (core_at [] Z)).
+Proof.
+  pose proof (lies_core hid Z []) as projected.
+  change (lies_over hid Z [] (wk 0 (core Z)) (id_ob (core_at [] Z))) in projected.
+  now rewrite wk_zero in projected.
+Qed.
+
+Theorem malformed_cone_source_has_original_projection :
+  lies_over [carrier] old_base [] (val_source cone_family) (id_ob (core_at [] old_base)).
+Proof.
+  change (lies_over [carrier] old_base [] (unwk 1 (wk 1 (core old_base))) (id_ob (core_at [] old_base))).
+  rewrite unwk_wk. apply core_projection_without_visible_entries.
+Qed.
+
+Local Definition shift i := var (S i).
+
+Local Lemma malformed_cone_unchanged :
+  sub_value (up_sub 1 shift) cone_family = cone_family.
+Proof.
+  change (structure (var 0)
+    (Sg First [proj (sub (up_sub (1 + 7) (up_sub 1 shift)) (wk 1 (core old_base))); el Cocart After]) =
+    structure (var 0) (Sg First [proj (wk 1 (core old_base)); el Cocart After])).
+  now rewrite (sub_wk_across 1 7), StructureSourceWeakening.core_substitution.
+Qed.
+
+Theorem malformed_cone_source_has_no_substituted_projection q :
+  ~ lies_over [carrier] new_base [] (val_source (sub_value (up_sub 1 shift) cone_family)) q.
+Proof.
+  rewrite malformed_cone_unchanged.
+  change (~ lies_over [carrier] new_base [] (unwk 1 (wk 1 (core old_base))) q).
+  rewrite unwk_wk. intros projected.
+  exact (old_core_not_over_new_base _ _ _ _ _ projected eq_refl eq_refl eq_refl eq_refl).
+Qed.
+
+Theorem malformed_cone_cannot_slice_before_or_after_substitution :
+  ~ sliced [carrier] old_base [] [bad_cone] /\
+  ~ sliced [carrier] (sub (up_sub 1 shift) old_base) [] [sub_entry (up_sub 1 shift) bad_cone].
+Proof.
+  split; [apply malformed_cone_rejected|].
+  change (~ sliced [carrier] new_base []
+    [star_cell To (sub_value (up_sub 1 shift) cone_family) (sub_value (up_sub 1 shift) cone_family) None []]).
+  rewrite malformed_cone_unchanged. apply malformed_cone_rejected.
+Qed.
+
+Example malformed_cone_slice_checker_rejects :
+  sliced_b 8 [carrier] old_base [] [bad_cone] = false.
+Proof. vm_compute. reflexivity. Qed.
 
 Theorem raw_slice_counterexample_violates_placement m vis hid bz :
   ~ all_entries m vis hid bz [bad_cone].
@@ -161,7 +193,166 @@ Proof.
         repeat constructor; apply fixed.
       * reflexivity.
     + reflexivity.
-  - intros typed. inversion typed as [? ? row _]; subst.
-    inversion row; subst.
-    match goal with H : rule_tm _ [] (var 0) = Some _ |- _ => discriminate H end.
+  - intros typed. apply term_derivation_iff in typed as (ps & row & _). discriminate row.
 Qed.
+
+Local Definition core_field := field (maps [var 0] (wk 1 (core top))) [Some 1].
+Local Definition good_nested := Sg Last [core_field; carrier].
+Local Definition bad_nested := Sg Last [el Cocart After; core_field; carrier].
+
+Local Lemma good_nested_placement bz : placed LastOnly [] [] bz good_nested.
+Proof.
+  apply placed_sg.
+  - change (all_entries LastOnly [] [] bz [core_field; carrier]).
+    apply more_entries.
+    + apply more_entries; [constructor|constructor; exact I].
+    + unfold core_field. apply ok_field; [exact I|exact I| | |intros impossible; exfalso; apply impossible; reflexivity].
+      * constructor; [|constructor].
+        split; [exact (Nat.le_refl 1)|].
+        exists (var 0). reflexivity.
+      * apply (between_last _ _ _ _ _ [] (var 0) []).
+        -- reflexivity.
+        -- constructor.
+        -- apply from_X. exact (carrier_at_prefix [] []).
+        -- constructor.
+        -- apply cov_fixed, fixed_over. exists (core top). reflexivity.
+        -- exact I.
+  - repeat constructor.
+  - now split.
+Qed.
+
+Local Lemma good_nested_slice : sliced [] top [] (entries good_nested).
+Proof.
+  change (sliced [] top [] [core_field; carrier]).
+  apply sliced_carrier; [constructor|]. right. now exists [Some 1].
+Qed.
+
+Example nested_last_structure_has_projection :
+  lies_over [] top [] (gen good_nested 0) (gen good_nested 1).
+Proof.
+  apply lies_structure.
+  - reflexivity.
+  - apply good_nested_placement.
+  - exact good_nested_slice.
+Qed.
+
+Example nested_last_structure_checker_accepts :
+  lies_b 8 [] top [] (gen good_nested 0) = Some (gen good_nested 1).
+Proof. vm_compute. reflexivity. Qed.
+
+Local Lemma placement_entries m vis hid bz P :
+  placed m vis hid bz P -> all_entries m vis hid bz (entries P).
+Proof. now destruct 1. Qed.
+
+Example nested_last_structure_with_el_slices_but_fails_placement :
+  sliced [] top [] (entries bad_nested) /\
+  ~ placed (mode_of bad_nested) [] [] (Some top) bad_nested.
+Proof.
+  split.
+  - change (sliced [] top [] (el Cocart After :: entries good_nested)).
+    apply sliced_star; [exact I|exact good_nested_slice].
+  - intros valid. apply placement_entries in valid.
+    change (all_entries LastOnly [] [] (Some top) [el Cocart After; core_field; carrier]) in valid.
+    rename valid into members.
+    inversion members as [|? ? ? ? ? ? _ head]; subst.
+    inversion head. contradiction.
+Qed.
+
+Example nested_last_structure_with_el_checker_rejects :
+  sliced_b 8 [] top [] (entries bad_nested) = true /\
+  lies_b 8 [] top [] (gen bad_nested 0) = None.
+Proof. vm_compute. auto. Qed.
+
+Local Definition good_cone_value := structure top good_nested.
+Local Definition good_cone := star_cell To good_cone_value good_cone_value None [].
+
+Example legitimate_cone_slices : sliced [] top [] [good_cone].
+Proof.
+  unfold good_cone.
+  eapply sliced_cone with (q := id_ob (core_at [] top)).
+  - constructor.
+  - unfold good_cone_value. apply structure_ok with (m := LastOnly).
+    + reflexivity.
+    + now right.
+    + apply good_nested_placement.
+    + reflexivity.
+    + exact good_nested_slice.
+  - change (lies_over [] top [] (unwk 1 (wk 1 (core top))) (id_ob (core_at [] top))).
+    rewrite unwk_wk. apply core_projection_without_visible_entries.
+Qed.
+
+Example legitimate_cone_slice_checker_accepts :
+  sliced_b 8 [] top [] [good_cone] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* The source of the inner operation is the surrounding carrier X. Its
+   projection is the surrounding companion qX, weakened under the inner
+   carrier Y and its own companion. *)
+Local Definition surrounding := [proj (wk 1 (core top)); carrier].
+Local Definition inner_prefix := [proj (core_at (carrier :: surrounding) top); carrier].
+Local Lemma inner_carrier : carrier_at inner_prefix 1.
+Proof. exact (carrier_at_prefix [proj (core_at (carrier :: surrounding) top)] []). Qed.
+
+Local Definition inner_operation := maps [var 3] (var 1).
+Local Definition relative_nested :=
+  Sg First (over (var 3) :: field inner_operation [Some 0] :: inner_prefix).
+
+Local Lemma relative_nested_placement :
+  placed FirstOnly surrounding [] (Some top) relative_nested.
+Proof.
+  apply placed_sg.
+  - change (all_entries FirstOnly surrounding [] (Some top)
+      (over (var 3) :: field inner_operation [Some 0] :: inner_prefix)).
+    apply more_entries.
+    + apply more_entries.
+      * unfold inner_prefix. apply more_entries.
+        -- apply more_entries; [constructor|constructor; exact I].
+        -- apply ok_proj; [discriminate|apply fixed_core].
+      * unfold inner_operation. apply ok_field.
+        -- exact I.
+        -- exact I.
+        -- constructor; [|constructor]. split; [apply Nat.le_0_l|].
+           exists (var 1). reflexivity.
+        -- apply between_first; [reflexivity| |exact inner_carrier].
+           constructor; [|constructor]. apply cov_carrier. discriminate.
+        -- intros impossible. exfalso. apply impossible. reflexivity.
+    + apply ok_over; [discriminate|discriminate|apply over_last_sound; reflexivity].
+  - repeat constructor.
+  - reflexivity.
+Qed.
+
+Local Lemma relative_nested_slice :
+  sliced [] top surrounding (entries relative_nested).
+Proof.
+  change (sliced [] top surrounding
+    (over (var 3) :: field inner_operation [Some 0] :: inner_prefix)).
+  apply sliced_first with (Xs := [var 3]) (i := 1) (q := var 2) (q' := var 0).
+  - unfold inner_prefix. apply sliced_carrier; [constructor|now left].
+  - reflexivity.
+  - exact inner_carrier.
+  - apply over_one.
+    refine (lies_carrier [] top (inner_prefix ++ surrounding) 2
+      (maps [var 0] (wk 1 (core top)))
+      (carrier_at_prefix [proj (core_at (carrier :: surrounding) top); carrier; proj (wk 1 (core top))] [])
+      eq_refl _).
+    change (maps [var 3] (wk 3 (wk 1 (core top))) = maps [var 3] (wk 4 (core top))).
+    now rewrite wk_add.
+  - refine (lies_carrier [] top (inner_prefix ++ surrounding) 0
+      (maps [var 0] (core_at (carrier :: surrounding) top))
+      (carrier_at_prefix [proj (core_at (carrier :: surrounding) top)] surrounding) eq_refl _).
+    change (maps [var 1] (wk 1 (wk 3 (core top))) = maps [var 1] (wk 4 (core top))).
+    now rewrite wk_add.
+  - reflexivity.
+Qed.
+
+Example nested_structure_can_use_the_surrounding_carrier :
+  lies_over [] top surrounding (gen relative_nested 0) (gen relative_nested 1).
+Proof.
+  apply lies_structure; [|exact relative_nested_placement|exact relative_nested_slice].
+  change (wk 3 (core top) = wk 1 (core (wk 2 top))).
+  now rewrite <- StructureSourceWeakening.core_weakening, wk_add.
+Qed.
+
+Example relative_nested_structure_checker_accepts :
+  lies_b 12 [] top surrounding (gen relative_nested 0) = Some (gen relative_nested 1).
+Proof. vm_compute. reflexivity. Qed.

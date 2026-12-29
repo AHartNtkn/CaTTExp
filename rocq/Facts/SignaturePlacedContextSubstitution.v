@@ -2,9 +2,9 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import SignatureContextSubstitution SignatureFamilyPremises
-  SignaturePremiseRenaming SignatureStarPartsSubstitution SignatureOverValuePartsSubstitution
-  SignatureOverCellPartsSubstitution ProjectionSubstitution PostcompositionSubstitution
-  PlacesAmbientSyntax SignatureScope ConeSubstitution StructureSourceSubstitution.
+  SignaturePremiseRenaming SignaturePartsSubstitution SignatureOverCellPartsSubstitution
+  ProjectionSubstitution PostcompositionSubstitution PlacesAmbientSyntax SignatureScope
+  ConeSubstitution StructureSourceSubstitution.
 Import ListNotations.
 
 Local Lemma projected_type_has_base es A p B :

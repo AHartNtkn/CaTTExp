@@ -4,14 +4,17 @@
 
 ## 0. Outcome
 
-**The question is open.** Write K₀ for the sheet with (coh) only for the operation case, identities and unit laws. Neither a derivation of all t ≡ u in K₀ nor a separating model is known. For associativity of arrows (cells composed inside a hom) there are two reductions:
+**Yes, by a proof by hand.** Write K₀ for the sheet with (coh) only for the operation case, identities and unit laws. **K₀ proves every instance t ≡ u of (coh)** (§4h; each step is read, nothing is machine-checked). No unchecked citation is left in the chain: the last step is taken by the route at the end of §4h, which avoids (H) and the older notes behind it (read, review Update 26). Theorem E stays as a second proof, with the condition of §4b.
 
-1. **Theorem A.** In K₀, associativity follows from one closed statement: *min : (I, I ▸ I) has mix(I | I)*, so that min is a map I × I → I. The proof is a square in I × I, where composition is by components and unit laws are enough.
-2. **Theorem B.** In K₀, associativity follows from (effective) at → for A = ⊤, E₀ = ⊤. This was a rule until 2026-12-28 and is now derived.
+The proof in one line each:
+1. Associativity of arrows, from (lift) into ⋆ and (nat) (Proposition V, or §4f with the clause on lifts).
+2. The walking arrow I has one arrow 0 → 1 (Proposition W). This is the researchers' argument with Lemma N in place of naturality of families.
+3. Hence the pasting law (P), by the rectangle argument, and then (P⁺) (Theorem F).
+4. Hence all equations, in every context (*The last step without the audit of (H)*, §4h; or Theorem E).
 
-3. **From (P) alone.** In K₀ with one pasting law (P), about a triangle followed by a 2-cell, associativity of arrows follows, with neither input (§§4, 4a; read, holds).
+The clause of the sheet that lifts are no data is a theorem on the way (Proposition W, 5). So nothing is traded for the equations.
 
-This does not close the question. The proofs of the inputs in 1 and 2 use associativity (§4), and (P) is not known in K₀. What is left is to prove (P) in K₀, or to find a model of K₀ where it fails.
+*What the other sections are.* §§2 to 4g are the way there, and they speak of (P) and (thin) as open. Theorems A to F and the Propositions in them are used or stand by themselves. **For the sheet:** `which-rule-carries-associativity.md`.
 
 ## 1. Reading of `cayley-and-contraction.md`
 
@@ -155,6 +158,7 @@ A coherence t ≡ u over P in X is the image of the one in ⟦P⟧ under the map
 | unit laws | throughout | assumed |
 | a map preserves composites | throughout | a rule |
 | interchange of two whiskerings along a point | naturality of composition | holds: composition is a map out of the cartesian product Hom(a, b) × Hom(b, c), since arrows at a common parameter W are a map into the limit, naturally in W. In a product (α, 1) ; (1, β) and (1, β) ; (α, 1) are both (α, β) |
+| equations between cells ≡ over a string of arrows (X-1, V-2) | the third component of a point of Q: `extension-by-comma.md` §2, `fibrations-by-lifts.md` §2 | step 4 of Proposition W (§4h). *Added later: the first form of the audit missed this kind* |
 | associativity of arrows, with parameters | Lemma 2 and Proposition 1 of `fibrations-from-cells.md`, (tr-comp) | the hypothesis |
 | **composites in a limit are pasted** | "fact (i)" of `fibrations-from-cells.md` §1, used in Proposition 1 and Lemma 1, so in every use of W ↓ C as a free fibration | **not associativity** |
 
@@ -227,16 +231,324 @@ With (P), §4b reduces (P⁺) to this. ∎
 
 **A case of (P) in K₀.** The same argument without ζ ≡ 1 gives (P) for m = 1, y = q and κ = q ◃ ξ(κ₀), for κ₀ : 1_z → b in Z. In E, λ̂ ; [1; λ ◃ i₁κ₀] is [λ; κ′], where κ′ lies over the identity by units. So κ′ ≡ λ ◃ i₁κ₁, and φ₁ gives ξκ₁ ≡ ξκ₀, since (P) at y = 1 is free. Then φ_q gives the claim. Theorem C uses (P) for such κ, but also for the cell s ; a → 1_v, which is not of this form. That is what is missing.
 
+## 4e. (P) holds in truncated objects
+
+*Added 2026-12-29. Read twice, holds; the repairs L-1 to L-3, M-1 and M-2 are written in (review, Updates 10 and 11).* It makes precise the remark in §4a that every direct argument gives directed cells one dimension higher.
+
+> **Proposition T.** In K₀, (P) holds, for every m, in every object that is `trunc n` for some n.
+
+*Proof.* Induct on n, for all objects at once. Let X be `trunc n`. Fix y and m : r ; y → r′, and let H be the hom that contains r′. It is `trunc (n − 1)`, so (P) holds in it by induction. For κ : r′ → s write [y; m] ; [1; κ] = [y; Φ(κ)]. So Φ is a map from r′ ↓ H to r ; y ↓ H over H, and Φ(1) ≡ m by units. The claim is Φ(κ) ≡ m · κ.
+1. *One direction.* Let κ̂ : 1 → κ be the arrow [κ; 1] of r′ ↓ H. Φ(κ̂) is an arrow from m to Φ(κ) over κ. By (lift→) it is a 3-cell f : m · κ → Φ(κ) of X, natural in κ and trivial at κ = 1.
+2. *The other direction.* Use naturality in r′. On the object of triples (r′, m, κ : r′ → s), with s fixed, there is the arrow (r′, m, κ) → (s, m · κ, 1) made of [κ; 1] and the unit law for κ. Φ sends it to an arrow from Φ_m(κ) to Φ_{m·κ}(1) ≡ m · κ over 1_s. By (lift→) and units this is a 3-cell g : Φ(κ) → m · κ, natural in κ and trivial at κ = 1.
+3. *One dimension up.* w := f ; g is an endocell of m · κ, natural in κ and trivial at κ = 1. The image of κ̂ under κ ↦ (m · κ, w_κ) is a filler whose ends are composites of [κ; 1] with vertical cells. To read it as a cell between w and 1 one needs (P) in H and its homs, one dimension lower. This is the induction hypothesis, and not a unit law. The other gap gives a cell in the other direction. The same holds for g ; f, and for the composites of the new cells, in every dimension.
+4. *The end.* In dimension n + 1 all cells of X are invertible, so the last cells are of type ≡. Going down with (eqv), each pair of cells before them is a pair of inverses, and so f is invertible. For n ≤ 2 f is invertible at once. Hence Φ(κ) ≡ m · κ. ∎
+
+**What this says.**
+- *In a separating model (P) fails in an object that is not truncated at any n.* There are two cases. (i) Some object has (P) failing, while (P) holds in all its iterated homs. Then steps 1 to 3 give the endless tower: f has inverses up to cells that have inverses, and so on, and f is not of type ≡. (ii) Every object where (P) fails has an iterated hom where it fails again, and so on down without end. Then nothing is said about a tower. The idempotent ω of §4c, in a setting where all 3-cells are identities, is no candidate, since (P) and so ω ≡ 1 would hold there, if the families that Theorems C and F use are truncated too.
+- *In case (i) the missing step is a limit.* K₀ with (P) in the homs gives f, g and all the higher cells, each by the same term. A rule "such a tower is of type ≡" would exclude case (i), but it has infinitely many premises, and the standard model with inductive equivalences does not satisfy it in general. So it is no candidate for the kernel.
+- *A smaller question.* If ⟦D²⟧ is `trunc n` for some n in K₀, then (P) for m = 1 holds in it at the generic κ, and so everywhere. For general m the same holds with the free object on (r, y, r′, m, κ) in place of ⟦D²⟧. On the full sheet these are `trunc 2`, by (H) and (P⁺), so by (P) itself.
+
+## 4f. Associativity from "lifts are no data"
+
+*Added 2026-12-29. Read; valid as a derivation, with Z-1 and Z-3 of the review (Update 14) written in. It does not show that associativity follows from units alone.* The researchers proved associativity from the axioms of the prompt and an assumption that families are natural in their data (`conjectures/outbox/associativity-from-units-followup-answer.md`). The sheet has a clause that does the same work. A morphism between structures over ⋆ has an equivalence of families as its component at El, and "lifts and inverse data are properties and get no component" (sheet §6, *Structures and morphisms*). Call this clause **(no-lift-data)**. An equivalence F ≡ G over ⋆ is an equivalence of total objects over the base, and the lifts may differ.
+
+> **Proposition Z.** In K₀ with (no-lift-data), let F be a family over ⊤ with total object Z and any lifts α, ℓ. Then ζ := α(–, 1) ≡ 1_Z.
+
+*Proof.* Let F₀ be the family Z → ⊤ whose lifts are identities. It is a family by units alone. The identity of Z is a cell c : F₀ ≡ F over ⋆, since nothing is asked about the lifts. For a generic G with c : F₀ ≡ G, let θ be the map of total objects that c gives. The statement is θ followed by α_G(–, 1) ≡ θ, a cell ≡ between two maps of total objects over ⊤. By (con) at (≡) it is enough to give it at G := F₀, c := refl, and there α(e, 1) is e. At G := F it is ζ ≡ 1. ∎
+
+(The first version used (nat) with the total object as a covariant target. That is not legal. With (nat) the two sides have to be read as cells between families.)
+
+**Consequence.** For the family E → I of §4 this gives ζ ≡ 1 at the end 1, hence ξ ≡ 1, and the result of §4 is associativity of arrows. With Theorem F ω ≡ 1 too. No equation of (coh) other than units is used.
+
+**Why this is a trade and no proof of redundancy.** *(Before §4h, which proves the clause without the equations, so that nothing is traded.)* On the sheet (no-lift-data) is not an assumption: it is justified by the theorem that Fib(X) is a property (`fibrations-by-lifts.md` §2), whose proof uses associativity and interchange. Without the equations of (coh) that theorem is not available, so the clause would be an assumption, and it is at least as strong as associativity. So the text of the sheet has associativity twice: in (coh), and in this clause. Which of the two should carry it is a question for the sheet. It is recorded in S162.
+
+**What is left, whichever carries it,** is (P). By §5 of the researchers' answer it follows, with associativity, from one case on the diagram with two composable arrows r, y and one 2-cell k : r ; y → t:
+```
+(†)     [y; 1] ; [1; k]  ≡  [y; k]
+```
+*Which composite of 2-cells.* In (P), m · κ is composition in the hom, taken as an object. Then (P) at y = 1 is free, since the hom maps into u↓E. If · is the 2-cell composite of (coh) instead, the case y = 1 has to be added (P-1 of the review). That the two composites agree is itself an equation of (coh). It follows afterwards: with (P⁺) a top cell of a pasting diagram is determined by its ends (Theorem D, step 2).
+
+## 4g. The last case is one hom: 0 → 1 in I
+
+*Added 2026-12-29. Read, holds; Q-1 and Q-2 of the review (Update 15) are written in. The part on the cone test is not read.* Three further notes of the researchers (`conjectures/outbox/associativity-from-units-interval-test.md`, `…-chain-comparison.md`, `…-rectangle.md`) reduce (P) to a statement about the walking arrow I = ⟦D¹⟧. Write K for the object Hom_I(0, 1), and i for its point. All of this section is in K₀ with associativity and the naturality of families in their data, that is, with (no-lift-data) of §4f.
+```
+(thin)     K ≡ ⊤          every arrow 0 → 1 of I, with any parameter, is i
+```
+> **Their result.** (thin) is equivalent to (P).
+
+(thin) ⟸ (P) is also in our notes: it is (H) at D¹. The new direction starts from a proof that u ↓ X → X is a family. The lift is H(r) / M(y), a square identity above a minimum, and the inverse of its comparison is written with a maximum. It needs only that the two composites of a minimum and a maximum are identity squares, and with (thin) they are. My reading of the three notes is in `reviews/associativity-from-units-answer-check-2026-12-29.md`.
+
+So a separating model with (no-lift-data) is a model in which **the walking arrow has a second arrow from 0 to 1.** The next two facts say what such an arrow t : 0 → 1, with a parameter S, looks like. For p : x → y in X write pᵗ for the composite of t with the map I → X that names p.
+
+> **Lemma K1 (families do not see t).** For a family F over I with ends E₀, E₁ and transport h, transport along t is h.
+
+*Proof.* In I × E₀ the arrow (t, 1_e) is cocartesian over t, by units in the second factor. The pair (1, h) is a map of data from (1 : E₀ → E₀) to (h : E₀ → E₁) over ⊤. So it gives a map I × E₀ → E over I that preserves cocartesian arrows and is h on the fibre over 1. It takes (t, 1_e) to a cocartesian arrow over t from e to h e. Here e is generic. ∎
+
+> **Lemma K2 (t acts on every hom).** p ↦ pᵗ keeps the ends of p and is natural in X. Also 1ᵗ ≡ 1, (p ; q)ᵗ ≡ pᵗ ; qᵗ, pⁱ ≡ p. There are 2-cells p → pᵗ and pᵗ → p, equal to 1 at t = i.
+
+*Proof.* The first claims hold since t has the ends 0 and 1, and I → ⊤ kills t. For composites take the free pair of arrows J. By (1) of the chain comparison, Hom_J(0, 2) ≡ K × K by the two collapses. Both sides have the components (t, t). For the 2-cells, take the square with constant top and left side, bottom p, right side p and filler 1. Precompose it with t in one of its two variables. By (arrow) this is a 2-cell between p and pᵗ, and the other variable gives the other direction. ∎
+
+In the first of these cells the parameter S stands on the left, and in the second between the two factors I. So they are not yet natural in the same gap. *Later:* `conjectures/outbox/associativity-from-units-endomorphisms.md` §3 gets both directions in the same gap, from a minimum and a maximum with the same filler (read, holds).
+
+**What this says.**
+- *The argument that the universal property of families forces t ≡ i does not exist in this form.* Families can't tell t from i (K1), unless 0 ↓ I is itself a family, and that is the claim. So (con) at (mor) and descent, used on families that are glued from given ones, can't prove (thin).
+- *Shape of a separating model.* Every hom carries an action of the monoid K, compatible with composition. K has cells from i to every point and back. Nothing is shown about the levels above that (they have the two cases of §4e). If K is not ⊤, it is not truncated at any n: Hom_I(1, 1) ≡ ⊤ and Hom_I(1, 0) ≡ ∅ by the family {1} → I, and Hom_I(0, 0) ≡ ⊤ by the cartesian family {0} → I. So if K is truncated, I is too, Proposition T gives (P) in I with parameters, and that gives (thin).
+- *One attempt, without result.* Take (∞, ∞)-categories with inductive equivalences, and call a map K → Hom_X(x, y) an arrow, for a fixed K with that property. Units and associativity hold, by the diagonal of K. (arrow) is the problem: a square on edges p, q, p′, q′ has a filler p(a) ; q(b) → p′(a) ; q′(b) for independent a and b, and the 2-cell in (arrow) has a = b. The two are related by cells in both directions, not by an equivalence as (arrow) asks. So this is not a model as it stands, and no model is known.
+
+**The same statement as a contraction.** *From `conjectures/outbox/associativity-from-units-cone-test.md`, §1 checked by me.* (thin) is equivalent to:
+```
+(cone)     there is a map P : I × I → I with P(–, 0) ≡ 1_I and P(–, 1) constant
+```
+*(cone) ⟹ (thin), by units only.* Let v be the constant value. P(1, –) is an arrow 1 → v, and an arrow out of 1 stays at 1, so v ≡ 1 and P(1, –) ≡ 1. Put d := P(0, –) : 0 → 1. Let a : 0 → 1 be any arrow, with a parameter. In I × I the arrow (a, i) is (a, 1) ; (1, i) and also (1, i) ; (a, 1), by units in each factor. P sends the first to a ; P(1, –) ≡ a and the second to d ; 1 ≡ d. So a ≡ d for every a. ∎
+
+*(thin) ⟹ (cone):* max is a map I × I → I by the rectangle note §1. So with (no-lift-data) these are all one statement: (P), (thin), (cone), and "min and max are maps out of I × I", the hypothesis of Theorem A. By the cone test it is also enough to have a map E → I that is 1 on the fibre over 0, where E → I is the family with transport I → ⊤.
+
+**The same statement about endomorphisms.** *From `…-endomorphisms.md`; read twice, holds.* (thin) holds iff every arrow i → i in K has a left inverse, for the ordinary composition of arrows in K. No parameter is needed. Every such arrow has arrows to and from 1_i one level up, so a separating model needs an endomorphism of i that is joined to 1_i in both directions and still has no left inverse.
+
+**Truncated objects need nothing but units.** *From `…-padding.md`; read twice, holds (review, Update 18).* The proof there uses the operation case of (coh), the unit laws and (eqv). So it is a proof in K₀, without (no-lift-data) and without (P):
+
+> **Proposition U.** In K₀, let P be a globular pasting diagram and let x, y be parallel composites over P with the value of its total cell. Then x ≡ y in every object that is `trunc n` for some n.
+
+So for one diagram, a failure of an equation of (coh) needs an object that is not truncated at any n. Proposition T said this for (P).
+
+*Several factors.* Write K₀⁺ for the sheet with all directed instances of (coh), that is, all types t → u with exactly one cell in 𝔉, and with only the equations t ≡ u left out, except identities and units.
+
+> **Proposition U⁺ (read, holds; review, Update 19).** In K₀⁺, let x, y be parallel composites of dimension r ≥ 1 over shapes P₁, …, P_k that stand together in one gap, with the same value in the Gray tensor of the free strict ω-categories. Then x ≡ y in every object that is `trunc n` for some n. Only the values have to agree: x and y need not use the whole of the shapes.
+
+*Proof.* Attach the globe g : a → b, of dimension r + 1, at the first vertex of P₁, and let v₀ be the first vertex of P₂ ⊗ … ⊗ P_k. Then a ⋆ x means (a ⊗ v₀) followed by x. The padding argument goes through word for word, at every depth, if (a ⋆ x) → (b ⋆ y) has a coherence. That is the Lemma. ∎
+
+> **Lemma (one cell).** Let A := D^{r+1} ∨ P₁, glued at the first vertex of P₁, and B := P₂ ⊗ … ⊗ P_k. In 𝔉 of A ⊗ B, g ⊗ v₀ is the only positive (r+1)-chain c with ∂c = b ⊗ v₀ − a ⊗ v₀.
+
+*Proof.* The complexes are those of 𝔉. They are strongly loop-free in Steiner's sense, and tensor products of such complexes are again (R. Steiner, *Omega-categories and chain complexes*, 2004). So a positive cycle of dimension ≥ 1 is 0. In dimension 1 no positive chain f ≠ 0 has ∂f = v₀ − v, since no edge ends at v₀, the first vertex.
+1. Project B to a point. The image of c is a positive chain of A with boundary b − a, and b is in the boundary of g only. So g has the coefficient 1 in it, the rest is a positive cycle, and that is 0. The image is g. So c = g ⊗ v + w for a vertex v, with w ≥ 0, and all terms of w have a factor of positive dimension in B.
+2. ∂w = (b − a) ⊗ (v₀ − v). Let f_a, f_b ≥ 0 be the 1-chains of B that stand beside a and b in w. A term a ⊗ vertex of ∂w can come only from a ⊗ edge, since every term of w has a factor of positive dimension in B, and the same for b. So the parts of ∂w at a and b give (−1)^r ∂f_a = v − v₀ and (−1)^r ∂f_b = v₀ − v.
+3. For either sign, one of f_a, f_b has boundary v₀ − v. So v = v₀.
+4. Then ∂w = 0 and w ≥ 0, so w = 0. ∎
+
+An (r+1)-cell of 𝔉 between given ends is given by such a chain, and the summands of x and y cancel in ∂c, as they have the same value. At the next depth P₁ is replaced by (D^{r+1} ∨ D^{r+1}) ∨ P₁, glued along D^r and at the first vertex, and the Lemma is the same.
+
+**A second proof of Theorem E, and what it needs in K₀ (C-1).** *2026-12-29. The audit is mine; read, with D-1 to D-3 of the review (Update 17) written in.* The researchers' notes `…-suspensions.md` and `…-coherence.md` prove all of question 1 from (thin), with families natural in their data (review, Update 16: checked, except three parts that were read as a plan). They avoid (H), (DESC-maps) and Yoneda. They use the axioms 6, 7, 9 and 10. In the kernel, with (P) and (no-lift-data):
+
+| Axiom | Kernel form | Equations of (coh) used |
+|---|---|---|
+| 6, families over A ⊗ I | (lift) into ⋆, its uniqueness (`structures-over-a-base.md` §7a), base change, composites and comparison of lifts (`fibrations-by-lifts.md`, `fibrations-from-cells.md`) | associativity and interchange inside a hom, and (P⁺) for composites in a comma |
+| 9, detection on cubes | (cubes), from the rule (fill) | none in the step, which is that gap(g) is invertible if g is. The type of (fill) needs ℕ to be a groupoid, and that comes from (effective) at ≡ |
+| 10, full images | the rule (img), and (core-grpd) for its derived form | (core-grpd) from right to left is `groupoid-on-the-left.md`: the groupoid datum, and (con) at (≡). From left to right it uses (effective) at →, and that a lift over an identity is invertible. The second needs associativity only, by Question A |
+| 7, descent | (effective), from (lift) into ⋆ and (universal) | associativity and (P⁺), by the table in §4b. (P) gives both |
+
+So this route needs, of all the texts in the audit of §4b, only those on (effective) and (universal) (`universality-from-last-structures.md`, `descent-is-effectivity.md` §§1, 2, `structures-over-a-base.md` §7a, `groupoids-without-directed-descent.md` §3, `fibrations-by-lifts.md` and `fibrations-from-cells.md`). The condition on `descent-comparison-form.md`, `full-by-image.md` and `descent-and-what-it-gives.md` falls away for it. The condition "up to deeper citations" stays for the others.
+
+## 4h. (thin) is proved, given naturality of families
+
+*Added 2026-12-29. Read twice, holds (review, Update 22).* `conjectures/outbox/associativity-from-units-resolution.md` proves (thin) from the axioms of the prompt and the naturality of families in their data. The steps are in `reviews/associativity-from-units-answer-check-2026-12-29.md`, *The resolution*. So with that naturality (P), associativity and every equation of (coh) follow from the operation case, identities and units.
+
+**What it means in the kernel.** On the sheet as it is written, naturality is there, by (nat) and the clause that lifts get no component. So the equation half of (coh) and (no-lift-data) give each other, over K₀ (§4f here and `which-rule-carries-associativity.md` §3 for the other direction). This needs the transfer of the researchers' proof to K₀, which is audited only in part (C-1).
+
+**The question that is left, and it is one about the kernel.** Is naturality of families in their data available in K₀ *without* (no-lift-data), that is, if a morphism over ⋆ has to carry lifts to lifts by a component? There is a reason to expect it for A = ⊤. The signature of the data is (Z₀, Z₁ : ⋆; h : Z₀ → Z₁), and it has no entry El, so the clause does not speak about it. (nat) for it gives the induced map between the families, from the identity at 1_σ, and a cell ≡ that says that it preserves the chosen lifts. What has to be checked is the uniqueness of the family with given data (`structures-over-a-base.md` §7a), which compares structures over ⋆ and so does use entries El. If this works, the equation half of (coh) follows from the other rules, with nothing traded.
+
+### Associativity without (no-lift-data)
+
+*2026-12-29, read, holds; V-1 of the review (Update 22) written in.* Let K₀′ be K₀ with the clause replaced by the plain reading: El with its lifts is one entry, so a morphism, and a cell ≡ over ⋆, preserves the lifts too, by a component. No statement that lifts are a property is made or used. This changes two things. (con) at (≡) and (mor) over ⋆ asks for more in its telescope, so it is weaker. (lift) gives a morphism, so it gives more: the restrictions of the family [σ] to the ends are the given families *with their lifts*.
+
+> **Proposition V.** K₀′ proves associativity of arrows.
+
+*Proof.* Take E → I from (lift) into ⋆ with the ends ⊤ and Z and the transport z. Give Z → ⊤ the lifts α(e, 1) := e, with the identity as ℓ. This is a family by units alone (§4f). The cell o at the end 1 is an equivalence i₁^*E ≡ Z that preserves lifts. So ζ(e) = α(i₁e, 1) ≡ i₁e, that is, ζ ≡ 1. Then ξ ≡ 1, and *The map E → Z, written out* in §4 gives associativity. That argument uses (nat) for the object carrier Z with its point z. The family Z → ⊤ with identity lifts is formed from Z by units, so it is the same construction at Z and at ⊤, and no further data has to be compared. ∎
+
+*Is this (lift) an assumption of the property?* Not as a rule: nothing says that two choices of lifts are ≡. Its soundness in the model does use that lifts there are unique up to a contractible choice, as the soundness of the clause does.
+
+So associativity does not rest on the clause. In §4 ζ ≡ 1 looked like an extra assumption because the lifts of Z → ⊤ that E restricts to were left unspecified.
+
+### (thin) and the clause on lifts, from K₀′
+
+*2026-12-29, read, holds; W-1 and W-2 of the review (Update 23) written in.* The review (Update 22, V-2) found that the proof that Fib(X) is a property needs, besides associativity, an equation of pentagon shape between cells ≡. It can be had in this order.
+
+> **Lemma N.** In K₀′, let E → I be the family with ends Z₀, Z₁ and transport h, let e be a point of Z₀, and let D be a multimap (S ▸ Z₁) that is made from E, its lifts, e, and arrows of I with parameter S, uniformly in (Z₀, Z₁, h, e). Then D is ≡ to the constant at h e.
+
+*Proof.* (e, h e) is a morphism from (⊤, ⊤, 1) with its point to (Z₀, Z₁, h, e). Z₀ and Z₁ are plain object carriers, not declared over ⋆, and all families over ⊤ are given identity lifts. The type D ≡ const has sources over Γ, and its target is the carrier Z₁, so (nat) applies. At (⊤, ⊤, 1) both sides are maps into ⊤. ∎
+
+*Which family (W-1).* The Lemma is about the family [σ] that (lift) into ⋆ makes, since only that one is uniform in its data. Another family over I with the same ends and transport, *and the same lifts at the ends*, is ≡ to [σ] with its lifts, by the uniqueness in `structures-over-a-base.md` §7a. In K₀′ the condition on the lifts at the ends has to be checked each time.
+
+This replaces naturality with A = ⊤ wherever the researchers use it for a map from the identity family.
+
+> **Proposition W.** K₀′ proves (thin), that any two cells ≡ between composites of a string of arrows are ≡ (in every dimension, so the pentagon), and that Fib(X) is a property.
+
+*Proof.*
+1. *Associativity* is Proposition V, and Question A follows with (eqv).
+2. *D₀ is invertible* (resolution §3): it is a multimap into the end fibre [I, I] made from E, its lift at the point and P. Here E is the residual family of the resolution, §2, and it is [σ] by W-1: its lifts over 1 come from the identity lifts of G at the collapsed vertex, through the adjunction. Use Lemma N. The lift retraction §§1 to 3 uses besides this the axioms 4, 6, 7 and Hom_I(0, 0) ≡ ⊤, and gives the two interval equations.
+3. *(thin).* By the interval test §1, 0↓I → I is a family with the lifts L(r, y) from r to r ; y. Let t : 0 → 1 have a parameter. The transport of 1₀ along t is 1₀ ; t ≡ t by L, and it is 1₀ ; i ≡ i by Lemma N. The family 0↓I is [σ] by W-1, since L(r, 1) is an identity by units. So t ≡ i.
+4. *Strings.* For W = I ∨ Z the chain comparison §1 gives Hom_W(o, x) ≡ Hom_I(0, 1) × Hom_Z(z, x). It needs R with R ∘ j ≡ 1, which is ζ ≡ 1, and that R sends the lift of t at the first point to an identity, which is Lemma N. (The same map gives Hom_I(0, 0) ≡ ⊤ for step 2.) With (thin) and induction, Hom(0, n) ≡ ⊤ in the string of n arrows. So its cells ≡, and those between them, are all ≡ when parallel. Any string in X is a map out of this object.
+5. *Fib(X) is a property.* In step 1 of `fibrations-by-lifts.md` §2 contract o and c by (con) at (≡). What is left to compare are cells ≡ between composites of the string ℓ, v, w and its image under p. The morphism (E, 1_E) → (X, p) contracts p: the target of the cells compared is over X, so the type is covariant and (nat) applies. Then the image is taken in the string itself, and step 4 applies. *(W-2)* Step 1 there is needed only at W := T E and t := 1, where step 2 uses it. At a general t it would also need coherences that move t past ℓ and p, and those are not over a string. At t := 1 they are units. The other steps are as they are there. ∎
+
+**What it gives.** With 5 the clause (no-lift-data) is a theorem of K₀′ (`which-rule-carries-associativity.md` §3, which used nothing else of (coh)). So K₀′ has naturality of families over every A, as the sheet has it, and the resolution applies in full. **Then the equation half of (coh) follows from the other rules, and nothing is traded for it.** The transfer (C-1) is in *The order of the steps* below. All of it is read.
+
+*Two checks for the transfer.* (a) The residual with Map(T, [A, X]) = Map(A ⊗ T, X) is A\X = ∀(X′; (A, X′ ▸ X)) on the sheet. Its arrows with parameter T are the cells (A, T, I ▸ X), so the parameter stands on the left and time last, as families at ◁ ask. (b) The Gray boundaries of the generators of Dᵐ ⊗ Dⁿ in the coherence note §4 (V-3): induct on n. A ⊗ Dⁿ is a quotient of (A ⊗ I) ⊗ Dⁿ⁻¹, since ⊗ preserves colimits. The generators of A ⊗ I have the right boundaries by (arrow), so those of (A ⊗ I) ⊗ Dⁿ⁻¹ do by induction, and the quotient map preserves the strict structure and sends x ⊗ i ⊗ y to x ⊗ Σy.
+
+### The order of the steps: no circle, and what C-1 comes to
+
+*2026-12-29. Read (review, Update 24): no circle through (P⁺), but the proof of (universal) at ≡ first cited here has a gap in K₀′ (X-1). The repair is below, read, holds (Update 25): another proof of (universal) at ≡, and no descent at → before (P).* The table in §4g says that the kernel's proof of descent uses (P⁺). Proposition W uses axioms 6 and 7 and comes before (P). So it has to be checked that (P⁺) is not used too early. "Before (thin)" means steps 1 to 3 of Proposition W.
+
+**1. What is used before (thin).**
+
+| Used | Kernel proof | Why (P⁺) does not enter |
+|---|---|---|
+| families over I and over the quotients W, V of the square | (lift) into ⋆, once for each: V has two points and one arrow with the parameter I between the constant maps, so its family is given by ⊤, I and the diagonal | no gluing and no comma |
+| a family with given data is unique | `structures-over-a-base.md` §7a | base change of transport, and (unit). The components are cells ≡ |
+| pullback of families, and [A, –] of families | `fibrations-from-cells.md` Proposition 2; resolution §1 | in a pullback the third component of an arrow is a cell ≡, and (con) at (≡) contracts it. The 2-cells of (P⁺) are directed, and only a comma has those |
+| pulling back along a family preserves pushouts | (universal) at ≡, by the proof with sources N ↓ X, `universality-from-last-structures.md` §5 | see *Repair of X-1* below |
+| u↓X, for X = I | interval test §§1 to 3 | its arrows are squares, composed by subdivision. Fillers are never pasted |
+| Hom_I(1, 1) ≡ ⊤ and Hom_I(0, 0) ≡ ⊤ | the families {1} → I at ⋆⁺ and {0} → I at ⋆⁻, both from (lift) into ⋆^v, as in §1 of the first answer | the sheet has (lift) for both variances (§7), so `descent-is-effectivity.md` §5, which does use (DESC-maps), is not needed |
+
+(effective) and (universal) at → are not used here, and neither is the rule (img). So there is no circle.
+
+**Repair of X-1.** The proof in §1 of `universality-from-last-structures.md` has an entry with source E ×_S X. That source is derived in `extension-by-comma.md` §2, from the claim that u ▹ t is invertible, and the proof of this claim needs an equation between cells ≡ in a hom of the base, which K₀′ does not have before step 4. The proof in §5 of the same note has only sources E ↓ X, which are primitive. Besides last structures it uses one fact, η ; t ≡ 1, that is, α(e, 1) ≡ e, natural in e.
+- *This fact holds in K₀′.* ℓ : e → α(e, 1) is cocartesian over an identity. So k can be contracted against r in the target of P, and what is left of P is composition with ℓ, from the arrows out of α(e, 1) to all arrows out of e. This is an equivalence. Take s with ℓ ; s ≡ 1. Then ℓ ; (s ; ℓ) ≡ ℓ by Proposition V, so s ; ℓ ≡ 1, and ℓ is invertible by (eqv). No r component is left to compare.
+- *Steps 1 to 3 there* use the universal property of S for maps into Π_Z := ∀(x : X → S; E ↓ x → Z), and the definition of t.
+- *Steps 4 and 5 there, over A.* On E_B and E_C the comparisons are the cell κ : η ; t ≡ 1, pulled back and followed by a leg g_B or g_C. Over A one has to see that the two agree along the gluing cell. State this for two maps x, y : A → S, any c : x ≡ y, maps g_x, g_y out of E_x and E_y, and any cell ≡ between g_x and the transport along c followed by g_y. Here transport along c is that of the pullback, not α. Contract c and then this cell. Both sides become the same term. Step 5 is the same, with t in place of η ; t. ∎
+
+So (universal) at ≡ is available before (thin), over every base. (effective) at ≡ follows from it and (lift) into ⋆ (`structures-over-a-base.md` §7). The short proof of step 4 there, by (effective), is not used.
+
+**2. Nothing at → is needed before (P).** Points 3 and 4 use (lift) into ⋆ over J ⊗ I, but not what the total object of such a family is. (img) is used only for a set of vertices V. V is a groupoid by (effective) at ≡ (`groupoids-without-directed-descent.md` §2), and ι : Core(V) → V is invertible by (core-grpd) from right to left, which uses no descent. The criterion of `smallest-type-theory-comparison.md` §3.1 uses descent at ≡ over groupoids only, and that ℕ is a groupoid, which is §3 of the note on groupoids. So (universal) and (effective) at →, and the source N ×_P X, come after (P). Then (P⁺) and step 4 are there. The equation of X-1 is one between coherences over a string in the base, so step 4 gives it. This use is a further row for the table of §4b.
+
+**3. From (thin) to (P): the rectangle note.** By Proposition W the clause (no-lift-data) is available here, so families over every A are natural in their data. The researchers use the copower of ⊤ by a space, which the kernel does not have. Two facts replace §1 of their note.
+- *Points of a string J.* The full image of its vertices maps to J, fully faithfully. It is monic, since x ≡ y is the object of invertible arrows x → y, by (eqv). The edges of J lie in it, so it has a section, and it is J. So Core(J) is the set of vertices.
+- *Maps into J are determined by points.* Let f, g : S → J agree on the points of S. The object of s with f(s) ≡ g(s) maps to S. On points this is an equivalence, as Core(J) is a set. On homs it is one, as the homs of J are ⊤ or ∅. So it is an equivalence (`smallest-type-theory-comparison.md` §3.1). ∎
+
+§2 of that note needs a map J ⊗ I → J that is constant at the first vertex at 0 and the identity at 1. (arrow) gives it: the sides are edges and composites of J, and the filler exists since the homs are ⊤. The rest of §§2 and 3 is grids, families over J ⊗ I from (lift) into ⋆, naturality, and coherences between words in ⊤, I and J, which agree by step 4. So (P) follows in every object, with a parameter on the left.
+
+**4. From (P) to all equations.** Theorem F gives (P⁺), and Theorem E gives the equation half of (coh). Both are read. So **the suspension and coherence notes are not needed**, and C-1 comes down to 1 to 3 above, with the repair of X-1. The condition of Theorem E stays: the audit in §4b holds up to deeper citations. The second proof in §4g does without most of those texts.
+
+**Outcome.** K₀′ proves the equation half of (coh), and K₀ does too. (For K₀ alone use §4f in place of Proposition V.)
+
+### The last step without the audit of (H)
+
+*2026-12-29. Read, holds; Y-1 and Y-2 of the review (Update 26) written in.* Theorem E uses the homs of pasting diagrams (H), (DESC-maps) and Yoneda, and the audit of their proofs goes one level down. The researchers' suspension and coherence notes prove the same from (thin), and both are read (review, Updates 16 and 22). What they use of the kernel is in *The order of the steps* already:
+- families over a quotient of A ⊗ I, from (lift) into ⋆, their uniqueness and naturality, and pullback of families;
+- (universal) at ≡, for the subdivided cylinders and for wedges;
+- the two grids and the retract argument, with associativity;
+- full images, at a finite set of vertices only. The copower of ⊤ by a component of the points is replaced as in point 3 there: a cube is generated by its vertices and cells of positive dimension, so it is the full image of its vertices, and these have no endomorphisms but 1;
+- transport along a composite is the composite of transports. The r component is over a mixed string: ℓ₁ ▹ p, ℓ₂ ▹ p, and then the continuation b in X. *(Y-1)* It becomes a plain string: glue a free arrow to E at the end e₂ of ℓ₂, let p′ be p on E and b on the new arrow, and contract p′ as in W-2. `fibrations-from-cells.md` Lemma 2 needs the same step;
+- min and max on I ⊗ I, in the retractions of §3 of the suspension note, from (arrow) *(Y-2)*.
+
+The strict structure on cells is made outside the kernel, by induction on the dimension, as in Theorem E. So by this route **the condition on the audit of §4b falls away**.
+
 ## 5. What this says about the sheet
 
-Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With that it loses every equation (§§4b to 4d, conditional on the audit in §4b).
+No rule changes. The equations of (coh) are no extra strength over its other instances. The text of (coh) should stay for its uniformity, and the sentence on lifts in §6 of the sheet is an abbreviation justified by a theorem (`which-rule-carries-associativity.md`).
 
 ## 6. Items
 
 | Item | Owner |
 |---|---|
-| (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
+| (P) of §4a in K₀, or a separating model | done: (P) is proved, §4h |
+| Whether the free object of (P) is `trunc n` for some n in K₀ (§4e) | no longer needed, since (P) is proved |
+| (thin) of §4g | proved given naturality (§4h), read twice |
+| The transfer to K₀ (C-1) | written, §4h *The order of the steps*. The suspension and coherence notes are not needed. read; its one gap (X-1) is repaired, and the repair is read, holds (review, Update 25) |
+| *The last step without the audit of (H)*, §4h | read, holds; Y-1 and Y-2 applied |
+| A machine check in the native checker, beginning with Proposition V | "Derive the coherence rule's equations" (S162). Done: step 6 of §4, the algebra from the values of φ₁ and φ_q to associativity (`checker/vignettes/85-associativity-last-step.ktt`, which uses no equation of (coh) but units). Done too: Proposition V's ζ ≡ 1, the constant family and the factorisation through a lift (vignettes 92 and 93, and 94 and 95 at the other side), and the arrow to the end of the free arrow (96). Done too: the map E → Z with q on the lift and 1 on the end Z (104 to 106), and from it **associativity of arrows with no hypotheses** (107 to 109). Left: Proposition W; see below |
+| Proposition V | read, V-1 applied |
+| A reading of Lemma N and Proposition W (§4h) | done, holds; W-1 and W-2 applied |
+| Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
+| A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | done, holds; W-1, Q-1 and Q-2 applied |
+| A reading of the cone test, §§3 to 5, and of the researchers' seven notes after it | done, nothing wrong found; some parts read as a plan only (review, Update 16) |
+| Proposition U and C-1 in §4g | done, D-1 to D-3 applied |
+| Proposition U⁺ and its Lemma in §4g | done, U-1 to U-3 applied |
+| A reading of §4f and of the researchers' second answer | done, Z-1, Z-3 and P-1 applied |
 | A reading of §4d, and of the texts in the audit of §4b with one level of what they cite | done, holds |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |
 | A reading of §4b | done: Theorem D, the first part of the audit and the facts on ω hold. (H) in K₀ with (P⁺) is conditional on the texts read there: a second reader checked only one of the last four, and what they cite was not read |
 | A last look at the prompt | done, G-1 to G-6 applied; ready to send |
+
+**The machine check of steps 1 to 5: what is done, and the route for the rest.** *2026-12-29, after S156. Unread, except by the checker.* The checker has carriers over ⋆ now, and (nat) at a type that mentions a family.
+
+*Checked* (`checker/vignettes/92-constant-family.ktt`, `93-lifts-factor.ktt`):
+- The family Z → ⊤ with identity lifts, with all its data. Any two maps, arrows and cells ≡ into ⊤ agree, and χ is invertible.
+- ζ ≡ 1 at an end that is this family. It is one use of (nat): "transport along an identity is 1" is a type over (X, El), and the cell o of the end is a morphism from (⊤, Z) to (I, E). So Proposition V is checked up to the argument of §4 that it feeds.
+- (lift) into ⋆ over a string 0 → 1 → 2, with ends ⊤, ⊤, Z and transports 1 and z.
+- In every family, an arrow over a composite f ; k is the chosen lift of f followed by an arrow over k. This is the step λ ; v ≡ (λ ; m) ; n.
+
+*What these files use of (coh).* Operations, identities and unit laws. Also equations with at most two arrows between maps, all in one factor, with whiskers by maps. These follow from the unit laws by `cayley-and-contraction.md` §2. No equation has three arrows in a string. One of them, that whiskering by p preserves a composite, stands in the checker's type of χ.
+
+*The route for the rest, without base change.* *2026-12-29, unread. It replaces an earlier text here, which took entries r : a ; El → Z over ⋆ and so needed the pullback of E as a family with all its data.* Let X be the base from (lift) into ⋆ with p : E → X, let J be the free arrow 0 → 1, and u : J → X its map to the arrow of X. The structure Π of §4, with source a comma, does not mention a family over Π. So only the following is needed of E over J:
+- the object E_J := J ×_X E with π : E_J → J, and the transport E_J ↓ J → E_J, (e, f) ↦ α(e, u(f)). No comparison and no inverse data for E_J.
+- c := c₁ ; c₂ is an arrow of Π over 0 → 1, so it is a map J → Π, by (lift) for J at an object. No map out of X is used.
+
+*What is left, in this order.*
+1. *max:* **done** (`checker/vignettes/96-end-of-the-free-arrow.ktt`). There is an arrow 1_J → const 1, and at the end 1 it is |c| for a cell c of type ≡. It is made from (arrow) at j = 0 and 1, as an arrow over (I, ⊤) from the generic arrow to the constant one, read as a map into the object of arrows of J, and then (lift) for J. The checker's `LamC` gives such an arrow too, but its construction uses an interchange, so it may not be used here. (arrow) at j = 1 gives a cell before I, so the arrow stands in the first gap, and the rest is done with families at ▷. Vignettes 94 and 95 are vignettes 92 and 93 at that side, with the same text. Two small changes in the checker were needed: it refused to whisker a cell in the first gap with a list as source, and to pass a multimap where a map V → Z is asked. Neither is a rule: the first builds a term that is checked as before, the second is in the elaborator.
+2. *The map φ_q : E_J → Z* and its values: **done**, with no hypotheses (`checker/vignettes/104-map-from-a-comma.ktt`, `105-family-over-an-arrow.ktt`, `106-identity-on-the-end.ktt`).
+   - *The lift* (105). For every arrow q : s → z of points of Z, the section of E_J → J that the lift λ gives, followed by φ_q, is the map J → Z that classifies q.
+   - *The end* (106). With i : Z → E_J the end 1, i ; φ_q ≡ 1_Z for every q. The cell depends on q. So in item 4 the value on the lift is q up to a loop ω_q : z ≡ z. The loop is removed there.
+   - *What differs from §4.* κ₁ and κ₂ do not occur. φ_q is made from a map J → Π(p, Z), the composite of an arrow made from q and an arrow g₂ made from the transports. Along λ the arrow g₂ is constant at z. This is a cell ≡ between terms in (Z, z) with a fixed source, so by (nat) it is enough to have it for Z = ⊤, z = 1. The cell at the start of g₂ is compared in the same way, one dimension higher. For Z = ⊤ a point of Π(1_J, Z) is determined by its point of J, so only cells of J are compared.
+   - *Proposition V over the base.* For maps into the pullback E_J, ζ ≡ 1 alone is not enough: the cell has to lie over the unit cell of the base. This follows by the same use of (nat), one dimension higher (`znT` in 106), since in ⊤ all parallel cells ≡ agree.
+3. *The value of φ_q along a section:* **done** (`checker/vignettes/107-value-along-a-section.ktt`). This replaces the factorisation in E_J, which is not needed. For every section L of E_J → J and every q, the value of φ_q along L is q ; ψ_L, up to a loop of z, where ψ_L does not depend on q.
+   - *Why.* φ_q evaluates the map J → Π(p, Z), the composite of an arrow made from q and the arrow g₂. Restrict to L. Then the source is Π(1_J, Z), and a point of it over x, a map out of 1_J ↓ x, can be evaluated at x itself. So evaluation is a map Π(1_J, Z) → Z, and a map preserves composites. The first factor gives q and the second gives ψ_L.
+   - The cells of Π over J are not compared: the base of the evaluated point is a variable that a cell ≡ contracts.
+4. *Joining:* **done**, with no hypotheses (`checker/vignettes/109-associativity-of-arrows.ktt`). Let L classify (λ ; m) ; n. This is a section of E_J → J by units, since m and n lie over the end 1. The end of λ is i ; z, by Lemma N. By 2 the value of φ_q along L is (q ; m) ; n, and by 3 it is q ; ψ_L. For q = 1 this gives ψ_L ≡ m ; n, and so (q ; m) ; n ≡ q ; (m ; n). The algebra of vignette 85 is not needed in this form.
+   - *Loops.* Each of these equations holds up to loops ω : x ≡ x of the points s, z and z₂, and the loops depend on q. By (nat) it is enough to have the equation in the free string S = (0 → 1 → 2 → 3). There is an arrow from 1_S to the constant map 3, with values c₁ ; (c₂ ; c₃), c₂ ; c₃, c₃ and 1 at the points. Moving a loop of a point along it gives |ω| ; t ≡ t for its value t at that point (`checker/vignettes/108-loops-in-a-string.ktt`). At 3 this says |ω| ≡ 1. This is enough, since every loop stands before one of these values.
+5. *Left:* Proposition W, that is, (thin) for the free arrow, and then for strings.
+   - *Two short ways that do not work* (by hand, not read, not in the checker). Let a : 0 → 1 be any arrow of J.
+     - The arrow 1_J → const 1 of vignette 96 gives, by naturality along a, a 2-cell between a and the generic arrow i. It is directed, and not of type ≡. So vignette 108 has no analogue here: a loop is a cell ≡ and can be contracted, a is not. This is the pattern of §4a and §4e again.
+     - Let Z := J, z := 1, and let λ_a : ∗ → i(z) be the lift over a in E_J. Then φ_i(λ_a) ≡ a and φ_1(λ_a) ≡ 1, up to loops. So a ≡ i would follow from φ_q(ℓ) ≡ q ; φ_1(ℓ) at ℓ := λ_a. Vignette 107 has this along sections of E_J → J only, that is, over 1_J. φ_q comes from the map J → Π that names c₁ ; c₂, and its value at a is not c₁ followed by the value of c₂ at a. In the string 0 → 1 → 2 these are the arrows (a, a) and (i, a), so the step that is missing is (thin) again.
+   - *What it needs.* Step 2 of Proposition W, for the two interval equations. Step 3 can be done without the family 0 ↓ J → J, by the Lemma below. The first thing for step 2 is there: the family over the collapsed square, with fibres ⊤ and J and an arrow with the parameter J, by (lift) into ⋆ (`checker/vignettes/111-family-over-a-suspension.ktt`).
+
+> **Lemma Z ((thin) from the two interval equations, by one grid).** *2026-12-29, unread.* In K₀ with associativity, let M : const 0 → 1_J and N : 1_J → const 1 be arrows between maps J → J, with M(0) ≡ 1₀, M(1) ≡ i, N(0) ≡ i, N(1) ≡ 1₁, and with M / N ≡ const i and M | N ≡ 1 (the equations (Z), up to loops ≡ at the edges). Then every arrow t : 0 → 1 of J is ≡ i, with any parameter.
+
+*Proof.* A square has its parameter to the right and its arrow downwards, "|" composes in the parameter and "/" in the arrow. Let κ : J → J classify t. Write κM for M at the parameter κ, and Mκ for M followed by κ, and the same for N. The edges are:
+
+| Square | top | bottom | left | right |
+|---|---|---|---|---|
+| κM | const 0 | t | 1₀ | i |
+| κN | t | const 1 | i | 1₁ |
+| Mκ | const 0 | t | 1₀ | t |
+| Nκ | t | const 1 | t | 1₁ |
+
+1. U := κM / Nκ has the sides t and i, and V := Mκ / κN has the sides i and t. Both have constant top and bottom, so they are arrows U : t → i and V : i → t of the object Hom_J(0, 1).
+2. *U | V ≡ 1.* By units write U as const 1₀ / κM / Nκ and V as Mκ / κN / const 1₁, in three rows:
+```
+        const 1₀  |  Mκ                 row 1  ≡  Mκ           (unit)
+        κM        |  κN                 row 2  ≡  κ(M | N)  ≡  1_κ
+        Nκ        |  const 1₁           row 3  ≡  Nκ           (unit)
+```
+   The middle edges agree in each row: 1₀, i, 1₁. The rows compose to Mκ / Nκ = (M / N)κ ≡ const t.
+3. *V | U ≡ 1.* In the same way, with the middle edges 1₀, t, 1₁:
+```
+        const 1₀  |  κM                 row 1  ≡  κM
+        Mκ        |  Nκ                 row 2  ≡  (M | N)κ  ≡  1_κ
+        κN        |  const 1₁           row 3  ≡  κN
+```
+   The rows compose to κM / κN = κ(M / N) ≡ const i.
+4. So U is invertible, and t ≡ i by (eqv). ∎
+
+*What the grid uses.* A square on two parameter intervals is a map out of the string 0 → 1 → 2, and restriction along the composite J → (0 → 1 → 2) preserves composites of arrows between maps. No filler is pasted, no family over J is used, and no statement about Hom_J(1, 1).
+- *One place needs more.* In row 2 of step 2, κM | κN is the arrow M at t followed by the arrow N at t, in the object of arrows of J, and κ(M | N) is (M ; N) at t. Write pᵗ for κ followed by the map that names p. So the row needs (p ; q)ᵗ ≡ pᵗ ; qᵗ, which is in Lemma K2. The rows with κ on the other side need only that maps preserve composites.
+- *A proof of it that fits the vignettes.* Let E be the family with ends ⊤ and Z and transport z, and λ its lift at ∗, for q : s → z and m : z → z₁ in Z. The arrows λᵗ and (λ ; m)ᵗ lie over t. Let α : ∗ → z′ be the chosen lift of t at ∗, with z′ : ⊤ → Z.
+    1. The factorisation of vignette 95 gives λᵗ ≡ α ; v₂ and (λ ; m)ᵗ ≡ α ; v₁, with v₂ : z′ → z and v₁ : z′ → z₁ in Z.
+    2. *v₂ is invertible.* It is not assumed that λᵗ is a lift. z′ and v₂ are made from (Z, z) and the fixed arrow t alone, uniformly, with neither q nor m. So Lemma N applies twice. The type z′ ≡ z has a source over Γ and the target Z, and for Z = ⊤ it holds, so there is a cell c : z′ ≡ z for every (Z, z). The type v₂ ≡ |c| is of the same kind, one dimension higher, and for Z = ⊤ it holds, since any two parallel arrows into ⊤ agree.
+    3. So (λ ; m)ᵗ ≡ λᵗ ; v with v := |c⁻¹| ; v₁. The map φ for q := 1 gives v ≡ mᵗ, and then φ_q gives (q ; m)ᵗ ≡ qᵗ ; mᵗ, since v does not depend on q.
+    4. *Loops.* 3 holds up to loops ω ≡ of the points s, z and z₁, since φ_q is 1 on the end only up to ω_q : z ≡ z. Here they have to be identities themselves, since vignette 108 removes a loop only in front of some arrows, and qᵗ and mᵗ are not among them. By (nat) take the free case. A loop at z that is made from q alone is a loop at the end 1 of J, and |ω| ≡ 1 there (`loopD` in 108). A loop at z₁ is one at the end of the free string of two arrows, and the same argument applies. A loop at s is one at the first point. There use an arrow from the constant map 0 to the identity that is |c| at 0, the dual of vignette 96, which is not written yet. ∎
+
+  This is no proof of t ≡ i: it says that families do not see t (Lemma K1), and λᵗ and λ lie over different arrows.
+
+The interval test uses the same kind of grid to show that 0 ↓ J is a family. Here it is used on t directly.
+
+*What comes next in the checker.* 2026-12-29.
+- *Pullback of a family, the lifts:* **done** (`checker/vignettes/113-lifts-in-a-pullback.ktt`). Let u\*F be the pullback of a family F over X along u : A → X (`fibrations-from-cells.md` Proposition 2). An arrow into a pullback is given by its two parts and a cell ≡ between their images in X, and it has these parts. So u\*F has its transport and its lifts, with any source, and a lift lies over the given arrow.
+- *Pullback of a family, the factorisation:* its main step is **done** (`checker/vignettes/115-factorisation-over-the-base.ktt`). The maps φ_q start from the pullback of E to the free arrow, not from E itself, since a map out of the base X would need a family over its target. So the factorisation of vignette 95 is needed in the pullback, for the proof of (q ; m)ᵗ ≡ qᵗ ; mᵗ. Let m be an arrow of E and r : m p ≡ g ; k a cell over the base, with g the arrow that is lifted. Then there is w with ℓ ; w ≡ m and w p ≡ k, *and r is the image of the first cell, up to the second.* The last part compares cells over X, and vignette 95 did not have it. An arrow of a pullback is a pair of arrows with such a cell, so this is the factorisation in the pullback. The inverse of the comparison χ of u\*F, so the parts j and k, is not needed.
+  - *Proof.* χ : LS → FR is an equivalence. A structure (t, e, m, k, r) of FR can be moved along a map, by (nat) in FR, and moving along s and then χ is moving along s ; χ. So every such structure is moved from LS, and there the claim holds by definition.
+- *Next:* the same as a statement about arrows of the pullback, and then (q ; m)ᵗ ≡ qᵗ ; mᵗ.
+- The two interval equations need the same factorisation, over the collapsed square, for an arrow with the parameter J.
+  - *What the map out of this family needs* (by hand, unread). Let G be the family over V, the free arrow b with the parameter J between two points 0 and 1, with fibres ⊤ and J. The map φ : G → Z for q : const s → k is made as in vignettes 104 and 105, from an arrow c₁ ; c₂ of Π(p, Z), now with the parameter J. There is one new point. At a parameter d, c₂ starts at the map (e, f) ↦ k(α(e, f ; b_d)) on the comma of p and 0, and this has to be the constant k(d). For the family over J the statement was in the case Z = ⊤, where it is trivial. Here (nat) reduces it to Z = J, k = 1, where it is not. It says that the comma of p and 0 is ⊤, that is, that only 0 has an arrow to 0 in V. That should come from the family over V with fibres ⊤ and ∅ at the cartesian variance, as for I (§4h, the table).
+- *A shorter way that does not work.* Let G be the family over J with fibres J and ⊤. For any t : 0 → 1, let λ₀ and λ₁ be the lifts at the points 0 and 1 of the first fibre, pulled back along t, and i′ the arrow i of that fibre. Then i′ ; λ₁ ≡ λ₀ in G, since both are over t and the last fibre is ⊤. A map φ : G → J that is 1 on the first fibre and sends the lift at x to x → 1 would turn this into i ≡ t, up to loops that do not depend on t, and so t ≡ i at once. Such a φ is the condition (cone) of §4g. The construction of vignette 104 does not give it: the fibre at 0 is not ⊤, so the first arrow c₁ of Π(p, J) needs the arrow 1_J → const 1 as a map out of the *product* J × J, and that is (cone) again.
+- Then the grids of Lemma Z, as maps out of the string 0 → 1 → 2.
+
+*What the whole proof uses of (coh).* I listed the coherences of vignettes 94 to 96 and 104 to 109 by a script, 162 of them. In each, after the entries of type ≡ are contracted, there are at most two arrows between maps in a string, and all arrows are in one factor. `LamC` does not occur. So no instance is an associativity of *arrows*, or an interchange. *Associativity of maps between objects is used* (S168): the coherence `asE` for three maps about 200 times, `as1` and `as2` for four maps in 95, and about 45 coherences whose types mention such associators, among them whisker associativity. They follow from (nat) by `cayley-and-contraction.md` §2. That argument is read, and only `asE` and the pentagon are derived in the checker (vignette 83). The statement of 109 is *at points* ⊤ → Z. The step to maps V → Z, which Lemma Z and Theorem D need, is checked in vignette 114 (next paragraph). The independent reading is `reviews/associativity-machine-check-reading-2026-12-29.md`. It also found that vignettes 107 to 109 prove what items 3 and 4 say.
+
+*From points to maps* (`checker/vignettes/114-associativity-between-maps.ktt`, S168, unread except by the checker). Let f, g : V → Z be maps and a : f → g an arrow.
+1. The input ⊤ can be discarded: there is π : (⊤, V ▸ V) with π(t₀, 1) ≡ 1 at the point t₀ : ( ▸ ⊤). This is (prod) without factors, that the free object on a point is ⊤.
+2. So f gives f ∘ π : (⊤, V ▸ Z), and by (residual) a point f̂ : ⊤ → Z/V. In the same way a gives (I, ⊤, V ▸ Z), and an arrow â : f̂ → ĝ of points. The ends agree by the uniqueness of (residual).
+3. Evaluation at V and t₀ takes f̂ to f and â to a, up to ≡, and it preserves a composite of two arrows. So the theorem of vignette 109 in Z/V gives (a ; b) ; c ≡ a ; (b ; c) for arrows between maps V → Z.
+
+Here (coh) is used for operations with several inputs too. There are again at most two arrows in a string, all in one factor.
+
+*A rule beyond the sheet, found later and removed.* Vignettes 96 and 108 applied (lift) of a last structure at a list (I, ⊤), and the sheet has it at an object only. The checker accepted this. Now it refuses it, and the two vignettes use a derivation from the tensor (vignette 112, S169). All of 94 to 109 pass with it, with the same final statement. The type of χ in the checker uses that whiskering preserves a composite, as said above.
+
+*The second check* (`checker/cross-check.sh`, vignettes 104 to 109, 20 seconds an item): the Rocq table accepts every coherence and check that the export can write, except a few for which it gave no answer in time. It refuses none. The last check of 109, associativity itself, is not among them: its term uses arrows between multimaps (I, ⊤ ▹ X), which the export does not have. So for the whole term there is only the native checker.

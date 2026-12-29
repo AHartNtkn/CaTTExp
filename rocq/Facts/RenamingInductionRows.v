@@ -1,8 +1,8 @@
 (* The structural and term rows discharged in the ambient-renaming induction. *)
 From CaTTExp.Kernel Require Import Scope.
-From CaTTExp.Facts Require Import RenamingInduction TypedRenaming RenamingStructural
-  RenamingClosedTerms SubstitutionJudgment TypingScope Presupposition InverseResidualSubstitution
-  ArrowRuleSubstitution RenamingContractions.
+From CaTTExp.Facts Require Import ArrowRuleSubstitution InverseResidualSubstitution
+  LocalTypingActions Presupposition RenamingContractions RenamingInduction SubstitutionJudgment
+  TypedRenaming TypingScope.
 
 Local Lemma rename_context_empty Σ : renaming_preserves_at Σ (j_ctx []).
 Proof.
@@ -134,9 +134,7 @@ Local Lemma rename_inverse_at Σ Ω b g A x y t s s' l r B ps :
   renaming_preserves_at Σ (j_tm Ω (inv b g A x y t s s' l r) B).
 Proof.
   intros table IH. eapply rename_local_term_row; [exact table| |exact IH|].
-  - pose proof (f_equal (option_map fst) table) as shape.
-    destruct A; cbn [rule_tm option_map fst] in shape; injection shape as <-;
-      repeat constructor.
+  - exact (inverse_premises_local Σ Ω b g A x y t s s' l r B ps table).
   - intros target f. apply inverse_row_substitution.
 Qed.
 
@@ -146,8 +144,7 @@ Local Lemma rename_residual_at Σ Ω left A C Ws t i B ps :
   renaming_preserves_at Σ (j_tm Ω (res left A C Ws t i) B).
 Proof.
   intros table IH. eapply rename_local_term_row; [exact table| |exact IH|].
-  - cbn [rule_tm] in table. destruct (i <? 2); [|discriminate].
-    injection table as <- _. repeat constructor.
+  - exact (residual_premises_local Σ Ω left A C Ws t i B ps table).
   - intros target f. apply residual_row_substitution.
 Qed.
 
@@ -157,8 +154,7 @@ Local Lemma rename_arrow_at Σ Ω Xs Ys A bs p q r i B ps :
   renaming_preserves_at Σ (j_tm Ω (arr Xs Ys A bs p q r i) B).
 Proof.
   intros table IH. eapply rename_local_term_row; [exact table| |exact IH|].
-  - cbn [rule_tm] in table. destruct (i <? 4); [|discriminate].
-    injection table as <- _. repeat constructor.
+  - exact (arrow_premises_local Σ Ω Xs Ys A bs p q r i B ps table).
   - intros target f. apply arrow_row_substitution.
 Qed.
 
@@ -174,16 +170,20 @@ Record remaining_renaming_steps Σ : Prop := {
     forall Ω P s C p e, term_renaming_step Σ Ω (con (eLift P s) C p e);
   rename_morphism_contraction_step :
     forall Ω P s C p e, term_renaming_step Σ Ω (con (eMor P s) C p e);
+  rename_family_contraction_step :
+    forall Ω P s sources d F G C p e, term_renaming_step Σ Ω (con (family_motive P s sources d F G) C p e);
   rename_lift_beta_step :
     forall Ω P s C p, term_renaming_step Σ Ω (conb (eLift P s) C p);
   rename_morphism_beta_step :
     forall Ω P s C p, term_renaming_step Σ Ω (conb (eMor P s) C p);
+  rename_family_beta_step :
+    forall Ω P s sources d F G C p, term_renaming_step Σ Ω (conb (family_motive P s sources d F G) C p);
   rename_gen_step : forall Ω P i, term_renaming_step Σ Ω (gen P i);
   rename_lift_step : forall Ω P s i, term_renaming_step Σ Ω (lft P s i);
-  rename_natural_step : forall Ω P C fs, natural P C fs ->
-    Forall (derivable Σ) (families_ok Ω fs) ->
-    Forall (renaming_preserves_at Σ) (families_ok Ω fs) ->
-    renaming_preserves_at Σ (j_natural Ω P C)
+  rename_natural_step : forall Ω P C D, displayed_natural P C D ->
+    Forall (derivable Σ) (natural_data_ok Ω D) ->
+    Forall (renaming_preserves_at Σ) (natural_data_ok Ω D) ->
+    renaming_preserves_at Σ (j_natural Ω P C D)
 }.
 
 Theorem derivable_renaming_induction Σ : definitions_ok Σ -> remaining_renaming_steps Σ ->
@@ -191,7 +191,7 @@ Theorem derivable_renaming_induction Σ : definitions_ok Σ -> remaining_renamin
 Proof.
   intros checked remaining. apply derivable_induction.
   intros J ps row premises IH.
-  destruct row as [|Ω A|Ω|Ω Xs Z|Ω k g A t u|Ω|Ω s T t A|Ω s T|Ω t A ps table|guard holds|Ω P C fs naturality].
+  destruct row as [|Ω A|Ω|Ω Xs Z|Ω k g A t u|Ω|Ω s T t A|Ω s T|Ω t A ps table|guard holds|Ω P C D naturality].
   - apply rename_context_empty.
   - exact (rename_context_extend Σ Ω A (Forall_inv IH)).
   - exact (rename_star_at Σ Ω (Forall_inv IH)).
@@ -203,28 +203,31 @@ Proof.
   - exact (rename_arguments_extend_at Σ Ω s T t A (Forall_inv premises)
       (Forall_inv IH) (Forall_inv (Forall_inv_tail IH))).
   - exact (rename_substitution_at Σ Ω s T checked (Forall_inv premises) (Forall_inv (Forall_inv_tail IH))).
-  - destruct t as [i|T B s|h s|E C p s|E C p|b g B x y t s s' l r|P i|P s i
+  - apply rule_tm_iff in table.
+    destruct t as [i|T B s|h s|E C p s|E C p|b g B x y t s s' l r|P i|P s i
                   |Xs Ys B bs p q r i|left B C Ws t i].
     + exact (rename_var_at Σ Ω i A ps table premises IH).
     + exact (rename_coherence_at Σ Ω T B s A ps checked table premises IH).
     + exact (rename_operation_at Σ Ω h s A ps checked table IH).
-    + destruct E as [left g B u|P args|P args|Xs Ys B bs x y z|left B Z Ws t].
+    + destruct E as [[left g B u|P args|P args|Xs Ys B bs x y z|left B Z Ws t]|P args sources d F G].
       * eapply rename_local_con_at; [apply equality_local_contraction_renaming|exact table|exact premises|exact IH].
       * exact (rename_lift_contraction_step Σ remaining Ω P args C p s A ps table premises IH).
       * exact (rename_morphism_contraction_step Σ remaining Ω P args C p s A ps table premises IH).
       * eapply rename_local_con_at; [apply arrow_local_contraction_renaming|exact table|exact premises|exact IH].
       * eapply rename_local_con_at; [apply residual_local_contraction_renaming|exact table|exact premises|exact IH].
-    + destruct E as [left g B u|P args|P args|Xs Ys B bs x y z|left B Z Ws t].
+      * exact (rename_family_contraction_step Σ remaining Ω P args sources d F G C p s A ps table premises IH).
+    + destruct E as [[left g B u|P args|P args|Xs Ys B bs x y z|left B Z Ws t]|P args sources d F G].
       * eapply rename_local_conb_at; [apply equality_local_contraction_renaming|exact table|exact premises|exact IH].
       * exact (rename_lift_beta_step Σ remaining Ω P args C p A ps table premises IH).
       * exact (rename_morphism_beta_step Σ remaining Ω P args C p A ps table premises IH).
       * eapply rename_local_conb_at; [apply arrow_local_contraction_renaming|exact table|exact premises|exact IH].
       * eapply rename_local_conb_at; [apply residual_local_contraction_renaming|exact table|exact premises|exact IH].
+      * exact (rename_family_beta_step Σ remaining Ω P args sources d F G C p A ps table premises IH).
     + exact (rename_inverse_at Σ Ω b g B x y t s s' l r A ps table IH).
     + exact (rename_gen_step Σ remaining Ω P i A ps table premises IH).
     + exact (rename_lift_step Σ remaining Ω P s i A ps table premises IH).
     + exact (rename_arrow_at Σ Ω Xs Ys B bs p q r i A ps table IH).
     + exact (rename_residual_at Σ Ω left B C Ws t i A ps table IH).
   - eapply derive; [apply r_side, holds | constructor].
-  - exact (rename_natural_step Σ remaining Ω P C fs naturality premises IH).
+  - exact (rename_natural_step Σ remaining Ω P C D naturality premises IH).
 Qed.

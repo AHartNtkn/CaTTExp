@@ -56,6 +56,35 @@ Proof.
   destruct (value_map es w c) as [[P Q] m]. repeat constructor.
 Qed.
 
+Lemma transport_signature_entry_premises Σ (motive : judgment -> Prop) Ω target f d es :
+  (forall T ps qs, Forall (local_premise_in (T ++ Ω)) ps -> Forall motive ps ->
+    map (substitute_local_judgment (sub_ctx f T ++ target) (up_sub (length T) f)) ps = map Some qs ->
+    Forall (derivable Σ) qs) ->
+  signature_context_action f d es -> signature_entry_action f d es ->
+  Forall motive (entry_premises Ω es) ->
+  Forall (derivable Σ) (entry_premises target (entries (sub_sg f (Sg d es)))).
+Proof.
+  intros transport. induction es as [|e es IH]; intros contexts entries_commute premises.
+  - constructor.
+  - set (k := total entry_size es).
+    set (es' := entries (sub_sg f (Sg d es))).
+    set (e' := sub_entry (up_sub k f) e).
+    change (Forall (derivable Σ) (entry_premises target (e' :: es'))).
+    cbn [entry_premises] in premises |- *. rewrite !app_assoc in premises |- *.
+    apply Forall_app in premises as [head rest]. apply Forall_app. split.
+    + apply (transport (sg_ctx es) (families_ok (sg_ctx es ++ Ω) (entry_families e) ++
+        inverse_ok (sg_ctx es ++ Ω) es e)); [|exact head|].
+      * apply Forall_app. split; [apply families_ok_local | apply local_inverse_premises].
+      * pose proof (contexts [e] es eq_refl) as tail_context. fold es' in tail_context.
+        rewrite <- tail_context, sg_ctx_length.
+        exact (entries_commute [] e es eq_refl Ω target).
+    + apply IH.
+      * intros before tail suffix. apply (contexts (e :: before) tail). cbn [app]. now f_equal.
+      * intros before x tail suffix. apply (entries_commute (e :: before) x tail).
+        cbn [app]. now f_equal.
+      * exact rest.
+Qed.
+
 Theorem rename_signature_entry_premises Σ Ω Γ Δ F ρ d es :
   Ω = F ++ Γ -> typed_renaming Σ Γ Δ ρ ->
   let f := fun i => var (up_ren (length F) ρ i) in
@@ -64,26 +93,11 @@ Theorem rename_signature_entry_premises Σ Ω Γ Δ F ρ d es :
   Forall (derivable Σ)
     (entry_premises (ren_prefix ρ F ++ Δ) (entries (sub_sg f (Sg d es)))).
 Proof.
-  intros shape typed f. induction es as [|e es IH]; intros contexts entries_commute premises.
-  - constructor.
-  - set (k := total entry_size es).
-    set (es' := entries (sub_sg f (Sg d es))).
-    set (e' := sub_entry (up_sub k f) e).
-    set (target := ren_prefix ρ F ++ Δ).
-    change (Forall (derivable Σ) (entry_premises target (e' :: es'))).
-    cbn [entry_premises] in premises |- *. rewrite !app_assoc in premises |- *.
-    apply Forall_app in premises as [head rest]. apply Forall_app. split.
-    + apply (rename_prefixed_local_premises Σ Ω Γ Δ (sg_ctx es) F ρ (families_ok (sg_ctx es ++ Ω) (entry_families e) ++ inverse_ok (sg_ctx es ++ Ω) es e)); [exact shape|exact typed| |exact head|].
-      * apply Forall_app. split; [apply families_ok_local | apply local_inverse_premises].
-      * pose proof (contexts [e] es eq_refl) as tail_context. fold es' in tail_context.
-        change (sg_ctx es' = ren_prefix (up_ren (length F) ρ) (sg_ctx es)) in tail_context.
-        rewrite <- tail_context, sg_ctx_length.
-        exact (entries_commute [] e es eq_refl Ω target).
-    + apply IH.
-      * intros before tail suffix. apply (contexts (e :: before) tail). cbn [app]. now f_equal.
-      * intros before x tail suffix. apply (entries_commute (e :: before) x tail).
-        cbn [app]. now f_equal.
-      * exact rest.
+  intros shape typed f contexts entries_commute premises.
+  apply (transport_signature_entry_premises Σ (renaming_preserves_at Σ) Ω (ren_prefix ρ F ++ Δ) f d es);
+    try assumption.
+  intros T ps qs local IH images. exact (rename_prefixed_local_premises Σ Ω Γ Δ T F ρ ps qs
+    shape typed local IH images).
 Qed.
 
 Theorem rename_signature_ok Σ Ω Γ Δ F ρ d es :

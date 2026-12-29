@@ -1,10 +1,51 @@
 (* Compiled by make audit. Each term must have the corresponding statement
    as its type, and the current statements must have no global assumptions. *)
 From CaTTExp Require Import Statements.
-From CaTTExp.Facts Require Import FiniteSubstitution UniqueTypes.
+From CaTTExp.Facts Require Import CompleteContraction CompleteRenaming CompleteSubstitution FiniteSubstitution UniqueTypes.
+From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeFormation.
+From CaTTExp.Facts Require Import BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation.
+
+Definition proof_Thm1 : Statements.Thm1 := CompleteRenaming.renaming_and_weakening.
+Print Assumptions proof_Thm1.
 
 Definition proof_Thm2 : Statements.Thm2 := FiniteSubstitution.finite_substitution_laws.
 Print Assumptions proof_Thm2.
 
+Definition proof_Thm3 : Statements.Thm3 := CompleteSubstitution.complete_substitution.
+Print Assumptions proof_Thm3.
+
 Definition proof_Thm5 : Statements.Thm5 := UniqueTypes.unique_types.
 Print Assumptions proof_Thm5.
+
+Definition proof_Thm6_arrow : Statements.Thm6_arrow :=
+  conj ArrowFormation.arrow_tensor_formation
+  (conj ArrowEndpointRules.arrow_at_end_typed
+  (conj ArrowFormation.arrow_at_arrow_typed
+  (conj ArrowMoveZero.arrow_move_zero_typed
+  (conj ArrowFormation.arrow_higher_move_typed
+  (conj ArrowFormation.arrow_rule_formation
+  (conj ArrowFormation.arrow_telescope_formation
+  (conj ArrowTelescopeFormation.arrow_contraction_point_typing
+        ArrowTelescopeFormation.arrow_contraction_beta_formation))))))).
+Print Assumptions proof_Thm6_arrow.
+
+Definition proof_Thm6_prod : Statements.Thm6_prod :=
+  conj BinaryProductFormation.product_symbols_formation
+       BinaryProductFormation.product_rule_formation.
+Print Assumptions proof_Thm6_prod.
+
+Definition proof_Thm6_img : Statements.Thm6_img :=
+  conj ImageSymbolFormation.image_symbols_formation
+       ImageSymbolFormation.image_rule_formation.
+Print Assumptions proof_Thm6_img.
+
+Definition proof_Thm6_fill : Statements.Thm6_fill :=
+  conj FillSymbolFormation.fill_symbols_formation
+       FillSymbolFormation.fill_rule_formation.
+Print Assumptions proof_Thm6_fill.
+
+Definition proof_Thm6_6 : Statements.Thm6_6 := KernelSymbolFormation.kernel_symbols_formation.
+Print Assumptions proof_Thm6_6.
+
+Definition proof_Thm7 : Statements.Thm7 := CompleteContraction.contraction_no_choices.
+Print Assumptions proof_Thm7.

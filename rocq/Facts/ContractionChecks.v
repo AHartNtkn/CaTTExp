@@ -116,7 +116,7 @@ Qed.
 Theorem contract_sound D st : contract D = Some st -> contracts D st.
 Proof. unfold contract, contracts. apply run_ct_sound. Qed.
 
-Local Lemma steps_rest D st st' : steps D st st' ->
+Lemma steps_rest D st st' : steps D st st' ->
   NoDup (rest st) -> NoDup (rest st') /\ incl (rest st') (rest st).
 Proof.
   intros chain. induction chain as [st|st st' st'' next later IH].

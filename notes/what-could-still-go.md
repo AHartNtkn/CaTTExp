@@ -132,7 +132,7 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 
 | Rule | Fails without it | A case of another? |
 |---|---|---|
-| (coh) over globular and planar contexts, with contraction | composition and all its laws | no. One rule |
+| (coh) over globular and planar contexts, with contraction | composition, identities and units. The other laws follow from these with the other rules (`associativity-from-connection.md` §0, 2026-12-29) and are kept for uniformity | no. One rule |
 | the general case of (coh′), types with other formers | moving a structure along A ≡ B when its type mentions an opaque object o[A] | partly. For a *map* o[a], (nat) at a signature without carriers gives o[a] ≡ o[b] from a ≡ b. For an object o[A] it does not. So it stays, and the overlap is a theorem |
 | (coh-β) | computing after a move along refl | no |
 | (eqv) | moving a monoid along an equivalence that a user proved; that Core(Y) → Y is monic | **no**, see below |

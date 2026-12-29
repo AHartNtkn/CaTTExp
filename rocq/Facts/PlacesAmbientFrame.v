@@ -61,6 +61,60 @@ Proof.
   apply sub_entry_ext. intro i. symmetry. apply place_entry_sub_under.
 Qed.
 
+Local Lemma sub_everywhere f g t : (forall i, f i = g i) -> sub f t = sub g t.
+Proof. intros agree. pose proof (sub_ty_ext (maps [] t) f g agree) as same. now injection same. Qed.
+
+Local Lemma sub_value_everywhere f g w : (forall i, f i = g i) -> sub_value f w = sub_value g w.
+Proof. intros agree. pose proof (sub_entry_ext (over_value w None) f g agree) as same. now injection same. Qed.
+
+(* The value of a declaration is still given over the entries before the declaration *)
+Lemma place_from_declaration f vis hid es :
+  from_declaration (place_entries f vis hid es) = from_declaration es.
+Proof.
+  unfold from_declaration, place_entries. rewrite declared_substituted_entries.
+  now destruct (declared es) as [[A r] o].
+Qed.
+
+Lemma declaration_inside es :
+  fst (fst (declared es)) <> star -> from_declaration es <= total entry_size es.
+Proof.
+  unfold from_declaration. intros declaration.
+  destruct es as [|e es]; [now contradiction declaration|].
+  destruct e; try (now contradiction declaration); [cbn [declared snd total entry_size]; lia|].
+  destruct es as [|e es]; [now contradiction declaration|].
+  destruct e; try (now contradiction declaration). cbn [declared snd total entry_size]. lia.
+Qed.
+
+Lemma place_over_last f vis hid es k t :
+  k <= total entry_size es -> over_ctx k t -> over_ctx k (sub (place_entry_sub f vis hid es) t).
+Proof.
+  intros inside [u <-].
+  rewrite (sub_everywhere _ _ _ (place_entry_sub_under f vis hid es)).
+  replace (total entry_size es) with (k + (total entry_size es - k)) by lia.
+  rewrite SourceSubstitution.sub_wk_across. eexists. reflexivity.
+Qed.
+
+Lemma place_over_declaration f vis hid es t :
+  fst (fst (declared es)) <> star -> over_ctx (from_declaration es) t ->
+  over_ctx (from_declaration (place_entries f vis hid es)) (sub (place_entry_sub f vis hid es) t).
+Proof.
+  intros declaration. rewrite place_from_declaration.
+  apply place_over_last. now apply declaration_inside.
+Qed.
+
+Lemma place_value_over_declaration f vis hid es w :
+  fst (fst (declared es)) <> star -> value_over_ctx (from_declaration es) w ->
+  value_over_ctx (from_declaration (place_entries f vis hid es)) (sub_value (place_entry_sub f vis hid es) w).
+Proof.
+  intros declaration [u <-]. apply declaration_inside in declaration.
+  rewrite place_from_declaration.
+  rewrite (sub_value_everywhere _ _ _ (place_entry_sub_under f vis hid es)).
+  replace (total entry_size es) with
+    (from_declaration es + (total entry_size es - from_declaration es)) by lia.
+  change (wk_value (from_declaration es) u) with (wkv (from_declaration es) u).
+  rewrite sub_weakened_value. eexists. reflexivity.
+Qed.
+
 Lemma place_recorded f vis hid es t r :
   recorded es t r ->
   recorded (place_entries f vis hid es) (sub (place_entry_sub f vis hid es) t) r.
@@ -167,12 +221,10 @@ Proof.
   now apply place_recorded.
 Qed.
 
-Lemma place_not_total f vis hid Z :
-  not_total vis Z -> not_total (place_visible f vis hid) (sub (place_visible_sub f vis hid) Z).
+Lemma place_not_total f vis hid es Z :
+  not_total es Z -> not_total (place_entries f vis hid es) (sub (place_entry_sub f vis hid es) Z).
 Proof.
-  intros valid. unfold place_visible, place_visible_sub.
-  rewrite total_entry_size_app.
-  rewrite (SourceSubstitution.sub_agree Z _ _
-    (fun i => eq_sym (up_sub_nested f (total entry_size vis) (total entry_size hid) i))).
+  intros valid. unfold place_entries.
+  rewrite (SourceSubstitution.sub_agree Z _ _ (place_entry_sub_under f vis hid es)).
   now apply not_total_ambient_substitution.
 Qed.

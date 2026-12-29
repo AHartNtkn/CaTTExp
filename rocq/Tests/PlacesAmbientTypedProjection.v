@@ -1,8 +1,9 @@
 (* A slice whose source is an ambient object with a displayed ambient map to
-   the core. The raw grammar can witness the source with an unrecorded Fam.
-   The checker can recover only an El or a structure from a total object. *)
+   the core. The slice judgment can still use a witness for this source
+   that the executable slice check does not recover. *)
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality Presupposition SourceSubstitution StructureSourceWeakening.
+From CaTTExp.Facts Require Import CoreFormation PlaceChecks Presupposition ProductProjectionTyping
+  SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
 From CaTTExp.Kernel Require Import Rules.
 
 Local Definition ambient := [maps [var 1] (core (var 0)); star; star].
@@ -11,6 +12,9 @@ Local Definition Z := var 1.
 Local Definition h := var 0.
 Local Definition C := core Z.
 Local Definition prefix := [proj (wk 1 C); carrier].
+Local Lemma prefix_carrier : carrier_at prefix 1.
+Proof. exact (carrier_at_prefix [proj (wk 1 C)] []). Qed.
+
 Local Definition field_type := maps [wk 2 A] (var 1).
 Local Definition body := [over (wk 3 h); field field_type [None]] ++ prefix.
 Local Definition Psi := Sg First body.
@@ -30,30 +34,50 @@ Proof.
         -- exact I.
         -- exact I.
         -- constructor; [|constructor].
-           cbn [recorded]. unfold over_last. apply eqtm_eq. now rewrite unwk_wk.
-        -- apply between_first; try reflexivity.
+           exists A. reflexivity.
+        -- apply between_first; [reflexivity| |exact prefix_carrier].
            constructor; [|constructor].
            apply cov_fixed, fixed_over. exists A. reflexivity.
         -- intros _. split; [exact I|reflexivity].
-    + apply ok_over; [discriminate|discriminate].
+    + apply ok_over; [discriminate|discriminate|apply over_last_sound; reflexivity].
   - repeat constructor.
   - reflexivity.
 Qed.
 
-Local Lemma ambient_source_and_projection : lies_over [] Z prefix (wk 2 A) (wk 2 h).
+Local Lemma ambient_raw_value_projection Z0 vis S_ q :
+  let k := total entry_size vis in
+  lies_over [] Z0 vis (wk k S_) (wk k q).
 Proof.
-  apply (lies_value [] Z prefix (itself C (Fam Cocart After [A; A; A; A; A; A; h; A]))).
+  apply (lies_value [] Z0 vis
+    (itself (core Z0) (Fam Cocart After [S_; S_; S_; S_; S_; S_; q; S_]))).
   - apply itself_ok, family_over.
-    + exists C. apply wk_zero.
+    + exists (core Z0). apply wk_zero.
     + assert (fixed : forall t, over_ctx 0 t) by (intros t; exists t; apply wk_zero).
-      repeat constructor; apply fixed.
+      repeat (first [apply Forall_cons; [apply fixed|] | apply Forall_nil]).
     + reflexivity.
   - reflexivity.
 Qed.
 
+Local Lemma ambient_source_and_projection : lies_over [] Z prefix (wk 2 A) (wk 2 h).
+Proof. exact (ambient_raw_value_projection Z prefix A h). Qed.
+
+Theorem source_only_projection_cannot_be_complete (project : tm -> option tm) :
+  ~ (forall S_ q, lies_over [] Z [] S_ q -> project S_ = Some q).
+Proof.
+  intro complete.
+  pose proof (ambient_raw_value_projection Z [] A (var 0)) as first.
+  pose proof (ambient_raw_value_projection Z [] A (var 1)) as second.
+  change (lies_over [] Z [] (wk 0 A) (wk 0 (var 0))) in first.
+  change (lies_over [] Z [] (wk 0 A) (wk 0 (var 1))) in second.
+  rewrite !wk_zero in first, second.
+  specialize (complete _ _ first) as first_result.
+  specialize (complete _ _ second) as second_result.
+  rewrite first_result in second_result. discriminate second_result.
+Qed.
+
 Local Lemma lies_over_carrier : lies_over [] Z prefix (var 1) (var 0).
 Proof.
-  refine (lies_carrier [] Z prefix 0 (maps [var 0] (wk 1 C)) eq_refl eq_refl _).
+  refine (lies_carrier [] Z prefix 0 (maps [var 0] (wk 1 C)) prefix_carrier eq_refl _).
   change (maps [var 1] (wk 1 (wk 1 C)) = maps [var 1] (wk 2 C)).
   now rewrite wk_add.
 Qed.
@@ -64,7 +88,7 @@ Proof.
   apply sliced_first with (Xs := [wk 2 A]) (i := 1) (q := wk 2 h) (q' := var 0).
   - unfold prefix. apply sliced_carrier; [constructor|]. now left.
   - reflexivity.
-  - reflexivity.
+  - exact prefix_carrier.
   - rewrite app_nil_r. apply over_one, ambient_source_and_projection.
   - rewrite app_nil_r. apply lies_over_carrier.
   - change (wk 3 h = wk 1 (wk 2 h)). now rewrite wk_add.
@@ -107,14 +131,36 @@ Qed.
 Local Definition empty_signature := Sg First [].
 Local Definition motive := eqT star (gen Psi 0) (gen Psi 0).
 
-Theorem ambient_projection_raw_naturality :
-  derivable [] (j_natural ambient empty_signature motive).
+Local Definition motive_data_over_core :=
+  let w := motive_direct value_over_core in
+  displayed_families [C] None w w.
+
+Local Lemma ambient_motive_value_ok :
+  motive_value_ok [] C (motive_direct value_over_core).
 Proof.
-  eapply derive; [eapply (r_natural [] _ _ _ ([] ++ []))|constructor].
-  eapply (natural_values _ (val_source value_over_core) (val_total value_over_core)
-    (val_total value_over_core) None None [] []); [reflexivity| | |exact I].
-  all: apply (value_itself _ value_over_core); [exact ambient_projection_raw_term|].
-  all: exists (val_source value_over_core); apply wk_zero.
+  split; [exact ambient_projection_raw_term|].
+  change (unwk 1 (wk 1 C) = C). apply unwk_wk.
+Qed.
+
+Theorem ambient_projection_raw_naturality :
+  derivable [] (j_tm ambient C star) ->
+  derivable [] (j_tm ambient (gen Psi 0) star) ->
+  derivable [] (j_natural ambient empty_signature motive motive_data_over_core).
+Proof.
+  intros base total. eapply derive; [apply r_natural|].
+  - apply displayed_values.
+    + constructor; [exists C; apply wk_zero|constructor].
+    + exact ambient_motive_value_ok.
+    + exact ambient_motive_value_ok.
+    + exact I.
+    + exact I.
+    + exact I.
+    + left. reflexivity.
+  - change (Forall (derivable [])
+      [j_tm ambient C star; j_tm ambient (gen Psi 0) star; j_tm ambient (gen Psi 0) star]).
+    constructor; [exact base|].
+    constructor; [exact total|].
+    now constructor.
 Qed.
 
 (* Formation of the actual types only uses the ordinary projection h and
@@ -127,7 +173,7 @@ Proof.
   - apply r_tm. reflexivity.
   - constructor.
     + eapply derive; [apply r_side|constructor].
-      exact (placement None).
+      apply ordinary_signature. exact (placement None).
     + constructor; [exact context|constructor].
 Qed.
 
@@ -143,33 +189,28 @@ Proof.
   - now constructor.
 Qed.
 
-Local Lemma ambient_projection_only_candidate :
-  value_witnesses [] ambient (gen Psi 0) = [direct_value value_over_core].
-Proof. vm_compute. reflexivity. Qed.
-
-Theorem ambient_projection_no_naturality_premises fuel :
-  natural_premises_from fuel ambient empty_signature motive
-    (fun vis => value_witnesses vis ambient) = [].
+Theorem ambient_projection_no_naturality_premises :
+  natural_premises ambient empty_signature motive motive_data_over_core = None.
 Proof.
-  assert (failed : witness_at fuel [] (gen Psi 0) (direct_value value_over_core) = None).
+  assert (invalid : motive_value_b depth [] C (motive_direct value_over_core) = false).
   {
-    unfold witness_at. rewrite ambient_projection_checker_rejects, andb_false_r.
-    reflexivity.
+    change (term_b depth [] [] None value_over_core && eqtm (val_source value_over_core) C = false).
+    now rewrite ambient_projection_checker_rejects.
   }
-  unfold natural_premises_from.
-  cbn [empty_signature sg_mor entries total dummies repeat app base_type
-       motive eqT last_gap eq_ view base_of faces gap_of set_gap inputs length ty_of fold_left base_ty of_maps_b andb equality_of].
-  rewrite ambient_projection_only_candidate. cbn [flat_map].
-  now rewrite failed.
+  assert (rejected : natural_b depth empty_signature motive motive_data_over_core = false).
+  {
+    cbn [natural_b empty_signature sg_mor entries total dummies repeat app
+         motive_data_over_core motive_source].
+    do 5 (apply andb_false_iff; left).
+    apply andb_false_iff. now right.
+  }
+  unfold natural_premises. now rewrite rejected.
 Qed.
 
 Theorem ambient_projection_naturality_refused fuel :
-  run [] (S fuel) [] (j_natural ambient empty_signature motive) =
-  side_fails (j_natural ambient empty_signature motive).
-Proof.
-  cbn [run]. unfold natural_premises.
-  now rewrite ambient_projection_no_naturality_premises.
-Qed.
+  run [] (S fuel) [] (j_natural ambient empty_signature motive motive_data_over_core) =
+  side_fails (j_natural ambient empty_signature motive motive_data_over_core).
+Proof. cbn [run]. now rewrite ambient_projection_no_naturality_premises. Qed.
 
 Theorem ambient_projection_motive_forms_when_context_forms :
   derivable [] (j_ctx (sg_ctx (entries Psi) ++ ambient)) ->
@@ -187,4 +228,115 @@ Proof.
     constructor; [|constructor].
     eapply derive; [apply r_side|constructor].
     split; [discriminate|now split].
+Qed.
+
+Example el_total_is_a_place_but_only_the_carrier_is_at_index_eight :
+  is_place [el Cocart After; carrier] 7 /\
+  ~ carrier_at [el Cocart After; carrier] 7 /\
+  carrier_at [el Cocart After; carrier] 8.
+Proof.
+  split; [discriminate|]. split.
+  - intro located. apply is_carrier_iff in located. discriminate.
+  - exact (carrier_at_prefix [el Cocart After] []).
+Qed.
+
+Local Lemma extend_context Gamma T :
+  derivable [] (j_ty Gamma T) -> derivable [] (j_ctx (T :: Gamma)).
+Proof. intro typed. eapply derive; [apply r_ext|now constructor]. Qed.
+
+Local Lemma fresh_object_type Gamma :
+  derivable [] (j_ctx Gamma) -> derivable [] (j_ctx (star :: Gamma)).
+Proof.
+  intro formed. apply extend_context. eapply derive; [apply r_star|now constructor].
+Qed.
+
+Local Lemma unary_map_type Gamma S_ T :
+  derivable [] (j_ctx Gamma) ->
+  derivable [] (j_tm Gamma S_ star) ->
+  derivable [] (j_tm Gamma T star) ->
+  derivable [] (j_ty Gamma (maps [S_] T)).
+Proof.
+  intros formed source target.
+  eapply derive; [apply r_maps|].
+  constructor; [exact formed|].
+  constructor; [exact target|].
+  constructor; [exact source|constructor].
+Qed.
+
+Local Lemma ambient_context_forms : derivable [] (j_ctx ambient).
+Proof.
+  assert (objects : derivable [] (j_ctx [star; star])).
+  { do 2 apply fresh_object_type. eapply derive; [apply r_empty|constructor]. }
+  apply extend_context, unary_map_type; [exact objects| |].
+  - now apply (variable_derivable [] _ 1 star).
+  - apply core_typed; [constructor|]. now apply (variable_derivable [] _ 0 star).
+Qed.
+
+Local Lemma ambient_core_forms : derivable [] (j_tm ambient C star).
+Proof.
+  apply core_typed; [constructor|].
+  apply (variable_derivable [] _ 1 star); [exact ambient_context_forms|reflexivity].
+Qed.
+
+Local Lemma ambient_full_context_forms :
+  derivable [] (j_ctx (sg_ctx (entries Psi) ++ ambient)).
+Proof.
+  set (under_p := maps [var 0] (wk 1 C) :: star :: ambient).
+  set (under_d := field_type :: under_p).
+  assert (carrier_context : derivable [] (j_ctx (star :: ambient))).
+  { now apply fresh_object_type, ambient_context_forms. }
+  assert (projection_context : derivable [] (j_ctx under_p)).
+  { apply extend_context, unary_map_type; [exact carrier_context| |].
+    - now apply (variable_derivable [] _ 0 star).
+    - unfold C. rewrite StructureSourceWeakening.core_weakening. apply core_typed; [constructor|].
+      now apply (variable_derivable [] _ 2 star). }
+  assert (operation_context : derivable [] (j_ctx under_d)).
+  { apply extend_context, unary_map_type; [exact projection_context| |].
+    - now apply (variable_derivable [] _ 4 star).
+    - now apply (variable_derivable [] _ 1 star). }
+  assert (source : derivable [] (j_tm under_d (wk 3 A) star)).
+  { now apply (variable_derivable [] _ 5 star). }
+  assert (target : derivable [] (j_tm under_d (wk 3 C) star)).
+  { unfold C. rewrite StructureSourceWeakening.core_weakening. apply core_typed; [constructor|].
+    now apply (variable_derivable [] _ 4 star). }
+  assert (carrier : derivable [] (j_tm under_d (var 2) star)).
+  { now apply (variable_derivable [] _ 2 star). }
+  assert (operation : derivable [] (j_tm under_d (var 0) (maps [wk 3 A] (var 2)))).
+  { apply (variable_derivable [] _ 0 field_type); [exact operation_context|reflexivity]. }
+  pose proof (wk_add 2 1 C) as weaken_projection.
+  change (wk 2 (wk 1 C) = wk 3 C) in weaken_projection.
+  assert (projection : derivable [] (j_tm under_d (var 1) (maps [var 2] (wk 3 C)))).
+  { rewrite <- weaken_projection.
+    apply (variable_derivable [] _ 1 (maps [var 0] (wk 1 C))); [exact operation_context|reflexivity]. }
+  assert (displayed : derivable [] (j_tm under_d (wk 3 h) (maps [wk 3 A] (wk 3 C)))).
+  { assert (same : wk 3 C = wk 4 (core (var 0))).
+    { unfold C. transitivity (core (var 4)).
+      - exact (StructureSourceWeakening.core_weakening 3 (var 1)).
+      - symmetry. exact (StructureSourceWeakening.core_weakening 4 (var 0)). }
+    rewrite same. apply (variable_derivable [] _ 3 (maps [var 1] (core (var 0))));
+      [exact operation_context|reflexivity]. }
+  assert (composite : derivable [] (j_tm under_d
+    (thenm (wk 3 A) (var 2) (wk 3 C) (var 0) (var 1)) (maps [wk 3 A] (wk 3 C)))).
+  { now apply thenm_typed. }
+  change (derivable [] (j_ctx (cell Eq 1 (maps [wk 3 A] (wk 2 (wk 1 C)))
+    (thenm (wk 3 A) (var 2) (wk 2 (wk 1 C)) (var 0) (var 1)) (wk 3 h) :: under_d))).
+  rewrite weaken_projection.
+  apply extend_context. eapply derive; [apply r_cell|].
+  constructor; [now apply unary_map_type|].
+  constructor; [exact composite|].
+  constructor; [exact displayed|].
+  constructor; [|constructor].
+  eapply derive; [apply r_side|constructor].
+  split; [discriminate|now repeat constructor].
+Qed.
+
+Theorem ambient_projection_incomplete :
+  derivable [] (j_natural ambient empty_signature motive motive_data_over_core) /\
+  forall fuel, run [] (S fuel) [] (j_natural ambient empty_signature motive motive_data_over_core) =
+    side_fails (j_natural ambient empty_signature motive motive_data_over_core).
+Proof.
+  split.
+  - apply ambient_projection_raw_naturality; [apply ambient_core_forms|].
+    now apply ambient_projection_formation_when_context_forms, ambient_full_context_forms.
+  - exact ambient_projection_naturality_refused.
 Qed.

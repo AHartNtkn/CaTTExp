@@ -29,9 +29,9 @@ Definition part_at (P : sg) (σ : list tm) (n : nat) : cone_part :=
     let ones := cone_ones es s in let H := last_gap (view (sub_ty (at_ s) A)) in
     let K := total entry_size es + total mor_size es in
     let C := gen_C no_self Last es a s ones in let pt := point_of no_self Last es a s ones x in
-    let gen_carried := con (eMor (wk_sg K (Sg Last es)) (map (wk K) s)) (ren_ty (wk_in K K) C) (wk K pt) (vs 0 K) in
-    let q := con (eMor (Sg Last es) s) C pt in
-    let dC := eqT (maps [wk K W] (wk K Z)) gen_carried (wk K x) in let E := eMor (Sg Last es) s in
+    let gen_carried := con (ordinary_motive (eMor (wk_sg K (Sg Last es)) (map (wk K) s))) (ren_ty (wk_in K K) C) (wk K pt) (vs 0 K) in
+    let q := con (ordinary_motive (eMor (Sg Last es) s)) C pt in
+    let dC := eqT (maps [wk K W] (wk K Z)) gen_carried (wk K x) in let E := ordinary_motive (eMor (Sg Last es) s) in
     let dp := glue H [q (ones ++ s); pt; x] [(0, 1, conb E C pt); (1, 2, unit_l W Z x)] 0 2 in
     Part q (con E dC dp) dp (conb E dC dp) (conb E C pt) H
   | _ => Part (fun _ => var 0) (fun _ => var 0) (var 0) (var 0) (var 0) (Hom None 0 []) end.
@@ -47,5 +47,5 @@ Definition path_to (T : ty) (u : tm) : tel := ePt false (gap_of (last_gap (view 
 (* F[u] ≡ F[y] from c : u ≡ y, or from c : y ≡ u if [flip] is set. F : ty_of H is over one more variable, of type T *)
 Definition cong (H : hom) (F : tm) (flip : bool) (T : ty) (u y c : tm) : tm :=
   let Fu := sub (at_ [u]) F in
-  con (if flip then path_to T u else path_from T u)
+  con (ordinary_motive (if flip then path_to T u else path_from T u))
       (eq_ (view (wk_ty 2 (ty_of H))) (wk 2 Fu) (ren (fun n => match n with 0 => 1 | S n => n + 2 end) F)) (refl H Fu) [c; y].

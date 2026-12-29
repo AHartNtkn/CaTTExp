@@ -15,6 +15,7 @@ import time
 
 from build_stages import library_stages, object_files
 from check_project import without_comments
+from time_compile import timed_compile
 
 ROOT = Path(__file__).resolve().parent
 BUILD_LIMIT = 120
@@ -22,21 +23,6 @@ TEST_LIMIT = 120
 FILE_LIMIT = 10
 COMMAND_LIMIT = 2
 COMMAND_PROFILE = re.compile(r"Chars (\d+) - (\d+) \[(.*)\] (\d+\.\d*) secs \(\d+\.\d*u,\d+\.\d*s\)")
-
-
-def timed_compile(command):
-    source = Path(command[-1])
-    compile_source = command[1:2] == ["compile"] and source.suffix == ".v"
-    if compile_source:
-        compiler = shutil.which(command[0])
-        verified = os.environ.get("CATTEXP_TIMING_ROCQ")
-        if not compiler or str(Path(compiler).resolve()) != verified:
-            raise ValueError(f"compiler {command[0]!r} is not the verified Rocq executable")
-    start = time.monotonic()
-    result = subprocess.run(command)
-    if result.returncode == 0 and compile_source:
-        source.with_suffix(".v.wall").write_text(str(time.monotonic() - start), encoding="ascii")
-    return result.returncode
 
 
 def command_times(source, profile):
@@ -219,7 +205,7 @@ def measure():
         env = timing_environment(build)
         env["CATTEXP_TIMING_ROCQ"] = check_pins(build, env)
         stages = library_stages((build / "_RocqProject").read_text(encoding="utf-8"))
-        compiler = shlex.join([sys.executable, "-B", str(build / "check_timing.py"), "--compile"])
+        compiler = shlex.join([sys.executable, "-S", "-B", str(build / "time_compile.py")])
         profiling = ["TIMING=1", "TIMED=", f"TIMECMD={compiler}"]
         failed = 0
         compiled = []

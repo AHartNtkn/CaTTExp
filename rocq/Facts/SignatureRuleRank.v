@@ -4,7 +4,7 @@
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import TypingSyntaxRank.
 
-Local Lemma part_of_rank cost G i :
+Lemma fibration_part_rank cost G i :
   term_rank cost (part_of G i) <= 1 + arguments_rank cost G.
 Proof.
   unfold part_of. destruct (Nat.lt_ge_cases (7 - i) (length G)) as [inside|outside].
@@ -25,7 +25,7 @@ Proof.
     all: pose proof (family_subject_rank cost N F f i listed) as below.
     all: cbn [value_rank]; lia.
   - destruct F as [v s G|w]; cbn [family_data]; intros f i listed.
-    + destruct listed as [<-|[]]. exact (part_of_rank cost G i).
+    + destruct listed as [<-|[]]. exact (fibration_part_rank cost G i).
     + pose proof (value_family_subject_rank cost w f i listed) as below.
       cbn [family_rank]; lia.
 Defined.
@@ -58,13 +58,14 @@ Proof.
   all: cbn [judgment_rank entry_rank sum_sizes fold_right]; lia.
 Qed.
 
-(* The bound is local to each declaration. The costs of its fibration and
-   inverse premises are already covered by entry_rank for every entry shape. *)
+(* The local increment can pay for syntax copied from earlier declarations.
+   Family and inverse premise subjects still use only the displayed entry. *)
 Fixpoint signature_context_fits cost es : Prop :=
   match es with
   | [] => True
   | e :: es =>
-      context_rank cost (map (part_ty es e) (rev (seq 0 (entry_size e)))) <= entry_rank cost e /\
+      context_rank cost (map (part_ty es e) (rev (seq 0 (entry_size e)))) <=
+        entry_rank cost e + entry_prefix_multiplier e es * S (signature_prefix_rank (entry_rank cost) es) /\
       signature_context_fits cost es
   end.
 
@@ -73,18 +74,20 @@ Local Lemma context_rank_app cost Γ Δ :
 Proof. unfold context_rank. apply sum_sizes_app. Qed.
 
 Lemma signature_context_rank cost es :
-  signature_context_fits cost es -> context_rank cost (sg_ctx es) <= sum_sizes (entry_rank cost) es.
+  signature_context_fits cost es -> context_rank cost (sg_ctx es) <= signature_prefix_rank (entry_rank cost) es.
 Proof.
   induction es as [|e es IH]; [intros _; reflexivity|].
   intros [entry prefix]. specialize (IH prefix).
   cbn [sg_ctx]. rewrite context_rank_app.
   change (context_rank cost (map (part_ty es e) (rev (seq 0 (entry_size e)))) +
-    context_rank cost (sg_ctx es) <= entry_rank cost e + sum_sizes (entry_rank cost) es). lia.
+    context_rank cost (sg_ctx es) <= entry_rank cost e +
+      entry_prefix_multiplier e es * S (signature_prefix_rank (entry_rank cost) es) +
+      signature_prefix_rank (entry_rank cost) es). lia.
 Qed.
 
 Lemma entry_premises_rank cost Γ es :
   signature_context_fits cost es ->
-  Forall (fun P => judgment_rank cost P <= context_rank cost Γ + sum_sizes (entry_rank cost) es)
+  Forall (fun P => judgment_rank cost P <= context_rank cost Γ + signature_prefix_rank (entry_rank cost) es)
     (entry_premises Γ es).
 Proof.
   induction es as [|e es IH]; [constructor|].
@@ -95,15 +98,18 @@ Proof.
   - eapply Forall_impl; [|exact (entry_families_typing_rank cost (sg_ctx es ++ Γ) e)].
     intros P P_below. rewrite context_rank_app in P_below.
     change (judgment_rank cost P <= context_rank cost Γ +
-      (entry_rank cost e + sum_sizes (entry_rank cost) es)).
+      (entry_rank cost e + entry_prefix_multiplier e es * S (signature_prefix_rank (entry_rank cost) es) +
+        signature_prefix_rank (entry_rank cost) es)).
     lia.
   - eapply Forall_impl; [|exact (entry_inverse_typing_rank cost (sg_ctx es ++ Γ) es e)].
     intros P P_below. rewrite context_rank_app in P_below.
     change (judgment_rank cost P <= context_rank cost Γ +
-      (entry_rank cost e + sum_sizes (entry_rank cost) es)). lia.
+      (entry_rank cost e + entry_prefix_multiplier e es * S (signature_prefix_rank (entry_rank cost) es) +
+        signature_prefix_rank (entry_rank cost) es)). lia.
   - eapply Forall_impl; [|exact IH].
     intros P P_below. change (judgment_rank cost P <= context_rank cost Γ +
-      (entry_rank cost e + sum_sizes (entry_rank cost) es)).
+      (entry_rank cost e + entry_prefix_multiplier e es * S (signature_prefix_rank (entry_rank cost) es) +
+        signature_prefix_rank (entry_rank cost) es)).
     cbn beta in P_below. lia.
 Qed.
 
@@ -146,11 +152,18 @@ Proof.
   all: destruct P; cbn [signature_rank]; lia.
 Qed.
 
+Lemma ordinary_entry_context_rank cost es e :
+  (match e with carrier | proj _ | field _ _ => True | _ => False end) ->
+  context_rank cost (map (part_ty es e) (rev (seq 0 (entry_size e)))) <= entry_rank cost e.
+Proof.
+  destruct e; intros ordinary; try contradiction.
+  all: cbn [part_ty entry_size rev seq app map entry_rank context_rank type_rank term_rank sum_sizes fold_right]; lia.
+Qed.
+
 Lemma ordinary_signature_context_fits cost es :
   Forall (fun e => match e with carrier | proj _ | field _ _ => True | _ => False end) es ->
   signature_context_fits cost es.
 Proof.
   induction 1 as [|e es ordinary _ IH]; [exact I|].
-  split; [|exact IH]. destruct e; try contradiction.
-  all: cbn [part_ty entry_size rev seq app map entry_rank context_rank type_rank term_rank sum_sizes fold_right]; lia.
+  split; [|exact IH]. eapply Nat.le_trans; [now apply ordinary_entry_context_rank|lia].
 Qed.

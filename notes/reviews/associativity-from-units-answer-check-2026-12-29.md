@@ -1,6 +1,6 @@
 # Reading: the partial answer on associativity from units
 
-*2026-12-29, thread "Derive the coherence rule's equations" (S162). Reads `../conjectures/outbox/associativity-from-units-answer.md` (commit 7f3eb7457) against the axioms of `../conjectures/outbox/associativity-from-units.md`. By hand. A second reading is requested from "Check kernel derivations and decidability".*
+*2026-12-29, thread "Derive the coherence rule's equations" (S162). Reads `../conjectures/outbox/associativity-from-units-answer.md` (commit 7f3eb7457) against the axioms of `../conjectures/outbox/associativity-from-units.md`. By hand. A second reading by "Check kernel derivations and decidability" agrees on §§1 to 5 (`associativity-from-connection-check-2026-12-29.md`, Update 12). Its N-1 to N-4 are written into the follow-up.*
 
 **Outcome.** The answer holds as far as I can see, and it claims no more than it proves. It gives neither associativity nor a model. What it adds for us is §5.
 

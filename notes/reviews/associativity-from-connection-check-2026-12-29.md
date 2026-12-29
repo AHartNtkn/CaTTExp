@@ -109,3 +109,16 @@ So, given E-1 of §6 and (P), **K₀ with (P) proves associativity of arrows.** 
 4. The square □^{I|I} of min at the universal arrows is a cell (S, I, I, T ▸ I). By (tensor), its top cell is a cell with the input ⟦D²⟧ between S and T. mix(I | I) is that this cell is invertible, and that is step 3.
 
 Two remarks. Proposition D was read with the rules of 2026-12-23, and its step 4 uses (cells), which the sheet now derives from (cubes) (§11). That changes nothing. And as the note says, step 1 computes homs of a pasting diagram, which goes through homs as free fibrations and so through associativity. So in K₀ this is no proof, and Theorem A still needs mix(I | I) as its input there.
+
+## Update 3: last look at the prompt
+
+*2026-12-29. Reads the prompt after D-1 to D-4 were written in.* D-1, D-3 and D-4 are in, and the new 4 is the right form. Six small changes remain, all of them wording. Once they are in, the prompt is ready to send.
+
+- **G-1 (3, unit laws).** "Two n-cells composed along a common k-cell" leaves out whiskering, 1_x ◃ α = α, and composites of cells of different dimensions. Say: "for Q = Dⁿ ∨_{Dᵏ} Dᵐ, with k < min(n, m), collapsing either factor to an identity of the common k-cell …". Otherwise a countermodel could fail a whiskering unit law, and that is not what we want to learn.
+- **G-2 (4, which gap).** By 2, a j-cell between maps out of W is a map out of W ⊗ Dʲ, with Dʲ on the right. 4 uses S ⊗ Dʲ ⊗ I ⊗ T, with Dʲ in the gap before I. Say: "a j-cell f → g in the gap between S and I, that is, a map out of S ⊗ Dʲ ⊗ I ⊗ T".
+- **G-3 (4, the other side).** Add the mirror case, maps out of S ⊗ I ⊗ Dʲ ⊗ T, with the order of all inputs reversed in the two composites. ⊗ is not symmetric, so it does not follow, and the kernel's (arrow) has both.
+- **G-4 (6, uniqueness).** Add "and it is unique with these data, up to equivalence". 7 does not give this, since A ⊗ I is not glued from its two ends.
+- **G-5 (8, all cells and all gaps).** 8 covers arrows in the last gap only. State it for a cell S ⊗ Dⁿ ⊗ T → X, n ≥ 1, with inverses on both sides by composites of 3 in dimension n. Then it is (eqv) as the kernel has it: "arrow, cell or map".
+- **G-6 ((e), over which path).** The y-component of [y; μ] ; [1; κ] is y ; 1, not y. So the path should lie "over the unit law y ; 1 = y", not "over the identity path of y". Also say that u↓X is the pullback of the source map X^I → X along u, so that the fact is self-contained.
+
+*Optional:* in 9, "over parameters that are spaces" could say "for every space V, for V-indexed families of cubes", so that the reader does not have to guess.

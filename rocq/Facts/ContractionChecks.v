@@ -37,7 +37,7 @@ Local Lemma checked_step D st c y u g B l r :
   now D st c = cell Eq g B l r ->
   (l = u /\ r = var y) \/ (l = var y /\ r = u) ->
   (forall c', In c' (rest st) -> is_eq (now D st c') ->
-    levels (now D st c') <= levels (now D st c)) ->
+    contraction_dimension (now D st c') <= contraction_dimension (now D st c)) ->
   (mem y (rest st) && misses_b y u && match u with var z => y <? z | _ => true end) = true ->
   step D st (State
     (fun x => sub (fun n => if n =? y then u else if n =? c then refl_at g B u else var n) (kappa st x))
@@ -56,7 +56,7 @@ Proof.
   unfold try_step. cbn beta zeta.
   set (tested := map (fun x => (x, now D st x)) (rest st)).
   set (eqs := filter (fun p => match snd p with cell Eq _ _ _ _ => true | _ => false end) tested).
-  set (top := fold_right (fun p n => Nat.max (levels (snd p)) n) 0 eqs).
+  set (top := fold_right (fun p n => Nat.max (contraction_dimension (snd p)) n) 0 eqs).
   intros H. eapply fold_right_some with (P := step D st); [|exact H].
   intros [c A] fallback out candidate chosen.
   assert (present : In c (rest st) /\ now D st c = A).
@@ -66,12 +66,12 @@ Proof.
   destruct present as [inside declaration].
   destruct A as [|Xs Z|[|] g B l r]; try (now left).
   cbn [snd] in chosen.
-  destruct (levels (cell Eq g B l r) =? top) eqn:height; [|now left].
+  destruct (contraction_dimension (cell Eq g B l r) =? top) eqn:height; [|now left].
   apply Nat.eqb_eq in height.
   assert (maximal : forall c', In c' (rest st) -> is_eq (now D st c') ->
-    levels (now D st c') <= levels (now D st c)).
+    contraction_dimension (now D st c') <= contraction_dimension (now D st c)).
   { intros c' occurs equal. rewrite declaration, height.
-    apply (fold_max_bound (fun p => levels (snd p)) eqs (c', now D st c')).
+    apply (fold_max_bound (fun p => contraction_dimension (snd p)) eqs (c', now D st c')).
     apply filter_In. split.
     - apply in_map_iff. now exists c'.
     - cbn [snd]. destruct (now D st c') as [| |[|]]; cbn in equal; try contradiction; reflexivity. }

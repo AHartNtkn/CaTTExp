@@ -11,11 +11,11 @@ Definition mem (x : nat) := existsb (Nat.eqb x).
 Definition try_step (D : list ty) (st : state) : option state :=
   let T := map (fun x => (x, now D st x)) (rest st) in
   let eqs := filter (fun p => match snd p with cell Eq _ _ _ _ => true | _ => false end) T in
-  let top := fold_right (fun p n => Nat.max (levels (snd p)) n) 0 eqs in
+  let top := fold_right (fun p n => Nat.max (contraction_dimension (snd p)) n) 0 eqs in
   let good y u := mem y (rest st) && misses_b y u && match u with var z => y <? z | _ => true end in
   let go c y u g B := State (fun x => sub (fun n => if n =? y then u else if n =? c then refl_at g B u else var n) (kappa st x)) (without c y (rest st)) in
   fold_right (fun p r => match p with
-    | (c, cell Eq g B l r') => if levels (snd p) =? top then
+    | (c, cell Eq g B l r') => if contraction_dimension (snd p) =? top then
         match r' with var y => if good y l then Some (go c y l g B) else match l with var y => if good y r' then Some (go c y r' g B) else r | _ => r end
         | _ => match l with var y => if good y r' then Some (go c y r' g B) else r | _ => r end end else r
     | _ => r end) None eqs.

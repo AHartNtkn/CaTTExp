@@ -132,7 +132,7 @@ All of it holds with a parameter, so for a cell a between maps T → E.
 
 ## 4b. From arrows to all pasting diagrams in one hom
 
-*Added 2026-12-29. Theorem D is read and holds, given (H) and associativity with parameters (review §11, H-1 to H-4 written in). The first part of the audit of (H) is read too, and holds (review §12, I-1 and I-2 written in). What is marked below is unread.* This says what associativity of arrows would be worth. It concerns contexts with one factor: a globular pasting diagram P of points and cells of an object X, or of a residual W\X.
+*Added 2026-12-29. Theorem D is read and holds, given (H) and associativity with parameters (review §11, H-1 to H-4 written in). The first part of the audit of (H) is read too, and holds (review §12, I-1 and I-2 written in). The end is read in part, as marked there (review §13).* This says what associativity of arrows would be worth. It concerns contexts with one factor: a globular pasting diagram P of points and cells of an object X, or of a residual W\X.
 
 > **(H)** For a pasting diagram C = ΣP₁ ∨ … ∨ ΣP_m the map P_{i+1} × … × P_j → Hom_C(i, j), (x_{i+1}, …, x_j) ↦ x_{i+1} ; (… ; x_j), is invertible for i ≤ j, and Hom_C(i, j) = ∅ for i > j.
 
@@ -169,25 +169,74 @@ in u↓E, and the same for squares in [I, E]. (P) of §4a is the case y′ = 1. 
 2. [1; m] ; ŷ′ ≡ ŷ′ ; [1; m ▹ y′]. This is the square of a map F : Hom(u, x) × I → u↓E at m and the arrow i of I, and F is defined on ×, so the square is invertible. F is 1 × j followed by composition Hom(u, x) × x↓E → u↓E, where j : I → x↓E is the arrow from (x, 1) to (x′, y′) made from y′ and min. F(r, i) ≡ ŷ′ by units only.
 3. So by (P) all that is left is ŷ ; ŷ′ ≡ [y ; y′; assoc]. It is enough to take r = 1: the map r ; – : x↓E → u↓E sends [w; 1] at y to [w; assoc], which is ŵ ; [1; assoc] by (P). So this uses (P) once more, and associativity with parameters. There ŷ ; ŷ′ is [y ; y′; ω] for a 2-cell ω from y ; y′ to itself, natural in y and y′, and ω ≡ 1 if y or y′ is an identity. **Open:** ω ≡ 1 in general. For the string of two arrows it says that a certain 2-cell of ⟦[2]⟧ from the long arrow to itself is trivial.
 
-*What is known of ω (unread).* Write ω(y, w) for the 2-cell with ŷ ; ŵ ≡ [y ; w; ω(y, w)], at r = 1 and leaving out associators.
+*What is known of ω (read; the first two hold, the directed 3-cell of the third is not checked).* Write ω(y, w) for the 2-cell with ŷ ; ŵ ≡ [y ; w; ω(y, w)], at r = 1 and leaving out associators.
 - *ŷ is cocartesian iff ω(y, w) is invertible for every w.* An arrow over w out of the end of ŷ is ŵ ; [1; k], by (P). Composing with ŷ gives [y ; w; ω(y, w) · k], by associativity and (P). So composition with ŷ is k ↦ ω(y, w) · k. Hence "(P) makes ŷ cocartesian" can't be used to prove ω ≡ 1 without a separate argument that ω is invertible.
-- *ω is a normalised 2-cocycle.* The two bracketings of ŷ ; ŵ ; v̂ give ω(y ; w, v) · (ω(y, w) ▹ v) ≡ ω(y, w ; v) · (y ◃ ω(w, v)), and ω is trivial if y or w is an identity.
+- *ω is a normalised 2-cocycle.* The two bracketings of ŷ ; ŵ ; v̂ give ω(y ; w, v) · (ω(y, w) ▹ v) ≡ ω(y, w ; v) · (y ◃ ω(w, v)), and ω is trivial if y or w is an identity. A normalised 2-cocycle need not be trivial, so this alone does not give ω ≡ 1.
 - *If ω is invertible and ω · ω ≡ ω, then ω ≡ 1.* On ⟦[2]⟧ the section s ↦ (0 → s) of 0 ↓ ⟦[2]⟧ gives a directed 3-cell between ω and ω · ω, but no cell of type ≡. This is the pattern of §4a again: directed cells one dimension higher.
 
-*The rest of the audit (unread).* Lemmas 1 to 3 of `descent-comparison-form.md`, Proposition 9 of `descent-is-effectivity.md` §7, `full-by-image.md` §4 and Theorem 2 of `descent-and-what-it-gives.md` use the results of the table, (tr-comp), and cells of type ≡ that are contracted by (con). I found no further kind of equation in them, and no pentagon. I read these texts and not everything that they cite. So, up to that, **(H) holds in K₀ with (P⁺).**
+*The rest of the audit (only `full-by-image.md` §4 is read by a second reader, and agrees).* Lemmas 1 to 3 of `descent-comparison-form.md`, Proposition 9 of `descent-is-effectivity.md` §7, `full-by-image.md` §4 and Theorem 2 of `descent-and-what-it-gives.md` use the results of the table, (tr-comp), and cells of type ≡ that are contracted by (con). I found no further kind of equation in them, and no pentagon. I read these texts and not everything that they cite. So, up to that, **(H) holds in K₀ with (P⁺).**
 
 
-*What is not covered:* contexts with two or more factors that have cells, whose free object is a tensor ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧. That needs the homs of such a tensor. By (tensor) it is free on a finite list of cells, but that list is not a pasting diagram.
+Contexts with two or more factors that have cells, whose free object is a tensor ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧, are in §4c.
+
+## 4c. Several factors: all of (coh) from (P⁺)
+
+*Added 2026-12-29. Read, holds (review §14, J-1 to J-4 written in). Conditional on the audit in §4b, since it uses (DESC-maps) and Yoneda.* The free object of a context is ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧. Call an object X *gaunt* if its n-cells form a set for every n ≥ 0, that is, if Core([⟦Dⁿ⟧, X]) is a set.
+
+> **Lemma G.** Assume K₀ with (P⁺). Let X be gaunt. Then the cells of X with their binary composites form a strict ω-category C(X).
+
+*Proof.* Units are assumed. Associativity along a k-cell is associativity of arrows in an iterated hom of X, with parameters. Interchange is the row of the table in §4b. All these are equations between elements of sets, so there is nothing further to check. ∎
+
+> **Lemma H.** Assume K₀ with (P⁺). Let A be gaunt. Then A ⊗ I is gaunt.
+
+*Proof.* The points are Core(A) ⊔ Core(A) (`descent-is-effectivity.md` §4). An (n + 1)-cell is a pair of points and an n-cell of the hom between them, so it is enough that the homs are gaunt.
+1. Between two points at the same end the hom is that of A. From the end 1 to the end 0 it is ∅ (Lemma 2 of `descent-comparison-form.md`).
+2. *From (a, 0) to (x, 1) it is the object of pairs* (u : a → a′, v : a′ → x), that is, the fibre over x of the free fibration T(a↓A). *Proof.* Let R be the family over A ⊗ I glued from a↓A, T(a↓A) and η : a↓A → T(a↓A). For every family F over A ⊗ I, a map of fibrations R → F is, by (DESC-maps), a map h₀ : a↓A → F₀, a map h₁ : T(a↓A) → F₁, and a cell t ∘ h₀ ≡ h₁ ∘ η. By Yoneda h₁ is the same as h₁ ∘ η, so h₁ and the cell can be contracted. By Yoneda again h₀ is a point of F over (a, 0). So R is free on the point 1_a, and R ≃ (a, 0) ↓ (A ⊗ I), by Lemma 1 of `descent-and-what-it-gives.md`. *Check:* for A = I, a = 0 and x = 1 it is I, that is, the two ways round the square and one 2-cell. The direction of this 2-cell is the one of (arrow) on the sheet at j = 1, from s[i] ; q to p ; t[i]. With the other direction the fibre would be the opposite of the hom in its 2-cells, and it would still be gaunt.
+3. This object is a limit made from A and [I, A]. An n-cell of [I, A] is a map out of ⟦Dⁿ⟧ and I into A. By (arrow) it is a tuple of cells of A, so [I, A] is gaunt. Limits of gaunt objects are gaunt. ∎
+
+> **Theorem E.** Assume K₀ with (P⁺). In ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧ any two parallel composites of the generators with the same value in the Gray tensor product of the free strict ω-categories are ≡. So **the whole equation half of (coh) follows.**
+
+*Proof.*
+1. *Cubes are gaunt,* by Lemma H, starting from ⊤. So step 4, whose proof uses nothing else, gives a strict functor from the strict cube to C(Q), for every cube Q. Step 2 uses this.
+2. *Each ⟦P⟧ is a retract of a cube.* For strict ω-categories, with strict functors, this is known: T. Campion, "Cubes are dense in (∞,∞)-categories", arXiv:2209.09376, Theorems 2.1 and 2.2. There m-cube ∨ n-cube is a retract of the (m + n)-cube, and Σ of the n-cube is one of the (n + 1)-cube, both as strict categories with two base points. Every ⟦P⟧ is built from ⊤ by Σ and ∨. The two strict maps give maps here. The section sends the generators of P to cells of C(Q). The retraction sends each generator a₁ ⊗ … ⊗ a_n of the cube to a cell of C(⟦P⟧), dimension by dimension, with the right boundary by (arrow) and Theorem D. The composite is 1 on generators, by Theorem D, and all the objects are gaunt, so it is ≡ 1.
+3. *The free object is gaunt.* It is a retract of a tensor product of cubes, which is a cube, and a retract of a gaunt object is gaunt.
+4. *The strict functor.* Let S be the strict Gray tensor product. It is free on its generators. The generators of X := ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧ have the boundaries of those of S, since (arrow) takes them from there. So there is a strict functor S → C(X) that sends generators to generators.
+5. *Conclusion.* An operation-case coherence over Q is ≡ to an iterated binary composite in ⟦Q⟧, by Theorem D, so in X too. So every composite in X is the image of its value under S → C(X). Two composites with the same value are the same element of a set. ∎
+
+**What this says.** (P⁺) is itself an instance of (coh). So, up to the audit, *the equation half of (coh) is equivalent to (P⁺) over K₀*: two arrows in a comma compose by pasting. By §4b that is (P) together with ω ≡ 1. Everything left of S162 is in this one law.
+
+**What a separating model has to look like** *(a constraint, not a model).* In the smallest case ω is a 2-cell of ⟦[2]⟧ from the arrow 0 → 2 to itself. The arrows 0 → s → 2 give, for s from 0 to 1 and from 1 to 2, two more such 2-cells N and N′. If all 3-cells are taken to be identities, naturality of ω in s gives N · ω = N and ω · N′ = N′. These equations and the cocycle identity do not force ω = 1: ω = N = N′ = e with e · e = e satisfies the first two. So the thing to look for is an *idempotent* ω that is not invertible, and not a twist by an invertible cocycle. Whether the rules on families allow it is open: the lift of an arrow in u↓E would have to come from a splitting of e.
+
+## 4d. (P) gives (P⁺)
+
+*Added 2026-12-29, unread.* The cell ω of §4b is trivial, by the argument of Theorem B with the family E → I and the maps φ_q : E → Z of §4 in place of (effective).
+
+*ω without (P).* For y : x → x′ and w : x′ → x″ in X, ŷ ; ŵ in x↓X lies over y ; w. So it is [y ; w; ω(y, w)] for a 2-cell ω(y, w) from y ; w to itself, and this needs no (P). It is preserved by every map X → X′, and ω(1, w) ≡ 1 and ω(y, 1) ≡ 1 by units.
+
+> **Theorem F.** In K₀, if ζ ≡ 1 (so with (P), by Theorem C, or with associativity), ω(q, m) ≡ 1 for all composable q, m. Hence **(P) gives (P⁺)**.
+
+*Proof.* Let q : y → z and m : z → z′ be arrows of Z. Let E be the family over I with ends ⊤ and Z and transport z, and λ : ∗ → i₁ z its lift. Since ζ ≡ 1, also ξ ≡ 1, so i₁ ; φ_q ≡ 1 and φ_q(λ) ≡ q, for every q with target z.
+1. Put ω_E := ω(λ, i₁ m), a 2-cell from λ ; i₁ m to itself. The map p : E → I sends it to ω(i, 1) ≡ 1.
+2. λ is cocartesian, and Inv(P) is an equivalence of objects, so it holds for 2-cells too. So there is ω″ : i₁ m → i₁ m over the identity with λ ◃ ω″ ≡ ω_E. Being over an identity it lies in the fibre: ω″ ≡ i₁(ω₀) for a 2-cell ω₀ : m → m of Z.
+3. Apply φ₁, for q := 1_z. It sends λ to 1_z, so ω_E to ω(1_z, m) ≡ 1, and λ ◃ ω″ to 1_z ◃ ω₀ ≡ ω₀. So ω₀ ≡ 1, and ω_E ≡ 1.
+4. Apply φ_q. It sends ω_E to ω(q, m). So ω(q, m) ≡ 1.
+
+With (P), §4b reduces (P⁺) to this. ∎
+
+**So the one law left is (P).** Up to the audit in §4b, the equation half of (coh) is equivalent to (P) over K₀. In particular the idempotent ω at the end of §4c is no way to a separating model in which ζ ≡ 1: (P) itself has to fail.
+
+**A case of (P) in K₀.** The same argument without ζ ≡ 1 gives (P) for m = 1, y = q and κ = q ◃ ξ(κ₀), for κ₀ : 1_z → b in Z. In E, λ̂ ; [1; λ ◃ i₁κ₀] is [λ; κ′], where κ′ lies over the identity by units. So κ′ ≡ λ ◃ i₁κ₁, and φ₁ gives ξκ₁ ≡ ξκ₀, since (P) at y = 1 is free. Then φ_q gives the claim. Theorem C uses (P) for such κ, but also for the cell s ; a → 1_v, which is not of this form. That is what is missing.
 
 ## 5. What this says about the sheet
 
-Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With (P⁺) it loses every equation for a diagram in one hom (§4b). Contexts with several factors that all have cells remain after that.
+Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With that it loses every equation (§§4b to 4d, conditional on the audit in §4b; §4d is unread).
 
 ## 6. Items
 
 | Item | Owner |
 |---|---|
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
-| ω ≡ 1 in §4b, that is (P⁺) from (P); contexts with several factors | the same thread |
-| A reading of §4b | Theorem D and the first part of the audit hold; the facts on ω and the rest of the audit are unread, requested from "Check kernel derivations and decidability" |
+| A reading of §4d, and of the texts in the audit of §4b with what they cite | requested from "Check kernel derivations and decidability" |
+| A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |
+| A reading of §4b | done: Theorem D, the first part of the audit and the facts on ω hold. (H) in K₀ with (P⁺) is conditional on the texts read there: a second reader checked only one of the last four, and what they cite was not read |
 | A last look at the prompt | done, G-1 to G-6 applied; ready to send |

@@ -11,7 +11,7 @@ Paths are relative to `Kernel/` unless a directory is shown.
 | 1 | `Syntax.v` · `ty`, `tm`, `sg`, `entry` | Entry shapes determine part counts (G.2.13). See [morphism prefixes](#scope-and-partial-morphism-entries). |
 | 2 | `Syntax.v` · `sub`, `sub_ty`, `sub_ctx`, `sub_args`, `ids`, `compose_args` | Finite lists act by `at_`. An ambient suffix remains after a partial substitution. |
 | 3 | `Syntax.v` · `maps`, `cell` and `Rules.v` · `directed`, `side_holds` | Multimaps and gaps. |
-| 4 | `Rules.v` · `judgment`, `rule_tm`, `rule`, `derivable` | `j_sub` checks a context target and `j_args` handles a telescope. See `Facts/SubstitutionJudgment.v` · `substitution_telescope_iff` for the identity suffix. |
+| 4 | `Rules.v` · `judgment`, `rule_tm`, `rule`, `derivable` and [standalone judgments](#standalone-judgments) | `j_sub` checks a context target and `j_args` handles a telescope. See `Facts/SubstitutionJudgment.v` · `substitution_telescope_iff` for the identity suffix. |
 | 5 | `Coherence.v` · `globular`, `planar`, `pasting` | `FreeStructure/PlanarPieces.v` · `input_word` orders inputs and vertices. Total cell open. |
 | 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | `FreeStructure/GlobeComplex.v` · `lambda_complex` constructs λΘ from `globular`. `FreeStructure/PlanarPieces.v` · `connected_piece_cells` gives ν cells for a connected subtree. See [orders and atoms](#orders-and-atoms-of-the-free-structure). See [fillers in a connected piece](#fillers-in-a-connected-piece) for the chain comparison. The full interpretation of SC remains open. |
 | 7 | `Coherence.v` · `value_of` | `Facts/CoherenceDomain.v` · `values_supported` restricts generators to the surviving domain, including nested coherences. Interpretation in the free structure remains open. |
@@ -46,7 +46,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. Formation of the result type and typing of displayed parts remain open. |
 | 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
 | 6 | Open · `Facts/InverseFormation.v` · `inverse_rule_formation` proves the (eqv) case. `inverse_comparison_formation_iff` reduces (eqv°) to typing the associated arrow. |
-| 7 | Open · `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs contract according to Def 9. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. The [S152 correction](#theorem-7-and-the-domain-of-contraction) requires a well-formed source context throughout Theorem 7. Choice independence and typing of the resulting substitution remain open. |
+| 7 | Open · `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs follow the current kernel relation. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. The [S152 correction](#theorem-7-and-the-domain-of-contraction) requires a well-formed source context throughout Theorem 7. The equality-free case is proved. Choice independence and typing of the resulting substitution remain open in general. |
 | 8 | Open · freeness |
 | 9 | Open · term values |
 | 10 | Open · named cases and refusals |
@@ -77,6 +77,14 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 30 | Open · equivalences on cubes and cells |
 | 31 | Open · products of arbitrary finite arity |
 
+## Standalone judgments
+
+`Kernel/Judgments.v` · `telescope_contracts` relates the annotated telescope to its displayed types and point using exactly the premises returned by `contracts_to`. `Facts/JudgmentPresentations.v` proves uniqueness and the two length equations. The lemmas `con_uses_telescope_contraction` and `conb_uses_telescope_contraction` separate those premises from the motive and term premises. Formation of the displayed context and typing of the point remain obligations of Theorem 6.
+
+`first_signature_over` and `last_signature_over` combine placement with the signature premises over the given context. `signature_over_iff` checks that correspondence against the kernel. `multimap_over` specializes term typing to a map type. `Tests/StandaloneJudgments.v` checks both equality orientations, rejection of a different point, both directions of a carrier lift and the point and telescope of a carrier morphism.
+
+Def 4 still requires removal of Boolean tests from declarative judgments. The separate pasting and contraction relations use lists of names. The comparison with the sheet must also account for the canonical globular order and the reindexing of survivors.
+
 ## Naturality checks and Theorem 12
 
 `Tests/PlacesAmbientTypedProjection.v` proves that the present checker is incomplete for standalone naturality. A signature Ψ has a carrier over Core(Z) and an operation from an ambient A to the carrier, with displayed projection h from A to Core(Z). The motive compares the total object of Ψ with itself. `ambient_projection_raw_naturality` derives the judgment using a family witness in the slice relation. `ambient_projection_naturality_refused` proves that the checker reports `side_fails` for every positive fuel. The fixture proves the typing of h and formation of the motive conditional on the respective context formation judgments. See the [slice witness issue](#slice-witnesses-and-placement) for the status of the hidden family data.
@@ -95,7 +103,7 @@ Theorem 12 remains open. The checker uses a fixed depth for signature checks. Th
 
 `Facts/PastingChecks.v` · `is_pasting_sound` proves that a successful tree search gives a planar tree whose names are a permutation of the supplied list. The checker now tests the type of each input edge and each globular successor. `Tests/Pasting.v` covers the two previously accepted malformed inputs and corresponding valid diagrams.
 
-`Facts/ContractionChecks.v` · `contract_sound` follows the kernel substitution at each step. The checker no longer tabulates the substitution after each contraction. This keeps the substitution identical to the one in `step_at`, at the cost of repeating substitutions on lookup. `Tests/ContractionDomain.v` includes a three-step contraction in dimensions 2, 1 and 1.
+`Facts/ContractionChecks.v` · `contract_sound` follows the kernel substitution at each step. The checker no longer tabulates the substitution after each contraction. This keeps the substitution identical to the one in `step_at`, at the cost of repeating substitutions on lookup. `Tests/ContractionDomain.v` includes a three-step contraction in ambient dimensions 3, 2 and 2.
 
 `Facts/CoherenceChecks.v` · `free_tm_reflect` and `free_ty_reflect` characterize operation-free syntax. `Tests/CoherenceChecks.v` checks rejection of non-variable map inputs, a nested coherence over a non-pasting context and evaluation of an equality variable.
 
@@ -115,7 +123,13 @@ These theorems concern the Rocq functions and current kernel relations. They do 
 
 [Theorem 7](../notes/conjectures/outbox/complete-rocq-formalization.md#part-b-metatheory) now begins “Let Θ be a context.” This hypothesis covers choice independence, typing of κ and the characterization of pasting contexts. The circulated version stated the hypothesis only for typing κ. [S152](../notes/open-issues.md) and [review finding R-1](../notes/reviews/rocq-formalization-review.md) record the correction.
 
-The raw relation `ct` in `Kernel/Coherence.v` is unchanged. The following example shows why choice independence needs the hypothesis.
+`Facts/ContractionIdentity.v` · `equality_free_contraction` characterizes `ct` for a list with no equality declaration. A contraction exists exactly when the original entries form a pasting context, and its state is the initial state with the identity on names. For a formed context over a checked registry, `equality_free_contraction_typed` derives the identity substitution.
+
+`Facts/ContractionTrace.v` records the equality declarations selected by a particular derivation of `steps` and proves that their dimensions are nonincreasing. In `Facts/ContractionFactoring.v`, a substitution solving those declarations factors through that run. In `Facts/ContractionNames.v`, `contractions_agree_when_traces_are_solved` proves equality of the surviving lists and of κ on the original domain if each run solves the declarations selected by the other. Proving this last condition for formed contexts remains open.
+
+Both `step_at` and `try_step` use `contraction_dimension` to select an equality of highest ambient dimension. Objects have dimension zero and multimaps have dimension one. The hom degree `levels` still counts multimaps in degree zero. In `Tests/ContractionDomain.v`, an equality between maps must be removed before an equality between objects, even when the latter occurs first in the search order.
+
+The following example shows why choice independence needs the hypothesis.
 
 Let `u = coh [] star []`. In declaration order take the raw list
 
@@ -192,7 +206,7 @@ An independent issue concerns structural side judgments. `Tests/NaturalityScope.
 
 `Facts/RenamingInduction.v` defines the action under a relative prefix. `Facts/RenamingContractions.v` proves the steps for contraction and its β rule at equality, arrows and residuals. `Facts/RenamingInductionRows.v` · `derivable_renaming_induction` isolates seven induction steps. These are (form), (lift), contraction and its β rule at both lift and morphism telescopes, and the protected naturality rule. The induction leaves standalone `j_side` judgments unchanged. The proofs at the rules that use signature guards reconstruct them for the renamed signatures.
 
-`Facts/RenamingSound.v` · `derivable_renaming_aligned` assembles all seven steps given a checked registry and `aligned_slice_ambient_transport`. The slice hypothesis is still open. The result covers the current typing rows with relative prefixes and the protected action on naturality. Theorem 1 also needs the full judgment inventory of Def 4, including the context-indexed first and last signature judgments and the standalone contraction judgment.
+`Facts/RenamingSound.v` · `derivable_renaming_aligned` assembles all seven steps given a checked registry and `aligned_slice_ambient_transport`. The slice hypothesis is still open. The result covers the current typing rows with relative prefixes and the protected action on naturality. `Facts/RenamingJudgments.v` · `rename_context_indexed_judgments_aligned` includes the [standalone judgments](#standalone-judgments) under the same hypotheses. It derives the scope of the contraction input from the actual premises, without needing a motive. The comparison of the judgment inventory with Def 4 remains open.
 
 `Facts/SignatureContractionPremises.v` treats the flattened argument premises. `Facts/MorphismContextSubstitution.v` and `Facts/SignatureContractionSubstitution.v` give substitution through the morphism context and the generated telescopes and points under the slice, placement, scope and width hypotheses. `Facts/RenamingSignatureContractions.v` uses the naturality induction hypothesis under the computed telescope for (mor).
 
@@ -213,6 +227,10 @@ A separate problem affects the comparison with Def 14. `Kernel/Places.v` · `lie
 `Facts/PlacesAmbientSlice.v` · `aligned_slice_ambient_transport_from_projections` reduces this obligation to two projection problems. A field must keep its source projection under substitution. A target projection is required only where a following annotation displays the comparison. A cone needs a projection of the new source. Both cases have the placement premises for the entry and its prefix before and after substitution. When the cone source is a local carrier, `Facts/PlacesAmbientCarrierProjection.v` · `aligned_cone_carrier_projection` gets the projection from the companion declaration in the substituted slice.
 
 `Facts/DiskProjectionSubstitution.v` · `disk_substitution` proves that substitution fixes every disk, by induction on its construction. `Facts/SliceProjectionSteps.v` transports the disk, list and comma constructors given the transported projections of their sources. `Facts/PlacesAmbientCommaShape.v` excludes a competing structure witness for a comma on a protected carrier. Obtaining projections for general nested structures remains open.
+
+`Facts/PlacesAmbientCarrierWitness.v` · `carrier_projection_is_companion` proves uniqueness of the projection of a carrier. `Facts/PlacesAmbientSourceAlignment.v` identifies the carrier-dependent source chosen by a last field, including either position of a disk. `Facts/PlacesAmbientProjectionLeaves.v` transports the Core, El, value and structure cases given the corresponding child evidence. In particular the structure case still needs a slice for the substituted nested signature.
+
+`Facts/PlacesAmbientOrdinaryComma.v` and `Facts/PlacesAmbientStarComma.v` recover the ordered legs and the projection selected in either orientation. For last signatures, `Facts/PlacesAmbientConeProjection.v` · `aligned_cone_projection_from_ordinary_core_side` reduces cone projections to one remaining case. The opposite leg of an ordinary comma lies over Core and its substituted map is ambient. Transporting the projection in this case remains an explicit hypothesis.
 
 ## Family typing and renaming
 
@@ -235,6 +253,8 @@ A separate problem affects the comparison with Def 14. `Kernel/Places.v` · `lie
 `Facts/RenamingSignatureRows.v` · `rename_generator_aligned` and `rename_natural_aligned` prove the generator and protected naturality steps of the induction given [transport of slices](#slice-witnesses-and-placement).
 
 ## Substitution in rules with local premises
+
+`Facts/SubstitutionVariables.v` · `complete_substitution_action` derives the typing of every variable image from a complete substitution. The variable rule follows by `substitute_variable_row`. Under a prefix, `substitute_variable_under_prefix` also assumes a checked registry, aligned slice transport for weakening, and formation of the original and substituted contexts. `Tests/SubstitutionVariables.v` checks both a protected variable and a free variable with a dependent map type.
 
 `Facts/NamedTermSubstitution.v` · `local_row_substitution` compares successful computations of `rule_tm` before and after an arbitrary raw substitution. It compares the result type and the full ordered list of type, term and gap premises. `local_contraction_substitution` compares the premises, telescope and point returned by `contracts_to`. The condition on the motive is a separate obligation.
 

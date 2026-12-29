@@ -1779,6 +1779,20 @@ impl Checker {
         let ty = self.st.ty(Ty::Eqv(t, la, ra));
         let mut vs = vec![];
         self.st.vars_in_ty(ty, &mut vs);
+        // an object atom that neither end mentions, nor the type of another
+        // atom that is kept, is left out (its entry would be unused)
+        let star = self.st.star;
+        let avs: Vec<VarId> = {
+            let mut used: Vec<VarId> = vec![];
+            let mut stack: Vec<VarId> = vs.clone();
+            stack.extend(avs.iter().copied().filter(|v| self.st.vars[*v as usize].ty != star));
+            while let Some(v) = stack.pop() {
+                if used.contains(&v) { continue; }
+                used.push(v);
+                let mut ws = vec![]; let vt = self.st.vars[v as usize].ty; self.st.vars_in_ty(vt, &mut ws); stack.extend(ws);
+            }
+            avs.iter().copied().filter(|v| self.st.vars[*v as usize].ty != star || used.contains(v)).collect()
+        };
         vs.extend(avs.iter().copied());
         let mut all: Vec<VarId> = vec![];
         let mut stack = vs.clone();
@@ -2858,7 +2872,7 @@ impl Checker {
         if plusnat {
             for (i, &t) in found.iter().enumerate() {
                 let ty = self.infer(t)?;
-                if matches!(self.st.tyd(ty), Ty::Eqv(..)) && self.pp(t).starts_with("nat(") { names[i] = format!("+a{}", i); }
+                if matches!(self.st.tyd(ty), Ty::Eqv(..)) && self.ppr(t).starts_with("nat(") { names[i] = format!("+a{}", i); }
             }
         }
         let mut atoms: Vec<(&str, TmId)> = extra.iter().filter(|x| !x.0.starts_with('=')).copied().collect();

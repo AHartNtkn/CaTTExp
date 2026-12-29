@@ -32,6 +32,44 @@ pub fn lim_sheet() -> bool {
     *ON.get_or_init(|| std::env::var("KLIM_LEGACY").is_err())
 }
 
+/// the arrow-entry construction's settings (`checker/src/acbca.rs`): an
+/// environment variable of the same name overrides its default here
+pub fn kenv(k: &str) -> Result<String, std::env::VarError> {
+    const DEF: &[(&str, &str)] = &[
+        ("KOT_KA", "1"),
+        ("KOT_L14", "1"),
+        ("KNN_SPLIT", "1"),
+        ("KNS_EXC_ARGS", "1"),
+        ("KNS_LKF", "1"),
+        ("KNS_H1B_DROPG", "!g18"),
+        ("KTHY_W_FORCE", "1"),
+        ("KTHY_W_REST", "1"),
+        ("KTHY_W_AKS", "1"),
+        ("KOT_HF", "1"),
+        ("KOT_KGN", "1"),
+        ("KOT_GLUE", "1"),
+        ("KOT_CORE2", "1"),
+        ("KOTI_E", "!"),
+        ("KOTI_L", "all"),
+        ("KOTL_QQ", "9"),
+        ("KOTL_FS", "1"),
+        ("KOTL_SY", "all"),
+        ("KOTL_LV", "!"),
+        ("KOTL_WIN", "2"),
+        ("KOTL_AC", "!"),
+        ("KOTL_KFN", "1"),
+        ("KOTL_OBJ", "W,L,l1,k1,B,uy"),
+        ("KOTL_LVS", "17"),
+        ("KOTL_ORD", "W,L,l1,k1,!L0,B,uy"),
+        ("KOTF2", "1"),
+        ("KLAMC_W2", "1"),
+    ];
+    match std::env::var(k) {
+        Ok(v) => Ok(v),
+        Err(e) => DEF.iter().find(|(n, _)| *n == k).map(|(_, v)| v.to_string()).ok_or(e),
+    }
+}
+
 pub struct Elab {
     pub ck: Checker,
     item_note: Option<String>,
@@ -1803,15 +1841,19 @@ impl Elab {
                         let c2 = self.lim_cone(b, w, &g[3])?;
                         let m = self.exprs(&g[4])?;
                         let j = self.cone_entry(b, &g[5][0])?;
-                        if self.ck.cone_legs_at(b, j).is_none() && std::env::var("KBCA_TEST").is_err() {
-                            // slice 2, gap (a): betaC at an arrow entry is still a
-                            // read, the old former's 4-cell over the cone formers
-                            let mut a = c.clone();
-                            a.extend(c2.iter().copied());
-                            a.extend(m.iter().copied());
-                            return Ok(self.ck.des_if(inv, Tm::BetaCL(b, false, w, a, j as u32)));
-                        }
-                        let e = self.ck.ac_betac_leg(b, w, &c, &c2, &m, j)?;
+                        let e = match self.ck.ac_betac_leg(b, w, &c, &c2, &m, j) {
+                            Err(e) if self.ck.cone_legs_at(b, j).is_none() && std::env::var("KBCA_TEST").is_err() => {
+                                // slice 2, gap (a): where the construction of acbca.rs does not
+                                // yet close (a cone with more than one arrow), betaC at an arrow
+                                // entry is still a read, the old former's 4-cell over the cone formers
+                                let _ = e;
+                                let mut a = c.clone();
+                                a.extend(c2.iter().copied());
+                                a.extend(m.iter().copied());
+                                return Ok(self.ck.des_if(inv, Tm::BetaCL(b, false, w, a, j as u32)));
+                            }
+                            r => r?,
+                        };
                         let e = if inv { self.ck.cone_esym(e)? } else { e };
                         return self.ck.coh_abs(e);
                     }

@@ -155,6 +155,7 @@ A coherence t ≡ u over P in X is the image of the one in ⟦P⟧ under the map
 | unit laws | throughout | assumed |
 | a map preserves composites | throughout | a rule |
 | interchange of two whiskerings along a point | naturality of composition | holds: composition is a map out of the cartesian product Hom(a, b) × Hom(b, c), since arrows at a common parameter W are a map into the limit, naturally in W. In a product (α, 1) ; (1, β) and (1, β) ; (α, 1) are both (α, β) |
+| equations between cells ≡ over a string of arrows (X-1, V-2) | the third component of a point of Q: `extension-by-comma.md` §2, `fibrations-by-lifts.md` §2 | step 4 of Proposition W (§4h). *Added later: the first form of the audit missed this kind* |
 | associativity of arrows, with parameters | Lemma 2 and Proposition 1 of `fibrations-from-cells.md`, (tr-comp) | the hypothesis |
 | **composites in a limit are pasted** | "fact (i)" of `fibrations-from-cells.md` §1, used in Proposition 1 and Lemma 1, so in every use of W ↓ C as a free fibration | **not associativity** |
 
@@ -375,13 +376,13 @@ This replaces naturality with A = ⊤ wherever the researchers use it for a map 
 4. *Strings.* For W = I ∨ Z the chain comparison §1 gives Hom_W(o, x) ≡ Hom_I(0, 1) × Hom_Z(z, x). It needs R with R ∘ j ≡ 1, which is ζ ≡ 1, and that R sends the lift of t at the first point to an identity, which is Lemma N. (The same map gives Hom_I(0, 0) ≡ ⊤ for step 2.) With (thin) and induction, Hom(0, n) ≡ ⊤ in the string of n arrows. So its cells ≡, and those between them, are all ≡ when parallel. Any string in X is a map out of this object.
 5. *Fib(X) is a property.* In step 1 of `fibrations-by-lifts.md` §2 contract o and c by (con) at (≡). What is left to compare are cells ≡ between composites of the string ℓ, v, w and its image under p. The morphism (E, 1_E) → (X, p) contracts p: the target of the cells compared is over X, so the type is covariant and (nat) applies. Then the image is taken in the string itself, and step 4 applies. *(W-2)* Step 1 there is needed only at W := T E and t := 1, where step 2 uses it. At a general t it would also need coherences that move t past ℓ and p, and those are not over a string. At t := 1 they are units. The other steps are as they are there. ∎
 
-**What it gives.** With 5 the clause (no-lift-data) is a theorem of K₀′ (`which-rule-carries-associativity.md` §3, which used nothing else of (coh)). So K₀′ has naturality of families over every A, as the sheet has it, and the resolution applies in full. **Then the equation half of (coh) follows from the other rules, and nothing is traded for it.** Condition: a reading of the transfer (C-1), which is in *The order of the steps* below. Lemma N and Proposition W are read.
+**What it gives.** With 5 the clause (no-lift-data) is a theorem of K₀′ (`which-rule-carries-associativity.md` §3, which used nothing else of (coh)). So K₀′ has naturality of families over every A, as the sheet has it, and the resolution applies in full. **Then the equation half of (coh) follows from the other rules, and nothing is traded for it.** Condition: a reading of the repair of X-1 in the transfer (C-1), which is in *The order of the steps* below. Lemma N and Proposition W are read.
 
 *Two checks for the transfer.* (a) The residual with Map(T, [A, X]) = Map(A ⊗ T, X) is A\X = ∀(X′; (A, X′ ▸ X)) on the sheet. Its arrows with parameter T are the cells (A, T, I ▸ X), so the parameter stands on the left and time last, as families at ◁ ask. (b) The Gray boundaries of the generators of Dᵐ ⊗ Dⁿ in the coherence note §4 (V-3): induct on n. A ⊗ Dⁿ is a quotient of (A ⊗ I) ⊗ Dⁿ⁻¹, since ⊗ preserves colimits. The generators of A ⊗ I have the right boundaries by (arrow), so those of (A ⊗ I) ⊗ Dⁿ⁻¹ do by induction, and the quotient map preserves the strict structure and sends x ⊗ i ⊗ y to x ⊗ Σy.
 
 ### The order of the steps: no circle, and what C-1 comes to
 
-*2026-12-29, unread.* The table in §4g says that the kernel's proof of descent uses (P⁺). Proposition W uses axioms 6 and 7 and comes before (P). So it has to be checked that (P⁺) is not used too early. "Before (thin)" means steps 1 to 3 of Proposition W.
+*2026-12-29. Read (review, Update 24): no circle through (P⁺), but the proof of (universal) at ≡ first cited here has a gap in K₀′ (X-1). The repair is below, unread: another proof of (universal) at ≡, and no descent at → before (P).* The table in §4g says that the kernel's proof of descent uses (P⁺). Proposition W uses axioms 6 and 7 and comes before (P). So it has to be checked that (P⁺) is not used too early. "Before (thin)" means steps 1 to 3 of Proposition W.
 
 **1. What is used before (thin).**
 
@@ -390,13 +391,20 @@ This replaces naturality with A = ⊤ wherever the researchers use it for a map 
 | families over I and over the quotients W, V of the square | (lift) into ⋆, once for each: V has two points and one arrow with the parameter I between the constant maps, so its family is given by ⊤, I and the diagonal | no gluing and no comma |
 | a family with given data is unique | `structures-over-a-base.md` §7a | base change of transport, and (unit). The components are cells ≡ |
 | pullback of families, and [A, –] of families | `fibrations-from-cells.md` Proposition 2; resolution §1 | in a pullback the third component of an arrow is a cell ≡, and (con) at (≡) contracts it. The 2-cells of (P⁺) are directed, and only a comma has those |
-| pulling back along a family preserves pushouts | (universal) at ≡, `universality-from-last-structures.md` §1, with the source N ×_P X from `extension-by-comma.md` §2 | maps into Π_Z are compared, with cells ≡ between them. The map t : N ↓ X → N ×_P X is a map into a pullback. That N ↓ X is a free family is not used |
+| pulling back along a family preserves pushouts | (universal) at ≡, by the proof with sources N ↓ X, `universality-from-last-structures.md` §5 | see *Repair of X-1* below |
 | u↓X, for X = I | interval test §§1 to 3 | its arrows are squares, composed by subdivision. Fillers are never pasted |
 | Hom_I(1, 1) ≡ ⊤ and Hom_I(0, 0) ≡ ⊤ | the families {1} → I at ⋆⁺ and {0} → I at ⋆⁻, both from (lift) into ⋆^v, as in §1 of the first answer | the sheet has (lift) for both variances (§7), so `descent-is-effectivity.md` §5, which does use (DESC-maps), is not needed |
 
 (effective) and (universal) at → are not used here, and neither is the rule (img). So there is no circle.
 
-**2. (universal) and (effective) at → come after step 4.** Their proof (`descent-is-effectivity.md` §§1, 2) composes squares in [I, S], which is the second form of (P⁺). But all these squares are images of squares in the string of the arrows v, w, …, under the map that names the string. In a string a square is determined by its sides, since every hom from an earlier to a later vertex is ⊤ (step 4). So the composites needed there are the expected ones, and no pasting law is needed. With this (core-grpd) and the derived form of (img) hold.
+**Repair of X-1.** The proof in §1 of `universality-from-last-structures.md` has an entry with source E ×_S X. That source is derived in `extension-by-comma.md` §2, from the claim that u ▹ t is invertible, and the proof of this claim needs an equation between cells ≡ in a hom of the base, which K₀′ does not have before step 4. The proof in §5 of the same note has only sources E ↓ X, which are primitive. Besides last structures it uses one fact, η ; t ≡ 1, that is, α(e, 1) ≡ e, natural in e.
+- *This fact holds in K₀′.* ℓ : e → α(e, 1) is cocartesian over an identity. So k can be contracted against r in the target of P, and what is left of P is composition with ℓ, from the arrows out of α(e, 1) to all arrows out of e. This is an equivalence. Take s with ℓ ; s ≡ 1. Then ℓ ; (s ; ℓ) ≡ ℓ by Proposition V, so s ; ℓ ≡ 1, and ℓ is invertible by (eqv). No r component is left to compare.
+- *Steps 1 to 3 there* use the universal property of S for maps into Π_Z := ∀(x : X → S; E ↓ x → Z), and the definition of t.
+- *Steps 4 and 5 there, over A.* On E_B and E_C the comparisons are the cell κ : η ; t ≡ 1, pulled back and followed by a leg g_B or g_C. Over A one has to see that the two agree along the gluing cell. State this for two maps x, y : A → S, any c : x ≡ y, maps g_x, g_y out of E_x and E_y, and any cell ≡ between g_x and the transport along c followed by g_y. Here transport along c is that of the pullback, not α. Contract c and then this cell. Both sides become the same term. Step 5 is the same, with t in place of η ; t. ∎
+
+So (universal) at ≡ is available before (thin), over every base. (effective) at ≡ follows from it and (lift) into ⋆ (`structures-over-a-base.md` §7). The short proof of step 4 there, by (effective), is not used.
+
+**2. Nothing at → is needed before (P).** Points 3 and 4 use (lift) into ⋆ over J ⊗ I, but not what the total object of such a family is. (img) is used only for a set of vertices V. V is a groupoid by (effective) at ≡ (`groupoids-without-directed-descent.md` §2), and ι : Core(V) → V is invertible by (core-grpd) from right to left, which uses no descent. The criterion of `smallest-type-theory-comparison.md` §3.1 uses descent at ≡ over groupoids only, and that ℕ is a groupoid, which is §3 of the note on groupoids. So (universal) and (effective) at →, and the source N ×_P X, come after (P). Then (P⁺) and step 4 are there. The equation of X-1 is one between coherences over a string in the base, so step 4 gives it. This use is a further row for the table of §4b.
 
 **3. From (thin) to (P): the rectangle note.** By Proposition W the clause (no-lift-data) is available here, so families over every A are natural in their data. The researchers use the copower of ⊤ by a space, which the kernel does not have. Two facts replace §1 of their note.
 - *Points of a string J.* The full image of its vertices maps to J, fully faithfully. It is monic, since x ≡ y is the object of invertible arrows x → y, by (eqv). The edges of J lie in it, so it has a section, and it is J. So Core(J) is the set of vertices.
@@ -404,7 +412,7 @@ This replaces naturality with A = ⊤ wherever the researchers use it for a map 
 
 §2 of that note needs a map J ⊗ I → J that is constant at the first vertex at 0 and the identity at 1. (arrow) gives it: the sides are edges and composites of J, and the filler exists since the homs are ⊤. The rest of §§2 and 3 is grids, families over J ⊗ I from (lift) into ⋆, naturality, and coherences between words in ⊤, I and J, which agree by step 4. So (P) follows in every object, with a parameter on the left.
 
-**4. From (P) to all equations.** Theorem F gives (P⁺), and Theorem E gives the equation half of (coh). Both are read. So **the suspension and coherence notes are not needed**, and C-1 comes down to 1 to 3 above. The condition of Theorem E stays: the audit in §4b holds up to deeper citations. The second proof in §4g does without most of those texts.
+**4. From (P) to all equations.** Theorem F gives (P⁺), and Theorem E gives the equation half of (coh). Both are read. So **the suspension and coherence notes are not needed**, and C-1 comes down to 1 to 3 above, with the repair of X-1. The condition of Theorem E stays: the audit in §4b holds up to deeper citations. The second proof in §4g does without most of those texts.
 
 **Outcome.** If this subsection holds, then K₀′ proves the equation half of (coh), and K₀ does too. (For K₀ alone use §4f in place of Proposition V.)
 
@@ -419,7 +427,7 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | Whether the free object of (P) is `trunc n` for some n in K₀ (§4e) | the same thread as (P) |
 | (thin) of §4g | proved given naturality (§4h), read twice |
-| The transfer to K₀ (C-1) | written, §4h *The order of the steps*. The suspension and coherence notes are not needed. A reading is requested from "Check kernel derivations and decidability" |
+| The transfer to K₀ (C-1) | written, §4h *The order of the steps*. The suspension and coherence notes are not needed. Read, one gap (X-1), repaired there; a reading of the repair is requested from "Check kernel derivations and decidability" |
 | Proposition V | read, V-1 applied |
 | A reading of Lemma N and Proposition W (§4h) | done, holds; W-1 and W-2 applied |
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |

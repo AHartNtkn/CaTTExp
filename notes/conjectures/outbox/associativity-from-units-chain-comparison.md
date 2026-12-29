@@ -123,7 +123,8 @@ difference of boundary paths induces an equivalence by transport
 on a fixed boundary. Hence L(r,y) is cocartesian. For the test
 in I alone, this proves that 0↓I is a family. The section and
 retract of §3 of the interval test give K_I(0,1) terminal.
-Sections 6, 1, 2, 4 and 5 of that test then give B.
+The rectangle note, §§1–3, then gives B without the assumption
+on vertical composition flagged in review P-1.
 
 ## 4. Necessity and the universal endomorphism
 

@@ -188,7 +188,10 @@ transport the pasted triangle along the prescribed right unitor
 of its bottom edge. Its filler and the given generator are now
 in this same space. Contractibility gives the path there, and
 the fibrewise equivalence of 4 returns a path over the required
-unitor. This proves B under (Z), hence gives the conclusion of
+unitor. This proves the single-triangle case under (Z). For
+the general case use the rectangle note, §§1–3, starting from
+terminality in §3 here. This replaces the earlier appeal to
+vertical composition (review P-1). Thus we get the conclusion of
 Fact 2 subject to the dependencies of that fact.
 
 Neither the grid calculation nor the retract argument proves (Z).

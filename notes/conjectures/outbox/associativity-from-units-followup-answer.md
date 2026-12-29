@@ -151,22 +151,18 @@ attached cell. It suffices to prove in u↓T that
     [y; 1] ; [1; k] = [y; k]                     (†)
 
 over ρ(y). In fact every instance with first filler an identity
-is its image under a map out of this pushout. In the general
-case use (†) first with μ and then with μ ; κ to obtain
+is its image under a map out of this pushout. To pass from that
+case to the general law use §4 of *Two adjacent squares and the
+vertical composition issue* (the rectangle note).
 
-    [y; μ] ; [1; κ]
-      = ([y; 1] ; [1; μ]) ; [1; κ]
-      = [y; 1] ; ([1; μ] ; [1; κ])
-      = [y; 1] ; [1; μ ; κ]
-      = [y; μ ; κ].
-
-The third step is composition in the fixed-target fibre, whose
-inclusion into the comma object preserves composition. For the
-projection of this calculation, the first step reverses the
-reduction of the inner y ; 1 in (y ; 1) ; 1. The normalized
-associator identifies the two complete reductions to y. The
-last two steps perform the reduction of y ; (1 ; 1). Hence the
-whole path projects to ρ(y), as required.
+**Correction after review P-1.** The earlier proof reassociated
+three arrows and read the composite of the last two vertical
+squares as the square of the composite of their fillers. The
+inclusion of the fibre preserves composition, but the equivalence
+of spaces describing its arrows by 2-cells does not state that
+compatibility. The rectangle proof supplies the missing case
+without assuming it. The normalization above is independent of
+this issue.
 
 Equivalently, the test can be made in I ⊗ I. In the generating
 square take r,y along the source route, t along the target route

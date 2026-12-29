@@ -1,8 +1,8 @@
 (* Structural source conditions for ordinary operation signatures. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Scope.
-From CaTTExp.Facts Require Import AmbientOperationFormation ConeSubstitution MorphismTelescopeFormation
-  NaturalityAmbient OrdinaryMorphismFormation PlacesAmbientPlacement PlacesAmbientSyntax RuleScope
+From CaTTExp.Facts Require Import AmbientOperationFormation ConeSubstitution LastCommaCovariance MorphismTelescopeFormation
+  NaturalityAmbient OrdinaryMorphismFormation PlacesAmbientFrame PlacesAmbientPlacement PlacesAmbientSyntax RuleScope
   RuleWidths ScopeTraversal SignaturePlacedContextSubstitution SignatureScope SourceMap
   SourceSubstitution Substitution TypingScope.
 Import ListNotations.
@@ -118,39 +118,95 @@ Proof.
     + now apply recorded_motive_substitution.
 Qed.
 
+Inductive operation_target es : tm -> Prop :=
+| operation_carrier_target i : carrier_at es i -> operation_target es (var i)
+| operation_ambient_target Z : operation_target es (wk (total entry_size es) Z)
+| operation_from_carrier_target Z :
+    from_carrier [] [] None es Z -> cov es [] None Z -> operation_target es Z.
+
+Lemma operation_target_covariant es Z :
+  operation_target es Z -> cov es [] None Z.
+Proof.
+  destruct 1 as [i carrier|Z|Z _ covariant]; [| |exact covariant].
+  - now apply cov_carrier, AmbientOperationFormation.carrier_is_place.
+  - apply cov_fixed, fixed_over. rewrite app_nil_r. now exists Z.
+Qed.
+
+Lemma operation_target_not_total es Z :
+  operation_target es Z -> not_total es Z.
+Proof.
+  destruct 1 as [i carrier|Z|Z source _].
+  - cbn [not_total]. tauto.
+  - destruct Z; try exact I.
+    change (not_total es (var (total entry_size es + n))).
+    intro place. exfalso. apply place. apply comp_index_outside. lia.
+  - inversion source; cbn [not_total]; auto.
+Qed.
+
 Definition recorded_operation_entry Xs R i : entry := field (maps Xs (var i)) R.
 
 Inductive operation_entries : list entry -> Prop :=
 | operation_empty : operation_entries []
 | operation_carrier es : operation_entries es -> operation_entries (carrier :: es)
-| operation_field es Xs R i :
-    operation_entries es -> carrier_at es i -> Forall2 (operation_source es) Xs R ->
-    operation_entries (recorded_operation_entry Xs R i :: es).
+| operation_field_at es A R :
+    operation_entries es -> of_maps A -> operation_target es (snd (base_type A)) ->
+    Forall2 (operation_source es) (fst (base_type A)) R ->
+    operation_entries (field A R :: es).
+
+Lemma operation_map es Xs R Z :
+  operation_entries es -> operation_target es Z -> Forall2 (operation_source es) Xs R ->
+  operation_entries (field (maps Xs Z) R :: es).
+Proof. intros. apply operation_field_at; [assumption|exact I|assumption|assumption]. Qed.
+
+Lemma operation_field es Xs R i :
+  operation_entries es -> carrier_at es i -> Forall2 (operation_source es) Xs R ->
+  operation_entries (recorded_operation_entry Xs R i :: es).
+Proof. intros. apply operation_map; [assumption|now constructor|assumption]. Qed.
 
 Definition operation_entry es e : Prop :=
-  or (e = carrier) (exists Xs R i, e = recorded_operation_entry Xs R i /\
-    carrier_at es i /\ Forall2 (operation_source es) Xs R).
+  or (e = carrier) (exists A R, e = field A R /\
+    of_maps A /\ operation_target es (snd (base_type A)) /\
+    Forall2 (operation_source es) (fst (base_type A)) R).
 
 Lemma operation_entry_dimensions es e :
   operation_entry es e -> entry_size e = 1 /\ mor_size e = 1.
-Proof. intros [-> | (Xs & R & i & -> & _)]; now split. Qed.
+Proof. intros [-> | (A & R & -> & _)]; now split. Qed.
 
 Lemma operation_entry_signature es e :
   operation_entries es -> operation_entry es e -> operation_entries (e :: es).
-Proof. intros tail [-> | (Xs & R & i & -> & bound & sources)]; now constructor. Qed.
+Proof. intros tail [-> | (A & R & -> & based & target & sources)]; now constructor. Qed.
 
 Lemma operation_entry_split es e :
   operation_entries (e :: es) -> operation_entries es /\ operation_entry es e.
 Proof.
-  intro valid. inversion valid as [|es' tail|es' Xs R i tail target inputs]; subst.
+  intro valid. inversion valid as [|es' tail|es' A R tail based target inputs]; subst.
   - split; [exact tail|now left].
-  - split; [exact tail|]. right. exists Xs, R, i. now repeat split.
+  - split; [exact tail|]. right. exists A, R. now repeat split.
 Qed.
 
 Local Lemma operation_entry_shapes es :
   operation_entries es ->
   Forall (fun e => match e with carrier | field _ _ => True | _ => False end) es.
 Proof. induction 1; now constructor. Qed.
+
+Lemma typed_operation_target_frame_covariant Σ Γ es Z :
+  operation_entries es -> operation_target es Z ->
+  derivable Σ (j_tm Γ (wk (total mor_size es) Z) star) ->
+  cov (dummies (total mor_size es) ++ es) [] None (wk (total mor_size es) Z).
+Proof.
+  intros fragment target typed. destruct target as [i carrier|Z|Z source _].
+  - apply cov_carrier, AmbientOperationFormation.carrier_is_place.
+    now apply AmbientOperationFormation.carrier_after_dummies.
+  - apply cov_fixed, fixed_over. rewrite app_nil_r, total_entry_size_app, morphism_dummies_width.
+    rewrite wk_add. now exists Z.
+  - set (m := total mor_size es) in *.
+    replace (wk m Z) with (wk (total entry_size (dummies m)) Z) in typed |- *
+      by now rewrite morphism_dummies_width.
+    eapply checked_covariance_of_from_carrier_after_prefix; [| |exact source|exact typed].
+    + clear typed. unfold dummies. induction m as [|m IH]; now constructor.
+    + eapply Forall_impl; [|exact (operation_entry_shapes es fragment)].
+      intros e plain. now destruct e.
+Qed.
 
 Local Lemma operation_no_base es j :
   operation_entries es -> proj_of es j = None /\ el_of es j = None.
@@ -183,7 +239,7 @@ Local Lemma operation_entry_properties Γ es :
   all_entries AnySignature [] [] None es.
 Proof.
   induction 1 as [|es tail [full [closed_tail [premises placed]]]
-    |es Xs R i tail [full [closed_tail [premises placed]]] target sources].
+    |es A R tail [full [closed_tail [premises placed]]] based target sources].
   - repeat split; constructor.
   - split; [now constructor|]. split; [exact I|].
     split; [exact premises|]. constructor; [exact placed|now constructor].
@@ -191,15 +247,15 @@ Proof.
     + exact (operation_no_base es _ tail).
     + split; [exact premises|].
       constructor; [exact placed|].
-      unfold recorded_operation_entry. apply ok_field.
+      apply ok_field.
       * exact closed_tail.
-      * exact I.
-      * exact (operation_inputs_recorded es Xs R sources).
+      * exact based.
+      * exact (operation_inputs_recorded es _ R sources).
       * apply between_any.
         -- reflexivity.
-        -- rewrite app_nil_r. exact (operation_inputs_covariant es Xs R sources).
-        -- apply cov_carrier. rewrite app_nil_r. exact (AmbientOperationFormation.carrier_is_place es i target).
-        -- intros _. exact target.
+        -- rewrite app_nil_r. exact (operation_inputs_covariant es _ R sources).
+        -- rewrite app_nil_r. now apply operation_target_covariant.
+        -- now apply operation_target_not_total.
       * intros has_el. exfalso. apply has_el. exact (Logic.proj2 (operation_no_base es _ tail)).
 Qed.
 
@@ -236,21 +292,43 @@ Proof.
     apply scoped_ctx_app in scoped as [prefix _]. now rewrite Nat.add_0_r in prefix.
 Qed.
 
+Local Lemma from_carrier_entries_substitution f es Z :
+  from_carrier [] [] None es Z ->
+  from_carrier [] [] None (substitute_entries f es) (sub (up_sub (total entry_size es) f) Z).
+Proof.
+  intro source.
+  destruct placement_ambient_transport as (_ & _ & _ & _ & _ & _ & carrier & _).
+  pose proof (carrier _ _ _ _ _ source f) as image.
+  unfold place_entries, place_entry_sub, place_visible_sub in image.
+  cbn [app total] in image. rewrite !app_nil_r, PlacesAmbientPlacement.substitute_entries_zero_lift in image.
+  exact image.
+Qed.
+
+Lemma operation_target_substitution f es Z :
+  operation_target es Z ->
+  operation_target (substitute_entries f es) (sub (up_sub (total entry_size es) f) Z).
+Proof.
+  destruct 1 as [i carrier|Z|Z source covariant].
+  - change (operation_target (substitute_entries f es) (up_sub (total entry_size es) f i)).
+    rewrite up_sub_keeps by now apply carrier_at_inside.
+    apply operation_carrier_target. now apply carrier_at_substituted_entries.
+  - rewrite sub_wk_ambient, <- (substitute_entries_size f es). constructor.
+  - apply operation_from_carrier_target.
+    + now apply from_carrier_entries_substitution.
+    + now apply (Logic.proj1 covariance_and_star_terms_ambient).
+Qed.
+
 Lemma operation_entry_substitution f es e :
   operation_entry es e -> operation_entry (substitute_entries f es)
     (sub_entry (up_sub (total entry_size es) f) e).
 Proof.
-  intros [->| (Xs & R & i & -> & bound & inputs)]; [now left|].
-  assert (index : i < total entry_size es) by now apply carrier_at_inside.
-  right. exists (sub_args (up_sub (total entry_size es) f) Xs), R, i.
-  split.
-  - unfold recorded_operation_entry.
-    change (field (maps (sub_args (up_sub (total entry_size es) f) Xs)
-       (up_sub (total entry_size es) f i)) R =
-      field (maps (sub_args (up_sub (total entry_size es) f) Xs) (var i)) R).
-    now rewrite up_sub_keeps.
-  - split; [now apply carrier_at_substituted_entries|].
-    unfold sub_args. induction inputs; constructor; auto using operation_source_substitution.
+  intros [->| (A & R & -> & based & target & inputs)]; [now left|].
+  set (g := up_sub (total entry_size es) f).
+  right. exists (sub_ty g A), R. split; [reflexivity|].
+  split; [now apply of_maps_substitution|].
+  rewrite base_type_substitution by exact based. cbn [fst snd].
+  split; [now apply operation_target_substitution|].
+  unfold sub_args. induction inputs; constructor; auto using operation_source_substitution.
 Qed.
 
 Lemma operation_entries_substitution f es :

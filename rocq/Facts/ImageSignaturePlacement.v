@@ -13,7 +13,7 @@ Local Definition image_entries_with w :=
 Local Definition image_with w := sig First 3 (image_entries_with w) [v 2;v 1;v 0].
 Local Lemma image_stub_placed : placed FirstOnly [] [] None (image_with (v 1)).
 Proof.
-  apply (PlaceChecks.check_placed_sound _ (PlacesSound.checks_at_sound depth)).
+  apply (PlaceChecks.check_placed_sound _ (PlacesSound.checks_at_sound 60)).
   vm_compute. reflexivity.
 Qed.
 

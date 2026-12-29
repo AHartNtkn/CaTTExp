@@ -1,9 +1,9 @@
 (* A slice whose source is an ambient object with a displayed ambient map to
    the core. The slice judgment can still use a witness for this source
    that the executable slice check does not recover. *)
-From CaTTExp.Checker Require Import Check.
+From CaTTExp.Checker Require Import Check SliceWitnesses.
 From CaTTExp.Facts Require Import CoreFormation PlaceChecks Presupposition ProductProjectionTyping
-  SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
+  SliceWitnesses SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
 From CaTTExp.Kernel Require Import Rules.
 
 Local Definition ambient := [maps [var 1] (core (var 0)); star; star].
@@ -92,6 +92,30 @@ Proof.
   - rewrite app_nil_r. apply over_one, ambient_source_and_projection.
   - rewrite app_nil_r. apply lies_over_carrier.
   - change (wk 3 h = wk 1 (wk 2 h)). now rewrite wk_add.
+Qed.
+
+Theorem displayed_ambient_comparison_recovers_projection previous :
+  first_comparison_b (displayed_list_projection_b (demanded_projection previous))
+    [] Z [] prefix field_type (wk 3 h) = true.
+Proof.
+  apply (recover_ambient_unary_comparison previous [] Z [] prefix field_type
+    (wk 3 h) (wk 2 A) 1 (wk 2 h) (var 0)).
+  - reflexivity.
+  - exact prefix_carrier.
+  - rewrite app_nil_r. exact lies_over_carrier.
+  - change (wk 3 h = wk 1 (wk 2 h)). now rewrite wk_add.
+  - exists C. apply wk_zero.
+  - exists A. reflexivity.
+  - exists h. reflexivity.
+Qed.
+
+Theorem recovered_ambient_slice_step_accepts :
+  recovered_sliced_step (checks_at 2) [] Z [] body = true.
+Proof.
+  unfold recovered_sliced_step. apply orb_true_iff. right.
+  change (first_comparison_b (displayed_list_projection_b (demanded_projection (checks_at 2)))
+    [] Z [] prefix field_type (wk 3 h) && check_sliced (checks_at 2) [] Z [] prefix = true).
+  rewrite displayed_ambient_comparison_recovers_projection. reflexivity.
 Qed.
 
 Theorem ambient_projection_raw_term : star_term [] [] None value_over_core.
@@ -189,28 +213,28 @@ Proof.
   - now constructor.
 Qed.
 
-Theorem ambient_projection_no_naturality_premises :
-  natural_premises ambient empty_signature motive motive_data_over_core = None.
+Theorem ambient_projection_no_naturality_premises fuel :
+  natural_premises_at fuel ambient empty_signature motive motive_data_over_core = None.
 Proof.
-  assert (invalid : motive_value_b depth [] C (motive_direct value_over_core) = false).
+  assert (invalid : motive_value_b fuel [] C (motive_direct value_over_core) = false).
   {
-    change (term_b depth [] [] None value_over_core && eqtm (val_source value_over_core) C = false).
+    change (term_b fuel [] [] None value_over_core && eqtm (val_source value_over_core) C = false).
     now rewrite ambient_projection_checker_rejects.
   }
-  assert (rejected : natural_b depth empty_signature motive motive_data_over_core = false).
+  assert (rejected : natural_b fuel empty_signature motive motive_data_over_core = false).
   {
     cbn [natural_b empty_signature sg_mor entries total dummies repeat app
          motive_data_over_core motive_source].
     do 5 (apply andb_false_iff; left).
     apply andb_false_iff. now right.
   }
-  unfold natural_premises. now rewrite rejected.
+  unfold natural_premises_at. now rewrite rejected.
 Qed.
 
 Theorem ambient_projection_naturality_refused fuel :
   run [] (S fuel) [] (j_natural ambient empty_signature motive motive_data_over_core) =
   side_fails (j_natural ambient empty_signature motive motive_data_over_core).
-Proof. cbn [run]. now rewrite ambient_projection_no_naturality_premises. Qed.
+Proof. cbn [run run_at]. now rewrite ambient_projection_no_naturality_premises. Qed.
 
 Theorem ambient_projection_motive_forms_when_context_forms :
   derivable [] (j_ctx (sg_ctx (entries Psi) ++ ambient)) ->

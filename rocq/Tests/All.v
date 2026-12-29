@@ -24,4 +24,4 @@ Definition slow_groups (_ : unit) : list (bool * (unit -> list test)) := [(true,
   (true, core_slice_contractions Cocart After false); (true, core_slice_contractions Cart Before false);
   (true, core_slice_contractions Cocart After true); (true, core_slice_contractions Cart Before true)].
 Set Warnings "-extraction".
-Extraction "kernel.ml" groups slow_groups rule_tm side_b natural_premises eqty eqtm.
+Extraction "kernel.ml" groups slow_groups rule_tm default_fuel side_budget_short side_b_at natural_premises_at eqty eqtm.

@@ -2,10 +2,11 @@
 From Stdlib Require Import List Lia Arith.Wf_nat.
 From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import ConeSubstitution JudgmentPresentations LiftComponentSubstitution
-  MorphismTelescopeFormation OrdinaryMorphismFormation PlacesAmbientSyntax Presupposition
+  MorphismTelescopeFormation OperationFramePlugs OrdinaryFieldFormation OrdinaryMorphismFormation
+  PartSourceArity PartSourceScope PlacesAmbientSyntax Presupposition
   ProductProjectionTyping RecordedOperationFormation RecordedSignatureActions
-  RecordedSignatureSyntax ResidualFormation RuleWidths SourceSubstitution
-  SubstitutionJudgment TermFormation TypedRenaming.
+  RecordedSignatureSyntax RecordedSourceActions ResidualFormation RuleWidths SourceSubstitution
+  SignatureProjectionTyping SubstitutionJudgment TermFormation TypedRenaming.
 Import ListNotations.
 
 Definition formed_morphism_contexts Σ es :=
@@ -85,11 +86,14 @@ Proof.
   destruct (operation_entry_dimensions es e entry) as [width _].
   assert (split_ctx : sg_ctx (e :: es) = part_ty es e 0 :: sg_ctx es).
   { cbn [sg_ctx]. now rewrite width. }
+  pose proof (operation_entry_signature es e fragment entry) as full_fragment.
+  pose proof formed as declared.
+  pose proof source as full_source. pose proof target as full_target.
   rewrite split_ctx in formed, source, target.
   apply arguments_ext_iff in source as [source x_at].
   apply arguments_ext_iff in target as [target y_at].
   pose proof (context_suffix Σ [part_ty es e 0] _ formed) as prefix_ctx.
-  destruct entry as [-> | (Xs & R & i & -> & carrier_bound & sources)].
+  destruct entry as [-> | (A & R & -> & based & codomain & sources)].
   - cbn [part_ty sub_ty tr_ty comp_ty one_comp nth] in x_at, y_at |- *.
     split; [|now apply object_identity_typed].
     apply maps_formation_iff. split; [exact (term_context Σ Γ x star x_at)|].
@@ -103,24 +107,55 @@ Proof.
     pose proof (operation_prefix_frames_from_contexts Σ es checked available) as frames.
     pose proof (frames es Γ d σ (Nat.le_refl _) fragment prefix_ctx source) as frame.
     pose proof (Logic.proj2 (available es (Nat.le_refl _) fragment) Γ d σ prefix_ctx source) as identity.
-    assert (head : derivable Σ (j_ty (sg_ctx es ++ Γ) (maps Xs (var i)))).
+    pose proof (displayed_field_objects_typed Σ Γ es A R based declared) as objects.
+    pose proof (Forall_inv objects) as declared_target.
+    pose proof (Forall_inv_tail objects) as declared_inputs.
+    pose proof (morphism_frame_weakened_object Σ Γ d es σ _ checked frame declared_target) as frame_target.
+    pose proof (typed_operation_target_frame_covariant _ _ _ _ fragment codomain frame_target) as guard.
+    assert (head : derivable Σ (j_ty (sg_ctx es ++ Γ) A)).
     { exact (TypedRenaming.context_head _ _ _ formed). }
     pose proof (substitute_relative_type Σ Γ (sg_ctx es) σ _ checked source head) as source_type.
-    pose proof (substitute_relative_type Σ Γ (sg_ctx es) τ _ checked target head) as target_type.
-    change (derivable Σ (j_ty Γ (maps (map (sub (at_ σ)) Xs) (at_ σ i)))) in source_type.
-    change (derivable Σ (j_ty Γ (maps (map (sub (at_ τ)) Xs) (at_ τ i)))) in target_type.
-    pose proof (Logic.proj2 (Logic.proj2 (Logic.proj1 (maps_formation_iff _ _ _ _) head))) as declared_inputs.
-    pose proof (Logic.proj2 (Logic.proj2 (Logic.proj1 (maps_formation_iff _ _ _ _) source_type))) as source_inputs.
+    pose proof (Logic.proj2 (of_maps_substitution (at_ σ) A) based) as source_based.
+    pose proof (Forall_inv_tail (displayed_map_objects_typed Σ Γ _ source_based source_type))
+      as source_inputs.
+    rewrite base_type_substitution in source_inputs by exact based.
+    cbn [fst] in source_inputs.
+    set (Xs := fst (base_type A)) in *.
+    set (Z := snd (base_type A)) in *.
     pose proof (typed_recorded_operation_plugs Σ Γ d es σ τ h ones Xs R checked fragment sources
       declared_inputs source_inputs source target components frames) as plugs.
     pose proof (typed_recorded_operation_plugs Σ Γ d es σ σ ones ones Xs R checked fragment sources
       declared_inputs source_inputs source source identity frames) as identity_plugs.
-    change (derivable Σ (j_ty Γ (comp_at self_pull d es (operation_atom Xs R i) σ τ h ones x y)) /\
-      derivable Σ (j_tm Γ (one_at self_pull d es (operation_atom Xs R i) σ ones x)
-        (comp_at self_pull d es (operation_atom Xs R i) σ σ ones ones x x))).
-    exact (recorded_operation_component_formation Σ Γ d es Xs R i σ τ h x y checked
-      (operation_inputs_recorded es Xs R sources) carrier_bound contract frame source target args
-      source_type x_at target_type y_at identity_plugs plugs).
+    assert (source_shape : part_sources es (field A R) 0 = with_records Xs R).
+    { cbn [part_sources]. unfold inputs. now rewrite map_type_base by exact based. }
+    assert (input_shape : forall s,
+      inputs (view (sub_ty (at_ s) A)) = map (sub (at_ s)) Xs).
+    { intro s. unfold inputs.
+      rewrite map_type_base by now apply of_maps_substitution.
+      now rewrite base_type_substitution by exact based. }
+    assert (widthσ : length σ = total entry_size es).
+    { rewrite <- sg_ctx_length. now apply (arguments_length Σ Γ). }
+    pose proof (Logic.proj2 (operation_generic_motive Σ Γ d es Xs R Z σ ones checked
+      (operation_inputs_recorded es Xs R sources) guard declared_target widthσ source_inputs frame))
+      as natural.
+    assert (generic_plugs := operation_frame_generic_field_plugs Σ Γ d es σ A R
+      checked fragment based sources source declared).
+    specialize (generic_plugs ltac:(
+      apply operation_prefix_frames_from_contexts; [exact checked|];
+      intros earlier smaller valid; apply available; [|exact valid];
+      rewrite ConeSubstitution.wk_sg_as_sub, substitute_entries_direction, substitute_entries_length in smaller;
+      exact smaller) frame).
+    destruct (operation_signature_scopes Σ Γ d (field A R :: es) checked full_fragment declared)
+      as (placed_full & scope_full & display_full).
+    destruct (ordinary_component_sources_scoped (length Γ) AnySignature d es (field A R) 0 None
+      ltac:(discriminate) ltac:(cbn [mor_size]; lia) ltac:(cbn [mor_size]; lia)
+      placed_full scope_full display_full) as (_ & _ & _ & _ & scoped_sources).
+    eapply (ordinary_field_entry_component_formation Σ Γ d es A R σ τ h x y
+      checked based scoped_sources contract declared frame full_source full_target args).
+    + now rewrite source_shape.
+    + exact generic_plugs.
+    + now rewrite input_shape, source_shape.
+    + now rewrite input_shape, source_shape.
 Qed.
 
 Local Lemma operation_generic_component Σ Γ d es e σ τ x y o :
@@ -285,12 +320,12 @@ Proof.
       now apply (Logic.proj2 (operation_morphism_context_and_identity Σ checked es fragment)).
 Qed.
 
-Theorem operation_mor_rule_formation Σ Γ d es σ T δ :
-  definitions_ok Σ -> operation_entries es ->
+Lemma operation_mor_contraction_inputs Σ Γ d es σ T δ :
   telescope_contracts Σ Γ (eMor (Sg d es) σ) T δ ->
-  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+  derivable Σ (j_ctx (sg_ctx es ++ Γ)) /\ derivable Σ (j_args Γ σ (sg_ctx es)) /\
+  T = morphism_frame (Sg d es) σ /\ δ = morphism_point (Sg d es) σ.
 Proof.
-  intros checked fragment contract.
+  intros contract.
   apply JudgmentPresentations.telescope_contracts_iff in contract as (K & row & -> & -> & premises).
   assert (premise_shape : exists ps, subst_ok Γ σ (sg_ctx es) = Some ps /\
     K = Contraction (j_side (s_any (Sg d es)) :: sg_ok Γ (Sg d es) ++ ps)
@@ -303,5 +338,15 @@ Proof.
   change (Forall (derivable Σ) (j_side (s_any (Sg d es)) :: sg_ok Γ (Sg d es) ++ ps)) in premises.
   apply Forall_cons_iff in premises as [_ rest]. apply Forall_app in rest as [display checked_args].
   assert (typed : derivable Σ (j_args Γ σ (sg_ctx es))) by (apply arguments_premises_iff; now exists ps).
-  exact (Logic.proj2 (operation_morphism_contraction_formation Σ Γ d es σ checked fragment (Forall_inv display) typed)).
+  split; [exact (Forall_inv display)|]. split; [exact typed|now split].
+Qed.
+
+Theorem operation_mor_rule_formation Σ Γ d es σ T δ :
+  definitions_ok Σ -> operation_entries es ->
+  telescope_contracts Σ Γ (eMor (Sg d es) σ) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked fragment contract.
+  destruct (operation_mor_contraction_inputs _ _ _ _ _ _ _ contract) as (display & source & -> & ->).
+  exact (Logic.proj2 (operation_morphism_contraction_formation Σ Γ d es σ checked fragment display source)).
 Qed.

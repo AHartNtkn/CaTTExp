@@ -14,12 +14,12 @@ Qed.
 Section RunSoundness.
 Context (Σ : list opaque).
 
-Theorem run_sound fuel known J :
-  derivable Σ (j_ctx known) -> run Σ fuel known J = fine -> derivable Σ J.
+Theorem run_at_sound side_fuel fuel known J :
+  derivable Σ (j_ctx known) -> run_at Σ side_fuel fuel known J = fine -> derivable Σ J.
 Proof.
   revert known J. induction fuel as [|fuel IH]; [discriminate|].
   intros known J known_ok.
-  destruct J as [Γ|Γ A|Γ t A|Γ s Δ|Γ s Δ|s|Γ P A D]; cbn [run].
+  destruct J as [Γ|Γ A|Γ t A|Γ s Δ|Γ s Δ|s|Γ P A D]; cbn [run_at].
   - destruct (ctx_eqb Γ known) eqn:same.
     + intros _. apply (leqb_eq eqty eqty_eq) in same. now subst Γ.
     + (* The context loop also recurses on the length at this fuel. *)
@@ -49,24 +49,29 @@ Proof.
     intros [Γ'|Δ T|Γ' u T|Γ' args Δ|Γ' args Δ|s|Γ' R T D] result;
       try solve [now apply (IH known _ known_ok)].
     (* The context of a type premise can become the cache after a successful check. *)
-    destruct (run Σ fuel known (j_ctx Δ)) eqn:context; try discriminate.
+    destruct (run_at Σ side_fuel fuel known (j_ctx Δ)) eqn:context; try discriminate.
     exact (IH Δ _ (IH known _ known_ok context) result).
   - destruct (subst_ok Γ s Δ) as [ps|] eqn:premises; [|discriminate].
     intro accepted. apply arguments_premises_iff. exists ps. split; [exact premises|].
     eapply all_fine_sound; [exact (fun J => IH known J known_ok)|exact accepted].
   - intro accepted. eapply derive; [apply r_sub|].
     eapply all_fine_sound; [exact (fun J => IH known J known_ok)|exact accepted].
-  - destruct (side_b s) eqn:checked; [|discriminate].
-    intros _. apply side_b_sound in checked.
+  - destruct (side_budget_short side_fuel s); [discriminate|].
+    destruct (side_b_at side_fuel s) eqn:checked; [|discriminate].
+    intros _. apply side_b_at_sound in checked.
     eapply derive; [now apply r_side|constructor].
-  - destruct (natural_premises Γ P A D) as [ps|] eqn:premises; [|discriminate].
-    intro accepted. eapply derive; [eapply natural_premises_sound; exact premises|].
+  - destruct (natural_premises_at side_fuel Γ P A D) as [ps|] eqn:premises; [|discriminate].
+    intro accepted. eapply derive; [eapply natural_premises_at_sound; exact premises|].
     eapply all_fine_sound; [exact (fun J => IH known J known_ok)|exact accepted].
 Qed.
 
+Theorem run_sound fuel known J :
+  derivable Σ (j_ctx known) -> run Σ fuel known J = fine -> derivable Σ J.
+Proof. apply run_at_sound. Qed.
+
 Theorem check_sound Γ t A : check Σ Γ t A = fine -> derivable Σ (j_tm Γ t A).
 Proof.
-  unfold check. destruct (run Σ 400 [] (j_ctx Γ)) eqn:context; try discriminate.
+  unfold check. destruct (run Σ default_fuel [] (j_ctx Γ)) eqn:context; try discriminate.
   apply run_sound. eapply run_sound; [|exact context].
   eapply derive; [apply r_empty|constructor].
 Qed.

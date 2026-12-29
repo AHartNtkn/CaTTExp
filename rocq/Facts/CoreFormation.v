@@ -64,7 +64,7 @@ Proof.
 Qed.
 
 Local Lemma core_signature_template_placed : first_or_last (core_sg (var 0)).
-Proof. apply (side_b_sound (s_signature (core_sg (var 0)))). vm_compute. reflexivity. Qed.
+Proof. apply (side_b_at_sound 60 (s_signature (core_sg (var 0)))). vm_compute. reflexivity. Qed.
 
 Local Lemma core_signature_placed Y : first_or_last (core_sg Y).
 Proof.

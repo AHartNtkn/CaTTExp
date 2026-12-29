@@ -13,19 +13,19 @@ Local Definition wrong_slice :=
 Example sliced_carrier_over_star :
   first_or_last valid_slice.
 Proof.
-  apply (first_or_last_b_sound depth). vm_compute. reflexivity.
+  apply (first_or_last_b_sound 60). vm_compute. reflexivity.
 Qed.
 
 Example nonsliced_two_bases_refused :
-  side_b (s_signature wrong_slice) = false.
+  side_b_at 60 (s_signature wrong_slice) = false.
 Proof. vm_compute. reflexivity. Qed.
 
 Example noncore_second_base_refused :
-  side_b (s_signature (Sg First (two_bases (var 0)))) = false.
+  side_b_at 60 (s_signature (Sg First (two_bases (var 0)))) = false.
 Proof. vm_compute. reflexivity. Qed.
 
 Example last_two_bases_refused :
-  side_b (s_signature (Sg Last (entries valid_slice))) = false.
+  side_b_at 60 (s_signature (Sg Last (entries valid_slice))) = false.
 Proof. vm_compute. reflexivity. Qed.
 
 Definition sliced_carrier_over_star_judgment : judgment :=

@@ -1,7 +1,7 @@
 (* Formation at ordinary morphism components and their initial parts. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Scope.
-From CaTTExp.Facts Require Import CompleteSubstitution JudgmentPresentations LiftCarrierFormation
+From CaTTExp.Facts Require Import CompleteSubstitution EqualityTelescopeFormation JudgmentPresentations LiftCarrierFormation
   LiftRenaming PlacesAmbientSyntax Presupposition ProductProjectionTyping RenamingSound RenamingSyntax
   ResidualFormation RuleWidths SignatureContextSubstitution SignaturePrefixes
   SourceSubstitution Substitution SubstitutionJudgment TermFormation TypedRenaming TypingScope.
@@ -113,7 +113,7 @@ Section Operations.
 Context (Σ : list opaque) (Γ : list ty) (d : dir) (es : list entry).
 Local Abbreviation P := (Sg d es).
 
-Lemma ordinary_operation_component_and_identity a σ τ h ones x y Xs Z :
+Lemma ordinary_field_component_and_identity a σ τ h ones x y :
   definitions_ok Σ ->
   telescope_contracts Σ Γ (eMor P σ) (morphism_frame P σ) (morphism_point P σ) ->
   derivable Σ (j_ty (morphism_frame P σ ++ Γ) (gen_C self_pull d es a σ ones)) ->
@@ -124,28 +124,25 @@ Lemma ordinary_operation_component_and_identity a σ τ h ones x y Xs Z :
   let R := along self_pull d es a σ τ h ones y in
   (gen_C self_pull d es a σ ones)[^ h ++ τ] = ty_of (hom_of R) ->
   derivable Σ (j_tm Γ (term R) (ty_of (hom_of R))) ->
-  ty_of (hom_of R) = maps Xs Z ->
   derivable Σ (j_ty Γ (comp_at self_pull d es a σ τ h ones x y)) /\
   derivable Σ (j_tm Γ (one_at self_pull d es a σ ones x)
     (eqT ((gen_C self_pull d es a σ ones)[^ morphism_point P σ])
       (carried self_pull d es a σ σ (one_mor d es σ) ones x)
       (point_of self_pull d es a σ ones x))).
 Proof.
-  intros checked frame motive guard point args R computed right map_type.
+  intros checked frame motive guard point args R computed right.
   destruct (ordinary_morphism_contraction_rules Σ Γ P σ _ _ frame motive guard point)
     as [beta action].
   split; [|exact beta].
-  unfold comp_at. fold R. rewrite map_type in computed, right |- *.
+  unfold comp_at. fold R.
   pose proof (action _ args) as carried_typed.
   fold (carried self_pull d es a σ τ h ones x) in carried_typed.
   rewrite computed in carried_typed.
   pose proof (substitute_relative_type Σ Γ _ _ _ checked args motive) as formed.
   rewrite computed in formed.
-  cbn [eqT eq_ last_gap view faces inputs set_gap ty_of fold_left base_ty gap_of].
-  eapply derive; [apply r_cell|]. repeat constructor; try assumption.
-  eapply derive; [apply r_side|constructor].
-  cbn [side_holds]. split; [discriminate|apply Nat.le_refl].
+  now apply equality_type_formation_at_last_gap.
 Qed.
+
 End Operations.
 
 Lemma morphism_frame_width P σ :

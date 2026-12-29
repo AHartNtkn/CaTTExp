@@ -43,7 +43,7 @@ It gives associativity. It does not give (P) by any argument we have, and Lemma 
 **Examples.**
 - *Three arrows p, q, r.* (p ; q) ; r ≡ p ; (q ; r). With (coh) this is one term. With the clause it is a derivation through a family over I, its comparison with I × Z, and a subdivision.
 - *A triangle m : r ; y → r′ and a 2-cell κ : r′ → r″.* [y; m] ; [1; κ] ≡ [y; m · κ]. With (coh) it is one term. With the clause no term is known.
-- *The ternary composite at (p, 1, 1).* (coh) has an operation for three arrows at once. comp₃(p, 1, 1) ≡ p is an instance of (coh). With the clause, associativity of the binary composite does not give it: the unit laws of K₀ speak about two arrows (`conjectures/outbox/associativity-from-units-arrow-equations.md`, first reading). It would follow from (thin).
+- *The ternary composite at (p, 1, 1).* (coh) has an operation for three arrows at once. comp₃(p, 1, 1) ≡ p is an instance of (coh). With the clause, associativity of the binary composite does not give it: the unit laws of K₀ speak about two arrows (`conjectures/outbox/associativity-from-units-arrow-equations.md`, read twice). It would follow from (thin).
 - *A family F over ⊤ with lifts α.* α(e, 1) ≡ e. With (coh) the lift of an identity is an arrow with an inverse, by associativity. With the clause it is moved from the family with identity lifts. This is the only one of the four where the clause is shorter.
 
 ## 5. What would be lost

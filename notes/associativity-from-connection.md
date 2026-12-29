@@ -606,7 +606,11 @@ The interval test uses the same kind of grid to show that 0 ↓ J is a family. H
 
        *The same with weaker conditions (`checker/vignettes/139-the-lift-is-constant-for-every-family.ktt`):* **checked.** Nothing is asked of the end z₁: its fibre is the pullback itself, and the transport of the family along a is computed from the family. Only the fibre over z₀ has to be ⊤.
 
-       *D₀ ≡ 1 in [A, F] (`checker/vignettes/140-the-start-of-the-family-of-maps-is-a-point.ktt`):* **checked.** If the fibre of F over z₀ is ⊤, then so is the fibre of [A, F] over const z₀, so the last statement applies to [A, F] and to any arrow of [A, X] that starts at const z₀. *What is left for the parameter A:* to read this for F, that is, to compare the transports of [A, F] on D with those of F on VI(A).
+       *D₀ ≡ 1 in [A, F] (`checker/vignettes/140-the-start-of-the-family-of-maps-is-a-point.ktt`):* **checked.** If the fibre of F over z₀ is ⊤, then so is the fibre of [A, F] over const z₀, so the last statement applies to [A, F] and to any arrow of [A, X] that starts at const z₀.
+
+       *Reading [A, F] for F (`checker/vignettes/141-the-family-of-maps-read-for-the-family.ktt`):* **checked.** A map V → F.E/A is a map Ten(V, A) → F.E. This takes the cells over the base along, naturally in V, and it takes the transport of [A, F] to the transport of F.
+
+       *D₀ ≡ 1 with the parameter A (`checker/vignettes/142-the-lift-is-constant-with-a-parameter.ktt`):* **checked**, for an arrow a of [A, X] from const z₀ to const z₁. Let ℓ : VI(A) → F.E be its lift. Then the map VI(A) → Z that sends t to the transport of ℓ(t) to z₁ is constant in t: it is the projection VI(A) → A followed by a map A → Z. *What is left for this:* to write ℓ and its cell to const z₁ as the lift of an arrow const z₀ → const z₁ between maps A → X, in the form that φ needs.
 
        *What is left for φ after that:* V → Π(F.p, Z) with the arrow c₁ ; c₂, and that its composite with the projection to X is the given map V → X, with the matching cell at the arrow b of V. Then φ(λ) ≡ q ; D₀ by vignettes 134 and 137.
 - **From the free arrow to strings:** *2026-12-29, checked* (`checker/vignettes/125-maps-out-of-the-family.ktt`, `126-strings-from-the-walking-arrow.ktt`), given (thin) for the free arrow. Let W be Z with a new first point o and an arrow a : o → z.

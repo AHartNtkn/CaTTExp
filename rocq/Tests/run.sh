@@ -12,6 +12,7 @@ done
 # These proofs also depend on facts outside the checker dependency tree.
 rocq compile -native-compiler no -w none -Q .. CaTTExp NaturalityRenaming.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientCounterexample.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientBareStructure.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientTypedProjection.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp StandaloneJudgments.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionVariables.v

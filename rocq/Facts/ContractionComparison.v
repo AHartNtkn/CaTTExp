@@ -180,13 +180,6 @@ Proof.
     + exists (var n). split; [exact route|apply surviving_root].
 Qed.
 
-Local Lemma steps_compose D a b c :
-  steps D a b -> steps D b c -> steps D a c.
-Proof.
-  intros first. induction first as [st|st mid end' next later IH]; [trivial|].
-  intros rest'. exact (steps_one D st mid c next (IH rest')).
-Qed.
-
 Theorem contraction_joining_roots Σ D finish run cells :
   derivable Σ (j_ctx D) ->
   contraction_cells D (State var (seq 0 (length D))) finish run cells ->
@@ -205,7 +198,7 @@ Proof.
     - intros started prefix roots. change (all_roots D out (prefix ++ ([c] ++ rest))).
       rewrite (app_assoc prefix [c] rest).
       apply IH.
-      + eapply steps_compose; [exact started|now eapply steps_one; [exact next|constructor]].
+      + eapply append_steps; [exact started|now eapply steps_one; [exact next|constructor]].
       + apply (more_declaration_roots D middle (c :: prefix) (prefix ++ [c])).
         * intros i [<-|old]; apply in_or_app; [right; now left|now left].
         * exact (step_extends_roots Σ D st middle next c prefix typed started selected roots). }
@@ -265,7 +258,7 @@ Proof.
     variable_images_survive D s -> variable_images_survive D t).
   { intros s t chain. induction chain as [s|s middle t first later IH]; [trivial|].
     intros prefix keeps. apply IH.
-    - eapply steps_compose; [exact prefix|]. exact (steps_one D s middle middle first (steps_none D middle)).
+    - eapply append_steps; [exact prefix|]. exact (steps_one D s middle middle first (steps_none D middle)).
     - exact (step_keeps_variable_images Σ D s middle typed prefix first keeps). }
   apply (survival _ _ run (steps_none D _)).
   intros x i bound [= <-]. cbn [rest]. apply in_seq. lia.
@@ -316,7 +309,7 @@ Proof.
   - intros ranks has_x.
     apply Forall_cons_iff in ranks as [lower rest_lower].
     apply IH; [|exact rest_lower|].
-    + eapply steps_compose; [exact prefix|]. exact (steps_one D st middle middle next (steps_none D middle)).
+    + eapply append_steps; [exact prefix|]. exact (steps_one D st middle middle next (steps_none D middle)).
     + exact (step_retains_higher_names Σ D st middle next c x typed prefix selected lower has_x).
 Qed.
 

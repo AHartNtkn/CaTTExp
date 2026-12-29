@@ -24,7 +24,7 @@ Proof.
   - now transitivity (sub f m).
 Qed.
 
-Local Lemma typed_declaration_suffix Σ D c A :
+Lemma typed_declaration_suffix Σ D c A :
   derivable Σ (j_ctx D) ->
   nth_error D c = Some A ->
   derivable Σ (j_ty (skipn (S c) D) A).
@@ -37,18 +37,6 @@ Proof.
     { inversion formed as [? ? rule premises]; subst.
       inversion rule; subst. inversion premises; assumption. }
     exact (IH D (type_context Σ D B tail) found).
-Qed.
-
-Local Lemma typed_cell_boundaries Σ D k g A t u :
-  derivable Σ (j_ty D (cell k g A t u)) ->
-  derivable Σ (j_tm D t A) /\ derivable Σ (j_tm D u A).
-Proof.
-  intros formed. inversion formed as [? ? rule premises]; subst.
-  inversion rule; subst.
-  apply Forall_cons_iff in premises as [_ premises].
-  apply Forall_cons_iff in premises as [left premises].
-  apply Forall_cons_iff in premises as [right _].
-  now split.
 Qed.
 
 Local Lemma typed_endpoint_lookup Σ D c t A x :
@@ -82,7 +70,7 @@ Proof.
   intros formed declaration. unfold tyat in declaration.
   destruct (nth_error D c) as [[|Xs Z|[|] h A l r]|] eqn:found; try discriminate.
   pose proof (typed_declaration_suffix Σ D c _ formed found) as typed.
-  destruct (typed_cell_boundaries _ _ _ _ _ _ _ typed) as [left right].
+  destruct (typed_cell_endpoints _ _ _ _ _ _ _ typed) as [left right].
   change (cell Eq h (wk_ty (S c) A) (wk (S c) l) (wk (S c) r) = cell Eq g B t u) in declaration.
   injection declaration as <- <- <- <-.
   split; intros x image.

@@ -3,6 +3,13 @@ From Stdlib Require Import Sorting.Sorted.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import Substitution ConeSubstitution NamedTermSubstitution.
 
+Lemma append_steps D start middle finish :
+  steps D start middle -> steps D middle finish -> steps D start finish.
+Proof.
+  intros head. induction head as [st|st next middle first later IH]; [trivial|].
+  intros tail. exact (steps_one D st next finish first (IH tail)).
+Qed.
+
 Definition contraction_update c y g B u n :=
   if n =? y then u else if n =? c then refl_at g B u else var n.
 

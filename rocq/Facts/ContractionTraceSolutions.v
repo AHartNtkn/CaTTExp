@@ -41,13 +41,6 @@ Proof.
   exact (equality_solution_substitution D (kappa st') (contraction_update chosen y g B u) c solved).
 Qed.
 
-Local Lemma append_steps D start middle finish :
-  steps D start middle -> steps D middle finish -> steps D start finish.
-Proof.
-  intros head. induction head as [st|st next middle first later IH]; [trivial|].
-  intros tail. exact (steps_one D st next finish first (IH tail)).
-Qed.
-
 Theorem contraction_solves_trace D start finish run cells :
   contraction_cells D start finish run cells ->
   (forall s t next c,

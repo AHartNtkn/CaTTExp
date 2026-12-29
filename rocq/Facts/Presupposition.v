@@ -107,6 +107,15 @@ Corollary type_context Σ Γ A :
   derivable Σ (j_ty Γ A) -> derivable Σ (j_ctx Γ).
 Proof. intros H. eapply (derivable_context_suffix Σ _ []); [exact H | now left]. Qed.
 
+Lemma typed_cell_endpoints Σ Γ k g A t u :
+  derivable Σ (j_ty Γ (cell k g A t u)) ->
+  derivable Σ (j_tm Γ t A) /\ derivable Σ (j_tm Γ u A).
+Proof.
+  inversion 1 as [J ps row checked]; subst.
+  inversion row; subst. pose proof (Forall_inv_tail checked) as endpoints.
+  exact (conj (Forall_inv endpoints) (Forall_inv (Forall_inv_tail endpoints))).
+Qed.
+
 Corollary term_context Σ Γ t A :
   derivable Σ (j_tm Γ t A) -> derivable Σ (j_ctx Γ).
 Proof. intros H. eapply (derivable_context_suffix Σ _ []); [exact H | now left]. Qed.

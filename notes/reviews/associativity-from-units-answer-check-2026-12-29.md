@@ -83,6 +83,28 @@ If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.
 
 **Second reading of these seven notes:** `associativity-from-connection-check-2026-12-29.md`, Update 16. It finds nothing wrong, checks most parts marked "not checked" here, and names the parts that it read as a plan only.
 
-**Two more notes** (04:16 and 04:17 UTC). *First pass.* Neither settles K ≡ ⊤.
-- `…-arrow-equations.md`: once the binary composite is associative, all equations between composites of arrows hold iff the operation of each arity n ≥ 3 gives back p when all its other inputs are identities. The necessity is clear: keep one edge and collapse the others. The sufficiency expands each operation by the chain comparison. Its extension without naturality (§2 there) is not checked.
-- `…-padding.md`: two total composites of one diagram P are joined by cells in both directions, and so on for both inverse equations at every level, by an operation on P with one more globe attached. So they agree in every X whose cells above some dimension are invertible. §2, that each inverse equation is again a problem of the same form, is right as far as I can see. It reaches the conclusion of our Proposition T for diagrams in one hom, without (P) in the homs, and it needs no naturality.
+## The arrow equations and the padding argument
+
+*2026-12-29, read in full by this thread, by hand; a second reading is requested. `…-arrow-equations.md` (commit d25b566fd) and `…-padding.md` (commit 7a5ff5b44). Both hold. Neither settles K ≡ ⊤.*
+
+**`…-arrow-equations.md`: all equations between composites of arrows.** Let h(n, j) be the operation of arity n with i in place j and identities elsewhere, an arrow 0 → 1 of I.
+
+| Step | Reading |
+|---|---|
+| §1, equal composites have equal lists | holds. Collapsing I ← J_n to one edge turns a node into precomposition with h(n, j), and composition of maps is associative in the ambient category. In a tensor of shapes an arrow is a path in the single factors, so one edge can be isolated in its factor |
+| §2, Hom(0, n) of the chain J_n is Kⁿ, from associativity alone | holds. v is z since it has an arrow to z, so R of the lift is 1. The map W → E followed by (p, R) is the pair of collapses, W → E splits, and composition is a right inverse by units. The property needed at the first vertex passes to the longer chain: no point of Z has an arrow to o, by the first collapse |
+| §3, equal lists give equal composites | holds. An operation is the binary composite of its inputs, each precomposed with its h(n, j). Precomposition distributes over the binary composite, by §2 on two edges |
+
+*Result.* Under 1–10, all equations between composites of arrows hold iff the binary composite is associative and h(n, j) ≡ i for n ≥ 3. With naturality of families the first is proved, so only the second is left: **an operation with one input p and identities in the other places gives p.** These follow from K ≡ ⊤. Whether they are weaker is not said.
+
+**`…-padding.md`: one diagram, every dimension.**
+
+| Step | Reading |
+|---|---|
+| §1 | holds. On D^{r+1} ∨ P the cells a ⋆ x and b ⋆ y are parallel and use exactly the two r-boundaries, since P has dimension r. So axiom 3 gives a cell between them. Sending the globe to a point gives x → y, by the binary units |
+| §2 | holds. C_g(x, y) followed by C_h(y, x), and (g followed by h) ⋆ x, are total composites of P′ with the same boundary. The second becomes the identity on x by the unit law of 3 for cells of different dimension. So "the two comparisons are inverse" is again an equation between total composites, one dimension up |
+| §3 | holds. In X with all cells above dimension N invertible, the comparisons of level > N are paths, and 8 goes down from there |
+
+*Result.* Under 1–10 alone, any two total composites of one diagram agree in every X in which all cells above some dimension are invertible. No associativity, naturality or (P) is used. *Remark:* the proof does not need dim P = r. It works for r-composites x, y over P of dimension at most r, so also for cells whose value is an identity.
+
+*Not covered.* Objects without a bound, among them the free objects, as far as is known. Equations over several tensor factors, among them the ones that compare a pasted square with a globular composite.

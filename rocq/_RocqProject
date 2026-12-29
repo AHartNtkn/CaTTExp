@@ -121,6 +121,10 @@ Facts/TypingScope.v
 Facts/TypedSubstitutionLaws.v
 Facts/ContractionIdentity.v
 Facts/BinaryWhiskFormation.v
+Facts/SimultaneousWhiskTemplate.v
+Facts/SimultaneousWhiskArguments.v
+Facts/SimultaneousWhiskCoherence.v
+Facts/SimultaneousWhiskFormation.v
 Facts/NullaryWhiskCoherence.v
 Facts/ResidualFormation.v
 Facts/ReflexivityTemplate.v
@@ -284,6 +288,8 @@ Facts/TypedSliceProjection.v
 Facts/TypedSliceProjectionSources.v
 Facts/WeakeningReflection.v
 Facts/TypedSliceConeProjection.v
+Facts/DisplayedSliceProjectionTyping.v
+Facts/TypedSliceJudgments.v
 Facts/SignatureTermActions.v
 Facts/LiftAtomSubstitution.v
 Facts/LiftComponentSubstitution.v
@@ -293,6 +299,7 @@ Facts/LiftCarrierFormation.v
 Facts/OrdinaryMorphismFormation.v
 Facts/AmbientOperationFormation.v
 Facts/RecordedObjectSourceFormation.v
+Facts/CarrierSourceFormation.v
 Facts/MorphismTelescopeFormation.v
 Facts/AmbientSignatureFormation.v
 Facts/AmbientLiftFormation.v

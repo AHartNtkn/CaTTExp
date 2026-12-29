@@ -3672,6 +3672,20 @@ impl Checker {
         // the base at the lift
         let lb = sub(self, l, &[lift, kl0, kl1, kli]);
         let rb = sub(self, r, &[lift, kl0, kl1, kli]);
+        let base = self.rt_jarr_base(lb, rb, p, q, rr, extra)?;
+        self.acs_sg_pub(SgK::ArrU(fam), [f, orig.to_vec(), vec![base]].concat())
+    }
+
+    /// J's base: L ≡ R at the lift ℓ = [p, q, r] (every arrunit at ℓ meets its
+    /// (unit-β), the other arrunits' Ak's at ℓ's κ's solved), one GEN
+    pub(crate) fn rt_jarr_base(&mut self, lb: TmId, rb: TmId, p: TmId, q: TmId, rr: TmId, extra: &[(&str, TmId)]) -> R<TmId> {
+        let bi = self.interval()?;
+        let u = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
+        let f = vec![p, q, rr];
+        let lift = self.acs_sg_pub(SgK::ArrL, f.clone())?;
+        let kl0 = self.acs_sg_pub(SgK::ArrK0, f.clone())?;
+        let kl1 = self.acs_sg_pub(SgK::ArrK1, f.clone())?;
+        let kli = self.acs_sg_pub(SgK::ArrKi, f.clone())?;
         let mut found: Vec<TmId> = vec![];
         let mut st = vec![lb, rb];
         let mut seen = std::collections::HashSet::new();
@@ -3768,7 +3782,9 @@ impl Checker {
         let mut vnames: Vec<String> = vec![];
         let mut vatoms: Vec<TmId> = vec![];
         {
-            atoms.extend([("!p", p), ("!q", q), ("!r", rr)]);
+            if std::env::var("KJB_FREEPQ").is_ok() && matches!(self.st.tmd(p), Tm::Var(_)) && matches!(self.st.tmd(q), Tm::Var(_)) {
+                atoms.extend([("p", p), ("q", q), ("!r", rr)]);
+            } else { atoms.extend([("!p", p), ("!q", q), ("!r", rr)]); }
             // the original variables whose types mention p, q or r are
             // renamed, so that their types are abstracted too
             let mut st = vec![lb, rb];
@@ -3793,8 +3809,7 @@ impl Checker {
             if std::env::var("KJ_DBG").is_ok() { eprintln!("J: renamed {:?}", vnames); }
         }
         for (i, t) in vatoms.iter().enumerate() { atoms.push((vnames[i].as_str(), *t)); }
-        let base = self.rt_gen_auto(lb, rb, &atoms).map_err(|e| format!("[J base] {}", e))?;
-        self.acs_sg_pub(SgK::ArrU(fam), [f, orig.to_vec(), vec![base]].concat())
+        self.rt_gen_auto(lb, rb, &atoms).map_err(|e| format!("[J base] {}", e))
     }
 
     /// Ak at the lift ≡ its base, by (unit-β) of Ak's family

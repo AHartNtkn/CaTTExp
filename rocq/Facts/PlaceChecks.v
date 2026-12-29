@@ -50,6 +50,9 @@ Qed.
 Lemma over_last_sound k t : over_last k t = true -> over_ctx k t.
 Proof. apply over_last_iff. Qed.
 
+Lemma value_over_last_sound k w : value_over_last k w = true -> value_over_ctx k w.
+Proof. intro same. apply eqvalue_eq in same. eexists. exact same. Qed.
+
 Lemma fixed_in_b_sound vis hid t : fixed_in_b vis hid t = true -> fixed_in vis hid t.
 Proof. apply over_last_sound. Qed.
 

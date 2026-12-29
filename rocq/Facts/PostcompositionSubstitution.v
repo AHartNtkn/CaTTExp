@@ -106,8 +106,8 @@ Proof.
   - cbn [right_base] in right. subst w.
     change (sub (up_sub 1 f) (wk 1 q) = wk 1 (sub f q)). apply sub_wk_ambient.
   - destruct right as (w' & o & ->).
-    exists (sub (up_sub 1 f) w'), (sub (up_sub 1 f) o).
-    rewrite based_substitution, sub_wk_ambient.
+    exists (sub f w'), (sub f o).
+    rewrite based_substitution, !sub_wk_ambient.
     pose proof (f_equal hom_of (followed_ambient_substitution f (cell k g A t u) C q' maps)) as same.
     change (sub_hom (up_sub 1 f) (hom_of (followed (cell k g A t u) C q')) =
       hom_of (followed (sub_ty f (cell k g A t u)) (sub f C) (sub f q'))) in same.

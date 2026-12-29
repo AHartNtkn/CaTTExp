@@ -7,6 +7,7 @@ From CaTTExp.Checker Require Export Decide.
 
 Definition opt {A} (o : option A) : bool := match o with Some _ => true | None => false end.
 Definition over_b (k : nat) (t : tm) : bool := over_last k t.
+Definition value_over_last (k : nat) (w : value) : bool := eqvalue (wk_value k (tr_value (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - k) w)) w.
 Definition full_entry_b (e : entry) : bool := match e with
   | over_value_first _ _ | over_cell_first _ _ | star_cell_first _ _ _ _ => false
   | _ => true end.
@@ -138,14 +139,14 @@ Definition entry_step (m : mode) (vis hid : list entry) (bz : option tm) (es : l
       | AnySignature => forallb (check_cov previous (es ++ vis) hid bz) Xs && check_cov previous (es ++ vis) hid bz Z && not_total_b (es ++ vis) Z
       | FirstOnly => forallb (check_cov previous (es ++ vis) hid bz) Xs && match Z with var i => is_carrier es i | _ => false end
       | LastOnly => check_cov previous (es ++ vis) hid bz Z && not_total_b (es ++ vis) Z && existsb (fun i => check_from previous vis hid bz es (nth i Xs (var 0)) && forallb (check_fixed previous (es ++ vis) hid bz) (firstn i Xs ++ skipn (S i) Xs)) (seq 0 (length Xs)) end
-  | over _ => negb (mode_eqb m LastOnly) && match es with field A _ :: es => opt (proj_of es (target_of A)) | _ => false end
-  | over_value w r => negb (mode_eqb m LastOnly) && alone && value_fits_step vis hid bz es w r
-  | over_cell _ _ i r => negb (mode_eqb m LastOnly) && alone && cell_fits es (Some i) r
+  | over w => negb (mode_eqb m LastOnly) && over_last 1 w && match es with field A _ :: es => opt (proj_of es (target_of A)) | _ => false end
+  | over_value w r => negb (mode_eqb m LastOnly) && value_over_last (from_declaration es) w && alone && value_fits_step vis hid bz es w r
+  | over_cell w c i r => negb (mode_eqb m LastOnly) && forallb (over_last (from_declaration es)) (w :: c :: i) && alone && cell_fits es (Some i) r
   | star_cell k F G r bs => negb (mode_eqb m FirstOnly) && star_fits_step vis hid bz es F G &&
       (if mode_eqb m LastOnly then check_from previous vis hid bz es (val_source F) else check_cov previous (es ++ vis) hid bz (val_source F)) &&
       match bs with [] => true | _ => eqk k Eq && Nat.even (length bs) end && recorded_b es (val_total (fst (star_ends F G))) r
-  | over_value_first w r => mode_eqb m AnySignature && alone && value_fits_step vis hid bz es w r
-  | over_cell_first _ r => mode_eqb m AnySignature && alone && cell_fits es None r
+  | over_value_first w r => mode_eqb m AnySignature && value_over_last (from_declaration es) w && alone && value_fits_step vis hid bz es w r
+  | over_cell_first w r => mode_eqb m AnySignature && over_last (from_declaration es) w && alone && cell_fits es None r
   | star_cell_first F G r _ => mode_eqb m AnySignature && star_fits_step vis hid bz es F G &&
       check_cov previous (es ++ vis) hid bz (val_source F) && recorded_b es (val_total (fst (star_ends F G))) r end.
 
@@ -246,7 +247,7 @@ Definition slice_right_test (A : ty) (C q' q w : tm) : bool :=
   match A with
   | maps _ _ => eqtm w (wk 1 q)
   | _ => match w with
-      | coh _ _ (o :: _ :: w' :: _) => eqtm w (based (hom_of (followed A C q')) w' (wk 1 q) o)
+      | coh _ _ (o :: _ :: w' :: _) => over_last 1 w' && over_last 1 o && eqtm w (based (hom_of (followed A C q')) w' (wk 1 q) o)
       | _ => false end
   end.
 

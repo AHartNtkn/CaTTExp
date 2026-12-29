@@ -2,7 +2,7 @@
    the core. The raw grammar can witness the source with an unrecorded Fam.
    The checker can recover only an El or a structure from a total object. *)
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Presupposition SourceMap SourceSubstitution StructureSourceWeakening.
+From CaTTExp.Facts Require Import PlaceChecks Presupposition SourceMap SourceSubstitution StructureSourceWeakening.
 From CaTTExp.Kernel Require Import Rules.
 
 Local Definition ambient := [maps [var 1] (core (var 0)); star; star].
@@ -38,7 +38,7 @@ Proof.
            constructor; [|constructor].
            apply cov_fixed, fixed_over. exists A. reflexivity.
         -- intros _. split; [exact I|reflexivity].
-    + apply ok_over; [discriminate|discriminate].
+    + apply ok_over; [discriminate|discriminate|apply over_last_sound; reflexivity].
   - repeat constructor.
   - reflexivity.
 Qed.

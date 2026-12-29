@@ -5,17 +5,28 @@ Definition fam o s k := Fam o s (vs k 8).
 Definition fld (es : list entry) (A : ty) : list entry := record es (field A []) :: es.
 Definition valued es w := over_value w (shortest es (val_total w)) :: es.
 Definition point o s : list entry := valued (fld [el o s; carrier] (maps [v 17] (v 8))) (itself (v 18) (fam o s 10)).           (* z : S → X over the family *)
-(* the cell declared last, over its own transport *)
-Definition over_itself (es : list entry) : list entry :=
-  let '(T, _) := cell_over es (v 0) (v 0) in over_cell (fst_ T) (snd_ T) [] (hd None (map (shortest es) (inputs (view (pT T))))) :: es.
-Definition arrow1 o s := let g := gap_at s in over_itself (fld (point o s) (cell To g (maps [v 22] (v 13)) (v 4) (v 4))).                 (* r : z → z *)
-Definition eq_arrows o s := let g := gap_at s in over_itself (fld (arrow1 o s) (cell Eq g (cell To g (maps [v 25] (v 16)) (v 7) (v 7)) (v 2) (v 2))).   (* r ≡ r *)
-(* a cell z ≡ z over the identity of the family of z. The value is the projection of P = S ×_z E to E, with the cell of P, and it
-   gives [υ] : P → P. Its inverse data are refl(P) and |refl(P)| ≡ 1 ≡ [υ] *)
+(* A cell d : a → a declared last, over the identity of a. For a map a : S → X this is the projection of P = S ×_a E to E, with
+   the cell of P. For a cell a it is refl(a ▹ El), and the point of (con) for the cell that it lies over. The value is a term over
+   the entries before d *)
+Definition total_of (es : list entry) (A : ty) : sg := let H := view A in let F := target_fam es A in
+  pull_sg (fam_total F) (nth 0 (inputs H) (v 0)) (output H) (fam_map F) (src H 0).
+Definition identity_over (es : list entry) : tm * tm :=
+  let '(A, _, _) := declared es in let H := view A in match rev (faces H) with
+  | (_, a, _) :: _ :: _ => let n := pred (dim H) in let T := transport n (target_fam es A) (upto n H) a in
+      (reflT (pT T) (fst_ T), conb (path_from (pT T) (fst_ T)) (under1 (pS T)) (snd_ T))
+  | _ => let B := total_of es A in (gen B 1, gen B 3) end.
+Definition valued_by (w c : tm) (i : list tm) (es : list entry) : list entry :=
+  over_cell w c i (hd None (map (shortest es) (inputs (view (pT (cell_transport es)))))) :: es.
+Definition over_identity (es : list entry) : list entry := let '(w, c) := identity_over es in valued_by w c [] es.
+Definition arrow1 o s := let g := gap_at s in over_identity (fld (point o s) (cell To g (maps [v 22] (v 13)) (v 4) (v 4))).                 (* r : z → z *)
+Definition eq_arrows o s := let g := gap_at s in over_identity (fld (arrow1 o s) (cell Eq g (cell To g (maps [v 25] (v 16)) (v 7) (v 7)) (v 2) (v 2))).   (* r ≡ r *)
+(* y over the family z ; El, for the entry z before it *)
+Definition along_earlier o s := let es := fld (point o s) (maps [v 22] (v 13)) in valued es (pulled (v 23) (v 5) (v 14) (fam o s 6)).
+(* a cell z ≡ z over the identity of the family of z. The value gives [υ] : P → P. Its inverse data are refl(P) and
+   |refl(P)| ≡ 1 ≡ [υ] *)
 Definition eq_points_with (inverse : sg -> list tm) o s :=
-  let A := cell Eq (gap_at s) (maps [v 25] (v 16)) (v 7) (v 7) in let es := fld (arrow1 o s) A in let So := v 26 in let X := v 17 in let z := v 8 in
-  let F := target_fam es (wk_ty 1 A) in let B := pull_sg (fam_total F) So X (fam_map F) z in
-  over_cell (gen B 1) (gen B 3) (inverse B) (shortest es (gen B 0)) :: es.
+  let A := cell Eq (gap_at s) (maps [v 25] (v 16)) (v 7) (v 7) in let es := fld (arrow1 o s) A in
+  let '(w, c) := identity_over es in valued_by w c (inverse (total_of es (wk_ty 1 A))) es.
 Definition inverse_of_id (B : sg) : list tm := let P := gen B 0 in let υ := gens B in let T := maps [P] P in let t := lft B υ 0 in
   let to_id := con (eLift B υ) (eqT (wk_ty 4 T) (wk 4 t) (v 3)) (reflT T t) (one_mor Last (entries B) υ) in                     (* [υ] ≡ 1 *)
   let c := refl (view star) P in let refl_id := gencoh [star] (eqT (maps [v 0] (v 0)) (cong_T star (v 0) (v 0) (refl (view star) (v 0))) (id_ob (v 0))) [P] in
@@ -34,9 +45,9 @@ Definition value_maps (_ : unit) : list test := all_four (fun o s =>
   let Q := pull E So X p b in let m := into_pull E So X p b (P 0) (v 1) (P 2) (v 0) in
   [context_ok Γ; J (j_tm Γ m (maps [P 0] Q)); J (j_ty Γ (Inv1 (P 0) Q))]).
 Definition eq_eqs o s := let g := gap_at s in
-  over_itself (fld (eq_arrows o s) (cell Eq g (cell Eq g (cell To g (maps [v 28] (v 19)) (v 10) (v 10)) (v 5) (v 5)) (v 2) (v 2))).
+  over_identity (fld (eq_arrows o s) (cell Eq g (cell Eq g (cell To g (maps [v 28] (v 19)) (v 10) (v 10)) (v 5) (v 5)) (v 2) (v 2))).
 Definition wrap o s es := [signature_ok (Sg First es); context_ok (sg_ctx es ++ FC o s); T (FC o s) (gen (Sg First es) 0)].
-Definition entries_over_star (_ : unit) : list test := all_four (fun o s => context_ok (FC o s) :: wrap o s (point o s) ++ wrap o s (arrow1 o s)) ++
+Definition entries_over_star (_ : unit) : list test := all_four (fun o s => context_ok (FC o s) :: wrap o s (point o s) ++ wrap o s (arrow1 o s) ++ wrap o s (along_earlier o s)) ++
   both (fun o s => wrap o s (eq_arrows o s) ++ wrap o s (eq_points o s)).
 (* an unbased carrier Y beside X, with m : (Y, Y ▸ Y) and an operation with sources from both *)
 Definition two_carriers o s := fld (fld (carrier :: point o s) (maps [v 0; v 0] (v 0))) (maps [v 1; v 15; v 1] (v 1)).

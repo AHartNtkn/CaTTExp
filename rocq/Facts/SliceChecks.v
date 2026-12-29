@@ -173,12 +173,14 @@ Qed.
 
 Local Lemma based_test_sound H q w :
   (match w with
-  | coh _ _ (o :: _ :: w' :: _) => eqtm w (based H w' q o)
+  | coh _ _ (o :: _ :: w' :: _) => over_last 1 w' && over_last 1 o && eqtm w (based H w' q o)
   | _ => false end) = true ->
-  exists w' o, w = based H w' q o.
+  exists w' o, w = based H (wk 1 w') q (wk 1 o).
 Proof.
   destruct w as [|D B [|o [|t [|w' ws]]]| | | | | | | |]; try discriminate.
-  intros eq. apply eqtm_eq in eq. now exists w', o.
+  rewrite !andb_true_iff. intros [[earlier_cell earlier_start] same]. apply eqtm_eq in same.
+  apply over_last_sound in earlier_cell as [cell <-]. apply over_last_sound in earlier_start as [start <-].
+  now exists cell, start.
 Qed.
 
 Local Lemma slice_right_test_sound A C q' q w :

@@ -67,6 +67,8 @@ pub struct Elab {
     pending_head: Option<HeadId>,
     pub rejected_heads: Vec<(String, HeadId)>,
     pub imported: Vec<String>,
+    /// reading core.ktt
+    in_core: bool,
     pub file: String,
     /// The variable of a closed telescope is canonical in its prefix: two
     /// definitions with the same parameter telescope share their variables,
@@ -81,8 +83,6 @@ pub struct Elab {
     /// declarations of one context are one object (Q7.1), so the names a
     /// `match` uses belong to the declaration, not to the object
     mu_names: HashMap<String, Vec<String>>,
-    /// the operation names a `let F := fam S {…}` used, for famin(op; F) etc.
-    fam_names: HashMap<String, Vec<String>>,
     /// named heads in order of declaration (the library a hole searches)
     head_order: Vec<String>,
     /// --hole-sweep: (item, replaced head, verdict)
@@ -261,6 +261,7 @@ impl Elab {
             scopes: vec![],
             results: vec![],
             imported: vec![],
+            in_core: false,
             file: String::new(),
             canon: HashMap::new(),
             checks: vec![],
@@ -273,7 +274,6 @@ impl Elab {
             sizes: Default::default(),
             insert: false,
             mu_names: HashMap::new(),
-            fam_names: HashMap::new(),
             sweep: false,
             head_order: vec![],
             sweep_out: vec![],
@@ -1095,6 +1095,16 @@ impl Elab {
                 let (n, f) = self.family(&g[1][0])?;
                 return Ok(Val::Pull { s: self.ck.ends(t)?.0, t, n, f });
             }
+            if f == "U" {
+                if g.len() != 2 || g[0].len() != 1 || g[1].len() != 1 {
+                    return Err("U(Z; Δ) for an object Z and a signature Δ over Core(Z)".into());
+                }
+                let z = self.expr(&g[0][0])?;
+                let s = self.ck.core_of(z)?;
+                let b = self.brep_of(&g[1][0])?;
+                self.ck.struct_starts(b, s)?;
+                return Ok(Val::Struct { z, s, b });
+            }
         }
         let (n, f) = self.family(e)?;
         Ok(Val::Itself { n, f })
@@ -1593,11 +1603,6 @@ impl Elab {
             )),
             Expr::Match(_, _, line) => Err(format!("line {}: match needs the type of the map (B -> A): give it", line)),
             Expr::App(n, _, line) if n == "rw" => Err(format!("line {}: rw needs its goal: put it where the type is given (a check, a let with a type, an argument whose type the others fix)", line)),
-            Expr::Fam(b, cl, line) => self.fam(b, cl).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) }),
-            Expr::App(n, g, line) if matches!(n.as_str(), "famp" | "famin" | "famsq" | "famfib") => {
-                self.fam_access(n, g).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) })
-            }
-            Expr::App(..) if needs_want(e) && matches!(e, Expr::App(n, g, _) if self.app_wants(n, g)) => self.expr_want(e, None),
             Expr::App(n, g, line) if !matches!(n.as_str(), "El" | "carry" | "carryc" | "carryid" | "Tot" | "tmap" | "pull") && g.iter().any(|xs| self.with_parts(xs).is_some()) => {
                 let g = g.iter().map(|xs| self.with_parts(xs).unwrap_or_else(|| xs.clone())).collect();
                 self.expr(&Expr::App(n.clone(), g, *line))
@@ -1734,29 +1739,6 @@ impl Elab {
                     }
                 }
                 return Ok(self.ck.st.tm(Tm::MM(Mm::Comp, a)));
-            }
-            // DESC₀ over a discrete colimit: glue(S; E₁, p₁, …), gp(S; …),
-            // gin(j; S; …), gsq(j; S; …), gcmp(j; S; …) (the comparison)
-            "glue" | "gp" => {
-                one(g, 2)?;
-                let mut a = vec![self.expr(&g[0][0])?];
-                a.extend(self.exprs(&g[1])?);
-                let k = if n == "glue" { Mm::Glue } else { Mm::Gp };
-                return Ok(self.ck.st.tm(Tm::MM(k, a)));
-            }
-            "gin" | "gsq" | "gcmp" => {
-                one(g, 3)?;
-                let j: u32 = match &g[0][0] {
-                    Expr::Id(r, _) => r.trim_start_matches('p').parse().map_err(|_| "gin(pJ; S; …): J the piece, from 0".to_string())?,
-                    _ => return Err("gin(pJ; S; …): J the piece, from 0".into()),
-                };
-                let mut a = vec![self.expr(&g[1][0])?];
-                a.extend(self.exprs(&g[2])?);
-                return match n {
-                    "gin" => Ok(self.ck.st.tm(Tm::MM(Mm::Gin(j), a))),
-                    "gsq" => Ok(self.ck.st.tm(Tm::MM(Mm::Gsq(j), a))),
-                    _ => self.ck.desc_comparison(&a, j as usize),
-                };
             }
             // the residual case of sheet §6: rescell(l; σ) : [σ] ; υ ≡ σ, [σ] = cutc(l; σ)
             "rescell" => {
@@ -2004,6 +1986,19 @@ impl Elab {
             // from the pullback, and its cell over the base
             // carryid(r; F) is the second part of the value of 1 : r ≡ r, over
             // refl(carry(r; F))
+            // a cell of any shape between maps, after or before a map
+            "whiskl" | "whiskr" => {
+                one(g, 2)?;
+                let (x, y) = (self.expr(&g[0][0])?, self.expr(&g[1][0])?);
+                return if n == "whiskl" { self.ck.whisk1(y, x, true) } else { self.ck.whisk1(x, y, false) };
+            }
+            "based" => {
+                one(g, 2)?;
+                let (w, o) = (self.expr(&g[0][0])?, self.expr(&g[1][0])?);
+                let to = self.ck.infer(o)?;
+                let Ty::Eqv(_, _, q) = self.ck.st.tyd(to).clone() else { return Err("based(w; o) takes a cell o : f == q".into()) };
+                return self.ck.based(w, q, o);
+            }
             "carry" | "carryc" | "carryid" => {
                 one(g, 2)?;
                 let r = self.expr(&g[0][0])?;
@@ -2859,126 +2854,6 @@ impl Elab {
         }
     }
 
-    /// Q9.3 B on the slice DESC₀ has in the checker (discrete colimits):
-    /// `fam S { op => v | … }` is glue(S; E₀, p₀, …), one piece per
-    /// operation op : A → X of S, in S's order. The value v is the piece's
-    /// map p : E → A, or, when A is the terminal object, just the fibre E
-    /// (p is then the unique map E → ⊤). There are no higher compatibility
-    /// cells over a discrete index; families over diagrams with arrows wait
-    /// on DESC there.
-    fn fam(&mut self, b: &Expr, cl: &[(String, Expr)]) -> R<TmId> {
-        let bt = self.expr(b)?;
-        let bb = match self.ck.st.tmd(bt) {
-            Tm::Obj(x) if self.is_mu(*x) => *x,
-            Tm::Sg(SgK::Car(0), x, a) if a.is_empty() && self.is_first(*x) => *x,
-            _ => return Err(format!("fam is over a colimit Mu{{…}}; {} is not one", self.ck.pp(bt))),
-        };
-        let es = match self.ck.st.breps.get(bb).clone() {
-            Brep::Mu(es) | Brep::Sig(false, es, ..) => es,
-            _ => unreachable!(),
-        };
-        let names = self.op_names(b, bb);
-        for (n, _) in cl {
-            if !names.contains(n) || es[names.iter().position(|m| m == n).unwrap()].ty == self.ck.st.star {
-                return Err(format!("{} is not an operation of {}", n, self.ck.pp(bt)));
-            }
-            if cl.iter().filter(|(m, _)| m == n).count() > 1 {
-                return Err(format!("two clauses for {}", n));
-            }
-        }
-        let mut args = vec![bt];
-        for (j, e) in es.iter().enumerate() {
-            if e.ty == self.ck.st.star {
-                continue;
-            }
-            let nm = names.get(j).cloned().unwrap_or_default();
-            let ex = cl.iter().find(|(m, _)| *m == nm).map(|(_, x)| x).ok_or(format!("no clause for {}", nm))?;
-            // the piece A of op : A -> X
-            let a = match self.ck.st.tyv(e.ty) {
-                Ty::Arr(_, s, _) => s,
-                _ => return Err(format!("{} is not a map into the sort; fam covers point and map operations", nm)),
-            };
-            if self.ck.st.has_dangling_bvar(a) {
-                return Err(format!("{} is recursive (its source mentions the sort): fam covers discrete colimits, the slice DESC₀ has in the checker", nm));
-            }
-            let v = self.expr(ex)?;
-            let vt = self.ck.infer(v)?;
-            if vt == self.ck.st.star {
-                let is_top = match self.ck.st.tmd(a).clone() {
-                    Tm::Obj(t) => matches!(self.ck.st.breps.get(t), Brep::Lim(c, _) if self.ck.st.ctxs.get(*c).is_empty()),
-                    _ => false,
-                };
-                let top_cone = self.ck.is_top_cone(a);
-                if !is_top && top_cone.is_none() {
-                    return Err(format!("the clause for {} is an object, but its piece {} is not ⊤: give the map E -> {}", nm, self.ck.pp(a), self.ck.pp(a)));
-                }
-                let bang = if let Some(tb) = top_cone {
-                    self.ck.st.tm(Tm::Sg(SgK::Lift(0), tb, vec![v]))
-                } else {
-                    let tb = match self.ck.st.tmd(a) { Tm::Obj(t) => *t, _ => unreachable!() };
-                    self.ck.st.tm(Tm::Lam(tb, v, vec![]))
-                };
-                args.push(v);
-                args.push(bang);
-            } else {
-                let src = match self.ck.st.tyv(vt) {
-                    Ty::Arr(base, s, _) if base == self.ck.st.star => s,
-                    _ => return Err(format!("the clause for {} must be an object or a map E -> {}", nm, self.ck.pp(a))),
-                };
-                args.push(src);
-                args.push(v);
-            }
-        }
-        self.ck.cnt.lifts += 1;
-        Ok(self.ck.st.tm(Tm::MM(Mm::Glue, args)))
-    }
-
-    /// famp(E), famin(op; E), famsq(op; E), famfib(op; E) for E a family
-    /// made by `fam`: DESC₀'s gp, gin, gsq and the comparison gcmp, at the
-    /// piece named by the operation.
-    fn fam_access(&mut self, n: &str, g: &[Vec<Expr>]) -> R<TmId> {
-        let (op, fe) = match (n, g.len()) {
-            ("famp", 1) => (None, &g[0][0]),
-            (_, 2) if n != "famp" => (Some(&g[0][0]), &g[1][0]),
-            _ => return Err(format!("{} takes {}", n, if n == "famp" { "(E)" } else { "(op; E)" })),
-        };
-        let e = self.expr(fe)?;
-        let a = match self.ck.st.tmd(e).clone() {
-            Tm::MM(Mm::Glue, a) => a,
-            _ => return Err(format!("{} takes a family made by fam (a glue object); {} is not one", n, self.ck.pp(e))),
-        };
-        let Some(op) = op else { return Ok(self.ck.st.tm(Tm::MM(Mm::Gp, a))) };
-        let bb = match self.ck.st.tmd(a[0]) {
-            Tm::Obj(x) | Tm::Sg(SgK::Car(0), x, _) => *x,
-            _ => unreachable!(),
-        };
-        let es = match self.ck.st.breps.get(bb).clone() {
-            Brep::Mu(es) | Brep::Sig(false, es, ..) => es,
-            _ => return Err("not a colimit".into()),
-        };
-        let opn = match op {
-            Expr::Id(s, _) => s.clone(),
-            _ => return Err(format!("{}(op; E): op names an operation", n)),
-        };
-        // operation names: those of the family's declaration, if it was
-        // made from a named colimit, else the object's
-        let names = match fe {
-            Expr::Id(fname, _) => self.fam_names.get(fname).cloned(),
-            _ => None,
-        }
-        .unwrap_or_else(|| self.ck.st.brep_names.get(&bb).cloned().unwrap_or_default());
-        let k = names.iter().position(|m| *m == opn).ok_or(format!("{} is not an operation of the family's colimit", opn))?;
-        if es[k].ty == self.ck.st.star {
-            return Err(format!("{} is the sort, not a piece", opn));
-        }
-        let j = es[..k].iter().filter(|x| x.ty != self.ck.st.star).count() as u32;
-        match n {
-            "famin" => Ok(self.ck.st.tm(Tm::MM(Mm::Gin(j), a))),
-            "famsq" => Ok(self.ck.st.tm(Tm::MM(Mm::Gsq(j), a))),
-            _ => self.ck.desc_comparison(&a, j as usize),
-        }
-    }
-
     /// Q7.2: `match B { op => value | … }` at type B -> A is rec(B; A, values…),
     /// the values in the order of B's operations.
     fn match_lift(&mut self, b: &Expr, cl: &[(String, Expr)], want: TyId) -> R<TmId> {
@@ -3590,7 +3465,54 @@ impl Elab {
 
     pub fn run_file(&mut self, path: &std::path::Path) -> R<()> {
         let src = std::fs::read_to_string(path).map_err(|e| format!("{}: {}", path.display(), e))?;
-        let toks = lex(&src)?;
+        self.run_source(&src, path)
+    }
+
+    /// `import "core"`: the file src/core.ktt, which the checker carries
+    fn import_core(&mut self, dir: &std::path::Path) -> R<()> {
+        if !self.ck.core.is_empty() {
+            return Ok(());
+        }
+        // Both files are part of the checker, and nothing that the user has
+        // written is in scope: a symbol says what these two files say
+        let n = self.results.len();
+        let file = self.file.clone();
+        let mine = std::mem::take(&mut self.defs);
+        let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
+        let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
+        let prelude: Vec<String> = self.defs.keys().cloned().collect();
+        if r.is_ok() {
+            self.in_core = true;
+            r = self.run_source(include_str!("core.ktt"), &dir.join("core"));
+            self.in_core = false;
+        }
+        (self.sections, self.opaques, self.file) = (sections, opaques, file);
+        r?;
+        if let Some(e) = self.results[n..].iter().find(|r| !r.ok) {
+            return Err(format!("core.ktt:{}: {}", e.line, e.msg));
+        }
+        for n in ["Core", "proj1", "proj2", "Tensor"] {
+            match self.defs.get(n) {
+                Some(Def::Let { params, body, .. }) => self.ck.core.insert(n, (params.clone(), *body)),
+                _ => return Err(format!("core.ktt has no {}", n)),
+            };
+        }
+        // names that a user's file may want for itself
+        for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed"] {
+            self.defs.remove(n);
+        }
+        // the names of core.ktt are new, and for the others the user's
+        // definitions stay
+        for (n, d) in mine {
+            if prelude.contains(&n) || !self.defs.contains_key(&n) {
+                self.defs.insert(n, d);
+            }
+        }
+        Ok(())
+    }
+
+    fn run_source(&mut self, src: &str, path: &std::path::Path) -> R<()> {
+        let toks = lex(src)?;
         let items = Parser::new(toks).items()?;
         let dir = path.parent().map(|p| p.to_path_buf()).unwrap_or_default();
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
@@ -3604,6 +3526,10 @@ impl Elab {
         self.ck.rw_explicit = !(self.rw_auto_inverse || src.lines().any(|l| l.trim() == "-- kcheck: rw-auto-inverse"));
         let cum_names: Vec<String> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-cum ").map(|x| x.trim().to_string())).collect();
         for it in items {
+            if matches!(&it, Item::Import(f) if f == "core") {
+                self.import_core(&dir)?;
+                continue;
+            }
             if let Item::Import(f) = &it {
                 let p = dir.join(f);
                 let key = p.canonicalize().map(|x| x.display().to_string()).unwrap_or(f.clone());
@@ -3723,6 +3649,7 @@ impl Elab {
             Item::Coh { name, line, expect_fail, .. } => (format!("{}coh {}", if *expect_fail { "fail " } else { "" }, name), *line, *expect_fail),
             Item::Con { name, line, expect_fail, .. } => (format!("{}con {}", if *expect_fail { "fail " } else { "" }, name), *line, *expect_fail),
             Item::Let { name, line, .. } => (format!("let {}", name), *line, false),
+            Item::Symbol { name, line, .. } => (format!("symbol {}", name), *line, false),
             Item::Check { label, line, expect_fail, .. } => (
                 format!("{} {}", if *expect_fail { "fail" } else { "check" }, label.clone().unwrap_or_default()),
                 *line,
@@ -4158,6 +4085,7 @@ impl Elab {
     fn item_inner(&mut self, it: &Item) -> R<(Option<TmId>, Option<TyId>)> {
         match it {
             Item::Con { name, ctx, ty, body, .. } => self.con(name, ctx, ty, body),
+            Item::Symbol { name, ctx, ty, .. } => self.symbol(name, ctx, ty),
             Item::Coh { name, ctx, ty, disp, .. } => {
                 // review D-1: grpd_k is data (entries of a check's or a let's
                 // context), and a coherence's context is a pasting context,
@@ -4308,14 +4236,6 @@ impl Elab {
                 if let Expr::Mu(c) = body {
                     self.mu_names.insert(name.clone(), c.iter().flat_map(|x| x.names.clone()).collect());
                 }
-                if let Expr::Fam(fb, _, _) = body {
-                    if let Ok(bt) = self.expr(fb) {
-                        if let Tm::Obj(bb) = self.ck.st.tmd(bt).clone() {
-                            let ns = self.op_names(fb, bb);
-                            self.fam_names.insert(name.clone(), ns);
-                        }
-                    }
-                }
                 self.defs.insert(name.clone(), Def::Let { params: vs, explicit: imp.iter().map(|x| !x).collect(), body: t });
                 Ok((Some(t), Some(tt)))
             }
@@ -4393,6 +4313,65 @@ impl Elab {
         res
     }
 
+    /// a primitive head over the context xs with the type ty, and its name
+    fn register_prim(&mut self, nm: &str, xs: &[VarId], ex: Vec<bool>, ty: TyId) -> R<TmId> {
+        let l = xs.iter().enumerate().map(|(i, x)| (*x, self.ck.st.lvl(i as u32))).collect::<HashMap<VarId, TmId>>();
+        let mut es = vec![];
+        for x in xs {
+            let v = self.ck.st.vars[*x as usize].clone();
+            let mut memo = HashMap::new();
+            let t = self.ck.st.subst_ty(v.ty, &l, &mut memo);
+            es.push(Entry { ty: t, marks: v.marks });
+        }
+        let c = self.ck.st.ctxs.intern(es);
+        let ns: Vec<String> = xs.iter().map(|x| self.ck.st.vars[*x as usize].name.clone()).collect();
+        self.ck.st.ctx_names.entry(c).or_insert(ns);
+        let mut memo = HashMap::new();
+        let tyl = self.ck.st.subst_ty(ty, &l, &mut memo);
+        let o = self.ck.st.opqs.len() as OpqId;
+        let dummy = self.ck.st.lvl(0);
+        self.ck.st.opqs.push(OpqDef { name: nm.to_string(), ctx: c, ty: tyl, body: dummy, inv: false, ps: false, obj: None, explicit: ex.clone(), prim: true });
+        let args: Vec<TmId> = xs.iter().map(|x| self.ck.st.var(*x)).collect();
+        let stub = self.ck.st.tm(Tm::Opq(o, args));
+        let st_ty = self.ck.infer(stub)?;
+        if st_ty != ty {
+            return Err("internal: (opq) at the parameters is not the type".into());
+        }
+        self.defs.insert(nm.to_string(), Def::Let { params: xs.to_vec(), explicit: ex, body: stub });
+        Ok(stub)
+    }
+
+    fn locally_maximal(&mut self, xs: &[VarId]) -> Vec<bool> {
+        let mut used = vec![false; xs.len()];
+        for x in xs {
+            let t = self.ck.st.vars[*x as usize].ty;
+            let mut ws = vec![];
+            self.ck.st.vars_in_ty(t, &mut ws);
+            for w in ws {
+                if let Some(p) = xs.iter().position(|z| *z == w) {
+                    used[p] = true;
+                }
+            }
+        }
+        used.iter().map(|u| !u).collect()
+    }
+
+    /// An operation symbol of the kernel (sheet §10), in core.ktt only
+    fn symbol(&mut self, name: &str, ctx: &[Binder], ty: &Type) -> R<(Option<TmId>, Option<TyId>)> {
+        if !self.in_core {
+            return Err("a symbol is declared by the checker (src/core.ktt), not by a user".into());
+        }
+        let (vs, _) = self.open_ctx(ctx)?;
+        let a = self.ty(ty);
+        self.scopes.pop();
+        let a = a?;
+        self.ck.check_ty(a)?;
+        let t = self.register_prim(name, &vs, vec![true; vs.len()], a)?;
+        let Tm::Opq(o, _) = self.ck.st.tmd(t).clone() else { unreachable!() };
+        self.ck.symbols.push(o);
+        Ok((Some(t), Some(a)))
+    }
+
     fn con_in(&mut self, name: &str, vs: &[VarId], ty: &Type, body: &Expr) -> R<(Option<TmId>, Option<TyId>)> {
         let n = vs.len();
         if n < 2 {
@@ -4444,52 +4423,8 @@ impl Elab {
         if ptt != ad {
             return Err(format!("(con): p must have type C[u, refl u] = {}, but it has type {}", self.ck.pp_ty(ad), self.ck.pp_ty(ptt)));
         }
-        let lv = |st: &mut crate::syntax::Store, xs: &[VarId]| -> HashMap<VarId, TmId> {
-            xs.iter().enumerate().map(|(i, x)| (*x, st.lvl(i as u32))).collect()
-        };
-        let reg = |me: &mut Self, nm: &str, xs: &[VarId], ex: Vec<bool>, ty: TyId| -> R<TmId> {
-            let l = lv(&mut me.ck.st, xs);
-            let mut es = vec![];
-            for x in xs {
-                let v = me.ck.st.vars[*x as usize].clone();
-                let mut memo = HashMap::new();
-                let t = me.ck.st.subst_ty(v.ty, &l, &mut memo);
-                es.push(Entry { ty: t, marks: v.marks });
-            }
-            let c = me.ck.st.ctxs.intern(es);
-            let ns: Vec<String> = xs.iter().map(|x| me.ck.st.vars[*x as usize].name.clone()).collect();
-            me.ck.st.ctx_names.entry(c).or_insert(ns);
-            let mut memo = HashMap::new();
-            let tyl = me.ck.st.subst_ty(ty, &l, &mut memo);
-            let o = me.ck.st.opqs.len() as OpqId;
-            let dummy = me.ck.st.lvl(0);
-            me.ck.st.opqs.push(OpqDef { name: nm.to_string(), ctx: c, ty: tyl, body: dummy, inv: false, ps: false, obj: None, explicit: ex.clone(), prim: true });
-            let args: Vec<TmId> = xs.iter().map(|x| me.ck.st.var(*x)).collect();
-            let stub = me.ck.st.tm(Tm::Opq(o, args));
-            let st_ty = me.ck.infer(stub)?;
-            if st_ty != ty {
-                return Err("internal: (opq) at the parameters is not the type".into());
-            }
-            me.defs.insert(nm.to_string(), Def::Let { params: xs.to_vec(), explicit: ex, body: stub });
-            Ok(stub)
-        };
-        // as for coh: the locally maximal entries are the explicit arguments
-        let locmax = |me: &mut Self, xs: &[VarId]| -> Vec<bool> {
-            let mut used = vec![false; xs.len()];
-            for x in xs {
-                let t = me.ck.st.vars[*x as usize].ty;
-                let mut ws = vec![];
-                me.ck.st.vars_in_ty(t, &mut ws);
-                for w in ws {
-                    if let Some(p) = xs.iter().position(|z| *z == w) {
-                        used[p] = true;
-                    }
-                }
-            }
-            used.iter().map(|u| !u).collect()
-        };
-        let ex = locmax(self, vs);
-        let g = reg(self, name, vs, ex, a)?;
+        let ex = self.locally_maximal(vs);
+        let g = self.register_prim(name, vs, ex, a)?;
         // (con-β) over Γ: J[Γ, u, refl u] ≡ p
         let o = match self.ck.st.tmd(g).clone() { Tm::Opq(o, _) => o, _ => unreachable!() };
         let mut args: Vec<TmId> = gam.iter().map(|x| self.ck.st.var(*x)).collect();
@@ -4502,8 +4437,8 @@ impl Elab {
         }
         let bt = self.ck.st.ty(Ty::Eqv(ad, gd, pt));
         self.ck.check_ty(bt)?;
-        let ex0 = locmax(self, gam);
-        reg(self, &format!("{}_beta", name), gam, ex0, bt)?;
+        let ex0 = self.locally_maximal(gam);
+        self.register_prim(&format!("{}_beta", name), gam, ex0, bt)?;
         Ok((Some(g), Some(a)))
     }
 

@@ -1,0 +1,6 @@
+-- The user's own definitions are not in scope in core.ktt, and they stay
+-- after it.
+coh comp (X Y : *) (f : X -> Y) (Z : *) (g : Y -> Z) (W : *) (h : Z -> W) : X -> W
+import "core"
+check "comp is still the one above" (X Y : *) (f : X -> Y) : X -> Top := comp(f, id(Y), bang(Y))
+fail "and not the checker's" (X Y : *) (f : X -> Y) : X -> Top := comp(f, bang(Y))

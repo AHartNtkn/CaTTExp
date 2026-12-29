@@ -1,0 +1,65 @@
+-- Vignette 101 (S156). Descent as (lift) into a carrier over ⋆ (sheet §7).
+-- PO is the lax pushout of f : C -> A and g : C -> B. Given families EA over A,
+-- EB over B and a map h : f*EA -> g*EB over C, the same signature over ⋆ has a
+-- first structure GL with a family El. (lift) of PO at GL is the map
+-- PO -> GL, and El pulled back along it is a family over PO. Its restriction
+-- to A is EA and its restriction to B is EB (wa and wb), and its transport
+-- along the arrow of PO is h, moved along these.
+import "prelude.ktt"
+coh back (A B : *) (c : A == B) : B -> A
+coh wl (A B : *) (f : A -> B) (C : *) (u v : B -> C) (c : u == v) : comp(f, u) == comp(f, v)
+coh wr (A B : *) (u v : A -> B) (c : u == v) (C : *) (f : B -> C) : comp(u, f) == comp(v, f)
+coh asL (A B : *) (k : A -> B) (C : *) (h : B -> C) (D : *) (m : C -> D) : comp(comp(k, h), m) == comp(k, comp(h, m))
+coh asR (A B : *) (k : A -> B) (C : *) (h : B -> C) (D : *) (m : C -> D) : comp(k, comp(h, m)) == comp(comp(k, h), m)
+coh tra (A B : *) (f g : A -> B) (c : f == g) (h : A -> B) (d : g == h) : f == h
+coh turn (A P T : *) (i : A == P) (f : A -> P) (j : abs(i) == f) (q : P -> T) (pA : A -> T) (b : comp(f, q) == pA) : comp(back(i), pA) == q
+-- (k ; m) ; p == t ; z, from k ; q == t and m ; p == q ; z
+let past {P Q R X Y : *} {k : P -> Q} {q : Q -> Y} {t : P -> Y} (a : comp(k, q) == t) {m : Q -> R} {p : R -> X} {z : Y -> X} (b : comp(m, p) == comp(q, z)) : comp(comp(k, m), p) == comp(t, z)
+  := tra(tra(asL(k, m, p), wl(k, b)), tra(asR(k, q, z), wr(a, z)))
+
+let PO (A B C : *) (f : C -> A) (g : C -> B) := First{ (X : *) (a : A -> X) (b : B -> X) (r : comp(f, a) -> comp(g, b)) }
+
+-- the map (f ; a)*F -> f*EA of families over C, from the value of a
+let bc (C A X : *) (F : Fib(X)) (f : C -> A) (a : A -> X) : Pb(F.p, comp(f, a)) -> Pb(F.p, a)
+  := liftS(Pb(F.p, a); Pb(F.p, comp(f, a)), ups(Pb(F.p, comp(f, a)); e), comp(ups(Pb(F.p, comp(f, a)); s), f), tra(ups(Pb(F.p, comp(f, a)); i), asR(ups(Pb(F.p, comp(f, a)); s), f, a)); W)
+let bcs (C A X : *) (F : Fib(X)) (f : C -> A) (a : A -> X) : comp(bc(C, A, X, F, f, a), ups(Pb(F.p, a); s)) == comp(ups(Pb(F.p, comp(f, a)); s), f)
+  := betaSE(Pb(F.p, a); Pb(F.p, comp(f, a)), ups(Pb(F.p, comp(f, a)); e), comp(ups(Pb(F.p, comp(f, a)); s), f), tra(ups(Pb(F.p, comp(f, a)); i), asR(ups(Pb(F.p, comp(f, a)); s), f, a)); s)
+let sq (C A X : *) (EA : Fib(A)) (F : Fib(X)) (f : C -> A) (a : A -> X) (wa : a over EA in F) : comp(comp(bc(C, A, X, F, f, a), back(wa.i)), EA.p) == comp(ups(Pb(F.p, comp(f, a)); s), f)
+  := tra(tra(asL(bc(C, A, X, F, f, a), back(wa.i), EA.p), wl(bc(C, A, X, F, f, a), turn(wa.j, betaSE(Pb(F.p, a); EA.E, wa.m, EA.p, wa.c; s)))), bcs(C, A, X, F, f, a))
+let ch (C A X : *) (EA : Fib(A)) (F : Fib(X)) (f : C -> A) (a : A -> X) (wa : a over EA in F) : Pb(F.p, comp(f, a)) -> Pb(EA.p, f)
+  := liftS(Pb(EA.p, f); Pb(F.p, comp(f, a)), comp(bc(C, A, X, F, f, a), back(wa.i)), ups(Pb(F.p, comp(f, a)); s), sq(C, A, X, EA, F, f, a, wa); W)
+let chs (C A X : *) (EA : Fib(A)) (F : Fib(X)) (f : C -> A) (a : A -> X) (wa : a over EA in F) : comp(ch(C, A, X, EA, F, f, a, wa), ups(Pb(EA.p, f); s)) == ups(Pb(F.p, comp(f, a)); s)
+  := betaSE(Pb(EA.p, f); Pb(F.p, comp(f, a)), comp(bc(C, A, X, F, f, a), back(wa.i)), ups(Pb(F.p, comp(f, a)); s), sq(C, A, X, EA, F, f, a, wa); s)
+
+let GL (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s))
+  := First{ (X : *) (F : Fib(X)) (a : A -> X) (wa : a over EA) (b : B -> X) (wb : b over EB) (r : comp(f, a) -> comp(g, b))
+  (o : r over (comp(comp(ch(C, A, X, EA, F, f, a, wa), h), comp(ups(Pb(EB.p, g); e), wb.m)),
+     past(tra(tra(asL(ch(C, A, X, EA, F, f, a, wa), h, ups(Pb(EB.p, g); s)), wl(ch(C, A, X, EA, F, f, a, wa), hc)), chs(C, A, X, EA, F, f, a, wa)),
+          tra(past(ups(Pb(EB.p, g); i), wb.c), asL(ups(Pb(EB.p, g); s), g, b))))) }
+
+let to (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : PO(A, B, C, f, g) -> GL(A, B, C, f, g, EA, EB, h, hc)
+  := liftS(PO(A, B, C, f, g); GL(A, B, C, f, g, EA, EB, h, hc), ups(GL(A, B, C, f, g, EA, EB, h, hc); a), ups(GL(A, B, C, f, g, EA, EB, h, hc); b), ups(GL(A, B, C, f, g, EA, EB, h, hc); r); X)
+check "the glued base" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : * := car(GL(A, B, C, f, g, EA, EB, h, hc); X)
+check "the map PO -> GL" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : PO(A, B, C, f, g) -> GL(A, B, C, f, g, EA, EB, h, hc) := to(A, B, C, f, g, EA, EB, h, hc)
+check "the glued family over PO" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : * := Pb(ups(GL(A, B, C, f, g, EA, EB, h, hc); F.p), to(A, B, C, f, g, EA, EB, h, hc))
+check "PO -> GL at A" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : _ := liftS(PO(A, B, C, f, g); GL(A, B, C, f, g, EA, EB, h, hc), ups(GL(A, B, C, f, g, EA, EB, h, hc); a), ups(GL(A, B, C, f, g, EA, EB, h, hc); b), ups(GL(A, B, C, f, g, EA, EB, h, hc); r); a)
+check "PO -> GL at B" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : _ := liftS(PO(A, B, C, f, g); GL(A, B, C, f, g, EA, EB, h, hc), ups(GL(A, B, C, f, g, EA, EB, h, hc); a), ups(GL(A, B, C, f, g, EA, EB, h, hc); b), ups(GL(A, B, C, f, g, EA, EB, h, hc); r); b)
+check "PO -> GL at the arrow" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : _ := liftS(PO(A, B, C, f, g); GL(A, B, C, f, g, EA, EB, h, hc), ups(GL(A, B, C, f, g, EA, EB, h, hc); a), ups(GL(A, B, C, f, g, EA, EB, h, hc); b), ups(GL(A, B, C, f, g, EA, EB, h, hc); r); r)
+check "the restriction to A is EA" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : EA.E == Pb(ups(GL(A, B, C, f, g, EA, EB, h, hc); F.p), ups(GL(A, B, C, f, g, EA, EB, h, hc); a)) := ups(GL(A, B, C, f, g, EA, EB, h, hc); wa.i)
+check "the restriction to B is EB" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : EB.E == Pb(ups(GL(A, B, C, f, g, EA, EB, h, hc); F.p), ups(GL(A, B, C, f, g, EA, EB, h, hc); b)) := ups(GL(A, B, C, f, g, EA, EB, h, hc); wb.i)
+check "the transport along the arrow is h" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : _ := ups(GL(A, B, C, f, g, EA, EB, h, hc); o.m)
+check "and lies over C" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s)) : _ := ups(GL(A, B, C, f, g, EA, EB, h, hc); o.c)
+
+-- A family over a coproduct from one over each summand. The summands need not
+-- be groupoids. (An arrow of the coproduct is an arrow of one summand.)
+let SUM (A B : *) := First{ (X : *) (l : A -> X) (r : B -> X) }
+let SF (A B : *) (EA : Fib(A)) (EB : Fib(B)) := First{ (X : *) (F : Fib(X)) (l : A -> X) (wl : l over EA) (r : B -> X) (wr : r over EB) }
+check "the map from the coproduct" (A B : *) (EA : Fib(A)) (EB : Fib(B)) : SUM(A, B) -> SF(A, B, EA, EB) := liftS(SUM(A, B); SF(A, B, EA, EB), ups(SF(A, B, EA, EB); l), ups(SF(A, B, EA, EB); r); X)
+check "over A it is EA" (A B : *) (EA : Fib(A)) (EB : Fib(B)) : EA.E == Pb(ups(SF(A, B, EA, EB); F.p), ups(SF(A, B, EA, EB); l)) := ups(SF(A, B, EA, EB); wl.i)
+check "over B it is EB" (A B : *) (EA : Fib(A)) (EB : Fib(B)) : EB.E == Pb(ups(SF(A, B, EA, EB); F.p), ups(SF(A, B, EA, EB); r)) := ups(SF(A, B, EA, EB); wr.i)
+
+-- refused: no value for r, a value over another source, and a map in the place
+-- of a family
+fail "a summand without its family" (A B : *) (EA : Fib(A)) : * := car(First{ (X : *) (F : Fib(X)) (l : A -> X) (wl : l over EA) (r : B -> X) }; X)
+fail "the family of the other summand" (A B : *) (EA : Fib(A)) (EB : Fib(B)) : * := car(First{ (X : *) (F : Fib(X)) (l : A -> X) (wl : l over EB) }; X)
+fail "a map that is no family" (A E : *) (p : E -> A) : * := car(First{ (X : *) (F : Fib(X)) (l : A -> X) (wl : l over p) }; X)

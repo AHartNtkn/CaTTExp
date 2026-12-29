@@ -1,0 +1,54 @@
+-- The sheet's operation symbols (prod) and its Core(Y) (spec/kernel-summary.md
+-- §§6, 8), as terms. This file is part of the checker: `import "core"` reads
+-- it after the checker's own copy of vignettes/prelude.ktt, with nothing else
+-- in scope, and `symbol` is allowed nowhere else. A symbol is a constant of the
+-- kernel, given by its context and its type (rule (op), §10). The rest are
+-- definitions, written like those of rocq/Kernel/Core.v and Operations.v. The
+-- rule for terms of ⋆ over Core(Z) compares with `Core` here.
+
+let I := Interval()
+let Top := Last{ (W : *) }
+let bang (X : *) : X -> Top := liftS(Last{ (W : *) }; X; W)
+let to_bang (X : *) (f : X -> Top) : bang(X) == f
+  := Unit{ Last{ (W : *) } | X | [k => bang(X) == k] | f | refl(bang(X)) }
+coh join_at (X Y : *) (t f g : X -> Y) (c : t == f) (d : t == g) : f == g
+let top_eq (X : *) (f g : X -> Top) : f == g := join_at(to_bang(X, f), to_bang(X, g))
+coh back (X Y : *) (c : X == Y) : Y -> X
+
+-- (prod) without factors: the free object on a point is ⊤
+let Point := First{ (X : *) (x : ( |> X)) }
+symbol prod0 : Point == Top
+symbol prod0_over : abs(prod0) == bang(Point)
+
+-- the projections discard an input, B → ⊤ → Point → A\A
+let proj1 (A B : *) : (A, B |> A)
+  := mcomp(evl(A, A); id(A), comp(comp(bang(B), back(prod0)), liftS(First{ (X : *) (x : ( |> X)) }; lres(A, A), cutc(l; id(A)); X)))
+let proj2 (A B : *) : (A, B |> B)
+  := mcomp(evr(B, B); comp(comp(bang(A), back(prod0)), liftS(First{ (X : *) (x : ( |> X)) }; rres(B, B), cutc(r; id(B)); X)), id(B))
+-- A × B is A ↓ B over ⊤, so A or B may be a carrier
+let Times (A B : *) := Last{ (W : *) (a : W -> A) (b : W -> B) (r : comp(a, bang(A)) -> comp(b, bang(B))) }
+let pairing (A B W : *) (a : W -> A) (b : W -> B) : W -> Times(A, B)
+  := liftS(Times(A, B); W, a, b, abs(top_eq(W, comp(a, bang(A)), comp(b, bang(B)))); W)
+let Tensor (A B : *) := First{ (X : *) (m : (A, B |> X)) }
+let can (A B : *) : Tensor(A, B) -> Times(A, B)
+  := pairing(A, B, Tensor(A, B), liftS(Tensor(A, B); A, proj1(A, B); X), liftS(Tensor(A, B); B, proj2(A, B); X))
+
+-- (prod) with two factors: the tensor with its mixed cells inverted. mixed(m)
+-- is the square of m at the universal arrows of A and of B
+let at_arrows (A B X : *) (m : (A, B |> X)) := mcomp(m; evr(I, A), evl(I, B))
+let mixed (A B X : *) (m : (A, B |> X))
+  := dcyl(mcomp(at_arrows(A, B, X, m); id(rres(A, I)), ups(I; i), id(I), id(lres(I, B))))
+let src_mixed (A B X : *) (m : (A, B |> X))
+  := vcomp(dcyl(mcomp(at_arrows(A, B, X, m); id(rres(A, I)), ups(I; x0), id(I), id(lres(I, B)))),
+           mcomp(mcomp(at_arrows(A, B, X, m); id(rres(A, I)), ups(I; i), id(I), id(lres(I, B))); id(rres(A, I)), ups(I; x1), id(lres(I, B))))
+let tgt_mixed (A B X : *) (m : (A, B |> X))
+  := vcomp(mcomp(mcomp(at_arrows(A, B, X, m); id(rres(A, I)), ups(I; i), id(I), id(lres(I, B))); id(rres(A, I)), ups(I; x0), id(lres(I, B))),
+           dcyl(mcomp(at_arrows(A, B, X, m); id(rres(A, I)), ups(I; x1), id(I), id(lres(I, B)))))
+let Mix (A B : *) := First{ (X : *) (m : (A, B |> X)) (c : src_mixed(A, B, X, m) == tgt_mixed(A, B, X, m)) (d : abs(c) == mixed(A, B, X, m)) }
+symbol prod2 (A B : *) : Mix(A, B) == Times(A, B)
+symbol prod2_over (A B : *) : mcomp(abs(prod2(A, B)); ups(Mix(A, B); m)) == mcomp(can(A, B); ups(Tensor(A, B); m))
+
+-- the core: the last X over Y whose squares X ⊗ I are invertible
+let Core (Y : *) := Last{ (X : *) (i : X -> Y) (k : Times(X, I) -> Tensor(X, I)) (k' : Times(X, I) -> Tensor(X, I))
+  (l : comp(k, can(X, I)) == id(Times(X, I))) (l' : mcomp(comp(can(X, I), k'); ups(Tensor(X, I); m)) == ups(Tensor(X, I); m)) }
+let incl (Y : *) : Core(Y) -> Y := ups(Core(Y); i)

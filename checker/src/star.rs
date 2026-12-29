@@ -14,7 +14,7 @@ use crate::syntax::*;
 #[derive(Default)]
 pub(crate) struct Gen {
     vs: Vec<VarId>,
-    args: Vec<TmId>,
+    pub args: Vec<TmId>,
 }
 
 /// A cell between families, or a value over a cell of X: a cell t of type
@@ -143,7 +143,7 @@ impl Checker {
     }
 
     /// the coherence of the shape `key` at the arguments, if it is built
-    fn known(&mut self, key: &str, args: &[TmId]) -> R<Option<TmId>> {
+    pub(crate) fn known(&mut self, key: &str, args: &[TmId]) -> R<Option<TmId>> {
         let Some((h, order)) = self.star_heads.get(key).cloned() else { return Ok(None) };
         let a = order.iter().map(|&i| args[i]).collect();
         let t = self.st.tm(Tm::Coh(h, a));
@@ -183,7 +183,7 @@ impl Checker {
 
     /// The shape of a type of cells between maps with one source: "m" for
     /// the maps, then a letter for each level
-    fn shape(&self, t: TyId) -> R<String> {
+    pub(crate) fn shape(&self, t: TyId) -> R<String> {
         Ok(match self.st.tyd(t).clone() {
             Ty::Star => "o".into(),
             Ty::Arr(b, _, _) if b == self.st.star => "m".into(),
@@ -197,7 +197,7 @@ impl Checker {
     /// The generic type of the shape of t, over new variables. If `flat` is
     /// set all cells stand in the last gap. `ends`: the source and the
     /// target of its maps, if they are variables already.
-    fn like(&mut self, g: &mut Gen, t: TyId, flat: bool, ends: Option<(TmId, TmId)>) -> R<TyId> {
+    pub(crate) fn like(&mut self, g: &mut Gen, t: TyId, flat: bool, ends: Option<(TmId, TmId)>) -> R<TyId> {
         let star = self.st.star;
         Ok(match self.st.tyd(t).clone() {
             Ty::Star => star,
@@ -886,6 +886,7 @@ impl Checker {
                 self.pull(p, *t)
             }
             Val::Itself { f, .. } => Ok(self.fam_parts(f)?.0),
+            Val::Struct { b, .. } => Ok(self.uni(*b, 0)),
         }
     }
     pub(crate) fn val_map(&mut self, w: &Val) -> R<TmId> {
@@ -896,21 +897,28 @@ impl Checker {
                 Ok(self.uni(b, 2))
             }
             Val::Itself { f, .. } => Ok(self.fam_parts(f)?.1),
+            Val::Struct { b, .. } => Ok(self.uni(*b, 1)),
         }
     }
     pub(crate) fn val_source(&self, w: &Val) -> TmId {
         match w {
-            Val::Pull { s, .. } => *s,
+            Val::Pull { s, .. } | Val::Struct { s, .. } => *s,
             Val::Itself { n, .. } => *n,
         }
     }
-    pub(crate) fn val_sign(&self, w: &Val) -> Vs {
+    /// The variance and the side. A term U(Ψ) has every one, since Core(Z)
+    /// is a groupoid
+    pub(crate) fn val_sign(&self, w: &Val) -> Option<Vs> {
         match w {
             Val::Pull { f, .. } | Val::Itself { f, .. } => match f {
-                Fam::Fib(v, _) => *v,
+                Fam::Fib(v, _) => Some(*v),
                 Fam::Val(w) => self.val_sign(w),
             },
+            Val::Struct { .. } => None,
         }
+    }
+    pub(crate) fn same_sign(&self, f: &Val, g: &Val) -> bool {
+        match (self.val_sign(f), self.val_sign(g)) { (Some(a), Some(b)) => a == b, _ => true }
     }
 
     // ---------- the types of the parts of an entry ----------
@@ -918,10 +926,10 @@ impl Checker {
     /// (total, map, source) of the ends of a cell F → G: it goes from the
     /// total object of F at ⋆⁺, and from that of G at ⋆⁻
     pub(crate) fn star_ends(&mut self, f: &Val, g: &Val) -> R<[(TmId, TmId); 2]> {
-        let v = self.val_sign(f);
+        let v = self.val_sign(f).or(self.val_sign(g));
         let a = (self.val_total(f)?, self.val_map(f)?);
         let b = (self.val_total(g)?, self.val_map(g)?);
-        Ok(if v.cart { [b, a] } else { [a, b] })
+        Ok(if v.map_or(false, |v| v.cart) { [b, a] } else { [a, b] })
     }
 
     /// The type of the part j of a cell between families, over the parts before
@@ -947,13 +955,35 @@ impl Checker {
         Ok(if j == 0 { t_ty } else { self.st.open_ty(s_ty, &ps[..1]) })
     }
 
+    /// The carrier before El: the part `v` before El is the carrier, or its
+    /// map to Core(Z) in a signature over Core(Z)
+    pub(crate) fn el_carrier(&mut self, v: TmId) -> R<TmId> {
+        if self.infer(v)? == self.st.star { Ok(v) } else { Ok(self.ends(v)?.0) }
+    }
+    /// The declaration into the carrier x whose value starts at the part
+    /// `at`. In a signature over Core(Z) its cell over Core(Z) stands between
+    pub(crate) fn declared(&mut self, vals: &[TmId], at: usize, x: TmId) -> R<TmId> {
+        for d in [1, 2] {
+            if at >= d {
+                let t = self.infer(vals[at - d])?;
+                if matches!(self.sig_entry_parts(t), Ok((_, y)) if y == x) {
+                    return Ok(vals[at - d]);
+                }
+            }
+        }
+        Err("internal: a value over ⋆ without its entry".into())
+    }
+
     /// The type of the part j of an entry over ⋆. `vals` are the parts
     /// before it (all of them, from the start of the signature), and the
     /// entry `k` is given over them.
     pub(crate) fn star_part_ty(&mut self, at: usize, k: &StarK, el: Option<&(Vs, TmId, Vec<TmId>)>, vals: &[TmId], j: usize) -> R<TyId> {
         let ps = vals[at..].to_vec();
         match k {
-            StarK::El(v) => self.fib_ty(*v, vals[at - 1], &ps, j),
+            StarK::El(v) => {
+                let x = self.el_carrier(vals[at - 1])?;
+                self.fib_ty(*v, x, &ps, j)
+            }
             StarK::Cell(_, f, g, bs) => self.star_cell_ty(f, g, bs, &ps, j),
             StarK::Cell1(f, g, bs) => {
                 let [(w, _), (w2, _)] = self.star_ends(f, g)?;
@@ -965,7 +995,7 @@ impl Checker {
             }
             StarK::OverV(w) | StarK::OverV1(w) => {
                 let (_, x, g) = el.ok_or("internal: no family over the target")?;
-                let d = vals[at - 1];
+                let d = self.declared(vals, at, *x)?;
                 let (tot, f) = (self.val_total(w)?, self.val_map(w)?);
                 let (e, p) = (g[0], g[1]);
                 match j {
@@ -986,8 +1016,9 @@ impl Checker {
                 }
             }
             StarK::OverC(w, c, _) => {
-                let (v, _, g) = el.ok_or("internal: no family over the target")?.clone();
-                let t = self.transport(v, &g, vals[at - 1])?;
+                let (v, x, g) = el.ok_or("internal: no family over the target")?.clone();
+                let r = self.declared(vals, at, x)?;
+                let t = self.transport(v, &g, r)?;
                 let b = Pair { t_ty: t.t_ty, s_ty: t.s_ty, t: *w, s: *c };
                 if j == 0 {
                     return Ok(self.eq_fst(&t, &b));
@@ -995,8 +1026,9 @@ impl Checker {
                 self.eq_snd(&t, &b, ps[0])
             }
             StarK::OverC1(w) => {
-                let (v, _, g) = el.ok_or("internal: no family over the target")?.clone();
-                let t = self.transport(v, &g, vals[at - 1])?;
+                let (v, x, g) = el.ok_or("internal: no family over the target")?.clone();
+                let r = self.declared(vals, at, x)?;
+                let t = self.transport(v, &g, r)?;
                 Ok(self.eqt(t.t_ty, t.t, *w))
             }
         }

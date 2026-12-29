@@ -367,9 +367,9 @@ U(Ψ) : (Core(Z) ▸ ⋆)          Ψ a first or last signature in the objects o
 An object over Γ is the first form at N := ⊤. In the second form **Ψ is a signature in the objects over Core(Z):** the grammar of §6, read with objects over Core(Z) for objects, and with Core(Z) for ⊤.
 - *Places.* A place holds an object with its map to Core(Z): K × Core(Z) for K over Γ, the total object of a term of ⋆ over Core(Z), or a carrier of Ψ.
 - *Sources.* A source is a fibre product of these over Core(Z), possibly followed by a disk, or an expression of §6 formed over Core(Z) in this sense. "Full" is read in the same way, with X ×_{Core(Z)} X for X × X.
-- *Entries.* Every operation is a map over Core(Z): it is declared over the projection of its source. Every cell lies over the identity of that projection.
+- *Entries.* Every operation is a map over Core(Z): it is declared over the projection of its source. Every cell lies over the identity of that projection, or over a cell w between maps into Core(Z) that the entries before it give, like the κ of "full". It is written with the cell o that says that the lower end lies over the projection: the cell lies over w moved along o. Core(Z) is a groupoid, so this is a cell of Ψ_z too.
 
-Core(Z) does not occur in Ψ in any other way than as this base and as the source of the terms t in its leaves. So Ψ is a signature Ψ_z at each point z, and U(Ψ) is the family z ↦ U(Ψ_z). In particular *no entry compares the projection W → Core(Z) with another map.* With an earlier c : ⊤ → Core(X), the last structure (W over Core(X) by p; r : p ≡ ! ; c) would be the point c of Core(X). A morphism h does not preserve this family, since h can identify c with other points, and allowing it would give ⊤ ≡ Core(2) (`notes/structures-over-a-base.md` §4a). A map into a groupoid is a fibration without further data, so U(Ψ) → Core(Z) is a family. The carrier of a first Ψ may lie over ⋆ too. A universe for each point of Core(Z) is of this kind. *Reason for the condition:* a morphism preserves El, and so everything built from it, but not X. If "constantly X" were allowed as a value, a first structure need not exist. Core is there because El may stand in a contravariant place of Ψ. Two terms in the second form are the Hom of §6 at C := ⋆ and the total object, for F and G terms of ⋆ over Core(Z), with W a carrier over Core(Z):
+Core(Z) does not occur in Ψ in any other way than as this base and as the source of the terms t in its leaves. So Ψ is a signature Ψ_z at each point z, and U(Ψ) is the family z ↦ U(Ψ_z). In particular *no entry compares the projection W → Core(Z) with another map.* This is for a Z that mentions a carrier. (If Z is over Γ, Core(Z) is also a fixed object K, which no morphism moves, and a cell between maps W → K is an entry like any other.) With an earlier c : ⊤ → Core(X) for a carrier X, the last structure (W over Core(X) by p; r : p ≡ ! ; c) would be the point c of Core(X). A morphism h does not preserve this family, since h can identify c with other points, and allowing it would give ⊤ ≡ Core(2) (`notes/structures-over-a-base.md` §4a). A map into a groupoid is a fibration without further data, so U(Ψ) → Core(Z) is a family. The carrier of a first Ψ may lie over ⋆ too. A universe for each point of Core(Z) is of this kind. *Reason for the condition:* a morphism preserves El, and so everything built from it, but not X. If "constantly X" were allowed as a value, a first structure need not exist. Core is there because El may stand in a contravariant place of Ψ. Two terms in the second form are the Hom of §6 at C := ⋆ and the total object, for F and G terms of ⋆ over Core(Z), with W a carrier over Core(Z):
 ```
 Hom_⋆(F, G) := ∀(W;  r : F → G)                      ∫_F G := ∀(W;  a : W → F over Core(Z);  b : ⊤ → a ; G)
 ```
@@ -420,11 +420,13 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §4: (coh) over ⊢ct, (con) at (≡), (eqv) | yes |
 | §5: multimaps, coherences over planar trees | cells in every gap |
 | §6: signatures, (form), (lift), (con) at (lift) and (mor) | first slices |
-| §6: coinductive objects, inputs beside the carrier, (prod) | no |
+| §6: (prod) | at no factors and at two |
+| §6: coinductive objects, inputs beside the carrier | no |
 | §6: object data `grpd_k` | no: decided as a judgment |
-| §7: Fib(X), and descent | no: it has an earlier rule |
-| §8: carriers over ⋆, "full" as two entries, universes, Core | no |
-| §8: Img, (img), (fill) | no: it has a rule for full subobjects in their place |
+| §7: Fib(X), and descent | yes, as (lift) into a carrier over ⋆ |
+| §8: carriers over ⋆, terms U(Ψ) of ⋆, Core, universes | yes |
+| §8: "full" as two entries | over an object; over ⋆ the first entry (S156) |
+| §8: Img; (img) and (fill) | Img is defined; for the two symbols it has a rule for full subobjects |
 | §9: `trunc n` | no: a mark with a filler, in a few cases |
 | §10: opaque definitions | yes |
 

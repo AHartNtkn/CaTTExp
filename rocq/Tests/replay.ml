@@ -109,6 +109,7 @@ let read file : item list =
     | "v" :: [n] -> put_tm (Var (int n))
     | "c" :: k :: l -> let (d, l) = split (int k) l in put_tm (coh (List.rev_map ty d) (ty (List.hd l)) (tms (List.tl l)))
     | ["i"; b; g; a; x; y; t; s; l; s'; r] -> put_tm (Inv (b = "1", int g, ty a, tm x, tm y, tm t, tm s, tm s', tm l, tm r))
+    | "o" :: h :: l -> put_tm (Op (int h, tms l))
     | ["g"; p; i] -> put_tm (Gen (sg p, int i))
     | "l" :: p :: i :: l -> put_tm (Lft (sg p, tms l, int i))
     | ("n" | "u" as k) :: p :: c :: n :: l -> let (s, l) = split (int n) l in
@@ -125,6 +126,7 @@ let read file : item list =
     | ["D"; l; g; t; u; c; p] -> conb (EPt (l = "1", int g, ty t, tm u)) c p
     | "f" :: v :: s :: l -> add (F (Fam ((if v = "cart" then Cart else Cocart), (if s = "before" then Before else After), tms l)))
     | ["p"; s; t; n; f] -> add (W (Pulled (tm s, tm t, tm n, fam f))) | ["h"; n; f] -> add (W (Itself (tm n, fam f)))
+    | ["st"; z; p] -> add (W (Structure (tm z, sg p))) | ["fw"; w] -> add (F (Val (value w)))
     | [("tensor" | "pair" as k); x; y] -> put_tm (Gen (tensor_sg (tm x) (tm y), if k = "tensor" then 0 else 1))
     | [("lres" | "rres" | "evl" | "evr" as k); a; c] ->
         put_tm (Gen (res_sg (k = "lres" || k = "evl") (tm a) (tm c), if k = "lres" || k = "rres" then 0 else 1))

@@ -130,6 +130,11 @@ pub struct Checker {
     /// total object, as candidates for (nat); and those that are checked
     pub el_of: HashMap<TmId, (Vs, Vec<TmId>)>,
     pub families: HashMap<TmId, Vec<(TmId, Fam)>>,
+    /// the operation symbols in the order of rocq/Kernel/Operations.v, and
+    /// what the rule for terms of ⋆ over Core(Z) uses of core.ktt: the
+    /// definitions with their parameters
+    pub symbols: Vec<crate::syntax::OpqId>,
+    pub core: HashMap<&'static str, (Vec<VarId>, TmId)>,
     /// sig.rs: in a whiskering S⃗(h) ; t, the sources over Γ
     pub fixed_slots: HashMap<TmId, Vec<usize>>,
     /// sig.rs: the types C at (mor) and at (lift) that are checked over
@@ -250,6 +255,8 @@ impl Checker {
             self_pull_memo: HashMap::new(),
             el_of: HashMap::new(),
             families: HashMap::new(),
+            symbols: vec![],
+            core: HashMap::new(),
             fixed_slots: HashMap::new(),
             nat_ok: Default::default(),
             unit_ok: Default::default(),
@@ -678,10 +685,6 @@ impl Checker {
                             Mm::EvL => ("evl".into(), String::new()),
                             Mm::EvR => ("evr".into(), String::new()),
                             Mm::Comp => ("mcomp".into(), String::new()),
-                            Mm::Glue => ("glue".into(), String::new()),
-                            Mm::Gp => ("gp".into(), String::new()),
-                            Mm::Gin(j) => ("gin".into(), format!("{}; ", j)),
-                            Mm::Gsq(j) => ("gsq".into(), format!("{}; ", j)),
                             Mm::CutC(r) | Mm::CutE(r) => (
                                 if matches!(k, Mm::CutC(_)) { "cutc".into() } else { "cute".into() },
                                 match r { Row::L => "l; ".into(), Row::R => "r; ".into(), Row::Pair(i) => format!("pair{}; ", i), Row::Unit(i) => format!("unit{}; ", i) },
@@ -693,7 +696,7 @@ impl Checker {
                         out.push_str(&pre);
                         for i in 0..a.len() {
                             if i > 0 {
-                                out.push_str(if (*k == Mm::Comp || matches!(k, Mm::Glue | Mm::Gp | Mm::Gin(_) | Mm::Gsq(_))) && i == 1 { "; " } else { ", " });
+                                out.push_str(if *k == Mm::Comp && i == 1 { "; " } else { ", " });
                             }
                             p(i, out);
                         }
@@ -914,38 +917,6 @@ impl Checker {
                 }
                 Ok(self.st.star)
             }
-            Mm::Glue => {
-                self.desc_datum(a)?;
-                Ok(self.st.star)
-            }
-            Mm::Gp => {
-                let s = self.desc_datum(a)?;
-                let g = self.mm(Mm::Glue, a.to_vec());
-                Ok(self.map_ty(g, s))
-            }
-            Mm::Gin(j) => {
-                self.desc_datum(a)?;
-                let j = j as usize;
-                if 2 * j + 2 >= a.len() + 1 {
-                    return Err("gin: piece index out of range".into());
-                }
-                let g = self.mm(Mm::Glue, a.to_vec());
-                Ok(self.map_ty(a[1 + 2 * j], g))
-            }
-            Mm::Gsq(j) => {
-                let s = self.desc_datum(a)?;
-                let ju = j as usize;
-                if 2 * ju + 2 >= a.len() + 1 {
-                    return Err("gsq: piece index out of range".into());
-                }
-                let gin = self.mm(Mm::Gin(j), a.to_vec());
-                let gp = self.mm(Mm::Gp, a.to_vec());
-                let l = self.comp(gin, gp)?;
-                let iota = self.desc_leg(s, ju)?;
-                let r = self.comp(a[2 + 2 * ju], iota)?;
-                let base = self.map_ty(a[1 + 2 * ju], s);
-                Ok(self.st.arr(base, l, r))
-            }
             Mm::CutC(row) | Mm::CutE(row) => {
                 arity(1)?;
                 let b = a[0];
@@ -1058,134 +1029,6 @@ impl Checker {
             _ => {}
         }
         Ok(None)
-    }
-
-    /// DESC₀'s side condition in this slice: S is a discrete colimit
-    /// μ(X, i_j : A_j → X) with Δ-free A_j (Γ discrete, so μ marks nothing
-    /// and Desc(Γ; γ) is the pieces p_j : E_j → A_j), and each p_j is
-    /// cocartesian because A_j is `grpd 1` (Lemma G0, spec §9.2). Returns S.
-    fn desc_datum(&mut self, a: &[TmId]) -> R<TmId> {
-        if a.is_empty() || a.len() % 2 != 1 {
-            return Err("glue(S; E₁, p₁, …, Eₙ, pₙ): one object and one map per piece".into());
-        }
-        let s = a[0];
-        let b = match self.st.tmd(s).clone() {
-            Tm::Obj(b) => b,
-            // a first structure (slice 5)
-            Tm::Sg(SgK::Car(0), b, x) if x.is_empty() && matches!(self.st.breps.get(b), Brep::Sig(false, _, ..)) => b,
-            _ => return Err("DESC₀: S must be an initial model".into()),
-        };
-        self.check_brep(b)?;
-        let first = matches!(self.st.breps.get(b), Brep::Sig(false, _, ..));
-        let es = match self.st.breps.get(b).clone() {
-            Brep::Mu(es) | Brep::Sig(false, es, ..) => es,
-            _ => return Err("DESC₀: S must be a colimit (an initial model)".into()),
-        };
-        if es.len() != (a.len() - 1) / 2 + 1 {
-            return Err(format!("DESC₀: S has {} pieces, given {}", es.len() - 1, (a.len() - 1) / 2));
-        }
-        // the sort must be unmarked: with a mark such as trunc 0, μ is a
-        // localisation (‖⊔A_j‖₀), not a discrete colimit, and descent along
-        // it is DESC-tr's business (review of PR 1002, D1)
-        if es[0].marks != Marks::default() {
-            return Err("DESC₀: the sort X of S must carry no marks (a marked μ is a localisation, not a discrete colimit; descent along a truncation is DESC-tr)".into());
-        }
-        let (gens, gt) = if first {
-            (self.mf_gens(b)?, self.mf_gens_tm(b)?)
-        } else {
-            (self.brep_gens[&b].clone(), self.gens_tm(b)?)
-        };
-        for j in 1..es.len() {
-            let ty = self.st.open_ty(es[j].ty, &gt);
-            let src = match self.st.tyv(ty) {
-                Ty::Arr(st, x, _) if st == self.st.star && !self.st.mentions_var(x, &gens) => x,
-                _ => return Err("DESC₀ in this slice: S must be a discrete colimit μ(X, i_j : A_j → X) with fixed A_j (diagrams with arrows: not yet)".into()),
-            };
-            if es[j].marks.inv {
-                return Err("DESC₀: the pieces' operations carry no marks".into());
-            }
-            let (e, p) = (a[2 * j - 1], a[2 * j]);
-            self.obj(e)?;
-            let tp = self.infer(p)?;
-            if tp != self.map_ty(e, src) {
-                return Err(format!("DESC₀: piece {} must be a map {} -> {}", j, self.pp(e), self.pp(src)));
-            }
-            let m = self.obj_marks(src)?;
-            if m.grpd.map_or(true, |k| k > 1) {
-                return Err(format!(
-                    "DESC₀: piece {} needs a cocartesian structure; this slice takes pieces over groupoids only (Lemma G0: {} must be grpd 1)",
-                    j,
-                    self.pp(src)
-                ));
-            }
-        }
-        Ok(s)
-    }
-
-    /// the colimit's leg ι_j = Λ(i_j) : A_j → S (the generic operation)
-    fn desc_leg(&mut self, s: TmId, j: usize) -> R<TmId> {
-        if let Tm::Sg(SgK::Car(0), b, _) = self.st.tmd(s).clone() {
-            // a first structure: υ at the operation
-            return Ok(self.st.tm(Tm::Sg(SgK::Up((j + 1) as u32), b, vec![])));
-        }
-        let b = match self.st.tmd(s).clone() {
-            Tm::Obj(b) => b,
-            _ => unreachable!(),
-        };
-        let es = match self.st.breps.get(b).clone() {
-            Brep::Mu(es) => es,
-            _ => unreachable!(),
-        };
-        let gt = self.gens_tm(b)?;
-        let ty = self.st.open_ty(es[j + 1].ty, &gt);
-        let src = match self.st.tyv(ty) {
-            Ty::Arr(_, x, _) => x,
-            _ => unreachable!(),
-        };
-        let body = self.st.tm(Tm::BVar(0, (j + 1) as u32));
-        let lam = self.st.tm(Tm::Lam(b, src, vec![body]));
-        self.infer(lam)?;
-        Ok(lam)
-    }
-
-    /// DESC₀'s invertibility: the comparison E_j → glue ×_S A_j is `inv`
-    /// (R_μ(glue, gp) ≅ e at piece j), written as Λ into the pseudo pullback
-    /// Lim{(a c b : *)(f : a -> c)^inv (g : b -> c)^inv | glue, S, A_j, gp, ι_j}
-    /// with cone (gin_j, p_j ; ι_j, p_j, gsq_j⁻¹, id). Built canonically.
-    pub fn desc_comparison(&mut self, a: &[TmId], j: usize) -> R<TmId> {
-        let s = self.desc_datum(a)?;
-        let st = self.st.star;
-        let (l0, l1, l2) = (self.st.lvl(0), self.st.lvl(1), self.st.lvl(2));
-        let fty = self.st.arr(st, l0, l1);
-        let gty = self.st.arr(st, l2, l1);
-        let inv = Marks { inv: true, ..Marks::default() };
-        let es = vec![
-            Entry { ty: st, marks: Marks::default() },
-            Entry { ty: st, marks: Marks::default() },
-            Entry { ty: st, marks: Marks::default() },
-            Entry { ty: fty, marks: inv },
-            Entry { ty: gty, marks: inv },
-        ];
-        let c = self.st.ctxs.intern(es);
-        self.st.name_ctx(c, vec!["a".into(), "c".into(), "b".into(), "f".into(), "g".into()]);
-        let glue = self.mm(Mm::Glue, a.to_vec());
-        let gp = self.mm(Mm::Gp, a.to_vec());
-        let iota = self.desc_leg(s, j)?;
-        let aj = {
-            let t = self.infer(iota)?;
-            self.arr_parts(t, "leg")?.1
-        };
-        let pb = self.st.breps.intern(Brep::Lim(c, vec![glue, s, aj, gp, iota]));
-        let gin = self.mm(Mm::Gin(j as u32), a.to_vec());
-        let p = a[2 + 2 * j];
-        let pi = self.comp(p, iota)?;
-        let sq = self.mm(Mm::Gsq(j as u32), a.to_vec());
-        let sqi = self.des(DesKind::L, sq)?;
-        let idc = self.id(pi)?;
-        let e = a[1 + 2 * j];
-        let lam = self.st.tm(Tm::Lam(pb, e, vec![gin, pi, p, sqi, idc]));
-        self.infer(lam)?;
-        Ok(lam)
     }
 
     /// r(x) of a row (chapter 8 §8.3), for x of type H = (h_ins ▸ h_out) and
@@ -1969,7 +1812,7 @@ impl Checker {
     // S101 (kernel-without-marks.md §1.1): the ≡ layer. Experimental; it
     // sits beside the marks and nothing reads it yet.
 
-    /// Is `t` a comparison cell (β, η, ε, cone, the descent square, …)?
+    /// Is `t` a comparison cell (β, η, ε, cone, …)?
     pub fn eqv_cmp_cell_pub(&self, t: TmId) -> bool {
         self.eqv_cmp_cell(t)
     }
@@ -1977,7 +1820,7 @@ impl Checker {
         matches!(
             self.st.tmd(t),
             Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Cone(..)
-                | Tm::Des(..) | Tm::MM(Mm::CutE(_) | Mm::Gsq(_), _)
+                | Tm::Des(..) | Tm::MM(Mm::CutE(_), _)
                 | Tm::Cm(Cmp::Eps(_) | Cmp::LiftE, _, _)
         )
     }
@@ -4343,9 +4186,9 @@ impl Checker {
                     }
                 }
             }
-            // chapter 8's objects and DESC's glued object: no object marks
+            // chapter 8's objects: no object marks
             // in this slice (none is derived for them)
-            Tm::MM(Mm::Tensor | Mm::LRes | Mm::RRes | Mm::Glue, _) => Marks::default().close_obj(),
+            Tm::MM(Mm::Tensor | Mm::LRes | Mm::RRes, _) => Marks::default().close_obj(),
             // FULL: no object marks
             Tm::Cm(Cmp::Full(_), _, _) => Marks::default().close_obj(),
             // (opq-mark): the object marks stored when the definition was made opaque
@@ -4892,8 +4735,6 @@ impl Checker {
             // ε of (GB-cut_{ρ,0}) at the pair and unit rows is invertible (chapter 8
             // §8.3); at the residual rows ε is |rescell|, refused as a primitive
             Tm::MM(Mm::CutE(_), _) => true,
-            // DESC₀: the square is invertible
-            Tm::MM(Mm::Gsq(_), _) => true,
             // FULL's ε/ε⁻ and η/η⁻ are invertible witnesses
             Tm::Cm(Cmp::Eps(_) | Cmp::LiftE, _, _) => true,
             // (LIFT-inv): the lift of an inv cell is inv
@@ -4902,15 +4743,7 @@ impl Checker {
                 Brep::Lim(c, _) => self.st.ctxs.get(c)[g as usize].marks.inv,
                 _ => false,
             },
-            Tm::Lam(b, _, c) => {
-                // DESC₀: the canonical comparison E_j → glue ×_S A_j is inv
-                if let Some(Tm::MM(Mm::Gin(j), args)) = c.first().map(|x| self.st.tmd(*x).clone()) {
-                    if self.desc_comparison(&args, j as usize).ok() == Some(t) {
-                        return Ok(true);
-                    }
-                }
-                self.generic_op_mark(b, &c)?
-            }
+            Tm::Lam(b, _, c) => self.generic_op_mark(b, &c)?,
             Tm::BetaCU(..) => true,
             // (LAM-inv) for Λ on cells with arbitrary ends: every component inv
             Tm::LamCU(b, _, _, m) if self.lam_inv => match self.st.breps.get(b).clone() {

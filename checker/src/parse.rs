@@ -175,9 +175,6 @@ pub enum Expr {
     /// `match B { e => t | … }`: a map out of the initial model B given by
     /// its values on B's operations (Q7.2), elaborated to rec(B; A, t, …)
     Match(Box<Expr>, Vec<(String, Expr)>, usize),
-    /// `fam S { op => E | … }`: a family over the discrete colimit S given
-    /// by its piece over each operation (Q9.3), elaborated to DESC₀'s glue
-    Fam(Box<Expr>, Vec<(String, Expr)>, usize),
 }
 
 #[derive(Clone, Debug)]
@@ -189,6 +186,8 @@ pub enum Item {
     /// Γ, y, c has type C; J_beta over Γ is (con-β), J[Γ, u, refl u] ≡ p.
     Con { name: String, ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool },
     Let { name: String, ctx: Vec<Binder>, ty: Option<Type>, body: Expr, line: usize },
+    /// `symbol h Γ : A` in core.ktt, an operation symbol of the kernel
+    Symbol { name: String, ctx: Vec<Binder>, ty: Type, line: usize },
     Check { ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool, label: Option<String> },
     /// `section S (assumptions)` … `end S` (spec Q3.3 option D)
     Section { name: String, ctx: Vec<Binder> },
@@ -265,6 +264,13 @@ impl Parser {
                 let ty = self.ty()?;
                 let disp = self.disp()?;
                 Ok(Item::Coh { name, ctx, ty, line, expect_fail: false, disp })
+            }
+            "symbol" => {
+                let name = self.ident()?;
+                let ctx = self.ctx()?;
+                self.expect(":")?;
+                let ty = self.ty()?;
+                Ok(Item::Symbol { name, ctx, ty, line })
             }
             "con" => self.con(line, false),
             "fail" if self.is_id("con") => {
@@ -630,8 +636,7 @@ impl Parser {
             self.pos += 1;
             return Ok(Expr::Hole(line));
         }
-        if self.is_id("match") || self.is_id("fam") {
-            let is_fam = self.is_id("fam");
+        if self.is_id("match") {
             self.pos += 1;
             let b = self.expr()?;
             self.expect("{")?;
@@ -646,7 +651,7 @@ impl Parser {
                 cl.push((n, e));
             }
             self.pos += 1;
-            return Ok(if is_fam { Expr::Fam(Box::new(b), cl, line) } else { Expr::Match(Box::new(b), cl, line) });
+            return Ok(Expr::Match(Box::new(b), cl, line));
         }
         // FULL and SUB (spec §6.8, §6.9): `Full{ L ; x => c ; ^ms }`,
         // `Sub{ … }` is still parsed so that the elaborator can refuse it with a
@@ -808,7 +813,7 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
             }
         }
         Expr::Mu(_) | Expr::Sig(..) | Expr::SgF(..) | Expr::Hole(_) => {}
-        Expr::Match(b, cl, _) | Expr::Fam(b, cl, _) => {
+        Expr::Match(b, cl, _) => {
             idents_expr(b, out);
             for (_, x) in cl {
                 idents_expr(x, out);

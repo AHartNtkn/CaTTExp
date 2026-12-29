@@ -147,13 +147,6 @@ pub enum Mm {
     /// the goals of (GB-cut_{ρ,0}) at a ball b: c (args [b]) and ε (args [b])
     CutC(Row),
     CutE(Row),
-    /// DESC₀ (spec §9.2) over a discrete colimit S = μ(X, i_j : A_j → X):
-    /// args [S, E₁, p₁, …, Eₙ, pₙ]: the glued object, its map to S, the
-    /// map E_j → glue, and the invertible square gin_j ; gp ⇒ p_j ; ι_j
-    Glue,
-    Gp,
-    Gin(u32),
-    Gsq(u32),
 }
 
 /// Provenance of a truncation witness (spec §9.1 after S74), computed from
@@ -420,6 +413,8 @@ pub enum Val {
     Pull { s: TmId, t: TmId, n: TmId, f: Fam },
     /// F over N = S
     Itself { n: TmId, f: Fam },
+    /// U(Ψ) over S = Core(z), for a signature Ψ over Core(z)
+    Struct { z: TmId, s: TmId, b: BrepId },
 }
 
 /// An entry over ⋆ (sheet §6, "Carriers over a base"). `BVar(0, j)` in it is
@@ -946,6 +941,7 @@ impl Store {
                 let x = fam(self, x, memo);
                 Val::Itself { n: self.map_tm(*n, depth, f, memo), f: x }
             }
+            Val::Struct { z, s, b } => Val::Struct { z: self.map_tm(*z, depth, f, memo), s: self.map_tm(*s, depth, f, memo), b: self.map_brep(*b, depth, f, memo) },
         }
     }
 

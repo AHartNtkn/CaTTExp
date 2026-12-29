@@ -41,14 +41,22 @@ pub(crate) fn comps(st: &[Star], n: usize) -> Vec<Comp> {
     out
 }
 
-/// What the conditions look at: the variables of the signature that is read
-pub(crate) struct Places<'a> {
-    /// every variable of the signature
-    pub all: &'a [VarId],
-    /// the carriers and the total objects of their families
-    pub places: &'a [VarId],
-    /// the total objects
-    pub totals: &'a [VarId],
+/// The variables under which an expression in a signature stands. "Over Γ"
+/// means that none of `all` and `hid` occurs.
+#[derive(Clone, Default)]
+pub(crate) struct Places {
+    /// every variable of the signature that is read, and of those around it
+    /// whose carriers may stand in open places
+    pub all: Vec<VarId>,
+    /// of these, the carriers and the total objects of their families
+    pub places: Vec<VarId>,
+    /// the variables around a signature Ψ over Core(Z). Only the families in
+    /// Ψ may use them
+    pub hid: Vec<VarId>,
+    /// Z and Core(Z), inside Ψ
+    pub core: Option<(TmId, TmId)>,
+    /// inside Ψ, the carriers with their maps to Core(Z)
+    pub proj: Vec<(TmId, TmId)>,
 }
 
 impl Checker {
@@ -92,18 +100,14 @@ impl Checker {
             let at = s.at as usize;
             if let StarK::El(v) = s.k {
                 if at + 8 <= vals.len() {
-                    self.note_family(vals[at - 1], v, &vals[at..at + 8]);
+                    let Ok(x) = self.el_carrier(vals[at - 1]) else { continue };
+                    self.note_family(x, v, &vals[at..at + 8]);
                     if decl {
-                        self.el_of.insert(vals[at - 1], (v, vals[at..at + 8].to_vec()));
+                        self.el_of.insert(x, (v, vals[at..at + 8].to_vec()));
                     }
                 }
             }
         }
-    }
-
-    /// y is the total object of the family of one of the carriers `all`
-    pub(crate) fn is_total(&mut self, y: TmId, all: &[VarId]) -> bool {
-        all.iter().any(|&x| { let x = self.st.var(x); matches!(self.el_of.get(&x), Some((_, g)) if g[0] == y) })
     }
 
     /// A family that (nat) may look for by its total object. This is a list
@@ -116,17 +120,83 @@ impl Checker {
         }
     }
 
+    /// the term of ⋆ whose total object is the source of the part j
+    pub(crate) fn star_source(&self, b: BrepId, j: usize) -> Option<Val> {
+        match &star_at(&self.sig_stars(b), j)?.k {
+            StarK::OverV(w) | StarK::OverV1(w) => Some(w.clone()),
+            StarK::Cell(_, f, g, _) | StarK::Cell1(f, g, _) => {
+                let v = self.val_sign(f).or(self.val_sign(g));
+                Some(if v.map_or(false, |v| v.cart) { g.clone() } else { f.clone() })
+            }
+            _ => None,
+        }
+    }
+
     // ---------- terms of ⋆ ----------
 
+    /// K: an object or a map over Γ. Inside a signature over Core(Z) also
+    /// Core(Z), and the total object of a term of ⋆ over the entries around
+    pub(crate) fn fixed(&mut self, x: TmId, pl: &Places) -> bool {
+        if self.st.mentions_var(x, &pl.all) {
+            return false;
+        }
+        if !self.st.mentions_var(x, &pl.hid) {
+            return true;
+        }
+        match pl.core {
+            Some((_, c)) => x == c || !self.values_at(x, pl).is_empty(),
+            None => false,
+        }
+    }
+    /// The terms of ⋆ over the entries around Ψ with the total object x
+    pub(crate) fn values_at(&mut self, x: TmId, pl: &Places) -> Vec<Val> {
+        if pl.core.is_none() || self.st.mentions_var(x, &pl.all) {
+            return vec![];
+        }
+        let around = Places { hid: pl.hid.clone(), core: pl.core, ..Places::default() };
+        let mut out = vec![];
+        for (w, f) in self.val_candidates(x) {
+            let w = match f {
+                None => w,
+                Some(t) => {
+                    let Ok((s, n)) = self.ends(t) else { continue };
+                    Val::Pull { s, t, n, f: Fam::Val(Box::new(w)) }
+                }
+            };
+            if self.check_val(&w, &around).is_ok() {
+                out.push(w);
+            }
+        }
+        out
+    }
+    /// n : N → P over Γ, or the map of a term of ⋆ to Core(Z)
+    pub(crate) fn fixed_map(&mut self, n: TmId, from: TmId, pl: &Places) -> bool {
+        if !self.st.mentions_var(n, &pl.all) && !self.st.mentions_var(n, &pl.hid) {
+            return true;
+        }
+        self.values_at(from, pl).iter().any(|w| matches!(self.val_map(w), Ok(m) if m == n))
+    }
+
     /// F is a family over n: the El of a carrier n, or over Γ, and then all
-    /// its data are checked
+    /// its data are checked. Inside a signature over Core(Z) also a term of ⋆
+    /// over the entries around
     pub(crate) fn check_family(&mut self, n: TmId, f: &Fam, pl: &Places) -> R<()> {
-        let Fam::Fib(v, g) = f else { return Err("a term of ⋆ inside another one belongs to a signature over Core(Z)".into()) };
+        let Fam::Fib(v, g) = f else {
+            let Fam::Val(w) = f else { unreachable!() };
+            if pl.core.is_none() {
+                return Err("a term of ⋆ inside another one belongs to a signature over Core(Z)".into());
+            }
+            if self.val_source(w) != n || self.st.val_mentions(w, &pl.all) {
+                return Err(format!("a term of ⋆ inside a signature over Core(Z) is over the entries around it: it stands over {}", self.pp(n)));
+            }
+            let around = Places { hid: pl.hid.clone(), core: pl.core, ..Places::default() };
+            return self.check_val(w, &around);
+        };
         if g.len() != 8 {
             return Err(format!("a family is given by its eight entries, not {}", g.len()));
         }
         if let Tm::Var(x) = self.st.tmd(n) {
-            if pl.all.contains(x) {
+            if pl.all.contains(x) || pl.hid.contains(x) {
                 return match self.el_of.get(&n) {
                     Some((v2, g2)) if v2 == v && g2 == g => Ok(()),
                     Some(_) => Err(format!("a family over the carrier {} is the family El declared with it", self.pp(n))),
@@ -135,7 +205,7 @@ impl Checker {
             }
         }
         for &t in g.iter().chain(std::iter::once(&n)) {
-            if self.st.mentions_var(t, pl.all) {
+            if self.st.mentions_var(t, &pl.all) || self.st.mentions_var(t, &pl.hid) {
                 return Err(format!("a term of ⋆ is a family over Γ, or the family of a carrier, maybe after a map: {} mentions the entries of the signature", self.pp(t)));
             }
         }
@@ -172,9 +242,11 @@ impl Checker {
                 self.check_family(*n, f, pl)?;
             }
             Val::Itself { n, f } => self.check_family(*n, f, pl)?,
+            Val::Struct { z, s, b } => return self.check_struct(*z, *s, *b, pl),
         }
         let (n, p) = match w {
             Val::Pull { n, f, .. } | Val::Itself { n, f } => (*n, self.fam_parts(f)?.1),
+            Val::Struct { .. } => unreachable!(),
         };
         if self.ends(p)?.1 != n {
             return Err(format!("the family {} is not over {}", self.pp(p), self.pp(n)));
@@ -185,17 +257,24 @@ impl Checker {
     // ---------- the entries ----------
 
     /// The conditions on the entry `k` over ⋆ at the part `at`. `vals` are the
-    /// variables of all parts, those of the entry included.
+    /// variables of all parts, those of the entry included, and `own` the
+    /// carriers of the signature.
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn check_star(&mut self, es: &[Entry], at: usize, k: &StarK, vals: &[TmId], pl: &Places, table: bool, last: bool) -> R<()> {
+    pub(crate) fn check_star(&mut self, es: &[Entry], at: usize, k: &StarK, vals: &[TmId], own: &[VarId], pl: &Places, table: bool, last: bool) -> R<()> {
         let star = self.st.star;
         let mut el = None;
         if !matches!(k, StarK::El(_) | StarK::Cell(..) | StarK::Cell1(..)) {
             // the declaration d before the entry, into a carrier over ⋆
-            let d = vals[at - 1];
-            let td = self.infer(d)?;
-            let (_, x) = self.sig_entry_parts(td)?;
-            let Some((v, g)) = self.el_of.get(&x).cloned() else { return Err("a value over ⋆ belongs to an entry that ends in a carrier over ⋆".into()) };
+            let mut found = None;
+            for &d in vals[..at].iter().rev().take(if pl.core.is_some() || !table { 2 } else { 1 }) {
+                let td = self.infer(d)?;
+                let Ok((_, x)) = self.sig_entry_parts(td) else { break };
+                if let Some((v, g)) = self.el_of.get(&x).cloned() {
+                    found = Some((d, v, x, g));
+                    break;
+                }
+            }
+            let Some((d, v, x, g)) = found else { return Err("a value over ⋆ belongs to an entry that ends in a carrier over ⋆".into()) };
             el = Some((v, x, g));
             // over its own value d would have no condition at all, and two
             // structures with different values there would be compared: the
@@ -207,7 +286,8 @@ impl Checker {
         }
         match k {
             StarK::El(_) => {
-                if at == 0 || es[at - 1].ty != star {
+                let over = |ck: &Checker, j: usize| matches!(ck.st.tyd(es[j].ty), Ty::Arr(s, ..) if *s == star);
+                if at == 0 || !(es[at - 1].ty == star || (pl.core.is_some() || !table) && at > 1 && es[at - 2].ty == star && over(self, at - 1)) {
                     return Err("Fib(X) comes right after its carrier X : *, and a carrier has at most one base".into());
                 }
                 if table && last {
@@ -216,20 +296,22 @@ impl Checker {
             }
             StarK::OverV(w) | StarK::OverV1(w) => {
                 let (v, _, _) = el.clone().unwrap();
-                let td = self.infer(vals[at - 1])?;
+                let (_, x, _) = el.clone().unwrap();
+                let d = self.declared(vals, at, x)?;
+                let td = self.infer(d)?;
                 self.check_val(w, pl)?;
                 match self.op_parts(td) {
                     Some((ins, _)) if ins == vec![self.val_source(w)] => {}
                     Some((ins, _)) if ins.len() == 1 => return Err(format!("the entry starts from {}, and its value over ⋆ is over {}", self.pp(ins[0]), self.pp(self.val_source(w)))),
                     _ => return Err("the value of a cell is over the transport along the cell: write (w, c)".into()),
                 }
-                if self.val_sign(w) != v {
+                if self.val_sign(w).map_or(false, |u| u != v) {
                     return Err("the value over ⋆ has another variance or side than the family of the carrier".into());
                 }
             }
             StarK::OverC(..) | StarK::OverC1(_) => {
-                let (v, _, g) = el.clone().unwrap();
-                let r = vals[at - 1];
+                let (v, x, g) = el.clone().unwrap();
+                let r = self.declared(vals, at, x)?;
                 let tr = self.infer(r)?;
                 if self.op_parts(tr).is_some() {
                     return Err("the value of an operation over ⋆ is a term of ⋆".into());
@@ -262,7 +344,7 @@ impl Checker {
                 if self.val_source(f) != self.val_source(g) {
                     return Err(format!("a cell between families over different objects, {} and {}", self.pp(self.val_source(f)), self.pp(self.val_source(g))));
                 }
-                if self.val_sign(f) != self.val_sign(g) {
+                if !self.same_sign(f, g) {
                     return Err("a cell between families of different variance or side".into());
                 }
                 if let StarK::Cell(eq, _, _, bs) = k {
@@ -271,7 +353,7 @@ impl Checker {
                     }
                 }
                 let s = self.val_source(f);
-                self.star_place(s, pl, table).map_err(|m| format!("the cell is over {}: {}", self.pp(s), m))?;
+                self.star_place(s, own, pl, table).map_err(|m| format!("the cell is over {}: {}", self.pp(s), m))?;
             }
         }
         for j in 0..(Star { at: 0, k: k.clone() }).size() {
@@ -315,99 +397,14 @@ impl Checker {
     }
 
     /// the object over which a cone has a cell between families
-    fn star_place(&mut self, s: TmId, pl: &Places, table: bool) -> R<()> {
-        if let Tm::Var(v) = self.st.tmd(s) {
-            if pl.places.contains(v) && !pl.totals.contains(v) {
-                return Ok(());
-            }
-        }
-        if self.extended_carrier(s, pl.places)? {
+    fn star_place(&mut self, s: TmId, own: &[VarId], pl: &Places, table: bool) -> R<()> {
+        if matches!(self.st.tmd(s), Tm::Var(v) if own.contains(v)) || self.extended_carrier(s, own, pl)? {
             return Ok(());
         }
-        if !table && self.covariant(s, pl.places, pl.all) {
+        if !table && self.covariant(s, pl) {
             return Ok(());
         }
         Err("an entry of a last signature starts from a carrier".into())
-    }
-
-    /// N ↓ X or X ↓ N over ⋆ (sheet §6): a last signature of W, maps to N and
-    /// to X, and a cell between a family over N and a term x ; G of ⋆ over X
-    pub(crate) fn extended_star(&mut self, b: BrepId, pl: &Places) -> R<bool> {
-        let Brep::Sig(true, es, _, st) = self.st.breps.get(b).clone() else { return Ok(false) };
-        let star = self.st.star;
-        let [Star { at: 3, k: StarK::Cell(false, f, g, bs) }] = &st[..] else { return Ok(false) };
-        if es[0].ty != star || es.len() != 5 || !bs.is_empty() {
-            return Ok(false);
-        }
-        let w = self.st.fresh_var("W", star, Marks::default());
-        let mut vals = vec![self.st.var(w)];
-        let mut vs = vec![w];
-        let mut to = vec![];
-        for j in 1..3 {
-            let t = self.st.open_ty(es[j].ty, &vals);
-            match self.st.tyd(t).clone() {
-                Ty::Arr(s0, a, c) if s0 == star && a == vals[0] => to.push(c),
-                _ => return Ok(false),
-            }
-            let v = self.st.fresh_var("e", t, Marks::default());
-            vals.push(self.st.var(v));
-            vs.push(v);
-        }
-        let (f, g) = (self.st.open_val(f, &vals), self.st.open_val(g, &vals));
-        let is_car = |ck: &Checker, c: TmId| matches!(ck.st.tmd(c), Tm::Var(v) if pl.places.contains(v) && !pl.totals.contains(v));
-        // N ↓ X lists a : W → N first, and the family over N is the source
-        let sides = [(0, 1, &f, &g), (1, 0, &g, &f)];
-        for (n, x, vn, vx) in sides {
-            if !is_car(self, to[x]) || self.st.mentions_var(to[n], pl.all) {
-                continue;
-            }
-            let (a, bx) = (vals[1 + n], vals[1 + x]);
-            let Val::Pull { t, n: nn, f: ff, .. } = vn else { continue };
-            if *t != a || *nn != to[n] {
-                continue;
-            }
-            let Fam::Fib(_, gg) = ff else { continue };
-            if gg.iter().any(|&y| self.st.mentions_var(y, pl.all) || self.st.mentions_var(y, &vs)) {
-                continue;
-            }
-            let Val::Pull { t, .. } = vx else { continue };
-            if *t == bx {
-                return Ok(true);
-            }
-            // b ; x with x over the entries around
-            if let Tm::Coh(_, args) = self.st.tmd(*t).clone() {
-                if args.len() == 5 && args[2] == bx && !self.st.mentions_var(args[4], &vs) && self.comp(bx, args[4]).ok() == Some(*t) {
-                    return Ok(true);
-                }
-            }
-        }
-        Ok(false)
-    }
-
-    /// Entries over ⋆ of a signature Δ′ inside Δ: families in them are over Γ
-    /// or belong to carriers of Δ, and the place over which a cone has a cell
-    /// is covariant (fixed, if Δ′ is last and it is not the carrier of Δ′)
-    pub(crate) fn nested_star(&mut self, k: &StarK, last: bool, car: &[VarId], all: &[VarId]) -> bool {
-        let vals: Vec<&Val> = match k {
-            StarK::OverV(w) | StarK::OverV1(w) => vec![w],
-            StarK::Cell(_, f, g, _) | StarK::Cell1(f, g, _) => vec![f, g],
-            _ => vec![],
-        };
-        for w in &vals {
-            let (n, f) = match w { Val::Pull { n, f, .. } | Val::Itself { n, f } => (*n, f) };
-            let Fam::Fib(v, g) = f else { return false };
-            if g.iter().chain(std::iter::once(&n)).any(|&t| self.st.mentions_var(t, all)) {
-                let own = matches!(self.st.tmd(n), Tm::Var(x) if car.contains(x));
-                if !own || !matches!(self.el_of.get(&n), Some((v2, g2)) if v2 == v && g2 == g) {
-                    return false;
-                }
-            }
-        }
-        if let StarK::Cell(_, f, _, _) | StarK::Cell1(f, _, _) = k {
-            let s = self.val_source(f);
-            return if last { !self.st.mentions_var(s, all) } else { self.covariant(s, car, all) };
-        }
-        true
     }
 
     // ---------- morphisms at El ----------
@@ -416,9 +413,10 @@ impl Checker {
     /// with its cell and inverse data
     pub(crate) fn el_comp_ty(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], at: usize, k: usize) -> R<TyId> {
         let (e, p) = (sg[at], sg[at + 1]);
-        let (x2, e2, p2) = (tau[at - 1], tau[at], tau[at + 1]);
+        let (e2, p2) = (tau[at], tau[at + 1]);
+        let x2 = self.el_carrier(tau[at - 1])?;
         let maps = self.sig_maps(b, h);
-        let hx = maps[at - 1].ok_or("internal: no map at a carrier")?;
+        let hx = maps[at - 1].or(maps[at.max(2) - 2]).ok_or("internal: no map at a carrier")?;
         let i = self.sig_ncomps(b, at);
         match k {
             0 => Ok(self.mapt(e, e2)),
@@ -470,12 +468,12 @@ impl Checker {
         for w in wit {
             self.check_val(&w.0, pl)?;
             let (t, s) = self.wit_total(w)?;
-            if self.st.mentions_var(s, pl.all) {
+            if !self.fixed(s, pl) {
                 return Err(format!("(con) at (mor): the families in C are over {}, which is not over Γ", self.pp(s)));
             }
             sources.push((t, s));
         }
-        if wit.len() != 2 || sources[0].1 != sources[1].1 || self.val_sign(&wit[0].0) != self.val_sign(&wit[1].0) {
+        if wit.len() != 2 || sources[0].1 != sources[1].1 || !self.same_sign(&wit[0].0, &wit[1].0) {
             return Err("(con) at (mor): C is between two terms of ⋆ over one object, of one variance and side".into());
         }
         let mut t = c;
@@ -512,8 +510,12 @@ impl Checker {
         None
     }
 
-    fn val_candidates(&mut self, w: TmId) -> Vec<(Val, Option<TmId>)> {
+    /// Terms of ⋆, maybe after a map, that may have the total object w
+    pub(crate) fn val_candidates(&mut self, w: TmId) -> Vec<(Val, Option<TmId>)> {
         let mut out: Vec<(Val, Option<TmId>)> = vec![];
+        if let Some(v) = self.struct_at(w) {
+            out.push((v, None));
+        }
         for (n, f) in self.families_at(w) {
             out.push((Val::Itself { n, f }, None));
         }
@@ -541,7 +543,9 @@ impl Checker {
                 if let Some(s) = self.sig_stars(b).iter().find(|s| s.at == j) {
                     if let (StarK::El(v), Ok(up)) = (&s.k, self.sig_upsilon(b)) {
                         let at = s.at as usize;
-                        self.note_family(up[at - 1], *v, &up[at..at + 8]);
+                        if let Ok(x) = self.el_carrier(up[at - 1]) {
+                            self.note_family(x, *v, &up[at..at + 8]);
+                        }
                     }
                 }
             }

@@ -1,0 +1,52 @@
+-- Vignette 98 (S156). Carriers that are full over their base (sheet §8): every
+-- arrow g of B between two images has a chosen arrow d over it, and every arrow
+-- over g is the chosen one (e). `Img(g)` is the first X full over L with a map
+-- from G over g.
+import "prelude.ktt"
+import "core"
+coh esy (A B : *) (f g : A -> B) (c : f == g) : g == f
+coh asE (W H : *) (h : W -> H) (X : *) (a : H -> X) (L : *) (p : X -> L) : comp(h, comp(a, p)) == comp(comp(h, a), p)
+coh mvc (x y : *) (a b : x -> y) (m n : a -> b) (e : m == n) (a2 : x -> y) (ka : a == a2) (b2 : x -> y) (kb : b == b2) : mv(m, ka, kb) == mv(n, ka, kb)
+coh mvb (x y : *) (a a2 : x -> y) (ka : a == a2) (b b2 : x -> y) (kb : b == b2) (z : a2 -> b2) : mv(mv(z, esy(ka), esy(kb)), ka, kb) == z
+coh lE (W H : *) (h : W -> H) (L : *) (u v : H -> L) (c c2 : u -> v) (e : c == c2) : whiskL(h, c) == whiskL(h, c2)
+coh first (W H : *) (h : W -> H) (X : *) (a b : H -> X) (d : a -> b) (L : *) (p : X -> L)
+  : whiskR(whiskL(h, d), p) == mv(whiskL(h, whiskR(d, p)), asE(h, a, p), asE(h, b, p))
+coh tr4 (X Y : *) (f g : X -> Y) (s t : f -> g) (a : s == t) (u : f -> g) (b : t == u) (v : f -> g) (c : u == v) (w : f -> g) (d : v == w) : s == w
+
+-- the arrows g of the base between two images, and the arrows r over such a g
+let Arrows (X L : *) (p : X -> L) := Last{ (W : *) (a b : W -> X) (g : comp(a, p) -> comp(b, p)) }
+let Fillers (X L : *) (p : X -> L) := Last{ (W : *) (h : W -> Arrows(X, L, p)) (r : comp(h, ups(Arrows(X, L, p); a)) -> comp(h, ups(Arrows(X, L, p); b)))
+  (k : whiskL(h, ups(Arrows(X, L, p); g)) == mv(whiskR(r, p), esy(asE(h, ups(Arrows(X, L, p); a), p)), esy(asE(h, ups(Arrows(X, L, p); b), p)))) }
+-- the cell over which e lies: (h;d);p == h;(d;p) == h;g == r;p
+let omega (X L : *) (p : X -> L) (d : ups(Arrows(X, L, p); a) -> ups(Arrows(X, L, p); b)) (o : whiskR(d, p) == ups(Arrows(X, L, p); g))
+  : whiskR(whiskL(ups(Fillers(X, L, p); h), d), p) == whiskR(ups(Fillers(X, L, p); r), p)
+  := tr4(first(ups(Fillers(X, L, p); h), d, p),
+         mvc(lE(ups(Fillers(X, L, p); h), o), asE(ups(Fillers(X, L, p); h), ups(Arrows(X, L, p); a), p), asE(ups(Fillers(X, L, p); h), ups(Arrows(X, L, p); b), p)),
+         mvc(ups(Fillers(X, L, p); k), asE(ups(Fillers(X, L, p); h), ups(Arrows(X, L, p); a), p), asE(ups(Fillers(X, L, p); h), ups(Arrows(X, L, p); b), p)),
+         mvb(asE(ups(Fillers(X, L, p); h), ups(Arrows(X, L, p); a), p), asE(ups(Fillers(X, L, p); h), ups(Arrows(X, L, p); b), p), whiskR(ups(Fillers(X, L, p); r), p)))
+let Img (G L : *) (g : G -> L) := First{ (X : *) (p : X -> L)
+  (d : ups(Arrows(X, L, p); a) -> ups(Arrows(X, L, p); b)) (od : whiskR(d, p) == ups(Arrows(X, L, p); g))
+  (e : whiskL(ups(Fillers(X, L, p); h), d) == ups(Fillers(X, L, p); r)) (oe : whiskr(e; p) == omega(X, L, p, d, od))
+  (j : G -> X) (oj : comp(j, p) == g) }
+check "the full image" (G L : *) (g : G -> L) : * := car(Img(G, L, g); X)
+check "its map to L" (G L : *) (g : G -> L) : car(Img(G, L, g); X) -> L := ups(Img(G, L, g); p)
+check "the chosen arrows" (G L : *) (g : G -> L) : _ := ups(Img(G, L, g); d)
+check "every arrow is a chosen one" (G L : *) (g : G -> L) : _ := ups(Img(G, L, g); e)
+
+-- Over ⋆: the first of the two entries, a chosen arrow over every map between
+-- objects of the family. Its source is X ↓ X over ⋆. The second entry needs
+-- that transport commutes with base change along h (S150), and is not here.
+coh asL (A B : *) (f : A -> B) (C : *) (g : B -> C) (D : *) (h : C -> D) : comp(comp(f, g), h) == comp(f, comp(g, h))
+coh trs (X Y : *) (s t : X -> Y) (a : s == t) (u : X -> Y) (b : t == u) (v : X -> Y) (c : u == v) (w : X -> Y) (d : v == w) : s == w
+coh wl (A B : *) (f : A -> B) (C : *) (u v : B -> C) (c : u == v) : comp(f, u) == comp(f, v)
+coh wr (A B : *) (u v : A -> B) (c : u == v) (C : *) (f : B -> C) : comp(u, f) == comp(v, f)
+let Maps (X : *) (F : Fib(X)) := Last{ (W : *) (a b : W -> X) (g : pull(a; F) ~> pull(b; F)) }
+-- a map a*F -> b*F over W, as a map a*F -> F over b
+let val {A P E W X : *} {m : A -> P} {s : P -> W} {t : A -> W} (c : comp(m, s) == t) {e : P -> E} {p : E -> X} {b : W -> X} (i : comp(e, p) == comp(s, b)) : comp(comp(m, e), p) == comp(t, b)
+  := trs(asL(m, e, p), wl(m, i), asE(m, s, b), wr(c, b))
+let Arr (E : Fib(Top)) := First{ (X : *) (F : Fib(X)) (z : Top -> X) (w : z over E) (d : ups(Maps(X, F); a) -> ups(Maps(X, F); b))
+  (o : d over (comp(ups(Maps(X, F); g.m), ups(Pb(F.p, ups(Maps(X, F); b)); e)), val(ups(Maps(X, F); g.c), ups(Pb(F.p, ups(Maps(X, F); b)); i)))) }
+check "an arrow over every map of the family" (E : Fib(Top)) : * := car(Arr(E); X)
+check "its transport is the map" (E : Fib(Top)) : _ := ups(Arr(E); o.m)
+fail "an arrow over the wrong map" (E : Fib(Top)) : * := car(First{ (X : *) (F : Fib(X)) (z : Top -> X) (w : z over E) (d : ups(Maps(X, F); a) -> ups(Maps(X, F); b))
+  (o : d over (ups(Pb(F.p, ups(Maps(X, F); a)); e), ups(Pb(F.p, ups(Maps(X, F); a)); i))) }; X)

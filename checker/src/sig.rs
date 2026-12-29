@@ -27,7 +27,6 @@
 //! `lim` targets as notation.
 
 use crate::check::Checker;
-use crate::star::Gen;
 use crate::starsig::{comps, star_at, whole, Comp, Places};
 use crate::syntax::*;
 
@@ -51,13 +50,6 @@ enum Place {
     Extended,
 }
 
-/// W_u(h), if the source u is not over Γ, and W_v(h)
-struct Square {
-    wu: Option<TmId>,
-    wv: TmId,
-}
-/// an end of a cell between families: its value in σ and in τ, and its component
-type SqEnd = (TmId, TmId, TmId);
 
 impl Checker {
     /// the table of places, for (form), (lift) and (unit)
@@ -575,10 +567,6 @@ impl Checker {
     /// W is not covariant, but w is preserved: κ : w[σ] ≡ S(h) ; w[τ] is (nat)
     /// at this type, and W(h) is |κ| followed by the projection
     fn struct_nat(&mut self, w: &Val, j: usize, part: usize, mc: &Mc) -> R<TmId> {
-        Ok(self.struct_nat_at(w, j, part, mc, false)?.0)
-    }
-    /// the same, with the cell W(1_σ) ≡ 1 if `one_too`
-    fn struct_nat_at(&mut self, w: &Val, j: usize, part: usize, mc: &Mc, one_too: bool) -> R<(TmId, Option<TmId>)> {
         let (b, sg) = (mc.b, mc.sg.clone());
         let (tau, h) = match &mc.mor {
             Some((t, h)) => (t.clone(), h.clone()),
@@ -596,7 +584,7 @@ impl Checker {
         let qg = self.val_map(&wg)?;
         let pb = self.pull(qg, sh)?;
         let c = self.eqt(star, tot, pb);
-        let (k, kbeta) = self.nat_heads(b, part, c, &blk);
+        let (k, _) = self.nat_heads(b, part, c, &blk);
         // at 1_σ it is W ≡ W ×_S S along 1, moved along S(1) ≡ 1
         let one = self.id(y)?;
         let at1 = self.place_nat(s, j, part, &Mc { b, sg: sg.clone(), mor: None })?;
@@ -612,7 +600,7 @@ impl Checker {
             let pb = ck.pull(q, f)?;
             Ok(ck.eqt(star, tot, pb))
         })?;
-        let (id, id_lift) = self.self_pull(q)?;
+        let (id, _) = self.self_pull(q)?;
         let p = self.con_pt(true, one, over, id, at1, beta)?;
         let mut a = sg[..part].to_vec();
         a.extend_from_slice(&tau[..part]);
@@ -625,87 +613,8 @@ impl Checker {
         let qt = self.val_map(&wt)?;
         let pb = self.pull_sg(qt, sh)?;
         let (e, pr) = (self.coh_abs(kappa)?, self.uni(pb, 1));
-        let r = self.comp(e, pr)?;
-        if !one_too {
-            return Ok((r, None));
-        }
-        // κ at 1_σ is p by (nat-β), and p is the inverse data `id` moved along
-        // S(1) ≡ 1. So |κ| ; pr ≡ |id| ; pr ≡ ⟨1, q, _⟩ ; pr ≡ 1
-        let t = self.mapt(tot, tot);
-        let e1 = self.id(tot)?;
-        let pr_at = |ck: &mut Checker, z: TmId, f: TmId| -> R<TmId> {
-            let pb = ck.pull_sg(q, f)?;
-            let (e, pr) = (ck.coh_abs(z)?, ck.uni(pb, 1));
-            ck.comp(e, pr)
-        };
-        let r1 = self.refl(one)?;
-        let id_moved = self.con_pt(true, one, over, id, one, r1)?;
-        let c0 = self.conb_pt(true, one, over, id)?;
-        let c0 = self.cong1(true, id, id_moved, c0, &mut |ck, z| pr_at(ck, z, one))?;
-        let pb1 = self.pull_sg(q, one)?;
-        let i0 = self.swap_one(q)?;
-        let sg1 = vec![tot, e1, q, i0];
-        let (m, pr1) = (self.lft(pb1, sg1.clone(), 0), self.uni(pb1, 1));
-        let c1 = self.whisk1(id_lift, pr1, false)?;
-        let c2 = self.cone_beta1(pb1, &sg1, 1)?;
-        let xs = [pr_at(self, id_moved, one)?, pr_at(self, id, one)?, self.comp(m, pr1)?, e1];
-        let p0 = self.glue(t, &xs, &[(1, 0, c0), (1, 2, c1), (2, 3, c2)], 0, 3)?;
-        let d = self.over_pt(true, one, &mut |ck, f, c| {
-            let z = ck.con_pt(true, one, over, id, f, c)?;
-            let l = pr_at(ck, z, f)?;
-            Ok(ck.eqt(t, l, e1))
-        })?;
-        let p1 = self.con_pt(true, one, d, p0, at1, beta)?;
-        let mut a = sg[..part].to_vec();
-        a.push(p);
-        let kb = self.st.tm(Tm::Sg(kbeta, bj, a));
-        self.infer(kb)?;
-        let c3 = self.cong1(true, p, kappa, kb, &mut |ck, z| pr_at(ck, z, sh))?;
-        let xs = [r, pr_at(self, p, sh)?, e1];
-        let o = self.glue(t, &xs, &[(1, 0, c3), (1, 2, p1)], 0, 2)?;
-        Ok((r, Some(o)))
+        self.comp(e, pr)
     }
-
-    /// The end of the cell between families that starts at the part j, for
-    /// the first part of it: the term of ⋆ where the map ends, if its total
-    /// object is not covariant. That is a U(Ψ) over Core(Z)
-    fn fixed_end(&mut self, b: BrepId, j: usize) -> R<Option<(Val, usize, Vec<usize>)>> {
-        let stars = self.sig_stars(b);
-        let Some(s) = star_at(&stars, j).filter(|s| s.at as usize == j) else { return Ok(None) };
-        // the maps of the boundary, the lowest pair first
-        let (f, g, bs): (_, _, Vec<TmId>) = match &s.k {
-            StarK::Cell(_, f, g, bs) => (f, g, bs.iter().map(|x| x.0).collect()),
-            StarK::Cell1(f, g, bs) => (f, g, bs.iter().flat_map(|x| [x.0, x.1]).collect()),
-            _ => return Ok(None),
-        };
-        let w = if self.star_source(b, j).as_ref() == Some(f) { g } else { f };
-        if !matches!(w, Val::Struct { .. }) {
-            return Ok(None);
-        }
-        let vars: Vec<VarId> = self.gens_tm(b)?[..j].iter().map(|&t| if let Tm::Var(v) = *self.st.tmd(t) { v } else { unreachable!() }).collect();
-        let ts: Vec<TmId> = vars.iter().map(|&v| self.st.var(v)).collect();
-        let (_, es) = self.sig_entries(b)?;
-        self.note_els(&stars, &ts, true);
-        let wg = self.st.open_val(w, &ts);
-        let tot = self.val_total(&wg)?;
-        let pl = self.mor_places(&es[..j], &vars);
-        if self.covariant(tot, &pl) {
-            return Ok(None);
-        }
-        // the ends of a cell ≡ are entries, whose components are used
-        let mut ends = vec![];
-        for m in bs {
-            let Tm::BVar(0, k) = *self.st.tmd(m) else {
-                return Err(format!("(con) at (mor): a cell ≡ between cells of families that are not entries, {}, into a term U(Ψ) that is not covariant", self.pp(m)));
-            };
-            ends.push(k as usize);
-        }
-        // the shortest initial part of Δ that v mentions, as at a source, so
-        // that W_v(h) is one term at all cells that end in v
-        let n = (0..j).rev().find(|&k| self.st.mentions_var(tot, &vars[k..k + 1])).map_or(0, |k| k + 1);
-        Ok(Some((w.clone(), whole(&stars, n), ends)))
-    }
-
 
     /// generic τ⃗ and h⃗ : σ → τ over the first j entries: (τ⃗ ++ h⃗ variables, τ⃗ terms).
     /// The same call gives the same variables, so that what is known of terms
@@ -965,18 +874,6 @@ impl Checker {
         if es[j].ty == star {
             return Ok(self.st.arr(star, sg[j], tau[j]));
         }
-        // a map m of total objects u → v: m_σ ; W_v(h) ≡ W_u(h) ; m_τ. If W_v is
-        // covariant the left side is written with (nat), which is ≡ to it
-        if let Some((w, part, ends)) = self.fixed_end(b, j)? {
-            let mc = Mc { b, sg: sg.to_vec(), mor: Some((tau.to_vec(), h[..i].to_vec())) };
-            let wv = self.struct_nat(&w, j, part, &mc)?;
-            let wu = self.source_map(b, &es, j, &mc)?;
-            let ends: Vec<SqEnd> = ends.iter().map(|&k| (sg[k], tau[k], h[self.sig_ncomps(b, k)])).collect();
-            let sq = Square { wu, wv };
-            let (l, r) = (self.sq_left(&sq, &ends, sg[j])?, self.sq_right(&sq, &ends, tau[j])?);
-            let t = self.infer(r)?;
-            return Ok(self.st.ty(Ty::Eqv(t, l, r)));
-        }
         let (nat, _) = self.sig_cty(b, sg, j)?;
         let bj = self.sig_prefix(b, j)?;
         let pj = self.sig_one_whisk(b, &es, sg, j, None)?;
@@ -1039,11 +936,6 @@ impl Checker {
                 out.push(self.id(sg[j])?);
                 continue;
             }
-            if let Some((w, part, ends)) = self.fixed_end(b, j)? {
-                let c = self.fixed_end_one(b, &es, sg, j, (&w, part), &ends, &out)?;
-                out.push(c);
-                continue;
-            }
             let (_, natb) = self.sig_cty(b, sg, j)?;
             let bj = self.sig_prefix(b, j)?;
             let pj = self.sig_one_whisk(b, &es, sg, j, Some(out.clone()))?;
@@ -1052,201 +944,6 @@ impl Checker {
             out.push(self.st.tm(Tm::Sg(natb, bj, a)));
         }
         Ok(out)
-    }
-
-    /// W_u(h) for the source of the part j, a map or a cell of total objects;
-    /// none if the source is over Γ
-    fn source_map(&mut self, b: BrepId, es: &[Entry], j: usize, mc: &Mc) -> R<Option<TmId>> {
-        let Brep::Sig(_, _, rec, _) = self.st.breps.get(b).clone() else { return Err("internal: not a signature".into()) };
-        let (ins, _) = self.sig_entry_parts(es[j].ty)?;
-        let (part, open) = rec[j][0];
-        if let Tm::BVar(0, k) = *self.st.tmd(ins[0]) {
-            if es[k as usize].ty == self.st.star {
-                let Some((_, h)) = &mc.mor else { return Err("internal: a square without its morphism".into()) };
-                return Ok(self.sig_maps(b, h)[k as usize]);
-            }
-        }
-        if !open {
-            return Ok(None);
-        }
-        Ok(Some(match self.star_source(b, j).filter(|w| matches!(w, Val::Struct { .. })) {
-            Some(w) => self.struct_nat(&w, j, part as usize, mc)?,
-            None => self.place_nat(ins[0], j, part as usize, mc)?,
-        }))
-    }
-
-    /// x_σ ; W_v(h) for a map x_σ of total objects. For a cell x_σ : a ≡ a′
-    /// the square of a′ comes after it (`ends`: the pairs a, a′, the lowest
-    /// first, each with its value in τ and its component)
-    fn sq_left(&mut self, sq: &Square, ends: &[SqEnd], x: TmId) -> R<TmId> {
-        let Some((&a2, r)) = ends.split_last() else { return self.comp(x, sq.wv) };
-        let (&a, low) = r.split_last().ok_or("internal: an end alone")?;
-        let c = if low.is_empty() {
-            self.whisk1(x, sq.wv, false)?
-        } else {
-            self.cong1(false, a.0, a2.0, x, &mut |ck, z| ck.sq_left(sq, low, z))?
-        };
-        let xs = [self.sq_left(sq, low, a.0)?, self.sq_left(sq, low, a2.0)?, self.sq_right(sq, low, a2.1)?];
-        let t = self.infer(xs[0])?;
-        self.glue(t, &xs, &[(0, 1, c), (1, 2, a2.2)], 0, 2)
-    }
-    /// W_u(h) ; y_τ, and for a cell y_τ : a ≡ a′ the square of a before it
-    fn sq_right(&mut self, sq: &Square, ends: &[SqEnd], y: TmId) -> R<TmId> {
-        let Some((&a2, r)) = ends.split_last() else {
-            return match sq.wu { Some(f) => self.comp(f, y), None => Ok(y) };
-        };
-        let (&a, low) = r.split_last().ok_or("internal: an end alone")?;
-        let c = match sq.wu {
-            None => y,
-            Some(f) if low.is_empty() => self.whisk1(y, f, true)?,
-            _ => self.cong1(false, a.1, a2.1, y, &mut |ck, z| ck.sq_right(sq, low, z))?,
-        };
-        let xs = [self.sq_left(sq, low, a.0)?, self.sq_right(sq, low, a.1)?, self.sq_right(sq, low, a2.1)?];
-        let t = self.infer(xs[0])?;
-        self.glue(t, &xs, &[(0, 1, a.2), (1, 2, c)], 0, 2)
-    }
-
-    /// The component of 1_σ at the part j, with a target v that is not
-    /// covariant
-    fn fixed_end_one(&mut self, b: BrepId, es: &[Entry], sg: &[TmId], j: usize, (w, part): (&Val, usize), ends: &[usize], ones: &[TmId]) -> R<TmId> {
-        let mc = Mc { b, sg: sg.to_vec(), mor: Some((sg.to_vec(), ones.to_vec())) };
-        let (wv, o) = self.struct_nat_at(w, j, part, &mc, true)?;
-        let o = o.ok_or("internal: W(1) ≡ 1")?;
-        let wu = self.source_map(b, es, j, &mc)?;
-        // W_u(1_σ) ≡ 1
-        let f = match wu {
-            None => None,
-            Some(wu) => {
-                let (u, _) = self.ends(wu)?;
-                let one = self.id(u)?;
-                let Brep::Sig(_, _, rec, _) = self.st.breps.get(b).clone() else { return Err("internal: not a signature".into()) };
-                let (ins, _) = self.sig_entry_parts(es[j].ty)?;
-                let part = rec[j][0].0 as usize;
-                Some(if wu == one {
-                    self.refl(one)?
-                } else if let Some(w) = self.star_source(b, j).filter(|w| matches!(w, Val::Struct { .. })) {
-                    self.struct_nat_at(&w, j, part, &mc, true)?.1.ok_or("internal: W(1) ≡ 1")?
-                } else {
-                    // (nat-β) at the identity
-                    let (blk, tt) = self.sig_generic(b, sg, part)?;
-                    let xt = self.st.open_tm(ins[0], &tt);
-                    let c = self.st.multi(vec![u], xt);
-                    let (_, kb) = self.nat_heads(b, part, c, &blk);
-                    let bj = self.sig_prefix(b, part)?;
-                    let mut a = sg[..part].to_vec();
-                    a.push(one);
-                    let c = self.st.tm(Tm::Sg(kb, bj, a));
-                    self.infer(c)?;
-                    c
-                })
-            }
-        };
-        let ends: Vec<SqEnd> = ends.iter().map(|&k| (sg[k], sg[k], ones[self.sig_ncomps(b, k)])).collect();
-        self.sq_one(&Square { wu, wv }, f, o, &ends, sg[j])
-    }
-
-    /// L(x) ≡ R(x) if W_u ≡ 1 by f and W_v ≡ 1 by o. At a map x both are ≡ x.
-    /// At a cell x : a ≡ a′ this is (con) at (≡), and at refl the units
-    fn sq_one(&mut self, sq: &Square, f: Option<TmId>, o: TmId, ends: &[SqEnd], x: TmId) -> R<TmId> {
-        let Some((&a2, r)) = ends.split_last() else {
-            let t = self.infer(x)?;
-            let (u, v) = self.ends(x)?;
-            let one = self.id(v)?;
-            let mut xs = vec![self.sq_left(sq, &[], x)?, self.comp(x, one)?, x];
-            let mut cs = vec![(0, 1, self.whisk1(o, x, true)?), (1, 2, self.unit_r(x)?)];
-            if let Some(f) = f {
-                let one = self.id(u)?;
-                xs.extend([self.comp(one, x)?, self.sq_right(sq, &[], x)?]);
-                cs.extend([(3, 2, self.unit_l(x)?), (4, 3, self.whisk1(f, x, false)?)]);
-            }
-            let n = xs.len() - 1;
-            return self.glue(t, &xs, &cs, 0, n);
-        };
-        let (&a, low) = r.split_last().ok_or("internal: an end alone")?;
-        let u = a.0;
-        let with = |y: TmId, hy: TmId| [low, &[a, (y, y, hy)]].concat();
-        let ct = self.over_pt(false, u, &mut |ck, y, c| {
-            let hy = ck.sq_one(sq, f, o, low, y)?;
-            let (l, r) = (ck.sq_left(sq, &with(y, hy), c)?, ck.sq_right(sq, &with(y, hy), c)?);
-            let t = ck.infer(l)?;
-            Ok(ck.eqt(t, l, r))
-        })?;
-        // at y := u, c := refl
-        let ru = self.refl(u)?;
-        let (p, q) = (self.sq_left(sq, low, u)?, self.sq_right(sq, low, u)?);
-        let t = self.infer(p)?;
-        let unit = |ck: &mut Checker, left: bool| -> R<(TmId, TmId)> {
-            let base = if left { p } else { q };
-            let rb = ck.refl(base)?;
-            if !left && sq.wu.is_none() {
-                let r2 = ck.refl(ru)?;
-                return Ok((ru, r2));
-            }
-            if low.is_empty() {
-                // refl whiskered by a map
-                let k = if left { ck.whisk1(ru, sq.wv, false)? } else { ck.whisk1(ru, sq.wu.unwrap_or(ru), true)? };
-                let (g, x, z) = if left { (sq.wv, ck.ends(u)?.0, ck.ends(sq.wv)?.1) } else { (sq.wu.unwrap_or(ru), ck.ends(sq.wu.unwrap_or(ru))?.0, ck.ends(u)?.1) };
-                let y = if left { ck.ends(u)?.1 } else { ck.ends(u)?.0 };
-                let c = ck.coh_with("whisk refl", format!("sq whisk refl {}", left), &[x, y, z, u, g], &mut |ck, v, i| {
-                    Ok(match i {
-                        0..=2 => ck.st.star,
-                        3 => if left { ck.mapt(v[0], v[1]) } else { ck.mapt(v[1], v[2]) },
-                        4 => if left { ck.mapt(v[1], v[2]) } else { ck.mapt(v[0], v[1]) },
-                        _ => {
-                            let r = ck.refl(v[3])?;
-                            let w = ck.whisk1(r, v[4], !left)?;
-                            let m = if left { ck.comp(v[3], v[4])? } else { ck.comp(v[4], v[3])? };
-                            let rm = ck.refl(m)?;
-                            let t = ck.infer(w)?;
-                            ck.eqt(t, w, rm)
-                        }
-                    })
-                })?;
-                return Ok((k, c));
-            }
-            let mut g = |ck: &mut Checker, z: TmId| if left { ck.sq_left(sq, low, z) } else { ck.sq_right(sq, low, z) };
-            let k = ck.cong1(false, u, u, ru, &mut g)?;
-            let ct = ck.over_pt(false, u, &mut |ck, y, _| {
-                let gy = g(ck, y)?;
-                let t = ck.infer(base)?;
-                Ok(ck.eqt(t, base, gy))
-            })?;
-            Ok((k, ck.conb_pt(false, u, ct, rb)?))
-        };
-        let ((k1, b1), (k2, b2)) = (unit(self, true)?, unit(self, false)?);
-        let hu = self.sq_one(sq, f, o, low, u)?;
-        if hu != a.2 {
-            return Err("internal: the identity at an end of a cell between families".into());
-        }
-        // k₁ ≡ refl, k₂ ≡ refl ⊢ k₁ · H ≡ H · k₂
-        let p0 = {
-            let flat = self.shape(t)?.replace("g0", "a");
-            let key = format!("sq units {}", flat);
-            let mut g = Gen::default();
-            let t2 = self.like(&mut g, t, true, None)?;
-            let (vp, vq) = (self.gv(&mut g, t2, p), self.gv(&mut g, t2, q));
-            let mut loops = vec![];
-            for (v, k, b) in [(vp, k1, b1), (vq, k2, b2)] {
-                let tk = self.eqt(t2, v, v);
-                let vk = self.gv(&mut g, tk, k);
-                let rv = self.refl(v)?;
-                let tb = self.eqt(tk, vk, rv);
-                self.gv(&mut g, tb, b);
-                loops.push(vk);
-            }
-            let th = self.eqt(t2, vp, vq);
-            let vh = self.gv(&mut g, th, hu);
-            match self.known(&key, &g.args)? {
-                Some(r) => r,
-                None => {
-                    let l = self.glue(t2, &[vp, vp, vq], &[(0, 1, loops[0]), (1, 2, vh)], 0, 2)?;
-                    let r = self.glue(t2, &[vp, vq, vq], &[(0, 1, vh), (1, 2, loops[1])], 0, 2)?;
-                    let ty = self.eqt(th, l, r);
-                    self.gen_coh("units", key, g, ty)?
-                }
-            }
-        };
-        self.con_pt(false, u, ct, p0, a2.0, x)
     }
 
     /// υ as a structure

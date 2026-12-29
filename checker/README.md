@@ -41,10 +41,10 @@ Two terms or types count as the same if they differ only in the order of the
 entries in the contexts of coherences. This is a change that `replay.ml` makes to
 the equality of the extracted table, and Rocq has no proof about it.
 
-Result on 2026-12-29: 10,276 items accepted by both, 228 refused by both, 7 known
-differences (`rocq/Tests/replay-known.txt`, S165), no other verdicts, and 36 items
+Result on 2026-12-29: 10,272 items accepted by both, 228 refused by both, no known
+differences (they would be in `rocq/Tests/replay-known.txt`), no other verdicts, and 37 items
 without an answer from the table in 20 seconds. A coherence that several files
-import is counted in each, and so is an item without an answer. The 36 are 26
+import is counted in each, and so is an item without an answer. The 37 are 27
 different items. Most of them agree when they get minutes, and S170 lists the
 others. `ONLY=NAME,… LIMIT=3000 replay FILE.rx` runs single items.
 
@@ -307,13 +307,9 @@ legs in another order than on the sheet.
   not be first or last. It stands in `Mor{…}`, `Nat{…}` and `NatB{…}` only, since
   it has no first or last structure. The sources and the target of each entry are
   covariant in the carriers, and an entry into a carrier over ⋆ is followed by its
-  value, unless it is the last one. A cell between families over Core(X) may end
-  in a term v = U(Ψ) that is not covariant. Its component is then the composite
-  form of the sheet, m_σ ; W_v(h) ≡ W_u(h) ; m_τ, and the corresponding square for
-  a cell ≡. Where W_v is covariant the checker writes the left side with (nat),
-  as the Rocq kernel does; the two are ≡. Not covered: a cell ≡ between such
-  cells when they are not entries, which is refused with an error (S156).
-  Vignette 110.
+  value, unless it is the last one. The map of a cell between
+  families ends in a covariant total object too. So a U(Ψ) that is not covariant
+  may be a value or the source of such a cell, and not its target. Vignette 110.
 - **Lists are no objects (S169).** `lst(A, B)` writes the sources of a map or of a
   coherence. The sheet has (lift) at an object only, so a list is refused as an
   object, as a target, and as the apex of a structure. What holds at a list is

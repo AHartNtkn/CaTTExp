@@ -1730,6 +1730,54 @@ impl Checker {
                                                             match self.rt_gen_auto(rn_, ika_, &exr) { Ok(_) => eprintln!("OTK: R_n ≡ IKA ({}) ok", force_all), Err(e) => { let i = e.find("argument for").or(e.find("GEN head over")).unwrap_or(0); eprintln!("OTK: R_n ≡ IKA ({}) failed: {}", force_all, e[i..].chars().take(20000).collect::<String>()) } }
                                                         }
                                                     }
+                                                    if std::env::var("KNN_NEW").is_ok() {
+                                                        let mut ex: Vec<(String, TmId)> = base.clone();
+                                                        for (n, t) in ka_.iter() {
+                                                            if ex.iter().any(|e| e.1 == *t) { continue; }
+                                                            if !matches!(self.st.tmd(*t), Tm::Var(_)) { let p_ = self.pp(*t); if p_.starts_with("comp(") || p_.starts_with("mcomp(") { eprintln!("OTK: KNN_NEW drop {} = {}", n, p_.chars().take(80).collect::<String>()); continue; } }
+                                                            if std::env::var("KNN_NEW_DROP").unwrap_or_default().split(',').any(|d| d == n.as_str()) { eprintln!("OTK: KNN_NEW drop coh {}", n); continue; }
+                                                            ex.push((n.clone(), *t));
+                                                        }
+                                                        for (pre, xs) in [("i", &ia), ("f", &fa2)] {
+                                                            let nn = xs.len();
+                                                            for (k, &x) in xs.iter().enumerate() {
+                                                                if ex.iter().any(|e| e.1 == x) || matches!(self.st.tmd(x), Tm::Var(_)) { continue; }
+                                                                { let p_ = self.pp(x); if p_.starts_with("comp(") || p_.starts_with("mcomp(") || p_.starts_with("id(") { continue; } }
+                                                                let ty = self.infer(x)?;
+                                                                let f_ = (!matches!(self.st.tmd(x), Tm::Coh(..)) && matches!(self.st.tyd(ty), Ty::Eqv(..))) || (pre == "i" && k + 2 >= nn && std::env::var("KNN_NEW_REST").is_ok());
+                                                                ex.push((format!("{}{}{}", if f_ { "!" } else { "" }, pre, k), x));
+                                                            }
+                                                        }
+                                                        let mut subs: Vec<TmId> = vec![]; { let mut st = vec![kfp, knid]; let mut sn = std::collections::HashSet::new(); while let Some(x) = st.pop() { if !sn.insert(x) { continue; } if matches!(self.st.tmd(x), Tm::Sg(..)) { subs.push(x); } match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } } }
+                                                        for (ix, &t) in subs.iter().enumerate() {
+                                                            let Ok((_, l_, _)) = self.eq_ends(t) else { continue };
+                                                            let Ok((ws_, k_)) = self.etr_parts(l_) else { continue };
+                                                            if self.esym_arg_pub(ws_).is_err() || !ex.iter().any(|e| e.1 == k_ && e.0.starts_with('!')) { continue; }
+                                                            let Ok((sx, stt)) = self.rt_aks(t) else { continue };
+                                                            if let Some(e) = ex.iter_mut().find(|e| e.1 == t) { e.0 = format!("!nX{}", ix); } else { ex.push((format!("!nX{}", ix), t)); }
+                                                            ex.push((format!("!nS{}", ix), sx)); ex.push((format!("!nT{}", ix), stt));
+                                                            eprintln!("OTK: KNN_NEW solved {}", ix);
+                                                        }
+                                                        if std::env::var("KNN_NEW_Q").is_ok() {
+                                                            let mut st = vec![kfp, knid]; let mut sn = std::collections::HashSet::new(); let mut qs: Vec<(String, TmId)> = vec![];
+                                                            while let Some(x) = st.pop() {
+                                                                if !sn.insert(x) { continue; }
+                                                                let t_ = self.pp(x);
+                                                                let simple = |s: &str, pre: &str| s.strip_prefix(pre).and_then(|r| r.strip_suffix(')')).map(|r| r.split(", ").count() == 2 && r.split(", ").all(|w| !w.is_empty() && w.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '\'' || c == '′'))).unwrap_or(false);
+                                                                if (simple(&t_, "comp(") || simple(&t_, "whiskR(")) && !qs.iter().any(|q| q.1 == x) && !ex.iter().any(|e| e.1 == x) { qs.push((t_, x)); }
+                                                                if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); }
+                                                                match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                            }
+                                                            qs.sort_by_key(|q| q.0.starts_with("whiskR"));
+                                                            for (i, (t_, x)) in qs.iter().enumerate() { eprintln!("OTK: KNN_NEW Q {}", t_); ex.push((format!("!nQ{}", i), *x)); }
+                                                        }
+                                                        let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                        if std::env::var("KNN_FULL").is_ok() { crate::check::PP_FULL.store(true, std::sync::atomic::Ordering::Relaxed); }
+                                                        let rg_ = self.rt_gen_auto(kfp, knid, &exr);
+                                                        crate::check::PP_FULL.store(false, std::sync::atomic::Ordering::Relaxed);
+                                                        if let Err(e) = &rg_ { if std::env::var("KNN_FULL").is_ok() { let _ = std::fs::write("/tmp/knnfull.txt", e); } }
+                                                        match rg_ { Ok(g_) => { eprintln!("OTK: KN′ ≡ IKA;KNB ok"); self.slots.insert("OTKNEQ", g_); }, Err(e) => { let i = e.rfind("]:").unwrap_or(0); eprintln!("OTK: KNN_NEW failed: {} … {}", e.chars().take(200).collect::<String>(), &e[i..]) } }
+                                                    }
                                                     for (vn, other) in [("IKA;KNB", knid), ("R_n;KNB", knid2)] {
                                                         let mut ex: Vec<(String, TmId)> = base.clone();
                                                         let onlyf = std::env::var("KNN_ONLYF").is_ok();

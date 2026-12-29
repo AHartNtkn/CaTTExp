@@ -5,31 +5,7 @@ From CaTTExp.Facts Require Import AmbientOperationFormation PlacesAmbientSyntax 
   SignatureProjectionTyping SliceProjectionSteps SourceMap SourceSubstitution StructureSourceSubstitution Substitution.
 Import ListNotations.
 
-Definition no_base_entry (e : entry) : Prop :=
-  match e with proj _ | el _ _ => False | _ => True end.
-
-Local Lemma locate_no_base_prefix es : forall latest i,
-  Forall no_base_entry latest -> Forall no_base_entry es ->
-  match locate_ latest es i with
-  | Some (before, _, _, _) => Forall no_base_entry before
-  | None => True
-  end.
-Proof.
-  induction es as [|e es IH]; intros latest i L R; [exact I|].
-  cbn [locate_]. destruct (i <? entry_size e); [exact L|].
-  apply IH; [constructor; [exact (Forall_inv R)|exact L]|exact (Forall_inv_tail R)].
-Qed.
-
-Lemma no_base_lookups es i : Forall no_base_entry es ->
-  proj_of es i = None /\ el_of es i = None.
-Proof.
-  intro plain. unfold proj_of, el_of, locate.
-  pose proof (locate_no_base_prefix es [] i (Forall_nil _) plain) as found.
-  destruct (locate_ [] es i) as [[[[latest e] earlier] j]|]; [|now split].
-  destruct latest as [|a more]; [now destruct e|].
-  pose proof (Forall_inv found) as first.
-  destruct a; try contradiction; now destruct e.
-Qed.
+From CaTTExp.Facts Require Export RelativePlaceLookup.
 
 Local Lemma closed_plain_fields later :
   Forall (fun e => match e with field _ _ => True | _ => False end) later ->

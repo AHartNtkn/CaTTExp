@@ -232,6 +232,13 @@ Facts/BinaryProductFormation.v
 Facts/CoreFormation.v
 Facts/PullbackFormation.v
 Facts/SelfPullFormation.v
+Facts/PullbackMorphismFormation.v
+Facts/SelfPullUnitFormation.v
+Facts/ConeProjectionFormation.v
+Facts/SelfPullProjectionCoherences.v
+Facts/SelfPullMorphismFormation.v
+Facts/SelfPullEndomorphismFormation.v
+Facts/SelfPullPasteFormation.v
 Facts/ArrowsOverFormation.v
 Facts/FillersOverFormation.v
 Facts/FillersOverGeneratorTyping.v
@@ -348,7 +355,10 @@ Facts/RecordedSignatureSyntax.v
 Facts/RecordedMotivePlacement.v
 Facts/FirstRelativePlaces.v
 Facts/LastCommaCovariance.v
-Facts/LastOrdinaryTargets.v
+Facts/RelativePlaceLookup.v
+Facts/RelativePlacementFrame.v
+Facts/RelativePlacementViews.v
+Facts/RelativePlacementTransport.v
 Facts/TypedLastStarCovariance.v
 Facts/TypedLastRecordedSources.v
 Facts/TypedFirstRecordedSources.v

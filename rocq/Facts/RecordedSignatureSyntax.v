@@ -1,9 +1,9 @@
 (* Structural source conditions for ordinary operation signatures. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Scope.
-From CaTTExp.Facts Require Import AmbientOperationFormation ConeSubstitution LastCommaCovariance LastOrdinaryTargets MorphismTelescopeFormation
+From CaTTExp.Facts Require Import AmbientOperationFormation ConeSubstitution MorphismTelescopeFormation
   NaturalityAmbient OrdinaryMorphismFormation PlacesAmbientFrame PlacesAmbientPlacement PlacesAmbientSyntax RuleScope
-  RuleWidths ScopeTraversal SignaturePlacedContextSubstitution SignatureScope SourceMap
+  RelativePlacementTransport RuleWidths ScopeTraversal SignaturePlacedContextSubstitution SignatureScope SourceMap
   SourceSubstitution Substitution TypingScope.
 Import ListNotations.
 
@@ -118,32 +118,26 @@ Proof.
     + now apply recorded_motive_substitution.
 Qed.
 
-Inductive operation_target es : tm -> Prop :=
-| operation_carrier_target i : carrier_at es i -> operation_target es (var i)
-| operation_ambient_target Z : operation_target es (wk (total entry_size es) Z)
-| operation_from_carrier_target Z :
-    from_carrier [] [] None es Z -> cov es [] None Z -> operation_target es Z
-| operation_ordinary_comma_target Z : ordinary_comma_target es Z -> operation_target es Z.
+Record operation_target es Z : Prop := operation_covariant_target {
+  operation_target_covariant : cov es [] None Z;
+  operation_target_not_total : not_total es Z
+}.
 
-Lemma operation_target_covariant es Z :
-  operation_target es Z -> cov es [] None Z.
+Lemma operation_carrier_target es i :
+  carrier_at es i -> operation_target es (var i).
 Proof.
-  destruct 1 as [i carrier|Z|Z _ covariant|Z shape]; [| |exact covariant|].
-  - now apply cov_carrier, AmbientOperationFormation.carrier_is_place.
-  - apply cov_fixed, fixed_over. rewrite app_nil_r. now exists Z.
-  - now apply ordinary_comma_target_covariant.
+  intro carrier. constructor; [now apply cov_carrier, AmbientOperationFormation.carrier_is_place|].
+  cbn [not_total]. intros _. exact carrier.
 Qed.
 
-Lemma operation_target_not_total es Z :
-  operation_target es Z -> not_total es Z.
+Lemma operation_ambient_target es Z :
+  operation_target es (wk (total entry_size es) Z).
 Proof.
-  destruct 1 as [i carrier|Z|Z source _|Z shape].
-  - cbn [not_total]. tauto.
+  constructor.
+  - apply cov_fixed, fixed_over. rewrite app_nil_r. now exists Z.
   - destruct Z; try exact I.
     change (not_total es (var (total entry_size es + n))).
-    intro place. exfalso. apply place. apply comp_index_outside. lia.
-  - inversion source; cbn [not_total]; auto.
-  - now apply ordinary_comma_target_not_total.
+    intro place. exfalso. apply place, comp_index_outside. lia.
 Qed.
 
 Definition recorded_operation_entry Xs R i : entry := field (maps Xs (var i)) R.
@@ -164,7 +158,7 @@ Proof. intros. apply operation_field_at; [assumption|exact I|assumption|assumpti
 Lemma operation_field es Xs R i :
   operation_entries es -> carrier_at es i -> Forall2 (operation_source es) Xs R ->
   operation_entries (recorded_operation_entry Xs R i :: es).
-Proof. intros. apply operation_map; [assumption|now constructor|assumption]. Qed.
+Proof. intros. apply operation_map; [assumption|now apply operation_carrier_target|assumption]. Qed.
 
 Definition operation_entry es e : Prop :=
   or (e = carrier) (exists A R, e = field A R /\
@@ -184,7 +178,7 @@ Lemma operation_entry_split es e :
 Proof.
   intro valid. inversion valid as [|es' tail|es' A R tail based target inputs]; subst.
   - split; [exact tail|now left].
-  - split; [exact tail|]. right. exists A, R. now repeat split.
+  - split; [exact tail|]. right. exists A, R. exact (conj eq_refl (conj based (conj target inputs))).
 Qed.
 
 Local Lemma operation_entry_shapes es :
@@ -192,25 +186,11 @@ Local Lemma operation_entry_shapes es :
   Forall (fun e => match e with carrier | field _ _ => True | _ => False end) es.
 Proof. induction 1; now constructor. Qed.
 
-Lemma typed_operation_target_frame_covariant Σ Γ es Z :
-  operation_entries es -> operation_target es Z ->
-  derivable Σ (j_tm Γ (wk (total mor_size es) Z) star) ->
+Lemma operation_target_frame_covariant es Z :
+  operation_target es Z ->
   cov (dummies (total mor_size es) ++ es) [] None (wk (total mor_size es) Z).
 Proof.
-  intros fragment target typed. destruct target as [i carrier|Z|Z source _|Z shape].
-  - apply cov_carrier, AmbientOperationFormation.carrier_is_place.
-    now apply AmbientOperationFormation.carrier_after_dummies.
-  - apply cov_fixed, fixed_over. rewrite app_nil_r, total_entry_size_app, morphism_dummies_width.
-    rewrite wk_add. now exists Z.
-  - set (m := total mor_size es) in *.
-    replace (wk m Z) with (wk (total entry_size (dummies m)) Z) in typed |- *
-      by now rewrite morphism_dummies_width.
-    eapply checked_covariance_of_from_carrier_after_prefix; [| |exact source|exact typed].
-    + clear typed. unfold dummies. induction m as [|m IH]; now constructor.
-    + eapply Forall_impl; [|exact (operation_entry_shapes es fragment)].
-      intros e plain. now destruct e.
-  - pose proof (ordinary_comma_target_after_prefix es Z shape (dummies (total mor_size es))) as placed.
-    now rewrite morphism_dummies_width in placed.
+  intros [placed _]. now apply covariance_after_morphism_dummies.
 Qed.
 
 Local Lemma operation_no_base es j :
@@ -297,31 +277,13 @@ Proof.
     apply scoped_ctx_app in scoped as [prefix _]. now rewrite Nat.add_0_r in prefix.
 Qed.
 
-Local Lemma from_carrier_entries_substitution f es Z :
-  from_carrier [] [] None es Z ->
-  from_carrier [] [] None (substitute_entries f es) (sub (up_sub (total entry_size es) f) Z).
-Proof.
-  intro source.
-  destruct placement_ambient_transport as (_ & _ & _ & _ & _ & _ & carrier & _).
-  pose proof (carrier _ _ _ _ _ source f) as image.
-  unfold place_entries, place_entry_sub, place_visible_sub in image.
-  cbn [app total] in image. rewrite !app_nil_r, PlacesAmbientPlacement.substitute_entries_zero_lift in image.
-  exact image.
-Qed.
-
 Lemma operation_target_substitution f es Z :
   operation_target es Z ->
   operation_target (substitute_entries f es) (sub (up_sub (total entry_size es) f) Z).
 Proof.
-  destruct 1 as [i carrier|Z|Z source covariant|Z shape].
-  - change (operation_target (substitute_entries f es) (up_sub (total entry_size es) f i)).
-    rewrite up_sub_keeps by now apply carrier_at_inside.
-    apply operation_carrier_target. now apply carrier_at_substituted_entries.
-  - rewrite sub_wk_ambient, <- (substitute_entries_size f es). constructor.
-  - apply operation_from_carrier_target.
-    + now apply from_carrier_entries_substitution.
-    + now apply (Logic.proj1 covariance_and_star_terms_ambient).
-  - apply operation_ordinary_comma_target. now apply ordinary_comma_target_substitution.
+  intros [placed pure]. constructor.
+  - now apply (Logic.proj1 covariance_and_star_terms_ambient).
+  - now apply not_total_ambient_substitution.
 Qed.
 
 Lemma operation_entry_substitution f es e :

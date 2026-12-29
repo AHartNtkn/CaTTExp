@@ -110,8 +110,7 @@ Proof.
     pose proof (displayed_field_objects_typed Σ Γ es A R based declared) as objects.
     pose proof (Forall_inv objects) as declared_target.
     pose proof (Forall_inv_tail objects) as declared_inputs.
-    pose proof (morphism_frame_weakened_object Σ Γ d es σ _ checked frame declared_target) as frame_target.
-    pose proof (typed_operation_target_frame_covariant _ _ _ _ fragment codomain frame_target) as guard.
+    pose proof (operation_target_frame_covariant _ _ codomain) as guard.
     assert (head : derivable Σ (j_ty (sg_ctx es ++ Γ) A)).
     { exact (TypedRenaming.context_head _ _ _ formed). }
     pose proof (substitute_relative_type Σ Γ (sg_ctx es) σ _ checked source head) as source_type.

@@ -1,0 +1,94 @@
+-- Vignette 156 (S162, notes/associativity-from-connection.md §6). The reading of vignette
+-- 154 for maps out of T := Ten(I, T0). An arrow w : s -> t of maps T -> Y is read as an
+-- arrow BG(w) : s -> dz ; t, where dz : T -> T is constant at the point 1.
+--   BGn : BG is natural in Y: BG(w) ; H == BG(w ; H), up to the associativity cell of
+--         dz, t and H at the end.
+--   BGw, BGt, BGs : BG respects cells ==, also at the ends of w.
+--   bgc : if t == c, with the cells at 0 and 1 that this gives, then the reading of w is
+--         w itself, moved along the cell.
+--   BGc : so BG(w) is w for an end bang ; t1 that is constant.
+--
+-- What is used of the coherence rule: as in vignette 92.
+import "130-cells-from-their-values.ktt"
+import "154-an-arrow-read-with-a-constant-bottom.ktt"
+-- 1. the constant map dz : T -> T at the point 1, and the reading BG
+let TT := Ten(I, T0)
+let p1 : T0 -> TT := ev1(uten(I, T0))
+let p0 : T0 -> TT := ev0(uten(I, T0))
+let pp : p0 ->[0] p1 := evi(uten(I, T0))
+let dzM : (I, T0 |> TT) := dlift(p1, p1, id0(p1))
+let dz : TT -> TT := hat(I, T0, TT, dzM)
+coh evt (I' T : *) (o : ( |> I')) (S : *) (u : (I', T |> S)) (Y : *) (t : S -> Y) : mcomp(mcomp(t; u); o, id(T)) == comp(mcomp(u; o, id(T)), t)
+coh evT (I' T : *) (o : ( |> I')) (S : *) (u u' : (I', T |> S)) (b : u == u') (p : T -> S) (q : mcomp(u'; o, id(T)) == p) : mcomp(u; o, id(T)) == p
+let ez0 : ev0(mcomp(dz; uten(I, T0))) == p1 := evT(hatb(I, T0, TT, dzM), dlift0(p1, p1, id0(p1)))
+let ez1 : ev1(mcomp(dz; uten(I, T0))) == p1 := evT(hatb(I, T0, TT, dzM), dlift1(p1, p1, id0(p1)))
+coh evTi (I' T : *) (o o' : ( |> I')) (i : o ->[0] o') (S : *) (u u' : (I', T |> S)) (b : u == u') (p : T -> S) (q : mcomp(u'; o, id(T)) == p) (p' : T -> S) (q' : mcomp(u'; o', id(T)) == p') (r : p ->[0] p') (e : cj(q, q', mcomp(u'; i, id(T))) == r) : cj(evT(b, q), evT(b, q'), mcomp(u; i, id(T))) == r
+coh m2c (x y : *) (a b : x -> y) (w : a ->[0] b) (a' : x -> y) (p : a == a') (b' : x -> y) (q : b == b') (r : a' ->[0] b') (e : mv(w, p, q) == r) : cj(p, q, w) == r
+let ezi : cj(ez0, ez1, evi(mcomp(dz; uten(I, T0)))) == id0(p1) := evTi[I, T0, ups(I; x0), ups(I; x1), ups(I; i), TT, mcomp(dz; uten(I, T0)), dzM, hatb(I, T0, TT, dzM), p1, dlift0(p1, p1, id0(p1)), p1, dlift1(p1, p1, id0(p1)), id0(p1), m2c(dlifti(p1, p1, id0(p1)))]
+coh kt0 (I' T : *) (o : ( |> I')) (S : *) (u : (I', T |> S)) (R : *) (d : S -> R) (Y : *) (t : R -> Y) : mcomp(mcomp(comp(d, t); u); o, id(T)) == comp(mcomp(mcomp(d; u); o, id(T)), t)
+coh kti (I' T : *) (o o' : ( |> I')) (i : o ->[0] o') (S : *) (u : (I', T |> S)) (R : *) (d : S -> R) (Y : *) (t : R -> Y) : mcomp(mcomp(comp(d, t); u); i, id(T)) == cj(sy(kt0(o, u, d, t)), sy(kt0(o', u, d, t)), whiskR(mcomp(mcomp(d; u); i, id(T)), t))
+coh fl8 (x y : *) (u0 u1 : x -> y) (W : u0 ->[0] u1) (a0 : x -> y) (r0 : u0 == a0) (a1 : x -> y) (r1 : u1 == a1) (A : a0 ->[0] a1) (e : cj(r0, r1, W) == A) : W == cj(sy(r0), sy(r1), A)
+coh HCc (T S : *) (a p : T -> S) (q : a == p) (b : T -> S) (q' : b == p) (W : a ->[0] b) (h : W == cj(sy(q), sy(q'), id0(p))) (Y : *) (t : S -> Y) (p' : T -> Y) (j : comp(p, t) == p') (A : T -> Y) (ka : A == comp(a, t)) (B : T -> Y) (kb : B == comp(b, t)) (E : A ->[0] B) (hE : E == cj(sy(ka), sy(kb), whiskR(W, t))) : E == cj(sy(tr(ka, tr(wr(q, t), j))), sy(tr(kb, tr(wr(q', t), j))), id0(p'))
+let cT (Y : *) (t : TT -> Y) : TT -> Y := comp(dz, t)
+let ck0 (Y : *) (t : TT -> Y) : ev0(mcomp(cT(Y, t); uten(I, T0))) == ev1(mcomp(t; uten(I, T0))) := tr(kt0(ups(I; x0), uten(I, T0), dz, t), tr(wr(ez0, t), sy(evt(ups(I; x1), uten(I, T0), t))))
+let ck1 (Y : *) (t : TT -> Y) : ev1(mcomp(cT(Y, t); uten(I, T0))) == ev1(mcomp(t; uten(I, T0))) := tr(kt0(ups(I; x1), uten(I, T0), dz, t), tr(wr(ez1, t), sy(evt(ups(I; x1), uten(I, T0), t))))
+let chc (Y : *) (t : TT -> Y) : evi(mcomp(cT(Y, t); uten(I, T0))) == cj(sy(ck0(Y, t)), sy(ck1(Y, t)), id0(ev1(mcomp(t; uten(I, T0))))) := HCc(fl8(ezi), sy(evt(ups(I; x1), uten(I, T0), t)), kti(ups(I; i), uten(I, T0), dz, t))
+let BG (Y : *) (s t : TT -> Y) (w : s ->[0] t) : s ->[0] cT(Y, t) := tc(I, T0, Y, s, cT(Y, t), bgM(Y, mcomp(s; uten(I, T0)), mcomp(t; uten(I, T0)), mcomp(cT(Y, t); uten(I, T0)), ck0(Y, t), ck1(Y, t), chc(Y, t), whiskL(uten(I, T0), w)))
+let BGb (Y : *) (s t : TT -> Y) (w : s ->[0] t) : whiskL(uten(I, T0), BG(Y, s, t, w)) == bgM(Y, mcomp(s; uten(I, T0)), mcomp(t; uten(I, T0)), mcomp(cT(Y, t); uten(I, T0)), ck0(Y, t), ck1(Y, t), chc(Y, t), whiskL(uten(I, T0), w)) := tcb(I, T0, Y, s, cT(Y, t), bgM(Y, mcomp(s; uten(I, T0)), mcomp(t; uten(I, T0)), mcomp(cT(Y, t); uten(I, T0)), ck0(Y, t), ck1(Y, t), chc(Y, t), whiskL(uten(I, T0), w)))
+-- 2. the reading of an arrow whose end is equal to the constant one
+coh cjk (x y : *) (a t : x -> y) (w : a ->[0] t) (c : x -> y) (k k' : c == t) (z : k == k') : cj(refl(a), sy(k), w) == cj(refl(a), sy(k'), w)
+coh cu6 (x y : *) (a b : x -> y) (w : a ->[0] b) (k : b == b) (z : refl(b) == k) : cj(refl(a), sy(k), w) == w
+coh FN2 (x y : *) (s t : x -> y) (A B : s ->[0] t) (X : A -> B) (k : t == t) (z : refl(t) == k) (A1 : s ->[0] t) (e1 : A1 == cj(refl(s), sy(k), A)) (B1 : s ->[0] t) (e2 : B1 == cj(refl(s), sy(k), B)) (a : A1 == A) (Ea : a == tr2(e1, cu6(A, z))) (b : B == B1) (Eb : b == sy2(tr2(e2, cu6(B, z)))) : ud2(X, a, b) == up2(X, e1, e2)
+coh FN3 (x y : *) (s t : x -> y) (A B : s ->[0] t) (X : A -> B) (c : x -> y) (k k' : c == t) (z : k == k') (A1 : s ->[0] c) (f1 : A1 == cj(refl(s), sy(k), A)) (B1 : s ->[0] c) (f2 : B1 == cj(refl(s), sy(k), B)) (A2 : s ->[0] c) (e1 : A2 == cj(refl(s), sy(k'), A)) (B2 : s ->[0] c) (e2 : B2 == cj(refl(s), sy(k'), B)) (a : A2 == A1) (Ea : a == tr2(e1, sy2(tr2(f1, cjk(A, z))))) (b : B1 == B2) (Eb : b == tr2(tr2(f2, cjk(B, z)), sy2(e2))) : ud2(up2(X, f1, f2), a, b) == up2(X, e1, e2)
+coh F1 (x y : *) (s0 s1 : x -> y) (si : s0 ->[0] s1) (t1 : x -> y) (w1 : s1 ->[0] t1) (c1 : x -> y) (k : c1 == t1) (w1' : s1 ->[0] c1) (e : w1' == cj(refl(s1), sy(k), w1)) : vcomp(si, w1') == cj(refl(s0), sy(k), vcomp(si, w1))
+coh F2 (x y : *) (s0 t0 : x -> y) (p : s0 ->[0] t0) (c0 : x -> y) (q0 : t0 == c0) (p' : s0 ->[0] c0) (e : p' == cj(refl(s0), q0, p)) (c1 : x -> y) (ci : c0 ->[0] c1) (t1 : x -> y) (k : c1 == t1) (ti : t0 ->[0] t1) (Q : ti == cj(sy(q0), k, ci)) : vcomp(p', ci) == cj(refl(s0), sy(k), vcomp(p, ti))
+coh Ea2 (x y : *) (s0 s1 : x -> y) (si : s0 ->[0] s1) (t1 : x -> y) (w1 : s1 ->[0] t1) (k : t1 == t1) (z : refl(t1) == k) (w1' : s1 ->[0] t1) (e : w1' == cj(refl(s1), sy(k), w1)) (d : w1' == w1) (H : d == tr2(e, cu6(w1, z))) : vD(si, d) == tr2(F1(si, e), cu6(vcomp(si, w1), z))
+coh cu7 (x y : *) (a b : x -> y) (w : a ->[0] b) (k : b == b) (z : refl(b) == k) : cj(refl(a), k, w) == w
+coh cu8 (x y : *) (a b : x -> y) (w : a ->[0] b) (q : a == a) (y1 : refl(a) == q) (k : b == b) (z : refl(b) == k) : w == cj(sy(q), k, w)
+coh Eb2 (x y : *) (s0 t0 : x -> y) (p : s0 ->[0] t0) (q0 : t0 == t0) (y0 : refl(t0) == q0) (p' : s0 ->[0] t0) (e : p' == cj(refl(s0), q0, p)) (d : p == p') (H : d == sy2(tr2(e, cu7(p, y0)))) (t1 : x -> y) (ti : t0 ->[0] t1) (k : t1 == t1) (z : refl(t1) == k) (Q : ti == cj(sy(q0), k, ti)) (HQ : Q == cu8(ti, y0, z)) : tr2(vG(d, ti), vD(p', refl(ti))) == sy2(tr2(F2(e, Q), cu6(vcomp(p, ti), z)))
+coh Ea3 (x y : *) (s0 s1 : x -> y) (si : s0 ->[0] s1) (t1 : x -> y) (w1 : s1 ->[0] t1) (c1 : x -> y) (k : c1 == t1) (w1' : s1 ->[0] c1) (e : w1' == cj(refl(s1), sy(k), w1)) (k' : c1 == t1) (z : k == k') : vD(si, sy2(tr2(e, cjk(w1, z)))) == tr2(bE1(si, w1, k'), sy2(tr2(F1(si, e), cjk(vcomp(si, w1), z))))
+coh U0 (x y : *) (s0 t0 : x -> y) (p : s0 ->[0] t0) (c0 : x -> y) (q0 : t0 == c0) (p' : s0 ->[0] c0) (e : p' == cj(refl(s0), q0, p)) (t1 : x -> y) (k0 : c0 == t1) (c1 : x -> y) (k k' : c1 == t1) (z : k == k') (ci : c0 ->[0] c1) (hc : ci == cj(sy(k0), sy(k'), id0(t1))) (ti : t0 ->[0] t1) (Q : ti == cj(sy(q0), k, ci)) : p' == cj(refl(s0), sy(k0), vcomp(p, ti))
+coh Eb3 (x y : *) (s0 t0 : x -> y) (p : s0 ->[0] t0) (c0 : x -> y) (q0 : t0 == c0) (p' : s0 ->[0] c0) (e : p' == cj(refl(s0), q0, p)) (t1 : x -> y) (k0 : c0 == t1) (c1 : x -> y) (k k' : c1 == t1) (z : k == k') (ci : c0 ->[0] c1) (hc : ci == cj(sy(k0), sy(k'), id0(t1))) (ti : t0 ->[0] t1) (Q : ti == cj(sy(q0), k, ci)) : vG(U0(e, z, hc, Q), ci) == tr2(tr2(F2(e, Q), cjk(vcomp(p, ti), z)), sy2(bE2(p, ti, hc)))
+coh mrf (I' T Y : *) (t : (I', T |> Y)) : t == t
+coh cjm (I' T Y : *) (s t : (I', T |> Y)) (w : s ->[0] t) (c : (I', T |> Y)) (kp : t == c) : s ->[0] c
+coh mq (I' T Y : *) (o : ( |> I')) (t c : (I', T |> Y)) (kp : t == c) : mcomp(t; o, id(T)) == mcomp(c; o, id(T))
+coh mqz (I' T Y : *) (o : ( |> I')) (t : (I', T |> Y)) : refl(mcomp(t; o, id(T))) == mq(o, refl(t))
+coh mqs (I' T Y : *) (o : ( |> I')) (t : (I', T |> Y)) : refl(mcomp(t; o, id(T))) == sy(mq(o, refl(t)))
+coh wK1 (I' T Y : *) (o : ( |> I')) (s t : (I', T |> Y)) (w : s ->[0] t) (c : (I', T |> Y)) (kp : t == c) : mcomp(cjm(w, kp); o, id(T)) == cj(refl(mcomp(s; o, id(T))), sy(sy(mq(o, kp))), mcomp(w; o, id(T)))
+coh wK0 (I' T Y : *) (o : ( |> I')) (s t : (I', T |> Y)) (w : s ->[0] t) (c : (I', T |> Y)) (kp : t == c) : mcomp(cjm(w, kp); o, id(T)) == cj(refl(mcomp(s; o, id(T))), mq(o, kp), mcomp(w; o, id(T)))
+coh wQ (I' T Y : *) (o o' : ( |> I')) (i : o ->[0] o') (t c : (I', T |> Y)) (kp : t == c) : mcomp(t; i, id(T)) == cj(sy(mq(o, kp)), sy(mq(o', kp)), mcomp(c; i, id(T)))
+coh wQz (I' T Y : *) (o o' : ( |> I')) (i : o ->[0] o') (t : (I', T |> Y)) : wQ(i, refl(t)) == cu8(mcomp(t; i, id(T)), mqz(o, t), mqs(o', t))
+coh cuM (I' T Y : *) (s t : (I', T |> Y)) (w : s ->[0] t) : w == cjm(w, refl(t))
+coh H1 (I' T Y : *) (o : ( |> I')) (s t : (I', T |> Y)) (w : s ->[0] t) : sy2(wM0(o, cuM(w))) == tr2(wK1(o, w, refl(t)), cu6(mcomp(w; o, id(T)), mqs(o, t)))
+coh H0 (I' T Y : *) (o : ( |> I')) (s t : (I', T |> Y)) (w : s ->[0] t) : wM0(o, cuM(w)) == sy2(tr2(wK0(o, w, refl(t)), cu7(mcomp(w; o, id(T)), mqz(o, t))))
+coh rfz (I' T Y : *) (o : ( |> I')) (s t : (I', T |> Y)) (w : s ->[0] t) : refl(mcomp(w; o, id(T))) == wM0(o, refl(w))
+coh za (x y : *) (f g : x -> y) (a : f ->[0] g) (h : x -> y) (b : g ->[0] h) (r : b == b) (z : refl(b) == r) : rf2(vcomp(a, b)) == vD(a, sy2(r))
+coh zb (x y : *) (f g : x -> y) (a : f ->[0] g) (r : a == a) (z : refl(a) == r) (h : x -> y) (b : g ->[0] h) : rf2(vcomp(a, b)) == tr2(vG(r, b), vD(a, refl(b)))
+-- the cell of an arrow moved along a cell at its end
+con LKe (Y : *) (s t : (I, T0 |> Y)) (w : s ->[0] t) (w' : s ->[0] t) (e : w == w') : cy(w') == ud2(cy(w), vD(evi(s), sy2(wM0(ups(I; x1), e))), tr2(vG(wM0(ups(I; x0), e), evi(t)), vD(ew0(w'), refl(evi(t))))) := sy5(ud3(cy(w), za(evi(s), rfz(ups(I; x1), w)), zb(rfz(ups(I; x0), w), evi(t))))
+con LK (Y : *) (s t : (I, T0 |> Y)) (w : s ->[0] t) (c : (I, T0 |> Y)) (kp : t == c) : cy(cjm(w, kp)) == up2(cy(w), F1(evi(s), wK1(ups(I; x1), w, kp)), F2(wK0(ups(I; x0), w, kp), wQ(ups(I; i), kp))) := tr5(LKe(cuM(w)), FN2(cy(w), Ea2(evi(s), H1(ups(I; x1), w)), Eb2(H0(ups(I; x0), w), wQz(ups(I; i), t))))
+let bgc (Y : *) (s t : (I, T0 |> Y)) (w : s ->[0] t) (c : (I, T0 |> Y)) (kp : t == c) (k0 : ev0(c) == ev1(t)) (k1 : ev1(c) == ev1(t)) (z : sy(mq(ups(I; x1), kp)) == k1) (hc : evi(c) == cj(sy(k0), sy(k1), id0(ev1(t)))) : bgM(Y, s, t, c, k0, k1, hc, w) == cjm(w, kp) := ArrUnit{ s | c, cj(refl(ev0(s)), sy(k0), vcomp(ew0(w), evi(t))), cj(refl(ev1(s)), sy(k1), ew1(w)), bR(Y, s, t, c, k0, k1, hc, w) | [d d0 d1 di => dlift(s, c, cj(refl(ev0(s)), sy(k0), vcomp(ew0(w), evi(t))), cj(refl(ev1(s)), sy(k1), ew1(w)), bR(Y, s, t, c, k0, k1, hc, w)) == d] | cjm(w, kp), U0(wK0(ups(I; x0), w, kp), z, hc, wQ(ups(I; i), kp)), tr2(wK1(ups(I; x1), w, kp), cjk(ew1(w), z)), tr5(L2(tr2(wK1(ups(I; x1), w, kp), cjk(ew1(w), z)), U0(wK0(ups(I; x0), w, kp), z, hc, wQ(ups(I; i), kp))), tr5(udc(LK(w, kp), vD(evi(s), sy2(tr2(wK1(ups(I; x1), w, kp), cjk(ew1(w), z)))), vG(U0(wK0(ups(I; x0), w, kp), z, hc, wQ(ups(I; i), kp)), evi(c))), FN3(cy(w), Ea3(evi(s), wK1(ups(I; x1), w, kp), z), Eb3(wK0(ups(I; x0), w, kp), z, hc, wQ(ups(I; i), kp))))) | rf2(dlift(s, c, cj(refl(ev0(s)), sy(k0), vcomp(ew0(w), evi(t))), cj(refl(ev1(s)), sy(k1), ew1(w)), bR(Y, s, t, c, k0, k1, hc, w))) }
+-- 3. the same for maps, for the end bang ; t1
+let bT (Y : *) (t1 : T0 -> Y) : TT -> Y := comp(bang(TT), t1)
+let kaT (Y : *) (t1 : T0 -> Y) : bT(Y, t1) == cT(Y, bT(Y, t1)) := tr(wr(eqT(TT, bang(TT), comp(dz, bang(TT))), t1), asE(dz, bang(TT), t1))
+let kaM (Y : *) (t1 : T0 -> Y) := wlM(uten(I, T0), kaT(Y, t1))
+let eqTT (V : *) (f g : V -> T0) (c d : f == g) : c == d := tr3(sy3(eqT2(c)), eqT2(d))
+let udd (A B C : *) (f : A -> B) (g : B -> C) (h : A -> C) (c : comp(f, g) == h) : cmp(A, B, C, f, g) == h := tr(agree(A, B, C, f, g), c)
+let SQP := First{ (Y : *) (q : T0 -> Y) }
+let zT (Y : *) (t1 : T0 -> Y) : sy(mq(ups(I; x1), kaM(Y, t1))) == ck1(Y, bT(Y, t1)) := Nat{ SQP | T0, id(T0) | [Z q ; k kq => sy(mq(ups(I; x1), kaM(Z, q))) == ck1(Z, bT(Z, q))] | Y, t1 | t1, udd(T0, T0, Y, id(T0), t1, t1, luE(t1)) | eqTT(T0, ev1(mcomp(cT(T0, bT(T0, id(T0))); uten(I, T0))), ev1(mcomp(bT(T0, id(T0)); uten(I, T0))), sy(mq(ups(I; x1), kaM(T0, id(T0)))), ck1(T0, bT(T0, id(T0)))) }
+coh wlk (A B X : *) (u : (A, B |> X)) (Z : *) (s t : X -> Z) (w : s ->[0] t) (c : X -> Z) (k : t == c) : cjm(whiskL(u, w), wlM(u, k)) == whiskL(u, cj(refl(s), k, w))
+let BGc (Y : *) (s : TT -> Y) (t1 : T0 -> Y) (w : s ->[0] bT(Y, t1)) : BG(Y, s, bT(Y, t1), w) == cj(refl(s), kaT(Y, t1), w) := ti1(I, T0, Y, s, cT(Y, bT(Y, t1)), BG(Y, s, bT(Y, t1), w), cj(refl(s), kaT(Y, t1), w), trw(BGb(Y, s, bT(Y, t1), w), trw(bgc(Y, mcomp(s; uten(I, T0)), mcomp(bT(Y, t1); uten(I, T0)), whiskL(uten(I, T0), w), mcomp(cT(Y, bT(Y, t1)); uten(I, T0)), kaM(Y, t1), ck0(Y, bT(Y, t1)), ck1(Y, bT(Y, t1)), zT(Y, t1), chc(Y, bT(Y, t1))), wlk(uten(I, T0), w, kaT(Y, t1)))))
+-- 4. the reading respects cells ==, and is natural
+con BGw (Y : *) (s t : TT -> Y) (w : s ->[0] t) (w' : s ->[0] t) (e : w == w') : BG(Y, s, t, w) == BG(Y, s, t, w') := rf2(BG(Y, s, t, w))
+coh cjr (x y : *) (a b : x -> y) (w : a ->[0] b) : cj(refl(a), refl(b), w) == w
+coh cjz (x y : *) (a b : x -> y) (w : a ->[0] b) (k : b == b) (z : refl(b) == k) : w == cj(refl(a), k, w)
+coh wlz (x x' : *) (d : x -> x') (y : *) (t : x' -> y) : refl(comp(d, t)) == wl(d, refl(t))
+coh cjA (x y : *) (a b : x -> y) (w : a ->[0] b) (b' : x -> y) (q : b == b') : cj(refl(a), q, w) == cj(refl(a), q, w)
+con BGt (Y : *) (s t : TT -> Y) (w : s ->[0] t) (t' : TT -> Y) (b : t == t') : BG(Y, s, t', cj(refl(s), b, w)) == cj(refl(s), wl(dz, b), BG(Y, s, t, w)) := tr2(BGw[Y, s, t, cj(refl(s), refl(t), w), w, cjr(w)], cjz(BG(Y, s, t, w), wlz(dz, t)))
+con BGs (Y : *) (s t : TT -> Y) (w : s ->[0] t) (t' : TT -> Y) (b : t == t') (s' : TT -> Y) (a : s == s') : BG(Y, s', t', cj(a, b, w)) == cj(a, wl(dz, b), BG(Y, s, t, w)) := BGt[Y, s, t, w, t', b]
+coh wid (x y : *) (a b : x -> y) (w : a ->[0] b) : whiskR(w, id(y)) == cj(sy(ruE(a)), sy(ruE(b)), w)
+coh cjj (x y : *) (a b : x -> y) (w : a ->[0] b) (a' : x -> y) (p : a == a') (b' : x -> y) (q : b == b') (c : x -> y) (r : b' == c) : cj(refl(a'), r, cj(p, q, w)) == cj(p, tr(q, r), w)
+con cjR (x y : *) (a b : x -> y) (w : a ->[0] b) (a' : x -> y) (p : a == a') (b' : x -> y) (q q' : b == b') (e : q == q') : cj(p, q, w) == cj(p, q', w) := rf2(cj(p, q, w))
+coh cjL (x y : *) (a b : x -> y) (w w' : a ->[0] b) (e : w == w') (a' : x -> y) (p : a == a') (b' : x -> y) (q : b == b') : cj(p, q, w) == cj(p, q, w')
+coh rua (x x' : *) (d : x -> x') (y : *) (t : x' -> y) : tr(sy(ruE(comp(d, t))), asE(d, t, id(y))) == wl(d, sy(ruE(t)))
+let BGn (S : *) (s t : TT -> S) (w : s ->[0] t) (Y : *) (H : S -> Y) : cj(refl(comp(s, H)), asE(dz, t, H), whiskR(BG(S, s, t, w), H)) == BG(Y, comp(s, H), comp(t, H), whiskR(w, H)) := Nat{ O | S | [Z ; k => cj(refl(comp(s, k)), asE(dz, t, k), whiskR(BG(S, s, t, w), k)) == BG(Z, comp(s, k), comp(t, k), whiskR(w, k))] | Y | H | tr2(tr2(cjL(wid(BG(S, s, t, w)), refl(comp(s, id(S))), asE(dz, t, id(S))), tr2(cjj(BG(S, s, t, w), sy(ruE(s)), sy(ruE(comp(dz, t))), asE(dz, t, id(S))), cjR(BG(S, s, t, w), sy(ruE(s)), rua(dz, t)))), tr2(sy2(BGs[S, s, t, w, comp(t, id(S)), sy(ruE(t)), comp(s, id(S)), sy(ruE(s))]), sy2(BGw[S, comp(s, id(S)), comp(t, id(S)), whiskR(w, id(S)), cj(sy(ruE(s)), sy(ruE(t)), w), wid(w)]))) }

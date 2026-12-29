@@ -57,6 +57,8 @@ pub struct Elab {
     /// a `check` or `fail` whose type and body elaborated but which the
     /// kernel rejected: (context, expected type, elaborated body)
     pending_reject: Option<(Vec<VarId>, TyId, TmId)>,
+    /// the variables of the `check` or `fail` at hand
+    item_vars: Vec<VarId>,
     /// the rejected `fail` items (negative controls), for the export's
     /// `checks Γ t A ≡ false` claims (ledger S77(g)): (label, Γ, A, t)
     pub rejected: Vec<(String, Vec<VarId>, TyId, TmId)>,
@@ -264,6 +266,7 @@ impl Elab {
             checks: vec![],
             pending_check: None,
             pending_reject: None,
+            item_vars: vec![],
             rejected: vec![],
             pending_head: None,
             rejected_heads: vec![],
@@ -734,6 +737,10 @@ impl Elab {
                 self.ck.sig_mor_ty(b, &sg, &tau, &h, *i)
             }
             Type::Part(t, n, i) => Ok(self.star_ty(t, n, *i)?.0),
+            Type::Of(e) => {
+                let t = self.expr(e)?;
+                self.ck.infer(t)
+            }
             // the gap of an arrow between multimaps: the last gap is `Arr`
             Type::ArrG(a, b, g) => {
                 let s = self.expr(a)?;
@@ -1495,9 +1502,17 @@ impl Elab {
                 let c0 = es.iter().position(|e| e.ty == star).ok_or("a signature needs a carrier X : *")? as u32;
                 let b = self.ck.sig_mk_star(*last, es, stars);
                 self.ck.st.brep_names.entry(b).or_insert(names);
-                self.ck.check_brep(b)?;
-                self.ck.sig_table(b)?;
-                Ok(self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![])))
+                let t = self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![]));
+                if let Err(e) = self.ck.check_brep(b).and_then(|_| self.ck.sig_table(b)) {
+                    // a refused signature over the context of a `fail` item
+                    let mut free = vec![];
+                    self.ck.st.vars_in(t, &mut free);
+                    if free.iter().all(|v| self.item_vars.contains(v)) {
+                        self.pending_reject = Some((self.item_vars.clone(), star, t));
+                    }
+                    return Err(e);
+                }
+                Ok(t)
             }
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
             Expr::Mu(ctx) if self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(false, ctx.clone())),
@@ -1936,6 +1951,18 @@ impl Elab {
                 let h = self.expr(&g[1][0])?;
                 let e = self.ck.cone_eta_eq(b, h)?;
                 return if n == "etaSE" { Ok(e) } else { self.ck.coh_abs(e) };
+            }
+            // the components of 1_σ: oneS(Δ; σ⃗; e)
+            "oneS" => {
+                one(g, 3)?;
+                let b = self.brep_of(&g[0][0])?;
+                let sg = self.exprs(&g[1])?;
+                self.ck.sig_structure(b, &sg, "oneS(Δ; σ⃗; e)")?;
+                let Some(Expr::Id(nm, _)) = g[2].first() else { return Err("oneS(Δ; σ⃗; e) takes the name of an entry of Δ".into()) };
+                let j = self.comp_names(b).iter().position(|x| x == nm).ok_or(format!("no entry '{}' in the signature", nm))?;
+                let t = self.ck.sig_id(b, &sg)?[j];
+                self.ck.infer(t)?;
+                return Ok(t);
             }
             "liftS" => {
                 let b = self.brep_of(&g[0][0])?;
@@ -3678,6 +3705,7 @@ impl Elab {
         };
         self.pending_check = None;
         self.pending_reject = None;
+        self.item_vars.clear();
         self.pending_head = None;
         self.defaulted = 0;
         let res = self.item_inner(it);
@@ -4277,6 +4305,7 @@ impl Elab {
                     self.ck.clear_inv_memos();
                 }
                 let (vs, _) = r?;
+                self.item_vars = vs.clone();
                 let res = (|| -> R<(TmId, TyId)> {
                     let exp = self.ty(ty)?;
                     self.ck.check_ty(exp)?;

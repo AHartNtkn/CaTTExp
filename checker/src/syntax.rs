@@ -480,7 +480,7 @@ impl StarK {
         match self {
             StarK::OverV(w) => StarK::OverV1(w.clone()),
             StarK::OverC(w, _, _) => StarK::OverC1(*w),
-            StarK::Cell(_, f, g, bs) => StarK::Cell1(f.clone(), g.clone(), bs.clone()),
+            StarK::Cell(_, f, g, bs) => StarK::Cell1(f.clone(), g.clone(), bs.chunks(2).map(|c| (c[0].0, c[1].0)).collect()),
             k => k.clone(),
         }
     }

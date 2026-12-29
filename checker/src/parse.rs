@@ -115,6 +115,8 @@ pub enum Type {
     /// the part i of an entry over ⋆ with the name n (sheet §§6-8). One
     /// binder `(n : …)` stands for the binders n.a, n.b, … of its parts
     Part(Box<StarTy>, String, usize),
+    /// the type of a term
+    Of(Box<Expr>),
 }
 
 /// What an entry over ⋆ is, in contexts and in signatures
@@ -300,9 +302,16 @@ impl Parser {
                 };
                 let ctx = self.ctx()?;
                 self.expect(":")?;
-                let ty = self.ty()?;
+                // `check (Γ) : _ := t`: t has a type, and it is the type that is exported
+                let ty = if self.is_id("_") {
+                    self.pos += 1;
+                    None
+                } else {
+                    Some(self.ty()?)
+                };
                 self.expect(":=")?;
                 let body = self.expr()?;
+                let ty = ty.unwrap_or_else(|| Type::Of(Box::new(body.clone())));
                 Ok(Item::Check { ctx, ty, body, line, expect_fail: kw == "fail", label })
             }
             "section" => {
@@ -828,6 +837,7 @@ pub fn idents_ty(t: &Type, out: &mut Vec<String>) {
             idents_expr(z, out);
         }
         Type::Star => {}
+        Type::Of(e) => idents_expr(e, out),
         // the names of the parts before it, and of the families it uses
         Type::Part(t, n, i) => {
             let mut l = vec![];

@@ -52,7 +52,7 @@ It gives associativity. It does not give (P) by any argument we have, and Lemma 
 
 ## 6. A third candidate, (thin)
 
-With the clause, (thin) gives (P), so all equations of (coh). It is one closed statement, "the walking arrow has one arrow from 0 to 1". It is no better as a primitive. It is a theorem on the present sheet, it still needs the clause beside it in the proofs we have, and it would replace instances of a rule by long derivations. Its use is as the exact measure of what is missing in K₀.
+With the clause, (thin) gives (P), so all equations of (coh). It is one closed statement, "the walking arrow has one arrow from 0 to 1". It is no better as a primitive. It is a theorem on the present sheet, associativity follows from it without the clause (a first reading: `reviews/associativity-from-units-answer-check-2026-12-29.md`, seventh note), but the proof of (P) that we have still needs the clause beside it, and it would replace instances of a rule by long derivations. Its use is as the exact measure of what is missing in K₀.
 
 ## 7. Judgement under standard 14
 

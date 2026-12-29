@@ -74,3 +74,9 @@ If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.
 | `…-transport.md`, `…-split-transport.md` | transport along any crossing of a suspension, and a test for K ≡ ⊤ by injectivity on components | not checked. At A = ⊤ the first is Lemma K1 of our §4g |
 
 **Outcome.** The open statement is the same. Its sharpest form so far is the one about endomorphisms of i.
+
+**A seventh note,** `…-large-wedge.md` (commit 7ad7d5198, 04:13 UTC), uses axioms 1–10 only, *without* the naturality of families. *First pass.*
+- Claimed: if K ≡ ⊤ then Hom_I(0, 0) ≡ ⊤, and associativity follows. Associativity alone gives Hom_I(0, 0) ≡ ⊤ too. Associativity with the two interval equations is equivalent to K ≡ ⊤.
+- *Checked:* K ≡ ⊤ with Hom_I(0, 0) ≡ ⊤ gives associativity. Maps into I are then discrete, so min is a map out of I × I, and Theorem A applies.
+- *Not checked in detail:* the choice of an unused branch in a large wedge (§§1, 2), and §§4, 5. That choice uses that 𝒱 is presentable, so it is an argument about models and not one in the kernel. In K₀ the kernel gets Hom_I(0, 0) ≡ ⊤ from cartesian families instead (Update 15, Q-1).
+- *Not claimed:* that K ≡ ⊤ gives (P) without naturality. K ≡ ⊤ itself stays open.

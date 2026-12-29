@@ -9,18 +9,6 @@ Import ListNotations.
 Local Definition map_output A Z : Prop :=
   exists Xs, base_of (view A) = Some (Xs, Z).
 
-Local Lemma formed_map_output Σ Γ A Z :
-  map_output A Z -> derivable Σ (j_ty Γ A) -> derivable Σ (j_tm Γ Z star).
-Proof.
-  intros [Xs based] formed.
-  assert (shape : of_maps A /\ base_type A = (Xs, Z)).
-  { clear formed. induction A; cbn [view base_of of_maps base_type] in *;
-      [discriminate|now injection based as <- <-|now apply IHA]. }
-  destruct shape as [maps shape].
-  pose proof (displayed_map_objects_typed _ _ _ maps formed) as objects.
-  rewrite shape in objects. exact (Forall_inv objects).
-Qed.
-
 Local Lemma star_boundary_output T S_ bs Z :
   map_output S_ (wk 1 Z) -> map_output (snd (star_boundary_types T S_ bs)) (wk 1 Z).
 Proof.
@@ -90,7 +78,7 @@ Proof.
     { unfold star_ends in ends. destruct (star_sign F G); inversion ends; subst; auto. }
     eexists. cbn [view base_of]. now rewrite weaken_source, source_W. }
   exact (strengthen_weakened_term Σ [A] Δ (val_source F) star checked
-    (formed_map_output Σ (A :: Δ) B (wk 1 (val_source F)) B_output B_formed)).
+    (displayed_map_target_typed Σ (A :: Δ) B (wk 1 (val_source F)) B_output B_formed)).
 Qed.
 
 (* A cone only uses its source projection as a side condition. The typed
@@ -137,7 +125,7 @@ Proof.
     apply (TermFormation.variable_rule_formation Σ Δ j _ [j_ctx Δ]); [exact checked| |].
     - cbn [rule_tm]. now rewrite binding.
     - now constructor. }
-  eapply formed_map_output; [|exact formed_map]. now exists [var (S j)].
+  eapply displayed_map_target_typed; [|exact formed_map]. now exists [var (S j)].
 Qed.
 
 Local Lemma source_has_local_carrier vis hid bz es S_ :

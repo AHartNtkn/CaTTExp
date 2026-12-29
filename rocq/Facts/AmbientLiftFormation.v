@@ -115,12 +115,14 @@ Proof.
 Qed.
 
 
-Theorem operation_lift_contraction_formation Σ Γ d es s T δ :
-  definitions_ok Σ -> operation_entries es ->
+Lemma lift_contraction_inputs Σ Γ d es s T δ :
   telescope_contracts Σ Γ (eLift (Sg d es) s) T δ ->
-  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+  let P := Sg d es in
+  let '(σ, τ) := match d with First => (gens P, s) | Last => (s, gens P) end in
+  signature_over Σ Γ d es /\ derivable Σ (j_args Γ s (sg_ctx es)) /\
+  T = mor_ctx P σ τ (one_mor d es σ) /\ δ = lifts P s (sg_mor P).
 Proof.
-  intros checked fragment contraction.
+  intro contraction.
   apply telescope_contracts_iff in contraction as (K & row & -> & -> & premises).
   destruct (subst_ok Γ s (sg_ctx es)) as [ps|] eqn:computed;
     [|destruct d; cbn [contracts_to dir_of entries] in row; now rewrite computed in row].
@@ -133,17 +135,23 @@ Proof.
            change (Forall (derivable Σ) (sg_ok Γ P ++ ps)) in other
        end.
   all: apply Forall_app in other as [signature_premises flat].
-  all: assert (actual : derivable Σ (j_args Γ s (sg_ctx es))) by
-    (apply arguments_premises_iff; now exists ps).
-  all: lazymatch type of side with
-       | derivable _ (j_side (s_signature (Sg ?direction _))) =>
-           assert (signature : signature_over Σ Γ direction es)
-             by (apply signature_over_iff; now constructor)
-       end.
+  all: split; [apply signature_over_iff; now constructor|].
+  all: split; [apply arguments_premises_iff; now exists ps|now split].
+Qed.
+
+Theorem operation_lift_contraction_formation Σ Γ d es s T δ :
+  definitions_ok Σ -> operation_entries es ->
+  telescope_contracts Σ Γ (eLift (Sg d es) s) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked fragment contraction.
+  destruct d; pose proof (lift_contraction_inputs _ _ _ _ _ _ _ contraction)
+    as (signature & actual & -> & ->).
   all: pose proof (generated_structure_typed _ _ _ _ signature) as generated.
-  all: pose proof (Forall_inv signature_premises) as display.
+  all: apply signature_over_iff in signature as applied.
+  all: pose proof (Forall_inv (Forall_inv_tail applied)) as display.
   all: split.
-  all: try (cbn [telescope]; eapply (Logic.proj1 (operation_morphism_context_and_identity Σ checked es fragment)); eassumption).
+  all: try (eapply (Logic.proj1 (operation_morphism_context_and_identity Σ checked es fragment)); eassumption).
   all: exact (operation_lift_prefix_typed _ _ _ _ _ checked fragment signature actual _ (Nat.le_refl _)).
 Qed.
 

@@ -26,6 +26,19 @@ Proof.
     exact (IH maps (Forall_inv checked)).
 Qed.
 
+Lemma displayed_map_target_typed Σ Γ A Z :
+  (exists Xs, base_of (view A) = Some (Xs, Z)) ->
+  derivable Σ (j_ty Γ A) -> derivable Σ (j_tm Γ Z star).
+Proof.
+  intros [Xs based] formed.
+  assert (shape : of_maps A /\ base_type A = (Xs, Z)).
+  { clear formed. induction A; cbn [view base_of of_maps base_type] in *;
+      [discriminate|now injection based as <- <-|now apply IHA]. }
+  destruct shape as [maps shape].
+  pose proof (displayed_map_objects_typed _ _ _ maps formed) as objects.
+  rewrite shape in objects. exact (Forall_inv objects).
+Qed.
+
 Lemma displayed_field_objects_typed Σ Γ es A records :
   of_maps A -> derivable Σ (j_ctx (sg_ctx (field A records :: es) ++ Γ)) ->
   Forall (fun X => derivable Σ (j_tm (sg_ctx es ++ Γ) X star))

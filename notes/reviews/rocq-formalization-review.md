@@ -132,7 +132,7 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 - **S ×_X E is covariant.** `not_total es`, with tests for both sides (`NestedTotalTargets.v`).
 - **Left of R-8:** the composite m_σ ; W_v(h) on the left side of the square. `carried` still writes a (con) there, which needs W_v to be covariant. The index says so.
 
-*Finding, S167* (from the native checker): a first signature whose carrier lies over Core(Z) and ⋆ is accepted as a value and refused at (form), (lift) and (mor). It is Part 4 of the note. Tried in a copy of the checker: `first_or_last` and `any_signature` both have to change.
+*Finding, S167* (from the native checker): a first signature whose carrier lies over Core(Z) and ⋆ is accepted as a value and refused at (form), (lift) and (mor). It is Part 4 of the note. Tried in a copy of the checker: `first_or_last` and `any_signature` both have to change. The team made the first change in `b4b36dbc5`, after the commits of this review.
 
 ### R-8, from the repair of S165 (2026-12-29)
 

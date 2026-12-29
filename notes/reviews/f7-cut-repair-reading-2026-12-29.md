@@ -65,3 +65,22 @@ So the sheet's sentence "C may also be a type w → w′, in the gap where cells
   - Def 11 of the S152 list says that w → w′ is not allowed, with the date and the reason.
   - Lemma F in §8a still lists w → w′, as a derived case, which is fine.
   - One loose end, for the owner of the S152 list: its ledger row says "the file retains the circulated wording except for three changes". The change to Def 11 is a fourth, and it should be listed there and reported to the external team.
+
+## Third reading, 2026-12-29: Lemma 3 (ends that are terms)
+
+*Read by the thread "Review the Rocq port", at commit `6bfdfc6af` of PR 4452. By hand, nothing was run.*
+
+**Result: the lemma holds.** One point (T-1) has to change in the way it is used, and one step of the proof (T-2) is missing and can be filled.
+
+*Checked:*
+- **The type.** m_σ and b(h) ; κ(h)⁻¹ are maps W_u(σ) → W_v(σ). Both objects are over G, so (nat) applies to the type of cells ≡ between them for every v, by the clause for multimaps alone.
+- **The value at 1_σ.** The legs of m_σ ; κ(1) and b(1) are joined by q_σ and by units, and the condition on the two is h²_a at 1_σ. This is right.
+- **Cells ≡.** β is given by its two legs, W_u(h) ◃ α_τ and the identity, with α̂_τ as the condition. The type is again one of cells between maps over G. Its leg to W_v(τ) is the formula for h¹.
+- **The cut.** The ends of θ stand before θ, so both their parts are there. h¹_θ does not use θ̂_τ.
+
+*Points:*
+- **T-1, one form for entries and terms.** The type of h_θ should use the h¹_a and h²_a of the lemma at every end, also if the end is an entry r. With h_r at an entry and h_a at a term, unfolding an opaque definition can change the type: let o(x) := x be opaque and let the end of θ be o(r). Before unfolding the end is a term, and after it an entry. The two types are joined by ≡ and are not the same, so Thm 13 (unfolding) would fail. This is the same reason as for F5. Nothing is lost, since the lemma covers entries. Its last part, the agreement with h¹_r, is then a fact and no part of a type.
+- **T-2, the leg to S⃗(σ).** From c : m_σ ; κ(h) ≡ b(h) one gets h¹_a and a cell c_S : m_σ ; p_v[σ] ≡ p_u[σ]. The formula for h²_a has q_σ in the place of c_S. So c_S ≡ q_σ is needed at every h. At 1_σ it holds by (nat-β). Both sides are cells between maps W_u(σ) → S⃗(σ), so over G, and (nat) gives it at every h. A pair (h¹, h²) is therefore a cell c *together with* a cell c_S ≡ q_σ, and the comparison at an entry has two steps, as in Lemma 2. The same holds for cells ≡ of every dimension.
+- **T-3, κ and W_v(h).** κ(h) should be the F2 cell at v[σ] ≡ S⃗(h) ; v[τ] for every v. The proof names t ; G with G over Γ and U(Ψ), and leaves out t ; El. For covariant v, W_v(h) = κ(h) ; pr₁ holds up to ≡ and not by definition, as pairs with n_v(h). It follows by the determination for pairs.
+- **T-4.** At ⋆⁻ the maps go from W_v to W_u, and κ_u takes the place of κ_v. The text should say it.
+- **T-5.** The initial part for the (nat) in h_a is the one that is recorded with θ (F5).

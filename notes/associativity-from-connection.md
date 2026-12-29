@@ -301,6 +301,14 @@ In the first of these cells the parameter S stands on the left, and in the secon
 
 **The same statement about endomorphisms.** *From `…-endomorphisms.md`; read twice, holds.* (thin) holds iff every arrow i → i in K has a left inverse, for the ordinary composition of arrows in K. No parameter is needed. Every such arrow has arrows to and from 1_i one level up, so a separating model needs an endomorphism of i that is joined to 1_i in both directions and still has no left inverse.
 
+**Truncated objects need nothing but units.** *From `…-padding.md`, read by this thread, second reading requested.* The proof there uses the operation case of (coh), the unit laws and (eqv). So it is a proof in K₀, without (no-lift-data) and without (P):
+
+> **Proposition U.** In K₀, let P be a globular pasting diagram and let x, y be parallel composites over P with the value of its total cell. Then x ≡ y in every object that is `trunc n` for some n.
+
+So for one diagram, a failure of an equation of (coh) needs an object that is not truncated at any n. Proposition T said this for (P).
+
+*Several factors (my remark, unread).* For the Gray product of diagrams P₁, …, P_k the globe can be attached in the first factor, D^{r+1} ∨ P₁. The cell from a ⋆ x to b ⋆ y is then the only one in 𝔉, but it is not the total cell of the enlarged product. So it is not an operation-case coherence. It is one of the other directed instances of (coh) on the sheet, which ask for exactly one cell. If K₀ is given all directed instances of (coh), and only the equations are left out, the same argument should give Proposition U for every context.
+
 **A second proof of Theorem E, and what it needs in K₀ (C-1).** *2026-12-29. The audit is mine and unread.* The researchers' notes `…-suspensions.md` and `…-coherence.md` prove all of question 1 from (thin), with families natural in their data (review, Update 16: checked, except three parts that were read as a plan). They avoid (H), (DESC-maps) and Yoneda. They use the axioms 7, 9 and 10. In the kernel, with (P) and (no-lift-data):
 
 | Axiom | Kernel form | Equations of (coh) used |
@@ -325,7 +333,7 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
 | A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | done, holds; W-1, Q-1 and Q-2 applied |
 | A reading of the cone test, §§3 to 5, and of the researchers' seven notes after it | done, nothing wrong found; some parts read as a plan only (review, Update 16) |
-| C-1: which equations axioms 7, 9 and 10 use in K₀ | done in §4g; a reading, with that of `…-arrow-equations.md` and `…-padding.md`, is requested from "Check kernel derivations and decidability" |
+| C-1, Proposition U and the remark on several factors in §4g | written; a reading, with that of `…-arrow-equations.md` and `…-padding.md`, is requested from "Check kernel derivations and decidability" |
 | A reading of §4f and of the researchers' second answer | done, Z-1, Z-3 and P-1 applied |
 | A reading of §4d, and of the texts in the audit of §4b with one level of what they cite | done, holds |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |

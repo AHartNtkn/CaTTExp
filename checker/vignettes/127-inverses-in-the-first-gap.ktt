@@ -1,0 +1,10 @@
+-- (eqv) for an arrow t between maps in the first gap, and the arrow |eqv| == t (S173).
+-- The conclusion x == y is in the last gap, as for every == between maps here. The export to the Rocq
+-- kernel writes it as the rule of the sheet, x == y in the gap of t, followed by (con).
+import "prelude.ktt"
+coh id0 (x y : *) (f : x -> y) : f ->[0] f
+coh ab0 (x y : *) (f g : x -> y) (c : f == g) : f ->[0] g
+check "first gap between maps" (V W : *) (x y : V -> W) (t : x ->[0] y) (s : y ->[0] x) (l : vcomp(s, t) == id0(y)) (s' : y ->[0] x) (r : vcomp(t, s') == id0(x)) : x == y := eqv(t, s, l, s', r)
+check "multimap, first gap" (A B W : *) (x y : (A, B |> W)) (t : x ->[0] y) (s : y ->[0] x) (l : vcomp(s, t) == id0(y)) (s' : y ->[0] x) (r : vcomp(t, s') == id0(x)) : x == y := eqv(t, s, l, s', r)
+check "the arrow, between maps" (V W : *) (x y : V -> W) (t : x ->[0] y) (s : y ->[0] x) (l : vcomp(s, t) == id0(y)) (s' : y ->[0] x) (r : vcomp(t, s') == id0(x)) : ab0(eqv(t, s, l, s', r)) == t := eqvo(t, s, l, s', r)
+check "the arrow, between multimaps" (A B W : *) (x y : (A, B |> W)) (t : x ->[0] y) (s : y ->[0] x) (l : vcomp(s, t) == id0(y)) (s' : y ->[0] x) (r : vcomp(t, s') == id0(x)) : ab0(eqv(t, s, l, s', r)) == t := eqvo(t, s, l, s', r)

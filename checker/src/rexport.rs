@@ -643,11 +643,145 @@ impl RExport {
                 Some(_) => self.ty_slots(ck, sc, ty)?.1.map_or(0, |s| s.1),
             };
             let xs = self.args(ck, sc, &a[a.len() - 7..])?;
+            if let (Some((ins, w)), Some((_, last))) = (ck.op_parts(b), self.ty_slots(ck, sc, b)?.1) {
+                if g != last {
+                    let inv = |c: u8| format!("i {} {} {}{}", c, g, b2, join(&xs));
+                    let (i0, i1) = (self.line(inv(0)), self.line(inv(1)));
+                    let mut os = vec![];
+                    for x in ins {
+                        os.extend(self.sources(ck, sc, x)?);
+                    }
+                    os.push(self.tm(ck, sc, w)?);
+                    let (x, y, t) = (a[a.len() - 7], a[a.len() - 6], xs[2]);
+                    return self.moved_eqv(ck, sc, b, &os, (g, last), (x, y), (i0, i1, t), d.name == "eqvo");
+                }
+            }
             return Ok(self.line(format!("i {} {} {}{}", (d.name == "eqvo") as u8, g, b2, join(&xs))));
         }
         self.unfolded = true;
         let t = ck.st.inst_tm1(d.body, a);
         self.tm(ck, sc, t)
+    }
+
+    /// A coherence over n objects, a map x between them and more entries.
+    /// `es` writes the entries and the type from the type of maps, each under
+    /// the entries before it, and `v n` is a variable
+    fn over_map(&mut self, n: usize, es: &dyn Fn(&mut Self, usize, usize) -> usize, m: usize, args: Vec<usize>) -> usize {
+        let star = self.line("*".into());
+        let mut tys = vec![star; n];
+        for k in 0..=m {
+            // the type of maps under n + k entries
+            let zs: Vec<usize> = (0..n).map(|i| self.line(format!("v {}", n + k - 1 - i))).collect();
+            let maps = self.line(format!("m {}{}", zs[n - 1], join(&zs[..n - 1])));
+            tys.push(es(self, k, maps));
+        }
+        let a = tys.pop().unwrap();
+        self.line(format!("c {}{} {}{}", tys.len(), join(&tys), a, join(&args)))
+    }
+
+    /// (eqv) for t : x → y between maps in a gap g before the last one. The
+    /// table concludes x ≡ y in the gap g. The checker writes ≡ between maps in
+    /// the last gap, so its rule is that one followed by (con):
+    ///   eqv  = con[y, c : x ≡_g y](refl)[y, inv] : x ≡ y in the last gap
+    ///   eqv° : |eqv| ≡ |inv| by (con) and (conβ), then |inv| ≡ t
+    fn moved_eqv(&mut self, ck: &mut Checker, sc: &Scope, b: TyId, os: &[usize], (g, last): (usize, usize), (x, y): (TmId, TmId), (i0, i1, t): (usize, usize, usize), second: bool) -> R<usize> {
+        let n = os.len();
+        let v = |me: &mut Self, i: usize| me.line(format!("v {}", i));
+        let with = |more: &[usize]| [os, more].concat();
+        // refl in the gap h, and |c| in the gap g for c in the gap h
+        let refl = |me: &mut Self, h: usize, a: Vec<usize>| {
+            me.over_map(n, &|me, k, m| if k == 0 { m } else { let x = v(me, 0); me.line(format!("e {} {} {} {}", h, m, x, x)) }, 1, a)
+        };
+        let abs = |me: &mut Self, h: usize, a: Vec<usize>| {
+            me.over_map(n, &|me, k, m| match k {
+                0 | 1 => m,
+                2 => { let (x, y) = (v(me, 1), v(me, 0)); me.line(format!("e {} {} {} {}", h, m, x, y)) }
+                _ => { let (x, y) = (v(me, 2), v(me, 1)); me.line(format!("t {} {} {} {}", g, m, x, y)) }
+            }, 3, a)
+        };
+        // the motive x ≡ y over (y, c), and with it con(refl)[y, c]
+        let ab = self.ty(ck, sc, b)?;
+        let (xi, yi) = (self.tm(ck, sc, x)?, self.tm(ck, sc, y)?);
+        let under = |me: &mut Self, sc: &Scope| -> (Scope, TmId) {
+            let mut sc = Scope { gap: None, ..sc.clone() };
+            let y = me.bind(ck, &mut sc, b);
+            let e = ck.st.ty(Ty::Eqv(b, x, y));
+            me.bind(ck, &mut sc, e);
+            (sc, y)
+        };
+        let mut under = under;
+        let (s1, y1) = under(self, sc);
+        let (s2, _) = under(self, &s1);
+        drop(under);
+        let e1 = ck.st.ty(Ty::Eqv(b, x, y1));
+        let c1 = self.ty(ck, &s1, e1)?;
+        let r1 = refl(self, last, with(&[xi]));
+        let e = self.line(format!("d 1 {} {} {} {} {} {} {}", g, ab, xi, c1, r1, yi, i0));
+        if !second {
+            return Ok(e);
+        }
+        // the same under (y, c)
+        let mut os1 = vec![];
+        let (ins, w) = ck.op_parts(b).unwrap();
+        for z in ins {
+            os1.extend(self.sources(ck, &s1, z)?);
+        }
+        os1.push(self.tm(ck, &s1, w)?);
+        let y2 = match s2.at.iter().find(|(_, l)| l[0] + 2 == s2.size) {
+            Some((&z, _)) => ck.st.var(z),
+            None => unreachable!(),
+        };
+        let e2 = ck.st.ty(Ty::Eqv(b, x, y2));
+        let c1u = self.ty(ck, &s2, e2)?;
+        let (abu, xu, yu, cu) = (self.ty(ck, &s1, b)?, self.tm(ck, &s1, x)?, v(self, 1), v(self, 0));
+        let r1u = refl(self, last, [&os1[..], &[xu]].concat());
+        let eu = self.line(format!("d 1 {} {} {} {} {} {} {}", g, abu, xu, c1u, r1u, yu, cu));
+        let l = abs(self, last, [&os1[..], &[xu, yu, eu]].concat());
+        let r = abs(self, g, [&os1[..], &[xu, yu, cu]].concat());
+        let to = self.line(format!("t {} {} {} {}", g, abu, xu, yu));
+        let c2 = self.line(format!("e {} {} {} {}", g, to, l, r));
+        // at the point: |con(refl)[x, refl]| ≡ |refl|, from conβ
+        let r0 = refl(self, g, with(&[xi]));
+        let at = self.line(format!("d 1 {} {} {} {} {} {} {}", g, ab, xi, c1, r1, xi, r0));
+        let beta = self.line(format!("D 1 {} {} {} {} {}", g, ab, xi, c1, r1));
+        let p = self.over_map(n, &|me, k, m| {
+            let objs = |me: &mut Self, more: &[usize]| -> Vec<usize> { (0..n).map(|i| v(me, n + k - 1 - i)).chain(more.iter().copied()).collect() };
+            match k {
+                0 => m,
+                1 => { let x = v(me, 0); me.line(format!("e {} {} {} {}", last, m, x, x)) }
+                2 => {
+                    let (x, e) = (v(me, 1), v(me, 0));
+                    let a = objs(me, &[x]);
+                    let (xx, r) = (me.line(format!("e {} {} {} {}", last, m, x, x)), refl(me, last, a));
+                    me.line(format!("e {} {} {} {}", last, xx, e, r))
+                }
+                _ => {
+                    let (x, e) = (v(me, 2), v(me, 1));
+                    let a = objs(me, &[x]);
+                    let r = refl(me, g, a);
+                    let (a, b) = (objs(me, &[x, x, e]), objs(me, &[x, x, r]));
+                    let (a, b) = (abs(me, last, a), abs(me, g, b));
+                    let to = me.line(format!("t {} {} {} {}", g, m, x, x));
+                    me.line(format!("e {} {} {} {}", g, to, a, b))
+                }
+            }
+        }, 3, with(&[xi, at, beta]));
+        let q = self.line(format!("d 1 {} {} {} {} {} {} {}", g, ab, xi, c2, p, yi, i0));
+        // |eqv| ≡ |inv| ≡ t
+        let (ae, ai) = (abs(self, last, with(&[xi, yi, e])), abs(self, g, with(&[xi, yi, i0])));
+        Ok(self.over_map(n, &|me, k, m| {
+            let cell = |me: &mut Self| { let (x, y) = (v(me, k - 1), v(me, k - 2)); me.line(format!("t {} {} {} {}", g, m, x, y)) };
+            let eq = |me: &mut Self, a: usize, b: usize| { let (c, a, b) = (cell(me), v(me, a), v(me, b)); me.line(format!("e {} {} {} {}", g, c, a, b)) };
+            match k {
+                0 | 1 => m,
+                2 => cell(me),
+                3 => cell(me),
+                4 => eq(me, 1, 0),
+                5 => cell(me),
+                6 => eq(me, 2, 0),
+                _ => eq(me, 4, 1),
+            }
+        }, 7, with(&[xi, yi, ae, ai, q, t, i1])))
     }
 
     fn sg(&mut self, ck: &mut Checker, sc: &Scope, k: SgK, b: BrepId, a: &[TmId]) -> R<usize> {

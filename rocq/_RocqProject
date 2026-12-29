@@ -251,6 +251,8 @@ Facts/SelfPullLiftComparisons.v
 Facts/SelfPullCellComparison.v
 Facts/ElIdentityTyping.v
 Facts/ElMorphismPrefixFormation.v
+Facts/BasedProjectionFormation.v
+Facts/BasedSignatureFormation.v
 Facts/ArrowsOverFormation.v
 Facts/FillersOverFormation.v
 Facts/FillersOverGeneratorTyping.v
@@ -369,6 +371,8 @@ Facts/RecordedMotivePlacement.v
 Facts/FirstRelativePlaces.v
 Facts/LastCommaCovariance.v
 Facts/FibrationCommaTyping.v
+Facts/UnaryCellConeComparisons.v
+Facts/GroupoidArrowRestriction.v
 Facts/RelativePlaceLookup.v
 Facts/RelativePlacementFrame.v
 Facts/RelativePlacementViews.v
@@ -486,6 +490,7 @@ Facts/MorphismComponentHeadBounds.v
 Facts/RecordedSourceMapHeadBounds.v
 Facts/StructureSourceMapHeadBounds.v
 Facts/RuleHeadBounds.v
+Facts/TypingRuleRank.v
 Facts/CheckedHeadBounds.v
 Facts/TypeHeadReflection.v
 Facts/WhiskHeadBounds.v

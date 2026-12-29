@@ -162,3 +162,42 @@ Proof.
   - exact (bounded_fill_symbol false).
   - exact (bounded_fill_symbol true).
 Qed.
+
+(* Checking a primitive's arguments forms its arity. The result type is only
+   compared, so this strict bound is needed on the arity alone. *)
+Local Lemma image_symbol_arity_uses_earlier_heads b :
+  let G := var 1 in let Y := core (var 0) in let D := pull G G Y (var 2) (var 2) in
+  context_head_bound (fst (symbol_of [star; star; maps [G] Y; Inv1 G D;
+    Inv2 G D (diagonal G Y (var 2)) (var 3)] (img_type (var 0) G (var 2)) 4 b)) <= 1.
+Proof.
+  cbn zeta. unfold symbol_of. cbn [fst].
+  apply list_head_bound_iff, bounded_tel_ctx, bounded_image_interface; [lia|].
+  do 3 (constructor; [apply bounded_var|]); constructor.
+Qed.
+
+Local Lemma fill_symbol_arity_uses_earlier_heads b :
+  context_head_bound (fst (fill_symbol b)) <= 1.
+Proof.
+  assert (args : bounded_terms 1 [var 0; var 1; var 2]).
+  { do 3 (constructor; [apply bounded_var|]); constructor. }
+  pose proof (bounded_fill_interface 1 (var 0) (var 1) (var 2) (Nat.le_refl 1) args) as arity.
+  unfold fill_symbol.
+  destruct (fill_premise (var 0) (var 1) (var 2)) as [[im Li] m].
+  unfold symbol_of. cbn [fst].
+  apply list_head_bound_iff, bounded_tel_ctx. exact arity.
+Qed.
+
+Theorem primitive_arity_heads_earlier i :
+  i < symbol_count -> context_head_bound (fst (kernel_symbol i)) <= i.
+Proof.
+  intros valid. destruct i as [|[|[|[|[|[|[|[|i]]]]]]]].
+  - exact (Nat.le_0_l 0).
+  - exact (Nat.le_0_l 1).
+  - exact (Nat.le_0_l 2).
+  - exact (Nat.le_0_l 3).
+  - exact (Nat.le_trans _ 1 4 (image_symbol_arity_uses_earlier_heads false) ltac:(lia)).
+  - exact (Nat.le_trans _ 1 5 (image_symbol_arity_uses_earlier_heads true) ltac:(lia)).
+  - exact (Nat.le_trans _ 1 6 (fill_symbol_arity_uses_earlier_heads false) ltac:(lia)).
+  - exact (Nat.le_trans _ 1 7 (fill_symbol_arity_uses_earlier_heads true) ltac:(lia)).
+  - unfold symbol_count in valid; lia.
+Qed.

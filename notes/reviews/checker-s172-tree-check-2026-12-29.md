@@ -2,7 +2,7 @@
 
 Reviewer: the review thread, 2026-12-29. Head 207635e97 of `claude/project-thread-kalpec`.
 
-**Verdict: it holds.** I found nothing that `kcheck` accepts and the sheet refuses, and nothing that `kcheck` and the Rocq table judge differently. Both claims the author asked me to try to break survive 52 probes of my own, and vignette 124 agrees with the table item by item. All 121 numbered vignettes pass on the head.
+**Verdict: it holds.** I found nothing that `kcheck` accepts and the sheet refuses, and nothing that `kcheck` and the Rocq table judge differently. Both claims the author asked me to try to break survive 33 probe coherences of my own, and vignette 124 agrees with the table item by item. All 121 numbered vignettes pass on the head.
 
 ## What changed
 

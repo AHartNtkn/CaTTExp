@@ -1384,7 +1384,42 @@ impl Checker {
                                                 let mut exd = kat.clone(); exd.push(("+X0".into(), y1));
                                                 let d = run(self, "D", dl, dr, exd.clone());
                                                 ex1.clear();
-                                                let _ = (h1, h2, d, bb, c4s, c5);
+                                                let _ = bb;
+                                                let (h1, h2, d) = (h1?, h2?, d?);
+                                                let wl = |ck: &mut Checker, pp_: TmId, l: TmId| -> R<TmId> { let (_, ls, _) = ck.eq_ends(l)?; let t = ck.mf_etr(pp_, ls)?; let Tm::Coh(_, ta) = ck.st.tmd(t).clone() else { return Err("wl".into()) }; ck.rt_hcong(t, ta.len() - 1, l) };
+                                                let wr = |ck: &mut Checker, l: TmId, q: TmId| -> R<TmId> { let (_, ls, _) = ck.eq_ends(l)?; let t = ck.mf_etr(ls, q)?; let Tm::Coh(_, ta) = ck.st.tmd(t).clone() else { return Err("wr".into()) }; ck.rt_hcong(t, ta.len() - 3, l) };
+                                                let pg = |ck: &mut Checker, tag: &str, l: TmId, r: TmId, at: &[(&str, TmId)]| -> R<TmId> {
+                                                    let mut ex: Vec<(String, TmId)> = kat.clone();
+                                                    ex.extend(at.iter().map(|(n, t)| (format!("+{}", n), *t)));
+                                                    let ex = filt(ck, l, r, &ex);
+                                                    let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                    match ck.rt_gen_k(None, l, r, &exr) { Ok(g) => { ck.infer(g)?; eprintln!("OTK: split {} ok", tag); Ok(g) } Err(e) => { let i = e.rfind("]:").unwrap_or(0); eprintln!("OTK: split {} failed: {} … {}", tag, e.chars().take(300).collect::<String>(), &e[i..]); Err(format!("{} failed", tag)) } }
+                                                };
+                                                let hx = hcw(self, y1, ee)?;
+                                                let hk = hcw(self, kfb0, ee)?;
+                                                let hxk = self.mf_etr(hx, hk)?;
+                                                let ff = pg(self, "F", hcx, hxk, &[("X0", y1), ("KGB0", kfb0)])?;
+                                                let s1 = gc;
+                                                let s2 = { let t = wr(self, ff, r0)?; wl(self, pp, t)? };
+                                                let hxkr = self.mf_etr(hxk, r0)?;
+                                                let s3 = wr(self, h1, hxkr)?;
+                                                let (_, _, s3r) = self.eq_ends(s3)?;
+                                                let ex_ = self.mf_etr(epm, hx)?; let kr = self.mf_etr(hk, r0)?; let rr_ = self.mf_etr(ex_, kr)?; let g1r = self.mf_etr(aa, rr_)?;
+                                                let s4 = pg(self, "G1", s3r, g1r, &[("A", aa), ("eM", epm), ("hX", hx), ("hK", hk), ("R0", r0)])?;
+                                                let s5 = { let t = wr(self, d, kr)?; wl(self, aa, t)? };
+                                                let (_, _, s5r) = self.eq_ends(s5)?;
+                                                let nk = self.mf_etr(epn, kr)?; let cn = self.mf_etr(c3, nk)?; let g2r = self.mf_etr(aa, cn)?;
+                                                let s6 = pg(self, "G2", s5r, g2r, &[("A", aa), ("c3", c3), ("eN", epn), ("hK", hk), ("R0", r0)])?;
+                                                let s7 = { let t = wl(self, c3, h2)?; wl(self, aa, t)? };
+                                                let (_, _, s7r) = self.eq_ends(s7)?;
+                                                let (c1_, c2_) = self.etr_parts(aa)?;
+                                                let s8 = pg(self, "G3", s7r, kmt, &[("c1", c1_), ("c2", c2_), ("c3", c3), ("c4", c4s), ("c5", c5), ("KGB", kgbl)])?;
+                                                let tot = self.mf_chain(vec![s1, s2, s3, s4, s5, s6, s7, s8])?;
+                                                let c1s = self.mf_esym(c1)?;
+                                                let fin = self.mf_etr(tot, c1s)?;
+                                                let tf = self.infer(fin)?;
+                                                eprintln!("OTK: split KN′ ≡ IKA;KNB ok ({})", self.pp_ty(tf).len());
+                                                self.slots.insert("KNN_FIN", fin);
                                                 self.slots.insert("NS_GC", gc); self.slots.insert("NS_R0", r0); self.slots.insert("NS_EE", ee);
                                                 Ok(())
                                             })();

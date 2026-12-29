@@ -44,3 +44,24 @@ So the repair extends, by induction on the dimension, with P-1 as the only excep
 - **What stays:** the clause w ≡ w′ and cells ≡ over it (F2). These are used by determination at El (M-1, Lemma F) and by κ_w(f ; g) (M-4). Lemma F itself can stay as a derived statement in §11.
 
 So the sheet's sentence "C may also be a type w → w′, in the gap where cells of families stand (*Bases*), … A morphism preserves w and w′ up to ≡, so the direction of the cell does not matter" can shrink to the clause w ≡ w′, with cells ≡ over it. The F7 row of the table in §0 of the note goes with it. Part A of `conjectures/outbox/complete-rocq-formalization.md` (Def 11, the condition on C) lists w → w′, so the change has to be made there too and reported to the external team, as S152 says for changes of the sheet.
+
+## Second reading: the new form (P-1 to P-3 answered)
+
+*2026-12-29, later the same day. Reads the rewritten correction in §4.6, together with the sheet's (nat) condition, §8a of `morphisms-by-contraction.md` (M-2) and Def 11 of the S152 list.*
+
+**Verdict: holds. P-1, P-2 and P-3 are closed.**
+
+- **h¹_r and h²_r are types at every cut.** h¹_r : m_σ ; W_v(h) ≡ W_u(h) ; m_τ is a cell between two composites, and it uses m_τ only. No (nat) appears in a component's type, so the condition on C is not involved, and U(Ψ) ends need no covariance. Checked factor by factor: both sides of h²_r are cells m_σ ; W_v(h) ; p_v[τ] ≡ p_u[σ] ; S⃗(h). The left side runs through W_u(h) ; m_τ ; p_v[τ] and W_u(h) ; p_u[τ]. The right side runs through m_σ ; p_v[σ] ; S⃗(h). h²_r uses q_τ, which it may, since it is typed over the full entry. At 1_σ both are inhabited by unit coherences with W(1) ≡ 1 and n(1) ≡ 1. When W_v is covariant, h¹_r agrees with the first form, by p⟨h⟩ ≡ p ; T(h).
+- **Determination for pairs: holds.** Along κ_v, a pair (x : W_u(σ) → W_v(τ), x̂ : x ; p_v[τ] ≡ p_u[σ] ; S⃗(h)) is a map W_u(σ) → W_v(σ) with a cell over S⃗(σ), uniformly in h. A ≡ between two pairs is then a cell between multimaps (W_u(σ) ▸ W_v(σ)) together with its cell over S⃗(σ). Both have source and target over G, and the ends may be any terms. So (nat) applies as the sheet states it, and two elements that agree at 1_σ agree at every h. (h¹_r, h²_r) is exactly a ≡ of pairs. It goes from (m_σ ; W_v(h), (m_σ ◃ n_v(h)) · (q_σ ▹ S⃗(h))) to (W_u(h) ; m_τ, (W_u(h) ◃ q_τ) · n_u(h)). So this does replace Lemma F at w → w′. For t ; G, κ_v is base change and W_v(h) its projection, so the two descriptions agree.
+- **h²_θ, the two ways from B: checked.**
+  - *Way 1.* Rewrite the first two factors of B by h¹_θ ▹ p_v[τ]. Then join W_u(h) ◃ ((θ_τ ▹ p_v) · q′_τ) to W_u(h) ◃ q_τ by θ̂_τ, and finish with h²_r.
+  - *Way 2.* Rewrite the last three factors by h²_{r′}. The interchange (θ_σ ▹ (W_v(h) ; p_v[τ])) · (m′_σ ◃ n_v(h)) ≡ (m_σ ◃ n_v(h)) · (θ_σ ▹ (p_v[σ] ; S⃗(h))) moves θ_σ past n_v(h). Then ((θ_σ ▹ p_v[σ]) · q′_σ) ▹ S⃗(h) goes to q_σ ▹ S⃗(h) by θ̂_σ.
+
+  Both ways go from B to (m_σ ◃ n_v(h)) · (q_σ ▹ S⃗(h)), so h²_θ is a type. Its first part h¹_θ uses θ_τ and not θ̂_τ, so it is a type at the cut. At 1_σ both ways are θ̂_σ with unit coherences, so the type is inhabited. The step for higher dimensions has the same shape.
+- **A cone cell over Core(Z).** The claim is right as stated. In a last signature the source of a cell of the cone is the carrier or X.N, so an end of the form U(Ψ) directly over Core(Z) does not occur. A first signature at (mor) can have one. Ends t ; U(Ψ) after a map are covered anyway, because W(h) and n(h) are defined for every term of ⋆. **The new form no longer depends on the claim.**
+- **P-3.**
+  - The sheet's (nat) condition now lists w ≡ w′ and cells ≡ over it, and says that w → w′ is derived (Lemma 2, whose proof uses F2 and multimap types only).
+  - §8a's M-2 bullet now gives the two-part component, with (c) by W(f ; g) ≡ W(f) ; W(g), step 1 of §8 or M-4.
+  - Def 11 of the S152 list says that w → w′ is not allowed, with the date and the reason.
+  - Lemma F in §8a still lists w → w′, as a derived case, which is fine.
+  - One loose end, for the owner of the S152 list: its ledger row says "the file retains the circulated wording except for three changes". The change to Def 11 is a fourth, and it should be listed there and reported to the external team.

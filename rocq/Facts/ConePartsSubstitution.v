@@ -139,9 +139,11 @@ Proof.
   set (W := last σ (var 0)).
   set (q := con (eMor Q σ) C pt).
   set (q' := con (eMor (sub_sg f Q) (sub_args f σ)) (sub_ty (up_sub K f) C) (sub f pt)).
-  assert (carried_q : forall args, sub f (q args) = q' (sub_args f args)) by reflexivity.
+  assert (carried_q : forall args, sub f (q args) = q' (sub_args f args)).
+  { intro args. exact (StructureSourceSubstitution.subst_mor_con f Q σ C pt args). }
   assert (unit_q : sub f (conb (eMor Q σ) C pt) =
-    conb (eMor (sub_sg f Q) (sub_args f σ)) (sub_ty (up_sub K f) C) (sub f pt)) by reflexivity.
+    conb (eMor (sub_sg f Q) (sub_args f σ)) (sub_ty (up_sub K f) C) (sub f pt))
+    by exact (StructureSourceSubstitution.subst_mor_conb f Q σ C pt).
   set (body := eqT (maps [wk K W] (wk K Y))
     (con (eMor (wk_sg K Q) (map (wk K) σ)) (ren_ty (wk_in K K) C) (wk K pt) (vs 0 K)) (wk K x)).
   assert (body_sub :

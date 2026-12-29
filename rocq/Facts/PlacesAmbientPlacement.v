@@ -1,0 +1,417 @@
+(* Ambient transport of the ten placement relations, relative to transport
+   of slices whose original and substituted signatures are placed. *)
+From CaTTExp.Kernel Require Import Places.
+From CaTTExp.Facts Require Import NaturalityAmbient PlacesAmbientComma PlacesAmbientFamilies
+  PlacesAmbientFrame PlacesAmbientSyntax SourceMap SourceSubstitution.
+
+Scheme All for Forall.
+Scheme All for or.
+Scheme ambient_cov_ind := Minimality for cov Sort Prop
+  with ambient_fixed_ind := Minimality for fixed Sort Prop
+  with ambient_placed_ind := Minimality for placed Sort Prop
+  with ambient_entries_ind := Minimality for all_entries Sort Prop
+  with ambient_entry_ind := Minimality for entry_ok Sort Prop
+  with ambient_between_ind := Minimality for between Sort Prop
+  with ambient_carrier_ind := Minimality for from_carrier Sort Prop
+  with ambient_map_ind := Minimality for fixed_map Sort Prop
+  with ambient_star_ind := Minimality for star_term Sort Prop
+  with ambient_family_ind := Minimality for family_ok Sort Prop.
+Combined Scheme ambient_placement_ind from ambient_cov_ind, ambient_fixed_ind, ambient_placed_ind,
+  ambient_entries_ind, ambient_entry_ind, ambient_between_ind, ambient_carrier_ind, ambient_map_ind,
+  ambient_star_ind, ambient_family_ind.
+
+Definition aligned_slice_ambient_transport : Prop :=
+  forall f m hid Z P,
+    m = match dir_of P with First => FirstOnly | Last => LastOnly end ->
+    placed m [] hid (Some Z) P ->
+    over_core Z (entries P) ->
+    sliced hid Z [] (entries P) ->
+    placed m [] (place_hidden f hid) (Some (sub (up_sub (total entry_size hid) f) Z))
+      (sub_sg (up_sub (total entry_size hid) f) P) ->
+    sliced (place_hidden f hid) (sub (up_sub (total entry_size hid) f) Z) []
+      (entries (sub_sg (up_sub (total entry_size hid) f) P)).
+
+Local Definition cov_after_substitution vis hid bz t := forall f,
+  cov (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+    (sub (place_visible_sub f vis hid) t).
+Local Definition fixed_after_substitution vis hid bz t := forall f,
+  fixed (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+    (sub (place_visible_sub f vis hid) t).
+Local Definition placed_after_substitution m vis hid bz P := forall f,
+  placed m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+    (sub_sg (place_visible_sub f vis hid) P).
+Local Definition entries_after_substitution m vis hid bz es := forall f,
+  all_entries m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+    (place_entries f vis hid es).
+Local Definition entry_after_substitution m vis hid bz es e := forall f,
+  entry_ok m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+    (place_entries f vis hid es) (sub_entry (place_entry_sub f vis hid es) e).
+Local Definition between_after_substitution m vis hid bz es Xs Z := forall f,
+  between m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+    (place_entries f vis hid es) (sub_args (place_entry_sub f vis hid es) Xs)
+    (sub (place_entry_sub f vis hid es) Z).
+Local Definition carrier_source_after_substitution vis hid bz es t := forall f,
+  from_carrier (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+    (place_entries f vis hid es) (sub (place_entry_sub f vis hid es) t).
+Local Definition fixed_map_after_substitution vis hid bz N P n := forall f,
+  fixed_map (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+    (sub (place_visible_sub f vis hid) N) (sub (place_visible_sub f vis hid) P)
+    (sub (place_visible_sub f vis hid) n).
+Local Definition star_term_after_substitution vis hid bz w := forall f,
+  star_term (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+    (sub_value (place_visible_sub f vis hid) w).
+Local Definition family_after_substitution vis hid bz N F := forall f,
+  family_ok (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+    (sub (place_visible_sub f vis hid) N) (sub_fam (place_visible_sub f vis hid) F).
+
+Local Lemma place_base_present f hid bz : bz <> None -> place_base f hid bz <> None.
+Proof. now destruct bz. Qed.
+
+Local Lemma place_forall_map (A : Type) (P Q R : A -> Prop) (g : A -> A) xs (p : Forall P xs) :
+  Forall_all A P (fun x _ => Q x) xs p ->
+  (forall x, Q x -> R (g x)) ->
+  Forall R (map g xs).
+Proof.
+  intros all each. induction all; cbn [map]; constructor; auto.
+Qed.
+
+Local Lemma place_recorded_list f vis hid es Xs rs :
+  Forall2 (recorded es) Xs rs ->
+  Forall2 (recorded (place_entries f vis hid es)) (sub_args (place_entry_sub f vis hid es) Xs) rs.
+Proof.
+  induction 1 as [|X r Xs rs head tail IH]; cbn [sub_args map]; constructor.
+  - exact (place_recorded f vis hid es X r head).
+  - exact IH.
+Qed.
+
+Theorem placement_ambient_transport (slices : aligned_slice_ambient_transport) :
+  (forall vis hid bz t, cov vis hid bz t -> cov_after_substitution vis hid bz t) /\
+  (forall vis hid bz t, fixed vis hid bz t -> fixed_after_substitution vis hid bz t) /\
+  (forall m vis hid bz P, placed m vis hid bz P -> placed_after_substitution m vis hid bz P) /\
+  (forall m vis hid bz es, all_entries m vis hid bz es -> entries_after_substitution m vis hid bz es) /\
+  (forall m vis hid bz es e, entry_ok m vis hid bz es e -> entry_after_substitution m vis hid bz es e) /\
+  (forall m vis hid bz es Xs Z, between m vis hid bz es Xs Z -> between_after_substitution m vis hid bz es Xs Z) /\
+  (forall vis hid bz es t, from_carrier vis hid bz es t -> carrier_source_after_substitution vis hid bz es t) /\
+  (forall vis hid bz N P n, fixed_map vis hid bz N P n -> fixed_map_after_substitution vis hid bz N P n) /\
+  (forall vis hid bz w, star_term vis hid bz w -> star_term_after_substitution vis hid bz w) /\
+  (forall vis hid bz N F, family_ok vis hid bz N F -> family_after_substitution vis hid bz N F).
+Proof.
+  apply (ambient_placement_ind cov_after_substitution fixed_after_substitution placed_after_substitution entries_after_substitution entry_after_substitution between_after_substitution carrier_source_after_substitution fixed_map_after_substitution star_term_after_substitution family_after_substitution).
+  - intros vis hid bz t fixed IH f. apply cov_fixed. exact (IH f).
+  - intros vis hid bz i place f.
+    assert (inside : i < total entry_size vis).
+    {
+      destruct (Nat.lt_ge_cases i (total entry_size vis)) as [inside|outside]; [exact inside|].
+      exact (False_rect _ (place (comp_index_outside _ _ outside))).
+    }
+    assert (kept : sub (place_visible_sub f vis hid) (var i) = var i).
+    { apply up_sub_keeps. rewrite total_entry_size_app. lia. }
+    rewrite kept. apply cov_carrier. unfold is_place in *.
+    change (comp_index (entries (sub_sg (up_sub (total entry_size hid) f) (Sg First vis))) i <> None).
+    now rewrite comp_index_substituted_signature.
+  - intros vis hid bz P i m carrier index direction placed IH f.
+    change (cov (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (gen (sub_sg (place_visible_sub f vis hid) P) i)).
+    apply cov_form with (m := m).
+    + now rewrite substituted_signature_entry_size, substitute_entries_direction, is_carrier_substituted_entries.
+    + now rewrite substituted_signature_entry_size.
+    + now destruct P.
+    + exact (IH f).
+  - intros vis hid bz t fixed f. apply fixed_over. now apply fixed_in_substituted_entries.
+  - intros vis hid bz w some term IH f.
+    destruct (star_term_projections_substitution _ _ _ _ term
+      (up_sub (total entry_size hid) f)) as [total_eq map_eq].
+    change (fixed (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (sub (place_visible_sub f vis hid) (wk (total entry_size vis) (val_total w)))).
+    unfold place_visible_sub. rewrite total_entry_size_app, sub_wk_across, <- total_eq.
+    rewrite <- (substitute_entries_size (up_sub (total entry_size hid) f) vis).
+    apply fixed_total; [now apply place_base_present|exact (IH f)].
+  - intros vis hid Z f.
+    change (fixed (place_visible f vis hid) (place_hidden f hid) (Some (sub (up_sub (total entry_size hid) f) Z))
+      (sub (place_visible_sub f vis hid) (wk (total entry_size vis) (core Z)))).
+    unfold place_visible_sub. rewrite total_entry_size_app, sub_wk_across, core_ambient_substitution.
+    rewrite <- (substitute_entries_size (up_sub (total entry_size hid) f) vis).
+    apply fixed_core.
+  - intros m vis hid bz P entries IH full closed f.
+    apply placed_sg; rewrite substitute_entries_direction.
+    + exact (IH f).
+    + now apply full_entries_substitution.
+    + now apply closed_substituted_entries.
+  - intros m vis hid bz f. apply no_entries.
+  - intros m vis hid bz e es all allIH head headIH f.
+    change (all_entries m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid (e :: es))).
+    rewrite place_entry_sub_cons. apply more_entries; [exact (allIH f)|exact (headIH f)].
+  - intros m vis hid bz es enclosed f.
+    apply ok_carrier. now apply closed_substituted_entries.
+  - intros m vis hid bz es B mode fixed_base IH f.
+    change (entry_ok m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid (carrier :: es)) (proj (sub (place_entry_sub f vis hid (carrier :: es)) B))).
+    rewrite place_entry_sub_cons. apply ok_proj; [exact mode|].
+    specialize (IH f).
+    change (fixed (place_visible f ((carrier :: es) ++ vis) hid) (place_hidden f hid) (place_base f hid bz)
+      (sub (place_entry_sub f vis hid (carrier :: es)) B)) in IH.
+    now rewrite place_visible_app, place_entry_sub_cons in IH.
+  - intros m vis hid bz es v s mode shape f.
+    apply ok_el; [exact mode|].
+    destruct es as [|e es]; [contradiction|].
+    rewrite place_entry_sub_cons. destruct e; try contradiction.
+    + exact shape.
+    + now apply place_base_present.
+  - intros m vis hid bz es A r closed maps records sides IH target f.
+    change (entry_ok m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es) (field (sub_ty (place_entry_sub f vis hid es) A) r)).
+    apply ok_field.
+    + now apply closed_substituted_entries.
+    + now apply of_maps_substitution.
+    + rewrite base_type_substitution by exact maps. cbn [fst].
+      exact (place_recorded_list f vis hid es _ _ records).
+    + rewrite base_type_substitution by exact maps. exact (IH f).
+    + rewrite place_el_target, star_type_substitution, base_type_substitution by exact maps.
+      cbn [fst]. unfold sub_args. now rewrite length_map.
+  - intros m vis hid bz es A r w mode projection f.
+    change (entry_ok m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid (field A r :: es)) (over (sub (place_entry_sub f vis hid (field A r :: es)) w))).
+    rewrite place_entry_sub_cons. apply ok_over; [exact mode|].
+    now rewrite place_projection_target.
+  - intros m vis hid bz es w r X v s G mode unprojected declaration term IH sign record f.
+    change (entry_ok m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es) (over_value (sub_value (place_entry_sub f vis hid es) w) r)).
+    apply ok_over_value with (X := X) (v := v) (s := s) (G := G).
+    + exact mode.
+    + now apply place_unprojected.
+    + exact (place_value_declaration _ _ _ _ _ _ _ _ _ _ term declaration).
+    + specialize (IH f). now rewrite place_visible_app in IH.
+    + now rewrite value_sign_substitution.
+    + rewrite (Logic.proj1 (star_term_projections_substitution _ _ _ _ term _)).
+      now apply place_recorded.
+  - intros m vis hid bz es w c i r k g A t u v s G mode unprojected declaration family gap inverse records f.
+    change (entry_ok m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es)
+      (over_cell (sub (place_entry_sub f vis hid es) w) (sub (place_entry_sub f vis hid es) c)
+        (sub_args (place_entry_sub f vis hid es) i) r)).
+    eapply ok_over_cell with (k := k) (g := g) (A := sub_ty (place_entry_sub f vis hid es) A)
+      (t := sub (place_entry_sub f vis hid es) t) (u := sub (place_entry_sub f vis hid es) u)
+      (v := v) (s := s) (G := G).
+    + exact mode.
+    + now apply place_unprojected.
+    + now apply place_cell_declaration.
+    + now rewrite place_el_target.
+    + exact gap.
+    + unfold sub_args. rewrite length_map. now destruct k, A.
+    + exact (place_cell_records f vis hid es k g A t u v s G r declaration family records).
+  - intros m vis hid bz es k F G r bs mode closed Fterm FIH Gterm GIH source signs
+      last lastIH other otherIH boundaries record f.
+    change (entry_ok m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es)
+      (star_cell k (sub_value (place_entry_sub f vis hid es) F)
+        (sub_value (place_entry_sub f vis hid es) G) r
+        (map (fun b => (sub (place_entry_sub f vis hid es) (fst b), sub (place_entry_sub f vis hid es) (snd b))) bs))).
+    apply ok_star_cell.
+    + exact mode.
+    + now apply closed_substituted_entries.
+    + specialize (FIH f). now rewrite place_visible_app in FIH.
+    + specialize (GIH f). now rewrite place_visible_app in GIH.
+    + now rewrite (star_term_source_substitution _ _ _ _ Fterm), (star_term_source_substitution _ _ _ _ Gterm), source.
+    + now rewrite !value_sign_substitution.
+    + intros is_last. rewrite (star_term_source_substitution _ _ _ _ Fterm).
+      exact (lastIH is_last f).
+    + intros not_last. rewrite (star_term_source_substitution _ _ _ _ Fterm).
+      specialize (otherIH not_last f). now rewrite place_visible_app in otherIH.
+    + rewrite length_map. intros mapped. apply boundaries. now intros ->.
+    + exact (place_star_record _ _ _ _ _ _ _ _ Fterm Gterm record).
+  - intros vis hid bz es w r X v s G unprojected declaration term IH sign record f.
+    change (entry_ok AnySignature (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es) (over_value_first (sub_value (place_entry_sub f vis hid es) w) r)).
+    apply ok_over_value_first with (X := X) (v := v) (s := s) (G := G).
+    + now apply place_unprojected.
+    + exact (place_value_declaration _ _ _ _ _ _ _ _ _ _ term declaration).
+    + specialize (IH f). now rewrite place_visible_app in IH.
+    + now rewrite value_sign_substitution.
+    + rewrite (Logic.proj1 (star_term_projections_substitution _ _ _ _ term _)).
+      now apply place_recorded.
+  - intros vis hid bz es w r k g A t u v s G unprojected declaration family gap records f.
+    change (entry_ok AnySignature (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es) (over_cell_first (sub (place_entry_sub f vis hid es) w) r)).
+    eapply ok_over_cell_first with (k := k) (g := g) (A := sub_ty (place_entry_sub f vis hid es) A)
+      (t := sub (place_entry_sub f vis hid es) t) (u := sub (place_entry_sub f vis hid es) u)
+      (v := v) (s := s) (G := G).
+    + now apply place_unprojected.
+    + now apply place_cell_declaration.
+    + now rewrite place_el_target.
+    + exact gap.
+    + exact (place_cell_records f vis hid es k g A t u v s G r declaration family records).
+  - intros vis hid bz es F G r bs closed Fterm FIH Gterm GIH source signs cov IH record f.
+    change (entry_ok AnySignature (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es)
+      (star_cell_first (sub_value (place_entry_sub f vis hid es) F)
+        (sub_value (place_entry_sub f vis hid es) G) r
+        (map (fun b => (sub (place_entry_sub f vis hid es) (fst b), sub (place_entry_sub f vis hid es) (snd b))) bs))).
+    apply ok_star_cell_first.
+    + now apply closed_substituted_entries.
+    + specialize (FIH f). now rewrite place_visible_app in FIH.
+    + specialize (GIH f). now rewrite place_visible_app in GIH.
+    + now rewrite (star_term_source_substitution _ _ _ _ Fterm), (star_term_source_substitution _ _ _ _ Gterm), source.
+    + now rewrite !value_sign_substitution.
+    + rewrite (star_term_source_substitution _ _ _ _ Fterm).
+      specialize (IH f). now rewrite place_visible_app in IH.
+    + exact (place_star_record _ _ _ _ _ _ _ _ Fterm Gterm record).
+  - intros m vis hid bz es Xs Z mode sources sourceIH target targetIH pure f.
+    apply between_any; [exact mode| | |].
+    + unfold sub_args. eapply place_forall_map; [exact sourceIH|].
+      intros X IH. specialize (IH f). now rewrite place_visible_app in IH.
+    + specialize (targetIH f). now rewrite place_visible_app in targetIH.
+    + rewrite <- place_visible_app. now apply place_not_total.
+  - intros m vis hid bz es Xs i mode sources sourceIH carrier f.
+    change (between m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es) (sub_args (place_entry_sub f vis hid es) Xs)
+      (sub (place_entry_sub f vis hid es) (var i))).
+    rewrite place_entry_sub_var by (now apply is_carrier_inside).
+    apply between_first; [exact mode| |].
+    + unfold sub_args. eapply place_forall_map; [exact sourceIH|].
+      intros X IH. specialize (IH f). now rewrite place_visible_app in IH.
+    + unfold place_entries. now rewrite is_carrier_substituted_entries.
+  - intros m vis hid bz es Ks X Ks' Z mode before beforeIH source sourceIH after afterIH
+      target targetIH pure f.
+    change (between m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es) (sub_args (place_entry_sub f vis hid es) (Ks ++ X :: Ks'))
+      (sub (place_entry_sub f vis hid es) Z)).
+    unfold sub_args. rewrite map_app. cbn [map].
+    apply between_last; [exact mode| |exact (sourceIH f)| | |].
+    + eapply place_forall_map; [exact beforeIH|].
+      intros Y IH. specialize (IH f). now rewrite place_visible_app in IH.
+    + eapply place_forall_map; [exact afterIH|].
+      intros Y IH. specialize (IH f). now rewrite place_visible_app in IH.
+    + specialize (targetIH f). now rewrite place_visible_app in targetIH.
+    + rewrite <- place_visible_app. now apply place_not_total.
+  - intros vis hid bz es i carrier f.
+    change (from_carrier (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es) (sub (place_entry_sub f vis hid es) (var i))).
+    rewrite place_entry_sub_var by now apply is_carrier_inside.
+    apply from_X. unfold place_entries. now rewrite is_carrier_substituted_entries.
+  - intros vis hid bz es i N P n x flip g carrier gap fixedN NIH fixedP PIH fixedn nIH f.
+    change (from_carrier (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es) (gen (sub_sg (place_entry_sub f vis hid es)
+        (comma_ob_sg flip g N (var i) P n x)) 0)).
+    rewrite comma_ob_sg_ambient_substitution, place_entry_sub_var by now apply is_carrier_inside.
+    apply from_XN; [|exact gap| | |].
+    + unfold place_entries. now rewrite is_carrier_substituted_entries.
+    + specialize (NIH f). now rewrite place_visible_app in NIH.
+    + specialize (PIH f). now rewrite place_visible_app in PIH.
+    + specialize (nIH f). now rewrite place_visible_app in nIH.
+  - intros vis hid bz es i N F x M G flip r carrier absent fixedN NIH familyF FIH familyG GIH f.
+    change (from_carrier (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (place_entries f vis hid es) (gen (sub_sg (place_entry_sub f vis hid es)
+        (star_comma_sg flip N (var i) F x M G r)) 0)).
+    rewrite star_comma_sg_ambient_substitution, place_entry_sub_var by now apply is_carrier_inside.
+    apply from_XN_star.
+    + unfold place_entries. now rewrite is_carrier_substituted_entries.
+    + destruct x as [x|]; [discriminate|]. intros _.
+      rewrite (absent eq_refl). now apply place_entry_sub_var, is_carrier_inside.
+    + specialize (NIH f). now rewrite place_visible_app in NIH.
+    + specialize (FIH f). now rewrite place_visible_app in FIH.
+    + specialize (GIH f). now rewrite place_visible_app in GIH.
+  - intros vis hid bz N P n fixed f. apply fixed_map_over. now apply fixed_in_substituted_entries.
+  - intros vis hid bz w some term IH k f.
+    pose proof (star_term_source_substitution _ _ _ _ term (up_sub (total entry_size hid) f)) as source.
+    destruct (star_term_projections_substitution _ _ _ _ term (up_sub (total entry_size hid) f)) as [total_eq map_eq].
+    unfold fixed_map_after_substitution, place_visible_sub, k. rewrite total_entry_size_app, !sub_wk_across.
+    rewrite <- total_eq, <- source, <- map_eq.
+    rewrite <- (substitute_entries_size (up_sub (total entry_size hid) f) vis).
+    apply fixed_map_total; [now apply place_base_present|exact (IH f)].
+  - intros vis hid bz S t N F family IH f. apply pulled_ok. exact (IH f).
+  - intros vis hid bz N F family IH f. apply itself_ok. exact (IH f).
+  - intros vis hid bz Z P m mode base baseIH placement IH over slice f.
+    set (delta := place_visible_sub f vis hid).
+    specialize (IH f).
+    change (placed m [] (place_hidden f (vis ++ hid)) (Some (sub delta Z)) (sub_sg delta P)) in IH.
+    pose proof (slices f m (vis ++ hid) Z P mode placement over slice IH) as sliced'.
+    change (sliced (place_hidden f (vis ++ hid)) (sub delta Z) [] (entries (sub_sg delta P))) in sliced'.
+    assert (hidden_concat : place_hidden f (vis ++ hid) = place_visible f vis hid ++ place_hidden f hid).
+    { apply substitute_entries_app. }
+    change (star_term (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (structure (sub delta Z) (sub_sg delta P))).
+    apply structure_ok with (m := m).
+    + now destruct P.
+    + destruct baseIH as [cov covIH | base_eq ignored].
+      * left. exact (covIH f).
+      * right. destruct bz as [B|]; [|discriminate].
+        cbn [option_map] in base_eq. injection base_eq as <-.
+        unfold place_base, place_visible, delta, place_visible_sub.
+        rewrite substitute_entries_size, total_entry_size_app, sub_wk_across. reflexivity.
+    + now rewrite <- hidden_concat.
+    + rewrite substitute_entries_direction. now apply over_core_substituted_entries.
+    + now rewrite <- hidden_concat.
+  - intros vis hid bz N v s G fixed parts size f.
+    apply family_over.
+    + now apply fixed_in_substituted_entries.
+    + change (Forall (over_ctx (total entry_size (place_visible f vis hid ++ place_hidden f hid)))
+        (sub_args (place_visible_sub f vis hid) G)).
+      unfold place_visible, place_hidden. rewrite <- substitute_entries_app, substitute_entries_size.
+      unfold sub_args. rewrite Forall_map. eapply Forall_impl; [|exact parts].
+      intros t. apply over_ctx_ambient_substitution.
+    + change (length (sub_args (place_visible_sub f vis hid) G) = fib_size).
+      unfold sub_args. now rewrite length_map.
+  - intros vis hid bz i F found f.
+    destruct (protected_el_substitution f _ _ _ found) as [kept family].
+    unfold family_after_substitution, place_visible_sub. rewrite kept, family. apply family_el.
+    unfold place_visible, place_hidden. now rewrite <- substitute_entries_app, el_of_substituted_entries.
+  - intros vis hid bz w some term IH k f.
+    pose proof (star_term_source_substitution _ _ _ _ term (up_sub (total entry_size hid) f)) as source.
+    unfold family_after_substitution, place_visible_sub, k. rewrite total_entry_size_app, sub_wk_across, <- source.
+    change (family_ok (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+      (wk (total entry_size vis) (val_source (sub_value (up_sub (total entry_size hid) f) w)))
+      (Val (sub_value (up_sub (total entry_size vis + total entry_size hid) f) (wkv (total entry_size vis) w)))).
+    rewrite sub_weakened_value.
+    rewrite <- (substitute_entries_size (up_sub (total entry_size hid) f) vis).
+    apply family_value; [now apply place_base_present|exact (IH f)].
+Qed.
+
+Local Lemma substitute_entries_zero_lift f es :
+  substitute_entries (up_sub 0 f) es = substitute_entries f es.
+Proof.
+  apply substitute_entries_ext. intro i.
+  change (up_sub 0 f (0 + i) = f i). now rewrite up_sub_shift, wk_zero.
+Qed.
+
+Theorem covariance_and_star_terms_ambient (slices : aligned_slice_ambient_transport) :
+  (forall f es t, cov es [] None t ->
+    cov (substitute_entries f es) [] None (sub (up_sub (total entry_size es) f) t)) /\
+  (forall f es w, star_term es [] None w ->
+    star_term (substitute_entries f es) [] None (sub_value (up_sub (total entry_size es) f) w)).
+Proof.
+  destruct (placement_ambient_transport slices) as (covariance & _ & _ & _ & _ & _ & _ & _ & values & _).
+  split.
+  - intros f es t valid. pose proof (covariance _ _ _ _ valid f) as result.
+    change (cov (substitute_entries (up_sub 0 f) es) [] None
+      (sub (up_sub (total entry_size (es ++ [])) f) t)) in result.
+    now rewrite app_nil_r, substitute_entries_zero_lift in result.
+  - intros f es w valid. pose proof (values _ _ _ _ valid f) as result.
+    change (star_term (substitute_entries (up_sub 0 f) es) [] None
+      (sub_value (up_sub (total entry_size (es ++ [])) f) w)) in result.
+    now rewrite app_nil_r, substitute_entries_zero_lift in result.
+Qed.
+
+Theorem first_or_last_ambient_substitution (slices : aligned_slice_ambient_transport) f P :
+  first_or_last P -> first_or_last (sub_sg f P).
+Proof.
+  destruct (placement_ambient_transport slices) as (_ & _ & placement & _).
+  destruct P as [d es]. intro valid.
+  pose proof (placement _ _ _ _ _ valid f) as result.
+  change (placed (match d with First => FirstOnly | Last => LastOnly end) [] [] None
+    (Sg d (substitute_entries (up_sub 0 f) es))) in result.
+  now rewrite substitute_entries_zero_lift in result.
+Qed.
+
+Theorem any_signature_ambient_substitution (slices : aligned_slice_ambient_transport) f P :
+  any_signature P -> any_signature (sub_sg f P).
+Proof.
+  destruct (placement_ambient_transport slices) as (_ & _ & _ & all & _).
+  intros [entries_ok tail_full]. unfold any_signature.
+  rewrite substitute_entries_direction. split.
+  - pose proof (all _ _ _ _ _ entries_ok f) as result.
+    change (all_entries AnySignature [] [] None (substitute_entries (up_sub 0 f) (entries P))) in result.
+    now rewrite substitute_entries_zero_lift in result.
+  - destruct (entries P) as [|e es]; [exact I|].
+    rewrite substitute_entries_cons. now apply full_entries_substitution.
+Qed.

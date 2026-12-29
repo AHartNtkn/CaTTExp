@@ -9,6 +9,10 @@ for f in Common Terms Structures OverStar NotionCases Refused ContractionDomain 
   if [ $fresh = 0 ] || [ ! $f.vo -nt $f.v ] || [ ! $f.vo -nt ../Checker/Check.vo ]; then
     rocq compile -native-compiler no -w none -Q .. CaTTExp $f.v; fresh=0; fi
 done
+# These proofs also depend on facts outside the checker dependency tree.
+rocq compile -native-compiler no -w none -Q .. CaTTExp NaturalityRenaming.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientCounterexample.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientTypedProjection.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp -output-directory "$out" All.v
 cp share.ml run.ml main.ml "$out"; bash sharing.sh "$out/kernel.ml"; cd "$out"
 ocamlfind ocamlopt -O3 -w -a -package unix -linkpkg share.ml kernel.mli kernel.ml run.ml main.ml -o tests

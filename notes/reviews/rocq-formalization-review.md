@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `d13e98b17` (2026-12-28).
+**Last commit reviewed:** `165d72c7e` (2026-12-29).
 
 ## What is checked at each push
 
@@ -45,3 +45,53 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 - **R-1, an error in the list, found by the team.** The first sentence of Thm 7 has no condition on Θ, and Part B ranges over raw expressions. Read that way it is false. For the raw list Y : ⋆, X : ⋆, f : X → Y, c : f ≡ u, d : c ≡ X, with u = coh over the empty context, two orders of contraction leave different numbers of entries. `Tests/ContractionChoices.v` proves both runs, and proves that the list is not a context (c uses the map f as an object). I checked both runs against Def 9. *Correction:* "Let Θ be a context" belongs before the whole of Thm 7. The paper proof (`contraction-without-display-check-2026-12-23.md`) starts from a context, and (coh) only uses contexts, so nothing else changes. Thm 7 for contexts is open in Rocq.
 - **R-2, for later, no defect now.** The rule (op) has the premise that the arity Γ_h is a context (through `j_sub`), as the sheet's judgment Δ ⊢ σ : Γ_h does. So the part of Thm 6.6 on the arities of (prod), (img) and (fill) does not follow from "the premises hold", and has to be stated by itself: each arity is a context, and each type is a type over it.
 - **R-3, for later, no defect now.** Thm 2 is about well-scoped expressions, and there is no proof yet that derivable judgments are well scoped. Thms 1, 3 and 4 will need it.
+
+### 2. `daed82097` to `165d72c7e` (22 commits, 2026-12-28 and 29): passes
+
+**Verdict.** Honest work that follows the list. No further numbered theorem is claimed: 2 and 5 are proved, and the index marks the rest as open. The new results on Thm 1 depend on one unproved statement, `aligned_slice_ambient_transport`. It is an explicit premise of each theorem that uses it, and the index says so.
+
+*Checked:*
+- **No gaps.** Clean build, `make audit` and `make timing` pass. All quick tests and all 343 slow tests pass. No axioms, and none of the excluded words in the library.
+- **R-1 is settled:** Thm 7 of the list now begins with "Let Θ be a context" (`a4b7e81e1`). The change of the text is only that.
+- **R-3 is settled:** `Facts/TypingScope.v` proves that contexts, types, terms, argument lists and substitutions of derivable judgments are well scoped, for any checked list of definitions.
+- **Two defects of the kernel, found by the team and repaired.**
+  - (con) at (mor), over a signature cut after the first part of a cell between families, accepted a term with an unbound variable in a place that no premise looks at. The cut parts now are entries of their own (`over_value_first`, `over_cell_first`, `star_cell_first`), which hold only what is used. I checked that they are allowed only as the last entry of a signature at (mor), and that the inverse data left out there are not needed: (mor) does not say that a structure exists.
+  - (lift) at an entry whose source is a variable of Γ: after a substitution for that variable the term no longer had the substituted type, so Thm 3 was false. The map S(h) is now always formed when the source is recorded over a part of the signature.
+- **Def 1, no stored counts** (G.2.13): the numbers of parts are gone from the entries. So a part of `El` can no longer be written, and the refused tests for that case (H.6) were removed for this reason. The tests of the other known holes are unchanged and still refuse.
+
+*Findings:*
+- **R-4, a question the team left open, answered by hand.** The rule `lies_value` can use a family that no premise checks, and the team asks whether an ill-typed signature can pass because of that. I find that it cannot. Such a family over Core(Z) comes from `family_over`, so Z, the total object and the projection are all over Γ and contain no carrier. The projection is then displayed in the entry that uses it (`sliced_first`, `sliced_last`, and the second case of `lies_comma`), where it is typed. The places that do not display it (`sliced_fixed`, `sliced_cone`) occur only in last signatures, where the source contains a carrier, so it is not over Γ. This is an argument by hand and not a proof in Rocq. If it is wanted as a theorem, the statement is: if Δ is a signature by the rules and its context is typed, then every projection that the slice relation uses can be chosen typed.
+- **R-5, for Thm 12, no defect now.** `Tests/PlacesAmbientTypedProjection.v` proves that the checker refuses a judgment of naturality that the relation accepts, through the same rule. So the checker is incomplete there. A repair that asks for the family in the premises of the rule would settle R-4 and R-5 together.
+- **R-2** stays open for Thm 6.
+
+### The two repaired defects, on the sheet and in the native checker (2026-12-29)
+
+Neither the sheet nor the native checker (`checker/`) has either defect.
+
+| | Sheet | Native checker |
+|---|---|---|
+| An unbound variable accepted at (mor), over a cut entry | No. "Displayed boundaries" (§1) has every premise recorded as a complete judgment, so no part of a term goes unchecked | No. It has no carriers over ⋆ and no cells between families, and `sig_prefix` cuts only between whole entries, each with a checked type |
+| (lift) and substitution, at a source that is a variable of Γ | No. §6 leaves S(h) out only if S is recorded as over Γ, and uses 1⟨h⟩ at any other expression that is no carrier. The Rocq code differed from this | No. It leaves S(h) out iff S mentions no carrier of Δ, and a substitution for variables of Γ does not change that. The team's example (T ↦ ⊤, f ↦ 1) gives the substituted type |
+
+*Two things found on the way:*
+- **The sheet lagged behind the list.** It said that an initial part of Δ has all of a cell o or none. The list (Def 11) allows the first part alone at the end of a signature at (mor), and the types of the later components need it. The sheet now says so.
+- **The native checker has a related defect: unfolding an opaque definition can change a type** (S163). `place_nat` in `checker/src/sig.rs` uses the shortest initial part that S mentions, where the sheet uses the part recorded with S. In the example below, `o` does not use its argument y. The check passes with `o` opaque. With `--unfold-opaque`, or with `o` transparent, it is refused. This is the example of `rules-typed-at-every-signature.md` §5, now run. It gives no false statement, since each type is checked. It breaks the claim that opaque definitions can be unfolded (Thm 13).
+
+```
+import "prelude.ktt"
+let top := Lim{ | }
+coh tr (x y : *) (f g h : x -> y) (p : f == g) (q : g == h) : f == h
+opaque O
+let o (X : *) (x y : top -> X) : top -> X := comp(x, id(X))
+end O
+let F (X : *) (a b : top -> X) := Last{ (W : *) (w : W -> top) (r : comp(w, o(X, a, b)) == comp(w, a)) }
+let D := First{ (X : *) (a : top -> X) (b : top -> X) (e : F(X, a, b) -> X) }
+let D3 := First{ (X : *) (a : top -> X) (b : top -> X) }
+let l (A : *) (a b : top -> A) (e : F(A, a, b) -> A) := liftS(D; A, a, b, e; e)
+let U := car(D; X)
+let Sh (A : *) (a b : top -> A) (e : F(A, a, b) -> A)
+  := Nat{ D3 | U, ups(D; a), ups(D; b) | [t0 t1 t2 ; k0 k1 k2 => F(U, ups(D; a), ups(D; b)) -> F(t0, t1, t2)] | A, a, b | liftS(D; A, a, b, e; X), liftS(D; A, a, b, e; a), liftS(D; A, a, b, e; b) | id(F(U, ups(D; a), ups(D; b))) }
+check "S(h) as written" (A : *) (a b : top -> A) (e : F(A, a, b) -> A) : comp(Sh(A, a, b, e), e) == comp(Sh(A, a, b, e), e) := refl(comp(Sh(A, a, b, e), e))
+let j (A : *) (a b : top -> A) (e : F(A, a, b) -> A) := tr(l(A, a, b, e), refl(comp(Sh(A, a, b, e), e)))
+check "joined" (A : *) (a b : top -> A) (e : F(A, a, b) -> A) : j(A, a, b, e) == j(A, a, b, e) := refl(j(A, a, b, e))
+```

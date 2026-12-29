@@ -1,0 +1,193 @@
+# Does the equation half of the coherence rule follow? Associativity of arrows
+
+*2026-12-29, "Derive the coherence rule's equations", ledger S162. Argument level. §§2 to 4 are read, and Theorems A and B hold as stated (`reviews/associativity-from-connection-check-2026-12-29.md`); its C-1 is applied. The map E → Z of §4 and Theorem C of §4a are read and hold, with E-1, E-2 and F-1 to F-3 of that reading applied. §1, the chains in §2 and the remarks on (P) at the end of §4a are unread. Continues [cayley-and-contraction.md](cayley-and-contraction.md), and §1 is the reading of its §§2.2, 2.3 and 4 that was asked for. Rules as on `spec/kernel-summary.md`. I := ⟦D¹⟧ with the arrow i : 0 → 1. f ; g is f first.*
+
+## 0. Outcome
+
+**The question is open.** Write K₀ for the sheet with (coh) only for the operation case, identities and unit laws. Neither a derivation of all t ≡ u in K₀ nor a separating model is known. For associativity of arrows (cells composed inside a hom) there are two reductions:
+
+1. **Theorem A.** In K₀, associativity follows from one closed statement: *min : (I, I ▸ I) has mix(I | I)*, so that min is a map I × I → I. The proof is a square in I × I, where composition is by components and unit laws are enough.
+2. **Theorem B.** In K₀, associativity follows from (effective) at → for A = ⊤, E₀ = ⊤. This was a rule until 2026-12-28 and is now derived.
+
+3. **From (P) alone.** In K₀ with one pasting law (P), about a triangle followed by a 2-cell, associativity of arrows follows, with neither input (§§4, 4a; read, holds).
+
+This does not close the question. The proofs of the inputs in 1 and 2 use associativity (§4), and (P) is not known in K₀. What is left is to prove (P) in K₀, or to find a model of K₀ where it fails.
+
+## 1. Reading of `cayley-and-contraction.md`
+
+- **§2.2, Proposition 1: holds**, with two precisions.
+  - *f does not occur in A.* Then A is over a subchain, and that may be x_n alone, when A is about maps x_n → x_n. That is not the chain without its last map, and there the source is the carrier, so (con) does not apply. One application of (coh) joins the two terms, or the context is replaced by the subchain first.
+  - *Lower coherences in the ends of A.* They cause no difficulty in the Proposition as stated: A[f := 1] is a type over the shorter chain, literally, and (coh) is available there. They matter only for the stronger statement with (coh) over D⁰ alone, as the note says.
+- **§2.3: the sketch is right, and more is true.** For a first factor f : x₀ → x₁, take the carriers x₁, x₂, … and the cells of the later factors as entries. The structure f ◃ Θ′ has the morphism (f, 1, …) to Θ′, whose cells are p⟨h⟩ ≡ p ; 1 followed by a unit law. The sources of A are over Γ. The same signature works for a factor in the *middle* that is a single map, with everything to its left over Γ. It works for types t → u too, since (con) at (mor) allows them. So exactly the contexts in which every factor has a cell remain.
+- **§3, the directed associator: the two cells and their squares have the right types.** a and b are, up to unit laws, a max connection on p and a min connection on r, with q put before it.
+- **§4: agrees with the sheet.** The comparison "the same notion, at an operation" is right for one input. For several inputs S⃗ is a tensor over I, and that case is not argued there. I checked item 2 against `naturality-independence.md` §1: (nat) fails there for a symbol without a body, and the other rules hold, descent included.
+
+## 2. Theorem A
+
+**min.** (arrow) gives m : (I, I ▸ I) with m(0, –) constant at 0, m(1, –) ≡ 1_I, m(–, 0) constant at 0 and m(–, 1) ≡ i. As an arrow between maps I → I it has the ends 1₀ and i, and its square is a unit law. No associativity is used. mix(I | I) for m says that its square is invertible at *generic* arrows of the two inputs, not only at i.
+
+> **Theorem A.** In K₀, if m has mix(I | I), then (p ; q) ; r ≡ p ; (q ; r) for all composable arrows p : x → y, q : y → z, r : z → w of any object X.
+
+*Proof.* By (prod), m gives a map I × I → I, also called m. Let Y := I \ᵐ X, whose points are maps I → X and whose arrows are maps I × I → X. The constant maps give K : X → Y.
+1. Y has the arrows Kp : Kx → Ky, Kq : Ky → Kz, and ρ : Kz → r, which is m followed by r : I → X.
+2. Let E := Kp ; (Kq ; ρ) : Kx → r, a composite in Y. Read it as Ê : I × I → X, with the first I the input of the points of Y and the second the direction of the arrow.
+3. Evaluation at 0 and at 1 are maps Y → X, and maps preserve composites, by (nat). ρ is 1_z at 0 and r at 1. So
+   ```
+   E at 0  ≡  p ; (q ; 1)  ≡  p ; q            E at 1  ≡  p ; (q ; r)
+   ```
+4. In I × I both ways round the square are (i, i): (1, i) ; (i, 1) ≡ (i, i) ≡ (i, 1) ; (1, i). An arrow into a product is its two components, by (lift→) and (unit→), and the components are 1 ; i ≡ i and i ; 1 ≡ i.
+5. Apply Ê. Its side (i, 0) is Kx, so 1_x. Its side (i, 1) is r. Its sides (0, i) and (1, i) are E at 0 and at 1. So (p ; q) ; r ≡ 1_x ; (p ; (q ; r)) ≡ p ; (q ; r). ∎
+
+*Why this closes the gap of the other note.* There the square of a ; b had to be shown invertible. Here a composite in Y is an arrow of Y, so its square is invertible by the type of Y, and nothing is pasted. All the work is in making ρ an arrow of Y.
+
+*With a parameter.* For arrows between maps W → X, use points of the residual W\X.
+
+**Chains of any length and dimension** (sketch). Let t and u be parallel cells over a chain of n arrows of X, with equal value, built from composites and coherences. Put the arrow ρ in place of the last arrow r, and the constants K in place of the others. Then t in Y joins t(…, 1) to t(…, r) by a square, or by a cylinder for higher t. Three of its sides are the same for t and for u, once t ≡ u is known for r := 1. So t ≡ u at r := 1 gives t ≡ u at r, and the chain gets shorter. This is directed path induction for arrows, for types ≡ only. I have not written out the cylinders above dimension 2.
+
+**Contexts with cells of dimension ≥ 2 in a hom** are not covered. The same method needs a pseudo arrow from the identity of a cell x to a cell γ : x → y, and that has to be formed in a hom of X and not in X, since a map I × I → X that is constant at both ends inverts its filler.
+
+## 3. Theorem B
+
+> **Theorem B.** In K₀, (effective) at →, for A := ⊤ and E₀ := ⊤, gives (q ; m) ; n ≡ q ; (m ; n) for all composable arrows of any object Z.
+
+*Proof.* Let q : y → z, m, n be in Z. Take E₁ := Z and h := z : ⊤ → Z. Let G := G_→(z), with projection π : G → I. It is Z with one new point ∗ and an arrow λ : ∗ → z.
+1. *Maps out of G.* For each arrow q′ : y′ → z of Z there is φ_{q′} : G → Z with i₁ ; φ_{q′} ≡ 1_Z and φ_{q′}(λ) ≡ q′.
+2. *A factorisation.* λ is cocartesian over i. The arrow (λ ; m) ; n lies over (i ; 1) ; 1 ≡ 1 · i. So there is an arrow v of G over 1₁ with λ ; v ≡ (λ ; m) ; n.
+3. *v comes from Z.* The map Z → ι₁\*G is invertible, so v ≡ i₁(w), moved along cells of type ≡, for an arrow w of Z.
+4. *Which one.* Apply φ_{1_z}: (1 ; m) ; n ≡ 1 ; w. So w ≡ m ; n.
+5. Apply φ_q to 2: (q ; m) ; n ≡ q ; (m ; n). ∎
+
+*In words:* composing with λ is freely adjoined, so it can't tell the two sides apart, and every arrow q into z is an image of λ.
+
+This uses only unit laws, and that maps preserve composites.
+
+## 4. What the inputs rest on
+
+**(effective).** On the sheet it is derived from (lift) into ⋆ and (universal). The proofs behind these use associativity:
+- `fibrations-from-cells.md` Lemma 2, composition of lifts, says so.
+- `descent-is-effectivity.md` Lemma 1, which (universal) at → uses, compares transport along a composite with the composite of the transports, so it needs that Lemma 2.
+- `universality-from-last-structures.md` §5 uses η ; t ≡ 1: the lift ℓ : e → α(e, 1) of an identity is invertible. The factorisation gives s with ℓ ; s ≡ 1. For s ; ℓ ≡ 1 one compares ℓ ; (s ; ℓ) with (ℓ ; s) ; ℓ. The Rocq proof does the same: `OverIdentity.v`, removed since and last at commit d244e62fb, has the step "A ; (F ; A) ≡ (A ; F) ; A" as `cas` in `kq1`, and uses `cas` again in `left_inv`.
+
+*An attempt to avoid them.* (lift) into ⋆ gives a family E over I with the ends ⊤ and Z and the transport z. A map E → Z with q on the lift can be made by hand, as an arrow of ∀(X; x : X → I, e : E ↓ X → Z). The proof of Theorem B then goes through, except that the map is not the identity on Z. It is ζ : Z → Z, ζ(e) := α(e, 1). What I get is
+```
+(q ; ζm) ; ζn  ≡  q ; w          with w the same for every q, so w ≡ ζm ; ζn
+```
+So associativity follows if ζ(m) ≡ m for a generic arrow m of Z.
+- *At points* ζ(e) ≡ e holds without associativity: by (con) at (mor) it is enough to look at the object ⊤ ⊔ ⊤ with the points z and e. There ℓ is an arrow out of e, and the family with fibre ⊤ over e and ∅ over z shows that it is an identity.
+- *At arrows* the same reduction leads to ζ(i) ≡ i in I. The naturality square of ℓ gives a directed cell between them, and s gives one back. A family that tells two arrows 0 → 1 of I apart has homs of I as its fibres, and that this is a fibration is what associativity gives. `connections-from-descent.md` §3a met the same obstacle.
+
+### The map E → Z, written out
+
+*2026-12-29, read, holds. It replaces the sketch in "An attempt to avoid them".* E → I is the family from (lift) into ⋆ with the ends ⊤ and Z and the transport z : ⊤ → Z. Write p for its map, α, ℓ for its lifts, ∗ for its point over 0, i₁ : Z → E for the end 1, and λ : ∗ → i₁ z for the lift of i at ∗. Let q : y → z be an arrow of Z.
+
+1. *Transport to the end 1.* max gives a map I → [I, I], s ↦ (s → 1). Put R(e) := α(e, p e → 1), a map E → Z. Then R(∗) ≡ z, since the transport is z, and i₁ ; R ≡ ζ.
+2. *Two arrows of* Π := ∀(X; x : X → I, e : E ↓ x → Z).
+   - c₁ lies over the constant map 0. There E ↓ x is (E ↓ 0) × I, and c₁ is the projection to I followed by q. It goes from the constant y to the constant z.
+   - c₂ lies over 1_I and is α ; R : E ↓ I → Z. At s = 0 it factors through the fibre at 0, which is ⊤, so it is constant at R(∗) ≡ z.
+   - So c := c₁ ; c₂ is an arrow over 1₀ ; i ≡ i, that is, a map ĉ : E ↓ I → Z.
+3. *The map.* φ_q(e) := ĉ(e, p e, 1). Then φ_q(∗) ≡ y. On the end 1 only c₂ counts, so i₁ ; φ_q ≡ ξ := ζ ; ζ, and neither ξ nor this cell depends on q.
+4. *Its value at λ.* The arrow (λ, i) : (∗, 0, 1₀) → (i₁ z, 1, 1₁) of E ↓ I is a composite a₁ ; a₂. Here a₁ keeps ∗ and moves s along i, and a₂ is λ at s = 1. For the plain choice of a₁ the filler of a₁ ; a₂ is some cell of type ≡, not known to be the unit cell. *No pasting law is needed:* every filler here is a cell of type ≡, so (con) at (≡) contracts it, and a₁ can be chosen so that a₁ ; a₂ is (λ, i). The choice is made in E ↓ I, so it does not depend on q. In the same way a₁ is made from its parts over 1₀ and over i. On the first part ĉ is q. On the second part, and on a₂, only c₂ counts. So φ_q(λ) ≡ (q ; κ₁) ; κ₂ with arrows κ₁, κ₂ between points that are ≡ z, and neither depends on q.
+5. *κ₁ and κ₂ are identities.* They are terms over (Z : ⋆, z : ⊤ → Z) alone. By (con) at (mor), that is (nat), for the morphism z : (⊤, 1) → (Z, z) and the covariant target Z, it is enough to have κ ≡ 1 at Z := ⊤, and there all arrows are identities. The same argument gives ξ(z) ≡ z. So φ_q(λ) ≡ q.
+6. *Conclusion.* As in Theorem B, λ ; v ≡ (λ ; i₁ m) ; i₁ n with v ≡ i₁(w). Apply φ_q: (q ; ξm) ; ξn ≡ q ; ξw. At q := 1_z this gives ξw ≡ ξm ; ξn. (There φ(λ) is |c| for a cell c of type ≡, and |c| is cancelled by contracting c.) Hence
+```
+(q ; ξm) ; ξn  ≡  q ; (ξm ; ξn)
+```
+in K₀, for all composable q, m, n. ∎
+
+With Theorem C (§4a) ζ ≡ 1, so ξ ≡ 1. So **K₀ with (P) proves associativity of arrows.** This uses (lift) into ⋆ and not (universal) or (effective).
+
+**mix(I | I) for min.** It follows if every cell (S, ⟦D²⟧, T ▸ I) is invertible, with a parameter on both sides. The last gap alone, (S, ⟦D²⟧ ▸ I), is not enough: this is where `derive-connections.md` failed. The one written proof is `connection-marks.md`. It goes through comma fibrations, and `fibrations-from-cells.md` Proposition 1 proves that commas are fibrations with the associator. It is written for older rules, (GLB-Σ) among them.
+
+*Corrected 2026-12-29.* An earlier version of this paragraph said that the present sheet has no proof. **With the whole of (coh) there is one,** from two results in other notes: I is `trunc 1`, so it has the `grpd_2` datum (`descent-and-what-it-gives.md` §4.5, at the pasting diagram D¹, checked), and then the top cell of every (S, ⟦D²⟧, T ▸ I) is invertible, in its gap (`groupoid-on-the-right.md` §9, Proposition D, read twice). The square of min at generic arrows is such a cell, by (tensor) and (shape). In K₀ this is no proof, since the first result goes through homs as free fibrations, so through associativity.
+
+**Where a separating model would have to differ.** By Theorem A, I × I is not the commuting square there: I has a 2-cell, at a generic parameter, that is not invertible. By Theorem B, (effective) fails at a cone. The directed associators exist in both directions, so the model has to tell "cells in both directions, at every level" from ≡. The sheet does tell these apart: no rule concludes a ≡ b from infinitely many cells. So a separating model is not excluded by anything here.
+
+## 4a. The gap at ζ, reduced to one pasting law
+
+*Added 2026-12-29; Theorem C is read and holds.* The obstacle in §4 was ζ(m) ≡ m for an arrow m, that is: a cocartesian a : u → v over an identity is invertible. The usual proof needs a ; (s ; a) ≡ (a ; s) ; a. It can be replaced by a law about squares that contains no associator.
+
+*Notation.* For u in E let u↓E have the points (x, r : u → x). An arrow r → r′ that keeps u fixed is an arrow y : x → x′ with a cell m : r ; y → r′. Write it [y; m], leaving out unit laws. [1; κ] is *vertical*. By (lift→) and (unit→), a cell [y; m] ≡ [y; m′] *that lies over the unit cell of y* gives m ≡ m′. So (P) is stated over the unit cell of y, and θ is used fibrewise over E.
+```
+(P)     [y; m] ; [1; κ]  ≡  [y; m · κ]                 m : r ; y → r′,   κ : r′ → r″,   m first in m · κ
+```
+In words: a triangle followed by a 2-cell is the triangle pasted with that 2-cell. This has equal values on both sides, so (coh) gives it. It is not an instance of a unit law: the left side is a composite in u↓E, and not a composite in E with an identity in it. So K₀ does not have it as a rule. It would follow from directed induction on κ, which (con) does not give for arrows inside an object.
+
+> **Theorem C.** In K₀ with (P): let a : u → v be such that θ : v↓E → u↓E, w ↦ a ; w, is invertible over E. Then a is invertible.
+
+*Proof.* θ preserves composites of arrows, since it is a map. Let s be the point with θ(s) ≡ 1_u, so a ; s ≡ 1_u. For a vertical arrow write θ[1; κ] = [1; aκ]. Ends are moved along a ; s ≡ 1_u without mention.
+1. Let τ be the cell with θ[a; 1_{s ; a}] ≡ [a; τ], from the arrow s → s ; a. So τ : a → a ; (s ; a).
+2. Let κ : s ; a → 1_v be the cell with θ[a; κ] ≡ [a; 1_a], from the arrow s → 1_v over a. Let κ′ : 1_v → s ; a be the cell with θ[1; κ′] ≡ [1; τ]. Both exist since θ is invertible over E.
+3. *κ · κ′ ≡ 1.* By (P), θ[a; κ · κ′] ≡ θ[a; κ] ; θ[1; κ′] ≡ [a; 1_a] ; [1; τ] ≡ [a; τ] ≡ θ[a; 1]. So [a; κ · κ′] ≡ [a; 1].
+4. *κ′ · κ ≡ 1.* By (P), [a; τ · aκ] ≡ [a; τ] ; [1; aκ] ≡ θ([a; 1] ; [1; κ]) ≡ θ[a; κ] ≡ [a; 1_a]. So τ · aκ ≡ 1. Hence θ[1; κ′ · κ] ≡ [1; τ] ; [1; aκ] ≡ [1; τ · aκ] ≡ [1; 1]. This is (P) at y = 1, which is free: the hom maps into u↓E, and maps preserve composites.
+5. So s ; a ≡ 1_v by (eqv), and with a ; s ≡ 1_u, a is invertible. ∎
+
+All of it holds with a parameter, so for a cell a between maps T → E.
+
+**Consequence.** ℓ at an identity is cocartesian over an identity, so θ is invertible there and ζ ≡ 1_Z as a map. With the map E → Z of §4, associativity of arrows follows in K₀ from (P).
+
+**What is left** is (P). Write ŷ := [y; 1] : r → r ; y.
+- *(P) has two parts.* For m = 1 it says ŷ ; [1; κ] ≡ [y; κ]. Given that, (P) for general m says (ŷ ; [1; m]) ; [1; κ] ≡ ŷ ; ([1; m] ; [1; κ]), if m · κ is taken to be composition in the hom. So (P) does contain one special associativity in u↓E, of a triangle with two vertical arrows, although it does not look like it.
+- *What I tried.* Moving y to an identity with a connection, and comparing both sides as maps out of the object of all [y; m]. Each gives a directed cell between the two sides of (P), and one in the other direction from the other gap, one dimension higher than before. None gives a cell of type ≡.
+- *What this suggests.* Every direct argument in K₀ gives cells in both directions at every level, and (eqv) needs cells of type ≡ to start from. That is how a separating model would behave, but it is no proof of independence. I have no model.
+
+## 4b. From arrows to all pasting diagrams in one hom
+
+*Added 2026-12-29. Theorem D is read and holds, given (H) and associativity with parameters (review §11, H-1 to H-4 written in). The first part of the audit of (H) is read too, and holds (review §12, I-1 and I-2 written in). What is marked below is unread.* This says what associativity of arrows would be worth. It concerns contexts with one factor: a globular pasting diagram P of points and cells of an object X, or of a residual W\X.
+
+> **(H)** For a pasting diagram C = ΣP₁ ∨ … ∨ ΣP_m the map P_{i+1} × … × P_j → Hom_C(i, j), (x_{i+1}, …, x_j) ↦ x_{i+1} ; (… ; x_j), is invertible for i ≤ j, and Hom_C(i, j) = ∅ for i > j.
+
+On the sheet (H) is `descent-and-what-it-gives.md` §4.5. Its proof uses more than associativity: see the audit below.
+
+> **Theorem D.** In K₀ with associativity of arrows, with parameters on both sides, and (H), any two parallel cells of ⟦P⟧ that are composites of the generators and have the same value are ≡.
+
+*Proof.* Call the value of a composite its cell in the free strict ω-category on P. Induct on the dimension of P. The hypothesis is that the identification of the cells of ⟦P_i⟧ with strict cells sends binary composites to strict composites, and that the Theorem holds for P_i.
+0. *Points.* The points of ⟦P⟧ are its vertices, by §4.5 step 2 there with (img). They are discrete: i ≡ j gives an arrow j → i, and Hom(j, i) = ∅ for i < j. The arrows i → i form ⊤, so there are no loops.
+1. *Cells of ⟦P⟧.* By (H) and induction the cells of ⟦P⟧ between vertices form sets, and these are the sets of cells of the free strict ω-category, since that has the same homs. Under this identification, composition of two arrows of ⟦P⟧ is concatenation of tuples, by associativity. Two n-cells composed along a point are arrows with the parameter ⟦Dⁿ⁻¹⟧, which stands to the right of I, in the gap (I, ⟦Dⁿ⁻¹⟧ ▸ ⟦P⟧). So their composite is concatenation by associativity in that gap, taken as a cell between maps and not only at points. Composition along a cell of dimension ≥ 1 takes place in a hom, that is, in a product of ⟦P_i⟧, so it is strict by induction.
+2. *Composites over Q.* Let c : s → t be an operation-case coherence over Q, of dimension n. The top cells of ⟦Q⟧ are determined by their two ends: by (H) this goes down to arrows of a string of points, of which there is at most one for given ends. Factors of Q of lower dimension contribute cells above their dimension. These are identities, and unique by induction. So c is the total cell of Q as soon as s and t have their strict values, which holds by induction on the dimension of the cell. In particular c is ≡ to any composite of binary composites with the same ends.
+3. *Any composite.* By 2 every composite is an iterated binary one, and by 1 those have their strict values. So two composites with the same value are the same element of a set, and are ≡. ∎
+
+A coherence t ≡ u over P in X is the image of the one in ⟦P⟧ under the map ⟦P⟧ → X that names the diagram. So under (H) **associativity of arrows, with parameters, gives the whole equation half of (coh) for diagrams in one hom,** interchange inside a hom included.
+
+**Audit of (H).** *2026-12-29.* I went through `fibrations-from-cells.md` §§2, 3 and 5, `universality-from-last-structures.md` §§1 and 5, `descent-is-effectivity.md` §§1, 2, 4 and 5, `descent-one-rule.md` §2, and `descent-comparison-form.md` §3. Each use of an equation is of one of these kinds:
+
+| Use | Where | Status in K₀ |
+|---|---|---|
+| unit laws | throughout | assumed |
+| a map preserves composites | throughout | a rule |
+| interchange of two whiskerings along a point | naturality of composition | holds: composition is a map out of the cartesian product Hom(a, b) × Hom(b, c), since arrows at a common parameter W are a map into the limit, naturally in W. In a product (α, 1) ; (1, β) and (1, β) ; (α, 1) are both (α, β) |
+| associativity of arrows, with parameters | Lemma 2 and Proposition 1 of `fibrations-from-cells.md`, (tr-comp) | the hypothesis |
+| **composites in a limit are pasted** | "fact (i)" of `fibrations-from-cells.md` §1, used in Proposition 1 and Lemma 1, so in every use of W ↓ C as a free fibration | **not associativity** |
+
+The last row is
+```
+(P⁺)    [y; m] ; [y′; m′]  ≡  [y ; y′;  (r ; (y ; y′) ≡ (r ; y) ; y′) · (m ▹ y′) · m′]
+```
+in u↓E, and the same for squares in [I, E]. (P) of §4a is the case y′ = 1. So **(H) is not known to follow from associativity alone.** The hypothesis under which the plan works is (P⁺) and not associativity. This is no loss for the plan, since (P) is what has to be proved anyway, and it gives associativity.
+
+*From (P) to (P⁺).* Write ŷ := [y; 1], so [y; m] ≡ ŷ ; [1; m] by (P).
+1. By associativity, which (P) gives, the left side is ŷ ; ([1; m] ; ŷ′) ; [1; m′].
+2. [1; m] ; ŷ′ ≡ ŷ′ ; [1; m ▹ y′]. This is the square of a map F : Hom(u, x) × I → u↓E at m and the arrow i of I, and F is defined on ×, so the square is invertible. F is 1 × j followed by composition Hom(u, x) × x↓E → u↓E, where j : I → x↓E is the arrow from (x, 1) to (x′, y′) made from y′ and min. F(r, i) ≡ ŷ′ by units only.
+3. So by (P) all that is left is ŷ ; ŷ′ ≡ [y ; y′; assoc]. It is enough to take r = 1: the map r ; – : x↓E → u↓E sends [w; 1] at y to [w; assoc], which is ŵ ; [1; assoc] by (P). So this uses (P) once more, and associativity with parameters. There ŷ ; ŷ′ is [y ; y′; ω] for a 2-cell ω from y ; y′ to itself, natural in y and y′, and ω ≡ 1 if y or y′ is an identity. **Open:** ω ≡ 1 in general. For the string of two arrows it says that a certain 2-cell of ⟦[2]⟧ from the long arrow to itself is trivial.
+
+*What is known of ω (unread).* Write ω(y, w) for the 2-cell with ŷ ; ŵ ≡ [y ; w; ω(y, w)], at r = 1 and leaving out associators.
+- *ŷ is cocartesian iff ω(y, w) is invertible for every w.* An arrow over w out of the end of ŷ is ŵ ; [1; k], by (P). Composing with ŷ gives [y ; w; ω(y, w) · k], by associativity and (P). So composition with ŷ is k ↦ ω(y, w) · k. Hence "(P) makes ŷ cocartesian" can't be used to prove ω ≡ 1 without a separate argument that ω is invertible.
+- *ω is a normalised 2-cocycle.* The two bracketings of ŷ ; ŵ ; v̂ give ω(y ; w, v) · (ω(y, w) ▹ v) ≡ ω(y, w ; v) · (y ◃ ω(w, v)), and ω is trivial if y or w is an identity.
+- *If ω is invertible and ω · ω ≡ ω, then ω ≡ 1.* On ⟦[2]⟧ the section s ↦ (0 → s) of 0 ↓ ⟦[2]⟧ gives a directed 3-cell between ω and ω · ω, but no cell of type ≡. This is the pattern of §4a again: directed cells one dimension higher.
+
+*The rest of the audit (unread).* Lemmas 1 to 3 of `descent-comparison-form.md`, Proposition 9 of `descent-is-effectivity.md` §7, `full-by-image.md` §4 and Theorem 2 of `descent-and-what-it-gives.md` use the results of the table, (tr-comp), and cells of type ≡ that are contracted by (con). I found no further kind of equation in them, and no pentagon. I read these texts and not everything that they cite. So, up to that, **(H) holds in K₀ with (P⁺).**
+
+
+*What is not covered:* contexts with two or more factors that have cells, whose free object is a tensor ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧. That needs the homs of such a tensor. By (tensor) it is free on a finite list of cells, but that list is not a pasting diagram.
+
+## 5. What this says about the sheet
+
+Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With (P⁺) it loses every equation for a diagram in one hom (§4b). Contexts with several factors that all have cells remain after that.
+
+## 6. Items
+
+| Item | Owner |
+|---|---|
+| (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
+| ω ≡ 1 in §4b, that is (P⁺) from (P); contexts with several factors | the same thread |
+| A reading of §4b | Theorem D and the first part of the audit hold; the facts on ω and the rest of the audit are unread, requested from "Check kernel derivations and decidability" |
+| A last look at the prompt | done, G-1 to G-6 applied; ready to send |

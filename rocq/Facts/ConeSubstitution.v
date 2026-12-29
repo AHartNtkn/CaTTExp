@@ -16,7 +16,7 @@ Proof.
   unfold sub_hom. cbn [base_of faces gap_of]. now rewrite map_app.
 Qed.
 
-Local Lemma shape_args_substitution f H :
+Lemma shape_args_substitution f H :
   shape_args (sub_hom f H) = sub_args f (shape_args H).
 Proof.
   destruct H as [[(Xs, Z)|] g fs]; unfold shape_args, sub_hom, sub_args;
@@ -24,7 +24,7 @@ Proof.
   all: unfold face_args; cbn [faces]; induction fs as [|[[k x] y] fs IH]; cbn [map flat_map app]; [reflexivity|now rewrite IH].
 Qed.
 
-Local Lemma generic_substitution f o H : generic o (sub_hom f H) = generic o H.
+Lemma generic_substitution f o H : generic o (sub_hom f H) = generic o H.
 Proof.
   destruct H as [[(Xs,Z)|] g fs]; unfold generic, sub_hom;
     cbn [base_of gap_of faces inputs option_map]; unfold sub_args;
@@ -37,14 +37,14 @@ Proof.
     induction fs as [|[[k x] y] fs IH]; intros [|i indexes]; cbn; try reflexivity; now rewrite IH.
 Qed.
 
-Local Lemma generic_ctx_substitution f o H : generic_ctx o (sub_hom f H) = generic_ctx o H.
+Lemma generic_ctx_substitution f o H : generic_ctx o (sub_hom f H) = generic_ctx o H.
 Proof.
   unfold generic_ctx, generic_faces. rewrite generic_substitution.
   destruct H as [[(Xs,Z)|] g fs]; unfold sub_hom, sub_args;
     cbn [base_of inputs gap_of faces option_map]; unfold dim; cbn [faces]; now rewrite !length_map.
 Qed.
 
-Local Lemma shape_size_substitution f H : shape_size (sub_hom f H) = shape_size H.
+Lemma shape_size_substitution f H : shape_size (sub_hom f H) = shape_size H.
 Proof.
   destruct H as [[(Xs,Z)|] g fs]; unfold shape_size, sub_hom, dim, sub_args;
     cbn [base_of faces option_map]; now rewrite !length_map.
@@ -68,7 +68,7 @@ Proof.
   rewrite map_rev, !map_app. reflexivity.
 Qed.
 
-Local Lemma ty_of_substitution f H :
+Lemma ty_of_substitution f H :
   ty_of (sub_hom f H) = sub_ty f (ty_of H).
 Proof.
   destruct H as [base gap fs]. unfold ty_of, sub_hom. cbn [base_of gap_of faces].
@@ -139,7 +139,7 @@ Proof.
     unfold wk. apply ren_ren. intro j. change (j + 2 = 2 + j). lia.
 Qed.
 
-Local Lemma subst_eq_ f H x y :
+Lemma subst_eq_ f H x y :
   sub_ty f (eq_ H x y) = eq_ (sub_hom f H) (sub f x) (sub f y).
 Proof. unfold eq_. rewrite ty_of_substitution. reflexivity. Qed.
 

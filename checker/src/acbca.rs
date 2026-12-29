@@ -1125,6 +1125,58 @@ impl Checker {
                                             if std::env::var("KOT_KNN").is_ok() {
                                                 let rn_ = { let (_, _, b2r_) = self.eq_ends(bs2)?; let (b2l2_, _) = self.etr_parts(b2r_)?; self.rt_mvk_parts(b2l2_)?.1 };
                                                 let ika_ = self.etr_parts(knid)?.0;
+                                                let (rn_, ika_) = if std::env::var("KNN_CORE").is_ok() {
+                                                    let (_, x2) = self.etr_parts(rn_)?;
+                                                    let Tm::Coh(_, ka) = self.st.tmd(x2).clone() else { return Err("core: KCMVK".into()) };
+                                                    let yr = ka[6];
+                                                    let Tm::Coh(_, ia) = self.st.tmd(ika_).clone() else { return Err("core: IKA".into()) };
+                                                    let n = ia.len() - 16; let w = ia[..n].to_vec(); let g = |i: usize| ia[n + i];
+                                                    let yi = self.abc_ikya(&w, g(0), g(1), g(2), g(3), g(4), g(5), g(7), g(9), g(11), g(12), g(13))?;
+                                                    let (_, a1, a2) = self.eq_ends(yr)?; let (_, b1, b2) = self.eq_ends(yi)?;
+                                                    eprintln!("OTK: core Q vs IKYA parallel {} {}", a1 == b1, a2 == b2);
+                                                    {
+                                                        let mut ex: Vec<(String, TmId)> = vec![];
+                                                        if std::env::var("KCORE_RULES").is_ok() {
+                                                            for (ix, &t) in ia.iter().enumerate() {
+                                                                if ix == n + 15 || ix == n + 14 || ex.iter().any(|e| e.1 == t) || matches!(self.st.tmd(t), Tm::Var(_) | Tm::Coh(..)) { continue; }
+                                                                let ty = self.infer(t)?;
+                                                                ex.push((format!("{}i{}", if matches!(self.st.tyd(ty), Ty::Eqv(..)) { "!" } else { "" }, ix), t));
+                                                            }
+                                                        }
+                                                        let mut st = vec![yr, yi]; let mut sn = std::collections::HashSet::new(); let mut pqr: Option<Vec<TmId>> = None; let mut fl: Vec<TmId> = vec![];
+                                                        while let Some(x) = st.pop() {
+                                                            if !sn.insert(x) { continue; }
+                                                            if let Tm::Sg(k, _, a) = self.st.tmd(x).clone() {
+                                                                if matches!(k, SgK::ArrU(_)) && pqr.is_none() { pqr = Some(a[..3].to_vec()); }
+                                                                let txt = self.pp(x);
+                                                                if (txt.starts_with("lift0(B2, W,") || txt.starts_with("unit(B2, W,")) && !fl.contains(&x) && std::env::var("KNN_B2").is_ok() { fl.push(x); }
+                                                            }
+                                                            if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); }
+                                                            match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                        }
+                                                        for (i, x) in fl.iter().enumerate() { eprintln!("OTK: core B2 atom {} = {}", i, self.pp(*x).chars().take(100).collect::<String>()); ex.push((format!("!LB{}", i), *x)); }
+                                                        if std::env::var("KCORE_Q").is_ok() {
+                                                            let mut st = vec![yr, yi]; let mut sn = std::collections::HashSet::new(); let mut qs: Vec<(String, TmId)> = vec![];
+                                                            while let Some(x) = st.pop() {
+                                                                if !sn.insert(x) { continue; }
+                                                                let txt = self.pp(x);
+                                                                if txt.len() < 40 && (txt.starts_with("comp(u") || txt.starts_with("whiskR(m")) && !qs.iter().any(|q| q.1 == x) { qs.push((txt, x)); }
+                                                                if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); }
+                                                                match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                            }
+                                                            qs.sort_by_key(|q| q.0.starts_with("whiskR"));
+                                                            for (i, (t_, x)) in qs.iter().enumerate() { eprintln!("OTK: core Q atom {} = {}", i, t_); ex.push((format!("!Q{}", i), *x)); }
+                                                        }
+                                                        let exr: Vec<(&str, TmId)> = ex.iter().map(|(a, b)| (a.as_str(), *b)).collect();
+                                                        if let Some(pqr) = pqr {
+                                                            if std::env::var("KGEN_NOAUTO").is_ok() { std::env::set_var("KGEN_NOAUTO_ON", "1"); }
+                                                            let r = self.rt_jarr_base(yr, yi, pqr[0], pqr[1], pqr[2], &exr);
+                                                            std::env::remove_var("KGEN_NOAUTO_ON");
+                                                            match r { Ok(_) => eprintln!("OTK: core Q ≡ IKYA by J base ok"), Err(e) => { let i = e.rfind("]:").unwrap_or(0); eprintln!("OTK: core J base failed: {} … {}", e.chars().take(200).collect::<String>(), &e[i..]) } }
+                                                        }
+                                                    }
+                                                    (yr, yi)
+                                                } else { (rn_, ika_) };
                                                 let lk_ = *fa.last().unwrap();
                                                 for (nm, t) in [("PA", pp), ("CYM", cym), ("LK", lk_), ("KNB", knb), ("R_n", rn_), ("IKA", ika_)] {
                                                     let mut has = [false; 3];
@@ -1580,7 +1632,29 @@ impl Checker {
                                                                                         }
                                                                                         rn_j = self.st.map_tm(rn_, 0, &mut |_, _, _| None, &mut memo);
                                                                                         ika_j = self.st.map_tm(ika_, 0, &mut |_, _, _| None, &mut memo);
-                                                                                        match (self.infer(rn_j), self.infer(ika_j)) { (Ok(a9), Ok(b9)) => eprintln!("OTK: HFIX sides ok, same type {}", a9 == b9), (e1, e2) => eprintln!("OTK: HFIX sides fail {:?} {:?}", e1.err().map(|e| e.chars().take(300).collect::<String>()), e2.err().map(|e| e.chars().take(300).collect::<String>())) }
+                                                                                        if std::env::var("KHF_WHERE").is_ok() {
+                                                                                            let mut st = vec![rn_j]; let mut sn = std::collections::HashSet::new();
+                                                                                            let contains = |ck: &Checker, t: TmId, h: TmId| { let mut st = vec![t]; let mut sn = std::collections::HashSet::new(); while let Some(x) = st.pop() { if x == h { return true; } if !sn.insert(x) { continue; } match ck.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } } false };
+                                                                                            while let Some(x) = st.pop() {
+                                                                                                if !sn.insert(x) { continue; }
+                                                                                                let a = match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => a, _ => continue };
+                                                                                                for (j, &y) in a.iter().enumerate() { for &h in &hs { if y == h { eprintln!("HFW plain h as arg {} of {}", j, self.pp(x).chars().take(150).collect::<String>()); } } }
+                                                                                                if self.abc_hname(x).map(|h| h.starts_with("abc_mvl2")).unwrap_or(false) {
+                                                                                                    let n_ = a.len(); let (e_, bb_, hh_, aa_) = (a[n_-5], a[n_-3], a[n_-2], a[n_-1]);
+                                                                                                    if let Ok(ta) = self.infer(aa_) { if let Ty::Eqv(_, l_, r_) = self.st.tyd(ta).clone() {
+                                                                                                        let (es_, b2_) = self.etr_parts(l_).unwrap_or((l_, l_));
+                                                                                                        let e2_ = self.esym_arg_pub(es_).unwrap_or(es_);
+                                                                                                        eprintln!("HFW mvl2: e same {} b same {} h same {}", e2_ == e_, b2_ == bb_, r_ == hh_);
+                                                                                                        if b2_ != bb_ { eprintln!("HFW b diff: {}", self.tm_diff(b2_, bb_).chars().take(1500).collect::<String>()); }
+                                                                                                        if r_ != hh_ { eprintln!("HFW h diff: {}", self.tm_diff(r_, hh_).chars().take(1500).collect::<String>()); }
+                                                                                                    } }
+                                                                                                }
+                                                                                                let _ = contains;
+                                                                                                st.extend(a);
+                                                                                            }
+                                                                                        }
+                                                                                        if std::env::var("KHF_FULL").is_ok() { crate::check::PP_FULL.store(true, std::sync::atomic::Ordering::Relaxed); if let Err(e) = self.infer(rn_j) { eprintln!("HFFULL {}", e); } crate::check::PP_FULL.store(false, std::sync::atomic::Ordering::Relaxed); }
+                                                                                        match (self.infer(rn_j), self.infer(ika_j)) { (Ok(a9), Ok(b9)) => eprintln!("OTK: HFIX sides ok, same type {}", a9 == b9), (e1, e2) => eprintln!("OTK: HFIX sides fail {:?} {:?}", e1.err().map(|e| { let i = e.find(" of type ").unwrap_or(0); format!("{} … {}", e.chars().take(200).collect::<String>(), &e[i..]) }), e2.err().map(|e| e.chars().take(300).collect::<String>())) }
                                                                                     }
                                                                                     let jr = self.rt_jarr(rn_j, ika_j, &a2u[..7], &exr2);
                                                                                     std::env::remove_var("KJ_FREEZE_IDS");
@@ -9727,6 +9801,20 @@ impl Checker {
                         if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_pub(ty, &mut ws); st.extend(ws); }
                     }
                 }
+                {
+                    // θ u₁x, θ u₂x and θ m_x as atoms, so that the point lifts' κ's into them contract
+                    let mut st = vec![yr, yi]; let mut sn = std::collections::HashSet::new(); let mut qs: Vec<(String, TmId)> = vec![];
+                    while let Some(x) = st.pop() {
+                        if !sn.insert(x) { continue; }
+                        let ok = { let t_ = self.pp(x); t_.len() < 40 && !t_.contains('[') && (t_.starts_with("comp(") || t_.starts_with("whiskR(")) };
+                        if ok && !qs.iter().any(|q| q.1 == x) && !exj2.iter().any(|e| e.1 == x) { let t_ = self.pp(x); qs.push((t_, x)); }
+                        if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); }
+                        match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                    }
+                    qs.sort_by_key(|q| q.0.starts_with("whiskR"));
+                    if std::env::var("KTHY_DBG").is_ok() { eprintln!("KTHY: Q atoms {:?}", qs.iter().map(|q| q.0.clone()).collect::<Vec<_>>()); }
+                    for (i, (_, x)) in qs.iter().enumerate() { exj2.push((format!("!TQ{}", i), *x)); }
+                }
                 let exjr: Vec<(&str, TmId)> = exj2.iter().map(|(n, t)| (n.as_str(), *t)).collect();
                 self.rt_jarr_base(yr, yi, a2[0], a2[1], a2[2], &exjr).map_err(|e| format!("[Q ≡ IKYA] direct: {} /// J: {}", e0, e))?
             }
@@ -9742,6 +9830,28 @@ impl Checker {
         let (_, _, w2) = self.eq_ends(c3)?;
         let mut exw = ex.clone();
         for (ix, t) in ia.iter().enumerate() { if !exw.iter().any(|e| e.1 == *t) { exw.push((format!("j{}", ix), *t)); } }
+        if std::env::var("KTHY_W_FORCE").is_ok() {
+            exw = base.to_vec();
+            for (ix, &t) in ia.iter().enumerate() {
+                if exw.iter().any(|e| e.1 == t) || matches!(self.st.tmd(t), Tm::Var(_)) { continue; }
+                let ty = self.infer(t)?;
+                let forced = (!matches!(self.st.tmd(t), Tm::Coh(..)) && matches!(self.st.tyd(ty), Ty::Eqv(..))) || (std::env::var("KTHY_W_REST").is_ok() && ix >= n + 14);
+                exw.push((format!("{}w{}", if forced { "!" } else { "" }, ix), t));
+            }
+            if std::env::var("KTHY_W_AKS").is_ok() {
+                // an argument X : w⁻¹ ; k ≡ c whose k is a forced argument, in solved form
+                let mut subs: Vec<TmId> = vec![]; { let mut st = vec![ik, w2]; let mut sn = std::collections::HashSet::new(); while let Some(x) = st.pop() { if !sn.insert(x) { continue; } if matches!(self.st.tmd(x), Tm::Sg(..)) { subs.push(x); } match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } } }
+                for (ix, &t) in subs.iter().enumerate() {
+                    let Ok((_, l_, _)) = self.eq_ends(t) else { continue };
+                    let Ok((ws_, k_)) = self.etr_parts(l_) else { continue };
+                    if self.esym_arg_pub(ws_).is_err() || !exw.iter().any(|e| e.1 == k_ && e.0.starts_with('!')) { continue; }
+                    let Ok((sx, stt)) = self.rt_aks(t) else { eprintln!("KTHY: aks failed at {}", ix); continue };
+                    if let Some(e) = exw.iter_mut().find(|e| e.1 == t) { e.0 = format!("!wX{}", ix); } else { exw.push((format!("!wX{}", ix), t)); }
+                    exw.push((format!("!wS{}", ix), sx)); exw.push((format!("!wT{}", ix), stt));
+                    eprintln!("KTHY: solved arg {}", ix);
+                }
+            }
+        }
         let exr: Vec<(&str, TmId)> = exw.iter().map(|(n, t)| (n.as_str(), *t)).collect();
         let gg = self.rt_gen_auto(ik, w2, &exr).map_err(|e| format!("[IKA ≡ W′] {}", e.chars().take(1500).collect::<String>()))?;
         let c3s = self.mf_esym(c3)?;

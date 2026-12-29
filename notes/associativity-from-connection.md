@@ -1,6 +1,6 @@
 # Does the equation half of the coherence rule follow? Associativity of arrows
 
-*2026-12-29, "Derive the coherence rule's equations", ledger S162. Argument level, unread. Continues [cayley-and-contraction.md](cayley-and-contraction.md), and §1 is the reading of its §§2.2, 2.3 and 4 that was asked for. Rules as on `spec/kernel-summary.md`. I := ⟦D¹⟧ with the arrow i : 0 → 1. f ; g is f first.*
+*2026-12-29, "Derive the coherence rule's equations", ledger S162. Argument level. §§2 to 4 are read, and Theorems A and B hold as stated (`reviews/associativity-from-connection-check-2026-12-29.md`); its C-1 is applied. §1, §4a, the chains in §2 and the paragraph on ζ in §4 are unread. Continues [cayley-and-contraction.md](cayley-and-contraction.md), and §1 is the reading of its §§2.2, 2.3 and 4 that was asked for. Rules as on `spec/kernel-summary.md`. I := ⟦D¹⟧ with the arrow i : 0 → 1. f ; g is f first.*
 
 ## 0. Outcome
 
@@ -64,7 +64,7 @@ This uses only unit laws, and that maps preserve composites.
 **(effective).** On the sheet it is derived from (lift) into ⋆ and (universal). The proofs behind these use associativity:
 - `fibrations-from-cells.md` Lemma 2, composition of lifts, says so.
 - `descent-is-effectivity.md` Lemma 1, which (universal) at → uses, compares transport along a composite with the composite of the transports, so it needs that Lemma 2.
-- `universality-from-last-structures.md` §5 uses η ; t ≡ 1: the lift ℓ : e → α(e, 1) of an identity is invertible. The factorisation gives s with ℓ ; s ≡ 1. For s ; ℓ ≡ 1 one compares ℓ ; (s ; ℓ) with (ℓ ; s) ; ℓ.
+- `universality-from-last-structures.md` §5 uses η ; t ≡ 1: the lift ℓ : e → α(e, 1) of an identity is invertible. The factorisation gives s with ℓ ; s ≡ 1. For s ; ℓ ≡ 1 one compares ℓ ; (s ; ℓ) with (ℓ ; s) ; ℓ. The Rocq proof does the same: `OverIdentity.v`, removed since and last at commit d244e62fb, has the step "A ; (F ; A) ≡ (A ; F) ; A" as `cas` in `kq1`, and uses `cas` again in `left_inv`.
 
 *An attempt to avoid them.* (lift) into ⋆ gives a family E over I with the ends ⊤ and Z and the transport z. A map E → Z with q on the lift can be made by hand, as an arrow of ∀(X; x : X → I, e : E ↓ X → Z). The proof of Theorem B then goes through, except that the map is not the identity on Z. It is ζ : Z → Z, ζ(e) := α(e, 1). What I get is
 ```
@@ -74,7 +74,7 @@ So associativity follows if ζ(m) ≡ m for a generic arrow m of Z.
 - *At points* ζ(e) ≡ e holds without associativity: by (con) at (mor) it is enough to look at the object ⊤ ⊔ ⊤ with the points z and e. There ℓ is an arrow out of e, and the family with fibre ⊤ over e and ∅ over z shows that it is an identity.
 - *At arrows* the same reduction leads to ζ(i) ≡ i in I. The naturality square of ℓ gives a directed cell between them, and s gives one back. A family that tells two arrows 0 → 1 of I apart has homs of I as its fibres, and that this is a fibration is what associativity gives. `connections-from-descent.md` §3a met the same obstacle.
 
-**mix(I | I) for min.** It follows if every 2-cell of I is invertible. The proofs of this that I know go through the homs of I, so through comma fibrations, and `fibrations-from-cells.md` Proposition 1 proves that commas are fibrations with the associator.
+**mix(I | I) for min.** It follows if every cell (S, ⟦D²⟧, T ▸ I) is invertible, with a parameter on both sides. The last gap alone, (S, ⟦D²⟧ ▸ I), is not enough: this is where `derive-connections.md` failed. The one written proof is `connection-marks.md`. It goes through comma fibrations, and `fibrations-from-cells.md` Proposition 1 proves that commas are fibrations with the associator. It is also written for older rules, (GLB-Σ) among them. So for the present sheet there is no written proof of mix(I | I), with or without associativity.
 
 **Where a separating model would have to differ.** By Theorem A, I × I is not the commuting square there: I has a 2-cell, at a generic parameter, that is not invertible. By Theorem B, (effective) fails at a cone. The directed associators exist in both directions, so the model has to tell "cells in both directions, at every level" from ≡. The sheet does tell these apart: no rule concludes a ≡ b from infinitely many cells. So a separating model is not excluded by anything here.
 

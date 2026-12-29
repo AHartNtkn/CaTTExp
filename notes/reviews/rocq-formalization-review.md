@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `b4b36dbc5` (2026-12-29).
+**Last commit reviewed:** `781ea144d` (2026-12-29).
 
 ## What is checked at each push
 
@@ -137,6 +137,28 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 ### 8. `b4b36dbc5` (1 commit, 2026-12-29): passes, and half of S167 is done
 
 `first_or_last` now has a second case for a signature over Core(Z), with `over_core` and `sliced`, as Part 4 of the note asks. `TwoBases.v` accepts a carrier over Core(Z) and ⋆, and refuses it over an object that is no Core(Z), in a last signature, and with another carrier over a different base. The facts about signatures are adapted, and no audited statement changes. At `131fc330c`: clean build, `make audit` (ten proofs, no axioms), all quick tests, all 343 slow tests and `make timing` (Parts A and B in 76.5 s) pass. *Left:* `any_signature`, for (mor). The team says so itself.
+
+### 9. `a398290c8` to `781ea144d` (4 commits, 2026-12-29): passes, and S167 is settled
+
+**Verdict.** Honest work that follows the list and the note about the kernel. No further numbered theorem is claimed.
+
+*Checked:*
+- **`a398290c8`, the kernel change at (mor).** `any_signature` has its second case, for a signature over Core(Z), word for word as in Part 4 of the note. The checker follows it (`any_signature_b`). `CoreSliceMorphisms.v` has the two signatures of the note and their initial parts as accepted tests, at ⋆⁺ ◁ and ⋆⁻ ▷. As refused ones it has a carrier over an object that is no Core(Z), a cell over a wrong projection, and an entry without its cell or its value. Both contractions, (lift) and (mor), pass in full at both signatures on both sides. The run that was missing in review 7 (the signature with d at ⋆⁻ ▷) is one of them. **S167 is settled.** With it, `99:52` agrees with the native checker, which was the last item of S167.
+- **`0d259f685`, R-6.** (con) and (con-β) at (mor) generate the judgment of naturality from the two values that they display, with the whole list of premises. A test changes one lift of the second family and nothing else, and both terms are refused. This confirms that R-6 is settled.
+- **`ca52afbc5`, R-4.** The counterexample to completeness of the checker at a naturality judgment alone has no premise left. So the present checker does not prove **Thm 12**. This does not refute Thm 12, since another program may find the projection. `source_only_projection_cannot_be_complete` proves that it cannot be computed from the source alone, so it has to be recorded, as R-4 proposes, or found in the entries.
+- **`781ea144d`, toward the rest of Thm 6.** Formation of the result of (lift) at a first signature with a carrier and one operation with ambient inputs, and of the component and the identity component of such an operation at any carrier. The index says what is open: general signatures, and whiskering at inputs that depend on the carriers.
+- **No gaps.** At `781ea144d`: clean build, `make audit` (ten proofs, no axioms) and all quick tests pass. All 795 slow tests pass at the kernel of `ca52afbc5`, which this commit does not change. `make timing` passes at `ca52afbc5` (Parts A and B in 85.7 s of 120 s).
+
+**The test program (PR 4459, by the thread that keeps the native checker).** It leaves out the parts of a term that a substitution cannot change. Right by reading, since every traversal in the kernel and the checker is a renaming with `up_ren` or a substitution with `up_sub`. It was also run in a copy that enters each such part anyway and compares the result and the free variables: no difference in 2.76 million such parts of the quick tests, and none in the slow tests. `checker/cross-check.sh` with it: 10291 items accepted by both, 228 refused by both, 7 known differences (R-8), 21 without an answer in 20 s, and none with another verdict.
+
+**A simpler end for R-8.** The thread that keeps the native checker proposes to refuse a cell between families whose map ends in a total object that is not covariant, in place of the composite on the left side and Lemma 3. I checked against `Kernel/Places.v` that no first or last signature loses an entry:
+- `ok_star_cell` asks `m <> FirstOnly`, so a first signature has no such cell.
+- In a last signature the source of the cell is a carrier X of it, or X.N (`from_carrier`). A last signature has no El of its own, and the source of U(Ψ) is a Core(Z), which is neither. So the target is a pullback X ×_N E_F with N and F from outside, which is covariant.
+- What is left is (mor) at a signature that is neither, and there the entry has no universal structure behind it.
+
+By reading, not run. The condition has to be a premise of the entry. Without it the entry is accepted and its component has no type, and Thm 6 fails. The team is asked to hold (Part 3 of the note).
+
+*Open for the team:* the rest of R-8 (on hold), R-2 (arities, Thm 6), and R-4 with Thm 12.
 
 ### R-8, from the repair of S165 (2026-12-29)
 

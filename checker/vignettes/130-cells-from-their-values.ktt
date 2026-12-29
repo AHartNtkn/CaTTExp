@@ -1,0 +1,67 @@
+-- Vignette 130 (S162, notes/associativity-from-connection.md §6). Vignette 128 one level
+-- up: a cell == between two arrows of maps into a residual Y/J, or between two arrows of
+-- maps out of a tensor, is determined by its value, and every value is taken.
+--   re1, re1b, re3 : for maps A -> Y/J. re1(e) has the value e, and two cells with the
+--                    same value are equal;
+--   te1, te1b, te3 : the same for maps Ten(A, B) -> Z.
+-- The inverse ri1 of vignette 128 is corrected by a loop, so that the value is exact.
+--
+-- What is used of the coherence rule: as in vignette 92.
+import "128-arrows-from-their-values.ktt"
+-- 1. cells between arrows of multimaps, one level up
+coh tr2N (A B Z : *) (f g : (A, B |> Z)) (a b c : f ->[0] g) (d : a == b) (e : b == c) : a == c
+coh sy2N (A B Z : *) (f g : (A, B |> Z)) (a b : f ->[0] g) (d : a == b) : b == a
+coh rf2N (A B Z : *) (f g : (A, B |> Z)) (a : f ->[0] g) : a == a
+coh tr3N (A B Z : *) (f g : (A, B |> Z)) (a b : f ->[0] g) (u v w : a == b) (d : u == v) (e : v == w) : u == w
+coh sy3N (A B Z : *) (f g : (A, B |> Z)) (a b : f ->[0] g) (u v : a == b) (d : u == v) : v == u
+coh rf5 (x y : *) (f g : x -> y) (a b : f ->[0] g) (c : a == b) : c == c
+coh rf3N (A B Z : *) (f g : (A, B |> Z)) (a b : f ->[0] g) (u : a == b) : u == u
+coh sy5 (x y : *) (f g : x -> y) (a b : f ->[0] g) (c d : a == b) (e : c == d) : d == c
+coh tr5 (x y : *) (f g : x -> y) (a b : f ->[0] g) (c d : a == b) (u : c == d) (e : a == b) (v : d == e) : c == e
+-- the value of a cell between arrows: under evaluation, and on the pairs of a tensor
+coh ev2 (A R J Y : *) (u : (R, J |> Y)) (h k : A -> R) (w w' : h ->[0] k) (c : w == w') : mcomp(u; w, id(J)) == mcomp(u; w', id(J))
+coh wl2 (A B X Z : *) (u : (A, B |> X)) (h k : X -> Z) (w w' : h ->[0] k) (c : w == w') : whiskL(u, w) == whiskL(u, w')
+-- words of cells
+coh gwi (A B Z : *) (f g : (A, B |> Z)) (a b c : f ->[0] g) (x : a == b) (y : a == c) : tr2N(x, tr2N(sy2N(x), y)) == y
+coh gwa (A B Z : *) (f g : (A, B |> Z)) (a1 : f ->[0] g) (p : f ->[0] g) (b : a1 == p) (p2 : f ->[0] g) (th : p == p2) (r1 : a1 == p2) (t : tr2N(b, th) == r1) (q2 : f ->[0] g) (e : p2 == q2) (q : f ->[0] g) (th' : q == q2) (a2 : f ->[0] g) (b' : a2 == q) (r2 : a2 == q2) (t' : tr2N(b', th') == r2)
+  : tr2N(sy2N(r1), tr2N(tr2N(b, tr2N(tr2N(th, tr2N(e, sy2N(th'))), sy2N(b'))), r2)) == e
+coh gwb (A B Z : *) (f g : (A, B |> Z)) (a b : f ->[0] g) (x : a == b) (z : a == a) (Z1 : refl(a) == z) : z == tr2N(x, tr2N(refl(b), sy2N(x)))
+coh gwy (A B Z : *) (f g : (A, B |> Z)) (a b : f ->[0] g) (x : a == b) (z : b == b) (Z1 : refl(b) == z) : tr2N(x, tr2N(z, sy2N(x))) == refl(a)
+coh gwz (x y : *) (f g : x -> y) (a b : f ->[0] g) (r : a == b) (z : a == a) (Z1 : rf2(a) == z) : refl(b) == tr2(sy2(r), tr2(z, r))
+coh trm (A B Z : *) (f g : (A, B |> Z)) (a b c d : f ->[0] g) (x : a == b) (y y2 : b == c) (z : y == y2) (w : c == d) : tr2N(x, tr2N(y, w)) == tr2N(x, tr2N(y2, w))
+coh trm1 (x y : *) (f g : x -> y) (a b c d : f ->[0] g) (x1 : a == b) (y1 y2 : b == c) (z : y1 == y2) (w : c == d) : tr2(x1, tr2(y1, w)) == tr2(x1, tr2(y2, w))
+
+-- 2. maps into a residual
+coh reF (A R J Y : *) (u : (R, J |> Y)) (h k : A -> R) (r1 w r2 w' : h ->[0] k) (x : r1 == w) (g : r1 == r2) (y : r2 == w') : ev2(u, tr2(sy2(x), tr2(g, y))) == tr2N(sy2N(ev2(u, x)), tr2N(ev2(u, g), ev2(u, y)))
+coh req (A R J Y : *) (u : (R, J |> Y)) (h k : A -> R) (w w' : h ->[0] k) (c d : w == w') (z : c == d) : ev2(u, c) == ev2(u, d)
+coh rer (A R J Y : *) (u : (R, J |> Y)) (h k : A -> R) (w : h ->[0] k) : refl(mcomp(u; w, id(J))) == ev2(u, rf2(w))
+coh res (A R J Y : *) (u : (R, J |> Y)) (h k : A -> R) (w : h ->[0] k) : refl(mcomp(u; w, id(J))) == ev2(u, refl(w))
+con regB (A J Y : *) (F G : A -> rres(Y, J)) (r r' : ev(F) ->[0] ev(G)) (e : r == r') : ev2(evr(J, Y), rcg[A, J, Y, F, G, r, r', e]) == tr2N(rcb[A, J, Y, F, G, r], tr2N(e, sy2N(rcb[A, J, Y, F, G, r'])))
+  := tr3N(req(evr(J, Y), rcg_beta[A, J, Y, F, G, r]), gwb(rcb[A, J, Y, F, G, r], rer(evr(J, Y), rc[A, J, Y, F, G, r])))
+con regC (A J Y : *) (F G : A -> rres(Y, J)) (r r' : ev(F) ->[0] ev(G)) (e e2 : r == r') (z : e == e2) : rcg[A, J, Y, F, G, r, r', e] == rcg[A, J, Y, F, G, r, r', e2] := rf5(rcg[A, J, Y, F, G, r, r', e])
+let re1 (A J Y : *) (F G : A -> rres(Y, J)) (w w' : F ->[0] G) (e : mcomp(evr(J, Y); w, id(J)) == mcomp(evr(J, Y); w', id(J))) : w == w' := ri1[A, J, Y, F, G, w, w', tr2N(tr2N(sy2N(rcb[A, J, Y, F, G, mcomp(evr(J, Y); w, id(J))]), ev2(evr(J, Y), ra[A, J, Y, F, G, w])), tr2N(e, sy2N(tr2N(sy2N(rcb[A, J, Y, F, G, mcomp(evr(J, Y); w', id(J))]), ev2(evr(J, Y), ra[A, J, Y, F, G, w'])))))]
+let re1b (A J Y : *) (F G : A -> rres(Y, J)) (w w' : F ->[0] G) (e : mcomp(evr(J, Y); w, id(J)) == mcomp(evr(J, Y); w', id(J))) : ev2(evr(J, Y), re1[A, J, Y, F, G, w, w', e]) == e
+  := tr3N(reF(evr(J, Y), ra[A, J, Y, F, G, w], rcg[A, J, Y, F, G, mcomp(evr(J, Y); w, id(J)), mcomp(evr(J, Y); w', id(J)), tr2N(tr2N(sy2N(rcb[A, J, Y, F, G, mcomp(evr(J, Y); w, id(J))]), ev2(evr(J, Y), ra[A, J, Y, F, G, w])), tr2N(e, sy2N(tr2N(sy2N(rcb[A, J, Y, F, G, mcomp(evr(J, Y); w', id(J))]), ev2(evr(J, Y), ra[A, J, Y, F, G, w'])))))], ra[A, J, Y, F, G, w']), tr3N(trm(sy2N(ev2(evr(J, Y), ra[A, J, Y, F, G, w])), regB[A, J, Y, F, G, mcomp(evr(J, Y); w, id(J)), mcomp(evr(J, Y); w', id(J)), tr2N(tr2N(sy2N(rcb[A, J, Y, F, G, mcomp(evr(J, Y); w, id(J))]), ev2(evr(J, Y), ra[A, J, Y, F, G, w])), tr2N(e, sy2N(tr2N(sy2N(rcb[A, J, Y, F, G, mcomp(evr(J, Y); w', id(J))]), ev2(evr(J, Y), ra[A, J, Y, F, G, w'])))))], ev2(evr(J, Y), ra[A, J, Y, F, G, w'])),
+       gwa(gwi(rcb[A, J, Y, F, G, mcomp(evr(J, Y); w, id(J))], ev2(evr(J, Y), ra[A, J, Y, F, G, w])), e, gwi(rcb[A, J, Y, F, G, mcomp(evr(J, Y); w', id(J))], ev2(evr(J, Y), ra[A, J, Y, F, G, w'])))))
+con re1q (A J Y : *) (F G : A -> rres(Y, J)) (w w' : F ->[0] G) (e e2 : mcomp(evr(J, Y); w, id(J)) == mcomp(evr(J, Y); w', id(J))) (z : e == e2) : re1[A, J, Y, F, G, w, w', e] == re1[A, J, Y, F, G, w, w', e2] := rf5(re1[A, J, Y, F, G, w, w', e])
+con re1a (A J Y : *) (F G : A -> rres(Y, J)) (w w' : F ->[0] G) (c : w == w') : c == re1[A, J, Y, F, G, w, w', ev2(evr(J, Y), c)]
+  := tr5(gwz(ra[A, J, Y, F, G, w], tr5(sy5(rcg_beta[A, J, Y, F, G, mcomp(evr(J, Y); w, id(J))]), sy5(regC[A, J, Y, F, G, mcomp(evr(J, Y); w, id(J)), mcomp(evr(J, Y); w, id(J)), tr2N(tr2N(sy2N(rcb[A, J, Y, F, G, mcomp(evr(J, Y); w, id(J))]), ev2(evr(J, Y), ra[A, J, Y, F, G, w])), tr2N(ev2(evr(J, Y), refl(w)), sy2N(tr2N(sy2N(rcb[A, J, Y, F, G, mcomp(evr(J, Y); w, id(J))]), ev2(evr(J, Y), ra[A, J, Y, F, G, w]))))), refl(mcomp(evr(J, Y); w, id(J))), gwy(tr2N(sy2N(rcb[A, J, Y, F, G, mcomp(evr(J, Y); w, id(J))]), ev2(evr(J, Y), ra[A, J, Y, F, G, w])), res(evr(J, Y), w))]))), rf5(re1[A, J, Y, F, G, w, w, ev2(evr(J, Y), refl(w))]))
+let re3 (A J Y : *) (F G : A -> rres(Y, J)) (w w' : F ->[0] G) (c c' : w == w') (z : ev2(evr(J, Y), c) == ev2(evr(J, Y), c')) : c == c'
+  := tr5(re1a[A, J, Y, F, G, w, w', c], tr5(re1q[A, J, Y, F, G, w, w', ev2(evr(J, Y), c), ev2(evr(J, Y), c'), z], sy5(re1a[A, J, Y, F, G, w, w', c'])))
+-- 3. maps out of a tensor
+coh teF (A B X Z : *) (u : (A, B |> X)) (h k : X -> Z) (r1 w r2 w' : h ->[0] k) (x : r1 == w) (g : r1 == r2) (y : r2 == w') : wl2(u, tr2(sy2(x), tr2(g, y))) == tr2N(sy2N(wl2(u, x)), tr2N(wl2(u, g), wl2(u, y)))
+coh teq (A B X Z : *) (u : (A, B |> X)) (h k : X -> Z) (w w' : h ->[0] k) (c d : w == w') (z : c == d) : wl2(u, c) == wl2(u, d)
+coh ter (A B X Z : *) (u : (A, B |> X)) (h k : X -> Z) (w : h ->[0] k) : refl(whiskL(u, w)) == wl2(u, rf2(w))
+coh tes (A B X Z : *) (u : (A, B |> X)) (h k : X -> Z) (w : h ->[0] k) : refl(whiskL(u, w)) == wl2(u, refl(w))
+con tegB (A B Z : *) (F G : Ten(A, B) -> Z) (r r' : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) (e : r == r') : wl2(uten(A, B), tcg[A, B, Z, F, G, r, r', e]) == tr2N(tcb[A, B, Z, F, G, r], tr2N(e, sy2N(tcb[A, B, Z, F, G, r'])))
+  := tr3N(teq(uten(A, B), tcg_beta[A, B, Z, F, G, r]), gwb(tcb[A, B, Z, F, G, r], ter(uten(A, B), tc[A, B, Z, F, G, r])))
+con tegC (A B Z : *) (F G : Ten(A, B) -> Z) (r r' : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) (e e2 : r == r') (z : e == e2) : tcg[A, B, Z, F, G, r, r', e] == tcg[A, B, Z, F, G, r, r', e2] := rf5(tcg[A, B, Z, F, G, r, r', e])
+let te1 (A B Z : *) (F G : Ten(A, B) -> Z) (w w' : F ->[0] G) (e : whiskL(uten(A, B), w) == whiskL(uten(A, B), w')) : w == w' := ti1[A, B, Z, F, G, w, w', tr2N(tr2N(sy2N(tcb[A, B, Z, F, G, whiskL(uten(A, B), w)]), wl2(uten(A, B), ta[A, B, Z, F, G, w])), tr2N(e, sy2N(tr2N(sy2N(tcb[A, B, Z, F, G, whiskL(uten(A, B), w')]), wl2(uten(A, B), ta[A, B, Z, F, G, w'])))))]
+let te1b (A B Z : *) (F G : Ten(A, B) -> Z) (w w' : F ->[0] G) (e : whiskL(uten(A, B), w) == whiskL(uten(A, B), w')) : wl2(uten(A, B), te1[A, B, Z, F, G, w, w', e]) == e
+  := tr3N(teF(uten(A, B), ta[A, B, Z, F, G, w], tcg[A, B, Z, F, G, whiskL(uten(A, B), w), whiskL(uten(A, B), w'), tr2N(tr2N(sy2N(tcb[A, B, Z, F, G, whiskL(uten(A, B), w)]), wl2(uten(A, B), ta[A, B, Z, F, G, w])), tr2N(e, sy2N(tr2N(sy2N(tcb[A, B, Z, F, G, whiskL(uten(A, B), w')]), wl2(uten(A, B), ta[A, B, Z, F, G, w'])))))], ta[A, B, Z, F, G, w']), tr3N(trm(sy2N(wl2(uten(A, B), ta[A, B, Z, F, G, w])), tegB[A, B, Z, F, G, whiskL(uten(A, B), w), whiskL(uten(A, B), w'), tr2N(tr2N(sy2N(tcb[A, B, Z, F, G, whiskL(uten(A, B), w)]), wl2(uten(A, B), ta[A, B, Z, F, G, w])), tr2N(e, sy2N(tr2N(sy2N(tcb[A, B, Z, F, G, whiskL(uten(A, B), w')]), wl2(uten(A, B), ta[A, B, Z, F, G, w'])))))], wl2(uten(A, B), ta[A, B, Z, F, G, w'])),
+       gwa(gwi(tcb[A, B, Z, F, G, whiskL(uten(A, B), w)], wl2(uten(A, B), ta[A, B, Z, F, G, w])), e, gwi(tcb[A, B, Z, F, G, whiskL(uten(A, B), w')], wl2(uten(A, B), ta[A, B, Z, F, G, w'])))))
+con te1q (A B Z : *) (F G : Ten(A, B) -> Z) (w w' : F ->[0] G) (e e2 : whiskL(uten(A, B), w) == whiskL(uten(A, B), w')) (z : e == e2) : te1[A, B, Z, F, G, w, w', e] == te1[A, B, Z, F, G, w, w', e2] := rf5(te1[A, B, Z, F, G, w, w', e])
+con te1a (A B Z : *) (F G : Ten(A, B) -> Z) (w w' : F ->[0] G) (c : w == w') : c == te1[A, B, Z, F, G, w, w', wl2(uten(A, B), c)]
+  := tr5(gwz(ta[A, B, Z, F, G, w], tr5(sy5(tcg_beta[A, B, Z, F, G, whiskL(uten(A, B), w)]), sy5(tegC[A, B, Z, F, G, whiskL(uten(A, B), w), whiskL(uten(A, B), w), tr2N(tr2N(sy2N(tcb[A, B, Z, F, G, whiskL(uten(A, B), w)]), wl2(uten(A, B), ta[A, B, Z, F, G, w])), tr2N(wl2(uten(A, B), refl(w)), sy2N(tr2N(sy2N(tcb[A, B, Z, F, G, whiskL(uten(A, B), w)]), wl2(uten(A, B), ta[A, B, Z, F, G, w]))))), refl(whiskL(uten(A, B), w)), gwy(tr2N(sy2N(tcb[A, B, Z, F, G, whiskL(uten(A, B), w)]), wl2(uten(A, B), ta[A, B, Z, F, G, w])), tes(uten(A, B), w))]))), rf5(te1[A, B, Z, F, G, w, w, wl2(uten(A, B), refl(w))]))
+let te3 (A B Z : *) (F G : Ten(A, B) -> Z) (w w' : F ->[0] G) (c c' : w == w') (z : wl2(uten(A, B), c) == wl2(uten(A, B), c')) : c == c'
+  := tr5(te1a[A, B, Z, F, G, w, w', c], tr5(te1q[A, B, Z, F, G, w, w', wl2(uten(A, B), c), wl2(uten(A, B), c'), z], sy5(te1a[A, B, Z, F, G, w, w', c'])))

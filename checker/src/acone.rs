@@ -20,7 +20,7 @@ impl Checker {
     /// a_y → a_x ; θ between earlier legs (the cone of a diagram with lax
     /// arrows, slice 2)
     pub(crate) fn is_arrow_cone(&mut self, b: BrepId) -> bool {
-        let Brep::Sig(true, es) = self.st.breps.get(b).clone() else { return false };
+        let Brep::Sig(true, es, ..) = self.st.breps.get(b).clone() else { return false };
         let mut thetas = vec![];
         let star = self.st.star;
         if es.is_empty() || es[0].ty != star {
@@ -59,7 +59,7 @@ impl Checker {
 
     /// Some(A_v) when entry j of a cone is a leg W → A_v
     pub(crate) fn cone_legs_at(&self, b: BrepId, j: usize) -> Option<TmId> {
-        let Brep::Sig(true, es) = self.st.breps.get(b) else { return None };
+        let Brep::Sig(true, es, ..) = self.st.breps.get(b) else { return None };
         match self.st.tyd(es.get(j)?.ty) {
             Ty::Arr(s0, _, a) if *s0 == self.st.star => Some(*a),
             _ => None,
@@ -1320,7 +1320,7 @@ impl Checker {
         let xt = self.st.var(xv);
         let mty = self.st.multi(ws.to_vec(), xt);
         let es = vec![Entry { ty: star, marks: Marks::default() }, Entry { ty: self.st.close_ty(mty, &[xv]), marks: Marks::default() }];
-        let tb = self.st.breps.intern(Brep::Sig(false, es));
+        let tb = self.sig_mk(false, es);
         self.st.brep_names.entry(tb).or_insert(vec!["X".into(), "m".into()]);
         self.check_brep(tb)?;
         self.sig_table(tb)?;

@@ -1,0 +1,25 @@
+-- Vignette 84 (S163; sheet §6, "a signature records with each source the
+-- initial part over which it is typed"). S(h) at a covariant source S is
+-- 1⟨h⟩, (nat) over the initial part of Δ recorded with S. The elaborator
+-- records the shortest part; unfolding a definition keeps the record. Here
+-- `o` does not use its argument y, so F(X, a, b) mentions b only while `o`
+-- is opaque. Its part is the first three entries, also after unfolding, so
+-- the lift l keeps its type and the items below pass with --unfold-opaque
+-- as well. (With `o` transparent the part is two entries, and `j` is
+-- refused: there the written S(h) is not the one the lift uses.)
+import "prelude.ktt"
+let top := Lim{ | }
+coh tr (x y : *) (f g h : x -> y) (p : f == g) (q : g == h) : f == h
+opaque O
+let o (X : *) (x y : top -> X) : top -> X := comp(x, id(X))
+end O
+let F (X : *) (a b : top -> X) := Last{ (W : *) (w : W -> top) (r : comp(w, o(X, a, b)) == comp(w, a)) }
+let D := First{ (X : *) (a : top -> X) (b : top -> X) (e : F(X, a, b) -> X) }
+let D3 := First{ (X : *) (a : top -> X) (b : top -> X) }
+let l (A : *) (a b : top -> A) (e : F(A, a, b) -> A) := liftS(D; A, a, b, e; e)
+let U := car(D; X)
+let Sh (A : *) (a b : top -> A) (e : F(A, a, b) -> A)
+  := Nat{ D3 | U, ups(D; a), ups(D; b) | [t0 t1 t2 ; k0 k1 k2 => F(U, ups(D; a), ups(D; b)) -> F(t0, t1, t2)] | A, a, b | liftS(D; A, a, b, e; X), liftS(D; A, a, b, e; a), liftS(D; A, a, b, e; b) | id(F(U, ups(D; a), ups(D; b))) }
+check "S(h) as written" (A : *) (a b : top -> A) (e : F(A, a, b) -> A) : comp(Sh(A, a, b, e), e) == comp(Sh(A, a, b, e), e) := refl(comp(Sh(A, a, b, e), e))
+let j (A : *) (a b : top -> A) (e : F(A, a, b) -> A) := tr(l(A, a, b, e), refl(comp(Sh(A, a, b, e), e)))
+check "joined" (A : *) (a b : top -> A) (e : F(A, a, b) -> A) : j(A, a, b, e) == j(A, a, b, e) := refl(j(A, a, b, e))

@@ -36,7 +36,7 @@ impl Checker {
         let ity = self.st.arr(pt, x0, x1);
         let m = Marks::default();
         let es = vec![Entry { ty: star, marks: m }, Entry { ty: pt, marks: m }, Entry { ty: pt, marks: m }, Entry { ty: ity, marks: m }];
-        let b = self.st.breps.intern(Brep::Sig(false, es));
+        let b = self.sig_mk(false, es);
         self.st.brep_names.entry(b).or_insert(vec!["X".into(), "x0".into(), "x1".into(), "i".into()]);
         self.check_brep(b)?;
         self.sig_table(b)?;

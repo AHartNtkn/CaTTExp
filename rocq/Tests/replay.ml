@@ -124,7 +124,10 @@ let read file : item list =
     | ["*"] -> put_ty Star
     | "m" :: z :: l -> put_ty (Maps (List.map tm l, tm z))
     | [("t" | "e" as k); g; a; x; y] -> put_ty (Cell ((if k = "t" then To else Eq), int g, ty a, tm x, tm y))
-    | "S" :: d :: l -> let entry es s = record es (if s = "X" then Carrier else let (k, x) = pair s in
+    | "S" :: d :: l -> let entry es s = match String.split_on_char '/' s with
+          (* a field with the parts recorded with its sources, kept from the elaboration *)
+          | ["F"; x; r] -> Field (ty x, if r = "" then [] else List.map (fun n -> if n = "-" then None else Some (int n)) (String.split_on_char ',' r)) :: es
+          | _ -> record es (if s = "X" then Carrier else let (k, x) = pair s in
           match k with "P" -> Proj (tm x) | "V" -> Over (tm x) | _ -> Field (ty x, [])) :: es in
         add (S (snd (shared (Sg ((if d = "first" then First else Last), List.fold_left entry [] l)))))
     | "K" :: name :: t :: a :: g -> items := Accepted (name, List.rev_map ty g, tm t, ty a) :: !items

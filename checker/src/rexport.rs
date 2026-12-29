@@ -24,7 +24,9 @@
 //! ```
 //!
 //! Types are `*`, `m Z X₁…` and `t g A x y`, `e g A x y`; a signature is
-//! `S first|last e₁…` with entries `X`, `P/B`, `V/w`, `F/A`. The items are
+//! `S first|last e₁…` with entries `X`, `P/B`, `V/w`, `F/A/r₁,…` (rᵢ the part of
+//! the signature recorded with the source i of A, a number of entries, or `-`
+//! for over Γ: unfolding keeps it, sheet §6). The items are
 //! `K` (accepted) and `R` (refused).
 //!
 //! Opaque definitions are unfolded: inside its block a definition may use the
@@ -323,7 +325,7 @@ impl RExport {
     /// A signature. The first signature's X with p : X → B is `P`, and the
     /// cell o after an entry that ends in such an X is `V`
     fn sig(&mut self, ck: &mut Checker, sc: &Scope, b: BrepId) -> R<usize> {
-        let Brep::Sig(last, es) = ck.st.breps.get(b).clone() else { return Err("a limit or initial model of the old formers".into()) };
+        let Brep::Sig(last, es, rec) = ck.st.breps.get(b).clone() else { return Err("a limit or initial model of the old formers".into()) };
         let star = ck.st.star;
         let mut sc = Scope { id: self.scope().id, ..sc.clone() };
         let mut s = format!("S {}", if last { "last" } else { "first" });
@@ -347,7 +349,9 @@ impl RExport {
                 write!(s, " V/{}", self.tm(ck, &sc, w)?).unwrap();
                 over = false;
             } else {
-                write!(s, " F/{}", self.ty(ck, &sc, a)?).unwrap();
+                // with the part of Δ recorded with each source ("-": over Γ)
+                let r: Vec<String> = rec.get(j).cloned().unwrap_or_default().iter().map(|&(n, _)| if n == 0 { "-".to_string() } else { n.to_string() }).collect();
+                write!(s, " F/{}/{}", self.ty(ck, &sc, a)?, r.join(",")).unwrap();
                 let mut t = a;
                 while ck.op_parts(t).is_none() {
                     t = match ck.st.tyd(t) {

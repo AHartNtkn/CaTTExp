@@ -814,7 +814,7 @@ impl Checker {
         if crate::elab::lim_sheet() {
             // item 4, slice 1: ⊤ is the cone Last{ (W : *) }
             let star = self.st.star;
-            let b = self.st.breps.intern(Brep::Sig(true, vec![Entry { ty: star, marks: Marks::default() }]));
+            let b = self.st.breps.intern(Brep::Sig(true, vec![Entry { ty: star, marks: Marks::default() }], vec![vec![]]));
             self.st.brep_names.entry(b).or_insert(vec!["W".into()]);
             return self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
         }
@@ -1038,13 +1038,13 @@ impl Checker {
         let b = match self.st.tmd(s).clone() {
             Tm::Obj(b) => b,
             // a first structure (slice 5)
-            Tm::Sg(SgK::Car(0), b, x) if x.is_empty() && matches!(self.st.breps.get(b), Brep::Sig(false, _)) => b,
+            Tm::Sg(SgK::Car(0), b, x) if x.is_empty() && matches!(self.st.breps.get(b), Brep::Sig(false, _, ..)) => b,
             _ => return Err("DESC₀: S must be an initial model".into()),
         };
         self.check_brep(b)?;
-        let first = matches!(self.st.breps.get(b), Brep::Sig(false, _));
+        let first = matches!(self.st.breps.get(b), Brep::Sig(false, _, ..));
         let es = match self.st.breps.get(b).clone() {
-            Brep::Mu(es) | Brep::Sig(false, es) => es,
+            Brep::Mu(es) | Brep::Sig(false, es, ..) => es,
             _ => return Err("DESC₀: S must be a colimit (an initial model)".into()),
         };
         if es.len() != (a.len() - 1) / 2 + 1 {
@@ -2359,7 +2359,7 @@ impl Checker {
                 }
                 Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
             }
-            Tm::BetaCL(b, inv, w, c, g) if matches!(self.st.breps.get(b), Brep::Sig(true, _)) => {
+            Tm::BetaCL(b, inv, w, c, g) if matches!(self.st.breps.get(b), Brep::Sig(true, _, ..)) => {
                 // slice 2, gap (a): betaC at an arrow entry of a cone with
                 // arrows, read: the old former's 4-cell path_B ⇛ path_A with
                 // the cone formers in place of the old ones (acbca.rs)
@@ -3094,11 +3094,11 @@ impl Checker {
 
     /// η_f, or (inv) its (DES) inverse.
     pub fn eta_s(&mut self, b: BrepId, inv: bool, f: TmId) -> R<TmId> {
-        if let Brep::Sig(false, _) = self.st.breps.get(b) {
+        if let Brep::Sig(false, _, ..) = self.st.breps.get(b) {
             // item 4, slice 5: η over a first structure, by (unit)
             return self.mf_eta(b, f, inv);
         }
-        if let Brep::Sig(true, _) = self.st.breps.get(b) {
+        if let Brep::Sig(true, _, ..) = self.st.breps.get(b) {
             // item 4: η of a cone, by (unit)
             let e = self.cone_eta_eq(b, f)?;
             let e = if inv { self.esym1(e)? } else { e };
@@ -3205,7 +3205,7 @@ impl Checker {
             return Ok(());
         }
         match self.st.breps.get(b).clone() {
-            Brep::Sig(last, es) => self.check_sig(b, last, &es)?,
+            Brep::Sig(last, es, ..) => self.check_sig(b, last, &es)?,
             Brep::Lim(c, th) => {
                 let es = self.st.ctxs.get(c).clone();
                 for e in &es {
@@ -3293,7 +3293,7 @@ impl Checker {
             // slice 2: a cone with arrows, as the Lim{…} it stands for (an
             // arrow's θ fixed or an identity of X, S74)
             if a0.is_empty() && self.is_arrow_cone(cb) {
-                let n = match self.st.breps.get(cb) { Brep::Sig(_, es) => es.len(), _ => 0 };
+                let n = match self.st.breps.get(cb) { Brep::Sig(_, es, ..) => es.len(), _ => 0 };
                 for j in 1..n {
                     if let Some(l) = self.cone_legs_at(cb, j) {
                         if !self.positive_src(gens, x, l) {
@@ -3310,7 +3310,7 @@ impl Checker {
             }
             // slice 5: a first structure in a fresh sort Y with X a parameter,
             // as the colimit it stands for (S77(m))
-            if let (true, Brep::Sig(false, es)) = (a0.is_empty(), self.st.breps.get(cb).clone()) {
+            if let (true, Brep::Sig(false, es, ..)) = (a0.is_empty(), self.st.breps.get(cb).clone()) {
                 let Ok(igt) = self.mf_gens_tm(cb) else { return false };
                 return es.iter().skip(1).all(|e| {
                     let t = self.st.open_ty(e.ty, &igt);
@@ -3390,7 +3390,7 @@ impl Checker {
                 legs.iter().all(|&l| self.limit_src(gens, x, l))
             }
             Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() && self.is_arrow_cone(cb) => {
-                let n = match self.st.breps.get(cb) { Brep::Sig(_, es) => es.len(), _ => 0 };
+                let n = match self.st.breps.get(cb) { Brep::Sig(_, es, ..) => es.len(), _ => 0 };
                 (1..n).all(|j| match self.cone_legs_at(cb, j) {
                     Some(l) => self.limit_src(gens, x, l),
                     None => true,
@@ -3623,7 +3623,7 @@ impl Checker {
                 let sa = self.st.subst_tm(s, &ma, &mut HashMap::new());
                 let sb = self.st.subst_tm(s, &mb, &mut HashMap::new());
                 let (Tm::Sg(_, ba, _), Tm::Sg(_, bbr, _)) = (self.st.tmd(sa).clone(), self.st.tmd(sb).clone()) else { unreachable!() };
-                let n = match self.st.breps.get(cb) { Brep::Sig(_, es) => es.len(), _ => 0 };
+                let n = match self.st.breps.get(cb) { Brep::Sig(_, es, ..) => es.len(), _ => 0 };
                 let xt = self.st.var(xv);
                 let idx = self.id(xt)?;
                 let mut sg = vec![sa];
@@ -3658,7 +3658,7 @@ impl Checker {
                 self.infer(lam)?;
                 return Ok(lam);
             }
-            if a0.is_empty() && matches!(self.st.breps.get(cb), Brep::Sig(false, _)) {
+            if a0.is_empty() && matches!(self.st.breps.get(cb), Brep::Sig(false, _, ..)) {
                 // slice 5: a colimit source that is a first structure
                 return self.src_action_first(s, xv, a, bb, h);
             }
@@ -4264,7 +4264,7 @@ impl Checker {
             // stands for, the meet over the vertex entries; a decision only
             // until slice 6 derives the datum (gap (g), review G-2 of PR 4190)
             Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.is_arrow_cone(b) => {
-                let n = match self.st.breps.get(b) { Brep::Sig(_, es) => es.len(), _ => 0 };
+                let n = match self.st.breps.get(b) { Brep::Sig(_, es, ..) => es.len(), _ => 0 };
                 let mut acc = Marks { trunc: Some(-2), ..Marks::default() }.close_obj();
                 for j in 1..n {
                     if let Some(l) = self.cone_legs_at(b, j) {
@@ -4276,7 +4276,7 @@ impl Checker {
             }
             // a first structure's carrier (slice 5): no object marks (a
             // marked Δ stays on the old former)
-            Tm::Sg(SgK::Car(_), b, a) if a.is_empty() && matches!(self.st.breps.get(b), Brep::Sig(false, _)) => Marks::default().close_obj(),
+            Tm::Sg(SgK::Car(_), b, a) if a.is_empty() && matches!(self.st.breps.get(b), Brep::Sig(false, _, ..)) => Marks::default().close_obj(),
             Tm::Obj(b) => {
                 self.check_brep(b)?;
                 match self.st.breps.get(b).clone() {

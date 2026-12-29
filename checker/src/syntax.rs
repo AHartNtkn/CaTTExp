@@ -381,8 +381,17 @@ pub enum Brep {
     /// and cells; entry types use BVar(0, j) for earlier entries. Whether
     /// the flag says which structure is meant (μΔ: false, ∀Δ: true), and
     /// the table of places (sig.rs) must allow it.
-    Sig(bool, Vec<Entry>),
+    Sig(bool, Vec<Entry>, SigRec),
 }
+
+/// What a signature records with each source of each entry (sheet §6): per
+/// entry, per input of the multimap type it is or lies over, the length of
+/// the initial part of Δ over which the source is typed (0: none), and
+/// whether it mentions a carrier (false: it is over Γ, and S(h) is left
+/// out). The elaborator records the shortest part; unfolding a definition
+/// keeps the record, so a source that stops mentioning an entry keeps its
+/// part (`Checker::sig_mk`, `place_nat`).
+pub type SigRec = Vec<Vec<(u32, bool)>>;
 
 #[derive(Clone)]
 pub struct VarInfo {
@@ -440,6 +449,9 @@ pub struct Store {
     pub head_names: HashMap<HeadId, String>,
     /// opaque definitions, in order (an entry mentions only earlier ones)
     pub opqs: Vec<OpqDef>,
+    /// --unfold-opaque: a primitive head whose context or type mentions an
+    /// opaque definition, and its copy over the unfolded ones
+    pub unfold_prim: HashMap<u32, u32>,
     /// map_tm removes Ev nodes (strip_ev)
     pub strip_ev: bool,
     /// some evidence node exists (else strip_ev is the identity)
@@ -467,6 +479,7 @@ impl Store {
             sig_alias: HashMap::new(),
             head_names: HashMap::new(),
             opqs: vec![],
+            unfold_prim: HashMap::new(),
             strip_ev: false,
             any_ev: false,
             mixed: HashMap::new(),
@@ -813,12 +826,12 @@ impl Store {
                     .collect();
                 Brep::Mu(es2)
             }
-            Brep::Sig(last, es) => {
+            Brep::Sig(last, es, rec) => {
                 let es2 = es
                     .iter()
                     .map(|e| Entry { ty: self.map_ty(e.ty, depth + 1, f, memo), marks: e.marks })
                     .collect();
-                Brep::Sig(last, es2)
+                Brep::Sig(last, es2, rec)
             }
         };
         let nb = self.breps.intern(r);
@@ -963,7 +976,15 @@ impl Store {
             let next = self.map_tm(cur, 0, &mut |st, n, _| {
                 if let Tm::Opq(o, a) = n {
                     if st.opqs[*o as usize].prim {
-                        return None;
+                        // a primitive is not unfolded, but the definitions
+                        // in its context and type are (Thm 13)
+                        let o2 = st.unfold_prim_head(*o);
+                        if o2 == *o {
+                            return None;
+                        }
+                        any = true;
+                        let a2 = a.clone();
+                        return Some(st.tm(Tm::Opq(o2, a2)));
                     }
                     any = true;
                     let b = st.opqs[*o as usize].body;
@@ -978,6 +999,72 @@ impl Store {
             cur = next;
         }
     }
+    /// The primitive head o over unfolded definitions: o itself if its
+    /// context and type mention none, else a copy whose context, type and
+    /// body are unfolded (memoized)
+    fn unfold_prim_head(&mut self, o: u32) -> u32 {
+        if let Some(&o2) = self.unfold_prim.get(&o) {
+            return o2;
+        }
+        let d = self.opqs[o as usize].clone();
+        let es = self.ctxs.get(d.ctx).clone();
+        let mut ts: Vec<TmId> = vec![];
+        let mut seen = vec![];
+        for e in &es {
+            self.ty_tms(e.ty, &mut ts);
+        }
+        self.ty_tms(d.ty, &mut ts);
+        let mut has = false;
+        for t in ts {
+            if seen.contains(&t) { continue; }
+            seen.push(t);
+            let mut f = false;
+            let mut memo = HashMap::new();
+            self.map_tm(t, 0, &mut |st, n, _| {
+                if let Tm::Opq(p, _) = n {
+                    if !st.opqs[*p as usize].prim || st.unfold_prim_head(*p) != *p {
+                        f = true;
+                    }
+                }
+                None
+            }, &mut memo);
+            if f { has = true; break; }
+        }
+        if !has {
+            self.unfold_prim.insert(o, o);
+            return o;
+        }
+        let es2: Vec<Entry> = es.iter().map(|e| Entry { ty: self.unfold_ty(e.ty), marks: e.marks }).collect();
+        let ctx2 = self.ctxs.intern(es2);
+        let ty2 = self.unfold_ty(d.ty);
+        let body2 = self.unfold_tm(d.body);
+        let mut d2 = d.clone();
+        d2.ctx = ctx2;
+        d2.ty = ty2;
+        d2.body = body2;
+        let o2 = self.opqs.len() as u32;
+        self.opqs.push(d2);
+        self.unfold_prim.insert(o, o2);
+        self.unfold_prim.insert(o2, o2);
+        o2
+    }
+
+    /// the terms of a type, its bases' included
+    fn ty_tms(&self, t: TyId, out: &mut Vec<TmId>) {
+        match self.tyd(t).clone() {
+            Ty::Star => {}
+            Ty::Arr(a, x, y) | Ty::Eqv(a, x, y) | Ty::Gap(_, a, x, y) => {
+                out.push(x);
+                out.push(y);
+                self.ty_tms(a, out);
+            }
+            Ty::Multi(ins, o) => {
+                out.extend(ins);
+                out.push(o);
+            }
+        }
+    }
+
     pub fn unfold_ty(&mut self, t: TyId) -> TyId {
         match self.tyd(t).clone() {
             Ty::Star => t,

@@ -1,7 +1,7 @@
 (* Thm 6. The residual signature and the (res) component types. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import InverseResidualSubstitution JudgmentPresentations
-  Presupposition RenamingSound TypedRenaming.
+From CaTTExp.Facts Require Import BinaryWhiskFormation InverseResidualSubstitution JudgmentPresentations
+  Presupposition RenamingSound RenamingSyntax Substitution SubstitutionJudgment TermFormation TypedRenaming.
 Import ListNotations.
 
 Local Lemma maps_formation_iff Σ Γ Xs Z :
@@ -139,4 +139,80 @@ Proof.
     as (ctx & domain & codomain & sources).
   apply maps_formation_iff. repeat split; try assumption.
   now apply residual_object_typed.
+Qed.
+
+Local Lemma drop_object_weaken X V : (wk 1 X)[! [V]] = X.
+Proof.
+  unfold wk. rewrite ren_tm_as_sub.
+  transitivity (sub var X).
+  - apply sub_tm_comp. intro i. change (at_ [V] (S i) = var i).
+    unfold at_. cbn [nth length Nat.sub]. rewrite Nat.sub_0_r. destruct i; reflexivity.
+  - exact (sub_tm_identity X var (fun _ => eq_refl)).
+Qed.
+
+Local Lemma residual_generator_typed Σ Γ lf A C :
+  definitions_ok Σ -> derivable Σ (j_tm Γ A star) -> derivable Σ (j_tm Γ C star) ->
+  derivable Σ (j_tm Γ (gen (res_sg lf A C) 1)
+    (maps (if lf then [A;resid lf A C] else [resid lf A C;A]) C)).
+Proof.
+  intros checked domain codomain.
+  pose proof (res_signature_typed Σ Γ lf A C checked domain codomain) as signature.
+  pose proof (generated_structure_typed Σ Γ Last (entries (res_sg lf A C)) signature) as typed.
+  replace (Sg Last (entries (res_sg lf A C))) with (res_sg lf A C) in typed
+    by (rewrite res_signature_explicit; reflexivity).
+  replace (gens (res_sg lf A C)) with [gen (res_sg lf A C) 1; resid lf A C] in typed
+    by (destruct lf; reflexivity).
+  replace (sg_ctx (entries (res_sg lf A C))) with
+    [maps (if lf then [wk 1 A; var 0] else [var 0; wk 1 A]) (wk 1 C); star] in typed
+    by (destruct lf; reflexivity).
+  apply arguments_ext_iff in typed as [_ eval].
+  destruct lf.
+  - change (derivable Σ (j_tm Γ (gen (res_sg true A C) 1)
+      (maps [(wk 1 A)[! [resid true A C]]; resid true A C] ((wk 1 C)[! [resid true A C]])))) in eval.
+    now rewrite !drop_object_weaken in eval.
+  - change (derivable Σ (j_tm Γ (gen (res_sg false A C) 1)
+      (maps [resid false A C; (wk 1 A)[! [resid false A C]]] ((wk 1 C)[! [resid false A C]])))) in eval.
+    now rewrite !drop_object_weaken in eval.
+Qed.
+
+Theorem residual_part_formation Σ Γ (lf : bool) A C Ws t f :
+  definitions_ok Σ ->
+  derivable Σ (j_ty Γ (maps (if lf then A :: Ws else Ws ++ [A]) C)) ->
+  derivable Σ (j_tm Γ t (maps (if lf then A :: Ws else Ws ++ [A]) C)) ->
+  derivable Σ (j_tm Γ f (maps Ws (resid lf A C))) ->
+  derivable Σ (j_ty Γ (res_part lf A C Ws t 1 f)).
+Proof.
+  intros checked formed typed inner.
+  pose proof (residual_premise_objects Σ Γ lf A C Ws formed) as (ctx & domain & codomain & sources).
+  set (Xs := if lf then A :: Ws else Ws ++ [A]) in *.
+  change (derivable Σ (j_ty Γ (cell Eq (length Xs) (maps Xs C) (eval_at lf A C Ws f) t))).
+  eapply derive; [apply r_cell|]. constructor; [exact formed|].
+  constructor.
+  - unfold eval_at. apply binary_whisk_typed;
+      try assumption; [now apply residual_object_typed|now apply residual_generator_typed].
+  - constructor; [exact typed|]. constructor; [|constructor].
+    eapply derive; [apply r_side|constructor].
+    cbn [side_holds]. split; [discriminate|lia].
+Qed.
+
+Theorem residual_comparison_rule_formation Σ Γ (lf : bool) A C Ws t B ps :
+  definitions_ok Σ ->
+  rule_tm Σ Γ (res lf A C Ws t 1) = Some (ps, B) ->
+  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ B).
+Proof.
+  intros checked row premises. cbn [rule_tm] in row. injection row as <- <-.
+  eapply residual_part_formation; [exact checked|exact (Forall_inv premises)|
+    exact (Forall_inv (Forall_inv_tail premises))|].
+  eapply derive; [apply r_tm; reflexivity|exact premises].
+Qed.
+
+Theorem residual_rule_formation Σ Γ lf A C Ws t i B ps :
+  definitions_ok Σ ->
+  rule_tm Σ Γ (res lf A C Ws t i) = Some (ps, B) ->
+  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ B).
+Proof.
+  destruct i as [|[|i]].
+  - apply residual_object_rule_formation.
+  - apply residual_comparison_rule_formation.
+  - intros _ impossible. discriminate impossible.
 Qed.

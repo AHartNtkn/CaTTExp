@@ -51,6 +51,7 @@ Facts/FiniteSubstitution.v
 Facts/GeneratorChecks.v
 Facts/GeneratorOrder.v
 Facts/ObjectArrowTyping.v
+Facts/HigherArrowTyping.v
 Facts/InverseFormation.v
 Facts/NullaryProductFormation.v
 Facts/MapCompleteness.v
@@ -97,7 +98,6 @@ Facts/ArrowTensorScope.v
 Facts/ArrowMoveScope.v
 Facts/CompositionSubstitution.v
 Facts/InverseResidualSubstitution.v
-Facts/ResidualFormation.v
 Facts/WhiskSubstitution.v
 Facts/ArrowRuleSubstitution.v
 Facts/ArrowResultScope.v
@@ -117,12 +117,15 @@ Facts/PartSourceScope.v
 Facts/TypingScope.v
 Facts/TypedSubstitutionLaws.v
 Facts/ContractionIdentity.v
+Facts/BinaryWhiskFormation.v
+Facts/ResidualFormation.v
 Facts/ReflexivityTemplate.v
 Facts/ContractionReflexivityTyping.v
 Facts/ReflexivityDirected.v
 Facts/ReflexivityEquality.v
 Facts/ContractionReflexivity.v
 Facts/EqualityTelescopeFormation.v
+Facts/ResidualTelescopeFormation.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

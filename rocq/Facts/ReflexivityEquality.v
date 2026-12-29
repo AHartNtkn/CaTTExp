@@ -379,6 +379,33 @@ Proof.
   - exists z. rewrite fixed by lia. eapply reflexivity_directed_lookup_agree; eassumption.
 Qed.
 
+Local Lemma reflexivity_reduced_directed H P f :
+  all_to (ty_of H) -> gap_of H <= length (inputs H) ->
+  (forall i, length P <= i -> f i = var i) ->
+  reflexivity_reduced H 0 P f
+    (State f (seq (length P) (length (reflexivity_context H)))).
+Proof.
+  intros directed gap fixed.
+  destruct (reflexivity_directed_template H P directed gap) as (pasting & values).
+  apply reflexivity_reduced_base; [exact fixed| |exact pasting|exact values].
+  intros i inside. exact (reflexivity_directed_lookup_no_eq H P i directed inside).
+Qed.
+
+Lemma reflexivity_directed_tail H P f :
+  all_to (ty_of H) -> gap_of H <= length (inputs H) ->
+  (forall i, length P <= i -> f i = var i) ->
+  let names := seq (length P) (length (reflexivity_context H)) in
+  let D := now (P ++ reflexivity_context H) (State f names) in
+  (forall i, In i names -> ~ is_eq (D i)) /\
+  pasting D names /\ exists z, value_of D names (var (length P)) z.
+Proof.
+  intros directed gap fixed.
+  destruct (reflexivity_reduced_directed H P f directed gap fixed)
+    as (_ & _ & _ & no_eq & pasted & value).
+  cbn [rest kappa] in no_eq, pasted, value.
+  rewrite fixed in value by lia. now repeat split.
+Qed.
+
 Local Lemma reflexivity_reduced_object P f :
   (forall i, length P <= i -> f i = var i) ->
   exists st, reflexivity_reduced (Hom None 0 []) 0 P f st.
@@ -510,9 +537,7 @@ Local Lemma reflexivity_reduction H n :
 Proof.
   induction 1 as [|H directed gap|H t u n _ IH]; intros P f fixed.
   - now apply reflexivity_reduced_object.
-  - destruct (reflexivity_directed_template H P directed gap) as (pasting & values).
-    eexists. apply reflexivity_reduced_base; [exact fixed| |exact pasting|exact values].
-    intros i inside. exact (reflexivity_directed_lookup_no_eq H P i directed inside).
+  - eexists. exact (reflexivity_reduced_directed H P f directed gap fixed).
   - set (K := with_face H Eq t u).
     set (prefix := P ++ [reflexivity_shape_type K; wk_ty 1 (reflexivity_shape_type H)]).
     destruct (reflexivity_remove_top_eq P H t u f fixed) as (next & first & shape & names & higher & solved).

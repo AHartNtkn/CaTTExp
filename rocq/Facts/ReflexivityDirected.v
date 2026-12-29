@@ -200,7 +200,7 @@ Proof.
   - constructor.
 Qed.
 
-Local Lemma reflexivity_shape_free H :
+Lemma reflexivity_shape_free H :
   Forall operation_free_ty (reflexivity_shape_context H) /\
   forall n, operation_free_ty (wk_ty n (reflexivity_shape_type H)).
 Proof.

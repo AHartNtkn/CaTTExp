@@ -3,7 +3,7 @@ From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import Presupposition ReflexivityTemplate
   RenamingInduction SubstitutionJudgment TypedRenaming.
 
-Local Lemma reflexivity_cell_formation Σ Γ k g B u v :
+Lemma reflexivity_cell_formation Σ Γ k g B u v :
   derivable Σ (j_ty Γ B) ->
   derivable Σ (j_tm Γ u B) -> derivable Σ (j_tm Γ v B) -> side_holds (s_gap k g B) ->
   derivable Σ (j_ty Γ (cell k g B u v)).
@@ -102,7 +102,7 @@ Proof.
     apply in_rev, in_seq in present. apply (variable_derivable Σ Γ _ star); [exact formed|apply lookup; lia].
 Qed.
 
-Local Lemma reflexivity_apply_coherence Σ Γ D A s :
+Lemma reflexivity_apply_coherence Σ Γ D A s :
   derivable Σ (j_ty D A) -> coherent D A -> derivable Σ (j_sub Γ s D) ->
   derivable Σ (j_tm Γ (coh D A s) (A[^ s])).
 Proof.
@@ -121,7 +121,7 @@ Proof.
   apply derivable_side_holds in gap. tauto.
 Qed.
 
-Local Lemma reflexivity_context_extend Σ Γ B :
+Lemma reflexivity_context_extend Σ Γ B :
   derivable Σ (j_ty Γ B) -> derivable Σ (j_ctx (B :: Γ)).
 Proof. intros formed. eapply derive; [apply r_ext|now constructor; [exact formed|constructor]]. Qed.
 
@@ -159,7 +159,7 @@ Qed.
 Local Lemma reflexivity_directed_weaken m A : directed (wk_ty m A) <-> directed A.
 Proof. induction A; cbn [wk_ty ren_ty tr_ty directed] in *; tauto. Qed.
 
-Local Lemma reflexivity_shape_gap H k g :
+Lemma reflexivity_shape_gap H k g :
   side_holds (s_gap k g (reflexivity_shape_type H)) <-> side_holds (s_gap k g (ty_of H)).
 Proof.
   assert (directed_same : forall H, directed (reflexivity_shape_type H) <-> directed (ty_of H)).
@@ -188,7 +188,7 @@ Qed.
 
 (* Every face contributes two bindings of the preceding type. The prefix
    accounts for the extra bindings as the induction extends the context. *)
-Local Lemma reflexivity_shape_formed Σ Γ H :
+Lemma reflexivity_shape_formed Σ Γ H :
   derivable Σ (j_ty Γ (ty_of H)) ->
   derivable Σ (j_ctx (reflexivity_shape_context H)) /\
   forall Δ, derivable Σ (j_ctx (Δ ++ reflexivity_shape_context H)) ->
@@ -234,7 +234,7 @@ Proof.
     + apply rename_gap, rename_gap, (reflexivity_shape_gap (Hom base g fs)). exact gap.
 Qed.
 
-Local Lemma reflexivity_substitute_outer A p s :
+Lemma reflexivity_substitute_outer A p s :
   (wk_ty (length p) A)[^ p ++ s] = A[^ s].
 Proof.
   unfold wk_ty. rewrite ren_ty_as_sub. apply sub_ty_comp. intros i.
@@ -245,7 +245,7 @@ Proof.
 Qed.
 
 (* Substituting the original arguments into the template recovers its type. *)
-Local Lemma reflexivity_shape_arguments Σ Γ H :
+Lemma reflexivity_shape_arguments Σ Γ H :
   derivable Σ (j_ty Γ (ty_of H)) ->
   derivable Σ (j_args Γ (rev (shape_args H)) (reflexivity_shape_context H)) /\
   (reflexivity_shape_type H)[^ rev (shape_args H)] = ty_of H.

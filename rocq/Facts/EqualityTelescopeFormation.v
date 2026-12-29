@@ -82,17 +82,17 @@ Proof.
 Qed.
 
 (* The point supplies the extra argument premise of (con) at (con-β). *)
-Theorem equality_contraction_beta_formation Σ Γ left g A u C p B ps :
+Lemma contraction_beta_formation_from_point Σ Γ E C p B ps :
   definitions_ok Σ ->
-  rule_tm Σ Γ (conb (ePt left g A u) C p) = Some (ps, B) ->
+  (forall T δ, telescope_contracts Σ Γ E T δ -> derivable Σ (j_args Γ δ T)) ->
+  rule_tm Σ Γ (conb E C p) = Some (ps, B) ->
   Forall (derivable Σ) ps -> derivable Σ (j_ty Γ B).
 Proof.
-  intros checked row inputs. cbn [rule_tm] in row.
-  destruct (contracts_to Γ (ePt left g A u)) as [K|] eqn:contracted; [|discriminate].
+  intros checked typed_point row inputs. cbn [rule_tm] in row.
+  destruct (contracts_to Γ E) as [K|] eqn:contracted; [|discriminate].
   injection row as <- <-.
   apply Forall_app in inputs as [base_inputs motive_inputs].
-  destruct (equality_telescope_formation Σ Γ left g A u _ _ checked
-    (telescope_contraction Σ Γ (ePt left g A u) K contracted base_inputs)) as [_ point].
+  pose proof (typed_point _ _ (telescope_contraction Σ Γ E K contracted base_inputs)) as point.
   rewrite !Forall_cons_iff in motive_inputs.
   destruct motive_inputs as (motive & condition_formed & typed & _).
   apply equality_type_formation_at_last_gap.
@@ -103,4 +103,15 @@ Proof.
     + apply Forall_app. split; [exact base_inputs|].
       now repeat constructor.
   - exact typed.
+Qed.
+
+Theorem equality_contraction_beta_formation Σ Γ left g A u C p B ps :
+  definitions_ok Σ ->
+  rule_tm Σ Γ (conb (ePt left g A u) C p) = Some (ps, B) ->
+  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ B).
+Proof.
+  intros checked.
+  apply contraction_beta_formation_from_point; [exact checked|].
+  intros T δ contracted.
+  exact (Logic.proj2 (equality_telescope_formation Σ Γ left g A u T δ checked contracted)).
 Qed.

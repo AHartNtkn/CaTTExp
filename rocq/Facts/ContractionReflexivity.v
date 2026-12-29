@@ -3,7 +3,7 @@ From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping ReflexivityDirected
   ReflexivityEquality ReflexivityTemplate.
 
-Local Lemma formed_directed_type Σ Γ B :
+Lemma formed_directed_type Σ Γ B :
   derivable Σ (j_ty Γ B) -> directed B -> B = star \/ all_to B.
 Proof.
   induction B as [|Xs Z|k g B IH t u]; intros formed directed.

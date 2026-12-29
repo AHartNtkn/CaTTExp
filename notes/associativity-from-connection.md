@@ -342,6 +342,18 @@ So this route needs, of all the texts in the audit of §4b, only those on (effec
 
 **The question that is left, and it is one about the kernel.** Is naturality of families in their data available in K₀ *without* (no-lift-data), that is, if a morphism over ⋆ has to carry lifts to lifts by a component? There is a reason to expect it for A = ⊤. The signature of the data is (Z₀, Z₁ : ⋆; h : Z₀ → Z₁), and it has no entry El, so the clause does not speak about it. (nat) for it gives the induced map between the families, from the identity at 1_σ, and a cell ≡ that says that it preserves the chosen lifts. What has to be checked is the uniqueness of the family with given data (`structures-over-a-base.md` §7a), which compares structures over ⋆ and so does use entries El. If this works, the equation half of (coh) follows from the other rules, with nothing traded.
 
+### Associativity without (no-lift-data)
+
+*2026-12-29, unread.* Let K₀′ be K₀ with the clause replaced by the plain reading: El with its lifts is one entry, so a morphism, and a cell ≡ over ⋆, preserves the lifts too, by a component. No statement that lifts are a property is made or used. This changes two things. (con) at (≡) and (mor) over ⋆ asks for more in its telescope, so it is weaker. (lift) gives a morphism, so it gives more: the restrictions of the family [σ] to the ends are the given families *with their lifts*.
+
+> **Proposition V.** K₀′ proves associativity of arrows.
+
+*Proof.* Take E → I from (lift) into ⋆ with the ends ⊤ and Z and the transport z. Give Z → ⊤ the lifts α(e, 1) := e, with the identity as ℓ. This is a family by units alone (§4f). The cell o at the end 1 is an equivalence i₁^*E ≡ Z that preserves lifts. So ζ(e) = α(i₁e, 1) ≡ i₁e, that is, ζ ≡ 1. Then ξ ≡ 1, and *The map E → Z, written out* in §4 gives associativity. That argument uses (nat) only for the carrier Z, which is not over ⋆. ∎
+
+So associativity does not rest on the clause. In §4 ζ ≡ 1 looked like an extra assumption because the lifts of Z → ⊤ that E restricts to were left unspecified.
+
+**What is left for "nothing traded".** (1) Fib(X) is a property in K₀′: `fibrations-by-lifts.md` §2 from associativity and interchange, with a check that its step 1 uses no pasting law in the comma Q. Then the clause is a theorem, K₀′ and K₀ with the clause agree, and (thin) and all equations follow by the transfer of the resolution. (2) Or directly: naturality of families over a general A in K₀′, for the rectangle and suspension notes.
+
 ## 5. What this says about the sheet
 
 Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With that it loses every equation (§§4b to 4d, conditional on the audit in §4b).
@@ -353,7 +365,8 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | Whether the free object of (P) is `trunc n` for some n in K₀ (§4e) | the same thread as (P) |
 | (thin) of §4g | proved given naturality (§4h); second reading requested from "Check kernel derivations and decidability" |
-| Naturality of families in K₀ without (no-lift-data) (§4h), and the rest of the transfer to K₀ | "Derive the coherence rule's equations" (S162) |
+| Points (1) and (2) after Proposition V (§4h), and the rest of the transfer to K₀ | "Derive the coherence rule's equations" (S162) |
+| A reading of Proposition V | requested from "Check kernel derivations and decidability" |
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
 | A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | done, holds; W-1, Q-1 and Q-2 applied |
 | A reading of the cone test, §§3 to 5, and of the researchers' seven notes after it | done, nothing wrong found; some parts read as a plan only (review, Update 16) |

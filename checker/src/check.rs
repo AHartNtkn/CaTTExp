@@ -130,6 +130,12 @@ pub struct Checker {
     /// total object, as candidates for (nat); and those that are checked
     pub el_of: HashMap<TmId, (Vs, Vec<TmId>)>,
     pub families: HashMap<TmId, Vec<(TmId, Fam)>>,
+    /// sig.rs: in a whiskering S⃗(h) ; t, the sources over Γ
+    pub fixed_slots: HashMap<TmId, Vec<usize>>,
+    /// sig.rs: the types C at (mor) and at (lift) that are checked over
+    /// their generic telescope
+    pub nat_ok: std::collections::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
+    pub unit_ok: std::collections::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
     pub fib_checked: std::collections::HashSet<(Vs, TmId, Vec<TmId>)>,
     pub cone_lueq_head: Option<HeadId>,
     pub cone_heads: HashMap<String, HeadId>,
@@ -244,6 +250,9 @@ impl Checker {
             self_pull_memo: HashMap::new(),
             el_of: HashMap::new(),
             families: HashMap::new(),
+            fixed_slots: HashMap::new(),
+            nat_ok: Default::default(),
+            unit_ok: Default::default(),
             fib_checked: Default::default(),
             cone_lueq_head: None,
             cone_heads: HashMap::new(),

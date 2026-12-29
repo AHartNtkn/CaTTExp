@@ -633,14 +633,18 @@ impl RExport {
                 let (t, x) = (self.ty(ck, sc, t)?, self.tm(ck, sc, a[0])?);
                 Ok(self.line(format!("r {} 0 {} {}", if r == Row::L { "l" } else { "r" }, t, x)))
             }
-            Mm::Comp => self.comp(ck, sc, a),
+            Mm::Comp => {
+                let t = ck.mm(Mm::Comp, a.to_vec());
+                let fixed = ck.fixed_slots.get(&t).cloned();
+                self.comp(ck, sc, a, fixed)
+            }
             _ => Err(format!("a former that the Rocq kernel does not have ({})", format!("{:?}", k).split('(').next().unwrap())),
         }
     }
 
     /// Planar substitution. An identity in a slot is no plug, as in the types
-    /// of the Rocq table
-    fn comp(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId]) -> R<usize> {
+    /// of the Rocq table. In S⃗(h) ; t those are the sources over Γ (`fixed`)
+    fn comp(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId], fixed: Option<Vec<usize>>) -> R<usize> {
         let id0 = ck.canon["id0"];
         let tys: Vec<TyId> = a.iter().map(|&x| ck.infer(x)).collect::<R<_>>()?;
         let plain = |ck: &Checker, i: usize| matches!(ck.st.tmd(a[i]), Tm::Coh(h, _) if *h == id0);
@@ -664,7 +668,7 @@ impl RExport {
         }
         let mut s = format!("w {} {}", f.0, f.1);
         for i in 1..a.len() {
-            if plain(ck, i) {
+            if fixed.as_ref().map_or(plain(ck, i), |l| l.contains(&(i - 1))) {
                 s.push_str(" -");
             } else {
                 write!(s, " {}/{}", self.ty(ck, sc, tys[i])?, self.tm(ck, sc, a[i])?).unwrap();

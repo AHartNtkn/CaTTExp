@@ -730,6 +730,7 @@ impl Checker {
             _ => return Err("internal: a whiskering over a signature without records".into()),
         };
         let mut args = vec![];
+        let mut fixed = vec![];
         let mut any = false;
         for (si, &x) in ins.iter().enumerate() {
             match self.st.tmd(x).clone() {
@@ -747,6 +748,7 @@ impl Checker {
                     } else {
                         let o = self.st.open_tm(x, &vals[..j]);
                         args.push(self.id(o)?);
+                        fixed.push(si);
                     }
                 }
             }
@@ -782,6 +784,8 @@ impl Checker {
         a.extend(args);
         let r = self.mm(Mm::Comp, a);
         self.infer(r)?;
+        // for the export: an identity at a source over Γ is no map there
+        self.fixed_slots.insert(r, fixed);
         Ok(r)
     }
 
@@ -919,6 +923,10 @@ impl Checker {
     /// C is a type over σ's generic τ⃗ and h⃗, and it has one of the forms at
     /// which (mor) has naturality. The second form comes with terms of ⋆
     fn nat_condition(&mut self, b: BrepId, sg: &[TmId], c: TyId, wit: Option<WitId>) -> R<()> {
+        let key = (b, sg.to_vec(), c, wit);
+        if self.nat_ok.contains(&key) {
+            return Ok(());
+        }
         let (_, es) = self.sig_entries(b)?;
         let (blk, _) = self.sig_generic(b, sg, es.len())?;
         let bt: Vec<TmId> = blk.iter().map(|&v| self.st.var(v)).collect();
@@ -931,7 +939,29 @@ impl Checker {
                 self.nat_values(co, &w, &Places { all: &blk, places: &[], totals: &[] })?;
             }
         }
-        self.check_ty(co)
+        self.check_ty(co)?;
+        self.nat_ok.insert(key);
+        Ok(())
+    }
+
+    /// C at (lift) is a type over the generic h : υ → τ, or τ → υ
+    fn unit_condition(&mut self, b: BrepId, last: bool, tau: &[TmId], c: TyId) -> R<()> {
+        let key = (b, tau.to_vec(), c, None);
+        if self.unit_ok.contains(&key) {
+            return Ok(());
+        }
+        let up = self.sig_upsilon(b)?;
+        let (from, to) = if last { (tau, &up[..]) } else { (&up[..], tau) };
+        let mut h: Vec<TmId> = vec![];
+        for i in 0..self.sig_comps(b).len() {
+            let ty = self.sig_mor_ty(b, from, to, &h, i)?;
+            let v = self.st.fresh_var(&format!("h{}", i), ty, Marks::default());
+            h.push(self.st.var(v));
+        }
+        let co = self.st.open_ty(c, &h);
+        self.check_ty(co)?;
+        self.unit_ok.insert(key);
+        Ok(())
     }
 
     pub(crate) fn infer_sg(&mut self, k: SgK, b: BrepId, a: &[TmId]) -> R<TyId> {
@@ -1024,8 +1054,8 @@ impl Checker {
                 let tau = &a[..n];
                 self.sig_structure(b, tau, "(con) at (lift), τ")?;
                 let lc: Vec<TmId> = (0..m).map(|i| self.st.tm(Tm::Sg(SgK::Lift(i as u32), b, tau.to_vec()))).collect();
+                self.unit_condition(b, last, tau, c)?;
                 let exp = self.st.open_ty(c, &lc);
-                self.check_ty(exp)?;
                 let p = a[a.len() - 1];
                 let tp = self.infer(p)?;
                 if tp != exp {

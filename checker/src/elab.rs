@@ -950,8 +950,15 @@ impl Elab {
                 SgK::UnitB(c)
             }
         };
+        let at: Vec<TmId> = if kw == "Nat" && args.len() == 2 * n + m + 1 { args[n..2 * n + m].to_vec() } else { vec![] };
         let t = self.ck.st.tm(Tm::Sg(k, b, args));
-        self.ck.infer(t)?;
+        if let Err(e) = self.ck.infer(t) {
+            if !at.is_empty() {
+                let ty = self.ck.st.open_ty(c, &at);
+                self.refuse(t, ty);
+            }
+            return Err(e);
+        }
         Ok(t)
     }
 
@@ -1182,6 +1189,17 @@ impl Elab {
             vals.push(self.expr(&Expr::Id(format!("{}.{}", n, s), 0))?);
         }
         Ok((self.ck.star_part_ty(at, &k, el.as_ref(), &vals, i)?, k))
+    }
+
+    /// keep a term that the kernel refuses, if it is over the context of the
+    /// `fail` item at hand, for the export
+    fn refuse(&mut self, t: TmId, ty: TyId) {
+        let mut free = vec![];
+        self.ck.st.vars_in(t, &mut free);
+        self.ck.st.vars_in_ty(ty, &mut free);
+        if free.iter().all(|v| self.item_vars.contains(v)) {
+            self.pending_reject = Some((self.item_vars.clone(), ty, t));
+        }
     }
 
     fn brep_of(&mut self, e: &Expr) -> R<BrepId> {
@@ -1504,12 +1522,7 @@ impl Elab {
                 self.ck.st.brep_names.entry(b).or_insert(names);
                 let t = self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![]));
                 if let Err(e) = self.ck.check_brep(b).and_then(|_| self.ck.sig_table(b)) {
-                    // a refused signature over the context of a `fail` item
-                    let mut free = vec![];
-                    self.ck.st.vars_in(t, &mut free);
-                    if free.iter().all(|v| self.item_vars.contains(v)) {
-                        self.pending_reject = Some((self.item_vars.clone(), star, t));
-                    }
+                    self.refuse(t, star);
                     return Err(e);
                 }
                 Ok(t)
@@ -1937,7 +1950,8 @@ impl Elab {
                     };
                     let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
                     let j = names.iter().position(|x| *x == nm).ok_or(format!("no entry '{}' in the signature", nm))?;
-                    let e = self.ck.cone_beta_eq(b, &sg, j)?;
+                    // at a map of another cone, and else for the cones of cone.rs
+                    let e = if self.is_cone(b) || self.is_acone(b) || self.ck.cone_legs_at(b, j).is_none() { self.ck.cone_beta_eq(b, &sg, j)? } else { self.ck.cone_beta1(b, &sg, j)? };
                     return match n {
                         "betaSE" => Ok(e),
                         "betaS" => self.ck.coh_abs(e),

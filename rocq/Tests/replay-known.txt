@@ -1,9 +1,2 @@
 # Items of checker/vignettes where kcheck and the table of rocq/Kernel/ are known to differ: the name of the item, then the reason.
-# checker/cross-check.sh fails if a listed item agrees, so the line can be removed. See S165 in notes/open-issues.md.
-110-any-signature.ktt:37 S165 (R-8): the component at a cell with an end that is not covariant
-110-any-signature.ktt:38 S165 (R-8): the component at a cell with an end that is not covariant
-110-any-signature.ktt:39 S165 (R-8): the component at a cell with an end that is not covariant
-110-any-signature.ktt:41 S165 (R-8): the component at a cell with an end that is not covariant
-110-any-signature.ktt:43 S165 (R-8): the component at a cell with an end that is not covariant
-110-any-signature.ktt:44 S165 (R-8): the component at a cell with an end that is not covariant
-110-any-signature.ktt:45 S165 (R-8): the component at a cell with an end that is not covariant
+# checker/cross-check.sh fails if a listed item agrees, so the line can be removed. See S170 in notes/open-issues.md.

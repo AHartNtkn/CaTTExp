@@ -354,6 +354,15 @@ impl Checker {
                 }
                 let s = self.val_source(f);
                 self.star_place(s, own, pl, table).map_err(|m| format!("the cell is over {}: {}", self.pp(s), m))?;
+                // its first part is a map of total objects. As every target it
+                // is covariant. A U(Ψ) over Core(Z) need not be; as a source
+                // it is preserved in any case (sig.rs, `struct_nat`)
+                // Inside a Ψ over Core(Z) the variables around Ψ change only by
+                // pullback along Core(h), so they count as fixed here
+                let [_, (tot, _)] = self.star_ends(f, g)?;
+                if !self.covariant(tot, &Places { hid: vec![], ..pl.clone() }) {
+                    return Err(format!("the target of an entry is not covariant in the carriers: {}, the total object where the map of the cell between families ends", self.pp(tot)));
+                }
             }
         }
         for j in 0..(Star { at: 0, k: k.clone() }).size() {

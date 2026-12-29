@@ -130,14 +130,34 @@ All of it holds with a parameter, so for a cell a between maps T → E.
 - *What I tried.* Moving y to an identity with a connection, and comparing both sides as maps out of the object of all [y; m]. Each gives a directed cell between the two sides of (P), and one in the other direction from the other gap, one dimension higher than before. None gives a cell of type ≡.
 - *What this suggests.* Every direct argument in K₀ gives cells in both directions at every level, and (eqv) needs cells of type ≡ to start from. That is how a separating model would behave, but it is no proof of independence. I have no model.
 
+## 4b. From arrows to all pasting diagrams in one hom
+
+*Added 2026-12-29, unread, conditional on (H).* This says what associativity of arrows would be worth. It concerns contexts with one factor: a globular pasting diagram P of points and cells of an object X, or of a residual W\X.
+
+> **(H)** For a pasting diagram C = ΣP₁ ∨ … ∨ ΣP_m the map P_{i+1} × … × P_j → Hom_C(i, j), (x_{i+1}, …, x_j) ↦ x_{i+1} ; (… ; x_j), is invertible for i ≤ j, and Hom_C(i, j) = ∅ for i > j.
+
+On the sheet (H) is `descent-and-what-it-gives.md` §4.5. *Not checked:* that its proof, and what it cites, uses the equation half of (coh) only through associativity of arrows.
+
+> **Theorem D.** In K₀ with associativity of arrows and (H), any two parallel cells of ⟦P⟧ that are composites of the generators and have the same value are ≡.
+
+*Proof.* Call the value of a composite its cell in the free strict ω-category on P. Induct on the dimension of P.
+1. *Cells of ⟦P⟧.* By (H) and induction the cells of ⟦P⟧ between vertices form sets, and these are the sets of cells of the free strict ω-category, since that has the same homs. Under this identification, composition of two arrows of ⟦P⟧ is concatenation of tuples, by associativity. For cells of higher dimension composed along a point it is concatenation too, since composition of arrows, taken with a parameter ⟦Dᵏ⟧, is a map. Composition along a cell of dimension ≥ 1 takes place in a hom, that is, in a product of ⟦P_i⟧, so it is strict by induction.
+2. *Composites over Q.* Let c : s → t be an operation-case coherence over Q, of dimension n. The top cells of ⟦Q⟧ are determined by their two ends: by (H) this goes down to arrows of a string of points, of which there is at most one for given ends. So c is the total cell of Q as soon as s and t have their strict values, which holds by induction on the dimension of the cell. In particular c is ≡ to any composite of binary composites with the same ends.
+3. *Any composite.* By 2 every composite is an iterated binary one, and by 1 those have their strict values. So two composites with the same value are the same element of a set, and are ≡. ∎
+
+A coherence t ≡ u over P in X is the image of the one in ⟦P⟧ under the map ⟦P⟧ → X that names the diagram. So under (H) **associativity of arrows gives the whole equation half of (coh) for diagrams in one hom,** interchange inside a hom included.
+
+*What is not covered:* contexts with two or more factors that have cells, whose free object is a tensor ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧. That needs the homs of such a tensor. By (tensor) it is free on a finite list of cells, but that list is not a pasting diagram.
+
 ## 5. What this says about the sheet
 
-Nothing changes on it. If either input gets a proof that avoids associativity, the first assumption loses the associativity of arrows. The interchange laws and contexts with several factors that all have cells remain to be done after that.
+Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows, and with (H) every equation for a diagram in one hom (§4b). Contexts with several factors that all have cells remain after that.
 
 ## 6. Items
 
 | Item | Owner |
 |---|---|
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
-| Contexts with cells of dimension ≥ 2, and with several factors | the same thread |
+| (H) of §4b from K₀ with associativity; contexts with several factors | the same thread |
+| A reading of §4b | requested from "Check kernel derivations and decidability" |
 | A last look at the prompt | "Check kernel derivations and decidability" |

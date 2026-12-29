@@ -95,6 +95,11 @@ impl Checker {
         self.st.vars_in(u, &mut vs);
         self.st.vars_in_ty(bty, &mut vs);
         let bad = vs.iter().any(|v| *v == vids[j] || vids.iter().position(|w| w == v).map_or(false, |p| dep[p]));
+        if bad && std::env::var("KSTEP_DBG").map(|x| x == format!("{},{}", j, i)).unwrap_or(false) {
+            let bv: Vec<usize> = vs.iter().filter_map(|v| vids.iter().position(|w| w == v)).filter(|p| *p == j || dep[*p]).collect();
+            let dv: Vec<usize> = (0..n).filter(|k| dep[*k]).collect();
+            eprintln!("STEPDBG {} removes {}: bad vars {:?}; dep {:?}", j, i, bv, dv);
+        }
         if bad { None } else { Some(u) }
     }
 
@@ -138,7 +143,7 @@ impl Checker {
             Ok(d) => Ok(d),
             // the greedy order can strand an entry (x ≡ y, x ≡ y, and a ≡
             // between them); the other order then contracts the top first
-            Err(e) => self.plan_contraction_dir(h, 1).or_else(|e1| { if std::env::var("KPLAN_DBG").is_ok() { eprintln!("plan mode 1 failed: {}", e1); } self.plan_contraction_dir(h, 2) }).map_err(|e2| { if std::env::var("KPLAN_DBG").is_ok() { eprintln!("plan mode 2 failed: {}", e2); } e }),
+            Err(e) => self.plan_contraction_dir(h, 1).or_else(|e1| { if std::env::var("KPLAN_DBG").is_ok() { eprintln!("plan mode 1 failed: {}", e1); } self.plan_contraction_dir(h, 2) }).or_else(|e2| { if std::env::var("KPLAN_DBG").is_ok() { eprintln!("plan mode 2 failed: {}", e2); } self.plan_contraction_dir(h, 3) }).map_err(|e2| { if std::env::var("KPLAN_DBG").is_ok() { eprintln!("plan mode 3 failed: {}", e2); } e }),
         }
     }
 
@@ -158,7 +163,36 @@ impl Checker {
             let top = (0..n).filter(|&j| alive[j] && matches!(self.st.tyd(es[j].ty), Ty::Eqv(..))).map(|j| self.st.ty_dim(es[j].ty)).max();
             let Some(top) = top else { break };
             let js: Vec<usize> = if mode == 1 { (0..n).rev().collect() } else { (0..n).collect() };
-            for j in js {
+            // mode 3: a step that removes an ≡-entry first (an Ak-shaped cell
+            // contracts the ≡ it solves for), else greedy
+            if mode == 3 && std::env::var("KM3_DBG").is_ok() && steps.len() == 2 {
+                for j in 0..n {
+                    if !alive[j] { continue; }
+                    let tyj = self.st.inst_ty(es[j].ty, &gens);
+                    let mut memo = HashMap::new();
+                    let tyj = self.st.subst_ty(tyj, &sub, &mut memo);
+                    if let Ty::Eqv(b, x, y) = self.st.tyd(tyj).clone() {
+                        if matches!(self.st.tyd(b), Ty::Eqv(..)) {
+                            let pos = |t: TmId, ck: &Checker| match ck.st.tmd(t) { Tm::Var(v) => vids.iter().position(|w| w == v).map(|p| p as i64).unwrap_or(-2), _ => -1 };
+                            eprintln!("M3 {}: ends {} {}  ({})", j, pos(x, self), pos(y, self), self.pp_ty(tyj).chars().take(150).collect::<String>());
+                        }
+                    }
+                }
+            }
+            if mode == 3 {
+                'outer: for j in 0..n {
+                    if !alive[j] || !matches!(self.st.tyd(es[j].ty), Ty::Eqv(..)) { continue; }
+                    for i in (0..n).rev() {
+                        if i == j || !alive[i] || !matches!(self.st.tyd(es[i].ty), Ty::Eqv(..)) { continue; }
+                        if let Some(u) = self.step_ok(&es, &gens, &vids, &alive, &sub, j, i) {
+                            let (mut a2, mut s2) = (alive.clone(), sub.clone());
+                            match self.apply_step(&vids, &mut a2, &mut s2, j, i, u) { Ok(()) => { step = Some((j, i, a2, s2)); break 'outer; }
+                                Err(e) => if std::env::var("KM3_DBG").is_ok() { eprintln!("M3 step {} removes {} ill typed: {}", j, i, e.chars().take(700).collect::<String>()); } }
+                        }
+                    }
+                }
+            }
+            if step.is_none() { for j in js {
                 if !alive[j] || !matches!(self.st.tyd(es[j].ty), Ty::Eqv(..)) || (mode == 2 && self.st.ty_dim(es[j].ty) != top) {
                     continue;
                 }
@@ -178,11 +212,11 @@ impl Checker {
                     step = Some((j, i, a2, s2));
                     break;
                 }
-            }
+            } }
             let Some((j, i, a2, s2)) = step else { break };
             alive = a2;
             sub = s2;
-            if std::env::var("KPLAN_TRACE").is_ok() { eprintln!("plan1 step: {} removes {}", j, i); }
+            if std::env::var("KPLAN_TRACE").is_ok() { eprintln!("plan1 step m{}: {} removes {}  [{}]  ({})", mode, j, i, self.pp_ty(es[j].ty).chars().take(160).collect::<String>(), self.pp_ty(es[i].ty).chars().take(80).collect::<String>()); }
             steps.push((j as u32, i as u32));
         }
         if (0..n).any(|j| alive[j] && matches!(self.st.tyd(es[j].ty), Ty::Eqv(..))) {
@@ -263,6 +297,7 @@ impl Checker {
         // in a pattern every ≡-entry is contracted
         for j in 0..n {
             if alive[j] && matches!(self.st.tyd(es[j].ty), Ty::Eqv(..)) {
+                if std::env::var("KUNC_DBG").is_ok() { eprintln!("UNCBEGIN"); for jj in 0..n { if true { let t = es[jj].ty; eprintln!("UNC {}{} {}: {}", jj, if alive[jj] {"*"} else {""}, self.st.vars[vids[jj] as usize].name, self.pp_ty(t).chars().take(700).collect::<String>()); } } }
                 return Err(format!("entry {} of type ≡ is not contracted (its end is not a free variable, or it is not displayed)", j));
             }
         }

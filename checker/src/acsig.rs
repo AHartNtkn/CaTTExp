@@ -53,7 +53,7 @@ impl Checker {
         self.acs_mvcong(k, ka, kb)
     }
 
-    fn acs_sg(&mut self, k: SgK, a: Vec<TmId>) -> R<TmId> {
+    pub(crate) fn acs_sg(&mut self, k: SgK, a: Vec<TmId>) -> R<TmId> {
         let bi = self.interval()?;
         let t = self.st.tm(Tm::Sg(k, bi, a));
         self.infer(t)?;

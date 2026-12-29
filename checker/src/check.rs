@@ -2,6 +2,7 @@
 //! the side condition of `coh`, the mark judgment with (DES), and the BREP
 //! formers in the slice described in `checker/README.md`.
 
+pub static PP_FULL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 use crate::gray::Gray;
 use crate::pasting;
 use crate::syntax::*;
@@ -577,7 +578,7 @@ impl Checker {
     pub fn pp(&self, t: TmId) -> String {
         let mut s = String::new();
         self.pp_into(t, &mut s, 0);
-        if s.chars().count() > 400 && std::env::var("KCYL_DEBUG").is_err() {
+        if s.chars().count() > 400 && std::env::var("KCYL_DEBUG").is_err() && !PP_FULL.load(std::sync::atomic::Ordering::Relaxed) {
             let cut: String = s.chars().take(400).collect();
             format!("{}…", cut)
         } else {
@@ -586,7 +587,7 @@ impl Checker {
     }
     pub fn pp_into_pub(&self, t: TmId, out: &mut String) { self.pp_into(t, out, 0) }
     fn pp_into(&self, t: TmId, out: &mut String, depth: u32) {
-        if out.len() > 2000 {
+        if out.len() > 2000 && !PP_FULL.load(std::sync::atomic::Ordering::Relaxed) {
             return;
         }
         let join = |c: &Checker, v: &[TmId], out: &mut String| {

@@ -192,3 +192,36 @@ The remaining audit (Lemmas 1 to 3 of `descent-comparison-form.md`, Proposition 
 - **K-2.** "The arrows from (a, 0) to (x, 1) are the pairs" names only the points. The argument needs the hom *object*: it is the object of such pairs, a limit built from A and A^I, and that is why its cells form sets. The paragraph also stops one step early. Add: "[P] is a retract of a cube by strict functors (T. Campion, arXiv:2209.09376, Theorems 2.1 and 2.2 and Corollary 2.4). So [P₁] ⊗ … ⊗ [P_k] is a retract of a cube, its cells form a strict ω-category, and the strict functor to it from the Gray tensor product of the free ones, which sends generators to generators, gives every equation of question 1."
 
 With K-1 and K-2 the prompt is ready to send.
+
+## Update 9: the rest of the audit of (H), and §4d
+
+*2026-12-29.*
+
+### 16. The rest of the audit
+
+I read the texts named at the end of §4b, and each text that they cite, one level down. The question was whether any of them uses an equation of (coh) other than: units, preservation of composites by maps, interchange of whiskerings along a point, associativity with parameters, and (P⁺).
+
+| Text | Equations used |
+|---|---|
+| `descent-comparison-form.md` Lemma 1 | (universal) twice, and Lemma E of `descent-finite-colimits.md` |
+| ↳ Lemma E | uniqueness of a fibration structure, which is a property by Inv(P), and "both are the mate of η′h ≡ Th · η". Mates use the triangle identities, which are data, and pasting of 2-cells between maps: associativity and interchange of whiskerings in function objects, with parameters |
+| Lemma 2 | (effective), (universal), monic fibrations, and Lemma 4 of `descent-is-effectivity.md` §4 |
+| ↳ Lemma 4 and Lemma 5 of §4, "§3.3 step 1, replaced" | an arrow of J = E ×_S [I, S] written as a composite of three arrows. That is (P⁺) for this limit. Also (tr-comp), which is associativity with parameters |
+| Lemma 3, and ↳ Proposition B of `lost-results-still-wanted.md` with its Lemma 1 | (U1)⁻, that is (universal). The "unit and associativity cells" there are *data* of the old form of Fib, glued piece by piece, not equations |
+| `descent-is-effectivity.md` Proposition 9 | (C2)⁺, Lemma 4 above, `universal-from-descent.md` |
+| `descent-and-what-it-gives.md` Theorem 2, ↳ Lemma 1 | descent, initiality, and the free fibration of `descent-from-algebras.md` §§2.1, 2.5 |
+| ↳ `descent-from-algebras.md` §§2.1, 2.5 | composition in the lax cotensor [⟦D¹⟧, X] with its unit and associativity cells, the element i "from the right unit and associativity cells", and twice "up to (coh)" (naturality of η, and the comparison of h in DJ-sec) |
+| `full-by-image.md` §4, ↳ `invertible-cells-by-coherence.md` §2.1 | that inverse data is a property: contraction and units |
+
+**Result.** I found no further kind of equation, and no pentagon. The one place to watch is `descent-from-algebras.md` §§2.1 and 2.5, which writes "up to (coh)" without saying which equation. As I read it, these are associativity of arrows in [⟦D¹⟧, X] with parameters, and (P⁺) for the cotensor (composites of squares are pasted, the form in the table), and the naturality of η, which is preservation of composites. The text does not spell this out. So I would not drop the caveat in (f) entirely. Reword it to: "checked by two readers, with one level of citations; the uses written 'up to (coh)' in the free-fibration proof are read as associativity and the pasting law". Better still, the owner of `descent-from-algebras.md` §2.5 could name the two equations there, and then the caveat can go.
+
+### 17. §4d, Theorem F
+
+**Verdict: Theorem F holds. So, up to the audit, (P) gives (P⁺), and the equation half of (coh) is equivalent to (P) over K₀.**
+
+- *ω without (P).* Any arrow of x↓X from (x, 1) to (x″, y ; w) over y ; w is [y ; w; θ] for some 2-cell θ, so ω exists without (P). It is natural in maps because maps commute with commas and send ŷ = [y; 1] to [φy; 1]. It is normalised by units.
+- *Step 1.* ω is preserved by p : E → I, and ω(i, 1₁) ≡ 1.
+- *Step 2: holds.* The object of arrows out of i₁z is v↓E. Its vertical arrows [1; μ] are the 2-cells between arrows out of v with a common end. Inv(P) is an equivalence of objects, so it is bijective on them. Composition with λ sends [1; μ] to [1; λ ◃ μ], by the restriction to fibres as in §6. The pair (ω_E, the factorisation of p(ω_E) ≡ 1 = i ◃ 1) is in the target, so it has a preimage ω″ over the identity. A 2-cell of E that lies over the constant 2-cell at 1 is a 2-cell of the pullback ι₁\*E = Z, so ω″ ≡ i₁(ω₀), moved along that cell.
+- *Step 3: holds.* With ζ ≡ 1, i₁ ; φ₁ ≡ 1 and φ₁(λ) ≡ 1_z after the move of §8. φ₁ sends ω(λ, i₁m) to ω(1_z, m) ≡ 1, by naturality, with ≡ in the arguments contracted, and it sends λ ◃ i₁ω₀ to 1_z ◃ ω₀ ≡ ω₀. The last step is the unit law of whiskering, or equivalently (1_z ; –) ≡ 1 as a map, with parameters. So ω₀ ≡ 1 and ω_E ≡ 1.
+- *Step 4: holds.* q and m are generic, so ω ≡ 1 holds as a statement over them.
+- *The last paragraph: holds.* Without ζ ≡ 1, φ₁(λ) and φ_q(λ) are still q after the moves of §8 step 5, which used (nat) at the point z only. κ′ lies over the identity, since p sends the composite to î ; [1; 1] ≡ î. Step 2 gives κ′ ≡ λ ◃ i₁κ₁. φ₁ gives ξκ₁ ≡ ξκ₀, using (P) at y = 1, which is free. Then φ_q gives (P) for y = q, m = 1 and κ = q ◃ ξ(κ₀). I agree that Theorem C needs (P) also at κ : s ; a → 1_v, which has no evident form q ◃ ξ(–).

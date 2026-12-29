@@ -609,7 +609,7 @@ impl Checker {
             ();
             ();
             let gl = self.abc_goals(b, w, c, c2, m, g, xp).map_err(|x| format!("[goals] {}", x))?;
-            self.slots.insert("VS", gl.vs); self.slots.insert("XIQ", gl.xiq);
+            self.slots.insert("VS", gl.vs); self.slots.insert("XIQ", gl.xiq); self.slots.insert("VT", gl.vt);
             let ty = self.ac_bca_type(b, w, c, c2, m, g)?;
             ();
             let os_t = self.eqv_of(gl.vs, gl.xiq)?;
@@ -2881,6 +2881,12 @@ impl Checker {
                                                                                         let mut fs = vec![]; self.abc_etr_factors(cur, &mut fs);
                                                                                         let mut xs = vec![]; self.abc_etr_factors(xip, &mut xs);
                                                                                         if let Err(e) = self.abc_ot_core(&fs, &xs) { eprintln!("OT: core failed: {}", e.chars().take(1500).collect::<String>()); }
+                                                                                        if let Some(&otf) = self.slots.get("OTFIN") {
+                                                                                            match self.abc_assemble(&gl, o, otf, ty.path_a) {
+                                                                                                Ok(asm2) => { let t2 = self.infer(asm2)?; eprintln!("ASSEMBLY ok with OS and OT built: {} (type is the goal: {})", self.pp_ty(t2).len(), t2 == t); self.slots.insert("BCA_ARROW", asm2); }
+                                                                                                Err(e) => eprintln!("ASSEMBLY with OT failed: {}", e.chars().take(800).collect::<String>()),
+                                                                                            }
+                                                                                        }
                                                                                     }
                                                                                 }
                                                                             } Err(e) => eprintln!("OS: glue failed: {}", e.chars().take(3000).collect::<String>()) }
@@ -8758,6 +8764,7 @@ impl Checker {
         for (i, f) in fs.iter().enumerate() { eprintln!("OT: E_t f{} = {}", i + 1, self.abc_dtree(*f, 2).chars().take(300).collect::<String>()); }
         for (i, f) in xs.iter().enumerate() { eprintln!("OT: Ξ_P x{} = {}", i + 1, self.abc_dtree(*f, 2).chars().take(300).collect::<String>()); }
         self.slots.insert("OTCUR", cur);
+        self.slots.insert("OTCH", ch);
         if std::env::var("KOT_CORE").is_ok() {
             let r_ = self.abc_ot_core(&fs, &xs);
             if let Err(e) = r_ { eprintln!("OT: core failed: {}", e.chars().take(1500).collect::<String>()); }
@@ -9401,7 +9408,50 @@ impl Checker {
         eprintln!("OT leg: Z7.1 rewritten in E_t");
         self.slots.insert("OTRW", rw);
         if std::env::var("KOTF2").is_ok() {
-            match self.abc_ot_final(rw, &ex) { Ok(os) => { let (_, a, b) = self.eq_ends(os)?; eprintln!("OT final: OS_t′ ok: {}", b == self.slots["XIP"]); let _ = a; self.slots.insert("OSTX", os); } Err(e) => eprintln!("OT final failed: {}", e.chars().take(1500).collect::<String>()) }
+            match self.abc_ot_final(rw, &ex) { Ok(os) => {
+                if let (Some(&vt), Some(&vst), Some(&och)) = (self.slots.get("VT"), self.slots.get("VST"), self.slots.get("OTCH")) {
+                    let mut vf = vec![]; let _ = self.abc_etree_stop(vt, &[], &mut vf);
+                    let mut sf = vec![]; let _ = self.abc_etree_stop(vst, &[], &mut sf);
+                    eprintln!("OT: VT has {} factors, VS_t {}", vf.len(), sf.len());
+                    for (i, f) in vf.iter().enumerate() { let mut hit = String::new(); for (k, g) in sf.iter().enumerate() { if f == g { hit = format!("= VS_t[{}]", k); } else if self.mf_esym(*g)? == *f { hit = format!("= VS_t[{}]⁻¹", k); } else if self.mf_esym(*f)? == *g { hit = format!("⁻¹ = VS_t[{}]", k); } } eprintln!("OT: VT[{}] {} {}", i, hit, self.abc_dtree(*f, 1).chars().take(80).collect::<String>()); }
+                    let _ = och;
+                    let r_ = (|| -> R<TmId> {
+                        // OT : VT ≡ refl. VT = VS_t's factors inverted, then Ξ_P; its fourth factor evcl(K′, b) is
+                        // (evcl(K′⁻¹, b))⁻¹ = VS_t[1]⁻¹; Ξ_P back to VS_t by OS_t; then cancellation
+                        let mut chs = vec![];
+                        let mut cur = vt;
+                        let ka = match self.st.tmd(vf[3]) { Tm::Coh(_, a) => a.clone(), _ => return Err("VT[3]".into()) };
+                        let (k_, b_) = (ka[ka.len() - 3], ka[ka.len() - 1]);
+                        let inv = self.abc_evcl_inv(k_, b_)?;
+                        let (_, _, ir) = self.eq_ends(inv)?;
+                        let s1i = self.mf_esym(sf[1])?;
+                        eprintln!("OT: VT[3] is VS_t[1]⁻¹ after the inverse move: {}", ir == s1i);
+                        let st = self.rt_rewrite(cur, inv)?; cur = self.eq_rhs_of(st)?; chs.push(st);
+                        let ost = self.mf_etr(och, os)?;
+                        let osi = self.mf_esym(ost)?;
+                        let st = self.rt_rewrite(cur, osi)?; cur = self.eq_rhs_of(st)?; chs.push(st);
+                        let c = self.abc_cancel_refl(cur, &sf)?;
+                        chs.push(c);
+                        let ot = self.mf_chain(chs)?;
+                        self.infer(ot)?;
+                        self.slots.insert("OSTFULL", ost);
+                        Ok(ot)
+                    })();
+                    match r_ { Ok(ot) => { let (_, a, b) = self.eq_ends(ot)?; eprintln!("OT: built, VT ≡ refl: {} {}", a == vt, self.abc_hname(b).unwrap_or_default()); self.slots.insert("OTFIN", ot); } Err(e) => eprintln!("OT: failed: {}", e.chars().take(800).collect::<String>()) }
+                    if vf.len() == 10 && sf.len() == 5 && std::env::var("KOT_VTDBG").is_ok() {
+                        let s1i = self.mf_esym(sf[1])?;
+                        let t1 = self.infer(s1i)?; let t2 = self.infer(vf[3])?;
+                        eprintln!("OT: VT[3] parallel to VS_t[1]⁻¹: {}", t1 == t2);
+                        let ka = match self.st.tmd(sf[1]) { Tm::Coh(_, a) => a.clone(), _ => vec![] };
+                        let kb = match self.st.tmd(vf[3]) { Tm::Coh(_, a) => a.clone(), _ => vec![] };
+                        eprintln!("OT: heads {} {}; args {} {}", self.abc_hname(sf[1]).unwrap_or_default(), self.abc_hname(vf[3]).unwrap_or_default(), ka.len(), kb.len());
+                        if ka.len() == 9 && kb.len() == 9 {
+                            for (nm, k) in [("K", ka[6]), ("K'", kb[6])] { let mut fl = vec![]; let t = self.abc_etree_stop(k, &[], &mut fl); eprintln!("OT: {} tree {}", nm, t.key()); for (i, f) in fl.iter().enumerate() { eprintln!("OT:   {}[{}] = {} {}", nm, i, f, self.abc_dtree(*f, 1).chars().take(120).collect::<String>()); } }
+                        }
+                        for (i, (x, y)) in ka.iter().zip(kb.iter()).enumerate() { if x != y { let xi = self.mf_esym(*x).ok(); eprintln!("OT: arg {} differs; VT's is esym of VS's: {}; {} | {}", i, xi == Some(*y), self.abc_dtree(*x, 1).chars().take(100).collect::<String>(), self.abc_dtree(*y, 1).chars().take(100).collect::<String>()); } }
+                        eprintln!("OT: VT[3] = {}", self.abc_dtree(vf[3], 3).chars().take(500).collect::<String>());
+                    }
+                } let (_, a, b) = self.eq_ends(os)?; eprintln!("OT final: OS_t′ ok: {}", b == self.slots["XIP"]); let _ = a; self.slots.insert("OSTX", os); } Err(e) => eprintln!("OT final failed: {}", e.chars().take(1500).collect::<String>()) }
         }
         if std::env::var("KOTF").is_ok() {
             // E_t (rewritten) ≡ Ξ_P: one GEN over both equations' atoms
@@ -10920,6 +10970,70 @@ impl Checker {
         let (_, _, m2) = self.cell_of(d0)?;
         let (_, _, e) = self.eq_ends(r)?;
         self.coh_at(hd, vec![p, q, m0, m1, w, m2, d0, d1, a, d2, b, d3, c, e, r])
+    }
+
+    /// evcl(k, b) ≡ (evcl(k⁻¹, b))⁻¹, a generic coherence
+    pub(crate) fn abc_evcl_inv(&mut self, k: TmId, b: TmId) -> R<TmId> {
+        let hd = self.mf_head("abc_evcl_inv", &mut |ck, gn| {
+            let st = ck.st.star;
+            let p = gn.v(ck, "P", st); let q = gn.v(ck, "Q", st);
+            let mt = ck.st.arr(st, p, q);
+            let n0 = gn.v(ck, "n0", mt); let n1 = gn.v(ck, "n1", mt);
+            let at = ck.st.arr(mt, n0, n1);
+            let a = gn.v(ck, "a", at); let a2 = gn.v(ck, "a2", at);
+            let kt = ck.eqv_of(a, a2)?; let k = gn.v(ck, "k", kt);
+            let n2 = gn.v(ck, "n2", mt);
+            let bt = ck.st.arr(mt, n1, n2); let b = gn.v(ck, "b", bt);
+            let l = ck.evcl_at(k, b)?;
+            let ki = ck.mf_esym(k)?; let x = ck.evcl_at(ki, b)?; let r = ck.mf_esym(x)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (_, a, a2) = self.eq_ends(k)?;
+        let (at, n0, n1) = self.cell_of(a)?;
+        let (_, p, q) = self.arr_parts(at, "evcl inv")?;
+        let (_, _, n2) = self.cell_of(b)?;
+        self.coh_at(hd, vec![p, q, n0, n1, a, a2, k, n2, b])
+    }
+
+    /// a chain whose leaves are eᵢ and eⱼ⁻¹ (the eᵢ a chain D₀ ≡ … ≡ Dₙ) against refl, when it is a loop
+    /// that cancels by groupoid laws: a generic coherence over the eᵢ
+    pub(crate) fn abc_cancel_refl(&mut self, t: TmId, es: &[TmId]) -> R<TmId> {
+        let mut ls = vec![]; let tr = self.abc_etree_stop(t, &[], &mut ls);
+        let mut map: Vec<(usize, bool)> = vec![];
+        for l in &ls {
+            let mut hit = None;
+            for (k, e) in es.iter().enumerate() { if l == e { hit = Some((k, false)); break; } let ei = self.mf_esym(*e)?; if *l == ei { hit = Some((k, true)); break; } }
+            map.push(hit.ok_or("cancel: a leaf is neither eᵢ nor eᵢ⁻¹")?);
+        }
+        let n = es.len();
+        let d = self.abc_junctions(es)?;
+        let (mt, n0, n1) = self.cell_of(d[0])?;
+        let (_, p, q) = self.arr_parts(mt, "cancel")?;
+        let (_, t0, _) = self.eq_ends(t)?;
+        let di = d.iter().position(|x| *x == t0).ok_or("cancel: the loop's base is no junction")?;
+        let key = format!("abc_cancel_refl_{}_{}_{}", tr.key(), map.iter().map(|(k, i)| format!("{}{}", k, if *i { "i" } else { "" })).collect::<Vec<_>>().join(","), di);
+        let (tr2, map2) = (tr.clone(), map.clone());
+        let hd = self.mf_head(&key, &mut |ck, gn| {
+            let st = ck.st.star;
+            let p = gn.v(ck, "P", st); let q = gn.v(ck, "Q", st);
+            let mt = ck.st.arr(st, p, q);
+            let n0 = gn.v(ck, "n0", mt); let n1 = gn.v(ck, "n1", mt);
+            let dt = ck.st.arr(mt, n0, n1);
+            let mut dv = vec![gn.v(ck, "D0", dt)];
+            let mut ev = vec![];
+            for i in 1..=n { let x = gn.v(ck, &format!("D{}", i), dt); let ty = ck.eqv_of(dv[i - 1], x)?; ev.push(gn.v(ck, &format!("e{}", i), ty)); dv.push(x); }
+            let mut lt = vec![];
+            for (k, inv) in &map2 { lt.push(if *inv { ck.mf_esym(ev[*k])? } else { ev[*k] }); }
+            let l = ck.abc_etree_build(&tr2, &lt)?;
+            let r = ck.refl_any(dv[di])?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = vec![p, q, n0, n1, d[0]];
+        for i in 1..=n { args.push(d[i]); args.push(es[i - 1]); }
+        let g = self.coh_at(hd, args)?;
+        let (_, l, _) = self.eq_ends(g)?;
+        if l != t { return Err("cancel: generic lhs differs".into()); }
+        Ok(g)
     }
 
     /// OS_t's last step: E_t (rewritten) ≡ Ξ_P. f5's evcr(w, Y5) split around P2,

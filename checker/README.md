@@ -39,8 +39,9 @@ entries in the contexts of coherences. This is a change that `replay.ml` makes t
 the equality of the extracted table, and Rocq has no proof about it.
 
 Run `./check-slice-replay.sh` for the two Core slice regressions at side fuel
-400. It requires both checkers to accept `97-over-core.ktt:17` and refuse
-`99-two-bases.ktt:28`. An absent export, timeout or exhausted budget fails the
+400. It requires both checkers to accept `97-over-core.ktt:17` and
+`99-two-bases.ktt:28` (a map over Γ into Core(Z) in place of the projection,
+S177). An absent export, timeout or exhausted budget fails the
 check. The higher cell at line 17 exercises the replay adapter's coherence
 ordering. The pure Rocq checker uses syntactic equality against the comparison
 it generates in canonical order.

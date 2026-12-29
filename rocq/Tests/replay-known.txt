@@ -1,2 +1,3 @@
 # Items of checker/vignettes where kcheck and the table of rocq/Kernel/ are known to differ: the name of the item, then the reason.
 # checker/cross-check.sh fails if a listed item agrees, so the line can be removed. See S170 in notes/open-issues.md.
+99-two-bases.ktt:28 S177: a map over Γ into Core(Z) in place of the projection; kcheck accepts it, the Rocq table's clause is with the Rocq port

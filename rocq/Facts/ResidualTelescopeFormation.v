@@ -10,13 +10,7 @@ Local Lemma residual_point_part lf A C Ws t f :
   res_part lf A C Ws t 1 f.
 Proof.
   rewrite residual_part_substitution.
-  assert (cancel : forall x, sub (at_ [f]) (wk 1 x) = x).
-  { exact (SourceSubstitution.subst_args_cancel_wk [f]). }
-  assert (cancel_inputs : sub_args (at_ [f]) (wks 1 Ws) = Ws).
-  { unfold sub_args, wks. rewrite map_map. transitivity (map (fun x => x) Ws).
-    - now apply map_ext.
-    - apply map_id. }
-  now rewrite !cancel, cancel_inputs.
+  now rewrite !(SourceSubstitution.subst_args_cancel_wk [f]), (point_substitution_cancel_wks [f]).
 Qed.
 
 Theorem residual_contraction_point_typing Σ Γ lf A C Ws t T δ :

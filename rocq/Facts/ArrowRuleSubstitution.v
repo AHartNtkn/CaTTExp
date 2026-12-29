@@ -1,7 +1,7 @@
 (* Substitution through the construction of the arrow term and its contraction data. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import ArrowMoveScope CompositeScope CompositionSubstitution
+From CaTTExp.Facts Require Import ArrowFuel ArrowMoveScope CompositeScope CompositionSubstitution
   ConeSubstitution NamedTermSubstitution SourceSubstitution StructureSourceSubstitution
   WhiskScope WhiskSubstitution.
 Import ListNotations.
@@ -23,18 +23,6 @@ Proof.
   rewrite whisk_no_post_substitution by exact based.
   rewrite !sub_plugs_app, !sub_plugs_repeat_none, WhiskSubstitution.input_length_substitution.
   now destruct b.
-Qed.
-
-Local Lemma at_end_hom_independent I b H t :
-  hom_of (at_end I b (Cel H t)) = end_hom I b H.
-Proof.
-  unfold end_hom, at_end, whisk. cbn [hom_of].
-  change (hom_of (whisk_ (S (S (dim H)))
-    (WhiskScope.one_plug (I_at I) (length (inputs H) - S (I_at I)) [] (if b then I_1 I else I_0 I))
-      None (Cel H t)) = hom_of (whisk_ (S (S (dim H)))
-    (WhiskScope.one_plug (I_at I) (length (inputs H) - S (I_at I)) [] (if b then I_1 I else I_0 I))
-      None (Cel H (var 0)))).
-  now rewrite !WhiskScope.whisk_one_step.
 Qed.
 
 Lemma end_hom_substitution f I b H :

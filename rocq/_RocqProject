@@ -62,6 +62,7 @@ Facts/PlaceDecoders.v
 Facts/PlacesSound.v
 Facts/Presupposition.v
 Facts/TermFormation.v
+Facts/ArrowIntervalFormation.v
 Facts/SignaturePrefixes.v
 Facts/RunSound.v
 Facts/SideChecks.v
@@ -99,10 +100,11 @@ Facts/ArrowMoveScope.v
 Facts/CompositionSubstitution.v
 Facts/InverseResidualSubstitution.v
 Facts/WhiskSubstitution.v
-Facts/ArrowRuleSubstitution.v
 Facts/ArrowResultScope.v
 Facts/ResidualResultScope.v
 Facts/MorphismWhiskScope.v
+Facts/ArrowFuel.v
+Facts/ArrowRuleSubstitution.v
 Facts/MorphismSourceScope.v
 Facts/StructureSourceScope.v
 Facts/MorphismAtomScope.v
@@ -126,6 +128,7 @@ Facts/ReflexivityEquality.v
 Facts/ContractionReflexivity.v
 Facts/EqualityTelescopeFormation.v
 Facts/ResidualTelescopeFormation.v
+Facts/ArrowTelescopeFormation.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

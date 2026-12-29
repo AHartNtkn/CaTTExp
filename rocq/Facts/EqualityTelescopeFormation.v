@@ -4,6 +4,14 @@ From CaTTExp.Facts Require Import ContractionReflexivity ContractionReflexivityT
   Presupposition RenamingInduction RenamingSound SourceSubstitution SubstitutionJudgment
   TermFormation TypedRenaming.
 
+Lemma point_substitution_cancel_wks s Us :
+  sub_args (at_ s) (wks (length s) Us) = Us.
+Proof.
+  unfold sub_args, wks. rewrite map_map.
+  transitivity (map (fun u => u) Us); [|apply map_id].
+  apply map_ext, SourceSubstitution.subst_args_cancel_wk.
+Qed.
+
 Local Lemma point_lookup u i : at_ [u] (S i) = var i.
 Proof.
   unfold at_. rewrite nth_overflow by (cbn [length]; lia).

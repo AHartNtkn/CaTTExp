@@ -108,3 +108,7 @@ If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.
 *Result.* Under 1–10 alone, any two total composites of one diagram agree in every X in which all cells above some dimension are invertible. No associativity, naturality or (P) is used. *Remark:* the proof does not need dim P = r. It works for r-composites x, y over P of dimension at most r, so also for cells whose value is an identity.
 
 *Not covered.* Objects without a bound, among them the free objects, as far as is known. Equations over several tensor factors, among them the ones that compare a pasted square with a globular composite.
+
+## The triangle detection note
+
+*`…-triangle-detection.md` (commit ce11a6670, 04:23 UTC). First pass, not checked; a reading is requested.* It assumes naturality. U is the chain r, y with a 2-cell B from r ; y to a new edge t. Claim: (P) holds iff every endomorphism a of U that fixes the three edges is an equivalence, if it becomes trivial when B is collapsed and if z(a), the measure of a by transport in one family, is i. So in a separating model there is a map of this one shape that is no equivalence and that neither test sees. This fits Lemma K1: transport does not detect the failure. K ≡ ⊤ stays open.

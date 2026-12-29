@@ -309,15 +309,15 @@ So for one diagram, a failure of an equation of (coh) needs an object that is no
 
 *Several factors.* Write K₀⁺ for the sheet with all directed instances of (coh), that is, all types t → u with exactly one cell in 𝔉, and with only the equations t ≡ u left out, except identities and units.
 
-> **Proposition U⁺ (unread).** In K₀⁺, let x, y be parallel composites of dimension r ≥ 1 over shapes P₁, …, P_k that stand together in one gap, with the same value in the Gray tensor of the free strict ω-categories. Then x ≡ y in every object that is `trunc n` for some n.
+> **Proposition U⁺ (read, holds; review, Update 19).** In K₀⁺, let x, y be parallel composites of dimension r ≥ 1 over shapes P₁, …, P_k that stand together in one gap, with the same value in the Gray tensor of the free strict ω-categories. Then x ≡ y in every object that is `trunc n` for some n. Only the values have to agree: x and y need not use the whole of the shapes.
 
 *Proof.* Attach the globe g : a → b, of dimension r + 1, at the first vertex of P₁, and let v₀ be the first vertex of P₂ ⊗ … ⊗ P_k. Then a ⋆ x means (a ⊗ v₀) followed by x. The padding argument goes through word for word, at every depth, if (a ⋆ x) → (b ⋆ y) has a coherence. That is the Lemma. ∎
 
 > **Lemma (one cell).** Let A := D^{r+1} ∨ P₁, glued at the first vertex of P₁, and B := P₂ ⊗ … ⊗ P_k. In 𝔉 of A ⊗ B, g ⊗ v₀ is the only positive (r+1)-chain c with ∂c = b ⊗ v₀ − a ⊗ v₀.
 
-*Proof.* The complexes are those of 𝔉. They are loop-free in Steiner's sense, so a positive cycle of dimension ≥ 1 is 0. In dimension 1 no positive chain f ≠ 0 has ∂f = v₀ − v, since no edge ends at v₀, the first vertex.
-1. Project B to a point. The image of c is a positive chain of A with boundary b − a, so it is g plus a positive cycle, that is, g. So c = g ⊗ v + w for a vertex v, with w ≥ 0, and all terms of w have a factor of positive dimension in B.
-2. ∂w = (b − a) ⊗ (v₀ − v). Let f_a, f_b ≥ 0 be the 1-chains of B that stand beside a and b in w. The generator g is the only cell of A of dimension r + 1 with a or b in its boundary, and w has no term with g. So the parts of ∂w at a and b give (−1)^r ∂f_a = v − v₀ and (−1)^r ∂f_b = v₀ − v.
+*Proof.* The complexes are those of 𝔉. They are strongly loop-free in Steiner's sense, and tensor products of such complexes are again (R. Steiner, *Omega-categories and chain complexes*, 2004). So a positive cycle of dimension ≥ 1 is 0. In dimension 1 no positive chain f ≠ 0 has ∂f = v₀ − v, since no edge ends at v₀, the first vertex.
+1. Project B to a point. The image of c is a positive chain of A with boundary b − a, and b is in the boundary of g only. So g has the coefficient 1 in it, the rest is a positive cycle, and that is 0. The image is g. So c = g ⊗ v + w for a vertex v, with w ≥ 0, and all terms of w have a factor of positive dimension in B.
+2. ∂w = (b − a) ⊗ (v₀ − v). Let f_a, f_b ≥ 0 be the 1-chains of B that stand beside a and b in w. A term a ⊗ vertex of ∂w can come only from a ⊗ edge, since every term of w has a factor of positive dimension in B, and the same for b. So the parts of ∂w at a and b give (−1)^r ∂f_a = v − v₀ and (−1)^r ∂f_b = v₀ − v.
 3. For either sign, one of f_a, f_b has boundary v₀ − v. So v = v₀.
 4. Then ∂w = 0 and w ≥ 0, so w = 0. ∎
 
@@ -349,7 +349,7 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 | A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | done, holds; W-1, Q-1 and Q-2 applied |
 | A reading of the cone test, §§3 to 5, and of the researchers' seven notes after it | done, nothing wrong found; some parts read as a plan only (review, Update 16) |
 | Proposition U and C-1 in §4g | done, D-1 to D-3 applied |
-| Proposition U⁺ and its Lemma in §4g | written; a reading is requested from "Check kernel derivations and decidability" |
+| Proposition U⁺ and its Lemma in §4g | done, U-1 to U-3 applied |
 | A reading of §4f and of the researchers' second answer | done, Z-1, Z-3 and P-1 applied |
 | A reading of §4d, and of the texts in the audit of §4b with one level of what they cite | done, holds |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |

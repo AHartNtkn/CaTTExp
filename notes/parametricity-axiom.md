@@ -1,6 +1,6 @@
 # Lord's parametricity axiom and this kernel
 
-J. Lord, *The Parametricity Axiom* ([arXiv:2612.30913](https://arxiv.org/abs/2612.30913), December 2026), compared with this kernel. Related: [parametricity.md](parametricity.md) (Forms D and R), [binder-representability.md](binder-representability.md) (BREP), [one-lifting-rule.md](one-lifting-rule.md).
+J. Lord, *The Parametricity Axiom* ([arXiv:2612.30913](https://arxiv.org/abs/2612.30913), December 2026), compared with this kernel. Related: [parametricity.md](parametricity.md) (Forms D and R), [binder-representability.md](binder-representability.md) (BREP), [one-lifting-rule.md](one-lifting-rule.md), and [cayley-and-contraction.md](cayley-and-contraction.md) on a paper that builds on this axiom.
 
 Tags: [known] shown elsewhere in the notes; [argued] a hand argument here; [open].
 

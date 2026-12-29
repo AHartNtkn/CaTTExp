@@ -108,6 +108,12 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 - **S165, a gap in our paper proof of Thm 6,** found by the team (`f7-first-part-contraction.md`). I agree with it. The formula of `rules-typed-at-every-signature.md` §4.6 for a morphism at a cell of a cone in ⋆ cannot be used when the signature is cut after the first part of that cell. A repair is proposed there. The Rocq kernel already has the repaired form for the first part.
 - **R-2, R-4, R-5** and **R-6** stay open. The team has read the change of Def 11 for R-6 and lists it as to be done.
 
+### R-8, from the repair of S165 (2026-12-29)
+
+Two changes for the Rocq kernel, from `rules-typed-at-every-signature.md` §4.6. By reading, not run.
+- **The left side of the component at a cell between families.** `carried` writes it as (con) at (mor), at the type of maps W_u(σ) → W_v(τ). (nat) allows this only if W_v is covariant. (mor) takes any signature, and there an end can be U(Ψ) over Core(Z) with Z a carrier, for which W_v is not covariant. Then the component has no type, and Thm 6 would fail at such a signature. The composite m_σ ; W_v(h), with W_v(h) as `source_map` already computes it, has no such condition.
+- **`natural_cells` can go.** It is the clause C := w → w′, which is no longer on the sheet or in Def 11. The types of the components do not use it. `natural_over` stays, since the second part of w ≡ w′ is a cell between maps W → S. R-6 is then about w ≡ w′ only (`natural_values`, `natural_over`).
+
 ### The two repaired defects, on the sheet and in the native checker (2026-12-29)
 
 Neither the sheet nor the native checker (`checker/`) has either defect.

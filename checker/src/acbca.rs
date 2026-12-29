@@ -1095,13 +1095,86 @@ impl Checker {
                                             eprintln!("OTK: R_n;KNB = {}", self.abc_dtree(knid2, 2).chars().take(400).collect::<String>());
                                             self.slots.insert("OTKNP", kfp); self.slots.insert("OTKN2", knid2); self.slots.insert("OTKGX", kmx);
                                             if std::env::var("KOT_KNN").is_ok() {
+                                                let rn_ = { let (_, _, b2r_) = self.eq_ends(bs2)?; let (b2l2_, _) = self.etr_parts(b2r_)?; self.rt_mvk_parts(b2l2_)?.1 };
+                                                let ika_ = self.etr_parts(knid)?.0;
+                                                let lk_ = *fa.last().unwrap();
+                                                for (nm, t) in [("PA", pp), ("CYM", cym), ("LK", lk_), ("KNB", knb), ("R_n", rn_), ("IKA", ika_)] {
+                                                    let mut has = [false; 3];
+                                                    let mut st = vec![t]; let mut sn = std::collections::HashSet::new();
+                                                    while let Some(x) = st.pop() {
+                                                        if !sn.insert(x) { continue; }
+                                                        let p_ = self.pp(x);
+                                                        if p_.starts_with("dlift1(B3, u1y, u2y") { has[0] = true; }
+                                                        if p_.starts_with("dlift0(B3, u2y") { has[1] = true; }
+                                                        if p_.starts_with("arrunit(B3, u1y, u2y") { has[2] = true; }
+                                                        if let Ok(ty) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); st.extend(ws); }
+                                                        match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                    }
+                                                    eprintln!("OTK: {} has dlift1(ℓ) {} dlift0(c2) {} arrunit(ℓ) {}", nm, has[0], has[1], has[2]);
+                                                }
                                                 let base: Vec<(String, TmId)> = vec![("K".into(), kk), ("z0".into(), upz[0]), ("z1".into(), upz[1]), ("zi".into(), upz[2])];
+                                                {
+                                                    // KN′ ≡ IKA ; KNB over the three heads' own arguments (forced)
+                                                    let Tm::Coh(_, ia) = self.st.tmd(ika_).clone() else { return Err("IKA".into()) };
+                                                    let Tm::Coh(_, fa2) = self.st.tmd(knb).clone() else { return Err("KNB".into()) };
+                                                    let Tm::Coh(_, pa_) = self.st.tmd(kfp).clone() else { return Err("KN′".into()) };
+                                                    let mode = std::env::var("KNN_MODE").unwrap_or_default();
+                                                    for variant in 0..4 {
+                                                        let mut ex: Vec<(String, TmId)> = base.clone();
+                                                        let srcs: Vec<(&str, &Vec<TmId>)> = match variant { 0 => vec![("p", &pa_), ("i", &ia), ("f", &fa2)], 1 => vec![("p", &pa_)], 2 => vec![("i", &ia), ("f", &fa2)], _ => vec![("p", &pa_), ("f", &fa2)] };
+                                                        for (pre, xs) in srcs {
+                                                            for (k, &x) in xs.iter().enumerate() {
+                                                                if ex.iter().any(|e| e.1 == x) { continue; }
+                                                                let ty = self.infer(x)?;
+                                                                let isobj = matches!(self.st.tyd(ty), Ty::Star);
+                                                                let isv = matches!(self.st.tmd(x), Tm::Var(_));
+                                                                if isv { continue; }
+                                                                let hn = self.abc_hname(x).unwrap_or_default();
+                                                                let skipn: Vec<String> = std::env::var("KNN_SKIP").unwrap_or_else(|_| "comp,id".into()).split(',').map(|x| x.to_string()).collect();
+                                                                if skipn.contains(&hn) { continue; }
+                                                                let forced = !isobj && (mode.is_empty() || matches!(self.st.tyd(ty), Ty::Eqv(..)));
+                                                                ex.push((format!("{}{}{}", if forced { "!" } else { "" }, pre, k), x));
+                                                            }
+                                                        }
+                                                        let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                        match self.rt_gen_auto(kfp, knid, &exr) { Ok(_) => eprintln!("OTK: KNN args variant {} ok", variant), Err(e) => { let n = e.chars().count(); eprintln!("OTK: KNN args variant {} failed: … {}", variant, { let _ = n; let i = e.find("argument for").or(e.find("entry ")).unwrap_or(0); e[i..].chars().take(500).collect::<String>() }) } }
+                                                    }
+                                                }
+                                                {
+                                                    let ka_ = self.rt_kfp_atoms(pp, cym, lk_)?;
+                                                    let Tm::Coh(_, ia) = self.st.tmd(ika_).clone() else { return Err("IKA".into()) };
+                                                    let Tm::Coh(_, fa2) = self.st.tmd(knb).clone() else { return Err("KNB".into()) };
+                                                    for (vn, other) in [("IKA;KNB", knid), ("R_n;KNB", knid2)] {
+                                                        let mut ex: Vec<(String, TmId)> = base.clone();
+                                                        let onlyf = std::env::var("KNN_ONLYF").is_ok();
+                                                        for (n, t) in ka_.iter() {
+                                                            if ex.iter().any(|e| e.1 == *t) { continue; }
+                                                            if onlyf && !n.starts_with('!') { let ty = self.infer(*t)?; if !matches!(self.st.tyd(ty), Ty::Star) && !matches!(self.st.tmd(*t), Tm::Var(_)) { continue; } }
+                                                            ex.push((n.clone(), *t));
+                                                        }
+                                                        if vn == "IKA;KNB" {
+                                                            for (pre, xs) in [("i", &ia), ("f", &fa2)] {
+                                                                for (k, &x) in xs.iter().enumerate() {
+                                                                    if ex.iter().any(|e| e.1 == x) || matches!(self.st.tmd(x), Tm::Var(_)) { continue; }
+                                                                    let hn = self.abc_hname(x).unwrap_or_default();
+                                                                    if hn == "comp" || hn == "id" { continue; }
+                                                                    { let p_ = self.pp(x); if p_.starts_with("comp(") || p_.starts_with("mcomp(") || p_.starts_with("id(") { continue; } }
+                                                                    let ty = self.infer(x)?;
+                                                                    let f_ = matches!(self.st.tyd(ty), Ty::Eqv(..));
+                                                                    ex.push((format!("{}{}{}", if f_ { "!" } else { "" }, pre, k), x));
+                                                                }
+                                                            }
+                                                        }
+                                                        let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                        match self.rt_gen_auto(kfp, other, &exr) { Ok(_) => eprintln!("OTK: KNN mixed {} ok", vn), Err(e) => { let i = e.find("argument for").or(e.find("entry ")).unwrap_or(0); eprintln!("OTK: KNN mixed {} failed: {}", vn, e[i..].chars().take(600).collect::<String>()) } }
+                                                    }
+                                                }
                                                 for (nm, other) in [("R_n;KNB", knid2), ("IKA;KNB", knid)] {
                                                     for force in [false, true] {
                                                         let mut ex = base.clone();
                                                         if force { ex.push(("!KNB".into(), knb)); }
                                                         let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
-                                                        match self.rt_gen_auto(kfp, other, &exr) { Ok(_) => eprintln!("OTK: KN′ ≡ {} (force {}) ok", nm, force), Err(e) => { let n = e.chars().count(); eprintln!("OTK: KN′ ≡ {} (force {}) failed: … {}", nm, force, e.chars().skip(n.saturating_sub(300)).collect::<String>()) } }
+                                                        match self.rt_gen_auto(kfp, other, &exr) { Ok(_) => eprintln!("OTK: KN′ ≡ {} (force {}) ok", nm, force), Err(e) => { let n = e.chars().count(); eprintln!("OTK: KN′ ≡ {} (force {}) failed: … {}",  nm, force, e.chars().skip(n.saturating_sub(1500)).collect::<String>()) } }
                                                     }
                                                 }
                                             }

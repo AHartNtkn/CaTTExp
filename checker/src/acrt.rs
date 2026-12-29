@@ -2211,6 +2211,32 @@ impl Checker {
 
     /// KF′ : kf_A ≡ ej⁻¹ from PA : kf_A ≡ kf₀ ; w, CYM : kf₀ ≡ ek⁻¹ and
     /// LK : ej ≡ (U ▹ p) ; ek (one keyed GEN; PA contracts kf_A)
+    pub(crate) fn rt_kfp_atoms(&mut self, pa: TmId, cym: TmId, lk: TmId) -> R<Vec<(String, TmId)>> {
+        let (_, kfa, _) = self.eq_ends(pa)?;
+        let (_, kf0, _) = self.eq_ends(cym)?;
+        let (_, ej, lkr) = self.eq_ends(lk)?;
+        let (up, ek) = self.etr_parts(lkr)?;
+        let uu = self.cone_apl_arg(up)?;
+        let Tm::Coh(_, ua) = self.st.tmd(up).clone() else { return Err("KF′: apl".into()) };
+        let p = *ua.last().unwrap();
+        let (lt, ss, k0) = self.eq_ends(uu)?;
+        let (wins, ll) = self.io(lt)?;
+        let pt = self.infer(p)?;
+        let (_, _, pb) = self.arr_parts(pt, "KF′")?;
+        let (_, _, c) = self.eq_ends(ej)?;
+        let rhs = self.esym1(ej)?;
+        let gen = matches!(self.st.tmd(uu), Tm::Var(_));
+        let wn: Vec<String> = (0..wins.len()).map(|i| format!("W{}", i)).collect();
+        let mut atoms: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
+        atoms.extend([("L", ll), ("S", ss)]);
+        if !gen { atoms.push(("!k0", k0)); }
+        atoms.extend([("U", uu), ("B", pb), ("p", p), ("c", c)]);
+        if !gen { atoms.push(("!ek", ek)); }
+        atoms.extend([("!ej", ej), ("!LK", lk), ("!kfA", kfa), ("!kf0", kf0), ("!PA", pa), ("!CYM", cym)]);
+        Ok(atoms.iter().map(|(n, t)| (n.to_string(), *t)).collect())
+    }
+
+    /// KF′'s atoms, named as in `rt_kfp`
     pub(crate) fn rt_kfp(&mut self, pa: TmId, cym: TmId, lk: TmId) -> R<TmId> {
         let (_, kfa, _) = self.eq_ends(pa)?;
         let (_, kf0, _) = self.eq_ends(cym)?;
@@ -2786,6 +2812,23 @@ impl Checker {
                     self.tms_in_ty_c(ty, &mut ws);
                     stack.extend(ws);
                 }
+            }
+        }
+        if std::env::var("KGEN_FOUND2").is_ok() {
+            let mut nm: Vec<(String, String)> = found.iter().enumerate().map(|(i, &t)| (self.pp(t), format!("a{}", i))).collect();
+            for (n, t) in extra.iter() { nm.push((self.pp(*t), n.to_string())); }
+            nm.sort_by_key(|x| std::cmp::Reverse(x.0.len()));
+            for (i, &t) in found.iter().enumerate() {
+                let ty = self.infer(t)?;
+                let mut s = self.pp_ty(ty);
+                for (p_, n) in nm.iter() { if p_.len() > 3 { s = s.replace(p_.as_str(), n.as_str()); } }
+                eprintln!("GEN2 a{} : {}", i, s.chars().take(700).collect::<String>());
+            }
+            for (n, t) in extra.iter() {
+                let ty = self.infer(*t)?;
+                let mut s = self.pp_ty(ty);
+                for (p_, nn) in nm.iter() { if p_.len() > 3 { s = s.replace(p_.as_str(), nn.as_str()); } }
+                eprintln!("GEN2 {} : {}", n, s.chars().take(500).collect::<String>());
             }
         }
         if std::env::var("KGEN_FOUND").is_ok() { for (i, &t) in found.iter().enumerate() { let ty = self.infer(t)?; eprintln!("GEN found a{} = {} : {}", i, self.pp(t).chars().take(250).collect::<String>(), self.pp_ty(ty).chars().take(200).collect::<String>()); } }

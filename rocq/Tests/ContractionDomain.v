@@ -124,6 +124,33 @@ Example contraction_composes_descending_steps :
   Some ([6; 7; 8], [refl_at 0 descending_map (v 6); refl_at 0 descending_map (v 6); v 6; v 6]).
 Proof. reflexivity. Qed.
 
+(* X, Y, Z, f,g : X → Z, b : f ≡ g, a : X ≡ Y. The equality b is
+   dimension two and must precede the dimension-one equality a. *)
+Local Definition mixed_map := maps [v 0] (v 2).
+Local Definition mixed_dimensions := G [star; star; star; mixed_map; mixed_map;
+  cell Eq 0 mixed_map (v 3) (v 4); cell Eq 0 star (v 0) (v 1)].
+Local Definition mixed_initial := State var (seq 0 (length mixed_dimensions)).
+
+Example checker_contracts_multimap_equality_before_object_equality :
+  option_map rest (try_step mixed_dimensions mixed_initial) = Some [0; 3; 4; 5; 6].
+Proof. reflexivity. Qed.
+
+Example declarative_contraction_requires_multimap_equality_first out :
+  step mixed_dimensions mixed_initial out -> ~ In 1 (rest out).
+Proof.
+  intros next. remember mixed_initial as start in next.
+  destruct next as [st c y u g B l r present present_y declaration ends absent maximal earlier].
+  subst st.
+  specialize (maximal 1 ltac:(cbn; tauto) I).
+  assert (chosen : c = 1).
+  { destruct c as [|[|[|[|[|[|[|c]]]]]]]; cbn in *; intuition (lia || discriminate). }
+  subst c. cbn [rest]. unfold without.
+  intros survives. apply filter_In in survives as [_ kept].
+  now rewrite Nat.eqb_refl in kept.
+Qed.
+
 Definition contraction_domain_tests (_ : unit) : list test :=
   [T parallel_context at_map; T parallel_context at_equality;
-   T descending_context (coh descending_context descending_map (vs 0 (length descending_context)))].
+   T descending_context (coh descending_context descending_map (vs 0 (length descending_context)));
+   T mixed_dimensions (coh mixed_dimensions (lower_ty (length mixed_dimensions) mixed_map)
+     (vs 0 (length mixed_dimensions)))].

@@ -13,6 +13,8 @@ done
 rocq compile -native-compiler no -w none -Q .. CaTTExp NaturalityRenaming.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientCounterexample.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientTypedProjection.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp StandaloneJudgments.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionVariables.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp -output-directory "$out" All.v
 cp share.ml run.ml main.ml "$out"; bash sharing.sh "$out/kernel.ml"; cd "$out"
 ocamlfind ocamlopt -O3 -w -a -package unix -linkpkg share.ml kernel.mli kernel.ml run.ml main.ml -o tests

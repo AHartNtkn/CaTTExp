@@ -3,19 +3,16 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Renaming Scope.
 From CaTTExp.Facts Require Import RenamingContractions SignatureContractionPremises
   SignatureContractionSubstitution PlacesAmbientPlacement RenamingInduction RenamingSyntax
-  RuleWidths SourceSubstitution TypingScope.
+  RuleWidths SourceSubstitution TypingScope RuleScope.
 Import ListNotations.
 
-Local Lemma contraction_body_telescope_scoped Σ Ω E K C p :
+Local Lemma contraction_input_scoped Σ Ω E K :
   definitions_ok Σ -> contracts_to Ω E = Some K ->
-  contraction_body Σ Ω K C p -> scoped_tel (length Ω) E.
+  Forall (derivable Σ) (premises K) -> scoped_tel (length Ω) E.
 Proof.
-  intros checked row body.
-  assert (typed : derivable Σ (j_tm Ω (conb E C p)
-    (eqT (C[^ point_ K]) (con E C p (point_ K)) p))).
-  { eapply derive; [apply r_tm; cbn [rule_tm]; now rewrite row|exact body]. }
-  pose proof (checked_term_scope Σ checked _ _ _ typed) as [_ [[scope _] _]].
-  exact scope.
+  intros checked row core. apply (contraction_input_scope Σ Ω E K row core).
+  eapply Forall_impl; [|exact core].
+  exact (RuleScope.derivable_full_scope Σ (checked_registry_term_results Σ checked)).
 Qed.
 
 Local Lemma rename_morphism_guard Σ Ω Γ Δ F ρ P E E' C :
@@ -43,11 +40,11 @@ Local Lemma sub_lift_tel f P s :
   sub_tel f (eLift P s) = eLift (sub_sg f P) (sub_args f s).
 Proof. reflexivity. Qed.
 
-Local Lemma rename_lift_contraction_action (slices : aligned_slice_ambient_transport) Σ P s :
-  definitions_ok Σ -> contraction_row_renaming Σ (eLift P s).
+Lemma rename_lift_contraction_input (slices : aligned_slice_ambient_transport) Σ P s :
+  definitions_ok Σ -> contraction_input_renaming Σ (eLift P s).
 Proof.
-  intros checked Ω Γ Δ F ρ K C p shape typed row body IH motive guard point.
-  pose proof (contraction_body_telescope_scoped Σ Ω _ _ C p checked row body) as scope.
+  intros checked Ω Γ Δ F ρ K shape typed row core IH.
+  pose proof (contraction_input_scoped Σ Ω _ _ checked row core) as scope.
   change (scoped_sg (length Ω) P /\ scoped_args (length Ω) s) in scope.
   destruct scope as [scope _]. destruct P as [d es].
   destruct (subst_ok Ω s (sg_ctx es)) as [ps|] eqn:args.
@@ -55,16 +52,14 @@ Proof.
   destruct d.
   all: pose proof row as selected; cbn [contracts_to entries dir_of] in selected;
     rewrite args in selected; injection selected as <-.
-  all: unfold contraction_body in body; apply Forall_app in body as [core rest];
-    cbn [premises] in core, IH.
+  all: cbn [premises] in core, IH.
   all: match type of core with
        | Forall _ (j_side (s_signature ?P) :: _) =>
            pose proof (derivable_side_holds Σ (s_signature P) (Forall_inv core)) as placed
        end.
   all: assert (entries_ok : all_entries _ [] [] None es)
        by (unfold first_or_last in placed; inversion placed; eassumption).
-  all: pose proof (Forall_inv (Forall_inv_tail rest)) as maps;
-    pose proof (Forall_inv_tail core) as actual.
+  all: pose proof (Forall_inv_tail core) as actual.
   all: lazymatch type of row with contracts_to _ (eLift ?P _) = _ =>
     change (Forall (derivable Σ) (sg_ok Ω P ++ ps)) in actual
   end.
@@ -85,9 +80,6 @@ Proof.
   all: eexists; split; [reflexivity|].
   all: split; [symmetry; exact telescope_action|];
     split; [rewrite ren_args_as_sub_args; symmetry; exact point_action|].
-  all: eapply assemble_contraction_body; try eassumption;
-    [now symmetry | now rewrite ren_args_as_sub_args | |].
-  all: try solve [apply RenamingContractions.rename_maps_condition; exact maps].
   all: cbn [premises]; constructor;
        [eapply derive; [apply r_side; now apply first_or_last_ambient_substitution|constructor]
        |apply Forall_app; now split].
@@ -97,11 +89,11 @@ Local Lemma sub_morphism_tel f P s :
   sub_tel f (eMor P s) = eMor (sub_sg f P) (sub_args f s).
 Proof. reflexivity. Qed.
 
-Local Lemma rename_morphism_contraction_action (slices : aligned_slice_ambient_transport) Σ P s :
-  definitions_ok Σ -> contraction_row_renaming Σ (eMor P s).
+Lemma rename_morphism_contraction_input (slices : aligned_slice_ambient_transport) Σ P s :
+  definitions_ok Σ -> contraction_input_renaming Σ (eMor P s).
 Proof.
-  intros checked Ω Γ Δ F ρ K C p shape typed row body IH motive guard point.
-  pose proof (contraction_body_telescope_scoped Σ Ω _ _ C p checked row body) as scope.
+  intros checked Ω Γ Δ F ρ K shape typed row core IH.
+  pose proof (contraction_input_scoped Σ Ω _ _ checked row core) as scope.
   change (scoped_sg (length Ω) P /\ scoped_args (length Ω) s) in scope.
   destruct scope as [scope _]. destruct P as [d es].
   set (P := Sg d es) in *.
@@ -112,7 +104,6 @@ Proof.
   pose proof row as selected. unfold contracts_to in selected. cbv beta iota zeta in selected.
   assert (chosen : subst_ok Ω s (sg_ctx (entries P)) = Some ps) by exact args.
   rewrite chosen in selected. injection selected as <-.
-  unfold contraction_body in body. apply Forall_app in body as [core _].
   cbn [premises] in core, IH.
   pose proof (derivable_side_holds Σ (s_any P) (Forall_inv core)) as placed.
   change (any_signature P) in placed.
@@ -137,17 +128,53 @@ Proof.
   eexists. split; [reflexivity|].
   split; [symmetry; exact telescope_action|].
   split; [rewrite ren_args_as_sub_args; symmetry; exact point_action|].
-  eapply (assemble_contraction_body Σ Ω Γ Δ F ρ (eMor P s)); try eassumption.
-  - symmetry. exact telescope_action.
-  - rewrite ren_args_as_sub_args. symmetry. exact point_action.
-  - cbn [premises]. constructor.
-    + eapply derive; [apply r_side; now apply any_signature_ambient_substitution|constructor].
-    + apply Forall_app. now split.
-  - cbn [condition]. eapply (rename_morphism_guard Σ Ω Γ Δ F ρ P);
-      [exact shape|exact typed| | |exact guard].
-    + pose proof (contraction_telescope_length _ _ _ row) as width.
-      cbn [telescope tel_size] in width. lia.
-    + symmetry. exact telescope_action.
+  cbn [premises]. constructor.
+  - eapply derive; [apply r_side; now apply any_signature_ambient_substitution|constructor].
+  - apply Forall_app. now split.
+Qed.
+
+Local Lemma lift_condition_at Γ P s K C :
+  contracts_to Γ (eLift P s) = Some K -> condition K C = j_side (s_maps C).
+Proof.
+  destruct P as [d es]. destruct d; cbn [contracts_to entries dir_of].
+  all: destruct (subst_ok Γ s (sg_ctx es)); [now intros [= <-]|discriminate].
+Qed.
+
+Local Lemma morphism_condition_at Γ P s K C :
+  contracts_to Γ (eMor P s) = Some K -> condition K C = j_natural (telescope K ++ Γ) P C.
+Proof.
+  unfold contracts_to. destruct (subst_ok Γ s (sg_ctx (entries P)));
+    [now intros [= <-]|discriminate].
+Qed.
+
+Local Lemma rename_lift_contraction_action (slices : aligned_slice_ambient_transport) Σ P s :
+  definitions_ok Σ -> contraction_row_renaming Σ (eLift P s).
+Proof.
+  intros checked Ω Γ Δ F ρ K C p shape typed row body IH motive _ point.
+  unfold contraction_body in body. apply Forall_app in body as [prefix rest].
+  destruct (rename_lift_contraction_input slices Σ P s checked Ω Γ Δ F ρ K shape typed row prefix IH)
+    as (K' & image & telescope_image & point_image & core).
+  exists K'. split; [exact image|]. split; [exact telescope_image|]. split; [exact point_image|].
+  apply (assemble_contraction_body Σ Ω Γ Δ F ρ (eLift P s) K K' C p shape typed row); try assumption.
+  pose proof (Forall_inv (Forall_inv_tail rest)) as guard.
+  rewrite (lift_condition_at _ _ _ _ _ row) in guard.
+  rewrite sub_lift_tel in image. rewrite (lift_condition_at _ _ _ _ _ image).
+  now apply RenamingContractions.rename_maps_condition.
+Qed.
+
+Local Lemma rename_morphism_contraction_action (slices : aligned_slice_ambient_transport) Σ P s :
+  definitions_ok Σ -> contraction_row_renaming Σ (eMor P s).
+Proof.
+  intros checked Ω Γ Δ F ρ K C p shape typed row body IH motive guard point.
+  unfold contraction_body in body. apply Forall_app in body as [prefix _].
+  destruct (rename_morphism_contraction_input slices Σ P s checked Ω Γ Δ F ρ K shape typed row prefix IH)
+    as (K' & image & telescope_image & point_image & core).
+  exists K'. split; [exact image|]. split; [exact telescope_image|]. split; [exact point_image|].
+  apply (assemble_contraction_body Σ Ω Γ Δ F ρ (eMor P s) K K' C p shape typed row); try assumption.
+  rewrite (morphism_condition_at _ _ _ _ _ row) in guard.
+  rewrite sub_morphism_tel in image. rewrite (morphism_condition_at _ _ _ _ _ image).
+  eapply (rename_morphism_guard Σ Ω Γ Δ F ρ P); try eassumption.
+  rewrite (contraction_telescope_length _ _ _ row). cbn [tel_size]. lia.
 Qed.
 
 Theorem rename_lift_con_aligned (slices : aligned_slice_ambient_transport) Σ Ω P s C p e A ps :

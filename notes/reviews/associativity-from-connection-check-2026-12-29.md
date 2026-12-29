@@ -352,3 +352,43 @@ In §3, a retract of I over I is equivalent to I, since every map I → I over I
 - *The attempted model:* no claim is made, and the obstruction is stated correctly.
 
 **Open items.** W-1, Q-1 and Q-2 belong to the author of the two notes. The premise K_I(0, 1) ≡ ⊤, that is (thin), stays open under S162.
+
+## Update 16: eight further notes of the researchers
+
+*2026-12-29. Reads, in the order asked, the notes `conjectures/outbox/associativity-from-units-*.md`: endomorphisms, large-wedge, mapping-cylinder, coherence with suspensions, cone-test §§3–5, transport, split-transport. "Checked" means each step was followed. "Plan only" means I read what is claimed and how, without redoing it.*
+
+**Verdict.** Nothing I checked is wrong. The exchange of variables in endomorphisms §2 and the unused branch in large-wedge §§1–2 hold. The second proof of full coherence from K ≡ ⊤ holds in the prompt's axioms, at the places I checked. Before it can replace the condition on the audit of (H) in K₀, it needs one translation step (C-1).
+
+### Endomorphisms (checked, §§1–3)
+
+- *§1 (L := Hom_I(0, 0) ≡ ⊤ under naturality): holds.* l : K_J(o, o) → K_I(0, 0) is an equivalence by suspensions §2, with B = I and Z = I, and the inclusion of the first edge is its inverse. So r_* = r_* e₁* l_* is constant, since r e₁ is constant. And r δ = id gives id_L = r_* δ_*, which is constant.
+- *§2, the exchange of variables: holds.* Over U × U, by 4, both kinds of square are pullbacks of the space of 2-cells between the two routes. Up to units the routes are (w, v) for one kind and (v, w) for the other. So the total spaces are equivalent over the exchanged base, as spaces of squares and not only on components, and the fibres at (i, i) correspond. A square of the second kind that is connected to V(i) in its total space is invertible in the sense of §6 of the interval test, since invertibility is a property and so closed under paths. One hypothesis on arrows i → i therefore gives both M / N and M | N. 3 ⇒ 2 is right: a monoid in which every element has a left inverse is a group, and then 8 applies.
+- *§3: holds.* min ∘ (t ⊗ 1) and max ∘ (t ⊗ 1) are both read by 4 with left parameter K, so both arrows are in the same gap: id_K → const i and const i → id_K, with time on the right. They are normalised at t = i by the choice of e. This settles the remark on the gaps in §4g. The extension to L = K_X(x, x) holds. The note itself says it does not normalise at an arbitrary endomorphism, which is right.
+
+### Large wedge (checked, §§1–5; axioms 1–10 only)
+
+- *§1: holds.* I is κ-compact and Z is the κ-filtered colimit of its subwedges, so every I → Z factors through a small subwedge, and f_d kills it for d outside. The initial point of k comes from the nullhomotopy of f_d Rλ. The final point is 1, since f_d a(x_d) starts at 1 and the endpoint family is monic.
+- *§2: holds, endpoint paths included.* Lifts of a loop t at 0 from u to u form a contractible space, since the initial fibre is ⊤. This uses the comparison of 6 and a right unit, and no associativity. So b ∘ t = b′ ∘ t for b = λ and b′ = λ ; j m_d. Applying f_d R gives (c ; k) ∘ t with c ≃ const₀ relative to the paths s and e, so k ∘ t ≃ const₀. Factoring the finite diagram (Rλ, a(z), s′(z), their ends and the equation at z) through one subwedge is legitimate, since finite limits commute with filtered colimits in spaces. The arrows between i and k in K, from f_d a m_d and f_d s′ m_d, come from the exchange of endomorphisms §2.
+- *§3: holds,* as you checked. Without associativity, K ≡ ⊤ gives k = i and so L ≡ ⊤. With associativity, a is invertible, and choosing ζ = id before d gives k = i. The passage to min on I × I and (a) uses only 1–10.
+- *§4: holds.* λ ∘ t is an arrow u → j0 over t. Factoring it through the lift of t gives an arrow v → 0, so v = 0. Then (p, R) : K_E(u, j1) ≃ K × K, and the chain J is split as in partial answer §5.
+- *§5: holds.* Both pairs satisfy the two equations: for M₂ | N₂ this is §4 in the residual. M_j | (–) identifies arrows v_j → w with the same space of triangles over t. So the two minima factor through each other, and cancellation over the normalised associator at (t, 1, 1) gives t ≡ i.
+
+### Mapping cylinder (checked, except the last paragraph of §3)
+
+- *§1:* both squares, (id_A, h) and (h, id_B), commute. D is built from the subdivided pullback, which is a pushout by 7, and R|_{E₀} = h makes the two pieces match.
+- *§2:* the B-component of the image of the product lift is invertible, since it is the vertical comparison of two cocartesian lifts over i. So R s | A ⊗ I is constant in time by 2. It lifts to A × I, since by 5 restriction from × is a monomorphism of mapping spaces onto a union of components. DS is the self-map induced by a loop on the h-leg, so it is an equivalence.
+- *§3:* points, the homs from initial to initial and from initial to final, and the final homs all hold. *Plan only:* the passage to higher globes through coherence §2.
+
+### Coherence with suspensions: a second proof of Theorem E from K ≡ ⊤
+
+- *Suspensions §1 (checked).* The left inverse comes from the subdivided pullback, and the homs of F are pullbacks of homs over K. *§2 (checked):* the part over 1, the equivalence on Hom(o, o), and strings of suspensions. *§4 (checked):* η has a left inverse by the family glued from id_A and A × A → A with the diagonal transition. It has a right inverse by the grid and retract argument. j₁ is preserving as in Update 15, with the bottom path an image of the generic one in A. Projection to ΣA is split by the three-step section. *§3, the retractions onto pasting shapes: plan only.* I did not redo the induction for the wedge.
+- *Coherence §1 (checked at the level of the steps).* Transport along a composite is the composite of transports, using associativity. *§2, (1): plan only for the inductive boundary comparison,* which is the prism rule of 4 with constant ends. The argument "Σ_R Dʲ and Σ_L Dʲ represent the same functor on gaunt objects" is representability inside the full subcategory of gaunt objects, once both are gaunt. It is not the Yoneda lemma for preserving maps that the note says it avoids. *§3 (checked):* the induction over cubes, with K ≡ ⊤ and L ≡ ⊤ at the start. *§4 (checked, except one step):* the auxiliary strict structure, the free strict structure on [P], uniqueness of n-cells, and agreement of the operations of 3 with their strict values all hold. That only the existence of a strict functor from the Gray presentation is needed is the same point as in Theorem E. *Plan only:* that the generators of D^m ⊗ D^n have the Gray boundaries in general, by iterating 4 with parameters on both sides.
+- **C-1 (transfer to K₀).** In the prompt's axioms the proof is right, at the places checked. In K₀ the chain would be (P) ⇒ K ≡ ⊤ (chain comparison §4, with associativity from Proposition Z) ⇒ these two notes. That avoids (H), and so the condition on its audit. But the notes use 7, 9 and 10 at almost every step. In the kernel these are descent (derived from (lift) into ⋆ and (universal)), (cubes), and (img), whose derived form rests on (effective) at → and (core-grpd) (sheet, *What rests on what*). *Before this can replace the condition on the audit of (H),* check that these kernel forms are derived in K₀ without an equation of (coh) beyond units, in the same way the audit of (H) was done. If they are, the condition is gone, and only (no-lift-data) remains as an assumption, as in §4f.
+
+### Cone test §§3–5, transport, split transport
+
+- *Cone test §3 (checked):* S is split, and the note rightly does not claim an equivalence. *§5 (checked):* the four hom formulas, in D and then in C(A) through the splitting. *§4: plan only.* It uses the argument of §1, which I did not read.
+- *Transport §§1–3 (checked).* (1) follows by uniqueness in 6 on the cylinder and gluing by 7, and (2) is the parametrised Lemma K1. (3) has off-diagonals ρ_A T a = const a and T(!) η_A = const i. In §3, η_K and Tη_* are two sections of μ_*, and ρ_K separates their images on every non-identity component. So injectivity in (4) is equivalent to B.
+- *Split transport §§1–2 (checked):* (1) by the preserving comparison on the cylinder, then σ_A, (2) and (3). *§3: plan only* for the closure of the two contractions under ⊗, and for (4).
+
+**Open items.** C-1 is for the author of the S162 notes. The premise K ≡ ⊤, that is (thin), stays open, now with three equivalent forms: endomorphisms §2, injectivity in transport (4), and (Z) with associativity (large-wedge §5).

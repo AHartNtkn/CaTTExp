@@ -30,6 +30,7 @@ Checker/PacketOptions.v
 Checker/CellSearch.v
 Checker/Decide.v
 Checker/Check.v
+Checker/SliceWitnesses.v
 Checker/Registry.v
 # Start the longest dependency chains first in parallel builds.
 Facts/SignatureSourceSubstitution.v
@@ -70,6 +71,8 @@ Facts/RunSound.v
 Facts/RegistrySound.v
 Facts/SideChecks.v
 Facts/SliceChecks.v
+Facts/SliceWitnesses.v
+Facts/SignatureCheckDepth.v
 Facts/Substitution.v
 Facts/ScopeTraversal.v
 Facts/ScopeReflection.v
@@ -325,6 +328,7 @@ Facts/AmbientOperationFormation.v
 Facts/RecordedObjectSourceFormation.v
 Facts/CarrierSourceFormation.v
 Facts/MorphismTelescopeFormation.v
+Facts/OrdinaryFieldFormation.v
 Facts/RecordedOperationFormation.v
 Facts/RecordedSourceActions.v
 Facts/RecordedSignatureSyntax.v
@@ -333,6 +337,7 @@ Facts/LastCommaCovariance.v
 Facts/TypedLastStarCovariance.v
 Facts/TypedLastRecordedSources.v
 Facts/RecordedSignatureActions.v
+Facts/OperationFramePlugs.v
 Facts/RecordedSignatureFormation.v
 Facts/AmbientSignatureFormation.v
 Facts/AmbientLiftFormation.v
@@ -406,6 +411,19 @@ Facts/UnfoldingRules.v
 Facts/UnfoldingHom.v
 Facts/UnfoldingContraction.v
 Facts/UnfoldingPasting.v
+Facts/OperationHeadBounds.v
+Facts/OperationHeadTraversal.v
+Facts/UnfoldingHeadBounds.v
+Facts/UnfoldingSymbolAction.v
+Facts/SignatureHeadBounds.v
+Facts/NamedHeadBounds.v
+Facts/PrimitiveBuilderHeadBounds.v
+Facts/PrimitiveArrowHeadBounds.v
+Facts/PrimitiveCoreHeadBounds.v
+Facts/PrimitiveCompositionHeadBounds.v
+Facts/ImagePrimitiveHeadBounds.v
+Facts/FillPrimitiveHeadBounds.v
+Facts/PrimitiveInterfaceHeadBounds.v
 Soundness/Shapes.v
 Soundness/ShapeReedy.v
 Soundness/ShapeEZ.v

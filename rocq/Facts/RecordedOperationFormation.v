@@ -3,12 +3,12 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import AmbientOperationFormation ConeSubstitution
   MorphismSourceWeakening MorphismTelescopeFormation OrdinaryMorphismFormation
-  PlacesAmbientSyntax RenamingSound RenamingSyntax ResidualFormation RuleWidths SimultaneousWhiskArguments
+  PlacesAmbientSyntax RecordedSourceActions RenamingSound RenamingSyntax ResidualFormation RuleWidths SimultaneousWhiskArguments
   SimultaneousWhiskFormation SourceSubstitution Substitution SubstitutionJudgment.
 Import ListNotations.
 
-Definition operation_atom Xs R i :=
-  Atom (maps Xs (var i)) (with_records Xs R).
+Definition operation_atom Xs R Z :=
+  Atom (maps Xs Z) (with_records Xs R).
 
 Lemma at_skip_telescope_arguments σ a i :
   a <= length σ -> at_ (skipn a σ) i = at_ σ (a + i).
@@ -61,24 +61,24 @@ Proof.
     now rewrite IH, !instantiate_weakened_telescope_term.
 Qed.
 
-Lemma operation_along_type d es Xs R i σ τ h ones t :
+Lemma operation_along_type d es Xs R Z σ τ h ones t :
   Forall2 (recorded es) Xs R ->
   length σ = total entry_size es -> length τ = total entry_size es ->
-  ty_of (hom_of (along self_pull d es (operation_atom Xs R i) σ τ h ones t)) =
-  maps (map (sub (at_ σ)) Xs) (at_ τ i).
+  ty_of (hom_of (along self_pull d es (operation_atom Xs R Z) σ τ h ones t)) =
+  maps (map (sub (at_ σ)) Xs) (sub (at_ τ) Z).
 Proof.
   intros records widthσ widthτ. unfold along, operation_atom. cbn [sources atom_ty].
   set (ps := map (source_map self_pull d es σ τ h ones) (with_records Xs R)).
   set (Q := map (sub (at_ τ)) Xs).
-  change (ty_of (hom_of (whisk ps None (map_cel Q (at_ τ i) t))) =
-    maps (map (sub (at_ σ)) Xs) (at_ τ i)).
+  change (ty_of (hom_of (whisk ps None (map_cel Q (sub (at_ τ) Z) t))) =
+    maps (map (sub (at_ σ)) Xs) (sub (at_ τ) Z)).
   assert (shape : flat_ins Q ps = map (sub (at_ σ)) Xs) by now apply operation_plug_domains.
   destruct (trivial ps None) eqn:active.
   - rewrite SimultaneousWhiskFormation.whisk_map_trivial by exact active.
     rewrite (SimultaneousWhiskFormation.flat_inputs_without_plugs Q ps active) in shape.
     now rewrite <- shape.
   - rewrite SimultaneousWhiskFormation.whisk_map_formula by exact active.
-    change (maps (flat_ins Q ps) (at_ τ i) = maps (map (sub (at_ σ)) Xs) (at_ τ i)).
+    change (maps (flat_ins Q ps) (sub (at_ τ) Z) = maps (map (sub (at_ σ)) Xs) (sub (at_ τ) Z)).
     now rewrite shape.
 Qed.
 
@@ -105,38 +105,49 @@ Proof. revert R. induction Xs as [|X Xs IH]; intros [|r R]; try reflexivity.
   unfold with_records in *. cbn [map combine]. now rewrite IH.
 Qed.
 
-Lemma operation_generic_type d es Xs R i σ ones :
-  Forall2 (recorded es) Xs R -> i < total entry_size es ->
+Local Lemma operation_generic_target n m Z :
+  sub (at_ (vs m n)) (ren (wk_in n (n + m)) Z) = wk m Z.
+Proof.
+  unfold wk_in. rewrite ren_tm_as_sub, wk_as_sub. apply sub_tm_comp.
+  intro i. change (at_ (vs m n) (up_ren n (Nat.add (n+m)) i) = var (m+i)).
+  destruct (Nat.lt_ge_cases i n) as [local|outside].
+  - rewrite up_ren_below by exact local. now apply telescope_variable_lookup.
+  - replace i with (n + (i-n)) at 1 by lia. rewrite shift_lookup.
+    replace (n + (n+m + (i-n))) with (n+(m+i)) by lia.
+    apply morphism_arguments_lookup_ambient, telescope_variables_length.
+Qed.
+
+Lemma operation_generic_type d es Xs R Z σ ones :
+  Forall2 (recorded es) Xs R ->
   length σ = total entry_size es ->
   let K := total entry_size es + total mor_size es in
-  gen_C self_pull d es (operation_atom Xs R i) σ ones =
-  maps (map (wk K) (map (sub (at_ σ)) Xs)) (var (total mor_size es + i)).
+  gen_C self_pull d es (operation_atom Xs R Z) σ ones =
+  maps (map (wk K) (map (sub (at_ σ)) Xs)) (wk (total mor_size es) Z).
 Proof.
-  intros records index width K.
+  intros records width K.
   set (n := total entry_size es). set (m := total mor_size es).
   set (P := wk_sg K (Sg d es)).
-  assert (shape : wk_atom n K (operation_atom Xs R i) =
-    operation_atom (map (ren (wk_in n K)) Xs) R i).
+  assert (shape : wk_atom n K (operation_atom Xs R Z) =
+    operation_atom (map (ren (wk_in n K)) Xs) R (ren (wk_in n K) Z)).
   { unfold wk_atom, operation_atom. cbn [atom_ty sources].
-    assert (same_index : wk_in n K i = i) by (unfold wk_in; now apply up_ren_below).
-    change (Atom (maps (map (ren (wk_in n K)) Xs) (var (wk_in n K i)))
+    change (Atom (maps (map (ren (wk_in n K)) Xs) (ren (wk_in n K) Z))
       (map (fun s => match s with
         | of_ty X r => of_ty (ren (wk_in n K) X) r
         | of_value w r => of_value
             (tr_value (nat -> nat) (fun f j => var (f j)) up_ren (wk_in n K) w) r
         end) (with_records Xs R)) =
-      Atom (maps (map (ren (wk_in n K)) Xs) (var i))
+      Atom (maps (map (ren (wk_in n K)) Xs) (ren (wk_in n K) Z))
       (with_records (map (ren (wk_in n K)) Xs) R)).
-    rewrite same_index, with_records_map. f_equal.
+    rewrite with_records_map. f_equal.
     apply map_ext_in. intros [X r|w r] present; [reflexivity|].
     unfold with_records in present. apply in_map_iff in present as ([X q] & impossible & _). discriminate. }
-  change (ty_of (hom_of (along self_pull d (entries P) (wk_atom n K (operation_atom Xs R i))
+  change (ty_of (hom_of (along self_pull d (entries P) (wk_atom n K (operation_atom Xs R Z))
       (map (wk K) σ) (vs m n) (vs 0 m) (map (wk K) ones) (var 0))) =
-    maps (map (wk K) (map (sub (at_ σ)) Xs)) (var (m+i))).
+    maps (map (wk K) (map (sub (at_ σ)) Xs)) (wk m Z)).
   rewrite shape.
   assert (widthP : total entry_size (entries P) = n) by apply MorphismSourceWeakening.weakened_signature_size.
   rewrite operation_along_type.
-  - rewrite telescope_variable_lookup by exact index. f_equal. rewrite !map_map.
+  - rewrite operation_generic_target. f_equal. rewrite !map_map.
     apply map_ext. intro X. unfold wk_in.
     pose proof (subst_instantiated_source (shift_variables K) σ X) as image.
     rewrite width, MorphismTelescopeFormation.shift_arguments_as_weaken in image.
@@ -148,43 +159,44 @@ Proof.
   - rewrite telescope_variables_length, widthP. reflexivity.
 Qed.
 
-Lemma operation_generic_instance d es Xs R i σ ones h τ :
-  Forall2 (recorded es) Xs R -> i < total entry_size es ->
+Lemma operation_generic_instance d es Xs R Z σ ones h τ :
+  Forall2 (recorded es) Xs R ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   length h = total mor_size es ->
-  (gen_C self_pull d es (operation_atom Xs R i) σ ones)[^ h ++ τ] =
-  maps (map (sub (at_ σ)) Xs) (at_ τ i).
+  (gen_C self_pull d es (operation_atom Xs R Z) σ ones)[^ h ++ τ] =
+  maps (map (sub (at_ σ)) Xs) (sub (at_ τ) Z).
 Proof.
-  intros records index σ_width τ_width h_width.
+  intros records σ_width τ_width h_width.
   rewrite operation_generic_type by assumption.
   cbn zeta. set (K := total entry_size es + total mor_size es).
   assert (width : length (h ++ τ) = K) by (rewrite length_app, h_width, τ_width; unfold K; lia).
   change (maps (sub_args (at_ (h ++ τ)) (map (wk K) (map (sub (at_ σ)) Xs)))
-    (at_ (h ++ τ) (total mor_size es + i)) =
-    maps (map (sub (at_ σ)) Xs) (at_ τ i)).
+    (sub (at_ (h ++ τ)) (wk (total mor_size es) Z)) =
+    maps (map (sub (at_ σ)) Xs) (sub (at_ τ) Z)).
   rewrite instantiate_weakened_telescope_arguments by exact width.
-  replace (total mor_size es + i) with (length h + i) by lia.
-  now rewrite AmbientOperationFormation.at_right.
+  now rewrite instantiate_shifted_structure_source.
 Qed.
 
-Lemma operation_generic_motive Σ Γ d es Xs R i σ ones :
-  definitions_ok Σ -> Forall2 (recorded es) Xs R -> carrier_at es i ->
+Lemma operation_generic_motive Σ Γ d es Xs R Z σ ones :
+  definitions_ok Σ -> Forall2 (recorded es) Xs R ->
+  cov (dummies (total mor_size es) ++ es) [] None (wk (total mor_size es) Z) ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) Z star) ->
   length σ = total entry_size es ->
   Forall (fun X => derivable Σ (j_tm Γ X star)) (map (sub (at_ σ)) Xs) ->
   derivable Σ (j_ctx (morphism_frame (Sg d es) σ ++ Γ)) ->
   derivable Σ (j_ty (morphism_frame (Sg d es) σ ++ Γ)
-    (gen_C self_pull d es (operation_atom Xs R i) σ ones)) /\
-  displayed_natural (Sg d es) (gen_C self_pull d es (operation_atom Xs R i) σ ones) no_families.
+    (gen_C self_pull d es (operation_atom Xs R Z) σ ones)) /\
+  displayed_natural (Sg d es) (gen_C self_pull d es (operation_atom Xs R Z) σ ones) no_families.
 Proof.
-  intros checked records target width inputs frame.
-  rewrite operation_generic_type by (assumption || now apply carrier_at_inside).
-  pose proof (ambient_operation_motive Σ Γ d es σ ones (map (sub (at_ σ)) Xs) i
-    checked target frame inputs) as split.
-  now rewrite ambient_operation_generic_type in split by now apply carrier_at_inside.
+  intros checked records target typed width inputs frame.
+  rewrite operation_generic_type by assumption.
+  exact (morphism_frame_map_motive Σ Γ d es σ _ Z checked frame inputs typed target).
 Qed.
 
-Theorem recorded_operation_component_formation Σ Γ d es Xs R i σ τ h x y :
-  definitions_ok Σ -> Forall2 (recorded es) Xs R -> carrier_at es i ->
+Theorem recorded_operation_component_formation Σ Γ d es Xs R Z σ τ h x y :
+  definitions_ok Σ -> Forall2 (recorded es) Xs R ->
+  cov (dummies (total mor_size es) ++ es) [] None (wk (total mor_size es) Z) ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) Z star) ->
   telescope_contracts Σ Γ (eMor (Sg d es) σ)
     (morphism_frame (Sg d es) σ) (morphism_point (Sg d es) σ) ->
   derivable Σ (j_ctx (morphism_frame (Sg d es) σ ++ Γ)) ->
@@ -192,17 +204,16 @@ Theorem recorded_operation_component_formation Σ Γ d es Xs R i σ τ h x y :
   derivable Σ (j_args Γ τ (sg_ctx es)) ->
   derivable Σ (j_args Γ (h ++ τ) (morphism_frame (Sg d es) σ)) ->
   let Xσ := map (sub (at_ σ)) Xs in let Xτ := map (sub (at_ τ)) Xs in
-  let ones := one_mor d es σ in let a := operation_atom Xs R i in
-  derivable Σ (j_ty Γ (maps Xσ (at_ σ i))) -> derivable Σ (j_tm Γ x (maps Xσ (at_ σ i))) ->
-  derivable Σ (j_ty Γ (maps Xτ (at_ τ i))) -> derivable Σ (j_tm Γ y (maps Xτ (at_ τ i))) ->
+  let ones := one_mor d es σ in let a := operation_atom Xs R Z in
+  derivable Σ (j_ty Γ (maps Xσ (sub (at_ σ) Z))) -> derivable Σ (j_tm Γ x (maps Xσ (sub (at_ σ) Z))) ->
+  derivable Σ (j_ty Γ (maps Xτ (sub (at_ τ) Z))) -> derivable Σ (j_tm Γ y (maps Xτ (sub (at_ τ) Z))) ->
   typed_input_plugs Σ Γ Xσ (map (source_map self_pull d es σ σ ones ones) (sources a)) ->
   typed_input_plugs Σ Γ Xτ (map (source_map self_pull d es σ τ h ones) (sources a)) ->
   derivable Σ (j_ty Γ (comp_at self_pull d es a σ τ h ones x y)) /\
   derivable Σ (j_tm Γ (one_at self_pull d es a σ ones x)
     (comp_at self_pull d es a σ σ ones ones x x)).
 Proof.
-  intros checked records bound contract frame source target args Xσ Xτ ones a x_ty x_typed y_ty y_typed one_plugs plugs.
-  assert (index : i < total entry_size es) by now apply carrier_at_inside.
+  intros checked records guard typed contract frame source target args Xσ Xτ ones a x_ty x_typed y_ty y_typed one_plugs plugs.
   assert (widthσ : length σ = total entry_size es) by (rewrite <- sg_ctx_length; now apply (arguments_length Σ Γ)).
   assert (widthτ : length τ = total entry_size es) by (rewrite <- sg_ctx_length; now apply (arguments_length Σ Γ)).
   assert (widthh : length h = total mor_size es).
@@ -210,26 +221,26 @@ Proof.
     rewrite length_app, widthτ, morphism_frame_width in width.
     change (length h + total entry_size es = total entry_size es + total mor_size es) in width. lia. }
   assert (widthones : length ones = total mor_size es) by apply one_mor_length.
-  pose proof (Logic.proj2 (Logic.proj2 (Logic.proj1 (maps_formation_iff Σ Γ Xσ (at_ σ i)) x_ty))) as inputs.
-  destruct (operation_generic_motive Σ Γ d es Xs R i σ ones checked records bound widthσ inputs frame)
+  pose proof (Logic.proj2 (Logic.proj2 (Logic.proj1 (maps_formation_iff Σ Γ Xσ (sub (at_ σ) Z)) x_ty))) as inputs.
+  destruct (operation_generic_motive Σ Γ d es Xs R Z σ ones checked records guard typed widthσ inputs frame)
     as [motive natural]. fold a in motive, natural.
-  assert (eq_actual : (gen_C self_pull d es a σ ones)[^ h ++ τ] = maps Xσ (at_ τ i))
+  assert (eq_actual : (gen_C self_pull d es a σ ones)[^ h ++ τ] = maps Xσ (sub (at_ τ) Z))
     by now apply operation_generic_instance.
-  assert (eq_point : (gen_C self_pull d es a σ ones)[^ morphism_point (Sg d es) σ] = maps Xσ (at_ σ i)).
+  assert (eq_point : (gen_C self_pull d es a σ ones)[^ morphism_point (Sg d es) σ] = maps Xσ (sub (at_ σ) Z)).
   { unfold morphism_point. now apply operation_generic_instance. }
-  assert (R_actual : ty_of (hom_of (along self_pull d es a σ τ h ones y)) = maps Xσ (at_ τ i))
+  assert (R_actual : ty_of (hom_of (along self_pull d es a σ τ h ones y)) = maps Xσ (sub (at_ τ) Z))
     by now apply operation_along_type.
-  assert (R_point : ty_of (hom_of (along self_pull d es a σ σ ones ones x)) = maps Xσ (at_ σ i))
+  assert (R_point : ty_of (hom_of (along self_pull d es a σ σ ones ones x)) = maps Xσ (sub (at_ σ) Z))
     by now apply operation_along_type.
-  destruct (ordinary_operation_along_formation Σ Γ self_pull d es Xs (var i) (sources a)
+  destruct (ordinary_operation_along_formation Σ Γ self_pull d es Xs Z (sources a)
     σ σ ones ones x x_ty x_typed one_plugs) as [_ left].
-  destruct (ordinary_operation_along_formation Σ Γ self_pull d es Xs (var i) (sources a)
+  destruct (ordinary_operation_along_formation Σ Γ self_pull d es Xs Z (sources a)
     σ τ h ones y y_ty y_typed plugs) as [_ right].
-  change (Atom (maps Xs (var i)) (sources a)) with a in left, right.
+  change (Atom (maps Xs Z) (sources a)) with a in left, right.
   assert (point : derivable Σ (j_tm Γ (point_of self_pull d es a σ ones x)
     ((gen_C self_pull d es a σ ones)[^ morphism_point (Sg d es) σ]))).
   { unfold point_of. now rewrite eq_point, <- R_point. }
-  destruct (ordinary_operation_component_and_identity Σ Γ d es a σ τ h ones x y Xσ (at_ τ i)
+  destruct (ordinary_field_component_and_identity Σ Γ d es a σ τ h ones x y
     checked contract motive natural point args) as [formed beta]; try assumption.
   - now rewrite R_actual.
   - split; [exact formed|]. unfold comp_at. rewrite R_point. rewrite eq_point in beta. exact beta.

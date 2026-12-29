@@ -43,6 +43,46 @@ Proof.
   apply SourceSubstitution.sub_agree, AmbientOperationFormation.at_right.
 Qed.
 
+Lemma morphism_frame_weakened_object Σ Γ d es σ Z :
+  definitions_ok Σ -> derivable Σ (j_ctx (morphism_frame (Sg d es) σ ++ Γ)) ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) Z star) ->
+  derivable Σ (j_tm (morphism_frame (Sg d es) σ ++ Γ) (wk (total mor_size es) Z) star).
+Proof.
+  intros checked formed typed.
+  set (P := Sg d es). set (n := sg_size P).
+  set (H := mor_ctx (wk_sg n P) (wks n σ) (vs 0 n) (wks n (one_mor d es σ))).
+  assert (width : length H = total mor_size es).
+  { unfold H. rewrite mor_ctx_length. apply RuleWidths.wk_signature_mor_length. }
+  change (derivable Σ (j_ctx ((H ++ sg_ctx es) ++ Γ))) in formed.
+  change (derivable Σ (j_tm ((H ++ sg_ctx es) ++ Γ) (wk (total mor_size es) Z) star)).
+  rewrite <- app_assoc in formed |- *.
+  pose proof (weaken_typed_term_aligned Σ (sg_ctx es ++ Γ) H Z star checked formed typed) as image.
+  now rewrite width in image.
+Qed.
+
+Lemma morphism_frame_map_motive Σ Γ d es σ Xs Z :
+  definitions_ok Σ -> derivable Σ (j_ctx (morphism_frame (Sg d es) σ ++ Γ)) ->
+  Forall (fun X => derivable Σ (j_tm Γ X star)) Xs ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) Z star) ->
+  cov (dummies (total mor_size es) ++ es) [] None (wk (total mor_size es) Z) ->
+  let P := Sg d es in
+  let C := maps (map (wk (sg_size P + sg_mor P)) Xs) (wk (sg_mor P) Z) in
+  derivable Σ (j_ty (morphism_frame P σ ++ Γ) C) /\ displayed_natural P C no_families.
+Proof.
+  intros checked formed inputs typed covariant P C. unfold C.
+  split.
+  - apply maps_formation_iff. split; [exact formed|]. split.
+    + now apply morphism_frame_weakened_object.
+    + apply Forall_map. eapply Forall_impl; [|exact inputs].
+      intros X typed_X.
+      pose proof (weaken_typed_term_aligned Σ Γ (morphism_frame P σ) X star checked formed typed_X) as image.
+      now rewrite morphism_frame_width in image.
+  - apply displayed_maps; [exact I| |exact covariant].
+    cbn [base_type fst]. unfold P. cbn [sg_mor entries].
+    rewrite total_entry_size_app, morphism_dummies_width, (Nat.add_comm (total mor_size es)).
+    apply Forall_map, Forall_forall. intros X _. now exists X.
+Qed.
+
 Theorem object_naturality_source_typed Σ Γ d es σ τ h S :
   definitions_ok Σ ->
   source_comp_index es S = None ->
@@ -73,24 +113,8 @@ Proof.
   assert (h_width : length h = m).
   { rewrite length_app, τ_width in actual_width. lia. }
   assert (ones_width : length (one_mor d es σ) = m) by apply one_mor_length.
-  assert (motive_typed : derivable Σ (j_ty (morphism_frame P σ ++ Γ) C)).
-  { apply maps_formation_iff. split; [exact formed|]. split.
-    - set (H := mor_ctx (wk_sg n P) (wks n σ) (vs 0 n) (wks n (one_mor d es σ))).
-      assert (widthH : length H = m).
-      { unfold H. rewrite mor_ctx_length. apply RuleWidths.wk_signature_mor_length. }
-      assert (frame : morphism_frame P σ = H ++ sg_ctx es) by reflexivity.
-      rewrite frame, <- app_assoc.
-      pose proof (weaken_typed_term_aligned Σ (sg_ctx es ++ Γ) H S star checked
-        ltac:(rewrite app_assoc, <- frame; exact formed) typed) as image.
-      now rewrite widthH in image.
-    - constructor; [|constructor].
-      pose proof (weaken_typed_term_aligned Σ Γ (morphism_frame P σ) V star checked formed V_typed) as image.
-      now rewrite morphism_frame_width in image. }
-  assert (guard : displayed_natural P C no_families).
-  { apply displayed_maps; [exact I| |exact target_cov].
-    change (Forall (over_ctx (total entry_size (dummies m ++ es))) [wk (n + m) V]).
-    rewrite total_entry_size_app, morphism_dummies_width. fold n.
-    rewrite (Nat.add_comm m n). constructor; [now exists V|constructor]. }
+  destruct (morphism_frame_map_motive Σ Γ d es σ [V] S
+    checked formed ltac:(now constructor) typed target_cov) as [motive_typed guard].
   assert (instance : forall k t, length k = m -> length t = n ->
     C[^k ++ t] = maps [V] (sub (at_ t) S)).
   { intros k t width_k width_t. unfold C.

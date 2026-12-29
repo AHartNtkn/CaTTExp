@@ -178,18 +178,18 @@ Proof.
   - apply IH. intros S q member. apply sources. now right.
 Qed.
 
-Theorem typed_last_operation_sources Σ Γ es Xs Z R :
+Theorem typed_last_operation_sources Σ Γ es A R :
   Forall no_base_entry es ->
-  entry_ok LastOnly [] [] None es (field (maps Xs Z) R) ->
-  derivable Σ (j_ctx (sg_ctx (field (maps Xs Z) R :: es) ++ Γ)) ->
-  Forall2 (operation_source es) Xs R.
+  entry_ok LastOnly [] [] None es (field A R) ->
+  derivable Σ (j_ctx (sg_ctx (field A R :: es) ++ Γ)) ->
+  Forall2 (operation_source es) (fst (base_type A)) R.
 Proof.
   intros no_base placed formed.
-  pose proof (displayed_field_objects_typed Σ Γ es (maps Xs Z) R I formed) as objects.
-  change (Forall (fun X => derivable Σ (j_tm (sg_ctx es ++ Γ) X star)) (Z :: Xs)) in objects.
-  apply Forall_inv_tail in objects.
-  inversion placed as [| | |? ? ? ? ? ? ? _ _ records boundaries _| | | | | | |]; subst.
-  cbn [base_type fst snd] in records, boundaries.
+  inversion placed as [| | |? ? ? ? ? ? ? _ based records boundaries _| | | | | | |]; subst.
+  pose proof (Forall_inv_tail (displayed_field_objects_typed Σ Γ es A R based formed))
+    as objects.
+  remember (fst (base_type A)) as Xs in records, boundaries, objects |- *.
+  clear HeqXs.
   apply operation_source_rel_from_pairs; [exact records|].
   intros S [r|] present.
   - destruct (RecordedMotivePlacement.in_recorded_pairs _ _ _ _ _ records present) as [record source].

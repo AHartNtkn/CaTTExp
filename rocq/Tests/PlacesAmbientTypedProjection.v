@@ -1,9 +1,9 @@
 (* A slice whose source is an ambient object with a displayed ambient map to
    the core. The slice judgment can still use a witness for this source
    that the executable slice check does not recover. *)
-From CaTTExp.Checker Require Import Check.
+From CaTTExp.Checker Require Import Check SliceWitnesses.
 From CaTTExp.Facts Require Import CoreFormation PlaceChecks Presupposition ProductProjectionTyping
-  SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
+  SliceWitnesses SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
 From CaTTExp.Kernel Require Import Rules.
 
 Local Definition ambient := [maps [var 1] (core (var 0)); star; star].
@@ -92,6 +92,30 @@ Proof.
   - rewrite app_nil_r. apply over_one, ambient_source_and_projection.
   - rewrite app_nil_r. apply lies_over_carrier.
   - change (wk 3 h = wk 1 (wk 2 h)). now rewrite wk_add.
+Qed.
+
+Theorem displayed_ambient_comparison_recovers_projection previous :
+  first_comparison_b (displayed_list_projection_b (demanded_projection previous))
+    [] Z [] prefix field_type (wk 3 h) = true.
+Proof.
+  apply (recover_ambient_unary_comparison previous [] Z [] prefix field_type
+    (wk 3 h) (wk 2 A) 1 (wk 2 h) (var 0)).
+  - reflexivity.
+  - exact prefix_carrier.
+  - rewrite app_nil_r. exact lies_over_carrier.
+  - change (wk 3 h = wk 1 (wk 2 h)). now rewrite wk_add.
+  - exists C. apply wk_zero.
+  - exists A. reflexivity.
+  - exists h. reflexivity.
+Qed.
+
+Theorem recovered_ambient_slice_step_accepts :
+  recovered_sliced_step (checks_at 2) [] Z [] body = true.
+Proof.
+  unfold recovered_sliced_step. apply orb_true_iff. right.
+  change (first_comparison_b (displayed_list_projection_b (demanded_projection (checks_at 2)))
+    [] Z [] prefix field_type (wk 3 h) && check_sliced (checks_at 2) [] Z [] prefix = true).
+  rewrite displayed_ambient_comparison_recovers_projection. reflexivity.
 Qed.
 
 Theorem ambient_projection_raw_term : star_term [] [] None value_over_core.

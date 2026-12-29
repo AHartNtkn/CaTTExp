@@ -1,8 +1,8 @@
 (* Arbitrary simultaneous input whisking on a well-formed multimap type. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution ContractionReflexivityTyping GenericTemplateInstantiation ReflexivityDirected ReflexivityTemplate
+From CaTTExp.Facts Require Import ArrowMoveScope CompleteSubstitution ContractionReflexivityTyping GenericTemplateInstantiation PartSourceArity ReflexivityDirected ReflexivityTemplate ResidualFormation
   SimultaneousWhiskArguments SimultaneousWhiskDirectedTyping SimultaneousWhiskDisk
-  SimultaneousWhiskDiskInstance SimultaneousWhiskDiskResultTyping SimultaneousWhiskDiskSyntax SimultaneousWhiskEquality.
+  SimultaneousWhiskDiskInstance SimultaneousWhiskDiskResultTyping SimultaneousWhiskDiskSyntax SimultaneousWhiskEquality SimultaneousWhiskFormation.
 Import ListNotations.
 
 Local Lemma formed_multimap_faces Σ Γ Xs Z g faces :
@@ -56,6 +56,13 @@ Proof.
     + apply whisk_disk_result_domain_equality_gap.
 Qed.
 
+Local Lemma trivial_input_whisk ps H t :
+  trivial ps None = true -> whisk ps None (Cel H t) = Cel H t.
+Proof.
+  intro triviality. change (whisk_ (S (S (dim H))) ps None (Cel H t) = Cel H t).
+  generalize (S (dim H)) as fuel. intro fuel. cbn [whisk_]. now rewrite triviality.
+Qed.
+
 Theorem simultaneous_whisk_typed Σ Γ Xs Z g fs ps t :
   definitions_ok Σ -> g <= length Xs -> typed_input_plugs Σ Γ Xs ps ->
   let H := Hom (Some (Xs,Z)) g fs in
@@ -65,10 +72,7 @@ Theorem simultaneous_whisk_typed Σ Γ Xs Z g fs ps t :
 Proof.
   intros checked gap plugs H formed typed R.
   destruct (trivial ps None) eqn:active.
-  - assert (same : R = Cel H t).
-    { unfold R. change (whisk ps None (Cel H t)) with (whisk_ (S (S (dim H))) ps None (Cel H t)).
-      generalize (S (dim H)) as fuel. intro fuel. cbn [whisk_]. now rewrite active. }
-    rewrite same. now split.
+  - unfold R. rewrite trivial_input_whisk by exact active. now split.
   - pose proof (typed_plugs_fit _ _ _ _ plugs) as fit.
     destruct (whisk_disk_application_inputs Σ Γ Xs Z g fs ps t checked formed typed plugs active)
       as (term_eq & subst & instance).
@@ -100,4 +104,96 @@ Proof.
   cbn [base_of] in base. subst base'.
   rewrite <- type_eq in formed, typed.
   exact (simultaneous_whisk_typed Σ Γ Xs Z g fs _ t checked gap plugs formed typed).
+Qed.
+
+(* A field motive has a type over its frame before the frame supplies a term
+   of the field. The two boundaries suffice to type a positive-dimensional
+   whisk result. *)
+Local Lemma flattened_inputs_typed Σ Γ Xs ps :
+  typed_input_plugs Σ Γ Xs ps ->
+  Forall (fun X => derivable Σ (j_tm Γ X star)) Xs ->
+  Forall (fun X => derivable Σ (j_tm Γ X star)) (flat_ins Xs ps).
+Proof.
+  induction 1; intro typed; cbn [flat_ins].
+  - destruct Xs; exact typed.
+  - inversion typed; subst. constructor; auto.
+  - inversion typed; subst. apply Forall_app. auto.
+Qed.
+
+Lemma simultaneous_whisk_type_formed Σ Γ Xs Z g fs ps t :
+  definitions_ok Σ -> g <= length Xs -> typed_input_plugs Σ Γ Xs ps ->
+  let H := Hom (Some (Xs,Z)) g fs in
+  derivable Σ (j_ty Γ (ty_of H)) ->
+  derivable Σ (j_ty Γ (ty_of (hom_of (whisk ps None (Cel H t))))).
+Proof.
+  intros checked gap plugs H formed.
+  destruct (trivial ps None) eqn:active.
+  - now rewrite trivial_input_whisk by exact active.
+  - unfold H. rewrite whisk_disk_exact by exact active. cbn [hom_of].
+    unfold H in formed. clear H. destruct fs as [|[[k x] y] fs] using rev_ind.
+    + apply maps_formation_iff in formed as (ctx & output_typed & input_types).
+      change (derivable Σ (j_ty Γ (maps (flat_ins Xs ps) Z))).
+      apply maps_formation_iff. repeat split; try assumption. now apply flattened_inputs_typed.
+    + set (H := Hom (Some (Xs,Z)) g fs).
+      set (K := with_face H k x y).
+      change (Hom (Some (Xs,Z)) g (fs ++ [(k,x,y)])) with K in formed |- *.
+      unfold K in formed |- *. rewrite reflexivity_type_add_face in formed.
+      destruct (reflexivity_cell_premises _ _ _ _ _ _ _ formed) as (lower & left & right & allowed & _).
+      destruct (simultaneous_whisk_typed Σ Γ Xs Z g fs ps x checked gap plugs lower left) as (domain & left').
+      destruct (simultaneous_whisk_typed Σ Γ Xs Z g fs ps y checked gap plugs lower right) as (_ & right').
+      assert (result_type : forall u, ty_of (hom_of (whisk ps None (Cel H u))) = ty_of (whisk_result_hom ps H)).
+      { intro u. unfold H. now rewrite whisk_disk_exact by exact active. }
+      fold H in domain, left', right'.
+      rewrite (result_type x) in domain, left'. rewrite (result_type y) in right'.
+      rewrite whisk_result_type_snoc. apply reflexivity_cell_formation; [exact domain|exact left'|exact right'|].
+      apply whisk_result_gap_shape; [discriminate|exact allowed].
+Qed.
+
+Theorem ordinary_along_type_formation Σ Γ self d es a σ τ h ones t :
+  definitions_ok Σ ->
+  let A := sub_ty (at_ τ) (atom_ty a) in
+  of_maps A -> derivable Σ (j_ty Γ A) ->
+  typed_input_plugs Σ Γ (inputs (view A)) (map (source_map self d es σ τ h ones) (sources a)) ->
+  derivable Σ (j_ty Γ (ty_of (hom_of (along self d es a σ τ h ones t)))).
+Proof.
+  intros checked A based formed plugs. unfold along. fold A.
+  pose proof (SimultaneousWhiskDirectedTyping.formed_type_view Σ Γ A formed) as type_eq.
+  pose proof (SimultaneousWhiskDirectedTyping.formed_view_gap Σ Γ A formed) as gap.
+  destruct (SimultaneousWhiskDirectedTyping.map_view_base A based) as (Xs & Z & base).
+  destruct (view A) as [base' g fs]. cbn [base_of] in base. subst base'.
+  rewrite <- type_eq in formed.
+  exact (simultaneous_whisk_type_formed Σ Γ Xs Z g fs _ t checked gap plugs formed).
+Qed.
+
+(* The recorded source actions determine the flattened input boundary. The
+   positive-dimensional faces change neither the input list nor the target. *)
+Lemma simultaneous_whisk_base Xs Z g fs ps t :
+  let R := ty_of (hom_of (whisk ps None (Cel (Hom (Some (Xs,Z)) g fs) t))) in
+  of_maps R /\ base_type R = (flat_ins Xs ps, Z).
+Proof.
+  cbn zeta.
+  assert (base : base_of (view (ty_of (hom_of (whisk ps None (Cel (Hom (Some (Xs,Z)) g fs) t))))) =
+    Some (flat_ins Xs ps, Z)).
+  { rewrite view_ty_of_base. destruct (trivial ps None) eqn:active.
+    - rewrite trivial_input_whisk by exact active. cbn [hom_of base_of].
+      now rewrite SimultaneousWhiskFormation.flat_inputs_without_plugs by exact active.
+    - rewrite whisk_disk_exact by exact active. reflexivity. }
+  set (A := ty_of (hom_of (whisk ps None (Cel (Hom (Some (Xs,Z)) g fs) t)))) in base |- *.
+  assert (based : of_maps A).
+  { clearbody A. induction A; cbn [of_maps view base_of] in *; [discriminate|exact I|now apply IHA]. }
+  split; [exact based|]. rewrite map_type_base in base by exact based. now injection base.
+Qed.
+
+Lemma ordinary_along_base self d es a σ τ h ones t :
+  let A := sub_ty (at_ τ) (atom_ty a) in
+  of_maps A ->
+  let R := ty_of (hom_of (along self d es a σ τ h ones t)) in
+  of_maps R /\ base_type R =
+    (flat_ins (fst (base_type A)) (map (source_map self d es σ τ h ones) (sources a)), snd (base_type A)).
+Proof.
+  intros A based R. unfold R, along. fold A.
+  pose proof (map_type_base A based) as base.
+  destruct (base_type A) as [Xs Z]. destruct (view A) as [base' g fs].
+  cbn [base_of] in base. subst base'.
+  exact (simultaneous_whisk_base Xs Z g fs _ t).
 Qed.

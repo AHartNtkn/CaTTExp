@@ -1,4 +1,4 @@
-(* The kernel's Last placement and displayed typing supply the operation fragment. *)
+(* Last placement and displayed typing supply the ordinary operation fragment. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import AmbientLiftFormation JudgmentPresentations LastCommaCovariance
@@ -33,22 +33,105 @@ Proof.
   destruct X; try contradiction. unfold core in impossible. discriminate.
 Qed.
 
-Theorem formed_last_carrier_map_operations Σ Γ es :
-  last_carrier_map_entries es -> all_entries LastOnly [] [] None es ->
+Inductive last_plain_map_entries : list entry -> Prop :=
+| last_plain_map_empty : last_plain_map_entries []
+| last_plain_map_carrier es :
+    last_plain_map_entries es -> last_plain_map_entries (carrier :: es)
+| last_plain_map_entry es A R :
+    last_plain_map_entries es -> of_maps A ->
+    (over_ctx (total entry_size es) (snd (base_type A)) \/
+      from_carrier [] [] None es (snd (base_type A))) ->
+    last_plain_map_entries (field A R :: es).
+
+Lemma last_plain_map_field es Xs Z R :
+  last_plain_map_entries es ->
+  (over_ctx (total entry_size es) Z \/ from_carrier [] [] None es Z) ->
+  last_plain_map_entries (field (maps Xs Z) R :: es).
+Proof. intros. apply last_plain_map_entry; [assumption|exact I|assumption]. Qed.
+
+Local Lemma last_plain_field_target es A R :
+  entry_ok LastOnly [] [] None es (field A R) ->
+  over_ctx (total entry_size es) (snd (base_type A)) \/
+    from_carrier [] [] None es (snd (base_type A)) ->
+  operation_target es (snd (base_type A)).
+Proof.
+  intros placed [[W ambient]|source].
+  - rewrite <- ambient. apply operation_ambient_target.
+  - apply operation_from_carrier_target; [exact source|].
+    inversion placed as [| | |? ? ? ? ? ? ? _ _ _ between _| | | | | | |]; subst.
+    inversion between; subst; try discriminate. now rewrite app_nil_r in *.
+Qed.
+
+Theorem formed_last_plain_map_operations Σ Γ es :
+  last_plain_map_entries es -> all_entries LastOnly [] [] None es ->
   derivable Σ (j_ctx (sg_ctx es ++ Γ)) -> operation_entries es.
 Proof.
-  induction 1 as [|es layout IH|es Xs R i layout IH carrier]; intros placed formed.
+  induction 1 as [|es layout IH|es A R layout IH based target]; intros placed formed.
   - constructor.
   - inversion placed; subst. constructor. eapply IH; [eassumption|].
     change (derivable Σ (j_ctx ([star] ++ (sg_ctx es ++ Γ)))) in formed.
     now apply (context_suffix Σ [star] _) in formed.
   - inversion placed as [|? ? ? ? ? ? earlier head]; subst.
-    apply operation_field; [|exact carrier|].
+    apply operation_field_at; [|exact based|exact (last_plain_field_target _ _ _ head target)|].
     + apply IH; [exact earlier|].
-      change (derivable Σ (j_ctx ([maps Xs (var i)] ++ (sg_ctx es ++ Γ)))) in formed.
-      now apply (context_suffix Σ [maps Xs (var i)] _) in formed.
+      change (derivable Σ (j_ctx ([A] ++ (sg_ctx es ++ Γ)))) in formed.
+      now apply (context_suffix Σ [A] _) in formed.
     + eapply typed_last_operation_sources; [|exact head|exact formed].
       exact (last_prefix_has_no_base _ _ _ _ _ earlier eq_refl).
+Qed.
+
+Theorem formed_last_carrier_map_operations Σ Γ es :
+  last_carrier_map_entries es -> all_entries LastOnly [] [] None es ->
+  derivable Σ (j_ctx (sg_ctx es ++ Γ)) -> operation_entries es.
+Proof.
+  intros layout. apply formed_last_plain_map_operations.
+  induction layout.
+  - apply last_plain_map_empty.
+  - now apply last_plain_map_carrier.
+  - apply last_plain_map_field; [assumption|]. right. now apply from_X.
+Qed.
+
+Local Lemma last_plain_map_signature_operations Σ Γ es :
+  last_plain_map_entries es -> all_entries LastOnly [] [] None es ->
+  last_signature_over Σ Γ es -> operation_entries es.
+Proof.
+  intros layout ordinary signature.
+  apply signature_over_iff in signature.
+  exact (formed_last_plain_map_operations Σ Γ es layout ordinary
+    (Forall_inv (Forall_inv_tail signature))).
+Qed.
+
+Theorem last_plain_map_lift_rule_formation Σ Γ es s i A ps :
+  definitions_ok Σ -> last_plain_map_entries es -> all_entries LastOnly [] [] None es ->
+  rule_tm Σ Γ (lft (Sg Last es) s i) = Some (ps, A) ->
+  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
+Proof.
+  intros checked layout ordinary row premises.
+  destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & signature & _).
+  exact (operation_lift_rule_formation _ _ _ _ _ _ _ _ checked
+    (last_plain_map_signature_operations Σ Γ es layout ordinary signature) row premises).
+Qed.
+
+Theorem last_plain_map_lift_contraction_formation Σ Γ es s T δ :
+  definitions_ok Σ -> last_plain_map_entries es -> all_entries LastOnly [] [] None es ->
+  telescope_contracts Σ Γ (eLift (Sg Last es) s) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked layout ordinary contract.
+  destruct (lift_contraction_inputs _ _ _ _ _ _ _ contract) as (signature & _ & _).
+  exact (operation_lift_contraction_formation _ _ _ _ _ _ _ checked
+    (last_plain_map_signature_operations Σ Γ es layout ordinary signature) contract).
+Qed.
+
+Theorem last_plain_map_mor_rule_formation Σ Γ es s T δ :
+  definitions_ok Σ -> last_plain_map_entries es -> all_entries LastOnly [] [] None es ->
+  telescope_contracts Σ Γ (eMor (Sg Last es) s) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked layout ordinary contract.
+  destruct (operation_mor_contraction_inputs _ _ _ _ _ _ _ contract) as (display & _).
+  exact (operation_mor_rule_formation _ _ _ _ _ _ _ checked
+    (formed_last_plain_map_operations Σ Γ es layout ordinary display) contract).
 Qed.
 
 Theorem last_signature_carrier_map_operations Σ Γ es :

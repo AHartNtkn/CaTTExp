@@ -13,5 +13,14 @@ Definition monoid := sig First 0 [carrier; op_ (maps [] (v 0)); op_ (maps [v 0; 
 Definition cells := let m := maps [v 0] (v 1) in let a := cell To 1 m (v 2) (v 3) in
   sig First 1 [carrier; op_ m; op_ m; op_ a; op_ a; op_ (cell To 1 a (v 4) (v 5))] [v 0].
 Definition list_source := sig First 1 [carrier; op_ (maps [v 0; tensor (v 1) (v 1)] (v 1))] [v 0].
+(* H.6. One ambient input and two carrier inputs recorded at different cuts.
+   The equality field follows a directed cell in gap 1 of the three-input map. *)
+Definition mixed_middle_fields :=
+  let A := maps [v 1; v 2; v 0] (v 0) in
+  let records := [Some 1; None; Some 2] in
+  let B := cell To 1 (wk_ty 2 A) (v 1) (v 0) in
+  Sg First [field (cell Eq 1 (wk_ty 1 B) (v 0) (v 0)) records;
+    field B records; field (wk_ty 1 A) records; field A records; carrier; carrier].
 Definition structures (_ : unit) : list test := mor_ok [] nat_sg ++ lift_ok [] nat_sg ++ mor_ok [] monoid ++ lift_ok [] monoid ++ mor_ok (G [star]) cells ++ mor_ok (G [star]) list_source
-  ++ gens_ok Gmw (cell_over_base moved_back) ++ mor_ok Gmw (cell_over_base moved_back) ++ lift_ok Gmw (cell_over_base moved_back) ++ gens_ok Gm over_base ++ mor_ok Gm over_base ++ lift_ok Gm over_base ++ lift_ok Gm (comma_sg Cocart After (v 2) (v 1) (v 0)) ++ lifts_ok Gm (comma_sg Cart Before (v 2) (v 1) (v 0)) (gens (comma_sg Cart Before (v 2) (v 1) (v 0))).
+  ++ gens_ok Gmw (cell_over_base moved_back) ++ mor_ok Gmw (cell_over_base moved_back) ++ lift_ok Gmw (cell_over_base moved_back) ++ gens_ok Gm over_base ++ mor_ok Gm over_base ++ lift_ok Gm over_base ++ lift_ok Gm (comma_sg Cocart After (v 2) (v 1) (v 0)) ++ lifts_ok Gm (comma_sg Cart Before (v 2) (v 1) (v 0)) (gens (comma_sg Cart Before (v 2) (v 1) (v 0)))
+  ++ mor_ok [star] mixed_middle_fields ++ lift_ok [star] mixed_middle_fields.

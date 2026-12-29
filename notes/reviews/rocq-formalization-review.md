@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `afc1bb07e` (2026-12-29).
+**Last commit reviewed:** `d67fc5e41` (2026-12-29).
 
 ## What is checked at each push
 
@@ -84,6 +84,14 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
   - *Repair.* The sheet already asks for it: a term records every premise, and a part is left out only if it can be computed from the rest without typing (*Displayed boundaries*, §1). So `con` and `conb` at `eMor` should carry the families fs, and the rule should read them from the term. With that, (nat) at a cell between families is checked without search, and the second premise of Thm 7 should go, since the names in the data are then names of the term. The first premise is not affected. The sheet's list of what each former carries did not mention this case, and neither did Def 11 of the list. Both now do.
 - **R-4** has the same form in the slice relation, where a projection is chosen and not recorded. Recording it there would settle R-4 too.
 - **R-2** and **R-5** stay open.
+
+### 4. `d67fc5e41` (1 commit, 2026-12-29): passes, and Thm 3 is proved
+
+- **Thm 3 (substitution) is proved** for any checked list of definitions, with no other premise. `Statements.Thm3` has the seven judgments that the list names, for all contexts and all substitutions. I compared it with the list word by word, and nothing is missing.
+- **The open statement behind Thms 1, 3 and 7 is proved.** `aligned_slice_ambient_transport` was a premise in reviews 2 and 3, and is now a theorem. The renaming results no longer need a premise on slices. Thm 1 has no audited statement yet.
+- **Two premises were added to the kernel**, in the relation for signatures over Core(Z): a nested signature must be first or last (`lies_structure`), and the source value of a cone must be a term of ⋆ (`sliced_cone`). The sheet says both, since U(Ψ) and terms of ⋆ are defined only for such data. The rules had accepted malformed values there, and the statement above failed for these. No accepted test is lost, and there are new accepted tests for a nested signature that uses a carrier around it.
+- *Checked:* clean build, `make audit` and `make timing` (Parts A and B in 62.9 s), all quick tests and all 343 slow tests pass. No axioms.
+- **R-6 stays open.** Its statement `supported_naturality_with_missing_names` is now the only unproved premise in the typing of the contraction substitution (Thm 7). R-2, R-4 and R-5 are unchanged.
 
 ### The two repaired defects, on the sheet and in the native checker (2026-12-29)
 

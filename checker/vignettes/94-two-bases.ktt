@@ -1,0 +1,31 @@
+-- Vignette 94 (S156). A carrier over Core(Z) and over ⋆ (sheet §8: "the
+-- carrier of a first Ψ may lie over ⋆ too"): a first part of ⋆ for each point
+-- of Core(Z). A carrier has at most one base, and Core(Z) is not counted in a
+-- signature over Core(Z), since it stands for ⊤ there. So a carrier with a map
+-- to an object and a family is accepted only if that object is a Core(Z) and
+-- the whole signature is one over Core(Z).
+-- An entry a that ends in W is followed by its cell over Core(Z), and then by
+-- its value over ⋆.
+import "core"
+-- one object E for each point z, with its family E_z over ⊤
+let P (Z : *) (E : Fib(Core(Z))) := First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == id(Core(Z))) (wa : a over E) }
+check "a family of parts of *" (Z : *) (E : Fib(Core(Z))) : * := car(P(Z, E); W)
+check "its family" (Z : *) (E : Fib(Core(Z))) : * := car(P(Z, E); G.E)
+let lW (Z : *) (E : Fib(Core(Z))) := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); W)
+check "(lift) at the carrier" (Z : *) (E : Fib(Core(Z))) : car(P(Z, E); W) -> car(P(Z, E); W) := lW(Z, E)
+check "the map to Core(Z) is preserved" (Z : *) (E : Fib(Core(Z))) : _ := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); p)
+check "the total object" (Z : *) (E : Fib(Core(Z))) : _ := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); G.E)
+check "a" (Z : *) (E : Fib(Core(Z))) : _ := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); a)
+check "oa" (Z : *) (E : Fib(Core(Z))) : _ := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); oa)
+check "wa" (Z : *) (E : Fib(Core(Z))) : _ := liftS(P(Z, E); car(P(Z, E); W), ups(P(Z, E); p), El(P(Z, E); G), ups(P(Z, E); a), ups(P(Z, E); oa), ups(P(Z, E); wa.m), ups(P(Z, E); wa.c), ups(P(Z, E); wa.i), ups(P(Z, E); wa.j); wa.m)
+
+-- as a value over ⋆, with the family of the carrier around as a value inside
+check "a part of * with El_x, for each x" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X)
+  (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (G : Fib(W)) (a : Core(X) -> W) (oa : comp(a, p) == id(Core(X))) (wa : a over pull(incl(X); F)) })) }; X)
+
+-- refused
+fail "two bases, the first one no core" (Z B : *) (E : Fib(B)) : * := car(First{ (W : *) (p : W -> B) (G : Fib(W)) (a : B -> W) (oa : comp(a, p) == id(B)) (wa : a over E) }; W)
+fail "not over Core(Z)" (Z : *) (c : Core(Z) -> Core(Z)) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == c) (wa : a over E) }; W)
+fail "no value" (Z : *) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == id(Core(Z))) }; W)
+fail "no cell over Core(Z)" (Z : *) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (wa : a over E) }; W)
+fail "a last one" (Z : *) : * := car(Last{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) }; W)

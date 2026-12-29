@@ -66,6 +66,16 @@ impl Checker {
         let z = self.second_entry(b).filter(|_| a.is_empty())?;
         if self.core_of(z).ok()? == y { Some(z) } else { None }
     }
+    /// (z, Core(z)), if b has a carrier over ⋆ with a map to its base Core(z).
+    /// Only a signature over Core(z) has one, since Core(z) stands for ⊤ there
+    pub(crate) fn two_bases(&mut self, b: BrepId, es: &[Entry]) -> Option<(TmId, TmId)> {
+        let star = self.st.star;
+        if !self.sig_stars(b).iter().any(|s| matches!(s.k, StarK::El(_)) && s.at > 0 && es[s.at as usize - 1].ty != star) {
+            return None;
+        }
+        let y = self.second_entry(b)?;
+        Some((self.core_arg(y)?, y))
+    }
     /// B, if the signature b starts with X : ⋆, p : X → B for an object B that
     /// is not over X
     fn second_entry(&mut self, b: BrepId) -> Option<TmId> {
@@ -112,7 +122,7 @@ impl Checker {
 
     /// Ψ under `pl`, which has Z and Core(Z): the table of places, and then
     /// the condition that everything in it lies over Core(Z)
-    fn check_over_core(&mut self, b: BrepId, pl: &Places) -> R<()> {
+    pub(crate) fn check_over_core(&mut self, b: BrepId, pl: &Places) -> R<()> {
         let Brep::Sig(last, es, ..) = self.st.breps.get(b).clone() else { return Err("internal: not a signature".into()) };
         self.check_sig_at(b, last, &es, Some(pl))?;
         self.sliced(b, last, &es, pl)

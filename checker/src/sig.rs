@@ -56,7 +56,11 @@ impl Checker {
             return Ok(());
         }
         let (last, es) = self.sig_entries(b)?;
-        self.check_sig_at(b, last, &es, Some(&Places::default()))?;
+        match self.two_bases(b, &es) {
+            // with the base Core(Z) it is a signature over Core(Z) (sheet §8)
+            Some(core) => self.check_over_core(b, &Places { core: Some(core), ..Places::default() })?,
+            None => self.check_sig_at(b, last, &es, Some(&Places::default()))?,
+        }
         self.sig_table_ok.insert(b);
         Ok(())
     }
@@ -195,7 +199,7 @@ impl Checker {
                 valued = None;
                 continue;
             }
-            if let (Some(d), None) = (valued, pending) {
+            if let (Some(d), None, true) = (valued, pending, table) {
                 return Err(format!("signature entry {}: {} ends in a carrier over ⋆, so the next entry is its value", nm(j), nm(d)));
             }
             if !e.marks.is_empty() {

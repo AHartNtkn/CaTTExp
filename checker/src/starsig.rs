@@ -266,7 +266,7 @@ impl Checker {
         if !matches!(k, StarK::El(_) | StarK::Cell(..) | StarK::Cell1(..)) {
             // the declaration d before the entry, into a carrier over ⋆
             let mut found = None;
-            for &d in vals[..at].iter().rev().take(if pl.core.is_some() { 2 } else { 1 }) {
+            for &d in vals[..at].iter().rev().take(if pl.core.is_some() || !table { 2 } else { 1 }) {
                 let td = self.infer(d)?;
                 let Ok((_, x)) = self.sig_entry_parts(td) else { break };
                 if let Some((v, g)) = self.el_of.get(&x).cloned() {
@@ -287,7 +287,7 @@ impl Checker {
         match k {
             StarK::El(_) => {
                 let over = |ck: &Checker, j: usize| matches!(ck.st.tyd(es[j].ty), Ty::Arr(s, ..) if *s == star);
-                if at == 0 || !(es[at - 1].ty == star || pl.core.is_some() && at > 1 && es[at - 2].ty == star && over(self, at - 1)) {
+                if at == 0 || !(es[at - 1].ty == star || (pl.core.is_some() || !table) && at > 1 && es[at - 2].ty == star && over(self, at - 1)) {
                     return Err("Fib(X) comes right after its carrier X : *, and a carrier has at most one base".into());
                 }
                 if table && last {

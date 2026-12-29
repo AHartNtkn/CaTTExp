@@ -229,19 +229,19 @@ With (P), §4b reduces (P⁺) to this. ∎
 
 ## 4e. (P) holds in truncated objects
 
-*Added 2026-12-29. Read, holds with the repairs L-1 to L-3, which are written in (review, Update 10). The repaired text is not read again.* It makes precise the remark in §4a that every direct argument gives directed cells one dimension higher.
+*Added 2026-12-29. Read twice, holds; the repairs L-1 to L-3, M-1 and M-2 are written in (review, Updates 10 and 11).* It makes precise the remark in §4a that every direct argument gives directed cells one dimension higher.
 
 > **Proposition T.** In K₀, (P) holds, for every m, in every object that is `trunc n` for some n.
 
 *Proof.* Induct on n, for all objects at once. Let X be `trunc n`. Fix y and m : r ; y → r′, and let H be the hom that contains r′. It is `trunc (n − 1)`, so (P) holds in it by induction. For κ : r′ → s write [y; m] ; [1; κ] = [y; Φ(κ)]. So Φ is a map from r′ ↓ H to r ; y ↓ H over H, and Φ(1) ≡ m by units. The claim is Φ(κ) ≡ m · κ.
 1. *One direction.* Let κ̂ : 1 → κ be the arrow [κ; 1] of r′ ↓ H. Φ(κ̂) is an arrow from m to Φ(κ) over κ. By (lift→) it is a 3-cell f : m · κ → Φ(κ) of X, natural in κ and trivial at κ = 1.
-2. *The other direction.* Use naturality in r′. On the object of pairs (κ : r′ → s), with s fixed, there is the arrow (κ : r′ → s) → (1 : s → s) given by κ. Its image gives, by (lift→) and units, a 3-cell g : Φ(κ) → m · κ, natural in κ and trivial at κ = 1.
+2. *The other direction.* Use naturality in r′. On the object of triples (r′, m, κ : r′ → s), with s fixed, there is the arrow (r′, m, κ) → (s, m · κ, 1) made of [κ; 1] and the unit law for κ. Φ sends it to an arrow from Φ_m(κ) to Φ_{m·κ}(1) ≡ m · κ over 1_s. By (lift→) and units this is a 3-cell g : Φ(κ) → m · κ, natural in κ and trivial at κ = 1.
 3. *One dimension up.* w := f ; g is an endocell of m · κ, natural in κ and trivial at κ = 1. The image of κ̂ under κ ↦ (m · κ, w_κ) is a filler whose ends are composites of [κ; 1] with vertical cells. To read it as a cell between w and 1 one needs (P) in H and its homs, one dimension lower. This is the induction hypothesis, and not a unit law. The other gap gives a cell in the other direction. The same holds for g ; f, and for the composites of the new cells, in every dimension.
 4. *The end.* In dimension n + 1 all cells of X are invertible, so the last cells are of type ≡. Going down with (eqv), each pair of cells before them is a pair of inverses, and so f is invertible. For n ≤ 2 f is invertible at once. Hence Φ(κ) ≡ m · κ. ∎
 
 **What this says.**
-- *A separating model needs an object that is not truncated at any n, with defects in every iterated hom, and with cells that have inverses up to cells that have inverses, and so on without end, and that are not of type ≡.* The idempotent ω of §4c, in a setting where all 3-cells are identities, is no candidate, since (P) and so ω ≡ 1 would hold there, if the families that Theorems C and F use are truncated too.
-- *The missing step is a limit.* K₀ gives f, g and all the higher cells, each by the same term. A rule "such a tower is of type ≡" would give (P), but it has infinitely many premises, and the standard model with inductive equivalences does not satisfy it in general. So it is no candidate for the kernel. It does show that (P) could fail only by the difference between ≡ and a tower of directed inverses.
+- *In a separating model (P) fails in an object that is not truncated at any n.* There are two cases. (i) Some object has (P) failing, while (P) holds in all its iterated homs. Then steps 1 to 3 give the endless tower: f has inverses up to cells that have inverses, and so on, and f is not of type ≡. (ii) Every object where (P) fails has an iterated hom where it fails again, and so on down without end. Then nothing is said about a tower. The idempotent ω of §4c, in a setting where all 3-cells are identities, is no candidate, since (P) and so ω ≡ 1 would hold there, if the families that Theorems C and F use are truncated too.
+- *In case (i) the missing step is a limit.* K₀ with (P) in the homs gives f, g and all the higher cells, each by the same term. A rule "such a tower is of type ≡" would exclude case (i), but it has infinitely many premises, and the standard model with inductive equivalences does not satisfy it in general. So it is no candidate for the kernel.
 - *A smaller question.* If ⟦D²⟧ is `trunc n` for some n in K₀, then (P) for m = 1 holds in it at the generic κ, and so everywhere. For general m the same holds with the free object on (r, y, r′, m, κ) in place of ⟦D²⟧. On the full sheet these are `trunc 2`, by (H) and (P⁺), so by (P) itself.
 
 ## 5. What this says about the sheet

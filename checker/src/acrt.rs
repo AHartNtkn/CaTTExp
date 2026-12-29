@@ -3999,6 +3999,62 @@ impl Checker {
         Ok((atoms, kx, ws, ups))
     }
 
+    /// F_ky's atoms: F_kx's with one arrunit (ky := uniq(c)⁻¹), repeats dropped
+    #[allow(clippy::type_complexity)]
+    pub(crate) fn rt_fky_atoms(&mut self, a1: &[TmId]) -> R<(Vec<(String, TmId)>, TmId, Vec<TmId>, Vec<TmId>)> {
+        let (atoms, _, ws, ups) = self.rt_fkx_atoms(a1, a1)?;
+        let mut out: Vec<(String, TmId)> = vec![];
+        for (n, t) in atoms { if !out.iter().any(|x| x.1 == t) { out.push((n, t)); } }
+        let (p, q, r) = (a1[0], a1[1], a1[2]);
+        let (c, c0, c1, ci) = (a1[3], a1[4], a1[5], a1[6]);
+        let u1 = self.arr_uniq0(p, q, r, c, c0, c1, ci)?;
+        let ky = self.esym1(u1)?;
+        Ok((out, ky, ws, ups))
+    }
+
+    /// H_ε : ky ▹ x_ε ≡ c_ε ; k_ε⁻¹ (ε = 0, 1, k_ε the lift's own), F_ky's
+    /// move identities
+    pub(crate) fn rt_fky_h(&mut self, a1: &[TmId]) -> R<(TmId, TmId)> {
+        let (atoms, ky, ws, ups) = self.rt_fky_atoms(a1)?;
+        let atr: Vec<(&str, TmId)> = atoms.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let (c0, c1) = (a1[4], a1[5]);
+        let f = vec![a1[0], a1[1], a1[2]];
+        let kl0 = self.acs_sg_pub(SgK::ArrK0, f.clone())?;
+        let kl1 = self.acs_sg_pub(SgK::ArrK1, f.clone())?;
+        let n = ws.len();
+        let mut hs = vec![];
+        for (e, (z, ce, de)) in [(ups[0], c0, kl0), (ups[1], c1, kl1)].into_iter().enumerate() {
+            let w = self.acs_wz(ky, &ws, z)?;
+            let ds = self.esym1(de)?;
+            let r = self.etr_any(ce, ds)?;
+            hs.push(self.rt_gen_k(Some(&format!("fky_h{}_{}", e, n)), w, r, &atr).map_err(|x| format!("[Hy{}] {}", e, x))?);
+        }
+        Ok((hs[0], hs[1]))
+    }
+
+    /// F_ky in move form: leaf 5 ≡ MVK(c[i]; H₀, H₁) ; MVMV⁻¹ ; mvcong(cᵢ) ;
+    /// mvinv(kᵢ), the lift's own k₀, k₁, kᵢ in place of U_θ's
+    pub(crate) fn rt_fky2(&mut self, a1: &[TmId], l5: TmId, h0: TmId, h1: TmId) -> R<TmId> {
+        let (atoms, _, ws, _) = self.rt_fky_atoms(a1)?;
+        let atr: Vec<(&str, TmId)> = atoms.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let (c0, c1, ci) = (a1[4], a1[5], a1[6]);
+        let f = vec![a1[0], a1[1], a1[2]];
+        let d0 = self.acs_sg_pub(SgK::ArrK0, f.clone())?;
+        let d1 = self.acs_sg_pub(SgK::ArrK1, f.clone())?;
+        let di = self.acs_sg_pub(SgK::ArrKi, f.clone())?;
+        let (_, ll, _) = self.eq_ends(l5)?;
+        let Tm::Coh(_, la) = self.st.tmd(ll).clone() else { return Err("F_ky″: leaf 5's lhs is mv(c[i]; …)".into()) };
+        let s = *la.last().unwrap();
+        let d0s = self.esym1(d0)?;
+        let d1s = self.esym1(d1)?;
+        let x1 = self.abc_mvk(s, h0, h1)?;
+        let x2 = { let m = self.acc_mvmv(s, c0, c1, d0s, d1s)?; self.mf_esym(m)? };
+        let x3 = self.acs_mvcong_pub(ci, d0s, d1s)?;
+        let x4 = self.abc_mvinv(di)?;
+        let ee = self.mf_chain(vec![x1, x2, x3, x4])?;
+        self.rt_gen_k(Some(&format!("fky2_{}", ws.len())), l5, ee, &atr).map_err(|x| format!("[F_ky″] {}", x))
+    }
+
     /// H_ε : kx ▹ x_ε ≡ c_ε ; d_ε⁻¹ (ε = 0, 1), F_kx's move identities, each
     /// one GEN over F_kx's atoms
     pub(crate) fn rt_fkx_h(&mut self, a1: &[TmId], a2: &[TmId]) -> R<(TmId, TmId)> {

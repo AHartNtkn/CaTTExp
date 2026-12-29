@@ -1,4 +1,4 @@
-# Four changes to the Rocq kernel
+# Five changes to the Rocq kernel
 
 *2026-12-29. For everyone who works on `rocq/`.*
 
@@ -8,8 +8,9 @@
 | 2 | A term of (con) at (mor) carries the families that its type C goes between | **Done** by you in `71ebb693e`. Reviewed, right |
 | 3 | A type C := w → w′ is no longer allowed at (mor), S ×_X E is a covariant target, and the map of a cell between families ends in a covariant object | **Done** by you in `71ebb693e` and `160451d4d`. Reviewed, right. The composite on the left side and Lemma 3, which stood here before, are **not needed** |
 | 4 | (form), (lift) and (mor) take a first signature whose carrier lies over Core(Z) and over ⋆ | **Done** by you in `b4b36dbc5` and `a398290c8`. Reviewed, right |
+| 5 | A map over Γ into Core(Z) is a projection of its source, and no family is made up for it | **Open**, yours |
 
-The list, `complete-rocq-formalization.md`, already has all four, in Defs 11, 14 and 15.
+The list, `complete-rocq-formalization.md`, already has all five, in Defs 11, 14 and 15.
 
 # Part 1. The value of an entry is given over the entries before it
 
@@ -143,3 +144,29 @@ Definition any_signature (P : sg) : Prop :=
 **What we ran.** We tried this in a copy of the checker, on a family over an object S, with Z := S. Ψ has the carrier W over Core(S) and ⋆, an entry a : Core(S) → W over the family pulled back along Core(S) → S, and an entry d from the total object of El to W, over the pullback of El to that object. We checked (form), the contraction at (lift) with every component of the lift, and the contraction at (mor), at ⋆⁺ ◁ and at ⋆⁻ ▷. Without a change all of these are refused. With only `first_or_last` changed, (form) passes and (lift) fails at d. With both changed, everything passes, on your version `fd0cb3729`. One component at d takes about 25 minutes. Your tests in `CoreSliceMorphisms.v` have since run (lift) and (mor) at both signatures on both sides, and all pass. The version before `71ebb693e` failed at one component of the lift, for d, because S ×_X E was not covariant. So that change is needed here too.
 
 **Tests to add.** The two signatures above as accepted ones. As refused ones: a carrier over ⋆ and over an object B that is not a Core(Z), a cell of a over a map other than the identity, and the entry a without its cell over Core(Z) or without its value. `checker/vignettes/99-two-bases.ktt` has them for the native checker.
+
+# Part 5. A map over Γ into Core(Z) is a projection of its source
+
+*State:* **open**, 2026-12-29. It settles the question that `rocq/Formalization.md` leaves open about `lies_value` and vignette 99, line 28.
+
+**What is wrong.** `lies_value` takes a value w that occurs only in the derivation. If w is `itself N (Fam v s G)` with a family over Γ, then `family_ok` checks only the scope and the number of the terms G. So the derivation can name any map over Γ into Core(Z), with arbitrary terms in place of the lifts, and nobody types them. Your checker refuses this since `1b69bd8ae`, but the rules allow it, so Thm 12 cannot hold as things are.
+
+**The decision.** The map is allowed, and the rule says so openly. If w : S → Core(Z) is over Γ, then its type is, so Z is over Γ. No morphism moves w or Core(Z). Every arrow of Core(Z) is invertible, so w is a family over Core(Z) up to ≡, and the lifts are not used. Two readers checked this by hand. To refuse the map instead, the rules would have to ask whether some fibration data for it exist, and no program can read that from the entry.
+
+**The change.** In `Kernel/Places.v`, one new clause:
+
+```coq
+| lies_fixed hid Z vis S_ q : over_ctx (total entry_size hid) (core Z) ->
+    fixed_in vis hid S_ -> fixed_in vis hid q -> lies_over hid Z vis S_ q
+```
+
+- `lies_value` no longer needs values `itself N F` with F over Γ. Please exclude them there, so that no derivation contains made-up data.
+- In a value `pulled X t N F` with F over Γ, the source displays the total object of F and its map to N. Only these two are read, so the lifts need no type there either. It is enough to ask for the two terms in place of a whole family.
+- The map q is always displayed, and so it is typed by the entry: in `over w` of the entry, in the cell o of `right_base`, or in the fibre product. `sliced_fixed` and `sliced_cone` display no projection. They stand in last signatures, whose sources contain a carrier, so `lies_fixed` does not apply to the whole source there. `formed_slice_has_typed_projections` has to be proved again with the new clause.
+- In the checker, `demanded_projection` accepts q if Core(Z), S and q pass the three scope tests. This is your earlier `raw_ambient_projection_b`.
+
+**What we ran.** We tried this in a copy of your checker at `656769860`: the scope test in `demanded_projection`, and the total object and map alone in `recover_family_origin`. On the native checker's files about ⋆ and Core(Z) (vignettes 82, 86 to 100, 103 and 110) no verdict differs: 1,874 items accepted by both, 50 refused by both, 16 without an answer in 8 seconds. We did not adapt the proofs in `Facts/`, and did not run your tests with it.
+
+Vignette 99 has since been extended by a cell between maps that lie over a map w over Γ (lines 71 and 75, accepted), and by the same cell without `based` and a fibre product along a map through the carrier (lines 76 and 77, refused). With the change every item of it that gets an answer agrees with the native checker. So the one clause covers the cells too.
+
+**Tests to change.** Vignette 99, line 28, and the bare map in `CoreSliceMorphisms.v` become accepted, and so does the composite of two identities. These stay refused: a map that is an outer entry (99, line 34), a map that mentions the carrier (99, line 36), and an object in the place of the map, at full generator formation. When the change is in, delete the lines of vignette 99 from `Tests/replay-known.txt`, and let `check-slice-replay.sh` expect `require_verdict 99-two-bases 28 K 1 0 0`.

@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution LiftComponentSubstitution LiftSignatureSubstitution
-  MorphismContextSubstitution OrdinaryMorphismFormation PlacesAmbientSyntax RenamingSound
+  MorphismContextSubstitution OrdinaryMorphismFormation PlacesAmbientFrame PlacesAmbientSyntax RenamingSound
   RuleWidths ScopeTraversal SignatureSourceSubstitution SignatureContextSubstitution SignaturePlacedContextSubstitution
   SourceSubstitution StructureSourceSubstitution Substitution SubstitutionJudgment TypedRenaming.
 Import ListNotations.
@@ -66,8 +66,8 @@ Proof.
   exact image.
 Qed.
 
-Lemma instantiate_indexed_morphism_type n d es k σ τ h ones :
-  all_entries AnySignature [] [] None es ->
+Lemma instantiate_indexed_morphism_type_at_placement n d es k σ τ h ones {m bz} :
+  all_entries m [] [] bz es ->
   scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   k < total mor_size es ->
   length σ = total entry_size es -> length τ = total entry_size es ->
@@ -77,15 +77,15 @@ Lemma instantiate_indexed_morphism_type n d es k σ τ h ones :
 Proof.
   intros placed scope context index widthσ widthτ widthh widthones.
   set (P := wk_sg k (Sg d es)).
-  destruct (morphism_signature_weakening n k d es AnySignature placed scope context)
+  destruct (morphism_signature_weakening n k d es m placed scope context)
     as (placedP & scopeP & contextP).
-  change (all_entries AnySignature [] [] None (entries P)) in placedP.
+  change (all_entries m [] [] (place_base (shift_variables k) [] bz) (entries P)) in placedP.
   fold P in scopeP, contextP.
   assert (widthP : sg_size P = total entry_size es).
   { unfold P. rewrite ConeSubstitution.wk_sg_as_sub, substituted_signature_entry_size. reflexivity. }
   assert (morsP : sg_mor P = total mor_size es) by apply RuleWidths.wk_signature_mor_length.
-  pose proof (placed_signature_cut_atoms_substitution (at_ h) d AnySignature [] [] None (entries P) placedP) as atoms.
-  pose proof (mor_ty_checked_substitution (k+n) (at_ h) AnySignature d (entries P)
+  pose proof (placed_signature_cut_atoms_substitution (at_ h) d m [] [] _ (entries P) placedP) as atoms.
+  pose proof (mor_ty_checked_substitution (k+n) (at_ h) m d (entries P)
     k (map (wk k) σ) (map (wk k) τ) (vs 0 k) (map (wk k) ones) placedP scopeP contextP atoms) as action.
   change (total mor_size (entries P)) with (sg_mor P) in action.
   change (total entry_size (entries P)) with (sg_size P) in action.
@@ -99,8 +99,8 @@ Proof.
   symmetry. exact (f_equal (fun t => match t with gen Q _ => Q | _ => Sg d es end) same).
 Qed.
 
-Lemma morphism_frame_instantiation n d es σ τ :
-  all_entries AnySignature [] [] None es ->
+Lemma morphism_frame_instantiation_at_placement n d es σ τ {m bz} :
+  all_entries m [] [] bz es ->
   scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   let P := Sg d es in let k := sg_size P in let ones := one_mor d es σ in
@@ -109,14 +109,14 @@ Lemma morphism_frame_instantiation n d es σ τ :
 Proof.
   intros placed scope context widthσ widthτ P k ones.
   set (W := wk_sg k P).
-  destruct (morphism_signature_weakening n k d es AnySignature placed scope context)
+  destruct (morphism_signature_weakening n k d es m placed scope context)
     as (placedW & scopeW & contextW).
   fold P W in placedW, scopeW, contextW.
   assert (widthW : sg_size W = k).
   { unfold W. rewrite ConeSubstitution.wk_sg_as_sub, substituted_signature_entry_size. reflexivity. }
   assert (morW : sg_mor W = sg_mor P) by apply RuleWidths.wk_signature_mor_length.
   assert (τ_width : length τ = k) by exact widthτ.
-  pose proof (mor_ctx_checked_substitution (k+n) (at_ τ) AnySignature d (entries W)
+  pose proof (mor_ctx_checked_substitution (k+n) (at_ τ) m d (entries W)
     (wks k σ) (vs 0 k) (wks k ones) placedW scopeW contextW) as action.
   change (Sg d (entries W)) with W in action.
   change (total mor_size (entries W)) with (sg_mor W) in action.
@@ -132,8 +132,8 @@ Proof.
   now rewrite equal_signatures.
 Qed.
 
-Lemma morphism_frame_arguments Σ Γ d es σ τ h :
-  all_entries AnySignature [] [] None es ->
+Lemma morphism_frame_arguments_at_placement Σ Γ d es σ τ h {m bz} :
+  all_entries m [] [] bz es ->
   scoped_sg (length Γ) (Sg d es) -> scoped_ctx (length Γ) (sg_ctx es) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
   derivable Σ (j_args Γ h (mor_ctx (Sg d es) σ τ (one_mor d es σ))) ->
@@ -143,7 +143,7 @@ Proof.
   unfold morphism_frame. apply append_relative_arguments; [exact target|].
   cbv beta iota zeta.
   change (dir_of (Sg d es)) with d. change (entries (Sg d es)) with es.
-  rewrite (morphism_frame_instantiation (length Γ) d es σ τ); try assumption.
+  rewrite (morphism_frame_instantiation_at_placement (length Γ) d es σ τ (m := m) (bz := bz)); try assumption.
   all: rewrite <- sg_ctx_length; now apply (arguments_length Σ Γ).
 Qed.
 
@@ -240,20 +240,20 @@ Local Lemma shift_arguments_as_weaken k s :
   sub_args (shift_variables k) s = map (wk k) s.
 Proof. unfold sub_args, shift_variables. apply map_ext. intros t. symmetry. apply wk_as_sub. Qed.
 
-Lemma weakened_morphism_identity n d es k σ :
-  all_entries AnySignature [] [] None es -> scoped_sg n (Sg d es) ->
+Lemma weakened_morphism_identity_at_placement n d es k σ {m bz} :
+  all_entries m [] [] bz es -> scoped_sg n (Sg d es) ->
   scoped_ctx n (sg_ctx es) -> length σ = total entry_size es ->
   one_mor d (entries (wk_sg k (Sg d es))) (map (wk k) σ) =
   map (wk k) (one_mor d es σ).
 Proof.
   intros placed scope context width. rewrite ConeSubstitution.wk_sg_as_sub, substitute_entries_direction.
   rewrite <- !shift_arguments_as_weaken.
-  symmetry. apply (one_mor_checked_substitution n (shift_variables k) AnySignature d es σ (bz := None)); try assumption.
-  exact (placed_signature_cut_atoms_substitution _ d AnySignature [] [] None es placed).
+  symmetry. apply (one_mor_checked_substitution n (shift_variables k) m d es σ (bz := bz)); try assumption.
+  exact (placed_signature_cut_atoms_substitution _ d m [] [] bz es placed).
 Qed.
 
-Lemma weakened_morphism_context n d es k σ τ :
-  all_entries AnySignature [] [] None es -> scoped_sg n (Sg d es) ->
+Lemma weakened_morphism_context_at_placement n d es k σ τ {m bz} :
+  all_entries m [] [] bz es -> scoped_sg n (Sg d es) ->
   scoped_ctx n (sg_ctx es) ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   let P := Sg d es in let W := wk_sg k P in
@@ -262,11 +262,23 @@ Lemma weakened_morphism_context n d es k σ τ :
     (one_mor d (entries W) (map (wk k) σ)).
 Proof.
   intros placed scope context widthσ widthτ P W.
-  pose proof (mor_ctx_checked_substitution n (shift_variables k) AnySignature d es
+  pose proof (mor_ctx_checked_substitution n (shift_variables k) m d es
     σ τ (one_mor d es σ) placed scope context widthσ widthτ (one_mor_length _ _ _)) as action.
   fold P in action. assert (weak : wk_sg k P = sub_sg (shift_variables k) P) by apply ConeSubstitution.wk_sg_as_sub.
   rewrite <- weak in action.
   rewrite !shift_arguments_as_weaken in action.
   unfold W. rewrite action. f_equal. symmetry.
-  exact (weakened_morphism_identity n d es k σ placed scope context widthσ).
+  exact (weakened_morphism_identity_at_placement n d es k σ placed scope context widthσ).
 Qed.
+
+Definition instantiate_indexed_morphism_type := fun n d es k σ τ h ones =>
+  instantiate_indexed_morphism_type_at_placement n d es k σ τ h ones (m := AnySignature) (bz := None).
+
+Definition morphism_frame_arguments := fun Σ Γ d es σ τ h =>
+  morphism_frame_arguments_at_placement Σ Γ d es σ τ h (m := AnySignature) (bz := None).
+
+Definition weakened_morphism_identity := fun n d es k σ =>
+  weakened_morphism_identity_at_placement n d es k σ (m := AnySignature) (bz := None).
+
+Definition weakened_morphism_context := fun n d es k σ τ =>
+  weakened_morphism_context_at_placement n d es k σ τ (m := AnySignature) (bz := None).

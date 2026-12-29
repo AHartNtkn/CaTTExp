@@ -157,5 +157,5 @@ My optional shortcut in Update 2 (n ≡ 1 from the first equation, then the cell
 
 | | Item | Owner |
 |---|---|---|
-| L-1 | In "Where the sides matter", add α′ for the associativity cells in steps 2 and 5, both with an identity in the middle at d = 0, and say that the interchange cell of the grids in steps 1 and 4 has units as sides by subdivision | "Derive the coherence rule's equations" |
+| L-1 | In "Where the sides matter", add α′ for the associativity cells in steps 2 and 5, both with an identity in the middle at d = 0, and say that the interchange cell of the grids in steps 1 and 4 has units as sides by subdivision | "Derive the coherence rule's equations" (written in, 2026-12-29) |
 | — | The condition of step 3 is met by α′: read, holds | — |

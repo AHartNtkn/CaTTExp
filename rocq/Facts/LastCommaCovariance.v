@@ -72,6 +72,23 @@ Proof.
   apply more_entries; [constructor|now constructor].
 Qed.
 
+Lemma placed_last_pair_fields vis bz E S k g N t u :
+  cov (carrier :: vis) [] bz (wk 1 E) ->
+  cov (canonical_first E :: carrier :: vis) [] bz (wk 2 S) ->
+  cov (canonical_second S :: canonical_first E :: carrier :: vis) [] bz (wk 3 N) ->
+  placed LastOnly vis [] bz (Sg Last [canonical_third k g N t u;
+    canonical_second S; canonical_first E; carrier]).
+Proof.
+  intros left right comparison. apply placed_sg.
+  - apply more_entries; [|exact (field_over_last_carrier _ _ [canonical_second S; canonical_first E]
+      (cell k g (maps [var 2] (wk 3 N)) t u) N
+      ltac:(repeat constructor) I eq_refl comparison)].
+    now apply placed_last_comma_legs.
+  - repeat constructor.
+  - apply (closed_plain_fields [canonical_third k g N t u; canonical_second S; canonical_first E]).
+    repeat constructor.
+Qed.
+
 Local Lemma covariance_of_last_pair_fields vis bz E S k g N t u :
   cov (carrier :: vis) [] bz (wk 1 E) ->
   cov (canonical_first E :: carrier :: vis) [] bz (wk 2 S) ->
@@ -83,14 +100,7 @@ Proof.
   - exact (carrier_at_prefix [canonical_third k g N t u; canonical_second S; canonical_first E] []).
   - cbn [sg_size entries total canonical_third canonical_second canonical_first entry_size]. lia.
   - reflexivity.
-  - apply placed_sg.
-    + apply more_entries; [|exact (field_over_last_carrier _ _ [canonical_second S; canonical_first E]
-        (cell k g (maps [var 2] (wk 3 N)) t u) N
-        ltac:(repeat constructor) I eq_refl comparison)].
-      now apply placed_last_comma_legs.
-    + repeat constructor.
-    + apply (closed_plain_fields [canonical_third k g N t u; canonical_second S; canonical_first E]).
-      repeat constructor.
+  - now apply placed_last_pair_fields.
 Qed.
 
 Lemma covariance_of_pull vis bz E S N p q :

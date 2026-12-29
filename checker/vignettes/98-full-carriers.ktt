@@ -35,7 +35,7 @@ check "every arrow is a chosen one" (G L : *) (g : G -> L) : _ := ups(Img(G, L, 
 
 -- Over ⋆: the first of the two entries, a chosen arrow over every map between
 -- objects of the family. Its source is X ↓ X over ⋆. The second entry needs
--- that transport commutes with base change along h (S150), and is not here.
+-- that transport commutes with base change along h. It is in vignette 103.
 coh asL (A B : *) (f : A -> B) (C : *) (g : B -> C) (D : *) (h : C -> D) : comp(comp(f, g), h) == comp(f, comp(g, h))
 coh trs (X Y : *) (s t : X -> Y) (a : s == t) (u : X -> Y) (b : t == u) (v : X -> Y) (c : u == v) (w : X -> Y) (d : v == w) : s == w
 coh wl (A B : *) (f : A -> B) (C : *) (u v : B -> C) (c : u == v) : comp(f, u) == comp(f, v)

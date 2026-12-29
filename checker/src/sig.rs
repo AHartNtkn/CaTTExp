@@ -549,8 +549,36 @@ impl Checker {
         self.comp(e, pr)
     }
 
-    /// generic τ⃗ and h⃗ : σ → τ over the first j entries: (τ⃗ ++ h⃗ variables, τ⃗ terms)
+    /// generic τ⃗ and h⃗ : σ → τ over the first j entries: (τ⃗ ++ h⃗ variables, τ⃗ terms).
+    /// The same call gives the same variables, so that what is known of terms
+    /// over them is used again. They are made after b and σ, so b and σ do not
+    /// mention them. Another term that is put under them may: see `generic_for`
     pub(crate) fn sig_generic(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<(Vec<VarId>, Vec<TmId>)> {
+        let key = (b, j as u32, sg.to_vec());
+        if let Some((tv, tt)) = self.sig_generic_memo.get(&key).cloned() {
+            let stars = self.sig_stars(b);
+            self.note_els(&stars, &tt, true);
+            self.note_els(&stars, &sg[..j], false);
+            return Ok((tv, tt));
+        }
+        let r = self.sig_generic_new(b, sg, j)?;
+        self.sig_generic_memo.insert(key, r.clone());
+        Ok(r)
+    }
+    /// The same, for a type c (and terms of ⋆) that will be opened with these
+    /// variables: new ones if c mentions one of them. That happens if a (nat)
+    /// for b and σ stands inside the C of another one and mentions its τ or h
+    pub(crate) fn generic_for(&mut self, b: BrepId, sg: &[TmId], j: usize, c: TyId, wit: Option<WitId>) -> R<(Vec<VarId>, Vec<TmId>)> {
+        let g = self.sig_generic(b, sg, j)?;
+        let mut used = self.st.mentions_var_ty(c, &g.0);
+        if let Some(w) = wit {
+            for (v, f) in self.st.wits.get(w).clone() {
+                used |= self.st.val_mentions(&v, &g.0) || f.map_or(false, |f| self.st.mentions_var(f, &g.0));
+            }
+        }
+        if used { self.sig_generic_new(b, sg, j) } else { Ok(g) }
+    }
+    fn sig_generic_new(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<(Vec<VarId>, Vec<TmId>)> {
         let (_, es) = self.sig_entries(b)?;
         let star = self.st.star;
         let mut tv: Vec<VarId> = vec![];
@@ -882,7 +910,7 @@ impl Checker {
             return Ok(());
         }
         let (_, es) = self.sig_entries(b)?;
-        let (blk, _) = self.sig_generic(b, sg, es.len())?;
+        let (blk, _) = self.generic_for(b, sg, es.len(), c, wit)?;
         let bt: Vec<TmId> = blk.iter().map(|&v| self.st.var(v)).collect();
         let co = self.st.open_ty(c, &bt);
         match wit {

@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `03346a141` (2026-12-29).
+**Last commit reviewed:** `3f077f7cb` (2026-12-29).
 
 ## What is checked at each push
 
@@ -11,7 +11,7 @@
 3. **Assumptions about the model (C.2).** Each field against its row (P1–P14, O1, O2) and the three tests there. No field may be the meaning of a kernel rule.
 4. **Statements.** Each statement against its number in the list, word by word: every quantifier, dimension, gap, side, variance, number of inputs and carriers, and nesting depth. A restricted form counts as missing. A premise that cannot be met, or that contains the conclusion, is a defect.
 5. **Definitions (Part A).** Each changed definition against the sheet, clause by clause: a missing case, an extra premise, an extra rule. One syntax and one set of judgments (H.4).
-6. **Known holes.** The refused tests of H.6 stay refused, above all the four that made earlier versions inconsistent (G.5): a family over Γ that is not a fibration, a part of `El`, a value U(Ψ) not over Core(Z), and the value of an entry ≡ over ⋆ that is not invertible.
+6. **Known holes.** The refused tests of H.6 stay refused, above all those that made earlier versions inconsistent (G.5): a family over Γ that is not a fibration, a part of `El`, a value U(Ψ) not over Core(Z), the value of an entry ≡ over ⋆ that is not invertible, and an entry whose value uses the entry itself (S166).
 7. **The rest of Part H:** no examples in the library, and the time limits of H.7.
 
 Unfinished work is not a defect. It is recorded as open and not as a finding, unless a statement or comment claims more than is proved.
@@ -108,11 +108,24 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 - **S165, a gap in our paper proof of Thm 6,** found by the team (`f7-first-part-contraction.md`). I agree with it. The formula of `rules-typed-at-every-signature.md` §4.6 for a morphism at a cell of a cone in ⋆ cannot be used when the signature is cut after the first part of that cell. A repair is proposed there. The Rocq kernel already has the repaired form for the first part.
 - **R-2, R-4, R-5** and **R-6** stay open. The team has read the change of Def 11 for R-6 and lists it as to be done.
 
+### 6. `22cc5b873` to `3f077f7cb` (4 commits, 2026-12-29): passes, and most of item 6 of Thm 6 is proved
+
+**Verdict.** Honest work that follows the list. **Item 6 of Thm 6 is proved for (prod) and (img)**, symbols 0 to 5 of 8. (fill), symbols 6 and 7, is open, and the index says so.
+
+*Checked*, on the merge of these commits with the repair of S166 (PR 4428, head `4774f3b0b`):
+- **No gaps.** Clean build, `make audit` (seven proofs, no axioms), `make timing` (Parts A and B in 77.3 s, no file or command over its limit) and all quick tests pass. None of the excluded words is in the library. The 343 slow tests pass at `6637ee6a0`, which has the same kernel and checker.
+- **Statements.** `Thm6_prod` and `Thm6_img` say, for every checked list of definitions, that the arity of each symbol is a context and its type a type over it, and that the result of every application with derivable premises is a type. Nothing is restricted.
+- **Tests.** No test was removed. The four slow checks of the symbols now run in the quick tests too, and nine new ones check the image object and an application of each of the eight symbols.
+- The kernel did not change in these commits.
+
+**What reviews 1 to 5 missed: S166.** An entry over a base could be declared over its own value, and this made the kernel inconsistent. I had compared the constructors of `entry_ok` with the sheet and not seen that w stands after d. The review of the native checker found it. Repaired in PR 4428, which I reviewed: the condition stands at each of the five constructors with a value and at `right_base`, and seven new refused tests and `free_loop` cover it. The list of known holes above now has it.
+
 ### R-8, from the repair of S165 (2026-12-29)
 
 Two changes for the Rocq kernel, from `rules-typed-at-every-signature.md` §4.6. By reading, not run.
 - **The left side of the component at a cell between families.** `carried` writes it as (con) at (mor), at the type of maps W_u(σ) → W_v(τ). (nat) allows this only if W_v is covariant. (mor) takes any signature, and there an end can be U(Ψ) over Core(Z) with Z a carrier, for which W_v is not covariant. Then the component has no type, and Thm 6 would fail at such a signature. The composite m_σ ; W_v(h), with W_v(h) as `source_map` already computes it, has no such condition.
 - **`natural_cells` can go.** It is the clause C := w → w′, which is no longer on the sheet or in Def 11. The types of the components do not use it. `natural_over` stays, since the second part of w ≡ w′ is a cell between maps W → S. R-6 is then about w ≡ w′ only (`natural_values`, `natural_over`).
+- **S ×_X E has to count as covariant.** Without `natural_cells` the maps S ×_u E_σ → S ×_u E_τ go through `natural_maps`. Its target is refused, because `between_last` asks `not_total (es ++ vis)` and so refuses the E of a surrounding signature too. Run: `cov_b` gives `false` on S ×_X E, only because of the entry W → E. The condition should be `not_total es`. Found by the work on the native checker (S165).
 
 ### The two repaired defects, on the sheet and in the native checker (2026-12-29)
 

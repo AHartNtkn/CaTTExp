@@ -6,9 +6,9 @@
 |---|---|---|
 | 1 | The value of an entry is given over the entries before it (`Kernel/Places.v`) | The maintainers. Please do not make it a second time |
 | 2 | A term of (con) at (mor) carries the families that its type C goes between | You |
-| 3 | A type C := w → w′ is no longer allowed at (mor), and the component at a cell between families has a composite on its left side | You |
+| 3 | A type C := w → w′ is no longer allowed at (mor), the component at a cell between families has a composite on its left side, and S ×_X E is a covariant target | You |
 
-The list, `complete-rocq-formalization.md`, already has 2 and 3, in Def 11 and Def 15.
+The list, `complete-rocq-formalization.md`, already has all three, in Defs 11, 14 and 15.
 
 # Part 1. The value of an entry is given over the entries before it
 
@@ -88,3 +88,13 @@ h²_r :  (h¹_r ▹ p_v[τ]) · (W_u(h) ◃ q_τ) · n_u(h)  ≡  (m_σ ◃ n_v(
 W(h) is the map of total objects along h, and n(h) is its cell over S⃗(h). The case ⋆⁻, the cells ≡ in every dimension, the component of 1_σ and the reasons are in §4.6 of the same note. It has been read independently.
 
 **What changes in Rocq.** `Kernel/Morphisms.v` already has the square. But `carried` writes its left side as (con) at (mor), at the type of maps W_u(σ) → W_v(τ), and this needs W_v to be covariant. (mor) takes any signature, and there v can be U(Ψ) over Core(Z) with Z a carrier, for which W_v is not covariant. Then the component has no type, and Thm 6 fails at that signature. The composite m_σ ; W_v(h) has no such condition, with W_v(h) as `source_map` computes it for a value. The entry records an initial part only for the total object it starts from. For W_v(h), the whole part of the signature before r can be used. This point comes from reading the code, not from a run, so a test at such a signature would be good to have.
+
+**S ×_X E has to be covariant.** With `natural_cells` gone, the map W_u(h) for a value u ; El is (con) at (mor) at the type of maps S ×_u E_σ → S ×_u E_τ, by `natural_maps`. The component at the cell o_r of an entry r of a carrier over ⋆ needs it. `natural_maps` asks that the target S ×_u E is covariant (`cov`). At present it is not. The pullback is the object of a last signature, one of whose entries is W → E. For this entry `between_last` asks `not_total (es ++ vis) Z`, which refuses the E of the *surrounding* signature too. We ran `cov_b` on S ×_X E over a signature with a carrier over ⋆: it gives `false`, and this entry is the only one that is refused.
+
+The condition is meant for the E of the same signature: no entry of a signature ends in its own E. So it becomes
+
+```
+not_total es Z          (* in place of not_total (es ++ vis) Z, in between_any and between_last, and the same in Checker/Check.v *)
+```
+
+In `between_last` this always holds, since a last signature has no carrier over ⋆, and the premise can be left out there. In `between_any` nothing changes, because `any_signature` has no surrounding entries. Nothing new is assumed: E stands for ⊤ ↓ X at ⋆⁺ and for X ↓ ⊤ at ⋆⁻, and an entry W → ⊤ ↓ X of a nested last signature is allowed already. Def 14 now says this. Please add S ×_X E as an accepted target in the tests.

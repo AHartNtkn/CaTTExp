@@ -1,6 +1,6 @@
 # The Cayley recursion and this kernel
 
-*2026-12-29, "Find kernel improvements in Cayley paper", asked by Anthony. Ledger S162. Argument level, unread, except §2.1 and the pentagon of §2.2, which the native checker accepts (`checker/vignettes/83-composition-from-nat.ktt`).*
+*2026-12-29, "Find kernel improvements in Cayley paper", asked by Anthony. Ledger S162. Argument level, unread, except §2.1 and the pentagon of §2.2, which the native checker accepts (`checker/vignettes/83-composition-from-nat.ktt`). The rules of the Rocq kernel accept composition, both unit laws and the pentagon too (`cross-check.sh`). Associativity and the comparison with the composite of (coh) are not in that second check: the export has no (con) at (≡).*
 
 C. B. Aberlé, *Coherence from Cayley: A Solution to the Coherence Problem in Homotopy Type Theory (plus one axiom)* ([arXiv:2612.38271](https://arxiv.org/abs/2612.38271), December 2026). Read here: §§1 to 6 and 8 of the PDF. The appendices and the Agda code were not read. The axiom is Lord's, compared with this kernel in [parametricity-axiom.md](parametricity-axiom.md).
 

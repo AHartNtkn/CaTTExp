@@ -376,11 +376,13 @@ impl Checker {
     /// checked against betaC's type
     pub(crate) fn abc_bca_arrow(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
         self.slots.clear();
+        self.abc_why.clear();
         let r = self.abc_fwd(b, w, c, c2, m, j);
         let e = self.slots.remove("BCA_ARROW");
         self.slots.clear();
         let pr = r?;
-        let e = e.ok_or_else(|| format!("the construction did not close ({})", pr.chars().take(300).collect::<String>()))?;
+        let why = std::mem::take(&mut self.abc_why).join("; ");
+        let e = e.ok_or_else(|| format!("the construction did not close: {}", if why.is_empty() { pr.chars().take(300).collect::<String>() } else { why }))?;
         let ty = self.ac_bca_type(b, w, c, c2, m, j)?;
         let pt = self.infer(ty.path_b)?;
         let gt = self.st.ty(Ty::Eqv(pt, ty.path_b, ty.path_a));
@@ -401,7 +403,7 @@ impl Checker {
             self.fold = fold0;
             self.internal_depth = depth0;
             self.slots.clear();
-            return r.map_err(|e| format!("betaC at an arrow entry of a cone with arrows: not derived for this cone yet (slice 2, gap (a)): {}", e.chars().take(400).collect::<String>()));
+            return r.map_err(|e| format!("betaC at an arrow entry of a cone with arrows: not derived for this cone yet (slice 2, gap (a)): {}", e.chars().take(4000).collect::<String>()));
         }
         let lp = self.ac_lamc_parts(b, w, c, c2, m)?;
         let bi = self.interval()?;

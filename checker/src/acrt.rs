@@ -2593,7 +2593,6 @@ impl Checker {
                 Tm::Coh(_, args) | Tm::MM(_, args) => stack.extend(args),
                 Tm::Sg(_, _, a) if is_obj => stack.extend(a),
                 _ if is_obj => {}
-                Tm::Sg(k0, b0, a) if false && !String::from("").split(',').any(|x| x.parse::<TmId>().ok() == Some(t)) && matches!(k0, SgK::Lift(_) | SgK::Nat(_) | SgK::NatB(_) | SgK::Unit(_) | SgK::UnitB(_) | SgK::Up(_) | SgK::Car(_)) && !ex.iter().any(|e| matches!(self.st.tmd(*e), Tm::Sg(k2, b2, a2) if *b2 == b0 && *a2 == a && *k2 != k0)) => stack.extend(a),
                 _ => {
                     let mut vs = vec![];
                     self.st.vars_in(t, &mut vs);
@@ -3554,7 +3553,7 @@ impl Checker {
                             let rn = hn(self, r);
                             let ln = hn(self, l);
                             let mlast = match self.st.tmd(r) { Tm::Coh(_, a) => a.last().copied(), _ => None };
-                            let forced = false && mlast == Some(rr);
+                            let forced = false;
                             if rn.as_deref() == Some("mv") && ln.as_deref() != Some("mv") && !forced && !mvs.contains(&t) { mvs.push(t); }
                             if rn.as_deref() == Some("mv2") && ln.as_deref() != Some("mv2") && !mv2s.contains(&t) { mv2s.push(t); }
                         }

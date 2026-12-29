@@ -149,6 +149,14 @@ These theorems concern the Rocq functions and current kernel relations. They do 
 
 `Facts/ContractionCompactTyping.v` · `contraction_pasting_target_formed` proves formation of the target for any planar witness. `Facts/PastingRenaming.v` transports a pasting witness along a renaming that preserves its declaration types. `Facts/ContractionPastingReindex.v` · `formed_contraction_compact_pasting` proves the kernel’s permutation-based `pasting` predicate on the new indices for every dependency-ordered permutation of the survivors. `variable_compact_image_typed` covers all images of κ that are variables. `compact_substitution_from_nonvariable_images` reduces the remaining substitution judgment to typing the other images in that target.
 
+`Facts/ReflexivityTemplate.v` describes the generic context and result of the reflexivity term that replaces an equality declaration. `Facts/ContractionReflexivityTyping.v` · `refl_at_typed_iff_template` starts from a formed equality type and proves that typing reflexivity at its left endpoint is equivalent to coherence of that template. The object case uses a single edge.
+
+`Facts/ReflexivityDirected.v` · `reflexivity_directed_template` constructs a pasting witness and a value for the top variable over a multimap with any number of directed faces. This construction works at every legal gap, including for a multimap with no higher faces.
+
+`Facts/ReflexivityEqualitySteps.v` proves that the top equality can be removed first, leaving the shorter template on a suffix of names. `Facts/ReflexivityEqualityValues.v` identifies the inserted reflexivity term with a coherence on the shorter template. `Facts/ReflexivityEquality.v` · `reflexivity_shape_coherent` handles any number of trailing equality faces by induction, using the values of the surviving variables to evaluate the inserted coherence.
+
+`Facts/ContractionReflexivity.v` · `refl_at_typed` proves that if `cell Eq g B u v` is a type in Γ, then `refl_at g B u` has type `cell Eq g B u u` in Γ. Applying this to a contraction step still requires typing the endpoint in the context that remains after the step.
+
 Both `step_at` and `try_step` use `contraction_dimension` to select an equality of highest ambient dimension. Objects have dimension zero and multimaps have dimension one. The hom degree `levels` still counts multimaps in degree zero. In `Tests/ContractionDomain.v`, an equality between maps must be removed before an equality between objects, even when the latter occurs first in the search order.
 
 The following example shows why choice independence needs the hypothesis.

@@ -117,6 +117,13 @@ Facts/PartSourceScope.v
 Facts/TypingScope.v
 Facts/TypedSubstitutionLaws.v
 Facts/ContractionIdentity.v
+Facts/ReflexivityTemplate.v
+Facts/ContractionReflexivityTyping.v
+Facts/ReflexivityDirected.v
+Facts/ReflexivityEqualitySteps.v
+Facts/ReflexivityEqualityValues.v
+Facts/ReflexivityEquality.v
+Facts/ContractionReflexivity.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

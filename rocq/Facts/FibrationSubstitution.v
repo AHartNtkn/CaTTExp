@@ -2,7 +2,7 @@
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Limits Rules Scope.
 From CaTTExp.Facts Require Import CompositionSubstitution ConeSubstitution
-  NamedTermSubstitution PlacesAmbientSyntax ScopeReflection SourceSubstitution
+  NamedTermSubstitution PlacesAmbientSyntax PostcompositionSubstitution ScopeReflection SourceSubstitution
   StructureSourceSubstitution WhiskSubstitution.
 Import ListNotations.
 
@@ -68,7 +68,11 @@ Proof. now destruct v. Qed.
 Lemma postc_celv_substitution f v s W Z t u a X p :
   sub_cel f (postc (celv v s W Z t u a) X p) =
     postc (celv v s (sub f W) (sub f Z) (sub f t) (sub f u) (sub f a)) (sub f X) (sub f p).
-Proof. destruct v,s; reflexivity. Qed.
+Proof.
+  rewrite <- celv_substitution.
+  unfold celv. apply postc_substitution.
+  destruct v; discriminate.
+Qed.
 
 Lemma postc_celv_dimension v s W Z t u a X p :
   dim (hom_of (postc (celv v s W Z t u a) X p)) = 1.

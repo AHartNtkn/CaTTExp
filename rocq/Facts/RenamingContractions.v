@@ -36,6 +36,12 @@ Definition contraction_body Σ Ω K C p : Prop :=
   Forall (derivable Σ) (premises K ++
     [j_ty (telescope K ++ Ω) C; condition K C; j_tm Ω p (C[^ point_ K])]).
 
+(* Read the condition from the computed row before transporting it to K. *)
+Local Lemma contraction_result_property (P : contraction -> Prop) result K :
+  result = Some K ->
+  (match result with Some row => P row | None => True end) -> P K.
+Proof. now intros ->. Qed.
+
 Lemma contraction_condition_at Γ E K C :
   contracts_to Γ E = Some K ->
   condition K C =
@@ -45,12 +51,14 @@ Lemma contraction_condition_at Γ E K C :
     | _ => j_side (s_maps C)
     end.
 Proof.
+  intros result. pattern K.
+  apply (contraction_result_property _ _ _ result).
   destruct E as [left g A u|P s|P s|Xs Ys A bs p q r|left A C' Ws t]; cbn [contracts_to].
-  - now intros [= <-].
-  - destruct (subst_ok Γ s (sg_ctx (entries P))), (dir_of P); try discriminate; now intros [= <-].
-  - destruct (subst_ok Γ s (sg_ctx (entries P))); [now intros [= <-]|discriminate].
-  - now intros [= <-].
-  - now intros [= <-].
+  - reflexivity.
+  - destruct (subst_ok Γ s (sg_ctx (entries P))), (dir_of P); first [reflexivity | exact I].
+  - destruct (subst_ok Γ s (sg_ctx (entries P))); [reflexivity|exact I].
+  - reflexivity.
+  - reflexivity.
 Qed.
 
 Lemma assemble_contraction_body Σ Ω Γ Δ F ρ E K K' C p :

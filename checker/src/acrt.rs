@@ -2832,6 +2832,7 @@ impl Checker {
                 let mut s = self.pp_ty(ty);
                 for (p_, n) in nm.iter() { if p_.len() > 3 { s = s.replace(p_.as_str(), n.as_str()); } }
                 eprintln!("GEN2 a{} : {}", i, s.chars().take(700).collect::<String>());
+                if std::env::var("KGEN_FOUND2T").is_ok() { let mut s2 = self.pp(t); for (p_, n) in nm.iter() { if p_.len() > 3 && *p_ != s2 { s2 = s2.replace(p_.as_str(), n.as_str()); } } eprintln!("GEN2T a{} = {}", i, s2.chars().take(300).collect::<String>()); }
             }
             for (n, t) in extra.iter() {
                 let ty = self.infer(*t)?;
@@ -3760,7 +3761,7 @@ impl Checker {
                 if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); st.extend(ws); }
                 match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
             }
-            atoms.retain(|x| occ.contains(&x.1));
+            atoms.retain(|x| occ.contains(&x.1) || x.0.starts_with("!UT") || x.0.starts_with("!UAS") || x.0.starts_with("!UAT"));
         }
         {
             let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();

@@ -1185,6 +1185,135 @@ impl Checker {
                                                             }
                                                             eprintln!("OTK: IKA i4 = {}", self.pp(i4).chars().take(1500).collect::<String>());
                                                             for f in &found { eprintln!("OTK: R_n 2-lift (same {}) = {}", *f == i4, self.pp(*f).chars().take(1500).collect::<String>()); if *f != i4 { eprintln!("OTK: diff {}", self.tm_diff(*f, i4).chars().take(1500).collect::<String>()); } }
+                                                            for f in &found { if *f == i4 { continue; }
+                                                                if let Tm::Sg(_, _, ta) = self.st.tmd(*f).clone() { let r_ = ta[2];
+                                                                    if let Tm::Coh(h_, ra) = self.st.tmd(r_).clone() { eprintln!("OTK: T's move head {:?} with {} args", self.st.head_names.get(&h_), ra.len());
+                                                                        if std::env::var("KNN_UT").is_ok() {
+                                                                            let r_ut = (|| -> R<()> {
+                                                                                let (p_, q_) = (ta[0], ta[1]);
+                                                                                let (e0_, e1_) = (ra[5], ra[8]);
+                                                                                let ci_ = self.refl_any(r_)?;
+                                                                                let ut = self.arr_uniq0(p_, q_, r_, i4, e0_, e1_, ci_)?;
+                                                                                let utt = self.infer(ut).map_err(|e| format!("U_T ill-typed: {}", e.chars().take(600).collect::<String>()))?;
+                                                                                eprintln!("OTK: U_T : {}", self.pp_ty(utt).chars().take(300).collect::<String>());
+                                                                                let mut ex: Vec<(String, TmId)> = base.clone();
+                                                                                for (k, &x) in ia.iter().enumerate() {
+                                                                                    if ex.iter().any(|e| e.1 == x) || matches!(self.st.tmd(x), Tm::Var(_)) { continue; }
+                                                                                    if std::env::var("KNN_UT_SKIP").unwrap_or_default().split(',').any(|q| q == k.to_string()) { continue; }
+                                                                                    { let p2 = self.pp(x); if p2.starts_with("comp(") || p2.starts_with("mcomp(") || p2.starts_with("id(") || matches!(self.st.tmd(x), Tm::Coh(..)) { continue; } }
+                                                                                    let ty = self.infer(x)?;
+                                                                                    let f_ = matches!(self.st.tyd(ty), Ty::Eqv(..));
+                                                                                    ex.push((format!("{}i{}", if f_ { "!" } else { "" }, k), x));
+                                                                                }
+                                                                                for (k, &x) in ia.iter().enumerate() {
+                                                                                    if ex.iter().any(|e| e.1 == x) || !matches!(self.st.tmd(x), Tm::Coh(..)) { continue; }
+                                                                                    let Ok((_, l_, r2)) = self.eq_ends(x) else { continue };
+                                                                                    if ex.iter().any(|e| (e.1 == l_ || e.1 == r2) && e.0.starts_with('!')) { ex.push((format!("!ic{}", k), x)); }
+                                                                                }
+                                                                                if std::env::var("KNN_UT_Q").is_ok() {
+                                                                                    // θ u_x, θ m_x, θ ℓ_x as atoms (IKA's head has them free)
+                                                                                    let ra7 = ra[7];
+                                                                                    let mut qs: Vec<TmId> = vec![];
+                                                                                    let mut stq = vec![rn_, ika_]; let mut snq = std::collections::HashSet::new();
+                                                                                    while let Some(x) = stq.pop() {
+                                                                                        if !snq.insert(x) { continue; }
+                                                                                        if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); stq.extend(ws); }
+                                                                                        let p2 = self.pp(x);
+                                                                                        if (p2 == "comp(u1x, F)" || p2 == "comp(u2x, F)" || p2 == "whiskR(mx, F)") && !qs.contains(&x) { qs.push(x); }
+                                                                                        match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => stq.extend(a), _ => {} }
+                                                                                    }
+                                                                                    for (k, q) in qs.iter().enumerate() { let nm = self.pp(*q); eprintln!("OTK: Q atom {} = {}", k, nm); ex.push((format!("!Q{}", k), *q)); }
+                                                                                    if std::env::var("KNN_UT_P").is_ok() { ex.push(("!P".into(), ra7)); }
+                                                                                    // the cone's cells into θ u_x, renamed so their types follow
+                                                                                    {
+                                                                                        let mut stq = vec![rn_, ika_]; let mut snq = std::collections::HashSet::new(); let mut vs: Vec<TmId> = vec![];
+                                                                                        while let Some(x) = stq.pop() {
+                                                                                            if !snq.insert(x) { continue; }
+                                                                                            if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); stq.extend(ws); }
+                                                                                            if let Tm::Var(_) = self.st.tmd(x) { if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); if ws.iter().any(|w| qs.contains(w)) && !vs.contains(&x) { vs.push(x); } } }
+                                                                                            match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => stq.extend(a), _ => {} }
+                                                                                        }
+                                                                                        for v in vs { let nm = self.pp(v); eprintln!("OTK: renamed var {}", nm); ex.push((format!("%{}", nm), v)); }
+                                                                                    }
+                                                                                }
+                                                                                if std::env::var("KNN_UT_AK").is_ok() {
+                                                                                    // ky's (and any arrunit's) Ak at ℓ_y's κ's, in solved form
+                                                                                    let fl = vec![p_, ra[4]]; let _ = fl;
+                                                                                    let Tm::Sg(_, _, la_) = self.st.tmd(p_).clone() else { return Err("ℓ_y".into()) };
+                                                                                    let fly = la_.clone();
+                                                                                    let liftl = p_;
+                                                                                    let kl0 = self.acs_sg_pub(SgK::ArrK0, fly.clone())?;
+                                                                                    let kl1 = self.acs_sg_pub(SgK::ArrK1, fly.clone())?;
+                                                                                    let kli = self.acs_sg_pub(SgK::ArrKi, fly.clone())?;
+                                                                                    let mut st2 = vec![rn_, ika_]; let mut sn2 = std::collections::HashSet::new(); let mut aks: Vec<TmId> = vec![];
+                                                                                    while let Some(t) = st2.pop() {
+                                                                                        if !sn2.insert(t) { continue; }
+                                                                                        if let Tm::Sg(SgK::ArrU(_), _, a) = self.st.tmd(t).clone() {
+                                                                                            if a.len() > 3 && a[3] != liftl {
+                                                                                                if let Ok((_, l, _)) = self.eq_ends(t) { if let Ok((ws_, k)) = self.etr_parts(l) {
+                                                                                                    let ok = ((k == kl0 || k == kl1) && self.esym_arg_pub(ws_).is_ok()) || (k == kli);
+                                                                                                    if ok && !aks.contains(&t) { aks.push(t); } } }
+                                                                                            }
+                                                                                        }
+                                                                                        match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st2.extend(a), _ => {} }
+                                                                                    }
+                                                                                    eprintln!("OTK: {} Ak's at ℓ_y's κ's", aks.len());
+                                                                                    for (i, t) in aks.iter().enumerate() {
+                                                                                        let (sx, stt) = self.rt_aks(*t).map_err(|e| format!("[ℓ_y solve] {}", e))?;
+                                                                                        ex.push((format!("!LAS{}", i), sx)); ex.push((format!("!LAT{}", i), stt));
+                                                                                    }
+                                                                                    if std::env::var("KNN_UT_NOIC").is_ok() { ex.retain(|e| !e.0.starts_with("!ic")); }
+                                                                                }
+                                                                                ex.push(("T".into(), *f));
+                                                                                if std::env::var("KNN_UT_NOU").is_err() { ex.push(("!UT".into(), ut)); }
+                                                                                for eps in 0..2usize {
+                                                                                    let ak = self.arr_ak_at(p_, q_, r_, i4, e0_, e1_, ci_, eps)?;
+                                                                                    let (sx, stt) = self.rt_aks(ak).map_err(|e| format!("[UT solve {}] {}", eps, e))?;
+                                                                                    ex.push((format!("!UAS{}", eps), sx));
+                                                                                    if std::env::var("KNN_UT_NOT").is_err() { ex.push((format!("!UAT{}", eps), stt)); }
+                                                                                }
+                                                                                let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                                                if std::env::var("KNN_UT_FAC").is_ok() {
+                                                                                    let (_, rl, rr2) = self.eq_ends(rn_)?; let (_, il, ir2) = self.eq_ends(ika_)?;
+                                                                                    for (nm, x, y) in [("lhs", rl, il), ("rhs", rr2, ir2)] {
+                                                                                        let mut fx = vec![]; self.abc_etr_factors(x, &mut fx); let mut fy = vec![]; self.abc_etr_factors(y, &mut fy);
+                                                                                        eprintln!("OTK: R_n {} {} factors, IKA {} {} factors", nm, fx.len(), nm, fy.len());
+                                                                                        for (k, t) in fx.iter().enumerate() { let inb = fy.contains(t); eprintln!("OTK:  R_n.{}[{}] shared {} : {}", nm, k, inb, self.abc_dtree(*t, 1).chars().take(160).collect::<String>()); }
+                                                                                        for (k, t) in fy.iter().enumerate() { let inb = fx.contains(t); eprintln!("OTK:  IKA.{}[{}] shared {} : {}", nm, k, inb, self.abc_dtree(*t, 1).chars().take(160).collect::<String>()); }
+                                                                                    }
+                                                                                }
+                                                                                if std::env::var("KNN_UT_SUF").is_ok() {
+                                                                                    let (_, rl, rr2) = self.eq_ends(rn_)?;
+                                                                                    // the shared suffix: the longest common right-nested tail of both ends
+                                                                                    let tails = |ck: &mut Checker, x: TmId| -> Vec<TmId> { let mut v = vec![x]; let mut c = x; while let Ok((_, b2)) = ck.etr_parts(c) { if !matches!(ck.st.tmd(c), Tm::Coh(..)) || ck.abc_hname(c).map(|h| h != "etr").unwrap_or(true) { break; } v.push(b2); c = b2; } v };
+                                                                                    let tl = tails(self, rl); let tr = tails(self, rr2);
+                                                                                    let sfx = tl.iter().find(|t| tr.contains(t)).copied();
+                                                                                    if let Some(sx) = sfx {
+                                                                                        let (_, sa, sb) = self.eq_ends(sx)?;
+                                                                                        eprintln!("OTK: shared suffix : {} ≡ {}", self.pp(sa).chars().take(120).collect::<String>(), self.pp(sb).chars().take(200).collect::<String>());
+                                                                                        ex.push(("!SFX".into(), sx));
+                                                                                        if std::env::var("KNN_UT_SUF_CC").is_ok() { ex.push(("!CC".into(), sb)); }
+                                                                                    } else { eprintln!("OTK: no shared suffix"); }
+                                                                                }
+                                                                                if std::env::var("KNN_UT_PLUS").is_ok() {
+                                                                                    let (_, rl, rr2) = self.eq_ends(rn_)?;
+                                                                                    let mut k_ = 0;
+                                                                                    for x in [rl, rr2] { let mut fx = vec![]; self.abc_etr_factors(x, &mut fx);
+                                                                                        for t in fx { let ps = self.pp(t); if ps.contains("B4") || ps.contains("B2") { if !ex.iter().any(|e| e.1 == t) { eprintln!("OTK: + atom {} = {}", k_, self.abc_dtree(t, 1).chars().take(100).collect::<String>()); ex.push((format!("+E{}", k_), t)); k_ += 1; } } } }
+                                                                                }
+                                                                                let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                                                if std::env::var("KNN_UT_JB").is_ok() {
+                                                                                    let exr: Vec<(&str, TmId)> = exr.iter().filter(|e| !(std::env::var("KNN_UT_NOIC").is_ok() && e.0.starts_with("!ic"))).copied().collect();
+                                                                                    let Tm::Sg(_, _, la_) = self.st.tmd(p_).clone() else { return Err("ℓ_y".into()) };
+                                                                                    match self.rt_jarr_base(rn_, ika_, la_[0], la_[1], la_[2], &exr) { Ok(_) => eprintln!("OTK: R_n ≡ IKA (jarr_base, U_T) ok"), Err(e) => { let i = e.find("argument for").or(e.find("GEN head over")).unwrap_or(0); eprintln!("OTK: R_n ≡ IKA (jarr_base, U_T) failed: {}", e[i..].chars().take(3000).collect::<String>()) } }
+                                                                                }
+                                                                                match self.rt_gen_auto(rn_, ika_, &exr) { Ok(_) => eprintln!("OTK: R_n ≡ IKA with U_T ok"), Err(e) => { let i = e.find("argument for").or(e.find("GEN head over")).unwrap_or(0); eprintln!("OTK: R_n ≡ IKA with U_T failed: {}", e[i..].chars().take(3000).collect::<String>()) } }
+                                                                                Ok(())
+                                                                            })();
+                                                                            if let Err(e) = r_ut { eprintln!("OTK: U_T probe: {}", e.chars().take(800).collect::<String>()); }
+                                                                        }
+                                                                        for k in [3usize, 6, 9] { if let Tm::MM(mk_, ma_) = self.st.tmd(ra[k]).clone() { eprintln!("OTK:   T.r[{}] is MM {:?}: first == i4 {}; rest {:?}", k, mk_, ma_[0] == i4, ma_[1..].iter().map(|x| self.pp(*x).chars().take(80).collect::<String>()).collect::<Vec<_>>()); } }
+                                                                        for (k, x) in ra.iter().enumerate() { let ty_ = self.infer(*x).map(|t| self.pp_ty(t)).unwrap_or_default(); { let ps = self.pp(*x); let nn = ps.chars().count(); eprintln!("OTK:   T.r[{}] = {} … {}  :  {}", k, ps.chars().take(120).collect::<String>(), ps.chars().skip(nn.saturating_sub(160)).collect::<String>(), ty_.chars().take(100).collect::<String>()); } } } } }
                                                         }
                                                         for force_all in [false, true] {
                                                             let mut ex: Vec<(String, TmId)> = base.clone();

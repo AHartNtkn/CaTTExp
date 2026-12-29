@@ -22,7 +22,7 @@ For signatures without ⋆ this is an induction on the length of Δ. It never lo
 | F4 | El with its lifts is one entry, and so is each cell o with its inverse data. An initial part of Δ never cuts them | §4.1 | explicit. El is one family, and o is one equivalence |
 | F5 | S(h) is (nat) over the initial part that the signature *records* with S. Before, it was the shortest part that has the entries S mentions | §§2, 5 | a better definition of the same strength. With it, unfolding an opaque definition commutes with the type of a morphism |
 | F6 | mv in (arrow) at j ≥ 1 is (con) along its two cells. The sheet called it one coherence, but for j ≥ 2 the type ∂ᵢ need not be operation-free | §3 | a correction |
-| F7 (see the correction in §4.6) | (nat) at w → w′, and at cells ≡ between two elements of w → w′ or w ≡ w′, for terms of ⋆ with sources over Γ. A cell r : u → v of a cone in ⋆ has a component of this type | §4.6 | allows more types C and proves nothing new: derived from F2 (Lemma 2) |
+| F7, **dropped 2026-12-29** (§4.6) | (nat) at w → w′, and at cells ≡ between two elements of w → w′ or w ≡ w′, for terms of ⋆ with sources over Γ. A cell r : u → v of a cone in ⋆ has a component of this type | §4.6 | allows more types C and proves nothing new: derived from F2 (Lemma 2) |
 
 ## 1. Whiskering by a list of maps
 
@@ -183,23 +183,33 @@ The cell r stands at the side, after S⃗ at ◁ and before S⃗ at ▷. In any 
 
 *Correction, 2026-12-29 (S165): the formula above does not work at a cut entry.* The external team found this (`reviews/f7-first-part-contraction.md`). The component h_r has two parts: a cell between maps of total objects, and the cell that says that it lies over S⃗. To type the second part one uses (nat) over the signature that ends with the first part of r alone. There τ_r is only a map m of total objects, without its cell q over the source. But the pullback S⃗(h) ◃ (m, q) uses q already in its map of total objects. So the first part of h_r, as written above, is not a term over the cut signature. The team's example with B(ℤ/2) shows that this is not a matter of notation: two choices of q over one m have different pullbacks.
 
-*Repair (argument level, not read yet).* Do not pull back. Write the first part of h_r as the square of total objects, and let the second part speak about the base. For a map r : u → v at ⋆⁺, let W_u and W_v be the total objects, and let W_u(h), W_v(h) be their maps along h, as for every source:
-```
-first part:   (W_u(1) ◃ m_σ)⟨h⟩  ≡  W_u(h) ; m_τ       of type ( W_u(σ) ▸ W_v(τ) )
-second part:  the cell that says that this lies over S⃗(h), from q_σ and q_τ
-```
-At ⋆⁻ the map goes from W_v to W_u, and the same is written with u and v exchanged. A cell ≡ has the same form, with its ends in place of the two objects.
-- *It is a type, also at the cut.* The first part uses m_τ and not q_τ. It is the formula of §2 for an entry with source W_u and target W_v.
-- *It is allowed for (nat) by the clause for multimaps.* The source W_u(σ) is over G, and the target is a pullback S × E of a family over Γ along a map out of a carrier, so it is covariant. So this component does not need F7.
-- *It says the same as the formula above.* A map into the pullback S⃗(h)*W_v over S⃗(σ) is a map into W_v(τ) that lies over S⃗(h). The two parts are the image of the pulled-back equation under this equivalence.
-- *The second part, written out.* Let p_u, p_v be the projections and n_u(h) : W_u(h) ; p_u[τ] ≡ p_u[σ] ; S⃗(h) the cell that belongs to W_u(h). Let x := (W_u(1) ◃ m_σ)⟨h⟩, by (nat) over the entries before r. Its companion y : x ; p_v[τ] ≡ p_u[σ] ; S⃗(h) is (nat) again, at a type with source W_u(σ) over G and target S(τ), covariant. At 1_σ it is given by q_σ and n_u(1), moved along x ≡ W_u(1) ◃ m_σ, which is (nat-β). Then for θ the first part,
-```
-second part:   (θ ▹ p_v[τ]) · (W_u(h) ◃ q_τ) · n_u(h)  ≡  y
-```
-  Both sides are cells x ; p_v[τ] ≡ p_u[σ] ; S⃗(h). At h = 1_σ the pair is given by the two cells (nat-β), as for every (con) with two entries.
-- `rocq/Kernel/Morphisms.v` (`along`, `gen_C`) has this form for the first part.
+*Repair (argument level; a first form with (nat) on the left was read and holds for ends t ; G, `reviews/f7-cut-repair-reading-2026-12-29.md`; the form below also covers its P-1 and P-2 and is not read yet).* Do not pull back. Write the first part of h_r as the square of total objects, and let the second part speak about the base.
 
-*To check:* families other than pullbacks of a family over Γ; and cells ≡ of higher dimension. *Question that follows:* if no component needs C := w → w′, is F7 still used anywhere but in determination (`morphisms-by-contraction.md` §8a), and can the clause go? It is derived from F2 by Lemma 2, so nothing would be lost.
+*The maps W(h).* Let w be a term of ⋆ over the source S⃗, with total object W and projection p. Along h it has a map W(h) : W(σ) → W(τ) and a cell n(h) : W(h) ; p[τ] ≡ p[σ] ; S⃗(h). For w = t ; G, W is covariant and both are (nat). For w = U(Ψ) they are |κ_w| followed by the projection, and the cell of the pullback (§4.3). At h = 1_σ both are joined to the identity, by (nat-β). No clause of (nat) for w → w′ is used.
+
+*A map r = (m, q) : u → v at ⋆⁺,* with q : m ; p_v ≡ p_u. Composition along maps binds more strongly than ·, and every line is read up to the associativity coherences for three maps, which the terms contain.
+```
+h¹_r :  m_σ ; W_v(h)  ≡  W_u(h) ; m_τ                                            maps ( W_u(σ) ▸ W_v(τ) )
+h²_r :  (h¹_r ▹ p_v[τ]) · (W_u(h) ◃ q_τ) · n_u(h)  ≡  (m_σ ◃ n_v(h)) · (q_σ ▹ S⃗(h))   cells between maps ( W_u(σ) ▸ S⃗(τ) )
+```
+For a list S⃗ the last line has one such cell for the map to the tensor of the list. At ⋆⁻ the map goes from W_v to W_u, and the same is written with u and v exchanged.
+- *Both are types at every signature and every cut.* All parts are terms by composition. The first uses m_τ and not q_τ, and is the same term in the cut and in the full signature. No part of the left side has to pass the condition on C, because m_σ ; W_v(h) is a composite and not a (nat) at that type. So **P-1 is closed**: at v = U(Ψ) over Core(Z), with Z a carrier, W_v(τ) is not covariant, and the (nat) of the first form was refused there. This case does not arise in a last signature, where the source of r is a carrier or X.N and so not Core(Z). It arises at (mor), which takes any signature.
+- *It agrees with the first form.* If W_v is covariant, p⟨h⟩ ≡ p ; T(h) (sheet §6), so (W_u(1) ◃ m_σ)⟨h⟩ ≡ m_σ ; W_v(h). `rocq/Kernel/Morphisms.v` (`along`, `gen_C`, `carried`) has the first form. It is right for covariant W_v.
+- *It says the same as the pullback formula* at a full signature. A map into the pullback S⃗(h)*W_v over S⃗(σ) is a map into W_v(τ) that lies over S⃗(h).
+- *1_σ.* At h = 1_σ, τ = σ, all W(1) and n(1) are joined to identities, so both types are inhabited by unit coherences with these cells.
+- *Determination.* A pair (x, x̂) of a map x : W_u(σ) → W_v(τ) and a cell x̂ over S⃗(h) is the same, along κ_v, as a map W_u(σ) → W_v(σ) over S⃗(σ). This has source and target over G. So two such pairs that agree at 1_σ agree at every h. This replaces Lemma F at w → w′.
+
+*A cell ≡* (P-2). Let θ : m ≡ m′ between r = (m, q) and r′ = (m′, q′), with its second part θ̂ : (θ ▹ p_v) · q′ ≡ q (Def 14 of the outbox file).
+```
+h¹_θ :  (θ_σ ▹ W_v(h)) · h¹_{r′}  ≡  h¹_r · (W_u(h) ◃ θ_τ)
+```
+Put B := ((θ_σ ▹ W_v(h)) ▹ p_v[τ]) · (h¹_{r′} ▹ p_v[τ]) · (W_u(h) ◃ q′_τ) · n_u(h). There are two cells from B to (m_σ ◃ n_v(h)) · (q_σ ▹ S⃗(h)):
+1. h¹_θ, then θ̂_τ after W_u(h), then h²_r;
+2. h²_{r′}, then the interchange of θ_σ with n_v(h), then θ̂_σ before S⃗(h).
+
+h²_θ is the cell of type ≡ from the first to the second. Again h¹_θ uses θ_τ and not θ̂_τ, so it is a type at the cut. In higher dimensions the step is the same. If the ends of θ are cells r and r′ with components (h¹, h²), then h¹_θ is the square of θ_σ and θ_τ, moved along h¹_r and h¹_{r′}, and h²_θ compares the two ways to go from the end r′ to the end r, by h¹_θ, θ̂_τ, h²_r and by h²_{r′}, θ̂_σ.
+
+*F7 is dropped from the sheet* (P-3, 2026-12-29). No component of a morphism uses C := w → w′ any more, and determination at these entries is shown above. A cell p⟨h⟩ at such a C is still derived, by Lemma 2, whose proof uses only F2. So nothing is lost. The clause w ≡ w′, with cells ≡ over it, stays: El and κ_w use it.
 
 *The restriction to ≡ was not needed.* `structures-over-a-base.md` §5 had kept it because a map w[σ] → w[τ] might carry h covariantly into a contravariant place of w. But every w that is allowed here satisfies w₀ ≡ w, so no direction is left in it.
 
@@ -219,7 +229,7 @@ The condition on the sheet that a body is not a single variable stays. Contracti
 
 ## 6. Where the sheet says it
 
-`../spec/kernel-summary.md`: F3 in §1; F1, F4 and F5 in §6, "Structures and morphisms"; F2 and F7 in the condition on C in §6; F6 after (arrow).
+`../spec/kernel-summary.md`: F3 in §1; F1, F4 and F5 in §6, "Structures and morphisms"; F2 in the condition on C in §6; F6 after (arrow). F7 was there from 2026-12-28 to 29.
 
 ## 7. What this does not show
 

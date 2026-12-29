@@ -164,12 +164,6 @@ pub enum TrK {
     /// (T-lim): a lemma whose witness `grpd-locality.md` §9.2 constructs
     /// (sketch; not built by this checker)
     Lim,
-    /// (T-init): a witness clause of the kernel (head trinit_Δ)
-    Init,
-    /// ‖A‖_n = μ(X : ⋆^{grpd}, g, sq): the generic model's sq constructor
-    /// (spec §9.1); its transport to a closed term along gen ≅ id (the
-    /// argument of vignette 05's gen_id) is not built by this checker
-    Sq,
 }
 
 /// FULL and SUB (spec §6.8, §6.9): the comprehension formers.
@@ -224,25 +218,6 @@ pub enum Tm {
     BVar(u32, u32),
     Coh(HeadId, Vec<TmId>),
     Des(DesKind, TmId),
-    /// The BREP object ∀Δ.Φ.
-    Obj(BrepId),
-    /// π: for Mu, the leg at the model `model`; for Lim, the leg at the
-    /// diagram entry `g` (model empty).
-    Pi(BrepId, Vec<TmId>, u32),
-    /// Λ(W; c): c is the cone (Lim: one term per diagram entry) or the body
-    /// (Mu: one term, under the binder).
-    Lam(BrepId, TmId, Vec<TmId>),
-    /// β (or its inverse): Mu: at model `model`, body c; Lim: component g.
-    Beta(BrepId, bool, Vec<TmId>, TmId, Vec<TmId>, u32),
-    /// β on a 2-cell body (Mu only).
-    BetaC(BrepId, bool, Vec<TmId>, TmId, TmId),
-    /// β on a 2-cell between cones of a limit (Lim only), at an object
-    /// entry g: (b, inv, W, c ++ c' ++ m as for LamC, g). S74(a).
-    BetaCL(BrepId, bool, TmId, Vec<TmId>, u32),
-    /// cone cell along a strong model morphism: (b, inv, σ, τ, h, cells)
-    Cone(BrepId, bool, Vec<TmId>, Vec<TmId>, TmId, Vec<TmId>),
-    /// Λ on 2-cells. Mu: [γ] under the binder. Lim: c ++ c' ++ m.
-    LamC(BrepId, TmId, Vec<TmId>),
     /// Evidence (spec §3.7, ledger S85): Ev(t, k, a) is t, with evidence
     /// that t is inv. Its type is t's; it is inv. The evidence's parts are
     /// terms: Bang []; Intro [s, s′, Ev(l, e_l), Ev(r, e_r)] (inv-intro,
@@ -252,15 +227,6 @@ pub enum Tm {
     /// rinv(e), λ(e), ρ(e) of the evidenced cell x. Types never contain Ev:
     /// a substitution into a head's type uses its arguments with Ev removed.
     Ev(TmId, EvK, Vec<TmId>),
-    /// Λ on 2-cells with arbitrary ends (S83, spec §9.3): (b, u, u′, m) for
-    /// parallel maps u, u′ : W → B. Lim: one component per diagram entry
-    /// (m_j : u;π_j ⇒ u′;π_j at an object, the 3-cell
-    /// κ_u,g ; (m_a ▹ θ_g) ⇛ m_b ; κ_u′,g at an arrow g : a → b). Mu: [γ]
-    /// under the binder, γ : u;π_gen ⇒ u′;π_gen. Type u ⇒ u′.
-    LamCU(BrepId, TmId, TmId, Vec<TmId>),
-    /// its comparison, inv: (b, u, u′, m, σ, j). Lim (σ empty), at an object
-    /// entry j: LamCU ▹ π_j ⇛ m_j. Mu, at a model σ: LamCU ▹ π_σ ⇛ γ[σ].
-    BetaCU(BrepId, TmId, TmId, Vec<TmId>, Vec<TmId>, u32),
     /// chapter 8 (multimaps)
     MM(Mm, Vec<TmId>),
     /// FULL and SUB: (former, arguments, body under one binder)
@@ -375,10 +341,6 @@ pub struct Disp {
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub enum Brep {
-    /// ∀().(Θ, θ): Θ a closed diagram context, θ over the ambient context.
-    Lim(CtxId, Vec<TmId>),
-    /// ∀Δ.X with X entry 0; entry types use BVar(0, j) for earlier entries.
-    Mu(Vec<Entry>),
     /// A signature of sheet §6 (rebuild item 4): carriers (⋆), operations
     /// and cells; entry types use BVar(0, j) for earlier entries. Whether
     /// the flag says which structure is meant (μΔ: false, ∀Δ: true), and
@@ -517,9 +479,6 @@ pub struct Interner<T: std::hash::Hash + Eq + Clone> {
 impl<T: std::hash::Hash + Eq + Clone> Interner<T> {
     pub fn new() -> Self {
         Interner { items: vec![], map: HashMap::new() }
-    }
-    pub fn find(&self, x: &T) -> Option<u32> {
-        self.map.get(x).copied()
     }
     pub fn intern(&mut self, x: T) -> u32 {
         if let Some(&i) = self.map.get(&x) {
@@ -845,15 +804,8 @@ impl Store {
                     self.tm(Tm::Ev(x2, *k, a2))
                 }
             }
-            Tm::Obj(b) => {
-                let b2 = self.map_brep(*b, depth, f, memo);
-                self.tm(Tm::Obj(b2))
-            }
-            Tm::Pi(b, m, g) => {
-                let b2 = self.map_brep(*b, depth, f, memo);
-                let m2 = self.map_vec(m, depth, f, memo);
-                self.tm(Tm::Pi(b2, m2, *g))
-            }
+
+
             Tm::Sg(k, b, a) => {
                 let b2 = self.map_brep(*b, depth, f, memo);
                 let a2 = self.map_vec(a, depth, f, memo);
@@ -882,67 +834,14 @@ impl Store {
                 };
                 self.tm(Tm::Res(k2, a2))
             }
-            Tm::Lam(b, w, c) => {
-                let bd = self.body_depth(*b, depth);
-                let b2 = self.map_brep(*b, depth, f, memo);
-                let w2 = self.map_tm(*w, depth, f, memo);
-                let c2 = self.map_vec(c, bd, f, memo);
-                self.tm(Tm::Lam(b2, w2, c2))
-            }
-            Tm::Beta(b, inv, m, w, c, g) => {
-                let bd = self.body_depth(*b, depth);
-                let b2 = self.map_brep(*b, depth, f, memo);
-                let m2 = self.map_vec(m, depth, f, memo);
-                let w2 = self.map_tm(*w, depth, f, memo);
-                let c2 = self.map_vec(c, bd, f, memo);
-                self.tm(Tm::Beta(b2, *inv, m2, w2, c2, *g))
-            }
-            Tm::BetaC(b, inv, m, w, g) => {
-                let b2 = self.map_brep(*b, depth, f, memo);
-                let m2 = self.map_vec(m, depth, f, memo);
-                let w2 = self.map_tm(*w, depth, f, memo);
-                let g2 = self.map_tm(*g, depth + 1, f, memo);
-                self.tm(Tm::BetaC(b2, *inv, m2, w2, g2))
-            }
-            Tm::BetaCL(b, inv, w, c, g) => {
-                let bd = self.body_depth(*b, depth);
-                let b2 = self.map_brep(*b, depth, f, memo);
-                let w2 = self.map_tm(*w, depth, f, memo);
-                let c2 = self.map_vec(c, bd, f, memo);
-                self.tm(Tm::BetaCL(b2, *inv, w2, c2, *g))
-            }
-            Tm::Cone(b, inv, s, tt, h, cs) => {
-                let b2 = self.map_brep(*b, depth, f, memo);
-                let s2 = self.map_vec(s, depth, f, memo);
-                let t2 = self.map_vec(tt, depth, f, memo);
-                let h2 = self.map_tm(*h, depth, f, memo);
-                let c2 = self.map_vec(cs, depth, f, memo);
-                self.tm(Tm::Cone(b2, *inv, s2, t2, h2, c2))
-            }
-            Tm::LamC(b, w, c) => {
-                let bd = self.body_depth(*b, depth);
-                let b2 = self.map_brep(*b, depth, f, memo);
-                let w2 = self.map_tm(*w, depth, f, memo);
-                let c2 = self.map_vec(c, bd, f, memo);
-                self.tm(Tm::LamC(b2, w2, c2))
-            }
-            Tm::LamCU(b, u, u2, m) => {
-                let bd = self.body_depth(*b, depth);
-                let b2 = self.map_brep(*b, depth, f, memo);
-                let x = self.map_tm(*u, depth, f, memo);
-                let y = self.map_tm(*u2, depth, f, memo);
-                let m2 = self.map_vec(m, bd, f, memo);
-                self.tm(Tm::LamCU(b2, x, y, m2))
-            }
-            Tm::BetaCU(b, u, u2, m, sg, g) => {
-                let bd = self.body_depth(*b, depth);
-                let b2 = self.map_brep(*b, depth, f, memo);
-                let x = self.map_tm(*u, depth, f, memo);
-                let y = self.map_tm(*u2, depth, f, memo);
-                let m2 = self.map_vec(m, bd, f, memo);
-                let s2 = self.map_vec(sg, depth, f, memo);
-                self.tm(Tm::BetaCU(b2, x, y, m2, s2, *g))
-            }
+
+
+
+
+
+
+
+
             Tm::Cm(k, a, b) => {
                 let a2 = self.map_vec(a, depth, f, memo);
                 // S85 (review of PR 1772, N1): the evidence slot of an
@@ -972,13 +871,6 @@ impl Store {
         r
     }
 
-    /// Bodies of Λ, β, Λ-on-cells sit under the binder for Mu, not for Lim.
-    pub fn body_depth(&self, b: BrepId, depth: u32) -> u32 {
-        match self.breps.get(b) {
-            Brep::Mu(_) => depth + 1,
-            Brep::Lim(_, _) | Brep::Sig(..) => depth,
-        }
-    }
 
     fn map_vec(
         &mut self,
@@ -1102,17 +994,8 @@ impl Store {
         memo: &mut HashMap<(TmId, u32), TmId>,
     ) -> BrepId {
         let r = match self.breps.get(b).clone() {
-            Brep::Lim(c, s) => {
-                let s2 = self.map_vec(&s, depth, f, memo);
-                Brep::Lim(c, s2)
-            }
-            Brep::Mu(es) => {
-                let es2 = es
-                    .iter()
-                    .map(|e| Entry { ty: self.map_ty(e.ty, depth + 1, f, memo), marks: e.marks })
-                    .collect();
-                Brep::Mu(es2)
-            }
+
+
             Brep::Sig(last, es, rec, st) => {
                 let es2 = es
                     .iter()

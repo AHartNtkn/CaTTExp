@@ -9,8 +9,6 @@ fail "β of the recursor is not add_z" (m : top -> N) : comp(zero, add(m)) -> m
   := beta(N; N, m, succ; top; z)
 fail "add(m) is not rec(N; N, m, succ)" (m : top -> N) : add(m) -> rec(N; N, m, succ)
   := id2(add(m))
-fail "the raw cone rule does not reach add" (m n : top -> N) : comp(gen, comp(add(n), add(m))) -> add(plus(m, n))
-  := cone(N; N, zero, succ; N, plus(m, n), succ; comp(add(n), add(m)); h_z(m, n), h_s(m, n))
 -- an opaque head is a head: allowed in a coherence's arguments, not in its
 -- context or type (spec §2, head-free)
 opaque Dbl

@@ -104,7 +104,7 @@ impl Checker {
                     // whiskerings at lst(W⃗) and the forward chain's are
                     // apl at W⃗; the bridge between them is open
                     let list_apex = matches!(self.st.tmd(w), Tm::MM(Mm::Lst, _));
-                    if std::env::var("KLAMC_W2").is_ok() && !list_apex {
+                    if !list_apex {
                         let cx = crate::acbca::W2Ctx { b, sgt: sgt.clone(), l2, um, ws: ws.clone(), tl: tl.clone(), tb, g: j };
                         let bfw = self.abc_bf_w2(&cx, c, c2, m, &e, eps).map_err(|x| format!("[B_f (W2) {}] {}", j, x))?;
                         e.push(None);
@@ -372,18 +372,36 @@ impl Checker {
         self.coh_at(h, args)
     }
 
+    /// betaC at an arrow entry j: the construction of `acbca.rs`, its result
+    /// checked against betaC's type
+    pub(crate) fn abc_bca_arrow(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
+        self.slots.clear();
+        let r = self.abc_fwd(b, w, c, c2, m, j);
+        let e = self.slots.remove("BCA_ARROW");
+        self.slots.clear();
+        let pr = r?;
+        let e = e.ok_or_else(|| format!("the construction did not close ({})", pr.chars().take(300).collect::<String>()))?;
+        let ty = self.ac_bca_type(b, w, c, c2, m, j)?;
+        let pt = self.infer(ty.path_b)?;
+        let gt = self.st.ty(Ty::Eqv(pt, ty.path_b, ty.path_a));
+        if self.infer(e)? != gt { return Err("the construction's result does not have betaC's type".into()); }
+        Ok(e)
+    }
+
     /// betaC at a leg j: Λ(m) ▹ π_j ; β_j(c⃗′) ≡ β_j(c⃗) ; m_j
     pub(crate) fn ac_betac_leg(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
         if j == 0 {
             return Err("betaC: not at the apex".into());
         }
         if self.cone_legs_at(b, j).is_none() {
-            if std::env::var("KBCA_TEST").is_ok() {
-                return Err(format!("probe: {}", self.abc_fwd(b, w, c, c2, m, j)?));
-            }
-            let ty = self.ac_bca_type(b, w, c, c2, m, j)?;
-            let t = self.infer(ty.path_b)?;
-            return Err(format!("betaC at an arrow entry of a cone with arrows: not yet (slice 2, gap (a)); its type would be {} -> {} over {}", self.pp(ty.path_b).len(), self.pp(ty.path_a).len(), self.pp_ty(t).len()));
+            // the printer's names and the head-check depth are restored after a failure
+            let fold0 = self.fold.clone();
+            let depth0 = self.internal_depth;
+            let r = self.abc_bca_arrow(b, w, c, c2, m, j);
+            self.fold = fold0;
+            self.internal_depth = depth0;
+            self.slots.clear();
+            return r.map_err(|e| format!("betaC at an arrow entry of a cone with arrows: not derived for this cone yet (slice 2, gap (a)): {}", e.chars().take(400).collect::<String>()));
         }
         let lp = self.ac_lamc_parts(b, w, c, c2, m)?;
         let bi = self.interval()?;

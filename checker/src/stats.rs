@@ -29,13 +29,8 @@ pub struct ItemResult {
 
 pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
     let brep = |b: BrepId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>| match st.breps.get(b) {
-        Brep::Lim(c, s) => {
-            out.extend(s.iter().copied());
-            for e in st.ctxs.get(*c) {
-                tys.push(e.ty);
-            }
-        }
-        Brep::Mu(es) | Brep::Sig(_, es, ..) => {
+
+         Brep::Sig(_, es, ..) => {
             for e in es {
                 tys.push(e.ty);
             }
@@ -69,58 +64,20 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
             out.push(*x);
             out.extend(a.iter().copied());
         }
-        Tm::Obj(b) => brep(*b, out, tys),
+
         Tm::Res(_, a) => out.extend(a.iter().copied()),
         Tm::Sg(_, b, a) => {
             brep(*b, out, tys);
             out.extend(a.iter().copied());
         }
-        Tm::Pi(b, m, _) => {
-            brep(*b, out, tys);
-            out.extend(m.iter().copied());
-        }
-        Tm::LamCU(b, u, u2, m) => {
-            brep(*b, out, tys);
-            out.push(*u);
-            out.push(*u2);
-            out.extend(m.iter().copied());
-        }
-        Tm::BetaCU(b, u, u2, m, sg, _) => {
-            brep(*b, out, tys);
-            out.push(*u);
-            out.push(*u2);
-            out.extend(m.iter().copied());
-            out.extend(sg.iter().copied());
-        }
-        Tm::Lam(b, w, c) | Tm::LamC(b, w, c) => {
-            brep(*b, out, tys);
-            out.push(*w);
-            out.extend(c.iter().copied());
-        }
-        Tm::Beta(b, _, m, w, c, _) => {
-            brep(*b, out, tys);
-            out.extend(m.iter().copied());
-            out.push(*w);
-            out.extend(c.iter().copied());
-        }
-        Tm::BetaC(b, _, m, w, g) => {
-            brep(*b, out, tys);
-            out.extend(m.iter().copied());
-            out.push(*w);
-            out.push(*g);
-        }
-        Tm::BetaCL(b, _, w, c, _) => {
-            brep(*b, out, tys);
-            out.push(*w);
-            out.extend(c.iter().copied());
-        }
-        Tm::Cone(b, _, s, tt, h, cs) => {
-            brep(*b, out, tys);
-            out.extend(s.iter().copied());
-            out.extend(tt.iter().copied());
-            out.push(*h);
-            out.extend(cs.iter().copied());
-        }
+
+
+
+
+
+
+
+
     }
 }
 

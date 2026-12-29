@@ -10,11 +10,6 @@ import "prelude.ktt"
 let top := Lim{ | }
 let prod (A B : *) := Lim{ (a : *) (b : *) | A, B }
 
-fail "a fixed source" (A : *) : Mu{ (X : *) (dX : A -> X)^inv (pX : top -> X) } -> A
-  := rec(Mu{ (X : *) (dX : A -> X)^inv (pX : top -> X) }; A, id(A), id(A))
-fail "a tensor source" (A : *) (d : tensor(A, A) -> A)^inv (a : top -> A)
-  : Mu{ (X : *) (dX : tensor(X, X) -> X)^inv (pX : top -> X) } -> A
-  := rec(Mu{ (X : *) (dX : tensor(X, X) -> X)^inv (pX : top -> X) }; A, d, a)
 
 -- allowed: limit-preserving sources
 check "X itself (ℤ)" (A : *) (s : A -> A)^inv (a : top -> A)
@@ -37,8 +32,3 @@ check "a marked cell over a fixed source" (A B : *) (f g : A -> B) (c : f -> g)^
 -- so 1_B is joined to any constant map. This checker has no based sorts: an
 -- operation into a fixed object B (p, and the cell c over B) is refused at
 -- formation, before any companion condition. Both forms are kept as controls.
-fail "a self-mentioning companion, formation" (B : *) : *
-  := Mu{ (X : *) (p : X -> B) (a : B -> X) (c : comp(a, p) -> comp(a, p))^inv }
-fail "a self-mentioning companion, rec at (B, 1_B, 1_B)" (B : *)
-  : Mu{ (X : *) (p : X -> B) (a : B -> X) (c : comp(a, p) -> comp(a, p))^inv } -> B
-  := rec(Mu{ (X : *) (p : X -> B) (a : B -> X) (c : comp(a, p) -> comp(a, p))^inv }; B, id(B), id(B), id2(id(B)))

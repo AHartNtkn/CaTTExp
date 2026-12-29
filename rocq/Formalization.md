@@ -181,7 +181,11 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 `Facts/CompositeTemplate.v` · `composite_template_term` identifies the coherence used by `cmp_`. `composite_template_pasting` and `composite_template_ct` prove pasting and identity contraction for both orders of composition along a face of a directed cell over a multimap.
 
-`Facts/CompositeTyping.v` · `composite_template_context_formed` and `composite_template_arguments_typed` form the generic context and type the arguments for either order of composition at every permitted face. `composite_template_result_instance` recovers the computed result type by substitution. `composite_template_local_inputs` types the generic inputs in that context. These results leave formation and coherence of the generic result open.
+`Facts/CompositeTyping.v` · `composite_template_context_formed` and `composite_template_arguments_typed` form the generic context and type the arguments for either order of composition at every permitted face. `composite_template_result_instance` recovers the computed result type by substitution. `composite_template_local_inputs` types the generic inputs in that context.
+
+`Facts/CompositeBoundarySyntax.v` · `composite_fuel_stable` proves that sufficient recursion depths give the same composite. `Facts/CompositeBoundaryTyping.v` · `composite_fuel_typed_from_coherence` proves formation and typing for either order of directed composition over a multimap, conditional on `composite_templates_coherent`.
+
+`Facts/CompositeTemplateChains.v` · `composite_template_exactly_one` proves uniqueness for the indicated source and target chains. Composition at the highest face uses the two top generators. Composition at a lower face uses only the higher generator. To discharge the coherence premise it remains to evaluate the actual faces and verify the other conditions of coherence.
 
 `Facts/ArrowRuleZero.v` · `arrow_map_comparison_formation` forms the last comparison from typed terms for the three preceding declarations. `arrow_map_rule_formation` proves formation at all four indices of (arrow) when the input is a map. Index 3 in positive dimensions remains open.
 

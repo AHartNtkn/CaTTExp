@@ -57,7 +57,7 @@ Proof.
   cbn [map sum fold_right length Nat.mul]. unfold sum in IH. now rewrite edges, IH.
 Qed.
 
-Local Lemma boundary_with_empty_children D c Gs :
+Lemma boundary_with_empty_children D c Gs :
   Forall (fun G => boundary D G = []) Gs ->
   boundary D (GN c Gs) =
     match rev (faces (view (D c))) with

@@ -629,3 +629,47 @@ Holds.
 - The remaining families over J ⊗ I use (lift) into ⋆ at →, and through it (universal) at ≡. So X-1 applies here too.
 
 Points 3 and 4 of the subsection (Theorems F and E, so the suspension and coherence notes are not needed) are right as an order of citations, given the readings of F and E and the condition of the audit of §4b.
+
+## Update 25: the repair of X-1
+
+*2026-12-29. Reads "Repair of X-1" and the new point 2 in §4h of `associativity-from-connection.md` (PR 4411), with `universality-from-last-structures.md` §5 and the rectangle note §2.*
+
+**Verdict: the repair holds. X-1 is closed.** Below are the four places I attacked.
+
+**η ; t ≡ 1 in K₀′: holds.** Take j at the generic point t := η ∘ e of T E.
+- There t ◃ uni is ≡ to the identity, by a unit, so r : a ▹ p ≡ (t ◃ uni) ; k moves to a ▹ p ≡ k. Its end k is a free entry of Q, so (con) at (≡) contracts (k, r).
+- Q becomes the object of arrows a : e → e′, and P becomes v ↦ ℓ ; v. So *precomposition with ℓ* is an equivalence.
+- With s such that ℓ ; s ≡ 1, Proposition V gives ℓ ; (s ; ℓ) ≡ ℓ ; 1, so s ; ℓ ≡ 1, and ℓ is invertible by (eqv).
+- Unlike the Lemma of `extension-by-comma.md` §2, only the injectivity of composition is used, not of the whole of P. So no r component is compared. W is generic, so the cell is natural in e.
+
+**Steps 1–3 of §5: no (ext) hidden.**
+- Step 1 uses Π_Z := ∀(x : X → S; E ↓ x → Z), whose entry has the primitive source E ↓ x. Over A the cell c is of type ≡. A ⊗ J ≃ A because J is contractible, and E ↓ (ι_B j) ≃ E ↓ (ι_C k) is composition of r with c. Both happen inside the comma, with no transport of E.
+- Step 2 maps into the pullback E_B. That is a map into a limit, not an entry with source E ×_S B.
+- Step 3 uses step 1.
+
+**Steps 4 and 5 over A, by contraction: holds.** The statement is a term over (S; x, y : A → S; c : x ≡ y; g_x, g_y; θ : g_x ≡ tr_c ; g_y), with κ pulled back along x and y. Nothing in it uses that S is a pushout. So it may be stated with y free.
+- Contract (y, c) to (x, refl). Then tr_refl ≡ 1 by (con-β) for base change.
+- After that (g_y, θ) is a singleton too.
+- Both sides become κ|_x followed by g_x.
+- The pullback's transport is the right one to use. The A-part of L is defined with it, and α is not involved.
+- Step 4 on E_B uses η ∘ e_B factoring through E ↓ B as (e, b, 1), and then κ. Step 5 uses can|_{E_B} ≡ e_B.
+- The short proof of step 4, which uses (effective), is rightly not used.
+
+**Point 2, the rectangle over J ⊗ I without the total object at →: holds.** Rectangle §2 uses:
+- the comma family o↓Q, from interval test §1 with (Z);
+- its restrictions C₀, C₁ to the rows, and the transport h;
+- R, made from id_J and the arrow family of J;
+- the map J ⊗ I → J, now from (arrow);
+- "6 over J" with naturality and uniqueness with the given data, which is §7a and compares classifying maps, not total objects;
+- the retract argument of interval test §2, which uses lifts only.
+
+No fibre over an inner point of J ⊗ I and no glued total object is computed. Two facts it does use: maps into J are detected at points (the subsection's point 3), and naturality over A = J, which needs the clause and so comes after step 5 of Proposition W. The order is right. The other uses before (P) are all at ≡: the pushouts W ⊔_I C and I ∨ Z, and the wedge I ∨ I.
+
+**On the question about the audit of §4b.** The texts I know that compare the r component, through the injectivity of P, are these:
+- the Lemma of `extension-by-comma.md` §2 (X-1, now after (P));
+- step 1 of `fibrations-by-lifts.md` §2 (V-2, a string after contracting p);
+- `fibrations-from-cells.md` Lemma 2, composition of lifts, where the comparison is over the composite of two arrows of the base, so a string.
+
+I know of none over something that is not a string. But I have not searched the audit's deeper citations for this.
+
+So the claim of §4h stands: K₀′, and K₀ by §4f, proves the equation half of (coh) from the other rules. The condition is the one Theorem E carries, the audit of §4b up to its deeper citations.

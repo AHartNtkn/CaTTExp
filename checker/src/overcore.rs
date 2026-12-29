@@ -323,7 +323,7 @@ impl Checker {
                         };
                         if ok {
                             let l = self.uni(b, k.leg);
-                            out.push(self.comp(l, q)?);
+                            out.push(if k.xx == c { l } else { self.comp(l, q)? });
                         }
                     }
                 }

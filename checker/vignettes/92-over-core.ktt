@@ -40,3 +40,15 @@ fail "the projection compared with an endomap of Core(X)" (S : *) (E : Fib(S)) :
 check "the family cart" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X; cart)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) })) }; X)
 check "the family before" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X; before)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) })) }; X)
 check "the family cart, before" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X; cart, before)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) })) }; X)
+
+-- The comparison is refused also inside a source of Ψ.
+fail "a source that compares its projection" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X)
+  (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : Last{ (V : *) (q : V -> Core(X)) (r : q == comp(q, id(Core(X)))) } -> W) (om : comp(m, p) == ups(Last{ (V : *) (q : V -> Core(X)) (r : q == comp(q, id(Core(X)))) }; q)) })) }; X)
+
+-- If X and a point c of Core(X) are over Γ, Core(X) is also a fixed object K,
+-- and p ≡ ! ; c is a cell between maps W -> K. This is allowed: a morphism does
+-- not move X, so it preserves the family z ↦ (z ≡ c). For X a carrier it would
+-- identify points (notes/structures-over-a-base.md §4a). A free point has no
+-- projection to lie over, and is refused over Γ too.
+check "one point, over Γ" (X : *) (c : Top -> Core(X)) : * := car(First{ (Y : *) (F : Fib(Y)) (d : Core(X) -> Y) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (r : p == comp(bang(W), c)) })) }; Y)
+fail "a free point" (X : *) (c : Top -> Core(X)) : * := car(First{ (Y : *) (F : Fib(Y)) (d : Core(X) -> Y) (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : Top -> W) (om : comp(m, p) == c) })) }; Y)

@@ -12,7 +12,7 @@ Definition dependency_closed (deps : nat -> list nat) (names : list nat) : Prop 
 Definition dependency_rank (deps : nat -> list nat) (names : list nat) (rank : nat -> nat) : Prop :=
   forall x d, In x names -> In d (deps x) -> In d names /\ rank d < rank x.
 
-Local Lemma survives_removal c y names x :
+Lemma survives_removal c y names x :
   In x (without c y names) <-> In x names /\ x <> c /\ x <> y.
 Proof.
   unfold without. now rewrite filter_In, negb_true_iff, orb_false_iff, !Nat.eqb_neq.
@@ -288,6 +288,23 @@ Proof.
   now repeat split.
 Qed.
 
+Lemma ranked_endpoint_names D st c y g B l r u rank :
+  dependency_rank (current_dependencies D st) (rest st) rank ->
+  In c (rest st) ->
+  now D st c = cell Eq g B l r ->
+  ((l = u /\ r = var y) \/ (l = var y /\ r = u)) ->
+  List.incl (endpoint_support D B u) (rest st).
+Proof.
+  intros ranked c_here declaration ends d relevant.
+    assert (in_cell : In d (current_dependencies D st c)).
+    { unfold current_dependencies. rewrite declaration. apply equality_names.
+      unfold endpoint_support in relevant. apply in_app_or in relevant as [in_base | in_term].
+      - apply in_or_app. now left.
+      - apply in_or_app. right. destruct ends as [[-> ->]|[-> ->]];
+          apply in_or_app; [now left|now right]. }
+  exact (Logic.proj1 (ranked c d c_here in_cell)).
+Qed.
+
 Theorem ranked_step_preservation Σ D st c y g B l r u rank :
   derivable Σ (j_ctx D) ->
   scoped_ctx 0 D ->
@@ -312,15 +329,7 @@ Proof.
   pose proof (now_scoped D st c ctx images) as type_scope. rewrite declaration in type_scope.
   destruct type_scope as [base_scope [left_scope right_scope]].
   assert (term_scope : scoped_tm (length D) u) by (destruct ends as [[<- _]|[_ <-]]; assumption).
-  assert (V_here : List.incl (endpoint_support D B u) (rest st)).
-  { intros d relevant.
-    assert (in_cell : In d (current_dependencies D st c)).
-    { unfold current_dependencies. rewrite declaration. apply equality_names.
-      unfold endpoint_support in relevant. apply in_app_or in relevant as [in_base | in_term].
-      - apply in_or_app. now left.
-      - apply in_or_app. right. destruct ends as [[-> ->]|[-> ->]];
-          apply in_or_app; [now left|now right]. }
-    exact (Logic.proj1 (ranked c d c_here in_cell)). }
+  pose proof (ranked_endpoint_names D st c y g B l r u rank ranked c_here declaration ends) as V_here.
   cbv zeta. split.
   - eapply dependency_rank_after_replacement with
       (deps := current_dependencies D st) (rank := rank)

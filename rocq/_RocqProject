@@ -7,6 +7,9 @@ Kernel/Scope.v
 Kernel/Equal.v
 Kernel/Named.v
 Kernel/Coherence.v
+Kernel/PastingDeclarations.v
+Kernel/PastingRules.v
+Kernel/CompactContext.v
 Kernel/Limits.v
 Kernel/Morphisms.v
 Kernel/Cones.v
@@ -26,6 +29,10 @@ Checker/PacketOptions.v
 Checker/CellSearch.v
 Checker/Decide.v
 Checker/Check.v
+# Start the longest dependency chains first in parallel builds.
+Facts/ContractionCompactTyping.v
+Facts/CompleteSubstitution.v
+
 Facts/NaturalityPremises.v
 Facts/BoundaryFaces.v
 Facts/BoundaryOrder.v
@@ -192,9 +199,17 @@ Facts/RenamingSound.v
 Facts/SubstitutionInduction.v
 Facts/SubstitutionInductionRows.v
 Facts/SubstitutionContractions.v
-Facts/CompleteSubstitution.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
+Facts/PastingDeclarationScope.v
+Facts/GlobularPastingOrder.v
+Facts/GlobularPastingRules.v
+Facts/ContractionGlobularOrder.v
+Facts/ContractionSurvivorSupport.v
+Facts/ContractionCompactContext.v
+Facts/ContractionPastingOrder.v
+Facts/PastingRenaming.v
+Facts/ContractionPastingReindex.v
 Facts/TreeChecks.v
 Facts/KernelPieces.v
 Facts/PieceGapLabels.v

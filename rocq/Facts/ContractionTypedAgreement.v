@@ -104,6 +104,16 @@ Proof.
   intros checked Γ d m es. exact (placed_signature_names_closed Σ Γ d m es checked).
 Qed.
 
+Theorem formed_contraction_endpoint_closure Σ D :
+  definitions_ok Σ -> derivable Σ (j_ctx D) -> ranked_endpoint_closure D.
+Proof.
+  intros checked formed.
+  apply (ranked_closure_from_original_endpoints Σ D checked formed).
+  exact (typed_original_endpoint_closure_from_other_rows Σ D checked
+    (other_rows_from_signature_display Σ checked (checked_signature_display_support_from_typing Σ checked))
+    formed).
+Qed.
+
 Theorem well_formed_contractions_agree Σ D s t :
   definitions_ok Σ ->
   derivable Σ (j_ctx D) ->

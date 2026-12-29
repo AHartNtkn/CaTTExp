@@ -50,7 +50,7 @@ Proof.
   - exact (term_substitution_uses_image_names _ _ _ _ x).
 Qed.
 
-Local Lemma type_at_suffix D k i :
+Lemma type_at_suffix D k i :
   tyat D (k + i) = wk_ty k (tyat (skipn k D) i).
 Proof.
   unfold tyat. rewrite nth_error_skipn.

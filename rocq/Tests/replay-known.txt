@@ -1,7 +1,6 @@
 # Items of checker/vignettes where kcheck and the table of rocq/Kernel/ are known to differ: the name of the item, then the reason.
-# checker/cross-check.sh fails if one of them agrees, so that the line is removed. The ledger rows are S160 and S166 in notes/open-issues.md.
-90-over-star-refused.ktt:39 S166: the value of an entry mentions the entry
-90-over-star-refused.ktt:41 S166: the value of an entry mentions the entry
-90-over-star-refused.ktt:42 S166: the value of an entry mentions the entry
-90-over-star-refused.ktt:43 S166: the value of an entry mentions the entry
+# checker/cross-check.sh fails if one of them agrees, so that the line is removed. The ledger rows are S160, S165 and S166 in notes/open-issues.md.
 69-carriers-over.ktt:21 S166: d is over d ; p
+89-families-are-natural.ktt:61 S165: C is a type of maps out of a total object that varies (w → w′, dropped from the sheet)
+89-families-are-natural.ktt:62 S165: C is a type of maps out of a total object that varies (w → w′, dropped from the sheet)
+89-families-are-natural.ktt:67 S165: S ×_X E is covariant, but the table refuses E as the target of an entry of a nested last signature

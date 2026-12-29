@@ -85,7 +85,7 @@ If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.
 
 ## The arrow equations and the padding argument
 
-*2026-12-29, read in full by this thread, by hand; a second reading is requested. `…-arrow-equations.md` (commit d25b566fd) and `…-padding.md` (commit 7a5ff5b44). Both hold. Neither settles K ≡ ⊤.*
+*2026-12-29, read in full by this thread, by hand, and a second time step by step (`associativity-from-connection-check-2026-12-29.md`, Update 18), with the same outcome. `…-arrow-equations.md` (commit d25b566fd) and `…-padding.md` (commit 7a5ff5b44). Both hold. Neither settles K ≡ ⊤.*
 
 **`…-arrow-equations.md`: all equations between composites of arrows.** Let h(n, j) be the operation of arity n with i in place j and identities elsewhere, an arrow 0 → 1 of I.
 

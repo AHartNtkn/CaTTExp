@@ -301,23 +301,38 @@ In the first of these cells the parameter S stands on the left, and in the secon
 
 **The same statement about endomorphisms.** *From `…-endomorphisms.md`; read twice, holds.* (thin) holds iff every arrow i → i in K has a left inverse, for the ordinary composition of arrows in K. No parameter is needed. Every such arrow has arrows to and from 1_i one level up, so a separating model needs an endomorphism of i that is joined to 1_i in both directions and still has no left inverse.
 
-**Truncated objects need nothing but units.** *From `…-padding.md`, read by this thread, second reading requested.* The proof there uses the operation case of (coh), the unit laws and (eqv). So it is a proof in K₀, without (no-lift-data) and without (P):
+**Truncated objects need nothing but units.** *From `…-padding.md`; read twice, holds (review, Update 18).* The proof there uses the operation case of (coh), the unit laws and (eqv). So it is a proof in K₀, without (no-lift-data) and without (P):
 
 > **Proposition U.** In K₀, let P be a globular pasting diagram and let x, y be parallel composites over P with the value of its total cell. Then x ≡ y in every object that is `trunc n` for some n.
 
 So for one diagram, a failure of an equation of (coh) needs an object that is not truncated at any n. Proposition T said this for (P).
 
-*Several factors (my remark, unread).* For the Gray product of diagrams P₁, …, P_k the globe can be attached in the first factor, D^{r+1} ∨ P₁. The cell from a ⋆ x to b ⋆ y is then the only one in 𝔉, but it is not the total cell of the enlarged product. So it is not an operation-case coherence. It is one of the other directed instances of (coh) on the sheet, which ask for exactly one cell. If K₀ is given all directed instances of (coh), and only the equations are left out, the same argument should give Proposition U for every context.
+*Several factors.* Write K₀⁺ for the sheet with all directed instances of (coh), that is, all types t → u with exactly one cell in 𝔉, and with only the equations t ≡ u left out, except identities and units.
 
-**A second proof of Theorem E, and what it needs in K₀ (C-1).** *2026-12-29. The audit is mine and unread.* The researchers' notes `…-suspensions.md` and `…-coherence.md` prove all of question 1 from (thin), with families natural in their data (review, Update 16: checked, except three parts that were read as a plan). They avoid (H), (DESC-maps) and Yoneda. They use the axioms 7, 9 and 10. In the kernel, with (P) and (no-lift-data):
+> **Proposition U⁺ (unread).** In K₀⁺, let x, y be parallel composites of dimension r ≥ 1 over shapes P₁, …, P_k that stand together in one gap, with the same value in the Gray tensor of the free strict ω-categories. Then x ≡ y in every object that is `trunc n` for some n.
+
+*Proof.* Attach the globe g : a → b, of dimension r + 1, at the first vertex of P₁, and let v₀ be the first vertex of P₂ ⊗ … ⊗ P_k. Then a ⋆ x means (a ⊗ v₀) followed by x. The padding argument goes through word for word, at every depth, if (a ⋆ x) → (b ⋆ y) has a coherence. That is the Lemma. ∎
+
+> **Lemma (one cell).** Let A := D^{r+1} ∨ P₁, glued at the first vertex of P₁, and B := P₂ ⊗ … ⊗ P_k. In 𝔉 of A ⊗ B, g ⊗ v₀ is the only positive (r+1)-chain c with ∂c = b ⊗ v₀ − a ⊗ v₀.
+
+*Proof.* The complexes are those of 𝔉. They are loop-free in Steiner's sense, so a positive cycle of dimension ≥ 1 is 0. In dimension 1 no positive chain f ≠ 0 has ∂f = v₀ − v, since no edge ends at v₀, the first vertex.
+1. Project B to a point. The image of c is a positive chain of A with boundary b − a, so it is g plus a positive cycle, that is, g. So c = g ⊗ v + w for a vertex v, with w ≥ 0, and all terms of w have a factor of positive dimension in B.
+2. ∂w = (b − a) ⊗ (v₀ − v). Let f_a, f_b ≥ 0 be the 1-chains of B that stand beside a and b in w. The generator g is the only cell of A of dimension r + 1 with a or b in its boundary, and w has no term with g. So the parts of ∂w at a and b give (−1)^r ∂f_a = v − v₀ and (−1)^r ∂f_b = v₀ − v.
+3. For either sign, one of f_a, f_b has boundary v₀ − v. So v = v₀.
+4. Then ∂w = 0 and w ≥ 0, so w = 0. ∎
+
+An (r+1)-cell of 𝔉 between given ends is given by such a chain, and the summands of x and y cancel in ∂c, as they have the same value. At the next depth P₁ is replaced by (D^{r+1} ∨ D^{r+1}) ∨ P₁, glued along D^r and at the first vertex, and the Lemma is the same.
+
+**A second proof of Theorem E, and what it needs in K₀ (C-1).** *2026-12-29. The audit is mine; read, with D-1 to D-3 of the review (Update 17) written in.* The researchers' notes `…-suspensions.md` and `…-coherence.md` prove all of question 1 from (thin), with families natural in their data (review, Update 16: checked, except three parts that were read as a plan). They avoid (H), (DESC-maps) and Yoneda. They use the axioms 6, 7, 9 and 10. In the kernel, with (P) and (no-lift-data):
 
 | Axiom | Kernel form | Equations of (coh) used |
 |---|---|---|
-| 9, detection on cubes | (cubes), from the rule (fill) | none: (fill) is a rule, and the step is that gap(g) is invertible if g is |
-| 10, full images | the rule (img), and (core-grpd) for its derived form | (core-grpd) from right to left is `groupoid-on-the-left.md`: the groupoid datum, and (con) at (≡). From left to right it uses (effective) at →, and that a lift over an identity is invertible. The second is Theorem C |
+| 6, families over A ⊗ I | (lift) into ⋆, its uniqueness (`structures-over-a-base.md` §7a), base change, composites and comparison of lifts (`fibrations-by-lifts.md`, `fibrations-from-cells.md`) | associativity and interchange inside a hom, and (P⁺) for composites in a comma |
+| 9, detection on cubes | (cubes), from the rule (fill) | none in the step, which is that gap(g) is invertible if g is. The type of (fill) needs ℕ to be a groupoid, and that comes from (effective) at ≡ |
+| 10, full images | the rule (img), and (core-grpd) for its derived form | (core-grpd) from right to left is `groupoid-on-the-left.md`: the groupoid datum, and (con) at (≡). From left to right it uses (effective) at →, and that a lift over an identity is invertible. The second needs associativity only, by Question A |
 | 7, descent | (effective), from (lift) into ⋆ and (universal) | associativity and (P⁺), by the table in §4b. (P) gives both |
 
-So this route needs, of all the texts in the audit of §4b, only those on (effective) and (universal) (`universality-from-last-structures.md`, `descent-is-effectivity.md` §§1, 2 and `fibrations-from-cells.md`). The condition on `descent-comparison-form.md`, `full-by-image.md` and `descent-and-what-it-gives.md` falls away for it. The condition "up to deeper citations" stays for the others.
+So this route needs, of all the texts in the audit of §4b, only those on (effective) and (universal) (`universality-from-last-structures.md`, `descent-is-effectivity.md` §§1, 2, `structures-over-a-base.md` §7a, `groupoids-without-directed-descent.md` §3, `fibrations-by-lifts.md` and `fibrations-from-cells.md`). The condition on `descent-comparison-form.md`, `full-by-image.md` and `descent-and-what-it-gives.md` falls away for it. The condition "up to deeper citations" stays for the others.
 
 ## 5. What this says about the sheet
 
@@ -333,7 +348,8 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
 | A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | done, holds; W-1, Q-1 and Q-2 applied |
 | A reading of the cone test, §§3 to 5, and of the researchers' seven notes after it | done, nothing wrong found; some parts read as a plan only (review, Update 16) |
-| C-1, Proposition U and the remark on several factors in §4g | written; a reading, with that of `…-arrow-equations.md` and `…-padding.md`, is requested from "Check kernel derivations and decidability" |
+| Proposition U and C-1 in §4g | done, D-1 to D-3 applied |
+| Proposition U⁺ and its Lemma in §4g | written; a reading is requested from "Check kernel derivations and decidability" |
 | A reading of §4f and of the researchers' second answer | done, Z-1, Z-3 and P-1 applied |
 | A reading of §4d, and of the texts in the audit of §4b with one level of what they cite | done, holds |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |

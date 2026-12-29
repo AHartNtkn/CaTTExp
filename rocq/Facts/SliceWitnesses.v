@@ -140,22 +140,34 @@ Lemma last_comparison_b_complete sources target hid Z vis A q q' w :
 Proof.
   intros C c right source target_ok.
   set (written := eqT (ty_of (hom_of c)) (term c) w).
-  change ((match slice_target_candidate A written, slice_source_candidate A w with
-  | Some target_projection, Some source_projection =>
-      let h := followed A C target_projection in
+  unfold last_comparison_b; fold written.
+  change ((match slice_source_candidate A w with
+  | Some source_projection =>
+      let matches target_projection :=
+        let h := followed A C target_projection in
+        eqty written (eqT (ty_of (hom_of h)) (term h) w) &&
+        slice_right_test A C target_projection source_projection w &&
+        target hid Z vis (snd (base_type A)) target_projection in
       sources hid Z vis (fst (base_type A)) source_projection &&
-      target hid Z vis (snd (base_type A)) target_projection &&
-      eqty written (eqT (ty_of (hom_of h)) (term h) w) &&
-      slice_right_test A C target_projection source_projection w
-  | _, _ => false end) = true).
+      ((match slice_target_candidate A written with
+        | Some target_projection => matches target_projection
+        | None => false
+        end) ||
+       existsb (fun displayed => matches (unwk 1 displayed))
+         (displayed_coherence_args (term c)))
+  | None => false
+  end) = true).
   assert (target_recovered : slice_target_candidate A written = Some q').
   { apply slice_target_candidate_complete. }
-  rewrite target_recovered.
-  rewrite (slice_source_candidate_complete _ _ _ _ _ right), source, target_ok.
-  unfold written. rewrite (Logic.proj2 (eqty_eq _ _) eq_refl). now apply slice_right_test_iff.
+  rewrite target_recovered, (slice_source_candidate_complete _ _ _ _ _ right), source.
+  apply orb_true_iff. left.
+  change (eqty written written && slice_right_test A C q' q w &&
+    target hid Z vis (snd (base_type A)) q' = true).
+  rewrite (Logic.proj2 (eqty_eq _ _) eq_refl).
+  apply slice_right_test_iff in right. now rewrite right, target_ok.
 Qed.
 
-Theorem recover_ambient_unary_comparison previous hid Z vis es A w S_ i q q' :
+Theorem recover_raw_ambient_unary_comparison previous hid Z vis es A w S_ i q q' :
   base_type A = ([S_], var i) ->
   carrier_at es i ->
   lies_over hid Z (es ++ vis) (var i) q' ->
@@ -163,12 +175,12 @@ Theorem recover_ambient_unary_comparison previous hid Z vis es A w S_ i q q' :
   over_ctx (total entry_size hid) (core Z) ->
   over_ctx (total entry_size ((es ++ vis) ++ hid)) S_ ->
   over_ctx (total entry_size ((es ++ vis) ++ hid)) q ->
-  first_comparison_b (displayed_list_projection_b (demanded_projection previous))
+  first_comparison_b (displayed_list_projection_b (raw_demanded_projection previous))
     hid Z vis es A w = true.
 Proof.
   intros shape carrier target right base source projection.
   apply (first_comparison_b_complete _ hid Z vis es A w [S_] i q q'); try assumption.
-  cbn [displayed_list_projection_b]. unfold demanded_projection.
+  cbn [displayed_list_projection_b]. unfold raw_demanded_projection.
   apply orb_true_iff. left.
   unfold raw_ambient_projection_b.
   apply andb_true_iff. split.

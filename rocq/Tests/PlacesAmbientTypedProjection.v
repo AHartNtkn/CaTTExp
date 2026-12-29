@@ -1,5 +1,5 @@
-(* The displayed ambient map supplies an exact slice demand in the
-   production checker. *)
+(* A displayed ambient map fixes an exact demand. A raw placement
+   witness can still claim it without any recorded fibration evidence. *)
 From CaTTExp.Checker Require Import Check SliceWitnesses RecursiveSliceWitnesses.
 From CaTTExp.Facts Require Import CoreFormation DemandedProjectionProvenance Equality PlaceChecks Presupposition ProductProjectionTyping
   SignatureScope SliceWitnesses SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
@@ -62,6 +62,11 @@ Qed.
 Local Lemma ambient_source_and_projection : lies_over [] Z prefix (wk 2 A) (wk 2 h).
 Proof. exact (ambient_raw_value_projection Z prefix A h). Qed.
 
+Example an_ambient_map_has_raw_placement_without_checked_provenance :
+  lies_over [] Z prefix (wk 2 A) (wk 2 h) /\
+  recursive_demanded_projection 4 (checks_at 8) [] Z prefix (wk 2 A) (wk 2 h) = false.
+Proof. split; [exact ambient_source_and_projection|vm_compute; reflexivity]. Qed.
+
 Theorem source_only_projection_cannot_be_complete (project : tm -> option tm) :
   ~ (forall S_ q, lies_over [] Z [] S_ q -> project S_ = Some q).
 Proof.
@@ -95,11 +100,11 @@ Proof.
   - change (wk 3 h = wk 1 (wk 2 h)). now rewrite wk_add.
 Qed.
 
-Theorem displayed_ambient_comparison_recovers_projection previous :
-  first_comparison_b (displayed_list_projection_b (demanded_projection previous))
+Theorem raw_ambient_comparison_recovers_projection previous :
+  first_comparison_b (displayed_list_projection_b (raw_demanded_projection previous))
     [] Z [] prefix field_type (wk 3 h) = true.
 Proof.
-  apply (recover_ambient_unary_comparison previous [] Z [] prefix field_type
+  apply (recover_raw_ambient_unary_comparison previous [] Z [] prefix field_type
     (wk 3 h) (wk 2 A) 1 (wk 2 h) (var 0)).
   - reflexivity.
   - exact prefix_carrier.
@@ -110,9 +115,9 @@ Proof.
   - exists h. reflexivity.
 Qed.
 
-Example ambient_slice_checker_uses_the_displayed_projection :
-  sliced_b 2 [] Z [] body = false /\ sliced_b 3 [] Z [] body = true.
-Proof. vm_compute. now split. Qed.
+Example ambient_slice_checker_requires_a_recorded_projection :
+  sliced_b 3 [] Z [] body = false.
+Proof. vm_compute. reflexivity. Qed.
 
 Theorem ambient_projection_raw_term : star_term [] [] None value_over_core.
 Proof.
@@ -128,9 +133,9 @@ Local Lemma ambient_source_has_no_decoded_projection fuel :
   lies_b fuel [] Z prefix (wk 2 A) = None.
 Proof. now destruct fuel. Qed.
 
-Example ambient_projection_checker_accepts_the_structure :
+Example ambient_projection_checker_requires_a_recorded_value :
   term_b 5 [] [] None value_over_core = false /\
-  term_b 7 [] [] None value_over_core = true.
+  term_b 7 [] [] None value_over_core = false.
 Proof. vm_compute. now split. Qed.
 
 Local Definition empty_signature := Sg First [].
@@ -194,8 +199,8 @@ Proof.
   - now constructor.
 Qed.
 
-Example ambient_projection_passes_the_naturality_side_check :
-  natural_b 20 empty_signature motive motive_data_over_core = true.
+Example ambient_projection_requires_evidence_in_the_naturality_side_check :
+  natural_b 20 empty_signature motive motive_data_over_core = false.
 Proof. vm_compute. reflexivity. Qed.
 
 Theorem ambient_projection_motive_forms_when_context_forms :
@@ -326,17 +331,35 @@ Proof.
   now apply ambient_projection_formation_when_context_forms, ambient_full_context_forms.
 Qed.
 
+(* Keep a full naturality comparison whose ambient projection is the
+   canonical projection of the core. The bare map above has the same
+   guards but no recorded family. *)
+Definition canonical_projection_naturality_judgment :=
+  let es := over (wk 3 (id_ob C)) :: field (maps [wk 2 C] (var 1)) [None] :: prefix in
+  let P := Sg First es in
+  let W := gen P 0 in
+  let w := motive_direct (structure Z P) in
+  j_natural ambient empty_signature (eqT star W W) (displayed_families [C] None w w).
+
 (* The two descriptions have identical entries, but their projections use
-   distinct generators. The displayed family mentions a visible variable,
-   so the ambient fallback cannot supply the comparison projection. *)
+   distinct generators. The canonical core gives a known projection, while a
+   bare ambient object and map do not. *)
 Local Definition symmetric_family := Fam Cocart After (repeat (var 0) fib_size).
-Local Definition symmetric_object := wk (total entry_size prefix) A.
-Local Definition symmetric_star_comma :=
-  star_comma_sg false symmetric_object symmetric_object symmetric_family None
-    symmetric_object symmetric_family (Some 1).
-Local Definition symmetric_demand flip :=
-  thenm (gen symmetric_star_comma 0) symmetric_object (core_at prefix Z)
-    (gen symmetric_star_comma (comma_leg flip)) (wk (total entry_size prefix) h).
+Local Definition symmetric_star_comma_at S_ :=
+  star_comma_sg false S_ S_ symmetric_family None S_ symmetric_family (Some 1).
+Local Definition symmetric_demand_at S_ p flip :=
+  let P := symmetric_star_comma_at S_ in
+  thenm (gen P 0) S_ (core_at prefix Z) (gen P (comma_leg flip)) p.
+Local Definition symmetric_object := core_at prefix Z.
+Local Definition symmetric_star_comma := symmetric_star_comma_at symmetric_object.
+Local Definition symmetric_demand := symmetric_demand_at symmetric_object (id_ob symmetric_object).
+
+Example recursive_star_comma_does_not_supply_an_ambient_family flip :
+  let S_ := wk (total entry_size prefix) A in
+  let q := wk (total entry_size prefix) h in
+  recursive_demanded_projection 1 no_signature_checks [] Z prefix
+    (gen (symmetric_star_comma_at S_) 0) (symmetric_demand_at S_ q flip) = false.
+Proof. destruct flip; vm_compute; reflexivity. Qed.
 
 Example old_star_comma_decoder_chooses_the_first_leg :
   star_comma_args symmetric_star_comma symmetric_object =
@@ -395,18 +418,9 @@ Qed.
 Local Lemma unwk_zero_here t : unwk 0 t = t.
 Proof. pose proof (unwk_wk 0 t) as same. now rewrite wk_zero in same. Qed.
 
-(* The hidden carrier prevents the core from being an ambient object. *)
-Local Lemma hidden_core_not_ambient :
-  over_last (total entry_size hidden_pull_entries) (core hidden_pull_carrier) = false.
-Proof.
-  destruct (over_last _ _) eqn:ambient; [|reflexivity].
-  apply over_last_iff, StructureSourceWeakening.core_weakening_reflection in ambient.
-  discriminate ambient.
-Qed.
-
 Local Lemma no_family_at_hidden_core E p :
   displayed_family_origin hidden_pull_entries (core hidden_pull_carrier) E p = None.
-Proof. unfold displayed_family_origin. now rewrite hidden_core_not_ambient. Qed.
+Proof. reflexivity. Qed.
 
 Local Lemma no_structure_at_pull_projection previous P :
   displayed_structure_origin previous hidden_pull_entries hidden_pull_carrier
@@ -423,10 +437,7 @@ Local Lemma hidden_el_projection_is_found :
   displayed_family_origin hidden_pull_entries hidden_pull_carrier
     (fam_total hidden_pull_family) (fam_map hidden_pull_family) = Some hidden_pull_family.
 Proof.
-  unfold displayed_family_origin.
-  assert (protected : over_last (total entry_size hidden_pull_entries) hidden_pull_carrier = false)
-    by reflexivity.
-  rewrite protected. cbn [andb hidden_pull_carrier].
+  unfold displayed_family_origin, hidden_pull_carrier.
   assert (known : el_of hidden_pull_entries fib_size = Some hidden_pull_family) by reflexivity.
   now rewrite known, !same_term_b.
 Qed.
@@ -506,9 +517,9 @@ Proof.
         (core hidden_pull_carrier) (fam_map (Val inner_pull)) (id_ob (core hidden_pull_carrier))).
       change (direct_demanded_projection no_signature_checks hidden_pull_entries hidden_pull_carrier []
         (gen P 0) (gen P 2) = false).
-      unfold direct_demanded_projection, demanded_projection, raw_ambient_projection_b, core_at.
+      unfold direct_demanded_projection, demanded_projection, core_at.
       cbn [app total].
-      rewrite hidden_core_not_ambient, wk_zero.
+      rewrite wk_zero.
       assert (different_total : eqtm (gen P 0) (core hidden_pull_carrier) = false).
       { apply different_terms_b. intro same.
         apply (f_equal (fun t => match t with gen Q _ => length (entries Q) | _ => 0 end)) in same.
@@ -667,11 +678,7 @@ Local Lemma structural_demand_needs_placement Z vis P :
 Proof.
   intros visible different. cbn [recursive_demanded_projection].
   rewrite visible_total_has_no_value_projection by exact visible.
-  unfold direct_demanded_projection, demanded_projection, raw_ambient_projection_b.
-  assert (protected : over_last (total entry_size (vis ++ [])) (gen P 0) = false).
-  { rewrite app_nil_r. destruct (over_last _ _) eqn:ambient; [|reflexivity].
-    apply over_last_iff in ambient. contradiction. }
-  rewrite protected, andb_false_r.
+  unfold direct_demanded_projection, demanded_projection.
   cbn [andb orb check_lies no_signature_checks].
   rewrite different. unfold structure_projection_b.
   cbn [check_placed check_sliced no_signature_checks].
@@ -745,7 +752,7 @@ Proof.
     (core hidden_pull_carrier) (id_ob (core hidden_pull_carrier))
     (core hidden_pull_carrier) (Val inner_pull)).
   - exact nested_pullback_is_a_value.
-  - exists 0. intros fuel _. exact I.
+  - exists 0. intros fuel _. exists hidden_pull_family. exact hidden_el_projection_is_found.
 Qed.
 
 Example nested_value_comma_is_eventually_checked flip :
@@ -759,7 +766,7 @@ Proof.
   - exact (carrier_at_prefix [proj (wk 1 (core hidden_pull_carrier))] []).
   - apply Nat.le_refl.
   - exact nested_pullback_is_a_value.
-  - exists 0. intros fuel _. exact I.
+  - exists 0. intros fuel _. exists hidden_pull_family. exact hidden_el_projection_is_found.
   - apply nested_pullback_is_eventually_fixed.
   - exists 1. intros [|fuel] enough; [now inversion enough|].
     change (fixed_step (checks_at fuel) fuel nested_value_carrier_prefix hidden_pull_entries
@@ -799,3 +806,62 @@ Example nested_value_comma_rejects_a_different_map :
   let P := point_pull_comma false (wk 1 (fam_map hidden_point_family)) in
   from_b 4 [] hidden_point_entries (Some hidden_point_carrier) [carrier] (gen P 0) = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(* The base family has no recorded origin. Recognizing the outer pullback
+   also needs the family witness, even when its two displayed maps are fixed. *)
+Local Definition unrecorded_total := wk (total entry_size hidden_pull_entries) (var 0).
+Local Definition unrecorded_projection := bang unrecorded_total.
+Local Definition unrecorded_family :=
+  Fam Cocart After [unrecorded_total; unrecorded_total; unrecorded_total;
+    unrecorded_total; unrecorded_total; unrecorded_total;
+    unrecorded_projection; unrecorded_total].
+Local Definition unrecorded_pull :=
+  pulled (core hidden_pull_carrier) (bang (core hidden_pull_carrier)) top unrecorded_family.
+
+Example unrecorded_pull_still_has_a_raw_projection :
+  lies_over hidden_pull_entries hidden_pull_carrier []
+    (val_total unrecorded_pull) (val_map unrecorded_pull).
+Proof.
+  rewrite <- (wk_zero (val_total unrecorded_pull)), <- (wk_zero (val_map unrecorded_pull)).
+  apply (lies_value hidden_pull_entries hidden_pull_carrier [] unrecorded_pull).
+  - apply pulled_ok, family_over.
+    + apply over_last_iff. vm_compute. reflexivity.
+    + assert (total_fixed : over_ctx (total entry_size ([] ++ hidden_pull_entries)) unrecorded_total)
+        by now exists (var 0).
+      assert (map_fixed : over_ctx (total entry_size ([] ++ hidden_pull_entries)) unrecorded_projection)
+        by (apply over_last_iff; vm_compute; reflexivity).
+      repeat (constructor; [assumption|]). constructor.
+    + reflexivity.
+  - reflexivity.
+Qed.
+
+Local Lemma unrecorded_family_origin_is_absent fuel previous :
+  recover_value_origin fuel previous hidden_pull_entries hidden_pull_carrier top unrecorded_total
+    unrecorded_projection = None.
+Proof. destruct fuel; reflexivity. Qed.
+
+Example unrecorded_pull_never_has_a_recovered_value fuel previous :
+  recover_value_origin fuel previous hidden_pull_entries hidden_pull_carrier
+    (val_source unrecorded_pull) (val_total unrecorded_pull) (val_map unrecorded_pull) = None.
+Proof.
+  unfold unrecorded_pull at 1 2 3.
+  cbn [val_source val_total val_map].
+  change (recover_value_origin fuel previous hidden_pull_entries hidden_pull_carrier
+    (core hidden_pull_carrier)
+    (gen (pull_sg unrecorded_total (core hidden_pull_carrier) top unrecorded_projection
+      (bang (core hidden_pull_carrier))) 0)
+    (gen (pull_sg unrecorded_total (core hidden_pull_carrier) top unrecorded_projection
+      (bang (core hidden_pull_carrier))) 2) = None).
+  destruct fuel; cbn [recover_value_origin].
+  all: rewrite no_family_at_hidden_core, no_structure_at_pull_projection.
+  - reflexivity.
+  - rewrite PullbackOriginComplete.displayed_pullback_args_complete, !same_term_b.
+    unfold recover_family_origin.
+    now rewrite unrecorded_family_origin_is_absent.
+Qed.
+
+Example unrecorded_pull_is_refused_as_a_value_and_as_fixed :
+  demanded_value_projection_b 4 no_signature_checks hidden_pull_entries hidden_pull_carrier []
+    (val_total unrecorded_pull) (val_map unrecorded_pull) = false /\
+  fixed_b 6 [] hidden_pull_entries (Some hidden_pull_carrier) (val_total unrecorded_pull) = false.
+Proof. vm_compute. now split. Qed.

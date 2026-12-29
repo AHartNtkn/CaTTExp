@@ -38,6 +38,13 @@ Two terms or types count as the same if they differ only in the order of the
 entries in the contexts of coherences. This is a change that `replay.ml` makes to
 the equality of the extracted table, and Rocq has no proof about it.
 
+Run `./check-slice-replay.sh` for the two Core slice regressions at side fuel
+400. It requires both checkers to accept `97-over-core.ktt:17` and refuse
+`99-two-bases.ktt:28`. An absent export, timeout or exhausted budget fails the
+check. The higher cell at line 17 exercises the replay adapter's coherence
+ordering. The pure Rocq checker uses syntactic equality against the comparison
+it generates in canonical order.
+
 A `let` is an item like a check: its context, its type and its elaborated body
 (S174; before 2026-12-29 a let's body reached the table only through a check that
 used it). Each file exports its own lets, not those of the files it imports, and

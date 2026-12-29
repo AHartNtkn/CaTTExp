@@ -1,0 +1,26 @@
+# Reading: the partial answer on associativity from units
+
+*2026-12-29, thread "Derive the coherence rule's equations" (S162). Reads `../conjectures/outbox/associativity-from-units-answer.md` (commit 7f3eb7457) against the axioms of `../conjectures/outbox/associativity-from-units.md`. By hand. A second reading is requested from "Check kernel derivations and decidability".*
+
+**Outcome.** The answer holds as far as I can see, and it claims no more than it proves. It gives neither associativity nor a model. What it adds for us is §5.
+
+| Part | Claim | Reading |
+|---|---|---|
+| §1 | 1 → I is a family and a monomorphism; an arrow that starts at 1 stays at 1 | holds. F → I has the fibres ∅ and ⊤. Pulled back along r and then d it is F again, with the map l d p ≃ p, and that is constant at 1. So F is a retract of the fibre over 1, which is ⊤ |
+| §2 | two monic families over B with the same points coincide | holds. Over A ⊗ I their transports agree since they land in a monomorphism, and 6 is unique. Then induction on cubes, and 9. The base case with no point uses 9 for ∅ → U |
+| §3 | for b : S ⊗ D² ⊗ T → I the part over 1 is the same as for b with D² collapsed | holds. On cubes by §2, and by 7 on the pushout that defines D². For general S and T: a monic family over a colimit is the colimit of its restrictions by 7, and cubes generate under colimits since by 9 they detect equivalences |
+| §4 | if c ↦ U(c) is a monomorphism on cubes, associativity follows | holds. It is a sufficient condition, and nothing says that it is satisfied |
+| §5 | associativity follows from a map R : E → Z with Rj ≃ 1 and Rλ ≃ 1 | holds. D : E → I ∨ E comes from the pullback along r and has the components (d p, 1). Then (id ∨ R) after D splits (λ, j), and the proof is that of fact (b) |
+
+## What it gives together with our results
+
+1. **The maps φ_q of `../associativity-from-connection.md` §4 are not needed.** R(e) := α(e, p e → 1) has Rj ≡ ζ, and R(λ) ≡ 1 by (nat), as for κ₂ in step 5 there. So in K₀ *associativity in Z follows if ζ : Z → Z is an equivalence.*
+2. **Associativity holds in truncated objects** *(unread)*. Let Z be `trunc n`. By Proposition T (§4e there) (P) holds in Z. ζ comes with a : 1 → ζ, and composition with a is invertible. Theorem C, used in Z itself, makes a invertible. So ζ is an equivalence, and 1 applies.
+3. **The ends of I in K₀.** §1 gives that {1} → I is monic, and that arrows out of 1 stay at 1, without associativity.
+
+## What is left
+
+- *Question A of the follow-up:* is an arrow a with "a ; – is an equivalence" invertible? This would give associativity.
+- *Question B:* the law (P), which would give the whole equation half of (coh).
+- §2 of the answer does not settle Question A by itself: it compares monomorphisms, and ζ is not known to be one.
+- The axioms of the prompt do not state that the constructions of 6 are natural in their data. The kernel has this by (nat). The follow-up asks the researchers to assume it.

@@ -114,7 +114,7 @@ Each conclusion that is a structure or a morphism is one term for each carrier a
 
 Here Γ, t, A, σ range over all raw expressions, and ⊢ is derivability in the full kernel of Part A, with an arbitrary checked list of opaque definitions.
 
-**Thm 1. Renaming and weakening.** All judgments are preserved by well-typed renamings.
+**Thm 1. Renaming and weakening.** All judgments are preserved by well-typed renamings. For ⊢ps and ⊢ct, which are properties of a whole context, a renaming here is a bijection between the entries of the two contexts that preserves types. (Weakening does not preserve them: two objects with nothing between them are not a pasting context.)
 
 **Thm 2. Laws of substitution.** A[1] = A, A[σ][τ] = A[σ ∘ τ], and the same for terms and substitutions, as syntactic identities on well-scoped expressions.
 

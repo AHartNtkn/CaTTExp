@@ -1,5 +1,5 @@
 (* The lower tensor and endpoint coherences evaluated in a tensor template. *)
-From CaTTExp.Kernel Require Import Rules.
+From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import ArrowEndpointFormation ArrowSlotEvaluation ArrowTensorLabels
   ArrowTensorMapCoherence ArrowTensorMapShape ArrowTensorTemplate ArrowTensorTemplatePasting
   ArrowTensorTopCells CompositeEvaluation NullaryWhiskTemplate NullaryWhiskTemplateSC WhiskScope.
@@ -25,7 +25,13 @@ Proof.
   cbn zeta. set (H := Hom (Some (left ++ X :: right,Z)) (length left) []).
   pose proof (at_arrow_as_template (the_I (length left)) H (var 0) eq_refl) as generic.
   pose proof (arrow_map_dim0_at_arrow (the_I (length left)) left X right Z (var 0) eq_refl) as zero.
-  fold H in zero. rewrite generic in zero. injection zero as context result.
+  fold H in zero. rewrite generic in zero.
+  pose proof (f_equal (fun t => match t with coh D _ _ => D | _ => [] end) zero) as context.
+  pose proof (f_equal (fun t => match t with coh _ A _ => A | _ => star end) zero) as result.
+  change (arrow_tensor_template_ctx H =
+    arrow_map_tensor_ctx (length left) (length right)) in context.
+  change (arrow_tensor_template_result H =
+    arrow_map_tensor_type (length left) (length right)) in result.
   unfold arrow_tensor_template_state, arrow_tensor_template_names. rewrite context, result.
   apply arrow_map_tensor_cell.
 Qed.

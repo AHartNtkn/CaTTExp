@@ -22,7 +22,7 @@ For signatures without ⋆ this is an induction on the length of Δ. It never lo
 | F4 | El with its lifts is one entry, and so is each cell o with its inverse data. An initial part of Δ never cuts them | §4.1 | explicit. El is one family, and o is one equivalence |
 | F5 | S(h) is (nat) over the initial part that the signature *records* with S. Before, it was the shortest part that has the entries S mentions | §§2, 5 | a better definition of the same strength. With it, unfolding an opaque definition commutes with the type of a morphism |
 | F6 | mv in (arrow) at j ≥ 1 is (con) along its two cells. The sheet called it one coherence, but for j ≥ 2 the type ∂ᵢ need not be operation-free | §3 | a correction |
-| F7 | (nat) at w → w′, and at cells ≡ between two elements of w → w′ or w ≡ w′, for terms of ⋆ with sources over Γ. A cell r : u → v of a cone in ⋆ has a component of this type | §4.6 | allows more types C and proves nothing new: derived from F2 (Lemma 2) |
+| F7 (see the correction in §4.6) | (nat) at w → w′, and at cells ≡ between two elements of w → w′ or w ≡ w′, for terms of ⋆ with sources over Γ. A cell r : u → v of a cone in ⋆ has a component of this type | §4.6 | allows more types C and proves nothing new: derived from F2 (Lemma 2) |
 
 ## 1. Whiskering by a list of maps
 
@@ -180,6 +180,26 @@ The cell r stands at the side, after S⃗ at ◁ and before S⃗ at ▷. In any 
 *So F7 is no new strength,* and it is sound because F2 is. Directed cells of dimension 2 and higher between w and w′ do not occur: they are written as arrows over S⃗ ⊗ ⟦Dʲ⟧ (`directed-cells-over-the-sort.md`), where the lemma applies with that source.
 
 *Why the text should have it.* Without F7 the type of h_r has to be written with c_u and c_v. Then there are moves in the type of a morphism again, and only at this one kind of entry. With F7 the formula of §2 holds at every entry of a last signature. The second half of F7, cells ≡ over C, is what determination uses (`morphisms-by-contraction.md` §8a).
+
+*Correction, 2026-12-29 (S165): the formula above does not work at a cut entry.* The external team found this (`reviews/f7-first-part-contraction.md`). The component h_r has two parts: a cell between maps of total objects, and the cell that says that it lies over S⃗. To type the second part one uses (nat) over the signature that ends with the first part of r alone. There τ_r is only a map m of total objects, without its cell q over the source. But the pullback S⃗(h) ◃ (m, q) uses q already in its map of total objects. So the first part of h_r, as written above, is not a term over the cut signature. The team's example with B(ℤ/2) shows that this is not a matter of notation: two choices of q over one m have different pullbacks.
+
+*Repair (argument level, not read yet).* Do not pull back. Write the first part of h_r as the square of total objects, and let the second part speak about the base. For a map r : u → v at ⋆⁺, let W_u and W_v be the total objects, and let W_u(h), W_v(h) be their maps along h, as for every source:
+```
+first part:   (W_u(1) ◃ m_σ)⟨h⟩  ≡  W_u(h) ; m_τ       of type ( W_u(σ) ▸ W_v(τ) )
+second part:  the cell that says that this lies over S⃗(h), from q_σ and q_τ
+```
+At ⋆⁻ the map goes from W_v to W_u, and the same is written with u and v exchanged. A cell ≡ has the same form, with its ends in place of the two objects.
+- *It is a type, also at the cut.* The first part uses m_τ and not q_τ. It is the formula of §2 for an entry with source W_u and target W_v.
+- *It is allowed for (nat) by the clause for multimaps.* The source W_u(σ) is over G, and the target is a pullback S × E of a family over Γ along a map out of a carrier, so it is covariant. So this component does not need F7.
+- *It says the same as the formula above.* A map into the pullback S⃗(h)*W_v over S⃗(σ) is a map into W_v(τ) that lies over S⃗(h). The two parts are the image of the pulled-back equation under this equivalence.
+- *The second part, written out.* Let p_u, p_v be the projections and n_u(h) : W_u(h) ; p_u[τ] ≡ p_u[σ] ; S⃗(h) the cell that belongs to W_u(h). Let x := (W_u(1) ◃ m_σ)⟨h⟩, by (nat) over the entries before r. Its companion y : x ; p_v[τ] ≡ p_u[σ] ; S⃗(h) is (nat) again, at a type with source W_u(σ) over G and target S(τ), covariant. At 1_σ it is given by q_σ and n_u(1), moved along x ≡ W_u(1) ◃ m_σ, which is (nat-β). Then for θ the first part,
+```
+second part:   (θ ▹ p_v[τ]) · (W_u(h) ◃ q_τ) · n_u(h)  ≡  y
+```
+  Both sides are cells x ; p_v[τ] ≡ p_u[σ] ; S⃗(h). At h = 1_σ the pair is given by the two cells (nat-β), as for every (con) with two entries.
+- `rocq/Kernel/Morphisms.v` (`along`, `gen_C`) has this form for the first part.
+
+*To check:* families other than pullbacks of a family over Γ; and cells ≡ of higher dimension. *Question that follows:* if no component needs C := w → w′, is F7 still used anywhere but in determination (`morphisms-by-contraction.md` §8a), and can the clause go? It is derived from F2 by Lemma 2, so nothing would be lost.
 
 *The restriction to ≡ was not needed.* `structures-over-a-base.md` §5 had kept it because a map w[σ] → w[τ] might carry h covariantly into a contravariant place of w. But every w that is allowed here satisfies w₀ ≡ w, so no direction is left in it.
 

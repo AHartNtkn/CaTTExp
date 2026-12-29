@@ -1,5 +1,5 @@
 (* Coherence for the arrow tensor at a placed slot, in every dimension. *)
-From CaTTExp.Kernel Require Import Rules.
+From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import ArrowFuel ArrowTensorTemplate ArrowTensorTemplateCell
   ArrowTensorTemplateFree ArrowTensorTemplatePasting ArrowTensorTemplateTyping RenamingSyntax.
 

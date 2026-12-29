@@ -106,6 +106,9 @@ pub struct RExport {
     /// an opaque definition was unfolded in the item
     unfolded: bool,
     pub accepted: usize,
+    /// lets passed to `check` (S174), and how many of them were exported
+    pub lets: usize,
+    pub lets_exported: usize,
     pub refused: usize,
     pub skipped: BTreeMap<String, usize>,
     pub skipped_items: Vec<(String, String)>,
@@ -959,6 +962,12 @@ impl RExport {
     }
 
     fn item(&mut self, ck: &mut Checker, vs: &[VarId], a: TyId, w: TmId) -> R<String> {
+        // every key of these tables has the id of a scope, and the scopes of
+        // earlier items are not met again: keeping them only costs memory
+        self.memo.clear();
+        self.bound.clear();
+        self.sigs.clear();
+        self.binders.clear();
         let mut sc = self.scope();
         let mut tys = vec![];
         self.labels = false;

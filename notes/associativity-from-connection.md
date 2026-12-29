@@ -244,6 +244,27 @@ With (P), §4b reduces (P⁺) to this. ∎
 - *In case (i) the missing step is a limit.* K₀ with (P) in the homs gives f, g and all the higher cells, each by the same term. A rule "such a tower is of type ≡" would exclude case (i), but it has infinitely many premises, and the standard model with inductive equivalences does not satisfy it in general. So it is no candidate for the kernel.
 - *A smaller question.* If ⟦D²⟧ is `trunc n` for some n in K₀, then (P) for m = 1 holds in it at the generic κ, and so everywhere. For general m the same holds with the free object on (r, y, r′, m, κ) in place of ⟦D²⟧. On the full sheet these are `trunc 2`, by (H) and (P⁺), so by (P) itself.
 
+## 4f. ζ ≡ 1 in K₀, so associativity
+
+*Added 2026-12-29, unread. This would close the associativity half of S162 for the kernel. The point to check is the use of (nat) over ⋆.* The researchers proved associativity from the axioms of the prompt and an assumption that families are natural in their data (`conjectures/outbox/associativity-from-units-followup-answer.md`). The kernel has a rule of this kind. A morphism between structures over ⋆ has an equivalence of families as its component at El, and "lifts and inverse data are properties and get no component" (sheet §6, *Structures and morphisms*). So a statement about the lifts of a family can be contracted to another choice of lifts on the same total object.
+
+> **Proposition Z.** In K₀, let F be a family over ⊤ with total object Z and any lifts α, ℓ. Then ζ := α(–, 1) ≡ 1_Z.
+
+*Proof.* Let Δ := (X : ⋆ over ⋆), with the one entry El.
+1. Let σ be the structure (⊤, F₀) with F₀ the family Z → ⊤ whose lifts are identities. This is a family by units alone: composition with 1 is the identity. Let τ := (⊤, F).
+2. There is a morphism h : σ → τ with h_X := 1 and with the component 1_Z : F₀ ≡ F at El. This is an equivalence over ⊤, and nothing is asked about the lifts.
+3. For a generic morphism h : σ → τ′ let θ : Z → E_τ′ be the map of total objects that its component at El gives. Let C be the type of cells α_τ′(θ e, 1) ≡ θ e, between multimaps from Z to the total object of El_τ′. Its source Z is over Γ. Its target ⊤ ↓ X is covariant in the carrier. So (nat) applies: it is enough to give the cell at h = 1_σ.
+4. There α is the one of F₀, and α(e, 1) is e. So refl gives it, up to the cell of (nat-β).
+5. At the h of step 2 this is ζ(e) ≡ e, as a cell between maps Z → Z. ∎
+
+**Consequence.** Let E → I be the family of §4 with ends ⊤ and Z. Its restriction to the end 1 is a family over ⊤ with total object Z and lifts α(–, 1). So ζ ≡ 1 there, hence ξ ≡ 1, and the result of §4, (q ; ξm) ; ξn ≡ q ; (ξm ; ξn), is **associativity of arrows in K₀.** With Theorem F ω ≡ 1 too.
+
+*What this uses.* (lift) into ⋆, (nat) over ⋆, first and last structures, (arrow), and units. It does not use (P), (universal), (effective) or an equation of (coh) other than units.
+
+*What it does not give.* (P) is still open. By §5 of the researchers' answer it follows, with associativity, from the one case [y; 1] ; [1; k] ≡ [y; k] on the diagram with two composable arrows r, y and one 2-cell k : r ; y → t.
+
+*Is the rule too strong?* No new rule is used. That lifts are a property is a theorem in the model. In the kernel it is built into what a morphism over ⋆ is. So the content of associativity is there, and whoever wants to weaken that clause has to add associativity back.
+
 ## 5. What this says about the sheet
 
 Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With that it loses every equation (§§4b to 4d, conditional on the audit in §4b).
@@ -254,6 +275,7 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 |---|---|
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | Whether the free object of (P) is `trunc n` for some n in K₀ (§4e) | the same thread as (P) |
+| A reading of §4f and of the researchers' second answer | requested from "Check kernel derivations and decidability" |
 | A reading of §4d, and of the texts in the audit of §4b with one level of what they cite | done, holds |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |
 | A reading of §4b | done: Theorem D, the first part of the audit and the facts on ω hold. (H) in K₀ with (P⁺) is conditional on the texts read there: a second reader checked only one of the last four, and what they cite was not read |

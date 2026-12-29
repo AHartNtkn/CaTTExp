@@ -444,7 +444,7 @@ No rule changes. The equations of (coh) are no extra strength over its other ins
 | (thin) of §4g | proved given naturality (§4h), read twice |
 | The transfer to K₀ (C-1) | written, §4h *The order of the steps*. The suspension and coherence notes are not needed. read; its one gap (X-1) is repaired, and the repair is read, holds (review, Update 25) |
 | *The last step without the audit of (H)*, §4h | read, holds; Y-1 and Y-2 applied |
-| A machine check in the native checker, beginning with Proposition V | "Derive the coherence rule's equations" (S162). Done: step 6 of §4, the algebra from the values of φ₁ and φ_q to associativity (`checker/vignettes/85-associativity-last-step.ktt`, which uses no equation of (coh) but units). Not done: steps 1 to 5, which need families over I from (lift) into ⋆ |
+| A machine check in the native checker, beginning with Proposition V | "Derive the coherence rule's equations" (S162). Done: step 6 of §4, the algebra from the values of φ₁ and φ_q to associativity (`checker/vignettes/85-associativity-last-step.ktt`, which uses no equation of (coh) but units). Not done: steps 1 to 5, which need families over I from (lift) into ⋆. Deferred, see below |
 | Proposition V | read, V-1 applied |
 | A reading of Lemma N and Proposition W (§4h) | done, holds; W-1 and W-2 applied |
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
@@ -457,3 +457,10 @@ No rule changes. The equations of (coh) are no extra strength over its other ins
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |
 | A reading of §4b | done: Theorem D, the first part of the audit and the facts on ω hold. (H) in K₀ with (P⁺) is conditional on the texts read there: a second reader checked only one of the last four, and what they cite was not read |
 | A last look at the prompt | done, G-1 to G-6 applied; ready to send |
+
+**What a machine check of steps 1 to 5 takes.** *2026-12-29, from a trial in `kcheck` that was not kept.*
+- *Families.* ⋆ is never the target of a map in the checker. The least change that works is a declared head with a type and no body, counted as trusted in the totals line. In the trial this took about 60 lines, and heads for E and p with the parameters (Z₀, Z₁, h) were accepted, also at Z₀ := ⊤. The other parts of the instance of (lift) into ⋆ would be declared in the same way: the restrictions to the ends with their lifts, the transport, and α, o, ℓ, c with the comparison. The check is then relative to these types, which a reader has to compare with the sheet.
+- *Points of I.* Constant maps into I need a discarded input, and max has to be built in the last gap from the lift before I. Each needs cells ≡ at the ends that the text leaves out.
+- *The object Π of step 2* is a last structure with source E ↓ X, which the checker has (vignette 68). The composite c₁ ; c₂ and its map ĉ need (unit) there.
+
+I expect well over a hundred cells, most of them about ends. (nat) for step 5 is there (`Nat{…}`).

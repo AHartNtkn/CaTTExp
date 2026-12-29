@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `fd0cb3729` (2026-12-29).
+**Last commit reviewed:** `b4b36dbc5` (2026-12-29).
 
 ## What is checked at each push
 
@@ -133,6 +133,10 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 - **Left of R-8:** the composite m_σ ; W_v(h) on the left side of the square. `carried` still writes a (con) there, which needs W_v to be covariant. The index says so.
 
 *Finding, S167* (from the native checker): a first signature whose carrier lies over Core(Z) and ⋆ is accepted as a value and refused at (form), (lift) and (mor). It is Part 4 of the note. Tried in a copy of the checker: `first_or_last` and `any_signature` both have to change. The team made the first change in `b4b36dbc5`, after the commits of this review.
+
+### 8. `b4b36dbc5` (1 commit, 2026-12-29): passes, and half of S167 is done
+
+`first_or_last` now has a second case for a signature over Core(Z), with `over_core` and `sliced`, as Part 4 of the note asks. `TwoBases.v` accepts a carrier over Core(Z) and ⋆, and refuses it over an object that is no Core(Z), in a last signature, and with another carrier over a different base. The facts about signatures are adapted, and no audited statement changes. At `131fc330c`: clean build, `make audit` (ten proofs, no axioms), all quick tests, all 343 slow tests and `make timing` (Parts A and B in 76.5 s) pass. *Left:* `any_signature`, for (mor). The team says so itself.
 
 ### R-8, from the repair of S165 (2026-12-29)
 

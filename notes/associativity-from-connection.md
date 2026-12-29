@@ -177,17 +177,46 @@ in u↓E, and the same for squares in [I, E]. (P) of §4a is the case y′ = 1. 
 *The rest of the audit (only `full-by-image.md` §4 is read by a second reader, and agrees).* Lemmas 1 to 3 of `descent-comparison-form.md`, Proposition 9 of `descent-is-effectivity.md` §7, `full-by-image.md` §4 and Theorem 2 of `descent-and-what-it-gives.md` use the results of the table, (tr-comp), and cells of type ≡ that are contracted by (con). I found no further kind of equation in them, and no pentagon. I read these texts and not everything that they cite. So, up to that, **(H) holds in K₀ with (P⁺).**
 
 
-*What is not covered:* contexts with two or more factors that have cells, whose free object is a tensor ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧. That needs the homs of such a tensor. By (tensor) it is free on a finite list of cells, but that list is not a pasting diagram.
+Contexts with two or more factors that have cells, whose free object is a tensor ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧, are in §4c.
+
+## 4c. Several factors: all of (coh) from (P⁺)
+
+*Added 2026-12-29, unread. Conditional on the audit in §4b, since it uses (DESC-maps) and Yoneda.* The free object of a context is ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧. Call an object X *gaunt* if its n-cells form a set for every n ≥ 0, that is, if Core([⟦Dⁿ⟧, X]) is a set.
+
+> **Lemma G.** Assume K₀ with (P⁺). Let X be gaunt. Then the cells of X with their binary composites form a strict ω-category C(X).
+
+*Proof.* Units are assumed. Associativity along a k-cell is associativity of arrows in an iterated hom of X, with parameters. Interchange is the row of the table in §4b. All these are equations between elements of sets, so there is nothing further to check. ∎
+
+> **Lemma H.** Let A be gaunt. Then A ⊗ I is gaunt.
+
+*Proof.* The points are Core(A) ⊔ Core(A) (`descent-is-effectivity.md` §4). An (n + 1)-cell is a pair of points and an n-cell of the hom between them, so it is enough that the homs are gaunt.
+1. Between two points at the same end the hom is that of A. From the end 1 to the end 0 it is ∅ (Lemma 2 of `descent-comparison-form.md`).
+2. *From (a, 0) to (x, 1) it is the object of pairs* (u : a → a′, v : a′ → x), that is, the fibre over x of the free fibration T(a↓A). *Proof.* Let R be the family over A ⊗ I glued from a↓A, T(a↓A) and η : a↓A → T(a↓A). For every family F over A ⊗ I, a map of fibrations R → F is, by (DESC-maps), a map h₀ : a↓A → F₀, a map h₁ : T(a↓A) → F₁, and a cell t ∘ h₀ ≡ h₁ ∘ η. By Yoneda h₁ is the same as h₁ ∘ η, so h₁ and the cell can be contracted. By Yoneda again h₀ is a point of F over (a, 0). So R is free on the point 1_a, and R ≃ (a, 0) ↓ (A ⊗ I), by Lemma 1 of `descent-and-what-it-gives.md`. *Check:* for A = I, a = 0 and x = 1 it is I, that is, the two ways round the square and one 2-cell.
+3. This object is a limit made from A and [I, A]. An n-cell of [I, A] is a map out of ⟦Dⁿ⟧ and I into A. By (arrow) it is a tuple of cells of A, so [I, A] is gaunt. Limits of gaunt objects are gaunt. ∎
+
+> **Theorem E.** Assume K₀ with (P⁺). In ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧ any two parallel composites of the generators with the same value in the Gray tensor product of the free strict ω-categories are ≡. So **the whole equation half of (coh) follows.**
+
+*Proof.*
+1. *Cubes are gaunt,* by Lemma H, starting from ⊤.
+2. *Each ⟦P⟧ is a retract of a cube.* For the strict ω-categories this is known (T. Campion, "Cubes are dense in (∞,∞)-categories": arXiv:2209.09376: Θ is contained in the idempotent completion of the cubes; checked against the abstract only). The two strict maps give maps here. The section sends the generators of P to cells of C(Q). The retraction sends each generator a₁ ⊗ … ⊗ a_n of the cube to a cell of C(⟦P⟧), dimension by dimension, with the right boundary by (arrow) and Theorem D. The composite is 1 on generators, by Theorem D, and all the objects are gaunt, so it is ≡ 1.
+3. *The free object is gaunt.* It is a retract of a tensor product of cubes, which is a cube, and a retract of a gaunt object is gaunt.
+4. *The strict functor.* Let S be the strict Gray tensor product. It is free on its generators. The generators of X := ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧ have the boundaries of those of S, since (arrow) takes them from there. So there is a strict functor S → C(X) that sends generators to generators.
+5. *Conclusion.* An operation-case coherence over Q is ≡ to an iterated binary composite in ⟦Q⟧, by Theorem D, so in X too. So every composite in X is the image of its value under S → C(X). Two composites with the same value are the same element of a set. ∎
+
+**What this says.** (P⁺) is itself an instance of (coh). So, up to the audit, *the equation half of (coh) is equivalent to (P⁺) over K₀*: two arrows in a comma compose by pasting. By §4b that is (P) together with ω ≡ 1. Everything left of S162 is in this one law.
+
+**What a separating model has to look like** *(a constraint, not a model).* In the smallest case ω is a 2-cell of ⟦[2]⟧ from the arrow 0 → 2 to itself. The arrows 0 → s → 2 give, for s from 0 to 1 and from 1 to 2, two more such 2-cells N and N′. If all 3-cells are taken to be identities, naturality of ω in s gives N · ω = N and ω · N′ = N′. These equations and the cocycle identity do not force ω = 1: ω = N = N′ = e with e · e = e satisfies the first two. So the thing to look for is an *idempotent* ω that is not invertible, and not a twist by an invertible cocycle. Whether the rules on families allow it is open: the lift of an arrow in u↓E would have to come from a splitting of e.
 
 ## 5. What this says about the sheet
 
-Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With (P⁺) it loses every equation for a diagram in one hom (§4b). Contexts with several factors that all have cells remain after that.
+Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With (P⁺) it loses every equation (§§4b, 4c, conditional on the audit there).
 
 ## 6. Items
 
 | Item | Owner |
 |---|---|
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
-| ω ≡ 1 in §4b, that is (P⁺) from (P); contexts with several factors | the same thread |
+| ω ≡ 1 in §4b, that is (P⁺) from (P) | the same thread |
+| A reading of §4c | requested from "Check kernel derivations and decidability" |
 | A reading of §4b | done: Theorem D, the first part of the audit and the facts on ω hold. (H) in K₀ with (P⁺) is conditional on the texts read there: a second reader checked only one of the last four, and what they cite was not read |
 | A last look at the prompt | done, G-1 to G-6 applied; ready to send |

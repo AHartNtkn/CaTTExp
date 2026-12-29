@@ -1429,6 +1429,43 @@ impl Checker {
                                                                                         for t in fx { let ps = self.pp(t); if ps.contains("B4") || ps.contains("B2") { if !ex.iter().any(|e| e.1 == t) { eprintln!("OTK: + atom {} = {}", k_, self.abc_dtree(t, 1).chars().take(100).collect::<String>()); ex.push((format!("+E{}", k_), t)); k_ += 1; } } } }
                                                                                 }
                                                                                 let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                                                if std::env::var("KNN_UT_JTH").is_ok() {
+                                                                                    // J over U_θ (sgm.aks[2]), as R_f ≡ IKM at end 0
+                                                                                    let (xi_, yi_, th_) = self.ac_arrow_ends(b, g)?;
+                                                                                    let sgm2 = self.ac_sigma(th_, m[xi_ - 1], m[yi_ - 1], c[g - 1], c2[g - 1], m[g - 1])?;
+                                                                                    let a2u = sgm2.aks[2].clone();
+                                                                                    eprintln!("OTK: U_θ d = {}", self.pp(a2u[3]).chars().take(120).collect::<String>());
+                                                                                    let exr2: Vec<(&str, TmId)> = exr.iter().filter(|e| !(std::env::var("KNN_UT_NOIC").is_ok() && e.0.starts_with("!ic"))).copied().collect();
+                                                                                    if std::env::var("KGEN_NOAUTO").is_ok() { std::env::set_var("KGEN_NOAUTO_ON", "1"); }
+                                                                                    if std::env::var("KNN_UT_FREEZE").is_ok() {
+                                                                                        // hold fixed the shared suffix of the two sides' ends (its type has no θ ℓ_x)
+                                                                                        let (_, rl, rr2) = self.eq_ends(rn_)?;
+                                                                                        let tails = |ck: &mut Checker, x: TmId| -> Vec<TmId> { let mut v = vec![x]; let mut c_ = x; while let Ok((_, b2)) = ck.etr_parts(c_) { if ck.abc_hname(c_).map(|h| h != "etr").unwrap_or(true) { break; } v.push(b2); c_ = b2; } v };
+                                                                                        let tl = tails(self, rl); let tr = tails(self, rr2);
+                                                                                        let mut fz: Vec<TmId> = vec![];
+                                                                                        // the longest shared tail, and every factor in it
+                                                                                        if let Some(sx) = tl.iter().find(|t| tr.contains(t)).copied() { fz.push(sx); let mut fs = vec![]; self.abc_etr_factors(sx, &mut fs); fz.extend(fs); }
+                                                                                        // and every subterm of R_n, IKA whose pp mentions acs_tas2 but whose type does not mention θ ℓ_x
+                                                                                        if std::env::var("KNN_UT_FREEZE2").is_ok() {
+                                                                                            let thl = a2u[3];
+                                                                                            let mut st7 = vec![rn_, ika_]; let mut sn7 = std::collections::HashSet::new();
+                                                                                            while let Some(x) = st7.pop() {
+                                                                                                if !sn7.insert(x) { continue; }
+                                                                                                let mut ws = vec![]; if let Ok(t) = self.infer(x) { self.tms_in_ty_c(t, &mut ws); }
+                                                                                                let mut s8 = ws.clone(); let mut hit = false; let mut sn8 = std::collections::HashSet::new();
+                                                                                                while let Some(z) = s8.pop() { if !sn8.insert(z) { continue; } if z == thl { hit = true; break; } if let Tm::Sg(_, _, a8) | Tm::Coh(_, a8) | Tm::MM(_, a8) = self.st.tmd(z).clone() { s8.extend(a8); } }
+                                                                                                if !hit && self.pp(x).contains("acs_tas2") { if !fz.contains(&x) { fz.push(x); } continue; }
+                                                                                                match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st7.extend(a), _ => {} }
+                                                                                            }
+                                                                                        }
+                                                                                        eprintln!("OTK: freezing {} terms", fz.len());
+                                                                                        std::env::set_var("KJ_FREEZE_IDS", fz.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(","));
+                                                                                    }
+                                                                                    let jr = self.rt_jarr(rn_, ika_, &a2u[..7], &exr2);
+                                                                                    std::env::remove_var("KJ_FREEZE_IDS");
+                                                                                    std::env::remove_var("KGEN_NOAUTO_ON");
+                                                                                    match jr { Ok(_) => eprintln!("OTK: R_n ≡ IKA by J over U_θ ok"), Err(e) => { let i = e.find("argument for").or(e.find("GEN head over")).unwrap_or(0); eprintln!("OTK: R_n ≡ IKA by J over U_θ failed: {} … {}", e.chars().take(300).collect::<String>(), e[i..].chars().take(3000).collect::<String>()) } }
+                                                                                }
                                                                                 if std::env::var("KNN_UT_JB").is_ok() {
                                                                                     let exr: Vec<(&str, TmId)> = exr.iter().filter(|e| !(std::env::var("KNN_UT_NOIC").is_ok() && e.0.starts_with("!ic"))).copied().collect();
                                                                                     let Tm::Sg(_, _, la_) = self.st.tmd(p_).clone() else { return Err("ℓ_y".into()) };

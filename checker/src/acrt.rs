@@ -3720,8 +3720,10 @@ impl Checker {
         let (_, _, ti) = self.arrow_cells_ty(bi, d, g, p, q, rr, tp, tr, d0, d1)?;
         let div = self.st.fresh_var("di", ti, m0);
         let di = self.st.var(div);
+        let frozen: Vec<TmId> = std::env::var("KJ_FREEZE_IDS").unwrap_or_default().split(',').filter_map(|x| x.parse::<TmId>().ok()).collect();
         let sub = |ck: &mut Checker, t: TmId, to: &[TmId]| -> TmId {
             let mut memo: HashMap<(TmId, u32), TmId> = HashMap::new();
+            for &x in frozen.iter() { for k in 0..8 { memo.insert((x, k), x); } }
             for (a, b) in orig.iter().zip(to.iter()) { for k in 0..8 { memo.insert((*a, k), *b); } }
             ck.st.map_tm(t, 0, &mut |_, _, _| None, &mut memo)
         };

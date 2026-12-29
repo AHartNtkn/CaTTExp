@@ -317,6 +317,14 @@ Next: name those atoms apart (a copy of each forced atom whose type the substitu
 
 The two that are left come from the β-cell structure in the two sides' shared suffix S : ℓ_y(z₁) ≡ comp(lift₀(B2, W, u₂x, u₂y, c₂f), υ₂(B2)), the c₂ point's B2 lift through B4. Its B4 lift L = lift₀(B4, B, ℓ_y) is a free variable in the GEN. L's β (lift₁) and the naturality cells (nat(B5), and nat(B7) with its comp(id, L)) need to contract ℓ_y or L, but ℓ_y is already contracted by ky. Forcing S as one atom does not work, because its parts also occur on their own in the arguments. Next: a solved form for the B4/B2 lifts at L, the counterpart of the arrunit Ak's for B4's (unit), so that L becomes the dependent variable.
 
+*Where R_n ≡ IKA stands (2026-12-29, night).* Two GEN options came out of this (probe flags for now):
+- `KGEN_NOAUTO` keeps the signature terms (B2/B4 lifts, their β's, nat, unit, υ's) as terms over the atoms instead of abstracting them. Arrow lifts and their κ's stay atoms. This is how IKA's own head has them. It removes the ℓ_y conflict: L is no longer a free variable competing with ky for ℓ_y.
+- `KGEN_DEEP` renames atoms inside signatures and displayed families as well. Without it, a kept B4 lift refers to the unrenamed interval.
+
+With both, plus U_T, the solved Ak's at ℓ_y (`KNN_UT_AK`/`rt_jarr_base`) and the same at the θ-side lift L_θ = [θu₁x, θu₂x, θm_x] (`KNN_UT_AKT`), the GEN type-checks and leaves nine ≡'s, all at the θu_x corners. There L_θ has two arrunits, U_θ (to θℓ_x) and U₃ (to i₄'s face at z₁), whose Ak's both solve L_θ's κ₁. One of them has to be generic, which is end 0's J over U_θ.
+
+That J (`KNN_UT_JTH`, `rt_jarr` at `sgm.aks[2]`) has an ill-typed family at end 1. The shared suffix uses θℓ_x literally as the restriction of θ ∘ (ℓ_x's B4 lift): `acs_tas2 : υ₁ ; (lift₀(B4, A, ℓ_x) ; F) ≡ ℓ_x ; F`. That use cannot be held fixed, because its own type mentions θℓ_x. So the generalization has to move U_θ's d together with the B4 map g = lift₀(B4, A, ℓ_x) ; F and the cell h = acs_tas2 : υ₁ ; g ≡ d. That is a double J: B4's (unit) at (g, h) inside the arrow (unit) at (d, d₀, d₁, dᵢ). Its base is d := L_θ, g := lift₀(B4, B, L_θ), h := lift₁. With `KGEN_NOAUTO` that base keeps the B4 lift as a term. Next: `rt_jarr2`, which names both apart.
+
 - kn's move identity: IKA at level 1 (p = υ₂, q = υ₁, κ₁(M), κ₀(Q)), then KFB at y with end-1 data.
 - MID′ (`rt_kt_mid_y`): Φ ▹ υ₂ ; |KN⁻¹| ≡ |KF⁻¹| ; m_y from the betaC leg at y. R_θ′ is parallel to XC(A′).
 - Kθ′ : XC(A′) ≡ R_θ′. A′'s leaves are B's with the θ part dropped. L14″ uses ky's arr_uniq data. F_ky and its move form, Ω and BSUB2 take the lift's own k₀, k₁, kᵢ in place of U_θ's. The leaf GEN K5 (`abc_xc_gen` in y mode: no Tk, the B-leg SRT) closes, and the end-0 glue (`abc_kth_glue`) gives Kθ′, which rewrites E_t.

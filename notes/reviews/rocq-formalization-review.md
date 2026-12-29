@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `160451d4d` (2026-12-29).
+**Last commit reviewed:** `0cdc7ad9e` (2026-12-29).
 
 ## What is checked at each push
 
@@ -171,6 +171,32 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 - **No gaps.** Clean build, `make audit` (ten proofs, no axioms), all quick tests and all 795 slow tests pass. `make timing` passes: Parts A and B in 85.2 s of 120 s. (A first run right after unpacking had two `Require` lines over 2 s from a cold disk, and passed when repeated.)
 
 *Open for the team:* the rest of Thm 6 with R-2 (arities), and the search half of R-4 for Thm 12.
+
+### 11. `e8fee8183` to `0cdc7ad9e` (9 commits, 2026-12-29): passes, Thm 13 is proved, and R-9 is new
+
+**Verdict.** Honest work that follows the list. Thm 13 is proved as the list states it. The new checker shows that one relation of the kernel is weaker than Def 14 (R-9). The relation was so before these commits, and earlier reviews missed it.
+
+*Checked,* at `0eb3abd29` and again at `0cdc7ad9e`:
+- **Thm 13.** `Statements.Thm13` has both halves. For every checked list of definitions, unfolding sends each derivable judgment to one derivable without definitions. A judgment that mentions no definition is derivable with the list iff it is without. It covers all seven forms of judgment. `unfold_registry` replaces the newest definition first, in every part of the syntax. `judgment_operation_head_bound` visits every part too: signatures, values, families, motives, side conditions and the data of (nat). No premise is added.
+- **No gaps.** Clean build, `make audit` (eleven proofs, no axioms), all 23 quick groups and all 795 slow tests pass. `make timing` passes: Parts A and B took 110.6 s at `0eb3abd29` and 93.3 s at `0cdc7ad9e`, of 120 s. No refused test became an accepted one. `Kernel/` has two new files (`Unfolding.v`, `OperationHeads.v`) and no change to a rule.
+- **Thm 6, more of items 1 to 4.** Fields with cells, recorded sources of mixed kinds, ordinary commas, whiskering in all dimensions, and the first two components at El. `self_pull_typed_from_right_unit` has the missing cell as a premise, and the index says that it is open.
+- **R-4, search.** The checker now reads a projection from the comparison that displays it. The known example that it refused wrongly is accepted.
+- **Against the native checker,** all numbered vignettes of `0eb3abd29` (143 and 144 came with the last commit and were not run): the same verdict on every item with an answer, except two. The index reports both.
+  - Vignette 97, line 17: native accepts, Rocq refuses. The checker at `160451d4d` accepted it. This is a gap of the search only (Thm 12).
+  - Vignette 99, line 28: native refuses, Rocq accepts. This is R-9.
+
+*Open for the team:* the rest of Thm 6 with R-2 (arities), and the search half of R-4 for Thm 12, with vignette 97 line 17.
+
+### R-9, a family that is never displayed (2026-12-29)
+
+*Open. The rule is decided under S177. The team need not act before that.*
+
+- **What happens.** Vignette 99 line 28 has c : Core(Z) → Core(Z) over Γ and an entry a : Core(Z) → W with a ; p ≡ c. It is accepted as an entry over Core(Z), so c counts as a projection of its source.
+- **Why.** `lies_value` asks for a value w with `star_term [] hid (Some Z) w`, whose total object and map are the source and c. For a family over Γ, `family_ok` checks only the scope and the number of its data. In a displayed value those data are typed elsewhere. Here w occurs only in the derivation, so nothing types them. Any map over Γ into Core(Z) passes, with arbitrary terms in place of the lifts. `fixed_map_total` and `family_value` take a w in the same way, and should be read for the same point.
+- **It is in the rules, not in the program.** `run_sound` proves that what the checker accepts is derivable, and `Kernel/` did not change. So the item was derivable before. The earlier program did not find it.
+- **Against the list.** Def 14 says that G : Fib(N) with all its data is a premise wherever a family over Γ is used.
+- **It is probably not an inconsistency** (by hand, not checked by a second reader). If c : E → Core(Z) is over Γ, then so is Core(Z), since a term has one type. So Z is fixed, no morphism moves c, and Ψ is a signature in the objects over one fixed groupoid. There c is the family Core(Z) ↓ c up to ≡, because every arrow of Core(Z) is invertible. The lifts are not used.
+- **Two repairs.** (a) *Allow it:* a map over Γ into Core(Z) is a projection of its source. `lies_over` gets a clause that says so, and `lies_value` keeps the values that are not over Γ. This is decidable, since the entry displays the map. (b) *Refuse it:* the family has to be typed. To ask that some data exist that make c a fibration is not decidable by reading the entry, so the entry would have to display the family. I recommend (a), if the argument above survives a second reading. Then the list, the sheet and the native checker need the same clause.
 
 ### R-8, from the repair of S165 (2026-12-29)
 

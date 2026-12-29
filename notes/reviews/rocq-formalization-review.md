@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `d67fc5e41` (2026-12-29).
+**Last commit reviewed:** `03346a141` (2026-12-29).
 
 ## What is checked at each push
 
@@ -92,6 +92,21 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 - **Two premises were added to the kernel**, in the relation for signatures over Core(Z): a nested signature must be first or last (`lies_structure`), and the source value of a cone must be a term of ⋆ (`sliced_cone`). The sheet says both, since U(Ψ) and terms of ⋆ are defined only for such data. The rules had accepted malformed values there, and the statement above failed for these. No accepted test is lost, and there are new accepted tests for a nested signature that uses a carrier around it.
 - *Checked:* clean build, `make audit` and `make timing` (Parts A and B in 62.9 s), all quick tests and all 343 slow tests pass. No axioms.
 - **R-6 stays open.** Its statement `supported_naturality_with_missing_names` is now the only unproved premise in the typing of the contraction substitution (Thm 7). R-2, R-4 and R-5 are unchanged.
+
+### 5. `aacbe303c` to `03346a141` (22 commits, 2026-12-29): passes
+
+**Verdict.** Honest work that follows the list. **Thm 1 and item 5 of Thm 6 (arrow) are proved**, for every checked list of definitions and with no other premise. The index marks the rest of Thm 6 as open.
+
+*Checked:*
+- **No gaps.** Clean build, `make audit` and `make timing` (Parts A and B in 64.610s), all quick tests and all 343 slow tests pass. No axioms, and none of the excluded words in the library. No test was removed. New tests check all four results of (arrow) at j = 0, 1, 2 in the first, middle and last input place.
+- **Thm 1.** Eight judgments, under any local prefix, for every well-typed renaming. For ⊢ps and ⊢ct the statement asks for a bijection of the entries (**R-7**). This is right. The list said "all judgments", and for these two that is false for weakening, as the team proves (`weakening_fails_for_whole_context`). The list now says it.
+- **Thm 6, item 5.** `Thm6_arrow` covers ∂ᵢ, the ends, the cell at i and the moves for every j, X⃗ and Y⃗, and also the arrow case of item 4. Nothing is restricted.
+- **Def 4, no Boolean functions in the judgments.** The rule for terms now has a declarative reading, `term_row_holds`, proved equivalent to the evaluator. The records of sources and the test for a carrier are relations. The changes keep the rules as they were. The team lists what is left (`contracts_to`, the lookup of operations).
+- **Def 21, a defect of the kernel found and repaired.** At j = 2 the two halves of the boundary ∂ᵢ of (arrow) ended in different terms for the same composite, so the composite did not match literally (`arrow-dimension-two-join.md`). `cmp_face` now uses one order of the two factors. The native checker is not affected, since it has (arrow) only at j = 0 (`checker/src/arrow.rs`).
+
+*Findings:*
+- **S165, a gap in our paper proof of Thm 6,** found by the team (`f7-first-part-contraction.md`). I agree with it. The formula of `rules-typed-at-every-signature.md` §4.6 for a morphism at a cell of a cone in ⋆ cannot be used when the signature is cut after the first part of that cell. A repair is proposed there. The Rocq kernel already has the repaired form for the first part.
+- **R-2, R-4, R-5** and **R-6** stay open. The team has read the change of Def 11 for R-6 and lists it as to be done.
 
 ### The two repaired defects, on the sheet and in the native checker (2026-12-29)
 

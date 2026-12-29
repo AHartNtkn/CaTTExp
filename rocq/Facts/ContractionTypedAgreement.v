@@ -31,10 +31,8 @@ Proof.
   pose proof (derivable_side_holds Σ (s_signature P) (Forall_inv premises)) as placed.
   apply typed_generator_support; [exact placed|now apply Nat.ltb_lt|].
   destruct P as [d es].
-  apply (signatures Γ d (match d with First => FirstOnly | Last => LastOnly end)).
-  - now inversion placed.
-  - exact (Forall_inv_tail premises).
-  - exact (Forall_inv_tail IH).
+  destruct (first_or_last_entries _ placed) as [bz entries_ok].
+  exact (signatures Γ d _ es bz entries_ok (Forall_inv_tail premises) (Forall_inv_tail IH)).
 Qed.
 
 Local Lemma lift_row_support Σ Γ P s i A ps :
@@ -65,8 +63,8 @@ Proof.
     now rewrite sg_ctx_length in size. }
   apply typed_lift_support; try assumption.
   - now apply Nat.ltb_lt.
-  - apply (signatures Γ d (match d with First => FirstOnly | Last => LastOnly end));
-      [now inversion placed|exact signature|exact signature_support].
+  - destruct (first_or_last_entries _ placed) as [bz entries_ok].
+    exact (signatures Γ d _ es bz entries_ok signature signature_support).
   - exact (Forall_inv arguments).
 Qed.
 
@@ -101,7 +99,7 @@ Qed.
 Theorem checked_signature_display_support_from_typing Σ :
   definitions_ok Σ -> checked_signature_display_support Σ.
 Proof.
-  intros checked Γ d m es. exact (placed_signature_names_closed Σ Γ d m es checked).
+  intros checked Γ d m es bz. exact (placed_signature_names_closed Σ Γ d m es checked).
 Qed.
 
 Theorem formed_derivation_support Σ J :

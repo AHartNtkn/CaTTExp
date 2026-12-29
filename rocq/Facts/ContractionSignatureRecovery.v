@@ -78,30 +78,6 @@ Proof.
     apply (f_equal (unwk 3)) in same. now rewrite !unwk_wk in same.
 Qed.
 
-Local Lemma ordinary_value_fixed f Γ vis w :
-  star_term vis [] None w ->
-  sub f (val_total w) = val_total w ->
-  Forall (fixed_typing_fields f) (families_ok Γ (value_families w)) ->
-  sub_value f w = w.
-Proof.
-  intros shape total families.
-  inversion shape as [vis' hid bz S t N F family |vis' hid bz N F family|
-    vis' hid bz Z P m mode source placed core sliced]; subst.
-  - destruct (ordinary_family_shape _ _ _ family) as (v & s & G & -> & width).
-    apply pull_map_fixed in total as [base map].
-    destruct (family_fields_fixed _ _ _ _ _ _ width families) as [target fibres].
-    change (pulled (sub f S) (sub f t) (sub f N) (sub_fam f (Fam v s G)) = pulled S t N (Fam v s G)).
-    now rewrite base, map, target, fibres.
-  - destruct (ordinary_family_shape _ _ _ family) as (v & s & G & -> & width).
-    destruct (family_fields_fixed _ _ _ _ _ _ width families) as [target fibres].
-    change (itself (sub f N) (sub_fam f (Fam v s G)) = itself N (Fam v s G)).
-    now rewrite target, fibres.
-  - change (gen (sub_sg f P) 0 = gen P 0) in total.
-    injection total as fixed. pose proof (structure_parameter_fixed _ _ _ core fixed) as base.
-    change (structure (sub f Z) (sub_sg f P) = structure Z P).
-    now rewrite base, fixed.
-Qed.
-
 Local Definition pull_left_base t :=
   match t with
   | gen P _ => match nth_error (entries P) 2 with
@@ -120,6 +96,50 @@ Proof.
   apply (f_equal (unwk 1)) in same. now rewrite !unwk_wk in same.
 Qed.
 
+Local Lemma value_shape_fixed f Γ w :
+  value_shape w ->
+  sub f (val_total w) = val_total w ->
+  Forall (fixed_typing_fields f) (families_ok Γ (value_families w)) ->
+  sub_value f w = w.
+Proof.
+  revert w. fix IH 1. intros [S t N F|N F|Z P] shape total premises.
+  - change (sub f (pull (fam_total F) S N (fam_map F) t) =
+      pull (fam_total F) S N (fam_map F) t) in total.
+    destruct (pull_map_fixed _ _ _ _ _ _ total) as [source map].
+    destruct F as [v s G|w].
+    + destruct (family_fields_fixed f Γ N v s G shape premises) as [base family].
+      change (pulled (sub f S) (sub f t) (sub f N) (sub_fam f (Fam v s G)) =
+        pulled S t N (Fam v s G)).
+      now rewrite source, map, base, family.
+    + destruct shape as [shape ->].
+      pose proof (IH w shape (pull_left_fixed _ _ _ _ _ _ total) premises) as child.
+      change (pulled (sub f S) (sub f t) (sub f (val_source w)) (Val (sub_value f w)) =
+        pulled S t (val_source w) (Val w)).
+      now rewrite source, map, <- (value_shape_source_substitution f w shape), child.
+  - destruct F as [v s G|w].
+    + destruct (family_fields_fixed f Γ N v s G shape premises) as [base family].
+      change (itself (sub f N) (sub_fam f (Fam v s G)) = itself N (Fam v s G)).
+      now rewrite base, family.
+    + destruct shape as [shape ->].
+      pose proof (IH w shape total premises) as child.
+      change (itself (sub f (val_source w)) (Val (sub_value f w)) =
+        itself (val_source w) (Val w)).
+      now rewrite <- (value_shape_source_substitution f w shape), child.
+  - change (gen (sub_sg f P) 0 = gen P 0) in total.
+    injection total as fixed. pose proof (structure_parameter_fixed _ _ _ shape fixed) as base.
+    change (structure (sub f Z) (sub_sg f P) = structure Z P).
+    now rewrite base, fixed.
+Qed.
+
+Local Lemma ordinary_value_fixed f Γ vis w {bz} :
+  star_term vis [] bz w ->
+  sub f (val_total w) = val_total w ->
+  Forall (fixed_typing_fields f) (families_ok Γ (value_families w)) ->
+  sub_value f w = w.
+Proof.
+  intros placed. exact (value_shape_fixed f Γ w (star_term_value_shape _ _ _ _ placed)).
+Qed.
+
 Local Lemma motive_value_fields_fixed f Γ vis S F :
   motive_value_ok vis S F ->
   sub f (motive_total S F) = motive_total S F ->
@@ -128,7 +148,7 @@ Local Lemma motive_value_fields_fixed f Γ vis S F :
 Proof.
   destruct F as [w|w q]; intros [shape _] total families.
   - change (motive_direct (sub_value f w) = motive_direct w).
-    f_equal. now apply (ordinary_value_fixed f Γ vis).
+    f_equal. eapply (ordinary_value_fixed f Γ vis); eassumption.
   - cbn [motive_total] in total.
     pose proof (pull_left_fixed _ _ _ _ _ _ total) as fixed_total.
     pose proof (Logic.proj2 (pull_map_fixed _ _ _ _ _ _ total)) as fixed_map.
@@ -293,8 +313,8 @@ Proof.
     cbn [sub_args map]. now rewrite first, second.
 Qed.
 
-Local Lemma ordinary_family_values_fixed f Γ es F G :
-  star_term (es ++ []) [] None F -> star_term (es ++ []) [] None G ->
+Local Lemma ordinary_family_values_fixed f Γ es F G {bz} :
+  star_term (es ++ []) [] bz F -> star_term (es ++ []) [] bz G ->
   sub f (val_total F) = val_total F -> sub f (val_total G) = val_total G ->
   Forall (fixed_typing_fields f) (families_ok Γ (value_families F ++ value_families G)) ->
   sub_value f F = F /\ sub_value f G = G.
@@ -305,8 +325,8 @@ Proof.
   split; eapply ordinary_value_fixed; eassumption.
 Qed.
 
-Lemma displayed_entry_fields_fixed f m Γ es e :
-  entry_ok m [] [] None es e ->
+Lemma displayed_entry_fields_fixed f m Γ es e {bz} :
+  entry_ok m [] [] bz es e ->
   (forall j, j < entry_size e ->
     sub_ty (up_sub j f) (part_ty es e j) = part_ty es e j) ->
   Forall (fixed_typing_fields f) (families_ok Γ (entry_families e)) ->
@@ -458,8 +478,8 @@ Proof.
   exact (map_equality_at _ _ _ indexed j member).
 Qed.
 
-Lemma signature_fields_fixed f m Γ es :
-  all_entries m [] [] None es ->
+Lemma signature_fields_fixed f m Γ es {bz} :
+  all_entries m [] [] bz es ->
   sub_ctx f (sg_ctx es) = sg_ctx es ->
   Forall (fixed_ambient_fields (length Γ) f) (entry_premises Γ es) ->
   substitute_entries f es = es.

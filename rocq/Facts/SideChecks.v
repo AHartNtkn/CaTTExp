@@ -8,6 +8,18 @@ Proof.
   rewrite andb_true_iff, eqk_eq. intros [kind checked]. split; [exact kind|now apply IH].
 Qed.
 
+Lemma first_or_last_b_sound n P : first_or_last_b n P = true -> first_or_last P.
+Proof.
+  unfold first_or_last_b. rewrite orb_true_iff. intros [ordinary|slice].
+  - apply ordinary_signature. exact (check_placed_sound _ (checks_at_sound n) _ _ _ _ _ ordinary).
+  - destruct (signature_core_arg (entries P)) as [Z|]; [|discriminate].
+    rewrite !andb_true_iff in slice. destruct slice as [[placed core_base] sliced].
+    apply (core_slice_signature P Z).
+    + exact (check_placed_sound _ (checks_at_sound n) _ _ _ _ _ placed).
+    + now apply over_core_b_sound.
+    + exact (check_sliced_sound _ (checks_at_sound n) _ _ _ _ sliced).
+Qed.
+
 Theorem side_b_sound s : side_b s = true -> side_holds s.
 Proof.
   destruct s as [k g A|Θ A|A|A|P|P]; cbn [side_b side_holds].
@@ -21,7 +33,7 @@ Proof.
   - apply coherent_b_sound.
   - destruct A; discriminate.
   - apply of_maps_b_sound.
-  - exact (check_placed_sound _ (checks_at_sound depth) (dir_mode P) [] [] None P).
+  - apply first_or_last_b_sound.
   - rewrite andb_true_iff. intros [checked complete]. split.
     + exact (check_entries_sound _ (checks_at_sound depth) AnySignature [] [] None (entries P) checked).
     + destruct (entries P) as [|e es]; [exact I|].

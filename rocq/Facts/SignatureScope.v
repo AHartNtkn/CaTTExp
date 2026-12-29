@@ -1,6 +1,6 @@
 (* Recover raw entry scope from the types of their parts and the extra premises. *)
 From CaTTExp.Kernel Require Import Rules Scope.
-From CaTTExp.Facts Require Import RuleWidths ScopePremises ScopeTraversal Substitution.
+From CaTTExp.Facts Require Import RuleWidths ScopePremises ScopeTraversal SourceSubstitution StructureSourceSubstitution StructureSourceWeakening Substitution.
 
 Local Lemma part_types_scope n f k :
   scoped_ctx n (map f (rev (seq 0 k))) ->
@@ -63,6 +63,71 @@ Proof.
   - eauto.
   - eapply el_family_shape; eassumption.
   - contradiction.
+Qed.
+
+(* These shape facts retain the information in placement needed to read a
+   value's raw fields from its total object and fibration premises. *)
+Fixpoint value_shape (w : value) : Prop :=
+  match w with
+  | pulled _ _ N F | itself N F => family_shape N F
+  | structure Z P => over_core Z (entries P)
+  end
+with family_shape (N : tm) (F : family) : Prop :=
+  match F with
+  | Fam _ _ G => length G = fib_size
+  | Val w => value_shape w /\ N = val_source w
+  end.
+
+Lemma value_shape_source_substitution f w :
+  value_shape w -> val_source (sub_value f w) = sub f (val_source w).
+Proof.
+  destruct w; try reflexivity. apply structure_source_substitution.
+Qed.
+
+Lemma value_shape_weakening k w : value_shape w -> value_shape (wkv k w).
+Proof.
+  revert w. fix IH 1. intros [S t N F|N F|Z P].
+  - destruct F as [v s G|w].
+    + change (length G = fib_size -> length (map (wk k) G) = fib_size).
+      now rewrite length_map.
+    + intros [shape ->]. change (value_shape (wkv k w) /\
+        wk k (val_source w) = val_source (wkv k w)).
+      split; [now apply IH|].
+      unfold wkv, wk_value. rewrite ren_value_as_sub, wk_as_sub.
+      symmetry. now apply value_shape_source_substitution.
+  - destruct F as [v s G|w].
+    + change (length G = fib_size -> length (map (wk k) G) = fib_size).
+      now rewrite length_map.
+    + intros [shape ->]. change (value_shape (wkv k w) /\
+        wk k (val_source w) = val_source (wkv k w)).
+      split; [now apply IH|].
+      unfold wkv, wk_value. rewrite ren_value_as_sub, wk_as_sub.
+      symmetry. now apply value_shape_source_substitution.
+  - apply over_core_renaming.
+Qed.
+
+Lemma star_term_value_shape vis hid bz w :
+  star_term vis hid bz w -> value_shape w.
+Proof.
+  revert vis hid bz w.
+  fix Values 5 with (Families vis hid bz N F (valid : family_ok vis hid bz N F) {struct valid} :
+    family_shape N F).
+  - intros vis hid bz w valid. destruct valid as
+      [vis hid bz S t N F family | vis hid bz N F family |
+       vis hid bz Z P m same source placement core_base slice].
+    + exact (Families _ _ _ _ _ family).
+    + exact (Families _ _ _ _ _ family).
+    + exact core_base.
+  - intros vis hid bz N F valid. destruct valid as
+      [vis hid bz N v s G base components width | vis hid bz i F found | vis hid bz w some term].
+    + exact width.
+    + destruct (el_family_shape _ _ _ found) as (v & s & G & -> & width). exact width.
+    + change (value_shape (wkv (total entry_size vis) w) /\
+        wk (total entry_size vis) (val_source w) = val_source (wkv (total entry_size vis) w)).
+      specialize (Values _ _ _ _ term) as shape.
+      split; [now apply value_shape_weakening|].
+      unfold wkv, wk_value. rewrite ren_value_as_sub, wk_as_sub.
+      symmetry. now apply value_shape_source_substitution.
 Qed.
 
 Lemma wk_value_zero w : wkv 0 w = w.
@@ -202,39 +267,59 @@ Proof.
 Qed.
 
 Local Lemma pull_parameters_scope n E So N p t :
-  scoped_tm n (pull E So N p t) -> scoped_tm n So /\ scoped_tm n t.
+  scoped_tm n (pull E So N p t) ->
+  scoped_tm n E /\ scoped_tm n So /\ scoped_tm n N /\ scoped_tm n t.
 Proof.
-  intros [square [projection _]].
+  intros [square [projection [to_total _]]].
+  change (scoped_ty (1 + n) (maps [var 0] (wk 1 E))) in to_total.
   change (scoped_ty (2 + n) (maps [var 1] (wk 2 So))) in projection.
+  change (scoped_ty (3+n) (eqT (maps [var 2] (wk 3 N))
+    (thenm (var 2) (wk 3 E) (wk 3 N) (var 1) (wk 3 p))
+    (thenm (var 2) (wk 3 So) (wk 3 N) (var 0) (wk 3 t)))) in square.
+  pose proof (Logic.proj2 (Logic.proj2 square)) as right.
+  destruct right as (_ & _ & args).
+  change (scoped_args (3+n) [wk 3 t; var 0; var 2; wk 3 N; wk 3 So]) in args.
+  split; [exact (Logic.proj1 (wk_tm_scope_iff E n 1) (Logic.proj2 to_total))|].
+  split; [exact (Logic.proj1 (wk_tm_scope_iff So n 2) (Logic.proj2 projection))|].
   split.
-  - exact (Logic.proj1 (wk_tm_scope_iff So n 2) (Logic.proj2 projection)).
-  - apply (Logic.proj1 (wk_tm_scope_iff t n 3)).
-    change (scoped_ty (3+n) (eqT (maps [var 2] (wk 3 N))
-      (thenm (var 2) (wk 3 E) (wk 3 N) (var 1) (wk 3 p))
-      (thenm (var 2) (wk 3 So) (wk 3 N) (var 0) (wk 3 t)))) in square.
-    pose proof (Logic.proj2 (Logic.proj2 square)) as right.
-    destruct right as (_ & _ & args).
-    change (scoped_args (3+n) [wk 3 t; var 0; var 2; wk 3 N; wk 3 So]) in args.
-    exact (Logic.proj1 args).
+  - exact (Logic.proj1 (wk_tm_scope_iff N n 3)
+      (Logic.proj2 (Logic.proj1 square))).
+  - exact (Logic.proj1 (wk_tm_scope_iff t n 3) (Logic.proj1 args)).
 Qed.
 
-Local Lemma ordinary_value_scope Γ vis w :
-  star_term vis [] None w ->
+Local Lemma value_shape_scope Γ w :
+  value_shape w ->
+  scoped_tm (length Γ) (val_total w) ->
+  Forall full_premise_scope (families_ok Γ (value_families w)) ->
+  scoped_value (length Γ) w /\ scoped_tm (length Γ) (val_source w).
+Proof.
+  revert w. fix IH 1. intros [S t N F|N F|Z P] shape scope premises.
+  - change (scoped_tm (length Γ) (pull (fam_total F) S N (fam_map F) t)) in scope.
+    destruct (pull_parameters_scope _ _ _ _ _ _ scope) as (E_scope & S_scope & N_scope & t_scope).
+    split; [|exact S_scope].
+    split; [exact S_scope|]. split; [exact t_scope|]. split; [exact N_scope|].
+    destruct F as [v s G|w].
+    + exact (Logic.proj2 (family_scope Γ N v s G shape premises)).
+    + exact (Logic.proj1 (IH w (Logic.proj1 shape) E_scope premises)).
+  - destruct F as [v s G|w].
+    + destruct (family_scope Γ N v s G shape premises) as [N_scope F_scope].
+      exact (conj (conj N_scope F_scope) N_scope).
+    + destruct shape as [shape ->].
+      destruct (IH w shape scope premises) as [w_scope source_scope].
+      exact (conj (conj source_scope w_scope) source_scope).
+  - change (scoped_sg (length Γ) P) in scope.
+    split; [exact (conj (structure_parameter_scope _ _ _ shape scope) scope)|].
+    now apply structure_projection_scope.
+Qed.
+
+Local Lemma ordinary_value_scope Γ vis w {bz} :
+  star_term vis [] bz w ->
   scoped_tm (length Γ) (val_total w) ->
   Forall full_premise_scope (families_ok Γ (value_families w)) ->
   scoped_value (length Γ) w.
 Proof.
-  intros shape total_scope family_parts.
-  inversion shape as [vis' hid bz So t N F family |vis' hid bz N F family|
-    vis' hid bz Z P m mode source placed core sliced]; subst.
-  - destruct (ordinary_family_shape _ _ _ family) as (v & s & G & -> & len).
-    apply pull_parameters_scope in total_scope as [source_scope map_scope].
-    destruct (family_scope Γ N v s G len family_parts) as [base_scope data_scope].
-    exact (conj source_scope (conj map_scope (conj base_scope data_scope))).
-  - destruct (ordinary_family_shape _ _ _ family) as (v & s & G & -> & len).
-    exact (family_scope Γ N v s G len family_parts).
-  - change (scoped_sg (length Γ) P) in total_scope.
-    exact (conj (structure_parameter_scope _ _ _ core total_scope) total_scope).
+  intros placed total premises.
+  exact (Logic.proj1 (value_shape_scope Γ w (star_term_value_shape _ _ _ _ placed) total premises)).
 Qed.
 
 Local Lemma displayed_value_scope Γ vis S F :
@@ -250,7 +335,7 @@ Proof.
       destruct total as [_ [_ [projection _]]].
       change (scoped_ty (1 + length Γ) (maps [var 0] (wk 1 (val_total w)))) in projection.
       exact (Logic.proj1 (wk_tm_scope_iff (val_total w) (length Γ) 1) (Logic.proj2 projection)).
-    + exact (Logic.proj2 (pull_parameters_scope _ _ _ _ _ _ total)).
+    + exact (Logic.proj2 (Logic.proj2 (Logic.proj2 (pull_parameters_scope _ _ _ _ _ _ total)))).
 Qed.
 
 Lemma displayed_natural_scope Γ P C D :
@@ -366,8 +451,8 @@ Proof.
     exact (conj scope_b (conj scope_a I)).
 Qed.
 
-Local Lemma entry_parts_scope m Γ es e :
-  entry_ok m [] [] None es e ->
+Local Lemma entry_parts_scope m Γ es e {bz} :
+  entry_ok m [] [] bz es e ->
   (forall j, j < entry_size e -> scoped_ty (j + length Γ) (part_ty es e j)) ->
   Forall full_premise_scope (families_ok Γ (entry_families e)) ->
   Forall full_premise_scope (inverse_ok Γ es e) ->
@@ -437,8 +522,8 @@ Proof.
     split; [eapply ordinary_value_scope; eassumption|exact faces].
 Qed.
 
-Local Lemma signature_entries_scoped m Γ es :
-  all_entries m [] [] None es ->
+Local Lemma signature_entries_scoped m Γ es {bz} :
+  all_entries m [] [] bz es ->
   scoped_ctx 0 (sg_ctx es ++ Γ) ->
   Forall full_premise_scope (entry_premises Γ es) ->
   scoped_bindings (total entry_size) scoped_entry (length Γ) es.
@@ -475,7 +560,7 @@ Lemma first_or_last_scoped Γ P :
   scoped_sg (length Γ) P.
 Proof.
   destruct P as [d es]. intros placed premises.
-  inversion placed; subst.
+  destruct (first_or_last_entries _ placed) as [bz entries_ok].
   unfold sg_ok in premises. cbn [entries] in premises.
   rewrite Forall_cons_iff in premises.
   destruct premises as [[context _] parts].

@@ -16,8 +16,8 @@ Proof.
   cbn [app]. now f_equal.
 Qed.
 
-Local Lemma placed_tail m e es :
-  all_entries m [] [] None (e :: es) -> all_entries m [] [] None es.
+Local Lemma placed_tail m e es {bz} :
+  all_entries m [] [] bz (e :: es) -> all_entries m [] [] bz es.
 Proof. intros checked. now inversion checked. Qed.
 
 Local Lemma context_tail n e es :
@@ -49,8 +49,8 @@ Proof.
     apply IH; [lia|]. cbn [length]. lia.
 Qed.
 
-Theorem one_mor_checked_substitution n f m d es σ :
-  all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
+Theorem one_mor_checked_substitution n f m d es σ {bz} :
+  all_entries m [] [] bz es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   signature_cut_atoms_substitution f es -> length σ = total entry_size es ->
   sub_args f (one_mor d es σ) =
   one_mor d (substitute_entries f es) (sub_args f σ).
@@ -67,15 +67,15 @@ Proof.
     rewrite substitute_entries_cons. cbn [one_mor].
     rewrite sub_entry_size, sub_entry_mor_size, skipn_sub_args, <- renamed_tail.
     apply one_fold_substitution.
-    + intros j ones index width. apply (checked_one_component_substitution n f m d);
+    + intros j ones index width. apply (checked_one_component_substitution n f m d es e j σ ones (bz := bz));
         try assumption.
       intros noncarrier ordinary. exact (atoms [] e es j eq_refl noncarrier ordinary index).
     + lia.
     + rewrite one_mor_length. lia.
 Qed.
 
-Theorem mor_ty_checked_substitution n f m d es i σ τ h ones :
-  all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
+Theorem mor_ty_checked_substitution n f m d es i σ τ h ones {bz} :
+  all_entries m [] [] bz es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   signature_cut_atoms_substitution f es -> i < total mor_size es ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   length h = i -> length ones = total mor_size es ->
@@ -89,7 +89,7 @@ Proof.
   - rewrite substitute_entries_cons. cbn [mor_ty].
     rewrite substitute_entries_mor_size. destruct (total mor_size es <=? i) eqn:position.
     + apply Nat.leb_le in position. rewrite sub_entry_mor_size, skipn_sub_args.
-      apply (checked_component_substitution n f m d); try assumption.
+      apply (checked_component_substitution n f m d es e _ σ τ h _ (bz := bz)); try assumption.
       * cbn [total] in index. lia.
       * intros noncarrier ordinary. apply (atoms [] e es _ eq_refl noncarrier ordinary). cbn [total] in index. lia.
       * lia.

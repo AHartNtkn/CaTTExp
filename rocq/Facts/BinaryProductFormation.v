@@ -3,7 +3,7 @@ From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import BinaryPostcompositionTyping CommaObjectFormation
   CompleteSubstitution ContractionReflexivityTyping EqualityTelescopeFormation
   FiniteSubstitution NullaryProductFormation ObjectArrowTyping ProductComparisonTyping ProductMixFormation
-  ResidualFormation RuleResultScope SubstitutionJudgment TensorFormation TypedRenaming TypingScope.
+  ResidualFormation RuleResultScope SymbolApplicationFormation SubstitutionJudgment TensorFormation TypedRenaming TypingScope.
 Import ListNotations.
 
 Section Formation.
@@ -129,13 +129,10 @@ Theorem binary_product_rule_formation Γ h s A ps :
   2 <= h < 4 -> rule_tm Σ Γ (op h s) = Some (ps, A) ->
   Forall holds ps -> holds (j_ty Γ A).
 Proof.
-  intros range row premises. cbn [rule_tm] in row.
-  assert (builtin : h <? symbol_count = true) by (apply Nat.ltb_lt; unfold symbol_count; lia).
-  rewrite symbol_check_equation, builtin in row.
-  pose proof (Logic.proj2 (binary_product_symbols_formation h range)) as formed.
-  destruct (kernel_symbol h) as [D B]. cbn [fst snd] in formed.
-  injection row as <- <-.
-  exact (substitute_complete_type Σ checked D Γ s B (Forall_inv premises) formed).
+  intros range row premises.
+  apply (kernel_symbol_rule_formation_from_type Σ Γ h s A ps checked); try assumption.
+  - unfold symbol_count. lia.
+  - exact (Logic.proj2 (binary_product_symbols_formation h range)).
 Qed.
 
 Theorem product_symbols_formation h :
@@ -151,8 +148,9 @@ Theorem product_rule_formation Γ h s A ps :
   h < 4 -> rule_tm Σ Γ (op h s) = Some (ps, A) ->
   Forall holds ps -> holds (j_ty Γ A).
 Proof.
-  intros range row premises. destruct (Nat.lt_ge_cases h 2) as [nullary|binary].
-  - exact (nullary_product_rule_formation Σ Γ h s A ps nullary row premises).
-  - exact (binary_product_rule_formation Γ h s A ps (conj binary range) row premises).
+  intros range row premises.
+  apply (kernel_symbol_rule_formation_from_type Σ Γ h s A ps checked); try assumption.
+  - unfold symbol_count. lia.
+  - exact (Logic.proj2 (product_symbols_formation h range)).
 Qed.
 End Formation.

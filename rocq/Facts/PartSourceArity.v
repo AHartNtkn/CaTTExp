@@ -198,7 +198,7 @@ Proof.
     + cbn [part_ty]. destruct (declared es) as [[A records] o]. eexists [_], _. now split.
     + cbn [part_ty]. destruct (declared es) as [[A records] o]. apply eqT_arity. eexists [_], _. now split.
   - apply unary_source_arity; [|cbn [part_sources]; apply length_with_single_record].
-    destruct (cell_transport_arities _ _ _ _ _ _ H1) as [first second].
+    destruct (cell_transport_arities _ _ _ _ _ _ H2) as [first second].
     destruct j; cbn [part_ty cell_over].
     + unfold eq_fst. now apply eqT_arity.
     + now apply eq_snd_over_arity.
@@ -209,7 +209,7 @@ Proof.
   - apply unary_source_arity; [|reflexivity].
     cbn [part_ty]. destruct (declared es) as [[A records] o]. eexists [_], _. now split.
   - apply unary_source_arity; [|cbn [part_sources]; apply length_with_single_record].
-    destruct (cell_transport_arities _ _ _ _ _ _ H0) as [first _].
+    destruct (cell_transport_arities _ _ _ _ _ _ H1) as [first _].
     cbn [part_ty]. now apply eqT_arity.
   - apply unary_source_arity; [apply ordered_star_first_arity|reflexivity].
 Qed.

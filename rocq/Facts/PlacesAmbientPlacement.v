@@ -204,23 +204,26 @@ Proof.
     + rewrite base_type_substitution by exact maps. exact (IH f).
     + rewrite place_el_target, star_type_substitution, base_type_substitution by exact maps.
       cbn [fst]. unfold sub_args. now rewrite length_map.
-  - intros m vis hid bz es A r w mode projection f.
+  - intros m vis hid bz es A r w mode projection earlier f.
     change (entry_ok m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid (field A r :: es)) (over (sub (place_entry_sub f vis hid (field A r :: es)) w))).
-    rewrite place_entry_sub_cons. apply ok_over; [exact mode|].
-    now rewrite place_projection_target.
-  - intros m vis hid bz es w r X v s G mode unprojected declaration term IH sign record f.
+    pose proof (place_over_last f vis hid (field A r :: es) 1 w) as given.
+    rewrite place_entry_sub_cons. apply ok_over; [exact mode|now rewrite place_projection_target|].
+    apply given; [|exact earlier]. cbn [total entry_size]. apply le_n_S, Nat.le_0_l.
+  - intros m vis hid bz es w r X v s G mode earlier unprojected declaration term IH sign record f.
     change (entry_ok m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es) (over_value (sub_value (place_entry_sub f vis hid es) w) r)).
     apply ok_over_value with (X := X) (v := v) (s := s) (G := G).
     + exact mode.
+    + apply place_value_over_declaration; [|exact earlier].
+      destruct (declared es) as [[A records] o]. now destruct declaration as [-> _].
     + now apply place_unprojected.
     + exact (place_value_declaration _ _ _ _ _ _ _ _ _ _ term declaration).
     + specialize (IH f). now rewrite place_visible_app in IH.
     + now rewrite value_sign_substitution.
     + rewrite (Logic.proj1 (star_term_projections_substitution _ _ _ _ term _)).
       now apply place_recorded.
-  - intros m vis hid bz es w c i r k g A t u v s G mode unprojected declaration family gap inverse records f.
+  - intros m vis hid bz es w c i r k g A t u v s G mode earlier unprojected declaration family gap inverse records f.
     change (entry_ok m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es)
       (over_cell (sub (place_entry_sub f vis hid es) w) (sub (place_entry_sub f vis hid es) c)
@@ -229,6 +232,10 @@ Proof.
       (t := sub (place_entry_sub f vis hid es) t) (u := sub (place_entry_sub f vis hid es) u)
       (v := v) (s := s) (G := G).
     + exact mode.
+    + change (Forall (over_ctx (from_declaration (place_entries f vis hid es)))
+        (sub_args (place_entry_sub f vis hid es) (w :: c :: i))).
+      unfold sub_args. rewrite Forall_map. eapply Forall_impl; [|exact earlier].
+      intros a. apply place_over_declaration. now rewrite declaration.
     + now apply place_unprojected.
     + now apply place_cell_declaration.
     + now rewrite place_el_target.
@@ -255,22 +262,25 @@ Proof.
       specialize (otherIH not_last f). now rewrite place_visible_app in otherIH.
     + rewrite length_map. intros mapped. apply boundaries. now intros ->.
     + exact (place_star_record _ _ _ _ _ _ _ _ Fterm Gterm record).
-  - intros vis hid bz es w r X v s G unprojected declaration term IH sign record f.
+  - intros vis hid bz es w r X v s G earlier unprojected declaration term IH sign record f.
     change (entry_ok AnySignature (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es) (over_value_first (sub_value (place_entry_sub f vis hid es) w) r)).
     apply ok_over_value_first with (X := X) (v := v) (s := s) (G := G).
+    + apply place_value_over_declaration; [|exact earlier].
+      destruct (declared es) as [[A records] o]. now destruct declaration as [-> _].
     + now apply place_unprojected.
     + exact (place_value_declaration _ _ _ _ _ _ _ _ _ _ term declaration).
     + specialize (IH f). now rewrite place_visible_app in IH.
     + now rewrite value_sign_substitution.
     + rewrite (Logic.proj1 (star_term_projections_substitution _ _ _ _ term _)).
       now apply place_recorded.
-  - intros vis hid bz es w r k g A t u v s G unprojected declaration family gap records f.
+  - intros vis hid bz es w r k g A t u v s G earlier unprojected declaration family gap records f.
     change (entry_ok AnySignature (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es) (over_cell_first (sub (place_entry_sub f vis hid es) w) r)).
     eapply ok_over_cell_first with (k := k) (g := g) (A := sub_ty (place_entry_sub f vis hid es) A)
       (t := sub (place_entry_sub f vis hid es) t) (u := sub (place_entry_sub f vis hid es) u)
       (v := v) (s := s) (G := G).
+    + apply place_over_declaration; [now rewrite declaration|exact earlier].
     + now apply place_unprojected.
     + now apply place_cell_declaration.
     + now rewrite place_el_target.

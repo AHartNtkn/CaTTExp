@@ -63,6 +63,7 @@ Proof.
   inversion ok; subst; cbn [first_part]; try exact ok.
   - eapply ok_over_value_first; eauto.
   - eapply ok_over_cell_first; eauto.
+    match goal with earlier : Forall _ (_ :: _) |- _ => now inversion earlier end.
   - eapply ok_star_cell_first; eauto.
     match goal with source_ok : AnySignature <> LastOnly -> _ |- _ =>
       apply source_ok; discriminate end.

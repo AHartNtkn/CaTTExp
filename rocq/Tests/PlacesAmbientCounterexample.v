@@ -3,7 +3,7 @@
    value, whose projection stands under the eight parts of the oldest El. *)
 From CaTTExp.Checker Require Import Check.
 From CaTTExp.Kernel Require Import Places Rules.
-From CaTTExp.Facts Require Import SignatureScope SourceSubstitution StructureSourceWeakening.
+From CaTTExp.Facts Require Import PlaceChecks SignatureScope SourceSubstitution StructureSourceWeakening.
 
 Local Definition old_base := op 42 [var 0; var 1].
 Local Definition new_base := op 42 [var 0; var 2].
@@ -316,7 +316,7 @@ Proof.
         -- apply between_first; [reflexivity| |exact inner_carrier].
            constructor; [|constructor]. apply cov_carrier. discriminate.
         -- intros impossible. exfalso. apply impossible. reflexivity.
-    + apply ok_over; discriminate.
+    + apply ok_over; [discriminate|discriminate|apply over_last_sound; reflexivity].
   - repeat constructor.
   - reflexivity.
 Qed.

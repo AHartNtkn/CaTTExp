@@ -1,9 +1,9 @@
 (* Thm 6(6). Formation of the image result types and their applications. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution CoreFormation
+From CaTTExp.Facts Require Import CoreFormation
   ContractionReflexivityTyping EqualityTelescopeFormation ImageArityFormation
   ImageGeneratorFormation ImageOperationSubstitution ObjectArrowTyping ProductProjectionTyping RenamingSyntax
-  ResidualFormation RuleResultScope TypedSubstitutionLaws.
+  ResidualFormation RuleResultScope SymbolApplicationFormation TypedSubstitutionLaws.
 Import ListNotations.
 
 Local Abbreviation v := var.
@@ -116,12 +116,9 @@ Theorem image_rule_formation Γ h s A ps :
   4 <= h < 6 -> rule_tm Σ Γ (op h s) = Some (ps, A) ->
   Forall holds ps -> holds (j_ty Γ A).
 Proof.
-  intros range row premises. cbn [rule_tm] in row.
-  assert (builtin : (h <? symbol_count) = true) by (apply Nat.ltb_lt; unfold symbol_count; lia).
-  rewrite symbol_check_equation, builtin in row.
-  pose proof (Logic.proj2 (image_symbols_formation h range)) as formed.
-  destruct (kernel_symbol h) as [D B]. cbn [fst snd] in formed.
-  injection row as <- <-.
-  exact (substitute_complete_type Σ checked D Γ s B (Forall_inv premises) formed).
+  intros range row premises.
+  apply (kernel_symbol_rule_formation_from_type Σ Γ h s A ps checked); try assumption.
+  - unfold symbol_count. lia.
+  - exact (Logic.proj2 (image_symbols_formation h range)).
 Qed.
 End Formation.

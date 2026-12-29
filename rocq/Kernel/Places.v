@@ -10,6 +10,10 @@ Inductive mode := FirstOnly | LastOnly | AnySignature.       (* the third line o
 Definition mode_of (P : sg) : mode := match dir_of P with First => FirstOnly | Last => LastOnly end.
 Definition is_place (es : list entry) (i : nat) : Prop := comp_index es i <> None.        (* a carrier, or the total object of El *)
 Definition over_ctx (k : nat) (t : tm) : Prop := exists t', wk k t' = t.
+Definition value_over_ctx (k : nat) (w : value) : Prop := exists w', wk_value k w' = w.
+(* The value of a declaration d is given over the entries before d. In "d over w" the term w stands after d, so it must not use
+   the last entries, from d on. If it could, "z over z ; El" would say nothing about z, and there would be no first structure *)
+Definition from_declaration (es : list entry) : nat := S (snd (declared es)).
 (* Only (mor) may use the first part of an entry by itself, at the end of a signature. *)
 Definition full_entry (e : entry) : Prop := match e with
   | over_value_first _ _ | over_cell_first _ _ | star_cell_first _ _ _ _ => False
@@ -60,12 +64,12 @@ Definition followed (A : ty) (C q' : tm) : cel := postc (Cel (view (wk_ty 1 A)) 
 Definition based (H : hom) (w q o : tm) : tm := let G := generic 0 H in let n := shape_size H in let B := base_ty (base_of G) in
   gencoh (generic_ctx 0 H ++ [ty_of G; B; eqT B (var (S (length (inputs H)))) (var (S n))]) (ty_of G) (shape_args H ++ [w; q; o]).
 (* A map S → T is declared over the projection q of S. A cell r : u → v between such maps is declared over any cell w between
-   u ; q′ and v ; q′, together with a cell o : u ; q′ ≡ q. So its boundary compares u with the projection and with no other map.
+   u ; q′ and v ; q′ that is given over the entries before r, together with such a cell o : u ; q′ ≡ q. So its boundary compares u with the projection and with no other map.
    This is a cell of the objects over Core(Z) between u, with o, and
    v, with the cell that o, r and w give. Without o, a point c : ⊤ → Core(Z) from outside would give (W; p : W → Core(Z); p ≡ ! ; c),
    which pullback does not preserve *)
 Definition right_base (A : ty) (C q' q w : tm) : Prop := match A with
-  | maps _ _ => w = wk 1 q | _ => exists w' o, w = based (hom_of (followed A C q')) w' (wk 1 q) o end.
+  | maps _ _ => w = wk 1 q | _ => exists w' o, w = based (hom_of (followed A C q')) (wk 1 w') (wk 1 q) (wk 1 o) end.
 (* ** The places *)
 (* no entry ends in the total object E of El. In a source E stands for ⊤ ↓ X at ⋆⁺ and for X ↓ ⊤ at ⋆⁻ (§6) *)
 Definition not_total (vis : list entry) (Z : tm) : Prop := match Z with var i => is_place vis i -> carrier_at vis i | _ => True end.
@@ -92,22 +96,22 @@ with entry_ok : mode -> list entry -> list entry -> option tm -> list entry -> e
 | ok_field m vis hid bz es A r : closed es -> of_maps A -> Forall2 (recorded es) (fst (base_type A)) r ->
     between m vis hid bz es (fst (base_type A)) (snd (base_type A)) ->
     (el_of es (target_of A) <> None -> star_type A /\ length (fst (base_type A)) = 1) -> entry_ok m vis hid bz es (field A r)
-| ok_over m vis hid bz es A r w : m <> LastOnly -> proj_of es (target_of A) <> None -> entry_ok m vis hid bz (field A r :: es) (over w)
-| ok_over_value m vis hid bz es w r X v s G : m <> LastOnly -> match es with field A _ :: es => proj_of es (target_of A) = None | _ => True end -> (let '(A, _, _) := declared es in A = maps [val_source w] (var X) /\ el_of es X = Some (Fam v s G)) ->
+| ok_over m vis hid bz es A r w : m <> LastOnly -> proj_of es (target_of A) <> None -> over_ctx 1 w -> entry_ok m vis hid bz (field A r :: es) (over w)
+| ok_over_value m vis hid bz es w r X v s G : m <> LastOnly -> value_over_ctx (from_declaration es) w -> match es with field A _ :: es => proj_of es (target_of A) = None | _ => True end -> (let '(A, _, _) := declared es in A = maps [val_source w] (var X) /\ el_of es X = Some (Fam v s G)) ->
     star_term (es ++ vis) hid bz w -> value_sign w = None \/ value_sign w = Some (v, s) -> recorded es (val_total w) r -> entry_ok m vis hid bz es (over_value w r)
-| ok_over_cell m vis hid bz es w c i r k g A t u v s G : m <> LastOnly -> match es with field A _ :: es => proj_of es (target_of A) = None | _ => True end -> fst (fst (declared es)) = cell k g A t u -> el_of es (target_of A) = Some (Fam v s G) -> g = gap_at s ->
+| ok_over_cell m vis hid bz es w c i r k g A t u v s G : m <> LastOnly -> Forall (over_ctx (from_declaration es)) (w :: c :: i) -> match es with field A _ :: es => proj_of es (target_of A) = None | _ => True end -> fst (fst (declared es)) = cell k g A t u -> el_of es (target_of A) = Some (Fam v s G) -> g = gap_at s ->
     length i = match k, A with Eq, maps _ _ => 2 | _, _ => 0 end ->
     Forall (fun S_ => recorded es S_ r) (inputs (view (pT (cell_transport es)))) -> entry_ok m vis hid bz es (over_cell w c i r)
 | ok_star_cell m vis hid bz es k F G r bs : m <> FirstOnly -> closed es -> star_term (es ++ vis) hid bz F -> star_term (es ++ vis) hid bz G -> val_source F = val_source G ->
     match value_sign F, value_sign G with Some a, Some b => a = b | _, _ => True end ->
     (m = LastOnly -> from_carrier vis hid bz es (val_source F)) -> (m <> LastOnly -> cov (es ++ vis) hid bz (val_source F)) ->
     (bs <> [] -> k = Eq /\ Nat.Even (length bs)) -> recorded es (val_total (fst (star_ends F G))) r -> entry_ok m vis hid bz es (star_cell k F G r bs)
-| ok_over_value_first vis hid bz es w r X v s G :
+| ok_over_value_first vis hid bz es w r X v s G : value_over_ctx (from_declaration es) w ->
     match es with field A _ :: es => proj_of es (target_of A) = None | _ => True end ->
     (let '(A, _, _) := declared es in A = maps [val_source w] (var X) /\ el_of es X = Some (Fam v s G)) ->
     star_term (es ++ vis) hid bz w -> value_sign w = None \/ value_sign w = Some (v, s) ->
     recorded es (val_total w) r -> entry_ok AnySignature vis hid bz es (over_value_first w r)
-| ok_over_cell_first vis hid bz es w r k g A t u v s G :
+| ok_over_cell_first vis hid bz es w r k g A t u v s G : over_ctx (from_declaration es) w ->
     match es with field A _ :: es => proj_of es (target_of A) = None | _ => True end ->
     fst (fst (declared es)) = cell k g A t u -> el_of es (target_of A) = Some (Fam v s G) -> g = gap_at s ->
     Forall (fun S_ => recorded es S_ r) (inputs (view (pT (cell_transport es)))) ->

@@ -1,6 +1,6 @@
 (* Substitution of the object and map in the result of the image symbols. *)
 From CaTTExp.Kernel Require Import Judgments Scope.
-From CaTTExp.Facts Require Import PlacesAmbientSyntax ScopeTraversal SourceSubstitution
+From CaTTExp.Facts Require Import PasteSubstitution PlacesAmbientSyntax ScopeTraversal SourceSubstitution
   StructurePairSubstitution SymbolScope.
 Import ListNotations.
 
@@ -48,6 +48,13 @@ Proof.
   exact image_signature_template_scope.
 Qed.
 
+Lemma image_signature_substitution f G L g :
+  sub_sg f (Img_sg G L g) = Img_sg (sub f G) (sub f L) (sub f g).
+Proof.
+  exact (f_equal (fun t => match t with gen P _ => P | _ => top_sg end)
+    (image_generator_substitution f G L g 0)).
+Qed.
+
 Lemma image_object_substitution f G L g :
   sub f (Img G L g) = Img (sub f G) (sub f L) (sub f g).
 Proof. apply image_generator_substitution. Qed.
@@ -70,10 +77,6 @@ Local Lemma inclusion_substitution f Y :
   sub f (incl Y) = incl (sub f Y).
 Proof. exact (core_generator_substitution f Y 1). Qed.
 
-Local Lemma thenm_substitution f X Y Z p q :
-  sub f (thenm X Y Z p q) = thenm (sub f X) (sub f Y) (sub f Z) (sub f p) (sub f q).
-Proof. reflexivity. Qed.
-
 Lemma core_map_substitution f X Y p :
   sub f (core_map X Y p) = core_map (sub f X) (sub f Y) (sub f p).
 Proof.
@@ -82,7 +85,7 @@ Proof.
   change (lft (sub_sg f (core_sg Y)) [sub f (gen P 5); sub f (gen P 4); sub f (gen P 3);
     sub f (gen P 2); sub f (thenm (gen P 0) X Y (gen P 1) p); sub f (gen P 0)] 0 =
     core_map (sub f X) (sub f Y) (sub f p)).
-  unfold P. now rewrite core_signature_substitution, thenm_substitution, !core_generator_substitution.
+  unfold P. now rewrite core_signature_substitution, subst_thenm, !core_generator_substitution.
 Qed.
 
 Lemma image_type_first_substitution f L G g c :
@@ -91,7 +94,7 @@ Lemma image_type_first_substitution f L G g c :
 Proof.
   unfold img_type. cbn [fst].
   now rewrite inv1_substitution, !core_ambient_substitution, image_object_substitution,
-    thenm_substitution, core_ambient_substitution, inclusion_substitution.
+    subst_thenm, core_ambient_substitution, inclusion_substitution.
 Qed.
 
 Lemma image_type_second_substitution f L G g c :
@@ -100,6 +103,6 @@ Lemma image_type_second_substitution f L G g c :
 Proof.
   unfold img_type. cbn [snd].
   now rewrite inv2_substitution, core_map_substitution, !core_ambient_substitution,
-    !image_object_substitution, image_generator_substitution, !thenm_substitution,
+    !image_object_substitution, image_generator_substitution, !subst_thenm,
     !core_ambient_substitution, !inclusion_substitution.
 Qed.

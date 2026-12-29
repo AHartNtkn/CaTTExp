@@ -444,7 +444,7 @@ No rule changes. The equations of (coh) are no extra strength over its other ins
 | (thin) of §4g | proved given naturality (§4h), read twice |
 | The transfer to K₀ (C-1) | written, §4h *The order of the steps*. The suspension and coherence notes are not needed. read; its one gap (X-1) is repaired, and the repair is read, holds (review, Update 25) |
 | *The last step without the audit of (H)*, §4h | read, holds; Y-1 and Y-2 applied |
-| A machine check in the native checker, beginning with Proposition V | "Derive the coherence rule's equations" (S162). Done: step 6 of §4, the algebra from the values of φ₁ and φ_q to associativity (`checker/vignettes/85-associativity-last-step.ktt`, which uses no equation of (coh) but units). Not done: steps 1 to 5, which need families over I from (lift) into ⋆. Blocked on S156, see below |
+| A machine check in the native checker, beginning with Proposition V | "Derive the coherence rule's equations" (S162). Done: step 6 of §4, the algebra from the values of φ₁ and φ_q to associativity (`checker/vignettes/85-associativity-last-step.ktt`, which uses no equation of (coh) but units). Done too: Proposition V's ζ ≡ 1, the constant family and the factorisation through a lift (vignettes 92 and 93). In progress: the map E → Z with q on the lift, and joining the parts; see below |
 | Proposition V | read, V-1 applied |
 | A reading of Lemma N and Proposition W (§4h) | done, holds; W-1 and W-2 applied |
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
@@ -458,9 +458,22 @@ No rule changes. The equations of (coh) are no extra strength over its other ins
 | A reading of §4b | done: Theorem D, the first part of the audit and the facts on ω hold. (H) in K₀ with (P⁺) is conditional on the texts read there: a second reader checked only one of the last four, and what they cite was not read |
 | A last look at the prompt | done, G-1 to G-6 applied; ready to send |
 
-**What a machine check of steps 1 to 5 takes.** *2026-12-29, from a trial in `kcheck` that was not kept.*
-- *Families.* ⋆ is never the target of a map in the checker. S156 adds carriers over ⋆ with their (form), (lift), (unit) and (nat). Steps 1 to 5 need from it: (lift) into ⋆ for the cylinder (Z₀, Z₁, h) over I, with the restrictions to the ends and the transport; El with its lifts α, o, ℓ, c and the comparison as usable data; and (nat) with a type that mentions this family. The check resumes when that lands. The trial used declared heads without a body in their place. That is not the way to do it, since such heads are trusted.
-- *Points of I.* Constant maps into I need a discarded input, and max has to be built in the last gap from the lift before I. Each needs cells ≡ at the ends that the text leaves out.
-- *The object Π of step 2* is a last structure with source E ↓ X, which the checker has (vignette 68). The composite c₁ ; c₂ and its map ĉ need (unit) there.
+**The machine check of steps 1 to 5: what is done, and the route for the rest.** *2026-12-29, after S156. Unread, except by the checker.* The checker has carriers over ⋆ now, and (nat) at a type that mentions a family.
 
-I expect well over a hundred cells, most of them about ends. (nat) for step 5 is there (`Nat{…}`).
+*Checked* (`checker/vignettes/92-constant-family.ktt`, `93-lifts-factor.ktt`):
+- The family Z → ⊤ with identity lifts, with all its data. Any two maps, arrows and cells ≡ into ⊤ agree, and χ is invertible.
+- ζ ≡ 1 at an end that is this family. It is one use of (nat): "transport along an identity is 1" is a type over (X, El), and the cell o of the end is a morphism from (⊤, Z) to (I, E). So Proposition V is checked up to the argument of §4 that it feeds.
+- (lift) into ⋆ over a string 0 → 1 → 2, with ends ⊤, ⊤, Z and transports 1 and z.
+- In every family, an arrow over a composite f ; k is the chosen lift of f followed by an arrow over k. This is the step λ ; v ≡ (λ ; m) ; n.
+
+*What these files use of (coh).* Operations, identities and unit laws. Also equations with at most two arrows between maps, all in one factor, with whiskers by maps. These follow from the unit laws by `cayley-and-contraction.md` §2. No equation has three arrows in a string. One of them, that whiskering by p preserves a composite, stands in the checker's type of χ.
+
+*The route for the rest, without base change.* *2026-12-29, unread. It replaces an earlier text here, which took entries r : a ; El → Z over ⋆ and so needed the pullback of E as a family with all its data.* Let X be the base from (lift) into ⋆ with p : E → X, let J be the free arrow 0 → 1, and u : J → X its map to the arrow of X. The structure Π of §4, with source a comma, does not mention a family over Π. So only the following is needed of E over J:
+- the object E_J := J ×_X E with π : E_J → J, and the transport E_J ↓ J → E_J, (e, f) ↦ α(e, u(f)). No comparison and no inverse data for E_J.
+- c := c₁ ; c₂ is an arrow of Π over 0 → 1, so it is a map J → Π, by (lift) for J at an object. No map out of X is used.
+
+*What is left, in this order.*
+1. *max:* an arrow 1_J → const 1 whose value at the point 1 is an identity. It comes from a map of J into the object of arrows of J, so from an arrow between two points of that object. **The checker's `LamC` gives this arrow** (tried, accepted), **but it may not be used here:** its construction has heads for whisker associativity, a pentagon and an interchange, so equations of (coh) that are to be proved. The arrow has to be made from (arrow) directly, as a multimap out of T ⊗ I. (arrow) at j = 1 gives the cell on the other side of I from the one that families at ◁ use. So either everything is done with families at ▷ (`Fib(X; before)`), and vignettes 92 and 93 mirrored, or the cell after I is derived within K₀.
+2. *The map φ_q : E_J → Z* and its values: q on the lift, up to κ₁ and κ₂, which are identities by Lemma N, and 1 on the end Z, by Proposition V.
+3. *The factorisation in E_J.* An arrow of E_J has a third component, a cell ≡ between arrows of X. So for (λ ; m) ; n ≡ λ ; w in E_J the equation of vignette 93 must also agree over X. It does if the entries k and r of the comparison R(a) are used, with β for them. Vignette 93 has β only at t, e and m. The cell can't be left open, since the loops of an arrow of X are not known before (thin). To keep this short: state it for any structure of R(a) and contract the cells ≡ of the morphism, in place of computing the components at k and r. Here k is an identity, since m and n lie over the end 1 and the fibre there maps to ⊤. So p(λ ; m ; n) ≡ p(λ) by units, and no associativity in X is used.
+4. *Joining.* w is made without q, so (q ; m) ; n ≡ q ; w for every q, and vignette 85 has the rest. The result is for points of Z. For maps T → Z take the residual of Z by T.

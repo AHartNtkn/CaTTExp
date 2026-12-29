@@ -18,6 +18,13 @@ Example registry_refuses_forward_reference :
   registry_check_failed 0 (no_rule (j_tm [] (body second_def) star)).
 Proof. vm_compute. reflexivity. Qed.
 
+Example registry_refuses_ill_typed_second_body :
+  let earlier_head := body second_def in
+  let claimed_type := maps [top] top in
+  check_definitions 400 [first_def; Opaque [] claimed_type earlier_head] =
+  registry_check_failed 1 (other_type earlier_head star claimed_type).
+Proof. vm_compute. reflexivity. Qed.
+
 Example unfolds_later_body_then_earlier_body :
   unfold_registry registry (j_tm [] (op (S symbol_count) []) star) =
   j_tm [] top star.
@@ -76,8 +83,16 @@ Local Definition signature_with_source (F : tm) :=
   Sg First (field (maps [F] (var 2)) [Some 3] :: signature_prefix).
 Local Definition signature_judgment F := j_tm [] (gen (signature_with_source F) 0) star.
 
-Example opaque_signature_checked : run compose_registry 400 [] (signature_judgment opaque_source) = fine.
-Proof. vm_compute. reflexivity. Qed.
+Example opaque_signature_checked :
+  match check_definitions 400 compose_registry with
+  | registry_ok => run compose_registry 400 [] (signature_judgment opaque_source) = fine
+  | _ => False
+  end.
+Proof.
+  rewrite (check_definitions_complete 400 _ checked_composition_registry
+    composition_declaration_checks_at_fuel_400).
+  vm_compute. reflexivity.
+Qed.
 
 Example expanded_source_drops_b :
   shortest signature_prefix opaque_source = Some 3 /\

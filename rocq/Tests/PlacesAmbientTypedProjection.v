@@ -1,9 +1,9 @@
 (* A slice whose source is an ambient object with a displayed ambient map to
    the core. The slice judgment can still use a witness for this source
    that the executable slice check does not recover. *)
-From CaTTExp.Checker Require Import Check.
+From CaTTExp.Checker Require Import Check SliceWitnesses RecursiveSliceWitnesses.
 From CaTTExp.Facts Require Import CoreFormation PlaceChecks Presupposition ProductProjectionTyping
-  SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
+  SliceWitnesses SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
 From CaTTExp.Kernel Require Import Rules.
 
 Local Definition ambient := [maps [var 1] (core (var 0)); star; star].
@@ -92,6 +92,30 @@ Proof.
   - rewrite app_nil_r. apply over_one, ambient_source_and_projection.
   - rewrite app_nil_r. apply lies_over_carrier.
   - change (wk 3 h = wk 1 (wk 2 h)). now rewrite wk_add.
+Qed.
+
+Theorem displayed_ambient_comparison_recovers_projection previous :
+  first_comparison_b (displayed_list_projection_b (demanded_projection previous))
+    [] Z [] prefix field_type (wk 3 h) = true.
+Proof.
+  apply (recover_ambient_unary_comparison previous [] Z [] prefix field_type
+    (wk 3 h) (wk 2 A) 1 (wk 2 h) (var 0)).
+  - reflexivity.
+  - exact prefix_carrier.
+  - rewrite app_nil_r. exact lies_over_carrier.
+  - change (wk 3 h = wk 1 (wk 2 h)). now rewrite wk_add.
+  - exists C. apply wk_zero.
+  - exists A. reflexivity.
+  - exists h. reflexivity.
+Qed.
+
+Theorem recovered_ambient_slice_step_accepts :
+  recovered_sliced_step (checks_at 2) [] Z [] body = true.
+Proof.
+  unfold recovered_sliced_step. apply orb_true_iff. right.
+  change (first_comparison_b (displayed_list_projection_b (demanded_projection (checks_at 2)))
+    [] Z [] prefix field_type (wk 3 h) && check_sliced (checks_at 2) [] Z [] prefix = true).
+  rewrite displayed_ambient_comparison_recovers_projection. reflexivity.
 Qed.
 
 Theorem ambient_projection_raw_term : star_term [] [] None value_over_core.
@@ -189,28 +213,28 @@ Proof.
   - now constructor.
 Qed.
 
-Theorem ambient_projection_no_naturality_premises :
-  natural_premises ambient empty_signature motive motive_data_over_core = None.
+Theorem ambient_projection_no_naturality_premises fuel :
+  natural_premises_at fuel ambient empty_signature motive motive_data_over_core = None.
 Proof.
-  assert (invalid : motive_value_b depth [] C (motive_direct value_over_core) = false).
+  assert (invalid : motive_value_b fuel [] C (motive_direct value_over_core) = false).
   {
-    change (term_b depth [] [] None value_over_core && eqtm (val_source value_over_core) C = false).
+    change (term_b fuel [] [] None value_over_core && eqtm (val_source value_over_core) C = false).
     now rewrite ambient_projection_checker_rejects.
   }
-  assert (rejected : natural_b depth empty_signature motive motive_data_over_core = false).
+  assert (rejected : natural_b fuel empty_signature motive motive_data_over_core = false).
   {
     cbn [natural_b empty_signature sg_mor entries total dummies repeat app
          motive_data_over_core motive_source].
     do 5 (apply andb_false_iff; left).
     apply andb_false_iff. now right.
   }
-  unfold natural_premises. now rewrite rejected.
+  unfold natural_premises_at. now rewrite rejected.
 Qed.
 
 Theorem ambient_projection_naturality_refused fuel :
   run [] (S fuel) [] (j_natural ambient empty_signature motive motive_data_over_core) =
   side_fails (j_natural ambient empty_signature motive motive_data_over_core).
-Proof. cbn [run]. now rewrite ambient_projection_no_naturality_premises. Qed.
+Proof. cbn [run run_at]. now rewrite ambient_projection_no_naturality_premises. Qed.
 
 Theorem ambient_projection_motive_forms_when_context_forms :
   derivable [] (j_ctx (sg_ctx (entries Psi) ++ ambient)) ->
@@ -340,3 +364,35 @@ Proof.
     now apply ambient_projection_formation_when_context_forms, ambient_full_context_forms.
   - exact ambient_projection_naturality_refused.
 Qed.
+
+(* The two descriptions have identical entries, but their projections use
+   distinct generators. The displayed family mentions a visible variable,
+   so the ambient fallback cannot supply the comparison projection. *)
+Local Definition symmetric_family := Fam Cocart After (repeat (var 0) fib_size).
+Local Definition symmetric_object := wk (total entry_size prefix) A.
+Local Definition symmetric_star_comma :=
+  star_comma_sg false symmetric_object symmetric_object symmetric_family None
+    symmetric_object symmetric_family (Some 1).
+Local Definition symmetric_demand flip :=
+  thenm (gen symmetric_star_comma 0) symmetric_object (core_at prefix Z)
+    (gen symmetric_star_comma (comma_leg flip)) (wk (total entry_size prefix) h).
+
+Example old_star_comma_decoder_chooses_the_first_leg :
+  star_comma_args symmetric_star_comma symmetric_object =
+    Some (false, symmetric_object, symmetric_family, None, symmetric_object, symmetric_family).
+Proof. vm_compute. reflexivity. Qed.
+
+Example recursive_demand_needs_the_star_comma_step flip :
+  recursive_demanded_projection 0 no_signature_checks [] Z prefix (gen symmetric_star_comma 0)
+    (symmetric_demand flip) = false.
+Proof. destruct flip; vm_compute; reflexivity. Qed.
+
+Example the_first_star_comma_leg_does_not_match_the_other_demand :
+  displayed_star_comma_projection_b (recursive_demanded_projection 0 no_signature_checks)
+    [] Z prefix false symmetric_star_comma (symmetric_demand true) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+Example recursive_demand_checks_both_star_comma_legs flip :
+  recursive_demanded_projection 1 no_signature_checks [] Z prefix (gen symmetric_star_comma 0)
+    (symmetric_demand flip) = true.
+Proof. destruct flip; vm_compute; reflexivity. Qed.

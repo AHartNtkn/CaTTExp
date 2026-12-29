@@ -64,6 +64,11 @@ legs in another order than on the sheet.
 - Two of the checker's coherences are translated to other terms of the table,
   c[i] and mv(c[i]; κ₀, κ₁). For j ≥ 1 the table writes mv with (con), as on the
   sheet, and `kcheck` has one coherence (S160).
+- (eqv) for t : x →[g] y between maps, with g before the last gap, gives x ≡ y in the
+  gap g in the table, as on the sheet. `kcheck` writes ≡ between maps in the last gap
+  only, so its rule is that one followed by (con) along c : x ≡ y in the gap g, with
+  refl at the point. The export writes this derivation, and `eqvo` with (conβ)
+  (S173, vignette 127).
 - Opaque definitions are unfolded, so opacity is not checked. A head of `con` is
   written as the term `Con{…}` that it stands for.
 - A cell u ≡ v between maps has no gap in the checker, and in the table it stands

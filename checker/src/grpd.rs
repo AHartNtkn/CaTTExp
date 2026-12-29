@@ -425,8 +425,8 @@ impl Checker {
 
     /// the grpd₁ datum (c_C, d_C) of an object at a use: its entries when C
     /// is a variable of the context that carries them; otherwise Inv(ev₁) by
-    /// whatever route reaches it (for a former, or an object labelled
-    /// trunc n, that is still the label, counted as legacy: item 2)
+    /// whatever route builds it (for a former, or an object labelled
+    /// trunc n, none does yet, and the use is refused: item 2)
     pub(crate) fn grpd1_datum_of(&mut self, c: TmId) -> R<(TmId, TmId)> {
         if let Tm::Var(v) = self.st.tmd(c).clone() {
             if let Some(x) = self.grpd_datum.get(&v).copied() {

@@ -19,7 +19,7 @@ Proof.
 Qed.
 
 Example the_checker_requires_a_family_annotation :
-  natural_premises [] P C no_families = None.
+  natural_premises_at 60 [] P C no_families = None.
 Proof. reflexivity. Qed.
 
 (* Both pulls use the projection of the hidden El. Only the second uses its total object. *)
@@ -59,7 +59,7 @@ Local Definition wrong_lift_motive :=
   family_motive P [] [var 8] None ambient_value wrong_lift_value.
 
 Local Definition second_displayed_lift (D : natural_data) : option judgment :=
-  match natural_premises ambient_family P ambient_equality D with
+  match natural_premises_at 60 ambient_family P ambient_equality D with
   | Some ps => nth_error ps (fib_size + 2)
   | None => None
   end.

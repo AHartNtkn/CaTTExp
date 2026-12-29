@@ -3,7 +3,7 @@
      replay FILE…      one line for each file, and one for each item with another verdict than that of kcheck
 
    LIMIT is the time for one item in seconds, MEM the memory in GB, ONLY a list of names, with commas, of the items to run, KNOWN a file with the items where the two kernels are known to differ, and SHOW and
-   DEPTH print more of a difference *)
+   DEPTH print more of a difference. SIDE_FUEL sets the budget for the extracted side checks *)
 open Kernel
 open Share
 open Run
@@ -184,10 +184,17 @@ let read file : item list =
 (* ** Verdicts *)
 let limit = try int_of_string (Sys.getenv "LIMIT") with Not_found -> 20
 let max_words = (try int_of_string (Sys.getenv "MEM") with Not_found -> 3) * 134_000_000      (* MEM is the limit in GB: some items need more for the types that the table writes *)
+type nonacceptance = Refusal of Run.error | No_answer | Side_budget_exhausted
+let side_fuel = configured_side_fuel ()
 let verdict g t a =
   reset ();
   ignore (Unix.alarm limit);
-  let r = (try run (J_ctx g); run (J_ty (g, a)); run (J_tm (g, t, a)); Ok () with Bad e -> Error (Some e) | Slow | Stack_overflow | Out_of_memory -> Error None) in ignore (Unix.alarm 0); r
+  let run = run ~side_fuel in
+  let r = (try run (J_ctx g); run (J_ty (g, a)); run (J_tm (g, t, a)); Ok () with
+    Bad e -> Error (Refusal e)
+    | Exhausted -> Error Side_budget_exhausted
+    | Slow | Stack_overflow | Out_of_memory -> Error No_answer) in
+  ignore (Unix.alarm 0); r
 let only = Option.map (String.split_on_char ',') (Sys.getenv_opt "ONLY")
 let chosen_items = match only with None -> Fun.id | Some l -> List.filter (function Accepted (n, _, _, _) | Refused (n, _, _, _) -> List.mem n l)
 let first_line s = List.hd (String.split_on_char '\n' s)
@@ -200,20 +207,27 @@ let differs : (string * string) list = match Sys.getenv_opt "KNOWN" with None ->
 let run_file file =
   Hashtbl.reset known;
   let t0 = Unix.gettimeofday () in
-  let good = ref 0 and controls = ref 0 and listed = ref 0 and bad = ref [] and undecided = ref [] in
+  let good = ref 0 and controls = ref 0 and listed = ref 0 and bad = ref [] and undecided = ref [] and exhausted = ref [] in
   let agrees count name = if List.mem_assoc name differs then bad := (name, "agrees, and is listed as an item where the kernels differ") :: !bad else incr count in
   let fail name e = if List.mem_assoc name differs then incr listed else bad := (name, e) :: !bad in
   List.iter (function
     | Accepted (name, g, t, a) -> (match verdict g t a with
-        | Ok () -> agrees good name | Error None -> undecided := name :: !undecided | Error (Some e) -> fail name (show e));
+        | Ok () -> agrees good name
+        | Error No_answer -> undecided := name :: !undecided
+        | Error Side_budget_exhausted -> exhausted := name :: !exhausted
+        | Error (Refusal e) -> fail name (show e));
         if only <> None then Printf.printf "  %s: %.1fs, %d MB\n%!" name (Unix.gettimeofday () -. t0) ((Gc.quick_stat ()).Gc.heap_words / 131072)
     | Refused (name, g, t, a) -> (match verdict g t a with
-        | Ok () -> fail name "accepted, and kcheck refuses it" | Error None -> undecided := name :: !undecided
-        | Error (Some e) -> agrees controls name; if Sys.getenv_opt "SHOW" <> None then Printf.printf "  refused, as by kcheck, %s: %s\n" name (show e))) (chosen_items (read file));
+        | Ok () -> fail name "accepted, and kcheck refuses it"
+        | Error No_answer -> undecided := name :: !undecided
+        | Error Side_budget_exhausted -> exhausted := name :: !exhausted
+        | Error (Refusal e) -> agrees controls name; if Sys.getenv_opt "SHOW" <> None then Printf.printf "  refused, as by kcheck, %s: %s\n" name (show e))) (chosen_items (read file));
   List.iter (fun (name, e) -> Printf.printf "  %s: %s\n" name (if Sys.getenv_opt "SHOW" <> None then e else first_line e)) (List.rev !bad);
+  if !exhausted <> [] then
+    Printf.printf "  signature side check ran out of fuel at %d: %s\n" side_fuel (String.concat " " (List.rev !exhausted));
   if !undecided <> [] then Printf.printf "  no answer within %d s: %s\n" limit (String.concat " " (List.rev !undecided));
   Printf.printf "%s: %d items accepted by both, %d refused by both, %d known differences, %d without an answer, %d with another verdict (%.1fs)\n%!"
-    (Filename.basename file) !good !controls !listed (List.length !undecided) (List.length !bad) (Unix.gettimeofday () -. t0);
+    (Filename.basename file) !good !controls !listed (List.length !undecided + List.length !exhausted) (List.length !bad) (Unix.gettimeofday () -. t0);
   !bad = []
 let () =
   Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> raise Slow));

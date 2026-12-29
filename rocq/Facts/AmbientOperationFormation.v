@@ -237,9 +237,8 @@ Proof.
     now rewrite ambient_along by exact width_σ. }
   assert (right_along : along self_pull d es a σ τ h ones y = map_cel Xs (at_ τ i) y).
   { unfold a. now apply ambient_along. }
-  destruct (ordinary_operation_component_and_identity Σ Γ d es a σ τ h ones x y Xs (at_ τ i)
+  destruct (ordinary_field_component_and_identity Σ Γ d es a σ τ h ones x y
     checked contract motive natural point_typed args) as [formed beta].
-  - now rewrite right_along.
   - now rewrite right_along.
   - now rewrite right_along.
   - split; [exact formed|].

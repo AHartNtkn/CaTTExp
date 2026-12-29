@@ -6,10 +6,18 @@ open Share
 (* ** The checker *)
 type error = No_rule of judgment | Other_type of tm * ty * ty | Side_fails of judgment
 exception Bad of error
+exception Exhausted
 exception Slow
+let configured_side_fuel () = match Sys.getenv_opt "SIDE_FUEL" with
+  | None -> default_fuel
+  | Some value ->
+      match int_of_string_opt value with
+      | Some fuel when fuel >= 0 -> fuel
+      | _ -> invalid_arg "SIDE_FUEL must be a nonnegative integer"
 (* the equality of the type that is found and the type that is asked for. replay.ml sets a wider one *)
 let same : (ty -> ty -> bool) ref = ref (fun a b -> fst (shared a) = fst (shared b))
 let known : (int, unit) Hashtbl.t = Hashtbl.create 100000
+let known_budget = ref None
 (* Weakening. If t and A do not use the last m entries of Γ, then Γ ⊢ t : A is checked in the shorter context, and Γ itself is checked
    as a context. So a term is checked once and not again in every context where it is used. That a judgment holds in a longer context
    is taken for granted here *)
@@ -23,25 +31,33 @@ let strengthen j = match j with
   | _ -> None
 (* frees the memory between two tests, if it is large *)
 let tidy () = if K.length nodes > 3000000 then begin Hashtbl.reset known; forget () end
-let rec run (j : judgment) : unit =
-  let (k, j) = shared j in
-  if not (Hashtbl.mem known k) then begin
-    (match strengthen j with Some (g, j) -> run (J_ctx g); run j | None -> match j with
-    | J_ctx [] -> () | J_ctx (a :: g) -> run (J_ty (g, a))
-    | J_ty (g, Star) -> run (J_ctx g)
-    | J_ty (g, Maps (xs, z)) -> run (J_ctx g); List.iter (fun x -> run (J_tm (g, x, Star))) (z :: xs)
-    | J_ty (g, Cell (k, n, b, t, u)) -> List.iter run [J_ty (g, b); J_tm (g, t, b); J_tm (g, u, b); J_side (S_gap (k, n, b))]
-    | J_tm (g, t, a) -> (match rule_tm [] g t with None -> raise (Bad (No_rule j))
-       | Some (ps, b) -> if not (!same a b) then raise (Bad (Other_type (t, b, a))); List.iter run ps)
-    | J_args (g, s, d) -> (match subst_ok g s d with None -> raise (Bad (No_rule j))
-        | Some ps -> List.iter run ps)
-    | J_sub (g, s, d) -> run (J_ctx d); run (J_args (g, s, d))
-    | J_side s -> if not (side_b s) then raise (Bad (Side_fails j))
-    | J_natural (g, p, c, d) ->
-        (match natural_premises g p c d with
-         | Some ps -> List.iter run ps
-         | None -> raise (Bad (Side_fails j))));
-    Hashtbl.replace known k () end
+let run ~side_fuel (j : judgment) : unit =
+  if !known_budget <> Some side_fuel then begin
+    Hashtbl.reset known;
+    known_budget := Some side_fuel
+  end;
+  let rec run j =
+    let (k, j) = shared j in
+    if not (Hashtbl.mem known k) then begin
+      (match strengthen j with Some (g, j) -> run (J_ctx g); run j | None -> match j with
+      | J_ctx [] -> () | J_ctx (a :: g) -> run (J_ty (g, a))
+      | J_ty (g, Star) -> run (J_ctx g)
+      | J_ty (g, Maps (xs, z)) -> run (J_ctx g); List.iter (fun x -> run (J_tm (g, x, Star))) (z :: xs)
+      | J_ty (g, Cell (k, n, b, t, u)) -> List.iter run [J_ty (g, b); J_tm (g, t, b); J_tm (g, u, b); J_side (S_gap (k, n, b))]
+      | J_tm (g, t, a) -> (match rule_tm [] g t with None -> raise (Bad (No_rule j))
+         | Some (ps, b) -> if not (!same a b) then raise (Bad (Other_type (t, b, a))); List.iter run ps)
+      | J_args (g, s, d) -> (match subst_ok g s d with None -> raise (Bad (No_rule j))
+          | Some ps -> List.iter run ps)
+      | J_sub (g, s, d) -> run (J_ctx d); run (J_args (g, s, d))
+      | J_side s ->
+          if side_budget_short side_fuel s then raise Exhausted;
+          if not (side_b_at side_fuel s) then raise (Bad (Side_fails j))
+      | J_natural (g, p, c, d) ->
+          (match natural_premises_at side_fuel g p c d with
+           | Some ps -> List.iter run ps
+           | None -> raise (Bad (Side_fails j))));
+      Hashtbl.replace known k () end
+  in run j
 
 (* ** Printing, to a given depth *)
 let rec pt k t = if k = 0 then "_" else let p = pt (k-1) in let l s = String.concat "," (List.map p s) in match t with

@@ -3078,8 +3078,8 @@ impl Checker {
         let mut r = match k {
             // Inv(t) is built by the rule for invertible cells: variables
             // carry their entries, coherences get theirs by (coh) over a
-            // mixed context. Only the formers the rebuild has not reached
-            // keep their labels (legacy_inv).
+            // mixed context. Where the rebuild does not build it, the cell
+            // is not inv (no label is read).
             MK::Inv => match self.inv_coh(t) {
                 Ok(_) => true,
                 Err(e) => {

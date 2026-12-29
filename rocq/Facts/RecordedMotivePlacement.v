@@ -29,6 +29,17 @@ Proof.
   rewrite (locate_part_ignores_later [e] []). exact IH.
 Qed.
 
+Local Lemma locate_part_before_suffix later es after i :
+  i < total entry_size es ->
+  locate_part later (es ++ after) i = locate_part later es i.
+Proof.
+  revert later i. induction es as [|e es IH]; intros later i inside.
+  - cbn [total] in inside. lia.
+  - unfold locate_part. cbn [app locate_ total] in *.
+    destruct (i <? entry_size e) eqn:found; [reflexivity|].
+    apply IH. apply Nat.ltb_ge in found. lia.
+Qed.
+
 Local Definition place_at_part x : Prop :=
   match x with
   | Some (carrier, _) => True
@@ -51,6 +62,10 @@ Qed.
 Lemma is_place_at_suffix before es i :
   is_place (before ++ es) (total entry_size before + i) <-> is_place es i.
 Proof. now rewrite !place_at_part_iff, locate_part_after_prefix. Qed.
+
+Lemma is_place_before_suffix before es i :
+  i < total entry_size before -> (is_place (before ++ es) i <-> is_place before i).
+Proof. intro inside. now rewrite !place_at_part_iff, locate_part_before_suffix. Qed.
 
 Local Lemma carrier_at_part es i :
   is_carrier es i =
@@ -90,12 +105,15 @@ Proof.
   now apply is_place_at_suffix.
 Qed.
 
-Lemma in_recorded_pairs es Xs R X r :
-  Forall2 (recorded es) Xs R -> In (X,r) (combine Xs R) ->
-  and (recorded es X r) (In X Xs).
+Lemma operation_sources_from_recorded es Xs R :
+  Forall2 (recorded es) Xs R ->
+  (forall X r, In X Xs -> recorded es X (Some r) -> operation_source es X (Some r)) ->
+  Forall2 (operation_source es) Xs R.
 Proof.
-  induction 1 as [|S q Xs R head _ IH]; intros occurs; [contradiction|].
-  cbn [combine In] in occurs. destruct occurs as [same|occurs].
-  - injection same as -> ->. now split; [exact head|left].
-  - destruct (IH occurs) as [record place]. now split; [exact record|right].
+  induction 1 as [|X r Xs R head tail IH]; intros resolve; [constructor|].
+  constructor.
+  - destruct r as [r|].
+    + apply resolve; [now left|exact head].
+    + destruct head as [W <-]. apply omitted_operation_source.
+  - apply IH. intros S q member record. apply resolve; [now right|exact record].
 Qed.

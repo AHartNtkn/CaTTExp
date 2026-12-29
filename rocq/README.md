@@ -61,7 +61,7 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 
 `Checker/` implements the tests’ side-condition checks and runs the table with bounded fuel. No file of `Kernel/` uses it. `Facts/RunSound.v` proves that successful Rocq checks yield derivations in this kernel. Completeness and a total decision procedure remain open. See the [formalization index](Formalization.md) for the scope of the proof.
 
-`Tests/` runs the checker as an OCaml program. The tests cover every former, all kinds of entries of signatures, the components of the identity morphism and of the lift for each of a list of signatures, and side conditions that must fail. `Tests/replay.ml` runs the table on items that the native checker exports, see [checker/README.md](../checker/README.md), "The second check". Each test compares a checker verdict with its expected outcome. Theorem 6 requires a separate proof of rule typing for every permitted signature.
+`Tests/` runs the checker as an OCaml program. The tests cover every former, all kinds of entries of signatures, the components of the identity morphism and of the lift for each of a list of signatures, and side conditions that must fail. `Tests/replay.ml` runs the table on items that the native checker exports, see [checker/README.md](../checker/README.md), "The second check". Set `SIDE_FUEL` to supply the side-checking budget for the accelerated tests and replay. They use the extracted Rocq default of 400 unless you supply a budget. If a nested Boolean check exhausts a low budget, its refusal may also occur for a valid input. Each test compares a checker verdict with its expected outcome. Theorem 6 requires a separate proof of rule typing for every permitted signature.
 
 ## Other files
 

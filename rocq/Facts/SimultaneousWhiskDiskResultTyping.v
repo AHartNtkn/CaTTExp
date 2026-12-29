@@ -2,7 +2,7 @@
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import ArrowEndpointFormation ConeSubstitution ContractionReflexivityTyping FiniteSubstitution
-  MorphismWhiskScope NamedScope Presupposition ReflexivityTemplate RenamingSyntax SimultaneousWhiskDisk
+  MorphismWhiskScope NamedScope Presupposition ReflexivityTemplate RenamingInduction RenamingSyntax SimultaneousWhiskDisk
   SimultaneousWhiskDiskResultShape SimultaneousWhiskDiskSyntax SimultaneousWhiskDiskTyping
   SimultaneousWhiskTemplate Substitution SubstitutionJudgment TypedRenaming TypingScope UniqueTypes WhiskScope.
 Import ListNotations.
@@ -133,20 +133,17 @@ Proof.
     cbn [directed]. intros [kind lower]. now split; [exact kind|apply IH].
 Qed.
 
-Local Lemma lower_preserves_directed n A : directed A -> directed (lower_ty n A).
-Proof. induction A; cbn [lower_ty ren_ty tr_ty directed] in *; tauto. Qed.
-
-Local Lemma whisk_result_gap_shape ps H n k :
+Lemma whisk_result_gap_shape ps H k :
   base_of H <> None -> (k = To -> directed (ty_of H)) ->
-  side_holds (s_gap k (whisk_result_gap ps H) (lower_ty n (ty_of (whisk_result_hom ps H)))).
+  side_holds (s_gap k (whisk_result_gap ps H) (ty_of (whisk_result_hom ps H))).
 Proof.
   intros has_base dir. split.
-  - intros kind. apply lower_preserves_directed, whisk_result_directed. now apply dir.
+  - intros kind. apply whisk_result_directed. now apply dir.
   - destruct H as [base g fs]. destruct fs as [|[[r t] u] fs] using rev_ind.
     + unfold whisk_result_hom, whisk_hom, whisk_result_gap.
       destruct base as [[Xs Z]|];
         cbn [base_of faces gap_of dim length seq combine map ty_of fold_left base_ty lower_ty ren_ty tr_ty].
-      * rewrite length_map. apply flat_inputs_prefix_length.
+      * apply flat_inputs_prefix_length.
       * exfalso. now apply has_base.
     + change (Hom base g (fs ++ [(r,t,u)])) with (with_face (Hom base g fs) r t u).
       rewrite whisk_result_type_snoc. reflexivity.
@@ -159,7 +156,8 @@ Lemma whisk_disk_result_domain_gap Xs Z g fs ps :
     (whisk_result_gap (whisk_disk_generic_plugs ps H) (whisk_disk_hom ps H))
     (whisk_disk_result_domain ps H)).
 Proof.
-  intros H directed_H. apply whisk_result_gap_shape; [discriminate|]. intros _. now apply numbered_disk_directed.
+  intros H directed_H. unfold whisk_disk_result_domain. apply rename_gap.
+  apply whisk_result_gap_shape; [discriminate|]. intros _. now apply numbered_disk_directed.
 Qed.
 
 Lemma whisk_disk_result_domain_equality_gap Xs Z g fs ps :
@@ -167,7 +165,7 @@ Lemma whisk_disk_result_domain_equality_gap Xs Z g fs ps :
   side_holds (s_gap Eq
     (whisk_result_gap (whisk_disk_generic_plugs ps H) (whisk_disk_hom ps H))
     (whisk_disk_result_domain ps H)).
-Proof. intros H. apply whisk_result_gap_shape; discriminate. Qed.
+Proof. intros H. unfold whisk_disk_result_domain. apply rename_gap. apply whisk_result_gap_shape; discriminate. Qed.
 
 Lemma whisk_disk_result_step_formed Σ Γ Xs Z g fs ps k x y :
   definitions_ok Σ -> length ps <= length Xs -> trivial ps None = false ->

@@ -1,6 +1,7 @@
 (* Recover actual field objects and nested signature premises from derivations. *)
 From Stdlib Require Import List PeanoNat.
 From CaTTExp.Kernel Require Import Judgments.
+From CaTTExp.Checker Require Import SliceWitnesses.
 From CaTTExp.Facts Require Import OperationFreeTyping PlacesAmbientProjectionSupport
   Presupposition RenamingInduction SignaturePlacedContextSubstitution SignatureScope
   SubstitutionJudgment TypedRenaming.
@@ -125,17 +126,31 @@ Qed.
 
 (* Postcomposition includes the given map in its outer coherence arguments.
    At dimension zero the kernel first turns it into ordinary map composition. *)
+Lemma postcomposition_argument_exact H t C q :
+  nth_error (displayed_coherence_args (term (postc (Cel H t) C q)))
+    (postcomposition_argument_index H) = Some q.
+Proof.
+  destruct H as [base g [|first tail]].
+  - change (nth_error (rev ([output (Hom base g []); C] ++
+      (inputs (Hom base g []) ++ []) ++ [t; q])) 0 = Some q).
+    rewrite !rev_app_distr. reflexivity.
+  - set (H := Hom base g (first :: tail)).
+    change (nth_error (rev (inputs H ++ [output H; C; q] ++ face_args H ++ [t]))
+      (S (length (face_args H))) = Some q).
+    rewrite (rev_app_distr (inputs H) ([output H; C; q] ++ face_args H ++ [t])).
+    rewrite (rev_app_distr [output H; C; q] (face_args H ++ [t])).
+    rewrite <- app_assoc, nth_error_app2, length_rev, length_app by
+      (rewrite length_rev, length_app; cbn [length]; lia).
+    replace (S (length (face_args H)) - (length (face_args H) + length [t])) with 0 by
+      (cbn [length]; lia).
+    reflexivity.
+Qed.
+
 Local Lemma postcomposition_argument H t C q :
   In q (PlacesAmbientProjectionSupport.coherence_args (term (postc (Cel H t) C q))).
 Proof.
-  destruct H as [base g fs]. destruct fs as [|first rest].
-  - change (In q (rev ([output (Hom base g []); C] ++
-      (inputs (Hom base g []) ++ []) ++ [t; q]))).
-    apply (Logic.proj1 (in_rev _ q)). do 2 (apply in_or_app; right). now right; left.
-  - change (In q (rev (inputs (Hom base g (first :: rest)) ++
-      [output (Hom base g (first :: rest)); C; q] ++
-      face_args (Hom base g (first :: rest)) ++ [t]))).
-    apply (Logic.proj1 (in_rev _ q)). apply in_or_app. right. now do 2 right; left.
+  apply (nth_error_In _ (postcomposition_argument_index H)).
+  apply postcomposition_argument_exact.
 Qed.
 
 Lemma typed_followed_target_projection Σ Γ A C q' B :

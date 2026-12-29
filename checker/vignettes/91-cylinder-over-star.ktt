@@ -1,0 +1,46 @@
+-- Vignette 91 (S156, for S162). The families A and B over T and a map
+-- h : A → B over T are a family over the cylinder of T: (lift) into ⋆ for z₀,
+-- z₁ with the values A, B and an arrow z₀ → z₁ with the value h, moved by the
+-- comparisons of A and B with the pullbacks along z₀ and z₁. Its restrictions
+-- to the ends (w0, w1) and the transport (o) are terms.
+import "prelude.ktt"
+coh back (A B : *) (c : A == B) : B -> A
+coh wl (A B : *) (f : A -> B) (C : *) (u v : B -> C) (c : u == v) : comp(f, u) == comp(f, v)
+coh wr (A B : *) (u v : A -> B) (c : u == v) (C : *) (f : B -> C) : comp(u, f) == comp(v, f)
+coh as1 (A B : *) (k : A -> B) (C : *) (h : B -> C) (D : *) (m : C -> D) (X : *) (p : D -> X) : comp(comp(comp(k, h), m), p) == comp(comp(k, h), comp(m, p))
+coh as2 (A B : *) (k : A -> B) (C : *) (h : B -> C) (D : *) (m : C -> D) (X : *) (p : D -> X) : comp(comp(k, h), comp(m, p)) == comp(comp(k, comp(h, m)), p)
+coh tra (A B : *) (f g : A -> B) (c : f == g) (h : A -> B) (d : g == h) : f == h
+coh turn (A P T : *) (i : A == P) (f : A -> P) (j : abs(i) == f) (q : P -> T) (pA : A -> T) (b : comp(f, q) == pA) : comp(back(i), pA) == q
+let shift {A P B E X T : *} {k : P -> A} {q : P -> T} {pA : A -> T} (e : comp(k, pA) == q) {h : A -> B} {pB : B -> T} (hc : comp(h, pB) == pA) {m : B -> E} {p : E -> X} {z : T -> X} (c : comp(m, p) == comp(pB, z)) : comp(comp(comp(k, h), m), p) == comp(q, z)
+  := tra(tra(as1(k, h, m, p), wl(comp(k, h), c)), tra(as2(k, h, pB, z), wr(tra(wl(k, hc), e), z)))
+let CYL (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) := First{ (X : *) (F : Fib(X)) (z0 : T -> X) (w0 : z0 over A) (z1 : T -> X) (w1 : z1 over B) (r : z0 -> z1)
+  (o : r over (comp(comp(back(w0.i), h), w1.m),
+    shift(turn(w0.j, betaSE(Pb(F.p, z0); A.E, w0.m, A.p, w0.c; s)), hc, w1.c))) }
+check "cyl X" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := car(CYL(T, A, B, h, hc); X)
+check "cyl F.E" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := car(CYL(T, A, B, h, hc); F.E)
+check "cyl F.p" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); F.p)
+check "cyl F.al" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); F.al)
+check "cyl F.o" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); F.o)
+check "cyl F.l" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); F.l)
+check "cyl F.c" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); F.c)
+check "cyl F.j" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); F.j)
+check "cyl F.k" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); F.k)
+check "cyl z0" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); z0)
+check "cyl w0.m" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); w0.m)
+check "cyl w0.c" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); w0.c)
+check "cyl w0.i" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); w0.i)
+check "cyl w0.j" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); w0.j)
+check "cyl w1.m" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); w1.m)
+check "cyl w1.i" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); w1.i)
+check "cyl r" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); r)
+check "cyl o.m" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); o.m)
+check "cyl o.c" (T : *) (A : Fib(T)) (B : Fib(T)) (h : A.E -> B.E) (hc : comp(h, B.p) == A.p) : _ := ups(CYL(T, A, B, h, hc); o.c)
+
+-- two carriers, and X.N over ⋆
+check "two carriers" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (Y : *) (m : (Y, Y |> Y)) (n : (Y, X, Y |> Y)) }
+let TC (S : *) (E : Fib(S)) := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (Y : *) (m : (Y, Y |> Y)) (n : (Y, X, Y |> Y)) }
+check "tc lift" (S : *) (E : Fib(S)) (A : *) (G : Fib(A)) (a : S -> A) (b : a over E) (B : *) (m : (B, B |> B)) (n : (B, A, B |> B)) : _ := liftS(TC(S, E); A, G, a, b, B, m, n; n)
+let NX (N M W : *) (F : Fib(N)) (G : Fib(M)) (x : W -> M) := Last{ (U : *) (a : U -> N) (b : U -> W) (r : pull(a; F) ~> pull(comp(b, x); G)) }
+check "XN" (N M Q : *) (F : Fib(N)) (G : Fib(M)) : _ := Last{ (W : *) (x : W -> M) (k : NX(N, M, W, F, G, x) -> Q) }
+let XN (N M Q : *) (F : Fib(N)) (G : Fib(M)) := Last{ (W : *) (x : W -> M) (k : NX(N, M, W, F, G, x) -> Q) }
+check "XN lift" (N M Q V : *) (F : Fib(N)) (G : Fib(M)) (x : V -> M) (k : NX(N, M, V, F, G, x) -> Q) : _ := liftS(XN(N, M, Q, F, G); V, x, k; k)

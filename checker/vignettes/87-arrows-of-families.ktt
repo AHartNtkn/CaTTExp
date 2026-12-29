@@ -1,0 +1,51 @@
+-- Vignette 87 (S156). Cells into a carrier over ⋆. An entry r : u → v
+-- between maps into X is followed by its value (o : r over (w, c)): w is a
+-- map between the total objects of the values of u and v, and c says that it
+-- lies over r. Both are terms over the entries before r. The rule compares
+-- them with the transport along r in the family F, carry(r; F) and
+-- carryc(r; F). With the side `before` the cell r stands in the first gap.
+import "prelude.ktt"
+
+-- cocart after: r over the identity of the family of z, and r between z and a point
+-- y over the family of z, over the value of y
+let A1 (S : *) (E : Fib(S)) := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) }
+let A2 (S : *) (E : Fib(S)) := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (y : S -> X) (v : y over pull(z; F)) (r : z -> y) (o : r over (v.m, v.c)) }
+check "a loop, cocart after" (S : *) (E : Fib(S)) : S -> A1(S, E) := ups(A1(S, E); z)
+check "an arrow, cocart after" (S : *) (E : Fib(S)) : _ := ups(A2(S, E); o.m)
+check "(lift) at r, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1(S, E); Y, G, y, m, r, o; r)
+check "(lift) at the map of the value, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1(S, E); Y, G, y, m, r, o; o.m)
+check "(lift) at its cell, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1(S, E); Y, G, y, m, r, o; o.c)
+
+-- cart after: r over the identity of the family of z, and r between z and a point
+-- y over the family of z, over the value of y
+let A1c (S : *) (E : Fib(S; cart)) := First{ (X : *) (F : Fib(X; cart)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) }
+let A2c (S : *) (E : Fib(S; cart)) := First{ (X : *) (F : Fib(X; cart)) (z : S -> X) (w : z over E) (y : S -> X) (v : y over pull(z; F)) (r : y -> z) (o : r over (v.m, v.c)) }
+check "a loop, cart after" (S : *) (E : Fib(S; cart)) : S -> A1c(S, E) := ups(A1c(S, E); z)
+check "an arrow, cart after" (S : *) (E : Fib(S; cart)) : _ := ups(A2c(S, E); o.m)
+check "(lift) at r, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1c(S, E); Y, G, y, m, r, o; r)
+check "(lift) at the map of the value, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1c(S, E); Y, G, y, m, r, o; o.m)
+check "(lift) at its cell, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1c(S, E); Y, G, y, m, r, o; o.c)
+
+-- cocart before: r over the identity of the family of z, and r between z and a point
+-- y over the family of z, over the value of y
+let A1b (S : *) (E : Fib(S; before)) := First{ (X : *) (F : Fib(X; before)) (z : S -> X) (w : z over E) (r : z ->[0] z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) }
+let A2b (S : *) (E : Fib(S; before)) := First{ (X : *) (F : Fib(X; before)) (z : S -> X) (w : z over E) (y : S -> X) (v : y over pull(z; F)) (r : z ->[0] y) (o : r over (v.m, v.c)) }
+check "a loop, cocart before" (S : *) (E : Fib(S; before)) : S -> A1b(S, E) := ups(A1b(S, E); z)
+check "an arrow, cocart before" (S : *) (E : Fib(S; before)) : _ := ups(A2b(S, E); o.m)
+check "(lift) at r, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1b(S, E); Y, G, y, m, r, o; r)
+check "(lift) at the map of the value, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1b(S, E); Y, G, y, m, r, o; o.m)
+check "(lift) at its cell, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1b(S, E); Y, G, y, m, r, o; o.c)
+
+-- cart before: r over the identity of the family of z, and r between z and a point
+-- y over the family of z, over the value of y
+let A1cb (S : *) (E : Fib(S; cart, before)) := First{ (X : *) (F : Fib(X; cart, before)) (z : S -> X) (w : z over E) (r : z ->[0] z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) }
+let A2cb (S : *) (E : Fib(S; cart, before)) := First{ (X : *) (F : Fib(X; cart, before)) (z : S -> X) (w : z over E) (y : S -> X) (v : y over pull(z; F)) (r : y ->[0] z) (o : r over (v.m, v.c)) }
+check "a loop, cart before" (S : *) (E : Fib(S; cart, before)) : S -> A1cb(S, E) := ups(A1cb(S, E); z)
+check "an arrow, cart before" (S : *) (E : Fib(S; cart, before)) : _ := ups(A2cb(S, E); o.m)
+check "(lift) at r, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1cb(S, E); Y, G, y, m, r, o; r)
+check "(lift) at the map of the value, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1cb(S, E); Y, G, y, m, r, o; o.m)
+check "(lift) at its cell, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (ups(Pb(G.p, y); e), ups(Pb(G.p, y); i)) in G) : _ := liftS(A1cb(S, E); Y, G, y, m, r, o; o.c)
+
+-- cells ≡ between arrows, and between those, over the values of identities
+check "eq arrows" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) (q : r == r) (c : q over (refl(carry(r; F)), carryid(r; F))) }
+check "eq eqs" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) (q : r == r) (c : q over (refl(carry(r; F)), carryid(r; F))) (t : q == q) (d : t over (refl(carry(q; F)), carryid(q; F))) }

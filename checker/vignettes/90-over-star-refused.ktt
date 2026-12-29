@@ -1,0 +1,43 @@
+-- Vignette 90 (S156). Signatures over ⋆ that must be refused: a value that is
+-- missing, of another variance, over another source, or without the inverse
+-- data of ≡; an entry that ends in a total object; El on a carrier with a base.
+-- Conditions of this kind were once missing or wrong on the sheet or in the Rocq
+-- kernel, and each gap allowed a contradiction (S157 to S159).
+import "prelude.ktt"
+fail "no value" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) }
+fail "no value of a cell" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) }
+fail "no value of ==" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z == z) }
+fail "ends in E" : _ := First{ (X : *) (F : Fib(X)) (e : X -> F.E) }
+fail "ends in E, any" (S : *) : _ := First{ (X : *) (F : Fib(X)) (e : S -> F.E) }
+fail "2-cell" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) (q : r -> r) }
+fail "wrong gap" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z ->[0] z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) }
+fail "wrong gap, before" (S : *) (E : Fib(S; before)) : _ := First{ (X : *) (F : Fib(X; before)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) }
+fail "variance" (S : *) (E : Fib(S; cart)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) }
+fail "side" (S : *) (E : Fib(S; before)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) }
+fail "other source" (S T : *) (E : Fib(T)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) }
+fail "two bases" : _ := First{ (X : *) (F : Fib(X)) (G : Fib(X)) }
+fail "base and El" (B : *) : _ := First{ (X : *) (p : X -> B) (F : Fib(X)) }
+fail "El and base" (B : *) : _ := First{ (X : *) (F : Fib(X)) (p : X -> B) }
+fail "two sources" : _ := First{ (X : *) (F : Fib(X)) (m : (X, X |> X)) }
+fail "El in a last" : _ := Last{ (X : *) (F : Fib(X)) }
+fail "cell in first" (N : *) (F : Fib(N)) : _ := First{ (W : *) (r : F ~> F) (a : N -> W) }
+fail "eq, no inverse" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z == z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) }
+fail "arrow, inverse" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i), w.i, w.j)) }
+fail "cones of two variances" (N : *) (F : Fib(N)) (G : Fib(N; cart)) : _ := Last{ (W : *) (a : W -> N) (r : pull(a; F) ~> pull(a; G)) }
+fail "cell not from a carrier" (N : *) (F : Fib(N)) : _ := Last{ (W : *) (a : W -> N) (r : F ~> F) }
+fail "cell over two sources" (N M : *) (F : Fib(N)) (G : Fib(M)) (b : M -> N) : _ := Last{ (W : *) (a : W -> N) (r : pull(a; F) ~> pull(b; F)) }
+fail "directed between cells" (N : *) (F : Fib(N)) : _ := Last{ (W : *) (a : W -> N) (r : pull(a; F) ~> pull(a; F)) (s : r.m -> r.m) }
+fail "not a fibration" (X E : *) (p : E -> X) : _ := Last{ (W : *) (a : W -> X) (r : pull(a; family(X; E, p, p, p, p, p, p, p)) ~> pull(a; family(X; E, p, p, p, p, p, p, p))) }
+fail "wrong cell of the value" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) (q : r == r) (c : q over (carry(r; F), carryc(r; F))) }
+fail "over a base, wrong object" (N : *) (F : Fib(N)) : _ := First{ (X : *) (G : Fib(X)) (z : F.E -> X) (w : z over F) }
+
+-- A value is a term over the entries before the one that it belongs to. Over
+-- its own value the entry has no condition, so its value can differ between
+-- two structures, and a first structure would make the two equal. With z over
+-- pull(z; F), (lift) and (β) give F.E ≡ G.E for all families G over S (found by
+-- the review of S156 and by cross-check.sh, S166)
+fail "z over its own value" (S : *) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over pull(z; F)) }
+check "y over the value of z" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (y : S -> X) (v : y over pull(z; F)) }
+fail "r over its own transport" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (carry(r; F), carryc(r; F))) }
+fail "r over its own transport, the cell only" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (y : S -> X) (v : y over pull(z; F)) (r : z -> z) (o : r over (carry(r; F), ups(Pb(F.p, z); i))) }
+fail "q over its own transport" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i))) (q : r == r) (c : q over (carry(q; F), carryc(q; F))) }

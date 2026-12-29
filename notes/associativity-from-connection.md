@@ -132,32 +132,56 @@ All of it holds with a parameter, so for a cell a between maps T → E.
 
 ## 4b. From arrows to all pasting diagrams in one hom
 
-*Added 2026-12-29, unread, conditional on (H).* This says what associativity of arrows would be worth. It concerns contexts with one factor: a globular pasting diagram P of points and cells of an object X, or of a residual W\X.
+*Added 2026-12-29. Theorem D is read and holds, given (H) and associativity with parameters (review §11, H-1 to H-4 written in). The audit of (H) at the end is unread.* This says what associativity of arrows would be worth. It concerns contexts with one factor: a globular pasting diagram P of points and cells of an object X, or of a residual W\X.
 
 > **(H)** For a pasting diagram C = ΣP₁ ∨ … ∨ ΣP_m the map P_{i+1} × … × P_j → Hom_C(i, j), (x_{i+1}, …, x_j) ↦ x_{i+1} ; (… ; x_j), is invertible for i ≤ j, and Hom_C(i, j) = ∅ for i > j.
 
-On the sheet (H) is `descent-and-what-it-gives.md` §4.5. *Not checked:* that its proof, and what it cites, uses the equation half of (coh) only through associativity of arrows.
+On the sheet (H) is `descent-and-what-it-gives.md` §4.5. Its proof uses more than associativity: see the audit below.
 
-> **Theorem D.** In K₀ with associativity of arrows and (H), any two parallel cells of ⟦P⟧ that are composites of the generators and have the same value are ≡.
+> **Theorem D.** In K₀ with associativity of arrows, with parameters on both sides, and (H), any two parallel cells of ⟦P⟧ that are composites of the generators and have the same value are ≡.
 
-*Proof.* Call the value of a composite its cell in the free strict ω-category on P. Induct on the dimension of P.
-1. *Cells of ⟦P⟧.* By (H) and induction the cells of ⟦P⟧ between vertices form sets, and these are the sets of cells of the free strict ω-category, since that has the same homs. Under this identification, composition of two arrows of ⟦P⟧ is concatenation of tuples, by associativity. For cells of higher dimension composed along a point it is concatenation too, since composition of arrows, taken with a parameter ⟦Dᵏ⟧, is a map. Composition along a cell of dimension ≥ 1 takes place in a hom, that is, in a product of ⟦P_i⟧, so it is strict by induction.
-2. *Composites over Q.* Let c : s → t be an operation-case coherence over Q, of dimension n. The top cells of ⟦Q⟧ are determined by their two ends: by (H) this goes down to arrows of a string of points, of which there is at most one for given ends. So c is the total cell of Q as soon as s and t have their strict values, which holds by induction on the dimension of the cell. In particular c is ≡ to any composite of binary composites with the same ends.
+*Proof.* Call the value of a composite its cell in the free strict ω-category on P. Induct on the dimension of P. The hypothesis is that the identification of the cells of ⟦P_i⟧ with strict cells sends binary composites to strict composites, and that the Theorem holds for P_i.
+0. *Points.* The points of ⟦P⟧ are its vertices, by §4.5 step 2 there with (img). They are discrete: i ≡ j gives an arrow j → i, and Hom(j, i) = ∅ for i < j. The arrows i → i form ⊤, so there are no loops.
+1. *Cells of ⟦P⟧.* By (H) and induction the cells of ⟦P⟧ between vertices form sets, and these are the sets of cells of the free strict ω-category, since that has the same homs. Under this identification, composition of two arrows of ⟦P⟧ is concatenation of tuples, by associativity. Two n-cells composed along a point are arrows with the parameter ⟦Dⁿ⁻¹⟧, which stands to the right of I, in the gap (I, ⟦Dⁿ⁻¹⟧ ▸ ⟦P⟧). So their composite is concatenation by associativity in that gap, taken as a cell between maps and not only at points. Composition along a cell of dimension ≥ 1 takes place in a hom, that is, in a product of ⟦P_i⟧, so it is strict by induction.
+2. *Composites over Q.* Let c : s → t be an operation-case coherence over Q, of dimension n. The top cells of ⟦Q⟧ are determined by their two ends: by (H) this goes down to arrows of a string of points, of which there is at most one for given ends. Factors of Q of lower dimension contribute cells above their dimension. These are identities, and unique by induction. So c is the total cell of Q as soon as s and t have their strict values, which holds by induction on the dimension of the cell. In particular c is ≡ to any composite of binary composites with the same ends.
 3. *Any composite.* By 2 every composite is an iterated binary one, and by 1 those have their strict values. So two composites with the same value are the same element of a set, and are ≡. ∎
 
-A coherence t ≡ u over P in X is the image of the one in ⟦P⟧ under the map ⟦P⟧ → X that names the diagram. So under (H) **associativity of arrows gives the whole equation half of (coh) for diagrams in one hom,** interchange inside a hom included.
+A coherence t ≡ u over P in X is the image of the one in ⟦P⟧ under the map ⟦P⟧ → X that names the diagram. So under (H) **associativity of arrows, with parameters, gives the whole equation half of (coh) for diagrams in one hom,** interchange inside a hom included.
+
+**Audit of (H), first part.** *2026-12-29, unread.* I went through `fibrations-from-cells.md` §§2, 3 and 5, `universality-from-last-structures.md` §§1 and 5, `descent-is-effectivity.md` §§1, 2, 4 and 5, `descent-one-rule.md` §2, and `descent-comparison-form.md` §3. Each use of an equation is of one of these kinds:
+
+| Use | Where | Status in K₀ |
+|---|---|---|
+| unit laws | throughout | assumed |
+| a map preserves composites | throughout | a rule |
+| interchange of two whiskerings along a point | naturality of composition | holds: composition is a map out of Hom(a, b) × Hom(b, c), and its square at a pair of cells is invertible by (prod) |
+| associativity of arrows, with parameters | Lemma 2 and Proposition 1 of `fibrations-from-cells.md`, (tr-comp) | the hypothesis |
+| **composites in a limit are pasted** | "fact (i)" of `fibrations-from-cells.md` §1, used in Proposition 1 and Lemma 1, so in every use of W ↓ C as a free fibration | **not associativity** |
+
+The last row is
+```
+(P⁺)    [y; m] ; [y′; m′]  ≡  [y ; y′;  (r ; (y ; y′) ≡ (r ; y) ; y′) · (m ▹ y′) · m′]
+```
+in u↓E, and the same for squares in [I, E]. (P) of §4a is the case y′ = 1. So **(H) is not known to follow from associativity alone.** The hypothesis under which the plan works is (P⁺) and not associativity. This is no loss for the plan, since (P) is what has to be proved anyway, and it gives associativity.
+
+*From (P) to (P⁺).* Write ŷ := [y; 1], so [y; m] ≡ ŷ ; [1; m] by (P).
+1. By associativity, which (P) gives, the left side is ŷ ; ([1; m] ; ŷ′) ; [1; m′].
+2. [1; m] ; ŷ′ ≡ ŷ′ ; [1; m ▹ y′]. This is the square of the map Hom(u, x) × I → u↓E, (r, s) ↦ (y′(s), r ; y′(0 → s)), at m and the arrow of I. It is invertible by (prod).
+3. So by (P) all that is left is ŷ ; ŷ′ ≡ [y ; y′; assoc]. Since r ; – : x↓E → u↓E is a map, it is enough to take r = 1. There ŷ ; ŷ′ is [y ; y′; ω] for a 2-cell ω from y ; y′ to itself, natural in y and y′, and ω ≡ 1 if y or y′ is an identity. **Open:** ω ≡ 1 in general. For the string of two arrows it says that a certain 2-cell of ⟦[2]⟧ from the long arrow to itself is trivial.
+
+*Not audited yet:* Lemmas 1 to 3 of `descent-comparison-form.md`, Proposition 9 of `descent-is-effectivity.md` §7, `full-by-image.md` §4, and Theorem 2 of `descent-and-what-it-gives.md`.
 
 *What is not covered:* contexts with two or more factors that have cells, whose free object is a tensor ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧. That needs the homs of such a tensor. By (tensor) it is free on a finite list of cells, but that list is not a pasting diagram.
 
 ## 5. What this says about the sheet
 
-Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows, and with (H) every equation for a diagram in one hom (§4b). Contexts with several factors that all have cells remain after that.
+Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With (P⁺) and the rest of the audit of (H) it loses every equation for a diagram in one hom (§4b). Contexts with several factors that all have cells remain after that.
 
 ## 6. Items
 
 | Item | Owner |
 |---|---|
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
-| (H) of §4b from K₀ with associativity; contexts with several factors | the same thread |
-| A reading of §4b | requested from "Check kernel derivations and decidability" |
+| ω ≡ 1 in §4b, that is (P⁺) from (P); the rest of the audit of (H); contexts with several factors | the same thread |
+| A reading of §4b | Theorem D done, holds; the audit of (H) is unread |
 | A last look at the prompt | done, G-1 to G-6 applied; ready to send |

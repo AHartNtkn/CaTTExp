@@ -122,7 +122,17 @@ Facts/RenamingContractions.v
 Facts/RenamingInductionRows.v
 Facts/NaturalityAmbient.v
 Facts/PlacesAmbientSyntax.v
+Facts/PlacesAmbientFamilies.v
+Facts/PlacesAmbientTransportInputs.v
 Facts/PlacesAmbientNaturality.v
+Facts/FibrationShapeSubstitution.v
+Facts/FibrationComparisonSubstitution.v
+Facts/FamilyPremiseSubstitution.v
+Facts/RenamingNaturalPremises.v
+Facts/SignatureContextSubstitution.v
+Facts/SignaturePremiseRenaming.v
+Facts/SignatureFamilyPremises.v
+Facts/GeneratorRenaming.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
 Facts/TreeChecks.v

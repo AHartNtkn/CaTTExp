@@ -79,6 +79,8 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 
 ## Naturality checks and Theorem 12
 
+`Tests/PlacesAmbientTypedProjection.v` proves that the present checker is incomplete for standalone naturality. A signature Ψ has a carrier over Core(Z) and an operation from an ambient A to the carrier, with displayed projection h from A to Core(Z). The motive compares the total object of Ψ with itself. `ambient_projection_raw_naturality` derives the judgment using a family witness in the slice relation. `ambient_projection_naturality_refused` proves that the checker reports `side_fails` for every positive fuel. The fixture proves the typing of h and formation of the motive conditional on the respective context formation judgments. See the [slice witness issue](#slice-witnesses-and-placement) for the status of the hidden family data.
+
 At `ee50f8cbd`, `run [] 4 [] (j_natural [] P C)` returned `fine` for `P = Sg First []` and `C = cell Eq 0 star (var 0) (var 0)`. The kernel rejects this standalone judgment. A witnessing family would have to supply the unbound variable as its total object. `Tests/Naturality.v` now proves that rejection and checks the corrected verdict.
 
 Both runners now use `Checker/Check.v` · `natural_premises`. For a comparison between families they look for witnesses, then check the corresponding `families_ok` judgments in the supplied context. The ordinary map case retains its separate rule without family premises. The rules for (con) and (con-β) also check the displayed type.
@@ -196,7 +198,21 @@ An independent issue concerns structural side judgments. `Tests/NaturalityScope.
 
 A separate problem affects the comparison with Def 14. `Kernel/Places.v` · `lies_value` can introduce a family witness whose fibration data appear only in the proof of the side condition. `Kernel/Rules.v` · `entry_premises` checks families in the displayed entries. The test `raw_lies_over_allows_an_unbound_projection` gives a raw witness whose projection has no typing derivation in the empty context. Whether this gap admits a full ill-typed signature remains open.
 
-`Facts/PlacesAmbientSyntax.v` proves substitution laws for protected lookups, recorded sources, core projections and displayed families. `Facts/PlacesAmbientNaturality.v` · `natural_ambient_substitution` handles all four naturality constructors given transport of `cov` and `star_term` under the visible entries. These two hypotheses and preservation of the family typing premises are separate obligations.
+`Facts/PlacesAmbientSyntax.v` proves substitution laws for protected lookups, recorded sources, core projections and displayed families. `Facts/PlacesAmbientNaturality.v` · `natural_ambient_substitution` handles all four naturality constructors given transport of `cov` and `star_term` under the visible entries. The two transport hypotheses remain open.
+
+`Facts/PlacesAmbientFamilies.v` preserves lookup of El under the local binders and reduces transport of families, fixed objects and fixed maps to transport of terms of ⋆ in the hidden entries. `Facts/PlacesAmbientTransportInputs.v` · `recorded_cell_transport_inputs_substitution` preserves the source records of a transported cell given its declaration and the corresponding El lookup.
+
+## Family typing and renaming
+
+`Facts/FibrationShapeSubstitution.v` and `Facts/FibrationComparisonSubstitution.v` establish the substitution equations for the comma signatures and comparison cells used by Fib. `Facts/FamilyPremiseSubstitution.v` · `families_ok_substitution` proves the equations for all eight typing premises of each family with the prescribed number of parts.
+
+`Facts/RenamingNaturalPremises.v` · `natural_fibration_widths` obtains these lengths from the naturality witnesses. The proof of `rename_natural_at` then uses the induction hypotheses on the family premises. This reduces the protected naturality step to `covariant_ambient_transport` and `star_term_ambient_transport`.
+
+## Generator renaming
+
+`Facts/SignatureContextSubstitution.v` assembles a signature context from substitution equations for each part of each entry. It proves the equations for carriers, fields and projections with a preceding declaration. `Facts/SignatureFamilyPremises.v` derives the family widths from entry placement, derives the El base index bound from placement of both the entry and its preceding entries, and reduces transport of an active inverse pair to substitution through `value_map`.
+
+`Facts/SignaturePremiseRenaming.v` · `rename_signature_ok` transports the context and entry premises under their respective prefixes. `Facts/GeneratorRenaming.v` · `generator_result_substitution` computes the action at an in-range generator if substitution commutes with its signature context. The proof of `rename_generator_at` still requires the context equations for every suffix, transport of the entry premises and preservation of first or last placement.
 
 ## Substitution in rules with local premises
 

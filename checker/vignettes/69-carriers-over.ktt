@@ -27,3 +27,7 @@ let uz (B A : *) (b0 : top -> B) (f : B -> B) (q : A -> B) (a : top -> A) (oa : 
 -- a cell of type ≡ between multimaps with carrier inputs: S⃗(h) ; τ_c whiskers it
 let M := First{ (X : *) (m : (X, X |> X)) (c : m == m) }
 let mmor (A B : *) (m : (A, A |> A)) (c : m == m) (n : (B, B |> B)) (d : n == n) (h0 h1 h2 : Mor{ M | A, m, c | B, n, d }) := h2
+-- higher cells: q : r → r and r ≡ r, each followed by its value
+coh wR2 (S X : *) (z z' : S -> X) (r r' : z -> z') (q : r -> r') (B : *) (p : X -> B) : whiskR(r, p) -> whiskR(r', p)
+coh id1 (S X : *) (z z' : S -> X) (r : z -> z') : r -> r
+coh wE2 (S X : *) (z z' : S -> X) (r r' : z -> z') (q : r == r') (B : *) (p : X -> B) : whiskR(r, p) == whiskR(r', p)

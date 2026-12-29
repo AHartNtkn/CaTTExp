@@ -62,6 +62,29 @@ struct Scope {
     gap: Option<usize>,
 }
 
+/// the target of the maps that a type is about
+fn end_of(ck: &Checker, mut t: TyId) -> Option<TmId> {
+    while ck.op_parts(t).is_none() {
+        t = match ck.st.tyd(t) {
+            Ty::Arr(b, _, _) | Ty::Gap(_, b, _, _) | Ty::Eqv(b, _, _) => *b,
+            _ => return None,
+        };
+    }
+    Some(ck.op_parts(t)?.1)
+}
+
+/// u ≡ v between maps into a carrier with a family of the side `before`
+fn first_gap(ck: &Checker, es: &[Entry], stars: &[Star], j: usize) -> bool {
+    let valued = matches!(star_at(stars, j + 1), Some(Star { at, k: StarK::OverC(..) | StarK::OverC1(..) }) if *at as usize == j + 1);
+    let maps = matches!(ck.st.tyd(es[j].ty), Ty::Eqv(b, _, _) if ck.op_parts(*b).is_some());
+    valued
+        && maps
+        && match end_of(ck, es[j].ty).map(|x| ck.st.tmd(x).clone()) {
+            Some(Tm::BVar(0, x)) => matches!(star_at(stars, x as usize + 1), Some(Star { k: StarK::El(v), .. }) if v.before),
+            _ => false,
+        }
+}
+
 #[derive(Default)]
 pub struct RExport {
     pub out: String,
@@ -394,15 +417,14 @@ impl RExport {
             } else {
                 // with the part of Δ recorded with each source ("-": over Γ)
                 let r: Vec<String> = rec.get(j).cloned().unwrap_or_default().iter().map(part).collect();
-                write!(s, " F/{}/{}", self.ty(ck, &sc, a)?, r.join(",")).unwrap();
-                let mut t = a;
-                while ck.op_parts(t).is_none() {
-                    t = match ck.st.tyd(t) {
-                        Ty::Arr(b, _, _) | Ty::Gap(_, b, _, _) | Ty::Eqv(b, _, _) => *b,
-                        _ => return Err("a signature entry between objects".into()),
-                    };
+                // the checker's u ≡ v between maps has no gap. Over ⋆ the entry
+                // stands in the gap of the side of the family
+                let mut at = sc.clone();
+                if first_gap(ck, &es, &stars, j) {
+                    at = Scope { gap: Some(0), id: self.scope().id, ..at };
                 }
-                over = based.contains(&ck.op_parts(t).unwrap().1);
+                write!(s, " F/{}/{}", self.ty(ck, &at, a)?, r.join(",")).unwrap();
+                over = based.contains(&end_of(ck, a).ok_or("a signature entry between objects")?);
             }
             gens.push(ck.st.var(v));
             self.push(&mut sc, v, 1);
@@ -515,6 +537,11 @@ impl RExport {
         match k {
             SgK::ArrL | SgK::ArrK0 | SgK::ArrK1 | SgK::ArrKi | SgK::ArrU(_) | SgK::ArrUB(_) => return self.arrow(ck, sc, k, a),
             _ => {}
+        }
+        if let Brep::Sig(_, es, _, stars) = ck.st.breps.get(b).clone() {
+            if !matches!(k, SgK::Car(_)) && (0..es.len()).any(|j| first_gap(ck, &es, &stars, j)) {
+                return Err("a cell u ≡ v between maps in the first gap, which the checker writes without a gap".into());
+            }
         }
         let n = ck.sig_entries(b)?.1.len();
         let s = self.sig(ck, sc, b)?;

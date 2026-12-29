@@ -1,0 +1,46 @@
+-- Vignette 87 (S156). Cells into a carrier over ⋆. An entry r : u → v
+-- between maps into X is followed by its value (o : r over (w, c)): w is a
+-- map between the total objects of the values of u and v, and c says that it
+-- lies over r. carry(r; F) and carryc(r; F) are the transport along r in the
+-- family F, which is the value of υ_r there. With the side `before` the cell r
+-- stands in the first gap.
+import "prelude.ktt"
+-- cocart after
+let A1 (S : *) (E : Fib(S)) := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (carry(r; F), carryc(r; F))) }
+check "two, cocart after" (S : *) (E : Fib(S)) : S -> A1(S, E) := ups(A1(S, E); z)
+let A2 (S T : *) (E : Fib(S)) (D : Fib(T)) (f : S -> T) := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (y : T -> X) (v : y over D) (r : z -> comp(f, y)) (o : r over (carry(r; F), carryc(r; F))) }
+check "A2, cocart after" (S T : *) (E : Fib(S)) (D : Fib(T)) (f : S -> T) : S -> A2(S, T, E, D, f) := ups(A2(S, T, E, D, f); z)
+check "la, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1(S, E); Y, G, y, m, r, o; r)
+check "lo, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1(S, E); Y, G, y, m, r, o; o.m)
+check "lc, cocart after" (S : *) (E : Fib(S)) (Y : *) (G : Fib(Y)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1(S, E); Y, G, y, m, r, o; o.c)
+
+-- cart after
+let A1c (S : *) (E : Fib(S; cart)) := First{ (X : *) (F : Fib(X; cart)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (carry(r; F), carryc(r; F))) }
+check "two, cart after" (S : *) (E : Fib(S; cart)) : S -> A1c(S, E) := ups(A1c(S, E); z)
+let A2c (S T : *) (E : Fib(S; cart)) (D : Fib(T; cart)) (f : S -> T) := First{ (X : *) (F : Fib(X; cart)) (z : S -> X) (w : z over E) (y : T -> X) (v : y over D) (r : z -> comp(f, y)) (o : r over (carry(r; F), carryc(r; F))) }
+check "A2, cart after" (S T : *) (E : Fib(S; cart)) (D : Fib(T; cart)) (f : S -> T) : S -> A2c(S, T, E, D, f) := ups(A2c(S, T, E, D, f); z)
+check "la, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1c(S, E); Y, G, y, m, r, o; r)
+check "lo, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1c(S, E); Y, G, y, m, r, o; o.m)
+check "lc, cart after" (S : *) (E : Fib(S; cart)) (Y : *) (G : Fib(Y; cart)) (y : S -> Y) (m : y over E) (r : y -> y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1c(S, E); Y, G, y, m, r, o; o.c)
+
+-- cocart before
+let A1b (S : *) (E : Fib(S; before)) := First{ (X : *) (F : Fib(X; before)) (z : S -> X) (w : z over E) (r : z ->[0] z) (o : r over (carry(r; F), carryc(r; F))) }
+check "two, cocart before" (S : *) (E : Fib(S; before)) : S -> A1b(S, E) := ups(A1b(S, E); z)
+let A2b (S T : *) (E : Fib(S; before)) (D : Fib(T; before)) (f : S -> T) := First{ (X : *) (F : Fib(X; before)) (z : S -> X) (w : z over E) (y : T -> X) (v : y over D) (r : z ->[0] comp(f, y)) (o : r over (carry(r; F), carryc(r; F))) }
+check "A2, cocart before" (S T : *) (E : Fib(S; before)) (D : Fib(T; before)) (f : S -> T) : S -> A2b(S, T, E, D, f) := ups(A2b(S, T, E, D, f); z)
+check "la, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1b(S, E); Y, G, y, m, r, o; r)
+check "lo, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1b(S, E); Y, G, y, m, r, o; o.m)
+check "lc, cocart before" (S : *) (E : Fib(S; before)) (Y : *) (G : Fib(Y; before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1b(S, E); Y, G, y, m, r, o; o.c)
+
+-- cart before
+let A1cb (S : *) (E : Fib(S; cart, before)) := First{ (X : *) (F : Fib(X; cart, before)) (z : S -> X) (w : z over E) (r : z ->[0] z) (o : r over (carry(r; F), carryc(r; F))) }
+check "two, cart before" (S : *) (E : Fib(S; cart, before)) : S -> A1cb(S, E) := ups(A1cb(S, E); z)
+let A2cb (S T : *) (E : Fib(S; cart, before)) (D : Fib(T; cart, before)) (f : S -> T) := First{ (X : *) (F : Fib(X; cart, before)) (z : S -> X) (w : z over E) (y : T -> X) (v : y over D) (r : z ->[0] comp(f, y)) (o : r over (carry(r; F), carryc(r; F))) }
+check "A2, cart before" (S T : *) (E : Fib(S; cart, before)) (D : Fib(T; cart, before)) (f : S -> T) : S -> A2cb(S, T, E, D, f) := ups(A2cb(S, T, E, D, f); z)
+check "la, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1cb(S, E); Y, G, y, m, r, o; r)
+check "lo, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1cb(S, E); Y, G, y, m, r, o; o.m)
+check "lc, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; cart, before)) (y : S -> Y) (m : y over E) (r : y ->[0] y) (o : r over (carry(r; G), carryc(r; G)) in G) : _ := liftS(A1cb(S, E); Y, G, y, m, r, o; o.c)
+
+-- cells ≡ between arrows, and between those
+check "eq arrows" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (carry(r; F), carryc(r; F))) (q : r == r) (c : q over (carry(q; F), carryc(q; F))) }
+check "eq eqs" (S : *) (E : Fib(S)) : _ := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) (r : z -> z) (o : r over (carry(r; F), carryc(r; F))) (q : r == r) (c : q over (carry(q; F), carryc(q; F))) (q' : r == r) (c' : q' over (carry(q'; F), carryc(q'; F))) (t : q == q') (d : t over (carry(t; F), carryc(t; F))) }

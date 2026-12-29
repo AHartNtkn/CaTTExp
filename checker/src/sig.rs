@@ -21,8 +21,9 @@
 //! with carriers in its open places (`covariant`), and S(h) there is 1⟨h⟩
 //! (`place_nat`). A last entry may start from X.N (`extended_carrier`).
 //! Carriers over an object B are X : ⋆ followed by p : X → B, with the
-//! cells o_d after the entries that end in X. Not yet here: cells over X
-//! whose ends are composites, `lim` targets as notation.
+//! cells o_d after the entries that end in X. Carriers over ⋆ are in
+//! `starsig.rs`. Not yet here: cells over X whose ends are composites, `lim`
+//! targets as notation, Core and U(Ψ).
 
 use crate::check::Checker;
 use crate::starsig::{comps, star_at, whole, Comp, Places};

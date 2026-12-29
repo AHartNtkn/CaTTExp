@@ -558,9 +558,20 @@ Proof.
   destruct placement_ambient_transport as (_ & _ & _ & all & _).
   intros [entries_ok tail_full]. unfold any_signature.
   rewrite substitute_entries_direction. split.
-  - pose proof (all _ _ _ _ _ entries_ok f) as result.
-    change (all_entries AnySignature [] [] None (substitute_entries (up_sub 0 f) (entries P))) in result.
-    now rewrite substitute_entries_zero_lift in result.
+  - destruct entries_ok as [entries_ok | [Z [entries_ok over_Z]]].
+    + left. pose proof (all _ _ _ _ _ entries_ok f) as result.
+      change (all_entries AnySignature [] [] None (substitute_entries (up_sub 0 f) (entries P))) in result.
+      now rewrite substitute_entries_zero_lift in result.
+    + right. exists (sub f Z). split; [|now apply over_core_substituted_entries].
+      pose proof (all _ _ _ _ _ entries_ok f) as result.
+      change (all_entries AnySignature [] [] (Some (sub (up_sub 0 f) Z))
+        (substitute_entries (up_sub 0 f) (entries P))) in result.
+      assert (unlift : forall i, up_sub 0 f i = f i).
+      { intro i. change (up_sub 0 f (0 + i) = f i). now rewrite up_sub_shift, wk_zero. }
+      pose proof (RenamingSyntax.sub_ty_ext (maps [] Z) _ _ unlift) as same.
+      injection same as base_image.
+      change (sub (up_sub 0 f) Z = sub f Z) in base_image.
+      now rewrite base_image, substitute_entries_zero_lift in result.
   - destruct (entries P) as [|e es]; [exact I|].
     rewrite substitute_entries_cons. now apply full_entries_substitution.
 Qed.

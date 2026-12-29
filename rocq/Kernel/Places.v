@@ -200,8 +200,18 @@ Proof.
   - exists None. now inversion ordinary.
   - exists (Some Z). now inversion placed_slice.
 Qed.
-Definition any_signature (P : sg) : Prop := all_entries AnySignature [] [] None (entries P) /\
+Definition any_signature (P : sg) : Prop :=
+  (all_entries AnySignature [] [] None (entries P) \/
+   exists Z, all_entries AnySignature [] [] (Some Z) (entries P) /\ over_core Z (entries P)) /\
   match entries P with [] => True | _ :: es => Forall full_entry es end.
+
+Lemma any_signature_entries P :
+  any_signature P -> exists bz, all_entries AnySignature [] [] bz (entries P).
+Proof.
+  intros [[ordinary | [Z [slice _]]] _].
+  - now exists None.
+  - now exists (Some Z).
+Qed.
 
 (* ** The families in a signature. A family is given by all the data of Fib(N), of which the total object and the map stand in
    the types of the entries. The rules ask that all of it is well typed, so that no other map passes for a fibration *)

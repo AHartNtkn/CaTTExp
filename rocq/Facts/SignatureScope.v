@@ -548,7 +548,8 @@ Lemma any_signature_scoped Γ P :
   any_signature P -> Forall full_premise_scope (sg_ok Γ P) ->
   scoped_sg (length Γ) P.
 Proof.
-  destruct P as [d es]. intros [ok tail] premises.
+  destruct P as [d es]. intros placed premises.
+  destruct (any_signature_entries _ placed) as [bz ok].
   unfold sg_ok in premises. cbn [entries] in premises.
   rewrite Forall_cons_iff in premises.
   destruct premises as [[context _] parts].

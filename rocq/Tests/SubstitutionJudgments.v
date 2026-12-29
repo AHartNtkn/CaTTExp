@@ -130,7 +130,7 @@ Proof.
   eapply derive; [apply r_tm; reflexivity|].
   constructor.
   - eapply derive; [apply r_side|constructor].
-    change (any_signature morphism_signature). split; [|constructor].
+    change (any_signature morphism_signature). split; [left|constructor].
     constructor; [constructor|apply ok_carrier; exact I].
   - constructor; [apply StandaloneJudgments.object_context, source_formed|].
     constructor; [exact (variable_derivable [] source_context 1 star source_formed eq_refl)|].

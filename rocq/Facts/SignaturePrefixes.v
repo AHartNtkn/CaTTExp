@@ -69,19 +69,49 @@ Proof.
       apply source_ok; discriminate end.
 Qed.
 
+(* A proper cut can lose the projection only at the initial carrier. *)
+Local Lemma over_core_tail Z e es :
+  over_core Z (e :: es) -> over_core Z es \/ es = [carrier].
+Proof.
+  unfold over_core. cbn [rev].
+  destruct (rev es) as [|a [|b rest]] eqn:ends; cbn [app].
+  - destruct e; cbn; tauto.
+  - intro valid. destruct a; try contradiction.
+    right.
+    apply (f_equal (@rev entry)) in ends. now rewrite rev_involutive in ends.
+  - intro valid. left. destruct a; exact valid.
+Qed.
+
+Local Lemma over_core_first_part Z e es :
+  over_core Z (e :: es) -> over_core Z (first_part e :: es).
+Proof.
+  unfold over_core. cbn [rev].
+  destruct (rev es) as [|a [|b rest]]; cbn [app].
+  - destruct e; cbn [first_part]; tauto.
+  - intro valid. destruct a; try exact valid.
+    all: destruct e; exact valid.
+  - intro valid. destruct a; exact valid.
+Qed.
+
 Lemma cut_signature d es e j :
   mor_size e <= 2 -> j < mor_size e ->
   any_signature (Sg d (e :: es)) -> any_signature (Sg d (cut e j es)).
 Proof.
   intros bound index [entries_ok full].
-  change (all_entries AnySignature [] [] None (e :: es)) in entries_ok.
   change (Forall full_entry es) in full.
-  inversion entries_ok as [|? ? ? ? ? ? tail_ok head_ok]; subst.
   assert (j <= 1) by lia.
   destruct j as [|[|j]]; try lia.
-  - split; [exact tail_ok|].
-    destruct es; [exact I|now inversion full].
-  - split; [constructor; [exact tail_ok|now apply first_part_entry_ok]|exact full].
+  - split; [|destruct es; [exact I|now inversion full]].
+    destruct entries_ok as [ordinary | [Z [slice core_base]]].
+    + left. now inversion ordinary.
+    + destruct (over_core_tail Z e es core_base) as [base_tail | ->].
+      * right. exists Z. split; [now inversion slice|exact base_tail].
+      * left. apply more_entries; [constructor|now apply ok_carrier].
+  - split; [|exact full].
+    destruct entries_ok as [ordinary | [Z [slice core_base]]].
+    + left. inversion ordinary; subst. constructor; [assumption|now apply first_part_entry_ok].
+    + right. exists Z. split; [|now apply over_core_first_part].
+      inversion slice; subst. constructor; [assumption|now apply first_part_entry_ok].
 Qed.
 
 Lemma sliced_full_entries hid Z vis es :

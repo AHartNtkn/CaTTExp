@@ -13,7 +13,9 @@ let names = ["identities, composites, whiskerings and cells at the free arrow"; 
   "signatures over objects"; "entries over the sort"; "cones of families"; "a small universe"; "morphisms over the sort"; "notions that no rule mentions"; "side conditions that hold"; "side conditions that fail";
   "valid substitutions and relative arguments"; "invalid substitutions"; "coherence after contraction"; "inverse rules with the wrong gap"; "first parts of morphism signatures"; "invalid first parts of morphism signatures";
   "result types of (img) and (fill)"; "the image object and applications of operation symbols"]
-let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe"]
+let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe";
+  "Core slice over ⋆⁺ at ◁"; "Core slice over ⋆⁻ at ▷";
+  "Core slice with the total-object source at ⋆⁺ ◁"; "Core slice with the total-object source at ⋆⁻ ▷"]
 let stopped = "stopped at the time limit"                 (* wrong in every group, also where a test must be refused *)
 let verdict limit t =
   tidy ();

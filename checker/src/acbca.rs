@@ -9182,6 +9182,7 @@ impl Checker {
             crate::check::PP_FULL.store(false, std::sync::atomic::Ordering::Relaxed);
             if let Err(e) = &rg { if std::env::var("KOTI_FULL").is_ok() { let _ = std::fs::write("/tmp/otifull.txt", e); } }
             match rg { Ok(g) => { self.infer(g)?; eprintln!("OT core: I GEN ok"); self.slots.insert("OTI", g);
+                OT_EXI.with(|c| *c.borrow_mut() = ex.clone());
                 // X3 solved: X3 ≡ (X1 ; X2)⁻¹ ; (Y5.0′ ; Y5.1′)⁻¹, by the same GEN; then rewritten in E_t
                 let a = self.mf_chain(vec![x1, x2])?; let a = self.mf_esym(a)?;
                 let b = self.mf_chain(vec![y50, y51])?; let b = self.mf_esym(b)?;
@@ -9399,6 +9400,23 @@ impl Checker {
         let rw = self.mf_etr(rw, rw2)?;
         eprintln!("OT leg: Z7.1 rewritten in E_t");
         self.slots.insert("OTRW", rw);
+        if std::env::var("KOTF2").is_ok() {
+            match self.abc_ot_final(rw, &ex) { Ok(os) => { let (_, a, b) = self.eq_ends(os)?; eprintln!("OT final: OS_t′ ok: {}", b == self.slots["XIP"]); let _ = a; self.slots.insert("OSTX", os); } Err(e) => eprintln!("OT final failed: {}", e.chars().take(1500).collect::<String>()) }
+        }
+        if std::env::var("KOTF").is_ok() {
+            // E_t (rewritten) ≡ Ξ_P: one GEN over both equations' atoms
+            let xip = *self.slots.get("XIP").ok_or("XIP")?;
+            let (_, _, e2) = self.eq_ends(rw)?;
+            let mut fx: Vec<(String, TmId)> = vec![];
+            let mode = std::env::var("KOTF").unwrap();
+            let exi = OT_EXI.with(|c| c.borrow().clone());
+            if mode.contains('l') { for e in ex.iter() { if !fx.iter().any(|x| x.1 == e.1 || x.0 == e.0) { fx.push(e.clone()); } } }
+            if mode.contains('i') { for e in exi.iter() { if !fx.iter().any(|x| x.1 == e.1) { let n = if fx.iter().any(|x| x.0 == e.0) { format!("{}_i", e.0) } else { e.0.clone() }; fx.push((n, e.1)); } } }
+            if let Ok(v) = std::env::var("KOTF_ORD") { let key: Vec<&str> = v.split(',').collect(); fx.sort_by_key(|x| key.iter().position(|k| x.0 == *k).unwrap_or(99)); }
+            eprintln!("OT final: atoms {:?}", fx.iter().map(|x| x.0.clone()).collect::<Vec<_>>());
+            let fxr: Vec<(&str, TmId)> = fx.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+            match self.rt_gen_auto(e2, xip, &fxr) { Ok(g) => { self.infer(g)?; eprintln!("OT final: E_t ≡ Ξ_P GEN ok"); let os = self.mf_etr(rw, g)?; self.infer(os)?; self.slots.insert("OSTX", os); } Err(e) => eprintln!("OT final: GEN failed: {}", e.chars().take(600).collect::<String>()) }
+        }
         Ok(())
     }
 
@@ -10406,6 +10424,8 @@ impl Checker {
     }
 }
 
+thread_local! { static OT_EXI: std::cell::RefCell<Vec<(String, TmId)>> = std::cell::RefCell::new(vec![]); }
+
 impl Checker {
     /// KN′ ≡ IKA ; KNB at end 1 (end 0's split: R₀, GEN-c, E20, NAT, ε, H1, H2, H1b, D, then F, G1–G3);
     /// also run for the f side (KF′ ≡ IKA_f ; KFB)
@@ -10737,5 +10757,310 @@ impl Checker {
                                                 self.slots.insert(slot, fin);
                                                 self.slots.insert("NS_GC", gc); self.slots.insert("NS_R0", r0); self.slots.insert("NS_EE", ee);
                                                 Ok(())
+    }
+}
+
+impl Checker {
+    /// an ≡ chain's etr tree, the given cells kept whole
+    fn abc_etree_stop(&mut self, t: TmId, stop: &[TmId], out: &mut Vec<TmId>) -> crate::acrt::VT {
+        use crate::acrt::VT;
+        if !stop.contains(&t) && self.pp(t).starts_with("etr") { if let Ok((a, b)) = self.etr_parts(t) { let x = self.abc_etree_stop(a, stop, out); let y = self.abc_etree_stop(b, stop, out); return VT::c2(x, y); } }
+        out.push(t);
+        VT::L(out.len() - 1)
+    }
+
+    /// right-nested tree over leaves i..j
+    pub(crate) fn abc_vt_right(i: usize, j: usize) -> crate::acrt::VT {
+        use crate::acrt::VT;
+        if i + 1 >= j { VT::L(i) } else { VT::c2(VT::L(i), Self::abc_vt_right(i + 1, j)) }
+    }
+
+    /// junction 2-cells of a chain's leaves: D₀ = source of the first, Dᵢ = target of the i-th
+    fn abc_junctions(&mut self, ls: &[TmId]) -> R<Vec<TmId>> {
+        let mut d = vec![];
+        let (_, a, _) = self.eq_ends(ls[0])?; d.push(a);
+        for l in ls { let (_, _, b) = self.eq_ends(*l)?; d.push(b); }
+        Ok(d)
+    }
+
+    /// t (an ≡ chain of 3-cells between parallel 2-cells) ≡ its leaves bracketed as `target`;
+    /// a generic coherence with the leaves and junctions as variables
+    pub(crate) fn abc_reassoc(&mut self, t: TmId, stop: &[TmId], target: &crate::acrt::VT) -> R<TmId> {
+        let mut ls = vec![]; let src = self.abc_etree_stop(t, stop, &mut ls);
+        let n = ls.len();
+        let d = self.abc_junctions(&ls)?;
+        let (mt, n0, n1) = self.cell_of(d[0])?;
+        let (_, p, q) = self.arr_parts(mt, "reassoc")?;
+        let key = format!("abc_reassoc_{}_{}", src.key(), target.key());
+        let (s2, t2) = (src.clone(), target.clone());
+        let hd = self.mf_head(&key, &mut |ck, gn| {
+            let st = ck.st.star;
+            let p = gn.v(ck, "P", st); let q = gn.v(ck, "Q", st);
+            let mt = ck.st.arr(st, p, q);
+            let n0 = gn.v(ck, "n0", mt); let n1 = gn.v(ck, "n1", mt);
+            let dt = ck.st.arr(mt, n0, n1);
+            let mut dv = vec![gn.v(ck, "D0", dt)];
+            let mut fv = vec![];
+            for i in 1..=n { let x = gn.v(ck, &format!("D{}", i), dt); let ty = ck.eqv_of(dv[i - 1], x)?; fv.push(gn.v(ck, &format!("f{}", i), ty)); dv.push(x); }
+            let l = ck.abc_etree_build(&s2, &fv)?;
+            let r = ck.abc_etree_build(&t2, &fv)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = vec![p, q, n0, n1, d[0]];
+        for i in 1..=n { args.push(d[i]); args.push(ls[i - 1]); }
+        let g = self.coh_at(hd, args)?;
+        let (_, l, _) = self.eq_ends(g)?;
+        if l != t { return Err("reassoc: generic lhs differs".into()); }
+        Ok(g)
+    }
+
+    /// evcr(w, t) ≡ evcr(w, l₁) ; … ; evcr(w, lₙ) (mf_chain), t's etr tree with the stop cells whole
+    pub(crate) fn abc_evcr_dist(&mut self, w: TmId, t: TmId, stop: &[TmId]) -> R<TmId> {
+        let mut ls = vec![]; let src = self.abc_etree_stop(t, stop, &mut ls);
+        let n = ls.len();
+        let d = self.abc_junctions(&ls)?;
+        let (wt, m0, m1) = self.cell_of(w)?;
+        let (_, p, q) = self.arr_parts(wt, "evcr dist")?;
+        let (_, _, m2) = self.cell_of(d[0])?;
+        let key = format!("abc_evcr_dist_{}", src.key());
+        let s2 = src.clone();
+        let hd = self.mf_head(&key, &mut |ck, gn| {
+            let st = ck.st.star;
+            let p = gn.v(ck, "P", st); let q = gn.v(ck, "Q", st);
+            let mt = ck.st.arr(st, p, q);
+            let m0 = gn.v(ck, "m0", mt); let m1 = gn.v(ck, "m1", mt);
+            let wt = ck.st.arr(mt, m0, m1); let w = gn.v(ck, "w", wt);
+            let m2 = gn.v(ck, "m2", mt);
+            let dt = ck.st.arr(mt, m1, m2);
+            let mut dv = vec![gn.v(ck, "D0", dt)];
+            let mut fv = vec![];
+            for i in 1..=n { let x = gn.v(ck, &format!("D{}", i), dt); let ty = ck.eqv_of(dv[i - 1], x)?; fv.push(gn.v(ck, &format!("f{}", i), ty)); dv.push(x); }
+            let k = ck.abc_etree_build(&s2, &fv)?;
+            let l = ck.evcr_at(w, k)?;
+            let mut rs = vec![]; for f in &fv { rs.push(ck.evcr_at(w, *f)?); }
+            let r = ck.mf_chain(rs)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = vec![p, q, m0, m1, w, m2, d[0]];
+        for i in 1..=n { args.push(d[i]); args.push(ls[i - 1]); }
+        let g = self.coh_at(hd, args)?;
+        let (_, l, _) = self.eq_ends(g)?;
+        if l != self.evcr_at(w, t)? { return Err("evcr dist: generic lhs differs".into()); }
+        Ok(g)
+    }
+
+    /// the strip atoms for a set of 3-cells: the objects, the 1-cell nodes and the 2-cell leaves
+    /// (an |e| leaf by its ≡ when `abs_in`, a variable leaf renamed with '%')
+    pub(crate) fn abc_strip_atoms(&mut self, fs: &[TmId], abs_in: bool) -> R<Vec<(String, TmId)>> {
+        let mut lv = vec![];
+        for f in fs { let (_, a, b) = self.eq_ends(*f)?; self.abc_leaves_stop(a, &[], &mut lv); self.abc_leaves_stop(b, &[], &mut lv); }
+        let (mt, _, _) = self.cell_of(lv[0])?;
+        let (_, pp_, qq_) = self.arr_parts(mt, "strip atoms")?;
+        let mut ex: Vec<(String, TmId)> = vec![("P".into(), pp_), ("Q".into(), qq_)];
+        let mut nodes: Vec<TmId> = vec![];
+        for (i, &l) in lv.iter().enumerate() {
+            let (_, x, y) = self.cell_of(l)?;
+            for e in [x, y] { if !nodes.contains(&e) { nodes.push(e); ex.push((format!("!n{}", nodes.len() - 1), e)); } }
+            let mut x = l;
+            if abs_in && self.abc_hname(x).map(|h| h == "abs").unwrap_or(false) { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { x = *xa.last().unwrap(); while self.abc_hname(x).map(|h| h == "esym").unwrap_or(false) { let Tm::Coh(_, ea) = self.st.tmd(x).clone() else { break }; x = *ea.last().unwrap(); } } }
+            let pf = if matches!(self.st.tmd(x), Tm::Var(_)) { "%" } else { "!" };
+            if !ex.iter().any(|e| e.1 == x) { ex.push((format!("{}L{}", pf, i), x)); }
+        }
+        Ok(ex)
+    }
+
+    /// a rebracketing-like factor (same leaves on both ends) against rt_rebr over its leaves
+    pub(crate) fn abc_rebr_norm(&mut self, f: TmId) -> R<(TmId, TmId)> {
+        let (_, a, b) = self.eq_ends(f)?;
+        let mut la = vec![]; let ta = self.abc_vtree_stop(a, &[], &mut la);
+        let mut lb = vec![]; let tb = self.abc_vtree_stop(b, &[], &mut lb);
+        if la != lb { return Err("rebr norm: leaves differ".into()); }
+        let r = self.rt_rebr(&la, &ta, &tb)?;
+        if r == f { let rf = self.refl_any(f)?; return Ok((rf, r)); }
+        let ex = self.abc_strip_atoms(&[f], true)?;
+        let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let g = self.rt_gen_auto(f, r, &exr)?;
+        self.infer(g)?;
+        Ok((g, r))
+    }
+
+    /// evcr(w, a) ; (evcr(w, b) ; (evcr(w, (a ; b)⁻¹ ; c⁻¹) ; r)) ≡ evcr(w, c⁻¹) ; r, a generic coherence
+    /// (a, b, c and r's ends variables; b may be a loop)
+    pub(crate) fn abc_evcr_cancel(&mut self, w: TmId, a: TmId, b: TmId, c: TmId, r: TmId) -> R<TmId> {
+        let hd = self.mf_head("abc_evcr_cancel", &mut |ck, gn| {
+            let st = ck.st.star;
+            let p = gn.v(ck, "P", st); let q = gn.v(ck, "Q", st);
+            let mt = ck.st.arr(st, p, q);
+            let m0 = gn.v(ck, "m0", mt); let m1 = gn.v(ck, "m1", mt);
+            let wt = ck.st.arr(mt, m0, m1); let w = gn.v(ck, "w", wt);
+            let m2 = gn.v(ck, "m2", mt);
+            let dt = ck.st.arr(mt, m1, m2);
+            let d0 = gn.v(ck, "D0", dt); let d1 = gn.v(ck, "D1", dt);
+            let t = ck.eqv_of(d0, d1)?; let a = gn.v(ck, "a", t);
+            let d2 = gn.v(ck, "D2", dt);
+            let t = ck.eqv_of(d1, d2)?; let b = gn.v(ck, "b", t);
+            let d3 = gn.v(ck, "D3", dt);
+            let t = ck.eqv_of(d3, d0)?; let c = gn.v(ck, "c", t);
+            let et = ck.st.arr(mt, m0, m2); let e = gn.v(ck, "E", et);
+            let wd3 = ck.vc(w, d3)?;
+            let t = ck.eqv_of(wd3, e)?; let r = gn.v(ck, "r", t);
+            let ab = ck.mf_etr(a, b)?; let abi = ck.mf_esym(ab)?; let ci = ck.mf_esym(c)?;
+            let x3 = ck.mf_etr(abi, ci)?;
+            let f3 = ck.evcr_at(w, x3)?; let f3r = ck.mf_etr(f3, r)?;
+            let f2 = ck.evcr_at(w, b)?; let f2r = ck.mf_etr(f2, f3r)?;
+            let f1 = ck.evcr_at(w, a)?; let l = ck.mf_etr(f1, f2r)?;
+            let g = ck.evcr_at(w, ci)?; let rr = ck.mf_etr(g, r)?;
+            ck.eqv_of(l, rr)
+        })?;
+        let (wt, m0, m1) = self.cell_of(w)?;
+        let (_, p, q) = self.arr_parts(wt, "evcr cancel")?;
+        let (_, d0, d1) = self.eq_ends(a)?;
+        let (_, _, d2) = self.eq_ends(b)?;
+        let (_, d3, _) = self.eq_ends(c)?;
+        let (_, _, m2) = self.cell_of(d0)?;
+        let (_, _, e) = self.eq_ends(r)?;
+        self.coh_at(hd, vec![p, q, m0, m1, w, m2, d0, d1, a, d2, b, d3, c, e, r])
+    }
+
+    /// OS_t's last step: E_t (rewritten) ≡ Ξ_P. f5's evcr(w, Y5) split around P2,
+    /// the chain regrouped as (prefix ; evcr(w, P2)) ; suffix, Ξ_P as (x1 ; x2) ; (x3 ; x4 ; x5),
+    /// then prefix ≡ x1 and suffix ≡ x3 ; x4 ; x5 by GEN
+    pub(crate) fn abc_ot_final(&mut self, rw: TmId, exl: &[(String, TmId)]) -> R<TmId> {
+        use crate::acrt::VT;
+        let xip = *self.slots.get("XIP").ok_or("XIP")?;
+        let (_, _, e2) = self.eq_ends(rw)?;
+        let mut fe = vec![]; let _ = self.abc_etree_stop(e2, &[], &mut fe);
+        let mut xe = vec![]; let _ = self.abc_etree_stop(xip, &[], &mut xe);
+        if fe.len() != 12 || xe.len() != 5 { return Err(format!("OT final: {} / {} factors", fe.len(), xe.len())); }
+        let a5 = match self.st.tmd(fe[4]) { Tm::Coh(_, a) => a.clone(), _ => return Err("f5".into()) };
+        let (w, y5) = (a5[a5.len() - 5], a5[a5.len() - 1]);
+        let ax2 = match self.st.tmd(xe[1]) { Tm::Coh(_, a) => a.clone(), _ => return Err("x2".into()) };
+        let p2 = *ax2.last().unwrap();
+        eprintln!("OT final: x2 is evcr(w, P2): {}", self.evcr_at(w, p2)? == xe[1]);
+        let dist = self.abc_evcr_dist(w, y5, &[p2])?;
+        self.infer(dist)?;
+        eprintln!("OT final: f5 split around P2");
+        let st1 = self.rt_rewrite(e2, dist)?;
+        let e3 = self.eq_rhs_of(st1)?;
+        let xp2 = self.evcr_at(w, p2)?;
+        let mut le = vec![]; let _ = self.abc_etree_stop(e3, &[], &mut le);
+        let mut j = le.iter().position(|x| *x == xp2).ok_or("OT final: evcr(w, P2) not a factor")?;
+        let n = le.len();
+        let tgt = VT::c2(VT::c2(Self::abc_vt_right(0, j), VT::L(j)), Self::abc_vt_right(j + 1, n));
+        let re = self.abc_reassoc(e3, &[], &tgt)?;
+        self.infer(re)?;
+        let pre = self.abc_etree_build(&Self::abc_vt_right(0, j), &le[..j].to_vec())?;
+        { let (_, _, r1) = self.eq_ends(re)?; let mut m = std::collections::HashMap::new(); let c1 = self.rt_contains_pub(r1, pre, &mut m); eprintln!("OT final: regrouped has prefix {}", c1); }
+        let suf = { let v = le[j + 1..].to_vec(); let m = v.len(); self.abc_etree_build(&Self::abc_vt_right(0, m), &v)? };
+        eprintln!("OT final: E_t regrouped ({} factors, P2 at {})", n, j);
+        let xt = VT::c2(VT::c2(VT::L(0), VT::L(1)), Self::abc_vt_right(2, 5));
+        let rx = self.abc_reassoc(xip, &[], &xt)?;
+        self.infer(rx)?;
+        let xsuf = { let v = xe[2..].to_vec(); let m = v.len(); self.abc_etree_build(&Self::abc_vt_right(0, m), &v)? };
+        // prefix ≡ x1 (the β-arrow equation's atoms) and suffix ≡ x3 ; x4 ; x5 (the leg's)
+        let mut exl: Vec<(String, TmId)> = exl.to_vec();
+        if std::env::var("KOTF_SL").is_err() {
+            // strip style: objects, 1-cell nodes and 2-cell leaves opaque (an |e| leaf by its ≡), then the leg's content atoms
+            let keep: Vec<(String, TmId)> = exl.iter().filter(|e| e.0 == "!Y" || e.0 == "!SY" || e.0 == "!RTSY" || e.0.starts_with("!Q")).cloned().collect();
+            exl.clear();
+            let mut lv = vec![];
+            let mut sp = le[j + 1..].to_vec(); sp.extend_from_slice(&xe[2..]);
+            for f in sp.iter() { let (_, a, b) = self.eq_ends(*f)?; self.abc_leaves_stop(a, &[], &mut lv); self.abc_leaves_stop(b, &[], &mut lv); }
+            let (mt, _, _) = self.cell_of(lv[0])?;
+            let (_, pp_, qq_) = self.arr_parts(mt, "suffix")?;
+            exl.push(("P".into(), pp_)); exl.push(("Q".into(), qq_));
+            let mut nodes: Vec<TmId> = vec![];
+            for (i, &l) in lv.iter().enumerate() {
+                let (_, x, y) = self.cell_of(l)?;
+                for e in [x, y] { if !nodes.contains(&e) { nodes.push(e); exl.push((format!("!n{}", nodes.len() - 1), e)); } }
+                let mut x = l;
+                if self.abc_hname(x).map(|h| h == "abs").unwrap_or(false) { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { x = *xa.last().unwrap(); while self.abc_hname(x).map(|h| h == "esym").unwrap_or(false) { let Tm::Coh(_, ea) = self.st.tmd(x).clone() else { break }; x = *ea.last().unwrap(); } } }
+                let x0 = x; let x = self.st.strip_ev(x);
+                let pf = if matches!(self.st.tmd(x), Tm::Var(_)) && std::env::var("KOTF_NOPCT").is_err() { "%" } else { "!" };
+                if !exl.iter().any(|e| e.1 == x) { exl.push((format!("{}L{}", pf, i), x)); }
+                eprintln!("OT final: suffix leaf {} = {} (ev {})", i, if x0 != x { "wrapped" } else { "" }, self.abc_dtree(l, 1).chars().take(60).collect::<String>());
+            }
+            exl.extend(keep);
+        }
+        let exlr: Vec<(&str, TmId)> = exl.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let gs = self.rt_gen_auto(suf, xsuf, &exlr).map_err(|e| format!("[suffix GEN] {}", e.chars().take(600).collect::<String>()))?;
+        self.infer(gs)?;
+        eprintln!("OT final: suffix ≡ x3 ; x4 ; x5 ok");
+        let mut exi = OT_EXI.with(|c| c.borrow().clone());
+        if std::env::var("KOTF_NOM").is_err() {
+            // the lift's move cell l₁ → S (the leg's L0) named, after S
+            let f = |n: &str| exl.iter().find(|e| e.0 == n).map(|e| e.1);
+            if let (Some(l1), Some(m)) = (f("l1"), f("!L0")) {
+                if let Some(i) = exi.iter().position(|e| e.0 == "S") { exi.insert(i, ("l1".into(), l1)); exi.insert(i + 2, ("!M".into(), m)); }
+            }
+        }
+        let mut pre = pre;
+        let mut pre_st: Option<TmId> = None;
+        if std::env::var("KOTF_NORM").is_err() {
+            // the rebracketing factors of the prefix (f4's x2d1) as plain rebracketings
+            let mut cur = pre;
+            let mut steps = vec![];
+            for k in 0..j {
+                let h = self.abc_hname(le[k]).unwrap_or_default();
+                if !h.starts_with("rt_x2d") { continue; }
+                let (g, r) = self.abc_rebr_norm(le[k]).map_err(|e| format!("[rebr norm {}] {}", k, e.chars().take(500).collect::<String>()))?;
+                eprintln!("OT final: prefix factor {} ({}) is a plain rebracketing", k, h);
+                let st = self.rt_rewrite(cur, g)?; cur = self.eq_rhs_of(st)?; steps.push(st);
+                le[k] = r;
+            }
+            if !steps.is_empty() { pre_st = Some(self.mf_chain(steps)?); pre = cur; }
+        }
+        if std::env::var("KOTF_NOCANCEL").is_err() {
+            // X1, X2 and X3 = (X1 ; X2)⁻¹ ; c⁻¹ cancel to c⁻¹ (c = y50 ; y51) under the whisker
+            let a1 = match self.st.tmd(le[0]) { Tm::Coh(_, a) => a.clone(), _ => return Err("f1".into()) };
+            let a3 = match self.st.tmd(le[2]) { Tm::Coh(_, a) => a.clone(), _ => return Err("f3".into()) };
+            let w01 = a1[a1.len() - 5];
+            let (x1, x2) = (*a1.last().unwrap(), *match self.st.tmd(le[1]) { Tm::Coh(_, a) => a.clone(), _ => return Err("f2".into()) }.last().unwrap());
+            let x3 = *a3.last().unwrap();
+            let (_, ci) = self.etr_parts(x3)?;
+            let c = self.esym_arg_pub(ci)?;
+            let rest = self.abc_etree_build(&Self::abc_vt_right(3, j), &le[..j].to_vec())?;
+            let g = self.abc_evcr_cancel(w01, x1, x2, c, rest)?;
+            self.infer(g)?;
+            let (_, gl_, gr_) = self.eq_ends(g)?;
+            eprintln!("OT final: X1, X2, X3 cancel under the whisker (lhs is the prefix: {})", gl_ == pre);
+            let st = self.rt_rewrite(pre, g)?;
+            pre = gr_;
+            pre_st = Some(match pre_st { Some(p0) => self.mf_etr(p0, st)?, None => st });
+            let mut nl = vec![self.evcr_at(w01, ci)?]; nl.extend_from_slice(&le[3..]);
+            le = nl;
+            j -= 2;
+        }
+        if std::env::var("KOTF_PI").is_err() {
+            // strip style: the objects, the 1-cell nodes and the 2-cell leaves opaque, then the content 3-cells X1, X2, y50, y51
+            let mut fl = le[..j].to_vec(); fl.push(xe[0]);
+            exi = self.abc_strip_atoms(&fl, false)?;
+            let lastarg = |ck: &Checker, t: TmId| -> R<TmId> { match ck.st.tmd(t) { Tm::Coh(_, a) => Ok(*a.last().unwrap()), _ => Err("prefix: not a coherence".into()) } };
+            let off = if std::env::var("KOTF_NOCANCEL").is_err() { 2 } else { 0 };
+            let (x1, x2) = (lastarg(self, le[0])?, lastarg(self, le[1])?);
+            let y50 = { let t = lastarg(self, le[4 - off])?; lastarg(self, t)? };
+            let y51 = { let t = lastarg(self, le[5 - off])?; lastarg(self, t)? };
+            let _ = (x1, x2);
+            for (n, t) in [("!y50", y50), ("!y51", y51)] { exi.push((n.into(), t)); }
+            eprintln!("OT final: prefix atoms {:?}", exi.iter().map(|e| e.0.clone()).collect::<Vec<_>>());
+            for k in 0..j { if let Tm::Coh(_, a) = self.st.tmd(le[k]).clone() { let h = self.abc_hname(le[k]).unwrap_or_default(); if h.starts_with("rt_x2d") { for x in a.iter() { let ty = self.infer(*x)?; if self.st.ty_dim(ty) >= 2 { eprintln!("OT final: {} arg : {}", h, self.pp_ty(ty).chars().take(400).collect::<String>()); } } } } }
+        }
+        let exir: Vec<(&str, TmId)> = exi.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let gp = self.rt_gen_auto(pre, xe[0], &exir).map_err(|e| format!("[prefix GEN] {}", e.chars().take(600).collect::<String>()))?;
+        self.infer(gp)?;
+        eprintln!("OT final: prefix ≡ x1 ok");
+        let (_, _, r1) = self.eq_ends(re)?;
+        let (r1, pst) = if let Some(ps) = pre_st { let x = self.rt_rewrite(r1, ps).map_err(|e| format!("[pre rewrite] {}", e))?; (self.eq_rhs_of(x)?, Some(x)) } else { (r1, None) };
+        let s2 = self.rt_rewrite(r1, gp).map_err(|e| format!("[prefix rewrite] {}", e))?;
+        let r2 = self.eq_rhs_of(s2)?;
+        let s3 = self.rt_rewrite(r2, gs).map_err(|e| format!("[suffix rewrite] {}", e))?;
+        let r3 = self.eq_rhs_of(s3)?;
+        let (_, _, rxr) = self.eq_ends(rx)?;
+        if r3 != rxr { return Err("OT final: regrouped sides differ after the two GENs".into()); }
+        let rxi = self.mf_esym(rx)?;
+        let mut ch = vec![rw, st1, re]; if let Some(x) = pst { ch.push(x); } ch.extend([s2, s3, rxi]);
+        let os = self.mf_chain(ch)?;
+        self.infer(os)?;
+        Ok(os)
     }
 }

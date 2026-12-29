@@ -151,7 +151,11 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 `Facts/CommaObjectFormation.v` · `times_typed` and `pairing_typed` give the product object and pairing. `Facts/TensorFormation.v` types the tensor generators and lift. `Facts/ProductProjectionTyping.v` types the two projections. `Facts/ProductComparisonTyping.v` · `can_typed` combines these to type the canonical comparison. `Facts/BinaryPostcompositionTyping.v` gives the postcomposition used in the second binary product symbol.
 
-`Facts/BinaryProductFormation.v` · `product_symbols_formation` proves that the arities of symbols 0–3 are contexts and the results are types over them. `product_rule_formation` proves result formation for every application from its premises. These results concern the current kernel rules. The universal property of products is a separate theorem. Symbols 4–7 for (img) and (fill) remain open.
+`Facts/BinaryProductFormation.v` · `product_symbols_formation` proves that the arities of symbols 0–3 are contexts and the results are types over them. `product_rule_formation` proves result formation for every application from its premises. These results concern the current kernel rules. The universal property of products is a separate theorem.
+
+`Facts/CoreFormation.v` forms the signature of the core and types the object, its inclusion and the induced map. `Facts/PullbackFormation.v` forms an ordinary pullback signature and types its object, maps into it and the diagonal. `Facts/ImageArityFormation.v` · `image_arity_formed` and `image_symbol_arities_agree` prove that the common arity of (img) symbols 4 and 5 is a context. `image_parameters_typed` types the objects and map used in their results.
+
+`Facts/ArrowsOverFormation.v` gives the signature and generators of the arrow object over a map. `Facts/FillersOverFormation.v` forms the corresponding filler signature and types its object. `Facts/ImageOperationSubstitution.v` proves substitution for the image generators and the two result types. Formation of these result types and the (fill) symbols 6 and 7 remains open.
 
 `Facts/InverseFormation.v` · `inverse_rule_formation` and `inverse_comparison_formation` prove formation for (eqv) and (eqv°). The comparison uses the arrow induced by an equality. `Facts/ObjectArrowTyping.v` · `object_arrow_typed` types it between objects. `Facts/HigherArrowTyping.v` · `higher_arrow_typed` covers multimaps and higher cells at every permitted gap.
 

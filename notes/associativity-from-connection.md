@@ -78,6 +78,31 @@ So associativity follows if ζ(m) ≡ m for a generic arrow m of Z.
 
 **Where a separating model would have to differ.** By Theorem A, I × I is not the commuting square there: I has a 2-cell, at a generic parameter, that is not invertible. By Theorem B, (effective) fails at a cone. The directed associators exist in both directions, so the model has to tell "cells in both directions, at every level" from ≡. The sheet does tell these apart: no rule concludes a ≡ b from infinitely many cells. So a separating model is not excluded by anything here.
 
+## 4a. The gap at ζ, reduced to one pasting law
+
+*Added 2026-12-29, unread.* The obstacle in §4 was ζ(m) ≡ m for an arrow m, that is: a cocartesian a : u → v over an identity is invertible. The usual proof needs a ; (s ; a) ≡ (a ; s) ; a. It can be replaced by a law about squares that contains no associator.
+
+*Notation.* For u in E let u↓E have the points (x, r : u → x). An arrow r → r′ that keeps u fixed is an arrow y : x → x′ with a cell m : r ; y → r′. Write it [y; m], leaving out unit laws. [1; κ] is *vertical*. By (lift→) and (unit→), [y; m] ≡ [y; m′] with the same y gives m ≡ m′.
+```
+(P)     [y; m] ; [1; κ]  ≡  [y; m · κ]                 m : r ; y → r′,   κ : r′ → r″,   m first in m · κ
+```
+In words: a triangle followed by a 2-cell is the triangle pasted with that 2-cell. This has equal values on both sides, so (coh) gives it. It is neither an identity nor a unit law, so K₀ does not contain it.
+
+> **Theorem C.** In K₀ with (P): let a : u → v be such that θ : v↓E → u↓E, w ↦ a ; w, is invertible over E. Then a is invertible.
+
+*Proof.* θ preserves composites of arrows, since it is a map. Let s be the point with θ(s) ≡ 1_u, so a ; s ≡ 1_u. For a vertical arrow write θ[1; κ] = [1; aκ]. Ends are moved along a ; s ≡ 1_u without mention.
+1. Let τ be the cell with θ[a; 1_{s ; a}] ≡ [a; τ], from the arrow s → s ; a. So τ : a → a ; (s ; a).
+2. Let κ : s ; a → 1_v be the cell with θ[a; κ] ≡ [a; 1_a], from the arrow s → 1_v over a. Let κ′ : 1_v → s ; a be the cell with θ[1; κ′] ≡ [1; τ]. Both exist since θ is invertible over E.
+3. *κ · κ′ ≡ 1.* By (P), θ[a; κ · κ′] ≡ θ[a; κ] ; θ[1; κ′] ≡ [a; 1_a] ; [1; τ] ≡ [a; τ] ≡ θ[a; 1]. So [a; κ · κ′] ≡ [a; 1].
+4. *κ′ · κ ≡ 1.* By (P), [a; τ · aκ] ≡ [a; τ] ; [1; aκ] ≡ θ([a; 1] ; [1; κ]) ≡ θ[a; κ] ≡ [a; 1_a]. So τ · aκ ≡ 1. Hence θ[1; κ′ · κ] ≡ [1; τ] ; [1; aκ] ≡ [1; τ · aκ] ≡ [1; 1], by (P) at y = 1.
+5. So s ; a ≡ 1_v by (eqv), and with a ; s ≡ 1_u, a is invertible. ∎
+
+All of it holds with a parameter, so for a cell a between maps T → E.
+
+**Consequence.** ℓ at an identity is cocartesian over an identity, so θ is invertible there and ζ ≡ 1_Z as a map. With the attempt in §4, associativity of arrows follows in K₀ from (P). The steps of that attempt are only sketched there, and they have to be written out before this counts as proved.
+
+**What is left** is (P). It says how the square of a composite is pasted from two squares, in the case where three of the sides are identities. The obvious proof compares the two sides as maps out of the object of all [y; m] and gives a directed cell, so it moves the question up one dimension. I have no derivation and no model.
+
 ## 5. What this says about the sheet
 
 Nothing changes on it. If either input gets a proof that avoids associativity, the first assumption loses the associativity of arrows. The interchange laws and contexts with several factors that all have cells remain to be done after that.
@@ -86,6 +111,7 @@ Nothing changes on it. If either input gets a proof that avoids associativity, t
 
 | Item | Owner |
 |---|---|
-| mix(I \| I) for min, or (effective) at a cone, without associativity; or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
+| (P) of §4a, or mix(I \| I) for min, or (effective) at a cone, without associativity; or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | Contexts with cells of dimension ≥ 2, and with several factors | the same thread |
-| An independent reading of §§2 to 4 and of the prompt | "Check kernel derivations and decidability" |
+| The map E → Z of §4, written out | the same thread |
+| An independent reading of §§2 to 4a and of the prompt | "Check kernel derivations and decidability" |

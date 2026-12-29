@@ -182,3 +182,13 @@ The remaining audit (Lemmas 1 to 3 of `descent-comparison-form.md`, Proposition 
   - **J-4 (order).** Step 2 needs cells of C(Q_k) that realise the strict section, so it needs the strict functor S_k → C(Q_k) of step 4 for cubes. That uses only step 1. Do step 4 for cubes first, then step 2, then step 3, then step 4 for X. Then there is no circle.
   - *Steps 3 to 5: hold.* A tensor of retracts is a retract of the tensor of cubes, which is a cube. Retracts of sets are sets. S is free on its generators, since Gray tensors of loop-free Steiner complexes are loop-free. The K₀-boundary of a generator of X is a composite whose value is the Gray boundary, given (arrow) with that bracketing and its iteration through Dⁿ = I ⊗ Dⁿ⁻¹ with the ends collapsed. Its class in C(X) is the strict composite, since operation-case composites are ≡ to binary ones by Theorem D. So the functor exists, and every composite is ≡ to the image of its value.
 - **The last paragraph** is offered as a hint and is consistent: with all 3-cells identities, ω = N = N′ = e, e · e = e, satisfies the two naturality equations, and on ⟦[2]⟧ the cocycle identity is vacuous. A model would also need the cocycle identity on ⟦[3]⟧ and the families of 6 and 7 to accept e.
+
+## Update 8: fact (f) of the prompt
+
+*2026-12-29. Checks (f) and the last sentence of the fallback in `../conjectures/outbox/associativity-from-units.md` against §§4b and 4c.*
+
+**Verdict: correct, with two small additions.** The formula is (P⁺), and α ; (μ ▹ y′) ; ν has the right types. "(e) is the case y′ = 1" holds, after units. "The rest is the case μ = ν = 1, r = 1" is steps 1 to 3 of §4b with I-1, so given (e) the law is equivalent to ω ≡ 1. The fallback's last sentence agrees with Theorem E. Two changes remain:
+- **K-1.** "With it and 6 and 7" is too few. The argument also uses (img), axiom 10: the points of [P] are its vertices, and step 2 of the proof of (H). It also uses 4 for the boundaries of the generators. Write "with it and 1–10".
+- **K-2.** "The arrows from (a, 0) to (x, 1) are the pairs" names only the points. The argument needs the hom *object*: it is the object of such pairs, a limit built from A and A^I, and that is why its cells form sets. The paragraph also stops one step early. Add: "[P] is a retract of a cube by strict functors (T. Campion, arXiv:2209.09376, Theorems 2.1 and 2.2 and Corollary 2.4). So [P₁] ⊗ … ⊗ [P_k] is a retract of a cube, its cells form a strict ω-category, and the strict functor to it from the Gray tensor product of the free ones, which sends generators to generators, gives every equation of question 1."
+
+With K-1 and K-2 the prompt is ready to send.

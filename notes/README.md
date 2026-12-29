@@ -90,6 +90,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [former-certificates.md](former-certificates.md): certificates that conclude `cocart` and `cart` (base change, groupoids, commas, equivalences), and closure of `dist` and `cc` (§8, unchecked).
 - [property-certificates.md](property-certificates.md): how a scheme is certified as a property, with the certificate for `cocart`.
 - [parametricity-axiom.md](parametricity-axiom.md): Lord's parametricity axiom compared with the kernel, and a candidate induction rule for scheme instances.
+- [cayley-and-contraction.md](cayley-and-contraction.md): Aberlé's *Coherence from Cayley* compared with the kernel: composition of maps and its laws follow from (con) at (mor), and whether all equations of (coh) follow is open (S162; unread, §2.1 machine-checked).
 - [s-forall-nat-draft.md](s-forall-nat-draft.md): draft of the naturality rule for scheme instances, and the decision to state it as (CYL-ind).
 - [surface-faithfulness.md](surface-faithfulness.md): **what the surface may identify, and why it adds nothing to the kernel**: the one statement, its proof outline, all inputs with reader and status, and what is open (S66).
 - [cylinder-contraction.md](cylinder-contraction.md): the cylinder over any finite index is contracted inside the kernel, for (G) at Desc^μ (S66; argued, checked except §3.1).

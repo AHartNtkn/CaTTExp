@@ -1,0 +1,62 @@
+-- Vignette 83 (notes/cayley-and-contraction.md). Composition of maps and its
+-- laws from (con) at (mor), that is (nat), for the signature with one carrier
+-- and no other entry. There a morphism A → B is any map h : A → B, so the
+-- rule reads: to give a cell for every map h out of A, with a covariant
+-- target, give it at h = 1_A.
+import "prelude.ktt"
+
+let O := First{ (X : *) }
+coh ruE (x y : *) (f : x -> y) : comp(f, id(y)) == f
+
+-- Part 1. Of the coherence rule only id, over one object, and refl are used,
+-- with (con) at (mor) and at (≡) and (nat-β). `agree` compares with comp and
+-- uses its unit law ruE.
+
+-- f ; g is f carried along g
+let cmp (A B C : *) (f : A -> B) (g : B -> C) : A -> C
+  := Nat{ O | B | [t ; k => A -> t] | C | g | f }
+-- the right unit law is (nat-β)
+let run (A B : *) (f : A -> B) : cmp(A, B, B, f, id(B)) == f
+  := NatB{ O | B | [t ; k => A -> t] | f }
+-- the left unit law: contract f, then (nat-β)
+let lun (A B : *) (f : A -> B) : cmp(A, A, B, id(A), f) == f
+  := Nat{ O | A | [t ; k => cmp(A, A, t, id(A), k) == k] | B | f | run(A, A, id(A)) }
+
+-- path algebra from (con) at (≡)
+con symJ (A B : *) (f : A -> B) (y : A -> B) (c : f == y) : y == f := refl(f)
+con trJ (A B : *) (e f : A -> B) (d : e == f) (y : A -> B) (c : f == y) : e == y := d
+con cgJ (A B C : *) (f : A -> B) (g : B -> C) (y : B -> C) (c : g == y) : cmp(A, B, C, f, g) == cmp(A, B, C, f, y) := refl(cmp(A, B, C, f, g))
+
+-- associativity: contract h. At h = 1 both sides are f ; g by the unit law
+let asn (A B C D : *) (f : A -> B) (g : B -> C) (h : C -> D)
+  : cmp(A, C, D, cmp(A, B, C, f, g), h) == cmp(A, B, D, f, cmp(B, C, D, g, h))
+  := Nat{ O | C | [t ; k => cmp(A, C, t, cmp(A, B, C, f, g), k) == cmp(A, B, t, f, cmp(B, C, t, g, k))] | D | h
+        | trJ(run(A, C, cmp(A, B, C, f, g)), symJ(cgJ(f, run(B, C, g)))) }
+
+-- cmp is the composite of the coherence rule
+let agree (A B C : *) (f : A -> B) (g : B -> C) : cmp(A, B, C, f, g) == comp(f, g)
+  := Nat{ O | B | [t ; k => cmp(A, B, t, f, k) == comp(f, k)] | C | g
+        | trJ(run(A, B, f), symJ(ruE(f))) }
+
+-- Part 2. A coherence over a chain of n + 1 maps from one over n maps, in
+-- dimension 3: the pentagon. Its ends are terms over the chain; at k = 1 its
+-- type is a type of the coherence rule over three maps.
+coh asE (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w) : comp(comp(f, g), h) == comp(f, comp(g, h))
+coh cat (x y : *) (a b : x -> y) (c : a == b) (d : x -> y) (e : b == d) : a == d
+coh wL (x y : *) (f : x -> y) (z : *) (g h : y -> z) (c : g == h) : comp(f, g) == comp(f, h)
+coh wR (x y : *) (f g : x -> y) (c : f == g) (z : *) (h : y -> z) : comp(f, h) == comp(g, h)
+coh pent1 (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : cat(asE(comp(f, g), h, id(w)), asE(f, g, comp(h, id(w))))
+    == cat(cat(wR(asE(f, g, h), id(w)), asE(f, comp(g, h), id(w))), wL(f, asE(g, h, id(w))))
+let pent (x y z w v : *) (f : x -> y) (g : y -> z) (h : z -> w) (k : w -> v)
+  : cat(asE(comp(f, g), h, k), asE(f, g, comp(h, k)))
+    == cat(cat(wR(asE(f, g, h), k), asE(f, comp(g, h), k)), wL(f, asE(g, h, k)))
+  := Nat{ O | w | [t ; m => cat(asE(comp(f, g), h, m), asE(f, g, comp(h, m)))
+        == cat(cat(wR(asE(f, g, h), m), asE(f, comp(g, h), m)), wL(f, asE(g, h, m)))] | v | k | pent1(f, g, h) }
+
+-- refused: the first map of a composite is not contracted, its source varies
+fail "a map cannot be contracted at its source"
+  (A B C : *) (f : A -> B) (g : B -> C) : A -> C
+  := Nat{ O | B | [t ; k => t -> C] | A | f | g }
+fail "no reverse of a map" (A B : *) (f : A -> B) : B -> A
+  := Nat{ O | A | [t ; k => t -> A] | B | f | id(A) }

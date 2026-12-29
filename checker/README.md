@@ -304,9 +304,9 @@ legs in another order than on the sheet.
 - **Any signature at (mor) (sheet §6).** `Any{ Δ }` is a signature that need
   not be first or last. It stands in `Mor{…}`, `Nat{…}` and `NatB{…}` only, since
   it has no first or last structure. The sources and the target of each entry are
-  covariant in the carriers. One case of the sheet is refused, as in the Rocq
-  kernel: a cell between families over Core(X) that ends in a term U(Ψ) which is
-  not covariant (S156 (h)). Vignette 110.
+  covariant in the carriers. One case of the sheet is refused: a cell
+  between families over Core(X) that ends in a term U(Ψ) which is not covariant
+  (S156 (h)). Vignette 110.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

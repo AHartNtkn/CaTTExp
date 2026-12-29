@@ -31,14 +31,23 @@ Definition core_arg (t : tm) : option tm := match t with gen (Sg Last es) 0 => m
   | carrier :: field (maps _ Y) _ :: _ => if eqtm t (core (unwk 1 Y)) then Some (unwk 1 Y) else None | _ => None end | _ => None end.
 Definition structure_over (P : sg) (B : tm) : option value :=
   option_map (fun Z => structure Z P) (core_arg (unwk 1 B)).
+Definition structure_from_reversed_entries (P : sg) (reversed : list entry) : option value :=
+  match reversed with
+  | carrier :: field (maps _ B) _ :: _ | carrier :: proj B :: _ => structure_over P B
+  | _ => None
+  end.
+
+Definition value_of_structure (P : sg) : option value :=
+  structure_from_reversed_entries P (rev (entries P)).
+
 Definition els (hid : list entry) : list (nat * family) := flat_map (fun i => match el_of hid i with Some F => [(i, F)] | None => [] end) (seq 0 (total entry_size hid)).
 Definition value_of_total (hid : list entry) (t : tm) : option value := match t with
   | var _ => option_map (fun p => itself (var (fst p)) (snd p)) (find (fun p => eqtm (fam_total (snd p)) t) (els hid))
-  | gen P 0 => match rev (entries P) with
+  | gen P 0 => let reversed := rev (entries P) in match reversed with
       | carrier :: field (maps _ B) _ :: field (maps _ S_) _ :: field (cell Eq _ _ _ xf) _ :: [] =>
           let f := match xf with coh _ _ (g :: _) => unwk 3 g | _ => var 0 end in let E := unwk 1 B in let S_ := unwk 2 S_ in
           option_map (fun p => pulled S_ f (var (fst p)) (snd p)) (find (fun p => eqtm t (pull E S_ (var (fst p)) (fam_map (snd p)) f)) (els hid))
-      | carrier :: field (maps _ B) _ :: _ | carrier :: proj B :: _ => structure_over P B | _ => None end
+      | _ => structure_from_reversed_entries P reversed end
   | _ => None end.
 Definition star_comma_at (P : sg) (X : tm) (r : option nat) (flip : bool) (F G : value)
     : option (bool * tm * family * option tm * tm * family) :=

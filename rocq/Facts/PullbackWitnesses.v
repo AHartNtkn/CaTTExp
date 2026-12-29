@@ -119,3 +119,65 @@ Proof.
   destruct (recover_value_origin_sound previous fuel sound _ _ _ _ _ _ found) as (placed & source & _).
   exact (lies_value hid Z vis w placed source).
 Qed.
+
+Local Lemma checked_total_candidate_sound previous hid Z E candidate :
+  signature_checks_sound previous ->
+  checked_total_candidate_b previous hid Z E candidate = true ->
+  exists w, star_term [] hid (Some Z) w /\ E = val_total w.
+Proof.
+  intros sound. destruct candidate as [w|]; [|discriminate].
+  cbn [checked_total_candidate_b]. rewrite andb_true_iff. intros [total checked].
+  exists w. split; [now apply (check_term_sound previous sound)|now apply eqtm_eq].
+Qed.
+
+Lemma checked_value_total_sound previous fuel hid Z E :
+  signature_checks_sound previous ->
+  checked_value_total_b fuel previous hid Z E = true ->
+  exists w, star_term [] hid (Some Z) w /\ E = val_total w.
+Proof.
+  intros sound. unfold checked_value_total_b. rewrite orb_true_iff.
+  intros [known|displayed].
+  - now apply (checked_total_candidate_sound previous hid Z E (value_of_total hid E) sound).
+  - destruct E as [| | | | | |P [|i]| | |]; try discriminate.
+    apply orb_true_iff in displayed as [structure_checked|displayed].
+    + now apply (checked_total_candidate_sound previous hid Z (gen P 0) (value_of_structure P) sound).
+    + destruct (displayed_pullback_args P) as [[[[[T X] N] p] f]|]; [|discriminate].
+      destruct (recover_value_origin fuel previous hid Z X (gen P 0) (gen P 2))
+        as [w|] eqn:found; [|discriminate].
+      destruct (recover_value_origin_sound previous fuel sound _ _ _ _ _ _ found)
+        as (placed & _ & total & _).
+      now exists w.
+Qed.
+
+Lemma displayed_fixed_value_map_sound previous fuel hid Z vis E N p :
+  signature_checks_sound previous ->
+  displayed_fixed_value_map_b fuel previous hid Z vis E N p = true ->
+  fixed_map vis hid (Some Z) E N p.
+Proof.
+  intros sound. unfold displayed_fixed_value_map_b.
+  set (width := total entry_size vis).
+  destruct (recover_value_origin fuel previous hid Z (unwk width N) (unwk width E) (unwk width p))
+    as [w|] eqn:found; [|discriminate].
+  rewrite !andb_true_iff. intros [[total source] map].
+  apply eqtm_eq in total, source, map. subst E N p.
+  apply fixed_map_total; [discriminate|].
+  exact (Logic.proj1 (recover_value_origin_sound previous fuel sound _ _ _ _ _ _ found)).
+Qed.
+
+Lemma fixed_step_sound previous fuel :
+  signature_checks_sound previous ->
+  forall vis hid bz t, fixed_step previous fuel vis hid bz t = true -> fixed vis hid bz t.
+Proof.
+  intros sound vis hid bz t. unfold fixed_step. rewrite orb_true_iff.
+  intros [over|relative].
+  - apply fixed_over. now apply over_last_sound.
+  - destruct bz as [Z|]; [|discriminate].
+    apply andb_true_iff in relative as [weakening relative].
+    set (width := total entry_size vis) in *.
+    apply eqtm_eq in weakening.
+    apply orb_true_iff in relative as [core_Z|total].
+    + apply eqtm_eq in core_Z. rewrite <- weakening, core_Z. apply fixed_core.
+    + destruct (checked_value_total_sound previous fuel hid Z (unwk width t) sound total)
+        as (w & placed & same).
+      rewrite <- weakening, same. apply fixed_total; [discriminate|exact placed].
+Qed.

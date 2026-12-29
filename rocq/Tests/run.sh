@@ -16,6 +16,7 @@ rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientCounterexamp
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientBareStructure.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientTypedProjection.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp CoreSliceProjectionPremises.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp StructuralValueTotals.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp NestedTotalTargets.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp TwoBases.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp StandaloneJudgments.v

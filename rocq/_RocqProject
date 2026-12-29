@@ -346,6 +346,7 @@ Facts/RecordedSignatureSyntax.v
 Facts/RecordedMotivePlacement.v
 Facts/FirstRelativePlaces.v
 Facts/LastCommaCovariance.v
+Facts/LastOrdinaryTargets.v
 Facts/TypedLastStarCovariance.v
 Facts/TypedLastRecordedSources.v
 Facts/TypedFirstRecordedSources.v

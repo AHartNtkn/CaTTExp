@@ -2,8 +2,8 @@
 From CaTTExp.Kernel Require Import Syntax.
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Checker Require Import RecursiveSliceWitnesses.
-From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders PlacesAmbientSyntax.
-From CaTTExp.Facts Require Import PullbackOriginComplete PullbackWitnesses SignatureProjectionTyping SignatureScope SliceWitnesses SourceSubstitution StarCommaWitnesses.
+From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders PlacesAmbientSyntax PlacesSound.
+From CaTTExp.Facts Require Import PullbackOriginComplete PullbackWitnesses SignatureProjectionTyping SignatureScope SliceWitnesses SourceMap SourceSubstitution StarCommaWitnesses.
 
 Local Lemma els_complete vis i F : el_of vis i = Some F -> In (i, F) (els vis).
 Proof.
@@ -263,4 +263,123 @@ Proof.
     pose proof (family_value [] hid (Some Z) w ltac:(discriminate) placed) as family.
     cbn [total] in family. rewrite wk_zero, SignatureScope.wk_value_zero, source in family.
     exact family.
+Qed.
+
+Local Lemma fixed_step_checks_value_total previous fuel hid Z vis E :
+  checked_value_total_b fuel previous hid Z E = true ->
+  fixed_step previous fuel vis hid (Some Z) (wk (total entry_size vis) E) = true.
+Proof.
+  intro total. unfold fixed_step. apply orb_true_iff. right.
+  apply andb_true_iff. split.
+  - apply over_last_iff. now exists E.
+  - rewrite unwk_wk. now apply orb_true_iff; right.
+Qed.
+
+Theorem fixed_b_eventually_recovers_pullback hid Z vis X f N F :
+  let w := pulled X f N F in
+  star_term [] hid (Some Z) w ->
+  (exists bound, forall fuel, bound <= fuel -> value_structures_checked (checks_at fuel) hid Z w) ->
+  exists bound, forall fuel, bound <= fuel ->
+    fixed_b fuel vis hid (Some Z) (wk (total entry_size vis) (val_total w)) = true.
+Proof.
+  intros w placed (structure_bound & structures).
+  destruct (checked_value_total_pullback_cutoff hid Z X f N F placed)
+    as (search_bound & accepted).
+  exists (S (Nat.max structure_bound search_bound)). intros [|fuel] enough; [lia|].
+  change (fixed_step (checks_at fuel) fuel vis hid (Some Z)
+    (wk (total entry_size vis) (val_total w)) = true).
+  apply fixed_step_checks_value_total.
+  apply accepted; [lia|apply checks_at_sound|apply structures; lia].
+Qed.
+
+Theorem fixed_b_eventually_recovers_structure hid Z vis Y P :
+  over_core Y (entries P) ->
+  (exists bound, forall fuel, bound <= fuel ->
+    term_b fuel [] hid (Some Z) (structure Y P) = true) ->
+  exists bound, forall fuel, bound <= fuel ->
+    fixed_b fuel vis hid (Some Z) (wk (total entry_size vis) (gen P 0)) = true.
+Proof.
+  intros base (bound & structures).
+  exists (S bound). intros [|fuel] enough; [lia|].
+  change (fixed_step (checks_at fuel) fuel vis hid (Some Z)
+    (wk (total entry_size vis) (gen P 0)) = true).
+  apply fixed_step_checks_value_total.
+  apply checked_value_total_recovers_structure with (Y := Y); [exact base|].
+  apply structures. lia.
+Qed.
+
+Local Lemma ordinary_from_step_checks_map previous fuel hid Z vis es flip g i E N p x :
+  carrier_at es i -> g <= 1 ->
+  check_fixed previous (es ++ vis) hid (Some Z) E = true ->
+  check_fixed previous (es ++ vis) hid (Some Z) N = true ->
+  displayed_fixed_value_map_b fuel previous hid Z (es ++ vis) E N p = true ->
+  from_step previous fuel vis hid (Some Z) es (gen (comma_ob_sg flip g E (var i) N p x) 0) = true.
+Proof.
+  intros carrier gap E_fixed N_fixed map.
+  cbn [from_step]. apply orb_true_iff. left. apply existsb_exists.
+  exists flip. split; [destruct flip; cbn; auto|].
+  rewrite SliceWitnesses.comma_args_complete.
+  apply is_carrier_iff in carrier. apply Nat.leb_le in gap.
+  rewrite carrier, gap, E_fixed, N_fixed. cbn [andb].
+  now apply orb_true_iff; right.
+Qed.
+
+Theorem ordinary_from_b_eventually_recovers_value hid Z vis es w flip g i x :
+  let visible := es ++ vis in let width := total entry_size visible in
+  let E := wk width (val_total w) in let N := wk width (val_source w) in
+  let p := wk width (val_map w) in
+  carrier_at es i -> g <= 1 -> star_term [] hid (Some Z) w ->
+  (exists bound, forall fuel, bound <= fuel -> value_structures_checked (checks_at fuel) hid Z w) ->
+  (exists bound, forall fuel, bound <= fuel -> fixed_b fuel visible hid (Some Z) E = true) ->
+  (exists bound, forall fuel, bound <= fuel -> fixed_b fuel visible hid (Some Z) N = true) ->
+  exists bound, forall fuel, bound <= fuel ->
+    from_b fuel vis hid (Some Z) es (gen (comma_ob_sg flip g E (var i) N p x) 0) = true.
+Proof.
+  intros visible width E N p carrier gap placed
+    (structure_bound & structures) (total_bound & E_fixed) (source_bound & N_fixed).
+  destruct (displayed_fixed_value_map_cutoff hid Z visible w placed)
+    as (search_bound & accepted).
+  exists (S (Nat.max search_bound (Nat.max structure_bound (Nat.max total_bound source_bound)))).
+  intros [|fuel] enough; [lia|].
+  change (from_step (checks_at fuel) fuel vis hid (Some Z) es
+    (gen (comma_ob_sg flip g E (var i) N p x) 0) = true).
+  apply ordinary_from_step_checks_map; try assumption.
+  - apply E_fixed. lia.
+  - apply N_fixed. lia.
+  - apply accepted; [lia|apply checks_at_sound|apply structures; lia].
+Qed.
+
+Corollary fixed_step_recovers_pullback previous hid Z vis X f N F :
+  let w := pulled X f N F in
+  signature_checks_sound previous ->
+  star_term [] hid (Some Z) w ->
+  value_structures_checked previous hid Z w ->
+  exists bound, forall fuel, bound <= fuel ->
+    fixed_step previous fuel vis hid (Some Z) (wk (total entry_size vis) (val_total w)) = true.
+Proof.
+  intros w sound placed checked.
+  destruct (checked_value_total_recovers_pullback previous hid Z X f N F sound placed checked)
+    as (bound & eventually).
+  exists bound. intros fuel enough.
+  apply fixed_step_checks_value_total. now apply eventually.
+Qed.
+
+Theorem ordinary_from_step_recovers_value previous hid Z vis es w flip g i x :
+  let visible := es ++ vis in let width := total entry_size visible in
+  let E := wk width (val_total w) in let N := wk width (val_source w) in
+  let p := wk width (val_map w) in
+  signature_checks_sound previous ->
+  carrier_at es i -> g <= 1 ->
+  star_term [] hid (Some Z) w ->
+  value_structures_checked previous hid Z w ->
+  check_fixed previous visible hid (Some Z) E = true ->
+  check_fixed previous visible hid (Some Z) N = true ->
+  exists bound, forall fuel, bound <= fuel ->
+    from_step previous fuel vis hid (Some Z) es (gen (comma_ob_sg flip g E (var i) N p x) 0) = true.
+Proof.
+  intros visible width E N p sound carrier gap placed checked E_fixed N_fixed.
+  destruct (displayed_fixed_value_map_complete previous hid Z visible w sound placed checked)
+    as (bound & eventually).
+  exists bound. intros fuel enough.
+  apply ordinary_from_step_checks_map; try assumption. now apply eventually.
 Qed.

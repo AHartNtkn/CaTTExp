@@ -90,6 +90,14 @@ Qed.
 Local Lemma unfold_skipped_args n s : Args (skipn n s) = skipn n (Args s).
 Proof. symmetry. apply skipn_map. Qed.
 
+Local Lemma unfold_source_prefix r es :
+  firstn (length (Es es) - r) (Es es) = Es (firstn (length es - r) es).
+Proof. unfold unfold_entries. now rewrite length_map, firstn_map. Qed.
+
+Local Lemma unfold_source_suffix r es :
+  skipn (length (Es es) - r) (Es es) = Es (skipn (length es - r) es).
+Proof. unfold unfold_entries. now rewrite length_map, skipn_map. Qed.
+
 Local Lemma unfold_unwk n t : U (unwk n t) = unwk n (U t).
 Proof. apply unfold_ren_tm. Qed.
 
@@ -101,10 +109,11 @@ Proof.
 Qed.
 
 Local Lemma unfold_reindexed_value n m w :
-  V (sub_value (source_reindex n m) w) = sub_value (source_reindex n m) (V w).
+  V (sub_value (fun i => if i <? n then var (m + i) else var (i + m)) w) =
+  sub_value (fun i => if i <? n then var (m + i) else var (i + m)) (V w).
 Proof.
   destruct (unfold_substitution h b) as (_ & _ & _ & _ & _ & action & _).
-  apply action. intro i. unfold source_reindex. now destruct (i <? n).
+  apply action. intro i. now destruct (i <? n).
 Qed.
 
 Local Lemma unfold_generator P i : U (gen P i) = gen (Sg' P) i.
@@ -136,6 +145,20 @@ Proof. reflexivity. Qed.
 Local Lemma unfold_after_source w t : unfold_motive_value h b (motive_after w t) = motive_after (V w) (U t).
 Proof. reflexivity. Qed.
 
+Local Lemma unfold_signature_entries d es : Sg' (Sg d es) = Sg d (Es es).
+Proof. reflexivity. Qed.
+
+Local Lemma unfold_source_morphism d es σ K k A Y args :
+  U (con (ordinary_motive (eMor (wk_sg k (Sg d es)) (map (wk k) σ)))
+    (ren_ty (wk_in K k) A) (id_ob (wk k Y)) args) =
+  con (ordinary_motive (eMor (wk_sg k (Sg d (Es es))) (map (wk k) (Args σ))))
+    (ren_ty (wk_in K k) (T A)) (id_ob (wk k (U Y))) (Args args).
+Proof.
+  rewrite unfold_mor_source_con, unfold_wk_sg, unfold_signature_entries, unfold_ren_ty.
+  rewrite unfold_id_ob, unfold_wk.
+  pose proof (unfold_wks k σ) as weakened. unfold wks in weakened. now rewrite weakened.
+Qed.
+
 Local Opaque thenm cong_T pull_sg pull id_ob gencoh val_total val_source val_map.
 
 Lemma unfold_source_map self d es σ τ hs ones s :
@@ -147,14 +170,8 @@ Proof.
   intros nonvariable identity.
   unfold source_map, unfold_source.
   destruct s as [t [r|]|w [r|]]; try reflexivity.
-  all: change (length (Es es)) with (length (map (unfold_entry h b) es));
-    rewrite length_map.
-  all: replace (firstn (length es - r) (Es es)) with (Es (firstn (length es - r) es))
-    by (unfold unfold_entries; now rewrite firstn_map).
-  all: rewrite unfold_entry_width, unfold_morphism_width.
-  all: replace (skipn (length es - r) (Es es)) with (Es (skipn (length es - r) es))
-    by (unfold unfold_entries; now rewrite skipn_map).
-  all: rewrite <- !unfold_skipped_args.
+  all: rewrite unfold_source_prefix, unfold_source_suffix, unfold_entry_width, unfold_morphism_width;
+    rewrite <- !unfold_skipped_args.
   - rewrite <- unfold_unwk. now apply unfold_object_source_map.
   - destruct w as [X t N F|N F|Z P].
     + change (V (pulled X t N F)) with (pulled (U X) (U t) (U N) (unfold_fam h b F)).
@@ -167,31 +184,43 @@ Proof.
       change (U (val_total (itself N F)) = val_total (itself (U N) (unfold_fam h b F))) in total_image.
       cbn [unfold_value]. rewrite <- total_image, <- unfold_unwk.
       now apply unfold_object_source_map.
-    + cbv zeta.
-      cbn [unfold_plug option_map fst snd].
-      rewrite unfold_thenm, unfold_cong_T, !unfold_generator, !unfold_pull_sg.
-      rewrite unfold_family_source_con, unfold_pt_source_con.
-      rewrite unfold_direct_source, unfold_after_source, !unfold_cons_args.
-      rewrite unfold_mor_source_conb, !unfold_eqT, !unfold_pull.
-      rewrite !unfold_mor_source_con, !unfold_wk_sg, !unfold_ren_ty.
-      rewrite !unfold_map_type, !unfold_cons_args, identity.
-      rewrite !unfold_id_ob, !unfold_wk.
-      rewrite !unfold_val_total, !unfold_val_source, !unfold_val_map.
-      rewrite !unfold_wk_value, !unfold_instantiated_value.
-      repeat match goal with
-        | |- context [sub_value (fun i => if i <? ?n then var (?m + i) else var (i + ?m)) _] =>
-          progress fold (source_reindex n m)
-      end.
-      rewrite !unfold_reindexed_value, !unfold_ren_value.
-      pose proof unfold_wks as weaken_args. unfold wks in weaken_args.
-      rewrite !unfold_app_args, !weaken_args.
-      pose proof (unfold_vs h b) as numbered_args. unfold unfold_args in numbered_args.
-      rewrite ?unfold_vs, ?numbered_args.
+    + set (k := length es - r).
+      set (prefix := total entry_size (firstn k es)).
+      set (prefix_mor := total mor_size (firstn k es)).
+      set (lower := fun i => i - prefix).
       change (V (structure Z P)) with (structure (U Z) (Sg' P)).
-      cbn beta iota zeta.
-      assert (signature_image : forall d es, Sg' (Sg d es) = Sg d (Es es)) by reflexivity.
-      rewrite !signature_image, ?unfold_entry_width, ?unfold_morphism_width, ?map_app.
-      reflexivity.
+      set (lowered := tr_value (nat -> nat) (fun f i => var (f i)) up_ren lower (structure Z P)).
+      replace (tr_value (nat -> nat) (fun f i => var (f i)) up_ren lower (structure (U Z) (Sg' P)))
+        with (V lowered) by (unfold lowered; apply unfold_ren_value).
+      clearbody lowered.
+      (* The structured computation only uses the lowered value and the suffix. *)
+      generalize (skipn k es) (skipn prefix σ) (skipn prefix τ)
+        (skipn prefix_mor hs) (skipn prefix_mor ones).
+      intros previous source target morphism identities.
+      cbv zeta. cbn [unfold_plug option_map fst snd].
+      rewrite unfold_thenm, unfold_cong_T, !unfold_generator.
+      (* The two projections and the congruence use the same pullback signature. *)
+      lazymatch goal with
+        | |- Some (_, thenm _ (gen (Sg' ?L) 0) _ _ _) = Some (_, thenm _ (gen ?R 0) _ _ _) =>
+          assert (projection_image : Sg' L = R)
+      end.
+      * rewrite unfold_pull_sg, unfold_source_morphism.
+        rewrite unfold_map_type, unfold_cons_args, !unfold_val_total, !unfold_val_source, !unfold_val_map.
+        rewrite !unfold_wk_value, !unfold_instantiated_value, !unfold_reindexed_value, !unfold_app_args.
+        now rewrite unfold_entry_width, unfold_morphism_width.
+      * rewrite !projection_image.
+        lazymatch goal with
+          | |- Some (_, thenm _ (gen ?P 0) _ _ _) = _ => generalize P; intro projection
+        end.
+        rewrite unfold_family_source_con, unfold_pt_source_con.
+        rewrite unfold_direct_source, unfold_after_source, !unfold_cons_args.
+        rewrite unfold_mor_source_conb, !unfold_eqT, !unfold_pull.
+        rewrite !unfold_source_morphism, !unfold_map_type, !unfold_cons_args, identity.
+        rewrite !unfold_id_ob, !unfold_wk, !unfold_val_total, !unfold_val_source, !unfold_val_map.
+        rewrite !unfold_wk_value, !unfold_instantiated_value, !unfold_reindexed_value.
+        rewrite !unfold_app_args, !unfold_vs, !unfold_signature_entries.
+        rewrite unfold_entry_width, unfold_morphism_width.
+        reflexivity.
 Qed.
 
 Local Transparent thenm cong_T pull_sg pull id_ob gencoh val_total val_source val_map.

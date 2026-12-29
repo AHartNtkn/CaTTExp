@@ -6,16 +6,19 @@ Local Definition around := var fib_size.
 Local Definition base := core around.
 Local Definition carrier_over_core v s B := [el v s; proj (wk 1 B); carrier].
 
-Local Definition point_over_core v s :=
+Local Definition point_value v s :=
+  pulled base (Core.incl around) around (Fam v s (vs 0 fib_size)).
+
+Local Definition point_over_core_with v s (projection : tm -> tm) :=
   let es := carrier_over_core v s base in
   let k := total entry_size es in
   let C := wk k base in
   let a := field (maps [C] (var (k - 1))) [None] in
-  let over_a := over (wk 1 (id_ob C)) in
+  let over_a := over (wk 1 (projection C)) in
   let tail := over_a :: a :: es in
-  let F := Fam v s (vs 0 fib_size) in
-  let value := pulled base (Core.incl around) around F in
-  over_value (wkv (total entry_size tail) value) None :: tail.
+  over_value (wkv (total entry_size tail) (point_value v s)) None :: tail.
+
+Local Definition point_over_core v s := point_over_core_with v s id_ob.
 
 (* E and its projection already occur in the three initial entries. The
    second operation starts at E, and its value is E ×_W E over E. *)
@@ -48,21 +51,44 @@ Definition core_slice_prefix_tests (_ : unit) : list test :=
     | _ => []
     end).
 
+Local Definition point_signature v s projection :=
+  Sg First (point_over_core_with v s projection).
+
+Definition core_slice_composite v s :=
+  point_signature v s (fun C => thenm C C C (id_ob C) (id_ob C)).
+
+Definition core_slice_object_in_map_position v s :=
+  point_signature v s (fun C => C).
+
+(* The companion starts at the carrier. This field starts at C. *)
+Definition core_slice_wrong_source v s :=
+  point_signature v s (fun _ => var fib_size).
+
+(* The composite of the two identities is a well-typed ambient projection.
+   An ambient object can also pass the raw side rule in this position,
+   where the full generator check still requires a map. *)
+Definition core_slice_projection_tests (_ : unit) : list test :=
+  both (fun v s =>
+    let P := core_slice_composite v s in
+    [signature_ok P;
+     T (ambient v s) (gen P 0);
+     signature_ok (core_slice_object_in_map_position v s)]).
+
 Definition core_slice_refusals (_ : unit) : list test :=
   both (fun v s =>
     let es := carrier_over_core v s base in
     let k := total entry_size es in
     let C := wk k base in
-    let wrong_projection := thenm C C C (id_ob C) (id_ob C) in
     [signature_ok (Sg First (carrier_over_core v s around));
      J (j_side (s_any (Sg First (carrier_over_core v s around))));
      J (j_side (s_any (Sg First (field (maps [C] (var (k - 3))) [None] :: es))))] ++
     match point_over_core v s with
     | value :: core_cell :: a :: es =>
-        [signature_ok (Sg First (value :: over (wk 1 wrong_projection) :: a :: es));
+        [signature_ok (core_slice_wrong_source v s);
          signature_ok (Sg First (value :: a :: es));
          signature_ok (Sg First (core_cell :: a :: es));
-         J (j_side (s_any (Sg First (carrier :: first_part value :: core_cell :: a :: es))))]
+         J (j_side (s_any (Sg First (carrier :: first_part value :: core_cell :: a :: es))));
+         T (ambient v s) (gen (core_slice_object_in_map_position v s) 0)]
     | _ => []
     end).
 

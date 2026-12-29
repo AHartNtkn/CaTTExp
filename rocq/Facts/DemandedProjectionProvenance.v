@@ -14,21 +14,6 @@ Proof.
   - rewrite family. now left.
 Qed.
 
-Lemma displayed_el_projection_sound source hid Z vis S_ p :
-  projection_test_sound source ->
-  displayed_el_projection_b source hid Z vis S_ p = true ->
-  lies_over hid Z vis S_ p.
-Proof.
-  intros sound. unfold displayed_el_projection_b.
-  destruct (hd_error (displayed_coherence_args p)) as [q|]; [|discriminate].
-  rewrite existsb_exists. intros [[i F] [family checked]].
-  apply els_sound in family. cbn beta iota in checked.
-  apply andb_true_iff in checked as [outer recursive].
-  apply andb_true_iff in outer as [total demanded].
-  apply eqtm_eq in total, demanded. subst p S_.
-  apply lies_el; [exact family|now apply sound].
-Qed.
-
 Lemma displayed_el_projection_complete source hid Z vis i F p :
   el_of vis i = Some F ->
   source hid Z vis (var i) p = true ->
@@ -43,67 +28,6 @@ Proof.
   apply existsb_exists. exists (i, F). split; [now apply els_complete|].
   cbn beta iota. repeat rewrite (Logic.proj2 (eqtm_eq _ _) eq_refl).
   exact projected.
-Qed.
-
-Local Lemma demanded_alternatives_sound left right :
-  projection_test_sound left -> projection_test_sound right ->
-  projection_test_sound (fun hid Z vis S_ p =>
-    left hid Z vis S_ p || right hid Z vis S_ p).
-Proof.
-  intros left_ok right_ok hid Z vis S_ p tested.
-  apply orb_true_iff in tested as [tested|tested].
-  - now apply left_ok.
-  - now apply right_ok.
-Qed.
-
-Local Lemma demanded_identity_sound :
-  projection_test_sound (fun hid Z vis S_ p =>
-    eqtm S_ (core_at vis Z) && eqtm p (id_ob (core_at vis Z))).
-Proof.
-  intros hid Z vis S_ p tested. apply andb_true_iff in tested as [at_core exact_map].
-  apply eqtm_eq in at_core, exact_map. subst S_ p. apply lies_core.
-Qed.
-
-Local Lemma demanded_carrier_or_structure_sound previous :
-  signature_checks_sound previous ->
-  projection_test_sound (fun hid Z vis S_ p =>
-    match S_ with
-    | var i =>
-        match slice_carrier_projection Z vis i with
-        | Some q => eqtm p q
-        | None => false
-        end
-    | gen P 0 => eqtm p (gen P 1) && structure_projection_b previous hid Z vis P
-    | _ => false
-    end).
-Proof.
-  intros sound hid Z vis S_ p tested.
-  destruct S_ as [i| | | | | |P [|j]| | |]; try discriminate.
-  - destruct (slice_carrier_projection Z vis i) as [q|] eqn:declared; [|discriminate].
-    apply eqtm_eq in tested. subst p. now apply slice_carrier_projection_sound.
-  - apply andb_true_iff in tested as [map structure].
-    apply eqtm_eq in map. subst p. now apply (structure_projection_b_sound previous hid Z vis P sound).
-Qed.
-
-Lemma direct_demanded_projection_sound previous :
-  signature_checks_sound previous -> projection_test_sound (direct_demanded_projection previous).
-Proof.
-  intro sound. unfold direct_demanded_projection.
-  apply demanded_alternatives_sound.
-  - intros hid Z vis S_ p tested. exact (demanded_projection_sound previous hid Z vis S_ p sound tested).
-  - apply demanded_alternatives_sound; [apply demanded_identity_sound|now apply demanded_carrier_or_structure_sound].
-Qed.
-
-Lemma displayed_comma_projection_either_sound source hid Z vis P p :
-  projection_test_sound source ->
-  displayed_comma_projection_either_b source hid Z vis P p = true ->
-  lies_over hid Z vis (gen P 0) p.
-Proof.
-  intros sound. unfold displayed_comma_projection_either_b.
-  rewrite existsb_exists. intros (flip & _ & tested).
-  apply orb_true_iff in tested as [ordinary|star].
-  - now apply (displayed_comma_projection_sound source sound hid Z vis flip).
-  - now apply (displayed_star_comma_projection_sound source hid Z vis flip).
 Qed.
 
 Lemma displayed_comma_projection_either_complete source hid Z vis P p flip :
@@ -125,19 +49,6 @@ Proof.
   apply postcomposition_argument_exact.
 Qed.
 
-Local Lemma displayed_disk_projection_at_sound source hid Z vis flip P S_ D demanded :
-  projection_test_sound source ->
-  displayed_disk_projection_at_b source hid Z vis flip P S_ D demanded = true ->
-  lies_over hid Z vis (gen P 0) demanded.
-Proof.
-  intros sound. unfold displayed_disk_projection_at_b.
-  destruct D as [| | | | | |Q [|i]| | |]; try discriminate.
-  destruct (disk_lift_source_candidate demanded) as [p|]; [|discriminate].
-  rewrite !andb_true_iff. intros [[tensor_eq projected] checked].
-  apply eqtm_eq in tensor_eq, projected. rewrite tensor_eq, projected.
-  apply lies_disk. now apply sound.
-Qed.
-
 Local Lemma displayed_disk_projection_at_complete source hid Z vis flip P S_ k p :
   gen P 0 = with_disk flip S_ k ->
   source hid Z vis S_ p = true ->
@@ -153,22 +64,6 @@ Proof.
   unfold displayed_disk_projection_at_b. rewrite disk_lift_source_candidate_exact, dimension.
   apply andb_true_iff. split; [|exact checked].
   apply andb_true_iff. split; apply eqtm_eq; [exact object|reflexivity].
-Qed.
-
-Lemma displayed_disk_projection_sound source hid Z vis P demanded :
-  projection_test_sound source ->
-  displayed_disk_projection_b source hid Z vis P demanded = true ->
-  lies_over hid Z vis (gen P 0) demanded.
-Proof.
-  intros sound. unfold displayed_disk_projection_b.
-  destruct (entries P) as [|e es]; [discriminate|].
-  destruct e as [| | |[|Xs T|] records| | | | | | |]; try discriminate.
-  destruct Xs as [|left [|right [|x rest]]]; try discriminate.
-  destruct es as [|e es]; [discriminate|].
-  destruct e, es; try discriminate.
-  rewrite orb_true_iff. intros [normal|flipped].
-  - exact (displayed_disk_projection_at_sound _ _ _ _ _ _ _ _ _ sound normal).
-  - exact (displayed_disk_projection_at_sound _ _ _ _ _ _ _ _ _ sound flipped).
 Qed.
 
 Lemma displayed_disk_projection_complete source hid Z vis (flip : bool) S_ k p :
@@ -190,40 +85,6 @@ Proof.
       (unwk 1 (wk 1 (disk k))) (unwk 1 (wk 1 S_)) (disk_proj false S_ k (core_at vis Z) p) = true).
     rewrite !unwk_wk. apply orb_true_iff. left.
     now apply displayed_disk_projection_at_complete.
-Qed.
-
-Local Lemma displayed_projection_step_sound source :
-  projection_test_sound source -> projection_test_sound (displayed_projection_step source).
-Proof.
-  intros sound hid Z vis S_ p tested. unfold displayed_projection_step in tested.
-  apply orb_true_iff in tested as [el|comma].
-  - now apply (displayed_el_projection_sound _ _ _ _ _ _ sound).
-  - destruct S_ as [| | | | | |P [|i]| | |]; try discriminate comma.
-    apply orb_true_iff in comma as [comma|disk].
-    + now apply (displayed_comma_projection_either_sound _ _ _ _ _ _ sound).
-    + now apply (displayed_disk_projection_sound _ _ _ _ _ _ sound).
-Qed.
-
-Theorem recursive_demanded_projection_sound previous fuel :
-  signature_checks_sound previous ->
-  projection_test_sound (recursive_demanded_projection fuel previous).
-Proof.
-  intros sound. induction fuel as [|fuel IH].
-  - change (projection_test_sound (fun hid Z vis S_ p =>
-      direct_demanded_projection previous hid Z vis S_ p ||
-        (demanded_value_projection_b 0 previous hid Z vis S_ p || false))).
-    apply demanded_alternatives_sound; [now apply direct_demanded_projection_sound|].
-    apply demanded_alternatives_sound.
-    + intros hid Z vis S_ p checked. now apply (demanded_value_projection_sound previous 0).
-    + intros hid Z vis S_ p. discriminate.
-  - change (projection_test_sound (fun hid Z vis S_ p =>
-      direct_demanded_projection previous hid Z vis S_ p ||
-        (demanded_value_projection_b (S fuel) previous hid Z vis S_ p ||
-         displayed_projection_step (recursive_demanded_projection fuel previous) hid Z vis S_ p))).
-    apply demanded_alternatives_sound; [now apply direct_demanded_projection_sound|].
-    apply demanded_alternatives_sound.
-    + intros hid Z vis S_ p checked. now apply (demanded_value_projection_sound previous (S fuel)).
-    + now apply displayed_projection_step_sound.
 Qed.
 
 Corollary recursive_demanded_projection_recovers_value previous hid Z vis w :

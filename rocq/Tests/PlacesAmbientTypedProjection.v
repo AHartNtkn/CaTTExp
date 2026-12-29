@@ -1,6 +1,5 @@
-(* A slice whose source is an ambient object with a displayed ambient map to
-   the core. The slice judgment can still use a witness for this source
-   that the executable slice check does not recover. *)
+(* The displayed ambient map supplies an exact slice demand in the
+   production checker. *)
 From CaTTExp.Checker Require Import Check SliceWitnesses RecursiveSliceWitnesses.
 From CaTTExp.Facts Require Import CoreFormation PlaceChecks Presupposition ProductProjectionTyping
   SliceWitnesses SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
@@ -109,14 +108,9 @@ Proof.
   - exists h. reflexivity.
 Qed.
 
-Theorem recovered_ambient_slice_step_accepts :
-  recovered_sliced_step (checks_at 2) [] Z [] body = true.
-Proof.
-  unfold recovered_sliced_step. apply orb_true_iff. right.
-  change (first_comparison_b (displayed_list_projection_b (demanded_projection (checks_at 2)))
-    [] Z [] prefix field_type (wk 3 h) && check_sliced (checks_at 2) [] Z [] prefix = true).
-  rewrite displayed_ambient_comparison_recovers_projection. reflexivity.
-Qed.
+Example ambient_slice_checker_uses_the_displayed_projection :
+  sliced_b 2 [] Z [] body = false /\ sliced_b 3 [] Z [] body = true.
+Proof. vm_compute. now split. Qed.
 
 Theorem ambient_projection_raw_term : star_term [] [] None value_over_core.
 Proof.
@@ -132,25 +126,10 @@ Local Lemma ambient_source_has_no_decoded_projection fuel :
   lies_b fuel [] Z prefix (wk 2 A) = None.
 Proof. now destruct fuel. Qed.
 
-Local Lemma ambient_slice_checker_rejects fuel :
-  sliced_b fuel [] Z [] body = false.
-Proof.
-  destruct fuel as [|fuel]; [reflexivity|].
-  change ((match lies_b fuel [] Z prefix (wk 2 A), lies_b fuel [] Z prefix (var 1) with
-    | Some q, Some q' => eqtm (wk 3 h) (wk 1 q)
-    | _, _ => false
-    end) && sliced_b fuel [] Z [] prefix = false).
-  now rewrite ambient_source_has_no_decoded_projection.
-Qed.
-
-Theorem ambient_projection_checker_rejects fuel :
-  term_b fuel [] [] None value_over_core = false.
-Proof.
-  destruct fuel as [|fuel]; [reflexivity|].
-  change ((cov_b fuel [] [] None Z || false) && placed_b fuel FirstOnly [] [] (Some Z) Psi
-    && over_core_b Z body && sliced_b fuel [] Z [] body = false).
-  now rewrite ambient_slice_checker_rejects, andb_false_r.
-Qed.
+Example ambient_projection_checker_accepts_the_structure :
+  term_b 5 [] [] None value_over_core = false /\
+  term_b 7 [] [] None value_over_core = true.
+Proof. vm_compute. now split. Qed.
 
 Local Definition empty_signature := Sg First [].
 Local Definition motive := eqT star (gen Psi 0) (gen Psi 0).
@@ -213,28 +192,9 @@ Proof.
   - now constructor.
 Qed.
 
-Theorem ambient_projection_no_naturality_premises fuel :
-  natural_premises_at fuel ambient empty_signature motive motive_data_over_core = None.
-Proof.
-  assert (invalid : motive_value_b fuel [] C (motive_direct value_over_core) = false).
-  {
-    change (term_b fuel [] [] None value_over_core && eqtm (val_source value_over_core) C = false).
-    now rewrite ambient_projection_checker_rejects.
-  }
-  assert (rejected : natural_b fuel empty_signature motive motive_data_over_core = false).
-  {
-    cbn [natural_b empty_signature sg_mor entries total dummies repeat app
-         motive_data_over_core motive_source].
-    do 5 (apply andb_false_iff; left).
-    apply andb_false_iff. now right.
-  }
-  unfold natural_premises_at. now rewrite rejected.
-Qed.
-
-Theorem ambient_projection_naturality_refused fuel :
-  run [] (S fuel) [] (j_natural ambient empty_signature motive motive_data_over_core) =
-  side_fails (j_natural ambient empty_signature motive motive_data_over_core).
-Proof. cbn [run run_at]. now rewrite ambient_projection_no_naturality_premises. Qed.
+Example ambient_projection_passes_the_naturality_side_check :
+  natural_b 20 empty_signature motive motive_data_over_core = true.
+Proof. vm_compute. reflexivity. Qed.
 
 Theorem ambient_projection_motive_forms_when_context_forms :
   derivable [] (j_ctx (sg_ctx (entries Psi) ++ ambient)) ->
@@ -354,15 +314,14 @@ Proof.
   split; [discriminate|now repeat constructor].
 Qed.
 
-Theorem ambient_projection_incomplete :
-  derivable [] (j_natural ambient empty_signature motive motive_data_over_core) /\
-  forall fuel, run [] (S fuel) [] (j_natural ambient empty_signature motive motive_data_over_core) =
-    side_fails (j_natural ambient empty_signature motive motive_data_over_core).
+Definition ambient_projection_naturality_judgment :=
+  j_natural ambient empty_signature motive motive_data_over_core.
+
+Theorem ambient_projection_naturality_derivable :
+  derivable [] ambient_projection_naturality_judgment.
 Proof.
-  split.
-  - apply ambient_projection_raw_naturality; [apply ambient_core_forms|].
-    now apply ambient_projection_formation_when_context_forms, ambient_full_context_forms.
-  - exact ambient_projection_naturality_refused.
+  apply ambient_projection_raw_naturality; [apply ambient_core_forms|].
+  now apply ambient_projection_formation_when_context_forms, ambient_full_context_forms.
 Qed.
 
 (* The two descriptions have identical entries, but their projections use

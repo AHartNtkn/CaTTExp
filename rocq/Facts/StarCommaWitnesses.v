@@ -69,48 +69,6 @@ Proof.
     unfold P. now rewrite unwk_wk, (star_comma_at_complete false N X F x M G r 1 0).
 Qed.
 
-Local Lemma displayed_star_comma_args_sound flip P direction N X :
-  displayed_star_comma_args flip P = Some (direction, N, X) ->
-  exists F x M G r, P = star_comma_sg direction N X F x M G r.
-Proof.
-  unfold displayed_star_comma_args.
-  destruct (entries P) as [|e1 es]; [discriminate|].
-  destruct e1 as [| | | | | | |k F G r bs| | |]; try discriminate.
-  destruct k; try discriminate.
-  destruct bs; try discriminate.
-  destruct es as [|e2 es]; [discriminate|].
-  destruct e2 as [| | |A s| | | | | | |]; try discriminate.
-  destruct A as [|Ys second|]; try discriminate.
-  destruct es as [|e3 es]; [discriminate|].
-  destruct e3 as [| | |B t| | | | | | |]; try discriminate.
-  destruct B as [|Xs first|]; try discriminate.
-  destruct es as [|e4 es]; [discriminate|].
-  destruct e4; try discriminate.
-  destruct es; try discriminate.
-  destruct flip; cbn [option_map];
-    match goal with
-    | |- context [star_comma_at ?P ?Y ?r ?flip ?U ?V] =>
-        destruct (star_comma_at P Y r flip U V)
-          as [[[[[[direction' N'] F'] x] M] G']|] eqn:decoded; [|discriminate]
-    end;
-    intros [= <- <- <-]; exists F', x, M, G', r;
-    exact (PlaceDecoders.star_comma_at_sound _ _ _ _ _ _ _ decoded).
-Qed.
-
-Lemma displayed_star_comma_projection_sound source hid Z vis flip P demanded :
-  projection_test_sound source ->
-  displayed_star_comma_projection_b source hid Z vis flip P demanded = true ->
-  lies_over hid Z vis (gen P 0) demanded.
-Proof.
-  intros sound. unfold displayed_star_comma_projection_b.
-  destruct (displayed_star_comma_args flip P) as [[[direction N] X]|] eqn:decoded; [|discriminate].
-  destruct (hd_error (displayed_coherence_args demanded)) as [p|]; [|discriminate].
-  rewrite !andb_true_iff. intros [[exact_demand source_ok] fixed].
-  apply eqtm_eq in exact_demand. subst demanded.
-  apply displayed_star_comma_args_sound in decoded as (F & x & M & G & r & ->).
-  apply lies_star_comma; [now apply sound|now apply fixed_in_b_sound].
-Qed.
-
 Lemma displayed_star_comma_projection_complete source hid Z vis flip N X F x M G r p :
   let P := star_comma_sg flip N X F x M G r in
   source hid Z vis X p = true -> fixed_in vis hid N ->
@@ -126,19 +84,6 @@ Proof.
     source hid Z vis X p && fixed_in_b vis hid N = true).
   rewrite (Logic.proj2 (eqtm_eq _ _) eq_refl), source_ok.
   now apply over_last_iff.
-Qed.
-
-Lemma star_carrier_projection_sound hid Z vis flip P demanded :
-  star_carrier_projection hid Z vis flip P = Some demanded ->
-  lies_over hid Z vis (gen P 0) demanded.
-Proof.
-  unfold star_carrier_projection.
-  destruct (displayed_star_comma_args flip P) as [[[direction N] X]|] eqn:decoded; [|discriminate].
-  destruct X as [i| | | | | | | | |]; try discriminate.
-  destruct (fixed_in_b vis hid N) eqn:fixed; [|discriminate].
-  destruct (slice_carrier_projection Z vis i) as [p|] eqn:source; [|discriminate].
-  intros [= <-]. apply displayed_star_comma_args_sound in decoded as (F & x & M & G & r & ->).
-  apply lies_star_comma; [exact (slice_carrier_projection_sound hid Z vis i p source)|now apply fixed_in_b_sound].
 Qed.
 
 Lemma star_carrier_projection_complete hid Z vis flip N i F x M G r q :

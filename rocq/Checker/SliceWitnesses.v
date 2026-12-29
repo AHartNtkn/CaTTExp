@@ -1,5 +1,5 @@
 (* Candidate recovery for comparisons written in Core(Z) slices. *)
-From CaTTExp.Checker Require Export Check.
+From CaTTExp.Checker Require Export SignatureChecks.
 
 Definition slice_source_candidate (A : ty) (w : tm) : option tm :=
   match A, w with
@@ -102,22 +102,6 @@ Definition last_comparison_b (sources : list_projection_test) (target : projecti
       | None => false
       end
   | _, _ => false
-  end.
-
-(* A local replacement for the comparison cases of [sliced_step]. It keeps
-   the other checks and their existing fuel discipline. *)
-Definition recovered_sliced_step previous hid Z vis es : bool :=
-  sliced_step previous hid Z vis es ||
-  let source := demanded_projection previous in
-  let sources := displayed_list_projection_b source in
-  match es with
-  | over w :: field A _ :: rest =>
-      first_comparison_b sources hid Z vis rest A w &&
-        check_sliced previous hid Z vis rest
-  | field comparison _ :: field A _ :: rest =>
-      last_comparison_b sources source hid Z (rest ++ vis) A comparison &&
-        check_sliced previous hid Z vis rest
-  | _ => false
   end.
 
 Definition displayed_comma_sides_b (source : projection_test) hid Z vis N Q a x p :=

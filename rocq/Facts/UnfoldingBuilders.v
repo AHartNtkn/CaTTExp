@@ -19,17 +19,24 @@ Proof.
   exact (translate P f _ (fun _ => eq_refl)).
 Qed.
 
+Lemma unfold_sig_from_template d width es args :
+  let P := Sg d (fold_left (fun es e => record es (lower_entry (width + total entry_size es) e) :: es) es []) in
+  Sg' P = P -> Sg' (sig d width es args) = sig d width es (Args args).
+Proof.
+  cbn zeta. intro fixed. unfold sig, sig_with.
+  destruct (unfold_substitution h b) as (_ & _ & _ & translate & _).
+  unfold sub_sg. rewrite translate with (g := at_ (rev (Args args))).
+  - now rewrite fixed.
+  - intro i. unfold unfold_args. rewrite <- map_rev. apply unfold_at.
+Qed.
+
 Lemma unfold_sig d width es args :
   list_head_bound entry_head_bound es <= h ->
   Sg' (sig d width es args) = sig d width es (Args args).
 Proof.
-  intro bounded. unfold sig, sig_with.
+  intro bounded. apply unfold_sig_from_template.
   destruct (unfold_head_bounded_syntax h b) as (_ & _ & _ & fixed & _).
-  destruct (unfold_substitution h b) as (_ & _ & _ & translate & _).
-  unfold sub_sg. rewrite translate with (g := at_ (rev (Args args))).
-  - fold (sub_sg (at_ (rev (Args args)))). f_equal. apply fixed.
-    apply recorded_template_head_bound; [exact bounded|apply Nat.le_0_l].
-  - intro i. unfold unfold_args. rewrite <- map_rev. apply unfold_at.
+  apply fixed, recorded_template_head_bound; [exact bounded|apply Nat.le_0_l].
 Qed.
 
 Lemma unfold_pull_sg E S X p f :

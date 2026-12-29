@@ -15,7 +15,7 @@ Proof.
     + exact (term_step_sound _ previous).
     + exact (family_step_sound _ previous).
     + exact (lies_step_sound _ previous).
-    + exact (sliced_step_sound _ previous).
+    + exact (sliced_step_sound _ previous fuel).
 Qed.
 
 Theorem term_places_sound fuel vis hid bz w :

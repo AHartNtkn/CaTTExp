@@ -157,6 +157,10 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 `Facts/NullaryWhiskCoherence.v` treats the two vertices used to insert a nullary map into a directed globe. For the generic labels, `nullary_whisk_exactly_one_map` and `nullary_whisk_exactly_one_cell` prove uniqueness at dimension zero and in positive dimensions. `nullary_whisk_value_image` computes the image of the composite when the values of both vertices and the remaining inputs are the indicated generators.
 
+`Facts/ArrowEndpointFormation.v` · `nullary_whisk_as_coherence` identifies the exact coherence term used to insert a nullary map at the cell’s gap. `nullary_template_typed_context` forms the generic context. `nullary_template_typed_arguments` types the arguments and recovers the original type by substitution. Applying the uniqueness results to this context and typing the resulting endpoint term remain open.
+
+`Facts/ArrowMapShape.v` computes the endpoints and tensor type when the input is a multimap. `Facts/ArrowMoveZero.v` · `arrow_move_zero_typed` proves typing of the move in this case, with any lists of inputs on either side of the free arrow. The directed cell stands in gap `length Xs`, while the two equalities stand in gap `length (Xs ++ Ys)`. The theorem `arrow_part_zero_formed_from_at_arrow` forms the last comparison given the tensor type, the typed `at_arrow` term and the other displayed premises. Typing `at_arrow` and treating moves in higher dimensions remain open.
+
 `Facts/ArrowTelescopeFormation.v` · `arrow_contraction_point_typing` proves that the four terms supplied by (arrow) give typed arguments for its telescope. Substituting the earlier terms into each declaration recovers the type in the corresponding rule. `arrow_contraction_beta_formation` uses the resulting point to prove formation of the (con-β) result. Formation of the arrow telescope itself remains open. The lift and morphism telescopes still need both formation and point typing.
 
 ## Theorem 7 and the domain of contraction

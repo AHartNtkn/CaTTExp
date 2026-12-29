@@ -97,6 +97,7 @@ Facts/WhiskScope.v
 Facts/CompositeScope.v
 Facts/ArrowTensorScope.v
 Facts/ArrowMoveScope.v
+Facts/ArrowMapShape.v
 Facts/CompositionSubstitution.v
 Facts/InverseResidualSubstitution.v
 Facts/WhiskSubstitution.v
@@ -130,6 +131,8 @@ Facts/ContractionReflexivity.v
 Facts/EqualityTelescopeFormation.v
 Facts/ResidualTelescopeFormation.v
 Facts/ArrowTelescopeFormation.v
+Facts/ArrowEndpointFormation.v
+Facts/ArrowMoveZero.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

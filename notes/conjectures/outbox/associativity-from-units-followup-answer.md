@@ -122,3 +122,58 @@ For the original problem without added naturality, the precise
 extra input in this argument is the comparison in §1. Uniqueness
 of a family for fixed data does not directly give a map between
 families for different data.
+
+## 5. Question B reduces to a single triangle
+
+Here is a reduction, **not a proof of B**. In addition to the
+associativity path of §3, we need its compatibility at two trailing
+identities. One can arrange this without a pentagon.
+
+Write ρ for the chosen right unitor and α for the generic
+associativity path from the left bracketing to the right. At
+(p,1,1) identify both bracketings with p, on the left by two right
+unitors and on the right by first reducing 1 ; 1 and then applying
+ρ. This turns α into a loop L(p) of p relative to the two ends.
+It is natural under every map since the construction uses generic
+paths. Change α(p,q,r) by following it with the loop obtained by
+applying (–) ; (q ; r) to the reverse of L(p). At q = r = 1 this
+loop reduces to the reverse of L(p) by naturality of the unit
+homotopy on the space of arrows with fixed endpoints. The modified
+associator now induces the constant loop under the two reductions.
+The unit at an identity here is the image of the one in *, so
+the two unit choices there agree.
+
+Take the object T obtained by attaching D² to the chain
+u → x → v along the source face of D² mapped to the composite
+of the two generating arrows r,y. Write k : r ; y → t for the
+attached cell. It suffices to prove in u↓T that
+
+    [y; 1] ; [1; k] = [y; k]                     (†)
+
+over ρ(y). In fact every instance with first filler an identity
+is its image under a map out of this pushout. In the general
+case use (†) first with μ and then with μ ; κ to obtain
+
+    [y; μ] ; [1; κ]
+      = ([y; 1] ; [1; μ]) ; [1; κ]
+      = [y; 1] ; ([1; μ] ; [1; κ])
+      = [y; 1] ; [1; μ ; κ]
+      = [y; μ ; κ].
+
+The third step is composition in the fixed-target fibre, whose
+inclusion into the comma object preserves composition. For the
+projection of this calculation, the first step reverses the
+reduction of the inner y ; 1 in (y ; 1) ; 1. The normalized
+associator identifies the two complete reductions to y. The
+last two steps perform the reduction of y ; (1 ; 1). Hence the
+whole path projects to ρ(y), as required.
+
+Equivalently, the test can be made in I ⊗ I. In the generating
+square take r,y along the source route, t along the target route
+and k the generating filler. This instance follows from (†) by
+the pushout. Conversely map the square to T using r,y on the
+source route and t followed by an identity on the other route,
+transporting k along the right unitor of t. Axiom 4 gives the
+map and the resulting instance reduces to (†). This test keeps
+both r and y arbitrary. Testing only r = 1 would require a
+further argument.

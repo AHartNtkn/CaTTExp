@@ -89,21 +89,25 @@ Proof.
     + apply IH. constructor; [eexists; reflexivity|exact same].
 Qed.
 
-Lemma is_carrier_substituted_entries f es i :
-  is_carrier (substitute_entries f es) i = is_carrier es i.
+Lemma carrier_at_inside es i : carrier_at es i -> i < total entry_size es.
 Proof.
-  unfold is_carrier, locate.
-  pose proof (locate_substituted_entries f es [] [] i (Forall2_nil _)) as located.
-  destruct (locate_ [] (substitute_entries f es) i) as [(((ls', e'), rs'), j')|],
-    (locate_ [] es i) as [(((ls, e), rs), j)|]; try contradiction; try reflexivity.
-  destruct located as (_ & -> & _). now destruct e.
+  intros [later earlier].
+  rewrite total_entry_size_app. cbn [total entry_size]. lia.
 Qed.
 
 Lemma is_carrier_inside es i : is_carrier es i = true -> i < total entry_size es.
+Proof. intros found. now apply carrier_at_inside, is_carrier_iff. Qed.
+
+Lemma carrier_at_substituted_entries f es i :
+  carrier_at es i -> carrier_at (substitute_entries f es) i.
 Proof.
-  unfold is_carrier, locate.
-  destruct (locate_ [] es i) as [(((ls, e), rs), j)|] eqn:located; [|discriminate].
-  intros _. exact (locate_inside_entries es [] i e ls rs j located).
+  intros [later earlier].
+  rewrite substitute_entries_app, substitute_entries_cons.
+  set (local := up_sub (total entry_size (carrier :: earlier)) f).
+  change (carrier_at (substitute_entries local later ++ carrier :: substitute_entries f earlier)
+    (total entry_size later)).
+  rewrite <- (substitute_entries_size local later).
+  apply carrier_at_prefix.
 Qed.
 
 Lemma el_of_substituted_entries f es i :
@@ -219,15 +223,15 @@ Proof.
   change (not_total es (var i) -> not_total (substitute_entries f es) (up_sub (total entry_size es) f i)).
   unfold up_sub. destruct (i <? total entry_size es) eqn:local.
   - unfold not_total, is_place.
-    rewrite is_carrier_substituted_entries.
-    change ((comp_index es i <> None -> is_carrier es i = true) ->
-      comp_index (entries (sub_sg f (Sg First es))) i <> None -> is_carrier es i = true).
+    change ((comp_index es i <> None -> carrier_at es i) ->
+      comp_index (entries (sub_sg f (Sg First es))) i <> None ->
+      carrier_at (substitute_entries f es) i).
     rewrite (comp_index_substituted_signature f (Sg First es) i).
-    exact (fun keep => keep).
+    intros keep inside. now apply carrier_at_substituted_entries, keep.
   - intros _.
     destruct (f (i - total entry_size es)) as [j| | | | | | | | |]; try exact I.
     change (is_place (substitute_entries f es) (total entry_size es + j) ->
-      is_carrier (substitute_entries f es) (total entry_size es + j) = true).
+      carrier_at (substitute_entries f es) (total entry_size es + j)).
     intros inside. exfalso. apply inside, comp_index_outside. rewrite substitute_entries_size. lia.
 Qed.
 

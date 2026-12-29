@@ -1,35 +1,8 @@
 (* A projection found at a carrier keeps its index and acts on its target type. *)
 From Stdlib Require Import PeanoNat List Lia.
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import PlacesAmbientFamilies PlacesAmbientSyntax SourceSubstitution.
+From CaTTExp.Facts Require Import PlacesAmbientSyntax SourceMap SourceSubstitution.
 Import ListNotations.
-
-Local Lemma locate_decomposition es later i ls e rs j :
-  locate_ later es i = Some (ls, e, rs, j) ->
-  rev ls ++ e :: rs = rev later ++ es /\ j < entry_size e.
-Proof.
-  revert later i. induction es as [|a es IH]; intros later i found; [discriminate|].
-  cbn [locate_] in found. destruct (i <? entry_size a) eqn:inside.
-  - inversion found; subst. split; [reflexivity|now apply Nat.ltb_lt].
-  - destruct (IH (a :: later) _ found) as [decomposition within].
-    cbn [rev] in decomposition. rewrite <- app_assoc in decomposition.
-    now split.
-Qed.
-
-Local Lemma locate_after_prefix before e rs later j :
-  j < entry_size e ->
-  locate_ later (before ++ e :: rs) (total entry_size before + j) =
-  Some (rev before ++ later, e, rs, j).
-Proof.
-  revert later. induction before as [|a before IH]; intros later within.
-  - cbn [app total locate_ Nat.add rev]. apply Nat.ltb_lt in within. now rewrite within.
-  - cbn [app total locate_].
-    assert ((entry_size a + total entry_size before + j <? entry_size a) = false)
-      by (apply Nat.ltb_ge; lia).
-    rewrite H. replace (entry_size a + total entry_size before + j - entry_size a)
-      with (total entry_size before + j) by lia.
-    rewrite IH by exact within. cbn [rev]. now rewrite <- app_assoc.
-Qed.
 
 Local Lemma projection_at_carrier before rs B :
   let es := before ++ proj B :: carrier :: rs in
@@ -45,12 +18,6 @@ Proof.
   rewrite rev_app_distr. reflexivity.
 Qed.
 
-Local Lemma reversed_entry_width es : total entry_size (rev es) = total entry_size es.
-Proof.
-  induction es as [|e es IH]; [reflexivity|].
-  cbn [rev total]. rewrite total_entry_size_app, IH. cbn [total]. lia.
-Qed.
-
 Local Lemma projection_decomposition es i p D :
   proj_of es i = Some (p, D) ->
   exists before B rs,
@@ -61,8 +28,7 @@ Proof.
   destruct (locate_ [] es i) as [[[[ls e] rs] j]|] eqn:found; [|discriminate].
   destruct ls as [|a ls]; [discriminate|]. destruct a, e; try discriminate.
   intros same. injection same as <- <-.
-  destruct (locate_decomposition _ _ _ _ _ _ _ found) as [decomposition within].
-  pose proof (PlacesAmbientFamilies.locate_width_before _ _ _ _ _ _ _ found) as skipped.
+  destruct (locate_decomposition _ _ _ _ _ _ _ found) as (decomposition & within & skipped).
   exists (rev ls), B, rs.
   cbn [rev app] in decomposition. rewrite <- app_assoc in decomposition.
   cbn [app] in decomposition. split; [now symmetry|].

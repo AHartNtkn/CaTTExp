@@ -1,5 +1,5 @@
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders.
+From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders SourceMap.
 
 Local Lemma first_some_sound {A} (valid : A -> Prop) (a b : option A) q :
   (forall u, a = Some u -> valid u) ->
@@ -95,7 +95,8 @@ Proof.
     + destruct (is_carrier vis (S i)) eqn:carrier.
       * destruct (nth_error (sg_ctx vis) i) as [A|] eqn:decl; [|discriminate].
         destruct (eqty (wk_ty (S i) A) (maps [var (S i)] C)) eqn:ty; [|discriminate].
-        intro H. injection H as <-. apply eqty_eq in ty. now apply lies_carrier with A.
+        intro H. injection H as <-. apply eqty_eq in ty.
+        apply is_carrier_iff in carrier. now apply lies_carrier with A.
       * destruct (find _ (els vis)) as [(j, F)|] eqn:found; [|discriminate].
         apply find_some in found as [el total]. apply els_sound in el.
         apply eqtm_eq in total.
@@ -246,6 +247,7 @@ Proof.
     destruct (check_lies previous hid Z (es ++ vis) (var i)) as [q'|] eqn:target; [|discriminate check].
     apply slice_list_test_sound in source. rewrite base in source.
     apply slice_right_test_sound in check.
+    apply is_carrier_iff in carrier_case.
     eapply sliced_first; try eassumption.
     + eapply check_sliced_sound; eassumption.
     + eapply check_lies_sound; eassumption.

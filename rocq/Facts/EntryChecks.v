@@ -1,5 +1,5 @@
 (* Entry and carrier-source checks, assuming the preceding fuel step is sound. *)
-From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders.
+From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders SourceMap.
 
 Local Lemma mode_eqb_false m n : mode_eqb m n = false -> m <> n.
 Proof. intros different ->. destruct n; discriminate. Qed.
@@ -8,6 +8,16 @@ Local Lemma star_type_b_sound A : star_type_b A = true -> star_type A.
 Proof.
   induction A as [|Xs Z|[|] g A IH t u]; cbn; try discriminate; auto.
   destruct A; cbn; auto; discriminate.
+Qed.
+
+Local Lemma star_cell_faces_iff k (bs : list (tm * tm)) :
+  (match bs with [] => true | _ => eqk k Eq && Nat.even (length bs) end) = true <->
+  (bs <> [] -> k = Eq /\ Nat.Even (length bs)).
+Proof.
+  destruct bs as [|face bs].
+  - split; [intros _ nonempty; contradiction (nonempty eq_refl)|intros _; reflexivity].
+  - rewrite andb_true_iff, eqk_eq, Nat.even_spec.
+    split; [intros valid _; exact valid|intros valid; apply valid; discriminate].
 Qed.
 
 Local Lemma recorded_list_sound es Xs rs :
@@ -117,7 +127,7 @@ Proof.
     + now apply recorded_list_sound.
     + destruct m; repeat rewrite andb_true_iff in places.
       * destruct places as [sources target]. destruct Z; try discriminate.
-        apply between_first; [reflexivity | | exact target].
+        apply between_first; [reflexivity | | now apply is_carrier_iff].
         eapply forallb_sound; [apply (check_cov_sound _ sound) | exact sources].
       * destruct places as [[target total] source].
         apply existsb_exists in source as (i & index & source).
@@ -165,8 +175,7 @@ Proof.
     + now apply negb_true_iff, mode_eqb_false in mode.
     + intros ->. now apply (check_from_sound _ sound).
     + destruct m; intros mode_ok; try contradiction; now apply (check_cov_sound _ sound).
-    + destruct bs; [contradiction | intros _].
-      apply andb_true_iff in cells as [kind parity]. split; [now apply eqk_eq | exact parity].
+    + now apply star_cell_faces_iff.
     + now apply recorded_b_sound.
   - destruct H as [[mode alone] checked].
     destruct m; try discriminate.
@@ -191,14 +200,14 @@ Lemma from_step_sound previous : signature_checks_sound previous ->
   forall vis hid bz es t, from_step previous vis hid bz es t = true -> from_carrier vis hid bz es t.
 Proof.
   intros sound vis hid bz es [i| | | | | |P [|j]| | |]; cbn [from_step]; try discriminate.
-  - apply from_X.
+  - intro found. now apply from_X, is_carrier_iff.
   - intros H. apply orb_true_iff in H as [comma | star_comma].
     + apply existsb_exists in comma as (flip & _ & comma).
       destruct (comma_args flip P) as [[[[[[g N] X] Q] a] x]|] eqn:shape; try discriminate.
       destruct X as [i| | | | | | | | |]; try discriminate.
       repeat rewrite andb_true_iff in comma. destruct comma as [[[[carrier gap] base] target] map].
       apply comma_args_sound in shape. subst P.
-      apply from_XN; [exact carrier | now apply Nat.leb_le | | |].
+      apply from_XN; [now apply is_carrier_iff | now apply Nat.leb_le | | |].
       * now apply (check_fixed_sound _ sound).
       * now apply (check_fixed_sound _ sound).
       * apply orb_true_iff in map as [closed | value_map].
@@ -214,7 +223,7 @@ Proof.
         try discriminate.
       repeat rewrite andb_true_iff in star_comma. destruct star_comma as [[[base domain] target] map].
       apply star_comma_args_sound in shape as [r ->].
-      apply from_XN_star; [exact carrier | | | |].
+      apply from_XN_star; [now apply is_carrier_iff | | | |].
       * intros ->. now apply eqtm_eq.
       * now apply (check_fixed_sound _ sound).
       * now apply (check_family_sound _ sound).

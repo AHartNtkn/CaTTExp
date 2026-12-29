@@ -77,7 +77,7 @@ Qed.
 
 Lemma slice_first_after f hid Z vis es A r Xs i q q' w :
   slice_prefix_after f hid Z vis es -> of_maps A ->
-  base_type A = (Xs, var i) -> is_carrier es i = true ->
+  base_type A = (Xs, var i) -> carrier_at es i ->
   list_over (place_hidden f hid) (slice_base f hid Z) (place_entries f vis hid es ++ place_visible f vis hid)
   (sub_args (place_entry_sub f vis hid es) Xs) (sub (place_entry_sub f vis hid es) q) ->
   lies_over (place_hidden f hid) (slice_base f hid Z) (place_entries f vis hid es ++ place_visible f vis hid)
@@ -87,7 +87,7 @@ Lemma slice_first_after f hid Z vis es A r Xs i q q' w :
 Proof.
   intros tail' maps base carrier sources' target' right.
   assert (kept : sub (place_entry_sub f vis hid es) (var i) = var i)
-    by now apply place_entry_sub_var, is_carrier_inside.
+    by now apply place_entry_sub_var, carrier_at_inside.
   rewrite kept in target'. unfold slice_prefix_after. rewrite !place_entry_sub_cons.
   change (sliced (place_hidden f hid) (slice_base f hid Z) (place_visible f vis hid)
     (over (sub (place_entry_sub f vis hid (field A r :: es)) w) ::
@@ -95,7 +95,7 @@ Proof.
   rewrite (SourceSubstitution.sub_agree w _ _ (place_entry_sub_next f vis hid (field A r) es)).
   eapply sliced_first; [exact tail'| | |exact sources'|exact target'|].
   + rewrite base_type_substitution, base; [cbn [fst snd]; now rewrite kept|exact maps].
-  + unfold place_entries. now rewrite is_carrier_substituted_entries.
+  + unfold place_entries. now apply carrier_at_substituted_entries.
   + rewrite <- place_core_at. apply right_base_ambient_substitution; [exact maps|exact right].
 Qed.
 

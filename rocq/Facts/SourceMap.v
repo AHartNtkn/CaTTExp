@@ -4,6 +4,60 @@ From CaTTExp.Kernel Require Import Morphisms.
 From CaTTExp.Facts Require Import Substitution.
 Import ListNotations.
 
+Lemma locate_decomposition es later i ls e rs j :
+  locate_ later es i = Some (ls, e, rs, j) ->
+  rev ls ++ e :: rs = rev later ++ es /\
+  j < entry_size e /\
+  total entry_size ls + j = total entry_size later + i.
+Proof.
+  revert later i. induction es as [|a es IH]; intros later i found; [discriminate|].
+  cbn [locate_] in found. destruct (i <? entry_size a) eqn:inside.
+  - inversion found; subst. apply Nat.ltb_lt in inside. now repeat split.
+  - destruct (IH (a :: later) _ found) as (layout & within & offset).
+    cbn [rev] in layout. rewrite <- app_assoc in layout.
+    apply Nat.ltb_ge in inside. cbn [total] in offset.
+    repeat split; try assumption. lia.
+Qed.
+
+Lemma locate_after_prefix before e rs later j :
+  j < entry_size e ->
+  locate_ later (before ++ e :: rs) (total entry_size before + j) =
+  Some (rev before ++ later, e, rs, j).
+Proof.
+  revert later. induction before as [|a before IH]; intros later within.
+  - cbn [app total locate_ Nat.add rev]. apply Nat.ltb_lt in within. now rewrite within.
+  - cbn [app total locate_].
+    assert (after : (entry_size a + total entry_size before + j <? entry_size a) = false)
+      by (apply Nat.ltb_ge; lia).
+    rewrite after. replace (entry_size a + total entry_size before + j - entry_size a)
+      with (total entry_size before + j) by lia.
+    rewrite IH by exact within. cbn [rev]. now rewrite <- app_assoc.
+Qed.
+
+Lemma reversed_entry_width es : total entry_size (rev es) = total entry_size es.
+Proof.
+  assert (app_width : forall before after,
+    total entry_size (before ++ after) = total entry_size before + total entry_size after).
+  { intros before after. induction before; cbn; lia. }
+  induction es as [|e es IH]; [reflexivity|].
+  cbn [rev total]. rewrite app_width, IH. cbn [total]. lia.
+Qed.
+
+Lemma is_carrier_iff es i : is_carrier es i = true <-> carrier_at es i.
+Proof.
+  split.
+  - unfold is_carrier, locate.
+    destruct (locate_ [] es i) as [(((ls, e), rs), j)|] eqn:found; [|discriminate].
+    destruct e; try discriminate. intros _.
+    destruct (locate_decomposition _ _ _ _ _ _ _ found) as (layout & within & offset).
+    cbn [rev app] in layout. cbn [entry_size total] in within, offset.
+    replace i with (total entry_size (rev ls)) by (rewrite reversed_entry_width; lia).
+    rewrite <- layout. apply carrier_at_prefix.
+  - intros [later earlier]. unfold is_carrier, locate.
+    replace (total entry_size later) with (total entry_size later + 0) by lia.
+    rewrite locate_after_prefix by (cbn [entry_size]; lia). reflexivity.
+Qed.
+
 Local Lemma locate_outside later es i :
   total entry_size es <= i -> locate_ later es i = None.
 Proof.

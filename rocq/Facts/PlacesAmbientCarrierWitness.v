@@ -1,14 +1,13 @@
 (* The projection of a carrier in a slice is its own companion field. *)
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import PlacesAmbientFamilies PlacesAmbientSyntax ProjectionSubstitution.
+From CaTTExp.Facts Require Import PlacesAmbientSyntax SourceMap.
 
 Local Lemma el_total_is_not_carrier es i F j :
   el_of es i = Some F -> fam_total F = var j -> is_carrier es j = false.
 Proof.
   unfold el_of, locate.
   destruct (locate_ [] es i) as [(((later, e), rs), p)|] eqn:located; [|discriminate].
-  pose proof (PlacesAmbientFamilies.locate_width_before _ _ _ _ _ _ _ located) as width.
-  destruct (ProjectionSubstitution.locate_decomposition _ _ _ _ _ _ _ located) as [layout part].
+  destruct (locate_decomposition _ _ _ _ _ _ _ located) as (layout & part & width).
   destruct later as [|d later]; [discriminate|].
   destruct d as [|B|v s| | | | | | | |]; try discriminate.
   - destruct later as [|d later]; [discriminate|].
@@ -19,20 +18,20 @@ Proof.
     change (var (7 + (i - 1 - 8)) = var j) in total_is_var.
     injection total_is_var as index.
     assert (position : j = total entry_size (rev later) + 7).
-    { rewrite ProjectionSubstitution.reversed_entry_width. lia. }
+    { rewrite reversed_entry_width. lia. }
     cbn [rev] in layout. rewrite <- !app_assoc in layout. cbn [app] in layout.
     rewrite <- layout, position. unfold is_carrier, locate.
-    rewrite ProjectionSubstitution.locate_after_prefix; [reflexivity|change (7 < 8); lia].
+    rewrite locate_after_prefix; [reflexivity|change (7 < 8); lia].
   - destruct e; try discriminate.
     intros [= <-] total_is_var.
     cbn [total entry_size] in width, part. unfold fib_size in width.
     change (var (7 + (i - 8)) = var j) in total_is_var.
     injection total_is_var as index.
     assert (position : j = total entry_size (rev later) + 7).
-    { rewrite ProjectionSubstitution.reversed_entry_width. lia. }
+    { rewrite reversed_entry_width. lia. }
     cbn [rev] in layout. rewrite <- app_assoc in layout. cbn [app] in layout.
     rewrite <- layout, position. unfold is_carrier, locate.
-    rewrite ProjectionSubstitution.locate_after_prefix; [reflexivity|change (7 < 8); lia].
+    rewrite locate_after_prefix; [reflexivity|change (7 < 8); lia].
 Qed.
 
 Theorem carrier_projection_is_companion hid Z vis i q :

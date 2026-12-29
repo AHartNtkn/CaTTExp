@@ -297,7 +297,8 @@ Proof.
     pose proof (parts 1 ltac:(destruct k, bs; cbn [entry_size]; lia)) as second.
     assert (even : Nat.even (length bs) = true).
     { destruct bs; [reflexivity|].
-      match goal with consistent : _ -> k = Eq /\ Nat.even _ = true |- _ =>
+      apply Nat.even_spec.
+      match goal with consistent : _ -> k = Eq /\ Nat.Even _ |- _ =>
         exact (Logic.proj2 (consistent ltac:(discriminate)))
       end. }
     cbn [part_ty] in first, second.

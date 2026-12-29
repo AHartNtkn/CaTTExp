@@ -1,6 +1,6 @@
 (* Soundness of the nonrecursive place checks and the interface for one fuel step. *)
 From CaTTExp.Checker Require Export Check.
-From CaTTExp.Facts Require Import Equality Substitution.
+From CaTTExp.Facts Require Import Equality SourceMap SourceSubstitution Substitution.
 Import ListNotations.
 
 Record signature_checks_sound (checks : signature_checks) : Prop := {
@@ -39,8 +39,16 @@ Proof.
   intros accepted x occurs. apply sound, accepted, occurs.
 Qed.
 
+Lemma over_last_iff k t : over_last k t = true <-> over_ctx k t.
+Proof.
+  unfold over_last, over_ctx. rewrite eqtm_eq.
+  split.
+  - intro same. now exists (unwk k t).
+  - intros [u <-]. now rewrite unwk_wk.
+Qed.
+
 Lemma over_last_sound k t : over_last k t = true -> over_ctx k t.
-Proof. intro H. exists (unwk k t). now apply eqtm_eq. Qed.
+Proof. apply over_last_iff. Qed.
 
 Lemma fixed_in_b_sound vis hid t : fixed_in_b vis hid t = true -> fixed_in vis hid t.
 Proof. apply over_last_sound. Qed.
@@ -58,12 +66,15 @@ Qed.
 Lemma of_maps_b_sound A : of_maps_b A = true -> of_maps A.
 Proof. induction A as [|Xs Z|k g A IH t u]; cbn; auto; discriminate. Qed.
 
-Lemma recorded_b_sound es t r : recorded_b es t r = true -> recorded es t r.
+Lemma recorded_b_iff es t r : recorded_b es t r = true <-> recorded es t r.
 Proof.
-  destruct r as [m|]; cbn [recorded_b recorded]; [|exact (fun H => H)].
-  rewrite andb_true_iff, Nat.leb_le.
-  intros [bound weakened]. split; [exact bound|now apply over_last_sound].
+  destruct r as [m|]; cbn [recorded_b recorded].
+  - now rewrite andb_true_iff, Nat.leb_le, over_last_iff.
+  - apply over_last_iff.
 Qed.
+
+Lemma recorded_b_sound es t r : recorded_b es t r = true -> recorded es t r.
+Proof. apply recorded_b_iff. Qed.
 
 Lemma same_sign_b_sound a b : same_sign_b a b = true -> same_sign a b.
 Proof. destruct a as [[[] []]|], b as [[[] []]|]; cbn; auto; discriminate. Qed.
@@ -72,7 +83,7 @@ Lemma not_total_b_sound vis Z : not_total_b vis Z = true -> not_total vis Z.
 Proof.
   destruct Z; cbn [not_total_b not_total]; try exact (fun _ => I).
   rewrite orb_true_iff, negb_true_iff, opt_false_iff.
-  intros [absent|carrier] place; [contradiction|exact carrier].
+  intros [absent|carrier] place; [contradiction|now apply is_carrier_iff].
 Qed.
 
 Lemma over_core_b_sound Z es : over_core_b Z es = true -> over_core Z es.
@@ -100,7 +111,7 @@ Proof.
     + apply andb_true_iff in open_place as [valid placed_P].
       apply andb_true_iff in valid as [bound carrier].
       apply Nat.ltb_lt in bound.
-      eapply cov_form; [exact carrier | exact bound | reflexivity |].
+      eapply cov_form; [now apply is_carrier_iff | exact bound | reflexivity |].
       now apply (check_placed_sound previous sound).
 Qed.
 
@@ -159,14 +170,6 @@ Proof.
     + now apply (check_placed_sound previous sound).
     + now apply over_core_b_sound.
     + now apply (check_sliced_sound previous sound).
-Qed.
-
-Local Lemma unwk_wk k t : unwk k (wk k t) = t.
-Proof.
-  unfold unwk, wk. rewrite (ren_ren (Nat.add k) (fun n => n - k) (fun n => n)).
-  - pose proof (ren_ty_as_sub (fun n => n) (maps [] t)) as same.
-    rewrite sub_ty_identity in same by (intro n; reflexivity). now injection same.
-  - intro n. lia.
 Qed.
 
 Local Lemma unwk_under_one j t :

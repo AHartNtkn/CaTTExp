@@ -215,7 +215,7 @@ Proof.
       * apply (between_last _ _ _ _ _ [] (var 0) []).
         -- reflexivity.
         -- constructor.
-        -- apply from_X. reflexivity.
+        -- apply from_X. exact (carrier_at_prefix [] []).
         -- constructor.
         -- apply cov_fixed, fixed_over. exists (core top). reflexivity.
         -- exact I.
@@ -292,6 +292,9 @@ Proof. vm_compute. reflexivity. Qed.
    carrier Y and its own companion. *)
 Local Definition surrounding := [proj (wk 1 (core top)); carrier].
 Local Definition inner_prefix := [proj (core_at (carrier :: surrounding) top); carrier].
+Local Lemma inner_carrier : carrier_at inner_prefix 1.
+Proof. exact (carrier_at_prefix [proj (core_at (carrier :: surrounding) top)] []). Qed.
+
 Local Definition inner_operation := maps [var 3] (var 1).
 Local Definition relative_nested :=
   Sg First (over (var 3) :: field inner_operation [Some 0] :: inner_prefix).
@@ -312,7 +315,7 @@ Proof.
         -- exact I.
         -- constructor; [|constructor]. split; [apply Nat.le_0_l|].
            exists (var 1). reflexivity.
-        -- apply between_first; try reflexivity.
+        -- apply between_first; [reflexivity| |exact inner_carrier].
            constructor; [|constructor]. apply cov_carrier. discriminate.
         -- intros impossible. exfalso. apply impossible. reflexivity.
     + apply ok_over; discriminate.
@@ -328,14 +331,17 @@ Proof.
   apply sliced_first with (Xs := [var 3]) (i := 1) (q := var 2) (q' := var 0).
   - unfold inner_prefix. apply sliced_carrier; [constructor|now left].
   - reflexivity.
-  - reflexivity.
+  - exact inner_carrier.
   - apply over_one.
     refine (lies_carrier [] top (inner_prefix ++ surrounding) 2
-      (maps [var 0] (wk 1 (core top))) eq_refl eq_refl _).
+      (maps [var 0] (wk 1 (core top)))
+      (carrier_at_prefix [proj (core_at (carrier :: surrounding) top); carrier; proj (wk 1 (core top))] [])
+      eq_refl _).
     change (maps [var 3] (wk 3 (wk 1 (core top))) = maps [var 3] (wk 4 (core top))).
     now rewrite wk_add.
   - refine (lies_carrier [] top (inner_prefix ++ surrounding) 0
-      (maps [var 0] (core_at (carrier :: surrounding) top)) eq_refl eq_refl _).
+      (maps [var 0] (core_at (carrier :: surrounding) top))
+      (carrier_at_prefix [proj (core_at (carrier :: surrounding) top)] surrounding) eq_refl _).
     change (maps [var 1] (wk 1 (wk 3 (core top))) = maps [var 1] (wk 4 (core top))).
     now rewrite wk_add.
   - reflexivity.

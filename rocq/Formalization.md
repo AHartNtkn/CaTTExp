@@ -83,7 +83,13 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 
 `first_signature_over` and `last_signature_over` combine placement with the signature premises over the given context. `signature_over_iff` checks that correspondence against the kernel. `multimap_over` specializes term typing to a map type. `Tests/StandaloneJudgments.v` checks both equality orientations, rejection of a different point, both directions of a carrier lift and the point and telescope of a carrier morphism.
 
-Def 4 still requires removal of Boolean tests from declarative judgments. The separate pasting and contraction relations use lists of names. The comparison with the sheet must also account for the canonical globular order and the reindexing of survivors.
+### Signature premises and their checks
+
+`Kernel/Places.v` · `recorded` uses the source record supplied by the signature. With no prefix, the source must be a weakening from the ambient context. With a prefix of m entries, m must be in range and the source must be a weakening from that prefix. The number of variables crossed is the sum of the widths of the discarded entries. `Facts/PlaceChecks.v` · `recorded_b_iff` proves that the checker accepts exactly these records. The elaborator’s choice of a shortest prefix plays no role in the judgment.
+
+`Kernel/Morphisms.v` · `carrier_at` exhibits a carrier between two lists of entries. Its index is the total width of the later entries. `Facts/SourceMap.v` · `is_carrier_iff` relates this decomposition to the checker’s lookup. The total object of El has a component index, but it is not a carrier. The cone rule `ok_star_cell` requires a nonempty boundary list to have even length and the cell to have kind ≡. `Facts/EntryChecks.v` · `star_cell_faces_iff` covers both the empty and nonempty cases.
+
+Def 4 still requires the remaining Boolean decisions to be separated from the declarative rules. These include operation lookup and the index bounds for generators, lifts, arrows and residuals in `Rules.v`. The separate pasting and contraction relations use lists of names. The comparison with the sheet must also account for the canonical globular order and the reindexing of survivors.
 
 ## Naturality checks and Theorem 12
 

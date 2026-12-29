@@ -2,7 +2,7 @@
    the core. The raw grammar can witness the source with an unrecorded Fam.
    The checker can recover only an El or a structure from a total object. *)
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality Presupposition SourceSubstitution StructureSourceWeakening.
+From CaTTExp.Facts Require Import Presupposition SourceMap SourceSubstitution StructureSourceWeakening.
 From CaTTExp.Kernel Require Import Rules.
 
 Local Definition ambient := [maps [var 1] (core (var 0)); star; star].
@@ -11,6 +11,9 @@ Local Definition Z := var 1.
 Local Definition h := var 0.
 Local Definition C := core Z.
 Local Definition prefix := [proj (wk 1 C); carrier].
+Local Lemma prefix_carrier : carrier_at prefix 1.
+Proof. exact (carrier_at_prefix [proj (wk 1 C)] []). Qed.
+
 Local Definition field_type := maps [wk 2 A] (var 1).
 Local Definition body := [over (wk 3 h); field field_type [None]] ++ prefix.
 Local Definition Psi := Sg First body.
@@ -30,8 +33,8 @@ Proof.
         -- exact I.
         -- exact I.
         -- constructor; [|constructor].
-           cbn [recorded]. unfold over_last. apply eqtm_eq. now rewrite unwk_wk.
-        -- apply between_first; try reflexivity.
+           exists A. reflexivity.
+        -- apply between_first; [reflexivity| |exact prefix_carrier].
            constructor; [|constructor].
            apply cov_fixed, fixed_over. exists A. reflexivity.
         -- intros _. split; [exact I|reflexivity].
@@ -53,7 +56,7 @@ Qed.
 
 Local Lemma lies_over_carrier : lies_over [] Z prefix (var 1) (var 0).
 Proof.
-  refine (lies_carrier [] Z prefix 0 (maps [var 0] (wk 1 C)) eq_refl eq_refl _).
+  refine (lies_carrier [] Z prefix 0 (maps [var 0] (wk 1 C)) prefix_carrier eq_refl _).
   change (maps [var 1] (wk 1 (wk 1 C)) = maps [var 1] (wk 2 C)).
   now rewrite wk_add.
 Qed.
@@ -64,7 +67,7 @@ Proof.
   apply sliced_first with (Xs := [wk 2 A]) (i := 1) (q := wk 2 h) (q' := var 0).
   - unfold prefix. apply sliced_carrier; [constructor|]. now left.
   - reflexivity.
-  - reflexivity.
+  - exact prefix_carrier.
   - rewrite app_nil_r. apply over_one, ambient_source_and_projection.
   - rewrite app_nil_r. apply lies_over_carrier.
   - change (wk 3 h = wk 1 (wk 2 h)). now rewrite wk_add.
@@ -187,4 +190,14 @@ Proof.
     constructor; [|constructor].
     eapply derive; [apply r_side|constructor].
     split; [discriminate|now split].
+Qed.
+
+Example el_total_is_a_place_but_only_the_carrier_is_at_index_eight :
+  is_place [el Cocart After; carrier] 7 /\
+  ~ carrier_at [el Cocart After; carrier] 7 /\
+  carrier_at [el Cocart After; carrier] 8.
+Proof.
+  split; [discriminate|]. split.
+  - intro located. apply is_carrier_iff in located. discriminate.
+  - exact (carrier_at_prefix [el Cocart After] []).
 Qed.

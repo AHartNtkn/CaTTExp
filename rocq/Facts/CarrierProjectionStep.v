@@ -1,7 +1,7 @@
 (* A sliced carrier has its projection as the immediately following declaration. *)
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import PlacesAmbientFrame PlacesAmbientSyntax RenamingSyntax
-  SliceProjectionSteps SourceSubstitution.
+  SliceProjectionSteps SourceMap SourceSubstitution.
 
 Local Definition located_carrier (found : option (list entry * entry * list entry * nat)) :=
   match found with Some (_, carrier, _, _) => true | _ => false end.
@@ -24,15 +24,11 @@ Proof.
   apply located_carrier_independent.
 Qed.
 
-Local Lemma is_carrier_app_inside vis es i :
-  i < total entry_size es -> is_carrier (es ++ vis) i = is_carrier es i.
+Local Lemma carrier_at_app es vis i :
+  carrier_at es i -> carrier_at (es ++ vis) i.
 Proof.
-  change (i < total entry_size es ->
-    located_carrier (locate_ [] (es ++ vis) i) = located_carrier (locate_ [] es i)).
-  generalize (@nil entry) as later. revert i.
-  induction es as [|e es IH]; intros i later inside; [cbn [total] in inside; lia|].
-  cbn [app locate_ total] in *. destruct (i <? entry_size e) eqn:before; [reflexivity|].
-  apply Nat.ltb_ge in before. apply IH. lia.
+  intros [later earlier]. rewrite <- app_assoc.
+  apply (carrier_at_prefix later (earlier ++ vis)).
 Qed.
 
 Local Lemma signature_lookup_after_prefix pre es j :
@@ -130,23 +126,22 @@ Theorem sliced_carrier_has_projection hid Z vis es i :
   exists q, lies_over hid Z (es ++ vis) (var i) q.
 Proof.
   intros valid carrier.
-  pose proof (is_carrier_inside _ _ carrier) as inside.
   destruct (sliced_carrier_declaration _ _ _ _ valid _ carrier) as (j & A & -> & lookup & declaration).
   exists (var j). apply lies_carrier with (A := A); [|exact lookup|exact declaration].
-  now rewrite is_carrier_app_inside.
+  now apply carrier_at_app, is_carrier_iff.
 Qed.
 
 Lemma lies_carrier_substitution_step f hid Z vis i :
-  is_carrier vis (S i) = true ->
+  carrier_at vis (S i) ->
   sliced (place_hidden f hid) (sub (up_sub (total entry_size hid) f) Z) []
     (place_visible f vis hid) ->
   substituted_lies_over f hid Z vis (var (S i)) (var i).
 Proof.
   intros carrier visible_slice.
-  assert (inside : S i < total entry_size vis) by now apply is_carrier_inside.
-  assert (new_carrier : is_carrier (place_visible f vis hid) (S i) = true).
-  { unfold place_visible. now rewrite is_carrier_substituted_entries. }
-  destruct (sliced_carrier_declaration _ _ _ _ visible_slice _ new_carrier)
+  pose proof (carrier_at_inside _ _ carrier) as inside.
+  assert (new_carrier : carrier_at (place_visible f vis hid) (S i)).
+  { unfold place_visible. now apply carrier_at_substituted_entries. }
+  destruct (sliced_carrier_declaration _ _ _ _ visible_slice _ (Logic.proj2 (is_carrier_iff _ _) new_carrier))
     as (j & A & same_index & lookup & declaration).
   injection same_index as <-. rewrite app_nil_r in lookup, declaration.
   unfold substituted_lies_over.
@@ -175,7 +170,7 @@ Proof.
     unfold C in projection. now rewrite app_nil_r.
   - now apply sliced_star.
   - eapply sliced_first; [exact IH|exact base| | | |].
-    + rewrite is_carrier_app_inside; [exact carrier|now apply is_carrier_inside].
+    + now apply carrier_at_app.
     + rewrite app_nil_r. exact sources.
     + rewrite app_nil_r. exact target.
     + rewrite app_nil_r. exact right.

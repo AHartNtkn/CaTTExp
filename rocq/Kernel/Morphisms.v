@@ -12,6 +12,10 @@ Fixpoint locate_ (later es : list entry) (i : nat) : option (list entry * entry 
   | [] => None | e :: es => if i <? entry_size e then Some (later, e, es, i) else locate_ (e :: later) es (i - entry_size e) end.
 Definition locate := locate_ [].
 Definition is_carrier (es : list entry) (i : nat) : bool := match locate es i with Some (_, carrier, _, _) => true | _ => false end.
+(* Later entries contribute all of their variables to the carrier's index. *)
+Inductive carrier_at : list entry -> nat -> Prop :=
+| carrier_at_prefix later earlier :
+    carrier_at (later ++ carrier :: earlier) (total entry_size later).
 (* p and B, and El, of the carrier X = var i *)
 Definition proj_of (es : list entry) (i : nat) : option (tm * tm) := match locate es i with
   | Some (proj B :: _, carrier, _, _) => Some (var (i - 1), wk i B) | _ => None end.

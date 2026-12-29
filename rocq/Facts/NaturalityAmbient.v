@@ -1,21 +1,13 @@
 (* Ambient substitution past the protected entries of (mor). *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import Equality RenamingSyntax SourceMap SourceSubstitution.
+From CaTTExp.Facts Require Import RenamingSyntax SourceMap SourceSubstitution.
 Import ListNotations.
 
 Lemma over_ctx_ambient_substitution k f t :
   over_ctx k t -> over_ctx k (sub (up_sub k f) t).
 Proof.
   intros [u <-]. exists (sub f u). symmetry. apply sub_wk_ambient.
-Qed.
-
-Lemma over_last_ambient_substitution k f t :
-  over_last k t = true -> over_last k (sub (up_sub k f) t) = true.
-Proof.
-  unfold over_last. intros fixed. apply eqtm_eq in fixed.
-  rewrite <- fixed. rewrite sub_wk_ambient, unwk_wk.
-  now apply eqtm_eq.
 Qed.
 
 Lemma recorded_ambient_substitution f P t r :
@@ -32,9 +24,9 @@ Proof.
     unfold sg_size. cbn [entries].
     rewrite <- (total_split entry_size cutoff es).
     symmetry. apply sub_wk_across.
-  - change (over_last (sg_size (Sg d es)) t = true ->
-      over_last (sg_size (sub_sg f (Sg d es))) (sub (up_sub (sg_size (Sg d es)) f) t) = true).
-    rewrite substituted_signature_entry_size. apply over_last_ambient_substitution.
+  - change (over_ctx (sg_size (Sg d es)) t ->
+      over_ctx (sg_size (sub_sg f (Sg d es))) (sub (up_sub (sg_size (Sg d es)) f) t)).
+    rewrite substituted_signature_entry_size. apply over_ctx_ambient_substitution.
 Qed.
 
 Local Lemma dummies_substitution n f d es :

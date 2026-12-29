@@ -147,7 +147,8 @@ Proof.
     change (cov (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (gen (sub_sg (place_visible_sub f vis hid) P) i)).
     apply cov_form with (m := m).
-    + now rewrite substituted_signature_entry_size, substitute_entries_direction, is_carrier_substituted_entries.
+    + rewrite substituted_signature_entry_size, substitute_entries_direction.
+      now apply carrier_at_substituted_entries.
     + now rewrite substituted_signature_entry_size.
     + now destruct P.
     + exact (IH f).
@@ -300,11 +301,11 @@ Proof.
     change (between m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es) (sub_args (place_entry_sub f vis hid es) Xs)
       (sub (place_entry_sub f vis hid es) (var i))).
-    rewrite place_entry_sub_var by (now apply is_carrier_inside).
+    rewrite place_entry_sub_var by (now apply carrier_at_inside).
     apply between_first; [exact mode| |].
     + unfold sub_args. eapply place_forall_map; [exact sourceIH|].
       intros X IH. specialize (IH f). now rewrite place_visible_app in IH.
-    + unfold place_entries. now rewrite is_carrier_substituted_entries.
+    + unfold place_entries. now apply carrier_at_substituted_entries.
   - intros m vis hid bz es Ks X Ks' Z mode before beforeIH source sourceIH after afterIH
       target targetIH pure f.
     change (between m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
@@ -321,15 +322,15 @@ Proof.
   - intros vis hid bz es i carrier f.
     change (from_carrier (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es) (sub (place_entry_sub f vis hid es) (var i))).
-    rewrite place_entry_sub_var by now apply is_carrier_inside.
-    apply from_X. unfold place_entries. now rewrite is_carrier_substituted_entries.
+    rewrite place_entry_sub_var by now apply carrier_at_inside.
+    apply from_X. unfold place_entries. now apply carrier_at_substituted_entries.
   - intros vis hid bz es i N P n x flip g carrier gap fixedN NIH fixedP PIH fixedn nIH f.
     change (from_carrier (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es) (gen (sub_sg (place_entry_sub f vis hid es)
         (comma_ob_sg flip g N (var i) P n x)) 0)).
-    rewrite comma_ob_sg_ambient_substitution, place_entry_sub_var by now apply is_carrier_inside.
+    rewrite comma_ob_sg_ambient_substitution, place_entry_sub_var by now apply carrier_at_inside.
     apply from_XN; [|exact gap| | |].
-    + unfold place_entries. now rewrite is_carrier_substituted_entries.
+    + unfold place_entries. now apply carrier_at_substituted_entries.
     + specialize (NIH f). now rewrite place_visible_app in NIH.
     + specialize (PIH f). now rewrite place_visible_app in PIH.
     + specialize (nIH f). now rewrite place_visible_app in nIH.
@@ -337,11 +338,11 @@ Proof.
     change (from_carrier (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es) (gen (sub_sg (place_entry_sub f vis hid es)
         (star_comma_sg flip N (var i) F x M G r)) 0)).
-    rewrite star_comma_sg_ambient_substitution, place_entry_sub_var by now apply is_carrier_inside.
+    rewrite star_comma_sg_ambient_substitution, place_entry_sub_var by now apply carrier_at_inside.
     apply from_XN_star.
-    + unfold place_entries. now rewrite is_carrier_substituted_entries.
+    + unfold place_entries. now apply carrier_at_substituted_entries.
     + destruct x as [x|]; [discriminate|]. intros _.
-      rewrite (absent eq_refl). now apply place_entry_sub_var, is_carrier_inside.
+      rewrite (absent eq_refl). now apply place_entry_sub_var, carrier_at_inside.
     + specialize (NIH f). now rewrite place_visible_app in NIH.
     + specialize (FIH f). now rewrite place_visible_app in FIH.
     + specialize (GIH f). now rewrite place_visible_app in GIH.

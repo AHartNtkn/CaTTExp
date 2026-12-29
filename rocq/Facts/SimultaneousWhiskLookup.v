@@ -1,18 +1,7 @@
-(* Lookup equality in the planar and generator judgments. *)
+(* Lookup equality in the generator and value judgments. *)
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.Facts Require Import CoherenceDomain ContractionIdentity.
-From CaTTExp.FreeStructure Require Import PlanarPieces.
+From CaTTExp.Facts Require Import CoherenceDomain.
 Import ListNotations.
-
-Lemma planar_equal_lookup D E : (forall c, D c = E c) -> forall T, planar D T -> planar E T.
-Proof.
-  intro same. induction T as [X|P g Y Ts IH] using nested_tree_ind; intro typed.
-  - inversion typed; subst. constructor. now rewrite <- same.
-  - inversion typed as [|? ? ? ? output gap shape children]; subst.
-    constructor; [now rewrite <- same|exact gap| |].
-    + now apply (ContractionIdentity.globular_lookup D E g).
-    + rewrite Forall_forall in *. intros U inside. now apply IH, children.
-Qed.
 
 Lemma piece_equal_lookup D E names : (forall c, D c = E c) ->
   (forall G ins out, piece D names G ins out -> piece E names G ins out) /\

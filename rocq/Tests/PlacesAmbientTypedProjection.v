@@ -3,6 +3,8 @@
 From CaTTExp.Checker Require Import Check SliceWitnesses RecursiveSliceWitnesses.
 From CaTTExp.Facts Require Import CoreFormation DemandedProjectionProvenance Equality PlaceChecks Presupposition ProductProjectionTyping
   SignatureScope SliceWitnesses SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
+From CaTTExp.Facts Require Import PlacesAmbientOrdinaryComma PullbackOriginComplete PullbackWitnesses
+  SliceProjectionSteps.
 From CaTTExp.Kernel Require Import Rules.
 
 Local Definition ambient := [maps [var 1] (core (var 0)); star; star].
@@ -381,17 +383,168 @@ Local Definition inner_pull :=
 Local Definition outer_pull :=
   pulled (core hidden_pull_carrier) (id_ob (core hidden_pull_carrier)) (core hidden_pull_carrier) (Val inner_pull).
 
+Local Lemma same_term_b t : eqtm t t = true.
+Proof. now apply eqtm_eq. Qed.
+
+Local Lemma different_terms_b t u : t <> u -> eqtm t u = false.
+Proof.
+  intro different. destruct (eqtm t u) eqn:same; [|reflexivity].
+  now apply eqtm_eq in same.
+Qed.
+
+Local Lemma unwk_zero_here t : unwk 0 t = t.
+Proof. pose proof (unwk_wk 0 t) as same. now rewrite wk_zero in same. Qed.
+
+(* The hidden carrier prevents the core from being an ambient object. *)
+Local Lemma hidden_core_not_ambient :
+  over_last (total entry_size hidden_pull_entries) (core hidden_pull_carrier) = false.
+Proof.
+  destruct (over_last _ _) eqn:ambient; [|reflexivity].
+  apply over_last_iff, StructureSourceWeakening.core_weakening_reflection in ambient.
+  discriminate ambient.
+Qed.
+
+Local Lemma no_family_at_hidden_core E p :
+  displayed_family_origin hidden_pull_entries (core hidden_pull_carrier) E p = None.
+Proof. unfold displayed_family_origin. now rewrite hidden_core_not_ambient. Qed.
+
+Local Lemma no_structure_at_pull_projection previous P :
+  displayed_structure_origin previous hidden_pull_entries hidden_pull_carrier
+    (core hidden_pull_carrier) (gen P 0) (gen P 2) = None.
+Proof.
+  unfold displayed_structure_origin. rewrite PullbackOriginComplete.core_arg_complete.
+  unfold exact_value_origin.
+  assert (different : eqtm (gen P 2) (gen P 1) = false)
+    by (apply different_terms_b; discriminate).
+  cbn [val_map]. now rewrite different, andb_false_r.
+Qed.
+
+Local Lemma hidden_el_projection_is_found :
+  displayed_family_origin hidden_pull_entries hidden_pull_carrier
+    (fam_total hidden_pull_family) (fam_map hidden_pull_family) = Some hidden_pull_family.
+Proof.
+  unfold displayed_family_origin.
+  assert (protected : over_last (total entry_size hidden_pull_entries) hidden_pull_carrier = false)
+    by reflexivity.
+  rewrite protected. cbn [andb hidden_pull_carrier].
+  assert (known : el_of hidden_pull_entries fib_size = Some hidden_pull_family) by reflexivity.
+  now rewrite known, !same_term_b.
+Qed.
+
+(* Expose one search step using the displayed pullback arguments. *)
+Local Lemma hidden_core_pullback_step fuel f N F :
+  let X := core hidden_pull_carrier in
+  let w := pulled X f N F in
+  recover_value_origin (S fuel) no_signature_checks hidden_pull_entries hidden_pull_carrier
+    (val_source w) (val_total w) (val_map w) =
+  match recover_family_origin (recover_value_origin fuel no_signature_checks)
+    hidden_pull_entries hidden_pull_carrier N (fam_total F) (fam_map F) with
+  | Some G => exact_value_origin X (val_total w) (val_map w) (pulled X f N G)
+  | None => None
+  end.
+Proof.
+  intros X w.
+  set (P := pull_sg (fam_total F) X N (fam_map F) f).
+  change (recover_value_origin (S fuel) no_signature_checks hidden_pull_entries hidden_pull_carrier
+    X (gen P 0) (gen P 2) =
+    match recover_family_origin (recover_value_origin fuel no_signature_checks)
+      hidden_pull_entries hidden_pull_carrier N (fam_total F) (fam_map F) with
+    | Some G => exact_value_origin X (gen P 0) (gen P 2) (pulled X f N G)
+    | None => None
+    end).
+  cbn [recover_value_origin]. unfold X.
+  rewrite no_family_at_hidden_core, no_structure_at_pull_projection.
+  subst P. now rewrite PullbackOriginComplete.displayed_pullback_args_complete, !same_term_b.
+Qed.
+
+Local Lemma hidden_core_pullback_at_zero P :
+  recover_value_origin 0 no_signature_checks hidden_pull_entries hidden_pull_carrier
+    (core hidden_pull_carrier) (gen P 0) (gen P 2) = None.
+Proof.
+  cbn [recover_value_origin].
+  now rewrite no_family_at_hidden_core, no_structure_at_pull_projection.
+Qed.
+
+Local Lemma inner_pull_origin_at_fuel fuel :
+  recover_value_origin fuel no_signature_checks hidden_pull_entries hidden_pull_carrier
+    (val_source inner_pull) (val_total inner_pull) (val_map inner_pull) =
+    match fuel with 0 => None | S _ => Some inner_pull end.
+Proof.
+  unfold inner_pull. destruct fuel as [|fuel].
+  - apply hidden_core_pullback_at_zero.
+  - rewrite hidden_core_pullback_step.
+    unfold recover_family_origin. rewrite hidden_el_projection_is_found.
+    apply PullbackWitnesses.exact_value_origin_complete; reflexivity.
+Qed.
+
+Local Lemma outer_pull_origin_after_inner fuel :
+  recover_value_origin (S fuel) no_signature_checks hidden_pull_entries hidden_pull_carrier
+    (val_source outer_pull) (val_total outer_pull) (val_map outer_pull) =
+    match fuel with 0 => None | S _ => Some outer_pull end.
+Proof.
+  unfold outer_pull. rewrite hidden_core_pullback_step.
+  unfold recover_family_origin. rewrite no_family_at_hidden_core.
+  cbn [fam_total fam_map].
+  replace (recover_value_origin fuel no_signature_checks hidden_pull_entries hidden_pull_carrier
+    (core hidden_pull_carrier) (val_total inner_pull) (val_map inner_pull))
+    with (match fuel with 0 => None | S _ => Some inner_pull end)
+    by (symmetry; exact (inner_pull_origin_at_fuel fuel)).
+  destruct fuel; [reflexivity|].
+  apply PullbackWitnesses.exact_value_origin_complete; reflexivity.
+Qed.
+
 Example pulled_val_projection_uses_the_displayed_inner_pull :
   recursive_demanded_projection 1 no_signature_checks hidden_pull_entries hidden_pull_carrier []
     (val_total outer_pull) (val_map outer_pull) = false /\
   recursive_demanded_projection 2 no_signature_checks hidden_pull_entries hidden_pull_carrier []
     (val_total outer_pull) (val_map outer_pull) = true.
-Proof. vm_compute. now split. Qed.
+Proof.
+  split.
+  - assert (direct : direct_demanded_projection no_signature_checks hidden_pull_entries hidden_pull_carrier []
+        (val_total outer_pull) (val_map outer_pull) = false).
+    { set (P := pull_sg (fam_total (Val inner_pull)) (core hidden_pull_carrier)
+        (core hidden_pull_carrier) (fam_map (Val inner_pull)) (id_ob (core hidden_pull_carrier))).
+      change (direct_demanded_projection no_signature_checks hidden_pull_entries hidden_pull_carrier []
+        (gen P 0) (gen P 2) = false).
+      unfold direct_demanded_projection, demanded_projection, raw_ambient_projection_b, core_at.
+      cbn [app total].
+      rewrite hidden_core_not_ambient, wk_zero.
+      assert (different_total : eqtm (gen P 0) (core hidden_pull_carrier) = false).
+      { apply different_terms_b. intro same.
+        apply (f_equal (fun t => match t with gen Q _ => length (entries Q) | _ => 0 end)) in same.
+        discriminate same. }
+      assert (different_leg : eqtm (gen P 2) (gen P 1) = false).
+      { apply different_terms_b. intro same.
+        apply (f_equal (fun t => match t with gen _ j => j | _ => 0 end)) in same.
+        discriminate same. }
+      now rewrite different_total, different_leg. }
+    assert (value : demanded_value_projection_b 1 no_signature_checks hidden_pull_entries hidden_pull_carrier []
+        (val_total outer_pull) (val_map outer_pull) = false).
+    { unfold demanded_value_projection_b. cbn [total]. rewrite !unwk_zero_here.
+      change ((match recover_value_origin 1 no_signature_checks hidden_pull_entries hidden_pull_carrier
+        (val_source outer_pull) (val_total outer_pull) (val_map outer_pull) with
+        | Some w => eqtm (val_total outer_pull) (wk 0 (val_total w)) &&
+                    eqtm (val_map outer_pull) (wk 0 (val_map w))
+        | None => false
+        end) = false).
+      now rewrite outer_pull_origin_after_inner. }
+    cbn [recursive_demanded_projection]. rewrite direct, value. reflexivity.
+  - cbn [recursive_demanded_projection]. apply orb_true_iff. right.
+    apply orb_true_iff. left.
+    unfold demanded_value_projection_b. cbn [total]. rewrite !unwk_zero_here.
+    change ((match recover_value_origin 2 no_signature_checks hidden_pull_entries hidden_pull_carrier
+      (val_source outer_pull) (val_total outer_pull) (val_map outer_pull) with
+      | Some w => eqtm (val_total outer_pull) (wk 0 (val_total w)) &&
+                  eqtm (val_map outer_pull) (wk 0 (val_map w))
+      | None => false
+      end) = true).
+    now rewrite outer_pull_origin_after_inner, !wk_zero, !same_term_b.
+Qed.
 
 Example nested_pullback_recovers_an_actual_value :
   recover_value_origin 2 no_signature_checks hidden_pull_entries hidden_pull_carrier
     (core hidden_pull_carrier) (val_total outer_pull) (val_map outer_pull) = Some outer_pull.
-Proof. vm_compute. reflexivity. Qed.
+Proof. exact (outer_pull_origin_after_inner 1). Qed.
 
 (* This signature admits its structural generator and a distinct comma
    projection. A visible map keeps it out of the ambient projection case. *)
@@ -403,18 +556,143 @@ Local Definition overlapping_comma_projection :=
   thenm (gen overlapping_structure 0) overlapping_base overlapping_base
     (gen overlapping_structure (comma_leg false)) (id_ob overlapping_base).
 
+Local Lemma overlap_core_at :
+  core_at overlapping_visible top = overlapping_base.
+Proof.
+  change (wk 1 (core top) = core top).
+  rewrite StructureSourceWeakening.core_weakening. reflexivity.
+Qed.
+
+Local Lemma overlap_different_from_core :
+  eqtm (gen overlapping_structure 0) overlapping_base = false.
+Proof.
+  apply different_terms_b. intro same.
+  apply (f_equal (fun t => match t with gen P _ => length (entries P) | _ => 0 end)) in same.
+  discriminate same.
+Qed.
+
+(* Changing the visible comma map would leave an ambient signature fixed. *)
+Local Lemma overlap_uses_visible_map : ~ over_ctx 1 (gen overlapping_structure 0).
+Proof.
+  intro ambient.
+  set (f := fun i => var (S (i - 1))).
+  pose proof (PlacesAmbientOrdinaryComma.sub_over_ctx_unchanged 1 f _
+    ltac:(intros [|i] bound; [inversion bound|]; unfold f; simpl; now rewrite Nat.sub_0_r)
+    ambient) as same.
+  unfold overlapping_structure in same. rewrite comma_gen_substitution in same.
+  pose proof (f_equal (fun t => match t with gen P _ => P | _ => Sg First [] end) same) as shapes.
+  cbn beta iota in shapes.
+  destruct (PlacesAmbientOrdinaryComma.comma_ob_sg_same_orientation
+    _ _ _ _ _ _ _ _ _ _ _ _ _ shapes) as (_ & _ & _ & _ & _ & arrow).
+  change (f 0 = var 0) in arrow. discriminate arrow.
+Qed.
+
+Local Lemma overlap_not_ambient : over_last 1 (gen overlapping_structure 0) = false.
+Proof.
+  destruct (over_last _ _) eqn:ambient; [|reflexivity].
+  apply over_last_iff in ambient. now apply overlap_uses_visible_map in ambient.
+Qed.
+
+Local Lemma overlap_closed_data :
+  fixed_in_b overlapping_visible [] overlapping_base = true /\
+  fixed_in_b overlapping_visible [] top = true /\
+  fixed_in_b overlapping_visible [] (bang overlapping_base) = true.
+Proof.
+  split; [|split]; apply over_last_iff.
+  - exists overlapping_base. exact overlap_core_at.
+  - now exists top.
+  - exists (bang overlapping_base).
+    change (lft top_sg [wk 1 overlapping_base] 0 = lft top_sg [overlapping_base] 0).
+    pose proof overlap_core_at as stable.
+    change (wk 1 overlapping_base = overlapping_base) in stable.
+    now rewrite stable.
+Qed.
+
+Local Lemma first_comma_selected previous hid Z vis P q :
+  eqtm (gen P 0) (core_at vis Z) = false ->
+  over_last (total entry_size vis) (gen P 0) = false ->
+  lies_comma_test previous hid Z vis P (gen P 0) false = Some q ->
+  lies_step previous hid Z vis (gen P 0) = Some q.
+Proof.
+  intros different visible selected. unfold lies_step.
+  now rewrite different, visible, selected.
+Qed.
+
 Example first_projection_prefers_the_comma_on_an_overlapping_structure :
   lies_b 20 [] top overlapping_visible (gen overlapping_structure 0) =
     Some overlapping_comma_projection /\
   eqtm overlapping_comma_projection (gen overlapping_structure 1) = false.
-Proof. vm_compute. now split. Qed.
+Proof.
+  split; [|apply different_terms_b; discriminate].
+  assert (previous_core : check_lies (checks_at 19) [] top overlapping_visible overlapping_base =
+    Some (id_ob overlapping_base)).
+  { change (lies_step (checks_at 18) [] top overlapping_visible overlapping_base = Some (id_ob overlapping_base)).
+    unfold lies_step. now rewrite overlap_core_at, same_term_b. }
+  assert (comma_found : lies_comma_test (checks_at 19) [] top overlapping_visible
+    overlapping_structure (gen overlapping_structure 0) false = Some overlapping_comma_projection).
+  { unfold lies_comma_test.
+    assert (decoded : comma_args false overlapping_structure =
+      Some (1, overlapping_base, overlapping_base, top, bang overlapping_base, var 0))
+      by apply SliceWitnesses.comma_args_complete.
+    rewrite decoded. cbn [forallb].
+    destruct overlap_closed_data as (fixed_core & fixed_top & fixed_bang).
+    rewrite fixed_core, fixed_top, fixed_bang. cbn [andb orb].
+    unfold lies_leg, overlapping_comma_projection. now rewrite previous_core, overlap_core_at. }
+  change (lies_step (checks_at 19) [] top overlapping_visible (gen overlapping_structure 0) =
+    Some overlapping_comma_projection).
+  apply first_comma_selected.
+  - rewrite overlap_core_at. apply overlap_different_from_core.
+  - exact overlap_not_ambient.
+  - exact comma_found.
+Qed.
+
+(* The recovered total must agree after the visible prefix is restored. *)
+Local Lemma visible_total_has_no_value_projection fuel previous hid Z vis E p :
+  ~ over_ctx (total entry_size vis) E ->
+  demanded_value_projection_b fuel previous hid Z vis E p = false.
+Proof.
+  intro visible. unfold demanded_value_projection_b.
+  destruct (recover_value_origin fuel previous hid Z (core Z)
+    (unwk (total entry_size vis) E) (unwk (total entry_size vis) p)) as [w|]; [|reflexivity].
+  assert (different : eqtm E (wk (total entry_size vis) (val_total w)) = false).
+  { apply different_terms_b. intro same.
+    apply visible. exists (val_total w). now symmetry. }
+  now rewrite different.
+Qed.
+
+Local Lemma structural_demand_needs_placement Z vis P :
+  ~ over_ctx (total entry_size vis) (gen P 0) ->
+  eqtm (gen P 0) (core_at vis Z) = false ->
+  recursive_demanded_projection 0 no_signature_checks [] Z vis (gen P 0) (gen P 1) = false.
+Proof.
+  intros visible different. cbn [recursive_demanded_projection].
+  rewrite visible_total_has_no_value_projection by exact visible.
+  unfold direct_demanded_projection, demanded_projection, raw_ambient_projection_b.
+  assert (protected : over_last (total entry_size (vis ++ [])) (gen P 0) = false).
+  { rewrite app_nil_r. destruct (over_last _ _) eqn:ambient; [|reflexivity].
+    apply over_last_iff in ambient. contradiction. }
+  rewrite protected, andb_false_r.
+  cbn [andb orb check_lies no_signature_checks].
+  rewrite different. unfold structure_projection_b.
+  cbn [check_placed check_sliced no_signature_checks].
+  now rewrite !andb_false_r.
+Qed.
 
 Example exact_structure_projection_uses_the_current_slice_checks :
   recursive_demanded_projection 0 no_signature_checks [] top overlapping_visible
     (gen overlapping_structure 0) (gen overlapping_structure 1) = false /\
   recursive_demanded_projection 0 (checks_at 20) [] top overlapping_visible
     (gen overlapping_structure 0) (gen overlapping_structure 1) = true.
-Proof. vm_compute. now split. Qed.
+Proof.
+  split.
+  - apply structural_demand_needs_placement.
+    + exact overlap_uses_visible_map.
+    + rewrite overlap_core_at. apply overlap_different_from_core.
+  - apply recursive_demanded_projection_recovers_structure.
+    + reflexivity.
+    + vm_compute. reflexivity.
+    + vm_compute. reflexivity.
+Qed.
 
 Local Lemma nested_pullback_is_a_value :
   star_term [] hidden_pull_entries (Some hidden_pull_carrier) outer_pull.

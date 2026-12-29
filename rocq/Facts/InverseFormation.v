@@ -1,5 +1,6 @@
 (* Defs 4 and 12, Thm 6. Formation at the two inverse rules in sheet §4. *)
 From CaTTExp.Kernel Require Import Rules.
+From CaTTExp.Facts Require Import ObjectArrowTyping.
 
 Section Formation.
 Context (Σ : list opaque).
@@ -120,5 +121,24 @@ Proof.
   { destruct A; cbn [inverse_input_type side_holds length].
     all: split; [discriminate | lia]. }
   tauto.
+Qed.
+(* Thm 6 for (eqv°) between objects. The corresponding (eqv) row
+   has the same premises and supplies the object equality used by its arrow. *)
+Theorem object_inverse_comparison_formation Γ g x y t s s' l r ps B :
+  rule_tm Σ Γ (inv true g star x y t s s' l r) = Some (ps, B) ->
+  Forall holds ps -> holds (j_ty Γ B).
+Proof.
+  intros table premises.
+  pose proof (inverse_table_input _ _ _ _ _ _ _ _ _ _ _ _ _ table premises)
+    as (formed & _ & gap).
+  specialize (gap eq_refl). subst g.
+  change (holds (j_ty Γ (maps [x] y))) in formed.
+  apply unary_map_formation in formed as (_ & source & target).
+  apply (Logic.proj2 (inverse_comparison_formation_iff _ _ _ _ _ _ _ _ _ _ _ _ table premises)).
+  change (holds (j_tm Γ (cong_T star x y (inv false 0 star x y t s s' l r)) (maps [x] y))).
+  apply object_arrow_typed; [exact source|exact target|].
+  eapply (derive Σ _ ps); [apply r_tm|exact premises].
+  pose proof (f_equal (option_map fst) table) as listed.
+  cbn [rule_tm option_map fst] in listed. injection listed as <-. reflexivity.
 Qed.
 End Formation.

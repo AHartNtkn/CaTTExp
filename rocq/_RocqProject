@@ -50,6 +50,7 @@ Facts/Equality.v
 Facts/FiniteSubstitution.v
 Facts/GeneratorChecks.v
 Facts/GeneratorOrder.v
+Facts/ObjectArrowTyping.v
 Facts/InverseFormation.v
 Facts/NullaryProductFormation.v
 Facts/MapCompleteness.v
@@ -60,7 +61,6 @@ Facts/PlaceDecoders.v
 Facts/PlacesSound.v
 Facts/Presupposition.v
 Facts/TermFormation.v
-Facts/ResidualFormation.v
 Facts/SignaturePrefixes.v
 Facts/RunSound.v
 Facts/SideChecks.v
@@ -97,6 +97,7 @@ Facts/ArrowTensorScope.v
 Facts/ArrowMoveScope.v
 Facts/CompositionSubstitution.v
 Facts/InverseResidualSubstitution.v
+Facts/ResidualFormation.v
 Facts/WhiskSubstitution.v
 Facts/ArrowRuleSubstitution.v
 Facts/ArrowResultScope.v

@@ -128,7 +128,11 @@ let read file : item list =
         conb (if k = "N" then EMor (sg p, tms s) else ELift (sg p, tms s)) c (List.hd l)
     | ("nv" | "Nv" as k) :: p :: c :: source :: left :: right :: n :: l ->
         let (s, l) = split (int n) l in
-        let motive = Family_motive (sg p, tms s, [tm source], None, motive_endpoint left, motive_endpoint right) in
+        let left = motive_endpoint left and right = motive_endpoint right in
+        (* kcheck does not write the orientation. Two structures over a core allow any, and the table writes this one *)
+        let structure = function Motive_direct (Structure _) | Motive_after (Structure _, _) -> true | _ -> false in
+        let d = if structure left && structure right then Some (Cocart, After) else None in
+        let motive = Family_motive (sg p, tms s, [tm source], d, left, right) in
         (match k, l with
          | "nv", pt :: args -> put_tm (Con (motive, ty c, tm pt, tms args))
          | "Nv", [pt] -> put_tm (Conb (motive, ty c, tm pt))

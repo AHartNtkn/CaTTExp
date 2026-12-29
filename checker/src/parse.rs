@@ -170,7 +170,7 @@ pub enum Expr {
     Mu(Vec<Binder>),
     /// `First{ Δ }` / `Last{ Δ }`: a signature of sheet §6 and its first
     /// (μΔ) or last (∀Δ) structure
-    Sig(bool, Vec<Binder>),
+    Sig(Option<bool>, Vec<Binder>),
     /// `Nat{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | τ⃗ | h⃗ | p }` and the like (sheet §6
     /// (nat), (nat-β), (unit), (unit-β)): the keyword, Δ, the segments that
     /// are lists of terms, and the displayed type C with the names it binds
@@ -781,8 +781,8 @@ impl Parser {
             let cty = cty.ok_or(format!("line {}: {}{{…}} displays its type as [names => C]", line, kw))?;
             return Ok(Expr::SgF(kw, Box::new(d), lists, binders, Box::new(cty)));
         }
-        if self.is_id("First") || self.is_id("Last") {
-            let last = self.is_id("Last");
+        if self.is_id("First") || self.is_id("Last") || (self.is_id("Any") && matches!(self.toks.get(self.pos + 1), Some((Tok::Sym("{"), _)))) {
+            let last = if self.is_id("Any") { None } else { Some(self.is_id("Last")) };
             self.pos += 1;
             self.expect("{")?;
             let ctx = self.ctx()?;

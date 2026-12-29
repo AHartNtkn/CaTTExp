@@ -1,0 +1,34 @@
+-- Vignette 110 (S156). (nat) at a signature that is neither first nor last. The
+-- sheet has "Δ any signature" at (mor): sources and targets are covariant
+-- expressions in the carriers. `Any{ Δ }` is such a signature. It has no first
+-- or last structure, so it stands only in Mor, Nat and NatB.
+import "core"
+-- an operation, a map out of X and a map into X
+check "a morphism" (S A B : *) (f : A -> A) (g : A -> S) (m : S -> A) (f' : B -> B) (g' : B -> S) (m' : S -> B) (h0 h1 h2 h3 : Mor{ Any{ (X : *) (u : X -> X) (v : X -> S) (w : S -> X) } | A, f, g, m | B, f', g', m' }) : _ := h2
+check "(nat)" (S A B : *) (f : A -> A) (g : A -> S) (m : S -> A) (f' : B -> B) (g' : B -> S) (m' : S -> B) (h0 h1 h2 h3 : Mor{ Any{ (X : *) (u : X -> X) (v : X -> S) (w : S -> X) } | A, f, g, m | B, f', g', m' }) : S -> B
+  := Nat{ Any{ (X : *) (u : X -> X) (v : X -> S) (w : S -> X) } | A, f, g, m | [X1 f1 g1 m1 ; k0 k1 k2 k3 => S -> X1] | B, f', g', m' | h0, h1, h2, h3 | m }
+check "v is not a projection: no cell after w" (S A B : *) (g : A -> S) (m : S -> A) (g' : B -> S) (m' : S -> B) (h0 h1 h2 : Mor{ Any{ (X : *) (v : X -> S) (w : S -> X) } | A, g, m | B, g', m' }) : S -> B
+  := Nat{ Any{ (X : *) (v : X -> S) (w : S -> X) } | A, g, m | [X1 g1 m1 ; k0 k1 k2 => S -> X1] | B, g', m' | h0, h1, h2 | m }
+check "a covariant source" (S A : *) (m : Last{ (W : *) (r : (W, S |> A)) } -> S) (i : S -> A) : _ := NatB{ Any{ (X : *) (v : Last{ (W : *) (r : (W, S |> X)) } -> S) } | A, m | [X1 m1 ; k0 k1 => S -> X1] | i }
+
+-- refused
+fail "it has no first or last structure" (S : *) : * := Any{ (X : *) (f : X -> X) (g : X -> S) (m : S -> X) }
+fail "nor a term of it" (S : *) : _ := ups(Any{ (X : *) (u : X -> X) (v : X -> S) (w : S -> X) }; w)
+fail "nor (lift)" (S A : *) (g : A -> S) (m : S -> A) : _ := liftS(Any{ (X : *) (f : X -> X) (v : X -> S) (w : S -> X) }; A, id(A), g, m; X)
+fail "a source that is not covariant" (S A : *) (m : Last{ (W : *) (r : (W, A |> S)) } -> S) (i : S -> A) : _ := NatB{ Any{ (X : *) (v : Last{ (W : *) (r : (W, X |> S)) } -> S) } | A, m | [X1 m1 ; k0 k1 => S -> X1] | i }
+fail "a target that is not covariant" (S A : *) (m : S -> Last{ (W : *) (r : (W, A |> S)) }) (i : S -> A) : _ := NatB{ Any{ (X : *) (v : S -> Last{ (W : *) (r : (W, X |> S)) }) } | A, m | [X1 m1 ; k0 k1 => S -> X1] | i }
+fail "an entry into El" (S A : *) (F : Fib(A)) (m : S -> F.E) : _ := NatB{ Any{ (X : *) (K : Fib(X)) (v : S -> K.E) } | A, F, m | [X1 H1 m1 ; k0 k1 k2 => S -> X1] | comp(m, F.p) }
+
+-- A cell between families over Core(X), for a carrier X. It is no entry of a
+-- first signature, and in a last one a cell starts from a carrier.
+check "into maps of the family, a morphism" (S : *) (Y : *) (G : Fib(Y)) (ky : pull(incl(Y); G) ~> U(Y; Last{ (W9 : *) (p : W9 -> Core(Y)) (r : pull(comp(p, incl(Y)); G) ~> pull(comp(p, incl(Y)); G)) })) (l : pull(incl(Y); G) ~> U(Y; Last{ (W8 : *) (p : W8 -> Core(Y)) (r : pull(comp(p, incl(Y)); G) ~> pull(comp(p, incl(Y)); G)) })) (h.X h.E h.p h.i h.j h.m h.c : Mor{ Any{ (X : *) (F : Fib(X)) (k : pull(incl(X); F) ~> U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) })) } | Y, G, ky | Y, G, l }) : _ := h.m
+check "into maps of the family, 1_σ" (S : *) (Y : *) (G : Fib(Y)) (ky : pull(incl(Y); G) ~> U(Y; Last{ (W9 : *) (p : W9 -> Core(Y)) (r : pull(comp(p, incl(Y)); G) ~> pull(comp(p, incl(Y)); G)) })) : _ := NatB{ Any{ (X : *) (F : Fib(X)) (k : pull(incl(X); F) ~> U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) })) } | Y, G, ky | [a b tk ; e f hk => S -> S] | id(S) }
+check "from and to maps of the family, a morphism" (S : *) (Y : *) (G : Fib(Y)) (ky : U(Y; Last{ (W9 : *) (p : W9 -> Core(Y)) (r : pull(comp(p, incl(Y)); G) ~> pull(comp(p, incl(Y)); G)) }) ~> U(Y; Last{ (W9 : *) (p : W9 -> Core(Y)) (r : pull(comp(p, incl(Y)); G) ~> pull(comp(p, incl(Y)); G)) })) (l : U(Y; Last{ (W8 : *) (p : W8 -> Core(Y)) (r : pull(comp(p, incl(Y)); G) ~> pull(comp(p, incl(Y)); G)) }) ~> U(Y; Last{ (W8 : *) (p : W8 -> Core(Y)) (r : pull(comp(p, incl(Y)); G) ~> pull(comp(p, incl(Y)); G)) })) (h.X h.E h.p h.i h.j h.m h.c : Mor{ Any{ (X : *) (F : Fib(X)) (k : U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) }) ~> U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) })) } | Y, G, ky | Y, G, l }) : _ := h.m
+check "from and to maps of the family, 1_σ" (S : *) (Y : *) (G : Fib(Y)) (ky : U(Y; Last{ (W9 : *) (p : W9 -> Core(Y)) (r : pull(comp(p, incl(Y)); G) ~> pull(comp(p, incl(Y)); G)) }) ~> U(Y; Last{ (W9 : *) (p : W9 -> Core(Y)) (r : pull(comp(p, incl(Y)); G) ~> pull(comp(p, incl(Y)); G)) })) : _ := NatB{ Any{ (X : *) (F : Fib(X)) (k : U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) }) ~> U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) })) } | Y, G, ky | [a b tk ; e f hk => S -> S] | id(S) }
+-- Here U(Ψ) is not covariant in X: Ψ has a map out of W ×_X F.E, which has F.E
+-- in its source. The sheet writes the component as m_σ ; W_v(h) ≡ W_u(h) ; m_τ
+-- and allows it as a target too. The checker writes the left side with (nat), as
+-- the Rocq kernel does, and refuses it (S156 (h), S165).
+check "it may be a value" (S : *) : _ := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (r : Last{ (V : *) (va : V -> Pb(F.p, incl(X))) (vb : V -> W) (vt : comp(va, ups(Pb(F.p, incl(X)); s)) -> comp(vb, p)) } -> S) })) }; X)
+check "it may be the source" (S : *) (Y : *) (G : Fib(Y)) (ky : U(Y; Last{ (W8 : *) (p8 : W8 -> Core(Y)) (r8 : Last{ (V8 : *) (va8 : V8 -> Pb(G.p, incl(Y))) (vb8 : V8 -> W8) (vt8 : comp(va8, ups(Pb(G.p, incl(Y)); s)) -> comp(vb8, p8)) } -> S) }) ~> pull(incl(Y); G)) : _ := NatB{ Any{ (X : *) (F : Fib(X)) (k : U(X; Last{ (W : *) (p : W -> Core(X)) (r : Last{ (V : *) (va : V -> Pb(F.p, incl(X))) (vb : V -> W) (vt : comp(va, ups(Pb(F.p, incl(X)); s)) -> comp(vb, p)) } -> S) }) ~> pull(incl(X); F)) } | Y, G, ky | [a b tk ; e f hk => S -> S] | id(S) }
+fail "the target is not covariant" (S : *) (Y : *) (G : Fib(Y)) (ky : pull(incl(Y); G) ~> U(Y; Last{ (W8 : *) (p8 : W8 -> Core(Y)) (r8 : Last{ (V8 : *) (va8 : V8 -> Pb(G.p, incl(Y))) (vb8 : V8 -> W8) (vt8 : comp(va8, ups(Pb(G.p, incl(Y)); s)) -> comp(vb8, p8)) } -> S) })) : _ := NatB{ Any{ (X : *) (F : Fib(X)) (k : pull(incl(X); F) ~> U(X; Last{ (W : *) (p : W -> Core(X)) (r : Last{ (V : *) (va : V -> Pb(F.p, incl(X))) (vb : V -> W) (vt : comp(va, ups(Pb(F.p, incl(X)); s)) -> comp(vb, p)) } -> S) })) } | Y, G, ky | [a b tk ; e f hk => S -> S] | id(S) }

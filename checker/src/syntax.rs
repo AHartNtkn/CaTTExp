@@ -562,6 +562,8 @@ pub struct Store {
     pub star: TyId,
     /// what `map_tm` may leave as it is, at this moment
     keep: Keep,
+    /// KEEP_CHECK, see `map_tm`
+    keep_check: bool,
     /// the variables and the free binder levels of the terms asked for so far
     facts: Vec<Option<(Rc<[VarId]>, u32)>>,
     /// display names for closed contexts and binders (first seen)
@@ -601,6 +603,7 @@ impl Store {
             vars: vec![],
             star,
             keep: Keep::Nothing,
+            keep_check: std::env::var("KEEP_CHECK").is_ok(),
             facts: vec![],
             ctx_names: HashMap::new(),
             ctx_alias: HashMap::new(),
@@ -774,6 +777,15 @@ impl Store {
     /// Rebuild a term bottom-up with a variable map `f` applied at the
     /// leaves (Var/Lvl/BVar), with the binder depth passed along. Memoised
     /// per (term, depth).
+    ///
+    /// Invariant: every variable of a term is reached through calls of
+    /// `map_tm` on its subterms, with the right depth. `facts` reads the
+    /// variables of a term off these calls, and `mentions_var`, substitution,
+    /// `open` and `close` leave a term alone if `facts` says so. So a node that
+    /// holds a VarId, or a traversal that returns before it has seen all
+    /// subterms, would make them wrong without a message. With KEEP_CHECK=1
+    /// each term that is left alone is gone through, to see that nothing in it
+    /// would have changed.
     pub fn map_tm(
         &mut self,
         t: TmId,
@@ -798,6 +810,13 @@ impl Store {
             }
         };
         if kept {
+            if self.keep_check && !matches!(self.keep, Keep::List(..)) {
+                // the term is left alone: go through all of it, and see
+                let keep = std::mem::replace(&mut self.keep, Keep::Nothing);
+                let r = self.map_tm(t, depth, f, &mut HashMap::new());
+                self.keep = keep;
+                assert!(r == t, "KEEP_CHECK: a traversal would have changed the term {} at depth {}", t, depth);
+            }
             return t;
         }
         if let Some(&r) = memo.get(&(t, depth)) {

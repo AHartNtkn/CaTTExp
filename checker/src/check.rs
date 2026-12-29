@@ -159,6 +159,8 @@ pub struct Checker {
     /// (for the (LAM-inv) read, as cone_lamc_cyl for cones)
     pub ac_lamc_cyl: HashMap<TmId, Vec<TmId>>,
     pub sig_table_ok: std::collections::HashSet<BrepId>,
+    /// signatures that (mor) takes
+    pub sig_any_ok: std::collections::HashSet<BrepId>,
     /// S127: the 1-dual of a globular head, for its instances in gap 0
     pub op_head_memo: HashMap<HeadId, R<(HeadId, Vec<usize>)>>,
     /// the proposed clause (LAM-inv), ledger S67(a)
@@ -275,6 +277,7 @@ impl Checker {
             cone_lamc_of: HashMap::new(),
             ac_lamc_cyl: HashMap::new(),
             sig_table_ok: std::collections::HashSet::new(),
+            sig_any_ok: std::collections::HashSet::new(),
             op_head_memo: HashMap::new(),
             lam_inv: true,
             brep_ok: HashMap::new(),

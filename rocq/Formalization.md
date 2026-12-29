@@ -111,6 +111,8 @@ For [R-6](../notes/reviews/rocq-formalization-review.md), `Facts/NaturalityPremi
 
 When checking a fixed term, `fixed_step` compares the given term with the total object of the recovered value. The regression `fixed_pull_requires_the_total_of_the_detected_family` in `Tests/Naturality.v` holds the projection fixed and varies the total object.
 
+`Facts/TypingRuleRank.v` · `displayed_typing_premises_well_founded` proves descent for the structural rows, side-condition leaves, and the term rows for variables, coherences, operations, inverses, arrows and residuals, over any checked registry. The rank counts the subject of a term judgment and the context. An argument judgment counts the displayed terms and a substitution judgment also counts its target context. `flattened_arguments_decrease` covers the evaluator’s combined argument check. For each opaque operation, the declaration prefix bounds the identifiers in its arity. `Facts/PrimitiveInterfaceHeadBounds.v` · `primitive_arity_heads_earlier` gives the corresponding strict bound for the eight primitives. This allows the operation costs to be assigned in identifier order. Descent for signature formation, lifts, contractions and displayed naturality remains open.
+
 Theorem 12 remains open. Signature and motive checks use the caller’s fuel. The checker detects exhaustion when there is too little fuel to visit the outer entries of a signature. Nested Boolean tests still return a refusal when they exhaust their budget. For instance, a valid motive in `Tests/NestedTotalTargets.v` reports `side_fails` at fuel one and succeeds at fuel two. A refusal at low fuel cannot establish that the side condition fails. Motive checking uses the displayed values directly. Slice projection search and checker completeness remain open.
 
 ## Contraction, pasting and coherence checks
@@ -134,6 +136,8 @@ The checker orders candidate generators so that each producer comes before any c
 These theorems concern the Rocq functions and current kernel relations. They do not certify the separate OCaml runner, establish agreement with every clause of the sheet, or show that every derivable input is accepted.
 
 ## Formation of result types
+
+`Facts/BasedSignatureFormation.v` · `based_carrier_signature_morphism_formation` gives the morphism context and the identity for checked signatures consisting of carriers, base projections and El entries. It uses the placement premise of (mor), including signatures over Core. For this class, `based_carrier_morphism_contraction_formation` derives context formation and typing of the point directly from `telescope_contracts`. The proof uses `Facts/BasedProjectionFormation.v` for the projection row and the El extension below. Ordinary fields on such prefixes and their comparison entries still require separate proofs.
 
 `Facts/MorphismPrefixFormation.v` · `typed_signature_prefix` restricts both structures and their morphism to a signature prefix. The number of structure arguments removed and the number of morphism components removed can differ. `morphism_entry_prefix_formation` extends the morphism context and its identity one component at a time, given the typing proofs for the individual components.
 
@@ -466,7 +470,7 @@ The Core slice tests in `Tests/CoreSliceMorphisms.v` check the canonical core an
 
 `Facts/FibrationSubstitution.v` proves substitution for the comma signatures and comparison cells used by Fib. Its `families_ok_substitution` gives the equations for all eight typing premises of each family with the prescribed number of parts.
 
-`Facts/FibrationCommaTyping.v` types the universal unary cell, its two ends and the carrier lift classifying any unary cell. It types the four generators of the lax comma of any map and uses its arrow to give the classifying map into the universal cell object. `unary_groupoid_comparison_formed` forms the equality between the universal arrow’s ends. The comparison of the classifying map with the given arrow and the inverse data for the resulting lift remain to be proved.
+`Facts/FibrationCommaTyping.v` types the universal unary cell, its two ends and the carrier lift classifying any unary cell. It types the four generators of the lax comma of any map and uses its arrow to give the classifying map into the universal cell object. `unary_groupoid_comparison_formed` forms the equality between the universal arrow’s ends. `Facts/UnaryCellConeComparisons.v` types both endpoint comparisons of the classifying lift and its directed component from the carried arrow to the whiskered universal arrow. `Facts/GroupoidArrowRestriction.v` restricts both pieces of the groupoid datum along that classifying map for each variance and side. The comparison of the carried arrow with the original arrow after moving its endpoints, and the invertibility proof for the lift comparison χ, remain open.
 
 `Facts/NaturalityPremiseActions.v` · `displayed_natural_fibration_widths` obtains these lengths from the displayed values. The proof of `rename_natural_aligned` then uses the induction hypotheses on the family premises. This reduces the protected naturality step to `covariant_ambient_transport` and `star_term_ambient_transport`.
 

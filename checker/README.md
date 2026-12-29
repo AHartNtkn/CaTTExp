@@ -29,8 +29,8 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
 
 ## The second check
 
-`cross-check.sh` exports every check and every coherence of the numbered
-vignettes, with its context and its type, as terms of the Rocq kernel
+`cross-check.sh` exports every check, every `let` and every coherence of the
+numbered vignettes, with its context and its type, as terms of the Rocq kernel
 (`src/rexport.rs`). `rocq/Tests/replay.ml` then runs the table of
 `rocq/Kernel/Rules.v`, extracted to OCaml, on them. An item passes if the table
 gives the term the same type and all its premises hold, or if both refuse it.
@@ -38,12 +38,21 @@ Two terms or types count as the same if they differ only in the order of the
 entries in the contexts of coherences. This is a change that `replay.ml` makes to
 the equality of the extracted table, and Rocq has no proof about it.
 
-Result on 2026-12-29: 13,877 items accepted by both, 252 refused by both, no known
-differences (they would be in `rocq/Tests/replay-known.txt`), no other verdicts, and 52 items
-without an answer from the table in 20 seconds. A coherence that several files
-import is counted in each, and so is an item without an answer. The 52 are 16
-different items. Most of them agree when they get minutes, and S170 lists the
-others. `ONLY=NAME,… LIMIT=7000 MEM=5 replay FILE.rx` runs single items, here with 7000
+A `let` is an item like a check: its context, its type and its elaborated body
+(S174; before 2026-12-29 a let's body reached the table only through a check that
+used it). Each file exports its own lets, not those of the files it imports, and
+the summary of `cross-check.sh` ends with how many lets were exported.
+
+Result on 2026-12-29, with the lets: 18,159 items accepted by both, 252 refused by
+both, no known differences (they would be in `rocq/Tests/replay-known.txt`), no
+other verdicts, and 204 items without an answer from the table in 20 seconds. 2,097
+of the 2,145 lets are exported; the others have an inverse of a variable that is
+not marked inv (42), or a former the table does not have (6). A coherence that
+several files import is counted in each, and so is an item without an answer.
+Before the lets were added the count without an answer was 52 (16 different
+items, most of which agree when they get minutes; S170 lists the others); the
+lets add large bodies of vignettes 100 to 123 that take longer than 20 seconds.
+`ONLY=NAME,… LIMIT=7000 MEM=5 replay FILE.rx` runs single items, here with 7000
 seconds and 5 GB for each.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the

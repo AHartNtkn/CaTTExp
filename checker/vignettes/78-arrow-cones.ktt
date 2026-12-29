@@ -66,3 +66,4 @@ fail "Λ needs the arrow's component" {A B W : *} (F : A -> B) (a : W -> A) (b :
 fail "the arrow's component in the wrong direction" {A B W : *} (F : A -> B) (a : W -> A) (b : W -> B) (c : comp(a, F) -> b) : W -> arr(F) := Lam(arr(F); W; a, b, c)
 -- a leg whose target mentions the carrier is not a cone (review A-2)
 let NotCone {A : *} (F : A -> A) := Last{ (W : *) (c : W -> W) (x : W -> A) (y : W -> A) (f : y -> comp(x, F)) }
+fail "a leg into the carrier" {A : *} (F : A -> A) : NotCone(F) -> A := pi(NotCone(F); x)

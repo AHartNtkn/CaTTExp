@@ -75,7 +75,7 @@ Definition symbols hs : list test := map (fun h _ => inl (j_ty (fst (kernel_symb
 Definition objects (_ : unit) : list test :=
   (let Γ := G [star; star; maps [v 0] (v 1)] in [T Γ (fst (self_pull (v 2) (v 1) (v 0))); T Γ (snd (self_pull (v 2) (v 1) (v 0)))]) ++
   map (T (G [star; star])) [proj1 (v 1) (v 0); proj2 (v 1) (v 0); can (v 1) (v 0)] ++ gens_ok (G [star]) (core_sg (v 0)) ++ gens_ok [] S_sg ++ gens_ok [] Q_sg ++ symbols [0; 1; 2; 3].
-Definition large (_ : unit) : list test := symbols [4; 5; 6; 7].
+Definition image_and_fill_symbols (_ : unit) : list test := symbols [4; 5; 6; 7].
 
 Example operation_symbols_at_registry_boundary :
   let Σ := [Opaque [] star point] in

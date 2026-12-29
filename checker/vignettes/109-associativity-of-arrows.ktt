@@ -1,6 +1,6 @@
 -- Vignette 109 (S162, notes/associativity-from-connection.md §6). Composition of
--- arrows is associative (assoc, the last check), with no hypotheses, and without
--- any equation of the coherence rule that says so.
+-- arrows between points top -> Z is associative (assoc, the last check), with no
+-- hypotheses, and without any equation of the coherence rule that says so.
 --
 -- For arrows m : z -> z1 and n : z1 -> z2 let L3 be the section of the family
 -- EJ(Z, z) over the free arrow that classifies (lift ; m) ; n. For q : s -> z the
@@ -14,6 +14,8 @@
 -- from vignettes 94 to 108: operations, identities, unit laws, and equations with
 -- at most two arrows between maps, all in one factor, whiskered by maps, or about
 -- composites of maps. No string of three arrows, no interchange, and no LamC.
+-- Associativity of composites of maps (asE) is used. It follows from (nat) by
+-- cayley-and-contraction.md §2, and vignette 83 has it for three maps (S168).
 import "108-loops-in-a-string.ktt"
 -- a point of the family over the end 1 comes from the end Z
 let FZn (E X : *) (p : E -> X) (z1 : T0 -> X) (Z : *) (i1 : Z == PB(E, T0, X, p, z1)) (u : D -> X) (j : T0 -> D) (uj : comp(j, u) == z1) (W : *) (m : W -> PB(E, D, X, p, u)) (r : comp(m, pb(E, D, X, p, u)) == comp(bang(W), j)) : W -> Z

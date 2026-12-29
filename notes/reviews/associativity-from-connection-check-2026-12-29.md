@@ -461,3 +461,19 @@ The cells used are: the operation case of (coh), for Q and its iterates, which a
 - **U-3 (citation).** Give the exact reference for "tensor products of strongly loop-free unital complexes are strongly loop-free": Steiner, *Omega-categories and chain complexes*, Homology Homotopy Appl. 6 (2004). I did not look up the theorem number. Loop-freeness alone is not the hypothesis there, so say "strongly".
 
 **Open items.** U-1 to U-3 are wording and citation, and belong to the author of §4g.
+
+## Update 20: triangle detection
+
+*2026-12-29. Reads `conjectures/outbox/associativity-from-units-triangle-detection.md` step by step, with most care on §2 (F* is the identity on the classes) and §4 (c a = c).*
+
+**Verdict.** Holds, at every step I followed, and I followed §§2–4 in full. §5 was checked at the level of the steps.
+
+- **§2: F* is the identity on the index set. Holds.** On V the classes are indexed by the transition over the generating square, a section from ⊤ to I whose fibre coordinate is g : 0 → 1. They are realised by (Σg)*G_I, by uniqueness in 6 and gluing by 7. On L the bottom family is E, the family of 0, and the transition is a section of E over i from u to j1. These are λ ; jg, by the cocartesian comparison with the identity continuation. The choice of E does not matter, since an automorphism of E takes λ to a lift over i that ends at j0, and that space is contractible because K_I(0, 0) ≡ ⊤. *F*:* pull (Σg)*G_I back to the two squares of the horizontal subdivision. Over M(p) the bottom family is E, and the transition is a section over i from u to j0, so it is λ, by the same contractibility. Over B the bottom family is constant at I and the transition is g. Transport along the vertical generator with the chain as parameter restricts to these two on the two edges. So the subdivided transition is λ followed by jg, with the right unit as base path. That is the class g in the L coordinates.
+- **§3: holds.** Transport in (Σg)*G_I along every crossing is g ∘ ρ, by split transport §2, since I has both contractions. So b* is [g] ↦ [g x] in the V coordinates. b* = (h⁻¹)* F* is a bijection, without knowing (h⁻¹)* in coordinates. Right multiplication by [x] is then bijective on the substitution monoid. m x = i and (x m) x = x = i x give x m = i.
+- **§4: c a = c holds.** c P = (H₀(r) / M(y)) | c(B_U), and c(B_U) is the identity arrow on r ; y in the hom, so c P ≃ H₀(r) / M(y) by the horizontal unit. Compare this with c H by the two collapses of J. Chain comparison §1 makes them detect fillers between the two outer routes, since it is an equivalence of objects and so of their arrows. *Collapsing r:* H₀(1) / M(y) = M(y), and c H reduces to the h-presentation of the identity on y, which is M(y) by the definition of M. *Collapsing y:* M(1) factors through the point, so both sides are H₀(r), and the change of presentation at y = 1 removes the same right unit. The long edge is identified by the same left and right units on both sides. So c P ≃ c H relative to the three edges, and c a = c P H⁻¹ = c.
+- *d a = b d and z(a) = x: hold.* d P = F d_W and d H = h d_W, where d_W collapses r. So d a H = F h⁻¹ d H, and since H is invertible, d a = b d. Then z(a) = ρ K(b)(d B_U) = ρ K(b)(B) = x.
+- *The version with z = i: holds.* σ := (1 on J, Σm on V) fixes p and q, since m fixes the ends, and so fixes r, y and t. c σ = c, since c on V factors through Σ!, and Σ! ∘ Σm = Σ!. Its measurement is ρ T(m) ∘ … = m x = i, by (3) of split transport.
+- *From a to B: holds.* For maps with fixed edges, precomposition with P sends B_U to L(r, y) | B, which is (6) of chain comparison for all r, y, t. Chain §3 and the rectangle note then give B.
+- *§5 (step level): holds.* W is a retract of the square, so fillers between the outer routes are unique once K ≡ ⊤, and an endomorphism of U that fixes its edges is the identity.
+
+**Open items.** None from this note.

@@ -86,21 +86,21 @@ Proof.
     exact (suffix_entry_ok m vis hid bz es before e tail checked shape).
 Qed.
 
-Theorem rename_generator_from_checked_signature Σ Ω d es i A ps :
+Theorem rename_generator_from_context_action Σ Ω d es i A ps :
   rule_tm Σ Ω (gen (Sg d es) i) = Some (ps, A) ->
   Forall (renaming_preserves_at Σ) ps ->
-  (forall ρ before e tail, es = before ++ e :: tail ->
-    entry_parts_substitution (fun j => var (ρ j)) d e tail) ->
+  (forall ρ, first_or_last (Sg d es) ->
+    signature_context_action (fun j => var (ρ j)) d es) ->
   (forall ρ, first_or_last (Sg d es) -> first_or_last (sub_sg (fun j => var (ρ j)) (Sg d es))) ->
   renaming_preserves_at Σ (j_tm Ω (gen (Sg d es) i) A).
 Proof.
-  intros row premises parts placement.
+  intros row premises contexts placement.
   assert (checked : first_or_last (Sg d es)).
   { cbn [rule_tm] in row. destruct (i <? sg_size (Sg d es)); [|discriminate].
     injection row as <- _.
     exact (derivable_side_holds Σ (s_signature (Sg d es)) (Forall_inv premises)). }
   apply (rename_generator_at Σ Ω d es i A ps); [exact row|exact premises| | |exact placement].
-  - intros ρ. apply signature_context_action_from_parts, parts.
+  - intro ρ. now apply contexts.
   - intros ρ. eapply (signature_entry_action_from_checked_entries _ d _ [] [] None).
     unfold first_or_last in checked. inversion checked. eassumption.
 Qed.

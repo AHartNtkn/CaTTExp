@@ -128,6 +128,11 @@ Facts/PlacesAmbientComma.v
 Facts/PlacesAmbientFrame.v
 Facts/PlacesAmbientPlacement.v
 Facts/PostcompositionSubstitution.v
+Facts/PlacesAmbientSlice.v
+Facts/PlacesAmbientCarrierProjection.v
+Facts/PlacesAmbientCommaShape.v
+Facts/DiskProjectionSubstitution.v
+Facts/SliceProjectionSteps.v
 Facts/PlacesAmbientNaturality.v
 Facts/FibrationShapeSubstitution.v
 Facts/FibrationComparisonSubstitution.v
@@ -150,6 +155,12 @@ Facts/LiftAtomSubstitution.v
 Facts/LiftComponentSubstitution.v
 Facts/LiftSignatureSubstitution.v
 Facts/LiftRenaming.v
+Facts/SignatureSourceSubstitution.v
+Facts/SignatureContractionPremises.v
+Facts/MorphismContextSubstitution.v
+Facts/SignatureContractionSubstitution.v
+Facts/RenamingSignatureContractions.v
+Facts/RenamingSound.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
 Facts/TreeChecks.v

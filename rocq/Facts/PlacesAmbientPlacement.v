@@ -22,6 +22,7 @@ Combined Scheme ambient_placement_ind from ambient_cov_ind, ambient_fixed_ind, a
 
 Definition aligned_slice_ambient_transport : Prop :=
   forall f m hid Z P,
+    m = match dir_of P with First => FirstOnly | Last => LastOnly end ->
     placed m [] hid (Some Z) P ->
     over_core Z (entries P) ->
     sliced hid Z [] (entries P) ->
@@ -324,7 +325,7 @@ Proof.
     set (delta := place_visible_sub f vis hid).
     specialize (IH f).
     change (placed m [] (place_hidden f (vis ++ hid)) (Some (sub delta Z)) (sub_sg delta P)) in IH.
-    pose proof (slices f m (vis ++ hid) Z P placement over slice IH) as sliced'.
+    pose proof (slices f m (vis ++ hid) Z P mode placement over slice IH) as sliced'.
     change (sliced (place_hidden f (vis ++ hid)) (sub delta Z) [] (entries (sub_sg delta P))) in sliced'.
     assert (hidden_concat : place_hidden f (vis ++ hid) = place_visible f vis hid ++ place_hidden f hid).
     { apply substitute_entries_app. }

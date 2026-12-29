@@ -286,7 +286,7 @@ Lemma over_value_parts_substitution f d m vis hid bz es w records :
   entry_parts_substitution f d (over_value w records) es.
 Proof.
   intros placed j bound.
-  inversion placed as [| | | | |? ? ? ? ? ? ? X v s G ? ? declaration term| | | | |]; subst.
+  inversion placed as [| | | | |? ? ? ? ? ? ? X v s G ? ? ? declaration term| | | | |]; subst.
   destruct (declared es) as [[A r] o] eqn:declared_.
   destruct declaration as [shape found].
   apply (over_value_display_substitution f es j w records A r o X v s G (es ++ vis) hid bz);
@@ -300,7 +300,7 @@ Proof.
   intros placed j bound.
   assert (zero : j = 0) by (cbn [entry_size] in bound; lia).
   subst j.
-  inversion placed as [| | | | | | | |? ? ? ? ? ? X v s G ? declaration term| |]; subst.
+  inversion placed as [| | | | | | | |? ? ? ? ? ? X v s G ? ? declaration term| |]; subst.
   destruct (declared es) as [[A r] o] eqn:declared_.
   destruct declaration as [shape found].
   change (part_ty (substitute_entries f es) (over_value (sub_value (up_sub (total entry_size es) f) w) records) 0 =

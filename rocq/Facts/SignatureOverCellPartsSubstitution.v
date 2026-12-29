@@ -227,7 +227,7 @@ Lemma over_cell_parts_substitution f d m vis hid bz es w c invs records :
   entry_parts_substitution f d (over_cell w c invs records) es.
 Proof.
   intros placed j bound.
-  inversion placed as [| | | | | |? ? ? ? ? ? ? ? ? k g B t u v s G ? ? shape found| | | |]; subst.
+  inversion placed as [| | | | | |? ? ? ? ? ? ? ? ? k g B t u v s G ? ? ? shape found| | | |]; subst.
   set (local := up_sub (total entry_size es) f).
   change (part_ty (substitute_entries f es) (over_cell (sub local w) (sub local c)
       (sub_args local invs) records) j =
@@ -249,7 +249,7 @@ Lemma over_cell_first_parts_substitution f d m vis hid bz es w records :
   entry_parts_substitution f d (over_cell_first w records) es.
 Proof.
   intros placed j bound.
-  inversion placed as [| | | | | | | | |? ? ? ? ? ? k g B t u v s G ? shape found|]; subst.
+  inversion placed as [| | | | | | | | |? ? ? ? ? ? k g B t u v s G ? ? shape found|]; subst.
   assert (j = 0) by (cbn [entry_size] in bound; lia). subst j.
   set (local := up_sub (total entry_size es) f).
   change (part_ty (substitute_entries f es) (over_cell_first (sub local w) records) 0 =

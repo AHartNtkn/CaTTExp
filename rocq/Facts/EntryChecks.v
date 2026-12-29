@@ -150,22 +150,25 @@ Proof.
     + intros based. apply opt_true_iff in based. rewrite based in star_typed.
       apply andb_true_iff in star_typed as [star_kind arity].
       split; [now apply star_type_b_sound | now apply Nat.eqb_eq].
-  - destruct H as [mode H].
+  - destruct H as [[mode earlier] H].
     destruct es as [|[| | |A r| | | | | | |] es]; try discriminate.
     apply ok_over.
     + now apply negb_true_iff, mode_eqb_false in mode.
     + now apply opt_true_iff.
-  - destruct H as [[mode alone] checked].
+    + now apply over_last_sound.
+  - destruct H as [[[mode earlier] alone] checked].
     destruct (value_fits_step_sound _ sound _ _ _ _ _ _ checked)
       as (X & v & s & data & declaration & term & variance & recorded).
     eapply ok_over_value; try eassumption.
     + now apply negb_true_iff, mode_eqb_false in mode.
+    + now apply value_over_last_sound.
     + now apply alone_sound.
-  - destruct H as [[mode alone] checked].
+  - destruct H as [[[mode earlier] alone] checked].
     destruct (cell_fits_sound _ _ _ checked)
       as (k & g & A & t & u & v & s & data & declaration & family & gap & arity & records).
     eapply ok_over_cell; try eassumption.
     + now apply negb_true_iff, mode_eqb_false in mode.
+    + eapply forallb_sound; [apply over_last_sound | exact earlier].
     + now apply alone_sound.
     + now apply arity.
   - destruct H as [[[[mode checked] place] cells] recorded].
@@ -177,16 +180,20 @@ Proof.
     + destruct m; intros mode_ok; try contradiction; now apply (check_cov_sound _ sound).
     + now apply star_cell_faces_iff.
     + now apply recorded_b_sound.
-  - destruct H as [[mode alone] checked].
+  - destruct H as [[[mode earlier] alone] checked].
     destruct m; try discriminate.
     destruct (value_fits_step_sound _ sound _ _ _ _ _ _ checked)
       as (X & v & s & data & declaration & term & variance & recorded).
-    eapply ok_over_value_first; try eassumption. now apply alone_sound.
-  - destruct H as [[mode alone] checked].
+    eapply ok_over_value_first; try eassumption.
+    + now apply value_over_last_sound.
+    + now apply alone_sound.
+  - destruct H as [[[mode earlier] alone] checked].
     destruct m; try discriminate.
     destruct (cell_fits_sound _ _ _ checked)
       as (k & g & A & t & u & v & s & data & declaration & family & gap & _ & records).
-    eapply ok_over_cell_first; try eassumption. now apply alone_sound.
+    eapply ok_over_cell_first; try eassumption.
+    + now apply over_last_sound.
+    + now apply alone_sound.
   - destruct H as [[[mode checked] place] recorded].
     destruct m; try discriminate.
     destruct (star_fits_step_sound _ sound _ _ _ _ _ _ checked)

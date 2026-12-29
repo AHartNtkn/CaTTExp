@@ -36,7 +36,7 @@ Local Fixpoint extend_globe (p : nat) (P : globe) : globe :=
   | Glob x ((child,y) :: _) => Glob x [(extend_globe p child,y)]
   end.
 
-Local Lemma reflexivity_globe_is_globular D g p A P :
+Lemma reflexivity_globe_is_globular D g p A P :
   reflexivity_globe D g p A P -> globular D g A P.
 Proof.
   induction 1 as [A top|A x y P source target child IH].
@@ -69,7 +69,7 @@ Proof.
     + cbn [app]. eapply Permutation_trans; [apply perm_swap|apply perm_skip, perm_swap].
 Qed.
 
-Local Lemma reflexivity_globe_value_at_tip D g p A P :
+Lemma reflexivity_globe_value_at_tip D g p A P :
   reflexivity_globe D g p A P -> all_to A ->
   all_to (D p) /\ base_of (view (D p)) = base_of (view A).
 Proof.
@@ -92,7 +92,7 @@ Qed.
 Local Lemma edges_names Xs : flat_map tree_vars (map Edge Xs) = Xs.
 Proof. induction Xs; cbn [map tree_vars flat_map app]; congruence. Qed.
 
-Local Lemma reflexivity_directed_ladder H Γ :
+Lemma reflexivity_directed_ladder H Γ :
   all_to (ty_of H) -> gap_of H <= length (inputs H) ->
   let C := reflexivity_context H in
   let D := tyat (Γ ++ C) in
@@ -256,7 +256,7 @@ Proof.
     + cbn [wk_ty ren_ty tr_ty is_eq]. tauto.
 Qed.
 
-Local Lemma reflexivity_directed_context_declarations H :
+Lemma reflexivity_directed_context_declarations H :
   all_to (ty_of H) -> Forall (fun A => ~ is_eq A) (reflexivity_context H).
 Proof.
   intros directed. destruct (reflexivity_directed_context_no_eq H directed) as (context & carrier).

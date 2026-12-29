@@ -6,7 +6,7 @@ Import ListNotations.
 Definition nullary_whisk_generator (p : nat) (left right : list nat) (c : nat) : gcell :=
   GN c (map GE left ++ GN p [] :: map GE right).
 
-Local Lemma forest_split D names Gs ins left X right :
+Lemma forest_split D names Gs ins left X right :
   pieces D names Gs ins (left ++ X :: right) ->
   exists GL G GR il i ir,
     Gs = GL ++ G :: GR /\ ins = il ++ i ++ ir /\
@@ -22,7 +22,7 @@ Proof.
     + now constructor.
 Qed.
 
-Local Lemma edge_forest_only D names Gs ins roots :
+Lemma edge_forest_only D names Gs ins roots :
   (forall X, In X roots -> forall c Ys, base_of (view (D c)) <> Some (map var Ys, var X)) ->
   pieces D names Gs ins roots -> Gs = map GE roots /\ ins = roots.
 Proof.
@@ -33,7 +33,7 @@ Proof.
   - exfalso. exact (no_vertex X (or_introl eq_refl) c Ys base).
 Qed.
 
-Local Lemma edge_forest_exists D names roots :
+Lemma edge_forest_exists D names roots :
   Forall (fun X => In X names /\ D X = star) roots ->
   pieces D names (map GE roots) roots roots.
 Proof.
@@ -41,7 +41,7 @@ Proof.
   exact (pieces_cons D names (GE X) _ [X] _ X _ (piece_edge D names X included object) IH).
 Qed.
 
-Local Lemma forest_join D names Gs Hs inputs inputs' roots roots' :
+Lemma forest_join D names Gs Hs inputs inputs' roots roots' :
   pieces D names Gs inputs roots -> pieces D names Hs inputs' roots' ->
   pieces D names (Gs ++ Hs) (inputs ++ inputs') (roots ++ roots').
 Proof.
@@ -50,7 +50,7 @@ Proof.
   - cbn [app]. rewrite <- app_assoc. constructor; [exact head|now apply IH].
 Qed.
 
-Local Lemma sum_map_edges f n roots :
+Lemma sum_map_edges f n roots :
   (forall x, f (GE x) = n) -> sum f (map GE roots) = length roots * n.
 Proof.
   intro edges. induction roots as [|X roots IH]; [reflexivity|].
@@ -84,7 +84,7 @@ Proof.
   now rewrite part_cons, face, IH.
 Qed.
 
-Local Lemma singleton_cell_unique D names g Xs Z n G a b :
+Lemma singleton_cell_unique D names g Xs Z n G a b :
   Forall (fun X => In X names) Xs -> In Z names ->
   piece D names G Xs Z -> degree D G = n -> stands D g 0 G ->
   (forall H, piece D names H Xs Z -> degree D H = n -> H = G) ->
@@ -230,7 +230,7 @@ Proof.
   - intros z (G & -> & valid & degree_G). now rewrite (nullary_whisk_generator_unique 0 highest G valid degree_G).
 Qed.
 
-Local Lemma nullary_whisk_prefix :
+Lemma nullary_whisk_prefix :
   firstn (length left) (map GE left ++ GN p [] :: map GE right) = map GE left.
 Proof. rewrite firstn_app, length_map, Nat.sub_diag, <- length_map at 1. now rewrite firstn_all, app_nil_r. Qed.
 

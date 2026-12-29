@@ -72,7 +72,7 @@ Proof.
     exact IH.
 Qed.
 
-Local Lemma lookup_wk_shape m A :
+Lemma lookup_wk_shape m A :
   (all_to (wk_ty m A) <-> all_to A) /\ levels (wk_ty m A) = levels A.
 Proof.
   induction A as [|Xs Z|k g A [directed degree] t u]; [now split|now split|].

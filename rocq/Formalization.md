@@ -173,7 +173,11 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 `Facts/ArrowTensorMapCoherence.v` · `arrow_map_tensor_coherent` establishes coherence for the generic tensor of a map. `Facts/ArrowTensorMapTyping.v` · `arrow_map_at_arrow_typed` types `at_arrow` from formation of the map type and typing of the map. `arrow_map_tensor_formation` forms the tensor type for any two typed endpoints. Both theorems allow arbitrary input lists on either side of the free arrow. `arrow_map_at_arrow_slot_typed` also works with any object, two typed nullary maps into it and a typed directed cell between them.
 
-`Facts/ArrowTensorTopCells.v` · `arrow_tensor_top_exactly_one_iff` treats a positive-dimensional outer cell and an inner arrow. Under the stated lookup and degree conditions, it reduces uniqueness for the proposed top generator to a permutation of the two boundary lists with the computed signed faces. Applying this to `at_arrow` still requires the concrete context and the values of the two composites.
+`Facts/ArrowTensorTopCells.v` · `arrow_tensor_top_exactly_one_iff` treats a positive-dimensional outer cell and an inner arrow. Under the stated lookup and degree conditions, it reduces uniqueness for the proposed top generator to a permutation of the two boundary lists with the computed signed faces.
+
+`Facts/ArrowTensorTemplate.v` · `at_arrow_as_template` identifies the coherence term and its arguments at the indicated slot. `arrow_tensor_template_top_exactly_one_iff` proves the signed boundary criterion for the actual generic context in every positive dimension. `Facts/ArrowTensorTemplatePasting.v` · `arrow_tensor_template_pasting` and `arrow_tensor_template_ct` give its pasting diagram and identity contraction. The two computed composites still need to have the required boundary values.
+
+`Facts/CompositeTemplate.v` · `composite_template_term` identifies the coherence used by `cmp_`. `composite_template_pasting` and `composite_template_ct` prove pasting and identity contraction for both orders of composition along a face of a directed cell over a multimap.
 
 `Facts/ArrowRuleZero.v` · `arrow_map_comparison_formation` forms the last comparison from typed terms for the three preceding declarations. `arrow_map_rule_formation` proves formation at all four indices of (arrow) when the input is a map. Index 3 in positive dimensions remains open.
 

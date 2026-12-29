@@ -4,7 +4,7 @@ From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import ArrowTensorMapShape ArrowTensorMapCells NullaryWhiskCoherence Substitution.
 Import ListNotations.
 
-Local Lemma arrow_planar_edges D roots :
+Lemma arrow_planar_edges D roots :
   (forall i, In i roots -> D i = star) ->
   Forall (planar D) (map Edge roots).
 Proof.
@@ -12,7 +12,7 @@ Proof.
   intros x included. apply planar_edge, objects, included.
 Qed.
 
-Local Lemma arrow_tree_edge_vars roots : flat_map tree_vars (map Edge roots) = roots.
+Lemma arrow_tree_edge_vars roots : flat_map tree_vars (map Edge roots) = roots.
 Proof. induction roots; cbn [flat_map map tree_vars app]; now try rewrite IHroots. Qed.
 
 Local Lemma arrow_globe_pasting D o k l r P :

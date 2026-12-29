@@ -142,6 +142,9 @@ Facts/ArrowTensorMapShape.v
 Facts/ArrowTensorMapCells.v
 Facts/ArrowTensorTopCells.v
 Facts/ArrowTensorMapCoherence.v
+Facts/ArrowTensorTemplate.v
+Facts/ArrowTensorTemplatePasting.v
+Facts/CompositeTemplate.v
 Facts/ArrowTensorMapTyping.v
 Facts/ArrowMoveZero.v
 Facts/ArrowRuleZero.v

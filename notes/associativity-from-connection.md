@@ -488,7 +488,37 @@ No rule changes. The equations of (coh) are no extra strength over its other ins
    - *Two short ways that do not work* (by hand, not read, not in the checker). Let a : 0 → 1 be any arrow of J.
      - The arrow 1_J → const 1 of vignette 96 gives, by naturality along a, a 2-cell between a and the generic arrow i. It is directed, and not of type ≡. So vignette 108 has no analogue here: a loop is a cell ≡ and can be contracted, a is not. This is the pattern of §4a and §4e again.
      - Let Z := J, z := 1, and let λ_a : ∗ → i(z) be the lift over a in E_J. Then φ_i(λ_a) ≡ a and φ_1(λ_a) ≡ 1, up to loops. So a ≡ i would follow from φ_q(ℓ) ≡ q ; φ_1(ℓ) at ℓ := λ_a. Vignette 107 has this along sections of E_J → J only, that is, over 1_J. φ_q comes from the map J → Π that names c₁ ; c₂, and its value at a is not c₁ followed by the value of c₂ at a. In the string 0 → 1 → 2 these are the arrows (a, a) and (i, a), so the step that is missing is (thin) again.
-   - *What it needs.* The proof of Proposition W, steps 2 and 3, as it is written in §4h: families with their lifts at a residual [I, E] → [I, X]; the family over the square with two sides collapsed; that the defect D₀ is invertible; and that 0 ↓ J → J is a family, by the two grids. Nothing of this is in the vignettes yet. The first thing to write is the family over the collapsed square, whose arrow has the parameter I, by (lift) into ⋆.
+   - *What it needs.* Step 2 of Proposition W, for the two interval equations. Step 3 can be done without the family 0 ↓ J → J, by the Lemma below. The first thing for step 2 is there: the family over the collapsed square, with fibres ⊤ and J and an arrow with the parameter J, by (lift) into ⋆ (`checker/vignettes/111-family-over-a-suspension.ktt`).
+
+> **Lemma Z ((thin) from the two interval equations, by one grid).** *2026-12-29, unread.* In K₀ with associativity, let M : const 0 → 1_J and N : 1_J → const 1 be arrows between maps J → J, with M(0) ≡ 1₀, M(1) ≡ i, N(0) ≡ i, N(1) ≡ 1₁, and with M / N ≡ const i and M | N ≡ 1 (the equations (Z), up to loops ≡ at the edges). Then every arrow t : 0 → 1 of J is ≡ i, with any parameter.
+
+*Proof.* A square has its parameter to the right and its arrow downwards, "|" composes in the parameter and "/" in the arrow. Let κ : J → J classify t. Write κM for M at the parameter κ, and Mκ for M followed by κ, and the same for N. The edges are:
+
+| Square | top | bottom | left | right |
+|---|---|---|---|---|
+| κM | const 0 | t | 1₀ | i |
+| κN | t | const 1 | i | 1₁ |
+| Mκ | const 0 | t | 1₀ | t |
+| Nκ | t | const 1 | t | 1₁ |
+
+1. U := κM / Nκ has the sides t and i, and V := Mκ / κN has the sides i and t. Both have constant top and bottom, so they are arrows U : t → i and V : i → t of the object Hom_J(0, 1).
+2. *U | V ≡ 1.* By units write U as const 1₀ / κM / Nκ and V as Mκ / κN / const 1₁, in three rows:
+```
+        const 1₀  |  Mκ                 row 1  ≡  Mκ           (unit)
+        κM        |  κN                 row 2  ≡  κ(M | N)  ≡  1_κ
+        Nκ        |  const 1₁           row 3  ≡  Nκ           (unit)
+```
+   The middle edges agree in each row: 1₀, i, 1₁. The rows compose to Mκ / Nκ = (M / N)κ ≡ const t.
+3. *V | U ≡ 1.* In the same way, with the middle edges 1₀, t, 1₁:
+```
+        const 1₀  |  κM                 row 1  ≡  κM
+        Mκ        |  Nκ                 row 2  ≡  (M | N)κ  ≡  1_κ
+        κN        |  const 1₁           row 3  ≡  κN
+```
+   The rows compose to κM / κN = κ(M / N) ≡ const i.
+4. So U is invertible, and t ≡ i by (eqv). ∎
+
+*What the grid uses.* A square on two parameter intervals is a map out of the string 0 → 1 → 2, and restriction along the composite J → (0 → 1 → 2) preserves composites of arrows between maps. No filler is pasted, no family over J is used, and no statement about Hom_J(1, 1). The interval test uses the same kind of grid to show that 0 ↓ J is a family. Here it is used on t directly.
 
 *What the whole proof uses of (coh).* I listed the coherences of vignettes 94 to 96 and 104 to 109 by a script, 162 of them. In each, after the entries of type ≡ are contracted, there are at most two arrows between maps in a string, and all arrows are in one factor. `LamC` does not occur. So no instance is associativity or an interchange. The type of χ in the checker uses that whiskering preserves a composite, as said above.
 

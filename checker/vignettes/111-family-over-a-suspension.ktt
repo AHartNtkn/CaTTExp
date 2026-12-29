@@ -1,0 +1,24 @@
+-- Vignette 111 (S162, notes/associativity-from-connection.md §6). The family over
+-- a square whose top and bottom are collapsed. The base has two points g0, g1 and
+-- an arrow ga between the constant maps, with the free arrow D as parameter. The
+-- fibres are the point and D, and the transport along the arrow at d is the point
+-- d of D: the value of ga is the projection to D followed by the end D.
+import "105-family-over-an-arrow.ktt"
+coh asPb (P A : *) (s : P -> A) (E : *) (m : A -> E) (X : *) (p : E -> X) (g : A -> X) (c : comp(m, p) == g) : comp(comp(s, m), p) == comp(s, g)
+let GV := First{ (X : *) (F : Fib(X; before)) (z0 : T0 -> X) (w0 : z0 over family(T0; T0, bang(T0), kal(T0), ko(T0), kl(T0), kc(T0), kj(T0), kk(T0); before))
+  (z1 : T0 -> X) (w1 : z1 over family(T0; D, bang(D), kal(D), ko(D), kl(D), kc(D), kj(D), kk(D); before))
+  (a : comp(bang(D), z0) ->[0] comp(bang(D), z1))
+  (oa : a over (comp(ups(Pb(F.p, comp(bang(D), z0)); s), w1.m), asPb(ups(Pb(F.p, comp(bang(D), z0)); s), w1.c))) }
+let gX := car(GV; X)
+let gE := car(GV; F.E)
+let gp := ups(GV; F.p)
+let g0 := ups(GV; z0)
+let g1 := ups(GV; z1)
+let ga := ups(GV; a)
+let gam := ups(GV; oa.m)
+let gac := ups(GV; oa.c)
+let gm0 := ups(GV; w0.m)
+let gm1 := ups(GV; w1.m)
+check "the arrow of the base, with the parameter D" : comp(bang(D), g0) ->[0] comp(bang(D), g1) := ga
+check "the value of ga, a map into the total object" : _ := gam
+check "it lies over the end g1 with the parameter D" : _ := gac

@@ -215,6 +215,10 @@ Facts/ContractionSurvivorSupport.v
 Facts/ContractionCompactContext.v
 Facts/ContractionPastingOrder.v
 Facts/PastingRenaming.v
+Facts/ContractionReindexNames.v
+Facts/ContractionReindexStep.v
+Facts/ContractionReindex.v
+Facts/CompleteRenaming.v
 Facts/ContractionPastingReindex.v
 Facts/ContractionCompactTyping.v
 Facts/ContractionImageTyping.v

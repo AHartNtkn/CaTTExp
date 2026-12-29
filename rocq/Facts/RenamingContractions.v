@@ -273,23 +273,47 @@ Proof.
     shape_args_substitution, subst_gencoh, subst_args_app.
 Qed.
 
+Local Definition equality_telescope_entry (left : bool) g A u :=
+  if left then cell Eq g (wk_ty 1 A) (wk 1 u) (var 0)
+  else cell Eq g (wk_ty 1 A) (var 0) (wk 1 u).
+
+Local Lemma equality_telescope_entry_substitution f left g A u :
+  sub_ty (up_sub 1 f) (equality_telescope_entry left g A u) =
+  equality_telescope_entry left g (sub_ty f A) (sub f u).
+Proof.
+  destruct left; cbn [equality_telescope_entry sub_ty tr_ty]; fold sub sub_ty;
+    now rewrite subst_wk_ty, sub_wk_ambient.
+Qed.
+
+Local Lemma equality_telescope_substitution f left g A u :
+  sub_ctx f [equality_telescope_entry left g A u; A] =
+    [equality_telescope_entry left g (sub_ty f A) (sub f u); sub_ty f A].
+Proof.
+  cbn [sub_ctx length].
+  apply (f_equal2 (@cons _)).
+  - apply equality_telescope_entry_substitution.
+  - apply (f_equal (fun B => [B])).
+    apply sub_ty_agree_globally.
+    intros i. change (up_sub 0 f (0 + i) = f i).
+    rewrite up_sub_shift. apply wk_zero.
+Qed.
+
+Local Lemma equality_point_substitution f g A u :
+  sub f (refl (inverse_hom g A) u) =
+  refl (inverse_hom g (sub_ty f A)) (sub f u).
+Proof. now rewrite equality_refl_substitution, subst_inverse_hom. Qed.
+
 Local Lemma equality_contraction_substitution Γ Δ f left g A u :
   local_contraction_substitution Γ Δ f (ePt left g A u).
 Proof.
   unfold local_contraction_substitution.
-  cbn [sub_tel tr_tel contracts_to option_map premises telescope point_].
-  fold sub sub_ty sub_args.
-  change (refl (match faces (view A) with [] => set_gap g (view A) | _ => view A end) u)
-    with (refl (inverse_hom g A) u).
-  change (refl (match faces (view (sub_ty f A)) with
-    [] => set_gap g (view (sub_ty f A)) | _ => view (sub_ty f A) end) (sub f u))
-    with (refl (inverse_hom g (sub_ty f A)) (sub f u)).
-  assert (zero : forall i, up_sub 0 f i = f i).
-  { intros i. change (up_sub 0 f (0 + i) = f i). rewrite up_sub_shift. apply wk_zero. }
-  destruct left; cbn [map sub_args substitute_local_judgment sub_ctx length].
-  all: rewrite (sub_ty_agree_globally (up_sub 0 f) f _ zero).
-  all: cbn [sub_ty tr_ty]; fold sub sub_ty.
-  all: now rewrite subst_wk_ty, sub_wk_ambient, equality_refl_substitution, subst_inverse_hom.
+  change (sub_tel f (ePt left g A u)) with (ePt left g (sub_ty f A) (sub f u)).
+  cbn [contracts_to option_map premises telescope point_].
+  apply (f_equal (@Some _)).
+  apply (f_equal2 (@Datatypes.pair _ _)); [apply (f_equal2 (@Datatypes.pair _ _))|].
+  - reflexivity.
+  - exact (equality_telescope_substitution f left g A u).
+  - exact (f_equal (fun t => [t; sub f u]) (equality_point_substitution f g A u)).
 Qed.
 
 Lemma equality_local_contraction_renaming Σ left g A u :

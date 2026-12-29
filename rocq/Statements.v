@@ -1,5 +1,43 @@
 (* Statements in notes/conjectures/outbox/complete-rocq-formalization.md. *)
-From CaTTExp.Kernel Require Import Judgments Scope.
+From CaTTExp.Kernel Require Import Judgments Renaming Scope.
+
+(* Thm 1 for the current judgments. Ambient renamings leave the target of a
+   complete substitution fixed. Pasting and context contraction are intrinsic
+   to the declaration domain and use a typed permutation of the entire domain.
+   In a contraction, the bijection of survivors may change when the order of
+   two variable endpoints changes. *)
+Definition Thm1 : Prop :=
+  (forall Σ, definitions_ok Σ -> forall Γ Δ F ρ,
+    typed_renaming Σ Γ Δ ρ ->
+    let source := F ++ Γ in
+    let target := ren_prefix ρ F ++ Δ in
+    let lifted := up_ren (length F) ρ in
+    (derivable Σ (j_ctx source) -> derivable Σ (j_ctx target)) /\
+    (forall A, derivable Σ (j_ty source A) -> derivable Σ (j_ty target (ren_ty lifted A))) /\
+    (forall t A, derivable Σ (j_tm source t A) -> derivable Σ (j_tm target (ren lifted t) (ren_ty lifted A))) /\
+    (forall τ T, derivable Σ (j_sub source τ T) -> derivable Σ (j_sub target (ren_args lifted τ) T)) /\
+    (forall E T δ, telescope_contracts Σ source E T δ ->
+      telescope_contracts Σ target (sub_tel (fun i => var (lifted i)) E) (ren_prefix lifted T) (ren_args lifted δ)) /\
+    (forall es, first_signature_over Σ source es ->
+      first_signature_over Σ target (entries (sub_sg (fun i => var (lifted i)) (Sg First es)))) /\
+    (forall es, last_signature_over Σ source es ->
+      last_signature_over Σ target (entries (sub_sg (fun i => var (lifted i)) (Sg Last es)))) /\
+    (forall t Xs Z, multimap_over Σ source t Xs Z ->
+      multimap_over Σ target (ren lifted t) (ren_args lifted Xs) (ren lifted Z))) /\
+  (forall Σ D E ρ,
+    typed_renaming Σ D E ρ ->
+    Permutation (map ρ (seq 0 (length D))) (seq 0 (length E)) ->
+    pasting (tyat D) (seq 0 (length D)) ->
+    pasting (tyat E) (seq 0 (length E))) /\
+  (forall Σ D E ρ s,
+    definitions_ok Σ -> typed_renaming Σ D E ρ ->
+    Permutation (map ρ (seq 0 (length D))) (seq 0 (length E)) ->
+    ct D s ->
+    exists t ψ, ct E t /\
+      (Permutation (map ψ (rest s)) (rest t) /\
+       (forall x y, In x (rest s) -> In y (rest s) -> ψ x = ψ y -> x = y)) /\
+      (forall x, In x (rest s) -> now E t (ψ x) = ren_ty ψ (now D s x)) /\
+      (forall i, i < length D -> ren ψ (kappa s i) = kappa t (ρ i))).
 
 (* Thm 2. Substitution by complete argument lists. The length of σ counts the
    variables it replaces and n counts the variables available after applying τ. *)

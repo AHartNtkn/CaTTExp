@@ -40,7 +40,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 
 | Theorem | File and declaration or open obligation |
 | --- | --- |
-| 1 | Open · [ambient renaming and weakening](#ambient-renaming-and-naturality) |
+| 1 | Audited · `Facts/CompleteRenaming.v` · `renaming_and_weakening` proves `Statements.Thm1` for [ambient renaming and weakening](#ambient-renaming-and-naturality) and [renaming a whole declaration domain](#renaming-a-whole-pasting-or-contraction). |
 | 2 | Audited · `Facts/FiniteSubstitution.v` · `finite_substitution_laws` proves `Statements.Thm2` for well-scoped types, terms and substitutions. See [the typed laws](#from-rule-premises-to-scope) for checked registries. |
 | 3 | Audited · `Facts/CompleteSubstitution.v` · `complete_substitution` proves `Statements.Thm3` for all seven judgments over any checked registry · [rules with local premises](#substitution-in-rules-with-local-premises) |
 | 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. Formation of the result type and typing of displayed parts remain open. |
@@ -236,6 +236,18 @@ The current syntax represents the first part of an entry by `over_value_first`, 
 
 An independent issue concerns structural side judgments. `Tests/NaturalityScope.v` · `standalone_natural_type_unscoped` shows that the isolated naturality judgment accepts the target variable 0 in the empty context for an ordinary map with no inputs. The enclosing term rule also checks type formation. A scope theorem for typing judgments must distinguish these premises.
 
+## Renaming a whole pasting or contraction
+
+Theorem 1 concerns both judgments over an ambient context and properties of a declaration list itself. For the former, any well-typed renaming acts under the local prefix. For `pasting` and `ct`, the list itself determines the shape. We interpret renaming that list as a type-preserving bijection from its declaration indices to the target indices. Only the indices in the source list matter. No order-preservation condition is imposed.
+
+`Tests/IntrinsicRenaming.v` · `weakening_fails_for_whole_context` explains the distinction. One object forms a pasting context and contracts to itself. Adding a second independent object is a well-typed weakening, but the two objects have no connecting map. The resulting context has neither a pasting witness nor a contraction.
+
+`Facts/ContractionReindex.v` · `contraction_reindex` replays a contraction under a permutation ρ of the full declaration domain. Each step carries a bijection ψ between the surviving declarations. It preserves their current types. For every original index i, renaming the source image κ(i) by ψ gives the target image κ′(ρ(i)). The final bijection carries the pasting witness to the new survivors.
+
+When both endpoints of an equality are variables, the kernel removes the later one. A permutation can reverse their order. `Facts/ContractionReindexStep.v` then pairs the source survivor with the variable retained in the target. The two endpoints have the same current type. The dependency rank excludes both names from that type, so changing the representative preserves the type. `Facts/ContractionReindexNames.v` proves that the new map is still a bijection on the surviving names.
+
+In `Tests/IntrinsicRenaming.v` · `equality_swap_requires_a_new_contraction_witness`, the context in declaration order is X : ⋆, Y : ⋆, c : X ≡ Y. Swapping X and Y sends index 2 to index 1. Both contractions keep index 2, and no target run can keep index 1. The test `equality_swap_reindexes_contraction` applies the general result and proves ψ(2) = 2 and the equation for κ at every original index.
+
 ## Ambient renaming and naturality
 
 `Kernel/Renaming.v` · `typed_renaming` requires two formed contexts and preservation of each variable's declared type as viewed in its full context. Over a checked registry, `Facts/RenamingSubstitution.v` · `typed_renaming_iff_substitution` identifies these maps with derivable substitutions whose entries are the renamed identity variables.
@@ -248,7 +260,7 @@ An independent issue concerns structural side judgments. `Tests/NaturalityScope.
 
 `Facts/RenamingInduction.v` defines the action under a relative prefix. `Facts/RenamingContractions.v` proves the steps for contraction and its β rule at equality, arrows and residuals. `Facts/RenamingInductionRows.v` · `derivable_renaming_induction` isolates seven induction steps. These are (form), (lift), contraction and its β rule at both lift and morphism telescopes, and the protected naturality rule. The induction leaves standalone `j_side` judgments unchanged. The proofs at the rules that use signature guards reconstruct them for the renamed signatures.
 
-`Facts/RenamingSound.v` · `derivable_renaming_aligned` assembles all seven steps given a checked registry. The [placement induction](#slice-witnesses-and-placement) supplies slice transport. The result covers the current typing rows with relative prefixes and the protected action on naturality. `Facts/RenamingSound.v` · `rename_context_indexed_judgments_aligned` includes the [standalone judgments](#standalone-judgments) under the same registry condition. It derives the scope of the contraction input from the actual premises, without needing a motive. The comparison of the judgment inventory with Def 4 remains open.
+`Facts/RenamingSound.v` · `derivable_renaming_aligned` assembles all seven steps given a checked registry. The [placement induction](#slice-witnesses-and-placement) supplies slice transport. The result covers the current typing rows with relative prefixes and the protected action on naturality. `Facts/RenamingSound.v` · `rename_context_indexed_judgments_aligned` includes the [standalone judgments](#standalone-judgments) under the same registry condition. It derives the scope of the contraction input from the actual premises, without needing a motive. The theorem covers all ten judgment forms in Def 4. Checking each rule against the sheet, including the use of Boolean tests in declarative judgments, remains open.
 
 `Facts/TypedSignaturePremises.v` treats the flattened argument premises. `Facts/MorphismContextSubstitution.v` and `Facts/SignatureContractionSubstitution.v` give substitution through the morphism context and the generated telescopes and points under the placement, scope and width hypotheses. `Facts/SignatureContractionActions.v` uses the naturality induction hypothesis under the computed telescope for (mor).
 

@@ -17,7 +17,7 @@ make -j4 timing  # clean stage builds, file and command timings, fast tests
 Tests/run.sh slow
 ```
 
-`Statements.v` records Thm 2 (finite substitution laws), Thm 3 (substitution for the seven listed judgments), and Thm 5 (uniqueness of types). The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
+`Statements.v` records Thm 1 (renaming and weakening), Thm 2 (finite substitution laws), Thm 3 (substitution for the seven listed judgments), and Thm 5 (uniqueness of types). The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
 
 The default build runs the following targets in order. You can also run any one with `make -j4`. Its dependencies are built as needed.
 

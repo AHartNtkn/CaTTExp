@@ -1,12 +1,12 @@
 (* The kernel's generic operation plugs in a formed morphism frame. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Scope.
-From CaTTExp.Facts Require Import ConeSubstitution MorphismSourceWeakening
+From CaTTExp.Facts Require Import ConeSubstitution MorphismContextSubstitution MorphismSourceWeakening
   MorphismTelescopeFormation OrdinaryMorphismFormation PartSourceArity PlacesAmbientSyntax
   RecordedOperationFormation RecordedSignatureActions
   RecordedSignatureSyntax RecordedSourceActions
   RenamingSound RenamingSyntax RuleWidths SimultaneousWhiskArguments
-  SignatureProjectionTyping SourceSubstitution Substitution SubstitutionJudgment TypedRenaming.
+  SignaturePlacedContextSubstitution SignatureProjectionTyping SourceSubstitution Substitution SubstitutionJudgment TypedRenaming.
 Import ListNotations.
 
 Local Lemma weaken_signature_twice k n P : wk_sg k (wk_sg n P) = wk_sg (n+k) P.
@@ -36,6 +36,79 @@ Proof.
   now rewrite Nat.add_comm.
 Qed.
 
+Lemma frame_generic_arguments_at_placement Σ Γ d es σ mode bz :
+  definitions_ok Σ -> all_entries mode [] [] bz es ->
+  scoped_sg (length Γ) (Sg d es) -> scoped_ctx (length Γ) (sg_ctx es) ->
+  derivable Σ (j_args Γ σ (sg_ctx es)) ->
+  let P := Sg d es in let F := morphism_frame P σ in
+  let n := sg_size P in let m := sg_mor P in let K := n+m in
+  let W := wk_sg K P in
+  derivable Σ (j_ctx (F ++ Γ)) ->
+  derivable Σ (j_ctx (sg_ctx (entries W) ++ F ++ Γ)) /\
+  derivable Σ (j_args (F ++ Γ) (map (wk K) σ) (sg_ctx (entries W))) /\
+  derivable Σ (j_args (F ++ Γ) (vs m n) (sg_ctx (entries W))) /\
+  derivable Σ (j_args (F ++ Γ) (vs 0 m)
+    (mor_ctx W (map (wk K) σ) (vs m n) (one_mor d (entries W) (map (wk K) σ)))).
+Proof.
+  intros checked placed scope ctx source P F n m K W frame.
+  pose proof (morphism_frame_context Σ Γ P σ frame) as display.
+  pose proof (arguments_length _ _ _ _ source) as widthσ.
+  rewrite sg_ctx_length in widthσ. fold n in widthσ.
+  assert (widthF : length F = K) by apply morphism_frame_width.
+  set (G := sg_ctx es ++ Γ).
+  set (Q := wk_sg n P).
+  set (H := mor_ctx Q (map (wk n) σ) (vs 0 n) (map (wk n) (one_mor d es σ))).
+  assert (frame_shape : F = H ++ sg_ctx es) by reflexivity.
+  assert (frame_H : derivable Σ (j_ctx (H ++ G))).
+  { unfold G. now rewrite app_assoc, <- frame_shape. }
+  assert (widthH : length H = m).
+  { unfold H. rewrite mor_ctx_length. apply RuleWidths.wk_signature_mor_length. }
+  assert (displayW : sg_ctx (entries W) = sub_ctx (shift_variables K) (sg_ctx es)).
+  {
+    unfold W, P. rewrite ConeSubstitution.wk_sg_as_sub.
+    exact (placed_signature_context_action (shift_variables K) d mode [] [] bz es placed [] es eq_refl).
+  }
+  assert (argW : derivable Σ (j_args (F ++ Γ) (vs m n) (sg_ctx (entries W)))).
+  { pose proof (variables_of_weakened_telescope Σ Γ (sg_ctx es) H frame_H) as args.
+    rewrite widthH, sg_ctx_length, Nat.add_comm in args. fold n K in args.
+    rewrite app_assoc, <- frame_shape in args. now rewrite displayW. }
+  split.
+  { rewrite displayW, <- widthF. now apply weaken_relative_context. }
+  split.
+  { rewrite displayW, <- widthF. now apply weaken_relative_arguments. }
+  split; [exact argW|].
+  assert (widthQ : total entry_size (entries Q) = n).
+  { exact (MorphismSourceWeakening.weakened_signature_size d es n). }
+  destruct (morphism_signature_weakening (length Γ) n d es mode placed scope ctx)
+    as (placedQ & scopeQ & scope_ctxQ).
+  cbv zeta in placedQ, scopeQ, scope_ctxQ. fold P Q in placedQ, scopeQ, scope_ctxQ.
+  assert (sizeG : length G = n + length Γ) by (unfold G; now rewrite length_app, sg_ctx_length).
+  rewrite <- sizeG in scopeQ, scope_ctxQ.
+  assert (H_identity : map (wk n) (one_mor d es σ) =
+    one_mor d (entries Q) (map (wk n) σ)).
+  {
+    symmetry.
+    exact (weakened_morphism_identity_at_placement (length Γ) d es n σ placed scope ctx widthσ).
+  }
+  pose proof (variables_of_weakened_telescope Σ G H [] frame_H) as variables.
+  cbn [app length Nat.add] in variables. rewrite widthH in variables.
+  change (derivable Σ (j_args (H ++ G) (vs 0 m)
+    (sub_ctx (shift_variables m)
+      (mor_ctx Q (map (wk n) σ) (vs 0 n) (map (wk n) (one_mor d es σ)))))) in variables.
+  rewrite H_identity in variables.
+  pose proof (weakened_morphism_context_at_placement (length G) d (entries Q) m
+    (map (wk n) σ) (vs 0 n) placedQ scopeQ scope_ctxQ
+    ltac:(now rewrite length_map, widthQ) ltac:(now rewrite telescope_variables_length, widthQ))
+    as weakened_H.
+  change (sub_ctx (shift_variables m)
+    (mor_ctx Q (map (wk n) σ) (vs 0 n) (one_mor d (entries Q) (map (wk n) σ))) =
+    mor_ctx (wk_sg m Q) (map (wk m) (map (wk n) σ)) (map (wk m) (vs 0 n))
+      (one_mor d (entries (wk_sg m Q)) (map (wk m) (map (wk n) σ)))) in weakened_H.
+  unfold Q in weakened_H. rewrite weaken_signature_twice, weaken_variables, !weaken_structure_twice in weakened_H.
+  fold K W in weakened_H. unfold Q in variables. rewrite weakened_H in variables.
+  unfold G in variables. now rewrite app_assoc, <- frame_shape in variables.
+Qed.
+
 Lemma operation_frame_generic_arguments Σ Γ d es σ :
   definitions_ok Σ -> operation_entries es -> derivable Σ (j_args Γ σ (sg_ctx es)) ->
   let P := Sg d es in let F := morphism_frame P σ in
@@ -50,61 +123,9 @@ Lemma operation_frame_generic_arguments Σ Γ d es σ :
 Proof.
   intros checked fragment source P F n m K W frame.
   pose proof (morphism_frame_context Σ Γ P σ frame) as display.
-  pose proof (arguments_length _ _ _ _ source) as widthσ.
-  rewrite sg_ctx_length in widthσ. fold n in widthσ.
-  assert (widthF : length F = K) by apply morphism_frame_width.
-  set (G := sg_ctx es ++ Γ).
-  set (Q := wk_sg n P).
-  set (H := mor_ctx Q (map (wk n) σ) (vs 0 n) (map (wk n) (one_mor d es σ))).
-  assert (frame_shape : F = H ++ sg_ctx es) by reflexivity.
-  assert (frame_H : derivable Σ (j_ctx (H ++ G))).
-  { unfold G. now rewrite app_assoc, <- frame_shape. }
-  assert (widthH : length H = m).
-  { unfold H. rewrite mor_ctx_length. apply RuleWidths.wk_signature_mor_length. }
-  assert (displayW : sg_ctx (entries W) = sub_ctx (shift_variables K) (sg_ctx es))
-    by now apply weakened_operation_signature_context.
-  assert (displayQ : sg_ctx (entries Q) = sub_ctx (shift_variables n) (sg_ctx es))
-    by now apply weakened_operation_signature_context.
-  assert (argW : derivable Σ (j_args (F ++ Γ) (vs m n) (sg_ctx (entries W)))).
-  { pose proof (variables_of_weakened_telescope Σ Γ (sg_ctx es) H frame_H) as args.
-    rewrite widthH, sg_ctx_length, Nat.add_comm in args. fold n K in args.
-    rewrite app_assoc, <- frame_shape in args. now rewrite displayW. }
-  split.
-  { rewrite displayW, <- widthF. now apply weaken_relative_context. }
-  split.
-  { rewrite displayW, <- widthF. now apply weaken_relative_arguments. }
-  split; [exact argW|].
-  assert (widthQ : total entry_size (entries Q) = n).
-  { exact (MorphismSourceWeakening.weakened_signature_size d es n). }
-  assert (formedQ : derivable Σ (j_ctx (sg_ctx (entries Q) ++ G))).
-  { rewrite displayQ. pose proof (weaken_relative_context Σ Γ (sg_ctx es) (sg_ctx es)
-      checked display display) as image. now rewrite sg_ctx_length in image. }
-  assert (fragmentQ : operation_entries (entries Q)) by now apply operation_entries_weaken.
-  destruct (operation_signature_scopes Σ G d (entries Q) checked fragmentQ formedQ)
-    as (placedQ & scopeQ & scope_ctxQ).
-  change (scoped_sg (length G) Q) in scopeQ.
-  assert (H_identity : map (wk n) (one_mor d es σ) =
-    one_mor d (entries Q) (map (wk n) σ)).
-  { symmetry. destruct (operation_signature_scopes Σ Γ d es checked fragment display)
-      as (placed & scope & ctx).
-    exact (weakened_morphism_identity (length Γ) d es n σ placed scope ctx widthσ). }
-  pose proof (variables_of_weakened_telescope Σ G H [] frame_H) as variables.
-  cbn [app length Nat.add] in variables. rewrite widthH in variables.
-  change (derivable Σ (j_args (H ++ G) (vs 0 m)
-    (sub_ctx (shift_variables m)
-      (mor_ctx Q (map (wk n) σ) (vs 0 n) (map (wk n) (one_mor d es σ)))))) in variables.
-  rewrite H_identity in variables.
-  pose proof (weakened_morphism_context (length G) d (entries Q) m
-    (map (wk n) σ) (vs 0 n) placedQ scopeQ scope_ctxQ
-    ltac:(now rewrite length_map, widthQ) ltac:(now rewrite telescope_variables_length, widthQ))
-    as weakened_H.
-  change (sub_ctx (shift_variables m)
-    (mor_ctx Q (map (wk n) σ) (vs 0 n) (one_mor d (entries Q) (map (wk n) σ))) =
-    mor_ctx (wk_sg m Q) (map (wk m) (map (wk n) σ)) (map (wk m) (vs 0 n))
-      (one_mor d (entries (wk_sg m Q)) (map (wk m) (map (wk n) σ)))) in weakened_H.
-  unfold Q in weakened_H. rewrite weaken_signature_twice, weaken_variables, !weaken_structure_twice in weakened_H.
-  fold K W in weakened_H. unfold Q in variables. rewrite weakened_H in variables.
-  unfold G in variables. now rewrite app_assoc, <- frame_shape in variables.
+  destruct (operation_signature_scopes Σ Γ d es checked fragment display) as (placed & scope & ctx).
+  exact (frame_generic_arguments_at_placement Σ Γ d es σ AnySignature None
+    checked placed scope ctx source frame).
 Qed.
 
 Local Lemma weaken_operation_sources k d es Xs R :

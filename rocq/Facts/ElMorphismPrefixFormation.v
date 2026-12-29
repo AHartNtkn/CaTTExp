@@ -253,7 +253,6 @@ Qed.
 Theorem el_total_source_map_at_record Σ Γ m bz d v s later es σ τ h ones :
   all_entries m [] [] bz (el v s :: es) ->
   scoped_sg (length Γ) (Sg d (el v s :: es)) -> scoped_ctx (length Γ) (sg_ctx (el v s :: es)) ->
-  derivable Σ (j_ctx (sg_ctx (later ++ el v s :: es) ++ Γ)) ->
   derivable Σ (j_args Γ σ (sg_ctx (later ++ el v s :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (later ++ el v s :: es))) ->
   derivable Σ (j_args Γ h (mor_ctx (Sg d (later ++ el v s :: es)) σ τ (one_mor d (later ++ el v s :: es) σ))) ->
@@ -265,9 +264,9 @@ Theorem el_total_source_map_at_record Σ Γ m bz d v s later es σ τ h ones :
       (of_ty (wk (total entry_size later) (var i)) (Some (length plain))) = Some ([nth i u (var 0)], f) /\
     derivable Σ (j_tm Γ f (maps [nth i u (var 0)] (nth i t (var 0)))).
 Proof.
-  intros placed scope display formed source target morphism i plain u t.
-  destruct (typed_signature_prefix Σ Γ d later plain σ τ h formed source target morphism)
-    as (_ & src & tgt & mor).
+  intros placed scope display source target morphism i plain u t.
+  destruct (typed_signature_arguments_at_prefix Σ Γ d later plain σ τ h source target morphism)
+    as (src & tgt & mor).
   set (k := skipn (total mor_size later) h).
   pose proof (el_total_source_map_typed Σ Γ m bz d v s es u t k placed scope display src tgt mor) as mapped.
   change (fst (object_source_map d plain u t k (var i)) = [nth i u (var 0)] /\

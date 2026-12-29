@@ -253,6 +253,7 @@ Facts/ElIdentityTyping.v
 Facts/ElMorphismPrefixFormation.v
 Facts/BasedProjectionFormation.v
 Facts/BasedSignatureFormation.v
+Facts/BasedSourceActions.v
 Facts/ArrowsOverFormation.v
 Facts/FillersOverFormation.v
 Facts/FillersOverGeneratorTyping.v
@@ -373,6 +374,13 @@ Facts/LastCommaCovariance.v
 Facts/FibrationCommaTyping.v
 Facts/UnaryCellConeComparisons.v
 Facts/GroupoidArrowRestriction.v
+Facts/UnaryDirectedTransport.v
+Facts/UnaryConeArrowNaturality.v
+Facts/UnaryInverseTransport.v
+Facts/GroupoidUnaryArrow.v
+Facts/InvertibleUnaryLift.v
+Facts/ChiIdentityMaps.v
+Facts/GroupoidFibrationData.v
 Facts/RelativePlaceLookup.v
 Facts/RelativePlacementFrame.v
 Facts/RelativePlacementViews.v
@@ -490,7 +498,10 @@ Facts/MorphismComponentHeadBounds.v
 Facts/RecordedSourceMapHeadBounds.v
 Facts/StructureSourceMapHeadBounds.v
 Facts/RuleHeadBounds.v
+Facts/TypingSyntaxRank.v
+Facts/TypingRankSymbolAgreement.v
 Facts/TypingRuleRank.v
+Facts/SignatureRuleRank.v
 Facts/CheckedHeadBounds.v
 Facts/TypeHeadReflection.v
 Facts/WhiskHeadBounds.v

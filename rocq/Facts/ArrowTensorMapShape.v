@@ -1,7 +1,7 @@
 (* The indexed coherence for the free-arrow construction on a map. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import ArrowMapShape WhiskScope ReflexivityTemplate.
+From CaTTExp.Facts Require Import ArrowEndpointFormation ArrowMapShape WhiskScope ReflexivityTemplate.
 Import ListNotations.
 
 (* Names in the context of a map at a slot, with [o] declarations above its output. *)
@@ -87,8 +87,6 @@ Proof.
   now replace (S (l + S r)) with (S (S (l+r))) by lia.
 Qed.
 
-
-From CaTTExp.Facts Require Import ArrowEndpointFormation ArrowFuel.
 
 Lemma nullary_at_end_map_term I Xs X Ys Z (b : bool) m :
   I_at I = length Xs ->

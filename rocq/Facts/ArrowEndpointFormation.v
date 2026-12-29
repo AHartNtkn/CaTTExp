@@ -4,14 +4,6 @@ From CaTTExp.Facts Require Import ArrowFuel ArrowIntervalFormation CompositeScop
   NamedScope ReflexivityTemplate RenamingInduction RenamingSyntax SubstitutionJudgment TypedRenaming WhiskScope WhiskSubstitution.
 Import ListNotations.
 
-Local Lemma endpoint_combine_snoc {A B} (xs : list A) (ys : list B) x y :
-  length xs = length ys -> combine (xs ++ [x]) (ys ++ [y]) = combine xs ys ++ [(x,y)].
-Proof.
-  revert ys. induction xs as [|a xs IH]; intros [|b ys] same; try discriminate.
-  - reflexivity.
-  - cbn [app combine]. now rewrite IH by now injection same.
-Qed.
-
 Local Lemma endpoint_upto_snoc H k t u i :
   i <= dim H -> upto i (with_face H k t u) = upto i H.
 Proof.
@@ -22,39 +14,13 @@ Qed.
 Local Lemma endpoint_upto_all H : upto (dim H) H = H.
 Proof. destruct H as [base gap fs]. unfold upto, dim. cbn. now rewrite firstn_all. Qed.
 
-Local Lemma endpoint_firstn_combine {A B} (xs : list A) (ys : list B) i :
-  firstn i (combine xs ys) = combine (firstn i xs) (firstn i ys).
-Proof.
-  induction i as [|i IH] in xs, ys |- *; [reflexivity|].
-  now destruct xs, ys; cbn [firstn combine]; try rewrite IH.
-Qed.
-
-Local Lemma endpoint_firstn_seq start count i :
-  i <= count -> firstn i (seq start count) = seq start i.
-Proof.
-  intros bound. replace count with (i + (count-i)) at 1 by lia.
-  rewrite seq_app, firstn_app, length_seq, Nat.sub_diag.
-  rewrite firstn_all2 by now rewrite length_seq.
-  now rewrite app_nil_r.
-Qed.
-
-Lemma endpoint_numbered_upto H offset i :
-  i <= dim H -> upto i (numbered_hom H offset) = numbered_hom (upto i H) offset.
-Proof.
-  intros bound.
-  destruct H as [base gap fs]. unfold numbered_hom, generic, upto, dim.
-  cbn [base_of gap_of faces inputs].
-  f_equal. rewrite firstn_map, endpoint_firstn_combine, endpoint_firstn_seq by exact bound.
-  rewrite length_firstn, Nat.min_l by exact bound. reflexivity.
-Qed.
-
 Lemma endpoint_numbered_snoc H offset k t u :
   numbered_hom (with_face H k t u) offset =
   with_face (numbered_hom H offset) k (var (offset + 2 * dim H)) (var (offset + 2 * dim H + 1)).
 Proof.
   destruct H as [base gap fs]. unfold numbered_hom, generic, with_face, dim.
   cbn [base_of gap_of faces inputs]. rewrite length_app; cbn [length].
-  rewrite Nat.add_1_r, seq_S, endpoint_combine_snoc by now rewrite length_seq.
+  rewrite Nat.add_1_r, seq_S, ReflexivityTemplate.combine_add_last by now rewrite length_seq.
   now rewrite map_app.
 Qed.
 
@@ -80,14 +46,6 @@ Definition nullary_end_hom left X right Z fs f :=
   hom_of (whisk (one_plug (length left) (length right) [] f) None
     (Cel (Hom (Some (left ++ X :: right,Z)) (length left) fs) (var 0))).
 
-Local Lemma nullary_input_flatten A left X right f :
-  flat_ins (left ++ X :: right) (one_plug (length left) A [] f) = left ++ right.
-Proof.
-  assert (unchanged : forall n xs, flat_ins xs (repeat None n) = xs).
-  { induction n; intros [|x xs]; cbn [flat_ins repeat]; now try rewrite IHn. }
-  unfold one_plug. induction left; cbn [app length repeat flat_ins]; [apply unchanged|now rewrite IHleft].
-Qed.
-
 Local Lemma nullary_gap_flatten A (left right : list tm) X f :
   length (flat_ins (firstn (length left) (left ++ X :: right))
     (firstn (length left) (one_plug (length left) A [] f))) = length left.
@@ -101,7 +59,7 @@ Lemma nullary_end_hom_shape left X right Z fs f :
 Proof.
   unfold nullary_end_hom, whisk. cbn [hom_of Nat.add]. rewrite whisk_one_step.
   cbn [hom_of whisk_hom base_of faces gap_of inputs output].
-  now rewrite nullary_input_flatten, nullary_gap_flatten.
+  now rewrite WhiskScope.flat_ins_one, nullary_gap_flatten.
 Qed.
 
 Lemma nullary_end_hom_independent left X right Z fs f t :
@@ -143,7 +101,7 @@ Proof.
   - rewrite nullary_gap_flatten. destruct fs; reflexivity.
   - unfold dim. cbn [faces].
     rewrite length_app. cbn [length]. rewrite Nat.add_1_r, seq_S.
-    rewrite endpoint_combine_snoc by now rewrite length_seq.
+    rewrite ReflexivityTemplate.combine_add_last by now rewrite length_seq.
     rewrite map_app. f_equal.
     + apply map_ext_in. intros [i [[r a] b]] inside. apply in_combine_l, in_seq in inside.
       rewrite !endpoint_upto_snoc_raw by lia.

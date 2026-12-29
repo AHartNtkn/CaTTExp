@@ -211,6 +211,8 @@ h²_θ is the cell of type ≡ from the first to the second. Again h¹_θ uses �
 
 *Ends that are terms* (2026-12-29, argument level, not read yet). The formula for h¹_θ uses the components of the ends of θ. An end may also be a term a = (m, q) : u → v over the entries before θ, as in the signature of `checker/vignettes/103-full-over-star.ktt`. It has no component, so h¹_a and h²_a have to be defined.
 
+**The definition.** In h¹_θ and h²_θ, the h¹ and h² of *both* ends are the terms of Lemma 3, also if an end is an entry. W_u(h) and S⃗(h) are taken over the initial part that is recorded with the source of θ. The two uses of (nat) in the proof, for κ_v and for c, are over all entries before θ. So the type of h_θ does not depend on whether an end is an entry, and it does not search a term for entries.
+
 > **Lemma 3.** Let a = (m, q) : u → v be a cell between families, given by terms over the generic structure of Δ. There are terms h¹_a and h²_a of the types above, for every h : σ → τ. At h = 1_σ they are ≡ to the unit coherences. If a is an entry r, they are ≡ to h¹_r and h²_r.
 
 *Proof.* Put P(h) := S⃗(σ) ×_{S⃗(τ)} W_v(τ), the pullback of p_v[τ] along S⃗(h), and κ(h) : W_v(σ) ≃ P(h) for the equivalence over S⃗(σ) that κ_v gives (§4.3 for v = U(Ψ), base change for v = t ; G). So W_v(h) = κ(h) ; pr₁, and n_v(h) is the cell of the pullback after κ(h). Let b(h) : W_u(σ) → P(h) be the map with the two legs p_u[σ] and W_u(h) ; m_τ and the cell (W_u(h) ◃ q_τ) · n_u(h).
@@ -220,6 +222,8 @@ h²_θ is the cell of type ≡ from the first to the second. Again h¹_θ uses �
 - *At an entry r.* The pairs (h¹_r, h²_r) and (h¹_a, h²_a) are both cells m_σ ; κ(h) ≡ b(h), so elements of C(τ, h). They agree at 1_σ, so by (nat) at the type ≡ between them, which again has its objects over Γ, they agree at every h. ∎
 
 *Cells ≡ of every dimension.* For a term α : a ≡ a′ with its second part α̂, the same proof works at the type of cells α_σ ≡ c_a · (β ; κ(h)⁻¹) · c_{a′}⁻¹, where c_a, c_{a′} : m_σ ≡ b(h) ; κ(h)⁻¹ are those of the ends, and β : b_a(h) ≡ b_{a′}(h) is given by W_u(h) ◃ α_τ and α̂_τ. So by recursion on the dimension each end of a cell θ has a component, whether it is an entry or a term.
+
+*Why an entry is no exception.* Let o(r) := r be a definition, and let θ have the end o(r). Before unfolding the end is a term, and after it an entry. If h_θ used the component h_r at an entry and the (nat) at a term, unfolding would change the type of h_θ, and §5 (i) would fail literally. For the same reason (nat) is taken over all entries before θ and not over the shortest part that a mentions (F5). By the last point of the proof, the type with h¹_r at an entry is ≡ to this one, so a component given in that form can be moved.
 
 *Why the ends come first.* One could also carry θ_σ along h directly, at the type b_a(h) ; κ(h)⁻¹ ≡ b_{a′}(h) ; κ(h)⁻¹, without naming h¹ at the ends. But the cell on the right that τ gives needs θ̂_τ, which is missing in the signature that ends with the first part of θ. The ends stand before θ and have both parts there.
 

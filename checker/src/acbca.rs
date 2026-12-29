@@ -1544,7 +1544,7 @@ impl Checker {
                                                 Ok(g) => { let _ = self.infer(g)?; (); }
                                                 Err(e) => { self.abc_why.push(format!("L1552: {}", e.chars().take(3000).collect::<String>())); }
                                             }
-                                            for (ikf, rf, side) in [(ikf, rf, 'M'), (ikg, rg, 'G')] { let both = true; if !both && side == 'G' { continue; } { continue; } ();
+                                            for (ikf, rf, side) in [(ikf, rf, 'M'), (ikg, rg, 'G')] {
                                             {
                                                 let mut ex: Vec<(&str, TmId)> = ex14.iter().take(4).cloned().collect();
                                                 let mut found: Vec<TmId> = vec![];
@@ -5446,13 +5446,14 @@ impl Checker {
         self.coh_at(hd, args)
     }
 
-    /// a unit at a cone whose fourth argument is comp(lift(…) at that cone, θ): the Tk's GEN K5 names
+    /// a unit at a cone whose target (its third argument after the cone) is
+    /// comp(lift₀ at that cone, θ): the units whose Tk's GEN K5 names
     pub(crate) fn abc_tu_lifted(&mut self, tu: TmId) -> bool {
-        let Tm::Sg(_, tb, a) = self.st.tmd(tu).clone() else { return false };
-        if a.len() < 4 { return false; }
-        let Tm::Coh(_, ca) = self.st.tmd(a[3]).clone() else { return false };
-        if !self.ppr(a[3]).starts_with("comp(") || ca.len() < 3 { return false; }
-        matches!(self.st.tmd(ca[ca.len() - 3]), Tm::Sg(SgK::Lift(0), b2, _) if *b2 == tb)
+        let Tm::Sg(SgK::Unit(_), tb, a) = self.st.tmd(tu).clone() else { return false };
+        if a.len() < 3 { return false; }
+        let Tm::Coh(_, ca) = self.st.tmd(a[2]).clone() else { return false };
+        if !self.ppr(a[2]).starts_with("comp(") { return false; }
+        ca.iter().any(|x| matches!(self.st.tmd(*x), Tm::Sg(SgK::Lift(0), b2, _) if *b2 == tb))
     }
 
     /// a right residual (θ / X): such objects stay inside the atoms around them

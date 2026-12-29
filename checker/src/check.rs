@@ -1712,10 +1712,10 @@ impl Checker {
                 self.not_list(u)?;
                 let ts = self.infer(s)?;
                 let tu = self.infer(u)?;
-                if ts != a {
+                if !self.lin_unify_ty(ts, a) {
                     return Err(format!("{} has type {}, expected {}", self.pp(s), self.pp_ty(ts), self.pp_ty(a)));
                 }
-                if tu != a {
+                if !self.lin_unify_ty(tu, a) {
                     return Err(format!("{} has type {}, expected {}", self.pp(u), self.pp_ty(tu), self.pp_ty(a)));
                 }
                 Ok(())
@@ -1726,7 +1726,7 @@ impl Checker {
                 for x in [s, u] {
                     self.not_list(x)?;
                     let tx = self.infer(x)?;
-                    if tx != a {
+                    if !self.lin_unify_ty(tx, a) {
                         return Err(format!("{} has type {}, expected {} (≡-type)", self.pp(x), self.pp_ty(tx), self.pp_ty(a)));
                     }
                 }
@@ -1747,7 +1747,7 @@ impl Checker {
                 self.check_ty(a)?;
                 for x in [s, u] {
                     let tx = self.infer(x)?;
-                    if tx != a {
+                    if !self.lin_unify_ty(tx, a) {
                         return Err(format!("{} has type {}, expected {}", self.pp(x), self.pp_ty(tx), self.pp_ty(a)));
                     }
                 }
@@ -1986,7 +1986,7 @@ impl Checker {
                 // at a list of sources the instance has to be a type: with a
                 // list as a target it is none
                 if sig.iter().any(|&x| self.is_list(x)) {
-                    self.check_ty(ty)?;
+                    self.check_ty(ty).map_err(|e| { let n: String = self.pp(t).chars().take_while(|c| *c != '[' && *c != '{').collect(); format!("{} at a list of sources: {}", n, e) })?;
                 }
                 Ok(ty)
             }
@@ -2059,7 +2059,7 @@ impl Checker {
                         None if d.prim => return Ok(ty),
                         None => self.st.inst_tm1(d.body, &sig),
                     };
-                    self.infer(body)?;
+                    self.infer(body).map_err(|e| format!("{} at a list of sources: {}", d.name, e))?;
                 }
                 Ok(ty)
             }

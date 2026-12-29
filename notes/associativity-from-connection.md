@@ -260,7 +260,7 @@ With (P), §4b reduces (P⁺) to this. ∎
 
 **Consequence.** For the family E → I of §4 this gives ζ ≡ 1 at the end 1, hence ξ ≡ 1, and the result of §4 is associativity of arrows. With Theorem F ω ≡ 1 too. No equation of (coh) other than units is used.
 
-**Why this is a trade and no proof of redundancy.** On the sheet (no-lift-data) is not an assumption: it is justified by the theorem that Fib(X) is a property (`fibrations-by-lifts.md` §2), whose proof uses associativity and interchange. Without the equations of (coh) that theorem is not available, so the clause would be an assumption, and it is at least as strong as associativity. So the text of the sheet has associativity twice: in (coh), and in this clause. Which of the two should carry it is a question for the sheet. It is recorded in S162.
+**Why this is a trade and no proof of redundancy.** *(Before §4h, which proves the clause without the equations, so that nothing is traded.)* On the sheet (no-lift-data) is not an assumption: it is justified by the theorem that Fib(X) is a property (`fibrations-by-lifts.md` §2), whose proof uses associativity and interchange. Without the equations of (coh) that theorem is not available, so the clause would be an assumption, and it is at least as strong as associativity. So the text of the sheet has associativity twice: in (coh), and in this clause. Which of the two should carry it is a question for the sheet. It is recorded in S162.
 
 **What is left, whichever carries it,** is (P). By §5 of the researchers' answer it follows, with associativity, from one case on the diagram with two composable arrows r, y and one 2-cell k : r ; y → t:
 ```
@@ -444,7 +444,7 @@ No rule changes. The equations of (coh) are no extra strength over its other ins
 | (thin) of §4g | proved given naturality (§4h), read twice |
 | The transfer to K₀ (C-1) | written, §4h *The order of the steps*. The suspension and coherence notes are not needed. read; its one gap (X-1) is repaired, and the repair is read, holds (review, Update 25) |
 | *The last step without the audit of (H)*, §4h | read, holds; Y-1 and Y-2 applied |
-| A machine check in the native checker, beginning with Proposition V | "Derive the coherence rule's equations" (S162). Done: step 6 of §4, the algebra from the values of φ₁ and φ_q to associativity (`checker/vignettes/85-associativity-last-step.ktt`, which uses no equation of (coh) but units). Not done: steps 1 to 5, which need families over I from (lift) into ⋆. Deferred, see below |
+| A machine check in the native checker, beginning with Proposition V | "Derive the coherence rule's equations" (S162). Done: step 6 of §4, the algebra from the values of φ₁ and φ_q to associativity (`checker/vignettes/85-associativity-last-step.ktt`, which uses no equation of (coh) but units). Not done: steps 1 to 5, which need families over I from (lift) into ⋆. Blocked on S156, see below |
 | Proposition V | read, V-1 applied |
 | A reading of Lemma N and Proposition W (§4h) | done, holds; W-1 and W-2 applied |
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
@@ -459,7 +459,7 @@ No rule changes. The equations of (coh) are no extra strength over its other ins
 | A last look at the prompt | done, G-1 to G-6 applied; ready to send |
 
 **What a machine check of steps 1 to 5 takes.** *2026-12-29, from a trial in `kcheck` that was not kept.*
-- *Families.* ⋆ is never the target of a map in the checker. The least change that works is a declared head with a type and no body, counted as trusted in the totals line. In the trial this took about 60 lines, and heads for E and p with the parameters (Z₀, Z₁, h) were accepted, also at Z₀ := ⊤. The other parts of the instance of (lift) into ⋆ would be declared in the same way: the restrictions to the ends with their lifts, the transport, and α, o, ℓ, c with the comparison. The check is then relative to these types, which a reader has to compare with the sheet.
+- *Families.* ⋆ is never the target of a map in the checker. S156 adds carriers over ⋆ with their (form), (lift), (unit) and (nat). Steps 1 to 5 need from it: (lift) into ⋆ for the cylinder (Z₀, Z₁, h) over I, with the restrictions to the ends and the transport; El with its lifts α, o, ℓ, c and the comparison as usable data; and (nat) with a type that mentions this family. The check resumes when that lands. The trial used declared heads without a body in their place. That is not the way to do it, since such heads are trusted.
 - *Points of I.* Constant maps into I need a discarded input, and max has to be built in the last gap from the lift before I. Each needs cells ≡ at the ends that the text leaves out.
 - *The object Π of step 2* is a last structure with source E ↓ X, which the checker has (vignette 68). The composite c₁ ; c₂ and its map ĉ need (unit) there.
 

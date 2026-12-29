@@ -8,7 +8,7 @@ C. B. Aberlé, *Coherence from Cayley: A Solution to the Coherence Problem in Ho
 
 1. **Nothing in the paper calls for a new rule, and the sheet does not change.**
 2. **It points to an overlap between two rules that the audits had missed.** Composition of maps between objects, with its unit and associativity laws, follows from (con) at (mor). The coherence rule is not needed for it (§2). `what-could-still-go.md` §3a lists (coh) as one rule that cannot go, and does not ask which of its instances the other rules give.
-3. **The question it opens:** does the whole half of (coh) that concludes t ≡ u from ⟦t⟧ = ⟦u⟧ follow from the other rules? For vertical composites of cells there is a first step and a gap (§3).
+3. **The question it opens:** does the whole half of (coh) that concludes t ≡ u from ⟦t⟧ = ⟦u⟧ follow from the other rules? **Yes** (2026-12-29, by hand, read): `associativity-from-connection.md` §0. The first step and the gap in §3 are from before that.
 4. The paper's definition of a homomorphism, a structure on the collage, has a counterpart here. It is no simplification (§4).
 
 ## 1. The paper in this kernel's terms
@@ -64,6 +64,8 @@ The sheet keeps (coh) for all pasting contexts. Leaving out the chains of maps w
 
 ## 3. Does the equation half of (coh) follow?
 
+*Answered later the same day: yes, `associativity-from-connection.md` §0. This section is the state before that.*
+
 > **Question.** Take the rules of the sheet, with (coh) only for the operation case, where the one cell is the total cell of the diagram, for identities, and for unit laws. Does every coherence t ≡ u with ⟦t⟧ = ⟦u⟧ follow?
 
 If yes, the first assumption of the sheet becomes: every diagram has a composite, and identities are units. The equations between composites would be theorems. If no, a separating model says what the equations add. Neither answer is known. The nearest case is associativity of vertical composition, and there the paper's step from an associator to a square has a counterpart.
@@ -103,5 +105,5 @@ if restriction to an end of I commutes with vertical composition, which §2.3 gi
 
 | Item | Owner |
 |---|---|
-| The question of §3: a proof, or a separating model | "Derive the coherence rule's equations" (S162) |
+| The question of §3: a proof, or a separating model | done: a proof (S162) |
 | A reading of §§2.2, 2.3 and 4 | the same thread |

@@ -88,6 +88,35 @@ Proof.
   unfold cone_beta. cbv zeta. fold D2. rewrite shape. reflexivity.
 Qed.
 
+Local Lemma universal_unary_cone_typed Σ Γ :
+  definitions_ok Σ -> g <= 1 -> derivable Σ (j_tm Γ X star) -> derivable Σ (j_tm Γ W star) ->
+  derivable Σ (j_tm Γ a (mapT W X)) -> derivable Σ (j_tm Γ b (mapT W X)) ->
+  derivable Σ (j_tm Γ r (unary_arrow g W X a b)) ->
+  derivable Σ (j_tm Γ C star) /\ derivable Σ (j_tm Γ t (mapT C X)) /\
+  derivable Σ (j_tm Γ s (mapT C X)) /\ derivable Σ (j_tm Γ ev (unary_arrow g C X t s)) /\
+  derivable Σ (j_tm Γ k (mapT W C)) /\
+  derivable Σ (j_tm Γ A (mapT W X)) /\ derivable Σ (j_tm Γ B (mapT W X)) /\
+  derivable Σ (j_tm Γ l (eqm W X A a)) /\ derivable Σ (j_tm Γ e (eqm W X B b)) /\
+  derivable Σ (j_tm Γ restricted (unary_arrow g W X A B)) /\
+  derivable Σ (j_tm Γ moved (unary_arrow g W X A B)).
+Proof.
+  intros checked gap X_typed W_typed a_typed b_typed r_typed.
+  destruct (unary_cell_generators_typed Σ Γ g X checked gap X_typed) as (C_typed & t_typed & s_typed & ev_typed).
+  pose proof (unary_cell_cone_lift_typed Σ Γ g X W a b r checked gap X_typed W_typed a_typed b_typed r_typed) as k_typed.
+  pose proof (thenm_typed _ _ _ _ _ _ _ W_typed C_typed X_typed k_typed t_typed) as A_typed.
+  pose proof (thenm_typed _ _ _ _ _ _ _ W_typed C_typed X_typed k_typed s_typed) as B_typed.
+  assert (l_typed : derivable Σ (j_tm Γ l (eqm W X A a))).
+  { rewrite <- first_beta_is_span.
+    exact (unary_cell_lift_end_comparison_typed Σ Γ g X W a b r true checked gap X_typed W_typed a_typed b_typed r_typed). }
+  assert (e_typed : derivable Σ (j_tm Γ e (eqm W X B b))).
+  { rewrite <- second_beta_is_span.
+    exact (unary_cell_lift_end_comparison_typed Σ Γ g X W a b r false checked gap X_typed W_typed a_typed b_typed r_typed). }
+  repeat split; try assumption.
+  - exact (GroupoidArrowRestriction.pre_unary_typed Σ Γ To g W C X k t s ev checked gap W_typed C_typed X_typed
+      k_typed t_typed s_typed ev_typed).
+  - exact (move_unary_arrow_typed Σ Γ g W X a b A B l e r gap W_typed X_typed a_typed b_typed A_typed B_typed l_typed e_typed r_typed).
+Qed.
+
 Theorem unary_cell_lift_matches_supplied_arrow Σ Γ :
   definitions_ok Σ -> g <= 1 -> derivable Σ (j_tm Γ X star) -> derivable Σ (j_tm Γ W star) ->
   derivable Σ (j_tm Γ a (mapT W X)) -> derivable Σ (j_tm Γ b (mapT W X)) ->
@@ -97,8 +126,8 @@ Theorem unary_cell_lift_matches_supplied_arrow Σ Γ :
     (unary_arrow_eq g W X A B restricted moved)).
 Proof.
   intros checked gap X_typed W_typed a_typed b_typed r_typed.
-  destruct (unary_cell_generators_typed Σ Γ g X checked gap X_typed) as (C_typed & t_typed & s_typed & ev_typed).
-  pose proof (unary_cell_cone_lift_typed Σ Γ g X W a b r checked gap X_typed W_typed a_typed b_typed r_typed) as k_typed.
+  destruct (universal_unary_cone_typed Σ Γ checked gap X_typed W_typed a_typed b_typed r_typed)
+    as (C_typed & t_typed & s_typed & _ & k_typed & A_typed & B_typed & _ & _ & restricted_typed & moved_typed).
   pose proof (UnaryCellConeComparisons.lifted_component_typed g X W a b r Σ Γ 1 k_typed ltac:(lia)) as h1_typed.
   pose proof (UnaryCellConeComparisons.lifted_component_typed g X W a b r Σ Γ 2 k_typed ltac:(lia)) as h2_typed.
   change (derivable Σ (j_tm Γ h1 (lift_result_type P σ 1))) in h1_typed.
@@ -118,18 +147,8 @@ Proof.
     change (derivable Σ (j_tm Γ (lft P σ 3)
       (eqT (ty_of (hom_of (pre W k (Cel (view (unary_arrow g C X t s)) ev)))) carried_arrow restricted))) in lift_comparison.
     rewrite unary_whisk_result_type in lift_comparison by exact gap. exact lift_comparison. }
-  pose proof (unary_cell_lift_end_comparison_typed Σ Γ g X W a b r true checked gap X_typed W_typed a_typed b_typed r_typed) as l_typed.
-  pose proof (unary_cell_lift_end_comparison_typed Σ Γ g X W a b r false checked gap X_typed W_typed a_typed b_typed r_typed) as e_typed.
-  change (derivable Σ (j_tm Γ (cone_beta P σ 1) (eqm W X A a))) in l_typed.
-  change (derivable Σ (j_tm Γ (cone_beta P σ 2) (eqm W X B b))) in e_typed.
-  rewrite first_beta_is_span in l_typed. rewrite second_beta_is_span in e_typed.
-  pose proof (thenm_typed _ _ _ _ _ _ _ W_typed C_typed X_typed k_typed t_typed) as A_typed.
-  pose proof (thenm_typed _ _ _ _ _ _ _ W_typed C_typed X_typed k_typed s_typed) as B_typed.
-  pose proof (GroupoidArrowRestriction.pre_unary_typed Σ Γ To g W C X k t s ev checked gap W_typed C_typed X_typed k_typed t_typed s_typed ev_typed) as restricted_typed.
   exact (unary_arrow_two_typed Σ Γ g false W X A B restricted carried_arrow moved (lft P σ 3) _
-    gap W_typed X_typed A_typed B_typed restricted_typed carried_typed
-    (move_unary_arrow_typed Σ Γ g W X a b A B l e r gap W_typed X_typed a_typed b_typed A_typed B_typed l_typed e_typed r_typed)
-    lift_typed nat).
+    gap W_typed X_typed A_typed B_typed restricted_typed carried_typed moved_typed lift_typed nat).
 Qed.
 End Universal.
 
@@ -150,24 +169,15 @@ Proof.
   set (u := GroupoidArrowRestriction.under Eq g W C X k t s c).
   set (moved_input := move_unary_arrow g W X a b A B e1 e2 r).
   set (arr := arrow_of (Hom (Some ([W], X)) g []) A B u).
-  destruct (unary_cell_generators_typed Σ Γ g X checked gap X_typed) as (C_typed & t_typed & s_typed & ev_typed).
-  pose proof (unary_cell_cone_lift_typed Σ Γ g X W a b r checked gap X_typed W_typed a_typed b_typed r_typed) as k_typed.
-  pose proof (thenm_typed _ _ _ _ _ _ _ W_typed C_typed X_typed k_typed t_typed) as A_typed.
-  pose proof (thenm_typed _ _ _ _ _ _ _ W_typed C_typed X_typed k_typed s_typed) as B_typed.
-  assert (e1_typed : derivable Σ (j_tm Γ e1 (eqm W X A a))).
-  { unfold e1. rewrite <- first_beta_is_span.
-    exact (unary_cell_lift_end_comparison_typed Σ Γ g X W a b r true checked gap X_typed W_typed a_typed b_typed r_typed). }
-  assert (e2_typed : derivable Σ (j_tm Γ e2 (eqm W X B b))).
-  { unfold e2. rewrite <- second_beta_is_span.
-    exact (unary_cell_lift_end_comparison_typed Σ Γ g X W a b r false checked gap X_typed W_typed a_typed b_typed r_typed). }
+  destruct (universal_unary_cone_typed g X W a b r Σ Γ checked gap X_typed W_typed a_typed b_typed r_typed)
+    as (C_typed & t_typed & s_typed & ev_typed & k_typed & A_typed & B_typed & e1_typed & e2_typed &
+        restricted_typed & moved_typed).
   destruct (restrict_unary_inverse_typed Σ Γ g W C X k t s c ev c' checked gap W_typed C_typed X_typed
     k_typed t_typed s_typed c_typed ev_typed c'_typed) as [u_typed restricted_inverse].
-  pose proof (GroupoidArrowRestriction.pre_unary_typed Σ Γ To g W C X k t s ev checked gap W_typed C_typed X_typed k_typed t_typed s_typed ev_typed) as restricted_typed.
   assert (irr : derivable Σ (j_ty Γ (unary_arrow g W X A B))).
   { apply reflexivity_cell_formation; [|exact A_typed|exact B_typed|exact (conj (fun _ => I) gap)].
     apply maps_formation_iff. split; [exact (term_context _ _ _ _ W_typed)|]. split; [exact X_typed|now constructor]. }
   pose proof (higher_arrow_typed Σ Γ g (mapT W X) A B u ltac:(discriminate) irr u_typed) as arr_typed.
-  pose proof (move_unary_arrow_typed Σ Γ g W X a b A B e1 e2 r gap W_typed X_typed a_typed b_typed A_typed B_typed e1_typed e2_typed r_typed) as moved_typed.
   pose proof (unary_cell_lift_matches_supplied_arrow g X W a b r Σ Γ checked gap X_typed W_typed a_typed b_typed r_typed) as comparison.
   pose proof (unary_arrow_two_typed Σ Γ g true W X A B arr restricted moved_input _ _
     gap W_typed X_typed A_typed B_typed arr_typed restricted_typed moved_typed restricted_inverse comparison) as moved_inverse.

@@ -1,7 +1,7 @@
 (* Restrict the two pieces of invertibility data along a unary map. *)
 From Stdlib Require Import List Lia.
-From CaTTExp.Kernel Require Import Judgments Notions.
-From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionReflexivityTyping FibrationCommaTyping
+From CaTTExp.Kernel Require Import Judgments.
+From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionReflexivityTyping
   NamedTermSubstitution Presupposition ResidualFormation RunSound SimultaneousWhiskArguments
   SimultaneousWhiskTyping Substitution SubstitutionJudgment TermFormation WhiskSubstitution.
 Import ListNotations.
@@ -118,32 +118,4 @@ Proof.
       * exact (type_context _ _ _ (restriction_template_formed Σ g gap)).
       * repeat (apply arguments_ext_iff; split; [|assumption]).
         apply arguments_empty_iff. exact (term_context _ _ _ _ W_typed).
-Qed.
-
-(* A universal groupoid datum restricts along the classifying map of the
-   particular lax comma arrow. This comparison has the restricted endpoints. *)
-Theorem specialize_groupoid_at_lax_comma Σ Γ v s E X p e comparison :
-  definitions_ok Σ -> derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
-  derivable Σ (j_tm Γ p (maps [E] X)) ->
-  let g := gap_at s in let T := comma v s E X p in let W := T 0 in
-  let V := cell_object g 1 X in let a := fst (ends g 1 X 0) in let b := snd (ends g 1 X 0) in
-  let x := thenm W E X (T 1) p in let y := T 2 in
-  let args := match v with Cocart => [T 3; y; x; W] | Cart => [T 3; x; y; W] end in
-  let k := lft (cell_sg g 1 X) args 0 in let phi := term (ev g 1 X) in
-  derivable Σ (j_tm Γ e (fst (grpd g 1 X))) ->
-  derivable Σ (j_tm Γ comparison (snd (grpd g 1 X) e)) ->
-  derivable Σ (j_tm Γ (under Eq g W V X k a b e)
-    (cell Eq g (maps [W] X) (thenm W V X k a) (thenm W V X k b))) /\
-  derivable Σ (j_tm Γ (restrict_unary_inverse g W V X k a b e phi comparison)
-    (restriction_type g W V X k a b e phi)).
-Proof.
-  intros checked E_typed X_typed p_typed g T W V a b x y args k phi e_typed comparison_typed.
-  assert (gap : g <= 1) by (unfold g; destruct s; cbn; lia).
-  destruct (lax_comma_generators_typed Σ Γ v s E X p checked E_typed X_typed p_typed)
-    as (W_typed & _).
-  destruct (unary_cell_generators_typed Σ Γ g X checked gap X_typed)
-    as (V_typed & a_typed & b_typed & phi_typed).
-  exact (restrict_unary_inverse_typed Σ Γ g W V X k _ _ e phi comparison checked gap W_typed V_typed
-    X_typed (lax_comma_universal_cell_representative Σ Γ v s E X p checked E_typed X_typed p_typed)
-    a_typed b_typed e_typed phi_typed comparison_typed).
 Qed.

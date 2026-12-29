@@ -1,7 +1,7 @@
 (* Object source actions along the actual prefixes of a checked signature. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import BasedSignatureFormation CarrierSourceFormation ElMorphismPrefixFormation
+From CaTTExp.Facts Require Import CheckedSignaturePrefixes CarrierSourceFormation ElMorphismPrefixFormation
   MorphismPrefixFormation MorphismTelescopeFormation OrdinaryMorphismFormation PlacesAmbientSyntax
   Presupposition RecordedOperationFormation RecordedSignatureSyntax RecordedSourceActions
   RuleWidths SimultaneousWhiskArguments SourceMap SourceSubstitution SubstitutionJudgment WeakeningReflection.
@@ -87,7 +87,7 @@ Proof.
     destruct (checked_signature_suffix Σ Γ d front (el v s :: older) placement premises)
       as [placed_tail premises_tail].
     destruct (any_signature_entries _ placed_tail) as [bz placed].
-    destruct (BasedSignatureFormation.checked_signature_scopes Σ Γ d _ checked placed_tail premises_tail)
+    destruct (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d _ checked placed_tail premises_tail)
       as [scope display].
     pose proof (el_total_source_map_typed Σ Γ AnySignature bz d v s older u t k
       placed scope display src tgt mor) as [_ map_typed].
@@ -165,7 +165,7 @@ Proof.
       rewrite unwk_wk in guard.
       pose proof (ordinary_morphism_contraction Σ Γ (Sg d earlier) s placed_cut premises_cut source) as contract.
       destruct (any_signature_entries _ placed_cut) as [bz placement].
-      destruct (BasedSignatureFormation.checked_signature_scopes Σ Γ d _ checked placed_cut premises_cut)
+      destruct (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d _ checked placed_cut premises_cut)
         as [scope display].
       pose proof (morphism_frame_arguments_at_placement Σ Γ d earlier s t k placement scope display source
         target morphism) as args.

@@ -4,6 +4,39 @@ From CaTTExp.Kernel Require Import Rules.
 Definition sum_sizes {X : Type} (size : X -> nat) (xs : list X) : nat :=
   fold_right (fun x n => size x + n) 0 xs.
 
+(* El's operands are variables and the generated fibration uses four
+   instances of the same comma template. *)
+Definition el_comma_template_limit := 128.
+Definition el_lift_template_limit := 16384.
+Definition el_part_limit := el_lift_template_limit * (4 * el_comma_template_limit).
+Definition el_entry_limit := fib_size * (1 + el_part_limit).
+
+(* Prefix-dependent builders inspect earlier field boundaries and projection
+   targets. Count boundary slots without counting their displayed terms. *)
+Fixpoint type_geometry (A : ty) : nat :=
+  match A with
+  | star => 1
+  | maps Xs _ => 1 + length Xs
+  | cell _ _ A _ _ => 1 + type_geometry A
+  end.
+
+Definition entry_geometry (e : entry) : nat :=
+  match e with field A _ => type_geometry A | _ => 1 end.
+
+Definition reads_prefix (e : entry) : bool :=
+  match e with over _ | over_cell _ _ _ _ | over_cell_first _ _ => true | _ => false end.
+
+Definition entry_prefix_multiplier (e : entry) (es : list entry) : nat :=
+  if reads_prefix e then Nat.pow (2 + sum_sizes entry_geometry es) (2 + sum_sizes entry_geometry es) else 0.
+
+Fixpoint signature_prefix_rank (weight : entry -> nat) (es : list entry) : nat :=
+  match es with
+  | [] => 0
+  | e :: es =>
+      let prefix := signature_prefix_rank weight es in
+      weight e + entry_prefix_multiplier e es * S prefix + prefix
+  end.
+
 Section SyntaxRank.
 Context (symbol_cost : nat -> nat).
 
@@ -42,23 +75,26 @@ with telescope_rank (E : tel) : nat :=
   | eRes _ A C Ws t => 1 + args Ws + args [A; C; t]
   end
 with signature_rank (P : sg) : nat :=
-  match P with Sg _ es => 1 + sum_sizes entry_rank es end
+  match P with Sg _ es => 1 + signature_prefix_rank entry_rank es end
 with entry_rank (e : entry) : nat :=
   let faces := sum_sizes (fun p : tm * tm => term_rank (fst p) + term_rank (snd p)) in
   match e with
   | carrier => 2
-  | el _ _ => 1
+  | el _ _ => el_entry_limit
   | proj B => 3 + term_rank B
   | over B | over_cell_first B _ => 1 + term_rank B
   | field A _ => 1 + type_rank A
-  | over_value w _ | over_value_first w _ => 1 + value_rank w
+  | over_value w _ => 1 + value_rank w
+  | over_value_first w _ => 3 + value_rank w
   | over_cell w c i _ => 1 + sum_sizes term_rank (w :: c :: i)
-  | star_cell _ F G _ bs | star_cell_first F G _ bs =>
-      1 + value_rank F + value_rank G + faces bs
+  | star_cell _ F G _ bs => 1 + value_rank F + value_rank G + faces bs
+  | star_cell_first F G _ bs => 2 + length bs + value_rank F + value_rank G + faces bs
   end
 with value_rank (w : value) : nat :=
   match w with
-  | pulled X t N F => 1 + term_rank X + term_rank t + term_rank N + family_rank F
+  (* A pullback's signature is a fixed template. Give both copies of the
+     family data room for its total object and its projection. *)
+  | pulled X t N F => 256 * (1 + term_rank X + term_rank t + term_rank N + family_rank F)
   | itself N F => 1 + term_rank N + family_rank F
   | structure Z P => 1 + term_rank Z + signature_rank P
   end

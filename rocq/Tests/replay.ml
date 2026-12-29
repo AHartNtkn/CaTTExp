@@ -186,15 +186,19 @@ let limit = try int_of_string (Sys.getenv "LIMIT") with Not_found -> 20
 let max_words = (try int_of_string (Sys.getenv "MEM") with Not_found -> 3) * 134_000_000      (* MEM is the limit in GB: some items need more for the types that the table writes *)
 type nonacceptance = Refusal of Run.error | No_answer | Side_budget_exhausted
 let side_fuel = configured_side_fuel ()
-let verdict g t a =
+exception Full
+(* an item for which the memory is full is tried once more, without the results of the items before it *)
+let rec verdict ?(again = false) g t a =
   reset ();
   ignore (Unix.alarm limit);
   let run = run ~side_fuel in
-  let r = (try run (J_ctx g); run (J_ty (g, a)); run (J_tm (g, t, a)); Ok () with
-    Bad e -> Error (Refusal e)
-    | Exhausted -> Error Side_budget_exhausted
-    | Slow | Stack_overflow | Out_of_memory -> Error No_answer) in
-  ignore (Unix.alarm 0); r
+  let r = (try run (J_ctx g); run (J_ty (g, a)); run (J_tm (g, t, a)); Some (Ok ()) with
+    Bad e -> Some (Error (Refusal e))
+    | Exhausted -> Some (Error Side_budget_exhausted)
+    | Full when not again -> None
+    | Slow | Full | Stack_overflow | Out_of_memory -> Some (Error No_answer)) in
+  ignore (Unix.alarm 0);
+  match r with Some r -> r | None -> Hashtbl.reset known; reset (); forget (); Gc.compact (); verdict ~again:true g t a
 let only = Option.map (String.split_on_char ',') (Sys.getenv_opt "ONLY")
 let chosen_items = match only with None -> Fun.id | Some l -> List.filter (function Accepted (n, _, _, _) | Refused (n, _, _, _) -> List.mem n l)
 let first_line s = List.hd (String.split_on_char '\n' s)
@@ -230,8 +234,8 @@ let run_file file =
     (Filename.basename file) !good !controls !listed (List.length !undecided + List.length !exhausted) (List.length !bad) (Unix.gettimeofday () -. t0);
   !bad = []
 let () =
-  Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> raise Slow));
-  ignore (Gc.create_alarm (fun () -> if (Gc.quick_stat ()).Gc.heap_words > max_words then raise Slow));
+  Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> Share.stop := Some Slow));
+  ignore (Gc.create_alarm (fun () -> if (Gc.quick_stat ()).Gc.heap_words > max_words then stop := Some Full));
   (match Sys.getenv_opt "DEPTH" with Some d -> pd := int_of_string d | None -> ());
   let ok = List.map run_file (List.tl (Array.to_list Sys.argv)) in
   if not (List.for_all Fun.id ok) then exit 1

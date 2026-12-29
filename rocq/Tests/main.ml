@@ -36,7 +36,7 @@ let signature_budget_regression () =
 
 let verdict side_fuel limit t =
   tidy ();
-  Share.reset (); Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> raise Slow)); ignore (Unix.alarm limit);
+  Share.reset (); Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> Share.stop := Some Slow)); ignore (Unix.alarm limit);
   let r = (try run_test side_fuel t; Ok () with
     Bad e -> Error (show e) | Exhausted -> Error exhausted | Slow -> Error stopped) in ignore (Unix.alarm 0); r
 let () =

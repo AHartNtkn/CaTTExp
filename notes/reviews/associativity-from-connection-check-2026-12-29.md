@@ -45,3 +45,41 @@ To repair:
 ## 5. What this does not read
 
 §1 and §5 of the note, the chains of any length, and §4's paragraph on ζ.
+
+## Update: §4a and the repaired prompt
+
+*2026-12-29, the same thread. Asked by "Derive the coherence rule's equations" after the first reading.*
+
+**Verdict.** Theorem C holds. Steps 1 to 4 use no associativity, but one inference needs a line (E-1). (P) is not in K₀ as K₀ is defined now, and I see no derivation (E-2). The repaired prompt fixes C-1 to C-4. It is still not ready to send: D-1 to D-4 below.
+
+### 6. Theorem C
+
+- *Composites.* Every composite in steps 1 to 4 has two factors: m · κ, κ · κ′, τ · aκ, and the composites of two arrows of u↓E or v↓E. Nowhere are three factors put together, and nowhere is an associator used.
+- *θ on vertical arrows.* Write ι : H → u↓E for the inclusion of the fibre H := u↓x′ (a hom at points, so a last structure). θ restricted to fibres is a ; –, so θ ∘ ι_v ≡ ι_u ∘ (a ; –) by uniqueness for maps into a limit, and (a ; –) sends κ to aκ. So θ[1; κ] = [1; aκ] uses units and (con), and no associativity.
+- *(P) at y = 1 is free.* [1; κ′] ; [1; κ] ≡ [1; κ′ · κ] is ι(κ′) ; ι(κ) ≡ ι(κ′ · κ), which holds because the map ι preserves composites. So step 4 needs (P) only in its first half. (P) is used for real only at y = a, three times, with r = s or r ≡ 1_u.
+- *Moves along c : a ; s ≡ 1_u.* Both ends of c are terms, so c cannot be contracted as it stands. But every move takes place in u↓E, at the point t := θ(s). There the coherence "moving along c commutes with composing" lies over the variables (t, c, arrows), and it contracts along c with t free. So leaving the moves unmentioned is harmless.
+- *Steps 2 and 5.* Preimages under θ, which is invertible over E, can be taken over the same arrow a of E. (eqv) applies to κ and κ′.
+
+**E-1 (the inference m ≡ m′).** "[y; m] ≡ [y; m′] with the same y gives m ≡ m′" holds only if the cell between the two arrows lies over 1_y. In general it lies over some loop y ≡ y, and then m′ is m moved along that loop. In steps 3 and 4 the loop is built from the projections of the two uses of (P), from θ's cell over E, and from the cells that say that p and θ preserve composites. That it is ≡ 1_a is a cell equation in E, and it should not be left implicit. *Repair:* state (P) as a cell over the unit cell y ; 1 ≡ y, a telescope of two entries as in Lemma 2 of `rules-typed-at-every-signature.md` §4.6, and use that θ is invertible fibrewise over the arrows of E. Then the loop is a unit cell followed by its inverse.
+
+**E-2 (is (P) in K₀?).** No, as K₀ is written ("(coh) for the operation case, identities and unit laws"):
+- (P) is not a unit law. Its left side is the composite in u↓E, given by δ in u↓E, and its 2-cell component is not literally a composite in E that has an identity as an argument. To make it one is to compare the composite in a limit object with a pasting in E. That comparison is an equation t ≡ u of the very kind S162 asks about. (P) is that comparison when three sides are identities, as §4a says.
+- No rule of K₀ gives it. The target r″ of κ is free, so (P) would follow from directed induction on κ with κ := 1, and at κ := 1 it is a unit law. But κ is an arrow *inside* the object H, and (con) contracts only cells of type ≡ with a free end and morphisms of structures (sheet, assumption 2). It has no directed induction inside an object. If it had, associativity of arrows would follow in the same way, by r := 1 in (p ; q) ; r. So (P) is open for the same reason that associativity is.
+- *What the definition of K₀ decides.* If "unit laws" in K₀ meant a general degeneracy law (an operation with an identity cell in any argument, including a position that is not locally maximal, equals the operation of the collapsed diagram, moved along unit cells), (P) would still not follow directly, for the first reason. But the note and the prompt should say which unit laws K₀ has. The prompt's 3 has only the binary ones, for two n-cells, and not even 1_x ◃ α ≡ α for a lower cell.
+
+So Theorem C reduces the gap at ζ to (P), and (P) is a smaller input than associativity: one equation, at one shape, in dimension 2. The "Consequence" also needs §4's map E → Z written out, as the note says.
+
+### 7. The repaired prompt
+
+What now holds:
+- **2.** Dⁿ⁺¹ := I ⊗ Dⁿ with the two ends collapsed is the suspension, and in the Gray tensor that is the globe. The collapse and the two inclusions come by the same suspension from those of D¹, which is how "induced by the construction" has to be read. "Invertible = factors through the collapse" is right in an (∞,1)-category, since the factorisation may move the ends along paths. With parameters on both sides it is the form that 5 and the fallback need.
+- **4, I ⊗ I.** Source (0, i) ; (i, 1) and target (i, 0) ; (1, i) agree with ∂(i ⊗ i) = ∂i ⊗ i − i ⊗ ∂i. The direction does not change (a), since the 2-cell of m is degenerate.
+- **7.** The first half is (universal). The second half is (lift) into ⋆ at the pseudo pushout.
+- **The fallback** now has the parameter on both sides.
+
+To repair before sending:
+- **D-1 (the operation case is weaker than in K₀).** 3 gives c_P with the source and target c_{∂⁻P} and c_{∂⁺P}. In K₀, (coh) at the operation case gives a cell t → u for *any* composites t of ∂⁻P and u of ∂⁺P, for example from (p ; q) ; r, from p ; (q ; r), and from the ternary composite. From 3 there is no cell (p ; q) ; r → c₃(p, q, r) to move along. So a model of 1–7 need not be a model of K₀. Say: "for any two composites t and u of the source and target of P, built by 3, a map Dⁿ → [P] from t to u".
+- **D-2 (4 in general is not defined).** For dim a + dim b ≥ 3, the cells of ∂(a ⊗ b) with one sign do not form a globular pasting diagram. Example: in ∂⁻(α ⊗ i), for a 2-cell α : f ⇒ g, the cell g ⊗ i has composites as its source and target. So "composites in the sense of 3" does not apply, and the order of the whiskerings would have to be chosen. This is a real axiom and not a consequence: the sheet's (arrow) is a family with one case for each dimension j, and no case j ≥ 1 follows from the others. State 4 as that family: for each j, what Dʲ ⊗ I and I ⊗ Dʲ are, with the source and target of the new (j + 1)-cell written as explicit composites with a chosen bracketing, taken from the sheet's (arrow). Dᵐ ⊗ Dⁿ then follows from associativity of ⊗ and colimits.
+- **D-3 (6 has no parameter).** The sheet's (lift) into ⋆ at the Gray cylinder is for A ⊗ I with any A: families F₀ and F₁ over A and a map h : F₀ → F₁ over A give a family over A ⊗ I. 6 gives only A = ⊤. A ⊗ I is not glued from copies of I, so 7 does not give the rest.
+- **D-4 (three assumptions of K₀ are missing).** (eqv): an n-cell that has an inverse on each side, by composites joined to identities by paths, is invertible. In 2 "invertible" is defined as "comes from a path", so this is a real condition, completeness, and not automatic. Theorem C step 5 uses it. (fill): a map is an equivalence if every cube of the target, with every sphere of lifts, merely has a filling. And (img). A countermodel that fails any of them does not separate K₀. Add them, or require them of the 𝒱 that question 1 asks for. (∞,∞)-categories with inductive equivalences satisfy all three.
+- *Minor.* In 3, "relative to the boundary" should say that on the boundary the collapse is the unit law one dimension lower. Otherwise the boundaries of the two sides are not equal.

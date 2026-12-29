@@ -308,6 +308,8 @@ One kernel change came with it. In the planar check's values, a coherence over a
 
 Next: name those atoms apart (a copy of each forced atom whose type the substitution changes), or do J over ky's arrunit before the GEN so that dlift₁(ℓ) enters only as the lift's κ₁.
 
+*Why R_n ≡ IKA does not contract (2026-12-29, later).* The ill-typed steps came from the planner re-inferring each replacement while later entries still carried their old types. A test that builds refl at the known type removed those refusals. That change is not kept, since it did not close the GEN. Eleven ≡'s are still left, because R_n holds a second lift of the same square. IKA uses i₄ = the lift of [c₁-lift → c₂-lift] (columns), whose faces are the two point lifts. R_n's Ω/F_ky path also uses T = the lift of [ℓ_y → θℓ_x] (rows), whose faces are ℓ_y and θℓ_x, and T's mv argument is built from i₄. ℓ_y is then the end of two ≡'s: IKA's i₁₂ (ℓ_y ≡ a face of i₄) and T's κ₀. **Next:** the transpose lemma. Take the arrunit at T, T ≡ the rows-lift of i₄'s data, together with its κ-compatibility by J at T's lift (rt_jarr). This is the y-side analogue of end 0's J over U_θ. With it forced, the context of R_n ≡ IKA should contract.
+
 - kn's move identity: IKA at level 1 (p = υ₂, q = υ₁, κ₁(M), κ₀(Q)), then KFB at y with end-1 data.
 - MID′ (`rt_kt_mid_y`): Φ ▹ υ₂ ; |KN⁻¹| ≡ |KF⁻¹| ; m_y from the betaC leg at y. R_θ′ is parallel to XC(A′).
 - Kθ′ : XC(A′) ≡ R_θ′. A′'s leaves are B's with the θ part dropped. L14″ uses ky's arr_uniq data. F_ky and its move form, Ω and BSUB2 take the lift's own k₀, k₁, kᵢ in place of U_θ's. The leaf GEN K5 (`abc_xc_gen` in y mode: no Tk, the B-leg SRT) closes, and the end-0 glue (`abc_kth_glue`) gives Kθ′, which rewrites E_t.

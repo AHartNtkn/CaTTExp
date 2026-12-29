@@ -1147,6 +1147,18 @@ impl Checker {
                                                     {
                                                         let (_, rl, rr_) = self.eq_ends(rn_)?; let (_, il, ir) = self.eq_ends(ika_)?;
                                                         eprintln!("OTK: R_n vs IKA parallel {} {}", rl == il, rr_ == ir);
+                                                        {
+                                                            let i4 = ia[4];
+                                                            let t4 = self.infer(i4)?;
+                                                            let mut st = vec![rn_]; let mut sn = std::collections::HashSet::new(); let mut found = vec![];
+                                                            while let Some(x) = st.pop() {
+                                                                if !sn.insert(x) { continue; }
+                                                                if let Ok(t) = self.infer(x) { if t == t4 && matches!(self.st.tmd(x), Tm::Sg(..)) && !found.contains(&x) { found.push(x); } let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); }
+                                                                match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                            }
+                                                            eprintln!("OTK: IKA i4 = {}", self.pp(i4).chars().take(1500).collect::<String>());
+                                                            for f in &found { eprintln!("OTK: R_n 2-lift (same {}) = {}", *f == i4, self.pp(*f).chars().take(1500).collect::<String>()); if *f != i4 { eprintln!("OTK: diff {}", self.tm_diff(*f, i4).chars().take(1500).collect::<String>()); } }
+                                                        }
                                                         for force_all in [false, true] {
                                                             let mut ex: Vec<(String, TmId)> = base.clone();
                                                             for (k, &x) in ia.iter().enumerate() {

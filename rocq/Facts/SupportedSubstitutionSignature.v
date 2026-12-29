@@ -117,7 +117,7 @@ Proof.
       apply in_or_app. right. apply in_flat_map. now exists (j_tm (T ++ Γ) t A).
 Qed.
 
-Theorem supported_generator_aligned (slices : aligned_slice_ambient_transport) Σ Γ P i A ps :
+Theorem supported_generator_aligned Σ Γ P i A ps :
   definitions_ok Σ -> typed_term_weakening Σ ->
   rule_tm Σ Γ (gen P i) = Some (ps, A) ->
   Forall (derivable Σ) ps ->
@@ -147,7 +147,7 @@ Proof.
       * exact (Forall_inv_tail suffixes).
 Qed.
 
-Theorem supported_lift_aligned (slices : aligned_slice_ambient_transport) Σ Γ P s i A ps :
+Theorem supported_lift_aligned Σ Γ P s i A ps :
   definitions_ok Σ -> typed_term_weakening Σ ->
   rule_tm Σ Γ (lft P s i) = Some (ps, A) ->
   Forall (derivable Σ) ps ->

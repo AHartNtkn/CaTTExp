@@ -1,7 +1,8 @@
-(* Ambient support alone does not make the original bare structure slice
-   stable. Its malformed inner value misreads a generated comma source. *)
+(* An ambient bare structure with a malformed cone is rejected even when
+   the source read from the cone has a projection to Core(Z). *)
+From CaTTExp.Checker Require Import Check.
 From CaTTExp.Kernel Require Import Places Rules.
-From CaTTExp.Facts Require Import ConeSubstitution PlacesAmbientCarrierProjection
+From CaTTExp.Facts Require Import CarrierProjectionStep ConeSubstitution
   PlacesAmbientCarrierWitness PlacesAmbientCommaShape PlacesAmbientOrdinaryComma PlacesAmbientSyntax
   SignatureProjectionTyping SliceProjectionSteps SourceSubstitution StructureSourceSubstitution StructureSourceWeakening.
 
@@ -76,13 +77,21 @@ Proof.
   now rewrite same.
 Qed.
 
-Local Lemma bare_has_original_slice : sliced [carrier] base [] (entries bare).
+Local Lemma malformed_not_value vis hid bz :
+  ~ star_term vis hid bz malformed.
 Proof.
-  destruct source_is_over_old_core as (p & projected).
-  unfold bare, cone. cbn [entries]. eapply sliced_cone with (q := p).
-  - exact (carriers_over_sliced [carrier] base).
-  - rewrite app_nil_r. change (lies_over [carrier] base Cs (unwk 1 (wk 1 source)) p).
-    now rewrite unwk_wk.
+  unfold malformed. intro valid. inversion valid; subst; contradiction.
+Qed.
+
+Local Lemma malformed_cone_cannot_slice hid Z es :
+  ~ sliced hid Z [] (cone :: es).
+Proof.
+  unfold cone. intro valid. inversion valid; subst; try contradiction.
+  - match goal with
+    | shape : _ = proj _ \/ (exists _, _ = field _ _) |- _ =>
+      destruct shape as [same|[r same]]; discriminate same
+    end.
+  - eapply malformed_not_value; eassumption.
 Qed.
 
 Local Lemma bare_ambient : over_ctx 1 (gen bare 0).
@@ -122,26 +131,31 @@ Proof.
   - exact (old_core_is_not_new_core same).
 Qed.
 
-Theorem ambient_bare_structure_does_not_preserve_its_slice :
-  over_ctx 1 (gen bare 0) /\ lies_over [carrier] base [] (gen bare 0) (gen bare 1) /\
+Theorem bare_cone_source_projects_only_over_the_original_base :
+  (exists p, lies_over [carrier] base Cs source p) /\
+  (forall p, ~ lies_over [carrier] (var 2) (carriers_over (var 2)) source p).
+Proof. split; [exact source_is_over_old_core|exact old_source_cannot_project_over_new_core]. Qed.
+
+Theorem ambient_bare_structure_is_rejected_before_and_after_substitution :
+  over_ctx 1 (gen bare 0) /\
+  ~ sliced [carrier] base [] (entries bare) /\
   ~ sliced [carrier] (sub (up_sub 1 shift) base) [] (entries (sub_sg (up_sub 1 shift) bare)).
 Proof.
   split; [exact bare_ambient|]. split.
-  - apply lies_structure; [reflexivity|exact bare_has_original_slice].
+  - apply malformed_cone_cannot_slice.
   - rewrite substitute_entries_direction. unfold bare. cbn [entries].
     rewrite substitute_entries_cons. unfold Cs. rewrite carriers_over_action.
     change (~ sliced [carrier] (var 2) []
       (star_cell To (sub_value (up_sub 4 (up_sub 1 shift)) malformed)
         (sub_value (up_sub 4 (up_sub 1 shift)) malformed) None [] :: carriers_over (var 2))).
     rewrite !malformed_ignores_ambient_action by lia.
-    intro valid. inversion valid; subst; try contradiction.
-    match goal with
-    | projected : lies_over [carrier] (var 2) _ (val_source malformed) ?p |- False =>
-      rewrite app_nil_r in projected;
-      change (lies_over [carrier] (var 2) (carriers_over (var 2)) (unwk 1 (wk 1 source)) p) in projected;
-      rewrite unwk_wk in projected; exact (old_source_cannot_project_over_new_core p projected)
-    end.
+    apply malformed_cone_cannot_slice.
 Qed.
+
+Example ambient_bare_structure_checker_rejects :
+  sliced_b 12 [carrier] base [] (entries bare) = false /\
+  lies_b 12 [carrier] base [] (gen bare 0) = None.
+Proof. vm_compute. auto. Qed.
 
 Theorem bare_structure_generator_has_no_typing Σ Γ A :
   ~ derivable Σ (j_tm Γ (gen bare 0) A).
@@ -151,14 +165,5 @@ Proof.
     (gen (Sg Last ([] ++ star_cell To malformed malformed None [] :: Cs)) 0) A)) in typed.
   destruct (generated_star_values Σ Γ Last [] Cs To malformed malformed None [] 0 A typed)
     as [value _].
-  unfold malformed in value.
-  inversion value; subst.
-  match goal with
-  | nested : placed _ _ _ _ _ |- False =>
-      inversion nested as [? ? ? ? ? members _ _]
-  end.
-  cbn [entries] in members.
-  inversion members as [| ? ? ? ? ? ? prefix _]; subst.
-  inversion prefix as [| ? ? ? ? ? ? _ el_entry]; subst.
-  inversion el_entry; contradiction.
+  eapply malformed_not_value; eassumption.
 Qed.

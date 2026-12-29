@@ -7,7 +7,7 @@ From CaTTExp.Facts Require Import SignaturePlacedContextSubstitution SignatureSo
   SignatureContextSubstitution SourceSubstitution StructureSourceSubstitution.
 Import ListNotations.
 
-Local Lemma lift_mor_context_substitution (slices : aligned_slice_ambient_transport) n f m d es σ τ :
+Local Lemma lift_mor_context_substitution n f m d es σ τ :
   all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   sub_ctx f (mor_ctx (Sg d es) σ τ (one_mor d es σ)) =
@@ -15,13 +15,13 @@ Local Lemma lift_mor_context_substitution (slices : aligned_slice_ambient_transp
     (one_mor d (substitute_entries f es) (sub_args f σ)).
 Proof.
   intros placed scope display widthσ widthτ.
-  rewrite (mor_ctx_checked_substitution slices n f m d es) by (try assumption; apply one_mor_length).
+  rewrite (mor_ctx_checked_substitution n f m d es) by (try assumption; apply one_mor_length).
   rewrite (one_mor_checked_substitution n f m d es) by
     (try assumption; exact (placed_signature_cut_atoms_substitution f d m [] [] None es placed)).
   reflexivity.
 Qed.
 
-Lemma lift_contraction_data_substitution (slices : aligned_slice_ambient_transport) n f m d es s :
+Lemma lift_contraction_data_substitution n f m d es s :
   all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length s = total entry_size es ->
   let P := Sg d es in
@@ -44,7 +44,7 @@ Proof.
   - rewrite substituted_signature_mor_size. apply LiftRenaming.lifts_substitution.
 Qed.
 
-Lemma morphism_contraction_data_substitution (slices : aligned_slice_ambient_transport) n f m d es s :
+Lemma morphism_contraction_data_substitution n f m d es s :
   all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length s = total entry_size es ->
   let P := Sg d es in let Q := sub_sg f P in
@@ -68,14 +68,14 @@ Proof.
     change (total entry_size es) with k. f_equal.
     set (W := wk_sg k P).
     assert (rebuild : Sg d (entries W) = W) by reflexivity.
-    destruct (morphism_signature_weakening slices n k d es m placed scope display)
+    destruct (morphism_signature_weakening n k d es m placed scope display)
       as (placedW & scopeW & displayW).
     cbv zeta in placedW, scopeW, displayW. fold P W in placedW, scopeW, displayW.
     assert (widthW : total entry_size (entries W) = k).
     { change (sg_size W = k). unfold W. rewrite ConeSubstitution.wk_sg_as_sub, substituted_signature_entry_size. reflexivity. }
     assert (morW : total mor_size (entries W) = sg_mor P).
     { exact (RuleWidths.wk_signature_mor_length k P). }
-    pose proof (mor_ctx_checked_substitution slices (k + n) (up_sub k f) m d (entries W)
+    pose proof (mor_ctx_checked_substitution (k + n) (up_sub k f) m d (entries W)
       (wks k s) (vs 0 k) (wks k ones) placedW) as moved.
     rewrite rebuild in moved.
     rewrite moved; [|exact scopeW|exact displayW| | |].
@@ -95,7 +95,7 @@ Lemma sub_morphism_tel f P s :
   sub_tel f (eMor P s) = eMor (sub_sg f P) (sub_args f s).
 Proof. reflexivity. Qed.
 
-Lemma checked_lift_contraction_image (slices : aligned_slice_ambient_transport) Σ Ω target f d es s ps qs K :
+Lemma checked_lift_contraction_image Σ Ω target f d es s ps qs K :
   let P := Sg d es in let Q := sub_sg f P in
   first_or_last P -> scoped_sg (length Ω) P -> scoped_ctx (length Ω) (sg_ctx es) ->
   contracts_to Ω (eLift P s) = Some K -> subst_ok Ω s (sg_ctx es) = Some ps ->
@@ -110,7 +110,7 @@ Proof.
   assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
   { unfold first_or_last in placed. unfold P in placed. now inversion placed. }
   pose proof (subst_ok_length _ _ _ _ args) as width. rewrite sg_ctx_length in width.
-  pose proof (lift_contraction_data_substitution slices (length Ω) f _ d es s
+  pose proof (lift_contraction_data_substitution (length Ω) f _ d es s
     entries_ok scope context width) as data.
   rewrite sub_lift_tel. fold Q.
   unfold P in row. destruct d;
@@ -124,7 +124,7 @@ Proof.
   all: eapply derive; [apply r_side; now apply first_or_last_ambient_substitution|constructor].
 Qed.
 
-Lemma checked_morphism_contraction_image (slices : aligned_slice_ambient_transport) Σ Ω target f d es s ps qs K :
+Lemma checked_morphism_contraction_image Σ Ω target f d es s ps qs K :
   let P := Sg d es in let Q := sub_sg f P in
   any_signature P -> scoped_sg (length Ω) P -> scoped_ctx (length Ω) (sg_ctx es) ->
   contracts_to Ω (eMor P s) = Some K -> subst_ok Ω s (sg_ctx es) = Some ps ->
@@ -137,7 +137,7 @@ Lemma checked_morphism_contraction_image (slices : aligned_slice_ambient_transpo
 Proof.
   intros P Q placed scope context row args args_image signature_ok typed_args.
   pose proof (subst_ok_length _ _ _ _ args) as width. rewrite sg_ctx_length in width.
-  pose proof (morphism_contraction_data_substitution slices (length Ω) f AnySignature d es s
+  pose proof (morphism_contraction_data_substitution (length Ω) f AnySignature d es s
     (Logic.proj1 placed) scope context width) as data.
   assert (args_P : subst_ok Ω s (sg_ctx (entries P)) = Some ps) by exact args.
   unfold contracts_to in row. cbv beta iota zeta in row.

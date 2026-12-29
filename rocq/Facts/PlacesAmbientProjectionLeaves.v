@@ -65,15 +65,18 @@ Qed.
 
 Theorem lies_structure_substitution_step f hid Z vis P :
   over_core (wk (total entry_size vis) Z) (entries P) ->
+  placed (mode_of (sub_sg (place_visible_sub f vis hid) P))
+    (place_visible f vis hid) (place_hidden f hid) (place_base f hid (Some Z))
+    (sub_sg (place_visible_sub f vis hid) P) ->
   sliced (place_hidden f hid) (sub (up_sub (total entry_size hid) f) Z) (place_visible f vis hid)
     (entries (sub_sg (place_visible_sub f vis hid) P)) ->
   substituted_lies_over f hid Z vis (gen P 0) (gen P 1).
 Proof.
-  intros over transported. unfold substituted_lies_over.
+  intros over placement transported. unfold substituted_lies_over.
   change (lies_over (place_hidden f hid) (sub (up_sub (total entry_size hid) f) Z)
     (place_visible f vis hid) (gen (sub_sg (place_visible_sub f vis hid) P) 0)
     (gen (sub_sg (place_visible_sub f vis hid) P) 1)).
-  apply lies_structure; [|exact transported].
+  apply lies_structure; [|exact placement|exact transported].
   rewrite substitute_entries_direction.
   replace (total entry_size (place_visible f vis hid)) with (total entry_size vis)
     by (unfold place_visible; now rewrite substitute_entries_size).

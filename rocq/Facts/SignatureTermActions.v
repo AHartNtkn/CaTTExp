@@ -7,7 +7,7 @@ From CaTTExp.Facts Require Import GeneratorRenaming LiftRenaming PlacesAmbientPl
   SubstitutionInduction SubstitutionJudgment TypedSignaturePremises TypingScope.
 Import ListNotations.
 
-Theorem rename_generator_aligned (slices : aligned_slice_ambient_transport) Σ Ω P i A ps :
+Theorem rename_generator_aligned Σ Ω P i A ps :
   rule_tm Σ Ω (gen P i) = Some (ps, A) ->
   Forall (derivable Σ) ps ->
   Forall (renaming_preserves_at Σ) ps ->
@@ -18,10 +18,10 @@ Proof.
   - intros ρ checked. apply (placed_signature_context_action _ d
       (match d with First => FirstOnly | Last => LastOnly end) [] [] None).
     unfold first_or_last in checked. now inversion checked.
-  - intro ρ. apply first_or_last_ambient_substitution. exact slices.
+  - intro ρ. apply first_or_last_ambient_substitution.
 Qed.
 
-Theorem rename_lift_aligned (slices : aligned_slice_ambient_transport) Σ Ω P s i A ps :
+Theorem rename_lift_aligned Σ Ω P s i A ps :
   definitions_ok Σ -> rule_tm Σ Ω (lft P s i) = Some (ps, A) ->
   Forall (derivable Σ) ps -> Forall (renaming_preserves_at Σ) ps ->
   renaming_preserves_at Σ (j_tm Ω (lft P s i) A).
@@ -41,7 +41,7 @@ Proof.
   - intros ρ placed. now apply first_or_last_ambient_substitution.
 Qed.
 
-Theorem substitute_generator_aligned (slices : aligned_slice_ambient_transport) Σ Ω P i A ps :
+Theorem substitute_generator_aligned Σ Ω P i A ps :
   rule_tm Σ Ω (gen P i) = Some (ps, A) ->
   Forall (derivable Σ) ps -> Forall (substitution_preserves_at Σ) ps ->
   substitution_preserves_at Σ (j_tm Ω (gen P i) A).
@@ -70,7 +70,7 @@ Proof.
   - exact (contexts [] es eq_refl).
 Qed.
 
-Theorem substitute_lift_aligned (slices : aligned_slice_ambient_transport) Σ Ω P s i A ps :
+Theorem substitute_lift_aligned Σ Ω P s i A ps :
   definitions_ok Σ -> rule_tm Σ Ω (lft P s i) = Some (ps, A) ->
   Forall (derivable Σ) ps -> Forall (substitution_preserves_at Σ) ps ->
   substitution_preserves_at Σ (j_tm Ω (lft P s i) A).

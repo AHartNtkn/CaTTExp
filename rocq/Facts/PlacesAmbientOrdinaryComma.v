@@ -101,7 +101,7 @@ Proof.
     |hid Z vis j F p family nested
     |hid Z vis w term base
     |hid Z vis disk_flip S k p nested
-    |hid Z vis Q over slice
+    |hid Z vis Q over _ slice
     |hid Z vis flip' g' N' X' C' n' x' p nested side
     |hid Z vis flip' N' X' F x' M G r p nested fixed].
   - unfold core_at in displayed. rewrite StructureSourceWeakening.core_weakening in displayed.
@@ -125,39 +125,5 @@ Proof.
       * exfalso. eapply PlacesAmbientCommaShape.protected_variable_not_fixed; [|exact fixed].
         rewrite total_entry_size_app. lia.
       * right. unfold S_. rewrite comma_ob_sg_swap. now repeat split.
-  - destruct flip', flip; discriminate displayed.
-Qed.
-
-Local Lemma fixed_not_visible_variable vis hid bz i :
-  i < total entry_size vis -> ~ fixed vis hid bz (var i).
-Proof.
-  intros inside valid. remember (var i) as X eqn:displayed in valid.
-  destruct valid as [vis hid bz t ambient|vis hid bz w nonempty term|vis hid Z].
-  - subst t. eapply (PlacesAmbientCommaShape.protected_variable_not_fixed vis hid i); [|exact ambient].
-    rewrite total_entry_size_app. lia.
-  - destruct (val_total w) as [j| | | | | | | | |]; try discriminate displayed.
-    change (var (total entry_size vis + j) = var i) in displayed. injection displayed. lia.
-  - discriminate displayed.
-Qed.
-
-Theorem ordinary_from_carrier_fixed_map vis hid bz es flip g i N C n x :
-  is_carrier es i = true ->
-  from_carrier vis hid bz es (gen (comma_ob_sg flip g N (var i) C n x) 0) ->
-  fixed_map (es ++ vis) hid bz N C n.
-Proof.
-  intros carrier valid.
-  remember (gen (comma_ob_sg flip g N (var i) C n x) 0) as X eqn:displayed in valid.
-  destruct valid as
-    [vis hid bz es j local
-    |vis hid bz es j N' C' n' x' flip' g' local gap fixed_N fixed_C fixed_n
-    |vis hid bz es j N' F x' M G flip' r local source fixed_N family_N family_M].
-  - discriminate displayed.
-  - pose proof (f_equal (fun t => match t with gen Q _ => Q | _ => Sg First [] end) displayed) as same.
-    change (comma_ob_sg flip' g' N' (var j) C' n' x' = comma_ob_sg flip g N (var i) C n x) in same.
-    symmetry in same. apply comma_ob_sg_orientations in same.
-    destruct same as [(_ & _ & -> & _ & -> & -> & _)|(_ & _ & _ & same & _)].
-    + exact fixed_n.
-    + subst N'. exfalso. eapply (fixed_not_visible_variable (es ++ vis) hid bz i); [|exact fixed_N].
-      rewrite total_entry_size_app. pose proof (is_carrier_inside _ _ carrier). lia.
   - destruct flip', flip; discriminate displayed.
 Qed.

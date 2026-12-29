@@ -49,7 +49,7 @@ Proof.
     (other_rows_from_signature_display Σ checked signature)).
 Qed.
 
-Lemma supported_lift_contraction_input (slices : aligned_slice_ambient_transport) Σ P s :
+Lemma supported_lift_contraction_input Σ P s :
   definitions_ok Σ -> typed_term_weakening Σ -> supported_contraction_input Σ (eLift P s).
 Proof.
   intros checked weaken Γ Δ W f K typed row used original IH suffixes.
@@ -78,7 +78,7 @@ Proof.
   destruct (supported_signature_contraction_inputs Σ Γ Δ W f d es _ s ps checked weaken typed
     entries_ok names args actual (Forall_inv_tail IH) (Forall_inv_tail suffixes))
     as (context & signature_ok & qs & args_image & typed_args).
-  destruct (checked_lift_contraction_image slices Σ Γ Δ f d es s ps qs K
+  destruct (checked_lift_contraction_image Σ Γ Δ f d es s ps qs K
     placed scope context row args args_image signature_ok typed_args)
     as (K' & image & telescope_image & point_image & core).
   exists K'. repeat split; try assumption.
@@ -86,7 +86,7 @@ Proof.
   - intros x member. now apply used, point.
 Qed.
 
-Lemma supported_morphism_contraction_input (slices : aligned_slice_ambient_transport) Σ P s :
+Lemma supported_morphism_contraction_input Σ P s :
   definitions_ok Σ -> typed_term_weakening Σ -> supported_contraction_input Σ (eMor P s).
 Proof.
   intros checked weaken Γ Δ W f K typed row used original IH suffixes.
@@ -113,7 +113,7 @@ Proof.
   destruct (supported_signature_contraction_inputs Σ Γ Δ W f d es _ s ps checked weaken typed
     (Logic.proj1 placed) names args actual (Forall_inv_tail IH) (Forall_inv_tail suffixes))
     as (context & signature_ok & qs & args_image & typed_args).
-  destruct (checked_morphism_contraction_image slices Σ Γ Δ f d es s ps qs K
+  destruct (checked_morphism_contraction_image Σ Γ Δ f d es s ps qs K
     placed scope context row args args_image signature_ok typed_args)
     as (K' & image & telescope_image & point_image & core).
   exists K'. repeat split; try assumption.
@@ -166,7 +166,7 @@ Definition supported_naturality_with_missing_names Σ : Prop :=
     exists fs', natural (sub_sg f P) C' fs' /\
       Forall (derivable Σ) (families_ok (sub_ctx f T ++ Δ) fs').
 
-Local Lemma supported_morphism_naturality_guard (slices : aligned_slice_ambient_transport) Σ P s :
+Local Lemma supported_morphism_naturality_guard Σ P s :
   definitions_ok Σ -> typed_term_weakening Σ ->
   supported_naturality_with_missing_names Σ ->
   supported_contraction_guard Σ (eMor P s).
@@ -183,7 +183,7 @@ Proof.
     { exact (contraction_telescope_length _ _ _ row). }
     assert (order : sg_mor P + sg_size P = tel_size (eMor P s)).
     { cbn [tel_size]. apply Nat.add_comm. }
-    destruct (covariance_and_star_terms_ambient slices) as [covariance star_terms].
+    destruct covariance_and_star_terms_ambient as [covariance star_terms].
     pose proof (natural_ambient_substitution star_terms covariance f P C fs naturality) as natural_image.
     rewrite order, <- width in natural_image.
     rewrite <- width.
@@ -204,15 +204,14 @@ Qed.
 
 (* [j_natural] is handled by the morphism row with its computed frame.
    The exported consequences below concern types and terms. *)
-Local Theorem derivable_supported_substitution_aligned
-    (slices : aligned_slice_ambient_transport) Σ :
+Local Theorem derivable_supported_substitution_aligned Σ :
   definitions_ok Σ -> supported_naturality_with_missing_names Σ ->
   forall J, derivable Σ J ->
   supported_substitution_preserves_at Σ J /\ supported_context_suffix_at Σ J.
 Proof.
   intros checked naturality.
   assert (weaken : typed_term_weakening Σ).
-  { intros Δ F t A. exact (weaken_typed_term_aligned slices Σ Δ F t A checked). }
+  { intros Δ F t A. exact (weaken_typed_term_aligned Σ Δ F t A checked). }
   apply derivable_supported_substitution_from_signature_rows; [exact checked|exact weaken|].
   intros Γ t A ps signature_row row premises IH suffixes.
   destruct t as [i|T B s|h s|E C p s|E C p|b g B x y t s s' l r|P i|P s i
@@ -231,11 +230,11 @@ Proof.
     + eapply supported_conb_at; [exact checked|exact weaken| | |exact row|exact premises|exact IH|exact suffixes].
       * now apply supported_morphism_contraction_input.
       * now apply supported_morphism_naturality_guard.
-  - exact (supported_generator_aligned slices Σ Γ P i A ps checked weaken row premises IH suffixes).
-  - exact (supported_lift_aligned slices Σ Γ P s i A ps checked weaken row premises IH suffixes).
+  - exact (supported_generator_aligned Σ Γ P i A ps checked weaken row premises IH suffixes).
+  - exact (supported_lift_aligned Σ Γ P s i A ps checked weaken row premises IH suffixes).
 Qed.
 
-Theorem supported_type_and_term_substitution (slices : aligned_slice_ambient_transport) Σ :
+Theorem supported_type_and_term_substitution Σ :
   definitions_ok Σ -> supported_naturality_with_missing_names Σ ->
   (forall Γ A, derivable Σ (j_ty Γ A) ->
     supported_substitution_preserves_at Σ (j_ty Γ A)) /\
@@ -244,7 +243,7 @@ Theorem supported_type_and_term_substitution (slices : aligned_slice_ambient_tra
 Proof.
   intros checked naturality. split.
   - intros Γ A typed. exact (Logic.proj1
-      (derivable_supported_substitution_aligned slices Σ checked naturality _ typed)).
+      (derivable_supported_substitution_aligned Σ checked naturality _ typed)).
   - intros Γ t A typed. exact (Logic.proj1
-      (derivable_supported_substitution_aligned slices Σ checked naturality _ typed)).
+      (derivable_supported_substitution_aligned Σ checked naturality _ typed)).
 Qed.

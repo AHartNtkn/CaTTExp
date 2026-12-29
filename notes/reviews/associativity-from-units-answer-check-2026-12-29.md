@@ -114,3 +114,25 @@ If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.
 *`…-triangle-detection.md` (commit ce11a6670, 04:23 UTC). First pass by this thread; read by "Check kernel derivations and decidability", holds (`associativity-from-connection-check-2026-12-29.md`, Update 20).* It assumes naturality. U is the chain r, y with a 2-cell B from r ; y to a new edge t. Claim: (P) holds iff every endomorphism a of U that fixes the three edges is an equivalence, if it becomes trivial when B is collapsed and if z(a), the measure of a by transport in one family, is i. So in a separating model there is a map of this one shape that is no equivalence and that neither test sees. This fits Lemma K1: transport does not detect the failure. K ≡ ⊤ stays open.
 
 **A further note,** `…-all-families.md` (commit 7e33f73e0, 04:28 UTC). *First pass by this thread; read by "Check kernel derivations and decidability", holds (Update 21).* It uses naturality as an ∞-functor from data, with their commuting paths, to families. The follow-up now says so (F-1). Claim: if z(a) = i, then pulling back along a fixes the equivalence class of every family over U, with no condition on the fibres. So (P) holds iff every edge-fixing endomorphism of U that is trivial after collapsing the 2-cell and fixes all these classes is an equivalence. This makes the remark after Lemma K1 (`../associativity-from-connection.md` §4g) precise: single families, up to equivalence, can't detect a failure of (P). Maps between families are not covered. K ≡ ⊤ stays open.
+
+## The resolution
+
+*2026-12-29. `…-resolution.md` (commit 299eec93f, 04:55 UTC), with `…-lift-retraction.md`, `…-defect-composition.md`, `…-two-projections.md` and `…-filler-comparison.md`. The first three are read in full by this thread, by hand, and hold. The last two were read quickly, and the proof does not use them. A second reading is requested.*
+
+> **Claim.** Under 1–10 and the naturality of families, K := Hom_I(0, 1) ≡ ⊤. So (P) holds, and question 1 of the prompt has the answer yes, in all dimensions and for all tensors of shapes, with no bound on the objects.
+
+Notation: Q = I ⊗ I with a horizontal and a vertical coordinate, V is Q with top and bottom collapsed, W is Q with the top collapsed, w and B are their squares, G → V is the family with fibres ⊤ and I and transition 1, s : W → G is the lift of B at the first point.
+
+| Step | Reading |
+|---|---|
+| *Residuals.* [A, E] → [A, Y] is a family if E → Y is | holds. An arrow of [A, Y] with parameter T is one of Y with parameter A ⊗ T, and lifts are uniform in the parameter on the left. Time stays the last slot, so no factors are exchanged |
+| *The interval family.* E := I ×_{[I, V]} [I, G] has the fibres ⊤ and [I, I], and its lift over i ends at 1_I. The lift of a maximum P at it ends in an arrow D₀ : 1_I → 1_I of [I, I] | holds. This is the step that was missing: the horizontal coordinate becomes part of the fibre, so the lift of P is an ordinary one |
+| *D₀ is invertible.* The map of data (⊤ → ⊤) → (⊤ → Z) gives a preserving section c of E. c ∘ P is a lift of P, and its last edge is constant | holds. Naturality is used here with A = ⊤ |
+| *s has a left inverse* | holds. Subdivide the vertical coordinate. The pullback of G is W ⊔_I F by 7, and the map to W is 1 on W and R on F. On w it gives w above D₀, and D₀ can be contracted with its top fixed |
+| *M / N = H(i)* | holds. N comes from factoring the square s j B through s w, and the left inverse turns this into j B = w / N(y) |
+| *M \| N = V(i)* | holds. D ↦ D / N is an equivalence, since it is a change of presentation by 4 between two spaces that the lift s w describes. (M \| N) / N = (M / N) \| N = N = V(i) / N, up to loops on one edge. Such loops are allowed (interval test §6) |
+| *The rest* | interval test, rectangle, suspensions and coherence, all read before (Updates 15 and 16, with the parts named there as read in outline) |
+
+**Without naturality** (`…-defect-composition.md`). Under 1–10, associativity of arrows is equivalent to K ≡ ⊤. The new direction: D of a composite g f is g D_f followed by D_g. For z : ⊤ → Z take a large wedge of copies of Z with a branch m and its retraction r. Then r D_m has a right inverse from r m = 1 and a left inverse from a branch that D does not use. So D_z is invertible. *Holds.* It uses that 𝒱 is presentable, so it does not transfer to the kernel as it stands.
+
+**Assumptions of the main result.** 1–10, and naturality of 6 as in the follow-up: functorial in data with their commuting paths (F-1), with maps over A that preserve cocartesian arrows. It is used with A = ⊤ for associativity and for D₀, and with A = J and with general A in the rectangle, suspension and coherence notes. **Not settled:** whether 1–10 without naturality give associativity.

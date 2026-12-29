@@ -3,7 +3,7 @@
 From CaTTExp.Kernel Require Import CompactContext PastingDeclarations Rules Scope.
 From CaTTExp.Facts Require Import
   ContractionImageTyping ContractionJoining ContractionRank ContractionReflexivityTyping
-  ContractionTypedAgreement ContractionTypedSupport LocalTypingActions PlacesAmbientPlacement Presupposition
+  ContractionTypedAgreement ContractionTypedSupport LocalTypingActions Presupposition
   RenamingInduction RenamingSyntax Substitution SubstitutionInduction SupportedSubstitution
   SupportedSubstitutionRows SupportedSignatureContractions TypingScope.
 
@@ -114,8 +114,7 @@ Proof.
   now apply declaration_endpoint_action_for_object_variables.
 Qed.
 
-Corollary contraction_pasting_substitution_from_ambient_transport
-    (slices : aligned_slice_ambient_transport) Σ D st T :
+Corollary contraction_pasting_substitution_from_ambient_transport Σ D st T :
   definitions_ok Σ -> supported_naturality_with_missing_names Σ ->
   derivable Σ (j_ctx D) ->
   contracts D st -> planar (now D st) T -> Permutation (tree_vars T) (rest st) ->
@@ -123,7 +122,7 @@ Corollary contraction_pasting_substitution_from_ambient_transport
   derivable Σ (j_sub (compact_context D st names) (compact_arguments D st names) D).
 Proof.
   intros checked naturality formed.
-  destruct (supported_type_and_term_substitution slices Σ checked naturality)
+  destruct (supported_type_and_term_substitution Σ checked naturality)
     as [transport_type transport_term].
   apply (contraction_pasting_substitution_from_endpoint_action Σ D st T checked formed).
   exact (declaration_endpoint_action_from_supported_substitution Σ D checked transport_type transport_term).

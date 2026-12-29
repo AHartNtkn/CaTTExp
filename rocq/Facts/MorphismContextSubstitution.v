@@ -24,14 +24,14 @@ Proof.
     rewrite up_sub_shift. apply wk_tm_scope_iff, action. lia.
 Qed.
 
-Lemma morphism_signature_weakening (slices : aligned_slice_ambient_transport) n k d es m :
+Lemma morphism_signature_weakening n k d es m :
   all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   let P := wk_sg k (Sg d es) in
   all_entries m [] [] None (entries P) /\
   scoped_sg (k + n) P /\ scoped_ctx (k + n) (sg_ctx (entries P)).
 Proof.
   intros placed signature context P.
-  destruct (placement_ambient_transport slices) as (_ & _ & _ & entries_place & _).
+  destruct placement_ambient_transport as (_ & _ & _ & entries_place & _).
   set (f := fun i => var (k + i)).
   assert (shift : P = sub_sg f (Sg d es)) by apply ConeSubstitution.wk_sg_as_sub.
   split.
@@ -49,8 +49,7 @@ Proof.
       intros i bound. change (k + i < k + n). lia.
 Qed.
 
-Lemma mor_ctx_checked_substitution (slices : aligned_slice_ambient_transport)
-    n f m d es σ τ ones :
+Lemma mor_ctx_checked_substitution n f m d es σ τ ones :
   all_entries m [] [] None es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   length ones = total mor_size es ->
@@ -70,7 +69,7 @@ Proof.
     apply substitute_entries_size. }
   assert (mor : total mor_size (entries P) = total mor_size es).
   { exact (RuleWidths.wk_signature_mor_length i (Sg d es)). }
-  destruct (morphism_signature_weakening slices n i d es m placed signature context)
+  destruct (morphism_signature_weakening n i d es m placed signature context)
     as (weak_placed & weak_signature & weak_context).
   cbv zeta in weak_placed, weak_signature, weak_context. fold P in weak_placed, weak_signature, weak_context.
   pose proof (placed_signature_cut_atoms_substitution F d m [] [] None (entries P) weak_placed) as atoms.

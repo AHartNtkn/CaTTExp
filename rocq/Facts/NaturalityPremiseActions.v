@@ -82,24 +82,24 @@ Proof.
   - apply families_ok_substitution. now apply (natural_fibration_widths P C).
 Qed.
 
-Theorem rename_natural_aligned (slices : aligned_slice_ambient_transport) Σ Ω P C fs :
+Theorem rename_natural_aligned Σ Ω P C fs :
   natural P C fs ->
   Forall (derivable Σ) (families_ok Ω fs) ->
   Forall (renaming_preserves_at Σ) (families_ok Ω fs) ->
   renaming_preserves_at Σ (j_natural Ω P C).
 Proof.
-  destruct (covariance_and_star_terms_ambient slices) as [covariance star_terms].
+  destruct covariance_and_star_terms_ambient as [covariance star_terms].
   now apply rename_natural_at.
 Qed.
 
-Theorem substitute_natural_aligned (slices : aligned_slice_ambient_transport) Σ Ω P C fs :
+Theorem substitute_natural_aligned Σ Ω P C fs :
   natural P C fs ->
   Forall (derivable Σ) (families_ok Ω fs) ->
   Forall (substitution_preserves_at Σ) (families_ok Ω fs) ->
   substitution_preserves_at Σ (j_natural Ω P C).
 Proof.
   intros valid _ IH Γ Δ E F f shape prefix_width typed.
-  destruct (covariance_and_star_terms_ambient slices) as [covariance star_terms].
+  destruct covariance_and_star_terms_ambient as [covariance star_terms].
   set (ambient := up_sub (length F) f).
   set (lifted := up_sub (length (E ++ F)) f).
   set (target := sub_ctx f (E ++ F) ++ Δ).

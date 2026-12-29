@@ -2,7 +2,9 @@
 
 *2026-12-29, thread "Derive the coherence rule's equations" (S162). Argument level. §3 is read and holds (`reviews/associativity-from-connection-check-2026-12-29.md`, Update 15). It compares two places of the sheet that state associativity, and does not change the sheet.*
 
-**Answer.** (coh) is the better primitive. With it, the clause on lifts is a theorem. With the clause instead, only a part of (coh) is known to come back, and the rule (coh) does not go away. So the clause should be read as an abbreviation that the equations of (coh) justify, and the sheet should say so.
+> **To be redone (2026-12-29).** A proof is in that naturality of families gives (thin), so (P) and all equations of (coh) (`associativity-from-connection.md` §4h, second reading requested). Then the rows marked open below are theorems, and the reason "the clause is not known to give (P)" is gone. The two statements would be equivalent over K₀, and the choice rests on the form of the rules alone. §3 is not affected.
+
+**Answer, as of before that proof.** (coh) is the better primitive. With it, the clause on lifts is a theorem. With the clause instead, only a part of (coh) is known to come back, and the rule (coh) does not go away. So the clause should be read as an abbreviation that the equations of (coh) justify, and the sheet should say so.
 
 ## 1. The two statements
 

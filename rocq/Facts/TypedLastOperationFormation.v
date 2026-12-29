@@ -1,7 +1,7 @@
 (* Last placement and displayed typing supply the ordinary operation fragment. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import AmbientLiftFormation JudgmentPresentations LastCommaCovariance LastOrdinaryTargets
+From CaTTExp.Facts Require Import AmbientLiftFormation JudgmentPresentations LastCommaCovariance
   LiftCarrierFormation Presupposition RecordedSignatureFormation RecordedSignatureSyntax
   TypedLastRecordedSources.
 Import ListNotations.
@@ -38,46 +38,30 @@ Inductive last_plain_map_entries : list entry -> Prop :=
 | last_plain_map_carrier es :
     last_plain_map_entries es -> last_plain_map_entries (carrier :: es)
 | last_plain_map_entry es A R :
-    last_plain_map_entries es ->
-    (ordinary_comma_target es (snd (base_type A)) \/
-      from_carrier [] [] None es (snd (base_type A))) ->
-    last_plain_map_entries (field A R :: es).
-
-Lemma last_plain_map_field es Xs Z R :
-  last_plain_map_entries es ->
-  (over_ctx (total entry_size es) Z \/ from_carrier [] [] None es Z) ->
-  last_plain_map_entries (field (maps Xs Z) R :: es).
-Proof.
-  intros layout target. apply last_plain_map_entry; [exact layout|].
-  destruct target as [[W <-]|source].
-  - left. apply ordinary_target_ambient.
-  - now right.
-Qed.
+    last_plain_map_entries es -> last_plain_map_entries (field A R :: es).
 
 Local Lemma last_plain_field_properties es A R :
   entry_ok LastOnly [] [] None es (field A R) ->
-  ordinary_comma_target es (snd (base_type A)) \/ from_carrier [] [] None es (snd (base_type A)) ->
   of_maps A /\ operation_target es (snd (base_type A)).
 Proof.
-  intros placed target.
+  intros placed.
   inversion placed as [| | |? ? ? ? ? ? ? _ based _ between _| | | | | | |]; subst.
-  split; [exact based|]. destruct target as [ordinary|source].
-  - now apply operation_ordinary_comma_target.
-  - apply operation_from_carrier_target; [exact source|].
-    inversion between; subst; try discriminate. now rewrite app_nil_r in *.
+  split; [exact based|].
+  inversion between; subst; try discriminate.
+  constructor; now rewrite app_nil_r in *.
 Qed.
 
 Theorem formed_last_plain_map_operations Σ Γ es :
   last_plain_map_entries es -> all_entries LastOnly [] [] None es ->
   derivable Σ (j_ctx (sg_ctx es ++ Γ)) -> operation_entries es.
 Proof.
-  induction 1 as [|es layout IH|es A R layout IH target]; intros placed formed.
+  induction 1 as [|es layout IH|es A R layout IH]; intros placed formed.
   - constructor.
   - inversion placed; subst. constructor. eapply IH; [eassumption|].
     change (derivable Σ (j_ctx ([star] ++ (sg_ctx es ++ Γ)))) in formed.
     now apply (context_suffix Σ [star] _) in formed.
   - inversion placed as [|? ? ? ? ? ? earlier head]; subst.
-    destruct (last_plain_field_properties _ _ _ head target) as [based target_ok].
+    destruct (last_plain_field_properties _ _ _ head) as [based target_ok].
     apply operation_field_at; [|exact based|exact target_ok|].
     + apply IH; [exact earlier|].
       change (derivable Σ (j_ctx ([A] ++ (sg_ctx es ++ Γ)))) in formed.
@@ -94,7 +78,7 @@ Proof.
   induction layout.
   - apply last_plain_map_empty.
   - now apply last_plain_map_carrier.
-  - apply last_plain_map_field; [assumption|]. right. now apply from_X.
+  - now apply last_plain_map_entry.
 Qed.
 
 Local Lemma last_plain_map_signature_operations Σ Γ es :

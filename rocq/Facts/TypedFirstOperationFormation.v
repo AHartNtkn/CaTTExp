@@ -11,14 +11,14 @@ Inductive first_plain_field_entries : list entry -> Prop :=
 | first_plain_carrier es :
     first_plain_field_entries es -> first_plain_field_entries (carrier :: es)
 | first_plain_field es A R :
-    first_plain_field_entries es -> Forall (supported_first_input es) (fst (base_type A)) ->
+    first_plain_field_entries es ->
     first_plain_field_entries (field A R :: es).
 
 Theorem formed_first_plain_operations Σ Γ es :
   first_plain_field_entries es -> all_entries FirstOnly [] [] None es ->
   derivable Σ (j_ctx (sg_ctx es ++ Γ)) -> operation_entries es.
 Proof.
-  induction 1 as [|es layout IH|es A R layout IH supported]; intros placed formed.
+  induction 1 as [|es layout IH|es A R layout IH]; intros placed formed.
   - constructor.
   - inversion placed; subst. constructor. apply IH; [assumption|].
     change (derivable Σ (j_ctx ([star] ++ (sg_ctx es ++ Γ)))) in formed.
@@ -29,8 +29,8 @@ Proof.
       change (derivable Σ (j_ctx ([A] ++ (sg_ctx es ++ Γ)))) in formed.
       now apply (context_suffix Σ [A] _) in formed. }
     destruct (first_field_placement _ _ _ _ head) as (based & (i & target & carrier) & _).
-    apply operation_field_at; [exact prefix|exact based|rewrite target; now constructor|].
-    apply (typed_first_operation_sources Σ Γ es A R); try assumption.
+    apply operation_field_at; [exact prefix|exact based|rewrite target; now apply operation_carrier_target|].
+    apply first_operation_sources; [|exact head].
     eapply Forall_impl; [|exact (RecordedSignatureSyntax.operation_entry_shapes es prefix)].
     intros e plain. now destruct e.
 Qed.
@@ -44,7 +44,7 @@ Proof.
     | field A _ => exists i, snd (base_type A) = var i
     | _ => False
     end) es).
-  { induction simple as [|es simple IH|es A R simple IH supported]; [constructor| |].
+  { induction simple as [|es simple IH|es A R simple IH]; [constructor| |].
     - inversion placed; subst. constructor; [exact I|now apply IH].
     - inversion placed as [|? ? ? ? ? ? earlier head]; subst.
       constructor; [|exact (IH earlier)].

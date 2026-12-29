@@ -96,6 +96,49 @@ Proof.
   now rewrite subst_pull_part, pull_substitution in instance.
 Qed.
 
+Local Lemma pull_second_projection_and_cell_template Σ :
+  let P := pull_sg (var 4) (var 3) (var 2) (var 1) (var 0) in
+  let W := gen P 0 in let e := gen P 1 in let x := gen P 2 in
+  derivable Σ (j_tm pull_parameters x (maps [W] (var 3))) /\
+  derivable Σ (j_tm pull_parameters (gen P 3)
+    (eqm W (var 2) (thenm W (var 4) (var 2) e (var 1)) (thenm W (var 3) (var 2) x (var 0)))).
+Proof.
+  cbn zeta. change Σ with ([] ++ Σ). split; apply derivable_registry_extension;
+    apply (run_sound [] 30 [] _ empty_context); vm_compute; reflexivity.
+Qed.
+
+Theorem pull_second_projection_and_cell_typed Σ Γ E S X p q :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ E star) ->
+  derivable Σ (j_tm Γ S star) ->
+  derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (maps [E] X)) ->
+  derivable Σ (j_tm Γ q (maps [S] X)) ->
+  let P := pull_sg E S X p q in let W := gen P 0 in let e := gen P 1 in let x := gen P 2 in
+  derivable Σ (j_tm Γ x (maps [W] S)) /\
+  derivable Σ (j_tm Γ (gen P 3) (eqm W X (thenm W E X e p) (thenm W S X x q))).
+Proof.
+  intros registry E_typed S_typed X_typed p_typed q_typed P W e x.
+  pose proof (pull_parameters_typed _ _ _ _ _ _ _ E_typed S_typed X_typed p_typed q_typed) as args.
+  destruct (pull_second_projection_and_cell_template Σ) as [projection cell_typed].
+  pose proof (substitute_complete_term Σ registry _ _ _ _ _ args projection) as projection_instance.
+  pose proof (substitute_complete_term Σ registry _ _ _ _ _ args cell_typed) as cell_instance.
+  set (P0 := pull_sg (var 4) (var 3) (var 2) (var 1) (var 0)) in *.
+  change (derivable Σ (j_tm Γ (sub (at_ [q; p; X; S; E]) (gen P0 2))
+    (maps [sub (at_ [q; p; X; S; E]) (gen P0 0)] S))) in projection_instance.
+  unfold eqm in cell_instance. rewrite ConeSubstitution.subst_eqT in cell_instance.
+  repeat rewrite subst_thenm in cell_instance.
+  change (derivable Σ (j_tm Γ (sub (at_ [q; p; X; S; E]) (gen P0 3))
+    (eqm (sub (at_ [q; p; X; S; E]) (gen P0 0)) X
+      (thenm (sub (at_ [q; p; X; S; E]) (gen P0 0)) E X (sub (at_ [q; p; X; S; E]) (gen P0 1)) p)
+      (thenm (sub (at_ [q; p; X; S; E]) (gen P0 0)) S X (sub (at_ [q; p; X; S; E]) (gen P0 2)) q))))
+    in cell_instance.
+  unfold P0 in projection_instance, cell_instance.
+  repeat rewrite subst_pull_part in projection_instance.
+  repeat rewrite subst_pull_part in cell_instance.
+  exact (conj projection_instance cell_instance).
+Qed.
+
 Local Definition lift_parameters : list ty :=
   [eqT (maps [var 2] (var 5))
      (thenm (var 2) (var 7) (var 5) (var 1) (var 4))
@@ -155,17 +198,48 @@ Proof.
   now rewrite subst_into_pull, pull_substitution in instance.
 Qed.
 
-(* Only the first projection comparison is checked at the template. Its
-   three objects and all cone data are variables. *)
-Local Lemma pull_first_beta_template Σ :
+(* Each projection comparison is checked with variable objects and cone data. *)
+Local Lemma pull_projection_beta_template Σ (first : bool) :
   let E := var 8 in let S := var 7 in let X := var 6 in let p := var 5 in let q := var 4 in
   let W := var 3 in let e := var 2 in let x := var 1 in let i := var 0 in
   let P := pull_sg E S X p q in
-  derivable Σ (j_tm lift_parameters (cone_beta P [i; x; e; W] 1)
-    (eqm W E (thenm W (gen P 0) E (into_pull E S X p q W e x i) (gen P 1)) e)).
+  let j := if first then 1 else 2 in let Y := if first then E else S in
+  derivable Σ (j_tm lift_parameters (cone_beta P [i; x; e; W] j)
+    (eqm W Y (thenm W (gen P 0) Y (into_pull E S X p q W e x i) (gen P j)) (if first then e else x))).
 Proof.
-  cbn zeta. change Σ with ([] ++ Σ). apply derivable_registry_extension.
-  apply (run_sound [] 55 [] _ empty_context). vm_compute. reflexivity.
+  destruct first; cbn zeta; change Σ with ([] ++ Σ); apply derivable_registry_extension;
+    apply (run_sound [] 55 [] _ empty_context); vm_compute; reflexivity.
+Qed.
+
+Theorem pull_projection_beta_typed Σ Γ E S X p q W e x i (first : bool) :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ E star) ->
+  derivable Σ (j_tm Γ S star) ->
+  derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (maps [E] X)) ->
+  derivable Σ (j_tm Γ q (maps [S] X)) ->
+  derivable Σ (j_tm Γ W star) ->
+  derivable Σ (j_tm Γ e (maps [W] E)) ->
+  derivable Σ (j_tm Γ x (maps [W] S)) ->
+  derivable Σ (j_tm Γ i (eqT (maps [W] X) (thenm W E X e p) (thenm W S X x q))) ->
+  let P := pull_sg E S X p q in
+  let j := if first then 1 else 2 in let Y := if first then E else S in
+  derivable Σ (j_tm Γ (cone_beta P [i; x; e; W] j)
+    (eqm W Y (thenm W (gen P 0) Y (into_pull E S X p q W e x i) (gen P j)) (if first then e else x))).
+Proof.
+  intros registry E_typed S_typed X_typed p_typed q_typed W_typed e_typed x_typed i_typed P.
+  pose proof (pull_lift_arguments Σ Γ E S X p q W e x i
+    E_typed S_typed X_typed p_typed q_typed W_typed e_typed x_typed i_typed) as args.
+  destruct first;
+    [pose proof (substitute_complete_term Σ registry _ _ _ _ _ args
+       (pull_projection_beta_template Σ true)) as instance|
+     pose proof (substitute_complete_term Σ registry _ _ _ _ _ args
+       (pull_projection_beta_template Σ false)) as instance].
+  all: cbv zeta iota in instance.
+  all: rewrite pull_cone_beta_substitution in instance by (split; repeat constructor).
+  all: unfold eqm, mapT in instance; rewrite ConeSubstitution.subst_eqT in instance.
+  all: rewrite subst_thenm, !subst_pull_part, subst_into_pull in instance.
+  all: exact instance.
 Qed.
 
 Theorem pull_first_beta_typed Σ Γ E S X p q W e x i :
@@ -182,19 +256,7 @@ Theorem pull_first_beta_typed Σ Γ E S X p q W e x i :
   let P := pull_sg E S X p q in
   derivable Σ (j_tm Γ (cone_beta P [i; x; e; W] 1)
     (eqm W E (thenm W (gen P 0) E (into_pull E S X p q W e x i) (gen P 1)) e)).
-Proof.
-  intros registry E_typed S_typed X_typed p_typed q_typed W_typed e_typed x_typed i_typed P.
-  pose proof (pull_lift_arguments Σ Γ E S X p q W e x i
-    E_typed S_typed X_typed p_typed q_typed W_typed e_typed x_typed i_typed) as args.
-  pose proof (substitute_complete_term Σ registry _ _ _ _ _ args
-    (pull_first_beta_template Σ)) as instance.
-  cbv zeta in instance.
-  rewrite pull_cone_beta_substitution in instance by (split; repeat constructor).
-  unfold eqm, mapT in instance.
-  rewrite ConeSubstitution.subst_eqT in instance.
-  rewrite subst_thenm, !subst_pull_part, subst_into_pull in instance.
-  exact instance.
-Qed.
+Proof. intros. now apply (pull_projection_beta_typed Σ Γ E S X p q W e x i true). Qed.
 
 Lemma diagonal_substitution f G Y g :
   sub f (diagonal G Y g) = diagonal (sub f G) (sub f Y) (sub f g).

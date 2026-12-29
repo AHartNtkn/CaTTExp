@@ -1103,10 +1103,16 @@ impl Checker {
                                         let mut sg2 = vec![w]; sg2.extend_from_slice(c2);
                                         let (k1e, e1e, bfs1e, _) = lp.ends[1].clone();
                                         if std::env::var("KOT_KA2").is_ok() {
-                                            match self.abc_kalpha(b, &sg2, g, k1e, &e1e, &bfs1e, bnt, k1, pp, qq, hp, lc, kcr, cym, cxm, knid2, kmx, lkx) { Ok(_) => eprintln!("OTK: Kα′ with R_n;KNB ok"), Err(e) => eprintln!("OTK: Kα′ with R_n;KNB failed: {}", e.chars().take(600).collect::<String>()) }
+                                            { let (_, _, b2r_) = self.eq_ends(bs2)?; let (b2l2_, _) = self.etr_parts(b2r_)?; let rn_ = self.rt_mvk_parts(b2l2_)?.1; let (_, _, xm_) = self.eq_ends(rn_)?;
+                                              if std::env::var("KAX_RN").is_ok() { self.slots.insert("KAX_RN", rn_); }
+                                              if std::env::var("KAX_X").is_ok() { self.slots.insert("KAX_X", xm_); }
+                                              if std::env::var("KAX_KNB").is_ok() { self.slots.insert("KAX_KNB", knb); }
+                                              if std::env::var("KAX_IKA").is_ok() { let ika_ = self.etr_parts(knid)?.0; self.slots.insert("KAX_IKA", ika_); } }
+                                            match self.abc_kalpha(b, &sg2, g, k1e, &e1e, &bfs1e, bnt, k1, pp, qq, hp, lc, kcr, cym, cxm, knid2, kmx, lkx) { Ok(_) => eprintln!("OTK: Kα′ with R_n;KNB ok"), Err(e) => eprintln!("OTK: Kα′ with R_n;KNB failed: {}", e.chars().take(3000).collect::<String>()) }
                                             let ikn_knb = knid;
                                             match self.abc_kalpha(b, &sg2, g, k1e, &e1e, &bfs1e, bnt, k1, pp, qq, hp, lc, kcr, cym, cxm, ikn_knb, kmx, lkx) { Ok(_) => eprintln!("OTK: Kα′ with IKA;KNB ok"), Err(e) => eprintln!("OTK: Kα′ with IKA;KNB failed: {}", e.chars().take(600).collect::<String>()) }
                                         }
+                                        for k in ["KAX_RN", "KAX_X", "KAX_KNB", "KAX_IKA"] { self.slots.remove(k); }
                                         let ka = self.abc_kalpha(b, &sg2, g, k1e, &e1e, &bfs1e, bnt, k1, pp, qq, hp, lc, kcr, cym, cxm, kfp, kmx, lkx).map_err(|e| format!("[Kα′] {}", e.chars().take(1500).collect::<String>()))?;
                                         eprintln!("OTK: Kα′ ok");
                                         self.slots.insert("OTKAL", ka);
@@ -9327,6 +9333,11 @@ impl Checker {
             ("!BBH".into(), bbhk), ("!RTK".into(), rtk),
             ("!BBL".into(), bblk), ("!SYL".into(), syl), ("!RTSL".into(), rtsl), ("!LKF3".into(), lkf3),
         ]);
+        for k in ["KAX_RN", "KAX_X", "KAX_KNB", "KAX_IKA"] { if let Some(t) = self.slots.get(k).copied() { atoms.push((format!("!{}", k), t)); } }
+        if std::env::var("KAX_W").is_ok() && self.slots.contains_key("KAX_RN") {
+            let f = |n: &str| atoms.iter().find(|x| x.0 == n).map(|x| x.1);
+            if let (Some(m), Some(ff)) = (f("mx"), f("F")) { let w = self.whisk_r(m, ff)?; atoms.push(("!WMF".into(), w)); }
+        }
         let atr: Vec<(&str, TmId)> = atoms.iter().map(|(n, t)| (n.as_str(), *t)).collect();
         self.rt_gen(xca, ralpha, &atr).map_err(|x| format!("[Kα GEN] {}", x))
     }

@@ -11,7 +11,7 @@ Definition original_endpoint_closure D : Prop :=
   dependency_closed (original_dependencies D) (endpoint_support D B l) /\
   dependency_closed (original_dependencies D) (endpoint_support D B r).
 
-Local Definition image_names n (f : nat -> tm) names := flat_map (fun i => tm_names n (f i)) names.
+Definition image_names n (f : nat -> tm) names := flat_map (fun i => tm_names n (f i)) names.
 
 Local Lemma image_names_incl n f X Y :
   List.incl X Y -> List.incl (image_names n f X) (image_names n f Y).
@@ -20,7 +20,7 @@ Proof.
   apply in_flat_map. exists i. now split; [apply included|].
 Qed.
 
-Local Lemma support_after_substitution D B u f :
+Lemma support_after_substitution D B u f :
   scoped_ty (length D) B ->
   scoped_tm (length D) u ->
   forall x,
@@ -34,6 +34,25 @@ Proof.
   - right. exact (names_after_term_substitution _ _ _ _ term _ used).
   - left. exact (type_substitution_uses_image_names _ _ _ _ _ used).
   - right. exact (term_substitution_uses_image_names _ _ _ _ _ used).
+Qed.
+
+Lemma contraction_endpoint_image_support D st A t i :
+  scoped_ctx 0 D ->
+  scoped_ty (length D) A ->
+  scoped_tm (length D) t ->
+  dependency_closed (original_dependencies D) (endpoint_support D A t) ->
+  In i (endpoint_support D A t) ->
+  List.incl (endpoint_support D (now D st i) (kappa st i))
+    (endpoint_support D (sub_ty (kappa st) A) (sub (kappa st) t)).
+Proof.
+  intros ctx base term closed used x occurs.
+  apply (Logic.proj2 (support_after_substitution D A t _ base term x)).
+  apply in_app_or in occurs as [in_type|in_image].
+  - unfold now in in_type.
+    apply (names_after_type_substitution (length D)) in in_type; [|now apply tyat_scoped].
+    apply in_flat_map in in_type as (dep & depends & image).
+    apply in_flat_map. exists dep. split; [exact (closed i used dep depends)|exact image].
+  - apply in_flat_map. now exists i.
 Qed.
 
 Local Lemma image_names_compose n f g W :
@@ -74,7 +93,7 @@ Proof.
   apply endpoint_variable_name. apply bounds, in_seq in in_W. lia.
 Qed.
 
-Local Lemma support_within_context D B t :
+Lemma support_within_context D B t :
   List.incl (endpoint_support D B t) (seq 0 (length D)).
 Proof.
   intros i used. unfold endpoint_support in used.
@@ -109,7 +128,7 @@ Proof.
     exact ltac:(pose proof (original _ _ _ _ _ source); tauto).
 Qed.
 
-Local Lemma replacement_fixes_surviving_name c y g B u x :
+Lemma replacement_fixes_surviving_name c y g B u x :
   x <> c -> x <> y -> contraction_update c y g B u x = var x.
 Proof.
   intros not_cell not_endpoint. unfold contraction_update.
@@ -117,7 +136,7 @@ Proof.
     (Logic.proj2 (Nat.eqb_neq x y) not_endpoint).
 Qed.
 
-Local Lemma surviving_support_image D st c y g B u W :
+Lemma surviving_support_image D st c y g B u W :
   let f := contraction_update c y g B u in
   dependency_closed (current_dependencies D st) W ->
   now D st y = B ->
@@ -200,13 +219,14 @@ Proof.
   - exact (Logic.proj1 (image_names_compose _ (kappa st) _ W images_scoped x) used).
 Qed.
 
-Theorem ranked_closure_from_original_endpoints Σ D :
+Local Lemma contraction_image_closure Σ D finish :
   definitions_ok Σ ->
   derivable Σ (j_ctx D) ->
   original_endpoint_closure D ->
-  ranked_endpoint_closure D.
+  steps D (State var (seq 0 (length D))) finish ->
+  image_closure D finish.
 Proof.
-  intros registry typed original.
+  intros registry typed original path.
   pose proof (checked_context_scope Σ registry D typed) as ctx.
   assert (image_closures : forall first last, steps D first last ->
     steps D (State var (seq 0 (length D))) first ->
@@ -231,10 +251,38 @@ Proof.
       destruct (ranked_endpoint_removal Σ D st c y g B l r u rank typed ctx prefix states
         y_here declaration ends absent deps_rank closed) as (y_type & uses_y & no_y & no_c).
       exact (image_closure_step D st c y g B u ctx states images closed y_type uses_y no_y no_c). }
-  intros st c y g B l r u rank path states deps_rank c_here y_here declaration ends absent.
-  eapply transported_selected_endpoint; try eassumption.
   eapply image_closures; [exact path|apply steps_none|exact (fun _ within => within)| |apply image_closure_initial].
   exists (fun x => length D - x). apply dependency_base_rank.
+Qed.
+
+Lemma contraction_endpoint_support_closed Σ D st A t :
+  definitions_ok Σ ->
+  derivable Σ (j_ctx D) ->
+  original_endpoint_closure D ->
+  steps D (State var (seq 0 (length D))) st ->
+  scoped_ty (length D) A ->
+  scoped_tm (length D) t ->
+  dependency_closed (original_dependencies D) (endpoint_support D A t) ->
+  dependency_closed (current_dependencies D st)
+    (endpoint_support D (sub_ty (kappa st) A) (sub (kappa st) t)).
+Proof.
+  intros checked typed original path base term closed x used d depends.
+  apply (Logic.proj2 (support_after_substitution D A t _ base term d)).
+  eapply (contraction_image_closure Σ D st checked typed original path);
+    [apply support_within_context|exact closed| |exact depends].
+  now apply (Logic.proj1 (support_after_substitution D A t _ base term x)).
+Qed.
+
+Theorem ranked_closure_from_original_endpoints Σ D :
+  definitions_ok Σ ->
+  derivable Σ (j_ctx D) ->
+  original_endpoint_closure D ->
+  ranked_endpoint_closure D.
+Proof.
+  intros checked typed original st c y g B l r u rank path states deps_rank c_here y_here declaration ends absent.
+  eapply transported_selected_endpoint; try eassumption.
+  - exact (checked_context_scope Σ checked D typed).
+  - exact (contraction_image_closure Σ D st checked typed original path).
 Qed.
 
 Corollary well_formed_contractions_agree_from_original_endpoints Σ D s t :

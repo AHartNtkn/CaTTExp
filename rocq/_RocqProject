@@ -30,7 +30,9 @@ Checker/CellSearch.v
 Checker/Decide.v
 Checker/Check.v
 # Start the longest dependency chains first in parallel builds.
-Facts/ContractionCompactTyping.v
+Facts/SignatureSourceSubstitution.v
+Facts/ContractionTypedSupport.v
+Facts/ContractionEndpointTyping.v
 Facts/CompleteSubstitution.v
 
 Facts/NaturalityPremises.v
@@ -134,7 +136,6 @@ Facts/ContractionComparison.v
 Facts/ContractionNameSupport.v
 Facts/ContractionRank.v
 Facts/ContractionEndpointClosure.v
-Facts/ContractionTypedSupport.v
 Facts/ContractionSupportInduction.v
 Facts/ContractionLocalRowSupport.v
 Facts/ContractionTelescopeSupport.v
@@ -197,7 +198,6 @@ Facts/LiftAtomSubstitution.v
 Facts/LiftComponentSubstitution.v
 Facts/LiftSignatureSubstitution.v
 Facts/LiftRenaming.v
-Facts/SignatureSourceSubstitution.v
 Facts/TypedSignaturePremises.v
 Facts/MorphismContextSubstitution.v
 Facts/SignatureContractionSubstitution.v
@@ -206,6 +206,12 @@ Facts/RenamingSound.v
 Facts/SubstitutionInduction.v
 Facts/SubstitutionInductionRows.v
 Facts/SubstitutionContractions.v
+Facts/SupportedSubstitution.v
+Facts/SupportedSubstitutionRows.v
+Facts/SupportedSubstitutionSignature.v
+Facts/SupportedContractionSubstitution.v
+Facts/SupportedFlatArguments.v
+Facts/SupportedSignatureContractions.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
 Facts/PastingDeclarationScope.v
@@ -217,6 +223,8 @@ Facts/ContractionCompactContext.v
 Facts/ContractionPastingOrder.v
 Facts/PastingRenaming.v
 Facts/ContractionPastingReindex.v
+Facts/ContractionCompactTyping.v
+Facts/ContractionImageTyping.v
 Facts/TreeChecks.v
 Facts/KernelPieces.v
 Facts/PieceGapLabels.v

@@ -46,7 +46,8 @@ Proof.
   destruct later as [|e later]; try discriminate.
   destruct e; try discriminate.
   - destruct later as [|e later]; try discriminate.
-    destruct e, at_e; try discriminate.
+    destruct e; try discriminate.
+    destruct at_e; try discriminate.
     intros found. inversion found; subst.
     do 3 eexists. split; [reflexivity|unfold vs; now rewrite length_map, length_seq].
   - destruct at_e; try discriminate.
@@ -165,11 +166,21 @@ Local Lemma entry_scope_suffix n es tail :
   scoped_bindings (total entry_size) scoped_entry n tail.
 Proof. induction es; [trivial|intros [_ scope]; now apply IHes]. Qed.
 
+Local Lemma entry_scope_skip n k es :
+  scoped_bindings (total entry_size) scoped_entry n es ->
+  scoped_bindings (total entry_size) scoped_entry n (skipn k es).
+Proof.
+  intros scope. apply (entry_scope_suffix n (firstn k es)).
+  now rewrite firstn_skipn.
+Qed.
+
 Local Lemma core_parameter_scope n Z : scoped_tm n (core Z) -> scoped_tm n Z.
 Proof.
-  intros [_ [_ [_ [_ [projection _]]]]].
-  change (scoped_ty (1+n) (maps [var 0] (wk 1 Z))) in projection.
-  exact (Logic.proj1 (wk_tm_scope_iff Z n 1) (Logic.proj2 projection)).
+  intros scope.
+  change (scoped_bindings (total entry_size) scoped_entry n (entries (core_sg Z))) in scope.
+  pose proof (entry_scope_skip n 4 _ scope) as suffix.
+  change (scoped_ty (1+n) (maps [var 0] (wk 1 Z)) /\ True /\ True) in suffix.
+  exact (Logic.proj1 (wk_tm_scope_iff Z n 1) (Logic.proj2 (Logic.proj1 suffix))).
 Qed.
 
 Local Lemma structure_parameter_scope n Z P :

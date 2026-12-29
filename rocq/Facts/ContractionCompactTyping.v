@@ -123,7 +123,7 @@ Proof.
         exact (Logic.proj1 (Forall_forall _ _) labels _ child _ label).
 Qed.
 
-Local Lemma compact_variable_typable Σ D st names x :
+Lemma compact_variable_typable Σ D st names x :
   scoped_ctx 0 D -> scoped_state D st ->
   NoDup names -> compact_dependency_order (current_dependencies D st) names ->
   derivable Σ (j_ctx (compact_context D st names)) ->

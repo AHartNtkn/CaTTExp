@@ -104,14 +104,43 @@ Proof.
   intros checked Γ d m es. exact (placed_signature_names_closed Σ Γ d m es checked).
 Qed.
 
+Theorem formed_derivation_support Σ J :
+  definitions_ok Σ -> derivable Σ J -> derivation_support J.
+Proof.
+  intros checked typed.
+  exact (typed_derivation_support_from_other_rows Σ checked
+    (other_rows_from_signature_display Σ checked (checked_signature_display_support_from_typing Σ checked))
+    J typed).
+Qed.
+
+Lemma formed_original_endpoint_closure Σ D :
+  definitions_ok Σ -> derivable Σ (j_ctx D) -> original_endpoint_closure D.
+Proof.
+  intros checked formed. apply (original_endpoints_closed_from_typed_support Σ D checked formed).
+  intros Γ B u _ typed. exact (formed_derivation_support Σ (j_tm Γ u B) checked typed).
+Qed.
+
 Theorem formed_contraction_endpoint_closure Σ D :
   definitions_ok Σ -> derivable Σ (j_ctx D) -> ranked_endpoint_closure D.
 Proof.
   intros checked formed.
   apply (ranked_closure_from_original_endpoints Σ D checked formed).
-  exact (typed_original_endpoint_closure_from_other_rows Σ D checked
-    (other_rows_from_signature_display Σ checked (checked_signature_display_support_from_typing Σ checked))
-    formed).
+  exact (formed_original_endpoint_closure Σ D checked formed).
+Qed.
+
+Corollary formed_contraction_image_support_closed Σ D st i :
+  definitions_ok Σ ->
+  derivable Σ (j_ctx D) ->
+  steps D (State var (seq 0 (length D))) st ->
+  i < length D ->
+  dependency_closed (current_dependencies D st) (endpoint_support D (now D st i) (kappa st i)).
+Proof.
+  intros checked formed path bound.
+  apply (contraction_endpoint_support_closed Σ D st (tyat D i) (var i) checked formed
+    (formed_original_endpoint_closure Σ D checked formed) path).
+  - exact (tyat_scoped D i (checked_context_scope Σ checked D formed)).
+  - exact bound.
+  - apply typed_variable_support. exact (formed_derivation_support Σ (j_ctx D) checked formed).
 Qed.
 
 Theorem well_formed_contractions_agree Σ D s t :

@@ -73,7 +73,7 @@ Proof.
   apply in_map. exact (closed _ in_W _ in_type).
 Qed.
 
-Local Lemma endpoint_support_weakening D k B u x :
+Lemma endpoint_support_weakening D k B u x :
   let tail := skipn k D in
   k <= length D ->
   scoped_ty (length tail) B ->

@@ -46,7 +46,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. Formation of the result type and typing of displayed parts remain open. |
 | 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
 | 6 | Open · `Facts/InverseFormation.v` · `inverse_rule_formation` proves the (eqv) case. `inverse_comparison_formation_iff` reduces (eqv°) to typing the associated arrow. |
-| 7 | Open · `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs follow the current kernel relation. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. The [S152 correction](#theorem-7-and-the-domain-of-contraction) requires a well-formed source context throughout Theorem 7. The equality-free case is proved. `Facts/ContractionTypedAgreement.v` proves agreement of the surviving names, their types and κ on the original domain. `Facts/ContractionGlobularOrder.v` proves agreement of the declaration orders for unary planar trees. `Facts/ContractionCompactTyping.v` proves target formation and typing for variable images. Typing the nonvariable images of κ remains open. |
+| 7 | Open · `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs follow the current kernel relation. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. The [S152 correction](#theorem-7-and-the-domain-of-contraction) requires a well-formed source context throughout Theorem 7. The equality-free case is proved. `Facts/ContractionTypedAgreement.v` proves agreement of the surviving names, their types and κ on the original domain. `Facts/ContractionGlobularOrder.v` proves agreement of the declaration orders for unary planar trees. `Facts/ContractionCompactTyping.v` proves target formation and typing for variable images. The substitution is typed when all original equalities compare object variables. General typing remains conditional on [two transport properties](#theorem-7-and-the-domain-of-contraction). |
 | 8 | Open · freeness |
 | 9 | Open · term values |
 | 10 | Open · named cases and refusals |
@@ -157,6 +157,19 @@ These theorems concern the Rocq functions and current kernel relations. They do 
 
 `Facts/ContractionReflexivity.v` · `refl_at_typed` proves that if `cell Eq g B u v` is a type in Γ, then `refl_at g B u` has type `cell Eq g B u u` in Γ. Applying this to a contraction step still requires typing the endpoint in the context that remains after the step.
 
+`Facts/ContractionImageTyping.v` · `declaration_endpoint_action` concerns an equality in a particular source context D. It asks that either endpoint, substituted along images typed on the names in that endpoint and its type, form a valid equality with itself. Under this hypothesis the proof types each image of κ by induction on the steps. The assignment at each step need only type the names used by the image and its current type. `Facts/ContractionTypedAgreement.v` · `formed_contraction_image_support_closed` proves that this set contains the dependencies of its members. The induction uses `refl_at_typed` for the removed equality and the endpoint action for the removed variable. `contraction_pasting_substitution_from_endpoint_action` gives the substitution judgment in reverse declaration order for every planar witness.
+
+`Facts/ContractionEndpointTyping.v` · `contraction_pasting_substitution_for_object_variables` proves the substitution judgment without a transport hypothesis when every original equality compares variables of type ⋆. For the general case, `declaration_endpoint_action_from_supported_substitution` works in the suffix where the equality was declared. It reduces the endpoint action to transport of types and terms under substitution on a dependency-closed set of names.
+
+`Facts/SupportedSubstitution.v` records the two formed contexts, the set of source names and the typing of their images. `Facts/SupportedSubstitutionRows.v` handles structural and local rules. Its induction does not assert transport of a standalone naturality judgment. `Facts/SupportedContractionSubstitution.v` handles the motive, point and local contraction rules. `Facts/SupportedSubstitutionSignature.v` transports the displayed signature premises with their bound entries protected. `Facts/SupportedFlatArguments.v` and `Facts/SupportedSignatureContractions.v` treat the arguments and signature premises of (lift) and (mor).
+
+`Facts/ContractionEndpointTyping.v` · `contraction_pasting_substitution_from_ambient_transport` proves typing of κ for the target of any planar witness under two open hypotheses.
+
+- `aligned_slice_ambient_transport` is the same condition used for weakening and substitution.
+- `Facts/SupportedSignatureContractions.v` · `supported_naturality_with_missing_names` asks for a typed naturality witness in the substituted (mor) context when a typing premise for the original witness uses a name outside the support extended by the telescope. The motive and its image are both typed. The motive may record only the total object of a family and omit some fibration data. In that case the condition permits a different witness in the target.
+
+When all names used by the family premises are available, the proof transports the original witness by substitution. This includes the empty list of witnesses.
+
 Both `step_at` and `try_step` use `contraction_dimension` to select an equality of highest ambient dimension. Objects have dimension zero and multimaps have dimension one. The hom degree `levels` still counts multimaps in degree zero. In `Tests/ContractionDomain.v`, an equality between maps must be removed before an equality between objects, even when the latter occurs first in the search order.
 
 The following example shows why choice independence needs the hypothesis.
@@ -176,7 +189,7 @@ The checker uses indices 4, 3, 2, 1, 0 for these declarations, respectively. Bot
 
 In the first run c is the later of the two variables compared by d. In the second run the first step replaces c by a reflexivity term at u. The comparison in d then allows the removal of X. Even the numbers of surviving entries differ, so reordering cannot reconcile the results.
 
-In `Tests/ContractionChoices.v`, `scoped_raw_contraction_choices` verifies both runs and `raw_contraction_context_ill_typed` proves that the scoped list is ill typed under every opaque registry. In particular f is a map, and the declaration of c uses it as an object. The [paper proof audit](../notes/reviews/contraction-without-display-check-2026-12-23.md) starts from a well-formed context. The example leaves choice independence on that domain open.
+In `Tests/ContractionChoices.v`, `scoped_raw_contraction_choices` verifies both runs and `raw_contraction_context_ill_typed` proves that the scoped list is ill typed under every opaque registry. In particular f is a map, and the declaration of c uses it as an object. The [paper proof audit](../notes/reviews/contraction-without-display-check-2026-12-23.md) starts from a well-formed context. The example shows why Theorem 7 requires a formed source context.
 
 ## Orders and atoms of the free structure
 

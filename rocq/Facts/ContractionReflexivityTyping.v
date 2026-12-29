@@ -111,7 +111,7 @@ Proof.
   eapply derive; [now apply r_side|constructor].
 Qed.
 
-Local Lemma reflexivity_cell_premises Σ Γ k g B u v :
+Lemma reflexivity_cell_premises Σ Γ k g B u v :
   derivable Σ (j_ty Γ (cell k g B u v)) ->
   derivable Σ (j_ty Γ B) /\ derivable Σ (j_tm Γ u B) /\
   derivable Σ (j_tm Γ v B) /\ side_holds (s_gap k g B).

@@ -1,7 +1,6 @@
 (* The projection of a carrier in a slice is its own companion field. *)
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import PlacesAmbientCarrierProjection PlacesAmbientFamilies PlacesAmbientFrame
-  PlacesAmbientSlice PlacesAmbientSyntax ProjectionSubstitution.
+From CaTTExp.Facts Require Import PlacesAmbientFamilies PlacesAmbientSyntax ProjectionSubstitution.
 
 Local Lemma el_total_is_not_carrier es i F j :
   el_of es i = Some F -> fam_total F = var j -> is_carrier es j = false.
@@ -48,7 +47,7 @@ Proof.
     |hid Z vis j F q family nested
     |hid Z vis w term base
     |hid Z vis flip S k q nested
-    |hid Z vis P over slice
+    |hid Z vis P _ _ _
     |hid Z vis flip g N X P n x q nested side
     |hid Z vis flip N X F x M G r q nested fixed].
   - discriminate source.
@@ -64,27 +63,4 @@ Proof.
   - discriminate source.
   - discriminate source.
   - discriminate source.
-Qed.
-
-Theorem aligned_field_local_carrier_projection f hid Z vis es i q :
-  PlacesAmbientSlice.slice_prefix_after f hid Z vis es ->
-  is_carrier es i = true ->
-  lies_over hid Z (es ++ vis) (var i) q ->
-  lies_over (place_hidden f hid) (PlacesAmbientSlice.slice_base f hid Z)
-    (place_entries f vis hid es ++ place_visible f vis hid)
-    (sub (place_entry_sub f vis hid es) (var i)) (sub (place_entry_sub f vis hid es) q).
-Proof.
-  intros prefix carrier old_projection.
-  pose proof (is_carrier_inside _ _ carrier) as inside.
-  assert (all_carrier : is_carrier (es ++ vis) i = true).
-  { rewrite PlacesAmbientCarrierProjection.is_carrier_app_inside by exact inside. exact carrier. }
-  destruct (carrier_projection_is_companion _ _ _ _ _ all_carrier old_projection) as (j & -> & ->).
-  rewrite !place_entry_sub_var by lia.
-  assert (new_carrier : is_carrier (place_entries f vis hid es) (S j) = true).
-  { unfold place_entries. now rewrite is_carrier_substituted_entries. }
-  destruct (sliced_carrier_declaration _ _ _ _ prefix _ new_carrier) as (p & A & same & lookup & declaration).
-  injection same as index. subst p.
-  apply lies_carrier with (A := A); [|exact lookup|exact declaration].
-  rewrite PlacesAmbientCarrierProjection.is_carrier_app_inside; [exact new_carrier|].
-  now apply is_carrier_inside.
 Qed.

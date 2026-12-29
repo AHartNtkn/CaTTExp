@@ -2,9 +2,8 @@
    slice, before and after an ambient substitution. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import PlacesAmbientConeProjection
-  PlacesAmbientFrame PlacesAmbientProjectionLeaves PlacesAmbientSlice PlacesAmbientSourceAlignment
-  PlacesAmbientSyntax SignatureProjectionTyping SliceProjectionSteps SourceSubstitution.
+From CaTTExp.Facts Require Import PlacesAmbientFrame PlacesAmbientProjectionLeaves PlacesAmbientSyntax
+  SignatureProjectionTyping SliceProjectionSteps SourceSubstitution.
 Import ListNotations.
 
 Lemma displayed_generator_images Σ Γ Δ f hid vis es A r P i :
@@ -68,55 +67,7 @@ Proof.
     (structure Y' Q') (sub_value action G) r _ i B image) as [new_value _].
   destruct (structure_value_slice _ _ _ new_value) as (new_placed & _ & new_slice).
   assert (direction : dir_of Q' = dir_of Q) by (unfold Q'; now destruct Q).
-  rewrite direction in new_placed.
   split; [exact old_placed|]. split; [exact old_slice|].
-  split; [exact new_placed|]. split; [exact new_slice|].
-  apply lies_structure_substitution_step; [now rewrite wk_zero|exact new_slice].
-Qed.
-
-(* The comma's typing supplies the original opposite map to the recursive
-   transport proof. *)
-Theorem aligned_last_field_sources_from_typed_core_side Σ Γ f hid Z vis es A r Xs T q :
-  slice_prefix_after f hid Z vis es ->
-  entry_ok LastOnly vis hid (Some Z) es (field A r) -> base_type A = (Xs, T) ->
-  list_over hid Z (es ++ vis) Xs q ->
-  derivable Σ (j_ctx (sg_ctx (field A r :: es) ++ Γ)) ->
-  (forall N n,
-    (exists D, length D = 3 /\
-      derivable Σ (j_tm (D ++ sg_ctx es ++ Γ) (wk 3 n)
-        (maps [wk 3 N] (wk 3 (core_at (es ++ vis) Z))))) ->
-    lies_over hid Z (es ++ vis) N n ->
-    substituted_lies_over f hid Z (es ++ vis) N n) ->
-  substituted_list_over f hid Z (es ++ vis) Xs q.
-Proof.
-  intros prefix field base sources formed transport.
-  assert (maps : of_maps A) by now inversion field.
-  pose proof (displayed_field_objects_typed _ _ _ _ _ maps formed) as objects.
-  rewrite base in objects. cbn [fst snd] in objects.
-  apply (list_over_substitution_from_source f hid Z (es ++ vis) Xs q sources).
-  intros S p projected shape.
-  assert (input_shape : Xs = [S] \/ exists flip k, Xs = on_disk flip S k).
-  { destruct shape as [(same & _)|(flip & k & same & _)].
-    - now left.
-    - right. now exists flip, k. }
-  pose proof (last_field_carrier_input _ _ _ _ _ _ _ _ _ field base input_shape) as carrier.
-  assert (typed : derivable Σ (j_tm (sg_ctx es ++ Γ) S star)).
-  { rewrite Forall_forall in objects. apply objects. right.
-    destruct input_shape as [->|(flip & k & ->)]; [now left|].
-    unfold on_disk. now destruct flip; simpl; auto. }
-  remember (Some Z) as bz eqn:has_base in carrier.
-  destruct carrier as
-    [vis hid bz es i found
-    |vis hid bz es i N C n x flip g found gap fixed_N fixed_C fixed_n
-    |vis hid bz es i N F x M G flip record found same fixed_N family_N family_M];
-    subst bz.
-  - exact (substituted_local_carrier_projection f hid Z vis es i p prefix found projected).
-  - apply (aligned_ordinary_carrier_comma_projection f hid Z vis es flip g i N C n x p
-      prefix found projected).
-    intros -> opposite.
-    apply transport; [|exact opposite].
-    destruct (typed_comma_maps _ _ _ _ _ _ _ _ _ _ _ typed) as (D & width & map_n & _).
-    exists D. exact (conj width map_n).
-  - exact (aligned_star_carrier_comma_projection f hid Z vis es flip i N F x M G record p
-      prefix found projected).
+  split; [unfold m; now rewrite <- direction|]. split; [exact new_slice|].
+  apply lies_structure_substitution_step; [now rewrite wk_zero|exact new_placed|exact new_slice].
 Qed.

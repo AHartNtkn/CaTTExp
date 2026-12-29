@@ -223,7 +223,8 @@ Definition lies_step (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : 
             match try false a b with Some q => Some q | None => try true b a end
         | _ => None end in
       match (match (match comma false with Some q => Some q | None => comma true end) with Some q => Some q | None => match star with Some q => Some q | None => disk_ end end) with Some q => Some q | None =>
-        if over_core_b (wk k Z) (entries P) && check_sliced previous hid Z vis (entries P) then Some (gen P 1) else None end
+        if over_core_b (wk k Z) (entries P) && check_placed previous (mode_of P) vis hid (Some Z) P &&
+          check_sliced previous hid Z vis (entries P) then Some (gen P 1) else None end
   | _ => None end end.
 
 Definition slice_disk_test (hid : list entry) (Z : tm) (vis : list entry) (flip : bool) (S_ D : tm) : option tm :=
@@ -256,7 +257,7 @@ Definition sliced_step (hid : list entry) (Z : tm) (vis es : list entry) : bool 
   match es with
   | [] => true
   | el _ _ :: es | over_value _ _ :: es | over_cell _ _ _ _ :: es => rec es
-  | star_cell _ F _ _ _ :: es => opt (lies es (val_source F)) && rec es
+  | star_cell _ F _ _ _ :: es => check_term previous (es ++ vis) hid (Some Z) F && opt (lies es (val_source F)) && rec es
   | over w :: field A _ :: es => match target A with
       | var i => is_carrier es i && match list_ es A, lies es (target A) with Some q, Some q' => right A (C es) q' q w | _, _ => false end | _ => false end && rec es
   | proj B :: carrier :: es => eqtm B (C (carrier :: es)) && rec es
@@ -300,7 +301,7 @@ Definition family_b n := check_family (checks_at n).
 Definition lies_b n := check_lies (checks_at n).
 Definition sliced_b n := check_sliced (checks_at n).
 
-Definition dir_mode (P : sg) := match dir_of P with First => FirstOnly | Last => LastOnly end.
+Definition dir_mode := mode_of.
 (* The place of the carrier under an entry El with the total object j, and its variance and side. *)
 Fixpoint el_place (es : list entry) (j : nat) : option (nat * (sign * side)) := match es with [] => None
   | el v s :: es' => if j =? total entry_size es' then Some (j - (match es' with proj _ :: _ => 2 | _ => 1 end), (v, s)) else el_place es' j

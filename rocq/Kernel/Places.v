@@ -7,6 +7,7 @@
 From CaTTExp.Kernel Require Export Structures Core.
 
 Inductive mode := FirstOnly | LastOnly | AnySignature.       (* the third line of the table is asked of a first and of a last entry *)
+Definition mode_of (P : sg) : mode := match dir_of P with First => FirstOnly | Last => LastOnly end.
 Definition is_place (es : list entry) (i : nat) : Prop := comp_index es i <> None.        (* a carrier, or the total object of El *)
 Definition over_ctx (k : nat) (t : tm) : Prop := exists t', wk k t' = t.
 (* Only (mor) may use the first part of an entry by itself, at the end of a signature. *)
@@ -154,7 +155,8 @@ with lies_over : list entry -> tm -> list entry -> tm -> tm -> Prop :=
 | lies_el hid Z vis i F q : el_of vis i = Some F -> lies_over hid Z vis (var i) q -> lies_over hid Z vis (fam_total F) (thenm (fam_total F) (var i) (core_at vis Z) (fam_map F) q)
 | lies_value hid Z vis w : star_term [] hid (Some Z) w -> val_source w = core Z -> let k := total entry_size vis in lies_over hid Z vis (wk k (val_total w)) (wk k (val_map w))
 | lies_disk hid Z vis flip S_ k q : lies_over hid Z vis S_ q -> lies_over hid Z vis (with_disk flip S_ k) (disk_proj flip S_ k (core_at vis Z) q)
-| lies_structure hid Z vis P : over_core (wk (total entry_size vis) Z) (entries P) -> sliced hid Z vis (entries P) -> lies_over hid Z vis (gen P 0) (gen P 1)
+| lies_structure hid Z vis P : over_core (wk (total entry_size vis) Z) (entries P) ->
+    placed (mode_of P) vis hid (Some Z) P -> sliced hid Z vis (entries P) -> lies_over hid Z vis (gen P 0) (gen P 1)
 (* K ↓_P X with N, P and N → P over Γ, and the fibre product with a term of ⋆ *)
 | lies_comma hid Z vis flip g N X P n x q : lies_over hid Z vis X q ->
     (fixed_in vis hid N /\ fixed_in vis hid P /\ fixed_in vis hid n) \/ (P = core_at vis Z /\ x = q /\ lies_over hid Z vis N n) ->
@@ -177,7 +179,8 @@ with sliced : list entry -> tm -> list entry -> list entry -> Prop :=
     sliced hid Z vis (field A r :: es)
 | sliced_last hid Z vis es A r r' Xs T q q' w : sliced hid Z vis es -> base_type A = (Xs, T) -> list_over hid Z (es ++ vis) Xs q -> lies_over hid Z (es ++ vis) T q' ->
     let C := core_at (es ++ vis) Z in right_base A C q' q w -> let c := followed A C q' in sliced hid Z vis (field (eqT (ty_of (hom_of c)) (term c) w) r' :: field A r :: es)
-| sliced_cone hid Z vis es k F G r bs q : sliced hid Z vis es -> lies_over hid Z (es ++ vis) (val_source F) q -> sliced hid Z vis (star_cell k F G r bs :: es).
+| sliced_cone hid Z vis es k F G r bs q : sliced hid Z vis es -> star_term (es ++ vis) hid (Some Z) F ->
+    lies_over hid Z (es ++ vis) (val_source F) q -> sliced hid Z vis (star_cell k F G r bs :: es).
 
 (* Δ is a first, or a last, signature over Γ, and Δ is any signature *)
 Definition first_or_last (P : sg) : Prop := placed match dir_of P with First => FirstOnly | Last => LastOnly end [] [] None P.

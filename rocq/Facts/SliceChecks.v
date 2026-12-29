@@ -132,12 +132,15 @@ Proof.
               eapply (first_some_sound (lies_over hid Z vis (gen P 0)));
                 apply lies_disk_test_sound.
       * intros r.
-        destruct (over_core_b (wk k Z) (entries P) && check_sliced previous hid Z vis (entries P))
+        destruct (over_core_b (wk k Z) (entries P) && check_placed previous (mode_of P) vis hid (Some Z) P &&
+          check_sliced previous hid Z vis (entries P))
           eqn:accepted; [|discriminate].
         intro H. injection H as <-.
-        apply andb_true_iff in accepted as [base checks].
+        apply andb_true_iff in accepted as [accepted checks].
+        apply andb_true_iff in accepted as [base placement].
         apply lies_structure.
         -- now apply over_core_b_sound.
+        -- now apply (check_placed_sound previous sound).
         -- eapply check_sliced_sound; eassumption.
 Qed.
 
@@ -251,10 +254,12 @@ Proof.
   - intro H. apply sliced_star; [exact I|].
     eapply check_sliced_sound; eassumption.
   - intro H. apply andb_true_iff in H as [source rest].
+    apply andb_true_iff in source as [value source].
     destruct (check_lies previous hid Z (es ++ vis) (val_source F)) as [q|] eqn:proj;
       [|discriminate source].
     eapply sliced_cone.
     + eapply check_sliced_sound; eassumption.
+    + now apply (check_term_sound previous sound).
     + eapply check_lies_sound; eassumption.
 Qed.
 

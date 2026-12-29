@@ -1,8 +1,7 @@
-(* An actual carrier projection can be read from its companion entry in a
-   slice. This supplies the cone's projection when its source is a carrier. *)
+(* A sliced carrier has its projection as the immediately following declaration. *)
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import PlacesAmbientFrame PlacesAmbientSlice PlacesAmbientSyntax
-  RenamingSyntax SourceSubstitution.
+From CaTTExp.Facts Require Import PlacesAmbientFrame PlacesAmbientSyntax RenamingSyntax
+  SliceProjectionSteps SourceSubstitution.
 
 Local Definition located_carrier (found : option (list entry * entry * list entry * nat)) :=
   match found with Some (_, carrier, _, _) => true | _ => false end.
@@ -137,16 +136,58 @@ Proof.
   now rewrite is_carrier_app_inside.
 Qed.
 
-Theorem aligned_cone_carrier_projection f hid Z vis es F i :
-  PlacesAmbientSlice.slice_prefix_after f hid Z vis es ->
-  is_carrier es i = true -> val_source F = var i ->
-  exists projection,
-    lies_over (place_hidden f hid) (PlacesAmbientSlice.slice_base f hid Z)
-      (place_entries f vis hid es ++ place_visible f vis hid)
-      (sub (place_entry_sub f vis hid es) (val_source F)) projection.
+Lemma lies_carrier_substitution_step f hid Z vis i :
+  is_carrier vis (S i) = true ->
+  sliced (place_hidden f hid) (sub (up_sub (total entry_size hid) f) Z) []
+    (place_visible f vis hid) ->
+  substituted_lies_over f hid Z vis (var (S i)) (var i).
 Proof.
-  intros prefix carrier ->.
-  rewrite place_entry_sub_var by now apply is_carrier_inside.
-  apply sliced_carrier_has_projection; [exact prefix|].
-  unfold place_entries. now rewrite is_carrier_substituted_entries.
+  intros carrier visible_slice.
+  assert (inside : S i < total entry_size vis) by now apply is_carrier_inside.
+  assert (new_carrier : is_carrier (place_visible f vis hid) (S i) = true).
+  { unfold place_visible. now rewrite is_carrier_substituted_entries. }
+  destruct (sliced_carrier_declaration _ _ _ _ visible_slice _ new_carrier)
+    as (j & A & same_index & lookup & declaration).
+  injection same_index as <-. rewrite app_nil_r in lookup, declaration.
+  unfold substituted_lies_over.
+  change (lies_over (place_hidden f hid) (sub (up_sub (total entry_size hid) f) Z)
+    (place_visible f vis hid) (place_visible_sub f vis hid (S i))
+    (place_visible_sub f vis hid i)).
+  unfold place_visible_sub. rewrite total_entry_size_app, !up_sub_keeps by lia.
+  exact (lies_carrier _ _ _ _ _ new_carrier lookup declaration).
+Qed.
+
+Lemma sliced_append_visible hid Z vis es :
+  sliced hid Z [] vis -> sliced hid Z vis es -> sliced hid Z [] (es ++ vis).
+Proof.
+  intros visible prefix.
+  induction prefix as
+    [hid Z vis
+    |hid Z vis es p prefix IH C projection
+    |hid Z vis es e shape prefix IH
+    |hid Z vis es A r Xs i q q' w prefix IH base carrier sources target right
+    |hid Z vis es A r Xs T q prefix IH base fixed sources
+    |hid Z vis es A r r' Xs T q q' w prefix IH base sources target C right c
+    |hid Z vis es k F G r bs q prefix IH value source]; cbn [app].
+  all: try specialize (IH visible).
+  - exact visible.
+  - apply sliced_carrier; [exact IH|].
+    unfold C in projection. now rewrite app_nil_r.
+  - now apply sliced_star.
+  - eapply sliced_first; [exact IH|exact base| | | |].
+    + rewrite is_carrier_app_inside; [exact carrier|now apply is_carrier_inside].
+    + rewrite app_nil_r. exact sources.
+    + rewrite app_nil_r. exact target.
+    + rewrite app_nil_r. exact right.
+  - eapply sliced_fixed; [exact IH|exact base| |].
+    + rewrite app_nil_r. exact fixed.
+    + rewrite app_nil_r. exact sources.
+  - unfold c, C. rewrite <- (app_nil_r (es ++ vis)) at 1 2.
+    eapply sliced_last; [exact IH|exact base| | |].
+    + rewrite app_nil_r. exact sources.
+    + rewrite app_nil_r. exact target.
+    + rewrite app_nil_r. exact right.
+  - eapply sliced_cone; [exact IH| |].
+    + rewrite app_nil_r. exact value.
+    + rewrite app_nil_r. exact source.
 Qed.

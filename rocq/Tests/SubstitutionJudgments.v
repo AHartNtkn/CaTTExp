@@ -1,7 +1,7 @@
 (* A complete substitution replaces the ambient object by a closed generator.
    Neither the equality contraction nor its point has a motive premise. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution JudgmentPresentations PlacesAmbientPlacement.
+From CaTTExp.Facts Require Import CompleteSubstitution JudgmentPresentations.
 From CaTTExp.Facts Require Import TypedRenaming.
 From CaTTExp.Tests Require Import StandaloneJudgments.
 Import ListNotations.
@@ -33,28 +33,28 @@ Proof.
     + constructor; [exact generated_object_typed|constructor].
 Qed.
 
-Example substitution_changes_standalone_equality_point (slices : aligned_slice_ambient_transport) :
+Example substitution_changes_standalone_equality_point :
   telescope_contracts [] [star] (ePt true 0 star generated_object)
     [cell Eq 0 star generated_object (var 0); star] [refl (view star) generated_object; generated_object].
 Proof.
-  exact (substitute_complete_telescope [] no_definitions slices
+  exact (substitute_complete_telescope [] no_definitions
     [star] [star] [generated_object] _ _ _ generated_argument equality_contraction_source).
 Qed.
 
-Example substitution_changes_last_lift_structure (slices : aligned_slice_ambient_transport) :
+Example substitution_changes_last_lift_structure :
   telescope_contracts [] [star] (eLift (Sg Last [carrier]) [generated_object])
     [maps [generated_object] (gen (Sg Last [carrier]) 0)]
     [lft (Sg Last [carrier]) [generated_object] 0].
 Proof.
-  exact (substitute_complete_telescope [] no_definitions slices
+  exact (substitute_complete_telescope [] no_definitions
     [star] [star] [generated_object] _ _ _ generated_argument last_lift_contraction).
 Qed.
 
-Example substitution_changes_standalone_morphism_point (slices : aligned_slice_ambient_transport) :
+Example substitution_changes_standalone_morphism_point :
   telescope_contracts [] [star] (eMor (Sg First [carrier]) [generated_object])
     [maps [generated_object] (var 0); star] [id_ob generated_object; generated_object].
 Proof.
-  exact (substitute_complete_telescope [] no_definitions slices
+  exact (substitute_complete_telescope [] no_definitions
     [star] [star] [generated_object] _ _ _ generated_argument morphism_contraction_at_identity).
 Qed.
 
@@ -154,11 +154,11 @@ Proof.
       target_formed eq_refl).
 Qed.
 
-Example substitution_transports_morphism_beta_guard (slices : aligned_slice_ambient_transport) :
+Example substitution_transports_morphism_beta_guard :
   derivable [] (j_tm target_context (conb target_morphism target_motive (var 0))
     (eqT (maps [generated_object] generated_object)
       (con target_morphism target_motive (var 0) at_target) (var 0))).
 Proof.
-  exact (substitute_complete_term [] no_definitions slices _ _ _
+  exact (substitute_complete_term [] no_definitions _ _ _
     _ _ substitute_ambient_object original_morphism_beta).
 Qed.

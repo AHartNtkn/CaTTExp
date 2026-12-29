@@ -1,6 +1,6 @@
 (* A dependent map declaration under a protected prefix. *)
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import PlacesAmbientPlacement RenamingSound SubstitutionInduction
+From CaTTExp.Facts Require Import RenamingSound SubstitutionInduction
   SubstitutionJudgment TypedRenaming.
 Import ListNotations.
 
@@ -51,18 +51,18 @@ Proof. apply extend_formed, endomorphism_type; [apply source_context|reflexivity
 Local Lemma target_prefix : derivable [] (j_ctx (sub_ctx (at_ args) prefix ++ target)).
 Proof. apply extend_formed, endomorphism_type; [apply target_context|reflexivity]. Qed.
 
-Example substitution_keeps_bound_variable (slices : aligned_slice_ambient_transport) :
+Example substitution_keeps_bound_variable :
   derivable [] (j_tm (sub_ctx (at_ args) prefix ++ target) (var 0) (maps [var 3] (var 3))).
 Proof.
-  exact (substitute_variable_under_prefix slices [] source target prefix args 0
+  exact (substitute_variable_under_prefix [] source target prefix args 0
     (maps [var 2] (var 2)) [j_ctx (prefix ++ source)]
     (no_definitions) dependent_substitution source_prefix target_prefix eq_refl).
 Qed.
 
-Example substitution_weakens_dependent_image (slices : aligned_slice_ambient_transport) :
+Example substitution_weakens_dependent_image :
   derivable [] (j_tm (sub_ctx (at_ args) prefix ++ target) (var 2) (maps [var 3] (var 3))).
 Proof.
-  exact (substitute_variable_under_prefix slices [] source target prefix args 1
+  exact (substitute_variable_under_prefix [] source target prefix args 1
     (maps [var 2] (var 2)) [j_ctx (prefix ++ source)]
     (no_definitions) dependent_substitution source_prefix target_prefix eq_refl).
 Qed.

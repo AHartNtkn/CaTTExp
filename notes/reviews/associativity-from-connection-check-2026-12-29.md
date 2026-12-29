@@ -279,3 +279,11 @@ I read the texts named at the end of §4b, and each text that they cite, one lev
 - *§5: holds.* r* E is I ∨ E by 7. D = (dp, id) carries λ to the composite of the new edge with λ, and the gluing path is the left unit path rd ≃ id at i. (id ∨ R) ∘ D splits (λ, j), using Rj ≃ id and Rλ ≃ 1_z. The arrow w lies in Z, since it lies over 1_1. R gives w = m ; n, and the splitting gives (q ; m) ; n = q ; (m ; n) on the free three arrows. No naturality is used there. The naturality enters only through the R of the follow-up.
 
 **Open items.** N-1 to N-4 belong to the author of the follow-up. Since the follow-up has gone out, N-1 and N-3 can go in a short erratum, or in the next round.
+
+## Update 13: the change to N-3, and associativity in truncated objects
+
+*2026-12-29.*
+
+- *N-3 as changed (PR 4377): agreed.* For general A the maps E₀ → E₀′ and E₁ → E₁′ have to preserve cocartesian arrows over A. Otherwise no induced map can send the chosen lifts over arrows of A to chosen lifts, and the standard model would fail the assumption. For A = ⊤ the fibres have no arrows to lift over, so any maps that commute with h and h′ will do. That is the only case §1 of the follow-up uses.
+- **Point 2 of `associativity-from-units-answer-check-2026-12-29.md`, "What it gives": holds, with one precision (O-1).** a : 1 → ζ is cocartesian in Z^Z → ⊤ (N-4), with parameters. By Proposition T, (P) holds in Z for every m, and with parameters, since `trunc n` is stable under parameters. So Theorem C, applied to the trivial family Z → ⊤, makes a invertible, and ζ is an equivalence.
+- **O-1.** §5 of the answer is stated for Z = I ∨ I. Used as written, point 1 would need ζ of I ∨ I to be an equivalence, and I ∨ I is not known to be truncated in K₀. Point 2 needs §5 run with Z the truncated object itself. That works. Take E from ⊤ to Z with transport z, any arrows m, n of Z out of z, and W = I ∨ Z. The steps of §5 use only Rj ≃ id and Rλ ≃ 1_z, and give (q ; m) ; n = q ; (m ; n) in W. The map W → Z that sends q to any p : x → z then gives associativity in Z, with z a parameter. *Repair:* say in point 1 that §5 is run with Z itself and arbitrary m, n, not with I ∨ I.

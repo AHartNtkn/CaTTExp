@@ -104,7 +104,7 @@ pub struct Checker {
 
     pub cohinv_given: u64,
     /// (eqv) and eqv° at each dimension of B (primitive heads)
-    pub eqv_prims: HashMap<(u32, bool), crate::syntax::OpqId>,
+    pub eqv_prims: HashMap<(u32, bool, bool), crate::syntax::OpqId>,
     pub invcoh_memo: HashMap<TmId, (TmId, TmId)>,
     /// variables whose Inv was derived from the datum and is kept as the
     /// names c⟨t⟩, d⟨t⟩ (review H-1: only these are typed without a label)
@@ -1342,9 +1342,9 @@ impl Checker {
     /// unmarked; the type is a cell type of dimension ≥ 2 built from Π's
     /// variables, list objects, planar substitution, CaTT coherences and
     /// accepted (SLOT-coh) heads; and the two lowest maps have the same
-    /// image in the free strict monoidal category on Π (a planar forest)
-    /// and each uses every variable of Π.
-    fn check_slot_head(&mut self, h: HeadId) -> R<HeadInfo> {
+    /// image in the free strict monoidal category on Π (a planar forest).
+    /// They need not use every variable of Π (sheet §2, SC).
+    pub(crate) fn check_slot_head(&mut self, h: HeadId) -> R<HeadInfo> {
         // directed cells on the spine (spec §8.1 (P3))
         if self.has_cell_entries(h) {
             return self.check_slot_cell_head(h);
@@ -1389,6 +1389,9 @@ impl Checker {
                 }
                 nodes.push(o);
             }
+            if nodes.is_empty() && es.len() != 1 {
+                return Err("(SLOT-coh): the context is not one tree: several objects and no node".into());
+            }
             if !nodes.is_empty() {
                 let roots: Vec<usize> = nodes.iter().copied().filter(|&o| consumed[o].is_none()).collect();
                 if roots.len() != 1 {
@@ -1429,22 +1432,9 @@ impl Checker {
         // one cell is the composite of the tree, from its input word to its
         // root's output (sheet §2.2, the operation case)
         if self.st.tyv(ty) != Ty::Star {
-            if let Some((ins, out)) = self.op_parts(ty) {
-                let f = self.slot_tree_img(&es, &gens)?;
-                let tt = {
-                    let mut lv = vec![];
-                    fn leaves(t: &STree, out: &mut Vec<TmId>) { match t { STree::Leaf(x) => out.push(*x), STree::Node(_, ch) => ch.iter().for_each(|c| leaves(c, out)) } }
-                    f.iter().for_each(|t| leaves(t, &mut lv));
-                    lv
-                };
-                let root_out = match &f[..] {
-                    [STree::Node(v, _)] => { let tv = self.infer(*v)?; self.op_parts(tv).map(|x| x.1) }
-                    [STree::Leaf(x)] => Some(*x),
-                    _ => None,
-                };
-                if tt != ins || root_out != Some(out) {
-                    return Err("side condition fails for (SLOT-coh): the type is not the tree's input word to its root's output".into());
-                }
+            if self.op_parts(ty).is_some() {
+                // of which the type may name a part (sheet §2, SC)
+                self.slot_tree_img(&es, hd.ty, &gens).map_err(|e| format!("side condition fails for (SLOT-coh): {}", e))?;
                 self.cnt.heads_checked += 1;
                 let info = HeadInfo { coh_case: false };
                 self.heads.insert(h, info);
@@ -1480,32 +1470,6 @@ impl Checker {
                 self.pp(s0),
                 self.pp(u0)
             ));
-        }
-        for (t, f) in [(s0, &fs), (u0, &fu)] {
-            let mut used = std::collections::HashSet::new();
-            Self::forest_vars(f, &mut used);
-            let tt = self.infer(t)?;
-            if let Some((ins, out)) = self.op_parts(tt) {
-                used.extend(ins);
-                used.insert(out);
-            }
-            // a node uses the objects of its type
-            for &g in &gens {
-                if used.contains(&g) {
-                    let tg = self.infer(g)?;
-                    if tg != self.st.star {
-                        if let Some((ins, out)) = self.op_parts(tg) {
-                            used.extend(ins);
-                            used.insert(out);
-                        }
-                    }
-                }
-            }
-            for &g in &gens {
-                if !used.contains(&g) {
-                    return Err(format!("side condition fails for (SLOT-coh): {} does not use the variable {}", self.pp(t), self.pp(g)));
-                }
-            }
         }
         self.cnt.heads_checked += 1;
         let info = HeadInfo { coh_case: true };
@@ -1577,7 +1541,8 @@ impl Checker {
             Tm::Coh(h, args) if self.slot_heads.contains(&h) && self.op_parts(self.st.heads.get(h).ty).is_some() && self.st.tyv(self.st.heads.get(h).ty) != Ty::Star => {
                 // a (SLOT-coh) head of dimension 1: the composite of its tree
                 let es = self.st.ctxs.get(self.st.heads.get(h).ctx).clone();
-                self.slot_tree_img(&es, &args)
+                let ty = self.st.heads.get(h).ty;
+                self.slot_tree_img(&es, ty, &args)
             }
             Tm::Coh(h, args) => {
                 let hd = self.st.heads.get(h).clone();
@@ -1608,43 +1573,47 @@ impl Checker {
         }
     }
 
-    /// The image of the tree of a bare planar context (objects and nodes,
-    /// one tree) at the arguments `args`: the root's image with each input
-    /// replaced by the image of the subtree that produces it.
-    fn slot_tree_img(&mut self, es: &[Entry], args: &[TmId]) -> R<Vec<STree>> {
-        let lv = |ck: &Checker, t: TmId| match ck.st.tmd(t) { Tm::Lvl(j) => Some(*j as usize), _ => None };
-        let mut produced: HashMap<usize, usize> = HashMap::new();
-        let mut consumed: std::collections::HashSet<usize> = std::collections::HashSet::new();
-        let mut nodes = vec![];
+    /// The one map from the inputs to the output of the type `ty` that the
+    /// nodes of a planar tree give: from the output on, each object that is not
+    /// the next input is made by its node. A tree uses each object once, so
+    /// there is at most one such map if each vertex on the way has one node
+    pub(crate) fn slot_tree_img(&mut self, es: &[Entry], ty: TyId, args: &[TmId]) -> R<Vec<STree>> {
+        let lv = |ck: &Checker, t: TmId| match ck.st.tmd(t) { Tm::Lvl(j) => Ok(*j as usize), _ => Err("a node between non-entries".to_string()) };
+        let mut produced: HashMap<usize, Vec<usize>> = HashMap::new();
         for (i, e) in es.iter().enumerate() {
-            if let Some((ins, out)) = self.op_parts(e.ty) {
-                if let Some(o) = lv(self, out) { produced.insert(o, i); }
-                for x in ins { if let Some(j) = lv(self, x) { consumed.insert(j); } }
-                nodes.push(i);
+            if let Some((_, out)) = self.op_parts(e.ty) {
+                produced.entry(lv(self, out)?).or_default().push(i);
             }
         }
-        if nodes.is_empty() {
-            let objs: Vec<usize> = (0..es.len()).filter(|&i| self.st.tyv(es[i].ty) == Ty::Star).collect();
-            if objs.len() != 1 { return Err("(SLOT-coh): a context with no node must be one object".into()); }
-            return Ok(vec![STree::Leaf(args[objs[0]])]);
-        }
-        let roots: Vec<usize> = nodes.iter().copied().filter(|&v| { let (_, out) = self.op_parts(es[v].ty).unwrap(); !lv(self, out).map(|o| consumed.contains(&o)).unwrap_or(false) }).collect();
-        if roots.len() != 1 { return Err("(SLOT-coh): the context is not one tree".into()); }
-        fn go(ck: &mut Checker, v: usize, es: &[Entry], args: &[TmId], produced: &HashMap<usize, usize>, depth: usize) -> R<Vec<STree>> {
-            if depth > es.len() { return Err("(SLOT-coh): the context is not a tree".into()); }
-            let (ins, _) = ck.op_parts(es[v].ty).unwrap();
+        let (ins, out) = self.op_parts(ty).ok_or("internal: a type of maps")?;
+        let ins: Vec<usize> = ins.iter().map(|&x| lv(self, x)).collect::<R<_>>()?;
+        type Next<'a> = std::iter::Peekable<std::slice::Iter<'a, usize>>;
+        fn go(ck: &mut Checker, x: usize, es: &[Entry], args: &[TmId], produced: &HashMap<usize, Vec<usize>>, ins: &mut Next, depth: usize) -> R<Vec<STree>> {
+            if ins.peek() == Some(&&x) {
+                ins.next();
+                return Ok(vec![STree::Leaf(args[x])]);
+            }
+            if depth > es.len() { return Err("the context is not a tree".into()); }
+            let v = match produced.get(&x).map(|v| &v[..]) {
+                Some([v]) => *v,
+                Some(_) => return Err("the type has more than one map, since a vertex between its ends has several".into()),
+                None => return Err("the type has no map: no part of the tree goes from its inputs to its output".into()),
+            };
             let f = ck.slot_img(args[v])?;
             let mut gs = vec![];
-            for x in ins {
-                let j = match ck.st.tmd(x) { Tm::Lvl(j) => *j as usize, _ => return Err("(SLOT-coh): a node between non-entries".into()) };
-                match produced.get(&j) {
-                    Some(&c) => gs.extend(go(ck, c, es, args, produced, depth + 1)?),
-                    None => gs.push(STree::Leaf(args[j])),
-                }
+            for y in ck.op_parts(es[v].ty).unwrap().0 {
+                let Tm::Lvl(j) = *ck.st.tmd(y) else { return Err("a node between non-entries".into()) };
+                gs.extend(go(ck, j as usize, es, args, produced, ins, depth + 1)?);
             }
             Checker::forest_subst(f, gs)
         }
-        go(self, roots[0], es, args, &produced, 0)
+        let mut next = ins.iter().peekable();
+        let out = lv(self, out)?;
+        let f = go(self, out, es, args, &produced, &mut next, 0)?;
+        if next.next().is_some() {
+            return Err("the type has no map: no part of the tree goes from its inputs to its output".into());
+        }
+        Ok(f)
     }
 
     /// f's leaves, in order, replaced by the trees of gs.

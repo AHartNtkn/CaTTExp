@@ -2,7 +2,7 @@
 
      replay FILE…      one line for each file, and one for each item with another verdict than that of kcheck
 
-   LIMIT is the time for one item in seconds, ONLY a list of names, with commas, of the items to run, KNOWN a file with the items where the two kernels are known to differ, and SHOW and
+   LIMIT is the time for one item in seconds, MEM the memory in GB, ONLY a list of names, with commas, of the items to run, KNOWN a file with the items where the two kernels are known to differ, and SHOW and
    DEPTH print more of a difference *)
 open Kernel
 open Share
@@ -183,7 +183,7 @@ let read file : item list =
 
 (* ** Verdicts *)
 let limit = try int_of_string (Sys.getenv "LIMIT") with Not_found -> 20
-let max_words = 400_000_000      (* 3.2 GB: some items need more for the types that the table writes *)
+let max_words = (try int_of_string (Sys.getenv "MEM") with Not_found -> 3) * 134_000_000      (* MEM is the limit in GB: some items need more for the types that the table writes *)
 let verdict g t a =
   reset ();
   ignore (Unix.alarm limit);

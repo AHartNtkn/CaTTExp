@@ -144,11 +144,13 @@ Definition entry_step (m : mode) (vis hid : list entry) (bz : option tm) (es : l
   | over_cell w c i r => negb (mode_eqb m LastOnly) && forallb (over_last (from_declaration es)) (w :: c :: i) && alone && cell_fits es (Some i) r
   | star_cell k F G r bs => negb (mode_eqb m FirstOnly) && star_fits_step vis hid bz es F G &&
       (if mode_eqb m LastOnly then check_from previous vis hid bz es (val_source F) else check_cov previous (es ++ vis) hid bz (val_source F)) &&
+      check_cov previous (es ++ vis) [] bz (val_total (snd (star_ends F G))) &&
       match bs with [] => true | _ => eqk k Eq && Nat.even (length bs) end && recorded_b es (val_total (fst (star_ends F G))) r
   | over_value_first w r => mode_eqb m AnySignature && value_over_last (from_declaration es) w && alone && value_fits_step vis hid bz es w r
   | over_cell_first w r => mode_eqb m AnySignature && over_last (from_declaration es) w && alone && cell_fits es None r
   | star_cell_first F G r _ => mode_eqb m AnySignature && star_fits_step vis hid bz es F G &&
-      check_cov previous (es ++ vis) hid bz (val_source F) && recorded_b es (val_total (fst (star_ends F G))) r end.
+      check_cov previous (es ++ vis) hid bz (val_source F) &&
+      check_cov previous (es ++ vis) [] bz (val_total (snd (star_ends F G))) && recorded_b es (val_total (fst (star_ends F G))) r end.
 
 Definition from_step (vis hid : list entry) (bz : option tm) (es : list entry) (t : tm) : bool := match t with
   | var i => is_carrier es i

@@ -26,7 +26,7 @@
 **Planar.** A head over a planar context goes to the planar case.
 - ≡-entries are contracted as above, also against a composite and between objects (`one-pasting-rule.md` §5).
 - Cells are read by the input word (`one-pasting-rule.md` §1, `slotcell.rs`). The tree must paste to a cell, which means its shapes stand together. The type is read into the chain ΣΘ₁ ∨ … ∨ ΣΘ_m in the order of the word, and chapter 2's SC is asked there.
-- Cell types carry no gap yet, so only the last gap is decided. The gap index comes with item 3.
+- Cell types carry no gap yet, so only the last gap is decided. The gap index comes with item 3. (Since 2026-12-29 (eqv) also takes t between maps in the first gap, vignette 123.)
 
 **Vignettes.**
 - 51: contraction, the refused cases, interchange with one invertible factor, displayed contractions (both ends, a reorder, refused displays), and operation-freeness (a (coh′) head inside a pattern is refused).

@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import NaturalityAmbient PlacesAmbientComma PlacesAmbientFamilies
   CarrierProjectionStep PlacesAmbientFrame PlacesAmbientProjectionLeaves PlacesAmbientSliceSyntax
-  PlacesAmbientSyntax SliceProjectionSteps SourceMap SourceSubstitution.
+  PlacesAmbientSyntax SliceProjectionSteps SourceMap SourceSubstitution StructureSourceSubstitution.
 
 Scheme All for Forall.
 Scheme All for or.
@@ -112,6 +112,42 @@ Proof.
   induction 1 as [|X r Xs rs head tail IH]; cbn [sub_args map]; constructor.
   - exact (place_recorded f vis hid es X r head).
   - exact IH.
+Qed.
+
+(* The target is checked with no hidden entries, so lift the substitution
+   over the original hidden entries before using its induction hypothesis. *)
+Local Lemma place_star_target f vis hid es bz F G :
+  star_term (es ++ vis) hid bz F -> star_term (es ++ vis) hid bz G ->
+  cov_after_substitution (es ++ vis) [] bz (val_total (snd (star_ends F G))) ->
+  cov (place_entries f vis hid es ++ place_visible f vis hid) [] (place_base f hid bz)
+    (val_total (snd (star_ends (sub_value (place_entry_sub f vis hid es) F)
+      (sub_value (place_entry_sub f vis hid es) G)))).
+Proof.
+  intros left right IH.
+  set (g := place_entry_sub f vis hid es).
+  assert (ends : snd (star_ends (sub_value g F) (sub_value g G)) = sub_value g (snd (star_ends F G))).
+  { unfold star_ends, star_sign. rewrite !value_sign_substitution.
+    destruct (value_sign F) as [[[] s]|], (value_sign G) as [[[] s']|]; reflexivity. }
+  assert (target : star_term (es ++ vis) hid bz (snd (star_ends F G))).
+  { unfold star_ends. now destruct (star_sign F G). }
+  rewrite <- place_visible_app. fold g. rewrite ends.
+  rewrite (Logic.proj1 (star_term_projections_substitution _ _ _ _ target g)).
+  set (lifted := up_sub (total entry_size hid) f).
+  assert (zero : forall i, up_sub 0 lifted i = lifted i).
+  { intro i. change (up_sub 0 lifted (0 + i) = lifted i). now rewrite up_sub_shift, wk_zero. }
+  specialize (IH lifted).
+  change (cov (substitute_entries (up_sub 0 lifted) (es ++ vis)) []
+    (option_map (sub (up_sub 0 lifted)) bz)
+    (sub (up_sub (total entry_size ((es ++ vis) ++ [])) lifted) (val_total (snd (star_ends F G))))) in IH.
+  assert (base : option_map (sub (up_sub 0 lifted)) bz = place_base f hid bz).
+  { destruct bz as [Z|]; [|reflexivity].
+    change (Some (sub (up_sub 0 lifted) Z) = Some (sub lifted Z)).
+    f_equal. now apply SourceSubstitution.sub_agree. }
+  rewrite (substitute_entries_ext _ _ _ zero), base, app_nil_r in IH.
+  unfold g, place_entry_sub, place_visible_sub. rewrite total_entry_size_app.
+  rewrite <- (SourceSubstitution.sub_agree _ _ _
+    (up_sub_nested f (total entry_size (es ++ vis)) (total entry_size hid))).
+  exact IH.
 Qed.
 
 Theorem placement_and_slices_ambient_transport :
@@ -243,7 +279,7 @@ Proof.
     + unfold sub_args. rewrite length_map. now destruct k, A.
     + exact (place_cell_records f vis hid es k g A t u v s G r declaration family records).
   - intros m vis hid bz es k F G r bs mode closed Fterm FIH Gterm GIH source signs
-      last lastIH other otherIH boundaries record f.
+      last lastIH other otherIH target targetIH boundaries record f.
     change (entry_ok m (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es)
       (star_cell k (sub_value (place_entry_sub f vis hid es) F)
@@ -260,6 +296,7 @@ Proof.
       exact (lastIH is_last f).
     + intros not_last. rewrite (star_term_source_substitution _ _ _ _ Fterm).
       specialize (otherIH not_last f). now rewrite place_visible_app in otherIH.
+    + exact (place_star_target f vis hid es bz F G Fterm Gterm targetIH).
     + rewrite length_map. intros mapped. apply boundaries. now intros ->.
     + exact (place_star_record _ _ _ _ _ _ _ _ Fterm Gterm record).
   - intros vis hid bz es w r X v s G earlier unprojected declaration term IH sign record f.
@@ -286,7 +323,7 @@ Proof.
     + now rewrite place_el_target.
     + exact gap.
     + exact (place_cell_records f vis hid es k g A t u v s G r declaration family records).
-  - intros vis hid bz es F G r bs closed Fterm FIH Gterm GIH source signs cov IH record f.
+  - intros vis hid bz es F G r bs closed Fterm FIH Gterm GIH source signs cov IH target targetIH record f.
     change (entry_ok AnySignature (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (place_entries f vis hid es)
       (star_cell_first (sub_value (place_entry_sub f vis hid es) F)
@@ -300,6 +337,7 @@ Proof.
     + now rewrite !value_sign_substitution.
     + rewrite (star_term_source_substitution _ _ _ _ Fterm).
       specialize (IH f). now rewrite place_visible_app in IH.
+    + exact (place_star_target f vis hid es bz F G Fterm Gterm targetIH).
     + exact (place_star_record _ _ _ _ _ _ _ _ Fterm Gterm record).
   - intros m vis hid bz es Xs Z mode sources sourceIH target targetIH pure f.
     apply between_any; [exact mode| | |].

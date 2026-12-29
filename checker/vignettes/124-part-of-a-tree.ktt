@@ -1,0 +1,78 @@
+-- Vignette 124 (S172). A coherence is over a pasting context: a tree in which
+-- every entry has a place (Δ ⊢ps, sheet §§2, 5). The type need not mention every
+-- entry. It has a coherence if exactly one cell, or one map, of the free
+-- structure has it. So there are two questions, and the first is about the whole
+-- context. The checker used to leave out the entries that the type does not
+-- mention before it asked the first one, and refused some types for the second.
+import "prelude.ktt"
+
+-- a cell of a part of the tree. The rest may stand before it, after it, or in
+-- another vertex, with or without cells
+coh before (x y : *) (e e' : x -> y) (n : e ->[0] e') (z : *) (k : y -> z) : e ->[0] e'
+coh after (x y : *) (e e' : x -> y) (n : e ->[0] e') (z : *) (k : z -> x) : e ->[0] e'
+coh before_cell (x y : *) (e e' : x -> y) (n : e ->[0] e') (z : *) (k k' : y -> z) (c : k ->[0] k') : e ->[0] e'
+coh before_last (x y w : *) (e e' : (x, w |> y)) (n : e -> e') (z : *) (k : (y |> z)) : e -> e'
+coh longer (x y : *) (e e' : x -> y) (n : e ->[0] e') (z w : *) (k : y -> z) (l : z -> w) : comp(e, k) ->[0] comp(e', k)
+coh first_of_two (x y : *) (e e' : x -> y) (n : e ->[0] e') (k : x -> y) (m : e' ->[0] k) : e ->[0] e'
+coh other_shape_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) (g3 : (B, C |> D)) (b3 : g2 -> g3) : mcomp(g2; f, id(C)) ->[1] mcomp(g2; f2, id(C))
+coh other_shape_apart2 (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b b' : g -> g2) (t : b -> b') : mcomp(g2; f, id(C)) ->[1] mcomp(g2; f2, id(C))
+
+-- an identity, also in a gap in which the shapes do not stand
+coh one_apart (x y : *) (e e' : x -> y) (n : e ->[0] e') (z w : *) (k : y -> z) (l : z -> w) : comp(k, l) ->[0] comp(k, l)
+coh one_last (x y : *) (e e' : x -> y) (n : e ->[0] e') (z : *) (k k' : y -> z) (m : k ->[0] k') : e -> e
+coh one_bare (x y w : *) (e : (x, w |> y)) (z : *) (k : (y |> z)) : e -> e
+coh one_bare2 (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : f -> f
+
+-- a map: the composite of the part between the ends of the type
+coh part (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : (C, D |> E)
+coh part_above (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : (A, B |> C)
+coh whole (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : (A, B, D |> E)
+coh no_part (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : (D |> D)
+coh part_below (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) : (C, D |> E)
+
+-- what a part names counts, and not the entries that are written in it
+coh names_whole (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : mcomp(g; f, id(D)) -> whole(f, g)
+coh names_part (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : mcomp(g; f, id(D)) -> mcomp(part(f, g); f, id(D))
+coh names_node (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) : part_below(n, g) -> g
+coh names_node2 (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) : mcomp(part_below(n, g); f, id(D)) ->[2] mcomp(g; f', id(D))
+coh names_node3 (A B C D E F : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) (k k' : (E |> F)) (m : k -> k') : mcomp(k; part_below(n, g)) -> mcomp(k'; g)
+
+-- refused
+
+-- an entry beside the tree: a second map between the same objects
+fail coh beside (x y : *) (e e' : x -> y) (n : e ->[0] e') (k : x -> y) : n -> n
+fail coh beside2 (x y : *) (e e' : x -> y) (n : e ->[0] e') (k : x -> y) : e ->[0] e'
+fail coh beside3 (x y : *) (e e' : x -> y) (n : e ->[0] e') (k k' : x -> y) : e ->[0] e'
+fail coh beside_last (A B C : *) (f f2 : (A, B |> C)) (a : f -> f2) (k : (A, B |> C)) : f -> f2
+fail coh beside_cell (A B C : *) (f f2 : (A, B |> C)) (a : f -> f2) (k k' : (A, B |> C)) (c : k -> k') : f -> f2
+fail coh beside4 (x y : *) (e e' : x -> y) (n : e ->[0] e') (k : x -> y) (m : e' ->[0] k) (l : x -> y) : e ->[0] e'
+fail coh beside_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) (g3 : (B, C |> D)) : mcomp(g2; f, id(C)) ->[1] mcomp(g2; f2, id(C))
+
+-- objects and maps that are not joined to the tree, and a cycle
+fail coh object (x y : *) (e e' : x -> y) (n : e ->[0] e') (z : *) : e ->[0] e'
+fail coh object_bare (x y : *) (z : *) (f : (x, y |> z)) (w : *) : f -> f
+fail coh map (x y : *) (e e' : x -> y) (n : e ->[0] e') (z w : *) (k : z -> w) : e ->[0] e'
+fail coh cycle (x y : *) (e e' : x -> y) (n : e ->[0] e') (z w : *) (k : z -> w) (l : w -> z) : e ->[0] e'
+
+-- the cells at one vertex have to be a pasting context, also where the type does
+-- not use them
+fail coh two_cells (x y : *) (e e' : x -> y) (n n' : e ->[0] e') : e ->[0] e'
+fail coh into (x y : *) (e e' : x -> y) (n : e ->[0] e') (k : x -> y) (m : k ->[0] e') : e ->[0] e'
+fail coh into_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) (g3 : (B, C |> D)) (b3 : g3 -> g2) : mcomp(g2; f, id(C)) ->[1] mcomp(g2; f2, id(C))
+fail coh two_cells_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b b' : g -> g2) : mcomp(g2; f, id(C)) ->[1] mcomp(g2; f2, id(C))
+
+-- no map, or more than one
+fail coh no_map (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : (A, D |> E)
+fail coh order (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : (D, C |> E)
+fail coh two_maps (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) : (A, B, D |> E)
+fail coh two_maps2 (x y : *) (e e' : x -> y) (n : e ->[0] e') (z : *) (k : y -> z) : x -> y
+
+-- no cell: the direction
+fail coh reverse (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) : mcomp(part_below(n, g); f', id(D)) ->[2] mcomp(g; f, id(D))
+-- a cell of type ≡ is contracted first, and the rest has to be a tree
+coh contracted (x y : *) (e e' : x -> y) (c : e == e') (z : *) (k : y -> z) : e == e'
+fail coh contracted_beside (x y : *) (e e' : x -> y) (c : e == e') (k : x -> y) : e == e'
+fail coh contracted_beside2 (A B C : *) (e e' : (A, B |> C)) (c : e == e') (k : (A, B |> C)) : e == e'
+-- a cell between composites is no entry of a pasting context
+fail coh composite (x y z : *) (f : x -> y) (g : y -> z) (h : x -> z) (n : comp(f, g) ->[0] h) : comp(f, g) ->[0] h
+fail coh composite2 (A B C D : *) (f : (A, B |> C)) (g : (C |> D)) (h : (A, B |> D)) (n : mcomp(g; f) -> h) : mcomp(g; f) -> h

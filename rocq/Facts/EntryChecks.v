@@ -171,13 +171,14 @@ Proof.
     + eapply forallb_sound; [apply over_last_sound | exact earlier].
     + now apply alone_sound.
     + now apply arity.
-  - destruct H as [[[[mode checked] place] cells] recorded].
+  - destruct H as [[[[[mode checked] place] target] cells] recorded].
     destruct (star_fits_step_sound _ sound _ _ _ _ _ _ checked)
       as (closed & left & right & source & variance).
     apply ok_star_cell; try assumption.
     + now apply negb_true_iff, mode_eqb_false in mode.
     + intros ->. now apply (check_from_sound _ sound).
     + destruct m; intros mode_ok; try contradiction; now apply (check_cov_sound _ sound).
+    + now apply (check_cov_sound _ sound).
     + now apply star_cell_faces_iff.
     + now apply recorded_b_sound.
   - destruct H as [[[mode earlier] alone] checked].
@@ -194,11 +195,12 @@ Proof.
     eapply ok_over_cell_first; try eassumption.
     + now apply over_last_sound.
     + now apply alone_sound.
-  - destruct H as [[[mode checked] place] recorded].
+  - destruct H as [[[[mode checked] place] target] recorded].
     destruct m; try discriminate.
     destruct (star_fits_step_sound _ sound _ _ _ _ _ _ checked)
       as (closed & left & right & source & variance).
     apply ok_star_cell_first; try assumption.
+    + now apply (check_cov_sound _ sound).
     + now apply (check_cov_sound _ sound).
     + now apply recorded_b_sound.
 Qed.

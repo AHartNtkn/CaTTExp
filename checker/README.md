@@ -38,12 +38,13 @@ Two terms or types count as the same if they differ only in the order of the
 entries in the contexts of coherences. This is a change that `replay.ml` makes to
 the equality of the extracted table, and Rocq has no proof about it.
 
-Result on 2026-12-29: 10,564 items accepted by both, 228 refused by both, no known
-differences (they would be in `rocq/Tests/replay-known.txt`), no other verdicts, and 42 items
+Result on 2026-12-29: 13,877 items accepted by both, 252 refused by both, no known
+differences (they would be in `rocq/Tests/replay-known.txt`), no other verdicts, and 52 items
 without an answer from the table in 20 seconds. A coherence that several files
-import is counted in each, and so is an item without an answer. The 42 are 28
+import is counted in each, and so is an item without an answer. The 52 are 16
 different items. Most of them agree when they get minutes, and S170 lists the
-others. `ONLY=NAME,… LIMIT=3000 replay FILE.rx` runs single items.
+others. `ONLY=NAME,… LIMIT=7000 MEM=5 replay FILE.rx` runs single items, here with 7000
+seconds and 5 GB for each.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms
@@ -179,7 +180,7 @@ legs in another order than on the sheet.
   the coherence case counts. `con J (Γ) (y : B) (c : u == y) : C := p`
   is the contraction rule (con) at (≡) (spec/kernel-summary.md §4), with
   its (con-β) `J_beta : J[Γ, u, refl u] ≡ p`; it replaced `coh … via`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
-  with two inverses. Planar contexts with ≡-entries and with cells are read
+  with two inverses, for t in the last gap, or in the first gap between maps V → W. Planar contexts with ≡-entries and with cells are read
   by the input word (vignettes 51–55).
 - **Signatures (rebuild item 4, sheet §6, `src/sig.rs`).** `First{ Δ }` and
   `Last{ Δ }` are a signature of carriers, operations and cells, checked by

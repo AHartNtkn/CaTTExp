@@ -1,9 +1,9 @@
-(* Formation of all lift rows for ambient-input signatures. *)
+(* Formation of all lift rows for ordinary operation signatures. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import AmbientSignatureFormation JudgmentPresentations
   LiftCarrierFormation LiftRenaming MorphismTelescopeFormation OrdinaryMorphismFormation
-  Presupposition RuleWidths SubstitutionJudgment TermFormation TypedRenaming.
+  RecordedSignatureFormation RecordedSignatureSyntax Presupposition RuleWidths SubstitutionJudgment TermFormation TypedRenaming.
 Import ListNotations.
 
 Definition numbered_morphism_type P σ τ ones i :=
@@ -37,8 +37,8 @@ Proof.
   rewrite morphism_prefix_extend in formed. now apply TypedRenaming.context_head in formed.
 Qed.
 
-Theorem ambient_morphism_component_formation Σ Γ d es σ τ h i :
-  definitions_ok Σ -> ambient_entries es ->
+Theorem operation_morphism_component_formation Σ Γ d es σ τ h i :
+  definitions_ok Σ -> operation_entries es ->
   derivable Σ (j_ctx (sg_ctx es ++ Γ)) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
   i < total mor_size es ->
@@ -47,8 +47,8 @@ Theorem ambient_morphism_component_formation Σ Γ d es σ τ h i :
   derivable Σ (j_ty Γ (mor_ty d es i σ τ h ones)).
 Proof.
   intros checked fragment formed source target bound P ones prefix.
-  destruct (ambient_signature_scopes Σ Γ d es checked fragment formed) as (placed & scope & display).
-  pose proof (Logic.proj1 (ambient_morphism_context_and_identity Σ checked es fragment) Γ d σ τ
+  destruct (operation_signature_scopes Σ Γ d es checked fragment formed) as (placed & scope & display).
+  pose proof (Logic.proj1 (operation_morphism_context_and_identity Σ checked es fragment) Γ d σ τ
     formed source target) as ctx.
   pose proof (numbered_morphism_type_formed Σ Γ P σ τ ones i ctx bound) as generic.
   pose proof (substitute_relative_type Σ Γ _ _ _ checked prefix generic) as instantiated.
@@ -65,8 +65,8 @@ Local Lemma lifts_next P s i :
   lifts P s (S i) = lft P s i :: lifts P s i.
 Proof. unfold lifts. rewrite seq_S, rev_app_distr. now cbn [rev app map Nat.add]. Qed.
 
-Theorem ambient_lift_prefix_typed Σ Γ d es s :
-  definitions_ok Σ -> ambient_entries es -> signature_over Σ Γ d es ->
+Theorem operation_lift_prefix_typed Σ Γ d es s :
+  definitions_ok Σ -> operation_entries es -> signature_over Σ Γ d es ->
   derivable Σ (j_args Γ s (sg_ctx es)) ->
   let P := Sg d es in
   let '(σ, τ) := match d with First => (gens P, s) | Last => (s, gens P) end in
@@ -82,7 +82,7 @@ Proof.
   all: try (apply arguments_empty_iff; exact (arguments_source _ _ _ _ actual)).
   all: rewrite morphism_prefix_extend, lifts_next; apply arguments_ext_iff; split; [apply IH; lia|].
   all: assert (bound : i < sg_mor P) by lia.
-  all: destruct (ambient_signature_scopes Σ Γ (dir_of P) es checked fragment formed) as (placed & scope & display).
+  all: destruct (operation_signature_scopes Σ Γ (dir_of P) es checked fragment formed) as (placed & scope & display).
   all: assert (width_s : length s = total entry_size es) by
     (rewrite <- sg_ctx_length; now apply (arguments_length Σ Γ)).
   all: assert (width_g : length (gens P) = total entry_size es) by apply LiftRenaming.gens_length.
@@ -97,30 +97,32 @@ Proof.
   all: constructor; [exact side|apply Forall_app; split; [exact data|now constructor]].
 Qed.
 
-Theorem ambient_lift_rule_formation Σ Γ d es s i A ps :
-  definitions_ok Σ -> ambient_entries es ->
+Theorem operation_lift_rule_formation Σ Γ d es s i A ps :
+  definitions_ok Σ -> operation_entries es ->
   rule_tm Σ Γ (lft (Sg d es) s i) = Some (ps, A) ->
   Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
 Proof.
   intros checked fragment row premises.
   destruct (lift_rule_inputs Σ Γ _ s i A ps row premises)
     as (index & -> & signature & actual).
-  pose proof (ambient_lift_prefix_typed Σ Γ d es s checked fragment signature actual) as prefix.
+  pose proof (operation_lift_prefix_typed Σ Γ d es s checked fragment signature actual) as prefix.
   pose proof (generated_structure_typed Σ Γ d es signature) as generated.
   pose proof (Logic.proj1 (signature_over_iff Σ Γ d es) signature) as signature_premises.
   assert (formed : derivable Σ (j_ctx (sg_ctx es ++ Γ))) by exact (Forall_inv (Forall_inv_tail signature_premises)).
   unfold lift_result_type. destruct d; cbn [entries dir_of].
-  all: eapply ambient_morphism_component_formation; try eassumption.
+  all: eapply operation_morphism_component_formation; try eassumption.
   all: apply prefix; lia.
 Qed.
 
 
-Theorem ambient_lift_contraction_formation Σ Γ d es s T δ :
-  definitions_ok Σ -> ambient_entries es ->
+Lemma lift_contraction_inputs Σ Γ d es s T δ :
   telescope_contracts Σ Γ (eLift (Sg d es) s) T δ ->
-  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+  let P := Sg d es in
+  let '(σ, τ) := match d with First => (gens P, s) | Last => (s, gens P) end in
+  signature_over Σ Γ d es /\ derivable Σ (j_args Γ s (sg_ctx es)) /\
+  T = mor_ctx P σ τ (one_mor d es σ) /\ δ = lifts P s (sg_mor P).
 Proof.
-  intros checked fragment contraction.
+  intro contraction.
   apply telescope_contracts_iff in contraction as (K & row & -> & -> & premises).
   destruct (subst_ok Γ s (sg_ctx es)) as [ps|] eqn:computed;
     [|destruct d; cbn [contracts_to dir_of entries] in row; now rewrite computed in row].
@@ -133,16 +135,69 @@ Proof.
            change (Forall (derivable Σ) (sg_ok Γ P ++ ps)) in other
        end.
   all: apply Forall_app in other as [signature_premises flat].
-  all: assert (actual : derivable Σ (j_args Γ s (sg_ctx es))) by
-    (apply arguments_premises_iff; now exists ps).
-  all: lazymatch type of side with
-       | derivable _ (j_side (s_signature (Sg ?direction _))) =>
-           assert (signature : signature_over Σ Γ direction es)
-             by (apply signature_over_iff; now constructor)
-       end.
+  all: split; [apply signature_over_iff; now constructor|].
+  all: split; [apply arguments_premises_iff; now exists ps|now split].
+Qed.
+
+Theorem operation_lift_contraction_formation Σ Γ d es s T δ :
+  definitions_ok Σ -> operation_entries es ->
+  telescope_contracts Σ Γ (eLift (Sg d es) s) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked fragment contraction.
+  destruct d; pose proof (lift_contraction_inputs _ _ _ _ _ _ _ contraction)
+    as (signature & actual & -> & ->).
   all: pose proof (generated_structure_typed _ _ _ _ signature) as generated.
-  all: pose proof (Forall_inv signature_premises) as display.
+  all: apply signature_over_iff in signature as applied.
+  all: pose proof (Forall_inv (Forall_inv_tail applied)) as display.
   all: split.
-  all: try (cbn [telescope]; eapply (Logic.proj1 (ambient_morphism_context_and_identity Σ checked es fragment)); eassumption).
-  all: exact (ambient_lift_prefix_typed _ _ _ _ _ checked fragment signature actual _ (Nat.le_refl _)).
+  all: try (eapply (Logic.proj1 (operation_morphism_context_and_identity Σ checked es fragment)); eassumption).
+  all: exact (operation_lift_prefix_typed _ _ _ _ _ checked fragment signature actual _ (Nat.le_refl _)).
+Qed.
+
+Theorem ambient_morphism_component_formation Σ Γ d es σ τ h i :
+  definitions_ok Σ -> ambient_entries es ->
+  derivable Σ (j_ctx (sg_ctx es ++ Γ)) ->
+  derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
+  i < total mor_size es ->
+  let P := Sg d es in let ones := one_mor d es σ in
+  derivable Σ (j_args Γ h (morphism_prefix P σ τ ones i)) ->
+  derivable Σ (j_ty Γ (mor_ty d es i σ τ h ones)).
+Proof.
+  intros checked fragment.
+  exact (operation_morphism_component_formation Σ Γ d es σ τ h i checked
+    (ambient_entries_are_operation_entries es fragment)).
+Qed.
+
+Theorem ambient_lift_prefix_typed Σ Γ d es s :
+  definitions_ok Σ -> ambient_entries es -> signature_over Σ Γ d es ->
+  derivable Σ (j_args Γ s (sg_ctx es)) ->
+  let P := Sg d es in
+  let '(σ, τ) := match d with First => (gens P, s) | Last => (s, gens P) end in
+  forall i, i <= sg_mor P ->
+  derivable Σ (j_args Γ (lifts P s i) (morphism_prefix P σ τ (one_mor d es σ) i)).
+Proof.
+  intros checked fragment.
+  exact (operation_lift_prefix_typed Σ Γ d es s checked
+    (ambient_entries_are_operation_entries es fragment)).
+Qed.
+
+Theorem ambient_lift_rule_formation Σ Γ d es s i A ps :
+  definitions_ok Σ -> ambient_entries es ->
+  rule_tm Σ Γ (lft (Sg d es) s i) = Some (ps, A) ->
+  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
+Proof.
+  intros checked fragment.
+  exact (operation_lift_rule_formation Σ Γ d es s i A ps checked
+    (ambient_entries_are_operation_entries es fragment)).
+Qed.
+
+Theorem ambient_lift_contraction_formation Σ Γ d es s T δ :
+  definitions_ok Σ -> ambient_entries es ->
+  telescope_contracts Σ Γ (eLift (Sg d es) s) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked fragment.
+  exact (operation_lift_contraction_formation Σ Γ d es s T δ checked
+    (ambient_entries_are_operation_entries es fragment)).
 Qed.

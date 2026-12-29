@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | The value of an entry is given over the entries before it (`Kernel/Places.v`) | **Done** (`eafaecf1f`) |
 | 2 | A term of (con) at (mor) carries the families that its type C goes between | **Done** by you in `71ebb693e`. Reviewed, right |
-| 3 | A type C := w → w′ is no longer allowed at (mor), S ×_X E is a covariant target, and the map of a cell between families ends in a covariant object | You. The first two are done in `71ebb693e`. **Left:** one premise in `ok_star_cell` and `ok_star_cell_first` (new text in Part 3). The composite on the left side and Lemma 3, which stood here before, are **not needed** |
+| 3 | A type C := w → w′ is no longer allowed at (mor), S ×_X E is a covariant target, and the map of a cell between families ends in a covariant object | **Done** by you in `71ebb693e` and `160451d4d`. Reviewed, right. The composite on the left side and Lemma 3, which stood here before, are **not needed** |
 | 4 | (form), (lift) and (mor) take a first signature whose carrier lies over Core(Z) and over ⋆ | **Done** by you in `b4b36dbc5` and `a398290c8`. Reviewed, right |
 
 The list, `complete-rocq-formalization.md`, already has all four, in Defs 11, 14 and 15.
@@ -86,7 +86,7 @@ h¹_r :  (W_u(1) ; m_σ)⟨h⟩  ≡  W_u(h) ; m_τ
 h²_r :  (W_u(1) ◃ q_σ)⟨h⟩  ≡  W_u(h) ◃ q_τ
 ```
 
-This is what `carried` in `Kernel/Morphisms.v` writes today, and it **stays as it is**. The first line is (con) at (mor) at the type of maps W_u(σ) → W_v(τ), so W_v has to be covariant. It is not if v is a U(Ψ) over Core(Z) for certain Ψ with a carrier in Z. At present such an entry is accepted by `any_signature`, and its component has no type. So Thm 6 fails there.
+This is what `carried` in `Kernel/Morphisms.v` writes today, and it **stays as it is**. The first line is (con) at (mor) at the type of maps W_u(σ) → W_v(τ), so W_v has to be covariant. It is not if v is a U(Ψ) over Core(Z) for certain Ψ with a carrier in Z. Before `160451d4d` such an entry was accepted by `any_signature`, and its component had no type. So Thm 6 failed there.
 
 *The change.* The entry is refused. `ok_star_cell` and `ok_star_cell_first` get the premise that every other entry has for its target:
 

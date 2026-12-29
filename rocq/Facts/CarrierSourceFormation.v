@@ -1,7 +1,7 @@
 (* A carrier used as a recorded input selects its typed morphism component. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import LiftCarrierFormation MorphismSourceWeakening OrdinaryMorphismFormation
+From CaTTExp.Facts Require Import LiftCarrierFormation MorphismSourceWeakening MorphismTelescopeFormation
   RuleWidths SourceMap SourceSubstitution Substitution SubstitutionJudgment.
 Import ListNotations.
 
@@ -66,12 +66,6 @@ Proof.
   - unfold sg_mor, es, k. cbn [entries]. rewrite total_app. reflexivity.
 Qed.
 
-Local Lemma instantiate_weakened k args t : length args = k -> sub (at_ args) (wk k t) = t.
-Proof.
-  intro width. rewrite substitute_weakened_morphism_term. apply sub_tm_identity.
-  intro i. now apply morphism_arguments_lookup_ambient.
-Qed.
-
 Theorem carrier_object_source_map_typed Σ Γ d later earlier σ τ h :
   let es := later ++ carrier :: earlier in
   let j := total entry_size later in
@@ -107,7 +101,7 @@ Proof.
     change (derivable Σ (j_tm Γ (nth (total mor_size later) h (var 0))
       (maps [sub (at_ (skipn (S (total mor_size later)) h)) (wk (total mor_size earlier) (nth (total entry_size later) σ (var 0)))]
         (sub (at_ (skipn (S (total mor_size later)) h)) (wk (total mor_size earlier) (nth (total entry_size later) τ (var 0))))))) in typed.
-    now rewrite !instantiate_weakened in typed.
+    now rewrite !instantiate_weakened_telescope_term in typed.
 Qed.
 
 Corollary carrier_source_at_recorded_prefix Σ Γ self d subsequent later earlier σ τ h ones :

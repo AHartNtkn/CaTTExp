@@ -55,7 +55,7 @@ impl Checker {
             }
             tys.push(self.st.inst_ty(e.ty, &gens[..i]));
         }
-        // kinds: 0 object, 1 node, 2 cell
+        // kinds: 0 object, 1 node, 2 cell, 3 left out of the reading (below)
         let mut kind = vec![0u8; n];
         for i in 0..n {
             if tys[i] == self.st.star {
@@ -70,40 +70,6 @@ impl Checker {
                 kind[i] = 1;
             } else {
                 kind[i] = 2;
-            }
-        }
-        // nodes the type does not mention, and the cells over them, stand
-        // outside the tree: the one cell of the side condition need not use
-        // every generator (sheet §2.2), and such a coherence is the one over
-        // the rest of the context. Kind 3: an unused node or cell.
-        {
-            let ty0 = self.st.inst_ty(hd.ty, &gens);
-            let mut ws = vec![];
-            self.tms_in_ty_pub(ty0, &mut ws);
-            let mut vs = vec![];
-            for w in ws { self.st.vars_in(w, &mut vs); }
-            let inty: std::collections::HashSet<TmId> = vs.iter().map(|v| self.st.var(*v)).collect();
-            let mut dropped: std::collections::HashSet<TmId> = std::collections::HashSet::new();
-            let kind0 = kind.clone();
-            for i in 0..n {
-                if kind[i] == 1 && !inty.contains(&gens[i]) {
-                    kind[i] = 3;
-                    dropped.insert(gens[i]);
-                } else if kind[i] == 2 {
-                    let mut ws = vec![];
-                    self.tms_in_ty_pub(tys[i], &mut ws);
-                    let mut vs = vec![];
-                    for w in ws { self.st.vars_in(w, &mut vs); }
-                    if vs.iter().any(|v| { let t = self.st.var(*v); dropped.contains(&t) }) {
-                        kind[i] = 3;
-                        dropped.insert(gens[i]);
-                    }
-                }
-            }
-            // with no cell left the coherence is a unit (an empty cell); the
-            // tree with its cells reads it as before
-            if !kind.contains(&2) {
-                kind = kind0;
             }
         }
         // vertices: union of nodes joined by cells (the lowest ends of a cell)
@@ -195,6 +161,94 @@ impl Checker {
         if roots.len() != 1 {
             return Err("(planar): with directed cells the multigraph must be one tree (several trees have no total composite; not in this slice)".into());
         }
+        for i in 0..n {
+            if kind[i] == 0 && !produced.contains_key(&gens[i]) && !consumed.contains_key(&gens[i]) {
+                return Err(format!("(planar): the context is not one tree: the object {} is on no node", self.pp(gens[i])));
+            }
+        }
+        // every vertex is reached from the root (no cycle beside the tree)
+        let mut stack = vec![roots[0]];
+        let mut reached = 0;
+        while let Some(v) = stack.pop() {
+            reached += 1;
+            stack.extend(vins[&v].iter().filter_map(|x| produced.get(x)));
+        }
+        if reached != verts.len() {
+            return Err("(planar): the context is not one tree: some nodes form a cycle off the root".into());
+        }
+        // dimension 1: the one map from the inputs to the output of the type
+        if self.op_parts(hd.ty).is_some() {
+            for &v in verts.iter().filter(|v| has_cells.contains(v)) {
+                let own: Vec<usize> = (0..n).filter(|&i| match kind[i] { 1 => reps[&gens[i]] == v, 2 => reps[&cell_node[&gens[i]]] == v, _ => false }).collect();
+                self.vertex_ps(&own, &gens, &tys, &kind)?;
+            }
+            let ty = self.st.inst_ty(hd.ty, &gens);
+            self.check_ty(ty)?;
+            self.slot_tree_img(&es, hd.ty, &gens).map_err(|e| format!("(planar) side condition fails: {}", e))?;
+            self.cnt.heads_checked += 1;
+            let info = HeadInfo { coh_case: false };
+            self.heads.insert(h, info);
+            self.slot_heads.insert(h);
+            return Ok(info);
+        }
+        // The one cell of the side condition need not use every generator
+        // (sheet §2). Let s and u be the lowest maps of the type. A vertex that
+        // is not part of the composite s is left out, since no cell from s to u
+        // uses it. If s and u have the same node at a vertex, no cell there is
+        // used either, as Θ_v has no cell from a node to itself but identities.
+        // So that vertex is read as this node, and its shape need not stand
+        // with the others. The whole context is a tree by the checks above and
+        // `vertex_ps`: no entry stands beside it (Δ ⊢ps, S172)
+        let ty = self.st.inst_ty(hd.ty, &gens);
+        self.check_ty(ty)?;
+        self.slot_allowed_ty(ty, &mut std::collections::HashSet::new())?;
+        let (low, s0, u0) = self.lowest_maps(ty)?;
+        let (fs, fu) = (self.slot_img(s0)?, self.slot_img(u0)?);
+        let (mut ns, mut nu) = (std::collections::HashSet::new(), std::collections::HashSet::new());
+        Self::forest_vars(&fs, &mut ns);
+        Self::forest_vars(&fu, &mut nu);
+        for &v in &verts {
+            let own: Vec<usize> = (0..n).filter(|&i| match kind[i] { 1 => reps[&gens[i]] == v, 2 => reps[&cell_node[&gens[i]]] == v, _ => false }).collect();
+            let at = |f: &std::collections::HashSet<TmId>| own.iter().map(|&i| gens[i]).find(|g| f.contains(g));
+            let (a, b) = (at(&ns), at(&nu));
+            if a != b {
+                continue;
+            }
+            if has_cells.remove(&v) {
+                self.vertex_ps(&own, &gens, &tys, &kind)?;
+                vgap.remove(&v);
+            }
+            for i in own {
+                if Some(gens[i]) != a { kind[i] = 3; }
+            }
+            if a.is_none() {
+                vins.remove(&v);
+                vout.remove(&v);
+            }
+        }
+        if has_cells.is_empty() {
+            // no cell is left: s = u, and the one cell is an identity
+            if fs != fu {
+                return Err("(planar) side condition fails: the lowest maps of the type are different composites, and no cell goes between them".into());
+            }
+            self.cnt.heads_checked += 1;
+            let info = HeadInfo { coh_case: true };
+            self.heads.insert(h, info);
+            self.slot_heads.insert(h);
+            return Ok(info);
+        }
+        let verts: Vec<TmId> = verts.into_iter().filter(|v| vins.contains_key(v)).collect();
+        for i in 0..n {
+            if kind[i] == 0 && !verts.iter().any(|v| vout[v] == gens[i] || vins[v].contains(&gens[i])) {
+                kind[i] = 3;
+            }
+        }
+        produced.retain(|_, v| vins.contains_key(v));
+        let consumed: std::collections::HashSet<TmId> = verts.iter().flat_map(|v| vins[v].clone()).collect();
+        let roots: Vec<TmId> = verts.iter().copied().filter(|v| !consumed.contains(&vout[v])).collect();
+        if roots.len() != 1 {
+            return Err("(planar) side condition fails: the nodes that the type mentions are not one tree".into());
+        }
         // the input word: objects and the shapes of the vertices with cells,
         // left to right; a vertex's shape stands after the subwords of its
         // first g_v inputs
@@ -262,39 +316,13 @@ impl Checker {
                 dev.val.insert(gens[i], lt);
             }
         }
-        // the type, and the lowest maps' forests up to the node at each spine vertex
-        let ty = self.st.inst_ty(hd.ty, &gens);
-        self.check_ty(ty)?;
-        let mut seen = std::collections::HashSet::new();
-        self.slot_allowed_ty(ty, &mut seen)?;
-        let mut a = ty;
-        let (s0, u0) = loop {
-            match self.st.tyv(a) {
-                // a ≡ left in the type after contraction is a cell like any
-                // other here, as in the bare form (check_slot_head)
-                Ty::Eqv(b, _, _) if self.op_parts(b).is_none() => a = b,
-                // the lowest level may itself be a ≡ between the maps (an
-                // invertible cell over them), as in the bare form
-                Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) | Ty::Eqv(b, s, u) => {
-                    if self.op_parts(b).is_some() && b != star {
-                        let tg = self.cell_gap(a)?;
-                        if let Some(wg) = word_gap {
-                            if tg != wg {
-                                return Err(format!("(planar) side condition fails: the shapes stand in gap {} of the composite ({} object(s) before them), but the type is a cell in gap {}", wg, wg, tg));
-                            }
-                        }
-                        break (s, u);
-                    }
-                    if b == star {
-                        return Err("(SLOT-coh): the type must be a cell type of dimension ≥ 2".into());
-                    }
-                    a = b;
-                }
-                _ => return Err("(SLOT-coh): the type must be a cell type of dimension ≥ 2".into()),
+        if let Some(wg) = word_gap {
+            let tg = self.cell_gap(low)?;
+            if tg != wg {
+                return Err(format!("(planar) side condition fails: the shapes stand in gap {} of the composite ({} object(s) before them), but the type is a cell in gap {}", wg, wg, tg));
             }
-        };
-        let fs = self.slot_img(s0)?;
-        let fu = self.slot_img(u0)?;
+        }
+        // the lowest maps' forests up to the node at each spine vertex
         let shape = |f: &[STree]| -> Vec<STree> {
             fn go(t: &STree, r: &HashMap<TmId, TmId>) -> STree {
                 match t {
@@ -361,6 +389,48 @@ impl Checker {
         self.slot_heads.insert(h);
         self.slot_l.insert(h, (h0, lmap));
         Ok(info)
+    }
+
+    /// a type of cells at its lowest level, and the two maps that it is between
+    fn lowest_maps(&mut self, ty: TyId) -> R<(TyId, TmId, TmId)> {
+        let mut a = ty;
+        loop {
+            match self.st.tyv(a) {
+                Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) | Ty::Eqv(b, s, u) if b != self.st.star => {
+                    if self.op_parts(b).is_some() { return Ok((a, s, u)); }
+                    a = b;
+                }
+                _ => return Err("(SLOT-coh): the type must be a cell type of dimension ≥ 2".into()),
+            }
+        }
+    }
+
+    /// Θ_v is a globular pasting context: its nodes read as maps p → q
+    fn vertex_ps(&mut self, own: &[usize], gens: &[TmId], tys: &[TyId], kind: &[u8]) -> R<()> {
+        let star = self.st.star;
+        let mut es: Vec<Entry> = vec![Entry { ty: star, marks: Marks::default() }; 2];
+        let mut lv: HashMap<TmId, TmId> = HashMap::new();
+        let (p, q) = (self.st.lvl(0), self.st.lvl(1));
+        fn go(ck: &mut Checker, a: TyId, hom: TyId, lv: &HashMap<TmId, TmId>) -> R<TyId> {
+            let (b, s, u) = match ck.st.tyv(a) {
+                Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) => (b, s, u),
+                _ => return Err("(planar): an entry is not a cell between nodes".into()),
+            };
+            let b = if ck.op_parts(b).is_some() { hom } else { go(ck, b, hom, lv)? };
+            match (lv.get(&s), lv.get(&u)) {
+                (Some(&s), Some(&u)) => Ok(ck.st.arr(b, s, u)),
+                _ => Err("(planar): the ends of a cell are not entries of its vertex".into()),
+            }
+        }
+        let hom = self.st.arr(star, p, q);
+        for &i in own {
+            let ty = if kind[i] == 1 { hom } else { go(self, tys[i], hom, &lv)? };
+            let l = self.st.lvl(es.len() as u32);
+            lv.insert(gens[i], l);
+            es.push(Entry { ty, marks: Marks::default() });
+        }
+        let c = self.st.ctxs.intern(es);
+        crate::pasting::is_pasting(&self.st, c).map_err(|e| format!("(planar): the cells at one vertex are not a pasting context: {}", e))
     }
 
     /// some argument is a cell in gap 0 of unary maps

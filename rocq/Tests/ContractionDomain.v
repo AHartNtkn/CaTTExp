@@ -22,9 +22,14 @@ Proof.
       * reflexivity.
       * now left.
       * exists (v 1). reflexivity.
-      * intros [|[|[|[|[|x]]]]] inside eq; cbn in *; try contradiction; lia.
+      * intros x inside eq.
+        change (In x [0; 1; 2; 3; 4]) in inside.
+        destruct inside as [<-|[<-|[<-|[<-|[<-|[]]]]]];
+          [apply Nat.le_refl|contradiction eq|contradiction eq|contradiction eq|contradiction eq].
       * intros z eq. inversion eq. lia.
-    + intros [|[|[|[|[|x]]]]] inside; cbn in *; intuition lia.
+    + intros x inside.
+      change (In x [2; 3; 4]) in inside.
+      destruct inside as [<-|[<-|[<-|[]]]]; exact (fun impossible => impossible).
   - exists (Vertex (Glob 2 []) 0 3 [Edge 4]). split.
     + constructor; [reflexivity | cbn; lia | constructor; [reflexivity | constructor] |].
       constructor; [constructor; reflexivity | constructor].
@@ -37,7 +42,10 @@ Local Abbreviation names_left := (rest contracted).
 Local Lemma only_map_declaration c Xs Y : In c names_left ->
   base_of (view (lookup c)) = Some (map var Xs, v Y) -> c = 2 /\ Xs = [4] /\ Y = 3.
 Proof.
-  intros inside shape. destruct c as [|[|[|[|[|c]]]]]; cbn in *; try discriminate; try (intuition lia).
+  intros inside shape.
+  change (In c [2; 3; 4]) in inside.
+  destruct inside as [<-|[<-|[<-|[]]]]; [|discriminate shape|discriminate shape].
+  change (Some ([v 4], v 3) = Some (map var Xs, v Y)) in shape.
   destruct Xs as [|X [|X' Xs]]; inversion shape; now subst.
 Qed.
 
@@ -72,8 +80,14 @@ Proof.
   change (the_cell lookup names_left (maps (map var [4]) (v 3)) [surviving]).
   apply one_map. split.
   - exists surviving. split; [reflexivity|]. split; [|reflexivity].
-    eapply piece_vertex with (Xs := [4]); try reflexivity; try (cbn; tauto).
-    apply pieces_cons with (ins := [4]) (ins' := []); [constructor; cbn; tauto|constructor].
+    apply piece_vertex with (Xs := [4]).
+    + exact (or_introl eq_refl).
+    + exact (or_intror (or_introl eq_refl)).
+    + reflexivity.
+    + exact I.
+    + apply pieces_cons with (ins := [4]) (ins' := []).
+      * apply piece_edge; [exact (or_intror (or_intror (or_introl eq_refl)))|reflexivity].
+      * constructor.
   - intros z map. now rewrite (unique_map _ map).
 Qed.
 
@@ -88,11 +102,18 @@ Proof.
   set (values := fun x => if x =? 2 then [surviving] else [GE x]).
   change (value_of lookup names_left (coh parallel_context parallel_map (vs 0 (length parallel_context))) (flat_map (image values) [surviving])).
   eapply value_coh with (st := contracted); [exact contraction|exact the_surviving_map|].
-  intros [|[|[|[|[|x]]]]] inside; cbn in inside; try (intuition lia).
-  - eapply value_var with (Xs := [4]) (Y := 3); cbn; try tauto; try reflexivity.
-    constructor; [cbn; tauto|constructor].
-  - constructor; cbn; auto.
-  - constructor; cbn; auto.
+  intros x inside.
+  change (In x [2; 3; 4]) in inside.
+  destruct inside as [<-|[<-|[<-|[]]]].
+  - change (value_of lookup names_left (v 2) [GN 2 (map GE [4])]).
+    apply value_var with (Y := 3).
+    + exact (or_introl eq_refl).
+    + constructor; [exact (or_intror (or_intror (or_introl eq_refl)))|constructor].
+    + exact (or_intror (or_introl eq_refl)).
+    + reflexivity.
+    + exact I.
+  - apply value_ob; [exact (or_intror (or_introl eq_refl))|reflexivity].
+  - apply value_ob; [exact (or_intror (or_intror (or_introl eq_refl)))|reflexivity].
 Qed.
 
 Example checker_ignores_removed_arguments : eval 32 lookup names_left at_map = Some [surviving].
@@ -141,9 +162,15 @@ Proof.
   intros next. remember mixed_initial as start in next.
   destruct next as [st c y u g B l r present present_y declaration ends absent maximal earlier].
   subst st.
-  specialize (maximal 1 ltac:(cbn; tauto) I).
+  specialize (maximal 1 (or_intror (or_introl eq_refl)) I).
   assert (chosen : c = 1).
-  { destruct c as [|[|[|[|[|[|[|c]]]]]]]; cbn in *; intuition (lia || discriminate). }
+  {
+    change (In c [0; 1; 2; 3; 4; 5; 6]) in present.
+    destruct present as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]];
+      try discriminate declaration.
+    - change (2 <= 1) in maximal. lia.
+    - reflexivity.
+  }
   subst c. cbn [rest]. unfold without.
   intros survives. apply filter_In in survives as [_ kept].
   now rewrite Nat.eqb_refl in kept.

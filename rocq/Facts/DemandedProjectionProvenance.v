@@ -90,7 +90,7 @@ Qed.
 Corollary recursive_demanded_projection_recovers_value previous hid Z vis w :
   signature_checks_sound previous ->
   star_term [] hid (Some Z) w -> val_source w = core Z ->
-  value_structures_checked previous hid Z w ->
+  value_origins_checked previous hid Z w ->
   exists bound, forall fuel, bound <= fuel ->
   recursive_demanded_projection fuel previous hid Z vis
     (wk (total entry_size vis) (val_total w)) (wk (total entry_size vis) (val_map w)) = true.
@@ -105,11 +105,6 @@ Qed.
 (* Provenance whose recursive projections are displayed in the source
    or in the demand. Pulled values and nested structures are separate. *)
 Inductive displayed_projection_origin hid Z vis : tm -> tm -> Prop :=
-| origin_ambient S_ p :
-    over_ctx (total entry_size hid) (core Z) ->
-    over_ctx (total entry_size (vis ++ hid)) S_ ->
-    over_ctx (total entry_size (vis ++ hid)) p ->
-    displayed_projection_origin hid Z vis S_ p
 | origin_core :
     displayed_projection_origin hid Z vis (core_at vis Z) (id_ob (core_at vis Z))
 | origin_carrier i p :
@@ -165,18 +160,11 @@ Theorem recursive_demanded_projection_complete previous hid Z vis S_ p :
     recursive_demanded_projection fuel previous hid Z vis S_ p = true.
 Proof.
   intros origin. induction origin as
-    [S_ p base ambient projected| |i p carrier raw|i F p family source [bound source_ok]
+    [|i p carrier raw|i F p family source [bound source_ok]
     |flip S_ k p source [bound source_ok]
     |flip g N X Q a x p N_fixed Q_fixed a_fixed source [bound source_ok]
     |flip g N X a p source [source_bound source_ok] leg [leg_bound leg_ok]
     |flip N X F x M G r p fixed source [bound source_ok]].
-  - exists 0. intros fuel _.
-    apply recursive_demanded_projection_direct.
-    unfold direct_demanded_projection, demanded_projection.
-    do 2 (apply orb_true_iff; left).
-    apply andb_true_iff. split.
-    + apply andb_true_iff. split; now apply over_last_iff.
-    + now apply over_last_iff.
   - exists 0. intros fuel _.
     apply recursive_demanded_projection_direct.
     unfold direct_demanded_projection. apply orb_true_iff. right.
@@ -219,29 +207,16 @@ Proof.
     apply source_ok. lia.
 Qed.
 
-(* An ordinary family over the core with all its parts over the ambient
-   context uses precisely the ambient leaf of the recursive search. *)
-Lemma ambient_itself_projection_origin hid Z vis v side G :
+(* Shape placement of any ambient family still implies a raw projection.
+   The production search additionally requires a recorded value origin. *)
+Lemma ambient_itself_projection_is_raw hid Z vis v side G :
   star_term [] hid (Some Z) (itself (core Z) (Fam v side G)) ->
-  displayed_projection_origin hid Z vis
+  lies_over hid Z vis
     (wk (total entry_size vis) (part_of G 0))
     (wk (total entry_size vis) (part_of G 1)).
 Proof.
   intro placed.
-  assert (family : family_ok [] hid (Some Z) (core Z) (Fam v side G))
-    by now inversion placed.
-  inversion family; subst; try discriminate.
-  assert (width : length G = fib_size) by assumption.
-  assert (parts : Forall (over_ctx (total entry_size hid)) G) by assumption.
-  assert (weaken : forall t, over_ctx (total entry_size hid) t ->
-    over_ctx (total entry_size (vis ++ hid)) (wk (total entry_size vis) t)).
-  { intros t [u <-]. exists u.
-    now rewrite wk_add, PlacesAmbientSyntax.total_entry_size_app. }
-  assert (component : forall j, j <= 1 -> over_ctx (total entry_size hid) (part_of G j)).
-  { intros j small. unfold part_of. apply Forall_forall with (x := nth (7 - j) G (var 0)) in parts;
-      [exact parts|].
-    apply nth_In. unfold fib_size in width. lia. }
-  apply origin_ambient; [assumption|apply weaken, component; lia|apply weaken, component; lia].
+  exact (lies_value hid Z vis (itself (core Z) (Fam v side G)) placed eq_refl).
 Qed.
 
 (* A direct Val wrapper has no effect on the displayed total and map.
@@ -278,7 +253,7 @@ Qed.
 Theorem fixed_b_eventually_recovers_pullback hid Z vis X f N F :
   let w := pulled X f N F in
   star_term [] hid (Some Z) w ->
-  (exists bound, forall fuel, bound <= fuel -> value_structures_checked (checks_at fuel) hid Z w) ->
+  (exists bound, forall fuel, bound <= fuel -> value_origins_checked (checks_at fuel) hid Z w) ->
   exists bound, forall fuel, bound <= fuel ->
     fixed_b fuel vis hid (Some Z) (wk (total entry_size vis) (val_total w)) = true.
 Proof.
@@ -329,7 +304,7 @@ Theorem ordinary_from_b_eventually_recovers_value hid Z vis es w flip g i x :
   let E := wk width (val_total w) in let N := wk width (val_source w) in
   let p := wk width (val_map w) in
   carrier_at es i -> g <= 1 -> star_term [] hid (Some Z) w ->
-  (exists bound, forall fuel, bound <= fuel -> value_structures_checked (checks_at fuel) hid Z w) ->
+  (exists bound, forall fuel, bound <= fuel -> value_origins_checked (checks_at fuel) hid Z w) ->
   (exists bound, forall fuel, bound <= fuel -> fixed_b fuel visible hid (Some Z) E = true) ->
   (exists bound, forall fuel, bound <= fuel -> fixed_b fuel visible hid (Some Z) N = true) ->
   exists bound, forall fuel, bound <= fuel ->
@@ -353,7 +328,7 @@ Corollary fixed_step_recovers_pullback previous hid Z vis X f N F :
   let w := pulled X f N F in
   signature_checks_sound previous ->
   star_term [] hid (Some Z) w ->
-  value_structures_checked previous hid Z w ->
+  value_origins_checked previous hid Z w ->
   exists bound, forall fuel, bound <= fuel ->
     fixed_step previous fuel vis hid (Some Z) (wk (total entry_size vis) (val_total w)) = true.
 Proof.
@@ -371,7 +346,7 @@ Theorem ordinary_from_step_recovers_value previous hid Z vis es w flip g i x :
   signature_checks_sound previous ->
   carrier_at es i -> g <= 1 ->
   star_term [] hid (Some Z) w ->
-  value_structures_checked previous hid Z w ->
+  value_origins_checked previous hid Z w ->
   check_fixed previous visible hid (Some Z) E = true ->
   check_fixed previous visible hid (Some Z) N = true ->
   exists bound, forall fuel, bound <= fuel ->

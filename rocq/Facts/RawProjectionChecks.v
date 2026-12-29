@@ -26,6 +26,18 @@ Proof.
   - exact (based_test_sound (hom_of (followed (cell k g A t u) C q')) (wk 1 q) w).
 Qed.
 
+(* The declarative relation still permits this ambient leaf. This test
+   records the missing evidence in the raw relation and is used only in proofs. *)
+Definition raw_ambient_projection_b hid Z vis S_ q : bool :=
+  let width := total entry_size (vis ++ hid) in
+  over_last (total entry_size hid) (core Z) &&
+  over_last width S_ && over_last width q.
+
+Definition raw_demanded_projection previous : projection_test :=
+  fun hid Z vis S_ q =>
+    raw_ambient_projection_b hid Z vis S_ q ||
+    demanded_projection previous hid Z vis S_ q.
+
 Local Lemma ambient_weakened_parts hid vis t :
   over_ctx (total entry_size (vis ++ hid)) t ->
   exists u, over_ctx (total entry_size hid) u /\ wk (total entry_size vis) u = t.
@@ -95,8 +107,7 @@ Lemma demanded_projection_sound previous hid Z vis S_ q :
   demanded_projection previous hid Z vis S_ q = true ->
   lies_over hid Z vis S_ q.
 Proof.
-  intros sound. unfold demanded_projection. rewrite orb_true_iff.
-  intros [ambient|known]; [now apply raw_ambient_projection_sound|].
+  intros sound. unfold demanded_projection. intro known.
   destruct (check_lies previous hid Z vis S_) as [p|] eqn:found; [|discriminate].
   apply eqtm_eq in known. subst p. now apply (check_lies_sound previous sound).
 Qed.
@@ -170,9 +181,22 @@ Proof.
   intros sources_sound target_sound. unfold last_comparison_b.
   destruct comparison as [| |k g B u w]; try discriminate.
   destruct k; try discriminate.
-  destruct (slice_target_candidate A (cell Eq g B u w)) as [q'|] eqn:target_result; [|discriminate].
   destruct (slice_source_candidate A w) as [q|] eqn:source_result; [|discriminate].
-  rewrite !andb_true_iff. intros [[[projection target_ok] displayed] right].
+  rewrite andb_true_iff, orb_true_iff. intros [projection choice].
+  assert (exists q',
+    let c := followed A (core_at vis Z) q' in
+    eqty (cell Eq g B u w) (eqT (ty_of (hom_of c)) (term c) w) &&
+    slice_right_test A (core_at vis Z) q' q w &&
+    target hid Z vis (snd (base_type A)) q' = true) as (q' & matched).
+  {
+    destruct choice as [canonical|displayed].
+    - destruct (slice_target_candidate A (cell Eq g B u w)) as [q'|] eqn:target_result;
+        [now exists q'|discriminate].
+    - apply existsb_exists in displayed as (p & _ & matched).
+      now exists (unwk 1 p).
+  }
+  apply andb_true_iff in matched as [comparison_ok target_ok].
+  apply andb_true_iff in comparison_ok as [displayed right].
   apply eqty_eq in displayed. apply slice_right_test_sound in right.
   exists q, q', w. split; [exact displayed|].
   exact (conj (sources_sound _ _ _ _ _ projection) (conj (target_sound _ _ _ _ _ target_ok) right)).

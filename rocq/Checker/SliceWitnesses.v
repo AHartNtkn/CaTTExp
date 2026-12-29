@@ -22,13 +22,6 @@ Definition slice_target_candidate (A comparison : ty) : option tm :=
   | _ => None
   end.
 
-(* This recognizes the ambient leaf permitted by the current raw side rule.
-   The three weakenings do not test type formation or any fibration data. *)
-Definition raw_ambient_projection_b hid Z vis S_ q : bool :=
-  let width := total entry_size (vis ++ hid) in
-  over_last (total entry_size hid) (core Z) &&
-  over_last width S_ && over_last width q.
-
 Definition slice_carrier_projection (Z : tm) (vis : list entry) (i : nat) : option tm :=
   match i with
   | 0 => None
@@ -47,7 +40,6 @@ Definition list_projection_test := list entry -> tm -> list entry -> list tm -> 
 
 Definition demanded_projection previous : projection_test :=
   fun hid Z vis S_ q =>
-    raw_ambient_projection_b hid Z vis S_ q ||
     match check_lies previous hid Z vis S_ with
     | Some found => eqtm found q
     | None => false
@@ -89,19 +81,28 @@ Definition first_comparison_b (sources : list_projection_test) hid Z vis es A w 
 
 Definition last_comparison_b (sources : list_projection_test) (target : projection_test)
   hid Z vis A comparison : bool :=
-  match comparison, slice_target_candidate A comparison with
-  | cell Eq _ _ _ w, Some q' =>
+  match comparison with
+  | cell Eq _ _ compared w =>
       match slice_source_candidate A w with
       | Some q =>
           let C := core_at vis Z in
-          let c := followed A C q' in
-          sources hid Z vis (fst (base_type A)) q &&
-            target hid Z vis (snd (base_type A)) q' &&
+          let matches q' :=
+            let c := followed A C q' in
             eqty comparison (eqT (ty_of (hom_of c)) (term c) w) &&
-            slice_right_test A C q' q w
+            slice_right_test A C q' q w &&
+            target hid Z vis (snd (base_type A)) q' in
+          (* Try the generated layout first. A coherence presented in an
+             equivalent order can display its target map in another slot. *)
+          sources hid Z vis (fst (base_type A)) q &&
+          ((match slice_target_candidate A comparison with
+            | Some q' => matches q'
+            | None => false
+            end) ||
+           existsb (fun displayed => matches (unwk 1 displayed))
+             (displayed_coherence_args compared))
       | None => false
       end
-  | _, _ => false
+  | _ => false
   end.
 
 Definition displayed_comma_sides_b (source : projection_test) hid Z vis N Q a x p :=

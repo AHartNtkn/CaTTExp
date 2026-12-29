@@ -231,6 +231,7 @@ Facts/SymbolApplicationFormation.v
 Facts/BinaryProductFormation.v
 Facts/CoreFormation.v
 Facts/PullbackFormation.v
+Facts/SelfPullFormation.v
 Facts/ArrowsOverFormation.v
 Facts/FillersOverFormation.v
 Facts/FillersOverGeneratorTyping.v
@@ -334,6 +335,7 @@ Facts/LiftComponentSubstitution.v
 Facts/LiftSignatureSubstitution.v
 Facts/LiftRenaming.v
 Facts/LiftCarrierFormation.v
+Facts/ElMorphismFormation.v
 Facts/OrdinaryMorphismFormation.v
 Facts/AmbientOperationFormation.v
 Facts/RecordedObjectSourceFormation.v

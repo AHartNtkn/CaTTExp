@@ -16,12 +16,10 @@ Definition displayed_pullback_args (P : sg) : option (tm * tm * tm * tm * tm) :=
   | _ => None
   end.
 
+(* The decoded total and map are the family of the declared carrier.
+   Ambient terms alone provide no witness for the other fibration data. *)
 Definition displayed_family_origin (hid : list entry) (N E p : tm) : option family :=
-  let width := total entry_size hid in
-  if over_last width N && over_last width E && over_last width p then
-    (* Only the total and map are observed by raw family placement. *)
-    Some (Fam Cocart After [E; E; E; E; E; E; p; E])
-  else match N with
+  match N with
   | var i =>
       match el_of hid i with
       | Some F => if eqtm E (fam_total F) && eqtm p (fam_map F) then Some F else None

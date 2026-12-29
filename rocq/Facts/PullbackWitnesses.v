@@ -32,21 +32,13 @@ Lemma displayed_family_origin_sound hid Z N E p F :
   family_ok [] hid (Some Z) N F /\ fam_total F = E /\ fam_map F = p.
 Proof.
   unfold displayed_family_origin.
-  destruct (over_last (total entry_size hid) N && over_last (total entry_size hid) E &&
-    over_last (total entry_size hid) p) eqn:ambient.
-  - intros [= <-]. split; [|now split].
-    apply andb_true_iff in ambient as [source_total map].
-    apply andb_true_iff in source_total as [source total_eq].
-    apply over_last_iff in source, total_eq, map.
-    apply family_over; [exact source| |reflexivity].
-    repeat (first [apply Forall_cons; [assumption|] | apply Forall_nil]).
-  - destruct N as [i| | | | | | | | |]; try discriminate.
-    destruct (el_of hid i) as [actual|] eqn:family; [|discriminate].
-    destruct (eqtm E (fam_total actual) && eqtm p (fam_map actual))
+  destruct N as [i| | | | | | | | |]; try discriminate.
+  destruct (el_of hid i) as [actual|] eqn:family; [|discriminate].
+  destruct (eqtm E (fam_total actual) && eqtm p (fam_map actual))
       eqn:matches; [|discriminate].
-    intros [= <-]. apply andb_true_iff in matches as [total_eq map].
-    apply eqtm_eq in total_eq, map. subst E p.
-    split; [now apply family_el|now split].
+  intros [= <-]. apply andb_true_iff in matches as [total_eq map].
+  apply eqtm_eq in total_eq, map. subst E p.
+  split; [now apply family_el|now split].
 Qed.
 
 Lemma recover_family_origin_sound recover hid Z N E p F :

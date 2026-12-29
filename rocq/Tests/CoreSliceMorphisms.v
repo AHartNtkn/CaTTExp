@@ -64,15 +64,32 @@ Definition core_slice_object_in_map_position v s :=
 Definition core_slice_wrong_source v s :=
   point_signature v s (fun _ => var fib_size).
 
-(* The composite of the two identities is a well-typed ambient projection.
-   An ambient object can also pass the raw side rule in this position,
-   where the full generator check still requires a map. *)
-Definition core_slice_projection_tests (_ : unit) : list test :=
+(* Neither the composite nor the object supplies a recorded family.
+   The proofs in CoreSliceProjectionPremises retain their raw acceptance. *)
+(* Vignette 99:28: ambient Z, c : Core(Z) → Core(Z), and the independent
+   E : Fib(Core(Z)) used as the value of the operation a. *)
+Local Definition unrecorded_core_projection v s :=
+  let fibration := map (fun i => fib_ty v s (core (var (S i)))
+    (var (i - 1)) (var (i - 2)) i (var (i - 3)) (var (i - 4))
+    (var (i - 5)) (var (i - 6)) (var (i - 7))) (rev (seq 0 fib_size)) in
+  let core_z := core (var 0) in
+  let gamma := fibration ++ [maps [core_z] core_z; star] in
+  let C := core (var (S fib_size)) in
+  let E := itself C (Fam v s (vs 0 fib_size)) in
+  let es := carrier_over_core v s C in
+  let k := total entry_size es in
+  let a := field (maps [wk k C] (var (k - 1))) [None] in
+  let oa := over (wk (S k) (var fib_size)) in
+  let wa := over_value (wkv (S (S k)) E) None in
+  T gamma (gen (Sg First (wa :: oa :: a :: es)) 0).
+
+Definition core_slice_projection_refusals (_ : unit) : list test :=
   both (fun v s =>
     let P := core_slice_composite v s in
     [signature_ok P;
      T (ambient v s) (gen P 0);
-     signature_ok (core_slice_object_in_map_position v s)]).
+     signature_ok (core_slice_object_in_map_position v s);
+     unrecorded_core_projection v s]).
 
 Definition core_slice_refusals (_ : unit) : list test :=
   both (fun v s =>

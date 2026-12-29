@@ -14,8 +14,8 @@
 
 ## What it gives together with our results
 
-1. **The maps φ_q of `../associativity-from-connection.md` §4 are not needed.** R(e) := α(e, p e → 1) has Rj ≡ ζ, and R(λ) ≡ 1 by (nat), as for κ₂ in step 5 there. So in K₀ *associativity in Z follows if ζ : Z → Z is an equivalence.*
-2. **Associativity holds in truncated objects** *(unread)*. Let Z be `trunc n`. By Proposition T (§4e there) (P) holds in Z. ζ comes with a : 1 → ζ, and composition with a is invertible. Theorem C, used in Z itself, makes a invertible. So ζ is an equivalence, and 1 applies.
+1. **The maps φ_q of `../associativity-from-connection.md` §4 are not needed.** R(e) := α(e, p e → 1) has Rj ≡ ζ, and R(λ) ≡ 1 by (nat), as for κ₂ in step 5 there. So in K₀ *associativity in Z follows if ζ : Z → Z is an equivalence.* For this, §5 of the answer is run with Z itself and not with I ∨ I: E goes from ⊤ to Z with transport z, m and n are any composable arrows out of z, and W = I ∨ Z. It uses only Rj ≃ 1 and Rλ ≃ 1. It gives (q ; m) ; n = q ; (m ; n) in W, and W → Z sends q to any arrow into z.
+2. **Associativity holds in truncated objects** *(read, holds: Update 13)*. Let Z be `trunc n`. By Proposition T (§4e there) (P) holds in Z, for all m and with parameters. ζ comes with a : 1 → ζ, which is cocartesian for the family Z → ⊤, with parameters. Theorem C for this family makes a invertible. So ζ is an equivalence, and 1 applies.
 3. **The ends of I in K₀.** §1 gives that {1} → I is monic, and that arrows out of 1 stay at 1, without associativity.
 
 ## What is left

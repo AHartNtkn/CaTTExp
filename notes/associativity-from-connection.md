@@ -284,7 +284,7 @@ So a separating model with (no-lift-data) is a model in which **the walking arro
 
 *Proof.* The first claims hold since t has the ends 0 and 1, and I → ⊤ kills t. For composites take the free pair of arrows J. By (1) of the chain comparison, Hom_J(0, 2) ≡ K × K by the two collapses. Both sides have the components (t, t). For the 2-cells, take the square with constant top and left side, bottom p, right side p and filler 1. Precompose it with t in one of its two variables. By (arrow) this is a 2-cell between p and pᵗ, and the other variable gives the other direction. ∎
 
-In the first of these cells the parameter S stands on the left, and in the second between the two factors I. So they are not yet natural in the same gap.
+In the first of these cells the parameter S stands on the left, and in the second between the two factors I. So they are not yet natural in the same gap. *Later:* `conjectures/outbox/associativity-from-units-endomorphisms.md` §3 gets both directions in the same gap, from a minimum and a maximum with the same filler (first reading).
 
 **What this says.**
 - *The argument that the universal property of families forces t ≡ i does not exist in this form.* Families can't tell t from i (K1), unless 0 ↓ I is itself a family, and that is the claim. So (con) at (mor) and descent, used on families that are glued from given ones, can't prove (thin).
@@ -299,6 +299,8 @@ In the first of these cells the parameter S stands on the left, and in the secon
 
 *(thin) ⟹ (cone):* max is a map I × I → I by the rectangle note §1. So with (no-lift-data) these are all one statement: (P), (thin), (cone), and "min and max are maps out of I × I", the hypothesis of Theorem A. By the cone test it is also enough to have a map E → I that is 1 on the fibre over 0, where E → I is the family with transport I → ⊤.
 
+**The same statement about endomorphisms.** *From `…-endomorphisms.md`; §1 there checked, §2 followed but not checked in detail.* (thin) holds iff every arrow i → i in K has a left inverse, for the ordinary composition of arrows in K. No parameter is needed. Every such arrow has arrows to and from 1_i one level up, so a separating model needs an endomorphism of i that is joined to 1_i in both directions and still has no left inverse.
+
 ## 5. What this says about the sheet
 
 Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With that it loses every equation (§§4b to 4d, conditional on the audit in §4b).
@@ -312,7 +314,7 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 | (thin) of §4g, which is what is left of (P) and of (†), or a separating model | the same thread |
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
 | A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | done, holds; W-1, Q-1 and Q-2 applied |
-| A reading of the cone test, §§2 to 5, and of (cone) in §4g | this thread |
+| A reading of the cone test, §§3 to 5, and of the researchers' six notes after it | requested from "Check kernel derivations and decidability", the endomorphism test first |
 | A reading of §4f and of the researchers' second answer | done, Z-1, Z-3 and P-1 applied |
 | A reading of §4d, and of the texts in the audit of §4b with one level of what they cite | done, holds |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |

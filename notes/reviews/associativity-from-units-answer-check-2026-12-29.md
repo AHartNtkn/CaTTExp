@@ -58,3 +58,19 @@ If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.
 **Outcome.** Under the naturality assumption (P) is equivalent to Hom_I(0, 1) ≡ ⊤. The notes say themselves that this statement is not proved.
 
 **A fourth note,** `…-cone-test.md` (commit 0fe68f21a). *First reading.* §1: a map I × I → I from the identity to a constant gives Hom_I(0, 1) ≡ ⊤, by units and the endpoint family. Holds, and it needs neither associativity nor naturality. §2: such a map exists iff there is R : E → I with R ≡ 1 on the fibre over 0, for the family E with transport I → ⊤. Holds: one direction composes R with the map I × I → E from naturality, and the other uses subdivision and the cartesian maximum. §§3 to 5 are not checked. Nothing here depends on them.
+
+## Six more notes
+
+*2026-12-29, first pass over the notes of 03:44 to 04:06 UTC, up to commit 92cec479b. All assume the naturality of families. None claims to prove or refute the open statement K ≡ ⊤, where K := Hom_I(0, 1).* "Not checked" means that I read the claim and the plan and did not go through the steps.
+
+| Note | What it claims | Reading |
+|---|---|---|
+| `…-endomorphisms.md` §1 | Hom_I(0, 0) ≡ ⊤, without cartesian families | holds: one edge collapse is an equivalence on loops at the first vertex, the other is then constant, and its composite with subdivision is 1 |
+| §2 | K ≡ ⊤ iff every arrow i → i in K has a left inverse | the plan is right: M / N is such an arrow, and M \| N becomes one after exchanging the variables of the square by (arrow). The exchange is not checked in detail |
+| §3 | arrows from i to 1_K and back, normalised at i, in the same gap, and again at successive identities | not checked |
+| `…-mapping-cylinder.md` | the family over I with transport h : A → B has total object (A × I) ⊔_A B | not checked. It would give hypothesis (b) of the prompt |
+| `…-suspensions.md` | homs of strings of suspensions, pasting shapes as retracts of cubes without strict categories, and Hom of one suspension if K ≡ ⊤ | not checked |
+| `…-coherence.md` | if K ≡ ⊤, all equations of question 1 | not checked. It is a second proof of our Theorem E, without (DESC-maps) and Yoneda |
+| `…-transport.md`, `…-split-transport.md` | transport along any crossing of a suspension, and a test for K ≡ ⊤ by injectivity on components | not checked. At A = ⊤ the first is Lemma K1 of our §4g |
+
+**Outcome.** The open statement is the same. Its sharpest form so far is the one about endomorphisms of i.

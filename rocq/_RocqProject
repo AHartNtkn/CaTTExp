@@ -197,6 +197,15 @@ Facts/FullOmegaTyping.v
 Facts/ImageArityFormation.v
 Facts/ImageOperationSubstitution.v
 Facts/ImageSignaturePlacement.v
+Facts/UnaryCellCompositionTyping.v
+Facts/ImageDeclarationTypes.v
+Facts/ImageSignatureContextShape.v
+Facts/ImageDeclarationTyping.v
+Facts/ImageGeneratorFormation.v
+Facts/ImageSymbolFormation.v
+Facts/NaturalNumberFormation.v
+Facts/CubeTowerFormation.v
+Facts/CommaGeneratorsTyping.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

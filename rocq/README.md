@@ -17,7 +17,7 @@ make -j4 timing  # clean stage builds, file and command timings, fast tests
 Tests/run.sh slow
 ```
 
-`Statements.v` records Thm 1 (renaming and weakening), Thm 2 (finite substitution laws), Thm 3 (substitution for the seven listed judgments), Thm 5 (uniqueness of types), and the arrow and product cases of Thm 6 (including item 5). The rest of Thm 6 remains open. The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
+`Statements.v` records Thm 1 (renaming and weakening), Thm 2 (finite substitution laws), Thm 3 (substitution for the seven listed judgments), Thm 5 (uniqueness of types), and the arrow, product and image cases of Thm 6 (item 5 and symbols 0–5 of item 6). The rest of Thm 6 remains open. The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
 
 The default build runs the following targets in order. You can also run any one with `make -j4`. Its dependencies are built as needed.
 
@@ -31,7 +31,7 @@ The default build runs the following targets in order. You can also run any one 
 
 Run `make timing` on four cores without competing builds. It verifies the pinned versions, builds in a fresh directory with four jobs, and runs the fast tests. Each nonempty stage has 120 seconds, and the fast tests have another 120 seconds. Each library file has 10 seconds and each command has 2 seconds. The check fails for missing timing data or a command reported at the limit where measurement precision cannot rule out an overrun. The independent proof audit and extended suite are separate.
 
-`make tests` checks the result types of both components of `(img)` and `(fill)`. The same four checks are group 0 in `Tests/run.sh slow`.
+`make tests` checks the result types of both components of `(img)` and `(fill)`. The same four checks are group 0 in `Tests/run.sh slow`. The default suite also checks the image object and the application of each of the eight operation symbols to the variables of its arity.
 
 The slow suite passed all 343 cases in four groups with the ordered solver in `847954555`. The run took 18 minutes 37 seconds on the shared four-core machine, including pauses during other timing checks. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
 

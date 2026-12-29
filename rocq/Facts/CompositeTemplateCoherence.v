@@ -1,7 +1,7 @@
 (* The coherence side condition for the exact composite templates. *)
 From CaTTExp.Kernel Require Import Rules Scope.
 From CaTTExp.Facts Require Import CompositeBoundarySyntax CompositeScope
-  CompositeTemplate CompositeTemplateChains CompositeTemplateSC FiniteSubstitution NamedScope
+  CompositeTemplate CompositeTemplateChains CompositeTemplateSC CompositeTemplateValues FiniteSubstitution NamedScope
   ReflexivityDirected ReflexivityTemplate RenamingSyntax.
 
 Local Lemma composite_prefix_free n H i :
@@ -70,7 +70,7 @@ Local Lemma composite_free_symbolic_hom fuel after m H :
   m < dim H ->
   (forall i x, m < i < dim H ->
     operation_free (lower (shape_size H + 3)
-      (term (cmp_ fuel after m (Cel (upto i (generic 0 H)) (var x))
+      (term (cmp_face (cmp_ fuel) after m i (Cel (upto i (generic 0 H)) (var x))
         (Cel (composite_partner after m H) (var (S (S (shape_size H))))))))) ->
   operation_free_ty (lower_ty (shape_size H + 3) (ty_of (composite_symbolic_hom fuel after m H))).
 Proof.
@@ -97,24 +97,62 @@ Proof.
         split; apply above_free; lia.
 Qed.
 
+Local Lemma composite_lower_application_free n fuel (after : bool) m H F x y e :
+  m < dim H -> operation_free_ty (composite_template_result fuel after m H) ->
+  Forall operation_free (map (lower n) (shape_args H)) ->
+  (if after then tgt F m else src F m) = var e ->
+  operation_free (lower n (term (cmp_ (S fuel) after m (Cel H (var x)) (Cel F (var y))))).
+Proof.
+  intros cut result args endpoint. rewrite composite_template_term, endpoint.
+  change (operation_free (coh (composite_template_context after m H)
+    (composite_template_result fuel after m H)
+    (map (lower n) (rev (shape_args H ++ [var x; var e; var y]))))).
+  apply free_coh.
+  - now apply composite_template_context_free.
+  - exact result.
+  - rewrite map_rev, map_app. apply Forall_rev, Forall_app. split.
+    + exact args.
+    + cbn [map]. repeat constructor.
+Qed.
+
+Local Lemma composite_prefix_target H i m :
+  m < i -> m < dim H ->
+  tgt (upto i (generic 0 H)) m = var (S (shape_size (upto m H))).
+Proof.
+  intros below cut. unfold tgt, upto. cbn [faces].
+  rewrite nth_firstn, (Logic.proj2 (Nat.ltb_lt m i) below).
+  now rewrite composite_generic_face by exact cut.
+Qed.
+
 Theorem composite_template_result_free fuel after m H :
   m < dim H -> operation_free_ty (composite_template_result fuel after m H).
 Proof.
-  induction fuel as [|fuel IH] in H |- *; intro cut.
+  induction fuel as [|fuel IH] in after, H |- *; intro cut.
   all: unfold composite_template_result; rewrite composite_boundary_cmp; apply composite_free_symbolic_hom;
     [exact cut|intros i x inside].
-  - apply free_var.
-  - rewrite composite_template_term, composite_partner_selected by exact cut.
-    change (operation_free (coh (composite_template_context after m (upto i (generic 0 H)))
-      (composite_template_result fuel after m (upto i (generic 0 H)))
-      (map (lower (shape_size H + 3)) (rev (shape_args (upto i (generic 0 H)) ++
-        [var x; var (S (shape_size H)); var (S (S (shape_size H)))]))))).
-    apply free_coh.
-    + apply composite_template_context_free. rewrite upto_dimension, generic_dimension. lia.
-    + apply IH. rewrite upto_dimension, generic_dimension. lia.
-    + rewrite map_rev, map_app. apply Forall_rev, Forall_app. split.
-      * apply composite_lower_prefix_args_free. lia.
+  - unfold cmp_face. destruct after, (i =? S m); apply free_var.
+  - assert (normal : forall flag, operation_free (lower (shape_size H + 3)
+      (term (cmp_ (S fuel) flag m (Cel (upto i (generic 0 H)) (var x))
+        (Cel (composite_partner flag m H) (var (S (S (shape_size H))))))))).
+    { intro flag. eapply composite_lower_application_free.
+      - rewrite upto_dimension, generic_dimension. lia.
+      - apply IH. rewrite upto_dimension, generic_dimension. lia.
+      - apply composite_lower_prefix_args_free. lia.
+      - now apply composite_partner_selected. }
+    unfold cmp_face. destruct after; [apply normal|].
+    destruct (i =? S m) eqn:swap; [|apply normal].
+    apply Nat.eqb_eq in swap. subst i.
+    change (operation_free (lower (shape_size H + 3)
+      (term (cmp_ (S fuel) true m
+        (Cel (composite_swapped_child m H) (var (S (S (shape_size H)))))
+        (Cel (upto (S m) (generic 0 H)) (var x)))))).
+    eapply composite_lower_application_free.
+    + rewrite composite_swapped_child_dim by exact cut. lia.
+    + apply IH. rewrite composite_swapped_child_dim by exact cut. lia.
+    + rewrite composite_swapped_child_shape by exact cut. rewrite map_app, Forall_app. split.
+      * unfold vs. rewrite map_map. apply Forall_map, Forall_forall. intros c _. constructor.
       * cbn [map]. repeat constructor.
+    + now apply composite_prefix_target.
 Qed.
 
 Theorem composite_template_coherent fuel after m H :

@@ -35,30 +35,6 @@ Proof.
   now rewrite at_end_hom_independent in same.
 Qed.
 
-Local Lemma selected_face_dim H j b :
-  j <= dim H -> dim (hom_of (face b j H)) = j.
-Proof. intros bound. cbn [face hom_of]. rewrite upto_dimension. lia. Qed.
-
-Local Lemma tensor_fuel_dimension fuel :
-  (forall I H p q, 2 * dim H < fuel ->
-      dim (tens_ fuel I H p q) = S (dim H)) /\
-  (forall I c, S (2 * dim (hom_of c)) < fuel ->
-      dim (hom_of (tens_cel fuel I c)) = S (dim (hom_of c))).
-Proof.
-  induction fuel as [|fuel [IH_hom IH_cel]]; [split; intros; lia|].
-  split.
-  - intros I H p q enough. cbn [tens_].
-    destruct (dim H) as [|d] eqn:depth; cbn beta iota zeta.
-    + rewrite with_face_dimension.
-      change (S (dim (end_hom I false H)) = S 0). now rewrite end_hom_dimension, depth.
-    + assert (face_dim : dim (hom_of (face false d H)) = d) by (apply selected_face_dim; lia).
-      destruct (Nat.even d); cbn beta iota zeta;
-        rewrite with_face_dimension, cmp_dimension; f_equal;
-        rewrite IH_cel by (rewrite face_dim; lia); now rewrite face_dim.
-  - intros I [H t] enough. cbn [tens_cel hom_of].
-    apply IH_hom. cbn [hom_of] in enough. lia.
-Qed.
-
 Theorem tensor_fuel_substitution f fuel :
   (forall I H p q, base_of H <> None -> 2 * dim H < fuel ->
     sub_hom f (tens_ fuel I H p q) =
@@ -98,7 +74,7 @@ Proof.
         dim (hom_of (at_i (face b i H))) = S i).
       {
         intros i b inside.
-        assert (face_dim : dim (hom_of (face b i H)) = i) by (apply selected_face_dim; lia).
+        assert (face_dim : dim (hom_of (face b i H)) = i) by (apply arrow_selected_face_dim; lia).
         assert (fuel_bound : S (2 * dim (hom_of (face b i H))) < fuel) by (rewrite face_dim; lia).
         split.
         - unfold at_i, at_i', face.

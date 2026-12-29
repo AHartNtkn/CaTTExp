@@ -52,18 +52,18 @@ Theorem cmp_fuel_substitution f fuel after m c a :
   m < dim (hom_of c) -> m < dim (hom_of a) ->
   sub_cel f (cmp_ fuel after m c a) = cmp_ fuel after m (sub_cel f c) (sub_cel f a).
 Proof.
-  revert c a. induction fuel as [|fuel IH]; [reflexivity|].
-  intros [H t] [A u] in_H in_A. cbn [hom_of] in in_H, in_A.
+  revert after c a. induction fuel as [|fuel IH]; [reflexivity|].
+  intros after [H t] [A u] in_H in_A. cbn [hom_of] in in_H, in_A.
   set (ends := fun H F =>
     let k := fst (fst (nth m (faces H) dface)) in
     if after then (k,src H m,tgt F m) else (k,src F m,tgt H m)).
   set (whole := fun H a => replace_faces m H (ends H (hom_of a))
-    (fun i s => term (cmp_ fuel after m (Cel (upto i H) s) a))).
+    (fun i s => term (cmp_face (cmp_ fuel) after m i (Cel (upto i H) s) a))).
   assert (hom_sub : sub_hom f (whole H (Cel A u)) =
     whole (sub_hom f H) (Cel (sub_hom f A) (sub f u))).
   {
     unfold whole. rewrite replace_faces_substitution with
-      (up' := fun i s => term (cmp_ fuel after m (Cel (upto i (sub_hom f H)) s)
+      (up' := fun i s => term (cmp_face (cmp_ fuel) after m i (Cel (upto i (sub_hom f H)) s)
         (Cel (sub_hom f A) (sub f u)))).
     - f_equal. unfold ends. cbn [hom_of].
       rewrite NamedTermSubstitution.subst_face_kind.
@@ -71,11 +71,11 @@ Proof.
         now rewrite subst_face_source, NamedTermSubstitution.subst_face_target.
     - intros i v lower upper.
       assert (in_prefix : m < dim (upto i H)) by (rewrite upto_dimension; lia).
-      pose proof (f_equal term (IH (Cel (upto i H) v) (Cel A u) in_prefix in_A)) as equation.
-      change (sub f (term (cmp_ fuel after m (Cel (upto i H) v) (Cel A u))) =
-        term (cmp_ fuel after m (Cel (sub_hom f (upto i H)) (sub f v))
-          (Cel (sub_hom f A) (sub f u)))) in equation.
-      now rewrite subst_hom_upto in equation.
+      rewrite <- subst_hom_upto. unfold cmp_face.
+      destruct after; [|destruct (i =? S m)].
+      + exact (f_equal term (IH true (Cel (upto i H) v) (Cel A u) in_prefix in_A)).
+      + exact (f_equal term (IH true (Cel A u) (Cel (upto i H) v) in_A in_prefix)).
+      + exact (f_equal term (IH false (Cel (upto i H) v) (Cel A u) in_prefix in_A)).
   }
   cbn [sub_cel cmp_ hom_of term]. fold ends whole.
   apply (f_equal2 Cel); [exact hom_sub|].

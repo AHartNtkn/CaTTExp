@@ -236,7 +236,7 @@ Proof.
     [] (var (S (length (inputs H)))) (length (nullary_template_right H)) eq_refl generic_split zero I plug)).
 Qed.
 
-Local Lemma nullary_end_type_gap left X right Z fs f :
+Lemma nullary_end_type_gap left X right Z fs f :
   ty_of (set_gap (length left) (nullary_end_hom left X right Z fs f)) =
   ty_of (nullary_end_hom left X right Z fs f).
 Proof.

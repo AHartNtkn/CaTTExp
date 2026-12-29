@@ -36,6 +36,33 @@ Proof.
     reflexivity.
 Qed.
 
+Lemma arrow_selected_face_dim H j b :
+  j <= dim H -> dim (hom_of (face b j H)) = j.
+Proof. intros bound. cbn [face hom_of]. rewrite upto_dimension. lia. Qed.
+
+Lemma tensor_fuel_dimension fuel :
+  (forall I H p q, 2 * dim H < fuel ->
+      dim (tens_ fuel I H p q) = S (dim H)) /\
+  (forall I c, S (2 * dim (hom_of c)) < fuel ->
+      dim (hom_of (tens_cel fuel I c)) = S (dim (hom_of c))).
+Proof.
+  induction fuel as [|fuel [IH_hom IH_cel]]; [split; intros; lia|].
+  split.
+  - intros I H p q enough. cbn [tens_].
+    destruct (dim H) as [|d] eqn:depth; cbn beta iota zeta.
+    + rewrite with_face_dimension.
+      change (S (dim (end_hom I false H)) = S 0). now rewrite end_hom_dimension, depth.
+    + assert (face_dim : dim (hom_of (face false d H)) = d) by (apply arrow_selected_face_dim; lia).
+      destruct (Nat.even d); cbn beta iota zeta;
+        rewrite with_face_dimension, cmp_dimension; f_equal;
+        rewrite IH_cel by (rewrite face_dim; lia); now rewrite face_dim.
+  - intros I [H t] enough. cbn [tens_cel hom_of].
+    apply IH_hom. cbn [hom_of] in enough. lia.
+Qed.
+
+Lemma tens_dimension I H p q : dim (tens I H p q) = S (dim H).
+Proof. unfold tens. apply (Logic.proj1 (tensor_fuel_dimension _)); lia. Qed.
+
 Lemma at_arrow_hom I c :
   hom_of (at_arrow I c) =
     tens I (hom_of c) (term (at_end I false c)) (term (at_end I true c)).
@@ -44,6 +71,10 @@ Proof.
   replace (3 * S (dim (hom_of c))) with (S (2 + 3 * dim (hom_of c))) at 1 by lia.
   cbn [tens_cel hom_of]. apply (Logic.proj1 (tensor_fuel_stable _)); lia.
 Qed.
+
+Lemma at_arrow_dimension I c :
+  dim (hom_of (at_arrow I c)) = S (dim (hom_of c)).
+Proof. rewrite at_arrow_hom. apply tens_dimension. Qed.
 
 Lemma tens_cel_face fuel I H b i :
   i < dim H -> 2 * dim H <= fuel ->

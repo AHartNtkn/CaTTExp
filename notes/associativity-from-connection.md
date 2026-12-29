@@ -1,6 +1,6 @@
 # Does the equation half of the coherence rule follow? Associativity of arrows
 
-*2026-12-29, "Derive the coherence rule's equations", ledger S162. Argument level. §§2 to 4 are read, and Theorems A and B hold as stated (`reviews/associativity-from-connection-check-2026-12-29.md`); its C-1 is applied. §1, §4a, the chains in §2 and the paragraph on ζ in §4 are unread. Continues [cayley-and-contraction.md](cayley-and-contraction.md), and §1 is the reading of its §§2.2, 2.3 and 4 that was asked for. Rules as on `spec/kernel-summary.md`. I := ⟦D¹⟧ with the arrow i : 0 → 1. f ; g is f first.*
+*2026-12-29, "Derive the coherence rule's equations", ledger S162. Argument level. §§2 to 4 are read, and Theorems A and B hold as stated (`reviews/associativity-from-connection-check-2026-12-29.md`); its C-1 is applied. The map E → Z of §4 and Theorem C of §4a are read and hold, with E-1, E-2 and F-1 to F-3 of that reading applied. §1, the chains in §2 and the remarks on (P) at the end of §4a are unread. Continues [cayley-and-contraction.md](cayley-and-contraction.md), and §1 is the reading of its §§2.2, 2.3 and 4 that was asked for. Rules as on `spec/kernel-summary.md`. I := ⟦D¹⟧ with the arrow i : 0 → 1. f ; g is f first.*
 
 ## 0. Outcome
 
@@ -9,7 +9,9 @@
 1. **Theorem A.** In K₀, associativity follows from one closed statement: *min : (I, I ▸ I) has mix(I | I)*, so that min is a map I × I → I. The proof is a square in I × I, where composition is by components and unit laws are enough.
 2. **Theorem B.** In K₀, associativity follows from (effective) at → for A = ⊤, E₀ = ⊤. This was a rule until 2026-12-28 and is now derived.
 
-Neither closes the question. The proofs of both inputs that we have use associativity (§4). So what is left is to prove one of the two inputs without it, or to find a model of K₀ where both fail.
+3. **From (P) alone.** In K₀ with one pasting law (P), about a triangle followed by a 2-cell, associativity of arrows follows, with neither input (§§4, 4a; read, holds).
+
+This does not close the question. The proofs of the inputs in 1 and 2 use associativity (§4), and (P) is not known in K₀. What is left is to prove (P) in K₀, or to find a model of K₀ where it fails.
 
 ## 1. Reading of `cayley-and-contraction.md`
 
@@ -76,7 +78,7 @@ So associativity follows if ζ(m) ≡ m for a generic arrow m of Z.
 
 ### The map E → Z, written out
 
-*2026-12-29, unread. It replaces the sketch in "An attempt to avoid them".* E → I is the family from (lift) into ⋆ with the ends ⊤ and Z and the transport z : ⊤ → Z. Write p for its map, α, ℓ for its lifts, ∗ for its point over 0, i₁ : Z → E for the end 1, and λ : ∗ → i₁ z for the lift of i at ∗. Let q : y → z be an arrow of Z.
+*2026-12-29, read, holds. It replaces the sketch in "An attempt to avoid them".* E → I is the family from (lift) into ⋆ with the ends ⊤ and Z and the transport z : ⊤ → Z. Write p for its map, α, ℓ for its lifts, ∗ for its point over 0, i₁ : Z → E for the end 1, and λ : ∗ → i₁ z for the lift of i at ∗. Let q : y → z be an arrow of Z.
 
 1. *Transport to the end 1.* max gives a map I → [I, I], s ↦ (s → 1). Put R(e) := α(e, p e → 1), a map E → Z. Then R(∗) ≡ z, since the transport is z, and i₁ ; R ≡ ζ.
 2. *Two arrows of* Π := ∀(X; x : X → I, e : E ↓ x → Z).
@@ -84,9 +86,9 @@ So associativity follows if ζ(m) ≡ m for a generic arrow m of Z.
    - c₂ lies over 1_I and is α ; R : E ↓ I → Z. At s = 0 it factors through the fibre at 0, which is ⊤, so it is constant at R(∗) ≡ z.
    - So c := c₁ ; c₂ is an arrow over 1₀ ; i ≡ i, that is, a map ĉ : E ↓ I → Z.
 3. *The map.* φ_q(e) := ĉ(e, p e, 1). Then φ_q(∗) ≡ y. On the end 1 only c₂ counts, so i₁ ; φ_q ≡ ξ := ζ ; ζ, and neither ξ nor this cell depends on q.
-4. *Its value at λ.* The arrow (λ, i) : (∗, 0, 1₀) → (i₁ z, 1, 1₁) of E ↓ I is a composite a₁ ; a₂. Here a₁ keeps ∗ and moves s along i, and a₂ is λ at s = 1. For the plain choice of a₁ the filler of a₁ ; a₂ is some cell of type ≡, not known to be the unit cell. *No pasting law is needed:* changing the filler of a₁ by a cell of type ≡ changes that of a₁ ; a₂ by the same cell, by (con) at (≡). So a₁ can be chosen to make them agree. In the same way a₁ is made from its parts over 1₀ and over i. On the first part ĉ is q. On the second part, and on a₂, only c₂ counts. So φ_q(λ) ≡ (q ; κ₁) ; κ₂ with arrows κ₁, κ₂ between points that are ≡ z, and neither depends on q.
-5. *κ₁ and κ₂ are identities.* They are terms over (Z : ⋆, z : ⊤ → Z) alone. By (con) at (mor), for the morphism z : (⊤, 1) → (Z, z), it is enough to have κ ≡ 1 at Z := ⊤, and there all arrows are identities. The same argument gives ξ(z) ≡ z. So φ_q(λ) ≡ q.
-6. *Conclusion.* As in Theorem B, λ ; v ≡ (λ ; i₁ m) ; i₁ n with v ≡ i₁(w). Apply φ_q: (q ; ξm) ; ξn ≡ q ; ξw. At q := 1_z this gives ξw ≡ ξm ; ξn. Hence
+4. *Its value at λ.* The arrow (λ, i) : (∗, 0, 1₀) → (i₁ z, 1, 1₁) of E ↓ I is a composite a₁ ; a₂. Here a₁ keeps ∗ and moves s along i, and a₂ is λ at s = 1. For the plain choice of a₁ the filler of a₁ ; a₂ is some cell of type ≡, not known to be the unit cell. *No pasting law is needed:* every filler here is a cell of type ≡, so (con) at (≡) contracts it, and a₁ can be chosen so that a₁ ; a₂ is (λ, i). The choice is made in E ↓ I, so it does not depend on q. In the same way a₁ is made from its parts over 1₀ and over i. On the first part ĉ is q. On the second part, and on a₂, only c₂ counts. So φ_q(λ) ≡ (q ; κ₁) ; κ₂ with arrows κ₁, κ₂ between points that are ≡ z, and neither depends on q.
+5. *κ₁ and κ₂ are identities.* They are terms over (Z : ⋆, z : ⊤ → Z) alone. By (con) at (mor), that is (nat), for the morphism z : (⊤, 1) → (Z, z) and the covariant target Z, it is enough to have κ ≡ 1 at Z := ⊤, and there all arrows are identities. The same argument gives ξ(z) ≡ z. So φ_q(λ) ≡ q.
+6. *Conclusion.* As in Theorem B, λ ; v ≡ (λ ; i₁ m) ; i₁ n with v ≡ i₁(w). Apply φ_q: (q ; ξm) ; ξn ≡ q ; ξw. At q := 1_z this gives ξw ≡ ξm ; ξn. (There φ(λ) is |c| for a cell c of type ≡, and |c| is cancelled by contracting c.) Hence
 ```
 (q ; ξm) ; ξn  ≡  q ; (ξm ; ξn)
 ```
@@ -102,13 +104,13 @@ With Theorem C (§4a) ζ ≡ 1, so ξ ≡ 1. So **K₀ with (P) proves associati
 
 ## 4a. The gap at ζ, reduced to one pasting law
 
-*Added 2026-12-29, unread.* The obstacle in §4 was ζ(m) ≡ m for an arrow m, that is: a cocartesian a : u → v over an identity is invertible. The usual proof needs a ; (s ; a) ≡ (a ; s) ; a. It can be replaced by a law about squares that contains no associator.
+*Added 2026-12-29; Theorem C is read and holds.* The obstacle in §4 was ζ(m) ≡ m for an arrow m, that is: a cocartesian a : u → v over an identity is invertible. The usual proof needs a ; (s ; a) ≡ (a ; s) ; a. It can be replaced by a law about squares that contains no associator.
 
-*Notation.* For u in E let u↓E have the points (x, r : u → x). An arrow r → r′ that keeps u fixed is an arrow y : x → x′ with a cell m : r ; y → r′. Write it [y; m], leaving out unit laws. [1; κ] is *vertical*. By (lift→) and (unit→), [y; m] ≡ [y; m′] with the same y gives m ≡ m′.
+*Notation.* For u in E let u↓E have the points (x, r : u → x). An arrow r → r′ that keeps u fixed is an arrow y : x → x′ with a cell m : r ; y → r′. Write it [y; m], leaving out unit laws. [1; κ] is *vertical*. By (lift→) and (unit→), a cell [y; m] ≡ [y; m′] *that lies over the unit cell of y* gives m ≡ m′. So (P) is stated over the unit cell of y, and θ is used fibrewise over E.
 ```
 (P)     [y; m] ; [1; κ]  ≡  [y; m · κ]                 m : r ; y → r′,   κ : r′ → r″,   m first in m · κ
 ```
-In words: a triangle followed by a 2-cell is the triangle pasted with that 2-cell. This has equal values on both sides, so (coh) gives it. It is neither an identity nor a unit law, so K₀ does not contain it.
+In words: a triangle followed by a 2-cell is the triangle pasted with that 2-cell. This has equal values on both sides, so (coh) gives it. It is not an instance of a unit law: the left side is a composite in u↓E, and not a composite in E with an identity in it. So K₀ does not have it as a rule. It would follow from directed induction on κ, which (con) does not give for arrows inside an object.
 
 > **Theorem C.** In K₀ with (P): let a : u → v be such that θ : v↓E → u↓E, w ↦ a ; w, is invertible over E. Then a is invertible.
 
@@ -116,7 +118,7 @@ In words: a triangle followed by a 2-cell is the triangle pasted with that 2-cel
 1. Let τ be the cell with θ[a; 1_{s ; a}] ≡ [a; τ], from the arrow s → s ; a. So τ : a → a ; (s ; a).
 2. Let κ : s ; a → 1_v be the cell with θ[a; κ] ≡ [a; 1_a], from the arrow s → 1_v over a. Let κ′ : 1_v → s ; a be the cell with θ[1; κ′] ≡ [1; τ]. Both exist since θ is invertible over E.
 3. *κ · κ′ ≡ 1.* By (P), θ[a; κ · κ′] ≡ θ[a; κ] ; θ[1; κ′] ≡ [a; 1_a] ; [1; τ] ≡ [a; τ] ≡ θ[a; 1]. So [a; κ · κ′] ≡ [a; 1].
-4. *κ′ · κ ≡ 1.* By (P), [a; τ · aκ] ≡ [a; τ] ; [1; aκ] ≡ θ([a; 1] ; [1; κ]) ≡ θ[a; κ] ≡ [a; 1_a]. So τ · aκ ≡ 1. Hence θ[1; κ′ · κ] ≡ [1; τ] ; [1; aκ] ≡ [1; τ · aκ] ≡ [1; 1], by (P) at y = 1.
+4. *κ′ · κ ≡ 1.* By (P), [a; τ · aκ] ≡ [a; τ] ; [1; aκ] ≡ θ([a; 1] ; [1; κ]) ≡ θ[a; κ] ≡ [a; 1_a]. So τ · aκ ≡ 1. Hence θ[1; κ′ · κ] ≡ [1; τ] ; [1; aκ] ≡ [1; τ · aκ] ≡ [1; 1]. This is (P) at y = 1, which is free: the hom maps into u↓E, and maps preserve composites.
 5. So s ; a ≡ 1_v by (eqv), and with a ; s ≡ 1_u, a is invertible. ∎
 
 All of it holds with a parameter, so for a cell a between maps T → E.
@@ -136,6 +138,6 @@ Nothing changes on it. If either input gets a proof that avoids associativity, t
 
 | Item | Owner |
 |---|---|
-| (P) of §4a, or mix(I \| I) for min, or (effective) at a cone, without associativity; or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
+| (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | Contexts with cells of dimension ≥ 2, and with several factors | the same thread |
-| An independent reading of §§2 to 4a and of the prompt | "Check kernel derivations and decidability" |
+| A last look at the prompt | "Check kernel derivations and decidability" |

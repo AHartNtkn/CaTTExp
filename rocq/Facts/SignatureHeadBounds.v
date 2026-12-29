@@ -22,7 +22,7 @@ Proof.
   exact (entry_bound e (fun i => width - 1 - i) (OperationHeadTraversal.variable_renaming_bound n false _)).
 Qed.
 
-Local Lemma recorded_template_head_bound n width es recorded :
+Lemma recorded_template_head_bound n width es recorded :
   list_head_bound entry_head_bound es <= n ->
   list_head_bound entry_head_bound recorded <= n ->
   list_head_bound entry_head_bound

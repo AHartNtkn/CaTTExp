@@ -133,16 +133,8 @@ Proof.
               eapply (first_some_sound (lies_over hid Z vis (gen P 0)));
                 apply lies_disk_test_sound.
       * intros r.
-        destruct (over_core_b (wk k Z) (entries P) && check_placed previous (mode_of P) vis hid (Some Z) P &&
-          check_sliced previous hid Z vis (entries P))
-          eqn:accepted; [|discriminate].
-        intro H. injection H as <-.
-        apply andb_true_iff in accepted as [accepted checks].
-        apply andb_true_iff in accepted as [base placement].
-        apply lies_structure.
-        -- now apply over_core_b_sound.
-        -- now apply (check_placed_sound previous sound).
-        -- eapply check_sliced_sound; eassumption.
+        destruct (structure_projection_b previous hid Z vis P) eqn:accepted; [|discriminate].
+        intros [= <-]. now apply (structure_projection_b_sound previous hid Z vis P sound).
 Qed.
 
 Local Lemma slice_disk_test_sound hid Z vis flip S_ D r :

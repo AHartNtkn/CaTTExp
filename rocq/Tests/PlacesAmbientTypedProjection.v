@@ -396,3 +396,63 @@ Example recursive_demand_checks_both_star_comma_legs flip :
   recursive_demanded_projection 1 no_signature_checks [] Z prefix (gen symmetric_star_comma 0)
     (symmetric_demand flip) = true.
 Proof. destruct flip; vm_compute; reflexivity. Qed.
+
+Example standalone_disk_reads_the_lifted_projection flip :
+  let source := with_disk flip (var 1) 0 in
+  let projection := disk_proj flip (var 1) 0 (core_at prefix Z) (var 0) in
+  recursive_demanded_projection 0 no_signature_checks [] Z prefix source projection = false /\
+  recursive_demanded_projection 1 no_signature_checks [] Z prefix source projection = true.
+Proof. destruct flip; vm_compute; now split. Qed.
+
+Example an_undisplayed_disk_list_projection_is_constructed :
+  select_list_projection
+    (select_carrier_source_projection (recursive_demanded_projection 0 no_signature_checks) [] Z prefix)
+    Z prefix [var 1; disk 0] = Some (list_proj false (var 1) 0 (core_at prefix Z) (var 0)).
+Proof. vm_compute. reflexivity. Qed.
+
+Local Definition hidden_pull_entries := [el Cocart After; carrier].
+Local Definition hidden_pull_carrier := var fib_size.
+Local Definition hidden_pull_family :=
+  match el_of hidden_pull_entries fib_size with
+  | Some F => F
+  | None => Fam Cocart After []
+  end.
+Local Definition inner_pull :=
+  pulled (core hidden_pull_carrier) (Core.incl hidden_pull_carrier) hidden_pull_carrier hidden_pull_family.
+Local Definition outer_pull :=
+  pulled (core hidden_pull_carrier) (id_ob (core hidden_pull_carrier)) (core hidden_pull_carrier) (Val inner_pull).
+
+Example pulled_val_projection_uses_the_displayed_inner_pull :
+  recursive_demanded_projection 1 no_signature_checks hidden_pull_entries hidden_pull_carrier []
+    (val_total outer_pull) (val_map outer_pull) = false /\
+  recursive_demanded_projection 2 no_signature_checks hidden_pull_entries hidden_pull_carrier []
+    (val_total outer_pull) (val_map outer_pull) = true.
+Proof. vm_compute. now split. Qed.
+
+Example nested_pullback_recovers_an_actual_value :
+  recover_value_origin 2 no_signature_checks hidden_pull_entries hidden_pull_carrier
+    (core hidden_pull_carrier) (val_total outer_pull) (val_map outer_pull) = Some outer_pull.
+Proof. vm_compute. reflexivity. Qed.
+
+(* This signature admits its structural generator and a distinct comma
+   projection. A visible map keeps it out of the ambient projection case. *)
+Local Definition overlapping_base := core top.
+Local Definition overlapping_visible := [field (maps [overlapping_base] top) [None]].
+Local Definition overlapping_structure :=
+  comma_ob_sg false 1 overlapping_base overlapping_base top (bang overlapping_base) (var 0).
+Local Definition overlapping_comma_projection :=
+  thenm (gen overlapping_structure 0) overlapping_base overlapping_base
+    (gen overlapping_structure (comma_leg false)) (id_ob overlapping_base).
+
+Example first_projection_prefers_the_comma_on_an_overlapping_structure :
+  lies_b 20 [] top overlapping_visible (gen overlapping_structure 0) =
+    Some overlapping_comma_projection /\
+  eqtm overlapping_comma_projection (gen overlapping_structure 1) = false.
+Proof. vm_compute. now split. Qed.
+
+Example exact_structure_projection_uses_the_current_slice_checks :
+  recursive_demanded_projection 0 no_signature_checks [] top overlapping_visible
+    (gen overlapping_structure 0) (gen overlapping_structure 1) = false /\
+  recursive_demanded_projection 0 (checks_at 20) [] top overlapping_visible
+    (gen overlapping_structure 0) (gen overlapping_structure 1) = true.
+Proof. vm_compute. now split. Qed.

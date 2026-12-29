@@ -89,13 +89,33 @@ Proof.
   intros [absent|carrier] place; [contradiction|now apply is_carrier_iff].
 Qed.
 
-Lemma over_core_b_sound Z es : over_core_b Z es = true -> over_core Z es.
+Lemma over_core_b_iff Z es : over_core_b Z es = true <-> over_core Z es.
 Proof.
   unfold over_core_b, over_core.
-  destruct (rev es) as [|e [|f es']]; try discriminate; try (destruct e; discriminate).
-  destruct e; try discriminate. destruct f; try discriminate.
-  - apply eqtm_eq.
-  - apply eqty_eq.
+  destruct (rev es) as [|e [|f es']].
+  - split; [discriminate|contradiction].
+  - destruct e; (split; [discriminate|contradiction]).
+  - destruct e; try (split; [discriminate|contradiction]).
+    destruct f; try (split; [discriminate|contradiction]).
+    + apply eqtm_eq.
+    + apply eqty_eq.
+Qed.
+
+Lemma over_core_b_sound Z es : over_core_b Z es = true -> over_core Z es.
+Proof. apply over_core_b_iff. Qed.
+
+Lemma structure_projection_b_sound previous hid Z vis P :
+  signature_checks_sound previous ->
+  structure_projection_b previous hid Z vis P = true ->
+  lies_over hid Z vis (gen P 0) (gen P 1).
+Proof.
+  intros sound accepted. unfold structure_projection_b in accepted.
+  apply andb_true_iff in accepted as [accepted slice].
+  apply andb_true_iff in accepted as [base placement].
+  apply lies_structure.
+  - now apply over_core_b_sound.
+  - now apply (check_placed_sound previous sound).
+  - now apply (check_sliced_sound previous sound).
 Qed.
 
 Lemma full_entry_b_sound e : full_entry_b e = true -> full_entry e.

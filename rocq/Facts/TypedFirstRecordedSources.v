@@ -1,4 +1,4 @@
-(* Recorded inputs of baseless First fields with carrier-based generated inputs. *)
+(* Recorded inputs of baseless First fields. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FirstRelativePlaces LastCommaCovariance RecordedMotivePlacement RecordedSignatureSyntax

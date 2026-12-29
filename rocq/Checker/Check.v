@@ -94,6 +94,11 @@ Definition no_signature_checks : signature_checks :=
      check_sliced := fun _ _ _ _ => false;
   |}.
 
+Definition structure_projection_b previous hid Z vis P :=
+  over_core_b (wk (total entry_size vis) Z) (entries P) &&
+  check_placed previous (mode_of P) vis hid (Some Z) P &&
+  check_sliced previous hid Z vis (entries P).
+
 Section CheckStep.
 Context (previous : signature_checks).
 
@@ -226,8 +231,7 @@ Definition lies_step (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : 
             match try false a b with Some q => Some q | None => try true b a end
         | _ => None end in
       match (match (match comma false with Some q => Some q | None => comma true end) with Some q => Some q | None => match star with Some q => Some q | None => disk_ end end) with Some q => Some q | None =>
-        if over_core_b (wk k Z) (entries P) && check_placed previous (mode_of P) vis hid (Some Z) P &&
-          check_sliced previous hid Z vis (entries P) then Some (gen P 1) else None end
+        if structure_projection_b previous hid Z vis P then Some (gen P 1) else None end
   | _ => None end end.
 
 Definition slice_disk_test (hid : list entry) (Z : tm) (vis : list entry) (flip : bool) (S_ D : tm) : option tm :=

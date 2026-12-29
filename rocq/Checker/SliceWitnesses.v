@@ -120,26 +120,28 @@ Definition recovered_sliced_step previous hid Z vis es : bool :=
   | _ => false
   end.
 
+Definition displayed_comma_sides_b (source : projection_test) hid Z vis N Q a x p :=
+  (fixed_in_b vis hid N && fixed_in_b vis hid Q && fixed_in_b vis hid a) ||
+  (eqtm Q (core_at vis Z) && eqtm x p && source hid Z vis N a).
+
 Definition displayed_comma_projection_b (source : projection_test) hid Z vis flip P demanded :=
   match comma_args flip P, displayed_coherence_args demanded with
   | Some (_, N, X, Q, a, x), p :: _ =>
       let C := core_at vis Z in
       eqtm demanded (thenm (gen P 0) X C (gen P (comma_leg flip)) p) &&
       source hid Z vis X p &&
-      ((fixed_in_b vis hid N && fixed_in_b vis hid Q && fixed_in_b vis hid a) ||
-       (eqtm Q C && eqtm x p && source hid Z vis N a))
+      displayed_comma_sides_b source hid Z vis N Q a x p
   | _, _ => false
   end.
 
 Definition ordinary_carrier_projection source hid Z vis flip P : option tm :=
   match comma_args flip P with
-  | Some (_, _, var i, _, _, _) =>
+  | Some (_, N, var i, Q, a, x) =>
       match slice_carrier_projection Z vis i with
       | Some p =>
-          let C := core_at vis Z in
-          let demanded := thenm (gen P 0) (var i) C (gen P (comma_leg flip)) p in
-          if displayed_comma_projection_b source hid Z vis flip P demanded
-          then Some demanded else None
+          if displayed_comma_sides_b source hid Z vis N Q a x p
+          then Some (thenm (gen P 0) (var i) (core_at vis Z) (gen P (comma_leg flip)) p)
+          else None
       | None => None
       end
   | _ => None

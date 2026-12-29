@@ -2,8 +2,9 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import ConeSubstitution MorphismSourceWeakening MorphismTelescopeFormation
-  OrdinaryMorphismFormation PlacesAmbientSyntax RecordedMotivePlacement RecordedSignatureSyntax
-  RenamingSyntax SourceMap SourceSubstitution Substitution.
+  OrdinaryMorphismFormation PlacesAmbientFrame PlacesAmbientPlacement PlacesAmbientSyntax
+  RecordedMotivePlacement RecordedSignatureSyntax
+  RenamingSyntax SourceMap SourceSubstitution StructureSourceSubstitution Substitution.
 Import ListNotations.
 
 Local Definition padding_relocation a b i := var (b + (i - a)).
@@ -29,13 +30,14 @@ Local Lemma relocate_padded_term n a b X :
   sub (up_sub n (shift_variables b)) X.
 Proof. apply sub_tm_comp, relocate_padded_variable. Qed.
 
-Local Lemma relocate_padded_entries a b es :
-  substitute_entries (padding_relocation a b) (substitute_entries (shift_variables a) es) =
-  substitute_entries (shift_variables b) es.
+Local Lemma relocate_padded_entries n a b es :
+  substitute_entries (up_sub n (padding_relocation a b))
+    (substitute_entries (up_sub n (shift_variables a)) es) =
+  substitute_entries (up_sub n (shift_variables b)) es.
 Proof.
-  pose proof (sub_tm_comp (gen (Sg First es) 0) (shift_variables a) (padding_relocation a b)
-    (shift_variables b) ltac:(intro i; unfold shift_variables, padding_relocation; cbn [sub tr_tm];
-      f_equal; lia)) as action.
+  pose proof (sub_tm_comp (gen (Sg First es) 0)
+    (up_sub n (shift_variables a)) (up_sub n (padding_relocation a b))
+    (up_sub n (shift_variables b)) (relocate_padded_variable n a b)) as action.
   cbn [sub tr_tm sub_sg tr_sg] in action. now injection action.
 Qed.
 
@@ -81,53 +83,69 @@ Proof.
     now rewrite old_index, new_index, !app_assoc, !is_place_at_suffix.
 Qed.
 
-Local Lemma covariance_under_padding local dropped inserted earlier X :
-  let n := total entry_size local in
-  let a := total entry_size dropped in let b := total entry_size inserted in
-  let old := substitute_entries (shift_variables a) local ++ dropped ++ earlier in
-  let new := substitute_entries (shift_variables b) local ++ inserted ++ earlier in
-  let Y := sub (up_sub n (shift_variables a)) X in
-  (forall P i, Y = gen P i -> over_ctx (total entry_size old) Y) ->
-  cov old [] None Y -> cov new [] None (sub (up_sub n (shift_variables b)) X).
+(* The shape restriction is recursive in generated inputs. The kernel
+   placement derivation still supplies the actual covariance and records. *)
+Inductive relative_first_input : list entry -> tm -> Prop :=
+| relative_first_fixed vis X :
+    over_ctx (total entry_size vis) X -> relative_first_input vis X
+| relative_first_variable vis i : relative_first_input vis (var i)
+| relative_first_generated vis es i :
+    relative_first_fields vis es -> relative_first_input vis (gen (Sg First es) i)
+with relative_first_fields : list entry -> list entry -> Prop :=
+| relative_first_empty vis : relative_first_fields vis []
+| relative_first_carrier vis es :
+    relative_first_fields vis es -> relative_first_fields vis (carrier :: es)
+| relative_first_field vis es A R :
+    relative_first_fields vis es -> Forall (relative_first_input (es ++ vis)) (fst (base_type A)) ->
+    relative_first_fields vis (field A R :: es).
+
+Local Lemma relative_first_fields_tail vis e es :
+  relative_first_fields vis (e :: es) -> relative_first_fields vis es.
+Proof. inversion 1; assumption. Qed.
+
+Local Lemma relative_first_field_inputs vis es A R :
+  relative_first_fields vis (field A R :: es) ->
+  Forall (relative_first_input (es ++ vis)) (fst (base_type A)).
+Proof. inversion 1; assumption. Qed.
+
+Local Definition padded_view pad earlier locals :=
+  substitute_entries (shift_variables (total entry_size pad)) locals ++ pad ++ earlier.
+Local Definition padded_sub pad locals :=
+  up_sub (total entry_size locals) (shift_variables (total entry_size pad)).
+Local Definition padded_entries pad locals es :=
+  substitute_entries (padded_sub pad locals) es.
+
+Local Lemma padded_sub_app pad locals es i :
+  padded_sub pad (es ++ locals) i =
+  up_sub (total entry_size es) (padded_sub pad locals) i.
+Proof. unfold padded_sub. rewrite total_entry_size_app. symmetry. apply up_sub_nested. Qed.
+
+Local Lemma padded_entries_cons pad locals e es :
+  padded_entries pad locals (e :: es) =
+  sub_entry (padded_sub pad (es ++ locals)) e :: padded_entries pad locals es.
 Proof.
-  intros n a b old new Y generated relative.
-  assert (old_width : total entry_size old = n + a + total entry_size earlier).
-  { unfold old. rewrite !total_entry_size_app, substitute_entries_size. unfold a, n. lia. }
-  assert (new_width : total entry_size new = n + b + total entry_size earlier).
-  { unfold new. rewrite !total_entry_size_app, substitute_entries_size. unfold b, n. lia. }
-  assert (fixed_case : over_ctx (total entry_size old) Y ->
-    cov new [] None (sub (up_sub n (shift_variables b)) X)).
-  { rewrite old_width. intros ambient. apply cov_fixed, fixed_over.
-    rewrite app_nil_r, new_width. exact (relocate_padded_fixed n a b _ X ambient). }
-  assert (variable_case : forall i, Y = var i -> is_place old i ->
-    cov new [] None (sub (up_sub n (shift_variables b)) X)).
-  { intros i shape found. unfold Y in shape.
-    destruct X as [j| | | | | | | | |]; try discriminate.
-    change (up_sub n (fun x => var (a + x)) j = var i) in shape.
-    rewrite up_sub_ren_as_sub in shape. injection shape as <-.
-    change (cov new [] None (up_sub n (fun x => var (b + x)) j)).
-    rewrite up_sub_ren_as_sub. apply cov_carrier.
-    exact (place_under_padding local dropped inserted earlier j found). }
-  remember Y as U eqn:shape in relative.
-  inversion relative as [vis hid bz t fixed|vis hid bz i found|vis hid bz P i m _ _ _ _]; subst.
-  - apply fixed_case. inversion fixed; subst; try contradiction. now rewrite app_nil_r in *.
-  - apply (variable_case i); [now symmetry|exact found].
-  - apply fixed_case. apply (generated P i); now symmetry.
+  unfold padded_entries. rewrite substitute_entries_cons. f_equal.
+  apply sub_entry_ext. intro i. symmetry. apply padded_sub_app.
 Qed.
 
-(* An ordinary nested First signature can have fields of any dimension.
-   A generated base input of one of those fields is allowed when fixed
-   over the whole relative context; variable sources can be relative. *)
-Fixpoint relative_first_fields (vis es : list entry) : Prop :=
-  match es with
-  | [] => True
-  | carrier :: rest => relative_first_fields vis rest
-  | field A _ :: rest =>
-      (forall P i, In (gen P i) (fst (base_type A)) ->
-        over_ctx (total entry_size (rest ++ vis)) (gen P i)) /\
-      relative_first_fields vis rest
-  | _ => False
-  end.
+Local Lemma padded_view_app pad earlier locals es :
+  padded_entries pad locals es ++ padded_view pad earlier locals =
+  padded_view pad earlier (es ++ locals).
+Proof.
+  unfold padded_view, padded_entries, padded_sub.
+  rewrite substitute_entries_app, <- app_assoc. reflexivity.
+Qed.
+
+Local Lemma padded_entries_width pad locals es :
+  total entry_size (padded_entries pad locals es) = total entry_size es.
+Proof. apply substitute_entries_size. Qed.
+
+Local Lemma padded_view_width pad earlier locals :
+  total entry_size (padded_view pad earlier locals) =
+  total entry_size locals + total entry_size pad + total entry_size earlier.
+Proof.
+  unfold padded_view. rewrite !total_entry_size_app, substitute_entries_size. lia.
+Qed.
 
 Local Lemma relocated_field_records f es A R :
   of_maps A -> Forall2 (recorded es) (fst (base_type A)) R ->
@@ -138,76 +156,236 @@ Proof.
   cbn [fst]. unfold sub_args. induction records; cbn [map]; constructor; auto using recorded_substituted_entries.
 Qed.
 
-Local Lemma first_field_after_padding dropped inserted earlier es A R :
-  let a := total entry_size dropped in let b := total entry_size inserted in
-  let f := padding_relocation a b in
-  let k := total entry_size es in
-  let old := substitute_entries (shift_variables a) es in
-  let new := substitute_entries (shift_variables b) es in
-  let A0 := sub_ty (up_sub k (shift_variables a)) A in
-  let A1 := sub_ty (up_sub k (shift_variables b)) A in
-  (forall P i, In (gen P i) (fst (base_type A0)) ->
-    over_ctx (total entry_size (old ++ dropped ++ earlier)) (gen P i)) ->
-  entry_ok FirstOnly (dropped ++ earlier) [] None old (field A0 R) ->
-  entry_ok FirstOnly (inserted ++ earlier) [] None new (field A1 R).
+Section RelativeMove.
+Context (dropped inserted earlier : list entry).
+
+Local Abbreviation old_view := (padded_view dropped earlier).
+Local Abbreviation new_view := (padded_view inserted earlier).
+Local Abbreviation old_entries := (padded_entries dropped).
+Local Abbreviation new_entries := (padded_entries inserted).
+Local Abbreviation old_sub := (padded_sub dropped).
+Local Abbreviation new_sub := (padded_sub inserted).
+Local Definition move_past locals :=
+  up_sub (total entry_size locals)
+    (padding_relocation (total entry_size dropped) (total entry_size inserted)).
+
+Local Lemma move_old_entries locals es :
+  substitute_entries (move_past locals) (old_entries locals es) = new_entries locals es.
+Proof. apply relocate_padded_entries. Qed.
+
+Local Lemma move_old_type locals es A :
+  sub_ty (up_sub (total entry_size (old_entries locals es)) (move_past locals))
+    (sub_ty (old_sub (es ++ locals)) A) = sub_ty (new_sub (es ++ locals)) A.
 Proof.
-  intros a b f k old new A0 A1 generated placed.
-  assert (old_width : total entry_size old = k) by apply substitute_entries_size.
-  assert (image_entries : substitute_entries f old = new) by apply relocate_padded_entries.
-  assert (image_type : sub_ty (up_sub (total entry_size old) f) A0 = A1).
-  { rewrite old_width. unfold A0, A1, f. apply sub_ty_comp, relocate_padded_variable. }
-  inversion placed as [| | |? ? ? ? ? ? ? closed_old based0 records between0 el_condition| | | | | | |]; subst.
-  assert (based : of_maps A).
-  { unfold A0 in based0. now apply of_maps_substitution in based0. }
-  apply ok_field.
-  - rewrite <- image_entries. now apply closed_substituted_entries.
-  - unfold A1. now apply of_maps_substitution.
-  - rewrite <- image_entries, <- image_type. now apply relocated_field_records.
-  - inversion between0 as [|? ? ? ? ? ? i _ inputs carrier|]; subst; try discriminate.
-    assert (target0 : snd (base_type A0) = var i) by congruence.
-    assert (target1 : snd (base_type A1) = var i).
-    { rewrite <- image_type, base_type_substitution by exact based0. cbn [snd].
-      rewrite target0. change (up_sub (total entry_size old) f i = var i).
-      rewrite up_sub_keeps by now apply carrier_at_inside. reflexivity. }
-    rewrite target1. apply between_first; [reflexivity| |].
-    + unfold A0 in inputs, generated. unfold A1.
-      rewrite (base_type_substitution (up_sub k (shift_variables a)) _ based) in inputs, generated.
-      rewrite (base_type_substitution (up_sub k (shift_variables b)) _ based).
-      cbn [fst] in *. unfold sub_args in *.
-      apply Forall_map.
-      apply Forall_forall. intros X member.
-      eapply (covariance_under_padding es dropped inserted earlier X).
-      * intros P j shape. rewrite shape. apply generated. rewrite <- shape.
-        now apply in_map.
-      * apply (Logic.proj1 (Forall_forall _ _) inputs). now apply in_map.
-    + rewrite <- image_entries. now apply carrier_at_substituted_entries.
-  - rewrite <- image_entries, <- image_type, target_el_of_substituted_entries.
-    intros has. destruct (el_condition has) as [shape width]. split.
-    + now rewrite star_type_substitution.
-    + rewrite base_type_substitution by exact based0. cbn [fst]. unfold sub_args.
-      now rewrite length_map.
+  rewrite padded_entries_width. apply sub_ty_comp. intro i.
+  assert (nested : forall j, up_sub (total entry_size es) (move_past locals) j = move_past (es ++ locals) j).
+  { intro j. unfold move_past. rewrite total_entry_size_app. apply up_sub_nested. }
+  rewrite (SourceSubstitution.sub_agree _ _ _ nested). apply relocate_padded_variable.
 Qed.
 
-Local Lemma first_entries_after_padding dropped inserted earlier es :
-  let a := total entry_size dropped in let b := total entry_size inserted in
-  let old := substitute_entries (shift_variables a) es in
-  let new := substitute_entries (shift_variables b) es in
-  relative_first_fields (dropped ++ earlier) old ->
-  all_entries FirstOnly (dropped ++ earlier) [] None old ->
-  all_entries FirstOnly (inserted ++ earlier) [] None new.
+Local Lemma move_old_term locals X :
+  sub (move_past locals) (sub (old_sub locals) X) = sub (new_sub locals) X.
+Proof. apply relocate_padded_term. Qed.
+
+Local Lemma move_fixed_input locals X :
+  over_ctx (total entry_size (old_view locals)) (sub (old_sub locals) X) ->
+  cov (new_view locals) [] None (sub (new_sub locals) X).
 Proof.
-  induction es as [|e es IH]; cbn zeta; intros shape placed; [constructor|].
-  rewrite !substitute_entries_cons in *.
-  destruct e; cbn [sub_entry tr_entry relative_first_fields] in shape, placed |- *; try contradiction.
-  - inversion placed as [|? ? ? ? ? ? earlier_placed head]; subst.
-    apply more_entries; [now apply IH|].
-    inversion head as [? ? ? ? ? closed_old| | | | | | | | | |]; subst.
-    apply ok_carrier, closed_substituted_entries.
-    now apply closed_substituted_entries in closed_old.
-  - inversion placed as [|? ? ? ? ? ? earlier_placed head]; subst.
-    destruct shape as [fixed_inputs rest].
-    apply more_entries; [now apply IH|].
-    exact (first_field_after_padding dropped inserted earlier es A r fixed_inputs head).
+  intro fixed. apply cov_fixed, fixed_over. rewrite app_nil_r.
+  rewrite padded_view_width in *.
+  exact (relocate_padded_fixed (total entry_size locals) (total entry_size dropped)
+    (total entry_size inserted) (total entry_size earlier) X fixed).
+Qed.
+
+Local Lemma move_place_input locals X i :
+  var i = sub (old_sub locals) X -> is_place (old_view locals) i ->
+  cov (new_view locals) [] None (sub (new_sub locals) X).
+Proof.
+  intros same at_place.
+  destruct X as [j| | | | | | | | |]; try discriminate.
+  unfold padded_sub, shift_variables in same |- *. cbn [sub tr_tm] in same |- *.
+  rewrite up_sub_ren_as_sub in same |- *. injection same as ->.
+  apply cov_carrier. exact (place_under_padding locals dropped inserted earlier j at_place).
+Qed.
+
+Local Definition move_cov (vis hid : list entry) (bz : option tm) t := forall locals X,
+  hid = [] -> bz = None -> vis = old_view locals -> t = sub (old_sub locals) X ->
+  relative_first_input vis t -> cov (new_view locals) [] None (sub (new_sub locals) X).
+
+Local Definition move_placed m (vis hid : list entry) (bz : option tm) P := forall locals Q,
+  m = FirstOnly -> hid = [] -> bz = None -> vis = old_view locals -> P = sub_sg (old_sub locals) Q ->
+  relative_first_fields vis (entries P) ->
+  placed FirstOnly (new_view locals) [] None (sub_sg (new_sub locals) Q).
+
+Local Definition move_entries m (vis hid : list entry) (bz : option tm) es := forall locals qs,
+  m = FirstOnly -> hid = [] -> bz = None -> vis = old_view locals -> es = old_entries locals qs ->
+  relative_first_fields vis es -> all_entries FirstOnly (new_view locals) [] None (new_entries locals qs).
+
+Local Definition move_entry m (vis hid : list entry) (bz : option tm) es e := forall locals qs q,
+  m = FirstOnly -> hid = [] -> bz = None -> vis = old_view locals ->
+  es = old_entries locals qs -> e = sub_entry (old_sub (qs ++ locals)) q ->
+  relative_first_fields vis (e :: es) ->
+  entry_ok FirstOnly (new_view locals) [] None (new_entries locals qs) (sub_entry (new_sub (qs ++ locals)) q).
+
+Local Definition move_between m (vis hid : list entry) (bz : option tm) es Xs Z := forall locals qs Us W,
+  m = FirstOnly -> hid = [] -> bz = None -> vis = old_view locals -> es = old_entries locals qs ->
+  Xs = sub_args (old_sub (qs ++ locals)) Us -> Z = sub (old_sub (qs ++ locals)) W ->
+  Forall (relative_first_input (es ++ vis)) Xs ->
+  between FirstOnly (new_view locals) [] None (new_entries locals qs)
+    (sub_args (new_sub (qs ++ locals)) Us) (sub (new_sub (qs ++ locals)) W).
+
+Local Lemma other_entry_cannot_move m vis hid bz es e :
+  (match e with carrier | field _ _ => False | _ => True end) -> move_entry m vis hid bz es e.
+Proof.
+  intros other locals qs q _ _ _ _ _ _ shape.
+  destruct e; try contradiction; inversion shape.
+Qed.
+
+Local Lemma forall_transport_member (A : Type) (P Q : A -> Prop) xs (ps : Forall P xs) :
+  Forall_all A P (fun x _ => Q x) xs ps -> forall x, In x xs -> Q x.
+Proof.
+  induction 1 as [|x xs px qx pts all IH]; intros y member; [contradiction|].
+  destruct member as [->|member]; [exact qx|now apply IH].
+Qed.
+
+Local Lemma relative_first_generator_shape vis P i :
+  relative_first_input vis (gen P i) ->
+  over_ctx (total entry_size vis) (gen P i) \/
+  (dir_of P = First /\ relative_first_fields vis (entries P)).
+Proof. inversion 1; subst; auto. Qed.
+
+Local Theorem recursive_relative_first_transport :
+  (forall vis hid bz X, cov vis hid bz X -> move_cov vis hid bz X) /\
+  (forall m vis hid bz P, placed m vis hid bz P -> move_placed m vis hid bz P) /\
+  (forall m vis hid bz es, all_entries m vis hid bz es -> move_entries m vis hid bz es) /\
+  (forall m vis hid bz es e, entry_ok m vis hid bz es e -> move_entry m vis hid bz es e) /\
+  (forall m vis hid bz es Xs Z, between m vis hid bz es Xs Z -> move_between m vis hid bz es Xs Z).
+Proof.
+  assert (transport :
+    (forall vis hid bz X, cov vis hid bz X -> move_cov vis hid bz X) /\
+    (forall vis hid bz X, fixed vis hid bz X -> True) /\
+    (forall m vis hid bz P, placed m vis hid bz P -> move_placed m vis hid bz P) /\
+    (forall m vis hid bz es, all_entries m vis hid bz es -> move_entries m vis hid bz es) /\
+    (forall m vis hid bz es e, entry_ok m vis hid bz es e -> move_entry m vis hid bz es e) /\
+    (forall m vis hid bz es Xs Z, between m vis hid bz es Xs Z -> move_between m vis hid bz es Xs Z) /\
+    (forall vis hid bz es X, from_carrier vis hid bz es X -> True) /\
+    (forall vis hid bz N P n, fixed_map vis hid bz N P n -> True) /\
+    (forall vis hid bz w, star_term vis hid bz w -> True) /\
+    (forall vis hid bz N F, family_ok vis hid bz N F -> True) /\
+    (forall hid Z vis X q, lies_over hid Z vis X q -> True) /\
+    (forall hid Z vis Xs q, list_over hid Z vis Xs q -> True) /\
+    (forall hid Z vis es, sliced hid Z vis es -> True)).
+  { apply (ambient_placement_ind move_cov (fun _ _ _ _ => True)
+      move_placed move_entries move_entry move_between
+      (fun _ _ _ _ _ => True) (fun _ _ _ _ _ _ => True)
+      (fun _ _ _ _ => True) (fun _ _ _ _ _ => True)
+      (fun _ _ _ _ _ => True) (fun _ _ _ _ _ => True) (fun _ _ _ _ => True)).
+    all: try solve [intros; exact I].
+    all: try solve [
+      repeat (lazymatch goal with |- move_entry _ _ _ _ _ _ => fail | |- forall _, _ => intro end);
+      now apply other_entry_cannot_move].
+    - intros vis hid bz X fixed _ locals Y -> -> -> -> _.
+      apply move_fixed_input.
+      inversion fixed; subst; try contradiction. now rewrite app_nil_r in *.
+    - intros vis hid bz i found locals X -> -> -> same _.
+      exact (move_place_input locals X i same found).
+    - intros vis hid bz P i m carrier bound direction placement IH locals X
+        -> -> -> same shape.
+      destruct X as [k| | | | | |Q j| | |]; try discriminate same.
+      { change (gen P i = up_sub (total entry_size locals)
+          (fun n => var (total entry_size dropped + n)) k) in same.
+        rewrite up_sub_ren_as_sub in same. discriminate. }
+      change (gen P i = gen (sub_sg (old_sub locals) Q) j) in same.
+      injection same as equal_P equal_i. subst P. subst i.
+      destruct (relative_first_generator_shape _ _ _ shape) as [fixed|[first nested]].
+      + exact (move_fixed_input locals (gen Q j) fixed).
+      + change (cov (new_view locals) [] None (gen (sub_sg (new_sub locals) Q) j)).
+        apply cov_form with (m := FirstOnly).
+        * rewrite substituted_signature_entry_size, substitute_entries_direction.
+          change (carrier_at (new_entries locals (entries Q)) (sg_size Q - 1 - j)).
+          rewrite <- move_old_entries. apply carrier_at_substituted_entries.
+          change (carrier_at (substitute_entries (old_sub locals) (entries Q)) (sg_size Q - 1 - j)).
+          rewrite <- (substitute_entries_direction (old_sub locals) Q).
+          now rewrite <- (substituted_signature_entry_size (old_sub locals) Q).
+        * now rewrite substituted_signature_entry_size in bound |- *.
+        * destruct Q as [d es]. change (d = First) in first. now subst d.
+        * apply (IH locals Q); try reflexivity.
+          -- now rewrite first in direction.
+          -- exact nested.
+    - intros m vis hid bz P entered IH full closed locals Q -> -> -> -> -> shape.
+      apply placed_sg; rewrite substitute_entries_direction.
+      + apply (IH locals (entries Q)); try reflexivity.
+        * apply substitute_entries_direction.
+        * exact shape.
+      + rewrite substitute_entries_direction in full.
+        apply full_entries_substitution. now apply full_entries_substitution in full.
+      + rewrite substitute_entries_direction in closed.
+        apply closed_substituted_entries. now apply closed_substituted_entries in closed.
+    - intros m vis hid bz locals qs -> -> -> -> same _.
+      destruct qs as [|q qs]; [constructor|]. now rewrite padded_entries_cons in same.
+    - intros m vis hid bz e es entries IH head headIH locals [|q qs] -> -> -> -> same shape;
+        [discriminate|].
+      rewrite padded_entries_cons in same. injection same as head_shape tail_shape.
+      rewrite padded_entries_cons. apply more_entries.
+      + apply (IH locals qs); try reflexivity; [exact tail_shape|].
+        exact (relative_first_fields_tail _ _ _ shape).
+      + now apply (headIH locals qs q).
+    - intros m vis hid bz es closed locals qs q -> -> -> -> -> same _.
+      destruct q; try discriminate. apply ok_carrier.
+      rewrite <- move_old_entries. now apply closed_substituted_entries.
+    - intros m vis hid bz es A R closed maps records sides IH target locals qs q
+        -> -> -> -> -> same shape.
+      destruct q as [| | |B rs| | | | | | |]; try discriminate.
+      cbn [sub_entry tr_entry] in same |- *. injection same as -> ->.
+      assert (based : of_maps B) by now apply of_maps_substitution in maps.
+      apply ok_field.
+      + rewrite <- move_old_entries. now apply closed_substituted_entries.
+      + now apply of_maps_substitution.
+      + rewrite <- move_old_entries, <- move_old_type. now apply relocated_field_records.
+      + rewrite base_type_substitution by exact based. cbn [fst snd].
+        apply (IH locals qs (fst (base_type B)) (snd (base_type B))); try reflexivity.
+        * now rewrite base_type_substitution.
+        * now rewrite base_type_substitution.
+        * exact (relative_first_field_inputs _ _ _ _ shape).
+      + rewrite <- move_old_entries, <- move_old_type, target_el_of_substituted_entries.
+        rewrite star_type_substitution, base_type_substitution by exact maps.
+        cbn [fst]. unfold sub_args. now rewrite length_map.
+    - intros m vis hid bz es Xs Z mode inputs inputIH target targetIH not_total
+        locals qs Us W first. congruence.
+    - intros m vis hid bz es Xs i mode inputs inputIH carrier locals qs Us W
+        -> -> -> -> -> mapped same shapes.
+      assert (target : sub (new_sub (qs ++ locals)) W = var i).
+      { rewrite <- move_old_term, <- same. change (move_past (qs ++ locals) i = var i).
+        apply up_sub_keeps. apply carrier_at_inside in carrier.
+        rewrite padded_entries_width in carrier. rewrite total_entry_size_app. lia. }
+      rewrite target. apply between_first; [reflexivity| |].
+      + unfold sub_args in mapped |- *. apply Forall_map, Forall_forall.
+        intros X member.
+        assert (in_old : In (sub (old_sub (qs ++ locals)) X) Xs) by (rewrite mapped; now apply in_map).
+        pose proof (forall_transport_member _ _ _ _ inputs inputIH _ in_old) as move.
+        rewrite padded_view_app. apply (move (qs ++ locals) X); try reflexivity.
+        * apply padded_view_app.
+        * exact (Logic.proj1 (Forall_forall _ _) shapes _ in_old).
+      + rewrite <- move_old_entries. now apply carrier_at_substituted_entries.
+    - intros m vis hid bz es Xs X Xs' Z mode left leftIH center centerIH right rightIH target targetIH
+        not_total locals qs Us W first. congruence. }
+  destruct transport as (objects & _ & signatures & lists & fields & boundaries & _).
+  now repeat first [assumption|split].
+Qed.
+End RelativeMove.
+
+Local Lemma padded_empty_term pad X :
+  sub (padded_sub pad []) X = wk (total entry_size pad) X.
+Proof.
+  rewrite wk_as_sub. apply SourceSubstitution.sub_agree.
+  intro i. unfold padded_sub. cbn [total].
+  exact (SignatureContextSubstitution.up_sub_zero _ i).
+Qed.
+
+Local Lemma padded_empty_signature pad P :
+  sub_sg (padded_sub pad []) P = wk_sg (total entry_size pad) P.
+Proof.
+  pose proof (padded_empty_term pad (gen P 0)) as image. now injection image.
 Qed.
 
 Theorem relative_first_placement_after_padding dropped inserted earlier P :
@@ -216,24 +394,11 @@ Theorem relative_first_placement_after_padding dropped inserted earlier P :
   placed FirstOnly (dropped ++ earlier) [] None (wk_sg a P) ->
   placed FirstOnly (inserted ++ earlier) [] None (wk_sg b P).
 Proof.
-  destruct P as [d es]. cbn zeta.
-  rewrite !ConeSubstitution.wk_sg_as_sub. intros shape position. inversion position as [? ? ? ? ? entries_ok full closed_old]; subst.
-  change (relative_first_fields (dropped ++ earlier)
-    (substitute_entries (shift_variables (total entry_size dropped)) es)) in shape.
-  apply placed_sg.
-  - exact (first_entries_after_padding dropped inserted earlier es shape entries_ok).
-  - apply full_entries_substitution. now apply full_entries_substitution in full.
-  - apply closed_substituted_entries. now apply closed_substituted_entries in closed_old.
-Qed.
-
-Local Lemma carrier_after_padding a b P i :
-  carrier_at (entries (wk_sg a P)) i -> carrier_at (entries (wk_sg b P)) i.
-Proof.
-  destruct P as [d es]. rewrite !ConeSubstitution.wk_sg_as_sub.
-  change (carrier_at (substitute_entries (shift_variables a) es) i ->
-    carrier_at (substitute_entries (shift_variables b) es) i).
-  intro old. rewrite <- relocate_padded_entries with (a := a).
-  now apply carrier_at_substituted_entries.
+  intros a b shape placement.
+  destruct (recursive_relative_first_transport dropped inserted earlier) as (_ & place & _).
+  pose proof (place _ _ _ _ _ placement [] P eq_refl eq_refl eq_refl eq_refl
+    (eq_sym (padded_empty_signature dropped P))) as moved.
+  rewrite padded_empty_signature in moved. exact (moved shape).
 Qed.
 
 Theorem relative_first_generator_after_padding dropped inserted earlier P i :
@@ -244,23 +409,14 @@ Theorem relative_first_generator_after_padding dropped inserted earlier P i :
   cov (inserted ++ earlier) [] None (gen (wk_sg b P) i).
 Proof.
   intros first a b shape relative.
-  assert (sizes : sg_size (wk_sg a P) = sg_size (wk_sg b P)).
-  { destruct P. unfold sg_size. now rewrite !MorphismSourceWeakening.weakened_signature_size. }
-  assert (direction : forall n, dir_of (wk_sg n P) = First) by now destruct P.
-  inversion relative as [vis hid bz X fixed| |vis hid bz W j m carrier bound mode placement]; subst.
-  - inversion fixed as [? ? ? ? [V ambient]| |]; subst; try contradiction.
-    rewrite app_nil_r, total_entry_size_app in ambient. fold a in ambient.
-    change (wk (a + total entry_size earlier) V = wk a (gen P i)) in ambient.
-    rewrite <- wk_add in ambient. apply (f_equal (unwk a)) in ambient.
-    rewrite !unwk_wk in ambient.
-    apply cov_fixed, fixed_over. rewrite app_nil_r, total_entry_size_app. fold b.
-    exists V. rewrite <- wk_add, ambient. reflexivity.
-  - apply cov_form with (m := FirstOnly).
-    + rewrite <- sizes. now apply carrier_after_padding with (a := a).
-    + now rewrite <- sizes.
-    + now rewrite direction.
-    + apply (relative_first_placement_after_padding dropped inserted earlier P); [exact shape|].
-      now rewrite direction in placement.
+  destruct P as [d es]. change (d = First) in first. subst d.
+  assert (supported : relative_first_input (dropped ++ earlier) (gen (wk_sg a (Sg First es)) i)).
+  { exact (relative_first_generated _ _ i shape). }
+  pose proof (Logic.proj1 (recursive_relative_first_transport dropped inserted earlier)) as move.
+  pose proof (move _ _ _ _ relative [] (gen (Sg First es) i)
+    eq_refl eq_refl eq_refl
+    (eq_sym (padded_empty_term dropped (gen (Sg First es) i))) supported) as moved.
+  rewrite padded_empty_term in moved. exact moved.
 Qed.
 
 Theorem recorded_relative_first_generator es r P i :

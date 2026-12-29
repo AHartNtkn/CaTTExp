@@ -1042,6 +1042,75 @@ impl Checker {
                                 eprintln!("OTK: K5 y ok");
                                 self.slots.insert("OTK5", k5);
                                 {
+                                    let r = (|| -> R<()> {
+                                        let la = self.abc_kcomp_leaves(bnt)?;
+                                        let Tm::Coh(_, l7) = self.st.tmd(la[7]).clone() else { return Err("Kα′: l7".into()) };
+                                        let n7 = l7.len();
+                                        let (kap, pig) = (l7[n7 - 5], l7[n7 - 1]);
+                                        let (za, uns) = self.etr_parts(kap)?;
+                                        let x = self.rt_l1ac(za, uns, pig).map_err(|e| format!("[L1AC] {}", e))?;
+                                        eprintln!("OTK: Kα′ L1AC ok");
+                                        let k1 = self.rt_kα1(&la, x).map_err(|e| format!("[Kα1] {}", e.chars().take(1500).collect::<String>()))?;
+                                        eprintln!("OTK: Kα′ Kα1 ok");
+                                        self.slots.insert("OTKA1", k1);
+                                        let (_, _, r) = self.eq_ends(k1)?;
+                                        let (mkp, kcr) = self.etr_parts(r)?;
+                                        let Tm::Coh(_, mka) = self.st.tmd(mkp).clone() else { return Err("Kα′: MVK".into()) };
+                                        let (pp, qq) = (mka[mka.len() - 7], mka[mka.len() - 2]);
+                                        let lc = self.etr_parts(kcr)?.1;
+                                        // B_f at end 1: hq = mk⁻¹ ; hp, and mk's moves
+                                        let bf1 = lp.ends[1].2.iter().flatten().next().copied().ok_or("Kα′: no B_f(1)")?;
+                                        let mut f = vec![]; self.abc_etr_factors(bf1, &mut f);
+                                        let Tm::Coh(_, x1a) = self.st.tmd(f[2]).clone() else { return Err("Kα′: x1".into()) };
+                                        let hq = self.esym_arg_pub(x1a[6])?;
+                                        let (mks, hp) = self.etr_parts(hq)?;
+                                        let mk = self.esym_arg_pub(mks)?;
+                                        let Tm::Coh(_, mka2) = self.st.tmd(mk).clone() else { return Err("Kα′: mk".into()) };
+                                        let (cym, cxm) = (mka2[mka2.len() - 7], mka2[mka2.len() - 2]);
+                                        let knb = self.etr_parts(knid)?.1;
+                                        let knid2: TmId = { let (_, _, b2r_) = self.eq_ends(bs2)?; let (b2l2_, _) = self.etr_parts(b2r_)?; let (_, rg_) = self.rt_mvk_parts(b2l2_)?; self.mf_etr(rg_, knb)? };
+                                        let Tm::Coh(_, fa) = self.st.tmd(knb).clone() else { return Err("Kα′: KNB".into()) };
+                                        let kfp = self.rt_kfp(pp, cym, *fa.last().unwrap()).map_err(|e| format!("[KN′] {}", e.chars().take(800).collect::<String>()))?;
+                                        eprintln!("OTK: Kα′ KN′ ok");
+                                        let (_, kgb) = self.etr_parts(kgid)?;
+                                        let Tm::Coh(_, ga) = self.st.tmd(kgb).clone() else { return Err("Kα′: KGB".into()) };
+                                        let ng = ga.len() - 26;
+                                        let (lkx, th_) = (ga[ng + 19], ga[ng + 8]);
+                                        let kmx = self.rt_kmx(qq, cxm, lkx, th_).map_err(|e| format!("[KG″] {}", e.chars().take(800).collect::<String>()))?;
+                                        eprintln!("OTK: Kα′ KG″ ok");
+                                        let mut sg2 = vec![w]; sg2.extend_from_slice(c2);
+                                        let (k1e, e1e, bfs1e, _) = lp.ends[1].clone();
+                                        if std::env::var("KOT_KA2").is_ok() {
+                                            match self.abc_kalpha(b, &sg2, g, k1e, &e1e, &bfs1e, bnt, k1, pp, qq, hp, lc, kcr, cym, cxm, knid2, kmx, lkx) { Ok(_) => eprintln!("OTK: Kα′ with R_n;KNB ok"), Err(e) => eprintln!("OTK: Kα′ with R_n;KNB failed: {}", e.chars().take(600).collect::<String>()) }
+                                            let ikn_knb = knid;
+                                            match self.abc_kalpha(b, &sg2, g, k1e, &e1e, &bfs1e, bnt, k1, pp, qq, hp, lc, kcr, cym, cxm, ikn_knb, kmx, lkx) { Ok(_) => eprintln!("OTK: Kα′ with IKA;KNB ok"), Err(e) => eprintln!("OTK: Kα′ with IKA;KNB failed: {}", e.chars().take(600).collect::<String>()) }
+                                        }
+                                        let ka = self.abc_kalpha(b, &sg2, g, k1e, &e1e, &bfs1e, bnt, k1, pp, qq, hp, lc, kcr, cym, cxm, kfp, kmx, lkx).map_err(|e| format!("[Kα′] {}", e.chars().take(1500).collect::<String>()))?;
+                                        eprintln!("OTK: Kα′ ok");
+                                        self.slots.insert("OTKAL", ka);
+                                        {
+                                            let (_, a1_, a2_) = self.eq_ends(kfp)?; let (_, b1_, b2_) = self.eq_ends(knid2)?;
+                                            eprintln!("OTK: KN′ vs R_n;KNB: same {} parallel {} {}", kfp == knid2, a1_ == b1_, a2_ == b2_);
+                                            eprintln!("OTK: KN′ = {}", self.abc_dtree(kfp, 2).chars().take(400).collect::<String>());
+                                            eprintln!("OTK: R_n;KNB = {}", self.abc_dtree(knid2, 2).chars().take(400).collect::<String>());
+                                            self.slots.insert("OTKNP", kfp); self.slots.insert("OTKN2", knid2); self.slots.insert("OTKGX", kmx);
+                                            if std::env::var("KOT_KNN").is_ok() {
+                                                let base: Vec<(String, TmId)> = vec![("K".into(), kk), ("z0".into(), upz[0]), ("z1".into(), upz[1]), ("zi".into(), upz[2])];
+                                                for (nm, other) in [("R_n;KNB", knid2), ("IKA;KNB", knid)] {
+                                                    for force in [false, true] {
+                                                        let mut ex = base.clone();
+                                                        if force { ex.push(("!KNB".into(), knb)); }
+                                                        let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                        match self.rt_gen_auto(kfp, other, &exr) { Ok(_) => eprintln!("OTK: KN′ ≡ {} (force {}) ok", nm, force), Err(e) => { let n = e.chars().count(); eprintln!("OTK: KN′ ≡ {} (force {}) failed: … {}", nm, force, e.chars().skip(n.saturating_sub(300)).collect::<String>()) } }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Ok(())
+                                    })();
+                                    if let Err(x) = r { eprintln!("OTK: Kα′ failed: {}", x.chars().take(1500).collect::<String>()); }
+                                }
+                                {
                                     let (b2l2, _) = self.etr_parts(b2r)?;
                                     let _ = b2l2;
                                     match self.abc_kth_glue(bs2, k5, kfbp, knbp, mid, ar_, *ala.last().unwrap()) {

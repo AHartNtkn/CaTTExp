@@ -780,6 +780,43 @@ impl Elab {
     /// Unit{ Δ | τ⃗ | [k⃗ => C] | h⃗ | p }, UnitB{ Δ | τ⃗ | [k⃗ => C] | p }:
     /// the names bind the generic τ and h of the displayed type C
     fn sg_form(&mut self, kw: &str, d: &Expr, lists: &[Vec<Expr>], binders: &[Vec<String>], cty: &Type) -> R<TmId> {
+        // Con{ u | [y c => C] | y′, c′ | p }, ConB{ u | [y c => C] | p }: the
+        // rows of (con) and (con-β) at (≡), sheet §4, with C displayed over
+        // y and c : u ≡ y
+        if kw == "Con" || kw == "ConB" {
+            let con = kw == "Con";
+            if lists.len() != if con { 2 } else { 1 } || binders.len() != 1 || binders[0].len() != 2 {
+                return Err(format!("{}{{ u | [y c => C] | … }}", kw));
+            }
+            let u = self.expr(d)?;
+            self.scopes.push(HashMap::new());
+            let c = (|| -> R<TyId> {
+                let tu = self.ck.infer(u)?;
+                let y = self.ck.st.fresh_var(&binders[0][0], tu, Marks::default());
+                let yt = self.ck.st.var(y);
+                self.bind(&binders[0][0], yt)?;
+                let tc = self.ck.eqt(tu, u, yt);
+                let c = self.ck.st.fresh_var(&binders[0][1], tc, Marks::default());
+                let ct = self.ck.st.var(c);
+                self.bind(&binders[0][1], ct)?;
+                let g = self.ty(cty)?;
+                Ok(self.ck.st.close_ty(g, &[y, c]))
+            })();
+            self.scopes.pop();
+            let c = c?;
+            let p = self.exprs(&lists[lists.len() - 1])?;
+            if p.len() != 1 {
+                return Err(format!("{}{{…}}: one term of C at u and refl", kw));
+            }
+            if !con {
+                return self.ck.conb_pt(false, u, c, p[0]);
+            }
+            let at = self.exprs(&lists[0])?;
+            if at.len() != 2 {
+                return Err("Con{…}: y′, c′".into());
+            }
+            return self.ck.con_pt(false, u, c, p[0], at[0], at[1]);
+        }
         // ArrUnit{ p | q, r | [c k₀ k₁ kᵢ => C] | c′, κ₀, κ₁, κᵢ | p_C }, ArrUnitB{ p | q, r | [… => C] | p_C }
         // ResUnit{ σ | l | [f k => C] | f′, κ | p_C }, ResUnitB{ σ | l | [f k => C] | p_C } (r for C/A)
         if kw == "ResUnit" || kw == "ResUnitB" {
@@ -1189,6 +1226,15 @@ impl Elab {
                 for r in [r, s] {
                     let p = |x: &str| Expr::Id(format!("{}.{}", r, x), 0);
                     bs.push((self.expr(&p("m"))?, self.expr(&p("c"))?));
+                }
+                self.star_cells.insert(n.to_string(), (f.clone(), g.clone(), bs.clone()));
+                StarK::Cell(true, f, g, bs)
+            }
+            StarTy::Between(f, g, ends) => {
+                let (f, g) = (self.value(f)?, self.value(g)?);
+                let mut bs = vec![];
+                for e in ends.iter().flatten() {
+                    bs.push((self.expr(&e[0])?, self.expr(&e[1])?));
                 }
                 self.star_cells.insert(n.to_string(), (f.clone(), g.clone(), bs.clone()));
                 StarK::Cell(true, f, g, bs)
@@ -4438,7 +4484,16 @@ impl Elab {
         let bt = self.ck.st.ty(Ty::Eqv(ad, gd, pt));
         self.ck.check_ty(bt)?;
         let ex0 = self.locally_maximal(gam);
-        self.register_prim(&format!("{}_beta", name), gam, ex0, bt)?;
+        let gb = self.register_prim(&format!("{}_beta", name), gam, ex0, bt)?;
+        // the same as terms, by the other form of the rule
+        let flip = l == yt;
+        let c = self.ck.st.close_ty(a, &[yv, cv]);
+        let ct = self.ck.st.var(cv);
+        let ts = [(g, vs, self.ck.con_pt(flip, u, c, pt, yt, ct)?), (gb, gam, self.ck.conb_pt(flip, u, c, pt)?)];
+        for (h, vs, t) in ts {
+            let Tm::Opq(o, _) = *self.ck.st.tmd(h) else { unreachable!() };
+            self.ck.con_terms.insert(o, (vs.to_vec(), t));
+        }
         Ok((Some(g), Some(a)))
     }
 

@@ -1,0 +1,95 @@
+-- Vignette 103 (S150, S156). A carrier X that is full over ⋆ (sheet §8), and a
+-- universe. The two entries are
+--   d : a -> b  over g        for a, b : X and a map g : a*F -> b*F
+--   e : d == r  over k        for a, b, g as in d, r : a -> b and k : g == r ▹ F
+-- In e, d stands for h ◃ d for the generator h of the source of e, and k goes
+-- from the base change of g along h to the transport of r. Its ends are two
+-- maps of families that are given by terms, written `F ~> G | (m, c) ~~
+-- (m', c')`. The value of e is k after "transport commutes with base change"
+-- (vignette 102). Nothing here is a rule of its own for ⋆.
+import "102-transport-base-change.ktt"
+import "core"
+-- the maps between two objects of the family, and the arrows over them
+let Maps (X : *) (F : Fib(X)) := Last{ (W : *) (a b : W -> X) (g : pull(a; F) ~> pull(b; F)) }
+let val {A P E W X : *} {m : A -> P} {s : P -> W} {t : A -> W} (c : comp(m, s) == t) {e : P -> E} {p : E -> X} {b : W -> X} (i : comp(e, p) == comp(s, b)) : comp(comp(m, e), p) == comp(t, b)
+  := tr(asE(m, e, p), tr(wl(m, i), EP(c, b)))
+-- the map a*F -> b*F, as a map a*F -> F over b
+let gM (X : *) (F : Fib(X)) := comp(ups(Maps(X, F); g.m), ups(Pb(F.p, ups(Maps(X, F); b)); e))
+let gC (X : *) (F : Fib(X)) := val(ups(Maps(X, F); g.c), ups(Pb(F.p, ups(Maps(X, F); b)); i))
+-- its base change along h, and the transport of r, both as maps of families
+let M1 (X : *) (F : Fib(X)) (S : *) (h : S -> Maps(X, F)) := into(S, X, F, comp(h, ups(Maps(X, F); a)), comp(h, ups(Maps(X, F); b)), comp(bh(S, Maps(X, F), X, F, h, ups(Maps(X, F); a)), gM(X, F)), gc(S, Maps(X, F), X, F, h, ups(Maps(X, F); a), ups(Maps(X, F); b), gM(X, F), gC(X, F)))
+let N1 (X : *) (F : Fib(X)) (S : *) (h : S -> Maps(X, F)) := intoc(S, X, F, comp(h, ups(Maps(X, F); a)), comp(h, ups(Maps(X, F); b)), comp(bh(S, Maps(X, F), X, F, h, ups(Maps(X, F); a)), gM(X, F)), gc(S, Maps(X, F), X, F, h, ups(Maps(X, F); a), ups(Maps(X, F); b), gM(X, F), gC(X, F)))
+let M2 (X : *) (F : Fib(X)) (S : *) (h : S -> Maps(X, F)) (r : comp(h, ups(Maps(X, F); a)) -> comp(h, ups(Maps(X, F); b))) := into(S, X, F, comp(h, ups(Maps(X, F); a)), comp(h, ups(Maps(X, F); b)), carry(r; F), carryc(r; F))
+let N2 (X : *) (F : Fib(X)) (S : *) (h : S -> Maps(X, F)) (r : comp(h, ups(Maps(X, F); a)) -> comp(h, ups(Maps(X, F); b))) := intoc(S, X, F, comp(h, ups(Maps(X, F); a)), comp(h, ups(Maps(X, F); b)), carry(r; F), carryc(r; F))
+let Fillers (X : *) (F : Fib(X)) := Last{ (W : *) (h : W -> Maps(X, F)) (r : comp(h, ups(Maps(X, F); a)) -> comp(h, ups(Maps(X, F); b)))
+  (k : pull(comp(h, ups(Maps(X, F); a)); F) ~> pull(comp(h, ups(Maps(X, F); b)); F) | (M1(X, F, W, h), N1(X, F, W, h)) ~~ (M2(X, F, W, h, r), N2(X, F, W, h, r))) }
+-- the value of e, for the entry d with its value (m, c)
+let eM (X : *) (F : Fib(X)) (d : ups(Maps(X, F); a) -> ups(Maps(X, F); b)) (m : carry(d; F) == gM(X, F)) : carry(whiskL(ups(Fillers(X, F); h), d); F) == carry(ups(Fillers(X, F); r); F)
+  := Km(Fillers(X, F), Maps(X, F), X, F, ups(Fillers(X, F); h), ups(Maps(X, F); a), ups(Maps(X, F); b), d, gM(X, F), gC(X, F), m, ups(Fillers(X, F); r), ups(Fillers(X, F); k.m))
+let eC (X : *) (F : Fib(X)) (d : ups(Maps(X, F); a) -> ups(Maps(X, F); b)) (m : carry(d; F) == gM(X, F)) (c : mvp(F.p, carryc(d; F), m) == gC(X, F)) : mvp(F.p, carryc(whiskL(ups(Fillers(X, F); h), d); F), eM(X, F, d, m)) == carryc(ups(Fillers(X, F); r); F)
+  := Kc(Fillers(X, F), Maps(X, F), X, F, ups(Fillers(X, F); h), ups(Maps(X, F); a), ups(Maps(X, F); b), d, gM(X, F), gC(X, F), m, c, ups(Fillers(X, F); r), ups(Fillers(X, F); k.m), ups(Fillers(X, F); k.c))
+
+-- the first full part of ⋆ with an object over E
+let Fu (E : Fib(Top)) := First{ (X : *) (F : Fib(X)) (z : Top -> X) (w : z over E)
+  (d : ups(Maps(X, F); a) -> ups(Maps(X, F); b)) (o : d over (gM(X, F), gC(X, F)))
+  (e : whiskL(ups(Fillers(X, F); h), d) == ups(Fillers(X, F); r)) (q : e over (eM(X, F, d, o.m), eC(X, F, d, o.m, o.c))) }
+check "a full part of *" (E : Fib(Top)) : * := car(Fu(E); X)
+check "the value of e" (E : Fib(Top)) : _ := ups(Fu(E); q.m)
+check "and its cell over X" (E : Fib(Top)) : _ := ups(Fu(E); q.c)
+check "(lift) at X" (E : Fib(Top)) : _ := liftS(Fu(E); car(Fu(E); X), El(Fu(E); F), ups(Fu(E); z), ups(Fu(E); w.m), ups(Fu(E); w.c), ups(Fu(E); w.i), ups(Fu(E); w.j), ups(Fu(E); d), ups(Fu(E); o.m), ups(Fu(E); o.c), ups(Fu(E); e), ups(Fu(E); q.m), ups(Fu(E); q.c); X)
+check "(lift) at El" (E : Fib(Top)) : _ := liftS(Fu(E); car(Fu(E); X), El(Fu(E); F), ups(Fu(E); z), ups(Fu(E); w.m), ups(Fu(E); w.c), ups(Fu(E); w.i), ups(Fu(E); w.j), ups(Fu(E); d), ups(Fu(E); o.m), ups(Fu(E); o.c), ups(Fu(E); e), ups(Fu(E); q.m), ups(Fu(E); q.c); F.E)
+check "(lift) at d" (E : Fib(Top)) : _ := liftS(Fu(E); car(Fu(E); X), El(Fu(E); F), ups(Fu(E); z), ups(Fu(E); w.m), ups(Fu(E); w.c), ups(Fu(E); w.i), ups(Fu(E); w.j), ups(Fu(E); d), ups(Fu(E); o.m), ups(Fu(E); o.c), ups(Fu(E); e), ups(Fu(E); q.m), ups(Fu(E); q.c); d)
+check "(lift) at the value of d" (E : Fib(Top)) : _ := liftS(Fu(E); car(Fu(E); X), El(Fu(E); F), ups(Fu(E); z), ups(Fu(E); w.m), ups(Fu(E); w.c), ups(Fu(E); w.i), ups(Fu(E); w.j), ups(Fu(E); d), ups(Fu(E); o.m), ups(Fu(E); o.c), ups(Fu(E); e), ups(Fu(E); q.m), ups(Fu(E); q.c); o.m)
+check "(lift) at e" (E : Fib(Top)) : _ := liftS(Fu(E); car(Fu(E); X), El(Fu(E); F), ups(Fu(E); z), ups(Fu(E); w.m), ups(Fu(E); w.c), ups(Fu(E); w.i), ups(Fu(E); w.j), ups(Fu(E); d), ups(Fu(E); o.m), ups(Fu(E); o.c), ups(Fu(E); e), ups(Fu(E); q.m), ups(Fu(E); q.c); e)
+check "(lift) at the value of e" (E : Fib(Top)) : _ := liftS(Fu(E); car(Fu(E); X), El(Fu(E); F), ups(Fu(E); z), ups(Fu(E); w.m), ups(Fu(E); w.c), ups(Fu(E); w.i), ups(Fu(E); w.j), ups(Fu(E); d), ups(Fu(E); o.m), ups(Fu(E); o.c), ups(Fu(E); e), ups(Fu(E); q.m), ups(Fu(E); q.c); q.m)
+check "(lift) at its cell" (E : Fib(Top)) : _ := liftS(Fu(E); car(Fu(E); X), El(Fu(E); F), ups(Fu(E); z), ups(Fu(E); w.m), ups(Fu(E); w.c), ups(Fu(E); w.i), ups(Fu(E); w.j), ups(Fu(E); d), ups(Fu(E); o.m), ups(Fu(E); o.c), ups(Fu(E); e), ups(Fu(E); q.m), ups(Fu(E); q.c); q.c)
+
+-- a cone with a cell between two maps of families that are given by terms
+check "[σ]" (X : *) (F : Fib(X)) (V : *) (h : V -> Maps(X, F)) (r : comp(h, ups(Maps(X, F); a)) -> comp(h, ups(Maps(X, F); b))) (k : pull(comp(h, ups(Maps(X, F); a)); F) ~> pull(comp(h, ups(Maps(X, F); b)); F) | (M1(X, F, V, h), N1(X, F, V, h)) ~~ (M2(X, F, V, h, r), N2(X, F, V, h, r))) : _ := liftS(Fillers(X, F); V, h, r, k; W)
+check "its arrow" (X : *) (F : Fib(X)) (V : *) (h : V -> Maps(X, F)) (r : comp(h, ups(Maps(X, F); a)) -> comp(h, ups(Maps(X, F); b))) (k : pull(comp(h, ups(Maps(X, F); a)); F) ~> pull(comp(h, ups(Maps(X, F); b)); F) | (M1(X, F, V, h), N1(X, F, V, h)) ~~ (M2(X, F, V, h, r), N2(X, F, V, h, r))) : _ := liftS(Fillers(X, F); V, h, r, k; r)
+check "its cell" (X : *) (F : Fib(X)) (V : *) (h : V -> Maps(X, F)) (r : comp(h, ups(Maps(X, F); a)) -> comp(h, ups(Maps(X, F); b))) (k : pull(comp(h, ups(Maps(X, F); a)); F) ~> pull(comp(h, ups(Maps(X, F); b)); F) | (M1(X, F, V, h), N1(X, F, V, h)) ~~ (M2(X, F, V, h, r), N2(X, F, V, h, r))) : _ := liftS(Fillers(X, F); V, h, r, k; k.m)
+check "its cell over V" (X : *) (F : Fib(X)) (V : *) (h : V -> Maps(X, F)) (r : comp(h, ups(Maps(X, F); a)) -> comp(h, ups(Maps(X, F); b))) (k : pull(comp(h, ups(Maps(X, F); a)); F) ~> pull(comp(h, ups(Maps(X, F); b)); F) | (M1(X, F, V, h), N1(X, F, V, h)) ~~ (M2(X, F, V, h, r), N2(X, F, V, h, r))) : _ := liftS(Fillers(X, F); V, h, r, k; k.c)
+check "(unit)" (X : *) (F : Fib(X)) : _ := UnitB{ Fillers(X, F) | Fillers(X, F), ups(Fillers(X, F); h), ups(Fillers(X, F); r), ups(Fillers(X, F); k.m), ups(Fillers(X, F); k.c) | [k k1 k2 k3 => Fillers(X, F) -> Fillers(X, F)] | id(Fillers(X, F)) }
+
+-- A universe: the first full part of ⋆ with an object over E, the objects of
+-- maps, and the objects of pairs. Hom and Sum are those of vignette 100
+-- Hom(El_a, El_b) over Core(X x X)
+let Hom (X : *) (F : Fib(X)) := Last{ (W : *) (p : W -> Core(Times(X, X)))
+  (r : pull(comp(p, comp(incl(Times(X, X)), ups(Times(X, X); a))); F) ~> pull(comp(p, comp(incl(Times(X, X)), ups(Times(X, X); b))); F)) }
+-- a : X with c : El_a -> X. The source of c is the extension T.N of the carrier
+-- T by the family K, over ⋆
+let Pt (K : Fib(Top)) (X : *) (F : Fib(X)) (T : *) (a : T -> X) := Last{ (U : *) (n : U -> Top) (b : U -> T) (x : pull(n; K) ~> pull(comp(b, a); F)) }
+let Sg (K : Fib(Top)) (X : *) (F : Fib(X)) := Last{ (T : *) (a : T -> X) (c : Pt(K, X, F, T, a) -> X) }
+-- the pairs x : El_a and y : El_(c x), over Core{a, c}
+let Sum (K : Fib(Top)) (X : *) (F : Fib(X)) := Last{ (W : *) (p : W -> Core(Sg(K, X, F)))
+   (x : pull(comp(p, bang(Core(Sg(K, X, F)))); K) ~> pull(comp(comp(p, incl(Sg(K, X, F))), ups(Sg(K, X, F); a)); F))
+   (y : pull(comp(p, bang(Core(Sg(K, X, F)))); K) ~> pull(comp(liftS(Pt(K, X, F, Sg(K, X, F), ups(Sg(K, X, F); a)); W, comp(p, bang(Core(Sg(K, X, F)))), comp(p, incl(Sg(K, X, F))), x; U), ups(Sg(K, X, F); c)); F)) }
+
+let Uni (E : Fib(Top)) (K : Fib(Top)) := First{ (X : *) (F : Fib(X)) (z : Top -> X) (w : z over E)
+  (fun : Core(Times(X, X)) -> X) (f : fun over U(Times(X, X); Hom(X, F)))
+  (sum : Core(Sg(K, X, F)) -> X) (g : sum over U(Sg(K, X, F); Sum(K, X, F)))
+  (d : ups(Maps(X, F); a) -> ups(Maps(X, F); b)) (o : d over (gM(X, F), gC(X, F)))
+  (e : whiskL(ups(Fillers(X, F); h), d) == ups(Fillers(X, F); r)) (q : e over (eM(X, F, d, o.m), eC(X, F, d, o.m, o.c))) }
+check "the universe" (E K : Fib(Top)) : * := car(Uni(E, K); X)
+check "its total object" (E K : Fib(Top)) : * := car(Uni(E, K); F.E)
+check "every arrow over a map of the family is the chosen one" (E K : Fib(Top)) : _ := ups(Uni(E, K); e)
+check "(lift) of the universe at X" (E K : Fib(Top)) : _ := liftS(Uni(E, K); car(Uni(E, K); X), El(Uni(E, K); F), ups(Uni(E, K); z), ups(Uni(E, K); w.m), ups(Uni(E, K); w.c), ups(Uni(E, K); w.i), ups(Uni(E, K); w.j), ups(Uni(E, K); fun), ups(Uni(E, K); f.m), ups(Uni(E, K); f.c), ups(Uni(E, K); f.i), ups(Uni(E, K); f.j), ups(Uni(E, K); sum), ups(Uni(E, K); g.m), ups(Uni(E, K); g.c), ups(Uni(E, K); g.i), ups(Uni(E, K); g.j), ups(Uni(E, K); d), ups(Uni(E, K); o.m), ups(Uni(E, K); o.c), ups(Uni(E, K); e), ups(Uni(E, K); q.m), ups(Uni(E, K); q.c); X)
+check "(lift) of the universe at fun" (E K : Fib(Top)) : _ := liftS(Uni(E, K); car(Uni(E, K); X), El(Uni(E, K); F), ups(Uni(E, K); z), ups(Uni(E, K); w.m), ups(Uni(E, K); w.c), ups(Uni(E, K); w.i), ups(Uni(E, K); w.j), ups(Uni(E, K); fun), ups(Uni(E, K); f.m), ups(Uni(E, K); f.c), ups(Uni(E, K); f.i), ups(Uni(E, K); f.j), ups(Uni(E, K); sum), ups(Uni(E, K); g.m), ups(Uni(E, K); g.c), ups(Uni(E, K); g.i), ups(Uni(E, K); g.j), ups(Uni(E, K); d), ups(Uni(E, K); o.m), ups(Uni(E, K); o.c), ups(Uni(E, K); e), ups(Uni(E, K); q.m), ups(Uni(E, K); q.c); fun)
+check "(lift) of the universe at d" (E K : Fib(Top)) : _ := liftS(Uni(E, K); car(Uni(E, K); X), El(Uni(E, K); F), ups(Uni(E, K); z), ups(Uni(E, K); w.m), ups(Uni(E, K); w.c), ups(Uni(E, K); w.i), ups(Uni(E, K); w.j), ups(Uni(E, K); fun), ups(Uni(E, K); f.m), ups(Uni(E, K); f.c), ups(Uni(E, K); f.i), ups(Uni(E, K); f.j), ups(Uni(E, K); sum), ups(Uni(E, K); g.m), ups(Uni(E, K); g.c), ups(Uni(E, K); g.i), ups(Uni(E, K); g.j), ups(Uni(E, K); d), ups(Uni(E, K); o.m), ups(Uni(E, K); o.c), ups(Uni(E, K); e), ups(Uni(E, K); q.m), ups(Uni(E, K); q.c); d)
+check "(lift) of the universe at e" (E K : Fib(Top)) : _ := liftS(Uni(E, K); car(Uni(E, K); X), El(Uni(E, K); F), ups(Uni(E, K); z), ups(Uni(E, K); w.m), ups(Uni(E, K); w.c), ups(Uni(E, K); w.i), ups(Uni(E, K); w.j), ups(Uni(E, K); fun), ups(Uni(E, K); f.m), ups(Uni(E, K); f.c), ups(Uni(E, K); f.i), ups(Uni(E, K); f.j), ups(Uni(E, K); sum), ups(Uni(E, K); g.m), ups(Uni(E, K); g.c), ups(Uni(E, K); g.i), ups(Uni(E, K); g.j), ups(Uni(E, K); d), ups(Uni(E, K); o.m), ups(Uni(E, K); o.c), ups(Uni(E, K); e), ups(Uni(E, K); q.m), ups(Uni(E, K); q.c); e)
+check "(lift) of the universe at the value of e" (E K : Fib(Top)) : _ := liftS(Uni(E, K); car(Uni(E, K); X), El(Uni(E, K); F), ups(Uni(E, K); z), ups(Uni(E, K); w.m), ups(Uni(E, K); w.c), ups(Uni(E, K); w.i), ups(Uni(E, K); w.j), ups(Uni(E, K); fun), ups(Uni(E, K); f.m), ups(Uni(E, K); f.c), ups(Uni(E, K); f.i), ups(Uni(E, K); f.j), ups(Uni(E, K); sum), ups(Uni(E, K); g.m), ups(Uni(E, K); g.c), ups(Uni(E, K); g.i), ups(Uni(E, K); g.j), ups(Uni(E, K); d), ups(Uni(E, K); o.m), ups(Uni(E, K); o.c), ups(Uni(E, K); e), ups(Uni(E, K); q.m), ups(Uni(E, K); q.c); q.m)
+
+-- refused
+fail "e without its value" (E : Fib(Top)) : * := car(First{ (X : *) (F : Fib(X)) (z : Top -> X) (w : z over E)
+  (d : ups(Maps(X, F); a) -> ups(Maps(X, F); b)) (o : d over (gM(X, F), gC(X, F)))
+  (e : whiskL(ups(Fillers(X, F); h), d) == ups(Fillers(X, F); r)) }; X)
+fail "e over the identity of the value of d" (E : Fib(Top)) : * := car(First{ (X : *) (F : Fib(X)) (z : Top -> X) (w : z over E)
+  (d : ups(Maps(X, F); a) -> ups(Maps(X, F); b)) (o : d over (gM(X, F), gC(X, F)))
+  (e : whiskL(ups(Fillers(X, F); h), d) == ups(Fillers(X, F); r)) (q : e over (refl(carry(whiskL(ups(Fillers(X, F); h), d); F)), carryid(whiskL(ups(Fillers(X, F); h), d); F))) }; X)
+fail "every arrow over every map is the chosen one: no cell k" (E : Fib(Top)) : * := car(First{ (X : *) (F : Fib(X)) (z : Top -> X) (w : z over E)
+  (d : ups(Maps(X, F); a) -> ups(Maps(X, F); b)) (o : d over (gM(X, F), gC(X, F)))
+  (e : whiskL(ups(Last{ (W : *) (h : W -> Maps(X, F)) (r : comp(h, ups(Maps(X, F); a)) -> comp(h, ups(Maps(X, F); b))) }; h), d) == ups(Last{ (W : *) (h : W -> Maps(X, F)) (r : comp(h, ups(Maps(X, F); a)) -> comp(h, ups(Maps(X, F); b))) }; r)) }; X)
+fail "the ends of a cell between maps of different families" (X : *) (F : Fib(X)) : * := car(Last{ (W : *) (h : W -> Maps(X, F)) (r : comp(h, ups(Maps(X, F); a)) -> comp(h, ups(Maps(X, F); b)))
+  (k : pull(comp(h, ups(Maps(X, F); b)); F) ~> pull(comp(h, ups(Maps(X, F); a)); F) | (M1(X, F, W, h), N1(X, F, W, h)) ~~ (M2(X, F, W, h, r), N2(X, F, W, h, r))) }; W)
+fail "an end without its cell over W" (X : *) (F : Fib(X)) : * := car(Last{ (W : *) (h : W -> Maps(X, F)) (r : comp(h, ups(Maps(X, F); a)) -> comp(h, ups(Maps(X, F); b)))
+  (k : pull(comp(h, ups(Maps(X, F); a)); F) ~> pull(comp(h, ups(Maps(X, F); b)); F) | (M1(X, F, W, h), N1(X, F, W, h)) ~~ (M2(X, F, W, h, r), N1(X, F, W, h))) }; W)

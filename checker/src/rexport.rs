@@ -592,6 +592,11 @@ impl RExport {
             let xs = self.args(ck, sc, a)?;
             return Ok(self.line(format!("o {}{}", h, join(&xs))));
         }
+        if let Some((vs, t)) = ck.con_terms.get(&o).cloned() {
+            let sub = vs.into_iter().zip(a.iter().copied()).collect();
+            let t = ck.st.subst_tm(t, &sub, &mut HashMap::new());
+            return self.tm(ck, sc, t);
+        }
         if d.prim {
             if d.name != "eqv" && d.name != "eqvo" {
                 return Err(format!("a primitive head ({})", d.name));
@@ -643,7 +648,7 @@ impl RExport {
             _ => unreachable!(),
         };
         let m = ck.sig_comps(b).len();
-        let mut vars = |ck: &mut Checker| if mor { Ok(ck.sig_generic(b, &a[..n], n)?.0) } else { Self::lift_generic(ck, b, &a[..n]) };
+        let mut vars = |ck: &mut Checker| if mor { Ok(ck.generic_for(b, &a[..n], n, c, witness)?.0) } else { Self::lift_generic(ck, b, &a[..n]) };
         let (c, families) = match witness {
             Some(w) => {
                 let vs = vars(ck)?;

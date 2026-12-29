@@ -425,7 +425,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §6: object data `grpd_k` | no: decided as a judgment |
 | §7: Fib(X), and descent | yes, as (lift) into a carrier over ⋆ |
 | §8: carriers over ⋆, terms U(Ψ) of ⋆, Core, universes | yes |
-| §8: "full" as two entries | over an object; over ⋆ the first entry (S156) |
+| §8: "full" as two entries | yes, over an object and over ⋆ |
 | §8: Img; (img) and (fill) | Img is defined; for the two symbols it has a rule for full subobjects |
 | §9: `trunc n` | no: a mark with a filler, in a few cases |
 | §10: opaque definitions | yes |

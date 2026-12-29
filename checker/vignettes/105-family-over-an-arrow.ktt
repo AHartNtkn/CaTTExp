@@ -1,17 +1,17 @@
--- Vignette 98 (S162, notes/associativity-from-connection.md §6). SH(Z, z) is
+-- Vignette 105 (S162, notes/associativity-from-connection.md §6). SH(Z, z) is
 -- the family over one arrow a : z0 -> z1 whose ends are the point and Z, with
 -- transport z. Pulled back to the free arrow D it is EJ(Z, z), and the lift of a
 -- is a section LJ of EJ -> D. Result: for every arrow q : s -> z of points of Z
 -- there is a map phq : EJ(Z, z) -> Z that sends the lift to q. No hypotheses.
 --
--- The conditions of vignette 97 hold for this reason. A cell == between terms
+-- The conditions of vignette 104 hold for this reason. A cell == between terms
 -- in (Z, z) whose sources do not depend on Z follows from the case Z = top,
 -- z = 1, by (nat), since (Z, z) is a morphism out of (top, 1). For Z = top the
 -- object Pi(1_D, Z) is a part of D (uTf), so only the points of D are compared.
 --
 -- What is used of the coherence rule: as in vignette 92. At most two arrows
 -- between maps, all in one factor, whiskered by maps, or composites of maps.
-import "97-map-from-a-comma.ktt"
+import "104-map-from-a-comma.ktt"
 -- the first component of tpu
 let tpR (B Z A : *) (x : A -> B) (m : A -> Z) (h h0 h1 : Mor{ PP(B, Z) | A, x, m | PP(B, Z), ppt(B, Z), ppe(B, Z) }) : tp(B, Z, A, x, m) == h
   := Unit{ PP(B, Z) | A, x, m | [k k0 k1 => tp(B, Z, A, x, m) == k] | h, h0, h1 | refl(tp(B, Z, A, x, m)) }

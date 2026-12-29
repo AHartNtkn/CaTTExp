@@ -133,6 +133,10 @@ pub enum StarTy {
     Cell(bool, Expr, Expr),
     /// `r ~~ s`: a cell ≡ between two cells between families. Parts m, c
     Cells(String, String),
+    /// `F ~> G | (m, c) ~~ (m2, c2)`: the same between two cells F → G that
+    /// are given by their parts, or by a name. A further `| … ~~ …` has two
+    /// cells between those as its ends. Parts m, c
+    Between(Expr, Expr, Vec<[Vec<Expr>; 2]>),
 }
 
 impl StarTy {
@@ -150,6 +154,7 @@ impl StarTy {
             StarTy::OverC(d, w, f) => std::iter::once(d).chain(w).chain(f).collect(),
             StarTy::Cell(_, f, g) => vec![f, g],
             StarTy::Cells(..) => vec![],
+            StarTy::Between(f, g, bs) => [f, g].into_iter().chain(bs.iter().flatten().flatten()).collect(),
         }
     }
 }
@@ -477,7 +482,15 @@ impl Parser {
         for (s, eq) in [("~>", false), ("~=", true)] {
             if self.is_sym(s) {
                 self.pos += 1;
-                return Ok(Some(StarTy::Cell(eq, a, self.expr()?)));
+                let b = self.expr()?;
+                let mut bs = vec![];
+                while !eq && self.is_sym("|") {
+                    self.pos += 1;
+                    let x = self.star_end()?;
+                    self.expect("~~")?;
+                    bs.push([x, self.star_end()?]);
+                }
+                return Ok(Some(if bs.is_empty() { StarTy::Cell(eq, a, b) } else { StarTy::Between(a, b, bs) }));
             }
         }
         if self.is_sym("~~") {
@@ -489,6 +502,21 @@ impl Parser {
         }
         self.pos = start;
         Ok(None)
+    }
+
+    /// an end of a cell between two cells between families: (m, c), or a name
+    fn star_end(&mut self) -> PR<Vec<Expr>> {
+        let line = self.line();
+        if !self.is_sym("(") {
+            let n = self.ident()?;
+            return Ok(["m", "c"].iter().map(|x| Expr::Id(format!("{}.{}", n, x), line)).collect());
+        }
+        self.pos += 1;
+        let ws = self.args(")")?.concat();
+        if ws.len() != 2 {
+            return Err(format!("line {}: a cell between families is given as (m, c)", line));
+        }
+        Ok(ws)
     }
 
     fn marks(&mut self) -> PR<Vec<MarkAtom>> {
@@ -708,7 +736,7 @@ impl Parser {
             g.push(if tail { vec![Expr::Id("tail".into(), line)] } else { vec![] });
             return Ok(Expr::App("Sub#".into(), g, line));
         }
-        if self.is_id("Nat") || self.is_id("NatB") || self.is_id("Unit") || self.is_id("UnitB") || self.is_id("ArrUnit") || self.is_id("ArrUnitB") || self.is_id("ResUnit") || self.is_id("ResUnitB") {
+        if self.is_id("Nat") || self.is_id("NatB") || self.is_id("Unit") || self.is_id("UnitB") || self.is_id("ArrUnit") || self.is_id("ArrUnitB") || self.is_id("ResUnit") || self.is_id("ResUnitB") || self.is_id("Con") || self.is_id("ConB") {
             let kw = self.ident()?;
             self.expect("{")?;
             let d = self.expr()?;

@@ -118,6 +118,8 @@ pub struct Checker {
     pub obj_memo: HashMap<TmId, Marks>,
     pub brep_gens: HashMap<BrepId, Vec<VarId>>,
     /// sheet §6: the displayed C of each morphism cell, and the signatures whose table holds
+    /// the generic morphism out of the first parts of a structure
+    pub sig_generic_memo: HashMap<(BrepId, u32, Vec<TmId>), (Vec<VarId>, Vec<TmId>)>,
     pub sig_cty_memo: HashMap<(BrepId, u32, Vec<TmId>), (SgK, SgK)>,
     /// star.rs: the coherences written there by shape, with the order of
     /// their entries; the signatures of §7 by name and arguments; the types C
@@ -134,6 +136,9 @@ pub struct Checker {
     /// what the rule for terms of ⋆ over Core(Z) uses of core.ktt: the
     /// definitions with their parameters
     pub symbols: Vec<crate::syntax::OpqId>,
+    /// the heads of `con` and of their (con-β), as terms of (con) at (≡) over
+    /// their context: the export writes these
+    pub con_terms: HashMap<OpqId, (Vec<VarId>, TmId)>,
     pub core: HashMap<&'static str, (Vec<VarId>, TmId)>,
     /// sig.rs: in a whiskering S⃗(h) ; t, the sources over Γ
     pub fixed_slots: HashMap<TmId, Vec<usize>>,
@@ -248,6 +253,7 @@ impl Checker {
             eqv_budget: usize::MAX,
             obj_memo: HashMap::new(),
             brep_gens: HashMap::new(),
+            sig_generic_memo: HashMap::new(),
             sig_cty_memo: HashMap::new(),
             star_heads: HashMap::new(),
             star_sigs: HashMap::new(),
@@ -256,6 +262,7 @@ impl Checker {
             el_of: HashMap::new(),
             families: HashMap::new(),
             symbols: vec![],
+            con_terms: HashMap::new(),
             core: HashMap::new(),
             fixed_slots: HashMap::new(),
             nat_ok: Default::default(),

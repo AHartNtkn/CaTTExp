@@ -64,7 +64,8 @@ legs in another order than on the sheet.
 - Two of the checker's coherences are translated to other terms of the table,
   c[i] and mv(c[i]; κ₀, κ₁). For j ≥ 1 the table writes mv with (con), as on the
   sheet, and `kcheck` has one coherence (S160).
-- Opaque definitions are unfolded, so opacity is not checked.
+- Opaque definitions are unfolded, so opacity is not checked. A head of `con` is
+  written as the term `Con{…}` that it stands for.
 - A cell u ≡ v between maps has no gap in the checker, and in the table it stands
   in the first gap if it is an entry over ⋆ of the side `before`. The export writes
   that gap in the signature. Terms that use such an entry are not exported.
@@ -197,6 +198,8 @@ legs in another order than on the sheet.
   (nat-β), (unit), (unit-β) with C displayed; (nat) checks that C's sources
   are over Γ and its target is a carrier or fixed. `Lim{…}` and `Mu{…}` stay until the corpus moves
   (vignettes 61–62).
+  `Con{ u | [y c => C] | y′, c′ | p }` and `ConB{ u | [y c => C] | p }` are
+  (con) and (con-β) at (≡), with C displayed over y and c : u ≡ y.
 - **(arrow), case j = 0 (`src/arrow.rs`).** `Interval()` is U of I = ⟦D¹⟧
   (entries X, x0, x1, i). For p, q : (X⃗, Y⃗ ▸ A) and r : p → q in the gap
   after X⃗, `dlift(p, q, r)` : (X⃗, I, Y⃗ ▸ A) is [p, q, r], with
@@ -271,8 +274,12 @@ legs in another order than on the sheet.
   map between them as one family. An entry over ⋆ has one source; for several,
   take their tensor. Descent is (lift) into a carrier over ⋆, and there is no
   rule for it (vignette 101). A carrier over an object can be full over it, by
-  two entries, and the full image is an example (vignette 98). Over ⋆ only the
-  first of the two entries is written so far (S156).
+  two entries, and the full image is an example (vignette 98). A carrier can
+  be full over ⋆ too, and a universe with objects of maps and of pairs is an
+  example (vignette 103). Its second entry needs that transport commutes with
+  base change, which is derived in vignette 102. An entry `(k : F ~> G | (m, c)
+  ~~ (m′, c′))` is a cell ≡ between two maps of families given by terms, or by
+  names.
 - **Core and terms of ⋆ over Core(Z) (S156, sheet §8, `src/core.ktt`,
   `src/overcore.rs`).** `import "core"` gives `Top`, `Point`, `Times(A, B)`,
   `Core(X)` with `incl(X)`, and the operation symbol (prod) at no factors and at

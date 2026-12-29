@@ -3,7 +3,7 @@
 -- object over the family E on ⊤, `fun` the object of maps El_a -> El_b, and
 -- `sum` the object of pairs. The parameter K is a family on ⊤. A point of El_a
 -- is a cell from K to El_a, so with the family 1 on ⊤ for K `sum` is that of
--- the sheet. X is not yet full over ⋆ (S150, S156 (c)).
+-- the sheet. Vignette 103 has it with X full over ⋆.
 import "core"
 -- Hom(El_a, El_b) over Core(X x X)
 let Hom (X : *) (F : Fib(X)) := Last{ (W : *) (p : W -> Core(Times(X, X)))

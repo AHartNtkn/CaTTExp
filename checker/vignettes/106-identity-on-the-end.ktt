@@ -1,6 +1,6 @@
--- Vignette 99 (S162, notes/associativity-from-connection.md §6). The map phq of
--- vignette 98 is the identity on the end Z of the family, for every q:
--- comp(iZ, phq) == id(Z), with no hypotheses. Vignette 98 has its other value:
+-- Vignette 106 (S162, notes/associativity-from-connection.md §6). The map phq of
+-- vignette 105 is the identity on the end Z of the family, for every q:
+-- comp(iZ, phq) == id(Z), with no hypotheses. Vignette 105 has its other value:
 -- it sends the lift to q.
 --
 -- On the end Z each transport in phq is along a cell ==. By Proposition V
@@ -9,7 +9,7 @@
 -- transports are T1 (T1i), R (RJi), and the one in the arrow of Pi (PHi).
 --
 -- What is used of the coherence rule: as in vignette 92.
-import "98-family-over-an-arrow.ktt"
+import "105-family-over-an-arrow.ktt"
 -- the second component of the uniqueness cell LSu
 let LSr (T E : *) (u : T -> E) (V : *) (t : V -> T) (e : V -> E) (w : comp(t, u) ->[0] e) (h h1 h2 h3 : Mor{ LS(T, E, u) | V, t, e, w | LS(T, E, u), ups(LS(T, E, u); t), ups(LS(T, E, u); e), ups(LS(T, E, u); w) })
   : liftS(LS(T, E, u); V, t, e, w; W) == h

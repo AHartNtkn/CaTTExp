@@ -4,12 +4,12 @@ From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowFuel Ar
   ArrowIntervalFormation Presupposition ProductSquareFormation ResidualFormation.
 Import ListNotations.
 
-Local Lemma product_square_first_reindex R S X m :
+Lemma product_square_first_reindex R S X m :
   at_arrow (the_I 1) (map_cel [R; I_; I_; S] X m) =
   at_arrow (the_I 1) (Cel (arr_hom [R] [I_; S] X []) m).
 Proof. reflexivity. Qed.
 
-Local Lemma product_square_first_hom R S X m :
+Lemma product_square_first_hom R S X m :
   let c := Cel (arr_hom [R] [I_; S] X []) m in
   hom_of (at_arrow (the_I 1) c) =
   arr_hom [R] [S] X [(term (at_end (the_I 1) false c), term (at_end (the_I 1) true c))].

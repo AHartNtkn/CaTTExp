@@ -151,3 +151,14 @@ Definition Thm6_arrow : Prop :=
     rule_tm Σ Γ (conb (eArr Xs Ys Z bs p q r) D t) = Some (ps, A) ->
     Forall (derivable Σ) ps ->
     derivable Σ (j_ty Γ A)).
+
+(* Thm 6 item 6 for the nullary and binary product symbols and their rules. *)
+Definition Thm6_prod : Prop :=
+  (forall Σ, definitions_ok Σ -> forall h, h < 4 ->
+    let D := fst (kernel_symbol h) in
+    let A := snd (kernel_symbol h) in
+    derivable Σ (j_ctx D) /\ derivable Σ (j_ty D A)) /\
+  (forall Σ, definitions_ok Σ -> forall Γ h s A ps, h < 4 ->
+    rule_tm Σ Γ (op h s) = Some (ps, A) ->
+    Forall (derivable Σ) ps ->
+    derivable Σ (j_ty Γ A)).

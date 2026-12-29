@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | The value of an entry is given over the entries before it (`Kernel/Places.v`) | **Done** (`eafaecf1f`) |
 | 2 | A term of (con) at (mor) carries the families that its type C goes between | **Done** by you in `71ebb693e`. Reviewed, right |
-| 3 | A type C := w → w′ is no longer allowed at (mor), the component at a cell between families has a composite on its left side, and S ×_X E is a covariant target | The other two are done in `71ebb693e`. **Please hold the composite on the left side and Lemma 3:** a simpler change is being prepared, see the start of Part 3 |
+| 3 | A type C := w → w′ is no longer allowed at (mor), S ×_X E is a covariant target, and the map of a cell between families ends in a covariant object | You. The first two are done in `71ebb693e`. **Left:** one premise in `ok_star_cell` and `ok_star_cell_first` (new text in Part 3). The composite on the left side and Lemma 3, which stood here before, are **not needed** |
 | 4 | (form), (lift) and (mor) take a first signature whose carrier lies over Core(Z) and over ⋆ | **Done** by you in `b4b36dbc5` and `a398290c8`. Reviewed, right |
 
 The list, `complete-rocq-formalization.md`, already has all four, in Defs 11, 14 and 15.
@@ -77,31 +77,36 @@ The case of a map does not change. The Boolean functions in `Checker/Check.v` ge
 
 # Part 3. Cells between families at (mor)
 
-> **Hold, 2026-12-29.** Please do not start on the composite m_σ ; W_v(h), on Lemma 3, or on keeping both parts of the ends in `star_cell_first`. They are needed for one case only: a cell between families in a signature at (mor) whose map ends in a total object W_v that is not covariant. We expect to refuse that entry instead. No first signature has a cell between families, and in a last one W_v is covariant already, so nothing that (form) or (lift) uses is lost. The expected change in Rocq is one premise, that the target of the map is covariant (`cov`), at `ok_star_cell` and `ok_star_cell_first`. `carried` stays as it is. The text will be replaced here when the sheet has changed. The parts on C := w → w′ and on S ×_X E are done and stay.
-
 **C := w → w′ is dropped.** Def 11 now allows w ≡ w′ and cells ≡ over it, beside the types of multimaps. So `natural_cells` goes. `natural_over` stays, for the second part of w ≡ w′, which is a cell between maps W → S. (nat) at w → w′ is derived from (nat) at w ≡ w′ (`notes/rules-typed-at-every-signature.md` §4.6, Lemma 2), so nothing is lost.
 
-**The component of a morphism at a cell r = (m, q) : u → v between families.** You found that the pullback formula fails at a signature that ends with the first part of r (`notes/reviews/f7-first-part-contraction.md`). That is right. The corrected formula has a square of total objects and a cell over the source, here at ⋆⁺:
+**The map of a cell between families ends in a covariant object** (2026-12-29, replaces the text on the composite m_σ ; W_v(h) and on Lemma 3). You found that the pullback formula fails at a signature that ends with the first part of a cell r = (m, q) : u → v between families (`notes/reviews/f7-first-part-contraction.md`). That is right. The component is that of two entries between total objects, here at ⋆⁺:
 
 ```
-h¹_r :  m_σ ; W_v(h)  ≡  W_u(h) ; m_τ
-h²_r :  (h¹_r ▹ p_v[τ]) · (W_u(h) ◃ q_τ) · n_u(h)  ≡  (m_σ ◃ n_v(h)) · (q_σ ▹ S⃗(h))
+h¹_r :  (W_u(1) ; m_σ)⟨h⟩  ≡  W_u(h) ; m_τ
+h²_r :  (W_u(1) ◃ q_σ)⟨h⟩  ≡  W_u(h) ◃ q_τ
 ```
 
-W(h) is the map of total objects along h, and n(h) is its cell over S⃗(h). The case ⋆⁻, the cells ≡ in every dimension, the component of 1_σ and the reasons are in §4.6 of the same note. It has been read independently.
+This is what `carried` in `Kernel/Morphisms.v` writes today, and it **stays as it is**. The first line is (con) at (mor) at the type of maps W_u(σ) → W_v(τ), so W_v has to be covariant. It is not if v is a U(Ψ) over Core(Z) for certain Ψ with a carrier in Z. At present such an entry is accepted by `any_signature`, and its component has no type. So Thm 6 fails there.
 
-**What changes in Rocq.** `Kernel/Morphisms.v` already has the square. But `carried` writes its left side as (con) at (mor), at the type of maps W_u(σ) → W_v(τ), and this needs W_v to be covariant. (mor) takes any signature, and there v can be U(Ψ) over Core(Z) with Z a carrier, for which W_v is not covariant. Then the component has no type, and Thm 6 fails at that signature. The composite m_σ ; W_v(h) has no such condition, with W_v(h) as `source_map` computes it for a value. The entry records an initial part only for the total object it starts from. For W_v(h), the whole part of the signature before r can be used. The native checker has a test at such a signature (`checker/vignettes/110-any-signature.ktt`).
+*The change.* The entry is refused. `ok_star_cell` and `ok_star_cell_first` get the premise that every other entry has for its target:
 
-**At a cell ≡ between such cells** (added 2026-12-29). Let θ : a ≡ a′ with a = (m, q) and a′ = (m′, q′). The formula in §4.6 uses h¹ and h² of the two ends. An end can be any term over the entries before θ, and a term has no component. Lemma 3 of §4.6 defines h¹_a and h²_a for every term:
-- C := (m_σ ≡ κ_u(h) ; S⃗(h)*(a_τ) ; κ_v(h)⁻¹), a type of cells between maps W_u(σ) → W_v(σ). Here κ_w(h) : W_w(σ) → S⃗(σ) ×_{S⃗(τ)} W_w(τ) is the equivalence that (con) at (mor) gives at w[σ] ≡ S⃗(h) ; w[τ], for w = u and w = v, and S⃗(h)*(a_τ) is the map between the pullbacks with the legs pr₀ and pr₁ ; m_τ. Both ends of C are maps between objects over Γ, so `natural_maps` holds for every v.
-- (con) at C, followed by the projections of the pullback and W_w(h) ≡ κ_w(h) ; pr₁, gives h¹_a and a cell c_S. A second (con), at the type c_S ≡ q_σ, gives h²_a.
+```
+cov (es ++ vis) [] bz (val_total (snd (star_ends F G)))
+```
 
-Three things matter in Rocq:
-1. **The same terms at every end, also if the end is an entry r.** Do not use h_r there. Otherwise unfolding an opaque definition (o(r) with o(x) := x) would change the type of h_θ, and Thm 13 would fail.
-2. **Both uses of (con) are over all entries before θ,** and not over a part that is found by reading the term.
-3. **`star_cell_first` has to keep both parts of the ends.** The type of h¹_θ uses q and q′. At present `first_star_faces` drops them. The type of the first part of θ does not show them, so they need a premise that types them. One way is to ask that the type of the second part of θ, over a variable for the first part, is a type (`j_ty` at the second component of `star_types`). Without such a premise a part of the term would go unchecked, as in the defect at cut entries that you repaired before.
+and in `Checker/Check.v` the two clauses of `entry_step` get
 
-The lemma has been read independently. The change of the left side at cells → and this belong together.
+```
+&& check_cov previous (es ++ vis) [] bz (val_total (snd (star_ends F G)))
+```
+
+- **The second list is `[]` and not `hid`.** Inside a Ψ over Core(Z) the carriers around Ψ change only by pullback along Core(h), so they count as fixed here, as if they were in the context. With `hid` in its place the premise is too strong: it refuses a universe that is closed under maps, and examples in three other files of the native checker.
+- No first or last signature loses an entry. A first one has no cell between families. In a last one the source is a carrier or X.N, so v is not U(Ψ) itself but a pullback of a fixed family, which is covariant. There the premise can be proved from the others (at `m = LastOnly`), and you may leave it out if you prove that.
+- A U(Ψ) that is not covariant stays allowed as the value of an entry and as the source of a cell.
+- A cell ≡ between such cells needs nothing more. `star_cell_first` keeps what it has, and nothing is recorded about its ends.
+- The reasons are in `notes/rules-typed-at-every-signature.md` §4.6. We ran the change in a copy of the checker, on the 983 exported items of the native checker's files about carriers over ⋆: every verdict agrees with the native checker's, apart from 7 items that got no answer in the time limit. All your quick tests and four of the slow groups pass with it. The proofs in `Facts/` we did not adapt.
+
+*Tests to add.* As refused ones: a cell between families that ends in a U(Ψ) that is not covariant, from a covariant source, from another U(Ψ), and with a cell ≡ between two of them. As accepted ones: the same U(Ψ) as a value and as the source. `checker/vignettes/110-any-signature.ktt` has them.
 
 **S ×_X E has to be covariant.** With `natural_cells` gone, the map W_u(h) for a value u ; El is (con) at (mor) at the type of maps S ×_u E_σ → S ×_u E_τ, by `natural_maps`. The component at the cell o_r of an entry r of a carrier over ⋆ needs it. `natural_maps` asks that the target S ×_u E is covariant (`cov`). At present it is not. The pullback is the object of a last signature, one of whose entries is W → E. For this entry `between_last` asks `not_total (es ++ vis) Z`, which refuses the E of the *surrounding* signature too. We ran `cov_b` on S ×_X E over a signature with a carrier over ⋆: it gives `false`, and this entry is the only one that is refused.
 

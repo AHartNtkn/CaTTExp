@@ -156,11 +156,13 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 - In a last signature the source of the cell is a carrier X of it, or X.N (`from_carrier`). A last signature has no El of its own, and the source of U(Ψ) is a Core(Z), which is neither. So the target is a pullback X ×_N E_F with N and F from outside, which is covariant.
 - What is left is (mor) at a signature that is neither, and there the entry has no universal structure behind it.
 
-By reading, not run. The condition has to be a premise of the entry. Without it the entry is accepted and its component has no type, and Thm 6 fails. The team is asked to hold (Part 3 of the note).
+The condition has to be a premise of the entry. Without it the entry is accepted and its component has no type, and Thm 6 fails. *Done on the sheet and in the native checker* the same day (PR 4462, read: holds). For Rocq it is one premise in `ok_star_cell` and `ok_star_cell_first`, and `carried` stays as it is (Part 3 of the note). Run in a copy of the Rocq checker: with `cov (es ++ vis) hid bz` it wrongly refused 30 items, among them the universe of vignette 100, because the carriers around a Ψ over Core(Z) have to count as fixed. With `cov (es ++ vis) [] bz` every item agrees.
 
-*Open for the team:* the rest of R-8 (on hold), R-2 (arities, Thm 6), and R-4 with Thm 12.
+*Open for the team:* the rest of R-8 (this premise), R-2 (arities, Thm 6), and R-4 with Thm 12.
 
 ### R-8, from the repair of S165 (2026-12-29)
+
+*Superseded in part, the same day:* the first and the last point below (the composite on the left side, and Lemma 3 at cells ≡) are not needed. The entry that needs them is refused instead (review 9, *A simpler end for R-8*).
 
 Two changes for the Rocq kernel, from `rules-typed-at-every-signature.md` §4.6. By reading, not run.
 - **The left side of the component at a cell between families.** `carried` writes it as (con) at (mor), at the type of maps W_u(σ) → W_v(τ). (nat) allows this only if W_v is covariant. (mor) takes any signature, and there an end can be U(Ψ) over Core(Z) with Z a carrier, for which W_v is not covariant. Then the component has no type, and Thm 6 would fail at such a signature. The composite m_σ ; W_v(h), with W_v(h) as `source_map` already computes it, has no such condition.

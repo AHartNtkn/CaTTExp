@@ -4,3 +4,8 @@
 99-two-bases.ktt:19 S167: the cut in (lift) needs placement at (mor)
 99-two-bases.ktt:20 S167: the cut in (lift) needs placement at (mor)
 99-two-bases.ktt:52 S167: the cut in (lift) needs placement at (mor)
+110-any-signature.ktt:38 S165 (R-8): the component at a cell with an end that is not covariant
+110-any-signature.ktt:39 S165 (R-8): the component at a cell with an end that is not covariant
+110-any-signature.ktt:43 S165 (R-8): the component at a cell with an end that is not covariant
+110-any-signature.ktt:44 S165 (R-8): the component at a cell with an end that is not covariant
+110-any-signature.ktt:45 S165 (R-8): the component at a cell with an end that is not covariant

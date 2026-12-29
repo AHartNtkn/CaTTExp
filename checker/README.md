@@ -26,7 +26,7 @@ cargo build --release
 ./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
-./cross-check.sh                                      # check the exported items with the rules of rocq/Kernel (about 1 min)
+./cross-check.sh                                      # check the exported items with the rules of rocq/Kernel (about 5 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
 
@@ -41,10 +41,10 @@ Two terms or types count as the same if they differ only in the order of the
 entries in the contexts of coherences. This is a change that `replay.ml` makes to
 the equality of the extracted table, and Rocq has no proof about it.
 
-Result on 2026-12-29: 7,707 items accepted by both, 214 refused by both, 12 known
+Result on 2026-12-29: 9,966 items accepted by both, 227 refused by both, 6 known
 differences (`rocq/Tests/replay-known.txt`, S165 and S167), no other verdicts, and
-13 items without an answer from the table in 5 seconds. A coherence that several
-files import is counted in each.
+119 items without an answer from the table in 5 seconds. A coherence that several
+files import is counted in each, and so is an item without an answer.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms
@@ -73,7 +73,7 @@ legs in another order than on the sheet.
 - A type C at (nat) with terms of ⋆ has an orientation in Rocq that the checker does
   not write. For two terms U(Ψ) any is allowed, and the replay takes the one that
   the table writes.
-- What the Rocq kernel does not have is not exported, about 380 items, and the
+- What the Rocq kernel does not have is not exported, about 370 items, and the
   script prints how many for each reason: limits and initial models of the old
   formers, Full, inverses that are read off a label, and refused items with
   labels.
@@ -304,9 +304,19 @@ legs in another order than on the sheet.
 - **Any signature at (mor) (sheet §6).** `Any{ Δ }` is a signature that need
   not be first or last. It stands in `Mor{…}`, `Nat{…}` and `NatB{…}` only, since
   it has no first or last structure. The sources and the target of each entry are
-  covariant in the carriers. One case of the sheet is refused: a cell
-  between families over Core(X) that ends in a term U(Ψ) which is not covariant
-  (S156 (h)). Vignette 110.
+  covariant in the carriers, and an entry into a carrier over ⋆ is followed by its
+  value, unless it is the last one. A cell between families over Core(X) may end
+  in a term v = U(Ψ) that is not covariant. Its component is then the composite
+  form of the sheet, m_σ ; W_v(h) ≡ W_u(h) ; m_τ, and the corresponding square for
+  a cell ≡. Where W_v is covariant the checker writes the left side with (nat),
+  as the Rocq kernel does; the two are ≡. Not covered: a cell ≡ between such
+  cells when they are not entries, which is refused with an error (S156).
+  Vignette 110.
+- **Lists are no objects (S169).** `lst(A, B)` writes the sources of a map or of a
+  coherence. The sheet has (lift) at an object only, so a list is refused as an
+  object, as a target, and as the apex of a structure. What holds at a list is
+  derived from the tensor of the inputs (vignette 112). The old former `Mu` still
+  takes a list as the apex, until it is removed.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

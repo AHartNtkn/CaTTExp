@@ -9,7 +9,7 @@
 -- units, and is otherwise about composites of maps. So no associativity of
 -- arrows and no interchange. LamC would give such an arrow too, but its
 -- construction uses both.
-import "95-lifts-factor-before.ktt"
+import "112-lift-at-a-list.ktt"
 -- uniqueness out of the free arrow, from cells
 coh rtt (x y : *) (f g : x -> y) (c : f == g) (h : x -> y) (d : g == h) : tr(sy(c), tr(c, d)) == d
 let ud (A B C : *) (f : A -> B) (g : B -> C) (h : A -> C) (p : comp(f, g) == h) : cmp(A, B, C, f, g) == h := tr(agree(A, B, C, f, g), p)
@@ -20,7 +20,6 @@ let VIu (V A : *) (f g : V -> A) (a : f ->[0] g) (h : VI(V) -> A) (p0 : comp(ups
          tr2(cjc(whiskR(ups(VI(V); y), h), rtt(agree(V, VI(V), A, ups(VI(V); y0), h), p0), rtt(agreeb(V, VI(V), A, ups(VI(V); y0), f, ups(VI(V); y1), h, ud(V, VI(V), A, ups(VI(V); y0), h, f, p0)), p1)), py)) | refl(Vm(V, A, f, g, a)) }
 let VIu2 (V A : *) (f g : V -> A) (a : f ->[0] g) (h h' : VI(V) -> A) (p0 : comp(ups(VI(V); y0), h) == f) (p1 : comp(ups(VI(V); y1), h) == g) (py : cj(p0, p1, whiskR(ups(VI(V); y), h)) == a)
   (p0' : comp(ups(VI(V); y0), h') == f) (p1' : comp(ups(VI(V); y1), h') == g) (py' : cj(p0', p1', whiskR(ups(VI(V); y), h')) == a) : h == h' := tr(sy(VIu(V, A, f, g, a, h, p0, p1, py)), VIu(V, A, f, g, a, h', p0', p1', py'))
-let I := Interval()
 -- arrows in the first gap into T0
 let ev0 (V : *) (h : (I, V |> T0)) : V -> T0 := mcomp(h; ups(I; x0), id(V))
 let ev1 (V : *) (h : (I, V |> T0)) : V -> T0 := mcomp(h; ups(I; x1), id(V))
@@ -31,7 +30,7 @@ let j0 := ups(D; y0)
 let j1 := ups(D; y1)
 let jy := ups(D; y)
 let b := dlift(j0, j1, jy)
-let tt : (I, T0 |> T0) := liftS(T0; lst(I, T0); W)
+let tt : (I, T0 |> T0) := mcomp(bang(Ten(I, T0)); uten(I, T0))
 let a : (I, T0 |> D) := mcomp(j1; tt)
 let b0 := dlift0(j0, j1, jy)
 let b1 := dlift1(j0, j1, jy)
@@ -66,15 +65,17 @@ let bta : b ->[0] a := dlift(b, a, mP, mQ, ab3(mS))
 let bta0 := dlift0(b, a, mP, mQ, ab3(mS))
 let bta1 := dlift1(b, a, mP, mQ, ab3(mS))
 let Ar := Last{ (W : *) (p : W -> D) (q : W -> D) (r : p ->[0] q) }
-let gA : (I, T0 |> Ar) := liftS(Ar; lst(I, T0), b, a, bta; W)
+-- the lift at the list (I, T0) is one at the tensor TI (vignette 112)
+let TI := Ten(I, T0)
+let hatd := hat(I, T0, D, b)
+let hata := hat(I, T0, D, a)
+let hbta : hatd ->[0] hata := tg(I, T0, D, hatd, hata, b, a, hatb(I, T0, D, b), hatb(I, T0, D, a), bta)
+let gA : (I, T0 |> Ar) := mcomp(liftS(Ar; TI, hatd, hata, hbta; W); uten(I, T0))
 let PP0 := mcomp(gA; ups(I; x0), id(T0))
 let PP1 := mcomp(gA; ups(I; x1), id(T0))
 let PP01 : PP0 ->[0] PP1 := mcomp(gA; ups(I; i), id(T0))
 let vP : D -> Ar := liftS(D; Ar, PP0, PP1, PP01; Y)
 let mx := whiskL(vP, ups(Ar; r))
-let gp := liftS(Ar; lst(I, T0), b, a, bta; p)
-let gq := liftS(Ar; lst(I, T0), b, a, bta; q)
-let gr := liftS(Ar; lst(I, T0), b, a, bta; r)
 -- components of a morphism into Ar, as cells
 let A1 := Last{ (W : *) (p : W -> D) }
 let A2 := Last{ (W : *) (p : W -> D) (q : W -> D) }
@@ -103,8 +104,8 @@ coh ptE (K V W : *) (t t' : (K, V |> W)) (tt' : t == t') (x x' : ( |> K)) (xx : 
 coh ptA (K V W : *) (t t' : (K, V |> W)) (tt' : t == t') (x x' : ( |> K)) (i : x -> x') (Y : *) (g : W -> Y) (c : (K, V |> Y)) (e : mcomp(g; t) == c) (l : V -> Y) (d : mcomp(c; x, id(V)) == l) (l' : V -> Y) (d' : mcomp(c; x', id(V)) == l')
   : mv(whiskR(mcomp(t; i, id(V)), g), ptE(tt', refl(x), e, d), ptE(tt', refl(x'), e, d')) == mv(mcomp(c; i, id(V)), d, d')
 coh cjmv (x y : *) (f g : x -> y) (a : f ->[0] g) (f' : x -> y) (p : f == f') (g' : x -> y) (q : g == g') : cj(p, q, a) == mv(a, p, q)
-let gp : mcomp(ups(Ar; p); gA) == b := rp(lst(I, T0), b, a, bta)
-let gq : mcomp(ups(Ar; q); gA) == a := rq(lst(I, T0), b, a, bta)
+let gp : mcomp(ups(Ar; p); gA) == b := chM(rp(TI, hatd, hata, hbta), hatb(I, T0, D, b))
+let gq : mcomp(ups(Ar; q); gA) == a := chM(rq(TI, hatd, hata, hbta), hatb(I, T0, D, a))
 let P0p : comp(PP0, ups(Ar; p)) == j0 := ptE(refl(gA), refl(ups(I; x0)), gp, b0)
 let P1p : comp(PP1, ups(Ar; p)) == j1 := ptE(refl(gA), refl(ups(I; x1)), gp, b1)
 let P0q : comp(PP0, ups(Ar; q)) == j1 := ptE(refl(gA), refl(ups(I; x0)), gq, a0)
@@ -136,7 +137,7 @@ con ptR2 (K V Y : *) (x x' : ( |> K)) (xx : x == x') (c c2 : (K, V |> Y)) (cc : 
   : cj(d, d', mcomp(s; x, id(V))) == cj(d, d', mcomp(s'; x, id(V))) := rf2(cj(d, d', mcomp(s; x, id(V))))
 con cjc3 (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f ->[0] g) (b : f ->[0] g) (e : a == b) : cj(p, q, a) == cj(p, q, b) := rf2(cj(p, q, a))
 coh cjab (x y : *) (f g : x -> y) (c : f == g) (f' : x -> y) (p : f == f') (g' : x -> y) (q : g == g') : cj(p, q, ab0(c)) == ab0(tr(sy(p), tr(c, q)))
-let R1 : cj(P1p, P1q, whiskL(PP1, ups(Ar; r))) == cj(b1, a1, mQ) := tr2(ptR(refl(gA), refl(ups(I; x1)), ups(Ar; r), gp, b1, gq, a1), tr2(ptR2(refl(ups(I; x1)), refl(b), refl(a), b1, a1, rr(lst(I, T0), b, a, bta)), cjc3(b1, a1, bta1)))
+let R1 : cj(P1p, P1q, whiskL(PP1, ups(Ar; r))) == cj(b1, a1, mQ) := tr2(ptR(refl(gA), refl(ups(I; x1)), ups(Ar; r), gp, b1, gq, a1), tr2(ptR2(refl(ups(I; x1)), refl(b), refl(a), b1, a1, chA(rr(TI, hatd, hata, hbta), tgb(I, T0, D, hatd, hata, b, a, hatb(I, T0, D, b), hatb(I, T0, D, a), bta))), cjc3(b1, a1, bta1)))
 coh vend (x y : *) (h : x -> y) (z : *) (g : y -> z) (P : x -> z) (th : comp(h, g) == P) (w : *) (p q : z -> w) (r : p ->[0] q) (l : x -> w) (la : comp(P, p) == l) (l' : x -> w) (la' : comp(P, q) == l') (n : y -> w) (c : comp(g, p) == n) (n' : y -> w) (c' : comp(g, q) == n')
   : whiskL(h, cj(c, c', whiskL(g, r))) == cj(tr(sy(la), tr(wr(sy(th), p), tr(asE(h, g, p), wl(h, c)))), tr(sy(la'), tr(wr(sy(th), q), tr(asE(h, g, q), wl(h, c')))), cj(la, la', whiskL(P, r)))
 let up (n : D -> D) (c : comp(vP, ups(Ar; p)) == n) : j1 == comp(j1, n) := tr(sy(P1p), tr(wr(sy(v1(T0, Ar, PP0, PP1, PP01)), ups(Ar; p)), tr(asE(j1, vP, ups(Ar; p)), wl(j1, c))))

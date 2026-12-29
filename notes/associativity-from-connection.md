@@ -356,11 +356,13 @@ So associativity does not rest on the clause. In §4 ζ ≡ 1 looked like an ext
 
 ### (thin) and the clause on lifts, from K₀′
 
-*2026-12-29, unread.* The review (Update 22, V-2) found that the proof that Fib(X) is a property needs, besides associativity, an equation of pentagon shape between cells ≡. It can be had in this order.
+*2026-12-29, read, holds; W-1 and W-2 of the review (Update 23) written in.* The review (Update 22, V-2) found that the proof that Fib(X) is a property needs, besides associativity, an equation of pentagon shape between cells ≡. It can be had in this order.
 
 > **Lemma N.** In K₀′, let E → I be the family with ends Z₀, Z₁ and transport h, let e be a point of Z₀, and let D be a multimap (S ▸ Z₁) that is made from E, its lifts, e, and arrows of I with parameter S, uniformly in (Z₀, Z₁, h, e). Then D is ≡ to the constant at h e.
 
 *Proof.* (e, h e) is a morphism from (⊤, ⊤, 1) with its point to (Z₀, Z₁, h, e). Z₀ and Z₁ are plain object carriers, not declared over ⋆, and all families over ⊤ are given identity lifts. The type D ≡ const has sources over Γ, and its target is the carrier Z₁, so (nat) applies. At (⊤, ⊤, 1) both sides are maps into ⊤. ∎
+
+*Which family (W-1).* The Lemma is about the family [σ] that (lift) into ⋆ makes, since only that one is uniform in its data. Another family over I with the same ends and transport, *and the same lifts at the ends*, is ≡ to [σ] with its lifts, by the uniqueness in `structures-over-a-base.md` §7a. In K₀′ the condition on the lifts at the ends has to be checked each time.
 
 This replaces naturality with A = ⊤ wherever the researchers use it for a map from the identity family.
 
@@ -368,12 +370,12 @@ This replaces naturality with A = ⊤ wherever the researchers use it for a map 
 
 *Proof.*
 1. *Associativity* is Proposition V, and Question A follows with (eqv).
-2. *D₀ is invertible* (resolution §3): it is a multimap into the end fibre [I, I] made from E, its lift at the point and P. Use Lemma N. The lift retraction §§1 to 3 uses besides this the axioms 4, 6, 7 and Hom_I(0, 0) ≡ ⊤, and gives the two interval equations.
-3. *(thin).* By the interval test §1, 0↓I → I is a family with the lifts L(r, y) from r to r ; y. Let t : 0 → 1 have a parameter. The transport of 1₀ along t is 1₀ ; t ≡ t by L, and it is 1₀ ; i ≡ i by Lemma N. So t ≡ i.
+2. *D₀ is invertible* (resolution §3): it is a multimap into the end fibre [I, I] made from E, its lift at the point and P. Here E is the residual family of the resolution, §2, and it is [σ] by W-1: its lifts over 1 come from the identity lifts of G at the collapsed vertex, through the adjunction. Use Lemma N. The lift retraction §§1 to 3 uses besides this the axioms 4, 6, 7 and Hom_I(0, 0) ≡ ⊤, and gives the two interval equations.
+3. *(thin).* By the interval test §1, 0↓I → I is a family with the lifts L(r, y) from r to r ; y. Let t : 0 → 1 have a parameter. The transport of 1₀ along t is 1₀ ; t ≡ t by L, and it is 1₀ ; i ≡ i by Lemma N. The family 0↓I is [σ] by W-1, since L(r, 1) is an identity by units. So t ≡ i.
 4. *Strings.* For W = I ∨ Z the chain comparison §1 gives Hom_W(o, x) ≡ Hom_I(0, 1) × Hom_Z(z, x). It needs R with R ∘ j ≡ 1, which is ζ ≡ 1, and that R sends the lift of t at the first point to an identity, which is Lemma N. (The same map gives Hom_I(0, 0) ≡ ⊤ for step 2.) With (thin) and induction, Hom(0, n) ≡ ⊤ in the string of n arrows. So its cells ≡, and those between them, are all ≡ when parallel. Any string in X is a map out of this object.
-5. *Fib(X) is a property.* In step 1 of `fibrations-by-lifts.md` §2 contract o and c by (con) at (≡). What is left to compare are cells ≡ between composites of the string ℓ, v, w and its image under p. By (nat) for p, out of the string, this image can be taken in the string itself, and step 4 applies. The other steps are as they are there. ∎
+5. *Fib(X) is a property.* In step 1 of `fibrations-by-lifts.md` §2 contract o and c by (con) at (≡). What is left to compare are cells ≡ between composites of the string ℓ, v, w and its image under p. The morphism (E, 1_E) → (X, p) contracts p: the target of the cells compared is over X, so the type is covariant and (nat) applies. Then the image is taken in the string itself, and step 4 applies. *(W-2)* Step 1 there is needed only at W := T E and t := 1, where step 2 uses it. At a general t it would also need coherences that move t past ℓ and p, and those are not over a string. At t := 1 they are units. The other steps are as they are there. ∎
 
-**What it gives.** With 5 the clause (no-lift-data) is a theorem of K₀′ (`which-rule-carries-associativity.md` §3, which used nothing else of (coh)). So K₀′ has naturality of families over every A, as the sheet has it, and the resolution applies in full. **Then the equation half of (coh) follows from the other rules, and nothing is traded for it.** Conditions: a reading of Lemma N and Proposition W, and of the transfer (C-1), which is in *The order of the steps* below.
+**What it gives.** With 5 the clause (no-lift-data) is a theorem of K₀′ (`which-rule-carries-associativity.md` §3, which used nothing else of (coh)). So K₀′ has naturality of families over every A, as the sheet has it, and the resolution applies in full. **Then the equation half of (coh) follows from the other rules, and nothing is traded for it.** Condition: a reading of the transfer (C-1), which is in *The order of the steps* below. Lemma N and Proposition W are read.
 
 *Two checks for the transfer.* (a) The residual with Map(T, [A, X]) = Map(A ⊗ T, X) is A\X = ∀(X′; (A, X′ ▸ X)) on the sheet. Its arrows with parameter T are the cells (A, T, I ▸ X), so the parameter stands on the left and time last, as families at ◁ ask. (b) The Gray boundaries of the generators of Dᵐ ⊗ Dⁿ in the coherence note §4 (V-3): induct on n. A ⊗ Dⁿ is a quotient of (A ⊗ I) ⊗ Dⁿ⁻¹, since ⊗ preserves colimits. The generators of A ⊗ I have the right boundaries by (arrow), so those of (A ⊗ I) ⊗ Dⁿ⁻¹ do by induction, and the quotient map preserves the strict structure and sends x ⊗ i ⊗ y to x ⊗ Σy.
 
@@ -404,7 +406,7 @@ This replaces naturality with A = ⊤ wherever the researchers use it for a map 
 
 **4. From (P) to all equations.** Theorem F gives (P⁺), and Theorem E gives the equation half of (coh). Both are read. So **the suspension and coherence notes are not needed**, and C-1 comes down to 1 to 3 above. The condition of Theorem E stays: the audit in §4b holds up to deeper citations. The second proof in §4g does without most of those texts.
 
-**Outcome.** If Lemma N, Proposition W and this subsection hold, then K₀′ proves the equation half of (coh), and K₀ does too. (For K₀ alone use §4f in place of Proposition V.)
+**Outcome.** If this subsection holds, then K₀′ proves the equation half of (coh), and K₀ does too. (For K₀ alone use §4f in place of Proposition V.)
 
 ## 5. What this says about the sheet
 
@@ -419,7 +421,7 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 | (thin) of §4g | proved given naturality (§4h), read twice |
 | The transfer to K₀ (C-1) | written, §4h *The order of the steps*. The suspension and coherence notes are not needed. A reading is requested from "Check kernel derivations and decidability" |
 | Proposition V | read, V-1 applied |
-| A reading of Lemma N and Proposition W (§4h) | requested from "Check kernel derivations and decidability" |
+| A reading of Lemma N and Proposition W (§4h) | done, holds; W-1 and W-2 applied |
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
 | A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | done, holds; W-1, Q-1 and Q-2 applied |
 | A reading of the cone test, §§3 to 5, and of the researchers' seven notes after it | done, nothing wrong found; some parts read as a plan only (review, Update 16) |

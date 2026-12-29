@@ -174,7 +174,7 @@ in u↓E, and the same for squares in [I, E]. (P) of §4a is the case y′ = 1. 
 - *ω is a normalised 2-cocycle.* The two bracketings of ŷ ; ŵ ; v̂ give ω(y ; w, v) · (ω(y, w) ▹ v) ≡ ω(y, w ; v) · (y ◃ ω(w, v)), and ω is trivial if y or w is an identity. A normalised 2-cocycle need not be trivial, so this alone does not give ω ≡ 1.
 - *If ω is invertible and ω · ω ≡ ω, then ω ≡ 1.* On ⟦[2]⟧ the section s ↦ (0 → s) of 0 ↓ ⟦[2]⟧ gives a directed 3-cell between ω and ω · ω, but no cell of type ≡. This is the pattern of §4a again: directed cells one dimension higher.
 
-*The rest of the audit (only `full-by-image.md` §4 is read by a second reader, and agrees).* Lemmas 1 to 3 of `descent-comparison-form.md`, Proposition 9 of `descent-is-effectivity.md` §7, `full-by-image.md` §4 and Theorem 2 of `descent-and-what-it-gives.md` use the results of the table, (tr-comp), and cells of type ≡ that are contracted by (con). I found no further kind of equation in them, and no pentagon. I read these texts and not everything that they cite. So, up to that, **(H) holds in K₀ with (P⁺).**
+*The rest of the audit (read by a second reader with one level of citations, and agrees: review §16).* Lemmas 1 to 3 of `descent-comparison-form.md`, Proposition 9 of `descent-is-effectivity.md` §7, `full-by-image.md` §4 and Theorem 2 of `descent-and-what-it-gives.md` use the results of the table, (tr-comp), and cells of type ≡ that are contracted by (con). I found no further kind of equation in them, and no pentagon. The one text that leaves equations unnamed is `descent-from-algebras.md` §§2.1 and 2.5, which says "up to (coh)" twice. It is cited for Lemma 1 of `descent-and-what-it-gives.md`, that W ↓ C is the free family on s : W → C. It is not needed there: Proposition 1 and the Theorem of §5 of `fibrations-from-cells.md`, at q := s, prove the same for the present form of Fib, and their equations are in the table. So, up to deeper citations, **(H) holds in K₀ with (P⁺).**
 
 
 Contexts with two or more factors that have cells, whose free object is a tensor ⟦P₁⟧ ⊗ … ⊗ ⟦P_k⟧, are in §4c.
@@ -209,7 +209,7 @@ Contexts with two or more factors that have cells, whose free object is a tensor
 
 ## 4d. (P) gives (P⁺)
 
-*Added 2026-12-29, unread.* The cell ω of §4b is trivial, by the argument of Theorem B with the family E → I and the maps φ_q : E → Z of §4 in place of (effective).
+*Added 2026-12-29. Read, holds (review §17).* The cell ω of §4b is trivial, by the argument of Theorem B with the family E → I and the maps φ_q : E → Z of §4 in place of (effective).
 
 *ω without (P).* For y : x → x′ and w : x′ → x″ in X, ŷ ; ŵ in x↓X lies over y ; w. So it is [y ; w; ω(y, w)] for a 2-cell ω(y, w) from y ; w to itself, and this needs no (P). It is preserved by every map X → X′, and ω(1, w) ≡ 1 and ω(y, 1) ≡ 1 by units.
 
@@ -229,14 +229,14 @@ With (P), §4b reduces (P⁺) to this. ∎
 
 ## 5. What this says about the sheet
 
-Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With that it loses every equation (§§4b to 4d, conditional on the audit in §4b; §4d is unread).
+Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With that it loses every equation (§§4b to 4d, conditional on the audit in §4b).
 
 ## 6. Items
 
 | Item | Owner |
 |---|---|
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
-| A reading of §4d, and of the texts in the audit of §4b with what they cite | requested from "Check kernel derivations and decidability" |
+| A reading of §4d, and of the texts in the audit of §4b with one level of what they cite | done, holds |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |
 | A reading of §4b | done: Theorem D, the first part of the audit and the facts on ω hold. (H) in K₀ with (P⁺) is conditional on the texts read there: a second reader checked only one of the last four, and what they cite was not read |
 | A last look at the prompt | done, G-1 to G-6 applied; ready to send |

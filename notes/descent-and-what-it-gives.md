@@ -50,7 +50,7 @@ Let j : A → B and k : A → C, and let S be the colimit that glues B and C alo
 
 > **Lemma 1.** Let s : W → C, for any W. Let E → C be a fibration and e : W → E over s. Suppose that for every fibration F → C, in every context, restriction along e is an equivalence from maps of fibrations E → F to maps W → F over s. Then transport of e gives an equivalence W ↓ C ≃ E over C. So the arrows of C from s to c form E_c, as a family over W × C.
 
-*Proof.* W ↓ C = T(W) is the free fibration on s (`descent-from-algebras.md` §§2.1, 2.5, at h′ ≅ α ∘ T(h′ ∘ η_W)), so it has the same property with the identity arrows. Two fibrations with the same property are equivalent, by the usual two maps and two uniqueness cells. The map W ↓ C → E sends (w, c, u) to α(e w, u). ∎
+*Proof.* W ↓ C = T(W) is the free fibration on s (`fibrations-from-cells.md` Proposition 1 and §5, at q := s; an older form is `descent-from-algebras.md` §§2.1, 2.5), so it has the same property with the identity arrows. Two fibrations with the same property are equivalent, by the usual two maps and two uniqueness cells. The map W ↓ C → E sends (w, c, u) to α(e w, u). ∎
 
 It uses no descent. Descent is used to find E and to check the property. The family of sources is needed: from a generic point one cannot pass to all points without a test at points (check of the homs note, H2). W = ⊤ is a single point.
 

@@ -1,7 +1,7 @@
 (* The four declarations of fullness, written with their ambient parameters. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeSubstitution FillersOverFormation
-  ImageCellSubstitution ImageOmegaSubstitution PostcompositionSubstitution.
+From CaTTExp.Facts Require Import ArrowsOverFormation ConeSubstitution FillersOverFormation
+  ImageCellSubstitution PasteSubstitution.
 Import ListNotations.
 
 Definition image_lifting_arrow X L p :=
@@ -43,10 +43,6 @@ Proof.
   now rewrite fillers_over_substitution.
 Qed.
 
-Local Lemma image_thenm_substitution f W X L p q :
-  sub f (thenm W X L p q) = thenm (sub f W) (sub f X) (sub f L) (sub f p) (sub f q).
-Proof. reflexivity. Qed.
-
 Lemma image_lifting_arrow_substitution f X L p :
   sub_ty f (image_lifting_arrow X L p) =
   image_lifting_arrow (sub f X) (sub f L) (sub f p).
@@ -64,7 +60,7 @@ Lemma image_arrow_over_substitution f X L p d :
 Proof.
   unfold image_arrow_over.
   rewrite image_eqc_substitution, image_post_substitution by apply image_Hc_unary.
-  now rewrite !image_Hc_substitution, !image_thenm_substitution, !arrows_over_generator_substitution.
+  now rewrite !image_Hc_substitution, !subst_thenm, !arrows_over_generator_substitution.
 Qed.
 
 Lemma image_lifting_comparison_substitution f X L p d :
@@ -73,34 +69,6 @@ Lemma image_lifting_comparison_substitution f X L p d :
 Proof.
   unfold image_lifting_comparison.
   rewrite image_eqc_substitution, image_pre_substitution by apply image_Hc_unary.
-  now rewrite !image_Hc_substitution, !image_thenm_substitution,
+  now rewrite !image_Hc_substitution, !subst_thenm,
     !arrows_over_generator_substitution, !fillers_over_generator_substitution.
-Qed.
-
-Local Lemma image_comparison_cell_substitution f X L p d e :
-  sub_cel f (postc (Cel (view (image_lifting_comparison X L p d)) e) L p) =
-  postc (Cel (view (image_lifting_comparison (sub f X) (sub f L) (sub f p) (sub f d))) (sub f e))
-    (sub f L) (sub f p).
-Proof.
-  rewrite postc_substitution by discriminate.
-  now rewrite <- view_substitution, image_lifting_comparison_substitution.
-Qed.
-
-Local Lemma eqT_cel_substitution f c w :
-  sub_ty f (eqT (ty_of (hom_of c)) (term c) w) =
-  eqT (ty_of (hom_of (sub_cel f c))) (term (sub_cel f c)) (sub f w).
-Proof.
-  destruct c as [H t].
-  rewrite subst_eqT.
-  change (eqT (sub_ty f (ty_of H)) (sub f t) (sub f w) =
-    eqT (ty_of (sub_hom f H)) (sub f t) (sub f w)).
-  now rewrite ty_of_substitution.
-Qed.
-
-Lemma image_comparison_over_substitution f X L p d od e :
-  sub_ty f (image_comparison_over X L p d od e) =
-  image_comparison_over (sub f X) (sub f L) (sub f p) (sub f d) (sub f od) (sub f e).
-Proof.
-  unfold image_comparison_over.
-  now rewrite eqT_cel_substitution, image_comparison_cell_substitution, full_omega_substitution.
 Qed.

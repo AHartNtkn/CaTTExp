@@ -69,8 +69,5 @@ Proof.
     exists (full_omega (v 3) (v 5) (v 2) (v 1) (v 0)).
     now rewrite wk_as_sub, full_omega_substitution. }
   pose proof (first_or_last_ambient_substitution (at_ [g;L;G]) _ generic) as stub_placement.
-  pose proof (image_generator_substitution (at_ [g;L;G]) (v 2) (v 1) (v 0) 0) as image.
-  change (gen (sub_sg (at_ [g;L;G]) (Img_sg (v 2) (v 1) (v 0))) 0 = gen (Img_sg G L g) 0) in image.
-  pose proof (f_equal (fun t => match t with gen P _ => P | _ => top_sg end) image) as signatures.
-  now rewrite signatures in stub_placement.
+  now rewrite image_signature_substitution in stub_placement.
 Qed.

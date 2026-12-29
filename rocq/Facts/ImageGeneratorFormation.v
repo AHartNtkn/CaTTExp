@@ -150,10 +150,7 @@ Proof.
   pose proof (substitute_complete_signature Σ registry parameters Γ [g;L;G] First _
     (image_parameter_arguments Γ G L g G_typed L_typed g_typed) image_template_signature) as signature.
   change (first_signature_over Σ Γ (entries (sub_sg (at_ [g;L;G]) image_template))) in signature.
-  pose proof (image_generator_substitution (at_ [g;L;G]) (v 2) (v 1) (v 0) 0) as same.
-  pose proof (f_equal (fun t => match t with gen P _ => P | _ => top_sg end) same) as signatures.
-  change (sub_sg (at_ [g;L;G]) image_template = Img_sg G L g) in signatures.
-  now rewrite <- signatures.
+  unfold image_template in signature. now rewrite image_signature_substitution in signature.
 Qed.
 
 Local Lemma image_template_generator_premises :

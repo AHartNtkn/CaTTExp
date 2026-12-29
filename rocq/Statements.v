@@ -173,3 +173,25 @@ Definition Thm6_img : Prop :=
     rule_tm Σ Γ (op h s) = Some (ps, A) ->
     Forall (derivable Σ) ps ->
     derivable Σ (j_ty Γ A)).
+
+(* Thm 6 item 6 for both filling symbols and their rules. *)
+Definition Thm6_fill : Prop :=
+  (forall Σ, definitions_ok Σ -> forall h, 6 <= h < 8 ->
+    let D := fst (kernel_symbol h) in
+    let A := snd (kernel_symbol h) in
+    derivable Σ (j_ctx D) /\ derivable Σ (j_ty D A)) /\
+  (forall Σ, definitions_ok Σ -> forall Γ h s A ps, 6 <= h < 8 ->
+    rule_tm Σ Γ (op h s) = Some (ps, A) ->
+    Forall (derivable Σ) ps ->
+    derivable Σ (j_ty Γ A)).
+
+(* Thm 6 item 6 for the kernel operation symbols. *)
+Definition Thm6_6 : Prop :=
+  forall Σ, definitions_ok Σ -> forall h, h < symbol_count ->
+    let D := fst (kernel_symbol h) in
+    let A := snd (kernel_symbol h) in
+    (derivable Σ (j_ctx D) /\ derivable Σ (j_ty D A)) /\
+    (forall Γ s B ps,
+      rule_tm Σ Γ (op h s) = Some (ps, B) ->
+      Forall (derivable Σ) ps ->
+      derivable Σ (j_ty Γ B)).

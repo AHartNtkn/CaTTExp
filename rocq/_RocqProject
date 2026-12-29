@@ -31,6 +31,7 @@ Checker/CellSearch.v
 Checker/Decide.v
 Checker/Check.v
 Checker/SliceWitnesses.v
+Checker/RecursiveSliceWitnesses.v
 Checker/Registry.v
 # Start the longest dependency chains first in parallel builds.
 Facts/SignatureSourceSubstitution.v
@@ -72,6 +73,8 @@ Facts/RegistrySound.v
 Facts/SideChecks.v
 Facts/SliceChecks.v
 Facts/SliceWitnesses.v
+Facts/StarCommaWitnesses.v
+Facts/DemandedProjectionProvenance.v
 Facts/SignatureCheckDepth.v
 Facts/Substitution.v
 Facts/ScopeTraversal.v
@@ -333,6 +336,7 @@ Facts/RecordedOperationFormation.v
 Facts/RecordedSourceActions.v
 Facts/RecordedSignatureSyntax.v
 Facts/RecordedMotivePlacement.v
+Facts/FirstRelativePlaces.v
 Facts/LastCommaCovariance.v
 Facts/TypedLastStarCovariance.v
 Facts/TypedLastRecordedSources.v
@@ -426,6 +430,30 @@ Facts/PrimitiveCompositionHeadBounds.v
 Facts/ImagePrimitiveHeadBounds.v
 Facts/FillPrimitiveHeadBounds.v
 Facts/PrimitiveInterfaceHeadBounds.v
+Facts/ConeHeadBounds.v
+Facts/SelfPullHeadCombinators.v
+Facts/SelfPullPieceHeadBounds.v
+Facts/SelfPullNaturalityHeadBounds.v
+Facts/SelfPullHeadBounds.v
+Facts/CheckedRegistryHeadBounds.v
+Facts/ValueHeadBuilders.v
+Facts/MorphismAtomHeadBounds.v
+Facts/MorphismBuilderHeadBounds.v
+Facts/MorphismComponentHeadBounds.v
+Facts/RecordedSourceMapHeadBounds.v
+Facts/StructureSourceMapHeadBounds.v
+Facts/RuleHeadBounds.v
+Facts/CheckedHeadBounds.v
+Facts/TypeHeadReflection.v
+Facts/WhiskHeadBounds.v
+Facts/ResidualHeadBounds.v
+Facts/ValueHeadRecovery.v
+Facts/SignatureInputHeadBounds.v
+Facts/ContractionInputHeadBounds.v
+Facts/CompositeHeadBounds.v
+Facts/ArrowHeadBounds.v
+Facts/MorphismRuleHeadBounds.v
+Facts/OrdinaryHeadBounds.v
 Soundness/Shapes.v
 Soundness/ShapeReedy.v
 Soundness/ShapeEZ.v

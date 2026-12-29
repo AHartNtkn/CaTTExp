@@ -29,6 +29,17 @@ Proof.
   rewrite (locate_part_ignores_later [e] []). exact IH.
 Qed.
 
+Local Lemma locate_part_before_suffix later es after i :
+  i < total entry_size es ->
+  locate_part later (es ++ after) i = locate_part later es i.
+Proof.
+  revert later i. induction es as [|e es IH]; intros later i inside.
+  - cbn [total] in inside. lia.
+  - unfold locate_part. cbn [app locate_ total] in *.
+    destruct (i <? entry_size e) eqn:found; [reflexivity|].
+    apply IH. apply Nat.ltb_ge in found. lia.
+Qed.
+
 Local Definition place_at_part x : Prop :=
   match x with
   | Some (carrier, _) => True
@@ -51,6 +62,10 @@ Qed.
 Lemma is_place_at_suffix before es i :
   is_place (before ++ es) (total entry_size before + i) <-> is_place es i.
 Proof. now rewrite !place_at_part_iff, locate_part_after_prefix. Qed.
+
+Lemma is_place_before_suffix before es i :
+  i < total entry_size before -> (is_place (before ++ es) i <-> is_place before i).
+Proof. intro inside. now rewrite !place_at_part_iff, locate_part_before_suffix. Qed.
 
 Local Lemma carrier_at_part es i :
   is_carrier es i =

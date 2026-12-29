@@ -1,7 +1,7 @@
 (* A slice whose source is an ambient object with a displayed ambient map to
    the core. The slice judgment can still use a witness for this source
    that the executable slice check does not recover. *)
-From CaTTExp.Checker Require Import Check SliceWitnesses.
+From CaTTExp.Checker Require Import Check SliceWitnesses RecursiveSliceWitnesses.
 From CaTTExp.Facts Require Import CoreFormation PlaceChecks Presupposition ProductProjectionTyping
   SliceWitnesses SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
 From CaTTExp.Kernel Require Import Rules.
@@ -364,3 +364,35 @@ Proof.
     now apply ambient_projection_formation_when_context_forms, ambient_full_context_forms.
   - exact ambient_projection_naturality_refused.
 Qed.
+
+(* The two descriptions have identical entries, but their projections use
+   distinct generators. The displayed family mentions a visible variable,
+   so the ambient fallback cannot supply the comparison projection. *)
+Local Definition symmetric_family := Fam Cocart After (repeat (var 0) fib_size).
+Local Definition symmetric_object := wk (total entry_size prefix) A.
+Local Definition symmetric_star_comma :=
+  star_comma_sg false symmetric_object symmetric_object symmetric_family None
+    symmetric_object symmetric_family (Some 1).
+Local Definition symmetric_demand flip :=
+  thenm (gen symmetric_star_comma 0) symmetric_object (core_at prefix Z)
+    (gen symmetric_star_comma (comma_leg flip)) (wk (total entry_size prefix) h).
+
+Example old_star_comma_decoder_chooses_the_first_leg :
+  star_comma_args symmetric_star_comma symmetric_object =
+    Some (false, symmetric_object, symmetric_family, None, symmetric_object, symmetric_family).
+Proof. vm_compute. reflexivity. Qed.
+
+Example recursive_demand_needs_the_star_comma_step flip :
+  recursive_demanded_projection 0 no_signature_checks [] Z prefix (gen symmetric_star_comma 0)
+    (symmetric_demand flip) = false.
+Proof. destruct flip; vm_compute; reflexivity. Qed.
+
+Example the_first_star_comma_leg_does_not_match_the_other_demand :
+  displayed_star_comma_projection_b (recursive_demanded_projection 0 no_signature_checks)
+    [] Z prefix false symmetric_star_comma (symmetric_demand true) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+Example recursive_demand_checks_both_star_comma_legs flip :
+  recursive_demanded_projection 1 no_signature_checks [] Z prefix (gen symmetric_star_comma 0)
+    (symmetric_demand flip) = true.
+Proof. destruct flip; vm_compute; reflexivity. Qed.

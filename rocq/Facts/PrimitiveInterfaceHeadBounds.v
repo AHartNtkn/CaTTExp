@@ -162,13 +162,3 @@ Proof.
   - exact (bounded_fill_symbol false).
   - exact (bounded_fill_symbol true).
 Qed.
-
-Corollary checked_extension_symbol_action_from_typing_bound Σ o :
-  Rules.definitions_ok (Σ ++ [o]) ->
-  typed_interface_head_bound Σ ->
-  UnfoldingRules.unfolding_symbol_action
-    (symbol_count + length Σ) (Rules.body o) (Σ ++ [o]) Σ.
-Proof.
-  intros checked ordinary.
-  exact (checked_extension_unfolding_symbol_action Σ o primitive_interfaces_bounded checked ordinary).
-Qed.

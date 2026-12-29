@@ -718,7 +718,8 @@ impl Checker {
             // whiskered by the unary whiskL at x := lst(W⃗)
             let ta = self.infer(args[0])?;
             if let Ty::Multi(ins, y) = self.st.tyv(ta) {
-                let (b, g, h2) = self.arr_parts(tt, "whiskering")?;
+                // the cell may stand in any gap: infer reads the instance there
+                let (b, g, h2) = self.cell_parts(tt, "whiskering")?;
                 let (_, _, z) = self.arr_parts(b, "whiskering")?;
                 let x = self.st.tm(Tm::MM(Mm::Lst, ins));
                 let hd = self.canon["whiskL"];

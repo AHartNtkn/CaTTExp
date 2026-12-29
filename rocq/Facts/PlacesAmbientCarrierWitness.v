@@ -34,10 +34,11 @@ Proof.
     rewrite locate_after_prefix; [reflexivity|change (7 < 8); lia].
 Qed.
 
-Theorem carrier_projection_is_companion hid Z vis i q :
+Theorem carrier_projection_lookup hid Z vis i q :
   is_carrier vis i = true ->
   lies_over hid Z vis (var i) q ->
-  exists j, and (i = S j) (q = var j).
+  exists j A, i = S j /\ q = var j /\ nth_error (sg_ctx vis) j = Some A /\
+    wk_ty (S j) A = maps [var (S j)] (core_at vis Z).
 Proof.
   intros carrier valid. remember (var i) as S_ eqn:source in valid.
   destruct valid as
@@ -50,7 +51,7 @@ Proof.
     |hid Z vis flip g N X P n x q nested side
     |hid Z vis flip N X F x M G r q nested fixed].
   - discriminate source.
-  - exists j. split; congruence.
+  - exists j, A. now repeat split; try congruence.
   - exfalso. assert (total_is_var : fam_total F = var i) by congruence.
     now rewrite (el_total_is_not_carrier _ _ _ _ family total_is_var) in carrier.
   - exfalso. destruct (val_total w) as [n| | | | | | | | |]; try discriminate.
@@ -62,4 +63,14 @@ Proof.
   - discriminate source.
   - discriminate source.
   - discriminate source.
+Qed.
+
+Theorem carrier_projection_is_companion hid Z vis i q :
+  is_carrier vis i = true ->
+  lies_over hid Z vis (var i) q ->
+  exists j, and (i = S j) (q = var j).
+Proof.
+  intros carrier over.
+  destruct (carrier_projection_lookup _ _ _ _ _ carrier over) as (j & A & index & projection & _).
+  now exists j.
 Qed.

@@ -281,6 +281,9 @@ Facts/PlacesAmbientProjectionSupport.v
 Facts/SignaturePlacedContextSubstitution.v
 Facts/SignatureProjectionTyping.v
 Facts/TypedSliceProjection.v
+Facts/TypedSliceProjectionSources.v
+Facts/WeakeningReflection.v
+Facts/TypedSliceConeProjection.v
 Facts/SignatureTermActions.v
 Facts/LiftAtomSubstitution.v
 Facts/LiftComponentSubstitution.v
@@ -290,6 +293,9 @@ Facts/LiftCarrierFormation.v
 Facts/OrdinaryMorphismFormation.v
 Facts/AmbientOperationFormation.v
 Facts/RecordedObjectSourceFormation.v
+Facts/MorphismTelescopeFormation.v
+Facts/AmbientSignatureFormation.v
+Facts/AmbientLiftFormation.v
 Facts/TypedSignaturePremises.v
 Facts/MorphismContextSubstitution.v
 Facts/SignatureContractionSubstitution.v

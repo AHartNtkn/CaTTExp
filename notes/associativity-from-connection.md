@@ -314,7 +314,7 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 | (thin) of §4g, which is what is left of (P) and of (†), or a separating model | the same thread |
 | Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
 | A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | done, holds; W-1, Q-1 and Q-2 applied |
-| A reading of the cone test, §§3 to 5, and of the researchers' six notes after it | requested from "Check kernel derivations and decidability", the endomorphism test first |
+| A reading of the cone test, §§3 to 5, and of the researchers' seven notes after it | requested from "Check kernel derivations and decidability", the endomorphism test first |
 | A reading of §4f and of the researchers' second answer | done, Z-1, Z-3 and P-1 applied |
 | A reading of §4d, and of the texts in the audit of §4b with one level of what they cite | done, holds |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |

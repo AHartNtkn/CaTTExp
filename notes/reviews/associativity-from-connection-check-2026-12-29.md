@@ -477,3 +477,23 @@ The cells used are: the operation case of (coh), for Q and its iterates, which a
 - *§5 (step level): holds.* W is a retract of the square, so fillers between the outer routes are unique once K ≡ ⊤, and an endomorphism of U that fixes its edges is the identity.
 
 **Open items.** None from this note.
+
+## Update 21: the triangle test against every family
+
+*2026-12-29. Reads `conjectures/outbox/associativity-from-units-all-families.md`, with most care on §2.*
+
+**Verdict.** Holds. The functoriality used in §2 is in the assumption as stated in the follow-up ("… and all this is functorial"), provided that sentence is read as a functor of ∞-categories that is compatible with restriction to the ends (F-1).
+
+- *§1: holds.* On V, a*G and G have transitions z(a) = i and i, so they are identified by the classification of triangle detection §2. On p, the self-maps of the family of 0 : ⊤ → I over I, with the given end restrictions, are fixed by the image of the first edge. That space is contractible by the cocartesian comparison and K_I(0, 0) ≡ ⊤. So the two pieces glue by 7.
+- *§2, the bottom transition of G: holds.* It is λ followed by jm, with m the L-coordinate of h*G_I. Since F* is the identity on coordinates and (h⁻¹)* is [g] ↦ [g x], m x = i, so m = x⁻¹.
+- **§2, the choice of k and u: holds.** R : E → Z is induced by the square (l, id_Z), so it preserves lifts and Rj_Z = id. R s_r restricted to X ⊗ I is invertible: it is the vertical comparison of two cocartesian lifts, as in mapping-cylinder §2. So it is constant in time by 2, fixing the final end, and the path lifts to X × I by 5. u is its trace at time 0, from R(r₀ x at 0) to l r₀ x. k := R f ∘ (1 × m⁻¹) has k k₀ = R f(–, 0) = R(r₀ at 0), so u is exactly an identification k k₀ ≃ l r₀. *Check of b_k:* on X × E₀ = X × (I ∨ I), b_k is s_r on the first edge and j_Z k on the second, joined by u. Applying R gives R s_r ; R f ∘ (1 × m⁻¹ m) ≃ const ; R f ≃ R f. The trace u cancels the joint, and m⁻¹ m cancels relative to the ends. R is an equivalence on arrows over i from r₀ to t₀ (the cocartesian lift at r₀, its image in Z × I, and the identity continuation with Rj_Z = id). So b_k(transition) ≃ f over i, and then over I by 5.
+- **F-1: the functoriality on composable squares. It is part of the assumption, read as follows.** The follow-up states: "A map of data in 6 … induces a map between the families over A ⊗ I. It has the given restrictions to the ends, it sends chosen lifts to chosen lifts, and all this is functorial." §2 uses three things.
+  1. *Composites:* s : F(id_X) → F(k₀) comes from (id_X, k₀) and b_k from (r₀, k). Functoriality gives b_k s ≃ the map induced by the composite square (r₀, k k₀).
+  2. *Homotopies of squares:* a map of data includes its commuting path. The composite has the path u, and the fixed square (r₀, l r₀) has the trivial one. These two maps of data are equivalent through u on the right-hand component. A functor of ∞-categories sends this to s_r ≃ the map induced by (r₀, k k₀).
+  3. *Ends:* the resulting path b_k s ≃ s_r restricts at the final end to u. That is compatibility of the functor with restriction to the ends.
+
+  All three hold if "all this is functorial" means: a functor of ∞-categories from data over A (maps of data with their commuting paths) to families over A ⊗ I, over the restriction to the two ends. The base here is A = ⊤ (any maps commuting with the transitions), so the restriction on preserving maps does not arise. *Repair:* say this in one sentence in the next round or erratum, since a reader could take "functorial" to mean only composites on the nose. It holds in the standard model, where the construction is the collage, functorial in the data as an ∞-functor.
+- *The use of 6 over the horizontal I: holds.* The end maps are the identity and b_k. Both preserve cocartesian arrows over I: b_k does because it preserves chosen lifts. They commute with the transitions by the check above. So the corrected form of the assumption for general A applies. The pull-back along the section of triangle detection §5 is right.
+- *§3: holds.* Both comparisons are the identity at o and agree on y, so the top and bottom maps agree. Since both preserve the lifts down the square, the two transitions agree by uniqueness of targets. Then uniqueness in 6 and gluing by 7. The note's closing caution, that pullback is not shown to be the identity on maps of families, is right.
+
+**Open items.** F-1 is wording for the next round of the prompt, and belongs to the author of the follow-up.

@@ -472,7 +472,10 @@ impl Checker {
             }
             let (_, t1) = self.etr_parts(akr)?;
             let akt2 = self.abc_mvl(akt).map_err(|x| format!("[MVL] {}", x))?;
-            let ikg = self.abc_ikg(&ws, icar, icar, cc, mm, ups[1], ups[1], ev[8], ev[11], sgm.kx, k, ak1, ev[7], t1, akt2, rest).map_err(|x| format!("[IKG] {}", x))?;
+            let ikg = if std::env::var("KAC_LT").is_ok() {
+                let _ = (t1, akt2);
+                self.abc_ika(&ws, icar, icar, cc, mm, ups[1], ups[1], ev[8], ev[11], sgm.kx, k, ak1, rest).map_err(|x| format!("[IKX] {}", x))?
+            } else { self.abc_ikg(&ws, icar, icar, cc, mm, ups[1], ups[1], ev[8], ev[11], sgm.kx, k, ak1, ev[7], t1, akt2, rest).map_err(|x| format!("[IKG] {}", x))? };
             let (_, il, _) = self.eq_ends(ikg)?;
             if il != kgn {
                 let mut f1 = vec![]; self.abc_etr_factors(il, &mut f1);
@@ -485,8 +488,16 @@ impl Checker {
         // the parts of kg's rest
         let kgid = {
             let (_, _, ir) = self.eq_ends(kgi)?;
-            let (t1s, _) = self.etr_parts(ir)?;
-            let t1 = self.esym_arg_pub(t1s)?;
+            let lt_ = std::env::var("KAC_LT").is_ok();
+            // with KAC_LT, U_θ's Ak at x₁: k ≡ wz(U_θ, z) ; thz(κ)
+            let (lt_k, lt_akt, lt_uth) = if lt_ {
+                let a = sgm.aks[2].clone();
+                let ak = self.arr_ak_at(a[0], a[1], a[2], a[3], a[4], a[5], a[6], 1)?;
+                let akt = self.adf_sl(ak)?;
+                let (_, k, _) = self.eq_ends(akt)?;
+                (k, akt, self.arr_uniq0(a[0], a[1], a[2], a[3], a[4], a[5], a[6])?)
+            } else { (ir, ir, ir) };
+            let t1 = if lt_ { let (_, _, akr) = self.eq_ends(lt_akt)?; self.etr_parts(akr)?.1 } else { let (t1s, _) = self.etr_parts(ir)?; self.esym_arg_pub(t1s)? };
             let Tm::Coh(_, ta) = self.st.tmd(t1).clone() else { return Err("internal: thz".into()) };
             let (ppx, kap) = (ta[ta.len() - 4], ta[ta.len() - 1]);
             let k3 = kf_of(self, sqe, 6)?;
@@ -511,7 +522,7 @@ impl Checker {
             let (_, _, lkr) = self.eq_ends(lkx)?;
             let (upi, _) = self.etr_parts(lkr)?;
             let uux = self.cone_apl_arg(upi)?;
-            let lhs = self.abc_kgb_lhs(lp.um, lp.l2, bu[xi], th, &ws, ups[1], ppx, kap, unit, betap, ev2, uux)?;
+            let lhs = if lt_ { self.abc_kgb_lhs_k(lp.um, lp.l2, bu[xi], th, &ws, ups[1], lt_k, unit, betap, ev2, uux)? } else { self.abc_kgb_lhs(lp.um, lp.l2, bu[xi], th, &ws, ups[1], ppx, kap, unit, betap, ev2, uux)? };
             if lhs != ir {
                 let mut f1 = vec![]; self.abc_etr_factors(lhs, &mut f1);
                 let mut f2 = vec![]; self.abc_etr_factors(ir, &mut f2);
@@ -547,7 +558,7 @@ impl Checker {
             let tk0 = self.ac_tlk(tb, unit).map_err(|x| format!("[Tk] {}", x))?;
             let tk = self.abc_mvl2(tk0).map_err(|x| format!("[MVL2] {}", x))?;
             let betax = lp.tl[xi].ok_or("internal: β_x")?.1;
-            let kgb = self.abc_kgb(lp.um, lp.l2, bu[xi], th, &ws, ups[1], elx, betax, kap, uux, ejx, lkx, unit, betap, tk, ev2, cg).map_err(|x| format!("[KGB] {}", x))?;
+            let kgb = if lt_ { self.abc_kgb_lt(lp.um, lp.l2, bu[xi], th, &ws, ups[1], elx, betax, kap, uux, ejx, lkx, lt_uth, lt_k, lt_akt, unit, betap, tk, ev2, cg).map_err(|x| format!("[KGBlt] {}", x))? } else { self.abc_kgb(lp.um, lp.l2, bu[xi], th, &ws, ups[1], elx, betax, kap, uux, ejx, lkx, unit, betap, tk, ev2, cg).map_err(|x| format!("[KGB] {}", x))? };
             let (_, kl, _) = self.eq_ends(kgb)?;
             if kl != ir {
                 return Err("internal: KGB's left end".into());
@@ -644,7 +655,10 @@ impl Checker {
             }
             let (_, t1) = self.etr_parts(akr)?;
             let akt2 = self.abc_mvl(akt).map_err(|x| format!("[MVL] {}", x))?;
-            let ikg = self.abc_ikg(&ws, icar, icar, cc, mm, ups[0], ups[1], ev[1], ev[4], sgm.kx, k, ak1, ev[7], t1, akt2, rest).map_err(|x| format!("[IKM] {}", x))?;
+            let ikg = if std::env::var("KAC_LT").is_ok() {
+                let _ = (t1, akt2);
+                self.abc_ika(&ws, icar, icar, cc, mm, ups[0], ups[1], ev[1], ev[4], sgm.kx, k, ak1, rest).map_err(|x| format!("[IKMX] {}", x))?
+            } else { self.abc_ikg(&ws, icar, icar, cc, mm, ups[0], ups[1], ev[1], ev[4], sgm.kx, k, ak1, ev[7], t1, akt2, rest).map_err(|x| format!("[IKM] {}", x))? };
             let (_, il, _) = self.eq_ends(ikg)?;
             if il != kgn {
                 let mut f1 = vec![]; self.abc_etr_factors(il, &mut f1);
@@ -657,8 +671,15 @@ impl Checker {
         // the parts of kg's rest
         let kmid = {
             let (_, _, ir) = self.eq_ends(kmi)?;
-            let (t1s, _) = self.etr_parts(ir)?;
-            let t1 = self.esym_arg_pub(t1s)?;
+            let lt_ = std::env::var("KAC_LT").is_ok();
+            let (lt_k, lt_akt, lt_uth) = if lt_ {
+                let a = sgm.aks[2].clone();
+                let ak = self.arr_ak_at(a[0], a[1], a[2], a[3], a[4], a[5], a[6], 0)?;
+                let akt = self.adf_sl(ak)?;
+                let (_, k, _) = self.eq_ends(akt)?;
+                (k, akt, self.arr_uniq0(a[0], a[1], a[2], a[3], a[4], a[5], a[6])?)
+            } else { (ir, ir, ir) };
+            let t1 = if lt_ { let (_, _, akr) = self.eq_ends(lt_akt)?; self.etr_parts(akr)?.1 } else { let (t1s, _) = self.etr_parts(ir)?; self.esym_arg_pub(t1s)? };
             let Tm::Coh(_, ta) = self.st.tmd(t1).clone() else { return Err("internal: thz".into()) };
             let (ppx, kap) = (ta[ta.len() - 4], ta[ta.len() - 1]);
             let k3 = kf_of(self, sqe, 6)?;
@@ -683,7 +704,7 @@ impl Checker {
             let (_, _, lkr) = self.eq_ends(lkx)?;
             let (upi, _) = self.etr_parts(lkr)?;
             let uux = self.cone_apl_arg(upi)?;
-            let lhs = self.abc_kgb_lhs(lp.um, lp.l2, bu[xi], th, &ws, ups[0], ppx, kap, unit, betap, ev2, uux)?;
+            let lhs = if lt_ { self.abc_kgb_lhs_k(lp.um, lp.l2, bu[xi], th, &ws, ups[0], lt_k, unit, betap, ev2, uux)? } else { self.abc_kgb_lhs(lp.um, lp.l2, bu[xi], th, &ws, ups[0], ppx, kap, unit, betap, ev2, uux)? };
             if lhs != ir {
                 let mut f1 = vec![]; self.abc_etr_factors(lhs, &mut f1);
                 let mut f2 = vec![]; self.abc_etr_factors(ir, &mut f2);
@@ -719,7 +740,7 @@ impl Checker {
             let tk0 = self.ac_tlk(tb, unit).map_err(|x| format!("[Tk] {}", x))?;
             let tk = self.abc_mvl2(tk0).map_err(|x| format!("[MVL2] {}", x))?;
             let betax = lp.tl[xi].ok_or("internal: β_x")?.1;
-            let kgb = self.abc_kgb(lp.um, lp.l2, bu[xi], th, &ws, ups[0], elx, betax, kap, uux, ejx, lkx, unit, betap, tk, ev2, cg).map_err(|x| format!("[KMB] {}", x))?;
+            let kgb = if lt_ { self.abc_kgb_lt(lp.um, lp.l2, bu[xi], th, &ws, ups[0], elx, betax, kap, uux, ejx, lkx, lt_uth, lt_k, lt_akt, unit, betap, tk, ev2, cg).map_err(|x| format!("[KMBlt] {}", x))? } else { self.abc_kgb(lp.um, lp.l2, bu[xi], th, &ws, ups[0], elx, betax, kap, uux, ejx, lkx, unit, betap, tk, ev2, cg).map_err(|x| format!("[KMB] {}", x))? };
             let (_, kl, _) = self.eq_ends(kgb)?;
             if kl != ir {
                 return Err("internal: KMB's left end".into());
@@ -1074,8 +1095,9 @@ impl Checker {
                                         eprintln!("OTK: Kα′ KN′ ok");
                                         let (_, kgb) = self.etr_parts(kgid)?;
                                         let Tm::Coh(_, ga) = self.st.tmd(kgb).clone() else { return Err("Kα′: KGB".into()) };
-                                        let ng = ga.len() - 26;
-                                        let (lkx, th_) = (ga[ng + 19], ga[ng + 8]);
+                                        let ltk = self.abc_hname(kgb).map(|h| h.starts_with("abc_kgb_lt")).unwrap_or(false);
+                                        let ng = ga.len() - if ltk { 30 } else { 26 };
+                                        let (lkx, th_) = (ga[ng + if ltk { 23 } else { 19 }], ga[ng + 8]);
                                         let kmx = self.rt_kmx(qq, cxm, lkx, th_).map_err(|e| format!("[KG″] {}", e.chars().take(800).collect::<String>()))?;
                                         eprintln!("OTK: Kα′ KG″ ok");
                                         let mut sg2 = vec![w]; sg2.extend_from_slice(c2);
@@ -1428,6 +1450,32 @@ impl Checker {
                                                                                     for x in [rl, rr2] { let mut fx = vec![]; self.abc_etr_factors(x, &mut fx);
                                                                                         for t in fx { let ps = self.pp(t); if ps.contains("B4") || ps.contains("B2") { if !ex.iter().any(|e| e.1 == t) { eprintln!("OTK: + atom {} = {}", k_, self.abc_dtree(t, 1).chars().take(100).collect::<String>()); ex.push((format!("+E{}", k_), t)); k_ += 1; } } } }
                                                                                 }
+                                                                                if std::env::var("KNN_UT_OPQ").is_ok() {
+                                                                                    // the cone's lift at U0(B4) (every component, and its arrow) as opaque atoms
+                                                                                    let mut st9 = vec![rn_, ika_]; let mut sn9 = std::collections::HashSet::new(); let mut opq: Vec<TmId> = vec![];
+                                                                                    while let Some(x) = st9.pop() {
+                                                                                        if !sn9.insert(x) { continue; }
+                                                                                        if let Tm::Sg(SgK::Lift(_), b9, a9) = self.st.tmd(x).clone() {
+                                                                                            let has_tas = { let mut s9 = a9.clone(); let mut sn = std::collections::HashSet::new(); let mut h9 = false; while let Some(z) = s9.pop() { if !sn.insert(z) { continue; } if self.abc_hname(z).map(|h| h.starts_with("acs_tas")).unwrap_or(false) { h9 = true; break; } if let Tm::Sg(_, _, a8) | Tm::Coh(_, a8) | Tm::MM(_, a8) = self.st.tmd(z).clone() { s9.extend(a8); } } h9 };
+                                                                                            if has_tas {
+                                                                                                for k in 0..4u32 { let t = self.st.tm(Tm::Sg(SgK::Lift(k), b9, a9.clone())); if self.infer(t).is_ok() && !opq.contains(&t) { opq.push(t); } }
+                                                                                                if let Some(&ar) = a9.last() { if !opq.contains(&ar) { opq.push(ar); } }
+                                                                                            }
+                                                                                        }
+                                                                                        if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st9.extend(ws); }
+                                                                                        match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st9.extend(a), _ => {} }
+                                                                                    }
+                                                                                    for (i, &x) in opq.iter().enumerate() { eprintln!("OTK: OPQ{} = {}", i, self.pp(x).chars().take(100).collect::<String>()); ex.insert(0, (format!("!OPQ{}", i), x)); }
+                                                                                }
+                                                                                if std::env::var("KNN_UT_REST").is_ok() {
+                                                                                    // IKA's REST (the shared suffix, where the cone's lift and U_θ sit) as one opaque atom
+                                                                                    if let Tm::Coh(_, a9) = self.st.tmd(ika_).clone() {
+                                                                                        let rest9 = a9[a9.len() - 1];
+                                                                                        eprintln!("OTK: REST = {}", self.pp(rest9).chars().take(200).collect::<String>());
+                                                                                        ex.insert(0, ("!REST".to_string(), rest9));
+                                                                                        if std::env::var("KNN_UT_RESTF").is_ok() { ex.insert(0, ("RF".to_string(), a9[a9.len() - 2])); }
+                                                                                    }
+                                                                                }
                                                                                 let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
                                                                                 if std::env::var("KNN_UT_JTH").is_ok() {
                                                                                     // J over U_θ (sgm.aks[2]), as R_f ≡ IKM at end 0
@@ -1508,7 +1556,9 @@ impl Checker {
                                                                                         let mut st7 = vec![rn_, ika_]; let mut sn7 = std::collections::HashSet::new(); let mut hs: Vec<TmId> = vec![];
                                                                                         while let Some(x) = st7.pop() {
                                                                                             if !sn7.insert(x) { continue; }
-                                                                                            if let Tm::Sg(SgK::Unit(_), _, a) = self.st.tmd(x).clone() {
+                                                                                            if std::env::var("KNN_UT_HFIX2").is_ok() {
+                                                                                                if self.abc_hname(x).map(|h| h.starts_with("acs_tas")).unwrap_or(false) { if let Ok((_, _, rr9)) = self.eq_ends(x) { if rr9 == a2u[3] && !hs.contains(&x) { hs.push(x); } } }
+                                                                                            } else if let Tm::Sg(SgK::Unit(_), _, a) = self.st.tmd(x).clone() {
                                                                                                 for &y in a.iter() { if let Ok((_, _, rr9)) = self.eq_ends(y) { if rr9 == a2u[3] && !hs.contains(&y) && !matches!(self.st.tmd(y), Tm::Sg(SgK::Lift(_), ..)) { hs.push(y); } } }
                                                                                             }
                                                                                             if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st7.extend(ws); }
@@ -1737,6 +1787,7 @@ impl Checker {
                                     ("!Z0", z0k), ("!RTS0", rts0), ("!Z1", z1k), ("!RTS1", rts1), ("m", mm_), ("k0m", k0m), ("k1m", k1m), ("kim", rp[6])];
                                 {
                                     let (kf14, kg14) = (ma[ma.len() - 5], ma[ma.len() - 2]);
+                                    if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG kf14 = {}", self.abc_dtree(kf14, 4).chars().take(800).collect::<String>()); eprintln!("OSDBG e0 = {}", self.abc_dtree(e0, 3).chars().take(300).collect::<String>()); eprintln!("OSDBGF e0 {}", self.pp(e0)); eprintln!("OSDBGF kf {}", self.pp(kf14)); }
                                     let p0 = self.rt_gen_k(None, kf14, e0, &ex14).map_err(|e| format!("[P′₀] {}", e.chars().take(1500).collect::<String>()))?;
                                     let p1 = self.rt_gen_k(None, kg14, e1, &ex14).map_err(|e| format!("[P′₁] {}", e.chars().take(1500).collect::<String>()))?;
                                     ();
@@ -1745,14 +1796,14 @@ impl Checker {
                                     let rhs = self.mf_etr(mk, mi)?;
                                     let l14b = self.rt_gen_k(None, k14, rhs, &ex14).map_err(|e| format!("[L14″] {}", e.chars().take(1500).collect::<String>()))?;
  ();
-                                    let (h0, h1) = self.rt_fkx_h(&a1, &a2)?;
-                                    ();
-                                    let y = self.abc_mvinv(a2[6])?;
+                                    // with KAC_LT the x side has the y side's shape: F_kx is F_ky at U₁, with the lift's own k's
+                                    let lt_ = std::env::var("KAC_LT").is_ok();
+                                    let (h0, h1) = if lt_ { self.rt_fky_h(&a1)? } else { self.rt_fkx_h(&a1, &a2)? };
+                                    let kli = { let f = vec![a1[0], a1[1], a1[2]]; self.acs_sg_pub(SgK::ArrKi, f)? };
+                                    let y = self.abc_mvinv(if lt_ { kli } else { a2[6] })?;
                                     let om = self.rt_omega(p0, p1, ci, h0, h1, y).map_err(|e| format!("[Ω] {}", e.chars().take(1500).collect::<String>()))?;
- ();
-                                    let fk2 = self.rt_fkx2(&a1, &a2, lv[4], h0, h1)?;
-                                    ();
-                                    let thi = self.rt_thi(a2[6])?;
+                                    let fk2 = if lt_ { self.rt_fky2(&a1, lv[4], h0, h1).map_err(|e| { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG fky2: {}", e.chars().take(1500).collect::<String>()); } e })? } else { self.rt_fkx2(&a1, &a2, lv[4], h0, h1)? };
+                                    let thi = if lt_ { self.refl_any(kli)? } else { self.rt_thi(a2[6])? };
                                     let bs2 = self.rt_bsub2(&lv, l14b, fk2, om, thi).map_err(|e| format!("[BSUB2] {}", e.chars().take(1500).collect::<String>()))?;
                                     ();
                                     {
@@ -1783,8 +1834,9 @@ impl Checker {
                                                 let Tm::Coh(_, bla) = self.st.tmd(bl).clone() else { return Err("K5: B lhs".into()) };
                                                 let phi = bra[bra.len() - 3];
                                                 let pix = bu[xi];
-                                                let mid = self.rt_kt_mid(chx, kmid_out, kgid, phi, pix, th)?;
-                                                let r5 = self.rt_kt_target(kgbf, kgbg, mid, br, *bla.last().unwrap())?;
+                                                if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG K5 start"); }
+                                                let mid = self.rt_kt_mid(chx, kmid_out, kgid, phi, pix, th).map_err(|e| { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG MID: {}", e.chars().take(1500).collect::<String>()); } e })?;
+                                                let r5 = self.rt_kt_target(kgbf, kgbg, mid, br, *bla.last().unwrap()).map_err(|e| { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG R5: {}", e.chars().take(1500).collect::<String>()); } e })?;
                                                 let x5 = self.rt_xc(b5)?;
                                                 ();
                                                 let (_, fb) = self.etr_parts(chx)?;
@@ -1919,7 +1971,7 @@ impl Checker {
                                                                 let ptu = self.pp(tu);
                                                                 ();
                                                                 if let Ok(f) = Ok::<String, std::env::VarError>(String::from("comp(lift0(B4, A")) { if !f.split(';').any(|q| ptu.chars().take(160).collect::<String>().contains(q)) { continue; } } lkn.push((format!("!TKX{}", k), x)); lkn.push((format!("!TKR{}", k), l)); lkn.push((format!("!TKT{}", k), t_)); k += 1; }
-                                                            Err(_) => (),
+                                                            Err(e) => { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG L1972: {}", e.chars().take(1500).collect::<String>()); } }
                                                         }
                                                     }
                                                     for (bb, tau) in taus {
@@ -1944,7 +1996,7 @@ impl Checker {
                                                                         lkn.push((format!("!SL{}", k), sv)); lkn.push((format!("!RTSL{}", k), rts));
                                                                     }
                                                                     k += 1; }
-                                                                Err(_) => (),
+                                                                Err(e) => { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG L1997: {}", e.chars().take(1500).collect::<String>()); } }
                                                             }
                                                         }
                                                     }
@@ -1954,14 +2006,31 @@ impl Checker {
                                                 for (i, &x) in nbs.iter().enumerate() { ex.push((nbn[i].as_str(), x)); }
                                                 let drop = Ok::<String, std::env::VarError>(String::from("!ea,!eb,!ka,!kb,!Ya,!Yb,!MID,!KMB,!KGB,!kf0,!kg0,!kfN0,!kgN0,!kfN1,!kgN1,!XL2,!XL3,!XL4,!XK1")).unwrap_or_default();
                                                 ex.retain(|x| !drop.split(',').any(|d| d == x.0));
+                                                // with KAC_LT, T's (unit) witness carries U_θ: its Ak's at L_θ's κ's, solved
+                                                let mut uts: Vec<(String, TmId)> = vec![];
+                                                if std::env::var("KAC_LT").is_ok() {
+                                                    let (xi_, yi_, th_) = self.ac_arrow_ends(b, g)?;
+                                                    let sgm_ = self.ac_sigma(th_, m[xi_ - 1], m[yi_ - 1], c[g - 1], c2[g - 1], m[g - 1])?;
+                                                    let a2 = sgm_.aks[2].clone();
+                                                    for e in 0..2 {
+                                                        let ak = self.arr_ak_at(a2[0], a2[1], a2[2], a2[3], a2[4], a2[5], a2[6], e)?;
+                                                        let (sx, stt) = self.rt_aks(ak)?;
+                                                        uts.push((format!("!UTS{}", e), sx)); uts.push((format!("!UTT{}", e), stt));
+                                                    }
+                                                    match self.rt_ai_at(a2[0], a2[1], a2[2], a2[3], a2[4], a2[5], a2[6]).and_then(|ai| self.rt_aks(ai)) {
+                                                        Ok((sx, stt)) => { uts.push(("!UTSi".into(), sx)); uts.push(("!UTTi".into(), stt)); }
+                                                        Err(e) => { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG Ai: {}", e.chars().take(600).collect::<String>()); } }
+                                                    }
+                                                }
+                                                for (nm, x) in &uts { ex.push((nm.as_str(), *x)); }
                                                 match self.rt_gen_auto(x5, r5, &ex) {
                                                     Ok(g) => { let _ = self.infer(g)?; (); k5_out = Some((g, r5, mid, br, *bla.last().unwrap())); }
-                                                    Err(_) => (),
+                                                    Err(e) => { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG L2009: {}", e.chars().take(1500).collect::<String>()); } }
                                                 }
                                             }
                                             match self.rt_gen_auto(ikf, rf, &[]) {
                                                 Ok(g) => { let _ = self.infer(g)?; (); }
-                                                Err(_) => (),
+                                                Err(e) => { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG L2014: {}", e.chars().take(1500).collect::<String>()); } }
                                             }
                                             for (ikf, rf, side) in [(ikf, rf, 'M'), (ikg, rg, 'G')] { let both = true; if !both && side == 'G' { continue; } if !both && side == 'M' && false { continue; } ();
                                             {
@@ -1993,10 +2062,11 @@ impl Checker {
                                                     let yr = ka[6];
                                                     let exj: Vec<(&str, TmId)> = ex.iter().filter(|x| x.0.starts_with('K') && x.0.len() == 3).cloned().collect();
                                                     let Tm::Coh(_, ia) = self.st.tmd(ikf).clone() else { return Err("IKM".into()) };
-                                                    let n = ia.len() - 20;
+                                                    let lta = self.abc_hname(ikf).map(|h| h.starts_with("abc_ika")).unwrap_or(false);
+                                                    let n = ia.len() - if lta { 16 } else { 20 };
                                                     let w = ia[..n].to_vec();
                                                     let g = |i: usize| ia[n + i];
-                                                    let yi = self.abc_iky(&w, g(0), g(1), g(2), g(3), g(4), g(5), g(7), g(9), g(11), g(12), g(13), g(15), g(16), g(17)).map_err(|e| format!("[IKY] {}", e))?;
+                                                    let yi = if lta { self.abc_ikya(&w, g(0), g(1), g(2), g(3), g(4), g(5), g(7), g(9), g(11), g(12), g(13)).map_err(|e| format!("[IKYA] {}", e))? } else { self.abc_iky(&w, g(0), g(1), g(2), g(3), g(4), g(5), g(7), g(9), g(11), g(12), g(13), g(15), g(16), g(17)).map_err(|e| format!("[IKY] {}", e))? };
                                                     { let (_, _, _) = self.eq_ends(yr)?; let (_, _, _) = self.eq_ends(yi)?; (); }
                                                     let yr2 = { yi };
                                                     match self.rt_jarr(yr, yr2, &a2, &exj) {
@@ -2051,14 +2121,14 @@ impl Checker {
                                                                             kth_out.push((side, kth));
                                                                         }
                                                                     }
-                                                                    Err(e) => { let _ = e.chars().count(); () }
+                                                                    Err(e) => { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG L2105: {}", e.chars().take(1500).collect::<String>()); } }
                                                                 }
                                                                 Ok(())
                                                             })();
-                                                            if let Err(_) = r { (); }
+                                                            if let Err(e) = r { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG KTH-r: {}", e.chars().take(2000).collect::<String>()); } }
                                                         }
                                                         Ok(_) => (),
-                                                        Err(_) => (),
+                                                        Err(e) => { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG R_f J: {}", e.chars().take(2000).collect::<String>()); } }
                                                     }
                                                 }
                                                 if let Ok(fs) = Err::<String, std::env::VarError>(std::env::VarError::NotPresent) {
@@ -2082,7 +2152,7 @@ impl Checker {
                                                 for (n_, x) in &fk { if !drop.split(',').any(|d| d == n_) { ex.push((n_.as_str(), *x)); } }
                                                 match self.rt_gen_auto(ikf, rf, &ex) {
                                                     Ok(g) => { let _ = self.infer(g)?; (); }
-                                                    Err(e) => { let _ = e.chars().count(); () }
+                                                    Err(e) => { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG L2136: {}", e.chars().take(1500).collect::<String>()); } }
                                                 }
                                             } }
 
@@ -2190,7 +2260,7 @@ impl Checker {
                                                     ();
                                                     Ok(())
                                                 })();
-                                                if let Err(_) = r { (); }
+                                                if let Err(e) = r { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG KTH: {}", e.chars().take(2500).collect::<String>()); } }
                                             }
                                             match self.rt_gen_k(None, ikf, rf, &ex14) {
                                                 Ok(g) => { let _ = self.infer(g)?; (); }
@@ -2216,7 +2286,7 @@ impl Checker {
                                 l14o = Some(l14);
                                 Ok(())
                             })();
-                            if let Err(_) = r { (); }
+                            if let Err(e) = r { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG L2271: {}", e.chars().take(1500).collect::<String>()); } }
                         }
                         match self.rt_fkx(&a1, &a2, lv[4]) {
                             Ok((_, _, f)) => {
@@ -2244,7 +2314,7 @@ impl Checker {
                     }
                     Ok(())
                 })();
-                if let Err(_) = r { (); }
+                if let Err(e) = r { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG L2299: {}", e.chars().take(1500).collect::<String>()); } }
             }
             {
                 let bf0 = lp.ends[0].2.iter().flatten().next().copied().ok_or("KA: no B_f")?;
@@ -2498,8 +2568,9 @@ impl Checker {
                                                     let cxm = mka[mka.len() - 2];
                                                     let (_, kgb) = self.etr_parts(kmid_out)?;
                                                     let Tm::Coh(_, ga) = self.st.tmd(kgb).clone() else { return Err("x".into()) };
-                                                    let ng = ga.len() - 26;
-                                                    let lkx = ga[ng + 19];
+                                                    let ltk = self.abc_hname(kgb).map(|h| h.starts_with("abc_kgb_lt")).unwrap_or(false);
+                                                    let ng = ga.len() - if ltk { 30 } else { 26 };
+                                                    let lkx = ga[ng + if ltk { 23 } else { 19 }];
                                                     let th = ga[ng + 8];
                                                     match self.rt_kmx(qq, cxm, lkx, th) {
                                                         Ok(k) => {
@@ -2850,7 +2921,7 @@ impl Checker {
                                                                             } Err(e) => eprintln!("OS: glue failed: {}", e.chars().take(3000).collect::<String>()) }
                                                                         }
                                                                     }
-                                                                    Err(_) => (),
+                                                                    Err(e) => { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG Kα: {}", e.chars().take(1500).collect::<String>()); } }
                                                                 }
                                                             }
                                                             match self.rt_ka_target(kfp, k, bbl, th) {
@@ -2863,7 +2934,7 @@ impl Checker {
                                                                 Err(_) => (),
                                                             }
                                                         }
-                                                        Err(_) => (),
+                                                        Err(e) => { if std::env::var("KOS_DBG").is_ok() { eprintln!("OSDBG outer: {}", e.chars().take(1500).collect::<String>()); } }
                                                     }
                                                     match self.rt_kmp(qq, cxm, lkx, th) {
                                                         Ok(k) => { let (_, _, _) = self.eq_ends(k)?; let (_, _, _) = self.eq_ends(kmid_out)?; (); }
@@ -4169,6 +4240,144 @@ impl Checker {
         args.extend([ins[n], t, um, ll, l, a, p, bb, th, z, ah, el, pp, beta, c, kap, s, uu, ej, lk, ap, unit, betap, tk, ev, he]);
         self.coh_at(h, args)
     }
+
+    pub(crate) fn abc_kgb_lt(&mut self, um: TmId, l: TmId, p: TmId, th: TmId, ws: &[TmId], z: TmId, el: TmId, beta: TmId, kap: TmId, uu: TmId, ej: TmId, lk: TmId, ut_: TmId, kk_: TmId, ak_: TmId, unit: TmId, betap: TmId, tk: TmId, ev: TmId, he: TmId) -> R<TmId> {
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_kgb_lt{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let kk = gn.v(ck, "K", st);
+            let t = gn.v(ck, "T", st);
+            let ut = ck.st.multi([ws.clone(), vec![kk]].concat(), t);
+            let um = gn.v(ck, "um", ut);
+            let ll = gn.v(ck, "L", st);
+            let lt = ck.st.arr(st, t, ll);
+            let l = gn.v(ck, "l", lt);
+            let a = gn.v(ck, "A", st);
+            let pt = ck.st.arr(st, ll, a);
+            let p = gn.v(ck, "p", pt);
+            let bb = gn.v(ck, "B", st);
+            let tht = ck.st.arr(st, a, bb);
+            let th = gn.v(ck, "th", tht);
+            let pk = ck.st.multi(vec![], kk);
+            let z = gn.v(ck, "z", pk);
+            let at = ck.st.arr(st, t, a);
+            let ah = gn.v(ck, "ah", at);
+            let lp = ck.comp(l, p)?;
+            let tt = ck.st.ty(Ty::Eqv(at, lp, ah));
+            let el = gn.v(ck, "eL", tt);
+            let mta = ck.st.multi([ws.clone(), vec![kk]].concat(), a);
+            let pp = gn.v(ck, "pp", mta);
+            let ua = ck.comp(um, ah)?;
+            let tt = ck.st.ty(Ty::Eqv(mta, ua, pp));
+            let beta = gn.v(ck, "beta", tt);
+            let mt = ck.st.multi(ws.clone(), a);
+            let c = gn.v(ck, "c", mt);
+            let ppz = ck.plug(pp, &ws, &[z])?;
+            let tt = ck.st.ty(Ty::Eqv(mt, ppz, c));
+            let kap = gn.v(ck, "kap", tt);
+            let mtb0 = ck.st.multi([ws.clone(), vec![kk]].concat(), bb);
+            let thp0 = ck.mcomp_canon(vec![th, pp])?;
+            let lv = gn.v(ck, "Lt", mtb0);
+            let tt = ck.st.ty(Ty::Eqv(mtb0, lv, thp0));
+            let uvar = gn.v(ck, "Ut", tt);
+            let mtw = ck.st.multi(ws.clone(), bb);
+            let lz = ck.plug(lv, &ws, &[z])?;
+            let thc = ck.mcomp_canon(vec![th, c])?;
+            let tt = ck.st.ty(Ty::Eqv(mtw, lz, thc));
+            let kv = gn.v(ck, "k", tt);
+            let wz = ck.acs_wz(uvar, &ws, z)?;
+            let tz = ck.acs_thz(th, pp, z, kap)?;
+            let r = ck.etr_any(wz, tz)?;
+            let tt = ck.eqv_of(kv, r)?;
+            gn.v(ck, "AK", tt);
+            let mtl = ck.st.multi(ws.clone(), ll);
+            let s = gn.v(ck, "S", mtl);
+            let u = ck.plug(um, &ws, &[z])?;
+            let ul = ck.comp(u, l)?;
+            let tt = ck.st.ty(Ty::Eqv(mtl, s, ul));
+            let uu = gn.v(ck, "U", tt);
+            let sp = ck.comp(s, p)?;
+            let tt = ck.st.ty(Ty::Eqv(mt, sp, c));
+            let ej = gn.v(ck, "ej", tt);
+            let s1 = ck.mf_as(u, l, p)?;
+            let s2 = ck.mf_wl(u, el)?;
+            let g = ck.adf_g(um, ah, beta, &ws, z, kap)?;
+            let ek = ck.mf_chain(vec![s1, s2, g])?;
+            let up = ck.cone_apl_pub(uu, p)?;
+            let r = ck.etr_any(up, ek)?;
+            let tt = ck.eqv_of(ej, r)?;
+            gn.v(ck, "LK", tt);
+            let bt = ck.st.arr(st, t, bb);
+            let ap = gn.v(ck, "ap", bt);
+            let ath = ck.comp(ah, th)?;
+            let tt = ck.st.ty(Ty::Eqv(bt, ap, ath));
+            let unit = gn.v(ck, "unit", tt);
+            let mtb = ck.st.multi([ws.clone(), vec![kk]].concat(), bb);
+            let uap = ck.comp(um, ap)?;
+            let tt = ck.st.ty(Ty::Eqv(mtb, uap, lv));
+            let betap = gn.v(ck, "betap", tt);
+            let wu = ck.mf_wl(um, unit)?;
+            let tas = ck.acs_tas(um, ah, th, beta)?;
+            let us0 = ck.esym1(uvar)?;
+            let tas = ck.etr_any(tas, us0)?;
+            let r = ck.etr_any(wu, tas)?;
+            let tt = ck.eqv_of(betap, r)?;
+            gn.v(ck, "Tk", tt);
+            let pth = ck.comp(p, th)?;
+            let lpt = ck.comp(l, pth)?;
+            let tt = ck.st.ty(Ty::Eqv(bt, ath, lpt));
+            let ev = gn.v(ck, "Ev", tt);
+            let e2 = ck.abc_e2(ah, th, el, l, p)?;
+            let tt = ck.eqv_of(ev, e2)?;
+            gn.v(ck, "HE", tt);
+            let lhs = ck.abc_kgb_lhs_k(um, l, p, th, &ws, z, kv, unit, betap, ev, uu)?;
+            let wj = ck.mf_wr(ej, th)?;
+            let wjs = ck.esym1(wj)?;
+            let asp = ck.mf_as(s, p, th)?;
+            let rhs = ck.etr_any(wjs, asp)?;
+            ck.eqv_of(lhs, rhs)
+        })?;
+        let ut = self.infer(um)?;
+        let (ins, t) = self.io(ut)?;
+        let (_, ll) = self.ends3(l)?;
+        let (_, a) = self.ends3(p)?;
+        let (_, bb) = self.ends3(th)?;
+        let (_, _, ah) = self.eq_ends(el)?;
+        let (_, _, pp) = self.eq_ends(beta)?;
+        let (_, _, c) = self.eq_ends(kap)?;
+        let (_, s, _) = self.eq_ends(uu)?;
+        let (_, ap, _) = self.eq_ends(unit)?;
+        let mut args = ws.to_vec();
+        let (_, lv, _) = self.eq_ends(ut_)?;
+        args.extend([ins[n], t, um, ll, l, a, p, bb, th, z, ah, el, pp, beta, c, kap, lv, ut_, kk_, ak_, s, uu, ej, lk, ap, unit, betap, tk, ev, he]);
+        self.coh_at(h, args)
+    }
+
+    /// kg's left end at L_θ: k⁻¹ ; (ept(KA′, z) ; (za(υ;l, p;θ) ; ((za(υ, l) ; U⁻¹) ▹ (p;θ))))
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_kgb_lhs_k(&mut self, um: TmId, l: TmId, p: TmId, th: TmId, ws: &[TmId], z: TmId, k: TmId, unit: TmId, betap: TmId, ev: TmId, uu: TmId) -> R<TmId> {
+        let pth = self.comp(p, th)?;
+        let bs = self.esym1(betap)?;
+        let w1 = self.mf_wl(um, unit)?;
+        let w2 = self.mf_wl(um, ev)?;
+        let w = self.etr_any(w1, w2)?;
+        let x = self.etr_any(bs, w)?;
+        let ms = self.abc_masc(um, l, pth)?;
+        let mss = self.esym1(ms)?;
+        let ka = self.etr_any(x, mss)?;
+        let kf3 = self.ept_at(ka, z)?;
+        let sig = self.mcomp_canon(vec![l, um])?;
+        let kf2 = self.adf_za(sig, pth, ws, z)?;
+        let za = self.adf_za(um, l, ws, z)?;
+        let us = self.esym1(uu)?;
+        let k0 = self.etr_any(za, us)?;
+        let kf1 = self.mf_wr(k0, pth)?;
+        let x = self.etr_any(kf2, kf1)?;
+        let x = self.etr_any(kf3, x)?;
+        let ks = self.esym1(k)?;
+        self.etr_any(ks, x)
+    }
 }
 
 impl Checker {
@@ -4260,6 +4469,133 @@ impl Checker {
 }
 
 impl Checker {
+    /// KGB₀ at L_θ (σ_f ends at the lift L of θ's arrow): k⁻¹ ; ept(KA′, z) ; za ; za ▹ (p;θ) ≡
+    /// (e_x ▹ θ)⁻¹ ; as, where T's (unit) has witness tas ; U⁻¹ for U : L ≡ θ ∘ p̂ and
+    /// AK : k ≡ wz(U, z) ; thz(κ) is U's Ak at z
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_kgb0_lt(&mut self, um: TmId, l: TmId, p: TmId, th: TmId, ws: &[TmId], z: TmId, el: TmId, beta: TmId, kap: TmId, uu: TmId, kk_: TmId, ak: TmId, unit: TmId, betap: TmId, tk: TmId, ev: TmId, he: TmId) -> R<TmId> {
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_kgb0_lt{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let kk = gn.v(ck, "K", st);
+            let t = gn.v(ck, "T", st);
+            let ut = ck.st.multi([ws.clone(), vec![kk]].concat(), t);
+            let um = gn.v(ck, "um", ut);
+            let ll = gn.v(ck, "L", st);
+            let lt = ck.st.arr(st, t, ll);
+            let l = gn.v(ck, "l", lt);
+            let a = gn.v(ck, "A", st);
+            let pt = ck.st.arr(st, ll, a);
+            let p = gn.v(ck, "p", pt);
+            let bb = gn.v(ck, "B", st);
+            let tht = ck.st.arr(st, a, bb);
+            let th = gn.v(ck, "th", tht);
+            let pk = ck.st.multi(vec![], kk);
+            let z = gn.v(ck, "z", pk);
+            let at = ck.st.arr(st, t, a);
+            let ah = gn.v(ck, "ah", at);
+            let lp = ck.comp(l, p)?;
+            let tt = ck.st.ty(Ty::Eqv(at, lp, ah));
+            let el = gn.v(ck, "eL", tt);
+            let mta = ck.st.multi([ws.clone(), vec![kk]].concat(), a);
+            let pp = gn.v(ck, "pp", mta);
+            let ua = ck.comp(um, ah)?;
+            let tt = ck.st.ty(Ty::Eqv(mta, ua, pp));
+            let beta = gn.v(ck, "beta", tt);
+            let mt = ck.st.multi(ws.clone(), a);
+            let c = gn.v(ck, "c", mt);
+            let ppz = ck.plug(pp, &ws, &[z])?;
+            let tt = ck.st.ty(Ty::Eqv(mt, ppz, c));
+            let kap = gn.v(ck, "kap", tt);
+            let mtb = ck.st.multi([ws.clone(), vec![kk]].concat(), bb);
+            let thp = ck.mcomp_canon(vec![th, pp])?;
+            let lv = gn.v(ck, "Lt", mtb);
+            let tt = ck.st.ty(Ty::Eqv(mtb, lv, thp));
+            let uvar = gn.v(ck, "U", tt);
+            let mtw = ck.st.multi(ws.clone(), bb);
+            let lz = ck.plug(lv, &ws, &[z])?;
+            let thc = ck.mcomp_canon(vec![th, c])?;
+            let tt = ck.st.ty(Ty::Eqv(mtw, lz, thc));
+            let kv = gn.v(ck, "k", tt);
+            let wz = ck.acs_wz(uvar, &ws, z)?;
+            let tz = ck.acs_thz(th, pp, z, kap)?;
+            let r = ck.etr_any(wz, tz)?;
+            let tt = ck.eqv_of(kv, r)?;
+            gn.v(ck, "AK", tt);
+            let u = ck.plug(um, &ws, &[z])?;
+            let s = ck.comp(u, l)?;
+            let s1 = ck.mf_as(u, l, p)?;
+            let s2 = ck.mf_wl(u, el)?;
+            let g = ck.adf_g(um, ah, beta, &ws, z, kap)?;
+            let ej = ck.mf_chain(vec![s1, s2, g])?;
+            let bt = ck.st.arr(st, t, bb);
+            let ap = gn.v(ck, "ap", bt);
+            let ath = ck.comp(ah, th)?;
+            let tt = ck.st.ty(Ty::Eqv(bt, ap, ath));
+            let unit = gn.v(ck, "unit", tt);
+            let uap = ck.comp(um, ap)?;
+            let tt = ck.st.ty(Ty::Eqv(mtb, uap, lv));
+            let betap = gn.v(ck, "betap", tt);
+            let wu = ck.mf_wl(um, unit)?;
+            let tas = ck.acs_tas(um, ah, th, beta)?;
+            let us = ck.esym1(uvar)?;
+            let tu = ck.etr_any(tas, us)?;
+            let r = ck.etr_any(wu, tu)?;
+            let tt = ck.eqv_of(betap, r)?;
+            gn.v(ck, "Tk", tt);
+            let pth = ck.comp(p, th)?;
+            let lpt = ck.comp(l, pth)?;
+            let tt = ck.st.ty(Ty::Eqv(bt, ath, lpt));
+            let ev = gn.v(ck, "Ev", tt);
+            let e2 = ck.abc_e2(ah, th, el, l, p)?;
+            let tt = ck.eqv_of(ev, e2)?;
+            gn.v(ck, "HE", tt);
+            let lhs = ck.abc_kgb0_lhs_k(um, l, p, th, &ws, z, kv, unit, betap, ev)?;
+            let wj = ck.mf_wr(ej, th)?;
+            let wjs = ck.esym1(wj)?;
+            let asp = ck.mf_as(s, p, th)?;
+            let rhs = ck.etr_any(wjs, asp)?;
+            ck.eqv_of(lhs, rhs)
+        })?;
+        let ut = self.infer(um)?;
+        let (ins, t) = self.io(ut)?;
+        let (_, ll) = self.ends3(l)?;
+        let (_, a) = self.ends3(p)?;
+        let (_, bb) = self.ends3(th)?;
+        let (_, _, ah) = self.eq_ends(el)?;
+        let (_, _, pp) = self.eq_ends(beta)?;
+        let (_, _, c) = self.eq_ends(kap)?;
+        let (_, lv, _) = self.eq_ends(uu)?;
+        let (_, ap, _) = self.eq_ends(unit)?;
+        let mut args = ws.to_vec();
+        args.extend([ins[n], t, um, ll, l, a, p, bb, th, z, ah, el, pp, beta, c, kap, lv, uu, kk_, ak, ap, unit, betap, tk, ev, he]);
+        self.coh_at(h, args)
+    }
+
+    /// KGB₀ at L_θ's left end: k⁻¹ ; (ept(KA′, z) ; (za(υ;l, p;θ) ; (za(υ, l) ▹ (p;θ))))
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_kgb0_lhs_k(&mut self, um: TmId, l: TmId, p: TmId, th: TmId, ws: &[TmId], z: TmId, k: TmId, unit: TmId, betap: TmId, ev: TmId) -> R<TmId> {
+        let pth = self.comp(p, th)?;
+        let bs = self.esym1(betap)?;
+        let w1 = self.mf_wl(um, unit)?;
+        let w2 = self.mf_wl(um, ev)?;
+        let w = self.etr_any(w1, w2)?;
+        let x = self.etr_any(bs, w)?;
+        let ms = self.abc_masc(um, l, pth)?;
+        let mss = self.esym1(ms)?;
+        let ka = self.etr_any(x, mss)?;
+        let kf3 = self.ept_at(ka, z)?;
+        let sig = self.mcomp_canon(vec![l, um])?;
+        let kf2 = self.adf_za(sig, pth, ws, z)?;
+        let za = self.adf_za(um, l, ws, z)?;
+        let kf1 = self.mf_wr(za, pth)?;
+        let x = self.etr_any(kf2, kf1)?;
+        let x = self.etr_any(kf3, x)?;
+        let ks = self.esym1(k)?;
+        self.etr_any(ks, x)
+    }
+
     /// KGB₀'s left end: thz(κ)⁻¹ ; (ept(KA′, z) ; (za(υ;l, p;θ) ; (za(υ, l) ▹ (p;θ))))
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn abc_kgb0_lhs(&mut self, um: TmId, l: TmId, p: TmId, th: TmId, ws: &[TmId], z: TmId, ppx: TmId, kap: TmId, unit: TmId, betap: TmId, ev: TmId) -> R<TmId> {
@@ -7042,6 +7378,44 @@ impl Checker {
         let (_, t1) = self.etr_parts(akr)?;
         let akt2 = self.abc_mvl(akt)?;
         let (p, k0m, kp) = if eps == 0 { (ups[0], ev[1], ev[4]) } else { (ups[1], ev[8], ev[11]) };
+        if std::env::var("KAC_LT").is_ok() {
+            // σ_f ends at L_θ: the x-move is IKA-shaped, κ(Q)⁻¹ ; refl ; ept(κ(M), q)⁻¹ ; reo⁻¹ ; ept(kx⁻¹, p) ; REST ≡ k⁻¹ ; REST
+            let ikx = self.abc_ika(&ws, icar, icar, cc, mm, p, ups[1], k0m, kp, sgm.kx, k, ak1, rest).map_err(|x| format!("[IKX{}] {}", eps, x))?;
+            let (_, il, ir) = self.eq_ends(ikx)?;
+            if il != chain { return Err(format!("W2: IKX{}'s left end is not the x-move", eps)) }
+            let Tm::Coh(_, a) = self.st.tmd(kmf[5]).clone() else { return Err("internal: SQE's move".into()) };
+            let x3 = a[a.len() - 2];
+            let mut lv = vec![];
+            self.abc_etr_factors(x3, &mut lv);
+            for (i, f) in lv.iter().enumerate() { eprintln!("KLT: KA′ factor {} = {}", i, self.abc_dtree(*f, 2).chars().take(300).collect::<String>()); }
+            eprintln!("KLT: IKX ok; right end {}", self.abc_dtree(ir, 2).chars().take(400).collect::<String>());
+            eprintln!("KLT: AKθ = {}", self.abc_dtree(akt, 3).chars().take(400).collect::<String>());
+            let betap = self.esym_arg_pub(lv[0])?;
+            let Tm::Coh(_, a) = self.st.tmd(lv[1]).clone() else { return Err("internal: unit".into()) };
+            let unit = *a.last().unwrap();
+            let Tm::Coh(_, a) = self.st.tmd(lv[2]).clone() else { return Err("internal: E′".into()) };
+            let ev2 = *a.last().unwrap();
+            let elx = self.cone_beta_eq(cx.b, &cx.sgt, xi)?;
+            let mut ef = vec![];
+            self.abc_etr_factors(ev2, &mut ef);
+            let mut xf = vec![];
+            self.abc_etr_factors(elx, &mut xf);
+            if ef.len() != 4 || xf.len() != 3 { return Err("internal: E′ / e_Lx shapes".into()) }
+            let v1 = self.esym_arg_pub(xf[0])?;
+            let ge = self.abc_ge(v1, xf[1], xf[2])?;
+            let cg = self.abc_cg(ef[0], ef[1], th, ef[3], ge)?;
+            let tk0 = self.ac_tlk(cx.tb, unit)?;
+            let tk = self.abc_mvl2(tk0)?;
+            eprintln!("KLT: Tk = {}", self.abc_dtree(tk, 3).chars().take(400).collect::<String>());
+            let betax = cx.tl[xi].ok_or("internal: β_x")?.1;
+            let a2 = sgm.aks[2].clone();
+            let uth = self.arr_uniq0(a2[0], a2[1], a2[2], a2[3], a2[4], a2[5], a2[6])?;
+            let kap = { let Tm::Coh(_, ta) = self.st.tmd(t1).clone() else { return Err("internal: thz".into()) }; ta[ta.len() - 1] };
+            let kgb = self.abc_kgb0_lt(cx.um, cx.l2, bu[xi], th, &ws, ups[eps], elx, betax, kap, uth, k, akt, unit, betap, tk, ev2, cg).map_err(|x| format!("[KGB0lt {}] {}", eps, x))?;
+            let (_, kl, _) = self.eq_ends(kgb)?;
+            if kl != ir { return Err(format!("W2: KGB0lt at {}'s left end: {} vs {}", eps, self.abc_dtree(kl, 2).chars().take(300).collect::<String>(), self.abc_dtree(ir, 2).chars().take(300).collect::<String>())) }
+            return self.mf_etr(ikx, kgb);
+        }
         let ikg = self.abc_ikg(&ws, icar, icar, cc, mm, p, ups[1], k0m, kp, sgm.kx, k, ak1, ev[7], t1, akt2, rest).map_err(|x| format!("[IKG{}] {}", eps, x))?;
         let (_, il, ir) = self.eq_ends(ikg)?;
         if il != chain { return Err(format!("W2: IKG{}'s left end is not the x-move", eps)) }

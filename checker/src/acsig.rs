@@ -553,7 +553,8 @@ impl Checker {
         let uth = self.arr_uniq0(tcx, tcx2, mxt, tpx, t0, t1, ti)?;
         aks.push(vec![tcx, tcx2, mxt, tpx, t0, t1, ti]);
         let ekx = self.esym1(ends[1])?;
-        let kx = self.etr_any(ekx, uth)?;
+        // with KAC_LT, σ_f ends at the lift L_θ and U_θ enters only T's (unit) witness
+        let kx = if std::env::var("KAC_LT").is_ok() { ekx } else { self.etr_any(ekx, uth)? };
         let eky = self.esym1(ends[0])?;
         let cell = self.mv(sigma, eky, kx)?;
         let ev = vec![m, k0m, pf, k0p, k1p, kip, ends[1], uth, k1m, pg, k0q, k1q, kiq];
@@ -636,8 +637,7 @@ impl Checker {
         let sg = self.ac_sigma(th, mx, my, cf, cf2, mf)?;
         let lt = std::env::var("KAC_LT").is_ok();
         // with KAC_LT: σ_f ends at the lift L_θ of θ's arrow, and U_θ enters only T's (unit) witness
-        let cell = if lt { let eky = self.esym1(sg.ky)?; let ekx = self.esym1(sg.kx)?; self.mv(sg.sigma, eky, ekx)? } else { sg.cell };
-        let (cut, _, _, _) = self.ac_cut(tb, cell)?;
+        let (cut, _, _, _) = self.ac_cut(tb, sg.cell)?;
         let (_, cx, cx2) = self.cell_of(mx)?;
         let px = self.acs_sg(SgK::ArrL, vec![cx, cx2, mx])?;
         let (ax, bx) = self.acs_tlift(tb, px)?;

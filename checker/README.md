@@ -189,7 +189,7 @@ legs in another order than on the sheet.
   the coherence case counts. `con J (Γ) (y : B) (c : u == y) : C := p`
   is the contraction rule (con) at (≡) (spec/kernel-summary.md §4), with
   its (con-β) `J_beta : J[Γ, u, refl u] ≡ p`; it replaced `coh … via`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
-  with two inverses. Planar contexts with ≡-entries and with cells are read
+  with two inverses, for t in the last gap, or in the first gap between maps V → W. Planar contexts with ≡-entries and with cells are read
   by the input word (vignettes 51–55).
 - **Signatures (rebuild item 4, sheet §6, `src/sig.rs`).** `First{ Δ }` and
   `Last{ Δ }` are a signature of carriers, operations and cells, checked by

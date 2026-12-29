@@ -1052,15 +1052,21 @@ impl Checker {
 impl Checker {
     /// §2.1 (eqv), with two inverses: for t : x → y over B, s, s′ : y → x,
     /// l : s ; t ≡ 1_y and r : t ; s′ ≡ 1_x, eqv : x ≡ y and
-    /// eqv° : |eqv| ≡ t. One primitive head per dimension of B.
+    /// eqv° : |eqv| ≡ t. One primitive head per dimension of B, and one more
+    /// for t between maps x, y : V → W in the first gap (the rule is for t in
+    /// any gap): its context and type are the same with `->[0]` for t, s, s′.
     pub fn eqv_op(&mut self, t: TmId, s: TmId, l: TmId, s2: TmId, r: TmId, second: bool) -> R<TmId> {
         let tt = self.infer(t)?;
-        let (b, x, y) = self.arr_parts(tt, "(eqv)")?;
+        let (b, x, y) = self.cell_parts(tt, "(eqv)")?;
         if matches!(self.st.tyd(b), Ty::Multi(..)) {
             return Err("(eqv) at a multimap type is not in this slice".into());
         }
+        let first = matches!(self.st.tyd(tt), Ty::Gap(..));
+        if !first && self.ty_has_gap(b) {
+            return Err("(eqv) for a cell over a cell in an inner gap is not in this slice".into());
+        }
         let k = self.st.ty_dim(b);
-        let o = self.eqv_prim(k, second)?;
+        let o = self.eqv_prim(k, second, first)?;
         let mut args = self.sphere_args(b);
         args.extend([x, y, t, s, l, s2, r]);
         let e = self.st.tm(Tm::Opq(o, args));
@@ -1068,9 +1074,50 @@ impl Checker {
         Ok(e)
     }
 
-    fn eqv_prim(&mut self, k: u32, second: bool) -> R<crate::syntax::OpqId> {
-        if let Some(&o) = self.eqv_prims.get(&(k, second)) {
+    /// t ; s for cells between maps in the first gap: the composite over the
+    /// globular context, whose instance stands in the gap of its arguments
+    fn comp_first(&mut self, b: TyId, x: TmId, t: TmId, y: TmId, s: TmId, z: TmId) -> TmId {
+        let h = self.canon["comp1"];
+        let mut sig = self.sphere_args(b);
+        sig.extend([x, y, t, z, s]);
+        self.st.tm(Tm::Coh(h, sig))
+    }
+
+    /// 1_x in the first gap: the coherence over a map x at `x ->[0] x`
+    fn id_first(&mut self, b: TyId, x: TmId) -> TmId {
+        let mut es = self.sphere(1);
+        let tk = self.kcell_ty(1);
+        let a = self.st.lvl(2);
+        es.push(Entry { ty: tk, marks: Marks::default() });
+        let ty = self.st.ty(Ty::Gap(0, tk, a, a));
+        let h = self.mk_head(es, ty, "id_first");
+        let mut sig = self.sphere_args(b);
+        sig.push(x);
+        self.st.tm(Tm::Coh(h, sig))
+    }
+
+    /// |c| in the first gap, for c : x ≡ y between maps
+    fn abs_first(&mut self, b: TyId, x: TmId, y: TmId, c: TmId) -> TmId {
+        let mut es = self.sphere(1);
+        let tk = self.kcell_ty(1);
+        let (a, bb) = (self.st.lvl(2), self.st.lvl(3));
+        let e = self.st.ty(Ty::Eqv(tk, a, bb));
+        for t in [tk, tk, e] {
+            es.push(Entry { ty: t, marks: Marks::default() });
+        }
+        let ty = self.st.ty(Ty::Gap(0, tk, a, bb));
+        let h = self.mk_head(es, ty, "abs_first");
+        let mut sig = self.sphere_args(b);
+        sig.extend([x, y, c]);
+        self.st.tm(Tm::Coh(h, sig))
+    }
+
+    fn eqv_prim(&mut self, k: u32, second: bool, first: bool) -> R<crate::syntax::OpqId> {
+        if let Some(&o) = self.eqv_prims.get(&(k, second, first)) {
             return Ok(o);
+        }
+        if first && k != 1 {
+            return Err("(eqv) in the first gap is for cells between maps".into());
         }
         let mut xs: Vec<VarId> = vec![];
         let mut b = self.st.star;
@@ -1085,21 +1132,22 @@ impl Checker {
         let xv = self.st.fresh_var("x", b, Marks::default());
         let yv = self.st.fresh_var("y", b, Marks::default());
         let (x, y) = (self.st.var(xv), self.st.var(yv));
-        let txy = self.st.arr(b, x, y);
-        let tyx = self.st.arr(b, y, x);
+        let cell = |ck: &mut Checker, s: TmId, u: TmId| if first { ck.st.ty(Ty::Gap(0, b, s, u)) } else { ck.st.arr(b, s, u) };
+        let txy = cell(self, x, y);
+        let tyx = cell(self, y, x);
         let tv = self.st.fresh_var("t", txy, Marks::default());
         let sv = self.st.fresh_var("s", tyx, Marks::default());
         let (t, s) = (self.st.var(tv), self.st.var(sv));
-        let st_ = self.comp(s, t)?;
-        let iy = self.id(y)?;
-        let tyy = self.st.arr(b, y, y);
+        let st_ = if first { self.comp_first(b, y, s, x, t, y) } else { self.comp(s, t)? };
+        let iy = if first { self.id_first(b, y) } else { self.id(y)? };
+        let tyy = cell(self, y, y);
         let lty = self.st.ty(Ty::Eqv(tyy, st_, iy));
         let lv = self.st.fresh_var("l", lty, Marks::default());
         let s2v = self.st.fresh_var("s'", tyx, Marks::default());
         let s2 = self.st.var(s2v);
-        let ts2 = self.comp(t, s2)?;
-        let ix = self.id(x)?;
-        let txx = self.st.arr(b, x, x);
+        let ts2 = if first { self.comp_first(b, x, t, y, s2, x) } else { self.comp(t, s2)? };
+        let ix = if first { self.id_first(b, x) } else { self.id(x)? };
+        let txx = cell(self, x, x);
         let rty = self.st.ty(Ty::Eqv(txx, ts2, ix));
         let rv = self.st.fresh_var("r", rty, Marks::default());
         xs.extend([xv, yv, tv, sv, lv, s2v, rv]);
@@ -1125,10 +1173,10 @@ impl Checker {
         let ty = if !second {
             eqv_ty
         } else {
-            let e0 = self.eqv_prim(k, false)?;
+            let e0 = self.eqv_prim(k, false, first)?;
             let args: Vec<TmId> = xs.iter().map(|v| self.st.var(*v)).collect();
             let e = self.st.tm(Tm::Opq(e0, args));
-            let ae = self.coh_abs(e)?;
+            let ae = if first { self.abs_first(b, x, y, e) } else { self.coh_abs(e)? };
             self.st.ty(Ty::Eqv(txy, ae, t))
         };
         let mut memo = HashMap::new();
@@ -1137,7 +1185,7 @@ impl Checker {
         let dummy = self.st.lvl(0);
         let nm = if second { "eqvo" } else { "eqv" };
         self.st.opqs.push(crate::syntax::OpqDef { name: nm.into(), ctx: c, ty: tyl, body: dummy, inv: false, ps: false, obj: None, explicit, prim: true });
-        self.eqv_prims.insert((k, second), o);
+        self.eqv_prims.insert((k, second, first), o);
         Ok(o)
     }
 }

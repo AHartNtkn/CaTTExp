@@ -401,7 +401,7 @@ Anthony ruled out any fallback to old code. So the elaborator no longer builds t
 - P₃(C), the limit of a diagram with 2-cells (slice 4);
 - betaC at an arrow entry where the construction of `acbca.rs` does not close. At the checker's defaults that is every arrow entry for now: the construction closed on vignette 38's first item only with settings that the folded defaults do not reproduce (review B-1 of PR 4467), and cones with two or more arrows are not covered at all ("Coverage" above).
 
-The probe flags of the construction files are folded to the values they had by default. Their dead branches, the debug printing and the methods that only the probes used are deleted (`acbca.rs` went from 11.2k to 9.4k lines). The old formers' code (`Obj`, `Pi`, `Lam`, `Beta`, `BetaC`, `BetaCL`, `Cone`, `LamCU`, `BetaCU`, `Brep::Lim`, `Brep::Mu`) is no longer reachable from the surface. Deleting it is the next step.
+The probe flags of the construction files are folded to the values they had by default. Their dead branches, the debug printing and the methods that only the probes used are deleted (`acbca.rs` went from 11.2k to 9.4k lines). The old formers' code (`Obj`, `Pi`, `Lam`, `Beta`, `BetaC`, `BetaCL`, `Cone`, `LamC`, `LamCU`, `BetaCU`, `Brep::Lim`, `Brep::Mu`, and the naturality cylinders of `cyl.rs`) is deleted, with every function that only served it (about 3,100 lines, same day).
 
 Items now refused, by vignette. "Later items" fail because they name a refused item.
 
@@ -426,6 +426,41 @@ Items now refused, by vignette. "Later items" fail because they name a refused i
 | 39-trunc-m1 | 0 | 0 | 0 | 2 | 5 |
 | 40-trunc-m1-unique | 0 | 0 | 0 | 2 | 12 |
 | 41-trunc-cum | 0 | 1 | 1 | 3 | 15 |
+
+### The old Inv judgment, the switches and the `fail` items (same day)
+
+The review of PR 4467 (`reviews/checker-legacy-removal-check-2026-12-29.md`, L-1 and L-2) found more old paths. They are removed too:
+
+- **The fallback to the inv-mark judgment.** Where the rebuild of Inv (`cohinv.rs`) did not build Inv(t), the checker read the old judgment (`legacy_inv`, the (PS-fac) and (OBJ-seg) label read, and the read of Λ on cells into a cone with arrows). Now Inv(t) is the rule's, a datum route's, or nothing. 70 more items fail: cells whose Inv the rebuild does not build yet. They are interchangers `ich(…)` and the naturality cells `nat(u, α)` (vignettes 02, 08, 10), Λ on cells into a cone (09, 75: `swap2`), lifts of FULL/SUB (23, 45), cells into a grpd_k object without the datum (29, 40, 41), the opaque vignettes' `hz` and `keepi` (19, 20), evidence (46) and one hole in 17. Per vignette: 02:2, 04:2, 08:6, 09:1, 10:2, 17:1, 19:8, 20:7, 21:3, 22:1, 23:2, 29:12, 40:5, 41:7, 45:1, 46:8, 75:2.
+- **Switches that chose an old path:** `--old-inv`, `--fold-inv`, `--no-lam-inv`, `--pseudo-default`, `--section-all` and `--rw-auto-inverse` (with its file pragma). The flags left in `kcheck` are tools that change no verdict of a plain run: printing (`--quiet`, `--md`, `--raw-print`, `--goals`), the export (`--rocq`), and analyses that re-run items in a changed copy and report (`--lint-marks`, `--infer-marks`, `--hole-sweep`, `--rw-sweep`, `--unfold-opaque`, `--opaque-all`, `--cohinv-audit`), and `--serve`.
+- **`catch_unwind`** around the betaC construction. Its two panics on other shapes (an index past the end in `acbca.rs`) are plain errors now.
+- **73 `fail` items** that were refused only because what they test is now refused ("unknown name", or the refusal of the old former), and one (19-opaque :12) that is now refused for a missing Inv instead of the type it tests. They no longer tested what their labels say, so they are deleted. They come back with their slice; the text is in git before commit 343e5a62e. By vignette (line in the file before the deletion):
+
+| Vignette | Deleted | Items |
+|---|---|---|
+| 04-limits | 5 | 50 “a cone over a pseudo pullback needs invertible cells”; 71 “the comma square has no inverse”; 181 “a pullback of sets is a set”; 184 “a pullback of arbitrary objects is not known to be a set”; 197 “linv does not pass through limits directly” |
+| 06-int | 2 | 31 “a model of ℤ needs an invertible successor”; 39 “ℤ is a set” |
+| 07-circle | 2 | 29 “recursion out of S¹ needs an invertible cell”; 47 “cone without the loop component” |
+| 08-marks | 1 | 12 “OBJ-k: trunc 1 leaves 2-cells directed” |
+| 10-surface | 1 | 70 “a different positive context is a different object” |
+| 13-trees | 2 | 72 “a source limit over an arrow of Δ”; 97 “the nested component must act by h × h, not twisted” |
+| 14-diagrams | 2 | 20 “the 3-cell component in the wrong direction”; 51 “η over a 2-dimensional diagram” |
+| 19-opaque | 1 | 12 “the raw cone rule does not reach add” |
+| 21-rewrite | 1 | 218 “comma, leg c (target of f) forward needs an inverse” |
+| 22-trunc | 11 | 95 “no trunc mark on the sort of μ”; 103 “a model needs the filler”; 117 “the sq component reversed”; 127 “the squash is a proposition”; 128 “without grpd 1 on the sort it is the walking idempotent, not a proposition”; 140 “the model's cell must have the composite end”; 174 “‖A‖₀ is a set”; 178 “‖A‖₁ is a 1-type”; 179 “‖A‖₁ is not known to be a set”; 180 “recursion from ‖A‖₀ needs a set”; 184 “the cone rule at ‖A‖₀'s sq is not in this slice” |
+| 24-sources | 9 | 23 “the cone component at ⊗ must use the action”; 48 “a cotensor by an object mentioning X is contravariant”; 49 “X in the exponent of a right cotensor”; 76 “the cone component at rose trees must use the action”; 80 “an inner μ with X as an operation's target is not even well-formed (its own formation rejects it)”; 97 “the identity-arrow structure cell reversed”; 102 “the cone component at an identity-arrow source must use its action”; 120 “the cone rule at a source with diagram 2-cells mentioning X is not in this slice”; 125 “the cone component at a colimit must use its action” |
+| 25-multimap-entries | 8 | 20 “a model entry must be the multimap”; 21 “the target must be X”; 22 “an input must be a source (no X in a cotensor's exponent)”; 38 “the multimap structure cell reversed”; 42 “the multimap structure cell must be inv”; 46 “the multimap structure cell must use the action at every slot”; 81 “β at the multimap operation points from the composite”; 145 “the model's cell must lie over the multimap” |
+| 26-boundary-cylinders | 4 | 40 “a cylinder with one filler replaced by an identity”; 47 “the structure cell at the composite end must be inv”; 74 “the two operations' structure cells swapped”; 84 “no cylinder of a composite end over prod(X, X)” |
+| 27-inv-operations | 4 | 13 “a fixed source”; 15 “a tensor source”; 40 “a self-mentioning companion, formation”; 42 “a self-mentioning companion, rec at (B, 1_B, 1_B)” |
+| 28-based-sorts | 3 | 8 “a structure map”; 9 “a based sort marked inv into an unbased one”; 10 “a cotensor target” |
+| 30-t-init-inv-operations | 10 | 16 “sets, two binary operations”; 18 “trunc 1, one binary operation”; 23 “trunc 1, two unary operations”; 25 “trunc 1, a second operation without the mark”; 27 “trunc 1, two binary operations”; 29 “trunc 1, one binary and one unary operation”; 34 “the classifying space of a category is not trunc 1”; 39 “groupoid parameter”; 44 “a mark that is no restriction”; 46 “low cells” |
+| 38-betac-arrow | 2 | 51 “the reverse orientation is betaC'”; 61 “the arrow component must have the cylinder type” |
+| 39-trunc-m1 | 1 | 175 “the reverse needs the mark: ich2 is directed” |
+| 40-trunc-m1-unique | 2 | 249 “the decoding needs the grpd mark on C”; 252 “core alone does not join P and Q: its right-hand side still depends on P” |
+| 41-trunc-cum | 1 | 50 “a product of sets is a 1-type: T-lim's witness at level 0, then T-cum” |
+| 78-arrow-cones | 1 | 69 “a leg into the carrier” |
+
+With all of this, 240 items of 28 vignettes fail (170 from the formers, 70 from Inv), and `checker/cross-check.sh` gives the numbers in `checker/README.md`.
 
 ## Status (slice 5, step 4)
 

@@ -41,7 +41,7 @@ If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.
 
 ## The three further notes
 
-*2026-12-29, first reading of `…-interval-test.md`, `…-chain-comparison.md` and `…-rectangle.md` in `../conjectures/outbox/`, at commit e31b84c65. They assume the naturality of families.* A second reading is requested.
+*2026-12-29, first reading of `…-interval-test.md`, `…-chain-comparison.md` and `…-rectangle.md` in `../conjectures/outbox/`, at commit e31b84c65. They assume the naturality of families.* The second reading (`associativity-from-connection-check-2026-12-29.md`, Update 15) agrees and covers the two steps that this one left open, at the level of the steps.
 
 | Part | Claim | Reading |
 |---|---|---|
@@ -56,3 +56,5 @@ If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.
 | §4 | (†) alone gives (P) | follows, given the parts above. This answers P-1 without identifying the two composites of 2-cells |
 
 **Outcome.** Under the naturality assumption (P) is equivalent to Hom_I(0, 1) ≡ ⊤. The notes say themselves that this statement is not proved.
+
+**A fourth note,** `…-cone-test.md` (commit 0fe68f21a). *First reading.* §1: a map I × I → I from the identity to a constant gives Hom_I(0, 1) ≡ ⊤, by units and the endpoint family. Holds, and it needs neither associativity nor naturality. §2: such a map exists iff there is R : E → I with R ≡ 1 on the fibre over 0, for the family E with transport I → ⊤. Holds: one direction composes R with the map I × I → E from naturality, and the other uses subdivision and the cartesian maximum. §§3 to 5 are not checked. Nothing here depends on them.

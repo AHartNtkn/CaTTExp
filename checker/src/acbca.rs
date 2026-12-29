@@ -838,6 +838,7 @@ impl Checker {
                     let (xip0, _, _) = self.abc_xip(b, w, c, c2, m, g)?;
                     let (_, pl, pr) = self.eq_ends(xip0)?;
                     eprintln!("OT: VS_t parallel to Ξ_P: {} {}", vl == pl, vr == pr);
+                    self.slots.insert("VST", vst); self.slots.insert("XIP", xip0);
                     let vsr = self.rt_rewrite(vst, self.slots["OTXS0"])?; let _ = vsr;
                     if std::env::var("KOT_KA").is_ok() {
                         let mut ef = vec![]; self.abc_etr_factors(cur, &mut ef);
@@ -2219,6 +2220,7 @@ impl Checker {
                                     })();
                                     match r_ { Ok(k2) => { eprintln!("OTK: Kθ′ at IKA;KNB ok"); self.slots.insert("OTKTH2", k2); } Err(e) => eprintln!("OTK: Kθ′ at IKA;KNB failed: {}", e.chars().take(800).collect::<String>()) }
                                 }
+                                if std::env::var("KOT_GLUE").is_ok() { match self.abc_ot_glue() { Ok(o) => { let t_ = self.infer(o)?; eprintln!("OT: OS_t glued ({})", self.pp_ty(t_).len()); self.slots.insert("OST", o); } Err(e) => eprintln!("OT: glue failed: {}", e.chars().take(1500).collect::<String>()) } }
                                 Ok(())
                             })();
                             if let Err(x) = r { eprintln!("OTK: L14 failed: {}", x.chars().take(1200).collect::<String>()); }
@@ -9335,6 +9337,41 @@ impl Checker {
         }
         if !bad.is_empty() { return Err(format!("strip factors failed: {:?}", bad)); }
         Ok(out)
+    }
+
+    /// OS_t : VS_t ≡ Ξ_P from the end-1 pieces (slots): XS_t down to XC(A′), XC(B′)
+    /// (OTXS0), Kθ′ and Kα′ at kn = IKA ; KNB (OTKTH2, OTKA2)
+    pub(crate) fn abc_ot_glue(&mut self) -> R<TmId> {
+        let sl = |ck: &Checker, k: &str| -> R<TmId> { ck.slots.get(k).copied().ok_or_else(|| format!("OT: slot {} missing", k)) };
+        let (vs, xip) = (sl(self, "VST")?, sl(self, "XIP")?);
+        let mut steps = vec![];
+        let mut cur = vs;
+        for k in ["OTXS0", "OTKTH2", "OTKA2"] {
+            let e = sl(self, k)?;
+            let st = self.rt_rewrite(cur, e).map_err(|x| format!("[{}] {}", k, x))?;
+            cur = self.eq_rhs_of(st)?;
+            let _ = self.infer(st)?;
+            steps.push(st);
+            eprintln!("OT: rewrite {} ok", k);
+        }
+        let ch = self.mf_chain(steps)?;
+        let (_, el, er) = self.eq_ends(cur)?;
+        let (_, ql, qr) = self.eq_ends(xip)?;
+        eprintln!("OT: E_t parallel to Ξ_P: {} {}", el == ql, er == qr);
+        let mut fs = vec![]; self.abc_etr_factors(cur, &mut fs);
+        let mut xs = vec![]; self.abc_etr_factors(xip, &mut xs);
+        for (i, f) in fs.iter().enumerate() { eprintln!("OT: E_t f{} = {}", i + 1, self.abc_dtree(*f, 2).chars().take(300).collect::<String>()); }
+        for (i, f) in xs.iter().enumerate() { eprintln!("OT: Ξ_P x{} = {}", i + 1, self.abc_dtree(*f, 2).chars().take(300).collect::<String>()); }
+        self.slots.insert("OTCUR", cur);
+        {
+            // shared intermediate 2-cells between E_t's and Ξ_P's chains
+            let mut es = vec![]; for f in fs.iter() { let (_, _, b) = self.eq_ends(*f)?; es.push(b); }
+            let mut xe = vec![]; for f in xs.iter() { let (_, _, b) = self.eq_ends(*f)?; xe.push(b); }
+            let mut leaves = |ck: &mut Checker, t: TmId| -> Vec<String> { let mut lv = vec![]; let _ = ck.rt_vtree(t, &mut lv); lv.iter().map(|l| ck.abc_dtree(*l, 1).chars().take(50).collect::<String>()).collect() };
+            for (i, b) in es.iter().enumerate() { let hit: Vec<usize> = xe.iter().enumerate().filter(|(_, c)| *c == b).map(|(j, _)| j + 1).collect(); eprintln!("OT: after f{}: = after x{:?}; leaves {:?}", i + 1, hit, leaves(self, *b)); }
+            for (j, b) in xe.iter().enumerate() { eprintln!("OT: after x{}: leaves {:?}", j + 1, leaves(self, *b)); }
+        }
+        Ok(ch)
     }
 
     /// OS : VS ≡ Ξ_Q from the probes' pieces (slots): XS down to XC(A), XC(B)

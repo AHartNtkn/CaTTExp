@@ -266,7 +266,7 @@ With (P), §4b reduces (P⁺) to this. ∎
 
 ## 4g. The last case is one hom: 0 → 1 in I
 
-*Added 2026-12-29, unread.* Three further notes of the researchers (`conjectures/outbox/associativity-from-units-interval-test.md`, `…-chain-comparison.md`, `…-rectangle.md`) reduce (P) to a statement about the walking arrow I = ⟦D¹⟧. Write K for the object Hom_I(0, 1), and i for its point. All of this section is in K₀ with associativity and the naturality of families in their data, that is, with (no-lift-data) of §4f.
+*Added 2026-12-29. Read, holds; Q-1 and Q-2 of the review (Update 15) are written in. The part on the cone test is not read.* Three further notes of the researchers (`conjectures/outbox/associativity-from-units-interval-test.md`, `…-chain-comparison.md`, `…-rectangle.md`) reduce (P) to a statement about the walking arrow I = ⟦D¹⟧. Write K for the object Hom_I(0, 1), and i for its point. All of this section is in K₀ with associativity and the naturality of families in their data, that is, with (no-lift-data) of §4f.
 ```
 (thin)     K ≡ ⊤          every arrow 0 → 1 of I, with any parameter, is i
 ```
@@ -288,8 +288,16 @@ In the first of these cells the parameter S stands on the left, and in the secon
 
 **What this says.**
 - *The argument that the universal property of families forces t ≡ i does not exist in this form.* Families can't tell t from i (K1), unless 0 ↓ I is itself a family, and that is the claim. So (con) at (mor) and descent, used on families that are glued from given ones, can't prove (thin).
-- *Shape of a separating model.* Every hom carries an action of the monoid K, compatible with composition. K has cells from i to every point and back, and by Proposition T it is not truncated at any n if it is not ⊤. So K is contractible in the directed sense at every level, and not ≡ ⊤.
+- *Shape of a separating model.* Every hom carries an action of the monoid K, compatible with composition. K has cells from i to every point and back. Nothing is shown about the levels above that (they have the two cases of §4e). If K is not ⊤, it is not truncated at any n: Hom_I(1, 1) ≡ ⊤ and Hom_I(1, 0) ≡ ∅ by the family {1} → I, and Hom_I(0, 0) ≡ ⊤ by the cartesian family {0} → I. So if K is truncated, I is too, Proposition T gives (P) in I with parameters, and that gives (thin).
 - *One attempt, without result.* Take (∞, ∞)-categories with inductive equivalences, and call a map K → Hom_X(x, y) an arrow, for a fixed K with that property. Units and associativity hold, by the diagonal of K. (arrow) is the problem: a square on edges p, q, p′, q′ has a filler p(a) ; q(b) → p′(a) ; q′(b) for independent a and b, and the 2-cell in (arrow) has a = b. The two are related by cells in both directions, not by an equivalence as (arrow) asks. So this is not a model as it stands, and no model is known.
+
+**The same statement as a contraction.** *From `conjectures/outbox/associativity-from-units-cone-test.md`, §1 checked by me.* (thin) is equivalent to:
+```
+(cone)     there is a map P : I × I → I with P(–, 0) ≡ 1_I and P(–, 1) constant
+```
+*(cone) ⟹ (thin), by units only.* Let v be the constant value. P(1, –) is an arrow 1 → v, and an arrow out of 1 stays at 1, so v ≡ 1 and P(1, –) ≡ 1. Put d := P(0, –) : 0 → 1. Let a : 0 → 1 be any arrow, with a parameter. In I × I the arrow (a, i) is (a, 1) ; (1, i) and also (1, i) ; (a, 1), by units in each factor. P sends the first to a ; P(1, –) ≡ a and the second to d ; 1 ≡ d. So a ≡ d for every a. ∎
+
+*(thin) ⟹ (cone):* max is a map I × I → I by the rectangle note §1. So with (no-lift-data) these are all one statement: (P), (thin), (cone), and "min and max are maps out of I × I", the hypothesis of Theorem A. By the cone test it is also enough to have a map E → I that is 1 on the fibre over 0, where E → I is the family with transport I → ⊤.
 
 ## 5. What this says about the sheet
 
@@ -302,8 +310,9 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | Whether the free object of (P) is `trunc n` for some n in K₀ (§4e) | the same thread as (P) |
 | (thin) of §4g, which is what is left of (P) and of (†), or a separating model | the same thread |
-| Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (unread) |
-| A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | requested from "Check kernel derivations and decidability" |
+| Whether (coh) or (no-lift-data) should carry associativity | done: (coh), `which-rule-carries-associativity.md` (§3 read) |
+| A reading of §4g, of the researchers' three further notes, and of `which-rule-carries-associativity.md` | done, holds; W-1, Q-1 and Q-2 applied |
+| A reading of the cone test, §§2 to 5, and of (cone) in §4g | this thread |
 | A reading of §4f and of the researchers' second answer | done, Z-1, Z-3 and P-1 applied |
 | A reading of §4d, and of the texts in the audit of §4b with one level of what they cite | done, holds |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |

@@ -48,7 +48,7 @@ Let y be the point (ℓ, |o|⁻¹, r_c) of Q over t := 1, e := α, with r_c the 
 
 1. *P acts by composition.* For v over (t, e), P(v) is (t ◃ y) followed by v. If w : e → e′ is a further cell, P(v ; w) ≡ P(v) ; w, by associativity and by interchange inside a hom.
 2. *Two choices are joined.* Let (α, y) and (α′, y′) both have Inv(P), Inv(P′). Take W := T E and t := 1. Since P is invertible over T E × E, there is v : α → α′ with y ; v ≡ y′, and v′ : α′ → α with y′ ; v′ ≡ y. Then P(v ; v′) ≡ y ; v ; v′ ≡ y ≡ P(1). So v ; v′ ≡ 1 by invertibility of P, and in the same way v′ ; v ≡ 1.
-3. *The join is unique at every level.* The type of v with y ; v ≡ y′ is a fibre of an invertible map, so it is contractible. Invertible cells v are the cells of type ≡ (`descent-finite-colimits.md`, Lemma E), so the type of pairs (α, y) with Inv(P) has contractible types of ≡-cells between any two elements.
+3. *The join is unique at every level.* The type of v with y ; v ≡ y′ is a fibre of an invertible map, so it is contractible. Invertible cells v are the cells of type ≡ (sheet §4: (eqv) and |–|), so the type of pairs (α, y) with Inv(P) has contractible types of ≡-cells between any two elements.
 4. Inv(k) and Inv(P) are properties. ∎
 
 This is the Yoneda argument at the one instance W := T E, t := 1, where j says that ℓ : pr → α is cocartesian relative to p, as a cell between maps T E → E (`reviews/fib-as-adjunction-check-2026-12-23.md`, last section). The naturality cells of ℓ in every dimension are parts of that one cell, so nothing is said about T E being the colimit of its cells. I do not claim that this instance alone gives Inv(P) at every t: base change and transport use j at other t, and restriction along t is not known to keep a cell cocartesian.

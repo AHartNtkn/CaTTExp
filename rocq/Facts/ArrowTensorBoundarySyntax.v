@@ -72,9 +72,6 @@ Proof.
     now rewrite !pad, !arrow by lia.
 Qed.
 
-Definition arrow_tensor_tens_dimension := tens_dimension.
-Definition arrow_tensor_at_arrow_dimension := at_arrow_dimension.
-
 Lemma arrow_tensor_join_properties after m t f :
   m < dim (hom_of t) -> dim (hom_of f) = S m ->
   let H := hom_of (arrow_tensor_join after m t f) in
@@ -103,7 +100,7 @@ Proof.
   assert (high : r < dim (hom_of (arrow_tensor_pad I H (negb after) r c)))
     by (rewrite IH by lia; lia).
   assert (low : dim (hom_of (at_arrow I (face after r H))) = S r).
-  { rewrite arrow_tensor_at_arrow_dimension. cbn [face hom_of]. rewrite upto_dimension. lia. }
+  { now rewrite at_arrow_dimension, arrow_selected_face_dim by lia. }
   rewrite (Logic.proj1 (arrow_tensor_join_properties after r _ _ high low)).
   apply IH; lia.
 Qed.
@@ -118,7 +115,7 @@ Proof.
   assert (depth : dim (hom_of (arrow_tensor_pad I H (negb after) r c)) = dim (hom_of c))
     by (apply arrow_tensor_pad_dimension; lia).
   assert (low : dim (hom_of (at_arrow I (face after r H))) = S r).
-  { rewrite arrow_tensor_at_arrow_dimension. cbn [face hom_of]. rewrite upto_dimension. lia. }
+  { now rewrite at_arrow_dimension, arrow_selected_face_dim by lia. }
   assert (high : r < dim (hom_of (arrow_tensor_pad I H (negb after) r c))) by lia.
   assert (strict : S r < dim (hom_of (arrow_tensor_pad I H (negb after) r c))) by lia.
   destruct (Logic.proj2 (arrow_tensor_join_properties after r _ _ high low) (or_intror strict)) as [base gap].
@@ -181,7 +178,7 @@ Proof.
   intros earlier inside low.
   rewrite tensor_join_face_raw by lia. cbn [term].
   assert (dim_face : dim (hom_of (face b i H)) = i)
-    by (cbn [face hom_of]; rewrite upto_dimension; lia).
+    by (apply arrow_selected_face_dim; lia).
   unfold cmp_face, arrow_tensor_join, cmp.
   destruct after.
   - rewrite dim_face. apply (f_equal term), composite_fuel_stable;
@@ -201,7 +198,7 @@ Lemma arrow_tensor_join_face after m H t f b i :
 Proof.
   intros earlier inside low.
   assert (dim_face : dim (hom_of (face b i H)) = i)
-    by (cbn [face hom_of]; rewrite upto_dimension; lia).
+    by (apply arrow_selected_face_dim; lia).
   rewrite tensor_join_face_raw by lia.
   unfold cmp_face. destruct after.
   - change (Cel (hom_of (cmp_ (S (dim H)) true m (face b i H) f))
@@ -229,7 +226,7 @@ Proof.
   assert (dim_K : dim K = dim H).
   { pose proof (arrow_tensor_pad_dimension I H (negb after) r c ltac:(lia) ltac:(lia)) as size.
     now rewrite body, depth in size. }
-  rewrite arrow_tensor_join_face by (try lia; rewrite arrow_tensor_at_arrow_dimension; cbn [face hom_of]; rewrite upto_dimension; lia).
+  rewrite arrow_tensor_join_face by (try lia; now rewrite at_arrow_dimension, arrow_selected_face_dim by lia).
   rewrite <- (IH (negb after) ltac:(lia) inside depth), body.
   now rewrite arrow_tensor_nested_face by lia.
 Qed.
@@ -246,7 +243,7 @@ Proof.
   { pose proof (arrow_tensor_pad_dimension I H (negb after) r c ltac:(lia) ltac:(lia)) as size.
     now rewrite body, depth in size. }
   rewrite arrow_tensor_join_face_term by
-    (try lia; rewrite arrow_tensor_at_arrow_dimension; cbn [face hom_of]; rewrite upto_dimension; lia).
+    (try lia; now rewrite at_arrow_dimension, arrow_selected_face_dim by lia).
   rewrite <- (arrow_tensor_pad_face I H (negb after) r c b i ltac:(lia) inside depth), body.
   now rewrite arrow_tensor_nested_face by lia.
 Qed.
@@ -268,7 +265,7 @@ Lemma arrow_tensor_top_face_as_pad I H b i after :
 Proof.
   intros inside. cbn zeta. rewrite at_arrow_hom. cbn [hom_of].
   set (K := upto i H). set (c := face b i H).
-  assert (size : dim K = i) by (unfold K; rewrite upto_dimension; lia).
+  assert (size : dim K = i) by (apply (arrow_selected_face_dim H i b); lia).
   set (p := term (at_end I false c)). set (q := term (at_end I true c)).
   change (term (face after i (tens I K p q)) = term (arrow_tensor_pad I K after i
     (arrow_tensor_endpoint I K (arrow_tensor_endpoint_side after i)
@@ -283,8 +280,8 @@ Proof.
       term (arrow_tensor_pad I K after (S i) (arrow_tensor_endpoint I K
         (arrow_tensor_endpoint_side after (S i)) (term (at_end I (arrow_tensor_endpoint_side after (S i)) c))))).
     assert (base_size : dim (hom_of (fst B)) = S i).
-    { unfold B, arrow_tensor_boundary. cbn [fst]. rewrite cmp_dimension, arrow_tensor_at_arrow_dimension.
-      cbn [face hom_of]. rewrite upto_dimension. lia. }
+    { unfold B, arrow_tensor_boundary. cbn [fst].
+      now rewrite cmp_dimension, at_arrow_dimension, arrow_selected_face_dim by lia. }
     rewrite tensor_last_term by exact base_size.
     rewrite arrow_tensor_endpoint_side_next. destruct after;
       unfold B, arrow_tensor_boundary; cbn [fst snd negb arrow_tensor_pad arrow_tensor_join].

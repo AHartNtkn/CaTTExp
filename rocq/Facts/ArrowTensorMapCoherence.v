@@ -319,6 +319,46 @@ Proof.
   repeat constructor. apply Forall_rev, Forall_map, Forall_forall. intros; constructor.
 Qed.
 
+Lemma arrow_map_tensor_cell l r :
+  let C := arrow_map_tensor_ctx l r in
+  let st := State var (seq 0 (length C)) in
+  the_cell (now C st) (rest st) (arrow_map_tensor_type l r)
+    [nullary_whisk_generator 0 (arrow_map_left 4 l r) (arrow_map_right 4 r) 3].
+Proof.
+  cbn zeta.
+  set (C := arrow_map_tensor_ctx l r).
+  set (st := arrow_frame_state C). set (D := now C st). set (ns := rest st).
+  set (L := arrow_map_left 4 l r). set (R := arrow_map_right 4 r).
+  set (X := arrow_map_slot 4 r).
+  destruct (arrow_tensor_look l r) as (outer & arrow & finish & start & objs).
+  fold C in outer, arrow, finish, start, objs.
+  assert (D_outer : D 3 = arrow_map_base 4 l r) by (unfold D, st; now rewrite arrow_frame_now).
+  assert (D_arrow : D 0 = cell To 0 (arrow_map_nullary 4 r) (var 2) (var 1))
+    by (unfold D, st; now rewrite arrow_frame_now).
+  assert (D_finish : D 1 = arrow_map_nullary 4 r) by (unfold D, st; now rewrite arrow_frame_now).
+  assert (D_start : D 2 = arrow_map_nullary 4 r) by (unfold D, st; now rewrite arrow_frame_now).
+  assert (D_objs : forall i, 4 <= i -> D i = star)
+    by (intros i bound; unfold D, st; rewrite arrow_frame_now; exact (objs i bound)).
+  assert (inside : forall i, i < 4 + S (S (l+r)) -> In i ns).
+  { unfold ns, st, arrow_frame_state. cbn [rest]. unfold C. rewrite arrow_tensor_length.
+    intros i bound. apply in_seq. lia. }
+  unfold arrow_map_tensor_type, arrow_map_result, arrow_map_external. fold L R.
+  eapply Coherence.one_cell with (Xs := L ++ R) (Z := 4).
+  * reflexivity.
+  * exact (arrow_generic_endpoint_value l r 2 (or_intror eq_refl)).
+  * exact (arrow_generic_endpoint_value l r 1 (or_introl eq_refl)).
+  * change (S (levels (maps (map var (L ++ R)) (var 4)))) with 1.
+    replace l with (length L) at 1 by (unfold L, arrow_map_left; now rewrite length_rev, length_seq).
+    apply (arrow_slot_exactly_one D ns X 4 L R); try assumption.
+    -- apply (arrow_map_external_typed D _ 4 l r D_objs). unfold ns, st, C. apply arrow_tensor_length.
+    -- unfold X, arrow_map_slot. lia.
+    -- split; intro occur; apply (arrow_map_external_range 4 l r) in occur; fold X in occur; lia.
+    -- apply inside. lia.
+    -- apply inside. lia.
+    -- apply inside. unfold X, arrow_map_slot. lia.
+    -- apply inside. lia.
+Qed.
+
 Theorem arrow_map_tensor_coherent l r :
   coherent (arrow_map_tensor_ctx l r) (arrow_map_tensor_type l r).
 Proof.
@@ -332,36 +372,7 @@ Proof.
     + exists st. split; [apply arrow_tensor_pasting|].
       unfold SC, T, st. cbn [arrow_frame_state kappa].
       rewrite sub_ty_identity by (intro i; reflexivity).
-      set (L := arrow_map_left 4 l r). set (R := arrow_map_right 4 r).
-      set (X := arrow_map_slot 4 r).
-      destruct (arrow_tensor_look l r) as (outer & arrow & finish & start & objs).
-      fold C in outer, arrow, finish, start, objs.
-      assert (D_outer : D 3 = arrow_map_base 4 l r) by (unfold D, st; now rewrite arrow_frame_now).
-      assert (D_arrow : D 0 = cell To 0 (arrow_map_nullary 4 r) (var 2) (var 1))
-        by (unfold D, st; now rewrite arrow_frame_now).
-      assert (D_finish : D 1 = arrow_map_nullary 4 r) by (unfold D, st; now rewrite arrow_frame_now).
-      assert (D_start : D 2 = arrow_map_nullary 4 r) by (unfold D, st; now rewrite arrow_frame_now).
-      assert (D_objs : forall i, 4 <= i -> D i = star)
-        by (intros i bound; unfold D, st; rewrite arrow_frame_now; exact (objs i bound)).
-      assert (inside : forall i, i < 4 + S (S (l+r)) -> In i ns).
-      { unfold ns, st, arrow_frame_state. cbn [rest]. unfold C. rewrite arrow_tensor_length.
-        intros i bound. apply in_seq. lia. }
-      unfold arrow_map_tensor_type, arrow_map_result, arrow_map_external. fold L R.
-      exists [nullary_whisk_generator 0 L R 3].
-      eapply Coherence.one_cell with (Xs := L ++ R) (Z := 4).
-      * reflexivity.
-      * exact (arrow_generic_endpoint_value l r 2 (or_intror eq_refl)).
-      * exact (arrow_generic_endpoint_value l r 1 (or_introl eq_refl)).
-      * change (S (levels (maps (map var (L ++ R)) (var 4)))) with 1.
-        replace l with (length L) at 1 by (unfold L, arrow_map_left; now rewrite length_rev, length_seq).
-        apply (arrow_slot_exactly_one D ns X 4 L R); try assumption.
-        -- apply (arrow_map_external_typed D _ 4 l r D_objs). unfold ns, st, C. apply arrow_tensor_length.
-        -- unfold X, arrow_map_slot. lia.
-        -- split; intro occur; apply (arrow_map_external_range 4 l r) in occur; fold X in occur; lia.
-        -- apply inside. lia.
-        -- apply inside. lia.
-        -- apply inside. unfold X, arrow_map_slot. lia.
-        -- apply inside. lia.
+      eexists. apply arrow_map_tensor_cell.
 Qed.
 
 Lemma arrow_map_end_coherent l r :

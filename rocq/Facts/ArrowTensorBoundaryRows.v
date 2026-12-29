@@ -49,7 +49,7 @@ Proof.
   intro within. symmetry. exact (f_equal base_of (end_hom_upto I b H i 0 within)).
 Qed.
 
-Local Lemma tensor_endpoint_directed I H b t :
+Lemma arrow_tensor_endpoint_directed I H b t :
   arrow_tensor_directed_faces H ->
   arrow_tensor_directed_faces (hom_of (arrow_tensor_endpoint I H b t)).
 Proof.
@@ -119,7 +119,7 @@ Proof.
   assert (dim_v : dim (hom_of v) = dim H).
   { unfold v. now rewrite arrow_tensor_pad_dimension by lia. }
   assert (all_v : arrow_tensor_directed_faces (hom_of v)).
-  { unfold v. apply arrow_tensor_pad_directed; [lia|lia|]. now apply tensor_endpoint_directed. }
+  { unfold v. apply arrow_tensor_pad_directed; [lia|lia|]. now apply arrow_tensor_endpoint_directed. }
   pose proof (IH (negb after) ltac:(lia) directed) as prior.
   cbn zeta in prior. fold z c v in prior.
   pose proof (arrow_tensor_pad_top_face I H (negb after) r t (negb after) ltac:(lia)) as retained.
@@ -225,8 +225,8 @@ Proof.
     set (B := arrow_tensor_boundary I (hom_of c) (term (at_end I false c)) (term (at_end I true c)) r).
     change (composite_face_kind (with_face (hom_of (fst B)) To (term (fst B)) (term (snd B))) (S r) = To).
     assert (last : dim (hom_of (fst B)) = S r).
-    { unfold B, arrow_tensor_boundary. cbn [fst]. rewrite cmp_dimension, arrow_tensor_at_arrow_dimension.
-      cbn [face hom_of]. rewrite upto_dimension. lia. }
+    { unfold B, arrow_tensor_boundary. cbn [fst].
+      now rewrite cmp_dimension, at_arrow_dimension, arrow_selected_face_dim by lia. }
     rewrite <- last. apply tensor_last_kind.
 Qed.
 
@@ -254,8 +254,7 @@ Proof.
   change (hom_of (cmp r (F false) (P true)) = arrow_tensor_sphere I H (S r) /\
     hom_of (cmp r (P false) (F true)) = arrow_tensor_sphere I H (S r)).
   assert (dim_F : forall b, dim (hom_of (F b)) = S r).
-  { intros b. unfold F. rewrite arrow_tensor_at_arrow_dimension.
-    cbn [face hom_of]. rewrite upto_dimension. lia. }
+  { intros b. unfold F. now rewrite at_arrow_dimension, arrow_selected_face_dim by lia. }
   assert (dim_c : forall b, dim (hom_of (c b)) = dim H).
   { intros b. exact (arrow_tensor_endpoint_dimension I H (z b) (u (z b))). }
   assert (dim_P : forall b, dim (hom_of (P b)) = S r).
@@ -264,11 +263,11 @@ Proof.
     rewrite dim_c. exact depth. }
   assert (kind_F : composite_face_kind (hom_of (F false)) r = To).
   { unfold F. pose proof (arrow_tensor_at_arrow_last_kind I (face false r H)) as fact.
-    cbn [face hom_of] in fact. rewrite upto_dimension, Nat.min_l in fact by lia. exact fact. }
+    rewrite arrow_selected_face_dim in fact by lia. exact fact. }
   assert (kind_P : composite_face_kind (hom_of (P false)) r = To).
   { refine (tensor_face_kind (hom_of (P false)) r _ ltac:(rewrite dim_P; lia)).
     refine (arrow_tensor_pad_directed I H false r (c false) ltac:(rewrite dim_c; lia) ltac:(lia) _).
-    exact (tensor_endpoint_directed I H (z false) (u (z false)) directed). }
+    exact (arrow_tensor_endpoint_directed I H (z false) (u (z false)) directed). }
   assert (prefix_P : upto r (hom_of (P false)) = arrow_tensor_sphere I H r).
   { exact (arrow_tensor_pad_prefix I H false r (u (z false)) ltac:(lia) directed). }
   assert (retained_left : tgt (hom_of (P true)) r = tgt (hom_of (F true)) r).
@@ -315,7 +314,7 @@ Lemma arrow_tensor_lower_prefix I H b i :
   upto i (hom_of (at_arrow I (face b i H))) = arrow_tensor_sphere I H i.
 Proof.
   intros inside directed. pose proof (arrow_tensor_prefix_at_arrow I (face b i H)) as lower.
-  cbn [face hom_of] in lower. rewrite upto_dimension, Nat.min_l in lower by lia.
+  rewrite arrow_selected_face_dim in lower by lia. cbn [face hom_of] in lower.
   rewrite lower by now apply tensor_directed_prefix.
   apply arrow_tensor_sphere_outer_prefix; lia.
 Qed.

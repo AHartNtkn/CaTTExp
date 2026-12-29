@@ -98,16 +98,16 @@ Proof.
   apply arguments_empty_iff. exact (term_context _ _ _ _ h0_typed).
 Qed.
 
-Local Lemma unary_carried_self self self' es A X r σ h x :
-  carried self Last es (Atom A [of_ty X r]) σ σ h (one_mor Last es σ) x =
+Local Lemma unary_carried_self self self' es A X r σ τ h x :
+  carried self Last es (Atom A [of_ty X r]) σ τ h (one_mor Last es σ) x =
   con (ordinary_motive (eMor (Sg Last es) σ))
     (gen_C self' Last es (Atom A [of_ty X r]) σ (one_mor Last es σ))
-    (point_of self' Last es (Atom A [of_ty X r]) σ (one_mor Last es σ) x) (h ++ σ).
+    (point_of self' Last es (Atom A [of_ty X r]) σ (one_mor Last es σ) x) (h ++ τ).
 Proof.
   destruct r; cbn [carried gen_C point_of along sources wk_atom map source_map]; reflexivity.
 Qed.
 
-Lemma carrier_cone_endomorphism_comparison newer arguments later A Z x σ h :
+Lemma carrier_cone_morphism_comparison newer arguments later A Z x σ y τ h :
   length arguments = length newer ->
   carrier_cone (later ++ [carrier]) ->
   base_of (view A) = Some ([var (total entry_size later)], Z) ->
@@ -115,14 +115,14 @@ Lemma carrier_cone_endomorphism_comparison newer arguments later A Z x σ h :
   length h = S (total mor_size later) ->
   let es := later ++ [carrier] in
   let P := Sg Last (newer ++ field A [Some 1] :: es) in
-  let H := pre (last σ (var 0)) (last h (var 0)) (Cel (view (A[^ σ])) x) in
-  comp_at self_pull Last es (atom_of A [Some 1]) σ σ h (one_mor Last es σ) x x =
-  eqT (ty_of (hom_of H)) (carried_ (part_at P (arguments ++ x :: σ) (length es)) (h ++ σ)) (term H).
+  let H := pre (last σ (var 0)) (last h (var 0)) (Cel (view (A[^ τ])) y) in
+  comp_at self_pull Last es (atom_of A [Some 1]) σ τ h (one_mor Last es σ) x y =
+  eqT (ty_of (hom_of H)) (carried_ (part_at P (arguments ++ x :: σ) (length es)) (h ++ τ)) (term H).
 Proof.
   intros arguments_size shape base σ_size h_size es P H.
   unfold comp_at. unfold P.
   rewrite part_at_from_suffix by exact arguments_size.
-  assert (along_eq : along self_pull Last es (atom_of A [Some 1]) σ σ h (one_mor Last es σ) x = H).
+  assert (along_eq : along self_pull Last es (atom_of A [Some 1]) σ τ h (one_mor Last es σ) y = H).
   { now apply along_from_carrier with (Z := Z). }
   rewrite along_eq. f_equal.
   assert (σ_width : length σ = total entry_size es).
@@ -135,5 +135,5 @@ Proof.
   assert (atom : atom_of A [Some 1] = Atom A [of_ty (var (total entry_size later)) (Some 1)]).
   { unfold atom_of, inputs. now rewrite base. }
   rewrite atom.
-  exact (unary_carried_self self_pull no_self es A (var (total entry_size later)) (Some 1) σ h x).
+  exact (unary_carried_self self_pull no_self es A (var (total entry_size later)) (Some 1) σ τ h x).
 Qed.

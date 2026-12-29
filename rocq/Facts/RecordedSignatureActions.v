@@ -2,21 +2,11 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CarrierSourceFormation ConeSubstitution
-  MorphismTelescopeFormation OrdinaryMorphismFormation PlacesAmbientSyntax Presupposition
+  MorphismPrefixFormation MorphismTelescopeFormation OrdinaryMorphismFormation PlacesAmbientSyntax Presupposition
   RecordedOperationFormation RecordedSignatureSyntax RecordedSourceActions RuleWidths
   SimultaneousWhiskArguments SourceMap SourceSubstitution SubstitutionJudgment
   WeakeningReflection.
 Import ListNotations.
-
-Lemma signature_context_suffix later es :
-  skipn (total entry_size later) (sg_ctx (later ++ es)) = sg_ctx es.
-Proof.
-  induction later as [|e later IH]; [reflexivity|].
-  cbn [app total sg_ctx]. rewrite skipn_app, length_map, length_rev, length_seq.
-  rewrite (skipn_all2 _) by (rewrite length_map, length_rev, length_seq; lia).
-  replace (entry_size e + total entry_size later - entry_size e) with (total entry_size later) by lia.
-  exact IH.
-Qed.
 
 Lemma recorded_signature_prefix Σ Γ d later es σ τ h :
   operation_entries (later ++ es) ->
@@ -31,23 +21,11 @@ Lemma recorded_signature_prefix Σ Γ d later es σ τ h :
   derivable Σ (j_args Γ s (sg_ctx es)) /\ derivable Σ (j_args Γ t (sg_ctx es)) /\
   derivable Σ (j_args Γ k (mor_ctx (Sg d es) s t (one_mor d es s))).
 Proof.
-  revert σ τ h. induction later as [|e later IH]; intros σ τ h fragment ctx source target morphism.
-  - cbn [app total skipn] in *. now repeat split.
-  - cbn [app] in fragment, ctx, source, target, morphism.
-    destruct (operation_entry_split _ e fragment) as [tail entry].
-    destruct (operation_entry_dimensions _ _ entry) as [size mor].
-    assert (shape : sg_ctx (e :: later ++ es) = part_ty (later ++ es) e 0 :: sg_ctx (later ++ es)).
-    { cbn [sg_ctx]. now rewrite size. }
-    rewrite shape in source, target, ctx.
-    destruct σ as [|x σ]; [apply arguments_length in source; discriminate|].
-    destruct τ as [|y τ]; [apply arguments_length in target; discriminate|].
-    apply arguments_ext_iff in source as [source _].
-    apply arguments_ext_iff in target as [target _].
-    rewrite identity_at_new_entry, morphism_context_new_entry in morphism by assumption.
-    destruct h as [|f h]; [apply arguments_length in morphism; discriminate|].
-    apply arguments_ext_iff in morphism as [morphism _].
-    cbn [total]. rewrite size, mor. cbn [Nat.add skipn].
-    exact (IH σ τ h tail (context_suffix Σ [_] _ ctx) source target morphism).
+  intros fragment formed source target morphism. cbv zeta.
+  split; [|exact (typed_signature_prefix Σ Γ d later es σ τ h formed source target morphism)].
+  clear formed source target morphism.
+  induction later as [|e later IH]; [exact fragment|].
+  apply IH. now apply operation_entry_split in fragment as [tail _].
 Qed.
 
 Definition prefix_frames_formed Σ (es : list entry) :=

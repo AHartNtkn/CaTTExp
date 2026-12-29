@@ -6,36 +6,7 @@ From CaTTExp.Facts Require Import AmbientSignatureFormation JudgmentPresentation
   RecordedSignatureFormation RecordedSignatureSyntax Presupposition RuleWidths SubstitutionJudgment TermFormation TypedRenaming.
 Import ListNotations.
 
-Definition numbered_morphism_type P σ τ ones i :=
-  mor_ty (dir_of P) (entries (wk_sg i P)) i (map (wk i) σ) (map (wk i) τ)
-    (vs 0 i) (map (wk i) ones).
-
-Definition morphism_prefix P σ τ ones i : list ty :=
-  map (numbered_morphism_type P σ τ ones) (rev (seq 0 i)).
-
-Lemma morphism_prefix_extend P σ τ ones i :
-  morphism_prefix P σ τ ones (S i) =
-  numbered_morphism_type P σ τ ones i :: morphism_prefix P σ τ ones i.
-Proof.
-  unfold morphism_prefix. rewrite seq_S, rev_app_distr. now cbn [rev app map Nat.add].
-Qed.
-
-Lemma morphism_prefix_length P σ τ ones i :
-  length (morphism_prefix P σ τ ones i) = i.
-Proof. unfold morphism_prefix. now rewrite length_map, length_rev, length_seq. Qed.
-
-Local Lemma numbered_morphism_type_formed Σ Γ P σ τ ones i :
-  derivable Σ (j_ctx (mor_ctx P σ τ ones ++ Γ)) -> i < sg_mor P ->
-  derivable Σ (j_ty (morphism_prefix P σ τ ones i ++ Γ) (numbered_morphism_type P σ τ ones i)).
-Proof.
-  intros formed bound.
-  unfold mor_ctx in formed. fold (numbered_morphism_type P σ τ ones) in formed.
-  replace (sg_mor P) with (S i + (sg_mor P - S i)) in formed by lia.
-  rewrite seq_app, rev_app_distr, map_app, <- app_assoc in formed.
-  apply (context_suffix Σ _ _) in formed.
-  change (derivable Σ (j_ctx (morphism_prefix P σ τ ones (S i) ++ Γ))) in formed.
-  rewrite morphism_prefix_extend in formed. now apply TypedRenaming.context_head in formed.
-Qed.
+From CaTTExp.Facts Require Export MorphismPrefixFormation.
 
 Theorem operation_morphism_component_formation Σ Γ d es σ τ h i :
   definitions_ok Σ -> operation_entries es ->

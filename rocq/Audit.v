@@ -1,7 +1,7 @@
 (* Compiled by make audit. Each term must have the corresponding statement
    as its type, and the current statements must have no global assumptions. *)
 From CaTTExp Require Import Statements.
-From CaTTExp.Facts Require Import CompleteRenaming CompleteSubstitution FiniteSubstitution UniqueTypes.
+From CaTTExp.Facts Require Import CompleteContraction CompleteRenaming CompleteSubstitution FiniteSubstitution UniqueTypes.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeFormation.
 From CaTTExp.Facts Require Import BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation.
 
@@ -46,3 +46,6 @@ Print Assumptions proof_Thm6_fill.
 
 Definition proof_Thm6_6 : Statements.Thm6_6 := KernelSymbolFormation.kernel_symbols_formation.
 Print Assumptions proof_Thm6_6.
+
+Definition proof_Thm7 : Statements.Thm7 := CompleteContraction.contraction_no_choices.
+Print Assumptions proof_Thm7.

@@ -851,8 +851,23 @@ impl Checker {
     }
 
     fn obj(&mut self, x: TmId) -> R<()> {
+        self.not_list(x)?;
         if self.infer(x)? != self.st.star {
             return Err(format!("{} is not an object", self.pp(x)));
+        }
+        Ok(())
+    }
+
+    fn is_list(&self, x: TmId) -> bool {
+        matches!(self.st.tmd(x), Tm::MM(Mm::Lst, _))
+    }
+
+    /// `lst(W₁, …, W_k)` is a way to write the sources of a map or of a
+    /// coherence (S1′). It is no object: the sheet has (lift), ⊗ and targets
+    /// at objects only, and derives what holds at a list (vignette 112)
+    pub(crate) fn not_list(&self, x: TmId) -> R<()> {
+        if self.is_list(x) {
+            return Err(format!("{} is a list of sources, not an object (use a tensor)", self.pp(x)));
         }
         Ok(())
     }
@@ -1769,10 +1784,11 @@ impl Checker {
 
     pub fn check_ty(&mut self, t: TyId) -> R<()> {
         match self.st.tyv(t) {
-            Ty::Multi(ins, out) => { for x in ins.iter().chain(std::iter::once(&out)) { if self.infer(*x)? != self.st.star { return Err(format!("{} is not an object", self.pp(*x))); } } Ok(()) }
+            Ty::Multi(ins, out) => { for x in ins.iter().chain(std::iter::once(&out)) { self.not_list(*x)?; if self.infer(*x)? != self.st.star { return Err(format!("{} is not an object", self.pp(*x))); } } Ok(()) }
             Ty::Star => Ok(()),
             Ty::Arr(a, s, u) => {
                 self.check_ty(a)?;
+                self.not_list(u)?;
                 let ts = self.infer(s)?;
                 let tu = self.infer(u)?;
                 if ts != a {
@@ -1787,6 +1803,7 @@ impl Checker {
             Ty::Eqv(a, s, u) => {
                 self.check_ty(a)?;
                 for x in [s, u] {
+                    self.not_list(x)?;
                     let tx = self.infer(x)?;
                     if tx != a {
                         return Err(format!("{} has type {}, expected {} (≡-type)", self.pp(x), self.pp_ty(tx), self.pp_ty(a)));
@@ -2030,7 +2047,7 @@ impl Checker {
                 self.check_sub(hd.ctx, &sig, true)?;
                 let ss: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
                 let ty = self.st.inst_ty(hd.ty, &ss);
-                match self.sub_gap(hd.ctx, &sig)? {
+                let ty = match self.sub_gap(hd.ctx, &sig)? {
                     Some(g) => {
                         // S127: across objects the gap matters. In gap 0
                         // the word lists the later map's shape first, so the
@@ -2042,10 +2059,16 @@ impl Checker {
                         if self.head_objects(h) >= 3 && g == 0 {
                             self.op_head(h)?;
                         }
-                        Ok(self.regap(ty, g))
+                        self.regap(ty, g)
                     }
-                    None => Ok(ty),
+                    None => ty,
+                };
+                // at a list of sources the instance has to be a type: with a
+                // list as a target it is none
+                if sig.iter().any(|&x| self.is_list(x)) {
+                    self.check_ty(ty)?;
                 }
+                Ok(ty)
             }
             Tm::Ev(x, k, a) => self.check_ev(x, k, &a),
             Tm::Beta(_, true, ..) | Tm::BetaC(_, true, ..) | Tm::BetaCL(_, true, ..) | Tm::Cone(_, true, ..) => {
@@ -2111,7 +2134,19 @@ impl Checker {
                 let d = self.st.opqs[o as usize].clone();
                 self.check_sub(d.ctx, &sig, true)?;
                 let ss: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
-                Ok(self.st.inst_ty(d.ty, &ss))
+                let ty = self.st.inst_ty(d.ty, &ss);
+                // the body was checked at objects: at a list of sources it is
+                // checked again, since not every rule has lists
+                if sig.iter().any(|&x| self.is_list(x)) {
+                    self.check_ty(ty)?;
+                    let body = match self.con_terms.get(&o).cloned() {
+                        Some((vs, t)) => self.st.subst_tm(t, &vs.into_iter().zip(sig.iter().copied()).collect(), &mut HashMap::new()),
+                        None if d.prim => return Ok(ty),
+                        None => self.st.inst_tm1(d.body, &sig),
+                    };
+                    self.infer(body)?;
+                }
+                Ok(ty)
             }
             Tm::Pi(b, m, g) => {
                 self.check_brep(b)?;

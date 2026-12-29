@@ -745,7 +745,7 @@ impl Checker {
     /// [υ]_X ; [σ]_X ⇒ [σ]_X
     pub(crate) fn mf_path_redex(&mut self, l: TmId, r: TmId) -> Option<TmId> {
         let (Tm::Sg(k, b1, a1), Tm::Sg(SgK::Lift(0), b2, sg)) = (self.st.tmd(l).clone(), self.st.tmd(r).clone()) else { return None };
-        if b1 != b2 || !matches!(self.st.breps.get(b1), Brep::Sig(false, _, ..)) {
+        if b1 != b2 || !matches!(self.st.breps.get(b1), Brep::Sig(false, _, _, st) if st.is_empty()) {
             return None;
         }
         let e = match k {

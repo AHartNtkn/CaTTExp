@@ -878,7 +878,7 @@ impl Checker {
         let (p, q) = loop {
             match self.st.tyv(a) {
                 Ty::Arr(b, s0, u0) if b == c => break (s0, u0),
-                Ty::Arr(b, s0, u0) => {
+                Ty::Arr(b, s0, u0) | Ty::Gap(_, b, s0, u0) => {
                     tow.push((s0, u0));
                     a = b;
                 }

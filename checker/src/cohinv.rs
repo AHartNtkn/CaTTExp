@@ -539,7 +539,7 @@ impl Checker {
                     lv.push((x, y));
                     t = b;
                 }
-                if !matches!(self.st.tyd(t), Ty::Star | Ty::Arr(..)) {
+                if !matches!(self.st.tyd(t), Ty::Star | Ty::Arr(..) | Ty::Gap(..)) {
                     return Err("refl at a cell of this type is not built".into());
                 }
                 lv.reverse();

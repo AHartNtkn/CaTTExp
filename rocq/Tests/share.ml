@@ -22,6 +22,9 @@ let shared (x : 'a) : int * 'a = let (k, y) = share (Obj.repr x) in (k, Obj.obj 
 
 
 let equal x y = x == y || fst (shared x) = fst (shared y)
+(* the equality of types and of terms. replay.ml puts the coherences in them in a chosen order first *)
+let order_ty : (Obj.t -> Obj.t) ref = ref Fun.id and order_tm : (Obj.t -> Obj.t) ref = ref Fun.id
+let equal_in order x y = equal x y || equal (!order (Obj.repr x)) (!order (Obj.repr y))
 
 (* A traversal of terms with a memory: the result for a part of a term is computed once for each number of binders above it *)
 let traversal at_var up go f x =

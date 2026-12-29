@@ -20,13 +20,17 @@
 //! w T f g₁…           f with multimaps in its slots; g is "-" or "T/g"
 //! x n T f T′ g        a cell g in the slot n of f
 //! y T c k J a b e     c with the arrow e : a → b of J in the slot k
+//! d l g T u C p y c   (con) at (≡), with y ≡ u for l = 0; D l g T u C p for conβ
 //! M T c k p κ₀ q κ₁   mv(c[i]; κ₀, κ₁) for a cell c with the input I in the slot k
 //! ```
 //!
 //! Types are `*`, `m Z X₁…` and `t g A x y`, `e g A x y`; a signature is
 //! `S first|last e₁…` with entries `X`, `P/B`, `V/w`, `F/A/r₁,…` (rᵢ the part of
 //! the signature recorded with the source i of A, a number of entries, or `-`
-//! for over Γ: unfolding keeps it, sheet §6). The items are
+//! for over Γ: unfolding keeps it, sheet §6), and over ⋆ `E/v/s`,
+//! `W/w/r`, `C/w/c/i,…/r`, `T/k/F/G/r/s:t,…`, and `W1/w/r`, `C1/w/r`,
+//! `T1/F/G/r/s:t,…` for the first part alone. A family and a term of ⋆ are
+//! nodes too: `f v s G₁…G₈`, `p S t N F` and `h N F`. The items are
 //! `K` (accepted) and `R` (refused).
 //!
 //! Opaque definitions are unfolded: inside its block a definition may use the
@@ -40,6 +44,7 @@
 //! its two cells c and d, and an inverse is read off them (`Checker::des`).
 
 use crate::check::Checker;
+use crate::starsig::star_at;
 use crate::syntax::*;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt::Write;
@@ -55,6 +60,29 @@ struct Scope {
     id: usize,
     /// the gap of the cells of a coherence that the checker writes in the last gap
     gap: Option<usize>,
+}
+
+/// the target of the maps that a type is about
+fn end_of(ck: &Checker, mut t: TyId) -> Option<TmId> {
+    while ck.op_parts(t).is_none() {
+        t = match ck.st.tyd(t) {
+            Ty::Arr(b, _, _) | Ty::Gap(_, b, _, _) | Ty::Eqv(b, _, _) => *b,
+            _ => return None,
+        };
+    }
+    Some(ck.op_parts(t)?.1)
+}
+
+/// u ≡ v between maps into a carrier with a family of the side `before`
+fn first_gap(ck: &Checker, es: &[Entry], stars: &[Star], j: usize) -> bool {
+    let valued = matches!(star_at(stars, j + 1), Some(Star { at, k: StarK::OverC(..) | StarK::OverC1(..) }) if *at as usize == j + 1);
+    let maps = matches!(ck.st.tyd(es[j].ty), Ty::Eqv(b, _, _) if ck.op_parts(*b).is_some());
+    valued
+        && maps
+        && match end_of(ck, es[j].ty).map(|x| ck.st.tmd(x).clone()) {
+            Some(Tm::BVar(0, x)) => matches!(star_at(stars, x as usize + 1), Some(Star { k: StarK::El(v), .. }) if v.before),
+            _ => false,
+        }
 }
 
 #[derive(Default)]
@@ -77,6 +105,10 @@ pub struct RExport {
 
 fn join(xs: &[usize]) -> String {
     xs.iter().map(|x| format!(" {}", x)).collect()
+}
+
+fn vs_name(v: Vs, sep: &str) -> String {
+    format!("{}{}{}", if v.cart { "cart" } else { "cocart" }, sep, if v.before { "before" } else { "after" })
 }
 
 /// the name of a term's former
@@ -325,14 +357,48 @@ impl RExport {
     /// A signature. The first signature's X with p : X → B is `P`, and the
     /// cell o after an entry that ends in such an X is `V`
     fn sig(&mut self, ck: &mut Checker, sc: &Scope, b: BrepId) -> R<usize> {
-        let Brep::Sig(last, es, rec) = ck.st.breps.get(b).clone() else { return Err("a limit or initial model of the old formers".into()) };
+        let Brep::Sig(last, es, rec, stars) = ck.st.breps.get(b).clone() else { return Err("a limit or initial model of the old formers".into()) };
         let star = ck.st.star;
         let mut sc = Scope { id: self.scope().id, ..sc.clone() };
         let mut s = format!("S {}", if last { "last" } else { "first" });
         let mut gens: Vec<TmId> = vec![];
         let mut based: Vec<TmId> = vec![];
         let mut over = false;
+        // a record counts parts here, and entries there
+        let part = |r: &(u32, bool)| if r.0 == 0 { "-".to_string() } else { (0..r.0 as usize).filter(|&k| star_at(&stars, k).map_or(true, |s| s.at as usize == k)).count().to_string() };
         for (j, e) in es.iter().enumerate() {
+            if let Some(st) = star_at(&stars, j) {
+                let a = ck.st.open_ty(e.ty, &gens);
+                if st.at as usize == j {
+                    let r = rec[j].first().map(part).unwrap_or_default();
+                    let k = ck.st.open_star(&st.k, &gens);
+                    let bd = |me: &mut Self, ck: &mut Checker, bs: &[(TmId, TmId)]| -> R<String> {
+                        let mut l = vec![];
+                        for &(x, y) in bs {
+                            l.push(format!("{}:{}", me.tm(ck, &sc, x)?, me.tm(ck, &sc, y)?));
+                        }
+                        Ok(l.join(","))
+                    };
+                    let t = match &k {
+                        StarK::El(v) => format!("E/{}", vs_name(*v, "/")),
+                        StarK::OverV(w) => format!("W/{}/{}", self.val(ck, &sc, w)?, r),
+                        StarK::OverV1(w) => format!("W1/{}/{}", self.val(ck, &sc, w)?, r),
+                        StarK::OverC(w, c, i) => {
+                            let i: Vec<String> = self.args(ck, &sc, i)?.iter().map(|x| x.to_string()).collect();
+                            format!("C/{}/{}/{}/{}", self.tm(ck, &sc, *w)?, self.tm(ck, &sc, *c)?, i.join(","), r)
+                        }
+                        StarK::OverC1(w) => format!("C1/{}/{}", self.tm(ck, &sc, *w)?, r),
+                        StarK::Cell(q, f, g, bs) => format!("T/{}/{}/{}/{}/{}", if *q { "e" } else { "t" }, self.val(ck, &sc, f)?, self.val(ck, &sc, g)?, r, bd(self, ck, bs)?),
+                        StarK::Cell1(f, g, bs) => format!("T1/{}/{}/{}/{}", self.val(ck, &sc, f)?, self.val(ck, &sc, g)?, r, bd(self, ck, bs)?),
+                    };
+                    write!(s, " {}", t).unwrap();
+                    over = false;
+                }
+                let v = ck.st.fresh_var(&format!("s{}", j), a, Marks::default());
+                gens.push(ck.st.var(v));
+                self.push(&mut sc, v, 1);
+                continue;
+            }
             let a = ck.st.open_ty(e.ty, &gens);
             let v = ck.st.fresh_var(&format!("s{}", j), a, Marks::default());
             let proj = match ck.st.tyd(a).clone() {
@@ -345,26 +411,46 @@ impl RExport {
                 write!(s, " P/{}", self.tm(ck, &sc, z)?).unwrap();
                 based.push(gens[j - 1]);
             } else if over {
-                let Ty::Eqv(_, _, w) = ck.st.tyd(a).clone() else { return Err("a carrier over an object without its cell".into()) };
+                let Ty::Eqv(_, l, w) = ck.st.tyd(a).clone() else { return Err("a carrier over an object without its cell".into()) };
+                // the export has w only, and o_d starts from d
+                let Tm::Var(d) = *ck.st.tmd(*gens.last().unwrap()) else { unreachable!() };
+                if !ck.st.mentions_var(l, &[d]) {
+                    return Err("o_d of the wrong side".into());
+                }
                 write!(s, " V/{}", self.tm(ck, &sc, w)?).unwrap();
                 over = false;
             } else {
                 // with the part of Δ recorded with each source ("-": over Γ)
-                let r: Vec<String> = rec.get(j).cloned().unwrap_or_default().iter().map(|&(n, _)| if n == 0 { "-".to_string() } else { n.to_string() }).collect();
-                write!(s, " F/{}/{}", self.ty(ck, &sc, a)?, r.join(",")).unwrap();
-                let mut t = a;
-                while ck.op_parts(t).is_none() {
-                    t = match ck.st.tyd(t) {
-                        Ty::Arr(b, _, _) | Ty::Gap(_, b, _, _) | Ty::Eqv(b, _, _) => *b,
-                        _ => return Err("a signature entry between objects".into()),
-                    };
+                let r: Vec<String> = rec.get(j).cloned().unwrap_or_default().iter().map(part).collect();
+                // the checker's u ≡ v between maps has no gap. Over ⋆ the entry
+                // stands in the gap of the side of the family
+                let mut at = sc.clone();
+                if first_gap(ck, &es, &stars, j) {
+                    at = Scope { gap: Some(0), id: self.scope().id, ..at };
                 }
-                over = based.contains(&ck.op_parts(t).unwrap().1);
+                write!(s, " F/{}/{}", self.ty(ck, &at, a)?, r.join(",")).unwrap();
+                over = based.contains(&end_of(ck, a).ok_or("a signature entry between objects")?);
             }
             gens.push(ck.st.var(v));
             self.push(&mut sc, v, 1);
         }
         Ok(self.line(s))
+    }
+
+    /// a term of ⋆
+    fn val(&mut self, ck: &mut Checker, sc: &Scope, w: &Val) -> R<usize> {
+        let (n, f) = match w { Val::Pull { n, f, .. } | Val::Itself { n, f } => (*n, f) };
+        let Fam::Fib(v, g) = f else { return Err("a term of ⋆ over a term of ⋆".into()) };
+        let g = self.args(ck, sc, g)?;
+        let f = self.line(format!("f {}{}", vs_name(*v, " "), join(&g)));
+        let n = self.tm(ck, sc, n)?;
+        Ok(match w {
+            Val::Pull { s, t, .. } => {
+                let (s, t) = (self.tm(ck, sc, *s)?, self.tm(ck, sc, *t)?);
+                self.line(format!("p {} {} {} {}", s, t, n, f))
+            }
+            Val::Itself { .. } => self.line(format!("h {} {}", n, f)),
+        })
     }
 
     /// C, displayed over the variables vs
@@ -457,6 +543,11 @@ impl RExport {
             SgK::ArrL | SgK::ArrK0 | SgK::ArrK1 | SgK::ArrKi | SgK::ArrU(_) | SgK::ArrUB(_) => return self.arrow(ck, sc, k, a),
             _ => {}
         }
+        if let Brep::Sig(_, es, _, stars) = ck.st.breps.get(b).clone() {
+            if !matches!(k, SgK::Car(_)) && (0..es.len()).any(|j| first_gap(ck, &es, &stars, j)) {
+                return Err("a cell u ≡ v between maps in the first gap, which the checker writes without a gap".into());
+            }
+        }
         let n = ck.sig_entries(b)?.1.len();
         let s = self.sig(ck, sc, b)?;
         let (l, c, vars) = match k {
@@ -465,8 +556,8 @@ impl RExport {
                 let xs = self.args(ck, sc, a)?;
                 return Ok(self.line(format!("l {} {}{}", s, j, join(&xs))));
             }
-            SgK::Nat(c) => ("n", c, ck.sig_generic(b, &a[..n], n)?.0),
-            SgK::NatB(c) => ("N", c, ck.sig_generic(b, &a[..n], n)?.0),
+            SgK::Nat(c) | SgK::NatV(c, _) => ("n", c, ck.sig_generic(b, &a[..n], n)?.0),
+            SgK::NatB(c) | SgK::NatVB(c, _) => ("N", c, ck.sig_generic(b, &a[..n], n)?.0),
             SgK::Unit(c) => ("u", c, self.lift_generic(ck, b, &a[..n])?),
             SgK::UnitB(c) => ("U", c, self.lift_generic(ck, b, &a[..n])?),
             _ => unreachable!(),
@@ -479,11 +570,11 @@ impl RExport {
 
     /// generic h : υ → σ (h : σ → υ for a last signature)
     fn lift_generic(&mut self, ck: &mut Checker, b: BrepId, s: &[TmId]) -> R<Vec<VarId>> {
-        let (last, es) = ck.sig_entries(b)?;
+        let (last, _) = ck.sig_entries(b)?;
         let up = ck.sig_upsilon(b)?;
         let (from, to) = if last { (s, &up[..]) } else { (&up[..], s) };
         let (mut vs, mut ts) = (vec![], vec![]);
-        for j in 0..es.len() {
+        for j in 0..ck.sig_comps(b).len() {
             let a = ck.sig_mor_ty(b, from, to, &ts, j)?;
             let v = ck.st.fresh_var(&format!("h{}", j), a, Marks::default());
             vs.push(v);
@@ -529,8 +620,22 @@ impl RExport {
             match r { Row::L => Ok("l"), Row::R => Ok("r"), _ => Err("a residual at another row".into()) }
         };
         let t = ck.infer(a[0])?;
+        if let ResK::Pt(flip, c) | ResK::PtB(flip, c) = k {
+            let q = if flip { |ck: &mut Checker, t, u, y| ck.eqt(t, y, u) } else { |ck: &mut Checker, t, u, y| ck.eqt(t, u, y) };
+            let e = q(ck, t, a[0], a[0]);
+            let g = self.ty_slots(ck, sc, e)?.1.map_or(0, |s| s.1);
+            let y = ck.st.fresh_var("y", t, Marks::default());
+            let yt = ck.st.var(y);
+            let tc = q(ck, t, a[0], yt);
+            let v = ck.st.fresh_var("c", tc, Marks::default());
+            let c = self.displayed(ck, sc, c, &[y, v])?;
+            let (t, xs) = (self.ty(ck, sc, t)?, self.args(ck, sc, a)?);
+            let l = if matches!(k, ResK::Pt(..)) { "d" } else { "D" };
+            return Ok(self.line(format!("{} {} {} {} {} {}{}", l, !flip as u8, g, t, xs[0], c, join(&xs[1..]))));
+        }
         let (t, x) = (self.ty(ck, sc, t)?, self.tm(ck, sc, a[0])?);
         match k {
+            ResK::Pt(..) | ResK::PtB(..) => unreachable!(),
             ResK::Cell(r) => Ok(self.line(format!("r {} 1 {} {}", row(r)?, t, x))),
             ResK::U(r, c) | ResK::UB(r, c) => {
                 let vars = ck.res_generic(r, a[0], &["f".into(), "k".into()])?;
@@ -560,14 +665,18 @@ impl RExport {
                 let (t, x) = (self.ty(ck, sc, t)?, self.tm(ck, sc, a[0])?);
                 Ok(self.line(format!("r {} 0 {} {}", if r == Row::L { "l" } else { "r" }, t, x)))
             }
-            Mm::Comp => self.comp(ck, sc, a),
+            Mm::Comp => {
+                let t = ck.mm(Mm::Comp, a.to_vec());
+                let fixed = ck.fixed_slots.get(&t).cloned();
+                self.comp(ck, sc, a, fixed)
+            }
             _ => Err(format!("a former that the Rocq kernel does not have ({})", format!("{:?}", k).split('(').next().unwrap())),
         }
     }
 
     /// Planar substitution. An identity in a slot is no plug, as in the types
-    /// of the Rocq table
-    fn comp(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId]) -> R<usize> {
+    /// of the Rocq table. In S⃗(h) ; t those are the sources over Γ (`fixed`)
+    fn comp(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId], fixed: Option<Vec<usize>>) -> R<usize> {
         let id0 = ck.canon["id0"];
         let tys: Vec<TyId> = a.iter().map(|&x| ck.infer(x)).collect::<R<_>>()?;
         let plain = |ck: &Checker, i: usize| matches!(ck.st.tmd(a[i]), Tm::Coh(h, _) if *h == id0);
@@ -591,7 +700,7 @@ impl RExport {
         }
         let mut s = format!("w {} {}", f.0, f.1);
         for i in 1..a.len() {
-            if plain(ck, i) {
+            if fixed.as_ref().map_or(plain(ck, i), |l| l.contains(&(i - 1))) {
                 s.push_str(" -");
             } else {
                 write!(s, " {}/{}", self.ty(ck, sc, tys[i])?, self.tm(ck, sc, a[i])?).unwrap();

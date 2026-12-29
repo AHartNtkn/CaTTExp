@@ -246,7 +246,7 @@ impl Checker {
         }
         match self.st.tmd(t) {
             Tm::Lam(..) => out.push(t),
-            Tm::Sg(SgK::Lift(0), b, _) if matches!(self.st.breps.get(*b), Brep::Sig(true, _)) => out.push(t),
+            Tm::Sg(SgK::Lift(0), b, _) if matches!(self.st.breps.get(*b), Brep::Sig(true, _, ..)) => out.push(t),
             Tm::Coh(_, a) => {
                 for x in a.clone() {
                     self.lam_nodes(x, out, seen);
@@ -265,7 +265,7 @@ impl Checker {
         match self.st.tmd(t) {
             Tm::Pi(b, m, _) if !m.is_empty() && matches!(self.st.breps.get(*b), Brep::Mu(_)) => out.push(t),
             // a lift of a first structure (slice 5) at a structure other than υ
-            Tm::Sg(SgK::Lift(0), b, m) if !m.is_empty() && matches!(self.st.breps.get(*b), Brep::Sig(false, _)) && !m[1..].iter().all(|x| matches!(self.st.tmd(*x), Tm::Sg(SgK::Up(_), _, _))) => out.push(t),
+            Tm::Sg(SgK::Lift(0), b, m) if !m.is_empty() && matches!(self.st.breps.get(*b), Brep::Sig(false, _, ..)) && !m[1..].iter().all(|x| matches!(self.st.tmd(*x), Tm::Sg(SgK::Up(_), _, _))) => out.push(t),
             Tm::Coh(_, a) => {
                 for x in a.clone() {
                     self.rec_nodes(x, out, seen);

@@ -501,7 +501,7 @@ impl Elab {
                 ret(t)
             }
             Tm::Sg(SgK::Car(0), b2, a) if a.is_empty() && ins.len() == 1 => {
-                let Brep::Sig(true, es2) = self.ck.st.breps.get(b2).clone() else { return Ok(None) };
+                let Brep::Sig(true, es2, ..) = self.ck.st.breps.get(b2).clone() else { return Ok(None) };
                 if es2.is_empty() || es2[0].ty != star || es2[1..].iter().any(|e| e.ty == star) {
                     return Ok(None);
                 }
@@ -563,7 +563,7 @@ impl Elab {
         let mut g = self.ck.cell_gap(ty)? as usize;
         // into a last Δ′ of operations: a cell for each leg, named n_e
         if let (Tm::Sg(SgK::Lift(0), b1, a), Tm::Sg(SgK::Lift(0), b2, b)) = (self.ck.st.tmd(u).clone(), self.ck.st.tmd(v).clone()) {
-            let Brep::Sig(true, es2) = self.ck.st.breps.get(b1).clone() else { return Ok(None) };
+            let Brep::Sig(true, es2, ..) = self.ck.st.breps.get(b1).clone() else { return Ok(None) };
             if b1 != b2 || a.len() != es2.len() || b.len() != es2.len() || a[0] != b[0] {
                 return Ok(None);
             }
@@ -1232,7 +1232,7 @@ impl Elab {
                 let (es, names) = res?;
                 let star = self.ck.st.star;
                 let c0 = es.iter().position(|e| e.ty == star).ok_or("a signature needs a carrier X : *")? as u32;
-                let b = self.ck.st.breps.intern(Brep::Sig(*last, es));
+                let b = self.ck.sig_mk(*last, es);
                 self.ck.st.brep_names.entry(b).or_insert(names);
                 self.ck.check_brep(b)?;
                 self.ck.sig_table(b)?;
@@ -2534,7 +2534,7 @@ impl Elab {
             _ => return Err(format!("fam is over a colimit Mu{{…}}; {} is not one", self.ck.pp(bt))),
         };
         let es = match self.ck.st.breps.get(bb).clone() {
-            Brep::Mu(es) | Brep::Sig(false, es) => es,
+            Brep::Mu(es) | Brep::Sig(false, es, ..) => es,
             _ => unreachable!(),
         };
         let names = self.op_names(b, bb);
@@ -2613,7 +2613,7 @@ impl Elab {
             _ => unreachable!(),
         };
         let es = match self.ck.st.breps.get(bb).clone() {
-            Brep::Mu(es) | Brep::Sig(false, es) => es,
+            Brep::Mu(es) | Brep::Sig(false, es, ..) => es,
             _ => return Err("not a colimit".into()),
         };
         let opn = match op {
@@ -2656,7 +2656,7 @@ impl Elab {
             return Err(format!("match over {} at a map out of {}", self.ck.pp(bt), self.ck.pp(src)));
         }
         let es = match self.ck.st.breps.get(bb).clone() {
-            Brep::Mu(es) | Brep::Sig(false, es) => es,
+            Brep::Mu(es) | Brep::Sig(false, es, ..) => es,
             _ => unreachable!(),
         };
         let names = self.op_names(b, bb);
@@ -3009,7 +3009,7 @@ impl Elab {
 
     /// slice 5: a first structure takes the initial-model formers
     fn is_first(&self, b: BrepId) -> bool {
-        matches!(self.ck.st.breps.get(b), Brep::Sig(false, _))
+        matches!(self.ck.st.breps.get(b), Brep::Sig(false, _, ..))
     }
 
     /// Elaborate expressions under the binder of a first structure: Δ's
@@ -4323,6 +4323,28 @@ impl Elab {
                     bad += 1;
                     self.unfold_out.push(format!("{}: unfolded term rejected: {}", label, e));
                 }
+            }
+        }
+        // the primitive heads copied over unfolded definitions: their
+        // contexts and types are checked again
+        let copies: Vec<u32> = { let mut v: Vec<u32> = self.ck.st.unfold_prim.iter().filter(|(a, b)| a != b).map(|(_, b)| *b).collect(); v.sort(); v.dedup(); v };
+        for o in copies {
+            let d = self.ck.st.opqs[o as usize].clone();
+            let es = self.ck.st.ctxs.get(d.ctx).clone();
+            let mut args: Vec<TmId> = vec![];
+            let mut err: Option<String> = None;
+            for (i, e) in es.iter().enumerate() {
+                let t = self.ck.st.inst_ty(e.ty, &args);
+                if let Err(x) = self.ck.check_ty(t) { err = Some(format!("entry {}: {}", i + 1, x)); break; }
+                let v = self.ck.st.fresh_var(&format!("u{}", i), t, e.marks);
+                args.push(self.ck.st.var(v));
+            }
+            if err.is_none() {
+                let t = self.ck.st.inst_ty(d.ty, &args);
+                if let Err(x) = self.ck.check_ty(t) { err = Some(format!("type: {}", x)); }
+            }
+            if let Some(x) = err {
+                self.unfold_out.push(format!("{} over unfolded definitions: {} (disagree)", d.name, x));
             }
         }
         self.unfold_out.push(format!("{} checks mention opaque heads; unfolded and re-checked: {} agree, {} disagree", n, n - bad, bad));

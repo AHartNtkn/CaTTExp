@@ -35,7 +35,7 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
                 tys.push(e.ty);
             }
         }
-        Brep::Mu(es) | Brep::Sig(_, es) => {
+        Brep::Mu(es) | Brep::Sig(_, es, ..) => {
             for e in es {
                 tys.push(e.ty);
             }

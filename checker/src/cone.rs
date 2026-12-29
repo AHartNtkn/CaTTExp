@@ -66,7 +66,7 @@ impl Checker {
     }
 
     fn cone_legs_raw(&self, b: BrepId) -> Option<Vec<TmId>> {
-        let Brep::Sig(true, es) = self.st.breps.get(b) else { return None };
+        let Brep::Sig(true, es, ..) = self.st.breps.get(b) else { return None };
         if es.is_empty() || es[0].ty != self.st.star {
             return None;
         }
@@ -91,7 +91,7 @@ impl Checker {
             let ty = self.st.arr(star, wt, t);
             ses.push(Entry { ty: self.st.close_ty(ty, &[wv]), marks: Marks::default() });
         }
-        let b = self.st.breps.intern(Brep::Sig(true, ses));
+        let b = self.sig_mk(true, ses);
         let mut nm = vec!["W".to_string()];
         nm.extend(names.iter().cloned());
         self.st.brep_names.entry(b).or_insert(nm);
@@ -133,7 +133,7 @@ impl Checker {
             ses.push(Entry { ty: self.st.close_ty(ty, &vs), marks: Marks::default() });
             vs.push(v);
         }
-        let b = self.st.breps.intern(Brep::Sig(true, ses));
+        let b = self.sig_mk(true, ses);
         let mut nm = vec!["W".to_string()];
         nm.extend(names.iter().cloned());
         self.st.brep_names.entry(b).or_insert(nm);
@@ -523,7 +523,7 @@ impl Checker {
         };
         let mty = self.st.multi([ws.clone(), vec![icar]].concat(), xt);
         let es = vec![Entry { ty: star, marks: Marks::default() }, Entry { ty: self.st.close_ty(mty, &[xv]), marks: Marks::default() }];
-        let tb = self.st.breps.intern(Brep::Sig(false, es));
+        let tb = self.sig_mk(false, es);
         self.st.brep_names.entry(tb).or_insert(vec!["X".into(), "m".into()]);
         self.check_brep(tb)?;
         self.sig_table(tb)?;

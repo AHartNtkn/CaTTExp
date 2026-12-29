@@ -60,7 +60,68 @@ impl Checker {
     }
 
     pub(crate) fn check_sig(&mut self, b: BrepId, _last: bool, es: &[Entry]) -> R<()> {
-        self.check_sig_at(b, _last, es, false)
+        self.check_sig_at(b, _last, es, false)?;
+        self.check_sig_rec(b, es)
+    }
+
+    /// The record of a source as the elaborator writes it: the shortest
+    /// initial part of Δ that the source x of entry j mentions, and whether
+    /// it mentions a carrier
+    fn sig_src_part(&mut self, es: &[Entry], j: usize, x: TmId) -> (u32, bool) {
+        let star = self.st.star;
+        let mk: Vec<VarId> = (0..j).map(|k| self.st.fresh_var(&format!("μ{}", k), star, Marks::default())).collect();
+        let mt: Vec<TmId> = mk.iter().map(|&v| self.st.var(v)).collect();
+        let xm = self.st.open_tm(x, &mt);
+        let n = (0..j).rev().find(|&k| self.st.mentions_var(xm, &mk[k..k + 1])).map_or(0, |k| k + 1);
+        let car: Vec<VarId> = (0..j).filter(|&k| es[k].ty == star).map(|k| mk[k]).collect();
+        // over Γ: typed over no entry (sheet §6). A source over some entries
+        // that mentions no carrier is not over Γ
+        let _ = car;
+        (n as u32, n > 0)
+    }
+
+    /// Each source's record, the shortest (sheet §6: the elaborator takes
+    /// the shortest part)
+    pub(crate) fn sig_rec(&mut self, es: &[Entry]) -> SigRec {
+        let star = self.st.star;
+        let mut rec = vec![];
+        for j in 0..es.len() {
+            if es[j].ty == star {
+                rec.push(vec![]);
+                continue;
+            }
+            let ins = match self.sig_entry_parts(es[j].ty) { Ok((ins, _)) => ins, Err(_) => vec![] };
+            let r: Vec<(u32, bool)> = ins.iter().map(|&x| self.sig_src_part(es, j, x)).collect();
+            rec.push(r);
+        }
+        rec
+    }
+
+    /// A signature as the elaborator writes it, with the shortest records
+    pub(crate) fn sig_mk(&mut self, last: bool, es: Vec<Entry>) -> BrepId {
+        let rec = self.sig_rec(&es);
+        self.st.breps.intern(Brep::Sig(last, es, rec))
+    }
+
+    /// The record of a signature: one per source, each at least the part
+    /// that the source mentions (an unfolded definition may mention less)
+    fn check_sig_rec(&mut self, b: BrepId, es: &[Entry]) -> R<()> {
+        let Brep::Sig(_, _, rec) = self.st.breps.get(b).clone() else { return Ok(()) };
+        let short = self.sig_rec(es);
+        if rec.len() != short.len() {
+            return Err(format!("a signature of {} entries records the sources of {}", es.len(), rec.len()));
+        }
+        for j in 0..es.len() {
+            if rec[j].len() != short[j].len() {
+                return Err(format!("signature entry {}: {} sources and {} records", j + 1, short[j].len(), rec[j].len()));
+            }
+            for (i, (&(n, c), &(n0, c0))) in rec[j].iter().zip(short[j].iter()).enumerate() {
+                if n as usize > j || n < n0 || (c0 && !c) || (c && n == 0) {
+                    return Err(format!("signature entry {}: source {} is recorded over the first {} entries{}, but it uses the first {}{}", j + 1, i + 1, n, if c { "" } else { " as over Γ" }, n0, if c0 { " and a carrier" } else { "" }));
+                }
+            }
+        }
+        Ok(())
     }
 
     fn check_sig_at(&mut self, b: BrepId, last: bool, es: &[Entry], table: bool) -> R<()> {
@@ -338,7 +399,7 @@ impl Checker {
     /// stand only in its open places, covariantly: in the targets of a last
     /// Δ′, the sources of a first one. Cells' ends are any terms.
     fn nested_covariant(&mut self, b: BrepId, car: &[VarId], all: &[VarId]) -> bool {
-        let Brep::Sig(last, es) = self.st.breps.get(b).clone() else { return false };
+        let Brep::Sig(last, es, ..) = self.st.breps.get(b).clone() else { return false };
         let star = self.st.star;
         let mut gt = vec![];
         for e in es.iter() {
@@ -370,7 +431,7 @@ impl Checker {
         if !a.is_empty() {
             return Ok(false);
         }
-        let Brep::Sig(true, es) = self.st.breps.get(b).clone() else { return Ok(false) };
+        let Brep::Sig(true, es, ..) = self.st.breps.get(b).clone() else { return Ok(false) };
         let star = self.st.star;
         if es.len() != 4 || es[0].ty != star {
             return Ok(false);
@@ -442,18 +503,17 @@ impl Checker {
 
     /// 1_{x[σ]}⟨h⟩ : x[σ] → x[τ] at a covariant place x of entry j: (nat)
     /// at C = (x[σ] ▸ x[τ]) over the entries before j, from the identity
-    fn place_nat(&mut self, x: TmId, j: usize, mc: &Mc) -> R<TmId> {
+    fn place_nat(&mut self, x: TmId, j: usize, part: usize, mc: &Mc) -> R<TmId> {
         let (b, sg) = (mc.b, mc.sg.clone());
         let (tau, h) = match &mc.mor {
             Some((t, h)) => (t.clone(), h.clone()),
             None => (sg.clone(), self.sig_id_upto(b, &sg, j)?),
         };
-        // over the shortest initial part of Δ with every entry x mentions
-        let star = self.st.star;
-        let mk: Vec<VarId> = (0..j).map(|k| self.st.fresh_var(&format!("μ{}", k), star, Marks::default())).collect();
-        let mt: Vec<TmId> = mk.iter().map(|&v| self.st.var(v)).collect();
-        let xm = self.st.open_tm(x, &mt);
-        let j = (0..j).rev().find(|&k| self.st.mentions_var(xm, &mk[k..k + 1])).map_or(0, |k| k + 1);
+        // over the initial part of Δ recorded with x
+        if part > j {
+            return Err("internal: a source recorded over a later entry".into());
+        }
+        let j = part;
         let (blk, tt) = self.sig_generic(b, &sg, j)?;
         let xs = self.st.open_tm(x, &sg[..j]);
         let xt = self.st.open_tm(x, &tt);
@@ -502,7 +562,7 @@ impl Checker {
     pub(crate) fn sig_entries(&mut self, b: BrepId) -> R<(bool, Vec<Entry>)> {
         self.check_brep(b)?;
         match self.st.breps.get(b).clone() {
-            Brep::Sig(last, es) => Ok((last, es)),
+            Brep::Sig(last, es, ..) => Ok((last, es)),
             _ => Err("a former of sheet §6 on something that is not a signature".into()),
         }
     }
@@ -514,7 +574,8 @@ impl Checker {
         if k == es.len() {
             return Ok(b);
         }
-        let p = self.st.breps.intern(Brep::Sig(last, es[..k].to_vec()));
+        let Brep::Sig(_, _, rec) = self.st.breps.get(b).clone() else { return Err("internal: not a signature".into()) };
+        let p = self.st.breps.intern(Brep::Sig(last, es[..k].to_vec(), rec[..k].to_vec()));
         if let Some(ns) = self.st.brep_names.get(&b).cloned() {
             self.st.brep_names.entry(p).or_insert(ns[..k.min(ns.len())].to_vec());
         }
@@ -542,9 +603,13 @@ impl Checker {
     /// out (an identity in a slot of a multimap with other inputs).
     fn sig_whisk(&mut self, es: &[Entry], j: usize, t: TmId, cm: &[Option<TmId>], vals: &[TmId], mc: Mc) -> R<TmId> {
         let (ins, _) = self.sig_entry_parts(es[j].ty)?;
+        let rec = match self.st.breps.get(mc.b).clone() {
+            Brep::Sig(_, es2, r) if es2.len() == es.len() && r.get(j).map_or(false, |x| x.len() == ins.len()) => r[j].clone(),
+            _ => return Err("internal: a whiskering over a signature without records".into()),
+        };
         let mut args = vec![];
         let mut any = false;
-        for &x in &ins {
+        for (si, &x) in ins.iter().enumerate() {
             match self.st.tmd(x).clone() {
                 Tm::BVar(0, k) if es[k as usize].ty == self.st.star => {
                     args.push(cm[k as usize].ok_or("internal: no map at a carrier")?);
@@ -559,9 +624,12 @@ impl Checker {
                         ov[k] = self.st.var(mk[i]);
                     }
                     let xo = self.st.open_tm(x, &ov);
-                    if self.st.mentions_var(xo, &mk) {
-                        // S(h) := 1_{S(A)}⟨h⟩ at a covariant place (sheet §6)
-                        args.push(self.place_nat(x, j, &mc)?);
+                    let _ = xo;
+                    if rec[si].1 {
+                        // S(h) := 1_{S(A)}⟨h⟩ at a covariant place (sheet §6),
+                        // over the part recorded with it; left out if it is
+                        // recorded as over Γ
+                        args.push(self.place_nat(x, j, rec[si].0 as usize, &mc)?);
                         any = true;
                     } else {
                         let o = self.st.open_tm(x, &vals[..j]);

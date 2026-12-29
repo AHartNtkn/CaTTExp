@@ -547,3 +547,37 @@ The claim for all dimensions (resolution §4.5) rests on these.
 **V-3 (wording).** Write the induction for the Gray boundaries into coherence §4, as above.
 
 **Transfer note (adds to C-1).** Resolution §1 needs the residual with A on the left, Map(T, [A, X]) = Map(A ⊗ T, X). The sheet has residuals among the inputs beside the carrier (§6). Check that the side matches the convention that the parameter W stands on the left, with time last.
+
+## Update 23: Lemma N and Proposition W
+
+*2026-12-29. Reads §4h of `associativity-from-connection.md`, "(thin) and the clause on lifts, from K₀′", step by step, together with the parts of the interval test §1, the chain comparison §1 and `structures-over-a-base.md` §7a that it uses.*
+
+**Verdict: Proposition W holds, with W-1 and W-2 written in.** Two things need writing in. Neither is a gap in the order of the argument.
+
+**V-1, withdrawn.** If Z : ⋆ is a plain object carrier with no component for lifts, and the family Z → ⊤ with identity lifts is formed uniformly from Z, then the morphism z : (⊤, 1) → (Z, z) is a plain map, and step 5 of §4 needs nothing more. The current text says this.
+
+**Lemma N: holds.**
+- (e, h e) is a morphism of the signature (Z₀, Z₁ : ⋆; h : Z₀ → Z₁; e : ⊤ → Z₀) from (⊤, ⊤, 1, ∗). Its square is h ∘ e ≡ h e.
+- C is the type D ≡ const_{h e}. It is a type of cells ≡ between multimaps with sources over Γ and target the carrier Z₁, so the condition of (nat) is met. (nat) holds for every term, including one that uses the family [σ] of (lift) into ⋆ and its lifts.
+- At (⊤, ⊤, 1, ∗) both sides are maps into ⊤, and naturality then gives D ≡ D[⊤] ; h e, which is the constant. The instance is the right one.
+- In the model this is sound for the same reason as (nat) in K₀′: lift structures form a contractible space.
+- **The lemma speaks only of the family made by (lift) into ⋆ from (Z₀, Z₁, h).** Only that family is uniform in the data. See W-1.
+
+**Step 2: holds, with W-1.** D₀ is computed in the family of resolution §2, E_res := I ×_{[I, V]} [I, G]. This is a particular family for Z = [I, I] and h = i, not the uniform one.
+- **W-1.** Before Lemma N applies, E_res has to be identified with [σ] for (⊤, [I, I], i), *with its lifts*. This identification is the uniqueness in `structures-over-a-base.md` §7a. In K₀′ that uniqueness gives F ≡ [σ] "also at every entry", lifts included, provided the restrictions of F to the ends are morphisms to the given ends, lifts included. For E_res this holds. Over 0 the fibre is ⊤. Over 1, by the adjunction of resolution §1, the lifts are those of G over the collapsed vertex, and K₀′'s (lift) makes those the identity. The same applies to 0↓I in step 3. There, L(r, 1₀) = H(r) / M(1₀) is the identity up to unit cells. That suffices, because the morphism only has to carry lifts to lifts up to ≡. The resolution's own sentence "the right family is E by uniqueness with its specified data" is this step. It should be stated in Proposition W.
+- *Is naturality used anywhere else in the lift retraction?* No. §1 uses the cocartesian comparison. §2 uses (2), 4, units and associativity (now from Proposition V, not from the follow-up answer). §3 uses 7, subdivision and the lifts of G over the identity at the last vertex (identities by K₀′'s (lift), or by associativity and 8). Resolution §§1–2 use none. Endomorphisms §1 uses none.
+- The interval equations come out in the weak form of interval test §6. That is enough for interval test §1, as §6 says.
+
+**Step 3: holds, with W-1.** Interval test §1 makes 0↓I → I a family with lifts L(r, y) = H(r) / M(y). It uses (Z) from step 2 and no naturality. Its fibre at 0 is Hom_I(0, 0) and its transport is (– ; i). For an arrow t : 0 → 1 with parameter S, the lift L gives the transport of 1₀ along t as 1₀ ; t ≡ t. Lemma N, with e := 1₀ and once 0↓I ≡ [σ] (W-1), gives h(1₀) = 1₀ ; i ≡ i. So t ≡ i for every t, which is (thin). Step 3 needs step 2 only for (Z). D₀ is used only through the lift retraction, which gives (Z).
+
+**Step 4: holds.**
+- The family E from ⊤ to Z with transport z is [σ] itself, so Lemma N applies with no identification. R ∘ lift(t) is made from E, its lifts, the point and t, so it is ≡ to the constant at z. That is what chain comparison §1 needs for "(t, d) is cocartesian by naturality". (p, R) carries the lift to (t, 1), which is cocartesian in I × Z.
+- R ∘ j ≡ 1 is ζ ≡ 1 (Proposition V).
+- With (thin), Hom(0, n) ≡ K^{×n} ≡ ⊤ in the string of n arrows. Coherence instances are images under the map from the string, so any two parallel cells ≡ between composites of a string in X are ≡. Two parallel composites of associators fall under this, and so does the pentagon.
+- *Order.* Step 2 uses Hom_I(0, 0) ≡ ⊤. Endomorphisms §1 gives it, and so does chain comparison §1 without (thin). So the citation in step 4 does not run ahead of step 3.
+
+**Step 5: holds, with W-2.**
+- **W-2, part 1.** "(nat) for p" should name the morphism: (E, 1_E) → (X, p) in the signature (X : ⋆; p : E → X), with E and the string in Γ. Its cell is 1 ; p ≡ p. The type to fill is a type of cells ≡ with target over X, so it is covariant and (con) at (mor) contracts p to 1_E. What is left is cells ≡ between composites of the string t ◃ ℓ, v, w in the maps W → E, and step 4 applies.
+- **W-2, part 2.** At a general t, the coherences that move t past ℓ and p, t ◃ (ℓ ▹ p) ≡ (t ◃ ℓ) ▹ p, are over t and ℓ, not over a string. But step 2 of `fibrations-by-lifts.md` §2 uses step 1 only at W := T E, t := 1, where these are units. Say that step 1 is needed only there.
+
+**Consequence.** With W-1 and W-2, K₀′ proves (thin), every equation between cells ≡ over a string, and that Fib(X) is a property. Then the clause is a theorem (`which-rule-carries-associativity.md` §3), and the resolution applies in full. The condition left is the one the note names: the transfer to K₀ of the rectangle, suspension and coherence notes (C-1).

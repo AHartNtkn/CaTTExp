@@ -83,3 +83,29 @@ To repair before sending:
 - **D-3 (6 has no parameter).** The sheet's (lift) into ⋆ at the Gray cylinder is for A ⊗ I with any A: families F₀ and F₁ over A and a map h : F₀ → F₁ over A give a family over A ⊗ I. 6 gives only A = ⊤. A ⊗ I is not glued from copies of I, so 7 does not give the rest.
 - **D-4 (three assumptions of K₀ are missing).** (eqv): an n-cell that has an inverse on each side, by composites joined to identities by paths, is invertible. In 2 "invertible" is defined as "comes from a path", so this is a real condition, completeness, and not automatic. Theorem C step 5 uses it. (fill): a map is an equivalence if every cube of the target, with every sphere of lifts, merely has a filling. And (img). A countermodel that fails any of them does not separate K₀. Add them, or require them of the 𝒱 that question 1 asks for. (∞,∞)-categories with inductive equivalences satisfy all three.
 - *Minor.* In 3, "relative to the boundary" should say that on the boundary the collapse is the unit law one dimension lower. Otherwise the boundaries of the two sides are not equal.
+
+## Update 2: the map E → Z, and mix(I | I) on today's sheet
+
+*2026-12-29, the same thread. Reads "The map E → Z, written out" in §4 and the corrected paragraph on mix(I | I).*
+
+**Verdict.** The six steps hold. Steps 4 and 5 are right, but each should give its actual reason (F-1, F-2), and step 6 uses one more small lemma (F-3). The correction about mix(I | I) is right: with the whole of (coh), today's sheet proves it.
+
+### 8. The map E → Z
+
+- *Steps 1 to 3.* R and φ_q are maps, and the values are as stated. i₁ ; φ_q ≡ ξ comes from the end cell of the composite c₁ ; c₂. That cell is δ's own end cell followed by c₂, so it does not depend on q.
+- **F-1 (step 4).** The claim holds. The reason is not that a change of the filler of a₁ passes unchanged through the pasting. The reason is that every filler involved is a cell of type ≡. The filler T of (λ, i) under e ↦ (e, p e, 1) is built from unit cells and the cells of (nat). The fillers of a₁ and a₂, and of the parts of a₁ over 1₀ and over i, are of type ≡ too, since their ends are i and identities. Composites, inverses and moves of cells of type ≡ satisfy every equation by (con) at ≡ (contract with one end made free). So the fillers of a₁ and a₂ can be chosen so that the composite filler is ≡ T. *The point that matters* is that this choice is made in E ↓ I and I alone, so it does not depend on q. Then the correction ends up in κ₁ and κ₂, and step 5 removes it. Write it that way, since "changes that of a₁ ; a₂ by the same cell" by itself needs exactly the pasting law that §4a isolates.
+- **F-2 (step 5).** It holds, by the *third* case of (con): a morphism out of a structure, with a covariant type, that is (nat). The structure is σ := (⊤, ∗), the morphism to (Z, z) is z, and the type is the telescope (ζ(z) ≡ z, then κ₁ ≡ 1 moved along it), and the same for κ₂ and ξ. Both entries are types of cells in the carrier Z, with source ⊤, so the condition on C holds, and their ends may be any terms. At (⊤, ∗) every cell is an identity. The second case, a morphism from the first structure (⊤, ∗), would only contract the morphism for fixed (Z, z), and gives nothing here. So name the case. Soundness rests on ζ being natural in morphisms of (Z, z), which holds since descent preserves maps of descent data.
+- **F-3 (step 6).** At q := 1_z, φ_{1_z}(λ) is |c| for c : z ≡ ξ(z), not 1_z, and the equation is (|c| ; ξm) ; ξn ≡ |c| ; ξw. To cancel |c| one needs (|c| ; X) ; Y ≡ |c| ; (X ; Y). That holds without associativity: make the end ξ(z) free, with X and Y arrows out of it, contract c, and use unit laws. Say so in a line.
+- *The conclusion.* With Theorem C at the lift at an identity, taken with a parameter (T := Z generic), ζ ≡ 1 as a map, so ξ ≡ 1, and (q ; m) ; n ≡ q ; (m ; n) follows after moves. "Uses (lift) into ⋆ and not (universal) or (effective)" is right: the fibre at 1 is E₁ by the equation of (lift) into ⋆.
+
+So, given E-1 of §6 and (P), **K₀ with (P) proves associativity of arrows.** I agree with this conclusion.
+
+### 9. mix(I | I) with the whole of (coh)
+
+**Confirmed.** The chain:
+1. `descent-and-what-it-gives.md` §4.5. I = ⟦D¹⟧ = Σ⊤, with Hom(0, 1) = ⊤, Hom(1, 0) = ∅ and the homs at a vertex ⊤. These are `trunc 0`, so I is `trunc 1`, with (img) for the step from vertices to all objects.
+2. `trunc 1` contains the `grpd_2` datum. Sheet §9: every cell of level > n is invertible.
+3. `groupoid-on-the-right.md` §9, Proposition D, at k = j = 2. The top cell of every t : (X, ⟦D²⟧, Y ▸ I) is invertible *in its gap*, so with parameters on both sides. This is the middle gap that C-1 asks for.
+4. The square □^{I|I} of min at the universal arrows is a cell (S, I, I, T ▸ I). By (tensor), its top cell is a cell with the input ⟦D²⟧ between S and T. mix(I | I) is that this cell is invertible, and that is step 3.
+
+Two remarks. Proposition D was read with the rules of 2026-12-23, and its step 4 uses (cells), which the sheet now derives from (cubes) (§11). That changes nothing. And as the note says, step 1 computes homs of a pasting diagram, which goes through homs as free fibrations and so through associativity. So in K₀ this is no proof, and Theorem A still needs mix(I | I) as its input there.

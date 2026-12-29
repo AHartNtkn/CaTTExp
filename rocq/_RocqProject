@@ -189,8 +189,14 @@ Facts/CoreFormation.v
 Facts/PullbackFormation.v
 Facts/ArrowsOverFormation.v
 Facts/FillersOverFormation.v
+Facts/FillersOverGeneratorTyping.v
+Facts/ImageCellSubstitution.v
+Facts/ImageOmegaTemplate.v
+Facts/ImageOmegaSubstitution.v
+Facts/FullOmegaTyping.v
 Facts/ImageArityFormation.v
 Facts/ImageOperationSubstitution.v
+Facts/ImageSignaturePlacement.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

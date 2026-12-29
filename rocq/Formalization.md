@@ -155,7 +155,9 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 `Facts/CoreFormation.v` forms the signature of the core and types the object, its inclusion and the induced map. `Facts/PullbackFormation.v` forms an ordinary pullback signature and types its object, maps into it and the diagonal. `Facts/ImageArityFormation.v` · `image_arity_formed` and `image_symbol_arities_agree` prove that the common arity of (img) symbols 4 and 5 is a context. `image_parameters_typed` types the objects and map used in their results.
 
-`Facts/ArrowsOverFormation.v` gives the signature and generators of the arrow object over a map. `Facts/FillersOverFormation.v` forms the corresponding filler signature and types its object. `Facts/ImageOperationSubstitution.v` proves substitution for the image generators and the two result types. Formation of these result types and the (fill) symbols 6 and 7 remains open.
+`Facts/ArrowsOverFormation.v` gives the signature and generators of the arrow object over a map. `Facts/FillersOverFormation.v` forms the corresponding filler signature and types its object. `Facts/FillersOverGeneratorTyping.v` types all four generators.
+
+`Facts/ImageOmegaTemplate.v` checks the comparison between two composites in a context of thirteen variables. `Facts/ImageCellSubstitution.v` and `Facts/ImageOmegaSubstitution.v` transport its cells and comparison under substitution. `Facts/FullOmegaTyping.v` · `full_omega_typed` instantiates the comparison at the arrow and filler generators for any typed map into an object L and typed data d and od. `Facts/ImageSignaturePlacement.v` · `image_signature_placed` proves placement for the full image signature including this comparison. `Facts/ImageOperationSubstitution.v` proves substitution for the image generators and the two result types. Formation of these result types and the (fill) symbols 6 and 7 remains open.
 
 `Facts/InverseFormation.v` · `inverse_rule_formation` and `inverse_comparison_formation` prove formation for (eqv) and (eqv°). The comparison uses the arrow induced by an equality. `Facts/ObjectArrowTyping.v` · `object_arrow_typed` types it between objects. `Facts/HigherArrowTyping.v` · `higher_arrow_typed` covers multimaps and higher cells at every permitted gap.
 
@@ -275,7 +277,7 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 When all names used by the family premises are available, the proof transports the original witness by substitution. This includes the empty list of witnesses.
 
-Def 11 requires both families and their data to be displayed on each component of a family contraction. A separate issue arises when (mor) ends with the first part of a family cell. The [F7 prefix example](../notes/reviews/f7-first-part-contraction.md) shows why the literal pullback of the target map in §4.6 of the paper argument needs a compatibility cell absent from this prefix. The current `Morphisms.v` uses ordinary whiskering into the original target total object for this example. Its relationship to the full family comparison remains open.
+Def 11 requires both families and their data to be displayed on each component of a family contraction. A separate issue arises when (mor) ends with the first part of a family cell. The [F7 prefix example](../notes/reviews/f7-first-part-contraction.md) shows why the literal pullback of the target map in §4.6 of the paper argument needs a compatibility cell absent from this prefix. The [S165 correction in §4.6](../notes/rules-typed-at-every-signature.md) proposes comparing maps of total objects first and expressing compatibility with the base in the second part. The first part in `Morphisms.v` already has this form. The argument still needs checking for families other than pullbacks of an ambient family and for higher equality cells.
 
 Both `step_at` and `try_step` use `contraction_dimension` to select an equality of highest ambient dimension. Objects have dimension zero and multimaps have dimension one. The hom degree `levels` still counts multimaps in degree zero. In `Tests/ContractionDomain.v`, an equality between maps must be removed before an equality between objects, even when the latter occurs first in the search order.
 
@@ -346,7 +348,7 @@ An independent issue concerns structural side judgments. `Tests/NaturalityScope.
 
 ## Renaming a whole pasting or contraction
 
-Theorem 1 concerns both judgments over an ambient context and properties of a declaration list itself. For the former, any well-typed renaming acts under the local prefix. For `pasting` and `ct`, the list itself determines the shape. We interpret renaming that list as a type-preserving bijection from its declaration indices to the target indices. Only the indices in the source list matter. No order-preservation condition is imposed.
+Theorem 1 concerns both judgments over an ambient context and properties of a declaration list itself. For the former, any well-typed renaming acts under the local prefix. For `pasting` and `ct`, the list itself determines the shape. Theorem 1 specifies a type-preserving bijection from its declaration indices to the target indices. Only the indices in the source list matter. No order-preservation condition is imposed.
 
 `Tests/IntrinsicRenaming.v` · `weakening_fails_for_whole_context` explains the distinction. One object forms a pasting context and contracts to itself. Adding a second independent object is a well-typed weakening, but the two objects have no connecting map. The resulting context has neither a pasting witness nor a contraction.
 

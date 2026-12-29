@@ -3,7 +3,7 @@
 From CaTTExp Require Import Statements.
 From CaTTExp.Facts Require Import CompleteContraction CompleteRenaming CompleteSubstitution FiniteSubstitution UniqueTypes.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeFormation.
-From CaTTExp.Facts Require Import BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation.
+From CaTTExp.Facts Require Import BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation OpaqueConservativity.
 
 Definition proof_Thm1 : Statements.Thm1 := CompleteRenaming.renaming_and_weakening.
 Print Assumptions proof_Thm1.
@@ -49,3 +49,6 @@ Print Assumptions proof_Thm6_6.
 
 Definition proof_Thm7 : Statements.Thm7 := CompleteContraction.contraction_no_choices.
 Print Assumptions proof_Thm7.
+
+Definition proof_Thm13 : Statements.Thm13 := OpaqueConservativity.opaque_definitions_add_no_power.
+Print Assumptions proof_Thm13.

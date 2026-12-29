@@ -4,7 +4,8 @@ From Stdlib Require Import List.
 From CaTTExp.Checker Require Import SliceWitnesses.
 From CaTTExp.Facts Require Import CarrierProjectionStep DisplayedSliceProjectionTyping Equality PlaceChecks PlaceDecoders
   PlacesAmbientCarrierWitness PlacesAmbientOrdinaryComma PlacesAmbientSyntax
-  RuleWidths SignatureProjectionTyping SliceChecks SourceMap SourceSubstitution TypedSliceJudgments.
+  RuleWidths SignatureProjectionTyping SourceMap SourceSubstitution TypedSliceJudgments.
+From CaTTExp.Facts Require Export RawProjectionChecks.
 Import ListNotations.
 
 Local Lemma slice_source_candidate_based A C q' q w o :
@@ -47,7 +48,7 @@ Qed.
 Lemma slice_right_test_iff A C q' q w :
   slice_right_test A C q' q w = true <-> right_base A C q' q w.
 Proof.
-  split; [apply SliceChecks.slice_right_test_sound|].
+  split; [apply slice_right_test_sound|].
   destruct A as [|Xs T|k g A t u]; cbn [right_base slice_right_test].
   - intros (w' & o & ->). apply based_test_complete.
   - now intros ->; apply eqtm_eq.
@@ -64,87 +65,6 @@ Proof.
   unfold followed. rewrite postcomposition_argument_exact. cbn [option_map]. now rewrite unwk_wk.
 Qed.
 
-Local Lemma ambient_weakened_parts hid vis t :
-  over_ctx (total entry_size (vis ++ hid)) t ->
-  exists u, over_ctx (total entry_size hid) u /\ wk (total entry_size vis) u = t.
-Proof.
-  intros [v <-].
-  exists (wk (total entry_size hid) v).
-  split; [now exists v|].
-  now rewrite wk_add, PlacesAmbientSyntax.total_entry_size_app.
-Qed.
-
-Lemma raw_ambient_projection_sound hid Z vis S_ q :
-  raw_ambient_projection_b hid Z vis S_ q = true ->
-  lies_over hid Z vis S_ q.
-Proof.
-  unfold raw_ambient_projection_b. intros accepted.
-  apply andb_true_iff in accepted as [checked projection].
-  apply andb_true_iff in checked as [base source].
-  apply over_last_iff in base.
-  apply over_last_iff in source.
-  apply over_last_iff in projection.
-  destruct (ambient_weakened_parts _ _ _ source) as (A & A_over & <-).
-  destruct (ambient_weakened_parts _ _ _ projection) as (p & p_over & <-).
-  (* The unchecked list only witnesses the raw family-over rule. *)
-  apply (lies_value hid Z vis
-    (itself (core Z) (Fam Cocart After [A; A; A; A; A; A; p; A]))).
-  - apply itself_ok, family_over; [now rewrite app_nil_l| |reflexivity].
-    cbn [app]. repeat (constructor; [assumption|]). constructor.
-  - reflexivity.
-Qed.
-
-Lemma slice_carrier_projection_iff hid Z vis i q :
-  carrier_at vis i ->
-  (slice_carrier_projection Z vis i = Some q <-> lies_over hid Z vis (var i) q).
-Proof.
-  intros carrier. apply is_carrier_iff in carrier.
-  split.
-  - destruct i as [|i]; [discriminate|].
-    cbn [slice_carrier_projection]. rewrite carrier.
-    destruct (nth_error (sg_ctx vis) i) as [A|] eqn:declaration; [|discriminate].
-    destruct (eqty (wk_ty (S i) A) (maps [var (S i)] (core_at vis Z)))
-      eqn:same; [|discriminate].
-    intros [= <-]. apply lies_carrier with A; [now apply is_carrier_iff|exact declaration|now apply eqty_eq].
-  - intro over.
-    destruct (carrier_projection_lookup _ _ _ _ _ carrier over) as (j & A & -> & -> & lookup & type).
-    cbn [slice_carrier_projection]. now rewrite carrier, lookup, type, (Logic.proj2 (eqty_eq _ _) eq_refl).
-Qed.
-
-Lemma slice_carrier_projection_carrier Z vis i p :
-  slice_carrier_projection Z vis i = Some p -> carrier_at vis i.
-Proof.
-  intro accepted. apply is_carrier_iff. destruct i as [|i]; [discriminate accepted|].
-  destruct (is_carrier vis (S i)) eqn:located; [reflexivity|].
-  cbn [slice_carrier_projection] in accepted. now rewrite located in accepted.
-Qed.
-
-Lemma slice_carrier_projection_sound hid Z vis i p :
-  slice_carrier_projection Z vis i = Some p ->
-  lies_over hid Z vis (var i) p.
-Proof.
-  intro accepted.
-  pose proof (slice_carrier_projection_carrier _ _ _ _ accepted) as carrier.
-  exact (Logic.proj1 (slice_carrier_projection_iff hid Z vis i p carrier) accepted).
-Qed.
-
-Lemma demanded_projection_sound previous hid Z vis S_ q :
-  signature_checks_sound previous ->
-  demanded_projection previous hid Z vis S_ q = true ->
-  lies_over hid Z vis S_ q.
-Proof.
-  intros sound. unfold demanded_projection. rewrite orb_true_iff.
-  intros [ambient|known]; [now apply raw_ambient_projection_sound|].
-  destruct (check_lies previous hid Z vis S_) as [p|] eqn:found; [|discriminate].
-  apply eqtm_eq in known. subst p. now apply (check_lies_sound previous sound).
-Qed.
-
-Definition projection_test_sound (source : projection_test) : Prop :=
-  forall hid Z vis S_ q, source hid Z vis S_ q = true -> lies_over hid Z vis S_ q.
-
-Definition list_projection_test_sound (source : list_projection_test) : Prop :=
-  forall hid Z vis Xs q, source hid Z vis Xs q = true -> list_over hid Z vis Xs q.
-
 Local Lemma flat_map_duplicate_length {A B} (f : A -> B) xs :
   length (flat_map (fun j => [f j; f j]) xs) = 2 * length xs.
 Proof.
@@ -160,20 +80,6 @@ Proof.
     PlacesAmbientSyntax.substitute_entries_length.
   cbn [entries]. rewrite RuleWidths.fold_cons_length. cbn [length].
   rewrite length_app, flat_map_duplicate_length, length_seq. cbn [length]. lia.
-Qed.
-
-Local Lemma list_disk_projection_sound source hid Z vis flip S_ D q :
-  projection_test_sound source ->
-  list_disk_projection_b source hid Z vis flip S_ D q = true ->
-  list_over hid Z vis (if flip then [D; S_] else [S_; D]) q.
-Proof.
-  intros sound. unfold list_disk_projection_b.
-  destruct D as [| | | | | |P [|i]| | |]; try discriminate.
-  intros accepted. apply andb_true_iff in accepted as [disk_eq accepted].
-  destruct (hd_error (displayed_coherence_args q)) as [p|]; [|discriminate].
-  apply andb_true_iff in accepted as [projection ready].
-  apply eqtm_eq in disk_eq, projection.
-  rewrite disk_eq, projection. apply over_disk, sound, ready.
 Qed.
 
 Local Lemma list_disk_projection_complete source hid Z vis flip S_ k p :
@@ -197,18 +103,6 @@ Proof.
   rewrite displayed. apply andb_true_iff. split; [apply eqtm_eq; reflexivity|exact ready].
 Qed.
 
-Lemma displayed_list_projection_sound source :
-  projection_test_sound source ->
-  list_projection_test_sound (displayed_list_projection_b source).
-Proof.
-  intros sound hid Z vis Xs q accepted.
-  destruct Xs as [|a [|b [|c tail]]]; try discriminate accepted.
-  - apply over_one. exact (sound _ _ _ _ _ accepted).
-  - cbn [displayed_list_projection_b] in accepted. apply orb_true_iff in accepted as [after|before].
-    + exact (list_disk_projection_sound source hid Z vis false a b q sound after).
-    + exact (list_disk_projection_sound source hid Z vis true b a q sound before).
-Qed.
-
 Lemma displayed_list_projection_complete source :
   (forall hid Z vis S_ q, lies_over hid Z vis S_ q -> source hid Z vis S_ q = true) ->
   forall hid Z vis Xs q, list_over hid Z vis Xs q ->
@@ -218,29 +112,6 @@ Proof.
   - exact (complete _ _ _ _ _ H).
   - destruct flip; cbn [displayed_list_projection_b on_disk]; apply orb_true_iff; [right|left];
       apply list_disk_projection_complete, complete; exact H.
-Qed.
-
-Lemma first_comparison_b_sound sources hid Z vis es A w :
-  list_projection_test_sound sources ->
-  first_comparison_b sources hid Z vis es A w = true ->
-  exists Xs i q q',
-    base_type A = (Xs, var i) /\ carrier_at es i /\
-    list_over hid Z (es ++ vis) Xs q /\ lies_over hid Z (es ++ vis) (var i) q' /\
-    right_base A (core_at (es ++ vis) Z) q' q w.
-Proof.
-  intros sources_sound. unfold first_comparison_b.
-  destruct (base_type A) as [Xs T] eqn:shape.
-  destruct T as [i| | | | | | | | |]; try discriminate.
-  cbn [fst snd].
-  destruct (slice_source_candidate A w) as [q|] eqn:source; [|discriminate].
-  destruct (slice_carrier_projection Z (es ++ vis) i) as [q'|] eqn:target; [|now rewrite andb_false_r].
-  rewrite !andb_true_iff. intros [local [found right]].
-  apply is_carrier_iff in local.
-  assert (local_app : carrier_at (es ++ vis) i) by now apply CarrierProjectionStep.carrier_at_app.
-  apply (Logic.proj1 (slice_carrier_projection_iff hid Z (es ++ vis) i q' local_app)) in target.
-  apply slice_right_test_iff in right. exists Xs, i, q, q'.
-  assert (over := sources_sound hid Z (es ++ vis) (fst (base_type A)) q).
-  rewrite shape in over. exact (conj eq_refl (conj local (conj (over found) (conj target right)))).
 Qed.
 
 Lemma first_comparison_b_complete sources hid Z vis es A w Xs i q q' :
@@ -257,28 +128,6 @@ Proof.
   unfold first_comparison_b. rewrite shape, (slice_source_candidate_complete _ _ _ _ _ right).
   cbn [fst snd]. apply is_carrier_iff in local. apply slice_right_test_iff in right.
   now rewrite local, target, source, right.
-Qed.
-
-Lemma last_comparison_b_sound sources target hid Z vis A comparison :
-  list_projection_test_sound sources -> projection_test_sound target ->
-  last_comparison_b sources target hid Z vis A comparison = true ->
-  exists q q' w,
-    let C := core_at vis Z in
-    let c := followed A C q' in
-    comparison = eqT (ty_of (hom_of c)) (term c) w /\
-    list_over hid Z vis (fst (base_type A)) q /\
-    lies_over hid Z vis (snd (base_type A)) q' /\
-    right_base A C q' q w.
-Proof.
-  intros sources_sound target_sound. unfold last_comparison_b.
-  destruct comparison as [| |k g B u w]; try discriminate.
-  destruct k; try discriminate.
-  destruct (slice_target_candidate A (cell Eq g B u w)) as [q'|] eqn:target_result; [|discriminate].
-  destruct (slice_source_candidate A w) as [q|] eqn:source_result; [|discriminate].
-  rewrite !andb_true_iff. intros [[[projection target_ok] displayed] right].
-  apply eqty_eq in displayed. apply slice_right_test_iff in right.
-  exists q, q', w. split; [exact displayed|].
-  exact (conj (sources_sound _ _ _ _ _ projection) (conj (target_sound _ _ _ _ _ target_ok) right)).
 Qed.
 
 Lemma last_comparison_b_complete sources target hid Z vis A q q' w :
@@ -306,35 +155,6 @@ Proof.
   unfold written. rewrite (Logic.proj2 (eqty_eq _ _) eq_refl). now apply slice_right_test_iff.
 Qed.
 
-Lemma recovered_sliced_step_sound previous hid Z vis es :
-  signature_checks_sound previous ->
-  recovered_sliced_step previous hid Z vis es = true ->
-  sliced hid Z vis es.
-Proof.
-  intros previous_sound. unfold recovered_sliced_step. rewrite orb_true_iff.
-  intros [legacy|recovered]; [exact (sliced_step_sound previous previous_sound _ _ _ _ legacy)|].
-  pose proof (demanded_projection_sound previous) as projection_sound.
-  assert (source_sound : projection_test_sound (demanded_projection previous)).
-  { intros hid' Z' vis' S_ q. now apply projection_sound. }
-  pose proof (displayed_list_projection_sound _ source_sound) as list_sound.
-  destruct es as [|entry es]; [discriminate recovered|].
-  destruct es as [|preceding es].
-  { now destruct entry. }
-  destruct entry as [| | |comparison records|w| | | | | |]; try discriminate recovered;
-    destruct preceding as [| | |A r| | | | | | |]; try discriminate recovered.
-  - apply andb_true_iff in recovered as [comparison_ok tail].
-    destruct (last_comparison_b_sound _ _ _ _ _ _ _ list_sound source_sound comparison_ok)
-      as (q & q' & w & -> & sources & target & right).
-    destruct (base_type A) as [Xs T] eqn:shape. eapply sliced_last;
-      [eapply check_sliced_sound; eassumption|exact shape|exact sources|exact target|exact right].
-  - apply andb_true_iff in recovered as [comparison_ok tail].
-    destruct (first_comparison_b_sound _ _ _ _ _ _ _ list_sound comparison_ok)
-      as (Xs & i & q & q' & shape & carrier & sources & target & right).
-    eapply sliced_first;
-      [eapply check_sliced_sound; eassumption|exact shape|exact carrier|exact sources|exact target|exact right].
-Qed.
-
-(* The ambient unary case does not need a projection search or fuel. *)
 Theorem recover_ambient_unary_comparison previous hid Z vis es A w S_ i q q' :
   base_type A = ([S_], var i) ->
   carrier_at es i ->
@@ -408,39 +228,6 @@ Proof.
     checked maps base right formed).
 Qed.
 
-Local Lemma displayed_comma_sides_sound source hid Z vis N Q a x p :
-  projection_test_sound source ->
-  displayed_comma_sides_b source hid Z vis N Q a x p = true ->
-  (fixed_in vis hid N /\ fixed_in vis hid Q /\ fixed_in vis hid a) \/
-    (Q = core_at vis Z /\ x = p /\ lies_over hid Z vis N a).
-Proof.
-  intros sound permitted. unfold displayed_comma_sides_b in permitted.
-  apply orb_true_iff in permitted as [fixed|fibre].
-  - left. apply andb_true_iff in fixed as [bases a_fixed].
-    apply andb_true_iff in bases as [N_fixed Q_fixed].
-    repeat split; now apply fixed_in_b_sound.
-  - right. apply andb_true_iff in fibre as [bases exact_a].
-    apply andb_true_iff in bases as [base exact_x].
-    apply eqtm_eq in base, exact_x.
-    repeat split; [assumption|assumption|now apply sound].
-Qed.
-
-Lemma displayed_comma_projection_sound source :
-  projection_test_sound source ->
-  forall hid Z vis flip P demanded, displayed_comma_projection_b source hid Z vis flip P demanded = true ->
-    lies_over hid Z vis (gen P 0) demanded.
-Proof.
-  intros sound hid Z vis flip P demanded.
-  unfold displayed_comma_projection_b.
-  destruct (comma_args flip P) as [[[[[[g N] X] Q] a] x]|] eqn:args; [|discriminate].
-  destruct (displayed_coherence_args demanded) as [|p args']; [discriminate|].
-  intros accepted. apply andb_true_iff in accepted as [endpoints permitted].
-  apply andb_true_iff in endpoints as [displayed X_ok].
-  apply eqtm_eq in displayed. apply comma_args_sound in args. subst demanded P.
-  apply lies_comma; [now apply sound|].
-  now apply (displayed_comma_sides_sound source hid Z vis N Q a x p sound).
-Qed.
-
 Local Lemma comma_args_complete flip g N X Q a x :
   comma_args flip (comma_ob_sg flip g N X Q a x) = Some (g, N, X, Q, a, x).
 Proof.
@@ -493,20 +280,40 @@ Proof.
   now apply displayed_comma_sides_complete.
 Qed.
 
-Lemma ordinary_carrier_projection_sound source hid Z vis flip P demanded :
-  projection_test_sound source ->
-  ordinary_carrier_projection source hid Z vis flip P = Some demanded ->
-  lies_over hid Z vis (gen P 0) demanded.
+Lemma ordinary_carrier_projection_eventual (sources : nat -> projection_test) hid Z vis flip g i N Q a x q :
+  let P := comma_ob_sg flip g N (var i) Q a x in
+  (Q = core_at vis Z -> lies_over hid Z vis N a ->
+    exists bound, forall fuel, bound <= fuel -> sources fuel hid Z vis N a = true) ->
+  carrier_at vis i ->
+  lies_over hid Z vis (gen P 0) q ->
+  exists p bound, lies_over hid Z vis (var i) p /\
+    forall fuel, bound <= fuel ->
+    ordinary_carrier_projection (sources fuel) hid Z vis flip P =
+      Some (thenm (gen P 0) (var i) (core_at vis Z) (gen P (comma_leg flip)) p).
 Proof.
-  intros sound. unfold ordinary_carrier_projection.
-  destruct (comma_args flip P) as [[[[[[g N] X] Q] a] x]|] eqn:shape; [|discriminate].
-  destruct X as [i| | | | | | | | |]; try discriminate.
-  destruct (slice_carrier_projection Z vis i) as [p|] eqn:companion; [|discriminate].
-  destruct (displayed_comma_sides_b source hid Z vis N Q a x p) eqn:tested; [|discriminate].
-  intros [= <-]. apply comma_args_sound in shape. subst P.
-  apply lies_comma.
-  - now apply slice_carrier_projection_sound.
-  - now apply (displayed_comma_sides_sound source hid Z vis N Q a x p sound).
+  intros P search carrier over.
+  assert (chosen : exists p, lies_over hid Z vis (var i) p /\
+    ((fixed_in vis hid N /\ fixed_in vis hid Q /\ fixed_in vis hid a) \/
+      (Q = core_at vis Z /\ x = p /\ lies_over hid Z vis N a))).
+  { destruct (ordinary_carrier_comma_projection_origin hid Z vis flip g i N Q a x q
+        (carrier_at_inside _ _ carrier) over)
+      as [(p & x_projects & side & _)|(core & a_projects & x_projects & _)].
+    - exists p. now split.
+    - exists x. split; [exact x_projects|]. right. now repeat split. }
+  destruct chosen as (p & x_projects & sides).
+  assert (cutoff : exists bound, forall fuel, bound <= fuel ->
+    displayed_comma_sides_b (sources fuel) hid Z vis N Q a x p = true).
+  { destruct sides as [fixed|(same_core & same_x & a_projects)].
+    - exists 0. intros fuel _. now apply displayed_comma_sides_complete; left.
+    - destruct (search same_core a_projects) as (bound & eventually).
+      exists bound. intros fuel enough. apply displayed_comma_sides_complete.
+      right. repeat split; try assumption. now apply eventually. }
+  destruct cutoff as (bound & ready).
+  exists p, bound. split; [exact x_projects|]. intros fuel enough.
+  unfold ordinary_carrier_projection.
+  assert (decoded : comma_args flip P = Some (g, N, var i, Q, a, x)) by apply comma_args_complete.
+  rewrite decoded, (Logic.proj2 (slice_carrier_projection_iff hid Z vis i p carrier) x_projects), (ready fuel enough).
+  reflexivity.
 Qed.
 
 Lemma ordinary_carrier_projection_complete source hid Z vis flip g i N Q a x q :
@@ -519,21 +326,10 @@ Lemma ordinary_carrier_projection_complete source hid Z vis flip g i N Q a x q :
       Some (thenm (gen P 0) (var i) (core_at vis Z) (gen P (comma_leg flip)) p).
 Proof.
   intros P search carrier over.
-  assert (chosen : exists p, lies_over hid Z vis (var i) p /\
-    ((fixed_in vis hid N /\ fixed_in vis hid Q /\ fixed_in vis hid a) \/
-      (Q = core_at vis Z /\ x = p /\ lies_over hid Z vis N a))).
-  { destruct (ordinary_carrier_comma_projection_origin hid Z vis flip g i N Q a x q
-        (carrier_at_inside _ _ carrier) over)
-      as [(p & x_projects & side & _)|(core & a_projects & x_projects & _)].
-    - exists p. now split.
-    - exists x. split; [exact x_projects|]. right. now repeat split. }
-  destruct chosen as (p & x_projects & sides). exists p. split; [exact x_projects|].
-  assert (ready : displayed_comma_sides_b source hid Z vis N Q a x p = true).
-  { apply displayed_comma_sides_complete.
-    destruct sides as [fixed|(same_core & same_x & a_projects)]; [now left|].
-    right. repeat split; try assumption. now apply search. }
-  unfold ordinary_carrier_projection.
-  assert (decoded : comma_args flip P = Some (g, N, var i, Q, a, x)) by apply comma_args_complete.
-  rewrite decoded, (Logic.proj2 (slice_carrier_projection_iff hid Z vis i p carrier) x_projects), ready.
-  reflexivity.
+  assert (eventually : Q = core_at vis Z -> lies_over hid Z vis N a ->
+    exists bound, forall fuel : nat, bound <= fuel -> source hid Z vis N a = true).
+  { intros base projected. exists 0. intros fuel _. now apply search. }
+  destruct (ordinary_carrier_projection_eventual (fun _ => source) hid Z vis flip g i N Q a x q
+    eventually carrier over) as (p & bound & projected & selected).
+  exists p. split; [exact projected|now apply (selected bound)].
 Qed.

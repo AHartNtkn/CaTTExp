@@ -1,5 +1,5 @@
 (* Statements in notes/conjectures/outbox/complete-rocq-formalization.md. *)
-From CaTTExp.Kernel Require Import CompactContext Judgments PastingRules Renaming Scope.
+From CaTTExp.Kernel Require Import CompactContext Judgments OperationHeads PastingRules Renaming Scope Unfolding.
 
 (* Thm 1 for the current judgments. Ambient renamings leave the target of a
    complete substitution fixed. Pasting and context contraction are intrinsic
@@ -238,3 +238,12 @@ Definition Thm7 : Prop :=
       (ct D st /\ Permutation (rest st) names /\ contraction_presentation_order D st names <->
         st = State var (seq 0 (length D)) /\ Permutation (seq 0 (length D)) names /\
         contraction_presentation_order D st names /\ pasting (tyat D) names)).
+
+(* Thm 13. In a checked registry, unfolding preserves every judgment.
+   A bound of symbol_count means that only primitive operation identifiers
+   occur anywhere in the raw judgment. *)
+Definition Thm13 : Prop :=
+  forall Σ, definitions_ok Σ ->
+    (forall J, derivable Σ J -> derivable [] (unfold_registry Σ J)) /\
+    (forall J, judgment_operation_head_bound J <= symbol_count ->
+      (derivable Σ J <-> derivable [] J)).

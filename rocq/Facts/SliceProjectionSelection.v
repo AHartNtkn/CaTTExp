@@ -6,16 +6,6 @@ From CaTTExp.Facts Require Import CarrierProjectionStep Equality PlaceDecoders P
 From CaTTExp.Facts Require Import ProductProjectionTyping SliceWitnesses SourceMap StarCommaWitnesses
   TypedSliceProjectionSources.
 
-Local Lemma choose_projection_rule (valid : tm -> Prop) found other q :
-  (forall p, found = Some p -> valid p) ->
-  (forall p, other tt = Some p -> valid p) ->
-  choose_projection found other = Some q -> valid q.
-Proof.
-  intros first later. destruct found as [p|]; cbn [choose_projection].
-  - intros [= <-]. now apply first.
-  - apply later.
-Qed.
-
 Local Lemma choose_projection_exists found other :
   (exists p, found = Some p) \/ (exists p, other tt = Some p) ->
   exists p, choose_projection found other = Some p.
@@ -24,33 +14,55 @@ Proof.
   destruct possible as [(p & impossible)|known]; [discriminate|exact known].
 Qed.
 
-Lemma select_carrier_source_projection_sound source hid Z vis S_ p :
-  projection_test_sound source ->
-  select_carrier_source_projection source hid Z vis S_ = Some p ->
-  lies_over hid Z vis S_ p.
-Proof.
-  intros sound. destruct S_ as [i| | | | | |P [|j]| | |]; try discriminate.
-  - apply slice_carrier_projection_sound.
-  - cbn [select_carrier_source_projection].
-    apply choose_projection_rule.
-    + intros q accepted. exact (ordinary_carrier_projection_sound source hid Z vis false P q sound accepted).
-    + intros q. apply choose_projection_rule.
-      * intros r accepted. exact (ordinary_carrier_projection_sound source hid Z vis true P r sound accepted).
-      * intros r. apply choose_projection_rule.
-        -- exact (star_carrier_projection_sound hid Z vis false P).
-        -- exact (star_carrier_projection_sound hid Z vis true P).
-Qed.
-
 (* Only the leg opposite the carrier in an ordinary fibre comma needs a
    callback. The companion path and the fixed and star-comma alternatives
    have their own witnesses. *)
-Definition carrier_source_demands source hid Z vis es S_ : Prop :=
+Definition carrier_source_requirements (accepts : tm -> tm -> Prop) hid Z vis es S_ : Prop :=
   let visible := es ++ vis in
   forall flip g N i a x,
     carrier_at es i ->
     S_ = gen (comma_ob_sg flip g N (var i) (core_at visible Z) a x) 0 ->
     lies_over hid Z visible N a ->
-    source hid Z visible N a = true.
+    accepts N a.
+
+Definition carrier_source_demands source hid Z vis es S_ : Prop :=
+  carrier_source_requirements (fun N a => source hid Z (es ++ vis) N a = true) hid Z vis es S_.
+
+Lemma select_carrier_source_projection_eventual (sources : nat -> projection_test) hid Z vis es S_ q :
+  let visible := es ++ vis in
+  from_carrier vis hid (Some Z) es S_ ->
+  lies_over hid Z visible S_ q ->
+  carrier_source_requirements
+    (fun N a => exists bound, forall fuel, bound <= fuel -> sources fuel hid Z visible N a = true)
+    hid Z vis es S_ ->
+  exists bound, forall fuel, bound <= fuel ->
+    exists p, select_carrier_source_projection (sources fuel) hid Z visible S_ = Some p.
+Proof.
+  intros visible from projected demands. destruct from.
+  - assert (local : carrier_at visible i) by now apply CarrierProjectionStep.carrier_at_app.
+    exists 0. intros fuel _. exists q. apply (Logic.proj2 (slice_carrier_projection_iff hid Z visible i q local)).
+    exact projected.
+  - assert (local : carrier_at visible i) by now apply CarrierProjectionStep.carrier_at_app.
+    assert (opposite_leg : P = core_at visible Z -> lies_over hid Z visible N n ->
+      exists bound, forall fuel, bound <= fuel -> sources fuel hid Z visible N n = true).
+    { intros base. unfold carrier_source_requirements in demands.
+      subst P. apply (demands flip g N i n x); [assumption|reflexivity]. }
+    destruct (ordinary_carrier_projection_eventual sources hid Z visible flip g i N P n x q
+        opposite_leg local projected) as (p & bound & _ & accepted).
+    exists bound. intros fuel enough.
+    specialize (accepted fuel enough).
+    cbn [select_carrier_source_projection]. destruct flip.
+    + apply choose_projection_exists. right. apply choose_projection_exists.
+      left. rewrite accepted. eexists; reflexivity.
+    + apply choose_projection_exists. left. rewrite accepted. eexists; reflexivity.
+  - assert (local : carrier_at visible i) by now apply CarrierProjectionStep.carrier_at_app.
+    destruct (star_carrier_projection_complete hid Z visible flip N i F x M G r q local projected)
+      as (p & _ & accepted).
+    exists 0. intros fuel _.
+    cbn [select_carrier_source_projection].
+    do 2 (apply choose_projection_exists; right). apply choose_projection_exists.
+    destruct flip; [right|left]; rewrite accepted; eexists; reflexivity.
+Qed.
 
 Lemma select_carrier_source_projection_complete source hid Z vis es S_ q :
   let visible := es ++ vis in
@@ -59,27 +71,15 @@ Lemma select_carrier_source_projection_complete source hid Z vis es S_ q :
   carrier_source_demands source hid Z vis es S_ ->
   exists p, select_carrier_source_projection source hid Z visible S_ = Some p.
 Proof.
-  intros visible from projected demands. destruct from.
-  - assert (local : carrier_at visible i) by now apply CarrierProjectionStep.carrier_at_app.
-    exists q. apply (Logic.proj2 (slice_carrier_projection_iff hid Z visible i q local)).
-    exact projected.
-  - assert (local : carrier_at visible i) by now apply CarrierProjectionStep.carrier_at_app.
-    assert (opposite_leg : P = core_at visible Z -> lies_over hid Z visible N n ->
-      source hid Z visible N n = true).
-    { intros base. unfold carrier_source_demands in demands.
-      subst P. apply (demands flip g N i n x); [assumption|reflexivity]. }
-    destruct (ordinary_carrier_projection_complete source hid Z visible flip g i N P n x q
-        opposite_leg local projected) as (p & _ & accepted).
-    cbn [select_carrier_source_projection]. destruct flip.
-    + apply choose_projection_exists. right. apply choose_projection_exists.
-      left. rewrite accepted. eexists; reflexivity.
-    + apply choose_projection_exists. left. rewrite accepted. eexists; reflexivity.
-  - assert (local : carrier_at visible i) by now apply CarrierProjectionStep.carrier_at_app.
-    destruct (star_carrier_projection_complete hid Z visible flip N i F x M G r q local projected)
-      as (p & _ & accepted).
-    cbn [select_carrier_source_projection].
-    do 2 (apply choose_projection_exists; right). apply choose_projection_exists.
-    destruct flip; [right|left]; rewrite accepted; eexists; reflexivity.
+  intros visible from projected demands.
+  assert (eventually : carrier_source_requirements
+    (fun N a => exists bound, forall fuel : nat, bound <= fuel -> source hid Z visible N a = true)
+    hid Z vis es S_).
+  { intros flip g N i a x carrier shape over.
+    exists 0. intros fuel _. now apply (demands flip g N i a x). }
+  destruct (select_carrier_source_projection_eventual (fun _ => source) hid Z vis es S_ q
+    from projected eventually) as (bound & selected).
+  now apply (selected bound).
 Qed.
 
 Local Lemma selected_ordinary_comma_typed source Σ Γ hid Z vis flip P p :
@@ -115,7 +115,7 @@ Proof.
   destruct X as [i| | | | | | | | |]; try discriminate.
   destruct (fixed_in_b vis hid N); [|discriminate].
   destruct (slice_carrier_projection Z vis i) as [q|] eqn:companion; [|discriminate].
-  intros [= <-]. apply StarCommaWitnesses.displayed_star_comma_args_sound in shape as (F & x & M & G & r & ->).
+  intros [= <-]. apply displayed_star_comma_args_sound in shape as (F & x & M & G & r & ->).
   pose proof (slice_carrier_projection_carrier _ _ _ _ companion) as carrier.
   pose proof (term_context _ _ _ _ object) as formed.
   apply thenm_typed; [exact object| |exact base| |].
@@ -147,32 +147,6 @@ Proof.
       * intros r. apply (choose_projection_rule valid).
         -- intros demanded accepted. exact (selected_star_comma_typed Σ Γ hid Z vis false P demanded object base accepted).
         -- intros demanded accepted. exact (selected_star_comma_typed Σ Γ hid Z vis true P demanded object base accepted).
-Qed.
-
-Local Lemma select_disk_list_projection_sound select hid Z vis flip S_ D p :
-  (forall S q, select S = Some q -> lies_over hid Z vis S q) ->
-  select_disk_list_projection select Z vis flip S_ D = Some p ->
-  list_over hid Z vis (if flip then [D; S_] else [S_; D]) p.
-Proof.
-  intros sound. unfold select_disk_list_projection.
-  destruct D as [| | | | | |P [|i]| | |]; try discriminate.
-  set (k := (length (entries P) - 1) / 2).
-  destruct (eqtm (gen P 0) (disk k)) eqn:disk_eq; [|discriminate].
-  destruct (select S_) as [q|] eqn:selected; [|discriminate].
-  intros [= <-]. apply eqtm_eq in disk_eq. rewrite disk_eq.
-  apply over_disk. now apply sound.
-Qed.
-
-Lemma select_list_projection_sound select hid Z vis Xs p :
-  (forall S q, select S = Some q -> lies_over hid Z vis S q) ->
-  select_list_projection select Z vis Xs = Some p ->
-  list_over hid Z vis Xs p.
-Proof.
-  intros sound. destruct Xs as [|a [|b [|x tail]]]; cbn [select_list_projection]; try discriminate.
-  - intro selected. apply over_one. now apply sound.
-  - apply choose_projection_rule; intros q selected.
-    + exact (select_disk_list_projection_sound select hid Z vis false a b q sound selected).
-    + exact (select_disk_list_projection_sound select hid Z vis true b a q sound selected).
 Qed.
 
 Local Lemma select_disk_list_projection_complete select Z vis flip S_ k p :

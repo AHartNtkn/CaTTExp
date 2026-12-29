@@ -9,7 +9,7 @@ Definition composite_join (after : bool) m H F :=
 
 Definition composite_boundary fuel after m H f :=
   replace_faces m H (composite_join after m H (hom_of f))
-    (fun i s => term (cmp_ fuel after m (Cel (upto i H) s) f)).
+    (fun i s => term (cmp_face (cmp_ fuel) after m i (Cel (upto i H) s) f)).
 
 Lemma composite_boundary_cmp fuel after m H t f :
   hom_of (cmp_ (S fuel) after m (Cel H t) f) = composite_boundary fuel after m H f.
@@ -47,10 +47,10 @@ Proof.
   intros [j [[k s] t]] present.
   apply in_combine_l, in_seq in present as [_ before].
   change ((if j <? m then (k,s,t) else if j =? m then composite_join after m H (hom_of f)
-     else (k, term (cmp_ fuel after m (Cel (upto j H) s) f), term (cmp_ fuel after m (Cel (upto j H) t) f))) =
+     else (k, term (cmp_face (cmp_ fuel) after m j (Cel (upto j H) s) f), term (cmp_face (cmp_ fuel) after m j (Cel (upto j H) t) f))) =
     (if j <? m then (k,s,t) else if j =? m then composite_join after m (upto i H) (hom_of f)
-     else (k, term (cmp_ fuel after m (Cel (upto j (upto i H)) s) f),
-       term (cmp_ fuel after m (Cel (upto j (upto i H)) t) f)))).
+     else (k, term (cmp_face (cmp_ fuel) after m j (Cel (upto j (upto i H)) s) f),
+       term (cmp_face (cmp_ fuel) after m j (Cel (upto j (upto i H)) t) f)))).
   rewrite composite_nested_prefix by lia.
   destruct (j <? m); [reflexivity|].
   destruct (j =? m) eqn:same; [|reflexivity].
@@ -64,8 +64,8 @@ Lemma composite_boundary_nth fuel after m H f i :
   nth i (faces (composite_boundary fuel after m H f)) dface =
   let '((k,s),t) := nth i (faces H) dface in
   if i <? m then (k,s,t) else if i =? m then composite_join after m H (hom_of f)
-  else (k, term (cmp_ fuel after m (Cel (upto i H) s) f),
-    term (cmp_ fuel after m (Cel (upto i H) t) f)).
+  else (k, term (cmp_face (cmp_ fuel) after m i (Cel (upto i H) s) f),
+    term (cmp_face (cmp_ fuel) after m i (Cel (upto i H) t) f)).
 Proof.
   intros inside. unfold composite_boundary, replace_faces. cbn [faces].
   match goal with |- nth i (map ?g ?xs) dface = _ =>
@@ -114,6 +114,30 @@ Proof.
   now destruct (nth i (faces H) dface) as [[k s] t].
 Qed.
 
+(* At the cut itself there are no higher faces to recompose. *)
+Lemma composite_boundary_at_cut fuel after m H f :
+  dim H = S m ->
+  composite_boundary fuel after m H f =
+  with_face (upto m H) (composite_face_kind H m)
+    (if after then src H m else src (hom_of f) m)
+    (if after then tgt (hom_of f) m else tgt H m).
+Proof.
+  intros depth. set (K := composite_boundary fuel after m H f).
+  assert (size : dim K = S m) by (unfold K; now rewrite composite_boundary_dimension).
+  assert (base : upto m K = upto m H).
+  { unfold K. rewrite composite_boundary_prefix by lia.
+    apply composite_boundary_before. rewrite upto_dimension. lia. }
+  assert (shape : nth m (faces K) dface = composite_join after m H (hom_of f)).
+  {
+    unfold K. rewrite composite_boundary_nth by lia.
+    destruct (nth m (faces H) dface) as [[k s] t].
+    now rewrite Nat.ltb_irrefl, Nat.eqb_refl.
+  }
+  rewrite <- (composite_upto_all K) at 1. rewrite size, composite_upto_step by lia.
+  rewrite base. unfold composite_face_kind, src, tgt. rewrite !shape.
+  unfold composite_join, composite_face_kind, src, tgt. now destruct after.
+Qed.
+
 Lemma composite_boundary_directed_kind fuel after m H f i :
   all_to (ty_of H) -> i < dim H ->
   composite_face_kind (composite_boundary fuel after m H f) i = To.
@@ -141,17 +165,41 @@ Proof.
   now rewrite !same by lia.
 Qed.
 
+(* A precomposition can descend to a face of dimension S m and then
+   recurse with the partner as the main cell. Allow for the partner's extra depth. *)
+Definition composite_fuel_bound (after : bool) m H F :=
+  dim H + if after then 0 else dim F - S m.
+
+Lemma composite_fuel_bound_matched after m H F :
+  dim F <= S m -> composite_fuel_bound after m H F = dim H.
+Proof. intros size. unfold composite_fuel_bound. destruct after; lia. Qed.
+
 Lemma composite_fuel_stable n n' after m t f :
-  dim (hom_of t) < n -> dim (hom_of t) < n' ->
+  composite_fuel_bound after m (hom_of t) (hom_of f) < n ->
+  composite_fuel_bound after m (hom_of t) (hom_of f) < n' ->
   cmp_ n after m t f = cmp_ n' after m t f.
 Proof.
-  revert n' t f. induction n as [|n IH]; intros [|n'] [H t] [F f] h h'; try lia.
-  change (dim H < S n) in h. change (dim H < S n') in h'.
-  assert (whole : forall K a, dim K < S n -> dim K < S n' ->
+  revert n' after t f. induction n as [|n IH];
+    intros [|n'] after [H t] [F f] h h'; try lia.
+  change (composite_fuel_bound after m H F < S n) in h.
+  change (composite_fuel_bound after m H F < S n') in h'.
+  assert (whole : forall K a,
+    composite_fuel_bound after m K (hom_of a) < S n ->
+    composite_fuel_bound after m K (hom_of a) < S n' ->
     composite_boundary n after m K a = composite_boundary n' after m K a).
-  { intros K a valid valid'. unfold composite_boundary. apply composite_replace_faces_ext.
-    intros i s inside _. apply (f_equal term), IH;
-      cbn [hom_of]; rewrite upto_dimension; lia. }
+  {
+    intros K a valid valid'. unfold composite_boundary.
+    apply composite_replace_faces_ext. intros i s inside above.
+    unfold cmp_face. apply (f_equal term).
+    destruct after.
+    - apply IH; unfold composite_fuel_bound in valid, valid' |- *; cbn [hom_of];
+        rewrite upto_dimension; lia.
+    - destruct (i =? S m) eqn:first.
+      + apply Nat.eqb_eq in first. apply IH;
+          unfold composite_fuel_bound in valid, valid' |- *; cbn [hom_of]; lia.
+      + apply IH; unfold composite_fuel_bound in valid, valid' |- *; cbn [hom_of];
+          rewrite upto_dimension; lia.
+  }
   change (Cel (hom_of (cmp_ (S n) after m (Cel H t) (Cel F f)))
     (term (cmp_ (S n) after m (Cel H t) (Cel F f))) =
     Cel (hom_of (cmp_ (S n') after m (Cel H t) (Cel F f)))
@@ -160,5 +208,9 @@ Proof.
   - rewrite !composite_boundary_cmp. now apply whole.
   - rewrite !composite_template_term. unfold composite_template_result.
     rewrite !composite_boundary_cmp. f_equal. f_equal. f_equal.
-    apply whole; now rewrite generic_dimension.
+    assert (partner_size : dim (composite_partner after m H) <= S m).
+    { unfold composite_partner. rewrite with_face_dimension, upto_dimension. lia. }
+    apply whole;
+      cbn [hom_of]; rewrite composite_fuel_bound_matched, generic_dimension by exact partner_size;
+      unfold composite_fuel_bound in h, h'; lia.
 Qed.

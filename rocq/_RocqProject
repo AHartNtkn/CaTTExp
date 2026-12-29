@@ -150,6 +150,7 @@ Facts/CompositeTemplate.v
 Facts/CompositeTyping.v
 Facts/CompositeBoundarySyntax.v
 Facts/CompositeTemplateChains.v
+Facts/CompositeTemplateValues.v
 Facts/CompositeTemplateSC.v
 Facts/CompositeTemplateCoherence.v
 Facts/CompositeBoundaryTyping.v

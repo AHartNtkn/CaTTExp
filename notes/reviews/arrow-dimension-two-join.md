@@ -19,3 +19,11 @@ Use the slot `the_I 0` and the hom `arr_hom [] [] (var 5) [(var 4,var 3); (var 2
 Project the first coherence argument twice from each of the two terms at the join. On the left this gives `Iarr`. On the right it gives `var 1`. Rocq checked the inequality by discriminating these constructors. This gives the precise failure of the common-face premise of composition. The check does not establish nonderivability of the full arrow judgment.
 
 At that commit `rocq/Tests/Terms.v` tests the side condition of the dimension-two tensor coherence. Its tests of the arrow terms themselves cover dimensions zero and one. A side-condition check can succeed without checking whether the two factors have literally matching faces. The separate comparison in `rocq/Tests/replay.ml` normalizes the order of declarations in coherences, so it also cannot certify this syntactic equality.
+
+## Repair and regression
+
+`cmp_face` now applies the same convention as `pcmp` at the first face above the join. For precomposition at level m and recursive face i = m + 1 it exchanges the two operands and uses ordinary composition. The same function computes the actual and generic boundaries. All other recursive faces retain their order. Equality of terms is unchanged.
+
+The change can switch which operand determines the depth of recursion. `composite_fuel_bound` in `rocq/Facts/CompositeBoundarySyntax.v` accounts for any extra depth of the second operand. For a matching partner of dimension m + 1 the bound is still the dimension of the main cell.
+
+The regression `arrow_tensor_two_dimensional_target_join` in `rocq/Tests/Terms.v` checks literal equality of the two terms above. It failed before the repair and passed after it. The group `arrows_by_dimension` checks all four results of (arrow) in dimensions zero, one and two at the first, middle and last input positions. Each case checks the ambient context, term and computed result type. These examples do not establish the general claim of Thm 6.

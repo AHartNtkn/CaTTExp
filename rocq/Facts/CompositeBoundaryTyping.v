@@ -73,15 +73,68 @@ Proof.
   - replace i with (dim H) by lia. now rewrite composite_upto_all.
 Qed.
 
+Local Lemma composite_matched_cut (after : bool) m H v :
+  m < dim H ->
+  let F := composite_matched_partner after m H v in
+  dim F = S m /\ upto m F = upto m H /\
+  nth m (faces F) dface = (composite_face_kind H m,
+    if after then tgt H m else v, if after then v else src H m).
+Proof.
+  intros inside F. unfold F, composite_matched_partner. split.
+  - rewrite with_face_dimension, upto_dimension. f_equal. lia.
+  - unfold dim in inside. split.
+    + unfold upto, with_face. cbn [base_of gap_of faces].
+      rewrite firstn_app, length_firstn, Nat.min_l by lia.
+      rewrite Nat.sub_diag, firstn_firstn, Nat.min_id. now rewrite app_nil_r.
+    + unfold upto, with_face. cbn [faces].
+      rewrite app_nth2, length_firstn, Nat.min_l by (rewrite ?length_firstn; lia).
+      now rewrite Nat.sub_diag.
+Qed.
+
 Local Lemma composite_matched_new (after : bool) m H v :
   m < dim H ->
   (if after then tgt (composite_matched_partner after m H v) m
    else src (composite_matched_partner after m H v) m) = v.
 Proof.
-  intros bounded. unfold dim in bounded. unfold composite_matched_partner, src, tgt, with_face, upto.
-  cbn [faces]. rewrite app_nth2 by (rewrite length_firstn; lia).
-  rewrite length_firstn, Nat.min_l by lia.
-  rewrite Nat.sub_diag. now destruct after.
+  intros inside. destruct (composite_matched_cut after m H v inside) as (_ & _ & top).
+  unfold src, tgt. destruct after; now rewrite top.
+Qed.
+
+Local Lemma composite_prefix_face H i j :
+  j < i -> nth j (faces (upto i H)) dface = nth j (faces H) dface.
+Proof.
+  intros inside. unfold upto. cbn [faces].
+  now rewrite nth_firstn, (Logic.proj2 (Nat.ltb_lt j i) inside).
+Qed.
+
+Local Lemma composite_swapped_match m H v :
+  m < dim H ->
+  composite_matched_partner true m (composite_matched_partner false m H v) (tgt H m) =
+  upto (S m) H.
+Proof.
+  intros inside. destruct (composite_matched_cut false m H v inside) as (_ & prefix & top).
+  unfold composite_matched_partner at 1. cbn beta iota.
+  rewrite prefix. unfold composite_face_kind at 1. unfold tgt at 1.
+  rewrite !top. now rewrite composite_upto_step by exact inside.
+Qed.
+
+Local Lemma composite_normalized_face_hom fuel after m H v f i u :
+  m < i -> i < dim H -> 0 < fuel ->
+  let F := composite_matched_partner after m H v in
+  hom_of (cmp_face (cmp_ fuel) after m i (Cel (upto i H) u) (Cel F f)) =
+  hom_of (cmp_ fuel after m (Cel (upto i H) u) (Cel F f)).
+Proof.
+  intros above inside enough F. unfold cmp_face.
+  destruct after; [reflexivity|].
+  destruct (i =? S m) eqn:first; [|reflexivity].
+  apply Nat.eqb_eq in first. subst i. destruct fuel as [|fuel]; [lia|].
+  rewrite !composite_boundary_cmp.
+  destruct (composite_matched_cut false m H v ltac:(lia)) as (size & prefix & top). fold F in size, prefix, top.
+  assert (old_size : dim (upto (S m) H) = S m) by (rewrite upto_dimension; lia).
+  rewrite !composite_boundary_at_cut by assumption. cbn [hom_of].
+  rewrite prefix, composite_nested_prefix by lia.
+  unfold composite_face_kind, src, tgt.
+  rewrite !composite_prefix_face by lia. now rewrite top.
 Qed.
 
 Local Lemma composite_match_prefix after m H v i : m < i ->
@@ -99,7 +152,7 @@ Local Lemma composite_boundary_formed Σ Γ fuel after m H v f :
   derivable Σ (j_tm Γ v (ty_of (upto m H))) ->
   (forall i u, m < i -> i < dim H -> derivable Σ (j_tm Γ u (ty_of (upto i H))) ->
     let F := composite_matched_partner after m H v in
-    let out := cmp_ fuel after m (Cel (upto i H) u) (Cel F f) in
+    let out := cmp_face (cmp_ fuel) after m i (Cel (upto i H) u) (Cel F f) in
     derivable Σ (j_tm Γ (term out) (ty_of (hom_of out)))) ->
   derivable Σ (j_ty Γ (ty_of (composite_boundary fuel after m H
     (Cel (composite_matched_partner after m H v) f)))).
@@ -108,6 +161,8 @@ Proof.
   set (F := composite_matched_partner after m H v).
   set (K := composite_boundary fuel after m H (Cel F f)).
   assert (dim_K : dim K = dim H) by apply composite_boundary_dimension.
+  destruct (composite_matched_cut after m H v within) as (dim_F & _ & _).
+  fold F in dim_F.
   assert (formed_prefix : forall i, i <= dim H ->
     derivable Σ (j_ty Γ (ty_of (upto i K))) /\ all_to (ty_of (upto i K))).
   {
@@ -154,9 +209,14 @@ Proof.
           (Logic.proj2 (Nat.eqb_neq i m) ltac:(lia)).
         rewrite prefix_image.
         specialize (typed_faces i s after_m inside old_src).
+        pose proof (composite_normalized_face_hom fuel after m H v f i s
+          after_m inside ltac:(lia)) as aligned.
+        fold F in aligned. cbn zeta in typed_faces. fold F in typed_faces.
+        rewrite aligned in typed_faces.
         rewrite <- (composite_boundary_cmp fuel after m (upto i H) s (Cel F f)).
         rewrite (composite_fuel_stable (S fuel) fuel) by
-          (cbn [hom_of]; rewrite upto_dimension; lia).
+          (cbn [hom_of]; rewrite composite_fuel_bound_matched by lia;
+           rewrite upto_dimension; lia).
         exact typed_faces.
       + rewrite (Logic.proj2 (Nat.ltb_lt i m) before).
         rewrite prefix_image, composite_boundary_before by
@@ -173,9 +233,14 @@ Proof.
           (Logic.proj2 (Nat.eqb_neq i m) ltac:(lia)).
         rewrite prefix_image.
         specialize (typed_faces i t after_m inside old_tgt).
+        pose proof (composite_normalized_face_hom fuel after m H v f i t
+          after_m inside ltac:(lia)) as aligned.
+        fold F in aligned. cbn zeta in typed_faces. fold F in typed_faces.
+        rewrite aligned in typed_faces.
         rewrite <- (composite_boundary_cmp fuel after m (upto i H) t (Cel F f)).
         rewrite (composite_fuel_stable (S fuel) fuel) by
-          (cbn [hom_of]; rewrite upto_dimension; lia).
+          (cbn [hom_of]; rewrite composite_fuel_bound_matched by lia;
+           rewrite upto_dimension; lia).
         exact typed_faces.
   }
   pose proof (Logic.proj1 (formed_prefix (dim H) (Nat.le_refl _))) as typed.
@@ -198,6 +263,24 @@ Proof.
     + replace i with (dim (with_face (Hom base g fs) k s t)).
       * now rewrite composite_upto_all.
       * rewrite with_face_dimension in bound |- *. unfold dim in bound |- *. cbn [faces] in *. lia.
+Qed.
+
+Local Lemma composite_matched_formed Σ Γ after m H v :
+  m < dim H -> all_to (ty_of H) ->
+  derivable Σ (j_ty Γ (ty_of H)) ->
+  derivable Σ (j_tm Γ v (ty_of (upto m H))) ->
+  let F := composite_matched_partner after m H v in
+  derivable Σ (j_ty Γ (ty_of F)) /\ all_to (ty_of F).
+Proof.
+  intros inside directed formed v_typed F.
+  destruct (composite_typed_face Σ Γ H m inside formed) as (base & source & target & gap).
+  assert (kind : composite_face_kind H m = To) by now apply composite_directed_kind.
+  rewrite kind in gap.
+  unfold F, composite_matched_partner. rewrite reflexivity_type_add_face, kind.
+  split.
+  - destruct after; now apply reflexivity_cell_formation.
+  - cbn [all_to]. split; [reflexivity|].
+    apply composite_prefix_all_to; [lia|exact directed].
 Qed.
 
 Definition composite_templates_coherent : Prop :=
@@ -236,11 +319,33 @@ Proof.
       { now rewrite composite_nested_prefix by lia. }
       assert (a_prefix : derivable Σ (j_tm Ω a (ty_of (composite_matched_partner after m (upto i U) w)))).
       { now rewrite composite_match_prefix by lia. }
-      pose proof (IH Ω after m (upto i U) u w a ltac:(lia) ltac:(lia)
-        base_U (composite_prefix_all_to U i ltac:(lia) directed_U) gap_U
-        (composite_typed_prefix Σ Ω U i ltac:(lia) formed_U)
-        u_typed w_prefix a_prefix) as recursive.
-      rewrite composite_match_prefix in recursive by lia. exact (Logic.proj2 recursive).
+      set (F := composite_matched_partner after m U w).
+      assert (regular : let out := cmp_ fuel after m (Cel (upto i U) u) (Cel F a) in
+        derivable Σ (j_tm Ω (term out) (ty_of (hom_of out)))).
+      {
+        pose proof (IH Ω after m (upto i U) u w a ltac:(lia) ltac:(lia)
+          base_U (composite_prefix_all_to U i ltac:(lia) directed_U) gap_U
+          (composite_typed_prefix Σ Ω U i ltac:(lia) formed_U)
+          u_typed w_prefix a_prefix) as recursive.
+        rewrite composite_match_prefix in recursive by lia. exact (Logic.proj2 recursive).
+      }
+      fold F. unfold cmp_face. destruct after; [exact regular|].
+      destruct (i =? S m) eqn:first; [|exact regular].
+      apply Nat.eqb_eq in first. subst i.
+      destruct (composite_matched_cut false m U w valid) as (F_size & F_prefix & _).
+      fold F in F_size, F_prefix.
+      destruct (composite_matched_formed Σ Ω false m U w valid directed_U formed_U w_typed)
+        as [F_formed F_directed]. fold F in F_formed, F_directed.
+      destruct (composite_typed_face Σ Ω U m valid formed_U) as (_ & _ & new_endpoint & _).
+      assert (new_typed : derivable Σ (j_tm Ω (tgt U m) (ty_of (upto m F)))).
+      { now rewrite F_prefix. }
+      pose proof (composite_swapped_match m U w valid) as opposite. fold F in opposite.
+      assert (new_partner : derivable Σ
+        (j_tm Ω u (ty_of (composite_matched_partner true m F (tgt U m))))).
+      { now rewrite opposite. }
+      pose proof (IH Ω true m F a (tgt U m) u ltac:(lia) ltac:(lia)
+        base_U F_directed gap_U F_formed a_typed new_typed new_partner) as recursive.
+      rewrite opposite in recursive. exact (Logic.proj2 recursive).
     }
     split.
     + unfold out. rewrite composite_boundary_cmp.

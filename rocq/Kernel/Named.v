@@ -68,10 +68,14 @@ Definition arrow_of (H : hom) := arrow_in (gap_of H) H.
 Definition replace_faces (m : nat) (H : hom) (low : kind * tm * tm) (up : nat -> tm -> tm) : hom :=
   Hom (base_of H) (gap_of H) (map (fun p => let '(i, (k, s, t)) := p in
     if i <? m then (k, s, t) else if i =? m then low else (k, up i s, up i t)) (combine (seq 0 (dim H)) (faces H))).
+(* At the first face above the join, precomposition becomes composition of two
+   cells of the same dimension. Use the same coherence as [pcmp] at that dimension. *)
+Definition cmp_face (go : bool -> nat -> cel -> cel -> cel) (after : bool) (m i : nat) (t f : cel) : cel :=
+  if after then go true m t f else if i =? S m then go true m f t else go false m t f.
 Fixpoint cmp_ (n : nat) (after : bool) (m : nat) (t f : cel) : cel := match n with 0 => t | S n =>
   let H := hom_of t in
   let ends (H F : hom) := let k := fst (fst (nth m (faces H) dface)) in if after then (k, src H m, tgt F m) else (k, src F m, tgt H m) in
-  let whole (H : hom) (f : cel) := replace_faces m H (ends H (hom_of f)) (fun i s => term (cmp_ n after m (Cel (upto i H) s) f)) in
+  let whole (H : hom) (f : cel) := replace_faces m H (ends H (hom_of f)) (fun i s => term (cmp_face (cmp_ n) after m i (Cel (upto i H) s) f)) in
   let o := shape_size H in let G := generic 0 H in
   let F := with_face (upto m G) (fst (fst (nth m (faces H) dface))) (if after then tgt G m else var (S o)) (if after then var (S o) else src G m) in
   Cel (whole H f) (gencoh (generic_ctx 0 H ++ [ty_of G; ty_of (upto m G); ty_of F]) (ty_of (whole G (Cel F (var (S (S o))))))

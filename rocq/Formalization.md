@@ -189,7 +189,7 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 `Facts/CompositeTemplateChains.v` · `composite_template_exactly_one` proves uniqueness for the indicated source and target chains. Composition at the highest face uses the two top generators. Composition at a lower face uses only the higher generator.
 
-`Facts/CompositeTemplateSC.v` · `composite_template_the_cell` evaluates the actual boundary faces. `Facts/CompositeTemplateCoherence.v` · `composite_template_coherent` proves coherence of the generic result. Thus `Facts/CompositeBoundaryTyping.v` · `composite_fuel_typed` forms the result and types the composite for both orders, given matching endpoints and sufficient recursion depth. The required endpoint agreement can fail for the [dimension-two arrow join](../notes/reviews/arrow-dimension-two-join.md).
+`Facts/CompositeTemplateSC.v` · `composite_template_the_cell` evaluates the actual boundary faces. `Facts/CompositeTemplateCoherence.v` · `composite_template_coherent` proves coherence of the generic result. Thus `Facts/CompositeBoundaryTyping.v` · `composite_fuel_typed` forms the result and types the composite for both orders, given matching endpoints and sufficient recursion depth. `Facts/CompositeTemplateValues.v` · `composite_swapped_value` treats precomposition at the first face above the join. The [dimension-two arrow join](../notes/reviews/arrow-dimension-two-join.md) explains why the order of the arguments matters.
 
 `Facts/ArrowRuleZero.v` · `arrow_map_comparison_formation` forms the last comparison from typed terms for the three preceding declarations. `arrow_map_rule_formation` proves formation at all four indices of (arrow) when the input is a map. Index 3 in positive dimensions remains open.
 

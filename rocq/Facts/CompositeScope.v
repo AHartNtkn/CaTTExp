@@ -78,14 +78,14 @@ Lemma cmp_fuel_scope fuel after m n t f :
   m < dim (hom_of t) -> m < dim (hom_of f) ->
   scoped_cel n (cmp_ fuel after m t f).
 Proof.
-  revert n t f. induction fuel as [|fuel IH]; intros n [H t] f tc fc m_H m_f; [exact tc|].
+  revert after n t f. induction fuel as [|fuel IH]; intros after n [H t] f tc fc m_H m_f; [exact tc|].
   cbn [hom_of] in m_H.
   destruct tc as [H_scope t_scope]. destruct fc as [f_scope term_f].
   set (ends := fun H F =>
     let k := fst (fst (nth m (faces H) dface)) in
     if after then (k,src H m,tgt F m) else (k,src F m,tgt H m)).
   set (whole := fun H f => replace_faces m H (ends H (hom_of f))
-    (fun i s => term (cmp_ fuel after m (Cel (upto i H) s) f))).
+    (fun i s => term (cmp_face (cmp_ fuel) after m i (Cel (upto i H) s) f))).
   assert (whole_scope : forall depth H f,
     scoped_hom depth H -> scoped_cel depth f ->
     m < dim H -> m < dim (hom_of f) -> scoped_hom depth (whole H f)).
@@ -96,8 +96,12 @@ Proof.
       unfold ends. destruct after; now split.
     - intros i s after_m valid s_scope.
       assert (m_prefix : m < dim (upto i U)) by (rewrite upto_dimension; lia).
-      exact (Logic.proj2 (IH depth (Cel (upto i U) s) v
-        (conj (scoped_upto depth i U U_scope) s_scope) v_scope m_prefix m_v)). }
+      assert (prefix_scope : scoped_cel depth (Cel (upto i U) s)) by
+        (split; [now apply scoped_upto|exact s_scope]).
+      unfold cmp_face. destruct after; [|destruct (i =? S m)].
+      + exact (Logic.proj2 (IH true depth (Cel (upto i U) s) v prefix_scope v_scope m_prefix m_v)).
+      + exact (Logic.proj2 (IH true depth v (Cel (upto i U) s) v_scope prefix_scope m_v m_prefix)).
+      + exact (Logic.proj2 (IH false depth (Cel (upto i U) s) v prefix_scope v_scope m_prefix m_v)). }
   set (G := generic 0 H). set (o := shape_size H).
   assert (m_G : m < dim G) by (unfold G; now rewrite generic_dimension).
   assert (G_scope : scoped_hom o G) by apply generic_hom_scope.

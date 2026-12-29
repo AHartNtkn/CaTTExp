@@ -74,7 +74,29 @@ So associativity follows if ζ(m) ≡ m for a generic arrow m of Z.
 - *At points* ζ(e) ≡ e holds without associativity: by (con) at (mor) it is enough to look at the object ⊤ ⊔ ⊤ with the points z and e. There ℓ is an arrow out of e, and the family with fibre ⊤ over e and ∅ over z shows that it is an identity.
 - *At arrows* the same reduction leads to ζ(i) ≡ i in I. The naturality square of ℓ gives a directed cell between them, and s gives one back. A family that tells two arrows 0 → 1 of I apart has homs of I as its fibres, and that this is a fibration is what associativity gives. `connections-from-descent.md` §3a met the same obstacle.
 
-**mix(I | I) for min.** It follows if every cell (S, ⟦D²⟧, T ▸ I) is invertible, with a parameter on both sides. The last gap alone, (S, ⟦D²⟧ ▸ I), is not enough: this is where `derive-connections.md` failed. The one written proof is `connection-marks.md`. It goes through comma fibrations, and `fibrations-from-cells.md` Proposition 1 proves that commas are fibrations with the associator. It is also written for older rules, (GLB-Σ) among them. So for the present sheet there is no written proof of mix(I | I), with or without associativity.
+### The map E → Z, written out
+
+*2026-12-29, unread. It replaces the sketch in "An attempt to avoid them".* E → I is the family from (lift) into ⋆ with the ends ⊤ and Z and the transport z : ⊤ → Z. Write p for its map, α, ℓ for its lifts, ∗ for its point over 0, i₁ : Z → E for the end 1, and λ : ∗ → i₁ z for the lift of i at ∗. Let q : y → z be an arrow of Z.
+
+1. *Transport to the end 1.* max gives a map I → [I, I], s ↦ (s → 1). Put R(e) := α(e, p e → 1), a map E → Z. Then R(∗) ≡ z, since the transport is z, and i₁ ; R ≡ ζ.
+2. *Two arrows of* Π := ∀(X; x : X → I, e : E ↓ x → Z).
+   - c₁ lies over the constant map 0. There E ↓ x is (E ↓ 0) × I, and c₁ is the projection to I followed by q. It goes from the constant y to the constant z.
+   - c₂ lies over 1_I and is α ; R : E ↓ I → Z. At s = 0 it factors through the fibre at 0, which is ⊤, so it is constant at R(∗) ≡ z.
+   - So c := c₁ ; c₂ is an arrow over 1₀ ; i ≡ i, that is, a map ĉ : E ↓ I → Z.
+3. *The map.* φ_q(e) := ĉ(e, p e, 1). Then φ_q(∗) ≡ y. On the end 1 only c₂ counts, so i₁ ; φ_q ≡ ξ := ζ ; ζ, and neither ξ nor this cell depends on q.
+4. *Its value at λ.* The arrow (λ, i) : (∗, 0, 1₀) → (i₁ z, 1, 1₁) of E ↓ I is a composite a₁ ; a₂. Here a₁ keeps ∗ and moves s along i, and a₂ is λ at s = 1. For the plain choice of a₁ the filler of a₁ ; a₂ is some cell of type ≡, not known to be the unit cell. *No pasting law is needed:* changing the filler of a₁ by a cell of type ≡ changes that of a₁ ; a₂ by the same cell, by (con) at (≡). So a₁ can be chosen to make them agree. In the same way a₁ is made from its parts over 1₀ and over i. On the first part ĉ is q. On the second part, and on a₂, only c₂ counts. So φ_q(λ) ≡ (q ; κ₁) ; κ₂ with arrows κ₁, κ₂ between points that are ≡ z, and neither depends on q.
+5. *κ₁ and κ₂ are identities.* They are terms over (Z : ⋆, z : ⊤ → Z) alone. By (con) at (mor), for the morphism z : (⊤, 1) → (Z, z), it is enough to have κ ≡ 1 at Z := ⊤, and there all arrows are identities. The same argument gives ξ(z) ≡ z. So φ_q(λ) ≡ q.
+6. *Conclusion.* As in Theorem B, λ ; v ≡ (λ ; i₁ m) ; i₁ n with v ≡ i₁(w). Apply φ_q: (q ; ξm) ; ξn ≡ q ; ξw. At q := 1_z this gives ξw ≡ ξm ; ξn. Hence
+```
+(q ; ξm) ; ξn  ≡  q ; (ξm ; ξn)
+```
+in K₀, for all composable q, m, n. ∎
+
+With Theorem C (§4a) ζ ≡ 1, so ξ ≡ 1. So **K₀ with (P) proves associativity of arrows.** This uses (lift) into ⋆ and not (universal) or (effective).
+
+**mix(I | I) for min.** It follows if every cell (S, ⟦D²⟧, T ▸ I) is invertible, with a parameter on both sides. The last gap alone, (S, ⟦D²⟧ ▸ I), is not enough: this is where `derive-connections.md` failed. The one written proof is `connection-marks.md`. It goes through comma fibrations, and `fibrations-from-cells.md` Proposition 1 proves that commas are fibrations with the associator. It is written for older rules, (GLB-Σ) among them.
+
+*Corrected 2026-12-29.* An earlier version of this paragraph said that the present sheet has no proof. **With the whole of (coh) there is one,** from two results in other notes: I is `trunc 1`, so it has the `grpd_2` datum (`descent-and-what-it-gives.md` §4.5, at the pasting diagram D¹, checked), and then the top cell of every (S, ⟦D²⟧, T ▸ I) is invertible, in its gap (`groupoid-on-the-right.md` §9, Proposition D, read twice). The square of min at generic arrows is such a cell, by (tensor) and (shape). In K₀ this is no proof, since the first result goes through homs as free fibrations, so through associativity.
 
 **Where a separating model would have to differ.** By Theorem A, I × I is not the commuting square there: I has a 2-cell, at a generic parameter, that is not invertible. By Theorem B, (effective) fails at a cone. The directed associators exist in both directions, so the model has to tell "cells in both directions, at every level" from ≡. The sheet does tell these apart: no rule concludes a ≡ b from infinitely many cells. So a separating model is not excluded by anything here.
 
@@ -99,9 +121,12 @@ In words: a triangle followed by a 2-cell is the triangle pasted with that 2-cel
 
 All of it holds with a parameter, so for a cell a between maps T → E.
 
-**Consequence.** ℓ at an identity is cocartesian over an identity, so θ is invertible there and ζ ≡ 1_Z as a map. With the attempt in §4, associativity of arrows follows in K₀ from (P). The steps of that attempt are only sketched there, and they have to be written out before this counts as proved.
+**Consequence.** ℓ at an identity is cocartesian over an identity, so θ is invertible there and ζ ≡ 1_Z as a map. With the map E → Z of §4, associativity of arrows follows in K₀ from (P).
 
-**What is left** is (P). It says how the square of a composite is pasted from two squares, in the case where three of the sides are identities. The obvious proof compares the two sides as maps out of the object of all [y; m] and gives a directed cell, so it moves the question up one dimension. I have no derivation and no model.
+**What is left** is (P). Write ŷ := [y; 1] : r → r ; y.
+- *(P) has two parts.* For m = 1 it says ŷ ; [1; κ] ≡ [y; κ]. Given that, (P) for general m says (ŷ ; [1; m]) ; [1; κ] ≡ ŷ ; ([1; m] ; [1; κ]), if m · κ is taken to be composition in the hom. So (P) does contain one special associativity in u↓E, of a triangle with two vertical arrows, although it does not look like it.
+- *What I tried.* Moving y to an identity with a connection, and comparing both sides as maps out of the object of all [y; m]. Each gives a directed cell between the two sides of (P), and one in the other direction from the other gap, one dimension higher than before. None gives a cell of type ≡.
+- *What this suggests.* Every direct argument in K₀ gives cells in both directions at every level, and (eqv) needs cells of type ≡ to start from. That is how a separating model would behave, but it is no proof of independence. I have no model.
 
 ## 5. What this says about the sheet
 
@@ -113,5 +138,4 @@ Nothing changes on it. If either input gets a proof that avoids associativity, t
 |---|---|
 | (P) of §4a, or mix(I \| I) for min, or (effective) at a cone, without associativity; or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
 | Contexts with cells of dimension ≥ 2, and with several factors | the same thread |
-| The map E → Z of §4, written out | the same thread |
 | An independent reading of §§2 to 4a and of the prompt | "Check kernel derivations and decidability" |

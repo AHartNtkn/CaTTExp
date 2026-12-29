@@ -9,7 +9,7 @@ You ask for R : E → Z with Rj = id and Rλ = 1_z. Let α(e, f) be the end of t
 - Rj = ζ, where ζ(e) := α(e, 1) is transport along an identity. It comes with a cocartesian arrow a : id → ζ of maps Z → Z, over the identity.
 - Rλ = 1_z, under the following **naturality assumption**. Then Rλ is the image of the same arrow for Z = ⊤, and that is an identity. In the same way ζ(z) = z.
 
-*Naturality assumption.* A map of data in 6, that is, maps E₀ → E₀′ and E₁ → E₁′ over A that commute with h and h′, induces a map between the families over A ⊗ I. It has the given restrictions to the ends, it sends chosen lifts to chosen lifts, and all this is functorial. We have not derived this from 1–10. It holds for (∞,∞)-categories with the Gray tensor product. Please assume it in addition to 1–10.
+*Naturality assumption.* A map of data in 6, that is, maps E₀ → E₀′ and E₁ → E₁′ over A that preserve cocartesian arrows and commute with h and h′, induces a map between the families over A ⊗ I. It has the given restrictions to the ends, it sends chosen lifts to chosen lifts, and all this is functorial. Only A = ⊤ is used in this section, and there E₀ → E₀′ and E₁ → E₁′ may be any maps that commute with h and h′. We have not derived this from 1–10. It holds for (∞,∞)-categories with the Gray tensor product. Please assume it in addition to 1–10.
 
 It is enough that ζ is an equivalence: then R followed by the inverse of ζ is the extension you need. So, with the naturality assumption, associativity follows from a positive answer to Question A.
 

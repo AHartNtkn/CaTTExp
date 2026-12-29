@@ -2,6 +2,7 @@
    as its type, and the current statements must have no global assumptions. *)
 From CaTTExp Require Import Statements.
 From CaTTExp.Facts Require Import CompleteRenaming CompleteSubstitution FiniteSubstitution UniqueTypes.
+From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeFormation.
 
 Definition proof_Thm1 : Statements.Thm1 := CompleteRenaming.renaming_and_weakening.
 Print Assumptions proof_Thm1.
@@ -14,3 +15,15 @@ Print Assumptions proof_Thm3.
 
 Definition proof_Thm5 : Statements.Thm5 := UniqueTypes.unique_types.
 Print Assumptions proof_Thm5.
+
+Definition proof_Thm6_arrow : Statements.Thm6_arrow :=
+  conj ArrowFormation.arrow_tensor_formation
+  (conj ArrowEndpointRules.arrow_at_end_typed
+  (conj ArrowFormation.arrow_at_arrow_typed
+  (conj ArrowMoveZero.arrow_move_zero_typed
+  (conj ArrowFormation.arrow_higher_move_typed
+  (conj ArrowFormation.arrow_rule_formation
+  (conj ArrowFormation.arrow_telescope_formation
+  (conj ArrowTelescopeFormation.arrow_contraction_point_typing
+        ArrowTelescopeFormation.arrow_contraction_beta_formation))))))).
+Print Assumptions proof_Thm6_arrow.

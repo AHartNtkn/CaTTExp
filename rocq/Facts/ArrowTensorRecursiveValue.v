@@ -1,5 +1,5 @@
 (* The value is unchanged by the internal padding and accumulates both final joins. *)
-From CaTTExp.Kernel Require Import Rules.
+From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import ArrowFuel ArrowTensorBoundarySyntax CompositeBoundarySyntax CompositeEvaluation
   CompositeScope CompositeTemplate ReflexivityTemplate.
 Import ListNotations.

@@ -105,7 +105,7 @@ Proof.
     destruct lf; now repeat constructor.
 Qed.
 
-Local Lemma residual_object_typed Σ Γ lf A C :
+Lemma residual_object_typed Σ Γ lf A C :
   definitions_ok Σ -> derivable Σ (j_tm Γ A star) -> derivable Σ (j_tm Γ C star) ->
   derivable Σ (j_tm Γ (resid lf A C) star).
 Proof.
@@ -150,7 +150,7 @@ Proof.
   - exact (sub_tm_identity X var (fun _ => eq_refl)).
 Qed.
 
-Local Lemma residual_generator_typed Σ Γ lf A C :
+Lemma residual_generator_typed Σ Γ lf A C :
   definitions_ok Σ -> derivable Σ (j_tm Γ A star) -> derivable Σ (j_tm Γ C star) ->
   derivable Σ (j_tm Γ (gen (res_sg lf A C) 1)
     (maps (if lf then [A;resid lf A C] else [resid lf A C;A]) C)).

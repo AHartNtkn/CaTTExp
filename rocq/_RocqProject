@@ -173,6 +173,9 @@ Facts/ArrowTensorAmbient.v
 Facts/ArrowTensorTemplateCell.v
 Facts/ArrowTensorTemplateCoherence.v
 Facts/ArrowFormation.v
+Facts/DoubleWhiskFormation.v
+Facts/ProductSquareFormation.v
+Facts/ProductSquareTyping.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

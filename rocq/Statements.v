@@ -75,3 +75,79 @@ Definition Thm5 : Prop :=
     derivable Σ (j_tm Γ t A) ->
     derivable Σ (j_tm Γ t B) ->
     A = B.
+
+(* Thm 6 item 5, with the arrow cases of telescope and contraction-β
+   formation. The two move clauses apply to the raw term mv. *)
+Definition Thm6_arrow : Prop :=
+  (forall Σ Γ Xs Ys Z bs p q,
+    let n := length Xs in
+    let H := arr_hom Xs Ys Z bs in
+    definitions_ok Σ ->
+    derivable Σ (j_ty Γ (ty_of H)) ->
+    derivable Σ (j_tm Γ p (ty_of (arr_end n H false))) ->
+    derivable Σ (j_tm Γ q (ty_of (arr_end n H true))) ->
+    derivable Σ (j_ty Γ (ty_of (tens (the_I n) H p q)))) /\
+  (forall Σ Γ Xs Ys Z bs c b,
+    let n := length Xs in
+    let H := arr_hom Xs Ys Z bs in
+    let A := ty_of (arr_end n H b) in
+    definitions_ok Σ ->
+    derivable Σ (j_ty Γ (ty_of H)) ->
+    derivable Σ (j_tm Γ c (ty_of H)) ->
+    derivable Σ (j_ty Γ A) /\
+    derivable Σ (j_tm Γ (term (at_end (the_I n) b (Cel H c))) A)) /\
+  (forall Σ Γ Xs Ys Z bs c,
+    let H := arr_hom Xs Ys Z bs in
+    let v := at_arrow (the_I (length Xs)) (Cel H c) in
+    definitions_ok Σ ->
+    derivable Σ (j_ty Γ (ty_of H)) ->
+    derivable Σ (j_tm Γ c (ty_of H)) ->
+    derivable Σ (j_tm Γ (term v) (ty_of (hom_of v)))) /\
+  (forall Σ Γ Xs Ys Z a b p q m k l,
+    let n := length Xs in
+    let H := arr_hom Xs Ys Z [] in
+    let B := maps (Xs ++ Ys) Z in
+    let A := cell To n B a b in
+    let gap := length (Xs ++ Ys) in
+    derivable Σ (j_ty Γ A) ->
+    derivable Σ (j_tm Γ p B) ->
+    derivable Σ (j_tm Γ q B) ->
+    derivable Σ (j_tm Γ m A) ->
+    derivable Σ (j_tm Γ k (cell Eq gap B a p)) ->
+    derivable Σ (j_tm Γ l (cell Eq gap B b q)) ->
+    derivable Σ (j_tm Γ (mv n H a b p q m k l) (ty_of (tens (the_I n) H p q)))) /\
+  (forall Σ Γ Xs Ys Z bs a b a' b' m k l,
+    let n := length Xs in
+    let H := arr_hom Xs Ys Z bs in
+    let A := ty_of (arr_end n H false) in
+    let B := ty_of (arr_end n H true) in
+    let I := the_I n in
+    definitions_ok Σ -> bs <> [] ->
+    derivable Σ (j_ty Γ (ty_of H)) ->
+    derivable Σ (j_ty Γ A) ->
+    derivable Σ (j_ty Γ B) ->
+    derivable Σ (j_tm Γ a A) ->
+    derivable Σ (j_tm Γ b B) ->
+    derivable Σ (j_tm Γ a' A) ->
+    derivable Σ (j_tm Γ b' B) ->
+    derivable Σ (j_tm Γ k (eqT A a a')) ->
+    derivable Σ (j_tm Γ l (eqT B b b')) ->
+    derivable Σ (j_tm Γ m (ty_of (tens I H a b))) ->
+    derivable Σ (j_tm Γ (mv n H a b a' b' m k l) (ty_of (tens I H a' b')))) /\
+  (forall Σ Γ Xs Ys Z bs p q r i A ps,
+    definitions_ok Σ ->
+    rule_tm Σ Γ (arr Xs Ys Z bs p q r i) = Some (ps, A) ->
+    Forall (derivable Σ) ps ->
+    derivable Σ (j_ty Γ A)) /\
+  (forall Σ Γ Xs Ys Z bs p q r T δ,
+    definitions_ok Σ ->
+    telescope_contracts Σ Γ (eArr Xs Ys Z bs p q r) T δ ->
+    derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T)) /\
+  (forall Σ Γ Xs Ys Z bs p q r T δ,
+    telescope_contracts Σ Γ (eArr Xs Ys Z bs p q r) T δ ->
+    derivable Σ (j_args Γ δ T)) /\
+  (forall Σ Γ Xs Ys Z bs p q r D t A ps,
+    definitions_ok Σ ->
+    rule_tm Σ Γ (conb (eArr Xs Ys Z bs p q r) D t) = Some (ps, A) ->
+    Forall (derivable Σ) ps ->
+    derivable Σ (j_ty Γ A)).

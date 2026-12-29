@@ -181,6 +181,8 @@ These theorems concern the Rocq functions and current kernel relations. They do 
 
 When all names used by the family premises are available, the proof transports the original witness by substitution. This includes the empty list of witnesses.
 
+Def 11 requires both families and their data to be displayed on each component of a family contraction. A separate issue arises when (mor) ends with the first part of a family cell. The [F7 prefix example](../notes/reviews/f7-first-part-contraction.md) shows why the literal pullback of the target map in §4.6 of the paper argument needs a compatibility cell absent from this prefix. The current `Morphisms.v` uses ordinary whiskering into the original target total object for this example. Its relationship to the full family comparison remains open.
+
 Both `step_at` and `try_step` use `contraction_dimension` to select an equality of highest ambient dimension. Objects have dimension zero and multimaps have dimension one. The hom degree `levels` still counts multimaps in degree zero. In `Tests/ContractionDomain.v`, an equality between maps must be removed before an equality between objects, even when the latter occurs first in the search order.
 
 The following example shows why choice independence needs the hypothesis.

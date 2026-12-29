@@ -1454,12 +1454,41 @@ impl Checker {
                                                                                                 let mut ws = vec![]; if let Ok(t) = self.infer(x) { self.tms_in_ty_c(t, &mut ws); }
                                                                                                 let mut s8 = ws.clone(); let mut hit = false; let mut sn8 = std::collections::HashSet::new();
                                                                                                 while let Some(z) = s8.pop() { if !sn8.insert(z) { continue; } if z == thl { hit = true; break; } if let Tm::Sg(_, _, a8) | Tm::Coh(_, a8) | Tm::MM(_, a8) = self.st.tmd(z).clone() { s8.extend(a8); } }
-                                                                                                if !hit && self.pp(x).contains("acs_tas2") { if !fz.contains(&x) { fz.push(x); } continue; }
+                                                                                                let has_tas = { let mut s9 = vec![x]; let mut sn9 = std::collections::HashSet::new(); let mut h9 = false; while let Some(z) = s9.pop() { if !sn9.insert(z) { continue; } if self.abc_hname(z).map(|h| h == "acs_tas2").unwrap_or(false) { h9 = true; break; } if let Tm::Sg(_, _, a9) | Tm::Coh(_, a9) | Tm::MM(_, a9) = self.st.tmd(z).clone() { s9.extend(a9); } } h9 };
+                                                                                                if !hit && has_tas && matches!(self.st.tmd(x), Tm::Sg(..)) { if !fz.contains(&x) { eprintln!("OTK: freeze {}", self.pp(x).chars().take(100).collect::<String>()); fz.push(x); } continue; }
                                                                                                 match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st7.extend(a), _ => {} }
                                                                                             }
                                                                                         }
+                                                                                        if std::env::var("KNN_UT_TASDBG").is_ok() {
+                                                                                            // where acs_tas2 occurs outside the frozen terms: the chain of heads above it
+                                                                                            let mut stp: Vec<(TmId, Vec<String>)> = vec![(rn_, vec!["R_n".into()]), (ika_, vec!["IKA".into()])]; let mut snp = std::collections::HashSet::new(); let mut shown = 0;
+                                                                                            while let Some((x, path)) = stp.pop() {
+                                                                                                if fz.contains(&x) || !snp.insert(x) { continue; }
+                                                                                                let hn = self.abc_hname(x).unwrap_or_else(|| match self.st.tmd(x) { Tm::Sg(k, _, _) => format!("{:?}", k).chars().take(12).collect(), _ => "?".into() });
+                                                                                                if hn == "acs_tas2" { if shown < 6 { eprintln!("OTK: tas2 at {}", path.join(" > ")); } shown += 1; continue; }
+                                                                                                if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); for w in ws { let mut p2 = path.clone(); p2.push(format!("ty({})", hn)); stp.push((w, p2)); } }
+                                                                                                if let Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) = self.st.tmd(x).clone() { for (k, y) in a.into_iter().enumerate() { let mut p2 = path.clone(); p2.push(format!("{}#{}", hn, k)); stp.push((y, p2)); } }
+                                                                                            }
+                                                                                            eprintln!("OTK: tas2 occurrences outside frozen: {}", shown);
+                                                                                        }
                                                                                         eprintln!("OTK: freezing {} terms", fz.len());
                                                                                         std::env::set_var("KJ_FREEZE_IDS", fz.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(","));
+                                                                                    }
+                                                                                    if std::env::var("KNN_UT_AUTOC").is_ok() {
+                                                                                        // signature terms with c₁f or c₂f among their arguments stay atoms (their types change with θu_x)
+                                                                                        let cfs: Vec<TmId> = { let mut v = vec![]; for &x in [c[g - 1]].iter() { v.push(x); } for &x in [c2[g - 1]].iter() { v.push(x); } v };
+                                                                                        let _ = cfs;
+                                                                                        let mut st7 = vec![rn_, ika_]; let mut sn7 = std::collections::HashSet::new(); let mut au: Vec<TmId> = vec![];
+                                                                                        while let Some(x) = st7.pop() {
+                                                                                            if !sn7.insert(x) { continue; }
+                                                                                            if let Ok(t) = self.infer(x) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st7.extend(ws); }
+                                                                                            if let Tm::Sg(_, _, a) = self.st.tmd(x).clone() {
+                                                                                                if a.iter().any(|y| { let ps = self.pp(*y); ps == "c1f" || ps == "c2f" }) && !au.contains(&x) { au.push(x); }
+                                                                                            }
+                                                                                            match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st7.extend(a), _ => {} }
+                                                                                        }
+                                                                                        for x in &au { eprintln!("OTK: auto {}", self.pp(*x).chars().take(90).collect::<String>()); }
+                                                                                        std::env::set_var("KGEN_AUTO_IDS", au.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(","));
                                                                                     }
                                                                                     let jr = self.rt_jarr(rn_, ika_, &a2u[..7], &exr2);
                                                                                     std::env::remove_var("KJ_FREEZE_IDS");

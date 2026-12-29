@@ -2810,7 +2810,7 @@ impl Checker {
                 Tm::Coh(_, args) | Tm::MM(_, args) => stack.extend(args),
                 Tm::Sg(_, _, a) if is_obj => stack.extend(a),
                 _ if is_obj => {}
-                Tm::Sg(k0, b0, a) if std::env::var("KGEN_NOAUTO_ON").is_ok() && matches!(k0, SgK::Lift(_) | SgK::Nat(_) | SgK::NatB(_) | SgK::Unit(_) | SgK::UnitB(_) | SgK::Up(_) | SgK::Car(_)) && !ex.iter().any(|e| matches!(self.st.tmd(*e), Tm::Sg(k2, b2, a2) if *b2 == b0 && *a2 == a && *k2 != k0)) => stack.extend(a),
+                Tm::Sg(k0, b0, a) if std::env::var("KGEN_NOAUTO_ON").is_ok() && !std::env::var("KGEN_AUTO_IDS").unwrap_or_default().split(',').any(|x| x.parse::<TmId>().ok() == Some(t)) && matches!(k0, SgK::Lift(_) | SgK::Nat(_) | SgK::NatB(_) | SgK::Unit(_) | SgK::UnitB(_) | SgK::Up(_) | SgK::Car(_)) && !ex.iter().any(|e| matches!(self.st.tmd(*e), Tm::Sg(k2, b2, a2) if *b2 == b0 && *a2 == a && *k2 != k0)) => stack.extend(a),
                 _ => {
                     let mut vs = vec![];
                     self.st.vars_in(t, &mut vs);

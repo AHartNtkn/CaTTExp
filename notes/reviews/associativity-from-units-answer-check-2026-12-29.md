@@ -35,6 +35,6 @@
 | §2 | R : M(x) → Ar(z, x) is an equivalence, so there is b over i with R(b) ≡ 1 and b ; j(–) inverse to R | holds. Both horizontal maps are the comparisons of cocartesian arrows, and the square commutes since R preserves composites |
 | §3 | associativity, in every object and gap | holds. D sends b to the new edge followed by b, for every b over i |
 | §4 | Question A | holds, from §3 with parameters and 8 |
-| §5 | (P) follows from the case (†) | holds. The associator is changed by a loop so that it agrees with the units at (p, 1, 1). Then the path projects to the unit law of y. (†) itself is not proved |
+| §5 | (P) follows from the case (†) | holds. The associator is changed by a loop so that it agrees with the units at (p, 1, 1). Then the path projects to the unit law of y. (†) itself is not proved. Its third step is (P) at y = 1. That is free if the composite of 2-cells is the one in the hom, as in our (P), and otherwise one more case |
 
-If Rλ ≡ 1 is known, as (nat) gives it in the kernel, then λ itself can be taken for b, and §2 is not needed.
+If Rλ ≡ 1 is known, then λ itself can be taken for b, and §2 is not needed.

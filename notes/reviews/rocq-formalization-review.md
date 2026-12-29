@@ -189,7 +189,7 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 
 ### R-9, a family that is never displayed (2026-12-29)
 
-*Open. The rule is decided under S177. The team need not act before that.*
+*Decided the same day: repair (a) below. A second reader (S177) agrees with the argument. The change for the team is Part 5 of [the note on the kernel](../conjectures/outbox/rocq-kernel-change-values-of-entries.md), and Def 14 has the clause. It is open until the Rocq rules have it. The checker refuses the item since `1b69bd8ae`; the rules still allow it.*
 
 - **What happens.** Vignette 99 line 28 has c : Core(Z) → Core(Z) over Γ and an entry a : Core(Z) → W with a ; p ≡ c. It is accepted as an entry over Core(Z), so c counts as a projection of its source.
 - **Why.** `lies_value` asks for a value w with `star_term [] hid (Some Z) w`, whose total object and map are the source and c. For a family over Γ, `family_ok` checks only the scope and the number of its data. In a displayed value those data are typed elsewhere. Here w occurs only in the derivation, so nothing types them. Any map over Γ into Core(Z) passes, with arbitrary terms in place of the lifts. `fixed_map_total` and `family_value` take a w in the same way, and should be read for the same point.

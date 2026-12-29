@@ -340,9 +340,8 @@ Definition natural_b n (P : sg) (C : ty) (D : natural_data) : bool :=
       family_motive_type_b S_ (motive_total S_ F) (motive_total S_ G) C
   end.
 
-Definition depth := 60.
-Definition natural_premises Γ P C D :=
-  if natural_b depth P C D then Some (natural_data_ok Γ D) else None.
+Definition natural_premises_at side_fuel Γ P C D :=
+  if natural_b side_fuel P C D then Some (natural_data_ok Γ D) else None.
 Fixpoint directed_b (A : ty) : bool := match A with cell k _ A _ _ => eqk k To && directed_b A | _ => true end.
 (* A slice parameter is read from the initial carrier's projection. The
    candidate is checked against both the signature and its slice conditions. *)
@@ -362,11 +361,26 @@ Definition any_signature_b (n : nat) (P : sg) : bool :=
    | Some Z => entries_b n AnySignature [] [] (Some Z) (entries P) && over_core_b Z (entries P)
    | None => false end) &&
   match entries P with [] => true | _ :: es => forallb full_entry_b es end.
-Definition side_b (s : side_condition) : bool := match s with
+Definition side_b_at side_fuel (s : side_condition) : bool := match s with
   | s_gap k g A => (eqk k Eq || directed_b A) && match A with star => eqk k Eq && (g =? 0) | maps Xs _ => g <=? length Xs | cell _ g' _ _ _ => g =? g' end
-  | s_coherent Θ A => coherent_b depth Θ A | s_cells A => match A with star => false | _ => true end | s_maps A => of_maps_b A
-  | s_signature P => first_or_last_b depth P
-  | s_any P => any_signature_b depth P end.
+  | s_coherent Θ A => coherent_b side_fuel Θ A | s_cells A => match A with star => false | _ => true end | s_maps A => of_maps_b A
+  | s_signature P => first_or_last_b side_fuel P
+  | s_any P => any_signature_b side_fuel P end.
+(* Stop as soon as the prefix is long enough to exhaust the side budget. *)
+Fixpoint has_entries n (es : list entry) : bool :=
+  match n, es with
+  | 0, _ => true
+  | S n, _ :: rest => has_entries n rest
+  | S _, [] => false
+  end.
+
+Definition side_budget_short side_fuel s :=
+  match s with
+  | s_signature P =>
+      match side_fuel with 0 => true | S n => has_entries n (entries P) end
+  | s_any P => has_entries side_fuel (entries P)
+  | _ => false
+  end.
 
 (* What went wrong: the first judgment that fails, with the type that the table gives *)
 Inductive result_ := fine | no_rule (J : judgment) | other_type (t : tm) (found wanted : ty) | side_fails (J : judgment) | out_of_fuel.
@@ -375,22 +389,32 @@ Section Run.
 Context (Σ : list opaque).
 Fixpoint all_fine (f : judgment -> result_) (Js : list judgment) : result_ := match Js with [] => fine | J :: Js => match f J with fine => all_fine f Js | r => r end end.
 (* [known] is a context that has been checked *)
-Fixpoint run (n : nat) (known : list ty) (J : judgment) : result_ := match n with 0 => out_of_fuel | S n => match J with
-  | j_ctx Γ => if ctx_eqb Γ known then fine else (fix go Γ := match Γ with [] => fine | A :: Γ' => if ctx_eqb Γ known then fine else match go Γ' with fine => run n Γ' (j_ty Γ' A) | r => r end end) Γ
-  | j_ty Γ A => match A with star => run n known (j_ctx Γ)
-      | maps Xs Z => all_fine (run n known) (j_ctx Γ :: map (fun X => j_tm Γ X star) (Z :: Xs))
-      | cell k g B t u => all_fine (run n known) [j_ty Γ B; j_tm Γ t B; j_tm Γ u B; j_side (s_gap k g B)] end
+Fixpoint run_at (side_fuel n : nat) (known : list ty) (J : judgment) : result_ := match n with 0 => out_of_fuel | S n => match J with
+  | j_ctx Γ => if ctx_eqb Γ known then fine else (fix go Γ := match Γ with [] => fine | A :: Γ' => if ctx_eqb Γ known then fine else match go Γ' with fine => run_at side_fuel n Γ' (j_ty Γ' A) | r => r end end) Γ
+  | j_ty Γ A => match A with star => run_at side_fuel n known (j_ctx Γ)
+      | maps Xs Z => all_fine (run_at side_fuel n known) (j_ctx Γ :: map (fun X => j_tm Γ X star) (Z :: Xs))
+      | cell k g B t u => all_fine (run_at side_fuel n known) [j_ty Γ B; j_tm Γ t B; j_tm Γ u B; j_side (s_gap k g B)] end
   | j_tm Γ t A => match rule_tm Σ Γ t with None => no_rule J
       | Some (ps, B) => if eqty A B then all_fine (fun J => match J with
-          | j_ty Δ _ => match run n known (j_ctx Δ) with fine => run n Δ J | r => r end | _ => run n known J end) ps else other_type t B A end
-  | j_args Γ s Δ => match subst_ok Γ s Δ with Some ps => all_fine (run n known) ps | None => no_rule J end
-  | j_sub Γ s Δ => all_fine (run n known) [j_ctx Δ; j_args Γ s Δ]
-  | j_side s => if side_b s then fine else side_fails J
-  | j_natural Γ P C D => match natural_premises Γ P C D with
-      | Some ps => all_fine (run n known) ps
+          | j_ty Δ _ => match run_at side_fuel n known (j_ctx Δ) with fine => run_at side_fuel n Δ J | r => r end | _ => run_at side_fuel n known J end) ps else other_type t B A end
+  | j_args Γ s Δ => match subst_ok Γ s Δ with Some ps => all_fine (run_at side_fuel n known) ps | None => no_rule J end
+  | j_sub Γ s Δ => all_fine (run_at side_fuel n known) [j_ctx Δ; j_args Γ s Δ]
+  | j_side s =>
+      if side_budget_short side_fuel s then out_of_fuel
+      else if side_b_at side_fuel s then fine else side_fails J
+  | j_natural Γ P C D => match natural_premises_at side_fuel Γ P C D with
+      | Some ps => all_fine (run_at side_fuel n known) ps
       | None => side_fails J
       end end end.
-Definition check (Γ : list ty) (t : tm) (A : ty) : result_ := match run 400 [] (j_ctx Γ) with fine => run 400 Γ (j_tm Γ t A) | r => r end.
+(* Each premise shares the initial side-checking budget, independently of
+   how much of the judgment recursion budget remains. *)
+Definition run n := run_at n n.
+Definition default_fuel := 400.
+Definition check (Γ : list ty) (t : tm) (A : ty) : result_ :=
+  match run default_fuel [] (j_ctx Γ) with
+  | fine => run default_fuel Γ (j_tm Γ t A)
+  | r => r
+  end.
 Definition premise_arity (J : judgment) : bool := match J with
   | j_args _ s Δ | j_sub _ s Δ => length s =? length Δ
   | _ => true end.

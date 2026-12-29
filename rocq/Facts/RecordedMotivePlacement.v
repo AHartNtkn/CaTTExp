@@ -90,12 +90,15 @@ Proof.
   now apply is_place_at_suffix.
 Qed.
 
-Lemma in_recorded_pairs es Xs R X r :
-  Forall2 (recorded es) Xs R -> In (X,r) (combine Xs R) ->
-  and (recorded es X r) (In X Xs).
+Lemma operation_sources_from_recorded es Xs R :
+  Forall2 (recorded es) Xs R ->
+  (forall X r, In X Xs -> recorded es X (Some r) -> operation_source es X (Some r)) ->
+  Forall2 (operation_source es) Xs R.
 Proof.
-  induction 1 as [|S q Xs R head _ IH]; intros occurs; [contradiction|].
-  cbn [combine In] in occurs. destruct occurs as [same|occurs].
-  - injection same as -> ->. now split; [exact head|left].
-  - destruct (IH occurs) as [record place]. now split; [exact record|right].
+  induction 1 as [|X r Xs R head tail IH]; intros resolve; [constructor|].
+  constructor.
+  - destruct r as [r|].
+    + apply resolve; [now left|exact head].
+    + destruct head as [W <-]. apply omitted_operation_source.
+  - apply IH. intros S q member record. apply resolve; [now right|exact record].
 Qed.

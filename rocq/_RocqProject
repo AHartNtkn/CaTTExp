@@ -336,12 +336,14 @@ Facts/RecordedMotivePlacement.v
 Facts/LastCommaCovariance.v
 Facts/TypedLastStarCovariance.v
 Facts/TypedLastRecordedSources.v
+Facts/TypedFirstRecordedSources.v
 Facts/RecordedSignatureActions.v
 Facts/OperationFramePlugs.v
 Facts/RecordedSignatureFormation.v
 Facts/AmbientSignatureFormation.v
 Facts/AmbientLiftFormation.v
 Facts/TypedLastOperationFormation.v
+Facts/TypedFirstOperationFormation.v
 Facts/TypedSignaturePremises.v
 Facts/MorphismContextSubstitution.v
 Facts/SignatureContractionSubstitution.v

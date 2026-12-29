@@ -213,28 +213,28 @@ Proof.
   - now constructor.
 Qed.
 
-Theorem ambient_projection_no_naturality_premises :
-  natural_premises ambient empty_signature motive motive_data_over_core = None.
+Theorem ambient_projection_no_naturality_premises fuel :
+  natural_premises_at fuel ambient empty_signature motive motive_data_over_core = None.
 Proof.
-  assert (invalid : motive_value_b depth [] C (motive_direct value_over_core) = false).
+  assert (invalid : motive_value_b fuel [] C (motive_direct value_over_core) = false).
   {
-    change (term_b depth [] [] None value_over_core && eqtm (val_source value_over_core) C = false).
+    change (term_b fuel [] [] None value_over_core && eqtm (val_source value_over_core) C = false).
     now rewrite ambient_projection_checker_rejects.
   }
-  assert (rejected : natural_b depth empty_signature motive motive_data_over_core = false).
+  assert (rejected : natural_b fuel empty_signature motive motive_data_over_core = false).
   {
     cbn [natural_b empty_signature sg_mor entries total dummies repeat app
          motive_data_over_core motive_source].
     do 5 (apply andb_false_iff; left).
     apply andb_false_iff. now right.
   }
-  unfold natural_premises. now rewrite rejected.
+  unfold natural_premises_at. now rewrite rejected.
 Qed.
 
 Theorem ambient_projection_naturality_refused fuel :
   run [] (S fuel) [] (j_natural ambient empty_signature motive motive_data_over_core) =
   side_fails (j_natural ambient empty_signature motive motive_data_over_core).
-Proof. cbn [run]. now rewrite ambient_projection_no_naturality_premises. Qed.
+Proof. cbn [run run_at]. now rewrite ambient_projection_no_naturality_premises. Qed.
 
 Theorem ambient_projection_motive_forms_when_context_forms :
   derivable [] (j_ctx (sg_ctx (entries Psi) ++ ambient)) ->

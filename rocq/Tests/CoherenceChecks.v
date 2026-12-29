@@ -8,20 +8,20 @@ Local Definition nested_identity (Θ : list ty) (s : list tm) : ty :=
 
 (* A map source list must preserve every input. *)
 Example coherence_accepts_identity :
-  coherent_b depth [star] identity_type = true.
+  coherent_b 60 [star] identity_type = true.
 Proof. reflexivity. Qed.
 
 Example coherence_rejects_non_variable_input :
-  coherent_b depth [star] malformed_type = false.
+  coherent_b 60 [star] malformed_type = false.
 Proof. reflexivity. Qed.
 
 (* The unused second object prevents the inner context from being a pasting context. *)
 Example coherence_accepts_nested_identity :
-  coherent_b depth [star] (nested_identity [star] [var 0]) = true.
+  coherent_b 60 [star] (nested_identity [star] [var 0]) = true.
 Proof. reflexivity. Qed.
 
 Example coherence_rejects_nested_non_pasting_context :
-  coherent_b depth [star] (nested_identity [star; star] [var 0; var 0]) = false.
+  coherent_b 60 [star] (nested_identity [star; star] [var 0; var 0]) = false.
 Proof. reflexivity. Qed.
 
 Local Definition equality_declaration (_ : nat) :=

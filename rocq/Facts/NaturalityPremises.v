@@ -59,14 +59,15 @@ Proof.
     + now apply family_motive_type_b_sound.
 Qed.
 
-Theorem natural_premises_sound Σ Γ P C D ps :
-  natural_premises Γ P C D = Some ps -> rule Σ (j_natural Γ P C D) ps.
+Theorem natural_premises_at_sound side_fuel Σ Γ P C D ps :
+  natural_premises_at side_fuel Γ P C D = Some ps -> rule Σ (j_natural Γ P C D) ps.
 Proof.
-  unfold natural_premises.
-  destruct (natural_b depth P C D) eqn:checked; try discriminate.
+  unfold natural_premises_at.
+  destruct (natural_b side_fuel P C D) eqn:checked; try discriminate.
   intros same. injection same as <-.
-  apply r_natural. now apply (natural_b_sound depth).
+  apply r_natural. now apply (natural_b_sound side_fuel).
 Qed.
+
 
 
 (* At the condition slot, both forms use the same displayed judgment.

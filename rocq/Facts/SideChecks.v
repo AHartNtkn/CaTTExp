@@ -34,9 +34,9 @@ Proof.
     exact (forallb_sound full_entry_b full_entry full_entry_b_sound es complete).
 Qed.
 
-Theorem side_b_sound s : side_b s = true -> side_holds s.
+Theorem side_b_at_sound side_fuel s : side_b_at side_fuel s = true -> side_holds s.
 Proof.
-  destruct s as [k g A|Θ A|A|A|P|P]; cbn [side_b side_holds].
+  destruct s as [k g A|Θ A|A|A|P|P]; cbn [side_b_at side_holds].
   - rewrite andb_true_iff, orb_true_iff. intros [direction gap]. split.
     + intros ->. destruct direction as [impossible|checked]; [discriminate|].
       now apply directed_b_sound.

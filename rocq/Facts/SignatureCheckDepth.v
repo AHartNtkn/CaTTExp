@@ -24,6 +24,40 @@ Proof.
   apply entries_b_length_bound in accepted. lia.
 Qed.
 
+Lemma has_entries_count n es : has_entries n es = (n <=? length es).
+Proof.
+  revert es. induction n as [|n IH]; intros [|e es]; try reflexivity.
+  exact (IH es).
+Qed.
+
+Lemma signature_budget_short_count fuel P :
+  side_budget_short fuel (s_signature P) = (fuel <=? S (length (entries P))).
+Proof. destruct fuel; [reflexivity|apply has_entries_count]. Qed.
+
+Lemma side_budget_short_rejects fuel s :
+  side_budget_short fuel s = true -> side_b_at fuel s = false.
+Proof.
+  destruct s as [| | | |P|P]; try discriminate.
+  - rewrite signature_budget_short_count. intro short. apply Nat.leb_le in short.
+    change (first_or_last_b fuel P = false).
+    destruct (first_or_last_b fuel P) eqn:result; [|reflexivity].
+    unfold first_or_last_b in result. apply orb_true_iff in result as [ordinary|slice].
+    + apply placed_b_length_bound in ordinary. lia.
+    + destruct (signature_core_arg (entries P)); [|discriminate].
+      apply andb_true_iff in slice as [placed _].
+      apply andb_true_iff in placed as [placed _].
+      apply placed_b_length_bound in placed. lia.
+  - cbn [side_budget_short]. rewrite has_entries_count. intro short. apply Nat.leb_le in short.
+    change (any_signature_b fuel P = false).
+    destruct (any_signature_b fuel P) eqn:result; [|reflexivity].
+    unfold any_signature_b in result. apply andb_true_iff in result as [placed _].
+    apply orb_true_iff in placed as [ordinary|slice].
+    + apply entries_b_length_bound in ordinary. lia.
+    + destruct (signature_core_arg (entries P)); [|discriminate].
+      apply andb_true_iff in slice as [placed _].
+      apply entries_b_length_bound in placed. lia.
+Qed.
+
 Local Lemma repeated_carriers_placed n :
   all_entries FirstOnly [] [] None (repeat carrier n).
 Proof.
@@ -78,16 +112,50 @@ Proof.
   rewrite repeat_length in placed. lia.
 Qed.
 
-Corollary checker_signature_side_is_incomplete :
-  exists P, derivable [] (j_side (s_signature P)) /\
-    forall fuel, run [] (S fuel) [] (j_side (s_signature P)) = side_fails (j_side (s_signature P)).
+Local Lemma repeated_carriers_closed n : closed_b (repeat carrier n) = true.
+Proof. now destruct n. Qed.
+
+Local Lemma repeated_carriers_full_b n : forallb full_entry_b (repeat carrier n) = true.
+Proof. induction n; [reflexivity|exact IHn]. Qed.
+
+Local Lemma repeated_carriers_entries_b n fuel :
+  n < fuel -> entries_b fuel FirstOnly [] [] None (repeat carrier n) = true.
 Proof.
-  destruct (fixed_signature_depth_incomplete depth) as (es & formed & refused).
-  exists (Sg First es). split.
-  - inversion formed; subst. eapply derive; [now apply r_side|constructor].
-  - intro fuel. change
-      ((if first_or_last_b depth (Sg First es) then fine
-        else side_fails (j_side (s_signature (Sg First es)))) =
-        side_fails (j_side (s_signature (Sg First es)))).
-    now rewrite refused.
+  revert fuel. induction n as [|n IH]; intros [|fuel] bound; try lia; [reflexivity|].
+  change (entries_b fuel FirstOnly [] [] None (repeat carrier n) &&
+    entry_b fuel FirstOnly [] [] None (repeat carrier n) carrier = true).
+  apply andb_true_iff. split; [apply IH; lia|].
+  destruct fuel as [|fuel]; [lia|].
+  change (closed_b (repeat carrier n) = true). apply repeated_carriers_closed.
+Qed.
+
+Lemma repeated_carriers_signature_b n fuel :
+  S n < fuel -> first_or_last_b fuel (Sg First (repeat carrier n)) = true.
+Proof.
+  intros bound. unfold first_or_last_b. apply orb_true_iff. left.
+  destruct fuel as [|fuel]; [lia|].
+  change (entries_b fuel FirstOnly [] [] None (repeat carrier n) &&
+    forallb full_entry_b (repeat carrier n) && closed_b (repeat carrier n) = true).
+  rewrite repeated_carriers_entries_b by lia.
+  now rewrite repeated_carriers_full_b, repeated_carriers_closed.
+Qed.
+
+Theorem checker_repeated_carrier_signature n fuel :
+  let J := j_side (s_signature (Sg First (repeat carrier n))) in
+  derivable [] J /\
+    (fuel <= S n -> run [] fuel [] J = out_of_fuel) /\
+    (S n < fuel -> run [] fuel [] J = fine).
+Proof.
+  cbv zeta. split.
+  - destruct (repeated_carriers_signature n) as [es formed _].
+    eapply derive; [now apply r_side|constructor].
+  - destruct fuel as [|fuel]; [split; [reflexivity|lia]|].
+    assert (bound : side_budget_short (S fuel) (s_signature (Sg First (repeat carrier n))) =
+      (S fuel <=? S n)).
+    { rewrite signature_budget_short_count. cbn [entries]. now rewrite repeat_length. }
+    cbn [run run_at side_b_at].
+    rewrite bound. split.
+    + intro short. apply Nat.leb_le in short. now rewrite short.
+    + intro enough. rewrite repeated_carriers_signature_b by exact enough.
+      apply Nat.leb_gt in enough. now rewrite enough.
 Qed.

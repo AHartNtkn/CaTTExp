@@ -43,16 +43,16 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 1 | Audited · `Facts/CompleteRenaming.v` · `renaming_and_weakening` proves `Statements.Thm1` for [ambient renaming and weakening](#ambient-renaming-and-naturality) and [renaming a whole declaration domain](#renaming-a-whole-pasting-or-contraction). |
 | 2 | Audited · `Facts/FiniteSubstitution.v` · `finite_substitution_laws` proves `Statements.Thm2` for well-scoped types, terms and substitutions. See [the typed laws](#from-rule-premises-to-scope) for checked registries. |
 | 3 | Audited · `Facts/CompleteSubstitution.v` · `complete_substitution` proves `Statements.Thm3` for all seven judgments over any checked registry · [rules with local premises](#substitution-in-rules-with-local-premises) |
-| 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. Formation of the result type and typing of displayed parts remain open. |
+| 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. See [result types](#formation-of-result-types) for the rules covered so far. Typing of all displayed parts remains open. |
 | 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
-| 6 | Open · `Facts/InverseFormation.v` · `inverse_rule_formation` proves the (eqv) case. `inverse_comparison_formation_iff` reduces (eqv°) to typing the associated arrow. |
+| 6 | Open · [Formation of result types](#formation-of-result-types) covers (form) at every entry, nullary product symbols 0 and 1, (res) at index 0, and the equality telescope, its point and (con-β). `Facts/InverseFormation.v` · `inverse_rule_formation` proves the (eqv) case. `inverse_comparison_formation_iff` reduces (eqv°) to typing the associated arrow. |
 | 7 | Open · `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs follow the current kernel relation. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. The [S152 correction](#theorem-7-and-the-domain-of-contraction) requires a well-formed source context throughout Theorem 7. The equality-free case is proved. `Facts/ContractionTypedAgreement.v` proves agreement of the surviving names, their types and κ on the original domain. `Facts/ContractionGlobularOrder.v` proves agreement of the declaration orders for unary planar trees. `Facts/ContractionCompactTyping.v` proves target formation and typing for variable images. The substitution is typed when all original equalities compare object variables. General typing still needs a [naturality witness for missing names](#theorem-7-and-the-domain-of-contraction). |
 | 8 | Open · freeness |
 | 9 | Open · term values |
 | 10 | Open · named cases and refusals |
 | 11 | Open · decidability of SC. `FreeStructure/Nu.v` · `filler_top_iff` is a boundary criterion. |
 | 12 | Open · `Facts/RunSound.v` · `run_sound` proves that every successful run with a derivable cached context gives a derivation. Completeness and total decision procedures remain open. |
-| 13 | Open · unfolding |
+| 13 | Open · `Facts/TermFormation.v` · `opaque_application_unfolding` replaces an opaque head by its instantiated body at the same type in the same registry. `opaque_body_substitution_nonvariable` preserves the nonvariable head under any substitution. Unfolding throughout a judgment and eliminating the registry remain open. |
 | 14 | Open · simultaneous coverage of 1–13 |
 | 15 | Open · duality |
 | 16 | Open · mirror |
@@ -117,7 +117,7 @@ Theorem 12 remains open. The checker uses a fixed depth for signature checks. Th
 
 `Facts/ContractionChecks.v` · `contract_sound` follows the kernel substitution at each step. The checker no longer tabulates the substitution after each contraction. This keeps the substitution identical to the one in `step_at`, at the cost of repeating substitutions on lookup. `Tests/ContractionDomain.v` includes a three-step contraction in ambient dimensions 3, 2 and 2.
 
-`Facts/CoherenceChecks.v` · `free_tm_reflect` and `free_ty_reflect` characterize operation-free syntax. `Tests/CoherenceChecks.v` checks rejection of non-variable map inputs, a nested coherence over a non-pasting context and evaluation of an equality variable.
+`Facts/CoherenceSound.v` · `free_tm_reflect` and `free_ty_reflect` characterize operation-free syntax. `Tests/CoherenceChecks.v` checks rejection of non-variable map inputs, a nested coherence over a non-pasting context and evaluation of an equality variable.
 
 For pasting contexts with distinct names, `Facts/TreeEnumeration.v` · `gens_of_complete` proves that enumeration reaches every piece. Its recursion bound comes from the order of the declarations in a planar tree. `Facts/TreeChecks.v` · `gens_of_sound` and `find_map_sound` show that the returned generators are pieces and a successful map search gives a unique solution.
 
@@ -130,6 +130,24 @@ The checker orders candidate generators so that each producer comes before any c
 `Facts/CoherenceSound.v` · `coherent_b_sound` and `Facts/SideChecks.v` · `side_b_sound` prove soundness of the coherence and side-condition checks. `Facts/RunSound.v` · `run_sound` applies to every fuel and judgment, provided the cached context has a derivation. The wrappers check the context themselves. `check_sound` shows that a successful type check gives the specified typing judgment, and `check__sound` gives a typing derivation for the inferred type on success.
 
 These theorems concern the Rocq functions and current kernel relations. They do not certify the separate OCaml runner, establish agreement with every clause of the sheet, or show that every derivable input is accepted.
+
+## Formation of result types
+
+For every checked registry, the theorems in `Facts/TermFormation.v` start from a term row and derivations of its premises. They prove that its computed result is a type in the same context.
+
+| Rule | Theorem | Argument |
+| --- | --- | --- |
+| Variable | `variable_rule_formation` | Weaken the declaration from the suffix in which its type was formed. |
+| Coherence | `coherence_rule_formation` | Substitute the given diagram into the boundary type. |
+| Opaque operation | `opaque_rule_formation` | Extend the type derivation from the registry prefix that checked the declaration, then substitute the arguments. This covers identifiers at or above `symbol_count`. |
+| (con) | `contraction_rule_formation` | Extend the relative arguments by the ambient identity and substitute into the displayed motive. This does not establish typing of the point for (con-β). |
+| (form) | `generator_rule_formation` | Generate the preceding entries in declaration order and substitute them into the next declaration. The same induction gives `generated_structure_typed` for the entire signature, first or last. |
+
+`Facts/NullaryProductFormation.v` · `nullary_product_symbols_formation` proves that the arities of symbols 0 and 1 are contexts and their result types are formed over those contexts. The theorem has no application hypotheses. The proof for symbol 1 types the occurrence of symbol 0 in its result. `nullary_product_rule_formation` covers applications of both symbols. Symbols 2 through 7 remain open.
+
+`Facts/ResidualFormation.v` · `residual_object_rule_formation` proves formation of the result at index 0 of (res) for either orientation and any list of other inputs. The comparison at index 1 remains open.
+
+`Facts/EqualityTelescopeFormation.v` · `equality_telescope_formation` starts from the standalone contraction judgment for (≡). In either orientation and at every permitted gap, it proves that the telescope extends the context and that its point supplies typed arguments. `equality_contraction_beta_formation` uses this point to type the contraction on the left of (con-β) and proves formation of the equality type. The other forms of telescope still need their own point and formation proofs.
 
 ## Theorem 7 and the domain of contraction
 
@@ -165,7 +183,7 @@ These theorems concern the Rocq functions and current kernel relations. They do 
 
 `Facts/ReflexivityDirected.v` · `reflexivity_directed_template` constructs a pasting witness and a value for the top variable over a multimap with any number of directed faces. This construction works at every legal gap, including for a multimap with no higher faces.
 
-`Facts/ReflexivityEqualitySteps.v` proves that the top equality can be removed first, leaving the shorter template on a suffix of names. `Facts/ReflexivityEqualityValues.v` identifies the inserted reflexivity term with a coherence on the shorter template. `Facts/ReflexivityEquality.v` · `reflexivity_shape_coherent` handles any number of trailing equality faces by induction, using the values of the surviving variables to evaluate the inserted coherence.
+`Facts/ReflexivityEquality.v` · `reflexivity_remove_top_eq` removes the top equality first, leaving the shorter template on a suffix of names. `reflexivity_at_template_variables` identifies the inserted reflexivity term with a coherence on the shorter template. `reflexivity_shape_coherent` handles any number of trailing equality faces by induction, using the values of the surviving variables to evaluate the inserted coherence.
 
 `Facts/ContractionReflexivity.v` · `refl_at_typed` proves that if `cell Eq g B u v` is a type in Γ, then `refl_at g B u` has type `cell Eq g B u u` in Γ. Applying this to a contraction step still requires typing the endpoint in the context that remains after the step.
 
@@ -258,7 +276,7 @@ Theorem 1 concerns both judgments over an ambient context and properties of a de
 
 `Facts/ContractionReindex.v` · `contraction_reindex` replays a contraction under a permutation ρ of the full declaration domain. Each step carries a bijection ψ between the surviving declarations. It preserves their current types. For every original index i, renaming the source image κ(i) by ψ gives the target image κ′(ρ(i)). The final bijection carries the pasting witness to the new survivors.
 
-When both endpoints of an equality are variables, the kernel removes the later one. A permutation can reverse their order. `Facts/ContractionReindexStep.v` then pairs the source survivor with the variable retained in the target. The two endpoints have the same current type. The dependency rank excludes both names from that type, so changing the representative preserves the type. `Facts/ContractionReindexNames.v` proves that the new map is still a bijection on the surviving names.
+When both endpoints of an equality are variables, the kernel removes the later one. A permutation can reverse their order. `contraction_reindex_step` then pairs the source survivor with the variable retained in the target. The two endpoints have the same current type. The dependency rank excludes both names from that type, so changing the representative preserves the type. `rename_names_without_flip` proves that the new map is still a bijection on the surviving names.
 
 In `Tests/IntrinsicRenaming.v` · `equality_swap_requires_a_new_contraction_witness`, the context in declaration order is X : ⋆, Y : ⋆, c : X ≡ Y. Swapping X and Y sends index 2 to index 1. Both contractions keep index 2, and no target run can keep index 1. The test `equality_swap_reindexes_contraction` applies the general result and proves ψ(2) = 2 and the equation for κ at every original index.
 
@@ -334,9 +352,9 @@ The same file adds the standalone contraction, signature and multimap judgments.
 
 `Facts/InverseResidualSubstitution.v` · `inverse_row_substitution` covers both inverse rules at objects, multimaps and higher cells. `residual_row_substitution` and `residual_contraction_substitution` cover both orientations of the residual.
 
-`Facts/CompositionSubstitution.v` proves substitution for composition at a face in range for both operands. `Facts/WhiskSubstitution.v` and `Facts/ArrowTensorSubstitution.v` treat whiskering without a postcomposition, the tensor, and the cell at the arrow for homs based on multimaps. The proofs cover arbitrary dimensions.
+`Facts/CompositionSubstitution.v` proves substitution for composition at a face in range for both operands. `Facts/WhiskSubstitution.v` proves substitution for whiskering without a postcomposition. The proofs cover arbitrary dimensions.
 
-`Facts/ArrowMoveSubstitution.v` proves substitution for the move both at a map and at a higher cell. `Facts/ArrowRuleSubstitution.v` · `arr_part_substitution`, `arrow_row_substitution` and `arrow_contraction_substitution` cover the part types, the term rule and the contraction data for (arrow). These are syntactic equalities. Theorem 3 also requires derivations of the transported premises.
+`Facts/ArrowRuleSubstitution.v` proves substitution for the arrow tensor and its endpoint comparisons for homs based on multimaps in arbitrary dimensions. `mv_substitution` covers the move both at a map and at a higher cell. `arr_part_substitution`, `arrow_row_substitution` and `arrow_contraction_substitution` cover the part types, the term rule and the contraction data for (arrow). These are syntactic equalities. Theorem 3 also requires derivations of the transported premises.
 
 ## Recorded sources and substitution
 
@@ -397,6 +415,6 @@ In `Facts/MorphismScope.v`, the predicate `identity_component_scope` requires th
 
 `Facts/MorphismComponentTypesScope.v` proves scope of the morphism component types for a carrier and an El entry. `Facts/IdentityComponentScope.v` proves the carrier identity case and reduces the El identity case to scope of both self-pull components.
 
-`Facts/MorphismComponentScope.v` reduces both component obligations to self-pull scope and `ordinary_component_sources_scope`. `Facts/PartSourceScope.v` · `ordinary_component_sources_scoped` proves the latter condition. For a non-carrier entry with at most two morphism components, it requires each selected part to have an underlying multimap, enough inputs for its source list, and scoped source records at the cut. `Facts/PartSourceArity.v` supplies the multimap and source count bound. `Facts/PartSourceRecords.v` and `Facts/OverCellSourceScope.v` support the proof that source records remain valid at the cut, including both forms of an over-cell entry.
+`Facts/MorphismComponentScope.v` reduces both component obligations to self-pull scope and `ordinary_component_sources_scope`. `Facts/PartSourceScope.v` · `ordinary_component_sources_scoped` proves the latter condition. For a non-carrier entry with at most two morphism components, it requires each selected part to have an underlying multimap, enough inputs for its source list, and scoped source records at the cut. `Facts/PartSourceArity.v` supplies the multimap and source count bound. `over_cell_records_scope` and `over_cell_first_records_scope` establish that source records remain valid at the cut for both forms of an over-cell entry.
 
 `Facts/MorphismAtomScope.v` gives scope rules for `along`, `gen_C`, `point_of`, `one_at` and `comp_at`. `Facts/MorphismSourceWeakening.v` proves that inserting ambient variables preserves scoped source records. `Facts/MorphismCheckedAtomScope.v` uses this to establish scope of the generic sources from the original records, assuming scope preservation for the first self-pull component.

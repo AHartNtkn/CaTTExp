@@ -42,9 +42,7 @@ Facts/CellChecks.v
 Facts/CellOrderChecks.v
 Facts/CellSolver.v
 Facts/CheckerLists.v
-Facts/CoherenceChecks.v
 Facts/CoherenceDomain.v
-Facts/CoherenceEvaluation.v
 Facts/CoherenceSound.v
 Facts/ContractionChecks.v
 Facts/EntryChecks.v
@@ -53,6 +51,7 @@ Facts/FiniteSubstitution.v
 Facts/GeneratorChecks.v
 Facts/GeneratorOrder.v
 Facts/InverseFormation.v
+Facts/NullaryProductFormation.v
 Facts/MapCompleteness.v
 Facts/PacketChecks.v
 Facts/PastingChecks.v
@@ -60,6 +59,8 @@ Facts/PlaceChecks.v
 Facts/PlaceDecoders.v
 Facts/PlacesSound.v
 Facts/Presupposition.v
+Facts/TermFormation.v
+Facts/ResidualFormation.v
 Facts/SignaturePrefixes.v
 Facts/RunSound.v
 Facts/SideChecks.v
@@ -97,8 +98,6 @@ Facts/ArrowMoveScope.v
 Facts/CompositionSubstitution.v
 Facts/InverseResidualSubstitution.v
 Facts/WhiskSubstitution.v
-Facts/ArrowTensorSubstitution.v
-Facts/ArrowMoveSubstitution.v
 Facts/ArrowRuleSubstitution.v
 Facts/ArrowResultScope.v
 Facts/ResidualResultScope.v
@@ -112,9 +111,7 @@ Facts/MorphismScope.v
 Facts/MorphismSourceWeakening.v
 Facts/MorphismCheckedAtomScope.v
 Facts/MorphismComponentScope.v
-Facts/PartSourceRecords.v
 Facts/PartSourceArity.v
-Facts/OverCellSourceScope.v
 Facts/PartSourceScope.v
 Facts/TypingScope.v
 Facts/TypedSubstitutionLaws.v
@@ -122,10 +119,9 @@ Facts/ContractionIdentity.v
 Facts/ReflexivityTemplate.v
 Facts/ContractionReflexivityTyping.v
 Facts/ReflexivityDirected.v
-Facts/ReflexivityEqualitySteps.v
-Facts/ReflexivityEqualityValues.v
 Facts/ReflexivityEquality.v
 Facts/ContractionReflexivity.v
+Facts/EqualityTelescopeFormation.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v
@@ -215,8 +211,6 @@ Facts/ContractionSurvivorSupport.v
 Facts/ContractionCompactContext.v
 Facts/ContractionPastingOrder.v
 Facts/PastingRenaming.v
-Facts/ContractionReindexNames.v
-Facts/ContractionReindexStep.v
 Facts/ContractionReindex.v
 Facts/CompleteRenaming.v
 Facts/ContractionPastingReindex.v

@@ -20,6 +20,20 @@ Proof.
     + exact (check_sliced_sound _ (checks_at_sound n) _ _ _ _ sliced).
 Qed.
 
+Lemma any_signature_b_sound n P : any_signature_b n P = true -> any_signature P.
+Proof.
+  unfold any_signature_b. rewrite andb_true_iff, orb_true_iff.
+  intros [checked complete]. split.
+  - destruct checked as [ordinary | slice].
+    + left. exact (check_entries_sound _ (checks_at_sound n) _ _ _ _ _ ordinary).
+    + right. destruct (signature_core_arg (entries P)) as [Z|]; [|discriminate].
+      apply andb_true_iff in slice as [placed over_Z]. exists Z. split.
+      * exact (check_entries_sound _ (checks_at_sound n) _ _ _ _ _ placed).
+      * now apply over_core_b_sound.
+  - destruct (entries P) as [|e es]; [exact I|].
+    exact (forallb_sound full_entry_b full_entry full_entry_b_sound es complete).
+Qed.
+
 Theorem side_b_sound s : side_b s = true -> side_holds s.
 Proof.
   destruct s as [k g A|Θ A|A|A|P|P]; cbn [side_b side_holds].
@@ -34,8 +48,5 @@ Proof.
   - destruct A; discriminate.
   - apply of_maps_b_sound.
   - apply first_or_last_b_sound.
-  - rewrite andb_true_iff. intros [checked complete]. split.
-    + exact (check_entries_sound _ (checks_at_sound depth) AnySignature [] [] None (entries P) checked).
-    + destruct (entries P) as [|e es]; [exact I|].
-      exact (forallb_sound full_entry_b full_entry full_entry_b_sound es complete).
+  - apply any_signature_b_sound.
 Qed.

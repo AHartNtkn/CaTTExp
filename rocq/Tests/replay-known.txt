@@ -1,6 +1,3 @@
 # Items of checker/vignettes where kcheck and the table of rocq/Kernel/ are known to differ: the name of the item, then the reason.
 # checker/cross-check.sh fails if a listed item agrees, so the line can be removed. See S167 in notes/open-issues.md.
-99-two-bases.ktt:18 S167: the cut in (lift) needs placement at (mor)
-99-two-bases.ktt:19 S167: the cut in (lift) needs placement at (mor)
-99-two-bases.ktt:20 S167: the cut in (lift) needs placement at (mor)
-99-two-bases.ktt:52 S167: the cut in (lift) needs placement at (mor)
+99-two-bases.ktt:52 S167: arrow lift awaiting a verdict after the change to placement at (mor)

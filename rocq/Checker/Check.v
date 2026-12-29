@@ -354,11 +354,17 @@ Definition first_or_last_b (n : nat) (P : sg) : bool :=
       placed_b n (mode_of P) [] [] (Some Z) P &&
       over_core_b Z (entries P) && check_sliced (checks_at n) [] Z [] (entries P)
   | None => false end.
+Definition any_signature_b (n : nat) (P : sg) : bool :=
+  (entries_b n AnySignature [] [] None (entries P) ||
+   match signature_core_arg (entries P) with
+   | Some Z => entries_b n AnySignature [] [] (Some Z) (entries P) && over_core_b Z (entries P)
+   | None => false end) &&
+  match entries P with [] => true | _ :: es => forallb full_entry_b es end.
 Definition side_b (s : side_condition) : bool := match s with
   | s_gap k g A => (eqk k Eq || directed_b A) && match A with star => eqk k Eq && (g =? 0) | maps Xs _ => g <=? length Xs | cell _ g' _ _ _ => g =? g' end
   | s_coherent Θ A => coherent_b depth Θ A | s_cells A => match A with star => false | _ => true end | s_maps A => of_maps_b A
   | s_signature P => first_or_last_b depth P
-  | s_any P => entries_b depth AnySignature [] [] None (entries P) && match entries P with [] => true | _ :: es => forallb full_entry_b es end end.
+  | s_any P => any_signature_b depth P end.
 
 (* What went wrong: the first judgment that fails, with the type that the table gives *)
 Inductive result_ := fine | no_rule (J : judgment) | other_type (t : tm) (found wanted : ty) | side_fails (J : judgment) | out_of_fuel.

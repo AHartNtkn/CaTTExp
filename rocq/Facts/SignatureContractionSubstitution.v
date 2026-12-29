@@ -135,9 +135,10 @@ Lemma checked_morphism_contraction_image Σ Ω target f d es s ps qs K :
     Forall (derivable Σ) (premises K').
 Proof.
   intros P Q placed scope context row args args_image signature_ok typed_args.
+  destruct (any_signature_entries _ placed) as [bz entries_ok].
   pose proof (subst_ok_length _ _ _ _ args) as width. rewrite sg_ctx_length in width.
   pose proof (morphism_contraction_data_substitution (length Ω) f AnySignature d es s
-    (Logic.proj1 placed) scope context width) as data.
+    entries_ok scope context width) as data.
   assert (args_P : subst_ok Ω s (sg_ctx (entries P)) = Some ps) by exact args.
   unfold contracts_to in row. cbv beta iota zeta in row.
   rewrite args_P in row. injection row as <-.

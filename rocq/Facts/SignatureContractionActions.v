@@ -98,7 +98,7 @@ Proof.
   cbn [premises] in core, IH.
   pose proof (derivable_side_holds Σ (s_any P) (Forall_inv core)) as placed.
   change (any_signature P) in placed.
-  pose proof (Logic.proj1 placed) as entries_ok.
+  destruct (any_signature_entries _ placed) as [bz entries_ok].
   pose proof (Forall_inv_tail core) as actual.
   change (Forall (derivable Σ) (sg_ok Ω P ++ ps)) in actual.
   apply Forall_app in actual as [actual _].
@@ -237,9 +237,10 @@ Proof.
   rewrite premise_list in core, IH.
   pose proof (derivable_side_holds Σ _ (Forall_inv core)) as placed.
   change (any_signature (Sg d es)) in placed.
+  destruct (any_signature_entries _ placed) as [bz entries_ok].
   pose proof (Forall_inv_tail core) as actual. apply Forall_app in actual as [actual _].
   destruct (substitute_signature_contraction_inputs Σ Ω Γ Δ F f d es AnySignature s ps
-    checked shape typed (Logic.proj1 placed) args actual (Forall_inv_tail IH))
+    checked shape typed entries_ok args actual (Forall_inv_tail IH))
     as (context & signature_ok & qs & new_args & typed_args).
   exact (checked_morphism_contraction_image Σ Ω _ _ d es s ps qs K
     placed scope context row args new_args signature_ok typed_args).

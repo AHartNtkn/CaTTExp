@@ -272,7 +272,7 @@ Proof.
   unfold P in row. cbn [contracts_to entries] in row. rewrite args in row. injection row as <-.
   pose proof (derivable_side_holds Σ (s_any P) (Forall_inv premises)) as side.
   change (any_signature P) in side.
-  destruct side as [placed _].
+  destruct (any_signature_entries _ side) as [bz placed].
   pose proof (Forall_inv_tail premises) as actual.
   change (Forall (derivable Σ) (sg_ok Γ P ++ ps)) in actual.
   apply Forall_app in actual as [signature _].

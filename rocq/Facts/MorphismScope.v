@@ -122,7 +122,8 @@ Proof.
   destruct (subst_ok Γ s (sg_ctx (entries P))) as [ps|] eqn:checked; [|discriminate].
   intros [= <-] derived scope [signature args].
   cbn [premises point_] in *.
-  pose proof (side_derivation Σ _ (Forall_inv derived)) as [entries_ok _].
+  pose proof (side_derivation Σ _ (Forall_inv derived)) as placed.
+  destruct (any_signature_entries _ placed) as [bz entries_ok].
   pose proof (scope_signature_context Γ P (Forall_inv (Forall_inv_tail scope))) as context.
   apply scoped_all_app. split; [|exact args].
   eapply one_mor_scope; try eassumption.

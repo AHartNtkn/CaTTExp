@@ -102,6 +102,7 @@ Proof.
   rewrite premise_list in original, IH, suffixes.
   pose proof (derivable_side_holds Σ _ (Forall_inv original)) as placed.
   change (any_signature (Sg d es)) in placed.
+  destruct (any_signature_entries _ placed) as [bz entries_ok].
   pose proof (Forall_inv_tail original) as actual. apply Forall_app in actual as [actual _].
   assert (names : List.incl (tm_names (length Γ) (gen (Sg d es) 0) ++ argument_names (length Γ) s) W).
   { intros x member. apply used.
@@ -110,7 +111,7 @@ Proof.
       (fun image => ContractionSignatureTelescopeSupport.morphism_telescope_fixed image (Sg d es) s)
       x) member). }
   destruct (supported_signature_contraction_inputs Σ Γ Δ W f d es _ s ps checked weaken typed
-    (Logic.proj1 placed) names args actual (Forall_inv_tail IH) (Forall_inv_tail suffixes))
+    entries_ok names args actual (Forall_inv_tail IH) (Forall_inv_tail suffixes))
     as (context & signature_ok & qs & args_image & typed_args).
   destruct (checked_morphism_contraction_image Σ Γ Δ f d es s ps qs K
     placed scope context row args args_image signature_ok typed_args)

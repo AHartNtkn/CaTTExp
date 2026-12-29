@@ -63,11 +63,26 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 
 ## Other files
 
-- `FreeStructure/DirectedComplex.v` and `FreeStructure/Nu.v` construct directed complexes, ordered tensors and ν. `GlobeComplex.v` and `PlanarPieces.v` use the kernel’s globes and planar trees. Connecting these constructions to the coherence condition remains open. Earlier files use a separate syntax with marks (`FreeStructure/Syntax.v`). Part I requires transferring the useful results and retiring that syntax.
-- `Facts/` contains the substitution laws, the relation between relative arguments and substitutions, support of coherence values after contraction, and uniqueness of types. It also contains earlier results on adjunctions and signatures in sets.
+- `FreeStructure/DirectedComplex.v` and `FreeStructure/Nu.v` construct directed complexes, ordered tensors and ν. `GlobeComplex.v` and `PlanarPieces.v` use the kernel’s globes and planar trees. Connecting these constructions to the coherence condition remains open.
+- `Facts/` contains the substitution laws, the relation between relative arguments and substitutions, support of coherence values after contraction, and uniqueness of types.
 - `Soundness/Shapes.v` defines the indexing category for Part C.1. A map keeps coordinates of each kind in order and can insert fixed ends. It factors uniquely as a projection followed by an end face. The semantic model and interpretation remain open.
 
 ## Earlier code
+
+### Proofs on the marked syntax
+
+Commit `acfa399eb` preserves the 45 files of the former `FreeStructure/Syntax.v` development. They formed a separate library on marked terms. No current kernel, checker, statement or test imports it. The 18 files retained in `FreeStructure/` cover directed complexes, tensors, globes, planar pieces and their orders and cells. The full proofs for the current syntax remain open.
+
+| Historical reference at `acfa399eb` | Scope |
+| --- | --- |
+| `rocq/FreeStructure/PasteRigid.v`, `PasteOrder.v` | Rigidity and reconstruction of globular pastings on the earlier syntax. These arguments may guide the ordering proof in Theorem 7. |
+| `rocq/FreeStructure/StrictSoundness.v`, `StrictInterpret.v`, `GrayDual.v` | Values and duality for the earlier pure calculus. Theorems 8–10 and 15–16 require the current kernel. |
+| `rocq/Facts/CounitUnique.v` | Uniqueness of the counit for two adjoints with fixed unit in a strict 2-category. |
+| `rocq/Facts/SplitFirstSets.v` | The split construction for operations in sets. It does not cover higher cells. |
+
+The last two files are the independent results named in [G.3](../notes/conjectures/outbox/complete-rocq-formalization.md#g3-other-files-in-the-current-tree). To read a historical proof, use `git show acfa399eb:rocq/FreeStructure/PasteRigid.v` with the corresponding path.
+
+### Previous kernels
 
 The last commit with the earlier kernels is `ead440351`. Notes written before 2026-12-28 refer to files at that commit, such as `rocq/Core/Typing.v` or `rocq/Design/OverSort.v`. Among them are proofs that a new proof can follow:
 

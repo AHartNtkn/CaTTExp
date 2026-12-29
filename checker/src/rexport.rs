@@ -50,6 +50,7 @@ use crate::starsig::star_at;
 use crate::syntax::*;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt::Write;
+use std::rc::Rc;
 
 type R<T> = Result<T, String>;
 
@@ -95,11 +96,21 @@ pub struct RExport {
     /// displayed types and signatures, which bind variables of their own
     bound: HashMap<(usize, usize, TyId, usize), usize>,
     sigs: HashMap<(usize, usize, BrepId), usize>,
-    /// The variable of a type at a place under the variables of an item. With
-    /// one for each, a term under two binders is one term, and is read once
-    binders: HashMap<(usize, usize, TyId), VarId>,
+    /// The variables of a type, for the places of a scope that have it. They are
+    /// the same in all items, so a term under two binders is one term
+    binders: HashMap<TyId, Vec<VarId>>,
+    /// The free variables of a term, and those of their types: the line of a
+    /// lift has the types of its arguments
+    met: HashMap<TmId, Rc<[VarId]>>,
+    /// The line of a term, by the places of the variables in `met`, counted
+    /// from the innermost one, and the gap of the scope. It is kept for all items,
+    /// with what the term says about labels and opaque definitions
+    placed: HashMap<(TmId, Option<usize>, Vec<usize>), (usize, bool, bool)>,
+    /// The number of a scope: the scope before its last variable, that variable
+    /// and its number of objects, or the gap that is set. Equal numbers are
+    /// equal scopes
+    chain: HashMap<(usize, VarId, usize), usize>,
     heads: HashMap<(HeadId, Vec<usize>, Option<usize>), (String, Vec<VarId>)>,
-    scopes: usize,
     /// a label was met, in the item or in a coherence it uses
     labels: bool,
     labelled_heads: HashSet<HeadId>,
@@ -134,6 +145,9 @@ impl RExport {
         self.bound.clear();
         self.sigs.clear();
         self.binders.clear();
+        self.placed.clear();
+        self.met.clear();
+        self.chain.clear();
         self.heads.clear();
         self.labelled_heads.clear();
         self.out.push_str("file\n");
@@ -149,19 +163,33 @@ impl RExport {
         i
     }
 
-    fn scope(&mut self) -> Scope {
-        self.scopes += 1;
-        Scope { id: self.scopes, ..Default::default() }
+    /// the empty scope, or `sc` with another gap
+    fn with_gap(&mut self, sc: Scope, gap: Option<usize>) -> Scope {
+        let id = self.step(sc.id, VarId::MAX, gap.map_or(0, |g| g + 1));
+        Scope { id, gap, ..sc }
+    }
+
+    fn step(&mut self, id: usize, v: VarId, n: usize) -> usize {
+        let k = self.chain.len() + 1;
+        *self.chain.entry((id, v, n)).or_insert(k)
     }
 
     fn push(&mut self, sc: &mut Scope, v: VarId, n: usize) {
         sc.at.insert(v, (sc.size..sc.size + n).collect());
         sc.size += n;
+        sc.id = self.step(sc.id, v, n);
     }
 
     /// a variable of type `ty` under those of `sc`
     fn bind(&mut self, ck: &mut Checker, sc: &mut Scope, ty: TyId) -> TmId {
-        let v = *self.binders.entry((sc.id, sc.size, ty)).or_insert_with(|| ck.st.fresh_var("b", ty, Marks::default()));
+        let vs = self.binders.entry(ty).or_default();
+        let v = match vs.iter().find(|v| !sc.at.contains_key(v)) {
+            Some(&v) => v,
+            None => {
+                vs.push(ck.st.fresh_var("b", ty, Marks::default()));
+                vs[vs.len() - 1]
+            }
+        };
         self.push(sc, v, 1);
         ck.st.var(v)
     }
@@ -235,7 +263,7 @@ impl RExport {
     /// `inv` is followed by its cells c and d
     fn open_ctx(&mut self, ck: &mut Checker, c: CtxId, lens: &[usize], gap: Option<usize>, cells: bool) -> R<(Scope, Vec<usize>, Vec<TmId>, Vec<VarId>)> {
         let es = ck.st.ctxs.get(c).clone();
-        let mut sc = Scope { gap, ..self.scope() };
+        let mut sc = self.with_gap(Scope::default(), gap);
         let (mut tys, mut ts, mut labelled) = (vec![], vec![], vec![]);
         for (i, e) in es.iter().enumerate() {
             let t = ck.st.inst_ty(e.ty, &ts);
@@ -477,7 +505,7 @@ impl RExport {
                 // stands in the gap of the side of the family
                 let mut at = sc.clone();
                 if first_gap(ck, &es, &stars, j) {
-                    at = Scope { gap: Some(0), id: self.scope().id, ..at };
+                    at = self.with_gap(at, Some(0));
                 }
                 write!(s, " F/{}/{}", self.ty(ck, &at, a)?, r.join(",")).unwrap();
                 over = based.contains(&end_of(ck, a).ok_or("a signature entry between objects")?);
@@ -570,11 +598,71 @@ impl RExport {
         Ok(format!(" {} {} {}", base, endpoint(&left, left_map)?, endpoint(&right, right_map)?))
     }
 
+    fn variables(&mut self, ck: &mut Checker, t: TmId) -> Rc<[VarId]> {
+        if let Some(vs) = self.met.get(&t) {
+            return vs.clone();
+        }
+        let vs = ck.st.facts(t).0;
+        let mut all = vs.to_vec();
+        if let (Tm::Var(v), [_]) = (ck.st.tmd(t).clone(), &vs[..]) {
+            let mut l = vec![];
+            ck.st.vars_in_ty(ck.st.vars[v as usize].ty, &mut l);
+            l.sort_unstable();
+            l.dedup();
+            for w in l {
+                let w = ck.st.var(w);
+                all.extend(self.variables(ck, w).iter());
+            }
+        } else {
+            for &v in vs.iter() {
+                let x = ck.st.var(v);
+                all.extend(self.variables(ck, x).iter());
+            }
+        }
+        all.sort_unstable();
+        all.dedup();
+        let all: Rc<[VarId]> = all.into();
+        self.met.insert(t, all.clone());
+        all
+    }
+
     fn tm(&mut self, ck: &mut Checker, sc: &Scope, t: TmId) -> R<usize> {
         if let Some(&i) = self.memo.get(&(sc.id, sc.size, t)) {
             return Ok(i);
         }
-        let i = self.tm_(ck, sc, t)?;
+        // the line depends only on where these variables stand, unless one of
+        // them is labelled: then its cells c and d are met too
+        let vs = self.variables(ck, t);
+        let mut at = Some(vec![]);
+        for v in vs.iter() {
+            match sc.at.get(v) {
+                Some(ls) if !ck.st.vars[*v as usize].marks.inv => {
+                    let at = at.as_mut().unwrap();
+                    at.push(ls.len());
+                    at.extend(ls.iter().map(|l| sc.size - 1 - l));
+                }
+                _ => {
+                    at = None;
+                    break;
+                }
+            }
+        }
+        let key = at.map(|at| (t, sc.gap, at));
+        if let Some(&(i, labels, unfolded)) = key.as_ref().and_then(|k| self.placed.get(k)) {
+            self.labels |= labels;
+            self.unfolded |= unfolded;
+            self.memo.insert((sc.id, sc.size, t), i);
+            return Ok(i);
+        }
+        let before = (std::mem::take(&mut self.labels), std::mem::take(&mut self.unfolded));
+        let i = self.tm_(ck, sc, t);
+        let met = (self.labels, self.unfolded);
+        self.labels |= before.0;
+        self.unfolded |= before.1;
+        let i = i?;
+        if let Some(k) = key {
+            self.placed.insert(k, (i, met.0, met.1));
+        }
         self.memo.insert((sc.id, sc.size, t), i);
         Ok(i)
     }
@@ -697,7 +785,7 @@ impl RExport {
         let ab = self.ty(ck, sc, b)?;
         let (xi, yi) = (self.tm(ck, sc, x)?, self.tm(ck, sc, y)?);
         let under = |me: &mut Self, sc: &Scope| -> (Scope, TmId) {
-            let mut sc = Scope { gap: None, ..sc.clone() };
+            let mut sc = me.with_gap(sc.clone(), None);
             let y = me.bind(ck, &mut sc, b);
             let e = ck.st.ty(Ty::Eqv(b, x, y));
             me.bind(ck, &mut sc, e);
@@ -963,12 +1051,11 @@ impl RExport {
 
     fn item(&mut self, ck: &mut Checker, vs: &[VarId], a: TyId, w: TmId) -> R<String> {
         // every key of these tables has the id of a scope, and the scopes of
-        // earlier items are not met again: keeping them only costs memory
+        // earlier items are seldom met again: keeping them only costs memory
         self.memo.clear();
         self.bound.clear();
         self.sigs.clear();
-        self.binders.clear();
-        let mut sc = self.scope();
+        let mut sc = self.with_gap(Scope::default(), None);
         let mut tys = vec![];
         self.labels = false;
         self.unfolded = false;

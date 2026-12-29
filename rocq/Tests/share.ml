@@ -64,7 +64,7 @@ let weakening : int option ref = ref None
 let cut m v = let n = Array.length v.all in let rec go i = if i = n then m else if v.all.(i) >= m then v.all.(i) else go (i + 1) in go 0
 let family : int N.t = N.create 100000
 let places : Obj.t N.t = N.create 100000
-let place f n = (f lsl 14) lor (n + 1024)
+let place f n = if n < -1024 || n >= 15360 then failwith "more than 15359 variables" else (f lsl 14) lor (n + 1024)
 (* Substitutions and the other renamings. The result for a part depends only on the terms for its free variables. So it is kept in
    [subs] under the key of the part and the numbers of these terms, also for other substitutions and below other binders. [image]
    has the number of the term for the variable n below m binders, in the traversal that is running *)

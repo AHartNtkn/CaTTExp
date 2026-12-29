@@ -187,6 +187,8 @@ let max_words = (try int_of_string (Sys.getenv "MEM") with Not_found -> 3) * 134
 type nonacceptance = Refusal of Run.error | No_answer | Side_budget_exhausted
 let side_fuel = configured_side_fuel ()
 exception Full
+(* frees the memory. It is also needed after an exception of the system, which can leave a table without some of its entries *)
+let clear () = Hashtbl.reset known; reset (); forget (); Gc.compact ()
 (* an item for which the memory is full is tried once more, without the results of the items before it *)
 let rec verdict ?(again = false) g t a =
   reset ();
@@ -196,9 +198,10 @@ let rec verdict ?(again = false) g t a =
     Bad e -> Some (Error (Refusal e))
     | Exhausted -> Some (Error Side_budget_exhausted)
     | Full when not again -> None
-    | Slow | Full | Stack_overflow | Out_of_memory -> Some (Error No_answer)) in
+    | Slow | Full -> Some (Error No_answer)
+    | Stack_overflow | Out_of_memory -> clear (); Some (Error No_answer)) in
   ignore (Unix.alarm 0);
-  match r with Some r -> r | None -> Hashtbl.reset known; reset (); forget (); Gc.compact (); verdict ~again:true g t a
+  match r with Some r -> r | None -> clear (); verdict ~again:true g t a
 let only = Option.map (String.split_on_char ',') (Sys.getenv_opt "ONLY")
 let chosen_items = match only with None -> Fun.id | Some l -> List.filter (function Accepted (n, _, _, _) | Refused (n, _, _, _) -> List.mem n l)
 let first_line s = List.hd (String.split_on_char '\n' s)

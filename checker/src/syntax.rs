@@ -689,7 +689,7 @@ impl Store {
     /// The variables of t, sorted, and the number of binders around t that it
     /// may refer to: t is closed at a depth of at least this. Kept for each
     /// term. (The arguments of heads are not entered: heads are closed.)
-    fn facts(&mut self, t: TmId) -> (Rc<[VarId]>, u32) {
+    pub fn facts(&mut self, t: TmId) -> (Rc<[VarId]>, u32) {
         if let Some(Some(x)) = self.facts.get(t as usize) {
             return x.clone();
         }

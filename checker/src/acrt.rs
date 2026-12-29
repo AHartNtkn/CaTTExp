@@ -1754,9 +1754,14 @@ impl Checker {
             }
             let v = self.st.fresh_var(nm, atab, Marks::default());
             let vt = self.st.var(v);
-            seed.insert((a, 0), vt);
+            seed.insert((a, 0), vt); if std::env::var("KGEN_DEEP").is_ok() { for k in 1..8u32 { seed.insert((a, k), vt); } }
             avs.push(v);
             sub.insert(v, a);
+        }
+        if std::env::var("KGEN_DEEP").is_ok() {
+            // atoms are closed: replace them under binders too (inside signatures)
+            let s0: Vec<((TmId, u32), TmId)> = seed.iter().map(|(k, v)| (*k, *v)).collect();
+            for ((a, d), v) in s0 { if d == 0 { for k in 1..8u32 { seed.entry((a, k)).or_insert(v); } } }
         }
         let mut memo = seed.clone();
         let la = self.st.map_tm(l, 0, &mut |_, _, _| None, &mut memo);
@@ -2786,6 +2791,11 @@ impl Checker {
         while let Some(t) = stack.pop() {
             if !seen.insert(t) { continue; }
             let t = self.st.strip_ev(t);
+            // '=' : kept as a term over the atoms inside it (not abstracted)
+            if extra.iter().any(|x| x.1 == t && x.0.starts_with('=')) {
+                if let Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) = self.st.tmd(t).clone() { stack.extend(a); }
+                continue;
+            }
             if ex.contains(&t) {
                 let ty = self.infer(t)?; let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); stack.extend(ws);
                 // a coherence atom that is not forced is still looked into
@@ -2800,6 +2810,7 @@ impl Checker {
                 Tm::Coh(_, args) | Tm::MM(_, args) => stack.extend(args),
                 Tm::Sg(_, _, a) if is_obj => stack.extend(a),
                 _ if is_obj => {}
+                Tm::Sg(k0, b0, a) if std::env::var("KGEN_NOAUTO_ON").is_ok() && matches!(k0, SgK::Lift(_) | SgK::Nat(_) | SgK::NatB(_) | SgK::Unit(_) | SgK::UnitB(_) | SgK::Up(_) | SgK::Car(_)) && !ex.iter().any(|e| matches!(self.st.tmd(*e), Tm::Sg(k2, b2, a2) if *b2 == b0 && *a2 == a && *k2 != k0)) => stack.extend(a),
                 _ => {
                     let mut vs = vec![];
                     self.st.vars_in(t, &mut vs);
@@ -2850,7 +2861,7 @@ impl Checker {
                 if matches!(self.st.tyd(ty), Ty::Eqv(..)) && self.pp(t).starts_with("nat(") { names[i] = format!("+a{}", i); }
             }
         }
-        let mut atoms: Vec<(&str, TmId)> = extra.to_vec();
+        let mut atoms: Vec<(&str, TmId)> = extra.iter().filter(|x| !x.0.starts_with('=')).copied().collect();
         for (i, &t) in found.iter().enumerate() { atoms.push((names[i].as_str(), t)); }
         if std::env::var("KGEN_DEBUG").is_ok() {
             eprintln!("GEN auto: {} atoms", atoms.len());
@@ -3761,11 +3772,11 @@ impl Checker {
                 if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); st.extend(ws); }
                 match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
             }
-            atoms.retain(|x| occ.contains(&x.1) || x.0.starts_with("!UT") || x.0.starts_with("!UAS") || x.0.starts_with("!UAT"));
+            atoms.retain(|x| occ.contains(&x.1) || x.0.starts_with("=") || x.0.starts_with("!T") || x.0.starts_with("TUB") || x.0.starts_with("!UT") || x.0.starts_with("!UAS") || x.0.starts_with("!UAT"));
         }
         {
             let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
-            atoms.extend([("K", u), ("z0", ups[0]), ("z1", ups[1]), ("zi", ups[2])]);
+            if std::env::var("KGEN_NOAUTO_ON").is_err() { atoms.extend([("K", u), ("z0", ups[0]), ("z1", ups[1]), ("zi", ups[2])]); }
         }
         for (i, &t) in found.iter().enumerate() { let b = self.rt_akb(t)?; atoms.push((names[i].as_str(), b)); }
         // the other arrunits' Ak at the lift's κ's, in solved form
@@ -3866,7 +3877,7 @@ impl Checker {
     }
 
     /// Ak at the lift ≡ its base, by (unit-β) of Ak's family
-    fn rt_akb(&mut self, ak: TmId) -> R<TmId> {
+    pub(crate) fn rt_akb(&mut self, ak: TmId) -> R<TmId> {
         let Tm::Sg(SgK::ArrU(c1), _, a) = self.st.tmd(ak).clone() else { return Err("Ak: not an arrunit".into()) };
         let base = *a.last().unwrap();
         let mut b = a[..3].to_vec();

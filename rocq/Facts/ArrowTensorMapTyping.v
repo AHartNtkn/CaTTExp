@@ -68,24 +68,32 @@ Proof.
     (reflexivity_context_extend _ _ _ (arrow_map_nullary_formed Σ [] l r (arrow_object_context Σ _)))).
 Qed.
 
+Lemma arrow_tensor_interval_ctx_formed Σ P l r :
+  let C := P ++ arrow_map_object_ctx l r in let n := length P in
+  derivable Σ (j_ctx C) ->
+  derivable Σ (j_ctx (cell To 0 (arrow_map_nullary (2+n) r) (var 1) (var 0) ::
+    arrow_map_nullary (1+n) r :: arrow_map_nullary n r :: C)).
+Proof.
+  cbn zeta. intros context.
+  set (A := arrow_map_nullary (length P) r). set (B := arrow_map_nullary (1 + length P) r).
+  assert (left_ctx : derivable Σ (j_ctx ((A :: P) ++ arrow_map_object_ctx l r))).
+  { exact (reflexivity_context_extend _ _ _ (arrow_map_nullary_formed Σ P l r context)). }
+  assert (right_ctx : derivable Σ (j_ctx ((B :: A :: P) ++ arrow_map_object_ctx l r))).
+  { exact (reflexivity_context_extend _ _ _ (arrow_map_nullary_formed Σ (A :: P) l r left_ctx)). }
+  apply reflexivity_context_extend, reflexivity_cell_formation.
+  - exact (arrow_map_nullary_formed Σ (B :: A :: P) l r right_ctx).
+  - change (derivable Σ (j_tm ((B :: A :: P) ++ arrow_map_object_ctx l r) (var 1) (wk_ty 2 A))).
+    exact (variable_derivable Σ _ 1 A right_ctx eq_refl).
+  - change (derivable Σ (j_tm ((B :: A :: P) ++ arrow_map_object_ctx l r) (var 0) (wk_ty 1 B))).
+    exact (variable_derivable Σ _ 0 B right_ctx eq_refl).
+  - split; [exact (fun _ => I)|exact (le_n 0)].
+Qed.
+
 Lemma arrow_map_tensor_ctx_formed Σ l r :
   derivable Σ (j_ctx (arrow_map_tensor_ctx l r)).
 Proof.
-  set (A := arrow_map_base 0 l r). set (p := arrow_map_nullary 1 r).
-  set (q := arrow_map_nullary 2 r). set (O := arrow_map_object_ctx l r).
-  assert (base_ctx : derivable Σ (j_ctx (A :: O))).
-  { exact (reflexivity_context_extend _ _ _ (arrow_map_base_formed Σ [] l r (arrow_object_context Σ _))). }
-  assert (left_ctx : derivable Σ (j_ctx (p :: A :: O))).
-  { exact (reflexivity_context_extend _ _ _ (arrow_map_nullary_formed Σ [A] l r base_ctx)). }
-  assert (right_ctx : derivable Σ (j_ctx (q :: p :: A :: O))).
-  { exact (reflexivity_context_extend _ _ _ (arrow_map_nullary_formed Σ [p;A] l r left_ctx)). }
-  apply reflexivity_context_extend, reflexivity_cell_formation.
-  - exact (arrow_map_nullary_formed Σ [q;p;A] l r right_ctx).
-  - change (derivable Σ (j_tm (q :: p :: A :: O) (var 1) (wk_ty 2 p))).
-    exact (variable_derivable Σ _ 1 p right_ctx eq_refl).
-  - change (derivable Σ (j_tm (q :: p :: A :: O) (var 0) (wk_ty 1 q))).
-    exact (variable_derivable Σ _ 0 q right_ctx eq_refl).
-  - split; [exact (fun _ => I)|exact (le_n 0)].
+  apply (arrow_tensor_interval_ctx_formed Σ [arrow_map_base 0 l r] l r).
+  exact (reflexivity_context_extend _ _ _ (arrow_map_base_formed Σ [] l r (arrow_object_context Σ _))).
 Qed.
 
 Local Lemma arrow_map_read_segment before segment after :
@@ -262,6 +270,30 @@ Proof.
     rewrite length_map, length_app, !length_rev, !length_seq. lia.
 Qed.
 
+Lemma arrow_tensor_interval_arguments_typed Σ Γ P s Xs X Ys Z p q e :
+  let l := length Xs in let r := length Ys in
+  let objects := Z :: rev (Xs ++ X :: Ys) in let n := length P in
+  length P = length s ->
+  derivable Σ (j_args Γ (s ++ objects) (P ++ arrow_map_object_ctx l r)) ->
+  derivable Σ (j_tm Γ p (maps [] X)) ->
+  derivable Σ (j_tm Γ q (maps [] X)) ->
+  derivable Σ (j_tm Γ e (cell To 0 (maps [] X) p q)) ->
+  derivable Σ (j_args Γ (e :: q :: p :: s ++ objects)
+    (cell To 0 (arrow_map_nullary (2+n) r) (var 1) (var 0) ::
+      arrow_map_nullary (1+n) r :: arrow_map_nullary n r :: P ++ arrow_map_object_ctx l r)).
+Proof.
+  cbn zeta. intros width args start finish arrow.
+  rewrite width, !arguments_ext_iff.
+  split; [split; [split; [exact args|]|]|].
+  - now rewrite arrow_map_nullary_instance.
+  - change (derivable Σ (j_tm Γ q
+      ((arrow_map_nullary (length (p :: s)) (length Ys))[^ (p :: s) ++ Z :: rev (Xs ++ X :: Ys)]))).
+    now rewrite arrow_map_nullary_instance.
+  - change (derivable Σ (j_tm Γ e (cell To 0
+      ((arrow_map_nullary (length (q :: p :: s)) (length Ys))[^ (q :: p :: s) ++ Z :: rev (Xs ++ X :: Ys)]) p q))).
+    now rewrite arrow_map_nullary_instance.
+Qed.
+
 Local Lemma arrow_map_apply_arguments Σ Γ Xs X Ys Z c p q e :
   derivable Σ (j_ty Γ (maps (Xs ++ X :: Ys) Z)) ->
   derivable Σ (j_tm Γ c (maps (Xs ++ X :: Ys) Z)) ->
@@ -273,20 +305,13 @@ Local Lemma arrow_map_apply_arguments Σ Γ Xs X Ys Z c p q e :
 Proof.
   intros formed typed start finish arrow.
   apply substitution_iff. split; [apply arrow_map_tensor_ctx_formed|].
-  unfold arrow_map_tensor_ctx. rewrite !arguments_ext_iff.
-  split; [split; [split; [split|]|]|].
-  - now apply arrow_map_objects_arguments.
-  - change (derivable Σ (j_tm Γ c ((arrow_map_base (length ([] : list tm)) (length Xs) (length Ys))[^ [] ++ Z :: rev (Xs ++ X :: Ys)]))).
-    now rewrite arrow_map_base_instance.
-  - change (derivable Σ (j_tm Γ p
-      ((arrow_map_nullary (length [c]) (length Ys))[^ [c] ++ Z :: rev (Xs ++ X :: Ys)]))).
-    now rewrite arrow_map_nullary_instance.
-  - change (derivable Σ (j_tm Γ q
-      ((arrow_map_nullary (length [p;c]) (length Ys))[^ [p;c] ++ Z :: rev (Xs ++ X :: Ys)]))).
-    now rewrite arrow_map_nullary_instance.
-  - change (derivable Σ (j_tm Γ e
-      (cell To 0 ((arrow_map_nullary (length [q;p;c]) (length Ys))[^ [q;p;c] ++ Z :: rev (Xs ++ X :: Ys)]) p q))).
-    now rewrite arrow_map_nullary_instance.
+  apply (arrow_tensor_interval_arguments_typed Σ Γ
+    [arrow_map_base 0 (length Xs) (length Ys)] [c] Xs X Ys Z p q e);
+    [reflexivity| |exact start|exact finish|exact arrow].
+  apply arguments_ext_iff. split; [now apply arrow_map_objects_arguments|].
+  change (derivable Σ (j_tm Γ c ((arrow_map_base (length ([] : list tm)) (length Xs) (length Ys))[^
+    [] ++ Z :: rev (Xs ++ X :: Ys)]))).
+  now rewrite arrow_map_base_instance.
 Qed.
 
 Local Lemma arrow_map_tensor_instantiated Xs X Ys Z c p q e :

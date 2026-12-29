@@ -125,6 +125,7 @@ Facts/NullaryWhiskCoherence.v
 Facts/ResidualFormation.v
 Facts/ReflexivityTemplate.v
 Facts/ContractionReflexivityTyping.v
+Facts/GenericTemplateInstantiation.v
 Facts/ReflexivityDeclarations.v
 Facts/ReflexivityDirected.v
 Facts/ReflexivityEquality.v
@@ -151,6 +152,7 @@ Facts/CompositeBoundarySyntax.v
 Facts/CompositeBoundaryTyping.v
 Facts/CompositeTemplateChains.v
 Facts/ArrowTensorMapTyping.v
+Facts/ArrowTensorTemplateTyping.v
 Facts/ArrowMoveZero.v
 Facts/ArrowRuleZero.v
 Facts/ArrowTelescopeContext.v

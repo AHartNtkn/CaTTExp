@@ -3,10 +3,12 @@ From CaTTExp.Kernel Require Import Rules Scope.
 From CaTTExp.Facts Require Import CompositeScope NamedScope ReflexivityTemplate
   ContractionReflexivityTyping ReflexivityDirected ContractionIdentity RenamingSyntax FiniteSubstitution WhiskScope.
 
+Definition composite_face_kind H m := fst (fst (nth m (faces H) dface)).
+
 Definition composite_partner (after : bool) (m : nat) (H : hom) : hom :=
   let G := generic 0 H in
   let o := shape_size H in
-  with_face (upto m G) (fst (fst (nth m (faces H) dface)))
+  with_face (upto m G) (composite_face_kind H m)
     (if after then tgt G m else var (S o))
     (if after then var (S o) else src G m).
 

@@ -1,7 +1,7 @@
 (* Formation of the boundary of a composite from its recursively typed faces. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompositeBoundarySyntax CompositeScope CompositeTemplate CompositeTyping
-  CompositionSubstitution ConeSubstitution ContractionReflexivityTyping ReflexivityTemplate
+  CompositionSubstitution ConeSubstitution ContractionReflexivityTyping GenericTemplateInstantiation ReflexivityTemplate
   NamedTermSubstitution RenamingSyntax SubstitutionJudgment.
 Import ListNotations.
 
@@ -26,7 +26,7 @@ Proof.
     (Cel F (var (S (S o)))))) =
     hom_of (cmp_ (S fuel) after m (Cel G (σ o))
       (Cel (CompositeTyping.composite_lower_hom (o+3) F) (σ (S (S o)))))) in same.
-  pose proof (CompositeTyping.composite_lower_partner Σ Γ after m H inside formed) as partner.
+  pose proof (CompositeTyping.composite_lower_partner after m H inside) as partner.
   fold o F G in partner. rewrite partner in same.
   assert (main_index : σ o = var 2) by (unfold σ; f_equal; lia).
   assert (partner_index : σ (S (S o)) = var 0) by (unfold σ; f_equal; lia).
@@ -45,7 +45,7 @@ Lemma composite_template_main_directed Σ Γ H :
 Proof.
   intros formed directed. unfold composite_template_main, CompositeTyping.composite_lower_hom.
   rewrite ty_of_substitution, composite_all_to_substitution.
-  rewrite <- (CompositeTyping.composite_generic_instance Σ Γ H [] formed) in directed.
+  rewrite <- (template_generic_instance Σ Γ H [] formed) in directed.
   now rewrite ty_of_substitution, composite_all_to_substitution in directed.
 Qed.
 
@@ -87,7 +87,7 @@ Qed.
 Local Lemma composite_match_prefix after m H v i : m < i ->
   composite_matched_partner after m (upto i H) v = composite_matched_partner after m H v.
 Proof.
-  intros before. unfold composite_matched_partner, CompositeTyping.composite_face_kind, src, tgt.
+  intros before. unfold composite_matched_partner, composite_face_kind, src, tgt.
   rewrite composite_nested_prefix by lia.
   cbn [upto faces]. now rewrite !nth_firstn, (Logic.proj2 (Nat.ltb_lt m i) before).
 Qed.

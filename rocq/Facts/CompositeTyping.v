@@ -1,11 +1,9 @@
 (* The formed context and arguments of the coherence used by [cmp_]. *)
 From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import CompositeScope CompositeTemplate CompositionSubstitution
-  ConeSubstitution ContractionReflexivityTyping NamedScope NamedTermSubstitution
+  ConeSubstitution ContractionReflexivityTyping GenericTemplateInstantiation NamedScope NamedTermSubstitution
   ReflexivityTemplate RenamingSyntax SubstitutionJudgment TypedRenaming WhiskScope.
 Import ListNotations.
-
-Local Definition composite_face_kind H m := fst (fst (nth m (faces H) dface)).
 
 Lemma composite_typed_face Σ Γ H m :
   m < dim H -> derivable Σ (j_ty Γ (ty_of H)) ->
@@ -41,56 +39,9 @@ Local Lemma composite_lower_prefix n H m :
   ty_of (upto m (composite_lower_hom n H)) = lower_ty n (ty_of (upto m H)).
 Proof. unfold composite_lower_hom at 1. rewrite <- subst_hom_upto. apply composite_lower_ty. Qed.
 
-Local Lemma composite_view_hom H : set_gap (gap_of H) (view (ty_of H)) = H.
-Proof.
-  destruct H as [base g fs]. induction fs as [|[[k t] u] fs IH] using rev_ind.
-  - now destruct base as [[Xs Z]|].
-  - change (Hom base g (fs ++ [(k,t,u)])) with (with_face (Hom base g fs) k t u) in *.
-    rewrite reflexivity_type_add_face. cbn [view with_face gap_of].
-    now destruct (view (ty_of (Hom base g fs))) as [base' g' fs']; injection IH as <- <-.
-Qed.
-
-Local Lemma composite_shape_args_length H : length (shape_args H) = shape_size H.
-Proof.
-  destruct H as [base g fs]. induction fs as [|[[k t] u] fs IH] using rev_ind.
-  - destruct base as [[Xs Z]|]; unfold shape_args, shape_size, dim, face_args; cbn [base_of faces flat_map];
-      repeat rewrite length_app; cbn [app length]; lia.
-  - change (Hom base g (fs ++ [(k,t,u)])) with (with_face (Hom base g fs) k t u).
-    now rewrite reflexivity_shape_args_add_face, length_app, reflexivity_generic_size_add_face, IH.
-Qed.
-
-Local Definition composite_instance s i := at_ (rev s) (length s - 1 - i).
-
-Local Lemma composite_lower_instance s A :
-  (lower_ty (length s) A)[^ rev s] = sub_ty (composite_instance s) A.
-Proof.
-  unfold lower_ty. rewrite ren_ty_as_sub. apply sub_ty_comp. reflexivity.
-Qed.
-
-Local Lemma composite_generic_instance Σ Γ H tail :
-  derivable Σ (j_ty Γ (ty_of H)) ->
-  sub_hom (composite_instance (shape_args H ++ tail)) (generic 0 H) = H.
-Proof.
-  intros formed.
-  assert (same_ty : ty_of (sub_hom (composite_instance (shape_args H ++ tail)) (generic 0 H)) = ty_of H).
-  { rewrite ty_of_substitution, <- composite_lower_instance, length_app, composite_shape_args_length.
-    rewrite reflexivity_lower_ambient by apply ty_of_scope, generic_hom_scope.
-    rewrite rev_app_distr.
-    replace (length tail) with (length (rev tail)) by apply length_rev.
-    rewrite reflexivity_substitute_outer.
-    exact (Logic.proj2 (reflexivity_shape_arguments Σ Γ H formed)). }
-  pose proof (composite_view_hom (sub_hom (composite_instance (shape_args H ++ tail)) (generic 0 H))) as hom.
-  change (gap_of (sub_hom (composite_instance (shape_args H ++ tail)) (generic 0 H))) with (gap_of H) in hom.
-  now rewrite same_ty, composite_view_hom in hom.
-Qed.
-
-Local Lemma composite_generic_kind Σ Γ H m :
-  derivable Σ (j_ty Γ (ty_of H)) -> composite_face_kind (generic 0 H) m = composite_face_kind H m.
-Proof.
-  intros formed. unfold composite_face_kind.
-  rewrite <- (composite_generic_instance Σ Γ H [] formed) at 2.
-  symmetry. apply subst_face_kind.
-Qed.
+Local Lemma composite_generic_kind H m :
+  m < dim H -> composite_face_kind (generic 0 H) m = composite_face_kind H m.
+Proof. intros inside. unfold composite_face_kind. now rewrite composite_generic_face. Qed.
 
 Local Lemma composite_lower_selected n H m :
   m < dim H ->
@@ -145,7 +96,7 @@ Proof.
   change (gap_of (composite_lower_hom (o + 2) G)) with (gap_of H) in gap.
   unfold composite_face_kind, composite_lower_hom in gap.
   rewrite subst_face_kind in gap. fold (composite_face_kind G m) in gap.
-  pose proof (composite_generic_kind Σ Γ H m formed) as same_kind.
+  pose proof (composite_generic_kind H m inside) as same_kind.
   fold G in same_kind. rewrite same_kind in gap.
   replace (o + 2) with (S (S o)) in L_formed, source, target, gap by lia.
   assert (new_endpoint : derivable Σ (j_tm (B :: A :: D) (var 0) (lower_ty (S (S o)) L))).
@@ -173,28 +124,16 @@ Definition composite_matched_partner (after : bool) m H v :=
   with_face (upto m H) (composite_face_kind H m)
     (if after then tgt H m else v) (if after then v else src H m).
 
-Local Lemma composite_instance_app s tail i v :
-  nth_error tail i = Some v -> composite_instance (s ++ tail) (length s + i) = v.
-Proof.
-  intros found.
-  assert (inside : i < length tail) by (apply nth_error_Some; now rewrite found).
-  unfold composite_instance, at_. rewrite rev_nth by (rewrite length_app; lia).
-  replace (length (s ++ tail) - S (length (s ++ tail) - 1 - (length s + i)))
-    with (length s + i) by (rewrite length_app; lia).
-  rewrite app_nth2 by lia. replace (length s + i - length s) with i by lia.
-  now apply nth_error_nth.
-Qed.
-
 Local Lemma composite_partner_instance Σ Γ after m H t v tail :
   m < dim H -> derivable Σ (j_ty Γ (ty_of H)) ->
-  sub_hom (composite_instance (shape_args H ++ t :: v :: tail)) (composite_partner after m H) =
+  sub_hom (template_level_instance (shape_args H ++ t :: v :: tail)) (composite_partner after m H) =
   composite_matched_partner after m H v.
 Proof.
   intros inside formed.
   set (G := generic 0 H).
-  set (σ := composite_instance (shape_args H ++ t :: v :: tail)).
+  set (σ := template_level_instance (shape_args H ++ t :: v :: tail)).
   assert (in_G : m < dim G) by (unfold G; now rewrite generic_dimension).
-  assert (generic_image : sub_hom σ G = H) by exact (composite_generic_instance Σ Γ H _ formed).
+  assert (generic_image : sub_hom σ G = H) by exact (template_generic_instance Σ Γ H _ formed).
   assert (left : sub σ (src G m) = src H m).
   { now rewrite <- (CompositionSubstitution.subst_face_source σ G m in_G), generic_image. }
   assert (right : sub σ (tgt G m) = tgt H m).
@@ -202,8 +141,8 @@ Proof.
   assert (fresh : sub σ (var (S (shape_size H))) = v).
   { change (σ (S (shape_size H)) = v).
     replace (S (shape_size H)) with (length (shape_args H) + 1)
-      by (rewrite composite_shape_args_length; lia).
-    now apply composite_instance_app. }
+      by (rewrite template_shape_args_length; lia).
+    now apply template_level_extension. }
   unfold composite_partner, composite_matched_partner, composite_face_kind. fold G.
   rewrite subst_hom_with_face, subst_hom_upto, generic_image.
   destruct after; now rewrite fresh, ?left, ?right.
@@ -227,18 +166,18 @@ Proof.
     + assert (instance : (lower_ty (S (shape_size H)) (ty_of (upto m (generic 0 H))))[^
         t :: rev (shape_args H)] = ty_of (upto m H)).
       { replace (S (shape_size H)) with (length (shape_args H ++ [t]))
-          by (rewrite length_app, composite_shape_args_length; cbn [length]; lia).
+          by (rewrite length_app, template_shape_args_length; cbn [length]; lia).
         pose proof (rev_app_distr (shape_args H) [t]) as reversed.
-        cbn [rev app] in reversed. rewrite <- reversed, composite_lower_instance.
-        rewrite <- ty_of_substitution, subst_hom_upto, (composite_generic_instance Σ Γ H [t] formed).
+        cbn [rev app] in reversed. rewrite <- reversed, template_lower_instance.
+        rewrite <- ty_of_substitution, subst_hom_upto, (template_generic_instance Σ Γ H [t] formed).
         reflexivity. }
       now rewrite instance.
   - assert (instance : (lower_ty (S (S (shape_size H))) (ty_of (composite_partner after m H)))[^
       v :: t :: rev (shape_args H)] = ty_of (composite_matched_partner after m H v)).
     { replace (S (S (shape_size H))) with (length (shape_args H ++ [t; v]))
-        by (rewrite length_app, composite_shape_args_length; cbn [length]; lia).
+        by (rewrite length_app, template_shape_args_length; cbn [length]; lia).
       pose proof (rev_app_distr (shape_args H) [t; v]) as reversed.
-      cbn [rev app] in reversed. rewrite <- reversed, composite_lower_instance.
+      cbn [rev app] in reversed. rewrite <- reversed, template_lower_instance.
       rewrite <- ty_of_substitution.
       now rewrite (composite_partner_instance Σ Γ after m H t v [] inside formed). }
     now rewrite instance.
@@ -251,10 +190,10 @@ Theorem composite_template_result_instance Σ Γ fuel after m H t v f :
 Proof.
   intros inside formed. unfold composite_template_result.
   replace (shape_size H + 3) with (length (shape_args H ++ [t; v; f]))
-    by (rewrite length_app, composite_shape_args_length; reflexivity).
+    by (rewrite length_app, template_shape_args_length; reflexivity).
   pose proof (rev_app_distr (shape_args H) [t; v; f]) as reversed.
-  cbn [rev app] in reversed. rewrite <- reversed, composite_lower_instance, <- ty_of_substitution.
-  set (σ := composite_instance (shape_args H ++ [t; v; f])).
+  cbn [rev app] in reversed. rewrite <- reversed, template_lower_instance, <- ty_of_substitution.
+  set (σ := template_level_instance (shape_args H ++ [t; v; f])).
   set (G := generic 0 H).
   set (F := composite_partner after m H).
   set (o := shape_size H).
@@ -266,12 +205,12 @@ Proof.
   change (sub_hom σ (hom_of (cmp_ (S fuel) after m (Cel G (var o)) (Cel F (var (S (S o)))))) =
     hom_of (cmp_ (S fuel) after m (Cel (sub_hom σ G) (σ o)) (Cel (sub_hom σ F) (σ (S (S o)))))) in image.
   assert (first : σ o = t).
-  { replace o with (length (shape_args H) + 0) by (rewrite Nat.add_0_r, composite_shape_args_length; reflexivity).
-    now apply composite_instance_app. }
+  { replace o with (length (shape_args H) + 0) by (rewrite Nat.add_0_r, template_shape_args_length; reflexivity).
+    now apply template_level_extension. }
   assert (last : σ (S (S o)) = f).
-  { replace (S (S o)) with (length (shape_args H) + 2) by (rewrite composite_shape_args_length; fold o; lia).
-    now apply composite_instance_app. }
-  pose proof (composite_generic_instance Σ Γ H [t; v; f] formed) as generic_image.
+  { replace (S (S o)) with (length (shape_args H) + 2) by (rewrite template_shape_args_length; fold o; lia).
+    now apply template_level_extension. }
+  pose proof (template_generic_instance Σ Γ H [t; v; f] formed) as generic_image.
   pose proof (composite_partner_instance Σ Γ after m H t v [f] inside formed) as partner_image.
   fold σ G in generic_image. fold σ F in partner_image.
   rewrite generic_image, partner_image, first, last in image.
@@ -281,24 +220,12 @@ Qed.
 Definition composite_template_main H :=
   composite_lower_hom (shape_size H + 3) (generic 0 H).
 
-Local Lemma composite_partner_scope after m H :
-  m < dim H -> scoped_hom (shape_size H + 2) (composite_partner after m H).
-Proof.
-  intros inside. unfold composite_partner.
-  assert (generic_scope : scoped_hom (shape_size H + 2) (generic 0 H)).
-  { eapply scoped_hom_weaken_depth; [|apply generic_hom_scope]. lia. }
-  assert (in_generic : m < dim (generic 0 H)) by now rewrite generic_dimension.
-  destruct (hom_face_scope _ _ _ in_generic generic_scope) as [source target].
-  apply with_face_scope; [now apply scoped_upto| |];
-    destruct after; cbn [scoped_tm]; try assumption; lia.
-Qed.
-
-Local Lemma composite_lower_partner Σ Γ after m H :
-  m < dim H -> derivable Σ (j_ty Γ (ty_of H)) ->
+Local Lemma composite_lower_partner after m H :
+  m < dim H ->
   composite_lower_hom (shape_size H + 3) (composite_partner after m H) =
   composite_matched_partner after m (composite_template_main H) (var 1).
 Proof.
-  intros inside formed.
+  intros inside.
   set (G := generic 0 H).
   set (o := shape_size H).
   set (σ := fun i => var (o + 3 - 1 - i)).
@@ -309,7 +236,7 @@ Proof.
   unfold composite_matched_partner, composite_template_main, composite_lower_hom. fold G o σ.
   assert (same_kind : composite_face_kind (sub_hom σ G) m = composite_face_kind H m).
   { unfold composite_face_kind at 1. rewrite subst_face_kind.
-    exact (composite_generic_kind Σ Γ H m formed). }
+    exact (composite_generic_kind H m inside). }
   rewrite same_kind.
   assert (fresh : sub σ (var (S o)) = var 1).
   { change (var (o + 3 - 1 - S o) = var 1). f_equal. lia. }
@@ -345,7 +272,7 @@ Proof.
     apply reflexivity_lower_ambient, ty_of_scope, scoped_upto.
     eapply scoped_hom_weaken_depth; [|apply generic_hom_scope]. unfold o. lia. }
   assert (partner_type : ty_of (composite_matched_partner after m G (var 1)) = wk_ty 1 K).
-  { unfold G. rewrite <- (composite_lower_partner Σ Γ after m H inside formed), composite_lower_ty.
+  { unfold G. rewrite <- (composite_lower_partner after m H inside), composite_lower_ty.
     unfold K. fold o.
     replace (o + 3) with (S (S o) + 1) by lia.
     apply reflexivity_lower_ambient, ty_of_scope.

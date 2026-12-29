@@ -3,8 +3,6 @@ From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import CompositeScope CompositeTemplate.
 Import ListNotations.
 
-Definition composite_face_kind H m := fst (fst (nth m (faces H) dface)).
-
 Definition composite_join (after : bool) m H F :=
   let k := composite_face_kind H m in
   if after then (k, src H m, tgt F m) else (k, src F m, tgt H m).

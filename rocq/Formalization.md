@@ -179,6 +179,8 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 `Facts/ArrowTensorTemplate.v` · `at_arrow_as_template` identifies the coherence term and its arguments at the indicated slot. `arrow_tensor_template_top_exactly_one_iff` proves the signed boundary criterion for the actual generic context in every positive dimension. `Facts/ArrowTensorTemplatePasting.v` · `arrow_tensor_template_pasting` and `arrow_tensor_template_ct` give its pasting diagram and identity contraction. The two computed composites still need to have the required boundary values.
 
+`Facts/ArrowTensorTemplateTyping.v` · `arrow_tensor_template_context_formed` and `arrow_tensor_template_arguments_typed` give the generic context and typed arguments for an arbitrary typed slot. `arrow_tensor_template_local_inputs` types the generic cell and interval in that context. `arrow_tensor_typing_from_template` reduces typing of `at_arrow` to formation and coherence of the generic result. The substitution calculations for composition and tensors use `Facts/GenericTemplateInstantiation.v`.
+
 `Facts/CompositeTemplate.v` · `composite_template_term` identifies the coherence used by `cmp_`. `composite_template_pasting` and `composite_template_ct` prove pasting and identity contraction for both orders of composition along a face of a directed cell over a multimap.
 
 `Facts/CompositeTyping.v` · `composite_template_context_formed` and `composite_template_arguments_typed` form the generic context and type the arguments for either order of composition at every permitted face. `composite_template_result_instance` recovers the computed result type by substitution. `composite_template_local_inputs` types the generic inputs in that context.

@@ -738,6 +738,31 @@ impl Checker {
         self.datum_entries(t, r).map(Some)
     }
 
+    /// Inv(t) from the datum, built and not kept as names: what the export
+    /// writes for the names c⟨t⟩, d⟨t⟩ of a variable (S176)
+    pub(crate) fn datum_inv_built(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
+        if self.grpd_datum.is_empty() {
+            return Ok(None);
+        }
+        let tt = self.infer(t)?;
+        let Ty::Arr(b, _, _) = self.st.tyd(tt).clone() else { return Ok(None) };
+        if b == self.st.star {
+            return Ok(None);
+        }
+        if let Some((ins, c)) = self.op_parts(b) {
+            let Tm::Var(cv) = self.st.tmd(c).clone() else { return Ok(None) };
+            let Some((cc, dc)) = self.grpd_datum.get(&cv).copied() else { return Ok(None) };
+            if ins.is_empty() {
+                return Ok(None);
+            }
+            return self.grpd1_inv(t, cc, dc).map(Some);
+        }
+        if self.datum_target(t)? {
+            return self.grpd2_inv(t).map(Some);
+        }
+        Ok(None)
+    }
+
     /// Inv(t) derived from the datum. At a variable the two entries are
     /// kept as the names c⟨t⟩, d⟨t⟩ of the derivation just checked, so that
     /// after a substitution t := s they are read again at s (`renorm`):

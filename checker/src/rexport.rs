@@ -593,6 +593,14 @@ impl RExport {
                     DesKind::GivD => ck.inv_coh(x)?.1,
                     _ => ck.des(k, x)?,
                 };
+                let r = if (r == t || matches!(ck.st.tmd(r), Tm::Des(..))) && matches!(k, DesKind::GivC | DesKind::GivD) {
+                    // a variable's Inv under a grpd₁ datum is kept as names; the
+                    // export writes the derivation from the datum (S176)
+                    match ck.datum_inv_built(x)? {
+                        Some((c, d)) => if k == DesKind::GivC { c } else { d },
+                        None => r,
+                    }
+                } else { r };
                 if r == t || matches!(ck.st.tmd(r), Tm::Des(..)) {
                     return Err(format!("Inv is read off a label, not built ({})", kind(ck, x)));
                 }

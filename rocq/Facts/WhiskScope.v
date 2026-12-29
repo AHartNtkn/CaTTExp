@@ -65,7 +65,7 @@ Proof.
   revert Xs. induction count; intros [|X Xs]; cbn [repeat flat_ins]; [reflexivity..|now rewrite IHcount].
 Qed.
 
-Local Lemma flat_ins_one left X right Ws f after :
+Lemma flat_ins_one left X right Ws f after :
   flat_ins (left ++ X :: right) (one_plug (length left) after Ws f) = left ++ Ws ++ right.
 Proof.
   unfold one_plug. induction left as [|Y left IH]; cbn [app length repeat flat_ins].

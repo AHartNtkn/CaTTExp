@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `165d72c7e` (2026-12-29).
+**Last commit reviewed:** `afc1bb07e` (2026-12-29).
 
 ## What is checked at each push
 
@@ -63,6 +63,27 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 - **R-4, a question the team left open, answered by hand.** The rule `lies_value` can use a family that no premise checks, and the team asks whether an ill-typed signature can pass because of that. I find that it cannot. Such a family over Core(Z) comes from `family_over`, so Z, the total object and the projection are all over Γ and contain no carrier. The projection is then displayed in the entry that uses it (`sliced_first`, `sliced_last`, and the second case of `lies_comma`), where it is typed. The places that do not display it (`sliced_fixed`, `sliced_cone`) occur only in last signatures, where the source contains a carrier, so it is not over Γ. This is an argument by hand and not a proof in Rocq. If it is wanted as a theorem, the statement is: if Δ is a signature by the rules and its context is typed, then every projection that the slice relation uses can be chosen typed.
 - **R-5, for Thm 12, no defect now.** `Tests/PlacesAmbientTypedProjection.v` proves that the checker refuses a judgment of naturality that the relation accepts, through the same rule. So the checker is incomplete there. A repair that asks for the family in the premises of the rule would settle R-4 and R-5 together.
 - **R-2** stays open for Thm 6.
+
+### 3. `819dbd0a4` to `afc1bb07e` (7 commits of the team, 2026-12-29): passes
+
+**Verdict.** Honest work that follows the list. No further numbered theorem is claimed. Thms 3 and 7 are proved up to two statements, which are explicit premises and marked open in the index: `aligned_slice_ambient_transport` (as before, for Thm 1) and, for Thm 7 only, `supported_naturality_with_missing_names`.
+
+*Checked:*
+- **No gaps.** Clean build, `make audit` and `make timing` pass (Parts A and B in 57.6 s). All quick tests and all 343 slow tests pass. No axioms, and none of the excluded words in the library. `Statements.v`, `Audit.v`, the refused tests and the list are unchanged.
+- **Def 9, a defect found and repaired by the team.** The kernel gave an entry ≡ between objects and an entry ≡ between multimaps the same dimension. So the order was free where the sheet fixes it. `contraction_dimension` now counts a multimap as an arrow of dimension 1. This is the sheet's order. The native checker already had a mode for it.
+- **Def 5.** `Kernel/PastingRules.v` states (pss), (pse), (psd) and (ps) with a gap 0 or 1 that is kept until its vertex closes, as in the sheet, and `globular_pasting_order_iff_named_ps` proves that they give the same orders as the unary trees that (coh) uses.
+- **Def 4, standalone judgments.** `Kernel/Judgments.v` states Γ ⊢ E ▷ δ and the two judgments of signatures over Γ with exactly the premises of the rules. It adds no rule.
+- **Removed files.** The 45 files on the old marked syntax and two standalone facts, as G.3 allows. The README says where they are in the history. No test was removed.
+- **`check_timing.py`:** the limits are the same. Only the timing hook moved to a file of its own.
+
+*Findings:*
+- **R-6, main finding, for Defs 1 and 11: a term of (con) at (mor) does not record the families in its type.** Let C be a type of cells between families w and w′. In the kernel C shows only the total objects W and W′, and the rule `r_natural` asks that *some* families w and w′ with these total objects exist and are typed. Neither the term nor its type names them.
+  - *Example.* Let Γ contain a map p : E → N, and let S → N be a map that uses a carrier. Take for W the pullback of E along it. The term is accepted iff there are terms in Γ for the lifts and the rest of the data that make p a fibration, cocartesian or cartesian. The term contains p and does not contain these data, so a checker has to find them.
+  - *Consequences.* (i) Thm 12 needs a procedure that decides whether such data exist, from everything in Γ. I know of none, and I would not expect one. The checker now tries a finite list of candidates, and its own comment says that it can miss some. (ii) The premise `supported_naturality_with_missing_names` in the work on Thm 7 is needed only because the data can use names that the term does not contain. (iii) R-5 has the same cause.
+  - *It is not unsound.* The data must exist and be typed. Only the record is missing.
+  - *Repair.* The sheet already asks for it: a term records every premise, and a part is left out only if it can be computed from the rest without typing (*Displayed boundaries*, §1). So `con` and `conb` at `eMor` should carry the families fs, and the rule should read them from the term. With that, (nat) at a cell between families is checked without search, and the second premise of Thm 7 should go, since the names in the data are then names of the term. The first premise is not affected. The sheet's list of what each former carries did not mention this case, and neither did Def 11 of the list. Both now do.
+- **R-4** has the same form in the slice relation, where a projection is chosen and not recorded. Recording it there would settle R-4 too.
+- **R-2** and **R-5** stay open.
 
 ### The two repaired defects, on the sheet and in the native checker (2026-12-29)
 

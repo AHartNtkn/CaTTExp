@@ -193,9 +193,7 @@ Proof.
         repeat constructor; apply fixed.
       * reflexivity.
     + reflexivity.
-  - intros typed. inversion typed as [? ? row _]; subst.
-    inversion row; subst.
-    match goal with H : rule_tm _ [] (var 0) = Some _ |- _ => discriminate H end.
+  - intros typed. apply term_derivation_iff in typed as (ps & row & _). discriminate row.
 Qed.
 
 Local Definition core_field := field (maps [var 0] (wk 1 (core top))) [Some 1].

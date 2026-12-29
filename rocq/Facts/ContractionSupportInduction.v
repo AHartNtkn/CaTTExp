@@ -1,7 +1,7 @@
 (* Dependency closure for the structural and application rules. *)
 From CaTTExp.Kernel Require Import Rules Scope.
 From CaTTExp.Facts Require Import ContractionEndpointClosure ContractionRank
-  ContractionTypedSupport ContractionNameSupport Presupposition RuleResultScope SubstitutionJudgment SymbolScope TypingScope.
+  ContractionTypedSupport ContractionNameSupport Presupposition SubstitutionJudgment TypingScope.
 
 Definition other_term_support_rows Σ :=
   forall Γ t A ps,
@@ -46,23 +46,10 @@ Proof.
         [right; now left|now left].
     + apply (premise_context_suffix_support _ (j_ctx Δ) suffixes) with (Δ := prefix); now left.
   - destruct member as [eq|[]].
+    apply rule_tm_iff in computed.
     destruct (Presupposition.term_rule_context Σ Γ t A ps computed) as (Δ & premise & listed & context).
     apply (premise_context_suffix_support _ premise suffixes listed) with (Δ := Δ ++ prefix).
     now rewrite <- app_assoc, <- eq.
-Qed.
-
-Local Lemma scoped_symbol_type Σ h T A :
-  definitions_ok Σ -> symbol Σ h = Some (T, A) -> scoped_ty (length T) A.
-Proof.
-  intros checked found. unfold symbol in found.
-  destruct (h <? symbol_count) eqn:primitive.
-  - apply Nat.ltb_lt in primitive. injection found as stored.
-    pose proof (kernel_symbols_scoped h primitive) as scope. now rewrite stored in scope.
-  - destruct (nth_error Σ (h - symbol_count)) as [o|] eqn:lookup; [|discriminate].
-    injection found as <- <-.
-    pose proof (definitions_ok_scoped_registry scoped_registry_term_results Σ checked) as scope.
-    unfold scoped_opaque_registry in scope. rewrite Forall_forall in scope.
-    apply scope. now apply nth_error_In in lookup.
 Qed.
 
 Local Lemma term_row_support Σ Γ t A ps :
@@ -94,7 +81,7 @@ Proof.
     apply (full_application_support Γ T s B (op h s)).
     + exact closed_T.
     + exact (substitution_length Σ Γ s T σ).
-    + exact (scoped_symbol_type Σ h T B checked lookup).
+    + exact (checked_symbol_scope Σ h T B checked lookup).
     + exact (Forall_inv IH).
     + apply operation_names.
 Qed.
@@ -130,7 +117,8 @@ Proof.
     + exact (Forall_inv supports).
     + exact (Forall_inv (Forall_inv_tail supports)).
   - exact (Forall_inv (Forall_inv_tail supports)).
-  - exact (term_row_support Σ Γ t A ps checked others computed premises supports).
+  - apply rule_tm_iff in computed.
+    exact (term_row_support Σ Γ t A ps checked others computed premises supports).
 Qed.
 
 Corollary typed_original_endpoint_closure_from_other_rows Σ D :

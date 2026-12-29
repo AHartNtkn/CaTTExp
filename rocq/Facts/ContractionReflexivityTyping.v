@@ -321,11 +321,9 @@ Lemma reflexivity_template_coherence_necessary Σ Γ H u A :
   coherent (reflexivity_shape_type H :: reflexivity_shape_context H)
     (cell Eq (gap_of H) (wk_ty 1 (reflexivity_shape_type H)) (var 0) (var 0)).
 Proof.
-  rewrite reflexivity_template. inversion 1 as [? ? row premises]; subst.
-  inversion row; subst.
-  match goal with computed : rule_tm _ _ _ = _ |- _ =>
-    cbn [rule_tm] in computed; injection computed as <- _
-  end.
+  rewrite reflexivity_template. intros typed.
+  apply term_derivation_iff in typed as (ps & computed & premises).
+  cbn [rule_tm] in computed. injection computed as <- _.
   exact (derivable_side_holds Σ _ (Forall_inv (Forall_inv_tail premises))).
 Qed.
 

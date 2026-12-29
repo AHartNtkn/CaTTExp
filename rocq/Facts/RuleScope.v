@@ -202,7 +202,7 @@ Proof.
     + exact (Logic.proj1 (Forall_inv scoped)).
   - split; [exact (Logic.proj1 (Forall_inv scoped))|].
     exact (Logic.proj1 (Forall_inv (Forall_inv_tail scoped))).
-  - exact (rule_term_input_scope Σ Γ t A ps computed derived scoped).
+  - apply rule_tm_iff in computed. exact (rule_term_input_scope Σ Γ t A ps computed derived scoped).
   - exact I.
   - exact I.
 Qed.
@@ -221,7 +221,7 @@ Proof.
   pose proof (rule_inputs_scope Σ J ps row derived scoped) as input.
   split; [exact input|].
   destruct row; try exact I.
-  eapply result_scope; [eassumption|exact derived|exact scoped|exact input].
+  eapply result_scope; [apply rule_tm_iff; eassumption|exact derived|exact scoped|exact input].
 Qed.
 
 Section Derivable.

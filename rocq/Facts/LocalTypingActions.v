@@ -1,7 +1,7 @@
 (* Structural, coherence and operation typing under ambient renaming and substitution. *)
 From CaTTExp.Kernel Require Import Scope.
 From CaTTExp.Facts Require Import ConeSubstitution FiniteSubstitution RenamingInduction RenamingSyntax
-  RuleResultScope SubstitutionJudgment SymbolScope TypedRenaming TypingScope.
+  SubstitutionJudgment TypedRenaming TypingScope.
 
 Lemma rename_star_row Σ Γ Δ ρ : typed_renaming Σ Γ Δ ρ ->
   derivable Σ (j_ty Δ (ren_ty ρ star)).
@@ -77,20 +77,6 @@ Proof.
   now apply substitution_iff.
 Qed.
 
-Local Lemma symbol_scope Σ h Θ A : definitions_ok Σ -> symbol Σ h = Some (Θ, A) ->
-  scoped_ty (length Θ) A.
-Proof.
-  intros defined row. unfold symbol in row.
-  destruct (h <? symbol_count) eqn:primitive.
-  - apply Nat.ltb_lt in primitive. injection row as stored.
-    pose proof (kernel_symbols_scoped h primitive) as scope. now rewrite stored in scope.
-  - destruct (nth_error Σ (h - symbol_count)) as [o|] eqn:found; [|discriminate].
-    injection row as <- <-.
-    pose proof (definitions_ok_scoped_registry scoped_registry_term_results Σ defined) as scope.
-    unfold scoped_opaque_registry in scope. rewrite Forall_forall in scope.
-    apply scope. now apply nth_error_In in found.
-Qed.
-
 Local Lemma substitute_instantiated_closed_type f s A :
   scoped_ty (length s) A -> sub_ty f (A[^ s]) = A[^ sub_args f s].
 Proof. intros scope. now rewrite subst_instantiated_type, substitute_protected_type. Qed.
@@ -118,7 +104,7 @@ Proof.
   { pose proof (substitution_length _ _ _ _ args) as width.
     unfold sub_args in width. now rewrite length_map in width. }
   rewrite substitute_instantiated_closed_type by
-    (rewrite H; exact (symbol_scope _ _ _ _ checked lookup)).
+    (rewrite H; exact (checked_symbol_scope _ _ _ _ checked lookup)).
   eapply derive; [apply r_tm; cbn [sub tr_tm rule_tm]; now rewrite lookup|now repeat constructor].
 Qed.
 

@@ -115,6 +115,5 @@ Proof.
   inversion head_rule; subst.
   apply Forall_cons_iff in head_premises as [_ head_premises].
   apply Forall_cons_iff in head_premises as [term _].
-  inversion term as [? ? term_rule ?]; subst. inversion term_rule; subst.
-  match goal with typed : rule_tm _ _ (var 0) = Some (_, star) |- _ => discriminate typed end.
+  apply term_derivation_iff in term as (ps & row & _). discriminate row.
 Qed.

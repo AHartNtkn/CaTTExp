@@ -36,7 +36,7 @@ Proof.
   rewrite Forall_forall in Hps.
   specialize (Hps bad_part).
   assert (HD : derivable [] bad_part) by (apply Hps; eapply natural_premise; eauto).
-  inversion HD as [cycle_goal' ps' R' Hps']; subst; inversion R'; discriminate.
+  apply term_derivation_iff in HD as (ps' & row & _). discriminate row.
 Qed.
 
 Example the_checker_rejects_the_unbound_total :

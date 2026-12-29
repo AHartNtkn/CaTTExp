@@ -325,6 +325,7 @@ Proof.
     + exact (Forall_inv (Forall_inv_tail suffixes) E Γ Δ F W f (or_introl source) typed frame).
     + exact (Forall_inv suffixes E Γ Δ F W f (or_introl target) typed frame).
   - destruct member as [shape|[]].
+    apply rule_tm_iff in table.
     destruct (Presupposition.term_rule_context Σ Ω t A ps table)
       as (D & premise & listed & context).
     apply (supported_context_suffix_premise Σ ps premise suffixes listed (D ++ E) Γ Δ F W f);
@@ -368,7 +369,8 @@ Proof.
     + exact (Forall_inv (Forall_inv_tail transport)).
   - apply supported_substitution_at; [exact checked|exact (Forall_inv premises)|].
     exact (Forall_inv (Forall_inv_tail transport)).
-  - destruct t as [i|T B s|h s|E C p s|E C p|b g B x y t s s' l r|P i|P s i
+  - apply rule_tm_iff in table.
+    destruct t as [i|T B s|h s|E C p s|E C p|b g B x y t s s' l r|P i|P s i
                   |Xs Ys B bs p q r i|left B C Ws t i].
     + eapply supported_var_at. exact table.
     + eapply supported_coherence_at; [exact checked|exact table|exact premises|exact transport].

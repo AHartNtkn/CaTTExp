@@ -11,7 +11,7 @@ Paths are relative to `Kernel/` unless a directory is shown.
 | 1 | `Syntax.v` · `ty`, `tm`, `sg`, `entry` | Entry shapes determine part counts (G.2.13). See [morphism prefixes](#scope-and-partial-morphism-entries). |
 | 2 | `Syntax.v` · `sub`, `sub_ty`, `sub_ctx`, `sub_args`, `ids`, `compose_args` | Finite lists act by `at_`. An ambient suffix remains after a partial substitution. |
 | 3 | `Syntax.v` · `maps`, `cell` and `Rules.v` · `directed`, `side_holds` | Multimaps and gaps. |
-| 4 | `Rules.v` · `judgment`, `rule_tm`, `rule`, `derivable` and [standalone judgments](#standalone-judgments) | `j_sub` checks a context target and `j_args` handles a telescope. See `Facts/SubstitutionJudgment.v` · `substitution_telescope_iff` for the identity suffix. |
+| 4 | `Rules.v` · `judgment`, `term_row_holds`, `rule`, `derivable`, [term rules](#term-rules-and-their-checks) and [standalone judgments](#standalone-judgments) | `r_term` uses the declarative row. `j_sub` checks a context target and `j_args` handles a telescope. See `Facts/SubstitutionJudgment.v` · `substitution_telescope_iff` for the identity suffix. |
 | 5 | `Coherence.v` · `globular`, `planar`, `pasting` with `PastingDeclarations.v` · `tree_declarations` and the auxiliary named rules in `PastingRules.v` · `named_ps` | `FreeStructure/PlanarPieces.v` · `input_word` orders inputs and vertices. Total cell open. |
 | 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | `FreeStructure/GlobeComplex.v` · `lambda_complex` constructs λΘ from `globular`. `FreeStructure/PlanarPieces.v` · `connected_piece_cells` gives ν cells for a connected subtree. See [orders and atoms](#orders-and-atoms-of-the-free-structure). See [fillers in a connected piece](#fillers-in-a-connected-piece) for the chain comparison. The full interpretation of SC remains open. |
 | 7 | `Coherence.v` · `value_of` | `Facts/CoherenceDomain.v` · `values_supported` restricts generators to the surviving domain, including nested coherences. Interpretation in the free structure remains open. |
@@ -89,7 +89,13 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 
 `Kernel/Morphisms.v` · `carrier_at` exhibits a carrier between two lists of entries. Its index is the total width of the later entries. `Facts/SourceMap.v` · `is_carrier_iff` relates this decomposition to the checker’s lookup. The total object of El has a component index, but it is not a carrier. The cone rule `ok_star_cell` requires a nonempty boundary list to have even length and the cell to have kind ≡. `Facts/EntryChecks.v` · `star_cell_faces_iff` covers both the empty and nonempty cases.
 
-Def 4 still requires the remaining Boolean decisions to be separated from the declarative rules. These include operation lookup and the index bounds for generators, lifts, arrows and residuals in `Rules.v`. The separate pasting and contraction relations use lists of names. The comparison with the sheet must also account for the canonical globular order and the reindexing of survivors.
+### Term rules and their checks
+
+`Kernel/Rules.v` gives each term constructor one row in `term_table`. The rule `r_term` uses `term_row_holds`, which requires an inequality for the index of a generator, lift, arrow or residual. The evaluator `rule_tm` tests the bound before computing the premises and result type. The equivalence `rule_tm_iff` covers the full ordered list of premises and the result type. The corresponding statement for derivations is `term_derivation_iff`.
+
+`symbol` looks up an operation in the list of built-in identifiers, then in the registry at the offset following the built-ins. `Facts/RuleResultScope.v` · `symbol_check_equation` proves that this agrees with branching on the number of built-ins for every registry and identifier.
+
+The comparison with Def 4 remains open for decisions inside auxiliary definitions. In particular, the operation row still requires lookup to return an arity and a type. The contraction rows use `contracts_to`, which checks the shape of the argument list for (lift) and (mor). The separate pasting and contraction relations use lists of names. The comparison with the sheet must also account for the canonical globular order and the reindexing of survivors.
 
 ## Naturality checks and Theorem 12
 

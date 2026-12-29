@@ -49,3 +49,24 @@ Definition objects (_ : unit) : list test :=
   (let Γ := G [star; star; maps [v 0] (v 1)] in [T Γ (fst (self_pull (v 2) (v 1) (v 0))); T Γ (snd (self_pull (v 2) (v 1) (v 0)))]) ++
   map (T (G [star; star])) [proj1 (v 1) (v 0); proj2 (v 1) (v 0); can (v 1) (v 0)] ++ gens_ok (G [star]) (core_sg (v 0)) ++ gens_ok [] S_sg ++ gens_ok [] Q_sg ++ symbols [0; 1; 2; 3].
 Definition large (_ : unit) : list test := symbols [4; 5; 6; 7].
+
+Example operation_symbols_at_registry_boundary :
+  let Σ := [Opaque [] star point] in
+  symbol Σ 7 = Some (kernel_symbol 7) /\
+  symbol Σ 8 = Some ([], star) /\
+  symbol [] 8 = None /\
+  symbol Σ 9 = None.
+Proof. repeat split; reflexivity. Qed.
+
+Example term_rules_reject_indices_at_the_bound :
+  let P := Sg First [carrier] in
+  Forall (fun t => rule_tm [] [] t = None /\ forall A ps, ~ rule [] (j_tm [] t A) ps)
+    [gen P (sg_size P); lft P [point] (sg_mor P); a0 4; res true (v 4) (v 1) [v 3; v 2] (v 0) 2].
+Proof.
+  assert (reject : forall t, rule_tm [] [] t = None ->
+    rule_tm [] [] t = None /\ forall A ps, ~ rule [] (j_tm [] t A) ps).
+  { intros t missing. split; [exact missing|].
+    intros A ps found. apply term_rule_iff in found. now rewrite missing in found. }
+  repeat (apply Forall_cons; [apply reject; reflexivity|]).
+  constructor.
+Qed.

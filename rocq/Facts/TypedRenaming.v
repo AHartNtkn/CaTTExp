@@ -117,6 +117,6 @@ Lemma rename_variable Σ Γ Δ ρ i A :
   typed_renaming Σ Γ Δ ρ -> derivable Σ (j_tm Γ (var i) A) ->
   derivable Σ (j_tm Δ (ren ρ (var i)) (ren_ty ρ A)).
 Proof.
-  intros typed derived. inversion derived as [? ps row _]; subst.
-  inversion row; subst. now eapply (rename_variable_row Σ Γ Δ ρ i A ps).
+  intros typed derived. apply term_derivation_iff in derived as (ps & row & _).
+  exact (rename_variable_row Σ Γ Δ ρ i A ps typed row).
 Qed.

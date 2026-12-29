@@ -37,6 +37,29 @@ Definition scoped_kernel_symbols :=
   forall h, h < symbol_count ->
     scoped_ty (length (fst (kernel_symbol h))) (snd (kernel_symbol h)).
 
+Lemma symbol_check_equation Σ h :
+  symbol Σ h =
+    if h <? symbol_count then Some (kernel_symbol h)
+    else option_map (fun o => (arity o, result o)) (nth_error Σ (h - symbol_count)).
+Proof.
+  unfold symbol, kernel_symbol_ids. rewrite nth_error_seq.
+  now destruct (h <? symbol_count).
+Qed.
+
+Lemma symbol_result_scope Σ h Δ A :
+  scoped_kernel_symbols -> scoped_opaque_registry Σ ->
+  symbol Σ h = Some (Δ, A) -> scoped_ty (length Δ) A.
+Proof.
+  intros kernel registry found. rewrite symbol_check_equation in found.
+  destruct (h <? symbol_count) eqn:primitive.
+  - apply Nat.ltb_lt in primitive. injection found as stored.
+    pose proof (kernel h primitive) as scope. now rewrite stored in scope.
+  - destruct (nth_error Σ (h - symbol_count)) as [o|] eqn:lookup; [|discriminate].
+    injection found as <- <-.
+    unfold scoped_opaque_registry in registry. rewrite Forall_forall in registry.
+    apply registry. now apply nth_error_In in lookup.
+Qed.
+
 Lemma operation_result_scope Σ Γ h s :
   scoped_kernel_symbols -> scoped_opaque_registry Σ -> term_row_result_scope Σ Γ (op h s).
 Proof.
@@ -47,12 +70,7 @@ Proof.
   { apply (substitution_length Σ Γ s Δ). exact (Forall_inv derived). }
   apply (substitute_ty_scope B (length Δ) (length Γ) (at_ s)).
   - intros i bound. apply scoped_args_nth; [exact args|lia].
-  - unfold symbol in lookup. destruct (h <? symbol_count) eqn:primitive.
-    + apply Nat.ltb_lt in primitive. injection lookup as stored.
-      pose proof (kernel h primitive) as scope. now rewrite stored in scope.
-    + destruct (nth_error Σ (h - symbol_count)) as [o|] eqn:found; [|discriminate].
-      injection lookup as <- <-.
-      unfold scoped_opaque_registry in registry. rewrite Forall_forall in registry. apply registry. now apply nth_error_In in found.
+  - exact (symbol_result_scope Σ h Δ B kernel registry lookup).
 Qed.
 
 Local Lemma scoped_generator_arguments n P i :

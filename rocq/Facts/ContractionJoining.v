@@ -47,9 +47,7 @@ Proof.
   intros typed image. destruct t; cbn [wk ren tr_tm] in image; try discriminate.
   injection image as <-.
   set (G := skipn (S c) D) in typed.
-  inversion typed as [? ? rule premises]; subst.
-  inversion rule; subst.
-  match goal with computed : rule_tm _ _ _ = _ |- _ => rename computed into read_rule end.
+  apply term_derivation_iff in typed as (ps & read_rule & _).
   cbn [rule_tm] in read_rule.
   destruct (nth_error G n) as [B|] eqn:read; [|discriminate read_rule].
   injection read_rule as _ <-.

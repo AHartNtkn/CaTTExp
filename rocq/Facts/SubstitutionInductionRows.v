@@ -192,7 +192,8 @@ Proof.
   - exact (substitute_args_extend_at Σ Ω s T t A (Forall_inv premises)
       (Forall_inv IH) (Forall_inv (Forall_inv_tail IH))).
   - exact (substitute_substitution_at Σ Ω s T checked (Forall_inv premises) (Forall_inv (Forall_inv_tail IH))).
-  - destruct t as [i|T B s|h s|E C p s|E C p|b g B x y t s s' l r|P i|P s i
+  - apply rule_tm_iff in table.
+    destruct t as [i|T B s|h s|E C p s|E C p|b g B x y t s s' l r|P i|P s i
                   |Xs Ys B bs p q r i|left B C Ws t i].
     + exact (substitute_var_at Σ Ω i A ps weaken table premises IH).
     + exact (substitute_coherence_at Σ Ω T B s A ps checked table premises IH).

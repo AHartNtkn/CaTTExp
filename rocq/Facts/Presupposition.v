@@ -88,6 +88,7 @@ Proof.
     + apply (premise_context Σ _ (j_args Γ s Δ) IH) with (Δ := prefix); [right; now left | now left].
     + apply (premise_context Σ _ (j_ctx Δ) IH) with (Δ := prefix); now left.
   - destruct member as [eq|[]].
+    apply rule_tm_iff in computed.
     destruct (term_rule_context Σ Γ t A ps computed) as (Δ & premise & listed & context).
     apply (premise_context Σ ps premise IH listed) with (Δ := Δ ++ prefix).
     now rewrite <- app_assoc, <- eq.

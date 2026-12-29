@@ -43,6 +43,14 @@ Proof.
   exact (definitions_ok_scoped_registry scoped_registry_term_results Σ defined).
 Qed.
 
+Theorem checked_symbol_scope Σ h Δ A :
+  definitions_ok Σ -> symbol Σ h = Some (Δ, A) -> scoped_ty (length Δ) A.
+Proof.
+  intros checked found.
+  apply (symbol_result_scope Σ h Δ A kernel_symbols_scoped); [|exact found].
+  exact (definitions_ok_scoped_registry scoped_registry_term_results Σ checked).
+Qed.
+
 Section CheckedRegistry.
 Context (Σ : list opaque) (defined : definitions_ok Σ).
 

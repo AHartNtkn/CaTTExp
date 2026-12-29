@@ -420,6 +420,8 @@ pub enum Val {
     Pull { s: TmId, t: TmId, n: TmId, f: Fam },
     /// F over N = S
     Itself { n: TmId, f: Fam },
+    /// U(Ψ) over S = Core(z), for a signature Ψ over Core(z)
+    Struct { z: TmId, s: TmId, b: BrepId },
 }
 
 /// An entry over ⋆ (sheet §6, "Carriers over a base"). `BVar(0, j)` in it is
@@ -946,6 +948,7 @@ impl Store {
                 let x = fam(self, x, memo);
                 Val::Itself { n: self.map_tm(*n, depth, f, memo), f: x }
             }
+            Val::Struct { z, s, b } => Val::Struct { z: self.map_tm(*z, depth, f, memo), s: self.map_tm(*s, depth, f, memo), b: self.map_brep(*b, depth, f, memo) },
         }
     }
 

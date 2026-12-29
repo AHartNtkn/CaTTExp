@@ -56,13 +56,13 @@ impl Checker {
             return Ok(());
         }
         let (last, es) = self.sig_entries(b)?;
-        self.check_sig_at(b, last, &es, true)?;
+        self.check_sig_at(b, last, &es, Some(&Places::default()))?;
         self.sig_table_ok.insert(b);
         Ok(())
     }
 
     pub(crate) fn check_sig(&mut self, b: BrepId, _last: bool, es: &[Entry]) -> R<()> {
-        self.check_sig_at(b, _last, es, false)?;
+        self.check_sig_at(b, _last, es, None)?;
         self.check_sig_rec(b, es)
     }
 
@@ -131,8 +131,13 @@ impl Checker {
         Ok(())
     }
 
-    fn check_sig_at(&mut self, b: BrepId, last: bool, es: &[Entry], table: bool) -> R<()> {
+    /// The entries of a signature. With `around` also the table of places,
+    /// for a signature that stands under these variables
+    pub(crate) fn check_sig_at(&mut self, b: BrepId, last: bool, es: &[Entry], around: Option<&Places>) -> R<()> {
         let star = self.st.star;
+        let table = around.is_some();
+        // the variables of this signature and of those around it
+        let mut pl = around.cloned().unwrap_or_default();
         let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
         let nm = |j: usize| names.get(j).cloned().unwrap_or(format!("#{}", j + 1));
         if table && !es.iter().any(|e| e.ty == star) {
@@ -140,7 +145,8 @@ impl Checker {
         }
         let mut gens: Vec<VarId> = vec![];
         let mut gtm: Vec<TmId> = vec![];
-        let mut carriers: Vec<VarId> = vec![];
+        // the carriers of this signature
+        let mut own: Vec<VarId> = vec![];
         // carriers over an object B (sheet §6): X ↦ p : X → B, and the cells
         // o_d : d ; p ≡ w of the entries d that end in X
         let mut based: std::collections::HashMap<VarId, TmId> = std::collections::HashMap::new();
@@ -179,16 +185,17 @@ impl Checker {
                     gens.push(v);
                     gtm.push(self.st.var(v));
                 }
-                self.check_star(es, at, &k, &gtm, &Places { all: &gens[..at], places: &carriers, totals: &totals }, table, last).map_err(|m| format!("signature entry {}: {}", nm(j), m))?;
+                self.check_star(es, at, &k, &gtm, &own, &pl, table, last).map_err(|m| format!("signature entry {}: {}", nm(j), m))?;
+                pl.all.extend(&gens[at..]);
                 if matches!(k, StarK::El(_)) {
-                    carriers.push(gens[at]);
+                    pl.places.push(gens[at]);
                     totals.push(gens[at]);
                     self.note_els(&st[..], &gtm, true);
                 }
                 valued = None;
                 continue;
             }
-            if let Some(d) = valued {
+            if let (Some(d), None) = (valued, pending) {
                 return Err(format!("signature entry {}: {} ends in a carrier over ⋆, so the next entry is its value", nm(j), nm(d)));
             }
             if !e.marks.is_empty() {
@@ -211,14 +218,16 @@ impl Checker {
                     }
                     let v = self.st.fresh_var(&nm(j), ty, Marks::default());
                     gens.push(v);
+                    pl.all.push(v);
                     gtm.push(self.st.var(v));
                     continue;
                 }
                 // p : X → B right after the carrier X, B over Γ
                 if let Ty::Arr(s0, x, bb) = self.st.tyd(ty).clone() {
-                    if s0 == star && j > 0 && es[j - 1].ty == star && gtm.last() == Some(&x) && !self.st.mentions_var(bb, &carriers) {
+                    if s0 == star && j > 0 && es[j - 1].ty == star && gtm.last() == Some(&x) && self.fixed(bb, &pl) {
                         let v = self.st.fresh_var(&nm(j), ty, Marks::default());
                         gens.push(v);
+                        pl.all.push(v);
                         let vt = self.st.var(v);
                         gtm.push(vt);
                         if let Tm::Var(xv) = self.st.tmd(x) {
@@ -235,7 +244,7 @@ impl Checker {
                     return Err(format!("signature entry {}: no entry ends in the total object {} of a family", nm(j), self.pp(out)));
                 }
                 if let Some((v, _)) = self.el_of.get(&out).cloned() {
-                    if matches!(self.st.tmd(out), Tm::Var(v) if carriers.contains(v)) {
+                    if matches!(self.st.tmd(out), Tm::Var(v) if own.contains(v)) {
                         if ins.len() != 1 {
                             return Err(format!("signature entry {}: an entry over ⋆ has one source here (take the tensor of the sources)", nm(j)));
                         }
@@ -246,17 +255,15 @@ impl Checker {
                 if !table {
                     let v = self.st.fresh_var(&nm(j), ty, Marks::default());
                     gens.push(v);
+                    pl.all.push(v);
                     gtm.push(self.st.var(v));
                     continue;
                 }
-                let mut pl = vec![];
+                let mut at = vec![];
                 for &x in ins.iter().chain(std::iter::once(&out)) {
-                    pl.push(self.sig_place(x, &carriers).map_err(|m| format!("signature entry {}: {}", nm(j), m))?);
+                    at.push(self.sig_place(x, last, &own, &pl).map_err(|m| format!("signature entry {}: {}", nm(j), m))?);
                 }
-                let (pin, pout) = (&pl[..ins.len()], pl[ins.len()]);
-                if !last && pin.contains(&Place::Extended) {
-                    return Err(format!("signature entry {} is not first: X.N is a source of last entries", nm(j)));
-                }
+                let (pin, pout) = (&at[..ins.len()], at[ins.len()]);
                 if last && pin.contains(&Place::Nested) {
                     return Err(format!("signature entry {} is not last: the objects beside its carrier must be fixed", nm(j)));
                 }
@@ -275,10 +282,12 @@ impl Checker {
             }
             let v = self.st.fresh_var(&nm(j), ty, Marks::default());
             gens.push(v);
+            pl.all.push(v);
             let vt = self.st.var(v);
             gtm.push(vt);
             if ty == star {
-                carriers.push(v);
+                own.push(v);
+                pl.places.push(v);
             } else if table && !last {
                 let (_, out) = self.sig_entry_parts(ty)?;
                 if let Tm::Var(xv) = self.st.tmd(out).clone() {
@@ -375,7 +384,7 @@ impl Checker {
 
     /// the left side of o_d: d ; p for an operation d, and r ▹ p for a cell
     /// r of any shape. Its type is what the term w of o_d has
-    fn over_lhs(&mut self, d: TmId, ty: TyId, p: TmId) -> R<TmId> {
+    pub(crate) fn over_lhs(&mut self, d: TmId, ty: TyId, p: TmId) -> R<TmId> {
         if self.op_parts(ty).is_some() {
             return self.mcomp_canon(vec![p, d]);
         }
@@ -413,168 +422,45 @@ impl Checker {
         }
     }
 
-    fn sig_place(&mut self, x: TmId, carriers: &[VarId]) -> R<Place> {
-        if let Tm::Var(v) = self.st.tmd(x) {
-            if carriers.contains(v) {
-                return Ok(Place::Carrier);
-            }
+    /// The place that x has in an entry of a signature with the carriers
+    /// `own`, under the variables `pl`
+    fn sig_place(&mut self, x: TmId, last: bool, own: &[VarId], pl: &Places) -> R<Place> {
+        if matches!(self.st.tmd(x), Tm::Var(v) if own.contains(v)) {
+            return Ok(Place::Carrier);
         }
-        if self.extended_carrier(x, carriers)? {
-            return Ok(Place::Extended);
-        }
-        if !self.st.mentions_var(x, carriers) {
+        if self.fixed(x, pl) {
             return Ok(Place::Fixed);
         }
-        if self.covariant(x, carriers, carriers) {
+        if last && self.extended_carrier(x, own, pl)? {
+            return Ok(Place::Extended);
+        }
+        if self.covariant(x, pl) {
             return Ok(Place::Nested);
         }
         Err(format!(
-            "the place {} has a carrier in a place that is not open (a carrier may stand in A\\F and F/A at F, with A fixed, and in F ⊗ G; nested signatures with carriers are not in this slice)",
+            "the place {} is not open: a carrier may stand in A\\F and F/A at F, with A fixed, in F ⊗ G, in the sources of a first signature, and in the targets of a last one",
             self.pp(x)
         ))
     }
 
-    /// x is covariant in the carriers `car`: a carrier, an object that
-    /// mentions none of `all`, A\F or F/A with A fixed and F covariant, or
-    /// F ⊗ G with both covariant
-    pub(crate) fn covariant(&mut self, x: TmId, car: &[VarId], all: &[VarId]) -> bool {
-        if let Tm::Var(v) = self.st.tmd(x) {
-            if car.contains(v) {
-                return true;
-            }
-        }
-        if !self.st.mentions_var(x, all) {
+    /// x is a covariant expression: a carrier or its total object, a fixed
+    /// object, A\F or F/A with A fixed and F covariant, F ⊗ G with both
+    /// covariant, or a carrier of a first or last signature Δ′ under `pl`
+    pub(crate) fn covariant(&mut self, x: TmId, pl: &Places) -> bool {
+        if matches!(self.st.tmd(x), Tm::Var(v) if pl.places.contains(v)) || self.fixed(x, pl) {
             return true;
         }
         match self.st.tmd(x).clone() {
-            Tm::MM(Mm::LRes, v) => !self.st.mentions_var(v[0], all) && self.covariant(v[1], car, all),
-            Tm::MM(Mm::RRes, v) => !self.st.mentions_var(v[1], all) && self.covariant(v[0], car, all),
-            Tm::MM(Mm::Tensor, v) => self.covariant(v[0], car, all) && self.covariant(v[1], car, all),
+            Tm::MM(Mm::LRes, v) => self.fixed(v[0], pl) && self.covariant(v[1], pl),
+            Tm::MM(Mm::RRes, v) => self.fixed(v[1], pl) && self.covariant(v[0], pl),
+            Tm::MM(Mm::Tensor, v) => self.covariant(v[0], pl) && self.covariant(v[1], pl),
             // the carrier of Δ′, not the total object of a family over it
-            Tm::Sg(SgK::Car(j), b, a) if a.is_empty() && star_at(&self.sig_stars(b), j as usize).is_none() => self.nested_covariant(b, car, all),
+            Tm::Sg(SgK::Car(j), b, a) if a.is_empty() && star_at(&self.sig_stars(b), j as usize).is_none() => {
+                let Brep::Sig(last, es, ..) = self.st.breps.get(b).clone() else { return false };
+                self.check_sig_at(b, last, &es, Some(pl)).is_ok()
+            }
             _ => false,
         }
-    }
-
-    /// a nested signature Δ′ is covariant in the outer carriers if they
-    /// stand only in its open places, covariantly: in the targets of a last
-    /// Δ′, the sources of a first one. Cells' ends are any terms.
-    fn nested_covariant(&mut self, b: BrepId, car: &[VarId], all: &[VarId]) -> bool {
-        let Brep::Sig(last, es, _, st) = self.st.breps.get(b).clone() else { return false };
-        let star = self.st.star;
-        let mut gt = vec![];
-        for (j, e) in es.iter().enumerate() {
-            let ty = self.st.open_ty(e.ty, &gt);
-            if let Some(s) = star_at(&st, j) {
-                if s.at as usize == j {
-                    let k = self.st.open_star(&s.k, &gt);
-                    if !self.nested_star(&k, last, car, all) {
-                        return false;
-                    }
-                }
-                let v = self.st.fresh_var("ω", ty, Marks::default());
-                gt.push(self.st.var(v));
-                continue;
-            }
-            let v = self.st.fresh_var("ω", ty, Marks::default());
-            gt.push(self.st.var(v));
-            if ty == star {
-                continue;
-            }
-            let Ok((ins, out)) = self.sig_entry_parts(ty) else { return false };
-            let (fixed, open): (Vec<TmId>, Vec<TmId>) = if last { (ins, vec![out]) } else { (vec![out], ins) };
-            if fixed.iter().any(|&y| self.st.mentions_var(y, all)) {
-                return false;
-            }
-            for y in open {
-                if !self.covariant(y, car, all) {
-                    return false;
-                }
-            }
-        }
-        true
-    }
-
-    /// X.N (sheet §6): N ↓ X := ∀(W; a : W → N, b : W → X, r : a ; n → b ; x)
-    /// or X ↓ N := ∀(W; b : W → X, a : W → N, r : b ; x → a ; n), r in either
-    /// gap, for a carrier X, a term x : X → P over the earlier entries and n : N → P over Γ
-    pub(crate) fn extended_carrier(&mut self, t: TmId, carriers: &[VarId]) -> R<bool> {
-        let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(t).clone() else { return Ok(false) };
-        if !a.is_empty() {
-            return Ok(false);
-        }
-        let Brep::Sig(true, es, _, st) = self.st.breps.get(b).clone() else { return Ok(false) };
-        let star = self.st.star;
-        if !st.is_empty() {
-            let totals: Vec<VarId> = carriers.iter().copied().filter(|&v| { let t = self.st.var(v); self.is_total(t, carriers) }).collect();
-            return self.extended_star(b, &Places { all: carriers, places: carriers, totals: &totals });
-        }
-        if es.len() != 4 || es[0].ty != star {
-            return Ok(false);
-        }
-        let w = self.st.fresh_var("W", star, Marks::default());
-        let wt = self.st.var(w);
-        let t1 = self.st.open_ty(es[1].ty, &[wt]);
-        let v1 = self.st.fresh_var("e1", t1, Marks::default());
-        let e1 = self.st.var(v1);
-        let t2 = self.st.open_ty(es[2].ty, &[wt, e1]);
-        let v2 = self.st.fresh_var("e2", t2, Marks::default());
-        let e2 = self.st.var(v2);
-        let tr = self.st.open_ty(es[3].ty, &[wt, e1, e2]);
-        let leg = |ck: &Checker, ty: TyId| -> Option<TmId> {
-            match ck.st.tyd(ty) {
-                Ty::Arr(s0, a, c) if *s0 == star && *a == wt => Some(*c),
-                _ => None,
-            }
-        };
-        let (Some(c1), Some(c2)) = (leg(self, t1), leg(self, t2)) else { return Ok(false) };
-        let is_car = |c: TmId, ck: &Checker| matches!(ck.st.tmd(c), Tm::Var(v) if carriers.contains(v));
-        // which leg goes to the carrier X, which to N
-        // N ↓ X lists a then b, X ↓ N lists b then a (review X-1)
-        let (n_first, (bx, xx), (an, nn)) = if is_car(c2, self) && !self.st.mentions_var(c1, carriers) {
-            (true, (e2, c2), (e1, c1))
-        } else if is_car(c1, self) && !self.st.mentions_var(c2, carriers) {
-            (false, (e1, c1), (e2, c2))
-        } else {
-            return Ok(false);
-        };
-        let _ = (xx, nn);
-        let (base, u, v) = match self.st.tyd(tr).clone() {
-            Ty::Arr(bs, u, v) | Ty::Gap(_, bs, u, v) => (bs, u, v),
-            _ => return Ok(false),
-        };
-        let p = match self.st.tyd(base) {
-            Ty::Arr(s0, a, p) if *s0 == star && *a == wt => *p,
-            _ => return Ok(false),
-        };
-        if self.st.mentions_var(p, carriers) {
-            return Ok(false);
-        }
-        // u, v are a ; n and b ; x in either order (the side)
-        let split = |ck: &mut Checker, z: TmId, first: TmId| -> Option<TmId> {
-            let tz = ck.infer(z).ok()?;
-            let _ = tz;
-            // z = comp(first, g): find g by matching the composite's head
-            match ck.st.tmd(z).clone() {
-                Tm::Coh(_, args) if args.len() == 5 && args[2] == first => Some(args[4]),
-                _ => None,
-            }
-        };
-        let try_side = |ck: &mut Checker, ua: TmId, vb: TmId| -> bool {
-            let (Some(n), Some(x)) = (split(ck, ua, an), split(ck, vb, bx)) else { return false };
-            if ck.st.mentions_var(n, carriers) || ck.st.mentions_var(n, &[w, v1, v2]) {
-                return false;
-            }
-            let Ok(txt) = ck.infer(x) else { return false };
-            if ck.st.mentions_var(x, &[w, v1, v2]) {
-                return false;
-            }
-            // x : X → P a term over the entries before, as !_X for P = ⊤
-            matches!(ck.st.tyd(txt), Ty::Arr(s0, a, q) if *s0 == star && *a == xx && *q == p)
-                && ck.comp(an, n).ok() == Some(ua) && ck.comp(bx, x).ok() == Some(vb)
-        };
-        // N ↓ X: r : a ; n → b ; x. X ↓ N: r : b ; x → a ; n
-        Ok(if n_first { try_side(self, u, v) } else { try_side(self, v, u) })
     }
 
     /// 1_{x[σ]}⟨h⟩ : x[σ] → x[τ] at a covariant place x of entry j: (nat)
@@ -603,6 +489,59 @@ impl Checker {
         let t = self.st.tm(Tm::Sg(k, bj, a));
         self.infer(t)?;
         Ok(t)
+    }
+
+    /// W(h) for the total object W of a term w = U(Ψ) of ⋆ over S = Core(Z).
+    /// W is not covariant, but w is preserved: κ : w[σ] ≡ S(h) ; w[τ] is (nat)
+    /// at this type, and W(h) is |κ| followed by the projection
+    fn struct_nat(&mut self, w: &Val, j: usize, part: usize, mc: &Mc) -> R<TmId> {
+        let (b, sg) = (mc.b, mc.sg.clone());
+        let (tau, h) = match &mc.mor {
+            Some((t, h)) => (t.clone(), h.clone()),
+            None => (sg.clone(), self.sig_id_upto(b, &sg, j)?),
+        };
+        let star = self.st.star;
+        let s = self.val_source(w);
+        let ws = self.st.open_val(w, &sg[..part]);
+        let (tot, q, y) = (self.val_total(&ws)?, self.val_map(&ws)?, self.val_source(&ws));
+        // the type of κ over a generic morphism
+        let (blk, tt) = self.sig_generic(b, &sg, part)?;
+        let ht: Vec<TmId> = blk[part..].iter().map(|&v| self.st.var(v)).collect();
+        let sh = self.place_nat(s, j, part, &Mc { b, sg: sg.clone(), mor: Some((tt.clone(), ht)) })?;
+        let wg = self.st.open_val(w, &tt);
+        let qg = self.val_map(&wg)?;
+        let pb = self.pull(qg, sh)?;
+        let c = self.eqt(star, tot, pb);
+        let (k, _) = self.nat_heads(b, part, c, &blk);
+        // at 1_σ it is W ≡ W ×_S S along 1, moved along S(1) ≡ 1
+        let one = self.id(y)?;
+        let at1 = self.place_nat(s, j, part, &Mc { b, sg: sg.clone(), mor: None })?;
+        let xt = self.st.open_tm(s, &tt);
+        let cs = self.st.multi(vec![y], xt);
+        let (_, kb) = self.nat_heads(b, part, cs, &blk);
+        let bj = self.sig_prefix(b, part)?;
+        let mut a = sg[..part].to_vec();
+        a.push(one);
+        let beta = self.st.tm(Tm::Sg(kb, bj, a));
+        self.infer(beta)?;
+        let over = self.over_pt(true, one, &mut |ck, f, _| {
+            let pb = ck.pull(q, f)?;
+            Ok(ck.eqt(star, tot, pb))
+        })?;
+        let (id, _) = self.self_pull(q)?;
+        let p = self.con_pt(true, one, over, id, at1, beta)?;
+        let mut a = sg[..part].to_vec();
+        a.extend_from_slice(&tau[..part]);
+        a.extend_from_slice(&h[..self.sig_ncomps(b, part)]);
+        a.push(p);
+        let kappa = self.st.tm(Tm::Sg(k, bj, a));
+        self.infer(kappa)?;
+        let sh = self.place_nat(s, j, part, mc)?;
+        let wt = self.st.open_val(w, &tau[..part]);
+        let qt = self.val_map(&wt)?;
+        let pb = self.pull_sg(qt, sh)?;
+        let (e, pr) = (self.coh_abs(kappa)?, self.uni(pb, 1));
+        self.comp(e, pr)
     }
 
     /// generic τ⃗ and h⃗ : σ → τ over the first j entries: (τ⃗ ++ h⃗ variables, τ⃗ terms)
@@ -654,7 +593,8 @@ impl Checker {
         if self.nat_maps(c, &es[..j], blk).is_ok() {
             return None;
         }
-        self.find_wit(c, &Places { all: blk, places: &[], totals: &[] })
+        let pl = self.mor_places(&es[..j], blk);
+        self.find_wit(c, &pl)
     }
 
 
@@ -726,6 +666,8 @@ impl Checker {
             Brep::Sig(_, es2, r, _) if es2.len() == es.len() && r.get(j).map_or(false, |x| x.len() == ins.len()) => r[j].clone(),
             _ => return Err("internal: a whiskering over a signature without records".into()),
         };
+        // a source that is the total object of a term U(Ψ), not covariant
+        let fam = self.star_source(mc.b, j).filter(|w| matches!(w, Val::Struct { .. }));
         let mut args = vec![];
         let mut fixed = vec![];
         let mut any = false;
@@ -740,7 +682,11 @@ impl Checker {
                         // S(h) := 1_{S(A)}⟨h⟩ at a covariant place (sheet §6),
                         // over the part recorded with it; left out if it is
                         // recorded as over Γ
-                        args.push(self.place_nat(x, j, rec[si].0 as usize, &mc)?);
+                        let part = rec[si].0 as usize;
+                        args.push(match &fam {
+                            Some(w) => self.struct_nat(w, j, part, &mc)?,
+                            None => self.place_nat(x, j, part, &mc)?,
+                        });
                         any = true;
                     } else {
                         let o = self.st.open_tm(x, &vals[..j]);
@@ -900,18 +846,23 @@ impl Checker {
         Ok((0..es.len()).map(|j| self.sig_univ(b, &es, j)).collect())
     }
 
+    /// what C at (nat) stands under: τ⃗ then h⃗ (`blk`), with the carriers of τ⃗
+    fn mor_places(&self, es: &[Entry], blk: &[VarId]) -> Places {
+        let places = (0..es.len().min(blk.len())).filter(|&i| es[i].ty == self.st.star).map(|i| blk[i]).collect();
+        Places { all: blk.to_vec(), places, ..Places::default() }
+    }
+
     /// (nat)'s condition on C, first form: its sources are over Γ and its
     /// target is covariant in the carriers of τ (`blk`: τ⃗ then h⃗)
     fn nat_maps(&mut self, co: TyId, es: &[Entry], blk: &[VarId]) -> R<()> {
-        let star = self.st.star;
         let (ins, out) = self.sig_entry_parts(co).map_err(|_| "(con) at (mor): C is a type of multimaps or of cells between multimaps".to_string())?;
         for x in ins {
             if self.st.mentions_var(x, blk) {
                 return Err(format!("(con) at (mor): the source {} of C is not over Γ", self.pp(x)));
             }
         }
-        let car: Vec<VarId> = (0..es.len()).filter(|&i| es[i].ty == star).map(|i| blk[i]).collect();
-        if !self.covariant(out, &car, blk) {
+        let pl = self.mor_places(es, blk);
+        if !self.covariant(out, &pl) {
             return Err(format!("(con) at (mor): the target {} of C is not covariant in the carriers B", self.pp(out)));
         }
         Ok(())
@@ -933,7 +884,8 @@ impl Checker {
             Some(w) => {
                 let w = self.st.wits.get(w).clone();
                 let w: Wit = w.iter().map(|(v, f)| (self.st.open_val(v, &bt), f.map(|f| self.st.open_tm(f, &bt)))).collect();
-                self.nat_values(co, &w, &Places { all: &blk, places: &[], totals: &[] })?;
+                let pl = self.mor_places(&es, &blk);
+                self.nat_values(co, &w, &pl)?;
             }
         }
         self.check_ty(co)?;

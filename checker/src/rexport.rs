@@ -90,6 +90,12 @@ pub struct RExport {
     pub out: String,
     lines: HashMap<String, usize>,
     memo: HashMap<(usize, usize, TmId), usize>,
+    /// displayed types and signatures, which bind variables of their own
+    bound: HashMap<(usize, usize, TyId, usize), usize>,
+    sigs: HashMap<(usize, usize, BrepId), usize>,
+    /// The variable of a type at a place under the variables of an item. With
+    /// one for each, a term under two binders is one term, and is read once
+    binders: HashMap<(usize, usize, TyId), VarId>,
     heads: HashMap<(HeadId, Vec<usize>, Option<usize>), (String, Vec<VarId>)>,
     scopes: usize,
     /// a label was met, in the item or in a coherence it uses
@@ -120,6 +126,9 @@ impl RExport {
     /// Nodes are numbered in one file, but the arenas of two files are not one
     pub fn begin_file(&mut self) {
         self.memo.clear();
+        self.bound.clear();
+        self.sigs.clear();
+        self.binders.clear();
         self.heads.clear();
         self.labelled_heads.clear();
         self.out.push_str("file\n");
@@ -143,6 +152,13 @@ impl RExport {
     fn push(&mut self, sc: &mut Scope, v: VarId, n: usize) {
         sc.at.insert(v, (sc.size..sc.size + n).collect());
         sc.size += n;
+    }
+
+    /// a variable of type `ty` under those of `sc`
+    fn bind(&mut self, ck: &mut Checker, sc: &mut Scope, ty: TyId) -> TmId {
+        let v = *self.binders.entry((sc.id, sc.size, ty)).or_insert_with(|| ck.st.fresh_var("b", ty, Marks::default()));
+        self.push(sc, v, 1);
+        ck.st.var(v)
     }
 
     /// The objects that a source stands for: a list of inputs or one object
@@ -358,8 +374,12 @@ impl RExport {
     /// cell o after an entry that ends in such an X is `V`
     fn sig(&mut self, ck: &mut Checker, sc: &Scope, b: BrepId) -> R<usize> {
         let Brep::Sig(last, es, rec, stars) = ck.st.breps.get(b).clone() else { return Err("a limit or initial model of the old formers".into()) };
+        let key = (sc.id, sc.size, b);
+        if let Some(&i) = self.sigs.get(&key) {
+            return Ok(i);
+        }
         let star = ck.st.star;
-        let mut sc = Scope { id: self.scope().id, ..sc.clone() };
+        let mut sc = sc.clone();
         let mut s = format!("S {}", if last { "last" } else { "first" });
         let mut gens: Vec<TmId> = vec![];
         let mut based: Vec<TmId> = vec![];
@@ -394,13 +414,10 @@ impl RExport {
                     write!(s, " {}", t).unwrap();
                     over = false;
                 }
-                let v = ck.st.fresh_var(&format!("s{}", j), a, Marks::default());
-                gens.push(ck.st.var(v));
-                self.push(&mut sc, v, 1);
+                gens.push(self.bind(ck, &mut sc, a));
                 continue;
             }
             let a = ck.st.open_ty(e.ty, &gens);
-            let v = ck.st.fresh_var(&format!("s{}", j), a, Marks::default());
             let proj = match ck.st.tyd(a).clone() {
                 Ty::Arr(b0, x, z) if !last && b0 == star && j > 0 && es[j - 1].ty == star && gens.last() == Some(&x) => Some(z),
                 _ => None,
@@ -431,18 +448,32 @@ impl RExport {
                 write!(s, " F/{}/{}", self.ty(ck, &at, a)?, r.join(",")).unwrap();
                 over = based.contains(&end_of(ck, a).ok_or("a signature entry between objects")?);
             }
-            gens.push(ck.st.var(v));
-            self.push(&mut sc, v, 1);
+            gens.push(self.bind(ck, &mut sc, a));
         }
-        Ok(self.line(s))
+        let i = self.line(s);
+        self.sigs.insert(key, i);
+        Ok(i)
     }
 
     /// a term of ⋆
     fn val(&mut self, ck: &mut Checker, sc: &Scope, w: &Val) -> R<usize> {
-        let (n, f) = match w { Val::Pull { n, f, .. } | Val::Itself { n, f } => (*n, f) };
-        let Fam::Fib(v, g) = f else { return Err("a term of ⋆ over a term of ⋆".into()) };
-        let g = self.args(ck, sc, g)?;
-        let f = self.line(format!("f {}{}", vs_name(*v, " "), join(&g)));
+        let (n, f) = match w {
+            Val::Pull { n, f, .. } | Val::Itself { n, f } => (*n, f),
+            Val::Struct { z, b, .. } => {
+                let (z, p) = (self.tm(ck, sc, *z)?, self.sig(ck, sc, *b)?);
+                return Ok(self.line(format!("st {} {}", z, p)));
+            }
+        };
+        let f = match f {
+            Fam::Fib(v, g) => {
+                let g = self.args(ck, sc, g)?;
+                self.line(format!("f {}{}", vs_name(*v, " "), join(&g)))
+            }
+            Fam::Val(w) => {
+                let w = self.val(ck, sc, w)?;
+                self.line(format!("fw {}", w))
+            }
+        };
         let n = self.tm(ck, sc, n)?;
         Ok(match w {
             Val::Pull { s, t, .. } => {
@@ -450,18 +481,30 @@ impl RExport {
                 self.line(format!("p {} {} {} {}", s, t, n, f))
             }
             Val::Itself { .. } => self.line(format!("h {} {}", n, f)),
+            Val::Struct { .. } => unreachable!(),
         })
     }
 
-    /// C, displayed over the variables vs
-    fn displayed(&mut self, ck: &mut Checker, sc: &Scope, c: TyId, vs: &[VarId]) -> R<usize> {
-        let mut sc = Scope { id: self.scope().id, ..sc.clone() };
-        let ts: Vec<TmId> = vs.iter().map(|&v| ck.st.var(v)).collect();
-        for &v in vs {
-            self.push(&mut sc, v, 1);
+    /// C, displayed over n variables. `vars` gives them, with their types
+    fn displayed(&mut self, ck: &mut Checker, sc: &Scope, c: TyId, n: usize, vars: &mut dyn FnMut(&mut Checker) -> R<Vec<VarId>>) -> R<usize> {
+        let key = (sc.id, sc.size, c, n);
+        if let Some(&i) = self.bound.get(&key) {
+            return Ok(i);
+        }
+        let mut sc = sc.clone();
+        let vs = vars(ck)?;
+        let (mut map, mut ts) = (HashMap::new(), vec![]);
+        for v in vs {
+            let ty = ck.st.vars[v as usize].ty;
+            let ty = ck.st.subst_ty(ty, &map, &mut HashMap::new());
+            let t = self.bind(ck, &mut sc, ty);
+            map.insert(v, t);
+            ts.push(t);
         }
         let c = ck.st.open_ty(c, &ts);
-        self.ty(ck, &sc, c)
+        let i = self.ty(ck, &sc, c)?;
+        self.bound.insert(key, i);
+        Ok(i)
     }
 
     fn tm(&mut self, ck: &mut Checker, sc: &Scope, t: TmId) -> R<usize> {
@@ -514,6 +557,10 @@ impl RExport {
 
     fn opq(&mut self, ck: &mut Checker, sc: &Scope, o: OpqId, a: &[TmId]) -> R<usize> {
         let d = ck.st.opqs[o as usize].clone();
+        if let Some(h) = ck.symbols.iter().position(|&s| s == o) {
+            let xs = self.args(ck, sc, a)?;
+            return Ok(self.line(format!("o {}{}", h, join(&xs))));
+        }
         if d.prim {
             if d.name != "eqv" && d.name != "eqvo" {
                 return Err(format!("a primitive head ({})", d.name));
@@ -550,26 +597,27 @@ impl RExport {
         }
         let n = ck.sig_entries(b)?.1.len();
         let s = self.sig(ck, sc, b)?;
-        let (l, c, vars) = match k {
+        let (l, c, mor) = match k {
             SgK::Car(j) | SgK::Up(j) => return Ok(self.line(format!("g {} {}", s, j))),
             SgK::Lift(j) => {
                 let xs = self.args(ck, sc, a)?;
                 return Ok(self.line(format!("l {} {}{}", s, j, join(&xs))));
             }
-            SgK::Nat(c) | SgK::NatV(c, _) => ("n", c, ck.sig_generic(b, &a[..n], n)?.0),
-            SgK::NatB(c) | SgK::NatVB(c, _) => ("N", c, ck.sig_generic(b, &a[..n], n)?.0),
-            SgK::Unit(c) => ("u", c, self.lift_generic(ck, b, &a[..n])?),
-            SgK::UnitB(c) => ("U", c, self.lift_generic(ck, b, &a[..n])?),
+            SgK::Nat(c) | SgK::NatV(c, _) => ("n", c, true),
+            SgK::NatB(c) | SgK::NatVB(c, _) => ("N", c, true),
+            SgK::Unit(c) => ("u", c, false),
+            SgK::UnitB(c) => ("U", c, false),
             _ => unreachable!(),
         };
-        let c = self.displayed(ck, sc, c, &vars)?;
+        let m = ck.sig_comps(b).len();
+        let c = self.displayed(ck, sc, c, if mor { n + m } else { m }, &mut |ck| if mor { Ok(ck.sig_generic(b, &a[..n], n)?.0) } else { Self::lift_generic(ck, b, &a[..n]) })?;
         let xs = self.args(ck, sc, a)?;
         let p = xs[xs.len() - 1];
         Ok(self.line(format!("{} {} {} {}{} {}{}", l, s, c, n, join(&xs[..n]), p, join(&xs[n..xs.len() - 1]))))
     }
 
     /// generic h : υ → σ (h : σ → υ for a last signature)
-    fn lift_generic(&mut self, ck: &mut Checker, b: BrepId, s: &[TmId]) -> R<Vec<VarId>> {
+    fn lift_generic(ck: &mut Checker, b: BrepId, s: &[TmId]) -> R<Vec<VarId>> {
         let (last, _) = ck.sig_entries(b)?;
         let up = ck.sig_upsilon(b)?;
         let (from, to) = if last { (s, &up[..]) } else { (&up[..], s) };
@@ -605,7 +653,7 @@ impl RExport {
             SgK::ArrU(c) | SgK::ArrUB(c) => {
                 let names: Vec<String> = ["c", "k0", "k1", "ki"].iter().map(|s| s.to_string()).collect();
                 let vars = if nf == 3 { ck.arrow_generic(a[0], a[1], a[2], &names)? } else { ck.arrow_generic1(&a[..nf], &names)? };
-                let c = self.displayed(ck, sc, c, &vars)?;
+                let c = self.displayed(ck, sc, c, vars.len(), &mut |_| Ok(vars.clone()))?;
                 let xs = self.args(ck, sc, &a[nf..])?;
                 let l = if matches!(k, SgK::ArrU(_)) { "q" } else { "Q" };
                 Ok(self.line(format!("{} {} {} {}{}", l, head, c, xs[xs.len() - 1], join(&xs[..xs.len() - 1]))))
@@ -628,7 +676,7 @@ impl RExport {
             let yt = ck.st.var(y);
             let tc = q(ck, t, a[0], yt);
             let v = ck.st.fresh_var("c", tc, Marks::default());
-            let c = self.displayed(ck, sc, c, &[y, v])?;
+            let c = self.displayed(ck, sc, c, 2, &mut |_| Ok(vec![y, v]))?;
             let (t, xs) = (self.ty(ck, sc, t)?, self.args(ck, sc, a)?);
             let l = if matches!(k, ResK::Pt(..)) { "d" } else { "D" };
             return Ok(self.line(format!("{} {} {} {} {} {}{}", l, !flip as u8, g, t, xs[0], c, join(&xs[1..]))));
@@ -639,7 +687,7 @@ impl RExport {
             ResK::Cell(r) => Ok(self.line(format!("r {} 1 {} {}", row(r)?, t, x))),
             ResK::U(r, c) | ResK::UB(r, c) => {
                 let vars = ck.res_generic(r, a[0], &["f".into(), "k".into()])?;
-                let c = self.displayed(ck, sc, c, &vars)?;
+                let c = self.displayed(ck, sc, c, vars.len(), &mut |_| Ok(vars.clone()))?;
                 let xs = self.args(ck, sc, &a[1..])?;
                 let l = if matches!(k, ResK::U(..)) { "z" } else { "Z" };
                 Ok(self.line(format!("{} {} {} {} {} {}{}", l, row(r)?, t, x, c, xs[xs.len() - 1], join(&xs[..xs.len() - 1]))))

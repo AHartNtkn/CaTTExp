@@ -1,0 +1,42 @@
+-- Vignette 92 (S156, S157). Terms of ⋆ over Core(Z), `U(Z; Ψ)` (sheet §8). Ψ is
+-- a first or last signature in the objects over Core(Z): each carrier W has its
+-- map p to Core(Z), the source of each entry is a fibre product over Core(Z)
+-- with a projection q, and each entry is followed by the cell that says what it
+-- lies over: q for a map, and `based(w; o)` for a cell u → v, with a cell
+-- o : u ; q' == q. So U(Ψ) is the family z ↦ U(Ψ_z). An entry that compares p
+-- with another map would identify points of Core(Z), and is refused.
+-- Here Z is a carrier X over ⋆, and U(Ψ) is the value of d : Core(X) -> X.
+import "core"
+let D1 := Interval()
+let D2 := First{ (X : *) (x y : ( |> X)) (a b : x -> y) (t : a -> b) }
+
+-- accepted. Pb(F.p, incl(X)) is the total object of the family of X over Core(X)
+check "maps to the family of X" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (a : W -> Pb(F.p, incl(X))) (oa : comp(a, ups(Pb(F.p, incl(X)); s)) == p) })) }; X)
+check "a point of W over each point" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : Core(X) -> W) (om : comp(m, p) == id(Core(X))) })) }; X)
+check "maps from the family of X" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : Pb(F.p, incl(X)) -> W) (om : comp(m, p) == ups(Pb(F.p, incl(X)); s)) })) }; X)
+check "a cell over the identity" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (a : W -> Pb(F.p, incl(X))) (oa : comp(a, ups(Pb(F.p, incl(X)); s)) == p) (r : a == a) (l : whiskr(r; ups(Pb(F.p, incl(X)); s)) == based(refl(comp(a, ups(Pb(F.p, incl(X)); s))); oa)) })) }; X)
+check "to an object over Γ, with a disk" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (f : (W, D2 |> S)) })) }; X)
+check "to an object over Γ, with a disk before" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (f : (D1, W |> S)) })) }; X)
+check "from Core(X) with a disk" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : (Core(X), D2 |> W)) (om : mcomp(p; m) == mcomp(id(Core(X)); proj1(Core(X), D2))) })) }; X)
+check "from the tensor with a disk" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : Tensor(Core(X), D2) -> W) (om : comp(m, p) == liftS(Tensor(Core(X), D2); Core(X), mcomp(id(Core(X)); proj1(Core(X), D2)); X)) })) }; X)
+check "from S × Core(X)" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : Times(Core(X), S) -> W) (om : comp(m, p) == ups(Times(Core(X), S); a)) })) }; X)
+check "Hom of the family with itself" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) })) }; X)
+check "Hom with a family over Γ" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (t : W -> S) (r : pull(comp(p, incl(X)); F) ~> pull(t; E)) })) }; X)
+
+-- refused
+fail "a map that need not lie over Core(X)" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (a : W -> Pb(F.p, incl(X))) })) }; X)
+fail "constantly X" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (a : W -> X) })) }; X)
+fail "a source that is no fibre product" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : Tensor(W, W) -> W) (om : comp(m, p) == liftS(Tensor(W, W); Core(X), mcomp(p; proj1(W, W)); X)) })) }; X)
+fail "over another map" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : Core(X) -> W) (om : comp(m, p) == comp(id(Core(X)), id(Core(X)))) })) }; X)
+fail "a source over the wrong projection" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : Times(Core(X), W) -> W) (om : comp(m, p) == ups(Times(Core(X), W); a)) })) }; X)
+fail "two sources" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (m : (W, W |> Core(X))) })) }; X)
+fail "W not over Core(X)" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; First{ (W : *) (m : Core(X) -> W) })) }; X)
+fail "the value of a cell not based" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (a : W -> Pb(F.p, incl(X))) (oa : comp(a, ups(Pb(F.p, incl(X)); s)) == p) (r : a == a) (l : whiskr(r; ups(Pb(F.p, incl(X)); s)) == refl(comp(a, ups(Pb(F.p, incl(X)); s)))) })) }; X)
+fail "the value of a cell is the cell itself" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (a : W -> Pb(F.p, incl(X))) (oa : comp(a, ups(Pb(F.p, incl(X)); s)) == p) (r : a == a) (l : whiskr(r; ups(Pb(F.p, incl(X)); s)) == based(whiskr(r; ups(Pb(F.p, incl(X)); s)); oa)) })) }; X)
+fail "the projection compared with an endomap of Core(X)" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (r : comp(p, id(Core(X))) == p) })) }; X)
+
+-- d has the variance of the family: U(Ψ) has every variance and side, since
+-- Core(X) is a groupoid
+check "the family cart" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X; cart)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) })) }; X)
+check "the family before" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X; before)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) })) }; X)
+check "the family cart, before" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X; cart, before)) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (r : pull(comp(p, incl(X)); F) ~> pull(comp(p, incl(X)); F)) })) }; X)

@@ -189,6 +189,8 @@ pub enum Item {
     /// Γ, y, c has type C; J_beta over Γ is (con-β), J[Γ, u, refl u] ≡ p.
     Con { name: String, ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool },
     Let { name: String, ctx: Vec<Binder>, ty: Option<Type>, body: Expr, line: usize },
+    /// `symbol h Γ : A` in core.ktt, an operation symbol of the kernel
+    Symbol { name: String, ctx: Vec<Binder>, ty: Type, line: usize },
     Check { ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool, label: Option<String> },
     /// `section S (assumptions)` … `end S` (spec Q3.3 option D)
     Section { name: String, ctx: Vec<Binder> },
@@ -265,6 +267,13 @@ impl Parser {
                 let ty = self.ty()?;
                 let disp = self.disp()?;
                 Ok(Item::Coh { name, ctx, ty, line, expect_fail: false, disp })
+            }
+            "symbol" => {
+                let name = self.ident()?;
+                let ctx = self.ctx()?;
+                self.expect(":")?;
+                let ty = self.ty()?;
+                Ok(Item::Symbol { name, ctx, ty, line })
             }
             "con" => self.con(line, false),
             "fail" if self.is_id("con") => {

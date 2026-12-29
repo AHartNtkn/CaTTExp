@@ -130,6 +130,11 @@ pub struct Checker {
     /// total object, as candidates for (nat); and those that are checked
     pub el_of: HashMap<TmId, (Vs, Vec<TmId>)>,
     pub families: HashMap<TmId, Vec<(TmId, Fam)>>,
+    /// the operation symbols in the order of rocq/Kernel/Operations.v, and
+    /// what the rule for terms of ⋆ over Core(Z) uses of core.ktt: the
+    /// definitions with their parameters
+    pub symbols: Vec<crate::syntax::OpqId>,
+    pub core: HashMap<&'static str, (Vec<VarId>, TmId)>,
     /// sig.rs: in a whiskering S⃗(h) ; t, the sources over Γ
     pub fixed_slots: HashMap<TmId, Vec<usize>>,
     /// sig.rs: the types C at (mor) and at (lift) that are checked over
@@ -250,6 +255,8 @@ impl Checker {
             self_pull_memo: HashMap::new(),
             el_of: HashMap::new(),
             families: HashMap::new(),
+            symbols: vec![],
+            core: HashMap::new(),
             fixed_slots: HashMap::new(),
             nat_ok: Default::default(),
             unit_ok: Default::default(),

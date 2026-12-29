@@ -19,7 +19,7 @@ let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms
 let stopped = "stopped at the time limit"                 (* wrong in every group, also where a test must be refused *)
 let verdict limit t =
   tidy ();
-  Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> raise Slow)); ignore (Unix.alarm limit);
+  Share.reset (); Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> raise Slow)); ignore (Unix.alarm limit);
   let r = (try run_test t; Ok () with Bad e -> Error (show e) | Slow -> Error stopped) in ignore (Unix.alarm 0); r
 let () =
   let args = List.tl (Array.to_list Sys.argv) in

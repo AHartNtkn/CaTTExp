@@ -13,13 +13,13 @@ let known : (int, unit) Hashtbl.t = Hashtbl.create 100000
 (* Weakening. If t and A do not use the last m entries of Γ, then Γ ⊢ t : A is checked in the shorter context, and Γ itself is checked
    as a context. So a term is checked once and not again in every context where it is used. That a judgment holds in a longer context
    is taken for granted here *)
-let unused n traverse x = let m = ref n in ignore (traverse (fun d k -> if k >= d then m := min !m (k - d); Var k) (fun k d -> d + k) 0 x); !m
-let lower m traverse x = traverse (fun f k -> Var (f k)) up_ren (fun k -> k - m) x
+let unused n kind traverse x = match Share.I.min_elt_opt (Share.free_of kind (traverse (fun d k -> Var k) (fun k d -> d + k) 0) x) with Some k -> min n k | None -> n
+let lower m traverse x = Share.shift (- m); traverse (fun f k -> Var (f k)) up_ren (fun k -> k - m) x
 let strengthen j = match j with
-  | J_tm (g, t, a) -> let n = List.length g in let m = min (unused n tr_tm t) (unused n tr_ty a) in
+  | J_tm (g, t, a) -> let n = List.length g in let m = min (unused n "tm" tr_tm t) (unused n "ty" tr_ty a) in
       if m = 0 then None else Some (g, J_tm (skipn m g, lower m tr_tm t, lower m tr_ty a))
   | J_ty (_, Star) -> None
-  | J_ty (g, a) -> let m = unused (List.length g) tr_ty a in if m = 0 then None else Some (g, J_ty (skipn m g, lower m tr_ty a))
+  | J_ty (g, a) -> let m = unused (List.length g) "ty" tr_ty a in if m = 0 then None else Some (g, J_ty (skipn m g, lower m tr_ty a))
   | _ -> None
 (* frees the memory between two tests, if it is large *)
 let tidy () = if K.length nodes > 3000000 then begin Hashtbl.reset known; forget () end

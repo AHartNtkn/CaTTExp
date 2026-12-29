@@ -63,3 +63,35 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 - **R-4, a question the team left open, answered by hand.** The rule `lies_value` can use a family that no premise checks, and the team asks whether an ill-typed signature can pass because of that. I find that it cannot. Such a family over Core(Z) comes from `family_over`, so Z, the total object and the projection are all over Γ and contain no carrier. The projection is then displayed in the entry that uses it (`sliced_first`, `sliced_last`, and the second case of `lies_comma`), where it is typed. The places that do not display it (`sliced_fixed`, `sliced_cone`) occur only in last signatures, where the source contains a carrier, so it is not over Γ. This is an argument by hand and not a proof in Rocq. If it is wanted as a theorem, the statement is: if Δ is a signature by the rules and its context is typed, then every projection that the slice relation uses can be chosen typed.
 - **R-5, for Thm 12, no defect now.** `Tests/PlacesAmbientTypedProjection.v` proves that the checker refuses a judgment of naturality that the relation accepts, through the same rule. So the checker is incomplete there. A repair that asks for the family in the premises of the rule would settle R-4 and R-5 together.
 - **R-2** stays open for Thm 6.
+
+### The two repaired defects, on the sheet and in the native checker (2026-12-29)
+
+Neither the sheet nor the native checker (`checker/`) has either defect.
+
+| | Sheet | Native checker |
+|---|---|---|
+| An unbound variable accepted at (mor), over a cut entry | No. "Displayed boundaries" (§1) has every premise recorded as a complete judgment, so no part of a term goes unchecked | No. It has no carriers over ⋆ and no cells between families, and `sig_prefix` cuts only between whole entries, each with a checked type |
+| (lift) and substitution, at a source that is a variable of Γ | No. §6 leaves S(h) out only if S is recorded as over Γ, and uses 1⟨h⟩ at any other expression that is no carrier. The Rocq code differed from this | No. It leaves S(h) out iff S mentions no carrier of Δ, and a substitution for variables of Γ does not change that. The team's example (T ↦ ⊤, f ↦ 1) gives the substituted type |
+
+*Two things found on the way:*
+- **The sheet lagged behind the list.** It said that an initial part of Δ has all of a cell o or none. The list (Def 11) allows the first part alone at the end of a signature at (mor), and the types of the later components need it. The sheet now says so.
+- **The native checker has a related defect: unfolding an opaque definition can change a type** (S163). `place_nat` in `checker/src/sig.rs` uses the shortest initial part that S mentions, where the sheet uses the part recorded with S. In the example below, `o` does not use its argument y. The check passes with `o` opaque. With `--unfold-opaque`, or with `o` transparent, it is refused. This is the example of `rules-typed-at-every-signature.md` §5, now run. It gives no false statement, since each type is checked. It breaks the claim that opaque definitions can be unfolded (Thm 13).
+
+```
+import "prelude.ktt"
+let top := Lim{ | }
+coh tr (x y : *) (f g h : x -> y) (p : f == g) (q : g == h) : f == h
+opaque O
+let o (X : *) (x y : top -> X) : top -> X := comp(x, id(X))
+end O
+let F (X : *) (a b : top -> X) := Last{ (W : *) (w : W -> top) (r : comp(w, o(X, a, b)) == comp(w, a)) }
+let D := First{ (X : *) (a : top -> X) (b : top -> X) (e : F(X, a, b) -> X) }
+let D3 := First{ (X : *) (a : top -> X) (b : top -> X) }
+let l (A : *) (a b : top -> A) (e : F(A, a, b) -> A) := liftS(D; A, a, b, e; e)
+let U := car(D; X)
+let Sh (A : *) (a b : top -> A) (e : F(A, a, b) -> A)
+  := Nat{ D3 | U, ups(D; a), ups(D; b) | [t0 t1 t2 ; k0 k1 k2 => F(U, ups(D; a), ups(D; b)) -> F(t0, t1, t2)] | A, a, b | liftS(D; A, a, b, e; X), liftS(D; A, a, b, e; a), liftS(D; A, a, b, e; b) | id(F(U, ups(D; a), ups(D; b))) }
+check "S(h) as written" (A : *) (a b : top -> A) (e : F(A, a, b) -> A) : comp(Sh(A, a, b, e), e) == comp(Sh(A, a, b, e), e) := refl(comp(Sh(A, a, b, e), e))
+let j (A : *) (a b : top -> A) (e : F(A, a, b) -> A) := tr(l(A, a, b, e), refl(comp(Sh(A, a, b, e), e)))
+check "joined" (A : *) (a b : top -> A) (e : F(A, a, b) -> A) : j(A, a, b, e) == j(A, a, b, e) := refl(j(A, a, b, e))
+```

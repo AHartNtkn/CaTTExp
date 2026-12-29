@@ -1,9 +1,9 @@
 (* Substitution of the stored sources for an ordinary component at its cut. *)
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import ConeSubstitution LiftAtomSubstitution LiftComponentSubstitution
-  LiftSignatureSubstitution LiftRenaming PlacesAmbientSyntax PlacesAmbientTransportInputs
-  SignaturePlacedContextSubstitution SignatureStarPartsSubstitution SourceSubstitution
-  StructureSourceSubstitution WhiskSubstitution RenamingInduction PlacesAmbientPlacement.
+From CaTTExp.Facts Require Import ConeSubstitution LiftAtomSubstitution
+  LiftComponentSubstitution LiftSignatureSubstitution LiftRenaming PlacesAmbientSyntax
+  PlacesAmbientTransportInputs SignaturePlacedContextSubstitution SignaturePartsSubstitution
+  SourceSubstitution StructureSourceSubstitution WhiskSubstitution.
 From Stdlib Require Import Lia.
 
 Local Lemma with_records_substitution f inputs records :
@@ -110,24 +110,4 @@ Proof.
   - intros prefix e tail j -> noncarrier ordinary valid.
     pose proof (placed_suffix _ _ _ _ prefix _ placed) as suffix.
     inversion suffix; subst. eapply placed_entry_sources_substitution; eassumption.
-Qed.
-
-Theorem rename_lift_aligned (slices : aligned_slice_ambient_transport) Σ Ω P s i A ps :
-  definitions_ok Σ -> rule_tm Σ Ω (lft P s i) = Some (ps, A) ->
-  Forall (derivable Σ) ps -> Forall (renaming_preserves_at Σ) ps ->
-  renaming_preserves_at Σ (j_tm Ω (lft P s i) A).
-Proof.
-  destruct P as [d es]. intros defined row premises IH.
-  assert (placement : first_or_last (Sg d es)).
-  { rewrite LiftRenaming.lift_row in row. destruct (i <? sg_mor (Sg d es)); [|discriminate].
-    injection row as <- _.
-    exact (derivable_side_holds Σ (s_signature (Sg d es)) (Forall_inv premises)). }
-  assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
-  { unfold first_or_last in placement. now inversion placement. }
-  apply (rename_lift_from_checked_signature Σ Ω d es s i A ps); try assumption.
-  - intros ρ prefix e tail ->.
-    pose proof (placed_suffix _ _ _ _ prefix _ entries_ok) as suffix.
-    inversion suffix; subst. eapply placed_entry_parts_substitution; eassumption.
-  - intros ρ. eapply (placed_signature_cut_atoms_substitution _ d). exact entries_ok.
-  - intros ρ placed. now apply first_or_last_ambient_substitution.
 Qed.

@@ -14,7 +14,7 @@ Definition substituted_list_over f hid Z vis Xs q : Prop :=
     (place_visible f vis hid)
     (sub_args (place_visible_sub f vis hid) Xs) (sub (place_visible_sub f vis hid) q).
 
-Local Lemma place_projection_core f hid Z vis :
+Lemma place_projection_core f hid Z vis :
   sub (place_visible_sub f vis hid) (core_at vis Z) =
   core_at (place_visible f vis hid) (sub (up_sub (total entry_size hid) f) Z).
 Proof.

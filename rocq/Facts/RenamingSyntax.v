@@ -90,16 +90,11 @@ Lemma ren_prefix_length ρ E : length (ren_prefix ρ E) = length E.
 Proof. apply sub_ctx_length. Qed.
 
 Lemma ren_prefix_closed ρ E : scoped_ctx 0 E -> ren_prefix ρ E = E.
-Proof.
-  induction E as [|A E IH]; intros scope; [reflexivity|].
-  change (scoped_ty (length E + 0) A /\ scoped_ctx 0 E) in scope.
-  destruct scope as [head tail]. rewrite Nat.add_0_r in head.
-  rewrite ren_prefix_cons, (IH tail). f_equal.
-  rewrite ren_ty_as_sub. transitivity (sub_ty var A).
-  - apply (sub_ty_agree _ _ _ _ head). intros i bound.
-    now rewrite up_ren_below.
-  - apply sub_ty_identity. intros i. reflexivity.
-Qed.
+Proof. unfold ren_prefix. apply substitute_closed_context. Qed.
+
+Lemma ren_args_as_sub_args ρ s :
+  ren_args ρ s = sub_args (fun i => var (ρ i)) s.
+Proof. unfold ren_args, sub_args. apply map_ext. intros t. apply ren_tm_as_sub. Qed.
 
 Lemma ren_args_length ρ s : length (ren_args ρ s) = length s.
 Proof. apply length_map. Qed.

@@ -5,40 +5,26 @@ From CaTTExp.Facts Require Import ConeSubstitution PlacesAmbientFrame PlacesAmbi
   PlacesAmbientSyntax PostcompositionSubstitution RenamingSyntax SourceSubstitution
   StructureSourceSubstitution.
 
-Local Definition slice_base f hid Z := sub (up_sub (total entry_size hid) f) Z.
+Definition slice_base f hid Z := sub (up_sub (total entry_size hid) f) Z.
 
-Local Definition slice_prefix_after f hid Z vis es :=
+Definition slice_prefix_after f hid Z vis es :=
   sliced (place_hidden f hid) (slice_base f hid Z) (place_visible f vis hid)
     (place_entries f vis hid es).
 
-Local Definition slice_entries_after f m hid Z vis es :=
+Definition slice_entries_after f m hid Z vis es :=
   all_entries m (place_visible f vis hid) (place_hidden f hid) (Some (slice_base f hid Z))
     (place_entries f vis hid es).
 
-Local Definition slice_entry_after f m hid Z vis es e :=
+Definition slice_entry_after f m hid Z vis es e :=
   entry_ok m (place_visible f vis hid) (place_hidden f hid) (Some (slice_base f hid Z))
     (place_entries f vis hid es) (sub_entry (place_entry_sub f vis hid es) e).
 
-Definition aligned_field_sources_transport : Prop :=
-  forall f m hid Z vis es A r Xs T q,
-    m <> AnySignature ->
-    sliced hid Z vis es -> slice_prefix_after f hid Z vis es ->
-    all_entries m vis hid (Some Z) es -> slice_entries_after f m hid Z vis es ->
-    entry_ok m vis hid (Some Z) es (field A r) ->
-    slice_entry_after f m hid Z vis es (field A r) ->
-    base_type A = (Xs, T) ->
-    list_over hid Z (es ++ vis) Xs q ->
-    list_over (place_hidden f hid) (slice_base f hid Z)
-      (place_entries f vis hid es ++ place_visible f vis hid)
-      (sub_args (place_entry_sub f vis hid es) Xs) (sub (place_entry_sub f vis hid es) q).
-
-(* A target projection is used only by a comparison that is actually
-   displayed after the field. *)
+(* Exact source projections are needed only when an annotation records them. *)
 Definition slice_comparison es A C T q' w e : Prop :=
   or (exists i, and (T = var i) (and (is_carrier es i = true) (e = over w)))
      (exists r', e = field (eqT (ty_of (hom_of (followed A C q'))) (term (followed A C q')) w) r').
 
-Definition aligned_field_targets_transport : Prop :=
+Definition aligned_displayed_field_sources_transport : Prop :=
   forall f m hid Z vis es A r Xs T q q' w annotation,
     m <> AnySignature ->
     sliced hid Z vis es -> slice_prefix_after f hid Z vis es ->
@@ -46,10 +32,52 @@ Definition aligned_field_targets_transport : Prop :=
     entry_ok m vis hid (Some Z) es (field A r) ->
     slice_entry_after f m hid Z vis es (field A r) ->
     base_type A = (Xs, T) ->
-    list_over hid Z (es ++ vis) Xs q ->
-    lies_over hid Z (es ++ vis) T q' ->
+    list_over hid Z (es ++ vis) Xs q -> lies_over hid Z (es ++ vis) T q' ->
     right_base A (core_at (es ++ vis) Z) q' q w ->
     slice_comparison es A (core_at (es ++ vis) Z) T q' w annotation ->
+    entry_ok m vis hid (Some Z) (field A r :: es) annotation ->
+    slice_entry_after f m hid Z vis (field A r :: es) annotation ->
+    list_over (place_hidden f hid) (slice_base f hid Z)
+      (place_entries f vis hid es ++ place_visible f vis hid)
+      (sub_args (place_entry_sub f vis hid es) Xs) (sub (place_entry_sub f vis hid es) q).
+
+(* The fixed-target constructor can choose any projection of its sources. *)
+Definition aligned_fixed_field_sources_transport : Prop :=
+  forall f m hid Z vis es A r Xs T q,
+    m <> AnySignature ->
+    sliced hid Z vis es -> slice_prefix_after f hid Z vis es ->
+    all_entries m vis hid (Some Z) es -> slice_entries_after f m hid Z vis es ->
+    entry_ok m vis hid (Some Z) es (field A r) ->
+    slice_entry_after f m hid Z vis es (field A r) ->
+    base_type A = (Xs, T) -> fixed_in (es ++ vis) hid T ->
+    list_over hid Z (es ++ vis) Xs q ->
+    exists projection,
+      list_over (place_hidden f hid) (slice_base f hid Z)
+        (place_entries f vis hid es ++ place_visible f vis hid)
+        (sub_args (place_entry_sub f vis hid es) Xs) projection.
+
+Definition aligned_carrier_field_targets_transport : Prop :=
+  forall f hid Z vis es i q,
+    slice_prefix_after f hid Z vis es -> is_carrier es i = true ->
+    lies_over hid Z (es ++ vis) (var i) q ->
+    lies_over (place_hidden f hid) (slice_base f hid Z)
+      (place_entries f vis hid es ++ place_visible f vis hid)
+      (sub (place_entry_sub f vis hid es) (var i)) (sub (place_entry_sub f vis hid es) q).
+
+(* An equality annotation records the target projection in its own type. *)
+Definition aligned_equality_field_targets_transport : Prop :=
+  forall f m hid Z vis es A r Xs T q q' w r',
+    let C := core_at (es ++ vis) Z in
+    let c := followed A C q' in
+    let annotation := field (eqT (ty_of (hom_of c)) (term c) w) r' in
+    m <> AnySignature ->
+    sliced hid Z vis es -> slice_prefix_after f hid Z vis es ->
+    all_entries m vis hid (Some Z) es -> slice_entries_after f m hid Z vis es ->
+    entry_ok m vis hid (Some Z) es (field A r) ->
+    slice_entry_after f m hid Z vis es (field A r) ->
+    base_type A = (Xs, T) ->
+    list_over hid Z (es ++ vis) Xs q -> lies_over hid Z (es ++ vis) T q' ->
+    right_base A C q' q w ->
     entry_ok m vis hid (Some Z) (field A r :: es) annotation ->
     slice_entry_after f m hid Z vis (field A r :: es) annotation ->
     lies_over (place_hidden f hid) (slice_base f hid Z)
@@ -57,7 +85,8 @@ Definition aligned_field_targets_transport : Prop :=
       (sub (place_entry_sub f vis hid es) T) (sub (place_entry_sub f vis hid es) q').
 
 Definition aligned_field_projections_transport : Prop :=
-  and aligned_field_sources_transport aligned_field_targets_transport.
+  aligned_displayed_field_sources_transport /\ aligned_fixed_field_sources_transport /\
+    aligned_equality_field_targets_transport.
 
 Definition aligned_cone_projection_transport : Prop :=
   forall f m hid Z vis es k F G r bs q,
@@ -81,7 +110,7 @@ Local Lemma field_entry_maps m vis hid bz es A r :
   entry_ok m vis hid bz es (field A r) -> of_maps A.
 Proof. intros valid. now inversion valid. Qed.
 
-Local Lemma cone_entry_value m vis hid bz es k F G r bs :
+Lemma cone_entry_value m vis hid bz es k F G r bs :
   entry_ok m vis hid bz es (star_cell k F G r bs) -> star_term (es ++ vis) hid bz F.
 Proof. intros valid. now inversion valid. Qed.
 
@@ -93,7 +122,7 @@ Proof.
   symmetry. apply up_sub_nested.
 Qed.
 
-Local Lemma place_core_at f hid Z vis es :
+Lemma place_core_at f hid Z vis es :
   sub (place_entry_sub f vis hid es) (core_at (es ++ vis) Z) =
   core_at (place_entries f vis hid es ++ place_visible f vis hid) (slice_base f hid Z).
 Proof.
@@ -121,6 +150,7 @@ Qed.
 
 Theorem aligned_sliced_ambient_from_projections
     (field_projections : aligned_field_projections_transport)
+    (carrier_targets : aligned_carrier_field_targets_transport)
     (cone_projection : aligned_cone_projection_transport)
     f m hid Z vis es :
   m <> AnySignature ->
@@ -130,7 +160,7 @@ Theorem aligned_sliced_ambient_from_projections
     (place_entries f vis hid es) ->
   slice_prefix_after f hid Z vis es.
 Proof.
-  destruct field_projections as [map_sources map_target].
+  destruct field_projections as (map_displayed_sources & map_fixed_sources & map_equality_target).
   intros directional sliced_prefix.
   induction sliced_prefix as
     [hid Z vis
@@ -173,15 +203,14 @@ Proof.
     destruct (entries_cons_inv _ _ _ _ _ _ new_place) as [new_field_prefix new_annotation].
     destruct (entries_cons_inv _ _ _ _ _ _ new_field_prefix) as [new_tail new_field].
     pose proof (IH old_tail new_tail) as tail'.
-    pose proof (map_sources f m hid Z vis es A r Xs (var i) q
-      directional prefix tail' old_tail new_tail old_field new_field base sources) as sources'.
     assert (annotation : slice_comparison es A (core_at (es ++ vis) Z) (var i) q' w (over w)).
     { left. exists i. repeat split; assumption. }
     assert (new_over : slice_entry_after f m hid Z vis (field A r :: es) (over w)).
     { unfold slice_entry_after. now rewrite place_entry_sub_cons. }
-    pose proof (map_target f m hid Z vis es A r Xs (var i) q q' w (over w)
+    pose proof (map_displayed_sources f m hid Z vis es A r Xs (var i) q q' w (over w)
       directional prefix tail' old_tail new_tail old_field new_field base sources target right
-      annotation old_annotation new_over) as target'.
+      annotation old_annotation new_over) as sources'.
+    pose proof (carrier_targets f hid Z vis es i q' tail' carrier target) as target'.
     assert (kept : sub (place_entry_sub f vis hid es) (var i) = var i)
       by now apply place_entry_sub_var, is_carrier_inside.
     rewrite kept in target'. unfold slice_prefix_after. rewrite !place_entry_sub_cons.
@@ -197,8 +226,8 @@ Proof.
     rewrite place_entry_sub_cons in new_place.
     destruct (entries_cons_inv _ _ _ _ _ _ new_place) as [new_tail new_field].
     pose proof (IH old_tail new_tail) as tail'.
-    pose proof (map_sources f m hid Z vis es A r Xs T q
-      directional prefix tail' old_tail new_tail old_field new_field base sources) as sources'.
+    destruct (map_fixed_sources f m hid Z vis es A r Xs T q
+      directional prefix tail' old_tail new_tail old_field new_field base fixed sources) as [projection sources'].
     unfold slice_prefix_after. rewrite place_entry_sub_cons.
     eapply sliced_fixed; [exact tail'| | |exact sources'].
     + rewrite base_type_substitution, base; [reflexivity|exact (field_entry_maps _ _ _ _ _ _ _ old_field)].
@@ -209,16 +238,17 @@ Proof.
     destruct (entries_cons_inv _ _ _ _ _ _ new_place) as [new_field_prefix new_annotation].
     destruct (entries_cons_inv _ _ _ _ _ _ new_field_prefix) as [new_tail new_field].
     pose proof (IH old_tail new_tail) as tail'.
-    pose proof (map_sources f m hid Z vis es A r Xs T q
-      directional prefix tail' old_tail new_tail old_field new_field base sources) as sources'.
     set (annotation := field (eqT (ty_of (hom_of comparison)) (term comparison) w) r').
     assert (written : slice_comparison es A (core_at (es ++ vis) Z) T q' w annotation).
     { right. now exists r'. }
     assert (new_comparison : slice_entry_after f m hid Z vis (field A r :: es) annotation).
     { unfold slice_entry_after. now rewrite place_entry_sub_cons. }
-    pose proof (map_target f m hid Z vis es A r Xs T q q' w annotation
+    pose proof (map_displayed_sources f m hid Z vis es A r Xs T q q' w annotation
       directional prefix tail' old_tail new_tail old_field new_field base sources target right
-      written old_annotation new_comparison) as target'.
+      written old_annotation new_comparison) as sources'.
+    pose proof (map_equality_target f m hid Z vis es A r Xs T q q' w r'
+      directional prefix tail' old_tail new_tail old_field new_field base sources target right
+      old_annotation new_comparison) as target'.
     unfold slice_prefix_after. rewrite !place_entry_sub_cons.
     change (sliced (place_hidden f hid) (slice_base f hid Z) (place_visible f vis hid)
       (field (sub_ty (place_entry_sub f vis hid (field A r :: es))
@@ -252,14 +282,14 @@ Proof.
 Qed.
 
 Theorem aligned_slice_ambient_transport_from_projections :
-  aligned_field_projections_transport -> aligned_cone_projection_transport ->
-  aligned_slice_ambient_transport.
+  aligned_field_projections_transport -> aligned_carrier_field_targets_transport ->
+  aligned_cone_projection_transport -> aligned_slice_ambient_transport.
 Proof.
-  intros fields cones f m hid Z P direction old_placed over old_slice new_placed.
+  intros fields carrier_targets cones f m hid Z P direction old_placed over old_slice new_placed.
   assert (directional : m <> AnySignature) by (rewrite direction; now destruct (dir_of P)).
   clear direction.
   inversion old_placed as [m0 vis hid0 bz P0 old_all full enclosed]; subst.
   inversion new_placed as [m0 vis hid0 bz P0 new_all full' enclosed']; subst.
   rewrite substitute_entries_direction in new_all |- *.
-  exact (aligned_sliced_ambient_from_projections fields cones f m hid Z [] _ directional old_slice old_all new_all).
+  exact (aligned_sliced_ambient_from_projections fields carrier_targets cones f m hid Z [] _ directional old_slice old_all new_all).
 Qed.

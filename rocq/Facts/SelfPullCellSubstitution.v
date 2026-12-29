@@ -1,11 +1,11 @@
 (* Substitution in the two comparisons of the pullback cell. *)
 From CaTTExp.Kernel Require Import SelfPull.
-From CaTTExp.Facts Require Import ConeSubstitution NatPasteSubstitution PasteSubstitution
-  SelfPullCoherenceSubstitution SelfPullDataSubstitution SourceSubstitution.
+From CaTTExp.Facts Require Import ConeSubstitution PasteSubstitution SelfPullDataSubstitution
+  SourceSubstitution.
 
 Local Opaque part_at nat_paste self_a self_e self_x self_m pull_sg glue
   thenm id_ob swap_one Hm mH eqm wh three assoc3 L_comp Psi Fw push whisk2
-  w1 w2 strip around around_eq cong.
+  w1 w2 strip around around_eq cong Lc unit_r wk sub sub_ty sub_hom.
 
 Local Ltac substitution_rule f t projection lift carried drop :=
   lazymatch t with
@@ -44,7 +44,7 @@ Local Ltac substitution_rule f t projection lift carried drop :=
   | swap_one ?E ?X ?p => constr:(subst_swap_one f E X p)
   end.
 
-(* Compare identical constructors after transporting their arguments. *)
+(* Compare head symbols directly and transport their arguments individually. *)
 Local Ltac compare_substitution lhs rhs projection lift carried drop :=
   let continue rule :=
     lazymatch type of rule with
@@ -52,38 +52,49 @@ Local Ltac compare_substitution lhs rhs projection lift carried drop :=
         let proof := compare_substitution mid rhs projection lift carried drop in
         uconstr:(@eq_trans A start mid rhs rule proof)
     end in
-  lazymatch constr:((lhs, rhs)) with
-  | (?x, ?x) => uconstr:(eq_refl x)
-  | (sub (up_sub ?k ?f) (wk ?k ?x), _) =>
+  lazymatch lhs with
+  | rhs => uconstr:(eq_refl lhs)
+  | sub (up_sub ?k ?f) (wk ?k ?x) =>
       continue constr:(sub_wk_ambient k f x)
-  | (sub (up_sub 1 ?f) (var 0), var 0) => uconstr:(eq_refl (var 0))
-  | (sub ?f ?x, _) =>
+  | sub (up_sub 1 ?f) (var 0) =>
+      lazymatch rhs with
+      | var 0 => uconstr:(eq_refl (var 0))
+      end
+  | sub ?f ?x =>
       let rule := substitution_rule f x projection lift carried drop in continue rule
-  | (sub_hom ?f (Hm ?W ?X ?p ?q), _) => continue constr:(subst_hm f W X p q)
-  | (sub_hom ?f (mH ?W ?X), _) => continue constr:(subst_mH f W X)
-  | (sub_ty ?f (eqm ?W ?X ?p ?q), _) => continue constr:(subst_eqm f W X p q)
-  | (sub_args ?f (?x :: ?xs), _) =>
+  | sub_hom ?f (Hm ?W ?X ?p ?q) => continue constr:(subst_hm f W X p q)
+  | sub_hom ?f (mH ?W ?X) => continue constr:(subst_mH f W X)
+  | sub_ty ?f (eqm ?W ?X ?p ?q) => continue constr:(subst_eqm f W X p q)
+  | sub_args ?f (?x :: ?xs) =>
       let lhs := eval cbn [sub_args map] in (sub_args f (x :: xs)) in
       compare_substitution lhs rhs projection lift carried drop
-  | (sub_args ?f [], []) => uconstr:(eq_refl [])
-  | (?g ?x, ?g ?y) =>
-      let argument := compare_substitution x y projection lift carried drop in
-      let argument_type := type of x in
-      let result_type := type of lhs in
-      uconstr:(@f_equal argument_type result_type g x y argument)
-  | (?g ?x, ?h ?x) =>
-      let prefix := compare_substitution g h projection lift carried drop in
-      let function_type := type of g in
-      let result_type := type of lhs in
-      uconstr:(@f_equal function_type result_type (fun fn => fn x) g h prefix)
-  | (?g ?x, ?h ?y) =>
-      let prefix := compare_substitution g h projection lift carried drop in
-      let argument := compare_substitution x y projection lift carried drop in
-      let function_type := type of g in
-      let argument_type := type of x in
-      let result_type := type of lhs in
-      uconstr:(@f_equal2 function_type argument_type result_type
-        (fun fn term => fn term) g h x y prefix argument)
+  | sub_args ?f [] =>
+      lazymatch rhs with
+      | [] => uconstr:(eq_refl [])
+      end
+  | ?g ?x =>
+      lazymatch rhs with
+      | ?h ?y =>
+          let result_type := type of lhs in
+          lazymatch h with
+          | g =>
+              let argument := compare_substitution x y projection lift carried drop in
+              let argument_type := type of x in
+              uconstr:(@f_equal argument_type result_type g x y argument)
+          | _ =>
+              let prefix := compare_substitution g h projection lift carried drop in
+              let function_type := type of g in
+              lazymatch y with
+              | x =>
+                  uconstr:(@f_equal function_type result_type (fun fn => fn x) g h prefix)
+              | _ =>
+                  let argument := compare_substitution x y projection lift carried drop in
+                  let argument_type := type of x in
+                  uconstr:(@f_equal2 function_type argument_type result_type
+                    (fun fn term => fn term) g h x y prefix argument)
+              end
+          end
+      end
   end.
 
 Local Ltac compare_outer_cell projection lift carried drop :=

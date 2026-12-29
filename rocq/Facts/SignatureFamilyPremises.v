@@ -1,7 +1,7 @@
 (* The family and inverse premises of one signature entry. *)
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import SignaturePremiseRenaming SignatureContextSubstitution
-  NamedTermSubstitution ConeSubstitution PlacesAmbientSyntax FamilyPremiseSubstitution
+  NamedTermSubstitution ConeSubstitution PlacesAmbientSyntax FibrationSubstitution
   StructureSourceSubstitution.
 
 Lemma entry_families_substitution f e :

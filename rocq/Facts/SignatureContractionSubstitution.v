@@ -86,3 +86,68 @@ Proof.
     + unfold wks. rewrite length_map, morW. apply one_mor_length.
   - unfold sub_args at 1. rewrite map_app. fold (sub_args f ones) t. now rewrite identity.
 Qed.
+
+Lemma sub_lift_tel f P s :
+  sub_tel f (eLift P s) = eLift (sub_sg f P) (sub_args f s).
+Proof. reflexivity. Qed.
+
+Lemma sub_morphism_tel f P s :
+  sub_tel f (eMor P s) = eMor (sub_sg f P) (sub_args f s).
+Proof. reflexivity. Qed.
+
+Lemma checked_lift_contraction_image (slices : aligned_slice_ambient_transport) Σ Ω target f d es s ps qs K :
+  let P := Sg d es in let Q := sub_sg f P in
+  first_or_last P -> scoped_sg (length Ω) P -> scoped_ctx (length Ω) (sg_ctx es) ->
+  contracts_to Ω (eLift P s) = Some K -> subst_ok Ω s (sg_ctx es) = Some ps ->
+  subst_ok target (sub_args f s) (sg_ctx (entries Q)) = Some qs ->
+  Forall (derivable Σ) (sg_ok target Q) -> Forall (derivable Σ) qs ->
+  exists K',
+    contracts_to target (sub_tel f (eLift P s)) = Some K' /\
+    telescope K' = sub_ctx f (telescope K) /\ point_ K' = sub_args f (point_ K) /\
+    Forall (derivable Σ) (premises K').
+Proof.
+  intros P Q placed scope context row args args_image signature_ok typed_args.
+  assert (entries_ok : all_entries (match d with First => FirstOnly | Last => LastOnly end) [] [] None es).
+  { unfold first_or_last in placed. unfold P in placed. now inversion placed. }
+  pose proof (subst_ok_length _ _ _ _ args) as width. rewrite sg_ctx_length in width.
+  pose proof (lift_contraction_data_substitution slices (length Ω) f _ d es s
+    entries_ok scope context width) as data.
+  rewrite sub_lift_tel. fold Q.
+  unfold P in row. destruct d;
+    cbn [contracts_to dir_of entries] in row; rewrite args in row; injection row as <-.
+  all: unfold contracts_to; cbv beta iota zeta; rewrite args_image; cbn [option_map].
+  all: eexists; split; [reflexivity|].
+  all: cbv beta iota zeta in data; destruct data as [telescope_image point_image].
+  all: split; [symmetry; exact telescope_image|]; split; [symmetry; exact point_image|].
+  all: cbn [premises]; constructor.
+  all: try solve [apply Forall_app; now split].
+  all: eapply derive; [apply r_side; now apply first_or_last_ambient_substitution|constructor].
+Qed.
+
+Lemma checked_morphism_contraction_image (slices : aligned_slice_ambient_transport) Σ Ω target f d es s ps qs K :
+  let P := Sg d es in let Q := sub_sg f P in
+  any_signature P -> scoped_sg (length Ω) P -> scoped_ctx (length Ω) (sg_ctx es) ->
+  contracts_to Ω (eMor P s) = Some K -> subst_ok Ω s (sg_ctx es) = Some ps ->
+  subst_ok target (sub_args f s) (sg_ctx (entries Q)) = Some qs ->
+  Forall (derivable Σ) (sg_ok target Q) -> Forall (derivable Σ) qs ->
+  exists K',
+    contracts_to target (sub_tel f (eMor P s)) = Some K' /\
+    telescope K' = sub_ctx f (telescope K) /\ point_ K' = sub_args f (point_ K) /\
+    Forall (derivable Σ) (premises K').
+Proof.
+  intros P Q placed scope context row args args_image signature_ok typed_args.
+  pose proof (subst_ok_length _ _ _ _ args) as width. rewrite sg_ctx_length in width.
+  pose proof (morphism_contraction_data_substitution slices (length Ω) f AnySignature d es s
+    (Logic.proj1 placed) scope context width) as data.
+  assert (args_P : subst_ok Ω s (sg_ctx (entries P)) = Some ps) by exact args.
+  unfold contracts_to in row. cbv beta iota zeta in row.
+  rewrite args_P in row. injection row as <-.
+  rewrite sub_morphism_tel. fold Q.
+  unfold contracts_to. cbv beta iota zeta. rewrite args_image. cbn [option_map].
+  eexists. split; [reflexivity|].
+  cbv zeta in data. destruct data as [telescope_image point_image].
+  split; [symmetry; exact telescope_image|]. split; [symmetry; exact point_image|].
+  cbn [premises]. constructor.
+  - eapply derive; [apply r_side; now apply any_signature_ambient_substitution|constructor].
+  - apply Forall_app. now split.
+Qed.

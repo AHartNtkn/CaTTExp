@@ -1,6 +1,23 @@
 (* The induction motive for ambient renaming under relative context prefixes. *)
 From CaTTExp.Kernel Require Import Renaming.
-From CaTTExp.Facts Require Import TypedRenaming RenamingStructural NamedTermSubstitution.
+From CaTTExp.Facts Require Import NamedTermSubstitution TypedRenaming.
+
+Local Lemma substitute_directed f A : directed (sub_ty f A) <-> directed A.
+Proof.
+  induction A as [|Xs Z|k g A IH t u]; cbn [sub_ty tr_ty directed]; [reflexivity|reflexivity|].
+  now rewrite IH.
+Qed.
+
+Lemma substitute_gap f k g A : side_holds (s_gap k g A) ->
+  side_holds (s_gap k g (sub_ty f A)).
+Proof.
+  cbn [side_holds]. rewrite substitute_directed.
+  now destruct A; cbn [sub_ty tr_ty]; try rewrite length_map.
+Qed.
+
+Lemma rename_gap ρ k g A : side_holds (s_gap k g A) ->
+  side_holds (s_gap k g (ren_ty ρ A)).
+Proof. rewrite ren_ty_as_sub. apply substitute_gap. Qed.
 
 Definition rename_under Σ Ω (P : list ty -> (nat -> nat) -> Prop) : Prop :=
   forall Γ Δ E ρ, Ω = E ++ Γ -> typed_renaming Σ Γ Δ ρ ->
@@ -32,10 +49,6 @@ Definition renaming_preserves_at Σ J : Prop :=
           (sub_sg (fun i => var (up_ren (length F) ρ i)) P)
           (ren_ty (up_ren (length (E ++ F)) ρ) C))
   end.
-
-Lemma ren_args_as_sub_args ρ s :
-  ren_args ρ s = sub_args (fun i => var (ρ i)) s.
-Proof. unfold ren_args, sub_args. apply map_ext. intros t. apply ren_tm_as_sub. Qed.
 
 Lemma derivable_side_holds Σ s : derivable Σ (j_side s) -> side_holds s.
 Proof. intros H. inversion H as [? ? row _]. now inversion row. Qed.
@@ -123,4 +136,30 @@ Proof.
   rewrite (ren_ty_ext (up_ren (length T + length F) ρ)
     (up_ren (length T) (up_ren (length F) ρ)) (fun i => eq_sym (up_ren_plus _ _ _ i))) in image.
   exact image.
+Qed.
+
+(* These row shapes are shared by both action inductions. *)
+Lemma inverse_premises_local Σ Ω b g A x y t s s' l r B ps :
+  rule_tm Σ Ω (inv b g A x y t s s' l r) = Some (ps, B) ->
+  Forall (local_premise_in Ω) ps.
+Proof.
+  intros row. pose proof (f_equal (option_map fst) row) as shape.
+  destruct A; cbn [rule_tm option_map fst] in shape; injection shape as <-;
+    repeat constructor.
+Qed.
+
+Lemma residual_premises_local Σ Ω left A C Ws t i B ps :
+  rule_tm Σ Ω (res left A C Ws t i) = Some (ps, B) ->
+  Forall (local_premise_in Ω) ps.
+Proof.
+  cbn [rule_tm]. destruct (i <? 2); [|discriminate].
+  intros row. injection row as <- _. repeat constructor.
+Qed.
+
+Lemma arrow_premises_local Σ Ω Xs Ys A bs p q r i B ps :
+  rule_tm Σ Ω (arr Xs Ys A bs p q r i) = Some (ps, B) ->
+  Forall (local_premise_in Ω) ps.
+Proof.
+  cbn [rule_tm]. destruct (i <? 4); [|discriminate].
+  intros row. injection row as <- _. repeat constructor.
 Qed.

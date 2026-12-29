@@ -1,24 +1,14 @@
 (* The surviving names of a contraction are its fixed variables. A step can
    send a variable to another variable only towards an earlier declaration. *)
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.Facts Require Import ContractionFactoring ContractionTrace Substitution SubstitutionFixed.
-
-Local Definition replacement c y u g B n :=
-  if n =? y then u else if n =? c then refl_at g B u else var n.
-
-Local Lemma variable_before_substitution f t j :
-  sub f t = var j -> exists i, t = var i /\ f i = var j.
-Proof.
-  destruct t; cbn [sub tr_tm]; try discriminate.
-  intros image. now exists n.
-Qed.
+From CaTTExp.Facts Require Import ContractionTrace Substitution SubstitutionFixed.
 
 Local Lemma replace_variable c y u g B i j :
   (forall z, u = var z -> y < z) ->
-  replacement c y u g B i = var j ->
+  contraction_update c y g B u i = var j ->
   i <= j /\ (i = j -> i <> c /\ i <> y).
 Proof.
-  intros earlier. unfold replacement.
+  intros earlier. unfold contraction_update.
   destruct (i =? y) eqn:at_y.
   - apply Nat.eqb_eq in at_y. subst i.
     intros image. specialize (earlier j image). lia.
@@ -42,7 +32,7 @@ Local Lemma step_growing D st out :
 Proof.
   intros next grows i j image.
   inversion next as [s c y u g B l r _ _ _ _ _ _ earlier]; subst s out.
-  change (sub (replacement c y u g B) (kappa st i) = var j) in image.
+  change (sub (contraction_update c y g B u) (kappa st i) = var j) in image.
   apply variable_before_substitution in image as (k & previous & image).
   apply (replace_variable c y u g B k j earlier) in image as [up _].
   specialize (grows _ _ previous). lia.
@@ -58,11 +48,11 @@ Proof.
   inversion next as [s c y u g B l r _ _ _ _ _ _ earlier]; subst s out.
   cbn [rest kappa]. rewrite remain_after.
   change (In i (rest st) /\ i <> c /\ i <> y <->
-    sub (replacement c y u g B) (kappa st i) = var i).
+    sub (contraction_update c y g B u) (kappa st i) = var i).
   split.
   - intros [kept [not_c not_y]]. apply keeps in kept; [|exact inside].
-    unfold sub. rewrite kept. change (replacement c y u g B i = var i).
-    unfold replacement. now rewrite (proj2 (Nat.eqb_neq _ _) not_y), (proj2 (Nat.eqb_neq _ _) not_c).
+    unfold sub. rewrite kept. change (contraction_update c y g B u i = var i).
+    unfold contraction_update. now rewrite (proj2 (Nat.eqb_neq _ _) not_y), (proj2 (Nat.eqb_neq _ _) not_c).
   - intros fixed. apply variable_before_substitution in fixed as (j & read & image).
     apply (replace_variable c y u g B j i earlier) in image as [up untouched].
     specialize (grows _ _ read). replace j with i in * by lia.

@@ -3,7 +3,7 @@
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import PlacesAmbientSyntax SourceSubstitution.
 
-Local Lemma protected_variable_not_fixed vis hid i :
+Lemma protected_variable_not_fixed vis hid i :
   i < total entry_size (vis ++ hid) -> ~ fixed_in vis hid (var i).
 Proof.
   intros inside [t same].

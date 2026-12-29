@@ -55,7 +55,7 @@ Proof.
     rewrite comma_ob_sg_swap in same. now apply comma_ob_sg_same_orientation in same.
 Qed.
 
-Local Lemma sub_over_ctx_unchanged k f t :
+Lemma sub_over_ctx_unchanged k f t :
   (forall j, k <= j -> f j = var j) -> over_ctx k t -> sub f t = t.
 Proof.
   intros preserved [u <-]. rewrite wk_as_sub.

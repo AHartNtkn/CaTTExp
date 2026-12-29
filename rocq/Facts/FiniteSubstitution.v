@@ -75,6 +75,24 @@ Proof.
   intros [head rest] agree. cbn [map]. f_equal; [eapply sub_tm_agree | apply IH]; eassumption.
 Qed.
 
+Lemma substitute_protected_type f n A :
+  scoped_ty n A -> sub_ty (up_sub n f) A = A.
+Proof.
+  intros scope. transitivity (sub_ty var A).
+  - apply (sub_ty_agree _ _ _ _ scope). intros i bound.
+    unfold up_sub. apply Nat.ltb_lt in bound. now rewrite bound.
+  - apply sub_ty_identity. intros i. reflexivity.
+Qed.
+
+Lemma substitute_closed_context f E :
+  scoped_ctx 0 E -> sub_ctx f E = E.
+Proof.
+  induction E as [|A E IH]; intros scope; [reflexivity|].
+  change (scoped_ty (length E + 0) A /\ scoped_ctx 0 E) in scope.
+  destruct scope as [head tail]. rewrite Nat.add_0_r in head.
+  cbn [sub_ctx]. rewrite (IH tail), substitute_protected_type by exact head. reflexivity.
+Qed.
+
 Lemma finite_ty_identity n A : scoped_ty n A -> A[^ ids n] = A.
 Proof.
   intros scope. transitivity (sub_ty var A).

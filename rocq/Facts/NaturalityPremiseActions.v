@@ -1,7 +1,9 @@
-(* The naturality inference under its protected morphism prefix. *)
-From CaTTExp.Kernel Require Import Renaming.
-From CaTTExp.Facts Require Import FamilyPremiseSubstitution PlacesAmbientNaturality
-  PlacesAmbientSyntax RenamingInduction RenamingSyntax SourceSubstitution.
+(* Ambient action on the naturality inference beneath its protected morphism telescope. *)
+From Stdlib Require Import List.
+From CaTTExp.Kernel Require Import Renaming Rules.
+From CaTTExp.Facts Require Import FibrationSubstitution PlacesAmbientNaturality
+  PlacesAmbientPlacement PlacesAmbientSyntax RenamingInduction RenamingSyntax
+  SourceSubstitution StructureSourceSubstitution SubstitutionInduction.
 Import ListNotations.
 
 Local Lemma value_at_fibration_widths P N W g fs :
@@ -74,6 +76,45 @@ Proof.
   eapply derive; [apply r_natural; exact valid'|].
   apply (rename_local_premises Σ Ω Γ Δ (E ++ F) ρ (families_ok Ω fs)).
   - rewrite <- app_assoc. exact shape.
+  - exact typed.
+  - apply families_ok_local.
+  - exact IH.
+  - apply families_ok_substitution. now apply (natural_fibration_widths P C).
+Qed.
+
+Theorem rename_natural_aligned (slices : aligned_slice_ambient_transport) Σ Ω P C fs :
+  natural P C fs ->
+  Forall (derivable Σ) (families_ok Ω fs) ->
+  Forall (renaming_preserves_at Σ) (families_ok Ω fs) ->
+  renaming_preserves_at Σ (j_natural Ω P C).
+Proof.
+  destruct (covariance_and_star_terms_ambient slices) as [covariance star_terms].
+  now apply rename_natural_at.
+Qed.
+
+Theorem substitute_natural_aligned (slices : aligned_slice_ambient_transport) Σ Ω P C fs :
+  natural P C fs ->
+  Forall (derivable Σ) (families_ok Ω fs) ->
+  Forall (substitution_preserves_at Σ) (families_ok Ω fs) ->
+  substitution_preserves_at Σ (j_natural Ω P C).
+Proof.
+  intros valid _ IH Γ Δ E F f shape prefix_width typed.
+  destruct (covariance_and_star_terms_ambient slices) as [covariance star_terms].
+  set (ambient := up_sub (length F) f).
+  set (lifted := up_sub (length (E ++ F)) f).
+  set (target := sub_ctx f (E ++ F) ++ Δ).
+  assert (agree : forall i, up_sub (sg_mor P + sg_size P) ambient i = lifted i).
+  { intros i. unfold ambient, lifted. rewrite <- prefix_width, length_app. apply up_sub_nested. }
+  pose proof (natural_ambient_substitution star_terms covariance ambient P C fs valid) as image.
+  rewrite (sub_ty_ext _ _ _ agree) in image.
+  assert (families :
+    map (substitute_fibration (up_sub (sg_mor P + sg_size P) ambient)) fs =
+    map (substitute_fibration lifted) fs).
+  { apply map_ext. intros D. now apply substitute_fibration_ext. }
+  rewrite families in image.
+  eapply derive; [apply r_natural; exact image|].
+  apply (substitute_local_premises Σ Ω Γ Δ (E ++ F) f (families_ok Ω fs)).
+  - now rewrite <- app_assoc.
   - exact typed.
   - apply families_ok_local.
   - exact IH.

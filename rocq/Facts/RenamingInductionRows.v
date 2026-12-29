@@ -1,8 +1,8 @@
 (* The structural and term rows discharged in the ambient-renaming induction. *)
 From CaTTExp.Kernel Require Import Scope.
-From CaTTExp.Facts Require Import RenamingInduction TypedRenaming RenamingStructural
-  RenamingClosedTerms SubstitutionJudgment TypingScope Presupposition InverseResidualSubstitution
-  ArrowRuleSubstitution RenamingContractions.
+From CaTTExp.Facts Require Import ArrowRuleSubstitution InverseResidualSubstitution
+  LocalTypingActions Presupposition RenamingContractions RenamingInduction SubstitutionJudgment
+  TypedRenaming TypingScope.
 
 Local Lemma rename_context_empty Σ : renaming_preserves_at Σ (j_ctx []).
 Proof.
@@ -134,9 +134,7 @@ Local Lemma rename_inverse_at Σ Ω b g A x y t s s' l r B ps :
   renaming_preserves_at Σ (j_tm Ω (inv b g A x y t s s' l r) B).
 Proof.
   intros table IH. eapply rename_local_term_row; [exact table| |exact IH|].
-  - pose proof (f_equal (option_map fst) table) as shape.
-    destruct A; cbn [rule_tm option_map fst] in shape; injection shape as <-;
-      repeat constructor.
+  - exact (inverse_premises_local Σ Ω b g A x y t s s' l r B ps table).
   - intros target f. apply inverse_row_substitution.
 Qed.
 
@@ -146,8 +144,7 @@ Local Lemma rename_residual_at Σ Ω left A C Ws t i B ps :
   renaming_preserves_at Σ (j_tm Ω (res left A C Ws t i) B).
 Proof.
   intros table IH. eapply rename_local_term_row; [exact table| |exact IH|].
-  - cbn [rule_tm] in table. destruct (i <? 2); [|discriminate].
-    injection table as <- _. repeat constructor.
+  - exact (residual_premises_local Σ Ω left A C Ws t i B ps table).
   - intros target f. apply residual_row_substitution.
 Qed.
 
@@ -157,8 +154,7 @@ Local Lemma rename_arrow_at Σ Ω Xs Ys A bs p q r i B ps :
   renaming_preserves_at Σ (j_tm Ω (arr Xs Ys A bs p q r i) B).
 Proof.
   intros table IH. eapply rename_local_term_row; [exact table| |exact IH|].
-  - cbn [rule_tm] in table. destruct (i <? 4); [|discriminate].
-    injection table as <- _. repeat constructor.
+  - exact (arrow_premises_local Σ Ω Xs Ys A bs p q r i B ps table).
   - intros target f. apply arrow_row_substitution.
 Qed.
 

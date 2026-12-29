@@ -1,7 +1,7 @@
 (* A dependent map declaration under a protected prefix. *)
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import SubstitutionVariables SubstitutionJudgment TypedRenaming
-  PlacesAmbientPlacement.
+From CaTTExp.Facts Require Import PlacesAmbientPlacement RenamingSound SubstitutionInduction
+  SubstitutionJudgment TypedRenaming.
 Import ListNotations.
 
 Local Lemma extend_formed Γ A :

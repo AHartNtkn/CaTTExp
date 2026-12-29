@@ -1,8 +1,8 @@
 (* Inductive renaming of contractions with premises in one ambient context. *)
 From CaTTExp.Kernel Require Import Renaming.
-From CaTTExp.Facts Require Import RenamingInduction TypedRenaming RenamingStructural
-  SubstitutionJudgment RuleWidths NamedTermSubstitution ConeSubstitution
-  InverseResidualSubstitution ArrowRuleSubstitution SourceSubstitution StructureSourceSubstitution.
+From CaTTExp.Facts Require Import ArrowRuleSubstitution ConeSubstitution
+  InverseResidualSubstitution NamedTermSubstitution RenamingInduction
+  RuleWidths SourceSubstitution StructureSourceSubstitution SubstitutionJudgment TypedRenaming.
 
 Definition local_contraction_renaming Σ E : Prop :=
   (forall Ω target f, local_contraction_substitution Ω target f E) /\
@@ -35,6 +35,23 @@ Proof. now rewrite !ren_ty_as_sub, !ren_tm_as_sub, subst_eqT. Qed.
 Definition contraction_body Σ Ω K C p : Prop :=
   Forall (derivable Σ) (premises K ++
     [j_ty (telescope K ++ Ω) C; condition K C; j_tm Ω p (C[^ point_ K])]).
+
+Lemma contraction_condition_at Γ E K C :
+  contracts_to Γ E = Some K ->
+  condition K C =
+    match E with
+    | ePt _ _ _ _ => j_side (s_cells C)
+    | eMor P _ => j_natural (telescope K ++ Γ) P C
+    | _ => j_side (s_maps C)
+    end.
+Proof.
+  destruct E as [left g A u|P s|P s|Xs Ys A bs p q r|left A C' Ws t]; cbn [contracts_to].
+  - now intros [= <-].
+  - destruct (subst_ok Γ s (sg_ctx (entries P))), (dir_of P); try discriminate; now intros [= <-].
+  - destruct (subst_ok Γ s (sg_ctx (entries P))); [now intros [= <-]|discriminate].
+  - now intros [= <-].
+  - now intros [= <-].
+Qed.
 
 Lemma assemble_contraction_body Σ Ω Γ Δ F ρ E K K' C p :
   Ω = F ++ Γ -> typed_renaming Σ Γ Δ ρ ->

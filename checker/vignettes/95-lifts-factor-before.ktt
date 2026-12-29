@@ -1,0 +1,91 @@
+-- Vignette 95 (S162). Vignette 93 at the side `before`, over vignette 94:
+-- the family over a string with ends top, top, Z, and the factorisation of an
+-- arrow through the chosen lift. Same text, with the gaps changed.
+import "94-constant-family-before.ktt"
+let zeta (X : *) (F : Fib(X; before)) := comp(liftS(CM(F.E, X, F.p); F.E, id(F.E), F.p, ab0(luE(F.p)); W), F.al)
+let zn (X : *) (F : Fib(X; before)) (Y : *) (G : Fib(Y; before)) (h.X h.E h.p h.i h.j : Mor{ D | X, F | Y, G })
+  (q : comp(comp(id(F.E), id(F.E)), zeta(X, F)) == comp(id(F.E), id(F.E))) : comp(comp(id(F.E), h.E), zeta(Y, G)) == comp(id(F.E), h.E)
+  := Nat{ D | X, F | [Z H ; k kE => comp(comp(id(F.E), kE.E), zeta(Z, H)) == comp(id(F.E), kE.E)] | Y, G | h.X, h.E, h.p, h.i, h.j | q }
+coh back (A B : *) (c : A == B) : B -> A
+coh as1 (A B : *) (k : A -> B) (C : *) (h : B -> C) (D : *) (m : C -> D) (X : *) (p : D -> X) : comp(comp(comp(k, h), m), p) == comp(comp(k, h), comp(m, p))
+coh as2 (A B : *) (k : A -> B) (C : *) (h : B -> C) (D : *) (m : C -> D) (X : *) (p : D -> X) : comp(comp(k, h), comp(m, p)) == comp(comp(k, comp(h, m)), p)
+coh turn (A P T : *) (i : A == P) (f : A -> P) (j : abs(i) == f) (q : P -> T) (pA : A -> T) (b : comp(f, q) == pA) : comp(back(i), pA) == q
+let shift {A P B E X T : *} {k : P -> A} {q : P -> T} {pA : A -> T} (e : comp(k, pA) == q) {h : A -> B} {pB : B -> T} (hc : comp(h, pB) == pA) {m : B -> E} {p : E -> X} {z : T -> X} (c : comp(m, p) == comp(pB, z)) : comp(comp(comp(k, h), m), p) == comp(q, z)
+  := tr(tr(as1(k, h, m, p), wl(comp(k, h), c)), tr(as2(k, h, pB, z), wr(tr(wl(k, hc), e), z)))
+let SG (Z : *) (z : T0 -> Z) := First{ (X : *) (F : Fib(X; before)) (z0 : T0 -> X) (w0 : z0 over family(T0; T0, bang(T0), kal(T0), ko(T0), kl(T0), kc(T0), kj(T0), kk(T0); before))
+  (z1 : T0 -> X) (w1 : z1 over family(T0; T0, bang(T0), kal(T0), ko(T0), kl(T0), kc(T0), kj(T0), kk(T0); before))
+  (z2 : T0 -> X) (w2 : z2 over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z); before))
+  (a : z0 ->[0] z1) (oa : a over (comp(comp(back(w0.i), id(T0)), w1.m), shift(turn(w0.j, betaSE(Pb(F.p, z0); T0, w0.m, bang(T0), w0.c; s)), luE(bang(T0)), w1.c)))
+  (b : z1 ->[0] z2) (ob : b over (comp(comp(back(w1.i), z), w2.m), shift(turn(w1.j, betaSE(Pb(F.p, z1); T0, w1.m, bang(T0), w1.c; s)), eqT(T0, comp(z, bang(Z)), bang(T0)), w2.c))) }
+-- factorisation through a chosen lift, for any family F over X
+let FT (X : *) (F : Fib(X; before)) := CM(F.E, X, F.p)
+let fpr (X : *) (F : Fib(X; before)) := ups(FT(X, F); e)
+let FL (X : *) (F : Fib(X; before)) := LS(FT(X, F), F.E, F.al)
+let FR (X : *) (F : Fib(X; before)) := Last{ (W : *) (t : W -> FT(X, F)) (e : W -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k)) }
+let fchi (X : *) (F : Fib(X; before)) := liftS(FR(X, F); FL(X, F), ups(FL(X, F); t), ups(FL(X, F); e), vcomp(whiskL(ups(FL(X, F); t), F.l), ups(FL(X, F); w)), whiskR(ups(FL(X, F); w), F.p),
+   dis(whiskL(ups(FL(X, F); t), F.l), ups(FL(X, F); w), F.p); W)
+check "j" (X : *) (F : Fib(X; before)) : FL(X, F) == FR(X, F) := F.j
+check "k" (X : *) (F : Fib(X; before)) : abs(F.j) == fchi(X, F) := F.k
+-- the components at t, e, m of a structure of FR and its lift
+let fbt (X : *) (F : Fib(X; before)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k))
+  : comp(liftS(FR(X, F); V, t, e, m, k, r; W), ups(FR(X, F); t)) == t := mt'(V, FR(X, F), FT(X, F), liftS(FR(X, F); V, t, e, m, k, r; W), t, ups(FR(X, F); t), liftS(FR(X, F); V, t, e, m, k, r; t))
+let fbe (X : *) (F : Fib(X; before)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k))
+  : comp(liftS(FR(X, F); V, t, e, m, k, r; W), ups(FR(X, F); e)) == e := nt'(FT(X, F), V, FR(X, F), F.E, t, ups(FR(X, F); t), liftS(FR(X, F); V, t, e, m, k, r; W), liftS(FR(X, F); V, t, e, m, k, r; t), e, ups(FR(X, F); e), liftS(FR(X, F); V, t, e, m, k, r; e))
+let fbm (X : *) (F : Fib(X; before)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k))
+  : mvw(fbt(X, F, V, t, e, m, k, r), ups(FR(X, F); m), fbe(X, F, V, t, e, m, k, r)) == m
+  := cjiv1(tr2(sy2(kwc(FT(X, F), F.E, fpr(X, F), V, FR(X, F), t, ups(FR(X, F); t), e, ups(FR(X, F); e), m, liftS(FR(X, F); V, t, e, m, k, r; W), liftS(FR(X, F); V, t, e, m, k, r; t), liftS(FR(X, F); V, t, e, m, k, r; e))), liftS(FR(X, F); V, t, e, m, k, r; m)))
+let mc (X : *) (F : Fib(X; before)) := vcomp(whiskL(ups(FL(X, F); t), F.l), ups(FL(X, F); w))
+let mk' (X : *) (F : Fib(X; before)) := whiskR(ups(FL(X, F); w), F.p)
+let mr (X : *) (F : Fib(X; before)) := dis(whiskL(ups(FL(X, F); t), F.l), ups(FL(X, F); w), F.p)
+let xt (X : *) (F : Fib(X; before)) : comp(fchi(X, F), ups(FR(X, F); t)) == ups(FL(X, F); t) := fbt(X, F, FL(X, F), ups(FL(X, F); t), ups(FL(X, F); e), mc(X, F), mk'(X, F), mr(X, F))
+let xe (X : *) (F : Fib(X; before)) : comp(fchi(X, F), ups(FR(X, F); e)) == ups(FL(X, F); e) := fbe(X, F, FL(X, F), ups(FL(X, F); t), ups(FL(X, F); e), mc(X, F), mk'(X, F), mr(X, F))
+let xm (X : *) (F : Fib(X; before)) : mvw(xt(X, F), ups(FR(X, F); m), xe(X, F)) == mc(X, F) := fbm(X, F, FL(X, F), ups(FL(X, F); t), ups(FL(X, F); e), mc(X, F), mk'(X, F), mr(X, F))
+-- from s : V -> FL with s;chi == rho
+coh cpi (x y : *) (h : x -> y) (z : *) (g : y -> z) (T : *) (t2 : z -> T) (t' : y -> T) (p1 : comp(g, t2) == t') (t : x -> T) (c : comp(comp(h, g), t2) == t)
+  : tr(asE(h, g, t2), tr(wl(h, p1), tr(sy(tr(asE(h, g, t2), wl(h, p1))), c))) == c
+let tau {V V' V2 T : *} (h : V -> V') (g : V' -> V2) (r : V -> V2) (th : comp(h, g) == r) {t2 : V2 -> T} {t' : V' -> T} {t : V -> T} (p1 : comp(g, t2) == t') (b : comp(r, t2) == t) : comp(h, t') == t
+  := tr(sy(tr(asE(h, g, t2), wl(h, p1))), tr(wr(th, t2), b))
+coh wrf (x y : *) (h : x -> y) (T : *) (t2 : y -> T) (t : x -> T) (b : comp(h, t2) == t) : tr(wr(refl(h), t2), b) == b
+coh ept2 (x y : *) (h : x -> y) (T : *) (t2 : y -> T) (t : x -> T) (p p2 : comp(h, t2) == t) (a : p == p2) (E : *) (u : T -> E) : EP(p, u) == EP(p2, u)
+let mvwa {x y T E : *} {h : x -> y} {t2 : y -> T} {u : T -> E} {e2 : y -> E} (w2 : comp(t2, u) ->[0] e2) {t : x -> T} {e : x -> E} {p p2 : comp(h, t2) == t} (q : comp(h, e2) == e) (a : p == p2) : mvw(p, w2, q) == mvw(p2, w2, q) := cjc1(whiskL(h, w2), q, ept2(a, u))
+let mvwb {x y T E : *} {h : x -> y} {t2 : y -> T} {u : T -> E} {e2 : y -> E} (w2 : comp(t2, u) ->[0] e2) {t : x -> T} {e : x -> E} {p p2 : comp(h, t2) == t} (a : p == p2) {q q2 : comp(h, e2) == e} (b : q == q2) : mvw(p, w2, q) == mvw(p2, w2, q2) := tr2(mvwa(w2, q, a), cjc2(whiskL(h, w2), EP(p2, u), b))
+con mvth (x y T E : *) (r : x -> y) (t2 : y -> T) (u : T -> E) (e2 : y -> E) (w2 : comp(t2, u) ->[0] e2) (t : x -> T) (e : x -> E) (b : comp(r, t2) == t) (q : comp(r, e2) == e) (h : x -> y) (th : h == r)
+  : mvw(tr(wr(th, t2), b), w2, tr(wr(th, e2), q)) == mvw(b, w2, q) := mvwb(w2, wrf(b), wrf(q))
+coh cE1 (x y : *) (h : x -> y) (E : *) (c a : y -> E) (A : c ->[0] a) (e : y -> E) (w : a ->[0] e) (c' : x -> E) (P : comp(h, c) == c') (a' : x -> E) (R : comp(h, a) == a') (e' : x -> E) (q : comp(h, e) == e')
+  : cj(P, q, whiskL(h, vcomp(A, w))) == vcomp(cj(P, R, whiskL(h, A)), cj(R, q, whiskL(h, w)))
+coh cE2 (x y : *) (h : x -> y) (T : *) (t' : y -> T) (E : *) (c a : T -> E) (l : c ->[0] a) (t : x -> T) (p : comp(h, t') == t) : cj(EP(p, c), EP(p, a), whiskL(h, whiskL(t', l))) == whiskL(t, l)
+con vcg (x y : *) (f g h : x -> y) (a : f ->[0] g) (b : g ->[0] h) (a' : f ->[0] g) (c : a == a') : vcomp(a, b) == vcomp(a', b) := rf2(vcomp(a, b))
+con vcd (x y : *) (f g h : x -> y) (a : f ->[0] g) (b : g ->[0] h) (b' : g ->[0] h) (c : b == b') : vcomp(a, b) == vcomp(a, b') := rf2(vcomp(a, b))
+let cE {x y T E : *} (h : x -> y) {t' : y -> T} {c a : T -> E} (l : c ->[0] a) {e' : y -> E} (w : comp(t', a) ->[0] e') {t : x -> T} (p : comp(h, t') == t) {e : x -> E} (q : comp(h, e') == e)
+  : mvw(p, vcomp(whiskL(t', l), w), q) == vcomp(whiskL(t, l), mvw(p, w, q))
+  := tr2(cE1(whiskL(t', l), w, EP(p, c), EP(p, a), q), vcg(mvw(p, w, q), cE2(l, p)))
+-- the factorisation
+let fro (X : *) (F : Fib(X; before)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k)) := liftS(FR(X, F); V, t, e, m, k, r; W)
+coh bki (A B : *) (c : A == B) : comp(back(c), abs(c)) == id(B)
+let fsi (X : *) (F : Fib(X; before)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k)) := comp(fro(X, F, V, t, e, m, k, r), back(F.j))
+let fth (X : *) (F : Fib(X; before)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k))
+  : comp(fsi(X, F, V, t, e, m, k, r), fchi(X, F)) == fro(X, F, V, t, e, m, k, r)
+  := tr(asE(fro(X, F, V, t, e, m, k, r), back(F.j), fchi(X, F)), tr(wl(fro(X, F, V, t, e, m, k, r), tr(wl(back(F.j), sy(F.k)), bki(F.j))), ruE(fro(X, F, V, t, e, m, k, r))))
+let fT (X : *) (F : Fib(X; before)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k))
+  : comp(fsi(X, F, V, t, e, m, k, r), ups(FL(X, F); t)) == t := tau(fsi(X, F, V, t, e, m, k, r), fchi(X, F), fro(X, F, V, t, e, m, k, r), fth(X, F, V, t, e, m, k, r), xt(X, F), fbt(X, F, V, t, e, m, k, r))
+let fE (X : *) (F : Fib(X; before)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k))
+  : comp(fsi(X, F, V, t, e, m, k, r), ups(FL(X, F); e)) == e := tau(fsi(X, F, V, t, e, m, k, r), fchi(X, F), fro(X, F, V, t, e, m, k, r), fth(X, F, V, t, e, m, k, r), xe(X, F), fbe(X, F, V, t, e, m, k, r))
+let fac (X : *) (F : Fib(X; before)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k)) : comp(t, F.al) ->[0] e
+  := mvw(fT(X, F, V, t, e, m, k, r), ups(FL(X, F); w), fE(X, F, V, t, e, m, k, r))
+let facE (X : *) (F : Fib(X; before)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k))
+  : vcomp(whiskL(t, F.l), fac(X, F, V, t, e, m, k, r)) == m
+  := tr2(sy2(cE(fsi(X, F, V, t, e, m, k, r), F.l, ups(FL(X, F); w), fT(X, F, V, t, e, m, k, r), fE(X, F, V, t, e, m, k, r))),
+     tr2(sy2(cmpw(fsi(X, F, V, t, e, m, k, r), fchi(X, F), ups(FR(X, F); m), mc(X, F), mvw(fT(X, F, V, t, e, m, k, r), mc(X, F), fE(X, F, V, t, e, m, k, r)), xt(X, F), xe(X, F), xm(X, F), fT(X, F, V, t, e, m, k, r), fE(X, F, V, t, e, m, k, r), rf2(mvw(fT(X, F, V, t, e, m, k, r), mc(X, F), fE(X, F, V, t, e, m, k, r))))),
+     tr2(mvwb(ups(FR(X, F); m), cpi(xt(X, F), tr(wr(fth(X, F, V, t, e, m, k, r), ups(FR(X, F); t)), fbt(X, F, V, t, e, m, k, r))), cpi(xe(X, F), tr(wr(fth(X, F, V, t, e, m, k, r), ups(FR(X, F); e)), fbe(X, F, V, t, e, m, k, r)))),
+     tr2(mvth(ups(FR(X, F); m), fbt(X, F, V, t, e, m, k, r), fbe(X, F, V, t, e, m, k, r), fth(X, F, V, t, e, m, k, r)), fbm(X, F, V, t, e, m, k, r)))))
+-- the checks
+let zK (Z : *) : comp(comp(id(Z), id(Z)), zeta(T0, Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z))) == comp(id(Z), id(Z))
+  := tr(wl(comp(id(Z), id(Z)), bt(Z, T0, bang(Z), Z, id(Z), bang(Z), ab0(luE(bang(Z))))), ruE(comp(id(Z), id(Z))))
+check "Proposition V: zeta is 1 at an end that is the constant family" (Z X : *) (F : Fib(X; before)) (z : T0 -> X) (w : z over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z); before) in F)
+  : comp(comp(id(Z), w.m), zeta(X, F)) == comp(id(Z), w.m)
+  := zn(T0, Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z), X, F, z, w.m, w.c, w.i, w.j, zK(Z))
+check "the base of the family with ends top, top, Z" (Z : *) (z : T0 -> Z) : _ := car(SG(Z, z); X)
+check "its transport over the first arrow" (Z : *) (z : T0 -> Z) : _ := ups(SG(Z, z); oa.m)
+check "its transport over the second arrow" (Z : *) (z : T0 -> Z) : _ := ups(SG(Z, z); ob.m)
+check "factorisation" (X : *) (F : Fib(X; before)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) ->[0] e) (k : comp(comp(t, F.al), F.p) ->[0] comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k))
+  : vcomp(whiskL(t, F.l), fac(X, F, V, t, e, m, k, r)) == m := facE(X, F, V, t, e, m, k, r)

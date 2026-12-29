@@ -13,7 +13,7 @@ pub fn lex(src: &str) -> Result<Vec<(Tok, usize)>, String> {
     let cs: Vec<char> = src.chars().collect();
     let mut i = 0;
     let mut line = 1;
-    let syms = ["|>", ":=", "->", "==", "=>", "?", "(", ")", "[", "]", "{", "}", ",", ":", ";", "|", "*", "^"];
+    let syms = ["~>", "~=", "~~", "|>", ":=", "->", "==", "=>", "?", "(", ")", "[", "]", "{", "}", ",", ":", ";", "|", "*", "^"];
     while i < cs.len() {
         let c = cs[i];
         if c == '\n' {
@@ -112,6 +112,44 @@ pub enum Type {
     /// `(h₁ … hₙ : Mor{ Δ | σ⃗ | τ⃗ })`: a morphism h : σ → τ of sheet §6,
     /// one binder per entry; component i, with the names of the earlier ones
     MorAt(Box<Expr>, Vec<Expr>, Vec<Expr>, usize, Vec<String>),
+    /// the part i of an entry over ⋆ with the name n (sheet §§6-8). One
+    /// binder `(n : …)` stands for the binders n.a, n.b, … of its parts
+    Part(Box<StarTy>, String, usize),
+}
+
+/// What an entry over ⋆ is, in contexts and in signatures
+#[derive(Clone, Debug)]
+pub enum StarTy {
+    /// `Fib(X)`, `Fib(X; cart, before)`: a family over X. Parts E, p, al, o, l, c, j, k
+    Fib(Expr, Vec<String>),
+    /// `d over w`, `d over w in F`: the value w of the operation d, for the
+    /// family F over the target of d (a carrier has one). Parts m, c, i, j
+    OverV(Expr, Expr, Option<Expr>),
+    /// `r over (w, c)`, `r over (w, c, i, j)`: the value of the cell r. Parts m, c
+    OverC(Expr, Vec<Expr>, Option<Expr>),
+    /// `F ~> G`, `F ~= G`: a cell between families. Parts m, c, and i, j for ≡
+    Cell(bool, Expr, Expr),
+    /// `r ~~ s`: a cell ≡ between two cells between families. Parts m, c
+    Cells(String, String),
+}
+
+impl StarTy {
+    pub fn parts(&self) -> &'static [&'static str] {
+        match self {
+            StarTy::Fib(..) => &["E", "p", "al", "o", "l", "c", "j", "k"],
+            StarTy::OverV(..) | StarTy::Cell(true, ..) => &["m", "c", "i", "j"],
+            _ => &["m", "c"],
+        }
+    }
+    fn exprs(&self) -> Vec<&Expr> {
+        match self {
+            StarTy::Fib(x, _) => vec![x],
+            StarTy::OverV(d, w, f) => [d, w].into_iter().chain(f).collect(),
+            StarTy::OverC(d, w, f) => std::iter::once(d).chain(w).chain(f).collect(),
+            StarTy::Cell(_, f, g) => vec![f, g],
+            StarTy::Cells(..) => vec![],
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -364,12 +402,78 @@ impl Parser {
                 }
                 continue;
             }
+            if let Some(t) = self.star_ty()? {
+                self.expect(if implicit { "}" } else { ")" })?;
+                for n in &names {
+                    for (i, s) in t.parts().iter().enumerate() {
+                        out.push(Binder { names: vec![format!("{}.{}", n, s)], ty: Type::Part(Box::new(t.clone()), n.clone(), i), marks: vec![], implicit });
+                    }
+                }
+                continue;
+            }
             let ty = self.ty()?;
             self.expect(if implicit { "}" } else { ")" })?;
             let marks = self.marks()?;
             out.push(Binder { names, ty, marks, implicit });
         }
         Ok(out)
+    }
+
+    /// the type of an entry over ⋆, if one stands here
+    fn star_ty(&mut self) -> PR<Option<StarTy>> {
+        if self.is_id("Fib") {
+            self.pos += 1;
+            self.expect("(")?;
+            let x = self.expr()?;
+            let mut opts = vec![];
+            while !self.is_sym(")") {
+                if !self.is_sym(";") && !self.is_sym(",") {
+                    return Err(format!("line {}: Fib(X), or Fib(X; cart, before)", self.line()));
+                }
+                self.pos += 1;
+                opts.push(self.ident()?);
+            }
+            self.pos += 1;
+            return Ok(Some(StarTy::Fib(x, opts)));
+        }
+        if self.is_sym("*") || self.is_sym("(") {
+            return Ok(None);
+        }
+        let start = self.pos;
+        let a = self.expr()?;
+        if self.is_id("over") {
+            self.pos += 1;
+            let mut ws = vec![];
+            let cell = self.is_sym("(");
+            if cell {
+                self.pos += 1;
+                ws = self.args(")")?.concat();
+            } else {
+                ws.push(self.expr()?);
+            }
+            let f = if self.is_id("in") {
+                self.pos += 1;
+                Some(self.expr()?)
+            } else {
+                None
+            };
+            return Ok(Some(if cell { StarTy::OverC(a, ws, f) } else { StarTy::OverV(a, ws.remove(0), f) }));
+        }
+        for (s, eq) in [("~>", false), ("~=", true)] {
+            if self.is_sym(s) {
+                self.pos += 1;
+                return Ok(Some(StarTy::Cell(eq, a, self.expr()?)));
+            }
+        }
+        if self.is_sym("~~") {
+            self.pos += 1;
+            return match (a, self.expr()?) {
+                (Expr::Id(r, _), Expr::Id(s, _)) => Ok(Some(StarTy::Cells(r, s))),
+                _ => Err(format!("line {}: r ~~ s for the names of two cells between families", self.line())),
+            };
+        }
+        self.pos = start;
+        Ok(None)
     }
 
     fn marks(&mut self) -> PR<Vec<MarkAtom>> {
@@ -724,5 +828,18 @@ pub fn idents_ty(t: &Type, out: &mut Vec<String>) {
             idents_expr(z, out);
         }
         Type::Star => {}
+        // the names of the parts before it, and of the families it uses
+        Type::Part(t, n, i) => {
+            let mut l = vec![];
+            t.exprs().iter().for_each(|e| idents_expr(e, &mut l));
+            if let StarTy::Cells(r, s) = &**t {
+                l.extend([r.clone(), s.clone()]);
+            }
+            for x in l {
+                out.extend(["E", "p", "al", "o", "l", "c", "j", "k", "m", "i"].iter().map(|s| format!("{}.{}", x, s)));
+                out.push(x);
+            }
+            out.extend(t.parts()[..*i].iter().map(|s| format!("{}.{}", n, s)));
+        }
     }
 }

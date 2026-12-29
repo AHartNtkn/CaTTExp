@@ -132,6 +132,10 @@ Facts/EqualityTelescopeFormation.v
 Facts/ResidualTelescopeFormation.v
 Facts/ArrowTelescopeFormation.v
 Facts/ArrowEndpointFormation.v
+Facts/ArrowEndpointTyping.v
+Facts/NullaryWhiskTemplate.v
+Facts/ArrowTensorMapShape.v
+Facts/ArrowTensorMapCells.v
 Facts/ArrowMoveZero.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v

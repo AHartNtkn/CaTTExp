@@ -157,9 +157,15 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 
 `Facts/NullaryWhiskCoherence.v` treats the two vertices used to insert a nullary map into a directed globe. For the generic labels, `nullary_whisk_exactly_one_map` and `nullary_whisk_exactly_one_cell` prove uniqueness at dimension zero and in positive dimensions. `nullary_whisk_value_image` computes the image of the composite when the values of both vertices and the remaining inputs are the indicated generators.
 
-`Facts/ArrowEndpointFormation.v` · `nullary_whisk_as_coherence` identifies the exact coherence term used to insert a nullary map at the cell’s gap. `nullary_template_typed_context` forms the generic context. `nullary_template_typed_arguments` types the arguments and recovers the original type by substitution. Applying the uniqueness results to this context and typing the resulting endpoint term remain open.
+`Facts/ArrowEndpointFormation.v` · `nullary_whisk_as_coherence` identifies the exact coherence term used to insert a nullary map at the cell’s gap. `nullary_template_typed_context` forms the generic context. `nullary_template_typed_arguments` types the arguments and recovers the original input type by substitution.
+
+`Facts/ArrowEndpointTyping.v` · `nullary_template_result_instantiated` computes the result type under that substitution. `nullary_symbolic_endpoint_lower` identifies both faces introduced at the next dimension with coherence terms for the shorter template. `nullary_whisk_typing_from_template` reduces typing the endpoint to formation and coherence of the generic result.
+
+`Facts/NullaryWhiskTemplate.v` · `nullary_whisk_pasting` and `nullary_whisk_ct` prove that the generic context for insertion at an input of a directed cell is a pasting context and admits the identity contraction. `nullary_whisk_lookup_declarations` identifies the outer cell, the inserted map and the object declarations.
 
 `Facts/ArrowMapShape.v` computes the endpoints and tensor type when the input is a multimap. `Facts/ArrowMoveZero.v` · `arrow_move_zero_typed` proves typing of the move in this case, with any lists of inputs on either side of the free arrow. The directed cell stands in gap `length Xs`, while the two equalities stand in gap `length (Xs ++ Ys)`. The theorem `arrow_part_zero_formed_from_at_arrow` forms the last comparison given the tensor type, the typed `at_arrow` term and the other displayed premises. Typing `at_arrow` and treating moves in higher dimensions remain open.
+
+`Facts/ArrowTensorMapShape.v` · `arrow_map_dim0_at_arrow` gives the exact coherence term for `at_arrow` on a multimap with the free arrow in the specified slot. `Facts/ArrowTensorMapCells.v` · `arrow_slot_exactly_one` proves uniqueness of the directed cell between the two endpoint composites under the stated conditions on the generic declarations and their names.
 
 `Facts/ArrowTelescopeFormation.v` · `arrow_contraction_point_typing` proves that the four terms supplied by (arrow) give typed arguments for its telescope. Substituting the earlier terms into each declaration recovers the type in the corresponding rule. `arrow_contraction_beta_formation` uses the resulting point to prove formation of the (con-β) result. Formation of the arrow telescope itself remains open. The lift and morphism telescopes still need both formation and point typing.
 

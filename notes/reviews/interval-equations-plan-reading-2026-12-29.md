@@ -111,3 +111,51 @@ What has to be supplied for (lift) to give Φ:
 |---|---|---|
 | K-1 | State and check uniqueness of factors through a lift as pairs (w, cell), not only w ≡ w′ (strengthen vignette 121), at d = 0 and d = 1 | "Derive the coherence rule's equations" |
 | J-1 | closed by "(★) with sides", given K-1 | — |
+
+## Update 3: the associativity cell with an identity in the middle (2026-12-29, night)
+
+*A reading of "A condition that '(★) with sides' leaves out, and how to meet it" and "Where the sides matter" in §6, at origin/main of 22:09 UTC. By hand. Checked against vignettes 116 and 122 (headers and statements).*
+
+**Verdict.** The condition is real, and I missed it in Updates 1 and 2: I passed step 3 without looking at its side at d = 0. The repair α′ meets it, uses no equation of (coh) beyond units, and keeps what vignette 122 gives. The same condition appears in two more places, steps 2 and 5. α′ covers them too, but the text should say so (L-1). The proofs outside this plan do not depend on it.
+
+### 1. Is it needed, and is it the only one?
+
+**Needed.** bg is an equivalence only for a fixed side at 0. bg(q)(0) is q(0) ; k(i), so an equation bg(q) ≡ bg(q′) pulls back only if its side at 0 has the form β ▹ k(i) (Update 1). In step 3 the side at 0 of the chain is the side of (★), then α(λ(0), 1₀, i), then λ(0) ◃ (the side of D / N ≡ N), then the side of (★) again. The sides of (★) and of D / N ≡ N are units. So the chain has the form β ▹ i exactly when α(λ(0), 1₀, i) is the unit-law cell up to such a whisker. Before (thin) its loop L(λ(0), i) is a loop of λ(0) ; i in the arrows ∗ → end of E, and nothing makes it a whisker. Asking only for "the form β ▹ i" is no weaker in practice.
+
+**Not the only place.** Each associativity cell in the steps has an identity in the middle at d = 0:
+- step 2 uses α(M(0), D(0), N(0)) = α(1₀, 1₀, i), a loop of i in K, which is not known to be trivial before (thin);
+- step 5 (D ≡ D / (D / E) ≡ (D / D) / E ≡ D / E ≡ 1) uses α(1₀, 1₀, E(0)) at d = 0, and α(1₁, 1₁, E(1)) at d = 1.
+
+At d = 1 steps 2 and 3 have the identity in the last place, so 122 already suffices there. α′ handles all these cases at once, since it is the unit-law cell whenever b is an identity. "Where the sides matter" lists the grids and (★) but not these two associativity cells. **They should be added** (L-1).
+
+Also, **the interchange cell of the grids in steps 1 and 4 should be stated to have units as its sides.** Its outer edges are the same composite read twice, for example M(0) ; D(0) on the left, and subdivision gives them exactly. That is what "the two orders of a grid agree by subdivision" means, but the text should say it (L-1).
+
+My optional shortcut in Update 2 (n ≡ 1 from the first equation, then the cell of D is m n) reads the cell of a composite as a pasting. That reading contains associativity cells of the same kind, so it needs α′ as well. It is no way around the condition.
+
+### 2. Does the repair use what is being derived?
+
+**No.** The repair uses α, which is vignettes 114 and 122. There the two sides of the cell are variables of the coherences, and no coherence has three arrows in a string. It also uses the unit laws, and the inverse, composite and transport of cells ≡. These come from contraction, as in `sy`, `td` and `luE` of the checker. Vignette 122's asW already does a correction of exactly this kind, by a cell at the first two arrows, under the same audit.
+
+*Checking item 2 of the repair.* Write L(x, c) := (x ◃ lu(c)) · α(x, 1, c) · (ru(x) ▹ c)⁻¹, a loop at x ; c. By naturality in x along ru(a) : a ; 1 ≡ a, which is contraction, L(a ; 1, c) is L(a, c) conjugated by ru(a) ▹ c. Then α′(a, 1, c) = α(a, 1, c) · L(a ; 1, c)⁻¹ comes out as (a ◃ lu(c))⁻¹ · (ru(a) ▹ c), the unit-law cell. ✓ In step 3 the side at 0 is then ru(λ(0)) ▹ i, which is of the form β ▹ i. So bg cancels, and λ / D ≡ λ has the side ru(λ(0)) at 0.
+
+### 3. Does α′ still do what the rest asks?
+
+**Yes.**
+- *At an identity in the last place* it is still the unit-law cell. L(x, 1) is made from α(x, 1, 1), which is the unit-law cell by 122's asU1. So L(x, 1) ≡ 1 and α′(a, b, 1) ≡ α(a, b, 1).
+- *Preserved by maps* (122's asWH). L is made from α and the unit laws, and a map preserves both. So a map h takes α′ to α′. In particular p takes α′ of E to α′ of V, which is the comparison over the base that 121 and line 552 need. Evaluation at 0, E/J → E, also takes α′ to α′, as item 3 of the repair says.
+- *Natural in cells ≡ between the arrows,* by contraction.
+- *121 does not involve α at all.* It speaks of factors through a lift and their cells over the base, so the change does not touch it.
+- Nothing downstream uses a property of α beyond existence, preservation by maps, and the unit-law case. No pentagon is used.
+
+### 4. Do the proofs outside this plan depend on this step?
+
+**Not that I found.**
+- `bg` occurs only in this plan. The only other cancellation in the note is cancelling the lift, which is I-1 and is handled.
+- The checked chain (vignettes 104–109, 114, 116, 120 and 122) is checked by the native checker, which would refuse a side that does not match. Vignette 120 removes each loop as it appears.
+- The route through the interval test (§§1 and 6) composes squares by subdivision, with no filler pasted, so no associativity cell of three arrows is formed there. Lemma N is (nat) at multimaps.
+- In Lemma Z I agree with "Where the sides matter". U | V and V | U come out ≡ to loops at t and at i, which are invertible. So U has a right inverse and a left inverse, and (eqv) accepts them even if they differ. The sides at 0 and 1 of t ≡ i are loops at the ends of a string, which are trivial by 108 and 116.
+
+| | Item | Owner |
+|---|---|---|
+| L-1 | In "Where the sides matter", add α′ for the associativity cells in steps 2 and 5, both with an identity in the middle at d = 0, and say that the interchange cell of the grids in steps 1 and 4 has units as sides by subdivision | "Derive the coherence rule's equations" |
+| — | The condition of step 3 is met by α′: read, holds | — |

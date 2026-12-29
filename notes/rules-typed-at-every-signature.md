@@ -224,7 +224,9 @@ h²_θ is the cell of type ≡ from the first to the second. Again h¹_θ uses �
 
 *At ⋆⁻* the map m goes from W_v to W_u, with q : m ; p_u ≡ p_v. The same proof applies with u and v exchanged, so with κ_u in place of κ_v.
 
-*Cells ≡ of every dimension.* For a term α : a ≡ a′ with its second part α̂, the same proof works at the type of cells α_σ ≡ c_a · (β ; κ(h)⁻¹) · c_{a′}⁻¹, where c_a, c_{a′} : m_σ ≡ b(h) ; κ(h)⁻¹ are those of the ends, and β : b_a(h) ≡ b_{a′}(h) is given by W_u(h) ◃ α_τ and α̂_τ. So by recursion on the dimension each end of a cell θ has a component, whether it is an entry or a term.
+*Cells ≡ of every dimension.* For a term α : a ≡ a′ with its second part α̂, the same proof works at the type of cells α_σ ≡ c_a · (β ; κ(h)⁻¹) · c_{a′}⁻¹, where c_a, c_{a′} : m_σ ≡ b(h) ; κ(h)⁻¹ are those of the ends, and β : b_a(h) ≡ b_{a′}(h) is given by W_u(h) ◃ α_τ and α̂_τ. The step c_S ≡ q_σ is needed here too, one dimension higher: the cell that c_α gives after pr₀ is ≡ to α̂_σ, by (nat) at a type of cells between maps W_u(σ) → S⃗(σ). So by recursion on the dimension each end of a cell θ has a component, whether it is an entry or a term.
+
+*What the first part of θ has to remember.* The type of h¹_θ uses the second parts q and q′ of the ends, through b(h). The type m ≡ m′ of the first part of θ does not show them, and if the ends are terms they are not found among the entries. So a signature that ends with the first part of θ records its ends as pairs (m, q) and (m′, q′).
 
 *Why an entry is no exception.* Let o(r) := r be a definition, and let θ have the end o(r). Before unfolding the end is a term, and after it an entry. If h_θ used the component h_r at an entry and the (nat) at a term, unfolding would change the type of h_θ, and §5 (i) would fail literally. For the same reason (nat) is taken over all entries before θ and not over the shortest part that a mentions (F5). By the last point of the proof, the type with h¹_r at an entry is ≡ to this one, so a component given in that form can be moved.
 

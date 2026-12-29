@@ -3523,6 +3523,13 @@ impl Elab {
                 self.match_tm(pt, at, metas, sol)?;
                 self.match_ty(pa, aa, metas, sol)
             }
+            // a parameter of type V → Z at a multimap: a map out of its list
+            (Ty::Arr(pa, ps, pt), Ty::Multi(..)) => {
+                let Ty::Arr(aa, as_, at) = self.ck.st.tyd(a).clone() else { return Err("internal: a multimap type".into()) };
+                self.match_tm(ps, as_, metas, sol)?;
+                self.match_tm(pt, at, metas, sol)?;
+                self.match_ty(pa, aa, metas, sol)
+            }
             // multimap types (a parameter of type (X⃗ ▸ Z))
             (Ty::Multi(pi, po), Ty::Multi(ai, ao)) if pi.len() == ai.len() => {
                 for (x, y) in pi.into_iter().zip(ai) {

@@ -411,7 +411,12 @@ impl RExport {
                 write!(s, " P/{}", self.tm(ck, &sc, z)?).unwrap();
                 based.push(gens[j - 1]);
             } else if over {
-                let Ty::Eqv(_, _, w) = ck.st.tyd(a).clone() else { return Err("a carrier over an object without its cell".into()) };
+                let Ty::Eqv(_, l, w) = ck.st.tyd(a).clone() else { return Err("a carrier over an object without its cell".into()) };
+                // the export has w only, and o_d starts from d
+                let Tm::Var(d) = *ck.st.tmd(*gens.last().unwrap()) else { unreachable!() };
+                if !ck.st.mentions_var(l, &[d]) {
+                    return Err("o_d of the wrong side".into());
+                }
                 write!(s, " V/{}", self.tm(ck, &sc, w)?).unwrap();
                 over = false;
             } else {

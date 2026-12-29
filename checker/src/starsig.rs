@@ -197,6 +197,13 @@ impl Checker {
             let (_, x) = self.sig_entry_parts(td)?;
             let Some((v, g)) = self.el_of.get(&x).cloned() else { return Err("a value over ⋆ belongs to an entry that ends in a carrier over ⋆".into()) };
             el = Some((v, x, g));
+            // over its own value d would have no condition at all, and two
+            // structures with different values there would be compared: the
+            // free structure would identify them
+            let Tm::Var(dv) = *self.st.tmd(d) else { return Err("internal: an entry is not a variable".into()) };
+            if self.st.star_mentions(k, dv) {
+                return Err(format!("the value over ⋆ of {} is over the entries before {}, and mentions it", self.pp(d), self.pp(d)));
+            }
         }
         match k {
             StarK::El(_) => {
@@ -454,8 +461,8 @@ impl Checker {
     }
 
     /// The second half of the condition on C at (mor): C is w ≡ w′, or a type
-    /// of cells ≡ over it, or of cells ≡ between maps W → W′ or W → S, for
-    /// terms w and w′ of ⋆ over the same S over Γ. The two terms are given.
+    /// of cells ≡ over it, for terms w and w′ of ⋆ over the same S over Γ.
+    /// The two terms are given.
     /// `c` is over the variables `pl`.
     pub(crate) fn nat_values(&mut self, c: TyId, wit: &[(Val, Option<TmId>)], pl: &Places) -> R<()> {
         let star = self.st.star;
@@ -468,23 +475,17 @@ impl Checker {
             }
             sources.push((t, s));
         }
-        if wit.is_empty() || wit.len() > 2 || (wit.len() == 2 && (sources[0].1 != sources[1].1 || self.val_sign(&wit[0].0) != self.val_sign(&wit[1].0))) {
+        if wit.len() != 2 || sources[0].1 != sources[1].1 || self.val_sign(&wit[0].0) != self.val_sign(&wit[1].0) {
             return Err("(con) at (mor): C is between two terms of ⋆ over one object, of one variance and side".into());
         }
         let mut t = c;
         while let Ty::Eqv(b, x, y) = self.st.tyd(t).clone() {
             if b == star {
-                return if wit.len() == 2 && x == sources[0].0 && y == sources[1].0 { Ok(()) } else { Err("(con) at (mor): the ends of C are not the total objects of these terms of ⋆".into()) };
+                return if x == sources[0].0 && y == sources[1].0 { Ok(()) } else { Err("(con) at (mor): the ends of C are not the total objects of these terms of ⋆".into()) };
             }
             t = b;
         }
-        match self.st.tyd(t).clone() {
-            Ty::Arr(b, x, y) if b == star => {
-                let to = if wit.len() == 2 { sources[1].0 } else { sources[0].1 };
-                if x == sources[0].0 && y == to { Ok(()) } else { Err("(con) at (mor): the ends of C are not the total objects of these terms of ⋆".into()) }
-            }
-            _ => Err("(con) at (mor): a cell between two cells of families is a ≡".into()),
-        }
+        Err("(con) at (mor): C is not a type w ≡ w′, or of cells ≡ over it".into())
     }
 
     /// Find terms of ⋆ for `nat_values`, among the families of the signature
@@ -496,7 +497,6 @@ impl Checker {
             match self.st.tyd(t).clone() {
                 Ty::Eqv(b, x, y) if b == star => break (x, y),
                 Ty::Eqv(b, _, _) => t = b,
-                Ty::Arr(b, x, y) if b == star => break (x, y),
                 _ => return None,
             }
         };
@@ -507,12 +507,6 @@ impl Checker {
                 if self.nat_values(c, &ws, pl).is_ok() {
                     return Some(ws);
                 }
-            }
-        }
-        for w in a {
-            let ws = vec![w];
-            if self.nat_values(c, &ws, pl).is_ok() {
-                return Some(ws);
             }
         }
         None

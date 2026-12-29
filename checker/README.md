@@ -36,13 +36,11 @@ vignettes, with its context and its type, as terms of the Rocq kernel
 (`src/rexport.rs`). `rocq/Tests/replay.ml` then runs the table of
 `rocq/Kernel/Rules.v`, extracted to OCaml, on them. An item passes if the table
 gives the term the same type and all its premises hold, or if both refuse it.
-Two types count as the same if they differ only in the order of the entries in
-the context of a coherence.
+Two terms or types count as the same if they differ only in the order of the
+entries in the contexts of coherences. This is a change that `replay.ml` makes to
+the equality of the extracted table, and Rocq has no proof about it.
 
-Result on 2026-12-28: 6,781 items accepted by both, 156 refused by both, 6 known
-differences (2 different ones, `rocq/Tests/replay-known.txt`), none without an
-answer, and no other. A coherence that several files import is
-counted in each.
+RESULTLINE
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms
@@ -259,7 +257,8 @@ legs in another order than on the sheet.
   F.k. `Fib(X; cart)` and `Fib(X; before)` give the other variance and the other
   side. Every later entry d that ends in X is followed by its value: `(o : d
   over w)` for a map d and a term w of ⋆ over its source, `(o : r over (w, c))`
-  for a cell r. A term of ⋆ is a family over an object, or `pull(t; F)`. In a
+  for a cell r. The value may not mention d or r: over its own value an entry
+  would have no condition, and that gives a contradiction (vignette 90). A term of ⋆ is a family over an object, or `pull(t; F)`. In a
   last signature `(r : F ~> G)`, `(r : F ~= G)` and `(q : r ~~ s)` are cells
   between families over the carrier. All rows of (form), (lift), (unit) and
   (nat) apply to such signatures. A morphism has four components at El and two
@@ -398,7 +397,7 @@ end S
 - Over ⋆: the parts of an entry are written `F.E`, `o.m`, `o.c`, `o.i`, `o.j`. In
   a list of arguments the name of the entry stands for all its parts. `carry(r;
   F)` and `carryc(r; F)` are the transport of the family F along the cell r and
-  its cell. `Pb(p, f)` is the pullback, with entries W, e, s and i. `Tot(w)` and
+  its cell, and `(refl(carry(r; F)), carryid(r; F))` is the value of 1 : r ≡ r. `Pb(p, f)` is the pullback, with entries W, e, s and i. `Tot(w)` and
   `tmap(w)` are the total object of a term of ⋆ and its map. `oneS(Δ; σ⃗; c)` is
   the component c of the identity morphism, with the components at El named `X`,
   `F.E`, `F.p`, `F.i`, `F.j`. `family(N; 8 parts; cart, before)` is a family

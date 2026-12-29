@@ -1,9 +1,11 @@
 -- Vignette 89 (S156). (nat), (nat-β), (unit) and (unit-β) with families.
 -- A morphism h : σ → τ has four components at El (h.E on total objects, h.p
 -- over the base, and the comparison of the lifts with its inverse, h.i and
--- h.j) and two at a value. The type C at (nat) may be about total objects:
--- from a source over Γ, or from one total object into another when both are
--- values over the same source over Γ.
+-- h.j) and two at a value. The type C at (nat) may be about total objects.
+-- The total object F.E and the pullback S ×_X F.E are covariant, so C may be
+-- a type of maps from a source over Γ into them. A type of maps out of a total
+-- object that varies is refused. C may also be w == w' for terms of ⋆ over one
+-- source over Γ.
 import "prelude.ktt"
 -- cocart after
 let PT (S : *) (E : Fib(S)) := First{ (X : *) (F : Fib(X)) (z : S -> X) (w : z over E) }
@@ -56,13 +58,13 @@ check "ub, cart before" (S : *) (E : Fib(S; cart, before)) (Y : *) (G : Fib(Y; c
 -- the condition on C
 let D := First{ (X : *) (F : Fib(X)) }
 check "eq" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) == Pb(G.p, comp(y, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) == Pb(H.p, comp(y, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
-check "map" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> Pb(G.p, comp(y, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> Pb(H.p, comp(y, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
-check "map to S" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> S) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> S] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+fail "map" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> Pb(G.p, comp(y, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> Pb(H.p, comp(y, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+fail "map to S" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> S) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> S] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
 check "given" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, x) -> Pb(G.p, comp(y, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(G.p, x) -> Pb(H.p, comp(y, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
 fail "two sources" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> Pb(G.p, comp(t, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> Pb(H.p, comp(t, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
 fail "two sources, ==" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) == Pb(G.p, comp(t, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) == Pb(H.p, comp(t, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
 fail "to another source" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> T) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> T] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
-fail "given, other source" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, t) -> Pb(G.p, comp(y, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(G.p, t) -> Pb(H.p, comp(y, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
+check "given, other source" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, t) -> Pb(G.p, comp(y, id(Y)))) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(G.p, t) -> Pb(H.p, comp(y, k))] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }
 fail "E to E" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y)  : _ := Nat{ D | Y, G | [Z H ; k kE => H.E -> H.E] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | id(G.E) }
 fail "E == E" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y)  : _ := Nat{ D | Y, G | [Z H ; k kE => H.E == H.E] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | refl(G.E) }
 fail "to X" (S T : *) (Y : *) (G : Fib(Y)) (x y : S -> Y) (t : T -> Y) (e : Pb(G.p, comp(x, id(Y))) -> Y) : _ := Nat{ D | Y, G | [Z H ; k kE => Pb(H.p, comp(x, k)) -> Z] | Y, G | oneS(D; Y, G; X), oneS(D; Y, G; F.E), oneS(D; Y, G; F.p), oneS(D; Y, G; F.i), oneS(D; Y, G; F.j) | e }

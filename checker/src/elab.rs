@@ -1598,7 +1598,7 @@ impl Elab {
                 self.fam_access(n, g).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) })
             }
             Expr::App(..) if needs_want(e) && matches!(e, Expr::App(n, g, _) if self.app_wants(n, g)) => self.expr_want(e, None),
-            Expr::App(n, g, line) if !matches!(n.as_str(), "El" | "carry" | "carryc" | "Tot" | "tmap" | "pull") && g.iter().any(|xs| self.with_parts(xs).is_some()) => {
+            Expr::App(n, g, line) if !matches!(n.as_str(), "El" | "carry" | "carryc" | "carryid" | "Tot" | "tmap" | "pull") && g.iter().any(|xs| self.with_parts(xs).is_some()) => {
                 let g = g.iter().map(|xs| self.with_parts(xs).unwrap_or_else(|| xs.clone())).collect();
                 self.expr(&Expr::App(n.clone(), g, *line))
             }
@@ -2002,7 +2002,9 @@ impl Elab {
             }
             // carry(r; F): r ▹ F for a cell r into the base of F (sheet §7): the map
             // from the pullback, and its cell over the base
-            "carry" | "carryc" => {
+            // carryid(r; F) is the second part of the value of 1 : r ≡ r, over
+            // refl(carry(r; F))
+            "carry" | "carryc" | "carryid" => {
                 one(g, 2)?;
                 let r = self.expr(&g[0][0])?;
                 let tr = self.ck.infer(r)?;
@@ -2010,7 +2012,11 @@ impl Elab {
                 let (v, _, f) = self.family_over(x, g[1].first())?;
                 self.ck.star_cell_type(tr, v)?;
                 let t = self.ck.transport(v, &f, r)?;
-                return Ok(if n == "carry" { t.t } else { t.s });
+                return match n {
+                    "carry" => Ok(t.t),
+                    "carryc" => Ok(t.s),
+                    _ => self.ck.conb_pt(false, t.t, t.s_ty, t.s),
+                };
             }
             // E ×_X S for p : E → X and f : S → X, a last structure with the
             // entries W, e, s, i

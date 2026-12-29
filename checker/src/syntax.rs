@@ -981,6 +981,12 @@ impl Store {
         let g = gens.to_vec();
         self.map_star(v, 0, &mut |st, n, d| if let Tm::Var(v) = n { g.iter().position(|x| x == v).map(|j| st.tm(Tm::BVar(d, j as u32))) } else { None }, &mut HashMap::new())
     }
+    /// does the entry over ⋆ mention the variable?
+    pub fn star_mentions(&mut self, k: &StarK, x: VarId) -> bool {
+        let mut found = false;
+        self.map_star(k, 0, &mut |_, n, _| { found |= matches!(n, Tm::Var(v) if *v == x); None }, &mut HashMap::new());
+        found
+    }
     /// does the value mention one of the variables?
     pub fn val_mentions(&mut self, v: &Val, vs: &[VarId]) -> bool {
         let mut found = false;

@@ -487,10 +487,6 @@ impl Checker {
                 return false;
             }
             for y in open {
-                // no entry ends in the total object of a family
-                if last && self.is_total(y, all) {
-                    return false;
-                }
                 if !self.covariant(y, car, all) {
                     return false;
                 }
@@ -501,7 +497,7 @@ impl Checker {
 
     /// X.N (sheet §6): N ↓ X := ∀(W; a : W → N, b : W → X, r : a ; n → b ; x)
     /// or X ↓ N := ∀(W; b : W → X, a : W → N, r : b ; x → a ; n), r in either
-    /// gap, for a carrier X, an earlier entry x : X → P and n : N → P over Γ
+    /// gap, for a carrier X, a term x : X → P over the earlier entries and n : N → P over Γ
     pub(crate) fn extended_carrier(&mut self, t: TmId, carriers: &[VarId]) -> R<bool> {
         let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(t).clone() else { return Ok(false) };
         if !a.is_empty() {
@@ -573,8 +569,8 @@ impl Checker {
             if ck.st.mentions_var(x, &[w, v1, v2]) {
                 return false;
             }
-            // x : X → P an earlier entry (a variable of the outer block)
-            matches!(ck.st.tmd(x), Tm::Var(_)) && matches!(ck.st.tyd(txt), Ty::Arr(s0, a, q) if *s0 == star && *a == xx && *q == p)
+            // x : X → P a term over the entries before, as !_X for P = ⊤
+            matches!(ck.st.tyd(txt), Ty::Arr(s0, a, q) if *s0 == star && *a == xx && *q == p)
                 && ck.comp(an, n).ok() == Some(ua) && ck.comp(bx, x).ok() == Some(vb)
         };
         // N ↓ X: r : a ; n → b ; x. X ↓ N: r : b ; x → a ; n

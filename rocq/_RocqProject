@@ -30,6 +30,7 @@ Checker/PacketOptions.v
 Checker/CellSearch.v
 Checker/Decide.v
 Checker/Check.v
+Checker/Registry.v
 # Start the longest dependency chains first in parallel builds.
 Facts/SignatureSourceSubstitution.v
 Facts/ContractionTypedSupport.v
@@ -66,6 +67,7 @@ Facts/TermFormation.v
 Facts/ArrowIntervalFormation.v
 Facts/SignaturePrefixes.v
 Facts/RunSound.v
+Facts/RegistrySound.v
 Facts/SideChecks.v
 Facts/SliceChecks.v
 Facts/Substitution.v
@@ -145,6 +147,8 @@ Facts/SimultaneousWhiskDiskFree.v
 Facts/SimultaneousWhiskDiskDirectedCell.v
 Facts/SimultaneousWhiskDiskResultTyping.v
 Facts/SimultaneousWhiskDirectedTyping.v
+Facts/SimultaneousWhiskEquality.v
+Facts/SimultaneousWhiskTyping.v
 Facts/NullaryWhiskCoherence.v
 Facts/ResidualFormation.v
 Facts/ReflexivityTemplate.v

@@ -36,39 +36,10 @@ Proof.
     assert (lower : derivable Σ (j_ty Γ (ty_of H))).
     { unfold K in formed. rewrite reflexivity_type_add_face in formed.
       exact (Logic.proj1 (reflexivity_cell_premises _ _ _ _ _ _ _ formed)). }
-    pose proof (IH directed lower) as smaller. fold H in smaller.
-    set (C := whisk_disk_context ps H).
-    set (C' := whisk_disk_context ps K).
-    assert (ctx : derivable Σ (j_ctx C')).
-    { apply reflexivity_context_extend.
-      pose proof (whisk_disk_type_formed Σ Γ Xs Z g (fs ++ [(To,x,y)]) ps checked fit) as formation.
-      exact (formation formed). }
-    pose proof (whisk_disk_result_snoc Xs Z g fs ps To x y active) as step.
-    cbn zeta in step. fold H K in step. rewrite step.
-    assert (endpoints : forall last : bool,
-      derivable Σ (j_tm C'
-        (coh C (whisk_disk_result ps H)
-          (var (if last then 1 else 2) :: vs 3 (length (whisk_disk_levels ps H))))
-        (whisk_disk_result_domain ps H))).
-    { intro last.
-      pose proof (whisk_disk_result_at_endpoint Xs Z g fs ps last fit) as instance.
-      cbn zeta in instance. fold H in instance. rewrite <- instance.
-      apply reflexivity_apply_coherence.
-      - exact smaller.
-      - exact (directed_whisk_disk_coherent Xs Z g fs ps fit gap directed active).
-      - exact (whisk_disk_endpoint_substitution Σ Xs Z g fs ps To x y last checked ctx). }
-    apply reflexivity_cell_formation.
-    + pose proof (whisk_disk_domain_weaken Xs Z g fs ps fit) as weaken.
-      cbn zeta in weaken. fold H in weaken. rewrite weaken.
-      assert (context_shape : C' = [whisk_disk_type ps K; wk_ty 1 (whisk_disk_type ps H)] ++ C).
-      { unfold C'. unfold whisk_disk_context at 1.
-        pose proof (whisk_disk_argument_context_snoc Xs Z g fs ps To x y) as tail.
-        cbn zeta in tail. fold H K in tail. now rewrite tail. }
-      fold C'. rewrite context_shape in ctx |- *.
-      exact (SimultaneousWhiskDiskTyping.weaken_type_checked Σ C
-        [whisk_disk_type ps K; wk_ty 1 (whisk_disk_type ps H)] _ checked ctx smaller).
-    + exact (endpoints false).
-    + exact (endpoints true).
+    apply (whisk_disk_result_step_formed Σ Γ Xs Z g fs ps To x y checked fit active).
+    + exact formed.
+    + exact (IH directed lower).
+    + exact (directed_whisk_disk_coherent Xs Z g fs ps fit gap directed active).
     + apply whisk_disk_result_domain_gap, directed_whisk_faces. exact directed.
 Qed.
 

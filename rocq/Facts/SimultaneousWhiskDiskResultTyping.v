@@ -136,17 +136,19 @@ Qed.
 Local Lemma lower_preserves_directed n A : directed A -> directed (lower_ty n A).
 Proof. induction A; cbn [lower_ty ren_ty tr_ty directed] in *; tauto. Qed.
 
-Local Lemma whisk_result_gap_side ps H n :
-  directed (ty_of H) ->
-  side_holds (s_gap To (whisk_result_gap ps H) (lower_ty n (ty_of (whisk_result_hom ps H)))).
+Local Lemma whisk_result_gap_shape ps H n k :
+  base_of H <> None -> (k = To -> directed (ty_of H)) ->
+  side_holds (s_gap k (whisk_result_gap ps H) (lower_ty n (ty_of (whisk_result_hom ps H)))).
 Proof.
-  intro dir. split.
-  - intros _. apply lower_preserves_directed, whisk_result_directed. exact dir.
-  - destruct H as [base g fs]. destruct fs as [|[[k t] u] fs] using rev_ind.
+  intros has_base dir. split.
+  - intros kind. apply lower_preserves_directed, whisk_result_directed. now apply dir.
+  - destruct H as [base g fs]. destruct fs as [|[[r t] u] fs] using rev_ind.
     + unfold whisk_result_hom, whisk_hom, whisk_result_gap.
-      cbn [base_of faces gap_of dim length seq combine map ty_of fold_left base_ty lower_ty ren_ty tr_ty].
-      rewrite length_map. apply flat_inputs_prefix_length.
-    + change (Hom base g (fs ++ [(k,t,u)])) with (with_face (Hom base g fs) k t u).
+      destruct base as [[Xs Z]|];
+        cbn [base_of faces gap_of dim length seq combine map ty_of fold_left base_ty lower_ty ren_ty tr_ty].
+      * rewrite length_map. apply flat_inputs_prefix_length.
+      * exfalso. now apply has_base.
+    + change (Hom base g (fs ++ [(r,t,u)])) with (with_face (Hom base g fs) r t u).
       rewrite whisk_result_type_snoc. reflexivity.
 Qed.
 
@@ -157,5 +159,52 @@ Lemma whisk_disk_result_domain_gap Xs Z g fs ps :
     (whisk_result_gap (whisk_disk_generic_plugs ps H) (whisk_disk_hom ps H))
     (whisk_disk_result_domain ps H)).
 Proof.
-  intros H directed_H. apply whisk_result_gap_side, numbered_disk_directed. exact directed_H.
+  intros H directed_H. apply whisk_result_gap_shape; [discriminate|]. intros _. now apply numbered_disk_directed.
+Qed.
+
+Lemma whisk_disk_result_domain_equality_gap Xs Z g fs ps :
+  let H := Hom (Some (Xs,Z)) g fs in
+  side_holds (s_gap Eq
+    (whisk_result_gap (whisk_disk_generic_plugs ps H) (whisk_disk_hom ps H))
+    (whisk_disk_result_domain ps H)).
+Proof. intros H. apply whisk_result_gap_shape; discriminate. Qed.
+
+Lemma whisk_disk_result_step_formed Σ Γ Xs Z g fs ps k x y :
+  definitions_ok Σ -> length ps <= length Xs -> trivial ps None = false ->
+  let H := Hom (Some (Xs,Z)) g fs in let K := with_face H k x y in
+  derivable Σ (j_ty Γ (ty_of K)) ->
+  derivable Σ (j_ty (whisk_disk_context ps H) (whisk_disk_result ps H)) ->
+  coherent (whisk_disk_context ps H) (whisk_disk_result ps H) ->
+  side_holds (s_gap k (whisk_result_gap (whisk_disk_generic_plugs ps H) (whisk_disk_hom ps H))
+    (whisk_disk_result_domain ps H)) ->
+  derivable Σ (j_ty (whisk_disk_context ps K) (whisk_disk_result ps K)).
+Proof.
+  intros checked fit active H K formed smaller coherent_lower gap.
+  set (C := whisk_disk_context ps H).
+  set (C' := whisk_disk_context ps K).
+  assert (ctx : derivable Σ (j_ctx C')).
+  { apply reflexivity_context_extend.
+    exact (whisk_disk_type_formed Σ Γ Xs Z g (fs ++ [(k,x,y)]) ps checked fit formed). }
+  pose proof (whisk_disk_result_snoc Xs Z g fs ps k x y active) as step.
+  cbn zeta in step. fold H K C in step. rewrite step. fold C'.
+  assert (endpoints : forall last : bool,
+    derivable Σ (j_tm C'
+      (coh C (whisk_disk_result ps H)
+        (var (if last then 1 else 2) :: vs 3 (length (whisk_disk_levels ps H))))
+      (whisk_disk_result_domain ps H))).
+  { intro last.
+    pose proof (whisk_disk_result_at_endpoint Xs Z g fs ps last fit) as instance.
+    cbn zeta in instance. fold H in instance. rewrite <- instance.
+    apply reflexivity_apply_coherence.
+    - exact smaller.
+    - exact coherent_lower.
+    - exact (whisk_disk_endpoint_substitution Σ Xs Z g fs ps k x y last checked ctx). }
+  apply reflexivity_cell_formation; [|exact (endpoints false)|exact (endpoints true)|exact gap].
+  pose proof (whisk_disk_domain_weaken Xs Z g fs ps fit) as weaken.
+  cbn zeta in weaken. fold H in weaken. rewrite weaken.
+  set (B := whisk_disk_type ps H).
+  set (prefix := [cell k g (wk_ty 2 B) (var 1) (var 0); wk_ty 1 B]).
+  assert (shape : C' = prefix ++ C) by exact (whisk_disk_context_snoc Xs Z g fs ps k x y).
+  rewrite shape in ctx |- *.
+  exact (SimultaneousWhiskDiskTyping.weaken_type_checked Σ C prefix _ checked ctx smaller).
 Qed.

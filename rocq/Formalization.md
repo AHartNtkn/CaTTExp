@@ -183,7 +183,7 @@ For a longer prefix, `ambient_operation_component_formation` handles such an ope
 
 `Facts/SimultaneousWhiskFormation.v` · `simultaneous_whisk_map_formation` types the kernel's simultaneous input whiskering of a multimap with any list of typed plugs, including omitted inputs and nullary maps. The proof forms the generic context, derives the coherence side condition from its planar tree and instantiates it with the given arguments. `ordinary_operation_along_formation` applies this to the computed source actions of an ordinary operation once those actions are typed. The recorded operation induction supplies these source actions for `operation_entries`.
 
-`Facts/SimultaneousWhiskDirectedTyping.v` · `simultaneous_directed_whisk_typed` forms the result type and types the term for simultaneous input whiskering in any dimension and gap over a multimap when all faces are directed. `directed_whisk_disk_coherent` gives the side condition for the generic disk. `ordinary_directed_along_formation` applies the typing theorem to `along` given a formed directed type, a typed cell and typed source actions. Towers with equality faces remain open.
+`Facts/SimultaneousWhiskDirectedTyping.v` · `simultaneous_directed_whisk_typed` forms the result type and types the term for simultaneous input whiskering in any dimension and gap over a multimap when all faces are directed. `directed_whisk_disk_coherent` gives the side condition for the generic disk. `ordinary_directed_along_formation` applies the typing theorem to `along` given a formed directed type, a typed cell and typed source actions. `Facts/SimultaneousWhiskEquality.v` · `equality_whisk_disk_coherent` handles the remaining case by contracting the trailing equality faces. `Facts/SimultaneousWhiskTyping.v` · `simultaneous_whisk_typed` and `ordinary_along_formation` cover any formed tower over a multimap with typed input plugs. Deriving the typing of all source actions for arbitrary entries remains open.
 
 `Facts/CarrierSourceFormation.v` · `carrier_object_source_map_typed` types the map of a carrier at any position using the two structures and their morphism arguments. `carrier_source_at_recorded_prefix` obtains the source action for a carrier from the corresponding arguments at its recorded prefix.
 
@@ -514,6 +514,10 @@ For a registry satisfying `definitions_ok Σ`, `Facts/TypingScope.v` proves scop
 `Facts/TypingScope.v` · `checked_registry_term_results` combines the term rules for registries satisfying `definitions_ok`. It discharges `term_result_scope Σ` using the component lemmas below.
 
 ### Registry expansion
+
+`Checker/Registry.v` · `check_definitions` checks each declaration against its predecessors. It reports the zero-based index of a variable body or a failed check, including fuel exhaustion. `Facts/RegistrySound.v` · `check_definitions_sound` proves that success implies `definitions_ok`. The converse in `check_definitions_complete` assumes that the judgment checker succeeds on each declaration’s type and body at the supplied fuel. It gives no general fuel bound.
+
+`Tests/OpaqueUnfolding.v` checks the H.6 signature and the lift at its entry `e` before and after expansion. The shortest prefix for the source shrinks from three entries to two. The expanded signature keeps the supplied record of three. The tests also check the registry diagnostics for a variable body, a forward reference and insufficient fuel.
 
 `Kernel/Unfolding.v` · `unfold_registry` expands declarations newest first throughout a judgment. `Facts/UnfoldingTraversal.v` and `Facts/UnfoldingSubstitution.v` prove compatibility with renaming and substitution under binders. `Facts/UnfoldingRules.v` transports structural, variable and coherence rules. For operations it assumes `unfolding_symbol_action`, which requires a preserved symbol interface or a typed replacement body. Establishing this condition when removing the newest declaration is open.
 

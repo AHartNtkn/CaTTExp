@@ -111,6 +111,23 @@ Proof.
     cbn [slice_carrier_projection]. now rewrite carrier, lookup, type, (Logic.proj2 (eqty_eq _ _) eq_refl).
 Qed.
 
+Lemma slice_carrier_projection_carrier Z vis i p :
+  slice_carrier_projection Z vis i = Some p -> carrier_at vis i.
+Proof.
+  intro accepted. apply is_carrier_iff. destruct i as [|i]; [discriminate accepted|].
+  destruct (is_carrier vis (S i)) eqn:located; [reflexivity|].
+  cbn [slice_carrier_projection] in accepted. now rewrite located in accepted.
+Qed.
+
+Lemma slice_carrier_projection_sound hid Z vis i p :
+  slice_carrier_projection Z vis i = Some p ->
+  lies_over hid Z vis (var i) p.
+Proof.
+  intro accepted.
+  pose proof (slice_carrier_projection_carrier _ _ _ _ accepted) as carrier.
+  exact (Logic.proj1 (slice_carrier_projection_iff hid Z vis i p carrier) accepted).
+Qed.
+
 Lemma demanded_projection_sound previous hid Z vis S_ q :
   signature_checks_sound previous ->
   demanded_projection previous hid Z vis S_ q = true ->
@@ -391,6 +408,23 @@ Proof.
     checked maps base right formed).
 Qed.
 
+Local Lemma displayed_comma_sides_sound source hid Z vis N Q a x p :
+  projection_test_sound source ->
+  displayed_comma_sides_b source hid Z vis N Q a x p = true ->
+  (fixed_in vis hid N /\ fixed_in vis hid Q /\ fixed_in vis hid a) \/
+    (Q = core_at vis Z /\ x = p /\ lies_over hid Z vis N a).
+Proof.
+  intros sound permitted. unfold displayed_comma_sides_b in permitted.
+  apply orb_true_iff in permitted as [fixed|fibre].
+  - left. apply andb_true_iff in fixed as [bases a_fixed].
+    apply andb_true_iff in bases as [N_fixed Q_fixed].
+    repeat split; now apply fixed_in_b_sound.
+  - right. apply andb_true_iff in fibre as [bases exact_a].
+    apply andb_true_iff in bases as [base exact_x].
+    apply eqtm_eq in base, exact_x.
+    repeat split; [assumption|assumption|now apply sound].
+Qed.
+
 Lemma displayed_comma_projection_sound source :
   projection_test_sound source ->
   forall hid Z vis flip P demanded, displayed_comma_projection_b source hid Z vis flip P demanded = true ->
@@ -404,14 +438,7 @@ Proof.
   apply andb_true_iff in endpoints as [displayed X_ok].
   apply eqtm_eq in displayed. apply comma_args_sound in args. subst demanded P.
   apply lies_comma; [now apply sound|].
-  apply orb_true_iff in permitted as [fixed|fibre].
-  - left. apply andb_true_iff in fixed as [bases a_fixed].
-    apply andb_true_iff in bases as [N_fixed Q_fixed].
-    repeat split; now apply fixed_in_b_sound.
-  - right. apply andb_true_iff in fibre as [bases exact_a].
-    apply andb_true_iff in bases as [base exact_x].
-    apply eqtm_eq in base, exact_x.
-    repeat split; [assumption|assumption|now apply sound].
+  now apply (displayed_comma_sides_sound source hid Z vis N Q a x p sound).
 Qed.
 
 Local Lemma comma_args_complete flip g N X Q a x :
@@ -432,6 +459,20 @@ Proof.
     now rewrite !unwk_wk, (Logic.proj2 (eqsg_eq _ _) eq_refl).
 Qed.
 
+Local Lemma displayed_comma_sides_complete source hid Z vis N Q a x p :
+  (fixed_in vis hid N /\ fixed_in vis hid Q /\ fixed_in vis hid a) \/
+    (Q = core_at vis Z /\ x = p /\ source hid Z vis N a = true) ->
+  displayed_comma_sides_b source hid Z vis N Q a x p = true.
+Proof.
+  intro permitted. unfold displayed_comma_sides_b.
+  apply orb_true_iff. destruct permitted as [(N_fixed & Q_fixed & a_fixed)|(-> & -> & a_ok)].
+  - left. apply andb_true_iff. split.
+    + apply andb_true_iff. split; now apply over_last_iff.
+    + now apply over_last_iff.
+  - right. apply andb_true_iff. split; [|exact a_ok].
+    apply andb_true_iff. split; apply eqtm_eq; reflexivity.
+Qed.
+
 Lemma displayed_comma_projection_complete source hid Z vis flip g N X Q a x p :
   let P := comma_ob_sg flip g N X Q a x in
   let C := core_at vis Z in
@@ -447,15 +488,9 @@ Proof.
   change ((eqtm (thenm (gen P 0) X C (gen P (comma_leg flip)) p)
     (thenm (gen P 0) X C (gen P (comma_leg flip)) p) &&
     source hid Z vis X p &&
-    ((fixed_in_b vis hid N && fixed_in_b vis hid Q && fixed_in_b vis hid a) ||
-     (eqtm Q C && eqtm x p && source hid Z vis N a))) = true).
+    displayed_comma_sides_b source hid Z vis N Q a x p) = true).
   rewrite (Logic.proj2 (eqtm_eq _ _) eq_refl), X_ok.
-  apply orb_true_iff. destruct permitted as [(N_fixed & Q_fixed & a_fixed)|(-> & -> & a_ok)].
-  - left. apply andb_true_iff. split.
-    + apply andb_true_iff. split; now apply over_last_iff.
-    + now apply over_last_iff.
-  - right. apply andb_true_iff. split; [|exact a_ok].
-    apply andb_true_iff. split; apply eqtm_eq; reflexivity.
+  now apply displayed_comma_sides_complete.
 Qed.
 
 Lemma ordinary_carrier_projection_sound source hid Z vis flip P demanded :
@@ -466,16 +501,17 @@ Proof.
   intros sound. unfold ordinary_carrier_projection.
   destruct (comma_args flip P) as [[[[[[g N] X] Q] a] x]|] eqn:shape; [|discriminate].
   destruct X as [i| | | | | | | | |]; try discriminate.
-  destruct (slice_carrier_projection Z vis i) as [p|]; [|discriminate].
-  destruct (displayed_comma_projection_b source hid Z vis flip P
-    (thenm (gen P 0) (var i) (core_at vis Z) (gen P (comma_leg flip)) p))
-    eqn:tested; [|discriminate].
-  intros [= <-]. now apply (displayed_comma_projection_sound source sound hid Z vis flip P).
+  destruct (slice_carrier_projection Z vis i) as [p|] eqn:companion; [|discriminate].
+  destruct (displayed_comma_sides_b source hid Z vis N Q a x p) eqn:tested; [|discriminate].
+  intros [= <-]. apply comma_args_sound in shape. subst P.
+  apply lies_comma.
+  - now apply slice_carrier_projection_sound.
+  - now apply (displayed_comma_sides_sound source hid Z vis N Q a x p sound).
 Qed.
 
 Lemma ordinary_carrier_projection_complete source hid Z vis flip g i N Q a x q :
   let P := comma_ob_sg flip g N (var i) Q a x in
-  (forall S_ p, lies_over hid Z vis S_ p -> source hid Z vis S_ p = true) ->
+  (Q = core_at vis Z -> lies_over hid Z vis N a -> source hid Z vis N a = true) ->
   carrier_at vis i ->
   lies_over hid Z vis (gen P 0) q ->
   exists p, lies_over hid Z vis (var i) p /\
@@ -492,10 +528,8 @@ Proof.
     - exists p. now split.
     - exists x. split; [exact x_projects|]. right. now repeat split. }
   destruct chosen as (p & x_projects & sides). exists p. split; [exact x_projects|].
-  assert (ready : displayed_comma_projection_b source hid Z vis flip P
-      (thenm (gen P 0) (var i) (core_at vis Z) (gen P (comma_leg flip)) p) = true).
-  { apply (displayed_comma_projection_complete source hid Z vis flip g N (var i) Q a x p);
-      [now apply search|].
+  assert (ready : displayed_comma_sides_b source hid Z vis N Q a x p = true).
+  { apply displayed_comma_sides_complete.
     destruct sides as [fixed|(same_core & same_x & a_projects)]; [now left|].
     right. repeat split; try assumption. now apply search. }
   unfold ordinary_carrier_projection.

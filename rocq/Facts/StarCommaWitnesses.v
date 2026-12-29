@@ -128,18 +128,6 @@ Proof.
   now apply over_last_iff.
 Qed.
 
-Lemma slice_carrier_projection_sound hid Z vis i p :
-  slice_carrier_projection Z vis i = Some p ->
-  lies_over hid Z vis (var i) p.
-Proof.
-  intro accepted.
-  assert (carrier : carrier_at vis i).
-  { apply is_carrier_iff. destruct i as [|i]; [discriminate accepted|].
-    destruct (is_carrier vis (S i)) eqn:located; [reflexivity|].
-    cbn [slice_carrier_projection] in accepted. now rewrite located in accepted. }
-  exact (Logic.proj1 (slice_carrier_projection_iff hid Z vis i p carrier) accepted).
-Qed.
-
 Lemma star_carrier_projection_sound hid Z vis flip P demanded :
   star_carrier_projection hid Z vis flip P = Some demanded ->
   lies_over hid Z vis (gen P 0) demanded.

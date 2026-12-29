@@ -31,6 +31,7 @@ Checker/CellSearch.v
 Checker/Decide.v
 Checker/Check.v
 Checker/SliceWitnesses.v
+Checker/PullbackWitnesses.v
 Checker/RecursiveSliceWitnesses.v
 Checker/Registry.v
 # Start the longest dependency chains first in parallel builds.
@@ -74,7 +75,11 @@ Facts/SideChecks.v
 Facts/SliceChecks.v
 Facts/SliceWitnesses.v
 Facts/StarCommaWitnesses.v
+Facts/PullbackWitnesses.v
+Facts/PullbackOriginComplete.v
 Facts/DemandedProjectionProvenance.v
+Facts/SliceProjectionSelection.v
+Facts/UndisplayedSliceRecovery.v
 Facts/SignatureCheckDepth.v
 Facts/Substitution.v
 Facts/ScopeTraversal.v
@@ -414,6 +419,9 @@ Facts/UniqueTypes.v
 Facts/UnfoldingTraversal.v
 Facts/UnfoldingSubstitution.v
 Facts/UnfoldingRules.v
+Facts/UnfoldingPlaceLookups.v
+Facts/UnfoldingPlaceTerms.v
+Facts/UnfoldingPlacementData.v
 Facts/UnfoldingHom.v
 Facts/UnfoldingContraction.v
 Facts/UnfoldingPasting.v
@@ -454,6 +462,16 @@ Facts/CompositeHeadBounds.v
 Facts/ArrowHeadBounds.v
 Facts/MorphismRuleHeadBounds.v
 Facts/OrdinaryHeadBounds.v
+Facts/UnfoldingBuilders.v
+Facts/UnfoldingCell.v
+Facts/UnfoldingComposite.v
+Facts/UnfoldingValues.v
+Facts/UnfoldingNaturalData.v
+Facts/UnfoldingResidual.v
+Facts/UnfoldingInverse.v
+Facts/UnfoldingContractionRows.v
+Facts/UnfoldingDerivation.v
+Facts/UnfoldingJudgmentBounds.v
 Soundness/Shapes.v
 Soundness/ShapeReedy.v
 Soundness/ShapeEZ.v

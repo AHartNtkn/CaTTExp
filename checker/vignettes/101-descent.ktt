@@ -1,4 +1,4 @@
--- Vignette 98 (S156). Descent as (lift) into a carrier over ⋆ (sheet §7).
+-- Vignette 101 (S156). Descent as (lift) into a carrier over ⋆ (sheet §7).
 -- PO is the lax pushout of f : C -> A and g : C -> B. Given families EA over A,
 -- EB over B and a map h : f*EA -> g*EB over C, the same signature over ⋆ has a
 -- first structure GL with a family El. (lift) of PO at GL is the map

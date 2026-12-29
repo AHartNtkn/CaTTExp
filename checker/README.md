@@ -269,8 +269,8 @@ legs in another order than on the sheet.
   signatures that are refused, and vignette 91 a cylinder: two families and a
   map between them as one family. An entry over ⋆ has one source; for several,
   take their tensor. Descent is (lift) into a carrier over ⋆, and there is no
-  rule for it (vignette 98). A carrier over an object can be full over it, by
-  two entries, and the full image is an example (vignette 95). Over ⋆ only the
+  rule for it (vignette 101). A carrier over an object can be full over it, by
+  two entries, and the full image is an example (vignette 98). Over ⋆ only the
   first of the two entries is written so far (S156).
 - **Core and terms of ⋆ over Core(Z) (S156, sheet §8, `src/core.ktt`,
   `src/overcore.rs`).** `import "core"` gives `Top`, `Point`, `Times(A, B)`,
@@ -284,9 +284,9 @@ legs in another order than on the sheet.
   `based(w; o)` for a cell. No entry compares p with another map. Inside Ψ,
   `pull(t; F)` may use the families of the carriers around, and
   `pull(p; U(Z; …))` a term of ⋆ over Core(Z). A first Ψ may have its carrier
-  over ⋆ too (vignette 96; the Rocq kernel does not accept this yet).
+  over ⋆ too (vignette 99; the Rocq kernel does not accept this yet).
   `whiskl(f; c)` and `whiskr(c; f)` whisker a cell of any dimension by a map.
-  Vignette 94 has the accepted and refused forms, vignette 97 a universe with
+  Vignette 97 has the accepted and refused forms, vignette 100 a universe with
   objects of maps and of pairs.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`

@@ -103,7 +103,7 @@ The class is now on by default (`KMU_LEGACY` turned the old former back on, for 
 | β on paths (hole filling) | υ_j ; [σ]_X ⇒ S([σ]) ; σ_j and [υ]_X ; [σ]_X ⇒ [σ]_X, as two-atom redexes |
 | `rw` inside a model | a step in entry k of σ gives [σ] → [τ] as the sheet's `cone` at h := 1, with coherences at the other entries (invertible steps only, as before) |
 | `match` | rec at the model of the clauses |
-| `fam`, DESC₀ | removed 2026-12-29: a family over a colimit is (lift) into a carrier over ⋆ (S156, vignette 98) |
+| `fam`, DESC₀ | removed 2026-12-29: a family over a colimit is (lift) into a carrier over ⋆ (S156, vignette 101) |
 | a colimit source | an old `Mu{…}` may have a first structure M(X) as a source: positivity reads its operations, and M(h) is [M(B), S_j(h) ; o_j]_Y with o_j M(B)'s operation at υ |
 | `LamC(N; W; ?)` | a hole at the expected type itself |
 

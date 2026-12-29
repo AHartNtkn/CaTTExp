@@ -84,3 +84,35 @@ Definition demanded_value_projection_b fuel previous hid Z vis S_ p :=
   | Some w => eqtm S_ (wk width (val_total w)) && eqtm p (wk width (val_map w))
   | None => false
   end.
+
+Definition checked_total_candidate_b previous hid Z E candidate :=
+  match candidate with
+  | Some w => eqtm E (val_total w) && check_term previous [] hid (Some Z) w
+  | None => false
+  end.
+
+(* A signature can have the entry layout of a pullback and still be a
+   structure. Check its companion independently of pullback recognition. *)
+Definition checked_value_total_b fuel previous hid Z E :=
+  checked_total_candidate_b previous hid Z E (value_of_total hid E) ||
+  match E with
+  | gen P 0 =>
+      checked_total_candidate_b previous hid Z E (value_of_structure P) ||
+      match displayed_pullback_args P with
+      | Some (_, X, _, _, _) => opt (recover_value_origin fuel previous hid Z X E (gen P 2))
+      | None => false
+      end
+  | _ => false
+  end.
+
+(* A fixed map in an ordinary comma records all three terms. Check each
+   again after weakening so removing the visible prefix cannot hide a use. *)
+Definition displayed_fixed_value_map_b fuel previous hid Z vis E N p :=
+  let width := total entry_size vis in
+  match recover_value_origin fuel previous hid Z
+    (unwk width N) (unwk width E) (unwk width p) with
+  | Some w =>
+      eqtm E (wk width (val_total w)) && eqtm N (wk width (val_source w)) &&
+      eqtm p (wk width (val_map w))
+  | None => false
+  end.

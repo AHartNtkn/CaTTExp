@@ -44,6 +44,8 @@ pub struct Elab {
     pub results: Vec<stats::ItemResult>,
     /// accepted checks: (label, context variables, type, term), for export
     pub checks: Vec<(String, Vec<VarId>, TyId, TmId)>,
+    /// the entries of `checks` that are lets (S174)
+    pub let_labels: std::collections::HashSet<String>,
     pending_check: Option<(Vec<VarId>, TyId, TmId)>,
     /// a `check` or `fail` whose type and body elaborated but which the
     /// kernel rejected: (context, expected type, elaborated body)
@@ -250,6 +252,7 @@ impl Elab {
             in_core: false,
             file: String::new(),
             canon: HashMap::new(),
+            let_labels: Default::default(),
             checks: vec![],
             pending_check: None,
             pending_reject: None,
@@ -3451,6 +3454,9 @@ self.ck.check_sub(c, &th, false)?;
             self.rejected_heads.push((format!("{}:{}", self.file, line), h));
         }
         if let (Ok(_), Some(pc), false) = (&res, self.pending_check.take(), expect_fail) {
+            if matches!(it, Item::Let { .. }) {
+                self.let_labels.insert(format!("{}:{}", self.file, line));
+            }
             self.checks.push((format!("{}:{}", self.file, line), pc.0, pc.1, pc.2));
         }
         if self.lint && res.is_ok() && !expect_fail {
@@ -4002,6 +4008,8 @@ self.ck.check_sub(c, &th, false)?;
                     self.ck.clear_inv_memos();
                 }
                 let (t, tt) = res?;
+                // S174: a let is exported to the second check like a check
+                self.pending_check = Some((vs.clone(), tt, t));
                 if let Expr::Mu(c) = body {
                     self.mu_names.insert(name.clone(), c.iter().flat_map(|x| x.names.clone()).collect());
                 }

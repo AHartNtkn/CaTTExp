@@ -1,5 +1,5 @@
 (* Each positive fuel uses the sound check suite at the preceding fuel. *)
-From CaTTExp.Facts Require Import PlaceChecks EntryChecks SliceChecks.
+From CaTTExp.Facts Require Import PlaceChecks EntryChecks PullbackWitnesses SliceChecks.
 
 Theorem checks_at_sound fuel : signature_checks_sound (checks_at fuel).
 Proof.
@@ -7,11 +7,11 @@ Proof.
   - constructor; discriminate.
   - constructor.
     + exact (cov_step_sound _ previous).
-    + exact (fixed_step_sound _ previous).
+    + exact (fixed_step_sound _ fuel previous).
     + exact (placed_step_sound _ previous).
     + exact (entries_step_sound _ previous).
     + exact (entry_step_sound _ previous).
-    + exact (from_step_sound _ previous).
+    + exact (from_step_sound _ fuel previous).
     + exact (term_step_sound _ previous).
     + exact (family_step_sound _ previous).
     + exact (lies_step_sound _ previous).

@@ -36,4 +36,5 @@ echo "not exported:"
 cat "$OUT"/*.export.txt | grep '^  ' | sed 's/^ *//' | awk '{ n = $1; $1 = ""; c[$0] += n } END { for (k in c) print "  " c[k] k }' | sort -k1,1nr
 cat "$OUT"/*.txt | awk '/items accepted by both/ { a += $2; r += $7; k += $11; u += $14; b += $18 }
   END { print a " items accepted by both, " r " refused by both, " k " known differences, " u " without an answer, " b " with another verdict" }'
+cat "$OUT"/*.export.txt | sed -n 's/.*accepted items (\([0-9]*\) of the \([0-9]*\) lets).*/\1 \2/p' | awk '{ e += $1; n += $2 } END { print "lets: " e " of " n " exported (each is an item above, like a check)" }'
 if [ -s "$OUT/failed.txt" ]; then exit 1; fi

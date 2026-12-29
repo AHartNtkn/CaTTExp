@@ -5,17 +5,22 @@
 From CaTTExp.Checker Require Export RecursiveSliceWitnesses.
 
 Section CheckStep.
-Context (previous : signature_checks).
+Context (previous : signature_checks) (projection_fuel : nat).
 
 Definition cov_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
   check_fixed previous vis hid bz t || match t with var i => opt (comp_index vis i)
   | gen P i => (i <? sg_size P) && is_carrier (entries P) (sg_size P - 1 - i) && check_placed previous (match dir_of P with First => FirstOnly | Last => LastOnly end) vis hid bz P | _ => false end.
 
 Definition fixed_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
-  over_last (total entry_size (vis ++ hid)) t || match bz with None => false | _ => let k := total entry_size vis in over_last k t && let t := unwk k t in
-    match bz with Some Z => eqtm t (core Z) | None => false end ||
-    (* Decoding a candidate is enough only after checking its actual total. *)
-    match value_of_total hid t with Some w => eqtm t (val_total w) && check_term previous [] hid bz w | None => false end end.
+  over_last (total entry_size (vis ++ hid)) t ||
+  match bz with
+  | Some Z =>
+      let width := total entry_size vis in
+      over_last width t &&
+      let E := unwk width t in
+      (eqtm E (core Z) || checked_value_total_b projection_fuel previous hid Z E)
+  | None => false
+  end.
 
 Definition placed_step (m : mode) (vis hid : list entry) (bz : option tm) (P : sg) : bool :=
   check_entries previous m vis hid bz (entries P) && forallb full_entry_b (entries P) && closed_b (entries P).
@@ -66,8 +71,11 @@ Definition from_step (vis hid : list entry) (bz : option tm) (es : list entry) (
   | var i => is_carrier es i
   | gen P 0 => existsb (fun flip => match comma_args flip P with
       | Some (g, N, var i, Q, a, x) => is_carrier es i && (g <=? 1) && check_fixed previous (es ++ vis) hid bz N && check_fixed previous (es ++ vis) hid bz Q &&
-          (over_last (total entry_size (es ++ vis ++ hid)) a || match bz with None => false | _ => let k := total entry_size (es ++ vis) in
-             match value_of_total hid (unwk k N) with Some w => check_term previous [] hid bz w && eqtm N (wk k (val_total w)) && eqtm Q (wk k (val_source w)) && eqtm a (wk k (val_map w)) | None => false end end)
+          (over_last (total entry_size (es ++ vis ++ hid)) a ||
+           match bz with
+           | Some Z => displayed_fixed_value_map_b projection_fuel previous hid Z (es ++ vis) N Q a
+           | None => false
+           end)
       | _ => false end) [false; true] || existsb (fun i => is_carrier es i && match star_comma_args P (var i) with
           | Some (_, N, F, x, M, G) => check_fixed previous (es ++ vis) hid bz N && check_family previous (es ++ vis) hid bz N F && check_family previous (es ++ vis) hid bz M G && match x with None => eqtm M (var i) | _ => true end
           | None => false end) (seq 0 (total entry_size es))
@@ -138,8 +146,6 @@ Definition lies_step (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : 
       match (match (match comma false with Some q => Some q | None => comma true end) with Some q => Some q | None => match star with Some q => Some q | None => disk_ end end) with Some q => Some q | None =>
         if structure_projection_b previous hid Z vis P then Some (gen P 1) else None end
   | _ => None end end.
-
-Context (projection_fuel : nat).
 
 Definition slice_projection_choice hid Z vis S_ : option tm :=
   let source := recursive_demanded_projection projection_fuel previous in

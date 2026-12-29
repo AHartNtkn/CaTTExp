@@ -44,11 +44,21 @@ Proof.
   now rewrite motive, unfold_ty_of.
 Qed.
 
+Local Definition map_move_context G L o :=
+  [ty_of G; ty_of G; eq_ L (var o) (var (o + 1));
+    ty_of G; ty_of G; eq_ L (var (o + 3)) (var (o + 4)); to_ G (var o) (var (o + 3))].
+
 Local Definition map_move n A x y x' y' m k l :=
   let G := set_gap n (generic 0 A) in let L := set_gap (length (inputs A)) G in let o := shape_size A in
-  gencoh (generic_ctx 0 A ++ [ty_of G; ty_of G; eq_ L (var o) (var (o + 1));
-    ty_of G; ty_of G; eq_ L (var (o + 3)) (var (o + 4)); to_ G (var o) (var (o + 3))])
+  gencoh (generic_ctx 0 A ++ map_move_context G L o)
     (to_ G (var (o + 1)) (var (o + 4))) (shape_args A ++ [x; x'; k; y; y'; l; m]).
+
+Local Lemma unfold_map_move_context G L o : H' G = G -> H' L = L ->
+  Ctx (map_move_context G L o) = map_move_context G L o.
+Proof.
+  intros fixed_G fixed_L. cbn [map_move_context unfold_ctx map].
+  now rewrite !unfold_ty_of, !unfold_eq, !unfold_to, !fixed_G, !fixed_L.
+Qed.
 
 Local Lemma unfold_map_move n A x y x' y' m k l :
   U (map_move n A x y x' y' m k l) = map_move n (H' A) (U x) (U y) (U x') (U y') (U m) (U k) (U l).
@@ -57,24 +67,21 @@ Proof.
   assert (width : length (Args (inputs A)) = length (inputs A)) by apply length_map. rewrite width.
   rewrite unfold_gencoh. apply (f_equal3 gencoh).
   - unfold unfold_ctx. rewrite map_app. fold (Ctx (generic_ctx 0 A)).
-    rewrite unfold_generic_context_fixed. cbn [map].
-    now rewrite !unfold_ty_of, !unfold_eq, !unfold_to, !unfold_set_gap, !unfold_generic_fixed.
+    rewrite unfold_generic_context_fixed. f_equal.
+    apply unfold_map_move_context; now rewrite !unfold_set_gap, unfold_generic_fixed.
   - now rewrite unfold_to, unfold_set_gap, unfold_generic_fixed.
   - unfold unfold_args. rewrite map_app. fold (Args (shape_args A)). now rewrite unfold_shape_args.
 Qed.
 
-Local Opaque gencoh.
+Local Opaque gencoh at_end.
 
 Local Lemma mv_maps n H x y x' y' m k l :
   faces H = [] -> mv n H x y x' y' m k l = map_move n (end_hom (the_I n) false H) x y x' y' m k l.
 Proof.
-  intro shape. unfold mv.
-  fold (end_hom (the_I n) false H).
-  fold (map_move n (end_hom (the_I n) false H) x y x' y' m k l).
-  now rewrite shape.
+  intro shape. unfold mv. now rewrite shape.
 Qed.
 
-Local Transparent gencoh.
+Local Transparent gencoh at_end.
 
 Local Lemma mv_cells n H x y x' y' m k l :
   faces H <> [] -> mv n H x y x' y' m k l =

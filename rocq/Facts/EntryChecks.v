@@ -1,5 +1,5 @@
 (* Entry and carrier-source checks, assuming the preceding fuel step is sound. *)
-From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders SourceMap.
+From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders PullbackWitnesses SourceMap.
 
 Local Lemma mode_eqb_false m n : mode_eqb m n = false -> m <> n.
 Proof. intros different ->. destruct n; discriminate. Qed.
@@ -205,8 +205,8 @@ Proof.
     + now apply recorded_b_sound.
 Qed.
 
-Lemma from_step_sound previous : signature_checks_sound previous ->
-  forall vis hid bz es t, from_step previous vis hid bz es t = true -> from_carrier vis hid bz es t.
+Lemma from_step_sound previous fuel : signature_checks_sound previous ->
+  forall vis hid bz es t, from_step previous fuel vis hid bz es t = true -> from_carrier vis hid bz es t.
 Proof.
   intros sound vis hid bz es [i| | | | | |P [|j]| | |]; cbn [from_step]; try discriminate.
   - intro found. now apply from_X, is_carrier_iff.
@@ -221,11 +221,8 @@ Proof.
       * now apply (check_fixed_sound _ sound).
       * apply orb_true_iff in map as [closed | value_map].
         -- apply fixed_map_over. rewrite <- app_assoc. now apply over_last_sound.
-        -- destruct bz; try discriminate.
-           destruct (value_of_total hid (unwk (total entry_size (es ++ vis)) N)) as [w|]; try discriminate.
-           repeat rewrite andb_true_iff in value_map. destruct value_map as [[[term N_eq] Q_eq] a_eq].
-           apply eqtm_eq in N_eq, Q_eq, a_eq. subst N Q a.
-           apply fixed_map_total; [discriminate | now apply (check_term_sound _ sound)].
+        -- destruct bz as [Z|]; [|discriminate].
+           now apply (displayed_fixed_value_map_sound previous fuel hid Z (es ++ vis) N Q a sound).
     + apply existsb_exists in star_comma as (i & _ & star_comma).
       apply andb_true_iff in star_comma as [carrier star_comma].
       destruct (star_comma_args P (var i)) as [[[[[[flip N] F] x] M] G]|] eqn:shape;

@@ -1,7 +1,7 @@
 (* Structural source conditions for ordinary operation signatures. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Scope.
-From CaTTExp.Facts Require Import AmbientOperationFormation ConeSubstitution LastCommaCovariance MorphismTelescopeFormation
+From CaTTExp.Facts Require Import AmbientOperationFormation ConeSubstitution LastCommaCovariance LastOrdinaryTargets MorphismTelescopeFormation
   NaturalityAmbient OrdinaryMorphismFormation PlacesAmbientFrame PlacesAmbientPlacement PlacesAmbientSyntax RuleScope
   RuleWidths ScopeTraversal SignaturePlacedContextSubstitution SignatureScope SourceMap
   SourceSubstitution Substitution TypingScope.
@@ -122,25 +122,28 @@ Inductive operation_target es : tm -> Prop :=
 | operation_carrier_target i : carrier_at es i -> operation_target es (var i)
 | operation_ambient_target Z : operation_target es (wk (total entry_size es) Z)
 | operation_from_carrier_target Z :
-    from_carrier [] [] None es Z -> cov es [] None Z -> operation_target es Z.
+    from_carrier [] [] None es Z -> cov es [] None Z -> operation_target es Z
+| operation_ordinary_comma_target Z : ordinary_comma_target es Z -> operation_target es Z.
 
 Lemma operation_target_covariant es Z :
   operation_target es Z -> cov es [] None Z.
 Proof.
-  destruct 1 as [i carrier|Z|Z _ covariant]; [| |exact covariant].
+  destruct 1 as [i carrier|Z|Z _ covariant|Z shape]; [| |exact covariant|].
   - now apply cov_carrier, AmbientOperationFormation.carrier_is_place.
   - apply cov_fixed, fixed_over. rewrite app_nil_r. now exists Z.
+  - now apply ordinary_comma_target_covariant.
 Qed.
 
 Lemma operation_target_not_total es Z :
   operation_target es Z -> not_total es Z.
 Proof.
-  destruct 1 as [i carrier|Z|Z source _].
+  destruct 1 as [i carrier|Z|Z source _|Z shape].
   - cbn [not_total]. tauto.
   - destruct Z; try exact I.
     change (not_total es (var (total entry_size es + n))).
     intro place. exfalso. apply place. apply comp_index_outside. lia.
   - inversion source; cbn [not_total]; auto.
+  - now apply ordinary_comma_target_not_total.
 Qed.
 
 Definition recorded_operation_entry Xs R i : entry := field (maps Xs (var i)) R.
@@ -194,7 +197,7 @@ Lemma typed_operation_target_frame_covariant Σ Γ es Z :
   derivable Σ (j_tm Γ (wk (total mor_size es) Z) star) ->
   cov (dummies (total mor_size es) ++ es) [] None (wk (total mor_size es) Z).
 Proof.
-  intros fragment target typed. destruct target as [i carrier|Z|Z source _].
+  intros fragment target typed. destruct target as [i carrier|Z|Z source _|Z shape].
   - apply cov_carrier, AmbientOperationFormation.carrier_is_place.
     now apply AmbientOperationFormation.carrier_after_dummies.
   - apply cov_fixed, fixed_over. rewrite app_nil_r, total_entry_size_app, morphism_dummies_width.
@@ -206,6 +209,8 @@ Proof.
     + clear typed. unfold dummies. induction m as [|m IH]; now constructor.
     + eapply Forall_impl; [|exact (operation_entry_shapes es fragment)].
       intros e plain. now destruct e.
+  - pose proof (ordinary_comma_target_after_prefix es Z shape (dummies (total mor_size es))) as placed.
+    now rewrite morphism_dummies_width in placed.
 Qed.
 
 Local Lemma operation_no_base es j :
@@ -308,7 +313,7 @@ Lemma operation_target_substitution f es Z :
   operation_target es Z ->
   operation_target (substitute_entries f es) (sub (up_sub (total entry_size es) f) Z).
 Proof.
-  destruct 1 as [i carrier|Z|Z source covariant].
+  destruct 1 as [i carrier|Z|Z source covariant|Z shape].
   - change (operation_target (substitute_entries f es) (up_sub (total entry_size es) f i)).
     rewrite up_sub_keeps by now apply carrier_at_inside.
     apply operation_carrier_target. now apply carrier_at_substituted_entries.
@@ -316,6 +321,7 @@ Proof.
   - apply operation_from_carrier_target.
     + now apply from_carrier_entries_substitution.
     + now apply (Logic.proj1 covariance_and_star_terms_ambient).
+  - apply operation_ordinary_comma_target. now apply ordinary_comma_target_substitution.
 Qed.
 
 Lemma operation_entry_substitution f es e :

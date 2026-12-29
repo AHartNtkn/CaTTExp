@@ -103,8 +103,19 @@ fn real_main() -> i32 {
         }
         if rocq_out.is_some() {
             rexport.begin_file();
+            // a let is exported by its own file only (S174): an importing file
+            // would check its body again
+            let own = format!("{}:", std::path::Path::new(f).file_name().map_or(String::new(), |x| x.to_string_lossy().into_owned()));
             for (label, vs, a, w) in el.checks.clone() {
+                if el.let_labels.contains(&label) && !label.starts_with(&own) {
+                    continue;
+                }
+                let n0 = rexport.accepted;
                 rexport.check(&mut el.ck, &label, &vs, a, w);
+                if el.let_labels.contains(&label) {
+                    rexport.lets += 1;
+                    rexport.lets_exported += rexport.accepted - n0;
+                }
             }
             for (label, vs, a, w) in el.rejected.clone() {
                 rexport.reject(&mut el.ck, &label, &vs, a, w);
@@ -233,7 +244,7 @@ fn real_main() -> i32 {
     }
     if let Some(out) = rocq_out {
         std::fs::write(&out, &rexport.out).expect("cannot write the export");
-        eprintln!("wrote {}: {} accepted items, {} refused items; not exported:", out, rexport.accepted, rexport.refused);
+        eprintln!("wrote {}: {} accepted items ({} of the {} lets), {} refused items; not exported:", out, rexport.accepted, rexport.lets_exported, rexport.lets, rexport.refused);
         for (why, n) in &rexport.skipped {
             eprintln!("  {:4} {}", n, why);
         }

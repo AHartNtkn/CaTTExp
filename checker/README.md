@@ -14,11 +14,8 @@ cargo build --release
 ./target/release/kcheck --quiet vignettes/own-prelude/{client,order}.ktt   # `import "core"` reads no file
 ./target/release/kcheck --md FILE                     # a markdown table
 ./target/release/kcheck --rocq OUT.rx FILE...          # export the items for the second check
-./target/release/kcheck --no-lam-inv FILE                # without the (LAM-inv) clause
 ./target/release/kcheck --lint-marks FILE                # marks a passing item does not need (Q3.3)
 ./target/release/kcheck --infer-marks FILE               # all minimal markings of each check (Q3.3 B, simulated)
-./target/release/kcheck --pseudo-default FILE            # unmarked cells ps, diagram arrows inv (Q3.1 M2 / Q6.3 B, simulated)
-./target/release/kcheck --section-all FILE               # sections give every item all assumptions
 ./target/release/kcheck --raw-print FILE                 # errors print elaborated heads in full (no folding)
 ./target/release/kcheck --unfold-opaque FILE                    # unfold every opaque head and re-check (S76)
 ./target/release/kcheck --opaque-all FILE                  # make every typed let opaque at once (where do proofs use unfoldings?)
@@ -144,20 +141,13 @@ legs in another order than on the sheet.
   (spec §5.4). Formation, cones and legs only: β, η and Λ on cells over a
   2-dimensional diagram are rejected (K8). Each 2-dimensional base gets a
   ⊢hpol report line (Q4.1 C), which changes no verdict.
-- **BREP, Φ = X (initial models).** `Mu{ Δ }` with Δ positive: one sort X,
-  operations S → X with S = X, Δ-free, or a finite limit of these with
-  Δ-free arrows (X × X → X), and cell variables between operations.
-  Formers `rec`, `Lam`, `beta`/`beta'`, `betaC`/`betaC'` (β on cell bodies),
-  `eta`/`eta'`, `cone`/`cone'` (strong model morphisms: one structure cell
-  per entry of Δ, a 3-cell at a cell variable), `LamC`. Object marks: (T-lim) for limits (every atom but `linv p`),
-  (O-init) and (T-init) for initial models.
-- **BREP: derived η (S83, K27).** `LamCU(B; u; u′; m…) : u ⇒ u′`, Λ on cells
-  between any parallel maps into B (limits: one component per entry, the
-  arrow components κ_u,g ; (m_a ▹ θ_g) ⇛ m_b ; κ_u′,g; initial models: one
-  body under the binder), with its comparison `betaCU(B; u; u′; m…; g | σ)`
-  (inv). `eta(B; f)` elaborates to LamCU(Λ(π∘f), f; β…), and `etaTri(B; f; g | σ)`
-  is its triangle. `beta'`, `betaC'`, `eta'`, `cone'` elaborate to (DES)'s
-  `inv_l` of the forward cell: the kernel has no primitive inverse.
+- **BREP.** `Lim{…}` and `Mu{…}` are read only as the sheet's cones and
+  first structures (the two items on rebuild item 4 below). The old formers
+  (`Obj`, `Pi`, `Lam`, `Beta`, `BetaC`, `BetaCL`, `Cone`, `LamC`, `LamCU`,
+  `BetaCU` over `Brep::Lim` and `Brep::Mu`, with the naturality cylinders
+  of `cyl.rs`) were removed on 2026-12-29. `beta'`, `betaC'`, `eta'`,
+  `cone'` elaborate to the inverse of the forward cell: the kernel has no
+  primitive inverse.
 - **Sharing.** Terms, types, contexts, heads and diagrams are hash-consed;
   syntactic equality is node identity. Definitions (`let`) are kernel-level
   shared nodes: a definition applied to its own parameters is the stored node,
@@ -319,8 +309,7 @@ legs in another order than on the sheet.
 - **Lists are no objects (S169).** `lst(A, B)` writes the sources of a map or of a
   coherence. The sheet has (lift) at an object only, so a list is refused as an
   object, as a target, and as the apex of a structure. What holds at a list is
-  derived from the tensor of the inputs (vignette 112). The old former `Mu` still
-  takes a list as the apex, until it is removed.
+  derived from the tensor of the inputs (vignette 112).
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in
@@ -379,8 +368,9 @@ following, which the kernel does not have (ledger E32; each is owned there):
   whose entries are legs W → A, `pi`, `Lam`, `beta`, `eta` and `LamC` are
   notation for (lift), (unit), (nat) and (arrow) terms, and Inv of β and η
   is built, as are `betaC`, `LamCU`, `betaCU`, `etaTri` and (T-lim) at a
-  cone. A discrete `Lim{…}`, ⊤ and P₁ are such cones (`KLIM_LEGACY` turns
-  the old former back on, for comparison). Limits of diagrams with lax
+  cone. A discrete `Lim{…}`, ⊤ and P₁ are such cones; a `Lim{…}` with
+  marked entries or 2-cells, P₃ and a `Mu{…}` outside the sheet's class are
+  refused (the old formers are removed). Limits of diagrams with lax
   arrows are cones too (next item). Inv of `LamC` with invertible legs
   still reads (LAM-inv).
 - **Cones of diagrams with lax arrows** (rebuild item 4, slice 2,
@@ -389,9 +379,9 @@ following, which the kernel does not have (ledger E32; each is owned there):
   arrows) and `eta`, built from (lift), (nat) and (unit), and Λ on cells
   and `betaC` at a leg, built from 2-cells out of a free object on a
   multimap (vignette 81). `Lim{ … }` with lax arrows is such a cone.
-  `betaC` at an arrow entry still reads: its type is the old former's
-  4-cell path_B ⇛ path_A, and the audit names it "betaC at an arrow
-  (cone)" (`src/acbca.rs`, gap (a) of the plan).
+  `betaC` at an arrow entry (a 4-cell path_B ⇛ path_A) is the construction
+  of `src/acbca.rs` (gap (a) of the plan), checked against that type; where
+  it does not close, which at present is every arrow entry, it is refused.
 - **2-cells out of a free object on a multimap** (`tcut(s)`, vignette 80):
   derived through the residual (curry, lift, evaluate), for Λ on cells
   into cones with arrows.
@@ -404,7 +394,7 @@ following, which the kernel does not have (ledger E32; each is owned there):
   discrete cone of these), and unmarked cell entries between points with
   fixed sources, is elaborated as such a structure (`betaC` at a cell entry
   too; vignette 77). Marked Δ,
-  other sources built from X and multimap entries are still the old former.
+  other sources built from X and multimap entries are refused.
 - **A coherence head's `trunc n` parameter.** At each use the checker builds
   the filler term and checks its type, but the head's substitution does not
   keep it: the stored term has the object only.

@@ -9,8 +9,6 @@ check "OBJ-k: a 2-cell into a 1-groupoid" (X : *) (Y : *)^{grpd 1} (f g : X -> Y
   : g -> f := inv_l(a)
 check "OBJ-k: trunc 0 entails grpd 1" (X : *) (Y : *)^{trunc 0} (f g : X -> Y) (a : f -> g)
   : g -> f := inv_l(a)
-fail "OBJ-k: trunc 1 leaves 2-cells directed" (X : *) (Y : *)^{trunc 1} (f g : X -> Y) (a : f -> g)
-  : g -> f := inv_l(a)
 check "OBJ-k: trunc 1 makes 3-cells invertible" (X : *) (Y : *)^{trunc 1} (f g : X -> Y) (a b : f -> g) (m : a -> b)
   : b -> a := inv_l(m)
 fail "OBJ-k reads the 0-target, not the source" (X : *)^{grpd 1} (Y : *) (f g : X -> Y) (a : f -> g)

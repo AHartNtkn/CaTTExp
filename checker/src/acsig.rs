@@ -53,7 +53,7 @@ impl Checker {
         self.acs_mvcong(k, ka, kb)
     }
 
-    fn acs_sg(&mut self, k: SgK, a: Vec<TmId>) -> R<TmId> {
+    pub(crate) fn acs_sg(&mut self, k: SgK, a: Vec<TmId>) -> R<TmId> {
         let bi = self.interval()?;
         let t = self.st.tm(Tm::Sg(k, bi, a));
         self.infer(t)?;
@@ -553,7 +553,8 @@ impl Checker {
         let uth = self.arr_uniq0(tcx, tcx2, mxt, tpx, t0, t1, ti)?;
         aks.push(vec![tcx, tcx2, mxt, tpx, t0, t1, ti]);
         let ekx = self.esym1(ends[1])?;
-        let kx = self.etr_any(ekx, uth)?;
+        // with KAC_LT, σ_f ends at the lift L_θ and U_θ enters only T's (unit) witness
+        let kx = { self.etr_any(ekx, uth)? };
         let eky = self.esym1(ends[0])?;
         let cell = self.mv(sigma, eky, kx)?;
         let ev = vec![m, k0m, pf, k0p, k1p, kip, ends[1], uth, k1m, pg, k0q, k1q, kiq];
@@ -634,6 +635,8 @@ impl Checker {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn ac_arrow_comp(&mut self, tb: BrepId, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId) -> R<TmId> {
         let sg = self.ac_sigma(th, mx, my, cf, cf2, mf)?;
+        let lt = false;
+        // with KAC_LT: σ_f ends at the lift L_θ of θ's arrow, and U_θ enters only T's (unit) witness
         let (cut, _, _, _) = self.ac_cut(tb, sg.cell)?;
         let (_, cx, cx2) = self.cell_of(mx)?;
         let px = self.acs_sg(SgK::ArrL, vec![cx, cx2, mx])?;
@@ -641,7 +644,13 @@ impl Checker {
         let ups = self.sig_upsilon(tb)?;
         let h0 = self.comp(ax, th)?;
         let hh = self.acs_tas(ups[1], ax, th, bx)?;
-        let tpx = self.mcomp_canon(vec![th, px])?;
+        let (hh, tpx) = if lt {
+            let a2 = &sg.aks[2];
+            let uth = self.arr_uniq0(a2[0], a2[1], a2[2], a2[3], a2[4], a2[5], a2[6])?;
+            let us = self.esym1(uth)?;
+            let lth = self.acs_sg(SgK::ArrL, vec![a2[0], a2[1], a2[2]])?;
+            (self.etr_any(hh, us)?, lth)
+        } else { (hh, self.mcomp_canon(vec![th, px])?) };
         let tpt = self.infer(tpx)?;
         let (_, ay) = self.io(tpt)?;
         let u = self.ac_tuniq(tb, &[ay, tpx], h0, hh)?;

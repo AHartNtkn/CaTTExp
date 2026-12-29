@@ -40,8 +40,7 @@ pub struct Lemma {
     pub shown: Vec<VarId>,
     /// `at(k; c)`: only the k-th candidate (1-based, in preference order)
     pub nth: Option<usize>,
-    /// `rev(c)`: only backwards; otherwise forward only, or also backwards
-    /// when the marks allow it if the checker's `rw_explicit` is off
+    /// `rev(c)`: only backwards; otherwise forward only (S75(b))
     pub rev: bool,
 }
 
@@ -73,7 +72,7 @@ impl Checker {
     pub(crate) fn tm_split(&self, t: TmId) -> (Tm, Vec<TmId>) {
         let z = |v: &Vec<TmId>| vec![SK; v.len()];
         match self.st.tmd(t).clone() {
-            n @ (Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) | Tm::Obj(_) | Tm::Cm(..)) => (n, vec![]),
+            n @ (Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) | Tm::Cm(..)) => (n, vec![]),
             Tm::Coh(h, s) => (Tm::Coh(h, z(&s)), s),
             Tm::Des(k, x) => (Tm::Des(k, SK), vec![x]),
             Tm::Ev(x, k, a) => {
@@ -81,51 +80,15 @@ impl Checker {
                 ch.extend(a.iter().copied());
                 (Tm::Ev(SK, k, z(&a)), ch)
             }
-            Tm::Pi(b, m, g) => (Tm::Pi(b, z(&m), g), m),
-            Tm::Lam(b, w, c) => {
-                let mut ch = vec![w];
-                ch.extend(c.iter().copied());
-                (Tm::Lam(b, SK, z(&c)), ch)
-            }
-            Tm::Beta(b, i, m, w, c, g) => {
-                let mut ch = m.clone();
-                ch.push(w);
-                ch.extend(c.iter().copied());
-                (Tm::Beta(b, i, z(&m), SK, z(&c), g), ch)
-            }
-            Tm::BetaC(b, i, m, w, g) => {
-                let mut ch = m.clone();
-                ch.extend([w, g]);
-                (Tm::BetaC(b, i, z(&m), SK, SK), ch)
-            }
-            Tm::Cone(b, i, s, tt, h, cs) => {
-                let mut ch = s.clone();
-                ch.extend(tt.iter().copied());
-                ch.push(h);
-                ch.extend(cs.iter().copied());
-                (Tm::Cone(b, i, z(&s), z(&tt), SK, z(&cs)), ch)
-            }
-            Tm::LamCU(b, u, u2, m) => {
-                let mut ch = vec![u, u2];
-                ch.extend(m.iter().copied());
-                (Tm::LamCU(b, SK, SK, z(&m)), ch)
-            }
-            Tm::BetaCU(b, u, u2, m, sg, g) => {
-                let mut ch = vec![u, u2];
-                ch.extend(m.iter().copied());
-                ch.extend(sg.iter().copied());
-                (Tm::BetaCU(b, SK, SK, z(&m), z(&sg), g), ch)
-            }
-            Tm::LamC(b, w, c) => {
-                let mut ch = vec![w];
-                ch.extend(c.iter().copied());
-                (Tm::LamC(b, SK, z(&c)), ch)
-            }
-            Tm::BetaCL(b, i, w, c, g) => {
-                let mut ch = vec![w];
-                ch.extend(c.iter().copied());
-                (Tm::BetaCL(b, i, SK, z(&c), g), ch)
-            }
+
+
+
+
+
+
+
+
+
             Tm::MM(k, a) => (Tm::MM(k, z(&a)), a),
             Tm::Opq(o, a) => (Tm::Opq(o, z(&a)), a),
             Tm::Sg(k, b, a) => (Tm::Sg(k, b, z(&a)), a),
@@ -245,7 +208,7 @@ impl Checker {
             return;
         }
         match self.st.tmd(t) {
-            Tm::Lam(..) => out.push(t),
+
             Tm::Sg(SgK::Lift(0), b, _) if matches!(self.st.breps.get(*b), Brep::Sig(true, _, ..)) => out.push(t),
             Tm::Coh(_, a) => {
                 for x in a.clone() {
@@ -263,7 +226,7 @@ impl Checker {
             return;
         }
         match self.st.tmd(t) {
-            Tm::Pi(b, m, _) if !m.is_empty() && matches!(self.st.breps.get(*b), Brep::Mu(_)) => out.push(t),
+
             // a lift of a first structure (slice 5) at a structure other than υ
             Tm::Sg(SgK::Lift(0), b, m) if !m.is_empty() && matches!(self.st.breps.get(*b), Brep::Sig(false, _, ..)) && !m[1..].iter().all(|x| matches!(self.st.tmd(*x), Tm::Sg(SgK::Up(_), _, _))) => out.push(t),
             Tm::Coh(_, a) => {
@@ -341,7 +304,7 @@ impl Checker {
         // a point moved under a cell variable changes that variable's type:
         // its entry would have to move too (not built yet, S75(e″))
         for (m, side) in [(sg, "source"), (ta, "target")] {
-            let r = if first { self.sig_structure(b, m, side).map(|_| ()) } else { self.check_model(b, m).map(|_| ()) };
+            let r = if first { self.sig_structure(b, m, side).map(|_| ()) } else { Err("not a first structure of the sheet".to_string()) };
             if let Err(e) = r {
                 return Err(format!(
                     "the {} model is not a model ({}): cell variables at that operation depend on it and would have to move too, which rw does not build",
@@ -442,7 +405,7 @@ impl Checker {
         let (cone, p) = if first {
             (self.mf_cone(b, sg, ta, h, &cells, false)?, self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.to_vec())))
         } else {
-            (self.st.tm(Tm::Cone(b, false, sg.to_vec(), ta.to_vec(), h, cells)), self.st.tm(Tm::Pi(b, sg.to_vec(), 0)))
+            return Err("rw: not a first structure of the sheet".into());
         };
         let ct = self.infer(cone)?;
         let Ty::Arr(cb, cl, _) = self.st.tyv(ct) else { return Err("cone is not a cell".into()) };
@@ -453,10 +416,6 @@ impl Checker {
 
     /// Δ's entry types and generic variables, for Mu and for first structures
     fn rs_delta(&mut self, b: BrepId) -> R<(bool, Vec<TyId>, Vec<TmId>)> {
-        if let Brep::Mu(d) = self.st.breps.get(b).clone() {
-            let gt = self.gens_tm(b)?;
-            return Ok((false, d.iter().map(|e| e.ty).collect(), gt));
-        }
         let (_, es) = self.sig_entries(b)?;
         let gens = self.mf_gens(b)?;
         let gt = gens.iter().map(|&v| self.st.var(v)).collect();
@@ -655,7 +614,7 @@ impl Checker {
             });
             let mut recs = vec![];
             self.rec_nodes(cur, &mut recs, &mut Default::default());
-            lams.iter().any(|l| matches!(self.st.tmd(*l), Tm::Lam(bb, _, _) if matches!(self.st.breps.get(*bb), Brep::Lim(..))) || matches!(self.st.tmd(*l), Tm::Sg(..))) || !recs.is_empty()
+            lams.iter().any(|l| matches!(self.st.tmd(*l), Tm::Sg(..))) || !recs.is_empty()
         };
         if self.st.ty_dim(lb) != dim && !only_lim {
             return Err(format!(
@@ -881,85 +840,6 @@ impl Checker {
                     }
                     continue;
                 }
-                let Tm::Lam(bb, w, body) = self.st.tmd(lam).clone() else { continue };
-                if let Brep::Lim(ctx, th) = self.st.breps.get(bb).clone() {
-                    // Λ over a limit (S75(e′)): an occurrence in one leg
-                    let es = self.st.ctxs.get(ctx).clone();
-                    if body.len() != es.len() {
-                        continue;
-                    }
-                    for k in 0..body.len() {
-                        let Ok(lt) = self.infer(body[k]) else { continue };
-                        // legs of another dimension than the cell are skipped
-                        let Ok((inner, _)) = self.rw_cands(lt, body[k], lem, target_side, inverse, limit) else { continue };
-                        for st in inner {
-                            let (lc, l1, l2) = match self.lim_lamc(bb, w, &es, &th, &body, k, &st, !target_side) {
-                                Ok(x) => x,
-                                Err(e) => {
-                                    note.get_or_insert(Try::Refused(format!("{} occurs in leg {} of {}, but {}", lem.label, k + 1, self.pp(lam), e)));
-                                    continue;
-                                }
-                            };
-                            if (target_side && l2 != lam) || (!target_side && l1 != lam) {
-                                continue;
-                            }
-                            let note2 = match (self.st.tmd(l1).clone(), self.st.tmd(l2).clone()) {
-                                (Tm::Lam(_, _, a), Tm::Lam(_, _, b2)) => self.moved_note(&a, &b2, k, lc, "legs"),
-                                _ => String::new(),
-                            };
-                            let how = format!("{}, {}, in leg {} of the cone of {} by Λ on cells{} ({})", side, dir, k + 1, self.pp(lam), note2, st.how);
-                            if lam == cur {
-                                if !found.iter().any(|f| (f.from, f.to) == (l1, l2)) {
-                                    found.push(Step { cell: lc, from: l1, to: l2, how, inst: st.inst });
-                                }
-                            } else if let Ok(v) = self.cong_step(b, cur, lam, l1, l2, lc) {
-                                for (h, s2, t2, w2) in v {
-                                    if found.iter().any(|f| (f.from, f.to) == (s2, t2)) {
-                                        continue;
-                                    }
-                                    found.push(Step { cell: h, from: s2, to: t2, how: format!("{}; {}", how, w2), inst: st.inst });
-                                }
-                            }
-                            if found.len() >= limit {
-                                return Ok((found, note));
-                            }
-                        }
-                    }
-                    continue;
-                }
-                if only_lim || body.len() != 1 || !matches!(self.st.breps.get(bb), Brep::Mu(_)) {
-                    continue;
-                }
-                let Ok(gens) = self.gens_tm(bb) else { continue };
-                let gv = self.brep_gens[&bb].clone();
-                let o = self.st.open_tm(body[0], &gens);
-                let Ok(ot) = self.infer(o) else { continue };
-                let (inner, _) = self.rw_cands(ot, o, lem, target_side, inverse, limit)?;
-                for st in inner {
-                    let g = self.st.close_tm(st.cell, &gv);
-                    let lc = self.st.tm(Tm::LamC(bb, w, vec![g]));
-                    let Ok(lt) = self.infer(lc) else { continue };
-                    let Ty::Arr(_, l1, l2) = self.st.tyv(lt) else { continue };
-                    if (target_side && l2 != lam) || (!target_side && l1 != lam) {
-                        continue;
-                    }
-                    let how = format!("{}, {}, under the binder of {} by Λ on cells ({})", side, dir, self.pp(lam), st.how);
-                    if lam == cur {
-                        if !found.iter().any(|f| (f.from, f.to) == (l1, l2)) {
-                            found.push(Step { cell: lc, from: l1, to: l2, how, inst: st.inst });
-                        }
-                    } else if let Ok(v) = self.cong_step(b, cur, lam, l1, l2, lc) {
-                        for (h, s2, t2, w2) in v {
-                            if found.iter().any(|f| (f.from, f.to) == (s2, t2)) {
-                                continue;
-                            }
-                            found.push(Step { cell: h, from: s2, to: t2, how: format!("{}; {}", how, w2), inst: st.inst });
-                        }
-                    }
-                    if found.len() >= limit {
-                        return Ok((found, note));
-                    }
-                }
             }
         }
         // (b) subpaths: of a map's strict normal form (2-cells between maps),
@@ -1134,7 +1014,7 @@ impl Checker {
             self.rec_nodes(cur, &mut recs, &mut Default::default());
             for rn in recs {
                 let (bb, m, first) = match self.st.tmd(rn).clone() {
-                    Tm::Pi(bb, m, _) => (bb, m, false),
+
                     Tm::Sg(SgK::Lift(0), bb, m) => (bb, m, true),
                     _ => continue,
                 };
@@ -1153,7 +1033,7 @@ impl Checker {
                         let (l1, l2) = if first {
                             (self.st.tm(Tm::Sg(SgK::Lift(0), bb, sg.clone())), self.st.tm(Tm::Sg(SgK::Lift(0), bb, ta.clone())))
                         } else {
-                            (self.st.tm(Tm::Pi(bb, sg.clone(), 0)), self.st.tm(Tm::Pi(bb, ta.clone(), 0)))
+                            continue;
                         };
                         let note2 = self.moved_note(&sg, &ta, k, cell, "entries");
                         let how = format!("{}, {}, in the model of {} by the cone of the identity{} ({})", side, dir, self.pp(rn), note2, st.how);
@@ -1227,7 +1107,7 @@ impl Checker {
         let mut any = false;
         let modes: Vec<(bool, bool)> = [(false, false), (true, false), (false, true), (true, true)]
             .into_iter()
-            .filter(|&(_, inv)| if lem.rev { inv } else { !inv || !self.rw_explicit })
+            .filter(|&(_, inv)| if lem.rev { inv } else { !inv })
             .collect();
         // all candidates in preference order, with their side
         let mut all: Vec<(bool, Step)> = vec![];
@@ -1270,7 +1150,7 @@ impl Checker {
                 }
             }
         }
-        if !any && self.rw_explicit && !lem.rev && lem.nth.is_none() {
+        if !any && !lem.rev && lem.nth.is_none() {
             // would rev(c) apply? say so
             for ts in [false, true] {
                 let cur = if ts { right } else { left };
@@ -1327,7 +1207,7 @@ impl Checker {
         for lem in lemmas {
             let mut done = false;
             let mut notes = vec![];
-            let invs: Vec<bool> = if lem.rev { vec![true] } else if self.rw_explicit { vec![false] } else { vec![false, true] };
+            let invs: Vec<bool> = if lem.rev { vec![true] } else { vec![false] };
             for inverse in invs {
                 match self.rw_try(b, cur, lem, false, inverse)? {
                     Try::Done(s) => {
@@ -1404,42 +1284,6 @@ impl Checker {
         self.insert_head_coarse(b, left, right, coarse).ok()
     }
 
-    /// Λ on cells over a limit (1-dimensional diagram) for a step `st` in
-    /// leg k of the cone `c` (S75(e′)): the cell Λ(c₁) → Λ(c₂) and its ends.
-    /// `c` is the known side (the source when `known_src`). A step in an
-    /// object leg changes the arrow legs at that object: an arrow j : x → y
-    /// has leg c_j : c_y ⇒ c_x ▹ θ_j, so a step at x extends c_j at its
-    /// target when the source side is known, and a step at y extends it at
-    /// its source when the target side is known; the components there are
-    /// coherences. The other orientation is built for the inverse step and
-    /// inverted (so only for invertible steps, and only if the kernel
-    /// accepts LamC as invertible). An arrow at x and y at once is refused.
-    fn lim_lamc(
-        &mut self,
-        bb: BrepId,
-        w: TmId,
-        es: &[Entry],
-        th: &[TmId],
-        c: &[TmId],
-        k: usize,
-        st: &Step,
-        known_src: bool,
-    ) -> R<(TmId, TmId, TmId)> {
-        let mut ends = vec![];
-        for e in es {
-            ends.push(match self.st.tyv(e.ty) {
-                Ty::Star => None,
-                Ty::Arr(a, x, y) if a == self.st.star => {
-                    match (self.st.tmd(x).clone(), self.st.tmd(y).clone()) {
-                        (Tm::Lvl(x), Tm::Lvl(y)) => Some((x as usize, y as usize)),
-                        _ => return Err("a diagram boundary is not a variable".into()),
-                    }
-                }
-                _ => return Err("the diagram is not 1-dimensional (not in this slice)".into()),
-            });
-        }
-        self.lim_lamc_core(bb, w, th, c, k, st, known_src, &ends)
-    }
 
     /// lim_lamc over the arrows' ends (x, y) (None at an object entry); also
     /// for a cone with arrows, where the result is built by ac_lamc
@@ -1509,6 +1353,8 @@ impl Checker {
         self.lim_lamc_easy(bb, w, th, c, k, st, known_src, ends, None)
     }
 
+
+    #[allow(clippy::too_many_arguments)]
     fn lim_lamc_easy(
         &mut self,
         bb: BrepId,
@@ -1596,14 +1442,10 @@ impl Checker {
                 };
             }
         }
-        let lc = if self.is_arrow_cone(bb) {
-            self.ac_lamc(bb, w, &c1, &c2, &m)?
-        } else {
-            let mut args = c1.clone();
-            args.extend(c2.iter().copied());
-            args.extend(m);
-            self.st.tm(Tm::LamC(bb, w, args))
-        };
+        if !self.is_arrow_cone(bb) {
+            return Err("not a cone of the sheet".into());
+        }
+        let lc = self.ac_lamc(bb, w, &c1, &c2, &m)?;
         let lt = self.infer(lc)?;
         let Ty::Arr(_, l1, l2) = self.st.tyv(lt) else { return Err("LamC is not a cell".into()) };
         Ok((lc, l1, l2))

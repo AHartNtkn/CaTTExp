@@ -9,8 +9,7 @@
 --   LamC(L; V; c⃗; c⃗′; m⃗)   (lift→): the arrow c[i] of (lift) in (V, I ▸ –),
 --                     moved along κ_z : c[z] ≡ [c⃗] (z = x₀), [c⃗′] (z = x₁)
 --
--- A discrete Lim{…}, ⊤ and P₁ are such cones (KLIM_LEGACY turns the old
--- former back on). Every Inv below except swap2's is built; none reads a
+-- A discrete Lim{…}, ⊤ and P₁ are such cones. Every Inv below except swap2's is built; none reads a
 -- label. The
 -- probes in project-files/scratch-checker write the same terms in the
 -- surface (lim-beta-eta-probe.ktt, lim-arrow-into-product-probe.ktt).
@@ -86,6 +85,5 @@ let swap2 (A B : *) : comp(swap(A, B), swap(B, A)) -> id(Pr(A, B))
 check "swap2 is invertible" (A B : *) : id(Pr(A, B)) -> comp(swap(A, B), swap(B, A)) := inv_l(swap2(A, B))
 
 -- (T-lim) at a cone: a cell into a product of groupoids is invertible, built
--- from the legs' inverses by Λ on cells (review K-1: with KLIM_LEGACY a
--- Last{…} cone has no (T-lim) decision, and this check fails)
+-- from the legs' inverses by Λ on cells
 check "(T-lim) at a cone" (A B : *)^{grpd 1} (W : *) (f g : W -> Pr(A, B)) (t : f -> g) : g -> f := inv_l(t)

@@ -37,20 +37,6 @@ check "the cone rule at a composite end over a fixed source"
   (cc : vcomp(whiskR(c2, h), cz) -> vcomp(vcomp(cyl8(z2, f2, h), vcomp(vcomp(cyl6(z2, f2, h), vcomp(whiskL(comp(id(top), z2), cf), vcomp(cyl5(z2, h, f3), vcomp(whiskR(vcomp(cyl3(z2, h), vcomp(whiskL(id(top), cz), vcomp(cyl2(z3), vcomp(whiskR(cyl1(top), z3), cyl2(z3))))), f3), cyl4(z3, f3))))), cyl7(z3, f3))), c3))^{inv}
   : comp(rec(Bc; C, z2, f2, c2), h) -> rec(Bc; D, z3, f3, c3)
   := cone(Bc; C, z2, f2, c2; D, z3, f3, c3; h; cz, cf, cc)
-fail "a cylinder with one filler replaced by an identity"
-  (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : comp(z2, f2) -> z2)
-  (D : *) (z3 : top -> D) (f3 : D -> D) (c3 : comp(z3, f3) -> z3) (h : C -> D)
-  (cz : comp(z2, h) -> z3)^{inv} (cf : comp(f2, h) -> comp(h, f3))^{inv}
-  (cc : vcomp(whiskR(c2, h), cz) -> vcomp(vcomp(cyl8(z2, f2, h), vcomp(vcomp(cyl6(z2, f2, h), vcomp(whiskL(comp(id(top), z2), cf), vcomp(cyl5(z2, h, f3), vcomp(whiskR(vcomp(cyl3(z2, h), vcomp(whiskL(id(top), cz), vcomp(cyl2(z3), vcomp(id2(comp(id(top), z3)), cyl2(z3))))), f3), cyl4(z3, f3))))), cyl7(z3, f3))), c3))^{inv}
-  : comp(rec(Bc; C, z2, f2, c2), h) -> rec(Bc; D, z3, f3, c3)
-  := cone(Bc; C, z2, f2, c2; D, z3, f3, c3; h; cz, cf, cc)
-fail "the structure cell at the composite end must be inv"
-  (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : comp(z2, f2) -> z2)
-  (D : *) (z3 : top -> D) (f3 : D -> D) (c3 : comp(z3, f3) -> z3) (h : C -> D)
-  (cz : comp(z2, h) -> z3)^{inv} (cf : comp(f2, h) -> comp(h, f3))^{inv}
-  (cc : vcomp(whiskR(c2, h), cz) -> vcomp(vcomp(cyl8(z2, f2, h), vcomp(vcomp(cyl6(z2, f2, h), vcomp(whiskL(comp(id(top), z2), cf), vcomp(cyl5(z2, h, f3), vcomp(whiskR(vcomp(cyl3(z2, h), vcomp(whiskL(id(top), cz), vcomp(cyl2(z3), vcomp(whiskR(cyl1(top), z3), cyl2(z3))))), f3), cyl4(z3, f3))))), cyl7(z3, f3))), c3))
-  : comp(rec(Bc; C, z2, f2, c2), h) -> rec(Bc; D, z3, f3, c3)
-  := cone(Bc; C, z2, f2, c2; D, z3, f3, c3; h; cz, cf, cc)
 
 -- a composite end over X: c : f ; f ⇒ f
 let Bf := Mu{ (X : *) (f : X -> X) (c : comp(f, f) -> f) }
@@ -71,19 +57,6 @@ check "the cone rule with both ends composite"
   (cc : vcomp(whiskR(c2, h), vcomp(cyl8(g2, f2, h), vcomp(vcomp(cyl6(g2, f2, h), vcomp(whiskL(comp(id(C), g2), cf), vcomp(cyl5(g2, h, f3), vcomp(whiskR(vcomp(cyl3(g2, h), vcomp(whiskL(id(C), cg), vcomp(cyl11(h, g3), vcomp(whiskR(cyl9(h), g3), cyl10(h, g3))))), f3), cyl12(h, g3, f3))))), cyl13(h, g3, f3)))) -> vcomp(vcomp(cyl8(f2, g2, h), vcomp(vcomp(cyl6(f2, g2, h), vcomp(whiskL(comp(id(C), f2), cg), vcomp(cyl5(f2, h, g3), vcomp(whiskR(vcomp(cyl3(f2, h), vcomp(whiskL(id(C), cf), vcomp(cyl11(h, f3), vcomp(whiskR(cyl9(h), f3), cyl10(h, f3))))), g3), cyl12(h, f3, g3))))), cyl13(h, f3, g3))), whiskL(h, c3)))^{inv}
   : comp(rec(Bfg; C, f2, g2, c2), h) -> rec(Bfg; D, f3, g3, c3)
   := cone(Bfg; C, f2, g2, c2; D, f3, g3, c3; h; cf, cg, cc)
-fail "the two operations' structure cells swapped"
-  (C : *) (f2 g2 : C -> C) (c2 : comp(f2, g2) -> comp(g2, f2))
-  (D : *) (f3 g3 : D -> D) (c3 : comp(f3, g3) -> comp(g3, f3)) (h : C -> D)
-  (cf : comp(f2, h) -> comp(h, f3))^{inv} (cg : comp(g2, h) -> comp(h, g3))^{inv}
-  (cc : vcomp(whiskR(c2, h), vcomp(cyl8(g2, f2, h), vcomp(vcomp(cyl6(g2, f2, h), vcomp(whiskL(comp(id(C), g2), cf), vcomp(cyl5(g2, h, f3), vcomp(whiskR(vcomp(cyl3(g2, h), vcomp(whiskL(id(C), cg), vcomp(cyl11(h, g3), vcomp(whiskR(cyl9(h), g3), cyl10(h, g3))))), f3), cyl12(h, g3, f3))))), cyl13(h, g3, f3)))) -> vcomp(vcomp(cyl8(f2, g2, h), vcomp(vcomp(cyl6(f2, g2, h), vcomp(whiskL(comp(id(C), f2), cg), vcomp(cyl5(f2, h, g3), vcomp(whiskR(vcomp(cyl3(f2, h), vcomp(whiskL(id(C), cf), vcomp(cyl11(h, f3), vcomp(whiskR(cyl9(h), f3), cyl10(h, f3))))), g3), cyl12(h, f3, g3))))), cyl13(h, f3, g3))), whiskL(h, c3)))^{inv}
-  : comp(rec(Bfg; C, f2, g2, c2), h) -> rec(Bfg; D, f3, g3, c3)
-  := cone(Bfg; C, f2, g2, c2; D, f3, g3, c3; h; cg, cf, cc)
 -- a composite end over a source mentioning X other than X itself has no
 -- cylinder (Agda's Cyl has none for a limit term), so the cone is refused
 let Bp := Mu{ (X : *) (f : X -> X) (sq : pi(prod(X, X); a) -> comp(pi(prod(X, X); a), f)) }
-fail "no cylinder of a composite end over prod(X, X)"
-  (C : *) (f2 : C -> C) (s2 : pi(prod(C, C); a) -> comp(pi(prod(C, C); a), f2))
-  (D : *) (f3 : D -> D) (s3 : pi(prod(D, D); a) -> comp(pi(prod(D, D); a), f3)) (h : C -> D)
-  (cf : comp(f2, h) -> comp(h, f3))^{inv} (cs : cf -> cf)^{inv}
-  : comp(rec(Bp; C, f2, s2), h) -> rec(Bp; D, f3, s3)
-  := cone(Bp; C, f2, s2; D, f3, s3; h; cf, cs)

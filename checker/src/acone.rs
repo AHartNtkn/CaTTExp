@@ -1519,7 +1519,7 @@ impl Checker {
         let base = self.ac_l1t(lift, um, bt, ulift, ubeta)?;
         let raw = self.st.tm(Tm::Sg(SgK::Unit(cj), tb, [tau.clone(), k.clone(), vec![base]].concat()));
         self.infer(raw)?;
-        let (d, hh) = self.etr_parts(k[1])?;
+        let (d, hh) = match self.etr_parts(k[1]) { Ok(x) => x, Err(e) => { {} return Err(e); } };
         let c = self.acn_cancel(d, hh)?;
         self.mf_etr(raw, c)
     }
@@ -1611,14 +1611,8 @@ impl Checker {
     pub(crate) fn acu_c1_pub(&mut self, f: TmId, l: TmId) -> R<TmId> {
         self.acu_c1(f, l)
     }
-    pub(crate) fn ac_fin_pub(&mut self, z: TmId, ex: TmId, ey: TmId, lx: TmId, ly: TmId, th: TmId, cj: TmId, w: TmId) -> R<TmId> {
-        self.ac_fin(z, ex, ey, lx, ly, th, cj, w)
-    }
     pub(crate) fn acu_c4_pub(&mut self, e: TmId, m: TmId) -> R<TmId> {
         self.acu_c4(e, m)
-    }
-    pub(crate) fn ac_invconj_pub(&mut self, y: TmId) -> R<TmId> {
-        self.ac_invconj(y)
     }
 
     /// RT, piece 1: invconj((dc ; xp⁻¹)⁻¹ ; dc) ≡ X for xp = c5⁻¹ ; c6(X),

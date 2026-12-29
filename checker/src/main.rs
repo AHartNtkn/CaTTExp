@@ -2,7 +2,6 @@ mod approx;
 mod canon;
 mod betacl;
 mod check;
-mod cyl;
 mod elab;
 mod gray;
 mod parse;
@@ -58,29 +57,23 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--rw-auto-inverse] [--serve] [--section-all] [--raw-print] [--unfold-opaque] [--opaque-all] [--rocq OUT] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--serve] [--raw-print] [--unfold-opaque] [--opaque-all] [--rocq OUT] FILE.ktt ...");
         return 2;
     }
     if args.iter().any(|a| a == "--serve") {
-        return serve(args.iter().any(|a| a == "--no-lam-inv"));
+        return serve();
     }
     let quiet = args.iter().any(|a| a == "--quiet");
     let md = args.iter().any(|a| a == "--md");
-    let lam_inv = !args.iter().any(|a| a == "--no-lam-inv");
     let rocq_out = args.iter().position(|a| a == "--rocq").and_then(|i| args.get(i + 1).cloned());
     let mut rexport = rexport::RExport::default();
     let mut all_ok = true;
     for f in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && args[*i - 1] == "--rocq")).map(|(_, a)| a) {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new();
-        el.ck.lam_inv = lam_inv;
-        el.ck.old_inv = args.iter().any(|a| a == "--old-inv");
-        el.ck.unfold_inv = !args.iter().any(|a| a == "--fold-inv");
-        el.pseudo_default = args.iter().any(|a| a == "--pseudo-default");
         el.lint = args.iter().any(|a| a == "--lint-marks");
         el.infer = args.iter().any(|a| a == "--infer-marks");
         el.sweep = args.iter().any(|a| a == "--hole-sweep");
-        el.section_all = args.iter().any(|a| a == "--section-all");
         el.ck.raw_print = args.iter().any(|a| a == "--raw-print");
         el.goals = args.iter().any(|a| a == "--goals");
         if args.iter().any(|a| a == "--cohinv-audit") {
@@ -89,7 +82,6 @@ fn real_main() -> i32 {
         el.rw_sweep = args.iter().any(|a| a == "--rw-sweep");
         el.unfold_opaque = args.iter().any(|a| a == "--unfold-opaque");
         el.opaque_all = args.iter().any(|a| a == "--opaque-all");
-        el.rw_auto_inverse = args.iter().any(|a| a == "--rw-auto-inverse");
         let t0 = Instant::now();
         if let Err(e) = el.run_file(path) {
             eprintln!("{}: {}", f, e);
@@ -195,12 +187,7 @@ fn real_main() -> i32 {
             }
         }
         if let Some((ok, no, why, mx, tot)) = &el.ck.cohinv_audit {
-            println!("cohinv-audit: built {} not {} given {} legacy {} datum {} maxdag {} totaldag {}", ok, no, el.ck.cohinv_given, el.ck.cohinv_legacy, el.ck.cohinv_datum, mx, tot);
-            let mut lk: Vec<_> = el.ck.cohinv_legacy_kinds.iter().collect();
-            lk.sort();
-            for (k, n) in lk {
-                println!("    └ legacy {} × {}", n, k);
-            }
+            println!("cohinv-audit: built {} not {} given {} datum {} maxdag {} totaldag {}", ok, no, el.ck.cohinv_given, el.ck.cohinv_datum, mx, tot);
             let mut w: Vec<_> = why.iter().collect();
             w.sort_by(|a, b| b.1.cmp(a.1));
             for (k, n) in w.iter().take(8) {
@@ -266,7 +253,7 @@ fn real_main() -> i32 {
 /// and rw traces, then a line `--END--`. With no LINE, every item that
 /// failed or has a goal display. Checking is from scratch each time
 /// (milliseconds on the vignettes), so edits are always seen.
-fn serve(no_lam_inv: bool) -> i32 {
+fn serve() -> i32 {
     use std::io::{BufRead, Write};
     let stdin = std::io::stdin();
     let mut out = std::io::stdout();
@@ -285,7 +272,6 @@ fn serve(no_lam_inv: bool) -> i32 {
         };
         let path = std::path::Path::new(&f);
         let mut el = elab::Elab::new();
-        el.ck.lam_inv = !no_lam_inv;
         el.goals = true;
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
         match el.run_file(path) {

@@ -378,3 +378,20 @@ Proof.
   - symmetry. apply StructureSourceSubstitution.sub_value_comp. intro i.
     symmetry. apply wk_as_sub.
 Qed.
+
+Lemma sub_wk_family f a F :
+  sub_fam (up_sub a f) (wk_fam a F) = wk_fam a (sub_fam f F).
+Proof.
+  destruct F as [v s G|w].
+  - change (Fam v s (map (sub (up_sub a f)) (map (wk a) G)) =
+      Fam v s (map (wk a) (map (sub f) G))).
+    f_equal. rewrite !map_map. apply map_ext. intro t. apply sub_wk_ambient.
+  - change (Val (sub_value (up_sub a f) (wkv a w)) = Val (wkv a (sub_value f w))).
+    f_equal.
+    pose proof (sub_weakened_value a 0 f w) as across.
+    rewrite Nat.add_0_r in across. rewrite across.
+    assert (zero : forall i, up_sub 0 f i = f i).
+    { intro i. change (up_sub 0 f (0 + i) = f i). now rewrite up_sub_shift, wk_zero. }
+    pose proof (sub_entry_ext (over_value w None) _ _ zero) as value.
+    injection value as same. change (sub_value (up_sub 0 f) w = sub_value f w) in same. now rewrite same.
+Qed.

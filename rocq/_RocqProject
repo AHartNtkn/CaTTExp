@@ -124,6 +124,10 @@ Facts/NaturalityAmbient.v
 Facts/PlacesAmbientSyntax.v
 Facts/PlacesAmbientFamilies.v
 Facts/PlacesAmbientTransportInputs.v
+Facts/PlacesAmbientComma.v
+Facts/PlacesAmbientFrame.v
+Facts/PlacesAmbientPlacement.v
+Facts/PostcompositionSubstitution.v
 Facts/PlacesAmbientNaturality.v
 Facts/FibrationShapeSubstitution.v
 Facts/FibrationComparisonSubstitution.v
@@ -137,7 +141,15 @@ Facts/SignatureInversePremises.v
 Facts/StructurePairSubstitution.v
 Facts/SignatureStarPartsSubstitution.v
 Facts/SignatureOverValuePartsSubstitution.v
+Facts/CellTransportSubstitution.v
+Facts/SignatureOverCellPartsSubstitution.v
+Facts/ProjectionSubstitution.v
+Facts/SignaturePlacedContextSubstitution.v
+Facts/RenamingSignatureRows.v
 Facts/LiftAtomSubstitution.v
+Facts/LiftComponentSubstitution.v
+Facts/LiftSignatureSubstitution.v
+Facts/LiftRenaming.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
 Facts/TreeChecks.v

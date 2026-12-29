@@ -3,7 +3,7 @@ From Stdlib Require Import Arith List Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import PlacesAmbientFamilies PlacesAmbientSyntax
   SignatureContextSubstitution SignatureStarPartsSubstitution StructurePairSubstitution
-  ConeSubstitution PasteSubstitution SignatureInversePremises StructureSourceSubstitution.
+  ConeSubstitution PasteSubstitution PullConeSubstitution StructureSourceSubstitution.
 Import ListNotations.
 
 Lemma declared_index_inside es A records o :
@@ -19,15 +19,6 @@ Proof.
       * now injection declaration as <- <- <-.
       * destruct e; cbn [declared] in declaration; injection declaration as <- <- <-;
           try contradiction. cbn [total entry_size]. lia.
-Qed.
-
-Lemma wk_fam_data_substitution f j v s G :
-  sub_fam (up_sub j f) (wk_fam j (Fam v s G)) =
-  wk_fam j (sub_fam f (Fam v s G)).
-Proof.
-  unfold wk_fam, sub_fam, ren, wk. cbn [tr_fam].
-  f_equal. rewrite !map_map. apply map_ext. intro t.
-  apply SourceSubstitution.sub_wk_ambient.
 Qed.
 
 Lemma fam_projections_substitution f v s G :
@@ -53,7 +44,7 @@ Proof.
   set (F := wk_fam j (Fam v s G)).
   set (g := up_sub j (up_sub (total entry_size es) f)).
   assert (stable : sub_fam g F = F).
-  { unfold F, g. now rewrite wk_fam_data_substitution, still. }
+  { unfold F, g. now rewrite sub_wk_family, still. }
   assert (size' : length (map (wk j) G) = fib_size) by now rewrite length_map.
   pose proof (fam_projections_substitution g v s (map (wk j) G) size') as action.
   change (fam_total (sub_fam g F) = sub g (fam_total F) /\

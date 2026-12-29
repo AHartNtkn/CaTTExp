@@ -26,14 +26,6 @@ Proof.
   - now split.
 Qed.
 
-Lemma subst_into_pull f E S_ X p u W e x i :
-  sub f (into_pull E S_ X p u W e x i) =
-  into_pull (sub f E) (sub f S_) (sub f X) (sub f p) (sub f u)
-    (sub f W) (sub f e) (sub f x) (sub f i).
-Proof.
-  unfold into_pull. cbn [sub tr_tm map]. fold sub sub_sg. now rewrite subst_pull_sg.
-Qed.
-
 Theorem value_map_substitution_for_el f d es w c F :
   el_of es (target_of (fst (fst (declared es)))) = Some F ->
   let env := up_sub (total entry_size es) f in

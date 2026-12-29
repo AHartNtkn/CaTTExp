@@ -188,7 +188,7 @@ An independent issue concerns structural side judgments. `Tests/NaturalityScope.
 
 `Tests/NaturalityRenaming.v` swaps two object variables. Both standalone motives are formed, yet renaming the entire motive loses naturality. In the morphism rule the signature and morphism components bind a prefix. Lifting the swap under that prefix preserves the carrier variable and moves the ambient source.
 
-`Facts/NaturalityAmbient.v` proves naturality after ambient renaming for maps with fixed sources and a fixed or carrier-place target, and for `natural_over` with fixed family data in either variance. Theorem 1 still needs the other naturality cases, including generated covariant signatures, and transport of the typing premises throughout the rules.
+`Facts/NaturalityAmbient.v` proves naturality after ambient renaming for maps with fixed sources and a fixed or carrier-place target, and for `natural_over` with fixed family data in either variance. The general naturality step uses the [placement induction](#slice-witnesses-and-placement) and the [family typing premises](#family-typing-and-renaming).
 
 `Facts/RenamingInduction.v` defines the action under a relative prefix. `Facts/RenamingContractions.v` proves the steps for contraction and its β rule at equality, arrows and residuals. `Facts/RenamingInductionRows.v` · `derivable_renaming_induction` reduces preservation over a checked registry to seven remaining steps. These are (form), (lift), contraction and its β rule at both lift and morphism telescopes, and the protected naturality rule. The induction reuses closed side conditions. The relevant signature guards must be proved for the renamed signatures at the rules that use them.
 
@@ -198,9 +198,13 @@ An independent issue concerns structural side judgments. `Tests/NaturalityScope.
 
 A separate problem affects the comparison with Def 14. `Kernel/Places.v` · `lies_value` can introduce a family witness whose fibration data appear only in the proof of the side condition. `Kernel/Rules.v` · `entry_premises` checks families in the displayed entries. The test `raw_lies_over_allows_an_unbound_projection` gives a raw witness whose projection has no typing derivation in the empty context. Whether this gap admits a full ill-typed signature remains open.
 
-`Facts/PlacesAmbientSyntax.v` proves substitution laws for protected lookups, recorded sources, core projections and displayed families. `Facts/PlacesAmbientNaturality.v` · `natural_ambient_substitution` handles all four naturality constructors given transport of `cov` and `star_term` under the visible entries. The two transport hypotheses remain open.
+`Facts/PlacesAmbientSyntax.v` proves substitution laws for protected lookups, recorded sources, core projections and displayed families. `Facts/PlacesAmbientNaturality.v` · `natural_ambient_substitution` handles all four naturality constructors given transport of `cov` and `star_term` under the visible entries.
 
 `Facts/PlacesAmbientFamilies.v` preserves lookup of El under the local binders and reduces transport of families, fixed objects and fixed maps to transport of terms of ⋆ in the hidden entries. `Facts/PlacesAmbientTransportInputs.v` · `recorded_cell_transport_inputs_substitution` preserves the source records of a transported cell given its declaration and the corresponding El lookup.
+
+`Facts/PlacesAmbientPlacement.v` · `placement_ambient_transport` treats ten mutually defined relations together, using the comma equations in `Facts/PlacesAmbientComma.v` and the binder and entry lemmas in `Facts/PlacesAmbientFrame.v`. It reduces preservation of `first_or_last`, `any_signature`, covariance and terms of ⋆ to one open obligation, `aligned_slice_ambient_transport`. Given a placed signature over a core, its slice and placement of the substituted signature, this obligation asks for a slice of that substituted signature. The malformed cone above lacks the original placement premise.
+
+`Facts/PostcompositionSubstitution.v` proves substitution through postcomposition for cells based on multimaps. Its `right_base_ambient_substitution` preserves the comparison with the source projection for a type based on multimaps.
 
 ## Family typing and renaming
 
@@ -216,7 +220,11 @@ A separate problem affects the comparison with Def 14. `Kernel/Places.v` · `lie
 
 `Facts/SignatureInversePremises.v` · `value_map_substitution_for_el` transports the value map using the El lookup in the declaration. Together with the family equations, this gives `signature_entry_action_from_checked_entries` for every entry of an `all_entries` derivation. The generator step `rename_generator_from_checked_signature` now needs the substitution laws for displayed part types and preservation of first or last placement.
 
-`Facts/StructurePairSubstitution.v` gives the substitution laws for the two components of equality over a base. `Facts/SignatureStarPartsSubstitution.v` and `Facts/SignatureOverValuePartsSubstitution.v` prove substitution for every displayed part of a cell between families or a value over ⋆, including their first-part forms, from `entry_ok`. The cases of an entry over an ordinary projection and a cell over El remain open.
+`Facts/StructurePairSubstitution.v` gives the substitution laws for the two components of equality over a base. `Facts/SignatureStarPartsSubstitution.v` and `Facts/SignatureOverValuePartsSubstitution.v` prove substitution for every displayed part of a cell between families or a value over ⋆, including their first-part forms, from `entry_ok`.
+
+`Facts/ProjectionSubstitution.v` and `Facts/PostcompositionSubstitution.v` handle the ordinary projection case. `Facts/CellTransportSubstitution.v` and `Facts/SignatureOverCellPartsSubstitution.v` cover the comparison pair over El, including the first-part form. Together these give `Facts/SignaturePlacedContextSubstitution.v` · `placed_signature_context_action` for every suffix of a placed list of entries. Its sole premise is `all_entries`.
+
+`Facts/RenamingSignatureRows.v` · `rename_generator_aligned` and `rename_natural_aligned` prove the generator and protected naturality steps of the induction given [transport of slices](#slice-witnesses-and-placement).
 
 ## Substitution in rules with local premises
 
@@ -245,7 +253,11 @@ For a pullback signature, `Facts/PullConeSubstitution.v` proves that substitutio
 
 `Facts/SelfPullSubstitution.v` · `self_pull_pair_substitution` proves that arbitrary raw substitution commutes with both components of `self_pull`. The proof uses the projection and coherence laws in `SelfPullDataSubstitution.v`, `SelfPullCoherenceSubstitution.v` and `SelfPullCellSubstitution.v`. `Facts/RecordedStructureSubstitution.v` · `recorded_structure_source_map_substitution` applies this law to a recorded structure over a core with both structure argument lists of the required length.
 
-`Facts/LiftAtomSubstitution.v` · `checked_source_map_substitution` combines the three source-map cases for a scoped recorded source. For an atom based on multimaps whose sources satisfy `scoped_recorded_source` (including the `None` case), the file proves substitution through `along`, `gen_C`, `point_of`, `one_at` and `comp_at` with the indicated argument lengths. The full lift and contraction rules still need substitution through the atom recomputed at each cut, the recursive identity morphism, the component types and the morphism telescope.
+`Facts/LiftAtomSubstitution.v` · `checked_source_map_substitution` combines the three source-map cases for a scoped recorded source. For an atom based on multimaps whose sources satisfy `scoped_recorded_source` (including the `None` case), the file proves substitution through `along`, `gen_C`, `point_of`, `one_at` and `comp_at` with the indicated argument lengths.
+
+`Facts/LiftComponentSubstitution.v` proves substitution through the cut and the component computations at carriers and El. `Facts/LiftSignatureSubstitution.v` · `one_mor_checked_substitution` and `mor_ty_checked_substitution` cover the recursive identity morphism and indexed component types given placement, scope, the indicated lengths and index bounds, and `signature_cut_atoms_substitution`. The latter requires the types and sources of ordinary components recomputed at each cut to commute with substitution.
+
+`Facts/LiftRenaming.v` · `lift_result_substitution` applies these equations in both directions of a signature. `rename_lift_from_checked_signature` derives the scope and length conditions from the rule premises over a checked registry. It takes substitution through displayed parts and cut atoms, and preservation of first or last placement, as hypotheses.
 
 ## From rule premises to scope
 

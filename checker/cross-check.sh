@@ -12,7 +12,7 @@ set -e
 cd "$(dirname "$0")"
 . ../rocq/env.sh
 cargo build --release -q 2>/dev/null || cargo build --release      # the second one shows the error
-( cd ../rocq && rocq makefile -f _RocqProject -o Makefile.rocq 2>/dev/null && make -j4 -s -f Makefile.rocq )
+( cd ../rocq && rocq makefile -f _RocqProject -o Makefile.rocq 2>/dev/null && make -j4 -s -f Makefile.rocq Kernel/Notions.vo Checker/Check.vo )      # what Replay.v reads
 
 T=../rocq/Tests; B=$T/_build/replay
 mkdir -p "$B"

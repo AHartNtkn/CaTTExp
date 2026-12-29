@@ -118,7 +118,25 @@ pub struct Checker {
     pub obj_memo: HashMap<TmId, Marks>,
     pub brep_gens: HashMap<BrepId, Vec<VarId>>,
     /// sheet §6: the displayed C of each morphism cell, and the signatures whose table holds
-    pub sig_cty_memo: HashMap<(BrepId, u32, Vec<TmId>), TyId>,
+    pub sig_cty_memo: HashMap<(BrepId, u32, Vec<TmId>), (SgK, SgK)>,
+    /// star.rs: the coherences written there by shape, with the order of
+    /// their entries; the signatures of §7 by name and arguments; the types C
+    /// of (con) at (≡) that are checked; and 1_σ at El by p : E → X
+    pub star_heads: HashMap<String, (HeadId, Vec<usize>)>,
+    pub star_sigs: HashMap<(&'static str, Option<Vs>, Vec<TmId>), BrepId>,
+    pub pt_ok: std::collections::HashSet<(bool, TyId, TmId)>,
+    pub self_pull_memo: HashMap<TmId, (TmId, TmId)>,
+    /// starsig.rs: the family El of a carrier variable; families by their
+    /// total object, as candidates for (nat); and those that are checked
+    pub el_of: HashMap<TmId, (Vs, Vec<TmId>)>,
+    pub families: HashMap<TmId, Vec<(TmId, Fam)>>,
+    /// sig.rs: in a whiskering S⃗(h) ; t, the sources over Γ
+    pub fixed_slots: HashMap<TmId, Vec<usize>>,
+    /// sig.rs: the types C at (mor) and at (lift) that are checked over
+    /// their generic telescope
+    pub nat_ok: std::collections::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
+    pub unit_ok: std::collections::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
+    pub fib_checked: std::collections::HashSet<(Vs, TmId, Vec<TmId>)>,
     pub cone_lueq_head: Option<HeadId>,
     pub cone_heads: HashMap<String, HeadId>,
     /// slice 5: the generic variables of a first signature, and G : [υ] ≡ 1
@@ -226,6 +244,16 @@ impl Checker {
             obj_memo: HashMap::new(),
             brep_gens: HashMap::new(),
             sig_cty_memo: HashMap::new(),
+            star_heads: HashMap::new(),
+            star_sigs: HashMap::new(),
+            pt_ok: Default::default(),
+            self_pull_memo: HashMap::new(),
+            el_of: HashMap::new(),
+            families: HashMap::new(),
+            fixed_slots: HashMap::new(),
+            nat_ok: Default::default(),
+            unit_ok: Default::default(),
+            fib_checked: Default::default(),
             cone_lueq_head: None,
             cone_heads: HashMap::new(),
             mf_gen_vars: HashMap::new(),
@@ -701,12 +729,18 @@ impl Checker {
             }
             Tm::Obj(b) => out.push_str(&format!("B{}", b)),
             Tm::Res(k, a) => {
-                let (r, nm) = match k {
-                    ResK::Cell(r) => (r, "rescell"),
-                    ResK::U(r, _) => (r, "resunit"),
-                    ResK::UB(r, _) => (r, "resunitβ"),
+                let nm = match k {
+                    ResK::Cell(Row::L) => "rescellL",
+                    ResK::Cell(_) => "rescellR",
+                    ResK::U(Row::L, _) => "resunitL",
+                    ResK::U(..) => "resunitR",
+                    ResK::UB(Row::L, _) => "resunitβL",
+                    ResK::UB(..) => "resunitβR",
+                    ResK::Pt(..) => "con",
+                    ResK::PtB(..) => "conβ",
                 };
-                out.push_str(&format!("{}{}(", nm, if *r == Row::L { "L" } else { "R" }));
+                out.push_str(nm);
+                out.push('(');
                 for (i, x) in a.iter().enumerate() {
                     if i > 0 {
                         out.push_str(", ");
@@ -720,8 +754,8 @@ impl Checker {
                     SgK::Car(j) => format!("U{}", j),
                     SgK::Up(j) => format!("υ{}", j),
                     SgK::Lift(j) => format!("lift{}", j),
-                    SgK::Nat(_) => "nat".into(),
-                    SgK::NatB(_) => "natβ".into(),
+                    SgK::Nat(_) | SgK::NatV(..) => "nat".into(),
+                    SgK::NatB(_) | SgK::NatVB(..) => "natβ".into(),
                     SgK::Unit(_) => "unit".into(),
                     SgK::UnitB(_) => "unitβ".into(),
                     SgK::ArrL => "dlift".into(),
@@ -814,7 +848,7 @@ impl Checker {
         if crate::elab::lim_sheet() {
             // item 4, slice 1: ⊤ is the cone Last{ (W : *) }
             let star = self.st.star;
-            let b = self.st.breps.intern(Brep::Sig(true, vec![Entry { ty: star, marks: Marks::default() }], vec![vec![]]));
+            let b = self.st.breps.intern(Brep::Sig(true, vec![Entry { ty: star, marks: Marks::default() }], vec![vec![]], vec![]));
             self.st.brep_names.entry(b).or_insert(vec!["W".into()]);
             return self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
         }
@@ -3310,7 +3344,10 @@ impl Checker {
             }
             // slice 5: a first structure in a fresh sort Y with X a parameter,
             // as the colimit it stands for (S77(m))
-            if let (true, Brep::Sig(false, es, ..)) = (a0.is_empty(), self.st.breps.get(cb).clone()) {
+            if let (true, Brep::Sig(false, es, _, st)) = (a0.is_empty(), self.st.breps.get(cb).clone()) {
+                if !st.is_empty() {
+                    return false;
+                }
                 let Ok(igt) = self.mf_gens_tm(cb) else { return false };
                 return es.iter().skip(1).all(|e| {
                     let t = self.st.open_ty(e.ty, &igt);

@@ -66,8 +66,8 @@ impl Checker {
     }
 
     fn cone_legs_raw(&self, b: BrepId) -> Option<Vec<TmId>> {
-        let Brep::Sig(true, es, ..) = self.st.breps.get(b) else { return None };
-        if es.is_empty() || es[0].ty != self.st.star {
+        let Brep::Sig(true, es, _, st) = self.st.breps.get(b) else { return None };
+        if !st.is_empty() || es.is_empty() || es[0].ty != self.st.star {
             return None;
         }
         let mut out = vec![];

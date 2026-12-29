@@ -38,6 +38,10 @@ pub struct Elab {
     /// names of `lim`-target cell entries that stand for other entries and
     /// name no term here: the message to give at a use
     notation: HashMap<String, String>,
+    /// variance and side of the families named here, and the ends of the
+    /// cells between families
+    fams: HashMap<String, Vs>,
+    star_cells: HashMap<String, (Val, Val, Vec<(TmId, TmId)>)>,
     /// slice 5: inside the entries of an old `Mu{…}` (a source there stays an old initial model)
     in_legacy_mu: u32,
     /// item 2: give objects labelled grpd 1 their datum entries (check
@@ -53,6 +57,8 @@ pub struct Elab {
     /// a `check` or `fail` whose type and body elaborated but which the
     /// kernel rejected: (context, expected type, elaborated body)
     pending_reject: Option<(Vec<VarId>, TyId, TmId)>,
+    /// the variables of the `check` or `fail` at hand
+    item_vars: Vec<VarId>,
     /// the rejected `fail` items (negative controls), for the export's
     /// `checks Γ t A ≡ false` claims (ledger S77(g)): (label, Γ, A, t)
     pub rejected: Vec<(String, Vec<VarId>, TyId, TmId)>,
@@ -246,6 +252,8 @@ impl Elab {
             ck: Checker::new(),
             item_note: None,
             notation: HashMap::new(),
+            fams: HashMap::new(),
+            star_cells: HashMap::new(),
             in_legacy_mu: 0,
             datum_here: false,
             no_grpd_datum: false,
@@ -258,6 +266,7 @@ impl Elab {
             checks: vec![],
             pending_check: None,
             pending_reject: None,
+            item_vars: vec![],
             rejected: vec![],
             pending_head: None,
             rejected_heads: vec![],
@@ -501,8 +510,8 @@ impl Elab {
                 ret(t)
             }
             Tm::Sg(SgK::Car(0), b2, a) if a.is_empty() && ins.len() == 1 => {
-                let Brep::Sig(true, es2, ..) = self.ck.st.breps.get(b2).clone() else { return Ok(None) };
-                if es2.is_empty() || es2[0].ty != star || es2[1..].iter().any(|e| e.ty == star) {
+                let Brep::Sig(true, es2, _, st2) = self.ck.st.breps.get(b2).clone() else { return Ok(None) };
+                if !st2.is_empty() || es2.is_empty() || es2[0].ty != star || es2[1..].iter().any(|e| e.ty == star) {
                     return Ok(None);
                 }
                 let nm2 = self.ck.st.brep_names.get(&b2).cloned().unwrap_or_default();
@@ -563,8 +572,8 @@ impl Elab {
         let mut g = self.ck.cell_gap(ty)? as usize;
         // into a last Δ′ of operations: a cell for each leg, named n_e
         if let (Tm::Sg(SgK::Lift(0), b1, a), Tm::Sg(SgK::Lift(0), b2, b)) = (self.ck.st.tmd(u).clone(), self.ck.st.tmd(v).clone()) {
-            let Brep::Sig(true, es2, ..) = self.ck.st.breps.get(b1).clone() else { return Ok(None) };
-            if b1 != b2 || a.len() != es2.len() || b.len() != es2.len() || a[0] != b[0] {
+            let Brep::Sig(true, es2, _, st2) = self.ck.st.breps.get(b1).clone() else { return Ok(None) };
+            if !st2.is_empty() || b1 != b2 || a.len() != es2.len() || b.len() != es2.len() || a[0] != b[0] {
                 return Ok(None);
             }
             if es2[1..].iter().any(|e| matches!(self.ck.st.tyd(e.ty), Ty::Eqv(..)) || matches!(self.ck.st.tyd(e.ty), Ty::Arr(b0, _, _) | Ty::Gap(_, b0, _, _) if *b0 != star)) {
@@ -719,12 +728,18 @@ impl Elab {
                 let tau = self.exprs(t)?;
                 let h: Vec<TmId> = prev.iter().map(|n| self.expr(&Expr::Id(n.clone(), 0))).collect::<R<_>>()?;
                 let (_, es) = self.ck.sig_entries(b)?;
-                if *i >= es.len() || sg.len() != es.len() || tau.len() != es.len() {
-                    return Err(format!("Mor{{…}}: one name, and one term of σ and of τ, for each of the {} entries", es.len()));
+                let m = self.ck.sig_comps(b).len();
+                if *i >= m || sg.len() != es.len() || tau.len() != es.len() {
+                    return Err(format!("Mor{{…}}: {} names, and {} terms of σ and of τ", m, es.len()));
                 }
                 self.ck.sig_structure(b, &sg, "Mor{…}, σ")?;
                 self.ck.sig_structure(b, &tau, "Mor{…}, τ")?;
                 self.ck.sig_mor_ty(b, &sg, &tau, &h, *i)
+            }
+            Type::Part(t, n, i) => Ok(self.star_ty(t, n, *i)?.0),
+            Type::Of(e) => {
+                let t = self.expr(e)?;
+                self.ck.infer(t)
             }
             // the gap of an arrow between multimaps: the last gap is `Arr`
             Type::ArrG(a, b, g) => {
@@ -858,17 +873,24 @@ impl Elab {
         if lists.len() != want_lists || binders.len() != want_binders {
             return Err(format!("{}{{…}}: {} lists of terms and {} lists of names", kw, want_lists, want_binders));
         }
-        for bn in binders {
-            if bn.len() != n {
-                return Err(format!("{}{{…}}: name each of the {} entries of the signature", kw, n));
+        // a name for each entry, or for each part (component) of it
+        let m = self.ck.sig_comps(b).len();
+        let mut names: Vec<Vec<String>> = vec![];
+        for (i, bn) in binders.iter().enumerate() {
+            let tau = nat && i == 0;
+            let l = self.part_names(b, bn, tau);
+            if l.len() != if tau { n } else { m } {
+                return Err(format!("{}{{…}}: name each of the entries of the signature", kw));
             }
+            names.push(l);
         }
+        let binders = names;
         let fixed = self.exprs(&lists[0])?;
         if fixed.len() != n {
             return Err(format!("{}{{…}}: a structure has one term for each of the {} entries", kw, n));
         }
         self.scopes.push(HashMap::new());
-        let res = (|| -> R<(TyId, Vec<VarId>)> {
+        let res = (|| -> R<(TyId, Option<(SgK, SgK)>)> {
             let mut blk: Vec<VarId> = vec![];
             let (tt, sg) = if nat {
                 let mut tt: Vec<TmId> = vec![];
@@ -889,7 +911,10 @@ impl Elab {
             let (src, tgt) = if nat { (sg.clone(), tt.clone()) } else if last { (fixed.clone(), tt.clone()) } else { (sg.clone(), fixed.clone()) };
             let hn = &binders[binders.len() - 1];
             let mut ht: Vec<TmId> = vec![];
-            for k in 0..n {
+            if nat {
+                self.note_names(b, &binders[0]);
+            }
+            for k in 0..m {
                 let ty = self.ck.sig_mor_ty(b, &src, &tgt, &ht, k)?;
                 let v = self.ck.st.fresh_var(&hn[k], ty, Marks::default());
                 let t = self.ck.st.var(v);
@@ -898,21 +923,22 @@ impl Elab {
                 ht.push(t);
             }
             let c = self.ty(cty)?;
-            Ok((self.ck.st.close_ty(c, &blk), blk))
+            let heads = if nat { Some(self.ck.nat_heads_of(b, c, &tt, &fixed, &blk)) } else { None };
+            Ok((self.ck.st.close_ty(c, &blk), heads))
         })();
         self.scopes.pop();
-        let (c, _) = res?;
+        let (c, heads) = res?;
         let mut args = fixed;
         let k = match kw {
             "Nat" => {
                 args.extend(self.exprs(&lists[1])?);
                 args.extend(self.exprs(&lists[2])?);
                 args.extend(self.exprs(&lists[3])?);
-                SgK::Nat(c)
+                heads.unwrap().0
             }
             "NatB" => {
                 args.extend(self.exprs(&lists[1])?);
-                SgK::NatB(c)
+                heads.unwrap().1
             }
             "Unit" => {
                 args.extend(self.exprs(&lists[1])?);
@@ -924,9 +950,256 @@ impl Elab {
                 SgK::UnitB(c)
             }
         };
+        let at: Vec<TmId> = if kw == "Nat" && args.len() == 2 * n + m + 1 { args[n..2 * n + m].to_vec() } else { vec![] };
         let t = self.ck.st.tm(Tm::Sg(k, b, args));
-        self.ck.infer(t)?;
+        if let Err(e) = self.ck.infer(t) {
+            if !at.is_empty() {
+                let ty = self.ck.st.open_ty(c, &at);
+                self.refuse(t, ty);
+            }
+            return Err(e);
+        }
         Ok(t)
+    }
+
+    // ---------------------------------------------------------------
+    // Families and cells between them (sheet §§6-8, starsig.rs).
+
+    /// the names of the parts for a list with one name for each entry
+    fn part_names(&self, b: BrepId, ns: &[String], tau: bool) -> Vec<String> {
+        let all = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+        let st = self.ck.sig_stars(b);
+        let mut out = vec![];
+        let mut j = 0;
+        for n in ns {
+            match st.iter().find(|s| s.at as usize == j) {
+                Some(s) => {
+                    for q in 0..if tau { s.size() } else { s.comps() } {
+                        let suf = if tau { all.get(j + q).and_then(|x| x.rsplit('.').next()).unwrap_or("?") } else if matches!(s.k, StarK::El(_)) { ["E", "p", "i", "j"][q] } else { ["m", "c"][q] };
+                        out.push(format!("{}.{}", n, suf));
+                    }
+                    j += s.size();
+                }
+                None => {
+                    out.push(n.clone());
+                    j += 1;
+                }
+            }
+        }
+        out
+    }
+    /// the names of the components of a morphism, or of a lift
+    fn comp_names(&self, b: BrepId) -> Vec<String> {
+        let all = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+        let at = |j: usize| all.get(j).cloned().unwrap_or_default();
+        self.ck.sig_comps(b).iter().map(|c| match *c {
+            crate::starsig::Comp::Part(j) => at(j),
+            crate::starsig::Comp::El(j, k) => format!("{}.{}", at(j).trim_end_matches(".E"), ["E", "p", "i", "j"][k]),
+        }).collect()
+    }
+    /// the families and cells of a structure whose parts have these names
+    fn note_names(&mut self, b: BrepId, ns: &[String]) {
+        for s in self.ck.sig_stars(b) {
+            if let StarK::El(v) = s.k {
+                let n = ns[s.at as usize].trim_end_matches(".E").to_string();
+                self.fams.insert(n, v);
+            }
+        }
+    }
+
+    /// The name of an entry over ⋆ in a list of terms stands for its parts,
+    /// and `El(Δ; F)` for the parts of the universal F
+    fn parts_of(&self, e: &Expr) -> Option<Vec<Expr>> {
+        match e {
+            Expr::Id(n, l) if self.lookup(n).is_none() => {
+                let of = |ps: &[&str]| -> Vec<Expr> { ps.iter().map(|s| format!("{}.{}", n, s)).filter(|x| self.lookup(x).is_some()).map(|x| Expr::Id(x, *l)).collect() };
+                let v = of(&["E", "p", "al", "o", "l", "c", "j", "k"]);
+                if v.len() == 8 {
+                    return Some(v);
+                }
+                let v = of(&["m", "c", "i", "j"]);
+                if v.len() >= 2 { Some(v) } else { None }
+            }
+            Expr::App(f, g, l) if f == "El" && g.len() == 2 && g[1].len() == 1 => {
+                let Expr::Id(n, _) = &g[1][0] else { return None };
+                Some(["E", "p", "al", "o", "l", "c", "j", "k"].iter().map(|s| {
+                    Expr::App(if *s == "E" { "car" } else { "ups" }.into(), vec![g[0].clone(), vec![Expr::Id(format!("{}.{}", n, s), *l)]], *l)
+                }).collect())
+            }
+            _ => None,
+        }
+    }
+    fn with_parts(&self, es: &[Expr]) -> Option<Vec<Expr>> {
+        if !es.iter().any(|e| self.parts_of(e).is_some()) {
+            return None;
+        }
+        Some(es.iter().flat_map(|e| self.parts_of(e).unwrap_or_else(|| vec![e.clone()])).collect())
+    }
+
+    fn vs_of(opts: &[String]) -> R<Vs> {
+        let mut v = Vs { cart: false, before: false };
+        for o in opts {
+            match o.as_str() {
+                "cart" => v.cart = true,
+                "before" => v.before = true,
+                "cocart" | "after" => {}
+                _ => return Err(format!("a family is cart or cocart, and before or after, not '{}'", o)),
+            }
+        }
+        Ok(v)
+    }
+
+    /// A family: the name of an entry Fib(X), `El(Δ; F)`, or
+    /// `family(N; E, p, α, o, ℓ, c, j₁, j₂; cart, before)`
+    fn family(&mut self, e: &Expr) -> R<(TmId, Fam)> {
+        let (v, g) = match e {
+            Expr::Id(n, _) => {
+                let v = *self.fams.get(n).ok_or(format!("'{}' is not the name of a family", n))?;
+                let ps = self.parts_of(e).ok_or(format!("the family '{}' is not in scope", n))?;
+                (v, self.exprs(&ps)?)
+            }
+            Expr::App(f, g, _) if f == "El" && g.len() == 2 => {
+                let ps = self.parts_of(e).ok_or("El(Δ; F) takes the name of a family in Δ")?;
+                let b = self.brep_of(&g[0][0])?;
+                let Expr::Id(n, _) = &g[1][0] else { unreachable!() };
+                let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+                let at = names.iter().position(|x| *x == format!("{}.E", n));
+                let v = self.ck.sig_stars(b).iter().find_map(|s| match s.k { StarK::El(v) if Some(s.at as usize) == at => Some(v), _ => None });
+                (v.ok_or(format!("no family '{}' in the signature", n))?, self.exprs(&ps)?)
+            }
+            Expr::App(f, g, _) if f == "family" && (g.len() == 2 || g.len() == 3) && g[0].len() == 1 => {
+                let opts: Vec<String> = g.get(2).cloned().unwrap_or_default().iter().map(|o| match o { Expr::Id(s, _) => s.clone(), _ => "?".into() }).collect();
+                (Self::vs_of(&opts)?, self.exprs(&g[1])?)
+            }
+            _ => return Err("a family is a name, El(Δ; F), or family(N; E, p, al, o, l, c, j, k; cart, before)".into()),
+        };
+        if g.len() != 8 {
+            return Err(format!("a family is given by its eight entries, not {}", g.len()));
+        }
+        let n = match e {
+            Expr::App(f, a, _) if f == "family" => self.expr(&a[0][0])?,
+            _ => self.ck.ends(g[1])?.1,
+        };
+        self.ck.note_family(n, v, &g);
+        Ok((n, Fam::Fib(v, g)))
+    }
+
+    /// A term of ⋆: a family over N, or `pull(t; F)` for a map t : S → N
+    fn value(&mut self, e: &Expr) -> R<Val> {
+        if let Expr::App(f, g, _) = e {
+            if f == "pull" {
+                if g.len() != 2 || g[0].len() != 1 || g[1].len() != 1 {
+                    return Err("pull(t; F) for a map t : S -> N and a family F over N".into());
+                }
+                let t = self.expr(&g[0][0])?;
+                let (n, f) = self.family(&g[1][0])?;
+                return Ok(Val::Pull { s: self.ck.ends(t)?.0, t, n, f });
+            }
+        }
+        let (n, f) = self.family(e)?;
+        Ok(Val::Itself { n, f })
+    }
+
+    /// the family over the object x: the one named, or the one in scope
+    fn family_over(&mut self, x: TmId, f: Option<&Expr>) -> R<(Vs, TmId, Vec<TmId>)> {
+        if let Some(e) = f {
+            let (n, Fam::Fib(v, g)) = self.family(e)? else { unreachable!() };
+            if n != x {
+                return Err(format!("a family over {} is needed, and this one is over {}", self.ck.pp(x), self.ck.pp(n)));
+            }
+            return Ok((v, x, g));
+        }
+        let mut names: Vec<String> = self.scopes.iter().flat_map(|s| s.keys()).filter_map(|k| k.strip_suffix(".p").map(|s| s.to_string())).filter(|n| self.fams.contains_key(n)).collect();
+        names.sort();
+        let mut found = vec![];
+        for n in names {
+            let Ok((m, Fam::Fib(v, g))) = self.family(&Expr::Id(n.clone(), 0)) else { continue };
+            if m == x {
+                found.push((n, (v, x, g)));
+            }
+        }
+        match found.len() {
+            1 => Ok(found.pop().unwrap().1),
+            0 => Err(format!("there is no family over {} here: say which one with `in`", self.ck.pp(x))),
+            _ => Err(format!("{} families over {}: say which one with `in`", found.len(), self.ck.pp(x))),
+        }
+    }
+
+    /// the type of the part i of the entry n over ⋆, and what the entry is
+    fn star_ty(&mut self, t: &StarTy, n: &str, i: usize) -> R<(TyId, StarK)> {
+        let mut vals = vec![];
+        let mut el = None;
+        let k = match t {
+            StarTy::Fib(x, opts) => {
+                let v = Self::vs_of(opts)?;
+                vals.push(self.expr(x)?);
+                self.fams.insert(n.to_string(), v);
+                StarK::El(v)
+            }
+            StarTy::OverV(d, _, f) | StarTy::OverC(d, _, f) => {
+                let dt = self.expr(d)?;
+                let td = self.ck.infer(dt)?;
+                let (_, x) = self.ck.sig_entry_parts(td)?;
+                let fam = self.family_over(x, f.as_ref())?;
+                vals.push(dt);
+                let k = match t {
+                    StarTy::OverV(_, w, _) => {
+                        if self.ck.op_parts(td).is_none() {
+                            return Err("the value of a cell is over the transport along the cell: write (w, c)".into());
+                        }
+                        StarK::OverV(self.value(w)?)
+                    }
+                    StarTy::OverC(_, ws, _) => {
+                        if self.ck.op_parts(td).is_some() {
+                            return Err("the value of an operation over ⋆ is a term of ⋆".into());
+                        }
+                        self.ck.star_cell_type(td, fam.0)?;
+                        let ws = self.exprs(ws)?;
+                        if ws.len() != 2 && ws.len() != 4 {
+                            return Err("the value of a cell is (w, c), or (w, c, i, j) for a cell u == v between maps".into());
+                        }
+                        StarK::OverC(ws[0], ws[1], ws[2..].to_vec())
+                    }
+                    _ => unreachable!(),
+                };
+                el = Some(fam);
+                k
+            }
+            StarTy::Cell(eq, f, g) => {
+                let (f, g) = (self.value(f)?, self.value(g)?);
+                self.star_cells.insert(n.to_string(), (f.clone(), g.clone(), vec![]));
+                StarK::Cell(*eq, f, g, vec![])
+            }
+            StarTy::Cells(r, s) => {
+                let get = |me: &Self, r: &str| me.star_cells.get(r).cloned().ok_or(format!("'{}' is not a cell between families", r));
+                let ((f, g, mut bs), (f2, g2, bs2)) = (get(self, r)?, get(self, s)?);
+                if (&f, &g, &bs) != (&f2, &g2, &bs2) {
+                    return Err(format!("the cells {} and {} do not have the same ends", r, s));
+                }
+                for r in [r, s] {
+                    let p = |x: &str| Expr::Id(format!("{}.{}", r, x), 0);
+                    bs.push((self.expr(&p("m"))?, self.expr(&p("c"))?));
+                }
+                self.star_cells.insert(n.to_string(), (f.clone(), g.clone(), bs.clone()));
+                StarK::Cell(true, f, g, bs)
+            }
+        };
+        let at = vals.len();
+        for s in &t.parts()[..i] {
+            vals.push(self.expr(&Expr::Id(format!("{}.{}", n, s), 0))?);
+        }
+        Ok((self.ck.star_part_ty(at, &k, el.as_ref(), &vals, i)?, k))
+    }
+
+    /// keep a term that the kernel refuses, if it is over the context of the
+    /// `fail` item at hand, for the export
+    fn refuse(&mut self, t: TmId, ty: TyId) {
+        let mut free = vec![];
+        self.ck.st.vars_in(t, &mut free);
+        self.ck.st.vars_in_ty(ty, &mut free);
+        if free.iter().all(|v| self.item_vars.contains(v)) {
+            self.pending_reject = Some((self.item_vars.clone(), ty, t));
+        }
     }
 
     fn brep_of(&mut self, e: &Expr) -> R<BrepId> {
@@ -1135,6 +1408,9 @@ impl Elab {
     }
 
     fn exprs(&mut self, es: &[Expr]) -> R<Vec<TmId>> {
+        if let Some(l) = self.with_parts(es) {
+            return l.iter().map(|e| self.expr(e)).collect();
+        }
         es.iter().map(|e| self.expr(e)).collect()
     }
 
@@ -1199,17 +1475,27 @@ impl Elab {
             Expr::Sig(last, ctx) => {
                 self.scopes.push(HashMap::new());
                 let saved_notation = self.notation.clone();
-                let res = (|| -> R<(Vec<Entry>, Vec<String>)> {
+                let res = (|| -> R<(Vec<Entry>, Vec<String>, Vec<Star>)> {
                     let mut es = vec![];
+                    let mut stars = vec![];
                     let mut names = vec![];
                     let mut vs: Vec<VarId> = vec![];
                     for b in ctx {
                         for n in &b.names {
-                            let ty = self.ty(&b.ty)?;
+                            let ty = match &b.ty {
+                                Type::Part(t, n, i) => {
+                                    let (ty, k) = self.star_ty(t, n, *i)?;
+                                    if *i == 0 {
+                                        stars.push(Star { at: es.len() as u32, k: self.ck.st.close_star(&k, &vs) });
+                                    }
+                                    ty
+                                }
+                                t => self.ty(t)?,
+                            };
                             let m = marks_of(&b.marks);
                             // sheet §6: in a first signature an entry with a `lim`
                             // target is notation for the entries of a map into it
-                            if !*last && m.is_empty() {
+                            if !*last && m.is_empty() && !matches!(b.ty, Type::Part(..)) {
                                 if let Some(t) = self.lim_expand(n, ty, &mut es, &mut names, &mut vs)? {
                                     if let Some(t) = t {
                                         self.bind(n, t)?;
@@ -1225,18 +1511,21 @@ impl Elab {
                             vs.push(v);
                         }
                     }
-                    Ok((es, names))
+                    Ok((es, names, stars))
                 })();
                 self.notation = saved_notation;
                 self.scopes.pop();
-                let (es, names) = res?;
+                let (es, names, stars) = res?;
                 let star = self.ck.st.star;
                 let c0 = es.iter().position(|e| e.ty == star).ok_or("a signature needs a carrier X : *")? as u32;
-                let b = self.ck.sig_mk(*last, es);
+                let b = self.ck.sig_mk_star(*last, es, stars);
                 self.ck.st.brep_names.entry(b).or_insert(names);
-                self.ck.check_brep(b)?;
-                self.ck.sig_table(b)?;
-                Ok(self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![])))
+                let t = self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![]));
+                if let Err(e) = self.ck.check_brep(b).and_then(|_| self.ck.sig_table(b)) {
+                    self.refuse(t, star);
+                    return Err(e);
+                }
+                Ok(t)
             }
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
             Expr::Mu(ctx) if self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(false, ctx.clone())),
@@ -1309,6 +1598,10 @@ impl Elab {
                 self.fam_access(n, g).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) })
             }
             Expr::App(..) if needs_want(e) && matches!(e, Expr::App(n, g, _) if self.app_wants(n, g)) => self.expr_want(e, None),
+            Expr::App(n, g, line) if !matches!(n.as_str(), "El" | "carry" | "carryc" | "carryid" | "Tot" | "tmap" | "pull") && g.iter().any(|xs| self.with_parts(xs).is_some()) => {
+                let g = g.iter().map(|xs| self.with_parts(xs).unwrap_or_else(|| xs.clone())).collect();
+                self.expr(&Expr::App(n.clone(), g, *line))
+            }
             Expr::App(n, groups, line) => self.app(n, groups, *line).map_err(|e| {
                 if e.starts_with("line ") { e } else { format!("line {}: {}", line, e) }
             }),
@@ -1657,7 +1950,8 @@ impl Elab {
                     };
                     let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
                     let j = names.iter().position(|x| *x == nm).ok_or(format!("no entry '{}' in the signature", nm))?;
-                    let e = self.ck.cone_beta_eq(b, &sg, j)?;
+                    // at a map of another cone, and else for the cones of cone.rs
+                    let e = if self.is_cone(b) || self.is_acone(b) || self.ck.cone_legs_at(b, j).is_none() { self.ck.cone_beta_eq(b, &sg, j)? } else { self.ck.cone_beta1(b, &sg, j)? };
                     return match n {
                         "betaSE" => Ok(e),
                         "betaS" => self.ck.coh_abs(e),
@@ -1672,6 +1966,18 @@ impl Elab {
                 let e = self.ck.cone_eta_eq(b, h)?;
                 return if n == "etaSE" { Ok(e) } else { self.ck.coh_abs(e) };
             }
+            // the components of 1_σ: oneS(Δ; σ⃗; e)
+            "oneS" => {
+                one(g, 3)?;
+                let b = self.brep_of(&g[0][0])?;
+                let sg = self.exprs(&g[1])?;
+                self.ck.sig_structure(b, &sg, "oneS(Δ; σ⃗; e)")?;
+                let Some(Expr::Id(nm, _)) = g[2].first() else { return Err("oneS(Δ; σ⃗; e) takes the name of an entry of Δ".into()) };
+                let j = self.comp_names(b).iter().position(|x| x == nm).ok_or(format!("no entry '{}' in the signature", nm))?;
+                let t = self.ck.sig_id(b, &sg)?[j];
+                self.ck.infer(t)?;
+                return Ok(t);
+            }
             "liftS" => {
                 let b = self.brep_of(&g[0][0])?;
                 if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
@@ -1682,11 +1988,45 @@ impl Elab {
                     Some(Expr::Id(s, _)) => s.clone(),
                     _ => return Err("liftS(Δ; σ⃗; e) takes the name of an entry of Δ".into()),
                 };
-                let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+                let names = self.comp_names(b);
                 let j = names.iter().position(|x| *x == nm).ok_or(format!("no entry '{}' in the signature", nm))? as u32;
                 let t = self.ck.st.tm(Tm::Sg(SgK::Lift(j), b, sg));
                 self.ck.infer(t)?;
                 return Ok(t);
+            }
+            // terms of ⋆ (sheet §8): the total object of w and its map
+            "Tot" | "tmap" => {
+                one(g, 1)?;
+                let w = self.value(&g[0][0])?;
+                return if n == "Tot" { self.ck.val_total(&w) } else { self.ck.val_map(&w) };
+            }
+            // carry(r; F): r ▹ F for a cell r into the base of F (sheet §7): the map
+            // from the pullback, and its cell over the base
+            // carryid(r; F) is the second part of the value of 1 : r ≡ r, over
+            // refl(carry(r; F))
+            "carry" | "carryc" | "carryid" => {
+                one(g, 2)?;
+                let r = self.expr(&g[0][0])?;
+                let tr = self.ck.infer(r)?;
+                let x = self.ck.sig_entry_parts(tr)?.1;
+                let (v, _, f) = self.family_over(x, g[1].first())?;
+                self.ck.star_cell_type(tr, v)?;
+                let t = self.ck.transport(v, &f, r)?;
+                return match n {
+                    "carry" => Ok(t.t),
+                    "carryc" => Ok(t.s),
+                    _ => self.ck.conb_pt(false, t.t, t.s_ty, t.s),
+                };
+            }
+            // E ×_X S for p : E → X and f : S → X, a last structure with the
+            // entries W, e, s, i
+            "Pb" => {
+                one(g, 1)?;
+                let a = self.exprs(&g[0])?;
+                if a.len() != 2 {
+                    return Err("Pb(p, f)".into());
+                }
+                return self.ck.pull(a[0], a[1]);
             }
             "pi" => {
                 one(g, 2)?;
@@ -3009,7 +3349,7 @@ impl Elab {
 
     /// slice 5: a first structure takes the initial-model formers
     fn is_first(&self, b: BrepId) -> bool {
-        matches!(self.ck.st.breps.get(b), Brep::Sig(false, _, ..))
+        matches!(self.ck.st.breps.get(b), Brep::Sig(false, _, _, st) if st.is_empty())
     }
 
     /// Elaborate expressions under the binder of a first structure: Δ's
@@ -3385,6 +3725,7 @@ impl Elab {
         };
         self.pending_check = None;
         self.pending_reject = None;
+        self.item_vars.clear();
         self.pending_head = None;
         self.defaulted = 0;
         let res = self.item_inner(it);
@@ -3984,6 +4325,7 @@ impl Elab {
                     self.ck.clear_inv_memos();
                 }
                 let (vs, _) = r?;
+                self.item_vars = vs.clone();
                 let res = (|| -> R<(TmId, TyId)> {
                     let exp = self.ty(ty)?;
                     self.ck.check_ty(exp)?;

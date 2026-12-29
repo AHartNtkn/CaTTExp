@@ -227,6 +227,26 @@ With (P), §4b reduces (P⁺) to this. ∎
 
 **A case of (P) in K₀.** The same argument without ζ ≡ 1 gives (P) for m = 1, y = q and κ = q ◃ ξ(κ₀), for κ₀ : 1_z → b in Z. In E, λ̂ ; [1; λ ◃ i₁κ₀] is [λ; κ′], where κ′ lies over the identity by units. So κ′ ≡ λ ◃ i₁κ₁, and φ₁ gives ξκ₁ ≡ ξκ₀, since (P) at y = 1 is free. Then φ_q gives the claim. Theorem C uses (P) for such κ, but also for the cell s ; a → 1_v, which is not of this form. That is what is missing.
 
+## 4e. (P) holds in truncated objects
+
+*Added 2026-12-29, unread, a sketch.* It makes precise the remark in §4a that every direct argument gives directed cells one dimension higher.
+
+Fix q : z → z′ in X, and let H be the object of arrows z → z′. For κ : q → s write q̂ ; [1; κ] = [q; Φ(κ)]. So Φ is a map from q ↓ H to itself over H, Φ(1) ≡ 1 by units, and (P) for m = 1 says Φ(κ) ≡ κ. Let κ̂ : 1 → κ be the arrow [κ; 1] of q ↓ H.
+
+1. *One direction.* Φ(κ̂) is an arrow from Φ(1) ≡ 1 to Φ(κ) over κ. By (lift→) and units it is a 3-cell f : κ → Φ(κ) of X, natural in κ, and it is trivial at κ = 1.
+2. *The other direction.* The same with κ in the other gap gives g : Φ(κ) → κ, natural and trivial at κ = 1.
+3. *One dimension up.* w := f ; g is an endocell of κ, natural in κ and trivial at κ = 1. The map κ ↦ (κ, w_κ), applied to κ̂, gives a cell 1 → w, and in the other gap w → 1. These are again natural and trivial at κ = 1. The same holds for g ; f. So this can be repeated in every dimension.
+4. *Truncated objects.* Let X be `trunc n`, so all cells of dimension > n are invertible. Then the two cells of step 3 in dimension n + 1 are of type ≡. Going down with (eqv), all the cells before them are invertible too, and so f is. Hence Φ(κ) ≡ κ.
+
+> **Proposition T.** In K₀, (P) for m = 1 holds in every object that is `trunc n` for some n.
+
+*To be checked:* that in step 3 the fillers have the stated ends for every dimension, using unit laws only.
+
+**What this says.**
+- *A separating model needs an object that is not truncated at any n, with cells that have inverses up to cells that have inverses, and so on without end, and that are not of type ≡.* The idempotent ω of §4c, in a setting where all 3-cells are identities, is no candidate.
+- *The missing step is a limit.* K₀ gives f, g and all the higher cells, each by the same term. A rule "such a tower is of type ≡" would give (P), but it has infinitely many premises, and the standard model with inductive equivalences does not satisfy it in general. So it is no candidate for the kernel. It does show that (P) could fail only by the difference between ≡ and a tower of directed inverses.
+- *A smaller question.* If ⟦D²⟧ is `trunc n` for some n in K₀, then (P) for m = 1 holds in it at the generic κ, and so everywhere.
+
 ## 5. What this says about the sheet
 
 Nothing changes on it. If (P) is proved in K₀, the first assumption loses the associativity of arrows. With that it loses every equation (§§4b to 4d, conditional on the audit in §4b).
@@ -236,6 +256,7 @@ Nothing changes on it. If (P) is proved in K₀, the first assumption loses the 
 | Item | Owner |
 |---|---|
 | (P) of §4a in K₀, or a separating model | "Derive the coherence rule's equations" (S162), and `conjectures/outbox/associativity-from-units.md` |
+| A reading of §4e; whether ⟦D²⟧ is `trunc n` for some n in K₀ | the reading is requested from "Check kernel derivations and decidability"; the question is with the same thread as (P) |
 | A reading of §4d, and of the texts in the audit of §4b with one level of what they cite | done, holds |
 | A reading of §4c | done, holds; the citation in step 2 is confirmed in the paper |
 | A reading of §4b | done: Theorem D, the first part of the audit and the facts on ω hold. (H) in K₀ with (P⁺) is conditional on the texts read there: a second reader checked only one of the last four, and what they cite was not read |

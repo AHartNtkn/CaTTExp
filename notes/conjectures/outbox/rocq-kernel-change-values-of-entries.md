@@ -1,6 +1,18 @@
-# A correction to `rocq/Kernel/Places.v`: the value of an entry is given over the entries before it
+# Three changes to the Rocq kernel
 
-*2026-12-29. For everyone who proves something about `Kernel/Places.v`. The change is being made in the repository by the maintainers. Please do not make it a second time. This note says what will be different.*
+*2026-12-29. For everyone who works on `rocq/`.*
+
+| Part | Change | Who makes it |
+|---|---|---|
+| 1 | The value of an entry is given over the entries before it (`Kernel/Places.v`) | The maintainers. Please do not make it a second time |
+| 2 | A term of (con) at (mor) carries the families that its type C goes between | You |
+| 3 | A type C := w → w′ is no longer allowed at (mor), and the component at a cell between families has a composite on its left side | You |
+
+The list, `complete-rocq-formalization.md`, already has 2 and 3, in Def 11 and Def 15.
+
+# Part 1. The value of an entry is given over the entries before it
+
+This part says what will be different.
 
 ## The error
 
@@ -34,7 +46,7 @@ Each of these constructors of `entry_ok` gets one more premise. All other premis
 
 The new premise comes right after `m <> LastOnly`, and first in the two constructors that end in `_first`.
 
-`right_base` has the same error. In a last signature over Core(Z) an entry r : u → v into a source over Core(Z) is followed by an entry r ▹ q′ ≡ w, and w could be r ▹ q′ itself. In the case of a cell `right_base` becomes
+`right_base` has the same error. In a last signature over Core(Z) an entry r : u → v into a source over Core(Z) is followed by an entry r ▹ q′ ≡ w, where w is built from a cell w′, and w′ could be r ▹ q′ itself. In the case of a cell `right_base` becomes
 
 ```coq
 exists w' o, w = based (hom_of (followed A C q')) (wk 1 w') (wk 1 q) (wk 1 o)
@@ -49,3 +61,30 @@ The case of a map does not change. The Boolean functions in `Checker/Check.v` ge
 - Substitution: the premises are stable under substitution of the ambient context, by `over_ctx_ambient_substitution` and the same statement for values.
 - An example whose entry is declared over itself is no longer accepted. In `Tests/OverStar.v` the values of `arrow1`, `eq_arrows` and `eq_eqs` change.
 - The files in `Facts/` and `Tests/` that exist on `main` are adapted together with the change. New files that match on these constructors, or apply them, need the extra premise after the next merge from `main`.
+- Lemmas about `right_base`, such as `right_base_ambient_substitution`, keep their statements. Their proofs change.
+- The audited theorems (Thms 1, 2, 3, 5 and item 5 of Thm 6) keep their statements, and have to pass `make audit` again after the change.
+
+# Part 2. (con) at (mor) carries its families
+
+**What is missing.** Let C be a type w ≡ w′ of families, or a type of cells ≡ over it. In Rocq C shows only the total objects of w and w′. The rule `r_natural` asks that *some* list fs of families exists with `natural P C fs` and with `families_ok` derivable. Neither the term nor its type contains fs.
+
+**Why it matters.** To check such a term, a program has to find the lifts and the other data that make a given map a fibration, from everything in Γ. We know of no procedure for that, so Thm 12 is out of reach in this form. The premise `supported_naturality_with_missing_names` in the work on Thm 7 has the same origin: the data may use names that the term does not contain. Nothing false follows from the present rule, since the data must exist and be typed.
+
+**The change.** `con` and `conb` at `eMor` get the families as an argument, with the sources and the values w and w′ they belong to. The premise reads them from the term, and `natural` is asked of these and no others. Substitution acts on them as on every other part. This is what *Displayed boundaries* in §1 of `spec/kernel-summary.md` asks: a part is left out only if it can be computed from the rest without typing. At a type C of multimaps with a covariant target the argument is empty.
+
+**What it should give.** The checker needs no search at (mor), and the premise named above should no longer be needed. Please report it if either is not so.
+
+# Part 3. Cells between families at (mor)
+
+**C := w → w′ is dropped.** Def 11 now allows w ≡ w′ and cells ≡ over it, beside the types of multimaps. So `natural_cells` goes. `natural_over` stays, for the second part of w ≡ w′, which is a cell between maps W → S. (nat) at w → w′ is derived from (nat) at w ≡ w′ (`notes/rules-typed-at-every-signature.md` §4.6, Lemma 2), so nothing is lost.
+
+**The component of a morphism at a cell r = (m, q) : u → v between families.** You found that the pullback formula fails at a signature that ends with the first part of r (`notes/reviews/f7-first-part-contraction.md`). That is right. The corrected formula has a square of total objects and a cell over the source, here at ⋆⁺:
+
+```
+h¹_r :  m_σ ; W_v(h)  ≡  W_u(h) ; m_τ
+h²_r :  (h¹_r ▹ p_v[τ]) · (W_u(h) ◃ q_τ) · n_u(h)  ≡  (m_σ ◃ n_v(h)) · (q_σ ▹ S⃗(h))
+```
+
+W(h) is the map of total objects along h, and n(h) is its cell over S⃗(h). The case ⋆⁻, the cells ≡ in every dimension, the component of 1_σ and the reasons are in §4.6 of the same note. It has been read independently.
+
+**What changes in Rocq.** `Kernel/Morphisms.v` already has the square. But `carried` writes its left side as (con) at (mor), at the type of maps W_u(σ) → W_v(τ), and this needs W_v to be covariant. (mor) takes any signature, and there v can be U(Ψ) over Core(Z) with Z a carrier, for which W_v is not covariant. Then the component has no type, and Thm 6 fails at that signature. The composite m_σ ; W_v(h) has no such condition, with W_v(h) as `source_map` computes it for a value. The entry records an initial part only for the total object it starts from. For W_v(h), the whole part of the signature before r can be used. This point comes from reading the code, not from a run, so a test at such a signature would be good to have.

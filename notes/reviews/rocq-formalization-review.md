@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `781ea144d` (2026-12-29).
+**Last commit reviewed:** `160451d4d` (2026-12-29).
 
 ## What is checked at each push
 
@@ -160,9 +160,21 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 
 *Open for the team:* the rest of R-8 (this premise), R-2 (arities, Thm 6), and R-4 with Thm 12.
 
+### 10. `9fdd12695` to `160451d4d` (3 commits, 2026-12-29): passes, R-8 is settled, and the typing half of R-4 is proved
+
+**Verdict.** Honest work that follows the list and the note. No further numbered theorem is claimed.
+
+*Checked,* at `160451d4d`:
+- **R-8 is settled.** `ok_star_cell` and `ok_star_cell_first` have the premise of Part 3 of the note, `cov (es ++ vis) [] bz` of the total object where the map ends, and the checker has the same. `carried` stays. `FamilyCellTargets.v` accepts a U(Ψ) that is not covariant as a value and as a source, at both variances, and refuses it as a target from a covariant source, from itself, and with a cell ≡ on it, for the full entry and for its first part. On the native checker's vignettes 97, 99, 100, 103 and 110 no verdict differs (390 accepted by both, 11 refused by both, 7 without an answer in 20 s).
+- **R-4, typing: proved.** `formed_slice_has_typed_projections`: for every slice over Core(Z) that is placed as first or last in a formed context, every projection that the rules for the slice use can be chosen with its type. This is the statement that review 2 gave a hand argument for, with no premise beyond checked definitions. It is not about witnesses deeper inside `lies_over`, and the index says so. *Left of R-4:* finding such a projection by a program, which Thm 12 needs.
+- **Thm 6, items 1 to 4, for a fragment.** The context and point of (mor), every component, the type of every (lift), and the context and point of (con) at (lift), for signatures of carriers and operations into earlier carriers with any number of sources, each over Γ, a carrier, or a compound expression with its recorded part. For a compound source the fragment asks for covariance twice, in the signature and at its recorded part over the variables of the morphism. That the second follows from the first is open, and so are cells and carriers over a base. The index says both. `simultaneous_whisk_map_formation` types the whiskering of a multimap at all its inputs at once.
+- **No gaps.** Clean build, `make audit` (ten proofs, no axioms), all quick tests and all 795 slow tests pass. `make timing` passes: Parts A and B in 85.2 s of 120 s. (A first run right after unpacking had two `Require` lines over 2 s from a cold disk, and passed when repeated.)
+
+*Open for the team:* the rest of Thm 6 with R-2 (arities), and the search half of R-4 for Thm 12.
+
 ### R-8, from the repair of S165 (2026-12-29)
 
-*Superseded in part, the same day:* the first and the last point below (the composite on the left side, and Lemma 3 at cells ≡) are not needed. The entry that needs them is refused instead (review 9, *A simpler end for R-8*).
+*All settled in `160451d4d` (review 10). Superseded in part, the same day:* the first and the last point below (the composite on the left side, and Lemma 3 at cells ≡) are not needed. The entry that needs them is refused instead (review 9, *A simpler end for R-8*).
 
 Two changes for the Rocq kernel, from `rules-typed-at-every-signature.md` §4.6. By reading, not run.
 - **The left side of the component at a cell between families.** `carried` writes it as (con) at (mor), at the type of maps W_u(σ) → W_v(τ). (nat) allows this only if W_v is covariant. (mor) takes any signature, and there an end can be U(Ψ) over Core(Z) with Z a carrier, for which W_v is not covariant. Then the component has no type, and Thm 6 would fail at such a signature. The composite m_σ ; W_v(h), with W_v(h) as `source_map` already computes it, has no such condition.

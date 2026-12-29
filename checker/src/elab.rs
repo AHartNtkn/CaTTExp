@@ -4325,6 +4325,28 @@ impl Elab {
                 }
             }
         }
+        // the primitive heads copied over unfolded definitions: their
+        // contexts and types are checked again
+        let copies: Vec<u32> = { let mut v: Vec<u32> = self.ck.st.unfold_prim.iter().filter(|(a, b)| a != b).map(|(_, b)| *b).collect(); v.sort(); v.dedup(); v };
+        for o in copies {
+            let d = self.ck.st.opqs[o as usize].clone();
+            let es = self.ck.st.ctxs.get(d.ctx).clone();
+            let mut args: Vec<TmId> = vec![];
+            let mut err: Option<String> = None;
+            for (i, e) in es.iter().enumerate() {
+                let t = self.ck.st.inst_ty(e.ty, &args);
+                if let Err(x) = self.ck.check_ty(t) { err = Some(format!("entry {}: {}", i + 1, x)); break; }
+                let v = self.ck.st.fresh_var(&format!("u{}", i), t, e.marks);
+                args.push(self.ck.st.var(v));
+            }
+            if err.is_none() {
+                let t = self.ck.st.inst_ty(d.ty, &args);
+                if let Err(x) = self.ck.check_ty(t) { err = Some(format!("type: {}", x)); }
+            }
+            if let Some(x) = err {
+                self.unfold_out.push(format!("{} over unfolded definitions: {} (disagree)", d.name, x));
+            }
+        }
         self.unfold_out.push(format!("{} checks mention opaque heads; unfolded and re-checked: {} agree, {} disagree", n, n - bad, bad));
     }
 }

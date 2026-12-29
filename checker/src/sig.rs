@@ -74,7 +74,10 @@ impl Checker {
         let xm = self.st.open_tm(x, &mt);
         let n = (0..j).rev().find(|&k| self.st.mentions_var(xm, &mk[k..k + 1])).map_or(0, |k| k + 1);
         let car: Vec<VarId> = (0..j).filter(|&k| es[k].ty == star).map(|k| mk[k]).collect();
-        (n as u32, self.st.mentions_var(xm, &car))
+        // over Γ: typed over no entry (sheet §6). A source over some entries
+        // that mentions no carrier is not over Γ
+        let _ = car;
+        (n as u32, n > 0)
     }
 
     /// Each source's record, the shortest (sheet §6: the elaborator takes
@@ -113,7 +116,7 @@ impl Checker {
                 return Err(format!("signature entry {}: {} sources and {} records", j + 1, short[j].len(), rec[j].len()));
             }
             for (i, (&(n, c), &(n0, c0))) in rec[j].iter().zip(short[j].iter()).enumerate() {
-                if n as usize > j || n < n0 || (c0 && !c) {
+                if n as usize > j || n < n0 || (c0 && !c) || (c && n == 0) {
                     return Err(format!("signature entry {}: source {} is recorded over the first {} entries{}, but it uses the first {}{}", j + 1, i + 1, n, if c { "" } else { " as over Γ" }, n0, if c0 { " and a carrier" } else { "" }));
                 }
             }

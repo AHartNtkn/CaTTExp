@@ -58,3 +58,37 @@ If repair 1 of I-1 is taken, Proposition W's step 3 also needs 0↓J as a family
 | I-1 | The cancellation of λ needs the cell over the base. As written, M \| N is only invertible. Repair: the weak premise of interval test §6 with the route through 0↓J, or control of the base cell | "Derive the coherence rule's equations" |
 | I-2 | State that the factor of bg(λ_k) through λ_k is kN, by (nat) from the universal data | same |
 | I-3 | Piece 4 = (R), an instance of j, plus the general base change of a family with the inverse of χ | same |
+
+## Update 1: the two repairs of the second reading (2026-12-29, evening)
+
+*A reading of "A gap in the second equation, and the repair" in §6 (the direct repair, I-2, I-3 and "(B) may not be needed"), at origin/main of 18:33 UTC. By hand, as before.*
+
+**Verdict.** The direct repair fails at the shared edge in step 4 (J-1). "(B) may not be needed" holds (J-2), with the conditions below. I withdraw the part of I-3 that said the comparison is needed in both directions.
+
+### The direct repair (J-1)
+
+*Notation.* By (arrow), an arrow q : const s → 1_J of maps J → J is a triple: a side q(0) : s → 0, a side q(1) : s → 1, and a cell θ_q : q(0) ; i → q(1). An equation q ≡ q′ is a pair of ≡ at the sides, α₀ and α₁, with a compatibility of θ_q and θ_q′. An arrow X : 1_J → 1_J has two loops as its sides, and its cell θ_X : X(0) ; i → i ; X(1). Since the loops at 0 and 1 are trivial (vignette 116), X is in effect the automorphism δ_X := θ_X of i in K = Hom_J(0, 1). Then D ≡ 1 says δ_D ≡ 1, and this is the content of the second equation.
+
+- **Steps 1 and 3 hold.** In step 1 the edges of the grid agree: 1₀, i, 1₁ in the columns, and i and 1₁ between the rows. Its two ≡ can be glued along the shared edge i ; 1₁, because M / N ≡ const i has a free side at 0 in K. So its side at 1 can be taken to be the unit. Step 3 is the reading's own argument, and it gives an inverse E of D *in the fibre J*: the factors through λ are arrows of the end fibre.
+- **Step 2 is true, but it says nothing about D.** bg can be cancelled. But M / D ≡ M holds for *every* D : 1_J → 1_J with trivial loops and invertible θ_D, without (★). Take α₀ the unit at the loop at 0. The compatibility then *forces* α₁ to be θ_M · (α₀ ; i) · θ_{M/D}⁻¹. θ_{M/D} is θ_M pasted with δ_D, so α₁ is δ_D⁻¹ up to units. Whatever proof is given, **the side of M / D ≡ M at 1 is δ_D⁻¹ and not the unit.** The same holds for D / N ≡ N at its side 0. That is harmless in step 1, where that side is free in K.
+- **Step 4 does not compose.** The grid's own edges agree. But replacing the left column by M needs the ≡ of the left column, M / D ≡ M, and the ≡ of the right column, N / 1₁ ≡ N, to agree on the shared edge i ; D(1). The right column's ≡ has the unit there, forced in the same way, since N's side at 0 is i and its θ is a unit. The left column's ≡ has δ_D⁻¹ there. So the two can be glued only if δ_D ≡ 1, which is the claim.
+- **A count confirms it.** Literally, D / D = (M / D) | (N / 1₁) by interchange, and its cell is δ_D². Steps 1 and 2 hold for any invertible D, so step 4 would prove δ² ≡ δ, and hence δ ≡ 1, for any invertible D = M | N with M / N ≡ const i. That premise is exactly the weak premise of interval test §6, where the route through 0↓J was needed.
+
+**So I-1 stays open.** What is still available is repair 1 of I-1: the weak premise of interval test §6 with the route through 0↓J and Proposition W step 3. Or control of the base cell p(θ), which is again an automorphism. A proof of δ_D ≡ 1 has to use something that sees the cell of D, such as the cell over the base in vignette 121 or the family 0↓J. Equations between arrows whose sides at 1 lie in K absorb it.
+
+### "(B) may not be needed" (J-2)
+
+**Holds.** Let Φ : E₁ → [J, G] be the map over b̂ : I → [J, V] given by (lift) for E₁'s signature. Here E₁ is the family over the free arrow with ends ⊤ and [J, Z] and the transport k̂. Φ has a component that preserves the lift structure at every arrow of the base. In K₀ this also follows from Proposition W step 5. So Φ(α_{E₁}(x, r)) ≡ α_{[J,G]}(Φx, b̂ r). In particular Φ(λ₁) is the chosen lift of [J, G] over b̂, which is λ transposed, by (R). Lemma N in E₁ says that λ₁ restricted along r is the chosen lift over r up to an invertible arrow. Applying Φ, which preserves restriction, ≡ and invertibility, gives the same statement for λ in [J, G] over b̂ r. Transposing it to G with the parameter J is (residual). This is what piece 4 uses for r := M and r := M ; N. **Only this direction is needed, so the comparison E_res ≡ E₁ of my I-3 is not.**
+
+What has to be supplied for (lift) to give Φ:
+1. [J, G] is a family over [J, V] with all its data, including χ⁻¹. This is (R).
+2. b̂(0) ≡ const 0 and b̂(1) ≡ const 1, which hold by construction.
+3. **The fibres of [J, G] at const 0 and at const 1 are ⊤ and [J, Z].** These are equivalences over the two points: the fibre of [J, G] over const v is [J, G_v], by (residual), since [J, –] preserves the pullback. Then [J, ⊤] ≡ ⊤ by (prod) without factors.
+4. **Under these, the transport of [J, G] along b̂ from the point at const 0 is k̂.** It is the end of the chosen lift, which by (R) is G's lift at the parameter d, whose end is k(d).
+
+1 is the work on (R) under way. 3 and 4 are short, but they should be written, since (lift) takes the ends and the transport as data that have to match.
+
+| | Item | Owner |
+|---|---|---|
+| J-1 | The direct repair fails at step 4: the side at 1 of M / D ≡ M is δ_D⁻¹. I-1 stays open, with repair 1 of I-1 or control of the base cell | "Derive the coherence rule's equations" |
+| J-2 | (B) is replaced by Φ from (lift). Write conditions 3 and 4 | same |

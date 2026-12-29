@@ -394,19 +394,13 @@ impl Checker {
             return Err("betaC: not at the apex".into());
         }
         if self.cone_legs_at(b, j).is_none() {
-            // the construction indexes the shapes of the arrL case; on another shape it may
-            // stop with a panic, which here counts as not closing
-            let prev = std::panic::take_hook();
-            std::panic::set_hook(Box::new(|_| {}));
-            // the printer's names and the head-check depth are restored, also after a panic
+            // the printer's names and the head-check depth are restored after a failure
             let fold0 = self.fold.clone();
             let depth0 = self.internal_depth;
-            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.abc_bca_arrow(b, w, c, c2, m, j)));
-            std::panic::set_hook(prev);
+            let r = self.abc_bca_arrow(b, w, c, c2, m, j);
             self.fold = fold0;
             self.internal_depth = depth0;
             self.slots.clear();
-            let r = r.unwrap_or_else(|_| Err("the construction does not fit this cone's shape".into()));
             return r.map_err(|e| format!("betaC at an arrow entry of a cone with arrows: not derived for this cone yet (slice 2, gap (a)): {}", e.chars().take(400).collect::<String>()));
         }
         let lp = self.ac_lamc_parts(b, w, c, c2, m)?;

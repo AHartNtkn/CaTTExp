@@ -93,18 +93,15 @@ pub struct Checker {
     /// contracted head h0, a chain head); user heads get the (v) check
     pub internal_depth: u32,
     pub inv_hyp2: HashMap<VarId, (TmId, TmId)>,
-    pub old_inv: bool,
-    pub no_ps_obj: bool,
-    pub unfold_inv: bool,
     pub invrule_fail: std::collections::HashSet<TmId>,
     pub renorm_memo: HashMap<TmId, TmId>,
     pub inv_bound: std::collections::HashSet<VarId>,
     pub inv_param_of: HashMap<VarId, (VarId, bool)>,
     pub inv_unbound: Vec<VarId>,
-    pub cohinv_legacy: usize,
+
     /// Inv built from an object's grpd₁ datum (item 2)
     pub cohinv_datum: usize,
-    pub cohinv_legacy_kinds: HashMap<String, usize>,
+
     pub cohinv_given: u64,
     /// (eqv) and eqv° at each dimension of B (primitive heads)
     pub eqv_prims: HashMap<(u32, bool), crate::syntax::OpqId>,
@@ -165,7 +162,6 @@ pub struct Checker {
     /// S127: the 1-dual of a globular head, for its instances in gap 0
     pub op_head_memo: HashMap<HeadId, R<(HeadId, Vec<usize>)>>,
     /// the proposed clause (LAM-inv), ledger S67(a)
-    pub lam_inv: bool,
     pub brep_ok: HashMap<BrepId, ()>,
     pub canon: HashMap<&'static str, HeadId>,
     pub cnt: Counters,
@@ -182,7 +178,6 @@ pub struct Checker {
     pub raw_print: bool,
     /// rw uses a cell backwards only when written rev(c) (S75(b); off with
     /// `-- kcheck: rw-auto-inverse`)
-    pub rw_explicit: bool,
     /// heads made by coherence insertion (producer bookkeeping: which
     /// inserted heads survive in a producer's final term)
     pub inserted_heads: std::collections::HashSet<HeadId>,
@@ -237,17 +232,12 @@ impl Checker {
             plain_heads: Default::default(),
             internal_depth: 0,
             inv_hyp2: HashMap::new(),
-            old_inv: false,
-            no_ps_obj: false,
-            unfold_inv: false,
             invrule_fail: Default::default(),
             renorm_memo: HashMap::new(),
             inv_bound: Default::default(),
             inv_param_of: HashMap::new(),
             inv_unbound: vec![],
-            cohinv_legacy: 0,
             cohinv_datum: 0,
-            cohinv_legacy_kinds: HashMap::new(),
             cohinv_given: 0,
             eqv_prims: HashMap::new(),
             invcoh_memo: HashMap::new(),
@@ -280,7 +270,6 @@ impl Checker {
             sig_table_ok: std::collections::HashSet::new(),
             sig_any_ok: std::collections::HashSet::new(),
             op_head_memo: HashMap::new(),
-            lam_inv: true,
             brep_ok: HashMap::new(),
             canon: HashMap::new(),
             cnt: Counters::default(),
@@ -289,7 +278,6 @@ impl Checker {
             head_entry_names: HashMap::new(),
             head_explicit: HashMap::new(),
             raw_print: false,
-            rw_explicit: false,
             inserted_heads: Default::default(),
             nf_memo: HashMap::new(),
             ax: Default::default(),
@@ -623,7 +611,7 @@ impl Checker {
     pub fn pp(&self, t: TmId) -> String {
         let mut s = String::new();
         self.pp_into(t, &mut s, 0);
-        if s.chars().count() > 400 && std::env::var("KCYL_DEBUG").is_err() && !PP_FULL.load(std::sync::atomic::Ordering::Relaxed) {
+        if s.chars().count() > 400 && !PP_FULL.load(std::sync::atomic::Ordering::Relaxed) {
             let cut: String = s.chars().take(400).collect();
             format!("{}…", cut)
         } else {
@@ -741,7 +729,7 @@ impl Checker {
                 self.pp_into(*x, out, depth + 1);
                 out.push(')');
             }
-            Tm::Obj(b) => out.push_str(&format!("B{}", b)),
+
             Tm::Res(k, a) => {
                 let nm = match k {
                     ResK::Cell(Row::L) => "rescellL",
@@ -786,43 +774,15 @@ impl Checker {
                 }
                 out.push(')');
             }
-            Tm::Pi(b, m, g) => {
-                let mu = matches!(self.st.breps.get(*b), Brep::Mu(_));
-                out.push_str(if mu && *g == 0 { "rec(" } else { "pi(" });
-                self.pp_brep(*b, out, depth);
-                out.push_str("; ");
-                // a limit's leg by its vertex name; a recursor by its model
-                let leg = match self.st.breps.get(*b) {
-                    Brep::Sig(..) => None,
-                    Brep::Lim(c, _) => self.st.ctx_names.get(c).and_then(|ns| ns.get(*g as usize).cloned()),
-                    Brep::Mu(_) => None,
-                };
-                match leg {
-                    Some(n) if m.is_empty() => out.push_str(&n),
-                    _ if mu && *g == 0 => join(self, m, out),
-                    _ => {
-                        join(self, m, out);
-                        out.push_str(&format!("; {}", g));
-                    }
-                }
-                out.push(')');
-            }
-            Tm::Lam(b, w, c) => {
-                out.push_str("Lam(");
-                self.pp_brep(*b, out, depth);
-                out.push_str("; ");
-                self.pp_into(*w, out, depth + 1);
-                out.push_str("; ");
-                join(self, c, out);
-                out.push(')');
-            }
-            Tm::Beta(b, i, _, _, _, g) => out.push_str(&format!("beta{}(B{}, {})", if *i { "'" } else { "" }, b, g)),
-            Tm::BetaC(b, i, _, _, _) => out.push_str(&format!("betaC{}(B{})", if *i { "'" } else { "" }, b)),
-            Tm::BetaCL(b, i, _, _, g) => out.push_str(&format!("betaC{}(B{}, {})", if *i { "'" } else { "" }, b, g)),
-            Tm::Cone(b, i, _, _, _, _) => out.push_str(&format!("cone{}(B{})", if *i { "'" } else { "" }, b)),
-            Tm::LamC(b, _, _) => out.push_str(&format!("LamC(B{})", b)),
-            Tm::LamCU(b, _, _, _) => out.push_str(&format!("LamCU(B{})", b)),
-            Tm::BetaCU(b, _, _, _, _, _) => out.push_str(&format!("betaCU(B{})", b)),
+
+
+
+
+
+
+
+
+
             Tm::Opq(o, a) => {
                 let d = &self.st.opqs[*o as usize];
                 out.push_str(&d.name);
@@ -1229,13 +1189,6 @@ impl Checker {
         Ok(self.st.arr(b2, s2, u2))
     }
 
-    /// a BREP object as the author wrote it when it was named (K6), else B<n>
-    fn pp_brep(&self, b: BrepId, out: &mut String, depth: u32) {
-        match self.st.tms.find(&Tm::Obj(b)) {
-            Some(o) => self.pp_into(o, out, depth + 1),
-            None => out.push_str(&format!("B{}", b)),
-        }
-    }
     pub fn pp_ty(&self, t: TyId) -> String {
         match self.st.tyd(t) {
             Ty::Multi(ins, out) => { let xs: Vec<String> = ins.iter().map(|x| self.pp(*x)).collect(); format!("({} |> {})", xs.join(", "), self.pp(*out)) }
@@ -1842,8 +1795,7 @@ impl Checker {
     fn eqv_cmp_cell(&self, t: TmId) -> bool {
         matches!(
             self.st.tmd(t),
-            Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Cone(..)
-                | Tm::Des(..) | Tm::MM(Mm::CutE(_), _)
+            Tm::Des(..) | Tm::MM(Mm::CutE(_), _)
                 | Tm::Cm(Cmp::Eps(_) | Cmp::LiftE, _, _)
         )
     }
@@ -2067,9 +2019,7 @@ impl Checker {
                 Ok(ty)
             }
             Tm::Ev(x, k, a) => self.check_ev(x, k, &a),
-            Tm::Beta(_, true, ..) | Tm::BetaC(_, true, ..) | Tm::BetaCL(_, true, ..) | Tm::Cone(_, true, ..) => {
-                Err("the primitive inverses β⁻, cone⁻ are not kernel rules (S83): use (DES)'s inv_l".into())
-            }
+
             Tm::Des(k, x) => {
                 let tx = self.infer(x)?;
                 let (b, u, v) = self.arr_parts(tx, "a destructor's argument")?;
@@ -2118,10 +2068,7 @@ impl Checker {
             }
             Tm::Sg(k, b, a) => self.infer_sg(k, b, &a),
             Tm::Res(k, a) => self.infer_res(k, &a),
-            Tm::Obj(b) => {
-                self.check_brep(b)?;
-                Ok(self.st.star)
-            }
+
             Tm::MM(k, a) => self.infer_mm(k, &a),
             Tm::Cm(k, a, b) => self.infer_cm(k, &a, b),
             // (opq): a opaque definition is an operation head over its
@@ -2144,478 +2091,16 @@ impl Checker {
                 }
                 Ok(ty)
             }
-            Tm::Pi(b, m, g) => {
-                self.check_brep(b)?;
-                let o = self.st.tm(Tm::Obj(b));
-                match self.st.breps.get(b).clone() {
-                    Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers (car, ups)".into()),
-                    Brep::Mu(_) => {
-                        let a = self.check_model(b, &m)?;
-                        Ok(self.map_ty(o, a))
-                    }
-                    Brep::Lim(c, th) => {
-                        if !m.is_empty() {
-                            return Err("a limit's leg takes no model".into());
-                        }
-                        let es = self.st.ctxs.get(c).clone();
-                        let e = es.get(g as usize).ok_or("leg index out of range")?;
-                        match self.st.tyv(e.ty) {
-                            Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
-                            Ty::Star => Ok(self.map_ty(o, th[g as usize])),
-                            Ty::Arr(a, u, v) if a != self.st.star => {
-                                let x = match self.st.tyv(a) {
-                                    Ty::Arr(_, x, _) => self.lvl_idx(x)?,
-                                    _ => unreachable!(),
-                                };
-                                let legs: Vec<TmId> = (0..es.len() as u32).map(|i| self.st.tm(Tm::Pi(b, vec![], i))).collect();
-                                self.cone_cell_ty(u, v, x, th[g as usize], &legs, &th)
-                            }
-                            Ty::Arr(_, x, y) => {
-                                let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
-                                let px = self.st.tm(Tm::Pi(b, vec![], xi));
-                                let py = self.st.tm(Tm::Pi(b, vec![], yi));
-                                let rhs = self.comp(px, th[g as usize])?;
-                                let base = self.map_ty(o, th[yi as usize]);
-                                Ok(self.st.arr(base, py, rhs))
-                            }
-                        }
-                    }
-                }
-            }
-            Tm::Lam(b, w, c) => {
-                self.check_brep(b)?;
-                self.check_apex(w)?;
-                let o = self.st.tm(Tm::Obj(b));
-                match self.st.breps.get(b).clone() {
-                    Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers (car, ups)".into()),
-                    Brep::Mu(_) => {
-                        if c.len() != 1 {
-                            return Err("Λ over an initial model takes one body".into());
-                        }
-                        let gens = self.gens_tm(b)?;
-                        let body = self.st.open_tm(c[0], &gens);
-                        let tb = self.infer(body)?;
-                        let exp = self.map_ty(w, gens[0]);
-                        if tb != exp {
-                            return Err(format!("Λ body has type {}, expected {}", self.pp_ty(tb), self.pp_ty(exp)));
-                        }
-                    }
-                    Brep::Lim(..) => self.check_cone(b, w, &c)?,
-                }
-                Ok(self.map_ty(w, o))
-            }
-            Tm::Beta(b, inv, m, w, c, g) => {
-                self.check_brep(b)?;
-                if self.lim_dim2(b) {
-                    return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
-                }
-                let lam = self.st.tm(Tm::Lam(b, w, c.clone()));
-                self.infer(lam)?;
-                let (base, l, r) = match self.st.breps.get(b).clone() {
-                    Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers (car, ups)".into()),
-                    Brep::Mu(_) => {
-                        let a = self.check_model(b, &m)?;
-                        let pi = self.st.tm(Tm::Pi(b, m.clone(), 0));
-                        // S77(p): over a list apex Λc is a multimap, i.e. a
-                        // map out of the list object (S1′)
-                        let l = self.comp(lam, pi)?;
-                        let r = self.st.open_tm(c[0], &m);
-                        (self.map_ty(w, a), l, r)
-                    }
-                    Brep::Lim(ctx, th) => {
-                        let es = self.st.ctxs.get(ctx).clone();
-                        let e = es.get(g as usize).ok_or("β component out of range")?;
-                        match self.st.tyv(e.ty) {
-                            Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
-                            Ty::Star => {
-                                let px = self.st.tm(Tm::Pi(b, vec![], g));
-                                let l = self.comp(lam, px)?;
-                                (self.map_ty(w, th[g as usize]), l, c[g as usize])
-                            }
-                            Ty::Arr(_, x, y) => {
-                                let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
-                                let pf = self.st.tm(Tm::Pi(b, vec![], g));
-                                let px = self.st.tm(Tm::Pi(b, vec![], xi));
-                                let bx = self.st.tm(Tm::Beta(b, false, vec![], w, c.clone(), xi));
-                                let by = self.st.tm(Tm::Beta(b, false, vec![], w, c.clone(), yi));
-                                let s1 = self.whisk_l(lam, pf)?;
-                                let s2 = self.assoc_r(lam, px, th[g as usize])?;
-                                let s3 = self.whisk_r(bx, th[g as usize])?;
-                                let l = self.comp3(s1, s2, s3)?;
-                                let r = self.comp(by, c[g as usize])?;
-                                let tl = self.infer(l)?;
-                                let tr = self.infer(r)?;
-                                if tl != tr {
-                                    return Err("internal: β at an arrow is ill-typed".into());
-                                }
-                                (tl, l, r)
-                            }
-                        }
-                    }
-                };
-                Ok(if inv { self.st.arr(base, r, l) } else { self.st.arr(base, l, r) })
-            }
-            Tm::BetaC(b, inv, m, w, gam) => {
-                self.check_brep(b)?;
-                if !matches!(self.st.breps.get(b), Brep::Mu(_)) {
-                    return Err("β on cells is for initial models".into());
-                }
-                let (c1, c2) = self.body_cell_ends(b, w, gam)?;
-                let lc = self.st.tm(Tm::LamC(b, w, vec![gam]));
-                let pi = self.st.tm(Tm::Pi(b, m.clone(), 0));
-                self.check_model(b, &m)?;
-                let wr = self.whisk_r(lc, pi)?;
-                let b2 = self.st.tm(Tm::Beta(b, false, m.clone(), w, vec![c2], 0));
-                let b1 = self.st.tm(Tm::Beta(b, false, m.clone(), w, vec![c1], 0));
-                let gs = self.st.open_tm(gam, &m);
-                let l = self.comp(wr, b2)?;
-                let r = self.comp(b1, gs)?;
-                let tl = self.infer(l)?;
-                let tr = self.infer(r)?;
-                if tl != tr {
-                    return Err("internal: β on cells is ill-typed".into());
-                }
-                Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
-            }
-            Tm::BetaCL(b, inv, w, c, g) if matches!(self.st.breps.get(b), Brep::Sig(true, _, ..)) => {
-                // slice 2, gap (a): betaC at an arrow entry of a cone with
-                // arrows, read: the old former's 4-cell path_B ⇛ path_A with
-                // the cone formers in place of the old ones (acbca.rs)
-                let n = self.sig_entries(b)?.1.len() - 1;
-                if c.len() != 3 * n || inv {
-                    return Err("betaC at an arrow entry: two cones and the components".into());
-                }
-                let g = g as usize;
-                if g == 0 || g > n || self.cone_legs_at(b, g).is_some() {
-                    return Err("betaC: the read is at an arrow entry only".into());
-                }
-                let ty = self.ac_bca_type(b, w, &c[..n], &c[n..2 * n], &c[2 * n..], g)?;
-                let t = self.infer(ty.path_b)?;
-                Ok(self.st.arr(t, ty.path_b, ty.path_a))
-            }
-            Tm::BetaCL(b, inv, w, c, g) => {
-                // β on a 2-cell between cones of a limit, at an object entry g
-                // (S74(a)): the cylinder of the component m_g along β,
-                //   (Λm ▹ π_g) · β_{c'}(g)  ⇛  β_c(g) · m_g,
-                // the J2 comparison of spec §6.2 at an object generator read
-                // through β. Object entries only.
-                let lc = self.st.tm(Tm::LamC(b, w, c.clone()));
-                self.infer(lc)?;
-                let (ctx, _) = match self.st.breps.get(b).clone() {
-                    Brep::Lim(ctx, th) => (ctx, th),
-                    _ => return Err("betaC with a cone triple is for limits".into()),
-                };
-                let es = self.st.ctxs.get(ctx).clone();
-                let n = es.len();
-                let e = es.get(g as usize).ok_or("β component out of range")?;
-                if c.len() != 3 * n {
-                    return Err("betaC over a limit takes the cones c, c' and one cell per diagram entry".into());
-                }
-                if let Ty::Arr(a0, x, y) = self.st.tyd(e.ty).clone() {
-                    // S74(a′): at an arrow entry, the 4-cell of betacl.rs
-                    if a0 != self.st.star {
-                        return Err("β on cells over a limit at a cell entry of the diagram is not in this slice".into());
-                    }
-                    let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
-                    let th = match self.st.breps.get(b).clone() {
-                        Brep::Lim(_, th) => th,
-                        _ => unreachable!(),
-                    };
-                    let (pb, pa) = self.betacl_arrow(b, w, &c, g, xi, yi, th[g as usize])?;
-                    let t = self.infer(pb)?;
-                    return Ok(if inv { self.st.arr(t, pa, pb) } else { self.st.arr(t, pb, pa) });
-                }
-                let (c1, c2) = (c[..n].to_vec(), c[n..2 * n].to_vec());
-                let pg = self.st.tm(Tm::Pi(b, vec![], g));
-                let wr = self.whisk_r(lc, pg)?;
-                let b2 = self.st.tm(Tm::Beta(b, false, vec![], w, c2, g));
-                let b1 = self.st.tm(Tm::Beta(b, false, vec![], w, c1, g));
-                let l = self.comp(wr, b2)?;
-                let r = self.comp(b1, c[2 * n + g as usize])?;
-                let tl = self.infer(l)?;
-                let tr = self.infer(r)?;
-                if tl != tr {
-                    return Err("internal: β on cells over a limit is ill-typed".into());
-                }
-                Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
-            }
-            Tm::Cone(b, inv, sg, ta, h, cells) => {
-                self.check_brep(b)?;
-                let delta = match self.st.breps.get(b).clone() {
-                    Brep::Mu(d) => d,
-                    _ => return Err("the cone rule is for initial models (Δ nonempty)".into()),
-                };
-                let a = self.check_model(b, &sg)?;
-                let bb = self.check_model(b, &ta)?;
-                let th = self.infer(h)?;
-                if th != self.map_ty(a, bb) {
-                    return Err("cone: h must be a map between the carriers".into());
-                }
-                if cells.len() + 1 != delta.len() {
-                    return Err("cone: one structure cell per entry of Δ (operations and cell variables)".into());
-                }
-                let gt = self.gens_tm(b)?;
-                // per operation: the action S(h) : S(A) → S(B) of its source on h,
-                // when the source mentions X (K8: X, or finite limits of X and fixed objects)
-                let mut src_x: Vec<Option<TmId>> = vec![None; delta.len()];
-                let xv = self.brep_gens[&b][0];
-                for j in 1..delta.len() {
-                    let opened = self.st.open_ty(delta[j].ty, &gt);
-                    let (ba, x, y) = match self.st.tyv(opened) {
-                        Ty::Multi(ins, out) => {
-                            // S77(p), spec §9.3 E2: a multimap operation
-                            // m : (S₁, …, S_k ▸ X) has the structure cell
-                            //   c_m : mcomp(h; σ_m) ⇒ mcomp(τ_m; S₁(h), …, S_k(h))
-                            // (τ_m itself when k = 0), with S_i(h) the source
-                            // action (id(S_i) when S_i is Δ-free).
-                            if out != gt[0] {
-                                return Err(format!("cone: operation {} must have target X", j));
-                            }
-                            let mut acts = vec![];
-                            let mut ins_a = vec![];
-                            for &si in &ins {
-                                let mut ma = HashMap::new();
-                                ma.insert(xv, a);
-                                ins_a.push(self.st.subst_tm(si, &ma, &mut HashMap::new()));
-                                acts.push(self.src_action(si, xv, a, bb, h)?);
-                            }
-                            let l = self.comp(sg[j], h)?;
-                            let r = if acts.is_empty() {
-                                ta[j]
-                            } else {
-                                let mut args = vec![ta[j]];
-                                args.extend(acts);
-                                self.mm(Mm::Comp, args)
-                            };
-                            let base = self.st.multi(ins_a, bb);
-                            let exp = self.st.arr(base, l, r);
-                            let got = self.infer(cells[j - 1])?;
-                            if got != exp {
-                                return Err(format!(
-                                    "cone: structure cell {} has type {}, expected {}",
-                                    j,
-                                    self.pp_ty(got),
-                                    self.pp_ty(exp)
-                                ));
-                            }
-                            if !self.has_mark(cells[j - 1], MK::Inv)? {
-                                return Err(format!("cone: structure cell {} must be inv (strong model morphism)", j));
-                            }
-                            continue;
-                        }
-                        Ty::Arr(ba, x, y) => (ba, x, y),
-                        Ty::Star => return Err("cone: Δ has one sort".into()),
-                        Ty::Eqv(..) | Ty::Gap(..) => return Err("cone: an ≡-type operation of Δ is not in this slice".into()),
-                    };
-                    let got = self.infer(cells[j - 1])?;
-                    let exp = if ba == self.st.star {
-                        // an operation o : S → X (or X → X): c_o : σ_o ; h ⇒ τ_o (or h ; τ_o)
-                        let (_, src) = self.op_source(b, delta[j].ty)?;
-                        if y != gt[0] {
-                            return Err(format!("cone: operation {} must have target X", j));
-                        }
-                        let l = self.comp(sg[j], h)?;
-                        let (base, r) = if self.st.mentions_var(src, &[xv]) {
-                            let mut ma = HashMap::new();
-                            ma.insert(xv, a);
-                            let sa = self.st.subst_tm(src, &ma, &mut HashMap::new());
-                            let sh = self.src_action(src, xv, a, bb, h)?;
-                            src_x[j] = Some(sh);
-                            (self.map_ty(sa, bb), self.comp(sh, ta[j])?)
-                        } else {
-                            (self.map_ty(src, bb), ta[j])
-                        };
-                        self.st.arr(base, l, r)
-                    } else {
-                        // a cell variable l : x ⇒ y between operations (K5):
-                        // c_l : (σ_l ▹ h) ; c_y ⇛ c_x ; τ_l   (S(h) ◃ τ_l if the source mentions X).
-                        // S74: an end may be a projection π_k of the source S;
-                        // its structure cell is β⁻¹ of S(h) at k: π_k ; h ⇒ S(h) ; π_k
-                        let src = match self.st.tyv(ba) {
-                            Ty::Arr(a0, src, _) if a0 == self.st.star => src,
-                            Ty::Multi(..) => return Err(format!(
-                                "cone: cell variable {} lies over a multimap operation; its cone component needs the source action on a list (Agda's slotChain), not in this slice (O2)",
-                                j
-                            )),
-                            _ => return Err(format!(
-                                "cone: cell variable {} sits over cells; model morphisms at dimension ≥ 3 cell variables are not in this slice",
-                                j
-                            )),
-                        };
-                        let sh = if self.st.mentions_var(src, &[xv]) && src != gt[0] {
-                            Some(self.src_action(src, xv, a, bb, h)?)
-                        } else if src == gt[0] {
-                            Some(h)
-                        } else {
-                            None
-                        };
-                        let gens = self.brep_gens[&b].clone();
-                        let mut ends = vec![];
-                        for e in [x, y] {
-                            match self.cell_end(&gens, &gt, src, gt[0], e) {
-                                Some(k) if k < usize::MAX / 2 => {
-                                    if k >= j {
-                                        return Err(format!("cone: cell variable {} must go between earlier operations of Δ", j));
-                                    }
-                                    ends.push(cells[k - 1]);
-                                }
-                                Some(k) => {
-                                    let pk = (usize::MAX - k) as u32;
-                                    if let Some(Tm::Sg(SgK::Lift(0), bbr, sg)) = sh.map(|t| self.st.tmd(t).clone()) {
-                                        // β⁻¹ of the cone's (lift) at the leg
-                                        let e = self.cone_beta_eq(bbr, &sg, pk as usize + 1)?;
-                                        let e = self.esym1(e)?;
-                                        ends.push(self.coh_abs(e)?);
-                                        continue;
-                                    }
-                                    let (bbr, sa, comps) = match sh.map(|t| self.st.tmd(t).clone()) {
-                                        Some(Tm::Lam(bbr, sa, comps)) => (bbr, sa, comps),
-                                        _ => return Err("internal: no source action at a projection end".into()),
-                                    };
-                                    ends.push(self.des_if(true, Tm::Beta(bbr, false, vec![], sa, comps, pk)));
-                                }
-                                None => {
-                                    let idx = gt.iter().position(|g| *g == e);
-                                    match idx {
-                                        Some(xi) if xi >= 1 && xi < j => {
-                                            ends.push(cells[xi - 1]);
-                                        }
-                                        Some(_) => return Err(format!("cone: cell variable {} must go between earlier operations of Δ", j)),
-                                        None => {
-                                            // K-I24: a composite end (a boundary correction).
-                                            // Its structure cell is the naturality cylinder
-                                            // e↑ : e[σ] ; h ⇒ S(h) ; e[τ] of Agda's INIT
-                                            // (`Cyl.cyl` with the filler K₁), built from h
-                                            // and the earlier structure cells. Agda has
-                                            // no cylinder of a source mentioning X other
-                                            // than X itself, so neither does this rule.
-                                            if src != gt[0] && self.st.mentions_var(src, &gens) {
-                                                return Err(format!(
-                                                    "cone: cell variable {} has a composite end over a source mentioning X; its cylinder is not defined (Agda's INIT has none either)",
-                                                    j
-                                                ));
-                                            }
-                                            let mut sgm = HashMap::new();
-                                            let mut tam = HashMap::new();
-                                            for (i, g) in gens.iter().enumerate() {
-                                                sgm.insert(*g, sg[i]);
-                                                tam.insert(*g, ta[i]);
-                                            }
-                                            let cs = cells.clone();
-                                            let jj = j;
-                                            let th = move |k: usize| -> R<TmId> {
-                                                if k == 0 {
-                                                    Ok(h)
-                                                } else if k < jj {
-                                                    Ok(cs[k - 1])
-                                                } else {
-                                                    Err(format!("cone: cell variable {} must go between earlier operations of Δ", jj))
-                                                }
-                                            };
-                                            let c = self.cyl_tm(&gens, e, &sgm, &tam, &th)?;
-                                            self.infer(c).map_err(|er| format!("cone: the cylinder of a composite end of cell variable {} is ill-typed: {}", j, er))?;
-                                            ends.push(c);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        let wr = self.whisk_r(sg[j], h)?;
-                        let l = self.comp(wr, ends[1])?;
-                        let tl = match sh { Some(sh) => self.whisk_l(sh, ta[j])?, None => ta[j] };
-                        let r = self.comp(ends[0], tl)?;
-                        let base = self.infer(l)?;
-                        let tr = self.infer(r)?;
-                        if base != tr {
-                            return Err("internal: the cone component at a cell variable is ill-typed".into());
-                        }
-                        self.st.arr(base, l, r)
-                    };
-                    if got != exp {
-                        return Err(format!(
-                            "cone: structure cell {} has type {}, expected {}",
-                            j,
-                            self.pp_ty(got),
-                            self.pp_ty(exp)
-                        ));
-                    }
-                    if !self.has_mark(cells[j - 1], MK::Inv)? {
-                        return Err(format!("cone: structure cell {} must be inv (strong model morphism)", j));
-                    }
-                }
-                let o = self.st.tm(Tm::Obj(b));
-                let pi = self.st.tm(Tm::Pi(b, sg.clone(), 0));
-                let pt = self.st.tm(Tm::Pi(b, ta.clone(), 0));
-                let l = self.comp(pi, h)?;
-                let base = self.map_ty(o, bb);
-                Ok(if inv { self.st.arr(base, pt, l) } else { self.st.arr(base, l, pt) })
-            }
-            Tm::LamCU(b, u, u2, m) => self.lamcu_ty(b, u, u2, &m),
-            Tm::BetaCU(b, u, u2, m, sg, g) => self.betacu_ty(b, u, u2, &m, &sg, g),
-            Tm::LamC(b, w, c) => {
-                self.check_brep(b)?;
-                if self.lim_dim2(b) {
-                    return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
-                }
-                self.check_apex(w)?;
-                let o = self.st.tm(Tm::Obj(b));
-                match self.st.breps.get(b).clone() {
-                    Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers (car, ups)".into()),
-                    Brep::Mu(_) => {
-                        if c.len() != 1 {
-                            return Err("Λ on cells over an initial model takes one 2-cell body".into());
-                        }
-                        let (c1, c2) = self.body_cell_ends(b, w, c[0])?;
-                        let l1 = self.st.tm(Tm::Lam(b, w, vec![c1]));
-                        let l2 = self.st.tm(Tm::Lam(b, w, vec![c2]));
-                        self.infer(l1)?;
-                        self.infer(l2)?;
-                        let base = self.map_ty(w, o);
-                        Ok(self.st.arr(base, l1, l2))
-                    }
-                    Brep::Lim(ctx, th) => {
-                        let es = self.st.ctxs.get(ctx).clone();
-                        let n = es.len();
-                        if c.len() != 3 * n {
-                            return Err("Λ on cells over a limit takes the cones c, c' and one cell per diagram entry".into());
-                        }
-                        let (c1, rest) = c.split_at(n);
-                        let (c2, m) = rest.split_at(n);
-                        let l1 = self.st.tm(Tm::Lam(b, w, c1.to_vec()));
-                        let l2 = self.st.tm(Tm::Lam(b, w, c2.to_vec()));
-                        self.infer(l1)?;
-                        self.infer(l2)?;
-                        for (j, e) in es.iter().enumerate() {
-                            let got = self.infer(m[j])?;
-                            let exp = match self.st.tyv(e.ty) {
-                                Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
-                                Ty::Star => {
-                                    let base = self.map_ty(w, th[j]);
-                                    self.st.arr(base, c1[j], c2[j])
-                                }
-                                Ty::Arr(_, x, y) => {
-                                    let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
-                                    let wr = self.whisk_r(m[xi as usize], th[j])?;
-                                    let l = self.comp(c1[j], wr)?;
-                                    let r = self.comp(m[yi as usize], c2[j])?;
-                                    let tl = self.infer(l)?;
-                                    self.st.arr(tl, l, r)
-                                }
-                            };
-                            if got != exp {
-                                return Err(format!(
-                                    "Λ on cells: component {} has type {}, expected {}",
-                                    j,
-                                    self.pp_ty(got),
-                                    self.pp_ty(exp)
-                                ));
-                            }
-                        }
-                        let base = self.map_ty(w, o);
-                        Ok(self.st.arr(base, l1, l2))
-                    }
-                }
-            }
+
+
+
+
+
+
+
+
+
+
         }
     }
 
@@ -2626,167 +2111,11 @@ impl Checker {
         }
     }
 
-    /// K8: a 1-dimensional boundary term of a limit diagram: an arrow
-    /// variable, an identity on an object variable, or a binary composite of
-    /// such (spec §5.4.2 with boundaries composites of 1-cells, as Agda's
-    /// ConeT.cone). Returns its source and target object indices.
-    fn diag_path(&self, es: &[Entry], u: TmId) -> R<(u32, u32)> {
-        match self.st.tmd(u).clone() {
-            Tm::Lvl(i) => match self.st.tyv(es[i as usize].ty) {
-                Ty::Arr(a, x, y) if a == self.st.star => Ok((self.lvl_idx(x)?, self.lvl_idx(y)?)),
-                _ => Err("a 2-cell of a diagram must go between paths of arrows".into()),
-            },
-            Tm::Coh(h, sig) if h == self.canon["id0"] => {
-                let x = self.lvl_idx(sig[0])?;
-                Ok((x, x))
-            }
-            Tm::Coh(h, sig) if h == self.canon["comp0"] => {
-                let (a, b) = self.diag_path(es, sig[2])?;
-                let (b2, c) = self.diag_path(es, sig[4])?;
-                if b != b2 {
-                    return Err("internal: ill-typed diagram path".into());
-                }
-                Ok((a, c))
-            }
-            _ => Err("this checker's diagram 2-cells go between identities and composites of arrows (2-dimensional boundaries: ledger S77(r))".into()),
-        }
-    }
 
-    /// P(u) of spec §5.4.2 for a path u of the diagram, given the cone's
-    /// components c over the diagram θ: a 2-cell c_y ⇒ c_x ; θ(u).
-    /// P(f) = c_f; P(id_x) = ru'(c_x); P(f ; g) = (P(g) · (P(f) ▹ θg)) · assoc,
-    /// as `ConeT.P` in `Cones.agda`.
-    fn cone_path(&mut self, u: TmId, c: &[TmId], th: &[TmId]) -> R<TmId> {
-        match self.st.tmd(u).clone() {
-            Tm::Lvl(i) => Ok(c[i as usize]),
-            Tm::Coh(h, sig) if h == self.canon["id0"] => {
-                let x = c[self.lvl_idx(sig[0])? as usize];
-                let tx = self.infer(x)?;
-                let (_, w, tgt) = self.arr_parts(tx, "cone")?;
-                let r = self.canon["ru'"];
-                Ok(self.st.tm(Tm::Coh(r, vec![w, tgt, x])))
-            }
-            Tm::Coh(h, sig) if h == self.canon["comp0"] => {
-                let pf = self.cone_path(sig[2], c, th)?;
-                let pg = self.cone_path(sig[4], c, th)?;
-                let tg = self.st.inst_tm1(sig[4], th);
-                let tf = self.st.inst_tm1(sig[2], th);
-                let x = c[self.lvl_idx(sig[0])? as usize];
-                let wr = self.whisk_r(pf, tg)?;
-                let a = self.canon["assoc"];
-                let (_, w, ox) = { let t = self.infer(x)?; self.arr_parts(t, "cone")? };
-                let (_, _, oy) = { let t = self.infer(tf)?; self.arr_parts(t, "cone")? };
-                let (_, _, oz) = { let t = self.infer(tg)?; self.arr_parts(t, "cone")? };
-                let asc = self.st.tm(Tm::Coh(a, vec![w, ox, x, oy, tf, oz, tg]));
-                // bracketed as Agda's ConeT.P (Cones.agda): (P g ∗₁ (P f ∗₀ g)) ∗₁ a1L
-                let l = self.comp(pg, wr)?;
-                self.comp(l, asc)
-            }
-            _ => Err("internal: not a diagram path".into()),
-        }
-    }
 
-    /// The expected type of a cone component at a diagram 2-cell α : u ⇒ v
-    /// over objects x → y (spec §5.4.1): c_α : P(v) ⇛ P(u) · (c_x ◃ θα).
-    fn cone_cell_ty(&mut self, u: TmId, v: TmId, x: u32, theta_a: TmId, c: &[TmId], th: &[TmId]) -> R<TyId> {
-        let pv = self.cone_path(v, c, th)?;
-        let pu = self.cone_path(u, c, th)?;
-        let wl = self.whisk_l(c[x as usize], theta_a)?;
-        let r = self.comp(pu, wl)?;
-        let base = self.infer(pv)?;
-        let tr = self.infer(r)?;
-        if base != tr {
-            return Err(format!("internal: cone component at a 2-cell is ill-typed ({} vs {})", self.pp_ty(base), self.pp_ty(tr)));
-        }
-        Ok(self.st.arr(base, pv, r))
-    }
 
-    /// Q4.1 option C: report, never require, whether the first base rule of
-    /// ⊢hpol (spec §4.4, positive path 2-polygraphs, `Lim/Hpol.agda`)
-    /// accepts a 2-dimensional diagram context. Changes nothing accepted.
-    fn hpol_report(&mut self, es: &[Entry]) {
-        let mut n = [0usize; 3];
-        let mut why: Option<String> = None;
-        let has_id = |ck: &Checker, t: TmId| -> bool {
-            let mut st = vec![t];
-            while let Some(u) = st.pop() {
-                if let Tm::Coh(h, sig) = ck.st.tmd(u) {
-                    if *h == ck.canon["id0"] {
-                        return true;
-                    }
-                    st.push(sig[2]);
-                    st.push(sig[4]);
-                }
-            }
-            false
-        };
-        for (j, e) in es.iter().enumerate() {
-            match self.st.tyv(e.ty) {
-                Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => {}
-                Ty::Star => n[0] += 1,
-                Ty::Arr(a, u, v) => {
-                    if a == self.st.star {
-                        n[1] += 1;
-                    } else {
-                        n[2] += 1;
-                        if why.is_none() && (has_id(self, u) || has_id(self, v)) {
-                            why = Some(format!("2-cell #{} has an identity in its boundary", j));
-                        }
-                    }
-                }
-            }
-        }
-        if n[2] == 0 {
-            return;
-        }
-        self.reports.push(match why {
-            None => format!(
-                "⊢hpol report: base ({} objects, {} arrows, {} 2-cells) is a positive path 2-polygraph; the fast path would present it by itself (rule not enabled: obligation open, B26)",
-                n[0], n[1], n[2]
-            ),
-            Some(w) => format!(
-                "⊢hpol report: base ({} objects, {} arrows, {} 2-cells) is not accepted by the one implemented ⊢hpol rule, positive path 2-polygraphs ({}); a fast-path checker would present it over a resolution (none is built here); verdicts are unaffected",
-                n[0], n[1], n[2], w
-            ),
-        });
-        self.cnt.reports = self.reports.len() as u64;
-    }
 
-    /// Whether a limit's diagram has a 2-cell (K8: formation, cones and legs
-    /// only; β, η and Λ on cells at 2-cells are not in this slice).
-    fn lim_dim2(&self, b: BrepId) -> bool {
-        match self.st.breps.get(b) {
-            Brep::Lim(c, _) => self.st.ctxs.get(*c).iter().any(|e| match self.st.tyd(e.ty) {
-                Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => false,
-                Ty::Arr(a, _, _) => *a != self.st.star,
-                Ty::Star => false,
-            }),
-            _ => false,
-        }
-    }
 
-    fn check_apex(&mut self, w: TmId) -> R<()> {
-        if self.st.has_dangling_bvar(w) {
-            return Err("the apex W must be over the ambient context alone".into());
-        }
-        // S77(p): a list apex ⟪W₁, …, W_k⟫ (spec §9.3 E1)
-        if let Tm::MM(Mm::Lst, ws) = self.st.tmd(w).clone() {
-            if ws.len() == 1 {
-                return Err("a list apex has k ≠ 1 items (write the object itself)".into());
-            }
-            for x in ws {
-                if self.infer(x)? != self.st.star {
-                    return Err("a list apex's items must be objects".into());
-                }
-            }
-            return Ok(());
-        }
-        let tw = self.infer(w)?;
-        if tw != self.st.star {
-            return Err("the apex W must be an object".into());
-        }
-        Ok(())
-    }
 
     /// Open a 2-cell body over a Mu and return its two ends, closed.
     /// The subject of an evidence node.
@@ -2889,126 +2218,9 @@ impl Checker {
         Ok(ty)
     }
 
-    /// κ_u,g : u;π_b ⇒ (u;π_a);θ_g, u's cone component at an arrow entry g.
-    fn cone_at_arrow(&mut self, b: BrepId, u: TmId, g: u32, xi: u32, th: TmId) -> R<TmId> {
-        let pg = self.st.tm(Tm::Pi(b, vec![], g));
-        let px = self.st.tm(Tm::Pi(b, vec![], xi));
-        let s1 = self.whisk_l(u, pg)?;
-        let s2 = self.assoc_r(u, px, th)?;
-        self.comp(s1, s2)
-    }
 
-    /// (Λ on cells) with arbitrary ends (S83, spec §9.3): u, u′ : W → B
-    /// parallel, the components as in `Tm::LamCU`; type u ⇒ u′.
-    fn lamcu_ty(&mut self, b: BrepId, u: TmId, u2: TmId, m: &[TmId]) -> R<TyId> {
-        self.check_brep(b)?;
-        if self.lim_dim2(b) {
-            return Err("β, η and Λ on cells over a limit with a 2-dimensional diagram are not in this slice (K8; formation, cones and legs are)".into());
-        }
-        let tu = self.infer(u)?;
-        let tu2 = self.infer(u2)?;
-        if tu != tu2 {
-            return Err("Λ on cells: the ends are not parallel".into());
-        }
-        let (b0, w, o) = self.arr_parts(tu, "Λ on cells' end")?;
-        if b0 != self.st.star || o != self.st.tm(Tm::Obj(b)) {
-            return Err("Λ on cells: the ends must be maps into the BREP object".into());
-        }
-        let _ = w;
-        match self.st.breps.get(b).clone() {
-            Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
-            Brep::Mu(_) => {
-                if m.len() != 1 {
-                    return Err("Λ on cells over an initial model takes one 2-cell body".into());
-                }
-                let gt = self.gens_tm(b)?;
-                let pv = self.st.tm(Tm::Pi(b, gt.clone(), 0));
-                let g = self.st.open_tm(m[0], &gt);
-                let tg = self.infer(g)?;
-                let l = self.comp(u, pv)?;
-                let r = self.comp(u2, pv)?;
-                let tl = self.infer(l)?;
-                let want = self.st.arr(tl, l, r);
-                if tg != want {
-                    return Err(format!("Λ on cells: the body has type {}, expected {}", self.pp_ty(tg), self.pp_ty(want)));
-                }
-            }
-            Brep::Lim(ctx, th) => {
-                let es = self.st.ctxs.get(ctx).clone();
-                if m.len() != es.len() {
-                    return Err("Λ on cells with given ends takes one cell per diagram entry".into());
-                }
-                for (j, e) in es.iter().enumerate() {
-                    let exp = match self.st.tyv(e.ty) {
-                        Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
-                        Ty::Star => {
-                            let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
-                            let l = self.comp(u, pj)?;
-                            let r = self.comp(u2, pj)?;
-                            let tl = self.infer(l)?;
-                            self.st.arr(tl, l, r)
-                        }
-                        Ty::Arr(_, x, y) => {
-                            let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
-                            let pg = self.st.tm(Tm::Pi(b, vec![], j as u32));
-                            let px = self.st.tm(Tm::Pi(b, vec![], xi));
-                            let s1 = self.whisk_l(u, pg)?;
-                            let s2 = self.assoc_r(u, px, th[j])?;
-                            let s3 = self.whisk_r(m[xi as usize], th[j])?;
-                            let l = self.comp3(s1, s2, s3)?;
-                            let k2 = self.cone_at_arrow(b, u2, j as u32, xi, th[j])?;
-                            let r = self.comp(m[yi as usize], k2)?;
-                            let tl = self.infer(l)?;
-                            self.st.arr(tl, l, r)
-                        }
-                    };
-                    let got = self.infer(m[j])?;
-                    if got != exp {
-                        return Err(format!("Λ on cells: component {} has type {}, expected {}", j, self.pp_ty(got), self.pp_ty(exp)));
-                    }
-                }
-            }
-        }
-        Ok(self.st.arr(tu, u, u2))
-    }
 
-    /// The comparison of Λ on cells with arbitrary ends (inv).
-    fn betacu_ty(&mut self, b: BrepId, u: TmId, u2: TmId, m: &[TmId], sg: &[TmId], g: u32) -> R<TyId> {
-        let lc = self.st.tm(Tm::LamCU(b, u, u2, m.to_vec()));
-        self.infer(lc)?;
-        let (pj, r) = match self.st.breps.get(b).clone() {
-            Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
-            Brep::Mu(_) => {
-                self.check_model(b, sg)?;
-                (self.st.tm(Tm::Pi(b, sg.to_vec(), 0)), self.st.open_tm(m[0], sg))
-            }
-            Brep::Lim(ctx, _) => {
-                if !sg.is_empty() {
-                    return Err("the comparison of Λ on cells over a limit takes no model".into());
-                }
-                let es = self.st.ctxs.get(ctx).clone();
-                match es.get(g as usize).map(|e| self.st.tyv(e.ty)) {
-                    Some(Ty::Star) => {}
-                    _ => return Err("the comparison of Λ on cells is at an object entry in this slice".into()),
-                }
-                (self.st.tm(Tm::Pi(b, vec![], g)), m[g as usize])
-            }
-        };
-        let l = self.whisk_r(lc, pj)?;
-        let tl = self.infer(l)?;
-        let tr = self.infer(r)?;
-        if tl != tr {
-            return Err(format!("internal: the comparison's ends differ ({} against {})", self.pp_ty(tl), self.pp_ty(tr)));
-        }
-        Ok(self.st.arr(tl, l, r))
-    }
 
-    /// A primitive comparison or (inv) its (DES) inverse inv_l (S83: the
-    /// primitive inverses β⁻, η⁻, cone⁻ are gone).
-    pub fn des_if(&mut self, inv: bool, t: Tm) -> TmId {
-        let t = self.st.tm(t);
-        if inv { self.des(DesKind::L, t).unwrap_or_else(|_| self.st.tm(Tm::Des(DesKind::L, t))) } else { t }
-    }
 
     /// η_f, or (inv) its (DES) inverse.
     pub fn eta_s(&mut self, b: BrepId, inv: bool, f: TmId) -> R<TmId> {
@@ -3022,98 +2234,11 @@ impl Checker {
             let e = if inv { self.esym1(e)? } else { e };
             return self.coh_abs(e);
         }
-        let e = self.brep_eta(b, f)?;
-        Ok(if inv { self.des(DesKind::L, e)? } else { e })
+        unreachable!()
     }
 
-    /// η_f := Λ on cells from Λ(π ∘ f) to f, with the β cells of Λ(π ∘ f)
-    /// as components (S83, spec §9.3). Its triangle is the comparison.
-    pub fn brep_eta(&mut self, b: BrepId, f: TmId) -> R<TmId> {
-        let tf = self.infer(f)?;
-        let (_, w, _) = self.arr_parts(tf, "η's argument")?;
-        match self.st.breps.get(b).clone() {
-            Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
-            Brep::Mu(_) => {
-                let gens = self.brep_gens[&b].clone();
-                let gt = self.gens_tm(b)?;
-                let pv = self.st.tm(Tm::Pi(b, gt.clone(), 0));
-                let c = self.comp(f, pv)?;
-                let c = self.st.close_tm(c, &gens);
-                let lam = self.st.tm(Tm::Lam(b, w, vec![c]));
-                let be = self.st.tm(Tm::Beta(b, false, gt, w, vec![c], 0));
-                let body = self.st.close_tm(be, &gens);
-                Ok(self.st.tm(Tm::LamCU(b, lam, f, vec![body])))
-            }
-            Brep::Lim(ctx, th) => {
-                let es = self.st.ctxs.get(ctx).clone();
-                let mut cone = vec![];
-                for (j, e) in es.iter().enumerate() {
-                    let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
-                    match self.st.tyv(e.ty) {
-                        Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
-                        Ty::Star => cone.push(self.comp(f, pj)?),
-                        Ty::Arr(_, x, _) => {
-                            let xi = self.lvl_idx(x)?;
-                            cone.push(self.cone_at_arrow(b, f, j as u32, xi, th[j])?);
-                        }
-                    }
-                }
-                let lam = self.st.tm(Tm::Lam(b, w, cone.clone()));
-                let m: Vec<TmId> = (0..es.len()).map(|j| self.st.tm(Tm::Beta(b, false, vec![], w, cone.clone(), j as u32))).collect();
-                Ok(self.st.tm(Tm::LamCU(b, lam, f, m)))
-            }
-        }
-    }
 
-    pub fn body_cell_ends(&mut self, b: BrepId, w: TmId, gam: TmId) -> R<(TmId, TmId)> {
-        let gens = self.brep_gens[&b].clone();
-        let gt = self.gens_tm(b)?;
-        let g = self.st.open_tm(gam, &gt);
-        let tg = self.infer(g)?;
-        let (base, c1, c2) = self.arr_parts(tg, "Λ on cells")?;
-        if base != self.map_ty(w, gt[0]) {
-            return Err("Λ on cells: the body must be a 2-cell between maps W → X".into());
-        }
-        Ok((self.st.close_tm(c1, &gens), self.st.close_tm(c2, &gens)))
-    }
 
-    fn check_cone(&mut self, b: BrepId, w: TmId, c: &[TmId]) -> R<()> {
-        let (ctx, th) = match self.st.breps.get(b).clone() {
-            Brep::Lim(c, t) => (c, t),
-            _ => unreachable!(),
-        };
-        let es = self.st.ctxs.get(ctx).clone();
-        if c.len() != es.len() {
-            return Err(format!("a cone over this diagram has {} components, got {}", es.len(), c.len()));
-        }
-        for (j, e) in es.iter().enumerate() {
-            let exp = match self.st.tyv(e.ty) {
-                Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
-                Ty::Star => self.map_ty(w, th[j]),
-                Ty::Arr(a, u, v) if a != self.st.star => {
-                    let x = match self.st.tyv(a) {
-                        Ty::Arr(_, x, _) => self.lvl_idx(x)?,
-                        _ => unreachable!(),
-                    };
-                    self.cone_cell_ty(u, v, x, th[j], c, &th)?
-                }
-                Ty::Arr(_, x, y) => {
-                    let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
-                    let r = self.comp(c[xi as usize], th[j])?;
-                    let base = self.map_ty(w, th[yi as usize]);
-                    self.st.arr(base, c[yi as usize], r)
-                }
-            };
-            let got = self.infer(c[j])?;
-            if got != exp {
-                return Err(format!("cone component {} has type {}, expected {}", j, self.pp_ty(got), self.pp_ty(exp)));
-            }
-            if e.marks.inv && !self.has_mark(c[j], MK::Inv)? {
-                return Err(format!("cone component {} is over a marked arrow and must be inv", j));
-            }
-        }
-        Ok(())
-    }
 
     // ---------------------------------------------------------------
     // BREP objects and models.
@@ -3124,375 +2249,18 @@ impl Checker {
         }
         match self.st.breps.get(b).clone() {
             Brep::Sig(last, es, ..) => self.check_sig(b, last, &es)?,
-            Brep::Lim(c, th) => {
-                let es = self.st.ctxs.get(c).clone();
-                for e in &es {
-                    match self.st.tyv(e.ty) {
-                        Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
-                        Ty::Star => {
-                            if !e.marks.is_empty() {
-                                return Err("diagram objects carry no marks".into());
-                            }
-                        }
-                        Ty::Arr(a, u, v) if a != self.st.star => {
-                            let (x, y) = match self.st.tyv(a) {
-                                Ty::Arr(a0, x, y) if a0 == self.st.star => (x, y),
-                                _ => return Err("this checker's limits are over diagrams of dimension ≤ 2 (ledger S77(r))".into()),
-                            };
-                            let (xi, yi) = (self.lvl_idx(x)?, self.lvl_idx(y)?);
-                            let (ux, uy) = self.diag_path(&es, u)?;
-                            let (vx, vy) = self.diag_path(&es, v)?;
-                            if (ux, uy) != (xi, yi) || (vx, vy) != (xi, yi) {
-                                return Err("internal: ill-typed diagram 2-cell".into());
-                            }
-                            if e.marks.ps || !e.marks.obj_part().is_empty() {
-                                return Err("a diagram 2-cell is marked by inv or not at all".into());
-                            }
-                        }
-                        Ty::Arr(a, x, y) => {
-                            if a != self.st.star {
-                                return Err("this checker's limits are over diagrams of dimension ≤ 2 (ledger S77(r))".into());
-                            }
-                            self.lvl_idx(x)?;
-                            self.lvl_idx(y)?;
-                            if e.marks.ps || !e.marks.obj_part().is_empty() {
-                                return Err("a diagram arrow is marked by inv (pseudo) or not at all".into());
-                            }
-                        }
-                    }
-                }
-                self.check_sub(c, &th, false)?;
-                self.hpol_report(&es);
-            }
-            Brep::Mu(es) => {
-                if es.is_empty() || es[0].ty != self.st.star {
-                    return Err("an initial model's bound context starts with its sort X : *".into());
-                }
-                if es[0].marks.inv || es[0].marks.ps {
-                    return Err("the sort carries object marks only".into());
-                }
-                // S74: ‖A‖_n is μ(X : ⋆^{grpd}, g, sq : u₀ → v₀); the old
-                // trunc half of (O-init) is gone
-                if es[0].marks.trunc.is_some() {
-                    return Err("the sort of μ carries no trunc mark: truncation is defined (S74), and ‖A‖_n is μ(X : *^{grpd}, …, sq : u₀ → v₀ over P_{n+2}(X)) with a recursive cell constructor".into());
-                }
-                let mut gens: Vec<VarId> = vec![];
-                let mut gtm: Vec<TmId> = vec![];
-                let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
-                for (j, e) in es.iter().enumerate() {
-                    let ty = self.st.open_ty(e.ty, &gtm);
-                    if j > 0 {
-                        self.check_ty(ty)?;
-                        self.positive(&gens, &gtm, ty, e)?;
-                    }
-                    let nm = names.get(j).cloned().unwrap_or(format!("^{}", j));
-                    let v = self.st.fresh_var(&nm, ty, e.marks);
-                    gens.push(v);
-                    gtm.push(self.st.var(v));
-                }
-                self.brep_gens.insert(b, gens);
-            }
+
+
         }
         self.brep_ok.insert(b, ());
         Ok(())
     }
 
-    /// Source condition of this slice (K8): X, a Δ-free object, or a finite
-    /// limit whose object entries are such sources and whose arrows are Δ-free.
-    fn positive_src(&mut self, gens: &[VarId], x: TmId, s: TmId) -> bool {
-        if s == x || !self.st.mentions_var(s, gens) {
-            return true;
-        }
-        if let Tm::Sg(SgK::Car(0), cb, a0) = self.st.tmd(s).clone() {
-            // item 4, slice 1: a discrete cone, as the limit it stands for
-            if let (true, true, Some(legs)) = (a0.is_empty(), true, self.cone_legs(cb)) {
-                return legs.iter().all(|&l| self.positive_src(gens, x, l));
-            }
-            // slice 2: a cone with arrows, as the Lim{…} it stands for (an
-            // arrow's θ fixed or an identity of X, S74)
-            if a0.is_empty() && self.is_arrow_cone(cb) {
-                let n = match self.st.breps.get(cb) { Brep::Sig(_, es, ..) => es.len(), _ => 0 };
-                for j in 1..n {
-                    if let Some(l) = self.cone_legs_at(cb, j) {
-                        if !self.positive_src(gens, x, l) {
-                            return false;
-                        }
-                    } else {
-                        let Ok((_, _, th)) = self.ac_arrow_ends(cb, j) else { return false };
-                        if self.st.mentions_var(th, gens) && !self.id_of_x(th, x) {
-                            return false;
-                        }
-                    }
-                }
-                return true;
-            }
-            // slice 5: a first structure in a fresh sort Y with X a parameter,
-            // as the colimit it stands for (S77(m))
-            if let (true, Brep::Sig(false, es, _, st)) = (a0.is_empty(), self.st.breps.get(cb).clone()) {
-                if !st.is_empty() {
-                    return false;
-                }
-                let Ok(igt) = self.mf_gens_tm(cb) else { return false };
-                return es.iter().skip(1).all(|e| {
-                    let t = self.st.open_ty(e.ty, &igt);
-                    match self.st.tyv(t) {
-                        Ty::Arr(a0, src, tgt) if a0 == self.st.star && tgt == igt[0] => self.positive_src(gens, x, src),
-                        _ => !self.ty_mentions(t, gens),
-                    }
-                });
-            }
-        }
-        let lb = match self.st.tmd(s).clone() {
-            Tm::Obj(lb) => lb,
-            // S77(m), spec §9.3: ⊗ of positive sources (E2 allows X ⊗ X),
-            // cotensors P\S and S/P by fixed objects P
-            Tm::MM(Mm::Tensor, a) => return self.positive_src(gens, x, a[0]) && self.positive_src(gens, x, a[1]),
-            Tm::MM(Mm::LRes, a) => return !self.st.mentions_var(a[0], gens) && self.positive_src(gens, x, a[1]),
-            Tm::MM(Mm::RRes, a) => return !self.st.mentions_var(a[1], gens) && self.positive_src(gens, x, a[0]),
-            // O2 (review of PR 1116): the list object ⟪S₁ … S_k⟫ of positive
-            // sources, as in Agda's INIT positivity (S1′: a multimap operation
-            // is a map out of it, so a cell variable may lie over one)
-            Tm::MM(Mm::Lst, a) => return a.iter().all(|t| self.positive_src(gens, x, *t)),
-            _ => return false,
-        };
-        match self.st.breps.get(lb).clone() {
-            Brep::Sig(..) => return false,
-            // S77(m): a colimit, i.e. an initial model M(X) whose bound sort Y
-            // is the only sort, whose entries are operations into Y, and whose
-            // sources are positive in X (and in Y, by M's own check)
-            Brep::Mu(es) => {
-                if self.check_brep(lb).is_err() {
-                    return false;
-                }
-                let ig = match self.brep_gens.get(&lb).cloned() {
-                    Some(g) => g,
-                    None => return false,
-                };
-                let igt: Vec<TmId> = ig.iter().map(|v| self.st.var(*v)).collect();
-                if es[0].ty != self.st.star {
-                    return false;
-                }
-                es.iter().skip(1).all(|e| {
-                    let t = self.st.open_ty(e.ty, &igt);
-                    match self.st.tyv(t) {
-                        Ty::Arr(a0, src, tgt) if a0 == self.st.star && tgt == igt[0] => self.positive_src(gens, x, src),
-                        _ => !self.ty_mentions(t, gens),
-                    }
-                })
-            }
-            Brep::Lim(c, th) => {
-                let es = self.st.ctxs.get(c).clone();
-                es.iter().enumerate().all(|(j, e)| {
-                    if e.ty == self.st.star {
-                        self.positive_src(gens, x, th[j])
-                    } else {
-                        // S74: an identity arrow of X (P_m(X) = lim of const X)
-                        !self.st.mentions_var(th[j], gens) || self.id_of_x(th[j], x)
-                    }
-                })
-            }
-        }
-    }
 
-    /// The extra condition on the source of an operation marked `inv` (spec
-    /// §9.3): it must preserve limits in X, i.e. obey the target condition: X,
-    /// ⊤, finite limits of such objects, and cotensors by fixed objects. A
-    /// fixed source A is not allowed: (X, d : A → X inv, p : ⊤ → X) has no
-    /// initial model, and joins any two points of A.
-    fn limit_src(&mut self, gens: &[VarId], x: TmId, s: TmId) -> bool {
-        if s == x {
-            return true;
-        }
-        match self.st.tmd(s).clone() {
-            Tm::MM(Mm::LRes, a) => !self.st.mentions_var(a[0], gens) && self.limit_src(gens, x, a[1]),
-            Tm::MM(Mm::RRes, a) => !self.st.mentions_var(a[1], gens) && self.limit_src(gens, x, a[0]),
-            Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() && self.cone_legs(cb).is_some() => {
-                let legs = self.cone_legs(cb).unwrap();
-                legs.iter().all(|&l| self.limit_src(gens, x, l))
-            }
-            Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() && self.is_arrow_cone(cb) => {
-                let n = match self.st.breps.get(cb) { Brep::Sig(_, es, ..) => es.len(), _ => 0 };
-                (1..n).all(|j| match self.cone_legs_at(cb, j) {
-                    Some(l) => self.limit_src(gens, x, l),
-                    None => true,
-                })
-            }
-            Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
-                Brep::Sig(..) => return false,
-                Brep::Lim(c, th) => {
-                    let es = self.st.ctxs.get(c).clone();
-                    es.iter().enumerate().all(|(j, e)| e.ty != self.st.star || self.limit_src(gens, x, th[j]))
-                }
-                Brep::Mu(_) => false,
-            },
-            _ => false,
-        }
-    }
 
-    /// The positivity check for this slice: an operation S → X with S the sort
-    /// or an object not mentioning Δ, or a 2-cell between two such operations
-    /// with a Δ-free source.
-    fn positive(&mut self, gens: &[VarId], gtm: &[TmId], ty: TyId, e: &Entry) -> R<()> {
-        if !e.marks.obj_part().is_empty() || e.marks.ps {
-            return Err("an operation of Δ may be marked inv only".into());
-        }
-        let x = gtm[0];
-        match self.st.tyv(ty) {
-            // S77(p), spec §9.3 E2: a multimap operation (S₁, …, S_k ▸ X)
-            // with every S_i a source
-            Ty::Multi(ins, out) => {
-                if e.marks.inv {
-                    return Err("a multimap operation of Δ may not be marked inv (spec §9.3)".into());
-                }
-                if out != x {
-                    return Err("a multimap operation of Δ has target X in this slice (spec §9.3 E2)".into());
-                }
-                for s in ins {
-                    if !self.positive_src(gens, x, s) {
-                        return Err("a multimap operation's inputs must be sources (spec §9.3 E2)".into());
-                    }
-                }
-                Ok(())
-            }
-            Ty::Arr(a, s, t) if a == self.st.star => {
-                if t != x {
-                    return Err("this checker's positive contexts have operations with target X (operations into homs and cotensors: ledger S77(q))".into());
-                }
-                if e.marks.inv && !self.limit_src(gens, x, s) {
-                    return Err("the source of an operation marked inv must preserve limits in X: X, ⊤, finite limits of these and cotensors by fixed objects (spec §9.3)".into());
-                }
-                if !self.positive_src(gens, x, s) {
-                    return Err("an operation's source must be built from X and objects not mentioning Δ by finite limits (fixed arrows), colimits (initial models in a fresh sort with X a parameter), ⊗, and cotensors P\\S, S/P by fixed P (spec §9.3)".into());
-                }
-                Ok(())
-            }
-            Ty::Arr(a, s, t) => {
-                if let Ty::Arr(a0, src, tgt) = self.st.tyv(a) {
-                    if a0 == self.st.star && tgt == x && !self.st.mentions_var(src, gens) && gtm.contains(&s) && gtm.contains(&t) {
-                        return Ok(());
-                    }
-                    // S74: a recursive cell constructor over a K8 source S(X)
-                    // whose ends are projections of S onto its X entries or
-                    // operations with source S (‖A‖₋₁'s sq : π₁ ⇒ π₂ over X × X)
-                    if a0 == self.st.star
-                        && tgt == x
-                        && src != x
-                        && self.st.mentions_var(src, gens)
-                        && self.positive_src(gens, x, src)
-                        && self.cell_end(gens, gtm, src, x, s).is_some()
-                        && self.cell_end(gens, gtm, src, x, t).is_some()
-                    {
-                        return Ok(());
-                    }
-                }
-                // S74: a higher recursive cell constructor between two parallel
-                // projections of a source S(X) at entries above the objects
-                // (‖A‖₀'s sq : π_f ⇒ π_g over P₂(X), ‖A‖₁'s over P₃(X))
-                if let (Tm::Pi(l1, m1, j1), Tm::Pi(l2, m2, j2)) = (self.st.tmd(s).clone(), self.st.tmd(t).clone()) {
-                    if l1 == l2 && m1.is_empty() && m2.is_empty() && j1 != j2 {
-                        let src = self.st.tm(Tm::Obj(l1));
-                        if let Brep::Lim(c, _) = self.st.breps.get(l1).clone() {
-                            let es = self.st.ctxs.get(c).clone();
-                            let higher = es[j1 as usize].ty != self.st.star && es[j1 as usize].ty == es[j2 as usize].ty;
-                            let mut b0 = a;
-                            while let Ty::Arr(bb, _, _) = self.st.tyd(b0).clone() {
-                                if bb == self.st.star {
-                                    break;
-                                }
-                                b0 = bb;
-                            }
-                            let over = matches!(self.st.tyd(b0).clone(), Ty::Arr(a0, s0, t0) if a0 == self.st.star && s0 == src && t0 == x);
-                            if higher && over && self.st.mentions_var(src, gens) && self.positive_src(gens, x, src) {
-                                return Ok(());
-                            }
-                        }
-                    }
-                }
-                // K-I24 (spec §9.3, boundary corrections): a cell of any
-                // dimension whose underlying map type is S → X with S a
-                // source, and whose ends are any terms of that type over
-                // Γ, Δ (the telescope check typed them), as Agda's INIT
-                // positivity has it
-                let mut b0 = a;
-                while let Ty::Arr(bb, _, _) = self.st.tyd(b0).clone() {
-                    if bb == self.st.star {
-                        break;
-                    }
-                    b0 = bb;
-                }
-                if let Ty::Arr(a0, src, tgt) = self.st.tyd(b0).clone() {
-                    if a0 == self.st.star && tgt == x && (src == x || !self.st.mentions_var(src, gens) || self.positive_src(gens, x, src)) {
-                        return Ok(());
-                    }
-                }
-                Err("a cell variable of Δ must lie over a map S → X with S a source (spec §9.3)".into())
-            }
-            Ty::Eqv(..) | Ty::Gap(..) => Err("an ≡-type entry of Δ is not in this slice".into()),
-            Ty::Star => Err("only the first entry of Δ is a sort in this slice".into()),
-        }
-    }
 
-    /// Is t an identity (of any level) on X: id(X), id(id(X)), …?
-    fn ty_mentions(&mut self, t: TyId, vs: &[VarId]) -> bool {
-        match self.st.tyv(t) {
-            Ty::Star => false,
-            Ty::Arr(b, x, y) | Ty::Eqv(b, x, y) | Ty::Gap(_, b, x, y) => self.ty_mentions(b, vs) || self.st.mentions_var(x, vs) || self.st.mentions_var(y, vs),
-            Ty::Multi(ins, out) => ins.iter().any(|&i| self.st.mentions_var(i, vs)) || self.st.mentions_var(out, vs),
-        }
-    }
 
-    /// t is an iterated identity of x: id(x), id(id(x)), … up to t's own
-    /// dimension (no fixed depth)
-    fn id_of_x(&mut self, t: TmId, x: TmId) -> bool {
-        let Ok(tt) = self.infer(t) else { return false };
-        let d = self.st.ty_dim(tt);
-        let mut cur = x;
-        for _ in 0..=d {
-            match self.id(cur) {
-                Ok(i) if i == t => return true,
-                Ok(i) => cur = i,
-                Err(_) => return false,
-            }
-        }
-        false
-    }
 
-    /// S74: an end of a recursive cell constructor over the source `src`
-    /// (opened): an operation of Δ with source `src` (its index), or a
-    /// projection of `src` onto an entry X (the projection's entry, as
-    /// usize::MAX − entry).
-    fn cell_end(&mut self, gens: &[VarId], gtm: &[TmId], src: TmId, x: TmId, e: TmId) -> Option<usize> {
-        if let Some(k) = gtm.iter().position(|g| *g == e) {
-            if k >= 1 {
-                if let Ty::Arr(a0, s0, t0) = self.st.tyv(self.st.vars[gens[k] as usize].ty) {
-                    if a0 == self.st.star && s0 == src && t0 == x {
-                        return Some(k);
-                    }
-                }
-            }
-            return None;
-        }
-        if let Tm::Sg(SgK::Up(j), lb, a0) = self.st.tmd(e).clone() {
-            // item 4, slice 1: a projection of a cone, as `usize::MAX - (j - 1)`
-            if a0.is_empty() && j >= 1 && self.st.tm(Tm::Sg(SgK::Car(0), lb, vec![])) == src {
-                if let Some(legs) = self.cone_legs(lb) {
-                    if legs.get(j as usize - 1) == Some(&x) {
-                        return Some(usize::MAX - (j as usize - 1));
-                    }
-                }
-            }
-        }
-        if let Tm::Pi(lb, m, j) = self.st.tmd(e).clone() {
-            if m.is_empty() && self.st.tm(Tm::Obj(lb)) == src {
-                if let Brep::Lim(c, th) = self.st.breps.get(lb).clone() {
-                    if self.st.ctxs.get(c)[j as usize].ty == self.st.star && th[j as usize] == x {
-                        return Some(usize::MAX - j as usize);
-                    }
-                }
-            }
-        }
-        None
-    }
 
     pub fn gens_tm(&mut self, b: BrepId) -> R<Vec<TmId>> {
         self.check_brep(b)?;
@@ -3584,70 +2352,10 @@ impl Checker {
                 return self.src_action_first(s, xv, a, bb, h);
             }
         }
-        let lb = match self.st.tmd(s).clone() {
-            Tm::Obj(lb) => lb,
-            Tm::MM(k @ (Mm::Tensor | Mm::LRes | Mm::RRes), args) => return self.src_action_mm(k, &args, xv, a, bb, h),
-            _ => return Err("cone: an operation's source must be built from X and fixed objects by finite limits, colimits, ⊗ and cotensors".into()),
-        };
-        let (c, th) = match self.st.breps.get(lb).clone() {
-            Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
-            Brep::Lim(c, th) => (c, th),
-            Brep::Mu(es) => return self.src_action_mu(lb, &es, xv, a, bb, h),
-        };
-        let (mut ma, mut mb) = (HashMap::new(), HashMap::new());
-        ma.insert(xv, a);
-        mb.insert(xv, bb);
-        let sa = self.st.subst_tm(s, &ma, &mut HashMap::new());
-        let sb = self.st.subst_tm(s, &mb, &mut HashMap::new());
-        let (ba, bbr) = match (self.st.tmd(sa).clone(), self.st.tmd(sb).clone()) {
-            (Tm::Obj(x), Tm::Obj(y)) => (x, y),
-            _ => unreachable!(),
-        };
-        let es = self.st.ctxs.get(c).clone();
-        // S77(m): a diagram arrow f : x → y may be X's identity (the lax
-        // arrow object, P₂(X)); diagram cells above dimension 1 that
-        // mention X (P₃(X): ‖A‖₁) are not in this slice
-        let star = self.st.star;
-        let xt = self.st.var(xv);
-        let idx = self.id(xt)?;
-        for (j, e) in es.iter().enumerate() {
-            if e.ty == star || !self.st.mentions_var(th[j], &[xv]) {
-                continue;
-            }
-            let one = matches!(self.st.tyv(e.ty), Ty::Arr(a0, _, _) if a0 == star);
-            if !one || th[j] != idx {
-                return Err("cone: the action of a source whose diagram cells above dimension 1 mention X (P₃(X): ‖A‖₁), or whose arrows mention X other than as X's identity, is not in this slice".into());
-            }
+        match self.st.tmd(s).clone() {
+            Tm::MM(k @ (Mm::Tensor | Mm::LRes | Mm::RRes), args) => self.src_action_mm(k, &args, xv, a, bb, h),
+            _ => Err("cone: an operation's source must be built from X and fixed objects by finite limits, colimits, ⊗ and cotensors".into()),
         }
-        let mut comps = vec![];
-        for (j, e) in es.iter().enumerate() {
-            let pj = self.st.tm(Tm::Pi(ba, vec![], j as u32));
-            if e.ty == star && self.st.mentions_var(th[j], &[xv]) {
-                let sub = self.src_action(th[j], xv, a, bb, h)?;
-                comps.push(self.comp(pj, sub)?);
-            } else if e.ty != star && self.st.mentions_var(th[j], &[xv]) {
-                // at an identity arrow f : x → y of X, with π_f : π_y ⇒ π_x ; id(A):
-                //   c_f := ((π_f ▹ h) ; (ru(π_x) ▹ h)) ; ru'(π_x ; h)
-                //        : π_y ; h ⇒ (π_x ; h) ; id(B)
-                let xi = match self.st.tyv(e.ty) {
-                    Ty::Arr(_, x, _) => self.lvl_idx(x)?,
-                    _ => unreachable!(),
-                };
-                let px = self.st.tm(Tm::Pi(ba, vec![], xi));
-                let s1 = self.whisk_r(pj, h)?;
-                let r = self.ru(px)?;
-                let s2 = self.whisk_r(r, h)?;
-                let pxh = self.comp(px, h)?;
-                let s3 = self.ru_inv(pxh)?;
-                let s12 = self.comp(s1, s2)?;
-                comps.push(self.comp(s12, s3)?);
-            } else {
-                comps.push(pj);
-            }
-        }
-        let lam = self.st.tm(Tm::Lam(bbr, sa, comps));
-        self.infer(lam)?;
-        Ok(lam)
     }
 
     /// S77(m): the action of S₁ ⊗ S₂ (mcomp of the pairing with S₁(h), S₂(h),
@@ -3695,69 +2403,6 @@ impl Checker {
         Ok(r)
     }
 
-    /// S77(m): the action M(h) : M(A) → M(B) of a colimit source M(X) (an
-    /// initial model in Y with X a parameter): rec(M(A); M(B), m₁, …) with
-    /// mⱼ := S_j(h, M(B)) ; oⱼ, where oⱼ : S_j(B, M(B)) → M(B) is M(B)'s
-    /// generic operation Λ(S_j(B, rec) ; gⱼ).
-    fn src_action_mu(&mut self, lb: BrepId, es: &[Entry], xv: VarId, a: TmId, bb: TmId, h: TmId) -> R<TmId> {
-        let s = self.st.tm(Tm::Obj(lb));
-        let sub = |ck: &mut Checker, t: TmId, v: TmId| -> TmId {
-            let mut m = HashMap::new();
-            m.insert(xv, v);
-            ck.st.subst_tm(t, &m, &mut HashMap::new())
-        };
-        let (ma, mbt) = (sub(self, s, a), sub(self, s, bb));
-        let (Tm::Obj(lba), Tm::Obj(lbb)) = (self.st.tmd(ma).clone(), self.st.tmd(mbt).clone()) else { unreachable!() };
-        self.check_brep(lbb)?;
-        let gvb = self.brep_gens[&lbb].clone();
-        let gtb: Vec<TmId> = gvb.iter().map(|v| self.st.var(*v)).collect();
-        let esb = match self.st.breps.get(lbb).clone() {
-            Brep::Mu(e) => e,
-            _ => unreachable!(),
-        };
-        let mut model = vec![mbt];
-        for j in 1..es.len() {
-            // S_j(X, M(B)) with X still free
-            let tj = self.st.open_ty(es[j].ty, &[mbt]);
-            let (src_x, _) = match self.st.tyv(tj) {
-                Ty::Arr(a0, sx, t0) if a0 == self.st.star => (sx, t0),
-                _ => return Err("cone: a colimit source with cell constructors is not in this slice".into()),
-            };
-            // M(B)'s generic operation j
-            let tjb = self.st.open_ty(esb[j].ty, &gtb);
-            let sy = match self.st.tyv(tjb) {
-                Ty::Arr(_, sy, _) => sy,
-                _ => unreachable!(),
-            };
-            let body = if self.st.mentions_var(sy, &[gvb[0]]) {
-                let rec = self.st.tm(Tm::Pi(lbb, gtb.clone(), 0));
-                let act_y = self.src_action(sy, gvb[0], mbt, gtb[0], rec)?;
-                self.comp(act_y, gtb[j])?
-            } else {
-                gtb[j]
-            };
-            let body = self.st.close_tm(body, &gvb);
-            let wj = self.st.open_ty(esb[j].ty, &[mbt]);
-            let w = match self.st.tyv(wj) {
-                Ty::Arr(_, w, _) => w,
-                _ => unreachable!(),
-            };
-            let oj = self.st.tm(Tm::Lam(lbb, w, vec![body]));
-            if self.st.mentions_var(src_x, &[xv]) {
-                let act_x = self.src_action(src_x, xv, a, bb, h)?;
-                model.push(self.comp(act_x, oj)?);
-            } else {
-                model.push(oj);
-            }
-        }
-        let r = self.st.tm(Tm::Pi(lba, model, 0));
-        let ty = self.infer(r)?;
-        let exp = self.map_ty(ma, mbt);
-        if ty != exp {
-            return Err(format!("internal: colimit source action has type {}, expected {}", self.pp_ty(ty), self.pp_ty(exp)));
-        }
-        Ok(r)
-    }
 
     /// src_action_mu for a colimit source that is a first structure M(X)
     /// (slice 5): [M(B), m₁, …]_Y over M(A), mⱼ := S_j(h, M(B)) ; oⱼ with
@@ -3809,49 +2454,7 @@ impl Checker {
         Ok(r)
     }
 
-    /// The source of an operation (opened): (is it X?, the object).
-    pub(crate) fn op_source(&mut self, b: BrepId, ty: TyId) -> R<(bool, TmId)> {
-        let gt = self.gens_tm(b)?;
-        let t = self.st.open_ty(ty, &gt);
-        match self.st.tyv(t) {
-            Ty::Arr(a, s, _) if a == self.st.star => Ok((s == gt[0], s)),
-            _ => Err("the cone rule is for Δ with operations only (cell variables: ledger S52(b3))".into()),
-        }
-    }
 
-    /// Check a model σ : Δ[A/X]; returns the carrier A.
-    pub fn check_model(&mut self, b: BrepId, m: &[TmId]) -> R<TmId> {
-        let es = match self.st.breps.get(b).clone() {
-            Brep::Mu(es) => es,
-            _ => return Err("not an initial model".into()),
-        };
-        if m.len() != es.len() {
-            return Err(format!("a model of this Δ has {} entries, got {}", es.len(), m.len()));
-        }
-        let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
-        for (j, e) in es.iter().enumerate() {
-            let exp = self.st.open_ty(e.ty, m);
-            let got = self.infer(m[j])?;
-            let nm = names.get(j).cloned().unwrap_or(format!("^{}", j));
-            if got != exp {
-                return Err(format!("model entry {} is {} : {}, expected {}", nm, self.pp(m[j]), self.pp_ty(got), self.pp_ty(exp)));
-            }
-            if e.marks.inv && !self.has_mark(m[j], MK::Inv)? {
-                return Err(format!("model entry {} must be inv", nm));
-            }
-            let om = e.marks.obj_part();
-            if !om.is_empty() {
-                let have = self.obj_marks(m[j])?;
-                if !have.entails_obj(&om) {
-                    return Err(format!("the carrier must have marks [{}]", om.show()));
-                }
-                if let Some(n) = om.trunc {
-                    self.trunc_witness(m[j], n)?;
-                }
-            }
-        }
-        Ok(m[0])
-    }
 
 
     // ---------------------------------------------------------------
@@ -4195,35 +2798,7 @@ impl Checker {
             // a first structure's carrier (slice 5): no object marks (a
             // marked Δ stays on the old former)
             Tm::Sg(SgK::Car(_), b, a) if a.is_empty() && matches!(self.st.breps.get(b), Brep::Sig(false, _, ..)) => Marks::default().close_obj(),
-            Tm::Obj(b) => {
-                self.check_brep(b)?;
-                match self.st.breps.get(b).clone() {
-                    Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
-                    // (T-lim) is derived (spec sheet §11): the mark is the
-                    // decision only; `trunc_witness` must build the filler
-                    // (built at n = −2, −1 for object-only diagrams, K24)
-                    Brep::Lim(c, th) => {
-                        let es = self.st.ctxs.get(c).clone();
-                        let mut acc = Marks { trunc: Some(-2), ..Marks::default() }.close_obj();
-                        for (j, e) in es.iter().enumerate() {
-                            if e.ty == self.st.star {
-                                let mj = self.obj_marks(th[j])?.without_linv();
-                                acc = Marks::meet_obj(acc, mj);
-                            }
-                        }
-                        acc.close_obj()
-                    }
-                    // (O-init)
-                    Brep::Mu(es) => {
-                        let mut m = es[0].marks.obj_part().without_linv().close_obj();
-                        // (T-init) and the trunc of ‖A‖_n from its sq are derived
-                        // (spec sheet §9, §11: "no rule concludes trunc n"; PR 2452);
-                        // their fillers are not built, so μ gets no trunc mark here
-                        m.trunc = None;
-                        m.close_obj()
-                    }
-                }
-            }
+
             // chapter 8's objects: no object marks
             // in this slice (none is derived for them)
             Tm::MM(Mm::Tensor | Mm::LRes | Mm::RRes, _) => Marks::default().close_obj(),
@@ -4338,63 +2913,6 @@ impl Checker {
         self.map_ty(t, c)
     }
 
-    /// S74: the least n (−1 ≤ n ≤ 1) such that μΔ has a sort marked
-    /// grpd_{max(n+1,1)} and an entry of Δ that is a filler u₀ → v₀ over
-    /// P_{n+2}(X) (spec §9.1: ‖A‖_n = μ(X : ⋆^{grpd}, g, sq)).
-    pub fn sq_level(&mut self, b: BrepId) -> R<Option<i32>> {
-        let es = match self.st.breps.get(b).clone() {
-            Brep::Mu(es) => es,
-            _ => return Ok(None),
-        };
-        let g = match es[0].marks.grpd {
-            Some(g) => g,
-            None => return Ok(None),
-        };
-        let gens = match self.brep_gens.get(&b) {
-            Some(g) => g.clone(),
-            None => return Ok(None),
-        };
-        let x = self.st.var(gens[0]);
-        let mut best: Option<i32> = None;
-        for v in gens.iter().skip(1) {
-            // only a cell over a limit of 2m entries can be the filler over
-            // P_m(X): build that P_m alone
-            let ty = self.st.vars[*v as usize].ty;
-            let m = match self.st.tyv(ty) {
-                Ty::Arr(base, _, _) => {
-                    let mut b0 = base;
-                    while let Ty::Arr(bb, _, _) = self.st.tyv(b0) {
-                        if bb == self.st.star {
-                            break;
-                        }
-                        b0 = bb;
-                    }
-                    match self.st.tyv(b0) {
-                        Ty::Arr(a0, s0, _) if a0 == self.st.star => match self.st.tmd(s0).clone() {
-                            Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
-                                Brep::Lim(c, _) => self.st.ctxs.get(c).len() / 2,
-                                _ => continue,
-                            },
-                            _ => continue,
-                        },
-                        _ => continue,
-                    }
-                }
-                _ => continue,
-            };
-            if !(1..=3).contains(&m) {
-                continue;
-            }
-            let n = m as i32 - 2;
-            if g > std::cmp::max(n + 1, 1) as u32 {
-                continue;
-            }
-            if self.fill_ty(x, n)? == ty {
-                best = Some(best.map_or(n, |b: i32| b.min(n)));
-            }
-        }
-        Ok(best)
-    }
 
     /// The provenance of the witness of "C is n-truncated", once the
     /// decision procedure (`obj_marks`) has the claim. None: the declared
@@ -4414,17 +2932,7 @@ impl Checker {
                 },
             },
             Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.cone_legs(b).is_some() => Some(TrK::Lim),
-            Tm::Obj(b) => match self.st.breps.get(b) {
-                Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
-                Brep::Lim(..) => Some(TrK::Lim),
-                Brep::Mu(..) => {
-                    if self.sq_level(b)?.map_or(false, |k| k <= n) {
-                        Some(TrK::Sq)
-                    } else {
-                        Some(TrK::Init)
-                    }
-                }
-            },
+
             _ => return Err(format!("{} is not known to be {}-truncated", self.pp(c), n)),
         })
     }
@@ -4440,7 +2948,7 @@ impl Checker {
         let mut seen_y = std::collections::HashSet::new();
         let mut stack = vec![t];
         let mut ystack: Vec<TyId> = vec![];
-        let idx = |k: Option<TrK>| match k { None => 0, Some(TrK::Hyp) => 1, Some(TrK::Cum) => 2, Some(TrK::Lim) => 3, Some(TrK::Init) => 4, Some(TrK::Sq) => 5 };
+        let idx = |k: Option<TrK>| match k { None => 0, Some(TrK::Hyp) => 1, Some(TrK::Cum) => 2, Some(TrK::Lim) => 3 };
         loop {
             if let Some(x) = stack.pop() {
                 if !seen_t.insert(x) {
@@ -4503,7 +3011,7 @@ impl Checker {
             Some(k) => {
                 return Err(format!(
                     "{} is {}-truncated only by a derived rule ({}) whose filler is not built; declare the filler as a hypothesis (C : *)^{{trunc {}}} instead",
-                    self.pp(c), n, match k { TrK::Hyp => "a hypothesis mark without its filler", TrK::Cum => "T-cum without a registered lemma", TrK::Lim => "T-lim above level −1", TrK::Init => "T-init", TrK::Sq => "the squash filler" }, n
+                    self.pp(c), n, match k { TrK::Hyp => "a hypothesis mark without its filler", TrK::Cum => "T-cum without a registered lemma", TrK::Lim => "T-lim above level −1" }, n
                 ));
             }
         };
@@ -4572,61 +3080,7 @@ impl Checker {
                 return self.cone_lim_built(b, c, n).ok();
             }
         }
-        let b = match self.st.tmd(c) {
-            Tm::Obj(b) => *b,
-            _ => return None,
-        };
-        let (ctx, th) = match self.st.breps.get(b).clone() {
-            Brep::Lim(ctx, th) => (ctx, th),
-            _ => return None,
-        };
-        let es = self.st.ctxs.get(ctx).clone();
-        if es.iter().any(|e| e.ty != self.st.star) {
-            return None;
-        }
-        let (p1, u, v) = self.pn(c, 1).ok()?;
-        let mut cu = vec![];
-        let mut cv = vec![];
-        let mut ms = vec![];
-        let mut ctrs = vec![];
-        for j in 0..es.len() {
-            let (fj, ctj) = self.trunc_witness(th[j], n).ok()?;
-            if n == -2 {
-                ctrs.push(ctj?);
-            }
-            let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
-            let uj = self.comp(u, pj).ok()?;
-            let vj = self.comp(v, pj).ok()?;
-            let (pj1, _, _) = self.pn(th[j], 1).ok()?;
-            let bj = match self.st.tmd(pj1) {
-                Tm::Obj(bj) => *bj,
-                _ => return None,
-            };
-            let lamj = self.st.tm(Tm::Lam(bj, p1, vec![uj, vj]));
-            let bx = self.des_if(true, Tm::Beta(bj, false, vec![], p1, vec![uj, vj], 0));
-            let by = self.st.tm(Tm::Beta(bj, false, vec![], p1, vec![uj, vj], 1));
-            let wf = self.whisk_l(lamj, fj).ok()?;
-            let m1 = self.comp(wf, by).ok()?;
-            let m = self.comp(bx, m1).ok()?;
-            cu.push(uj);
-            cv.push(vj);
-            ms.push(m);
-        }
-        let mut args = cu.clone();
-        args.extend(cv);
-        args.extend(ms);
-        let lc = self.st.tm(Tm::LamC(b, p1, args));
-        let e0 = self.eta_s(b, true, u).ok()?;
-        let e1 = self.eta_s(b, false, v).ok()?;
-        let t1 = self.comp(lc, e1).ok()?;
-        let f = self.comp(e0, t1).ok()?;
-        let ct = if n == -2 {
-            let t = self.top_obj();
-            Some(self.st.tm(Tm::Lam(b, t, ctrs)))
-        } else {
-            None
-        };
-        Some((f, ct))
+        None
     }
 
     /// hd(t) = dim t − 1, and the 0-target of t.
@@ -4657,7 +3111,7 @@ impl Checker {
             // carry their entries, coherences get theirs by (coh) over a
             // mixed context. Only the formers the rebuild has not reached
             // keep their labels (legacy_inv).
-            MK::Inv if !self.old_inv => match self.inv_coh(t) {
+            MK::Inv => match self.inv_coh(t) {
                 Ok(_) => true,
                 Err(e) => {
                     if std::env::var("KC_INVDBG").is_ok() {
@@ -4666,7 +3120,6 @@ impl Checker {
                     false
                 }
             },
-            MK::Inv => self.inv_raw(t)?,
             MK::Ps => self.ps_raw(t)?,
         };
         if !r && self.cm_used {
@@ -4688,16 +3141,6 @@ impl Checker {
         self.obj_k(t)
     }
 
-    /// (LAM-inv) at Λ on cells into a cone with arrows: every component inv
-    pub(crate) fn ac_lamc_inv(&mut self, t: TmId) -> R<bool> {
-        let Some(m) = self.ac_lamc_cyl.get(&t).cloned() else { return Ok(false) };
-        for x in m {
-            if !self.has_mark(x, MK::Inv)? {
-                return Ok(false);
-            }
-        }
-        Ok(true)
-    }
 
     pub(crate) fn inv_raw_pub(&mut self, t: TmId) -> R<bool> {
         self.inv_raw(t)
@@ -4720,15 +3163,13 @@ impl Checker {
         // (LAM-inv) at Λ on cells into a cone (item 4, slices 3 and 2):
         // every component inv (legs, and the arrow components of a cone with
         // arrows). A read until slice 6 derives it
-        if self.lam_inv {
-            if let Some(m) = self.cone_lamc_cyl(t).or_else(|| self.ac_lamc_cyl.get(&t).cloned()) {
-                for x in m {
-                    if !self.has_mark(x, MK::Inv)? {
-                        return Ok(false);
-                    }
+        if let Some(m) = self.cone_lamc_cyl(t).or_else(|| self.ac_lamc_cyl.get(&t).cloned()) {
+            for x in m {
+                if !self.has_mark(x, MK::Inv)? {
+                    return Ok(false);
                 }
-                return Ok(true);
             }
+            return Ok(true);
         }
         Ok(match self.st.tmd(t).clone() {
             Tm::Var(v) => self.st.vars[v as usize].marks.inv,
@@ -4757,7 +3198,7 @@ impl Checker {
             Tm::Ev(..) => true,
             // (opq-mark): the marks stored when the definition was made opaque
             Tm::Opq(o, _) => self.st.opqs[o as usize].inv,
-            Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Cone(..) => true, // head marks
+ // head marks
             // ε of (GB-cut_{ρ,0}) at the pair and unit rows is invertible (chapter 8
             // §8.3); at the residual rows ε is |rescell|, refused as a primitive
             Tm::MM(Mm::CutE(_), _) => true,
@@ -4765,89 +3206,18 @@ impl Checker {
             Tm::Cm(Cmp::Eps(_) | Cmp::LiftE, _, _) => true,
             // (LIFT-inv): the lift of an inv cell is inv
             Tm::Cm(Cmp::Lift, a, _) => self.has_mark(a[3], MK::Inv)?,
-            Tm::Pi(b, _, g) => match self.st.breps.get(b).clone() {
-                Brep::Lim(c, _) => self.st.ctxs.get(c)[g as usize].marks.inv,
-                _ => false,
-            },
-            Tm::Lam(b, _, c) => self.generic_op_mark(b, &c)?,
-            Tm::BetaCU(..) => true,
+
+
+
             // (LAM-inv) for Λ on cells with arbitrary ends: every component inv
-            Tm::LamCU(b, _, _, m) if self.lam_inv => match self.st.breps.get(b).clone() {
-                Brep::Sig(..) => return Err("a signature of sheet §6 has its own formers".into()),
-                Brep::Mu(_) => {
-                    let gt = self.gens_tm(b)?;
-                    let g = self.st.open_tm(m[0], &gt);
-                    self.has_mark(g, MK::Inv)?
-                }
-                Brep::Lim(..) => {
-                    let mut all = true;
-                    for &x in &m {
-                        if !self.has_mark(x, MK::Inv)? {
-                            all = false;
-                            break;
-                        }
-                    }
-                    all
-                }
-            },
-            Tm::LamCU(..) => false,
+
+
             // (BREP-mark) at a generic cell Λ(l) for a cell variable l of Δ
-            Tm::LamC(b, _, c) => match (self.st.breps.get(b).clone(), c.first().map(|x| self.st.tmd(*x).clone())) {
-                (Brep::Mu(es), Some(Tm::BVar(0, j))) => es.get(j as usize).map_or(false, |e| e.marks.inv),
-                // (LAM-inv) (spec §3.3, ledger S67(a)); off with --no-lam-inv:
-                // Λ on cells with every body cell inv
-                (Brep::Mu(_), Some(_)) if self.lam_inv => {
-                    let gt = self.gens_tm(b)?;
-                    let g = self.st.open_tm(c[0], &gt);
-                    self.has_mark(g, MK::Inv)?
-                }
-                (Brep::Lim(ctx, _), _) if self.lam_inv => {
-                    let n = self.st.ctxs.get(ctx).len();
-                    let mut all = true;
-                    for &m in &c[2 * n..] {
-                        if !self.has_mark(m, MK::Inv)? {
-                            all = false;
-                            break;
-                        }
-                    }
-                    all
-                }
-                _ => false,
-            },
+
             _ => false,
         })
     }
 
-    /// (BREP-mark): the generic model's operation o_L = Λ(π_{X,Δ} ; o) or Λ(o)
-    /// carries o's mark.
-    fn generic_op_mark(&mut self, b: BrepId, c: &[TmId]) -> R<bool> {
-        let es = match self.st.breps.get(b).clone() {
-            Brep::Mu(es) => es,
-            _ => return Ok(false),
-        };
-        if c.len() != 1 {
-            return Ok(false);
-        }
-        let gens = self.brep_gens[&b].clone();
-        let gt = self.gens_tm(b)?;
-        for j in 1..es.len() {
-            if !es[j].marks.inv {
-                continue;
-            }
-            let src_x = matches!(self.st.tyd(es[j].ty), Ty::Arr(a, s, _) if *a == self.st.star && matches!(self.st.tmd(*s), Tm::BVar(0, 0)));
-            let cand = if src_x {
-                let pv = self.st.tm(Tm::Pi(b, gt.clone(), 0));
-                let c = self.comp(pv, gt[j])?;
-                self.st.close_tm(c, &gens)
-            } else {
-                self.st.tm(Tm::BVar(0, j as u32))
-            };
-            if cand == c[0] {
-                return Ok(true);
-            }
-        }
-        Ok(false)
-    }
 
     fn ps_raw(&mut self, t: TmId) -> R<bool> {
         let (hd, _) = self.hd_and_target(t)?;
@@ -4926,9 +3296,6 @@ impl Checker {
             if all {
                 return Ok(true);
             }
-        }
-        if self.no_ps_obj {
-            return Ok(false);
         }
         // (PS-fac)
         {

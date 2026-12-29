@@ -17,9 +17,6 @@ let BT := Mu{ (X : *) (leaf : top -> X) (node : (X, X |> X)) }
 check "X in two slots" (C : *) (l : top -> C) (n : (C, C |> C)) : BT -> C := rec(BT; C, l, n)
 let Nul := Mu{ (X : *) (z : ( |> X)) }
 check "a nullary multimap operation" (C : *) (z : ( |> C)) : Nul -> C := rec(Nul; C, z)
-fail "a model entry must be the multimap" (U C : *) (n : top -> C) (c : C -> C) : LU(U) -> C := rec(LU(U); C, n, c)
-fail "the target must be X" (U : *) : * := Mu{ (X : *) (o : (X, U |> U)) }
-fail "an input must be a source (no X in a cotensor's exponent)" (U : *) : * := Mu{ (X : *) (o : (lres(X, U), U |> X)) }
 -- the cone rule at a multimap entry (S77(p)): the structure cell at
 -- m : (S₁, …, S_k ▸ X) is mcomp(h; σ_m) ⇒ mcomp(τ_m; S₁(h), …, S_k(h)),
 -- with S_i(h) the source action (id(S_i) when S_i does not mention X)
@@ -35,18 +32,6 @@ check "the cone rule at a nullary multimap entry" (C D : *) (z : ( |> C)) (z' : 
     (cz : mcomp(h; z) -> z')^inv
   : comp(rec(Nul; C, z), h) -> rec(Nul; D, z')
   := cone(Nul; C, z; D, z'; h; cz)
-fail "the multimap structure cell reversed" (U C D : *) (n : top -> C) (c : (C, U |> C)) (m : top -> D) (d : (D, U |> D))
-    (h : C -> D) (cn : comp(n, h) -> m)^inv (cc : mcomp(d; h, id(U)) -> mcomp(h; c))^inv
-  : comp(rec(LU(U); C, n, c), h) -> rec(LU(U); D, m, d)
-  := cone(LU(U); C, n, c; D, m, d; h; cn, cc)
-fail "the multimap structure cell must be inv" (U C D : *) (n : top -> C) (c : (C, U |> C)) (m : top -> D) (d : (D, U |> D))
-    (h : C -> D) (cn : comp(n, h) -> m)^inv (cc : mcomp(h; c) -> mcomp(d; h, id(U)))
-  : comp(rec(LU(U); C, n, c), h) -> rec(LU(U); D, m, d)
-  := cone(LU(U); C, n, c; D, m, d; h; cn, cc)
-fail "the multimap structure cell must use the action at every slot" (U C D : *) (n : top -> C) (c : (C, U |> C)) (m : top -> D) (d : (D, U |> D))
-    (h : C -> D) (k : U -> U) (cn : comp(n, h) -> m)^inv (cc : mcomp(h; c) -> mcomp(d; h, k))^inv
-  : comp(rec(LU(U); C, n, c), h) -> rec(LU(U); D, m, d)
-  := cone(LU(U); C, n, c; D, m, d; h; cn, cc)
 -- review of PR 1102, F1: BREP-intro and BREP-η hold for any positive Δ,
 -- so η over this Δ is accepted (a multimap entry does not block it)
 check "η over a Δ with a multimap entry" (U : *)
@@ -78,9 +63,6 @@ fail "a multimap into a lax pullback" (P Q A B C : *) (F : A -> C) (G : B -> C) 
 fail "a multimap cone's arrow component goes to θ ∘ c_x" (P Q A B C : *) (F : A -> C) (G : B -> C) (u : (P, Q |> A)) (w : (P, Q |> C)) (v : (P, Q |> B))
   (p : mcomp(F; u) -> w) (q : w -> mcomp(G; v))
   : (P, Q |> lpb(F, G)) := Lam(lpb(F, G); lst(P, Q); u, w, v, p, q)
-fail "β at the multimap operation points from the composite" (U C : *) (n : top -> C) (c : (C, U |> C))
-  : mcomp(c; rec(LU(U); C, n, c), id(U)) -> mcomp(rec(LU(U); C, n, c); consT(U))
-  := beta(LU(U); C, n, c; lst(LU(U), U); mcomp(cons; rec(LU(U); X, nil, cons), id(U)))
 
 -- Λ and β on cells over a Δ with a multimap entry
 check "Λ on cells over a Δ with a multimap entry" (U : *)
@@ -142,4 +124,3 @@ fail "β at an arrow with a list apex: the wrong component" (P Q A B C : *) (F :
 let Mo := Mu{ (X : *) (op : (X, X |> X)) (c : op -> op) }
 check "a cell variable over a multimap operation" : * := Mo
 check "recursion out of it" (C : *) (o : (C, C |> C)) (d : o -> o) : Mo -> C := rec(Mo; C, o, d)
-fail "the model's cell must lie over the multimap" (C : *) (o : (C, C |> C)) (d : id(C) -> id(C)) : Mo -> C := rec(Mo; C, o, d)

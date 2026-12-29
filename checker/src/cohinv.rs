@@ -680,27 +680,7 @@ impl Checker {
         Ok((c, d))
     }
 
-    fn legacy_inv(&mut self, t: TmId) -> R<bool> {
-        if self.obj_k_pub(t)? {
-            return Ok(true);
-        }
-        match self.st.tmd(t).clone() {
-            Tm::Var(_) | Tm::Coh(..) => Ok(false),
-            _ => self.inv_raw_pub(t),
-        }
-    }
 
-    /// why a cell into a grpd_k object did not get Inv from a datum
-    fn grpd1_why(&mut self, t: TmId) -> String {
-        let Ok(tt) = self.infer(t) else { return "?".into() };
-        let (lvl, tgt) = match self.hd_and_target(t) { Ok(x) => x, Err(_) => return "?".into() };
-        let Some(c) = tgt else { return "no target".into() };
-        let datum = matches!(self.st.tmd(c), Tm::Var(v) if self.grpd_datum.contains_key(v));
-        let k = self.obj_marks(c).ok().and_then(|m| m.grpd);
-        let obj = match self.st.tmd(c) { Tm::Var(_) => "var", _ => "former" };
-        let gap = matches!(self.st.tyd(tt), Ty::Gap(..));
-        format!("{} grpd {:?}, level {}, {}{}", obj, k, lvl, if datum { "datum" } else { "no datum" }, if gap { ", inner gap" } else { "" })
-    }
 
     fn grpd1_try(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
         if self.grpd_datum.is_empty() {
@@ -788,52 +768,13 @@ impl Checker {
     }
 
     fn inv_coh_raw(&mut self, t: TmId) -> R<(TmId, TmId)> {
-        let r = self.inv_coh_raw0(t);
-        if r.is_ok() {
-            return r;
-        }
-        // (PS-fac): an argument labelled ps stands for Inv(□) of its Gray
-        // cell, which the rebuild does not build yet
-        if let Tm::Coh(_, sig) = self.st.tmd(t).clone() {
-            let mut ps = false;
-            for &x in &sig {
-                let tx = self.infer(x)?;
-                // (OBJ-seg) reads grpd_k on an object of the context: item 2
-                let grpd_obj = tx == self.st.star && self.obj_marks(x)?.grpd.is_some();
-                if grpd_obj || (self.st.ty_dim(tx) >= 2 && self.has_mark(x, MK::Ps)?) {
-                    ps = true;
-                    break;
-                }
-            }
-            // only when the old judgment needed (PS-fac) or (OBJ-seg): with
-            // those two clauses off it must fail (reviewer G-1)
-            let needed = ps && self.inv_raw_pub(t)? && {
-                self.no_ps_obj = true;
-                let r = self.inv_raw_pub(t);
-                self.no_ps_obj = false;
-                !r?
-            };
-            if needed {
-                self.cohinv_legacy += 1;
-                *self.cohinv_legacy_kinds.entry("PS-fac or OBJ-seg coherence".into()).or_insert(0) += 1;
-                return self.given_entries(t);
-            }
-        }
-        r
+        self.inv_coh_raw0(t)
     }
 
-    /// The rule first, for variables and coherences, so that one cell gets
-    /// one Inv whatever its labels say at the moment; a label only where the
-    /// rule does not build it.
+    /// The rule for variables and coherences, then the datum routes; no
+    /// label is read (the fallback to the mark judgment was removed on
+    /// 2026-12-29).
     fn inv_coh_raw0(&mut self, t: TmId) -> R<(TmId, TmId)> {
-        // Λ on cells into a cone with arrows is a coherence mv(σ(1⃗, i), κ₀,
-        // κ₁); (LAM-inv) reads it like Λ on cells into a cone, every
-        // component inv (a read until slice 6 derives it)
-        if self.lam_inv && self.ac_lamc_inv(t)? {
-            self.cohinv_legacy += 1;
-            *self.cohinv_legacy_kinds.entry("LamC (cone)".into()).or_insert(0) += 1;
-            return self.given_entries(t);
-        }
         let vc = matches!(self.st.tmd(t), Tm::Var(_) | Tm::Coh(..));
         if vc && !self.invrule_fail.contains(&t) {
             match self.inv_coh_rule(t) {
@@ -854,14 +795,6 @@ impl Checker {
         // and at level 2, through the cell after I (grpd2.rs)
         if let Some(r) = self.grpd2_try(t)? {
             return Ok(r);
-        }
-        if self.legacy_inv(t)? {
-            self.cohinv_legacy += 1;
-            let cone_tgt = self.hd_and_target(t).ok().and_then(|(_, c)| c).map_or(false, |c| match self.st.tmd(c).clone() { Tm::Sg(SgK::Car(0), b, a) if a.is_empty() => self.cone_legs(b).is_some() || self.is_arrow_cone(b), _ => false });
-            let k = if self.cone_lamc_cyl(t).is_some() { "LamC (cone)".to_string() } else if matches!(self.st.tmd(t), Tm::BetaCL(b, ..) if matches!(self.st.breps.get(*b), Brep::Sig(true, _, ..))) { "betaC at an arrow (cone)".to_string() } else if cone_tgt && self.obj_k_pub(t)? { "(T-lim) at a cone".to_string() } else if self.obj_k_pub(t)? { format!("grpd_k object ({})", self.grpd1_why(t)) } else { format!("{:?}", self.st.tmd(t)).split(|c: char| !c.is_alphanumeric()).next().unwrap_or("").to_string() };
-            if std::env::var("KLEG_DBG").is_ok() { let ty = self.infer(t)?; eprintln!("LEGACY {} : {} [{}]", self.pp(t), self.pp_ty(ty), k); }
-            *self.cohinv_legacy_kinds.entry(k).or_insert(0) += 1;
-            return self.given_entries(t);
         }
         self.inv_coh_rule(t)
     }
@@ -1277,7 +1210,7 @@ impl Checker {
     /// projection stays a (DES) node.
     pub fn des(&mut self, k: DesKind, x: TmId) -> R<TmId> {
         let raw = self.st.tm(Tm::Des(k, x));
-        if self.old_inv || !self.unfold_inv || matches!(k, DesKind::GivC | DesKind::GivD) {
+        if matches!(k, DesKind::GivC | DesKind::GivD) {
             return Ok(raw);
         }
         let Ok((c, d)) = self.inv_coh(x) else { return Ok(raw) };

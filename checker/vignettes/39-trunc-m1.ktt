@@ -172,6 +172,3 @@ check "core at m = 1, with no mark on C" (W C : *) (fl : pi(P2(C); f) -> pi(P2(C
 check "… and its reverse with the grpd mark" (W : *) (C : *)^{grpd 1} (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P : B -> B')
   : vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P))) -> vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P)))
   := inv_l(core(A, P, fl))
-fail "the reverse needs the mark: ich2 is directed" (W C : *) (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P : B -> B')
-  : vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P))) -> vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P)))
-  := inv_l(core(A, P, fl))

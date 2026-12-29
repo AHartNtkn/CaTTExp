@@ -42,7 +42,6 @@ pub enum AtomKey {
     Opq(OpqId, Vec<Val>),
     /// Λ over an initial model, by the normal form of its body at the
     /// generic model (congruence under the binder)
-    LamMu(BrepId, Val, Val),
     /// any other term, literally
     Lit(TmId),
 }
@@ -209,16 +208,7 @@ impl Checker {
                 leaf(a, d)
             }
             Tm::Ev(x, _, _) => self.ax_nf(x)?,
-            Tm::Lam(b, w, c) if c.len() == 1 && matches!(self.st.breps.get(b), Brep::Mu(_)) => {
-                let gt = self.gens_tm(b)?;
-                let body = self.st.open_tm(c[0], &gt);
-                let nw = self.ax_nf(w)?;
-                let nb = self.ax_nf(body)?;
-                let ty = self.infer(t)?;
-                let d = self.st.ty_dim(ty);
-                let a = self.ax_atom(AtomKey::LamMu(b, nw, nb));
-                leaf(a, d)
-            }
+
             _ => {
                 let ty = self.infer(t)?;
                 let d = self.st.ty_dim(ty);
@@ -346,7 +336,6 @@ impl Checker {
                 Some(AtomKey::Gen(_, i)) => format!("#{}", i),
                 Some(AtomKey::Coh(h, _)) => format!("[{}…]", self.st.head_names.get(h).cloned().unwrap_or("coh".into())),
                 Some(AtomKey::Opq(o, _)) => format!("[{}…]", self.st.opqs[*o as usize].name),
-                Some(AtomKey::LamMu(..)) => "[Λ…]".into(),
                 Some(AtomKey::Lit(t)) => format!("[{}]", self.pp(*t)),
                 None => "?".into(),
             }

@@ -568,7 +568,7 @@ impl Checker {
             let r = (|| -> R<TmId> {
                 let (an_, _, _) = self.abc_split_rec(ca[nn + 9])?;
                 let la = self.abc_kcomp_leaves(an_)?;
-                let Tm::Coh(_, l7) = self.st.tmd(la[7]).clone() else { return Err("KF′: l7".into()) };
+                let Tm::Coh(_, l7) = self.st.tmd(*la.get(7).ok_or("KF′: shape")?).clone() else { return Err("KF′: l7".into()) };
                 let n7 = l7.len();
                 let (kap, pig) = (l7[n7 - 5], l7[n7 - 1]);
                 let (za, uns) = self.etr_parts(kap)?;
@@ -1848,7 +1848,7 @@ impl Checker {
                     ();
                 }
                 // the last leaf: L1A(za ; un⁻¹) against L1A(za)
-                let Tm::Coh(_, l7) = self.st.tmd(la[7]).clone() else { return Err("KA l7".into()) };
+                let Tm::Coh(_, l7) = self.st.tmd((*la.get(7).ok_or("internal: the construction does not fit this shape")?)).clone() else { return Err("KA l7".into()) };
                 let n7 = l7.len();
                 let (kap, pig) = (l7[n7 - 5], l7[n7 - 1]);
                 let (za, uns) = self.etr_parts(kap)?;

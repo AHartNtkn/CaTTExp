@@ -81,25 +81,21 @@ pub struct Elab {
     pub sweep_out: Vec<(String, String, String)>,
     /// Q3.1 M2 / Q6.3 B simulation: unmarked declared cells of dimension
     /// ≥ 2 are `ps`, unmarked arrows of limit diagrams are `inv`
-    pub pseudo_default: bool,
     /// Q3.3: report marks a passing item does not need
     pub lint: bool,
     pub lint_out: Vec<String>,
     /// Q3.3 B: infer minimal marks for each check by greedy descent
     pub infer: bool,
     /// variables given a mark by --pseudo-default in the current item
-    defaulted: u32,
     /// open sections (Q3.3 D): name and assumptions
     sections: Vec<(String, Vec<Binder>)>,
     /// give every item of a section all of its assumptions (default: only
     /// those its statement and proof use, and what they depend on)
-    pub section_all: bool,
     /// --goals: a goal display for every hole and a calc trace for every rw
     pub goals: bool,
     /// --rw-sweep: (item, content cells, verdicts)
     pub rw_sweep: bool,
     /// --rw-auto-inverse: rw uses a cell backwards on its own when the marks allow it
-    pub rw_auto_inverse: bool,
     pub rw_sweep_out: Vec<(String, usize, Vec<String>)>,
     /// open opaque blocks: name, line, and the lets defined in the block (in order)
     opaques: Vec<(String, usize, Vec<(String, Item)>)>,
@@ -267,16 +263,12 @@ impl Elab {
             sweep: false,
             head_order: vec![],
             sweep_out: vec![],
-            pseudo_default: false,
             lint: false,
             lint_out: vec![],
             infer: false,
-            defaulted: 0,
             sections: vec![],
-            section_all: false,
             goals: false,
             rw_sweep: false,
-            rw_auto_inverse: false,
             rw_sweep_out: vec![],
             opaques: vec![],
             unfold_opaque: false,
@@ -332,11 +324,7 @@ impl Elab {
             for n in &b.names {
                 let ty = self.ty(&b.ty)?;
                 self.ck.check_ty(ty)?;
-                let mut m = marks_of(&b.marks);
-                if self.pseudo_default && b.marks.is_empty() && self.ck.st.ty_dim(ty) >= 2 {
-                    m.ps = true;
-                    self.defaulted += 1;
-                }
+                let m = marks_of(&b.marks);
                 let is_obj = ty == self.ck.st.star;
                 if is_obj && (m.inv || m.ps) {
                     return Err(format!("object variable {} cannot be marked inv or ps", n));
@@ -671,11 +659,7 @@ impl Elab {
                 for n in &b.names {
                     let ty = self.ty(&b.ty)?;
                     self.ck.check_ty(ty)?;
-                    let mut m = marks_of(&b.marks);
-                    if lim && self.pseudo_default && b.marks.is_empty() && self.ck.st.ty_dim(ty) == 1 {
-                        m.inv = true;
-                        self.defaulted += 1;
-                    }
+                    let m = marks_of(&b.marks);
                     let mut memo = HashMap::new();
                     let lty = self.ck.st.subst_ty(ty, &map, &mut memo);
                     // keyed by the earlier (canonical) variables themselves
@@ -1251,37 +1235,11 @@ impl Elab {
     fn brep_of(&mut self, e: &Expr) -> R<BrepId> {
         let t = self.expr(e)?;
         match self.ck.st.tmd(t) {
-            Tm::Obj(b) | Tm::Sg(_, b, _) => Ok(*b),
+             Tm::Sg(_, b, _) => Ok(*b),
             _ => Err(format!("expected a BREP object (Lim{{…}} or Mu{{…}}), got {}", self.ck.pp(t))),
         }
     }
 
-    /// Elaborate expressions under the binder of a Mu: Δ's names are bound to
-    /// the generic variables; the result is closed.
-    fn under(&mut self, b: BrepId, es: &[Expr]) -> R<Vec<TmId>> {
-        let gens = self.ck.gens_tm(b)?;
-        let gv = self.ck.brep_gens[&b].clone();
-        let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
-        self.scopes.push(HashMap::new());
-        let res = (|| -> R<Vec<TmId>> {
-            for (i, n) in names.iter().enumerate() {
-                // a nested binder of the same object reuses its generic
-                // variables; closing innermost-first keeps them apart
-                if self.lookup(n) == Some(gens[i]) {
-                    continue;
-                }
-                self.bind(n, gens[i])?;
-            }
-            let mut out = vec![];
-            for e in es {
-                let t = self.expr(e)?;
-                out.push(self.ck.st.close_tm(t, &gv));
-            }
-            Ok(out)
-        })();
-        self.scopes.pop();
-        res
-    }
 
     /// A cone over a limit's diagram, elaborated leg by leg with the type
     /// each leg must have: W -> θ_j at an object entry j, and
@@ -1320,36 +1278,7 @@ impl Elab {
             }
             return Ok(c);
         }
-        let (es, th) = match self.ck.st.breps.get(b).clone() {
-            Brep::Lim(ctx, th) => (self.ck.st.ctxs.get(ctx).clone(), th),
-            _ => return self.exprs(es_in),
-        };
-        let mut c: Vec<TmId> = vec![];
-        for (j, e) in es_in.iter().enumerate() {
-            let mut want = None;
-            if needs_want(e) && j < es.len() && j < th.len() {
-                match self.ck.st.tyv(es[j].ty) {
-                    Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => {}
-                    Ty::Star => {
-                        let s = self.ck.st.star;
-                        want = Some(self.ck.st.arr(s, w, th[j]));
-                    }
-                    Ty::Arr(_, x, y) => {
-                        if let (Tm::Lvl(xi), Tm::Lvl(yi)) = (self.ck.st.tmd(x).clone(), self.ck.st.tmd(y).clone()) {
-                            if let (Some(&cx), Some(&cy)) = (c.get(xi as usize), c.get(yi as usize)) {
-                                // the (Λ) rule's arrow component: c_y → c_x ; θ_g
-                                if let Ok(tgt) = self.ck.comp(cx, th[j]) {
-                                    let ts = self.ck.infer(tgt)?;
-                                    want = Some(self.ck.st.arr(ts, cy, tgt));
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            c.push(self.expr_want(e, want)?);
-        }
-        Ok(c)
+        self.exprs(es_in)
     }
 
     /// A model σ : Δ[A/X] (rec, β and β on cells over an initial model):
@@ -1358,7 +1287,7 @@ impl Elab {
     /// closed (T₁ under the former, K25).
     fn model_exprs(&mut self, b: BrepId, es_in: &[Expr]) -> R<Vec<TmId>> {
         let es: Vec<TyId> = match self.ck.st.breps.get(b).clone() {
-            Brep::Mu(es) => es.iter().map(|e| e.ty).collect(),
+
             _ if self.is_first(b) => self.ck.sig_entries(b)?.1.iter().map(|e| e.ty).collect(),
             _ => return self.exprs(es_in),
         };
@@ -1432,26 +1361,6 @@ impl Elab {
         }
     }
 
-    /// `under` for one expression with an expected type over the generic
-    /// variables.
-    fn under_want(&mut self, b: BrepId, e: &Expr, want: TyId) -> R<TmId> {
-        let gens = self.ck.gens_tm(b)?;
-        let gv = self.ck.brep_gens[&b].clone();
-        let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
-        self.scopes.push(HashMap::new());
-        let res = (|| -> R<TmId> {
-            for (i, n) in names.iter().enumerate() {
-                if self.lookup(n) == Some(gens[i]) {
-                    continue;
-                }
-                self.bind(n, gens[i])?;
-            }
-            let t = self.expr_want(e, Some(want))?;
-            Ok(self.ck.st.close_tm(t, &gv))
-        })();
-        self.scopes.pop();
-        res
-    }
 
     fn exprs(&mut self, es: &[Expr]) -> R<Vec<TmId>> {
         if let Some(l) = self.with_parts(es) {
@@ -1507,8 +1416,7 @@ impl Elab {
                     }
                     let c = self.ck.st.ctxs.intern(es.clone());
                     self.ck.st.name_ctx(c, names.clone());
-                    let lb = self.ck.st.breps.intern(Brep::Lim(c, th.clone()));
-                    self.ck.check_brep(lb)?;
+self.ck.check_sub(c, &th, false)?;
                     let b = self.ck.cone_brep_arrows(&es, &th, &names)?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
                 }
@@ -1593,10 +1501,7 @@ impl Elab {
                         }
                         let mut memo = HashMap::new();
                         let r = self.ck.st.subst_tm(body, &map, &mut memo);
-                        if self.ck.unfold_inv {
-                            return self.ck.renorm(r);
-                        }
-                        Ok(r)
+                        self.ck.renorm(r)
                     }
                     None => Err(match self.notation.get(n) {
                         Some(m) => format!("line {}: {}", line, m),
@@ -2041,11 +1946,8 @@ impl Elab {
                     let j = self.cone_entry(b, &g[1][0])?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![])));
                 }
-                if !matches!(self.ck.st.breps.get(b), Brep::Lim(..)) {
-                    return Err("pi(B; g) is for limits; use rec(B; model) for initial models".into());
-                }
-                let i = self.entry_index(b, &Expr::Id(gname, 0))?;
-                return Ok(self.ck.st.tm(Tm::Pi(b, vec![], i)));
+                let _ = gname;
+                return Err("pi(B; g): B is not a cone of the sheet".into());
             }
             "rec" => {
                 one(g, 2)?;
@@ -2054,8 +1956,7 @@ impl Elab {
                     let m = self.model_exprs(b, &g[1])?;
                     return self.ck.mf_rec(b, &m);
                 }
-                let m = self.model_exprs(b, &g[1])?;
-                return Ok(self.ck.st.tm(Tm::Pi(b, m, 0)));
+                return Err("rec(B; model): B is not a first structure of the sheet".into());
             }
             "Lam" => {
                 one(g, 3)?;
@@ -2076,12 +1977,7 @@ impl Elab {
                     }
                     return self.ck.mf_lam(b, w, c[0]);
                 }
-                let c = if self.is_mu(b) {
-                    self.under(b, &g[2])?
-                } else {
-                    self.lim_cone(b, w, &g[2])?
-                };
-                return Ok(self.ck.st.tm(Tm::Lam(b, w, c)));
+                return Err("Lam(B; W; c): B is not a structure of the sheet".into());
             }
             "beta" | "beta'" => {
                 let inv = n == "beta'";
@@ -2108,19 +2004,7 @@ impl Elab {
                     }
                     return self.ck.mf_beta(b, &m, c[0], inv);
                 }
-                if self.is_mu(b) {
-                    one(g, 4)?;
-                    let m = self.model_exprs(b, &g[1])?;
-                    let w = self.expr(&g[2][0])?;
-                    let c = self.under(b, &g[3])?;
-                    return Ok(self.ck.des_if(inv, Tm::Beta(b, false, m, w, c, 0)));
-                } else {
-                    one(g, 4)?;
-                    let w = self.expr(&g[1][0])?;
-                    let c = self.lim_cone(b, w, &g[2])?;
-                    let gi = self.entry_index(b, &g[3][0])?;
-                    return Ok(self.ck.des_if(inv, Tm::Beta(b, false, vec![], w, c, gi)));
-                }
+                return Err("beta: B is not a structure of the sheet".into());
             }
             "betaC" | "betaC'" => {
                 let inv = n == "betaC'";
@@ -2135,7 +2019,7 @@ impl Elab {
                     let j = names.iter().position(|x| x == en).ok_or("betaC over a first structure: the body is a cell entry (other bodies: not yet)")?;
                     return self.ck.mf_betac_entry(b, &m, j, inv);
                 }
-                if !self.is_mu(b) {
+                {
                     // betaC(L; W; c; c'; m; g), S74(a)
                     one(g, 6)?;
                     let w = self.expr(&g[1][0])?;
@@ -2159,17 +2043,8 @@ impl Elab {
                         let e = if inv { self.ck.cone_esym(e)? } else { e };
                         return self.ck.coh_abs(e);
                     }
-                    let mut c = self.lim_cone(b, w, &g[2])?;
-                    c.extend(self.lim_cone(b, w, &g[3])?);
-                    c.extend(self.exprs(&g[4])?);
-                    let gi = self.entry_index(b, &g[5][0])?;
-                    return Ok(self.ck.des_if(inv, Tm::BetaCL(b, false, w, c, gi)));
+                    return Err("betaC: B is not a cone of the sheet".into());
                 }
-                one(g, 4)?;
-                let m = self.model_exprs(b, &g[1])?;
-                let w = self.expr(&g[2][0])?;
-                let c = self.under(b, &g[3])?;
-                return Ok(self.ck.des_if(inv, Tm::BetaC(b, false, m, w, c[0])));
             }
             "LamCU" | "betaCU" | "etaTri" => {
                 // S83: Λ on cells with given ends, LamCU(B; u; u′; m…), its
@@ -2218,34 +2093,7 @@ impl Elab {
                     let e = self.ck.cone_betacu_eq(b, u, u2, &m, j)?;
                     return self.ck.coh_abs(e);
                 }
-                let mu = self.is_mu(b);
-                let (u, u2, m, rest) = if n == "etaTri" {
-                    if g.len() != 3 || g[1].len() != 1 {
-                        return Err("etaTri(B; f; σ | g)".into());
-                    }
-                    let f = self.expr(&g[1][0])?;
-                    let e = self.ck.brep_eta(b, f)?;
-                    let Tm::LamCU(_, u, u2, m) = self.ck.st.tmd(e).clone() else { unreachable!() };
-                    (u, u2, m, &g[2])
-                } else {
-                    let want = if n == "LamCU" { 4 } else { 5 };
-                    if g.len() != want || g[1].len() != 1 || g[2].len() != 1 {
-                        return Err(format!("{}: B; u; u′; components{}", n, if n == "LamCU" { "" } else { "; σ or entry" }));
-                    }
-                    let u = self.expr(&g[1][0])?;
-                    let u2 = self.expr(&g[2][0])?;
-                    let m = if mu { self.under(b, &g[3])? } else { self.exprs(&g[3])? };
-                    if n == "LamCU" {
-                        return Ok(self.ck.st.tm(Tm::LamCU(b, u, u2, m)));
-                    }
-                    (u, u2, m, &g[4])
-                };
-                let (sg, gi) = if mu {
-                    (self.model_exprs(b, rest)?, 0)
-                } else {
-                    (vec![], self.entry_index(b, &rest[0])?)
-                };
-                return Ok(self.ck.st.tm(Tm::BetaCU(b, u, u2, m, sg, gi)));
+                return Err(format!("{}: B is not a structure of the sheet", n));
             }
             "eta" | "eta'" => {
                 one(g, 2)?;
@@ -2263,7 +2111,8 @@ impl Elab {
                 if self.is_first(b) {
                     return self.ck.mf_cone(b, &s, &t, h, &cs, n == "cone'");
                 }
-                return Ok(self.ck.des_if(n == "cone'", Tm::Cone(b, false, s, t, h, cs)));
+                let _ = (s, t, h, cs);
+                return Err("cone: B is not a first structure of the sheet".into());
             }
             "LamC" => {
                 let b = self.brep_of(&g[0][0])?;
@@ -2280,12 +2129,7 @@ impl Elab {
                     self.ck.mf_lamc_apex(wt, tt)?;
                     return Ok(t);
                 }
-                if self.is_mu(b) {
-                    one(g, 3)?;
-                    let w = self.expr(&g[1][0])?;
-                    let c = self.under(b, &g[2])?;
-                    return Ok(self.ck.st.tm(Tm::LamC(b, w, c)));
-                } else {
+{
                     one(g, 5)?;
                     let w = self.expr(&g[1][0])?;
                     if self.is_acone(b) {
@@ -2321,44 +2165,7 @@ impl Elab {
                         let m = self.cone_legs_want(&g[4], &c, &c2)?;
                         return self.ck.cone_lamc(b, w, &c, &c2, &m);
                     }
-                    let mut c = self.lim_cone(b, w, &g[2])?;
-                    c.extend(self.lim_cone(b, w, &g[3])?);
-                    // component j has the type the (Λ on cells) rule gives it
-                    // over the cones (objects first; an arrow entry's type
-                    // mentions the components at its ends), so a hole in it
-                    // has a known type (S73(a)), and with insertion on a gap
-                    // to that type is closed under the former (T₁ under a
-                    // binder, K25)
-                    let (ns, nt) = (g[2].len(), g[3].len());
-                    let k = g[4].len();
-                    if ns == nt && ns == k {
-                        let (c1, c2) = (c[..ns].to_vec(), c[ns..].to_vec());
-                        let mut m: Vec<Option<TmId>> = vec![None; k];
-                        for j in self.ck.lamc_order(b) {
-                            if j >= k {
-                                continue;
-                            }
-                            let set: Vec<TmId> = m.iter().map(|x| x.unwrap_or(TmId::MAX)).collect();
-                            let want = self.ck.lamc_entry_ty(b, w, &c1, &c2, &set, j).ok().flatten();
-                            let mut t = self.expr_want(&g[4][j], want)?;
-                            if let Some(wt) = want {
-                                let tt = self.ck.infer(t)?;
-                                t = self.close_gap(t, tt, wt)?.0;
-                            }
-                            m[j] = Some(t);
-                        }
-                        for (j, e) in g[4].iter().enumerate() {
-                            if m[j].is_none() {
-                                m[j] = Some(self.expr(e)?);
-                            }
-                        }
-                        c.extend(m.into_iter().map(|x| x.unwrap()));
-                    } else {
-                        for e in g[4].iter() {
-                            c.push(self.expr(e)?);
-                        }
-                    }
-                    return Ok(self.ck.st.tm(Tm::LamC(b, w, c)));
+                    return Err("LamC: B is not a structure of the sheet".into());
                 }
             }
             _ => {}
@@ -2467,11 +2274,7 @@ impl Elab {
                 } else {
                     let mut memo = HashMap::new();
                     let r0 = self.ck.st.subst_tm(body, &sol, &mut memo);
-                    if self.ck.unfold_inv {
-                        self.ck.renorm(r0)?
-                    } else {
-                        r0
-                    }
+                    self.ck.renorm(r0)?
                 };
                 self.ck.fold.entry(r).or_insert((n.to_string(), args));
                 Ok(r)
@@ -2648,10 +2451,7 @@ impl Elab {
         }
         let mut memo = HashMap::new();
         let r = self.ck.st.subst_tm(body, &sol, &mut memo);
-        if self.ck.unfold_inv {
-            return self.ck.renorm(r).map_err(at);
-        }
-        Ok(r)
+        self.ck.renorm(r).map_err(at)
     }
 
     /// S74: the filler parameters of `trunc n` declarations get the witness
@@ -2775,24 +2575,7 @@ impl Elab {
                     self.ck.mf_lamc_apex(wt, w)?;
                     return self.expr_want(&g[2][0], Some(w));
                 }
-                if !self.is_mu(b) {
-                    return self.expr(e);
-                }
-                let wt = self.expr(&g[1][0])?;
-                let ends = match self.ck.st.tyv(w) {
-                    Ty::Arr(_, l1, l2) => match (self.ck.st.tmd(l1).clone(), self.ck.st.tmd(l2).clone()) {
-                        (Tm::Lam(b1, _, c1), Tm::Lam(b2, _, c2)) if b1 == b && b2 == b && c1.len() == 1 && c2.len() == 1 => Some((c1[0], c2[0])),
-                        _ => None,
-                    },
-                    _ => None,
-                };
-                let Some((c1, c2)) = ends else { return self.expr(e) };
-                let gens = self.ck.gens_tm(b)?;
-                let (o1, o2) = (self.ck.st.open_tm(c1, &gens), self.ck.st.open_tm(c2, &gens));
-                let ot = self.ck.infer(o1)?;
-                let bw = self.ck.st.arr(ot, o1, o2);
-                let c = self.under_want(b, &g[2][0], bw)?;
-                Ok(self.ck.st.tm(Tm::LamC(b, wt, vec![c])))
+                self.expr(e)
             }
             (Expr::App(n, g, line), _) if self.app_wants(n, g) => {
                 if matches!(self.defs.get(n), Some(Def::Let { .. })) {
@@ -2859,7 +2642,7 @@ impl Elab {
     fn match_lift(&mut self, b: &Expr, cl: &[(String, Expr)], want: TyId) -> R<TmId> {
         let bt = self.expr(b)?;
         let bb = match self.ck.st.tmd(bt) {
-            Tm::Obj(x) if self.is_mu(*x) => *x,
+
             Tm::Sg(SgK::Car(0), x, a) if a.is_empty() && self.is_first(*x) => *x,
             _ => return Err(format!("match is over an initial model Mu{{…}}; {} is not one", self.ck.pp(bt))),
         };
@@ -2871,7 +2654,7 @@ impl Elab {
             return Err(format!("match over {} at a map out of {}", self.ck.pp(bt), self.ck.pp(src)));
         }
         let es = match self.ck.st.breps.get(bb).clone() {
-            Brep::Mu(es) | Brep::Sig(false, es, ..) => es,
+             Brep::Sig(false, es, ..) => es,
             _ => unreachable!(),
         };
         let names = self.op_names(b, bb);
@@ -2898,7 +2681,7 @@ impl Elab {
             let t = self.expr_want(ex, Some(exp))?;
             model.push(t);
         }
-        let r = if self.is_first(bb) { self.ck.mf_rec(bb, &model)? } else { self.ck.st.tm(Tm::Pi(bb, model, 0)) };
+        let r = if self.is_first(bb) { self.ck.mf_rec(bb, &model)? } else { return Err("rec: B is not a first structure of the sheet".into()) };
         self.ck.cnt.lifts += 1;
         Ok(r)
     }
@@ -3244,31 +3027,7 @@ impl Elab {
         res
     }
 
-    fn is_mu(&self, b: BrepId) -> bool {
-        matches!(self.ck.st.breps.get(b), Brep::Mu(_))
-    }
 
-    fn entry_index(&mut self, b: BrepId, e: &Expr) -> R<u32> {
-        let name = match e {
-            Expr::Id(s, _) => s.clone(),
-            _ => return Err("expected the name of a diagram entry".into()),
-        };
-        let c = match self.ck.st.breps.get(b) {
-            Brep::Lim(c, _) => *c,
-            _ => return Err("not a limit".into()),
-        };
-        let als = self.ck.st.ctx_alias.get(&c).cloned().unwrap_or_default();
-        let mut found: Option<u32> = None;
-        for names in &als {
-            if let Some(i) = names.iter().position(|x| *x == name) {
-                match found {
-                    Some(j) if j != i as u32 => return Err(format!("diagram entry '{}' names two entries under different namings of this diagram", name)),
-                    _ => found = Some(i as u32),
-                }
-            }
-        }
-        found.ok_or(format!("no diagram entry '{}'", name))
-    }
 
     /// Match a pasting-context type (variables only) against an actual type.
     fn match_lvl(&mut self, p: TyId, a: TyId, sig: &mut Vec<Option<TmId>>) -> R<()> {
@@ -3548,10 +3307,6 @@ impl Elab {
         let saved_surface = self.ck.surface;
         self.ck.surface = src.lines().any(|l| l.trim() == "-- kcheck: surface");
         self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
-        let saved_explicit = self.ck.rw_explicit;
-        // S75(b): backwards only when written rev(c), unless the file or the
-        // command line asks for automatic inversion
-        self.ck.rw_explicit = !(self.rw_auto_inverse || src.lines().any(|l| l.trim() == "-- kcheck: rw-auto-inverse"));
         let cum_names: Vec<String> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-cum ").map(|x| x.trim().to_string())).collect();
         for it in items {
             if matches!(&it, Item::Import(f) if f == "core") {
@@ -3617,7 +3372,6 @@ impl Elab {
         }
         self.insert = saved_insert;
         self.ck.surface = saved_surface;
-        self.ck.rw_explicit = saved_explicit;
         if let Some((n, _)) = self.sections.last() {
             return Err(format!("section {} is not closed", n));
         }
@@ -3689,25 +3443,12 @@ impl Elab {
         self.pending_reject = None;
         self.item_vars.clear();
         self.pending_head = None;
-        self.defaulted = 0;
         let res = self.item_inner(it);
         if let (Err(_), Some(pr), true) = (&res, self.pending_reject.take(), expect_fail) {
             self.rejected.push((format!("{}:{}", self.file, line), pr.0, pr.1, pr.2));
         }
         if let (Err(_), Some(h), true) = (&res, self.pending_head.take(), expect_fail) {
             self.rejected_heads.push((format!("{}:{}", self.file, line), h));
-        }
-        if self.pseudo_default && self.defaulted > 0 && matches!(it, Item::Check { .. }) {
-            self.lint_out.push(format!(
-                "{}:{} {}: pseudo-default marked {} variable(s); {}",
-                self.file, line, name, self.defaulted,
-                match (&res, expect_fail) {
-                    (Ok(_), false) => "still checks, now as the pseudo statement",
-                    (Ok(_), true) => "NEGATIVE CONTROL NOW ACCEPTED",
-                    (Err(_), false) => "now fails",
-                    (Err(_), true) => "still rejected",
-                }
-            ));
         }
         if let (Ok(_), Some(pc), false) = (&res, self.pending_check.take(), expect_fail) {
             self.checks.push((format!("{}:{}", self.file, line), pc.0, pc.1, pc.2));
@@ -3771,7 +3512,7 @@ impl Elab {
             idents_ty(t, &mut used);
         }
         idents_expr(body, &mut used);
-        let mut keep = vec![self.section_all; sec.len()];
+        let mut keep = vec![false; sec.len()];
         // close under dependency: walk backwards, an included binder's type
         // names earlier assumptions
         for i in (0..sec.len()).rev() {

@@ -275,25 +275,6 @@ impl Checker {
                 }
                 continue;
             }
-            if let (Tm::Lam(b1, w, c), Tm::Pi(b2, m, g)) = (l, p) {
-                if b1 != b2 {
-                    continue;
-                }
-                let cell = match self.st.breps.get(b1).clone() {
-                    Brep::Sig(..) => return None,
-                    Brep::Mu(_) => self.des_if(inv, Tm::Beta(b1, false, m, w, c, 0)),
-                    Brep::Lim(ctx, _) => {
-                        let es = self.st.ctxs.get(ctx).clone();
-                        match es.get(g as usize) {
-                            Some(e) if matches!(self.st.tyd(e.ty), Ty::Star) => self.des_if(inv, Tm::Beta(b1, false, vec![], w, c, g)),
-                            _ => continue,
-                        }
-                    }
-                };
-                if self.infer(cell).is_ok() {
-                    return Some((i, cell));
-                }
-            }
         }
         None
     }

@@ -774,13 +774,6 @@ impl Checker {
         self.rt_inst(hd, &[("kf", kf), ("kg", kg), ("s", s)])
     }
 
-    /// p ; X ≡ p ; Y from X ≡ Y (congruence in the right factor of an ≡ chain)
-    pub(crate) fn rt_cwl(&mut self, p: TmId, l: TmId) -> R<TmId> {
-        let (_, ls, _) = self.eq_ends(l)?;
-        let t = self.mf_etr(p, ls)?;
-        let Tm::Coh(_, ta) = self.st.tmd(t).clone() else { return Err("cwl".into()) };
-        self.rt_hcong(t, ta.len() - 1, l)
-    }
 
     /// X ; q ≡ Y ; q from X ≡ Y
     pub(crate) fn rt_cwr(&mut self, l: TmId, q: TmId) -> R<TmId> {
@@ -886,43 +879,7 @@ impl Checker {
         self.coh_at(hd, args)
     }
 
-    /// the vertical-composite tree of a 2-cell: its leaves (left to right)
-    /// and the tree; vcomp and vcomp3 nodes only
-    pub(crate) fn rt_vleaves(&mut self, t: TmId, out: &mut Vec<TmId>) -> String {
-        let h = self.abc_hname(t).unwrap_or_default();
-        if h == "vcomp" || h == "vcomp3" {
-            if let Tm::Coh(_, xs) = self.st.tmd(t).clone() {
-                let n = if h == "vcomp" { 2 } else { 3 };
-                // the cells are the arguments of the top dimension
-                let d = { let ty = self.infer(t).unwrap(); self.st.ty_dim(ty) };
-                let cells: Vec<TmId> = xs.iter().copied().filter(|x| self.infer(*x).map(|ty| self.st.ty_dim(ty) == d).unwrap_or(false)).collect();
-                let cells: Vec<TmId> = cells[cells.len() - n..].to_vec();
-                let parts: Vec<String> = cells.iter().map(|c| self.rt_vleaves(*c, out)).collect();
-                return format!("({})", parts.join(" ; "));
-            }
-        }
-        let i = match out.iter().position(|x| *x == t) { Some(i) => i, None => { out.push(t); out.len() - 1 } };
-        format!("L{}", i)
-    }
 
-    /// debug: a term's shape, cells of dimension ≥ mind only, named atoms by name
-    pub(crate) fn rt_shape(&mut self, t: TmId, mind: u32, names: &HashMap<TmId, String>, depth: usize) -> String {
-        if let Some(n) = names.get(&t) { return n.clone(); }
-        if depth == 0 { return "…".into(); }
-        match self.st.tmd(t).clone() {
-            Tm::Var(_) => self.pp(t),
-            Tm::Coh(_, xs) => {
-                let h = self.abc_hname(t).unwrap_or_else(|| "?".into());
-                let mut parts = vec![];
-                for x in xs {
-                    let d = match self.infer(x) { Ok(ty) => self.st.ty_dim(ty), Err(_) => 0 };
-                    if d >= mind { parts.push(self.rt_shape(x, mind, names, depth - 1)); }
-                }
-                if parts.is_empty() { h } else { format!("{}({})", h, parts.join(", ")) }
-            }
-            _ => self.pp(t).chars().take(30).collect(),
-        }
-    }
 
     /// congruence of the coherence instance t in its (last) argument x along e
     pub(crate) fn rt_cong_at(&mut self, t: TmId, x: TmId, e: TmId) -> R<TmId> {
@@ -1324,27 +1281,7 @@ impl Checker {
         self.rt_inst(hd, &[("A", za), ("B", v), ("h", h)])
     }
 
-    fn rt_ika_l(&mut self, v: &crate::acbca::IkaCtx, rest: TmId) -> R<TmId> {
-        Ok(self.abc_ika_sides(&v.ws, v.jj, v.kk, v.c, v.m, v.p, v.q, v.k0m, v.kp, v.ky, v.k, rest)?.0)
-    }
 
-    /// LC : L(REST) ≡ L(REST2) from S : REST ≡ REST2 (IKA's left end)
-    fn rt_lc(&mut self, v: &crate::acbca::IkaCtx, s: TmId) -> R<TmId> {
-        let kys = self.esym1(v.ky)?;
-        let kf4 = self.ept_at(kys, v.p)?;
-        let reo = self.reo_pub(&v.ws, [v.jj, v.kk, v.c], v.p, v.q, v.m)?;
-        let kf5 = self.esym1(reo)?;
-        let e6 = self.ept_at(v.k0m, v.q)?;
-        let kf6 = self.esym1(e6)?;
-        let (_, ppq, _) = self.eq_ends(v.kp)?;
-        let rf = self.refl_any(ppq)?;
-        let kfr = self.esym1(v.kp)?;
-        let mut c = self.rt_etrcr(kf4, s)?;
-        for x in [kf5, kf6, rf, kfr] {
-            c = self.rt_etrcr(x, c)?;
-        }
-        Ok(c)
-    }
 
     /// the IKA-like head (IKA or IKG) at its generic context: (instance at REST, REST, F)
     fn rt_restk(&mut self, kind: u8, gn: &mut crate::grpd::Gen, n: usize) -> R<(RestCtx, TmId, TmId)> {
@@ -2080,130 +2017,7 @@ impl Checker {
         Ok(hd)
     }
 
-    /// R_Y : kf_A ≡ kf₀ ; (U⁻¹ ▹ p) from KF : kf_A ≡ ej⁻¹, CYM : kf₀ ≡ ek⁻¹ and
-    /// LK : ej ≡ (U ▹ p) ; ek (one GEN head, keyed, the same at the instance and
-    /// inside heads); `w` is the move U⁻¹ ▹ p as PA has it
-    pub(crate) fn rt_ry(&mut self, kf: TmId, cym: TmId, lk: TmId, w: TmId) -> R<TmId> {
-        let (_, kfa, _) = self.eq_ends(kf)?;
-        let (_, kf0, _) = self.eq_ends(cym)?;
-        let (_, ej, lkr) = self.eq_ends(lk)?;
-        let (up, ek) = self.etr_parts(lkr)?;
-        let uu = self.cone_apl_arg(up)?;
-        let Tm::Coh(_, ua) = self.st.tmd(up).clone() else { return Err("RY: apl".into()) };
-        let p = *ua.last().unwrap();
-        let (lt, ss, k0) = self.eq_ends(uu)?;
-        let (_, _, ll) = { let (ins, o) = self.io(lt)?; let _ = ins; (0, 0, o) };
-        let (_, _, c) = self.eq_ends(ej)?;
-        let rhs = self.mf_etr(kf0, w)?;
-        // inside a head U and LK are variables, whose types are not renamed, so
-        // k₀ and ek are left as they are there
-        let gen = matches!(self.st.tmd(uu), Tm::Var(_));
-        let mut atoms: Vec<(&str, TmId)> = vec![("L", ll), ("S", ss)];
-        if !gen { atoms.push(("!k0", k0)); }
-        atoms.extend([("U", uu), ("p", p), ("c", c)]);
-        if !gen { atoms.push(("!ek", ek)); }
-        atoms.extend([("!ej", ej), ("!LK", lk), ("!kfA", kfa), ("!KF", kf), ("!kf0", kf0), ("!CYM", cym)]);
-        self.rt_gen_k(if gen { None } else { Some("rt_ry") }, kfa, rhs, &atoms)
-    }
 
-    /// YR : PA ≡ R_Y, one head over IKA's context and KFB's glued (KFB's K, z,
-    /// pp, c, kap are IKA's J, p, py, cy, k), where PA is the PW nest over
-    /// kf_A's eight factors with SP at the last, and R_Y is `rt_ry`
-    pub(crate) fn rt_yr(&mut self, ika: TmId, kfb: TmId) -> R<TmId> {
-        let Tm::Coh(_, ia) = self.st.tmd(ika).clone() else { return Err("YR: IKA".into()) };
-        let Tm::Coh(_, fa) = self.st.tmd(kfb).clone() else { return Err("YR: KFB".into()) };
-        let n = ia.len() - 16;
-        let nf = fa.len() - 22;
-        if n != nf { return Err("YR: IKA and KFB over different inputs".into()); }
-        let hd = self.rt_head(&format!("rt_yr{}", n), &mut |ck, gn| {
-            let iv = ck.abc_ika_ctx(gn, n)?;
-            let st = ck.st.star;
-            let ws = iv.ws.clone();
-            let t = gn.v(ck, "T", st);
-            let ut = ck.st.multi([ws.clone(), vec![iv.jj]].concat(), t);
-            let um = gn.v(ck, "um", ut);
-            let ll = gn.v(ck, "L", st);
-            let lt = ck.st.arr(st, t, ll);
-            let l = gn.v(ck, "l", lt);
-            let a = iv.c;
-            let pt = ck.st.arr(st, ll, a);
-            let pk = gn.v(ck, "pk", pt);
-            let z = iv.p;
-            let at = ck.st.arr(st, t, a);
-            let lp = ck.comp(l, pk)?;
-            let n1 = gn.v(ck, "N1", at);
-            let tt = ck.st.ty(Ty::Eqv(at, n1, lp));
-            let v1 = gn.v(ck, "v1", tt);
-            let n2 = gn.v(ck, "N2", at);
-            let tt = ck.st.ty(Ty::Eqv(at, n1, n2));
-            let v2 = gn.v(ck, "v2", tt);
-            let ah = gn.v(ck, "ah", at);
-            let tt = ck.st.ty(Ty::Eqv(at, n2, ah));
-            let v3 = gn.v(ck, "v3", tt);
-            let v1s = ck.esym1(v1)?;
-            let x = ck.etr_any(v2, v3)?;
-            let el = ck.etr_any(v1s, x)?;
-            let pp = iv.ff; let _ = pp;
-            let py = { let (_, l, _) = ck.eq_ends(iv.ky)?; l };
-            let ua = ck.comp(um, ah)?;
-            let mta = ck.infer(py)?;
-            let tt = ck.st.ty(Ty::Eqv(mta, ua, py));
-            let beta = gn.v(ck, "beta", tt);
-            let c = { let (_, _, r) = ck.eq_ends(iv.kp)?; r };
-            let kap = iv.k;
-            let mtl = ck.st.multi(ws.clone(), ll);
-            let s = gn.v(ck, "S", mtl);
-            let u = ck.plug(um, &ws, &[z])?;
-            let ul = ck.comp(u, l)?;
-            let tt = ck.st.ty(Ty::Eqv(mtl, s, ul));
-            let uu = gn.v(ck, "U", tt);
-            let sp = ck.comp(s, pk)?;
-            let mt = ck.infer(c)?;
-            let tt = ck.st.ty(Ty::Eqv(mt, sp, c));
-            let ej = gn.v(ck, "ej", tt);
-            let s1 = ck.mf_as(u, l, pk)?;
-            let s2 = ck.mf_wl(u, el)?;
-            let g = ck.adf_g(um, ah, beta, &ws, z, kap)?;
-            let ek = ck.mf_chain(vec![s1, s2, g])?;
-            let up = ck.cone_apl_pub(uu, pk)?;
-            let r = ck.etr_any(up, ek)?;
-            let tt = ck.eqv_of(ej, r)?;
-            let lk = gn.v(ck, "LK", tt);
-            // KFB, KFB₀, then IKA at their REST's
-            let kfb = ck.abc_kfb(um, l, pk, &ws, z, [v1, v2, v3], beta, kap, uu, ej, lk)?;
-            let kfb0 = ck.abc_kfb0(um, l, pk, &ws, z, [v1, v2, v3], beta, kap)?;
-            let (_, kl, _) = ck.eq_ends(kfb)?;
-            let (_, rest_a) = ck.etr_parts(kl)?;
-            let (_, kl0, _) = ck.eq_ends(kfb0)?;
-            let (_, rest_0) = ck.etr_parts(kl0)?;
-            let ika_a = ck.abc_ika(&ws, iv.jj, iv.kk, iv.c, iv.m, iv.p, iv.q, iv.k0m, iv.kp, iv.ky, iv.k, iv.ak, rest_a)?;
-            let ika_0 = ck.abc_ika(&ws, iv.jj, iv.kk, iv.c, iv.m, iv.p, iv.q, iv.k0m, iv.kp, iv.ky, iv.k, iv.ak, rest_0)?;
-            let kf = ck.mf_etr(ika_a, kfb)?;
-            let cym = ck.mf_etr(ika_0, kfb0)?;
-            let (_, kfa, _) = ck.eq_ends(ika_a)?;
-            // PA: PW over kf_A's factors, SP at the last
-            let mut fs = vec![];
-            ck.abc_etr_factors(kfa, &mut fs);
-            if fs.len() < 2 { return Err("YR: kf_A's factors".into()); }
-            let f3 = *fs.last().unwrap();
-            let k3 = ck.cone_apl_arg(f3)?;
-            let Tm::Coh(_, f3a) = ck.st.tmd(f3).clone() else { return Err("YR: apl".into()) };
-            let ph = *f3a.last().unwrap();
-            let (za, us) = ck.etr_parts(k3)?;
-            let mut pa = ck.rt_aplsplit(za, us, ph)?;
-            for i in (0..fs.len() - 1).rev() { pa = ck.rt_pw(fs[i], pa)?; }
-            let (_, _, par) = ck.eq_ends(pa)?;
-            let (_, w) = ck.etr_parts(par)?;
-            let ry = ck.rt_ry(kf, cym, lk, w)?;
-            ck.eqv_of(pa, ry)
-        })?;
-        let mut more: Vec<(&str, TmId)> = vec![];
-        let inames = ["J", "K", "C", "M", "p", "q", "P", "k0M", "cy", "kP", "py", "ky", "k", "AK", "F", "REST"];
-        for (i, nm) in inames.iter().enumerate() { more.push((nm, ia[n + i])); }
-        let fnames = [("T", 1), ("um", 2), ("L", 3), ("l", 4), ("pk", 6), ("N1", 8), ("v1", 9), ("N2", 10), ("v2", 11), ("ah", 12), ("v3", 13), ("beta", 15), ("S", 18), ("U", 19), ("ej", 20), ("LK", 21)];
-        for (nm, i) in fnames { more.push((nm, fa[n + i])); }
-        self.rt_inst_prefix(hd, &ia[..n], &more)
-    }
 
     /// KF′ : kf_A ≡ ej⁻¹ from PA : kf_A ≡ kf₀ ; w, CYM : kf₀ ≡ ek⁻¹ and
     /// LK : ej ≡ (U ▹ p) ; ek (one keyed GEN; PA contracts kf_A)
@@ -3195,101 +3009,6 @@ impl Checker {
         self.coh_at(hh, a)
     }
 
-    /// The solve round trip of X : L ≡ mv2(kf, kg, ks, kt; m) (a 2-cell
-    /// moved along ≡'s of its 0- and 1-boundary): S : m ≡ mv2(kf⁻¹, kg⁻¹,
-    /// ks′, kt′; L), with ks′ : mv(s₂; kf⁻¹, kg⁻¹) ≡ s a coherence, and
-    /// ST : X ≡ U(S); all coherences (X contracts L, then the k's their
-    /// right ends)
-    pub(crate) fn rt_mv2s(&mut self, x: TmId) -> R<(TmId, TmId)> {
-        let (_, _, r) = self.eq_ends(x)?;
-        let Tm::Coh(_, ra) = self.st.tmd(r).clone() else { return Err("MV2S: not a move".into()) };
-        if ra.len() < 14 { return Err("MV2S: not a move".into()); }
-        let k = ra.len();
-        let n = k - 14;
-        let tail: Vec<TmId> = ra[k - 13..].to_vec();
-        let ctx = |ck: &mut Checker, gn: &mut crate::grpd::Gen| -> R<(Vec<TmId>, Vec<TmId>)> {
-            let v = ck.mv2_ctx(gn, n)?;
-            let all: Vec<TmId> = gn.vs.iter().map(|&w| ck.st.var(w)).collect();
-            Ok((v, all))
-        };
-        // ks′ : mv(s₂; kf⁻¹, kg⁻¹) ≡ s
-        let ksh = self.mf_head(&format!("rt_mv2ks{}", n), &mut |ck, gn| {
-            let st = ck.st.star;
-            let mut ws = ck.objs_n(gn, n, "W");
-            let c0 = gn.v(ck, "C", st);
-            let mt = ck.st.multi(ws.clone(), c0);
-            let f = gn.v(ck, "f", mt); let f2 = gn.v(ck, "f2", mt);
-            let t = ck.st.ty(Ty::Eqv(mt, f, f2)); let kf = gn.v(ck, "kf", t);
-            let g = gn.v(ck, "g", mt); let g2 = gn.v(ck, "g2", mt);
-            let t = ck.st.ty(Ty::Eqv(mt, g, g2)); let kg = gn.v(ck, "kg", t);
-            let ct = ck.st.arr(mt, f, g); let ct2 = ck.st.arr(mt, f2, g2);
-            let s0 = gn.v(ck, "s", ct); let s2 = gn.v(ck, "s2", ct2);
-            let ms = ck.mv(s0, kf, kg)?;
-            let t = ck.eqv_of(ms, s2)?; gn.v(ck, "ks", t);
-            let kfs = ck.esym1(kf)?; let kgs = ck.esym1(kg)?;
-            let l = ck.mv(s2, kfs, kgs)?;
-            ws.clear();
-            ck.eqv_of(l, s0)
-        })?;
-        let ksp = |ck: &mut Checker, all: &[TmId], kf: TmId, kg: TmId, ks: TmId| -> R<TmId> {
-            let (mt, f, f2) = ck.eq_ends(kf)?;
-            let (_, g, g2) = ck.eq_ends(kg)?;
-            let (_, ms, s2) = ck.eq_ends(ks)?;
-            let Tm::Coh(_, ma) = ck.st.tmd(ms).clone() else { return Err("MV2S: ks".into()) };
-            let s0 = *ma.last().unwrap();
-            let (ins, out) = ck.io(mt)?;
-            let _ = all;
-            let mut a = ins; a.extend([out, f, f2, kf, g, g2, kg, s0, s2, ks]);
-            ck.coh_at(ksh, a).map_err(|e| format!("MV2S ks': {}", e))
-        };
-        let target = |ck: &mut Checker, all: &[TmId], v: &[TmId], l: TmId| -> R<TmId> {
-            let (kf, kg, ks, kt) = (v[0], v[1], v[2], v[3]);
-            let kfs = ck.esym1(kf)?; let kgs = ck.esym1(kg)?;
-            let ks2 = ksp(ck, all, kf, kg, ks)?;
-            let kt2 = ksp(ck, all, kf, kg, kt)?;
-            ck.mv2_at(kfs, kgs, ks2, kt2, l)
-        };
-        let sh = self.mf_head(&format!("rt_mv2s{}", n), &mut |ck, gn| {
-            let (v, all) = ctx(ck, gn)?;
-            let (kf, kg, ks, kt, m, s2, t2) = (v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
-            let ts2 = ck.infer(s2)?; let lt = ck.st.arr(ts2, s2, t2);
-            let l = gn.v(ck, "L", lt);
-            let mm = ck.mv2_at(kf, kg, ks, kt, m)?;
-            let t = ck.eqv_of(l, mm)?; gn.v(ck, "X", t);
-            let r = target(ck, &all, &v, l)?;
-            ck.eqv_of(m, r)
-        })?;
-        let uh = self.mf_head(&format!("rt_mv2u{}", n), &mut |ck, gn| {
-            let (v, all) = ctx(ck, gn)?;
-            let (kf, kg, ks, kt, m, s2, t2) = (v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
-            let ts2 = ck.infer(s2)?; let lt = ck.st.arr(ts2, s2, t2);
-            let l = gn.v(ck, "L", lt);
-            let r = target(ck, &all, &v, l)?;
-            let t = ck.eqv_of(m, r)?; gn.v(ck, "S", t);
-            let mm = ck.mv2_at(kf, kg, ks, kt, m)?;
-            ck.eqv_of(l, mm)
-        })?;
-        let rth = self.mf_head(&format!("rt_mv2st{}", n), &mut |ck, gn| {
-            let (v, all) = ctx(ck, gn)?;
-            let (kf, kg, ks, kt, m, s2, t2) = (v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
-            let ts2 = ck.infer(s2)?; let lt = ck.st.arr(ts2, s2, t2);
-            let l = gn.v(ck, "L", lt);
-            let mm = ck.mv2_at(kf, kg, ks, kt, m)?;
-            let t = ck.eqv_of(l, mm)?; let xv = gn.v(ck, "X", t);
-            let mut a1 = all.clone(); a1.extend([l, xv]);
-            let sx = ck.coh_at(sh, a1).map_err(|e| format!("MV2S rt S: {}", e))?;
-            let mut a2 = all.clone(); a2.extend([l, sx]);
-            let u = ck.coh_at(uh, a2).map_err(|e| format!("MV2S rt U: {}", e))?;
-            ck.eqv_of(xv, u)
-        })?;
-        let (_, l, _) = self.eq_ends(x)?;
-        let mut base: Vec<TmId> = ra[..n + 1].to_vec();
-        base.extend(tail);
-        base.push(l);
-        let sx = self.coh_at(sh, [base.clone(), vec![x]].concat()).map_err(|e| format!("MV2S S: {}", e))?;
-        let st = self.coh_at(rth, [base, vec![x]].concat()).map_err(|e| format!("MV2S ST: {}", e))?;
-        Ok((sx, st))
-    }
 
     /// The solve round trip of a cell X : L ≡ mv(m; k_a, k_b) (a cell moved
     /// along two ≡'s): S : m ≡ mv(L; k_a⁻¹, k_b⁻¹) and ST : X ≡ U(S), three

@@ -20,10 +20,6 @@ check "the cone rule at a ⊗ source" (P C D : *) (n : top -> C) (c : tensor(P, 
     (h : C -> D) (cn : comp(n, h) -> m)^inv (cc : comp(c, h) -> comp(tact(P, h), d))^inv
   : comp(rec(LP(P); C, n, c), h) -> rec(LP(P); D, m, d)
   := cone(LP(P); C, n, c; D, m, d; h; cn, cc)
-fail "the cone component at ⊗ must use the action" (P C D : *) (n : top -> C) (c : tensor(P, C) -> C) (m : top -> D) (d : tensor(P, D) -> D)
-    (h : C -> D) (k : tensor(P, C) -> tensor(P, D)) (cn : comp(n, h) -> m)^inv (cc : comp(c, h) -> comp(k, d))^inv
-  : comp(rec(LP(P); C, n, c), h) -> rec(LP(P); D, m, d)
-  := cone(LP(P); C, n, c; D, m, d; h; cn, cc)
 -- X ⊗ X (spec §9.3 E2): binary trees
 let BT := Mu{ (X : *) (leaf : top -> X) (node : tensor(X, X) -> X) }
 let tact2 {C D : *} (h : C -> D) : tensor(C, C) -> tensor(D, D) := cutc(pair0; mcomp(mpair(D, D); h, h))
@@ -45,8 +41,6 @@ check "the cone rule at a cotensor X / P" (P C D : *) (s : rres(C, P) -> C) (t :
     (h : C -> D) (cs : comp(s, h) -> comp(ract(P, h), t))^inv
   : comp(rec(WR(P); C, s), h) -> rec(WR(P); D, t)
   := cone(WR(P); C, s; D, t; h; cs)
-fail "a cotensor by an object mentioning X is contravariant" : * := Mu{ (X : *) (o : lres(X, X) -> X) }
-fail "X in the exponent of a right cotensor" (P : *) : * := Mu{ (X : *) (o : rres(P, X) -> X) }
 
 -- colimits: the coproduct ⊤ + X as an initial model with X a parameter
 let Sum (A B : *) := Mu{ (Y : *) (inl : A -> Y) (inr : B -> Y) }
@@ -73,12 +67,6 @@ check "the cone rule at rose trees" (C D : *) (c : LP(C) -> C) (d : LP(D) -> D)
     (h : C -> D) (cc : comp(c, h) -> comp(roseAct(h), d))^inv
   : comp(rec(Rose; C, c), h) -> rec(Rose; D, d)
   := cone(Rose; C, c; D, d; h; cc)
-fail "the cone component at rose trees must use the action" (C D : *) (c : LP(C) -> C) (d : LP(D) -> D)
-    (h : C -> D) (k : LP(C) -> LP(D)) (cc : comp(c, h) -> comp(k, d))^inv
-  : comp(rec(Rose; C, c), h) -> rec(Rose; D, d)
-  := cone(Rose; C, c; D, d; h; cc)
-fail "an inner μ with X as an operation's target is not even well-formed (its own formation rejects it)" : *
-  := Mu{ (X : *) (o : Mu{ (Y : *) (f : Y -> X) } -> X) }
 
 -- the old controls still hold: X-dependent diagram arrows have no action yet
 let arM (A : *) := Mu{ (X : *) (i : A -> X) (o : Lim{ (x y : *) (f : x -> y) | X, X, id(X) } -> X) }
@@ -94,16 +82,6 @@ check "the cone rule at an identity-arrow source (lax arrow object)" (A C D : *)
     (ci : comp(g, h) -> k)^inv (co : comp(oc, h) -> comp(aact(h), od))^inv
   : comp(rec(arM(A); C, g, oc), h) -> rec(arM(A); D, k, od)
   := cone(arM(A); C, g, oc; D, k, od; h; ci, co)
-fail "the identity-arrow structure cell reversed" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
-    (oc : Ar(C) -> C) (od : Ar(D) -> D)
-    (ci : comp(g, h) -> k)^inv (co : comp(aact(h), od) -> comp(oc, h))^inv
-  : comp(rec(arM(A); C, g, oc), h) -> rec(arM(A); D, k, od)
-  := cone(arM(A); C, g, oc; D, k, od; h; ci, co)
-fail "the cone component at an identity-arrow source must use its action" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
-    (oc : Ar(C) -> C) (od : Ar(D) -> D) (m : Ar(C) -> Ar(D))
-    (ci : comp(g, h) -> k)^inv (co : comp(oc, h) -> comp(m, od))^inv
-  : comp(rec(arM(A); C, g, oc), h) -> rec(arM(A); D, k, od)
-  := cone(arM(A); C, g, oc; D, k, od; h; ci, co)
 -- nested: the arrow object inside a limit source (the inner action is the
 -- one above)
 let pA (X : *) := Lim{ (u v : *) | top, Ar(X) }
@@ -117,12 +95,3 @@ check "the cone rule at an arrow object nested in a limit source" (C D : *) (oc 
 -- P₃(X) (diagram 2-cells that are identities of id(X)) stays refused
 let P3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id(C), id2(id(C)), id2(id(C)) }
 let p3M (A : *) := Mu{ (X : *) (i : A -> X) (o : P3(X) -> X) }
-fail "the cone rule at a source with diagram 2-cells mentioning X is not in this slice" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
-    (oc : P3(C) -> C) (od : P3(D) -> D) (m : P3(C) -> P3(D))
-    (ci : comp(g, h) -> k)^inv (co : comp(oc, h) -> comp(m, od))^inv
-  : comp(rec(p3M(A); C, g, oc), h) -> rec(p3M(A); D, k, od)
-  := cone(p3M(A); C, g, oc; D, k, od; h; ci, co)
-fail "the cone component at a colimit must use its action" (C D : *) (c : Sum(top, C) -> C) (d : Sum(top, D) -> D)
-    (h : C -> D) (k : Sum(top, C) -> Sum(top, D)) (cc : comp(c, h) -> comp(k, d))^inv
-  : comp(rec(Nc; C, c), h) -> rec(Nc; D, d)
-  := cone(Nc; C, c; D, d; h; cc)

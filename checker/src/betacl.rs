@@ -1,30 +1,8 @@
-//! β on cells over a limit at an *arrow* entry (ledger S74(a′), S77(e);
-//! `notes/kernel-checker.md` K21).
-//!
-//! At an arrow g : x → y of the diagram, with θ_g : θ_x → θ_y, cones
-//! c, c′ : W → L and a 2-cell m : c ⇒ c′ between them (components m_x, m_y,
-//! and the 3-cell m_g), β on cells is a 4-cell: the naturality of the 3-cell
-//! β_c(g) along Λm. The principled form is the naturality cylinder of
-//! β_c(g) (`Cy.cylTy` for 2-dimensional coherences), which needs Kω and is
-//! conditional on RCq. This module fixes one bracketing instead (option
-//! (ii) of `notes/archive/integrated-kernel.md` K-I29), the same in both checkers:
-//!
-//!   Z := ((Λc ◃ π_g) ; (Λm ▹ (π_x ; θ_g))) ; (assoc′(Λc′, π_x, θ_g) ; (β_{c′}(x) ▹ θ_g))
-//!   Y := β_c(y) ; (m_y ; c′_g)
-//!
-//!   path_B : Z ⇛ Y   (Λm first):
-//!     whiskR3(ich(Λm, π_g), rest) ; brk1 ; whiskL3(Λm ▹ π_y, β_{c′}(g))
-//!       ; va ; whiskR3(βC(y), c′_g) ; va′
-//!   path_A : Z ⇛ Y   (β_c first):
-//!     brk2 ; mid3(anat(Λm, π_x, θ_g)) ; brk3
-//!       ; lst3(wrv′ ; wr3(βC(x), θ_g) ; wrv) ; brk4
-//!       ; whiskR3(β_c(g), m_x ▹ θ_g) ; va′ ; whiskL3(β_c(y), m_g)
-//!
-//!   βC(g) : path_B ⇛ path_A, marked inv (both directions are formers).
-//!
-//! Every 3-cell composite is right-nested (s₁ ; (s₂ ; (…))). The library
-//! heads below are ordinary coherences; each is checked by the side
-//! condition when first used, like any head.
+//! The library heads of β on cells at an arrow entry of a cone (ledger
+//! S74(a′), S77(e); `notes/kernel-checker.md` K21): ordinary coherences,
+//! each checked by the side condition when first used, like any head.
+//! `acbca.rs` builds betaC at an arrow entry from them. (The old former
+//! `BetaCL` that used them directly was removed on 2026-12-29.)
 use crate::check::{Checker, R};
 use crate::syntax::*;
 use std::collections::HashMap;
@@ -343,79 +321,5 @@ impl Checker {
             self.lib_head(name, &vs, ty);
         }
         Ok(())
-    }
-
-    /// The type of βC at an arrow entry g (before orientation): (path_B, path_A).
-    pub(crate) fn betacl_arrow(&mut self, b: BrepId, w: TmId, c: &[TmId], g: u32, xi: u32, yi: u32, theta: TmId) -> R<(TmId, TmId)> {
-        self.betacl_lib()?;
-        let n = c.len() / 3;
-        let (c1, c2) = (c[..n].to_vec(), c[n..2 * n].to_vec());
-        let (mx, my, mf) = (c[2 * n + xi as usize], c[2 * n + yi as usize], c[2 * n + g as usize]);
-        let (c1f, c2f) = (c1[g as usize], c2[g as usize]);
-        let l1 = self.st.tm(Tm::Lam(b, w, c1.clone()));
-        let l2 = self.st.tm(Tm::Lam(b, w, c2.clone()));
-        let aa = self.st.tm(Tm::LamC(b, w, c.to_vec()));
-        let pif = self.st.tm(Tm::Pi(b, vec![], g));
-        let pix = self.st.tm(Tm::Pi(b, vec![], xi));
-        let piy = self.st.tm(Tm::Pi(b, vec![], yi));
-        let b2x = self.st.tm(Tm::Beta(b, false, vec![], w, c2.clone(), xi));
-        let b1x = self.st.tm(Tm::Beta(b, false, vec![], w, c1.clone(), xi));
-        let b2y = self.st.tm(Tm::Beta(b, false, vec![], w, c2.clone(), yi));
-        let b1y = self.st.tm(Tm::Beta(b, false, vec![], w, c1.clone(), yi));
-        let b1f = self.st.tm(Tm::Beta(b, false, vec![], w, c1.clone(), g));
-        let b2f = self.st.tm(Tm::Beta(b, false, vec![], w, c2.clone(), g));
-        let bcx = self.st.tm(Tm::BetaCL(b, false, w, c.to_vec(), xi));
-        let bcy = self.st.tm(Tm::BetaCL(b, false, w, c.to_vec(), yi));
-        let v = |ck: &mut Checker, xs: &[TmId]| -> R<TmId> {
-            // right-nested vertical composite of 3-cells
-            let mut acc = *xs.last().unwrap();
-            for x in xs[..xs.len() - 1].iter().rev() {
-                acc = ck.comp(*x, acc)?;
-            }
-            Ok(acc)
-        };
-        let l1pif = self.whisk_l(l1, pif)?;
-        let l2pif = self.whisk_l(l2, pif)?;
-        let a2 = self.assoc_r(l2, pix, theta)?;
-        let a1 = self.assoc_r(l1, pix, theta)?;
-        let b2xt = self.whisk_r(b2x, theta)?;
-        let b1xt = self.whisk_r(b1x, theta)?;
-        let aapy = self.whisk_r(aa, piy)?;
-        let mxt = self.whisk_r(mx, theta)?;
-        let rest = self.comp(a2, b2xt)?;
-        // path_B
-        let ich = self.lib_app("bcl_ich", &[aa, pif])?;
-        let p1 = self.lib_app("bcl_wr3v", &[ich, rest])?;
-        let p2 = self.lib_app("bcl_brk1", &[aapy, l2pif, a2, b2xt])?;
-        let p3 = self.lib_app("bcl_wl3", &[aapy, b2f])?;
-        let p4 = self.lib_app("bcl_va", &[aapy, b2y, c2f])?;
-        let p5 = self.lib_app("bcl_wr3v", &[bcy, c2f])?;
-        let p6 = self.lib_app("bcl_va'", &[b1y, my, c2f])?;
-        let path_b = v(self, &[p1, p2, p3, p4, p5, p6])?;
-        // path_A
-        let pxt = self.comp(pix, theta)?;
-        let aapxt = self.whisk_r(aa, pxt)?;
-        let q1 = self.lib_app("bcl_brk2", &[l1pif, aapxt, a2, b2xt])?;
-        let an = self.lib_app("bcl_anat", &[aa, pix, theta])?;
-        let q2 = self.lib_app("bcl_mid3", &[l1pif, an, b2xt])?;
-        let aapx = self.whisk_r(aa, pix)?;
-        let aapxt2 = self.whisk_r(aapx, theta)?;
-        let q3 = self.lib_app("bcl_brk3", &[l1pif, a1, aapxt2, b2xt])?;
-        let w1 = self.lib_app("bcl_wrv'", &[aapx, b2x, theta])?;
-        let w2 = self.lib_app("bcl_wr3", &[bcx, theta])?;
-        let w3 = self.lib_app("bcl_wrv", &[b1x, mx, theta])?;
-        let ww = v(self, &[w1, w2, w3])?;
-        let q4 = self.lib_app("bcl_lst3", &[l1pif, a1, ww])?;
-        let q5 = self.lib_app("bcl_brk4", &[l1pif, a1, b1xt, mxt])?;
-        let q6 = self.lib_app("bcl_wr3v", &[b1f, mxt])?;
-        let q7 = self.lib_app("bcl_va'", &[b1y, c1f, mxt])?;
-        let q8 = self.lib_app("bcl_wl3", &[b1y, mf])?;
-        let path_a = v(self, &[q1, q2, q3, q4, q5, q6, q7, q8])?;
-        let tb = self.infer(path_b)?;
-        let ta = self.infer(path_a)?;
-        if tb != ta {
-            return Err(format!("internal: β on cells at an arrow: the two paths have types {} and {}", self.pp_ty(tb), self.pp_ty(ta)));
-        }
-        Ok((path_b, path_a))
     }
 }

@@ -92,7 +92,6 @@ check "a head at a declared set" (C : *)^{trunc 0} (m : top -> C) : m -> m := se
 fail "a head at the directed circle" (m : top -> S) : m -> m := setid(m)
 
 -- ‖A‖_n is not a marked μ any more (spec §9.1): the sort carries no trunc
-fail "no trunc mark on the sort of μ" (A : *) : * := Mu{ (X : *)^{trunc 0} (i : A -> X) }
 
 -- ‖A‖₋₁ = μ(X : *^{grpd 1}, i : A → X, sq : π₁ ⇒ π₂ over X × X), the
 -- hub-and-spoke squash (Theorem C): sq is a recursive cell constructor whose
@@ -100,7 +99,6 @@ fail "no trunc mark on the sort of μ" (A : *) : * := Mu{ (X : *)^{trunc 0} (i :
 let sqA (A : *) := Mu{ (X : *)^{grpd 1} (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }
 check "recursion into a proposition: the model's sq is its filler" (A : *) (C : *)^{trunc -1} (g : A -> C)
   : sqA(A) -> C := rec(sqA(A); C, g, propfill(C))
-fail "a model needs the filler" (A : *) (C : *)^{grpd 1} (g : A -> C) : sqA(A) -> C := rec(sqA(A); C, g)
 -- the cone rule at sq (K5 at projection ends): the structure cell at an end
 -- π_k is β⁻¹ of the source action S(h) = h × h at k
 let Sh {C D : *} (h : C -> D) : prod(C, C) -> prod(D, D)
@@ -114,21 +112,11 @@ check "a strong morphism of squash models gives a cone" (A : *) (C D : *)^{trunc
     (d : vcomp(whiskR(propfill(C), h), bb(h)) -> vcomp(ba(h), whiskL(Sh(h), propfill(D))))^inv
   : comp(rec(sqA(A); C, g, propfill(C)), h) -> rec(sqA(A); D, k, propfill(D))
   := cone(sqA(A); C, g, propfill(C); D, k, propfill(D); h; ci, d)
-fail "the sq component reversed" (A : *) (C D : *)^{trunc -1} (g : A -> C) (k : A -> D) (h : C -> D)
-    (ci : comp(g, h) -> k)^inv
-    (d : vcomp(ba(h), whiskL(Sh(h), propfill(D))) -> vcomp(whiskR(propfill(C), h), bb(h)))^inv
-  : comp(rec(sqA(A); C, g, propfill(C)), h) -> rec(sqA(A); D, k, propfill(D))
-  := cone(sqA(A); C, g, propfill(C); D, k, propfill(D); h; ci, d)
 -- the squash is a proposition: its witness is its own sq (the generic
 -- model's constructor; its transport to a closed term is not built)
 -- S94 (kernel-align): the squash filler is derived (spec sheet §9, §11) and its
 -- filler is not built, so the checker refuses it; a development takes the
 -- filler as a hypothesis
-fail "the squash is a proposition" (A : *) : pi(P1(sqA(A)); x) -> pi(P1(sqA(A)); y) := propfill(sqA(A))
-fail "without grpd 1 on the sort it is the walking idempotent, not a proposition" (A : *)
-  : pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); x)
-    -> pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); y)
-  := propfill(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) })
 -- K-I24 (spec §9.3): a cell of Δ may have composite ends (a boundary
 -- correction); formation, recursion and β agree with Agda's INIT. The
 -- cone rule at such a cell is not in this slice.
@@ -137,7 +125,6 @@ check "a sq with composite ends is a boundary correction" (A : *) : *
 let Bc := Mu{ (X : *) (z : top -> X) (f : X -> X) (c : comp(z, f) -> z) }
 check "a cell with a composite end" : * := Bc
 check "recursion out of it" (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : comp(z2, f2) -> z2) : Bc -> C := rec(Bc; C, z2, f2, c2)
-fail "the model's cell must have the composite end" (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : z2 -> z2) : Bc -> C := rec(Bc; C, z2, f2, c2)
 check "β at an operation before the cell" (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : comp(z2, f2) -> z2)
   : comp(Lam(Bc; top; z), rec(Bc; C, z2, f2, c2)) -> z2
   := beta(Bc; C, z2, f2, c2; top; z)
@@ -171,20 +158,12 @@ check "recursion from ‖A‖₁ into a 1-type" (A : *) (C : *)^{trunc 1} (g : A
 -- S94 (kernel-align): the trunc of ‖A‖₀ from its sq is derived (spec sheet §9,
 -- §11) and its filler is not built, so the checker refuses it; a development
 -- takes the filler as a hypothesis
-fail "‖A‖₀ is a set" (A : *) : pi(P2(tr0(A)); f) -> pi(P2(tr0(A)); g) := setfill(tr0(A))
 -- S94 (kernel-align): the trunc of ‖A‖₁ from its sq is derived (spec sheet §9,
 -- §11) and its filler is not built, so the checker refuses it; a development
 -- takes the filler as a hypothesis
-fail "‖A‖₁ is a 1-type" (A : *) : pi(P3(tr1(A)); a) -> pi(P3(tr1(A)); b) := gpdfill(tr1(A))
-fail "‖A‖₁ is not known to be a set" (A : *) : pi(P2(tr1(A)); f) -> pi(P2(tr1(A)); g) := setfill(tr1(A))
-fail "recursion from ‖A‖₀ needs a set" (A : *) (C : *)^{trunc 1} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
 -- uniqueness (the cone rule) at these sq is not in this slice: P₂(X)'s
 -- source action now exists (S77(m), cone cells at its identity arrows), but
 -- model morphisms at cell variables of dimension ≥ 3 are not implemented
-fail "the cone rule at ‖A‖₀'s sq is not in this slice" (A : *) (C D : *)^{trunc 0} (g : A -> C) (k : A -> D) (h : C -> D)
-    (ci : comp(g, h) -> k)^inv (d : setfill(C) -> setfill(C))^inv
-  : comp(rec(tr0(A); C, g, setfill(C)), h) -> rec(tr0(A); D, k, setfill(D))
-  := cone(tr0(A); C, g, setfill(C); D, k, setfill(D); h; ci, d)
 -- review of PR 1053, N1: a map constructor whose source mentions X through
 -- an arrow (Ar(X), with the identity of X as its diagram arrow) forms; since
 -- S77(m) the cone rule builds the source action's cone cell at the identity

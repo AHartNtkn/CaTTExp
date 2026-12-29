@@ -601,16 +601,7 @@ impl RExport {
             Tm::MM(k, a) => self.mm(ck, sc, k, &a),
             // ⊤ and the maps to it, which the checker still has as the limit
             // of the empty diagram
-            Tm::Obj(b) | Tm::Lam(b, ..) if matches!(ck.st.breps.get(b), Brep::Lim(c, _) if ck.st.ctxs.get(*c).is_empty()) => {
-                let top = self.line("S last X".into());
-                match ck.st.tmd(t).clone() {
-                    Tm::Lam(_, w, _) => {
-                        let w = self.tm(ck, sc, w)?;
-                        Ok(self.line(format!("l {} 0 {}", top, w)))
-                    }
-                    _ => Ok(self.line(format!("g {} 0", top))),
-                }
-            }
+
             _ => Err(format!("a former that the Rocq kernel does not have ({})", kind(ck, t))),
         }
     }

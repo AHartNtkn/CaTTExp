@@ -40,7 +40,7 @@
 The checker no longer reads the mark judgment for variables and coherences. `has_mark(t, inv)` is now "Inv(t) is built": `inv_coh` returns the two cells (c, d) or fails.
 - A variable labelled `inv` carries its two entries c_x : a ≡ b and d_x : |c_x| ≡ x.
 - A coherence gets c and d as coherences over its context, extended by the entries of its invertible top cells (§1).
-- A former that the rebuild has not reached yet keeps its label. Its two entries are taken as given. `--old-inv` restores the mark judgment, for comparison.
+- A former that the rebuild has not reached yet keeps its label. Its two entries are taken as given. (The `--old-inv` switch, which restored the mark judgment for comparison, and `--fold-inv`, which kept the old (DES) nodes, were removed on 2026-12-29: no old code kept behind a switch.)
 
 All vignettes pass under the rule. Inv is built by the rule first, for variables and coherences, and a label is read only where the rule does not build it. A failed attempt is remembered. After the change that made inv_l a definition (below), `--cohinv-audit` counts the elements of Inv taken from labels, summed over the vignettes. Each count is of distinct terms. The audit's own "built" count now sees only the judgments asked through `has_mark`, so it is not comparable with the earlier 1698.
 
@@ -65,7 +65,7 @@ Three marks are not built and not needed: the judgment is no longer asked for th
 
 ### inv_l as |c⁻¹|
 
-inv_l(t) and inv_r(t) are the definition |c_t⁻¹|, and λ(t) and ρ(t) are coherences over (x, c, d), with heads `sym`, `inv_lam` and `inv_rho`. Inv(|e|) is (e, refl). In the hole filler, coherences over ≡ entries are atoms, as the (DES) nodes were. `--fold-inv` keeps the old (DES) nodes, for comparison. A (DES) node now remains only where Inv(t) is not built at all.
+inv_l(t) and inv_r(t) are the definition |c_t⁻¹|, and λ(t) and ρ(t) are coherences over (x, c, d), with heads `sym`, `inv_lam` and `inv_rho`. Inv(|e|) is (e, refl). In the hole filler, coherences over ≡ entries are atoms, as the (DES) nodes were. A (DES) node now remains only where Inv(t) is not built at all.
 
 **The failure at first, and its cause.** Under the unfolding, one item failed at first: `core` in vignette 39, and through it 23 items of 40 and 41. One hole's generalized context held two different inverses of the same cell Uf. One was |c⁻¹| with c built by the rule. The other was |c⟨Uf⟩⁻¹| with c read from a label, because it came through the `let` insR. Its body had been elaborated where U's Inv could only be read from the grpd label of its object. So one cell had two Inv, and the support was not a pasting context. Two repairs fix it:
 - Inv is built by the rule first, so a cell gets the same Inv wherever it is asked.

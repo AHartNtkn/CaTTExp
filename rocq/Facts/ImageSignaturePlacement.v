@@ -11,7 +11,7 @@ Local Definition image_entries_with w :=
       (Hc W X (thenm W H X (gen Q 1) a) (thenm W H X (gen Q 1) b) (gen Q 2)));
    over w; op_ (maps [v 0] X); over (v 2)].
 Local Definition image_with w := sig First 3 (image_entries_with w) [v 2;v 1;v 0].
-Lemma image_stub_placed : first_or_last (image_with (v 1)).
+Local Lemma image_stub_placed : first_or_last (image_with (v 1)).
 Proof.
   change (side_holds (s_signature (image_with (v 1)))).
   apply side_b_sound. vm_compute. reflexivity.

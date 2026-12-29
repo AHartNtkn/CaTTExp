@@ -3,7 +3,7 @@
 From CaTTExp Require Import Statements.
 From CaTTExp.Facts Require Import CompleteRenaming CompleteSubstitution FiniteSubstitution UniqueTypes.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeFormation.
-From CaTTExp.Facts Require Import BinaryProductFormation.
+From CaTTExp.Facts Require Import BinaryProductFormation ImageSymbolFormation.
 
 Definition proof_Thm1 : Statements.Thm1 := CompleteRenaming.renaming_and_weakening.
 Print Assumptions proof_Thm1.
@@ -33,3 +33,8 @@ Definition proof_Thm6_prod : Statements.Thm6_prod :=
   conj BinaryProductFormation.product_symbols_formation
        BinaryProductFormation.product_rule_formation.
 Print Assumptions proof_Thm6_prod.
+
+Definition proof_Thm6_img : Statements.Thm6_img :=
+  conj ImageSymbolFormation.image_symbols_formation
+       ImageSymbolFormation.image_rule_formation.
+Print Assumptions proof_Thm6_img.

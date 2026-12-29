@@ -162,3 +162,14 @@ Definition Thm6_prod : Prop :=
     rule_tm Σ Γ (op h s) = Some (ps, A) ->
     Forall (derivable Σ) ps ->
     derivable Σ (j_ty Γ A)).
+
+(* Thm 6 item 6 for both image symbols and their rules. *)
+Definition Thm6_img : Prop :=
+  (forall Σ, definitions_ok Σ -> forall h, 4 <= h < 6 ->
+    let D := fst (kernel_symbol h) in
+    let A := snd (kernel_symbol h) in
+    derivable Σ (j_ctx D) /\ derivable Σ (j_ty D A)) /\
+  (forall Σ, definitions_ok Σ -> forall Γ h s A ps, 4 <= h < 6 ->
+    rule_tm Σ Γ (op h s) = Some (ps, A) ->
+    Forall (derivable Σ) ps ->
+    derivable Σ (j_ty Γ A)).

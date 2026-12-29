@@ -17,7 +17,8 @@ Definition groups (_ : unit) : list (bool * (unit -> list test)) := [(true, fun 
   (true, fun _ => map (fun s => J (j_side s)) (accepted ++ equal_points ++ earlier_values) ++ map (fun C => J (j_natural [] nat_sg C)) natural_types ++ flat_map (wrap Cocart After) lies ++ theta_over ++ right_way ++ J (j_side (s_any (Sg First from_outside_ok))) :: complete_family_naturality :: cell_pulls_form_a_type :: cell_types_that true ++ identity_family_naturality tt ++ accepted_coherences tt);
   (false, fun _ => map (fun s => J (j_side s)) refused ++ map (fun C => J (j_natural [] nat_sg C)) unnatural_types ++ map (fun es => signature_ok (Sg First es)) does_not_lie ++ theta_not_over ++ wrong_way ++ not_fibration ++ map (fun s => J (j_side s)) (other_gap ++ uses_itself ++ outside_refused ++ no_inverse) ++ wrong_inverse ++ not_moved ++ cell_types_that false ++ missing_family_naturality ++ refused_coherences tt);
   (true, accepted_substitutions); (false, refused_substitutions); (true, contraction_domain_tests);
-  (false, wrong_inverse_gaps); (true, accepted_prefixes); (false, refused_prefixes); (true, image_and_fill_symbols)].
+  (false, wrong_inverse_gaps); (true, accepted_prefixes); (false, refused_prefixes); (true, image_and_fill_symbols);
+  (true, symbol_applications)].
 Definition slow_groups (_ : unit) : list (bool * (unit -> list test)) := [(true, image_and_fill_symbols); (true, fun _ => larger tt); (true, fun _ => arrow_morphisms tt);
   (true, fun _ => universe_morphisms tt)].
 Set Warnings "-extraction".

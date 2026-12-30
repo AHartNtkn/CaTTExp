@@ -52,6 +52,7 @@ is taken by main or by an open PR renames its file before merging.
 | 236 | use_k for k ≥ 2 with several inputs and at every level | thread "Build higher groupoid conditions" |
 | 237–243 | cells in inner gaps: the ends of the free arrow, gluing for I ⊗ U, Theorem A | thread "Build level 3 groupoid inverses" |
 | 244 | indexes up to rebracketing, on the strict surface | thread "Fill in more proof steps automatically" |
+| 245–249 | attached directed cells are not invertible, and add no invertible cells (S196) | thread "Learn from paper's free categories" |
 
 ## The second check
 

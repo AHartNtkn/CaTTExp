@@ -821,7 +821,7 @@ That some algorithm finds the value does not depend on this: canonicity gives a 
 
 ### 8.8 Closed cells as words
 
-*2026-12-30. Run (`cell.rs`, with the words of `word.rs` and `over.rs`; tests in vignette 260). The termination proof is argued, unread. This replaces the plan of §§7.2, 7.7 and 7.8 for cells of type ≡ between maps with one input.*
+*2026-12-30. Run (`cell.rs`, with the words of `word.rs` and `over.rs`; tests in vignette 261). The termination proof is argued, unread. This replaces the plan of §§7.2, 7.7 and 7.8 for cells of type ≡ between maps with one input.*
 
 **The result.** A closed cell c : u ≡ v between maps is a word: a composite of generators g^±1, each whiskered by maps, with associativity and units between them. `kcheck --canon` prints the word, and the checker types the witness c ≡ word. §7 has a clause for each former. Here three of its clauses, for (nat), (unit) and (≡), are the one principle of §8.3: to have l(e) ≡ r(e) at every end e, it is enough to have it at δ.
 
@@ -834,7 +834,7 @@ That some algorithm finds the value does not depend on this: canonicity gives a 
 
 nat_c(h) of §7.2 went by recursion on the term c. Clause 2 does not: at the identity morphism both sides are p, and the rest is (con).
 
-**Tests** (vignette 260).
+**Tests** (vignette 261).
 
 | Cell | Word |
 |---|---|

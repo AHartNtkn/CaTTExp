@@ -135,3 +135,10 @@ check "2 + n at a variable n" (n : ( |> N)) : ( |> N) := mcomp(add; two, n)
 check "n + 2 at a variable n" (n : ( |> N)) : ( |> N) := mcomp(add; n, two)
 check "the second element of a stream made by recursion at n" (n : ( |> N)) : ( |> N)
   := mcomp(ups(Str; hd); mcomp(ups(Str; tl); mcomp(liftS(N; Str, mcomp(from; zero), ups(Str; tl); X); n)))
+
+-- the same contraction for a composite of maps with one input (M-1 of
+-- notes/reviews/pr4657-coherences-of-multimaps-2026-12-30.md)
+coh u1 (x y : *) (f g : x -> y) (p : f == g) : x -> y
+coh u1r (x y z w : *) (f : (x, y |> z)) (h : z -> w) : mcomp(u1(refl(h)); f) == mcomp(h; f)
+coh u2 (x y : *) (f g : x -> y) (p : f == g) (z : *) (k : y -> z) : x -> z
+coh u2r (x y z w v : *) (f : (x, y |> z)) (h : z -> w) (k : w -> v) : mcomp(u2(refl(h), k); f) == mcomp(comp(h, k); f)

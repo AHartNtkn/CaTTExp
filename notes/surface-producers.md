@@ -105,7 +105,7 @@ check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := 
 - *Different cells.* A congruence is only put in between two cells with one normal form (`approx.rs`). So nothing that the user would have to choose is filled this way.
 - *Interchange where two answers fit.* At cells whose ends are identities, α ; β and β ; α are joined by two different cells, the braiding and its inverse. One coherence exists for each, and which one is found depends on the search. The filler refuses these (`gap_one_choice`). Other interchanges are filled when the user writes a hole, and in the strict-surface mode they are not.
 
-**What is not done.** An object whose index is only rebracketed, such as Pb(p, f ; (g ; q)) and Pb(p, (f ; g) ; q), is two objects of the kernel. The two are equivalent by (lift), but the checker does not put that map in (vignette 215, LIMIT). What should happen there depends on Q0.3 (S87), which is open:
+**What is not done.** An object whose index is only rebracketed, such as Pb(p, f ; (g ; q)) and Pb(p, (f ; g) ; q), is two objects of the kernel. The two are equivalent by (lift), but the checker does not put that map in (vignette 215, LIMIT). What should happen there depended on Q0.3 (S87). **Q0.3 is settled by this evidence (2026-12-30): the surface is strict** (`spec/10-surface.md` §10.2). So the two indexes are one object, through the normal form of indexes. Putting that into the checker is left. The comparison was:
 
 | | the surface is strict | the elaborator inserts |
 |---|---|---|

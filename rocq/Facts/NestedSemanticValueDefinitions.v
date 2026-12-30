@@ -43,6 +43,10 @@ Inductive transported_template_result_rows :
         bound bound' n x right y selected equal profile acted)
       V (semantic_piece_row E U V target cut' g bound' _
         (planar_piece_identity E U V target cut' g bound' n y)).
+Theorem transported_template_result_rows_exists A z w (transported : transport A z w) :
+  exists V rows, transported_template_result_rows A z w transported V rows.
+Proof. destruct transported; eexists _, _; constructor. Qed.
+
 End TransportedRows.
 
 Section RepresentedCut.
@@ -66,12 +70,13 @@ Inductive nested_semantic_value_at_rows : forall Γ U, planar (tyat Γ) U ->
     represented_value_cut Γ U target _ _ z represented V ->
     represented_value_rows Γ U target _ _ z represented rows ->
     nested_semantic_value_at_rows Γ U target (var c) z V rows
+(* The selected template supplies the result through its transported rows. *)
 | nested_semantic_coherence Γ U target Θ A s st Δ B ρ T ambient z w v
     (names : Permutation (tree_vars U) (seq 0 (length Γ)))
     (F : planar_structure_map (tyat Δ) (tyat Γ) T U ambient target
       (Permutation_NoDup (Permutation_sym names) (seq_NoDup _ _)) (fun i => coherence_object_images s (ρ i)))
-    V rows raw (represented : represented_term_value Γ U target (coh Θ A s) (sub_ty (at_ s) A) raw) :
-    ct Θ st ->
+    V rows :
+    ct Θ st -> derivable [] (j_ty Δ B) -> operation_free_ty B ->
     Permutation (tree_vars T) (seq 0 (length Δ)) -> sub_ty (kappa st) A = ren_ty ρ B ->
     (exists undo, forall i, undo (ρ i) = i) -> cell_value_args_complete B ->
     Permutation (map ρ (seq 0 (length Δ))) (rest st) ->
@@ -85,8 +90,6 @@ Inductive nested_semantic_value_at_rows : forall Γ U, planar (tyat Γ) U ->
       names (seq_NoDup _ _) (fun i => coherence_object_images s (ρ i)) F B z w),
     transported_template_result_rows Δ Γ T U ambient target names (fun i => coherence_object_images s (ρ i))
       F B z w transported V rows ->
-    represented_value_cut Γ U target _ _ raw represented V ->
-    represented_value_rows Γ U target _ _ raw represented rows -> Permutation w raw ->
     (forall c, In c (rest st) ->
       exists argument W argument_rows,
         nested_semantic_value_at_rows Γ U target (at_ s c) argument W argument_rows /\

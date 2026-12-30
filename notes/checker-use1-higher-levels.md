@@ -82,4 +82,4 @@ Each step is a transport of a 3-cell along coherences on its boundary. The bound
 ## What this does not cover
 
 - use₁ in an inner gap with general inputs on the right. On the sheet this is derived by Theorem GT′ (`notes/grpd-k-cotensor.md` §4).
-- grpd_k for k ≥ 2, whose datum is Inv(ev_k) at [⟦Dᵏ⟧, C] and needs (shape) at k.
+- grpd_k for k ≥ 2: [checker-grpd-k.md](checker-grpd-k.md).

@@ -12,7 +12,9 @@
 | failure report | `fill.rs` (`nf`, `pt_show`) | a hole none of these fills is reported with what each step said and the strict normal forms of its two ends, as labelled pasting trees over the atoms with definitions folded (Q9.4's report). Equal normal forms mean the gap is coherence-shaped and the one-head step (its generalisation or the side condition at a lax step) is what failed; different normal forms mean no coherence connects the ends |
 | `match` | `parse.rs`, `elab.rs` (`match_lift`) | `match B { op => value \| … }` at a type B → A is `rec(B; A, values…)`, the values in the order of B's operations, the carrier read off the type; clause values may be holes |
 | `--hole-sweep` | `elab.rs` (`sweep_item`), `main.rs` | the measurement of §4 |
-| `fam` | `parse.rs`, `elab.rs` (`fam`, `fam_access`) | §3b: `fam S { op => v \| … }` is DESC₀'s `glue(S; E₀, p₀, …)`; `famp`, `famin(op; F)`, `famsq(op; F)`, `famfib(op; F)` are `gp`, `gin`, `gsq` and the comparison at the piece named by its operation |
+| gaps of every kind | `gap.rs` | §6 (2026-12-30): goals of type ≡, goals between maps with several inputs, and congruence |
+| `glue`, `gluemap`, `fam(S; G)` | `glue.rs`, `families.ktt` | §7 (2026-12-30): families over diagrams with arrows |
+| `fam` (*removed with DESC₀; §7 replaces it*) | `parse.rs`, `elab.rs` (`fam`, `fam_access`) | §3b: `fam S { op => v \| … }` is DESC₀'s `glue(S; E₀, p₀, …)`; `famp`, `famin(op; F)`, `famsq(op; F)`, `famfib(op; F)` are `gp`, `gin`, `gsq` and the comparison at the piece named by its operation |
 | `vignettes/17-producers.ktt` | | 84 items: every producer with positive and negative controls |
 
 The verdicts of vignettes 01–16 are unchanged, item by item, against the branch this work is based on (`claude/project-thread-e1ojwa` @ 6d703e9). No kernel rule changed: `check.rs` gained two memo/stat fields and nothing else.
@@ -41,6 +43,8 @@ A 2-cell hole between maps is filled, when the one-head step fails, by rewriting
 **Finding (Q7.1 × Q7.2).** Two declarations of one positive context are one kernel object (Q7.1, by hash-consing), so the names of the operations belong to the declaration, not to the object: `let N2 := Mu{ (Y : *) (o : top -> Y) (t : Y -> Y) }` is `N`, whose interned names are N's `X, z, s`. A `match` or `fam` therefore takes its clause names from the declaration it names, a `let` with or without parameters (`match N2 { o => … | t => … }` works, and an alias that permutes the names of a context, `Bool'` with tt and ff swapped, puts each case at its own piece), and falls back to the object's first declared names only when the object is written some other way. The independent review of PR 1024 found that fallback could pick the other piece for a parametrised `let`; that case now reads the declaration (`17-producers`). The clause order is free; the elaborated model is in the context's order.
 
 ## 3b. Families by recursion (Q9.3 B), on DESC₀'s discrete slice
+
+*History: DESC₀ and this syntax are gone. §7 is the form for the present kernel.*
 
 ```
 let Code (P Q : *) : * := fam Bool { ff => Q | tt => P }
@@ -75,8 +79,59 @@ check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := 
 
 ## 5. Open items (owner: this thread unless named)
 
-1. **Families over diagrams with arrows (Q9.3's compatibility cells).** Waits on DESC over diagrams with arrows, cocartesian data and DESC_{k≥1} in the checker (checker thread, S73). While it waits: nothing else of Q9.3 is buildable, since the discrete slice is done (§3b).
+1. ~~**Families over diagrams with arrows (Q9.3's compatibility cells).**~~ Closed 2026-12-30 by §7. What §7 does not give is listed there.
 2. ~~Holes whose type needs another hole's type first~~: `vcomp(LamC(N; N; ?), eta(N; ?))` now fills (η's map is read off the one end the expected type fixes, then the unitor's type follows; `17-producers`, "gen ⇒ id, with holes"). Closed.
 3. **The marked filler** (ledger F4c) stays open; step (4) of the filler is a heuristic that the mark judgment checks, not that filler.
 4. **Normal forms beyond the globular class.** The report's normal forms cover generators whose boundaries are generators. A generator with a composite boundary (a computad, e.g. `add_s(m) : comp(succ, add(m)) -> comp(add(m), succ)`) has no labelled-tree normal form, and the report says so. This affects only the failure message; filling goes through T₁'s anti-unification, which needs no normal form.
 5. ~~T₁'s leaf budget and over-fine generalisation~~: fixed by the checker thread (b5187ef). Closed.
+
+## 6. Gaps of every kind (S73, S66)
+
+*Added 2026-12-30 by "Fill in more proof steps automatically". Code: `checker/src/gap.rs`. Tests: vignettes 214 and 215, and the former refusals in 33, 34 and 49. No rule changed. Each cell that is put in is a kernel term, and the kernel checks it.*
+
+`insert.rs` closes a gap between cells of type → over a globular context, with one coherence. `gap.rs` does the rest.
+
+| Goal | Example | What is put in |
+|---|---|---|
+| type ≡ | (f ; g) ; h ≡ f ; (g ; h), or a ; (a⁻¹ ; a) ≡ a for a : f ≡ g | one coherence over the entries of type ≡ |
+| maps with several inputs | (m ; f) ; g → m ; (f ; g) for m : (A, B ▸ C) | one coherence over a planar context, in any gap |
+| an argument of `liftS`, `oneS`, `betaS…`, `Nat`, `Unit`, `Con` | the cell of a cone into a pullback | the argument gets its type from its entry, so a hole or a gap there is like any other |
+| a composite with a part that differs | (d ; μ) for d the distribution of a whisker | the congruence: h[σ] ≡ h[σ′] from σᵢ ≡ σ′ᵢ, one coherence over the context of h |
+| a name or a construction with an argument that differs | twice((f ; g) ; h) against twice(f ; (g ; h)) | (con) at ≡ over that argument. Later arguments whose type mentions it are moved along. Then the next argument |
+| a given cell whose own ends are composites | a : (f ; g) ; h → k under associators | each associator F′ → F becomes the arrow of one chosen F′ ≡ F, and then F and F′ are variables |
+
+**What is refused.**
+
+- *Different cells.* A congruence is only put in between two cells with one normal form (`approx.rs`). So nothing that the user would have to choose is filled this way.
+- *Interchange where two answers fit.* At cells whose ends are identities, α ; β and β ; α are joined by two different cells, the braiding and its inverse. One coherence exists for each, and which one is found depends on the search. The filler refuses these (`gap_one_choice`). Other interchanges are filled when the user writes a hole, and in the strict-surface mode they are not.
+
+**What is not done.** An object whose index is only rebracketed, such as Pb(p, f ; (g ; q)) and Pb(p, (f ; g) ; q), is two objects of the kernel. The two are equivalent by (lift), but the checker does not put that map in (vignette 215, LIMIT). What should happen there depended on Q0.3 (S87). **Q0.3 is settled by this evidence (2026-12-30): the surface is strict** (`spec/10-surface.md` §10.2). So the two indexes are one object, through the normal form of indexes. Putting that into the checker is left. The comparison was:
+
+| | the surface is strict | the elaborator inserts |
+|---|---|---|
+| x : V → Pb(p, f ; (g ; q)), used where V → Pb(p, (f ; g) ; q) is wanted | accepted, and the user sees one object | accepted. The term shown is x ; e, for the map e between the two pullbacks |
+| two proofs that meet at the two objects | they compose, and nothing is shown | they compose through e, which a later goal may mention |
+| twice((f ; g) ; h) ≡ twice(f ; (g ; h)) as a goal | true by reflexivity: `refl` is accepted | needs a cell. `?` fills it |
+| a goal after such a step | its ends are printed in one bracketing | its ends contain the associators that were put in, and the normal form hides them only in comparisons |
+| what has to be trusted | the elaborated term is checked in both cases. If it is not kept, Theorem F≡ has to be trusted | the elaborated term |
+
+The cells of this section are needed for both options: with a strict surface they are what the elaborated term contains.
+
+## 7. Families over a diagram with arrows
+
+*Added 2026-12-30. Code: `checker/src/glue.rs` and the definitions in `checker/src/families.ktt`. Tests: vignette 216.*
+
+PO is the first structure with a : A → X, b : B → X and an arrow r : f ; a → g ; b.
+
+```
+let GL := glue PO(A, B, C, f, g) { a => EA | b => EB | r => h, hc }
+```
+
+This is a family over PO: EA over A, EB over B, and over the arrow the map h : f\*EA → g\*EB over C, where hc is its cell over C. In vignette 101 the same family takes ten definitions.
+
+- **What it stands for.** The signature of PO with (F : Fib(X)) after the carrier, and after each entry e its value `over_e`. Rule (effective) is (lift) of PO at this structure. `gluemap(PO; GL)` is that map PO → GL, and `fam(PO; GL)` is the family over PO, which can be used wherever a family is expected. `ups(GL; over_a.i)` says that its restriction to A is EA.
+- **The clause of a map** is a family over its source, also `pull(t; E)`.
+- **The clause of an arrow** r : u → v over C is h, hc. The ends may be any composites that end in an entry with a value, in any bracketing. The kernel asks for a map C ×ᵤ F.E → F.E over v instead. `families.ktt` makes it from h, hc and the values of the two entries, once and for all. If hc is left out, it is filled if it can be.
+- **`s over (w, c)`** gives a value as the kernel asks for it, over the entries before it. Cells of type ≡ need this form, with their inverse data.
+- **Variance and side** are read off the families. For cart families h goes from the value of v to that of u.
+- **Not covered,** because the signature over ⋆ does not have these entries: maps with several sources (take the tensor of the sources) and cells between arrows (write the 2-cell as an arrow with a further input ⟦D¹⟧). Signatures with more than one carrier are not covered by `glue` and are written by hand.

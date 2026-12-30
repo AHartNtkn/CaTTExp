@@ -217,6 +217,15 @@ impl Gray {
         let es = st.ctxs.get(c).clone();
         let objs: Vec<u32> =
             es.iter().enumerate().filter(|(_, e)| matches!(st.tyd(e.ty), Ty::Star)).map(|(i, _)| i as u32).collect();
+        // the objects in the order of the chain, which need not be the one in
+        // which the entries are listed (sheet §5)
+        let mut steps: Vec<(u32, u32)> = es.iter().filter_map(|e| {
+            let (a, b) = ends_ty(st, e.ty)?;
+            Some((lvl_of(st, a)?, lvl_of(st, b)?))
+        }).collect();
+        steps.sort();
+        steps.dedup();
+        let objs = crate::pasting::chain(&objs, steps.into_iter()).unwrap_or(objs);
         let mut cells = vec![];
         for (v, e) in es.iter().enumerate() {
             if let Some((_, b)) = ends_ty(st, e.ty) {

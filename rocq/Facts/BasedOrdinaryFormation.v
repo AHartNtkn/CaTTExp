@@ -188,6 +188,16 @@ Proof.
   - exact (Forall_inv premises).
 Qed.
 
+Lemma covariance_without_base vis bz X :
+  cov vis [] bz X -> cov vis [] None X.
+Proof.
+  inversion 1; subst.
+  - apply cov_fixed, fixed_over. rewrite app_nil_r.
+    now apply (fixed_empty_hidden_over_ctx vis bz).
+  - now apply cov_carrier.
+  - eapply cov_form; [eassumption|eassumption|reflexivity|now right|eassumption].
+Qed.
+
 (* Ambient terms and actual place variables do not use a companion lookup
    during transport through the band between a source and its recorded cut. *)
 Definition plain_operation_object es (X : tm) : Prop :=
@@ -196,12 +206,7 @@ Definition plain_operation_object es (X : tm) : Prop :=
 Lemma plain_operation_covariance es bz X :
   plain_operation_object es X -> cov es [] bz X -> cov es [] None X.
 Proof.
-  intros [ambient | (i & ->)] placed.
-  - apply cov_fixed, fixed_over. now rewrite app_nil_r.
-  - inversion placed; subst.
-    + apply cov_fixed, fixed_over. rewrite app_nil_r.
-      now apply (fixed_empty_hidden_over_ctx es bz).
-    + now apply cov_carrier.
+  intros _. apply covariance_without_base.
 Qed.
 
 Local Lemma plain_recorded_operation_source es bz X r :

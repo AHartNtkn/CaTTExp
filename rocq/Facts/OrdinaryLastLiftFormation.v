@@ -171,40 +171,40 @@ Qed.
 
 (* The ordinary Last branch of the checked lift rule supplies Any placement. *)
 
-Theorem formed_baseless_last_star_entry_covariant_source Σ Γ es k F G r bs :
-  all_entries LastOnly [] [] None es ->
-  star_term es [] None F -> star_term es [] None G -> val_source F = val_source G ->
-  from_carrier [] [] None es (val_source F) ->
+Local Lemma formed_last_star_entry_covariant_source Σ Γ es bz k F G r bs :
+  all_entries LastOnly [] [] bz es ->
+  star_term es [] bz F -> star_term es [] bz G -> val_source F = val_source G ->
+  from_carrier [] [] bz es (val_source F) ->
   derivable Σ (j_ctx (sg_ctx (star_cell k F G r bs :: es) ++ Γ)) ->
-  cov es [] None (val_source F).
+  cov es [] bz (val_source F).
 Proof.
   intros earlier left right same local formed.
   pose proof (last_prefix_has_no_base _ _ _ _ _ earlier eq_refl) as no_base.
   pose proof (formed_star_entry_types_total_target _ _ _ _ _ _ _ _ formed) as typed.
   remember (snd (star_ends F G)) as w eqn:ordered in typed.
-  assert (term : star_term es [] None w).
+  assert (term : star_term es [] bz w).
   { rewrite ordered. unfold star_ends. now destruct (star_sign F G). }
   assert (source_eq : val_source w = val_source F).
   { rewrite ordered. unfold star_ends. destruct (star_sign F G); cbn [snd]; congruence. }
-  assert (where_from : from_carrier [] [] None es (val_source w)) by now rewrite source_eq.
+  assert (where_from : from_carrier [] [] bz es (val_source w)) by now rewrite source_eq.
   rewrite <- source_eq. clear ordered source_eq.
   inversion term as [vis hid b S t N H family|vis hid b N H family|vis hid b Z P m mode base place slice_core sliced]; subst.
-  - apply (covariance_after_arbitrary_cut [canonical_first (fam_total H); carrier]).
+  - apply (covariance_after_arbitrary_cut_at_base [canonical_first (fam_total H); carrier]).
     eapply (checked_covariance_of_from_carrier_after_prefix Σ
       ([maps [var 0] (wk 1 (fam_total H)); star] ++ sg_ctx es ++ Γ)
-      [canonical_first (fam_total H); carrier] es None S).
+      [canonical_first (fam_total H); carrier] es bz S).
     + repeat constructor.
     + exact no_base.
     + exact where_from.
     + exact (TypedLastStarCovariance.checked_pull_source_under_prefix _ _ _ _ _ _ _ typed).
   - destruct (family_base_and_total_over_last _ _ _ _ no_base family) as [N_over _].
     apply cov_fixed, fixed_over. now rewrite app_nil_r.
-  - exfalso. apply (TypedLastStarCovariance.core_is_not_from_carrier es None Z).
+  - exfalso. apply (TypedLastStarCovariance.core_is_not_from_carrier es bz Z).
     now rewrite <- (structure_source_is_core Z P slice_core).
 Qed.
 
-Local Lemma last_baseless_entry_cases es e :
-  entry_ok LastOnly [] [] None es e ->
+Local Lemma last_entry_cases es bz e :
+  entry_ok LastOnly [] [] bz es e ->
   e = carrier \/ (exists A R, e = field A R) \/
   (exists k F G r bs, e = star_cell k F G r bs).
 Proof.
@@ -214,37 +214,53 @@ Proof.
   - right; right. now do 5 eexists.
 Qed.
 
-Theorem formed_baseless_last_placement_in_any Σ Γ es :
-  all_entries LastOnly [] [] None es ->
+Theorem formed_last_placement_in_any Σ Γ es bz :
+  all_entries LastOnly [] [] bz es ->
   derivable Σ (j_ctx (sg_ctx es ++ Γ)) ->
-  all_entries AnySignature [] [] None es.
+  all_entries AnySignature [] [] bz es.
 Proof.
   induction es as [|e es IH]; intros placed formed; [constructor|].
-  assert (tail : all_entries LastOnly [] [] None es) by now inversion placed.
-  assert (head : entry_ok LastOnly [] [] None es e) by now inversion placed.
+  assert (tail : all_entries LastOnly [] [] bz es) by now inversion placed.
+  assert (head : entry_ok LastOnly [] [] bz es e) by now inversion placed.
   assert (formed_tail : derivable Σ (j_ctx (sg_ctx es ++ Γ))).
   {
     change (derivable Σ (j_ctx ((map (part_ty es e) (rev (seq 0 (entry_size e))) ++ sg_ctx es) ++ Γ))) in formed.
     rewrite <- app_assoc in formed. exact (context_suffix Σ _ (sg_ctx es ++ Γ) formed).
   }
   constructor; [exact (IH tail formed_tail)|].
-  destruct (last_baseless_entry_cases es e head) as [-> | [(A & R & ->) | (k & F & G & r & bs & ->)]].
+  destruct (last_entry_cases es bz e head) as [-> | [(A & R & ->) | (k & F & G & r & bs & ->)]].
   - inversion head; subst. now apply ok_carrier.
-  - destruct (last_plain_field_properties es A R head) as (maps & target).
-    pose proof (last_prefix_has_no_base _ _ _ _ _ tail eq_refl) as no_base.
-    pose proof (typed_last_operation_sources Σ Γ es A R no_base head formed) as sources.
-    eapply StructuredLiftFormation.ordinary_supported_entry_any; [|exact head].
-    apply ordinary_head_field; [exact maps|exact sources|exact (operation_target_covariant es _ target)].
+  - pose proof (last_prefix_has_no_base _ _ _ _ _ tail eq_refl) as no_base.
+    pose proof (typed_last_operation_covariance Σ Γ es bz A R no_base head formed) as sources.
+    inversion head as [| | |? ? ? ? ? ? ? closed_prefix based records boundaries total_target| | | | | | |]; subst.
+    apply ok_field; try assumption.
+    inversion boundaries; subst; try discriminate.
+    apply between_any; rewrite ?app_nil_r in *; try assumption; try reflexivity.
+    match goal with layout : _ = fst (base_type A) |- _ => now rewrite layout end.
   - inversion head; subst. rewrite !app_nil_r in *.
-    assert (covariant : cov es [] None (val_source F)).
+    assert (covariant : cov es [] bz (val_source F)).
     {
-      eapply formed_baseless_last_star_entry_covariant_source;
+      eapply formed_last_star_entry_covariant_source;
         [exact tail|eassumption|eassumption|eassumption| |exact formed].
       match goal with local : LastOnly = LastOnly -> _ |- _ => exact (local eq_refl) end.
     }
     apply ok_star_cell; try rewrite app_nil_r; try solve [assumption|discriminate].
     all: intro mode; first [discriminate mode|exact covariant].
 Qed.
+
+Theorem formed_baseless_last_star_entry_covariant_source Σ Γ es k F G r bs :
+  all_entries LastOnly [] [] None es ->
+  star_term es [] None F -> star_term es [] None G -> val_source F = val_source G ->
+  from_carrier [] [] None es (val_source F) ->
+  derivable Σ (j_ctx (sg_ctx (star_cell k F G r bs :: es) ++ Γ)) ->
+  cov es [] None (val_source F).
+Proof. apply formed_last_star_entry_covariant_source. Qed.
+
+Theorem formed_baseless_last_placement_in_any Σ Γ es :
+  all_entries LastOnly [] [] None es ->
+  derivable Σ (j_ctx (sg_ctx es ++ Γ)) ->
+  all_entries AnySignature [] [] None es.
+Proof. apply formed_last_placement_in_any. Qed.
 
 Theorem baseless_last_lift_contraction_formation Σ Γ es s T δ :
   definitions_ok Σ -> all_entries LastOnly [] [] None es ->
@@ -268,4 +284,70 @@ Proof.
   pose proof (Forall_inv (Forall_inv_tail (Logic.proj1 (signature_over_iff _ _ _ _) signature))) as formed.
   exact (baseless_placed_lift_rule_formation Σ Γ Last es s i A ps
     checked (formed_baseless_last_placement_in_any Σ Γ es placed formed) rule data).
+Qed.
+
+Theorem formed_signature_placement_in_any Σ Γ d es :
+  signature_over Σ Γ d es -> any_signature (Sg d es).
+Proof.
+  intros signature. inversion signature as [P placement premises]; subst P.
+  pose proof (Forall_inv premises) as formed.
+  assert (convert : forall bz, placed (mode_of (Sg d es)) [] [] bz (Sg d es) ->
+    all_entries AnySignature [] [] bz es /\
+    match es with [] => True | _ :: earlier => Forall full_entry earlier end).
+  {
+    intros bz placed. inversion placed as [? ? ? ? ? all full _]; subst.
+    split.
+    - destruct d; [now apply first_placement_in_any|now apply (formed_last_placement_in_any Σ Γ)].
+    - destruct es; [exact I|now apply Forall_inv_tail in full].
+  }
+  destruct placement as [plain|Z slice core_projection sliced].
+  - destruct (convert None plain) as [entries_ok full]. now split; [left|].
+  - destruct (convert (Some Z) slice) as [entries_ok full]. split; [right|exact full].
+    exists Z. now split.
+Qed.
+
+Local Lemma ordinary_lift_morphism_premises Σ Γ d es :
+  definitions_ok Σ -> Forall ordinary_based_entry es -> signature_over Σ Γ d es ->
+  checked_signature_morphism_formation Σ d es /\ any_signature (Sg d es).
+Proof.
+  intros checked shape signature.
+  pose proof (formed_signature_placement_in_any Σ Γ d es signature) as placement.
+  split; [|exact placement].
+  destruct (any_signature_entries _ placement) as [bz placed].
+  apply ordinary_based_signature_morphism_formation; [exact checked|].
+  now apply (ordinary_based_entries_from_placement bz).
+Qed.
+
+(* The outer signature has the ordinary entry constructors. The sources
+   and targets can use arbitrary checked nested signatures. *)
+Theorem ordinary_lift_rule_formation Σ Γ d es s i A ps :
+  definitions_ok Σ -> Forall ordinary_based_entry es ->
+  rule_tm Σ Γ (lft (Sg d es) s i) = Some (ps, A) ->
+  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
+Proof.
+  intros checked shape rule data.
+  destruct (lift_rule_inputs _ _ _ _ _ _ _ rule data) as (_ & _ & signature & _).
+  destruct (ordinary_lift_morphism_premises Σ Γ d es checked shape signature) as [formed placement].
+  exact (lift_rule_from_formed_morphisms Σ Γ d es s i A ps checked formed placement rule data).
+Qed.
+
+Corollary ordinary_lift_type_formation Σ Γ d es s i A :
+  definitions_ok Σ -> Forall ordinary_based_entry es ->
+  derivable Σ (j_tm Γ (lft (Sg d es) s i) A) -> derivable Σ (j_ty Γ A).
+Proof.
+  intros checked shape typed.
+  apply term_derivation_iff in typed as (ps & row & premises).
+  exact (ordinary_lift_rule_formation Σ Γ d es s i A ps checked shape row premises).
+Qed.
+
+Theorem ordinary_lift_contraction_formation Σ Γ d es s T δ :
+  definitions_ok Σ -> Forall ordinary_based_entry es ->
+  telescope_contracts Σ Γ (eLift (Sg d es) s) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked shape contract.
+  assert (signature : signature_over Σ Γ d es).
+  { now destruct d; apply (Logic.proj1 (lift_contraction_inputs _ _ _ _ _ _ _ contract)). }
+  destruct (ordinary_lift_morphism_premises Σ Γ d es checked shape signature) as [formed placement].
+  exact (lift_contraction_from_formed_morphisms Σ Γ d es s T δ checked formed placement contract).
 Qed.

@@ -1093,21 +1093,21 @@ Qed.
 End Transport.
 
 
-Local Lemma replacement_at_prefix removed pad es :
+Local Lemma replacement_at_prefix removed pad es bz :
   placement_replacement removed pad (replace_variables removed pad)
-    (removed ++ es) [] None (pad ++ es) [] None.
+    (removed ++ es) [] bz (pad ++ es) [] bz.
 Proof.
-  exact (replace_visible removed pad [] es [] None _ I
+  exact (replace_visible removed pad [] es [] bz _ I
     (fun i => eq_sym (SignatureContextSubstitution.up_sub_zero _ i))).
 Qed.
 
-Theorem covariance_after_replacing_prefix removed pad es Z :
-  cov (removed ++ es) [] None (wk (total entry_size removed) Z) ->
-  cov (pad ++ es) [] None (wk (total entry_size pad) Z).
+Local Lemma covariance_after_replacing_prefix_at_base removed pad es bz Z :
+  cov (removed ++ es) [] bz (wk (total entry_size removed) Z) ->
+  cov (pad ++ es) [] bz (wk (total entry_size pad) Z).
 Proof.
   intro covariance.
   pose proof (Logic.proj1 (placement_replacement_family removed pad)
-    _ _ _ _ covariance _ _ _ _ (replacement_at_prefix removed pad es) (weakened_term_observed removed pad Z))
+    _ _ _ _ covariance _ _ _ _ (replacement_at_prefix removed pad es bz) (weakened_term_observed removed pad Z))
     as relocated.
   rewrite !wk_as_sub in relocated |- *.
   rewrite (sub_tm_comp Z (fun i => var (total entry_size removed + i))
@@ -1116,6 +1116,11 @@ Proof.
   exact relocated.
 Qed.
 
+Theorem covariance_after_replacing_prefix removed pad es Z :
+  cov (removed ++ es) [] None (wk (total entry_size removed) Z) ->
+  cov (pad ++ es) [] None (wk (total entry_size pad) Z).
+Proof. apply covariance_after_replacing_prefix_at_base. Qed.
+
 Theorem star_term_after_replacing_prefix removed pad es w :
   star_term (removed ++ es) [] None (wk_value (total entry_size removed) w) ->
   star_term (pad ++ es) [] None (wk_value (total entry_size pad) w).
@@ -1123,7 +1128,7 @@ Proof.
   intro placed.
   destruct (placement_replacement_family removed pad)
     as (_ & _ & _ & _ & _ & _ & _ & _ & star & _).
-  pose proof (Logic.proj1 (star _ _ _ _ placed _ _ _ _ (replacement_at_prefix removed pad es))
+  pose proof (Logic.proj1 (star _ _ _ _ placed _ _ _ _ (replacement_at_prefix removed pad es None))
     (weakened_value_observed removed pad w)) as relocated.
   unfold wk_value in relocated |- *. rewrite !ren_value_as_sub in relocated |- *.
   now rewrite (StructureSourceSubstitution.sub_value_comp w
@@ -1132,14 +1137,19 @@ Proof.
     (replace_variables_at_suffix removed pad)) in relocated.
 Qed.
 
+Theorem covariance_after_arbitrary_cut_at_base later earlier bz S :
+  cov (later ++ earlier) [] bz (wk (total entry_size later) S) ->
+  cov earlier [] bz S.
+Proof.
+  intro covariance.
+  pose proof (covariance_after_replacing_prefix_at_base later [] earlier bz S covariance) as lowered.
+  cbn [app total] in lowered. now rewrite wk_zero in lowered.
+Qed.
+
 Theorem covariance_after_arbitrary_cut later earlier S :
   cov (later ++ earlier) [] None (wk (total entry_size later) S) ->
   cov earlier [] None S.
-Proof.
-  intro covariance.
-  pose proof (covariance_after_replacing_prefix later [] earlier S covariance) as lowered.
-  cbn [app total] in lowered. now rewrite wk_zero in lowered.
-Qed.
+Proof. apply covariance_after_arbitrary_cut_at_base. Qed.
 
 Theorem star_term_after_arbitrary_cut later earlier w :
   star_term (later ++ earlier) [] None (wk_value (total entry_size later) w) ->

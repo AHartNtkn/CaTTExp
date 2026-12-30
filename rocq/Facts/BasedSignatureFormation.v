@@ -5,7 +5,7 @@ From CaTTExp.Facts Require Export CheckedSignaturePrefixes.
 From CaTTExp.Facts Require Import BasedProjectionFormation BasedOrdinaryFormation BasedOverFormation BasedSourceActions
   ConeSubstitution ElMorphismPrefixFormation JudgmentPresentations
   MorphismPrefixFormation MorphismTelescopeFormation OperationFramePlugs OrdinaryMorphismFormation
-  PlacesAmbientPlacement PlacesAmbientSyntax Presupposition ProductProjectionTyping TermFormation RecordedSignatureSyntax
+  PlacesAmbientPlacement PlacesAmbientSyntax Presupposition ProductProjectionTyping TermFormation RecordedMotivePlacement RecordedSignatureSyntax
   RelativePlacementTransport ResidualFormation RuleWidths SourceSubstitution StructureSourceSubstitution
   SubstitutionJudgment TypedRenaming.
 Import ListNotations.
@@ -284,6 +284,33 @@ Proof.
             checked available (Nat.le_refl _) shape entry_width any premises source source identity identity)).
   }
   now apply (built (length entries0)).
+Qed.
+
+Definition ordinary_based_entry (e : entry) : Prop :=
+  match e with carrier | proj _ | el _ _ | field _ _ | over _ => True | _ => False end.
+
+Theorem ordinary_based_entries_from_placement bz es :
+  all_entries AnySignature [] [] bz es -> Forall ordinary_based_entry es -> ordinary_based_entries es.
+Proof.
+  induction es as [|e es IH]; intros placed shape; [constructor|].
+  inversion placed as [|? ? ? ? ? ? prior head]; subst.
+  apply Forall_cons_iff in shape as [entry_shape tail_shape].
+  specialize (IH prior tail_shape).
+  destruct e as [|B|v s|A R|w| | | | | |]; try contradiction.
+  - now apply ordinary_based_carrier.
+  - now apply ordinary_based_projection.
+  - now apply ordinary_based_el.
+  - inversion head as [| | |? ? ? ? ? ? ? _ based records boundaries _| | | | | | |]; subst.
+    inversion boundaries as [m vis hid base tail Xs Z mode inputs target safe| |]; subst; try discriminate.
+    rewrite app_nil_r in inputs, target.
+    apply ordinary_based_field; [exact IH|exact based| |now apply (covariance_without_base es bz)].
+    apply operation_sources_from_recorded; [exact records|].
+    intros X r member record. apply operation_source_from_covariance; [|exact record].
+    apply (covariance_without_base es bz).
+    exact (Logic.proj1 (Forall_forall _ _) inputs X member).
+  - assert (declared : exists A R older, es = field A R :: older)
+      by (inversion head; now do 3 eexists).
+    destruct declared as (A & R & older & ->). now apply ordinary_based_over.
 Qed.
 
 Fixpoint plain_based_entries (es : list entry) : Prop :=

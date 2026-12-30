@@ -21,7 +21,7 @@ type R<T> = Result<T, String>;
 impl Checker {
     /// H2 : mv(|refl_l| ▹ π, β, β ; e) ≡ m from β : l ; π ≡ c, e : c ≡ c′ and
     /// d : |e| ≡ m
-    fn li_leg(&mut self, l: TmId, pi: TmId, be: TmId, e: TmId, d: TmId) -> R<TmId> {
+    pub(crate) fn li_leg(&mut self, l: TmId, pi: TmId, be: TmId, e: TmId, d: TmId) -> R<TmId> {
         let (mt, c, c2) = self.eq_ends(e)?;
         let (ws, a) = self.io(mt)?;
         let (_, _, m) = self.eq_ends(d)?;
@@ -185,7 +185,11 @@ impl Checker {
         };
         let (b, s0) = lift(self, a[k - 6])?;
         let (b1, s1) = lift(self, a[k - 3])?;
-        if b != b1 || s0.len() != s1.len() || s0[0] != s1[0] || self.cone_legs(b)?.len() + 1 != s0.len() {
+        if b != b1 || s0.len() != s1.len() || s0[0] != s1[0] {
+            return None;
+        }
+        let arrows = self.is_arrow_cone(b);
+        if !arrows && self.cone_legs(b)?.len() + 1 != s0.len() {
             return None;
         }
         // the first lift into the cone below m = (L₂ ∘ υ_m)[i], whose legs
@@ -198,6 +202,10 @@ impl Checker {
                 }
                 let mut m = vec![];
                 for (j, &lj) in l2[1..].iter().enumerate() {
+                    if arrows && self.cone_legs_at(b, j + 1).is_none() {
+                        m.push(self.lamc_read_arrow(lj, s0[j + 1])?);
+                        continue;
+                    }
                     let (_, sj) = lift(self, lj)?;
                     let Tm::Sg(SgK::ArrL, _, f) = self.st.tmd(*sj.get(1)?).clone() else { return None };
                     if f.len() != 3 || f[0] != s0[j + 1] || f[1] != s1[j + 1] {
@@ -207,10 +215,12 @@ impl Checker {
                 }
                 let (w, c, c2) = (s0[0], s0[1..].to_vec(), s1[1..].to_vec());
                 // the reading is right if Λ on cells of it is t
-                return match self.cone_lamc_view(b, w, &c, &c2, &m) {
-                    Ok(p) if p.phi == t => Some((b, w, c, c2, m)),
-                    _ => None,
+                let phi = if arrows {
+                    self.ac_lamc_parts(b, w, &c, &c2, &m).map(|p| p.phi)
+                } else {
+                    self.cone_lamc_view(b, w, &c, &c2, &m).map(|p| p.phi)
                 };
+                return if phi == Ok(t) { Some((b, w, c, c2, m)) } else { None };
             }
             match self.st.tmd(x) {
                 Tm::Coh(_, xs) | Tm::MM(_, xs) => todo.extend(xs.iter().copied()),
@@ -220,10 +230,40 @@ impl Checker {
         None
     }
 
-    /// Inv(Λ(m⃗)) at a cone of legs, from Inv(m_j)
+    /// m_f, read off â_f: the last argument of r′ in R = [P, Q; p′, q′, r′], for
+    /// P = [c_y, θ c_x, c_f]
+    fn lamc_read_arrow(&self, af: TmId, cf: TmId) -> Option<TmId> {
+        let mut seen = crate::fxmap::HashSet::default();
+        let mut todo = vec![af];
+        while let Some(x) = todo.pop() {
+            if !seen.insert(x) {
+                continue;
+            }
+            if let Tm::Sg(SgK::ArrL, _, f) = self.st.tmd(x) {
+                if f.len() == 5 && matches!(self.st.tmd(f[0]), Tm::Sg(SgK::ArrL, _, p) if p.len() == 3 && p[2] == cf) {
+                    let Tm::Coh(_, r) = self.st.tmd(f[4]) else { return None };
+                    return r.last().copied();
+                }
+            }
+            match self.st.tmd(x) {
+                Tm::Coh(_, xs) | Tm::MM(_, xs) | Tm::Sg(_, _, xs) => todo.extend(xs.iter().copied()),
+                _ => {}
+            }
+        }
+        None
+    }
+
+    /// Inv(Λ(m⃗)) at a cone, from Inv(m_j)
     pub(crate) fn lamc_inv(&mut self, phi: TmId) -> R<(TmId, TmId)> {
         let (b, w, c, c2, m) = self.lamc_read(phi).ok_or("not Λ on cells")?;
-        let legs = self.cone_legs(b).ok_or("Inv of Λ on cells into a cone with arrows is not built")?;
+        if self.is_arrow_cone(b) {
+            let r = self.lamc_inv_arrows(phi, b, w, &c, &c2, &m);
+            if let (Err(e), true) = (&r, std::env::var("KDEBUG_HEAD").is_ok()) {
+                eprintln!("(LAM-inv) at arrows: {}", e);
+            }
+            return r;
+        }
+        let legs = self.cone_legs(b).ok_or("Inv of Λ on cells: not a cone")?;
         let mut inv = vec![];
         for (j, &mj) in m.iter().enumerate() {
             inv.push(self.inv_coh(mj).map_err(|e| format!("Λ on cells: its component {} is not invertible: {}", j + 1, e))?);

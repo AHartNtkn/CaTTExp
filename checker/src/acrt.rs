@@ -14,12 +14,12 @@ pub(crate) enum RestCtx {
 
 impl Checker {
     /// mf_head, keeping the generic context's names (for rt_inst)
-    fn rt_head(&mut self, key: &str, build: &mut dyn FnMut(&mut Checker, &mut crate::grpd::Gen) -> R<TyId>) -> R<HeadId> {
+    pub(crate) fn rt_head(&mut self, key: &str, build: &mut dyn FnMut(&mut Checker, &mut crate::grpd::Gen) -> R<TyId>) -> R<HeadId> {
         if let Some(&h) = self.cone_heads.get(key) {
             return Ok(h);
         }
         let mut g = crate::grpd::Gen { vs: vec![] };
-        let ty = build(self, &mut g)?;
+        let ty = build(self, &mut g).map_err(|e| format!("head {}: {}", key, e))?;
         let map: HashMap<VarId, TmId> = g.vs.iter().enumerate().map(|(i, &v)| (v, self.st.lvl(i as u32))).collect();
         let mut memo = HashMap::new();
         let mut es = vec![];
@@ -45,6 +45,9 @@ impl Checker {
             (Ty::Star, Ty::Star) => true,
             (Ty::Arr(pb, ps, pt), Ty::Arr(ab, as_, at)) | (Ty::Eqv(pb, ps, pt), Ty::Eqv(ab, as_, at)) => {
                 self.pmatch(ps, as_, metas, sol) && self.pmatch(pt, at, metas, sol) && self.rt_mty(pb, ab, metas, sol)
+            }
+            (Ty::Gap(pg, pb, ps, pt), Ty::Gap(ag, ab, as_, at)) => {
+                pg == ag && self.pmatch(ps, as_, metas, sol) && self.pmatch(pt, at, metas, sol) && self.rt_mty(pb, ab, metas, sol)
             }
             (Ty::Multi(pw, pc), Ty::Multi(aw, ac)) => {
                 pw.len() == aw.len() && pw.iter().zip(aw.iter()).all(|(x, y)| self.pmatch(*x, *y, metas, sol)) && self.pmatch(pc, ac, metas, sol)
@@ -86,7 +89,7 @@ impl Checker {
                     if !self.rt_mty(pt, at, &vids, &mut sol) {
                         {}
                         {}
-                        return Err(format!("rt_inst: entry {} does not match", names.get(i).cloned().unwrap_or_default()));
+                        return Err(format!("rt_inst: entry {} of {:?} does not match", names.get(i).cloned().unwrap_or_default(), self.st.head_names.get(&h)));
                     }
                 }
             }

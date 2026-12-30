@@ -1,10 +1,6 @@
--- Vignette 27. Operations marked inv (spec §9.3, 2026-12-22). The source of an
--- operation marked inv must preserve limits in X. Before this condition the
--- first context below was accepted. Its models are the objects A with a chosen
--- point, which have no initial one. rec at the model (A, id, a) is then the
--- inverse of d for every a, so any two points of any object A were joined by
--- an invertible cell (notes/archive/reviews/homotopy-canonicity-init-check-2026-12-22.md
--- §1 has the derivation).
+-- Vignette 27. Operations with an inverse (sheet §6). An operation S → X with an
+-- inverse on each side has entries X → S too, so S must be a target: X, or
+-- a limit of such, whose entry stands for its components.
 import "prelude.ktt"
 
 let top := Lim{ | }
@@ -17,13 +13,13 @@ check "X itself (ℤ)" (A : *) (s p q : A -> A) (l : comp(p, s) == id(A)) (r : c
   := rec(First{ (X : *) (sX pX : X -> X) (lX : comp(pX, sX) == id(X)) (qX : X -> X) (rX : comp(sX, qX) == id(X)) (tX : top -> X) }; A, s, p, l, q, r, a)
 -- an entry whose target is a limit is notation for its components (sheet §6)
 check "X × X, a left inverse" : * := First{ (X : *) (dX : prod(X, X) -> X) (pX : X -> prod(X, X)) (lX : comp(pX, dX) == id(X)) (tX : top -> X) }
--- unmarked operations and marked cells keep the general source condition
-check "a tensor source, unmarked" (A : *) (d : tensor(A, A) -> A) (a : top -> A)
-  : Mu{ (X : *) (dX : tensor(X, X) -> X) (pX : top -> X) } -> A
-  := rec(Mu{ (X : *) (dX : tensor(X, X) -> X) (pX : top -> X) }; A, d, a)
-check "a marked cell over a fixed source" (A B : *) (f g : A -> B) (c : f -> g) {inv_c : Inv(c)}
-  : Mu{ (X : *) (fX : A -> X) (gX : A -> X) (cX : fX -> gX) {inv_cX : Inv(cX)} } -> B
-  := rec(Mu{ (X : *) (fX : A -> X) (gX : A -> X) (cX : fX -> gX) {inv_cX : Inv(cX)} }; B, f, g, c)
+-- directed operations and invertible cells take any source
+check "a tensor source" (A : *) (d : tensor(A, A) -> A) (a : top -> A)
+  : First{ (X : *) (dX : tensor(X, X) -> X) (pX : top -> X) } -> A
+  := rec(First{ (X : *) (dX : tensor(X, X) -> X) (pX : top -> X) }; A, d, a)
+check "an invertible cell over a fixed source" (A B : *) (f g : A -> B) (c : f -> g) {inv_c : Inv(c)}
+  : First{ (X : *) (fX : A -> X) (gX : A -> X) (cX : fX -> gX) {inv_cX : Inv(cX)} } -> B
+  := rec(First{ (X : *) (fX : A -> X) (gX : A -> X) (cX : fX -> gX) {inv_cX : Inv(cX)} }; B, f, g, c)
 
 -- A companion whose right side mentions its own entry (spec §9.3, PR 1585;
 -- Agda freshC in PR 1561): with (X, p : X → B, a : B → X, c : a ; p ⇒ a ; p

@@ -2,8 +2,7 @@
 -- every entry has a place (Δ ⊢ps, sheet §§2, 5). The type need not mention every
 -- entry. It has a coherence if exactly one cell, or one map, of the free
 -- structure has it. So there are two questions, and the first is about the whole
--- context. The checker used to leave out the entries that the type does not
--- mention before it asked the first one, and refused some types for the second.
+-- context, with the entries that the type does not mention.
 import "prelude.ktt"
 
 -- a cell of a part of the tree. The rest may stand before it, after it, or in

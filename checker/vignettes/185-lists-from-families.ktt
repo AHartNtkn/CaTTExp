@@ -1,6 +1,7 @@
 -- Vignette 185 (S94, notes/nat-is-a-set-by-recursion.md, "Other signatures"). Lists
 -- of A, from recursion and families: steps 1 to 3 of the proof that List(A) is
--- truncated when A is. What is left is steps 4 to 6 (pairs of parallel cells).
+-- truncated when A is, and from step 4 that the family of nonempty lists is a
+-- mono (`mono`, `monov`). Left: the rest of step 4, and steps 5 and 6.
 import "184-nat-from-two-families.ktt"
 -- Part 1: lists. The action of S(X) = A × X on a map, and recursion
 let LL (A : *) := First{ (X : *) (z : T0 -> X) (s : Last{ (W : *) (t : W -> A) (e : W -> X) } -> X) }
@@ -139,3 +140,65 @@ let lk1c (A : *) := lk1(A, comp(dd1(A), lc(A)), EP(dc(A), lc(A)))
 let lpg (A : *) := plg(G1(A), LX(A), r1(A), LX(A), LX(A), id(LX(A)), lb1(A), comp(dd1(A), lc(A)), tr(sy(lk1b(A)), lk1c(A)))
 let dd2 (A : *) : lM1(A) -> SL(A) := comp(cm(G1(A), LX(A), LX(A), LX(A), r1(A), id(LX(A)), id(LX(A)), id(LX(A)), lpg(A)), dd1(A))
 let lE1 (A : *) : lb1(A) == comp(dd2(A), lc(A)) := tr(plq(G1(A), LX(A), r1(A), LX(A), LX(A), id(LX(A)), lb1(A), comp(dd1(A), lc(A)), tr(sy(lk1b(A)), lk1c(A))), sy(asE(cm(G1(A), LX(A), LX(A), LX(A), r1(A), id(LX(A)), id(LX(A)), id(LX(A)), lpg(A)), dd1(A), lc(A))))
+-- Part 6: for a pulled back family, two points over one point of the base are equal over
+-- it, if their pairs with a point v of Y are (part 16 of vignette 184, for two points)
+let GT (E B X : *) (P : E -> X) (f : B -> X) := CCQ(E, B, X, P, f)
+let gd0 (E B X : *) (P : E -> X) (f : B -> X) (Y : *) (z : Y -> X) (V : *) (t t' : V -> CCQ(E, B, X, P, f)) (v : V -> Y) (D : comp(comp(t', ccbQ(E, B, X, P, f)), f) == comp(v, z)) (l : comp(t, ccbQ(E, B, X, P, f)) == comp(t', ccbQ(E, B, X, P, f)))
+  : comp(comp(t, cceQ(E, B, X, P, f)), P) == comp(v, z) := tr(ifc(E, B, X, P, f, t), tr(wr(l, f), D))
+let gd1 (E B X : *) (P : E -> X) (f : B -> X) (Y : *) (z : Y -> X) (V : *) (t' : V -> CCQ(E, B, X, P, f)) (v : V -> Y) (D : comp(comp(t', ccbQ(E, B, X, P, f)), f) == comp(v, z))
+  : comp(comp(t', cceQ(E, B, X, P, f)), P) == comp(v, z) := tr(ifc(E, B, X, P, f, t'), D)
+let gk (E X : *) (P : E -> X) (Y : *) (z : Y -> X) (V : *) (e : V -> E) (v : V -> Y) (d : comp(e, P) == comp(v, z)) : V -> CCQ(E, Y, X, P, z) := mkQ(E, Y, X, P, z, V, e, v, d)
+let gkc (E X : *) (P : E -> X) (Y : *) (z : Y -> X) (V : *) (e e' : V -> E) (v : V -> Y) (d : comp(e, P) == comp(v, z)) (d' : comp(e', P) == comp(v, z)) : comp(gk(E, X, P, Y, z, V, e, v, d), ccbQ(E, Y, X, P, z)) == comp(gk(E, X, P, Y, z, V, e', v, d'), ccbQ(E, Y, X, P, z))
+  := tr(mbQ(E, Y, X, P, z, V, e, v, d), sy(mbQ(E, Y, X, P, z, V, e', v, d')))
+let gsq (E B X : *) (P : E -> X) (f : B -> X) (Y : *) (z : Y -> X) (V : *) (t t' : V -> CCQ(E, B, X, P, f)) (v : V -> Y) (D : comp(comp(t', ccbQ(E, B, X, P, f)), f) == comp(v, z)) (l : comp(t, ccbQ(E, B, X, P, f)) == comp(t', ccbQ(E, B, X, P, f)))
+  (k : gk(E, X, P, Y, z, V, comp(t, cceQ(E, B, X, P, f)), v, gd0(E, B, X, P, f, Y, z, V, t, t', v, D, l)) == gk(E, X, P, Y, z, V, comp(t', cceQ(E, B, X, P, f)), v, gd1(E, B, X, P, f, Y, z, V, t', v, D)))
+  (kv : wr(k, ccbQ(E, Y, X, P, z)) == gkc(E, X, P, Y, z, V, comp(t, cceQ(E, B, X, P, f)), comp(t', cceQ(E, B, X, P, f)), v, gd0(E, B, X, P, f, Y, z, V, t, t', v, D, l), gd1(E, B, X, P, f, Y, z, V, t', v, D)))
+  : cjQ(wr(liq(E, Y, X, P, z, V, comp(t, cceQ(E, B, X, P, f)), comp(t', cceQ(E, B, X, P, f)), v, gd0(E, B, X, P, f, Y, z, V, t, t', v, D, l), gd1(E, B, X, P, f, Y, z, V, t', v, D), k), P), wr(l, f), ifc(E, B, X, P, f, t)) == ifc(E, B, X, P, f, t')
+  := tr3(la5(wr(liq(E, Y, X, P, z, V, comp(t, cceQ(E, B, X, P, f)), comp(t', cceQ(E, B, X, P, f)), v, gd0(E, B, X, P, f, Y, z, V, t, t', v, D, l), gd1(E, B, X, P, f, Y, z, V, t', v, D), k), P), ifc(E, B, X, P, f, t), wr(l, f), D),
+     tr3(trc1(sy(D), lis(E, Y, X, P, z, V, comp(t, cceQ(E, B, X, P, f)), comp(t', cceQ(E, B, X, P, f)), v, gd0(E, B, X, P, f, Y, z, V, t, t', v, D, l), gd1(E, B, X, P, f, Y, z, V, t', v, D), k, kv)), la6(ifc(E, B, X, P, f, t'), D)))
+let gq (E B X : *) (P : E -> X) (f : B -> X) (Y : *) (z : Y -> X) (V : *) (t t' : V -> CCQ(E, B, X, P, f)) (v : V -> Y) (D : comp(comp(t', ccbQ(E, B, X, P, f)), f) == comp(v, z)) (l : comp(t, ccbQ(E, B, X, P, f)) == comp(t', ccbQ(E, B, X, P, f)))
+  (k : gk(E, X, P, Y, z, V, comp(t, cceQ(E, B, X, P, f)), v, gd0(E, B, X, P, f, Y, z, V, t, t', v, D, l)) == gk(E, X, P, Y, z, V, comp(t', cceQ(E, B, X, P, f)), v, gd1(E, B, X, P, f, Y, z, V, t', v, D)))
+  (kv : wr(k, ccbQ(E, Y, X, P, z)) == gkc(E, X, P, Y, z, V, comp(t, cceQ(E, B, X, P, f)), comp(t', cceQ(E, B, X, P, f)), v, gd0(E, B, X, P, f, Y, z, V, t, t', v, D, l), gd1(E, B, X, P, f, Y, z, V, t', v, D))) : t == t'
+  := PU(E, B, X, P, f, V, t, t', liq(E, Y, X, P, z, V, comp(t, cceQ(E, B, X, P, f)), comp(t', cceQ(E, B, X, P, f)), v, gd0(E, B, X, P, f, Y, z, V, t, t', v, D, l), gd1(E, B, X, P, f, Y, z, V, t', v, D), k), l, gsq(E, B, X, P, f, Y, z, V, t, t', v, D, l, k, kv))
+let gqv (E B X : *) (P : E -> X) (f : B -> X) (Y : *) (z : Y -> X) (V : *) (t t' : V -> CCQ(E, B, X, P, f)) (v : V -> Y) (D : comp(comp(t', ccbQ(E, B, X, P, f)), f) == comp(v, z)) (l : comp(t, ccbQ(E, B, X, P, f)) == comp(t', ccbQ(E, B, X, P, f)))
+  (k : gk(E, X, P, Y, z, V, comp(t, cceQ(E, B, X, P, f)), v, gd0(E, B, X, P, f, Y, z, V, t, t', v, D, l)) == gk(E, X, P, Y, z, V, comp(t', cceQ(E, B, X, P, f)), v, gd1(E, B, X, P, f, Y, z, V, t', v, D)))
+  (kv : wr(k, ccbQ(E, Y, X, P, z)) == gkc(E, X, P, Y, z, V, comp(t, cceQ(E, B, X, P, f)), comp(t', cceQ(E, B, X, P, f)), v, gd0(E, B, X, P, f, Y, z, V, t, t', v, D, l), gd1(E, B, X, P, f, Y, z, V, t', v, D))) : wr(gq(E, B, X, P, f, Y, z, V, t, t', v, D, l, k, kv), ccbQ(E, B, X, P, f)) == l
+  := PUv(E, B, X, P, f, V, t, t', liq(E, Y, X, P, z, V, comp(t, cceQ(E, B, X, P, f)), comp(t', cceQ(E, B, X, P, f)), v, gd0(E, B, X, P, f, Y, z, V, t, t', v, D, l), gd1(E, B, X, P, f, Y, z, V, t', v, D), k), l, gsq(E, B, X, P, f, Y, z, V, t, t', v, D, l, k, kv))
+-- a family that is constant over z : Y -> X with value top: points over z with one second part are equal
+let UY (Y : *) := CCQ(T0, Y, T0, bang(T0), bang(Y))
+let uYb (Y : *) : UY(Y) -> Y := ccbQ(T0, Y, T0, bang(T0), bang(Y))
+let uYe (Y : *) : UY(Y) -> T0 := cceQ(T0, Y, T0, bang(T0), bang(Y))
+let uPs (Y V : *) (m m' : V -> UY(Y)) (c : comp(m, uYb(Y)) == comp(m', uYb(Y))) : cjQ(wr(eqT(V, comp(m, uYe(Y)), comp(m', uYe(Y))), bang(T0)), wr(c, bang(Y)), ifc(T0, Y, T0, bang(T0), bang(Y), m)) == ifc(T0, Y, T0, bang(T0), bang(Y), m')
+  := eqT3(V, comp(comp(m', uYe(Y)), bang(T0)), comp(comp(m', uYb(Y)), bang(Y)), cjQ(wr(eqT(V, comp(m, uYe(Y)), comp(m', uYe(Y))), bang(T0)), wr(c, bang(Y)), ifc(T0, Y, T0, bang(T0), bang(Y), m)), ifc(T0, Y, T0, bang(T0), bang(Y), m'))
+let uP (Y V : *) (m m' : V -> UY(Y)) (c : comp(m, uYb(Y)) == comp(m', uYb(Y))) : m == m' := PU(T0, Y, T0, bang(T0), bang(Y), V, m, m', eqT(V, comp(m, uYe(Y)), comp(m', uYe(Y))), c, uPs(Y, V, m, m', c))
+let uPv (Y V : *) (m m' : V -> UY(Y)) (c : comp(m, uYb(Y)) == comp(m', uYb(Y))) : wr(uP(Y, V, m, m', c), uYb(Y)) == c := PUv(T0, Y, T0, bang(T0), bang(Y), V, m, m', eqT(V, comp(m, uYe(Y)), comp(m', uYe(Y))), c, uPs(Y, V, m, m', c))
+-- over cons
+let sE (A : *) := car(LF(A, O, T0); F.E)
+let sU (A : *) := lFU(A, O, T0)
+let sP (A : *) : sE(A) -> sU(A) := lFP(A, O, T0)
+let sF (A : *) : LX(A) -> sU(A) := ltoF(A, O, T0)
+let sS (A : *) : C2(A, sU(A)) -> sU(A) := lfs(A, O, T0)
+let sY (A : *) := C2(A, sU(A))
+let sC (A : *) := CCQ(sE(A), sY(A), sU(A), sP(A), sS(A))
+let sCb (A : *) : sC(A) -> sY(A) := ccbQ(sE(A), sY(A), sU(A), sP(A), sS(A))
+let sph (A : *) : UY(sY(A)) -> sC(A) := mkQ(sE(A), sY(A), sU(A), sP(A), sS(A), UY(sY(A)), ups(LF(A, O, T0); os.m), uYb(sY(A)), ups(LF(A, O, T0); os.c))
+let sph0 (A : *) : comp(sph(A), sCb(A)) == uYb(sY(A)) := mbQ(sE(A), sY(A), sU(A), sP(A), sS(A), UY(sY(A)), ups(LF(A, O, T0); os.m), uYb(sY(A)), ups(LF(A, O, T0); os.c))
+let sB (A : *) : sC(A) -> UY(sY(A)) := back(ups(LF(A, O, T0); os.i))
+let set (A : *) : comp(sB(A), sph(A)) == id(sC(A)) := etI(ups(LF(A, O, T0); os.j))
+let sm (A V : *) (k0 k1 : V -> sC(A)) (c : comp(k0, sCb(A)) == comp(k1, sCb(A))) : comp(comp(k0, sB(A)), uYb(sY(A))) == comp(comp(k1, sB(A)), uYb(sY(A))) := tr(sy(tuC(set(A), sph0(A), k0)), tr(c, tuC(set(A), sph0(A), k1)))
+let smT (A V : *) (k0 k1 : V -> sC(A)) (c : comp(k0, sCb(A)) == comp(k1, sCb(A))) : k0 == k1 := kaC(set(A), k0, k1, uP(sY(A), V, comp(k0, sB(A)), comp(k1, sB(A)), sm(A, V, k0, k1, c)))
+let smv (A V : *) (k0 k1 : V -> sC(A)) (c : comp(k0, sCb(A)) == comp(k1, sCb(A))) : wr(smT(A, V, k0, k1, c), sCb(A)) == c := kaV(set(A), sph0(A), k0, k1, uP(sY(A), V, comp(k0, sB(A)), comp(k1, sB(A)), sm(A, V, k0, k1, c)), c, uPv(sY(A), V, comp(k0, sB(A)), comp(k1, sB(A)), sm(A, V, k0, k1, c)))
+-- e : G1 -> A × L with r1 == e ; cons, and r1 is a mono
+let lid (A : *) : G1(A) -> lM1(A) := mk(G1(A), LX(A), LX(A), r1(A), id(LX(A)), G1(A), id(G1(A)), r1(A), ab(tr(luE(r1(A)), sy(ruE(r1(A))))))
+let eS (A : *) : G1(A) -> SL(A) := comp(lid(A), dd2(A))
+let eSc (A : *) : r1(A) == comp(eS(A), lc(A)) := tr(sy(mb(G1(A), LX(A), LX(A), r1(A), id(LX(A)), G1(A), id(G1(A)), r1(A), ab(tr(luE(r1(A)), sy(ruE(r1(A))))))), tr(wl(lid(A), lE1(A)), sy(asE(lid(A), dd2(A), lc(A)))))
+let mV (A V : *) (t : V -> G1(A)) : V -> sY(A) := comp(comp(t, eS(A)), ac(A, LX(A), sU(A), sF(A)))
+let mD (A V : *) (t : V -> G1(A)) : comp(comp(t, r1(A)), sF(A)) == comp(mV(A, V, t), sS(A))
+  := tr(wr(tr(wl(t, eSc(A)), sy(asE(t, eS(A), lc(A)))), sF(A)), tr(asE(comp(t, eS(A)), lc(A), sF(A)), tr(wl(comp(t, eS(A)), lts(A, sU(A), lfz(A, O, T0), sS(A))), sy(asE(comp(t, eS(A)), ac(A, LX(A), sU(A), sF(A)), sS(A))))))
+let mk0 (A V : *) (t t' : V -> G1(A)) (l : comp(t, r1(A)) == comp(t', r1(A))) := gk(sE(A), sU(A), sP(A), sY(A), sS(A), V, comp(t, lEp(A, O, T0)), mV(A, V, t'), gd0(sE(A), LX(A), sU(A), sP(A), sF(A), sY(A), sS(A), V, t, t', mV(A, V, t'), mD(A, V, t'), l))
+let mk1 (A V : *) (t' : V -> G1(A)) := gk(sE(A), sU(A), sP(A), sY(A), sS(A), V, comp(t', lEp(A, O, T0)), mV(A, V, t'), gd1(sE(A), LX(A), sU(A), sP(A), sF(A), sY(A), sS(A), V, t', mV(A, V, t'), mD(A, V, t')))
+let mkc (A V : *) (t t' : V -> G1(A)) (l : comp(t, r1(A)) == comp(t', r1(A))) := gkc(sE(A), sU(A), sP(A), sY(A), sS(A), V, comp(t, lEp(A, O, T0)), comp(t', lEp(A, O, T0)), mV(A, V, t'), gd0(sE(A), LX(A), sU(A), sP(A), sF(A), sY(A), sS(A), V, t, t', mV(A, V, t'), mD(A, V, t'), l), gd1(sE(A), LX(A), sU(A), sP(A), sF(A), sY(A), sS(A), V, t', mV(A, V, t'), mD(A, V, t')))
+let mono (A V : *) (t t' : V -> G1(A)) (l : comp(t, r1(A)) == comp(t', r1(A))) : t == t'
+  := gq(sE(A), LX(A), sU(A), sP(A), sF(A), sY(A), sS(A), V, t, t', mV(A, V, t'), mD(A, V, t'), l, smT(A, V, mk0(A, V, t, t', l), mk1(A, V, t'), mkc(A, V, t, t', l)), smv(A, V, mk0(A, V, t, t', l), mk1(A, V, t'), mkc(A, V, t, t', l)))
+let monov (A V : *) (t t' : V -> G1(A)) (l : comp(t, r1(A)) == comp(t', r1(A))) : wr(mono(A, V, t, t', l), r1(A)) == l
+  := gqv(sE(A), LX(A), sU(A), sP(A), sF(A), sY(A), sS(A), V, t, t', mV(A, V, t'), mD(A, V, t'), l, smT(A, V, mk0(A, V, t, t', l), mk1(A, V, t'), mkc(A, V, t, t', l)), smv(A, V, mk0(A, V, t, t', l), mk1(A, V, t'), mkc(A, V, t, t', l)))

@@ -55,4 +55,4 @@ Let X be the initial model with operations c_j : S_j(X) → X, where S_j(Y) = A_
 
 *What to check first:* the connection in step 4 for n ≥ 1 (at n = 0 it is in part 7 of vignette 184), and that v_i in step 5 may be used at (d′_* k)_i. For that, c_j has the lift S_j(X) → F_j by the points over c_j. Moving it along f gives an arrow of F_j, and e sends this arrow to one from (a, y) to the 0-source of d′_* k. Several sorts, nested sources and `inv` operations reduce to this as in `truncation-of-initial-models.md` §4.
 
-**What is open.** An independent check of this section, and its terms. For lists, steps 1 to 3 are checked terms in `checker/vignettes/185-lists-from-families.ktt` (`dd1`, `dc`, `lE0`, `lE1`), for every A. Steps 4 to 6 have no terms yet. The owner is this thread (S94).
+**What is open.** An independent check of this section, and its terms. For lists, steps 1 to 3 and the first half of step 4 are checked terms in `checker/vignettes/185-lists-from-families.ktt` (`dd1`, `dc`, `lE0`, `lE1`, `mono`, `monov`), for every A. Lemma 2 of step 4 and steps 5 and 6 have no terms yet. The owner is this thread (S94).

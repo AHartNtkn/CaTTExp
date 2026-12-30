@@ -56,7 +56,7 @@ Over D⁰ the side condition is empty: any two parallel terms are joined. So on 
 
 ### 2.3 Contexts with cells
 
-Let Θ = ΣΘ₁ ∨ … ∨ ΣΘₙ. A last factor that is a single map contracts as before, for types t ≡ u and t → u. So whiskering a cell with a map on its right is an instance of (con), a cell carried along that map. A first factor that is a single map f : x₀ → x₁ contracts too, for types t ≡ u: use the signature with x₁ as a parameter replaced by a carrier, x₂ a carrier, and the cells of Θ₂ as entries, and the morphism (f, 1) from the structure f ◃ Θ₂. Here whiskering on the left has to be given already. What stays are the contexts in which every Θᵢ has a cell. There SC is as before. *Sketch.*
+Let Θ = ΣΘ₁ ∨ … ∨ ΣΘₙ. A last factor that is a single map contracts as before, for types t ≡ u and t → u. So whiskering a cell with a map on its right is an instance of (con), a cell carried along that map. A first factor that is a single map f : x₀ → x₁ contracts too, for types t ≡ u: use the signature with x₁ as a parameter replaced by a carrier, x₂ a carrier, and the cells of Θ₂ as entries, and the morphism (f, 1) from the structure f ◃ Θ₂. Here whiskering on the left has to be given already. What stays are the contexts in which every Θᵢ has a cell. There SC is as before. *Sketch. Checked for the equations used in the proof of S162, for a single map in the middle too: `associativity-from-connection.md` §7.*
 
 ### 2.4 What to do with it
 

@@ -3287,6 +3287,12 @@ impl Checker {
         let _ = (d, di);
         let lift = self.acs_sg_pub(SgK::ArrL, f.to_vec())?;
         let kli = self.acs_sg_pub(SgK::ArrKi, f.to_vec())?;
+        self.rt_ai_l0(lift, kli, ins, &ups, d0, d1, ud, ak0, ak1)
+    }
+
+    /// rt_ai_l for any ℓ with kᵢ : mv(ℓ[i]; k₀, k₁) ≡ r and the points `ups` of the input
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn rt_ai_l0(&mut self, lift: TmId, kli: TmId, ins: &[TmId], ups: &[TmId], d0: TmId, d1: TmId, ud: TmId, ak0: TmId, ak1: TmId) -> R<TmId> {
         let w0 = self.acs_wz(ud, ins, ups[0])?;
         let w1 = self.acs_wz(ud, ins, ups[1])?;
         let mvw = self.rt_mvw(ud, ins, ups[0], ups[1], ups[2])?;

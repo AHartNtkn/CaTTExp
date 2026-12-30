@@ -1,4 +1,4 @@
-# Six changes to the Rocq kernel
+# Seven changes to the Rocq kernel
 
 *2026-12-29. For everyone who works on `rocq/`.*
 
@@ -9,9 +9,10 @@
 | 3 | A type C := w → w′ is no longer allowed at (mor), S ×_X E is a covariant target, and the map of a cell between families ends in a covariant object | **Done** by you in `71ebb693e` and `160451d4d`. Reviewed, right. The composite on the left side and Lemma 3, which stood here before, are **not needed** |
 | 4 | (form), (lift) and (mor) take a first signature whose carrier lies over Core(Z) and over ⋆ | **Done** by you in `b4b36dbc5` and `a398290c8`. Reviewed, right |
 | 5 | A map over Γ into Core(Z) is a projection of its source, and no family is made up for it | **Done** by you in `3c11fe816`. Reviewed, right |
-| 6 | At (arrow), the move mv of a cell of dimension j ≥ 1 is one coherence, not (con) twice | **Open**, yours |
+| 6 | At (arrow), the move mv of a cell of dimension j ≥ 1 is one coherence, not (con) twice | **Done** by you in `aa92f30e3`. Reviewed, right |
+| 7 | A nested signature may be over Core(Z′) whatever the signature around it is over. It settles `Tests/CoreSliceLiftCounterexample.v` | **Open**, yours. The text is in [`nested-structures-over-core-answer.md`](nested-structures-over-core-answer.md) |
 
-The list, `complete-rocq-formalization.md`, already has all six, in Defs 11, 14, 15 and 16.
+The list, `complete-rocq-formalization.md`, already has all seven, in Defs 11, 13, 14, 15 and 16.
 
 # Part 1. The value of an entry is given over the entries before it
 
@@ -174,7 +175,7 @@ Vignette 99 has since been extended by a cell between maps that lie over a map w
 
 # Part 6. The move mv at (arrow) is one coherence
 
-*State:* **open**, 2026-12-30.
+*State:* **done.** You made the change in `aa92f30e3` (`arrow_move`). Reviewed, right. Nothing is left here, and the text stays as the reason for the change.
 
 **What changes.** In the type of κᵢ at (arrow), mv moves c[i] along κ₀ : c[0] ≡ p and κ₁ : c[1] ≡ q. For maps (j = 0) it is one coherence. For cells (j ≥ 1) `mv` in `Kernel/Named.v` is `con_eq` twice. The sheet (§4.10) now makes it one coherence there too. Nothing false followed from the old form. The two forms are equal up to ≡.
 

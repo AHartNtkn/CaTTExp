@@ -1,9 +1,9 @@
 (* A declaration is realized by an atom of its one-vertex source piece. *)
 From Stdlib Require Import Arith.PeanoNat Arith.Wf_nat Lia Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.FreeStructure Require Import BasisAtoms DirectedComplex Nu PlanarPieces PlanarComplexOrder.
+From CaTTExp.FreeStructure Require Import BasisAtoms DirectedComplex GlobeComplex Nu PlanarPieces PlanarComplexOrder.
 From CaTTExp.Facts Require Import PlanarMapSubstitution CompositeTemplateChains KernelPieces PastingOrder TreeEnumeration PlanarMapValues
-  GeneratorGapUniqueness PlanarImageRows PlanarDeclarationRows PlanarImageFunctor
+  GeneratorGapUniqueness GeneratorWord PieceGapLabels PlanarImageRows PlanarDeclarationRows PlanarImageFunctor
   PlanarSemanticDiagram TypedPieceFillers.
 Import ListNotations.
 
@@ -263,6 +263,92 @@ Proof.
       unfold rows in one, two. rewrite left in one. rewrite right in two.
       destruct one as [one|[]], two as [two|[]].
       congruence.
+Qed.
+Theorem corolla_basis_declaration (typed : planar D source_vertex)
+    (unique_names : NoDup (tree_vars source_vertex)) h fixed
+    (b : dc_basis (piece_complex D source_vertex typed h)) :
+  exists c, In c (globe_vars P) /\
+    piece_basis_generator D source_vertex typed h fixed b = GN c (map GE ins) /\
+    dc_degree b = levels (D c) /\
+    (0 < dc_degree b -> h = g).
+Proof.
+  set (G := piece_basis_generator D source_vertex typed h fixed b).
+  pose proof (piece_basis_generator_spec D source_vertex typed h fixed b unique_names) as realizes.
+  destruct (generator_realization_facts D source_vertex typed h G fixed b realizes)
+    as (labels & stands_G & degree_G).
+  set (label := piece_label_assignment D source_vertex typed h fixed b).
+  assert (generator : G = GN (label Y) (map GE ins)).
+  { change (relabel label source_vertex = GN (label Y) (map GE ins)).
+    unfold source_vertex. cbn [relabel]. now rewrite !map_map. }
+  rewrite generator in labels, stands_G, degree_G.
+  inversion labels as [|? ? ? ? c Gs local children]; subst c.
+  exists (label Y). split; [exact local|]. split; [exact generator|].
+  rewrite CompositeTemplateChains.one_vertex_degree in degree_G. split; [exact degree_G|].
+  intro positive. rewrite degree_G in positive.
+  assert (globe_shape : globular D g (maps (map var ins) (var Y)) P).
+  { pose proof (Forall_inv (tree_vertices_typed D source_vertex typed)) as shape.
+    cbn [source_vertex vertex_globular root] in shape. now rewrite map_map in shape. }
+  destruct (globular_local_faces D g _ P globe_shape (label Y) local)
+    as [maps_type|(A & s & t & cell_type & _)].
+  - rewrite maps_type in positive. inversion positive.
+  - destruct stands_G as [[zero|at_gap] _]; [lia|].
+    rewrite cell_type in at_gap. change (sum leaves (firstn g (map GE ins)) = h) in at_gap.
+    assert (sum_edges : forall inputs, sum leaves (map GE inputs) = length inputs).
+    { induction inputs as [|X inputs IH]; [reflexivity|].
+      change (S (sum leaves (map GE inputs)) = S (length inputs)). now rewrite IH. }
+    rewrite firstn_map, sum_edges, length_firstn in at_gap.
+    assert (bounded : g <= length ins).
+    { unfold source_vertex in typed. inversion typed as [|? ? ? ? ? gap ? ?].
+      now rewrite !length_map in gap |- *. }
+    lia.
+Qed.
+
+(* Every positive basis coordinate on the corolla lies at its parent gap. *)
+Theorem local_corolla_positive_basis_gap (typed : planar D source_vertex)
+    (unique_names : NoDup (tree_vars source_vertex)) h (fixed : piece_components D source_vertex typed h)
+    (b : dc_basis (piece_complex D source_vertex typed h)) :
+  0 < dc_degree b -> h = g.
+Proof.
+  destruct (corolla_basis_declaration typed unique_names h fixed b) as (c & local & generator & degree & gap).
+  exact gap.
+Qed.
+
+(* At the parent gap the declaration associated with the top generator
+   reconstructs both the fixed labels and the atom table. *)
+Theorem local_corolla_atom_classification fixed
+    (b : dc_basis (piece_complex D source_vertex shaped g))
+    (z : table (piece_complex D source_vertex shaped g))
+    (atom : basis_atom (piece_complex D source_vertex shaped g) b z) :
+  exists c, In c (globe_vars P) /\ dc_degree b = levels (D c) /\
+  exists x : connected_piece_cells D T ambient source_vertex source_cut g source_gap (levels (D c)),
+    fst x = fixed /\
+    basis_atom (piece_complex D source_vertex shaped g) b (proj1_sig (snd x)) /\
+    table_eq (piece_complex D source_vertex shaped g) z (proj1_sig (snd x)) /\
+    forall i side, semantic_piece_row D T source_vertex ambient source_cut g source_gap _ x i side =
+      declaration_rows (D c) c ins i side.
+Proof.
+  pose proof (connected_subtree_survivors_nodup source_vertex T xs source_cut names distinct)
+    as unique_names.
+  destruct (corolla_basis_declaration shaped unique_names g fixed b)
+    as (c & local & generator & degree & _).
+  destruct (local_declaration_atom c local) as (q & x & q_degree & q_atom & rows).
+  assert (q_top : piece_basis_generator D source_vertex shaped g (fst x) q = GN c (map GE ins)).
+  { pose proof (rows (levels (D c)) false) as row.
+    pose proof (atom_top _ _ _ q_atom false) as top.
+    rewrite q_degree in top.
+    unfold semantic_piece_row, piece_basis_chain in row.
+    rewrite top, (local_label_top c local false) in row.
+    exact (f_equal (hd (GE 0)) row). }
+  pose proof (piece_basis_generator_spec D source_vertex shaped g (fst x) q unique_names)
+    as realized_x.
+  pose proof (piece_basis_generator_spec D source_vertex shaped g fixed b unique_names)
+    as realized_z.
+  rewrite q_top in realized_x. rewrite generator in realized_z.
+  destruct (generator_realization_unique_pair D source_vertex shaped g _ (fst x) q
+    fixed b realized_x realized_z) as (component & same_basis).
+  subst q. exists c. split; [exact local|]. split; [exact degree|].
+  exists x. split; [exact component|]. split; [exact q_atom|]. split; [|exact rows].
+  eapply basis_atom_unique; [apply piece_basis_eq_dec|exact atom|exact q_atom].
 Qed.
 End LocalGlobe.
 

@@ -12,9 +12,9 @@ let sL1 (A : *) {t : Trunc(A, 1)} : P3(LX(A)) -> A1(LX(A)) := sP(LX(A))
 let eL1 (A : *) {t : Trunc(A, 1)} : comp(sL1(A), d1(LX(A))) == id(P3(LX(A))) := dList(A, dc1(A, t.s, t.e), dm1(A, t.s, t.e))
 let is1 (C : *) {t : Trunc(C, 1)} : P3(C) -> A1(C) := t.s
 check "Trunc(–, 1) is found at lists of lists of ‖A‖₁" (A : *) : P3(LX(LX(tt1(A)))) -> A1(LX(LX(tt1(A)))) := is1(LX(LX(tt1(A))))
--- c and m of A are both used: c alone, or m alone, does not give the datum
-fail "c of A alone is not enough" (A : *) (cA : p3f(A) == p3g(A)) : comp(sP(LX(A)), d1(LX(A))) == id(P3(LX(A))) := gdP(LX(A), cList(A, cA), mList(A, cA))
-fail "m of A alone is not enough" (A : *) (mA : p3a(A) == p3b(A)) : comp(sP(LX(A)), d1(LX(A))) == id(P3(LX(A))) := gdP(LX(A), cList(A, mA), mList(A, mA))
+-- the term needs c and m of A at their places
+fail "the term needs m of A for mList" (A : *) (cA : p3f(A) == p3g(A)) : comp(sP(LX(A)), d1(LX(A))) == id(P3(LX(A))) := gdP(LX(A), cList(A, cA), mList(A, cA))
+fail "the term needs c of A for cList" (A : *) (mA : p3a(A) == p3b(A)) : comp(sP(LX(A)), d1(LX(A))) == id(P3(LX(A))) := gdP(LX(A), cList(A, mA), mList(A, mA))
 -- examples: lists of ‖A‖₁, and lists of lists
 check "List(‖A‖₁) has the datum of trunc 1" (A : *) : comp(sP(LX(tt1(A))), d1(LX(tt1(A)))) == id(P3(LX(tt1(A)))) := dList(tt1(A), ups(T1c(A); c), ups(T1c(A); m))
 check "lists of lists" (A : *) (cA : p3f(A) == p3g(A)) (mA : p3a(A) == p3b(A)) : comp(sP(LX(LX(A))), d1(LX(LX(A)))) == id(P3(LX(LX(A)))) := dList(LX(A), cList(A, cA), mList(A, mA))

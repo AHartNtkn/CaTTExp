@@ -43,6 +43,7 @@ is taken by main or by an open PR renames its file before merging.
 | 211 | entries of a pasting context in any order | PR 4628 |
 | 212 | the grpd_k datum | PR 4630 |
 | 214–216 | elaborator fills and families (were 208–210) | PR 4633 |
+| 217–223 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
 
 ## The second check
 

@@ -97,3 +97,54 @@ The "checked" of `groupoid-on-the-right.md` Theorem C was a reading at argument 
 | P-3 | Theorem C: say that the locus is relative, and that Q_L ⊗ I has the fibres Q_k ⊗ I over the set L | same |
 | N-1, N-3 | repaired, read | — |
 | N-4 | repaired, read, apart from P-1 and P-2 | — |
+
+## Third reading: the Lemma (N-2) without equations over trees
+
+*Added 2026-12-30. Read against main at PR 4567, `associativity-from-connection.md` §8.2, the Lemma (N-2) and fact (E), with `groupoid-on-the-right.md` §§1 to 4 and spec §6 (`mix`, (prod)).*
+
+**Verdict: the Lemma (N-2) holds, and P-1, P-2 and P-3 are closed.** With it §8 holds as a whole, so K₀ proves (tree), and the condition in S162 can go. Two remarks should be reworded (Q-1, Q-2). Neither changes a claim.
+
+### Fact (E) for the four-input list
+
+The list of step 1 on the left is ([I, W], I, I, I\X), and its composite is t ∘ (e, e′), a root with two children of two inputs each. Write t ≡ t̂ ∘ u, e ≡ ê ∘ u₁ and e′ ≡ ê′ ∘ u₂, with u, u₁, u₂ universal.
+
+1. (t̂ ∘ u) ∘ (a, b) ≡ t̂ ∘ (u ∘ (a, b)). This is (nat) in the output, for the term m ∘ (a, b) with a variable m : (A, B ▸ Z), at the map t̂.
+2. u ∘ (ê ∘ x, y) ≡ (ê ⊗ B) ∘ (u ∘ (x, y)). This is (nat) in X for the term u_{X,Y} ∘ (x, y), with variables x : (P₁, P₂ ▸ X) and y : (P₃, P₄ ▸ Y). Its target X ⊗ Y is covariant in X, so its action on ê is ê ⊗ Y. The same in Y. With x := u₁ and y := u₂, and ⊗ on maps, this gives u ∘ (ê ∘ u₁, ê′ ∘ u₂) ≡ (ê ⊗ ê′) ∘ E with E := u ∘ (u₁, u₂).
+
+So (E) holds for this tree, *by (nat) alone*, with E the kernel's own composite of the universal multimaps. The substitution stays simultaneous throughout, so the circular equation of P-1, (u ∘₁ f) ∘₂ g ≡ (u ∘₂ g) ∘₁ f, is not used. That E is an equivalence is the associator of three or four inputs from §8.3, *These instances can be had by a choice*. It would help to cite it there. Naturality of E in the second input, used in step 3, is again (nat), at the carrier of that input.
+
+Steps 2 to 4 on the left hold. Step 4 carries the outer inputs along as parameters. The composite is M ∘ (1, !, 1, 1), so its square is the image under M̂ of (1 ⊗ ! ⊗ 1 ⊗ 1)(γ), with γ the Gray cell of the middle I ⊗ I whiskered by the outer inputs. (! ⊗ I)(γ) is a cell of I between two arrows 0 → 1, so it is invertible by (thin), and whiskering keeps it invertible.
+
+### Q-1. The remark on (prod) holds, but for another reason
+
+`mix(A|W)` is defined (spec §6) with the kernel's composite t ∘ (ev, ev). So the chosen composite in (E) can simply *be* that one. Then the remark is not needed: the calculation above is about the composite that (prod) speaks of.
+
+The reason the remark gives does not work as stated. Let another choice be E′ ≡ E ∘ φ, for an automorphism φ of the list. "θ at a point" fixes φ at the corners of the square, but not on the cell γ. The square for E′ is the image of φ(γ), not of γ. The argument that works uses naturality of φ in the second input along !. By step 3 the map factors through 1 ⊗ ! ⊗ 1 ⊗ 1, and (1 ⊗ ! ⊗ 1 ⊗ 1) ∘ φ ≡ φ′ ∘ (1 ⊗ ! ⊗ 1 ⊗ 1). So the image of φ(γ) is the image of φ′ applied to an invertible cell, and it is invertible. **Suggested wording:** "take for the composite the one of `mix`, t ∘ (ev_W, ev_X); (E) holds for it by (nat) in the output and in the two inputs".
+
+### Q-2. The Theorem A row holds, and the associator can be avoided
+
+Theorem A needs only that the constant map c : I\C → [I, I\C] is an equivalence. Let σ : [I, I\C] ≃ I\[I, C] be the swap of residuals. If σ ∘ c ≡ ψ ∘ (I\c_C) for an automorphism ψ, then c is an equivalence by two out of three. That is because I\c_C is an equivalence, C being a groupoid, and σ and ψ are equivalences. So "the automorphism does no harm" is right.
+
+There is a reading without ⊗ at all. σ comes from the bijections (V, I ▸ I\C) ≅ (I, V, I ▸ C) ≅ (I, V ▸ [I, C]), which are natural in V by (nat). Both c and I\c_C send a multimap (I, V ▸ C) to the same multimap (I, V, I ▸ C) that discards the last input. So ψ ≡ 1, and no associator of (I ⊗ V) ⊗ I against I ⊗ (V ⊗ I) comes in.
+
+### The other rows on the right
+
+- **Lemma 1:** functoriality of – ⊗ U on maps.
+- **The pushout [2] ⊗ U:** (lift).
+- **(1), (2) and Lemma 4:** pasting in one hom, for lists (Q, ⟦Dʲ⟧) of two inputs. θ is 1 on such lists, so these come from §§4 to 4h for both substitutions.
+- **Lemma 2 and Proposition 3:** contraction and naturality in one input.
+- **Theorem C:** the same calculation as on the left, with ! in the third input. The composite is again the one of `mix`, so Q-1 applies the same way.
+
+Corollary B for j ≥ 2 and §9 are not used, as §8.2 says. I found no step that compares two composites of a tree with two vertices of several inputs.
+
+*The last claim.* (W × X) ⊗ (W′ × Y) ≃ (W × W′) × (X ⊗ Y) and Q_k ⊗ Q_l ≃ Q_{k+l} use *some* associator and the swap on products, and no equation between them. Step 4 of Theorem T needs only an equivalence, so this suffices.
+
+### Summary
+
+| Item | Status |
+|---|---|
+| P-1 | closed: (E) at the composite of `mix` is (nat) in the output and in two inputs, and the substitution stays simultaneous |
+| P-2 | closed: every row of the table checked, and none uses (tree) |
+| P-3 | closed: written in Theorem C |
+| Q-1 | wording: take the composite of `mix`, or argue by naturality of φ along !, not by θ at a point |
+| Q-2 | optional: read Theorem A through the multimap homs, so that ψ ≡ 1 |

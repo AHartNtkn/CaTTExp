@@ -56,7 +56,7 @@ both, 258 refused by both, 18 where the two differ (all listed in
 `rocq/Tests/replay-known.txt`), and 82 without an answer from the table in 20
 seconds (44 different ones).
 Those that differ are S178: items that use the grpd₁ datum, and 4 of vignette 166.
-Vignettes 167 to 171 came later. With 166, which was changed, they have 67 items that
+Vignettes 167 to 173 came later. With 166, which was changed, they have 68 items that
 differ, and these are listed under S178 too.
 2,838 of the 2,862 lets are exported; the others are a cell in a slot
 beside other maps, or a former the table does not have. The opaque files are in the list
@@ -65,9 +65,9 @@ vignette 100 exports the lets of `core.ktt`, which cannot be checked alone. A ch
 and a variable's Inv is written as the derivation from it. A coherence that several
 files import is counted in each, and so is an item without an answer. Most items
 without an answer are large bodies of vignettes 100 to 164 that take longer than
-20 seconds. S170 says which of them have an answer when given minutes.
-`ONLY=NAME,… LIMIT=7000 MEM=5 replay FILE.rx` runs single items, here with 7000
-seconds and 5 GB for each.
+20 seconds. All of them are accepted by both when given up to 8 minutes (S170).
+`ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
+seconds and 9 GB for each.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms

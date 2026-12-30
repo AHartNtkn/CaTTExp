@@ -21,7 +21,7 @@ Let r : r₀ → r₁ and s : s₀ → s₁ be points of [I, C]. An arrow r → 
 
 *Proof.* Read α as an arrow Φ(α) over V ⊗ I between the constant maps at h ; u and h ; v, with the values F and G at the two ends and the square α (`uk`, `ukR`). It names a map V ⊗ I → S(u, v). The maps for α and β are equal, because they agree at the ends and parallel arrows of S(u, v) are equal. So Φ(α) ≡ Φ(β) (`N1`, which uses that L is a set). This cell fits at the ends, since two cells of type ≡ between arrows h ; u → h ; v are equal, by Hedberg's argument (`hU`). So α ≡ β. ∎
 
-> **Lemma 2** (`cK`, `mK`, `dK`, vignette 203). Let r, s : L → [I, C]. If L, S(r₀, s₀), S(r₁, s₁) and S(r₀, s₁) are `trunc 0`, so is S(r, s).
+> **Lemma 2** (`cK_203`, `mK`, `dK_203`, vignette 203). Let r, s : L → [I, C]. If L, S(r₀, s₀), S(r₁, s₁) and S(r₀, s₁) are `trunc 0`, so is S(r, s).
 
 *Proof.* By Lemma 1 at (r₀, s₁) two arrows h ; r → h ; s with equal ends are equal (`fE`). So the maps from S(r, s) to S(r₀, s₀) and S(r₁, s₁) together are monic (`mo`). An object with two maps to sets that together are monic is a set (part 4 of the vignette): two of its parallel arrows give maps out of V ⊗ I that are equal after both maps, and cells of type ≡ in it are unique by Hedberg's argument. ∎
 
@@ -37,7 +37,7 @@ For L = ⊤ this is step 1 of §1 at n = 1, for points ⊤ → C (`homR`).
 > (c) f ≡ g if there is a 2-cell f → g, and
 > (m) parallel 2-cells f → g are equal.
 
-There is a last diagram of this kind, so (c) and (m) are one cell each (`W3`, `kk`, vignette 213). For L = ⊤ they say that Hom_B(u, v) is `trunc 0`.
+There is a last diagram of this kind, so (c) and (m) are one cell each (`W3`, `kk_213`, vignette 213). For L = ⊤ they say that Hom_B(u, v) is `trunc 0`.
 
 > **Lemma 3** (`g3p`, vignette 213). If the hom from u to v is `trunc 0` over L, parallel 3-cells between arrows h ; u → h ; v are equal.
 

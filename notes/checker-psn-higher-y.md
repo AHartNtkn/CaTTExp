@@ -31,7 +31,9 @@ Doing the k-cells one at a time matters. For two cells side by side, step 2 on t
 - If b is pseudo, y ⊗ b is invertible, and so is Y ⊗ r at Y := y ⊗ b, by (coh).
 - If r is pseudo, Y ⊗ r is invertible for every Y, by the construction above.
 
-**A coherence written over y and the separate cells of t** (`shape_of`). With y and its ends put to identities, the part f ◃ t in the boundary of the coherence is t itself. So t is read off the coherence, for y of any dimension. The coherence is written for maps with one input, and it can be used at maps with several.
+**A coherence written over y and the separate cells of t** (`shape_of`). Let its value be y ⊗ t. Then every top generator of the value is y ⊗ c for a top generator c of t. At a level j below the dimension of t, the generators of the source that start with the lowest source f of y are f ⊗ c, for c in the source of t at level j. The same holds for the targets. So the value of t and its ends are read off, and t is written as a term (next section).
+
+**Several inputs, or none** (vignette 183 part 9). A cell y between points, maps ( |> B), has a name too: a point of B/I. So nothing changes for it. A coherence can also be written over the separate inputs of y : (U, V ▸ B), with `mcomp(G; y)` in its type where another has `whiskR(y, G)`. Its value is read by the planar reading. For y an arrow it is one `sandwich` away from the coherence over the one list of inputs. For y of dimension 3 and up the cube adds inputs to y, so the construction is done for the coherence with the same value over one input (`one_input`), which is then used at the list.
 
 ## A cell of 𝔉 as a term
 

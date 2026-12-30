@@ -23,6 +23,7 @@ use std::time::Instant;
 mod draw;
 mod rw;
 
+#[derive(Clone)]
 pub enum Def {
     Head { head: HeadId, explicit: Vec<u32> },
     /// `names`: where the entry names of a body that is a signature come from
@@ -32,7 +33,7 @@ pub enum Def {
 /// The names that an expression for a signature gives to its entries. Signatures
 /// that differ in these names only are one term, so the names belong to the
 /// expression.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum EntryNames {
     List(Vec<String>),
     /// those of the argument for this parameter of the `let`
@@ -83,6 +84,8 @@ pub struct Elab {
     /// reading the checker's own files (the prelude, core.ktt): their
     /// coherences give the canonical names (`Store::gen_names`)
     own_src: bool,
+    /// the file in which each name of `defs` was defined
+    def_file: HashMap<String, String>,
     pub file: String,
     /// The variable of a closed telescope is canonical in its prefix: two
     /// definitions with the same parameter telescope share their variables,
@@ -260,6 +263,7 @@ impl Elab {
             in_core: false,
             in_own: false,
             own_src: false,
+            def_file: HashMap::new(),
             file: String::new(),
             canon: HashMap::new(),
             let_labels: Default::default(),
@@ -3653,12 +3657,13 @@ impl Elab {
 
     /// Read one of the checker's own files, after its own prelude. Nothing
     /// that the user has written is in scope. Afterwards `self.defs` holds
-    /// the names of the two files; returned are the user's definitions, which
-    /// the caller puts back
-    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<HashMap<String, Def>> {
+    /// the names of the two files; returned are the user's definitions and
+    /// their files, which the caller puts back
+    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<(HashMap<String, Def>, HashMap<String, String>)> {
         let n = self.results.len();
         let file = self.file.clone();
-        let mine = std::mem::take(&mut self.defs);
+        let mine = (std::mem::take(&mut self.defs), std::mem::take(&mut self.def_file));
+        let src_mine = std::mem::take(&mut self.let_src);
         let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
         let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
         if r.is_ok() {
@@ -3666,6 +3671,8 @@ impl Elab {
             r = self.run_source(src, &dir.join(name));
             (self.in_own, self.in_core) = (false, false);
         }
+        // of the names that stay hidden, the user's own are the ones in use
+        self.let_src.extend(src_mine);
         (self.sections, self.opaques, self.file) = (sections, opaques, file);
         r?;
         if let Some(e) = self.results[n..].iter().find(|r| !r.ok) {
@@ -3687,7 +3694,7 @@ impl Elab {
                 _ => return Err(format!("trunc1.ktt has no {}", n)),
             };
         }
-        self.defs = mine;
+        (self.defs, self.def_file) = mine;
         Ok(())
     }
 
@@ -3708,10 +3715,22 @@ impl Elab {
         // names that a user's file may want for itself
         for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed", "asr", "bk", "mv_in", "mv_out",
             "om1", "om2", "om2_beta", "om3", "om3_beta", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
-            self.defs.remove(n);
+            if self.defs.remove(n).is_some() && !mine.0.contains_key(n) {
+                self.let_src.remove(n);
+            }
         }
-        // a name that the user has defined before the import keeps its meaning
-        self.defs.extend(mine);
+        // the names come to the user's, as from any import
+        let own = std::mem::replace(&mut self.defs, mine.0);
+        let from = std::mem::replace(&mut self.def_file, mine.1);
+        let mut own: Vec<(String, Def)> = own.into_iter().collect();
+        own.sort_by(|a, b| a.0.cmp(&b.0));
+        for (n, d) in own {
+            let f = from.get(&n).map(|f| if f == "core" { "core" } else { "prelude.ktt" }).unwrap_or("core");
+            let file = std::mem::replace(&mut self.file, f.to_string());
+            let r = self.define(&n, d);
+            self.file = file;
+            r.map_err(|e| format!("import \"core\": {}", e))?;
+        }
         Ok(())
     }
 
@@ -3753,6 +3772,8 @@ impl Elab {
     fn lemmas(&mut self, src: &str, file: &str, names: &[&'static str]) -> R<Vec<(&'static str, (Vec<VarId>, TmId))>> {
         let n = self.results.len();
         let (own, defs) = (self.file.clone(), std::mem::take(&mut self.defs));
+        let from = std::mem::take(&mut self.def_file);
+        let lets = std::mem::take(&mut self.let_src);
         let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
         let checks = self.checks.len();
         let dir = std::path::Path::new("");
@@ -3761,6 +3782,7 @@ impl Elab {
             r = self.run_source(src, &dir.join(file));
         }
         let mine = std::mem::replace(&mut self.defs, defs);
+        (self.def_file, self.let_src) = (from, lets);
         (self.sections, self.opaques, self.file) = (sections, opaques, own);
         self.checks.truncate(checks);
         let bad = self.results[n..].iter().find(|r| !r.ok).map(|e| format!("{}:{}: {}", file, e.line, e.msg));
@@ -4206,6 +4228,61 @@ impl Elab {
         }
     }
 
+    /// Give a name its meaning. A name has one meaning (surface decision
+    /// Q1.1), so another definition of it is refused, also when one of the
+    /// two is imported. The same definition again is no other meaning.
+    fn define(&mut self, name: &str, d: Def) -> R<()> {
+        if let Some(old) = self.defs.get(name).cloned() {
+            if !self.same_def(&old, &d) {
+                return Err(self.taken(name));
+            }
+        }
+        self.def_file.insert(name.to_string(), self.file.clone());
+        self.defs.insert(name.to_string(), d);
+        Ok(())
+    }
+
+    /// The refusal of a name that has a meaning. It is not a verdict of the
+    /// kernel, so nothing of the item goes to the second check
+    fn taken(&mut self, name: &str) -> String {
+        (self.pending_head, self.pending_check, self.pending_reject) = (None, None, None);
+        match self.def_file.get(name) {
+            Some(f) if *f != self.file => format!("{} is already defined, in {}; a name has one meaning, so give this one another name", name, f),
+            _ => format!("{} is already defined in this file; a name has one meaning, so give this one another name", name),
+        }
+    }
+
+    /// Do two definitions agree, up to the names of the parameters?
+    fn same_def(&mut self, a: &Def, b: &Def) -> bool {
+        match (a, b) {
+            (Def::Head { head: h, explicit: e }, Def::Head { head: h2, explicit: e2 }) => h == h2 && e == e2,
+            (Def::Let { params: p, explicit: e, body: t, names: l }, Def::Let { params: q, explicit: e2, body: u, names: l2 }) => {
+                if p.len() != q.len() || e != e2 {
+                    return false;
+                }
+                // the entries of a signature have names too
+                let l = match l {
+                    Some(EntryNames::Of(v)) => p.iter().position(|x| x == v).map(|i| EntryNames::Of(q[i])),
+                    _ => l.clone(),
+                };
+                if l != *l2 {
+                    return false;
+                }
+                let mut m = HashMap::new();
+                for (&x, &y) in p.iter().zip(q) {
+                    let ty = self.ck.st.vars[x as usize].ty;
+                    if self.ck.st.subst_ty(ty, &m, &mut HashMap::new()) != self.ck.st.vars[y as usize].ty {
+                        return false;
+                    }
+                    let v = self.ck.st.var(y);
+                    m.insert(x, v);
+                }
+                self.ck.st.subst_tm(*t, &m, &mut HashMap::new()) == *u
+            }
+            _ => false,
+        }
+    }
+
     fn item_inner(&mut self, it: &Item) -> R<(Option<TmId>, Option<TyId>)> {
         match it {
             Item::Con { name, ctx, ty, body, .. } => self.con(name, ctx, ty, body),
@@ -4305,7 +4382,7 @@ impl Elab {
                 }
                 let explicit: Vec<u32> = (0..es.len() as u32).filter(|i| !used[*i as usize]).collect();
                 self.ck.head_explicit.insert(h, explicit.clone());
-                self.defs.insert(name.clone(), Def::Head { head: h, explicit });
+                self.define(name, Def::Head { head: h, explicit })?;
                 self.head_order.push(name.clone());
                 let lv: Vec<TmId> = (0..es.len() as u32).map(|i| self.ck.st.lvl(i)).collect();
                 let ht = self.ck.st.tm(Tm::Coh(h, lv));
@@ -4348,8 +4425,8 @@ impl Elab {
                 // S174: a let is exported to the second check like a check
                 self.ck.own_vars(&vs, t, tt)?;
                 self.pending_check = Some((vs.clone(), tt, t));
+                self.define(name, Def::Let { params: vs, explicit: imp.iter().map(|x| !x).collect(), body: t, names })?;
                 self.let_src.insert(name.clone(), (ctx.clone(), ty.clone(), body.clone()));
-                self.defs.insert(name.clone(), Def::Let { params: vs, explicit: imp.iter().map(|x| !x).collect(), body: t, names });
                 Ok((Some(t), Some(tt)))
             }
             Item::Check { ctx, ty, body, .. } => {
@@ -4442,7 +4519,7 @@ impl Elab {
         if st_ty != ty {
             return Err("internal: (opq) at the parameters is not the type".into());
         }
-        self.defs.insert(nm.to_string(), Def::Let { params: xs.to_vec(), explicit: ex, body: stub, names: None });
+        self.define(nm, Def::Let { params: xs.to_vec(), explicit: ex, body: stub, names: None })?;
         Ok(stub)
     }
 
@@ -4530,6 +4607,13 @@ impl Elab {
             return Err(format!("(con): p must have type C[u, refl u] = {}, but it has type {}", self.ck.pp_ty(ad), self.ck.pp_ty(ptt)));
         }
         let ex = self.locally_maximal(vs);
+        // each `con` is a new operation symbol with its β, so both names have
+        // to be free, also if the same `con` is written again
+        for n in [name.to_string(), format!("{}_beta", name)] {
+            if self.defs.contains_key(&n) {
+                return Err(format!("{} (each `con` is a new operation symbol, so the same one again is refused too)", self.taken(&n)));
+            }
+        }
         let g = self.register_prim(name, vs, ex, a)?;
         // (con-β) over Γ: J[Γ, u, refl u] ≡ p
         let o = match self.ck.st.tmd(g).clone() { Tm::Opq(o, _) => o, _ => unreachable!() };

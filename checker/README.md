@@ -11,7 +11,7 @@ check" below. Findings and measurements are in
 cargo build --release
 ./target/release/kcheck vignettes/05-nat.ktt          # one line per item
 ./target/release/kcheck --quiet vignettes/*.ktt       # failures and totals only
-./target/release/kcheck --quiet vignettes/own-prelude/{client,order}.ktt   # `import "core"` reads no file
+./target/release/kcheck --quiet vignettes/own-prelude/{client,order,names}.ktt   # `import "core"` reads no file; a name has one meaning
 ./target/release/kcheck --md FILE                     # a markdown table
 ./target/release/kcheck --rocq OUT.rx FILE...          # export the items for the second check
 ./target/release/kcheck --raw-print FILE                 # errors print elaborated heads in full (no folding)
@@ -56,12 +56,13 @@ is taken by main or by an open PR renames its file before merging.
 | 244 | indexes up to rebracketing, on the strict surface | thread "Fill in more proof steps automatically" |
 | 245–249 | attached directed cells are not invertible, and add no invertible cells (S196) | thread "Learn from paper's free categories" |
 | 250 | 2-cells written as string diagrams | thread "Write 2-cells as string diagrams" |
-| 251–259 | inner gaps, continued: maps into a groupoid extend (251, 252), the triangle (253), the parts of an object without an arrow (254), the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
+| 251–259 | inner gaps, continued: maps into a groupoid extend (251, 252), the triangle (253), the parts of an object without an arrow (254), their first arrows (255), the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
 | 260 | the grpd_k datum of a cone of legs, k ≥ 2 | thread "Build higher groupoid conditions" |
 | 261 | closed loops as words, for `--canon` | "Compute closed terms to canonical form" |
 | 262–269 | attached directed cells, continued: maps of families over an attached arrow, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
 | 270, 271 | interchange inside a composite; maps that preserve entries, with the comparison put in | thread "Fill in more proof steps automatically" |
-| 272, 273 | data of one item do not reach another; cones with 2-cells between composites | PR 4717 |
+| 272–279 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
+| 280, 281 | data of one item do not reach another; cones with 2-cells between composites | PR 4717 |
 
 ## What is kept between items
 
@@ -71,7 +72,7 @@ the memos of terms and types are kept from one item to the next. The entries
 only. So when a context opens and its entries are others than those before, the
 checker forgets the old entries, all that was built from them, and every type and
 signature that it has checked, since these may contain an inverse
-(`set_item_data` in `src/grpd.rs`; S203, vignette 272). What stays is closed (heads,
+(`set_item_data` in `src/grpd.rs`; S203, vignette 280). What stays is closed (heads,
 definitions, registered data) or is a table of terms that the elaborator has
 built. Those terms are checked again where they are used. At the end of an item
 the checker refuses a term with a variable that is not in its context, and a
@@ -412,8 +413,8 @@ legs in another order than on the sheet.
   if it is on cubes, is derived from (fill): `cubes`, `cubes_over` in vignette 209. (E′), a full
   map with a section on the core is invertible, is derived from (cubes): `full_eq`,
   `full_eq_over` in vignette 224, the last of seven files. `symbol` declares an operation symbol,
-  and is allowed in `core.ktt` only. A name that the user has defined before the import
-  keeps the user's meaning. That file is read after the checker's own
+  and is allowed in `core.ktt` only. Its names come to the user's file as from
+  any import, so the import is refused if the user has given one of them another meaning. That file is read after the checker's own
   prelude, with no definition of the user in scope (`vignettes/own-prelude/`). `U(Z; Ψ)` is the family z ↦ U(Ψ_z) over
   Core(Z), for a signature Ψ = `First{…}` or `Last{…}` in the objects over
   Core(Z). Its first entries are W : ⋆ and p : W → Core(Z). Every source must be
@@ -543,7 +544,11 @@ end S
 - Errors print terms as the definitions the author applied (`hc_plus(a, b)`), and a failed side condition reports both supports, the failed clause, and whether the reversed type is accepted (Q2.3, `notes/surface-decisions.md`).
 - Heads take their locally maximal variables as explicit arguments; the
   others are inferred (spec Q1.2 B). `let` parameters in `{…}` are implicit.
-- Distinct names, no shadowing (Q1.1). Composition is diagrammatic (Q0.1).
+- Distinct names, no shadowing (Q1.1). A second definition of a name is refused, and the
+  message says in which file the first one is. This holds for imported names too, so two
+  files that give one name different meanings cannot be imported together. The same
+  definition again is allowed. In the vignettes a name that was taken has the number of its
+  file added, as `cm_184` for the `cm` of vignette 184 (S199). Composition is diagrammatic (Q0.1).
 - Former arguments are grouped with `;`, e.g. `beta(N; N, m, succ; top; z)`
   is β of the initial model N at the model (N, m, succ), apex top, body z.
 - Surface producers (S73(a), `notes/surface-producers.md`; untrusted: the

@@ -643,7 +643,7 @@ impl Checker {
             Ty::Arr(b, f, g) => (b, f, g),
             _ => return Err("the name of an arrow: a cell in the last gap".into()),
         };
-        let (ws, c) = self.op_parts(base).filter(|(ins, _)| !ins.is_empty()).ok_or("the name of an arrow: a cell between maps or multimaps with an input")?;
+        let (ws, c) = self.op_parts(base).ok_or("the name of an arrow: a cell between maps")?;
         let n = ws.len();
         let bi = self.interval()?;
         let iu = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));

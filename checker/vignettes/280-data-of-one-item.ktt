@@ -1,4 +1,4 @@
--- Vignette 272. Data of one item do not reach another item (S203).
+-- Vignette 280. Data of one item do not reach another item (S203).
 -- The items below share the variables of their contexts: `A`, `W`, `f`, `h` and `m`
 -- are the same in all of them. An entry `{g : Trunc(…)}`, `{g : Grpd(…)}`,
 -- `{g : Inv(…)}`, `{g : Ps(…)}` or `{g : Mix(…)}` holds in its own item only, and only

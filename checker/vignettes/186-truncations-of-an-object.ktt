@@ -9,7 +9,7 @@
 import "185-lists-from-families.ktt"
 -- Part 1: at any object L, two cells give the datum of trunc 0
 let gpar (L V : *) (m : qf(L) == qg(L)) (x y : V -> L) (r r2 : x -> y) : r == r2
-  := cjcan(refl(x), sy(ruE(y)), tr2(sy2(qkf(L, V, y, x, ruc(r), ruc(r2))), tr2(cjc3(qky(L, V, y, x, ruc(r), ruc(r2)), qb(qkx(L, V, y, x, ruc(r), ruc(r2))), wlc(qk(L, V, y, x, ruc(r), ruc(r2)), m)), qkg(L, V, y, x, ruc(r), ruc(r2)))))
+  := cjcan(refl(x), sy(ruE(y)), tr2(sy2(qkf(L, V, y, x, ruc(r), ruc(r2))), tr2(cjc3_184(qky(L, V, y, x, ruc(r), ruc(r2)), qb(qkx(L, V, y, x, ruc(r), ruc(r2))), wlc(qk(L, V, y, x, ruc(r), ruc(r2)), m)), qkg(L, V, y, x, ruc(r), ruc(r2)))))
 let gfk (L V : *) (k : V -> PQ(L)) : comp(k, qy(L)) -> comp(comp(k, qx(L)), id(L)) := cj(refl(comp(k, qy(L))), sy(asE(k, qx(L), id(L))), whiskL(k, qf(L)))
 let gPu (L V : *) (m : qf(L) == qg(L)) (x y : V -> L) (f g : y -> comp(x, id(L))) (h : V -> PQ(L)) (p : comp(h, qx(L)) == x) (q : comp(h, qy(L)) == y) : qk(L, V, x, y, f, g) == h
   := Unit{ PQ(L) | V, x, y, f, g | [k k1 k2 k3 k4 => qk(L, V, x, y, f, g) == k] | h, mt(V, PQ(L), L, h, x, qx(L), p), nt(L, V, PQ(L), L, x, qx(L), h, mt(V, PQ(L), L, h, x, qx(L), p), y, qy(L), q),
@@ -40,19 +40,19 @@ let pa (C : *) : PP(C) -> C := ups(PP(C); a)
 let pb (C : *) : PP(C) -> C := ups(PP(C); b)
 let mkP (V C : *) (x y : V -> C) : V -> PP(C) := liftS(PP(C); V, x, y; W)
 let mka (V C : *) (x y : V -> C) : comp(mkP(V, C, x, y), pa(C)) == x := mt'(V, PP(C), C, mkP(V, C, x, y), x, pa(C), liftS(PP(C); V, x, y; a))
-let mkb (V C : *) (x y : V -> C) : comp(mkP(V, C, x, y), pb(C)) == y := nt'(C, V, PP(C), C, x, pa(C), mkP(V, C, x, y), liftS(PP(C); V, x, y; a), y, pb(C), liftS(PP(C); V, x, y; b))
+let mkb_186 (V C : *) (x y : V -> C) : comp(mkP(V, C, x, y), pb(C)) == y := nt'(C, V, PP(C), C, x, pa(C), mkP(V, C, x, y), liftS(PP(C); V, x, y; a), y, pb(C), liftS(PP(C); V, x, y; b))
 let mkU (V C : *) (h : V -> PP(C)) (x y : V -> C) (p : comp(h, pa(C)) == x) (q : comp(h, pb(C)) == y) : mkP(V, C, x, y) == h
   := Unit{ PP(C) | V, x, y | [k k1 k2 => mkP(V, C, x, y) == k] | h, mt(V, PP(C), C, h, x, pa(C), p), nt(C, V, PP(C), C, x, pa(C), h, mt(V, PP(C), C, h, x, pa(C), p), y, pb(C), q) | refl(mkP(V, C, x, y)) }
 let dlp (C : *) : C -> PP(C) := mkP(C, C, id(C), id(C))
 let gd1p (C : *) (c : pa(C) == pb(C)) : comp(pa(C), dlp(C)) == id(PP(C))
-  := tr(sy(mkU(PP(C), C, comp(pa(C), dlp(C)), pa(C), pb(C), cpt(pa(C), dlp(C), mka(C, C, id(C), id(C)), ruE(pa(C))), cpt(pa(C), dlp(C), mkb(C, C, id(C), id(C)), tr(ruE(pa(C)), c)))), mkU(PP(C), C, id(PP(C)), pa(C), pb(C), luE(pa(C)), luE(pb(C))))
+  := tr(sy(mkU(PP(C), C, comp(pa(C), dlp(C)), pa(C), pb(C), cpt(pa(C), dlp(C), mka(C, C, id(C), id(C)), ruE(pa(C))), cpt(pa(C), dlp(C), mkb_186(C, C, id(C), id(C)), tr(ruE(pa(C)), c)))), mkU(PP(C), C, id(PP(C)), pa(C), pb(C), luE(pa(C)), luE(pb(C))))
 let T1r (A : *) := First{ (X : *) (i : A -> X) (c : pa(X) == pb(X)) }
 let t1 (A : *) := car(T1r(A); X)
 let t1i (A : *) : A -> t1(A) := ups(T1r(A); i)
 let s1 (A : *) : PP(t1(A)) -> t1(A) := pa(t1(A))
 let e1 (A : *) : comp(s1(A), dlp(t1(A))) == id(PP(t1(A))) := gd1p(t1(A), ups(T1r(A); c))
 let cPj (C : *) {tC : Trunc(C, -1)} (j : PP(C) -> C) (d : comp(dlp(C), j) == id(C)) : tC.s == j := tr(sy(cpt(tC.s, dlp(C), d, ruE(tC.s))), tr(wr(tC.e, j), luE(j)))
-let cP (C : *) {tC : Trunc(C, -1)} : pa(C) == pb(C) := tr(sy(cPj(C, pa(C), mka(C, C, id(C), id(C)))), cPj(C, pb(C), mkb(C, C, id(C), id(C))))
+let cP (C : *) {tC : Trunc(C, -1)} : pa(C) == pb(C) := tr(sy(cPj(C, pa(C), mka(C, C, id(C), id(C)))), cPj(C, pb(C), mkb_186(C, C, id(C), id(C))))
 let t1rec (A C : *) {tC : Trunc(C, -1)} (g : A -> C) : t1(A) -> C := liftS(T1r(A); C, g, cP(C); X)
 let sq1 (C : *) {t : Trunc(C, -1)} : PP(C) -> C := t.s
 let ctr2 (C : *) {t : Trunc(C, -2)} : T0 -> C := t.s
@@ -63,8 +63,8 @@ let T2r (A : *) := First{ (X : *) (i : A -> X) (s : T0 -> X) (e : comp(bang(X), 
 let t2 (A : *) := car(T2r(A); X)
 let s2 (A : *) : T0 -> t2(A) := ups(T2r(A); s)
 let e2 (A : *) : comp(bang(t2(A)), s2(A)) == id(t2(A)) := ups(T2r(A); e)
-let cE (C : *) {tC : Trunc(C, -2)} : comp(bang(C), tC.s) == id(C) := tC.e
-let t2rec (A C : *) {tC : Trunc(C, -2)} (g : A -> C) : t2(A) -> C := liftS(T2r(A); C, g, tC.s, cE(C); X)
+let cE_186 (C : *) {tC : Trunc(C, -2)} : comp(bang(C), tC.s) == id(C) := tC.e
+let t2rec (A C : *) {tC : Trunc(C, -2)} (g : A -> C) : t2(A) -> C := liftS(T2r(A); C, g, tC.s, cE_186(C); X)
 check "‖A‖₋₂ has a centre" (A : *) : T0 -> t2(A) := ctr2(t2(A))
 check "‖A‖₀ × List(ℕ) is a set" (A : *) : qf(C2(t0(A), LX(N))) -> qg(C2(t0(A), LX(N))) := fill0(C2(t0(A), LX(N)))
 check "lists of ‖A‖₀ are a set" (A : *) : qf(LX(t0(A))) -> qg(LX(t0(A))) := fill0(LX(t0(A)))
@@ -81,7 +81,7 @@ coh hb2 (x y : *) (a b : x -> y) (G : a == b) : tr(sy(G), G) == refl(b)
 con eqDc (L : *) (z0 : L -> L) (V : *) (c : qy(L) == comp(qx(L), id(L))) (x y : V -> L) (r r2 : x -> y) (e : r == r2) : geq(L, V, c, x, y, r) == geq(L, V, c, x, y, r2) := rf3(geq(L, V, c, x, y, r))
 con hba (C : *) (z0 : C -> C) (V : *) (m : qf(C) == qg(C)) (x y : V -> C) (r : x -> y) (r2 : x -> y) (e : r == r2) : tr2(sy2(gpar(C, V, m, x, y, r, r)), gpar(C, V, m, x, y, r, r2)) == e := hb1(gpar(C, V, m, x, y, r, r))
 con hbe (C : *) (z0 : C -> C) (V : *) (c : qy(C) == comp(qx(C), id(C))) (x : V -> C) (y : V -> C) (d : x == y) : tr(sy(geq(C, V, c, x, x, und(refl(x)))), geq(C, V, c, x, y, und(d))) == d := hb2(geq(C, V, c, x, x, und(refl(x))))
-let uip (C V : *) (c : qy(C) == comp(qx(C), id(C))) (m : qf(C) == qg(C)) (x y : V -> C) (d d2 : x == y) : d == d2
+let uip_186 (C V : *) (c : qy(C) == comp(qx(C), id(C))) (m : qf(C) == qg(C)) (x y : V -> C) (d d2 : x == y) : d == d2
   := tr3(sy3(hbe(id(C), c, d)), tr3(trc2(sy(geq(C, V, c, x, x, und(refl(x)))), eqDc(id(C), c, gpar(C, V, m, x, y, und(d), und(d2)))), hbe(id(C), c, d2)))
 coh tr3a (x y : *) (f g : x -> y) (a b : f -> g) (p q : a == b) (P : p == q) (r : a == b) (Q : q == r) : p == r
 coh sy3a (x y : *) (f g : x -> y) (a b : f -> g) (p q : a == b) (P : p == q) : q == p
@@ -89,11 +89,11 @@ let uia (C V : *) (m : qf(C) == qg(C)) (x y : V -> C) (r r2 : x -> y) (e e2 : r 
 let pq0 (X Y : *) (h : X -> Y) := Nat{ O | X | [t ; k => PQ(X) -> PQ(t)] | Y | h | id(PQ(X)) }
 let tnc (A C : *) (g : A -> C) (h : t0(A) -> C) (q : comp(ti(A), h) == g) := Nat{ O1(A) | t0(A), ti(A) | [t j ; k kj => comp(pq0(t0(A), t, k), qy(t)) == comp(pq0(t0(A), t, k), comp(qx(t), id(t)))] | C, g | h, ud(A, t0(A), C, ti(A), h, g, q) | wl(pq0(t0(A), t0(A), id(t0(A))), tc(A)) }
 let tnd (A C : *) (g : A -> C) (h : t0(A) -> C) (q : comp(ti(A), h) == g) (c : qy(C) == comp(qx(C), id(C))) (m : qf(C) == qg(C)) : tnc(A, C, g, h, q) == wl(pq0(t0(A), C, h), c)
-  := uip(C, PQ(t0(A)), c, m, comp(pq0(t0(A), C, h), qy(C)), comp(pq0(t0(A), C, h), comp(qx(C), id(C))), tnc(A, C, g, h, q), wl(pq0(t0(A), C, h), c))
-let O2 (A : *) := First{ (X : *) (i : A -> X) (c : qy(X) == comp(qx(X), id(X))) }
+  := uip_186(C, PQ(t0(A)), c, m, comp(pq0(t0(A), C, h), qy(C)), comp(pq0(t0(A), C, h), comp(qx(C), id(C))), tnc(A, C, g, h, q), wl(pq0(t0(A), C, h), c))
+let O2_186 (A : *) := First{ (X : *) (i : A -> X) (c : qy(X) == comp(qx(X), id(X))) }
 coh wle (x y : *) (h : x -> y) (z : *) (f g : y -> z) (a b : f -> g) (e : a == b) : whiskL(h, a) == whiskL(h, b)
 let tne (A C : *) (g : A -> C) (h : t0(A) -> C) (q : comp(ti(A), h) == g) (c : qy(C) == comp(qx(C), id(C))) (m : qf(C) == qg(C))
-  := Nat{ O2(A) | t0(A), ti(A), tc(A) | [t j u ; k kj ku => whiskL(pq0(t0(A), t, k), qf(t)) == whiskL(pq0(t0(A), t, k), qg(t))] | C, g, c | h, ud(A, t0(A), C, ti(A), h, g, q), tnd(A, C, g, h, q, c, m) | wle(pq0(t0(A), t0(A), id(t0(A))), tm(A)) }
+  := Nat{ O2_186(A) | t0(A), ti(A), tc(A) | [t j u ; k kj ku => whiskL(pq0(t0(A), t, k), qf(t)) == whiskL(pq0(t0(A), t, k), qg(t))] | C, g, c | h, ud(A, t0(A), C, ti(A), h, g, q), tnd(A, C, g, h, q, c, m) | wle(pq0(t0(A), t0(A), id(t0(A))), tm(A)) }
 let tuniq (A C : *) (g : A -> C) (h : t0(A) -> C) (q : comp(ti(A), h) == g) (c : qy(C) == comp(qx(C), id(C))) (m : qf(C) == qg(C)) : liftS(T0r(A); C, g, c, m; X) == h
   := Unit{ T0r(A) | C, g, c, m | [k k1 k2 k3 => liftS(T0r(A); C, g, c, m; X) == k] | h, ud(A, t0(A), C, ti(A), h, g, q), tnd(A, C, g, h, q, c, m),
        uia(C, PQ(t0(A)), m, comp(pq0(t0(A), C, h), qy(C)), comp(pq0(t0(A), C, h), comp(qx(C), id(C))), whiskL(pq0(t0(A), C, h), qf(C)), whiskL(pq0(t0(A), C, h), qg(C)), tne(A, C, g, h, q, c, m), wle(pq0(t0(A), C, h), m)) | refl(liftS(T0r(A); C, g, c, m; X)) }
@@ -102,6 +102,6 @@ let tuni (A C : *) {tC : Trunc(C, 0)} (h h' : t0(A) -> C) (q : comp(ti(A), h) ==
   := tr(sy(tuniq(A, C, comp(ti(A), h'), h, q, cS(C), mS(C))), tuniq(A, C, comp(ti(A), h'), h', refl(comp(ti(A), h')), cS(C), mS(C)))
 let tbeta (A C : *) {tC : Trunc(C, 0)} (g : A -> C) : comp(ti(A), trec(A, C, g)) == g := dr(A, t0(A), C, ti(A), trec(A, C, g), g, liftS(T0r(A); C, g, cS(C), mS(C); i))
 -- any two maps into a proposition are equal
-let puni (V C : *) {tC : Trunc(C, -1)} (h h' : V -> C) : h == h' := tr(sy(mka(V, C, h, h')), tr(wl(mkP(V, C, h, h'), cP(C)), mkb(V, C, h, h')))
+let puni (V C : *) {tC : Trunc(C, -1)} (h h' : V -> C) : h == h' := tr(sy(mka(V, C, h, h')), tr(wl(mkP(V, C, h, h'), cP(C)), mkb_186(V, C, h, h')))
 check "a map out of ‖A‖₀ into ℕ is given by its values on A" (A : *) (h h' : t0(A) -> N) (q : comp(ti(A), h) == comp(ti(A), h')) : h == h' := tuni(A, N, h, h', q)
 fail "into an object with no datum" (A C : *) (h h' : t0(A) -> C) (q : comp(ti(A), h) == comp(ti(A), h')) : h == h' := tuni(A, C, h, h', q)

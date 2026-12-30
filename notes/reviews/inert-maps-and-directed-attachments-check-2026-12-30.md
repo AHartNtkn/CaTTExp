@@ -1,13 +1,15 @@
 # Review of `inert-maps-and-directed-attachments.md` (S197)
 
-Reviewer: the thread "Review new images, groupoids and limits", 2026-12-30. Read: §§1 to 5 in the version of PR 4651, with Proposition 6 and Theorem 7. Argument level: nothing was formalized or run.
+Reviewer: the thread "Review new images, groupoids and limits", 2026-12-30. Read: §§1 to 5 in the version of PR 4651, with Proposition 6 and Theorem 7, and then §4.3 with Lemma 8, Proposition 9 and Theorem 10 (PR 4656) and the draft question on exponentiable functors. Argument level: nothing was formalized or run.
 
-**Verdict: Theorems 1 to 5 and 7 and Proposition 6 hold. I found no false theorem.** Two proofs need a repair before they are complete: one step of the lemma on composites (I-1), and the construction in Proposition 6 (I-2, I-3). One remark after Theorem 3 is false as stated (I-4). No step rests on arXiv:2612.47110.
+**Verdict on §4.3 and the question (§§5, 6 below).** Lemma 8 and Proposition 9 hold. The proof of Theorem 10 in the kernel has a gap for k ≥ 3 (J-1); its statement is true in the model, by Theorem 4. The question is **not ready to send**: its first part is already answered in a paper that it cites.
+
+**Verdict on the rest: Theorems 1 to 5 and 7 and Proposition 6 hold. I found no false theorem.** Two proofs need a repair before they are complete: one step of the lemma on composites (I-1), and the construction in Proposition 6 (I-2, I-3). One remark after Theorem 3 is false as stated (I-4). No step rests on arXiv:2612.47110.
 
 ## 1. Findings
 
 **I-1. The lemma on composites uses a splitting that is not proved or cited** (§1). "P is composite. Then P = P₁ ⊔_Q P₂" says two things: that the total cell splits, and that P is the *pushout* of the two parts over their common boundary.
-- The second needs that P₁ and P₂ share no cell outside Q. Statements of this kind are where the older theories of pasting diagrams had errors, so it needs a source or a proof.
+- If P₁ and P₂ share exactly the cells of Q, the pushout follows by attaching atoms on both sides (`strict-equals-weak-steiner.md` Theorem A and its Remark). That they share no other cell is not shown. Statements of this kind are where the theories of pasting diagrams had errors, so it needs a source or a proof.
 - "Loop-free" should be "strongly loop-free" (with a unital basis). Steiner's result that the class is closed under ⊗ is for that one (arXiv:math/0403237, Example 3.10), and so is Campion's site (arXiv:2311.00205, Example 3.2).
 - *A route without the general lemma.* The proof only uses D¹ ⊗ Dᵏ and D¹ ⊗ (Dᵏ ⊔ Dᵏ). Loubaton's formula writes [C,1] ⊗ [1] as the colimit of [1] ∨ [C,1] ← [C ⊗ {0},1] → [C ⊗ [1],1] ← [C ⊗ {1},1] → [C,1] ∨ [1] (arXiv:2406.05425, Prop. 2.3.1.10). The class 𝓛 is closed under suspension, since suspension permutes the generators.
   1. For a generator s = Σt, the map s ⊗ [1] is a colimit of [1] ∨ Σt, Σ(t ⊗ [1]) and Σt ∨ [1], so it is in 𝓛 by induction.
@@ -31,7 +33,7 @@ Reviewer: the thread "Review new images, groupoids and limits", 2026-12-30. Read
 - *Theorem 4, Corollary.* "Attaching cells above dimension j changes no j-cell" is Theorem 4 at the higher k: every cell below k has degree 0. Say so.
 - *Theorem 5.* S has to contain the boundaries of its cells, as Theorem A_k needs. If the source of an entry is not a groupoid, "the cells of every entry" includes the cells over the higher cells of the source.
 - *Proposition 6 step 3.* The comparison is a map of families over W. That is why it is invertible when it is so at each point. For a lax transformation it would not follow.
-- *Theorem 7 step 1.* (DESC) is stated for gluing along an arrow or an invertible cell. The case of a 2-cell needs a line: D² is the square with two sides collapsed, and a family over the square is a map of families over the arrow that need not preserve lifts.
+- *Theorem 7 step 1, and Theorem 10.* (DESC) is stated for gluing along an arrow or an invertible cell. The case of a k-cell needs a line. Dᵏ is the lax pushout of ⊤ ← Dᵏ⁻¹ → ⊤. So by (DESC) at → a fibration over it is two objects X₀, X₁ and an arbitrary map Dᵏ⁻¹ × X₀ → Dᵏ⁻¹ × X₁ over Dᵏ⁻¹, that is, a map X₀ × Dᵏ⁻¹ → X₁. The product is ×, as the proofs use.
 
 ## 2. What I tried, and why it holds
 
@@ -69,8 +71,8 @@ Reviewer: the thread "Review new images, groupoids and limits", 2026-12-30. Read
 | Discrete Conduché maps; pullback along them preserves colimits | Loubaton, arXiv:2406.05425, Def. 2.2.2.2 and Thm 2.2.2.10 | Yes. I read the statements and the proof of Lemma 2.2.2.3, which is a composite lemma for shapes in Θ |
 | Discs are retracts of cubes | Campion, arXiv:2209.09376, (4.4). The note cites no source and should | Yes |
 | The formula for [C,1] ⊗ [1], in the repair of I-1 | Loubaton, arXiv:2406.05425, Prop. 2.3.1.10 | Yes |
-| ⊗ and the strict free object on a diagram | Campion, arXiv:2311.00205; Steiner, arXiv:math/0403237 | Yes, for strongly loop-free diagrams (I-1) |
-| P = P₁ ⊔_Q P₂ | none cited | **Missing** (I-1) |
+| ⊗ and the strict free object on a diagram | our `strict-equals-weak-steiner.md` and `gray-tensor-and-localisations.md`, which repair Campion; Steiner, arXiv:math/0403237 | Yes, for strongly loop-free diagrams (I-1). The first note takes the outline of its Theorem A from 2612.47110 and proves it. Its own second reading is still open, and Theorem 1 depends on it |
+| P₁ and P₂ meet only in Q | none cited | **Missing** (I-1) |
 
 I read the statements used and not every proof behind them.
 
@@ -78,4 +80,40 @@ I read the statements used and not every proof behind them.
 
 No rule is proposed, and none is needed. I agree that inert maps are a definition.
 
-*A route for S196 that the note does not mention.* It says that for j ≥ 2 there is no target in which the homs Z_{j−1}(Hom_A(x, x′)) are monic. Theorem C of `segal-families-by-modules.md` needs no such target: it makes an object from a Segal family. The candidate is X₀ = Core(A), with X_n the product of the Z_{j−1}(Hom_A(x_{i−1}, x_i)). Composition exists by the universal property: over "d₁ or d₂" the part of degree 0 of the product is the product of the parts of degree 0. What has to be shown is that this is one family over Δ, with all its coherence. I have not tried that.
+## 5. §4.3: partial maps in every dimension, and directed k-cells
+
+**Lemma 8 holds.** In (b), the adjoint along the first map gives an object over T, so the second needs objects over T as targets, and not only constant ones. This follows from the constant case by a pullback, as for Z_B(T) in §4.1. The note should say so.
+
+**Proposition 9 holds, for either convention of ⊗.** This was named as the first place to attack.
+- *The signs.* Step 3 uses the cylinder D¹ ⊗ σ. The kernel's comma uses σ ⊗ ⟦D¹⟧, and there ∂(σ ⊗ e) = ∂σ ⊗ e + (−1)ʲ(σ ⊗ 1 − σ ⊗ 0). So the direction changes with the parity of j, and "in every dimension" is false for the kernel's own comma. "The two choices of T are exchanged" is not accurate either: they are exchanged for one parity only.
+- *Why it does not matter.* In every convention, γ stands beside m or beside m′, and the two choices of T put it on opposite sides of the (j + 1)-cell. So exactly one choice puts γ on the smaller side. There the relation is "m or γ ≤ m′" or "m′ or γ ≤ m". Then δ is a functor to I_{j−1}^±, and degree 0 at both ends forces γ = 0. For M_j either choice works. I suggest this argument in place of the table.
+- *The other steps.* I_{j−1}^± is locally a poset, so δ needs only that the cells exist. The part of T of degree 0 is ⊤ in every dimension, also at the (j + 1)-cells. The map ⊤ → T is the identity arrow.
+- For j = 1 this is a second construction of Z(A), independent of 𝒟 and so of I-2 and I-3.
+
+**J-1. Theorem 10 needs that Z_B(T) → B is a fibration, and for k ≥ 3 nothing shows it.** Initiality of E is among fibrations over B, so steps 2, 3 and 5 all use it. For j = 1 the note reads it off from the homs of Z(A) (§4.1). For j ≥ 2 the object comes from Proposition 9, whose homs are not computed, and "repeat the proof of Theorem 7" does not cover this.
+- *What is needed.* The transport is clear. Its lift is a map Q ⊗ ⟦D¹⟧ → Z_B(T) of constant degree along ⟦D¹⟧. To define it one needs (Q ⊗ ⟦D¹⟧)⁰ ≃ Q⁰ ⊗ ⟦D¹⟧, for degrees that come from Q. The same statement in terms of targets is
+
+      Z([⟦D¹⟧, A])  ≃  [⟦D¹⟧, Z(A)] ×_{[⟦D¹⟧, M_j]} M_j.
+
+- *It is true in the model.* Both sides preserve colimits in Q, by Loubaton's theorem. For Q a disc, a cell of Dᵐ ⊗ D¹ has degree 0 iff it uses no σ ⊗ e with σ of positive degree.
+- *In the kernel* this proof is not available, since an object is not given as a colimit of discs. Two ways to try: the homs, Hom_{Z_j(A)}(x, x′) ≃ Z_{j−1}(Hom_A(x, x′)), by induction on j; or following the lift through the two steps of Proposition 9.
+
+**J-2. That the kernel can form M_j and I_j^± for j ≥ 2 is not shown.** "Finitely many equations" is right for j = 1. For j ≥ 2, 𝔹ʲBool is an object with one point and hom 𝔹ʲ⁻¹Bool, and its composition has to be given with all coherence. Theorem C of `segal-families-by-modules.md` gives it from a family over Δ with fibres (𝔹ʲ⁻¹Bool)ⁿ. The maps between these fibres that occur form sets, because 0 is the only invertible degree. So I expect that the family can be formed from a functor between 1-categories, but it has to be written down.
+
+**The rest of Theorem 10.**
+- *Degrees.* E → M_{k−1} needs a (k − 1)-cell from the identity of M_{k−1} to itself with value 1. It is "or", as a map M_{k−1} × M_{k−1} → M_{k−1}, which exists because "or" is commutative.
+- *The part of degree 0* of E(a p) × ⟦Dᵏ⁻¹⟧ is E⁰(a p) × ⟦∂Dᵏ⁻¹⟧, because "x or y is 0" holds only if both are. There α_p is given by the ends of the attached cell.
+- Given J-1 and J-2, the steps of Theorem 7 go through as the note says.
+
+*For S196.* So (a) is not finished for k ≥ 3. The hom formula in J-1 is the same statement that the first version of the note asked for.
+
+## 6. The question `exponentiable-functors-higher-cells.md`
+
+**Not ready to send.** The text is self-contained and free of project context, and it asks for the general theorem. But part of it is already answered.
+
+- **Q-1. "Is the last condition above sufficient?" is answered: yes.** Gepner and Heine, arXiv:2608.02592, Proposition 4.7.6: p is exponentiable iff for every θ in Θ and every θ → B, base change along p preserves the standard decomposition of θ into discs. The draft cites this paper, for another theorem. The doubt in §4.4 of the note, about completeness in positive dimensions, is settled by Loubaton's Proposition 2.2.2.9, which holds for *any* functor p. With his Corollary 2.1.3.4 it gives a second proof.
+- **What is left of question 1.** (i) Is it enough to ask the condition for sums of two discs? (ii) The form by contractible spaces of factorisations. I found neither in the literature. Lead with (ii), for all dimensions, and list Proposition 4.7.6 under "What is known".
+- **Question 2 is open** as far as I found. It is general, with the discrete Conduché case only as a fallback, as our rules ask.
+- **Q-2. A citation.** For fibrations, the statement in Gepner and Heine that is meant is Theorem 4.7.3 (every cocartesian fibration is exponentiable). Theorem 1.8.11 says that a functor is a cocartesian fibration iff it is exponentiable and locally cocartesian. Both are true. For Loubaton, name Theorem 3.2.3.15.
+- *The other statements under "What is known" are right.* I checked the (∞,1) criterion, the example {0 < 2} → [2] and that it is U → U ↓ B for the identity of D¹, closure under composition and pullback, and necessity of the condition on globular sums.
+- *Literature searched on 2026-12-30:* exponentiable functors for (∞,2)-, (∞,n)- and (∞,ω)-categories, and for strict 2-categories. Near results that do not answer it: Blom, Loubaton and Ruit (arXiv:2603.29815, algebraic patterns), and Fujii and Lack (arXiv:2612.27887, generalized multicategories, read in the abstract and introduction only).

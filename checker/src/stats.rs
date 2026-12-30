@@ -3,7 +3,7 @@
 
 use crate::check::{Checker, Counters};
 use crate::syntax::*;
-use std::collections::{HashMap, HashSet};
+use crate::fxmap::{HashMap, HashSet, New};
 use std::time::Duration;
 
 pub struct ItemResult {

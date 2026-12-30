@@ -11,7 +11,7 @@
 //! * `BVar(d, j)`: entry j of the BREP binder d levels out (locally nameless,
 //!   spec §1.1 "Binders").
 
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 use std::rc::Rc;
 
 pub type TmId = u32;
@@ -497,6 +497,13 @@ impl<T: std::hash::Hash + Eq + Clone> Interner<T> {
     }
 }
 
+/// The table of a traversal is keyed by a term and its depth. The types and the
+/// signatures it went through are in the same table, with these bits set in the
+/// place of the depth (a depth is the number of binders around a subterm, far
+/// below them).
+const MEMO_TY: u32 = 1 << 30;
+const MEMO_SIG: u32 = 1 << 31;
+
 /// The terms that a traversal does not change, so that it need not enter them
 enum Keep {
     /// it may change every term
@@ -505,6 +512,10 @@ enum Keep {
     Closed,
     /// it changes these variables
     Without(Vec<VarId>),
+    /// it changes, or looks for, levels (`Lvl`)
+    Levels,
+    /// it looks for variables of any kind, and changes nothing
+    AnyVar,
     /// none: it only lists the subterms of one node, with their depth
     List(Vec<(TmId, u32)>, bool),
 }
@@ -523,8 +534,14 @@ pub struct Store {
     keep: Keep,
     /// KEEP_CHECK, see `map_tm`
     keep_check: bool,
-    /// the variables and the free binder levels of the terms asked for so far
-    facts: Vec<Option<(Rc<[VarId]>, u32)>>,
+    /// the variables and the free binder levels of the terms asked for so far,
+    /// and whether they mention a `Lvl`
+    facts: Vec<Option<(Rc<[VarId]>, u32, bool)>>,
+    /// the substitutions of `subst_tm_kept`: a term and what replaces its
+    /// variables, sorted; the result, and the signatures that were changed
+    substs: HashMap<(TmId, Vec<(VarId, TmId)>), (TmId, Rc<[(BrepId, BrepId)]>)>,
+    /// while set: the signatures that traversals change, with what they become
+    sig_log: Option<Vec<(BrepId, BrepId)>>,
     /// display names for closed contexts and binders (first seen)
     pub ctx_names: HashMap<CtxId, Vec<String>>,
     /// every naming a closed context was given (diagram entries are found
@@ -591,6 +608,8 @@ impl Store {
             keep: Keep::Nothing,
             keep_check: std::env::var("KEEP_CHECK").is_ok(),
             facts: vec![],
+            substs: HashMap::new(),
+            sig_log: None,
             ctx_names: HashMap::new(),
             ctx_alias: HashMap::new(),
             brep_names: HashMap::new(),
@@ -716,20 +735,23 @@ impl Store {
 
     /// The variables of t, sorted, and the number of binders around t that it
     /// may refer to: t is closed at a depth of at least this. Kept for each
-    /// term. (The arguments of heads are not entered: heads are closed.)
-    pub fn facts(&mut self, t: TmId) -> (Rc<[VarId]>, u32) {
+    /// term. (The arguments of heads are not entered: heads are closed.) The
+    /// last part says whether t mentions a level of a closed context.
+    pub fn facts(&mut self, t: TmId) -> (Rc<[VarId]>, u32, bool) {
         if let Some(Some(x)) = self.facts.get(t as usize) {
             return x.clone();
         }
-        let r: (Rc<[VarId]>, u32) = match self.tmd(t) {
-            Tm::Var(v) => (Rc::from([*v]), 0),
-            Tm::BVar(k, _) => (Rc::from([]), k + 1),
+        let r: (Rc<[VarId]>, u32, bool) = match self.tmd(t) {
+            Tm::Var(v) => (Rc::from([*v]), 0, false),
+            Tm::BVar(k, _) => (Rc::from([]), k + 1, false),
+            Tm::Lvl(_) => (Rc::from([]), 0, true),
             _ => {
                 // one step of the traversal, which rebuilds the node as it is
                 let l = self.parts(true, |st| { st.map_tm(t, 0, &mut |_, _, _| None, &mut HashMap::new()); });
-                let (mut vs, mut n): (Rc<[VarId]>, u32) = (Rc::from([]), 0);
+                let (mut vs, mut n, mut lv): (Rc<[VarId]>, u32, bool) = (Rc::from([]), 0, false);
                 for (x, d) in l {
-                    let (ws, m) = self.facts(x);
+                    let (ws, m, l) = self.facts(x);
+                    lv |= l;
                     n = n.max(m.saturating_sub(d));
                     if vs.is_empty() {
                         vs = ws;
@@ -740,7 +762,7 @@ impl Store {
                         vs = u.into();
                     }
                 }
-                (vs, n)
+                (vs, n, lv)
             }
         };
         if self.facts.len() <= t as usize {
@@ -778,6 +800,25 @@ impl Store {
         r
     }
 
+    /// Replace the terms of `seed` (keys with depth 0) in a type or a term.
+    /// `seed` becomes the table of the traversal, and can be given again with
+    /// the same terms. A part that has no variable of `pick` is left as it is:
+    /// see `pick_vars`.
+    pub fn replace_ty(&mut self, t: TyId, pick: &Option<Vec<VarId>>, seed: &mut HashMap<(TmId, u32), TmId>) -> TyId {
+        let k = pick.clone().map_or(Keep::Nothing, Keep::Without);
+        self.keeping(k, |st| st.map_ty(t, 0, &mut |_, _, _| None, seed))
+    }
+    pub fn replace_tm(&mut self, t: TmId, pick: &Option<Vec<VarId>>, seed: &mut HashMap<(TmId, u32), TmId>) -> TmId {
+        let k = pick.clone().map_or(Keep::Nothing, Keep::Without);
+        self.keeping(k, |st| st.map_tm(t, 0, &mut |_, _, _| None, seed))
+    }
+    /// One variable of each term. A term in which one of `ts` occurs has the
+    /// variables of that one, so it has one of these. None if one of `ts` has
+    /// no variable.
+    pub fn pick_vars(&mut self, ts: &[TmId]) -> Option<Vec<VarId>> {
+        ts.iter().map(|&t| self.facts(t).0.last().copied()).collect()
+    }
+
     /// Rebuild a term bottom-up with a variable map `f` applied at the
     /// leaves (Var/Lvl/BVar), with the binder depth passed along. Memoised
     /// per (term, depth).
@@ -808,6 +849,8 @@ impl Store {
                 true
             }
             Keep::Closed => self.facts(t).1 <= depth,
+            Keep::Levels => !self.facts(t).2,
+            Keep::AnyVar => self.facts(t).0.is_empty(),
             Keep::Without(_) => {
                 let vs = self.facts(t).0;
                 matches!(&self.keep, Keep::Without(w) if !w.iter().any(|v| vs.binary_search(v).is_ok()))
@@ -934,7 +977,14 @@ impl Store {
         f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>,
         memo: &mut HashMap<(TmId, u32), TmId>,
     ) -> TyId {
-        match self.tyd(t).clone() {
+        if t == self.star {
+            return t;
+        }
+        // types are shared like terms, and the table holds them too
+        if let Some(&r) = memo.get(&(t, depth | MEMO_TY)) {
+            return r;
+        }
+        let r = match self.tyd(t).clone() {
             Ty::Star => t,
             Ty::Arr(a, s, u) => {
                 let a2 = self.map_ty(a, depth, f, memo);
@@ -959,7 +1009,9 @@ impl Store {
                 let o2 = self.map_tm(out, depth, f, memo);
                 self.multi(i2, o2)
             }
-        }
+        };
+        memo.insert((t, depth | MEMO_TY), r);
+        r
     }
 
     fn map_wit(&mut self, w: WitId, depth: u32, f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>, memo: &mut HashMap<(TmId, u32), TmId>) -> WitId {
@@ -1038,6 +1090,9 @@ impl Store {
         f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>,
         memo: &mut HashMap<(TmId, u32), TmId>,
     ) -> BrepId {
+        if let Some(&r) = memo.get(&(b, depth | MEMO_SIG)) {
+            return r;
+        }
         let r = match self.breps.get(b).clone() {
 
 
@@ -1052,19 +1107,28 @@ impl Store {
         };
         let nb = self.breps.intern(r);
         if nb != b {
-            if let Some(n) = self.brep_names.get(&b).cloned() {
-                self.brep_names.entry(nb).or_insert(n);
-            }
-            if let Some(al) = self.sig_names.get(&b).cloned() {
-                let e = self.sig_names.entry(nb).or_default();
-                for a in al {
-                    if !e.contains(&a) {
-                        e.push(a);
-                    }
-                }
+            self.copy_names(b, nb);
+            if let Some(l) = &mut self.sig_log {
+                l.push((b, nb));
             }
         }
+        memo.insert((b, depth | MEMO_SIG), nb);
         nb
+    }
+
+    /// a signature that a traversal made from b goes by the names of b too
+    fn copy_names(&mut self, b: BrepId, nb: BrepId) {
+        if !self.brep_names.contains_key(&nb) {
+            if let Some(n) = self.brep_names.get(&b).cloned() {
+                self.brep_names.insert(nb, n);
+            }
+        }
+        let Some(al) = self.sig_names.get(&b) else { return };
+        let have = self.sig_names.get(&nb);
+        let more: Vec<Vec<String>> = al.iter().filter(|a| !have.is_some_and(|e| e.contains(a))).cloned().collect();
+        if !more.is_empty() {
+            self.sig_names.entry(nb).or_default().extend(more);
+        }
     }
 
     // ---------- substitutions ----------
@@ -1072,12 +1136,15 @@ impl Store {
     /// Replace Lvl(i) by args[i] (instantiate a closed context).
     pub fn inst_tm(&mut self, t: TmId, args: &[TmId], memo: &mut HashMap<(TmId, u32), TmId>) -> TmId {
         let a = args.to_vec();
-        self.map_tm(t, 0, &mut |_, n, _| if let Tm::Lvl(i) = n { a.get(*i as usize).copied() } else { None }, memo)
+        self.keeping(Keep::Levels, |st| st.map_tm(t, 0, &mut |_, n, _| if let Tm::Lvl(i) = n { a.get(*i as usize).copied() } else { None }, memo))
     }
     pub fn inst_ty(&mut self, t: TyId, args: &[TmId]) -> TyId {
+        self.inst_ty_in(t, args, &mut HashMap::new())
+    }
+    /// `inst_ty` for several types with the same `args`, which share the table
+    pub fn inst_ty_in(&mut self, t: TyId, args: &[TmId], memo: &mut HashMap<(TmId, u32), TmId>) -> TyId {
         let a = args.to_vec();
-        let mut memo = HashMap::new();
-        self.map_ty(t, 0, &mut |_, n, _| if let Tm::Lvl(i) = n { a.get(*i as usize).copied() } else { None }, &mut memo)
+        self.keeping(Keep::Levels, |st| st.map_ty(t, 0, &mut |_, n, _| if let Tm::Lvl(i) = n { a.get(*i as usize).copied() } else { None }, memo))
     }
     pub fn inst_tm1(&mut self, t: TmId, args: &[TmId]) -> TmId {
         let mut memo = HashMap::new();
@@ -1087,6 +1154,25 @@ impl Store {
     /// Replace free variables by terms.
     pub fn subst_tm(&mut self, t: TmId, s: &HashMap<VarId, TmId>, memo: &mut HashMap<(TmId, u32), TmId>) -> TmId {
         self.keeping(Keep::Without(s.keys().copied().collect()), |st| st.map_tm(t, 0, &mut |_, n, _| if let Tm::Var(v) = n { s.get(v).copied() } else { None }, memo))
+    }
+    /// `subst_tm`, with the result kept: definitions are applied to the same
+    /// arguments many times over. Terms never change, so what is kept stays right.
+    pub fn subst_tm_kept(&mut self, t: TmId, s: &HashMap<VarId, TmId>) -> TmId {
+        let mut k: Vec<(VarId, TmId)> = s.iter().map(|(v, x)| (*v, *x)).collect();
+        k.sort_unstable();
+        let k = (t, k);
+        if let Some((r, sigs)) = self.substs.get(&k).cloned() {
+            // a signature in t may have got another name since
+            for &(b, nb) in sigs.iter() {
+                self.copy_names(b, nb);
+            }
+            return r;
+        }
+        let old = self.sig_log.replace(vec![]);
+        let r = self.subst_tm(t, s, &mut HashMap::new());
+        let sigs = std::mem::replace(&mut self.sig_log, old).unwrap_or_default();
+        self.substs.insert(k, (r, sigs.into()));
+        r
     }
     pub fn subst_ty(&mut self, t: TyId, s: &HashMap<VarId, TmId>, memo: &mut HashMap<(TmId, u32), TmId>) -> TyId {
         self.keeping(Keep::Without(s.keys().copied().collect()), |st| st.map_ty(t, 0, &mut |_, n, _| if let Tm::Var(v) = n { s.get(v).copied() } else { None }, memo))
@@ -1135,21 +1221,21 @@ impl Store {
     /// Every variable in t (bound motive variables included).
     pub fn vars_in(&mut self, t: TmId, out: &mut Vec<VarId>) {
         let mut memo = HashMap::new();
-        self.map_tm(t, 0, &mut |_, n, _| {
+        self.keeping(Keep::AnyVar, |st| st.map_tm(t, 0, &mut |_, n, _| {
             if let Tm::Var(v) = n {
                 out.push(*v);
             }
             None
-        }, &mut memo);
+        }, &mut memo));
     }
     pub fn vars_in_ty(&mut self, t: TyId, out: &mut Vec<VarId>) {
         let mut memo = HashMap::new();
-        self.map_ty(t, 0, &mut |_, n, _| {
+        self.keeping(Keep::AnyVar, |st| st.map_ty(t, 0, &mut |_, n, _| {
             if let Tm::Var(v) = n {
                 out.push(*v);
             }
             None
-        }, &mut memo);
+        }, &mut memo));
     }
 
     /// S101: an (ind) node; the motive is already closed.

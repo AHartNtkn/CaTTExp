@@ -314,7 +314,7 @@ impl Checker {
         // consumes finitely many atoms and any new lift is a smaller
         // subterm. A new redex kind must keep this argument, or this loop
         // can hang; `seen` only catches cycles.
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fxmap::HashSet::default();
         seen.insert(path.clone());
         loop {
             match self.beta_redex(&path, false) {

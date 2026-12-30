@@ -510,7 +510,7 @@ end S
 ## Files
 
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
-  de Bruijn depth), `gray.rs` (𝔉 side condition), `pasting.rs`,
+  de Bruijn depth), `fxmap.rs` (hash maps with a fast hash function), `gray.rs` (𝔉 side condition), `pasting.rs`,
   `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
   `sig.rs` (signatures), `starsig.rs`, `star.rs` and `selfpull.rs` (entries over ⋆: conditions, terms, inverse data), `overcore.rs` (Core(Z) and the signatures over it), `core.ktt` (its definitions), `parse.rs`, `stats.rs` (DAG and tree sizes), `rexport.rs` (export to the Rocq kernel).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and

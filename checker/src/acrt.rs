@@ -5,7 +5,7 @@
 
 use crate::check::{Checker, R};
 use crate::syntax::*;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 
 pub(crate) enum RestCtx {
     A(crate::acbca::IkaCtx),
@@ -1634,12 +1634,16 @@ impl Checker {
             if abs_order { for k in 0..n { if k != j { seed1.insert((uniq[k].1, 0), dummy2); } } }
             let mut seed2 = seed1.clone();
             seed2.insert((uniq[j].1, 0), dummy);
+            // what a term becomes depends on the seed only, so the types share
+            // the tables: a part that many of them have is gone through once
+            let (mut memo1, mut memo2) = (seed1, seed2);
+            // the two differ only in parts that have j
+            let pick = self.st.pick_vars(&[uniq[j].1]);
             for i in 0..n {
                 if i == j { continue; }
-                let mut memo = seed1.clone();
-                let t1 = self.st.map_ty(tys[i], 0, &mut |_, _, _| None, &mut memo);
-                let mut memo = seed2.clone();
-                let t2 = self.st.map_ty(tys[i], 0, &mut |_, _, _| None, &mut memo);
+                // with no seed the type stays as it is
+                let t1 = if abs_order { self.st.replace_ty(tys[i], &pick, &mut memo1) } else { tys[i] };
+                let t2 = self.st.replace_ty(tys[i], &pick, &mut memo2);
                 if t2 != t1 { dep[i][j] = true; }
             }
         }
@@ -1652,6 +1656,8 @@ impl Checker {
         }
         let atoms = &order[..];
         let mut seed: HashMap<(TmId, u32), TmId> = HashMap::new();
+        // the terms that `seed` replaces
+        let mut gone: Vec<TmId> = vec![];
         let mut avs: Vec<VarId> = vec![];
         let mut sub: HashMap<VarId, TmId> = HashMap::new();
         let mut vname: HashMap<VarId, String> = HashMap::new();
@@ -1665,18 +1671,19 @@ impl Checker {
             if let Tm::Var(v) = self.st.tmd(a).clone() { if !nm.starts_with('%') { avs.push(v); vname.insert(v, nm.to_string()); continue; } }
             let at = self.infer(a).map_err(|e| format!("GEN: atom {}: {}", nm, e))?;
             let mut memo = seed.clone();
-            let atab = self.st.map_ty(at, 0, &mut |_, _, _| None, &mut memo);
-            {}
+            let pick = self.st.pick_vars(&gone);
+            let atab = self.st.replace_ty(at, &pick, &mut memo);
             let v = self.st.fresh_var(nm, atab, Marks::default());
             let vt = self.st.var(v);
-            seed.insert((a, 0), vt); {}
+            seed.insert((a, 0), vt);
+            gone.push(a);
             avs.push(v);
             sub.insert(v, a);
         }
-        {}
         let mut memo = seed.clone();
-        let la = self.st.map_tm(l, 0, &mut |_, _, _| None, &mut memo);
-        let ra = self.st.map_tm(r, 0, &mut |_, _, _| None, &mut memo);
+        let pick = self.st.pick_vars(&gone);
+        let la = self.st.replace_tm(l, &pick, &mut memo);
+        let ra = self.st.replace_tm(r, &pick, &mut memo);
         let t = match self.infer(la) {
             Ok(t) => t,
             Err(e) => {
@@ -2558,7 +2565,7 @@ impl Checker {
     /// or an object, and has free variables; `extra` atoms (forced) first
     pub(crate) fn rt_gen_auto(&mut self, l: TmId, r: TmId, extra: &[(&str, TmId)]) -> R<TmId> {
         let mut found: Vec<TmId> = vec![];
-        let mut seen: std::collections::HashSet<TmId> = std::collections::HashSet::new();
+        let mut seen: crate::fxmap::HashSet<TmId> = crate::fxmap::HashSet::new();
         let mut ex: Vec<TmId> = extra.iter().map(|x| x.1).collect();
         // a '+' atom's ends are atoms too (as `rt_gen_k_in` forces them)
         for &(nm, a) in extra {
@@ -2601,7 +2608,7 @@ impl Checker {
                         let mut ws = vec![];
                         self.tms_in_ty_c(ty, &mut ws);
                         let mut hit = false;
-                        let mut st2 = ws.clone(); let mut sn2 = std::collections::HashSet::new();
+                        let mut st2 = ws.clone(); let mut sn2 = crate::fxmap::HashSet::new();
                         while let Some(w) = st2.pop() {
                             if !sn2.insert(w) { continue; }
                             if ex.contains(&w) { hit = true; break; }
@@ -3482,7 +3489,7 @@ impl Checker {
         let kli = self.acs_sg_pub(SgK::ArrKi, f.clone())?;
         let mut found: Vec<TmId> = vec![];
         let mut st = vec![lb, rb];
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fxmap::HashSet::new();
         while let Some(t) = st.pop() {
             if !seen.insert(t) { continue; }
             match self.st.tmd(t).clone() {
@@ -3495,7 +3502,7 @@ impl Checker {
         let mut atoms: Vec<(&str, TmId)> = extra.to_vec();
         {
             // only the given atoms that occur at the base
-            let mut occ = std::collections::HashSet::new();
+            let mut occ = crate::fxmap::HashSet::new();
             let mut st = vec![lb, rb];
             while let Some(t) = st.pop() {
                 if !occ.insert(t) { continue; }
@@ -3514,7 +3521,7 @@ impl Checker {
         let mut satoms: Vec<TmId> = vec![];
         {
             let mut st = vec![lb, rb];
-            let mut seen = std::collections::HashSet::new();
+            let mut seen = crate::fxmap::HashSet::new();
             let mut aks: Vec<TmId> = vec![];
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
@@ -3538,7 +3545,7 @@ impl Checker {
             {}
             {
                 let mut st = vec![lb, rb];
-                let mut seen = std::collections::HashSet::new();
+                let mut seen = crate::fxmap::HashSet::new();
                 let mut mvs: Vec<TmId> = vec![];
                 let mut mv2s: Vec<TmId> = vec![];
                 while let Some(t) = st.pop() {
@@ -3580,13 +3587,13 @@ impl Checker {
             // the original variables whose types mention p, q or r are
             // renamed, so that their types are abstracted too
             let mut st = vec![lb, rb];
-            let mut seen = std::collections::HashSet::new();
+            let mut seen = crate::fxmap::HashSet::new();
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
                 if let Tm::Var(v) = self.st.tmd(t).clone() {
                     let ty = self.st.vars[v as usize].ty;
                     let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws);
-                    let mut sub = vec![]; let mut st2 = ws.clone(); let mut sn2 = std::collections::HashSet::new();
+                    let mut sub = vec![]; let mut st2 = ws.clone(); let mut sn2 = crate::fxmap::HashSet::new();
                     while let Some(x) = st2.pop() { if !sn2.insert(x) { continue; } sub.push(x); match self.st.tmd(x).clone() { Tm::Coh(_, a) | Tm::Sg(_, _, a) | Tm::MM(_, a) => st2.extend(a), _ => {} } }
                     let skip = self.slots.get("MF") == Some(&t);
                     if !skip && sub.iter().any(|x| *x == p || *x == q || *x == rr) && !vatoms.contains(&t) {

@@ -1,6 +1,6 @@
 # Inert maps, and what attaching a directed cell does
 
-*2026-12-30. By "Learn from paper's free categories", after reading the introduction and chapters 2, 8, 9 and 10 of P. Bustillo Vazquez, "The Moduli of Pasting Diagrams for (∞,n)-Categories", [arXiv:2612.47110](https://arxiv.org/abs/2612.47110) v1. I read the statements of chapters 2, 9 and 10, the main statements of chapter 8 (§§8.4 and 8.6 to 8.8 only in part or not at all), and the proofs in chapter 2 behind §§4 and 5 below. This note is argument level. **Read** (`reviews/inert-maps-and-directed-attachments-check-2026-12-30.md`): Theorems 1 to 5 and 7, Lemma 8 and Propositions 6 and 9 hold. Its repairs are written in; the new proofs of Lemma S′, Lemma 11 and Theorem 10 are read too and hold. Lemma 12, which completes Proposition 9, is unread. Nothing here is formalized or run in the checker. No kernel rule is proposed.*
+*2026-12-30. By "Learn from paper's free categories", after reading the introduction and chapters 2, 8, 9 and 10 of P. Bustillo Vazquez, "The Moduli of Pasting Diagrams for (∞,n)-Categories", [arXiv:2612.47110](https://arxiv.org/abs/2612.47110) v1. I read the statements of chapters 2, 9 and 10, the main statements of chapter 8 (§§8.4 and 8.6 to 8.8 only in part or not at all), and the proofs in chapter 2 behind §§4 and 5 below. This note is argument level. **Read** (`reviews/inert-maps-and-directed-attachments-check-2026-12-30.md`): Theorems 1 to 5 and 7, Lemma 8 and Propositions 6 and 9 hold. Its repairs are written in; the new proofs of Lemma S′, Lemma 11 and Theorem 10 are read too and hold. So does Lemma 12, which completes Proposition 9. Nothing here is formalized or run in the checker. No kernel rule is proposed.*
 
 ## 0. Outcome
 
@@ -13,7 +13,7 @@
 | 3 | **Attaching directed arrows adds no invertible cell between objects:** Core(B) → Core(B[P]) is an equivalence | kernel | Theorem 3, argued |
 | 4 | The same for directed k-cells, every k ≥ 1: the cells that use no new cell are exactly those of B | (∞,ω)-categories | Theorem 4, from Loubaton's theorem |
 | 4′ | The same for directed 2-cells | kernel | Theorem 7, read |
-| 4″ | The same for directed k-cells, each numeral k | kernel | Theorem 10, read, given Lemma 12, which is unread (S196) |
+| 4″ | The same for directed k-cells, each numeral k | kernel | Theorem 10, read |
 | 5 | **Generation:** a class of cells of a free object that contains the generators and is closed under composition is everything | kernel | Theorem 5, a corollary of Theorem A_k of `objects-from-homs.md` |
 
 Everything else in those chapters either confirms a choice we have made or concerns presheaf models (§6).
@@ -189,7 +189,7 @@ Write D⁺ = {0 → 1} and D⁻ = {1 → 0}. Both are monoidal for "or", with un
 
 A_j(1) is M_j for the set Bool and I_j^± for D^±. ("Or" is commutative; this is why matrices act and the induction can go on.) ∎
 
-*The side of the nerve.* The nerve of an object A can be formed with maps W ⊗ [m] → A or with maps [m] ⊗ W → A, with the vertices in X₀. Take the second one here, N(A)_m. The two differ by a duality, which exchanges I_j⁺ and I_j⁻ in some dimensions, and all statements here are about both signs together. Theorems C to F hold for it by the exchange of the two sides of ⊗.
+*The side of the nerve.* The nerve of an object A can be formed with maps W ⊗ [m] → A or with maps [m] ⊗ W → A, with the vertices in X₀. Take the second one here, N(A)_m. The two differ by a duality, which exchanges I_j⁺ and I_j⁻ in some dimensions, and all statements here are about both signs together. Theorems C to F hold for it by the exchange of the two sides of ⊗: the mirror sends each rule of the sheet to a rule or a derived one, because (effective) is stated for both sides (`spec/kernel-summary.md` §7, Side; `kernel-soundness.md` S.6). The mirrored theorems are about families at ▷. Over Δ and Matᵒᵖ × Δ these are the same as families at ◁, because the bases have no directed 2-cells.
 
 > **Lemma 12.** Write 𝟎 for the points 0 of the fibres A_j(n), which matrices preserve. For each sign, and for Bool, there are a choice of side, T_j(n) := 𝟎 ↓ A_j(n) for all j or T_j(n) := A_j(n) ↓ 𝟎 for all j, and a sign ε for the target, with maps
 >
@@ -230,7 +230,7 @@ At n = 1 this is what Proposition 9 uses. The side is chosen once, at j = 1, and
 
 *Why this replaces the first proof.* That proof repeated Theorem 7 and needed Z_B(T) → B to be a fibration, which was not shown for k ≥ 3 (J-1 of the review). Here no fibration is needed. The proof also covers k = 1 and k = 2, so it is a second proof of Theorems 3 and 7. Theorem 2 still says more: it computes the homs.
 
-*Read* (§7 of the review): Lemma S′, Lemma 11 and this theorem hold, given Proposition 9. *What a reader should attack now:* Lemma 12, above all step 2, and Theorems C to F for the nerve with [m] on the left.
+*Read* (§7 of the review): Lemma S′, Lemma 11 and this theorem hold, given Proposition 9. Lemma 12 is read too (§8).
 
 ### 4.4 The general question (B30)
 
@@ -264,6 +264,6 @@ This is Proposition 2.3.26 of the paper with a proof from our rules. *Example:* 
 
 ## 7. Open
 
-- **S196(a):** Theorem 10 is read and holds, given Lemma 12 (K-1 of the review), which is unread.
+- **S196(a):** done. Theorem 10 is read and holds, for every numeral k.
 - **B30, S196(b):** a criterion by factorisations for exponentiable functors over a base with directed 2-cells, and the right adjoint from the kernel's rules (§4.4).
-- **S197:** a reading of Lemma 12.
+- **S197:** done, all of §§1 to 5 is read.

@@ -224,6 +224,8 @@ pub enum Item {
     Import(String),
     /// `import "file" as p`: the names of the file, written p::name
     ImportAs(String, String),
+    /// `include "file"`: the items of the file, read here
+    Include(String),
     Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool, disp: Option<(Vec<(String, String)>, Vec<String>)> },
     /// `con J (Γ) (y : B) (c : u == y) : C := p` (or `c : y == u`): the
     /// contraction rule (con) at (≡), spec/kernel-summary.md §4. J over
@@ -307,6 +309,10 @@ impl Parser {
         let line = self.line();
         let kw = self.ident()?;
         match kw.as_str() {
+            "include" => match self.next() {
+                Some(Tok::Str(s)) => Ok(Item::Include(s)),
+                _ => Err(format!("line {}: include \"file\"", line)),
+            },
             "import" => match self.next() {
                 Some(Tok::Str(s)) if self.is_id("as") => {
                     self.next();

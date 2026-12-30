@@ -19,8 +19,8 @@ let kcU (U : *) (a : T0 -> Ar) : mcomp(proj1(Ar, U); mcomp(a; t0), _) == comp(ba
 let pA (U : *) : Fa(U) -> Ar := Fm(U, Ar, k0U(U), k1U(U), kyU(U))
 let cw_e (W V : *) (b : W -> V) (a : T0 -> Ar) (k : V -> Ar) (c : k == comp(bang(V), a)) : comp(b, k) == comp(bang(W), a) := tr(wl(b, c), tr(sy(asE(b, bang(V), a)), wr(eqT(W, comp(b, bang(V)), bang(W)), a)))
 -- there are no arrows from a1 to the start, or from the end to a0
-let n1U (U : *) : CC(T0, U, Ar, a1, k0U(U)) -> O
-  := noback(CC(T0, U, Ar, a1, k0U(U)), cj(wr(eqT(CC(T0, U, Ar, a1, k0U(U)), cce(T0, U, Ar, a1, k0U(U)), bang(CC(T0, U, Ar, a1, k0U(U)))), a1), cw_e(CC(T0, U, Ar, a1, k0U(U)), U, ccb(T0, U, Ar, a1, k0U(U)), a0, k0U(U), kcU(U, a0)), ccf(T0, U, Ar, a1, k0U(U))))
+let n1U (U : *) : CC_184(T0, U, Ar, a1, k0U(U)) -> O
+  := noback(CC_184(T0, U, Ar, a1, k0U(U)), cj(wr(eqT(CC_184(T0, U, Ar, a1, k0U(U)), cce_184(T0, U, Ar, a1, k0U(U)), bang(CC_184(T0, U, Ar, a1, k0U(U)))), a1), cw_e(CC_184(T0, U, Ar, a1, k0U(U)), U, ccb_184(T0, U, Ar, a1, k0U(U)), a0, k0U(U), kcU(U, a0)), ccf_184(T0, U, Ar, a1, k0U(U))))
 let n0U (U : *) : CCR(T0, U, Ar, a0, k1U(U)) -> O
   := noback(CCR(T0, U, Ar, a0, k1U(U)), cj(cw_e(CCR(T0, U, Ar, a0, k1U(U)), U, ccbR(T0, U, Ar, a0, k1U(U)), a1, k1U(U), kcU(U, a1)), wr(eqT(CCR(T0, U, Ar, a0, k1U(U)), cceR(T0, U, Ar, a0, k1U(U)), bang(CCR(T0, U, Ar, a0, k1U(U)))), a0), ccfR(T0, U, Ar, a0, k1U(U))))
 -- (S3): a point t of I ⊗ U with an arrow from a1 to pA(t) is an end 1, and one with an arrow from pA(t) to a0 is an end 0

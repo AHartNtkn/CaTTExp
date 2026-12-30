@@ -1,0 +1,60 @@
+-- Vignette 254 (S94, notes/checker-use1-higher-levels.md, (S4″)). The parts of an object
+-- that the absence of an arrow defines. O is the empty object.
+-- 1. For p : E -> R, Pi(p, O) is the r with no arrow p(e) -> r, and PiR(p, O) the r with no
+--    arrow r -> p(e). Maps into them are equal if their maps to R are (`oL`, `oR`), and an
+--    arrow of R between two of their points gives one of theirs (`aL`, `aR`). That uses
+--    only that maps to O are equal, so it needs no statement on the homs of R.
+-- 2. For q : R -> Ar = (a0 -> a1): Lq_254 is the r with no arrow a1 -> q(r), and Hq the r with
+--    no arrow q(r) -> a0. A point t of I ⊗ U with an arrow from pA(t) to a point of Lq_254 is
+--    a start (`atL`), and one with an arrow from a point of Hq to pA(t) is an end (`atH`).
+import "253-the-triangle-over-the-free-arrow.ktt"
+-- Over p : E -> R: Pi(p, O) is the r with no arrow p(e) -> r, and PiR(p, O) the r with no
+-- arrow r -> p(e). Both are full: maps into them are equal if their maps to R are, and an
+-- arrow of R between two of their points lifts.
+let oL (E R : *) (p : E -> R) (W : *) (h k : W -> Pi_184(p, O)) (c : comp(h, px_184(E, R, p, O)) == comp(k, px_184(E, R, p, O))) : h == k
+  := tr(sy(lu_184(E, R, p, O, W, comp(k, px_184(E, R, p, O)), Ph(p, O, k, rf(comp(k, px_184(E, R, p, O)))), h, c, uS(CC_184(E, W, R, p, comp(k, px_184(E, R, p, O))), O, Ph(p, O, k, rf(comp(k, px_184(E, R, p, O)))), Ph(p, O, h, c), Ph(p, O, k, rf(comp(k, px_184(E, R, p, O))))))),
+        lu_184(E, R, p, O, W, comp(k, px_184(E, R, p, O)), Ph(p, O, k, rf(comp(k, px_184(E, R, p, O)))), k, rf(comp(k, px_184(E, R, p, O))), rf(Ph(p, O, k, rf(comp(k, px_184(E, R, p, O)))))))
+-- if v(w) has no arrow from E, the points of an arrow m : u -> v have none
+let emL (E R : *) (p : E -> R) (V : *) (u v : V -> R) (m : u -> v) (n : CC_184(E, V, R, p, v) -> O) : CC_184(E, VI(V), R, p, Vm(V, R, u, v, m)) -> O
+  := comp(mk_184(E, V, R, p, v, CC_184(E, VI(V), R, p, Vm(V, R, u, v, m)), cce_184(E, VI(V), R, p, Vm(V, R, u, v, m)), comp(ccb_184(E, VI(V), R, p, Vm(V, R, u, v, m)), Pj(V)),
+       cj(refl(comp(cce_184(E, VI(V), R, p, Vm(V, R, u, v, m)), p)), sy(asE(ccb_184(E, VI(V), R, p, Vm(V, R, u, v, m)), Pj(V), v)), vcomp(ccf_184(E, VI(V), R, p, Vm(V, R, u, v, m)), whiskL(ccb_184(E, VI(V), R, p, Vm(V, R, u, v, m)), cocon(V, R, u, v, m))))), n)
+let vL (E R : *) (p : E -> R) (V : *) (u v : V -> R) (m : u -> v) (n : CC_184(E, V, R, p, v) -> O) : VI(V) -> Pi_184(p, O) := pl_184(E, R, p, O, VI(V), Vm(V, R, u, v, m), emL(E, R, p, V, u, v, m, n))
+let vLx (E R : *) (p : E -> R) (V : *) (u v : V -> R) (m : u -> v) (n : CC_184(E, V, R, p, v) -> O) : comp(vL(E, R, p, V, u, v, m, n), px_184(E, R, p, O)) == Vm(V, R, u, v, m) := lx_184(E, R, p, O, VI(V), Vm(V, R, u, v, m), emL(E, R, p, V, u, v, m, n))
+let aL (E R : *) (p : E -> R) (W : *) (h k : W -> Pi_184(p, O)) (m : comp(h, px_184(E, R, p, O)) -> comp(k, px_184(E, R, p, O))) : h -> k
+  := cj(oL(E, R, p, W, comp(ups(VI(W); y0), vL(E, R, p, W, comp(h, px_184(E, R, p, O)), comp(k, px_184(E, R, p, O)), m, Ph(p, O, k, rf(comp(k, px_184(E, R, p, O)))))), h, tr(a3(ups(VI(W); y0), vLx(E, R, p, W, comp(h, px_184(E, R, p, O)), comp(k, px_184(E, R, p, O)), m, Ph(p, O, k, rf(comp(k, px_184(E, R, p, O)))))), v0(W, R, comp(h, px_184(E, R, p, O)), comp(k, px_184(E, R, p, O)), m))),
+        oL(E, R, p, W, comp(ups(VI(W); y1), vL(E, R, p, W, comp(h, px_184(E, R, p, O)), comp(k, px_184(E, R, p, O)), m, Ph(p, O, k, rf(comp(k, px_184(E, R, p, O)))))), k, tr(a3(ups(VI(W); y1), vLx(E, R, p, W, comp(h, px_184(E, R, p, O)), comp(k, px_184(E, R, p, O)), m, Ph(p, O, k, rf(comp(k, px_184(E, R, p, O)))))), v1(W, R, comp(h, px_184(E, R, p, O)), comp(k, px_184(E, R, p, O)), m))),
+        whiskR(ups(VI(W); y), vL(E, R, p, W, comp(h, px_184(E, R, p, O)), comp(k, px_184(E, R, p, O)), m, Ph(p, O, k, rf(comp(k, px_184(E, R, p, O)))))))
+-- the same for PiR(p, O): the start of the arrow has none
+let PhR_254 {E B : *} (p : E -> B) (Z : *) {A : *} (h : A -> PiR(p, Z)) {x : A -> B} (i : comp(h, pxR(E, B, p, Z)) == x) : CCR(E, A, B, p, x) -> Z := comp(cmR(E, A, PiR(p, Z), B, p, x, pxR(E, B, p, Z), h, i), pevR(E, B, p, Z))
+let oR (E R : *) (p : E -> R) (W : *) (h k : W -> PiR(p, O)) (c : comp(h, pxR(E, R, p, O)) == comp(k, pxR(E, R, p, O))) : h == k
+  := tr(sy(luR_184(E, R, p, O, W, comp(k, pxR(E, R, p, O)), PhR_254(p, O, k, rf(comp(k, pxR(E, R, p, O)))), h, c, uS(CCR(E, W, R, p, comp(k, pxR(E, R, p, O))), O, PhR_254(p, O, k, rf(comp(k, pxR(E, R, p, O)))), PhR_254(p, O, h, c), PhR_254(p, O, k, rf(comp(k, pxR(E, R, p, O))))))),
+        luR_184(E, R, p, O, W, comp(k, pxR(E, R, p, O)), PhR_254(p, O, k, rf(comp(k, pxR(E, R, p, O)))), k, rf(comp(k, pxR(E, R, p, O))), rf(PhR_254(p, O, k, rf(comp(k, pxR(E, R, p, O)))))))
+let emR (E R : *) (p : E -> R) (V : *) (u v : V -> R) (m : u -> v) (n : CCR(E, V, R, p, u) -> O) : CCR(E, VI(V), R, p, Vm(V, R, u, v, m)) -> O
+  := comp(mkR(E, V, R, p, u, CCR(E, VI(V), R, p, Vm(V, R, u, v, m)), cceR(E, VI(V), R, p, Vm(V, R, u, v, m)), comp(ccbR(E, VI(V), R, p, Vm(V, R, u, v, m)), Pj(V)),
+       cj(sy(asE(ccbR(E, VI(V), R, p, Vm(V, R, u, v, m)), Pj(V), u)), refl(comp(cceR(E, VI(V), R, p, Vm(V, R, u, v, m)), p)), vcomp(whiskL(ccbR(E, VI(V), R, p, Vm(V, R, u, v, m)), conn(V, R, u, v, m)), ccfR(E, VI(V), R, p, Vm(V, R, u, v, m))))), n)
+let vR (E R : *) (p : E -> R) (V : *) (u v : V -> R) (m : u -> v) (n : CCR(E, V, R, p, u) -> O) : VI(V) -> PiR(p, O) := plR(E, R, p, O, VI(V), Vm(V, R, u, v, m), emR(E, R, p, V, u, v, m, n))
+let vRx (E R : *) (p : E -> R) (V : *) (u v : V -> R) (m : u -> v) (n : CCR(E, V, R, p, u) -> O) : comp(vR(E, R, p, V, u, v, m, n), pxR(E, R, p, O)) == Vm(V, R, u, v, m) := lxR(E, R, p, O, VI(V), Vm(V, R, u, v, m), emR(E, R, p, V, u, v, m, n))
+let aR (E R : *) (p : E -> R) (W : *) (h k : W -> PiR(p, O)) (m : comp(h, pxR(E, R, p, O)) -> comp(k, pxR(E, R, p, O))) : h -> k
+  := cj(oR(E, R, p, W, comp(ups(VI(W); y0), vR(E, R, p, W, comp(h, pxR(E, R, p, O)), comp(k, pxR(E, R, p, O)), m, PhR_254(p, O, h, rf(comp(h, pxR(E, R, p, O)))))), h, tr(a3(ups(VI(W); y0), vRx(E, R, p, W, comp(h, pxR(E, R, p, O)), comp(k, pxR(E, R, p, O)), m, PhR_254(p, O, h, rf(comp(h, pxR(E, R, p, O)))))), v0(W, R, comp(h, pxR(E, R, p, O)), comp(k, pxR(E, R, p, O)), m))),
+        oR(E, R, p, W, comp(ups(VI(W); y1), vR(E, R, p, W, comp(h, pxR(E, R, p, O)), comp(k, pxR(E, R, p, O)), m, PhR_254(p, O, h, rf(comp(h, pxR(E, R, p, O)))))), k, tr(a3(ups(VI(W); y1), vRx(E, R, p, W, comp(h, pxR(E, R, p, O)), comp(k, pxR(E, R, p, O)), m, PhR_254(p, O, h, rf(comp(h, pxR(E, R, p, O)))))), v1(W, R, comp(h, pxR(E, R, p, O)), comp(k, pxR(E, R, p, O)), m))),
+        whiskR(ups(VI(W); y), vR(E, R, p, W, comp(h, pxR(E, R, p, O)), comp(k, pxR(E, R, p, O)), m, PhR_254(p, O, h, rf(comp(h, pxR(E, R, p, O)))))))
+-- the two parts of R for a map q : R -> Ar: L_q the r with no arrow a1 -> q(r), and
+-- H_q the r with no arrow q(r) -> a0
+let pL (R : *) (q : R -> Ar) : CC_184(T0, R, Ar, a1, q) -> R := ccb_184(T0, R, Ar, a1, q)
+let pH (R : *) (q : R -> Ar) : CCR(T0, R, Ar, a0, q) -> R := ccbR(T0, R, Ar, a0, q)
+let Lq_254 (R : *) (q : R -> Ar) := Pi_184(pL(R, q), O)
+let Hq (R : *) (q : R -> Ar) := PiR(pH(R, q), O)
+let lq (R : *) (q : R -> Ar) : Lq_254(R, q) -> R := px_184(CC_184(T0, R, Ar, a1, q), R, pL(R, q), O)
+let hq (R : *) (q : R -> Ar) : Hq(R, q) -> R := pxR(CCR(T0, R, Ar, a0, q), R, pH(R, q), O)
+let noL (R : *) (q : R -> Ar) (W : *) (e : W -> Lq_254(R, q)) (f : comp(bang(W), a1) -> comp(comp(e, lq(R, q)), q)) : W -> O
+  := comp(mk_184(CC_184(T0, R, Ar, a1, q), Lq_254(R, q), R, pL(R, q), lq(R, q), W, mk_184(T0, R, Ar, a1, q, W, bang(W), comp(e, lq(R, q)), f), e, ab(mb_184(T0, R, Ar, a1, q, W, bang(W), comp(e, lq(R, q)), f))), pev_184(CC_184(T0, R, Ar, a1, q), R, pL(R, q), O))
+let noH (R : *) (q : R -> Ar) (W : *) (e : W -> Hq(R, q)) (f : comp(comp(e, hq(R, q)), q) -> comp(bang(W), a0)) : W -> O
+  := comp(mkR(CCR(T0, R, Ar, a0, q), Hq(R, q), R, pH(R, q), hq(R, q), W, mkR(T0, R, Ar, a0, q, W, bang(W), comp(e, hq(R, q)), f), e, ab(sy(mbR(T0, R, Ar, a0, q, W, bang(W), comp(e, hq(R, q)), f)))), pevR(CCR(T0, R, Ar, a0, q), R, pH(R, q), O))
+-- a point t of I ⊗ U under a point of L_q is a start, and one over a point of H_q is an end
+let nL0 (U R : *) (q : R -> Ar) : CCR(Lq_254(R, q), U, Ar, comp(lq(R, q), q), k1U(U)) -> O
+  := noL(R, q, CCR(Lq_254(R, q), U, Ar, comp(lq(R, q), q), k1U(U)), cceR(Lq_254(R, q), U, Ar, comp(lq(R, q), q), k1U(U)), cj(cw_e(CCR(Lq_254(R, q), U, Ar, comp(lq(R, q), q), k1U(U)), U, ccbR(Lq_254(R, q), U, Ar, comp(lq(R, q), q), k1U(U)), a1, k1U(U), kcU(U, a1)), sy(asE(cceR(Lq_254(R, q), U, Ar, comp(lq(R, q), q), k1U(U)), lq(R, q), q)), ccfR(Lq_254(R, q), U, Ar, comp(lq(R, q), q), k1U(U))))
+let nH0 (U R : *) (q : R -> Ar) : CC_184(Hq(R, q), U, Ar, comp(hq(R, q), q), k0U(U)) -> O
+  := noH(R, q, CC_184(Hq(R, q), U, Ar, comp(hq(R, q), q), k0U(U)), cce_184(Hq(R, q), U, Ar, comp(hq(R, q), q), k0U(U)), cj(sy(asE(cce_184(Hq(R, q), U, Ar, comp(hq(R, q), q), k0U(U)), hq(R, q), q)), cw_e(CC_184(Hq(R, q), U, Ar, comp(hq(R, q), q), k0U(U)), U, ccb_184(Hq(R, q), U, Ar, comp(hq(R, q), q), k0U(U)), a0, k0U(U), kcU(U, a0)), ccf_184(Hq(R, q), U, Ar, comp(hq(R, q), q), k0U(U))))
+let atL (U R : *) (q : R -> Ar) (V : *) (t : V -> Fa(U)) (e : V -> Lq_254(R, q)) (f : comp(t, pA(U)) -> comp(e, comp(lq(R, q), q))) : t == comp(t, comp(pr(U), st(U))) := end0(Lq_254(R, q), Ar, comp(lq(R, q), q), U, k0U(U), k1U(U), kyU(U), nL0(U, R, q), V, t, e, f)
+let atH (U R : *) (q : R -> Ar) (V : *) (t : V -> Fa(U)) (e : V -> Hq(R, q)) (f : comp(e, comp(hq(R, q), q)) -> comp(t, pA(U))) : t == comp(t, comp(pr(U), en(U))) := end1(Hq(R, q), Ar, comp(hq(R, q), q), U, k0U(U), k1U(U), kyU(U), nH0(U, R, q), V, t, e, f)
+fail "a point under one of H_q can be either end" (U R : *) (q : R -> Ar) (V : *) (t : V -> Fa(U)) (e : V -> Hq(R, q)) (f : comp(t, pA(U)) -> comp(e, comp(hq(R, q), q))) : t == comp(t, comp(pr(U), en(U))) := atH(U, R, q, V, t, e, f)

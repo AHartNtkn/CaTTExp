@@ -303,14 +303,14 @@ The missing statement is one theorem: **(universal) at →**, Proposition 2 of [
 
 *The proof* replaces Π(p, Z) by a new object. A point of it is a point x of C and a map from E ↓ x to Z that lands over one point y of C, and y is recorded. So a point has two images x and y in C. On r the section is a composite of two arrows, over (identity, r) and over (r, identity). So it lies over r on both sides, and x and y are both the identity of C.
 
-*A plan for Theorem 3 from this. It is not checked.* Let c : i x ≡ i y in C.
-1. Let C₂ have two copies of B and arrows r₁ : i₁ a → i₂ b and r₂ : i₂ a → i₂ b. So i₁ is the part of degree 0, and i₂ is the rest. The family over C with the fibre {0, 1} in which r is constant with value 1 gives each arrow f : i x → i z a degree. Let E be the object of all (x, y, c), over C. Send f to the copy of z that its degree names. By `rel` this is a map E → C₂ over C. By `relc` it gives i₁ x ≡ i₁ y over c.
-2. Over C₂ take the family with the fibre x / B over the first copy and the arrows i x → i z of C over the second. The arrows act by u ↦ i(u) ; r and v ↦ v ; r. Transport of 1 along c gives u : x → y.
-3. The same method, with the arrows of C out of i x as target, gives c ≡ i(u). For an inverse, use c⁻¹ and the transport of i₁(u ; s).
+*A plan for Theorem 3 from this. The plan is not checked, except for the lemma in step 3.* Let c : i x ≡ i y in C. The goal is u : x ≡ y with i(u) ≡ c.
+1. Give each arrow f : i x → i z of C a degree, which is a point of the free arrow D = (0 → 1). Take the family over C with the fibre D over B, in which r is constant with value 1. The degree of f is the transport of 0 along f. An identity has degree 0, and f ; r has degree 1.
+2. Let K be B and C joined by an arrow λ(b) : b → i(b) for each b. It is the total object of the family over D with the fibres B and C and with i as its transport. It has a map to C, which is transport to the end 1. Take E → C to be i x. Send (f : i x → i z) to the point of K that is the transport of the old point z along 0 → deg f. By `rel` this gives a map E → K over C. At (x, identity) it is the old point x. At (y, c) it lies over the same point of D, so deg c = 0, and it is the old point y. So the old points x and y are equal in K, over c.
+3. Equal old points of K come from equal points of B. For any map q : K → D with fibre P₀ over 0, the map P₀ → K reflects cells ≡, because loops at 0 in D are trivial. **This step is checked** for any K, and with the image in C (`lo`, `oP`, `oV`, `oVx`, vignettes [267](../checker/vignettes/267-loops-at-the-start-of-the-free-arrow.ktt) and [268](../checker/vignettes/268-equal-points-over-the-start-come-from-equal-points.ktt)). The image of u under i is c, up to a cell at each end that depends only on the point. Applying the result to c changed by these cells removes them.
 
-No sum of two families is needed. What is needed and not yet in the checker is `rel` for two copies of B and two arrows, and the families of arrows out of a point with a parameter.
+This plan replaces one that used the arrows out of a point as a family over C. Neither that family nor a second copy of `rel` is needed now. K could also be written as an object of partial maps (§4.1), but the checker refuses that signature: an entry on the fibre over 0 is contravariant in the base. K as a total object avoids this, so no rule is asked for.
 
-*What is left of S200:* Theorem 3 from this, for the two families of its proof. Then Theorems 7 and 10. The last part of (universal) at →, that the map is determined by its data, is also open. Theorem 3 does not need it.
+*What is left of S200:* steps 1 and 2 of this plan, and putting the three together. Then Theorems 7 and 10. The last part of (universal) at →, that the map is determined by its data, is also open. Theorem 3 does not need it.
 
 ## 8. Open
 

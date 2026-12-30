@@ -2,7 +2,7 @@
 -- client as vignette 19, unchanged, over a different implementation of
 -- addition (add(m) := gen ; rec(N; N, m, succ), opaque/add-v2.ktt).
 import "opaque/add-v2.ktt"
-import "opaque/client.ktt"
+include "opaque/client.ktt"
 
 -- the same change without an opaque block breaks the clients that used the
 -- unfolding: vignette 05 proves add_z by β of the recursor, which is not a

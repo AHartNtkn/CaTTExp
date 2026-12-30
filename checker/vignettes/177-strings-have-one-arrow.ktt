@@ -25,11 +25,11 @@ check "every arrow 0 -> 2 of the string 0 -> 1 -> 2 is the composite" (f : st20 
 check "every arrow 0 -> 3 of the string 0 -> 1 -> 2 -> 3 is the composite" (f : st30 ->[0] st33) : f == st3c := ONE3(f)
 -- the cells == between these arrows are unique: contract p, and both sides are read from the cells above. So the space of
 -- arrows from the first point to the last is trivial in every dimension.
-coh s7r (x y : *) (f g : x -> y) (a b : f ->[0] g) (c : a == b) : refl(a) == tr2(c, sy2(c))
+coh s7r (x y : *) (f g : x -> y) (a b : f ->[0] g) (c : a == b) : refl(a) == tr2_94(c, sy2_94(c))
 coh s7t (x y : *) (f g : x -> y) (a b : f ->[0] g) (p r : a == b) (e : p == r) (q : a == b) (e' : q == r) : p == q
-con s7a (u u' : j0 ->[0] j1) (p : u == u') : p == tr2(ONE1(u, jyy), sy2(ONE1(u', jyy))) := s7r(ONE1(u, jyy))
-con s7b (f f' : st20 ->[0] st22) (p : f == f') : p == tr2(ONE2(f), sy2(ONE2(f'))) := s7r(ONE2(f))
-con s7c (f f' : st30 ->[0] st33) (p : f == f') : p == tr2(ONE3(f), sy2(ONE3(f'))) := s7r(ONE3(f))
+con s7a (u u' : j0 ->[0] j1) (p : u == u') : p == tr2_94(ONE1(u, jyy), sy2_94(ONE1(u', jyy))) := s7r(ONE1(u, jyy))
+con s7b (f f' : st20 ->[0] st22) (p : f == f') : p == tr2_94(ONE2(f), sy2_94(ONE2(f'))) := s7r(ONE2(f))
+con s7c (f f' : st30 ->[0] st33) (p : f == f') : p == tr2_94(ONE3(f), sy2_94(ONE3(f'))) := s7r(ONE3(f))
 check "cells == between arrows 0 -> 1 are unique" (u u' : j0 ->[0] j1) (p q : u == u') : p == q := s7t(s7a[u, u', p], s7a[u, u', q])
 check "cells == between arrows 0 -> 2 are unique" (f f' : st20 ->[0] st22) (p q : f == f') : p == q := s7t(s7b[f, f', p], s7b[f, f', q])
 check "cells == between arrows 0 -> 3 are unique" (f f' : st30 ->[0] st33) (p q : f == f') : p == q := s7t(s7c[f, f', p], s7c[f, f', q])

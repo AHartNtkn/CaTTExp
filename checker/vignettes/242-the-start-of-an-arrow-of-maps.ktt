@@ -11,7 +11,7 @@ import "241-the-end-of-an-arrow-of-maps.ktt"
 let PhR {E B : *} (p : E -> B) (Z : *) {A : *} (h : A -> PiR(p, Z)) {x : A -> B} (i : comp(h, pxR(E, B, p, Z)) == x) : CCR(E, A, B, p, x) -> Z := comp(cmR(E, A, PiR(p, Z), B, p, x, pxR(E, B, p, Z), h, i), pevR(E, B, p, Z))
 -- the cell pl(x, v) == h, when the comma over x is empty: it depends on h and i only
 let MeR (E B : *) (p : E -> B) (Z U : *) (x : U -> B) (t : CCR(E, U, B, p, x) -> O) (v : CCR(E, U, B, p, x) -> Z) (h : U -> PiR(p, Z)) (i : comp(h, pxR(E, B, p, Z)) == x) : plR(E, B, p, Z, U, x, v) == h
-  := luR(E, B, p, Z, U, x, v, h, i, uS(CCR(E, U, B, p, x), Z, t, PhR(p, Z, h, i), v))
+  := luR_184(E, B, p, Z, U, x, v, h, i, uS(CCR(E, U, B, p, x), Z, t, PhR(p, Z, h, i), v))
 con Mi0R (E B : *) (p : E -> B) (dp : p == p) (Z : *) (dZ : id(Z) == id(Z)) (U : *) (x : U -> B) (dx : x == x) (t : CCR(E, U, B, p, x) -> O) (v : CCR(E, U, B, p, x) -> Z) (h : U -> PiR(p, Z)) (i : comp(h, pxR(E, B, p, Z)) == x) (i2 : comp(h, pxR(E, B, p, Z)) == x) (e : i == i2) : MeR(E, B, p, Z, U, x, t, v, h, i) == MeR(E, B, p, Z, U, x, t, v, h, i2)
   := rf3(MeR(E, B, p, Z, U, x, t, v, h, i))
 -- the arguments p, Z and x are not inferred from the types of the others
@@ -27,7 +27,7 @@ let L1rR (E B : *) (p : E -> B) (Z U A : *) (x : U -> B) (t : CCR(E, U, B, p, x)
      | tr3(trw0(MeR(E, B, p, Z, U, x, t, v, comp(l, plR(E, B, p, Z, A, x', v')), cpt(l, plR(E, B, p, Z, A, x', v'), lxR(E, B, p, Z, A, x', v'), i'))),
            trwc(MeR(E, B, p, Z, U, x, t, v, comp(l, plR(E, B, p, Z, A, x', v')), cpt(l, plR(E, B, p, Z, A, x', v'), lxR(E, B, p, Z, A, x', v'), i')), sy3(UnitB{ PiR(p, Z) | A, x', v' | [k k0 k1 => plR(E, B, p, Z, A, x', v') == k] | refl(plR(E, B, p, Z, A, x', v')) }))) }
 let L1R (E B : *) (p : E -> B) (Z U A : *) (x : U -> B) (t : CCR(E, U, B, p, x) -> O) (v : CCR(E, U, B, p, x) -> Z) (x' : A -> B) (v' : CCR(E, A, B, p, x') -> Z) (l : U -> A) (i' : comp(l, x') == x)
-  (g : A -> PiR(p, Z)) (i : comp(g, pxR(E, B, p, Z)) == x') (j : PhR(p, Z, g, i) == v') : MeR(E, B, p, Z, U, x, t, v, comp(l, g), cpt(l, g, i, i')) == tr(sy(PLR(E, B, p, Z, U, A, x, t, v, x', v', l, i')), wl(l, luR(E, B, p, Z, A, x', v', g, i, j)))
+  (g : A -> PiR(p, Z)) (i : comp(g, pxR(E, B, p, Z)) == x') (j : PhR(p, Z, g, i) == v') : MeR(E, B, p, Z, U, x, t, v, comp(l, g), cpt(l, g, i, i')) == tr(sy(PLR(E, B, p, Z, U, A, x, t, v, x', v', l, i')), wl(l, luR_184(E, B, p, Z, A, x', v', g, i, j)))
   := tr3(MiR(E, B, p, Z, U, x, t, v, comp(l, g), cpt(l, g, i, i'), cpt(l, g, mt'(A, PiR(p, Z), B, g, x', pxR(E, B, p, Z), mt(A, PiR(p, Z), B, g, x', pxR(E, B, p, Z), i)), i'), cpt1_241(i', sy3(mtmt(A, PiR(p, Z), B, g, x', pxR(E, B, p, Z), i)))),
        L1rR(E, B, p, Z, U, A, x, t, v, x', v', l, i', g, mt(A, PiR(p, Z), B, g, x', pxR(E, B, p, Z), i), pwR(E, B, p, Z, A, PiR(p, Z), x', pxR(E, B, p, Z), g, i, v', pevR(E, B, p, Z), j)))
 -- Me along a cell h2 == h
@@ -43,7 +43,7 @@ let dlR (E B : *) (p : E -> B) (Z U T T' P : *) (j : U -> T) (k : U -> T') (q : 
 -- the two legs together
 -- maps A, B : PoU -> Pi(p, Z) over c with equal second parts on the legs are equal
 let LgR (E B : *) (p : E -> B) (Z T P : *) (q : T -> P) (c : P -> B) (x1 : T -> B) (i0 : comp(q, c) == x1) (v1 : CCR(E, T, B, p, x1) -> Z) (h : P -> PiR(p, Z)) (ih : comp(h, pxR(E, B, p, Z)) == c) (J : PhR(p, Z, comp(q, h), cpt(q, h, ih, i0)) == v1) : plR(E, B, p, Z, T, x1, v1) == comp(q, h)
-  := luR(E, B, p, Z, T, x1, v1, comp(q, h), cpt(q, h, ih, i0), J)
+  := luR_184(E, B, p, Z, T, x1, v1, comp(q, h), cpt(q, h, ih, i0), J)
 let PiER (E B : *) (p : E -> B) (Z U T T' : *) (j : U -> T) (k : U -> T') (c : PoU(U, T, T', j, k) -> B) (x1 : T -> B) (i0 : comp(Pp(U, T, T', j, k), c) == x1) (x2 : T' -> B) (i1 : comp(Pq(U, T, T', j, k), c) == x2) (xU : U -> B) (i0' : comp(j, x1) == xU) (i1' : comp(k, x2) == xU)
   (Q : cpt(j, Pp(U, T, T', j, k), i0, i0') == tr(wr(Pc(U, T, T', j, k), c), cpt(k, Pq(U, T, T', j, k), i1, i1'))) (t : CCR(E, U, B, p, xU) -> O) (v : CCR(E, U, B, p, xU) -> Z)
   (f g : PoU(U, T, T', j, k) -> PiR(p, Z)) (cf : comp(f, pxR(E, B, p, Z)) == c) (cg : comp(g, pxR(E, B, p, Z)) == c)

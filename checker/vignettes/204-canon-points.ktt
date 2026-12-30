@@ -93,8 +93,8 @@ check "(nat): inside a last structure" : ( |> N)
 -- let zf : T0 -> N := liftS(First{ (X : *) (x : ( |> X)) }; N, zero; X)
 check "a constant map, with the point of the terminal object" : ( |> N) := mcomp(liftS(N; N, one, id(N); X); three)
 let K := First{ (X : *) (z : T0 -> X) (s : X -> X) }
-let kc : K -> K := comp(liftS(T0; K; W), ups(K; z))
-check "a constant map from T0" : T0 -> K := comp(comp(comp(ups(K; z), ups(K; s)), kc), ups(K; s))
+let kc_204 : K -> K := comp(liftS(T0; K; W), ups(K; z))
+check "a constant map from T0" : T0 -> K := comp(comp(comp(ups(K; z), ups(K; s)), kc_204), ups(K; s))
 
 -- a pullback over N with a loop that is not a unit
 let PBK := Last{ (W : *) (a : W -> N) (b : W -> N) (r : comp(a, dbl) == comp(b, dbl)) }

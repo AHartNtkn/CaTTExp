@@ -2,7 +2,7 @@
 -- on ℕ in an opaque block, implementation 1, and a client that uses only its
 -- interface. Vignette 20 swaps the implementation and keeps the client.
 import "opaque/add-v1.ktt"
-import "opaque/client.ktt"
+include "opaque/client.ktt"
 
 -- negative controls: outside the opaque block, add(m) is not its body
 fail "β of the recursor is not add_z" (m : top -> N) : comp(zero, add(m)) -> m

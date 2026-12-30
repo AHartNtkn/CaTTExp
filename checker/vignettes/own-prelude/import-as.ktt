@@ -1,0 +1,18 @@
+-- `import "file" as p` binds the names of the file as p::name, so they clash with nothing here (S94). A file is
+-- read once and on its own, whoever imports it, and along however many ways.
+import "names.ktt" as n
+import "order.ktt" as o
+import "names.ktt" as m
+import "order.ktt"
+-- two is composition in names.ktt, om1 is three maps composed in order.ktt
+let two (X : *) : X -> X := id(X)
+check "two here" (X : *) : X -> X := two(X)
+check "two there" (X Y : *) (f : X -> Y) (Z : *) (g : Y -> Z) : X -> Z := n::two(f, g)
+fail "two there is not two here" (X : *) : X -> X := n::two(X)
+check "the same file with and without a prefix" (X Y : *) (f : X -> Y) : om1(f, id(Y), id(Y)) == o::om1(f, id(Y), id(Y)) := refl(om1(f, id(Y), id(Y)))
+-- a con is an operation of its file, the same one along both ways
+check "one con" (x y : *) (f g : x -> y) (h : f == g) : n::M(h) == m::M(h) := refl(n::M(h))
+con M (x : *) (y : *) (f : x -> y) (g : x -> y) (h : f == g) : g == f := refl(f)
+fail "not the one here" (x y : *) (f g : x -> y) (h : f == g) : n::M(h) == M(h) := refl(M(h))
+-- the prefixes of a file are its own, and a name with one is not defined here
+fail "no such prefix" (X : *) : X -> X := q::two(X)

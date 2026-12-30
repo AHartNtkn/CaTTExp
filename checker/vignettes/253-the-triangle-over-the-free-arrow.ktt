@@ -16,7 +16,7 @@ coh gd5 (W R J C : *) (h : W -> R) (e : (R, J |> C)) (p0 p1 : ( |> J)) (i : p0 -
   : cj(tr(ls1_251(p0, r), k0), tr(ls1_251(p1, r), k1), whiskL(h, mcomp(e; _, i))) == t
 let gcA (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (gd : abs(gc) == mcomp(evr(I, D); _, ups(I; i))) (W : *) (f g : W -> D) (t : f -> g) : abs(gcE(D, gc, W, f, g, t)) == t
   := tr2(gd1(tr(ls1_251(ups(I; x0), resRb(W, I, D, dlift(f, g, t))), dlift0(f, g, t)), tr(ls1_251(ups(I; x1), resRb(W, I, D, dlift(f, g, t))), dlift1(f, g, t)), wl(resR(W, I, D, dlift(f, g, t)), gc)),
-     tr2(cjc3(tr(ls1_251(ups(I; x0), resRb(W, I, D, dlift(f, g, t))), dlift0(f, g, t)), tr(ls1_251(ups(I; x1), resRb(W, I, D, dlift(f, g, t))), dlift1(f, g, t)), tr2(gd2(resR(W, I, D, dlift(f, g, t)), gc), gd3(resR(W, I, D, dlift(f, g, t)), gd))),
+     tr2(cjc3_184(tr(ls1_251(ups(I; x0), resRb(W, I, D, dlift(f, g, t))), dlift0(f, g, t)), tr(ls1_251(ups(I; x1), resRb(W, I, D, dlift(f, g, t))), dlift1(f, g, t)), tr2(gd2(resR(W, I, D, dlift(f, g, t)), gc), gd3(resR(W, I, D, dlift(f, g, t)), gd))),
          gd5(resRb(W, I, D, dlift(f, g, t)), dlifti(f, g, t))))
 -- it is natural in the map to D
 coh gn1 (x y : *) (p q : x -> y) (c : p == q) : tr(c, rf(q)) == tr(rf(p), c)
@@ -32,7 +32,7 @@ let gcI (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups
   := mK(W, D, f, f, gcE(D, gc, W, f, f, id2(f)), rf(f), tr2(gcA(D, gc, gd, W, f, f, id2(f)), gi0(f)))
 -- Part 2: the triangle. T = I ⊗ U
 coh idy (x y : *) (f g : x -> y) (a : f -> g) : cj(ruE(f), ruE(g), whiskR(a, id(y))) == a
-let iA : comp(bang(Ar), a0) -> id(Ar) := cj(wr(eqT(Ar, Pj(T0), bang(Ar)), a0), VIu(T0, Ar, a0, a1, ups(Ar; y), id(Ar), ruE(a0), ruE(a1), idy(ups(Ar; y))), conn(T0, Ar, a0, a1, ups(Ar; y)))
+let iA : comp(bang(Ar), a0) -> id(Ar) := cj(wr(eqT(Ar, Pj(T0), bang(Ar)), a0), VIu_184(T0, Ar, a0, a1, ups(Ar; y), id(Ar), ruE(a0), ruE(a1), idy(ups(Ar; y))), conn(T0, Ar, a0, a1, ups(Ar; y)))
 let RR_253 (U : *) := Last{ (W : *) (t1 : W -> Fa(U)) (t2 : W -> Fa(U)) (o : comp(t1, pr(U)) == comp(t2, pr(U))) (a : comp(t2, pA(U)) -> comp(t1, pA(U))) }
 let r1 (U : *) := ups(RR_253(U); t1)
 let r2 (U : *) := ups(RR_253(U); t2)
@@ -50,13 +50,13 @@ let p0a (U : *) : comp(i0p_253(U), pA(U)) -> comp(id(Fa(U)), pA(U))
 let pi0 (U : *) : Fa(U) -> RR_253(U) := mkT(U, Fa(U), id(Fa(U)), i0p_253(U), p0o(U), p0a(U))
 let pi1 (U : *) : Fa(U) -> RR_253(U) := mkT(U, Fa(U), id(Fa(U)), id(Fa(U)), rf(comp(id(Fa(U)), pr(U))), id2(comp(id(Fa(U)), pA(U))))
 -- an arrow k : pi0(t) -> pi1(t'), its parts t -> t' and i0 pr t -> t'
-let KT_253 (U : *) := CC(Fa(U), Fa(U), RR_253(U), pi0(U), pi1(U))
-let kk0_253 (U : *) : KT_253(U) -> Fa(U) := cce(Fa(U), Fa(U), RR_253(U), pi0(U), pi1(U))
-let kk1_253 (U : *) : KT_253(U) -> Fa(U) := ccb(Fa(U), Fa(U), RR_253(U), pi0(U), pi1(U))
+let KT_253 (U : *) := CC_184(Fa(U), Fa(U), RR_253(U), pi0(U), pi1(U))
+let kk0_253 (U : *) : KT_253(U) -> Fa(U) := cce_184(Fa(U), Fa(U), RR_253(U), pi0(U), pi1(U))
+let kk1_253 (U : *) : KT_253(U) -> Fa(U) := ccb_184(Fa(U), Fa(U), RR_253(U), pi0(U), pi1(U))
 let ka1_253 (U : *) : kk0_253(U) -> kk1_253(U)
-  := cj(tr(a3(kk0_253(U), mk1(U, Fa(U), id(Fa(U)), i0p_253(U), p0o(U), p0a(U))), ruE(kk0_253(U))), tr(a3(kk1_253(U), mk1(U, Fa(U), id(Fa(U)), id(Fa(U)), rf(comp(id(Fa(U)), pr(U))), id2(comp(id(Fa(U)), pA(U))))), ruE(kk1_253(U))), whiskR(ccf(Fa(U), Fa(U), RR_253(U), pi0(U), pi1(U)), r1(U)))
+  := cj(tr(a3(kk0_253(U), mk1(U, Fa(U), id(Fa(U)), i0p_253(U), p0o(U), p0a(U))), ruE(kk0_253(U))), tr(a3(kk1_253(U), mk1(U, Fa(U), id(Fa(U)), id(Fa(U)), rf(comp(id(Fa(U)), pr(U))), id2(comp(id(Fa(U)), pA(U))))), ruE(kk1_253(U))), whiskR(ccf_184(Fa(U), Fa(U), RR_253(U), pi0(U), pi1(U)), r1(U)))
 let ka2_253 (U : *) : comp(kk0_253(U), i0p_253(U)) -> kk1_253(U)
-  := cj(a3(kk0_253(U), mkt2(U, Fa(U), id(Fa(U)), i0p_253(U), p0o(U), p0a(U))), tr(a3(kk1_253(U), mkt2(U, Fa(U), id(Fa(U)), id(Fa(U)), rf(comp(id(Fa(U)), pr(U))), id2(comp(id(Fa(U)), pA(U))))), ruE(kk1_253(U))), whiskR(ccf(Fa(U), Fa(U), RR_253(U), pi0(U), pi1(U)), r2(U)))
+  := cj(a3(kk0_253(U), mkt2(U, Fa(U), id(Fa(U)), i0p_253(U), p0o(U), p0a(U))), tr(a3(kk1_253(U), mkt2(U, Fa(U), id(Fa(U)), id(Fa(U)), rf(comp(id(Fa(U)), pr(U))), id2(comp(id(Fa(U)), pA(U))))), ruE(kk1_253(U))), whiskR(ccf_184(Fa(U), Fa(U), RR_253(U), pi0(U), pi1(U)), r2(U)))
 -- the map on the two parts of the triangle: c on pi0, and c i0 pr on pi1. They agree over KT_253, for a groupoid D
 let f0c (U D : *) (c : Fa(U) -> D) : Fa(U) -> D := comp(i0p_253(U), c)
 let phT (U D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (c : Fa(U) -> D) : comp(kk0_253(U), c) == comp(kk1_253(U), f0c(U, D, c))

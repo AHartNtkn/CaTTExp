@@ -383,7 +383,7 @@ impl Checker {
 
     /// The gate: u ≈ u′.
     pub fn ax_eq(&mut self, u: TmId, u2: TmId) -> R<bool> {
-        Ok(self.ax_nf(u)? == self.ax_nf(u2)?)
+        Ok(u == u2 || self.ax_nf(u)? == self.ax_nf(u2)?)
     }
 
     pub fn ax_show(&self, v: &Val) -> String {

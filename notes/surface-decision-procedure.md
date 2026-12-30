@@ -52,7 +52,7 @@ The inserter (`checker/src/insert.rs`) already produces the cells. The new part 
 | between a head's arguments | the argument is coerced to the boundary that the earlier ones fix |
 | between a `let`'s arguments (*new*) | implicit parameters match up to ≈. The first occurrence fixes the parameter, and later arguments are coerced to it |
 | under a binder, Λ(W; c) against Λ(W; c′) (*new*) | Λ on cells of the cell c ⇝ c′ at the generic model (row (b) of `surface-faithfulness.md` §3.2) |
-| inside an opaque name or a former's argument | the action of the atom along the cell, row (a). **Not implemented in the prototype**, see §4 |
+| inside an opaque name or a former's argument | the action of the atom along the cell, row (a): (con) at ≡, one argument at a time (`gap.rs`, 2026-12-30; `surface-producers.md` §6) |
 
 Each inserted cell is an ordinary kernel term, and the kernel re-checks it. The inserter is untrusted (`notes/trust-policy.md`).
 
@@ -73,11 +73,11 @@ All 51 vignettes still pass. The existing insertion vignettes, run under the gat
 | a `let` with implicit arguments that meet at two bracketings | lem(a, b) | ≈. *Was refused before, fixed* |
 | **vignette 5, associativity of addition on ℕ** (vignette 50) | the proof with all 7 associators and unitors removed, one of them under Λ | ≈. *The one under Λ was refused before, fixed* |
 | interchange, in its allowed direction | id3 | **refused**, with both normal forms. The user writes ich |
-| an opaque name at rebracketed arguments | the cell | **refused by the prototype** (marked LIMIT in vignette 49) |
+| an opaque name at rebracketed arguments | the cell | ≈. *Was refused before 2026-12-30, fixed* (vignettes 49 and 209) |
 
 **Where a user still writes something:**
 1. *Interchange,* also with an invertible factor. By design.
-2. *An opaque name or a former at ≈ arguments,* when the comparison is needed at the name itself, e.g. twice((f ; g) ; h) where twice(f ; (g ; h)) is expected. ≈ identifies them, but the prototype cannot build the cell. In the kernel with marks this is (CYL-ind) on the name, which the interface must allow. In the kernel with cells of type ≡ it is the derived induction, one coherence, so the gap goes away with the port. Owner: the checker's port to the new kernel.
+2. ~~*An opaque name or a former at ≈ arguments.*~~ Done 2026-12-30: the comparison is a congruence by (con) at ≡, and later arguments that depend on the changed one are moved along (`surface-producers.md` §6). An *object* whose index is rebracketed still needs a map, which is not inserted (row 4 of §5).
 3. *Whisker distribution in a signature entry of dimension ≥ 3.* The spec has the elaborator insert the re-indexing. The checker does not do this yet. No vignette needs it.
 
 Nothing else in the vignettes needed a written associator.
@@ -86,8 +86,8 @@ Nothing else in the vignettes needed a written associator.
 
 | # | Item | Owner |
 |---|---|---|
-| 1 | The atom action (row (a)) in the inserter, for opaque names and formers: (CYL-ind) now, the derived induction after the port | "Build a runnable kernel checker and dogfood proofs" |
-| 2 | §2 in the checker, with cells of type ≡ and clause (ii)'s pattern condition | the same thread, with the port to the new kernel |
+| 1 | The atom action (row (a)) in the inserter, for opaque names and formers | **done** 2026-12-30, by (con) at ≡ (`checker/src/gap.rs`, vignettes 49 and 209) |
+| 2 | §2 in the checker, with cells of type ≡ and clause (ii)'s pattern condition | **done** 2026-12-30 (`approx.rs`): cells of type ≡ are read through their arrows, and a coherence is an identity if its ends agree after its contraction |
 | 3 | A `let` body's normal form computed once at its parameters (§1.2) | SID |
-| 4 | The inserted re-indexing for signatures | the checker thread, once chapter 9's signatures are in the checker |
-| 5 | A reading of `approx.rs` against `NormalForm.v` (the port), and of the linearity test | **done**: `reviews/approx-port-check-2026-12-23.md`, faithful; N-1 (early exit) and N-2 (formers literal) sent to the checker thread |
+| 4 | The inserted re-indexing for signatures: a map between two objects whose indexes are ≈ | "Settle what the surface may identify": what the user should see depends on Q0.3 (S87). Both options with examples: `surface-producers.md` §6 |
+| 5 | A reading of `approx.rs` against `NormalForm.v` (the port), and of the linearity test | **done**: `reviews/approx-port-check-2026-12-23.md`, faithful; N-1 (early exit) and N-2 (formers literal) are done (2026-12-30): the arguments of a former are compared by their normal forms |

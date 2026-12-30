@@ -1359,18 +1359,20 @@ impl Checker {
         if !self.ty_approx(have, want)? {
             return Err(format!("{} and {} are not the same up to associativity, units and whisker distribution", self.pp_ty(have), self.pp_ty(want)));
         }
-        let e = match self.gap_at(want, &[t]) {
-            Ok(r) => return Ok(r),
-            Err(e) => e,
-        };
-        match (self.st.tyd(have).clone(), self.st.tyd(want).clone()) {
-            (Ty::Eqv(a, s, u), Ty::Eqv(b, s2, u2)) if a == b => {
-                let p = self.eqv_gap(a, s2, s)?;
-                let q = self.eqv_gap(a, u, u2)?;
-                let r = self.eqv_then(p, t)?;
-                self.eqv_then(r, q)
+        // the two-step form first: approx.rs reads it as the word p ; t ; q
+        if let (Ty::Eqv(a, s, u), Ty::Eqv(b, s2, u2)) = (self.st.tyd(have).clone(), self.st.tyd(want).clone()) {
+            if a == b {
+                let r = (|| {
+                    let p = self.eqv_gap(a, s2, s)?;
+                    let q = self.eqv_gap(a, u, u2)?;
+                    let r = if s2 == s { t } else { self.eqv_then(p, t)? };
+                    if u == u2 { Ok(r) } else { self.eqv_then(r, q) }
+                })();
+                if r.is_ok() {
+                    return r;
+                }
             }
-            _ => Err(e),
         }
+        self.gap_at(want, &[t])
     }
 }

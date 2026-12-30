@@ -57,3 +57,14 @@ check "under a cell of a loop" (x : *) (f : x -> x) (a : f -> f) (e : a -> a)
   : vcomp(lu(f), a) -> vcomp(lu(f), a) := e
 check "loop, composite end" (x : *) (f g : x -> x) (a : comp(f, g) -> comp(f, g)) (e : a -> a)
   : vcomp(lu(comp(f,g)), a) -> vcomp(lu(comp(f,g)), a) := e
+
+-- 5. constructions at rebracketed arguments. An object whose index is rebracketed is
+-- another object of the kernel, and a map between the two is not put in yet
+check "a lift at rebracketed maps" (A B V W U : *) (k : V -> W) (l : W -> U) (e : U -> A) (s : V -> B)
+  : liftS(Last{ (X : *) (a : X -> A) (b : X -> B) }; V, comp(comp(k, l), e), s; X) == liftS(Last{ (X : *) (a : X -> A) (b : X -> B) }; V, comp(k, comp(l, e)), s; X) := ?
+check "a lift into a pullback" (A B C V W U : *) (p : A -> C) (q : B -> C) (k : V -> W) (l : W -> U) (e : U -> A) (s : V -> B) (i : comp(comp(comp(k, l), e), p) == comp(s, q))
+  : liftS(Pb(p, q); V, comp(comp(k, l), e), s, i; W) == liftS(Pb(p, q); V, comp(k, comp(l, e)), s, i; W) := ?
+check "a lift of cells" (A B V W : *) (e e' : V -> A) (s : V -> B) (u v : V -> Last{ (X : *) (a : X -> A) (b : X -> B) }) (f : V -> W) (g : W -> V)
+  : comp(comp(f, g), liftS(Last{ (X : *) (a : X -> A) (b : X -> B) }; V, e, s; X)) -> comp(f, comp(g, liftS(Last{ (X : *) (a : X -> A) (b : X -> B) }; V, e, s; X))) := ?
+fail "LIMIT: a construction whose index is rebracketed" (A B C V U E : *) (p : A -> C) (f : E -> U) (g : U -> B) (q : B -> C) (x : V -> Pb(p, comp(f, comp(g, q))))
+  : V -> Pb(p, comp(comp(f, g), q)) := x

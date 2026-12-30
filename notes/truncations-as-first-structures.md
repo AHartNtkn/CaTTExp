@@ -64,7 +64,7 @@ The owner is this thread (S94).
 - *The object of arrows.* An arrow f into it is a square: two arrows of B, and a 2-cell between two composites. A 2-cell f → g gives a 2-cell at each end, so by c the two arrows of f and g are equal, and by m the 2-cells are. That is c. Two parallel 2-cells into it agree at both ends by m, and what is left is a 3-cell of B between given ends. So m needs that parallel 3-cells of B are equal.
 - *3-cells of B.* The free 3-cell is ⟦D¹⟧ ⊗ ⟦D²⟧ with ⟦D¹⟧ ⊗ ∂⟦D²⟧ collapsed to ∂⟦D²⟧. So a 3-cell over V is a 2-cell over V ⊗ ⟦D¹⟧ whose boundary is constant along ⟦D¹⟧, and two such 2-cells with the same boundary are equal by m at V ⊗ ⟦D¹⟧.
 
-*Checked so far* (vignette `190-arrows-over-the-free-arrow.ktt`). Let B have c and m, let I := ⟦D¹⟧, and let s, t : (V, I ▸ B).
+*Checked so far* (vignette `190-arrows-over-the-free-arrow.ktt`; independently reviewed, `reviews/pr4614-arrows-over-free-arrow-2026-12-30.md`). Let B have c and m, let I := ⟦D¹⟧, and let s, t : (V, I ▸ B).
 - Two arrows s → t in the gap before I with the same values at the two ends of I are equal (`sqE`): by (arrow) at j = 1 such an arrow is given by its ends and a square, and by m the squares are equal.
 - Two cells of type ≡ between the same two arrows of B are equal (`hdu`), and so are two cells s ≡ t with the same ends (`KU`).
 - Two arrows c, c′ : s → t in the gap after I with the same ends are equal (`SQ`). By (arrow) at j = 0, c is a map M out of (V, I, I). At the first I, M is an arrow N between the maps that the ends of c name. N stands before the second I, and its ends are s[i] and t[i], moved. So by `sqE` the two N's are equal. The cells that move M back to s and t agree by `KU`.

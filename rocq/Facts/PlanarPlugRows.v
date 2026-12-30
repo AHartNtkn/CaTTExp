@@ -126,12 +126,12 @@ Proof.
 Qed.
 
 Local Lemma fixed_labels_read D vs typed labels selected :
-  PieceGapLabels.fixed_basis_names D vs typed (fixed_basis_from_labels D vs typed labels selected) =
+  PlanarRowReadout.fixed_basis_names D vs typed (fixed_basis_from_labels D vs typed labels selected) =
   map (fun V => labels (root V)) vs.
 Proof.
   revert typed selected.
   induction vs as [|V vs IH]; intros typed selected; [reflexivity|].
-  cbn [PieceGapLabels.fixed_basis_names fixed_basis_from_labels map fst snd proj1_sig].
+  cbn [PlanarRowReadout.fixed_basis_names fixed_basis_from_labels map fst snd proj1_sig].
   rewrite IH. destruct V; [exact (False_rect _ (Forall_inv typed))|].
   destruct (Forall_inv selected). reflexivity.
 Qed.

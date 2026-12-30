@@ -7,6 +7,7 @@ From CaTTExp.Facts Require Import CompositeEvaluation ContractionReflexivityTypi
   ContractionValueAlignment KernelPieces OperationFreeTyping PieceFillers PlanarMapValues
   Presupposition ResultTypeFormation TypedArgumentCertificates TypedAssignedValues TypedPieceEquality
   TypedPieceFrames ValueImageSubstitution.
+From CaTTExp.Facts Require Export RepresentedValues.
 Import ListNotations.
 
 Theorem typed_object_SC_iff_equal_names Σ Γ g l r :
@@ -129,48 +130,22 @@ Context (g : nat) (bound : g <= length (tree_inputs C)).
 Local Abbreviation typed := (Logic.proj1 (connected_subtree_properties D T C cut) ambient).
 Local Abbreviation K := (piece_complex D C typed g).
 Local Abbreviation cells := (connected_piece_cells D T ambient C cut g bound).
-Local Abbreviation top := (PieceFillers.kernel_top D T C ambient cut g bound).
+Local Abbreviation top := (PlanarRowReadout.kernel_top D T C ambient cut g bound).
 Local Abbreviation equal := (piece_cell_equal D C typed g bound).
 
-Local Definition piece_identity n (x : cells n) : cells (S n) :=
-  (fst x, nu_identity K n (snd x)).
-
 Local Lemma piece_identity_top n (x : cells n) :
-  top (S n) (piece_identity n x) = [].
+  top (S n) (piece_identity Γ T C ambient cut g bound n x) = [].
 Proof.
-  unfold PieceFillers.kernel_top, piece_identity, nu_identity. cbn [fst snd proj1_sig].
+  unfold PlanarRowReadout.kernel_top, piece_identity, nu_identity. cbn [fst snd proj1_sig].
   rewrite (nu_truncate K n _ (proj2_sig (snd x)) (S n) false (Nat.lt_succ_diag_r n)).
   reflexivity.
 Qed.
-
-(* An equality step retains the component and all rows of its endpoint
-   values. The object step starts at the edge map, whose top chain is
-   the edge itself; the raw equality witness for an object is empty. *)
-Inductive equality_piece_values : ty -> tm -> tm -> forall n, cells n -> cells n -> Prop :=
-| equality_map_values l r (x y : cells 0) :
-    value_of D xs l (top 0 x) -> value_of D xs r (top 0 y) ->
-    equality_piece_values (maps (map var (tree_inputs C)) (var (root C))) l r 0 x y
-| equality_directed_values B a b l r (x y : cells (S (levels B))) :
-    base_of (view B) = Some (map var (tree_inputs C), var (root C)) ->
-    piece_lower_boundary Γ T C ambient cut g bound (cell To g B a b) x ->
-    piece_lower_boundary Γ T C ambient cut g bound (cell To g B a b) y ->
-    value_of D xs l (top (S (levels B)) x) -> value_of D xs r (top (S (levels B)) y) ->
-    equality_piece_values (cell To g B a b) l r (S (levels B)) x y
-| equality_object_identities X l r (edge : cells 0) :
-    C = Edge X -> g = 0 ->
-    value_of D xs (var X) [GE X] -> top 0 edge = [GE X] ->
-    value_of D xs l [] -> value_of D xs r [] ->
-    equality_piece_values (cell Eq g star (var X) (var X)) l r 0 edge edge
-| equality_cell_identities B a b l r n (x y : cells n) :
-    equality_piece_values B a b n x y -> equal n x y ->
-    value_of D xs l [] -> value_of D xs r [] ->
-    equality_piece_values (cell Eq g B a b) l r (S n) (piece_identity n x) (piece_identity n y).
 
 (* The degree-zero edge used at object equality is the exception to reading
    the raw evaluation from the top row. Every other row stays in the same
    table under the ν identity at each subsequent equality level. *)
 Theorem equality_piece_values_raw A l r n (x y : cells n) :
-  equality_piece_values A l r n x y ->
+  equality_piece_values Γ T C ambient cut g bound A l r n x y ->
   let left := match A with cell Eq _ star _ _ => [] | _ => top n x end in
   let right := match A with cell Eq _ star _ _ => [] | _ => top n y end in
   value_of D xs l left /\ value_of D xs r right.

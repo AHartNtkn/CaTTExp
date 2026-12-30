@@ -136,7 +136,7 @@ All of this is in the surface part of `kcheck` (`checker/src/draw.rs`, `checker/
 
 `_` is a wire that passes. Wires may be left out where the vertices fit in one place only, and the first row names the wires unless the expected type gives them.
 
-**Three examples** (vignette 245).
+**Three examples** (vignette 250).
 
 1. *Lax naturality.* For u : x → y and al : F → G, the square is `draw{ u al } -> layers{ u F ; _ al } := drag`. In the other direction `drag` answers: "u is left of al. The first layout does u first, and the second does al first."
 2. *The example of §3.* Vignette 227 needs two coherences and three definitions for it. Here it is `draw{ a b ; H g N }`, and the drag to the other layout is `drag`.

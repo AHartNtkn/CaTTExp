@@ -1,8 +1,8 @@
 (* Declaration extension and pointwise equality of intrinsic planar maps. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.FreeStructure Require Import NuStrictMaps PlanarMaps PlanarPieces.
-From CaTTExp.Facts Require Import PlanarDeclarationRows PlanarImageRows PlanarMapValues PlanarStructureMaps.
+From CaTTExp.FreeStructure Require Import NuStrictMaps PlanarMaps PlanarPieces PlanarRowReadout.
+From CaTTExp.Facts Require Import PlanarDeclarationRows PlanarStructureMaps.
 Import ListNotations.
 
 Section Extension.

@@ -1,8 +1,8 @@
 (* The geometric side condition on planar maps and connected pieces. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces.
-From CaTTExp.Facts Require Import PieceFillers TypedEqualityTowers TypedPieceFrames.
+From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces PlanarRowReadout.
+From CaTTExp.Facts Require Import RepresentedValues.
 
 Section SemanticCoherence.
 Context (Γ : list ty) (T : tree) (ambient : planar (tyat Γ) T).
@@ -17,8 +17,8 @@ Definition semantic_piece_boundary g B l r
     (x y : connected_piece_cells D T ambient C cut g bound (levels B)),
     let typed := Logic.proj1 (connected_subtree_properties D T C cut) ambient in
     base_of (view B) = Some (map var (tree_inputs C), var (root C)) /\
-    value_of D xs l (PieceFillers.kernel_top D T C ambient cut g bound _ x) /\
-    value_of D xs r (PieceFillers.kernel_top D T C ambient cut g bound _ y) /\
+    value_of D xs l (PlanarRowReadout.kernel_top D T C ambient cut g bound _ x) /\
+    value_of D xs r (PlanarRowReadout.kernel_top D T C ambient cut g bound _ y) /\
     piece_lower_boundary Γ T C ambient cut g bound B x /\
     piece_lower_boundary Γ T C ambient cut g bound B y /\
     P C typed bound x y.

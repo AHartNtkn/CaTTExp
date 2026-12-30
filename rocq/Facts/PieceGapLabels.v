@@ -3,21 +3,13 @@ From Stdlib Require Import Logic.Eqdep_dec.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import PastingOrder.
 From CaTTExp.FreeStructure Require Import DirectedComplex GlobeComplex PlanarPieces.
+From CaTTExp.FreeStructure Require Export PlanarRowReadout.
 
 Definition vertex_assignment T (label : nat -> nat) : Prop :=
   forall V, In V (tree_vertices T) -> In (label (root V)) (vertex_variables V).
 
 Definition assignment_gap D T g (label : nat -> nat) : Prop :=
   forall i V, In (i, V) (gap_vertices T) -> i = g \/ levels (D (label (root V))) = 0.
-
-Fixpoint fixed_basis_names D vs : forall typed,
-    fixed_basis (vertex_complexes D vs typed) -> list nat :=
-  match vs as vs return forall typed, fixed_basis (vertex_complexes D vs typed) -> list nat with
-  | [] => fun _ _ => []
-  | V :: vs => fun typed a =>
-      vertex_basis_name D V (Forall_inv typed) (proj1_sig (fst a)) ::
-      fixed_basis_names D vs (Forall_inv_tail typed) (snd a)
-  end.
 
 Theorem fixed_basis_names_spec D vs typed a :
   Forall2 (fun c V => In c (vertex_variables V) /\ levels (D c) = 0)
@@ -131,16 +123,6 @@ Proof.
   exists c. split; [reflexivity|now rewrite declaration].
 Qed.
 
-Local Fixpoint merged_names g (entries : list (nat * tree)) (fixed active : list nat) : list nat :=
-  match entries with
-  | [] => []
-  | (i, V) :: entries =>
-      if has_shape V then
-        if i =? g then hd 0 active :: merged_names g entries fixed (tl active)
-        else hd 0 fixed :: merged_names g entries (tl fixed) active
-      else hd 0 (vertex_variables V) :: merged_names g entries fixed active
-  end.
-
 Local Lemma merge_names D g entries fixed active :
   (forall i V, In (i,V) entries -> vertex_globular D V) ->
   Forall2 (fun c V => In c (vertex_variables V) /\ levels (D c) = 0)
@@ -195,12 +177,6 @@ Proof.
         now rewrite dropped_in, dropped_out.
 Qed.
 
-Local Fixpoint indexed_assignment {A} (key : A -> nat) entries labels x :=
-  match entries, labels with
-  | p :: entries, c :: labels => if x =? key p then c else indexed_assignment key entries labels x
-  | _, _ => 0
-  end.
-
 Local Lemma indexed_labels {A} (key : A -> nat) entries labels :
   NoDup (map key entries) -> length labels = length entries ->
   map (fun p => indexed_assignment key entries labels (key p)) entries = labels.
@@ -235,12 +211,6 @@ Proof.
   apply (Permutation_NoDup (l := map root (tree_vertices T))); [|now apply vertex_roots_nodup].
   apply Permutation_map, Permutation_sym, word_vertices_exact.
 Qed.
-
-Definition piece_label_assignment D T (typed : planar D T) g fixed active : nat -> nat :=
-  indexed_assignment (fun p => root (snd p)) (gap_vertices T)
-    (merged_names g (gap_vertices T)
-      (fixed_basis_names D (gap_fixed T g) (gap_fixed_typed D T g typed) fixed)
-      (piece_basis_names D T typed g active)).
 
 Theorem piece_label_assignment_spec D T (typed : planar D T) g fixed active :
   NoDup (tree_vars T) ->

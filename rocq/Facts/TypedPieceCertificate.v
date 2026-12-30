@@ -5,6 +5,7 @@ From CaTTExp.FreeStructure Require Import DirectedComplex Nu PlanarComplexOrder 
 From CaTTExp.Facts Require Import ChainCorrespondence OperationFreeTyping PieceFillers
   PlanarMapValues Presupposition ResultTypeFormation TypedPieceEquality TypedPieceFrames
   TypedValueUniqueness.
+From CaTTExp.Facts Require Export RepresentedValues.
 
 Section Certificate.
 Context (Γ : list ty) (T C : tree).
@@ -14,12 +15,9 @@ Context (ambient : planar D T) (cut : connected_subtree C T).
 Context (g : nat) (bound : g <= length (tree_inputs C)).
 Local Abbreviation typed := (Logic.proj1 (connected_subtree_properties D T C cut) ambient).
 Local Abbreviation cells := (connected_piece_cells D T ambient C cut g bound).
-Local Abbreviation top := (PieceFillers.kernel_top D T C ambient cut g bound).
+Local Abbreviation top := (PlanarRowReadout.kernel_top D T C ambient cut g bound).
 Local Abbreviation lower := (piece_lower_boundary Γ T C ambient cut g bound).
 Local Abbreviation equal := (piece_cell_equal D C typed g bound).
-
-Definition certified_piece_value B t (x : cells (levels B)) : Prop :=
-  value_of D xs t (top _ x) /\ lower B x.
 
 Local Lemma piece_filler_change_faces k (a b a' b' : cells k) (w : cells (S k)) :
   equal k a a' -> equal k b b' ->
@@ -35,7 +33,7 @@ Qed.
 Theorem certified_piece_value_unique Σ B t (x y : cells (levels B)) :
   definitions_ok Σ -> Permutation (tree_vars T) xs ->
   derivable Σ (j_tm Γ t B) -> operation_free t -> operation_free_ty B ->
-  certified_piece_value B t x -> certified_piece_value B t y ->
+  certified_piece_value Γ T C ambient cut g bound B t x -> certified_piece_value Γ T C ambient cut g bound B t y ->
   equal (levels B) x y.
 Proof.
   intros checked names. revert t x y.

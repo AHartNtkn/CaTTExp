@@ -1,0 +1,184 @@
+-- Vignette 224 (S94): (E′) of the sheet (§8), derived from (cubes). If f : P -> B is
+-- full over B (d, od, e as in Img of core.ktt) and s : Core(B) -> P has s ; f == incl,
+-- then P == B along f: `full_eq` and `full_eq_over`. The entry oe is not used.
+-- 1. f is monic (vignette 220).
+-- 2. Parts 10 to 13. K is the core of the object of maps Q -> B. The object X' of the
+--    cubes x of Q with a lift of k |-> k(x) has the structure of Q: at a by s, at m
+--    by d. So the map (K, Q |> B) lifts to (K, Q |> P).
+-- 3. Parts 17 to 19. V (x) Q == V x Q for a core V (vignette 219). A cube of B over
+--    q : V -> N becomes a map V x Q -> B by rho (vignette 222), it lifts by 2, and
+--    comes back as a cube of P over q.
+-- 4. Parts 20 and 21. For V := Core(Cubes(B)) this gives the inverse of Cube(f). It
+--    is inverse because f is monic and by vignette 223. Then (cubes) gives (E′).
+import "223-maps-into-a-core.ktt"
+-- Part 10: an arrow with given ends lifts along f
+let gi (U B : *) (G : (U, I |> B)) := mcomp(G; _, ups(I; i))
+coh pb1 (U B : *) (u' u v v' : U -> B) (k : u' == u) (r : u -> v) (k' : v' == v) : mv(r, sy(k), sy(k')) == mv_in(k, k', r)
+coh pb2 (U J P : *) (y : (U, J |> P)) (x : ( |> J)) (u : U -> P) (c : mcomp(y; _, x) == u) (B : *) (f : P -> B) : mcomp(mcomp(f; y); _, x) == comp(u, f)
+coh pb3 (U J P : *) (y : (U, J |> P)) (x x' : ( |> J)) (t : x -> x') (u : U -> P) (c : mcomp(y; _, x) == u) (u' : U -> P) (c' : mcomp(y; _, x') == u') (B : *) (f : P -> B) : mv(mcomp(mcomp(f; y); _, t), pb2(c, f), pb2(c', f)) == whiskR(mv(mcomp(y; _, t), c, c'), f)
+let LIr (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (U : *) (u v : U -> P) (G : (U, I |> B)) (k : comp(u, f) == mcomp(G; _, ups(I; x0))) (k' : comp(v, f) == mcomp(G; _, ups(I; x1))) : u -> v := lA(P, B, f, d, U, u, v, mv_in(k, k', gi(U, B, G)))
+let LI (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (U : *) (u v : U -> P) (G : (U, I |> B)) (k : comp(u, f) == mcomp(G; _, ups(I; x0))) (k' : comp(v, f) == mcomp(G; _, ups(I; x1))) : (U, I |> P) := dlift(u, v, LIr(P, B, f, d, U, u, v, G, k, k'))
+let LIo (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (U : *) (u v : U -> P) (G : (U, I |> B)) (k : comp(u, f) == mcomp(G; _, ups(I; x0))) (k' : comp(v, f) == mcomp(G; _, ups(I; x1))) : mcomp(f; LI(P, B, f, d, U, u, v, G, k, k')) == G
+  := trM(syM(ArrUnit{ comp(u, f) | comp(v, f), mv_in(k, k', gi(U, B, G)) | [h h0 h1 hi => dlift(comp(u, f), comp(v, f), mv_in(k, k', gi(U, B, G))) == h] | mcomp(f; LI(P, B, f, d, U, u, v, G, k, k')), pb2(dlift0(u, v, LIr(P, B, f, d, U, u, v, G, k, k')), f), pb2(dlift1(u, v, LIr(P, B, f, d, U, u, v, G, k, k')), f),
+         tr2(pb3(ups(I; i), dlift0(u, v, LIr(P, B, f, d, U, u, v, G, k, k')), dlift1(u, v, LIr(P, B, f, d, U, u, v, G, k, k')), f), tr2(lb6(dlifti(u, v, LIr(P, B, f, d, U, u, v, G, k, k')), f), lAo(P, B, f, d, od, U, u, v, mv_in(k, k', gi(U, B, G))))) | rfM(dlift(comp(u, f), comp(v, f), mv_in(k, k', gi(U, B, G)))) }),
+     ArrUnit{ comp(u, f) | comp(v, f), mv_in(k, k', gi(U, B, G)) | [h h0 h1 hi => dlift(comp(u, f), comp(v, f), mv_in(k, k', gi(U, B, G))) == h] | G, sy(k), sy(k'), pb1(k, gi(U, B, G), k') | rfM(dlift(comp(u, f), comp(v, f), mv_in(k, k', gi(U, B, G)))) })
+
+-- Part 11: K, the core of the maps Q -> B, and its two faces
+let KK (B : *) := Core(rres(B, Q))
+let EV (B : *) : (KK(B), Q |> B) := mcomp(evr(Q, B); incl(rres(B, Q)), _)
+let gx (x : ( |> I)) : Q -> Q := mcomp(qm; _, x)
+let dl (B : *) (x : ( |> I)) : KK(B) -> KK(B) := CL(rres(B, Q), rres(B, Q), resR(KK(B), Q, B, mcomp(EV(B); _, gx(x))))
+coh qa1 (V K R : *) (h : V -> K) (i : K -> R) (g : V -> R) (c : comp(h, i) == g) (Q B : *) (v : (R, Q |> B)) (k : (V, Q |> B)) (e : mcomp(v; g, _) == k) : mcomp(mcomp(v; i, _); h, _) == k
+let dlb (B : *) (x : ( |> I)) : mcomp(EV(B); dl(B, x), _) == mcomp(EV(B); _, gx(x)) := qa1(CLi(rres(B, Q), rres(B, Q), resR(KK(B), Q, B, mcomp(EV(B); _, gx(x)))), resRb(KK(B), Q, B, mcomp(EV(B); _, gx(x))))
+-- X' = the x of Q with a lift of k |-> k(x)
+let pf (P B : *) (f : P -> B) : lres(KK(B), P) -> lres(KK(B), B) := resL(KK(B), lres(KK(B), P), B, mcomp(f; evl(KK(B), P)))
+let xev (B : *) : Q -> lres(KK(B), B) := resL(KK(B), Q, B, EV(B))
+let X' (P B : *) (f : P -> B) := CCQ(lres(KK(B), P), Q, lres(KK(B), B), pf(P, B, f), xev(B))
+let Xe (P B : *) (f : P -> B) : X'(P, B, f) -> lres(KK(B), P) := cceQ(lres(KK(B), P), Q, lres(KK(B), B), pf(P, B, f), xev(B))
+let Xb (P B : *) (f : P -> B) : X'(P, B, f) -> Q := ccbQ(lres(KK(B), P), Q, lres(KK(B), B), pf(P, B, f), xev(B))
+let LX (P B : *) (f : P -> B) : (KK(B), X'(P, B, f) |> P) := mcomp(evl(KK(B), P); _, Xe(P, B, f))
+coh qb1 (A W E Z : *) (v : (A, E |> Z)) (g g' : W -> E) (c : g == g') : mcomp(v; _, g) == mcomp(v; _, g')
+coh qb2 (W E' E : *) (g : W -> E') (h : E' -> E) (A Z : *) (v : (A, E |> Z)) (k : (A, E' |> Z)) (c : mcomp(v; _, h) == k) : mcomp(v; _, comp(g, h)) == mcomp(k; _, g)
+coh qb3 (A W E P B : *) (g : W -> E) (v : (A, E |> P)) (l : (A, W |> P)) (c : mcomp(v; _, g) == l) (f : P -> B) : mcomp(mcomp(f; v); _, g) == mcomp(f; l)
+-- ev(k, g ; pf) = f(ev(k, g)), and ev(k, b ; xev) = EV(k, b)
+let pfb (P B : *) (f : P -> B) (W : *) (g : W -> lres(KK(B), P)) (l : (KK(B), W |> P)) (c : mcomp(evl(KK(B), P); _, g) == l) : mcomp(evl(KK(B), B); _, comp(g, pf(P, B, f))) == mcomp(f; l) := trM(qb2(g, resLb(KK(B), lres(KK(B), P), B, mcomp(f; evl(KK(B), P)))), qb3(c, f))
+let xeb (B W : *) (b : W -> Q) : mcomp(evl(KK(B), B); _, comp(b, xev(B))) == mcomp(EV(B); _, b) := qb2(b, resLb(KK(B), Q, B, EV(B)))
+let LXo (P B : *) (f : P -> B) : mcomp(f; LX(P, B, f)) == mcomp(EV(B); _, Xb(P, B, f)) := trM(syM(pfb(P, B, f, X'(P, B, f), Xe(P, B, f), LX(P, B, f), rfM(LX(P, B, f)))), trM(qb1(evl(KK(B), B), ccfQ(lres(KK(B), P), Q, lres(KK(B), B), pf(P, B, f), xev(B))), xeb(B, X'(P, B, f), Xb(P, B, f))))
+let XC (P B : *) (f : P -> B) (W : *) (b : W -> Q) (l : (KK(B), W |> P)) (h : mcomp(f; l) == mcomp(EV(B); _, b)) : comp(resL(KK(B), W, P, l), pf(P, B, f)) == comp(b, xev(B))
+  := RL(KK(B), W, B, comp(resL(KK(B), W, P, l), pf(P, B, f)), comp(b, xev(B)), trM(pfb(P, B, f, W, resL(KK(B), W, P, l), l, resLb(KK(B), W, P, l)), trM(h, syM(xeb(B, W, b)))))
+let XM (P B : *) (f : P -> B) (W : *) (b : W -> Q) (l : (KK(B), W |> P)) (h : mcomp(f; l) == mcomp(EV(B); _, b)) : W -> X'(P, B, f) := mkQ(lres(KK(B), P), Q, lres(KK(B), B), pf(P, B, f), xev(B), W, resL(KK(B), W, P, l), b, XC(P, B, f, W, b, l, h))
+let XMb (P B : *) (f : P -> B) (W : *) (b : W -> Q) (l : (KK(B), W |> P)) (h : mcomp(f; l) == mcomp(EV(B); _, b)) : comp(XM(P, B, f, W, b, l, h), Xb(P, B, f)) == b := mbQ(lres(KK(B), P), Q, lres(KK(B), B), pf(P, B, f), xev(B), W, resL(KK(B), W, P, l), b, XC(P, B, f, W, b, l, h))
+-- at a
+let eva (B : *) : KK(B) -> B := mcomp(mcomp(EV(B); _, qa); _, t0)
+let la (P B : *) (s : Core(B) -> P) : KK(B) -> P := comp(CL(rres(B, Q), B, eva(B)), s)
+let lao (P B : *) (f : P -> B) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : comp(la(P, B, s), f) == eva(B) := tr(a3(CL(rres(B, Q), B, eva(B)), os), CLi(rres(B, Q), B, eva(B)))
+let l0 (P B : *) (s : Core(B) -> P) : (KK(B), T0 |> P) := mcomp(la(P, B, s); prT(KK(B)))
+let h0' (P B : *) (f : P -> B) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : mcomp(f; l0(P, B, s)) == mcomp(EV(B); _, qa) := trM(po1(prT(KK(B)), lao(P, B, f, s, os)), P2r(KK(B), B, mcomp(eva(B); prT(KK(B))), mcomp(EV(B); _, qa), tr(na1'(prTb(KK(B)), eva(B)), luE(eva(B)))))
+let X'a (P B : *) (f : P -> B) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : T0 -> X'(P, B, f) := XM(P, B, f, T0, qa, l0(P, B, s), h0'(P, B, f, s, os))
+-- Part 12: at m
+let F0_e (P B : *) (f : P -> B) (x : ( |> I)) : (KK(B), X'(P, B, f) |> P) := mcomp(LX(P, B, f); dl(B, x), _)
+let U' (P B : *) (f : P -> B) := Ten(KK(B), X'(P, B, f))
+let u' (P B : *) (f : P -> B) (x : ( |> I)) : U'(P, B, f) -> P := hat(KK(B), X'(P, B, f), P, F0_e(P, B, f, x))
+let mb' (P B : *) (f : P -> B) : (X'(P, B, f), I |> Q) := mcomp(qm; Xb(P, B, f), _)
+let G3 (P B : *) (f : P -> B) : (KK(B), X'(P, B, f), I |> B) := mcomp(EV(B); _, mb'(P, B, f))
+let GG (P B : *) (f : P -> B) : (U'(P, B, f), I |> B) := hat3(KK(B), X'(P, B, f), I, B, G3(P, B, f))
+coh ra1 (A0 A : *) (n : A0 -> A) (W P B : *) (l : (A, W |> P)) (f : P -> B) (k : (A, W |> B)) (c : mcomp(f; l) == k) : mcomp(f; mcomp(l; n, _)) == mcomp(k; n, _)
+coh ra2 (A0 A : *) (n : A0 -> A) (W Q : *) (b : W -> Q) (B : *) (v : (A, Q |> B)) : mcomp(mcomp(v; _, b); n, _) == mcomp(mcomp(v; n, _); _, b)
+coh ra3 (W Q J Q' : *) (b : W -> Q) (m : (Q, J |> Q')) (x : ( |> J)) (A B : *) (v : (A, Q' |> B)) : mcomp(mcomp(v; _, mcomp(m; _, x)); _, b) == mcomp(mcomp(v; _, mcomp(m; b, _)); _, _, x)
+coh ra4 (A W T : *) (u : (A, W |> T)) (J : *) (x : ( |> J)) (B : *) (g : (T, J |> B)) (k : (A, W, J |> B)) (c : mcomp(g; u, _) == k) : mcomp(mcomp(g; _, x); u) == mcomp(k; _, _, x)
+let al' (P B : *) (f : P -> B) (x : ( |> I)) : comp(u'(P, B, f, x), f) == mcomp(GG(P, B, f); _, x)
+  := tu(KK(B), X'(P, B, f), B, comp(u'(P, B, f, x), f), mcomp(GG(P, B, f); _, x),
+      trM(ma1(uten(KK(B), X'(P, B, f)), u'(P, B, f, x), f), trM(ma3(hatb(KK(B), X'(P, B, f), P, F0_e(P, B, f, x)), f), trM(ra1(dl(B, x), LXo(P, B, f)), trM(ra2(dl(B, x), Xb(P, B, f), EV(B)), trM(wk2(dlb(B, x), Xb(P, B, f)),
+       trM(ra3(Xb(P, B, f), qm, x, EV(B)), syM(ra4(x, hat3b(KK(B), X'(P, B, f), I, B, G3(P, B, f)))))))))))
+let y2 (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) : (U'(P, B, f), I |> P) := LI(P, B, f, d, U'(P, B, f), u'(P, B, f, ups(I; x0)), u'(P, B, f, ups(I; x1)), GG(P, B, f), al'(P, B, f, ups(I; x0)), al'(P, B, f, ups(I; x1)))
+let y2o (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) : mcomp(f; y2(P, B, f, d)) == GG(P, B, f) := LIo(P, B, f, d, od, U'(P, B, f), u'(P, B, f, ups(I; x0)), u'(P, B, f, ups(I; x1)), GG(P, B, f), al'(P, B, f, ups(I; x0)), al'(P, B, f, ups(I; x1)))
+let y3 (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) : (KK(B), X'(P, B, f), I |> P) := mcomp(y2(P, B, f, d); uten(KK(B), X'(P, B, f)), _)
+coh ra5 (A W T J P B : *) (u : (A, W |> T)) (y : (T, J |> P)) (f : P -> B) (k : (T, J |> B)) (c : mcomp(f; y) == k) : mcomp(f; mcomp(y; u, _)) == mcomp(k; u, _)
+let y3o (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) : mcomp(f; y3(P, B, f, d)) == G3(P, B, f) := tr3m(ra5(uten(KK(B), X'(P, B, f)), y2o(P, B, f, d, od)), hat3b(KK(B), X'(P, B, f), I, B, G3(P, B, f)))
+-- maps out of A, (W (x) J)
+let hatR (A W J Z : *) (g : (A, W, J |> Z)) : (A, Ten(W, J) |> Z) := mcomp(evl(A, Z); _, hat(W, J, lres(A, Z), R3L(A, W, J, Z, g)))
+coh rb1 (W J T L : *) (u : (W, J |> T)) (h : T -> L) (k : (W, J |> L)) (c : mcomp(h; u) == k) (A Z : *) (v : (A, L |> Z)) : mcomp(mcomp(v; _, h); _, u) == mcomp(v; _, k)
+let hatRb (A W J Z : *) (g : (A, W, J |> Z)) : mcomp(hatR(A, W, J, Z, g); _, uten(W, J)) == g := tr3m(rb1(hatb(W, J, lres(A, Z), R3L(A, W, J, Z, g)), evl(A, Z)), R3Lb(A, W, J, Z, g))
+coh rb2 (W J T L : *) (u : (W, J |> T)) (h : T -> L) (A Z : *) (v : (A, L |> Z)) (g : (A, T |> Z)) (c : mcomp(v; _, h) == g) : mcomp(v; _, mcomp(h; u)) == mcomp(g; _, u)
+let tuR (A W J Z : *) (g g' : (A, Ten(W, J) |> Z)) (c : mcomp(g; _, uten(W, J)) == mcomp(g'; _, uten(W, J))) : g == g'
+  := trM(syM(resLb(A, Ten(W, J), Z, g)), trM(pd1(tu(W, J, lres(A, Z), resL(A, Ten(W, J), Z, g), resL(A, Ten(W, J), Z, g'), RL2(A, W, J, Z, mcomp(resL(A, Ten(W, J), Z, g); uten(W, J)), mcomp(resL(A, Ten(W, J), Z, g'); uten(W, J)),
+       tr3m(rb2(uten(W, J), resLb(A, Ten(W, J), Z, g)), tr3m(c, sy3m(rb2(uten(W, J), resLb(A, Ten(W, J), Z, g'))))))), evl(A, Z)), resLb(A, Ten(W, J), Z, g')))
+coh rb3 (W J T : *) (u : (W, J |> T)) (A P B : *) (l : (A, T |> P)) (k : (A, W, J |> P)) (c : mcomp(l; _, u) == k) (f : P -> B) : mcomp(mcomp(f; l); _, u) == mcomp(f; k)
+let W' (P B : *) (f : P -> B) := Ten(X'(P, B, f), I)
+let bW (P B : *) (f : P -> B) : W'(P, B, f) -> Q := hat(X'(P, B, f), I, Q, mb'(P, B, f))
+let lW (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) : (KK(B), W'(P, B, f) |> P) := hatR(KK(B), X'(P, B, f), I, P, y3(P, B, f, d))
+let hW (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) : mcomp(f; lW(P, B, f, d)) == mcomp(EV(B); _, bW(P, B, f))
+  := tuR(KK(B), X'(P, B, f), I, B, mcomp(f; lW(P, B, f, d)), mcomp(EV(B); _, bW(P, B, f)), tr3m(rb3(hatRb(KK(B), X'(P, B, f), I, P, y3(P, B, f, d)), f), tr3m(y3o(P, B, f, d, od), sy3m(rb1(hatb(X'(P, B, f), I, Q, mb'(P, B, f)), EV(B))))))
+let X'm (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) : (X'(P, B, f), I |> X'(P, B, f)) := mcomp(XM(P, B, f, W'(P, B, f), bW(P, B, f), lW(P, B, f, d), hW(P, B, f, d, od)); uten(X'(P, B, f), I))
+let X'mb (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) : mcomp(Xb(P, B, f); X'm(P, B, f, d, od)) == mb'(P, B, f)
+  := trM(syM(ma1(uten(X'(P, B, f), I), XM(P, B, f, W'(P, B, f), bW(P, B, f), lW(P, B, f, d), hW(P, B, f, d, od)), Xb(P, B, f))), trM(ma2(uten(X'(P, B, f), I), XMb(P, B, f, W'(P, B, f), bW(P, B, f), lW(P, B, f, d), hW(P, B, f, d, od))), hatb(X'(P, B, f), I, Q, mb'(P, B, f))))
+-- Part 13: the lift of all cubes
+let lam (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : Q -> X'(P, B, f) := qt(X'(P, B, f), X'a(P, B, f, s, os), X'm(P, B, f, d, od))
+let lamb (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : comp(lam(P, B, f, d, od, s, os), Xb(P, B, f)) == id(Q)
+  := tr(sy(qtu(Q, qa, qm, comp(lam(P, B, f, d, od, s, os), Xb(P, B, f)), tr(EP(qta(X'(P, B, f), X'a(P, B, f, s, os), X'm(P, B, f, d, od)), Xb(P, B, f)), XMb(P, B, f, T0, qa, l0(P, B, s), h0'(P, B, f, s, os))),
+         nb1(Q, I, X'(P, B, f), Q, qm, lam(P, B, f, d, od, s, os), X'm(P, B, f, d, od), qtm(X'(P, B, f), X'a(P, B, f, s, os), X'm(P, B, f, d, od)), Xb(P, B, f), qm, X'mb(P, B, f, d, od)))), qtu(Q, qa, qm, id(Q), ruE(qa), syM(mn1(qm))))
+let LQ' (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : (KK(B), Q |> P) := mcomp(LX(P, B, f); _, lam(P, B, f, d, od, s, os))
+coh rc2 (A Q B : *) (v : (A, Q |> B)) : mcomp(v; _, id(Q)) == v
+coh rc1a (W X : *) (h : W -> X) (A P B : *) (l : (A, X |> P)) (f : P -> B) (k : (A, X |> B)) (c : mcomp(f; l) == k) : mcomp(f; mcomp(l; _, h)) == mcomp(k; _, h)
+coh rc1b (W X Q : *) (h : W -> X) (b : X -> Q) (i : W -> Q) (c : comp(h, b) == i) (A B : *) (v : (A, Q |> B)) : mcomp(mcomp(v; _, b); _, h) == mcomp(v; _, i)
+let LQo (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : mcomp(f; LQ'(P, B, f, d, od, s, os)) == EV(B)
+  := trM(rc1a(lam(P, B, f, d, od, s, os), LXo(P, B, f)), trM(rc1b(lamb(P, B, f, d, od, s, os), EV(B)), rc2(EV(B))))
+-- Part 17: V (x) W == V x W for V a core
+let TC (X W : *) : Tensor(Core(X), W) == Times(Core(X), W) := TW(Core(X), W, hc(Core(X), CY(X), CYo(X)), hd(Core(X), CY(X), CYo(X)))
+let TCo (X W : *) : abs(TC(X, W)) == can(Core(X), W) := TWo(Core(X), W, hc(Core(X), CY(X), CYo(X)), hd(Core(X), CY(X), CYo(X)))
+-- parallel arrows into N are equal
+coh sn1 (V N : *) (x y : V -> N) (c d : x == y) (e : c == d) : abs(c) == abs(d)
+let eqN (V : *) (x y : V -> N) (a b : x -> y) : a == b := tr2(sy2(eqe(a)), tr2(sn1(uip(eqc(a), eqc(b))), eqe(b)))
+let CNu (E A : *) (p : E -> N) (x : A -> N) (V : *) (h k : V -> CC(E, A, N, p, x)) (qe : comp(h, cce(E, A, N, p, x)) == comp(k, cce(E, A, N, p, x))) (qb : comp(h, ccb(E, A, N, p, x)) == comp(k, ccb(E, A, N, p, x))) : h == k
+  := tr(sy(mu(E, A, N, p, x, V, comp(k, cce(E, A, N, p, x)), comp(k, ccb(E, A, N, p, x)), mfw(rf(comp(k, cce(E, A, N, p, x))), rf(comp(k, ccb(E, A, N, p, x))), ccf(E, A, N, p, x)), h, qe, qb, eqN(V, comp(comp(k, cce(E, A, N, p, x)), p), comp(comp(k, ccb(E, A, N, p, x)), x), mfw(qe, qb, ccf(E, A, N, p, x)), mfw(rf(comp(k, cce(E, A, N, p, x))), rf(comp(k, ccb(E, A, N, p, x))), ccf(E, A, N, p, x))))),
+        mu(E, A, N, p, x, V, comp(k, cce(E, A, N, p, x)), comp(k, ccb(E, A, N, p, x)), mfw(rf(comp(k, cce(E, A, N, p, x))), rf(comp(k, ccb(E, A, N, p, x))), ccf(E, A, N, p, x)), k, rf(comp(k, cce(E, A, N, p, x))), rf(comp(k, ccb(E, A, N, p, x))), rf2(mfw(rf(comp(k, cce(E, A, N, p, x))), rf(comp(k, ccb(E, A, N, p, x))), ccf(E, A, N, p, x)))))
+-- Part 18: a cube over V becomes a map out of V x Q, by rho
+let nq (V : *) (q : V -> N) : Times(V, Q) -> Times(N, Q) := pairing(N, Q, Times(V, Q), comp(pa(V, Q), q), pb(V, Q))
+let rq (V : *) (q : V -> N) : Times(V, Q) -> Q := comp(nq(V, q), rhoT)
+let rqp (V : *) (q : V -> N) : comp(rq(V, q), qp) == comp(pa(V, Q), q) := tr(a3(nq(V, q), rhoTp), pra_e(N, Q, Times(V, Q), comp(pa(V, Q), q), pb(V, Q)))
+let E1_e (V : *) (q : V -> N) : Times(V, Q) -> CC(Q, V, N, qp, q) := mk(Q, V, N, qp, q, Times(V, Q), rq(V, q), pa(V, Q), abs(rqp(V, q)))
+let j1 (V : *) (q : V -> N) : CC(Q, V, N, qp, q) -> Times(V, Q) := pairing(V, Q, CC(Q, V, N, qp, q), ccb(Q, V, N, qp, q), cce(Q, V, N, qp, q))
+let jn (V : *) (q : V -> N) : comp(j1(V, q), nq(V, q)) == comp(cce(Q, V, N, qp, q), dlt)
+  := TM1(N, Q, CC(Q, V, N, qp, q), comp(j1(V, q), nq(V, q)), comp(cce(Q, V, N, qp, q), dlt),
+       tr(a3(j1(V, q), pra_e(N, Q, Times(V, Q), comp(pa(V, Q), q), pb(V, Q))), tr(EP(pra_e(V, Q, CC(Q, V, N, qp, q), ccb(Q, V, N, qp, q), cce(Q, V, N, qp, q)), q), tr(sy(eqc(ccf(Q, V, N, qp, q))), sy(a3(cce(Q, V, N, qp, q), pra_e(N, Q, Q, qp, id(Q))))))),
+       tr(a3(j1(V, q), prb(N, Q, Times(V, Q), comp(pa(V, Q), q), pb(V, Q))), tr(prb(V, Q, CC(Q, V, N, qp, q), ccb(Q, V, N, qp, q), cce(Q, V, N, qp, q)), tr(sy(ruE(cce(Q, V, N, qp, q))), sy(a3(cce(Q, V, N, qp, q), prb(N, Q, Q, qp, id(Q))))))))
+let jr (V : *) (q : V -> N) : comp(j1(V, q), rq(V, q)) == cce(Q, V, N, qp, q) := tr(sy(asE(j1(V, q), nq(V, q), rhoT)), tr(wr(jn(V, q), rhoT), tr(a3(cce(Q, V, N, qp, q), dr1_e), ruE(cce(Q, V, N, qp, q)))))
+let jE (V : *) (q : V -> N) : comp(j1(V, q), E1_e(V, q)) == id(CC(Q, V, N, qp, q))
+  := CNu(Q, V, qp, q, CC(Q, V, N, qp, q), comp(j1(V, q), E1_e(V, q)), id(CC(Q, V, N, qp, q)),
+       tr(a3(j1(V, q), me(Q, V, N, qp, q, Times(V, Q), rq(V, q), pa(V, Q), abs(rqp(V, q)))), tr(jr(V, q), sy(luE(cce(Q, V, N, qp, q))))),
+       tr(a3(j1(V, q), mb(Q, V, N, qp, q, Times(V, Q), rq(V, q), pa(V, Q), abs(rqp(V, q)))), tr(pra_e(V, Q, CC(Q, V, N, qp, q), ccb(Q, V, N, qp, q), cce(Q, V, N, qp, q)), sy(luE(ccb(Q, V, N, qp, q))))))
+-- Part 19: so it lifts along f, for V a core
+let eh (B : *) (X : *) (q : Core(X) -> N) (e : CC(Q, Core(X), N, qp, q) -> B) : (Core(X), Q |> B) := mcomp(comp(E1_e(Core(X), q), e); cn2(Core(X), Q))
+let kp (B : *) (X : *) (q : Core(X) -> N) (e : CC(Q, Core(X), N, qp, q) -> B) : Core(X) -> KK(B) := CL(X, rres(B, Q), resR(Core(X), Q, B, eh(B, X, q, e)))
+let kpb (B : *) (X : *) (q : Core(X) -> N) (e : CC(Q, Core(X), N, qp, q) -> B) : mcomp(EV(B); kp(B, X, q, e), _) == eh(B, X, q, e) := qa1(CLi(X, rres(B, Q), resR(Core(X), Q, B, eh(B, X, q, e))), resRb(Core(X), Q, B, eh(B, X, q, e)))
+let le (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (X : *) (q : Core(X) -> N) (e : CC(Q, Core(X), N, qp, q) -> B) : (Core(X), Q |> P) := mcomp(LQ'(P, B, f, d, od, s, os); kp(B, X, q, e), _)
+let leo (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (X : *) (q : Core(X) -> N) (e : CC(Q, Core(X), N, qp, q) -> B) : mcomp(f; le(P, B, f, d, od, s, os, X, q, e)) == eh(B, X, q, e) := trM(ra1(kp(B, X, q, e), LQo(P, B, f, d, od, s, os)), kpb(B, X, q, e))
+let lt' (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (X : *) (q : Core(X) -> N) (e : CC(Q, Core(X), N, qp, q) -> B) : Times(Core(X), Q) -> P := hT(Core(X), Q, TC(X, Q), P, le(P, B, f, d, od, s, os, X, q, e))
+let lto (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (X : *) (q : Core(X) -> N) (e : CC(Q, Core(X), N, qp, q) -> B) : comp(lt'(P, B, f, d, od, s, os, X, q, e), f) == comp(E1_e(Core(X), q), e)
+  := TE(Core(X), Q, TC(X, Q), TCo(X, Q), B, comp(lt'(P, B, f, d, od, s, os, X, q, e), f), comp(E1_e(Core(X), q), e), trM(ma1(cn2(Core(X), Q), lt'(P, B, f, d, od, s, os, X, q, e), f), trM(ma3(hTb(Core(X), Q, TC(X, Q), TCo(X, Q), P, le(P, B, f, d, od, s, os, X, q, e)), f), leo(P, B, f, d, od, s, os, X, q, e))))
+let lf (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (X : *) (q : Core(X) -> N) (e : CC(Q, Core(X), N, qp, q) -> B) : CC(Q, Core(X), N, qp, q) -> P := comp(j1(Core(X), q), lt'(P, B, f, d, od, s, os, X, q, e))
+let lfo (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (X : *) (q : Core(X) -> N) (e : CC(Q, Core(X), N, qp, q) -> B) : comp(lf(P, B, f, d, od, s, os, X, q, e), f) == e := tr(a3(j1(Core(X), q), lto(P, B, f, d, od, s, os, X, q, e)), tr(sy(asE(j1(Core(X), q), E1_e(Core(X), q), e)), tr(wr(jE(Core(X), q), e), luE(e))))
+-- Part 20: Cubes(f), and its cubes
+let ph (P B : *) (f : P -> B) : Cubes(P) -> Cubes(B) := pl(Q, N, qp, B, Cubes(P), px(Q, N, qp, P), comp(pev(Q, N, qp, P), f))
+let phx (P B : *) (f : P -> B) : comp(ph(P, B, f), px(Q, N, qp, B)) == px(Q, N, qp, P) := lx(Q, N, qp, B, Cubes(P), px(Q, N, qp, P), comp(pev(Q, N, qp, P), f))
+let cube_is (P B : *) (f : P -> B) : cube_map(P, B, f) == CL(Cubes(P), Cubes(B), comp(incl(Cubes(P)), ph(P, B, f))) := rf(cube_map(P, B, f))
+let Eph (P B : *) (f : P -> B) (V : *) (h : V -> Cubes(P)) (x : V -> N) (i : comp(h, px(Q, N, qp, P)) == x) (i' : comp(comp(h, ph(P, B, f)), px(Q, N, qp, B)) == x)
+  : comp(cm(Q, V, Pi(qp, B), N, qp, x, px(Q, N, qp, B), comp(h, ph(P, B, f)), i'), pev(Q, N, qp, B)) == comp(comp(cm(Q, V, Pi(qp, P), N, qp, x, px(Q, N, qp, P), h, i), pev(Q, N, qp, P)), f)
+  := tr(wr(tr(cmc(qp, uip(i', cpt(h, ph(P, B, f), phx(P, B, f), i))), cmcmp(Q, V, Cubes(P), Cubes(B), N, qp, x, px(Q, N, qp, P), px(Q, N, qp, B), h, i, ph(P, B, f), phx(P, B, f))), pev(Q, N, qp, B)),
+     tr(asE(cm(Q, V, Cubes(P), N, qp, x, px(Q, N, qp, P), h, i), cm(Q, Cubes(P), Cubes(B), N, qp, px(Q, N, qp, P), px(Q, N, qp, B), ph(P, B, f), phx(P, B, f)), pev(Q, N, qp, B)),
+     tr(wl(cm(Q, V, Cubes(P), N, qp, x, px(Q, N, qp, P), h, i), lv(Q, N, qp, B, Cubes(P), px(Q, N, qp, P), comp(pev(Q, N, qp, P), f))), sy(asE(cm(Q, V, Cubes(P), N, qp, x, px(Q, N, qp, P), h, i), pev(Q, N, qp, P), f)))))
+-- Cubes(f) is monic
+let phm (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) (V : *) (u v : V -> Cubes(P)) (c : comp(v, ph(P, B, f)) == comp(u, ph(P, B, f))) (iv : comp(v, px(Q, N, qp, P)) == comp(u, px(Q, N, qp, P))) : u == v
+  := tr(sy(lu(Q, N, qp, P, V, comp(u, px(Q, N, qp, P)), comp(cm(Q, V, Pi(qp, P), N, qp, comp(u, px(Q, N, qp, P)), px(Q, N, qp, P), u, rf(comp(u, px(Q, N, qp, P)))), pev(Q, N, qp, P)), u, rf(comp(u, px(Q, N, qp, P))), rf(comp(cm(Q, V, Pi(qp, P), N, qp, comp(u, px(Q, N, qp, P)), px(Q, N, qp, P), u, rf(comp(u, px(Q, N, qp, P)))), pev(Q, N, qp, P))))),
+        lu(Q, N, qp, P, V, comp(u, px(Q, N, qp, P)), comp(cm(Q, V, Pi(qp, P), N, qp, comp(u, px(Q, N, qp, P)), px(Q, N, qp, P), u, rf(comp(u, px(Q, N, qp, P)))), pev(Q, N, qp, P)), v, iv,
+          mono(P, B, f, d, od, e, CC(Q, V, N, qp, comp(u, px(Q, N, qp, P))), comp(cm(Q, V, Pi(qp, P), N, qp, comp(u, px(Q, N, qp, P)), px(Q, N, qp, P), v, iv), pev(Q, N, qp, P)), comp(cm(Q, V, Pi(qp, P), N, qp, comp(u, px(Q, N, qp, P)), px(Q, N, qp, P), u, rf(comp(u, px(Q, N, qp, P)))), pev(Q, N, qp, P)),
+            tr(sy(Eph(P, B, f, V, v, comp(u, px(Q, N, qp, P)), iv, tr(a3(v, phx(P, B, f)), iv))), tr(wr(cmk(qp, tr(a3(v, phx(P, B, f)), iv), c), pev(Q, N, qp, B)), Eph(P, B, f, V, u, comp(u, px(Q, N, qp, P)), rf(comp(u, px(Q, N, qp, P))), tr(sy(wr(c, px(Q, N, qp, B))), tr(a3(v, phx(P, B, f)), iv)))))))) 
+-- Part 21: the lift of all cubes of B
+let cq0 (B : *) : Core(Cubes(B)) -> N := comp(incl(Cubes(B)), px(Q, N, qp, B))
+let ce (B : *) : CC(Q, Core(Cubes(B)), N, qp, cq0(B)) -> B := comp(cm(Q, Core(Cubes(B)), Pi(qp, B), N, qp, cq0(B), px(Q, N, qp, B), incl(Cubes(B)), rf(cq0(B))), pev(Q, N, qp, B))
+let s0 (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : Core(Cubes(B)) -> Cubes(P) := pl(Q, N, qp, P, Core(Cubes(B)), cq0(B), lf(P, B, f, d, od, s, os, Cubes(B), cq0(B), ce(B)))
+let s0x (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : comp(s0(P, B, f, d, od, s, os), px(Q, N, qp, P)) == cq0(B) := lx(Q, N, qp, P, Core(Cubes(B)), cq0(B), lf(P, B, f, d, od, s, os, Cubes(B), cq0(B), ce(B)))
+let s0i (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : comp(comp(s0(P, B, f, d, od, s, os), ph(P, B, f)), px(Q, N, qp, B)) == cq0(B) := tr(a3(s0(P, B, f, d, od, s, os), phx(P, B, f)), s0x(P, B, f, d, od, s, os))
+let s0o (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : comp(s0(P, B, f, d, od, s, os), ph(P, B, f)) == incl(Cubes(B))
+  := tr(sy(lu(Q, N, qp, B, Core(Cubes(B)), cq0(B), ce(B), comp(s0(P, B, f, d, od, s, os), ph(P, B, f)), s0i(P, B, f, d, od, s, os), tr(Eph(P, B, f, Core(Cubes(B)), s0(P, B, f, d, od, s, os), cq0(B), s0x(P, B, f, d, od, s, os), s0i(P, B, f, d, od, s, os)), tr(wr(lv(Q, N, qp, P, Core(Cubes(B)), cq0(B), lf(P, B, f, d, od, s, os, Cubes(B), cq0(B), ce(B))), f), lfo(P, B, f, d, od, s, os, Cubes(B), cq0(B), ce(B)))))),
+        lu(Q, N, qp, B, Core(Cubes(B)), cq0(B), ce(B), incl(Cubes(B)), rf(cq0(B)), rf(ce(B))))
+let sg (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : Core(Cubes(B)) -> Core(Cubes(P)) := CL(Cubes(B), Cubes(P), s0(P, B, f, d, od, s, os))
+let cmi' (P B : *) (f : P -> B) : comp(cube_map(P, B, f), incl(Cubes(B))) == comp(incl(Cubes(P)), ph(P, B, f)) := CLi(Cubes(P), Cubes(B), comp(incl(Cubes(P)), ph(P, B, f)))
+let sg1 (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : comp(sg(P, B, f, d, od, s, os), cube_map(P, B, f)) == id(Core(Cubes(B)))
+  := CM_e(Cubes(B), Cubes(B), comp(sg(P, B, f, d, od, s, os), cube_map(P, B, f)), id(Core(Cubes(B))), tr(a3(sg(P, B, f, d, od, s, os), cmi'(P, B, f)), tr(sy(asE(sg(P, B, f, d, od, s, os), incl(Cubes(P)), ph(P, B, f))), tr(wr(CLi(Cubes(B), Cubes(P), s0(P, B, f, d, od, s, os)), ph(P, B, f)), tr(s0o(P, B, f, d, od, s, os), sy(luE(incl(Cubes(B)))))))))
+let sg2c (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : comp(comp(cube_map(P, B, f), s0(P, B, f, d, od, s, os)), ph(P, B, f)) == comp(incl(Cubes(P)), ph(P, B, f)) := tr(a3(cube_map(P, B, f), s0o(P, B, f, d, od, s, os)), cmi'(P, B, f))
+let sg2x (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : comp(comp(cube_map(P, B, f), s0(P, B, f, d, od, s, os)), px(Q, N, qp, P)) == comp(incl(Cubes(P)), px(Q, N, qp, P)) := tr(a3(cube_map(P, B, f), s0x(P, B, f, d, od, s, os)), tr(sy(asE(cube_map(P, B, f), incl(Cubes(B)), px(Q, N, qp, B))), tr(wr(cmi'(P, B, f), px(Q, N, qp, B)), a3(incl(Cubes(P)), phx(P, B, f)))))
+let sg2 (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) : comp(cube_map(P, B, f), sg(P, B, f, d, od, s, os)) == id(Core(Cubes(P)))
+  := CM_e(Cubes(P), Cubes(P), comp(cube_map(P, B, f), sg(P, B, f, d, od, s, os)), id(Core(Cubes(P))), tr(a3(cube_map(P, B, f), CLi(Cubes(B), Cubes(P), s0(P, B, f, d, od, s, os))), tr(sy(phm(P, B, f, d, od, s, os, e, Core(Cubes(P)), incl(Cubes(P)), comp(cube_map(P, B, f), s0(P, B, f, d, od, s, os)), sg2c(P, B, f, d, od, s, os), sg2x(P, B, f, d, od, s, os))), sy(luE(incl(Cubes(P)))))))
+let CE_e (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) : Cube(P) == Cube(B) := eqv(cube_map(P, B, f), sg(P, B, f, d, od, s, os), sg1(P, B, f, d, od, s, os), sg(P, B, f, d, od, s, os), sg2(P, B, f, d, od, s, os, e))
+let CEo (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) : abs(CE_e(P, B, f, d, od, s, os, e)) == cube_map(P, B, f) := eqvo(cube_map(P, B, f), sg(P, B, f, d, od, s, os), sg1(P, B, f, d, od, s, os), sg(P, B, f, d, od, s, os), sg2(P, B, f, d, od, s, os, e))
+import "209-cubes-from-fill.ktt"
+-- (E')
+let full_eq (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) : P == B := cubes(P, B, f, CE_e(P, B, f, d, od, s, os, e), CEo(P, B, f, d, od, s, os, e))
+let full_eq_over (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) : abs(full_eq(P, B, f, d, od, s, os, e)) == f := cubes_over(P, B, f, CE_e(P, B, f, d, od, s, os, e), CEo(P, B, f, d, od, s, os, e))
+fail "the equality is over f, not over another map" (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) (h : P -> B) : abs(full_eq(P, B, f, d, od, s, os, e)) == h := full_eq_over(P, B, f, d, od, s, os, e)
+fail "without the section on the core" (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) : P == B := full_eq(P, B, f, d, od, s, refl(comp(s, f)), e)
+fail "without the uniqueness of the arrow" (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (s : Core(B) -> P) (os : comp(s, f) == incl(B)) : P == B := full_eq(P, B, f, d, od, s, os, refl(whiskL(ups(FO(P, B, f); h), d)))
+-- the entries d, od, e and oe of a full image have these types
+check "for a full image" (L G : *) (g : G -> L) (s : Core(L) -> Img(G, L, g)) (os : comp(s, ups(Img(G, L, g); p)) == incl(L)) : Img(G, L, g) == L
+  := full_eq(Img(G, L, g), L, ups(Img(G, L, g); p), ups(Img(G, L, g); d), ups(Img(G, L, g); od), s, os, ups(Img(G, L, g); e))

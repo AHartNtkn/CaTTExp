@@ -1186,6 +1186,17 @@ impl Checker {
         self.st.tm(Tm::Coh(h, sig))
     }
 
+    /// |c| in the gap of the type t, for c between maps
+    pub(crate) fn abs_like(&mut self, c: TmId, t: TyId) -> R<TmId> {
+        if !matches!(self.st.tyd(t), Ty::Gap(..)) {
+            return self.coh_abs(c);
+        }
+        let (b, x, y) = self.cell_parts(t, "|c|")?;
+        let r = self.abs_first(b, x, y, c);
+        self.infer(r)?;
+        Ok(r)
+    }
+
     /// |c| in the first gap, for c : x ≡ y between maps
     fn abs_first(&mut self, b: TyId, x: TmId, y: TmId, c: TmId) -> TmId {
         let mut es = self.sphere(1);

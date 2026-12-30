@@ -10,7 +10,7 @@
 //! are in over.ktt, and the words in word.rs.
 
 use super::cell::{round, split, swap};
-use super::con::R;
+use super::con::{Ctr, R};
 use super::point::{app, Pts, STUCK, V};
 use super::word::*;
 use crate::check::Checker;
@@ -603,7 +603,16 @@ impl<'a> Pts<'a> {
         let xd = dir(ck, x, inv)?;
         let k = at(ck, lp, xd, lq)?;
         let (u, v) = sides(ck, k)?;
-        let Tm::Coh(h, vals) = ck.st.tmd(x).clone() else {
+        // a coherence that is no composite of the cells in it is a letter
+        let parts = match ck.st.tmd(x).clone() {
+            Tm::Coh(h, vals) => match chain(ck, h, inv) {
+                Ok(els) => Some((h, vals, els)),
+                Err(e) if e.contains("internal") => return Err(e),
+                Err(_) => None,
+            },
+            _ => None,
+        };
+        let Some((h, vals, els)) = parts else {
             if let Some(r) = self.leg_cell(pre, x, inv, post, k)? {
                 return Ok(r);
             }
@@ -660,7 +669,6 @@ impl<'a> Pts<'a> {
             })?;
             return Ok((vec![a], w));
         };
-        let els = chain(ck, h, inv)?;
         let j = joined(ck, h, &vals, inv, &els)?;
         let ks = els.iter().map(|e| step(ck, &vals, e)).collect::<R<Vec<_>>>()?;
         // k ≡ pre ; ((k₁ ; … ; kₙ) ; post) ≡ the composite of the pre ; (kᵢ ; post)
@@ -1330,22 +1338,136 @@ impl<'a> Pts<'a> {
     }
 
     /// The point (e, s, g) over d as (e, a, g) over x, for s ; d and a ; x the
-    /// same word. It is a closure: what came before is found again when the
-    /// closure is evaluated, for the shorter path g.
+    /// same word. With π : (e, s, g) ≡ t it is made from t, as
+    /// (t ; pe, a, (t ▹ o) ; (κ ▹ d)) with κ : t ; pb ≡ s. So its path is read
+    /// off the value of t, and the letters of g do not come back.
     fn rebase(&mut self, st: St, e: TmId, x: TmId, a: &[TmId]) -> R<St> {
+        self.step("point over another map to the base");
         let top = self.ck.top_obj();
         let s = match line(self.ck, a)? { Some(s) => s, None => self.ck.id(top)? };
+        let d = st.pb.d;
         let pb = Pb { s: ends(self.ck, x)?.0, d: x, ..st.pb };
-        let (u, v) = (self.ck.comp(st.s, st.pb.d)?, self.ck.comp(s, x)?);
+        let (u, v) = (self.ck.comp(st.s, d)?, self.ck.comp(s, x)?);
         let c = pure(self.ck, u, v)?;
         let g = tr(self.ck, st.g, c)?;
-        // (e, s, g) ≡ itself
-        let q = {
-            let r = free_refl(self.ck, g)?;
-            self.lem("MOVG", pb, &[top, e, s, g, g, r])?
+        let (q, t) = self.sides(st.pi)?;
+        let (_, o) = self.io(q)?;
+        let Tm::Sg(SgK::Car(0), b, _) = self.ck.st.tmd(o).clone() else { return Err("internal: base change".into()) };
+        let (pe, ps, po) = (self.part(b, 1), self.part(b, 2), self.part(b, 3));
+        let old = [top, e, st.s, st.g];
+        let (ke, kb) = (self.lem("PKE", st.pb, &old)?, self.lem("PKB", st.pb, &old)?);
+        // the path of y, for k : y ; pb ≡ s
+        let along = |ck: &mut Checker, y: TmId, k: TmId| -> R<TmId> {
+            let l = wl(ck, y, po)?;
+            let (e1, w1) = sides(ck, l)?;
+            let e2 = ck.comp(y, pe)?;
+            let from = ck.comp(e2, pb.p)?;
+            let h = pure(ck, from, e1)?;
+            let m = wr(ck, k, d)?;
+            let to = sides(ck, m)?.0;
+            let j = pure(ck, w1, to)?;
+            let l = tr(ck, h, l)?;
+            let l = tr(ck, l, j)?;
+            let l = tr(ck, l, m)?;
+            tr(ck, l, c)
         };
-        self.step("point over another map to the base");
-        self.state(pb, q)
+        // (e, a, g) ≡ (q ; pe, a, its path)
+        let gq = along(self.ck, q, kb)?;
+        let e1 = self.ck.comp(q, pe)?;
+        let w = self.lem("MVF", pb, &[top, e1, s, e, ke, g])?;
+        let kp = wr(self.ck, ke, pb.p)?;
+        let g2 = tr(self.ck, kp, g)?;
+        let sm = self.same(g2, gq)?;
+        let w2 = self.lem("MOVG", pb, &[top, e1, s, g2, gq, sm])?;
+        let w = self.ck.esym1(w)?;
+        let w = self.ck.etr_any(w, w2)?;
+        // then along π, with κ = (π⁻¹ ▹ pb) ; kb
+        let ctr = Ctr::Pt { flip: false, u: q, y: t, c: st.pi };
+        let kappa = |ck: &mut Checker, z: TmId| -> R<TmId> {
+            let z = wr(ck, z, ps)?;
+            let z = sy(ck, z)?;
+            tr(ck, z, kb)
+        };
+        let r = self.ck.refl(q)?;
+        let k1 = kappa(self.ck, r)?;
+        let gr = along(self.ck, q, k1)?;
+        let sm = self.along_refl(q, pe, ps, po, kb, d, pb, c, gq, gr)?;
+        let w3 = self.lem("MOVG", pb, &[top, e1, s, gq, gr, sm])?;
+        let (l, r1) = self.sides(w3)?;
+        let Tm::Sg(k0, b0, _) = self.ck.st.tmd(r1).clone() else { return Err("internal: base change".into()) };
+        let w3 = ctr.carry(self.ck, w3, &mut |ck, _, e| {
+            let k = kappa(ck, e[1])?;
+            let g = along(ck, e[0], k)?;
+            let y = ck.comp(e[0], pe)?;
+            Ok((l, ck.st.tm(Tm::Sg(k0.clone(), b0, vec![top, y, s, g]))))
+        })?;
+        let w = self.ck.etr_any(w, w3)?;
+        self.state(pb, w)
+    }
+
+    /// the path of q with κ = kb is the one with κ = (1 ▹ pb)⁻¹ ; kb
+    #[allow(clippy::too_many_arguments)]
+    fn along_refl(&mut self, q: TmId, pe: TmId, ps: TmId, po: TmId, kb: TmId, d: TmId, pb: Pb, c: TmId, gq: TmId, gr: TmId) -> R<TmId> {
+        let ck = &mut *self.ck;
+        // both end in ((l ; m) ; c), with m = kb ▹ d
+        let _ = (pe, po, pb);
+        let (from, _) = sides(ck, gq)?;
+        let split = |ck: &Checker, g: TmId| -> R<(TmId, TmId)> {
+            // tr(tr(l, m), c)
+            let Tm::Coh(_, a) = ck.st.tmd(g) else { return Err("internal: a path".into()) };
+            let Tm::Coh(_, b) = ck.st.tmd(a[a.len() - 3]) else { return Err("internal: a path".into()) };
+            Ok((b[b.len() - 3], b[b.len() - 1]))
+        };
+        let (l, _) = split(ck, gq)?;
+        let qs = ck.comp(q, ps)?;
+        let (x, y) = ends(ck, q)?;
+        let _ = y;
+        let r = ck.refl(q)?;
+        let z = { let z = wr(ck, r, ps)?; sy(ck, z)? };
+        // (1 ▹ pb)⁻¹ ≡ 1
+        let one = {
+            let mut w = Wd::default();
+            let bq = w.read(ck, q)?;
+            let bs = w.read(ck, ps)?;
+            w.coh(ck, format!("refl whisk {} {}", bq.key(), bs.key()), &mut |ck, w| {
+                let (q, ps) = (w.mk(ck, &bq)?, w.mk(ck, &bs)?);
+                let r = ck.refl(q)?;
+                let z = wr(ck, r, ps)?;
+                let z = sy(ck, z)?;
+                let u = ck.comp(q, ps)?;
+                Ok((z, ck.refl(u)?))
+            })?
+        };
+        let (s, f) = (sides(ck, kb)?.1, from);
+        let sx = ends(ck, qs)?.1;
+        let bx = ends(ck, d)?.1;
+        let end = sides(ck, c)?.1;
+        let args = [x, sx, bx, d, qs, s, f, end, l, z, kb, c, one];
+        let w = free(ck, "along refl".into(), &args, &mut |ck, t, i| {
+            let e = |ck: &mut Checker, a: TmId, b: TmId| -> R<TyId> { let t = ck.infer(a)?; Ok(ck.eqt(t, a, b)) };
+            match i {
+                0..=2 => Ok(ck.st.star),
+                3 => Ok(ck.mapt(t[1], t[2])),
+                4 | 5 => Ok(ck.mapt(t[0], t[1])),
+                6 | 7 => Ok(ck.mapt(t[0], t[2])),
+                8 => { let b = ck.comp(t[4], t[3])?; e(ck, t[6], b) }
+                9 => e(ck, t[4], t[4]),
+                10 => e(ck, t[4], t[5]),
+                11 => { let a = ck.comp(t[5], t[3])?; e(ck, a, t[7]) }
+                12 => { let r = ck.refl(t[4])?; e(ck, t[9], r) }
+                _ => {
+                    let mut one = |ck: &mut Checker, k: TmId| -> R<TmId> { let m = wr(ck, k, t[3])?; let l = tr(ck, t[8], m)?; tr(ck, l, t[11]) };
+                    let a = one(ck, t[10])?;
+                    let k = tr(ck, t[9], t[10])?;
+                    let b = one(ck, k)?;
+                    e(ck, a, b)
+                }
+            }
+        })?;
+        if sides(ck, w)? != (gq, gr) {
+            return Err("internal: the path of a point".into());
+        }
+        Ok(w)
     }
 
     /// (e, s, g) over d, for the point st over D = b ; d: it is st ; B with the

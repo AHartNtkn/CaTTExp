@@ -11,6 +11,9 @@
 -- the fibre over a point is the value of a constant family, with the identity
 -- as inverse data, and Proposition V applies (vignettes 95 and 106).
 -- The lemmas are those of vignettes 92 to 106, 135 and 139.
+-- A copy for the side after ⊗ is made by replacing text (Elab::over_lemmas). The
+-- numbered vignettes use the side `before` only. The copy was tested on vignettes
+-- 217 and on 261, with every `before` taken out.
 let T0 := Last{ (W : *) }
 coh rf (x y : *) (f : x -> y) : f == f
 coh id0 (x y : *) (f : x -> y) : f ->[0] f

@@ -31,7 +31,7 @@ comp :  Inv( [⟦Λ⟧, Z] → [⟦D¹⟧, Z] ×_{[⟦D¹⟧, X]} [⟦Λ⟧, X] 
 
 > **Theorem 1.** In (∞,ω)-categories, f satisfies (unit) and (comp) iff it is discrete Conduché.
 
-*Inputs.* ⊗ preserves colimits in each variable. The free (∞,ω)-category on a loop-free pasting diagram is the strict one, and D¹ ⊗ P is such a diagram when P is (the inputs of `kernel-soundness.md` for 𝔉(Δ)).
+*Inputs.* ⊗ preserves colimits in each variable. The free (∞,ω)-category on a loop-free pasting diagram is the strict one, and D¹ ⊗ P is such a diagram when P is (the inputs of `kernel-soundness.md` for 𝔉(Δ); proved in `strict-equals-weak-steiner.md`, S191).
 
 Let 𝓛 be the class of maps left orthogonal to every discrete Conduché map: the smallest one that contains the collapses and the ∇ᵢₖ and is closed under composition, colimits of arrows and pushout. It has left cancellation: g f ∈ 𝓛 and f ∈ 𝓛 give g ∈ 𝓛.
 

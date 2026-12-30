@@ -130,7 +130,7 @@ Gepner–Heine, *Oriented category theory*, arXiv 2510.10504v2 (read in the PDF,
 - **Remark 3.1.2, Remark 3.5.4.** ∞Cat ⇄ ∞Cat_strict is a monoidal localisation with fully faithful right adjoint, and it induces localisations of enriched categories whose right adjoints (strict oriented Gray-categories into oriented categories) are fully faithful.
 - Thm 1.6.1 / 4.3.1 is the case V = Gray cubes (Θ(□, ⊠)); we use Thm 2.4.8 with a different V.
 
-Take 𝒲 = (∞Cat, lax Gray) and V = W_Θ, the closure of Θ under finite Gray products. W_Θ is small, full, monoidal (unit ∗ ∈ Θ) and dense (it contains Θ). By Campion (arXiv 2311.00205, Cor. 3.5, Thm 3.14, Cor. 3.15; already used for (S4) in `semantics-gaps.md`), its objects are the strict Steiner products ν(λΘ₁ ⊗ … ⊗ λΘ_k), gaunt strict ω-categories. Put
+Take 𝒲 = (∞Cat, lax Gray) and V = W_Θ, the closure of Θ under finite Gray products. W_Θ is small, full, monoidal (unit ∗ ∈ Θ) and dense (it contains Θ). By Campion (arXiv 2311.00205, Cor. 3.5, Cor. 3.15; already used for (S4) in `semantics-gaps.md`), its objects are the strict Steiner products ν(λΘ₁ ⊗ … ⊗ λΘ_k), gaunt strict ω-categories. Put
 
 ```
 Θ^or := Θ(W_Θ),    the finite wedges  S(w₁) ∨ … ∨ S(w_k),  wᵢ ∈ W_Θ.
@@ -150,7 +150,7 @@ Let 𝕋_L be the raw coherator of L: the colimit of free globular extensions ad
 - (H2) For every Γ, the spine inclusion Sp(Γ) = colim_{disks of Γ} yD_k → yΓ is a weak equivalence of 𝓜_or, where D_0 = ∗ and D_k = S(D_{k−1}). *Proof from B.2:* for a local presheaf F, the Segal condition splits F(Γ) over the wedge into the F(ΣΘᵢ), and F(ΣΘᵢ) is the morphism presheaf of F evaluated at Θᵢ, fibred over F(∗)²; that morphism presheaf is in the image of the ∞Cat-nerve on W_Θ, so it sends Θᵢ to the limit over its globular spine (Θ's own Segal condition in ∞Cat). Hence Map(yΓ, F) → Map(Sp Γ, F) is an equivalence for every local F.
 
 Both therefore hold, given **(G): Campion's Gray tensor (used to identify W_Θ with the strict Steiner products) is Gepner–Heine's lax Gray tensor ⊠.** This follows from the sources, modulo a matching of conventions:
-- Campion (arXiv 2311.00205, Theorem A = Cors. 3.15 and 4.6) proves that for n ∈ ℕ ∪ {ω} there is a **unique** monoidal biclosed structure on Cat_n making the inclusion of the lax Gray cubes strong monoidal; and (Cor. 3.5) for a monoidally suitable site S, for instance strongly loop-free Steiner complexes (Example 2.2), the inclusion S → Cat_ω is strong monoidal for the strict Gray tensor, so Gray products of pasting shapes computed strictly are the (∞,ω) ones.
+- Campion (arXiv 2311.00205, Theorem A = Cors. 3.15 and 4.6) proves that for n ∈ ℕ ∪ {ω} there is a **unique** monoidal biclosed structure on Cat_n making the inclusion of the lax Gray cubes strong monoidal; and (Cor. 3.5; for finite complexes proved in `strict-equals-weak-steiner.md`, Corollary 7) for a monoidally suitable site S, for instance strongly loop-free Steiner complexes (Example 2.2), the inclusion S → Cat_ω is strong monoidal for the strict Gray tensor, so Gray products of pasting shapes computed strictly are the (∞,ω) ones.
 - Gepner–Heine's ⊠ is the Day convolution of the cube Gray structure □ⁿ ⊠ □ᵐ = □ⁿ⁺ᵐ descended along P(□) → ∞Cat (Cor. 3.1.1), and it is closed (Example 3.5.3 and §3.1). By Campion's uniqueness the two agree.
 - Residual convention check: that Gepner–Heine's ∞Cat (limit along cores) is Campion's Cat_ω, and that their oriented cubes and Campion's lax Gray cubes carry the same orientation (Gepner–Heine credit Campion for cube density, Cor. 3.1.1).
 

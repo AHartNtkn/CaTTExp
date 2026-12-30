@@ -47,7 +47,9 @@ is taken by main or by an open PR renames its file before merging.
 | 218–224 | (E′) from (cubes): full maps with lifts on cores are equivalences | thread "Add full images to the checker" |
 | 225, 226 | (T-lim) at n ≤ 1 for whole diagrams | thread "Add limits with 2-cells to checker" |
 | 227 | drawn 2-cells | thread "Learn from paper's pasting geometry" |
-| 228 | use_k for k ≥ 2 with several inputs and at every level | thread "Build higher groupoid conditions" |
+| 228 | the directed torus and BN ⊗ BN | thread "Learn from paper's Gray product" |
+| 229–235 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
+| 236 | use_k for k ≥ 2 with several inputs and at every level | thread "Build higher groupoid conditions" |
 
 ## The second check
 
@@ -85,12 +87,13 @@ files import is counted in each, and so is an item without an answer. Most items
 without an answer are large bodies of vignettes 100 to 164 that take longer than
 20 seconds. Those of the run for S170 and those of
 vignettes 165 to 179 are accepted by both when given up to 8 minutes.
-In vignettes 195 to 203, 8 items of their own have no answer within 60 seconds: 197:113, 120,
-123, 130, 198:70 and 200:18, 28, 38. Vignette 201 is not run: its export needs more
-than 12 GB.
+The proofs of the lemmas in vignettes 196, 197, 200, 205 and 213 are opaque definitions, so an
+export holds each of them once. Before that the export of 201 needed more than 12 GB; now it has
+360 MB. In vignettes 195 to 203, 205 to 207 and 213 all items are accepted, but 197 and 200 have proofs that take 1 to 3 minutes
+(`opaque:c1L`, `opaque:l1Uv`, `opaque:m1L`, `opaque:dn_c`), and 198:70 takes 5.
 `ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
 seconds and 9 GB for each. MEM is counted above what the file needs once it is read.
-Exports of more than 200 MB (vignettes 192 to 203) run one at a time.
+Exports of more than 200 MB (vignettes 192 to 203, 205 to 207 and 213) run one at a time.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms

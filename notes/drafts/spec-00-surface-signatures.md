@@ -1,5 +1,7 @@
 # Q0.3 now that signatures and cones are contexts
 
+> **Superseded 2026-12-30.** With the first-or-last rule in the spec, the cell that carries an entry along a morphism is the former (nat), so ≈ is a congruence there and signatures are no longer an exception. The re-indexing of §3 is withdrawn, and the elaborator inserts one comparison at each entry instead (`../surface-faithfulness.md` §1, point 8).
+
 *2026-12-23, thread "Settle what the surface may identify", at the coordinator's request. Ledger S66. Checks the (BREP-cone) exception of Q0.3 against chapter 9 §9.3 as merged (PRs 2991, 3009: signatures and cones are plain contexts, and the user writes the cone entries). [argued, unread]*
 
 ## 1. Answer

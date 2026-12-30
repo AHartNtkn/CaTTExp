@@ -58,7 +58,7 @@ impl Checker {
 
     /// a generic cell with d boundary levels over mt: its variables in order,
     /// pairs first
-    fn globe(&mut self, g: &mut Gen, mt: TyId, d: usize, nm: &str) -> TmId {
+    pub(crate) fn globe(&mut self, g: &mut Gen, mt: TyId, d: usize, nm: &str) -> TmId {
         let mut ty = mt;
         for i in 0..d {
             let a = g.v(self, &format!("{}s{}", nm, i), ty);
@@ -68,14 +68,14 @@ impl Checker {
         g.v(self, nm, ty)
     }
 
-    fn globe_args(&self, pairs: &[(TmId, TmId)], x: TmId) -> Vec<TmId> {
+    pub(crate) fn globe_args(&self, pairs: &[(TmId, TmId)], x: TmId) -> Vec<TmId> {
         let mut v: Vec<TmId> = pairs.iter().flat_map(|&(a, b)| [a, b]).collect();
         v.push(x);
         v
     }
 
     /// h ◃ x (left) or x ▹ h for a map h and a cell x of any dimension
-    fn wmap(&mut self, x: TmId, h: TmId, left: bool) -> R<TmId> {
+    pub(crate) fn wmap(&mut self, x: TmId, h: TmId, left: bool) -> R<TmId> {
         let (mt, pairs) = self.sph(x)?;
         let d = pairs.len();
         if d <= 1 {

@@ -52,10 +52,11 @@ is taken by main or by an open PR renames its file before merging.
 | 228 | the directed torus and BN ⊗ BN | thread "Learn from paper's Gray product" |
 | 229–235 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
 | 236 | use_k for k ≥ 2 with several inputs and at every level | thread "Build higher groupoid conditions" |
-| 237–243 | cells in inner gaps: the ends of the free arrow, gluing for I ⊗ U, Theorem A | thread "Build level 3 groupoid inverses" |
+| 237–243 | cells in inner gaps: the ends of the free arrow and of I ⊗ U | thread "Build level 3 groupoid inverses" |
 | 244 | indexes up to rebracketing, on the strict surface | thread "Fill in more proof steps automatically" |
 | 245–249 | attached directed cells are not invertible, and add no invertible cells (S196) | thread "Learn from paper's free categories" |
 | 250 | 2-cells written as string diagrams | thread "Write 2-cells as string diagrams" |
+| 251–259 | inner gaps, continued: the triangle, the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
 
 ## The second check
 

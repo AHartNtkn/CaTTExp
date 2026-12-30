@@ -159,8 +159,18 @@ Definition point_of_itself o s := let es := fld [el o s; carrier] (maps [v 17] (
 Definition first_part (es : list entry) : list entry := match es with
   | over_value w r :: es => over_value_first w r :: es | over_cell w _ _ r :: es => over_cell_first w r :: es | _ => es end.
 Definition cell_of_itself A := over_itself (fld (point Cocart After) A). Definition z_to_z := cell To 1 (maps [v 22] (v 13)) (v 4) (v 4).
+(* A cell r : z ≡ z over the identity, whose second inverse datum is moved along r in a constant type. So r occurs only in its
+   own inverse data. The datum has the right type, and the signature is refused only because it mentions r. *)
+Definition own_letter (o : sign) (s : side) : test * list entry :=
+  let A := cell Eq (gap_at s) (maps [v 25] (v 16)) (v 7) (v 7) in let es := fld (arrow1 o s) A in
+  let '(w, c) := identity_over es in let '(P, Q, m) := value_map es w c in
+  let i := inverse_of_id (total_of es (wk_ty 1 A)) in let i1 := nth 1 i (v 0) in let M := Inv2 P Q m i1 in
+  let i2 := con (ePt true (gap_at s) (maps [v 26] (v 17)) (v 8)) (wk_ty 2 M) (nth 0 i (v 0)) [v 0; v 8] in
+  (J (j_tm (sg_ctx es ++ FC o s) i2 M), valued_by w c [i2; i1] es).
+Definition own_letter_data : list test := [fst (own_letter Cocart After); fst (own_letter Cart Before)].
 Definition uses_itself : list side_condition :=
- [ sg0 First (let '(w, es) := point_of_itself Cocart After in valued es w); sg0 First (let '(w, es) := point_of_itself Cart Before in valued es w);
+ [ sg0 First (snd (own_letter Cocart After)); sg0 First (snd (own_letter Cart Before));
+    sg0 First (let '(w, es) := point_of_itself Cocart After in valued es w); sg0 First (let '(w, es) := point_of_itself Cart Before in valued es w);
    s_any (Sg First (let '(w, es) := point_of_itself Cocart After in first_part (valued es w)));
    sg0 First (cell_of_itself z_to_z); s_any (Sg First (first_part (cell_of_itself z_to_z)));
    sg0 First (over_itself (fld (arrow1 Cocart After) (cell Eq 1 (cell To 1 (maps [v 25] (v 16)) (v 7) (v 7)) (v 2) (v 2))));

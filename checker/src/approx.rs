@@ -40,8 +40,10 @@ pub enum AtomKey {
     Coh(HeadId, Vec<Val>),
     /// an opaque definition, by name, with its arguments' normal forms
     Opq(OpqId, Vec<Val>),
-    /// Λ over an initial model, by the normal form of its body at the
-    /// generic model (congruence under the binder)
+    /// a former or a planar substitution: the node without its arguments, and
+    /// their normal forms. What stands in the node itself (a signature, a
+    /// displayed type) is compared literally
+    Node(Tm, Vec<Val>),
     /// any other term, literally
     Lit(TmId),
 }
@@ -207,7 +209,23 @@ impl Checker {
                 let a = self.ax_atom(AtomKey::Opq(o, args));
                 leaf(a, d)
             }
-
+            n @ (Tm::Sg(..) | Tm::MM(..) | Tm::Res(..) | Tm::Des(..)) => {
+                let (node, sig) = match n {
+                    Tm::Sg(k, b, a) => (Tm::Sg(k, b, vec![]), a),
+                    Tm::MM(k, a) => (Tm::MM(k, vec![]), a),
+                    Tm::Res(k, a) => (Tm::Res(k, vec![]), a),
+                    Tm::Des(k, x) => (Tm::Des(k, 0), vec![x]),
+                    _ => unreachable!(),
+                };
+                let args = sig.iter().map(|&s| self.ax_nf(s)).collect::<R<Vec<_>>>()?;
+                // an empty place has no type of its own; it stands among arguments
+                let d = if matches!(node, Tm::MM(Mm::Slot, _)) { 1 } else {
+                    let ty = self.infer(t)?;
+                    self.st.ty_dim(ty)
+                };
+                let a = self.ax_atom(AtomKey::Node(node, args));
+                leaf(a, d)
+            }
             _ => {
                 let ty = self.infer(t)?;
                 let d = self.st.ty_dim(ty);
@@ -254,11 +272,13 @@ impl Checker {
             let triv = match self.ax.triv.get(&h) {
                 Some(b) => *b,
                 None => {
-                    let b = match self.st.tyv(hd.ty) {
-                        Ty::Arr(_, s, u) => {
+                    let b = match self.st.tyd(hd.ty).clone() {
+                        Ty::Arr(_, s, u) | Ty::Eqv(_, s, u) => {
                             let ns = self.ax_nf_gen(h, s, &dims);
                             let nu = self.ax_nf_gen(h, u, &dims);
-                            matches!((ns, nu), (Ok(a), Ok(b)) if a == b)
+                            // over ≡ entries the ends must agree after the
+                            // contraction too (surface-decision-procedure.md §2)
+                            matches!((ns, nu), (Ok(a), Ok(b)) if a == b) && (!self.is_mixed_head(h) || self.ax_triv_contracted(h))
                         }
                         _ => false,
                     };
@@ -269,7 +289,7 @@ impl Checker {
             if !triv {
                 return Ok(atom(self, args));
             }
-            let Ty::Arr(_, s, _) = self.st.tyv(hd.ty) else { unreachable!() };
+            let (Ty::Arr(_, s, _) | Ty::Eqv(_, s, _)) = self.st.tyd(hd.ty).clone() else { unreachable!() };
             let src = self.ax_inst(s, &args, &dims)?;
             return Ok(Val::Unit(Box::new(src)));
         }
@@ -310,8 +330,11 @@ impl Checker {
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
         let mut bnd: Vec<Option<(usize, usize)>> = vec![None; es.len()];
+        let mut eqv = false;
         for (i, e) in es.iter().enumerate() {
-            if let Ty::Arr(_, s, u) = self.st.tyv(e.ty) {
+            // a cell of type ≡ is read through its arrow (§2.1)
+            eqv |= matches!(self.st.tyd(e.ty), Ty::Eqv(..));
+            if let Ty::Arr(_, s, u) | Ty::Eqv(_, s, u) = self.st.tyv(e.ty) {
                 match (self.st.tmd(s).clone(), self.st.tmd(u).clone()) {
                     (Tm::Lvl(a), Tm::Lvl(b)) => bnd[i] = Some((a as usize, b as usize)),
                     _ => return None,
@@ -319,7 +342,43 @@ impl Checker {
             }
         }
         let all: Vec<usize> = (0..es.len()).collect();
-        lin(&all, 0, dims, &bnd).map(|(e, _)| e)
+        let e = lin(&all, 0, dims, &bnd).map(|(e, _)| e)?;
+        if eqv {
+            // over ≡ entries the type is not fixed by the context: c⁻¹ and
+            // the moves of a cell along ≡ are no composites. The head is the
+            // word only if its ends are the source and target composites
+            let (Ty::Arr(_, s, u) | Ty::Eqv(_, s, u)) = self.st.tyd(hd.ty).clone() else { return None };
+            let top = dims.iter().copied().max()?;
+            for (t, src) in [(s, true), (u, false)] {
+                let gone: Vec<usize> = (0..es.len()).filter(|&i| dims[i] == top).filter_map(|i| bnd[i].map(|b| if src { b.1 } else { b.0 })).collect();
+                let part: Vec<usize> = all.iter().copied().filter(|i| dims[*i] < top && !gone.contains(i)).collect();
+                let (e, _) = lin(&part, 0, dims, &bnd)?;
+                let gens: Vec<Val> = (0..es.len()).map(|i| leaf(self.ax_atom(AtomKey::Gen(h, i as u32)), dims[i])).collect();
+                if self.ax_nf_gen(h, t, dims).ok()? != eval(&e, &gens) {
+                    return None;
+                }
+            }
+        }
+        Some(e)
+    }
+
+    /// Clause (ii) after the contraction of the ≡ entries
+    fn ax_triv_contracted(&mut self, h: HeadId) -> bool {
+        let Ok(c) = self.contract_head(h) else { return false };
+        let hd = self.st.heads.get(c.h0).clone();
+        let dims: Vec<u32> = self.st.ctxs.get(hd.ctx).clone().iter().map(|e| self.st.ty_dim(e.ty)).collect();
+        let (Ty::Arr(_, s, u) | Ty::Eqv(_, s, u)) = self.st.tyd(hd.ty).clone() else { return false };
+        matches!((self.ax_nf_gen(c.h0, s, &dims), self.ax_nf_gen(c.h0, u, &dims)), (Ok(a), Ok(b)) if a == b)
+    }
+
+    /// Is the coherence an identity in the normal form (clause (ii))? None if
+    /// its type has terms that the normal form does not read
+    pub(crate) fn ax_trivial(&mut self, h: HeadId) -> Option<bool> {
+        let hd = self.st.heads.get(h).clone();
+        let dims: Vec<u32> = self.st.ctxs.get(hd.ctx).clone().iter().map(|e| self.st.ty_dim(e.ty)).collect();
+        let (Ty::Arr(_, s, u) | Ty::Eqv(_, s, u)) = self.st.tyd(hd.ty).clone() else { return None };
+        let (a, b) = (self.ax_nf_gen(h, s, &dims).ok()?, self.ax_nf_gen(h, u, &dims).ok()?);
+        Some(a == b && (!self.is_mixed_head(h) || self.ax_triv_contracted(h)))
     }
 
     /// The gate: u ≈ u′.
@@ -335,6 +394,13 @@ impl Checker {
                 Some(AtomKey::Gen(_, i)) => format!("#{}", i),
                 Some(AtomKey::Coh(h, _)) => format!("[{}…]", self.st.head_names.get(h).cloned().unwrap_or("coh".into())),
                 Some(AtomKey::Opq(o, _)) => format!("[{}…]", self.st.opqs[*o as usize].name),
+                Some(AtomKey::Node(n, _)) => match n {
+                    Tm::Sg(SgK::Car(j), b, _) => format!("[car{} B{}]", j, b),
+                    Tm::Sg(SgK::Up(j), b, _) => format!("[υ{} B{}]", j, b),
+                    Tm::Sg(SgK::Lift(j), b, _) => format!("[lift{} B{}…]", j, b),
+                    Tm::MM(Mm::Comp, _) => "[mcomp…]".into(),
+                    _ => "[former…]".into(),
+                },
                 Some(AtomKey::Lit(t)) => format!("[{}]", self.pp(*t)),
                 None => "?".into(),
             }
@@ -386,15 +452,15 @@ fn lin(pos: &[usize], d: u32, dims: &[u32], bnd: &[Option<(usize, usize)>]) -> O
         }
         return None;
     }
-    let bd = |mut p: usize| -> (usize, usize) {
+    let bd = |mut p: usize| -> Option<(usize, usize)> {
         while dims[p] > d + 1 {
-            p = bnd[p].unwrap().0;
+            p = bnd[p]?.0;
         }
-        bnd[p].unwrap()
+        bnd[p]
     };
     let mut acc: Option<(Expr, u32)> = None;
     for w in objs.windows(2) {
-        let sub: Vec<usize> = pos.iter().copied().filter(|&p| dims[p] > d && bd(p) == (w[0], w[1])).collect();
+        let sub: Vec<usize> = pos.iter().copied().filter(|&p| dims[p] > d && bd(p) == Some((w[0], w[1]))).collect();
         let piece = lin(&sub, d + 1, dims, bnd)?;
         acc = Some(match acc {
             None => piece,

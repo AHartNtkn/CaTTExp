@@ -1,6 +1,6 @@
 # Inert maps, and what attaching a directed cell does
 
-*2026-12-30. By "Learn from paper's free categories", after reading the introduction and chapters 2, 8, 9 and 10 of P. Bustillo Vazquez, "The Moduli of Pasting Diagrams for (∞,n)-Categories", [arXiv:2612.47110](https://arxiv.org/abs/2612.47110) v1. I read the statements of chapters 2, 9 and 10, the main statements of chapter 8 (§§8.4 and 8.6 to 8.8 only in part or not at all), and the proofs in chapter 2 behind §§4 and 5 below. This note is argument level and unread. Nothing here is formalized or run in the checker. No kernel rule is proposed.*
+*2026-12-30. By "Learn from paper's free categories", after reading the introduction and chapters 2, 8, 9 and 10 of P. Bustillo Vazquez, "The Moduli of Pasting Diagrams for (∞,n)-Categories", [arXiv:2612.47110](https://arxiv.org/abs/2612.47110) v1. I read the statements of chapters 2, 9 and 10, the main statements of chapter 8 (§§8.4 and 8.6 to 8.8 only in part or not at all), and the proofs in chapter 2 behind §§4 and 5 below. This note is argument level. **Read** (`reviews/inert-maps-and-directed-attachments-check-2026-12-30.md`): Theorems 1 to 5 and 7, Lemma 8 and Propositions 6 and 9 hold. Its repairs are written in; the new proofs in §§1 and 4.3 (Lemma S′, Lemma 11, Theorem 10) are unread. Nothing here is formalized or run in the checker. No kernel rule is proposed.*
 
 ## 0. Outcome
 
@@ -12,8 +12,8 @@
 | 2 | **The homs of B with arrows attached are given by a formula**, for any object B: chains of new arrows with arrows of B between them | kernel | Theorem 2, argued |
 | 3 | **Attaching directed arrows adds no invertible cell between objects:** Core(B) → Core(B[P]) is an equivalence | kernel | Theorem 3, argued |
 | 4 | The same for directed k-cells, every k ≥ 1: the cells that use no new cell are exactly those of B | (∞,ω)-categories | Theorem 4, from Loubaton's theorem |
-| 4′ | The same for directed 2-cells | kernel | Theorem 7, argued |
-| 4″ | The same for directed k-cells, each numeral k | kernel | Theorem 10, argued (S196) |
+| 4′ | The same for directed 2-cells | kernel | Theorem 7, read |
+| 4″ | The same for directed k-cells, each numeral k | kernel | Theorem 10, argued, unread (S196) |
 | 5 | **Generation:** a class of cells of a free object that contains the generators and is closed under composition is everything | kernel | Theorem 5, a corollary of Theorem A_k of `objects-from-homs.md` |
 
 Everything else in those chapters either confirms a choice we have made or concerns presheaf models (§6).
@@ -31,20 +31,30 @@ comp :  Inv( [⟦Λ⟧, Z] → [⟦D¹⟧, Z] ×_{[⟦D¹⟧, X]} [⟦Λ⟧, X] 
 
 > **Theorem 1.** In (∞,ω)-categories, f satisfies (unit) and (comp) iff it is discrete Conduché.
 
-*Inputs.* ⊗ preserves colimits in each variable. The free (∞,ω)-category on a loop-free pasting diagram is the strict one, and D¹ ⊗ P is such a diagram when P is (the inputs of `kernel-soundness.md` for 𝔉(Δ); proved in `strict-equals-weak-steiner.md`, S191).
+*Inputs.* ⊗ preserves colimits in each variable. Discs are retracts of cubes (Campion, arXiv:2209.09376, (4.4)); this is used only to pass between discs and cubes. Loubaton's formula (arXiv:2406.05425, Prop. 2.3.1.10): with [1] = D¹,
+
+    ΣC ⊗ [1]  =  colim( [1] ∨ ΣC  ←  ΣC  →  Σ(C ⊗ [1])  ←  ΣC  →  ΣC ∨ [1] ),      (*)
+
+where the two maps ΣC → Σ(C ⊗ [1]) are the ends, and the two others compose with the edge.
 
 Let 𝓛 be the class of maps left orthogonal to every discrete Conduché map: the smallest one that contains the collapses and the ∇ᵢₖ and is closed under composition, colimits of arrows and pushout. It has left cancellation: g f ∈ 𝓛 and f ∈ 𝓛 give g ∈ 𝓛.
 
-**Lemma (composites).** For a finite loop-free pasting diagram P with a composite cell of dimension n, the map Dⁿ → P that picks the composite is in 𝓛.
-*Proof.* By induction on n and on the number of cells.
-- *P is composite.* Then P = P₁ ⊔_Q P₂ with Q the common i-dimensional boundary. The map is Dⁿ → Dⁿ ⊔_{Dⁱ} Dⁿ followed by the colimit of the maps Dⁿ → P₁, Dⁱ → Q, Dⁿ → P₂. If a P_j has a smaller dimension, its map is a collapse first.
-- *P is one n-cell with its boundary.* Then Dⁿ → P is the pushout of ∂Dⁿ → ∂P, which is a colimit of composite maps of smaller dimension. ∎
+𝓛 is closed under Σ, since Σ permutes the generators and preserves pushouts and connected colimits.
 
-*Discrete Conduché implies the two entries.* (unit) and (comp) say that f is orthogonal to Dᵐ ⊗ (D¹ → D⁰) and Dᵐ ⊗ ∇₀₁ for every m. Dᵐ is a retract of a power of D¹, so it is enough that D¹ ⊗ – preserves 𝓛, and this can be tested on the generators s : Dᵏ → S. The composite
+> **Lemma S′.** Dᵐ ⊗ (D¹ → D⁰) and Dᵐ ⊗ ∇₀₁ are in 𝓛 for every m.
 
-    Dᵏ⁺¹ → D¹ ⊗ Dᵏ → D¹ ⊗ S
+*Proof.* By induction on m. For m = 0 they are generators. Let m ≥ 1, so Dᵐ = ΣC with C = Dᵐ⁻¹.
+1. *The collapse.* By (*), ΣC ⊗ [1] → ΣC is the colimit of the maps [1] ∨ ΣC → ΣC and ΣC ∨ [1] → ΣC, which are pushouts of D¹ → D⁰, and of Σ(C ⊗ [1] → C), which is in 𝓛 by induction.
+2. *Whiskering.* For A = C or C ⊗ [1], the map ΣA → ΣA ∨ [1] onto the composite with the new edge is in 𝓛, and so is ΣA → [1] ∨ ΣA. For a disc A it is ∇₀ₖ followed by collapses of the second copy. In general A is a colimit of discs over a contractible index, and this colimit is taken over the fixed edge. For an end i : C → A, the map ΣA ⊔_{ΣC} (ΣC ∨ [1]) → ΣA ∨ [1] is in 𝓛 by cancellation, and the same on the other side.
+3. *The composition.* Write Λ as two edges 0 → 1 → 2, and A₁, A₂ for the two copies of C ⊗ [1] in C ⊗ Λ. By (*), ΣC ⊗ Λ is glued from two copies of ΣC ⊗ [1] along ΣC. Factor ΣC ⊗ ∇₀₁ in four steps.
+   - *a.* In (*) for the source, compose the edges with ∇₀₁, and Σ(C ⊗ [1]) with Σ(C ⊗ ∇₀₁). This is a colimit of arrows of 𝓛, by induction. The result is Z₀ = ([1] ∨ [1] ∨ ΣC) ⊔ Σ(C ⊗ Λ) ⊔ (ΣC ∨ [1] ∨ [1]), glued along two copies of ΣC. In it the middle copy M of ΣC, between ΣA₁ and ΣA₂, is not yet composite.
+   - *b.* One of the two halves, say ΣA₁, has the outer end that is already whiskered by the last edge e. Whisker it by e relative to that end (step 2). Now M = g · e.
+   - *c.* Whisker the other half ΣA₂ by the first edge f, relative to its outer end. Now also M = f · h.
+   - *d.* Push out along (ΣC ∨ [1]) ⊔_{ΣC} ([1] ∨ ΣC) → [1] ∨ ΣC ∨ [1], which gives w with g = f · w and h = w · e. This map is in 𝓛: ΣC ∨ [1] → [1] ∨ ΣC ∨ [1] is, the pushout ΣC ∨ [1] → (…) is, so cancellation applies.
 
-of the composite cell with D¹ ⊗ s picks the composite cell of D¹ ⊗ S, for S = Dᵏ ⊔_{Dⁱ} Dᵏ. For S = Dᵏ⁻¹ it is the collapse followed by the composite cell. By the lemma the first map and the whole are in 𝓛. By cancellation D¹ ⊗ s is.
+   After d. there are the two halves with their three ends f f′ · ΣC, f · w · e and ΣC · e′ e, whiskered by one common edge each. This is the gluing of two copies of (*) along w, that is, ΣC ⊗ Λ. The composite of a. to d. is ΣC ⊗ ∇₀₁, as it is so on each piece of (*). ∎
+
+*Discrete Conduché implies the two entries.* (unit) and (comp) say that f is orthogonal to Dᵐ ⊗ (D¹ → D⁰) and Dᵐ ⊗ ∇₀₁ for every m. This is Lemma S′. *(The first version used a lemma on composites of loop-free pasting diagrams. Its splitting of a diagram was neither proved nor cited, I-1 of the review. The proof above uses no pasting diagrams.)*
 
 *The two entries imply discrete Conduché.* Let 𝓛′ be the class left orthogonal to f. It contains Dᵐ ⊗ (D¹ → D⁰) and Dᵐ ⊗ ∇₀₁ for all m, and is closed under colimits of arrows.
 1. *Suspension.* If D¹ ⊗ s is in 𝓛′, so is Σs, since ΣA is D¹ ⊗ A with its two ends collapsed to points. This is a pushout of arrows in 𝓛′ (D¹ ⊗ s, two copies of s, and identities), if s is in 𝓛′ too. (Σ is taken up to a duality of A, which permutes the maps in question.)
@@ -54,7 +64,7 @@ of the composite cell with D¹ ⊗ s picks the composite cell of D¹ ⊗ S, for 
 
 **What it is good for.** The definition is a finite list of data in the kernel's style, so "f is inert" can be a hypothesis of a definition or a lemma. Base change along an inert map preserves colimits (Loubaton, Thm 2.2.2.10). So a free object pulled back along an inert map is glued from the pulled-back pieces. *Example:* pull the free category on a graph back along f. If f is inert the result is the free category on the pulled-back graph. If f is {0 < 2} → [2], which is not inert, the generators pull back to nothing but the arrow 0 → 2 remains.
 
-**In the kernel.** For (∞,1)-categories base change along an inert map has a right adjoint by `extension-by-comma.md` §3: the family Fact there is ⊤, so its condition holds. Proposition 6 below does ⊤ → 𝔹Bool for targets that are any ω-categories. For bases with directed 2-cells this is the open part of B30, and inert maps are the first case to try.
+**In the kernel.** For (∞,1)-categories base change along an inert map has a right adjoint by `extension-by-comma.md` §3: the family Fact there is ⊤, so its condition holds. Proposition 9 below does ⊤ → 𝔹ʲBool for targets that are any ω-categories. For bases with directed 2-cells this is the open part of B30, and inert maps are the first case to try.
 
 **Judgment by standard 14.** A definition, not a rule. No clause for base change along inert maps should be added: for (∞,1)-categories it is derived, and no wanted result needs the rest.
 
@@ -94,7 +104,7 @@ For all x at once, take Core(B) as the object of sources, as in that note.
 3. By (eqv), x ≡ y is the object of invertible arrows. By 1 and 2, it is the same in B and in B[P]. So Core(B) → Core(B[P]) is monic.
 4. The locus of the objects of B[P] that are merely some i x has a full image that contains i and φ. By (lift) it is everything, and by (img) every object of B[P] is merely some i x. ∎
 
-*What it lets us do.* To find the invertible cells of an object given by a signature, the unlabelled arrow entries can be ignored. *Example:* let X be ℤ-many objects glued with any graph of directed arrows. Its core is still the set ℤ. *The contrast:* one entry of type ≡ on a point gives S¹, with ℤ many loops. A new invertible cell always comes from an entry of type ≡.
+*What it lets us do.* To find the invertible cells of an object given by a signature, the arrow entries that no other entry mentions can be ignored. An arrow entry that an entry of type ≡ mentions cannot: one point x with f, g, h : x → x, f ; g ≡ 1 and h ; f ≡ 1 gives S¹ (I-4 of the review). *Example:* let X be ℤ-many objects glued with any graph of directed arrows. Its core is still the set ℤ. *The contrast:* one entry of type ≡ on a point gives S¹, with ℤ many loops. A new invertible cell always comes from an entry of type ≡.
 
 This also answers a question about closed terms (S107): a closed invertible arrow between objects of B in B[P] has as value an invertible arrow of B.
 
@@ -107,12 +117,12 @@ Let C be B with k-cells attached along P ⊗ ∂Dᵏ → B, for k ≥ 1 and any 
 *Proof.*
 1. ⊤ → 𝔹ᵏℕ is discrete Conduché. For compositions this says that m + n = 0 only if m = n = 0. A cell above k is an identity on a k-cell. It is also monic, since the spaces of cells of 𝔹ᵏℕ are sets.
 2. So pullback along it preserves colimits over 𝔹ᵏℕ (Loubaton, Thm 2.2.2.10). The pullback of C is the pushout of the pullbacks of the pieces.
-3. B and P ⊗ ∂Dᵏ have degree 0 and are unchanged. The part of P ⊗ Dᵏ of degree 0 is P ⊗ ∂Dᵏ. Both sides preserve colimits in P, so take P = Dᵐ, where everything is strict and free on the cells e ⊗ d. The cell e ⊗ d has degree 1 if d is the top cell of Dᵏ, and 0 otherwise. (If e has positive dimension, e ⊗ top is a higher cell over the identity on 1.) Degrees add in composites and are ≥ 0. So a cell has degree 0 iff no e ⊗ top occurs in it, that is, iff it is in Dᵐ ⊗ ∂Dᵏ. Hence the pushout is B.
+3. B and P ⊗ ∂Dᵏ have degree 0 and are unchanged. The part of P ⊗ Dᵏ of degree 0 is P ⊗ ∂Dᵏ. Both sides preserve colimits in P, so take P = Dᵐ, where everything is strict and free on the cells e ⊗ d. The cell e ⊗ d has degree 1 if d is the top cell of Dᵏ, and 0 otherwise. (If e has positive dimension, e ⊗ top is a higher cell over the identity on 1.) Degrees are ≥ 0. They add in composites along dimensions below k, and along dimension k or more the two cells have the same degree. So a cell has degree 0 iff no e ⊗ top occurs in it, that is, iff it is in Dᵐ ⊗ ∂Dᵏ. Hence the pushout is B.
 4. An invertible cell of dimension k has degree 0, as in Theorem 3. Below k every cell has degree 0. ∎
 
 > **Corollary.** In a free (∞,ω)-category on directed cells, attached dimension by dimension, every invertible cell of positive dimension is an identity.
 
-*Proof.* Let t be an invertible j-cell. Attaching cells above dimension j changes no j-cell. Its degree in dimension j is 0, so it comes from the stage j − 1, which is a (j − 1)-category, and there a j-cell is an identity. ∎
+*Proof.* Let t be an invertible j-cell. Attaching cells above dimension j changes no j-cell, by Theorem 4 at the higher dimension, since every cell below it has degree 0. Its degree in dimension j is 0, so it comes from the stage j − 1, which is a (j − 1)-category, and there a j-cell is an identity. ∎
 
 The paper states these as Corollary 2.3.24 and Propositions 2.4.14 to 2.4.16, for finite n, by a computation with n-fold Segal spaces. The proof above does not use it.
 
@@ -124,12 +134,12 @@ The paper states these as Corollary 2.3.24 and Propositions 2.4.14 to 2.4.16, fo
 
 > **Proposition 6.** For every object A there is Z(A) → 𝔹Bool such that maps W → Z(A) over 𝔹Bool are maps W⁰ → A. So base change along ⊤ → 𝔹Bool has a right adjoint, for targets that are any ω-categories.
 
-*Construction.* Let 𝒟 be the object of families over Aᵒᵖ with a chosen point, and maps that keep it. Z(A) is the full image in 𝒟 of x ↦ Hom_A(–, x) ⊔ ⊤, for x in Core(A). By the Yoneda lemma and disjoint coproducts its homs are Hom_A(x, x′) ⊔ ⊤. The degree is 0 on the first summand and 1 on the second. So Z(A)⁰ is A. A map u : A → A′ gives Z(u) by pushforward of families.
+*Construction.* 𝒟 is a small object, and no universe is used. Take the category of fibres of the family x ↦ ∫(Hom_A(–, x) ⊔ ⊤) over Core(A), together with A itself (`directed-classifier.md` Theorem 1), and its slice over A, as in Theorem C of `segal-families-by-modules.md`. Choose the arrows that preserve cartesian lifts and the summand ⊤ (`objects-from-homs.md` Theorem A). The second is a property, because the maps from ⊤ to the summand ⊤ are one point. So 𝒟 has the families Hom_A(–, x) ⊔ ⊤ over Aᵒᵖ with a chosen point, and the maps that keep it. By the Yoneda lemma and disjoint coproducts its homs are Hom_A(x, x′) ⊔ ⊤. Z(A) is 𝒟, with degree 0 on the first summand and 1 on the second. So Z(A)⁰ is A. A map u : A → A′ gives Z(u) by the pushforward of *pointed* families: u_! followed by the pushout along u_!⊤ → ⊤. It sends Hom_A(–, x) ⊔ ⊤ to Hom_{A′}(–, u x) ⊔ ⊤. (u_!⊤ itself is not ⊤ in general.)
 
 *Proof.*
-1. *A map κ_W : W → Z(W⁰).* In the two-sided family Hom_W(w, y) the part of degree 1 is a summand and is closed under both actions. Collapse it to ⊤, and restrict w to W⁰. At y this is Hom_{W⁰}(–, y) ⊔ ⊤.
+1. *A map κ_W : W → Z(W⁰).* In the two-sided family Hom_W(w, y) the part of degree 1 is a summand and is closed under both actions. Collapse it to ⊤, and restrict w to W⁰. At y this is Hom_{W⁰}(–, y) ⊔ ⊤. This family gives κ_W by Theorem 2 of `directed-classifier.md`, which holds over any base W, because every object of W is in W⁰.
 2. *From u to a map.* Send u : W⁰ → A to κ_W ; Z(u). Its part of degree 0 is u.
-3. *From g and back.* Let g : W → Z(A) be over 𝔹Bool, with part g⁰ : W⁰ → A. The comparison κ_W ; Z(g⁰) → g ; κ_{Z(A)} is natural, and at each point it is the identity of Hom_A(–, g y) ⊔ ⊤, so it is invertible. And κ_{Z(A)} is the identity, because the family Hom_{Z(A)}(–, y) restricted to A is y itself. So g ≡ κ_W ; Z(g⁰). ∎
+3. *From g and back.* Let g : W → Z(A) be over 𝔹Bool, with part g⁰ : W⁰ → A. The comparison κ_W ; Z(g⁰) → g ; κ_{Z(A)} is a map of families over W, and at each point it is the identity of Hom_A(–, g y) ⊔ ⊤, so it is invertible. And κ_{Z(A)} is the identity, because the family Hom_{Z(A)}(–, y) restricted to A is y itself. So g ≡ κ_W ; Z(g⁰). ∎
 
 *Over a base.* Let T → B be a fibration. Put Z_B(T) := Z(T) ×_{Z(B)} (B × 𝔹Bool), where B × 𝔹Bool → Z(B) is the map with part 1_B. Maps W → Z_B(T) are a degree d, a map b : W → B, and a map W⁰ → T over b. It is a fibration over B: lifts are those of T, in degree 0, and over each arrow of B there is one arrow of degree 1 between any two points.
 
@@ -138,7 +148,8 @@ The paper states these as Corollary 2.3.24 and Propositions 2.4.14 to 2.4.16, fo
 > **Theorem 7.** Let C be B with 2-cells φ_p : f_p ⇒ g_p attached over a groupoid P, for f_p, g_p : a p → b p in B. Then Hom_B(x, y) → Hom_C(i x, i y) is the part of degree 0. So every invertible arrow and every invertible 2-cell of C comes from B, and Core(B) → Core(C) is an equivalence.
 
 *Proof.* Let T be the free fibration on x over B.
-1. By (DESC) for the attached cells and encode–decode, i x ↓ C restricted to B is the initial fibration E over B with a point e over x and a map of maps α_p : f_! → g_! from E(a p) to E(b p). Let E → 𝔹Bool be 0 on e and on transport and 1 on α, by initiality. Then E⁰ → B is a fibration.
+0. *(DESC) for a k-cell.* Dᵏ is the lax pushout of ⊤ ← Dᵏ⁻¹ → ⊤. So by (DESC) at → a fibration over Dᵏ is two objects X₀, X₁ and a map X₀ × Dᵏ⁻¹ → X₁. Here k = 2.
+1. By this and encode–decode, i x ↓ C restricted to B is the initial fibration E over B with a point e over x and a map of maps α_p : f_! → g_! from E(a p) to E(b p). Let E → 𝔹Bool be 0 on e and on transport and 1 on α, by initiality. Then E⁰ → B is a fibration.
 2. For any fibration F over B, a model on Z_B(F) needs only a point of F over x. Indeed α_p is a map out of Z_B(F)(a p) × ⟦D¹⟧ whose part of degree 0 is the two ends, where it is f_! and g_!.
 3. The point 1_x of T gives, by initiality, E → Z_B(T), that is, r : E⁰ → T. The point e gives s : T → E⁰.
 4. s ; r ≡ 1, because T is free on 1_x.
@@ -155,7 +166,7 @@ Call p : U → B **exponentiable** if base change along p has a right adjoint, f
 
 > **Lemma 8.** (a) Fibrations of either variance are exponentiable. (b) A composite of exponentiable maps is exponentiable. (c) A pullback of an exponentiable map is exponentiable.
 
-*Proof.* (a) is a last structure with source N ×_P X. (b) Compose the adjoints. (c) Let p′ be the pullback of p along B′ → B. For W → B′, W ×_{B′} U′ is W ×_B U. So the object for p′ is the pullback along B′ → B of the object for p. ∎
+*Proof.* (a) is a last structure with source N ×_P X. (b) Compose the adjoints. The first adjoint gives an object over the middle object T, so the second is needed for targets that are objects over T. This follows from fixed targets by a pullback, as for Z_B(T) in §4.1. (c) Let p′ be the pullback of p along B′ → B. For W → B′, W ×_{B′} U′ is W ×_B U. So the object for p′ is the pullback along B′ → B of the object for p. ∎
 
 Write D⁺ = {0 → 1} and D⁻ = {1 → 0}. Both are monoidal for "or", with unit 0. Let M_j := 𝔹ʲBool, and I_j^± := 𝔹ʲ(D^±): one cell below j, the two j-cells 0 and 1, and one (j + 1)-cell between them in the direction of the sign. So I₀^± = D^±.
 
@@ -164,43 +175,55 @@ Write D⁺ = {0 → 1} and D⁻ = {1 → 0}. Both are monoidal for "or", with un
 *Proof.* By induction on j.
 1. *j = 0.* {0} → D⁺ and {0} → D⁻ are a sieve and a cosieve, so each is a fibration of one variance. Use (a).
 2. *The step.* Let B be M_j or I_j^±, j ≥ 1. Factor ⊤ → B as ⊤ → T → B, by the identity arrow, with T one of ⊤ ↓ B and B ↓ ⊤. T → B is a fibration. By (a), (b) and (c) it is enough to show that ⊤ → T is a pullback of ⊤ → I_{j−1}^± for one of the signs.
-3. *The cells of T.* Its (j − 1)-cells are m in {0, 1}. Its j-cells m → m′ are γ in {0, 1} with a (j + 1)-cell of B. From the boundary ∂(e ⊗ σ) = 1 ⊗ σ − 0 ⊗ σ − e ⊗ ∂σ of a cylinder, this (j + 1)-cell is, in every dimension,
+3. *The cells of T.* Its (j − 1)-cells are m in {0, 1}. Its j-cells m → m′ are γ in {0, 1} with a (j + 1)-cell of B between m and m′, one of them composed with γ. In one of ⊤ ↓ B and B ↓ ⊤ the cell γ stands beside m, and in the other beside m′, on the opposite side of the (j + 1)-cell. Which one depends on the convention for ⊗ and on the parity of j.
+4. *The choice of T and the degree δ(m) := m.*
+   - *B = I_j^±.* The (j + 1)-cell is a relation ≤ in {0, 1}. For exactly one choice of T, γ stands on the smaller side. There the relation is "m or γ ≤ m′" or "m′ or γ ≤ m". So m ≤ m′ always, or m′ ≤ m always, and δ is a functor to I_{j−1}⁺ or I_{j−1}⁻. These are locally posets, so nothing more is needed.
+   - *B = M_j.* The relation is an equality, and either choice works.
+   - In each case m = m′ = 0 forces γ = 0. So the part of T of degree 0 is ⊤ in every dimension, which is the pullback wanted. ∎
 
-       T = ⊤ ↓ B :   m′ → m or γ          T = B ↓ ⊤ :   γ or m′ → m.
-
-4. *The degree δ(m) := m.* Read a cell a → b in I_j⁺ as a ≤ b, in I_j⁻ as a ≥ b, and in M_j as a = b.
-
-   | B | T | j-cells m → m′ | δ : T → |
-   |---|---|---|---|
-   | I_j⁺ | B ↓ ⊤ | γ or m′ ≤ m | I_{j−1}⁻, since m ≥ m′ |
-   | I_j⁻ | ⊤ ↓ B | m or γ ≤ m′ | I_{j−1}⁺, since m ≤ m′ |
-   | M_j | ⊤ ↓ B | m or γ = m′ | I_{j−1}⁺ |
-
-   In each row δ is a functor, and m = m′ = 0 forces γ = 0. So the part of T of degree 0 is ⊤, which is the pullback wanted. ∎
-
-*With the other choice of T* the relation is, for example, m′ ≤ m or γ, and δ is not a functor. So both sides of the comma are needed, one after the other. (If the convention for ⊗ is reversed, the two choices of T are exchanged.)
+*(The argument by sides in place of a table of signs is the reviewer's. The table was right for D¹ ⊗ –, but not for the kernel's – ⊗ D¹ in every dimension.)*
 
 *Proposition 6 is the case M₁,* with a second construction of Z(A): the target is first A with an initial or terminal object added (j = 0).
 
-> **Theorem 10.** For every numeral k ≥ 1, let C be B with directed k-cells attached over a groupoid P. Then B → C is the part of degree 0. Every invertible cell of C of dimension ≤ k comes from B.
+> **Lemma 11.** The kernel can form M_j and I_j^±, for each numeral j.
 
-*Proof.* k = 1 is Theorem 3. For k ≥ 2 repeat the proof of Theorem 7 with M_{k−1} for 𝔹Bool and Proposition 9 for Proposition 6. The changes are:
-- α_p is a (k − 1)-cell between maps E(a p) → E(b p), so a map out of E(a p) × ⟦Dᵏ⁻¹⟧. The degree of a cell of this product is the "or" of its degree in E and of whether it uses the top cell. So the part of degree 0 is E⁰ × ⟦∂Dᵏ⁻¹⟧, on which α_p is given. Step 2 holds.
-- In step 6 only cells of E of dimension ≥ k − 1 have a degree. So C and B have the same cells below dimension k, and the k-cells of degree 0 are those of B. An invertible k-cell has degree 0. ∎
+*Proof.* Let Mat be the 1-category with objects n in ℕ and arrows the n × n′ matrices over Bool, composed with "or" and "and". It has decidable set homs. By induction on j, there is a functor A_j : Mat → B, for an object B of fibres, with A_j(n) = A_j(1)ⁿ by the projections.
+- *j = 0.* A₀(1) is D⁺, D⁻ or the set Bool. A matrix acts by joins of coordinates, which is monotone. These are finitely described maps of posets.
+- *The step.* The bar construction of the monoid object 1 of Mat gives a functor Mat × Δᵒᵖ → Mat, (n, [m]) ↦ n·m. All its equations are between matrices. So A_j(n·m) is a family over Mat × Δᵒᵖ, and for fixed n it is a Segal family with X₀ = ⊤. Theorem C of `segal-families-by-modules.md` gives an object A_{j+1}(n) with one point and hom A_j(n), with the composition "or". By Theorem F there it is a functor of n: take T = Matᵒᵖ, so that the family is contravariant over T × Δ. It is a functor of both variables, so its transports commute, which is the hypothesis there. The projections make A_{j+1}(n) → A_{j+1}(1)ⁿ an equivalence, on the point and on homs.
 
-*What a reader should attack:* the signs in step 3; that M_j, I_j^± and δ are maps the kernel can form (their homs are sets, so this is about finitely many equations); and step 1 of Theorem 7 for k-cells.
+A_j(1) is M_j for the set Bool and I_j^± for D^±. ("Or" is commutative; this is why matrices act and the induction can go on.) ∎
+
+> **Theorem 10.** For every numeral k ≥ 1, let C be B with directed k-cells attached along P × ∂Dᵏ → B, for a groupoid P. Then B → C is the part of degree 0. So it is monic, every invertible cell of C of dimension ≤ k comes from B, and Core(B) → Core(C) is an equivalence.
+
+*Proof.* By Proposition 9 at j = k, base change along ⊤ → M_k has a right adjoint R ↦ Z_k(R), with Z_k(R) → M_k. So the proof of Theorem 4 can be done in the kernel.
+1. *Discs.* Let Dᵏ → M_k send the top cell to 1. Then (Dᵏ)⁰ = ∂Dᵏ. For k = 1, the hom from 0 to 1 is ⊤ in degree 1, so the part of degree 0 is two points. For k > 1, Dᵏ is ΣDᵏ⁻¹ with hom Dᵏ⁻¹ → M_{k−1}. So (Dᵏ)⁰ has two points and hom (Dᵏ⁻¹)⁰ = ∂Dᵏ⁻¹, by induction, and Σ∂Dᵏ⁻¹ = ∂Dᵏ (`descent-and-what-it-gives.md` §4.4). Hence (P × Dᵏ)⁰ = P × ∂Dᵏ.
+2. *The degree.* deg : C → M_k is constant on B and the map P × Dᵏ → Dᵏ → M_k on the new cells, by (lift).
+3. *Maps out of C⁰.* For any R,
+
+       maps C⁰ → R   ≃   maps C → Z_k(R) over M_k
+                     ≃   maps B → Z_k(R) and P × Dᵏ → Z_k(R) over M_k that agree on P × ∂Dᵏ
+                     ≃   maps B → R and P × ∂Dᵏ → R that agree on P × ∂Dᵏ
+                     ≃   maps B → R.
+
+   The third step uses 1. The composite is restriction along B → C⁰. It is an equivalence for every R, so B → C⁰ is an equivalence.
+4. *Monic.* ⊤ → M_k is monic, since 0 is the only invertible degree. So C⁰ → C is monic.
+5. *Invertible cells.* Below k every cell has degree 0. If a k-cell t has an inverse s, then "deg t or deg s" is 0, so both have degree 0. So t and its inverse are cells of B. The points of C are merely points of B by (img), as in Theorem 3. ∎
+
+*Why this replaces the first proof.* That proof repeated Theorem 7 and needed Z_B(T) → B to be a fibration, which was not shown for k ≥ 3 (J-1 of the review). Here no fibration is needed. The proof also covers k = 1 and k = 2, so it is a second proof of Theorems 3 and 7. Theorem 2 still says more: it computes the homs.
+
+*What a reader should attack:* Lemma 11, above all the use of Theorem F over Mat; the identification of (Dᵏ)⁰ in step 1; and in Lemma S′ steps 3b to 3d.
 
 ### 4.4 The general question (B30)
 
 Let p : U → B be any functor of ω-categories.
-- *Literature searched, 2026-12-30.* For (∞,1)-categories the answer is Conduché's condition (Ayala and Francis, [arXiv:1702.02681](https://arxiv.org/abs/1702.02681); synthetically [arXiv:2407.18072](https://arxiv.org/abs/2407.18072)). For (∞,ω)-categories discrete Conduché functors and classified left cartesian fibrations are known to be enough (Loubaton, Thms 2.2.2.10 and 3.2.3.15). For algebraic patterns there is a criterion for algebrads ([arXiv:2603.29815](https://arxiv.org/abs/2603.29815), Theorems A and B, read in part and through a summary); I did not find that it covers (∞,n)-categories. I found no criterion for a general functor when B has directed 2-cells. The search was short.
-- *A necessary condition.* For every globular sum S = D^{k₀} ⊔_{D^{i₁}} D^{k₁} ⊔ … over B, the pullback U ×_B S is the same colimit of the pullbacks to the discs. For (∞,1)-categories it is also sufficient. In general I expect it to be, and have no proof: the completeness conditions in positive dimension need an argument.
+- *Literature searched, 2026-12-30.* For (∞,1)-categories the answer is Conduché's condition (Ayala and Francis, [arXiv:1702.02681](https://arxiv.org/abs/1702.02681); synthetically [arXiv:2407.18072](https://arxiv.org/abs/2407.18072)). For (∞,ω)-categories discrete Conduché functors and classified left cartesian fibrations are known to be enough (Loubaton, Thms 2.2.2.10 and 3.2.3.15). For algebraic patterns there is a criterion for algebrads ([arXiv:2603.29815](https://arxiv.org/abs/2603.29815), Theorems A and B, read in part and through a summary); I did not find that it covers (∞,n)-categories. The criterion for a general functor over any base is the next point; my first search missed it, and the reviewer found it.
+- *A criterion on globular sums is known.* p is exponentiable iff for every θ in Θ and every θ → B, pullback along p preserves the decomposition of θ into discs (Gepner and Heine, [arXiv:2608.02592](https://arxiv.org/abs/2608.02592), Proposition 4.7.6). The completeness conditions cause no trouble, by Loubaton's Proposition 2.2.2.9. *Open:* whether sums of two discs are enough, and a form by contractible spaces of factorisations.
 - *In the kernel.* Lemma 8 gives every map built from fibrations by composition and pullback. That covers ⊤ → 𝔹ʲℕ. For a general inert map I have no such factorisation. The first step of Proposition 9, U → U ↓ B, does not work for all: for the identity of D¹ it is {0 < 2} → [2], which is not exponentiable.
 - The question is written up in `conjectures/outbox/exponentiable-functors-higher-cells.md`.
 
 ## 5. Generation
 
-> **Theorem 5.** Let X = μ(Δ), where every entry of Δ is a cell of dimension ≤ k with a fixed source. Let S be a class of cells of X of dimensions 1 to k, given as a locus, that contains the identities and the cells of every entry of Δ and is closed under composition and whiskering. Then S contains every cell of X of dimension ≤ k.
+> **Theorem 5.** Let X = μ(Δ), where every entry of Δ is a cell of dimension ≤ k with a fixed source. Let S be a class of cells of X of dimensions 1 to k, given as a locus, that contains the identities and the cells of every entry of Δ is closed under composition and whiskering, and contains the boundaries of its cells. (If the source of an entry is not a groupoid, its cells include those over the higher cells of the source.) Then S contains every cell of X of dimension ≤ k.
 
 *Proof.* Theorem A_k of `objects-from-homs.md`, with K = Core(X), gives a monic q : X_S → X whose cells up to dimension k are those of S. By Lemma G there, the entries of Δ factor through q. So X_S is a model and q is a morphism. By (lift) there is r : X → X_S, and r ; q ≡ 1 by uniqueness. A monic map with a section is an equivalence. ∎
 
@@ -222,6 +245,6 @@ This is Proposition 2.3.26 of the paper with a proof from our rules. *Example:* 
 
 ## 7. Open
 
-- **S196:** closed by Theorem 10, once it is read (S197).
-- **B30:** a criterion for exponentiable functors over a base with directed 2-cells, and the right adjoint from the kernel's rules (§4.4).
-- **S197:** a second reading, now also of Proposition 6, Theorem 7, Lemma 8, Proposition 9 and Theorem 10.
+- **S196(a):** Theorem 10 has a new proof, without the gap J-1. It is unread.
+- **B30, S196(b):** a criterion by factorisations for exponentiable functors over a base with directed 2-cells, and the right adjoint from the kernel's rules (§4.4).
+- **S197:** a reading of the new proofs: Lemma S′, Lemma 11, Theorem 10.

@@ -124,3 +124,14 @@ check "the inverse of an inverse, of a composite" : ( |> L) := mcomp(abs(esym(es
 check "a cell between objects carried along another, by (con)" : ( |> N) := mcomp(ups(L; a); mcomp(abs(Con{ N | [y c => N == y] | L, e1 | refl(N) }); three))
 con ectr (x y : *) (c : x == y) (z : *) (d : y == z) : x == z := c
 check "a cell between objects from a declared contraction, inverted" : ( |> N) := mcomp(comp(up1, abs(esym(ectr(refl(N), e1)))); three)
+
+-- a coherence over cells between multimaps, and open points: what waits for a
+-- variable is a value (found in the review of the evaluator)
+coh p3 (x y z : *) (f g : (x, y |> z)) (p : f == g) : (x, y |> z)
+coh p3r (x y z : *) (f : (x, y |> z)) : p3(refl(f)) == f
+coh p3e (x y z : *) (f g : (x, y |> z)) (p : f == g) : p3(p) == g
+check "2 + 1, through a coherence of multimaps" : ( |> N) := mcomp(p3(refl(add)); one, two)
+check "2 + n at a variable n" (n : ( |> N)) : ( |> N) := mcomp(add; two, n)
+check "n + 2 at a variable n" (n : ( |> N)) : ( |> N) := mcomp(add; n, two)
+check "the second element of a stream made by recursion at n" (n : ( |> N)) : ( |> N)
+  := mcomp(ups(Str; hd); mcomp(ups(Str; tl); mcomp(liftS(N; Str, mcomp(from; zero), ups(Str; tl); X); n)))

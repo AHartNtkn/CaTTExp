@@ -274,7 +274,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
 - [u-coprod-and-set-grpd-terms.md](u-coprod-and-set-grpd-terms.md): universality of coproducts, and `grpd_1` for ℕ and ⊤ ⊔ ⊤, as terms (E32).
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
-- [nat-is-a-set-by-recursion.md](nat-is-a-set-by-recursion.md): ℕ is a set, from recursion and two families; every step is a checked term (vignette 184).
+- [nat-is-a-set-by-recursion.md](nat-is-a-set-by-recursion.md): ℕ is a set, from recursion and two families; every step is a checked term (vignette 184). Also lists of a set (vignette 185), and the argument for other initial models.
 - [t-init-terms-plan.md](t-init-terms-plan.md): building the term trinit in the native checker, step by step, with owners.
 - [eqv-checker.md](eqv-checker.md): the ≡ layer in the native checker (rebuild item 1): contraction, (coh′) with (coh-β), (eqv), planar cells by the input word, and what is left.
 - [checker-use1-higher-levels.md](checker-use1-higher-levels.md): use₁ above level 1 in the native checker (rebuild item 2): level 2 as built through the cell after I (reviewed, PR 3973), and the cube route for level 3 and up.

@@ -40,7 +40,7 @@ It is `Pi` of vignette 104, for the arrows in the last gap. A map W → Π(p, Z)
 
 ## Other signatures, at every n [argued, not checked]
 
-*2026-12-30. By hand. No independent check yet. Steps 1 to 3 have terms for lists.*
+*2026-12-30. By hand, with no independent check yet. For lists at n = 0 everything is a checked term (vignette 185).*
 
 Let X be the initial model with operations c_j : S_j(X) → X, where S_j(Y) = A_j × Y^{k_j} and each A_j is `trunc n`, n ≥ 0. The claim is that X is `trunc n`. The proof is the one above, with one recursion on parallel pairs in place of the two on arrows and on loops. It uses no (U-⊔), no order and no height, which the proof in `truncation-of-initial-models.md` §§2–3 needs.
 
@@ -55,4 +55,13 @@ Let X be the initial model with operations c_j : S_j(X) → X, where S_j(Y) = A_
 
 *What to check first:* the connection in step 4 for n ≥ 1 (at n = 0 it is in part 7 of vignette 184), and that v_i in step 5 may be used at (d′_* k)_i. For that, c_j has the lift S_j(X) → F_j by the points over c_j. Moving it along f gives an arrow of F_j, and e sends this arrow to one from (a, y) to the 0-source of d′_* k. Several sorts, nested sources and `inv` operations reduce to this as in `truncation-of-initial-models.md` §4.
 
-**What is open.** An independent check of this section, and its terms. For lists, steps 1 to 3 and the first half of step 4 are checked terms in `checker/vignettes/185-lists-from-families.ktt` (`dd1`, `dc`, `lE0`, `lE1`, `mono`, `monov`), for every A. Lemma 2 of step 4 and steps 5 and 6 have no terms yet. The owner is this thread (S94).
+**Lists at n = 0.** *Every step is a checked term in `checker/vignettes/185-lists-from-families.ktt`, for every A with a datum of `trunc 0`.* Steps 1 to 4 are as above. Step 5 is simpler than above, and nothing in it is compared by uniqueness except an endomorphism of List(A):
+- Let R be the last object of points y : W → List(A) with the property that u ≡ v for every parallel pair u, v : x → x′ with an arrow y → x. The property is a cell between maps out of the comma, so R is a signature of the sheet (`RR`).
+- R is a model over List(A). At the empty list use the family F of the empty list: its projection goes through ⊤, where parallel arrows are equal. At cons(a, y) lift u and v to F by step 4 and compare their images under e in A × List(A). The parts in A agree since A is a set, and the parts in List(A) agree by the property at y.
+- So recursion gives H : List(A) → R. H followed by the projection is an endomorphism of the model List(A), so it is 1. Hence every list has the property, and parallel arrows are equal (`parL`).
+- The same recursion with x ≡ x′ for every arrow x → x′ in place of u ≡ v gives a cell of type ≡ for each arrow (`eqL`), and by `parL` the arrow is its underlying cell.
+- s and ε follow as for ℕ (`sL`, `eL`).
+
+This form should replace step 5 at every n: the property is u ≡ v for parallel (n+1)-cells, and no height, pair object h or lid lemma is needed for it.
+
+**What is open.** An independent check of this section. A datum with parameters in the checker's registry, so that uses of `trunc 0` at List(A) find it. Terms for signatures in general and for n ≥ 1. The owner is this thread (S94).

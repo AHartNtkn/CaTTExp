@@ -33,11 +33,20 @@ pub(crate) struct Sandwich {
     s: HeadId,
 }
 
-/// a coherence over one cell y and one cell x after it, and where each entry of
-/// its context stands in the list W⃗, B, C, y with its ends, x with its ends
+/// a coherence with the value y ⊗ t, over a cell y : (W⃗ ▸ B) and a pasting
+/// context of maps and cells after it
+#[derive(Clone)]
 struct Shape {
     h: HeadId,
+    /// where each entry of its context stands in the list W⃗, B, y with its
+    /// ends, rest
     place: Vec<usize>,
+    y: TmId,
+    b: TmId,
+    /// the entries after y
+    rest: Vec<TmId>,
+    /// t, over B and rest
+    t: TmId,
 }
 
 impl Checker {
@@ -386,6 +395,7 @@ impl Checker {
         }
         // the k-cells; a generator with more than one cell is an interchanger
         let mut xs = vec![];
+        let mut mixed = false;
         for c in w.iter() {
             let up: Vec<u32> = c.iter().copied().filter(|&l| dim(self, l) > 1).collect();
             match up[..] {
@@ -394,10 +404,11 @@ impl Checker {
                         xs.push(gens[l as usize]);
                     }
                 }
+                [a, b] if k == 3 && dim(self, a) == 2 && dim(self, b) == 2 => mixed = true,
                 _ => return Err(not),
             }
         }
-        if xs.is_empty() {
+        if xs.is_empty() && !mixed {
             return Err(not);
         }
         for &x in &xs {
@@ -406,46 +417,16 @@ impl Checker {
             self.ps_inv(xi)?;
         }
         let tg = self.st.tm(Tm::Coh(h, gens.clone()));
-        let (ty, mut e, _) = self.cell_of(tg)?;
-        // the parts, each over the entries that it uses
-        let mut vs = vec![];
-        while !xs.is_empty() {
-            let mut used = vec![];
-            self.au_vars(e, &mut used);
-            let mut found = None;
-            for (i, &x) in xs.iter().enumerate() {
-                let (_, a, b) = self.cell_of(x)?;
-                if let (Tm::Var(a), true) = (self.st.tmd(a).clone(), found.is_none()) {
-                    if used.contains(&a) {
-                        found = Some((i, a, b));
-                    }
-                }
-            }
-            let (i, a, b) = found.ok_or("ps: the cells of a composite are not in a row")?;
-            let x = xs.remove(i);
-            let e2 = self.st.subst_tm(e, &[(a, b)].into_iter().collect(), &mut HashMap::new());
-            let vt = self.st.arr(ty, e, e2);
-            let mut fv = vec![];
-            self.au_vars_ty(vt, &mut fv);
-            self.au_vars(x, &mut fv);
-            let mut i = 0;
-            while i < fv.len() {
-                let t = self.st.vars[fv[i] as usize].ty;
-                self.au_vars_ty(t, &mut fv);
-                i += 1;
-            }
-            let g = Gen { vs: self.gen_of(&gens).vs.into_iter().filter(|v| fv.contains(v)).collect() };
-            let hv = self.gen_head(&g, vt, "part")?;
-            let args = g.vs.iter().map(|&v| self.st.var(v)).collect();
-            vs.push((self.coh_at(hv, args)?, x));
-            e = e2;
-        }
+        let vs = if mixed { self.rows3(h, &gens, &w)? } else { self.rows(tg, xs, &gens)? };
         // Inv(□) of v₁ ; … ; v_r
         let mut acc: Option<(TmId, El)> = None;
         for (v, x) in vs {
             let vi = self.at_sig(v, &gens, &sig);
             self.infer(vi)?;
-            let iv = self.part_inv(v, x, &gens, &sig)?;
+            let iv = match x {
+                Some(x) => self.part_inv(v, x, &gens, &sig)?,
+                None => self.ps_inv(vi)?,
+            };
             acc = Some(match acc {
                 None => (v, iv),
                 Some((u, iu)) => {
@@ -487,7 +468,10 @@ impl Checker {
         let yb = self.ich_at(y, c[i])?;
         let ybm = match mid { Some(u) => self.wmap(yb, u, false)?, None => yb };
         let sh = self.three_two()?;
-        let z = self.t_at(&sh, ybm, c[j])?;
+        let (mx, px) = self.sph(c[j])?;
+        let mut xs = vec![self.io(mx)?.1];
+        xs.extend(self.globe_args(&px, c[j]));
+        let z = self.t_at(&sh, ybm, &xs)?;
         let z = match r { Some(r) => self.wmap(z, r, false)?, None => z };
         let tg = self.st.tm(Tm::Coh(h, gens.to_vec()));
         let tg = self.box_at(m, tg)?;
@@ -511,9 +495,9 @@ impl Checker {
         let y = self.globe(&mut g, mt, 2, "y");
         let x = self.gen_x(&mut g, b, 1);
         let gens: Vec<TmId> = g.vs.iter().map(|&v| self.st.var(v)).collect();
-        // the list of `t_at` is W, B, C, y, x; here C comes after y
-        let n = gens.len();
-        let place = (0..n).map(|i| match i { 0 | 1 => i, 2..=6 => i + 1, 7 => 2, _ => i }).collect();
+        let place = (0..gens.len()).collect();
+        // W, B, y with its ends
+        let rest = gens[7..].to_vec();
         let h = match self.cone_heads.get("psn_three_two") {
             Some(&h) => h,
             None => {
@@ -532,7 +516,176 @@ impl Checker {
                 h
             }
         };
-        Ok(Shape { h, place })
+        Ok(Shape { h, place, y, b, rest, t: x })
+    }
+
+    /// t as a row of parts with one k-cell each, for the k-cells xs of t: the
+    /// source of a k-cell is replaced by its target
+    fn rows(&mut self, tg: TmId, mut xs: Vec<TmId>, gens: &[TmId]) -> R<Vec<(TmId, Option<TmId>)>> {
+        let (ty, mut e, _) = self.cell_of(tg)?;
+        let mut vs = vec![];
+        while !xs.is_empty() {
+            let mut used = vec![];
+            self.au_vars(e, &mut used);
+            let mut found = None;
+            for (i, &x) in xs.iter().enumerate() {
+                let (_, a, b) = self.cell_of(x)?;
+                if let (Tm::Var(a), true) = (self.st.tmd(a).clone(), found.is_none()) {
+                    if used.contains(&a) {
+                        found = Some((i, a, b));
+                    }
+                }
+            }
+            let (i, a, b) = found.ok_or("ps: the cells of a composite are not in a row")?;
+            let x = xs.remove(i);
+            let e2 = self.st.subst_tm(e, &[(a, b)].into_iter().collect(), &mut HashMap::new());
+            let v = self.row(ty, e, e2, x, gens)?;
+            vs.push((v, Some(x)));
+            e = e2;
+        }
+        Ok(vs)
+    }
+
+    /// The same for a 3-cell with interchangers b ⊗ c among its cells w. The
+    /// 2-cells between the parts are written from their values: a path of
+    /// 2-cells whiskered by maps. A part is a coherence between the 2-cells
+    /// that it changes, whiskered by the path before and after them: over the
+    /// whole context its type could have two cells. Between two parts stands
+    /// a coherence that changes the bracketing
+    fn rows3(&mut self, h: HeadId, gens: &[TmId], w: &[Vec<u32>]) -> R<Vec<(TmId, Option<TmId>)>> {
+        let hd = self.st.heads.get(h).clone();
+        let Ty::Arr(_, s, _) = self.st.tyv(hd.ty) else { return Err("internal: ps".into()) };
+        let mut cur: Vec<Vec<TmId>> = self.gray.top_s(&self.st, s)?.iter().map(|c| c.iter().map(|&l| gens[l as usize]).collect()).collect();
+        let mut left: Vec<Vec<TmId>> = w.iter().map(|c| c.iter().map(|&l| gens[l as usize]).collect()).collect();
+        let mut vs: Vec<(TmId, Option<TmId>)> = vec![];
+        while !left.is_empty() {
+            let mut next = None;
+            for (n, c) in left.iter().enumerate() {
+                let mut up = vec![];
+                for (i, &x) in c.iter().enumerate() {
+                    if !self.sph(x)?.1.is_empty() {
+                        up.push((i, x));
+                    }
+                }
+                let put = |at: &[(usize, TmId)]| {
+                    let mut c = c.clone();
+                    for &(i, x) in at {
+                        c[i] = x;
+                    }
+                    c
+                };
+                let (from, to) = match up[..] {
+                    [(i, x)] => {
+                        let (_, a, b) = self.cell_of(x)?;
+                        (vec![put(&[(i, a)])], vec![put(&[(i, b)])])
+                    }
+                    // from b₀ ◃ c, then b ▹ c₁, to b ▹ c₀, then b₁ ◃ c
+                    [(i, x), (j, y)] => {
+                        let ((_, x0, x1), (_, y0, y1)) = (self.cell_of(x)?, self.cell_of(y)?);
+                        (vec![put(&[(i, x0)]), put(&[(j, y1)])], vec![put(&[(j, y0)]), put(&[(i, x1)])])
+                    }
+                    _ => return Err("internal: ps".into()),
+                };
+                if from.iter().all(|f| cur.contains(f)) {
+                    next = Some((n, from, to));
+                    break;
+                }
+            }
+            let (n, from, to) = next.ok_or("ps: the cells of a composite are not in a row")?;
+            let c = left.remove(n);
+            // the path before, between and after
+            let path = self.in_row(&cur)?;
+            let i = path.iter().position(|f| from.contains(f)).ok_or("internal: ps")?;
+            let j = i + from.len();
+            if path[i..j].iter().any(|f| !from.contains(f)) {
+                return Err("ps: the cells of a composite are not in a row".into());
+            }
+            let (a, b) = (self.path2(&from)?, self.path2(&to)?);
+            let ty = self.infer(a)?;
+            let x = c.iter().copied().find(|&x| self.sph(x).map_or(false, |p| !p.1.is_empty())).ok_or("internal: ps")?;
+            let mut v = self.row(ty, a, b, x, gens)?;
+            if i > 0 {
+                let u = self.path2(&path[..i])?;
+                v = self.wh(v, u, 0, true)?;
+            }
+            if j < path.len() {
+                let u = self.path2(&path[j..])?;
+                v = self.wh(v, u, 0, false)?;
+            }
+            if let Some(&(u, _)) = vs.last() {
+                let ((ty, _, e), (_, e2, _)) = (self.cell_of(u)?, self.cell_of(v)?);
+                if e != e2 {
+                    vs.push((self.row(ty, e, e2, e, gens)?, None));
+                }
+            }
+            vs.push((v, None));
+            cur.retain(|f| !from.contains(f));
+            cur.extend(to);
+        }
+        Ok(vs)
+    }
+
+    /// a 2-cell x between maps, whiskered by maps: its place in the list c
+    fn up_at(&mut self, c: &[TmId]) -> R<(usize, TmId, TmId)> {
+        for (i, &x) in c.iter().enumerate() {
+            if !self.sph(x)?.1.is_empty() {
+                let (_, a, b) = self.cell_of(x)?;
+                return Ok((i, a, b));
+            }
+        }
+        Err("internal: ps".into())
+    }
+
+    /// 2-cells whiskered by maps, each as its entries from left to right, in
+    /// the order in which they compose
+    fn in_row(&mut self, set: &[Vec<TmId>]) -> R<Vec<Vec<TmId>>> {
+        let mut cells = vec![];
+        for c in set {
+            let (i, a, b) = self.up_at(c)?;
+            let (mut s, mut t) = (c.clone(), c.clone());
+            (s[i], t[i]) = (a, b);
+            cells.push((s, t));
+        }
+        let mut n = (0..cells.len()).find(|&i| cells.iter().all(|c| c.1 != cells[i].0)).ok_or("internal: ps")?;
+        let mut out = vec![set[n].clone()];
+        while out.len() < set.len() {
+            n = (0..cells.len()).find(|&i| cells[i].0 == cells[n].1).ok_or("internal: ps")?;
+            out.push(set[n].clone());
+        }
+        Ok(out)
+    }
+
+    /// their composite, with the maps bracketed to the left
+    fn path2(&mut self, set: &[Vec<TmId>]) -> R<TmId> {
+        let mut e = None;
+        for c in self.in_row(set)? {
+            let (i, _, _) = self.up_at(&c)?;
+            let l = self.chain_comp(&c[..i])?;
+            let mut u = self.whisk_both(l, c[i], None)?;
+            for &m in &c[i + 1..] {
+                u = self.after(m, u)?;
+            }
+            e = Some(match e { Some(e) => self.vc(e, u)?, None => u });
+        }
+        e.ok_or_else(|| "internal: ps".into())
+    }
+
+    /// the coherence e → e₂ over the entries that it and x use
+    fn row(&mut self, ty: TyId, e: TmId, e2: TmId, x: TmId, gens: &[TmId]) -> R<TmId> {
+        let vt = self.st.arr(ty, e, e2);
+        let mut fv = vec![];
+        self.au_vars_ty(vt, &mut fv);
+        self.au_vars(x, &mut fv);
+        let mut i = 0;
+        while i < fv.len() {
+            let t = self.st.vars[fv[i] as usize].ty;
+            self.au_vars_ty(t, &mut fv);
+            i += 1;
+        }
+        let g = Gen { vs: self.gen_of(gens).vs.into_iter().filter(|v| fv.contains(v)).collect() };
+        let hv = self.gen_head(&g, vt, "part")?;
+        let args = g.vs.iter().map(|&v| self.st.var(v)).collect();
+        self.coh_at(hv, args)
     }
 
     /// R, a₀, m : s₀ → s₁ between maps R → a₀, and the other entries of a
@@ -679,26 +832,34 @@ impl Checker {
         self.coh_at(hd, args)
     }
 
-    /// the user's coherence T at cells y and x
-    fn t_at(&mut self, t: &Shape, y: TmId, x: TmId) -> R<TmId> {
-        let ((my, py), (mx, px)) = (self.sph(y)?, self.sph(x)?);
-        let ((mut v, b), (_, c)) = (self.io_eq(my)?, self.io(mx)?);
-        v.extend([b, c]);
+    /// T at a cell y and the entries xs after it
+    fn t_at(&mut self, t: &Shape, y: TmId, xs: &[TmId]) -> R<TmId> {
+        let (my, py) = self.sph(y)?;
+        let (mut v, b) = self.io_eq(my)?;
+        v.push(b);
         v.extend(self.globe_args(&py, y));
-        v.extend(self.globe_args(&px, x));
+        v.extend(xs.iter().copied());
         let args = t.place.iter().map(|&i| v[i]).collect();
         self.coh_at(t.h, args)
     }
 
-    /// Inv(T(y, x)) for y : a → b a 3-cell between maps, a, b : f → g, from
-    /// Inv(□_x). y is R[i], up to moves, for R := [P, Q; p′, q′, r′], the value
+    /// t at the object b and the entries xs
+    fn part_at(&mut self, t: &Shape, b: TmId, xs: &[TmId]) -> R<TmId> {
+        let gens: Vec<TmId> = std::iter::once(t.b).chain(t.rest.iter().copied()).collect();
+        let at: Vec<TmId> = std::iter::once(b).chain(xs.iter().copied()).collect();
+        let r = self.at_sig(t.t, &gens, &at);
+        self.infer(r)?;
+        Ok(r)
+    }
+
+    /// Inv(T(y, xs)) for y : a → b a 3-cell between maps, a, b : f → g, from
+    /// Inv(□_x), x := t at xs. y is R[i], up to moves, for R := [P, Q; p′, q′, r′], the value
     /// at i of M := [P, Q, R] : (W⃗, I, I ▸ B). For N := M[–, i], an arrow between
     /// maps (W⃗, I ▸ B), N ⊗ x has Inv by `box_inv`, so its value at i has it by
-    /// (coh), and T(y, x) is that value, up to moves
-    fn deep_inv(&mut self, t: &Shape, y: TmId, x: TmId) -> R<El> {
+    /// (coh), and T(y, xs) is that value, up to moves
+    fn deep_inv(&mut self, t: &Shape, y: TmId, xs: &[TmId]) -> R<El> {
         let nm = self.sphere_name(y)?;
-        let (mt, px) = self.sph(x)?;
-        let (_, c) = self.io(mt)?;
+        let x = self.part_at(t, nm.b, xs)?;
         let n = nm.ws.len();
         let (iu, i) = (nm.i[0], nm.i[3]);
         let slot = self.slot(iu)?;
@@ -709,8 +870,7 @@ impl Checker {
         let z = self.cyl_last(bx, i)?;
         let mut inv = self.inv_with(z, bx, ix)?;
         let mut cur = z;
-        let xs = self.globe_args(&px, x);
-        let key = |k: u8| format!("deep{}_{}_{}_{}", k, t.h, n, px.len());
+        let key = |k: u8| format!("deep{}_{}_{}", k, t.h, n);
         // to T(r′, x)
         let mv = match self.psn_moves.get(&key(1)) {
             Some(m) => m.clone(),
@@ -719,10 +879,11 @@ impl Checker {
                 let (z, r) = self.deep_ctx(&mut g, n)?;
                 let (ty, _) = self.sph(r)?;
                 let b = self.io(ty)?.1;
-                let xv = self.gen_x(&mut g, b, px.len());
-                let l = self.box_at(z.0, xv)?;
+                let xv = self.gen_rest(&mut g, t, b);
+                let tv = self.part_at(t, b, &xv)?;
+                let l = self.box_at(z.0, tv)?;
                 let l = self.cyl_last(l, z.1)?;
-                let r = self.t_at(t, r, xv)?;
+                let r = self.t_at(t, r, &xv)?;
                 let m = self.sandwich(&g, l, r)?;
                 self.psn_moves.insert(key(1), m.clone());
                 m
@@ -731,11 +892,10 @@ impl Checker {
         let mut args = nm.ws.clone();
         args.extend([iu, iu, nm.b, nm.m, nm.i[1], nm.i[2], i, nm.i[1], nm.i[2], i]);
         args.extend(nm.data.iter().copied());
-        args.push(c);
-        args.extend(xs.iter().copied());
+        args.extend(xs);
         inv = self.inv_sandwich(&mv, &args, cur, inv)?;
         // r′ is λ ; y ; ρ moved: to T(λ ; y ; ρ, x)
-        cur = self.t_at(t, nm.rr, x)?;
+        cur = self.t_at(t, nm.rr, xs)?;
         let mv = match self.psn_moves.get(&key(2)) {
             Some(m) => m.clone(),
             None => {
@@ -743,10 +903,10 @@ impl Checker {
                 let v = self.mv2_ctx(&mut g, n)?;
                 let (ty, _) = self.sph(v[4])?;
                 let b = self.io(ty)?.1;
-                let xv = self.gen_x(&mut g, b, px.len());
+                let xv = self.gen_rest(&mut g, t, b);
                 let l = self.mv2_at(v[0], v[1], v[2], v[3], v[4])?;
-                let l = self.t_at(t, l, xv)?;
-                let r = self.t_at(t, v[4], xv)?;
+                let l = self.t_at(t, l, &xv)?;
+                let r = self.t_at(t, v[4], &xv)?;
                 let m = self.sandwich(&g, l, r)?;
                 self.psn_moves.insert(key(2), m.clone());
                 m
@@ -754,11 +914,10 @@ impl Checker {
         };
         let [a, b, ks, kt, u] = nm.moved;
         let mut args = self.mv2_args(a, b, ks, kt, u)?;
-        args.push(c);
-        args.extend(xs.iter().copied());
+        args.extend(xs);
         inv = self.inv_sandwich(&mv, &args, cur, inv)?;
         // and without the units
-        cur = self.t_at(t, u, x)?;
+        cur = self.t_at(t, u, xs)?;
         let mv = match self.psn_moves.get(&key(3)) {
             Some(m) => m.clone(),
             None => {
@@ -766,10 +925,10 @@ impl Checker {
                 let (_, b, mt) = self.gmaps(&mut g, n);
                 let yv = self.globe(&mut g, mt, 2, "y");
                 let (_, s, r) = self.cell_of(yv)?;
-                let xv = self.gen_x(&mut g, b, px.len());
+                let xv = self.gen_rest(&mut g, t, b);
                 let l = self.unit_x(s, r, yv)?;
-                let l = self.t_at(t, l, xv)?;
-                let r = self.t_at(t, yv, xv)?;
+                let l = self.t_at(t, l, &xv)?;
+                let r = self.t_at(t, yv, &xv)?;
                 let m = self.sandwich(&g, l, r)?;
                 self.psn_moves.insert(key(3), m.clone());
                 m
@@ -779,9 +938,27 @@ impl Checker {
         let mut args = nm.ws.clone();
         args.push(nm.b);
         args.extend(self.globe_args(&py, y));
-        args.push(c);
         args.extend(xs);
         self.inv_sandwich(&mv, &args, cur, inv)
+    }
+
+    /// the entries of T after y, over the object b, as new entries of g
+    fn gen_rest(&mut self, g: &mut Gen, t: &Shape, b: TmId) -> Vec<TmId> {
+        let mut m: HashMap<VarId, TmId> = HashMap::new();
+        let mut out = vec![];
+        for (k, &x) in std::iter::once(&t.b).chain(t.rest.iter()).enumerate() {
+            let Tm::Var(v) = *self.st.tmd(x) else { continue };
+            if k == 0 {
+                m.insert(v, b);
+                continue;
+            }
+            let (ty, nm) = (self.st.vars[v as usize].ty, self.st.vars[v as usize].name.clone());
+            let ty = self.st.subst_ty(ty, &m, &mut HashMap::new());
+            let n = g.v(self, &nm, ty);
+            m.insert(v, n);
+            out.push(n);
+        }
+        out
     }
 
     fn gen_x(&mut self, g: &mut Gen, b: TmId, d: usize) -> TmId {
@@ -849,103 +1026,123 @@ impl Checker {
             return Ok(None);
         }
         let gens = self.head_gens_pub(h);
-        let Some((y, x, t0)) = self.shape_of(h, &gens)? else { return self.several_inv(h, &gens, &sig) };
-        let (dy, dx) = (self.sph(y)?.1.len(), self.sph(x)?.1.len());
-        if dy + dx + 1 != self.st.ty_dim(hd.ty) as usize || self.check_head(h)?.coh_case {
+        if self.check_head(h)?.coh_case {
             return Ok(None);
         }
-        let (yi, xi) = (self.at_sig(y, &gens, &sig), self.at_sig(x, &gens, &sig));
-        self.infer(xi)?;
+        let Some(sh) = self.shape_of(h, &gens)? else { return Ok(None) };
+        let (dy, dt) = (self.sph(sh.y)?.1.len(), self.sph(sh.t)?.1.len());
+        // y of higher dimension is not built (S94, checker-psn-higher-y.md)
+        if dy + dt + 1 != self.st.ty_dim(hd.ty) as usize || dy > 2 {
+            return Ok(None);
+        }
+        let (yi, ti) = (self.at_sig(sh.y, &gens, &sig), self.at_sig(sh.t, &gens, &sig));
+        self.infer(ti)?;
         self.infer(yi)?;
-        if self.ps_box(xi).map_or(false, |b| b == t) {
-            return self.ps_inv(xi).map(Some);
+        if self.ps_box(ti).map_or(false, |b| b == t) {
+            return self.ps_inv(ti).map(Some);
         }
         if dy == 2 {
-            return self.deep_inv(&t0, yi, xi).map(Some);
+            let xs: Vec<TmId> = sh.rest.iter().map(|&x| self.at_sig(x, &gens, &sig)).collect();
+            return self.deep_inv(&sh, yi, &xs).map(Some);
         }
-        if dy > 2 {
-            return Ok(None);
-        }
-        let ii = self.box_inv(yi, xi)?;
-        let bg = self.box_at(y, x)?;
+        let ii = self.box_inv(yi, ti)?;
+        let bg = self.box_at(sh.y, sh.t)?;
         let tg = self.st.tm(Tm::Coh(h, gens.clone()));
         if bg == tg {
             return Ok(Some(ii));
         }
         let g = self.gen_of(&gens);
-        let m = self.sandwich(&g, bg, tg)?;
-        let x0 = self.box_at(yi, xi)?;
+        let Ok(m) = self.sandwich(&g, bg, tg) else { return Ok(None) };
+        let x0 = self.box_at(yi, ti)?;
         self.inv_sandwich(&m, &sig, x0, ii).map(Some)
     }
 
-    /// Inv(T) for a coherence T with the value y ⊗ t, over an arrow y between
-    /// maps W → B and the cells of t apart. The part f ◃ t in the source of T
-    /// is a k-cell with the value of t once y is an identity, so its ends are
-    /// ends for t. None for another form
-    fn several_inv(&mut self, h: HeadId, gens: &[TmId], sig: &[TmId]) -> R<Option<El>> {
+    /// the context of h as one cell y : (W⃗ ▸ B) and the entries after it, and
+    /// the cell t with y ⊗ t the value of h. For one cell x after y, t is x.
+    /// Else the end of h in the dimension of t has the part f ◃ t, which is
+    /// all of it once y is an identity, so its ends are ends for t. None for
+    /// another form
+    fn shape_of(&mut self, h: HeadId, gens: &[TmId]) -> R<Option<Shape>> {
         let star = self.st.star;
-        let [w, b, f, f2, y, rest @ ..] = gens else { return Ok(None) };
-        let (w, b, f, f2, y) = (*w, *b, *f, *f2, *y);
-        let wb = self.st.arr(star, w, b);
-        let yt = self.st.arr(wb, f, f2);
-        if self.infer(f)? != wb || self.infer(f2)? != wb || self.infer(y)? != yt || !self.pure_head(h) || self.check_head(h)?.coh_case {
-            return Ok(None);
-        }
-        let tg = self.st.tm(Tm::Coh(h, gens.to_vec()));
-        let Ok((_, s, _)) = self.cell_of(tg) else { return Ok(None) };
-        let own: Vec<TmId> = std::iter::once(b).chain(rest.iter().copied()).collect();
-        let g = self.gen_of(&own);
-        // y := 1
-        let i = self.id(b)?;
-        let ii = self.id(i)?;
-        let at: Vec<TmId> = [b, b, i, i, ii].into_iter().chain(rest.iter().copied()).collect();
-        let s1 = self.at_sig(s, gens, &at);
-        let tt = self.infer(s1)?;
-        let Ok(ht) = self.gen_head(&g, tt, "after") else { return Ok(None) };
-        let t = self.coh_at(ht, own)?;
-        let bg = self.box_at(y, t)?;
-        let g = self.gen_of(gens);
-        let Ok(m) = self.sandwich(&g, bg, tg) else { return Ok(None) };
-        let (yi, ti, bi) = (self.at_sig(y, gens, sig), self.at_sig(t, gens, sig), self.at_sig(bg, gens, sig));
-        for x in [yi, ti, bi] {
-            self.infer(x)?;
-        }
-        let ii = self.box_inv(yi, ti)?;
-        self.inv_sandwich(&m, sig, bi, ii).map(Some)
-    }
-
-    /// the context of h as one cell y : (W⃗ ▸ B) and one cell x : B → C, with
-    /// their boundaries
-    fn shape_of(&mut self, h: HeadId, gens: &[TmId]) -> R<Option<(TmId, TmId, Shape)>> {
-        let mut fam: Vec<(TmId, Vec<TmId>, TyId)> = vec![];
-        let mut inner = vec![];
-        for &v in gens {
-            if self.infer(v)? == self.st.star {
+        // y: the first map with its cells, all in one globe
+        let mut found = None;
+        for &y in gens {
+            if self.infer(y)? == star {
                 continue;
             }
-            let Ok((mt, p)) = self.sph(v) else { return Ok(None) };
-            inner.extend(p.iter().flat_map(|&(a, b)| [a, b]));
-            let all = self.globe_args(&p, v);
-            fam.push((v, all, mt));
+            let Ok((mt, p)) = self.sph(y) else { return Ok(None) };
+            let (ws, b) = self.io(mt)?;
+            if p.is_empty() {
+                continue;
+            }
+            let fam = self.globe_args(&p, y);
+            let (mut rest, mut first) = (vec![], true);
+            for &v in gens {
+                if v == b || ws.contains(&v) || fam.contains(&v) {
+                    continue;
+                }
+                rest.push(v);
+                let mut used = vec![];
+                let tv = self.infer(v)?;
+                self.au_vars_ty(tv, &mut used);
+                first &= !used.iter().any(|&u| {
+                    let u = self.st.var(u);
+                    ws.contains(&u) || fam.contains(&u)
+                });
+                if tv != star {
+                    let Ok((mv, _)) = self.sph(v) else { return Ok(None) };
+                    first &= !ws.contains(&self.io(mv)?.1);
+                }
+            }
+            if first && !rest.is_empty() && fam.iter().chain(&ws).all(|x| gens.contains(x)) {
+                found = Some((y, ws, b, fam, rest));
+                break;
+            }
         }
-        fam.retain(|f| !inner.contains(&f.0));
-        let [a, b] = &fam[..] else { return Ok(None) };
-        let ((ai, ao), (bi, bo)) = (self.io(a.2)?, self.io(b.2)?);
-        let (y, x) = if bi == [ao] { (a, b) } else if ai == [bo] { (b, a) } else { return Ok(None) };
-        let ((mut v, b), (_, c)) = (self.io(y.2)?, self.io(x.2)?);
-        v.extend([b, c]);
-        v.extend(y.1.iter().copied());
-        v.extend(x.1.iter().copied());
-        if v.len() != gens.len() || y.1.len() < 3 || x.1.len() < 3 {
-            return Ok(None);
-        }
+        let Some((y, ws, b, fam, rest)) = found else { return Ok(None) };
+        let list: Vec<TmId> = ws.iter().copied().chain([b]).chain(fam.iter().copied()).chain(rest.iter().copied()).collect();
         let mut place = vec![];
         for g in gens {
-            match v.iter().position(|z| z == g) {
+            match list.iter().position(|z| z == g) {
                 Some(i) => place.push(i),
                 None => return Ok(None),
             }
         }
-        Ok(Some((y.0, x.0, Shape { h, place })))
+        // one cell x after y
+        let last = *rest.last().unwrap();
+        if self.infer(last)? != star {
+            let (mt, p) = self.sph(last)?;
+            let mut xs = vec![self.io(mt)?.1];
+            xs.extend(self.globe_args(&p, last));
+            if !p.is_empty() && xs.len() == rest.len() && xs.iter().all(|x| rest.contains(x)) {
+                return Ok(Some(Shape { h, place, y, b, rest, t: last }));
+            }
+        }
+        // y := 1, and with it its ends
+        let [w] = ws[..] else { return Ok(None) };
+        if !self.pure_head(h) {
+            return Ok(None);
+        }
+        let tg = self.st.tm(Tm::Coh(h, gens.to_vec()));
+        let (_, pt) = self.sph(tg)?;
+        let dy = (fam.len() - 1) / 2;
+        let Some(&(s, _)) = pt.len().checked_sub(dy).and_then(|i| pt.get(i)) else { return Ok(None) };
+        let (mut from, mut to, mut i) = (vec![w], vec![b], b);
+        for c in fam.chunks(2) {
+            i = self.id(i)?;
+            from.extend(c);
+            to.extend(c.iter().map(|_| i));
+        }
+        let s1 = self.at_sig(s, &from, &to);
+        let tt = self.infer(s1)?;
+        let own: Vec<TmId> = std::iter::once(b).chain(rest.iter().copied()).collect();
+        let g = self.gen_of(&own);
+        // two transformations side by side have two composites with the same
+        // ends; then t is the end itself
+        let t = match self.gen_head(&g, tt, "after") {
+            Ok(ht) => self.coh_at(ht, own)?,
+            Err(_) => s1,
+        };
+        Ok(Some(Shape { h, place, y, b, rest, t }))
     }
 }

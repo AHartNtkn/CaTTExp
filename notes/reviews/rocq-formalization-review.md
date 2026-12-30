@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `3c11fe816` (2026-12-30).
+**Last commit reviewed:** `fb6578eb7` (2026-12-30).
 
 ## What is checked at each push
 
@@ -200,6 +200,22 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 - **No gaps.** Clean build, `make audit` (eleven proofs, no axioms), all 23 quick groups and all 795 slow tests pass. `make timing` passes: Parts A and B in 107.3 s of 120 s.
 
 *Open for the team:* the rest of Thm 6 with R-2 (arities), the search half of R-4 for Thm 12, and Part 6 of the note (the move mv at (arrow), S178). The time for Parts A and B is now close to its limit (93 to 111 s in the last three runs), while Thm 6 still grows. It is worth making it faster before the limit is reached.
+
+### 13. `3c11fe816` to `fb6578eb7` (9 commits, 2026-12-30): passes, with a defect of the rules that the team found
+
+**Verdict.** Honest work that follows the list and the note. No further numbered theorem is claimed. One clause of Thm 25 is audited and marked as partial.
+
+*Checked:*
+- **R-10, a defect of the rules, found and proved by the team.** `Tests/CoreSliceLiftCounterexample.v` gives a derivable lift whose type is not formed, without axioms. So Thms 4 and 6(1) fail for the present rules. Nothing false follows, since the term cannot be used at a type that is checked. The cause is `cov_form`: it lets a nested signature be over Core only if the one around it is, against the grammar of the sheet. The repair is in [`nested-structures-over-core-answer.md`](../conjectures/outbox/nested-structures-over-core-answer.md), with what was run.
+- **Part 6 of the note is done.** `arrow_move` (`Kernel/Named.v`) is one coherence at j ≥ 1, with the context and type that the note asks for. `Thm6_arrow` has a clause for it and keeps the clause for an arbitrary m.
+- **Thm 25, one clause.** `Thm25_groupoid_after` says: for p : E → X with `grpd_1` data on X, in the last gap, the eight fields of Fib(X) at After are typed, for both variances, with witnesses that the proof gives. This is the statement for ▷ only. The index says that Before is open.
+- **Against the native checker,** at `d6c3ae223`, all vignettes, with mv exported as a coherence: 58,220 items accepted by both, 259 refused by both, 59 without an answer in 30 seconds. The 13 lines of `replay-known.txt` for vignettes 18, 38, 40 and 74 agree now, also with the export as it is. The 104 other known differences were the fault of `kcheck` in S182. With an export that writes the identity in the first slot, the 77 listed items of vignettes 166 to 172 are accepted by both.
+- **No gaps.** Clean build and `make audit` (twelve proofs, no axioms) and all 23 quick groups at `1f0a2a794`. All 795 slow tests at `d6c3ae223`, which has the same kernel and checker. The new test of `fb6578eb7` compiles and uses no axioms.
+
+*Findings:*
+- **R-11, the time limit (H.7).** Parts A and B do not build within 2 minutes any more. `make timing` alone on the machine took 117.3 s once at `d6c3ae223`, and was stopped at 120 s twice there and once at `1f0a2a794`. Without the limit the build takes 135 s. No file is over 10 s. There are 591 files with an average of 0.7 s, and a large part of that is loading, so joining small files would help most.
+
+*Open for the team:* Part 7 of the note (R-10), R-11, the rest of Thm 6 with R-2, and the search half of R-4 for Thm 12.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

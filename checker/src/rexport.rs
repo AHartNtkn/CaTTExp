@@ -1157,8 +1157,48 @@ impl RExport {
                 writeln!(self.out, "K {} {}", label, s).unwrap();
                 self.accepted += 1;
             }
+            // Unfolded one head at a time, a body can meet an argument whose
+            // type still has another head of the same block. So the item is
+            // written once more, unfolded as a whole.
+            Err(e) if e.starts_with("argument for ") => match self.unfolded_item(ck, vs, a, w) {
+                Some(Ok(s)) => {
+                    writeln!(self.out, "K {} {}", label, s).unwrap();
+                    self.accepted += 1;
+                }
+                Some(Err(e)) => self.skip(label, e),
+                None => self.skip(label, e),
+            },
             Err(e) => self.skip(label, e),
         }
+    }
+
+    /// The item with its opaque definitions unfolded, if it has any.
+    fn unfolded_item(&mut self, ck: &mut Checker, vs: &[VarId], a: TyId, w: TmId) -> Option<R<String>> {
+        let mut to = HashMap::new();
+        let mut any = false;
+        let mut us = vec![];
+        for &v in vs {
+            let i = ck.st.vars[v as usize].clone();
+            let t = ck.st.subst_ty(i.ty, &to, &mut HashMap::new());
+            let u = ck.st.unfold_ty(t);
+            any |= u != t;
+            let x = ck.st.fresh_var(&i.name, u, i.marks);
+            if let Some(&d) = ck.grpd_datum.get(&v) {
+                ck.grpd_datum.insert(x, d);
+            }
+            let y = ck.st.var(x);
+            to.insert(v, y);
+            us.push(x);
+        }
+        let w = ck.st.subst_tm(w, &to, &mut HashMap::new());
+        let a = ck.st.subst_ty(a, &to, &mut HashMap::new());
+        let (w2, a2) = (ck.st.unfold_tm(w), ck.st.unfold_ty(a));
+        any |= w2 != w || a2 != a;
+        let r = any.then(|| self.item(ck, &us, a2, w2));
+        for x in us {
+            ck.grpd_datum.remove(&x);
+        }
+        r
     }
 
     /// A coherence, over its own context

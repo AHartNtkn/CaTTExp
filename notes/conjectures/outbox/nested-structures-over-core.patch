@@ -1,0 +1,169 @@
+diff -ru a/rocq/Checker/Check.v b/rocq/Checker/Check.v
+--- a/rocq/Checker/Check.v	2026-12-30 06:50:08.229999322 +0000
++++ b/rocq/Checker/Check.v	2026-12-30 06:50:08.263406629 +0000
+@@ -9,7 +9,9 @@
+ 
+ Definition cov_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
+   check_fixed previous vis hid bz t || match t with var i => opt (comp_index vis i)
+-  | gen P i => (i <? sg_size P) && is_carrier (entries P) (sg_size P - 1 - i) && check_placed previous (match dir_of P with First => FirstOnly | Last => LastOnly end) vis hid bz P | _ => false end.
++  | gen P i => (i <? sg_size P) && is_carrier (entries P) (sg_size P - 1 - i) && (let m := match dir_of P with First => FirstOnly | Last => LastOnly end in
++      check_placed previous m vis hid bz P ||
++      match bz with None => check_placed previous m vis hid (Some top) P | Some _ => false end) | _ => false end.
+ 
+ Definition fixed_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
+   over_last (total entry_size (vis ++ hid)) t ||
+diff -ru a/rocq/Facts/LastCommaCovariance.v b/rocq/Facts/LastCommaCovariance.v
+--- a/rocq/Facts/LastCommaCovariance.v	2026-12-30 06:50:08.233127832 +0000
++++ b/rocq/Facts/LastCommaCovariance.v	2026-12-30 06:50:08.268179949 +0000
+@@ -96,10 +96,11 @@
+   cov vis [] bz (gen (Sg Last [canonical_third k g N t u;
+     canonical_second S; canonical_first E; carrier]) 0).
+ Proof.
+-  intros left right comparison. apply cov_form with (m := LastOnly).
++  intros left right comparison. apply cov_form with (m := LastOnly) (b := bz).
+   - exact (carrier_at_prefix [canonical_third k g N t u; canonical_second S; canonical_first E] []).
+   - cbn [sg_size entries total canonical_third canonical_second canonical_first entry_size]. lia.
+   - reflexivity.
++  - now left.
+   - now apply placed_last_pair_fields.
+ Qed.
+ 
+@@ -321,8 +322,7 @@
+     recorded (two_leg_prefix E S) (val_total (fst (star_ends F G))) r).
+   { inversion head; subst. now split. }
+   destruct signed_recorded as [signs record].
+-  apply cov_form with (m := LastOnly).
+-  - exact (carrier_at_prefix [star_cell To F G r []; canonical_second S; canonical_first E] []).
++  apply cov_form with (m := LastOnly) (1 := carrier_at_prefix [star_cell To F G r []; canonical_second S; canonical_first E] []) (4 := or_introl eq_refl).
+   - cbn [sg_size entries two_leg_prefix total canonical_second canonical_first entry_size]. lia.
+   - reflexivity.
+   - apply placed_sg.
+diff -ru a/rocq/Facts/PlaceChecks.v b/rocq/Facts/PlaceChecks.v
+--- a/rocq/Facts/PlaceChecks.v	2026-12-30 06:50:08.239832417 +0000
++++ b/rocq/Facts/PlaceChecks.v	2026-12-30 06:50:08.272818342 +0000
+@@ -134,8 +134,12 @@
+     + apply andb_true_iff in open_place as [valid placed_P].
+       apply andb_true_iff in valid as [bound carrier].
+       apply Nat.ltb_lt in bound.
+-      eapply cov_form; [now apply is_carrier_iff | exact bound | reflexivity |].
+-      now apply (check_placed_sound previous sound).
++      cbv zeta in placed_P. apply orb_true_iff in placed_P as [placed_P|placed_P].
++      * apply (cov_form vis hid bz bz) with (1 := Logic.proj1 (is_carrier_iff _ _) carrier) (2 := bound) (3 := eq_refl) (4 := or_introl eq_refl).
++        exact (check_placed_sound previous sound _ _ _ _ _ placed_P).
++      * destruct bz; [discriminate|].
++        apply (cov_form vis hid None (Some top)) with (1 := Logic.proj1 (is_carrier_iff _ _) carrier) (2 := bound) (3 := eq_refl) (4 := or_intror eq_refl).
++        exact (check_placed_sound previous sound _ _ _ _ _ placed_P).
+ Qed.
+ 
+ Lemma placed_step_sound previous : signature_checks_sound previous ->
+diff -ru a/rocq/Facts/PlacesAmbientPlacement.v b/rocq/Facts/PlacesAmbientPlacement.v
+--- a/rocq/Facts/PlacesAmbientPlacement.v	2026-12-30 06:50:08.244625315 +0000
++++ b/rocq/Facts/PlacesAmbientPlacement.v	2026-12-30 06:50:08.277515202 +0000
+@@ -184,14 +184,15 @@
+     rewrite kept. apply cov_carrier. unfold is_place in *.
+     change (comp_index (entries (sub_sg (up_sub (total entry_size hid) f) (Sg First vis))) i <> None).
+     now rewrite comp_index_substituted_signature.
+-  - intros vis hid bz P i m carrier index direction placed IH f.
++  - intros vis hid bz b P i m carrier index direction based placed IH f.
+     change (cov (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
+       (gen (sub_sg (place_visible_sub f vis hid) P) i)).
+-    apply cov_form with (m := m).
++    apply cov_form with (m := m) (b := place_base f hid b).
+     + rewrite substituted_signature_entry_size, substitute_entries_direction.
+       now apply carrier_at_substituted_entries.
+     + now rewrite substituted_signature_entry_size.
+     + now destruct P.
++    + destruct based as [->| ->]; [now left|now right].
+     + exact (IH f).
+   - intros vis hid bz t fixed f. apply fixed_over. now apply fixed_in_substituted_entries.
+   - intros vis hid bz w some term IH f.
+diff -ru a/rocq/Facts/StructuredHiddenPlacement.v b/rocq/Facts/StructuredHiddenPlacement.v
+--- a/rocq/Facts/StructuredHiddenPlacement.v	2026-12-30 06:50:08.249391406 +0000
++++ b/rocq/Facts/StructuredHiddenPlacement.v	2026-12-30 06:50:08.282205123 +0000
+@@ -79,8 +79,8 @@
+     erase_origin).
+   - intros vis hid bz t data IH kept extra -> detached. now apply cov_fixed, (IH kept extra).
+   - intros vis hid bz i point kept extra -> detached. exact (cov_carrier _ _ _ _ point).
+-  - intros vis hid bz P i m carrier index direction placed IH kept extra -> detached.
+-    eapply cov_form; [exact carrier|exact index|exact direction|now apply (IH kept extra)].
++  - intros vis hid bz b P i m carrier index direction based placed IH kept extra -> detached.
++    eapply cov_form; [exact carrier|exact index|exact direction|exact based|now apply (IH kept extra)].
+   - intros vis hid bz t data kept extra -> detached. now apply fixed_over, (erase_visible_scope vis kept extra).
+   - intros vis hid bz w some term IH kept extra -> detached.
+     apply fixed_total; [exact some|]. apply (IH kept extra eq_refl). now apply detached_tail in detached.
+diff -ru a/rocq/Facts/UnfoldingPlacement.v b/rocq/Facts/UnfoldingPlacement.v
+--- a/rocq/Facts/UnfoldingPlacement.v	2026-12-30 06:50:08.254066010 +0000
++++ b/rocq/Facts/UnfoldingPlacement.v	2026-12-30 06:50:08.285127834 +0000
+@@ -127,12 +127,13 @@
+     between_image carrier_image fixed_map_image star_image family_image lies_image list_image slice_image origin_image).
+   - intros vis hid bz t fixed IH. now apply cov_fixed.
+   - intros vis hid bz i place. apply cov_carrier. unfold is_place. now rewrite unfold_comp_index.
+-  - intros vis hid bz P i m carrier index direction placed IH.
++  - intros vis hid bz base' P i m carrier index direction based placed IH.
+     change (cov (Es vis) (Es hid) (B' bz) (gen (Sg' P) i)).
+-    apply cov_form with (m := m).
++    apply cov_form with (m := m) (b := B' base').
+     + rewrite unfold_sg_size. destruct P. now apply unfold_carrier_at.
+     + now rewrite unfold_sg_size.
+     + now destruct P.
++    + destruct based as [->| ->]; [now left|now right].
+     + exact IH.
+   - intros vis hid bz t given. apply fixed_over. now apply unfold_fixed_in.
+   - intros vis hid bz w some star IH. unfold fixed_image.
+diff -ru a/rocq/Kernel/Places.v b/rocq/Kernel/Places.v
+--- a/rocq/Kernel/Places.v	2026-12-30 06:50:08.225128529 +0000
++++ b/rocq/Kernel/Places.v	2026-12-30 06:50:08.258810929 +0000
+@@ -76,8 +76,8 @@
+ Inductive cov : list entry -> list entry -> option tm -> tm -> Prop :=
+ | cov_fixed vis hid bz t : fixed vis hid bz t -> cov vis hid bz t                                 (* K *)
+ | cov_carrier vis hid bz i : is_place vis i -> cov vis hid bz (var i)                          (* X *)
+-| cov_form vis hid bz P i m : carrier_at (entries P) (sg_size P - 1 - i) -> i < sg_size P ->
+-    m = match dir_of P with First => FirstOnly | Last => LastOnly end -> placed m vis hid bz P -> cov vis hid bz (gen P i)     (* μΔ′, ∀Δ′ *)
++| cov_form vis hid bz b P i m : carrier_at (entries P) (sg_size P - 1 - i) -> i < sg_size P ->
++    m = match dir_of P with First => FirstOnly | Last => LastOnly end -> b = bz \/ bz = None -> placed m vis hid b P -> cov vis hid bz (gen P i)     (* μΔ′, ∀Δ′ *)
+ (* an object over Γ; inside a term of ⋆ over Core(Z) also Core(Z), and the total object of a term of ⋆ that is built from the
+    entries around it. "Constantly X", for a carrier X around it, is refused *)
+ with fixed : list entry -> list entry -> option tm -> tm -> Prop :=
+diff -ruN a/rocq/Tests/All.v b/rocq/Tests/All.v
+--- a/rocq/Tests/All.v	2026-12-30 07:06:12.279810183 +0000
++++ b/rocq/Tests/All.v	2026-12-30 07:06:12.283225068 +0000
+@@ -1,7 +1,7 @@
+ (* The groups of tests, as an OCaml program. main.ml has the names of the groups *)
+ From CaTTExp.Tests Require Import Terms Structures OverStar NotionCases Refused.
+ From CaTTExp.Tests Require Import ContractionDomain Naturality Pasting CoherenceChecks.
+-From CaTTExp.Tests Require Import CutScopeProbe TwoBases CoreSliceMorphisms FamilyCellTargets.
++From CaTTExp.Tests Require Import CutScopeProbe TwoBases NestedCoreSignatures CoreSliceMorphisms FamilyCellTargets.
+ From CaTTExp.Tests Require Import PlacesAmbientTypedProjection.
+ From Stdlib Require Extraction.
+ From Stdlib Require Import ExtrOcamlBasic ExtrOcamlNatInt.
+diff -ruN a/rocq/Tests/NestedCoreSignatures.v b/rocq/Tests/NestedCoreSignatures.v
+--- a/rocq/Tests/NestedCoreSignatures.v	1970-01-01 00:00:00.000000000 +0000
++++ b/rocq/Tests/NestedCoreSignatures.v	2026-12-30 07:06:12.285321737 +0000
+@@ -0,0 +1,27 @@
++(* A nested signature is first or last by itself. Its place in the signature
++   around it is read by [cov_form], and its own clauses (one base, or a Core and
++   ⋆, with [sliced]) by (form) at the nested signature. *)
++From Stdlib Require Import List.
++From CaTTExp.Kernel Require Import Judgments Places.
++From CaTTExp.Checker Require Import Check.
++Import ListNotations.
++
++(* Γ = (Z : ⋆). T over Z, with a : S → T, where
++   S = μ(U over Z, and over ⋆ if [star]; V over Z; f : T → V over the map of T). Z is no Core *)
++Local Definition family (star : bool) := if star then [el Cocart After] else [].
++Local Definition width star := total entry_size (family star ++ [proj (var 0); carrier]).
++Local Definition inner star := Sg First
++  (over (wk 1 (var (width star + 2))) :: field (maps [var (width star + 3)] (var 1)) [None] ::
++   proj (var (width star + 3)) :: carrier :: family star ++ [proj (var 3); carrier]).
++Local Definition outer star := Sg First
++  [over (wk 1 (gen (inner star) 1)); field (maps [gen (inner star) 0] (var 1)) [Some 2]; proj (var 1); carrier].
++
++Example nested_over_an_object : check [] [Syntax.star] (gen (outer false) 0) Syntax.star = fine.
++Proof. vm_compute. reflexivity. Qed.
++
++(* With ⋆ the place is still fine, and the nested signature itself is refused. *)
++Example place_of_two_bases : side_b_at 60 (s_signature (outer true)) = true.
++Proof. vm_compute. reflexivity. Qed.
++Example nested_two_bases_refused :
++  check [] [Syntax.star] (gen (outer true) 0) Syntax.star = side_fails (j_side (s_signature (inner true))).
++Proof. vm_compute. reflexivity. Qed.

@@ -48,7 +48,7 @@ fail "a source that compares its projection" (S : *) (E : Fib(S)) : * := car(Fir
 -- If X and a point c of Core(X) are over Γ, Core(X) is also a fixed object K,
 -- and p ≡ ! ; c is a cell between maps W -> K. This is allowed: a morphism does
 -- not move X, so it preserves the family z ↦ (z ≡ c). For X a carrier it would
--- identify points (notes/structures-over-a-base.md §4a). A free point has no
--- projection to lie over, and is refused over Γ too.
+-- identify points (notes/structures-over-a-base.md §4a). A free point over c is
+-- allowed for the same reason: c is a map into Core(X) over Γ (§8).
 check "one point, over Γ" (X : *) (c : Top -> Core(X)) : * := car(First{ (Y : *) (F : Fib(Y)) (d : Core(X) -> Y) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (r : p == comp(bang(W), c)) })) }; Y)
-fail "a free point" (X : *) (c : Top -> Core(X)) : * := car(First{ (Y : *) (F : Fib(Y)) (d : Core(X) -> Y) (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : Top -> W) (om : comp(m, p) == c) })) }; Y)
+check "a free point" (X : *) (c : Top -> Core(X)) : * := car(First{ (Y : *) (F : Fib(Y)) (d : Core(X) -> Y) (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : Top -> W) (om : comp(m, p) == c) })) }; Y)

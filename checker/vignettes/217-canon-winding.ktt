@@ -24,6 +24,10 @@ let sucC (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, ba
 let sucJ (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal_94(Z), ko_94(Z), kl_94(Z), kc_94(Z), kj_94(Z), kk_94(Z); before) in F) : abs(fibE(X, F, x, w)) == pk(F.E, T0, X, F.p, x, PB(F.E, T0, X, F.p, x), sucE(X, F, x, w), pb(F.E, T0, X, F.p, x), sucC(X, F, x, w))
   := sy(pku(F.E, T0, X, F.p, x, PB(F.E, T0, X, F.p, x), sucE(X, F, x, w), pb(F.E, T0, X, F.p, x), sucC(X, F, x, w), abs(fibE(X, F, x, w)), fq(X, F, x, w), fr(X, F, x, w), rf3(sucC(X, F, x, w))))
 let CIRC := First{ (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal_94(Z), ko_94(Z), kl_94(Z), kc_94(Z), kj_94(Z), kk_94(Z); before)) (r : x == x) (o : r over (sucE(X, F, x, w), sucC(X, F, x, w), fibE(X, F, x, w), sucJ(X, F, x, w))) }
+-- A letter does not occur in its own inverse data: r is used only in the last part
+-- of its value. That part has the right type, so this is the only reason to refuse it
+check "inverse data that use r" (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal_94(Z), ko_94(Z), kl_94(Z), kc_94(Z), kj_94(Z), kk_94(Z); before) in F) (r : x == x) : abs(fibE(X, F, x, w)) == pk(F.E, T0, X, F.p, x, PB(F.E, T0, X, F.p, x), sucE(X, F, x, w), pb(F.E, T0, X, F.p, x), sucC(X, F, x, w)) := Con{ x | [y c => abs(fibE(X, F, x, w)) == pk(F.E, T0, X, F.p, x, PB(F.E, T0, X, F.p, x), sucE(X, F, x, w), pb(F.E, T0, X, F.p, x), sucC(X, F, x, w))] | x, r | sucJ(X, F, x, w) }
+fail "r in its own inverse data" : _ := First{ (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal_94(Z), ko_94(Z), kl_94(Z), kc_94(Z), kj_94(Z), kk_94(Z); before)) (r : x == x) (o : r over (sucE(X, F, x, w), sucC(X, F, x, w), fibE(X, F, x, w), Con{ x | [y c => abs(fibE(X, F, x, w)) == pk(F.E, T0, X, F.p, x, PB(F.E, T0, X, F.p, x), sucE(X, F, x, w), pb(F.E, T0, X, F.p, x), sucC(X, F, x, w))] | x, r | sucJ(X, F, x, w) })) }
 
 -- the point 0 over the point of the circle, and its transport along a loop c
 let S1 := car(CIRC; X)

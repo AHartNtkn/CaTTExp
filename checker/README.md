@@ -52,10 +52,11 @@ is taken by main or by an open PR renames its file before merging.
 | 228 | the directed torus and BN ⊗ BN | thread "Learn from paper's Gray product" |
 | 229–235 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
 | 236 | use_k for k ≥ 2 with several inputs and at every level | thread "Build higher groupoid conditions" |
-| 237–243 | cells in inner gaps: the ends of the free arrow, gluing for I ⊗ U, Theorem A | thread "Build level 3 groupoid inverses" |
+| 237–243 | cells in inner gaps: the ends of the free arrow and of I ⊗ U | thread "Build level 3 groupoid inverses" |
 | 244 | indexes up to rebracketing, on the strict surface | thread "Fill in more proof steps automatically" |
 | 245–249 | attached directed cells are not invertible, and add no invertible cells (S196) | thread "Learn from paper's free categories" |
 | 250 | 2-cells written as string diagrams | thread "Write 2-cells as string diagrams" |
+| 251–259 | inner gaps, continued: the triangle, the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
 
 ## The second check
 
@@ -183,15 +184,16 @@ legs in another order than on the sheet.
   and η by their constructions, Λ on cells into a cone, with or without
   arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
-  map m is composed of (`src/ps.rs`, vignette 183; for t of dimension
-  above 2, or y of dimension 3, `src/psn.rs`), a multimap composite
+  map m is composed of (`src/ps.rs`, vignette 183; for y or t of dimension
+  above 2 `src/psn.rs` and `src/cellterm.rs`), a multimap composite
   around one cell from that cell, and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
   use from the argument: its Inv, its grpd_k datum, its Inv(□) or its `Trunc` datum. For
   n ≤ 0 that is a variable's own entries, raised to n by T-cum
   (`src/trunccum.rs`), or at a limit, with or without arrows, the datum built from the
-  legs' (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, `src/tlimarr.rs`, vignette 182), or
+  legs' (T-lim at n ≤ 0, `src/tlim.rs`, `src/tlimzero.rs`, `src/tlimarr.rs`, vignettes 182 and 226,
+  and at n = 1, `src/tlimone.rs`, vignette 226), or
   the pair of checked lets that `-- kcheck: trunc-datum S E` registers, whose types
   have to be those of the datum at a level n ≤ 1 (a pair of the wrong type stops the file). The lets
   may have parameters, namely objects and `Trunc` data of these at levels ≤ 1. A pair at
@@ -202,14 +204,20 @@ legs in another order than on the sheet.
   it back exactly (a bound variable of a signature is not a candidate); then their data are looked up in the same way (ℕ: vignette 184,
   lists: vignette 185, also nested, such as List(List(ℕ) × ℕ); ‖A‖₀, ‖A‖₋₁ and ‖A‖₋₂:
   vignette 186). Every use of a
-  filler is a term derived from the datum, and the kernel checks its type. Not built, so refused (S94):
-  Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
-  dimension above 3 with an interchanger among its cells, use₁ and use_k in inner
+  filler is a term derived from the datum, and the kernel checks its type.
+  T-lim at n = 1 uses the 41 lemmas of vignette 225, which that file registers with
+  `-- kcheck: trunc-lim tl` (`tl` is the prefix of their names). So a file that needs it imports
+  vignette 225. At n ≤ 0 a limit needs vignettes 199 and 225 if its diagram has a cell of dimension 3 or an
+  equation between 2-cells, or is a `Lim{…}` with a 2-cell. The lemmas are ordinary lets, and the type of the
+  resulting ε is compared with the datum's. Not built, so refused (S94):
+  use₁ and use_k in inner
   gaps, a datum for an initial model other than ℕ, lists and the truncations of vignette 186, or
   for these in a file that does not import vignettes 184 to 186,
-  T-lim at n ≥ 1 for legs that are not 0-truncated (at n = 1 vignettes 188, for products,
-  and 193, 194 and 198, for one more entry in a diagram, write it out as terms), (T-init),
-  (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2. A
+  T-lim at n ≥ 2, and at n = 1 for a cone with an entry of dimension 4 or more, an equation between
+  cells of type ≡, an entry in an inner gap or with several inputs, or a cell between maps
+  other than a leg followed by maps, bracketed to the left, (T-init),
+  (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2, the grpd_k datum of a limit except of a cone of legs at
+  k = 1, and Inv of cells above dimension 2 of the hom into an object from its `Trunc(C, 1)`. A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,

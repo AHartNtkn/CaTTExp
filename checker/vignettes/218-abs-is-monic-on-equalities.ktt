@@ -28,10 +28,10 @@ coh mbl (Z Q : *) (z x : Z -> Q) (s : z -> x) (y : Z -> Q) (c : x == y) (t : x -
 coh mbr (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (z : Z -> Q) (s : y -> z) (n : x -> z) (r : mM(t, s) == n) : mro(e, mkr(e, r)) == r
 let mp0 (Z Q : *) (x : Z -> Q) : x == x := eqv(mab(mrf(x)), mM(mI(x), mab(msy(mrf(x)))), mla(mrA(mab(mrf(x))), mrA(mM(mI(x), mab(msy(mrf(x)))))), mM(mab(msy(mrf(x))), mI(x)), mro(mrA(mab(mrf(x))), mrA(mM(mab(msy(mrf(x))), mI(x)))))
 let mo0 (Z Q : *) (x : Z -> Q) : mab(mp0(Z, Q, x)) == mab(mrf(x)) := eqvo(mab(mrf(x)), mM(mI(x), mab(msy(mrf(x)))), mla(mrA(mab(mrf(x))), mrA(mM(mI(x), mab(msy(mrf(x)))))), mM(mab(msy(mrf(x))), mI(x)), mro(mrA(mab(mrf(x))), mrA(mM(mab(msy(mrf(x))), mI(x)))))
-coh mi1 (Z Q : *) (x y : Z -> Q) (p : x == y) : mab(msy(p)) == mM(mab(msy(p)), mab(mrf(x)))
+coh mi1_218 (Z Q : *) (x y : Z -> Q) (p : x == y) : mab(msy(p)) == mM(mab(msy(p)), mab(mrf(x)))
 coh mi2 (Z Q : *) (x y : Z -> Q) (p : x == y) : mM(mab(msy(p)), mab(p)) == mab(mrf(y))
 coh mwL (Z Q : *) (x y : Z -> Q) (a : x -> y) (z : Z -> Q) (b d : y -> z) (e : b == d) : mM(a, b) == mM(a, d)
-let mo1 (Z Q : *) (x : Z -> Q) : mab(msy(mp0(Z, Q, x))) == mab(mrf(x)) := mtA(mi1(mp0(Z, Q, x)), mtA(mwL(mab(msy(mp0(Z, Q, x))), msA(mo0(Z, Q, x))), mi2(mp0(Z, Q, x))))
+let mo1 (Z Q : *) (x : Z -> Q) : mab(msy(mp0(Z, Q, x))) == mab(mrf(x)) := mtA(mi1_218(mp0(Z, Q, x)), mtA(mwL(mab(msy(mp0(Z, Q, x))), msA(mo0(Z, Q, x))), mi2(mp0(Z, Q, x))))
 coh mo2 (Z Q : *) (x z : Z -> Q) (p : x == z) (y : Z -> Q) (E : z == y) (t : z -> y) (o : mab(E) == t) : mab(mtr(p, E)) == mM(mab(p), t)
 coh mo3 (Z Q : *) (x : Z -> Q) (a : x -> x) (o : mab(mrf(x)) == a) (y : Z -> Q) (t : x -> y) : mM(a, t) == t
 let mH (Z Q : *) (x y : Z -> Q) (t : x -> y) (s : y -> x) (l : mM(s, t) == mI(y)) (s' : y -> x) (r : mM(t, s') == mI(x)) : x == y := mtr(msy(mp0(Z, Q, x)), eqv(t, s, l, s', r))

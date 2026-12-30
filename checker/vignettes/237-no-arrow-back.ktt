@@ -28,7 +28,7 @@ let noA (X : *) (F : Fib(X)) (K : *) (z0 z1 : T0 -> X) (i0 : K == Pb(F.p, z0)) (
   := comp(pbl(F.E, T0, X, F.p, z0, V, mvE(X, F, V, comp(bang(V), z1), comp(bang(V), z0), t, comp(bang(V), e1), tr(asE(bang(V), e1, F.p), wl(bang(V), o1))), bang(V),
         mvEo(X, F, V, comp(bang(V), z1), comp(bang(V), z0), t, comp(bang(V), e1), tr(asE(bang(V), e1, F.p), wl(bang(V), o1)))), back(i0))
 let nX := car(NS; X)
-let no1 (V : *) (t : comp(bang(V), ups(NS; z1)) -> comp(bang(V), ups(NS; z0))) : V -> Em
+let no1_237 (V : *) (t : comp(bang(V), ups(NS; z1)) -> comp(bang(V), ups(NS; z0))) : V -> Em
   := noA(nX, car(NS; F.E), ups(NS; F.p), ups(NS; F.al), ups(NS; F.o), ups(NS; F.l), ups(NS; F.c), ups(NS; F.j), ups(NS; F.k), Em, ups(NS; z0), ups(NS; z1), ups(NS; w0.i), ups(NS; w1.m), tr(ups(NS; w1.c), tr(wr(eqT(T0, bang(T0), id(T0)), ups(NS; z1)), luE(ups(NS; z1)))), V, t)
 -- the free arrow between points, with its arrow in the last gap
 let Ar := First{ (X : *) (y0 y1 : T0 -> X) (y : y0 -> y1) }
@@ -38,7 +38,7 @@ let toN : Ar -> nX := liftS(Ar; nX, ups(NS; z0), ups(NS; z1), ups(NS; a); X)
 let toN0 : comp(a0, toN) == ups(NS; z0) := tr(sy(agree(T0, Ar, nX, a0, toN)), liftS(Ar; nX, ups(NS; z0), ups(NS; z1), ups(NS; a); y0))
 let toN1 : comp(a1, toN) == ups(NS; z1) := tr(sy(agreeb(T0, Ar, nX, a0, ups(NS; z0), a1, toN, liftS(Ar; nX, ups(NS; z0), ups(NS; z1), ups(NS; a); y0))), liftS(Ar; nX, ups(NS; z0), ups(NS; z1), ups(NS; a); y1))
 let noback (V : *) (t : comp(bang(V), a1) -> comp(bang(V), a0)) : V -> Em
-  := no1(V, cj(tr(asE(bang(V), a1, toN), wl(bang(V), toN1)), tr(asE(bang(V), a0, toN), wl(bang(V), toN0)), whiskR(t, toN)))
+  := no1_237(V, cj(tr(asE(bang(V), a1, toN), wl(bang(V), toN1)), tr(asE(bang(V), a0, toN), wl(bang(V), toN0)), whiskR(t, toN)))
 let noback1 (t : a1 -> a0) : T0 -> Em := noback(T0, cj(tr(sy(luE(a1)), wr(eqT(T0, id(T0), bang(T0)), a1)), tr(sy(luE(a0)), wr(eqT(T0, id(T0), bang(T0)), a0)), t))
 -- the same proof does not run for the arrow that there is
 fail "an arrow from the start to the end is no contradiction" (V : *) (t : comp(bang(V), a0) -> comp(bang(V), a1)) : V -> Em := noback(V, t)

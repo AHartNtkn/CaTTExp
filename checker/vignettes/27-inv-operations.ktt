@@ -13,6 +13,10 @@ check "X itself (ℤ)" (A : *) (s p q : A -> A) (l : comp(p, s) == id(A)) (r : c
   := rec(First{ (X : *) (sX pX : X -> X) (lX : comp(pX, sX) == id(X)) (qX : X -> X) (rX : comp(sX, qX) == id(X)) (tX : top -> X) }; A, s, p, l, q, r, a)
 -- an entry whose target is a limit is notation for its components (sheet §6)
 check "X × X, a left inverse" : * := First{ (X : *) (dX : prod(X, X) -> X) (pX : X -> prod(X, X)) (lX : comp(pX, dX) == id(X)) (tX : top -> X) }
+-- with both inverses, the maps X -> X × X and the cell over X × X are written as components
+check "X × X, both inverses, and recursion" (A : *) (d : prod(A, A) -> A) (p1 p2 : A -> A) (l : comp(Lam(prod(A,A); A; p1, p2), d) == id(A)) (q1 q2 : A -> A) (r1 : comp(d, q1) == pi(prod(A, A); a)) (r2 : comp(d, q2) == pi(prod(A, A); b)) (a : top -> A)
+  : First{ (X : *) (dX : prod(X, X) -> X) (p1X p2X : X -> X) (lX : comp(Lam(prod(X, X); X; p1X, p2X), dX) == id(X)) (q1X q2X : X -> X) (r1X : comp(dX, q1X) == pi(prod(X, X); a)) (r2X : comp(dX, q2X) == pi(prod(X, X); b)) (tX : top -> X) } -> A
+  := rec(First{ (X : *) (dX : prod(X, X) -> X) (p1X p2X : X -> X) (lX : comp(Lam(prod(X, X); X; p1X, p2X), dX) == id(X)) (q1X q2X : X -> X) (r1X : comp(dX, q1X) == pi(prod(X, X); a)) (r2X : comp(dX, q2X) == pi(prod(X, X); b)) (tX : top -> X) }; A, d, p1, p2, l, q1, q2, r1, r2, a)
 -- directed operations and invertible cells take any source
 check "a tensor source" (A : *) (d : tensor(A, A) -> A) (a : top -> A)
   : First{ (X : *) (dX : tensor(X, X) -> X) (pX : top -> X) } -> A

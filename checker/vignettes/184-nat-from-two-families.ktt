@@ -700,12 +700,12 @@ let muQ (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) 
       ccmQ(E, A, B, p, x, V, CCQ(E, A, B, p, x), e, cceQ(E, A, B, p, x), b, ccbQ(E, A, B, p, x), f, ccfQ(E, A, B, p, x), h, q, r, s) | refl(mkQ(E, A, B, p, x, V, e, b, f)) }
 let muM (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(e, p) == comp(b, x)) (h h1 h2 h3 : Mor{ CCQ(E, A, B, p, x) | V, e, b, f | CCQ(E, A, B, p, x), cceQ(E, A, B, p, x), ccbQ(E, A, B, p, x), ccfQ(E, A, B, p, x) })
   : mkQ(E, A, B, p, x, V, e, b, f) == h := Unit{ CCQ(E, A, B, p, x) | V, e, b, f | [k k1 k2 k3 => mkQ(E, A, B, p, x, V, e, b, f) == k] | h, h1, h2, h3 | refl(mkQ(E, A, B, p, x, V, e, b, f)) }
-coh mv1 (x y : *) (h : x -> y) (z : *) (b : y -> z) (b' : x -> z) (r : comp(h, b) == b') : wr(refl(h), b) == tr(r, sy(r))
+coh mv1_184 (x y : *) (h : x -> y) (z : *) (b : y -> z) (b' : x -> z) (r : comp(h, b) == b') : wr(refl(h), b) == tr(r, sy(r))
 con mv2 (x y : *) (h h' : x -> y) (z : *) (b : y -> z) (k : h == h') (k' : h == h') (e : k == k') : wr(k, b) == wr(k', b) := rf3(wr(k, b))
 let muV (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(e, p) == comp(b, x)) (h h1 h2 h3 : Mor{ CCQ(E, A, B, p, x) | V, e, b, f | CCQ(E, A, B, p, x), cceQ(E, A, B, p, x), ccbQ(E, A, B, p, x), ccfQ(E, A, B, p, x) })
   : wr(muM(E, A, B, p, x, V, e, b, f, h, h1, h2, h3), ccbQ(E, A, B, p, x)) == tr(mbQ(E, A, B, p, x, V, e, b, f), sy(nt'(E, V, CCQ(E, A, B, p, x), A, e, cceQ(E, A, B, p, x), h, h1, b, ccbQ(E, A, B, p, x), h2)))
   := Unit{ CCQ(E, A, B, p, x) | V, e, b, f | [k k1 k2 k3 => wr(muM(E, A, B, p, x, V, e, b, f, k, k1, k2, k3), ccbQ(E, A, B, p, x)) == tr(mbQ(E, A, B, p, x, V, e, b, f), sy(nt'(E, V, CCQ(E, A, B, p, x), A, e, cceQ(E, A, B, p, x), k, k1, b, ccbQ(E, A, B, p, x), k2)))]
-     | h, h1, h2, h3 | tr3(mv2(ccbQ(E, A, B, p, x), UnitB{ CCQ(E, A, B, p, x) | V, e, b, f | [k k1 k2 k3 => mkQ(E, A, B, p, x, V, e, b, f) == k] | refl(mkQ(E, A, B, p, x, V, e, b, f)) }), mv1(mbQ(E, A, B, p, x, V, e, b, f))) }
+     | h, h1, h2, h3 | tr3(mv2(ccbQ(E, A, B, p, x), UnitB{ CCQ(E, A, B, p, x) | V, e, b, f | [k k1 k2 k3 => mkQ(E, A, B, p, x, V, e, b, f) == k] | refl(mkQ(E, A, B, p, x, V, e, b, f)) }), mv1_184(mbQ(E, A, B, p, x, V, e, b, f))) }
 check "the pullback of the sheet is this one" (E A B : *) (p : E -> B) (x : A -> B) (V : *) (h : V -> Pb(p, x)) : V -> CCQ(E, A, B, p, x) := h
 -- muQ on the second leg, and the cell between two maps with equal parts
 let muW (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(e, p) == comp(b, x)) (h : V -> CCQ(E, A, B, p, x)) (q : comp(h, cceQ(E, A, B, p, x)) == e) (r : comp(h, ccbQ(E, A, B, p, x)) == b) (s : mfwQ(q, r, ccfQ(E, A, B, p, x)) == f)

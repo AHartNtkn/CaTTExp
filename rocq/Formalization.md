@@ -448,6 +448,14 @@ Theorem 9 requires the term t to be operation-free. It allows equality declarati
 
 For a checked registry, `Facts/TypedValueUniqueness.v` · `typed_operation_free_value_unique` proves that any two kernel values of the same typed operation-free term agree up to permutation. `typed_coherence_witnesses_agree` compares the top chains for two contractions of the same typed coherent template. For a fixed contraction, `typed_contracted_operation_free_value_unique` compares values of t[κ] whenever t[κ] is operation-free. `Facts/ValueSubstitutionCongruence.v` transfers evaluations through substitutions that transfer each variable’s values up to permutation. These comparisons concern the top chain. Showing that it represents a cell of 𝔉 with the boundary named by A[κ] requires further work.
 
+### Evaluating coherence arguments
+
+`Facts/ContractionCompactPresentation.v` and `Facts/ContractionCompactSC.v` give a compact pasting context for a contracted template. The same renaming recovers the surviving declaration types and the contracted annotation, including its two endpoints. `Facts/AssignedValueRenaming.v` transports evaluations with their assignments along such a renaming.
+
+In `Facts/ContractionValueAlignment.v`, `typed_contraction_factors_endpoint_values` compares evaluation after κ and the argument substitution with direct evaluation after the argument substitution. It assumes that the arguments at equality declarations identify their endpoint values. An empty chain for the equality proof alone does not establish this.
+
+`Facts/TypedArgumentCertificates.v` · `typed_coherence_argument_assignment` uses the evaluation hypotheses for **all** the original arguments, including those removed by contraction. Together with `Facts/ContractedArgumentShape.v` and `Facts/AssignedCoherenceArguments.v`, it gives an assignment to the surviving names that preserves maps and satisfies the local signed boundary equations. `Facts/AssignedCoherenceResults.v` gives the directed and equality coherence cases when the contracted endpoints also have the required evaluations. Deriving those hypotheses together by induction on evaluation remains open.
+
 ## Deciding kernel SC
 
 `Checker/CoherenceChoices.v` · `raw_sc_b` takes a lookup, the declaration names of a pasting and a raw type. It computes its own fuel. `Facts/CoherenceDecision.v` · `raw_sc_b_spec` proves that it returns true exactly when `Kernel/Coherence.v` · `SC` holds. The distinctness hypothesis excludes a presentation that lists a subtree twice. `contracted_raw_sc_b_spec` derives distinctness from contraction in every use of the coherence rule.
@@ -470,7 +478,9 @@ For a tree H standing at the chosen gap and one argument per leaf, `Facts/Grafte
 
 `Facts/CartesianChoices.v` and `Facts/ImageNodeBoundary.v` extend the graft calculation to the sum over all choices of images. In `Facts/CellImageBoundary.v`, `image_is_cell_from_local_boundaries` derives the signed boundary equation for all the pieces from equations on the individual declarations. Applying this to a typed substitution still requires constructing the assignment and verifying its equations on positive-dimensional arguments. The chain conditions alone allow an empty image for a degree-zero map. Theorem 8 also requires a map to go to a map and the action to preserve identities and plugging.
 
-`Facts/GraftAssociativity.v` and `Facts/ImageAssociativity.v` · `image_compose_piece_chain` compare two successive images with the image under the composed assignment. The source is a pasting and both assignments must satisfy `generator_image_assignment`. The result is a permutation of the chains, valid in every degree. Identifying these images with evaluation of substituted terms requires further work.
+`Facts/GraftAssociativity.v` and `Facts/ImageAssociativity.v` · `image_compose_piece_chain` compare two successive images with the image under the composed assignment. The source is a pasting and both assignments must satisfy `generator_image_assignment`. The result is a permutation of the chains, valid in every degree. `Facts/MapPreservingImageAssignment.v` proves closure under composition when each map declaration also has a map as its image. For these maps the two results agree exactly.
+
+`Facts/ValueImageSubstitution.v` records the generator assignments used to evaluate nested coherences in `assigned_value_of`. Its substitution theorem compares the resulting chain with the image up to permutation. This relation records the conditions needed for composing images. The additional map and signed boundary conditions enter separately in the [argument proof](#evaluating-coherence-arguments).
 
 The remaining comparison with Definition 8 requires a proof that values of typed terms determine the correct component and lower rows as well as the top chain. The connected-piece decision below takes those rows as input.
 

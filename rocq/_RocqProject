@@ -496,6 +496,8 @@ Facts/ContractionPastingOrder.v
 Facts/PastingRenaming.v
 Facts/ContractionReindex.v
 Facts/ContractionCompactTyping.v
+Facts/ContractionCompactPresentation.v
+Facts/ContractionCompactSC.v
 Facts/ContractionImageTyping.v
 Facts/TreeChecks.v
 Facts/KernelPieces.v
@@ -511,6 +513,7 @@ Facts/PlanarMapSubstitution.v
 Facts/TypedObjectEqualities.v
 Facts/TypedPlanarMapValues.v
 Facts/ValueSubstitutionCongruence.v
+Facts/ContractionValueAlignment.v
 Facts/DirectedVariableValues.v
 Facts/TypedValueUniqueness.v
 Facts/PlanarCellImage.v
@@ -522,6 +525,13 @@ Facts/ImageNodeBoundary.v
 Facts/CellImageBoundary.v
 Facts/GraftAssociativity.v
 Facts/ImageAssociativity.v
+Facts/MapPreservingImageAssignment.v
+Facts/ValueImageSubstitution.v
+Facts/AssignedCoherenceArguments.v
+Facts/ContractedArgumentShape.v
+Facts/AssignedCoherenceResults.v
+Facts/TypedArgumentCertificates.v
+Facts/AssignedValueRenaming.v
 Facts/BoundaryCoordinates.v
 Facts/BoundaryWord.v
 Facts/BoundaryRelabel.v

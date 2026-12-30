@@ -55,8 +55,6 @@ Lemma piece_has_image_arity D xs E ys rho v :
   (forall Gs ins outs, pieces D xs Gs ins outs -> Forall (image_arity v) Gs).
 Proof.
   intros assignment.
-  assert (pieces_length : forall Gs ins Xs, pieces D xs Gs ins Xs -> length Xs = length Gs).
-  { induction 1; [reflexivity|now cbn [length]; f_equal]. }
   apply piece_pieces_ind.
   - intros X known object.
     destruct (generator_object_image D xs E ys rho v assignment X known object)
@@ -66,7 +64,7 @@ Proof.
     eapply Forall_impl; [|exact (generator_chain_image D xs E ys rho v assignment c Xs out declared base directed)].
     intros H (piece_H & _ & _).
     rewrite ((proj1 (PlanarCellImage.piece_leaf_count E ys)) _ _ _ piece_H), length_map.
-    now apply (pieces_length Gs ins Xs).
+    symmetry. now apply (forest_length D xs Gs ins Xs).
   - constructor.
   - intros. now constructor.
 Qed.
@@ -130,12 +128,9 @@ Local Lemma graft_forest_chunks Hs Kss :
     (map plug_pair (combine Hs Kss),rest).
 Proof.
   induction 1 as [|H Ks Hs Kss width _ IH]; intros rest; [reflexivity|].
-  destruct (filled_graft_all (fun _ => star) H Ks (eq_sym width)) as (G & plugged & _).
-  assert (plug : plug_pair (H,Ks) = G).
-  { unfold plug_pair. cbn [fst snd]. specialize (plugged []).
-    rewrite app_nil_r in plugged. now rewrite plugged. }
   cbn [concat combine map]. rewrite <- app_assoc.
-  cbn [graft_forest]. now rewrite plugged, IH, plug.
+  cbn [graft_forest]. rewrite (graft_append_rest H Ks _ (eq_sym width)).
+  now rewrite IH.
 Qed.
 
 Local Lemma marked_argument_arities w Ts Hs Kss :

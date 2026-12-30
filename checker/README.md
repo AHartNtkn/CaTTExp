@@ -217,8 +217,8 @@ legs in another order than on the sheet.
   T-lim at n ≥ 2, and at n = 1 for a cone with an entry of dimension 4 or more, an equation between
   cells of type ≡, an entry in an inner gap or with several inputs, or a cell between maps
   other than a leg followed by maps, bracketed to the left, (T-init),
-  (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2, the grpd_k datum of a limit except of a cone of legs at
-  k = 1, and Inv of cells above dimension 2 of the hom into an object from its `Trunc(C, 1)`. A
+  (T-hom-pt), the datum of ‖A‖_n at n ≥ 2, and the grpd_k datum of a limit except of a cone of legs at
+  k = 1. A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,

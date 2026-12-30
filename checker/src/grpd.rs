@@ -423,6 +423,7 @@ impl Checker {
         self.invcoh_memo.clear();
         self.invrule_fail.clear();
         self.renorm_memo.clear();
+        self.trunc_grpd1_memo.clear();
     }
 
     /// src, tgt and ev₁ of C : ⋆, and the evaluation υ : (C/I, I ▸ C)

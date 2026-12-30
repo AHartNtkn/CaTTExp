@@ -2484,6 +2484,18 @@ impl Checker {
 
 
     /// a definition of trunc1.ktt at the given arguments
+    /// t : a is over the context Γ: it names no variable outside it. Memos are
+    /// kept between items, and items share variables, so a datum of an
+    /// earlier item could otherwise get into a later one unseen
+    pub(crate) fn own_vars(&mut self, vs: &[VarId], t: TmId, a: TyId) -> R<()> {
+        let mut used = self.st.facts(t).0.to_vec();
+        used.extend(self.st.facts_ty(a));
+        match used.iter().find(|v| !vs.contains(v)) {
+            None => Ok(()),
+            Some(&v) => Err(format!("internal: the term names {}, a variable that is not in its context", self.st.vars[v as usize].name)),
+        }
+    }
+
     pub(crate) fn trunc1_at(&mut self, n: &'static str, args: &[TmId]) -> R<TmId> {
         let (ps, body) = self.trunc1.get(n).cloned().ok_or("internal: trunc1.ktt is not read")?;
         let m: HashMap<VarId, TmId> = ps.iter().copied().zip(args.iter().copied()).collect();

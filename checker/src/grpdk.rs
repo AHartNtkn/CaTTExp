@@ -136,7 +136,7 @@ impl Checker {
         }
     }
 
-    fn last_gap(&self, mut ty: TyId, mt: TyId) -> bool {
+    pub(crate) fn last_gap(&self, mut ty: TyId, mt: TyId) -> bool {
         while ty != mt {
             match self.st.tyd(ty) {
                 Ty::Arr(b, _, _) => ty = *b,

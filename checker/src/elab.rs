@@ -59,6 +59,8 @@ pub struct Elab {
     pub checks: Vec<(String, Vec<VarId>, TyId, TmId)>,
     /// the grpd₁ data of the items that have them, for the export (S176)
     pub item_datum: HashMap<String, HashMap<VarId, (u32, TmId, TmId)>>,
+    /// and its `Trunc` entries
+    pub item_trunc: HashMap<String, Vec<(VarId, (i32, TmId, TmId))>>,
     datum_snap: HashMap<VarId, (u32, TmId, TmId)>,
     /// the entries of `checks` that are lets (S174)
     pub let_labels: crate::fxmap::HashSet<String>,
@@ -265,6 +267,7 @@ impl Elab {
             let_labels: Default::default(),
             checks: vec![],
             item_datum: HashMap::new(),
+            item_trunc: HashMap::new(),
             datum_snap: HashMap::new(),
             pending_check: None,
             pending_reject: None,
@@ -332,6 +335,14 @@ impl Elab {
             self.scopes.pop();
         }
         r
+    }
+
+    /// the `Trunc` entries of an item, for its export
+    fn keep_trunc(&mut self, line: usize, vs: &[VarId]) {
+        let d: Vec<_> = vs.iter().filter_map(|v| self.ck.trunc_datum.get(v).map(|&x| (*v, x))).collect();
+        if !d.is_empty() {
+            self.item_trunc.insert(format!("{}:{}", self.file, line), d);
+        }
     }
 
     /// The data a context gives each of its variables, as a key part: a
@@ -474,7 +485,11 @@ impl Elab {
                 };
                 let c = first(self)?;
                 let Tm::Var(cv) = self.ck.st.tmd(c).clone() else { return Err("internal: datum part".into()) };
-                self.ck.inv_hyp2.insert(xv, (c, t));
+                // items share x and may have other entries for it: what was
+                // built from those of an earlier item is not over this context
+                if self.ck.inv_hyp2.insert(xv, (c, t)).is_some_and(|o| o != (c, t)) {
+                    self.ck.clear_inv_memos();
+                }
                 self.ck.inv_bound.insert(cv);
                 self.ck.inv_bound.insert(pv);
                 self.ck.inv_param_of.insert(cv, (xv, false));
@@ -492,9 +507,12 @@ impl Elab {
                 } else {
                     (&mut self.ck.mix_hyp, &mut self.ck.mix_param_of)
                 };
-                hyp.insert(xv, (c, t));
+                let old = hyp.insert(xv, (c, t));
                 of.insert(cv, (xv, false));
                 of.insert(pv, (xv, true));
+                if old.is_some_and(|o| o != (c, t)) {
+                    self.ck.clear_inv_memos();
+                }
             }
             Datum::Grpd(x, k) if i == 1 => {
                 let x = self.expr(x)?;
@@ -519,7 +537,9 @@ impl Elab {
                 let last = i + 1 == d.parts().len();
                 if last {
                     let s = first(self)?;
-                    self.ck.trunc_datum.insert(xv, (*n, s, t));
+                    if self.ck.trunc_datum.insert(xv, (*n, s, t)).is_some_and(|o| o != (*n, s, t)) {
+                        self.ck.clear_inv_memos();
+                    }
                 }
             }
             _ => {}
@@ -3927,6 +3947,7 @@ impl Elab {
         self.pending_head = None;
         let res = self.item_inner(it);
         if let (Err(_), Some(pr), true) = (&res, self.pending_reject.take(), expect_fail) {
+            self.keep_trunc(line, &pr.0);
             self.rejected.push((format!("{}:{}", self.file, line), pr.0, pr.1, pr.2));
             let d = if self.ck.grpd_datum.is_empty() { self.datum_snap.clone() } else { self.ck.grpd_datum.clone() };
             if !d.is_empty() {
@@ -3940,6 +3961,7 @@ impl Elab {
             if matches!(it, Item::Let { .. }) {
                 self.let_labels.insert(format!("{}:{}", self.file, line));
             }
+            self.keep_trunc(line, &pc.0);
             self.checks.push((format!("{}:{}", self.file, line), pc.0, pc.1, pc.2));
             let d = if self.ck.grpd_datum.is_empty() { self.datum_snap.clone() } else { self.ck.grpd_datum.clone() };
             if !d.is_empty() {
@@ -4292,6 +4314,7 @@ impl Elab {
                 }
                 let (t, tt) = res?;
                 // S174: a let is exported to the second check like a check
+                self.ck.own_vars(&vs, t, tt)?;
                 self.pending_check = Some((vs.clone(), tt, t));
                 self.let_src.insert(name.clone(), (ctx.clone(), ty.clone(), body.clone()));
                 self.defs.insert(name.clone(), Def::Let { params: vs, explicit: imp.iter().map(|x| !x).collect(), body: t, names });
@@ -4332,6 +4355,7 @@ impl Elab {
                     self.ck.clear_inv_memos();
                 }
                 let (t, tt) = res?;
+                self.ck.own_vars(&vs, t, tt)?;
                 self.pending_check = Some((vs, tt, t));
                 Ok((Some(t), Some(tt)))
             }

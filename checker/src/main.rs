@@ -343,11 +343,17 @@ fn serve() -> i32 {
     0
 }
 
-/// the grpd₁ data that the item had when it was checked, for its export (S176)
+/// the grpd_k and `Trunc` data that the item had when it was checked, for its
+/// export (S176)
 fn set_datum(el: &mut elab::Elab, label: &str) {
     let d = el.item_datum.get(label).cloned().unwrap_or_default();
     if d != el.ck.grpd_datum {
         el.ck.grpd_datum = d;
         el.ck.clear_inv_memos();
+    }
+    for &(v, x) in el.item_trunc.get(label).into_iter().flatten() {
+        if el.ck.trunc_datum.insert(v, x) != Some(x) {
+            el.ck.clear_inv_memos();
+        }
     }
 }

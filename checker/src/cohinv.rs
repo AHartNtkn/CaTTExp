@@ -753,7 +753,7 @@ impl Checker {
         if let Some(r) = self.grpd_up_try(t)? {
             return Ok(r);
         }
-        // a 2-cell into an object with the datum of trunc 1
+        // a cell of level ≥ 2 into an object with the datum of trunc 1
         if let Some(r) = self.trunc1_try(t)? {
             return Ok(r);
         }
@@ -816,8 +816,9 @@ impl Checker {
         Ok(out)
     }
 
-    /// Inv of a 2-cell between maps V → C, from the datum of `trunc 1` of C
-    /// (trunc1.ktt, `use2c` and `use2d`)
+    /// Inv of a cell of level ≥ 2 in the last gap into C, from the datum of
+    /// `trunc 1` of C: at level 2 between maps V → C by trunc1.ktt (`use2c` and
+    /// `use2d`), and from there by use₂ (grpdk.rs)
     fn trunc1_try(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
         let Some(r) = self.trunc1_inv(t)? else { return Ok(None) };
         self.cohinv_datum += 1;
@@ -829,14 +830,24 @@ impl Checker {
             return Ok(None);
         }
         let ty = self.infer(t)?;
-        let Ty::Arr(b, f, g) = self.st.tyd(ty).clone() else { return Ok(None) };
-        let Ty::Arr(m, x, y) = self.st.tyd(b).clone() else { return Ok(None) };
-        let Ty::Arr(z, v, c) = self.st.tyd(m).clone() else { return Ok(None) };
-        if z != self.st.star {
+        if ty == self.st.star {
+            return Ok(None);
+        }
+        let Some((m, ps)) = self.hsphere(ty) else { return Ok(None) };
+        if ps.len() < 2 || !self.last_gap(ty, m) {
+            return Ok(None);
+        }
+        let Some((ins, c)) = self.op_parts(m) else { return Ok(None) };
+        if ins.is_empty() {
             return Ok(None);
         }
         let Ok((s, e)) = self.trunc_datum_of(c, 1) else { return Ok(None) };
-        let args = [c, s, e, v, x, y, f, g, t];
+        if ps.len() > 2 || ins.len() > 1 {
+            // the case below, at ev₂, is the grpd₂ datum of C
+            return self.grpdk_inv(t, 2).map(Some);
+        }
+        let ((x, y), (f, g)) = (ps[0], ps[1]);
+        let args = [c, s, e, ins[0], x, y, f, g, t];
         let r = (self.trunc1_at("use2c", &args)?, self.trunc1_at("use2d", &args)?);
         self.infer(r.0)?;
         self.infer(r.1)?;

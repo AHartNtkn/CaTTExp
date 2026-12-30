@@ -43,18 +43,24 @@ Proof.
   intros carrier valid. remember (var i) as S_ eqn:source in valid.
   destruct valid as
     [hid Z vis
+    |hid Z vis S_ q core fixed_source fixed_q
     |hid Z vis j A found declared declaration
     |hid Z vis j F q family nested
-    |hid Z vis w term base
+    |hid Z vis E p origin
     |hid Z vis flip S k q nested
     |hid Z vis P _ _ _
     |hid Z vis flip g N X P n x q nested side
     |hid Z vis flip N X F x M G r q nested fixed].
   - discriminate source.
+  - exfalso. rewrite source in fixed_source.
+    destruct fixed_source as [[j| | | | | | | | |] lifted]; try discriminate.
+    change (var (total entry_size (vis ++ hid) + j) = var i) in lifted.
+    injection lifted as index. apply is_carrier_inside in carrier.
+    rewrite total_entry_size_app in index. lia.
   - exists j, A. now repeat split; try congruence.
   - exfalso. assert (total_is_var : fam_total F = var i) by congruence.
     now rewrite (el_total_is_not_carrier _ _ _ _ family total_is_var) in carrier.
-  - exfalso. destruct (val_total w) as [n| | | | | | | | |]; try discriminate.
+  - exfalso. destruct E as [n| | | | | | | | |]; try discriminate.
     first [change (var (total entry_size vis + n) = var i) in source
           |change (var i = var (total entry_size vis + n)) in source].
     assert (index : i = total entry_size vis + n) by congruence.

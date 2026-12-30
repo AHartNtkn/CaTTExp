@@ -83,6 +83,9 @@ Proof.
   end.
 Qed.
 
+(* The first and last comparisons read their projections from the typed
+   entry, including [lies_fixed]. The two undisplayed last cases recover a
+   carrier projection independently of the original witness. *)
 Theorem formed_slice_has_typed_projections Σ Γ hid Z vis es m :
   definitions_ok Σ ->
   (m = FirstOnly \/ m = LastOnly) ->

@@ -366,6 +366,24 @@ Proof.
       (wk 1 B) (wk 1 q') _ _ _ (followed_input_base A Xs (var (S i)) has_maps base) left).
 Qed.
 
+(* The three placement tests in [lies_fixed] remove the hidden and
+   visible frames from the map type read from the displayed entry. *)
+Theorem strengthen_fixed_core_projection Σ Γ hid vis Z S q :
+  definitions_ok Σ ->
+  over_ctx (total entry_size hid) (core Z) ->
+  fixed_in vis hid S -> fixed_in vis hid q ->
+  derivable Σ (j_tm (sg_ctx (vis ++ hid) ++ Γ) q (maps [S] (core_at vis Z))) ->
+  derivable Σ (j_tm Γ (unwk (total entry_size (vis ++ hid)) q)
+    (maps [unwk (total entry_size (vis ++ hid)) S]
+      (unwk (total entry_size hid) (core Z)))).
+Proof.
+  intros checked [C0 base] [S0 <-] [q0 <-] typed.
+  rewrite <- base, !unwk_wk. unfold core_at in typed.
+  rewrite <- base, wk_add, <- total_entry_size_app in typed.
+  apply (strengthen_weakened_term Σ (sg_ctx (vis ++ hid)) Γ q0 (maps [S0] C0) checked).
+  now rewrite sg_ctx_length.
+Qed.
+
 (* A displayed projection over the ambient context retains its exact map type
    after both protected frames are removed. *)
 Theorem strengthen_ambient_core_projection Σ Γ hid vis Z S q :
@@ -377,10 +395,10 @@ Theorem strengthen_ambient_core_projection Σ Γ hid vis Z S q :
     (maps [unwk (total entry_size (vis ++ hid)) S]
       (core (unwk (total entry_size hid) Z)))).
 Proof.
-  intros checked [Z0 <-] [S0 <-] [q0 <-] typed.
-  rewrite !unwk_wk. unfold core_at in typed.
-  rewrite <- StructureSourceWeakening.core_weakening, wk_add, <- total_entry_size_app in typed.
-  apply (strengthen_weakened_term Σ (sg_ctx (vis ++ hid)) Γ q0
-    (maps [S0] (core Z0)) checked).
-  now rewrite sg_ctx_length.
+  intros checked [Z0 <-] source projection typed.
+  assert (core : over_ctx (total entry_size hid) (core (wk (total entry_size hid) Z0))).
+  { exists (core Z0). apply StructureSourceWeakening.core_weakening. }
+  pose proof (strengthen_fixed_core_projection Σ Γ hid vis _ S q checked core source projection typed) as result.
+  rewrite <- StructureSourceWeakening.core_weakening, unwk_wk in result.
+  now rewrite unwk_wk.
 Qed.

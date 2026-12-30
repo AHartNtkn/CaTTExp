@@ -1,5 +1,5 @@
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders RawProjectionChecks SourceMap.
+From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders PullbackWitnesses RawProjectionChecks SourceMap.
 
 Local Lemma first_some_sound {A} (valid : A -> Prop) (a b : option A) q :
   (forall u, a = Some u -> valid u) ->
@@ -84,13 +84,15 @@ Proof.
   - intros u.
     destruct (over_last k S_); [|discriminate].
     destruct (value_of_total hid (unwk k S_)) as [w|]; [|discriminate].
-    destruct (check_term previous [] hid (Some Z) w && eqtm (val_source w) (core Z) &&
+    destruct (recover_slice_value_origin 1 previous hid Z (val_source w) (val_total w) (val_map w) &&
+      eqtm (val_source w) (core Z) &&
       eqtm S_ (wk k (val_total w))) eqn:accepted; [|discriminate].
     intro H. injection H as <-.
     apply andb_true_iff in accepted as [accepted total].
-    apply andb_true_iff in accepted as [term source].
+    apply andb_true_iff in accepted as [origin source].
     apply eqtm_eq in total, source. subst S_.
-    apply lies_value; [eapply check_term_sound|]; eassumption.
+    apply lies_value. rewrite <- source.
+    now apply (recover_slice_value_origin_sound previous 1 sound).
   - intros u. destruct S_ as [[|i]| | | | | |P [|j]| | |]; try discriminate.
     + destruct (is_carrier vis (S i)) eqn:carrier.
       * destruct (nth_error (sg_ctx vis) i) as [A|] eqn:decl; [|discriminate].

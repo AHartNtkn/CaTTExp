@@ -2,7 +2,7 @@
 From Stdlib Require Import Lia.
 From CaTTExp.Tests Require Import Common CoreSliceMorphisms.
 From CaTTExp.Facts Require Import MorphismSourceWeakening PasteSubstitution
-  SourceSubstitution StructureSourceSubstitution Substitution.
+  PlacesAmbientSyntax SourceSubstitution StructureSourceSubstitution Substitution.
 
 Local Notation around := CoreSliceMorphisms.around.
 Local Notation base := CoreSliceMorphisms.base.
@@ -30,14 +30,10 @@ Qed.
 Local Lemma ambient_lies_over v s q :
   lies_over [] around (prefix v s) (wk width base) (wk width q).
 Proof.
-  apply (lies_value [] around (prefix v s)
-    (itself base (Fam v s [base; base; base; base; base; base; q; base]))).
-  - apply itself_ok, family_over.
-    + exists base. apply wk_zero.
-    + assert (over_empty : forall t, over_ctx 0 t) by (intro t; exists t; apply wk_zero).
-      repeat (first [apply Forall_cons; [apply over_empty|] | apply Forall_nil]).
-    + reflexivity.
-  - reflexivity.
+  apply lies_fixed.
+  - exists base. apply wk_zero.
+  - now exists base.
+  - now exists q.
 Qed.
 
 Local Lemma core_prefix_entries v s :
@@ -94,8 +90,7 @@ Proof.
   - reflexivity.
 Qed.
 
-(* The raw side rule only uses the ambient total and its displayed map.
-   Full formation still checks the type of that map. *)
+(* The side rule checks scope. Full formation checks the type of the displayed map. *)
 Local Lemma ambient_projection_signature v s q :
   first_or_last (point_signature v s (fun _ => wk width q)).
 Proof.
@@ -140,8 +135,15 @@ Local Lemma visible_projection_source hid Z vis S_ q i :
   exists j, S_ = var j.
 Proof.
   intros origin. destruct origin; intros written inside; try discriminate written.
+  - match goal with
+    | fixed : fixed_in _ _ ?q, written : ?q = var _ |- _ =>
+        unfold fixed_in in fixed; rewrite written in fixed;
+        destruct fixed as [p equation]; destruct p; try discriminate equation
+    end.
+    change (var (total entry_size (vis ++ hid) + n) = var i) in equation.
+    rewrite total_entry_size_app in equation. injection equation. lia.
   - eauto.
-  - destruct (val_map w); try discriminate written.
+  - destruct p; try discriminate written.
     change (var (total entry_size vis + n) = var i) in written.
     injection written. lia.
 Qed.

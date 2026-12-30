@@ -64,8 +64,6 @@ Definition core_slice_object_in_map_position v s :=
 Definition core_slice_wrong_source v s :=
   point_signature v s (fun _ => var fib_size).
 
-(* Neither the composite nor the object supplies a recorded family.
-   The proofs in CoreSliceProjectionPremises retain their raw acceptance. *)
 (* Vignette 99:28: ambient Z, c : Core(Z) → Core(Z), and the independent
    E : Fib(Core(Z)) used as the value of the operation a. *)
 Local Definition unrecorded_core_projection v s :=
@@ -83,13 +81,33 @@ Local Definition unrecorded_core_projection v s :=
   let wa := over_value (wkv (S (S k)) E) None in
   T gamma (gen (Sg First (wa :: oa :: a :: es)) 0).
 
-Definition core_slice_projection_refusals (_ : unit) : list test :=
+Local Definition last_comma_prefix :=
+  [field (maps [var 0] (wk 1 (core (var 1)))) [Some 1]; carrier].
+
+Local Definition last_over_comma flip :=
+  let C := core_at last_comma_prefix (var 1) in
+  let S_ := gen (comma_ob_sg flip 1 (wk 2 (var 2)) (var 1) C (wk 2 (var 0)) (var 0)) 0 in
+  Sg Last (field (maps [S_] top) [Some 2] :: last_comma_prefix).
+
+Example last_over_comma_with_ambient_projection_forms flip :
+  term_b 12 [] [] None (structure (var 1) (last_over_comma flip)) = true.
+Proof. destruct flip; vm_compute; reflexivity. Qed.
+
+Example last_comma_opposite_leg_has_a_displayed_ambient_projection :
+  check_lies (checks_at 6) [] (var 1) last_comma_prefix (wk 2 (var 2)) = None /\
+  demanded_projection (checks_at 6) [] (var 1) last_comma_prefix
+    (wk 2 (var 2)) (wk 2 (var 0)) = true.
+Proof. vm_compute. now split. Qed.
+
+Definition core_slice_projection_tests (_ : unit) : list test :=
   both (fun v s =>
     let P := core_slice_composite v s in
     [signature_ok P;
      T (ambient v s) (gen P 0);
      signature_ok (core_slice_object_in_map_position v s);
-     unrecorded_core_projection v s]).
+     unrecorded_core_projection v s]) ++
+  map (fun flip => T [maps [var 1] (core (var 0)); star; star] (gen (last_over_comma flip) 0))
+    [false; true].
 
 Definition core_slice_refusals (_ : unit) : list test :=
   both (fun v s =>

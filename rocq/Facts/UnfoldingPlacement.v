@@ -105,6 +105,7 @@ Local Definition family_image vis hid bz N F := family_ok (Es vis) (Es hid) (B' 
 Local Definition lies_image hid Z vis S_ q := lies_over (Es hid) (U Z) (Es vis) (U S_) (U q).
 Local Definition list_image hid Z vis Xs q := list_over (Es hid) (U Z) (Es vis) (Args Xs) (U q).
 Local Definition slice_image hid Z vis es := sliced (Es hid) (U Z) (Es vis) (Es es).
+Local Definition origin_image hid Z N E p := slice_value_origin (Es hid) (U Z) (U N) (U E) (U p).
 
 Local Lemma unfold_placement_family :
   (forall vis hid bz t, cov vis hid bz t -> cov_image vis hid bz t) /\
@@ -119,10 +120,11 @@ Local Lemma unfold_placement_family :
   (forall vis hid bz N F, family_ok vis hid bz N F -> family_image vis hid bz N F) /\
   (forall hid Z vis S_ q, lies_over hid Z vis S_ q -> lies_image hid Z vis S_ q) /\
   (forall hid Z vis Xs q, list_over hid Z vis Xs q -> list_image hid Z vis Xs q) /\
-  (forall hid Z vis es, sliced hid Z vis es -> slice_image hid Z vis es).
+  (forall hid Z vis es, sliced hid Z vis es -> slice_image hid Z vis es) /\
+  (forall hid Z N E p, slice_value_origin hid Z N E p -> origin_image hid Z N E p).
 Proof.
   apply (ambient_placement_ind cov_image fixed_image placed_image entries_image entry_image
-    between_image carrier_image fixed_map_image star_image family_image lies_image list_image slice_image).
+    between_image carrier_image fixed_map_image star_image family_image lies_image list_image slice_image origin_image).
   - intros vis hid bz t fixed IH. now apply cov_fixed.
   - intros vis hid bz i place. apply cov_carrier. unfold is_place. now rewrite unfold_comp_index.
   - intros vis hid bz P i m carrier index direction placed IH.
@@ -299,6 +301,9 @@ Proof.
     apply family_value; [now apply unfold_base_some|exact IH].
   - intros. unfold lies_image. rewrite unfold_id_ob, unfold_core_at by exact primitives.
     apply lies_core.
+  - intros hid Z vis S_ q core source projection. unfold lies_image.
+    apply lies_fixed; [|now apply unfold_fixed_in|now apply unfold_fixed_in].
+    rewrite unfold_entry_width, <- unfold_core by exact primitives. now apply unfold_over_ctx.
   - intros hid Z vis i A carrier lookup shape.
     eapply lies_carrier with (A := T A).
     + now apply unfold_carrier_at.
@@ -309,9 +314,9 @@ Proof.
     apply lies_el.
     + now rewrite unfold_el_of, found.
     + exact IH.
-  - intros hid Z vis w star IH source. unfold lies_image.
-    rewrite !unfold_wk, unfold_val_total, unfold_val_map, <- (unfold_entry_width h b vis).
-    apply lies_value; [exact IH|]. now rewrite <- unfold_val_source, source, unfold_core.
+  - intros hid Z vis E0 p origin IH. unfold lies_image, origin_image in *.
+    rewrite !unfold_wk, <- (unfold_entry_width h b vis).
+    apply lies_value. rewrite unfold_core in IH by exact primitives. exact IH.
   - intros. unfold lies_image. rewrite unfold_disk_proj, unfold_with_disk, unfold_core_at by exact primitives.
     now apply lies_disk.
   - intros hid Z vis P over placement IH slice sliceIH. unfold lies_image.
@@ -377,6 +382,18 @@ Proof.
     eapply sliced_cone with (q := U q); [exact IH| |].
     + unfold star_image in tIH. now rewrite unfold_places_app in tIH.
     + rewrite <- unfold_val_source. unfold lies_image in sIH. now rewrite unfold_places_app in sIH.
+  - intros hid Z i F found. unfold origin_image.
+    rewrite unfold_family_total, unfold_family_map.
+    apply slice_origin_el. now rewrite unfold_el_of, found.
+  - intros hid Z B P term IH. unfold origin_image, star_image in *.
+    rewrite unfold_val_source. cbn [unfold_value unfold_tm].
+    apply slice_origin_structure. exact IH.
+  - intros hid Z S_ t N E0 p source sourceIH. unfold origin_image.
+    rewrite unfold_pull, unfold_pull_part. apply slice_origin_pull.
+    destruct sourceIH as [original IH | original _].
+    + now left.
+    + right. destruct original as (base & total & map0). rewrite unfold_entry_width.
+      repeat split; now apply unfold_over_ctx.
 Qed.
 
 Lemma unfold_cov vis hid bz t :
@@ -389,7 +406,7 @@ Proof. destruct unfold_placement_family as (_ & _ & _ & _ & _ & _ & _ & _ & star
 
 Lemma unfold_first_or_last P : first_or_last P -> first_or_last (Sg' P).
 Proof.
-  destruct unfold_placement_family as (_ & _ & placed & _ & _ & _ & _ & _ & _ & _ & _ & _ & sliced).
+  destruct unfold_placement_family as (_ & _ & placed & _ & _ & _ & _ & _ & _ & _ & _ & _ & sliced & _).
   intros [plain|Z placement over slice].
   - apply ordinary_signature. destruct P. exact (placed _ _ _ _ _ plain).
   - apply core_slice_signature with (Z := U Z).

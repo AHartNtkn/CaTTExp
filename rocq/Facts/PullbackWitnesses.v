@@ -1,4 +1,4 @@
-(* Exact recovery of the raw value and its family placement. *)
+(* Soundness of value recovery and of displayed slice projections. *)
 From CaTTExp.Kernel Require Import Syntax.
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Checker Require Import PullbackWitnesses.
@@ -41,12 +41,12 @@ Proof.
   split; [now apply family_el|now split].
 Qed.
 
-Lemma recover_family_origin_sound recover hid Z N E p F :
+Lemma recover_recorded_family_origin_sound recover hid Z N E p F :
   (forall N' E' p' w, recover hid Z N' E' p' = Some w -> value_origin hid Z N' E' p' w) ->
-  recover_family_origin recover hid Z N E p = Some F ->
+  recover_recorded_family_origin recover hid Z N E p = Some F ->
   family_ok [] hid (Some Z) N F /\ fam_total F = E /\ fam_map F = p.
 Proof.
-  intros sound. unfold recover_family_origin.
+  intros sound. unfold recover_recorded_family_origin.
   destruct (displayed_family_origin hid N E p) as [family|] eqn:direct.
   - intros [= <-]. exact (displayed_family_origin_sound hid Z N E p family direct).
   - destruct (recover hid Z N E p) as [w|] eqn:inner; [|discriminate].
@@ -89,12 +89,112 @@ Proof.
   - destruct E as [| | | | | |P [|i]| | |]; try discriminate.
     destruct (displayed_pullback_args P) as [[[[[T X] Y] map] arrow]|]; [|discriminate].
     destruct (eqtm N X && eqtm p (gen P 2)); [|discriminate].
-    destruct (recover_family_origin (recover_value_origin fuel previous) hid Z Y T map)
+    destruct (recover_recorded_family_origin (recover_value_origin fuel previous) hid Z Y T map)
       as [F|] eqn:family_found; [|discriminate].
     intro found. destruct (exact_value_origin_sound _ _ _ _ _ found) as (-> & source & total_eq & map_eq).
     split; [|now repeat split].
-    apply pulled_ok. exact (Logic.proj1 (recover_family_origin_sound _ _ _ _ _ _ _
+    apply pulled_ok. exact (Logic.proj1 (recover_recorded_family_origin_sound _ _ _ _ _ _ _
       (IH hid Z) family_found)).
+Qed.
+
+Local Lemma displayed_pullback_args_sound P E X N p t :
+  displayed_pullback_args P = Some (E, X, N, p, t) ->
+  P = pull_sg E X N p t.
+Proof.
+  unfold displayed_pullback_args.
+  destruct (entries P) as [|e1 es]; [discriminate|].
+  destruct e1 as [| | |A r| | | | | | |]; try discriminate.
+  destruct A as [| |k g A left_cell right_cell]; try discriminate.
+  destruct k; try discriminate.
+  destruct A as [|Xs base|]; try discriminate.
+  destruct es as [|e2 es]; [discriminate|].
+  destruct e2 as [| | |B r'| | | | | | |]; try discriminate.
+  destruct B as [|Ys source|]; try discriminate.
+  destruct es as [|e3 es]; [discriminate|].
+  destruct e3 as [| | |D r''| | | | | | |]; try discriminate.
+  destruct D as [|Ws total_object|]; try discriminate.
+  destruct es as [|e4 es]; [discriminate|].
+  destruct e4; try discriminate.
+  destruct es; try discriminate.
+  destruct (hd_error (displayed_coherence_args left_cell)) as [map|]; try discriminate.
+  destruct (hd_error (displayed_coherence_args right_cell)) as [arrow|]; try discriminate.
+  match goal with
+  | |- (if ?test then _ else _) = _ -> _ =>
+      destruct test eqn:shape; [|discriminate]
+  end.
+  intro matched. injection matched as <- <- <- <- <-. now apply eqsg_eq.
+Qed.
+
+Local Lemma displayed_el_slice_origin hid Z N E p F :
+  displayed_family_origin hid N E p = Some F ->
+  slice_value_origin hid Z N E p.
+Proof.
+  unfold displayed_family_origin.
+  destruct N as [i| | | | | | | | |]; try discriminate.
+  destruct (el_of hid i) as [family|] eqn:found; [|discriminate].
+  destruct (eqtm E (fam_total family) && eqtm p (fam_map family)) eqn:matched;
+    [|discriminate].
+  apply andb_true_iff in matched as [total map].
+  apply eqtm_eq in total, map. subst E p.
+  intros _. now apply slice_origin_el.
+Qed.
+
+Local Lemma displayed_structure_slice_origin previous hid Z N E p w :
+  signature_checks_sound previous ->
+  displayed_structure_origin previous hid Z N E p = Some w ->
+  slice_value_origin hid Z N E p.
+Proof.
+  intros sound. unfold displayed_structure_origin.
+  destruct E as [| | | | | |P [|i]| | |]; try discriminate.
+  destruct (core_arg N) as [Y|]; [|discriminate].
+  destruct (exact_value_origin N (gen P 0) p (structure Y P)) as [found|] eqn:matched;
+    [|discriminate].
+  destruct (check_term previous [] hid (Some Z) found) eqn:checked; [|discriminate].
+  intros _. destruct (exact_value_origin_sound _ _ _ _ _ matched)
+    as (-> & <- & _ & <-).
+  apply slice_origin_structure. eapply check_term_sound; eassumption.
+Qed.
+
+Local Lemma recover_family_origin_sound recover hid Z N E p :
+  (recover hid Z N E p = true -> slice_value_origin hid Z N E p) ->
+  recover_family_origin recover hid Z N E p = true ->
+  slice_value_origin hid Z N E p \/
+  (over_ctx (total entry_size hid) N /\
+   over_ctx (total entry_size hid) E /\ over_ctx (total entry_size hid) p).
+Proof.
+  intros sound. unfold recover_family_origin.
+  rewrite orb_true_iff, !andb_true_iff, !over_last_iff.
+  intros [[[base object] map]|recorded].
+  - right. now repeat split.
+  - left. now apply sound.
+Qed.
+
+Lemma recover_slice_value_origin_sound previous fuel :
+  signature_checks_sound previous ->
+  forall hid Z N E p, recover_slice_value_origin fuel previous hid Z N E p = true ->
+  slice_value_origin hid Z N E p.
+Proof.
+  intros sound. induction fuel as [|fuel IH]; intros hid Z N E p;
+    cbn [recover_slice_value_origin]; rewrite !orb_true_iff;
+    intros [[el|structure]|pullback].
+  all: try solve [
+    destruct (displayed_family_origin hid N E p) eqn:found;
+      [eapply displayed_el_slice_origin; exact found|discriminate el]
+  ].
+  all: try solve [
+    destruct (displayed_structure_origin previous hid Z N E p) eqn:found;
+      [eapply displayed_structure_slice_origin; eassumption|discriminate structure]
+  ].
+  - discriminate pullback.
+  - destruct E as [| | | | | |P [|i]| | |]; try discriminate pullback.
+    destruct (displayed_pullback_args P) as [[[[[T X] Y] map] arrow]|] eqn:displayed;
+      [|discriminate pullback].
+    apply andb_true_iff in pullback as [matches origin].
+    apply andb_true_iff in matches as [source projection].
+    apply eqtm_eq in source, projection.
+    apply displayed_pullback_args_sound in displayed. subst N p P.
+    apply slice_origin_pull.
+    eapply recover_family_origin_sound; [apply IH|exact origin].
 Qed.
 
 Lemma demanded_value_projection_sound previous fuel hid Z vis S_ p :
@@ -103,13 +203,9 @@ Lemma demanded_value_projection_sound previous fuel hid Z vis S_ p :
   lies_over hid Z vis S_ p.
 Proof.
   intros sound. unfold demanded_value_projection_b.
-  destruct (recover_value_origin fuel previous hid Z (core Z)
-    (unwk (total entry_size vis) S_) (unwk (total entry_size vis) p)) as [w|] eqn:found;
-    [|discriminate].
-  rewrite andb_true_iff. intros [total_eq map].
-  apply eqtm_eq in total_eq, map. rewrite total_eq, map.
-  destruct (recover_value_origin_sound previous fuel sound _ _ _ _ _ _ found) as (placed & source & _).
-  exact (lies_value hid Z vis w placed source).
+  rewrite !andb_true_iff. intros [[source projection] origin].
+  apply eqtm_eq in source, projection. rewrite <- source, <- projection.
+  apply lies_value. now apply (recover_slice_value_origin_sound previous fuel sound).
 Qed.
 
 Local Lemma checked_total_candidate_sound previous hid Z E candidate :

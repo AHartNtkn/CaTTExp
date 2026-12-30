@@ -639,6 +639,13 @@ Facts/SemanticValueSubstitution.v
 Facts/SemanticEqualitySubstitution.v
 Facts/TypedSemanticSubstitution.v
 Facts/PlanarRenamingAssignment.v
+Facts/SemanticTemplateValues.v
+Facts/SemanticTemplateTransport.v
+Facts/TypedSemanticCoherenceValue.v
+Facts/NestedSemanticValues.v
+Facts/ContractedSemanticValues.v
+Facts/SemanticTemplateBoundary.v
+Facts/TypedTemplateBoundaryAssignment.v
 FreeStructure/SlotPointUnits.v
 Facts/CertifiedPointPlug.v
 Facts/CertifiedPositivePlug.v

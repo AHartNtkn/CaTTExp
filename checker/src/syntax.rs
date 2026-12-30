@@ -533,6 +533,9 @@ pub struct Store {
     pub brep_names: HashMap<BrepId, Vec<String>>,
     /// item 4, slice 1: the vertex namings of a limit read as a cone
     pub sig_alias: HashMap<BrepId, Vec<Vec<String>>>,
+    /// every list of entry names under which a signature was written. Two
+    /// signatures that differ in names only are one node
+    pub sig_names: HashMap<BrepId, Vec<Vec<String>>>,
     pub head_names: HashMap<HeadId, String>,
     /// opaque definitions, in order (an entry mentions only earlier ones)
     pub opqs: Vec<OpqDef>,
@@ -568,6 +571,7 @@ impl Store {
             ctx_alias: HashMap::new(),
             brep_names: HashMap::new(),
             sig_alias: HashMap::new(),
+            sig_names: HashMap::new(),
             head_names: HashMap::new(),
             opqs: vec![],
             unfold_prim: HashMap::new(),
@@ -1009,6 +1013,14 @@ impl Store {
         if nb != b {
             if let Some(n) = self.brep_names.get(&b).cloned() {
                 self.brep_names.entry(nb).or_insert(n);
+            }
+            if let Some(al) = self.sig_names.get(&b).cloned() {
+                let e = self.sig_names.entry(nb).or_default();
+                for a in al {
+                    if !e.contains(&a) {
+                        e.push(a);
+                    }
+                }
             }
             if let Some(al) = self.sig_alias.get(&b).cloned() {
                 let e = self.sig_alias.entry(nb).or_default();

@@ -23,6 +23,7 @@ cargo build --release
 ./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
+./check-readme.sh                                     # check the examples in the main README
 ./cross-check.sh                                      # check the exported items with the rules of rocq/Kernel (about 5 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```

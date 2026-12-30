@@ -15,7 +15,7 @@ Proof.
     es [] None (pad ++ es) [] None).
   { exact (replace_visible [] pad [] es [] None _ I
       (fun i => eq_sym (SignatureContextSubstitution.up_sub_zero _ i))). }
-  destruct (RelativePlacementTransport.placement_replacement_family [] pad (conj I (fun _ => eq_refl)) detached)
+  destruct (RelativePlacementTransport.placement_replacement_family [] pad I detached)
     as (_ & _ & _ & _ & _ & _ & _ & _ & star & _).
   pose proof (star es [] None w placed _ _ _ _ frame) as shifted.
   unfold wk_value. rewrite ren_value_as_sub.
@@ -66,8 +66,8 @@ Proof.
   fold n in weakened. now rewrite Nat.add_comm in weakened.
 Qed.
 
-Theorem star_term_after_detached_cut later earlier w :
-  detached_without_el later ->
+Theorem star_term_after_cut_preserving_el later earlier w :
+  el_lookup_neutral later ->
   star_term (later ++ earlier) [] None (wk_value (total entry_size later) w) ->
   star_term earlier [] None w.
 Proof.
@@ -97,7 +97,8 @@ Theorem star_term_after_companion_free_cut later earlier w :
   star_term earlier [] None w.
 Proof.
   intros plain placed.
-  exact (star_term_after_detached_cut later earlier w (no_base_entries_detached_without_el later plain) placed).
+  apply (star_term_after_cut_preserving_el later earlier w); [|exact placed].
+  now apply detached_prefix_el_lookup_neutral, no_base_entries_detached.
 Qed.
 
 Theorem initial_structured_value_placement_at_record es e Z P r Z0 P0 :

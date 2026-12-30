@@ -52,7 +52,7 @@ Lemma checked_baseless_value_source_plug Σ Γ d es σ τ h ones w r :
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
   star_term es [] None w -> (r <> None -> uses_object_source w) ->
   cov es [] None (val_source w) -> recorded es (val_total w) r ->
-  (forall k, r = Some k -> empty_or_detached_recorded_cut es k) ->
+  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   derivable Σ (j_tm (sg_ctx es ++ Γ) (val_total w) star) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
   derivable Σ (j_args Γ h (mor_ctx (Sg d es) σ τ (one_mor d es σ))) ->
@@ -63,7 +63,7 @@ Proof.
   intros checked placement premises value ordinary covariance record detached typed source target morphism frames.
   destruct r as [r|].
   - eapply checked_value_object_source_plug; try eassumption.
-    apply operation_source_at_empty_or_detached_cut; try assumption.
+    apply operation_source_at_cut_preserving_el; try assumption.
     apply baseless_value_total_covariant; [exact value|now apply ordinary|exact covariance].
   - apply typed_plugs_skip. constructor.
 Qed.
@@ -154,7 +154,7 @@ Theorem checked_initial_baseless_row_source_plug Σ Γ d es e w r σ τ h ones :
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
-  (forall k, r = Some k -> empty_or_detached_recorded_cut es k) ->
+  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) ->
   derivable Σ (j_args Γ τ (sg_ctx es)) ->
   derivable Σ (j_args Γ h (mor_ctx (Sg d es) σ τ (one_mor d es σ))) ->
@@ -179,7 +179,7 @@ Theorem checked_baseless_value_generic_plug Σ Γ d es A w r σ :
   star_term es [] None w -> recorded es (val_total w) r -> cov es [] None (val_source w) ->
   derivable Σ (j_tm (sg_ctx es ++ Γ) (val_total w) star) ->
   (r <> None -> uses_object_source w) ->
-  (forall k, r = Some k -> empty_or_detached_recorded_cut es k) ->
+  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) ->
   let P := Sg d es in let Δ := morphism_frame P σ ++ Γ in
   let n := sg_size P in let m := sg_mor P in let k := n + m in let W := entries (wk_sg k P) in
@@ -193,7 +193,7 @@ Proof.
   assert (direct : uses_object_source w) by now apply ordinary.
   assert (recorded_source : operation_source es (val_total w) (Some r)).
   {
-    apply operation_source_at_empty_or_detached_cut; [|exact record|exact detached].
+    apply operation_source_at_cut_preserving_el; [|exact record|exact detached].
     exact (baseless_value_total_covariant es w value direct covariance).
   }
   assert (records : Forall2 (operation_source es) [val_total w] [Some r]) by now constructor.
@@ -217,7 +217,7 @@ Theorem checked_initial_baseless_row_generic_plug Σ Γ d es e w r σ :
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
-  (forall k, r = Some k -> empty_or_detached_recorded_cut es k) ->
+  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) ->
   let P := Sg d es in let Δ := morphism_frame P σ ++ Γ in
   let n := sg_size P in let m := sg_mor P in let k := n + m in let W := entries (wk_sg k P) in

@@ -161,26 +161,54 @@ Proof.
   - destruct a,b; try reflexivity; destruct e; try contradiction; reflexivity.
 Qed.
 
-Lemma el_of_at_detached_suffix before es i :
-  detached_prefix before ->
+Definition el_lookup_neutral prefix :=
+  match rev prefix with
+  | el _ _ :: _ | proj _ :: el _ _ :: _ => False
+  | _ => True
+  end.
+
+Lemma detached_prefix_el_lookup_neutral prefix :
+  detached_prefix prefix -> el_lookup_neutral prefix.
+Proof.
+  unfold detached_prefix, el_lookup_neutral.
+  destruct (rev prefix) as [|e tail]; [exact id|].
+  destruct e; tauto.
+Qed.
+
+Lemma el_lookup_neutral_append before band :
+  detached_prefix before -> el_lookup_neutral band -> el_lookup_neutral (before ++ band).
+Proof.
+  unfold detached_prefix, el_lookup_neutral. rewrite rev_app_distr.
+  destruct (rev band) as [|e rest].
+  - cbn [app]. destruct (rev before) as [|a tail]; [tauto|].
+    destruct a; tauto.
+  - destruct e; cbn [app]; try solve [tauto].
+    destruct rest as [|a rest].
+    + cbn [app]. destruct (rev before) as [|b tail]; [tauto|]. destruct b; tauto.
+    + destruct a; tauto.
+Qed.
+
+Lemma el_of_at_neutral_suffix before es i :
+  el_lookup_neutral before ->
   el_of (before ++ es) (total entry_size before + i) =
     option_map (wk_fam (total entry_size before)) (el_of es i).
 Proof.
-  intro detached. unfold el_of, locate.
-  rewrite locate_past_prefix, locate_accumulated.
-  rewrite app_nil_r.
+  intro neutral. unfold el_of, locate.
+  rewrite locate_past_prefix, locate_accumulated, app_nil_r.
   destruct (locate_ [] es i) as [[[[newer e] earlier] j]|] eqn:found; [|reflexivity].
   change (entry_el (total entry_size before + i) (newer ++ rev before) e =
     option_map (wk_fam (total entry_size before)) (entry_el i newer e)).
   destruct e; try (now rewrite !noncarrier_has_no_el by discriminate).
   pose proof (locate_decomposition _ _ _ _ _ _ _ found) as (_ & _ & offset).
   destruct newer as [|e newer].
-  - unfold detached_prefix in detached.
+  - unfold el_lookup_neutral in neutral.
     destruct (rev before) as [|e tail]; [reflexivity|].
-    destruct e; try reflexivity; contradiction.
+    destruct e; try reflexivity; try contradiction.
+    destruct tail as [|e tail]; [reflexivity|]. destruct e; try reflexivity; contradiction.
   - destruct e; try reflexivity.
     + destruct newer as [|e newer].
-      * unfold detached_prefix in detached. destruct (rev before) as [|e tail]; [reflexivity|].
+      * unfold el_lookup_neutral in neutral.
+        destruct (rev before) as [|e tail]; [reflexivity|].
         destruct e; try reflexivity; contradiction.
       * destruct e; try reflexivity.
         cbn [entry_el app option_map]. rewrite wk_fam_variables.
@@ -193,6 +221,14 @@ Proof.
       replace (total entry_size before + i - fib_size)
         with (total entry_size before + (i - fib_size)) by lia.
       reflexivity.
+Qed.
+
+Lemma el_of_at_detached_suffix before es i :
+  detached_prefix before ->
+  el_of (before ++ es) (total entry_size before + i) =
+    option_map (wk_fam (total entry_size before)) (el_of es i).
+Proof.
+  intro detached. now apply el_of_at_neutral_suffix, detached_prefix_el_lookup_neutral.
 Qed.
 
 Lemma detached_prefix_nonempty_suffix before es :
@@ -235,34 +271,4 @@ Proof.
   intro plain. apply Forall_rev in plain.
   unfold detached_prefix. destruct (rev es) as [|e rest]; [exact I|].
   pose proof (Forall_inv plain) as head. now destruct e.
-Qed.
-
-(* A removed band must leave companion adjacency below it intact. Its own
-   variables may be erased as long as none has a resolved El family. *)
-Definition detached_without_el (es : list entry) : Prop :=
-  detached_prefix es /\ forall i, el_of es i = None.
-
-Lemma no_base_entries_detached_without_el es :
-  Forall no_base_entry es -> detached_without_el es.
-Proof.
-  intro plain. split.
-  - now apply no_base_entries_detached.
-  - intro i. exact (Logic.proj2 (no_base_lookups es i plain)).
-Qed.
-
-Lemma detached_without_el_cons e es :
-  no_base_entry e -> detached_without_el es -> detached_without_el (e :: es).
-Proof.
-  intros ordinary [detached families].
-  assert (head_detached : detached_prefix [e]) by now destruct e.
-  split.
-  - exact (detached_prefix_append [e] es head_detached detached).
-  - intro i. destruct (Nat.lt_ge_cases i (entry_size e)) as [within|older].
-    + change (el_of ([e] ++ es) i = None).
-      rewrite el_of_before_suffix by (cbn [total]; lia).
-      assert (plain : Forall no_base_entry [e]) by now repeat constructor.
-      exact (Logic.proj2 (no_base_lookups [e] i plain)).
-    + change (el_of ([e] ++ es) i = None).
-      replace i with (total entry_size [e] + (i - entry_size e)) by (cbn [total]; lia).
-      now rewrite el_of_at_detached_suffix, families by exact head_detached.
 Qed.

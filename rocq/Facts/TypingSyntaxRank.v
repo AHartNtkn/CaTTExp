@@ -99,6 +99,52 @@ Fixpoint signature_prefix_rank (weight : entry -> nat) (es : list entry) : nat :
 (* Naturality can build a pullback over the tensor of displayed sources. *)
 Definition natural_family_reserve displayed := 1024 * (1 + displayed).
 
+(* The arrow telescope builds a cylinder and compares it at its two ends.
+   These coefficients count the composition layers, the endpoint whiskers,
+   and the four declaration types generated from the displayed operands. *)
+Definition composition_seed g := 64 * S g * S g.
+
+Fixpoint composition_multiplier g fuel :=
+  match fuel with
+  | 0 => 1
+  | S fuel => composition_seed g * (1 + composition_multiplier (S g) fuel)
+  end.
+
+Fixpoint endpoint_multiplier g fuel :=
+  match fuel with
+  | 0 => 1
+  | S fuel => composition_seed g * (1 + endpoint_multiplier g fuel)
+  end.
+
+Fixpoint cylinder_composite_multiplier k levels :=
+  match levels with
+  | 0 => 1
+  | S levels => k * (1 + cylinder_composite_multiplier k levels)
+  end.
+
+Definition cylinder_join_multiplier g :=
+  cylinder_composite_multiplier (composition_multiplier (S g) (S (S g))) (S g).
+
+Definition cylinder_endpoint_multiplier g := endpoint_multiplier g (2+g).
+
+Fixpoint cylinder_multiplier g fuel :=
+  match fuel with
+  | 0 => 1
+  | S fuel =>
+      let t := cylinder_multiplier g fuel in
+      let e := cylinder_endpoint_multiplier g in
+      composition_seed g * ((1+t)*(1+e) + cylinder_join_multiplier g*(1+t+e))
+  end.
+
+Definition arrow_cylinder_multiplier g := cylinder_multiplier g (3 * S g).
+
+Definition arrow_move_multiplier g :=
+  128 * S g * S g * (1 + cylinder_endpoint_multiplier g + arrow_cylinder_multiplier g).
+
+Definition arrow_part_multiplier g := 2 * arrow_move_multiplier g.
+
+Definition arrow_telescope_multiplier g := 64 * (1 + arrow_part_multiplier g).
+
 Section SyntaxRank.
 Context (symbol_cost : nat -> nat).
 
@@ -131,9 +177,10 @@ with telescope_rank (E : tel) : nat :=
   | ePt _ _ A u => 5 + 2 * type_rank A + term_rank u
   | eLift P s | eMor P s => 1 + signature_rank P + args s
   | eArr Xs Ys A bs p q r =>
-      1 + args Xs + args Ys +
-      sum_sizes (fun p : tm * tm => term_rank (fst p) + term_rank (snd p)) bs +
-      args [A; p; q; r]
+      arrow_telescope_multiplier (S (length Xs + length Ys + length bs)) *
+        (1 + (args Xs + args Ys +
+          sum_sizes (fun b : tm * tm => term_rank (fst b) + term_rank (snd b)) bs +
+          args [A; p; q; r]))
   | eRes _ A C Ws t =>
       64 * (1 + (args Ws + term_rank A + term_rank C + term_rank t))
   end

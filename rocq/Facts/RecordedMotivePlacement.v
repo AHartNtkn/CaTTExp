@@ -29,8 +29,8 @@ Proof.
   now apply is_place_at_suffix.
 Qed.
 
-Theorem recorded_covariant_motive_target_at_detached_cut es r X :
-  detached_without_el (source_later es r) -> cov es [] None X ->
+Theorem recorded_covariant_motive_target_at_cut_preserving_el es r X :
+  el_lookup_neutral (source_later es r) -> cov es [] None X ->
   recorded es X (Some r) -> recorded_motive_target es r X.
 Proof.
   intros cut covariance [_ [S lowered]].
@@ -43,7 +43,7 @@ Proof.
   replace (wk (total mor_size earlier) S)
     with (wk (total entry_size (dummies (total mor_size earlier))) S)
     by now rewrite morphism_dummies_width.
-  apply (covariance_after_replacing_detached_prefix later); [exact cut|apply morphism_dummies_detached|].
+  apply (covariance_after_replacing_prefix_preserving_el later); [exact cut|apply morphism_dummies_detached|].
   now rewrite layout.
 Qed.
 
@@ -51,18 +51,18 @@ Theorem recorded_covariant_motive_target es r X :
   Forall no_base_entry (source_later es r) -> cov es [] None X ->
   recorded es X (Some r) -> recorded_motive_target es r X.
 Proof.
-  intros plain. apply recorded_covariant_motive_target_at_detached_cut.
-  now apply no_base_entries_detached_without_el.
+  intro plain. apply recorded_covariant_motive_target_at_cut_preserving_el.
+  now apply detached_prefix_el_lookup_neutral, no_base_entries_detached.
 Qed.
 
-Lemma operation_source_at_detached_cut es X r :
+Lemma operation_source_at_el_neutral_cut es X r :
   cov es [] None X -> recorded es X r ->
-  (forall k, r = Some k -> detached_without_el (source_later es k)) ->
+  (forall k, r = Some k -> el_lookup_neutral (source_later es k)) ->
   operation_source es X r.
 Proof.
   intros covariance record detached. destruct r as [r|].
   - apply recorded_operation_source; [exact record|exact covariance|].
-    exact (recorded_covariant_motive_target_at_detached_cut es r X (detached r eq_refl) covariance record).
+    exact (recorded_covariant_motive_target_at_cut_preserving_el es r X (detached r eq_refl) covariance record).
   - destruct record as [Y <-]. apply omitted_operation_source.
 Qed.
 

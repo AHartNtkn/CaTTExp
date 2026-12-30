@@ -11,7 +11,7 @@ Import ListNotations.
 Definition recorded_structured_row es e :=
   all_entries AnySignature [] [] None (e :: es) /\ value_entry e /\
   exists Z P r, part_sources es e 0 = [of_value (structure Z P) (Some r)] /\
-    detached_without_el (source_later es r).
+    el_lookup_neutral (source_later es r).
 
 Local Lemma value_row_morphism_width e :
   value_entry e -> 0 < mor_size e <= 2.
@@ -43,7 +43,7 @@ Proof.
         row (Logic.proj1 (value_row_morphism_width e shape))) as image.
       now rewrite exact_source in image.
     + unfold source_later. rewrite substitute_entries_length.
-      apply detached_without_el_in_substituted_prefix; [lia|exact plain].
+      apply el_lookup_neutral_in_substituted_prefix; [lia|exact plain].
 Qed.
 
 Local Lemma recorded_structured_row_first_part es e :
@@ -77,20 +77,20 @@ Proof.
       ltac:(lia) exact_source plain σ_typed τ_typed frame morphism point actual generic).
 Qed.
 
-Local Lemma empty_or_detached_cut_substitution f es k :
-  empty_or_detached_recorded_cut es k ->
-  empty_or_detached_recorded_cut (substitute_entries f es) k.
+Local Lemma recorded_cut_preserves_el_substitution f es k :
+  recorded_cut_preserves_el es k ->
+  recorded_cut_preserves_el (substitute_entries f es) k.
 Proof.
   intros [empty | detached]; [now left|right].
   unfold source_later. rewrite substitute_entries_length.
-  now apply detached_without_el_in_substituted_prefix; [lia|].
+  now apply el_lookup_neutral_in_substituted_prefix; [lia|].
 Qed.
 
 Definition recorded_baseless_value_row es e :=
   all_entries AnySignature [] [] None (e :: es) /\ value_entry e /\
   exists w r, part_sources es e 0 = [of_value w r] /\
     (r <> None -> uses_object_source w) /\
-    (forall k, r = Some k -> empty_or_detached_recorded_cut es k).
+    (forall k, r = Some k -> recorded_cut_preserves_el es k).
 
 Definition supported_value_row es e :=
   recorded_structured_row es e \/ recorded_baseless_value_row es e.
@@ -112,7 +112,7 @@ Proof.
         now rewrite sources in image.
       * split.
         -- intro present. specialize (ordinary present). now destruct w.
-        -- intros k selected. apply empty_or_detached_cut_substitution. now apply cuts.
+        -- intros k selected. apply recorded_cut_preserves_el_substitution. now apply cuts.
 Qed.
 
 Local Lemma supported_value_row_first_part es e :
@@ -162,7 +162,7 @@ Proof.
   intros (placed & r & selected & cuts). split.
   - rewrite <- substitute_entries_cons. now apply baseless_any_entries_substitution.
   - exists r. split; [now destruct e|].
-    intros k chosen. apply empty_or_detached_cut_substitution. now apply cuts.
+    intros k chosen. apply recorded_cut_preserves_el_substitution. now apply cuts.
 Qed.
 
 Local Lemma supported_cut_row_substitution f es e :

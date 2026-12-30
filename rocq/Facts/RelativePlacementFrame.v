@@ -109,6 +109,28 @@ Proof.
     apply IH. exact (Logic.proj1 (detached_prefix_nonempty_suffix [e] (a :: es) ltac:(discriminate)) safe).
 Qed.
 
+Lemma el_lookup_neutral_substituted f es :
+  el_lookup_neutral es -> el_lookup_neutral (substitute_entries f es).
+Proof.
+  intro neutral.
+  destruct (rev es) as [|a [|b rest]] eqn:shape.
+  - apply (f_equal (@rev entry)) in shape. rewrite rev_involutive in shape.
+    subst es. exact I.
+  - apply (f_equal (@rev entry)) in shape. rewrite rev_involutive in shape.
+    cbn [rev app] in shape. subst es.
+    unfold el_lookup_neutral in *. rewrite substitute_entries_cons.
+    destruct a; exact neutral.
+  - assert (layout : es = rev rest ++ [b; a]).
+    {
+      apply (f_equal (@rev entry)) in shape. rewrite rev_involutive in shape.
+      cbn [rev] in shape. now rewrite <- app_assoc in shape.
+    }
+    subst es. unfold el_lookup_neutral in *.
+    rewrite rev_app_distr in neutral. cbn [rev app] in neutral.
+    rewrite substitute_entries_app, rev_app_distr, !substitute_entries_cons.
+    destruct a, b; exact neutral.
+Qed.
+
 Local Lemma wk_fam_add a b F : wk_fam a (wk_fam b F) = wk_fam (a + b) F.
 Proof.
   destruct F as [v s G|w].
@@ -134,7 +156,7 @@ Proof.
 Qed.
 
 Lemma replacement_preserves_el_at_retained_index before removed pad after i F :
-  detached_prefix before -> detached_prefix removed -> detached_prefix pad ->
+  detached_prefix before -> el_lookup_neutral removed -> detached_prefix pad ->
   (i < total entry_size before \/ total entry_size before + total entry_size removed <= i) ->
   el_of (before ++ removed ++ after) i = Some F ->
   exists j, replacement_sub before removed pad i = var j /\
@@ -158,8 +180,8 @@ Proof.
       rewrite app_assoc in found |- *.
       replace (total entry_size before + total entry_size removed + j)
         with (total entry_size (before ++ removed) + j) in found by now rewrite total_entry_size_app.
-      rewrite el_of_at_detached_suffix in found
-        by (apply detached_prefix_append; [exact safe|exact band_detached]).
+      rewrite el_of_at_neutral_suffix in found
+        by (now apply el_lookup_neutral_append).
       destruct (el_of after j) as [G|] eqn:family; [|discriminate].
       injection found as <-.
       replace (total entry_size before + total entry_size pad + j)
@@ -169,29 +191,4 @@ Proof.
       rewrite family. cbn [option_map]. f_equal.
       rewrite !total_entry_size_app, width, <- (wk_fam_add (total entry_size before) (total entry_size removed)).
       unfold replacement_sub. now rewrite sub_wk_family, sub_weakened_family_at_suffix, wk_fam_add.
-Qed.
-
-
-Lemma replacement_preserves_el before removed pad after i F :
-  detached_prefix before -> detached_without_el removed -> detached_prefix pad ->
-  el_of (before ++ removed ++ after) i = Some F ->
-  exists j, replacement_sub before removed pad i = var j /\
-    el_of (replaced_view before removed pad after) j = Some (sub_fam (replacement_sub before removed pad) F).
-Proof.
-  intros safe [band_detached no_family] pad_safe found.
-  apply replacement_preserves_el_at_retained_index; [exact safe|exact band_detached|exact pad_safe| |exact found].
-  destruct (Nat.lt_ge_cases i (total entry_size before)) as [inside|past]; [now left|right].
-  destruct (Nat.lt_ge_cases i (total entry_size before + total entry_size removed)) as [inside|outside]; [|exact outside].
-  replace i with (total entry_size before + (i - total entry_size before)) in found by lia.
-  rewrite el_of_at_detached_suffix in found by exact safe.
-  rewrite el_of_before_suffix in found by lia.
-  now rewrite no_family in found.
-Qed.
-
-Lemma detached_without_el_substituted f es :
-  detached_without_el es -> detached_without_el (substitute_entries f es).
-Proof.
-  intros [detached no_family]. split.
-  - now apply detached_prefix_substituted.
-  - intro i. now rewrite el_of_substituted_entries.
 Qed.

@@ -4,13 +4,13 @@ From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import CarrierProjectionStep DiskProjectionSubstitution NaturalityAmbient
   OrdinaryMorphismFormation PasteSubstitution PlacesAmbientComma PlacesAmbientFamilies PlacesAmbientFrame
   PlacesAmbientPlacement PlacesAmbientSliceSyntax PlacesAmbientSyntax PlacesAmbientTransportInputs
-  PostcompositionSubstitution PullConeSubstitution RelativePlaceLookup RelativePlacementFrame RelativePlacementViews
+  PostcompositionSubstitution PullConeSubstitution RelativeElFamily RelativePlaceLookup RelativePlacementFrame RelativePlacementViews
   RenamingSyntax SliceProjectionSteps SourceMap SourceSubstitution StructureSourceSubstitution Substitution.
 Import ListNotations.
 
 Section Transport.
 Context (removed pad : list entry).
-Hypothesis removed_safe : detached_without_el removed.
+Hypothesis removed_safe : el_lookup_neutral removed.
 Hypothesis pad_safe : detached_prefix pad.
 
 Local Abbreviation lift es f := (up_sub (total entry_size es) f).
@@ -60,7 +60,11 @@ Local Definition slice_image hid Z vis es :=
     sliced hid' Z' vis' (Es f es).
 Local Definition origin_image hid Z N E p :=
   forall f hid' Z', ins f [] hid (Some Z) [] hid' (Some Z') ->
-    slice_value_origin hid' Z' (sub f N) (sub f E) (sub f p).
+    slice_value_origin hid' Z' (sub f N) (sub f E) (sub f p) \/
+    (exists i, N = var i /\
+      over_ctx (total entry_size hid') (sub f N) /\
+      over_ctx (total entry_size hid') (sub f E) /\
+      over_ctx (total entry_size hid') (sub f p)).
 
 Local Lemma replacement_star_below f vis hid bz vis' hid' bz' w :
   ins f vis hid bz vis' hid' bz' ->
@@ -502,9 +506,9 @@ Proof.
     + change (length (sub_args f G) = fib_size).
       unfold sub_args. now rewrite length_map.
   - intros vis hid bz i F found f vis' hid' bz' frame.
-    destruct (placement_replacement_el _ _ _ _ _ _ _ _ _ _ _ removed_safe pad_safe frame found) as (j & moved & family).
-    change (family_ok vis' hid' bz' (f i) (sub_fam f F)). rewrite moved.
-    now apply family_el.
+    change (family_ok vis' hid' bz' (f i) (sub_fam f F)).
+    exact (placement_replacement_family_el _ _ _ _ _ _ _ _ _ _ _
+      removed_safe pad_safe frame found).
   - intros vis hid bz w some term IH k f vis' hid' bz' frame.
     destruct (replacement_star_below _ _ _ _ _ _ _ _ frame term IH)
       as (g & star & base & shift).
@@ -568,7 +572,10 @@ Proof.
     + unfold lies_image, k. rewrite !(weaken_through_replacement _ _ _ _ _ shift).
       apply lies_value.
       cbn [option_map] in base. injection base as new_base. subst Z'.
-      rewrite <- core_ambient_substitution. now apply IH.
+      rewrite <- core_ambient_substitution.
+      destruct (IH g _ _ hidden) as [origin' | (i & impossible & _)].
+      * exact origin'.
+      * discriminate impossible.
   - intros hid Z vis flip S_ k q source IH f vis' hid' Z' frame.
     unfold lies_image.
     rewrite with_disk_substitution, disk_proj_substitution, (slice_frame_core _ _ _ _ _ _ _ frame).
@@ -691,26 +698,29 @@ Proof.
     + destruct extended as (_ & insertion & _). now apply valueIH.
     + rewrite (star_term_source_substitution _ _ _ _ term). exact source'.
   - intros hid Z i F found f hid' Z' frame.
-    destruct (placement_replacement_el _ _ _ [] _ _ [] _ _ _ _
-      removed_safe pad_safe frame found) as (j & location & family).
-    pose proof (el_of_fibration_width _ _ _ found (var i)) as widths.
-    destruct (value_projections_substitution f (itself (var i) F) widths) as [total map].
-    change (fam_total (sub_fam f F) = sub f (fam_total F)) in total.
-    change (fam_map (sub_fam f F) = sub f (fam_map F)) in map.
-    change (slice_value_origin hid' Z' (f i) (sub f (fam_total F)) (sub f (fam_map F))).
-    rewrite location, <- total, <- map. now apply slice_origin_el.
+    destruct (placement_replacement_el_origin _ _ _ [] _ _ [] _ _ _ _
+      removed_safe pad_safe frame found) as [(j & location & family) | ambient].
+    + left. pose proof (el_of_fibration_width _ _ _ found (var i)) as widths.
+      destruct (value_projections_substitution f (itself (var i) F) widths) as [total map].
+      change (fam_total (sub_fam f F) = sub f (fam_total F)) in total.
+      change (fam_map (sub_fam f F) = sub f (fam_map F)) in map.
+      change (slice_value_origin hid' Z' (f i) (sub f (fam_total F)) (sub f (fam_map F))).
+      rewrite location, <- total, <- map. now apply slice_origin_el.
+    + right. exists i. split; [reflexivity|exact ambient].
   - intros hid Z B P term IH f hid' Z' frame.
-    assert (over : over_core B (entries P)) by now inversion term.
+    left. assert (over : over_core B (entries P)) by now inversion term.
     rewrite <- (structure_source_substitution f B P over).
     change (slice_value_origin hid' Z' (val_source (structure (sub f B) (sub_sg f P)))
       (gen (sub_sg f P) 0) (gen (sub_sg f P) 1)).
     apply slice_origin_structure. now apply IH.
   - intros hid Z S_ t N E p source sourceIH f hid' Z' frame.
-    unfold pull. change (slice_value_origin hid' Z' (sub f S_)
+    left. unfold pull. change (slice_value_origin hid' Z' (sub f S_)
       (gen (sub_sg f (pull_sg E S_ N p t)) 0) (gen (sub_sg f (pull_sg E S_ N p t)) 2)).
     rewrite subst_pull_sg. apply slice_origin_pull.
     destruct sourceIH as [original IH | original _].
-    + left. now apply IH.
+    + destruct (IH f _ _ frame) as [origin' | (i & variable & ambient)].
+      * now left.
+      * now right.
     + right. destruct original as (base & total_eq & map_eq).
       split.
       * exact (placement_replacement_over_ctx _ _ _ [] _ _ [] _ _ _ frame base).
@@ -728,8 +738,8 @@ Proof.
 Qed.
 End Transport.
 
-Theorem covariance_after_replacing_detached_prefix removed pad es Z :
-  detached_without_el removed -> detached_prefix pad ->
+Theorem covariance_after_replacing_prefix_preserving_el removed pad es Z :
+  el_lookup_neutral removed -> detached_prefix pad ->
   cov (removed ++ es) [] None (wk (total entry_size removed) Z) ->
   cov (pad ++ es) [] None (wk (total entry_size pad) Z).
 Proof.
@@ -747,6 +757,15 @@ Proof.
   exact relocated.
 Qed.
 
+Theorem covariance_after_replacing_detached_prefix removed pad es Z :
+  detached_prefix removed -> detached_prefix pad ->
+  cov (removed ++ es) [] None (wk (total entry_size removed) Z) ->
+  cov (pad ++ es) [] None (wk (total entry_size pad) Z).
+Proof.
+  intros detached. apply covariance_after_replacing_prefix_preserving_el.
+  now apply detached_prefix_el_lookup_neutral.
+Qed.
+
 Theorem covariance_after_replacing_prefix removed pad es Z :
   Forall no_base_entry removed -> detached_prefix pad ->
   cov (removed ++ es) [] None (wk (total entry_size removed) Z) ->
@@ -754,7 +773,7 @@ Theorem covariance_after_replacing_prefix removed pad es Z :
 Proof.
   intros plain safe covariance.
   exact (covariance_after_replacing_detached_prefix removed pad es Z
-    (no_base_entries_detached_without_el removed plain) safe covariance).
+    (no_base_entries_detached removed plain) safe covariance).
 Qed.
 
 Theorem covariance_after_detached_prefix pad es Z :
@@ -781,12 +800,31 @@ Proof.
   now apply covariance_after_detached_prefix; [apply morphism_dummies_detached|].
 Qed.
 
+Theorem covariance_after_cut_preserving_el later earlier S :
+  el_lookup_neutral later ->
+  cov (later ++ earlier) [] None (wk (total entry_size later) S) ->
+  cov earlier [] None S.
+Proof.
+  intros neutral covariance.
+  pose proof (covariance_after_replacing_prefix_preserving_el later [] earlier S neutral I covariance) as cut.
+  cbn [app total] in cut. now rewrite wk_zero in cut.
+Qed.
+
+Theorem covariance_after_detached_cut later earlier S :
+  detached_prefix later ->
+  cov (later ++ earlier) [] None (wk (total entry_size later) S) ->
+  cov earlier [] None S.
+Proof.
+  intro detached. apply covariance_after_cut_preserving_el.
+  now apply detached_prefix_el_lookup_neutral.
+Qed.
+
 Theorem covariance_after_companion_free_cut later earlier S :
   Forall no_base_entry later ->
   cov (later ++ earlier) [] None (wk (total entry_size later) S) ->
   cov earlier [] None S.
 Proof.
-  intros plain covariance.
-  pose proof (covariance_after_replacing_prefix later [] earlier S plain I covariance) as cut.
-  cbn [app total] in cut. now rewrite wk_zero in cut.
+  intros plain covariance. apply (covariance_after_detached_cut later).
+  - now apply no_base_entries_detached.
+  - exact covariance.
 Qed.

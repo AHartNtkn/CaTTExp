@@ -29,7 +29,7 @@ For L = ⊤ this is step 1 of §1 at n = 1, for points ⊤ → C (`homR`).
 
 ## 3. The step over any base
 
-*Checked terms, vignettes 205 to 207 and 213. The Rocq checker accepts all of their items. No independent review yet.*
+*Checked terms, vignettes 205 to 207 and 213. The Rocq checker accepts all of their items. Reviewed ([PR 4625](reviews/pr4625-homs-over-a-base-2026-12-30.md)): it holds. Vignette 207 has been generalised since, from [I, T] to an object Z.*
 
 (T-hom-pt) is over the core, so a point is a map G → C from a groupoid G, and the hypothesis says that the homs are truncated *over* Core(C) × Core(C). Lemmas 1 and 2 ask that the base is a set, which Core(C) is not. So the hypothesis is stated in C, for arrows over one point of the base.
 
@@ -69,7 +69,7 @@ That ℕ is a set (vignette 184) is used once, to read an arrow of ℕ as a cell
 
 ### The family of the cubes
 
-*Checked terms, vignettes 229 to 234; ROCQSTATUS No independent review yet.*
+*Checked terms, vignettes 229 to 234. The Rocq checker accepts all items of 229 to 233; its run on 234 is not finished. No independent review yet.*
 
 The object [Q, C] := ∀(q : W → ℕ, Q ↓ W → C) of the sheet's §8 has the right points at groupoids W, but not the right arrows: an arrow of it over k is a map out of I × Q_k, and T needs maps out of I ⊗ Q_k. So the family is given by its values:
 

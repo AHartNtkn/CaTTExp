@@ -2,11 +2,11 @@
    have corresponding values under the composed generator assignment. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import AssignedValueRenaming CompleteSubstitution
+From CaTTExp.Facts Require Import AssignedValueRenaming CoherenceValueRenaming CompleteSubstitution ContractedArgumentShape
   ContractionChecks ContractionValueAlignment ContractionValueExistence FiniteSubstitution
   ImageAssociativity MapPreservingImageAssignment OperationFreeTyping PlanarCellImage PlanarImageFunctor
   PlanarMapSubstitution PlanarRenamingAssignment PlanarSemanticAction Presupposition
-  RenamingSyntax SemanticTemplateBoundary Substitution SubstitutionInduction TypedArgumentCertificates
+  RenamingSyntax SemanticTemplateBoundary Substitution SubstitutionInduction SubstitutionJudgment TypedArgumentCertificates
   TypedAssignedValues TypedPlanarMapValues TypedRenaming TypedValueUniqueness ValueImageSubstitution.
 Import ListNotations.
 
@@ -142,5 +142,25 @@ Proof.
     + split.
       * exact (compact_endpoint_value_image B A l a l_typed free_l a_typed free_a left).
       * exact (compact_endpoint_value_image B A r b r_typed free_r b_typed free_b right).
+Qed.
+
+Theorem compact_annotation_base_image B A ins out :
+  derivable Σ (j_ty Θ A) -> operation_free_ty A ->
+  sub_ty κ A = ren_ty ρ B ->
+  base_of (view B) = Some (map var ins, var out) ->
+  base_of (view (sub_ty f A)) =
+    Some (map var (map (fun i => rho (ρ i)) ins), var (rho (ρ out))).
+Proof.
+  intros typed free coordinates profile.
+  pose proof (TypedPlanarMapValues.typed_arguments_solve_object_equalities Σ Γ Θ s
+    target substitution free_s) as solve.
+  assert (sparse_profile :
+    base_of (view (sub_ty κ A)) = Some (map var (map ρ ins), var (ρ out))).
+  { rewrite coordinates, CoherenceValueRenaming.rename_view. cbn [base_of].
+    rewrite profile. cbn [option_map]. now rewrite CoherenceValueRenaming.rename_var_list. }
+  destruct (contracted_type_base Σ Γ Θ s st A (map ρ ins) (ρ out)
+    (substitution_target Σ Γ s Θ substitution) free_context typed free substitution free_s
+    (Logic.proj1 (Logic.proj1 contracted)) solve sparse_profile) as (_ & _ & image).
+  now rewrite (map_map ρ rho ins) in image.
 Qed.
 End CompactBoundary.

@@ -73,5 +73,5 @@ Example checked_ordinary_last_star_lift Σ s T δ :
   derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
 Proof.
   intros checked.
-  exact (baseless_last_lift_contraction_formation Σ Γ whole s T δ checked whole_placed).
+  exact (lift_contraction_formation Σ Γ Last whole s T δ checked).
 Qed.

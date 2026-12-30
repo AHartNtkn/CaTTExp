@@ -1,12 +1,12 @@
-(* The checked lift rule and contraction for signatures ending in a structured row. *)
+(* Typed lift prefixes, lift rule formation and lift contraction formation. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import AmbientOperationFormation AmbientLiftFormation BasedSignatureFormation CheckedSignaturePrefixes JudgmentPresentations
-  LiftCarrierFormation LiftRenaming MorphismTelescopeFormation MorphismPrefixFormation Presupposition RuleWidths StructuredSignatureFormation
-  RecordedSignatureSyntax SubstitutionJudgment TermFormation.
+From CaTTExp.Facts Require Import AmbientLiftFormation AmbientOperationFormation CheckedSignaturePrefixes JudgmentPresentations
+  LiftCarrierFormation LiftRenaming MorphismPrefixFormation MorphismTelescopeFormation
+  Presupposition RuleWidths SubstitutionJudgment TermFormation.
 Import ListNotations.
 
-Local Lemma checked_any_lift_prefix Σ Γ d es s :
+Lemma checked_any_lift_prefix Σ Γ d es s :
   definitions_ok Σ -> signature_over Σ Γ d es -> any_signature (Sg d es) ->
   derivable Σ (j_args Γ s (sg_ctx es)) ->
   let P := Sg d es in
@@ -38,75 +38,6 @@ Proof.
   all: constructor; [exact side|apply Forall_app; split; [exact data|now constructor]].
 Qed.
 
-Local Lemma lift_any_from_checked_entries Σ Γ d es :
-  all_entries AnySignature [] [] None es -> signature_over Σ Γ d es -> any_signature (Sg d es).
-Proof.
-  intros ordinary signature. inversion signature as [entries placement data]; subst.
-  split; [now left|].
-  assert (full : Forall full_entry es).
-  {
-    inversion placement; subst;
-      match goal with P : placed _ _ _ _ _ |- _ => now inversion P end.
-  }
-  destruct es; [exact I|]. exact (Forall_inv_tail full).
-Qed.
-
-(* The ordinary placement branch of a checked lift can be used in a
-   morphism context after converting its supported entries to AnySignature. *)
-Local Lemma ordinary_supported_entry_any es e m :
-  ordinary_based_head es e -> entry_ok m [] [] None es e ->
-  entry_ok AnySignature [] [] None es e.
-Proof.
-  intros head entry. destruct head as [tail|B tail|v s tail|A R tail maps sources target|w A R tail maps sources].
-  - inversion entry; subst. now constructor.
-  - inversion entry; subst. apply ok_proj; [discriminate|assumption].
-  - inversion entry; subst. apply ok_el; [discriminate|assumption].
-  - assert (endpoints : between m [] [] None tail (fst (base_type A)) (snd (base_type A))) by now inversion entry.
-    assert (safe : not_total tail (snd (base_type A))).
-    {
-      inversion endpoints; subst; try assumption.
-      cbn [not_total]. intros _. assumption.
-    }
-    assert (objects : Forall (cov tail [] None) (fst (base_type A))).
-    {
-      clear -sources. induction sources as [|X r Xs Rs source rest IH]; constructor.
-      - exact (operation_source_covariant tail X r source).
-      - exact IH.
-    }
-    inversion entry; subst.
-    apply ok_field; try assumption.
-    apply between_any; rewrite ?app_nil_r; try assumption; reflexivity.
-  - inversion entry; subst. apply ok_over; [discriminate|assumption|assumption].
-Qed.
-
-Theorem structured_ordinary_entries_any es m :
-  structured_signature_entries es -> all_entries m [] [] None es ->
-  all_entries AnySignature [] [] None es.
-Proof.
-  intros shape. induction shape as [es base|es e tail IH row|es e tail IH head|es e tail IH row|es e tail IH row].
-  - revert base. induction es as [|e es IH]; intros base placement; [constructor|].
-    inversion placement; subst. constructor.
-    + apply IH; [now apply (BasedSignatureFormation.ordinary_based_entries_tail e)|assumption].
-    + apply (ordinary_supported_entry_any es e m); [now apply ordinary_based_supported_head|assumption].
-  - intros _. exact (Logic.proj1 row).
-  - intro placement. inversion placement; subst. constructor.
-    + now apply IH.
-    + exact (ordinary_supported_entry_any es e m head ltac:(assumption)).
-  - intros _. exact (Logic.proj1 row).
-  - intros _. exact (Logic.proj1 row).
-Qed.
-
-Local Lemma structured_ordinary_lift_any d es :
-  structured_signature_entries es -> placed (mode_of (Sg d es)) [] [] None (Sg d es) ->
-  any_signature (Sg d es).
-Proof.
-  intros supported placed. split.
-  - left. apply structured_ordinary_entries_any with (m := mode_of (Sg d es)); [exact supported|].
-    now inversion placed.
-  - assert (full : Forall full_entry es) by now inversion placed.
-    destruct es; [exact I|]. exact (Forall_inv_tail full).
-Qed.
-
 Lemma lift_contraction_from_formed_morphisms Σ Γ d es s T δ :
   definitions_ok Σ -> checked_signature_morphism_formation Σ d es -> any_signature (Sg d es) ->
   telescope_contracts Σ Γ (eLift (Sg d es) s) T δ ->
@@ -122,32 +53,7 @@ Proof.
   all: exact (checked_any_lift_prefix _ _ _ _ _ checked signature any source _ (Nat.le_refl _)).
 Qed.
 
-Theorem structured_row_lift_contraction_formation Σ Γ d es e s T δ :
-  definitions_ok Σ -> structured_signature_entries es -> recorded_structured_row es e ->
-  telescope_contracts Σ Γ (eLift (Sg d (e :: es)) s) T δ ->
-  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
-Proof.
-  intros checked base row contract.
-  assert (signature : signature_over Σ Γ d (e :: es)).
-  { destruct d; exact (Logic.proj1 (lift_contraction_inputs _ _ _ _ _ _ _ contract)). }
-  exact (lift_contraction_from_formed_morphisms Σ Γ d (e :: es) s T δ checked
-    (structured_signature_morphism_formation Σ d (e :: es) checked (structured_signature_value es e base row))
-    (lift_any_from_checked_entries _ _ _ _ (Logic.proj1 row) signature) contract).
-Qed.
-
-Theorem interleaved_ordinary_lift_contraction_formation Σ Γ d es s T δ :
-  definitions_ok Σ -> structured_signature_entries es ->
-  placed (mode_of (Sg d es)) [] [] None (Sg d es) ->
-  telescope_contracts Σ Γ (eLift (Sg d es) s) T δ ->
-  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
-Proof.
-  intros checked covered placed.
-  exact (lift_contraction_from_formed_morphisms Σ Γ d es s T δ checked
-    (structured_signature_morphism_formation Σ d es checked covered)
-    (structured_ordinary_lift_any d es covered placed)).
-Qed.
-
-Local Lemma checked_morphism_component_type Σ Γ d es σ τ h i :
+Lemma checked_morphism_component_type Σ Γ d es σ τ h i :
   definitions_ok Σ -> any_signature (Sg d es) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
@@ -189,80 +95,6 @@ Proof.
       source generators inside (Logic.proj1 (formed Γ _ _ any premises source generators)) prefix).
 Qed.
 
-Theorem structured_row_lift_rule_formation Σ Γ d es e s i A ps :
-  definitions_ok Σ -> structured_signature_entries es -> recorded_structured_row es e ->
-  rule_tm Σ Γ (lft (Sg d (e :: es)) s i) = Some (ps, A) ->
-  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
-Proof.
-  intros checked base row rule data.
-  destruct (lift_rule_inputs Σ Γ _ s i A ps rule data) as (_ & _ & signature & _).
-  exact (lift_rule_from_formed_morphisms Σ Γ d (e :: es) s i A ps checked
-    (structured_signature_morphism_formation Σ d (e :: es) checked (structured_signature_value es e base row))
-    (lift_any_from_checked_entries _ _ _ _ (Logic.proj1 row) signature) rule data).
-Qed.
-
-Theorem interleaved_ordinary_lift_rule_formation Σ Γ d es s i A ps :
-  definitions_ok Σ -> structured_signature_entries es ->
-  placed (mode_of (Sg d es)) [] [] None (Sg d es) ->
-  rule_tm Σ Γ (lft (Sg d es) s i) = Some (ps, A) ->
-  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
-Proof.
-  intros checked covered placed.
-  exact (lift_rule_from_formed_morphisms Σ Γ d es s i A ps checked
-    (structured_signature_morphism_formation Σ d es checked covered)
-    (structured_ordinary_lift_any d es covered placed)).
-Qed.
-
-Theorem baseless_value_row_lift_contraction_formation Σ Γ d es e s T δ :
-  definitions_ok Σ -> structured_signature_entries es -> recorded_baseless_value_row es e ->
-  telescope_contracts Σ Γ (eLift (Sg d (e :: es)) s) T δ ->
-  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
-Proof.
-  intros checked base row contract.
-  assert (signature : signature_over Σ Γ d (e :: es)).
-  { destruct d; exact (Logic.proj1 (lift_contraction_inputs _ _ _ _ _ _ _ contract)). }
-  exact (lift_contraction_from_formed_morphisms Σ Γ d (e :: es) s T δ checked
-    (structured_signature_morphism_formation Σ d (e :: es) checked (structured_signature_baseless_value es e base row))
-    (lift_any_from_checked_entries _ _ _ _ (Logic.proj1 row) signature) contract).
-Qed.
-
-Theorem baseless_value_row_lift_rule_formation Σ Γ d es e s i A ps :
-  definitions_ok Σ -> structured_signature_entries es -> recorded_baseless_value_row es e ->
-  rule_tm Σ Γ (lft (Sg d (e :: es)) s i) = Some (ps, A) ->
-  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
-Proof.
-  intros checked base row rule data.
-  destruct (lift_rule_inputs Σ Γ _ s i A ps rule data) as (_ & _ & signature & _).
-  exact (lift_rule_from_formed_morphisms Σ Γ d (e :: es) s i A ps checked
-    (structured_signature_morphism_formation Σ d (e :: es) checked (structured_signature_baseless_value es e base row))
-    (lift_any_from_checked_entries _ _ _ _ (Logic.proj1 row) signature) rule data).
-Qed.
-
-Theorem baseless_placed_lift_contraction_formation Σ Γ d es s T δ :
-  definitions_ok Σ -> all_entries AnySignature [] [] None es ->
-  telescope_contracts Σ Γ (eLift (Sg d es) s) T δ ->
-  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
-Proof.
-  intros checked placed contract.
-  assert (signature : signature_over Σ Γ d es).
-  { destruct d; exact (Logic.proj1 (lift_contraction_inputs _ _ _ _ _ _ _ contract)). }
-  exact (lift_contraction_from_formed_morphisms Σ Γ d es s T δ checked
-    (structured_signature_morphism_formation Σ d es checked (baseless_placed_signature_supported es placed))
-    (lift_any_from_checked_entries _ _ _ _ placed signature) contract).
-Qed.
-
-Theorem baseless_placed_lift_rule_formation Σ Γ d es s i A ps :
-  definitions_ok Σ -> all_entries AnySignature [] [] None es ->
-  rule_tm Σ Γ (lft (Sg d es) s i) = Some (ps, A) ->
-  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
-Proof.
-  intros checked placed rule data.
-  destruct (lift_rule_inputs Σ Γ _ s i A ps rule data) as (_ & _ & signature & _).
-  exact (lift_rule_from_formed_morphisms Σ Γ d es s i A ps checked
-    (structured_signature_morphism_formation Σ d es checked (baseless_placed_signature_supported es placed))
-    (lift_any_from_checked_entries _ _ _ _ placed signature) rule data).
-Qed.
-
 Local Lemma first_head_in_any es bz e :
   entry_ok FirstOnly [] [] bz es e -> entry_ok AnySignature [] [] bz es e.
 Proof.
@@ -289,28 +121,4 @@ Proof.
   inversion entries; subst. constructor.
   - now apply IH.
   - now apply first_head_in_any.
-Qed.
-
-Lemma baseless_first_placement_in_any es :
-  all_entries FirstOnly [] [] None es -> all_entries AnySignature [] [] None es.
-Proof. apply first_placement_in_any. Qed.
-
-Theorem baseless_first_lift_contraction_formation Σ Γ es s T δ :
-  definitions_ok Σ -> all_entries FirstOnly [] [] None es ->
-  telescope_contracts Σ Γ (eLift (Sg First es) s) T δ ->
-  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
-Proof.
-  intros checked placed.
-  exact (baseless_placed_lift_contraction_formation Σ Γ First es s T δ
-    checked (baseless_first_placement_in_any es placed)).
-Qed.
-
-Theorem baseless_first_lift_rule_formation Σ Γ es s i A ps :
-  definitions_ok Σ -> all_entries FirstOnly [] [] None es ->
-  rule_tm Σ Γ (lft (Sg First es) s i) = Some (ps, A) ->
-  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
-Proof.
-  intros checked placed.
-  exact (baseless_placed_lift_rule_formation Σ Γ First es s i A ps checked
-    (baseless_first_placement_in_any es placed)).
 Qed.

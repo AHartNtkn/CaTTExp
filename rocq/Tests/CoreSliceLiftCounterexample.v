@@ -309,8 +309,8 @@ Proof. repeat constructor. Qed.
 Local Lemma outer_lift_type_formed :
   derivable [] (j_ty [] (lift_result_type outer (gens outer) 2)).
 Proof.
-  exact (ordinary_lift_type_formation [] [] First (entries outer) (gens outer) 2 _
-    checked_registry outer_ordinary_entries outer_lift_derivable).
+  exact (lift_type_formation [] [] First (entries outer) (gens outer) 2 _
+    checked_registry outer_lift_derivable).
 Qed.
 
 Theorem theorem_6_core_lift_formed :

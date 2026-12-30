@@ -279,6 +279,7 @@ Facts/MerelyImageFormation.v
 Facts/FillPremiseSubstitution.v
 Facts/FillSymbolFormation.v
 Facts/KernelSymbolFormation.v
+Facts/ResultTypeFormation.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

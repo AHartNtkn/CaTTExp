@@ -39,10 +39,10 @@ Proof.
   apply arguments_ext_iff in tail. exact tail.
 Qed.
 
-Local Lemma initial_structured_component_from_generic_plug Σ Γ d es e Z P r σ τ h :
+Local Lemma initial_structured_component_from_generic_plug Σ Γ d es e Z P r σ τ h {bz} :
   definitions_ok Σ -> any_signature (Sg d (e :: es)) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
-  all_entries AnySignature [] [] None (e :: es) ->
+  all_entries AnySignature [] [] bz (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
@@ -94,13 +94,13 @@ Proof.
     now rewrite base.
   }
   pose proof (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d _ checked any premises) as [scope context].
-  destruct (ordinary_component_sources_scoped (length Γ) AnySignature d es e 0 None
+  destruct (ordinary_component_sources_scoped (length Γ) AnySignature d es e 0 bz
     noncarrier bound_mor has_mor placed scope context) as (_ & _ & _ & _ & source_scope).
   cbn [cut] in source_scope. rewrite source_exact in source_scope.
   pose proof (Forall_inv source_scope) as scope_value.
   destruct (checked_initial_structured_value Σ Γ d es e Z P r any premises rows source_exact)
     as (record & _ & total).
-  assert (row : entry_ok AnySignature [] [] None es e) by now inversion placed.
+  assert (row : entry_ok AnySignature [] [] bz es e) by now inversion placed.
   pose proof (covariance_after_morphism_dummies es _ (initial_value_row_target_covariant es e row rows)) as covariance.
   destruct (checked_initial_structured_action_at_record Σ Γ d es e Z P r s t h checked any premises
     placed rows source_exact ss tt morphism cut_frame cut_frames cut_identity) as (f & action & f_typed).
@@ -147,10 +147,10 @@ Definition structured_cut_formation Σ Γ d es r s : Prop :=
   checked_suffix_frames Σ (F ++ Γ) d (entries (wk_sg (sg_size Q + sg_mor Q) Q)) /\
   derivable Σ (j_args Γ ones (mor_ctx Q s0 s0 ones)).
 
-Theorem checked_initial_structured_component Σ Γ d es e Z P r σ τ h :
+Theorem checked_initial_structured_component Σ Γ d es e Z P r σ τ h {bz} :
   definitions_ok Σ -> any_signature (Sg d (e :: es)) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
-  all_entries AnySignature [] [] None (e :: es) ->
+  all_entries AnySignature [] [] bz (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->

@@ -1,7 +1,7 @@
 (* The actual base of the second component of a full value row. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import MorphismAtomScope PartSourceArity PlacesAmbientSyntax SignaturePartsSubstitution RelativePlacementTransport SignatureScope RenamingSyntax
+From CaTTExp.Facts Require Import BasedOrdinaryFormation MorphismAtomScope PartSourceArity PlacesAmbientSyntax SignaturePartsSubstitution RelativePlacementTransport SignatureScope RenamingSyntax
   SourceSubstitution StructureSourceSubstitution StructuredValueInputs Substitution.
 Import ListNotations.
 
@@ -61,8 +61,8 @@ Proof.
   - destruct e; discriminate.
 Qed.
 
-Theorem full_value_second_base es e w r :
-  entry_ok AnySignature [] [] None es e ->
+Theorem full_value_second_base es e w r {bz} :
+  entry_ok AnySignature [] [] bz es e ->
   value_entry e -> mor_size e = 2 ->
   part_sources es e 0 = [of_value w r] ->
   let A := part_ty es e 1 in
@@ -72,8 +72,8 @@ Proof.
   inversion placement; subst; cbn [value_entry mor_size] in *; try contradiction; try discriminate.
   - cbn [part_sources] in sources. rewrite wk_value_zero in sources. injection sources as value rec. subst r0.
     subst w0. rewrite app_nil_r in *.
-    assert (value_placed : star_term es [] None w) by assumption.
-    destruct (star_term_weakened_projections es [] None w value_placed 1) as (total & _ & _).
+    assert (value_placed : star_term es [] bz w) by assumption.
+    destruct (star_term_weakened_projections es [] bz w value_placed 1) as (total & _ & _).
     unfold A. cbn [part_ty]. destruct (declared es) as [[B R] j] eqn:syntax.
     match goal with declaration : B = _ /\ _ |- _ => destruct declaration as [-> lookup] end.
     cbn [target_of view output]. split; [exact I|].
@@ -84,20 +84,20 @@ Proof.
     apply cov_carrier. exact (el_lookup_carrier_is_place _ _ _ lookup).
   - cbn [part_sources] in sources. rewrite wk_value_zero in sources. injection sources as value rec. subst r0.
     rewrite app_nil_r in *.
-    assert (source_cov : cov es [] None (val_source (fst (star_ends F G)))).
+    assert (source_cov : cov es [] bz (val_source (fst (star_ends F G)))).
     { unfold star_ends. destruct (star_sign F G); cbn [fst snd];
       [|match goal with same : val_source F = val_source G |- _ => rewrite <- same end];
         match goal with guard : AnySignature <> LastOnly -> _ |- _ => apply guard; discriminate end. }
-    assert (value_placed : star_term es [] None w).
+    assert (value_placed : star_term es [] bz w).
     {
-      assert (value_placed : star_term es [] None (fst (star_ends F G)))
+      assert (value_placed : star_term es [] bz (fst (star_ends F G)))
         by (unfold star_ends; now destruct (star_sign F G)).
       now rewrite value in value_placed.
     }
     rewrite value in source_cov.
     unfold A. cbn [part_ty]. unfold star_types.
     destruct (star_ends F G) as [start finish]. cbn [fst] in value. subst start.
-    destruct (star_term_weakened_projections es [] None w value_placed 1) as (base_total & _ & base_source).
+    destruct (star_term_weakened_projections es [] bz w value_placed 1) as (base_total & _ & base_source).
     change (let B := snd (star_boundary_types (maps [val_total w] (val_total finish))
         (eqT (maps [val_total (wkv 1 w)] (val_source (wkv 1 w)))
            (thenm (val_total (wkv 1 w)) (val_total (wkv 1 finish))
@@ -112,14 +112,14 @@ Proof.
     end.
     rewrite base. split; [exact maps|]. split; [reflexivity|].
     apply (covariance_after_prefix [first_part (star_cell k F G r bs)] es
-      (val_source w)); exact source_cov.
+      (val_source w)); now apply (covariance_without_base es bz).
 Qed.
 
 
-Theorem full_structured_second_base es e Z P r :
-  entry_ok AnySignature [] [] None es e ->
+Theorem full_structured_second_base es e Z P r {bz} :
+  entry_ok AnySignature [] [] bz es e ->
   value_entry e -> mor_size e = 2 ->
   part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
   let A := part_ty es e 1 in
   of_maps A /\ fst (base_type A) = [wk 1 (gen P 0)] /\ cov (cut e 1 es) [] None (snd (base_type A)).
-Proof. exact (full_value_second_base es e (structure Z P) (Some r)). Qed.
+Proof. exact (full_value_second_base es e (structure Z P) (Some r) (bz := bz)). Qed.

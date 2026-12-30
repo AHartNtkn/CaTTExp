@@ -6,13 +6,13 @@ From CaTTExp.Facts Require Import NaturalityAmbient OrdinaryMorphismFormation Pl
   SourceSubstitution StructureSourceSubstitution StructuredValueInputs Substitution.
 Import ListNotations.
 
-Theorem star_term_after_prefix pad es w :
-  star_term es [] None w ->
-  star_term (pad ++ es) [] None (wk_value (total entry_size pad) w).
+Theorem star_term_after_prefix pad es {bz} w :
+  star_term es [] bz w ->
+  star_term (pad ++ es) [] bz (wk_value (total entry_size pad) w).
 Proof.
   intro placed.
-  apply (star_term_after_replacing_prefix [] pad es).
-  change (star_term es [] None (wkv 0 w)).
+  apply (star_term_after_replacing_prefix_at_base [] pad es).
+  change (star_term es [] bz (wkv 0 w)).
   now rewrite wk_value_zero.
 Qed.
 

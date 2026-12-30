@@ -43,6 +43,7 @@ is taken by main or by an open PR renames its file before merging.
 | 211 | entries of a pasting context in any order | PR 4628 |
 | 212 | the grpd_k datum | PR 4630 |
 | 214–216 | elaborator fills and families (were 208–210) | PR 4633 |
+| 217–223 | (E′) from (cubes): full maps with lifts on cores are equivalences | thread "Add full images to the checker" |
 | 217 | the winding number, for `--canon` | "Compute closed terms to canonical form" |
 
 ## The second check

@@ -1,0 +1,35 @@
+-- Vignette 177 (S162, notes/associativity-from-connection.md §6). In the string 0 -> 1 -> 2 every arrow 0 -> 2 is the
+-- composite, and in the string 0 -> 1 -> 2 -> 3 every arrow 0 -> 3 is the composite. No hypotheses.
+-- Each is the step of vignette 176, with its two conditions from vignette 173 (the free arrow has one arrow 0 -> 1) and
+-- from the string one arrow shorter. The same two lines, with the data of vignette 175, do every longer string.
+--
+-- What is used of the coherence rule: as in vignettes 92 and 172.
+-- the order of the imports keeps the names of the two halves apart
+import "152-a-family-over-an-arrow-with-a-parameter.ktt"
+import "159-the-fibre-of-a-pullback-over-a-point.ktt"
+import "157-exact-factors-through-any-lift.ktt"
+import "114-associativity-between-maps.ktt"
+import "176-one-arrow-in-a-longer-string.ktt"
+import "173-the-free-arrow-has-one-arrow.ktt"
+-- opaque, so that the cells below don't unfold the proofs
+opaque oOne
+let ONE1 (u u' : j0 ->[0] j1) : u == u' := ONE(u, u')
+end oOne
+opaque oTwo
+let ONE2 (f : st20 ->[0] st22) : f == st2c := st2S(f, ONE1(s2y(f), jyy), ONE1(s2m(f, ONE1(s2y(f), jyy)), jyy))
+end oTwo
+opaque oThree
+let ONE3 (f : st30 ->[0] st33) : f == st3c := st3S(f, ONE1(s3y(f), jyy), ONE2(s3m(f, ONE1(s3y(f), jyy))))
+end oThree
+check "every arrow 0 -> 2 of the string 0 -> 1 -> 2 is the composite" (f : st20 ->[0] st22) : f == st2c := ONE2(f)
+check "every arrow 0 -> 3 of the string 0 -> 1 -> 2 -> 3 is the composite" (f : st30 ->[0] st33) : f == st3c := ONE3(f)
+-- the cells == between these arrows are unique: contract p, and both sides are read from the cells above. So the space of
+-- arrows from the first point to the last is trivial in every dimension.
+coh s7r (x y : *) (f g : x -> y) (a b : f ->[0] g) (c : a == b) : refl(a) == tr2(c, sy2(c))
+coh s7t (x y : *) (f g : x -> y) (a b : f ->[0] g) (p r : a == b) (e : p == r) (q : a == b) (e' : q == r) : p == q
+con s7a (u u' : j0 ->[0] j1) (p : u == u') : p == tr2(ONE1(u, jyy), sy2(ONE1(u', jyy))) := s7r(ONE1(u, jyy))
+con s7b (f f' : st20 ->[0] st22) (p : f == f') : p == tr2(ONE2(f), sy2(ONE2(f'))) := s7r(ONE2(f))
+con s7c (f f' : st30 ->[0] st33) (p : f == f') : p == tr2(ONE3(f), sy2(ONE3(f'))) := s7r(ONE3(f))
+check "cells == between arrows 0 -> 1 are unique" (u u' : j0 ->[0] j1) (p q : u == u') : p == q := s7t(s7a[u, u', p], s7a[u, u', q])
+check "cells == between arrows 0 -> 2 are unique" (f f' : st20 ->[0] st22) (p q : f == f') : p == q := s7t(s7b[f, f', p], s7b[f, f', q])
+check "cells == between arrows 0 -> 3 are unique" (f f' : st30 ->[0] st33) (p q : f == f') : p == q := s7t(s7c[f, f', p], s7c[f, f', q])

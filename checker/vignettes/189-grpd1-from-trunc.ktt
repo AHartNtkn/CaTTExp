@@ -3,8 +3,10 @@
 -- the entries (s, ε) of `Trunc(C, n)` at n = −1, c_C : src ≡ tgt and d_C :
 -- |c_C| ≡ ev₁ are built by uniqueness of maps and of cells into C (tc_eq and
 -- tc_cell, src/trunccum.rs); at n = −2 the datum is raised to n = −1 first
--- (tc_up). use₁ then makes every cell of level 1 into C invertible. At n = 0
--- this is not built yet, so the datum is refused there (S94).
+-- (tc_up). At n = 0, ev₁ ; |ru⁻¹| is an arrow of P₂(C), so it is ≡ to |E| for
+-- E built from (s, ε) (tz_arrow_eq, src/tlimzero.rs), and Inv(ev₁) follows by
+-- (coh) and a move (grpd1_from_trunc0, src/grpd.rs). use₁ then makes every
+-- cell of level 1 or 2 into C invertible.
 import "prelude.ktt"
 
 check "a proposition is grpd 1: use₁" (W : *) (C : *) {trunc_C : Trunc(C, -1)} (f g : W -> C) (t : f -> g) : g -> f := inv_l(t)
@@ -13,5 +15,6 @@ check "a contractible object is grpd 1: use₁" (W : *) (C : *) {trunc_C : Trunc
 check "use₁ at level 2 from a proposition" (W : *) (C : *) {trunc_C : Trunc(C, -1)} (f g : W -> C) (a b : f -> g) (t : a -> b) : b -> a := inv_l(t)
 let gid {W : *} {C : *} {grpd_C : Grpd(C, 1)} (f g : W -> C) (t : f -> g) : g -> f := inv_l(t)
 check "the datum is passed to a let's Grpd parameter" (W : *) (C : *) {trunc_C : Trunc(C, -1)} (f g : W -> C) (t : f -> g) : g -> f := gid(f, g, t)
-fail "not at n = 0 yet" (W : *) (C : *) {trunc_C : Trunc(C, 0)} (f g : W -> C) (t : f -> g) : g -> f := inv_l(t)
+check "a set is grpd 1: use₁" (W : *) (C : *) {trunc_C : Trunc(C, 0)} (f g : W -> C) (t : f -> g) : g -> f := inv_l(t)
+check "a set is grpd 1: use₁ at level 2" (W : *) (C : *) {trunc_C : Trunc(C, 0)} (f g : W -> C) (a b : f -> g) (t : a -> b) : b -> a := inv_l(t)
 fail "an object without data is not grpd 1" (W : *) (C : *) (f g : W -> C) (t : f -> g) : g -> f := inv_l(t)

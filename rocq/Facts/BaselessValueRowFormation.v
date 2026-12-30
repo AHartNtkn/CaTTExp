@@ -3,7 +3,7 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import BaselessValueSourceFormation CheckedSignaturePrefixes FamilyValueComponents
   FamilyValueSourceActions OperationFramePlugs OrdinaryMorphismFormation PartSourceArity PartSourceScope
-  PlacesAmbientSyntax RecordedAmbientMotive RecordedSignatureSyntax RelativePlaceLookup RelativePlacementTransport RuleWidths SimultaneousWhiskArguments
+  PlacesAmbientSyntax RecordedMotivePlacement RecordedSignatureSyntax RelativePlaceLookup RelativePlacementTransport RuleWidths SimultaneousWhiskArguments
   SignaturePartsSubstitution SignaturePrefixes SignatureProjectionTyping SignatureScope SourceSubstitution
   StructuredCutPredecessors StructuredRowFormation StructuredRowTargets StructuredSecondFormation StructuredSecondTargets
   StructuredValueGenericPlacement StructuredValueInputs Presupposition TypedRenaming.
@@ -15,7 +15,6 @@ Theorem checked_initial_baseless_row_component Σ Γ d es e w r σ τ h :
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
-  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   checked_suffix_morphisms Σ d es ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
@@ -25,7 +24,7 @@ Theorem checked_initial_baseless_row_component Σ Γ d es e w r σ τ h :
   derivable Σ (j_ty Γ (comp_ty d es e 0 σ τ h ones)) /\
   derivable Σ (j_tm Γ (one_comp d es e 0 σ ones) (comp_ty d es e 0 σ σ ones ones)).
 Proof.
-  intros checked any premises placed shape sources ordinary cuts suffixes σ_typed τ_typed s t ones morphism.
+  intros checked any premises placed shape sources ordinary suffixes σ_typed τ_typed s t ones morphism.
   set (A := part_ty es e 0).
   assert (positive : 0 < entry_size e).
   {
@@ -69,11 +68,11 @@ Proof.
   destruct (checked_predecessor_frame_data Σ Γ d es s checked any_tail data_tail ss suffixes)
     as (frame & identity & frames & framesW).
   pose proof (checked_initial_baseless_row_source_plug Σ Γ d es e w r s t h ones checked
-    any premises placed shape sources ordinary cuts ss tt morphism frames) as actual.
+    any premises placed shape sources ordinary ss tt morphism frames) as actual.
   pose proof (checked_initial_baseless_row_source_plug Σ Γ d es e w r s s ones ones checked
-    any premises placed shape sources ordinary cuts ss ss identity frames) as at_one.
+    any premises placed shape sources ordinary ss ss identity frames) as at_one.
   pose proof (checked_initial_baseless_row_generic_plug Σ Γ d es e w r s checked
-    any premises placed shape sources ordinary cuts ss framesW frame) as generic.
+    any premises placed shape sources ordinary ss framesW frame) as generic.
   assert (generic_domain : inputs (view (wk_ty (total mor_size es) A)) = [wk (total mor_size es) (val_total w)]).
   {
     unfold wk_ty. rewrite Substitution.ren_ty_as_sub, OperationFramePlugs.map_field_inputs, base_type_substitution
@@ -94,23 +93,12 @@ Proof.
     cbn [comp_ty one_comp cut]; rewrite !Nat.sub_0_r; exact formed.
 Qed.
 
-Local Lemma record_after_unit_head es e X r :
-  entry_size e = 1 -> recorded es X r -> recorded (e :: es) (wk 1 X) r.
-Proof.
-  intro width. destruct r as [r|].
-  - intros [bound [Y <-]]. split; [cbn [length]; lia|].
-    exists Y. cbn [length]. replace (S (length es) - r) with (S (length es - r)) by lia.
-    cbn [firstn total]. now rewrite width, wk_add.
-  - intros [Y <-]. exists Y. cbn [total]. now rewrite width, wk_add.
-Qed.
-
 Theorem checked_full_baseless_row_second_component Σ Γ d es e w r σ τ h :
   definitions_ok Σ -> any_signature (Sg d (e :: es)) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> mor_size e = 2 -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
-  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   checked_suffix_morphisms Σ d (cut e 1 es) ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
@@ -120,7 +108,7 @@ Theorem checked_full_baseless_row_second_component Σ Γ d es e w r σ τ h :
   derivable Σ (j_ty Γ (comp_ty d es e 1 σ τ h ones)) /\
   derivable Σ (j_tm Γ (one_comp d es e 1 σ ones) (comp_ty d es e 1 σ σ ones ones)).
 Proof.
-  intros checked any premises placed shape full sources ordinary cuts suffixes σ_typed τ_typed D s t ones morphism.
+  intros checked any premises placed shape full sources ordinary suffixes σ_typed τ_typed D s t ones morphism.
   set (A := part_ty es e 1). set (u := wkv 1 w).
   assert (entry : entry_ok AnySignature [] [] None es e) by now inversion placed.
   assert (tail : all_entries AnySignature [] [] None es) by now inversion placed.
@@ -163,40 +151,30 @@ Proof.
     noncarrier bound inside placed scope ctx) as (_ & _ & _ & _ & scoped).
   rewrite second_sources in scoped. fold D in scoped.
   pose proof (Forall_inv scoped) as u_scope.
-  assert (plain_head : no_base_entry (first_part e))
-    by (destruct e; cbn [value_entry] in shape; try contradiction; exact I).
-  assert (detached : detached_prefix [first_part e])
-    by (destruct e; cbn [value_entry] in shape; try contradiction; exact I).
   assert (head_width : entry_size (first_part e) = 1)
     by (destruct e; cbn [value_entry mor_size] in shape, full; try contradiction; try discriminate; reflexivity).
   assert (valueD : star_term D [] None u).
   {
-    pose proof (star_term_after_detached_prefix [first_part e] es _ detached value) as shift.
+    pose proof (star_term_after_prefix [first_part e] es _ value) as shift.
     cbn [total app] in shift. rewrite head_width in shift. exact shift.
   }
   assert (sourceD : cov D [] None (val_source u)).
   {
-    pose proof (covariance_after_detached_prefix [first_part e] es _ detached cov_source) as shift.
+    pose proof (covariance_after_prefix [first_part e] es _ cov_source) as shift.
     cbn [total app] in shift. rewrite head_width in shift. now rewrite source_action.
   }
   assert (recordD : recorded D (val_total u) r).
-  { rewrite total_action. now apply record_after_unit_head. }
-  assert (cutD : forall k, r = Some k -> recorded_cut_preserves_el D k).
-  {
-    intros k selected. subst r. destruct record as [r_bound _].
-    unfold D. cbn [cut].
-    apply recorded_cut_preserves_el_cons; [exact r_bound|exact plain_head|now apply cuts].
-  }
+  { rewrite total_action, <- head_width at 1. now apply recorded_source_after_entry. }
   assert (ordinaryD : r <> None -> uses_object_source u).
   { intro present. unfold u, wkv, wk_value. now apply FamilyValueSourceActions.value_object_renaming, ordinary. }
   destruct (checked_predecessor_frame_data Σ Γ d D s checked any_cut data_cut ss suffixes)
     as (frame & identity & frames & framesW).
   pose proof (checked_baseless_value_generic_plug Σ Γ d D A u r s checked any_cut data_cut valueD recordD
-    sourceD typed_total ordinaryD cutD ss framesW frame) as generic.
+    sourceD typed_total ordinaryD ss framesW frame) as generic.
   pose proof (checked_baseless_value_source_plug Σ Γ d D s t h ones u r checked any_cut data_cut
-    valueD ordinaryD sourceD recordD cutD typed_total ss tt morphism frames) as actual.
+    valueD ordinaryD sourceD recordD typed_total ss tt morphism frames) as actual.
   pose proof (checked_baseless_value_source_plug Σ Γ d D s s ones ones u r checked any_cut data_cut
-    valueD ordinaryD sourceD recordD cutD typed_total ss ss identity frames) as at_one.
+    valueD ordinaryD sourceD recordD typed_total ss ss identity frames) as at_one.
   assert (domains : forall a, inputs (view (sub_ty (at_ a) A)) = [sub (at_ a) (val_total u)]).
   {
     intro a. rewrite OperationFramePlugs.map_field_inputs, base_type_substitution

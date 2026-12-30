@@ -20,13 +20,12 @@ Proof.
 Qed.
 
 Theorem first_operation_sources es A R :
-  Forall no_base_entry es ->
   entry_ok FirstOnly [] [] None es (field A R) ->
   Forall2 (operation_source es) (fst (base_type A)) R.
 Proof.
-  intros no_base placed.
+  intro placed.
   destruct (first_field_placement _ _ _ _ placed) as (_ & _ & covariant & records).
   apply operation_sources_from_recorded; [exact records|].
-  intros X r member record. apply recorded_companion_free_source; [exact no_base| |exact record].
+  intros X r member record. apply operation_source_from_covariance; [|exact record].
   exact (Logic.proj1 (Forall_forall _ _) covariant X member).
 Qed.

@@ -46,8 +46,8 @@ Proof.
     + constructor; [repeat constructor|]. apply ok_field; [exact I|exact I| | |].
       * constructor; [now exists A|]. constructor; [now exists B|constructor].
       * apply between_first; [reflexivity| |exact (carrier_at_prefix [] [])].
-        constructor; [exact (covariance_after_detached_prefix [carrier] vis A I left)|].
-        constructor; [exact (covariance_after_detached_prefix [carrier] vis B I right)|constructor].
+        constructor; [exact (covariance_after_prefix [carrier] vis A left)|].
+        constructor; [exact (covariance_after_prefix [carrier] vis B right)|constructor].
       * intros impossible. exact (False_rect _ (impossible eq_refl)).
     + repeat constructor.
     + now split.
@@ -168,7 +168,7 @@ Proof.
       {
         constructor; [repeat constructor|].
         exact (LastCommaCovariance.field_over_last_carrier vis None [] (maps [var 0] (wk 1 Z)) Z (Forall_nil _) I eq_refl
-          (covariance_after_detached_prefix [carrier] vis Z I covariance)).
+          (covariance_after_prefix [carrier] vis Z covariance)).
       }
       assert (first : all_entries LastOnly vis [] None [F1; F0; carrier]).
       {
@@ -206,7 +206,6 @@ Theorem checked_initial_structured_source_core_covariant Σ Γ d es e Z P r :
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  Forall no_base_entry (source_later es r) ->
   let earlier := source_earlier es r in
   let a := total entry_size (source_later es r) in
   let m := total mor_size earlier in
@@ -217,7 +216,7 @@ Theorem checked_initial_structured_source_core_covariant Σ Γ d es e Z P r :
     derivable Σ (j_tm (sg_ctx earlier ++ Γ) (gen P0 1) (maps [gen P0 0] (core Z0))) /\
     cov (dummies m ++ earlier) [] None (wk m (core Z0)).
 Proof.
-  intros checked any premises entries_ok shape sources cut_ok earlier a m.
+  intros checked any premises entries_ok shape sources earlier a m.
   assert (placed : entry_ok AnySignature [] [] None es e) by now inversion entries_ok.
   destruct (StructuredValueInputs.placed_initial_structured_value None es e Z P r shape placed sources)
     as [value _].
@@ -237,7 +236,7 @@ Proof.
   }
   assert (at_cut : cov earlier [] None Z0).
   {
-    apply (covariance_after_companion_free_cut (source_later es r) earlier Z0 cut_ok).
+    apply (covariance_after_arbitrary_cut (source_later es r) earlier Z0).
     unfold earlier, source_earlier, source_later. rewrite firstn_skipn.
     change (cov es [] None (wk a Z0)). now rewrite <- base_shape.
   }

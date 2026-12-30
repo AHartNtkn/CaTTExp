@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Places.
 From CaTTExp.Facts Require Import BasedSignatureFormation BasedSignatureInterleaving LastCommaCovariance
-  MorphismTelescopeFormation PlacesAmbientOrdinaryComma RecordedAmbientMotive RecordedMotivePlacement
+  MorphismTelescopeFormation PasteSubstitution PlacesAmbientOrdinaryComma RecordedMotivePlacement
   RecordedSignatureSyntax RelativePlaceLookup RelativePlacementFrame RelativePlacementTransport
   RelativePlacementViews SignatureContextSubstitution SliceProjectionSteps SourceSubstitution
   StructuredLiftFormation StructuredSignatureFormation.
@@ -29,13 +29,13 @@ Proof.
   assert (source_cov : cov earlier [] None E) by (apply cov_carrier; discriminate).
   assert (base_cov : cov earlier [] None X) by (apply cov_carrier; discriminate).
   unfold W. apply covariance_of_pull.
-  - exact (covariance_after_detached_prefix [carrier] earlier E I source_cov).
-  - exact (covariance_after_detached_prefix [canonical_first E; carrier] earlier X I base_cov).
-  - exact (covariance_after_detached_prefix [canonical_second X; canonical_first E; carrier] earlier X I base_cov).
+  - exact (covariance_after_prefix [carrier] earlier E source_cov).
+  - exact (covariance_after_prefix [canonical_first E; carrier] earlier X base_cov).
+  - exact (covariance_after_prefix [canonical_second X; canonical_first E; carrier] earlier X base_cov).
 Qed.
 
 Local Lemma source_covariant : cov whole [] None source.
-Proof. exact (covariance_after_detached_prefix later earlier W I prior_pull_covariant). Qed.
+Proof. exact (covariance_after_prefix later earlier W prior_pull_covariant). Qed.
 
 Local Lemma source_recorded : recorded whole source (Some 2).
 Proof.
@@ -45,10 +45,7 @@ Qed.
 
 Example pullback_motive_crosses_a_resolved_el : recorded_motive_target whole 2 source.
 Proof.
-  apply recorded_covariant_motive_target_at_cut_preserving_el.
-  - exact I.
-  - exact source_covariant.
-  - exact source_recorded.
+  exact (recorded_covariant_motive_target whole 2 source source_covariant source_recorded).
 Qed.
 
 Local Lemma declaration_placed : all_entries AnySignature [] [] None (declaration :: whole).
@@ -70,47 +67,8 @@ Qed.
 Example checked_morphism_across_an_el_cut Σ :
   definitions_ok Σ -> checked_signature_morphism_formation Σ First (declaration :: whole).
 Proof.
-  intro checked. apply structured_signature_morphism_formation; [exact checked|].
-  apply structured_signature_ordinary; [now repeat constructor|].
-  apply ordinary_field_head_from_recorded_cuts; [exact declaration_placed|].
-  intros r [equal|absent]; [injection equal as <-; right; exact I|contradiction].
-Qed.
-
-(* The removed El triple was used only as input to a displayed pullback. *)
-Example hidden_pull_origin_survives_erasing_its_el :
-  let F := target_fam later (maps [] (var fib_size)) in
-  let Z := top in let S := core Z in let t := top in
-  let g := replace_variables later [] in
-  lies_over [] (sub g Z) []
-    (sub g (pull (fam_total F) S (var fib_size) (fam_map F) t))
-    (sub g (gen (pull_sg (fam_total F) S (var fib_size) (fam_map F) t) 2)).
-Proof.
-  intros F Z S t g.
-  assert (source : slice_value_origin later Z S
-    (pull (fam_total F) S (var fib_size) (fam_map F) t)
-    (gen (pull_sg (fam_total F) S (var fib_size) (fam_map F) t) 2)).
-  {
-    apply slice_origin_pull. left.
-    exact (slice_origin_el later Z fib_size F eq_refl).
-  }
-  assert (original : lies_over later Z []
-    (pull (fam_total F) S (var fib_size) (fam_map F) t)
-    (gen (pull_sg (fam_total F) S (var fib_size) (fam_map F) t) 2)).
-  {
-    pose proof (lies_value later Z [] _ _ source) as shifted.
-    cbn [total] in shifted. now rewrite !wk_zero in shifted.
-  }
-  destruct (RelativePlacementTransport.placement_replacement_family later [] I I)
-    as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & transport_lies & _).
-  apply (transport_lies later Z [] _ _ original g [] [] (sub g Z)).
-  split.
-  - exists g. split; [intro i; symmetry; apply SignatureContextSubstitution.up_sub_zero|now split].
-  - split.
-    + assert (agree : forall i, g i = up_sub (total entry_size [])
-        (replacement_sub [] later []) i).
-      { intro i. unfold replacement_sub. cbn [total]. now rewrite !SignatureContextSubstitution.up_sub_zero. }
-      exact (replace_hidden later [] [] [] [] (Some Z) g I agree).
-    + split; [exact I|constructor].
+  intro checked.
+  exact (baseless_placed_signature_morphism_formation Σ First _ checked declaration_placed).
 Qed.
 
 (* Raw replacement cannot drop a companion while keeping its carrier. *)
@@ -143,9 +101,8 @@ Local Definition declaration := field (maps [source] (var 1)) [Some 1].
 Local Definition trailing_comparison := over (wk 1 (bang source)).
 Local Definition whole := trailing_comparison :: declaration :: prefix.
 
-Example removed_projection_preserves_El_lookup :
-  el_lookup_neutral later /\ ~ detached_prefix later.
-Proof. split; [exact I|exact id]. Qed.
+Example removed_projection_is_a_companion : ~ detached_prefix later.
+Proof. exact id. Qed.
 
 Example comma_uses_retained_carrier : ~ over_ctx 1 W.
 Proof.
@@ -199,33 +156,98 @@ Proof.
   - now exists (bang source).
 Qed.
 
-Local Lemma whole_supported : structured_signature_entries whole.
-Proof.
-  apply structured_signature_ordinary.
-  - apply structured_signature_ordinary; [now repeat constructor|].
-    apply ordinary_field_head_from_recorded_cuts; [now apply projection_split_field_placed; right|].
-    intros r [equal|absent]; [injection equal as <-; right; exact I|contradiction].
-  - unfold trailing_comparison, declaration.
-    apply ordinary_over_head_from_recorded_cuts; [exact (whole_placed _ (or_intror eq_refl))|].
-    intros r [equal|absent]; [injection equal as <-; right; exact I|contradiction].
-Qed.
-
 Example checked_morphism_at_split_projection Σ Γ s T δ :
   definitions_ok Σ -> telescope_contracts Σ Γ (eMor (Sg First whole) s) T δ ->
   derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
 Proof.
-  intro checked. apply structured_signature_mor_contraction_formation; [exact checked|exact whole_supported].
+  intros checked contraction.
+  exact (baseless_placed_mor_contraction_formation Σ Γ First whole s T δ
+    checked (whole_placed AnySignature (or_intror eq_refl)) contraction).
 Qed.
 
 Example checked_lift_at_split_projection Σ Γ s T δ :
   definitions_ok Σ -> telescope_contracts Σ Γ (eLift (Sg First whole) s) T δ ->
   derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
 Proof.
-  intro checked.
-  apply interleaved_ordinary_lift_contraction_formation; [exact checked|exact whole_supported|].
-  apply placed_sg.
-  - now apply whole_placed; left.
-  - now repeat constructor.
-  - reflexivity.
+  intros checked contraction.
+  exact (baseless_first_lift_contraction_formation Σ Γ whole s T δ
+    checked (whole_placed FirstOnly (or_introl eq_refl)) contraction).
 Qed.
 End SplitProjectionCuts.
+
+Module SplitElRetainedPull.
+Local Definition earlier := [carrier; el Cocart After; carrier].
+Local Definition removed := [el Cart Before].
+Local Definition prefix := removed ++ earlier.
+Local Definition F := Fam Cocart After (vs 9 fib_size).
+Local Definition carrier_old := var 17.
+Local Definition W := pull (fam_total F) carrier_old carrier_old (fam_map F) (id_ob carrier_old).
+Local Definition W0 := pull (var 8) (var 9) (var 9) (var 7) (id_ob (var 9)).
+Local Definition declaration := field (maps [W] (var 18)) [Some 3].
+
+Example split_removes_an_attached_el : ~ detached_prefix (source_later prefix 3).
+Proof. exact id. Qed.
+
+Local Lemma split_original_el : el_of prefix 17 = Some F.
+Proof. reflexivity. Qed.
+
+Local Lemma pull_at_prefix : wk (total entry_size removed) W0 = W.
+Proof.
+  change (wk 8 (gen (pull_sg (var 8) (var 9) (var 9) (var 7) (id_ob (var 9))) 0) = W).
+  rewrite wk_as_sub, subst_pull_part, subst_identity. reflexivity.
+Qed.
+
+Local Lemma split_source_recorded : recorded prefix W (Some 3).
+Proof.
+  split; [cbn; lia|].
+  exists W0. exact pull_at_prefix.
+Qed.
+
+Local Lemma split_source_covariance : cov prefix [] None W.
+Proof.
+  assert (earlier_pull : cov earlier [] None W0).
+  {
+    assert (target : cov earlier [] None (var 9)) by (apply cov_carrier; discriminate).
+    assert (total : cov earlier [] None (var 8)) by (apply cov_carrier; discriminate).
+    unfold W0. apply covariance_of_pull.
+    - exact (covariance_after_prefix [carrier] earlier _ total).
+    - exact (covariance_after_prefix [canonical_first (var 8); carrier] earlier _ target).
+    - exact (covariance_after_prefix
+        [canonical_second (var 9); canonical_first (var 8); carrier] earlier _ target).
+  }
+  rewrite <- pull_at_prefix.
+  exact (covariance_after_prefix removed earlier W0 earlier_pull).
+Qed.
+
+Example checked_split_el_motive : recorded_motive_target prefix 3 W.
+Proof.
+  exact (recorded_covariant_motive_target prefix 3 W split_source_covariance split_source_recorded).
+Qed.
+
+Example split_el_value_placement :
+  star_term earlier [] None (itself (var 9) (Fam Cocart After (vs 1 fib_size))).
+Proof.
+  apply (star_term_after_arbitrary_cut removed).
+  change (star_term prefix [] None (itself carrier_old F)).
+  apply itself_ok, family_el. exact split_original_el.
+Qed.
+
+Local Lemma split_el_field_placed : all_entries AnySignature [] [] None (declaration :: prefix).
+Proof.
+  constructor; [now repeat constructor|].
+  unfold declaration. apply ok_field; [exact I|exact I| | |].
+  - constructor; [exact split_source_recorded|constructor].
+  - apply between_any; [reflexivity| | |].
+    + constructor; [exact split_source_covariance|constructor].
+    + apply cov_fixed, fixed_over. now exists (var 0).
+    + intro impossible. exact (False_rect _ (impossible eq_refl)).
+  - intros _. split; reflexivity || exact I.
+Qed.
+
+Example split_el_field_morphism Σ :
+  definitions_ok Σ -> checked_signature_morphism_formation Σ First (declaration :: prefix).
+Proof.
+  intro checked.
+  exact (baseless_placed_signature_morphism_formation Σ First _ checked split_el_field_placed).
+Qed.
+End SplitElRetainedPull.

@@ -161,39 +161,12 @@ Proof.
   - destruct a,b; try reflexivity; destruct e; try contradiction; reflexivity.
 Qed.
 
-Definition el_lookup_neutral prefix :=
-  match rev prefix with
-  | el _ _ :: _ | proj _ :: el _ _ :: _ => False
-  | _ => True
-  end.
-
-Lemma detached_prefix_el_lookup_neutral prefix :
-  detached_prefix prefix -> el_lookup_neutral prefix.
-Proof.
-  unfold detached_prefix, el_lookup_neutral.
-  destruct (rev prefix) as [|e tail]; [exact id|].
-  destruct e; tauto.
-Qed.
-
-Lemma el_lookup_neutral_append before band :
-  detached_prefix before -> el_lookup_neutral band -> el_lookup_neutral (before ++ band).
-Proof.
-  unfold detached_prefix, el_lookup_neutral. rewrite rev_app_distr.
-  destruct (rev band) as [|e rest].
-  - cbn [app]. destruct (rev before) as [|a tail]; [tauto|].
-    destruct a; tauto.
-  - destruct e; cbn [app]; try solve [tauto].
-    destruct rest as [|a rest].
-    + cbn [app]. destruct (rev before) as [|b tail]; [tauto|]. destruct b; tauto.
-    + destruct a; tauto.
-Qed.
-
-Lemma el_of_at_neutral_suffix before es i :
-  el_lookup_neutral before ->
+Lemma el_of_at_detached_suffix before es i :
+  detached_prefix before ->
   el_of (before ++ es) (total entry_size before + i) =
     option_map (wk_fam (total entry_size before)) (el_of es i).
 Proof.
-  intro neutral. unfold el_of, locate.
+  intro detached. unfold el_of, locate.
   rewrite locate_past_prefix, locate_accumulated, app_nil_r.
   destruct (locate_ [] es i) as [[[[newer e] earlier] j]|] eqn:found; [|reflexivity].
   change (entry_el (total entry_size before + i) (newer ++ rev before) e =
@@ -201,13 +174,12 @@ Proof.
   destruct e; try (now rewrite !noncarrier_has_no_el by discriminate).
   pose proof (locate_decomposition _ _ _ _ _ _ _ found) as (_ & _ & offset).
   destruct newer as [|e newer].
-  - unfold el_lookup_neutral in neutral.
+  - unfold detached_prefix in detached.
     destruct (rev before) as [|e tail]; [reflexivity|].
-    destruct e; try reflexivity; try contradiction.
-    destruct tail as [|e tail]; [reflexivity|]. destruct e; try reflexivity; contradiction.
+    destruct e; try reflexivity; contradiction.
   - destruct e; try reflexivity.
     + destruct newer as [|e newer].
-      * unfold el_lookup_neutral in neutral.
+      * unfold detached_prefix in detached.
         destruct (rev before) as [|e tail]; [reflexivity|].
         destruct e; try reflexivity; contradiction.
       * destruct e; try reflexivity.
@@ -221,14 +193,6 @@ Proof.
       replace (total entry_size before + i - fib_size)
         with (total entry_size before + (i - fib_size)) by lia.
       reflexivity.
-Qed.
-
-Lemma el_of_at_detached_suffix before es i :
-  detached_prefix before ->
-  el_of (before ++ es) (total entry_size before + i) =
-    option_map (wk_fam (total entry_size before)) (el_of es i).
-Proof.
-  intro detached. now apply el_of_at_neutral_suffix, detached_prefix_el_lookup_neutral.
 Qed.
 
 Lemma detached_prefix_nonempty_suffix before es :

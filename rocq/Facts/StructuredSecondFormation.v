@@ -57,7 +57,6 @@ Theorem checked_full_structured_second_component Σ Γ d es e Z P r σ τ h :
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> mor_size e = 2 -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  el_lookup_neutral (source_later es r) ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
   let D := cut e 1 es in
@@ -72,7 +71,7 @@ Theorem checked_full_structured_second_component Σ Γ d es e Z P r σ τ h :
   derivable Σ (j_ty Γ (comp_ty d es e 1 σ τ h ones)) /\
   derivable Σ (j_tm Γ (one_comp d es e 1 σ ones) (comp_ty d es e 1 σ σ ones ones)).
 Proof.
-  intros checked any premises placed shape full sources allowed σ_typed τ_typed D s t U ones Δ k
+  intros checked any premises placed shape full sources σ_typed τ_typed D s t U ones Δ k
     frame morphism identity actual generic.
   set (A := part_ty es e 1). set (Z1 := wk 1 Z). set (P1 := wk_sg 1 P).
   set (w := structure Z1 P1).
@@ -119,33 +118,23 @@ Proof.
   assert (record : recorded D (gen P1 0) (Some r)).
   { destruct w_scope as (_ & observed & _). exact observed. }
   destruct (StructuredValueInputs.placed_initial_structured_value None es e Z P r shape row sources)
-    as [value old_record].
-  assert (detached : detached_prefix [first_part e]) by (destruct e; cbn [value_entry] in shape; try contradiction; exact I).
+    as [value _].
   assert (valueD : star_term D [] None w).
   {
-    pose proof (star_term_after_detached_prefix [first_part e] es _ detached value) as shift.
+    pose proof (star_term_after_prefix [first_part e] es _ value) as shift.
     assert (head_width : entry_size (first_part e) = 1)
       by (destruct e; cbn [value_entry mor_size] in shape, full; try contradiction; try discriminate; reflexivity).
     cbn [total app] in shift. rewrite head_width in shift. exact shift.
-  }
-  assert (plain : el_lookup_neutral (source_later D r)).
-  {
-    destruct old_record as [r_bound _]. unfold source_later, D. cbn [cut length].
-    replace (S (length es) - r) with (S (length es - r)) by lia.
-    cbn [firstn].
-    change (el_lookup_neutral ([first_part e] ++ firstn (length es - r) es)).
-    apply el_lookup_neutral_append; [|exact allowed].
-    destruct e; cbn [value_entry] in shape; try contradiction; exact I.
   }
   pose proof (covariance_after_morphism_dummies D _ target) as guard.
   destruct actual as [actual_frame [actual_frames actual_identity]].
   destruct generic as [generic_frame [generic_frames generic_identity]].
   pose proof (checked_structured_frame_plugs Σ Γ d D A Z1 P1 r s checked any_cut cut_premises cut_placed valueD
-    record endpoints based base plain ss frame generic_frame generic_frames generic_identity) as plugs.
+    record endpoints based base ss frame generic_frame generic_frames generic_identity) as plugs.
   destruct (checked_structured_action_at_record Σ Γ d D Z1 P1 r s t h checked any_cut cut_premises valueD record
-    endpoints plain ss tt morphism actual_frame actual_frames actual_identity) as (f & action & f_typed).
+    endpoints ss tt morphism actual_frame actual_frames actual_identity) as (f & action & f_typed).
   destruct (checked_structured_action_at_record Σ Γ d D Z1 P1 r s s ones checked any_cut cut_premises valueD record
-    endpoints plain ss ss identity actual_frame actual_frames actual_identity) as (g & act_one & g_typed).
+    endpoints ss ss identity actual_frame actual_frames actual_identity) as (g & act_one & g_typed).
   fold U ones w in action, act_one.
   assert (domains : forall u, inputs (view (sub_ty (at_ u) A)) = [sub (at_ u) (gen P1 0)]).
   {

@@ -1,0 +1,27 @@
+-- Vignette 205: the winding number, as a test for the canonicity evaluator at
+-- structures over ⋆ (notes/canonicity-algorithm.md §6.2). In progress: the
+-- fibre and its equivalence are here, the loop and its transport are not.
+import "92-constant-family.ktt"
+
+-- the integers: a point and an equivalence
+let ZZ := First{ (X : *) (z : T0 -> X) (s : X -> X) (p : X -> X) (l : comp(p, s) == id(X)) (q : X -> X) (r : comp(s, q) == id(X)) }
+let Z := car(ZZ; X)
+let sucZ : Z -> Z := ups(ZZ; s)
+coh back (A B : *) (c : A == B) : B -> A
+let sE : Z == Z := eqv(ups(ZZ; s), ups(ZZ; p), ups(ZZ; l), ups(ZZ; q), ups(ZZ; r))
+-- the circle with its point and the constant family on Z over the point
+let SP := First{ (X : *) (F : Fib(X)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z))) }
+-- from the fibre at x to Z, the successor, and back into the total object
+let sucE (X : *) (F : Fib(X)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z)) in F) : Pb(F.p, x) -> F.E := comp(comp(back(w.i), sucZ), w.m)
+-- the same map as an equivalence of the fibre at x with itself
+coh etr (A B : *) (c : A == B) (C : *) (d : B == C) : A == C
+coh esym (A B : *) (c : A == B) : B == A
+let fibE (X : *) (F : Fib(X)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z)) in F) : Pb(F.p, x) == Pb(F.p, x) := etr(esym(w.i), etr(sE, w.i))
+coh asT (A B : *) (k : A -> B) (C : *) (h : B -> C) (D : *) (m : C -> D) : comp(comp(k, h), m) == comp(k, comp(h, m))
+let sucC (X : *) (F : Fib(X)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z)) in F) : comp(sucE(X, F, x, w), F.p) == comp(ups(Pb(F.p, x); s), x)
+  := tr(asT(comp(back(w.i), sucZ), w.m, F.p), tr(wl(comp(back(w.i), sucZ), w.c), tr(sy(asT(comp(back(w.i), sucZ), bang(Z), x)), wr(eqT(Pb(F.p, x), comp(comp(back(w.i), sucZ), bang(Z)), ups(Pb(F.p, x); s)), x))))
+-- Next: the circle's family, with the loop entry
+--   (r : x == x) (o : r over (sucE, sucC, fibE, J))
+-- The checker accepts all of it but J, which has to join abs(fibE) to the lift
+-- of sucE, the projection and sucC into Pb(F.p, x). That is uniqueness of maps
+-- into the pullback; `inv2` in vignette 86 is its case for the identity.

@@ -1,9 +1,10 @@
 (* Substitution of degree-zero generators by grafting the images of their
    arguments at the leaves of the image of each vertex. *)
 From Stdlib Require Import Lists.List Lia.
-From CaTTExp.Kernel Require Import Coherence.
+From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import PlanarMaps.
-From CaTTExp.Facts Require Import CoherenceDomain KernelPieces PlanarMapValues.
+From CaTTExp.Facts Require Import CoherenceDomain ContractionChecks KernelPieces OperationFreeTyping
+  PlanarMapValues SubstitutionInduction SubstitutionJudgment TypedOperationFreeValues.
 Import ListNotations.
 
 Local Fixpoint graft_forest (Gs args : list gcell) : list gcell * list gcell :=
@@ -85,7 +86,7 @@ Theorem graft_piece_arguments D xs G ins out args leaves rest :
   piece D xs G ins out -> pieces D xs args leaves ins ->
   exists H, graft G (args ++ rest) = (H, rest) /\
     piece D xs H leaves out /\ degree D H = degree D G + sum (degree D) args.
-Proof. exact (fun formed => proj1 (graft_preserves_pieces D xs) G ins out formed args leaves rest). Qed.
+Proof. exact (fun formed => Logic.proj1 (graft_preserves_pieces D xs) G ins out formed args leaves rest). Qed.
 
 (* The degree-zero data of a diagram consists of object images and of
    map images whose ordered inputs and output are the corresponding objects. *)
@@ -160,7 +161,7 @@ Theorem map_image_preserves ins out z :
 Proof.
   intros (G & -> & built & zero).
   cbn [flat_map]. rewrite app_nil_r.
-  exact (proj1 map_image_pieces G ins out built zero).
+  exact (Logic.proj1 map_image_pieces G ins out built zero).
 Qed.
 End Image.
 
@@ -204,23 +205,10 @@ Proof.
   assert (formed : is_map (now Θ st) (rest st) ins out z).
   { rewrite map_type in one. inversion one; subst.
     match goal with H : map var _ = map var _ |- _ => apply map_var_names_injective in H; subst end.
-    match goal with H : exactly_one _ z |- _ => exact (proj1 H) end. }
+    match goal with H : exactly_one _ z |- _ => exact (Logic.proj1 H) end. }
   destruct (planar_map_chain_complete E U target ys names distinct _ _ _
     (map_image_preserves _ _ _ _ _ _ assignment _ _ _ formed)) as (h & chain).
   exists h. split; [exact chain|]. rewrite chain. now apply value_coh with (st := st).
-Qed.
-
-Local Lemma choose_on_names {A : Type} (default : A) (ok : nat -> A -> Prop) xs :
-  (forall x, In x xs -> exists a, ok x a) ->
-  exists choose, forall x, In x xs -> ok x (choose x).
-Proof.
-  induction xs as [|x xs IH]; intros all.
-  - exists (fun _ => default). now intros y [].
-  - destruct (all x (or_introl eq_refl)) as (a & head).
-    destruct (IH ltac:(intros y present; apply all; now right)) as (choose & tail).
-    exists (fun y => if Nat.eq_dec y x then a else choose y).
-    intros y present. destruct (Nat.eq_dec y x) as [->|different]; [exact head|].
-    apply tail. destruct present; [congruence|assumption].
 Qed.
 
 (* Assemble the values of a map coherence's arguments from the diagram
@@ -252,7 +240,7 @@ Proof.
       (forall inputs output, D c = maps (map var inputs) (var output) ->
         is_map E ys (map rho inputs) (rho output) a)).
   { intros c declared.
-    destruct (pasting_lookup_classification D xs (proj2 contracted) c declared)
+    destruct (pasting_lookup_classification D xs (Logic.proj2 contracted) c declared)
       as [object|(inputs & output & base & directed)].
     - destruct (objects c declared object) as (arg & known & typed).
       exists [GE (rho c)]. split; [rewrite arg; now constructor|].
@@ -275,10 +263,69 @@ Proof.
   destruct (choose_on_names [] _ xs choose_argument) as (v & chosen).
   assert (assignment : map_image_assignment D xs E ys rho v).
   { constructor.
-    - intros c declared object. exact (proj1 (proj2 (chosen c declared)) object).
-    - intros c inputs output declared map. exact (proj2 (proj2 (chosen c declared)) inputs output map). }
+    - intros c declared object. exact (Logic.proj1 (Logic.proj2 (chosen c declared)) object).
+    - intros c inputs output declared map. exact (Logic.proj2 (Logic.proj2 (chosen c declared)) inputs output map). }
   destruct (map_coherence_image_value E U ys Θ A s st v rho ins out z target names distinct
-    contracted map_type one (fun c declared => proj1 (chosen c declared)) assignment)
+    contracted map_type one (fun c declared => Logic.proj1 (chosen c declared)) assignment)
     as (h & chain & value).
   now exists h.
+Qed.
+
+Definition coherence_object_images (s : list tm) (x : nat) : nat :=
+  match nth x s (var 0) with var y => y | _ => 0 end.
+
+Local Lemma typed_coherence_object_image Σ Γ Θ s st X :
+  derivable Σ (j_sub Γ s Θ) -> Forall operation_free s ->
+  ct Θ st -> In X (rest st) -> now Θ st X = star ->
+  nth X s (var 0) = var (coherence_object_images s X) /\
+  In (coherence_object_images s X) (seq 0 (length Γ)) /\
+  tyat Γ (coherence_object_images s X) = star.
+Proof.
+  intros typed free contracted survives object.
+  pose proof (substitution_length Σ Γ s Θ typed) as width.
+  pose proof (contracts_rest_in_range Θ st (Logic.proj1 contracted) X survives) as bound.
+  destruct (complete_substitution_action Σ Θ Γ s typed) as (_ & _ & images).
+  unfold now, tyat in object. destruct (nth_error Θ X) as [B|] eqn:declared.
+  2:{ apply nth_error_Some in bound. contradiction. }
+  assert (original : B = star) by (destruct B; try reflexivity; discriminate object).
+  subst B. pose proof (images X star declared) as argument.
+  change (derivable Σ (j_tm Γ (at_ s X) star)) in argument.
+  assert (present : X < length s) by now rewrite width.
+  unfold at_ in argument. rewrite (nth_indep _ (var (X - length s)) (var 0) present) in argument.
+  destruct (operation_free_object_variable Σ Γ (nth X s (var 0)) argument)
+    as (Y & var_image).
+  { rewrite Forall_forall in free. apply free, nth_In, present. }
+  unfold coherence_object_images. rewrite var_image.
+  rewrite var_image in argument.
+  destruct (typed_variable_lookup Σ Γ Y star argument) as [known type].
+  split; [reflexivity|]. split; [apply in_seq; lia|exact type].
+Qed.
+
+Theorem map_coherence_value_from_typed_arguments Σ Γ U Θ A s st ins out :
+  planar (tyat Γ) U -> Permutation (tree_vars U) (seq 0 (length Γ)) ->
+  derivable Σ (j_sub Γ s Θ) -> Forall operation_free s ->
+  ct Θ st ->
+  sub_ty (kappa st) A = maps (map var ins) (var out) ->
+  SC (now Θ st) (rest st) (sub_ty (kappa st) A) ->
+  (forall c inputs output, In c (rest st) ->
+    now Θ st c = maps (map var inputs) (var output) ->
+    exists f : planar_map (tyat Γ) U
+      (map (coherence_object_images s) inputs) (coherence_object_images s output),
+      value_of (tyat Γ) (seq 0 (length Γ)) (nth c s (var 0))
+        (planar_map_chain (tyat Γ) U
+          (map (coherence_object_images s) inputs) (coherence_object_images s output) f)) ->
+  exists h : planar_map (tyat Γ) U
+    (map (coherence_object_images s) ins) (coherence_object_images s out),
+    value_of (tyat Γ) (seq 0 (length Γ)) (coh Θ A s)
+      (planar_map_chain (tyat Γ) U
+        (map (coherence_object_images s) ins) (coherence_object_images s out) h).
+Proof.
+  intros ambient names typed free contracted map_type unique maps_at.
+  apply map_coherence_value_from_arguments with (st := st); try assumption.
+  - apply seq_NoDup.
+  - intros X. exact (typed_coherence_object_image Σ Γ Θ s st X typed free contracted).
+  - intros c survives _.
+    apply (typed_operation_free_pasting_arguments_have_values Σ Γ Θ s); try assumption.
+    + now exists U.
+    + exact (contracts_rest_in_range Θ st (Logic.proj1 contracted) c survives).
 Qed.

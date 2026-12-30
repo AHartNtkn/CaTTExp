@@ -503,7 +503,12 @@ Facts/PieceGapLabels.v
 Facts/GeneratorWord.v
 Facts/GeneratorGapUniqueness.v
 Facts/PlanarMapValues.v
+Facts/TypedOperationFreeValues.v
+Facts/ContractionValueExistence.v
 Facts/PlanarMapSubstitution.v
+Facts/PlanarCellImage.v
+Facts/ImageBoundary.v
+Facts/CellImageBoundary.v
 Facts/BoundarySlots.v
 Facts/BoundaryCoordinates.v
 Facts/BoundaryWord.v
@@ -528,6 +533,7 @@ FreeStructure/TensorInterchanger.v
 FreeStructure/GlobeInterchanger.v
 Facts/InterchangerRefusal.v
 Facts/InterchangerValues.v
+Facts/InterchangerDirectTyping.v
 FreeStructure/PieceInterchanger.v
 FreeStructure/TensorAtoms.v
 FreeStructure/GlobeOrder.v

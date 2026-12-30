@@ -43,7 +43,25 @@ So ‖A‖₁ has the datum, and a map from A into an object with the datum exte
 *A step that the rules forbid.* The first version of `gpar2` used a coherence whose type mentions a cell given by (con). The sheet's rule (§2, operation-free) excludes that at every depth. Rocq refused it and the native checker did not: it skipped the arguments of a coherence of type ≡, which have no part in the value. The step is rewritten without (con). The review found two more places where the native checker missed an operation: a type ≡ between objects, and the type of a contracted entry. It now looks at the whole context and type before it contracts them (`op_free_head` in `check.rs`), and no other item of the vignettes changes verdict.
 
 **What is open.**
-- Limits of 1-truncated objects, uniqueness of maps out of ‖A‖₁, and n ≥ 2.
+- Limits of 1-truncated objects other than products (next section), uniqueness of maps out of ‖A‖₁, and n ≥ 2.
 - The checker does not read `Trunc(C, 1)`: its P₃ is a `Lim` with 2-cells, which it does not have (`checker-lim-mu-retirement.md`, slice 4). So the datum at n = 1 is written out as terms, and `trunc-datum` cannot register it.
 
 The owner is this thread (S94).
+
+## Limits at level 1
+
+**Products** (*vignette `188-products-at-level-1.ktt`, every step a checked term; the Rocq checker accepts 450 items and refuses the one that has to fail, and gave no answer in 60 seconds on the same two about lists of sets. No independent review yet*). If A and E have c and m, so has A × E, and with it the datum of `trunc 1` (`dP`).
+
+*Proof.* For an object V let B₂(V) be the free pair of parallel 2-cells a, b : y → z between maps out of V, and let be : B₂(V) → B₂(V) send b to a and the other entries to themselves.
+1. If X has m, then be ; h ≡ h for every h : B₂(V) → X (`bn`). A map out of B₂(V) is given by its entries, and by m the entries at a and b add nothing (`bu`).
+2. Two parallel 2-cells α, β of any X name a map h : B₂(V) → X. If be ; h ≡ h, then α ≡ β (`eq2`). The 2-cells a and b agree after be, and α and β are recovered from h because the 2-cell part of a morphism out of B₂(V) is conjugation by its arrow parts (`a3`, dual to `kAc`).
+3. A map into A × E is determined by its two legs, so by 1 at both legs be ; h ≡ h for h : B₂(V) → A × E. By 2 the product has m (`mP`).
+4. A 2-cell r : f → g of A × E has two legs. By c they give f ≡ g in A and in E, and two arrows into a product with equal legs are equal (`eqC` of vignette 185). So the product has c (`cP`). ∎
+
+**Diagrams with arrows** [argued, not checked, not read]. Steps 1 and 2 hold for any X. Step 3 needs that the cells be ; h ≡ h of two legs fit with an arrow of the diagram between them.
+- A limit with one more entry r : u → v, for u, v : L → B, is the object of points h of L with an arrow h ; u → h ; v. So a diagram is built from products by such steps, and it is enough to treat one of them.
+- That step reduces to two statements: the cells be ; h ≡ h are natural in X, and the object of arrows [⟦D¹⟧, B] has c and m if B has.
+- *The object of arrows.* An arrow f into it is a square: two arrows of B, and a 2-cell between two composites. A 2-cell f → g gives a 2-cell at each end, so by c the two arrows of f and g are equal, and by m the 2-cells are. That is c. Two parallel 2-cells into it agree at both ends by m, and what is left is a 3-cell of B between given ends. So m needs that parallel 3-cells of B are equal.
+- *3-cells of B.* The free 3-cell is ⟦D¹⟧ ⊗ ⟦D²⟧ with ⟦D¹⟧ ⊗ ∂⟦D²⟧ collapsed to ∂⟦D²⟧. So a 3-cell over V is a 2-cell over V ⊗ ⟦D¹⟧ whose boundary is constant along ⟦D¹⟧, and two such 2-cells with the same boundary are equal by m at V ⊗ ⟦D¹⟧.
+
+In terms, the last two points use the uniqueness of arrows and 2-cells into a limit (sheet §11, (lift→) and (unit→)) at the object of arrows. That is the next step.

@@ -34,10 +34,25 @@ enum Tr {
     Node(TmId, Vec<Tr>),
 }
 
+/// What a coherence is read as: the map h itself, or |h| or |h⁻¹| for a cell
+/// h between objects
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum Of {
+    Map,
+    Abs,
+    Inv,
+}
+
+/// |c| or |c⁻¹|
+fn along(ck: &mut Checker, c: TmId, inv: bool) -> R<TmId> {
+    let c = if inv { ck.eqv_sym(c)? } else { c };
+    ck.coh_abs(c)
+}
+
 /// a witness; None is the identity
 type W = Option<TmId>;
 
-/// `wit` : `of` ≡ `value`, where `of` is the given point t, or t(tt, …, tt)
+/// `wit` : `of` ≡ `value`, where `of` is the given point t, or t(∗, …, ∗)
 pub struct Point {
     pub of: TmId,
     pub value: TmId,
@@ -50,15 +65,17 @@ pub struct Pts<'a> {
     pub steps: std::collections::BTreeMap<&'static str, usize>,
     memo: HashMap<(TmId, Vec<TmId>), (V, W)>,
     rec_memo: HashMap<(BrepId, Vec<TmId>, u32), TmId>,
-    pat_memo: HashMap<HeadId, HeadId>,
+    pat_memo: HashMap<(HeadId, Of), HeadId>,
     fuel: usize,
+    /// the term has no free variables, so that no evaluation may stop
+    closed: bool,
 }
 
-const STUCK: &str = "no clause: ";
+pub(super) const STUCK: &str = "no clause: ";
 
 impl<'a> Pts<'a> {
-    pub fn new(ck: &'a mut Checker) -> Self {
-        Pts { ck, steps: Default::default(), memo: HashMap::new(), rec_memo: HashMap::new(), pat_memo: HashMap::new(), fuel: 200_000 }
+    pub fn new(ck: &'a mut Checker, closed: bool) -> Self {
+        Pts { ck, steps: Default::default(), memo: HashMap::new(), rec_memo: HashMap::new(), pat_memo: HashMap::new(), fuel: 200_000, closed }
     }
 
     pub(super) fn step(&mut self, k: &'static str) {
@@ -119,13 +136,62 @@ impl<'a> Pts<'a> {
     pub(super) fn cat(&mut self, a: W, b: W) -> R<W> {
         Ok(match (a, b) {
             (None, x) | (x, None) => x,
-            (Some(a), Some(b)) => Some(self.ck.etr_any(a, b)?),
+            (Some(a), Some(b)) => Some(match self.between(a)? {
+                Some((x, y)) => {
+                    let (p, q) = self.sides(a)?;
+                    let (_, r) = self.sides(b)?;
+                    let h = self.object_cells("canon_cat_eqv", &mut |ck, g, ty| {
+                        let p = g.v(ck, "p", ty);
+                        let q = g.v(ck, "q", ty);
+                        let t = ck.eqt(ty, p, q);
+                        g.v(ck, "a", t);
+                        let r = g.v(ck, "r", ty);
+                        let t = ck.eqt(ty, q, r);
+                        g.v(ck, "b", t);
+                        Ok(ck.eqt(ty, p, r))
+                    })?;
+                    self.ck.coh_at(h, vec![x, y, p, q, a, r, b])?
+                }
+                None => self.ck.etr_any(a, b)?,
+            }),
         })
     }
     pub(super) fn sym(&mut self, a: W) -> R<W> {
         Ok(match a {
             None => None,
-            Some(a) => Some(self.ck.esym1(a)?),
+            Some(a) => Some(match self.between(a)? {
+                Some((x, y)) => {
+                    let (p, q) = self.sides(a)?;
+                    let h = self.object_cells("canon_sym_eqv", &mut |ck, g, ty| {
+                        let p = g.v(ck, "p", ty);
+                        let q = g.v(ck, "q", ty);
+                        let t = ck.eqt(ty, p, q);
+                        g.v(ck, "a", t);
+                        Ok(ck.eqt(ty, q, p))
+                    })?;
+                    self.ck.coh_at(h, vec![x, y, p, q, a])?
+                }
+                None => self.ck.esym1(a)?,
+            }),
+        })
+    }
+    /// X, Y for w : c ≡ d with c, d : X ≡ Y cells between objects
+    fn between(&mut self, w: TmId) -> R<Option<(TmId, TmId)>> {
+        let t = self.ck.infer(w)?;
+        let Ty::Eqv(b, _, _) = self.ck.st.tyd(t).clone() else { return Err("internal: a witness is not of type ≡".into()) };
+        Ok(match self.ck.st.tyd(b).clone() {
+            Ty::Eqv(s, x, y) if s == self.ck.st.star => Some((x, y)),
+            _ => None,
+        })
+    }
+    /// a coherence over (x y : ⋆) and cells x ≡ y
+    fn object_cells(&mut self, key: &str, f: &mut dyn FnMut(&mut Checker, &mut Gen, TyId) -> R<TyId>) -> R<HeadId> {
+        self.ck.cone_gen_head(key, &mut |ck, g| {
+            let star = ck.st.star;
+            let x = g.v(ck, "x", star);
+            let y = g.v(ck, "y", star);
+            let t = ck.eqt(star, x, y);
+            f(ck, g, t)
         })
     }
     pub(super) fn sides(&mut self, w: TmId) -> R<(TmId, TmId)> {
@@ -260,7 +326,8 @@ impl<'a> Pts<'a> {
     // evaluation
 
     /// The value of the closed point t. If the value does not use its input ⊤
-    /// exactly once, it is found for t(tt, …, tt), a point without inputs.
+    /// exactly once, it is found for t(∗, …, ∗), with ∗ the point
+    /// of ⊤ without inputs.
     pub fn point(&mut self, t: TmId) -> R<Point> {
         let (ins, _) = self.io(t)?;
         for &x in &ins {
@@ -277,7 +344,7 @@ impl<'a> Pts<'a> {
             }
         }
         self.steps.clear();
-        let tt = self.ck.st.tm(Tm::MM(Mm::Tt, vec![]));
+        let tt = self.star_point()?;
         let of = app(self.ck, t, &vec![tt; n])?;
         let (v, w) = self.run(t, vec![V::App(tt, vec![]); n])?;
         Ok(Point { of, value: self.tm(&v)?, wit: w })
@@ -294,7 +361,11 @@ impl<'a> Pts<'a> {
             return Err("out of steps".into());
         }
         self.fuel -= 1;
-        let r = self.run1(f, vals)?;
+        let r = match self.run1(f, vals.clone()) {
+            // in a context, what waits for the value of a variable is a value
+            Err(e) if !self.closed && e.starts_with(STUCK) => (V::App(f, vals), None),
+            r => r?,
+        };
         if let (_, Some(w)) = &r {
             // the invariant, checked at every step: a wrong step is an error
             // here and not a refusal at the end
@@ -310,9 +381,20 @@ impl<'a> Pts<'a> {
     }
 
     /// w, then the value of f at vals: for a step that ends in f(v⃗)
-    fn then(&mut self, w: W, f: TmId, vals: Vec<V>) -> R<(V, W)> {
+    pub(super) fn then(&mut self, w: W, f: TmId, vals: Vec<V>) -> R<(V, W)> {
         let (v, w2) = self.run(f, vals)?;
         Ok((v, self.cat(w, w2)?))
+    }
+
+    /// `then`, for w that ends in f ∘ x with x written as a term by itself
+    fn then_at(&mut self, w: TmId, f: TmId, x: &V) -> R<(V, W)> {
+        let mut w = Some(w);
+        if matches!(x, V::Slot) {
+            let one = self.tm(x)?;
+            let u = self.cong_arg(f, &[one], 0, one, x, None)?;
+            w = self.cat(w, u)?;
+        }
+        self.then(w, f, vec![x.clone()])
     }
 
     fn run1(&mut self, f: TmId, vals: Vec<V>) -> R<(V, W)> {
@@ -352,7 +434,7 @@ impl<'a> Pts<'a> {
             }
             Tm::Res(ResK::Pt(..), _) => self.run_con(f, vals),
             Tm::Opq(o, a) => self.run_prim(f, o, &a, vals),
-            Tm::Var(_) => Err("the term is not closed".into()),
+            Tm::Var(_) => Err(format!("{}a variable", STUCK)),
             _ => Err(format!("{}{}", STUCK, self.ck.pp(f))),
         }
     }
@@ -407,7 +489,7 @@ impl<'a> Pts<'a> {
         if self.ck.canon.get("abs0") == Some(&h) {
             return self.run_abs(a[2], vals);
         }
-        let p = self.pattern(h)?;
+        let p = self.pattern(h, Of::Map)?;
         self.step("coherence");
         let c = self.ck.coh_at(p, a.to_vec())?;
         let (l, r) = self.sides(c)?;
@@ -450,8 +532,8 @@ impl<'a> Pts<'a> {
     /// The coherence h ≡ T over h's own context, where T is a composite of
     /// the maps in the context and of |c^±1| for its cells c between objects.
     /// Its side condition, checked by the rule, says that T is the value of h.
-    fn pattern(&mut self, h: HeadId) -> R<HeadId> {
-        if let Some(&p) = self.pat_memo.get(&h) {
+    fn pattern(&mut self, h: HeadId, of: Of) -> R<HeadId> {
+        if let Some(&p) = self.pat_memo.get(&(h, of)) {
             return Ok(p);
         }
         let hd = self.ck.st.heads.get(h).clone();
@@ -463,7 +545,12 @@ impl<'a> Pts<'a> {
             let x = g.v(self.ck, &format!("g{}", i), ty);
             xs.push(x);
         }
-        let ty = self.ck.st.inst_ty(hd.ty, &xs);
+        let c = self.ck.st.tm(Tm::Coh(h, xs.clone()));
+        let c = match of {
+            Of::Map => c,
+            of => along(self.ck, c, of == Of::Inv)?,
+        };
+        let ty = self.ck.infer(c)?;
         // the maps of the context
         let mut maps: Vec<(Vec<TmId>, TmId, TmId)> = vec![];
         let star = self.ck.st.star;
@@ -491,137 +578,123 @@ impl<'a> Pts<'a> {
             Some(t) => t,
             None => self.ck.id(out)?,
         };
-        let c = self.ck.st.tm(Tm::Coh(h, xs));
         let e = self.ck.st.ty(Ty::Eqv(ty, c, t));
         let p = self.ck.gen_head(&g, e, "canon_pattern")?;
-        self.pat_memo.insert(h, p);
+        self.pat_memo.insert((h, of), p);
         Ok(p)
     }
 
     /// |c| at a value, for a closed c : A ≡ B between objects
     fn run_abs(&mut self, c: TmId, vals: Vec<V>) -> R<(V, W)> {
-        let whole = self.ck.coh_abs(c)?;
         match self.ck.st.tmd(c).clone() {
-            Tm::Opq(o, a) if self.ck.st.opqs[o as usize].name == "eqv" && self.ck.st.opqs[o as usize].prim => {
+            Tm::Coh(h, a) if self.ck.canon.get("sym0") == Some(&h) => self.run_along(a[2], true, vals),
+            _ => self.run_along(c, false, vals),
+        }
+    }
+
+    /// |c| or |c⁻¹| at a value, by the form of c
+    fn run_along(&mut self, c: TmId, inv: bool, vals: Vec<V>) -> R<(V, W)> {
+        if let Tm::Coh(h, a) = self.ck.st.tmd(c).clone() {
+            // the composite of the |x^±1| for the cells x in it
+            self.step("coherence");
+            let p = self.pattern(h, if inv { Of::Inv } else { Of::Abs })?;
+            let e = self.ck.coh_at(p, a)?;
+            let (_, m) = self.sides(e)?;
+            return self.replace(e, m, vals);
+        }
+        if let Some((ctr, cty, p)) = read(self.ck, c)? {
+            // |p⦃e⦄| ≡ |p|⦃e⦄
+            self.step("(con)");
+            let q = along(self.ck, p, inv)?;
+            let cty2 = ctr.family(self.ck, &mut |ck, g, _| {
+                let x = g.mk(ck, cty, p);
+                let m = along(ck, x, inv)?;
+                ck.infer(m)
+            })?;
+            let b1 = ctr.beta(self.ck, cty, p);
+            let b1 = self.cong(Some(b1), &mut |ck, y| along(ck, y, inv))?;
+            let b2 = ctr.beta(self.ck, cty2, q);
+            let b2 = self.sym(Some(b2))?;
+            let base = self.cat(b1, b2)?.unwrap();
+            let w = ctr.carry(self.ck, base, &mut |ck, g, _| {
+                let x = g.mk(ck, cty, p);
+                Ok((along(ck, x, inv)?, g.mk(ck, cty2, q)))
+            })?;
+            let g = ctr.mk(self.ck, cty2, q);
+            return self.replace(w, g, vals);
+        }
+        let Tm::Opq(o, a) = self.ck.st.tmd(c).clone() else { return Err(format!("{}the equivalence {}", STUCK, self.ck.pp(c))) };
+        let d = &self.ck.st.opqs[o as usize];
+        match (d.prim, d.name.as_str(), inv) {
+            (true, "eqv", false) => {
                 // |eqv(t, s, l, s′, r)| ≡ t
                 let n = a.len();
                 let e = self.ck.eqv_op(a[n - 5], a[n - 4], a[n - 3], a[n - 2], a[n - 1], true)?;
                 self.step("equivalence");
                 self.replace(e, a[n - 5], vals)
             }
-            Tm::Coh(h, a) => {
-                if self.ck.canon.get("sym0") == Some(&h) {
-                    if let Some(r) = self.run_inverse(a[2], &vals)? {
-                        return Ok(r);
-                    }
-                }
-                // a coherence of cells between objects: |coh| ≡ the composite
-                let hd = self.ck.st.heads.get(h).clone();
-                let es = self.ck.st.ctxs.get(hd.ctx).clone();
-                let key = format!("canon_abs_of_{}", h);
-                let ah = self.ck.cone_gen_head(&key, &mut |ck, g| {
-                    let mut xs = vec![];
-                    for (i, e) in es.iter().enumerate() {
-                        let ty = ck.st.inst_ty(e.ty, &xs);
-                        let x = g.v(ck, &format!("g{}", i), ty);
-                        xs.push(x);
-                    }
-                    let c = ck.st.tm(Tm::Coh(h, xs));
-                    let m = ck.coh_abs(c)?;
-                    ck.infer(m)
-                })?;
-                let m = self.ck.coh_at(ah, a.clone())?;
-                // |coh[σ]| ≡ the operation over the same context, one coherence
-                let key = format!("canon_abs_eq_{}", h);
-                let eh = self.ck.cone_gen_head(&key, &mut |ck, g| {
-                    let mut xs = vec![];
-                    for (i, e) in es.iter().enumerate() {
-                        let ty = ck.st.inst_ty(e.ty, &xs);
-                        let x = g.v(ck, &format!("g{}", i), ty);
-                        xs.push(x);
-                    }
-                    let c = ck.st.tm(Tm::Coh(h, xs.clone()));
-                    let l = ck.coh_abs(c)?;
-                    let r = ck.st.tm(Tm::Coh(ah, xs));
-                    let t = ck.infer(l)?;
-                    Ok(ck.st.ty(Ty::Eqv(t, l, r)))
-                })?;
-                let e = self.ck.coh_at(eh, a)?;
-                let (l, _) = self.sides(e)?;
-                if l != whole {
-                    return Err("internal: |coh|".into());
-                }
-                if m == whole {
-                    return Err(format!("{}|{}|", STUCK, self.ck.pp(c)));
-                }
-                self.replace(e, m, vals)
+            (true, "eqv", true) => {
+                self.step("equivalence");
+                let (e, s) = self.eqv_inverse(c, &a)?;
+                self.replace(e, s, vals)
             }
-            _ => Err(format!("{}the equivalence {}", STUCK, self.ck.pp(c))),
+            (true, "prod0", true) => self.discard(c, &vals),
+            (true, "prod2", true) => self.unpair(c, &a, &vals),
+            (true, "prod2", false) => self.pair(c, &a, &vals),
+            _ => {
+                let (w, g) = self.prim_con(c, o, &a)?;
+                let w = self.cong(Some(w), &mut |ck, y| along(ck, y, inv))?.unwrap();
+                let m = along(self.ck, g, inv)?;
+                self.replace(w, m, vals)
+            }
         }
     }
 
-    /// |c⁻¹| at a value, for the forms of c that give an inverse
-    fn run_inverse(&mut self, c: TmId, vals: &[V]) -> R<Option<(V, W)>> {
-        let Tm::Opq(o, a) = self.ck.st.tmd(c).clone() else { return Ok(None) };
-        let (name, prim) = (self.ck.st.opqs[o as usize].name.clone(), self.ck.st.opqs[o as usize].prim);
-        if !prim {
-            return Ok(None);
-        }
-        if name == "eqv" {
-            // |c⁻¹| ≡ s, from |c| ≡ t and l : s ; t ≡ 1
-            let n = a.len();
-            let (t, s, l) = (a[n - 5], a[n - 4], a[n - 3]);
-            let d = self.ck.eqv_op(t, s, l, a[n - 2], a[n - 1], true)?;
-            let tc = self.ck.infer(c)?;
-            let Ty::Eqv(_, x, y) = self.ck.st.tyd(tc).clone() else { return Err("internal: eqv".into()) };
-            // s ; |c| ≡ s ; t ≡ 1
-            let sc = self.cong(Some(d), &mut |ck, m| app(ck, m, &[s]))?;
-            let m = self.cat(sc, Some(l))?.unwrap();
-            // so s ≡ 1 ; |c⁻¹| ≡ |c⁻¹|
-            let h = self.ck.cone_gen_head("canon_eqv_inverse", &mut |ck, g| {
-                let star = ck.st.star;
-                let w = g.v(ck, "w", star);
-                let x = g.v(ck, "x", star);
-                let st = ck.mapt(w, x);
-                let s = g.v(ck, "s", st);
-                let y = g.v(ck, "y", star);
-                let ct = ck.eqt(star, x, y);
-                let c = g.v(ck, "c", ct);
-                let kt = ck.mapt(w, y);
-                let k = g.v(ck, "k", kt);
-                let ac = ck.coh_abs(c)?;
-                let sc = ck.comp(s, ac)?;
-                let mt = ck.eqt(kt, sc, k);
-                g.v(ck, "m", mt);
-                let ci = ck.eqv_sym(c)?;
-                let aci = ck.coh_abs(ci)?;
-                let r = ck.comp(k, aci)?;
-                Ok(ck.eqt(st, s, r))
-            })?;
-            let iy = self.ck.id(y)?;
-            let e = self.ck.coh_at(h, vec![y, x, s, y, c, iy, m])?;
-            let ci = self.ck.eqv_sym(c)?;
-            let aci = self.ck.coh_abs(ci)?;
-            let u = self.ck.cone_lueq(aci)?;
-            let e = self.ck.etr_any(e, u)?;
-            let e = self.ck.esym1(e)?;
-            self.step("equivalence");
-            return Ok(Some(self.replace(e, s, vals.to_vec())?));
-        }
-        if name == "prod0" {
-            return Ok(Some(self.discard(c, vals)?));
-        }
-        if name == "prod2" {
-            return Ok(Some(self.unpair(c, &a, vals)?));
-        }
-        Ok(None)
+    /// |c⁻¹| ≡ s for c = eqv(t, s, l, s′, r), from |c| ≡ t and l : s ; t ≡ 1
+    fn eqv_inverse(&mut self, c: TmId, a: &[TmId]) -> R<(TmId, TmId)> {
+        let n = a.len();
+        let (t, s, l) = (a[n - 5], a[n - 4], a[n - 3]);
+        let d = self.ck.eqv_op(t, s, l, a[n - 2], a[n - 1], true)?;
+        let (x, y) = self.sides(c)?;
+        // s ; |c| ≡ s ; t ≡ 1
+        let sc = self.cong(Some(d), &mut |ck, m| app(ck, m, &[s]))?;
+        let m = self.cat(sc, Some(l))?.unwrap();
+        // so s ≡ 1 ; |c⁻¹| ≡ |c⁻¹|
+        let h = self.ck.cone_gen_head("canon_eqv_inverse", &mut |ck, g| {
+            let star = ck.st.star;
+            let w = g.v(ck, "w", star);
+            let x = g.v(ck, "x", star);
+            let st = ck.mapt(w, x);
+            let s = g.v(ck, "s", st);
+            let y = g.v(ck, "y", star);
+            let ct = ck.eqt(star, x, y);
+            let c = g.v(ck, "c", ct);
+            let kt = ck.mapt(w, y);
+            let k = g.v(ck, "k", kt);
+            let ac = ck.coh_abs(c)?;
+            let sc = ck.comp(s, ac)?;
+            let mt = ck.eqt(kt, sc, k);
+            g.v(ck, "m", mt);
+            let ci = ck.eqv_sym(c)?;
+            let aci = ck.coh_abs(ci)?;
+            let r = ck.comp(k, aci)?;
+            Ok(ck.eqt(st, s, r))
+        })?;
+        let iy = self.ck.id(y)?;
+        let e = self.ck.coh_at(h, vec![y, x, s, y, c, iy, m])?;
+        let ci = self.ck.eqv_sym(c)?;
+        let aci = self.ck.coh_abs(ci)?;
+        let u = self.ck.cone_lueq(aci)?;
+        let e = self.ck.etr_any(e, u)?;
+        let e = self.ck.esym1(e)?;
+        Ok((e, s))
     }
 
     // ---------------------------------------------------------------
     // ⊤
 
     /// Every point of ⊤ from ⊤ is the identity, and every one without inputs
-    /// is tt. A point of ⊤ needs no value: only its inputs matter.
+    /// is x ; !, the image of the free point. A point of ⊤ needs no value: only its inputs matter.
     fn at_top(&mut self, f: TmId, vals: Vec<V>) -> R<(V, W)> {
         let ts = vals.iter().map(|v| self.arg(v)).collect::<R<Vec<_>>>()?;
         let t = app(self.ck, f, &ts)?;
@@ -632,12 +705,22 @@ impl<'a> Pts<'a> {
             return Ok((V::Slot, w));
         }
         if ins.is_empty() {
-            let tt = self.ck.st.tm(Tm::MM(Mm::Tt, vec![]));
+            let tt = self.star_point()?;
             let w = self.top_eq(t, tt)?;
             return Ok((V::App(tt, vec![]), w));
         }
         // a point of ⊤ that depends on several inputs
         Err(NEEDS_NULLARY.into())
+    }
+
+    /// the point of ⊤ without inputs, x ; ! for the free point x
+    fn star_point(&mut self) -> R<TmId> {
+        let (p, x) = self.free_point()?;
+        let top = self.top();
+        let Tm::Sg(SgK::Car(0), b, _) = self.ck.st.tmd(top).clone() else { return Err("internal: ⊤".into()) };
+        let c = self.ck.st.tm(Tm::Sg(SgK::Car(0), p, vec![]));
+        let bang = self.ck.st.tm(Tm::Sg(SgK::Lift(0), b, vec![c]));
+        app(self.ck, bang, &[x])
     }
 
     /// f ≡ g for two maps into ⊤ with the same input, or with none
@@ -692,7 +775,7 @@ impl<'a> Pts<'a> {
         };
         let e = match self.ck.st.tmd(op).clone() {
             Tm::Sg(SgK::Up(e), b2, _) if b2 == b => e,
-            _ => return Err(format!("internal: {} is not a value of the first structure", self.ck.pp(op))),
+            _ => return Err(format!("{}{} is not an operation of the first structure", STUCK, self.ck.pp(op))),
         };
         // [σ](υ_e(x⃗)) ≡ ([σ] ∘ υ_e)(x⃗) ≡ (σ_e ∘ S⃗([σ]))(x⃗)
         let a = self.assoc(f, &[op], &xs)?;
@@ -1039,10 +1122,7 @@ impl<'a> Pts<'a> {
                     if out != e[0] {
                         return Err("internal: an unknown object".into());
                     }
-                    let along = |ck: &mut Checker, k: TmId| -> R<TmId> {
-                        let k = if *flip { ck.eqv_sym(k)? } else { k };
-                        ck.coh_abs(k)
-                    };
+                    let along = |ck: &mut Checker, k: TmId| along(ck, k, *flip);
                     let d = c.start(self.ck)?;
                     let m0 = along(self.ck, d[1])?;
                     // |refl| ≡ 1 is a coherence, and 1(x) ≡ x
@@ -1070,12 +1150,12 @@ impl<'a> Pts<'a> {
                         Ok((g.mk(ck, cty, xt), app(ck, m, &[xt])?))
                     })?;
                     let m = along(self.ck, *k)?;
-                    return self.then(Some(w), m, vec![x.clone()]);
+                    return self.then_at(w, m, x);
                 }
                 let Ctr::Mor { sg, h, .. } = c else { return Err("internal: an object that varies in (lift)".into()) };
                 let i = e[..sg.len()].iter().position(|&y| y == out).ok_or("internal: a carrier")?;
                 let w = self.at_carrier(c, cty, xt, i)?;
-                self.then(Some(w), h[i], vec![x.clone()])
+                self.then_at(w, h[i], x)
             }
             // a last structure or a function object: a closure
             Tm::Sg(SgK::Car(_), b, _) if self.ck.sig_entries(b)?.0 => Ok((V::App(c.mk(self.ck, cty, xt), vec![]), None)),
@@ -1090,6 +1170,9 @@ impl<'a> Pts<'a> {
     fn push_op(&mut self, c: &Ctr, cty: TyId, x: &V) -> R<(V, W)> {
         let V::App(op, xs) = x else { return Err("internal: push_op".into()) };
         let od = self.ck.st.tmd(*op).clone();
+        if !matches!(od, Tm::Sg(SgK::Up(_), ..) | Tm::MM(Mm::Pair, _)) {
+            return Err(format!("{}(con) at a point without an operation", STUCK));
+        }
         let xt = self.tm(x)?;
         self.step("(con) moved past an operation");
         // the operation at an endpoint
@@ -1126,7 +1209,7 @@ impl<'a> Pts<'a> {
         let t0 = self.ck.st.open_ty(cty, &d);
         let o0 = oper(self.ck, t0)?;
         if o0 != *op {
-            return Err("internal: push_op, the operation at the point".into());
+            return Err(format!("{}(con) at a point without an operation", STUCK));
         }
         let mut base = Some(c.beta(self.ck, cty, xt));
         let mut cur = ts.clone();
@@ -1171,6 +1254,12 @@ impl<'a> Pts<'a> {
 
     /// a head of `con`: J[τ, y, c], with J_β, is p⦃y, c⦄
     fn run_prim(&mut self, f: TmId, o: OpqId, a: &[TmId], vals: Vec<V>) -> R<(V, W)> {
+        let (w, g) = self.prim_con(f, o, a)?;
+        self.replace(w, g, vals)
+    }
+
+    /// J[τ, y, c] ≡ p⦃y, c⦄
+    fn prim_con(&mut self, f: TmId, o: OpqId, a: &[TmId]) -> R<(TmId, TmId)> {
         let d = self.ck.st.opqs[o as usize].clone();
         if !d.prim {
             return Err("internal: an opaque definition is left".into());
@@ -1203,7 +1292,7 @@ impl<'a> Pts<'a> {
             let base = self.cat(Some(bt), pb)?.unwrap();
             let w = ctr.carry(self.ck, base, &mut |ck, g, e| Ok((head(ck, e), g.mk(ck, cty, p))))?;
             let g = ctr.mk(self.ck, cty, p);
-            return self.replace(w, g, vals);
+            return Ok((w, g));
         }
         Err(format!("{}{}", STUCK, self.ck.pp(f)))
     }
@@ -1216,9 +1305,9 @@ impl<'a> Pts<'a> {
         let (_, _, k, _, _) = self.ck.arrow_parts(a[0], a[1], a[2])?;
         let k = k as usize;
         let V::App(x, _) = vals[k].clone() else { return Err("internal: a slot at I".into()) };
-        let Tm::Sg(SgK::Up(e @ (1 | 2)), b2, _) = self.ck.st.tmd(x).clone() else { return Err("internal: a point of I".into()) };
+        let Tm::Sg(SgK::Up(e @ (1 | 2)), b2, _) = self.ck.st.tmd(x).clone() else { return Err(format!("{}a point of I", STUCK)) };
         if b2 != bi {
-            return Err("internal: a point of I".into());
+            return Err(format!("{}a point of I", STUCK));
         }
         let c = self.ck.st.tm(Tm::Sg(SgK::ArrL, bi, a.to_vec()));
         let mut parts = vec![];

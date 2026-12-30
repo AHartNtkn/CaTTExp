@@ -41,6 +41,13 @@ let P (A B : *) := Last{ (W : *) (a : W -> A) (b : W -> B) }
 let pr (A B W : *) (a : W -> A) (b : W -> B) : W -> P(A, B) := liftS(P(A, B); W, a, b; W)
 check "a leg of a pair" : ( |> N) := mcomp(ups(P(N, N); b); mcomp(pr(N, N, N, succ, dbl); three))
 check "both parts of a pair used" : ( |> N) := mcomp(plus; mcomp(ups(NN; m); mcomp(ups(P(N, N); a); mcomp(pr(N, N, N, succ, dbl); two)), mcomp(ups(P(N, N); b); mcomp(pr(N, N, N, succ, dbl); two))))
+check "the example of §2.5: recursion with base 2 and step + 2 at 1, in a pair" : ( |> N)
+  := mcomp(ups(P(N, N); a); mcomp(pr(N, N, N, liftS(N; N, two, comp(succ, succ); X), id(N)); one))
+-- the parts of a tuple with a cell in it may differ: they are never compared
+let E2 := First{ (X : *) (x y : T0 -> X) (c : x == y) }
+let Eq2 := Last{ (W : *) (a b : W -> E2) (r : a == b) }
+check "the second part of the tuple of x, y and c" : T0 -> E2
+  := comp(liftS(Eq2; T0, ups(E2; x), ups(E2; y), ups(E2; c); W), ups(Eq2; b))
 
 -- (≡): along a cell between objects
 let L := Last{ (W : *) (a : W -> N) }
@@ -110,3 +117,10 @@ check "the first part of a pair in the product" : ( |> N) := mcomp(ups(Times(N, 
 check "a pair carried to the mixed tensor" : ( |> Mix(N, N)) := mcomp(abs(esym(prod2(N, N))); mcomp(pairing(N, N, N, succ, dbl); two))
 check "a function on pairs, at a pair in the product" : ( |> N)
   := mcomp(liftS(Tensor(N, N); N, add; X); mcomp(evl(N, Tensor(N, N)); one, mcomp(cutc(l; ups(Tensor(N, N); m)); three)))
+check "the parts of a pair in the mixed tensor" : ( |> N) := mcomp(comp(abs(prod2(N, N)), ups(Times(N, N); b)); mcomp(ups(Mix(N, N); m); two, three))
+
+-- more on cells between objects
+check "the inverse of an inverse, of a composite" : ( |> L) := mcomp(abs(esym(esym(ecat(e1, ecat(esym(e1), e1))))); one)
+check "a cell between objects carried along another, by (con)" : ( |> N) := mcomp(ups(L; a); mcomp(abs(Con{ N | [y c => N == y] | L, e1 | refl(N) }); three))
+con ectr (x y : *) (c : x == y) (z : *) (d : y == z) : x == z := c
+check "a cell between objects from a declared contraction, inverted" : ( |> N) := mcomp(comp(up1, abs(esym(ectr(refl(N), e1)))); three)

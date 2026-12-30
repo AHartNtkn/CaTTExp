@@ -25,8 +25,7 @@ impl Ctr {
     /// generic variables for E, in the order of the binder
     pub fn gens(&self, ck: &mut Checker) -> R<Vec<VarId>> {
         match self {
-            Ctr::Mor { b, sg, tau, .. } => {
-                let (_, tt) = ck.sig_generic(*b, sg, tau.len())?;
+            Ctr::Mor { b, sg, .. } => {
                 // new variables each time: a motive may stand inside another
                 let mut vs = vec![];
                 let mut ts: Vec<TmId> = vec![];
@@ -37,7 +36,6 @@ impl Ctr {
                     vs.push(v);
                     ts.push(ck.st.var(v));
                 }
-                debug_assert_eq!(tt.len(), ts.len());
                 let mut hs: Vec<TmId> = vec![];
                 for i in 0..es.len() {
                     let ty = ck.sig_mor_ty(*b, sg, &ts, &hs, i)?;

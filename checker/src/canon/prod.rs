@@ -46,8 +46,7 @@ impl<'a> Pts<'a> {
             wits.push(w);
         }
         // |c| ∘ m ≡ can ∘ m, and the point can(m(a, b)) has the parts a and b
-        let o = (0..self.ck.st.opqs.len()).find(|&i| self.ck.st.opqs[i].prim && self.ck.st.opqs[i].name == "prod2_over").ok_or("internal: prod2_over")?;
-        let over = self.ck.st.tm(Tm::Opq(o as OpqId, ab.to_vec()));
+        let over = self.over(ab)?;
         let (_, g) = self.sides(over)?;
         let ts = parts.iter().map(|x| self.arg(x)).collect::<R<Vec<_>>>()?;
         let over = self.cong(Some(over), &mut |ck, y| app(ck, y, &ts))?;
@@ -77,6 +76,32 @@ impl<'a> Pts<'a> {
         let w = self.cancel(c, e, &val)?;
         self.step("(prod) with two factors");
         Ok((val, w))
+    }
+
+    /// ⟦×⟧ → A × B at a pair, by |c| ∘ m ≡ can ∘ m
+    pub(super) fn pair(&mut self, c: TmId, ab: &[TmId], vals: &[V]) -> R<(V, W)> {
+        let (mix, _) = self.sides(c)?;
+        let m = self.op_of(mix, 1)?;
+        let V::App(op, xs) = vals[0].clone() else { return Err("internal: a slot at a first structure".into()) };
+        if op != m {
+            return Err(format!("{}a point of the mixed tensor that is not a pair", super::point::STUCK));
+        }
+        let ac = self.ck.coh_abs(c)?;
+        let a = self.assoc(ac, &[m], &xs)?;
+        let a = self.sym(a)?;
+        let over = self.over(ab)?;
+        let (_, g) = self.sides(over)?;
+        let ts = xs.iter().map(|x| self.arg(x)).collect::<R<Vec<_>>>()?;
+        let w = self.cong(Some(over), &mut |ck, y| app(ck, y, &ts))?;
+        let a = self.cat(a, w)?;
+        self.step("(prod) with two factors");
+        self.then(a, g, xs)
+    }
+
+    /// |prod2(A, B)| ∘ m ≡ can ∘ m
+    fn over(&mut self, ab: &[TmId]) -> R<TmId> {
+        let o = (0..self.ck.st.opqs.len()).find(|&i| self.ck.st.opqs[i].prim && self.ck.st.opqs[i].name == "prod2_over").ok_or("internal: prod2_over")?;
+        Ok(self.ck.st.tm(Tm::Opq(o as OpqId, ab.to_vec())))
     }
 
     fn io_len(&mut self, v: &V) -> R<bool> {

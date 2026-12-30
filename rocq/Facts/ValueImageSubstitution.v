@@ -1,6 +1,7 @@
 (* Substitution of values through a coherence when its argument chains
    form a generator assignment. *)
 From Stdlib Require Import Lists.List.
+From CaTTExp.Facts Require Export PlanarAssignments.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import CoherenceDomain ContractionChecks GraftBoundary
   ImageAssociativity KernelPieces MapPreservingImageAssignment PastingOrder PlanarCellImage PlanarMapSubstitution
@@ -149,17 +150,6 @@ Proof.
       flat_map (fun H => map (fun Ks => fst (graft H Ks)) [map GE (map rho ins)]) Js = J :: Js).
     now rewrite (graft_piece_leaves E ys J (map rho ins) (rho out) built), IH.
 Qed.
-
-(* A kernel evaluation together with the generator assignment used at
-   each coherence. Each surviving argument has a certificate of its own. *)
-Inductive assigned_value_of (D : look) (xs : list nat) : tm -> list gcell -> Prop :=
-| assigned_variable x z : value_of D xs (var x) z -> assigned_value_of D xs (var x) z
-| assigned_coherence Θ A s st rho v z :
-    length s = length Θ -> ct Θ st ->
-    the_cell (now Θ st) (rest st) (sub_ty (kappa st) A) z ->
-    generator_image_assignment (now Θ st) (rest st) D xs rho v ->
-    (forall x, In x (rest st) -> assigned_value_of D xs (nth x s (var 0)) (v x)) ->
-    assigned_value_of D xs (coh Θ A s) (flat_map (image v) z).
 
 Lemma assigned_value_is_value D xs t z : assigned_value_of D xs t z -> value_of D xs t z.
 Proof.

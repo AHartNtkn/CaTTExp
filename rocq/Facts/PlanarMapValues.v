@@ -1,5 +1,6 @@
 (* Compare the semantic maps and piece points with kernel chains of degree zero. *)
 From Stdlib Require Import Lists.List Sorting.Permutation Lia.
+From CaTTExp.FreeStructure Require Export PlanarActions.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Checker Require Import CoherenceChoices.
 From CaTTExp.FreeStructure Require Import DirectedComplex PlanarPieces PlanarMaps.
@@ -218,11 +219,8 @@ Context (g : nat) (bound : g <= length (tree_inputs S)).
 Local Abbreviation typed := (proj1 (connected_subtree_properties D T S cut) ambient).
 Local Abbreviation points := (connected_piece_cells D T ambient S cut g bound 0).
 
-Definition piece_point_chain (x : points) : list gcell :=
-  piece_basis_chain D S typed g (fst x) (proj1_sig (snd x) 0 false).
-
 Theorem piece_point_chain_sound (x : points) :
-  is_map D xs (tree_inputs S) (root S) (piece_point_chain x).
+  is_map D xs (tree_inputs S) (root S) (piece_point_chain D T S ambient cut g bound x).
 Proof.
   destruct (piece_zero_cell_basis D S typed g bound x) as (a & zero & row).
   unfold piece_point_chain. rewrite row.
@@ -237,7 +235,7 @@ Qed.
 
 Theorem piece_point_chain_complete z :
   is_map D xs (tree_inputs S) (root S) z ->
-  exists x : points, piece_point_chain x = z.
+  exists x : points, piece_point_chain D T S ambient cut g bound x = z.
 Proof.
   intros (G & -> & generator & zero).
   apply (piece_on_connected_subtree D xs T S G ambient names distinct cut) in generator.
@@ -260,7 +258,7 @@ Qed.
 
 Theorem piece_point_chain_equal (x y : points) :
   piece_cell_equal D S typed g bound 0 x y <->
-  Permutation (piece_point_chain x) (piece_point_chain y).
+  Permutation (piece_point_chain D T S ambient cut g bound x) (piece_point_chain D T S ambient cut g bound y).
 Proof.
   rewrite piece_zero_cell_equal_iff. unfold piece_point_chain.
   destruct (piece_zero_cell_basis D S typed g bound x) as (a & _ & x_row).
@@ -278,14 +276,14 @@ Proof.
       as [same_fixed same_active]. now subst b.
 Qed.
 Theorem semantic_map_as_piece_point (f : planar_map D T (tree_inputs S) (root S)) :
-  exists x : points, piece_point_chain x = planar_map_chain D T (tree_inputs S) (root S) f.
+  exists x : points, piece_point_chain D T S ambient cut g bound x = planar_map_chain D T (tree_inputs S) (root S) f.
 Proof.
   apply piece_point_chain_complete, planar_map_chain_sound; assumption.
 Qed.
 
 Theorem piece_point_as_semantic_map (x : points) :
   exists f : planar_map D T (tree_inputs S) (root S),
-    planar_map_chain D T (tree_inputs S) (root S) f = piece_point_chain x.
+    planar_map_chain D T (tree_inputs S) (root S) f = piece_point_chain D T S ambient cut g bound x.
 Proof.
   apply (planar_map_chain_complete D T ambient xs names distinct), piece_point_chain_sound.
 Qed.

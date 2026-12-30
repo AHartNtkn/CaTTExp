@@ -2,8 +2,7 @@
 From Stdlib Require Import Lists.List Arith.PeanoNat.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import DirectedComplex Nu PlanarPieces PlanarMaps
-  NuStrictMaps SlotGeometry SlotPlugging SlotConnected SlotGrayAction.
-From CaTTExp.Facts Require Import PlanarMapValues PlanarSemanticAction PlanarUniformAction.
+  NuStrictMaps SlotGeometry SlotPlugging SlotConnected SlotGrayAction PlanarActions PlanarRowReadout.
 Import ListNotations.
 Local Open Scope nat_scope.
 

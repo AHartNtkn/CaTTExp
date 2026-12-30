@@ -1,5 +1,6 @@
 (* The declaration order of a planar tree bounds the depth of every piece
    it supports, including pieces with no input leaves. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From CaTTExp.Checker Require Import Decide.
 From CaTTExp.Facts Require Import CheckerLists GeneratorChecks.
 From CaTTExp.FreeStructure Require Export DeclarationOrder.
@@ -39,7 +40,7 @@ Proof.
       injection same as inputs ->.
       replace (map (fun T => var (root T)) Ts) with (map var (map root Ts)) in inputs
         by now rewrite map_map.
-      apply (f_equal names) in inputs. rewrite !names_vars in inputs. injection inputs as ->.
+      apply (f_equal VariableNames.names) in inputs. rewrite !names_vars in inputs. injection inputs as ->.
       apply Forall_forall. intros X occurs.
       apply in_map_iff in occurs as (T & <- & child).
       assert (below : In (root T) (globe_vars P ++ flat_map tree_vars Ts)).

@@ -1,9 +1,8 @@
 (* Selection, transport and endpoint rows of a coherence template. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces PlanarRowReadout.
-From CaTTExp.Facts Require Import PlanarImageFunctor PlanarSemanticAction PlanarSemanticDiagram
-  PlanarStructureMaps PlanarUniformAction RepresentedValues.
+From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces PlanarRowReadout PlanarActions.
+From CaTTExp.Facts Require Import PlanarStructureMaps RepresentedValues PlanarDiagramDefinitions.
 Import ListNotations.
 
 Section Template.

@@ -1,9 +1,9 @@
 (* The named identity and total-cell cases of coherence in planar pieces. *)
 From Stdlib Require Import Lists.List Sorting.Permutation Arith.PeanoNat.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.FreeStructure Require Import Nu PlanarMaps PlanarPieces TotalMap PlanarRowReadout.
-From CaTTExp.Facts Require Import NestedGeometricSCDefinitions PlanarImageFunctor
-  PlanarSemanticAction SemanticCoherence TotalPieceTables RepresentedValues.
+From CaTTExp.FreeStructure Require Import Nu PlanarMaps PlanarPieces TotalMap PlanarRowReadout PlanarActions TotalTableDefinitions.
+From CaTTExp.Facts Require Import NestedGeometricSCDefinitions SemanticCoherence
+  RepresentedValues.
 Import ListNotations.
 
 Definition object_identity_case : Prop :=

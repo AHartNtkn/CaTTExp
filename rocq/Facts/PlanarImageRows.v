@@ -121,7 +121,7 @@ Context (xs ys : list nat) (names : Permutation (tree_vars T) xs)
 Context (g : nat) (bound : g <= length (tree_inputs S)).
 Context (rho : nat -> nat) (v : nat -> list gcell).
 Context (assignment : map_preserving_generator_image_assignment D xs E ys rho v).
-Context (boundaries : forall c, In c xs -> ImageNodeBoundary.local_name_image_boundary D E v c).
+Context (boundaries : forall c, In c xs -> PlanarAssignments.local_name_image_boundary D E v c).
 Local Abbreviation typed := (proj1 (connected_subtree_properties D T S cut) ambient).
 Local Abbreviation cells := (connected_piece_cells D T ambient S cut g bound).
 
@@ -368,7 +368,7 @@ Context (xs ys : list nat) (names : Permutation (tree_vars T) xs)
 Context (g : nat) (bound : g <= length (tree_inputs S)).
 Context (rho : nat -> nat) (v : nat -> list gcell).
 Context (assignment : map_preserving_generator_image_assignment D xs E ys rho v).
-Context (boundaries : forall c, In c xs -> ImageNodeBoundary.local_name_image_boundary D E v c).
+Context (boundaries : forall c, In c xs -> PlanarAssignments.local_name_image_boundary D E v c).
 Local Abbreviation typed := (proj1 (connected_subtree_properties D T S cut) ambient).
 Local Abbreviation cells := (connected_piece_cells D T ambient S cut g bound).
 

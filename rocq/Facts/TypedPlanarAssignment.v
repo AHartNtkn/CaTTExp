@@ -126,6 +126,6 @@ Proof.
   intros t z value.
   eapply (assigned_value_image_substitution_closed _ _ _ _ (coherence_object_images s) v);
     [exact source| |exact assigned|exact value].
-  exact (MapPreservingImageAssignment.map_preserving_generators _ _ _ _ _ _
+  exact (PlanarAssignments.map_preserving_generators _ _ _ _ _ _
     (planar_assignment_maps _ _ _ _ _ _ assignment)).
 Qed.

@@ -1,27 +1,12 @@
 (* A certified declaration assignment supplies a well-typed semantic diagram. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation Lia.
+From CaTTExp.Facts Require Export PlanarAssignmentRows.
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.Checker Require Import Decide.
 From CaTTExp.FreeStructure Require Import PlanarPieces.
 From CaTTExp.Facts Require Import KernelPieces AssignedCoherenceArguments CompositeEvaluation GeneratorChecks
   MapPreservingImageAssignment PastingOrder PlanarCellImage PlanarMapValues PlanarImageRows
   PlanarImageFunctor PlanarSemanticAction PlanarSemanticDiagram PlanarDeclarationRows PlanarDeclarationAtom TreeEnumeration.
 Import ListNotations.
-
-Definition assignment_diagram_rows (D : look) (rho : nat -> nat) (v : nat -> list gcell)
-    (c i : nat) (side : bool) : list gcell :=
-  match D c with
-  | star => point_rows [GE (rho c)] i side
-  | _ =>
-      match base_of (view (D c)) with
-      | Some (args, _) =>
-          match Decide.names args with
-          | Some ins => flat_map (image v) (declaration_rows (D c) c ins i side)
-          | None => []
-          end
-      | None => []
-      end
-  end.
 
 Lemma assignment_diagram_rows_at_base D rho v c ins out i side :
   base_of (view (D c)) = Some (map var ins, var out) ->

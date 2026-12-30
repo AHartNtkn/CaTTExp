@@ -1,5 +1,6 @@
 (* Occurrence-sensitive decomposition of the kernel boundary of a node. *)
 From CaTTExp.Kernel Require Import Coherence.
+From CaTTExp.Facts Require Export PlanarAssignments.
 From CaTTExp.Facts Require Import BoundaryFaces.
 Import ListNotations.
 
@@ -9,12 +10,6 @@ Fixpoint list_slots {A} (xs : list A) : list (list A * A * list A) :=
   | [] => []
   | x :: tail => ([], x, tail) ::
       map (fun '(pre, current, post) => (x :: pre, current, post)) (list_slots tail)
-  end.
-
-Definition name_boundary (D : look) c : list (bool * nat) :=
-  match D c with
-  | cell _ _ _ (var a) (var b) => [(false, b); (true, a)]
-  | _ => []
   end.
 
 Definition local_boundary D c Gs : list (bool * gcell) :=

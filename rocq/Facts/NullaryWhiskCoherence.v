@@ -1,4 +1,5 @@
 (* The unique SC cell for plugging a nullary map into a directed globe. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import BoundaryFaces GeneratorChecks.
 Import ListNotations.
@@ -125,7 +126,7 @@ Local Lemma nullary_whisk_output c Ys Y :
 Proof.
   intro base. destruct (Nat.lt_trichotomy c p) as [less|[->|greater]].
   - rewrite outer in base by exact less. injection base as roots ->.
-    apply (f_equal Decide.names) in roots. rewrite !names_vars in roots.
+    apply (f_equal VariableNames.names) in roots. rewrite !names_vars in roots.
     injection roots as <-. now left.
   - rewrite plug in base. cbn [view base_of] in base. injection base as roots ->.
     destruct Ys; [now right|discriminate].

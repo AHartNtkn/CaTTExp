@@ -3411,6 +3411,36 @@ impl Elab {
         Ok(())
     }
 
+    /// The lemmas of canon/pairs.ktt, for the canonicity evaluator, as entries
+    /// of `Checker::core`. Nothing that the user has written is in scope
+    pub fn canon_lemmas(&mut self) -> R<()> {
+        if self.ck.core.contains_key("puniq") {
+            return Ok(());
+        }
+        let n = self.results.len();
+        let (file, defs) = (self.file.clone(), std::mem::take(&mut self.defs));
+        let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
+        let checks = self.checks.len();
+        let dir = std::path::Path::new("");
+        let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
+        if r.is_ok() {
+            r = self.run_source(include_str!("canon/pairs.ktt"), &dir.join("pairs.ktt"));
+        }
+        let mine = std::mem::replace(&mut self.defs, defs);
+        (self.sections, self.opaques, self.file) = (sections, opaques, file);
+        self.checks.truncate(checks);
+        let bad = self.results[n..].iter().find(|r| !r.ok).map(|e| format!("pairs.ktt:{}: {}", e.line, e.msg));
+        self.results.truncate(n);
+        r?;
+        match (bad, mine.get("puniq")) {
+            (None, Some(Def::Let { params, body, .. })) => {
+                self.ck.core.insert("puniq", (params.clone(), *body));
+                Ok(())
+            }
+            (e, _) => Err(e.unwrap_or("pairs.ktt has no puniq".into())),
+        }
+    }
+
     fn run_source(&mut self, src: &str, path: &std::path::Path) -> R<()> {
         let toks = lex(src)?;
         let items = Parser::new(toks).items()?;

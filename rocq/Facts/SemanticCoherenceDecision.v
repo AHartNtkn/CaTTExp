@@ -6,63 +6,13 @@ From CaTTExp.FreeStructure Require Import ChainFillers DirectedComplex Nu Planar
 From CaTTExp.Facts Require Import ChainCorrespondence CoherenceDecision ContractionReflexivityTyping OperationFreeTyping PieceFillers
   PlanarMapValues ResultTypeFormation TypedEqualityTowers TypedMapPieceFillers
   TypedPieceEquality TypedPieceFrames.
+From CaTTExp.Facts Require Export SemanticCoherence.
 Import ListNotations.
 
 Section SemanticCoherence.
 Context (Γ : list ty) (T : tree) (ambient : planar (tyat Γ) T).
 Local Abbreviation D := (tyat Γ).
 Local Abbreviation xs := (seq 0 (length Γ)).
-
-Definition semantic_piece_boundary g B l r
-    (P : forall C (typed : planar D C) (bound : g <= length (tree_inputs C)),
-      piece_cells D C typed g bound (levels B) ->
-      piece_cells D C typed g bound (levels B) -> Prop) : Prop :=
-  exists C (cut : connected_subtree C T) (bound : g <= length (tree_inputs C))
-    (x y : connected_piece_cells D T ambient C cut g bound (levels B)),
-    let typed := Logic.proj1 (connected_subtree_properties D T C cut) ambient in
-    base_of (view B) = Some (map var (tree_inputs C), var (root C)) /\
-    value_of D xs l (PieceFillers.kernel_top D T C ambient cut g bound _ x) /\
-    value_of D xs r (PieceFillers.kernel_top D T C ambient cut g bound _ y) /\
-    piece_lower_boundary Γ T C ambient cut g bound B x /\
-    piece_lower_boundary Γ T C ambient cut g bound B y /\
-    P C typed bound x y.
-
-Definition unique_piece_filler C (typed : planar D C) g bound k
-    (x y : piece_cells D C typed g bound k) : Prop :=
-  exists w : piece_cells D C typed g bound (S k),
-    piece_cell_filler D C typed g bound k x y w /\
-    forall w', piece_cell_filler D C typed g bound k x y w' ->
-      piece_cell_equal D C typed g bound (S k) w w'.
-
-(* Compare the interpreted identity cells, with their lower boundary
-   and component supplied by the equality tower. *)
-Definition semantic_equality_tower g B l r : Prop :=
-  exists C (cut : connected_subtree C T) (bound : g <= length (tree_inputs C))
-    n (x y : connected_piece_cells D T ambient C cut g bound n),
-    equality_piece_values Γ T C ambient cut g bound B l r n x y /\
-    piece_cell_equal D C (Logic.proj1 (connected_subtree_properties D T C cut) ambient)
-      g bound n x y.
-
-Definition semantic_SC (A : ty) : Prop :=
-  match A with
-  | star => False
-  | maps inputs target =>
-      exists ins out, inputs = map var ins /\ target = var out /\ PlanarMaps.unique_planar_map D T ins out
-  | cell To g B l r =>
-      semantic_piece_boundary g B l r
-        (fun C typed bound x y => unique_piece_filler C typed g bound (levels B) x y)
-  | cell Eq g B l r =>
-      match B with
-      | star => exists x, l = var x /\ r = var x /\ In x xs /\ D x = star
-      | cell Eq _ _ _ _ => semantic_equality_tower g B l r
-      | maps _ _ =>
-          semantic_piece_boundary g B l r
-            (fun C typed bound x y => piece_cell_equal D C typed g bound (levels B) x y)
-      | cell To h _ _ _ =>
-          semantic_piece_boundary h B l r
-            (fun C typed bound x y => piece_cell_equal D C typed h bound (levels B) x y)
-      end
-  end.
 
 Context (Σ : list opaque) (checked : definitions_ok Σ).
 Context (names : Permutation (tree_vars T) xs).
@@ -89,8 +39,8 @@ Qed.
 Local Lemma semantic_directed_boundary g B l r :
   derivable Σ (j_tm Γ l B) -> derivable Σ (j_tm Γ r B) ->
   operation_free l -> operation_free r ->
-  semantic_piece_boundary g B l r
-    (fun C typed bound x y => unique_piece_filler C typed g bound (levels B) x y) ->
+  semantic_piece_boundary Γ T ambient g B l r
+    (fun C typed bound x y => unique_piece_filler Γ C typed g bound (levels B) x y) ->
   SC D xs (cell To g B l r).
 Proof.
   intros typed_l typed_r free_l free_r (C & cut & bound & x & y & shape & left & right & _ & _ & unique).
@@ -102,7 +52,7 @@ Proof.
 Qed.
 
 Local Lemma semantic_equal_boundary g h B l r :
-  semantic_piece_boundary g B l r
+  semantic_piece_boundary Γ T ambient g B l r
     (fun C typed bound x y => piece_cell_equal D C typed g bound (levels B) x y) ->
   SC D xs (cell Eq h B l r).
 Proof.
@@ -149,7 +99,7 @@ Qed.
 
 Theorem kernel_SC_iff_semantic_SC A :
   derivable Σ (j_ty Γ A) -> operation_free_ty A ->
-  (SC D xs A <-> semantic_SC A).
+  (SC D xs A <-> semantic_SC Γ T ambient A).
 Proof.
   destruct A as [|inputs output|k g B l r]; intros formed free.
   - split; [intros (z & impossible); inversion impossible|contradiction].
@@ -224,7 +174,7 @@ Qed.
 
 Theorem semantic_sc_b_spec A :
   derivable Σ (j_ty Γ A) -> operation_free_ty A ->
-  (raw_sc_b D xs A = true <-> semantic_SC A).
+  (raw_sc_b D xs A = true <-> semantic_SC Γ T ambient A).
 Proof.
   intros formed free. rewrite raw_sc_b_spec by assumption || apply semantic_distinct || apply semantic_pasting.
   now apply kernel_SC_iff_semantic_SC.

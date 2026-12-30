@@ -4,16 +4,8 @@ From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import PlanarPieces PlanarMaps.
 From CaTTExp.Facts Require Import GeneratorWord KernelPieces PlanarMapValues
   SimultaneousWhiskCoherence.
+From CaTTExp.FreeStructure Require Export TotalMap.
 Import ListNotations.
-
-Definition shapeless T :=
-  forall V, In V (tree_vertices T) -> has_shape V = false.
-
-Fixpoint total_map (T : tree) : gcell :=
-  match T with
-  | Edge X => GE X
-  | Vertex (Glob c _) _ _ Ts => GN c (map total_map Ts)
-  end.
 
 Local Lemma shapeless_vertex P g Y Ts (S : shapeless (Vertex P g Y Ts)) :
   exists c, P = Glob c [].

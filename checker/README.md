@@ -28,6 +28,22 @@ CANON=1 ./cross-check.sh FILE.ktt                     # the same with the cells 
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
 
+## Vignette numbers
+
+Several threads add vignettes at once, so a number is reserved here before it is used: in a
+small commit to main that adds a line below, before the PR that adds the vignette. Take the
+next number after the last line and after the highest file in `vignettes/`. A PR whose number
+is taken by main or by an open PR renames its file before merging.
+
+| Number | Vignette | PR or thread |
+|---|---|---|
+| 205–207, 213 | homs at points over a base, all levels (213 was 204) | PR 4625 |
+| 208, 209 | (img), (fill), (cubes) | PR 4629 |
+| 210 | use₁ at every level | PR 4624 |
+| 211 | entries of a pasting context in any order | PR 4628 |
+| 212 | the grpd_k datum | PR 4630 |
+| 214–216 | elaborator fills and families (were 208–210) | PR 4633 |
+
 ## The second check
 
 `cross-check.sh` exports every check, every `let` and every coherence of the

@@ -87,6 +87,20 @@ Each move compares two cells X, Y over a generic context that contracts, and the
 4. The reversed arrow and its two composites (Lemma 2, Proposition 3), then (eqv), which vignette 127 has for the first gap. This is Theorem A.
 5. In the checker: the two reductions above, with the term of step 4 in the place of Inv(ev₁).
 
-Written so far, from step 1: the free arrow has no arrow from its end back to its start (vignette 237, `noback`; the arrow is in the last gap). Nothing else is written yet. Step 1 and the first half of step 2 do not need (E′). Theorem GT′ (`grpd-k-cotensor.md` §4) is not needed: `inner-gap-without-globes.md` replaces it.
+Written so far, from step 1: the free arrow has no arrow from its end back to its start (vignette 237, `noback`; the arrow is in the last gap). The core of I is written in a weaker form, see (S1) below. Nothing else is written yet. Step 1 and the first half of step 2 do not need (E′). Theorem GT′ (`grpd-k-cotensor.md` §4) is not needed: `inner-gap-without-globes.md` replaces it.
+
+**A shorter route (2026-12-30, evening).** This is a plan at argument level, and nobody has read it yet. Only (S1) is checked. It replaces fullness of K(H) → T by constructions of limit type, so fewer families have to be glued. T := I ⊗ U with ends i₀, i₁ : U → T, and D is a groupoid.
+
+*(S1) The core of I, up to an image.* Let a₀, a₁ be the ends of the free arrow I. Every point of Core(I) is *merely* one of them: there is Core(I) → Im(⊤ ⊔ ⊤ → Core(I)) over I, where Im is the one in (fill). Proof: Im(…) → Core(I) is monic by its construction, so (img) applies to it. Its full image P ⊂ I contains the two ends and is full, so the universal property of I gives a section I → P, hence Core(I) → Core(P) ≃ Core(Im(…)). No arrow of I is computed, and the ends need not be shown to be monic. *Terms:* written, and accepted by the checker of PR 4661 (they use its vignette 221). They go in as vignette 238 when that PR is on main. The weaker form is enough below, because every use has a monic or contractible target.
+
+*(S2) A test for left fibrations.* Say that q : X → T is a *left fibration* if an arrow of T (in the last gap) has exactly one lift from each lift of its source: [I, X] ≃ [I, T] ×_T X. **If q is a left fibration, and X has exactly one point over every point of Core(T), then q is an equivalence.** Proof: by (cubes), it is enough that a map V × Q → T, V a core and Q the object of all cubes, has exactly one lift. The x in Q over which it has a lift have the structure of Q: the corner by the second hypothesis, and the step x ↦ m(x, i) by the first. This is the proof of (E′) in vignettes 219 to 224, with another step. Uniqueness is the same statement for the diagonal of q.
+
+*(S3) Points and arrows of T.* A point of Core(T) is merely in the image of i₀ or i₁, by (S1) and Lemma 1. The maps i₀ and i₁ are fully faithful, and there is no arrow from i₁ to i₀ (vignette 237 for U = ⊤).
+
+*(S4) Maps out of T into a groupoid.* Let H be the object of the arrows i₀u → i₁v of T, with s, t : H → U. Given d₀, d₁ : U → D and β : d₀ s ≡ d₁ t over H, there is a map T → D with these values, and it is unique. Proof: let X be the object of a t : T with a point d : D, cells d ≡ d₀u for every arrow t → i₀u and d ≡ d₁v for every arrow t → i₁v, and the condition that these fit β. An arrow t → t′ restricts them from t to t′ and keeps d, since D is a groupoid. So X → T is a left fibration. Over i₀u and i₁v the point is determined, since the identity is the first arrow there. By (S2) X ≃ T. Uniqueness: the same with the cells c t ≡ c′ t in the place of d.
+
+*(S5) One gluing remains:* an arrow i₀u → i₂v of [2] ⊗ U is a composite over the middle, (2) of the groupoid note. Then its §§3 and 4 give Theorem A with (S4) in the place of its (1).
+
+What does not work: to define γ : d₀ ≡ d₁ directly, or the reversed arrow by transport, needs an arrow i₀u → i₁u for a general u. That is (cen), and it cannot be had without (C1′).
 
 **`grpd_k` for k ≥ 2.** [checker-grpd-k.md](checker-grpd-k.md).

@@ -29,9 +29,9 @@ Every result passes through `infer`. The Rocq check confirms the outcome is an o
 | R4, swapped legs | refused | refused |
 | R5, entries in another order | refused | refused |
 | R7, an index that differs by an interchange | refused | refused |
-| R8, a first structure whose ≡ entry is rebracketed | refused | refused |
+| R8, a first structure whose ≡ entry is rebracketed | refused (withdrawn, see Correction) | refused |
 
-R8 is ≈, so its refusal is a limit, not an error. Nothing was connected that is not ≈.
+Nothing was connected that is not ≈.
 
 ## 2. Can elaborating a let again at its arguments give a statement the user did not mean?
 
@@ -58,10 +58,14 @@ Checked: the four vignettes with the pragma were run on this head and on its bas
 
 ## Minor
 
-- m1: R8 shows that a first signature whose ≡ entry is only rebracketed is still two objects. That is not wrong, but it is worth listing under S73 beside the other limits.
+- m1: withdrawn (see Correction).
 - m2: `obj_map` caches failures as `None` per (x, y). That is fine within a file, since signatures are terms, but a comment would help a reader.
 
 ## Runs
 
 - **Native:** 244 (69 items) and 215 (50), 0 failed.
 - **Rocq:** 215 and 244 together, 152 accepted by both and 7 refused by both.
+
+## Correction (2026-12-30, later)
+
+m1 is withdrawn. I deleted the R8 probe file before keeping its text, and could not reproduce the refusal. Nine new probes of a first signature with a rebracketed ≡ entry were all accepted on this head: maps into and out of First, d on either side, a dropped identity, a → entry, two legs, a dimension-2 entry with a whisker split, and use inside a composite. The original R8 was most likely malformed and refused as a plain type mismatch. The verdict is unchanged.

@@ -331,7 +331,9 @@ legs in another order than on the sheet.
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in
   the word after the subwords of its first g_v inputs, and the tree pastes
-  to a cell in the gap with that many objects before the shapes. A tree
+  to a cell in the gap with that many objects before the shapes. The ends of
+  a cell of the context are variables: a composite that only reads as one,
+  like id₀(f) ; b, is refused (S178(b), vignette 124). A tree
   with no shape is a cell in every gap. mcomp shifts a whiskered cell's
   gap by the inputs before it. A globular coherence (vcomp, id, …) whose
   arguments are cells in gap g is an instance in gap g; cells of two gaps

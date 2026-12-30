@@ -1,6 +1,6 @@
 # Independent check: BREP transport at generators with compound faces
 
-*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger S52(b2′). Subject: `brep-compound-faces.md` §§2–4 (PR 1319). J_n(Q), T̂, P, ν as there. "Sketch" means the steps are named and checked for consistency, not written out. Nothing here is formalized. §§4–5 are new arguments and need a second reader.*
+*Thread "Verify the repaired inner interchange proof", 2026-12-22, ledger S52(b2′). Subject: `archive/brep-compound-faces.md` §§2–4 (PR 1319). J_n(Q), T̂, P, ν as there. "Sketch" means the steps are named and checked for consistency, not written out. Nothing here is formalized. §§4–5 are new arguments and need a second reader.*
 
 ## 1. Verdict
 

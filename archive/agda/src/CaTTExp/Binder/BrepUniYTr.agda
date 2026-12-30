@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- The translation of INIT into BREP with BrepCoh, uni_y included
--- (ledger S52 (b3), B.1 step 5; notes/brep-uni-y.md).
+-- (ledger S52 (b3), B.1 step 5; notes/archive/brep-uni-y.md).
 --
 -- BrepInit's translation takes the image of uni_y as a parameter
 -- (`Translation`). Here it is CaTTExp.Binder.BrepUniYGen's cell, built

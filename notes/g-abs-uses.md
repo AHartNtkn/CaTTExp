@@ -22,7 +22,7 @@ The Note's context is G `grpd_1` with a : ⊤ → G marked P, where P(a) says "e
 - So no hypothesis of the kernel is a free choice at each point. The universal clauses of `dist`, `dist-pres` and `cc` conclude marks, not data.
 - The Note agrees (its §6): "the fragment with only property hypotheses" remains open.
 
-So the Note is a result about the extension `declared-marks-extension.md`. There, a proof that eliminates (G-abs) is impossible, given the assumptions of its §2.
+So the Note is a result about the extension `archive/declared-marks-extension.md`. There, a proof that eliminates (G-abs) is impossible, given the assumptions of its §2.
 
 *Without marks* (t ≡ u in place of `inv`): the same answer. Hypotheses are objects, cells and identifications a ≡ b between given cells. None of them is a function of a point variable. So the counterexample cannot be written, and the question is open there too.
 
@@ -181,7 +181,7 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 **Admissible or derivable: which one do we need?** For (INV-grpd), admissibility means: if Γ, g ⊢ p_g `inv` is derivable, then so is Γ ⊢ p `inv`.
 - *It would be enough for every use in §3.* A context never holds a hypothesis about a bound g: it declares objects, cells and marks of given cells. In each use the premise is a derivation in Γ, g, produced in the course of the proof or handed over by a rule premise such as that of (T-hom-pt). So each use is an instance of the admissible form. An admissible rule adds no theorem in any context.
 - *What it costs.* A lemma such as (T-hom-pt) would then be a statement about derivations. Its witness is computed from the derivation of its premise and not by one term with that evidence plugged in. So it could not be checked once and used as an opaque definition: it would be rebuilt at every use. The assistant is meant to check large definitions once and use them by name. **So admissibility alone is no reason to drop the rule.** If (W) turns out admissible and not derivable, record that it adds no theorems, with this cost beside it.
-- *What it does not cover.* The extension with declared marks (`declared-marks-extension.md`), where a hypothesis can speak about all points g. There the rule would be needed.
+- *What it does not cover.* The extension with declared marks (`archive/declared-marks-extension.md`), where a hypothesis can speak about all points g. There the rule would be needed.
 - *Status.* Not proved. Replaying a derivation over G at the diagonal point turns p_g into p. Limits, FULL and residuals X\A_g with X constant replay directly. Two steps do not: internal homs [A_g, B_g] with a source that depends on g, and recursion out of an initial model with parameters that depend on g, which the kernel obtains by currying into such a hom.
 
 ## 8. Open items

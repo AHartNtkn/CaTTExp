@@ -69,7 +69,7 @@ The head has dimension **1** and its track has dimension **2**. The track type h
 
 The reason is precise: the stated terms are variables and `coh` applications. Neither listed coherence rule obtains an inverse from an `inv` annotation. Deleting such annotations therefore preserves every derivation. A finite strict 2-category then separates the forward and reverse track types.
 
-**Scope distinction.** The repository's broader marked calculus has an additional inverse rule, (DES), in `spec/03-invertibility-markings.md` §§3.3 and 3.9. That rule is absent from R3's self-contained L grammar; R3 instead mentions inverses when describing L⁺. The theorem here does **not** refute HR for a language that imports (DES). If R3 intends that additional rule implicitly, the inverse-enabled HR problem is not resolved by this counterexample. Both the distinction and the precise point where the proof stops applying are established below. [R3, Marks]
+**Scope distinction.** The repository's broader marked calculus has an additional inverse rule, (DES), in `spec/03-invertible-cells.md` §§3.3 and 3.9. That rule is absent from R3's self-contained L grammar; R3 instead mentions inverses when describing L⁺. The theorem here does **not** refute HR for a language that imports (DES). If R3 intends that additional rule implicitly, the inverse-enabled HR problem is not resolved by this counterexample. Both the distinction and the precise point where the proof stops applying are established below. [R3, Marks]
 
 | Question in R3 | Answer for the stated variables/`coh` grammar |
 |---|---|

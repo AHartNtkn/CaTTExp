@@ -92,8 +92,13 @@ legs in another order than on the sheet.
   only, so its rule is that one followed by (con) along c : x ≡ y in the gap g, with
   refl at the point. The export writes this derivation, and `eqvo` with (conβ)
   (S173, vignette 127).
-- Opaque definitions are unfolded, so opacity is not checked. A head of `con` is
-  written as the term `Con{…}` that it stands for.
+- An opaque definition is an operation symbol of the table (§10 of the sheet). It is
+  checked once, over the definitions before it, and an item that uses it does not see
+  its body. An item can rest on a definition that got no answer, and the replay prints
+  those by name (`opaque:NAME`). §10 has no blocks. So a definition that the type of
+  another one in its block mentions (`sFy` in vignette 176) is unfolded everywhere, and
+  for those opacity is not checked. A head of `con` is written as the term `Con{…}`
+  that it stands for.
 - A cell u ≡ v between maps has no gap in the checker, and in the table it stands
   in the first gap if it is an entry over ⋆ of the side `before`. The export writes
   that gap in the signature. Terms that use such an entry are not exported. No

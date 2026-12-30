@@ -35,8 +35,11 @@
 //! nodes too: `f v s G₁…G₈`, `p S t N F` and `h N F`. The items are
 //! `K` (accepted) and `R` (refused).
 //!
-//! Opaque definitions are unfolded: inside its block a definition may use the
-//! bodies of the others, and the rule of the sheet's §10 has no blocks.
+//! An opaque definition is written once, `O name body type entries…`, and a use
+//! of it is the operation symbol after those of the kernel (sheet §10). Inside
+//! its block a definition may use the bodies of the others, and §10 has no
+//! blocks. So a definition that the type of another one in its block mentions
+//! is unfolded everywhere (`Checker::shown`).
 //!
 //! A coherence between cells in the last gap is applied by the checker to
 //! cells in any gap. In the Rocq kernel these are two coherences, and the
@@ -93,6 +96,10 @@ fn first_gap(ck: &Checker, es: &[Entry], stars: &[Star], j: usize) -> bool {
         }
 }
 
+/// `symbol_count` of rocq/Kernel/Operations.v: the symbols of src/core.ktt,
+/// which is read only when a file needs it
+const KERNEL_SYMBOLS: usize = 8;
+
 #[derive(Default)]
 pub struct RExport {
     pub out: String,
@@ -122,6 +129,14 @@ pub struct RExport {
     unfolded_heads: HashSet<HeadId>,
     /// an opaque definition was unfolded in the item
     unfolded: bool,
+    /// the opaque definitions with a line of their own, and their symbols, and
+    /// those that are unfolded because they have none
+    defs: HashMap<OpqId, Option<usize>>,
+    def_count: usize,
+    /// definitions with `shown` ones unfolded in their types
+    opened: HashMap<OpqId, OpqId>,
+    open_memo: HashMap<(TmId, u32), TmId>,
+    seen: usize,
     pub accepted: usize,
     /// lets passed to `check` (S174), and how many of them were exported
     pub lets: usize,
@@ -157,6 +172,10 @@ impl RExport {
         self.chain.clear();
         self.heads.clear();
         self.unfolded_heads.clear();
+        self.defs.clear();
+        self.opened.clear();
+        self.seen = 0;
+        self.open_memo.clear();
         self.out.push_str("file\n");
     }
 
@@ -689,7 +708,10 @@ impl RExport {
         }
         if let Some((vs, t)) = ck.con_terms.get(&o).cloned() {
             let sub = vs.into_iter().zip(a.iter().copied()).collect();
-            let t = ck.st.subst_tm(t, &sub, &mut HashMap::new());
+            let mut t = ck.st.subst_tm(t, &sub, &mut HashMap::new());
+            if !ck.shown.is_empty() {
+                t = self.open_tm(ck, t);
+            }
             return self.tm(ck, sc, t);
         }
         if d.prim {
@@ -724,9 +746,144 @@ impl RExport {
             }
             return Ok(self.line(format!("i {} {} {}{}", (d.name == "eqvo") as u8, g, b2, join(&xs))));
         }
+        if let Some(h) = self.define(ck, o) {
+            let xs = self.args(ck, sc, a)?;
+            return Ok(self.line(format!("o {}{}", h, join(&xs))));
+        }
         self.unfolded = true;
         let t = ck.st.inst_tm1(d.body, a);
         self.tm(ck, sc, t)
+    }
+
+    /// The symbol of an opaque definition, which is written at its first use.
+    /// None if it can't be one: a label in its context, a body that is a
+    /// variable (§10), or a part that is not exported
+    fn define(&mut self, ck: &mut Checker, o: OpqId) -> Option<usize> {
+        if let Some(&h) = self.defs.get(&o) {
+            return h;
+        }
+        let d = ck.st.opqs[o as usize].clone();
+        let n = ck.st.ctxs.get(d.ctx).len();
+        let before = std::mem::take(&mut self.unfolded);
+        let r = self.open_ctx(ck, d.ctx, &vec![1; n], None).and_then(|(s, tys, ts)| {
+            let (a, mut w) = (ck.st.inst_ty(d.ty, &ts), ck.st.inst_tm1(d.body, &ts));
+            // the context and the type are open already
+            if !ck.shown.is_empty() {
+                self.open_defs(ck);
+                w = self.open_tm(ck, w);
+            }
+            if matches!(ck.st.tmd(w), Tm::Var(_)) {
+                return Err("a variable".into());
+            }
+            let (a, w) = (self.ty(ck, &s, a)?, self.tm(ck, &s, w)?);
+            Ok(format!("{} {}{}", w, a, join(&tys)))
+        });
+        self.unfolded = before;
+        let h = match r {
+            Ok(s) => {
+                writeln!(self.out, "O opaque:{} {}", d.name, s).unwrap();
+                self.def_count += 1;
+                Some(KERNEL_SYMBOLS + self.def_count - 1)
+            }
+            _ => None,
+        };
+        self.defs.insert(o, h);
+        h
+    }
+
+    /// t with the `shown` definitions unfolded, also in the types of the others
+    fn open_tm(&mut self, ck: &mut Checker, t: TmId) -> TmId {
+        // what a term becomes depends on `shown` and `opened` only, so one
+        // memory serves all terms until `opened` grows
+        let mut memo = std::mem::take(&mut self.open_memo);
+        let mut cur = t;
+        loop {
+            let next = ck.st.map_tm(cur, 0, &mut |st, n, _| {
+                let Tm::Opq(o, a) = n else { return None };
+                if ck.shown.contains(o) {
+                    let b = st.opqs[*o as usize].body;
+                    return Some(st.inst_tm1(b, a));
+                }
+                let o2 = *self.opened.get(o)?;
+                let a = a.clone();
+                Some(st.tm(Tm::Opq(o2, a)))
+            }, &mut memo);
+            if next == cur {
+                self.open_memo = memo;
+                return cur;
+            }
+            cur = next;
+        }
+    }
+
+    fn open_ty(&mut self, ck: &mut Checker, t: TyId) -> TyId {
+        match ck.st.tyd(t).clone() {
+            Ty::Star => t,
+            Ty::Multi(xs, z) => {
+                let xs = xs.iter().map(|&x| self.open_tm(ck, x)).collect();
+                let z = self.open_tm(ck, z);
+                ck.st.multi(xs, z)
+            }
+            Ty::Arr(b, x, y) | Ty::Eqv(b, x, y) | Ty::Gap(_, b, x, y) => {
+                let b2 = self.open_ty(ck, b);
+                let (x, y) = (self.open_tm(ck, x), self.open_tm(ck, y));
+                match ck.st.tyd(t).clone() {
+                    Ty::Eqv(..) => ck.st.ty(Ty::Eqv(b2, x, y)),
+                    Ty::Gap(g, ..) => ck.st.ty(Ty::Gap(g, b2, x, y)),
+                    _ => ck.st.arr(b2, x, y),
+                }
+            }
+        }
+    }
+
+    /// The definitions so far, with `shown` ones unfolded in their types
+    fn open_defs(&mut self, ck: &mut Checker) {
+        while self.seen < ck.st.opqs.len() {
+            let o = self.seen as OpqId;
+            self.seen += 1;
+            let d = ck.st.opqs[o as usize].clone();
+            if d.prim || ck.shown.contains(&o) || self.opened.values().any(|&p| p == o) {
+                continue;
+            }
+            let es = ck.st.ctxs.get(d.ctx).clone();
+            let es2: Vec<Entry> = es.iter().map(|e| Entry { ty: self.open_ty(ck, e.ty) }).collect();
+            let (ctx, ty) = (ck.st.ctxs.intern(es2), self.open_ty(ck, d.ty));
+            if (ctx, ty) != (d.ctx, d.ty) {
+                let body = self.open_tm(ck, d.body);
+                self.open_memo.clear();
+                self.opened.insert(o, ck.st.opqs.len() as OpqId);
+                ck.st.opqs.push(OpqDef { ctx, ty, body, ..d });
+            }
+        }
+    }
+
+    /// An item with the `shown` definitions unfolded
+    fn open_item(&mut self, ck: &mut Checker, vs: &[VarId], a: TyId, w: TmId) -> (Vec<VarId>, TyId, TmId) {
+        if ck.shown.is_empty() {
+            return (vs.to_vec(), a, w);
+        }
+        self.open_defs(ck);
+        let mut to = HashMap::new();
+        let mut us = vec![];
+        for &v in vs {
+            let i = ck.st.vars[v as usize].clone();
+            let t = ck.st.subst_ty(i.ty, &to, &mut HashMap::new());
+            let t = self.open_ty(ck, t);
+            if t == i.ty {
+                us.push(v);
+                continue;
+            }
+            let x = ck.st.fresh_var(&i.name, t);
+            if let Some(&d) = ck.grpd_datum.get(&v) {
+                ck.grpd_datum.insert(x, d);
+            }
+            let y = ck.st.var(x);
+            to.insert(v, y);
+            us.push(x);
+        }
+        let a = ck.st.subst_ty(a, &to, &mut HashMap::new());
+        let w = ck.st.subst_tm(w, &to, &mut HashMap::new());
+        (us, self.open_ty(ck, a), self.open_tm(ck, w))
     }
 
     /// A coherence over n objects, a map x between them and more entries.
@@ -1091,6 +1248,9 @@ impl RExport {
     }
 
     fn item(&mut self, ck: &mut Checker, vs: &[VarId], a: TyId, w: TmId) -> R<String> {
+        let given = (vs.to_vec(), a, w);
+        let (vs, a, w) = self.open_item(ck, vs, a, w);
+        let opened = (vs.clone(), a, w) != given;
         // every key of these tables has the id of a scope, and the scopes of
         // earlier items are seldom met again: keeping them only costs memory
         self.memo.clear();
@@ -1102,8 +1262,8 @@ impl RExport {
         self.datum = *self.data.entry(data).or_insert(k);
         let mut sc = self.with_gap(Scope::default(), None);
         let mut tys = vec![];
-        self.unfolded = false;
-        for &v in vs {
+        self.unfolded = opened;
+        for &v in &vs {
             self.entry(ck, &mut sc, &mut tys, v, 1)?;
         }
         let (a, w) = (self.ty(ck, &sc, a)?, self.tm(ck, &sc, w)?);
@@ -1116,48 +1276,8 @@ impl RExport {
                 writeln!(self.out, "K {} {}", label, s).unwrap();
                 self.accepted += 1;
             }
-            // Unfolded one head at a time, a body can meet an argument whose
-            // type still has another head of the same block. So the item is
-            // written once more, unfolded as a whole.
-            Err(e) if e.starts_with("argument for ") => match self.unfolded_item(ck, vs, a, w) {
-                Some(Ok(s)) => {
-                    writeln!(self.out, "K {} {}", label, s).unwrap();
-                    self.accepted += 1;
-                }
-                Some(Err(e)) => self.skip(label, e),
-                None => self.skip(label, e),
-            },
             Err(e) => self.skip(label, e),
         }
-    }
-
-    /// The item with its opaque definitions unfolded, if it has any.
-    fn unfolded_item(&mut self, ck: &mut Checker, vs: &[VarId], a: TyId, w: TmId) -> Option<R<String>> {
-        let mut to = HashMap::new();
-        let mut any = false;
-        let mut us = vec![];
-        for &v in vs {
-            let i = ck.st.vars[v as usize].clone();
-            let t = ck.st.subst_ty(i.ty, &to, &mut HashMap::new());
-            let u = ck.st.unfold_ty(t);
-            any |= u != t;
-            let x = ck.st.fresh_var(&i.name, u);
-            if let Some(&d) = ck.grpd_datum.get(&v) {
-                ck.grpd_datum.insert(x, d);
-            }
-            let y = ck.st.var(x);
-            to.insert(v, y);
-            us.push(x);
-        }
-        let w = ck.st.subst_tm(w, &to, &mut HashMap::new());
-        let a = ck.st.subst_ty(a, &to, &mut HashMap::new());
-        let (w2, a2) = (ck.st.unfold_tm(w), ck.st.unfold_ty(a));
-        any |= w2 != w || a2 != a;
-        let r = any.then(|| self.item(ck, &us, a2, w2));
-        for x in us {
-            ck.grpd_datum.remove(&x);
-        }
-        r
     }
 
     /// A coherence, over its own context

@@ -89,7 +89,8 @@ let coh d a s = let (d', a') = composite in
 
 (* ** Reading *)
 type node = T of tm | Y of ty | S of sg | F of family | W of value
-type item = Accepted of string * ty list * tm * ty | Refused of string * ty list * tm * ty
+(* a definition is an opaque one, and the later items name it by its symbol *)
+type item = Accepted of string * ty list * tm * ty | Refused of string * ty list * tm * ty | Definition of string * ty list * tm * ty
 let read file : item list =
   let nodes = ref (Array.make 1024 (Y Star)) and count = ref 0 in
   let add x = if !count = Array.length !nodes then nodes := Array.append !nodes !nodes; !nodes.(!count) <- x; incr count in
@@ -174,6 +175,7 @@ let read file : item list =
           match k with "P" -> Proj (tm x) | "V" -> Over (tm x) | _ -> Field (ty x, [])) :: es in
         add (S (snd (shared (Sg ((if d = "first" then First else Last), List.fold_left entry [] l)))))
     | "K" :: name :: t :: a :: g -> items := Accepted (name, List.rev_map ty g, tm t, ty a) :: !items
+    | "O" :: name :: t :: a :: g -> items := Definition (name, List.rev_map ty g, tm t, ty a) :: !items
     | "R" :: name :: t :: a :: g -> items := Refused (name, List.rev_map ty g, tm t, ty a) :: !items
     | _ -> failwith ("not a line of an export: " ^ s) in
   let ic = open_in file in
@@ -201,7 +203,7 @@ let rec verdict ?(again = false) g t a =
   ignore (Unix.alarm 0);
   match r with Some r -> r | None -> clear (); verdict ~again:true g t a
 let only = Option.map (String.split_on_char ',') (Sys.getenv_opt "ONLY")
-let chosen_items = match only with None -> Fun.id | Some l -> List.filter (function Accepted (n, _, _, _) | Refused (n, _, _, _) -> List.mem n l)
+let chosen_items = match only with None -> Fun.id | Some l -> List.filter (function Accepted (n, _, _, _) | Refused (n, _, _, _) -> List.mem n l | Definition _ -> true)
 let first_line s = List.hd (String.split_on_char '\n' s)
 (* the items where the two kernels are known to differ: a name and the reason on each line of the file KNOWN *)
 let differs : (string * string) list = match Sys.getenv_opt "KNOWN" with None -> [] | Some f ->
@@ -215,7 +217,11 @@ let run_file file =
   let good = ref 0 and controls = ref 0 and listed = ref 0 and bad = ref [] and undecided = ref [] and exhausted = ref [] in
   let agrees count name = if List.mem_assoc name differs then bad := (name, "agrees, and is listed as an item where the kernels differ") :: !bad else incr count in
   let fail name e = if List.mem_assoc name differs then incr listed else bad := (name, e) :: !bad in
-  List.iter (function
+  definitions := [];
+  let rec check = function
+    | Definition (name, g, t, a) ->      (* its body is not a variable (§10) *)
+        (match t with Var _ -> fail name "the body of a definition is a variable" | _ -> check (Accepted (name, g, t, a)));
+        definitions := !definitions @ [{ arity = g; result = a; body = t }]
     | Accepted (name, g, t, a) -> (match verdict g t a with
         | Ok () -> agrees good name
         | Error No_answer -> undecided := name :: !undecided
@@ -226,7 +232,8 @@ let run_file file =
         | Ok () -> fail name "accepted, and kcheck refuses it"
         | Error No_answer -> undecided := name :: !undecided
         | Error Side_budget_exhausted -> exhausted := name :: !exhausted
-        | Error (Refusal e) -> agrees controls name; if Sys.getenv_opt "SHOW" <> None then Printf.printf "  refused, as by kcheck, %s: %s\n" name (show e))) (chosen_items (read file));
+        | Error (Refusal e) -> agrees controls name; if Sys.getenv_opt "SHOW" <> None then Printf.printf "  refused, as by kcheck, %s: %s\n" name (show e)) in
+  List.iter check (chosen_items (read file));
   List.iter (fun (name, e) -> Printf.printf "  %s: %s\n" name (if Sys.getenv_opt "SHOW" <> None then e else first_line e)) (List.rev !bad);
   if !exhausted <> [] then
     Printf.printf "  signature side check ran out of fuel at %d: %s\n" side_fuel (String.concat " " (List.rev !exhausted));

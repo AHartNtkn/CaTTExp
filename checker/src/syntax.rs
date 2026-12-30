@@ -1150,6 +1150,35 @@ impl Store {
         o2
     }
 
+    /// The opaque definitions that the context and the type of o mention, also
+    /// in the contexts and types of the primitive heads there
+    pub fn opqs_in_interface(&mut self, o: u32) -> Vec<u32> {
+        let d = self.opqs[o as usize].clone();
+        let mut ts = vec![];
+        for e in self.ctxs.get(d.ctx).clone() {
+            self.ty_tms(e.ty, &mut ts);
+        }
+        self.ty_tms(d.ty, &mut ts);
+        let mut met = vec![];
+        for t in ts {
+            self.map_tm(t, 0, &mut |_, n, _| {
+                if let Tm::Opq(p, _) = n {
+                    if !met.contains(p) { met.push(*p); }
+                }
+                None
+            }, &mut HashMap::new());
+        }
+        let mut out = vec![];
+        for p in met {
+            if self.opqs[p as usize].prim {
+                if p < o { out.extend(self.opqs_in_interface(p)); }
+            } else {
+                out.push(p);
+            }
+        }
+        out
+    }
+
     /// the terms of a type, its bases' included
     fn ty_tms(&self, t: TyId, out: &mut Vec<TmId>) {
         match self.tyd(t).clone() {

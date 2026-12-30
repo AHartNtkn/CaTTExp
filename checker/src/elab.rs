@@ -4072,6 +4072,7 @@ impl Elab {
     }
 
     fn close_opaque(&mut self, blk: &str, _open_line: usize, end_line: usize, lets: Vec<(String, Item)>) {
+        let first = self.ck.st.opqs.len() as OpqId;
         for (lname, it) in lets {
             let t0 = Instant::now();
             let c0 = self.ck.cnt.clone();
@@ -4083,6 +4084,12 @@ impl Elab {
             };
             let r = stats::measure(&self.ck, &mut self.sizes, false, &self.file.clone(), &format!("opaque {}: {}", blk, lname), line, ok, false, msg, None, None, t0.elapsed(), &c0);
             self.results.push(r);
+        }
+        for o in first..self.ck.st.opqs.len() as OpqId {
+            if !self.ck.st.opqs[o as usize].prim {
+                let ps = self.ck.st.opqs_in_interface(o);
+                self.ck.shown.extend(ps.into_iter().filter(|&p| p >= first));
+            }
         }
     }
 

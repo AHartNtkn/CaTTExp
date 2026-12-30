@@ -24,6 +24,12 @@
 //! **A composite t** = L ◃ (x₁ ; … ; x_r) ▹ R: □_t is the composite of the
 //! cells (ev₁ ▹ L) ⊗ x_k, whiskered, and each of them has Inv by the first
 //! step. The earlier factor being pseudo gives nothing, as it should.
+//!
+//! **mix.** For m : (A, B ▸ Z), □_m is its square at the universal arrows of
+//! A and B (`mixed` of core.ktt, so its entries are those of (prod)), and
+//! `(e : Mix(m))` stands for the entries of Inv(□_m). The square of m at
+//! arrows a, b is □_m at their names, as above, and □ of m ∘ (u, v) and of
+//! m ; r are squares of m, restricted and composed with r.
 
 use crate::check::Checker;
 use crate::grpd::{ArrowName, Gen};
@@ -764,7 +770,7 @@ impl Checker {
     /// ii are X and its Inv there
     fn inv_between(&mut self, g: &Gen, x: TmId, y: TmId, sig: &[TmId], xi: TmId, ii: El) -> R<El> {
         let args: Vec<TmId> = g.vs.iter().map(|&v| self.st.var(v)).collect();
-        let (_, s, t) = self.cell_of(x)?;
+        let (_, s, _) = self.cell_of(x)?;
         let (ct2, s2, t2) = self.cell_of(y)?;
         let ((mt, a, b), (mt2, a2, b2)) = (self.cell_of(s)?, self.cell_of(s2)?);
         if mt != mt2 {
@@ -1085,7 +1091,7 @@ impl Checker {
             if cells.iter().any(|c| c.1 == m || c.2 == m) {
                 continue;
             }
-            let mut chain = |me: &mut Self, o: TmId| -> R<Option<TmId>> {
+            let chain = |me: &mut Self, o: TmId| -> R<Option<TmId>> {
                 let mut into = vec![];
                 for c in &cells {
                     let tc = me.infer(c.1)?;

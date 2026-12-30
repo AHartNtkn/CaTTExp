@@ -73,7 +73,7 @@ Call these **positive**. Write a < b if a path of wires goes up from a to b. Cal
 - The only other layout is α, β, γ. There is a cell from the first to the second, `ich(α, β)` with γ after it.
 - The same term is refused backwards, and so is the reversed interchanger as a coherence.
 
-All of this is in vignette 224.
+All of this is in vignette 225.
 
 ## 4. Test
 
@@ -88,7 +88,7 @@ All of this is in vignette 224.
 | Each drag between them, written as a whiskered `ich` | 72 of 100 accepted |
 | The filler asked for a cell back | refused 100 of 100 times |
 
-The 28 drags that fail do so because a whisker's argument has to be rebracketed first, or a vertex has a composite boundary, and the inserter does not do that. This is a limit of the elaborator (S191), not of the rule: the coherences of the first row are the same drags.
+The 28 drags that fail do so because a whisker's argument has to be rebracketed first, or a vertex has a composite boundary, and the inserter does not do that. This is a limit of the elaborator (S198), not of the rule: the coherences of the first row are the same drags.
 
 ## 5. Where it stops
 
@@ -101,7 +101,7 @@ The 28 drags that fail do so because a whisker's argument has to be rebracketed 
 - s : c → a, and r : a ; b → a′ ; b′ above it,
 - a rule R : r → (q first, then p), with p : a → a′ and q : b → b′. Its target is the ∂⁻ layout of the picture with p and q side by side.
 
-Before the step the picture has one layout: s, r. Applying R gives s, q, p. But the new picture has s and p on the left and q on the right, so its ∂⁻ layout is q, s, p. There is a cell from q, s, p to s, q, p, and none back. So R does not give a cell from the reading of the old picture to the reading of the new one (vignette 224; also in the first script). An editor for pictures has to keep the heights after a rewrite, or work in one hom or with pseudo cells, where drags have inverses.
+Before the step the picture has one layout: s, r. Applying R gives s, q, p. But the new picture has s and p on the left and q on the right, so its ∂⁻ layout is q, s, p. There is a cell from q, s, p to s, q, p, and none back. So R does not give a cell from the reading of the old picture to the reading of the new one (vignette 225; also in the first script). An editor for pictures has to keep the heights after a rewrite, or work in one hom or with pseudo cells, where drags have inverses.
 
 **Higher cells.** Pictures of dimension 3 and more are not treated. A 3-cell can be shown as a sequence of layouts.
 
@@ -120,4 +120,4 @@ What the paper says is unchecked (see the top). The right column is my inference
 
 ## 7. What is left
 
-S191 in [`open-issues.md`](open-issues.md): positive pictures as input and output of the surface, the 28 drags, and a second reading of §2.
+S198 in [`open-issues.md`](open-issues.md): positive pictures as input and output of the surface, the 28 drags, and a second reading of §2.

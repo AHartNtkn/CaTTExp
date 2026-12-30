@@ -1,4 +1,4 @@
--- Vignette 224. Drawn 2-cells (notes/drawn-two-cells.md): a picture without
+-- Vignette 225. Drawn 2-cells (notes/drawn-two-cells.md): a picture without
 -- heights is read as its ∂⁻ layout, right vertices first; a vertex can be
 -- dragged in one direction only.
 import "prelude.ktt"

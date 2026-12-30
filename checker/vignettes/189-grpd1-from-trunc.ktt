@@ -1,0 +1,17 @@
+-- Vignette 189. The grpd₁ datum of a truncated object (sheet §9: "C also
+-- has the grpd_{max(n+1,1)} datum of chapter 3"; review M-3 of PR 4578). From
+-- the entries (s, ε) of `Trunc(C, n)` at n = −1, c_C : src ≡ tgt and d_C :
+-- |c_C| ≡ ev₁ are built by uniqueness of maps and of cells into C (tc_eq and
+-- tc_cell, src/trunccum.rs); at n = −2 the datum is raised to n = −1 first
+-- (tc_up). use₁ then makes every cell of level 1 into C invertible. At n = 0
+-- this is not built yet, so the datum is refused there (S94).
+import "prelude.ktt"
+
+check "a proposition is grpd 1: use₁" (W : *) (C : *) {trunc_C : Trunc(C, -1)} (f g : W -> C) (t : f -> g) : g -> f := inv_l(t)
+check "a proposition is grpd 1: use₁ at a multimap" (V W : *) (C : *) {trunc_C : Trunc(C, -1)} (f g : (V, W |> C)) (t : f -> g) : g -> f := inv_l(t)
+check "a contractible object is grpd 1: use₁" (W : *) (C : *) {trunc_C : Trunc(C, -2)} (f g : W -> C) (t : f -> g) : g -> f := inv_l(t)
+check "use₁ at level 2 from a proposition" (W : *) (C : *) {trunc_C : Trunc(C, -1)} (f g : W -> C) (a b : f -> g) (t : a -> b) : b -> a := inv_l(t)
+let gid {W : *} {C : *} {grpd_C : Grpd(C, 1)} (f g : W -> C) (t : f -> g) : g -> f := inv_l(t)
+check "the datum is passed to a let's Grpd parameter" (W : *) (C : *) {trunc_C : Trunc(C, -1)} (f g : W -> C) (t : f -> g) : g -> f := gid(f, g, t)
+fail "not at n = 0 yet" (W : *) (C : *) {trunc_C : Trunc(C, 0)} (f g : W -> C) (t : f -> g) : g -> f := inv_l(t)
+fail "an object without data is not grpd 1" (W : *) (C : *) (f g : W -> C) (t : f -> g) : g -> f := inv_l(t)

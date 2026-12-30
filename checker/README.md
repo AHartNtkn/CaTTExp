@@ -55,10 +55,10 @@ Result on 2026-12-30, with the lets of every file (S176): 38,691 items accepted 
 both, 255 refused by both, 3 known differences (in `rocq/Tests/replay-known.txt`),
 24 other verdicts, and 382 items without an answer from the table in 20 seconds.
 The other verdicts are S178: 14 items that use the grpd₁ datum, and 10 coherences of
-vignette 163. 2,838 of the 2,862 lets are exported; the others are a cell in a slot
-beside other maps, or a former the table does not have. `src/core.ktt` and the opaque
-files are in the list with their lets, and a vignette that imports `client.ktt`
-exports its lets too. A check or let under a grpd₁ datum is exported with that datum,
+vignette 163, and they are listed in `rocq/Tests/replay-known.txt`. 2,838 of the 2,862 lets are exported; the others are a cell in a slot
+beside other maps, or a former the table does not have. The opaque files are in the list
+with their lets. A vignette that imports `client.ktt` exports its lets too, and
+vignette 100 exports the lets of `core.ktt`, which cannot be checked alone. A check or let under a grpd₁ datum is exported with that datum,
 and a variable's Inv is written as the derivation from it. A coherence that several
 files import is counted in each, and so is an item without an answer. Most items
 without an answer are large bodies of vignettes 100 to 164 that take longer than

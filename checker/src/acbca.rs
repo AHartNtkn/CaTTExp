@@ -8816,13 +8816,13 @@ impl Checker {
                                                             let (_, fx, fy) = self.eq_ends(*f)?;
                                                             if !(i + 1 < kf0.len() && fx != fy && !ex2h.iter().any(|e| e.1 == *f)) { continue; }
                                                             let nlast = kf0.len() - 2;
-                                                            for (k_, e) in [("s", fx), ("t", fy)] { if i == nlast && k_ == "t" { continue; } if String::from("").split(',').any(|x| x == format!("{}{}", i, k_)) { continue; } if !matches!(self.st.tmd(e), Tm::Var(_)) && !ex2h.iter().any(|q| q.1 == e) { ex2h.push((format!("!kf{}{}", i, k_), e)); } }
+                                                            for (k_, e) in [("s", fx), ("t", fy)] { if i == nlast && k_ == "t" { continue; } if !matches!(self.st.tmd(e), Tm::Var(_)) && !ex2h.iter().any(|q| q.1 == e) { ex2h.push((format!("!kf{}{}", i, k_), e)); } }
                                                             ();
                                                             ex2h.push((format!("!kf{}", i), *f));
                                                         }
                                                     }
                                                 }
-                                                let h1 = if h1.is_err() { run(self, "H1b", pp, h1r, { let unf: Vec<String> = String::from("").split(',').map(|x| format!("!g{}", x)).collect(); let dropg: Vec<String> = String::from("!g18").split(',').map(|x| x.to_string()).collect(); let mut v: Vec<(String, TmId)> = ex2h.iter().filter(|x| !dropg.contains(&x.0)).map(|x| if unf.contains(&x.0) { (format!("V{}", &x.0[2..]), x.1) } else { x.clone() }).collect(); v.extend(h1f.iter().cloned()); v.extend(h1bf.iter().cloned()); v }) } else { h1 };
+                                                let h1 = if h1.is_err() { run(self, "H1b", pp, h1r, { let unf: Vec<String> = vec!["!g".to_string()]; let dropg: Vec<String> = vec!["!g18".to_string()]; let mut v: Vec<(String, TmId)> = ex2h.iter().filter(|x| !dropg.contains(&x.0)).map(|x| if unf.contains(&x.0) { (format!("V{}", &x.0[2..]), x.1) } else { x.clone() }).collect(); v.extend(h1f.iter().cloned()); v.extend(h1bf.iter().cloned()); v }) } else { h1 };
                                                 {}
                                                 let hx = hcw(self, y1, ee)?;
                                                 let dl = self.mf_etr(epm, hx)?;

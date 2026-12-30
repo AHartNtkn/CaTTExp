@@ -23,15 +23,17 @@ bash $T/sharing.sh "$B/kernel.ml"
 
 if [ -z "$OUT" ]; then OUT=$(mktemp -d); trap 'rm -rf "$OUT"' EXIT; fi
 mkdir -p "$OUT"; rm -f "$OUT"/*.rx "$OUT"/*.txt
-# core.ktt and the opaque files that stand alone are checked as files; client.ktt
-# needs an implementation of Add, so its lets are exported by its importers (S176)
-[ $# -gt 0 ] || set -- vignettes/[0-9]*.ktt src/core.ktt vignettes/opaque/nat-base.ktt vignettes/opaque/add-v1.ktt vignettes/opaque/add-v2.ktt
+# the opaque files that stand alone are checked as files. client.ktt needs an
+# implementation of Add, so its lets are exported by its importers, and core.ktt
+# needs the prelude's names, so vignette 100 exports its lets (S176)
+[ $# -gt 0 ] || set -- vignettes/[0-9]*.ktt vignettes/opaque/nat-base.ktt vignettes/opaque/add-v1.ktt vignettes/opaque/add-v2.ktt
 ulimit -s unlimited 2>/dev/null || ulimit -s "$(ulimit -H -s)"
 export OUT B KNOWN=$T/replay-known.txt
 # a vignette that kcheck fails on is reported by the corpus check, not here
 printf '%s\n' "$@" | xargs -P 4 -I{} sh -c '
   f=$OUT/$(basename "$1" .ktt)
-  ./target/release/kcheck --quiet --rocq "$f.rx" --rocq-imported-lets client.ktt "$1" > /dev/null 2> "$f.export.txt" || true
+  imp=client.ktt; [ "$1" = vignettes/100-universe.ktt ] && imp=client.ktt,core
+  ./target/release/kcheck --quiet --rocq "$f.rx" --rocq-imported-lets "$imp" "$1" > /dev/null 2> "$f.export.txt" || true
   if [ ! -s "$f.rx" ]; then echo "$1: nothing was exported"; else "$B/replay" "$f.rx"; fi > "$f.txt" 2>&1 || echo "$1" >> "$OUT/failed.txt"' _ {}
 cat $(ls "$OUT"/*.txt | grep -v 'export.txt\|failed.txt') | grep -v ', 0 known differences, 0 without an answer, 0 with another verdict' || true
 echo "not exported:"

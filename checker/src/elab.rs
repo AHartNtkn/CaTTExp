@@ -76,6 +76,8 @@ pub struct Elab {
     pub imported: Vec<String>,
     /// reading core.ktt
     in_core: bool,
+    /// reading core.ktt or trunc1.ktt
+    in_own: bool,
     /// reading the checker's own files (the prelude, core.ktt): their
     /// coherences give the canonical names (`Store::gen_names`)
     own_src: bool,
@@ -251,6 +253,7 @@ impl Elab {
             results: vec![],
             imported: vec![],
             in_core: false,
+            in_own: false,
             own_src: false,
             file: String::new(),
             canon: HashMap::new(),
@@ -1447,44 +1450,25 @@ impl Elab {
     }
 
 
-    /// A cone over a limit's diagram, elaborated leg by leg with the type
-    /// each leg must have: W -> θ_j at an object entry j, and
-    /// c_x ; θ_j -> c_y at an arrow entry j : x -> y (S73(a): holes in
-    /// cones get their type). Legs without holes are elaborated as before.
+    /// The components of a map out of w into a limit, one per entry. A
+    /// component that needs its type (S73(a): holes in cones) gets the
+    /// type of its entry at w and the components before it.
     fn lim_cone(&mut self, b: BrepId, w: TmId, es_in: &[Expr]) -> R<Vec<TmId>> {
-        if let Some(legs) = self.ck.cone_legs(b) {
-            // a cone (item 4): leg j has type W → A_j
-            let s = self.ck.st.star;
-            let mut c = vec![];
-            for (j, e) in es_in.iter().enumerate() {
-                let want = legs.get(j).map(|&a| self.ck.st.arr(s, w, a));
-                c.push(self.expr_want(e, if needs_want(e) { want } else { None })?);
-            }
-            return Ok(c);
-        }
-        if self.is_acone(b) {
-            // a cone with arrows (item 4, slice 2): leg j has type W → A_j and
-            // arrow f the (Λ) rule's c_y → c_x ; θ_f
-            let s = self.ck.st.star;
-            let mut c: Vec<TmId> = vec![];
-            for (j, e) in es_in.iter().enumerate() {
-                let mut want = None;
-                if needs_want(e) {
-                    if let Some(a) = self.ck.cone_legs_at(b, j + 1) {
-                        want = Some(self.ck.st.arr(s, w, a));
-                    } else if let Ok((ix, iy, th)) = self.ck.ac_arrow_ends(b, j + 1) {
-                        if let (Some(&cx), Some(&cy)) = (c.get(ix - 1), c.get(iy - 1)) {
-                            let tgt = self.ck.comp(cx, th)?;
-                            let ts = self.ck.infer(tgt)?;
-                            want = Some(self.ck.st.arr(ts, cy, tgt));
-                        }
-                    }
+        let es: Vec<TyId> = self.ck.sig_entries(b)?.1.iter().map(|e| e.ty).collect();
+        let mut c = vec![w];
+        for (j, e) in es_in.iter().enumerate() {
+            let want = match es.get(j + 1) {
+                Some(&t) if needs_want(e) => {
+                    let mut pad = c.clone();
+                    pad.resize(es.len(), w);
+                    Some(self.ck.st.open_ty(t, &pad))
                 }
-                c.push(self.expr_want(e, want)?);
-            }
-            return Ok(c);
+                _ => None,
+            };
+            c.push(self.expr_want(e, want)?);
         }
-        self.exprs(es_in)
+        c.remove(0);
+        Ok(c)
     }
 
     /// A model σ : Δ[A/X] (rec, β and β on cells over an initial model):
@@ -1564,32 +1548,19 @@ impl Elab {
                 }
             }
             Expr::Lim(ctx, args) => {
+                if ctx.iter().any(|b| matches!(b.ty, Type::Datum(..))) {
+                    return Err("Lim{ Θ | θ }: the cells of a cone over Θ are lax; for an invertible one write the cone as Last{…} with an entry of type ≡ (sheet §6, lim^μ)".into());
+                }
                 let (es, names, _) = self.closed_ctx(ctx, true)?;
-                let star = self.ck.st.star;
-                if es.iter().all(|e| e.ty == star) {
-                    // rebuild item 4, slice 1: a discrete limit is the cone
-                    // Last{ (W : *) (a_v : W -> A_v) … } (sheet §6)
-                    let th = self.exprs(args)?;
-                    if th.len() != es.len() {
-                        return Err(format!("Lim{{ Θ | θ }}: {} entries and {} objects", es.len(), th.len()));
-                    }
-                    let b = self.ck.cone_brep(&th, &names)?;
-                    return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
+                let th = self.exprs(args)?;
+                if th.len() != es.len() {
+                    return Err(format!("Lim{{ Θ | θ }}: {} entries and {} terms", es.len(), th.len()));
                 }
-                if es.iter().all(|e| (e.ty == star || matches!(self.ck.st.tyd(e.ty), Ty::Arr(a0, _, _) if *a0 == star))) {
-                    // slice 2: a diagram with lax arrows is the cone with a
-                    // cell entry per arrow
-                    let th = self.exprs(args)?;
-                    if th.len() != es.len() {
-                        return Err(format!("Lim{{ Θ | θ }}: {} entries and {} objects", es.len(), th.len()));
-                    }
-                    let c = self.ck.st.ctxs.intern(es.clone());
-                    self.ck.st.name_ctx(c, names.clone());
-                    self.ck.check_sub(c, &th)?;
-                    let b = self.ck.cone_brep_arrows(&es, &th, &names)?;
-                    return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
-                }
-                Err("Lim{ Θ | θ }: a diagram with data in its entries or 2-cells is not a cone of the sheet yet (slice 4 of checker-lim-mu-retirement.md)".into())
+                let c = self.ck.st.ctxs.intern(es.clone());
+                self.ck.st.name_ctx(c, names.clone());
+                self.ck.check_sub(c, &th)?;
+                let b = self.ck.cone_brep_of(&es, &th, &names)?;
+                Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])))
             }
             Expr::Sig(last, ctx) => {
                 self.scopes.push(HashMap::new());
@@ -2037,7 +2008,7 @@ impl Elab {
                     Expr::Id(s, _) => s.clone(),
                     _ => return Err("pi(B; g) takes the name of a diagram entry".into()),
                 };
-                if self.is_cone(b) || self.is_acone(b) {
+                if self.ck.is_lim(b) {
                     let j = self.cone_entry(b, &wn, &g[1][0])?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![])));
                 }
@@ -2057,7 +2028,7 @@ impl Elab {
                 one(g, 3)?;
                 let (b, wn) = self.sig_named(&g[0][0])?;
                 let w = self.expr(&g[1][0])?;
-                if self.is_cone(b) || self.is_acone(b) {
+                if self.ck.is_lim(b) {
                     let mut sg = vec![w];
                     sg.extend(self.lim_cone(b, w, &g[2])?);
                     let t = self.ck.st.tm(Tm::Sg(SgK::Lift(0), b, sg));
@@ -2077,12 +2048,15 @@ impl Elab {
             "beta" | "beta'" => {
                 let inv = n == "beta'";
                 let (b, wn) = self.sig_named(&g[0][0])?;
-                if self.is_cone(b) || self.is_acone(b) {
+                if self.ck.is_lim(b) {
                     one(g, 4)?;
                     let mut sg = vec![self.expr(&g[1][0])?];
                     sg.extend(self.exprs(&g[2])?);
                     let j = self.cone_entry(b, &wn, &g[3][0])?;
-                    let e = if self.is_acone(b) && self.ck.cone_legs_at(b, j).is_none() {
+                    let e = if self.ck.cone_legs_at(b, j).is_none() {
+                        if !self.is_acone(b) {
+                            return Err("β at a cell entry: built for cones whose cells are lax arrows of the diagram".into());
+                        }
                         self.ck.ac_beta_arrow(b, &sg, j)?
                     } else {
                         self.ck.cone_beta_eq(b, &sg, j)?
@@ -3367,13 +3341,11 @@ impl Elab {
         self.run_source(&src, path)
     }
 
-    /// `import "core"`: the file src/core.ktt, which the checker carries
-    fn import_core(&mut self, dir: &std::path::Path) -> R<()> {
-        if !self.ck.core.is_empty() {
-            return Ok(());
-        }
-        // Both files are part of the checker, and nothing that the user has
-        // written is in scope: a symbol says what these two files say
+    /// Read one of the checker's own files, after its own prelude. Nothing
+    /// that the user has written is in scope. Afterwards `self.defs` holds
+    /// the names of the two files; returned are the prelude's names and the
+    /// user's definitions, which the caller puts back
+    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<(Vec<String>, HashMap<String, Def>)> {
         let n = self.results.len();
         let file = self.file.clone();
         let mine = std::mem::take(&mut self.defs);
@@ -3381,15 +3353,43 @@ impl Elab {
         let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
         let prelude: Vec<String> = self.defs.keys().cloned().collect();
         if r.is_ok() {
-            self.in_core = true;
-            r = self.run_source(include_str!("core.ktt"), &dir.join("core"));
-            self.in_core = false;
+            (self.in_own, self.in_core) = (true, name == "core");
+            r = self.run_source(src, &dir.join(name));
+            (self.in_own, self.in_core) = (false, false);
         }
         (self.sections, self.opaques, self.file) = (sections, opaques, file);
         r?;
         if let Some(e) = self.results[n..].iter().find(|r| !r.ok) {
-            return Err(format!("core.ktt:{}: {}", e.line, e.msg));
+            return Err(format!("{}.ktt:{}: {}", name, e.line, e.msg));
         }
+        Ok((prelude, mine))
+    }
+
+    /// `Trunc(C, 1)`: the file src/trunc1.ktt, which the checker carries. The
+    /// user sees none of its names
+    fn import_trunc1(&mut self, dir: &std::path::Path) -> R<()> {
+        if !self.ck.trunc1.is_empty() {
+            return Ok(());
+        }
+        let (_, mine) = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
+        for n in ["C1", "d1", "fill1"] {
+            match self.defs.get(n) {
+                Some(Def::Let { params, body, .. }) => self.ck.trunc1.insert(n, (params.clone(), *body)),
+                _ => return Err(format!("trunc1.ktt has no {}", n)),
+            };
+        }
+        self.defs = mine;
+        Ok(())
+    }
+
+    /// `import "core"`: the file src/core.ktt, which the checker carries
+    fn import_core(&mut self, dir: &std::path::Path) -> R<()> {
+        if !self.ck.core.is_empty() {
+            return Ok(());
+        }
+        // Both files are part of the checker, and nothing that the user has
+        // written is in scope: a symbol says what these two files say
+        let (prelude, mine) = self.run_own(dir, "core", include_str!("core.ktt"))?;
         for n in ["Core", "proj1", "proj2", "Tensor"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.core.insert(n, (params.clone(), *body)),
@@ -3412,13 +3412,17 @@ impl Elab {
 
     fn run_source(&mut self, src: &str, path: &std::path::Path) -> R<()> {
         let toks = lex(src)?;
-        let items = Parser::new(toks).items()?;
+        let mut parser = Parser::new(toks);
+        let items = parser.items()?;
         let dir = path.parent().map(|p| p.to_path_buf()).unwrap_or_default();
+        if parser.trunc1 {
+            self.import_trunc1(&dir)?;
+        }
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
         let saved_insert = self.insert;
         let saved_surface = self.ck.surface;
         let saved_own = self.own_src;
-        self.own_src = fname == "prelude.ktt" || self.in_core;
+        self.own_src = fname == "prelude.ktt" || self.in_own;
         self.ck.surface = src.lines().any(|l| l.trim() == "-- kcheck: surface");
         self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
         let cum_names: Vec<String> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-cum ").map(|x| x.trim().to_string())).collect();

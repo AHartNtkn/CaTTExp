@@ -1,0 +1,73 @@
+-- The level 1 truncation (sheet §9, n = 1), as terms. This file is part of the
+-- checker: it is read, after the checker's own copy of vignettes/prelude.ktt and
+-- with nothing of the user in scope, when a file writes `Trunc(C, 1)`. Its
+-- names are not visible to the user. It assumes nothing: every item is checked
+-- like a user's. The checker takes from it
+--   C1    C₁C := [⟦D¹⟧, C], written C/I as in the datum of grpd₁
+--   d1    δ₁ : C₁C → P₃(C), x ↦ (1_x, 1_x)
+--   fill1 the filler a → b over P₃(C), from the datum s, e of trunc 1
+-- P₂(C), P₃(C) without b, and P₃(C): the cones that the checker's P₂, P₃ and the
+-- notation Lim{…} are
+let P2 (C : *) := Last{ (W : *) (x : W -> C) (y : W -> C) (f : y -> comp(x, id(C))) (g : y -> comp(x, id(C))) }
+let Pa (C : *) := Last{ (W : *) (x : W -> C) (y : W -> C) (f : y -> comp(x, id(C))) (g : y -> comp(x, id(C))) (a : g -> vcomp(f, whiskL(x, id2(id(C))))) }
+let P3 (C : *) := Last{ (W : *) (x : W -> C) (y : W -> C) (f : y -> comp(x, id(C))) (g : y -> comp(x, id(C))) (a : g -> vcomp(f, whiskL(x, id2(id(C))))) (b : g -> vcomp(f, whiskL(x, id2(id(C))))) }
+-- the arrows of C, and δ₁
+let C1 (C : *) := rres(C, Interval())
+let ev0 (C : *) : C1(C) -> C := mcomp(evr(Interval(), C); _, ups(Interval(); x0))
+let ev1 (C : *) : C1(C) -> C := mcomp(evr(Interval(), C); _, ups(Interval(); x1))
+let ev (C : *) : ev0(C) -> ev1(C) := mcomp(evr(Interval(), C); _, ups(Interval(); i))
+let evf (C : *) : ev0(C) -> comp(ev1(C), id(C)) := vcomp(ev(C), ru'(ev1(C)))
+coh ins (x y : *) (g h : x -> y) (f : g -> h) : vcomp(f, ru'(h)) -> vcomp(vcomp(f, ru'(h)), whiskL(h, id2(id(y))))
+let d1 (C : *) : C1(C) -> P3(C) := liftS(P3(C); C1(C), ev1(C), ev0(C), evf(C), evf(C), ins(ev(C)), ins(ev(C)); W)
+coh wlA (x y : *) (h : x -> y) (z : *) (f g : y -> z) (r s : f -> g) (a : r -> s) : whiskL(h, r) -> whiskL(h, s)
+let ua (C : *) := ups(P3(C); a)
+let ub (C : *) := ups(P3(C); b)
+let la (C : *) := liftS(P3(C); C1(C), ev1(C), ev0(C), evf(C), evf(C), ins(ev(C)), ins(ev(C)); a)
+let lb (C : *) := liftS(P3(C); C1(C), ev1(C), ev0(C), evf(C), evf(C), ins(ev(C)), ins(ev(C)); b)
+let io (C : *) := id2(id(C))
+-- a cell between maps out of V, moved along a morphism of structures: before
+-- the entry a is known (kA) and after (kB), and the two agree
+let kA (C V V' : *) (x y : V -> C) (f g : y -> comp(x, id(C))) (x' y' : V' -> C) (f' g' : y' -> comp(x', id(C))) (a : g -> vcomp(f, whiskL(x, io(C)))) (h h1 h2 h3 h4 : Mor{ P2(C) | V, x, y, f, g | V', x', y', f', g' })
+  := Nat{ P2(C) | V, x, y, f, g | [z z1 z2 z3 z4 ; k k1 k2 k3 k4 => whiskL(k, z4) -> whiskL(k, vcomp(z3, whiskL(z1, io(C))))] | V', x', y', f', g' | h, h1, h2, h3, h4 | wlA(id(V), a) }
+let kB (C V V' : *) (x y : V -> C) (f g : y -> comp(x, id(C))) (a : g -> vcomp(f, whiskL(x, io(C)))) (x' y' : V' -> C) (f' g' : y' -> comp(x', id(C))) (a' : g' -> vcomp(f', whiskL(x', io(C)))) (b : g -> vcomp(f, whiskL(x, io(C)))) (h h1 h2 h3 h4 h5 : Mor{ Pa(C) | V, x, y, f, g, a | V', x', y', f', g', a' })
+  := Nat{ Pa(C) | V, x, y, f, g, a | [z z1 z2 z3 z4 z5 ; k k1 k2 k3 k4 k5 => whiskL(k, z4) -> whiskL(k, vcomp(z3, whiskL(z1, io(C))))] | V', x', y', f', g', a' | h, h1, h2, h3, h4, h5 | wlA(id(V), b) }
+coh tr4 (x y : *) (f g : x -> y) (r s : f -> g) (a b : r -> s) (P : a == b) (d : r -> s) (Q : b == d) : a == d
+coh sy4 (x y : *) (f g : x -> y) (r s : f -> g) (a b : r -> s) (P : a == b) : b == a
+let kBa (C V V' : *) (x y : V -> C) (f g : y -> comp(x, id(C))) (a : g -> vcomp(f, whiskL(x, io(C)))) (x' y' : V' -> C) (f' g' : y' -> comp(x', id(C))) (a' : g' -> vcomp(f', whiskL(x', io(C)))) (b : g -> vcomp(f, whiskL(x, io(C)))) (h h1 h2 h3 h4 h5 : Mor{ Pa(C) | V, x, y, f, g, a | V', x', y', f', g', a' })
+  : kB(C, V, V', x, y, f, g, a, x', y', f', g', a', b, h, h1, h2, h3, h4, h5) == kA(C, V, V', x, y, f, g, x', y', f', g', b, h, h1, h2, h3, h4)
+  := Nat{ Pa(C) | V, x, y, f, g, a | [z z1 z2 z3 z4 z5 ; k k1 k2 k3 k4 k5 => kB(C, V, z, x, y, f, g, a, z1, z2, z3, z4, z5, b, k, k1, k2, k3, k4, k5) == kA(C, V, z, x, y, f, g, z1, z2, z3, z4, b, k, k1, k2, k3, k4)] | V', x', y', f', g', a' | h, h1, h2, h3, h4, h5
+     | tr4(NatB{ Pa(C) | V, x, y, f, g, a | [z z1 z2 z3 z4 z5 ; k k1 k2 k3 k4 k5 => whiskL(k, z4) -> whiskL(k, vcomp(z3, whiskL(z1, io(C))))] | wlA(id(V), b) },
+           sy4(NatB{ P2(C) | V, x, y, f, g | [z z1 z2 z3 z4 ; k k1 k2 k3 k4 => whiskL(k, z4) -> whiskL(k, vcomp(z3, whiskL(z1, io(C))))] | wlA(id(V), b) })) }
+-- δ₁ makes a and b equal, since it sends both to 1_x
+let ln (C : *) := liftS(P3(C); C1(C), ev1(C), ev0(C), evf(C), evf(C), ins(ev(C)), ins(ev(C)); W)
+let l1 (C : *) := liftS(P3(C); C1(C), ev1(C), ev0(C), evf(C), evf(C), ins(ev(C)), ins(ev(C)); x)
+let l2 (C : *) := liftS(P3(C); C1(C), ev1(C), ev0(C), evf(C), evf(C), ins(ev(C)), ins(ev(C)); y)
+let l3 (C : *) := liftS(P3(C); C1(C), ev1(C), ev0(C), evf(C), evf(C), ins(ev(C)), ins(ev(C)); f)
+let l4 (C : *) := liftS(P3(C); C1(C), ev1(C), ev0(C), evf(C), evf(C), ins(ev(C)), ins(ev(C)); g)
+let dsa (C : *) : wlA(d1(C), ua(C)) == wlA(d1(C), ub(C))
+  := tr4(sy4(la(C)), tr4(sy4(kBa(C, C1(C), P3(C), ev1(C), ev0(C), evf(C), evf(C), ins(ev(C)), ups(P3(C); x), ups(P3(C); y), ups(P3(C); f), ups(P3(C); g), ua(C), ins(ev(C)), ln(C), l1(C), l2(C), l3(C), l4(C), la(C))), lb(C)))
+-- a cell whiskered by the identity, and by a composite
+coh ax1 (x y : *) (h : x -> y) (z : *) (f g : y -> z) (r s : f -> g) (a b : r -> s) (e : a == b) : wlA(h, a) == wlA(h, b)
+con wAe (V K : *) (k0 : V -> K) (L : *) (x y : K -> L) (f g : x -> y) (a b : f -> g) (h : wlA(k0, a) == wlA(k0, b)) (k : V -> K) (e : k0 == k) : wlA(k, a) == wlA(k, b) := h
+coh sy (x y : *) (f g : x -> y) (a : f == g) : g == f
+coh cj (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f -> g) : f' -> g'
+coh cj2 (x y : *) (f g : x -> y) (a b a' b' : f -> g) (P : a == a') (Q : b == b') (r : a -> b) : a' -> b'
+coh cjm (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a b : f -> g) (r : a -> b) : cj(p, q, a) -> cj(p, q, b)
+coh rf4 (x y : *) (f g : x -> y) (r s : f -> g) (a : r -> s) : a == a
+con cjmc (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a b : f -> g) (r : a -> b) (r2 : a -> b) (e : r == r2) : cjm(p, q, r) == cjm(p, q, r2) := rf4(cjm(p, q, r))
+con c2r (x y : *) (f g : x -> y) (a b a' b' : f -> g) (P : a == a') (Q : b == b') (r : a -> b) (r2 : a -> b) (e : r == r2) : cj2(P, Q, r) == cj2(P, Q, r2) := rf4(cj2(P, Q, r))
+coh luE (x y : *) (f : x -> y) : comp(id(x), f) == f
+coh asE (V D : *) (m : V -> D) (K : *) (c : D -> K) (L : *) (x : K -> L) : comp(comp(m, c), x) == comp(m, comp(c, x))
+coh wcc (V D : *) (m : V -> D) (K : *) (c : D -> K) (L : *) (x y : K -> L) (u : x -> y) : cj(sy(asE(m, c, x)), sy(asE(m, c, y)), whiskL(m, whiskL(c, u))) == whiskL(comp(m, c), u)
+coh wcA (V D : *) (m : V -> D) (K : *) (c : D -> K) (L : *) (x y : K -> L) (u v : x -> y) (r : u -> v)
+  : cj2(wcc(m, c, u), wcc(m, c, v), cjm(sy(asE(m, c, x)), sy(asE(m, c, y)), wlA(m, wlA(c, r)))) == wlA(comp(m, c), r)
+coh lun (x y : *) (f g : x -> y) (w : f -> g) : cj(luE(f), luE(g), whiskL(id(x), w)) == w
+coh lu2 (x y : *) (f g : x -> y) (u v : f -> g) (r : u -> v) : cj2(lun(u), lun(v), cjm(luE(f), luE(g), wlA(id(x), r))) == r
+let wA0 {V D K L : *} (m : V -> D) (c : D -> K) {x y : K -> L} {u v : x -> y} (a b : u -> v) (h : wlA(c, a) == wlA(c, b)) : wlA(comp(m, c), a) == wlA(comp(m, c), b)
+  := tr4(sy4(wcA(m, c, a)), tr4(c2r(wcc(m, c, u), wcc(m, c, v), cjmc(sy(asE(m, c, x)), sy(asE(m, c, y)), ax1(m, h))), wcA(m, c, b)))
+let un {x y : *} {f g : x -> y} {u v : f -> g} (a b : u -> v) (h : wlA(id(x), a) == wlA(id(x), b)) : a == b
+  := tr4(sy4(lu2(a)), tr4(c2r(lun(u), lun(v), cjmc(luE(f), luE(g), h)), lu2(b)))
+-- s ; δ₁ ≡ 1 factors 1 through δ₁, so a and b are equal
+let fillE (C : *) (s : P3(C) -> C1(C)) (e : comp(s, d1(C)) == id(P3(C))) : ua(C) == ub(C)
+  := un(ua(C), ub(C), wAe(wA0(s, d1(C), ua(C), ub(C), dsa(C)), e))
+let fill1 (C : *) (s : P3(C) -> C1(C)) (e : comp(s, d1(C)) == id(P3(C))) : ua(C) -> ub(C) := abs(fillE(C, s, e))

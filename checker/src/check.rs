@@ -152,6 +152,8 @@ pub struct Checker {
     /// their context: the export writes these
     pub con_terms: HashMap<OpqId, (Vec<VarId>, TmId)>,
     pub core: HashMap<&'static str, (Vec<VarId>, TmId)>,
+    /// C₁C, δ₁ and the filler of `trunc 1`, from trunc1.ktt
+    pub trunc1: HashMap<&'static str, (Vec<VarId>, TmId)>,
     /// sig.rs: the types C at (mor) and at (lift) that are checked over
     /// their generic telescope
     pub nat_ok: crate::fxmap::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
@@ -296,6 +298,7 @@ impl Checker {
             shown: crate::fxmap::HashSet::new(),
             con_terms: HashMap::new(),
             core: HashMap::new(),
+            trunc1: HashMap::new(),
             nat_ok: Default::default(),
             unit_ok: Default::default(),
             fib_checked: Default::default(),
@@ -606,11 +609,18 @@ impl Checker {
         let hd = self.canon["ru'"];
         Ok(self.st.tm(Tm::Coh(hd, vec![x, y, f])))
     }
+    /// (f ; g) ; h ⇒ f ; (g ; h)
+    pub fn assoc_fwd(&mut self, f: TmId, g: TmId, h: TmId) -> R<TmId> {
+        self.assoc_at("assoc", f, g, h)
+    }
     pub fn assoc_r(&mut self, f: TmId, g: TmId, h: TmId) -> R<TmId> {
+        self.assoc_at("assoc'", f, g, h)
+    }
+    fn assoc_at(&mut self, n: &'static str, f: TmId, g: TmId, h: TmId) -> R<TmId> {
         let (_, x, y) = { let t = self.infer(f)?; self.arr_parts(t, "assoc")? };
         let (_, _, z) = { let t = self.infer(g)?; self.arr_parts(t, "assoc")? };
         let (_, _, w) = { let t = self.infer(h)?; self.arr_parts(t, "assoc")? };
-        let hd = self.canon["assoc'"];
+        let hd = self.canon[n];
         Ok(self.st.tm(Tm::Coh(hd, vec![x, y, f, z, g, w, h])))
     }
 
@@ -2417,26 +2427,14 @@ impl Checker {
                 th.extend([i2, i2]);
             }
         }
+        // the cone of the diagram, as the surface's Lim{…} is; the pair is its
+        // last two entries
+        let b = self.cone_brep_of(&es, &th, &names)?;
         let k = th.len() as u32;
-        if m == 1 {
-            // item 4, slice 1: P₁(C) = C × C, a cone
-            let b = self.cone_brep(&th, &names)?;
-            let p = self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
-            let u = self.st.tm(Tm::Sg(SgK::Up(1), b, vec![]));
-            let v = self.st.tm(Tm::Sg(SgK::Up(2), b, vec![]));
-            return Ok((p, u, v));
-        }
-        if m == 2 {
-            // item 4, slice 2: P₂(C) is the cone with arrows of its diagram,
-            // as the surface's Lim{…} is
-            let b = self.cone_brep_arrows(&es, &th, &names)?;
-            let p = self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
-            let u = self.st.tm(Tm::Sg(SgK::Up(3), b, vec![]));
-            let v = self.st.tm(Tm::Sg(SgK::Up(4), b, vec![]));
-            return Ok((p, u, v));
-        }
-        let _ = (es, names, k);
-        Err(format!("P_{}(C) is the limit of a diagram with 2-cells, which the sheet's cones do not have yet (slice 4 of checker-lim-mu-retirement.md)", m))
+        let p = self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
+        let u = self.st.tm(Tm::Sg(SgK::Up(k - 1), b, vec![]));
+        let v = self.st.tm(Tm::Sg(SgK::Up(k), b, vec![]));
+        Ok((p, u, v))
     }
 
     /// The type of fill_C for `C : ⋆^{≤n}`: u₀ → v₀ over P_{max(n+2,1)}(C).
@@ -2458,10 +2456,19 @@ impl Checker {
     }
 
 
-    /// C_mC := [⟦Dᵐ⟧, C]; only m = 0 (C itself) so far (sheet §9)
+    /// a definition of trunc1.ktt at the given arguments
+    fn trunc1_at(&mut self, n: &'static str, args: &[TmId]) -> R<TmId> {
+        let (ps, body) = self.trunc1.get(n).cloned().ok_or("internal: trunc1.ktt is not read")?;
+        let m: HashMap<VarId, TmId> = ps.iter().copied().zip(args.iter().copied()).collect();
+        Ok(self.st.subst_tm(body, &m, &mut HashMap::new()))
+    }
+
+    /// C_mC := [⟦Dᵐ⟧, C]; m = 0 (C itself) and m = 1 (C/I) so far (sheet §9)
     pub fn cm(&mut self, c: TmId, m: u32) -> R<TmId> {
         if m == 0 {
             Ok(c)
+        } else if m == 1 {
+            self.trunc1_at("C1", &[c])
         } else {
             Err(format!("C_{}C := [⟦D^{}⟧, C] is not built yet, so the datum of trunc {} is not either (S94)", m, m, m))
         }
@@ -2476,11 +2483,14 @@ impl Checker {
         Ok(r)
     }
 
-    /// δ_n : C_mC → P_{n+2}(C), x ↦ (x, x) at n = −1 and (1_x, 1_x) at n = 0
+    /// δ_n : C_mC → P_{n+2}(C), x ↦ (x, x) at n = −1 and (1_x, 1_x) at n = 0, 1
     /// (sheet §9)
     pub fn delta(&mut self, c: TmId, n: i32) -> R<TmId> {
         if n < -1 {
             return Err("internal: δ_n at n = −2 is the map to ⊤".into());
+        }
+        if n == 1 {
+            return self.trunc1_at("d1", &[c]);
         }
         let (p, _, _) = self.pn(c, (n + 2) as u32)?;
         let Tm::Sg(SgK::Car(0), b, _) = self.st.tmd(p).clone() else { return Err("internal: P_m(C)".into()) };
@@ -2549,7 +2559,7 @@ impl Checker {
     /// n = −2. At n = −1, with β_j : δ ; π_j ≡ 1_C,
     /// fill := u₀ ⇒ ε⁻¹ ▹ u₀ ⇒ s ◃ β₁ ⇒ s ◃ β₂⁻¹ ⇒ ε ▹ v₀ ⇒ v₀ (re-bracketed by
     /// coherences); at n = −2, u₀ ⇒ u₀ ◃ ε⁻¹ ⇒ η⁻¹ ▹ s ⇒ η ▹ s ⇒ v₀ ◃ ε ⇒ v₀
-    /// through the one map P₁(C) → ⊤.
+    /// through the one map P₁(C) → ⊤. At n = 1 it is `fill1` of trunc1.ktt.
     pub fn fill_from_datum(&mut self, c: TmId, n: i32, s: TmId, e: TmId) -> R<(TmId, Option<TmId>)> {
         let (p, u, v) = self.pn(c, if n <= -2 { 1 } else { (n + 2) as u32 })?;
         let ei = self.esym1(e)?;
@@ -2618,6 +2628,7 @@ impl Checker {
                 let f = self.tchain(&cs)?;
                 Ok((f, None))
             }
+            1 => Ok((self.trunc1_at("fill1", &[c, s, e])?, None)),
             _ => {
                 if n > 0 {
                     return Err(format!("the filler of trunc {} is not derived from (s_C, ε_C) yet (S94)", n));

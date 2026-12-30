@@ -2,7 +2,7 @@
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import NuStrictMaps PlanarMaps PlanarPieces PlanarRowReadout.
-From CaTTExp.Facts Require Import PlanarDeclarationRows PlanarStructureMaps.
+From CaTTExp.Facts Require Import PlanarStructureMaps PlanarDiagramDefinitions.
 Import ListNotations.
 
 Section Extension.

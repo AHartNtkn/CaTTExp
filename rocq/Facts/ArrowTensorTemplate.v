@@ -1,4 +1,5 @@
 (* The declaration lookups of the generic context emitted by [tens_cel]. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import ArrowFuel ArrowMoveScope ArrowTensorMapShape ArrowTensorTopCells
@@ -134,7 +135,7 @@ Qed.
 Local Lemma template_map_word_injective (roots other : list nat) :
   map var roots = map var other -> roots = other.
 Proof.
-  intros same. apply (f_equal Decide.names) in same.
+  intros same. apply (f_equal VariableNames.names) in same.
   rewrite !GeneratorChecks.names_vars in same. now injection same.
 Qed.
 

@@ -1,7 +1,8 @@
 (* Functoriality of the planar action, expressed on the kernel rows of each piece. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation.
+From CaTTExp.Facts Require Export PlanarAssignmentRows.
+From CaTTExp.FreeStructure Require Export PlanarActions.
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.Checker Require Import Decide.
 From CaTTExp.FreeStructure Require Import DirectedComplex Nu PlanarPieces PlanarComplexOrder.
 From CaTTExp.Facts Require Import GeneratorChecks CellImageBoundary ImageBoundary ImageNodeBoundary KernelPieces CoherenceDomain PlanarCellImage GeneratorGapUniqueness PlanarImageRows ImageAssociativity
   MapPreservingImageAssignment.
@@ -15,27 +16,14 @@ Local Abbreviation K := (piece_complex D S typed g).
 Local Abbreviation cells := (connected_piece_cells D T ambient S cut g bound).
 Local Abbreviation read := (semantic_piece_row D T S ambient cut g bound).
 
-Definition planar_piece_face n k side (x : cells n) : cells k :=
-  (fst x, nu_face K n k side (snd x)).
-
-Definition planar_piece_identity n (x : cells n) : cells (Datatypes.S n) :=
-  (fst x, nu_identity K n (snd x)).
-
-Definition planar_piece_matches n k (x y : cells n) : Prop :=
-  fst x = fst y /\ matches K k (proj1_sig (snd x)) (proj1_sig (snd y)).
-
-Definition planar_piece_compose n k below (x y : cells n)
-    (matching : planar_piece_matches n k x y) : cells n :=
-  (fst x, nu_compose K n k below (snd x) (snd y) (proj2 matching)).
-
 Lemma planar_piece_matches_iff n k (x y : cells n) :
-  planar_piece_matches n k x y <->
-  piece_cell_equal D S typed g bound k (planar_piece_face n k true x)
-    (planar_piece_face n k false y).
+  planar_piece_matches D T S ambient cut g bound n k x y <->
+  piece_cell_equal D S typed g bound k (planar_piece_face D T S ambient cut g bound n k true x)
+    (planar_piece_face D T S ambient cut g bound n k false y).
 Proof. reflexivity. Qed.
 
 Lemma planar_piece_face_row n k side (x : cells n) i s :
-  read k (planar_piece_face n k side x) i s =
+  read k (planar_piece_face D T S ambient cut g bound n k side x) i s =
     match Nat.compare i k with
     | Lt => read n x i s
     | Datatypes.Eq => read n x k side
@@ -47,11 +35,11 @@ Proof.
 Qed.
 
 Lemma planar_piece_identity_row n (x : cells n) i side :
-  read (Datatypes.S n) (planar_piece_identity n x) i side = read n x i side.
+  read (Datatypes.S n) (planar_piece_identity D T S ambient cut g bound n x) i side = read n x i side.
 Proof. reflexivity. Qed.
 
 Lemma planar_piece_compose_row n k below (x y : cells n) matching i side :
-  read n (planar_piece_compose n k below x y matching) i side =
+  read n (planar_piece_compose D T S ambient cut g bound n k below x y matching) i side =
     match Nat.compare i k with
     | Lt => read n x i side
     | Datatypes.Eq => if side then read n y k true else read n x k false
@@ -88,12 +76,9 @@ Local Abbreviation read := (semantic_piece_row D T S ambient cut g bound).
 Local Abbreviation read' := (semantic_piece_row E U V target cut' g bound').
 Local Abbreviation typed' := (proj1 (connected_subtree_properties E U V cut') target).
 
-Definition planar_piece_action n (x : cells n) (y : cells' n) : Prop :=
-  forall i side, Permutation (read' n y i side) (flat_map (image v) (read n x i side)).
-
 Lemma planar_piece_action_faces n k side (x : cells n) (y : cells' n) :
-  planar_piece_action n x y ->
-  planar_piece_action k (planar_piece_face D T S ambient cut g bound n k side x)
+  planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n x y ->
+  planar_piece_action D E T U S V ambient target cut cut' g bound bound' v k (planar_piece_face D T S ambient cut g bound n k side x)
     (planar_piece_face E U V target cut' g bound' n k side y).
 Proof.
   intros acts i s. rewrite !planar_piece_face_row.
@@ -101,15 +86,15 @@ Proof.
 Qed.
 
 Lemma planar_piece_action_identities n (x : cells n) (y : cells' n) :
-  planar_piece_action n x y ->
-  planar_piece_action (Datatypes.S n) (planar_piece_identity D T S ambient cut g bound n x)
+  planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n x y ->
+  planar_piece_action D E T U S V ambient target cut cut' g bound bound' v (Datatypes.S n) (planar_piece_identity D T S ambient cut g bound n x)
     (planar_piece_identity E U V target cut' g bound' n y).
 Proof. exact (fun acts => acts). Qed.
 
 Lemma planar_piece_action_extensional n (x x' : cells n) (y y' : cells' n) :
   piece_cell_equal D S (proj1 (connected_subtree_properties D T S cut) ambient) g bound n x x' ->
   piece_cell_equal E V typed' g bound' n y y' ->
-  planar_piece_action n x y -> planar_piece_action n x' y'.
+  planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n x y -> planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n x' y'.
 Proof.
   intros xsame ysame acts i side.
   transitivity (read' n y i side); [symmetry; now apply semantic_rows_respect_piece_equal|].
@@ -120,7 +105,7 @@ Qed.
 Context (ys : list nat) (names' : Permutation (tree_vars U) ys) (distinct' : NoDup ys).
 
 Lemma planar_piece_action_single_valued n (x : cells n) (y z : cells' n) :
-  planar_piece_action n x y -> planar_piece_action n x z ->
+  planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n x y -> planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n x z ->
   piece_cell_equal E V typed' g bound' n y z.
 Proof.
   intros first second.
@@ -129,7 +114,7 @@ Proof.
 Qed.
 
 Lemma planar_piece_action_matching n k (x z : cells n) (y w : cells' n) :
-  planar_piece_action n x y -> planar_piece_action n z w ->
+  planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n x y -> planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n z w ->
   planar_piece_matches D T S ambient cut g bound n k x z ->
   planar_piece_matches E U V target cut' g bound' n k y w.
 Proof.
@@ -145,8 +130,8 @@ Qed.
 Lemma planar_piece_action_composition n k below (x z : cells n) (y w : cells' n)
     (source_match : planar_piece_matches D T S ambient cut g bound n k x z)
     (target_match : planar_piece_matches E U V target cut' g bound' n k y w) :
-  planar_piece_action n x y -> planar_piece_action n z w ->
-  planar_piece_action n (planar_piece_compose D T S ambient cut g bound n k below x z source_match)
+  planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n x y -> planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n z w ->
+  planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n (planar_piece_compose D T S ambient cut g bound n k below x z source_match)
     (planar_piece_compose E U V target cut' g bound' n k below y w target_match).
 Proof.
   intros first second i side. rewrite !planar_piece_compose_row.
@@ -290,16 +275,6 @@ Proof.
   intros a coefficient present. unfold compose_image_assignment.
   symmetry. apply evaluate_image_chain.
 Qed.
-
-Definition planar_identity_assignment (D : look) (c : nat) : list gcell :=
-  match base_of (view (D c)) with
-  | None => [GE c]
-  | Some (ins, _) =>
-      match Decide.names ins with
-      | Some names => [GN c (map GE names)]
-      | None => []
-      end
-  end.
 
 Lemma planar_identity_on_declarations D xs :
   identity_on_declarations D xs (planar_identity_assignment D).

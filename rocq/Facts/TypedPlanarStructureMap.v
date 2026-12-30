@@ -138,7 +138,7 @@ Proof.
   intros t z evaluated.
   eapply (assigned_value_image_substitution_closed D E xs ys rho v);
     [exact source_pasted| |exact assigned|exact evaluated].
-  exact (MapPreservingImageAssignment.map_preserving_generators _ _ _ _ _ _
+  exact (PlanarAssignments.map_preserving_generators _ _ _ _ _ _
     (planar_assignment_maps _ _ _ _ _ _ certification)).
 Qed.
 End Typed.

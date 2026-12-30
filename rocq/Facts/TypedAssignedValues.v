@@ -1,4 +1,5 @@
 (* Certified raw kernel values for typed operation-free terms in a pasting. *)
+From CaTTExp.Facts Require Import CoherenceDimensions.
 From Stdlib Require Import Lists.List Lia Wellfounded.Inverse_Image.
 From CaTTExp.Kernel Require Import CompactContext PastingDeclarations Rules.
 From CaTTExp.Facts Require Import AssignedCoherenceResults AssignedValueRenaming
@@ -200,7 +201,7 @@ Proof.
         destruct (certify_contracted_endpoint Σ Θ st _ r B b checked contracted free_context
           right_typed right_free lower_r IH raw_right) as (b' & right & same_right).
         assert (top : is_cell (now Θ st) (rest st) g ins out (S (levels B)) a' b' z).
-        { rewrite <- (CoherenceEvalRank.sub_levels (kappa st) B).
+        { rewrite <- (CoherenceDimensions.sub_levels (kappa st) B).
           eapply AssignedCoherenceArguments.image_cell_endpoints_permutation;
             [symmetry; exact same_left|symmetry; exact same_right|exact (Logic.proj1 one)]. }
         destruct (assigned_directed_coherence_result Θ B s st E ys rho v g l r ins out a' b' z
@@ -212,7 +213,7 @@ Proof.
         change (base_of (view (sub_ty (at_ s) B)) = Some (map var (map rho ins), var (rho out)) /\
           value_of E ys (sub (at_ s) l) left_arg /\ value_of E ys (sub (at_ s) r) right_arg /\
           is_cell E ys g (map rho ins) (rho out) (S (levels (sub_ty (at_ s) B))) left_arg right_arg (flat_map (image v) z)).
-        rewrite (CoherenceEvalRank.sub_levels (at_ s) B). tauto.
+        rewrite (CoherenceDimensions.sub_levels (at_ s) B). tauto.
       * inversion witness as [| |D xs g' B' l' r' a b raw_left raw_right same]; subst.
         destruct (certify_contracted_endpoint Σ Θ st _ l B a checked contracted free_context
           left_typed left_free lower_l IH raw_left) as (a' & left & same_left).

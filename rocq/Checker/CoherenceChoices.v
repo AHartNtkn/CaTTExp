@@ -1,4 +1,5 @@
 (* Enumerate the values of raw terms and the cells accepted by kernel SC. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From CaTTExp.Checker Require Export Decide.
 From CaTTExp.Checker Require Import CoherenceEvalRank.
 Import ListNotations.
@@ -22,7 +23,7 @@ Definition check_cell_between D xs k g A (a b : list gcell) : option (list gcell
   | To =>
       match base_of (view A) with
       | Some (Xs, var Z) =>
-          match names Xs with
+          match VariableNames.names Xs with
           | Some ins => find_cell D xs g ins Z (S (levels A)) a b
           | None => None
           end

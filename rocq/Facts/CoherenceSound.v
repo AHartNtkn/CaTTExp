@@ -1,4 +1,5 @@
 (* Soundness of the checker for operation-free coherence, from evaluation to cell search. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From CaTTExp.Checker Require Import Decide.
 From CaTTExp.Facts Require Import CellChecks CheckerLists ContractionChecks GeneratorChecks
   MapCompleteness PastingChecks Substitution TreeChecks.
@@ -80,7 +81,7 @@ Proof.
               destruct (base_of (view A)) as [[inputs target]|] eqn:base; [|discriminate]
           end.
         all: destruct target as [Y| | | | | | | | |]; try discriminate.
-        all: destruct (names inputs) as [ins|] eqn:decoded; [|discriminate].
+        all: destruct (VariableNames.names inputs) as [ins|] eqn:decoded; [|discriminate].
         all: destruct (mem Y xs && forallb (fun X => mem X xs) ins) eqn:scoped; [|discriminate].
         all: intros [= <-]; apply names_sound in decoded; subst inputs;
           apply andb_true_iff in scoped as [output children]; eapply value_var with (Y := Y);
@@ -107,7 +108,7 @@ Proof.
            now apply eval_smaller.
     + intros D xs A z fresh planar. destruct A as [|inputs T|k g A t u]; cbn [one]; try discriminate.
       * destruct T as [Z| | | | | | | | |]; try discriminate.
-        destruct (names inputs) as [Xs|] eqn:decoded; [|discriminate].
+        destruct (VariableNames.names inputs) as [Xs|] eqn:decoded; [|discriminate].
         apply names_sound in decoded. subst inputs.
         intro accepted. apply one_map. now apply find_map_sound.
       * destruct (eval fuel D xs t) as [a|] eqn:t_value; [|discriminate].
@@ -116,7 +117,7 @@ Proof.
         destruct k.
         -- destruct (base_of (view A)) as [[inputs target]|] eqn:base; [|discriminate].
            destruct target as [Z| | | | | | | | |]; try discriminate.
-           destruct (names inputs) as [Xs|] eqn:decoded; [|discriminate].
+           destruct (VariableNames.names inputs) as [Xs|] eqn:decoded; [|discriminate].
            apply names_sound in decoded. subst inputs. intro accepted.
            eapply one_cell; [exact base|exact t_value|exact u_value|now apply find_cell_sound].
         -- destruct (perm a b) eqn:same; [|discriminate].
@@ -131,8 +132,8 @@ Lemma one_sound fuel D xs A z :
   NoDup xs -> pasting D xs -> one fuel D xs A = Some z -> the_cell D xs A z.
 Proof. exact (proj2 (eval_one_sound fuel) D xs A z). Qed.
 
-Lemma names_of_vars xs : names (map var xs) = Some xs.
-Proof. induction xs; cbn [map names]; [reflexivity|now rewrite IHxs]. Qed.
+Lemma names_of_vars xs : VariableNames.names (map var xs) = Some xs.
+Proof. induction xs; cbn [map VariableNames.names]; [reflexivity|now rewrite IHxs]. Qed.
 
 Local Lemma all_to_b_complete A : all_to A -> all_to_b A = true.
 Proof.

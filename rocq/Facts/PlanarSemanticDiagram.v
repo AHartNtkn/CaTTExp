@@ -1,61 +1,32 @@
 (* A diagram chooses objects, maps and cells with the already chosen faces. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation.
+From CaTTExp.Facts Require Export PlanarDiagramDefinitions.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces.
 From CaTTExp.Facts Require Import PastingOrder TreeEnumeration SimultaneousWhiskValueVariables PlanarMapSubstitution CompositeEvaluation MapPreservingImageAssignment PlanarCellImage AssignedCoherenceArguments PlanarMapValues PlanarImageRows
   PlanarImageFunctor PlanarSemanticAction.
 Import ListNotations.
 
-Definition point_rows (value : list gcell) (i : nat) (_ : bool) :=
-  match i with 0 => value | S _ => [] end.
-
-Definition diagram_top (D : look) (rows : nat -> nat -> bool -> list gcell) (c : nat) :=
-  rows c (levels (D c)) false.
-
 Section Diagram.
 Context (D E : look) (xs ys : list nat) (U : tree) (target : planar E U).
 Context (rho : nat -> nat) (rows : nat -> nat -> bool -> list gcell).
 
-Record planar_semantic_diagram : Prop := {
-  diagram_object : forall X, In X xs -> D X = star ->
-    In (rho X) ys /\ E (rho X) = star /\
-    forall i side, rows X i side = point_rows [GE (rho X)] i side;
-  diagram_map : forall c ins out, In c xs -> D c = maps (map var ins) (var out) ->
-    exists f : planar_map E U (map rho ins) (rho out),
-      forall i side, rows c i side =
-        point_rows (planar_map_chain E U (map rho ins) (rho out) f) i side;
-  diagram_cell : forall c g A a b ins out, In c xs ->
-    D c = cell To g A (var a) (var b) -> base_of (view A) = Some (map var ins, var out) ->
-    exists V (cut : connected_subtree V U) (bound : g <= length (tree_inputs V)),
-      tree_inputs V = map rho ins /\ root V = rho out /\
-      exists x : connected_piece_cells E U target V cut g bound (S (levels A)),
-        (forall i side, rows c i side = semantic_piece_row E U V target cut g bound _ x i side) /\
-        (forall i side,
-          Permutation (rows a i side)
-            (semantic_piece_row E U V target cut g bound _
-              (planar_piece_face E U V target cut g bound _ (levels A) false x) i side)) /\
-        (forall i side,
-          Permutation (rows b i side)
-            (semantic_piece_row E U V target cut g bound _
-              (planar_piece_face E U V target cut g bound _ (levels A) true x) i side))
-}.
-
 Context (pasted : pasting D xs) (names : Permutation (tree_vars U) ys) (distinct : NoDup ys).
 
 Theorem semantic_diagram_certifies_assignment :
-  planar_semantic_diagram -> planar_assignment D E xs ys rho (diagram_top D rows).
+  planar_semantic_diagram D E xs ys U target rho rows -> planar_assignment D E xs ys rho (diagram_top D rows).
 Proof.
   intros diagram.
   assert (objects : forall X, In X xs -> D X = star ->
     In (rho X) ys /\ E (rho X) = star /\ diagram_top D rows X = [GE (rho X)]).
   { intros X declared type.
-    destruct (diagram_object diagram X declared type) as (known & object & value).
+    destruct (diagram_object D E xs ys U target rho rows diagram X declared type) as (known & object & value).
     split; [exact known|]. split; [exact object|].
     unfold diagram_top. rewrite type. apply value. }
   assert (map_values : forall c ins out, In c xs -> D c = maps (map var ins) (var out) ->
     is_map E ys (map rho ins) (rho out) (diagram_top D rows c)).
   { intros c ins out declared type.
-    destruct (diagram_map diagram c ins out declared type) as (f & value).
+    destruct (diagram_map D E xs ys U target rho rows diagram c ins out declared type) as (f & value).
     unfold diagram_top. rewrite type. cbn [levels]. rewrite value.
     exact (planar_map_chain_sound E U target ys names _ _ f). }
   assert (cell_values : forall c g A a b ins out, In c xs ->
@@ -66,7 +37,7 @@ Proof.
     destruct (pasting_directed_endpoints D xs c g A (var a) (var b) pasted declared type)
       as (a' & b' & same_a & same_b & _ & _ & type_a & type_b).
     injection same_a as ->. injection same_b as ->.
-    destruct (diagram_cell diagram c g A a' b' ins out declared type base)
+    destruct (diagram_cell D E xs ys U target rho rows diagram c g A a' b' ins out declared type base)
       as (V & cut & bound & <- & <- & x & read & source & target_row).
     pose proof (semantic_piece_row_cell E U V target cut ys names distinct g bound
       (S (levels A)) x (levels A) false) as formed.

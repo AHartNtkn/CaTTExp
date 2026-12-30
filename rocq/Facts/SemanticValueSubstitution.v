@@ -1,4 +1,5 @@
 (* A typed substitution transports the full rows of represented values. *)
+From CaTTExp.Facts Require Import CoherenceDimensions.
 From Stdlib Require Import Lists.List Sorting.Permutation Arith.PeanoNat Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import DirectedComplex Nu PlanarPieces PlanarMaps
@@ -176,7 +177,7 @@ Proof.
     cbn [piece_lower_boundary] in lower, lower'.
     destruct lower as (gap & x0 & x1 & a_src & b_src & xlow0 & xlow1 & xfill).
     destruct lower' as (_ & y0 & y1 & a_dst & b_dst & ylow0 & ylow1 & yfill).
-    pose proof (CoherenceEvalRank.sub_levels f B) as dimensions.
+    pose proof (CoherenceDimensions.sub_levels f B) as dimensions.
     destruct (Nat.lt_trichotomy i (Datatypes.S (levels B))) as [below|[->|above]].
     + destruct (term_presupposition Σ Θ t _ checked typed) as [_ formed].
       destruct (typed_cell_endpoints _ _ _ _ _ _ _ formed) as [typed_a typed_b].
@@ -200,7 +201,7 @@ Theorem semantic_piece_value_substitution A t (x : cells (levels A)) (y : cells'
   derivable Σ (j_tm Θ t A) -> operation_free t -> operation_free_ty A ->
   cert A t x -> cert' (sub_ty f A) (sub f t) y ->
   planar_piece_action D E T U S V ambient target cut cut' g bound bound' v (levels A) x
-    (reindex_piece E U V target cut' g bound' _ _ (CoherenceEvalRank.sub_levels f A) y).
+    (reindex_piece E U V target cut' g bound' _ _ (CoherenceDimensions.sub_levels f A) y).
 Proof.
   intros typed free free_ty src dst i side.
   rewrite semantic_piece_row_reindex.

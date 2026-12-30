@@ -1,4 +1,5 @@
 (* Substitution preserves the common cells underlying equality towers. *)
+From CaTTExp.Facts Require Import CoherenceDimensions.
 From Stdlib Require Import Lists.List Sorting.Permutation Arith.PeanoNat Lia Logic.Eqdep_dec.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import Nu PlanarPieces.
@@ -65,7 +66,7 @@ Proof.
     + eapply (rows_sub (maps (map var (tree_inputs S)) (var (root S))) r y y');
         [exact typed_r|exact free_r|exact free_A|now split|now split].
   - inversion values' as [|B' a' b' l' r' u w base' lower_l' lower_r' val_l' val_r'| |]; subst. align_dimensions.
-    split; [cbn [levels]; now rewrite CoherenceEvalRank.sub_levels|]. split.
+    split; [cbn [levels]; now rewrite CoherenceDimensions.sub_levels|]. split.
     + eapply (rows_sub (cell To g B a b) l x x'); [exact typed_l|exact free_l|exact free_A|now split|now split].
     + eapply (rows_sub (cell To g B a b) r y y'); [exact typed_r|exact free_r|exact free_A|now split|now split].
   - subst S g.

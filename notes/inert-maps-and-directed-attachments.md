@@ -276,15 +276,25 @@ So the attached arrow is invertible at no point of P. This is Theorem 3 at the g
 
 | Statement | What is missing |
 |---|---|
-| Theorem 3 in full: every invertible arrow between objects of B comes from B | A map *out of* a family that is glued over the attached arrow. Theorem 2 reads an arrow of C from its chain in this way, and so does Proposition 9 |
+| Theorem 3 in full: every invertible arrow between objects of B comes from B | A map *out of* a family that is glued over the attached arrow, over the base (see below). Theorem 2 reads an arrow of C from its chain in this way, and so does Proposition 9 |
 | Theorem 7 (k = 2), also at the generator | The same, by the route above. The degree map now goes to an object with one point and a 2-cell on its identity. The family over it needs a map out of I × Z, for I the walking arrow, that is given by its ends and an arrow between them |
 | Theorem 10 and Proposition 9 | The same, over M_k. Then Lemmas 11 and 12, which use Theorem F of `segal-families-by-modules.md` over Boolean matrices. That theorem is not in the checker |
 
-The missing statement is one theorem: **(universal) at →**, Proposition 2 of [`descent-is-effectivity.md`](descent-is-effectivity.md) §2. It says that the total object of a family over A ⊗ I is glued from the cylinder on its first end and its second end. It is read and holds on paper, from last structures and (lift) at arrows. So no rule is missing, only the terms. The checker has the case where the first end is a point (vignettes 125 and 151). The general case is S200.
+The missing statement is one theorem: **(universal) at →**, Proposition 2 of [`descent-is-effectivity.md`](descent-is-effectivity.md) §2. It says that the total object of a family over A ⊗ I is glued from the cylinder on its first end and its second end. It is read and holds on paper, from last structures and (lift) at arrows. So no rule is missing, only the terms.
+
+**Its existence half is checked** (2026-12-30, vignettes [246](../checker/vignettes/246-transport-along-an-identity.ktt), [247](../checker/vignettes/247-arrows-of-the-object-of-maps-out-of-a-comma.ktt), [248](../checker/vignettes/248-transport-respects-composites-and-restriction.ktt) and [249](../checker/vignettes/249-maps-out-of-a-family-over-an-attached-arrow.ktt)). No rule is added.
+
+> **Checked (`ext`, `extb`).** Let C be B with an arrow r : a ; i → b ; i attached along a, b : P → B, for any B and P. Let F be any family over C, with total object E and parts E_B, E_a and E_b over B, a and b. Let f : E_B → Z be any map, and let ν : (P ⊗ I) ×_P E_a → Z be f at the start and transport along r, then f, at the end. Then there is a map E → Z whose restriction to E_B is f.
+
+*Example:* let F be any family over the walking arrow, with fibres E₀ and E₁ and transport t. A map E → Z can be given by g₀ on E₀, g₁ on E₁ and a map I × E₀ → Z from g₀ to t ; g₁.
+
+*The proof* is the one of Proposition 2. The map is a section of Π(E, Z) over C. On B it sends a point e, with an arrow from its image to y, to f of its transport. On r it is an arrow over an identity, given by ν, followed by the arrow that goes with restriction along r. On the way, transport along an identity is shown to be the identity in every family, with no hypothesis.
+
+*What is left of S200:* that the map E → Z can be taken over a base when f and ν are, and that it is determined by its data. The proof of Theorem 3 needs the first, for maps of families over C.
 
 ## 8. Open
 
 - **S196(a):** done. Theorem 10 is read and holds, for every numeral k.
 - **B30, S196(b):** a criterion by factorisations for exponentiable functors over a base with directed 2-cells, and the right adjoint from the kernel's rules (§4.4).
 - **S197:** done, all of §§1 to 5 is read.
-- **S200:** (universal) at → as terms of the checker, and then Theorems 3, 7 and 10 (§7).
+- **S200:** the rest of (universal) at → as terms of the checker, and then Theorems 3, 7 and 10 (§7).

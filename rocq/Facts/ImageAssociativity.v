@@ -1,5 +1,6 @@
 (* Arity conditions for composing images of generators. *)
 From Stdlib Require Import Lists.List.
+From CaTTExp.Facts Require Export PlanarAssignments.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import BoundarySlots CartesianChoices CoherenceDomain KernelPieces GraftAssociativity GraftBoundary GraftedBoundaryParts
   PlanarCellImage.
@@ -308,8 +309,6 @@ Proof.
   apply CartesianChoices.flat_map_permute_choices. intros y.
   rewrite <- map_flat_map_choices. now apply Permutation_map.
 Qed.
-
-Definition compose_image_assignment (w v : nat -> list gcell) (x : nat) := flat_map (image w) (v x).
 
 Theorem image_compose xs v w G :
   supported xs G -> image_arity v G ->

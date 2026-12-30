@@ -1,9 +1,9 @@
 (* What it means to transport a full represented value along a substitution. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.FreeStructure Require Import PieceReindex PlanarMaps PlanarPieces PlanarRowReadout.
-From CaTTExp.Facts Require Import CoherenceEvalRank RepresentedValues PlanarMapSubstitution
-  PlanarStructureMaps PlanarUniformAction.
+From CaTTExp.FreeStructure Require Import PieceReindex PlanarMaps PlanarPieces PlanarRowReadout PlanarActions.
+From CaTTExp.Facts Require Import CoherenceDimensions RepresentedValues PlanarStructureMaps
+  PlanarAssignments.
 Import ListNotations.
 
 Section Typed.
@@ -44,7 +44,7 @@ Definition represents_substitution_totally_on_directed (F : structure_map) : Pro
       planar_cut_image U S V rho /\
       certified_piece_value Γ U V target cut' g bound' (sub_ty f (cell To g B l r)) (sub f t) y /\
       pieces F S V cut cut' g bound bound' _ x
-        (reindex_piece E U V target cut' g bound' _ _ (CoherenceEvalRank.sub_levels f (cell To g B l r)) y).
+        (reindex_piece E U V target cut' g bound' _ _ (CoherenceDimensions.sub_levels f (cell To g B l r)) y).
 
 Definition transports_equality_piece_values (F : structure_map) S cut g bound A l r n
     (x y : connected_piece_cells D T ambient S cut g bound n) : Prop :=

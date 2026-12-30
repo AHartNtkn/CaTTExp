@@ -1,4 +1,5 @@
 (* Reflection of raw kernel SC, including nested coherence annotations. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From CaTTExp.Checker Require Import CoherenceChoices.
 From CaTTExp.Facts Require Import CellChecks CoherenceDomain CoherenceEvalRank
   CoherenceSound ContractionChecks GeneratorChecks MapCompleteness PastingComplete TreeChecks.
@@ -47,7 +48,7 @@ Proof.
   intros distinct pasted source target found. destruct k; cbn [check_cell_between] in found.
   - destruct (base_of (view B)) as [[inputs output]|] eqn:base; [|discriminate].
     destruct output as [Z| | | | | | | | |]; try discriminate.
-    destruct (names inputs) as [Xs|] eqn:decoded; [|discriminate].
+    destruct (VariableNames.names inputs) as [Xs|] eqn:decoded; [|discriminate].
     apply names_sound in decoded. subst inputs.
     eapply one_cell; [exact base|exact source|exact target|now apply find_cell_sound].
   - destruct (perm a b) eqn:same; [|discriminate]. injection found as <-.

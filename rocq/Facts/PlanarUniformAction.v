@@ -1,5 +1,6 @@
 (* A source cut has a single image cut, independently of the gap or cell. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation.
+From CaTTExp.FreeStructure Require Export PlanarActions.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import DirectedComplex Nu PlanarComplexOrder PlanarMaps PlanarPieces.
 From CaTTExp.Facts Require Import GeneratorGapUniqueness KernelPieces PlanarMapValues PlanarImageRows
@@ -49,9 +50,6 @@ Proof.
      |exact cut|exact (planar_map_output f)|exact (planar_map_inputs f)].
 Qed.
 
-Definition planar_cut_image (U S V : tree) (rho : nat -> nat) : Prop :=
-  connected_subtree V U /\ tree_inputs V = map rho (tree_inputs S) /\ root V = rho (root S).
-
 Section Uniform.
 Context (D E : look) (T U : tree) (ambient : planar D T) (target : planar E U).
 Context (xs ys : list nat) (names : Permutation (tree_vars T) xs)
@@ -100,11 +98,6 @@ Context (g : nat) (bound : g <= length (tree_inputs S)).
 Local Abbreviation points := (connected_piece_cells D T ambient S cut g bound 0).
 Local Abbreviation typed := (proj1 (connected_subtree_properties D T S cut) ambient).
 
-Definition map_represents_piece_point (f : planar_map D T (tree_inputs S) (root S))
-    (p : points) : Prop :=
-  planar_map_chain D T (tree_inputs S) (root S) f =
-    piece_point_chain D T S ambient cut g bound p.
-
 Lemma piece_point_row_permutation (p : points) side :
   Permutation (semantic_piece_row D T S ambient cut g bound 0 p 0 side)
     (piece_point_chain D T S ambient cut g bound p).
@@ -126,8 +119,8 @@ Qed.
 Context (xs : list nat) (names : Permutation (tree_vars T) xs) (distinct : NoDup xs).
 
 Theorem map_represents_piece_point_total (p : points) :
-  exists f, map_represents_piece_point f p /\
-    forall h, map_represents_piece_point h p ->
+  exists f, map_represents_piece_point D T S ambient cut g bound f p /\
+    forall h, map_represents_piece_point D T S ambient cut g bound h p ->
       planar_map_equal D T (tree_inputs S) (root S) f h.
 Proof.
   destruct (piece_point_as_semantic_map D T S ambient cut xs names distinct g bound p) as (f & read).
@@ -137,8 +130,8 @@ Proof.
 Qed.
 
 Theorem piece_point_represents_map_total (f : planar_map D T (tree_inputs S) (root S)) :
-  exists p, map_represents_piece_point f p /\
-    forall q, map_represents_piece_point f q -> piece_cell_equal D S typed g bound 0 p q.
+  exists p, map_represents_piece_point D T S ambient cut g bound f p /\
+    forall q, map_represents_piece_point D T S ambient cut g bound f q -> piece_cell_equal D S typed g bound 0 p q.
 Proof.
   destruct (semantic_map_as_piece_point D T S ambient cut xs names distinct g bound f) as (p & read).
   exists p. split; [now symmetry|].

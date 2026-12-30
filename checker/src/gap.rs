@@ -649,11 +649,16 @@ impl Checker {
             left.entry(t).or_default().push(x);
         }
         let mut k: HashMap<TmId, usize> = HashMap::new();
-        for (t, y) in g.lm[1].clone() {
-            let i = k.entry(t).or_insert(0);
-            if let Some(&x) = left.get(&t).and_then(|xs| xs.get(*i)) {
+        for (t0, y) in g.lm[1].clone() {
+            let i = k.entry(t0).or_insert(0);
+            if let Some(&x) = left.get(&t0).and_then(|xs| xs.get(*i)) {
                 let (s, t) = (self.st.var(x), self.st.var(y));
                 let (rs, rt) = (self.gap_walk(&g, s), self.gap_walk(&g, t));
+                // already one leaf with another occurrence, by the ends
+                if rs != rt && left[&t0].iter().any(|&x| { let x = self.st.var(x); self.gap_walk(&g, x) == rt }) {
+                    *i += 1;
+                    continue;
+                }
                 let is_end = |t: TmId| matches!(self.st.tmd(t), Tm::Var(y) if bvars.contains(y));
                 if all_lm || !(is_end(rs) || is_end(rt)) {
                     self.gap_unify_tm(&mut g, s, t)?;
@@ -848,6 +853,29 @@ impl Checker {
     // ---- congruence, for gaps that no single coherence closes
 
     /// x ≡ z from a : x ≡ y and b : y ≡ z, as one coherence
+    /// The boundary of a type as a context, a type over it, and the arguments:
+    /// `sphere`, where some levels can be of type ≡
+    fn eqv_sphere(&mut self, t: TyId) -> R<(Vec<Entry>, TyId, Vec<TmId>)> {
+        let (mut lv, mut b) = (vec![], t);
+        while let Ty::Arr(c, x, y) | Ty::Eqv(c, x, y) = self.st.tyd(b).clone() {
+            lv.push((matches!(self.st.tyd(b), Ty::Eqv(..)), x, y));
+            b = c;
+        }
+        if b != self.st.star {
+            let k = self.st.ty_dim(t);
+            return Ok((self.sphere(k), self.kcell_ty(k), self.sphere_args(t)));
+        }
+        let (mut es, mut cur, mut args) = (vec![], b, vec![]);
+        for (eqv, x, y) in lv.into_iter().rev() {
+            let l = es.len() as u32;
+            es.extend([Entry { ty: cur }, Entry { ty: cur }]);
+            let (p, q) = (self.st.lvl(l), self.st.lvl(l + 1));
+            cur = if eqv { self.st.ty(Ty::Eqv(cur, p, q)) } else { self.st.arr(cur, p, q) };
+            args.extend([x, y]);
+        }
+        Ok((es, cur, args))
+    }
+
     fn eqv_then(&mut self, a: TmId, b: TmId) -> R<TmId> {
         let (ta, tb) = (self.infer(a)?, self.infer(b)?);
         let (Ty::Eqv(t, x, y), Ty::Eqv(t2, y2, z)) = (self.st.tyd(ta).clone(), self.st.tyd(tb).clone()) else {
@@ -862,10 +890,9 @@ impl Checker {
         if y == z {
             return Ok(a);
         }
-        let k = self.st.ty_dim(t);
-        let mut es = self.sphere(k);
-        let tk = self.kcell_ty(k);
-        let l: Vec<TmId> = (0..3).map(|i| self.st.lvl(2 * k + i)).collect();
+        let (mut es, tk, mut sig) = self.eqv_sphere(t)?;
+        let n = es.len() as u32;
+        let l: Vec<TmId> = (0..3).map(|i| self.st.lvl(n + i)).collect();
         es.extend((0..3).map(|_| Entry { ty: tk }));
         for (p, q) in [(0, 1), (1, 2)] {
             let e = self.st.ty(Ty::Eqv(tk, l[p], l[q]));
@@ -874,7 +901,6 @@ impl Checker {
         let ty = self.st.ty(Ty::Eqv(tk, l[0], l[2]));
         let h = self.mk_head(es, ty, "ins");
         let h = self.check_gap_head(h)?;
-        let mut sig = self.sphere_args(t);
         sig.extend([x, y, z, a, b]);
         let r = self.st.tm(Tm::Coh(h, sig));
         self.infer(r)?;
@@ -887,16 +913,14 @@ impl Checker {
         let Ty::Eqv(t, x, y) = self.st.tyd(ta).clone() else {
             return Err("the inverse of a cell that is not of type ≡".into());
         };
-        let k = self.st.ty_dim(t);
-        let mut es = self.sphere(k);
-        let tk = self.kcell_ty(k);
-        let (l0, l1) = (self.st.lvl(2 * k), self.st.lvl(2 * k + 1));
+        let (mut es, tk, mut sig) = self.eqv_sphere(t)?;
+        let n = es.len() as u32;
+        let (l0, l1) = (self.st.lvl(n), self.st.lvl(n + 1));
         let e = self.st.ty(Ty::Eqv(tk, l0, l1));
         es.extend([Entry { ty: tk }, Entry { ty: tk }, Entry { ty: e }]);
         let ty = self.st.ty(Ty::Eqv(tk, l1, l0));
         let h = self.mk_head(es, ty, "ins");
         let h = self.check_gap_head(h)?;
-        let mut sig = self.sphere_args(t);
         sig.extend([x, y, a]);
         let r = self.st.tm(Tm::Coh(h, sig));
         self.infer(r)?;
@@ -930,6 +954,9 @@ impl Checker {
             return Ok(t);
         }
         if let Ok(t) = self.eqv_units(a, u, v) {
+            return Ok(t);
+        }
+        if let Ok(t) = self.eqv_factors(a, u, v) {
             return Ok(t);
         }
         // the leaves: a leaf of u is replaced by the one of v that it equals
@@ -972,9 +999,24 @@ impl Checker {
     /// arrow of one chosen s : F′ ≡ F (a congruence); then F, F′ and s are
     /// variables, and one coherence does the rest.
     fn eqv_units(&mut self, a: TyId, u: TmId, v: TmId) -> R<TmId> {
+        let ends = self.leaf_ends(&[u, v])?;
+        if ends.is_empty() {
+            return Err("no given cell has a composite end".into());
+        }
+        let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
+        let mut keep: HashSet<TmId> = ends.iter().copied().collect();
+        let gate = std::mem::replace(&mut self.surface, false);
+        let r = self.eqv_units_at(a, u, v, &ends, &mut reps, &mut keep);
+        self.surface = gate;
+        r
+    }
+
+    /// the composites that are ends of the given cells in ts
+    fn leaf_ends(&mut self, ts: &[TmId]) -> R<Vec<TmId>> {
         let mut leaves = vec![];
-        self.gap_leaves(u, &mut leaves);
-        self.gap_leaves(v, &mut leaves);
+        for &t in ts {
+            self.gap_leaves(t, &mut leaves);
+        }
         let mut ends: Vec<TmId> = vec![];
         for l in leaves {
             let mut t = self.infer(l)?;
@@ -987,15 +1029,110 @@ impl Checker {
                 t = b;
             }
         }
-        if ends.is_empty() {
-            return Err("no given cell has a composite end".into());
+        Ok(ends)
+    }
+
+    /// the factors of t : X → Y along its top boundary, from left to right
+    fn gap_factors(&mut self, t: TmId, n: u32, out: &mut Vec<TmId>) -> R<()> {
+        if let Tm::Coh(h, args) = self.st.tmd(t).clone() {
+            let lm = self.gap_lm(h);
+            let top: Vec<TmId> = args.iter().zip(&lm).filter(|(_, l)| **l).map(|(x, _)| *x).collect();
+            let mut all = top.len() > 1 && self.ax_word(h);
+            for &x in &top {
+                let tx = self.infer(x)?;
+                all &= self.st.ty_dim(tx) == n;
+            }
+            if all {
+                for x in top {
+                    self.gap_factors(x, n, out)?;
+                }
+                return Ok(());
+            }
         }
-        let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
-        let mut keep: HashSet<TmId> = ends.iter().copied().collect();
+        out.push(t);
+        Ok(())
+    }
+
+    /// u ≡ v for composites whose factors are the same up to ≈, with other
+    /// brackets inside. The parts of an end can matter in one factor (v₂ at w
+    /// in w ; w′) where the whole end is that of another (v₁ : s → w ; w′), so
+    /// no single context has both. Each factor R′ of v becomes a ; R ; a′, for
+    /// the factor R of u with its value and coherences a, a′. Then the factors
+    /// and their ends are variables, and the rest is as in `eqv_units`.
+    fn eqv_factors(&mut self, a: TyId, u: TmId, v: TmId) -> R<TmId> {
+        let Ty::Arr(b, ..) = self.st.tyd(a).clone() else { return Err("not a composite of arrows".into()) };
+        let n = self.st.ty_dim(a);
+        if b == self.st.star {
+            return Err("a word of maps".into());
+        }
+        let (mut fu, mut fv) = (vec![], vec![]);
+        self.gap_factors(u, n, &mut fu)?;
+        self.gap_factors(v, n, &mut fv)?;
+        if fu.len() < 2 && fv.len() < 2 {
+            return Err("one factor".into());
+        }
         let gate = std::mem::replace(&mut self.surface, false);
-        let r = self.eqv_units_at(a, u, v, &ends, &mut reps, &mut keep);
+        let r = self.eqv_factors_at(a, b, u, v, &fu, &fv);
         self.surface = gate;
         r
+    }
+
+    fn eqv_factors_at(&mut self, a: TyId, b: TyId, u: TmId, v: TmId, fu: &[TmId], fv: &[TmId]) -> R<TmId> {
+        let mut by: Vec<(crate::approx::Val, TmId)> = vec![];
+        let mut ends: Vec<TmId> = vec![];
+        let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
+        let mut keep: HashSet<TmId> = HashSet::new();
+        for &x in fu.iter().chain(fv) {
+            let nx = self.ax_nf(x)?;
+            if matches!(nx, crate::approx::Val::Unit(_)) || reps.contains_key(&x) {
+                continue;
+            }
+            let tx = self.infer(x)?;
+            let Ty::Arr(bx, s, t) = self.st.tyd(tx).clone() else { return Err("a factor that is no arrow".into()) };
+            if bx != b {
+                return Err("a factor between other ends".into());
+            }
+            let Some(&(_, r)) = by.iter().find(|(m, _)| *m == nx) else {
+                by.push((nx, x));
+                reps.insert(x, None);
+                keep.extend([x, s, t]);
+                for e in [s, t] {
+                    if !ends.contains(&e) {
+                        ends.push(e);
+                    }
+                }
+                continue;
+            };
+            let tr = self.infer(r)?;
+            let Ty::Arr(_, s2, t2) = self.st.tyd(tr).clone() else { unreachable!() };
+            let mut y = r;
+            // a, a′ keep the composite ends of the cells in the factor whole
+            let whole: HashSet<TmId> = self.leaf_ends(&[x])?.into_iter().collect();
+            if s != s2 {
+                let c = self.gap_head_in(Goal::Eqv, b, s, s2, &[], Some(whole.clone())).or_else(|_| self.eqv_gap(b, s, s2))?;
+                let c = self.coh_abs(c)?;
+                y = self.compose(b, s, s2, c, t2, y);
+            }
+            if t != t2 {
+                let c = self.gap_head_in(Goal::Eqv, b, t2, t, &[], Some(whole)).or_else(|_| self.eqv_gap(b, t2, t))?;
+                let c = self.coh_abs(c)?;
+                y = self.compose(b, s, t2, y, t, c);
+            }
+            let e = self.gap_head(Goal::Eqv, tx, x, y, &[]).or_else(|_| self.eqv_units(tx, x, y))?;
+            reps.insert(x, Some((y, e)));
+        }
+        let (u2, p) = self.eqv_replace(u, &reps)?;
+        let (v2, q) = self.eqv_replace(v, &reps)?;
+        reps.retain(|_, r| r.is_none());
+        let mut r = self.eqv_units_at(a, u2, v2, &ends, &mut reps, &mut keep)?;
+        if let Some(p) = p {
+            r = self.eqv_then(p, r)?;
+        }
+        if let Some(q) = q {
+            let q = self.eqv_back(q)?;
+            r = self.eqv_then(r, q)?;
+        }
+        Ok(r)
     }
 
     fn eqv_units_at(&mut self, a: TyId, u: TmId, v: TmId, ends: &[TmId], reps: &mut HashMap<TmId, Option<(TmId, TmId)>>, keep: &mut HashSet<TmId>) -> R<TmId> {
@@ -1354,6 +1491,796 @@ impl Checker {
         }
     }
 
+    /// u ≡ v by one coherence, whether or not the surface reads it as an identity
+    fn gap_open(&mut self, a: TyId, u: TmId, v: TmId) -> R<TmId> {
+        let gate = std::mem::replace(&mut self.surface, false);
+        let r = self.gap_head(Goal::Eqv, a, u, v, &[]);
+        self.surface = gate;
+        r
+    }
+
+    /// t with the factors of `gap_factors` at new variables: the term, its
+    /// ends, and the shape for the name of the coherence
+    fn relink_side(&mut self, t: TmId, ms: &[(TmId, TmId, TmId)], next: &mut usize, ab: (TmId, TmId), shape: &mut String) -> R<(TmId, TmId, TmId)> {
+        if let Tm::Coh(h, args) = self.st.tmd(t).clone() {
+            let lm = self.gap_lm(h);
+            let mut all = lm.iter().filter(|l| **l).count() > 1 && self.ax_word(h);
+            for (&x, _) in args.iter().zip(&lm).filter(|(_, l)| **l) {
+                let tx = self.infer(x)?;
+                all &= self.st.ty_dim(tx) == 2;
+            }
+            if all {
+                let es = self.st.ctxs.get(self.st.heads.get(h).ctx).clone();
+                let mut to: Vec<Option<TmId>> = vec![None; args.len()];
+                let mut ends = None;
+                shape.push_str(&format!("{}(", h));
+                for i in (0..args.len()).filter(|&i| lm[i]) {
+                    let (x, p, q) = self.relink_side(args[i], ms, next, ab, shape)?;
+                    let no = "a head whose cells have composite ends";
+                    let Ty::Arr(b, s, u) = self.st.tyd(es[i].ty).clone() else { return Err(no.into()) };
+                    let Ty::Arr(_, a0, b0) = self.st.tyd(b).clone() else { return Err(no.into()) };
+                    to[i] = Some(x);
+                    for (l, v) in [(s, p), (u, q), (a0, ab.0), (b0, ab.1)] {
+                        let Tm::Lvl(j) = self.st.tmd(l).clone() else { return Err(no.into()) };
+                        to[j as usize] = Some(v);
+                    }
+                    ends = Some(match ends { None => (p, q), Some((p0, _)) => (p0, q) });
+                }
+                shape.push(')');
+                let to = to.into_iter().collect::<Option<Vec<_>>>().ok_or("an entry that is no end")?;
+                let (p, q) = ends.unwrap();
+                return Ok((self.st.tm(Tm::Coh(h, to)), p, q));
+            }
+        }
+        shape.push('.');
+        *next += 1;
+        ms.get(*next - 1).copied().ok_or_else(|| "too many factors".into())
+    }
+
+    /// f₁ ; f₂ ; … from the left, and 1 at p for no factor
+    fn cells_word(&mut self, b: TyId, p: TmId, fs: &[(TmId, TmId, TmId)]) -> R<TmId> {
+        let Some(&(mut r, s, mut e)) = fs.first() else {
+            let r = self.refl(p)?;
+            return self.coh_abs(r);
+        };
+        for &(f, _, q) in &fs[1..] {
+            r = self.compose(b, s, e, r, q, f);
+            e = q;
+        }
+        Ok(r)
+    }
+
+    /// u ≡ g₁ ; g₂ ; …, for the factors of u in groups gᵢ, where an empty group
+    /// is an identity. The factors and all their ends are variables.
+    fn relink(&mut self, b: TyId, u: TmId, groups: &[usize]) -> R<TmId> {
+        let star = self.st.star;
+        let Ty::Arr(b0, x, y) = self.st.tyd(b).clone() else { return Err("not between maps".into()) };
+        if b0 != star {
+            return Err("not between maps".into());
+        }
+        let mut fs = vec![];
+        self.gap_factors(u, 2, &mut fs)?;
+        let mut g = crate::star::Gen::default();
+        let (a0, a1) = (self.gv(&mut g, star, x), self.gv(&mut g, star, y));
+        let gb = self.st.arr(star, a0, a1);
+        let mut ms = vec![];
+        let mut last: Option<TmId> = None;
+        for &f in &fs {
+            let tf = self.infer(f)?;
+            let Ty::Arr(_, s, t) = self.st.tyd(tf).clone() else { return Err("a factor that is no arrow".into()) };
+            let p = match last { Some(p) => p, None => self.gv(&mut g, gb, s) };
+            let q = self.gv(&mut g, gb, t);
+            let tm = self.st.arr(gb, p, q);
+            ms.push((self.gv(&mut g, tm, f), p, q));
+            last = Some(q);
+        }
+        let mut shape = String::new();
+        let (l, p, q) = self.relink_side(u, &ms, &mut 0, (a0, a1), &mut shape)?;
+        let (mut at, mut i) = (p, 0);
+        let mut parts = vec![];
+        for &n in groups {
+            let w = self.cells_word(gb, at, &ms[i..i + n])?;
+            i += n;
+            let to = if n == 0 { at } else { ms[i - 1].2 };
+            parts.push((w, at, to));
+            at = to;
+        }
+        let r = self.cells_word(gb, p, &parts)?;
+        let tu = self.st.arr(gb, p, q);
+        let ty = self.eqt(tu, l, r);
+        self.gen_coh("ins", format!("relink {} {:?}", shape, groups), g, ty)
+    }
+
+    /// u ≡ v by what is left of both when neighbours that cancel are taken away
+    fn gap_folded(&mut self, a: TyId, b: TyId, u: TmId, v: TmId) -> R<TmId> {
+        let ((u2, p), (v2, q)) = (self.fold_cells(b, u)?, self.fold_cells(b, v)?);
+        if p.is_none() && q.is_none() {
+            return Err("no neighbours that cancel".into());
+        }
+        let mut r = if u2 == v2 { self.refl(u2)? } else { self.gap_head(Goal::Eqv, a, u2, v2, &[])? };
+        if let Some(p) = p {
+            r = self.eqv_then(p, r)?;
+        }
+        if let Some(q) = q {
+            let q = self.eqv_back(q)?;
+            r = self.eqv_then(r, q)?;
+        }
+        Ok(r)
+    }
+
+    /// u with two or three neighbouring factors replaced by one coherence
+    /// between their ends, as long as there are such: c⁻¹ ; c, also with a
+    /// coherence in between. In one step for all of them the gap has as many
+    /// leaves as all of them together.
+    fn fold_cells(&mut self, b: TyId, u: TmId) -> R<(TmId, Option<TmId>)> {
+        let (mut u, mut cell) = (u, None);
+        let mut failed: HashSet<Vec<TmId>> = HashSet::new();
+        'next: loop {
+            let mut fs = vec![];
+            self.gap_factors(u, 2, &mut fs)?;
+            let mut ms = vec![];
+            for &f in &fs {
+                let tf = self.infer(f)?;
+                let Ty::Arr(_, s, t) = self.st.tyd(tf).clone() else { return Err("a factor that is no arrow".into()) };
+                // the given cells in f
+                let mut ls = vec![];
+                self.gap_leaves(f, &mut ls);
+                let mut gs = vec![];
+                for l in ls {
+                    let tl = self.infer(l)?;
+                    if self.st.ty_dim(tl) > 1 {
+                        gs.push(l);
+                    }
+                }
+                ms.push(((f, s, t), gs));
+            }
+            for k in [2, 3] {
+                for i in 0..(ms.len() + 1).saturating_sub(k) {
+                    let w = &ms[i..i + k];
+                    let (g0, g1) = (&w[0].1, &w[k - 1].1);
+                    // coherences, or the same cells on both sides
+                    if !(g0.iter().all(|x| g1.contains(x)) && g1.iter().all(|x| g0.contains(x)) && w[1..k - 1].iter().all(|m| m.1.is_empty())) {
+                        continue;
+                    }
+                    let part: Vec<TmId> = fs[i..i + k].to_vec();
+                    if failed.contains(&part) {
+                        continue;
+                    }
+                    let word: Vec<_> = w.iter().map(|m| m.0).collect();
+                    let (s, t) = (word[0].1, word[k - 1].2);
+                    let x = self.cells_word(b, s, &word)?;
+                    let tx = self.infer(x)?;
+                    let made = (|| {
+                        // the ends of the given cells stay whole
+                        let whole: HashSet<TmId> = self.leaf_ends(&[x])?.into_iter().collect();
+                        let c = if s == t { self.cells_word(b, s, &[])? } else {
+                            let c = self.gap_head_in(Goal::Eqv, b, s, t, &[], Some(whole)).or_else(|_| self.gap_head(Goal::Eqv, b, s, t, &[]))?;
+                            self.coh_abs(c)?
+                        };
+                        let z = self.gap_head(Goal::Eqv, tx, x, c, &[]).or_else(|_| self.eqv_units(tx, x, c))?;
+                        Ok::<_, String>((c, z))
+                    })();
+                    let Ok((c, z)) = made else {
+                        failed.insert(part);
+                        continue;
+                    };
+                    let mut groups = vec![1; ms.len() - k + 1];
+                    groups[i] = k;
+                    let l = self.relink(b, u, &groups)?;
+                    let tl = self.infer(l)?;
+                    let Ty::Eqv(_, _, u1) = self.st.tyd(tl).clone() else { unreachable!() };
+                    let reps: HashMap<TmId, Option<(TmId, TmId)>> = [(x, Some((c, z)))].into_iter().collect();
+                    let (u2, e) = self.eqv_replace(u1, &reps)?;
+                    let e = self.eqv_then(l, e.ok_or("nothing to replace")?)?;
+                    cell = Some(match cell { None => e, Some(d) => self.eqv_then(d, e)? });
+                    u = u2;
+                    continue 'next;
+                }
+            }
+            return Ok((u, cell));
+        }
+    }
+
+    /// u ≡ v for composites of cells between maps that have some factors in
+    /// common, up to ≈. What stands between two of them on the one side and on
+    /// the other is related by a coherence of its own, in which these factors
+    /// do not occur: there an end of such a factor can be the variable that a
+    /// cell of type ≡ contracts.
+    fn gap_between(&mut self, a: TyId, u: TmId, v: TmId) -> R<TmId> {
+        if u == v {
+            return self.refl(u);
+        }
+        let e0 = match self.gap_open(a, u, v) {
+            Ok(r) => return Ok(r),
+            Err(e) => e,
+        };
+        let gate = std::mem::replace(&mut self.surface, false);
+        let r = self.gap_between_in(a, u, v);
+        self.surface = gate;
+        r.map_err(|e| format!("{}; {}", e0, e))
+    }
+
+    fn gap_between_in(&mut self, a: TyId, u: TmId, v: TmId) -> R<TmId> {
+        let Ty::Arr(b, ..) = self.st.tyd(a).clone() else { return Err("not a composite of arrows".into()) };
+        if self.st.ty_dim(a) != 2 {
+            return Err("not cells between maps".into());
+        }
+        let (mut fu, mut fv) = (vec![], vec![]);
+        self.gap_factors(u, 2, &mut fu)?;
+        self.gap_factors(v, 2, &mut fv)?;
+        let nu = fu.iter().map(|&x| self.ax_nf(x)).collect::<R<Vec<_>>>()?;
+        let nv = fv.iter().map(|&x| self.ax_nf(x)).collect::<R<Vec<_>>>()?;
+        // the longest common part
+        let (n, m) = (fu.len(), fv.len());
+        let same = |i: usize, j: usize| nu[i] == nv[j] && !matches!(nu[i], crate::approx::Val::Unit(_));
+        let mut best = vec![vec![0; m + 1]; n + 1];
+        for i in (0..n).rev() {
+            for j in (0..m).rev() {
+                best[i][j] = if same(i, j) { best[i + 1][j + 1] + 1 } else { best[i + 1][j].max(best[i][j + 1]) };
+            }
+        }
+        let (mut i, mut j, mut pairs) = (0, 0, vec![]);
+        while i < n && j < m {
+            if same(i, j) {
+                pairs.push((i, j));
+                i += 1;
+                j += 1;
+            } else if best[i + 1][j] >= best[i][j + 1] { i += 1 } else { j += 1 }
+        }
+        if pairs.is_empty() {
+            return self.gap_folded(a, b, u, v);
+        }
+        // in v each common factor is c ; r ; d for the r of u
+        let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
+        let (mut gu, mut gv) = (vec![], vec![]);
+        let (mut iu, mut run) = (0, 0);
+        let mut at = 0;
+        for &(i, j) in &pairs {
+            let (x, r) = (fv[j], fu[i]);
+            run += j - at;
+            at = j + 1;
+            let (mut before, mut after) = (0, 0);
+            if x != r {
+                let (tx, tr) = (self.infer(x)?, self.infer(r)?);
+                let (Ty::Arr(_, s, t), Ty::Arr(_, s2, t2)) = (self.st.tyd(tx).clone(), self.st.tyd(tr).clone()) else { return Err("a factor that is no arrow".into()) };
+                let whole: HashSet<TmId> = self.leaf_ends(&[x])?.into_iter().collect();
+                let mut y = r;
+                if s != s2 {
+                    let c = self.gap_head_in(Goal::Eqv, b, s, s2, &[], Some(whole.clone())).or_else(|_| self.gap_head(Goal::Eqv, b, s, s2, &[]))?;
+                    let c = self.coh_abs(c)?;
+                    y = self.compose(b, s, s2, c, t2, y);
+                    before = 1;
+                }
+                if t != t2 {
+                    let c = self.gap_head_in(Goal::Eqv, b, t2, t, &[], Some(whole)).or_else(|_| self.gap_head(Goal::Eqv, b, t2, t, &[]))?;
+                    let c = self.coh_abs(c)?;
+                    y = self.compose(b, s, t2, y, t, c);
+                    after = 1;
+                }
+                let e = self.gap_head(Goal::Eqv, tx, x, y, &[]).or_else(|_| self.eqv_units(tx, x, y))?;
+                reps.insert(x, Some((y, e)));
+            }
+            gv.extend([run + before, 1]);
+            run = after;
+            gu.extend([i - iu, 1]);
+            iu = i + 1;
+        }
+        gv.push(run + m - at);
+        gu.push(n - iu);
+        let (v1, q) = self.eqv_replace(v, &reps)?;
+        // the groups on both sides
+        let (lu, lv) = (self.relink(b, u, &gu)?, self.relink(b, v1, &gv)?);
+        let mut split = |me: &mut Self, t: TmId, g: &[usize]| -> R<(TmId, Vec<(TmId, TyId)>)> {
+            let tt = me.infer(t)?;
+            let Ty::Eqv(_, x, w) = me.st.tyd(tt).clone() else { unreachable!() };
+            let mut fs = vec![];
+            me.gap_factors(x, 2, &mut fs)?;
+            let mut ms = vec![];
+            for f in fs {
+                let tf = me.infer(f)?;
+                let Ty::Arr(_, s, t) = me.st.tyd(tf).clone() else { unreachable!() };
+                ms.push((f, s, t));
+            }
+            let (mut at, mut i, mut out) = (ms[0].1, 0, vec![]);
+            for &n in g {
+                let w = me.cells_word(b, at, &ms[i..i + n])?;
+                out.push((w, me.infer(w)?));
+                i += n;
+                if n > 0 { at = ms[i - 1].2; }
+            }
+            Ok((w, out))
+        };
+        let ((wu, pu), (wv, pv)) = (split(self, lu, &gu)?, split(self, lv, &gv)?);
+        let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
+        for (&(x, tx), &(y, ty)) in pu.iter().zip(&pv) {
+            if x == y {
+                continue;
+            }
+            if tx != ty {
+                return Err("parts between other ends".into());
+            }
+            let z = self.gap_head(Goal::Eqv, tx, x, y, &[]).or_else(|_| self.gap_folded(tx, b, x, y))?;
+            reps.insert(x, Some((y, z)));
+        }
+        let (w, z) = self.eqv_replace(wu, &reps)?;
+        if w != wv {
+            return Err("the parts do not fit".into());
+        }
+        let mut r = lu;
+        if let Some(z) = z {
+            r = self.eqv_then(r, z)?;
+        }
+        let lv = self.eqv_back(lv)?;
+        r = self.eqv_then(r, lv)?;
+        if let Some(q) = q {
+            let q = self.eqv_back(q)?;
+            r = self.eqv_then(r, q)?;
+        }
+        Ok(r)
+    }
+
+    /// For t = p⟨h⟩, (nat) at a type of multimaps with target T: the term
+    /// p ; T(h) and the cell p⟨h⟩ ≡ p ; T(h) (determination, sheet §11). It is
+    /// (nat) at the type of that cell, which at 1_σ is given by (nat-β). T is a
+    /// carrier or fixed, and then p⟨h⟩ ≡ p.
+    fn nat_plain(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        let (to, d) = self.nat_plain_in(t, true)?;
+        Ok((to, d.ok_or("no cell")?))
+    }
+
+    /// p ; T(h) alone, also where h is not a morphism yet (its cells are put in
+    /// their types later)
+    pub(crate) fn nat_word(&mut self, t: TmId) -> Option<TmId> {
+        self.nat_plain_in(t, false).ok().map(|(to, _)| to)
+    }
+
+    fn nat_plain_in(&mut self, t: TmId, cell: bool) -> R<(TmId, Option<TmId>)> {
+        let no = || Err("not (nat) at a multimap into a carrier or a fixed object".to_string());
+        let Tm::Sg(SgK::Nat(c), b, a) = self.st.tmd(t).clone() else { return no() };
+        let n = self.sig_entries(b)?.1.len();
+        let m = a.len() - 2 * n - 1;
+        let (sg, p) = (a[..n].to_vec(), a[2 * n + m]);
+        // t at the generic τ and h, and the cell's type there
+        let (blk, tt) = self.generic_for(b, &sg, n, c, None)?;
+        let bt: Vec<TmId> = blk.iter().map(|&v| self.st.var(v)).collect();
+        let cg = self.st.open_ty(c, &bt);
+        let Some((_, out)) = self.op_parts(cg) else { return no() };
+        let map = if self.st.mentions_var(out, &blk) {
+            let Some(k) = tt.iter().position(|&x| x == out) else { return no() };
+            Some(k)
+        } else { None };
+        // the kernel's p is S(1) ; r. For several inputs that is a composite in
+        // the slots, and r is what the user writes
+        let r0 = match self.st.tmd(p).clone() {
+            Tm::MM(Mm::Comp, xs) if xs.len() > 1 => {
+                let mut units = true;
+                for &x in &xs[1..] {
+                    units &= matches!(self.st.tmd(x), Tm::MM(Mm::Slot, _)) || matches!(self.ax_nf(x)?, crate::approx::Val::Unit(_));
+                }
+                if units { xs[0] } else { p }
+            }
+            // 1 ; r
+            Tm::Coh(_, xs) if xs.len() == 5 => {
+                let (r, one) = (xs[4], xs[2]);
+                let (tr, tp) = (self.infer(r)?, self.infer(p)?);
+                if tr == tp && matches!(self.ax_nf(one)?, crate::approx::Val::Unit(_)) { r } else { p }
+            }
+            _ => p,
+        };
+        let plain = |me: &mut Self, h: &[TmId]| -> R<TmId> {
+            match map {
+                None => Ok(r0),
+                Some(k) => {
+                    let f = me.sig_maps(b, h)[k].ok_or("no map at a carrier")?;
+                    me.comp(r0, f)
+                }
+            }
+        };
+        let to = plain(self, &a[2 * n..2 * n + m])?;
+        if !cell {
+            return Ok((to, None));
+        }
+        let mut ag = sg.clone();
+        ag.extend(bt.iter().copied());
+        ag.push(p);
+        let l = self.st.tm(Tm::Sg(SgK::Nat(c), b, ag));
+        let r = plain(self, &bt[n..])?;
+        let ty = self.st.ty(Ty::Eqv(cg, l, r));
+        let (kn, _) = self.nat_heads(b, n, ty, &blk);
+        // at 1_σ: p⟨1⟩ ≡ p ≡ p ; 1
+        let mut ab = sg.clone();
+        ab.push(p);
+        let mut at = self.st.tm(Tm::Sg(SgK::NatB(c), b, ab));
+        let one = self.sig_id(b, &sg)?;
+        let p1 = plain(self, &one)?;
+        if p1 != p {
+            let tp = self.infer(p)?;
+            let u = self.gap_open(tp, p, p1)?;
+            at = self.eqv_then(at, u)?;
+        }
+        let mut d = a[..2 * n + m].to_vec();
+        d.push(at);
+        let d = self.st.tm(Tm::Sg(kn, b, d));
+        self.infer(d)?;
+        Ok((to, Some(d)))
+    }
+
+    /// t with p ; T(h) for each p⟨h⟩ that stands in it as a map, and the cell
+    fn nat_all(&mut self, t: TmId) -> R<(TmId, Option<TmId>)> {
+        let (mut t, mut c) = (t, None);
+        // p can have the same form again. Each step takes one such node off
+        for _ in 0..16 {
+            let mut ls = vec![];
+            self.gap_leaves(t, &mut ls);
+            let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
+            for l in ls {
+                if let Ok(r) = self.nat_plain(l) {
+                    reps.insert(l, Some(r));
+                }
+            }
+            if reps.is_empty() {
+                break;
+            }
+            let (t2, e) = self.eqv_replace(t, &reps)?;
+            let Some(e) = e else { break };
+            c = Some(match c {
+                None => e,
+                Some(c) => self.eqv_then(c, e)?,
+            });
+            t = t2;
+        }
+        Ok((t, c))
+    }
+
+    /// Are x and y the same up to ≈ and p⟨h⟩ ≡ p ; T(h)?
+    pub(crate) fn nat_same(&mut self, x: TmId, y: TmId) -> bool {
+        match (self.nat_all(x), self.nat_all(y)) {
+            (Ok((x, cx)), Ok((y, cy))) => (cx.is_some() || cy.is_some()) && self.ax_eq(x, y).unwrap_or(false),
+            _ => false,
+        }
+    }
+
+    /// x⁻¹ ; c ; y for a cell c : u → v (or u ≡ v) and x : u ≡ u′, y : v ≡ v′
+    fn cell_between(&mut self, c: TmId, x: &[TmId], y: &[TmId]) -> R<TmId> {
+        let mut r = c;
+        for (z, left) in x.iter().map(|&z| (z, true)).chain(y.iter().map(|&z| (z, false))) {
+            let mut z = if left { self.eqv_back(z)? } else { z };
+            let tr = self.infer(r)?;
+            // the cell can stand at another writing of the end, such as 1 ; p
+            if let (Ty::Arr(b, u, v) | Ty::Eqv(b, u, v), Ty::Eqv(_, w, w2)) = (self.st.tyd(tr).clone(), { let tz = self.infer(z)?; self.st.tyd(tz).clone() }) {
+                if left && w2 != u {
+                    let g = self.gap_open(b, w2, u)?;
+                    z = self.eqv_then(z, g)?;
+                } else if !left && w != v {
+                    let g = self.gap_open(b, v, w)?;
+                    z = self.eqv_then(g, z)?;
+                }
+            }
+            r = match self.st.tyd(tr).clone() {
+                Ty::Eqv(..) => if left { self.eqv_then(z, r)? } else { self.eqv_then(r, z)? },
+                Ty::Arr(b, u, v) => {
+                    let tz = self.infer(z)?;
+                    let Ty::Eqv(_, w, w2) = self.st.tyd(tz).clone() else { return Err("a cell of type ≡ is wanted".into()) };
+                    let z = self.coh_abs(z)?;
+                    if left { self.compose(b, w, u, z, v, r) } else { self.compose(b, u, v, r, w2, z) }
+                }
+                _ => return Err("a cell in an inner gap".into()),
+            };
+        }
+        Ok(r)
+    }
+
+    /// the letters of a map: the factors that are no composites, without 1
+    fn map_letters(&mut self, t: TmId, out: &mut Vec<TmId>) -> R<()> {
+        if let Tm::Coh(_, a) = self.st.tmd(t).clone() {
+            for x in a {
+                if self.infer(x)? != self.st.star && !matches!(self.ax_nf(x)?, crate::approx::Val::Unit(_)) {
+                    self.map_letters(x, out)?;
+                }
+            }
+        } else {
+            out.push(t);
+        }
+        Ok(())
+    }
+
+    fn map_word(&mut self, ls: &[TmId]) -> R<Option<TmId>> {
+        let mut r = None;
+        for &x in ls {
+            r = Some(match r { None => x, Some(y) => self.comp(y, x)? });
+        }
+        Ok(r)
+    }
+
+    /// The naturality of a word: w ; T(h) ≡ e, for w over σ and e the same word
+    /// over τ after S(h). The letters are passed from right to left, each with
+    /// the component `hs[i]` of h : l ; T′(h) ≡ S′(h) ; l′. The steps are returned,
+    /// and the
+    /// cells l⟨h⟩ ≡ l ; T′(h) that were used, each with its component
+    fn nat_end(&mut self, w: TmId, f: Option<TmId>, e: TmId, hs: &[TmId]) -> R<(Vec<TmId>, Vec<(TmId, TmId)>)> {
+        let (mut ls, mut goal) = (vec![], vec![]);
+        self.map_letters(w, &mut ls)?;
+        self.map_letters(e, &mut goal)?;
+        // (l ; T′(h) by letters, S′(h) ; l′ by letters, the component)
+        let mut comps = vec![];
+        for &h in hs {
+            let th = self.infer(h)?;
+            let Ty::Eqv(_, l, r) = self.st.tyd(th).clone() else { continue };
+            let Some(x) = self.nat_word(l) else { continue };
+            let (mut lx, mut lr) = (vec![], vec![]);
+            self.map_letters(x, &mut lx)?;
+            self.map_letters(r, &mut lr)?;
+            comps.push((lx, lr, h));
+        }
+        // which component each letter takes, or none. `done` is what stands to
+        // the right of the map that is still to be passed
+        fn find(n: usize, ls: &[TmId], pend: Option<TmId>, done: Vec<TmId>, comps: &[(Vec<TmId>, Vec<TmId>, TmId)], goal: &[TmId], maps: &dyn Fn(TmId) -> bool, path: &mut Vec<(usize, usize)>) -> bool {
+            if n == 0 {
+                let mut all: Vec<TmId> = pend.into_iter().collect();
+                all.extend(done);
+                return all == goal;
+            }
+            let l = ls[n - 1];
+            for (i, (x, r, _)) in comps.iter().enumerate() {
+                let mut here = vec![l];
+                here.extend(pend);
+                if *x != here {
+                    continue;
+                }
+                let (p2, rest) = if r.len() > 1 && maps(r[0]) { (Some(r[0]), &r[1..]) } else { (None, &r[..]) };
+                let mut d2 = rest.to_vec();
+                d2.extend(done.iter().copied());
+                path.push((n - 1, i));
+                if find(n - 1, ls, p2, d2, comps, goal, maps, path) {
+                    return true;
+                }
+                path.pop();
+            }
+            if pend.is_none() {
+                let mut d2 = vec![l];
+                d2.extend(done);
+                return find(n - 1, ls, None, d2, comps, goal, maps, path);
+            }
+            false
+        }
+        let mut path = vec![];
+        let maps = |x: TmId| hs.contains(&x);
+        if !find(ls.len(), &ls, f, vec![], &comps, &goal, &maps, &mut path) {
+            return Err("the end is not a word of entries".into());
+        }
+        let mut cur = match f { Some(f) => self.comp(w, f)?, None => w };
+        let base = self.infer(cur)?;
+        let (mut steps, mut used) = (vec![], vec![]);
+        let mut right: Vec<TmId> = ls.clone();
+        right.extend(f);
+        for (q, i) in path {
+            let (lx, lr, h) = comps[i].clone();
+            let th = self.infer(h)?;
+            let Ty::Eqv(_, l, r) = self.st.tyd(th).clone() else { unreachable!() };
+            let (x, d) = self.nat_plain(l)?;
+            used.push((d, h));
+            let d = self.eqv_back(d)?;
+            let d = self.eqv_then(d, h)?;
+            let tail = right[q + lx.len()..].to_vec();
+            let pre = self.map_word(&ls[..q])?;
+            let mut mid = match pre { Some(p) => self.comp(p, x)?, None => x };
+            for &y in &tail {
+                mid = self.comp(mid, y)?;
+            }
+            if cur != mid {
+                steps.push(self.gap_open(base, cur, mid)?);
+            }
+            let reps: HashMap<TmId, Option<(TmId, TmId)>> = [(x, Some((r, d)))].into_iter().collect();
+            let (to, z) = self.eqv_replace(mid, &reps)?;
+            steps.push(z.ok_or("nothing to replace")?);
+            cur = to;
+            right = right[..q].to_vec();
+            right.extend(lr);
+            right.extend(tail);
+        }
+        if cur != e {
+            steps.push(self.gap_open(base, cur, e)?);
+        }
+        Ok((steps, used))
+    }
+
+    /// For t = p⟨h⟩ with p : a → b (or a ≡ b) a cell between maps with target
+    /// T: p⟨h⟩ ≡ x⁻¹ ; (p ▹ T(h)) ; y, where x : a ; T(h) ≡ a′ and
+    /// y : b ; T(h) ≡ b′ are the pastings of the cells of h. Returned: this
+    /// cell, x and y. It is (nat) at its own type, given at 1_σ by (nat-β) and
+    /// coherences.
+    fn nat_square(&mut self, t: TmId) -> R<(TmId, Vec<TmId>, Vec<TmId>)> {
+        let no = || Err("not (nat) at a cell between words of entries".to_string());
+        let Tm::Sg(SgK::Nat(c), b, a) = self.st.tmd(t).clone() else { return no() };
+        let n = self.sig_entries(b)?.1.len();
+        let m = a.len() - 2 * n - 1;
+        let (sg, p, end) = (a[..n].to_vec(), a[2 * n + m], a[n..2 * n + m].to_vec());
+        let (blk, tt) = self.generic_for(b, &sg, n, c, None)?;
+        let bt: Vec<TmId> = blk.iter().map(|&v| self.st.var(v)).collect();
+        let cg = self.st.open_ty(c, &bt);
+        let (Ty::Arr(base, s, u) | Ty::Eqv(base, s, u)) = self.st.tyd(cg).clone() else { return no() };
+        let Some((_, out)) = self.op_parts(base) else { return no() };
+        let f = if self.st.mentions_var(out, &blk) {
+            let Some(k) = tt.iter().position(|&x| x == out) else { return no() };
+            Some(self.sig_maps(b, &bt[n..])[k].ok_or("no map at a carrier")?)
+        } else { None };
+        let tp = self.infer(p)?;
+        let (Ty::Arr(_, ps, pu) | Ty::Eqv(_, ps, pu)) = self.st.tyd(tp).clone() else { return no() };
+        // everything at the generic h first
+        let (x, mut used) = self.nat_end(ps, f, s, &bt[n..])?;
+        let (y, used2) = self.nat_end(pu, f, u, &bt[n..])?;
+        used.extend(used2);
+        let w = match f { Some(f) => self.whisk1(p, f, false)?, None => p };
+        let r = self.cell_between(w, &x, &y)?;
+        let mut one = sg.clone();
+        one.extend(self.sig_id(b, &sg)?);
+        let mut put = |me: &mut Self, x: TmId, to: &[TmId]| -> R<TmId> {
+            let sol: HashMap<VarId, TmId> = blk.iter().copied().zip(to.iter().copied()).collect();
+            let r = me.st.subst_tm_kept(x, &sol);
+            me.renorm(r)
+        };
+        // at 1_σ: the cells l⟨1⟩ ≡ l ; 1 are (nat) there, so they are ≡ what
+        // they were made from, and p⟨1⟩ ≡ p
+        let r1 = put(self, r, &one)?;
+        let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
+        for &(d, _) in &used {
+            let d1 = put(self, d, &one)?;
+            let Tm::Sg(SgK::Nat(kc), kb, ka) = self.st.tmd(d1).clone() else { return no() };
+            let kn = self.sig_entries(kb)?.1.len();
+            let at = *ka.last().unwrap();
+            let mut ba = ka[..kn].to_vec();
+            ba.push(at);
+            let beta = self.st.tm(Tm::Sg(SgK::NatB(kc), kb, ba));
+            reps.insert(d1, Some((at, beta)));
+        }
+        let (r2, q) = self.eqv_replace(r1, &reps)?;
+        let mut pb = sg.clone();
+        pb.push(p);
+        let pb = self.st.tm(Tm::Sg(SgK::NatB(c), b, pb));
+        let z = self.gap_between(tp, p, r2)?;
+        let mut at = self.eqv_then(pb, z)?;
+        if let Some(q) = q {
+            let q = self.eqv_back(q)?;
+            at = self.eqv_then(at, q)?;
+        }
+        let mut ag = sg.clone();
+        ag.extend_from_slice(&bt);
+        ag.push(p);
+        let l = self.st.tm(Tm::Sg(SgK::Nat(c), b, ag));
+        let ty = self.st.ty(Ty::Eqv(cg, l, r));
+        let (kn, _) = self.nat_heads(b, n, ty, &blk);
+        let mut d = a[..2 * n + m].to_vec();
+        d.push(at);
+        let d = self.st.tm(Tm::Sg(kn, b, d));
+        self.infer(d)?;
+        let mut d = d;
+        let mut x = x.into_iter().map(|z| put(self, z, &end)).collect::<R<Vec<_>>>()?;
+        let mut y = y.into_iter().map(|z| put(self, z, &end)).collect::<R<Vec<_>>>()?;
+        // a component is often itself (l⟨h⟩ ≡ l ; T′(h)) ; h₀, for the user's
+        // h₀. Then the first cell is cancelled in x and y
+        let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
+        for (c, h) in used {
+            let (c, h) = (put(self, c, &end)?, put(self, h, &end)?);
+            let Tm::Coh(k, ka) = self.st.tmd(h).clone() else { continue };
+            let Some(&[first, h0]) = ka.last_chunk::<2>() else { continue };
+            if first != c {
+                continue;
+            }
+            let back = self.eqv_back(c)?;
+            let long = self.eqv_then(back, h)?;
+            if self.eqv_then(c, h0)? != h || !matches!(self.st.tmd(long), Tm::Coh(k2, _) if *k2 == k) {
+                continue;
+            }
+            let tl = self.infer(long)?;
+            if self.infer(h0)? == tl {
+                reps.insert(long, Some((h0, self.gap_open(tl, long, h0)?)));
+            }
+        }
+        if !reps.is_empty() {
+            let td = self.infer(d)?;
+            let Ty::Eqv(_, _, r) = self.st.tyd(td).clone() else { return no() };
+            if let (_, Some(c)) = self.eqv_replace(r, &reps)? {
+                d = self.eqv_then(d, c)?;
+                for z in x.iter_mut().chain(y.iter_mut()) {
+                    *z = self.eqv_replace(*z, &reps)?.0;
+                }
+            }
+        }
+        Ok((d, x, y))
+    }
+
+    fn eqv_backs(&mut self, xs: &[TmId]) -> R<Vec<TmId>> {
+        xs.iter().rev().map(|&x| self.eqv_back(x)).collect()
+    }
+
+    /// Between the user's square (r ▹ h) ; y ≡ x ; r′ and r⟨h⟩ ≡ r′, both ways
+    fn move_square(&mut self, t: TmId, have: TyId, want: TyId) -> R<TmId> {
+        let no = || Err("not the same square".to_string());
+        let (Ty::Eqv(a, p, _), Ty::Eqv(b, s2, u2)) = (self.st.tyd(have).clone(), self.st.tyd(want).clone()) else { return no() };
+        let is_nat = |me: &Self, x: TmId| matches!(me.st.tmd(x), Tm::Sg(SgK::Nat(_), ..));
+        let (nat, to_nat) = if is_nat(self, s2) { (s2, true) } else if is_nat(self, p) { (p, false) } else { return no() };
+        let (d, x, y) = self.nat_square(nat)?;
+        // t between w and w′, and then whiskered to the ends that are wanted
+        let (t, x, y) = if to_nat { (t, x, y) } else {
+            let d = self.eqv_back(d)?;
+            (self.eqv_then(d, t)?, self.eqv_backs(&x)?, self.eqv_backs(&y)?)
+        };
+        let tt = self.infer(t)?;
+        let Ty::Eqv(_, w, w2) = self.st.tyd(tt).clone() else { return no() };
+        let (Ty::Arr(_, l, r) | Ty::Eqv(_, l, r), Ty::Arr(_, l2, r2) | Ty::Eqv(_, l2, r2)) = (self.st.tyd(a).clone(), self.st.tyd(b).clone()) else { return no() };
+        let (cx, cy) = (if l == l2 { vec![] } else { x }, if r == r2 { vec![] } else { y });
+        let (p1, q1) = (self.cell_between(w, &cx, &cy)?, self.cell_between(w2, &cx, &cy)?);
+        if self.infer(p1)? != b {
+            return no();
+        }
+        let mut e = if p1 == w { t } else {
+            let reps: HashMap<TmId, Option<(TmId, TmId)>> = [(w, Some((w2, t)))].into_iter().collect();
+            match self.eqv_replace(p1, &reps)? {
+                (to, Some(c)) if to == q1 => c,
+                _ => return no(),
+            }
+        };
+        let mut from = s2;
+        if to_nat {
+            let td = self.infer(d)?;
+            let Ty::Eqv(_, _, w) = self.st.tyd(td).clone() else { return no() };
+            from = w;
+        }
+        if from != p1 {
+            let z = self.gap_between(b, from, p1)?;
+            e = self.eqv_then(z, e)?;
+        }
+        if to_nat {
+            e = self.eqv_then(d, e)?;
+        }
+        if q1 != u2 {
+            let z = self.gap_between(b, q1, u2)?;
+            e = self.eqv_then(e, z)?;
+        }
+        if self.infer(e)? == want { Ok(e) } else { no() }
+    }
+
+    /// y ≡ x for maps that are the same up to ≈ and p⟨h⟩ ≡ p ; T(h)
+    pub(crate) fn nat_gap(&mut self, a: TyId, y: TmId, x: TmId) -> R<TmId> {
+        if self.op_parts(a).is_none() {
+            return Err("not between maps".into());
+        }
+        // y ≡ y₁ ≡ x₁ ≡ x
+        let ((x1, cx), (y1, cy)) = (self.nat_all(x)?, self.nat_all(y)?);
+        if (cx.is_none() && cy.is_none()) || !self.ax_eq(x1, y1)? {
+            return Err("not the same map".into());
+        }
+        let mut e = self.eqv_gap(a, y1, x1)?;
+        if let Some(c) = cy {
+            e = self.eqv_then(c, e)?;
+        }
+        if let Some(c) = cx {
+            let c = self.eqv_back(c)?;
+            e = self.eqv_then(e, c)?;
+        }
+        Ok(e)
+    }
+
+    /// A cell between maps moved to a type whose ends differ by p⟨h⟩ ≡ p ; T(h).
+    /// The user who proves that h preserves an entry writes r ; h ≡ h ; r′, and
+    /// the type of the component of h there has r⟨h⟩.
+    fn move_nat(&mut self, t: TmId, have: TyId, want: TyId) -> R<TmId> {
+        let no = || Err("not the same cell".to_string());
+        let (Ty::Eqv(a, s, u), Ty::Eqv(b, s2, u2)) = (self.st.tyd(have).clone(), self.st.tyd(want).clone()) else { return no() };
+        if a != b || self.op_parts(a).is_none() {
+            return no();
+        }
+        let mut r = t;
+        for (x, y, left) in [(s, s2, true), (u, u2, false)] {
+            if x == y {
+                continue;
+            }
+            let e = if self.ax_eq(x, y)? { self.eqv_gap(a, y, x)? } else { self.nat_gap(a, y, x)? };
+            r = if left { self.eqv_then(e, r)? } else { let e = self.eqv_back(e)?; self.eqv_then(r, e)? };
+        }
+        if self.infer(r)? == want { Ok(r) } else { no() }
+    }
+
     /// A cell t moved to a type that is the same up to ≈: one coherence over
     /// t and the gap, or for a cell of type ≡ a coherence at each end
     pub(crate) fn move_cell(&mut self, t: TmId, want: TyId) -> R<TmId> {
@@ -1362,6 +2289,13 @@ impl Checker {
             return Ok(t);
         }
         if !self.ty_approx(have, want)? {
+            if let Ok(r) = self.move_nat(t, have, want) {
+                return Ok(r);
+            }
+            let q = self.move_square(t, have, want);
+            if let Ok(r) = q {
+                return Ok(r);
+            }
             return Err(format!("{} and {} are not the same up to associativity, units and whisker distribution", self.pp_ty(have), self.pp_ty(want)));
         }
         // the two-step form first: approx.rs reads it as the word p ; t ; q

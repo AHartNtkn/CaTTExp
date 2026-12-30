@@ -1,0 +1,129 @@
+-- Vignette 246 (S200, notes/inert-maps-and-directed-attachments.md §7). In every family F over X,
+-- transport along an identity is the identity.
+--   zeta(X, F) : F.E -> F.E moves a point e along the identity of its image (vignette 106).
+--   z1  : id == zeta(X, F)   for every family F, with no hypothesis.
+--   z1x : its image over X is the cell that zeta lies over.
+--   ZTs, ZTsx : so transport along an arrow that is a cell == is the point itself, over that cell.
+--               Vignette 106 has this with the hypothesis e ; zeta == e.
+--   g0mK : a cell == is determined by its arrow, for arrows in the first gap (as in vignette 218).
+--
+-- Proof. zL : id ->[0] zeta is the lift of an identity, so it has a factor zw through itself, and
+-- the two composites are identities, since factors are unique (vignette 123). (eqv) gives z1.
+import "123-transport-along-a-composite.ktt"
+import "127-inverses-in-the-first-gap.ktt"
+coh g0mI (Z Q : *) (x : Z -> Q) : x ->[0] x
+coh g0mab (Z Q : *) (x y : Z -> Q) (c : x == y) : x ->[0] y
+coh g0mrf (Z Q : *) (x : Z -> Q) : x == x
+coh g0msy (Z Q : *) (x y : Z -> Q) (c : x == y) : y == x
+coh g0mtr (Z Q : *) (x y : Z -> Q) (c : x == y) (z : Z -> Q) (d : y == z) : x == z
+coh g0msA (Z Q : *) (x y : Z -> Q) (t s : x ->[0] y) (e : t == s) : s == t
+coh g0mtA (Z Q : *) (x y : Z -> Q) (t s : x ->[0] y) (e : t == s) (r : x ->[0] y) (d : s == r) : t == r
+coh g0mrP (Z Q : *) (x y : Z -> Q) (c : x == y) : c == c
+coh g0msP (Z Q : *) (x y : Z -> Q) (c d : x == y) (e : c == d) : d == c
+coh g0mtP (Z Q : *) (x y : Z -> Q) (c d : x == y) (e : c == d) (b : x == y) (e' : d == b) : c == b
+coh g0mac (Z Q : *) (x y : Z -> Q) (c d : x == y) (e : c == d) : g0mab(c) == g0mab(d)
+coh g0mla (Z Q : *) (z y : Z -> Q) (n : z ->[0] y) (x : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (s : z ->[0] x) (k : vcomp(n, g0mab(g0msy(c))) == s) : vcomp(s, t) == n
+coh g0mro (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (z : Z -> Q) (n : x ->[0] z) (s : y ->[0] z) (k : vcomp(g0mab(g0msy(c)), n) == s) : vcomp(t, s) == n
+coh g0mkl (Z Q : *) (z x : Z -> Q) (s : z ->[0] x) (y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (n : z ->[0] y) (l : vcomp(s, t) == n) : vcomp(n, g0mab(g0msy(c))) == s
+coh g0mkr (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (z : Z -> Q) (s : y ->[0] z) (n : x ->[0] z) (r : vcomp(t, s) == n) : vcomp(g0mab(g0msy(c)), n) == s
+coh g0mbl (Z Q : *) (z x : Z -> Q) (s : z ->[0] x) (y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (n : z ->[0] y) (l : vcomp(s, t) == n) : g0mla(e, g0mkl(e, l)) == l
+coh g0mbr (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (z : Z -> Q) (s : y ->[0] z) (n : x ->[0] z) (r : vcomp(t, s) == n) : g0mro(e, g0mkr(e, r)) == r
+let g0mp0 (Z Q : *) (x : Z -> Q) : x == x := eqv(g0mab(g0mrf(x)), vcomp(g0mI(x), g0mab(g0msy(g0mrf(x)))), g0mla(refl(g0mab(g0mrf(x))), refl(vcomp(g0mI(x), g0mab(g0msy(g0mrf(x)))))), vcomp(g0mab(g0msy(g0mrf(x))), g0mI(x)), g0mro(refl(g0mab(g0mrf(x))), refl(vcomp(g0mab(g0msy(g0mrf(x))), g0mI(x)))))
+let g0mo0 (Z Q : *) (x : Z -> Q) : g0mab(g0mp0(Z, Q, x)) == g0mab(g0mrf(x)) := eqvo(g0mab(g0mrf(x)), vcomp(g0mI(x), g0mab(g0msy(g0mrf(x)))), g0mla(refl(g0mab(g0mrf(x))), refl(vcomp(g0mI(x), g0mab(g0msy(g0mrf(x)))))), vcomp(g0mab(g0msy(g0mrf(x))), g0mI(x)), g0mro(refl(g0mab(g0mrf(x))), refl(vcomp(g0mab(g0msy(g0mrf(x))), g0mI(x)))))
+coh g0mi1 (Z Q : *) (x y : Z -> Q) (p : x == y) : g0mab(g0msy(p)) == vcomp(g0mab(g0msy(p)), g0mab(g0mrf(x)))
+coh g0mi2 (Z Q : *) (x y : Z -> Q) (p : x == y) : vcomp(g0mab(g0msy(p)), g0mab(p)) == g0mab(g0mrf(y))
+coh g0mwL (Z Q : *) (x y : Z -> Q) (a : x ->[0] y) (z : Z -> Q) (b d : y ->[0] z) (e : b == d) : vcomp(a, b) == vcomp(a, d)
+let g0mo1 (Z Q : *) (x : Z -> Q) : g0mab(g0msy(g0mp0(Z, Q, x))) == g0mab(g0mrf(x)) := g0mtA(g0mi1(g0mp0(Z, Q, x)), g0mtA(g0mwL(g0mab(g0msy(g0mp0(Z, Q, x))), g0msA(g0mo0(Z, Q, x))), g0mi2(g0mp0(Z, Q, x))))
+coh g0mo2 (Z Q : *) (x z : Z -> Q) (p : x == z) (y : Z -> Q) (E : z == y) (t : z ->[0] y) (o : g0mab(E) == t) : g0mab(g0mtr(p, E)) == vcomp(g0mab(p), t)
+coh g0mo3 (Z Q : *) (x : Z -> Q) (a : x ->[0] x) (o : g0mab(g0mrf(x)) == a) (y : Z -> Q) (t : x ->[0] y) : vcomp(a, t) == t
+let g0mH (Z Q : *) (x y : Z -> Q) (t : x ->[0] y) (s : y ->[0] x) (l : vcomp(s, t) == g0mI(y)) (s' : y ->[0] x) (r : vcomp(t, s') == g0mI(x)) : x == y := g0mtr(g0msy(g0mp0(Z, Q, x)), eqv(t, s, l, s', r))
+let g0mO (Z Q : *) (x y : Z -> Q) (t : x ->[0] y) (s : y ->[0] x) (l : vcomp(s, t) == g0mI(y)) (s' : y ->[0] x) (r : vcomp(t, s') == g0mI(x)) : g0mab(g0mH(Z, Q, x, y, t, s, l, s', r)) == t
+  := g0mtA(g0mo2(g0msy(g0mp0(Z, Q, x)), eqvo(t, s, l, s', r)), g0mo3(g0msA(g0mo1(Z, Q, x)), t))
+let g0mHD (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (s : y ->[0] x) (k : vcomp(g0mI(y), g0mab(g0msy(c))) == s) (s' : y ->[0] x) (k' : vcomp(g0mab(g0msy(c)), g0mI(x)) == s') : x == y := g0mH(Z, Q, x, y, t, s, g0mla(e, k), s', g0mro(e, k'))
+let g0mOD (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (s : y ->[0] x) (k : vcomp(g0mI(y), g0mab(g0msy(c))) == s) (s' : y ->[0] x) (k' : vcomp(g0mab(g0msy(c)), g0mI(x)) == s') : g0mab(g0mHD(Z, Q, x, y, c, t, e, s, k, s', k')) == t := g0mO(Z, Q, x, y, t, s, g0mla(e, k), s', g0mro(e, k'))
+let g0mHC (Z Q : *) (x y : Z -> Q) (c : x == y) : x == y := g0mHD(Z, Q, x, y, c, g0mab(c), refl(g0mab(c)), vcomp(g0mI(y), g0mab(g0msy(c))), refl(vcomp(g0mI(y), g0mab(g0msy(c)))), vcomp(g0mab(g0msy(c)), g0mI(x)), refl(vcomp(g0mab(g0msy(c)), g0mI(x))))
+let g0mOC (Z Q : *) (x y : Z -> Q) (c : x == y) : g0mab(g0mHC(Z, Q, x, y, c)) == g0mab(c) := g0mOD(Z, Q, x, y, c, g0mab(c), refl(g0mab(c)), vcomp(g0mI(y), g0mab(g0msy(c))), refl(vcomp(g0mI(y), g0mab(g0msy(c)))), vcomp(g0mab(g0msy(c)), g0mI(x)), refl(vcomp(g0mab(g0msy(c)), g0mI(x))))
+coh g0mcn (Z Q : *) (x y : Z -> Q) (p : x == y) : g0mtr(g0msy(p), p) == g0mrf(y)
+con g0mB0 (Z Q : *) (x y : Z -> Q) (c : x == y) : g0mHC(Z, Q, x, y, c) == c := g0mcn(g0mp0(Z, Q, x))
+let g0mom (Z Q : *) (x y : Z -> Q) (c : x == y) : g0mab(c) == g0mab(c) := g0mtA(g0msA(g0mac(g0mB0(c))), g0mOC(Z, Q, x, y, c))
+coh g0mn0 (Z Q : *) (x y : Z -> Q) (h c : x == y) (b : h == c) (t : x ->[0] y) (o : g0mab(h) == t) : o == g0mtA(g0mac(b), g0mtA(g0mtA(g0msA(g0mac(b)), o), refl(t)))
+con g0mB1 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) : g0mHD(Z, Q, x, y, c, t, e, vcomp(g0mI(y), g0mab(g0msy(c))), refl(vcomp(g0mI(y), g0mab(g0msy(c)))), vcomp(g0mab(g0msy(c)), g0mI(x)), refl(vcomp(g0mab(g0msy(c)), g0mI(x)))) == c := g0mB0(c)
+con g0mB2 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (s : y ->[0] x) (k : vcomp(g0mI(y), g0mab(g0msy(c))) == s) : g0mHD(Z, Q, x, y, c, t, e, s, k, vcomp(g0mab(g0msy(c)), g0mI(x)), refl(vcomp(g0mab(g0msy(c)), g0mI(x)))) == c := g0mB1(e)
+con g0mB3 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (s : y ->[0] x) (k : vcomp(g0mI(y), g0mab(g0msy(c))) == s) (s' : y ->[0] x) (k' : vcomp(g0mab(g0msy(c)), g0mI(x)) == s') : g0mHD(Z, Q, x, y, c, t, e, s, k, s', k') == c := g0mB2(e, k)
+con g0mB4 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (s s' : y ->[0] x) (l : vcomp(s, t) == g0mI(y)) (r : vcomp(t, s') == g0mI(x)) (b : g0mH(Z, Q, x, y, t, s, l, s', r) == c) (l1 : vcomp(s, t) == g0mI(y)) (q : l == l1) : g0mH(Z, Q, x, y, t, s, l1, s', r) == c := b
+con g0mB5 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (s s' : y ->[0] x) (l : vcomp(s, t) == g0mI(y)) (r : vcomp(t, s') == g0mI(x)) (b : g0mH(Z, Q, x, y, t, s, l, s', r) == c) (r1 : vcomp(t, s') == g0mI(x)) (q : r == r1) : g0mH(Z, Q, x, y, t, s, l, s', r1) == c := b
+coh g0mcg (Z Q : *) (x y : Z -> Q) (h c : x == y) (b b' : h == c) (q : b' == b) (t : x ->[0] y) (o : g0mab(h) == t) (w : g0mab(c) == t) (n : o == g0mtA(g0mac(b), w)) : o == g0mtA(g0mac(b'), w)
+con g0mN1 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) : g0mOD(Z, Q, x, y, c, t, e, vcomp(g0mI(y), g0mab(g0msy(c))), refl(vcomp(g0mI(y), g0mab(g0msy(c)))), vcomp(g0mab(g0msy(c)), g0mI(x)), refl(vcomp(g0mab(g0msy(c)), g0mI(x)))) == g0mtA(g0mac(g0mB1(e)), g0mtA(g0mom(Z, Q, x, y, c), e))
+  := g0mcg(g0mB1_beta(c), g0mn0(g0mB0(c), g0mOC(Z, Q, x, y, c)))
+con g0mN2 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (s : y ->[0] x) (k : vcomp(g0mI(y), g0mab(g0msy(c))) == s) : g0mOD(Z, Q, x, y, c, t, e, s, k, vcomp(g0mab(g0msy(c)), g0mI(x)), refl(vcomp(g0mab(g0msy(c)), g0mI(x)))) == g0mtA(g0mac(g0mB2(e, k)), g0mtA(g0mom(Z, Q, x, y, c), e))
+  := g0mcg(g0mB2_beta(e), g0mN1(e))
+con g0mN3 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (s : y ->[0] x) (k : vcomp(g0mI(y), g0mab(g0msy(c))) == s) (s' : y ->[0] x) (k' : vcomp(g0mab(g0msy(c)), g0mI(x)) == s') : g0mOD(Z, Q, x, y, c, t, e, s, k, s', k') == g0mtA(g0mac(g0mB3(e, k, k')), g0mtA(g0mom(Z, Q, x, y, c), e))
+  := g0mcg(g0mB3_beta(e, k), g0mN2(e, k))
+con g0mN4 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (s s' : y ->[0] x) (l : vcomp(s, t) == g0mI(y)) (r : vcomp(t, s') == g0mI(x)) (b : g0mH(Z, Q, x, y, t, s, l, s', r) == c) (w : g0mab(c) == t) (n : g0mO(Z, Q, x, y, t, s, l, s', r) == g0mtA(g0mac(b), w)) (l1 : vcomp(s, t) == g0mI(y)) (q : l == l1) : g0mO(Z, Q, x, y, t, s, l1, s', r) == g0mtA(g0mac(g0mB4(b, q)), w) := g0mcg(g0mB4_beta(b), n)
+con g0mN5 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (s s' : y ->[0] x) (l : vcomp(s, t) == g0mI(y)) (r : vcomp(t, s') == g0mI(x)) (b : g0mH(Z, Q, x, y, t, s, l, s', r) == c) (w : g0mab(c) == t) (n : g0mO(Z, Q, x, y, t, s, l, s', r) == g0mtA(g0mac(b), w)) (r1 : vcomp(t, s') == g0mI(x)) (q : r == r1) : g0mO(Z, Q, x, y, t, s, l, s', r1) == g0mtA(g0mac(g0mB5(b, q)), w) := g0mcg(g0mB5_beta(b), n)
+let g0mBB (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (s s' : y ->[0] x) (l : vcomp(s, t) == g0mI(y)) (r : vcomp(t, s') == g0mI(x)) : g0mH(Z, Q, x, y, t, s, l, s', r) == c
+  := g0mB5(g0mB4(g0mB3(e, g0mkl(e, l), g0mkr(e, r)), g0mbl(e, l)), g0mbr(e, r))
+let g0mNB (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x ->[0] y) (e : g0mab(c) == t) (s s' : y ->[0] x) (l : vcomp(s, t) == g0mI(y)) (r : vcomp(t, s') == g0mI(x)) : g0mO(Z, Q, x, y, t, s, l, s', r) == g0mtA(g0mac(g0mBB(Z, Q, x, y, c, t, e, s, s', l, r)), g0mtA(g0mom(Z, Q, x, y, c), e))
+  := g0mN5(g0mN4(g0mN3(e, g0mkl(e, l), g0mkr(e, r)), g0mbl(e, l)), g0mbr(e, r))
+coh g0mlc (Z Q : *) (x y : Z -> Q) (c : x == y) : vcomp(g0mab(g0msy(c)), g0mab(c)) == g0mI(y)
+coh g0mrc (Z Q : *) (x y : Z -> Q) (c : x == y) : vcomp(g0mab(c), g0mab(g0msy(c))) == g0mI(x)
+coh g0ms1 (Z Q : *) (x y : Z -> Q) (t u : x ->[0] y) (a : t == u) (v : x ->[0] y) (w : u == v) (o : t == v) (n : o == g0mtA(a, w)) : g0mtA(g0msA(a), o) == w
+coh g0ms2 (Z Q : *) (x y : Z -> Q) (h c : x == y) (b : h == c) (c' : x == y) (b' : h == c') (t : x ->[0] y) (o : g0mab(h) == t) (w : g0mab(c) == t) (n : g0mtA(g0msA(g0mac(b)), o) == w) (w' : g0mab(c') == t) (n' : g0mtA(g0msA(g0mac(b')), o) == w') : g0mac(g0mtP(g0msP(b), b')) == g0mtA(w, g0msA(w'))
+let g0mK (Z Q : *) (x y : Z -> Q) (c c' : x == y) (e : g0mab(c) == g0mab(c')) : c == c'
+  := g0mtP(g0msP(g0mBB(Z, Q, x, y, c, g0mab(c'), e, g0mab(g0msy(c')), g0mab(g0msy(c')), g0mlc(c'), g0mrc(c'))), g0mBB(Z, Q, x, y, c', g0mab(c'), refl(g0mab(c')), g0mab(g0msy(c')), g0mab(g0msy(c')), g0mlc(c'), g0mrc(c')))
+let g0mK1 (Z Q : *) (x y : Z -> Q) (c c' : x == y) (e : g0mab(c) == g0mab(c')) : g0mac(g0mK(Z, Q, x, y, c, c', e)) == g0mtA(g0mtA(g0mom(Z, Q, x, y, c), e), g0msA(g0mtA(g0mom(Z, Q, x, y, c'), refl(g0mab(c')))))
+  := g0ms2(g0ms1(g0mNB(Z, Q, x, y, c, g0mab(c'), e, g0mab(g0msy(c')), g0mab(g0msy(c')), g0mlc(c'), g0mrc(c'))), g0ms1(g0mNB(Z, Q, x, y, c', g0mab(c'), refl(g0mab(c')), g0mab(g0msy(c')), g0mab(g0msy(c')), g0mlc(c'), g0mrc(c'))))
+coh g0ms3 (Z Q : *) (x y : Z -> Q) (c : x == y) : g0mac(g0mrP(c)) == refl(g0mab(c))
+coh g0mrA2 (Z Q : *) (x y : Z -> Q) (p q : x ->[0] y) (m : p == q) : m == m
+coh g0msA2 (Z Q : *) (x y : Z -> Q) (p q : x ->[0] y) (m n : p == q) (j : m == n) : n == m
+coh g0ms4 (Z Q : *) (x y : Z -> Q) (p q : x ->[0] y) (w : p == q) (r : x ->[0] y) (m n : q == r) (j : m == n) : g0mtA(w, m) == g0mtA(w, n)
+coh g0ms7 (Z Q : *) (x y : Z -> Q) (p q : x ->[0] y) (m n : p == q) (j : m == n) (r : x ->[0] y) (w : q == r) : g0mtA(m, w) == g0mtA(n, w)
+coh g0ms8 (Z Q : *) (x y : Z -> Q) (p q : x ->[0] y) (w : p == q) (a b : p == q) (j : g0mtA(w, refl(q)) == a) (j' : g0mtA(refl(p), w) == b) : a == b
+con g0mK2 (Z Q : *) (x y : Z -> Q) (c c' : x == y) (k : c == c') : g0mtA(g0mom(Z, Q, x, y, c), g0mac(k)) == g0mtA(g0mac(k), g0mom(Z, Q, x, y, c')) := g0ms8(g0ms4(g0mom(Z, Q, x, y, c), g0msA2(g0ms3(c))), g0ms7(g0msA2(g0ms3(c)), g0mom(Z, Q, x, y, c)))
+coh g0ms5 (Z Q : *) (x y : Z -> Q) (p q : x ->[0] y) (w : p == q) (r : x ->[0] y) (e : q == r) (v : x ->[0] y) (z : v == r) (a : p == v) (n : a == g0mtA(g0mtA(w, e), g0msA(g0mtA(z, refl(r))))) : g0mtA(a, z) == g0mtA(w, e)
+coh g0ms6 (Z Q : *) (x y : Z -> Q) (p q : x ->[0] y) (w : p == q) (r : x ->[0] y) (a : q == r) (m : p == r) (n : g0mtA(w, a) == m) : a == g0mtA(g0msA(w), m)
+coh g0mtA2 (Z Q : *) (x y : Z -> Q) (p q : x ->[0] y) (m n : p == q) (j : m == n) (h : p == q) (j' : n == h) : m == h
+let g0mKE (Z Q : *) (x y : Z -> Q) (c c' : x == y) (e : g0mab(c) == g0mab(c')) : g0mac(g0mK(Z, Q, x, y, c, c', e)) == e
+  := g0mtA2(g0ms6(g0mtA2(g0mK2(g0mK(Z, Q, x, y, c, c', e)), g0ms5(g0mK1(Z, Q, x, y, c, c', e)))), g0msA2(g0ms6(g0mrA2(g0mtA(g0mom(Z, Q, x, y, c), e)))))
+let zL (X : *) (F : Fib(X; before)) : id(F.E) ->[0] zeta_95(X, F) := LAM(X, F, F.E, id(F.E), F.p, ab0(luE(F.p)))
+coh zx1 (x y : *) (a b : x -> y) (w : a ->[0] b) (p : x -> y) (o : b == p) (v : a ->[0] p) (e : cj_94(refl(a), o, w) == v) (q : x -> y) (u : a == q) : cj_94(u, o, w) == cj_94(u, refl(p), v)
+coh zx2 (x y : *) (a p : x -> y) (u : a == p) : cj_94(u, refl(p), ab0(u)) == id0(p)
+let zx (X : *) (F : Fib(X; before)) : cj_94(luE(F.p), ZO(X, F), whiskR(zL(X, F), F.p)) == id0(F.p) := tr2_94(zx1(LAMp(X, F, F.E, id(F.E), F.p, ab0(luE(F.p))), luE(F.p)), zx2(luE(F.p)))
+coh zy1 (x y : *) (a b c : x -> y) (P : a == b) (w : a ->[0] c) : cj_94(P, sy(refl(c)), w) == cj_94(P, refl(c), w)
+let zy (X : *) (F : Fib(X; before)) : cj_94(bt_94(F.E, X, F.p, F.E, id(F.E), F.p, ab0(luE(F.p))), sy(refl(zeta_95(X, F))), whiskL(hF(X, F, F.E, id(F.E), F.p, ab0(luE(F.p))), F.l)) == zL(X, F) := zy1(bt_94(F.E, X, F.p, F.E, id(F.E), F.p, ab0(luE(F.p))), whiskL(hF(X, F, F.E, id(F.E), F.p, ab0(luE(F.p))), F.l))
+coh vlu' (x y : *) (a b : x -> y) (u : a ->[0] b) : vcomp(id0(a), u) == u
+let zT (X : *) (F : Fib(X; before)) := hF(X, F, F.E, id(F.E), F.p, ab0(luE(F.p)))
+let zb_246 (X : *) (F : Fib(X; before)) := bt_94(F.E, X, F.p, F.E, id(F.E), F.p, ab0(luE(F.p)))
+let zw (X : *) (F : Fib(X; before)) : zeta_95(X, F) ->[0] id(F.E)
+  := fw(X, F, F.E, zT(X, F), id(F.E), zb_246(X, F), zeta_95(X, F), refl(zeta_95(X, F)), zL(X, F), zy(X, F), F.p, luE(F.p), F.p, ZO(X, F), id0(F.p), zx(X, F), id(F.E), F.p, luE(F.p), id0(id(F.E)), id0(F.p), nid(luE(F.p)), id0(F.p), vru(id0(F.p)))
+let zw1 (X : *) (F : Fib(X; before)) : vcomp(zL(X, F), zw(X, F)) == id0(id(F.E))
+  := fw1(X, F, F.E, zT(X, F), id(F.E), zb_246(X, F), zeta_95(X, F), refl(zeta_95(X, F)), zL(X, F), zy(X, F), F.p, luE(F.p), F.p, ZO(X, F), id0(F.p), zx(X, F), id(F.E), F.p, luE(F.p), id0(id(F.E)), id0(F.p), nid(luE(F.p)), id0(F.p), vru(id0(F.p)))
+let zw2 (X : *) (F : Fib(X; before)) : cj_94(ZO(X, F), luE(F.p), whiskR(zw(X, F), F.p)) == id0(F.p)
+  := fw2(X, F, F.E, zT(X, F), id(F.E), zb_246(X, F), zeta_95(X, F), refl(zeta_95(X, F)), zL(X, F), zy(X, F), F.p, luE(F.p), F.p, ZO(X, F), id0(F.p), zx(X, F), id(F.E), F.p, luE(F.p), id0(id(F.E)), id0(F.p), nid(luE(F.p)), id0(F.p), vru(id0(F.p)))
+let zw3 (X : *) (F : Fib(X; before)) : kbe(zw1(X, F), nkR(zx(X, F), zw2(X, F)), nid(luE(F.p))) == vru(id0(F.p))
+  := fw3(X, F, F.E, zT(X, F), id(F.E), zb_246(X, F), zeta_95(X, F), refl(zeta_95(X, F)), zL(X, F), zy(X, F), F.p, luE(F.p), F.p, ZO(X, F), id0(F.p), zx(X, F), id(F.E), F.p, luE(F.p), id0(id(F.E)), id0(F.p), nid(luE(F.p)), id0(F.p), vru(id0(F.p)))
+coh lid (x y : *) (e c : x -> y) (l : e ->[0] c) (z : *) (p : y -> z) (q0 : x -> z) (u0 : comp(e, p) == q0) (q : x -> z) (u : comp(c, p) == q) (L : q0 ->[0] q) (x0 : cj_94(u0, u, whiskR(l, p)) == L) : kbe(vlu'(l), nkR(nid(u0), x0), x0) == vlu'(L)
+coh ir5_246 (x y : *) (g : x -> y) : tr2_94(vru(id0(g)), tr2_94(sy2_94(vru(id0(g))), vlu'(id0(g)))) == vru(id0(g))
+let zc (X : *) (F : Fib(X; before)) : vcomp(zL(X, F), vcomp(zw(X, F), zL(X, F))) == zL(X, F) := CS(F.E, F.E, id(F.E), zeta_95(X, F), id(F.E), zeta_95(X, F), zL(X, F), zw(X, F), zL(X, F), id0(id(F.E)), zw1(X, F), zL(X, F), vlu'(zL(X, F)))
+let zck (X : *) (F : Fib(X; before)) : kbe(zc(X, F), nkR(zx(X, F), tr2_94(nkR(zw2(X, F), zx(X, F)), vru(id0(F.p)))), zx(X, F)) == vru(id0(F.p))
+  := trC(CSk(F.E, F.E, id(F.E), zeta_95(X, F), id(F.E), zeta_95(X, F), zL(X, F), zw(X, F), zL(X, F), id0(id(F.E)), zw1(X, F), zL(X, F), vlu'(zL(X, F)), X, F.p, F.p, luE(F.p), F.p, ZO(X, F), F.p, luE(F.p), ZO(X, F), id0(F.p), zx(X, F), id0(F.p), zw2(X, F), zx(X, F), id0(F.p), nid(luE(F.p)), id0(F.p), zx(X, F), vru(id0(F.p)), zw3(X, F), vlu'(id0(F.p)), lid(zx(X, F))), ir5_246(F.p))
+let zr (X : *) (F : Fib(X; before)) : vcomp(zw(X, F), zL(X, F)) == id0(zeta_95(X, F))
+  := fcan(X, F, F.E, zT(X, F), id(F.E), zb_246(X, F), zeta_95(X, F), refl(zeta_95(X, F)), zL(X, F), zy(X, F), F.p, luE(F.p), F.p, ZO(X, F), id0(F.p), zx(X, F), zeta_95(X, F), F.p, ZO(X, F), zL(X, F), id0(F.p), zx(X, F), id0(F.p), vru(id0(F.p)),
+       vcomp(zw(X, F), zL(X, F)), id0(zeta_95(X, F)), zc(X, F), tr2_94(nkR(zw2(X, F), zx(X, F)), vru(id0(F.p))), zck(X, F), vru(zL(X, F)), nid(ZO(X, F)), kid(zx(X, F)))
+let z1 (X : *) (F : Fib(X; before)) : id(F.E) == zeta_95(X, F) := eqv(zL(X, F), zw(X, F), zr(X, F), zw(X, F), zw1(X, F))
+let z1o (X : *) (F : Fib(X; before)) : ab0(z1(X, F)) == zL(X, F) := eqvo(zL(X, F), zw(X, F), zr(X, F), zw(X, F), zw1(X, F))
+
+coh zs1 (x y : *) (a z : x -> y) (c : a == z) (w : *) (p : y -> w) (q : x -> w) (u : comp(a, p) == q) (q' : x -> w) (o : comp(z, p) == q') : ab0(o) == vcomp(ab0(tr(sy(wr(c, p)), u)), cj_94(u, o, whiskR(ab0(c), p)))
+coh zs2 (x y : *) (a z : x -> y) (t s : a ->[0] z) (e : t == s) (w : *) (p : y -> w) (q : x -> w) (u : comp(a, p) == q) (q' : x -> w) (o : comp(z, p) == q') : cj_94(u, o, whiskR(t, p)) == cj_94(u, o, whiskR(s, p))
+let z1x (X : *) (F : Fib(X; before)) : tr(sy(wr(z1(X, F), F.p)), luE(F.p)) == ZO(X, F)
+  := g0mK(F.E, X, comp(zeta_95(X, F), F.p), F.p, tr(sy(wr(z1(X, F), F.p)), luE(F.p)), ZO(X, F),
+       sy2_94(tr2_94(zs1(z1(X, F), luE(F.p), ZO(X, F)), tr2_94(vcr(ab0(tr(sy(wr(z1(X, F), F.p)), luE(F.p))), tr2_94(zs2(z1o(X, F), luE(F.p), ZO(X, F)), zx(X, F))), vru(ab0(tr(sy(wr(z1(X, F), F.p)), luE(F.p))))))))
+coh zs3 (V E : *) (e : V -> E) (z : E -> E) (c : id(E) == z) : comp(e, z) == e
+coh zs4 (V E : *) (e : V -> E) (z : E -> E) (c : id(E) == z) (X : *) (p : E -> X) (o : comp(z, p) == p) (d : tr(sy(wr(c, p)), luE(p)) == o) : wr(zs3(e, c), p) == tr(asE(e, z, p), wl(e, o))
+let zF (X : *) (F : Fib(X; before)) (V : *) (e : V -> F.E) : comp(e, zeta_95(X, F)) == e := zs3(e, z1(X, F))
+let zFx (X : *) (F : Fib(X; before)) (V : *) (e : V -> F.E) : wr(zF(X, F, V, e), F.p) == tr(asE(e, zeta_95(X, F), F.p), wl(e, ZO(X, F))) := zs4(e, z1x(X, F))
+let ZTs (X : *) (F : Fib(X; before)) (V : *) (e : V -> F.E) (x : V -> X) (c : comp(e, F.p) == x) : TR(X, F, V, e, x, ab0(c)) == e := ZT(X, F, V, e, zF(X, F, V, e), x, c)
+let ZTsx (X : *) (F : Fib(X; before)) (V : *) (e : V -> F.E) (x : V -> X) (c : comp(e, F.p) == x) : tr(wr(ZTs(X, F, V, e, x, c), F.p), c) == TRo(X, F, V, e, x, ab0(c)) := ZTx(X, F, V, e, zF(X, F, V, e), zFx(X, F, V, e), x, c)
+check "transport along an identity is the identity" (X : *) (F : Fib(X; before)) : id(F.E) == zeta_95(X, F) := z1(X, F)
+check "over the base" (X : *) (F : Fib(X; before)) : tr(sy(wr(z1(X, F), F.p)), luE(F.p)) == ZO(X, F) := z1x(X, F)
+fail "transport along any arrow is not the identity" (X : *) (F : Fib(X; before)) (V : *) (e : V -> F.E) (f : comp(e, F.p) ->[0] comp(e, F.p)) : TR(X, F, V, e, comp(e, F.p), f) == e := ZTs(X, F, V, e, comp(e, F.p), refl(comp(e, F.p)))

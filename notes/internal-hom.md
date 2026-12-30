@@ -75,7 +75,7 @@ The section numbers below continue those of the first version of these notes.
 
 ### 1.2 Weak (∞,n) and (∞,ω)
 
-- **Campion**, *An (∞,n)-categorical pasting theorem* ([2311.00200](https://arxiv.org/abs/2311.00200v1)). For a class of pasting diagrams, the space of composites assembled from all the generators is contractible in any (∞,n)-category. The class is torsion-free complexes (Forest), which include Θ-cells, orientals, **lax Gray cubes** and regular directed CW complexes. This is the semantic licence for "molecular coh" in §4.3.
+- **Campion**, *An (∞,n)-categorical pasting theorem* ([2311.00200](https://arxiv.org/abs/2311.00200v1)). For a class of pasting diagrams, the space of composites assembled from all the generators is contractible in any (∞,n)-category. The class is torsion-free complexes (Forest), which include Θ-cells, orientals, **lax Gray cubes** and regular directed CW complexes. This is the semantic licence for "molecular coh" in §4.3. (A lemma in the printed proof is false; for finite loop-free Steiner complexes the theorem is proved in `strict-equals-weak-steiner.md`.)
 - **Campion**, *The Gray tensor product of (∞,n)-categories* ([2311.00205](https://arxiv.org/abs/2311.00205v1)). He builds models as presheaves on categories of computads and defines ⊗ by Day convolution plus reflection, with model-independent universal properties. The idea that "Gray tensor of computads is computed generator-wise" is what §4 copies syntactically.
 - **Campion–Kapulkin–Maehara**, *A cubical model for (∞,n)-categories* ([2005.07603](https://arxiv.org/abs/2005.07603)). This is the cubical route to the Gray tensor.
 - **Gagna–Harpaz–Lanari**, *Gray tensor products and lax functors of (∞,2)-categories* ([2006.14495](https://arxiv.org/abs/2006.14495)). The edges of Fun^gr and Fun^opgr are lax and oplax transformations. Their Prop. 2.12 says the Gray product, with triangles marked where one edge is invertible, maps by an equivalence to the cartesian product. This is the (∞,2) evidence for "pseudo = lax + marking" (§5.5). Their Remark 2.20 warns that the naive adjunction fails at the level of point-set models, so currying statements must be read ∞-categorically.
@@ -172,7 +172,7 @@ U ∈ 𝓜    U ⊢ t →_A u    Δ ⊢ σ : U
 Δ ⊢ coh_{U, t→_A u}[σ] : (t →_A u)[σ]
 ```
 
-- **Semantic licence:** Campion's pasting theorem. For torsion-free complexes, which include lax Gray cubes, composites exist and the space of them is contractible.
+- **Semantic licence:** Campion's pasting theorem, as proved in `strict-equals-weak-steiner.md` (Theorems A and 6) for finite loop-free Steiner complexes. For these, which include lax Gray cubes, composites exist and the space of them is contractible.
 - **The class 𝓜 must be molecules, not arbitrary computads.** For example, the 2-skeleton of the Gray cube (a 2-sphere with no 3-cell) is a computad but not a molecule. Coh over it would *create* the Gray cube's 3-cell as an invertible coherence, collapsing laxness.
 - So the shape judgment must certify "molecule", not just "finite computad". A natural candidate is the class generated from globes by ⊗, joins and pasting.
 - **Gain:** ∂^α(x⊗y) is a single unbiased term coh_{∂^α(x⊗y)}. G1 becomes a statement about molecules, not about chosen bracketings.

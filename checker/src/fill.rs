@@ -252,7 +252,7 @@ impl Checker {
     fn beta_redex(&mut self, path: &[TmId], inv: bool) -> Option<(usize, TmId)> {
         for i in 0..path.len().saturating_sub(1) {
             let (l, p) = (self.st.tmd(path[i]).clone(), self.st.tmd(path[i + 1]).clone());
-            // a first structure (item 4, slice 5): β at an entry, and G at the projection
+            // a first structure: β at an entry, and G at the projection
             if let Some(e) = self.mf_path_redex(path[i], path[i + 1]) {
                 let e = if inv { match self.esym1(e) { Ok(x) => x, Err(_) => continue } } else { e };
                 if let Ok(cell) = self.coh_abs(e) {
@@ -262,7 +262,7 @@ impl Checker {
                 }
                 continue;
             }
-            // a cone (item 4): [σ]_W ; υ_j by β of the cone
+            // a cone: [σ]_W ; υ_j by β of the cone
             if let (Tm::Sg(SgK::Lift(0), b1, sg), Tm::Sg(SgK::Up(j), b2, _)) = (&l, &p) {
                 if b1 == b2 && self.cone_legs(*b1).is_some() {
                     let Ok(e) = self.cone_beta_eq(*b1, sg, *j as usize) else { continue };

@@ -121,7 +121,7 @@
 
 **Why the test is sound.**
 - *Strict Gray models.* Every derivable term over a pasting context is a cell of the free strict Gray-enriched category, and no term has the reverse interchanger's type. The soundness proof uses the coherence clause at exactly one step, that the two sides have equal images, which is the clause itself read through support-determines-cells. That step is **Agda-checked** for the rule above (`Gray/CohCaseVar.cohV-top`). The full soundness theorem is **Agda-checked** for the implemented checker's rule (`Strict/Soundness.sound-tm`, `Strict/ReverseInterchanger.no-reverse-interchanger`, no hypothesis). Its typing instance at the rule above is **Agda-checked** too (`Gray/CohCaseVarSound.soundV`, closure-form operation case; ledger S30). For plain CaTT, soundness in every strict ω-category is **Agda-checked** (`Strict/OmegaSound`, chapter 1, §1.4).
-- *Oriented (∞,ω)-categories.* Every oriented (∞,ω)-category in Gepner–Heine's sense, in particular ∞Cat with lax transformations, interprets L. Operation-case coherences go to lifts of the total cell, and coherence-case ones to the invertible cells between parallel cells with equal image. The argument uses only the image equality, not which variables are used. **Proved on paper**: `notes/pseudo-vs-gray.md` Theorem 2, and `notes/lax-sc-completeness.md` §4 for the coherence clause above. Its hypotheses (D)–(F) are discharged from the literature (Campion, arXiv 2311.00205, Ex. 3.2, Cor. 3.5; Chanavat, arXiv 2603.22242, Thm 3.29; Gepner–Haugseng §2.5).
+- *Oriented (∞,ω)-categories.* Every oriented (∞,ω)-category in Gepner–Heine's sense, in particular ∞Cat with lax transformations, interprets L. Operation-case coherences go to lifts of the total cell, and coherence-case ones to the invertible cells between parallel cells with equal image. The argument uses only the image equality, not which variables are used. **Proved on paper**: `notes/pseudo-vs-gray.md` Theorem 2, and `notes/lax-sc-completeness.md` §4 for the coherence clause above. Its hypotheses (D) and (E) are proved in `notes/strict-equals-weak-steiner.md` (2026-12-30, [read](reviews/strict-equals-weak-steiner-reading-2026-12-30.md)), because the printed proofs we cited before (Campion, Chanavat) use false lemmas. (F) is Gepner–Haugseng §2.5.
 - *Open ends.* Interpreting a dependent type theory with strict substitution in (∞,ω)-categories needs a coherent choice of composites and coherence cells. This gap is shared with plain CaTT. One direction is done and reconstruction is open (`notes/semantics-gaps.md` §2, (S2′)).
 
 **Lemma 2.2.1 (agreement with the support form).** For 𝕋 = ν (plain CaTT) and 𝕋 = 𝔉 (two-tier L), SC_𝕋 holds iff one of
@@ -204,7 +204,7 @@ By support-determines-cells the operation clause is the support condition `supp(
 
 ### 3.9 Fibration structures (removed)
 
-The five fibration types (Cocart, Cart, Dist, DistPres, CC), their projections πᵢ and instances inst, and the certificate rule (fib) were removed on 2026-12-23, with the clause of (ind) that moved fibration structures along ≡ and the fibration types in FULL's list (ledger S108). They had been added because a cocartesian fibration has a clause at every level of homs and no finite list of entries states it. That is not accepted as a reason for a primitive: the open question is a finite definition. The candidate states p : E → X cocartesian by an algebra α : p ↓ X → E over X, with α ∘ η ≡ 1 and the canonical cell α · ρ invertible (`descent-from-algebras.md` §1). The former text is `git show ace1cb4a:spec/03-invertibility-markings.md`.
+The five fibration types (Cocart, Cart, Dist, DistPres, CC), their projections πᵢ and instances inst, and the certificate rule (fib) were removed on 2026-12-23, with the clause of (ind) that moved fibration structures along ≡ and the fibration types in FULL's list (ledger S108). They had been added because a cocartesian fibration has a clause at every level of homs and no finite list of entries states it. That is not accepted as a reason for a primitive: the open question is a finite definition. The candidate states p : E → X cocartesian by an algebra α : p ↓ X → E over X, with α ∘ η ≡ 1 and the canonical cell α · ρ invertible (`descent-from-algebras.md` §1). The former text is `git show ace1cb4a:spec/03-invertible-cells.md`.
 
 #### Data tested at a generic cell
 
@@ -250,7 +250,7 @@ The five fibration types (Cocart, Cart, Dist, DistPres, CC), their projections �
 **Status.**
 - The decision procedure for the first base rule (positive path 2-polygraphs) is **Agda-checked** (`archive/agda/src/CaTTExp/Lim/Hpol.agda`).
 - That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`).
-- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
+- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39, with the repair in `strict-equals-weak-steiner.md`, Theorem 8). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
 - The remaining base rules and the closure rules are not formalized, neither the tests nor the implications. This is not pursued, because nothing in the kernel or its checker uses the test (ledger B25, B26).
 
 **Source.** `notes/design-decisions.md` §2.2, §2.7.
@@ -277,7 +277,7 @@ Base rules, one per decidable homotopical class:
 - positive 2-polygraphs (Chanavat Cor. 3.39);
 - positive-to-one polygraphs and their duals;
 - positive 3-polygraphs without matching idle overlaps (relative-coherence r6 Responses 4–5);
-- orientals of finite semisimplicial sets (Chanavat Thm 3.35);
+- orientals of finite semisimplicial sets (Chanavat Thm 3.35, with the same repair);
 - top weight ≤ 2 in any dimension, finite strict cells with abelian tests, one-resource semaphores (homotopy-polygraphs r5);
 - the partition test.
 
@@ -297,7 +297,7 @@ Closure rules, each a proved closure theorem:
 **Status.**
 - The decision procedure for the first base rule (positive path 2-polygraphs) is **Agda-checked** (`archive/agda/src/CaTTExp/Lim/Hpol.agda`).
 - That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`).
-- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
+- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39, with the repair in `strict-equals-weak-steiner.md`, Theorem 8). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
 - The remaining base rules and the closure rules are not formalized, neither the tests nor the implications. This is not pursued, because nothing in the kernel or its checker uses the test (ledger B25, B26).
 
 **Source.** `notes/design-decisions.md` §2.2, §2.7.
@@ -311,10 +311,10 @@ Closure rules, each a proved closure theorem:
 ### 5.1 Relative coherence (RC)
 
 **Status.**
-- RC in every dimension for every finite strong-Steiner context: **proved** (verified researcher answer, `notes/conjectures/answered/relative-coherence-all-dimensions-r9-2026-11-20.md` Response 15; independent second check `notes/relative-coherence.md` §7.14). The one citation gap (cocartesianness of U_{k−2}) is closed at argument level in Campion's setting (§7.15, independently checked). It rests on Campion's §4 at the same level as his own Theorem 4.21.
+- RC in every dimension for every finite strong-Steiner context: **proved** (verified researcher answer, `notes/conjectures/answered/relative-coherence-all-dimensions-r9-2026-11-20.md` Response 15; independent second check `notes/relative-coherence.md` §7.14). The one citation gap (cocartesianness of U_{k−2}) is closed by Theorem 6 of `notes/strict-equals-weak-steiner.md` for every finite loop-free Steiner complex. The earlier argument (§7.15) used two lemmas that are false as printed.
 - The gluing bookkeeping and the poset zigzags: **Agda-checked** (`CaTTExp.CarrierGluing`); the poset counts: computed (`tools/rc_lin_ideals.py`).
 - RC(2) in every context: **proved** (`notes/relative-coherence.md` §2), generated terms **Agda-checked** on instances (§9 there).
-- RC in every dimension for every finite **homotopical** context (by search, which terminates since a witness exists): RC_id(∞) ⟺ homotopical (verified, relative-coherence r8 Response 18). Homotopical classes beyond strong Steiner: loop-free Steiner complexes (Campion, arXiv 2311.00200, Rem. 1.5) and directed complexes with frame-acyclic molecules (Chanavat, arXiv 2603.22242, Thm 3.17). Source: `notes/limits-free-soundness.md` §1.
+- RC in every dimension for every finite **homotopical** context (by search, which terminates since a witness exists): RC_id(∞) ⟺ homotopical (verified, relative-coherence r8 Response 18). Homotopical classes beyond strong Steiner: loop-free Steiner complexes and directed complexes with frame-acyclic molecules (`notes/strict-equals-weak-steiner.md`, Theorems A and 8). Source: `notes/limits-free-soundness.md` §1.
 - RC fails for contexts with loops in dimension 3 (Eckmann–Hilton; the acyclic context (x, a : 1_x → 1_x)): counterexamples.
 - Not pursued: an elementary size bound and a polynomial recognizer for shared canonical forms (E9′). These are cost questions only, and producer output is re-checked (ledger C1, E9).
 

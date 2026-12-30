@@ -1,6 +1,12 @@
-# tools/: term generators for machine checks
+# tools/: checks and term generators
 
-These Python scripts *generate* CaTT terms, which are then checked by the certified Agda checker (`archive/agda/src/CaTTExp/Check.agda`). The Python side is not trusted. Each generated module asks the Agda checker to infer the term's type, and asserts by `refl` that the inferred type is the stated one. If Agda typechecks the module, the term is a genuine CaTT derivation of that type.
+There are three kinds of script here. All are listed under "Top-level tools" or below it.
+
+- **Checks of the repository**, run before a merge: `check_links.py`, `check_note_links.py`, `check_rule_conditions.py`, `check_derived_rules.py`, `row_dependencies.py`.
+- **Checks of a statement in a note**, by finite computation. Each names its note.
+- **Generators of CaTT terms** for the Agda checker. That development is archived ([`archive/agda/`](../archive/agda/README.md)), and the present checkers are [`rocq/`](../rocq/README.md) and [`checker/`](../checker/README.md). The generators stay because notes cite the terms they made. New terms go to the present checkers.
+
+The rest of this section is about the generators. The terms are checked by the certified Agda checker (`archive/agda/src/CaTTExp/Check.agda`). The Python side is not trusted. Each generated module asks the Agda checker to infer the term's type, and asserts by `refl` that the inferred type is the stated one. If Agda typechecks the module, the term is a genuine CaTT derivation of that type.
 
 ## Layout
 
@@ -19,6 +25,8 @@ Module names are unique across `tools/`, so the scripts still import each other 
 ## Top-level tools
 
 - `row_dependencies.py`: which rules and shared lemmas each derived row of the literature list uses. It writes the tables of `notes/what-the-rows-rest-on.md` (`--write`), or checks them (`--check`).
+- `steiner_layer_cells.py`: checks the finite statements of `notes/strict-equals-weak-steiner.md` (layers and cuts of cells) on 17 small Steiner complexes, and shows where Campion's Lemma 4.13(3) fails.
+- `steiner_least_lifts.py`: the second reader's check of the same note. Lists all decompositions of each cell and tests Theorem 6 itself (least lifts), on 18 complexes. Also shows where Campion's Lemmas 4.13(1) to (3) and 4.14 fail.
 - `catt.py`: a small CaTT kernel. It uses the same de Bruijn-level syntax as `Syntax.agda` and provides pasting contexts from trees, unbiased composites, binary composites and whiskerings, and substitutions found by unification. Its `infer` mirrors the Agda checker and is used to fail fast.
 - `rc2.py`: Theorem A of `notes/relative-coherence.md` (RC(2)) as an algorithm. It covers contexts whose 1-skeleton is acyclic. It implements sequentialization, the normal form of whiskered generators (Lemma G), canonical path cells (Lemma P), and exchange moves (Lemma E).
   - *Not implemented:* positional pull-back for 1-skeleta with cycles. The proof covers them; the tool does not. So the Eckmann–Hilton example is not generated.

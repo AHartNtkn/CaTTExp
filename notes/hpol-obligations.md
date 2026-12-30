@@ -2,7 +2,7 @@
 
 *Owner: thread "Prove polygraphs homotopical iff bubble-free" (HPOL). Started 2026-11-23. Open-issues row B26. Spec: `spec/04-context-checking.md` §4.4.*
 
-**Obligation.** The spec (§4.4) admits a base rule into the fast path only after this is proved in Agda: whenever the test accepts Γ, then F(Γ) ≃ Free(Γ). Then the trivial resolution (Γ′ = Γ, W′ = ∅) of §4.3 is valid. The proof must formalize the homotopicality result, not cite it (Chanavat, arXiv 2603.22242, Cor. 3.39, for the first rule). No rule has a formalized obligation yet, so the fast path is empty for now.
+**Obligation.** The spec (§4.4) admits a base rule into the fast path only after this is proved in Agda: whenever the test accepts Γ, then F(Γ) ≃ Free(Γ). Then the trivial resolution (Γ′ = Γ, W′ = ∅) of §4.3 is valid. The proof must formalize the homotopicality result, not cite it (Chanavat, arXiv 2603.22242, Cor. 3.39, with the repair in `strict-equals-weak-steiner.md`, Theorem 8, for the first rule). No rule has a formalized obligation yet, so the fast path is empty for now.
 
 ## 1. What can be formalized, and the decision
 

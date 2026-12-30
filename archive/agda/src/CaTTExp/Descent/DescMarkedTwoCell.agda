@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- DESC₀ over a marked 2-cell index (spec §9.2, ledger S59 (D);
--- notes/desc-marked-higher-cells.md): the old descent-data shape
+-- notes/archive/desc-marked-higher-cells.md): the old descent-data shape
 -- accepts a datum that no gluing restricts to; the repaired shape
 -- (the comparison κ_α at a marked 2-cell is inv) rejects it.
 --

@@ -14,7 +14,7 @@
 
 | Item | Kind | The reason given | What happens to it | Open question, owner |
 |---|---|---|---|---|
-| five fibration types, (proj), (inst), (fib), certificates, stages | N | "`cocart` has one clause for each level of homs … No finite list of rules replaces that" (`fixed-marks-kernel.md` §3) | removed | done: Fib(X), a finite list of cells (sheet §7) |
+| five fibration types, (proj), (inst), (fib), certificates, stages | N | "`cocart` has one clause for each level of homs … No finite list of rules replaces that" (`archive/fixed-marks-kernel.md` §3) | removed | done: Fib(X), a finite list of cells (sheet §7) |
 | (FIB-tr), λ_c, λ°_c, (tr-mark), (tr-lift) | S, L | "It is not derivable from (CF-1), (CF-hom) and (CF-wh), which lift only families that factor through B × ⟦D¹⟧" (sheet §7). So it repairs the definition of the fibration types | removed with them, if transport is the definition | does (tr-lift) follow from transport on the lax comma? The same thread |
 | `gp°` and the structures attached to fillers | S | they supply elements of the fibration types | removed with them | the same |
 | the list Q(b) and the fibration motive in (ind) | S | "This clause is primitive. It says that the five fibration types are properties" (spec §3.2) | removed | none once a fibration is a context |

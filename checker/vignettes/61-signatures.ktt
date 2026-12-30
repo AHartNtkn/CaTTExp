@@ -37,8 +37,8 @@ fail "no carrier among the inputs of a last entry" (A : *) : * := Last{ (X : *) 
 fail "no entry S ≡ T between objects" : * := First{ (X : *) (e : X == X) }
 -- a carrier inside a tensor, in a source: an open place (vignette 67)
 check "a carrier inside a tensor" : * := First{ (X : *) (m : tensor(X, X) -> X) }
--- marks are not entries
-fail "no marks on entries" : * := First{ (X : *) (s : X -> X) {inv_s : Inv(s)} }
+-- so an operation has no Inv entries: they would be X ≡ X
+fail "no Inv entries of an operation" : * := First{ (X : *) (s : X -> X) {inv_s : Inv(s)} }
 -- signatures that differ in the names of their entries only are one term. The
 -- names of an entry are those of the let that is used
 let named_p (A : *) := Last{ (W : *) (p : W -> A) }
@@ -90,9 +90,9 @@ fail "the projection at u of lim_vu" (A : *) : pi(lim_vu(A); u) == pi(lim_uv(A);
 check "the projection at v of a literal" (A : *) : pi(Lim{ (v u : *) | A, A }; v) == pi(lim_uv(A); u) := refl(pi(lim_uv(A); u))
 fail "the projection at u of a literal" (A : *) : pi(Lim{ (v u : *) | A, A }; u) == pi(lim_uv(A); u) := refl(pi(lim_uv(A); u))
 fail "the apex is not a vertex" (A : *) : lim_uv(A) -> A := pi(lim_uv(A); W)
--- Mu
-let mu_ab := Mu{ (X : *) (a : top -> X) (b : top -> X) }
-let mu_ba := Mu{ (X : *) (b : top -> X) (a : top -> X) }
+-- first structures
+let mu_ab := First{ (X : *) (a : top -> X) (b : top -> X) }
+let mu_ba := First{ (X : *) (b : top -> X) (a : top -> X) }
 check "Λ at b of mu_ba" : Lam(mu_ba; top; b) == Lam(mu_ab; top; a) := refl(Lam(mu_ab; top; a))
 fail "Λ at a of mu_ba" : Lam(mu_ba; top; a) == Lam(mu_ab; top; a) := refl(Lam(mu_ab; top; a))
 -- an entry of a first signature with a limit as target stands for an entry for

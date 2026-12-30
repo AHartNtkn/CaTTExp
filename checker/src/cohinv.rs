@@ -370,94 +370,6 @@ impl Checker {
         Ok(c)
     }
 
-    /// a type with its mixed-head instances at refl read through their
-    /// contraction (see `simp_refl_tm`)
-    pub(crate) fn simp_refl_ty(&mut self, t: TyId, memo: &mut HashMap<TmId, TmId>) -> R<TyId> {
-        Ok(match self.st.tyd(t).clone() {
-            Ty::Star => t,
-            Ty::Multi(ins, out) => {
-                let ins2: Vec<TmId> = ins.iter().map(|&x| self.simp_refl_tm(x, memo)).collect::<R<_>>()?;
-                let o2 = self.simp_refl_tm(out, memo)?;
-                self.st.ty(Ty::Multi(ins2, o2))
-            }
-            Ty::Arr(b, x, y) => {
-                let b2 = self.simp_refl_ty(b, memo)?;
-                let x2 = self.simp_refl_tm(x, memo)?;
-                let y2 = self.simp_refl_tm(y, memo)?;
-                self.st.ty(Ty::Arr(b2, x2, y2))
-            }
-            Ty::Eqv(b, x, y) => {
-                let b2 = self.simp_refl_ty(b, memo)?;
-                let x2 = self.simp_refl_tm(x, memo)?;
-                let y2 = self.simp_refl_tm(y, memo)?;
-                self.st.ty(Ty::Eqv(b2, x2, y2))
-            }
-            Ty::Gap(g, b, x, y) => {
-                let b2 = self.simp_refl_ty(b, memo)?;
-                let x2 = self.simp_refl_tm(x, memo)?;
-                let y2 = self.simp_refl_tm(y, memo)?;
-                self.st.ty(Ty::Gap(g, b2, x2, y2))
-            }
-        })
-    }
-
-    /// An instance of a mixed head whose removed entries are at exactly
-    /// the values its contraction gives them (ends identified, ≡ arguments
-    /// refl) is the instance of the contracted head at the kept arguments;
-    /// a contracted head over one top cell whose type is the head's type
-    /// (a unary composite) is that cell. Used only on contracted heads'
-    /// types, which SC reads in the free (strict) structure.
-    pub(crate) fn simp_refl_tm(&mut self, t: TmId, memo: &mut HashMap<TmId, TmId>) -> R<TmId> {
-        if let Some(&r) = memo.get(&t) {
-            return Ok(r);
-        }
-        let r = match self.st.tmd(t).clone() {
-            Tm::Coh(h, args) => {
-                let a2: Vec<TmId> = args.iter().map(|&x| self.simp_refl_tm(x, memo)).collect::<R<_>>()?;
-                let mut r = self.st.tm(Tm::Coh(h, a2.clone()));
-                if self.is_mixed_head(h) {
-                    if let Ok(c) = self.contract_head(h).map(|c| c).and_then(|c| if c.sub.is_empty() { Err(String::new()) } else { Ok(c) }) {
-                        let gens = self.head_gens_pub(h);
-                        let mut s1: HashMap<VarId, TmId> = HashMap::new();
-                        for &k in &c.keep {
-                            if let Tm::Var(v) = self.st.tmd(gens[k]).clone() {
-                                s1.insert(v, a2[k]);
-                            }
-                        }
-                        let mut ok = true;
-                        for &(i, u) in &c.sub {
-                            let mut m = HashMap::new();
-                            let ui = self.st.subst_tm(u, &s1, &mut m);
-                            let ui = self.simp_refl_tm(ui, memo)?;
-                            if ui != a2[i] {
-                                ok = false;
-                                break;
-                            }
-                        }
-                        if ok {
-                            let kept: Vec<TmId> = c.keep.iter().map(|&k| a2[k]).collect();
-                            let u = self.unary_or(c.h0, kept.clone())?;
-                            // h0's type is the arrow form of an ≡ head's: only
-                            // the unary case keeps the instance's type
-                            let eqv = matches!(self.st.tyd(self.st.heads.get(h).ty), Ty::Eqv(..));
-                            if !eqv || kept.contains(&u) {
-                                r = u;
-                            }
-                        }
-                    }
-                }
-                r
-            }
-            Tm::MM(k, a) => {
-                let a2: Vec<TmId> = a.iter().map(|&x| self.simp_refl_tm(x, memo)).collect::<R<_>>()?;
-                self.st.tm(Tm::MM(k, a2))
-            }
-            _ => t,
-        };
-        memo.insert(t, r);
-        Ok(r)
-    }
-
     /// h0 at args, or the argument itself when h0 is a unary composite: one
     /// entry of top dimension, whose type is h0's type
     pub(crate) fn unary_or(&mut self, h0: HeadId, args: Vec<TmId>) -> R<TmId> {
@@ -973,7 +885,7 @@ impl Checker {
                 }
                 None => Err("an opaque head whose body has no Inv".into()),
             },
-            Tm::Des(..) => Err("an inverse projection (gone)".into()),
+            Tm::Des(..) => Err("Inv of an inverse or of its laws is read from the cell".into()),
             // a universal cell whose signature has the two entries of its Inv
             Tm::Sg(SgK::Up(j), b, a) => match self.sig_inv_entries(b)?.iter().find(|x| x.0 == j as usize) {
                 Some(&(_, k)) => {
@@ -1375,7 +1287,7 @@ impl Checker {
 
 impl Checker {
     /// After a substitution: the definitions that read Inv of their argument
-    /// (inv_l, inv_r, λ, ρ, and c⟨t⟩, d⟨t⟩ of a pending former) are read
+    /// (inv_l, inv_r, λ, ρ, and c⟨t⟩, d⟨t⟩) are read
     /// again at the substituted argument, so that a definition used through
     /// a `let` and the same definition written directly are one term. Also
     /// among the arguments of a former: the cube of a cell has it there.

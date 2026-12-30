@@ -12,7 +12,7 @@ import "prelude.ktt"
 let top := Lim{ | }
 
 -- ⊗ with a fixed object: lists over P
-let LP (P : *) := Mu{ (X : *) (nil : top -> X) (cons : tensor(P, X) -> X) }
+let LP (P : *) := First{ (X : *) (nil : top -> X) (cons : tensor(P, X) -> X) }
 check "⊗ in a source forms" (P : *) : * := LP(P)
 check "recursion out of LP" (P C : *) (n : top -> C) (c : tensor(P, C) -> C) : LP(P) -> C := rec(LP(P); C, n, c)
 let tact (P : *) {C D : *} (h : C -> D) : tensor(P, C) -> tensor(P, D) := cutc(pair0; mcomp(mpair(P, D); _, h))
@@ -20,29 +20,29 @@ check "uniqueness at a ⊗ source" (P D : *) (m : top -> D) (d : tensor(P, D) ->
   (h h_nil h_cons : Mor{ LP(P) | LP(P), ups(LP(P); nil), ups(LP(P); cons) | D, m, d }) : rec(LP(P); D, m, d) == h
   := Unit{ LP(P) | D, m, d | [k k1 k2 => rec(LP(P); D, m, d) == k] | h, h_nil, h_cons | refl(rec(LP(P); D, m, d)) }
 -- X ⊗ X (spec §9.3 E2): binary trees
-let BT := Mu{ (X : *) (leaf : top -> X) (node : tensor(X, X) -> X) }
+let BT := First{ (X : *) (leaf : top -> X) (node : tensor(X, X) -> X) }
 let tact2 {C D : *} (h : C -> D) : tensor(C, C) -> tensor(D, D) := cutc(pair0; mcomp(mpair(D, D); h, h))
 check "uniqueness at X ⊗ X" (D : *) (m : top -> D) (d : tensor(D, D) -> D)
   (h h_leaf h_node : Mor{ BT | BT, ups(BT; leaf), ups(BT; node) | D, m, d }) : rec(BT; D, m, d) == h
   := Unit{ BT | D, m, d | [k k1 k2 => rec(BT; D, m, d) == k] | h, h_leaf, h_node | refl(rec(BT; D, m, d)) }
 
 -- cotensors by a fixed object: P-branching trees
-let WP (P : *) := Mu{ (X : *) (lf : top -> X) (sup : lres(P, X) -> X) }
+let WP (P : *) := First{ (X : *) (lf : top -> X) (sup : lres(P, X) -> X) }
 let lact (P : *) {C D : *} (h : C -> D) : lres(P, C) -> lres(P, D) := cutc(l; mcomp(h; evl(P, C)))
 check "uniqueness at a cotensor P \\ X" (P D : *) (m : top -> D) (t : lres(P, D) -> D)
   (h h_lf h_sup : Mor{ WP(P) | WP(P), ups(WP(P); lf), ups(WP(P); sup) | D, m, t }) : rec(WP(P); D, m, t) == h
   := Unit{ WP(P) | D, m, t | [k k1 k2 => rec(WP(P); D, m, t) == k] | h, h_lf, h_sup | refl(rec(WP(P); D, m, t)) }
-let WR (P : *) := Mu{ (X : *) (sup : rres(X, P) -> X) }
-fail "a cotensor by an object mentioning X is contravariant" : * := Mu{ (X : *) (o : lres(X, X) -> X) }
-fail "X in the exponent of a right cotensor" (P : *) : * := Mu{ (X : *) (o : rres(P, X) -> X) }
+let WR (P : *) := First{ (X : *) (sup : rres(X, P) -> X) }
+fail "a cotensor by an object mentioning X is contravariant" : * := First{ (X : *) (o : lres(X, X) -> X) }
+fail "X in the exponent of a right cotensor" (P : *) : * := First{ (X : *) (o : rres(P, X) -> X) }
 let ract (P : *) {C D : *} (h : C -> D) : rres(C, P) -> rres(D, P) := cutc(r; mcomp(h; evr(P, C)))
 check "uniqueness at a cotensor X / P" (P D : *) (t : rres(D, P) -> D)
   (h h_sup : Mor{ WR(P) | WR(P), ups(WR(P); sup) | D, t }) : rec(WR(P); D, t) == h
   := Unit{ WR(P) | D, t | [k k1 => rec(WR(P); D, t) == k] | h, h_sup | refl(rec(WR(P); D, t)) }
 
 -- colimits: the coproduct ⊤ + X as an initial model with X a parameter
-let Sum (A B : *) := Mu{ (Y : *) (inl : A -> Y) (inr : B -> Y) }
-let Nc := Mu{ (X : *) (o : Sum(top, X) -> X) }
+let Sum (A B : *) := First{ (Y : *) (inl : A -> Y) (inr : B -> Y) }
+let Nc := First{ (X : *) (o : Sum(top, X) -> X) }
 check "a colimit in a source forms" : * := Nc
 let sact {C D : *} (h : C -> D) : Sum(top, C) -> Sum(top, D)
   := rec(Sum(top, C); Sum(top, D), Lam(Sum(top, D); top; inl), comp(h, Lam(Sum(top, D); D; inr)))
@@ -50,11 +50,11 @@ check "uniqueness at a colimit source" (D : *) (d : Sum(top, D) -> D)
   (h h_o : Mor{ Nc | Nc, ups(Nc; o) | D, d }) : rec(Nc; D, d) == h
   := Unit{ Nc | D, d | [k k1 => rec(Nc; D, d) == k] | h, h_o | refl(rec(Nc; D, d)) }
 -- a colimit whose operations themselves have composite sources
-let Ln (P : *) := Mu{ (X : *) (o : Sum(top, tensor(P, X)) -> X) }
+let Ln (P : *) := First{ (X : *) (o : Sum(top, tensor(P, X)) -> X) }
 check "a colimit of a ⊗ in a source forms" (P : *) : * := Ln(P)
 -- rose trees: a colimit source (LP(X)) whose operation source mentions its
 -- own sort Y (cons : X ⊗ Y → Y); M(h) recurses into the generic model at Y
-let Rose := Mu{ (X : *) (node : LP(X) -> X) }
+let Rose := First{ (X : *) (node : LP(X) -> X) }
 check "rose trees form (Y in a colimit's operation source)" : * := Rose
 let roseAct {C D : *} (h : C -> D) : LP(C) -> LP(D)
   := rec(LP(C); LP(D), Lam(LP(D); top; nil),
@@ -64,8 +64,8 @@ check "uniqueness at rose trees" (D : *) (d : LP(D) -> D)
   (h h_node : Mor{ Rose | Rose, ups(Rose; node) | D, d }) : rec(Rose; D, d) == h
   := Unit{ Rose | D, d | [k k1 => rec(Rose; D, d) == k] | h, h_node | refl(rec(Rose; D, d)) }
 
--- the old controls still hold: X-dependent diagram arrows have no action yet
-let arM (A : *) := Mu{ (X : *) (i : A -> X) (o : Lim{ (x y : *) (f : x -> y) | X, X, id(X) } -> X) }
+-- controls: X-dependent diagram arrows have no action yet
+let arM (A : *) := First{ (X : *) (i : A -> X) (o : Lim{ (x y : *) (f : x -> y) | X, X, id(X) } -> X) }
 -- the action of the lax arrow object Ar(X) (a diagram arrow that is X's
 -- identity): at f, with π_f : π_y ⇒ π_x ; id(C), the cone cell
 -- ((π_f ▹ h) ; (ru(π_x) ▹ h)) ; ru'(π_x ; h) : π_y ; h ⇒ (π_x ; h) ; id(D)
@@ -79,7 +79,7 @@ check "uniqueness at an identity-arrow source (lax arrow object)" (A D : *) (g :
 -- nested: the arrow object inside a limit source (the inner action is the
 -- one above)
 let pA (X : *) := Lim{ (u v : *) | top, Ar(X) }
-let naM := Mu{ (X : *) (o : pA(X) -> X) }
+let naM := First{ (X : *) (o : pA(X) -> X) }
 let nact {C D : *} (h : C -> D) : pA(C) -> pA(D)
   := Lam(pA(D); pA(C); pi(pA(C); u), comp(pi(pA(C); v), aact(h)))
 check "uniqueness at an arrow object nested in a limit source" (D : *) (od : pA(D) -> D)
@@ -87,7 +87,7 @@ check "uniqueness at an arrow object nested in a limit source" (D : *) (od : pA(
   := Unit{ naM | D, od | [k k1 => rec(naM; D, od) == k] | h, h_o | refl(rec(naM; D, od)) }
 -- P₃(X), the limit of a diagram with 2-cells that are identities of id(X)
 let P3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id(C), id2(id(C)), id2(id(C)) }
-let p3M (A : *) := Mu{ (X : *) (i : A -> X) (o : P3(X) -> X) }
+let p3M (A : *) := First{ (X : *) (i : A -> X) (o : P3(X) -> X) }
 check "uniqueness at a source with diagram 2-cells mentioning X" (A D : *) (g : A -> D) (od : P3(D) -> D)
   (h h_i h_o : Mor{ p3M(A) | p3M(A), ups(p3M(A); i), ups(p3M(A); o) | D, g, od }) : rec(p3M(A); D, g, od) == h
   := Unit{ p3M(A) | D, g, od | [k k1 k2 => rec(p3M(A); D, g, od) == k] | h, h_i, h_o | refl(rec(p3M(A); D, g, od)) }

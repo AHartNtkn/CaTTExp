@@ -1,4 +1,4 @@
-(* Execute the verified checker on the same inputs as the legacy runner. *)
+(* Run the program of Thm 12 inside Rocq, on the same corpus as the extracted runner (All.v). *)
 From CaTTExp.Tests Require Import TestCorpus.
 From CaTTExp.Tests Require Import Common.
 From CaTTExp.Facts Require Import KernelDecidable OrderedFastPath OrderedChecker OrderedSchedule.

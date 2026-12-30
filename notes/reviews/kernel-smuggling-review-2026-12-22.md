@@ -40,12 +40,12 @@ The guess is right. The kernel breaks its own stated principles in three places,
 ### 2. FULL
 
 - **Where.** Spec §6.8, sheet §6.
-- **It turns a judgment into an object.** The body c need not mention the point x. So for any cell t, Full(⊤; _. t inv) is an object, and it has a point as soon as t is `inv`. I ran this: the native checker accepts the object, accepts the point when t is marked, and rejects it when t is not. `scheme-declarations.md` §5.1 already uses such objects, written [P t], and the residual [P t]\[Inv t], which is an implication between judgments. So FULL and the residuals give a logic of mark statements inside the kernel.
+- **It turns a judgment into an object.** The body c need not mention the point x. So for any cell t, Full(⊤; _. t inv) is an object, and it has a point as soon as t is `inv`. I ran this: the native checker accepts the object, accepts the point when t is marked, and rejects it when t is not. `archive/scheme-declarations.md` §5.1 already uses such objects, written [P t], and the residual [P t]\[Inv t], which is an implication between judgments. So FULL and the residuals give a logic of mark statements inside the kernel.
 - **Against.** §0.2 excludes a rule that reflects a judgment into a term, and §6.8 says "FULL makes no judgment a term".
 - **It is not a universe.** One fixed statement about fixed terms becomes an object. No object classifies all statements. So this breaks the text of §0.2 and not standard 5.
 - **The rule and its decision procedure disagree.** (FULL-mark) says c(p) carries the mark when p ends in ι. If c ignores its point, c(p) is c, and p cannot be read off it. A checker would have to search for a point of an arbitrary object. The native checker does not search, and rejects "t `inv`" in a context with a point of Full(⊤; _. t inv). As a result ⟨ι ∘ f⟩ is rejected at such a body, although §6.8 says that (FULL-mark) makes its premise derivable and builds η from it. Both runs are in §5.
 - **Why it is there.** §6.8 checks that c mentions *only* x, and nobody asked that it mention x.
-- **Depends on it.** The FULL uses that I followed (V_d, Inv(Y), Ps(Y), Map^cc, fibre conditions) mention the point. The constant body is used only in the argument of `scheme-declarations.md`.
+- **Depends on it.** The FULL uses that I followed (V_d, Inv(Y), Ps(Y), Map^cc, fibre conditions) mention the point. The constant body is used only in the argument of `archive/scheme-declarations.md`.
 - **Removing it costs.** Requiring x to occur in c repairs the second fault and loses nothing in use. It does not remove the reflection: for t between maps ⊤ → Y, the body x ; t mentions x and says the same thing, and the checker accepts it.
 - **Verdict: keep FULL,** because no limit gives it (`full-subobjects.md`, Theorem 1). Add the condition that x occurs, and correct §0.2 and §6.8 to say what FULL does.
 
@@ -89,11 +89,11 @@ The guess is right. The kernel breaks its own stated principles in three places,
 - **What it is.** A user can declare new coinductive predicates and prove closure rules for them by greatest fixed points. That is a coinduction principle and an extension language. The sheet presents its check as "type checking and the mark judgment in finite contexts".
 - **Why it is there.** `inv` was one case of a declared tower, and the general form was adopted (S35). `cocart` and `cart` then used it.
 - **Depends on it.** `cocart` and `cart` need clauses with parameters and evidence as data, and some built-in marks use certificates. *User* declarations have no use in the mathematics chapters: the examples (RInv, LAdj) are in the notes about schemes.
-- **The cost.** Both faults found in this part today come from user declarations: a scheme that marks its own parameters has no meaning, and (S-coh₁) as it was written collapsed the kernel (`scheme-declarations.md` §§4–5.3).
+- **The cost.** Both faults found in this part today come from user declarations: a scheme that marks its own parameters has no meaning, and (S-coh₁) as it was written collapsed the kernel (`archive/scheme-declarations.md` §§4–5.3).
 - **Removing user declarations costs** user-defined marks. It leaves a fixed list: `inv`, `ps`, `cocart`, `cart`, `dist`, `cc`, with their certificates fixed too.
 - **Verdict.** The capability is real, so this is not an argument against it. But it is optional, and it should be a stated extension with its own soundness statement, not part of the core. The next step is to write the fixed-list kernel and see what is lost.
 
-*Correction, 2026-12-23* (`../fixed-marks-kernel.md`). The list of marks can be fixed, with `dist-pres` added. The certificates cannot: proofs behind chapter 6 use many that no chapter lists. One coinduction rule for the fibration marks has to stay.
+*Correction, 2026-12-23* (`../archive/fixed-marks-kernel.md`). The list of marks can be fixed, with `dist-pres` added. The certificates cannot: proofs behind chapter 6 use many that no chapter lists. One coinduction rule for the fibration marks has to stay.
 
 ### 7. Opaque definitions
 

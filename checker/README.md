@@ -48,6 +48,9 @@ is taken by main or by an open PR renames its file before merging.
 | 225, 226 | (T-lim) at n ≤ 1 for whole diagrams | thread "Add limits with 2-cells to checker" |
 | 227 | drawn 2-cells | thread "Learn from paper's pasting geometry" |
 | 228 | the directed torus and BN ⊗ BN | thread "Learn from paper's Gray product" |
+| 229–235 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
+| 236 | use_k for k ≥ 2 with several inputs and at every level | thread "Build higher groupoid conditions" |
+| 237–243 | cells in inner gaps: the ends of the free arrow, gluing for I ⊗ U, Theorem A | thread "Build level 3 groupoid inverses" |
 
 ## The second check
 
@@ -69,8 +72,7 @@ ordering. The pure Rocq checker uses syntactic equality against the comparison
 it generates in canonical order.
 
 A `let` is an item like a check: its context, its type and its elaborated body
-(S174; before 2026-12-29 a let's body reached the table only through a check that
-used it). Each file exports its own lets, not those of the files it imports, and
+(S174). Each file exports its own lets, not those of the files it imports, and
 the summary of `cross-check.sh` ends with how many lets were exported.
 
 Result on 2026-12-30, on all 178 files, with vignettes 177 and 179 (PR 4584): 58,537
@@ -85,12 +87,13 @@ files import is counted in each, and so is an item without an answer. Most items
 without an answer are large bodies of vignettes 100 to 164 that take longer than
 20 seconds. Those of the run for S170 and those of
 vignettes 165 to 179 are accepted by both when given up to 8 minutes.
-In vignettes 195 to 203, 8 items of their own have no answer within 60 seconds: 197:113, 120,
-123, 130, 198:70 and 200:18, 28, 38. Vignette 201 is not run: its export needs more
-than 12 GB.
+The proofs of the lemmas in vignettes 196, 197, 200, 205 and 213 are opaque definitions, so an
+export holds each of them once. Before that the export of 201 needed more than 12 GB; now it has
+360 MB. In vignettes 195 to 203, 205 to 207 and 213 all items are accepted, but 197 and 200 have proofs that take 1 to 3 minutes
+(`opaque:c1L`, `opaque:l1Uv`, `opaque:m1L`, `opaque:dn_c`), and 198:70 takes 5.
 `ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
 seconds and 9 GB for each. MEM is counted above what the file needs once it is read.
-Exports of more than 200 MB (vignettes 192 to 203) run one at a time.
+Exports of more than 200 MB (vignettes 192 to 203, 205 to 207 and 213) run one at a time.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms
@@ -142,12 +145,8 @@ legs in another order than on the sheet.
   (OP-inv)/(OP-ps) read it. `src/gray.rs`. The type may contain only
   variables and coherences, at every depth. Over a context with cells of type ≡
   `op_free_head` asks this of the context and the type before the contraction,
-  which drops parts of them (since 2026-12-30). The old two-case test (`sideG`
-  of `Gray/SupportG ∅ ccV`) was compared with it over the corpus before it
-  was removed on 2026-12-28: they agree wherever the old one accepts, and 11
-  heads are accepted only by (coh!) (unused variables, whiskers beside an
-  unused cell).
-- **Data, no marks** (spec/kernel-summary.md §4 and "Labels"; spec
+  which drops parts of them.
+- **Data** (spec/kernel-summary.md §4 and "Labels"; spec
   10-surface.md Q3.1). Invertibility, groupoid data and truncation are
   entries. A binder `(e : Inv(x))` stands for the two entries `e.c : u ≡ v`
   and `e.d : |e.c| ≡ x`; `(g : Grpd(C, k))` for the two entries of Inv(ev_k),
@@ -211,12 +210,10 @@ legs in another order than on the sheet.
   colimits (initial models μ(Y, …) with X a parameter, operations into Y),
   ⊗ (with fixed objects or X ⊗ X), and cotensors `lres(P, S)`, `rres(S, P)`
   by Δ-free P; the cone rule uses each source's action S(h).
-- **No FULL, no SUB** (spec §6: the full image and the core are defined
-  terms, in `import "core"`). `Full{…}` and `Sub{…}` are refused, with `iota`, `uni`, `eps`,
-  `lift` and `liftE`.
+- **The full image and the core** are defined terms, in `import "core"` (spec §6).
 - **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
   cancellation cells `inv_lam`, `inv_rho`. No equations.
-- **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
+- **Limits.** `Lim{ diagram | θ }` over diagram contexts of
   dimension ≤ 2; its arrows are lax. A limit with entries of type ≡ (a
   pseudo pullback, say) is written as `Last{…}`. Formers `pi`, `Lam`, `beta`,
   `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), and
@@ -229,11 +226,7 @@ legs in another order than on the sheet.
   and β at a leg; β at a cell entry, η and Λ on cells are refused, and
   uniqueness is `Unit{…}` of the cone. Each 2-dimensional base gets a
   ⊢hpol report line (Q4.1 C), which changes no verdict.
-- **BREP.** `Lim{…}` and `Mu{…}` are the sheet's cones and
-  first structures (the two items on rebuild item 4 below). The old formers
-  (`Obj`, `Pi`, `Lam`, `Beta`, `BetaC`, `BetaCL`, `Cone`, `LamC`, `LamCU`,
-  `BetaCU` over `Brep::Lim` and `Brep::Mu`, with the naturality cylinders
-  of `cyl.rs`) were removed on 2026-12-29. `beta'`, `betaC'`, `eta'`,
+- **Reversed names.** `beta'`, `betaC'`, `eta'`,
   `cone'` elaborate to the inverse of the forward cell: the kernel has no
   primitive inverse.
 - **Sharing.** Terms, types, contexts, heads and diagrams are hash-consed;
@@ -269,17 +262,17 @@ legs in another order than on the sheet.
   With the insert pragma, mismatches along the left and right rows get
   implicit currying (Q8.3).
 
-- **Cells of type ≡ (rebuild item 1, `notes/eqv-checker.md`).** `t == u` at
+- **Cells of type ≡ (`notes/eqv-checker.md`).** `t == u` at
   any type. `refl(a)` and `abs(c)` are coherences. A head whose context or
   type has ≡ is contracted (y := u, c := refl_u) before SC, and for ≡ only
   the coherence case counts. `con J (Γ) (y : B) (c : u == y) : C := p`
   is the contraction rule (con) at (≡) (spec/kernel-summary.md §4), with
-  its (con-β) `J_beta : J[Γ, u, refl u] ≡ p`; it replaced `coh … via`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
+  its (con-β) `J_beta : J[Γ, u, refl u] ≡ p`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
   with two inverses, for t in the last gap, in the first gap between maps V → W, or between
   arrows in an inner gap (vignette 218); no other definition can take a cell from an inner
   gap to the last one. Planar contexts with ≡-entries and with cells are read
   by the input word (vignettes 51–55).
-- **Signatures (rebuild item 4, sheet §6, `src/sig.rs`).** `First{ Δ }` and
+- **Signatures (sheet §6, `src/sig.rs`).** `First{ Δ }` and
   `Last{ Δ }` are a signature of carriers, operations and cells, checked by
   the table of places (a first entry ends in a carrier; a last entry starts
   from one carrier with fixed objects beside it; no ≡ between objects).
@@ -290,8 +283,7 @@ legs in another order than on the sheet.
   `(h₁ … hₙ : Mor{ Δ | σ⃗ | τ⃗ })`. `Nat{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | τ⃗ | h⃗ | p }`,
   `NatB{…}`, `Unit{ Δ | τ⃗ | [k⃗ => C] | h⃗ | p }` and `UnitB{…}` are (nat),
   (nat-β), (unit), (unit-β) with C displayed; (nat) checks that C's sources
-  are over Γ and its target is a carrier or fixed. `Lim{…}` is notation for a `Last{…}`, and `Mu{Δ}` for
-  `First{Δ}` (vignettes 61–62).
+  are over Γ and its target is a carrier or fixed. `Lim{…}` is notation for a `Last{…}` (vignettes 61–62).
   `Con{ u | [y c => C] | y′, c′ | p }` and `ConB{ u | [y c => C] | p }` are
   (con) and (con-β) at (≡), with C displayed over y and c : u ≡ y.
 - **(arrow), every j ≥ 0 (`src/arrow.rs`).** At j = 0: `Interval()` is U of I = ⟦D¹⟧
@@ -409,7 +401,7 @@ legs in another order than on the sheet.
   coherence. The sheet has (lift) at an object only, so a list is refused as an
   object, as a target, and as the apex of a structure. What holds at a list is
   derived from the tensor of the inputs (vignette 112).
-- **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
+- **Gaps (sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in
   the word after the subwords of its first g_v inputs, and the tree pastes
@@ -433,10 +425,10 @@ legs in another order than on the sheet.
   `--cohinv-audit` checks each Inv(t) that is built.
 
 Not in the slice: diagrams of dimension ≥ 3 and β at cells, η and Λ on cells over
-2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
+2-dimensional ones, cone components at cell
 variables over cells, coproducts, ⊗ and cotensors in operation sources,
 chapter 8's inner-gap cells, probe pair row and n ≥ 1 cuts, and the data
-listed as refused under "Data, no marks".
+listed as refused under "Data".
 
 ## Notation for limits and initial models
 
@@ -444,8 +436,7 @@ The kernel is `spec/kernel-summary.md` §§1–9, and the checker accepts only
 what it derives: the formers below are notation for its terms, and their
 cells are built by the producers named, each checked by the kernel.
 
-- **Limits are partly the sheet's cones** (rebuild item 4, `src/cone.rs`,
-  vignette 75, `notes/checker-lim-mu-retirement.md`). On a `Last{…}` cone
+- **Limits are the sheet's cones** (`src/cone.rs`, vignette 75). On a `Last{…}` cone
   whose entries are legs W → A, `pi`, `Lam`, `beta`, `eta` and `LamC` are
   notation for (lift), (unit), (nat) and (arrow) terms, and Inv of β and η
   is built, as are `betaC`, `LamCU`, `betaCU`, `etaTri` and (T-lim) at a
@@ -456,14 +447,13 @@ cells are built by the producers named, each checked by the kernel.
   arrows are cones too (next item). Inv of `LamC` is built from Inv of its
   components, for a cone of legs (`src/laminv.rs`) and for a cone with
   arrows (`src/laminvarr.rs`), vignette 181.
-- **Cones of diagrams with lax arrows** (rebuild item 4, slice 2,
-  `src/acone.rs`, vignette 78). A last signature with legs W → A_v and
+- **Cones of diagrams with lax arrows** (`src/acone.rs`, vignette 78). A last signature with legs W → A_v and
   cell entries a_y → a_x ; θ takes `pi`, `Lam`, `beta` (at vertices and
   arrows) and `eta`, built from (lift), (nat) and (unit), and Λ on cells
   and `betaC` at a leg, built from 2-cells out of a free object on a
   multimap (vignette 81). `Lim{ … }` with lax arrows is such a cone.
   `betaC` at an arrow entry (a 4-cell path_B ⇛ path_A) is the construction
-  of `src/acbca.rs` (gap (a) of the plan), checked against that type. It
+  of `src/acbca.rs`, checked against that type. It
   runs once on a generic instance of the cone's shape (each vertex image
   D_v and arrow θ_f of the diagram, and each component of c⃗, c⃗′ and m⃗, a
   variable) and the result is instantiated, so an instance with equal
@@ -477,27 +467,17 @@ cells are built by the producers named, each checked by the kernel.
 - **2-cells out of a free object on a multimap** (`tcut(s)`, vignette 80):
   derived through the residual (curry, lift, evaluate), for Λ on cells
   into cones with arrows.
-- **Initial models are partly the sheet's first structures** (rebuild item
-  4, slice 5, `src/mufirst.rs`, vignette 76). On a `First{…}` structure,
+- **Initial models are the sheet's first structures** (`src/mufirst.rs`,
+  vignette 5). On a `First{…}` structure,
   `rec`, `Lam`, `beta`, `eta`, `etaTri`, `cone` and `LamC` are notation
   for (lift), (unit) and (nat) terms; β is built by recursion on the body,
-  and `match`, hole filling and `rw` work there. `Mu{Δ}` is another
-  spelling of `First{Δ}`, for every Δ. The entries may be data (`Inv`,
+  and `match`, hole filling and `rw` work there. The entries may be data (`Inv`,
   `Grpd(X, 1)`), which `rec` and the others fill from the given terms. The
   producers read less than (form) and (lift) do: `beta` and `cone` read
   operations S → X, with S one of X, a fixed object or a cone of these, and
   cell entries between points with fixed sources (`betaC` too; vignette 77).
   β also reads substitutions into a multimap entry whose inputs are X or fixed
   objects (vignette 25).
-Gone since the alignment with the current spec (K27, K33, S94): marks
-(cell and object marks, the object-mark judgment, a coherence head's
-`trunc n` parameter, (opq-mark), `--lint-marks`, `--infer-marks`); FULL,
-SUB and its core; the evidence layer (`by`, `uniby`, `epsby`); primitive η, ε⁻, η⁻, β⁻, βC⁻ and cone inverses (the surface names
-elaborate to (DES)'s `inv_l`); the native (T-init) clause and the squash's
-trunc mark; truncation witness atoms (`fill_w`/`ctr_w`), which the kernel
-used to accept on the decision procedure's word. (EQ-pt) and (INV-pt) are
-derived (spec §11) and the checker has neither. (CYL-ind) is not in this
-checker (an experimental prototype is on a separate branch, K32).
 
 ## Input syntax
 
@@ -522,7 +502,7 @@ end S
   the component c of the identity morphism, with the components at El named `X`,
   `F.E`, `F.p`, `F.i`, `F.j`. `family(N; 8 parts; cart, before)` is a family
   given by its parts.
-- Data: `(e : Inv(f))`, `(g : Grpd(C, k))` (k ≥ 1), `(t : Trunc(C, n))` (n ≥ −2), `(e : Ps(t))`, `(e : Mix(m))`, with parts `e.c`, `e.d`, `g.c`, `g.d`, `t.s`, `t.e` (and the derived `t.fill`, `t.ctr`). There are no marks: `^…` is refused with a note that says which entry to write.
+- Data: `(e : Inv(f))`, `(g : Grpd(C, k))` (k ≥ 1), `(t : Trunc(C, n))` (n ≥ −2), `(e : Ps(t))`, `(e : Mix(m))`, with parts `e.c`, `e.d`, `g.c`, `g.d`, `t.s`, `t.e` (and the derived `t.fill`, `t.ctr`).
 - Sections (spec Q3.3 D): `section S (assumptions…)` … `end S`. Each `check` and `let` inside receives the assumptions it names, closed under dependency (used-only scoping), prepended to its context; in a `let` they are implicit parameters.
 - Errors print terms as the definitions the author applied (`hc_plus(a, b)`), and a failed side condition reports both supports, the failed clause, and whether the reversed type is accepted (Q2.3, `notes/surface-decisions.md`).
 - Heads take their locally maximal variables as explicit arguments; the
@@ -536,7 +516,7 @@ end S
     by β on paths for 2-cells between maps, by `inv_l` of a reversed fill when
     Inv of the cell is built, or by a named coherence whose type is an instance of
     the hole's. Its type comes from the check or typed `let`, from the other
-    arguments of a head or `let`, or from a BREP former's typing rule.
+    arguments of a head or `let`, or from the typing rule of the notation for structures.
   - `rw(c1, …, cn)` at a goal u → v (S75, `notes/directed-rewriting.md`)
     applies each non-coherence cell (β, η, a cone, a lemma, a cell
     variable) at an occurrence inside an end: a subterm (one congruence
@@ -563,11 +543,11 @@ end S
 
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
   de Bruijn depth), `fxmap.rs` (hash maps with a fast hash function), `gray.rs` (𝔉 side condition), `pasting.rs`,
-  `check.rs` (typing, Inv, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `gap.rs` (gaps of type ≡, between maps with several inputs, and by congruence), `glue.rs` and `families.ktt` (families clause by clause), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
+  `check.rs` (typing, Inv, structures), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `gap.rs` (gaps of type ≡, between maps with several inputs, and by congruence), `glue.rs` and `families.ktt` (families clause by clause), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
   `sig.rs` (signatures), `starsig.rs`, `star.rs` and `selfpull.rs` (entries over ⋆: conditions, terms, inverse data), `overcore.rs` (Core(Z) and the signatures over it), `core.ktt` (its definitions), `parse.rs`, `stats.rs` (DAG and tree sizes), `rexport.rs` (export to the Rocq kernel), `canon/` (`--canon`: the program of notes/canonicity-algorithm.md §8; `point.rs` for points, `con.rs` for (con), `prod.rs` and `pairs.ktt` for (prod), `mod.rs` for the report and for terms that are not points, where only (con-β) steps are taken).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
   Eckmann–Hilton; limits; ℕ; ℤ; the circle, with uniqueness out of S¹), the
-  rules for Inv one at a time (`08-marks`), (LAM-inv) (`09-lam-inv`), the
+  ways to build Inv one at a time (`08-inverses`), (LAM-inv) (`09-lam-inv`), the
   surface tests (`10-surface`), coherence insertion (`11-insertion`, and
   `12-nat-insert`, which is `05-nat` without its hand-written coherences),
   binary trees (`13-trees`), 2-dimensional limit diagrams

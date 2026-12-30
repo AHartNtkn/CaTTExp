@@ -67,7 +67,7 @@ fail "different normal forms" (x y : *) (f g : x -> y) : f -> g := ?
 -- ---------------------------------------------------------------------------
 -- Lifts by pattern matching (Q7.2): the values on the operations, in any
 -- order; the carrier is read off the type. The elaboration is rec.
-let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
 let zero : top -> N := Lam(N; top; z)
 let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
 
@@ -89,7 +89,7 @@ check "both sides reduce" (m : top -> N) : comp(m, succ) -> comp(comp(zero, add(
 fail "m + 1 is not m" (m : top -> N) : plus(m, comp(zero, succ)) -> m := ?
 
 -- a lift with a cell constructor: the value at the loop is a 2-cell
-let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let S := First{ (X : *) (b : top -> X) (l : b -> b) }
 let base : top -> S := Lam(S; top; b)
 let srec (A : *) (a : top -> A) (p : a -> a) : S -> A := match S { b => a | l => p }
 check "β at the point, inserted" (A : *) (a : top -> A) (p : a -> a) : comp(base, srec(A, a, p)) -> a := ?
@@ -97,7 +97,7 @@ check "β at the point, inserted" (A : *) (a : top -> A) (p : a -> a) : comp(bas
 -- the same context declared again with other names is the same object
 -- (Q7.1, vignette 10), so a match takes its clause names from the
 -- declaration it names
-let N2 := Mu{ (Y : *) (o : top -> Y) (t : Y -> Y) }
+let N2 := First{ (Y : *) (o : top -> Y) (t : Y -> Y) }
 let conv : N2 -> N := match N2 { o => zero | t => succ }
 check "ℕ₂ → ℕ is rec" : conv -> rec(N; N, zero, succ) := id2(conv)
 
@@ -107,7 +107,7 @@ let bang : N -> top := match N { z => ? | s => ? }
 check "the values are identities" : bang -> rec(N; top, id(top), id(top)) := id2(bang)
 
 -- ---------------------------------------------------------------------------
--- Holes inside BREP formers: η's map (read off the expected type), the legs and cells of Λ on cells over
+-- Holes inside the notation for structures: η's map (read off the expected type), the legs and cells of Λ on cells over
 -- a limit, and the body of Λ on cells under an initial model's binder get
 -- their types from the former's typing rule.
 

@@ -1,10 +1,10 @@
 -- Vignette 18. Truncation defined as data (ledger S74(a), notes/trunc-definable.md §3).
--- C trunc n is the telescope (C : *)^{grpd max(n+1,1)}, fill_C : u0 -> v0 over
+-- C trunc n is C with a datum of grpd max(n+1,1) and fill_C : u0 -> v0 over
 -- P_{n+2}(C). Here: the J-replacement step of §3 as kernel terms.
 --   Part 1 (n = -1, m = 0): from fill_C : π₁ ⇒ π₂ over C × C alone, any two
 --     parallel 2-cells p, q : u ⇒ v of 𝒦(W, C) get an invertible 3-cell p ⇛ q
 --     (T-fill one level up). Steps: w_p = Λ on cells (1_u, p); N = the Gray
---     naturality cell of fill_C along w_p (directed, invertible by (OBJ-k));
+--     naturality cell of fill_C along w_p (directed, invertible by use₁);
 --     the β-cylinders of w_p at the two legs (betaC over a limit, object
 --     entries); then the groupoid algebra of Locality/TruncDefined.agda.
 --   Part 2 (n = 0, m = 1): P_2(C) as the lax limit of the constant diagram
@@ -104,10 +104,10 @@ check "fill-unique" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (fl : pi(prod(C, C); a
 check "fill-unique is invertible" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v : W -> C) (p q : u -> v)
   : q -> p
   := inv_l(vcomp2(canon(W, C, fl, p), inv_l(canon(W, C, fl, q))))
-fail "the naturality cell N is directed without the grpd mark" (W : *) (C : *) (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v v2 : W -> C) (p : v -> v2)
+fail "the naturality cell N is directed without the grpd datum" (W : *) (C : *) (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v v2 : W -> C) (p : v -> v2)
   : vcomp(whiskR(LamC(prod(C, C); W; u, v; u, v2; id2(u), p), pi(prod(C, C); a)), whiskL(Lam(prod(C, C); W; u, v2), fl)) -> vcomp(whiskL(Lam(prod(C, C); W; u, v), fl), whiskR(LamC(prod(C, C); W; u, v; u, v2; id2(u), p), pi(prod(C, C); b)))
   := inv_l(ich(LamC(prod(C, C); W; u, v; u, v2; id2(u), p), fl))
-fail "canon needs the grpd mark" (W : *) (C : *) (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v : W -> C) (p q : u -> v)
+fail "canon needs the grpd datum" (W : *) (C : *) (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) (u v : W -> C) (p q : u -> v)
   : p -> q
   := vcomp2(canon(W, C, fl, p), inv_l(canon(W, C, fl, q)))
 
@@ -141,17 +141,17 @@ check "N at m = 1" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (fl : pi(P2(C); f) -> p
   : vcomp2(whiskR3(whL2(pr(a, b), fl), whiskR(wp(a, p), comp(pi(P2(C); x), id(C)))), ich(wp(a, p), pi(P2(C); g)))
  -> vcomp2(ich(wp(a, p), pi(P2(C); f)), whiskL3(whiskR(wp(a, p), pi(P2(C); y)), whL2(pr(a, b'), fl)))
   := ich2(wp(a, p), fl)
-check "N at m = 1 is invertible by (OBJ-k)" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (fl : pi(P2(C); f) -> pi(P2(C); g)) (f0 g0 : W -> C) (a b b' : f0 -> g0) (p : b -> b')
+check "N at m = 1 is invertible by use₁" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (fl : pi(P2(C); f) -> pi(P2(C); g)) (f0 g0 : W -> C) (a b b' : f0 -> g0) (p : b -> b')
   : vcomp2(ich(wp(a, p), pi(P2(C); f)), whiskL3(whiskR(wp(a, p), pi(P2(C); y)), whL2(pr(a, b'), fl)))
  -> vcomp2(whiskR3(whL2(pr(a, b), fl), whiskR(wp(a, p), comp(pi(P2(C); x), id(C)))), ich(wp(a, p), pi(P2(C); g)))
   := inv_l(ich2(wp(a, p), fl))
-fail "N at m = 1 is directed without the grpd mark" (W : *) (C : *) (fl : pi(P2(C); f) -> pi(P2(C); g)) (f0 g0 : W -> C) (a b b' : f0 -> g0) (p : b -> b')
+fail "N at m = 1 is directed without the grpd datum" (W : *) (C : *) (fl : pi(P2(C); f) -> pi(P2(C); g)) (f0 g0 : W -> C) (a b b' : f0 -> g0) (p : b -> b')
   : vcomp2(ich(wp(a, p), pi(P2(C); f)), whiskL3(whiskR(wp(a, p), pi(P2(C); y)), whL2(pr(a, b'), fl)))
  -> vcomp2(whiskR3(whL2(pr(a, b), fl), whiskR(wp(a, p), comp(pi(P2(C); x), id(C)))), ich(wp(a, p), pi(P2(C); g)))
   := inv_l(ich2(wp(a, p), fl))
 
 -- negative controls for β on cells over a limit
--- β on cells at an arrow entry (S74(a′), vignette 27, K21): now a 4-cell
+-- β on cells at an arrow entry (S74(a′), vignette 27, K21): a 4-cell
 let betaC_f (C : *) (W : *) (f0 g0 : W -> C) (a b b' : f0 -> g0) (p : b -> b')
   := betaC(P2(C); W; g0, f0, vcomp(a, ru'(g0)), vcomp(b, ru'(g0)); g0, f0, vcomp(a, ru'(g0)), vcomp(b', ru'(g0));
           id2(g0), id2(f0), kappa1d(a), kappa1(p); f)

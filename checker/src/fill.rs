@@ -405,7 +405,8 @@ impl Checker {
     /// shapes this producer tries.
     pub fn fill(&mut self, want: TyId) -> R<TmId> {
         let (b, u, v) = match self.st.tyv(want) {
-            Ty::Arr(b, u, v) => (b, u, v),
+            Ty::Arr(b, u, v) if b != self.st.star || u == v => (b, u, v),
+            Ty::Eqv(_, u, v) | Ty::Gap(_, _, u, v) => return self.fill_new(want, u, v),
             _ => return Err("a hole of an object or multimap type cannot be filled".into()),
         };
         if u == v {
@@ -421,6 +422,12 @@ impl Checker {
             }
             Err(e) => e,
         };
+        // over a context that `insert_head` does not generalise to: several
+        // inputs, or coherences over ≡ entries
+        if let Ok(t) = self.gap_at(want, &[]).or_else(|_| self.cong_at(want)) {
+            self.fill_stats.one_head += 1;
+            return Ok(t);
+        }
         let mut e2 = String::new();
         if self.st.ty_dim(b) == 1 {
             match self.fill_beta(b, u, v) {
@@ -456,5 +463,27 @@ impl Checker {
             (Err(e), _) | (_, Err(e)) => format!(" No strict normal form: {}.", e),
         };
         Err(format!("cannot fill the hole {} -> {}: {}.{}{}", self.pp(u), self.pp(v), e1.trim_end_matches('.'), e2, nfs))
+    }
+
+    /// A hole u ≡ v, or u →[g] v between multimaps
+    fn fill_new(&mut self, want: TyId, u: TmId, v: TmId) -> R<TmId> {
+        if u == v && matches!(self.st.tyd(want), Ty::Eqv(..)) {
+            if let Ok(t) = self.refl(u) {
+                self.fill_stats.one_head += 1;
+                return Ok(t);
+            }
+        }
+        let e1 = match self.gap_at(want, &[]) {
+            Ok(t) => {
+                self.fill_stats.one_head += 1;
+                return Ok(t);
+            }
+            Err(e) => e,
+        };
+        if let Ok(t) = self.cong_at(want) {
+            self.fill_stats.one_head += 1;
+            return Ok(t);
+        }
+        Err(format!("cannot fill the hole {}: {}.", self.pp_ty(want), e1.trim_end_matches('.')))
     }
 }

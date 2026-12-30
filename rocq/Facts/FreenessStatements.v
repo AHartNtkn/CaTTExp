@@ -1,9 +1,9 @@
 (* The intrinsic extension property and substitution on represented values. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import AssignmentSemanticDiagram ContractedSemanticValues NestedSemanticValueDefinitions PlanarDiagramExtension
+From CaTTExp.Facts Require Import AssignmentSemanticDiagram ContractedSemanticValues NestedSemanticValueDefinitions PlanarDiagramMorphisms
   PlanarImageFunctor PlanarMapSubstitution PlanarSemanticAction PlanarSemanticDiagram
-  PlanarStructureCorollaSeeds PlanarStructureMaps RepresentedSubstitution RepresentedValueRows ValueImageSubstitution.
+  PlanarStructureMaps RepresentedSubstitution RepresentedValueRows ValueImageSubstitution.
 
 (* The unary trees in this statement include the globular presentations. *)
 Definition planar_diagram_extension_property : Prop :=
@@ -18,9 +18,9 @@ Definition planar_diagram_extension_property : Prop :=
       forall G, extends_planar_diagram D E T U ambient target target_distinct rho rows G ->
         diagram_structure_maps_equal D E T U ambient target ys names' distinct' rho F G.
 
-(* The full tables are compared via represented values, including the
-   carriers of identities. Recursive evaluation is compared on top chains. *)
-Definition represented_substitution_property : Prop :=
+(* The same extension acts on every row of recursively evaluated values,
+   including the carriers of identities. *)
+Definition recursive_substitution_property : Prop :=
   forall Σ Θ Γ s T U (ambient : planar (tyat Θ) T) (target : planar (tyat Γ) U),
     let D := tyat Θ in
     let E := tyat Γ in
@@ -53,10 +53,13 @@ Definition represented_substitution_property : Prop :=
       represents_substitution_totally_on_equality_pieces Σ Θ Γ s T U ambient target names' F /\
       represents_substitution_totally_on_equality_terms Σ Θ Γ s T U ambient target names' F /\
       (forall t A, derivable Σ (j_tm Θ t A) -> operation_free t ->
-        (exists z, nested_semantic_value Θ T ambient t z) /\
-        (forall z, nested_semantic_value Θ T ambient t z ->
-          exists w, nested_semantic_value Γ U target (sub (at_ s) t) w /\
-            Permutation (flat_map (image v) z) w)).
+        (exists z V rows, nested_semantic_value_at_rows Θ T ambient t z V rows) /\
+        (exists w W rows, nested_semantic_value_at_rows Γ U target (sub (at_ s) t) w W rows) /\
+        (forall z V rows w W image_rows,
+          nested_semantic_value_at_rows Θ T ambient t z V rows ->
+          nested_semantic_value_at_rows Γ U target (sub (at_ s) t) w W image_rows ->
+          Permutation (flat_map (image v) z) w /\
+          forall i side, Permutation (flat_map (image v) (rows i side)) (image_rows i side))).
 
 (* The compact presentation lists exactly the surviving declarations. The
    recursive result and its typed representative share the cut and every row. *)

@@ -1,6 +1,6 @@
 # Canonicity as an algorithm
 
-*2026-12-23, "Build comparison cells for closed binders" (CCB), at the coordinator's request. Argument level, and nothing here has been run. **§2 is read** (`reviews/canonicity-algorithm-check-2026-12-23.md`): the method, termination and function objects are right. The repairs B1–B5 are written in below, and **the clauses to implement are those of §2 of the review**, which replace §2.3. The question: can the canonicity proof of `canonicity-new-kernel-assembled.md` (§0) be turned into an algorithm? Given a closed term t : ⊤ → ℕ, we want a numeral n and a cell w : t ≡ sⁿ z built from the kernel's own cells.*
+*2026-12-23, "Build comparison cells for closed binders" (CCB), at the coordinator's request. **The part for points runs** since 2026-12-30: `kcheck --canon` (§8, with what differs from the plan). The rest is at argument level and has not been run. **§2 is read** (`reviews/canonicity-algorithm-check-2026-12-23.md`): the method, termination and function objects are right. The repairs B1–B5 are written in below, and **the clauses to implement are those of §2 of the review**, which replace §2.3. The question: can the canonicity proof of `canonicity-new-kernel-assembled.md` (§0) be turned into an algorithm? Given a closed term t : ⊤ → ℕ, we want a numeral n and a cell w : t ≡ sⁿ z built from the kernel's own cells.*
 
 ## 0. Answer
 
@@ -62,7 +62,7 @@ A *map value* X → Y is a function on values, given by the term itself and eval
 
 ### 2.3 Evaluation
 
-*Superseded by §2 of the review, which has the full clause list.*
+*The clauses that run are in §8.* *Superseded by §2 of the review, which has the full clause list.*
 - *B2:* it adds the clauses for free shapes (η(x), rec out of ⟦Θ⟧), for |c| with c : A ≡ B between objects, and for the legs.
 - *B3:* it uses the correct witness names. Base cases have a unit coherence, composites an associativity coherence, the β cells are entries of [σ], and u(θ) is derived.
 - *Termination:* its measure covers T_pat, which need not be a subterm.
@@ -546,6 +546,8 @@ The general case is the same induction. It adds no new kind of step: pasting con
 
 ### 7.7 (nat) by contraction: evaluating p⟨h⟩ at a closed morphism
 
+*For points this is replaced by §8.3, which needs neither tmap nor θ_T nor the terms N. What follows is still the plan for cells.*
+
 *Added after the sheet adopted (nat) as a contraction rule (`spec/kernel-summary.md` §6, `notes/morphisms-by-contraction.md`). It writes in K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`. **Read** (`reviews/canonicity-tmap-check-2026-12-23.md`; T1–T6 written in and checked again in `reviews/canonicity-unit-evaluation-check-2026-12-23.md`).*
 
 **The point of K-3.** `contraction-nat-metatheory.md` §4 says that the evaluator computes p⟨h⟩ through its old body p ▹ T(h). On the sheet T(h) is 1_{T(σ)}⟨h⟩, the rule itself at C := (T(σ) ▸ T(τ)) with p := 1. So "compute p⟨h⟩ through p ▹ T(h)" is circular unless T(h) has a computation of its own. It has one: the old morphism program, by recursion on T. That program has left the checker's trusted text, but the evaluator still runs it. In the evaluator it is untrusted, because every value it gives comes with a witness that the checker checks. The witness uses ⟨h⟩ only as a kernel term, which is type-checked and never evaluated. So nothing is circular.
@@ -623,6 +625,8 @@ In both, the witness should check.
 
 ### 7.8 (unit) by contraction: evaluating p⦃h⦄
 
+*For points this is replaced by §8.3, which does not need K. What follows is still the plan for cells.*
+
 *Added after the sheet adopted (unit) as a contraction rule (`morphisms-by-contraction.md` §9, PR 3526). **Read twice** (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`): V-1 to V-3 are written in, and the second look checked the directions throughout. It corrected one direction, at last structures (W-1 there).*
 
 **The setting.** For a first Δ, h : υ → τ, and for a last Δ, h : τ → υ, with τ fixed. The rule gives p⦃h⦄ : C from p : C[[τ]], with (unit-β) p⦃[τ]⦄ ≡ p. The generic comparison is the rule's own cell k(h) := refl⦃h⦄ : [τ] ≡ h, item 2 of §9.
@@ -667,29 +671,97 @@ The induction hypothesis gives step 2. For each closed x, this is a finite compo
 - 3 = s(s(s(z))), so the value of p⦃h⦄ is the word K_X(h)(3). It has four β entries, three at s and one at z, and four inverted uses of h's cells, three of h_s and one of h_z.
 - The test also checks the pointwise witness k(h)(3) ≡ q(K_X(h)(3)), which carries the weight of the clause.
 
-## 4. For "Build a runnable kernel checker and dogfood proofs"
+## 8. The program, for points
 
-§2.3 is one recursive function over the checker's term syntax. What it needs from the checker:
-- terms with displayed boundaries;
-- the β cells of rec and of limits as named constants;
-- composition and whiskering of cells as coherence terms;
-- for §2.4, the RC `coh` of `tools/rc_oracle.py`.
+*2026-12-30, "Compute closed terms to canonical form". Run. The termination argument of §8.5 is argued and unread.*
 
-The output witness can be checked by the checker itself, as a term of type t ≡ sⁿ ∘ z. That makes the algorithm untrusted: its answers are re-checked, as for the RC generator.
+`kcheck --canon FILE` evaluates every closed point of the file: every checked term of type (⊤, …, ⊤ ▸ A) or ( ▸ A). It prints the value and hands the checker a cell w : t ≡ value, whose type must be exactly that. The program is `checker/src/canon/` (`point.rs`, `con.rs`, `prod.rs`) and its tests are vignettes 66 and 204. It adds no rule and is untrusted: a mistake in it can only give a refused witness or no answer. `CANON=1 checker/cross-check.sh` also gives the witnesses to the Rocq table of rules, which accepts all those of vignettes 66, 125 and 204.
+
+### 8.1 Values
+
+One function does everything: run(f; v⃗) takes a multimap f and values of its inputs, and gives the value of f ∘ v⃗ with its witness. A value is a multimap at values:
+
+| Object | Value |
+|---|---|
+| a first structure, ⊗ | an operation υ_e at values |
+| a last structure, A\C, C/A | a *closure:* a map into it at values. It is evaluated when a leg or an evaluation is applied to it |
+| ⊤ | the point itself |
+
+- Closures at last structures replace the tuples Λ⟨q(v_i), r_k⟩ of §2.2. A tuple has to be joined to the term by uniqueness, with the cells r_k in the witness. A closure needs no witness until a leg is read, and then the witness is the β cell of that leg. It works in the same way for cones and for streams, and B1 holds for free: no cell is looked at.
+- A point of type ⊤ → A keeps its input ⊤ as an empty slot in the value. If the value does not use the slot exactly once, as in a pair (v, v) or a constant map, then no composite of operations has the type ⊤ → A. The program then evaluates t ∘ ∗, where ∗ : ( ▸ ⊤) is x ; ! for the free point x of ⟦D⁰⟧, and says so. By (prod) without factors the two are the same data.
+- In a context with variables, a term that waits for a variable is a value as it is. So the same program evaluates open points.
+
+### 8.2 Clauses
+
+| f | Step |
+|---|---|
+| g ∘ (a₁, …, aₙ) | an associativity coherence, then the aᵢ, then g at their values. Values go into place by a congruence, which is (con) at (≡) |
+| a coherence that is a map | the composite of the maps in it and of the \|c^±1\| of its cells between objects. The program searches for the composite. Its witness is one coherence, so the side condition checks the result of the search |
+| [σ] of a first Δ, at υ_e(x⃗) | the β entry [σ]_e, after the cell p⟨h⟩ ≡ p ; h_X (Determination, sheet §11) |
+| a leg υ_e, or an evaluation, at a closure | the β entry of [σ], or the residual β cell |
+| p⦃e⦄ by any case of (con) | §8.3 |
+| [p, q, r] of (arrow), at an end of I | κ₀ or κ₁ |
+| \|c\| and \|c⁻¹\|, c : A ≡ B | by the form of c: (eqv) gives the map or the inverse. A coherence gives the composite as above. Under (con), \|p⦃e⦄\| ≡ \|p\|⦃e⦄ |
+| ⊤ → ⟦D⁰⟧ from (prod) | the point x. The witness: two points of ⊤ are ≡, and \|c⁻¹\| cancels \|c\| |
+| A × B → ⟦×⟧ from (prod) | m(a, b), for the parts a and b of the point. The witness: two points of A × B with the same parts are ≡ (`checker/src/canon/pairs.ktt`), and \|c⁻¹\| cancels \|c\| |
+
+### 8.3 (con) at points: one principle instead of two recursions
+
+§§7.7 and 7.8 evaluate p⟨h⟩ and p⦃h⦄ by building maps tmap(T, h), naturality cells N and values K(h) by recursion on the type and on terms, with a witness θ_T. For points none of this is needed.
+
+Let e be the end of any case of (con): (≡), (lift) or (mor). Write δ for its start. By (con) itself, **two terms l(e) ≡ r(e) as soon as l(δ) ≡ r(δ)**, when both are defined at a generic e and the condition of (con) holds for the type l(e) ≡ r(e). So an equation "p⦃e⦄ commutes with one operation" follows from (con-β) at δ, on both sides. That gives all the clauses. Let C be the displayed type (S⃗ ▸ T).
+
+1. *The arguments go inside:* p⦃e⦄ ∘ v⃗ ≡ (p ∘ v⃗)⦃e⦄. Then p ∘ v⃗ is evaluated, to x say.
+2. *T does not mention e:* x⦃e⦄ ≡ x.
+3. *T is a carrier X, at (mor):* x⟨h⟩ ≡ h_X ∘ x. *T is the end y, at (≡) between objects:* x⦃y, c⦄ ≡ \|c\| ∘ x.
+4. *T is a first structure or ⊗:* x = υ_f(x⃗), and υ_f(x⃗)⦃e⦄ ≡ υ_f(x⃗⦃e⦄), each xᵢ in the type of its own input.
+5. *T is a last structure or a residual:* the value is the closure x⦃e⦄. A leg or an evaluation d passes inside: d ∘ x⦃e⦄ ≡ (d ∘ x)⦃e⦄.
+6. *An input F(y) of C mentions the end y, at (≡) between objects:* p⦃y, c⦄ ≡ (p ∘ b)⦃y, c⦄, where b : F(y) ▸ F(u) is the identity contracted back along c. On the right the input is fixed.
+
+At (lift) and (mor) the sources of C are over Γ, by the condition of (con), so clause 6 is needed at (≡) only. No clause looks inside a term of T, so the cells of a signature in T, which were the reason for the terms N (T3, T4 of §7.7), play no part.
+
+### 8.4 Tests
+
+All with the witness checked:
+- the numerals of §2.3 and the pairs of §2.5;
+- addition by recursion into N\N and N/N, and the third element of a stream;
+- a pullback over ℕ, with a cell in it that is not refl;
+- numbers, maps, pairs and function objects carried along a cell N ≡ L between objects, also with the cell itself made by (con);
+- doubling as a morphism of (X, s), inside a pair (test 1 of §7.7) and inside a function object;
+- discarding an input, and a pair carried to ⟦×⟧ and back.
+
+### 8.5 Termination
+
+*Argued, unread.* Tait's method, as in §2.6. A value at a first structure is computable when its arguments are, and one at a function object or a last structure when every evaluation at computable points, or every leg, is. Then each rule gives computable points from computable ones. The case that §2.6 does not have is (con). Let p be computable at C[δ] and let e be computable. Then p⦃e⦄ is computable, by induction on the target T of C:
+- at a carrier and at an end y, because h_X and \|c^±1\| are computable maps;
+- at a first structure, by induction on the value x, whose arguments are smaller, or lie at a smaller expression in T;
+- at A\F, because an evaluation of x⦃e⦄ is a point at F;
+- at a last structure, because a leg of x⦃e⦄ is (d ∘ x)⦃e⦄, at a smaller expression or at the same structure. In the second case one leg has been used, and a finite list of legs is read;
+- for clause 6, b is the same statement at F, with c⁻¹ for c.
+
+### 8.6 What is refused
+
+The program says "no value" and why. The reasons that a closed point can meet:
+1. signatures with an entry over ⋆. This is descent (§6), and needs values of the cells of the base;
+2. a leg whose source is X.N, with a base for its parameter;
+3. an input of C at (≡) that depends on the cell c and not only on its end;
+4. (img) and (fill), which the native checker does not have.
 
 ## 5. Open
 
 | Item | Owner |
 |---|---|
-| Implement the clauses of the review's §2, with unfolding first (B4), and check the witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" |
+| ~~Implement the clauses for points, with unfolding first (B4), and check the witnesses with the checker~~ | done 2026-12-30, §8 |
+| The refusals of §8.6 | "Compute closed terms to canonical form" |
+| A reading of §8.5 | read (`reviews/canon-termination-reading-2026-12-30.md`): the program terminates on what it accepts, but the argument needs T-1 to T-3, and §§8.3 and 8.6 need S-1 and S-2. Repairs: "Compute closed terms to canonical form" |
 | ~~B1–B5~~ | written in |
-| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7, read (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`), with E1–E5 written in; implementation with the checker thread, tests §7.5 |
-| Computing with descent | §6 (argued, unread). Left: §6.4 items 2–3, and item 1 as the row above, owner CCB |
+| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7, read (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`), with E1–E5 written in; implementation: "Compute closed terms to canonical form", tests §7.5 |
+| Computing with descent | §6 (argued, unread). Left: §6.4 items 2–3, and item 1 as the row above: "Compute closed terms to canonical form" |
 | A reading of §§1 and 3 | done: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`, K1–K4 written in |
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |
-| Evaluate p⟨h⟩ of (nat) by contraction, with T(h) by the recursion tmap on T (K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`) | §7.7, read (`reviews/canonicity-tmap-check-2026-12-23.md`), T1–T6 written in; implementation with the structure formers, CCB |
-| Evaluate p⦃h⦄ of (unit) by contraction | §7.8, read (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`), V-1 to V-3 written in; a look at the new clause 3, "Settle the kernel mark judgment"; implementation with the structure formers, CCB |
+| Evaluate p⟨h⟩ of (nat) by contraction, with T(h) by the recursion tmap on T (K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`) | §7.7, read (`reviews/canonicity-tmap-check-2026-12-23.md`), T1–T6 written in; for points §8.3 replaces it, and it runs; for cells: "Compute closed terms to canonical form" |
+| Evaluate p⦃h⦄ of (unit) by contraction | §7.8, read (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`), V-1 to V-3 written in; for points §8.3 replaces it, and it runs; for cells: "Compute closed terms to canonical form" |
 | Bring the algorithm to S122–S124 | done: §6.00 (descent as (effective)), §7.6 ((arrow), derived (tensor)), §7.7 (one table of places, X.N, carriers over an object), §3 and E4 (Core as a last structure); argued, unread |
 | The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | (D¹, D¹) run by hand to the end in §7.6.1; done for the three cases that exercise every kind of step: (1,1) in §7.6.1, (2,1) in §7.6.2, (1,2) in §7.6.3; argued, unread |
 | Transport along c in the glued G_→(h) is h, the cocartesian step (§6.00) | done: it is (glue-tr), sheet §11 (`reviews/canonicity-algorithm-6-00-check-2026-12-23.md`) |

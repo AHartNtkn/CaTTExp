@@ -1,0 +1,59 @@
+-- The value of an arrow between maps into X, for `glue S { … }` (elab.rs,
+-- notes/surface-producers.md §7). This file is part of the checker, but it is
+-- not trusted: these are definitions, checked like any others.
+--
+-- F is a family p : E -> X. A map a : A -> X has the value q : T -> A, that is,
+-- m : T -> E with c over a, and T == Pb(p, a). An arrow r : u -> v over C needs a
+-- map Pb(p, u) -> E over v. It is given by h : Tu -> Tv over C, for the values Tu
+-- of u and Tv of v; each of u and v is a value at a, or at f ; a (then T is
+-- Pb(q, f)).
+import "prelude.ktt"
+coh fback (A B : *) (c : A == B) : B -> A
+coh fsy (A B : *) (u v : A -> B) (c : u == v) : v == u
+coh fwl (A B : *) (f : A -> B) (C : *) (u v : B -> C) (c : u == v) : comp(f, u) == comp(f, v)
+coh fwr (A B : *) (u v : A -> B) (c : u == v) (C : *) (f : B -> C) : comp(u, f) == comp(v, f)
+coh fasL (A B : *) (k : A -> B) (C : *) (h : B -> C) (D : *) (m : C -> D) : comp(comp(k, h), m) == comp(k, comp(h, m))
+coh fasR (A B : *) (k : A -> B) (C : *) (h : B -> C) (D : *) (m : C -> D) : comp(k, comp(h, m)) == comp(comp(k, h), m)
+coh ftra (A B : *) (f g : A -> B) (c : f == g) (h : A -> B) (d : g == h) : f == h
+coh fturn (A P T : *) (i : A == P) (f : A -> P) (j : abs(i) == f) (q : P -> T) (pA : A -> T) (b : comp(f, q) == pA) : comp(fback(i), pA) == q
+let fpast {P Q R X Y : *} {k : P -> Q} {q : Q -> Y} {t : P -> Y} (a : comp(k, q) == t) {m : Q -> R} {p : R -> X} {z : Y -> X} (b : comp(m, p) == comp(q, z)) : comp(comp(k, m), p) == comp(t, z)
+  := ftra(ftra(fasL(k, m, p), fwl(k, b)), ftra(fasR(k, q, z), fwr(a, z)))
+
+-- from u: u == a
+let fbp (C X E : *) (p : E -> X) (a u : C -> X) (e : u == a) : Pb(p, u) -> Pb(p, a)
+  := liftS(Pb(p, a); Pb(p, u), ups(Pb(p, u); e), ups(Pb(p, u); s), ftra(ups(Pb(p, u); i), fwl(ups(Pb(p, u); s), e)); W)
+let fbps (C X E : *) (p : E -> X) (a u : C -> X) (e : u == a) : comp(fbp(C, X, E, p, a, u, e), ups(Pb(p, a); s)) == ups(Pb(p, u); s)
+  := betaSE(Pb(p, a); Pb(p, u), ups(Pb(p, u); e), ups(Pb(p, u); s), ftra(ups(Pb(p, u); i), fwl(ups(Pb(p, u); s), e)); s)
+let from0 (C X E T : *) (p : E -> X) (q : T -> C) (a : C -> X) (m : T -> E) (c : comp(m, p) == comp(q, a)) (i : T == Pb(p, a)) (j : abs(i) == liftS(Pb(p, a); T, m, q, c; W)) (u : C -> X) (e : u == a) : Pb(p, u) -> T
+  := comp(fbp(C, X, E, p, a, u, e), fback(i))
+let from0s (C X E T : *) (p : E -> X) (q : T -> C) (a : C -> X) (m : T -> E) (c : comp(m, p) == comp(q, a)) (i : T == Pb(p, a)) (j : abs(i) == liftS(Pb(p, a); T, m, q, c; W)) (u : C -> X) (e : u == a)
+  : comp(from0(C, X, E, T, p, q, a, m, c, i, j, u, e), q) == ups(Pb(p, u); s)
+  := ftra(ftra(fasL(fbp(C, X, E, p, a, u, e), fback(i), q), fwl(fbp(C, X, E, p, a, u, e), fturn(j, betaSE(Pb(p, a); T, m, q, c; s)))), fbps(C, X, E, p, a, u, e))
+
+-- from u: u == f ; a
+let fbc (C A X E : *) (p : E -> X) (f : C -> A) (a : A -> X) (u : C -> X) (e : u == comp(f, a)) : Pb(p, u) -> Pb(p, a)
+  := liftS(Pb(p, a); Pb(p, u), ups(Pb(p, u); e), comp(ups(Pb(p, u); s), f), ftra(ftra(ups(Pb(p, u); i), fwl(ups(Pb(p, u); s), e)), fasR(ups(Pb(p, u); s), f, a)); W)
+let fbcs (C A X E : *) (p : E -> X) (f : C -> A) (a : A -> X) (u : C -> X) (e : u == comp(f, a)) : comp(fbc(C, A, X, E, p, f, a, u, e), ups(Pb(p, a); s)) == comp(ups(Pb(p, u); s), f)
+  := betaSE(Pb(p, a); Pb(p, u), ups(Pb(p, u); e), comp(ups(Pb(p, u); s), f), ftra(ftra(ups(Pb(p, u); i), fwl(ups(Pb(p, u); s), e)), fasR(ups(Pb(p, u); s), f, a)); s)
+let fsq (C A X E T : *) (p : E -> X) (q : T -> A) (a : A -> X) (m : T -> E) (c : comp(m, p) == comp(q, a)) (i : T == Pb(p, a)) (j : abs(i) == liftS(Pb(p, a); T, m, q, c; W)) (f : C -> A) (u : C -> X) (e : u == comp(f, a))
+  : comp(comp(fbc(C, A, X, E, p, f, a, u, e), fback(i)), q) == comp(ups(Pb(p, u); s), f)
+  := ftra(ftra(fasL(fbc(C, A, X, E, p, f, a, u, e), fback(i), q), fwl(fbc(C, A, X, E, p, f, a, u, e), fturn(j, betaSE(Pb(p, a); T, m, q, c; s)))), fbcs(C, A, X, E, p, f, a, u, e))
+let from1 (C A X E T : *) (p : E -> X) (q : T -> A) (a : A -> X) (m : T -> E) (c : comp(m, p) == comp(q, a)) (i : T == Pb(p, a)) (j : abs(i) == liftS(Pb(p, a); T, m, q, c; W)) (f : C -> A) (u : C -> X) (e : u == comp(f, a)) : Pb(p, u) -> Pb(q, f)
+  := liftS(Pb(q, f); Pb(p, u), comp(fbc(C, A, X, E, p, f, a, u, e), fback(i)), ups(Pb(p, u); s), fsq(C, A, X, E, T, p, q, a, m, c, i, j, f, u, e); W)
+let from1s (C A X E T : *) (p : E -> X) (q : T -> A) (a : A -> X) (m : T -> E) (c : comp(m, p) == comp(q, a)) (i : T == Pb(p, a)) (j : abs(i) == liftS(Pb(p, a); T, m, q, c; W)) (f : C -> A) (u : C -> X) (e : u == comp(f, a))
+  : comp(from1(C, A, X, E, T, p, q, a, m, c, i, j, f, u, e), ups(Pb(q, f); s)) == ups(Pb(p, u); s)
+  := betaSE(Pb(q, f); Pb(p, u), comp(fbc(C, A, X, E, p, f, a, u, e), fback(i)), ups(Pb(p, u); s), fsq(C, A, X, E, T, p, q, a, m, c, i, j, f, u, e); s)
+
+-- into the value at v: v == b, or v == g ; b
+let into0s (C X E T : *) (p : E -> X) (q : T -> C) (b : C -> X) (m : T -> E) (c : comp(m, p) == comp(q, b)) (v : C -> X) (e : v == b) : comp(m, p) == comp(q, v)
+  := ftra(c, fwl(q, fsy(e)))
+let into1 (C B X E T : *) (p : E -> X) (q : T -> B) (b : B -> X) (m : T -> E) (c : comp(m, p) == comp(q, b)) (g : C -> B) (v : C -> X) (e : v == comp(g, b)) : Pb(q, g) -> E
+  := comp(ups(Pb(q, g); e), m)
+let into1s (C B X E T : *) (p : E -> X) (q : T -> B) (b : B -> X) (m : T -> E) (c : comp(m, p) == comp(q, b)) (g : C -> B) (v : C -> X) (e : v == comp(g, b)) : comp(comp(ups(Pb(q, g); e), m), p) == comp(ups(Pb(q, g); s), v)
+  := ftra(ftra(fpast(ups(Pb(q, g); i), c), fasL(ups(Pb(q, g); s), g, b)), fwl(ups(Pb(q, g); s), fsy(e)))
+
+-- the two parts of the value of r
+let fval (P Tu Tv E : *) (k : P -> Tu) (h : Tu -> Tv) (n : Tv -> E) : P -> E := comp(comp(k, h), n)
+let fvals (P Tu Tv E C X : *) (k : P -> Tu) (h : Tu -> Tv) (n : Tv -> E) (p : E -> X) (s : P -> C) (qu : Tu -> C) (qv : Tv -> C) (v : C -> X)
+  (ks : comp(k, qu) == s) (hc : comp(h, qv) == qu) (ns : comp(n, p) == comp(qv, v)) : comp(comp(comp(k, h), n), p) == comp(s, v)
+  := fpast(ftra(ftra(fasL(k, h, qv), fwl(k, hc)), ks), ns)

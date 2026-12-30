@@ -1,5 +1,6 @@
-//! (arrow), sheet §6 "Inputs beside the carrier", case j = 0. Let
+//! (arrow), sheet §6 "Inputs beside the carrier", at every j ≥ 0. Let
 //! I := ⟦D¹⟧, the first structure of two points and an arrow i : 0 → 1.
+//! At j = 0:
 //!
 //! ```text
 //! (lift)   p, q : (X⃗, Y⃗ ▸ A),  r : p → q in the gap after X⃗   ⟹  [p, q, r] : (X⃗, I, Y⃗ ▸ A)
@@ -17,8 +18,10 @@
 //! `CutC(L)`), with the cell [σ] ; υ ≡ σ, and (unit): f : (W⃗ ▸ A\C) with
 //! κ : f ; υ ≡ σ, (f, κ) contracted to [σ] with that cell; C/A likewise.
 //!
-//! Not here: the case j ≥ 1 (cylinders between j-cells, with the displayed
-//! ∂ᵢ).
+//! At j ≥ 1 the frame is (s, t, p, q, r), with s, t the ends of the j-cell and
+//! r : ∂ᵢ(s, t; p, q) (`arrow_frame1`). s and t are arguments of the rule,
+//! since p and q give only their restrictions to the two ends of I. Here mv
+//! is `arrow_move1`, one coherence too.
 
 use crate::check::Checker;
 use crate::fxmap::{HashMap, New};
@@ -45,7 +48,7 @@ impl Checker {
     /// p, q : (X⃗, Y⃗ ▸ A) and r : p → q in gap k = |X⃗|: the inputs, A and k
     pub(crate) fn arrow_parts(&mut self, p: TmId, q: TmId, r: TmId) -> R<(Vec<TmId>, TmId, u32, TyId, TyId)> {
         let tp = self.infer(p)?;
-        let (ins, out) = self.op_parts(tp).filter(|_| tp != self.st.star).ok_or("(arrow): p is a map or multimap")?;
+        let (ins, out) = self.op_parts(tp).filter(|_| tp != self.st.star).ok_or("(arrow): with three arguments p is a map or multimap; between cells the rule takes the ends too, (s, t, p, q, r)")?;
         let tq = self.infer(q)?;
         if tq != tp {
             return Err(format!("(arrow): p has type {} and q has type {}", self.pp_ty(tp), self.pp_ty(tq)));
@@ -265,7 +268,7 @@ impl Checker {
     }
 
     /// x with z in the slot k (an mcomp with identities at the other inputs)
-    fn at_slot(&mut self, objs: &[TmId], k: u32, x: TmId, z: TmId) -> R<TmId> {
+    pub(crate) fn at_slot(&mut self, objs: &[TmId], k: u32, x: TmId, z: TmId) -> R<TmId> {
         let n = objs.len() - 1;
         let mut v = vec![x];
         for (i, &y) in objs[..n].iter().enumerate() {
@@ -312,28 +315,27 @@ impl Checker {
     /// when z = b and m is even, or z = a and m is odd). At d = 1 this is
     /// s[e] ; c[b] → c[a] ; t[e].
     fn cyl_bdry(&mut self, objs: &[TmId], k: u32, pairs: &[(TmId, TmId)], ca: TmId, cb: TmId, a: TmId, b: TmId, e: TmId) -> R<(TmId, TmId)> {
-        let d = pairs.len();
-        let mut ye = vec![];
-        for &(s0, t0) in pairs {
-            let se = self.cyl(objs, k, s0, a, b, e)?;
-            let te = self.cyl(objs, k, t0, a, b, e)?;
-            ye.push((se, te));
-        }
-        let pad = |ck: &mut Checker, w0: TmId, zb: bool| -> R<TmId> {
-            let mut w = w0;
-            for m in 0..d.saturating_sub(1) {
-                let left = zb == (m % 2 == 0);
-                w = if left { ck.hwhisk(ye[m].0, w, true)? } else { ck.hwhisk(ye[m].1, w, false)? };
-            }
-            Ok(w)
-        };
-        let zminus_b = d % 2 == 1;
-        let (cm, cp) = if zminus_b { (cb, ca) } else { (ca, cb) };
-        let pm = pad(self, cm, zminus_b)?;
-        let pp = pad(self, cp, !zminus_b)?;
-        let src = self.hcomp(ye[d - 1].0, pm)?;
-        let tgt = self.hcomp(pp, ye[d - 1].1)?;
+        let (zs, zt) = if pairs.len() % 2 == 1 { (cb, ca) } else { (ca, cb) };
+        let src = self.cyl_side(objs, k, pairs, zs, a, b, e, true)?;
+        let tgt = self.cyl_side(objs, k, pairs, zt, a, b, e, false)?;
         Ok((src, tgt))
+    }
+
+    /// one side of ∂ᵢ: s_{d−1}[e] ; P(z) (src), z = c[z⁻], or P(z) ; t_{d−1}[e],
+    /// z = c[z⁺]. Of the top pair only the end that stands there is read
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn cyl_side(&mut self, objs: &[TmId], k: u32, pairs: &[(TmId, TmId)], z: TmId, a: TmId, b: TmId, e: TmId, src: bool) -> R<TmId> {
+        let d = pairs.len();
+        let zb = (d % 2 == 1) == src;
+        let mut w = z;
+        for (m, &(s0, t0)) in pairs[..d - 1].iter().enumerate() {
+            let left = zb == (m % 2 == 0);
+            let y = self.cyl(objs, k, if left { s0 } else { t0 }, a, b, e)?;
+            w = self.hwhisk(y, w, left)?;
+        }
+        let (s0, t0) = pairs[d - 1];
+        let y = self.cyl(objs, k, if src { s0 } else { t0 }, a, b, e)?;
+        if src { self.hcomp(y, w) } else { self.hcomp(w, y) }
     }
 
     /// (arrow) at j = d ≥ 1: the coherence head over (X⃗, J, Y⃗, A, the

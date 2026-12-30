@@ -55,5 +55,5 @@ I read it first. It builds D, α, X, Y and the three comparison heads with `tool
 ## 5. What this changes for a user of the surface
 
 - **Every index with variables of dimension at most 4 is put in normal form.** Equivalent indexes then get one limit, with nothing to write. This covers all indexes in the chapters so far.
-- **From dimension 5 an index can be refused.** This happens only when a boundary needs a comparison inside a non-linear 3-head, such as two 3-cells side by side along an arrow, next to a cell with a compound face. The user then writes that comparison cell, which is the head applied to the cell between its arguments.
+- *Corrected 2026-12-30: such an index is not refused. The elaborator falls back to insertion through F≡ (`spec/10-surface.md` §10.2). What follows describes where that happens.* **From dimension 5 an index can lack a normal form.** This happens only when a boundary needs a comparison inside a non-linear 3-head, such as two 3-cells side by side along an arrow, next to a cell with a compound face. The user then writes that comparison cell, which is the head applied to the cell between its arguments.
 - The refusal is sound, and it names the head.

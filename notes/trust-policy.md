@@ -2,7 +2,12 @@
 
 *Thread "Revisit trust policy, split_F and the universe cost". Prompted by point 2 of an external review that Anthony forwarded on 2026-12-16 with "which I think are right", about the review as a whole. Replaces the policy of ledger S19 (2) and of spec §0.5 "Trust comes from proof, not from re-checking". Companion notes: `dag-certificates.md` (sharing-aware checking, G6), `surface-conservativity.md` §5.5 (coherence insertion), `rc-generator.md` (the largest producer in the project).*
 
-> **Scope (2026-12-22, ledger S87).** This was settled while uniform L was the kernel, where a strict surface is not conservative. It stands for every producer that emits kernel terms. Whether an always-strict surface (Q0.3, option A) is elaborated and re-checked, or trusted by a conservativity theorem, is open.
+> **Scope (2026-12-22, ledger S87).** This was settled while uniform L was the kernel, where a strict surface is not conservative. It stands for every producer that emits kernel terms. Whether an always-strict surface (Q0.3, option A) is elaborated and re-checked, or trusted by a conservativity theorem, was open. **Settled 2026-12-30 (S87): it is elaborated and re-checked, with sharing.** The comparison:
+> - Re-checking catches faults in the elaborator, while Theorem F≡ covers only the rules.
+> - Its cost is the one this note already answers with sharing.
+> - The strict surface's elaborated term contains the same cells as insertion's, so nothing extra is checked.
+> - If F≡ holds (argued and read, with Rocq for the word fragment), skipping the check would be sound for a correct elaborator. So the check guards the implementation.
+> - This is the project's choice on evidence. It answers the cost half of the objection of 2026-11-22 only so far as measured: vignettes 214 and 215 (91 items of inserted cells) check in 0.18 s together, and no large file has been measured (`reviews/pr4638-strict-surface-2026-12-30.md` §2).
 
 ## 0. Result
 

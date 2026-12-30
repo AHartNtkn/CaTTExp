@@ -9,6 +9,7 @@ mod pasting;
 mod stats;
 mod rexport;
 mod insert;
+mod gap;
 mod fill;
 mod fxmap;
 mod cohinv;
@@ -40,6 +41,8 @@ mod acbca;
 mod acrt;
 mod grpd;
 mod grpd2;
+mod grpd3;
+mod grpdk;
 mod ps;
 mod psn;
 mod rewrite;
@@ -238,7 +241,7 @@ fn real_main() -> i32 {
             for (item, h, v) in &el.sweep_out {
                 let key = if v.starts_with("filled (") { v.clone() } else if v.starts_with("not filled") { "not filled".into() } else if v.starts_with("filled, but") { "filled, item fails".into() } else if v.starts_with("no type known") { "no type known at the hole".into() } else { v.clone() };
                 *tally.entry(key).or_default() += 1;
-                if !v.starts_with("filled (") {
+                if !v.starts_with("filled (") || v.contains("named") {
                     println!("sweep {} [{}]: {}", item, h, v);
                 }
             }

@@ -3,8 +3,7 @@
 -- a gap is closed only when its two ends have one normal form (NF′ of
 -- rocq/Surface/NormalForm.v at commit ead440351, approx.rs). Each check below is written as a
 -- user would write it, with no associator, unitor or whisker distribution.
--- The fails are the places where ≈ correctly refuses (interchange), or
--- where the elaborator cannot yet produce the cell (marked LIMIT).
+-- The fails are the places where ≈ correctly refuses (interchange).
 -- notes/surface-decision-procedure.md §4.
 import "prelude.ktt"
 
@@ -76,7 +75,7 @@ check "an interchanger at a rebracketed argument" (x y : *) (f f' : x -> y) (a :
 opaque Twice
 let twice {x : *} (f : x -> x) : x -> x := comp(f, f)
 end Twice
-fail "LIMIT: an opaque name at rebracketed arguments is ≈ by congruence, but no cell is produced" (x : *) (f g h : x -> x)
+check "an opaque name at rebracketed arguments (≈ by congruence)" (x : *) (f g h : x -> x)
     (a : twice(comp(comp(f, g), h)) -> twice(comp(comp(f, g), h)))
   : twice(comp(f, comp(g, h))) -> twice(comp(f, comp(g, h)))
   := a

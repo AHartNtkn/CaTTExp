@@ -1,4 +1,5 @@
 (* The intrinsic map of a typed substitution acts on represented term values. *)
+From CaTTExp.Facts Require Import CoherenceDimensions.
 From Stdlib Require Import Lists.List Sorting.Permutation.
 Import ListNotations.
 From CaTTExp.Kernel Require Import Rules.
@@ -44,7 +45,7 @@ Definition represents_substitution_on_pieces (F : structure_map) : Prop :=
     certified_piece_value Θ T S ambient cut g bound A t x ->
     certified_piece_value Γ U V target cut' g bound' (sub_ty f A) (sub f t) y ->
     pieces F S V cut cut' g bound bound' (levels A) x
-      (reindex_piece E U V target cut' g bound' _ _ (CoherenceEvalRank.sub_levels f A) y).
+      (reindex_piece E U V target cut' g bound' _ _ (CoherenceDimensions.sub_levels f A) y).
 
 Definition represents_substitution_on_equality_pieces (F : structure_map) : Prop :=
   forall S V cut cut' g bound bound' A l r n

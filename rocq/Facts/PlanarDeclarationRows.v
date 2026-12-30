@@ -1,24 +1,11 @@
 (* The named generator and its iterated named faces determine its source rows. *)
 From Stdlib Require Import Arith.PeanoNat Arith.Wf_nat Lia Lists.List Sorting.Permutation.
+From CaTTExp.Facts Require Export PlanarDiagramDefinitions.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import PlanarPieces PlanarComplexOrder DirectedComplex Nu.
 From CaTTExp.Facts Require Import DirectedVariableValues GeneratorGapUniqueness AssignedCoherenceArguments PlanarMapSubstitution
   PlanarMapValues PlanarImageRows PlanarImageFunctor PlanarSemanticDiagram.
 Import ListNotations.
-
-Fixpoint declaration_rows (A : ty) (c : nat) (ins : list nat) (i : nat) (side : bool) :
-    list gcell :=
-  match A with
-  | star => point_rows [GE c] i side
-  | maps _ _ => point_rows [GN c (map GE ins)] i side
-  | cell _ _ B (var a) (var b) =>
-      match Nat.compare i (S (levels B)) with
-      | Lt => declaration_rows B (if side then b else a) ins i side
-      | Datatypes.Eq => [GN c (map GE ins)]
-      | Gt => []
-      end
-  | cell _ _ _ _ _ => []
-  end.
 
 Section Agreement.
 Context (D E : look) (xs ys : list nat) (U : tree) (target : planar E U).

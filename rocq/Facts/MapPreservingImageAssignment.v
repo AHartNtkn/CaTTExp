@@ -1,19 +1,12 @@
 (* A generator assignment sends every declared map to one map at the
    assigned objects. Positive-dimensional values remain chains. *)
 From Stdlib Require Import Lists.List.
+From CaTTExp.Facts Require Export PlanarAssignments.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import PlanarMaps.
 From CaTTExp.Facts Require Import ImageAssociativity PlanarCellImage PlanarMapSubstitution
   PlanarMapValues.
 Import ListNotations.
-
-Record map_preserving_generator_image_assignment D xs E ys (rho : nat -> nat)
-    (v : nat -> list gcell) : Prop := {
-  map_preserving_generators : generator_image_assignment D xs E ys rho v;
-  generator_map_image : forall c ins out, In c xs ->
-    D c = maps (map var ins) (var out) ->
-    is_map E ys (map rho ins) (rho out) (v c)
-}.
 
 Lemma map_preserving_maps D xs E ys rho v :
   map_preserving_generator_image_assignment D xs E ys rho v ->

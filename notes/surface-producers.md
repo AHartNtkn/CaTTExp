@@ -127,7 +127,7 @@ If step 1 fails, the index stays as it was written. So a failure costs an insert
 - For cells of dimension 2 or more, step 1 chooses the first cell it meets and does not build one from the value (K-2). The result depends on the value only, once one member of the class has been moved. If the first ones cannot be moved, whether two writings give one kernel object can depend on their order (D-5 of the same review).
 - A signature that mentions the variables of a displayed type is not looked at.
 
-**Maps that preserve an entry** (`gap.rs`, `nat_plain` and `nat_square`, vignette 261, added 2026-12-30). A map h out of `First{ … }` preserves an entry r when a cell compares r moved along h with the entry r′ of the other structure. The kernel writes the first as r⟨h⟩, an instance of (nat). The user writes a composite, and the elaborator puts the comparison in. No rule is added: the comparison is (nat) at its own type, given at 1_σ by (nat-β) and coherences.
+**Maps that preserve an entry** (`gap.rs`, `nat_plain` and `nat_square`, vignette 271, added 2026-12-30). A map h out of `First{ … }` preserves an entry r when a cell compares r moved along h with the entry r′ of the other structure. The kernel writes the first as r⟨h⟩, an instance of (nat). The user writes a composite, and the elaborator puts the comparison in. No rule is added: the comparison is (nat) at its own type, given at 1_σ by (nat-β) and coherences.
 
 | Entry | What the user shows | The comparison |
 |---|---|---|

@@ -89,7 +89,7 @@ All of this is in vignette 227.
 | The same as `drag` (§8), with these ends | 100 of 100 accepted, and 100 of 100 reversed ones refused |
 | The filler asked for a cell back | refused 100 of 100 times |
 
-The 28 that failed before need an argument of a whisker rebracketed first, or have a vertex with a composite boundary. The inserter does both now (`surface-producers.md` §6, vignette 260). It was a limit of the inserter, not of the rule: the coherences of the first row are the same drags.
+The 28 that failed before need an argument of a whisker rebracketed first, or have a vertex with a composite boundary. The inserter does both now (`surface-producers.md` §6, vignette 270). It was a limit of the inserter, not of the rule: the coherences of the first row are the same drags.
 
 ## 5. Where it stops
 

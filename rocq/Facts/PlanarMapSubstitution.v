@@ -1,6 +1,7 @@
 (* Substitution of degree-zero generators by grafting the images of their
    arguments at the leaves of the image of each vertex. *)
 From Stdlib Require Import Lists.List Lia.
+From CaTTExp.Facts Require Export PlanarAssignments.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import PlanarMaps.
 From CaTTExp.Facts Require Import CoherenceDomain ContractionChecks GraftBoundary KernelPieces OperationFreeTyping
@@ -254,9 +255,6 @@ Proof.
     as (h & chain & value).
   now exists h.
 Qed.
-
-Definition coherence_object_images (s : list tm) (x : nat) : nat :=
-  match nth x s (var 0) with var y => y | _ => 0 end.
 
 Local Lemma typed_coherence_object_image Σ Γ Θ s st X :
   derivable Σ (j_sub Γ s Θ) -> Forall operation_free s ->

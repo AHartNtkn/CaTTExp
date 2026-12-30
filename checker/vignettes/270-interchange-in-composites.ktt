@@ -1,5 +1,5 @@
 -- kcheck: insert
--- Vignette 260 (S198 (c), notes/surface-producers.md §6). Interchange steps in a
+-- Vignette 270 (S198 (c), notes/surface-producers.md §6). Interchange steps in a
 -- larger composite, written with `ich` and no associator. The argument of a whisker
 -- is rebracketed below its top boundary, and a composite that is the end of one cell
 -- is taken apart in the next. They are 6 of the 100 steps of notes/drawn-two-cells.md §4.

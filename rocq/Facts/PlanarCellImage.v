@@ -1,5 +1,6 @@
 (* Positive chain images retain their ordered objects, degree and gap. *)
 From Stdlib Require Import Lists.List Lia.
+From CaTTExp.Facts Require Export PlanarAssignments.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import CoherenceDomain GraftBoundary PlanarMapSubstitution.
 Import ListNotations.
@@ -203,15 +204,6 @@ Proof.
   rewrite inserted in inserted'. inversion inserted'; subst K.
   now exists H.
 Qed.
-
-Record generator_image_assignment D xs E ys (rho : nat -> nat) (v : nat -> list gcell) : Prop := {
-  generator_object_image : forall X, In X xs -> D X = star ->
-    In (rho X) ys /\ E (rho X) = star /\ v X = [GE (rho X)];
-  generator_chain_image : forall c ins out, In c xs ->
-    base_of (view (D c)) = Some (map var ins, var out) -> all_to (D c) ->
-    Forall (fun G => piece E ys G (map rho ins) (rho out) /\ degree E G = levels (D c) /\
-      stands E (gap_of (view (D c))) 0 G) (v c)
-}.
 
 Local Definition image_arguments v Gs : list (list gcell) :=
   fold_right (fun Ks Kss => flat_map (fun K => map (cons K) Kss) Ks) [[]]

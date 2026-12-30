@@ -7,6 +7,7 @@ Kernel/Scope.v
 Kernel/Equal.v
 Kernel/Named.v
 Kernel/Coherence.v
+Kernel/VariableNames.v
 Kernel/PastingDeclarations.v
 Kernel/PastingRules.v
 Kernel/CompactContext.v
@@ -57,6 +58,7 @@ Facts/CellOrderChecks.v
 Facts/CellSolver.v
 Facts/CheckerLists.v
 Facts/CoherenceDomain.v
+Facts/CoherenceDimensions.v
 Facts/CoherenceEvalRank.v
 Facts/CoherenceSound.v
 Facts/CoherenceDecision.v
@@ -553,6 +555,7 @@ Facts/IdentityCoherence.v
 FreeStructure/TotalMap.v
 Facts/TotalCellCoherence.v
 Facts/TopDegreeFillers.v
+FreeStructure/TotalTableDefinitions.v
 Facts/TotalPieceTables.v
 Facts/GlobeTopIncidence.v
 Facts/PieceTopIncidence.v
@@ -562,6 +565,10 @@ Facts/NamedCoherenceProofs.v
 Facts/TypedPieceFillers.v
 Facts/PlanarImageRows.v
 Facts/PlanarImageFunctor.v
+FreeStructure/PlanarActions.v
+Facts/PlanarAssignments.v
+Facts/PlanarDiagramDefinitions.v
+Facts/PlanarAssignmentRows.v
 Facts/PlanarSemanticAction.v
 Facts/PlanarUniformAction.v
 Facts/PlanarSemanticDiagram.v
@@ -669,8 +676,13 @@ Facts/NestedGeometricSC.v
 Facts/ContractedNestedGeometricSC.v
 Facts/ArrowIdentitySemantics.v
 Facts/OrderedTensorSources.v
+Facts/OrderedTensorFamilyRows.v
+Facts/OrderedTensorLastGap.v
+Facts/OrderedTensorFamilyCells.v
 Facts/OrderedTensorBeta.v
+Facts/LastTensorSources.v
 Facts/OrderedTensorDirectBeta.v
+Facts/OrderedTensorEta.v
 Facts/TypedTemplateBoundaryAssignment.v
 Facts/TypedCoherenceBoundary.v
 Facts/RepresentedSubstitution.v

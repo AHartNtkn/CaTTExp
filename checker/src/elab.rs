@@ -1540,7 +1540,7 @@ impl Elab {
             _ if self.is_first(b) => self.ck.sig_entries(b)?.1.iter().map(|e| e.ty).collect(),
             _ => return self.exprs(es_in),
         };
-        // the entries of an Inv or a grpd₁ datum in Δ may be left out: they
+        // the entries of an Inv or a grpd_k datum in Δ may be left out: they
         // are filled from the datum of the term they are about, as a let's
         // implicit data are
         let data = self.ck.sig_data(b)?;
@@ -1555,9 +1555,9 @@ impl Elab {
                 if data.iter().any(|x| x.1 + 1 == j) {
                     continue;
                 }
-                if let Some(&(i, _)) = data.iter().find(|x| x.1 == j) {
+                if let Some(&(i, _, lv)) = data.iter().find(|x| x.1 == j) {
                     let t = m[i];
-                    let (c, d) = if es[i] == self.ck.st.star { self.ck.grpd1_datum_of(t) } else { self.ck.inv_coh(t) }
+                    let (c, d) = if lv > 0 { self.ck.grpdk_datum_of(t, lv) } else { self.ck.inv_coh(t) }
                         .map_err(|e| format!("a structure of this signature needs the datum of {}: {}", self.ck.pp(t), e))?;
                     m.extend([c, d]);
                     continue;
@@ -3460,7 +3460,7 @@ impl Elab {
             return Ok(());
         }
         let (_, mine) = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
-        for n in ["P3", "A1", "d1", "fill1"] {
+        for n in ["P3", "A1", "d1", "fill1", "use2c", "use2d"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.trunc1.insert(n, (params.clone(), *body)),
                 _ => return Err(format!("trunc1.ktt has no {}", n)),

@@ -8,9 +8,10 @@
 --   d1    δ₁ : C₁C → P₃(C), f ↦ (1_f, 1_f)
 --   fill1 the filler a → b over the cone that Lim{…} writes for P₃(C), from the
 --         datum s, e of trunc 1
+--   use2c, use2d   the two entries of Inv(r) for a 2-cell r : f → g between maps V → C
 -- The items are those of vignette 187 that these need, with their lemmas in 92 and
 -- 184 to 186 (there with their explanations), so the datum of a vignette is the
--- checker's. The last two items are new
+-- checker's. New are P3c and fill1, use2c and use2d
 let T0 := Last{ (W : *) }
 coh rf3 (x y : *) (f g : x -> y) (a : f == g) : a == a
 coh sy (x y : *) (f g : x -> y) (c : f == g) : g == f
@@ -148,3 +149,29 @@ let dm1 (C : *) (s : P3(C) -> A1(C)) (e : comp(s, d1(C)) == id(P3(C))) : p3a(C) 
 let P3c (C : *) := Last{ (W : *) (x : W -> C) (y : W -> C) (f : y -> comp(x, id(C))) (g : y -> comp(x, id(C))) (a : g -> vcomp(f, whiskL(x, id2(id(C))))) (b : g -> vcomp(f, whiskL(x, id2(id(C))))) }
 let fill1 (C : *) (s : P3(C) -> A1(C)) (e : comp(s, d1(C)) == id(P3(C))) : ups(P3c(C); a) -> ups(P3c(C); b)
   := abs(gpar2(C, P3c(C), dm1(C, s, e), ups(P3c(C); y), comp(ups(P3c(C); x), id(C)), ups(P3c(C); g), vcomp(ups(P3c(C); f), whiskL(ups(P3c(C); x), id2(id(C)))), ups(P3c(C); a), ups(P3c(C); b)))
+-- A 2-cell r : f → g into C has Inv: f ≡ g is the cell c (dc1), moved to r, and any
+-- two parallel 2-cells are ≡. The items are again those of vignette 187 (c1e: 188)
+coh rf2 (x y : *) (f g : x -> y) (a : f -> g) : a == a
+coh cjiv0 (x y : *) (f g f' g' : x -> y) (P : f == f') (Q : g == g') (w : f' -> g') : cj(P, Q, cj(sy(P), sy(Q), w)) == w
+con cjiv1 (x y : *) (f g f' g' : x -> y) (P : f == f') (Q : g == g') (w : f' -> g') (z : f -> g) (r : cj(sy(P), sy(Q), w) == z) : cj(P, Q, z) == w := cjiv0(P, Q, w)
+con cjc3 (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f -> g) (b : f -> g) (e : a == b) : cj(p, q, a) == cj(p, q, b) := rf2(cj(p, q, a))
+coh cjcc (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f -> g) : cj(sy(p), sy(q), cj(p, q, a)) == a
+let cjcan {x y : *} {f g f' g' : x -> y} (p : f == f') (q : g == g') {a b : f -> g} (e : cj(p, q, a) == cj(p, q, b)) : a == b := tr2(sy2(cjcc(p, q, a)), tr2(cjc3(sy(p), sy(q), e), cjcc(p, q, b)))
+con wlc (x y : *) (h : x -> y) (z : *) (f g : y -> z) (a : f -> g) (a' : f -> g) (e : a == a') : whiskL(h, a) == whiskL(h, a') := rf2(whiskL(h, a))
+let ur0 (V D K L : *) (m : V -> D) (c : D -> K) (x y : K -> L) (u v : x -> y) (h : whiskL(c, u) == whiskL(c, v)) : whiskL(comp(m, c), u) == whiskL(comp(m, c), v)
+  := tr2(sy2(wcc(m, c, u)), tr2(cjc3(sy(asE(m, c, x)), sy(asE(m, c, y)), wlc(m, h)), wcc(m, c, v)))
+con ur (V K L : *) (k0 : V -> K) (x y : K -> L) (u v : x -> y) (h : whiskL(k0, u) == whiskL(k0, v)) (k : V -> K) (e : k0 == k) : whiskL(k, u) == whiskL(k, v) := h
+let b3x (C V : *) (x y : V -> C) (f g : x -> y) (a b : f -> g) : comp(mk3(C, V, x, y, f, g, a, b), p3x(C)) == x := mt'(V, P3(C), C, mk3(C, V, x, y, f, g, a, b), x, p3x(C), liftS(P3(C); V, x, y, f, g, a, b; x))
+let b3y (C V : *) (x y : V -> C) (f g : x -> y) (a b : f -> g) : comp(mk3(C, V, x, y, f, g, a, b), p3y(C)) == y := nt'(C, V, P3(C), C, x, p3x(C), mk3(C, V, x, y, f, g, a, b), liftS(P3(C); V, x, y, f, g, a, b; x), y, p3y(C), liftS(P3(C); V, x, y, f, g, a, b; y))
+let b3f (C V : *) (x y : V -> C) (f g : x -> y) (a b : f -> g) : cj(b3x(C, V, x, y, f, g, a, b), b3y(C, V, x, y, f, g, a, b), whiskL(mk3(C, V, x, y, f, g, a, b), p3f(C))) == f
+  := cjiv1(kU(C, V, P3(C), x, y, p3x(C), p3y(C), f, p3f(C), mk3(C, V, x, y, f, g, a, b), liftS(P3(C); V, x, y, f, g, a, b; x), liftS(P3(C); V, x, y, f, g, a, b; y), liftS(P3(C); V, x, y, f, g, a, b; f)))
+let b3g (C V : *) (x y : V -> C) (f g : x -> y) (a b : f -> g) : cj(b3x(C, V, x, y, f, g, a, b), b3y(C, V, x, y, f, g, a, b), whiskL(mk3(C, V, x, y, f, g, a, b), p3g(C))) == g
+  := cjiv1(kW(C, V, P3(C), x, y, p3x(C), p3y(C), f, g, p3f(C), p3g(C), mk3(C, V, x, y, f, g, a, b), liftS(P3(C); V, x, y, f, g, a, b; x), liftS(P3(C); V, x, y, f, g, a, b; y), liftS(P3(C); V, x, y, f, g, a, b; f), liftS(P3(C); V, x, y, f, g, a, b; g)))
+let dsf (C : *) : whiskL(d1(C), p3f(C)) == whiskL(d1(C), p3g(C)) := cjcan(b3x(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), b3y(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), tr2(b3f(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), sy2(b3g(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))))))
+let dc1 (C : *) (s : P3(C) -> A1(C)) (e : comp(s, d1(C)) == id(P3(C))) : p3f(C) == p3g(C)
+  := tr2(sy2(lun(p3f(C))), tr2(cjc3(luE(p3x(C)), luE(p3y(C)), ur(ur0(P3(C), A1(C), P3(C), C, s, d1(C), p3x(C), p3y(C), p3f(C), p3g(C), dsf(C)), e)), lun(p3g(C))))
+let c1e (C V : *) (c : p3f(C) == p3g(C)) (x y : V -> C) (f g : x -> y) (r : f -> g) : f == g
+  := tr2(sy2(b3f(C, V, x, y, f, g, r, r)), tr2(cjc3(b3x(C, V, x, y, f, g, r, r), b3y(C, V, x, y, f, g, r, r), wlc(mk3(C, V, x, y, f, g, r, r), c)), b3g(C, V, x, y, f, g, r, r)))
+let use2c (C : *) (s : P3(C) -> A1(C)) (e : comp(s, d1(C)) == id(P3(C))) (V : *) (x y : V -> C) (f g : x -> y) (r : f -> g) : f == g := c1e(C, V, dc1(C, s, e), x, y, f, g, r)
+let use2d (C : *) (s : P3(C) -> A1(C)) (e : comp(s, d1(C)) == id(P3(C))) (V : *) (x y : V -> C) (f g : x -> y) (r : f -> g) : abs(use2c(C, s, e, V, x, y, f, g, r)) == r
+  := gpar2(C, V, dm1(C, s, e), x, y, f, g, abs(use2c(C, s, e, V, x, y, f, g, r)), r)

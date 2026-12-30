@@ -410,7 +410,7 @@ By the thread "Add limits with 2-cells to checker".
 | X × X → X in a source with both inverses, and recursion out of it | 27 (now the formation, with a left inverse only) |
 | rewriting in a comma object with one invertible arrow | 21 (now both arrows are lax) |
 | the action S(h) at ⊗, cotensor and colimit sources written out and compared with (nat)'s | 13, 22, 24, 25, 26 (now stated by `Mor`) |
-| T-lim at n = 1 for legs that are not 0-truncated: over a whole diagram, dimension ≥ 4, entries in an inner gap or with several inputs | none now |
+| T-lim at n = 1 with entries of dimension ≥ 4, equations between cells of type ≡, entries in an inner gap or with several inputs, or ends that are not a leg followed by maps (whole diagrams up to dimension 3 are built, vignettes 225 and 226) | none now |
 | ‖A‖₁ in the hub form of vignette 22 needs grpd₂ entries (`grpd k`, k ≥ 2, owner "Build a runnable kernel checker and dogfood proofs") | 22 (removed there; 187 has ‖A‖₁) |
 
 ## Refused after the removal (2026-12-29)

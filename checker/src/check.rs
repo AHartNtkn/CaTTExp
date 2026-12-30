@@ -2467,7 +2467,7 @@ impl Checker {
 
 
     /// a definition of trunc1.ktt at the given arguments
-    fn trunc1_at(&mut self, n: &'static str, args: &[TmId]) -> R<TmId> {
+    pub(crate) fn trunc1_at(&mut self, n: &'static str, args: &[TmId]) -> R<TmId> {
         let (ps, body) = self.trunc1.get(n).cloned().ok_or("internal: trunc1.ktt is not read")?;
         let m: HashMap<VarId, TmId> = ps.iter().copied().zip(args.iter().copied()).collect();
         Ok(self.st.subst_tm(body, &m, &mut HashMap::new()))

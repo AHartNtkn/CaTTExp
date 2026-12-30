@@ -33,8 +33,8 @@ let Bc := Mu{ (X : *) (z : top -> X) (f : X -> X) (c : comp(z, f) -> z) }
 check "the cone rule at a composite end over a fixed source"
   (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : comp(z2, f2) -> z2)
   (D : *) (z3 : top -> D) (f3 : D -> D) (c3 : comp(z3, f3) -> z3) (h : C -> D)
-  (cz : comp(z2, h) -> z3)^{inv} (cf : comp(f2, h) -> comp(h, f3))^{inv}
-  (cc : vcomp(whiskR(c2, h), cz) -> vcomp(vcomp(cyl8(z2, f2, h), vcomp(vcomp(cyl6(z2, f2, h), vcomp(whiskL(comp(id(top), z2), cf), vcomp(cyl5(z2, h, f3), vcomp(whiskR(vcomp(cyl3(z2, h), vcomp(whiskL(id(top), cz), vcomp(cyl2(z3), vcomp(whiskR(cyl1(top), z3), cyl2(z3))))), f3), cyl4(z3, f3))))), cyl7(z3, f3))), c3))^{inv}
+  (cz : comp(z2, h) -> z3) {inv_cz : Inv(cz)} (cf : comp(f2, h) -> comp(h, f3)) {inv_cf : Inv(cf)}
+  (cc : vcomp(whiskR(c2, h), cz) -> vcomp(vcomp(cyl8(z2, f2, h), vcomp(vcomp(cyl6(z2, f2, h), vcomp(whiskL(comp(id(top), z2), cf), vcomp(cyl5(z2, h, f3), vcomp(whiskR(vcomp(cyl3(z2, h), vcomp(whiskL(id(top), cz), vcomp(cyl2(z3), vcomp(whiskR(cyl1(top), z3), cyl2(z3))))), f3), cyl4(z3, f3))))), cyl7(z3, f3))), c3)) {inv_cc : Inv(cc)}
   : comp(rec(Bc; C, z2, f2, c2), h) -> rec(Bc; D, z3, f3, c3)
   := cone(Bc; C, z2, f2, c2; D, z3, f3, c3; h; cz, cf, cc)
 
@@ -43,8 +43,8 @@ let Bf := Mu{ (X : *) (f : X -> X) (c : comp(f, f) -> f) }
 check "the cone rule at a composite end over X"
   (C : *) (f2 : C -> C) (c2 : comp(f2, f2) -> f2)
   (D : *) (f3 : D -> D) (c3 : comp(f3, f3) -> f3) (h : C -> D)
-  (cf : comp(f2, h) -> comp(h, f3))^{inv}
-  (cc : vcomp(whiskR(c2, h), cf) -> vcomp(vcomp(cyl8(f2, f2, h), vcomp(vcomp(cyl6(f2, f2, h), vcomp(whiskL(comp(id(C), f2), cf), vcomp(cyl5(f2, h, f3), vcomp(whiskR(vcomp(cyl3(f2, h), vcomp(whiskL(id(C), cf), vcomp(cyl11(h, f3), vcomp(whiskR(cyl9(h), f3), cyl10(h, f3))))), f3), cyl12(h, f3, f3))))), cyl13(h, f3, f3))), whiskL(h, c3)))^{inv}
+  (cf : comp(f2, h) -> comp(h, f3)) {inv_cf : Inv(cf)}
+  (cc : vcomp(whiskR(c2, h), cf) -> vcomp(vcomp(cyl8(f2, f2, h), vcomp(vcomp(cyl6(f2, f2, h), vcomp(whiskL(comp(id(C), f2), cf), vcomp(cyl5(f2, h, f3), vcomp(whiskR(vcomp(cyl3(f2, h), vcomp(whiskL(id(C), cf), vcomp(cyl11(h, f3), vcomp(whiskR(cyl9(h), f3), cyl10(h, f3))))), f3), cyl12(h, f3, f3))))), cyl13(h, f3, f3))), whiskL(h, c3))) {inv_cc : Inv(cc)}
   : comp(rec(Bf; C, f2, c2), h) -> rec(Bf; D, f3, c3)
   := cone(Bf; C, f2, c2; D, f3, c3; h; cf, cc)
 
@@ -53,8 +53,8 @@ let Bfg := Mu{ (X : *) (f g : X -> X) (c : comp(f, g) -> comp(g, f)) }
 check "the cone rule with both ends composite"
   (C : *) (f2 g2 : C -> C) (c2 : comp(f2, g2) -> comp(g2, f2))
   (D : *) (f3 g3 : D -> D) (c3 : comp(f3, g3) -> comp(g3, f3)) (h : C -> D)
-  (cf : comp(f2, h) -> comp(h, f3))^{inv} (cg : comp(g2, h) -> comp(h, g3))^{inv}
-  (cc : vcomp(whiskR(c2, h), vcomp(cyl8(g2, f2, h), vcomp(vcomp(cyl6(g2, f2, h), vcomp(whiskL(comp(id(C), g2), cf), vcomp(cyl5(g2, h, f3), vcomp(whiskR(vcomp(cyl3(g2, h), vcomp(whiskL(id(C), cg), vcomp(cyl11(h, g3), vcomp(whiskR(cyl9(h), g3), cyl10(h, g3))))), f3), cyl12(h, g3, f3))))), cyl13(h, g3, f3)))) -> vcomp(vcomp(cyl8(f2, g2, h), vcomp(vcomp(cyl6(f2, g2, h), vcomp(whiskL(comp(id(C), f2), cg), vcomp(cyl5(f2, h, g3), vcomp(whiskR(vcomp(cyl3(f2, h), vcomp(whiskL(id(C), cf), vcomp(cyl11(h, f3), vcomp(whiskR(cyl9(h), f3), cyl10(h, f3))))), g3), cyl12(h, f3, g3))))), cyl13(h, f3, g3))), whiskL(h, c3)))^{inv}
+  (cf : comp(f2, h) -> comp(h, f3)) {inv_cf : Inv(cf)} (cg : comp(g2, h) -> comp(h, g3)) {inv_cg : Inv(cg)}
+  (cc : vcomp(whiskR(c2, h), vcomp(cyl8(g2, f2, h), vcomp(vcomp(cyl6(g2, f2, h), vcomp(whiskL(comp(id(C), g2), cf), vcomp(cyl5(g2, h, f3), vcomp(whiskR(vcomp(cyl3(g2, h), vcomp(whiskL(id(C), cg), vcomp(cyl11(h, g3), vcomp(whiskR(cyl9(h), g3), cyl10(h, g3))))), f3), cyl12(h, g3, f3))))), cyl13(h, g3, f3)))) -> vcomp(vcomp(cyl8(f2, g2, h), vcomp(vcomp(cyl6(f2, g2, h), vcomp(whiskL(comp(id(C), f2), cg), vcomp(cyl5(f2, h, g3), vcomp(whiskR(vcomp(cyl3(f2, h), vcomp(whiskL(id(C), cf), vcomp(cyl11(h, f3), vcomp(whiskR(cyl9(h), f3), cyl10(h, f3))))), g3), cyl12(h, f3, g3))))), cyl13(h, f3, g3))), whiskL(h, c3))) {inv_cc : Inv(cc)}
   : comp(rec(Bfg; C, f2, g2, c2), h) -> rec(Bfg; D, f3, g3, c3)
   := cone(Bfg; C, f2, g2, c2; D, f3, g3, c3; h; cf, cg, cc)
 -- a composite end over a source mentioning X other than X itself has no

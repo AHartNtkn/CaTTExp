@@ -17,9 +17,9 @@
 //!     Lam(B; W; c) ; π(B; …), each step a whiskered β (or β′) cell, the
 //!     re-bracketings between steps by step 1;
 //!  3. the inverse of a one-head fill of the reversed type, `inv_l(…)`,
-//!     which the mark judgment accepts only when a factor is marked
-//!     (pseudo naturality by (PS-fac), (INV-fac)). This is a heuristic for
-//!     the marked filler (ledger F4c), not that filler.
+//!     which is accepted only when Inv of the fill is built (a factor
+//!     with Inv entries). This is a heuristic for the invertible filler
+//!     (ledger F4c), not that filler.
 //! A hole none of these fills is reported with the strict normal forms of
 //! its two ends (labelled pasting trees over the atoms, definitions folded),
 //! as Q9.4 asks.
@@ -439,7 +439,7 @@ impl Checker {
                     return Ok(t);
                 }
                 Err(_) => {
-                    e2.push_str(" The reversed type has a one-head fill, but it is not invertible here (mark a factor inv or ps).");
+                    e2.push_str(" The reversed type has a one-head fill, but it is not invertible here (give a factor Inv entries).");
                 }
             }
         }

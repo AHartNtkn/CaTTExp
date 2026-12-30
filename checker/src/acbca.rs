@@ -610,13 +610,13 @@ impl Checker {
             let ty = self.ac_bca_type(b, w, c, c2, m, g)?;
             ();
             let os_t = self.eqv_of(gl.vs, gl.xiq)?;
-            let ov = self.st.fresh_var("OS", os_t, Marks::default());
+            let ov = self.st.fresh_var("OS", os_t);
             let os = self.st.var(ov);
             let (_, vtl, vtr) = self.eq_ends(gl.vt)?;
             if vtl != vtr { return Err("VT is not an endo-≡".into()); }
             let rf = self.refl_any(vtl)?;
             let ot_t = self.eqv_of(gl.vt, rf)?;
-            let tv = self.st.fresh_var("OT", ot_t, Marks::default());
+            let tv = self.st.fresh_var("OT", ot_t);
             let ot = self.st.var(tv);
             let asm = self.abc_assemble(&gl, os, ot, ty.path_a).map_err(|x| format!("[assemble] {}", x))?;
             let t = self.infer(asm)?;
@@ -929,8 +929,8 @@ impl Checker {
                                     let rts = self.rt_rts(chy)?;
                                     let Tm::Coh(_, cra) = self.st.tmd(cr).clone() else { return Err("chy rhs".into()) };
                                     let Tm::Coh(_, cla) = self.st.tmd(cl).clone() else { return Err("chy lhs".into()) };
-                                    let abe = self.st.strip_ev(cra[cra.len() - 3]);
-                                    let abe2 = self.st.strip_ev(*cla.last().unwrap());
+                                    let abe = cra[cra.len() - 3];
+                                    let abe2 = *cla.last().unwrap();
                                     let ex = self.abs_arg(abe)?; let ex2 = self.abs_arg(abe2)?;
                                     ();
                                     let (_, _, cx) = self.eq_ends(ex)?; let (_, _, cx2) = self.eq_ends(ex2)?;
@@ -6644,7 +6644,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for i in 0..n {
             let ty = self.sig_mor_ty(b, sg, &ups, &ht, i)?;
-            let v = self.st.fresh_var(&format!("h{}", i), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("h{}", i), ty);
             hv.push(v);
             ht.push(self.st.var(v));
         }
@@ -9187,7 +9187,7 @@ impl Checker {
                 for e in [x, y] { if !nodes.contains(&e) { nodes.push(e); exl.push((format!("!n{}", nodes.len() - 1), e)); } }
                 let mut x = l;
                 if self.abc_hname_is(x, &|h| h == "abs") { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { x = *xa.last().unwrap(); while self.abc_hname_is(x, &|h| h == "esym") { let Tm::Coh(_, ea) = self.st.tmd(x).clone() else { break }; x = *ea.last().unwrap(); } } }
-                let x0 = x; let x = self.st.strip_ev(x);
+                let x0 = x; let x = x;
                 let pf = if matches!(self.st.tmd(x), Tm::Var(_)) { "%" } else { "!" };
                 if !exl.iter().any(|e| e.1 == x) { exl.push((format!("{}L{}", pf, i), x)); }
                 ();

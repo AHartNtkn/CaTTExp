@@ -83,19 +83,9 @@ pub fn lex(src: &str) -> Result<Vec<(Tok, usize)>, String> {
 }
 
 #[derive(Clone, Debug)]
-pub enum MarkAtom {
-    Inv,
-    Ps,
-    Linv(u32),
-    Grpd(u32),
-    Trunc(i32),
-}
-
-#[derive(Clone, Debug)]
 pub struct Binder {
     pub names: Vec<String>,
     pub ty: Type,
-    pub marks: Vec<MarkAtom>,
     pub implicit: bool,
 }
 
@@ -117,6 +107,29 @@ pub enum Type {
     Part(Box<StarTy>, String, usize),
     /// the type of a term
     Of(Box<Expr>),
+    /// the entries of a datum (sheet §4, §6, §9), written `(n : Inv(x))`,
+    /// `(n : Grpd(C, 1))`, `(n : Trunc(C, k))`: one binder per part, named
+    /// n.c, n.d (Inv, Grpd) or n.fill (and n.ctr at k = −2)
+    Datum(Datum, usize, String),
+}
+
+/// What a datum binder stands for (sheet §4: Inv(θ) is c : a ≡ b and
+/// d : |c| ≡ θ; §6: grpd₁ is Inv(ev₁); §9: trunc n is its filler)
+#[derive(Clone, Debug)]
+pub enum Datum {
+    Inv(Expr),
+    Grpd(Expr, u32),
+    Trunc(Expr, i32),
+}
+
+impl Datum {
+    pub fn parts(&self) -> &'static [&'static str] {
+        match self {
+            Datum::Inv(_) | Datum::Grpd(..) => &["c", "d"],
+            Datum::Trunc(_, -2) => &["fill", "ctr"],
+            Datum::Trunc(..) => &["fill"],
+        }
+    }
 }
 
 /// What an entry over ⋆ is, in contexts and in signatures
@@ -415,10 +428,10 @@ impl Parser {
                 }
                 self.expect("}")?;
                 self.expect(if implicit { "}" } else { ")" })?;
-                let marks = self.marks()?;
+                self.no_marks()?;
                 for (i, n) in names.iter().enumerate() {
                     let ty = Type::MorAt(Box::new(d.clone()), parts[0].clone(), parts[1].clone(), i, names[..i].to_vec());
-                    out.push(Binder { names: vec![n.clone()], ty, marks: marks.clone(), implicit });
+                    out.push(Binder { names: vec![n.clone()], ty, implicit });
                 }
                 continue;
             }
@@ -426,15 +439,25 @@ impl Parser {
                 self.expect(if implicit { "}" } else { ")" })?;
                 for n in &names {
                     for (i, s) in t.parts().iter().enumerate() {
-                        out.push(Binder { names: vec![format!("{}.{}", n, s)], ty: Type::Part(Box::new(t.clone()), n.clone(), i), marks: vec![], implicit });
+                        out.push(Binder { names: vec![format!("{}.{}", n, s)], ty: Type::Part(Box::new(t.clone()), n.clone(), i), implicit });
+                    }
+                }
+                continue;
+            }
+            if let Some(d) = self.datum()? {
+                self.expect(if implicit { "}" } else { ")" })?;
+                self.no_marks()?;
+                for n in &names {
+                    for (i, s) in d.parts().iter().enumerate() {
+                        out.push(Binder { names: vec![format!("{}.{}", n, s)], ty: Type::Datum(d.clone(), i, n.clone()), implicit });
                     }
                 }
                 continue;
             }
             let ty = self.ty()?;
             self.expect(if implicit { "}" } else { ")" })?;
-            let marks = self.marks()?;
-            out.push(Binder { names, ty, marks, implicit });
+            self.no_marks()?;
+            out.push(Binder { names, ty, implicit });
         }
         Ok(out)
     }
@@ -519,55 +542,48 @@ impl Parser {
         Ok(ws)
     }
 
-    fn marks(&mut self) -> PR<Vec<MarkAtom>> {
-        if !self.is_sym("^") {
-            return Ok(vec![]);
+    /// The marks of the old surface (`^inv`, `^ps`, `^{grpd k, trunc n,
+    /// linv p}`) are gone (S94): what they stood for is entries
+    fn no_marks(&mut self) -> PR<()> {
+        if self.is_sym("^") {
+            return Err(format!("line {}: marks are not syntax: write the entries, as (e : Inv(x)) for an invertible x, (g : Grpd(C, 1)) for the datum of a groupoid, (t : Trunc(C, n)) for a filler", self.line()));
         }
-        self.pos += 1;
-        let mut out = vec![];
-        if self.is_sym("{") {
-            self.pos += 1;
-            // `^{}`: the empty mark list, wherever marks are parsed (no marks); used for an
-            // unconstrained Sub level, e.g. the 2-core Sub{ L ; ^{} ; tail }.
-            if self.is_sym("}") {
-                self.pos += 1;
-                return Ok(out);
-            }
-            loop {
-                out.push(self.atom_mark()?);
-                if self.is_sym(",") {
-                    self.pos += 1;
-                    continue;
-                }
-                self.expect("}")?;
-                break;
-            }
-        } else {
-            out.push(self.atom_mark()?);
-        }
-        Ok(out)
+        Ok(())
     }
 
-    fn atom_mark(&mut self) -> PR<MarkAtom> {
+    /// `Inv(x)`, `Grpd(C, k)`, `Trunc(C, n)` as the type of a binder
+    fn datum(&mut self) -> PR<Option<Datum>> {
+        let kw = ["Inv", "Grpd", "Trunc"].into_iter().find(|k| self.is_id(k));
+        let Some(kw) = kw else { return Ok(None) };
+        if !matches!(self.toks.get(self.pos + 1).map(|x| &x.0), Some(Tok::Sym(s)) if *s == "(") {
+            return Ok(None);
+        }
         let line = self.line();
-        let s = self.ident()?;
-        Ok(match s.as_str() {
-            "inv" => MarkAtom::Inv,
-            "ps" => MarkAtom::Ps,
-            "linv" => match self.next() {
-                Some(Tok::Num(n)) if n >= 1 => MarkAtom::Linv(n as u32),
-                _ => return Err(format!("line {}: linv needs a number p ≥ 1", line)),
-            },
-            "grpd" => match self.next() {
-                Some(Tok::Num(n)) if n >= 1 => MarkAtom::Grpd(n as u32),
-                _ => return Err(format!("line {}: grpd needs a number k ≥ 1 (spec §3.2)", line)),
-            },
-            "trunc" => match self.next() {
-                Some(Tok::Num(n)) if n >= -2 => MarkAtom::Trunc(n as i32),
-                _ => return Err(format!("line {}: trunc needs a number", line)),
-            },
-            _ => return Err(format!("line {}: unknown mark '{}'", line, s)),
-        })
+        self.pos += 2;
+        let x = self.expr()?;
+        let d = match kw {
+            "Inv" => Datum::Inv(x),
+            _ => {
+                self.expect(",")?;
+                let n = match self.next() {
+                    Some(Tok::Num(n)) => n,
+                    _ => return Err(format!("line {}: {}(C, n) needs a number", line, kw)),
+                };
+                if kw == "Grpd" {
+                    if n < 1 {
+                        return Err(format!("line {}: Grpd(C, k) needs k ≥ 1", line));
+                    }
+                    Datum::Grpd(x, n as u32)
+                } else {
+                    if n < -2 {
+                        return Err(format!("line {}: Trunc(C, n) needs n ≥ −2", line));
+                    }
+                    Datum::Trunc(x, n as i32)
+                }
+            }
+        };
+        self.expect(")")?;
+        Ok(Some(d))
     }
 
     pub fn ty(&mut self) -> PR<Type> {
@@ -681,60 +697,8 @@ impl Parser {
             self.pos += 1;
             return Ok(Expr::Match(Box::new(b), cl, line));
         }
-        // FULL and SUB (spec §6.8, §6.9): `Full{ L ; x => c ; ^ms }`,
-        // `Sub{ … }` is still parsed so that the elaborator can refuse it with a
-        // reason (SUB is not a kernel former).
-        // Encoded as App("Full#"/"Sub#") with marks as `#`-identifiers.
         if self.is_id("Full") || self.is_id("Sub") {
-            let full = self.is_id("Full");
-            self.pos += 1;
-            self.expect("{")?;
-            let l = self.expr()?;
-            let enc = |ms: Vec<MarkAtom>| -> Vec<Expr> {
-                ms.into_iter()
-                    .map(|m| {
-                        let s = match m {
-                            MarkAtom::Inv => "inv".to_string(),
-                            MarkAtom::Ps => "ps".into(),
-                            MarkAtom::Linv(p) => format!("linv#{}", p),
-                            MarkAtom::Grpd(k) => format!("grpd#{}", k),
-                            MarkAtom::Trunc(n) => format!("trunc#{}", n),
-                        };
-                        Expr::Id(s, line)
-                    })
-                    .collect()
-            };
-            if full {
-                self.expect(";")?;
-                let x = self.ident()?;
-                self.expect("=>")?;
-                let c = self.expr()?;
-                self.expect(";")?;
-                let ms = self.marks()?;
-                self.expect("}")?;
-                return Ok(Expr::App("Full#".into(), vec![vec![l], vec![Expr::Id(x, line)], vec![c], enc(ms)], line));
-            }
-            let mut lvl = None;
-            let mut tail = false;
-            while self.is_sym(";") {
-                self.pos += 1;
-                if self.is_sym("^") {
-                    if lvl.is_some() || tail {
-                        return Err(format!("line {}: Sub{{ L ; ^ms₁ ; tail }}: one level profile, before the tail", line));
-                    }
-                    lvl = Some(self.marks()?);
-                } else if self.is_id("tail") {
-                    self.pos += 1;
-                    tail = true;
-                } else {
-                    return Err(format!("line {}: Sub{{ L ; ^ms₁ ; tail }} expected", line));
-                }
-            }
-            self.expect("}")?;
-            let n = if lvl.is_some() { "1" } else { "0" };
-            let mut g = vec![vec![l], vec![Expr::Id(n.into(), line)], enc(lvl.unwrap_or_default())];
-            g.push(if tail { vec![Expr::Id("tail".into(), line)] } else { vec![] });
-            return Ok(Expr::App("Sub#".into(), g, line));
+            return Err(format!("line {}: FULL and SUB are not formers of the kernel (spec §6: the full image and the core are derived)", line));
         }
         if self.is_id("Nat") || self.is_id("NatB") || self.is_id("Unit") || self.is_id("UnitB") || self.is_id("ArrUnit") || self.is_id("ArrUnitB") || self.is_id("ResUnit") || self.is_id("ResUnitB") || self.is_id("Con") || self.is_id("ConB") {
             let kw = self.ident()?;
@@ -871,6 +835,11 @@ pub fn idents_ty(t: &Type, out: &mut Vec<String>) {
         }
         Type::Star => {}
         Type::Of(e) => idents_expr(e, out),
+        Type::Datum(d, i, n) => {
+            let (Datum::Inv(x) | Datum::Grpd(x, _) | Datum::Trunc(x, _)) = d;
+            idents_expr(x, out);
+            out.extend(d.parts()[..*i].iter().map(|s| format!("{}.{}", n, s)));
+        }
         // the names of the parts before it, and of the families it uses
         Type::Part(t, n, i) => {
             let mut l = vec![];

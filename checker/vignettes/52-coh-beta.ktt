@@ -56,4 +56,4 @@ fail coh adv4f (y z : *) (f : y -> z) (x : *) (c : x == y) : f -> f contract [c 
 -- every ≡-entry of a pattern is contracted
 fail coh adv4none (y z : *) (f : y -> z) (x : *) (c : x == y) : f -> f contract []
 -- y and c carry no marks (review C-1)
-fail con marked (x : *) (y : *)^inv (c : x == y) : x == y := rfl(x)
+fail con marked (x : *) (y : *) {inv_y : Inv(y)} (c : x == y) : x == y := rfl(x)

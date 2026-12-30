@@ -7,13 +7,13 @@ let top := Lim{ | }
 -- what this checker does with based sorts and other targets
 -- consequences, with the fields of the generic model as parameters
 -- (X^trunc -2 over B, a over 1_B): B gets a point
-check "marked sort over B: a point of B" (B : *) (M : *) (q : M -> B) (a : B -> M) (c : comp(a, q) -> id(B))^inv (m : top -> M) : top -> B := comp(m, q)
+check "marked sort over B: a point of B" (B : *) (M : *) (q : M -> B) (a : B -> M) (c : comp(a, q) -> id(B)) {inv_c : Inv(c)} (m : top -> M) : top -> B := comp(m, q)
 -- (X^grpd over B, a over 1_B): every cell of B is invertible
-check "marked sort over B: cells of B have inverses" (M : *)^{grpd 1} (B W : *) (q : M -> B) (a : B -> M) (c : comp(a, q) -> id(B))^inv (f g : W -> B) (t : f -> g)
+check "marked sort over B: cells of B have inverses" (M : *) {grpd_M : Grpd(M, 1)} (B W : *) (q : M -> B) (a : B -> M) (c : comp(a, q) -> id(B)) {inv_c : Inv(c)} (f g : W -> B) (t : f -> g)
   : g -> f
   := vcomp3(vcomp(ru'(g), whiskL(g, inv_l(c))), vcomp(vcomp(assoc'(g, a, q), whiskR(inv_l(whiskR(t, a)), q)), assoc(f, a, q)), vcomp(whiskL(f, c), ru(f)))
 -- (X over B, x over b, y over b', r : x => y inv over t): any cell t of B gets a reverse
 check "marked cell over a base: t has a reverse" (B M : *) (b c : top -> B) (t : b -> c) (q : M -> B) (x y : top -> M)
-   (cx : comp(x, q) -> b)^inv (cy : comp(y, q) -> c)^inv (r : x -> y)^inv
-   (cr : whiskR(r, q) -> vcomp3(cx, t, inv_l(cy)))^inv
+   (cx : comp(x, q) -> b) {inv_cx : Inv(cx)} (cy : comp(y, q) -> c) {inv_cy : Inv(cy)} (r : x -> y) {inv_r : Inv(r)}
+   (cr : whiskR(r, q) -> vcomp3(cx, t, inv_l(cy))) {inv_cr : Inv(cr)}
   : c -> b := vcomp3(inv_l(cy), whiskR(inv_l(r), q), cx)

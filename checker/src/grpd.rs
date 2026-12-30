@@ -36,7 +36,7 @@ pub(crate) struct Gen {
 
 impl Gen {
     pub(crate) fn v(&mut self, ck: &mut Checker, nm: &str, ty: TyId) -> TmId {
-        let v = ck.st.fresh_var(nm, ty, Marks::default());
+        let v = ck.st.fresh_var(nm, ty);
         self.vs.push(v);
         ck.st.var(v)
     }
@@ -51,7 +51,7 @@ impl Checker {
         for &v in &g.vs {
             let vt = self.st.vars[v as usize].ty;
             let lt = self.st.subst_ty(vt, &map, &mut memo);
-            es.push(Entry { ty: lt, marks: Marks::default() });
+            es.push(Entry { ty: lt });
         }
         let lty = self.st.subst_ty(ty, &map, &mut memo);
         let h = self.mk_head(es, lty, name);

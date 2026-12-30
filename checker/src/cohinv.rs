@@ -8,7 +8,7 @@
 //! asked of (Θ₀, A₀); for a type t ≡ u only its coherence case counts.
 //! Only the usual case Γ₀ = Θ, ρ = id, and only step (E), are here.
 
-use crate::check::{Checker, HeadInfo, MK};
+use crate::check::{Checker, HeadInfo};
 use crate::syntax::*;
 use crate::fxmap::{HashMap, New};
 
@@ -344,7 +344,7 @@ impl Checker {
             }
             let mut memo = HashMap::new();
             let lty = self.st.subst_ty(ty, &lv, &mut memo);
-            es0.push(Entry { ty: lty, marks: es[j].marks });
+            es0.push(Entry { ty: lty });
             let l = self.st.lvl(k as u32);
             lv.insert(vids[j], l);
         }
@@ -558,9 +558,9 @@ impl Checker {
                 let tk = self.kcell_ty(k);
                 let (a, bb) = (self.st.lvl(2 * k), self.st.lvl(2 * k + 1));
                 let e = self.st.ty(Ty::Eqv(tk, a, bb));
-                es.push(Entry { ty: tk, marks: Marks::default() });
-                es.push(Entry { ty: tk, marks: Marks::default() });
-                es.push(Entry { ty: e, marks: Marks::default() });
+                es.push(Entry { ty: tk });
+                es.push(Entry { ty: tk });
+                es.push(Entry { ty: e });
                 let ty = self.st.arr(tk, a, bb);
                 let h = self.mk_head(es, ty, "abs");
                 self.canon.insert(name, h);
@@ -607,13 +607,13 @@ impl Checker {
                         let mut cur = self.kcell_ty(k);
                         let mut pos = 2 * k;
                         for _ in 0..m {
-                            es.push(Entry { ty: cur, marks: Marks::default() });
-                            es.push(Entry { ty: cur, marks: Marks::default() });
+                            es.push(Entry { ty: cur });
+                            es.push(Entry { ty: cur });
                             let (x, y) = (self.st.lvl(pos), self.st.lvl(pos + 1));
                             cur = self.st.ty(Ty::Eqv(cur, x, y));
                             pos += 2;
                         }
-                        es.push(Entry { ty: cur, marks: Marks::default() });
+                        es.push(Entry { ty: cur });
                         let c = self.st.lvl(pos);
                         let ty = self.st.ty(Ty::Eqv(cur, c, c));
                         let h = self.mk_head(es, ty, "refl");
@@ -639,9 +639,9 @@ impl Checker {
                     let tk = self.kcell_ty(k);
                     let (x, y, c) = (self.st.lvl(2 * k), self.st.lvl(2 * k + 1), self.st.lvl(2 * k + 2));
                     let e = self.st.ty(Ty::Eqv(tk, x, y));
-                    es.push(Entry { ty: tk, marks: Marks::default() });
-                    es.push(Entry { ty: tk, marks: Marks::default() });
-                    es.push(Entry { ty: e, marks: Marks::default() });
+                    es.push(Entry { ty: tk });
+                    es.push(Entry { ty: tk });
+                    es.push(Entry { ty: e });
                     let ty = self.st.ty(Ty::Eqv(e, c, c));
                     let h = self.mk_head(es, ty, "refl");
                     self.canon.insert(name, h);
@@ -662,7 +662,7 @@ impl Checker {
                 let mut es = self.sphere(k);
                 let tk = self.kcell_ty(k);
                 let x = self.st.lvl(2 * k);
-                es.push(Entry { ty: tk, marks: Marks::default() });
+                es.push(Entry { ty: tk });
                 let ty = self.st.ty(Ty::Eqv(tk, x, x));
                 let h = self.mk_head(es, ty, "refl");
                 self.canon.insert(name, h);
@@ -676,8 +676,8 @@ impl Checker {
         Ok(t)
     }
 
-    /// Inv(t) under the coherence rule: the case split of the mark judgment,
-    /// each case one coherence over a mixed context.
+    /// Inv(t) under the coherence rule: each case one coherence over a
+    /// mixed context.
     pub fn inv_coh(&mut self, t: TmId) -> R<(TmId, TmId)> {
         if self.st.tms.len() > self.eqv_budget {
             return Err("over the audit's node budget".into());
@@ -814,9 +814,7 @@ impl Checker {
         self.inv_coh_raw0(t)
     }
 
-    /// The rule for variables and coherences, then the datum routes; no
-    /// label is read (the fallback to the mark judgment was removed on
-    /// 2026-12-29).
+    /// The rule for variables and coherences, then the datum routes.
     fn inv_coh_raw0(&mut self, t: TmId) -> R<(TmId, TmId)> {
         let vc = matches!(self.st.tmd(t), Tm::Var(_) | Tm::Coh(..));
         if vc && !self.invrule_fail.contains(&t) {
@@ -845,26 +843,10 @@ impl Checker {
     fn inv_coh_rule(&mut self, t: TmId) -> R<(TmId, TmId)> {
         match self.st.tmd(t).clone() {
             Tm::Var(v) => {
-                if !self.st.vars[v as usize].marks.inv {
-                    return Err("var: not marked inv".into());
-                }
                 if let Some(&el) = self.inv_hyp2.get(&v) {
                     return Ok(el);
                 }
-                let tt = self.infer(t)?;
-                let (b, x, y) = self.arr_parts(tt, "Inv")?;
-                let ct = self.st.ty(Ty::Eqv(b, x, y));
-                let name = self.st.vars[v as usize].name.clone();
-                let cv = self.st.fresh_var(&format!("c_{}", name), ct, Marks::default());
-                let c = self.st.var(cv);
-                let ac = self.coh_abs(c)?;
-                let dt = self.st.ty(Ty::Eqv(tt, ac, t));
-                let dv = self.st.fresh_var(&format!("d_{}", name), dt, Marks::default());
-                let d = self.st.var(dv);
-                self.inv_unbound.push(cv);
-                self.inv_unbound.push(dv);
-                self.inv_hyp2.insert(v, (c, d));
-                Ok((c, d))
+                Err("a variable without Inv entries".into())
             }
             // |e| for e of type ≡: Inv(|e|) = (e, refl_{|e|})
             Tm::Coh(h, sig) if self.st.head_named(h, &|n| n == "abs") => {
@@ -934,9 +916,15 @@ impl Checker {
             // x⁻¹ is |c⁻¹|: each supplies its element of Inv directly, so
             // the audit takes it as given (fresh entries, as a hypothesis)
             _ if self.eqv_cmp_cell_pub(t) => self.given_entries(t),
-            Tm::Opq(..) => Err("an opaque head".into()),
+            Tm::Opq(o, s) => match self.opq_inv.get(&o).copied() {
+                Some((oc, od)) => {
+                    let c = self.st.tm(Tm::Opq(oc, s.clone()));
+                    let d = self.st.tm(Tm::Opq(od, s));
+                    Ok((c, d))
+                }
+                None => Err("an opaque head whose body has no Inv".into()),
+            },
             Tm::Des(..) => Err("an inverse projection (gone)".into()),
-            Tm::Ev(..) => Err("evidence (gone)".into()),
             n => Err(format!("another former: {}", format!("{:?}", n).split(|c: char| !c.is_alphanumeric()).next().unwrap_or(""))),
         }
     }
@@ -955,7 +943,7 @@ impl Checker {
                     };
                     let ce = self.st.ty(Ty::Eqv(b, gs, gt));
                     let ci = self.st.lvl(es2.len() as u32);
-                    es2.push(Entry { ty: ce, marks: Marks::default() });
+                    es2.push(Entry { ty: ce });
                     // |c_i| over the closed context
                     let k = self.st.ty_dim(b);
                     self.coh_abs_head(k)?;
@@ -965,7 +953,7 @@ impl Checker {
                     let ab = self.st.tm(Tm::Coh(ha, sa));
                     let xi = self.st.lvl(i as u32);
                     let de = self.st.ty(Ty::Eqv(es[i].ty, ab, xi));
-                    es2.push(Entry { ty: de, marks: Marks::default() });
+                    es2.push(Entry { ty: de });
                     sig2.push(c);
                     sig2.push(d);
                 }
@@ -1014,9 +1002,9 @@ impl Checker {
         let tk = self.kcell_ty(k);
         let (a, bb) = (self.st.lvl(2 * k), self.st.lvl(2 * k + 1));
         let e = self.st.ty(Ty::Eqv(tk, a, bb));
-        es.push(Entry { ty: tk, marks: Marks::default() });
-        es.push(Entry { ty: tk, marks: Marks::default() });
-        es.push(Entry { ty: e, marks: Marks::default() });
+        es.push(Entry { ty: tk });
+        es.push(Entry { ty: tk });
+        es.push(Entry { ty: e });
         let ty = self.st.arr(tk, a, bb);
         let h = self.mk_head(es, ty, "abs");
         self.canon.insert(name, h);
@@ -1026,7 +1014,7 @@ impl Checker {
     /// Audit hook for the coherence rule.
     pub fn cohinv_audit(&mut self, t: TmId) {
         let Some(mut a) = self.cohinv_audit.take() else { return };
-        if self.eqv_cmp_cell_pub(t) || matches!(self.st.tmd(t), Tm::Cm(Cmp::Lift, ..) | Tm::Des(..)) {
+        if self.eqv_cmp_cell_pub(t) || matches!(self.st.tmd(t), Tm::Des(..)) {
             self.cohinv_given += 1;
             a.0 += 1;
             self.cohinv_audit = Some(a);
@@ -1094,7 +1082,7 @@ impl Checker {
         let mut es = self.sphere(1);
         let tk = self.kcell_ty(1);
         let a = self.st.lvl(2);
-        es.push(Entry { ty: tk, marks: Marks::default() });
+        es.push(Entry { ty: tk });
         let ty = self.st.ty(Ty::Gap(0, tk, a, a));
         let h = self.mk_head(es, ty, "id_first");
         let mut sig = self.sphere_args(b);
@@ -1109,7 +1097,7 @@ impl Checker {
         let (a, bb) = (self.st.lvl(2), self.st.lvl(3));
         let e = self.st.ty(Ty::Eqv(tk, a, bb));
         for t in [tk, tk, e] {
-            es.push(Entry { ty: t, marks: Marks::default() });
+            es.push(Entry { ty: t });
         }
         let ty = self.st.ty(Ty::Gap(0, tk, a, bb));
         let h = self.mk_head(es, ty, "abs_first");
@@ -1128,34 +1116,34 @@ impl Checker {
         let mut xs: Vec<VarId> = vec![];
         let mut b = self.st.star;
         for i in 0..k {
-            let a = self.st.fresh_var(&format!("a{}", i), b, Marks::default());
-            let a2 = self.st.fresh_var(&format!("b{}", i), b, Marks::default());
+            let a = self.st.fresh_var(&format!("a{}", i), b);
+            let a2 = self.st.fresh_var(&format!("b{}", i), b);
             xs.push(a);
             xs.push(a2);
             let (at, bt) = (self.st.var(a), self.st.var(a2));
             b = self.st.arr(b, at, bt);
         }
-        let xv = self.st.fresh_var("x", b, Marks::default());
-        let yv = self.st.fresh_var("y", b, Marks::default());
+        let xv = self.st.fresh_var("x", b);
+        let yv = self.st.fresh_var("y", b);
         let (x, y) = (self.st.var(xv), self.st.var(yv));
         let cell = |ck: &mut Checker, s: TmId, u: TmId| if first { ck.st.ty(Ty::Gap(0, b, s, u)) } else { ck.st.arr(b, s, u) };
         let txy = cell(self, x, y);
         let tyx = cell(self, y, x);
-        let tv = self.st.fresh_var("t", txy, Marks::default());
-        let sv = self.st.fresh_var("s", tyx, Marks::default());
+        let tv = self.st.fresh_var("t", txy);
+        let sv = self.st.fresh_var("s", tyx);
         let (t, s) = (self.st.var(tv), self.st.var(sv));
         let st_ = if first { self.comp_first(b, y, s, x, t, y) } else { self.comp(s, t)? };
         let iy = if first { self.id_first(b, y) } else { self.id(y)? };
         let tyy = cell(self, y, y);
         let lty = self.st.ty(Ty::Eqv(tyy, st_, iy));
-        let lv = self.st.fresh_var("l", lty, Marks::default());
-        let s2v = self.st.fresh_var("s'", tyx, Marks::default());
+        let lv = self.st.fresh_var("l", lty);
+        let s2v = self.st.fresh_var("s'", tyx);
         let s2 = self.st.var(s2v);
         let ts2 = if first { self.comp_first(b, x, t, y, s2, x) } else { self.comp(t, s2)? };
         let ix = if first { self.id_first(b, x) } else { self.id(x)? };
         let txx = cell(self, x, x);
         let rty = self.st.ty(Ty::Eqv(txx, ts2, ix));
-        let rv = self.st.fresh_var("r", rty, Marks::default());
+        let rv = self.st.fresh_var("r", rty);
         xs.extend([xv, yv, tv, sv, lv, s2v, rv]);
         let eqv_ty = self.st.ty(Ty::Eqv(b, x, y));
         let mut lvm: HashMap<VarId, TmId> = HashMap::new();
@@ -1164,7 +1152,7 @@ impl Checker {
             let ty = self.st.vars[*v as usize].ty;
             let mut memo = HashMap::new();
             let ty = self.st.subst_ty(ty, &lvm, &mut memo);
-            es.push(Entry { ty, marks: Marks::default() });
+            es.push(Entry { ty });
             let li = self.st.lvl(i as u32);
             lvm.insert(*v, li);
         }
@@ -1190,7 +1178,7 @@ impl Checker {
         let o = self.st.opqs.len() as crate::syntax::OpqId;
         let dummy = self.st.lvl(0);
         let nm = if second { "eqvo" } else { "eqv" };
-        self.st.opqs.push(crate::syntax::OpqDef { name: nm.into(), ctx: c, ty: tyl, body: dummy, inv: false, ps: false, obj: None, explicit, prim: true });
+        self.st.opqs.push(crate::syntax::OpqDef { name: nm.into(), ctx: c, ty: tyl, body: dummy, explicit, prim: true });
         self.eqv_prims.insert((k, second, first), o);
         Ok(o)
     }
@@ -1213,9 +1201,9 @@ impl Checker {
                 let tk = self.kcell_ty(k);
                 let (a, bb) = (self.st.lvl(2 * k), self.st.lvl(2 * k + 1));
                 let e = self.st.ty(Ty::Eqv(tk, a, bb));
-                es.push(Entry { ty: tk, marks: Marks::default() });
-                es.push(Entry { ty: tk, marks: Marks::default() });
-                es.push(Entry { ty: e, marks: Marks::default() });
+                es.push(Entry { ty: tk });
+                es.push(Entry { ty: tk });
+                es.push(Entry { ty: e });
                 let ty = self.st.ty(Ty::Eqv(tk, bb, a));
                 let h = self.mk_head(es, ty, "sym");
                 self.canon.insert(name, h);
@@ -1239,14 +1227,14 @@ impl Checker {
         }
         let mut es = self.sphere(k);
         let tk = self.kcell_ty(k);
-        es.push(Entry { ty: tk, marks: Marks::default() });
-        es.push(Entry { ty: tk, marks: Marks::default() });
+        es.push(Entry { ty: tk });
+        es.push(Entry { ty: tk });
         // generic variables for the sphere, u and v
         let mut vs: Vec<VarId> = vec![];
         let mut tms: Vec<TmId> = vec![];
         for (i, e) in es.iter().enumerate() {
             let ty = self.st.inst_ty(e.ty, &tms);
-            let v = self.st.fresh_var(&format!("g{}", i), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("g{}", i), ty);
             vs.push(v);
             tms.push(self.st.var(v));
         }
@@ -1254,14 +1242,14 @@ impl Checker {
         let (u, v) = (tms[n - 2], tms[n - 1]);
         let b = self.st.inst_ty(tk, &tms[..n - 2]);
         let xt = self.st.arr(b, u, v);
-        let xv = self.st.fresh_var("x", xt, Marks::default());
+        let xv = self.st.fresh_var("x", xt);
         let x = self.st.var(xv);
         let ct = self.st.ty(Ty::Eqv(b, u, v));
-        let cv = self.st.fresh_var("c", ct, Marks::default());
+        let cv = self.st.fresh_var("c", ct);
         let c = self.st.var(cv);
         let ac = self.coh_abs(c)?;
         let dt = self.st.ty(Ty::Eqv(xt, ac, x));
-        let dv = self.st.fresh_var("d", dt, Marks::default());
+        let dv = self.st.fresh_var("d", dt);
         vs.extend([xv, cv, dv]);
         let ci = self.eqv_sym(c)?;
         let l = self.coh_abs(ci)?;
@@ -1285,7 +1273,7 @@ impl Checker {
             let wt = self.st.vars[w as usize].ty;
             let mut memo = HashMap::new();
             let lt = self.st.subst_ty(wt, &sub, &mut memo);
-            entries.push(Entry { ty: lt, marks: Marks::default() });
+            entries.push(Entry { ty: lt });
         }
         let mut memo = HashMap::new();
         let lty = self.st.subst_ty(ty, &sub, &mut memo);
@@ -1305,12 +1293,6 @@ impl Checker {
             return Ok(raw);
         }
         let Ok((c, d)) = self.inv_coh(x) else { return Ok(raw) };
-        if !self.inv_unbound.is_empty() {
-            let ub = self.inv_unbound.clone();
-            if self.st.mentions_var(c, &ub) || self.st.mentions_var(d, &ub) {
-                return Ok(raw);
-            }
-        }
         let tx = self.infer(x)?;
         let (b, u, v) = self.arr_parts(tx, "a destructor's argument")?;
         match k {
@@ -1322,7 +1304,7 @@ impl Checker {
                 let kd = self.st.ty_dim(b);
                 let h = self.des_head(kd, k == DesKind::Lam)?;
                 let mut sig = self.sphere_args(b);
-                sig.extend([u, v, self.st.strip_ev(x), c, d]);
+                sig.extend([u, v, x, c, d]);
                 let t = self.st.tm(Tm::Coh(h, sig));
                 self.infer(t)?;
                 Ok(t)

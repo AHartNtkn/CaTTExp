@@ -207,7 +207,6 @@ impl Checker {
                 let a = self.ax_atom(AtomKey::Opq(o, args));
                 leaf(a, d)
             }
-            Tm::Ev(x, _, _) => self.ax_nf(x)?,
 
             _ => {
                 let ty = self.infer(t)?;

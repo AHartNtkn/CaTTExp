@@ -58,13 +58,13 @@ check "gen_id is inv by (LAM-inv)" : id(T) -> gen := inv_l(gen_id)
 -- uniqueness: any strong morphism h out of the generic model into a model
 -- (A, l, n) agrees with recursion
 check "uniqueness out of T" (A : *) (l : top -> A) (n : prod(A, A) -> A) (h : T -> A)
-    (c : comp(leafT, h) -> l)^inv
-    (d : comp(nodeT, h) -> comp(Lam(prod(A, A); prod(T, T); comp(pi(prod(T, T); a), h), comp(pi(prod(T, T); b), h)), n))^inv
+    (c : comp(leafT, h) -> l) {inv_c : Inv(c)}
+    (d : comp(nodeT, h) -> comp(Lam(prod(A, A); prod(T, T); comp(pi(prod(T, T); a), h), comp(pi(prod(T, T); b), h)), n)) {inv_d : Inv(d)}
   : comp(rec(T; T, leafT, nodeT), h) -> rec(T; A, l, n)
   := cone(T; T, leafT, nodeT; A, l, n; h; c, d)
 fail "the node component must go through h × h, not twisted" (A : *) (l : top -> A) (n : prod(A, A) -> A) (h : T -> A)
-    (c : comp(leafT, h) -> l)^inv
-    (d : comp(nodeT, h) -> comp(Lam(prod(A, A); prod(T, T); comp(pi(prod(T, T); b), h), comp(pi(prod(T, T); a), h)), n))^inv
+    (c : comp(leafT, h) -> l) {inv_c : Inv(c)}
+    (d : comp(nodeT, h) -> comp(Lam(prod(A, A); prod(T, T); comp(pi(prod(T, T); b), h), comp(pi(prod(T, T); a), h)), n)) {inv_d : Inv(d)}
   : comp(rec(T; T, leafT, nodeT), h) -> rec(T; A, l, n)
   := cone(T; T, leafT, nodeT; A, l, n; h; c, d)
 
@@ -85,10 +85,10 @@ let node3T : prod(T3, prod(T3, T3)) -> T3
                      comp(pi(prod(T3, T3); b), rec(T3; X, leaf3, node3))))),
             node3))
 check "uniqueness out of T3 (nested source)" (A : *) (l : top -> A) (n : prod(A, prod(A, A)) -> A) (h : T3 -> A)
-    (c : comp(leaf3T, h) -> l)^inv
+    (c : comp(leaf3T, h) -> l) {inv_c : Inv(c)}
     (d : comp(node3T, h) -> comp(Lam(prod(A, prod(A, A)); prod(T3, prod(T3, T3));
                                      comp(pi(prod(T3, prod(T3, T3)); a), h),
                                      comp(pi(prod(T3, prod(T3, T3)); b),
-                                          Lam(prod(A, A); prod(T3, T3); comp(pi(prod(T3, T3); a), h), comp(pi(prod(T3, T3); b), h)))), n))^inv
+                                          Lam(prod(A, A); prod(T3, T3); comp(pi(prod(T3, T3); a), h), comp(pi(prod(T3, T3); b), h)))), n)) {inv_d : Inv(d)}
   : comp(rec(T3; T3, leaf3T, node3T), h) -> rec(T3; A, l, n)
   := cone(T3; T3, leaf3T, node3T; A, l, n; h; c, d)

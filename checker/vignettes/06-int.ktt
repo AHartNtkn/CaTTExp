@@ -5,7 +5,7 @@
 import "prelude.ktt"
 
 let top := Lim{ | }
-let Z := Mu{ (X : *) (z : top -> X) (s : X -> X)^inv }
+let Z := Mu{ (X : *) (z : top -> X) (s : X -> X) {inv_s : Inv(s)} }
 let zero : top -> Z := Lam(Z; top; z)
 let succ : Z -> Z := Lam(Z; Z; comp(rec(Z; X, z, s), s))
 
@@ -28,10 +28,10 @@ check "predl ⇒ predr" : predl -> predr := pred_lr
 let neg : Z -> Z := rec(Z; Z, zero, predl)
 check "neg ∘ succ ⇒ pred ∘ neg" : comp(succ, neg) -> comp(neg, predl)
   := beta(Z; Z, zero, predl; Z; comp(rec(Z; X, z, s), s))
-check "any automorphism gives a map out of ℤ" (A : *) (a : top -> A) (t : A -> A)^inv : Z -> A := rec(Z; A, a, t)
+check "any automorphism gives a map out of ℤ" (A : *) (a : top -> A) (t : A -> A) {inv_t : Inv(t)} : Z -> A := rec(Z; A, a, t)
 
 -- ℤ is a set (T-init with the inv mark)
-coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
+let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)
 -- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
 -- is not built, so the checker refuses it; a development takes the filler as a
 -- hypothesis

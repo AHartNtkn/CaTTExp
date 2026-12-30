@@ -58,7 +58,7 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--serve] [--raw-print] [--unfold-opaque] [--opaque-all] [--rocq OUT] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--hole-sweep] [--goals] [--rw-sweep] [--serve] [--raw-print] [--unfold-opaque] [--opaque-all] [--rocq OUT] FILE.ktt ...");
         return 2;
     }
     if args.iter().any(|a| a == "--serve") {
@@ -75,8 +75,6 @@ fn real_main() -> i32 {
     for f in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--rocq" || args[*i - 1] == "--rocq-imported-lets"))).map(|(_, a)| a) {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new();
-        el.lint = args.iter().any(|a| a == "--lint-marks");
-        el.infer = args.iter().any(|a| a == "--infer-marks");
         el.sweep = args.iter().any(|a| a == "--hole-sweep");
         el.ck.raw_print = args.iter().any(|a| a == "--raw-print");
         el.goals = args.iter().any(|a| a == "--goals");
@@ -222,9 +220,6 @@ fn real_main() -> i32 {
             el.ck.st.tms.len(),
             el.ck.cnt.heads_checked
         );
-        for l in &el.lint_out {
-            println!("lint {}", l);
-        }
         if el.sweep {
             let mut tally: std::collections::BTreeMap<String, usize> = Default::default();
             for (item, h, v) in &el.sweep_out {

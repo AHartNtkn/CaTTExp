@@ -9,7 +9,7 @@ use crate::fxmap::{HashMap, New};
 
 impl Checker {
     fn lib_var(&mut self, vs: &mut Vec<VarId>, n: &str, ty: TyId) -> TmId {
-        let v = self.st.fresh_var(n, ty, Marks::default());
+        let v = self.st.fresh_var(n, ty);
         vs.push(v);
         self.st.var(v)
     }
@@ -25,7 +25,7 @@ impl Checker {
         for v in vs {
             let t = self.st.vars[*v as usize].ty;
             let t = self.st.subst_ty(t, &map, &mut HashMap::new());
-            es.push(Entry { ty: t, marks: Marks::default() });
+            es.push(Entry { ty: t });
         }
         let ty = self.st.subst_ty(ty, &map, &mut HashMap::new());
         let h = self.mk_head(es, ty, name);

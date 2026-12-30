@@ -39,17 +39,17 @@ check "swap2 is invertible by (LAM-inv)" (A B : *) : id(prod(A, B)) -> comp(swap
 
 -- A pseudo pullback: both arrows of the cospan marked, so the cone cells over
 -- them must be invertible.
-let pb {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c)^inv (g : b -> c)^inv | A, C, B, F, G }
+let pb {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) {inv_f : Inv(f)} (g : b -> c) {inv_g : Inv(g)} | A, C, B, F, G }
 
 -- a square that commutes up to an invertible cell gives a map into it
-let pbmap {W A B C : *} {F : A -> C} {G : B -> C} {u : W -> A} {v : W -> B} (e : comp(u, F) -> comp(v, G))^inv
+let pbmap {W A B C : *} {F : A -> C} {G : B -> C} {u : W -> A} {v : W -> B} (e : comp(u, F) -> comp(v, G)) {inv_e : Inv(e)}
   := Lam(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e)
-check "pullback map" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) -> comp(v, G))^inv
+check "pullback map" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) -> comp(v, G)) {inv_e : Inv(e)}
   : W -> pb(F, G)
   := pbmap(e)
 
 -- β at the arrow f: a 3-cell, the cylinder of β along the cone cell
-check "β at an arrow of the diagram" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) -> comp(v, G))^inv
+check "β at an arrow of the diagram" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) -> comp(v, G)) {inv_e : Inv(e)}
   : vcomp3(whiskL(pbmap(e), pi(pb(F, G); f)), assoc'(pbmap(e), pi(pb(F, G); a), F), whiskR(beta(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e; a), F))
  -> vcomp(beta(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e; c), id2(comp(u, F)))
   := beta(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e; f)
@@ -61,7 +61,7 @@ check "the pullback square is invertible" (A B C : *) (F : A -> C) (G : B -> C)
   := inv_l(pi(pb(F, G); f))
 
 -- A comma object: lax at F, pseudo at G. Its square is a directed cell.
-let comma {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c)^inv | A, C, B, F, G }
+let comma {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c) {inv_g : Inv(g)} | A, C, B, F, G }
 check "comma square" (A B C : *) (F : A -> C) (G : B -> C)
   : comp(pi(comma(F, G); b), G) -> comp(pi(comma(F, G); a), F)
   := vcomp(inv_l(pi(comma(F, G); g)), pi(comma(F, G); f))
@@ -127,8 +127,8 @@ check "Λ on cells over a lax pullback" (W A B C : *) (F : A -> C) (G : B -> C) 
   := LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg)
 check "Λ on cells over a lax pullback is inv when its components are" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (w w2 : W -> C) (v v2 : W -> B)
   (p : w -> comp(u, F)) (q : w -> comp(v, G)) (p2 : w2 -> comp(u2, F)) (q2 : w2 -> comp(v2, G))
-  (ma : u -> u2)^inv (mc : w -> w2)^inv (mb : v -> v2)^inv
-  (mf : vcomp(p, whiskR(ma, F)) -> vcomp(mc, p2))^inv (mg : vcomp(q, whiskR(mb, G)) -> vcomp(mc, q2))^inv
+  (ma : u -> u2) {inv_ma : Inv(ma)} (mc : w -> w2) {inv_mc : Inv(mc)} (mb : v -> v2) {inv_mb : Inv(mb)}
+  (mf : vcomp(p, whiskR(ma, F)) -> vcomp(mc, p2)) {inv_mf : Inv(mf)} (mg : vcomp(q, whiskR(mb, G)) -> vcomp(mc, q2)) {inv_mg : Inv(mg)}
   : Lam(lpb(F, G); W; u2, w2, v2, p2, q2) -> Lam(lpb(F, G); W; u, w, v, p, q)
   := inv_l(LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg))
 fail "Λ on cells over a lax pullback needs its arrow components oriented from c_f" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (w w2 : W -> C) (v v2 : W -> B)
@@ -139,8 +139,8 @@ fail "Λ on cells over a lax pullback needs its arrow components oriented from c
   := LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg)
 fail "a non-inv arrow component makes no inv Λ on cells" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (w w2 : W -> C) (v v2 : W -> B)
   (p : w -> comp(u, F)) (q : w -> comp(v, G)) (p2 : w2 -> comp(u2, F)) (q2 : w2 -> comp(v2, G))
-  (ma : u -> u2)^inv (mc : w -> w2)^inv (mb : v -> v2)^inv
-  (mf : vcomp(p, whiskR(ma, F)) -> vcomp(mc, p2))^inv (mg : vcomp(q, whiskR(mb, G)) -> vcomp(mc, q2))
+  (ma : u -> u2) {inv_ma : Inv(ma)} (mc : w -> w2) {inv_mc : Inv(mc)} (mb : v -> v2) {inv_mb : Inv(mb)}
+  (mf : vcomp(p, whiskR(ma, F)) -> vcomp(mc, p2)) {inv_mf : Inv(mf)} (mg : vcomp(q, whiskR(mb, G)) -> vcomp(mc, q2))
   : Lam(lpb(F, G); W; u2, w2, v2, p2, q2) -> Lam(lpb(F, G); W; u, w, v, p, q)
   := inv_l(LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg))
 
@@ -168,17 +168,9 @@ fail "β on cells over a lax pullback points to β_c ∗ m" (W A B C : *) (F : A
   := betaC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg; c)
 
 -- marks of limits (T-lim): a pullback of sets is a set
-coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
+let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)
 -- S94 (kernel-align): (T-lim) above level −1 is derived (spec sheet §9, §11)
 -- and its filler is not built, so the checker refuses it; a development takes
 -- the filler as a hypothesis
 
--- linv_p (spec §3.2): declared, entailed by grpd_1, read on a limit only
--- through grpd_1 (T-lim excludes linv_p)
-coh linv2 (X : *) (Y : *)^{linv 2} (u : X -> Y) : u -> u
-check "linv 3 entails linv 2" (Y : *)^{linv 3} (u : Y -> Y) : u -> u := linv2(u)
-check "grpd 1 entails linv 2" (Y : *)^{grpd 1} (u : Y -> Y) : u -> u := linv2(u)
-fail "linv 1 does not entail linv 2" (Y : *)^{linv 1} (u : Y -> Y) : u -> u := linv2(u)
-check "a pullback of groupoids is linv 2" (A B C : *)^{grpd 1} (F : A -> C) (G : B -> C)
-  : id(pb(F, G)) -> id(pb(F, G))
-  := linv2(id(pb(F, G)))
+-- linv_p had no entries on the sheet and is gone with the marks (S94)

@@ -47,7 +47,7 @@ fail coh reorder (A C : *) (f : (A, A |> C)) (a b : ( |> A)) : mcomp(f; a, b) ->
 fail coh unused (A B C D : *) (f : (A, B |> C)) (k : (D, D |> B)) : mcomp(f; id(A), _) -> f
 fail coh twoNodes (A B C : *) (f g : (A, B |> C)) : f -> g
 -- refused by the shape and head checks
-fail coh marked (A B C : *) (f : (A, B |> C))^inv : mcomp(f; id(A), _) -> f
+fail coh marked (A B C : *) (f : (A, B |> C)) {inv_f : Inv(f)} : mcomp(f; id(A), _) -> f
 -- (coh!): an unused cell does not stop the unit coherence (its one cell is empty)
 coh withCell (A B C : *) (f g : (A, B |> C)) (a : f -> g) : mcomp(f; id(A), _) -> f
 fail coh foreignHead (A C : *) : mcomp(evl(A, C); id(A), _) -> evl(A, C)

@@ -265,18 +265,17 @@ impl Checker {
         ins2.extend_from_slice(&ins[g as usize..]);
         let cty = self.st.multi(ins2, out);
         let lift = self.acs_sg(SgK::ArrL, vec![p, q, r])?;
-        let m0 = Marks::default();
-        let dv = self.st.fresh_var("d", cty, m0);
+        let dv = self.st.fresh_var("d", cty);
         let d = self.st.var(dv);
         let c0 = self.arrow_end(bi, d, g, 1)?;
         let c1 = self.arrow_end(bi, d, g, 2)?;
         let t0 = self.st.ty(Ty::Eqv(tp, c0, p));
         let t1 = self.st.ty(Ty::Eqv(tp, c1, q));
-        let d0v = self.st.fresh_var("d0", t0, m0);
-        let d1v = self.st.fresh_var("d1", t1, m0);
+        let d0v = self.st.fresh_var("d0", t0);
+        let d1v = self.st.fresh_var("d1", t1);
         let (d0, d1) = (self.st.var(d0v), self.st.var(d1v));
         let (_, _, ti) = self.arrow_cells_ty(bi, d, g, p, q, r, tp, tr, d0, d1)?;
-        let div = self.st.fresh_var("di", ti, m0);
+        let div = self.st.fresh_var("di", ti);
         let body = self.st.ty(Ty::Eqv(cty, lift, d));
         let cc = self.st.close_ty(body, &[dv, d0v, d1v, div]);
         let pc = self.refl_any(lift)?;
@@ -390,20 +389,19 @@ impl Checker {
         let kl0 = self.acs_sg(SgK::ArrK0, f.clone())?;
         let kl1 = self.acs_sg(SgK::ArrK1, f.clone())?;
         let kli = self.acs_sg(SgK::ArrKi, f.clone())?;
-        let m0 = Marks::default();
         // the family's variables (d, d₀, d₁, dᵢ)
         let mk = |ck: &mut Checker| -> R<(Vec<VarId>, Vec<TmId>)> {
-            let dv = ck.st.fresh_var("d", cty, m0);
+            let dv = ck.st.fresh_var("d", cty);
             let d = ck.st.var(dv);
             let c0 = ck.arrow_end(bi, d, g, 1)?;
             let c1 = ck.arrow_end(bi, d, g, 2)?;
             let t0 = ck.st.ty(Ty::Eqv(tp, c0, p));
             let t1 = ck.st.ty(Ty::Eqv(tp, c1, q));
-            let d0v = ck.st.fresh_var("d0", t0, m0);
-            let d1v = ck.st.fresh_var("d1", t1, m0);
+            let d0v = ck.st.fresh_var("d0", t0);
+            let d1v = ck.st.fresh_var("d1", t1);
             let (d0, d1) = (ck.st.var(d0v), ck.st.var(d1v));
             let (_, _, ti) = ck.arrow_cells_ty(bi, d, g, p, q, r, tp, tr, d0, d1)?;
-            let div = ck.st.fresh_var("di", ti, m0);
+            let div = ck.st.fresh_var("di", ti);
             let di = ck.st.var(div);
             Ok((vec![dv, d0v, d1v, div], vec![d, d0, d1, di]))
         };

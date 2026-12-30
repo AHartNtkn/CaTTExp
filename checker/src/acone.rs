@@ -121,7 +121,7 @@ impl Checker {
         let mut tt: Vec<TmId> = vec![];
         for q in 0..j {
             let ty = if es[q].ty == star { star } else { self.st.open_ty(es[q].ty, &tt) };
-            let v = self.st.fresh_var(&format!("t{}", q), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("t{}", q), ty);
             tv.push(v);
             tt.push(self.st.var(v));
         }
@@ -129,7 +129,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for q in 0..j {
             let ty = self.sig_mor_ty(b, sg, &tt, &ht, q)?;
-            let v = self.st.fresh_var(&format!("k{}", q), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("k{}", q), ty);
             hv.push(v);
             ht.push(self.st.var(v));
         }
@@ -979,7 +979,7 @@ impl Checker {
         let mut htm: Vec<TmId> = vec![];
         for j in 0..n {
             let ty = self.sig_mor_ty(b, sg, &ups, &htm, j)?;
-            let vv = self.st.fresh_var(&format!("h{}", j), ty, Marks::default());
+            let vv = self.st.fresh_var(&format!("h{}", j), ty);
             hv.push(vv);
             htm.push(self.st.var(vv));
         }
@@ -1034,7 +1034,7 @@ impl Checker {
         let mut htm: Vec<TmId> = vec![];
         for j in 0..n {
             let ty = self.sig_mor_ty(b, &sg, &ups, &htm, j)?;
-            let vv = self.st.fresh_var(&format!("h{}", j), ty, Marks::default());
+            let vv = self.st.fresh_var(&format!("h{}", j), ty);
             hv.push(vv);
             htm.push(self.st.var(vv));
         }
@@ -1316,10 +1316,10 @@ impl Checker {
     /// T := First{ (X : *) (m : (W⃗ ▸ X)) }, its carrier and υ_m
     pub(crate) fn ac_tsig(&mut self, ws: &[TmId]) -> R<(BrepId, TmId, TmId)> {
         let star = self.st.star;
-        let xv = self.st.fresh_var("X", star, Marks::default());
+        let xv = self.st.fresh_var("X", star);
         let xt = self.st.var(xv);
         let mty = self.st.multi(ws.to_vec(), xt);
-        let es = vec![Entry { ty: star, marks: Marks::default() }, Entry { ty: self.st.close_ty(mty, &[xv]), marks: Marks::default() }];
+        let es = vec![Entry { ty: star }, Entry { ty: self.st.close_ty(mty, &[xv]) }];
         let tb = self.sig_mk(false, es);
         self.st.brep_names.entry(tb).or_insert(vec!["X".into(), "m".into()]);
         self.check_brep(tb)?;
@@ -1461,7 +1461,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for q in 0..2 {
             let ty = self.sig_mor_ty(tb, &ups, &tau, &ht, q)?;
-            let vv = self.st.fresh_var(&format!("h{}", q), ty, Marks::default());
+            let vv = self.st.fresh_var(&format!("h{}", q), ty);
             hv.push(vv);
             ht.push(self.st.var(vv));
         }
@@ -1496,7 +1496,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for q in 0..2 {
             let ty = self.sig_mor_ty(tb, &ups, &tau, &ht, q)?;
-            let vv = self.st.fresh_var(&format!("h{}", q), ty, Marks::default());
+            let vv = self.st.fresh_var(&format!("h{}", q), ty);
             hv.push(vv);
             ht.push(self.st.var(vv));
         }

@@ -94,7 +94,7 @@ check "right-first maps to left-first" (x y z : *) (f f' : x -> y) (g g' : y -> 
   : right_first(x, y, z, f, f', g, g', a, b) -> left_first(x, y, z, f, f', g, g', a, b) := ?
 fail "left-first does not map back" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
   : left_first(x, y, z, f, f', g, g', a, b) -> right_first(x, y, z, f, f', g, g', a, b) := ?
-check "… unless the later factor is pseudo (PS-fac)" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')^ps
+check "… unless the later factor is pseudo (PS-fac)" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
   : left_first(x, y, z, f, f', g, g', a, b) -> right_first(x, y, z, f, f', g, g', a, b) := ?
 
 -- ---------------------------------------------------------------------------
@@ -125,7 +125,7 @@ check "under a layering, then the interchanger" (x y z : *) (f f' : x -> y) (g g
   : beta_first(a, b) -> alpha_first(a2, b) := rw(m)
 fail "… but not against the interchanger" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a a2 : f -> f') (m : a -> a2) (b : g -> g')
   : alpha_first(a, b) -> beta_first(a2, b) := rw(m)
-check "… unless the later factor is pseudo" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a a2 : f -> f') (m : a -> a2) (b : g -> g')^ps
+check "… unless the later factor is pseudo" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a a2 : f -> f') (m : a -> a2) (b : g -> g')
   : alpha_first(a, b) -> beta_first(a2, b) := rw(m)
 
 -- the Gray hexagon of 03-gray-cube-eh by rw over its three interchangers,
@@ -169,9 +169,9 @@ check "a cell at two non-parallel positions of a 3-cell goal" (m : top -> N)
 
 -- backwards is written rev(c) (as Lean's ←); without it the error says
 -- that rev would apply
-check "backwards with an inv cell" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a')^inv
+check "backwards with an inv cell" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a') {inv_m : Inv(m)}
   : vcomp(a', id2(g)) -> a := rw(rev(m))
-fail "backwards needs rev" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a')^inv
+fail "backwards needs rev" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a') {inv_m : Inv(m)}
   : vcomp(a', id2(g)) -> a := rw(m)
 fail "backwards with a lax cell" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a')
   : vcomp(a', id2(g)) -> a := rw(rev(m))
@@ -207,19 +207,19 @@ fail "… but its other parameters must be determined" (x y : *) (f g : x -> y) 
 -- goes through the inverse of the step, and an object with arrows both ways
 -- is refused.
 let prod (A B : *) := Lim{ (a b : *) | A, B }
-let comma {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c)^inv | A, C, B, F, G }
+let comma {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c) {inv_g : Inv(g)} | A, C, B, F, G }
 check "in a product leg" (W A B : *) (u u2 : W -> A) (v : W -> B) (s : u -> u2)
   : Lam(prod(A, B); W; u, v) -> Lam(prod(A, B); W; u2, v) := rw(s)
 check "in a product leg, inside a composite" (V W A B : *) (g : V -> W) (u u2 : W -> A) (v : W -> B) (s : u -> u2)
   : comp(g, Lam(prod(A, B); W; u, v)) -> comp(g, Lam(prod(A, B); W; u2, v)) := rw(s)
 check "comma, leg a (source of f): forward" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (k : W -> C) (v : W -> B)
-  (p : k -> comp(u, F)) (q : k -> comp(v, G))^inv (s : u -> u2)
+  (p : k -> comp(u, F)) (q : k -> comp(v, G)) {inv_q : Inv(q)} (s : u -> u2)
   : Lam(comma(F, G); W; u, k, v, p, q) -> Lam(comma(F, G); W; u2, k, v, vcomp(p, whiskR(s, F)), q) := rw(s)
 check "a cell inside an arrow leg" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (k : W -> C) (v : W -> B)
-  (p p2 : k -> comp(u, F)) (q : k -> comp(v, G))^inv (t : p -> p2)
+  (p p2 : k -> comp(u, F)) (q : k -> comp(v, G)) {inv_q : Inv(q)} (t : p -> p2)
   : Lam(comma(F, G); W; u, k, v, p, q) -> Lam(comma(F, G); W; u, k, v, p2, q) := rw(t)
 check "leg at the target of the arrows: through the inverse" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (k k2 : W -> C) (v : W -> B)
-  (p : k -> comp(u, F)) (q : k -> comp(v, G))^inv (s : k -> k2)^inv
+  (p : k -> comp(u, F)) (q : k -> comp(v, G)) {inv_q : Inv(q)} (s : k -> k2) {inv_s : Inv(s)}
   : Lam(comma(F, G); W; u, k, v, p, q) -> Lam(comma(F, G); W; u, k2, v, vcomp(inv_l(s), p), vcomp(inv_l(s), q)) := rw(s)
 let lcospan {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c) | A, C, B, F, G }
 fail "… not for a lax step" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (k k2 : W -> C) (v : W -> B)
@@ -230,10 +230,10 @@ let chain {A B C : *} (F : A -> B) (G : B -> C) := Lim{ (a b c : *) (f : a -> b)
 -- into it gets the leg inv_r(s) ; c_j and the component from the inverse law
 -- inv_l(inv_ρ(s)) : id ⇛ s · inv_r(s); with the target known, the inverse step
 check "middle leg, invertible step" (W A B C : *) (F : A -> B) (G : B -> C) (u : W -> A) (k k2 : W -> B) (v : W -> C)
-  (p : k -> comp(u, F)) (q : v -> comp(k, G)) (s : k -> k2)^inv
+  (p : k -> comp(u, F)) (q : v -> comp(k, G)) (s : k -> k2) {inv_s : Inv(s)}
   : Lam(chain(F, G); W; u, k, v, p, q) -> Lam(chain(F, G); W; u, k2, v, vcomp(inv_r(s), p), vcomp(q, whiskR(s, G))) := rw(s)
 check "middle leg, into the target" (W A B C : *) (F : A -> B) (G : B -> C) (u : W -> A) (k k2 : W -> B) (v : W -> C)
-  (p : k2 -> comp(u, F)) (q : v -> comp(k2, G)) (s : k -> k2)^inv
+  (p : k2 -> comp(u, F)) (q : v -> comp(k2, G)) (s : k -> k2) {inv_s : Inv(s)}
   : Lam(chain(F, G); W; u, k, v, vcomp(inv_r(inv_l(s)), p), vcomp(q, whiskR(inv_l(s), G))) -> Lam(chain(F, G); W; u, k2, v, p, q) := rw(s)
 fail "middle leg, lax step" (W A B C : *) (F : A -> B) (G : B -> C) (u : W -> A) (k k2 : W -> B) (v : W -> C)
   (p : k -> comp(u, F)) (q : v -> comp(k, G)) (s : k -> k2) (s2 : k2 -> k)
@@ -241,23 +241,23 @@ fail "middle leg, lax step" (W A B C : *) (F : A -> B) (G : B -> C) (u : W -> A)
 
 -- inside the model of a rec: the cone of the identity of the carrier, whose
 -- structure cells the kernel asks to be inv (a strong model morphism)
-check "inside a model" (m m2 : top -> N) (e : m -> m2)^inv : add(m) -> add(m2) := rw(e)
-check "inside a model, inside a composite" (m m2 n : top -> N) (e : m -> m2)^inv : comp(n, add(m)) -> comp(n, add(m2)) := rw(e)
-check "inside a model, backwards" (m m2 : top -> N) (e : m2 -> m)^inv : add(m) -> add(m2) := rw(rev(e))
-check "inside a model: a structure map" (A : *) (a : top -> A) (f g : A -> A) (e : f -> g)^inv : rec(N; A, a, f) -> rec(N; A, a, g) := rw(e)
+check "inside a model" (m m2 : top -> N) (e : m -> m2) {inv_e : Inv(e)} : add(m) -> add(m2) := rw(e)
+check "inside a model, inside a composite" (m m2 n : top -> N) (e : m -> m2) {inv_e : Inv(e)} : comp(n, add(m)) -> comp(n, add(m2)) := rw(e)
+check "inside a model, backwards" (m m2 : top -> N) (e : m2 -> m) {inv_e : Inv(e)} : add(m) -> add(m2) := rw(rev(e))
+check "inside a model: a structure map" (A : *) (a : top -> A) (f g : A -> A) (e : f -> g) {inv_e : Inv(e)} : rec(N; A, a, f) -> rec(N; A, a, g) := rw(e)
 fail "… not for a lax step (the cone needs strong morphisms)" (A : *) (a : top -> A) (f g : A -> A) (e : f -> g) : rec(N; A, a, f) -> rec(N; A, a, g) := rw(e)
 
 -- models with cell variables: the components there are computed as in the
 -- cone rule; a 3-cell can rewrite a cell entry
 let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
 let D1 := Mu{ (X : *) (s t : top -> X) (a : s -> t) }
-check "inside a model with a cell variable: at the loop" (A : *) (x : top -> A) (m m2 : x -> x) (e : m -> m2)^inv : rec(S; A, x, m) -> rec(S; A, x, m2) := rw(e)
+check "inside a model with a cell variable: at the loop" (A : *) (x : top -> A) (m m2 : x -> x) (e : m -> m2) {inv_e : Inv(e)} : rec(S; A, x, m) -> rec(S; A, x, m2) := rw(e)
 -- moving a point moves the cell variables at it (S75(e″)): one ending there
 -- is extended by the step, one starting there gets inv_r(step) and the
 -- inverse law; a lax step is refused by the cone rule (cells must be inv)
-check "… a point at the end of a cell variable" (A : *) (x y t : top -> A) (e : t -> y)^inv (a : x -> t) : rec(D1; A, x, t, a) -> rec(D1; A, x, y, vcomp(a, e)) := rw(e)
-check "… a point at the start of a cell variable" (A : *) (x y t : top -> A) (e : x -> y)^inv (a : x -> t) : rec(D1; A, x, t, a) -> rec(D1; A, y, t, vcomp(inv_r(e), a)) := rw(e)
-check "… a point into the target" (A : *) (x y t : top -> A) (e : x -> y)^inv (a : y -> t) : rec(D1; A, x, t, vcomp(inv_r(inv_l(e)), a)) -> rec(D1; A, y, t, a) := rw(e)
+check "… a point at the end of a cell variable" (A : *) (x y t : top -> A) (e : t -> y) {inv_e : Inv(e)} (a : x -> t) : rec(D1; A, x, t, a) -> rec(D1; A, x, y, vcomp(a, e)) := rw(e)
+check "… a point at the start of a cell variable" (A : *) (x y t : top -> A) (e : x -> y) {inv_e : Inv(e)} (a : x -> t) : rec(D1; A, x, t, a) -> rec(D1; A, y, t, vcomp(inv_r(e), a)) := rw(e)
+check "… a point into the target" (A : *) (x y t : top -> A) (e : x -> y) {inv_e : Inv(e)} (a : y -> t) : rec(D1; A, x, t, vcomp(inv_r(inv_l(e)), a)) -> rec(D1; A, y, t, a) := rw(e)
 fail "… not for a lax step" (A : *) (x y t : top -> A) (e : t -> y) (a : x -> t) : rec(D1; A, x, t, a) -> rec(D1; A, x, y, vcomp(a, e)) := rw(e)
 
 -- negative controls

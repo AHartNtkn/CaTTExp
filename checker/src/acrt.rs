@@ -26,7 +26,7 @@ impl Checker {
         for &v in &g.vs {
             let vt = self.st.vars[v as usize].ty;
             let lt = self.st.subst_ty(vt, &map, &mut memo);
-            es.push(Entry { ty: lt, marks: Marks::default() });
+            es.push(Entry { ty: lt });
         }
         let lty = self.st.subst_ty(ty, &map, &mut memo);
         let names: Vec<String> = g.vs.iter().map(|&v| self.st.vars[v as usize].name.clone()).collect();
@@ -1083,7 +1083,7 @@ impl Checker {
             for &v in &all {
                 let vt = self.st.vars[v as usize].ty;
                 let lt = self.st.subst_ty(vt, &map, &mut memo);
-                es.push(Entry { ty: lt, marks: Marks::default() });
+                es.push(Entry { ty: lt });
             }
             let lty = self.st.subst_ty(ty, &map, &mut memo);
             let h = self.mk_head(es, lty, &key);
@@ -1624,11 +1624,11 @@ impl Checker {
         }
         let n = uniq.len();
         let tys: Vec<TyId> = uniq.iter().map(|x| self.infer(x.1)).collect::<R<Vec<_>>>()?;
-        let dummy = { let st = self.st.star; let v = self.st.fresh_var("_occ", st, Marks::default()); self.st.var(v) };
+        let dummy = { let st = self.st.star; let v = self.st.fresh_var("_occ", st); self.st.var(v) };
         let mut dep = vec![vec![false; n]; n];
         // j occurs in i's type outside the other atoms (as it will after
         // abstraction)
-        let dummy2 = { let st = self.st.star; let v = self.st.fresh_var("_occ2", st, Marks::default()); self.st.var(v) };
+        let dummy2 = { let st = self.st.star; let v = self.st.fresh_var("_occ2", st); self.st.var(v) };
         for j in 0..n {
             let mut seed1: HashMap<(TmId, u32), TmId> = HashMap::new();
             if abs_order { for k in 0..n { if k != j { seed1.insert((uniq[k].1, 0), dummy2); } } }
@@ -1673,7 +1673,7 @@ impl Checker {
             let mut memo = seed.clone();
             let pick = self.st.pick_vars(&gone);
             let atab = self.st.replace_ty(at, &pick, &mut memo);
-            let v = self.st.fresh_var(nm, atab, Marks::default());
+            let v = self.st.fresh_var(nm, atab);
             let vt = self.st.var(v);
             seed.insert((a, 0), vt);
             gone.push(a);
@@ -1862,7 +1862,7 @@ impl Checker {
                         let vt = ck.st.vars[v as usize].ty;
                         let tt = tag_ty(ck, vt, d, g)?;
                         let name = ck.st.vars[v as usize].name.clone();
-                        let c = ck.st.fresh_var(&name, tt, Marks::default());
+                        let c = ck.st.fresh_var(&name, tt);
                         ck.lin.as_mut().unwrap().base.insert(c, v);
                         Ok(ck.st.var(c))
                     } else {
@@ -1921,7 +1921,7 @@ impl Checker {
             if t == star { continue; }
             let tt = tag_ty(self, t, dorder, &mut g)?;
             let name = self.st.vars[v as usize].name.clone();
-            let nv = self.st.fresh_var(&name, tt, Marks::default());
+            let nv = self.st.fresh_var(&name, tt);
             g.newv.insert(v, self.st.var(nv));
             mids.push((v, nv, tt));
         }
@@ -1964,7 +1964,7 @@ impl Checker {
                 let fv = if let Some(&(fv, _)) = fs.iter().find(|x| x.1 == ft && ft != star) { fv } else {
                     let k = fs.len();
                     let name = format!("{}{}", nm(self, d), "′".repeat(k));
-                    let fv = self.st.fresh_var(&name, ft, Marks::default());
+                    let fv = self.st.fresh_var(&name, ft);
                     finals.get_mut(&d).unwrap().push((fv, ft));
                     orig.insert(fv, d);
                     names.insert(fv, name);
@@ -1978,7 +1978,7 @@ impl Checker {
         let mut mfin: HashMap<VarId, VarId> = HashMap::new();
         for &(v, nv, tt) in &mids {
             let ft = fmap(self, &fin, tt);
-            let fv = self.st.fresh_var(&self.st.vars[v as usize].name.clone(), ft, Marks::default());
+            let fv = self.st.fresh_var(&self.st.vars[v as usize].name.clone(), ft);
             let fvt = self.st.var(fv);
             fin.insert(nv, fvt);
             mfin.insert(v, fv);
@@ -2005,7 +2005,7 @@ impl Checker {
         for &v in all {
             let vt = self.st.vars[v as usize].ty;
             let lt = self.st.subst_ty(vt, &map, &mut memo);
-            es.push(Entry { ty: lt, marks: Marks::default() });
+            es.push(Entry { ty: lt });
         }
         let lty = self.st.subst_ty(ty, &map, &mut memo);
         let c = self.st.ctxs.intern(es.clone());
@@ -2504,7 +2504,7 @@ impl Checker {
         let mt = self.whisk_r(mx, th)?;
         let b = { let x = self.esym1(kk)?; self.coh_abs(x)? };
         let r = self.comp(b, mt)?;
-        let (abe, abe2) = (self.st.strip_ev(abe), self.st.strip_ev(abe2));
+        let (abe, abe2) = (abe, abe2);
         {}
         let ex = self.abs_arg(abe)?;
         let ex2 = self.abs_arg(abe2)?;
@@ -2537,7 +2537,7 @@ impl Checker {
         let abe = cra[cra.len() - 3];
         let b = { let x = self.esym1(kk)?; self.coh_abs(x)? };
         let r = self.comp(b, mx)?;
-        let (abe, abe2) = (self.st.strip_ev(abe), self.st.strip_ev(abe2));
+        let (abe, abe2) = (abe, abe2);
         let ex = self.abs_arg(abe)?;
         let ex2 = self.abs_arg(abe2)?;
         let (_, _, cx) = self.eq_ends(ex)?;
@@ -2580,7 +2580,7 @@ impl Checker {
         stack.extend(ex.iter().copied());
         while let Some(t) = stack.pop() {
             if !seen.insert(t) { continue; }
-            let t = self.st.strip_ev(t);
+            let t = t;
             // '=' : kept as a term over the atoms inside it (not abstracted)
             if extra.iter().any(|x| x.1 == t && x.0.starts_with('=')) {
                 if let Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) = self.st.tmd(t).clone() { stack.extend(a); }
@@ -3315,19 +3315,18 @@ impl Checker {
         let kl0 = self.acs_sg_pub(SgK::ArrK0, f.clone())?;
         let kl1 = self.acs_sg_pub(SgK::ArrK1, f.clone())?;
         let kli = self.acs_sg_pub(SgK::ArrKi, f.clone())?;
-        let m0 = Marks::default();
         let mk = |ck: &mut Checker| -> R<(Vec<VarId>, Vec<TmId>)> {
-            let dv = ck.st.fresh_var("d", cty, m0);
+            let dv = ck.st.fresh_var("d", cty);
             let d = ck.st.var(dv);
             let c0 = ck.arrow_end(bi, d, g, 1)?;
             let c1 = ck.arrow_end(bi, d, g, 2)?;
             let t0 = ck.st.ty(Ty::Eqv(tp, c0, p));
             let t1 = ck.st.ty(Ty::Eqv(tp, c1, q));
-            let d0v = ck.st.fresh_var("d0", t0, m0);
-            let d1v = ck.st.fresh_var("d1", t1, m0);
+            let d0v = ck.st.fresh_var("d0", t0);
+            let d1v = ck.st.fresh_var("d1", t1);
             let (d0, d1) = (ck.st.var(d0v), ck.st.var(d1v));
             let (_, _, ti) = ck.arrow_cells_ty(bi, d, g, p, q, r, tp, tr, d0, d1)?;
-            let div = ck.st.fresh_var("di", ti, m0);
+            let div = ck.st.fresh_var("di", ti);
             let di = ck.st.var(div);
             Ok((vec![dv, d0v, d1v, div], vec![d, d0, d1, di]))
         };
@@ -3381,18 +3380,17 @@ impl Checker {
         let kl0 = self.acs_sg_pub(SgK::ArrK0, f.clone())?;
         let kl1 = self.acs_sg_pub(SgK::ArrK1, f.clone())?;
         let kli = self.acs_sg_pub(SgK::ArrKi, f.clone())?;
-        let m0 = Marks::default();
-        let dv = self.st.fresh_var("d", cty, m0);
+        let dv = self.st.fresh_var("d", cty);
         let d = self.st.var(dv);
         let c0 = self.arrow_end(bi, d, g, 1)?;
         let c1 = self.arrow_end(bi, d, g, 2)?;
         let t0 = self.st.ty(Ty::Eqv(tp, c0, p));
         let t1 = self.st.ty(Ty::Eqv(tp, c1, q));
-        let d0v = self.st.fresh_var("d0", t0, m0);
-        let d1v = self.st.fresh_var("d1", t1, m0);
+        let d0v = self.st.fresh_var("d0", t0);
+        let d1v = self.st.fresh_var("d1", t1);
         let (d0, d1) = (self.st.var(d0v), self.st.var(d1v));
         let (_, _, ti) = self.arrow_cells_ty(bi, d, g, p, q, rr, tp, tr, d0, d1)?;
-        let div = self.st.fresh_var("di", ti, m0);
+        let div = self.st.fresh_var("di", ti);
         let di = self.st.var(div);
         let sub = |ck: &mut Checker, t: TmId, to: &[TmId]| -> TmId {
             let mut memo: HashMap<(TmId, u32), TmId> = HashMap::new();

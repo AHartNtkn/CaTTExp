@@ -75,7 +75,7 @@ impl Checker {
         }
         let ty = self.infer(t)?;
         let gty = self.au_ty(au, ty)?;
-        let v = self.st.fresh_var("ι", gty, Marks::default());
+        let v = self.st.fresh_var("ι", gty);
         au.orig.insert(v, t);
         au.vty.insert(v, gty);
         Ok(self.st.var(v))
@@ -695,7 +695,7 @@ impl Checker {
             };
             let bt = self.au_resolve_ty(&au, au.vty[&vx]);
             let mty = self.st.arr(bt, rx, ry);
-            let m = self.st.fresh_var("μ", mty, Marks::default());
+            let m = self.st.fresh_var("μ", mty);
             au.orig.insert(m, extra.unwrap().4);
             au.vty.insert(m, mty);
             vars.push(m);
@@ -715,7 +715,7 @@ impl Checker {
         for (k, &i) in order.iter().enumerate() {
             let mut memo = HashMap::new();
             let lty = self.st.subst_ty(gty[i], &map, &mut memo);
-            es.push(Entry { ty: lty, marks: Marks::default() });
+            es.push(Entry { ty: lty });
             let l = self.st.lvl(k as u32);
             map.insert(vars[i], l);
         }
@@ -773,7 +773,7 @@ impl Checker {
             return self.comp_head(k);
         }
         let tk = self.kcell_ty_pub(k);
-        let e = |ty: TyId| Entry { ty, marks: Marks::default() };
+        let e = |ty: TyId| Entry { ty };
         let l = |me: &mut Checker, j: u32| me.st.lvl(j);
         let mut es = self.sphere_pub(k);
         let sph: Vec<TmId> = (0..2 * k).map(|j| self.st.lvl(j)).collect();

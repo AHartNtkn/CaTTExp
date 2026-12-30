@@ -143,7 +143,7 @@ impl Checker {
     /// it mentions a carrier
     fn sig_src_part(&mut self, es: &[Entry], j: usize, x: TmId) -> (u32, bool) {
         let star = self.st.star;
-        let mk: Vec<VarId> = (0..j).map(|k| self.st.fresh_var(&format!("μ{}", k), star, Marks::default())).collect();
+        let mk: Vec<VarId> = (0..j).map(|k| self.st.fresh_var(&format!("μ{}", k), star)).collect();
         let mt: Vec<TmId> = mk.iter().map(|&v| self.st.var(v)).collect();
         let xm = self.st.open_tm(x, &mt);
         let n = (0..j).rev().find(|&k| self.st.mentions_var(xm, &mk[k..k + 1])).map_or(0, |k| k + 1);
@@ -249,11 +249,8 @@ impl Checker {
                 }
                 let k = self.st.open_star(&s.k, &gtm);
                 for q in 0..s.size() {
-                    if !es[at + q].marks.is_empty() {
-                        return Err(format!("signature entry {}: entries carry no marks (labels are entries of type ≡)", nm(at + q)));
-                    }
                     let ty = self.st.open_ty(es[at + q].ty, &gtm);
-                    let v = self.st.fresh_var(&nm(at + q), ty, Marks::default());
+                    let v = self.st.fresh_var(&nm(at + q), ty);
                     gens.push(v);
                     gtm.push(self.st.var(v));
                 }
@@ -270,9 +267,6 @@ impl Checker {
             if let (Some(d), None, true) = (valued, pending, table) {
                 return Err(format!("signature entry {}: {} ends in a carrier over ⋆, so the next entry is its value", nm(j), nm(d)));
             }
-            if !e.marks.is_empty() {
-                return Err(format!("signature entry {}: entries carry no marks (labels are entries of type ≡)", nm(j)));
-            }
             let ty = self.st.open_ty(e.ty, &gtm);
             if table && !last {
                 if let Some((d, dt, lhs, base)) = pending.take() {
@@ -288,7 +282,7 @@ impl Checker {
                     if !ok {
                         return Err(format!("signature entry {}: {} ends in a carrier over an object, so the next entry is o : {} ≡ w", nm(j), nm(d), self.pp(lhs)));
                     }
-                    let v = self.st.fresh_var(&nm(j), ty, Marks::default());
+                    let v = self.st.fresh_var(&nm(j), ty);
                     gens.push(v);
                     pl.all.push(v);
                     gtm.push(self.st.var(v));
@@ -297,7 +291,7 @@ impl Checker {
                 // p : X → B right after the carrier X, B over Γ
                 if let Ty::Arr(s0, x, bb) = self.st.tyd(ty).clone() {
                     if s0 == star && j > 0 && es[j - 1].ty == star && gtm.last() == Some(&x) && self.fixed(bb, &pl) {
-                        let v = self.st.fresh_var(&nm(j), ty, Marks::default());
+                        let v = self.st.fresh_var(&nm(j), ty);
                         gens.push(v);
                         pl.all.push(v);
                         let vt = self.st.var(v);
@@ -325,7 +319,7 @@ impl Checker {
                     }
                 }
                 if !table {
-                    let v = self.st.fresh_var(&nm(j), ty, Marks::default());
+                    let v = self.st.fresh_var(&nm(j), ty);
                     gens.push(v);
                     pl.all.push(v);
                     gtm.push(self.st.var(v));
@@ -352,7 +346,7 @@ impl Checker {
                     return Err(format!("signature entry {} is not first: a first entry ends in a carrier", nm(j)));
                 }
             }
-            let v = self.st.fresh_var(&nm(j), ty, Marks::default());
+            let v = self.st.fresh_var(&nm(j), ty);
             gens.push(v);
             pl.all.push(v);
             let vt = self.st.var(v);
@@ -391,7 +385,6 @@ impl Checker {
 
     fn eqv_whisk(&mut self, t: TmId, args: &[TmId]) -> R<TmId> {
         let star = self.st.star;
-        let m0 = Marks::default();
         let tt = self.infer(t)?;
         let Ty::Eqv(base, u, v) = self.st.tyd(tt).clone() else { return Err("internal: eqv_whisk".into()) };
         let (ins, out) = self.op_parts(base).ok_or("whiskering a cell of type ≡ between multimaps")?;
@@ -406,7 +399,7 @@ impl Checker {
         }
         let mut vs: Vec<VarId> = vec![];
         let nv = |ck: &mut Checker, nm: &str, ty: TyId, vs: &mut Vec<VarId>| -> TmId {
-            let v = ck.st.fresh_var(nm, ty, m0);
+            let v = ck.st.fresh_var(nm, ty);
             vs.push(v);
             ck.st.var(v)
         };
@@ -439,7 +432,7 @@ impl Checker {
         let mut es = vec![];
         for &v in &vs {
             let vt = self.st.vars[v as usize].ty;
-            es.push(Entry { ty: self.st.subst_ty(vt, &map, &mut memo), marks: m0 });
+            es.push(Entry { ty: self.st.subst_ty(vt, &map, &mut memo) });
         }
         let lty = self.st.subst_ty(ty, &map, &mut memo);
         let h = self.mk_head(es, lty, "whisk≡");
@@ -662,7 +655,7 @@ impl Checker {
         let mut tt: Vec<TmId> = vec![];
         for k in 0..j {
             let ty = if es[k].ty == star { star } else { self.st.open_ty(es[k].ty, &tt) };
-            let v = self.st.fresh_var(&format!("τ{}", k), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("τ{}", k), ty);
             tv.push(v);
             tt.push(self.st.var(v));
         }
@@ -672,7 +665,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for k in 0..self.sig_ncomps(b, j) {
             let ty = self.sig_mor_ty(b, sg, &tt, &ht, k)?;
-            let v = self.st.fresh_var(&format!("h{}", k), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("h{}", k), ty);
             tv.push(v);
             ht.push(self.st.var(v));
         }
@@ -852,7 +845,7 @@ impl Checker {
         let (blk, tt) = self.sig_generic(b, sg, j)?;
         let ht: Vec<TmId> = blk[j..].iter().map(|&v| self.st.var(v)).collect();
         let tyj = self.st.open_ty(es[j].ty, &tt);
-        let x = self.st.fresh_var("τj", tyj, Marks::default());
+        let x = self.st.fresh_var("τj", tyj);
         let xt = self.st.var(x);
         let cm = self.sig_maps(b, &ht);
         let mc = Mc { b, sg: sg.to_vec(), mor: Some((tt.clone(), ht.clone())) };
@@ -1013,7 +1006,7 @@ impl Checker {
         let mut h: Vec<TmId> = vec![];
         for i in 0..self.sig_comps(b).len() {
             let ty = self.sig_mor_ty(b, from, to, &h, i)?;
-            let v = self.st.fresh_var(&format!("h{}", i), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("h{}", i), ty);
             h.push(self.st.var(v));
         }
         let co = self.st.open_ty(c, &h);

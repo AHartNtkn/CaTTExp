@@ -10,8 +10,8 @@
 import "prelude.ktt"
 
 let prod (A B : *) := Lim{ (a : *) (b : *) | A, B }
-coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
-coh gpdid (X : *) (Y : *)^{trunc 1} (u : X -> Y) : u -> u
+let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)
+let gpdid {X : *} {Y : *} {trunc_Y : Trunc(Y, 1)} (u : X -> Y) : u -> u := id2(u)
 
 -- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
 -- is not built, so the checker refuses it; a development takes the filler as a

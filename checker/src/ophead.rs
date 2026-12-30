@@ -88,7 +88,7 @@ impl Checker {
         let mut nes = vec![];
         for &old in &perm {
             let t = self.op_ty(es[old].ty, &inv)?;
-            nes.push(Entry { ty: t, marks: es[old].marks });
+            nes.push(Entry { ty: t });
         }
         let nty = self.op_ty(hd.ty, &inv)?;
         let c = self.st.ctxs.intern(nes);

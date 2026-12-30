@@ -24,11 +24,11 @@ fail coh dbl_comp (x y : *) (f : x -> y) (z : *) (g : y -> z) : dbl(f, g) -> com
 -- parameters, and its arguments must carry the parameters' marks
 opaque Marks
 let keep {x y : *} {f g : x -> y} (a : f -> g) : f -> g := a
-let keepi {x y : *} {f g : x -> y} (a : f -> g)^inv : f -> g := a
+let keepi {x y : *} {f g : x -> y} (a : f -> g) {inv_a : Inv(a)} : f -> g := a
 end Marks
-check "an inv parameter makes the opaque cell inv" (x y : *) (f g : x -> y) (a : f -> g)^inv
+check "an inv parameter makes the opaque cell inv" (x y : *) (f g : x -> y) (a : f -> g) {inv_a : Inv(a)}
   : g -> f := inv_l(keepi(a))
-fail "an unmarked parameter does not" (x y : *) (f g : x -> y) (a : f -> g)^inv
+fail "an unmarked parameter does not" (x y : *) (f g : x -> y) (a : f -> g) {inv_a : Inv(a)}
   : g -> f := inv_l(keep(a))
 fail "arguments must carry the parameters' marks" (x y : *) (f g : x -> y) (a : f -> g)
   : f -> g := keepi(a)

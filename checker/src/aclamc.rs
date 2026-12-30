@@ -129,7 +129,6 @@ impl Checker {
         let ci = self.plug(sig, &ws, &[ii])?;
         let phi = self.mv(ci, kap[0], kap[1])?;
         self.cone_lamc_of.insert(phi, (b, w, c.to_vec(), c2.to_vec(), m.to_vec()));
-        self.ac_lamc_cyl.insert(phi, m.to_vec());
         Ok(AcLamc { phi, ci, l2, sgt, um, ws, tl, ends })
     }
 
@@ -399,7 +398,7 @@ impl Checker {
             let mut ok = stl.is_empty() && matches!(self.st.tyd(es1[0].ty), Ty::Star);
             let mut out = vec![es1[0].clone()];
             if ok {
-                let v0 = self.st.fresh_var("X", star, Marks::default());
+                let v0 = self.st.fresh_var("X", star);
                 let mut gens: Vec<VarId> = vec![v0];
                 let mut gts: Vec<TmId> = vec![self.st.var(v0)];
                 let mut img: Vec<Option<TmId>> = vec![None; n];
@@ -408,7 +407,7 @@ impl Checker {
                     let nt = if self.cone_legs_at(b, k).is_some() {
                         match self.st.tyd(t).clone() {
                             Ty::Arr(a, x, d) if a == star && x == gts[0] => {
-                                let dv = self.st.fresh_var(&format!("D{}", k), star, Marks::default());
+                                let dv = self.st.fresh_var(&format!("D{}", k), star);
                                 sub.insert(dv, d);
                                 let dt = self.st.var(dv);
                                 img[k] = Some(dt);
@@ -420,7 +419,7 @@ impl Checker {
                         let (ix, iy, th) = self.ac_arrow_ends(b, k)?;
                         let (Some(dx), Some(dy)) = (img[ix], img[iy]) else { ok = false; break; };
                         let tt = self.st.arr(star, dx, dy);
-                        let fv = self.st.fresh_var(&format!("θ{}", k), tt, Marks::default());
+                        let fv = self.st.fresh_var(&format!("θ{}", k), tt);
                         sub.insert(fv, th);
                         let ft = self.st.var(fv);
                         thv[k] = Some(ft);
@@ -430,9 +429,9 @@ impl Checker {
                     };
                     let mut memo = HashMap::new();
                     if self.st.subst_ty(nt, &sub, &mut memo) != t { ok = false; break; }
-                    let ev = self.st.fresh_var(&format!("e{}", k), nt, Marks::default());
+                    let ev = self.st.fresh_var(&format!("e{}", k), nt);
                     let ty = self.st.close_ty(nt, &gens);
-                    out.push(Entry { ty, marks: es1[k].marks.clone() });
+                    out.push(Entry { ty });
                     gens.push(ev);
                     gts.push(self.st.var(ev));
                 }
@@ -459,8 +458,8 @@ impl Checker {
                 let mut a2 = vec![w]; a2.extend_from_slice(&gc2);
                 (self.st.open_ty(ges[k].ty, &a1), self.st.open_ty(ges[k].ty, &a2))
             };
-            let vc = self.st.fresh_var(&format!("c{}", k), tc, Marks::default());
-            let vc2 = self.st.fresh_var(&format!("c'{}", k), tc2, Marks::default());
+            let vc = self.st.fresh_var(&format!("c{}", k), tc);
+            let vc2 = self.st.fresh_var(&format!("c'{}", k), tc2);
             let (xc, xc2) = (self.st.var(vc), self.st.var(vc2));
             gc.push(xc);
             gc2.push(xc2);
@@ -481,7 +480,7 @@ impl Checker {
                 let a = self.infer(s)?;
                 self.st.arr(a, s, t)
             };
-            let vm = self.st.fresh_var(&format!("m{}", k), tm, Marks::default());
+            let vm = self.st.fresh_var(&format!("m{}", k), tm);
             gm.push(self.st.var(vm));
             sub.insert(vm, m[k - 1]);
         }

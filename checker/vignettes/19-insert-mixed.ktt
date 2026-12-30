@@ -20,7 +20,7 @@ let loop : base -> base := LamC(S; top; l)
 check "loop map thrice" : comp(comp(succ, succ), succ) -> comp(succ, comp(succ, succ)) := id2(comp(comp(succ, succ), succ))
 check "same map, three times" (n : top -> N) : comp(comp(add(n), add(n)), add(n)) -> comp(add(n), comp(add(n), add(n))) := id2(comp(comp(add(n), add(n)), add(n)))
 check "loop 2-cell thrice" : vcomp(vcomp(loop, loop), loop) -> vcomp(loop, vcomp(loop, loop)) := id3(vcomp(vcomp(loop, loop), loop))
-check "DES next to its cell" (x y : *) (f g : x -> y) (a : f -> g)^inv : vcomp(vcomp(a, inv_l(a)), a) -> vcomp(a, vcomp(inv_l(a), a)) := id3(vcomp(vcomp(a, inv_l(a)), a))
+check "DES next to its cell" (x y : *) (f g : x -> y) (a : f -> g) {inv_a : Inv(a)} : vcomp(vcomp(a, inv_l(a)), a) -> vcomp(a, vcomp(inv_l(a), a)) := id3(vcomp(vcomp(a, inv_l(a)), a))
 check "interchange of a BREP cell with itself" (n : top -> N)
   : vcomp(whiskL(comp(succ, add(n)), add_s(n)), whiskR(add_s(n), comp(add(n), succ)))
     -> vcomp(whiskR(add_s(n), comp(succ, add(n))), whiskL(comp(add(n), succ), add_s(n)))
@@ -39,7 +39,7 @@ check "h_s with the coherences left out" (m n : top -> N) : comp(succ, comp(add(
   := vcomp(whiskR(add_s(n), add(m)), whiskL(add(n), add_s(m)))
 check "h_s at m = n (repeated leaves)" (n : top -> N) : comp(succ, comp(add(n), add(n))) -> comp(comp(add(n), add(n)), succ)
   := vcomp(whiskR(add_s(n), add(n)), whiskL(add(n), add_s(n)))
-check "parallel DES cells" (x y : *) (f g : x -> y) (a b : f -> g)^inv
+check "parallel DES cells" (x y : *) (f g : x -> y) (a b : f -> g) {inv_a : Inv(a)} {inv_b : Inv(b)}
   : vcomp(vcomp(inv_l(a), b), inv_l(a)) -> vcomp(inv_l(a), vcomp(b, inv_l(a)))
   := id3(vcomp(vcomp(inv_l(a), b), inv_l(a)))
 let gen : N -> N := rec(N; N, zero, succ)

@@ -141,7 +141,7 @@ impl Checker {
         let mut vs = vec![];
         for (j, e) in es.iter().enumerate() {
             let ty = self.st.open_ty(e.ty, &vals);
-            let v = self.st.fresh_var(&nm(j), ty, Marks::default());
+            let v = self.st.fresh_var(&nm(j), ty);
             vs.push(v);
             vals.push(self.st.var(v));
         }
@@ -397,7 +397,7 @@ impl Checker {
         if es[0].ty != star {
             return vec![];
         }
-        let w = self.st.fresh_var("W", star, Marks::default());
+        let w = self.st.fresh_var("W", star);
         let (mut vs, mut vals, mut to) = (vec![w], vec![self.st.var(w)], vec![]);
         for e in &es[1..3] {
             let t = self.st.open_ty(e.ty, &vals);
@@ -405,7 +405,7 @@ impl Checker {
                 Ty::Arr(s0, a, c) if s0 == star && a == vals[0] && !self.st.mentions_var(c, &vs) => to.push(c),
                 _ => return vec![],
             }
-            let v = self.st.fresh_var("e", t, Marks::default());
+            let v = self.st.fresh_var("e", t);
             vals.push(self.st.var(v));
             vs.push(v);
         }

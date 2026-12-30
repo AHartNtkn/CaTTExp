@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- uni_y over BREP with BrepCoh, over any base (CBase) and shape (ledger S52 (b3), B.1 step 5;
--- notes/brep-uni-y.md), at an operation y : X_j → X_i of a map-only
+-- notes/archive/brep-uni-y.md), at an operation y : X_j → X_i of a map-only
 -- telescope Δ (BREP syntax), in the generic context Γ of uni_y's
 -- arguments: a model σ and model morphisms h, h′ out of the generic
 -- model (`CaTTExp.Binder.BrepUniYTr` builds Γ and substitutes the

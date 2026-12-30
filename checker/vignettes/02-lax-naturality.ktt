@@ -9,11 +9,11 @@ let alpha_first {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') 
   := vcomp(whiskR(a, g), whiskL(f', b))
 
 -- the interchanger: one operation-case coherence over ΣD¹ ∨ ΣD¹, accepted
--- with no marks (exact here: F_V = 𝔉 on two globes, spec §2.7)
+-- without any data (exact here: F_V = 𝔉 on two globes, spec §2.7)
 coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
   : beta_first(a, b) -> alpha_first(a, b)
 
--- its reverse is rejected whatever the marks (requirement 3)
+-- its reverse is rejected in every context (requirement 3)
 fail coh ich_rev (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
   : alpha_first(a, b) -> beta_first(a, b)
 
@@ -45,7 +45,7 @@ fail "lax naturality has no inverse" (T B C : *) (x y : T -> B) (u : x -> y) (F 
   : alpha_first(u, al) -> beta_first(u, al)
   := inv_l(nat(u, al))
 
--- pseudo: mark α ps, and (PS-fac) makes the naturality cell invertible
+-- pseudo: α has the entries of `ps`, and (PS-fac) makes the naturality cell invertible
 check "pseudo naturality" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) {ps_al : Ps(al)}
   : alpha_first(u, al) -> beta_first(u, al)
   := inv_l(nat(u, al))

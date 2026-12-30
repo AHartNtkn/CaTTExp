@@ -42,8 +42,3 @@ check "a map out of ℤ is unique" (A : *) (a : top -> A) (t t' t'' : A -> A) (l
   (h h_z h_s h_p h_l h_q h_r : Mor{ Z | Z, zero, succ, predl, ups(Z; l), predr, ups(Z; r) | A, a, t, t', l, t'', r }) : liftS(Z; A, a, t, t', l, t'', r; X) == h
   := Unit{ Z | A, a, t, t', l, t'', r | [k k1 k2 k3 k4 k5 k6 => liftS(Z; A, a, t, t', l, t'', r; X) == k] | h, h_z, h_s, h_p, h_l, h_q, h_r | refl(liftS(Z; A, a, t, t', l, t'', r; X)) }
 
--- ℤ is a set (T-init with the inv mark)
-let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)
--- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
--- is not built, so the checker refuses it; a development takes the filler as a
--- hypothesis

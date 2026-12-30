@@ -185,7 +185,6 @@ pub enum Expr {
     /// name[args] — full kernel substitution
     Sub(String, Vec<Expr>, usize),
     Lim(Vec<Binder>, Vec<Expr>),
-    Mu(Vec<Binder>),
     /// `First{ Δ }` / `Last{ Δ }`: a signature of sheet §6 and its first
     /// (μΔ) or last (∀Δ) structure
     Sig(Option<bool>, Vec<Binder>),
@@ -438,7 +437,6 @@ impl Parser {
                 }
                 self.expect("}")?;
                 self.expect(if implicit { "}" } else { ")" })?;
-                self.no_marks()?;
                 for (i, n) in names.iter().enumerate() {
                     let ty = Type::MorAt(Box::new(d.clone()), parts[0].clone(), parts[1].clone(), i, names[..i].to_vec());
                     out.push(Binder { names: vec![n.clone()], ty, implicit });
@@ -456,7 +454,6 @@ impl Parser {
             }
             if let Some(d) = self.datum()? {
                 self.expect(if implicit { "}" } else { ")" })?;
-                self.no_marks()?;
                 for n in &names {
                     for (i, s) in d.parts().iter().enumerate() {
                         out.push(Binder { names: vec![format!("{}.{}", n, s)], ty: Type::Datum(d.clone(), i, n.clone()), implicit });
@@ -466,7 +463,6 @@ impl Parser {
             }
             let ty = self.ty()?;
             self.expect(if implicit { "}" } else { ")" })?;
-            self.no_marks()?;
             out.push(Binder { names, ty, implicit });
         }
         Ok(out)
@@ -550,15 +546,6 @@ impl Parser {
             return Err(format!("line {}: a cell between families is given as (m, c)", line));
         }
         Ok(ws)
-    }
-
-    /// The marks of the old surface (`^inv`, `^ps`, `^{grpd k, trunc n,
-    /// linv p}`) are gone (S94): what they stood for is entries
-    fn no_marks(&mut self) -> PR<()> {
-        if self.is_sym("^") {
-            return Err(format!("line {}: marks are not syntax: write the entries, as (e : Inv(x)) for an invertible x, (e : Ps(x)) for a pseudo cell x, (g : Grpd(C, 1)) for the datum of a groupoid, (t : Trunc(C, n)) for a filler", self.line()));
-        }
-        Ok(())
     }
 
     /// `Inv(x)`, `Ps(x)`, `Mix(m)`, `Grpd(C, k)`, `Trunc(C, n)` as the type of a binder
@@ -739,9 +726,6 @@ impl Parser {
             self.pos += 1;
             return Ok(Expr::Glue(Box::new(b), cl, line));
         }
-        if self.is_id("Full") || self.is_id("Sub") {
-            return Err(format!("line {}: FULL and SUB are not formers of the kernel (spec §6: the full image and the core are derived)", line));
-        }
         if self.is_id("Nat") || self.is_id("NatB") || self.is_id("Unit") || self.is_id("UnitB") || self.is_id("ArrUnit") || self.is_id("ArrUnitB") || self.is_id("ResUnit") || self.is_id("ResUnitB") || self.is_id("Con") || self.is_id("ConB") {
             let kw = self.ident()?;
             self.expect("{")?;
@@ -795,13 +779,6 @@ impl Parser {
             self.expect("}")?;
             return Ok(Expr::Sig(last, ctx));
         }
-        if self.is_id("Mu") {
-            self.pos += 1;
-            self.expect("{")?;
-            let ctx = self.ctx()?;
-            self.expect("}")?;
-            return Ok(Expr::Mu(ctx));
-        }
         if let Some(Tok::Num(n)) = self.peek().cloned() {
             self.pos += 1;
             return Ok(Expr::Id(n.to_string(), line));
@@ -846,7 +823,7 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
                 idents_expr(x, out);
             }
         }
-        Expr::Mu(_) | Expr::Sig(..) | Expr::SgF(..) | Expr::Hole(_) => {}
+        Expr::Sig(..) | Expr::SgF(..) | Expr::Hole(_) => {}
         Expr::Glue(b, cl, _) => {
             idents_expr(b, out);
             for x in cl.iter().flat_map(|c| &c.2) {

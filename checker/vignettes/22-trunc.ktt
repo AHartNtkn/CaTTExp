@@ -37,28 +37,25 @@ let pfill {W : *} (C : *) {trunc_C : Trunc(C, -1)} (u v : W -> C) : u -> v
             beta(P1(C); W; u, v; y))
 check "any two maps into a proposition are related" (W C : *) {trunc_W : Trunc(W, -1)} {trunc_C : Trunc(C, -1)} (u v : W -> C)
   : u -> v := pfill(C, u, v)
--- and the filler is invertible, by (OBJ-k) at the grpd 1 of the telescope
+-- and the filler is invertible, by use₁ at the grpd₁ datum that it gives
 check "the filler is invertible" (W C : *) {trunc_W : Trunc(W, -1)} {trunc_C : Trunc(C, -1)} (u v : W -> C)
   : v -> u := inv_l(pfill(C, u, v))
 fail "an arbitrary object has no filler" (W C : *) {grpd_W : Grpd(W, 1)} {grpd_C : Grpd(C, 1)} (u v : W -> C)
   : u -> v := pfill(C, u, v)
 
 -- the witness producer at uses: a declared filler or a built T-lim/T-cum
--- filler; (T-init) and the rest are refused (K33)
-let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+-- filler. ℕ has its datum in vignette 184, which this file does not import
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
 let zero : top -> N := Lam(N; top; z)
 let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
-let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let S := First{ (X : *) (b : top -> X) (l : b -> b) }
 let propfill (C : *) {trunc_C : Trunc(C, -1)} : pi(P1(C); x) -> pi(P1(C); y) := trunc_C.fill
 let setfill (C : *) {trunc_C : Trunc(C, 0)} : pi(P2(C); f) -> pi(P2(C); g) := trunc_C.fill
 check "a declared filler is passed on" (C : *) {trunc_C : Trunc(C, 0)}
   : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
 check "(−2) gives (−1) with the same filler" (C : *) {trunc_C : Trunc(C, -2)}
   : pi(P1(C); x) -> pi(P1(C); y) := propfill(C)
--- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
--- is not built, so the checker refuses it; a development takes the filler as a
--- hypothesis
-fail "ℕ is a set: the witness is the (T-init) clause" : pi(P2(N); f) -> pi(P2(N); g) := setfill(N)
+fail "ℕ is a set: no datum is in scope" : pi(P2(N); f) -> pi(P2(N); g) := setfill(N)
 -- (T-lim) at level 0 (vignette 182)
 check "a product of sets is a set: the (T-lim) lemma" (A B : *) {trunc_A : Trunc(A, 0)} {trunc_B : Trunc(B, 0)}
   : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := setfill(prod(A, B))
@@ -66,9 +63,6 @@ check "a proposition is a set: the (T-cum) lemma" (C : *) {trunc_C : Trunc(C, -1
   : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
 -- nested: the inner use gets the outer filler, the outer use the clause
 let setfill2 (C : *) {trunc_C : Trunc(C, 0)} : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
--- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
--- is not built, so the checker refuses it; a development takes the filler as a
--- hypothesis
 fail "nested uses" : pi(P2(N); f) -> pi(P2(N); g) := setfill2(N)
 fail "ℕ is not a proposition" : pi(P1(N); x) -> pi(P1(N); y) := propfill(N)
 fail "the directed circle is not a set" : pi(P2(S); f) -> pi(P2(S); g) := setfill(S)
@@ -81,19 +75,14 @@ fail "two points of ℕ are not related" (u v : top -> N) : u -> v := pfill(N, u
 -- checked at each use, but the head's substitution does not keep it (README,
 -- "beyond the kernel")
 let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)
--- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
--- is not built, so the checker refuses it; a development takes the filler as a
--- hypothesis
-fail "a head at ℕ (T-init)" (m : top -> N) : m -> m := setid(m)
+fail "a head at ℕ" (m : top -> N) : m -> m := setid(m)
 check "a head at a declared set" (C : *) {trunc_C : Trunc(C, 0)} (m : top -> C) : m -> m := setid(m)
 fail "a head at the directed circle" (m : top -> S) : m -> m := setid(m)
 
--- ‖A‖_n is not a marked μ any more (spec §9.1): the sort carries no trunc
-
--- ‖A‖₋₁ = μ(X : *^{grpd 1}, i : A → X, sq : π₁ ⇒ π₂ over X × X), the
+-- ‖A‖₋₁ = First{ X with a grpd₁ datum, i : A → X, sq : π₁ ⇒ π₂ over X × X }, the
 -- hub-and-spoke squash (Theorem C): sq is a recursive cell constructor whose
 -- ends are projections of its source
-let sqA (A : *) := Mu{ (X : *) {grpd_X : Grpd(X, 1)} (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }
+let sqA (A : *) := First{ (X : *) {grpd_X : Grpd(X, 1)} (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }
 check "recursion into a proposition: the model's sq is its filler" (A : *) (C : *) {trunc_C : Trunc(C, -1)} (g : A -> C)
   : sqA(A) -> C := rec(sqA(A); C, g, propfill(C))
 -- a map out of the squash is determined by the structure it goes to
@@ -103,20 +92,18 @@ check "maps out of the squash are unique" (A D : *) {grpd_D : Grpd(D, 1)} (g : A
   := Unit{ sqA(A) | D, grpd_D.c, grpd_D.d, g, q | [k k1 k2 k3 k4 => rec(sqA(A); D, g, q) == k] | h, h_c, h_d, h_i, h_sq | refl(rec(sqA(A); D, g, q)) }
 fail "a model needs the filler" (A : *) (C : *) {grpd_C : Grpd(C, 1)} (g : A -> C) : sqA(A) -> C := rec(sqA(A); C, g)
 fail "without grpd 1 on the carrier it is not a proposition" (A : *)
-  : pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); x)
-    -> pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); y)
-  := propfill(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) })
+  : pi(P1(First{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); x)
+    -> pi(P1(First{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); y)
+  := propfill(First{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) })
 -- the squash is a proposition: its witness is its own sq (the generic
 -- model's constructor; its transport to a closed term is not built)
--- S94 (kernel-align): the squash filler is derived (spec sheet §9, §11) and its
--- filler is not built, so the checker refuses it; a development takes the
--- filler as a hypothesis
+-- vignette 186 has the datum of ‖A‖₋₁ as terms
 -- K-I24 (spec §9.3): a cell of Δ may have composite ends (a boundary
 -- correction); formation, recursion and β agree with Agda's INIT.
 -- (`cone` is not built at such a cell; `Unit{…}` states uniqueness.)
 check "a sq with composite ends is a boundary correction" (A : *) : *
-  := Mu{ (X : *) {grpd_X : Grpd(X, 1)} (f : X -> X) (sq : pi(prod(X, X); a) -> comp(pi(prod(X, X); a), f)) }
-let Bc := Mu{ (X : *) (z : top -> X) (f : X -> X) (c : comp(z, f) -> z) }
+  := First{ (X : *) {grpd_X : Grpd(X, 1)} (f : X -> X) (sq : pi(prod(X, X); a) -> comp(pi(prod(X, X); a), f)) }
+let Bc := First{ (X : *) (z : top -> X) (f : X -> X) (c : comp(z, f) -> z) }
 check "a cell with a composite end" : * := Bc
 check "recursion out of it" (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : comp(z2, f2) -> z2) : Bc -> C := rec(Bc; C, z2, f2, c2)
 fail "the model's cell must have the composite end" (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : z2 -> z2) : Bc -> C := rec(Bc; C, z2, f2, c2)
@@ -143,7 +130,7 @@ check "a witness after instantiation" (A B : *) {trunc_A : Trunc(A, -1)} {trunc_
 -- are identities of X. (‖A‖₁ in this form needs grpd₂ entries (S94); vignette
 -- 187 has it with entries of type ≡.) The filler of `trunc 1` is over P₃
 let P3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id(C), id2(id(C)), id2(id(C)) }
-let tr0 (A : *) := Mu{ (X : *) {grpd_X : Grpd(X, 1)} (i : A -> X) (sq : pi(P2(X); f) -> pi(P2(X); g)) }
+let tr0 (A : *) := First{ (X : *) {grpd_X : Grpd(X, 1)} (i : A -> X) (sq : pi(P2(X); f) -> pi(P2(X); g)) }
 let gpdfill (C : *) {trunc_C : Trunc(C, 1)} : pi(P3(C); a) -> pi(P3(C); b) := trunc_C.fill
 check "recursion from ‖A‖₀ into a set" (A : *) (C : *) {trunc_C : Trunc(C, 0)} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
 fail "recursion from ‖A‖₀ needs a set" (A : *) (C : *) {trunc_C : Trunc(C, 1)} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
@@ -153,7 +140,7 @@ fail "recursion from ‖A‖₀ needs a set" (A : *) (C : *) {trunc_C : Trunc(C,
 -- an arrow (Ar(X), with the identity of X as its diagram arrow) forms; since
 -- S77(m) the cone rule builds the source action's cone cell at the identity
 -- arrow (24-sources has the action spelled out and its controls)
-let arM (A : *) := Mu{ (X : *) (i : A -> X) (o : Lim{ (x y : *) (f : x -> y) | X, X, id(X) } -> X) }
+let arM (A : *) := First{ (X : *) (i : A -> X) (o : Lim{ (x y : *) (f : x -> y) | X, X, id(X) } -> X) }
 check "a map constructor with an arrow source forms" (A : *) : * := arM(A)
 let Ar (X : *) := Lim{ (x y : *) (f : x -> y) | X, X, id(X) }
 let aact {C D : *} (h : C -> D) : Ar(C) -> Ar(D)

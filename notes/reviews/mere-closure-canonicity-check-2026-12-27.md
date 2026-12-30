@@ -146,7 +146,7 @@ and not F_e. So the sources of the two sides no longer agree, and at m = 1 one h
 
 ## 6. A remark on the rule itself
 
-The generic premises make closure a test at points. With it, *a closed monic map of groupoids is invertible if a generic point lifts through it* (`directed-universe-local-descent.md` §3). The sheet lists tests at points as not available and not wanted (`spec/03-invertibility-markings.md` §3.8). This is no new strength: by claim (1) for terms, the test for closed maps is already admissible without a universe, since the translated lift is a section.
+The generic premises make closure a test at points. With it, *a closed monic map of groupoids is invertible if a generic point lifts through it* (`directed-universe-local-descent.md` §3). The sheet lists tests at points as not available and not wanted (`spec/03-invertible-cells.md` §3.8). This is no new strength: by claim (1) for terms, the test for closed maps is already admissible without a universe, since the translated lift is a section.
 
 ## 7. What carries over to another universe rule
 

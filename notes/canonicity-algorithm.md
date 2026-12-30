@@ -745,7 +745,8 @@ The program says "no value" and why. The reasons that a closed point can meet:
 1. signatures with an entry over ⋆. This is descent (§6), and needs values of the cells of the base;
 2. a leg whose source is X.N, with a base for its parameter;
 3. an input of C at (≡) that depends on the cell c and not only on its end;
-4. (img) and (fill), which the native checker does not have.
+4. (img) and (fill), which the native checker does not have;
+5. more than 200,000 steps. This is a limit of the program and not of the algorithm.
 
 ## 5. Open
 

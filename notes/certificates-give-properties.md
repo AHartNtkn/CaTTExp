@@ -75,7 +75,7 @@ By induction on n, simultaneously for both marks and all p:
 - **`dist`, `dist-pres`**: Step 5.
 - **`cocart`, `cart`**: Steps 2–4.
 - **Object marks and gap marks** are not on the fixed list as schemes. They are properties by `object-mark-certificates.md` (Lemma M for `mix`), and nothing here is needed for them.
-- **What would break Theorem P:** an evidence block whose cells are not all forced by the specific map. Examples are a free τ_r, or a CF-1 block for a general r. A proof-relevant clause would break it too, such as "∃ Z : ⋆" (`property-certificates.md` §4). The fixed list has neither. So a new mark added by the extension `declared-marks-extension.md` needs its own Step 2, and the format of §2 there (uniform ζ) is what it must supply.
+- **What would break Theorem P:** an evidence block whose cells are not all forced by the specific map. Examples are a free τ_r, or a CF-1 block for a general r. A proof-relevant clause would break it too, such as "∃ Z : ⋆" (`property-certificates.md` §4). The fixed list has neither. So a new mark added by the extension `archive/declared-marks-extension.md` needs its own Step 2, and the format of §2 there (uniform ζ) is what it must supply.
 
 ## 5. What a check should read first
 

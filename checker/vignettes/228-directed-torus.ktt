@@ -1,0 +1,46 @@
+-- Vignette 228 (notes/tensor-of-first-structures.md §4). The directed circle tensored
+-- with itself, and the directed torus. BN has one point and one arrow. T2 has one
+-- point, two arrows and one 2-cell p;q -> q;p: one entry for each pair of entries of BN.
+--   tor  : T2 -> BN ⊗ BN, with p from the second factor and q from the first
+--   sqT  : the multimap (I, I ▸ T2) that the 2-cell of T2 gives, by (arrow) at j = 0 and 1
+-- The two maps are not shown inverse here: that is Theorem 1 of the note, on paper.
+import "62-structures-and-morphisms.ktt"
+let I := Interval()
+let BN := First{ (X : *) (b : ( |> X)) (l : b -> b) }
+let T2 := First{ (X : *) (b : ( |> X)) (p : b -> b) (q : b -> b) (t : vcomp(p, q) -> vcomp(q, p)) }
+
+-- the total cell of two arrows, one in each input: the second input moves first
+coh xch (A B C : *) (m : (A, B |> C)) (a a' : ( |> A)) (x : a -> a') (b b' : ( |> B)) (y : b -> b')
+  : vcomp(mcomp(m; a, y), mcomp(m; x, b')) -> vcomp(mcomp(m; x, b), mcomp(m; a', y))
+fail coh xch_rev (A B C : *) (m : (A, B |> C)) (a a' : ( |> A)) (x : a -> a') (b b' : ( |> B)) (y : b -> b')
+  : vcomp(mcomp(m; x, b), mcomp(m; a', y)) -> vcomp(mcomp(m; a, y), mcomp(m; x, b'))
+
+-- the structure of T2 on the tensor
+let pr := mpair(BN, BN)
+let bb := mcomp(pr; ups(BN; b), ups(BN; b))
+let p2 : bb -> bb := mcomp(pr; ups(BN; b), ups(BN; l))
+let q1 : bb -> bb := mcomp(pr; ups(BN; l), ups(BN; b))
+let t12 : vcomp(p2, q1) -> vcomp(q1, p2) := xch(pr, ups(BN; l), ups(BN; l))
+let tor : T2 -> tensor(BN, BN) := liftS(T2; tensor(BN, BN), bb, p2, q1, t12; X)
+fail "the 2-cell has one direction" : vcomp(q1, p2) -> vcomp(p2, q1) := xch(pr, ups(BN; l), ups(BN; l))
+fail "the two loops cannot be exchanged" : T2 -> tensor(BN, BN) := liftS(T2; tensor(BN, BN), bb, q1, p2, t12; X)
+
+-- a square p ; q -> q ; p in any object is a multimap out of two arrows
+coh bk (A : *) (a a' b b' : ( |> A)) (e : a == b) (e' : a' == b') (q : b -> b') : a -> a'
+coh bk2 (A : *) (a a' b b' : ( |> A)) (e : a == b) (e' : a' == b') (q r : b -> b') (t : q -> r) : bk(e, e', q) -> bk(e, e', r)
+coh inA (A : *) (a0 b0 : ( |> A)) (e0 : a0 == b0) (a1 b1 : ( |> A)) (e1 : a1 == b1) (f : a0 -> a1) (a2 b2 : ( |> A)) (e2 : a2 == b2) (q : b1 -> b2)
+  : vcomp(f, bk(e1, e2, q)) -> bk(e0, e2, vcomp(mv(f, e0, e1), q))
+coh outA (A : *) (a0 b0 : ( |> A)) (e0 : a0 == b0) (a1 b1 : ( |> A)) (e1 : a1 == b1) (q : b0 -> b1) (a2 b2 : ( |> A)) (e2 : a2 == b2) (f : a1 -> a2)
+  : bk(e0, e2, vcomp(q, mv(f, e1, e2))) -> vcomp(bk(e0, e1, q), f)
+coh ar1 (A : *) (x y : ( |> A)) (f p : x -> y) (d : f == p) : f -> p
+coh ar2 (A : *) (x y : ( |> A)) (f p : x -> y) (d : f == p) : p -> f
+let sqm (A : *) (a0 a1 b : ( |> A)) (f : a0 -> a1) (e0 : a0 == b) (e1 : a1 == b) (p q : b -> b) (d : mv(f, e0, e1) == p) (t : vcomp(p, q) -> vcomp(q, p))
+  : vcomp(f, bk(e1, e1, q)) -> vcomp(bk(e0, e0, q), f)
+  := vcomp2(vcomp2(inA(e0, e1, f, e1, q), bk2(e0, e1, vcomp2(vcomp2(whiskR3(ar1(d), q), t), whiskL3(q, ar2(d))))), outA(e0, e0, q, e1, f))
+let ar (A : *) (b : ( |> A)) (p : b -> b) : I -> A := dlift(b, b, p)
+let sq (A : *) (b : ( |> A)) (p q : b -> b) (t : vcomp(p, q) -> vcomp(q, p)) : ar(A, b, p) ->[0] ar(A, b, p)
+  := dlift(ar(A, b, p), ar(A, b, p), bk(dlift0(b, b, p), dlift0(b, b, p), q), bk(dlift1(b, b, p), dlift1(b, b, p), q),
+           sqm(A, mcomp(ar(A, b, p); ups(I; x0)), mcomp(ar(A, b, p); ups(I; x1)), b, mcomp(ar(A, b, p); ups(I; i)), dlift0(b, b, p), dlift1(b, b, p), p, q, dlifti(b, b, p), t))
+let sqA (A : *) (b : ( |> A)) (p q : b -> b) (t : vcomp(p, q) -> vcomp(q, p)) : (I, I |> A) := dlift(ar(A, b, p), ar(A, b, p), sq(A, b, p, q, t))
+let sqT : (I, I |> T2) := sqA(T2, ups(T2; b), ups(T2; p), ups(T2; q), ups(T2; t))
+fail "the reversed square" (A : *) (b : ( |> A)) (p q : b -> b) (t : vcomp(q, p) -> vcomp(p, q)) : (I, I |> A) := sqA(A, b, p, q, t)

@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- S52(b4) step 1 for uni_y (notes/brep-type-preservation.md):
+-- S52(b4) step 1 for uni_y (notes/archive/brep-type-preservation.md):
 -- BrepUniYTr's image of uni_y commutes with substituting the
 -- parameters, for a closed telescope Δ (no parameters) and a generic
 -- cell scoped in its argument context. A Δ with parameters uses

@@ -76,9 +76,17 @@ Each move compares two cells X, Y over a generic context that contracts, and the
 **Inner gaps.** Let θ be in a gap q of (X⃗, Y⃗ ▸ C) with Y⃗ not empty, C with the `grpd_1` datum.
 - *Level ℓ reduces to level 1.* The step above works in every gap, and N is then a level-1 cell in the gap before the last I, with Y⃗ after it.
 - *Level 1 reduces to one cell.* Transposing X⃗ gives a cell in the first gap of (Y⃗ ▸ D), D := X⃗\C, and D has the datum, from use₁ at level 1 with several inputs. A cell in the first gap of (Y⃗ ▸ D) is the evaluation (I, I\D ▸ D) after a map Y⃗ → I\D. So all of them have Inv if that one cell has, for every D with the datum. Equivalently, the map D → I\D of constant arrows is invertible.
-- *That one cell is Lemma A1* (`reviews/components-test-check-2026-12-23.md` §3): D and I\D are groupoids, the map is monic, and each point of I\D is an arrow of D at ⊤, so it is a constant one by the last gap. The last step, that points decide, is (E′) on the sheet, which is derived from (fill) (§8). `kcheck` has (img), (fill) and (cubes) since 2026-12-30 (vignettes 208, 209), but not yet (E′).
+- *That one cell is Lemma A1*, Theorem A of `groupoid-on-the-right.md` (checked): for a groupoid D the map D → I\D is an equivalence.
+- *Corrected 2026-12-30: (E′) alone does not give it.* An earlier version of this section used the proof of `reviews/components-test-check-2026-12-23.md` §3 with (E′) for its test at a point. That test is at a point ⊤ → I\D, where a cell in the first gap is one in the last. (E′) asks for the lift over K := Core(I\D), so for a cell (I, K ▸ D) to be constant along I, with K after it. This is the claim itself, at a groupoid K (`core-and-points-operations.md` §2A, item 2). The square rule for cores does not help: it says that K ⊗ I ≃ K × I, with K on the left.
 - *Why no shorter way was found.* The square of i in I and an arrow of I\D would give the cell directly, since the arrows of I\D are invertible. But that needs them invertible in the *first* gap, which is the claim itself. The source clause for mix(P | Q) with the groupoid in Q has the same need.
 
-So inner gaps wait for (E′) in the checker, and then for Lemma A1 as a term. Theorem GT′ (`grpd-k-cotensor.md` §4) is not needed: `inner-gap-without-globes.md` replaces it.
+**What has to be written as terms,** in this order, from `groupoid-on-the-right.md` and `collage-equivalence-new-kernel.md`, with T := I ⊗ U over I, U a groupoid:
+1. The ends: the fibres of T over 0 and 1 are U (Lemma 1), and Core(I) ≃ ⊤ ⊔ ⊤ ((Ends), from (img) and the homs of I). Vignettes 163 to 173 have the arrows of I.
+2. (COLL′) for T: T is glued from its ends and its crossing arrows H. The comparison is fully faithful by descent, and then (E′) applies. (E′) is not in the checker yet.
+3. (coll) for [2] ⊗ U: its crossing arrows over 0 → 2 are the composites.
+4. The reversed arrow and its two composites (Lemma 2, Proposition 3), then (eqv), which vignette 127 has for the first gap. This is Theorem A.
+5. In the checker: the two reductions above, with the term of step 4 in the place of Inv(ev₁).
+
+Written so far, from step 1: the free arrow has no arrow from its end back to its start (vignette 237, `noback`; the arrow is in the last gap). Nothing else is written yet. Step 1 and the first half of step 2 do not need (E′). Theorem GT′ (`grpd-k-cotensor.md` §4) is not needed: `inner-gap-without-globes.md` replaces it.
 
 **`grpd_k` for k ≥ 2.** [checker-grpd-k.md](checker-grpd-k.md).

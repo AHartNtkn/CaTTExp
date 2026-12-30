@@ -1,5 +1,7 @@
 # Opaque definitions: opacity without postulates (2026-12-16, ledger S76)
 
+> **This note is about an earlier kernel**, which had a judgment for marks. In the present kernel invertibility is data, given by cells of type t ≡ u (`spec/03-invertible-cells.md`). So the interface of an opaque definition is its context and its types, and the clause (opq-mark) is not a rule: a definition is exported with the data that it is invertible as further entries (chapter 1, §1.6). §4.5 is about the present rules.
+
 *Thread "Add opaque definitions without postulates". Prompted by point 1 of the external "blind spot" review that Anthony forwarded on 2026-12-16: under `trust-policy.md` §4.2 every `let` is a transparent shared node, so a change to a proof can break clients that used its unfolding. Companion files: `checker/vignettes/19-opaque.ktt`, `20-opaque-refactor.ktt`, `checker/vignettes/opaque/`; Agda `archive/agda/src/CaTTExp/Opaque/`.*
 
 ## 0. Result

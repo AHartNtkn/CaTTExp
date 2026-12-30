@@ -47,7 +47,7 @@ It is functorial in A, and it is a presheaf because S(yw) = y S(w): a functor θ
 > **Proposition 1.** 𝓜_or is combinatorial, left proper and simplicial, and its cofibrations are the monomorphisms. It presents the ∞-category **Or** of univalent categories enriched in univalent (∞,ω)-categories with the lax Gray tensor.
 
 *Proof.* The first sentence is HTT Prop. A.3.7.3. A presheaf Z is local for (hom) iff every Z(a, b) is F-local, since Map(S(A), Z) is the sum over (a, b) of Map(A, Z(a, b)).
-1. Let 𝒲 be the ∞-category of univalent (∞,ω)-categories. It is a localisation of the flagged ones that is compatible with the Gray tensor (Campion, Thm 3.14, Cor. 3.15). So it is presentably monoidal. The objects of W_Θ are gaunt, so they lie in 𝒲, and they are dense in it since they are dense in the larger category.
+1. Let 𝒲 be the ∞-category of univalent (∞,ω)-categories. It is a localisation of the flagged ones that is compatible with the Gray tensor (Campion, Cor. 3.15). So it is presentably monoidal. The objects of W_Θ are gaunt, so they lie in 𝒲, and they are dense in it since they are dense in the larger category.
 2. By Gepner–Heine Thm 2.4.8 for W_Θ ⊂ 𝒲, the presheaves local for (Segal) and (hom) are the nerves of 𝒲-enriched categories. In that theorem enriched categories need not be univalent (their §2.1).
 3. For such a Z, Map(N𝔼, Z) = Map(N_Δ𝔼, UZ), and UZ is the Segal space of the underlying category. An enriched category is univalent iff its underlying category is, and that is locality for 𝔼 → ∗ (Gepner–Haugseng, Def. 5.2.2 and §5.4; Rezk §6). ∎
 
@@ -196,7 +196,7 @@ Input (G), the agreement of two published Gray tensors, is not needed (§1).
 |---|---|---|
 | Density: a presheaf on Θ(V) is a nerve iff it is Segal and its hom presheaves are nerves. Enriched categories there need not be univalent | Gepner–Heine arXiv:2510.10504v2, Thm 2.4.8, §§1.8, 2.1, Def. 2.5.3 | yes |
 | The orientation of the interchange square | the same, Def. 3.2.1, Rem. 3.2.3 | yes |
-| Rezk completion is compatible with the Gray tensor | Campion arXiv:2311.00205v1, Thm 3.14, Cor. 3.15 | yes |
+| Rezk completion is compatible with the Gray tensor | Campion arXiv:2311.00205v1, Cor. 3.15, with the proof of `gray-tensor-and-localisations.md` §4 | yes |
 | An enriched category is complete iff it is local for the walking equivalence | Gepner–Haugseng arXiv:1312.3178, Def. 5.2.2, Prop. 5.4.2 | yes |
 | A saturated class of monomorphisms with right cancellation that contains the spine inclusions contains the inner anodyne maps | Joyal–Tierney arXiv:math/0607820, Lemma 3.5 | yes |
 | Map(N𝔼, T) ≃ T_{hoequiv} for a Segal space; the complete Segal model structure is compatible with products | Rezk arXiv:math/9811037, Thms 6.2, 7.2 | yes |

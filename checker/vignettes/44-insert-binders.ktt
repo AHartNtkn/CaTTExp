@@ -10,9 +10,9 @@
 -- Every item is re-checked by the kernel.
 import "prelude.ktt"
 let top := Lim{ | }
-let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let S := First{ (X : *) (b : top -> X) (l : b -> b) }
 let base : top -> S := Lam(S; top; b)
-let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
 let zero : top -> N := Lam(N; top; z)
 let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
 let one : top -> N := comp(zero, succ)

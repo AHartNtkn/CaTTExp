@@ -1,5 +1,7 @@
 # Audit: kernel primitives that standard definitions could replace (ledger S78)
 
+> **This note is about an earlier kernel**, which had a judgment for marks. In the present kernel invertibility is data, given by cells of type t ≡ u (`spec/03-invertible-cells.md`). Its §4, on what a new former has to show, is still used (`open-issues.md`).
+
 *SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
 
 *Thread "Audit kernel primitives for missed definitions", 2026-12-16. Anthony, after S74: "I am surprised the truncation definition was missed. How was that possible, and was there anything else that obvious?"*
@@ -40,7 +42,7 @@ The datum says that C is a retract of its sub-object, with an invertible cell. T
 ```
 (SUB-tail)   τ = inv,  θ a cell of 𝒦(W, Sub(L; π)) of level > n   ⟹   θ inv
 ```
-This is (OBJ-k) at the sub-object and nowhere else, and it is sound by the same argument as (SUB-grpd): Sub(L; π) ∈ Cat_n, and Cat_n is an exponential ideal for the lax hom (Campion Thm 3.14) **[cited, as in spec §3.3]**. The `grpd_{n+1}` datum of Sub(L; π) is then derived: s := ⟨1_{Sub}⟩ by SUB-uni at h = 1_{Sub}, whose tail premise is (SUB-tail), and ε := ε_{1} from SUB-uni.
+This is (OBJ-k) at the sub-object and nowhere else, and it is sound by the same argument as (SUB-grpd): Sub(L; π) ∈ Cat_n, and Cat_n is an exponential ideal for the lax hom (Campion Cor. 3.15) **[cited, as in spec §3.3]**. The `grpd_{n+1}` datum of Sub(L; π) is then derived: s := ⟨1_{Sub}⟩ by SUB-uni at h = 1_{Sub}, whose tail premise is (SUB-tail), and ε := ε_{1} from SUB-uni.
 
 **Derived rules.**
 - **(OBJ-k), use.** Let C carry the `grpd_k` datum, and let θ be a cell of 𝒦(W, C) of level ≥ k. Then s_C ∘ θ is a cell of 𝒦(W, C^{≃k}) of level ≥ k, so it is `inv` by (SUB-tail), and ι ∘ s_C ∘ θ is `inv` by (OP-inv) (whiskering preserves `inv`). Conjugating by ε_C relates the two: the Gray cell of ε_C ⊗ θ has boundary built from ι ∘ s_C ∘ θ, θ and the components of ε_C, and it is `inv` because its argument ε_C is `inv` (an invertible transformation has invertible naturality cells, Lemma L; in the kernel this is a (COH) clause with an `inv` argument). Then θ is `inv` by (INV-fac). **[sketch]** To check when writing it out: the exact (COH) clause that makes ε_C ⊗ θ `inv` for unmarked θ, at every level of θ.

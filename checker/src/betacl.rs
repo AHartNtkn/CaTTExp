@@ -1,8 +1,7 @@
 //! The library heads of β on cells at an arrow entry of a cone (ledger
 //! S74(a′), S77(e); `notes/kernel-checker.md` K21): ordinary coherences,
 //! each checked by the side condition when first used, like any head.
-//! `acbca.rs` builds betaC at an arrow entry from them. (The old former
-//! `BetaCL` that used them directly was removed on 2026-12-29.)
+//! `acbca.rs` builds betaC at an arrow entry from them.
 use crate::check::{Checker, R};
 use crate::syntax::*;
 use crate::fxmap::{HashMap, New};

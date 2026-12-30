@@ -9,8 +9,8 @@
 --
 -- Part 1 writes the steps in the surface language at one input; part 2
 -- states the generic coherences the checker uses (src/grpd2.rs) at any
--- input J; part 3 checks that inv_l at level 2 now reads no label
--- (`--cohinv-audit`: legacy 0) for 1, 2 and 3 inputs; part 4 checks that
+-- input J; part 3 checks that inv_l at level 2 is built
+-- for 1, 2 and 3 inputs; part 4 checks that
 -- Inv of a let's parameter, substituted, is Inv of the argument.
 import "prelude.ktt"
 -- Part 1: the steps, at one input

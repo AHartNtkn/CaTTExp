@@ -1,5 +1,7 @@
 # Property certificates for grpd_k, linv_p, Trunc_n and mix
 
+> **This note is about an earlier kernel**, which had a judgment for marks. In the present kernel invertibility is data, given by cells of type t ≡ u (`spec/03-invertible-cells.md`). The results here are kept for the proofs that cite them.
+
 Status: argument level, 2026-12-22. Checked in `reviews/object-mark-certificates-check-2026-12-22.md` (CORRECT WITH FIXES; O1–O4 are applied). Owner: "Check the strict inner interchange proof". Ledger S91. Format: `property-certificates.md` §2 and spec §3.9, *Certificates: one format*.
 
 **Result.** All four have a certificate in the single format, with no extension of it.

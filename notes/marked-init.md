@@ -1,5 +1,7 @@
 # Lax model morphisms for INIT (marked INIT, ledger S44)
 
+> **This note is about an earlier kernel**, whose binding former was BREP. The present kernel has one rule for first and last structures (`spec/kernel-summary.md` §6). The results here are kept for the proofs that cite them.
+
 *Design notes, 2026-12-14. Owner: thread "Finish the universe-free ordinary-math rules" (UFREE). Question from the design-preference audit (`archive/design-preference-audit.md` §2.7): spec §9.3 makes INIT's model morphisms strong, and the recorded reason (pointed objects have no initial model under fully lax morphisms) covers only the all-lax case. What happens when morphisms are lax on unmarked variables and strong on marked ones, as for partially lax limits in chapter 6?*
 
 *Markers as in the other notes: **[proved here]** a proof written out here; **[sketch]** the steps are given but not every coherence is written; **[agda]** machine-checked; **[conj]** unproved.*

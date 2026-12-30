@@ -28,7 +28,7 @@ coh ichp (D A B C E : *) (h h' : (D, C |> E)) (b : h -> h') (f f' : (A, B |> C))
 coh closed (x z y : *) (f f' : (x, z |> y)) (a : f -> f') (c : ( |> z))
   : mcomp(f; _, c) -> mcomp(f'; _, c)
 -- a cell on g in the first slot, with only a nullary input to its right:
--- the word is w, ⟦g⟧ (the old clause "on the spine" refused it)
+-- the word is w, ⟦g⟧
 coh closed2 (w x z y : *) (f : (x, z |> y)) (g g' : w -> x) (a : g -> g') (c : ( |> z))
   : mcomp(f; g, c) -> mcomp(f; g', c)
 

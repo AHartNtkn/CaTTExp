@@ -69,7 +69,7 @@ That ℕ is a set (vignette 184) is used once, to read an arrow of ℕ as a cell
 
 ### The family of the cubes
 
-*Checked terms, vignettes 229 to 234. The Rocq checker accepts all items of 229 to 233; its run on 234 is not finished. No independent review yet.*
+*Checked terms, vignettes 229 to 234. The Rocq checker accepts all of their items. No independent review yet.*
 
 The object [Q, C] := ∀(q : W → ℕ, Q ↓ W → C) of the sheet's §8 has the right points at groupoids W, but not the right arrows: an arrow of it over k is a map out of I × Q_k, and T needs maps out of I ⊗ Q_k. So the family is given by its values:
 

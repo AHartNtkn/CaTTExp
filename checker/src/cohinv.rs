@@ -841,6 +841,9 @@ impl Checker {
         if let Some(r) = self.ps_try(t)? {
             return Ok(r);
         }
+        if let Some(r) = self.psn_try(t)? {
+            return Ok(r);
+        }
         if let Some(r) = self.mix_try(t)? {
             return Ok(r);
         }

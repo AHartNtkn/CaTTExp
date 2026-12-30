@@ -9,8 +9,8 @@ canonical one (rightmost ready vertex first) among them.
   picture_to_term.py --test KCHECK [N [FILE]]  for every positive picture with at most N
       vertices (arities at most 2, source width at most 2) and several layouts:
       kcheck types every layout, and refuses to insert a cell for a reversed drag;
-      how many drags it takes as a whiskered interchanger with insertion is counted
-      (the others need rebracketing inside an argument, which it does not insert).
+      how many drags it takes as a whiskered interchanger with insertion is counted,
+      and how many with `drag`, which knows the drawings but not these ends.
       Also one drag with 0 to 2 wires at each place, as one coherence, both ways.
       FILE receives the items that were checked.
 """
@@ -196,8 +196,10 @@ def test(kcheck, nmax):
                     if ok:
                         body.append(f'check "drag {pics}: {s} to {s2}" {arrow} := '
                                     f'mid3({start}, {drag_term(source, vertices, s, n)}, {end})')
+                        body.append(f'check "drawn drag {pics}: {s} to {s2}" {arrow} := drag')
                     else:
                         body.append(f'fail "back {pics}: {s} to {s2}" {arrow} := id3({t[p]})')
+                        body.append(f'fail "drawn back {pics}: {s} to {s2}" {arrow} := drag')
     path = join(dirname(abspath(__file__)), '..', 'checker', 'vignettes')
     with tempfile.NamedTemporaryFile('w', suffix='.ktt', dir=path) as f:
         f.write('\n'.join(body) + '\n')
@@ -209,9 +211,10 @@ def test(kcheck, nmax):
     lines = r.stdout.splitlines()
     count, why = {}, {}
     for k, x in enumerate(lines):
-        for kind in ('coh drag', 'fail coh back', 'check layout', 'check drag', 'fail back'):
+        for kind in ('coh drag', 'fail coh back', 'check layout', 'check drag', 'fail back',
+                     'check drawn drag', 'fail drawn back'):
             if x.startswith(kind):
-                if kind.startswith('fail'):
+                if kind in ('fail coh back', 'fail back'):
                     w = next((w for w in ('no cell of this type', 'no one-head insertion')
                               if w in lines[k + 1]), lines[k + 1][:200])
                     why[kind, w] = why.get((kind, w), 0) + 1

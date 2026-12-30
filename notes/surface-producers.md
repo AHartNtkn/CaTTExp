@@ -101,6 +101,10 @@ check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := 
 | a composite with a part that differs | (d ; μ) for d the distribution of a whisker | the congruence: h[σ] ≡ h[σ′] from σᵢ ≡ σ′ᵢ, one coherence over the context of h |
 | a name or a construction with an argument that differs | twice((f ; g) ; h) against twice(f ; (g ; h)) | (con) at ≡ over that argument. Later arguments whose type mentions it are moved along. Then the next argument |
 | a given cell whose own ends are composites | a : (f ; g) ; h → k under associators | each associator F′ → F becomes the arrow of one chosen F′ ≡ F, and then F and F′ are variables |
+| a composite in which one cell needs an end taken apart and another needs it whole | v₁ : s → w ; w′ next to v₂ : w → w″ | the factors with one value are matched, each is moved to one form, and then the factors and their ends are variables |
+| an argument whose type differs below its top boundary | mid(a, b, …) with b in another bracketing | the argument is whiskered by coherences at that level |
+| the second end of a goal s → u or s ≡ u with another type than s | a square (r ▹ h) ; h_b ≡ h_a ; r′ | u is moved to the type of s |
+| h preserves the entry r | r ; T(h) ≡ S(h) ; r′ where the kernel wants r⟨h⟩ ≡ S(h) ; r′ | the comparison r⟨h⟩ ≡ r ; T(h), see below |
 
 **What is refused.**
 
@@ -122,6 +126,17 @@ If step 1 fails, the index stays as it was written. So a failure costs an insert
 - Step 2 does not cover signatures with entries over ⋆.
 - For cells of dimension 2 or more, step 1 chooses the first cell it meets and does not build one from the value (K-2). The result depends on the value only, once one member of the class has been moved. If the first ones cannot be moved, whether two writings give one kernel object can depend on their order (D-5 of the same review).
 - A signature that mentions the variables of a displayed type is not looked at.
+
+**Maps that preserve an entry** (`gap.rs`, `nat_plain` and `nat_square`, vignette 271, added 2026-12-30). A map h out of `First{ … }` preserves an entry r when a cell compares r moved along h with the entry r′ of the other structure. The kernel writes the first as r⟨h⟩, an instance of (nat). The user writes a composite, and the elaborator puts the comparison in. No rule is added: the comparison is (nat) at its own type, given at 1_σ by (nat-β) and coherences.
+
+| Entry | What the user shows | The comparison |
+|---|---|---|
+| an operation r : S → T, with one or several inputs, or none | r ; T(h) ≡ S(h) ; r′ | r⟨h⟩ ≡ r ; T(h) |
+| a cell r : p → q, or r : p ≡ q, between composites p and q of operations | (r ▹ h) ; h_q ≡ h_p ; r′, for h_p and h_q the pastings of the cells for the operations in p and q | r⟨h⟩ ≡ h_p⁻¹ ; (r ▹ h) ; h_q |
+
+The same holds for maps into `Last{ … }`, on the other side. Uniqueness of the lift out of the object of natural numbers, of the lift into streams, and of the lift out of the free object with a unit e, a map s and a law e ; (s ; s) → e are then one line each, from the squares that a textbook asks for.
+
+*Limits.* The ends p and q have to be words of maps with one input (an entry that is a cell between maps with several inputs is refused), and r is a cell of dimension 2. For the other entries the user writes r⟨h⟩ as the kernel shows it.
 
 **Q0.3 is settled by the evidence of this section (2026-12-30): the surface is strict.** The comparison was:
 

@@ -97,3 +97,30 @@ coh fvl (A B : *) (f g : A -> B) (c : f == g) : vcomp(ab0(sy(c)), ab0(c)) == id0
 coh fvr (A B : *) (f g : A -> B) (c : f == g) : vcomp(ab0(c), ab0(sy(c))) == id0(f)
 let er0 : xc == xc := eqv(ab0(rr), ab0(sy(rr)), fvl(rr), ab0(sy(rr)), fvr(rr))
 check "r, by (eqv) in the first gap" : xc == xc := er0
+-- uniqueness cells after a composite of generators, or with generators in the
+-- ends: V has a point x and a map s, and s goes to the map of degree two
+let V := First{ (X : *) (s : X -> X) (x : T0 -> X) }
+let P := First{ (X : *) (s : X -> X) }
+let VX := car(V; X)
+let g2 := liftS(V; car(S; X), dS, sx; X)
+let gx := liftS(V; car(S; X), dS, sx; x)
+let gs := liftS(V; car(S; X), dS, sx; s)
+let uv : g2 == g2 := Unit{ V | car(S; X), dS, sx | [k ks kx => g2 == k] | g2, gs, tr(gx, sr) | rf(g2) }
+let cmS2 (W : *) (p : T0 -> car(S; X)) (g : car(S; X) -> W) := Nat{ O | car(S; X) | [t ; k => T0 -> t] | W | g | p }
+let agS (W : *) (p : T0 -> car(S; X)) (g : car(S; X) -> W) : cmS2(W, p, g) == comp(p, g) := Nat{ O | car(S; X) | [t ; k => cmS2(t, p, k) == comp(p, k)] | W | g | tr(NatB{ O | car(S; X) | [t ; k => T0 -> t] | p }, sy(ruE(p))) }
+let hx : comp(ups(V; x), g2) == sx := tr(sy(Nat{ P | VX, ups(V; s) | [t u ; k ku => Nat{ P | VX, ups(V; s) | [a b ; c cb => T0 -> a] | t, u | k, ku | ups(V; x) } == comp(ups(V; x), k)] | car(S; X), dS | g2, gs | tr(NatB{ P | VX, ups(V; s) | [a b ; c cb => T0 -> a] | ups(V; x) }, sy(ruE(ups(V; x)))) }), gx)
+let cmW (Y Z W : *) (p : Y -> Z) (g : Z -> W) := Nat{ O | Z | [t ; k => Y -> t] | W | g | p }
+let agW (Y Z W : *) (p : Y -> Z) (g : Z -> W) : cmW(Y, Z, W, p, g) == comp(p, g) := Nat{ O | Z | [t ; k => cmW(Y, Z, t, p, k) == comp(p, k)] | W | g | tr(NatB{ O | Z | [t ; k => Y -> t] | p }, sy(ruE(p))) }
+let hs : comp(ups(V; s), g2) == comp(g2, dS) := tr(wr(sy(luE(ups(V; s))), g2), tr(sy(agW(VX, VX, car(S; X), comp(id(VX), ups(V; s)), g2)), gs))
+let bS : comp(sx, dS) == sx := tr(sy(agS(car(S; X), sx, dS)), liftS(S; car(S; X), sx, tr(sr, sr); x))
+let xs := comp(ups(V; x), ups(V; s))
+let hxs : comp(xs, g2) == sx := tr(asE(ups(V; x), ups(V; s), g2), tr(wl(ups(V; x), hs), tr(sy(asE(ups(V; x), g2, dS)), tr(wr(hx, dS), bS))))
+check "r^-1, after x" : sx == sx := tr(sy(hx), tr(wl(ups(V; x), uv), hx))
+check "r^-1 . r^-1, after x ; s" : sx == sx := tr(sy(hxs), tr(wl(xs, uv), hxs))
+let hxs2 : comp(ups(V; x), comp(ups(V; s), g2)) == sx := tr(sy(asE(ups(V; x), ups(V; s), g2)), hxs)
+check "r^-1 . r^-1, whiskered twice" : sx == sx := tr(sy(hxs2), tr(wl(ups(V; x), wl(ups(V; s), uv)), hxs2))
+let uw : comp(xs, g2) == comp(xs, g2) := Unit{ V | car(S; X), dS, sx | [k ks kx => comp(xs, g2) == comp(xs, k)] | g2, gs, tr(gx, sr) | rf(comp(xs, g2)) }
+check "r^-1 . r^-1, with x ; s in the ends" : sx == sx := tr(sy(hxs), tr(uw, hxs))
+let uw2 : comp(ups(V; s), g2) == comp(ups(V; s), g2) := Unit{ V | car(S; X), dS, sx | [k ks kx => comp(ups(V; s), k) == comp(ups(V; s), g2)] | g2, gs, tr(gx, sr) | rf(comp(ups(V; s), g2)) }
+check "r . r, with s in the ends, after x" : sx == sx := tr(sy(hxs2), tr(wl(ups(V; x), uw2), hxs2))
+check "r^-4, after x ; s ; s" : sx == sx := tr(sy(tr(asE(xs, ups(V; s), g2), tr(wl(xs, hs), tr(sy(asE(xs, g2, dS)), tr(wr(hxs, dS), bS))))), tr(wl(comp(xs, ups(V; s)), uv), tr(asE(xs, ups(V; s), g2), tr(wl(xs, hs), tr(sy(asE(xs, g2, dS)), tr(wr(hxs, dS), bS))))))

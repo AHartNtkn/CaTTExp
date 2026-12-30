@@ -624,17 +624,17 @@ impl<'a> Pts<'a> {
                 return Ok((atoms, tr3(self.ck, c, r)?));
             }
             // a cell of a first structure before a map out of it, and a
-            // uniqueness cell after a generator
+            // uniqueness cell after generators
             for before in [false, true] {
-                let w = match if before { pre.last() } else { post.first() } {
-                    Some(&f) if before => self.cell_before(f, x)?,
-                    Some(&f) => self.cell_after(x, f)?,
+                let w = match post.first() {
+                    _ if before => self.cell_before(pre, x)?,
+                    Some(&f) => self.cell_after(x, f)?.map(|w| (w, 0)),
                     None => None,
                 };
-                let Some(w) = w else { continue };
-                let (pre2, post2) = if before { (&pre[..pre.len() - 1], post) } else { (pre, &post[1..]) };
+                let Some((w, k)) = w else { continue };
+                let (pre2, post2) = if before { (&pre[..pre.len() - k], post) } else { (pre, &post[1..]) };
                 let ck = &mut *self.ck;
-                let c1 = split(ck, pre, x, inv, post, before)?;
+                let c1 = split(ck, pre, x, inv, post, k)?;
                 let (_, rhs) = sides(ck, c1)?;
                 let (p1, p2) = unconj_parts(ck, rhs)?;
                 let y = sides(ck, w)?.1;
@@ -646,7 +646,7 @@ impl<'a> Pts<'a> {
                 // the pure cells of `split` have the ends of x as leaves
                 let (np, nq) = (pre.len(), post.len());
                 let fine = round(np, 1, nq);
-                let lifted = if before { round(np - 1, 2, nq) } else { round(np, 2, nq - 1) };
+                let lifted = if before { round(np - k, k + 1, nq) } else { round(np, 2, nq - 1) };
                 let (s, t) = sides(ck, x)?;
                 let (s, t) = if inv { (t, s) } else { (s, t) };
                 let mut tri = |m: TmId| coarse_tri(ck, &[pre, &[m], post].concat(), &fine, &lifted);

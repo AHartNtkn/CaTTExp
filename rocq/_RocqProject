@@ -547,9 +547,13 @@ Facts/IdentityCoherence.v
 Facts/TotalCellCoherence.v
 Facts/TopDegreeFillers.v
 Facts/TotalPieceTables.v
-Facts/TotalPieceCoherence.v
+Facts/GlobeTopIncidence.v
+Facts/PieceTopIncidence.v
+Facts/PositiveTotalCell.v
 Facts/TypedPieceFillers.v
 Facts/TypedPieceFrames.v
+Facts/TypedMapPieceFillers.v
+Facts/TypedPieceEquality.v
 Facts/OperationFreeTyping.v
 FreeStructure/DirectedComplex.v
 FreeStructure/ComplexOrder.v

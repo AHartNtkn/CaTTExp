@@ -41,6 +41,73 @@ Proof.
   rewrite outside. lia.
 Defined.
 
+Local Lemma koszul_sign_squared n : koszul_sign n * koszul_sign n = 1.
+Proof.
+  induction n; [reflexivity|]. cbn [koszul_sign]. rewrite Z.mul_opp_opp. exact IHn.
+Qed.
+
+Theorem tensor_boundary_primitive_right K L n m :
+  degree_bound K n -> degree_bound L m -> degree_boundary_primitive L m ->
+  degree_boundary_primitive (tensor_complex K L) (n + m).
+Proof.
+  intros left right [primitive spec].
+  exists (fun f '(a,b) =>
+    if Nat.eqb (dc_degree a) n
+    then koszul_sign n * primitive (fun b' => f (a,b')) b else 0).
+  intros f [a b] total.
+  change ((dc_degree a + dc_degree b)%nat = (n + m)%nat) in total.
+  assert (da : dc_degree a = n) by (pose proof (left a); pose proof (right b); lia).
+  assert (db : dc_degree b = m) by lia.
+  unfold boundary_test at 1.
+  change (evaluate (tensor_boundary K L (a,b))
+    (fun '(c,d) => if Nat.eqb (dc_degree c) n then
+      koszul_sign n * primitive (fun d' => f (c,d')) d else 0) = f (a,b)).
+  rewrite evaluate_tensor_boundary, da, Nat.eqb_refl.
+  assert (outside : evaluate (dc_boundary a)
+    (fun c => if Nat.eqb (dc_degree c) n then
+      koszul_sign n * primitive (fun d => f (c,d)) b else 0) = 0).
+  { transitivity (evaluate (dc_boundary a) (fun _ => 0)); [|apply evaluate_zero].
+    apply evaluate_agree. intros c k inside.
+    pose proof (dc_boundary_degree a c k inside) as dd.
+    assert (diff : dc_degree c <> n) by lia.
+    now rewrite (proj2 (Nat.eqb_neq _ _) diff). }
+  rewrite outside, evaluate_factor_left, Z.mul_assoc, koszul_sign_squared.
+  unfold boundary_test in spec. rewrite (spec _ b db). lia.
+Defined.
+
+Theorem tensor_product_degree_bound factors degrees :
+  Forall2 degree_bound factors degrees ->
+  degree_bound (tensor_product factors) (fold_right Nat.add O degrees).
+Proof.
+  induction 1 as [|K n Ks ns bound _ tail_bound].
+  - intros []; reflexivity.
+  - intros [a b]. change ((dc_degree a + dc_degree b <= n + fold_right Nat.add O ns)%nat).
+    apply Nat.add_le_mono; [apply bound|apply tail_bound].
+Qed.
+
+Theorem tensor_product_boundary_primitive prefix before K n suffix after :
+  Forall2 degree_bound prefix before ->
+  degree_bound K n ->
+  Forall2 degree_bound suffix after ->
+  degree_boundary_primitive K n ->
+  degree_boundary_primitive (tensor_product (prefix ++ K :: suffix))
+    (fold_right Nat.add O (before ++ n :: after)).
+Proof.
+  revert before. induction prefix as [|J Js IH]; intros [|m ms] matched
+    bounded_K bounded_suffix primitive; try solve [exfalso; inversion matched].
+  - cbn [app tensor_product fold_right]. apply tensor_boundary_primitive_left.
+    + exact bounded_K.
+    + now apply tensor_product_degree_bound.
+    + exact primitive.
+  - assert (bounded_J : degree_bound J m) by now inversion matched.
+    assert (bounded_Js : Forall2 degree_bound Js ms) by now inversion matched.
+    cbn [app tensor_product fold_right]. apply tensor_boundary_primitive_right.
+    + exact bounded_J.
+    + apply tensor_product_degree_bound.
+      apply Forall2_app; [exact bounded_Js|now constructor].
+    + now apply IH.
+Defined.
+
 Theorem separated_degree_fillers_unique K
     (decide : forall a b : dc_basis K, {a = b} + {a <> b}) n
     (x y : nu K n) (w w' : nu K (S n)) :

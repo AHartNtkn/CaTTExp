@@ -277,6 +277,21 @@ Fixpoint globe_height (P : globe) : nat :=
     end) branches
   end.
 
+(* Positive rows concatenate the preceding rows of the branches. *)
+Fixpoint globe_rows (P : globe) (i : nat) (side : bool) : list nat :=
+  match P with
+  | Glob s bs =>
+    match i with
+    | O => [if side then globe_last s bs else s]
+    | S j =>
+      (fix rows branches :=
+        match branches with
+        | [] => []
+        | (Q, _) :: tail => globe_rows Q j side ++ rows tail
+        end) bs
+    end
+  end.
+
 Definition globe_has_total_table D g A P :=
   forall (typed : globular D g A P), NoDup (globe_vars P) ->
   match P as p return globular D g A p -> Prop with
@@ -284,7 +299,8 @@ Definition globe_has_total_table D g A P :=
     exists (x : table (lambda_complex D A (Glob s bs) g shape)) source target,
       nu_cell _ (globe_height (Glob s bs)) x /\
       x O false = [source] /\ x O true = [target] /\
-      basis_name source = s /\ basis_name target = globe_last s bs
+      basis_name source = s /\ basis_name target = globe_last s bs /\
+      forall i side, map basis_name (x i side) = globe_rows (Glob s bs) i side
   end typed.
 
 Theorem globular_total_table D g :
@@ -305,7 +321,11 @@ Proof.
     pose proof (atom_cell _ _ _ atom) as cell_ok.
     pose proof (atom_top _ _ _ atom) as top.
     rewrite zero in cell_ok, top. split; [exact cell_ok|].
-    split; [exact (top false)|]. split; [exact (top true)|]. now split.
+    split; [exact (top false)|]. split; [exact (top true)|].
+    split; [exact name_s|]. split; [exact name_s|].
+    intros [|i] side.
+    + rewrite (top side), map_cons, name_s. now destruct side.
+    + rewrite (nu_truncate _ _ _ cell_ok (S i) side) by lia. reflexivity.
   - intros A s Q t bs inner IH dt tail IH_tail ds typed distinct.
     set (whole := Glob s ((Q,t)::bs)).
     set (rest := Glob t bs).
@@ -327,9 +347,9 @@ Proof.
     destruct (basis_lookup_present _ _ has_t) as (join & _ & name_join).
     pose proof (IH inner distinct_Q) as full_inner.
     destruct Q as [q qb].
-    destruct full_inner as (x & x_source & x_target & cell_x & _ & _ & _ & _).
+    destruct full_inner as (x & x_source & x_target & cell_x & _ & _ & _ & _ & rows_x).
     destruct (IH_tail dt shape_rest distinct_rest)
-      as (y & y_source & y_target & cell_y & from_y & to_y & name_left & name_right).
+      as (y & y_source & y_target & cell_y & from_y & to_y & name_left & name_right & rows_y).
     set (inj := named_inclusion _ _ inside_rest).
     set (K := lambda_complex D A whole g typed).
     set (X := suspend_table _ K (globe_branch_embed D g A whole (Glob q qb) s t typed inner inside_Q)
@@ -346,7 +366,18 @@ Proof.
       suspended transported eq_refl eq_refl target_left
       ltac:(unfold Y, map_table; now rewrite to_y)) as [composed [first last]].
     exists (compose K O X Y), source, (inj y_target).
-    split; [exact composed|]. repeat split; assumption.
+    split; [exact composed|]. split; [exact first|]. split; [exact last|].
+    split; [exact name_source|]. split; [exact name_right|].
+    intros [|i] side.
+    + destruct side.
+      * rewrite last, map_cons. exact (f_equal (fun a => [a]) name_right).
+      * rewrite first, map_cons. exact (f_equal (fun a => [a]) name_source).
+    + change (map basis_name (X (S i) side ++ Y (S i) side) =
+        globe_rows (Glob q qb) i side ++ globe_rows rest (S i) side).
+      rewrite map_app. unfold X, Y, suspend_table, map_table. rewrite !map_map.
+      change (map basis_name (x i side) ++ map basis_name (y (S i) side) =
+        globe_rows (Glob q qb) i side ++ globe_rows rest (S i) side).
+      now rewrite rows_x, rows_y.
 Qed.
 
 Theorem globe_height_bounds D g :
@@ -373,35 +404,145 @@ Qed.
 Definition vertex_globe_height V :=
   match V with Edge _ => O | Vertex P _ _ _ => globe_height P end.
 
-Theorem full_vertex_tables D vertices (typed : Forall (vertex_globular D) vertices) :
+Definition vertex_globe_rows V i side :=
+  match V with Edge _ => [] | Vertex P _ _ _ => globe_rows P i side end.
+
+(* The ambient vertex list indexes the labels that may occur in each table. *)
+Inductive canonical_vertex_tables D :
+  forall vertices (typed : Forall (vertex_globular D) vertices),
+    vertex_tables (vertex_complexes D vertices typed) -> Prop :=
+| canonical_vertex_tables_nil typed :
+    canonical_vertex_tables D [] typed vertex_tables_nil
+| canonical_vertex_tables_cons V vertices typed n
+    (x : nu (vertex_complex D V (Forall_inv typed)) n)
+    (tail : vertex_tables (vertex_complexes D vertices (Forall_inv_tail typed))) :
+    n = vertex_globe_height V ->
+    (forall i side, map (vertex_basis_name D V (Forall_inv typed)) (proj1_sig x i side) =
+      vertex_globe_rows V i side) ->
+    canonical_vertex_tables D vertices (Forall_inv_tail typed) tail ->
+    canonical_vertex_tables D (V :: vertices) typed (vertex_tables_cons _ _ n x tail).
+
+Theorem full_vertex_tables_canonical D vertices (typed : Forall (vertex_globular D) vertices) :
   Forall (fun V => NoDup (vertex_variables V)) vertices ->
   exists tables : vertex_tables (vertex_complexes D vertices typed),
     vertex_tables_degree _ tables = fold_right
-      (fun V n => (vertex_globe_height V + n)%nat) O vertices.
+      (fun V n => (vertex_globe_height V + n)%nat) O vertices /\
+    canonical_vertex_tables D vertices typed tables.
 Proof.
   revert typed. induction vertices as [|V vertices IH]; intros typed distinct.
-  - exists vertex_tables_nil. reflexivity.
-  - destruct (IH (Forall_inv_tail typed) (Forall_inv_tail distinct)) as [tail tail_grade].
+  - exists vertex_tables_nil. split; [reflexivity|constructor].
+  - destruct (IH (Forall_inv_tail typed) (Forall_inv_tail distinct)) as (tail & tail_grade & tail_rows).
     pose proof (Forall_inv typed) as shape.
     destruct V as [X|[a bs] g Y Ts]; [contradiction|].
     destruct (proj1 (globular_total_table D g) _ _ shape (Forall_inv typed) (Forall_inv distinct))
-      as (x & source & target & valid & _).
-    exists (vertex_tables_cons _ _ _ (exist _ x valid) tail).
-    cbn [vertex_tables_degree fold_right vertex_globe_height].
-    now rewrite tail_grade.
+      as (x & source & target & valid & _ & _ & _ & _ & rows).
+    exists (vertex_tables_cons _ _ _ (exist _ x valid) tail). split.
+    + cbn [vertex_tables_degree fold_right vertex_globe_height].
+      now rewrite tail_grade.
+    + constructor; [reflexivity|exact rows|exact tail_rows].
 Qed.
 
-Theorem piece_total_tensor D T (typed : planar D T) g :
+Lemma gap_factor_variables_nodup T g :
   NoDup (tree_vars T) ->
-  exists tables : vertex_tables (vertex_complexes D (gap_factors T g)
-    (gap_factors_typed D T g typed)),
-    vertex_tables_degree _ tables = fold_right
-      (fun V n => (vertex_globe_height V + n)%nat) O (gap_factors T g).
+  Forall (fun V => NoDup (vertex_variables V)) (gap_factors T g).
 Proof.
-  intro distinct. apply full_vertex_tables.
-  apply Forall_forall. intros V factor.
+  intros distinct. apply Forall_forall. intros V factor.
   apply (vertex_variables_nodup T V distinct).
   apply (Permutation_in V (word_vertices_exact T)).
   apply (gap_vertex_word T g).
   now apply gap_factors_spec in factor.
+Qed.
+
+Theorem piece_total_tensor_canonical D T (typed : planar D T) g :
+  NoDup (tree_vars T) ->
+  exists tables : vertex_tables (vertex_complexes D (gap_factors T g)
+    (gap_factors_typed D T g typed)),
+    vertex_tables_degree _ tables = fold_right
+      (fun V n => (vertex_globe_height V + n)%nat) O (gap_factors T g) /\
+    canonical_vertex_tables D (gap_factors T g) (gap_factors_typed D T g typed) tables.
+Proof.
+  intro distinct. apply full_vertex_tables_canonical.
+  now apply gap_factor_variables_nodup.
+Qed.
+
+(* Decode the tensor table into ordered lists of vertex declaration names. *)
+Fixpoint total_label_rows (vertices : list tree) (i : nat) (side : bool) : list (list nat) :=
+  match vertices with
+  | [] => match i with O => [[]] | S _ => [] end
+  | V :: rest =>
+    flat_map (fun j =>
+      map (fun '(name, labels) => name :: labels)
+        (list_prod (vertex_globe_rows V j side)
+          (total_label_rows rest (i - j)%nat (tensor_side j side))))
+      (seq 0 (S i))
+  end.
+
+Local Lemma map_flat_map_total {A B C} (f : B -> C) (h : A -> list B) xs :
+  map f (flat_map h xs) = flat_map (fun x => map f (h x)) xs.
+Proof.
+  induction xs; cbn [flat_map]; [reflexivity|now rewrite map_app, IHxs].
+Qed.
+
+Local Lemma tensor_product_labels D V vertices typed xs ys :
+  map (tensor_basis_names D (V :: vertices) typed) (list_prod xs ys) =
+  map (fun '(name, labels) => name :: labels)
+    (list_prod (map (vertex_basis_name D V (Forall_inv typed)) xs)
+      (map (tensor_basis_names D vertices (Forall_inv_tail typed)) ys)).
+Proof.
+  induction xs as [|a xs IH]; [reflexivity|].
+  change (map (tensor_basis_names D (V :: vertices) typed)
+      (map (fun b => (a,b)) ys ++ list_prod xs ys) =
+    map (fun '(name, labels) => name :: labels)
+      (map (fun labels => (vertex_basis_name D V (Forall_inv typed) a, labels))
+        (map (tensor_basis_names D vertices (Forall_inv_tail typed)) ys) ++
+       list_prod (map (vertex_basis_name D V (Forall_inv typed)) xs)
+         (map (tensor_basis_names D vertices (Forall_inv_tail typed)) ys))).
+  rewrite !map_app. apply f_equal2; [|exact IH].
+  rewrite !map_map.
+  apply map_ext. reflexivity.
+Qed.
+
+Theorem canonical_tensor_label_rows D vertices typed tables :
+  canonical_vertex_tables D vertices typed tables ->
+  forall i side,
+    map (tensor_basis_names D vertices typed)
+      (proj1_sig (tensor_vertex_tables (vertex_complexes D vertices typed) tables) i side) =
+    total_label_rows vertices i side.
+Proof.
+  intro canonical. induction canonical as [typed|V vertices typed n x tail height rows _ IH].
+  - now intros [|i] side.
+  - intros i side. cbn [tensor_vertex_tables proj1_sig total_label_rows]. unfold tensor_table.
+    rewrite map_flat_map_total. apply flat_map_ext. intro j.
+    rewrite tensor_product_labels, rows, IH. reflexivity.
+Qed.
+From CaTTExp.Facts Require Import TopDegreeFillers.
+
+Theorem vertex_complex_degree_bound D V (typed : vertex_globular D V) :
+  degree_bound (vertex_complex D V typed) (vertex_globe_height V).
+Proof.
+  intro b. rewrite vertex_basis_degree.
+  pose proof (vertex_basis_declared D V typed b) as present.
+  destruct V as [X|P g Y Ts]; [contradiction|].
+  exact (proj1 (globe_height_bounds D g) _ _ typed _ present).
+Qed.
+
+Theorem vertex_complexes_degree_bounds D vs (typed : Forall (vertex_globular D) vs) :
+  Forall2 degree_bound (vertex_complexes D vs typed) (map vertex_globe_height vs).
+Proof.
+  revert typed. induction vs as [|V rest IH]; intro typed; cbn [vertex_complexes map].
+  - constructor.
+  - constructor; [apply vertex_complex_degree_bound|apply IH].
+Qed.
+
+Definition vertices_height vs :=
+  fold_right (fun V n => (vertex_globe_height V + n)%nat) O vs.
+
+Theorem vertex_complexes_degree_bound D vs (typed : Forall (vertex_globular D) vs) :
+  degree_bound (tensor_product (vertex_complexes D vs typed)) (vertices_height vs).
+Proof.
+  assert (degree_sum : vertices_height vs =
+    fold_right Nat.add O (map vertex_globe_height vs)).
+  { clear typed D. unfold vertices_height. induction vs as [|V rest IH]; [reflexivity|].
+    cbn [map fold_right]. now rewrite IH. }
+  rewrite degree_sum. apply tensor_product_degree_bound, vertex_complexes_degree_bounds.
 Qed.

@@ -64,7 +64,7 @@ pub struct Pts<'a> {
     /// steps by kind, for the report
     pub steps: std::collections::BTreeMap<&'static str, usize>,
     memo: HashMap<(TmId, Vec<TmId>), (V, W)>,
-    rec_memo: HashMap<(BrepId, Vec<TmId>, u32), TmId>,
+    rec_memo: HashMap<(StructureId, Vec<TmId>, u32), TmId>,
     pat_memo: HashMap<(HeadId, Of), HeadId>,
     fuel: usize,
     /// the term has no free variables, so that no evaluation may stop
@@ -769,7 +769,7 @@ impl<'a> Pts<'a> {
     // first structures
 
     /// [σ]_X at a value υ_e(x⃗)
-    fn eliminate(&mut self, f: TmId, b: BrepId, xi: u32, sg: &[TmId], vals: Vec<V>) -> R<(V, W)> {
+    fn eliminate(&mut self, f: TmId, b: StructureId, xi: u32, sg: &[TmId], vals: Vec<V>) -> R<(V, W)> {
         let V::App(op, xs) = vals.into_iter().next().ok_or("internal: a lift without input")? else {
             return Err("internal: a slot at a first structure".into());
         };
@@ -790,7 +790,7 @@ impl<'a> Pts<'a> {
     }
 
     /// β at an operation: [σ]_X ∘ υ_e ≡ σ_e ∘ S⃗([σ])
-    pub(super) fn rec_beta(&mut self, b: BrepId, sg: &[TmId], e: u32, xi: u32) -> R<TmId> {
+    pub(super) fn rec_beta(&mut self, b: StructureId, sg: &[TmId], e: u32, xi: u32) -> R<TmId> {
         let key = (b, sg.to_vec(), e);
         if let Some(&c) = self.rec_memo.get(&key) {
             return Ok(c);
@@ -1306,7 +1306,7 @@ impl<'a> Pts<'a> {
     // (arrow)
 
     /// [p, q, r] at values: the input I has the value 0 or 1
-    fn run_arrow(&mut self, bi: BrepId, a: &[TmId], vals: Vec<V>) -> R<(V, W)> {
+    fn run_arrow(&mut self, bi: StructureId, a: &[TmId], vals: Vec<V>) -> R<(V, W)> {
         let (_, _, k, _, _) = self.ck.arrow_parts(a[0], a[1], a[2])?;
         let k = k as usize;
         let V::App(x, _) = vals[k].clone() else { return Err("internal: a slot at I".into()) };

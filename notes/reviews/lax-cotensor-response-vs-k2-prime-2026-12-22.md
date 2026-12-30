@@ -8,7 +8,7 @@ Filed 2026-12-22 by "Derive groupoid marks from the core" (S78(a3″)). Response
 
 ## The missing rule
 
-The prompt's rule 3 closed `inv` under coherence-case cohs, whiskerings and composites, destructors, the β comparisons, and Λ on cells. It did not include the factor clause. The kernel has it as spec §3 (03-invertibility-markings.md), Propagation:
+The prompt's rule 3 closed `inv` under coherence-case cohs, whiskerings and composites, destructors, the β comparisons, and Λ on cells. It did not include the factor clause. The kernel has it as spec §3 (03-invertible-cells.md), Propagation:
 
   (INV-fac)  some dᵢ ≥ 1 with xᵢ[γ] inv  ⇒  g[γ] inv
 

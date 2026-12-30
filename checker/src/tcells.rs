@@ -92,7 +92,7 @@ impl Checker {
 
     /// d ≡ d′ for d, d′ : a ≡ b between maps T → C, from r : υ ◃ d ≡ υ ◃ d′
     /// (`eqv_whisk` with υ_m)
-    pub(crate) fn tu_eq(&mut self, tb: BrepId, d: TmId, d2: TmId, r: TmId) -> R<TmId> {
+    pub(crate) fn tu_eq(&mut self, tb: StructureId, d: TmId, d2: TmId, r: TmId) -> R<TmId> {
         let um = self.sig_upsilon(tb)?[1];
         let (mt, u, v) = self.eq_ends(d)?;
         let (_, _, c) = self.arr_parts(mt, "tu_eq")?;
@@ -612,7 +612,7 @@ impl Checker {
     }
 
     /// φ ≡ ψ for φ, ψ : a → b between maps T → C, from r : υ ◃ φ ≡ υ ◃ ψ
-    pub(crate) fn tu_cell(&mut self, tb: BrepId, phi: TmId, psi: TmId, r: TmId) -> R<TmId> {
+    pub(crate) fn tu_cell(&mut self, tb: StructureId, phi: TmId, psi: TmId, r: TmId) -> R<TmId> {
         let ups = self.sig_upsilon(tb)?;
         let (tcar, um) = (ups[0], ups[1]);
         let (mt, a, b) = self.cell_of(phi)?;

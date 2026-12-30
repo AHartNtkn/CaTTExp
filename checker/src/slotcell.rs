@@ -780,12 +780,14 @@ impl Checker {
             }
         }
         // the same for a head over arrows between maps, whose type has the
-        // gap in it (id0 of a map x): S162, vignette 166
+        // gap in it (id0 of a map x): S162, vignette 166. The ends compared
+        // are the head's own, not the instance's: an accepted head s → s has
+        // only the identity as value (SC), hence so has every instance
         if let Tm::Coh(h, _) = self.st.tmd(c).clone() {
             let hd = self.st.heads.get(h).clone();
             let dt = self.st.ty_dim(hd.ty);
             if self.slot_heads.contains(&h) && self.st.ctxs.get(hd.ctx).iter().all(|e| self.st.ty_dim(e.ty) < dt) {
-                if let Ok((_, s, u)) = self.infer(c).and_then(|ty| self.cell_parts(ty, "(planar)")) {
+                if let Ok((_, s, u)) = self.cell_parts(hd.ty, "(planar)") {
                     if s == u {
                         return true;
                     }

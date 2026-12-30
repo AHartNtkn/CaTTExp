@@ -651,7 +651,7 @@ impl Checker {
     /// level 2 by grpd2.rs, whose terms acbca.rs reads, and level 3 and up by
     /// the cube (grpd3.rs)
     fn grpd_up_inv(&mut self, t: TmId) -> R<(TmId, TmId)> {
-        if self.sph(t)?.1.len() == 2 { self.grpd2_inv(t) } else { self.cube_inv(t) }
+        if self.sph(t)?.1.len() == 2 { self.grpd2_inv(t) } else { self.cube_inv(t, 1) }
     }
 
     /// Inv(t) from the datum, built and not kept as names: what the export
@@ -695,7 +695,7 @@ impl Checker {
     }
 
     /// t is a cell that the datum route covers: of any level in the last
-    /// gap into an object with a grpd₁ datum in scope, or of level k into a
+    /// gap into an object with a grpd₁ datum in scope, or of level ≥ k into a
     /// variable with a grpd_k datum
     pub(crate) fn datum_target(&mut self, t: TmId) -> R<bool> {
         if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
@@ -740,7 +740,7 @@ impl Checker {
         if let Some(r) = self.grpd1_try(t)? {
             return Ok(r);
         }
-        // a cell of level k into an object with the grpd_k datum, k ≥ 2 (grpdk.rs);
+        // a cell of level ≥ k into an object with the grpd_k datum, k ≥ 2 (grpdk.rs);
         // before the next route, which takes every other cell of `datum_target`
         if let Some(r) = self.grpdk_try(t)? {
             return Ok(r);

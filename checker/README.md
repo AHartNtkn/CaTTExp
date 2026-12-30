@@ -175,8 +175,8 @@ legs in another order than on the sheet.
   use₁ (the datum is a `Grpd(C, 1)` entry, or derived from a datum of
   `trunc n`, n ≤ 0, whether entries or registered: at n = −2, −1 by
   uniqueness of maps and cells into C, at n = 0 through P₂(C), vignettes
-  189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, `src/grpd3.rs`, vignettes 72, 74, 210), a cell of level k ≥ 2
-  between maps W → C into an object with a `Grpd(C, k)` entry by use_k (`src/grpdk.rs`, vignette 212), the cone cells β
+  189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, `src/grpd3.rs`, vignettes 72, 74, 210), a cell of level ℓ ≥ k ≥ 2
+  in the last gap into an object with a `Grpd(C, k)` entry by use_k (`src/grpdk.rs`, vignettes 212 and 236), the cone cells β
   and η by their constructions, Λ on cells into a cone, with or without
   arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
@@ -201,7 +201,7 @@ legs in another order than on the sheet.
   vignette 186). Every use of a
   filler is a term derived from the datum, and the kernel checks its type. Not built, so refused (S94):
   Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
-  dimension above 3 with an interchanger among its cells, use_k for k ≥ 2 at maps with several inputs and at levels above k, use₁ in inner
+  dimension above 3 with an interchanger among its cells, use₁ and use_k in inner
   gaps, a datum for an initial model other than ℕ, lists and the truncations of vignette 186, or
   for these in a file that does not import vignettes 184 to 186,
   T-lim at n ≥ 1 for legs that are not 0-truncated (at n = 1 vignettes 188, for products,

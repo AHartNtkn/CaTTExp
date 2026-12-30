@@ -498,6 +498,7 @@ Facts/ContractionReindex.v
 Facts/ContractionCompactTyping.v
 Facts/ContractionCompactPresentation.v
 Facts/ContractionCompactSC.v
+Facts/ContractedSCEquivariance.v
 Facts/ContractionImageTyping.v
 Facts/TreeChecks.v
 Facts/KernelPieces.v
@@ -551,9 +552,14 @@ Facts/GlobeTopIncidence.v
 Facts/PieceTopIncidence.v
 Facts/PositiveTotalCell.v
 Facts/TypedPieceFillers.v
+Facts/PlanarImageRows.v
 Facts/TypedPieceFrames.v
 Facts/TypedMapPieceFillers.v
 Facts/TypedPieceEquality.v
+Facts/TypedPieceCertificate.v
+Facts/TypedEqualityTowers.v
+Facts/SemanticCoherenceDecision.v
+Facts/ContractedSemanticCoherence.v
 Facts/OperationFreeTyping.v
 FreeStructure/DirectedComplex.v
 FreeStructure/ComplexOrder.v
@@ -564,6 +570,7 @@ FreeStructure/ChainFillers.v
 FreeStructure/BasisTransport.v
 FreeStructure/BasisAtoms.v
 FreeStructure/TensorTables.v
+FreeStructure/PositiveTransport.v
 FreeStructure/TensorComposition.v
 FreeStructure/TensorInterchanger.v
 FreeStructure/GlobeInterchanger.v

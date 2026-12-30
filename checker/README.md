@@ -45,6 +45,7 @@ is taken by main or by an open PR renames its file before merging.
 | 214–216 | elaborator fills and families (were 208–210) | PR 4633 |
 | 217–223 | (E′) from (cubes): full maps with lifts on cores are equivalences | thread "Add full images to the checker" |
 | 217 | the winding number, for `--canon` | "Compute closed terms to canonical form" |
+| 224 | drawn 2-cells | thread "Learn from paper's pasting geometry" |
 
 ## The second check
 

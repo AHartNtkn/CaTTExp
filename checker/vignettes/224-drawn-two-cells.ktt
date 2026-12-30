@@ -1,0 +1,41 @@
+-- Vignette 224. Drawn 2-cells (notes/drawn-two-cells.md): a picture without
+-- heights is read as its ∂⁻ layout, right vertices first; a vertex can be
+-- dragged in one direction only.
+import "prelude.ktt"
+
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp(whiskL(f, b), whiskR(a, g')) -> vcomp(whiskR(a, g), whiskL(f', b))
+
+-- §3, the example with three vertices. α : F → H;K on the left, β : L → M;N on
+-- the right, and γ : K;M → P above both.
+coh reb (x u : *) (H : x -> u) (y : *) (K : u -> y) (v : *) (M : y -> v) (z : *) (N : v -> z)
+  : comp(comp(H, K), comp(M, N)) -> comp3(H, comp(K, M), N)
+coh mid (x u : *) (H : x -> u) (v : *) (S P : u -> v) (g : S -> P) (z : *) (N : v -> z)
+  : comp3(H, S, N) -> comp3(H, P, N)
+let top3 {x u y v z : *} (H : x -> u) (K : u -> y) (M : y -> v) (N : v -> z) {P : u -> v} (g : comp(K, M) -> P)
+  := vcomp(reb(H, K, M, N), mid(H, g, N))
+let bag {x u y v z : *} {F : x -> y} {H : x -> u} {K : u -> y} {L : y -> z} {M : y -> v} {N : v -> z} {P : u -> v}
+  (a : F -> comp(H, K)) (b : L -> comp(M, N)) (g : comp(K, M) -> P)
+  := vcomp(vcomp(whiskL(F, b), whiskR(a, comp(M, N))), top3(H, K, M, N, g))
+let abg {x u y v z : *} {F : x -> y} {H : x -> u} {K : u -> y} {L : y -> z} {M : y -> v} {N : v -> z} {P : u -> v}
+  (a : F -> comp(H, K)) (b : L -> comp(M, N)) (g : comp(K, M) -> P)
+  := vcomp(vcomp(whiskR(a, L), whiskL(comp(H, K), b)), top3(H, K, M, N, g))
+check "drag α below β" (x u y v z : *) (F : x -> y) (H : x -> u) (K : u -> y) (L : y -> z) (M : y -> v) (N : v -> z) (P : u -> v)
+  (a : F -> comp(H, K)) (b : L -> comp(M, N)) (g : comp(K, M) -> P)
+  : bag(a, b, g) -> abg(a, b, g) := whiskR3(ich(a, b), top3(H, K, M, N, g))
+fail "the same term does not drag back" (x u y v z : *) (F : x -> y) (H : x -> u) (K : u -> y) (L : y -> z) (M : y -> v) (N : v -> z) (P : u -> v)
+  (a : F -> comp(H, K)) (b : L -> comp(M, N)) (g : comp(K, M) -> P)
+  : abg(a, b, g) -> bag(a, b, g) := whiskR3(ich(a, b), top3(H, K, M, N, g))
+fail coh ich_back (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp(whiskR(a, g), whiskL(f', b)) -> vcomp(whiskL(f, b), whiskR(a, g'))
+
+-- §5, rewriting in a box. The rule R replaces r by q (right, first) and p
+-- (left). With s below r on the left, the result is the layout s, q, p. The
+-- canonical layout of the new picture is q, s, p, and it drags to the result.
+check "R under s gives the layout s, q, p" (x y z : *) (c a a' : x -> y) (b b' : y -> z) (s : c -> a)
+  (r : comp(a, b) -> comp(a', b')) (p : a -> a') (q : b -> b') (R : r -> vcomp(whiskL(a, q), whiskR(p, b')))
+  : vcomp(whiskR(s, b), r) -> vcomp(whiskR(s, b), vcomp(whiskL(a, q), whiskR(p, b')))
+  := whiskL3(whiskR(s, b), R)
+check "the canonical layout q, s, p drags to s, q, p" (x y z : *) (c a a' : x -> y) (b b' : y -> z) (s : c -> a) (p : a -> a') (q : b -> b')
+  : vcomp(vcomp(whiskL(c, q), whiskR(s, b')), whiskR(p, b')) -> vcomp(vcomp(whiskR(s, b), whiskL(a, q)), whiskR(p, b'))
+  := whiskR3(ich(s, q), whiskR(p, b'))

@@ -31,6 +31,7 @@ mod tlimzero;
 mod tlimarr;
 mod trunccum;
 mod cellunique;
+mod tcells;
 mod acbca;
 mod acrt;
 mod grpd;

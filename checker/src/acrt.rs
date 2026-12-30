@@ -14,7 +14,7 @@ pub(crate) enum RestCtx {
 
 impl Checker {
     /// mf_head, keeping the generic context's names (for rt_inst)
-    fn rt_head(&mut self, key: &str, build: &mut dyn FnMut(&mut Checker, &mut crate::grpd::Gen) -> R<TyId>) -> R<HeadId> {
+    pub(crate) fn rt_head(&mut self, key: &str, build: &mut dyn FnMut(&mut Checker, &mut crate::grpd::Gen) -> R<TyId>) -> R<HeadId> {
         if let Some(&h) = self.cone_heads.get(key) {
             return Ok(h);
         }

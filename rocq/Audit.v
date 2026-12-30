@@ -3,7 +3,7 @@
 From CaTTExp Require Import Statements.
 From CaTTExp.Kernel Require Import Limits.
 From CaTTExp.Checker Require Import CoherenceChoices.
-From CaTTExp.Facts Require Import CoherenceDecision.
+From CaTTExp.Facts Require Import CoherenceDecision KernelDecidable.
 From CaTTExp.Derived Require Import GroupoidFibration GroupoidFibrationData.
 From CaTTExp.Facts Require Import StructuralStatementProofs UniqueTypes.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeContext.
@@ -97,6 +97,12 @@ Print Assumptions proof_Thm7.
 Definition proof_Thm11_kernel : Statements.Thm11_kernel :=
   exist _ CoherenceChoices.raw_sc_b CoherenceDecision.raw_sc_b_spec.
 Print Assumptions proof_Thm11_kernel.
+
+Definition proof_Thm12 : Statements.Thm12 :=
+  existT _ KernelDecidable.check_kernel_b
+    (exist _ KernelDecidable.infer_kernel
+      (conj KernelDecidable.check_kernel_b_spec KernelDecidable.infer_kernel_spec)).
+Print Assumptions proof_Thm12.
 
 Definition proof_Thm13 : Statements.Thm13 := OpaqueConservativity.opaque_definitions_add_no_power.
 Print Assumptions proof_Thm13.

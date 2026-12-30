@@ -2,7 +2,7 @@
    displayed naturality. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Facts Require Import Equality NaturalityPremises PlaceChecks
-  PlacementCheckComplete.
+  PlacementCheckSteps PlacementDepthComplete PlacementDepthInterface.
 Import ListNotations.
 
 Definition natural_placement_b n P C D :=
@@ -56,14 +56,14 @@ Proof.
     sources d F G vis g h S_ fixed left right signs sign_left sign_right ends].
   - unfold natural_b, natural_placement_b. fold vis.
     destruct (base_type C) as [Xs Z]; cbn [fst snd] in *.
-    rewrite (PlacementCheckComplete.of_maps_b_complete C maps).
+    rewrite (PlacementCheckSteps.of_maps_b_complete C maps).
     assert (checked : forallb (over_last (total entry_size vis)) Xs = true).
-    { eapply PlacementCheckComplete.forallb_complete; [|exact sources].
+    { eapply PlacementCheckSteps.forallb_complete; [|exact sources].
       intros t. apply over_last_iff. }
     now rewrite checked.
   - unfold natural_b, natural_placement_b. fold vis g h S_.
     assert (checked : forallb (over_last (total entry_size vis)) sources = true).
-    { eapply PlacementCheckComplete.forallb_complete; [|exact fixed].
+    { eapply PlacementCheckSteps.forallb_complete; [|exact fixed].
       intros t. apply over_last_iff. }
     rewrite checked, (motive_value_b_on_source _ _ _ _ left),
       (motive_value_b_on_source _ _ _ _ right),
@@ -121,30 +121,24 @@ Proof.
     + apply values; [exact (Logic.proj1 right)|lia].
 Qed.
 
-Section PlacementCutoffs.
-Context
-  (origin_check : forall hid Z N E p, slice_value_origin hid Z N E p ->
-    placement_cutoff (fun n => recover_slice_value_origin n (checks_at n) hid Z N E p))
-  (slice_check : forall hid Z P,
-    placed (mode_of P) [] hid (Some Z) P -> over_core Z (entries P) ->
-    sliced hid Z [] (entries P) ->
-    placement_cutoff (fun n => sliced_b n hid Z [] (entries P))).
+Definition naturality_depth P C D :=
+  natural_placement_fuel (fun _ => cov_fuel) (fun _ => term_fuel) P C D.
 
-Theorem displayed_natural_eventually P C D :
-  displayed_natural P C D <-> placement_cutoff (fun n => natural_b n P C D).
+Theorem natural_b_at_depth P C D n :
+  naturality_depth P C D <= n -> natural_b n P C D = true <-> displayed_natural P C D.
 Proof.
-  split.
-  2: { intros (bound & accepted). apply (natural_b_sound bound). now apply accepted. }
-  destruct (placement_checks_eventually origin_check slice_check)
-    as (covariance & _ & _ & _ & _ & values & _).
-  intro valid. enough (placement_cutoff (fun n => natural_placement_b n P C D)) as (bound & accepted).
-  { exists bound. intros n enough_fuel. rewrite natural_b_on_display by exact valid. now apply accepted. }
-  destruct valid as [vis maps sources target|
-    sources d F G vis g h S_ fixed left right signs sign_left sign_right ends].
-  - exact (covariance vis [] None _ target None (or_introl eq_refl) (fun _ => eq_refl)).
-  - destruct left as [left _]. destruct right as [right _].
-    apply PlacementCheckComplete.cutoff_and.
-    + exact (values vis [] None _ left None (or_introl eq_refl) (fun _ => eq_refl)).
-    + exact (values vis [] None _ right None (or_introl eq_refl) (fun _ => eq_refl)).
+  apply natural_b_spec_at_placement_fuel.
+  - intros vis t fuel valid enough.
+    eapply (bounded_cov fuel (placement_bounds_complete fuel)); [intros; reflexivity|exact valid|exact enough].
+  - intros vis w fuel valid enough.
+    eapply (bounded_term fuel (placement_bounds_complete fuel)); [intros; reflexivity|exact valid|exact enough].
 Qed.
-End PlacementCutoffs.
+
+Definition displayed_natural_depth_b P C D := natural_b (naturality_depth P C D) P C D.
+
+Theorem displayed_natural_depth_b_spec P C D :
+  displayed_natural_depth_b P C D = true <-> displayed_natural P C D.
+Proof.
+  apply natural_b_at_depth.
+  reflexivity.
+Qed.

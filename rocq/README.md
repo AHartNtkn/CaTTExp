@@ -11,13 +11,16 @@ The project pins Rocq 9.3.1 and its standard library 9.2.0 in `cattexp.opam`. In
 ```sh
 cd rocq
 make -j4         # the default build
-make -j4 tests   # the existing checker test suite
+make -j4 tests   # Rocq regressions and the extracted checker suite
+make -j4 tests-verified  # the full shared test corpus inside Rocq
 make -j4 audit   # theorem types, assumptions and independent library checking
 make -j4 timing  # clean stage builds, file and command timings, fast tests
 Tests/run.sh slow
+Tests/run.sh verified group 0
+Tests/run.sh verified slow group 4
 ```
 
-`Statements.v` records Thm 1 (renaming and weakening), Thm 2 (finite substitution laws), Thm 3 (substitution for the seven listed judgments), presupposition for typed terms, displayed judgment parts and literal occurrences (Thm 4), Thm 5 (uniqueness of types), the result types of all term rules and the six items of Thm 6 for the current kernel, Thm 7 (contraction in a formed context), the kernel SC decision of Thm 11, Thm 13 (elimination of opaque definitions and conservativity), and the groupoid clause of Thm 25 at After for both variances. The [display traversal](Formalization.md#presupposition-for-displayed-parts) distinguishes typed premises from standalone shape checks. The [binary product comparison](Formalization.md#binary-product-equations) addresses G.2.10. The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
+`Statements.v` records Thm 1 (renaming and weakening), Thm 2 (finite substitution laws), Thm 3 (substitution for the seven listed judgments), presupposition for typed terms, displayed judgment parts and literal occurrences (Thm 4), Thm 5 (uniqueness of types), the result types of all term rules and the six items of Thm 6 for the current kernel, Thm 7 (contraction in a formed context), the kernel SC decision of Thm 11, checking and type inference in the current kernel (Thm 12), Thm 13 (elimination of opaque definitions and conservativity), and the groupoid clause of Thm 25 at After for both variances. The [display traversal](Formalization.md#presupposition-for-displayed-parts) distinguishes typed premises from standalone shape checks. The [binary product comparison](Formalization.md#binary-product-equations) addresses G.2.10. The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
 
 The default build runs the following targets in order. You can also run any one with `make -j4`. Its dependencies are built as needed.
 
@@ -32,6 +35,8 @@ The default build runs the following targets in order. You can also run any one 
 Run `make timing` on four cores without competing builds. It verifies the pinned versions, builds in a fresh directory with four jobs, and runs the fast tests. Each nonempty stage has 120 seconds, and the fast tests have another 120 seconds. Each library file has 10 seconds and each command has 2 seconds. The check fails for missing timing data or a command reported at the limit where measurement precision cannot rule out an overrun. The independent proof audit and extended suite are separate.
 
 `make tests` checks the result types of both components of `(img)` and `(fill)`. The same four checks are group 0 in `Tests/run.sh slow`. The default suite also checks the image object and the application of each of the eight operation symbols to the variables of its arity.
+
+The Rocq regressions call `check_kernel` and `infer_kernel_result`. In the full corpus runner, Rocq computes their fast branch and checks that each verdict is definitive before proving the corresponding public result. A separate test runs the ranked fallback with a fast depth of zero. The full corpus includes the slow groups and can take substantially longer than the default suite. The original runner remains available for per-case diagnostics. The full verified run and the Part H timing limits remain open.
 
 The slow suite passed all 343 cases in four groups with the ordered solver in `847954555`. The run took 18 minutes 37 seconds on the shared four-core machine, including pauses during other timing checks. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), it does not enter a part of a term that a substitution cannot change, since the part has none of the variables that it replaces, and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
 
@@ -59,7 +64,7 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 
 `rule_tm Σ Γ t` in `Rules.v` computes the premises and type of the term t. The equivalence `rule_tm_iff` relates this computation to `term_row_holds`. A term has one rule and at most one type (`Facts/UniqueTypes.v`). `derivable` is the least relation closed under the table. Side conditions have their own premises. The (eqv) row checks the displayed directed input type. `Facts/InverseFormation.v` proves formation for both (eqv) and (eqv°). The comparison uses `Facts/ObjectArrowTyping.v` for objects and `Facts/HigherArrowTyping.v` for multimaps and higher cells.
 
-`Checker/` implements the tests’ side-condition checks and runs the table with bounded fuel. No file of `Kernel/` uses it. `Facts/RunSound.v` proves that successful Rocq checks yield derivations in this kernel. Completeness and a total decision procedure remain open. See the [formalization index](Formalization.md) for the scope of the proof.
+`Checker/` implements the tests’ side-condition checks and runs the table with bounded fuel. No file of `Kernel/` uses it. `Facts/RunSound.v` proves that successful Rocq checks yield derivations in this kernel. For a checked registry, `Facts/KernelDecidable.v` supplies a total Boolean decision procedure for every kernel judgment and an inference function returning the unique type when one exists. The two functions compute their own bounds. See the [formalization index](Formalization.md) for the scope of the proof.
 
 `Tests/` runs the checker as an OCaml program. The tests cover every former, all kinds of entries of signatures, the components of the identity morphism and of the lift for each of a list of signatures, and side conditions that must fail. `Tests/replay.ml` runs the table on items that the native checker exports, see [checker/README.md](../checker/README.md), "The second check". Set `SIDE_FUEL` to supply the side-checking budget for the accelerated tests and replay. They use the extracted Rocq default of 400 unless you supply a budget. If a nested Boolean check exhausts a low budget, its refusal may also occur for a valid input. Each test compares a checker verdict with its expected outcome. The proof of Theorem 6 covers every permitted signature independently of these tests.
 

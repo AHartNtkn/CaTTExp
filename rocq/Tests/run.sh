@@ -32,7 +32,18 @@ rocq compile -native-compiler no -w none -Q .. CaTTExp TwoBases.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp StandaloneJudgments.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionVariables.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionJudgments.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp TestCorpus.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedCorpus.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedFastPath.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedSignatureCases.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp OpaqueUnfolding.v
+if [ "${1-}" = verified ]; then
+  shift
+  if [ "$#" = 0 ]; then
+    rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedOpaqueLifts.v
+  fi
+  exec bash verify.sh "$@"
+fi
 rocq compile -native-compiler no -w none -Q .. CaTTExp -output-directory "$out" All.v
 cp share.ml run.ml main.ml "$out"; bash sharing.sh "$out/kernel.ml"; cd "$out"
 ocamlfind ocamlopt -O3 -w -a -package unix -linkpkg share.ml kernel.mli kernel.ml run.ml main.ml -o tests

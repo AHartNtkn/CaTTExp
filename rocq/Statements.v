@@ -344,6 +344,15 @@ Definition Thm11_kernel : Type :=
     forall D xs A, NoDup xs -> pasting D xs ->
       decide D xs A = true <-> SC D xs A }.
 
+(* Thm 12. Check each raw judgment and infer the unique type of a raw term
+   in the current kernel over a checked registry. *)
+Definition Thm12 : Type :=
+  { check_judgment : list opaque -> judgment -> bool &
+  { infer_term : list opaque -> list ty -> tm -> option ty |
+    (forall Σ J, definitions_ok Σ -> (check_judgment Σ J = true <-> derivable Σ J)) /\
+    (forall Σ Γ t A, definitions_ok Σ ->
+      (infer_term Σ Γ t = Some A <-> derivable Σ (j_tm Γ t A))) }}.
+
 (* Thm 13. In a checked registry, unfolding preserves every judgment.
    A bound of symbol_count means that only primitive operation identifiers
    occur anywhere in the raw judgment. *)

@@ -1,4 +1,4 @@
-.PHONY: all parts-ab parts-cd part-e check-project check-stages audit tests timing clean
+.PHONY: all parts-ab parts-cd part-e check-project check-stages audit tests tests-verified timing clean
 
 # Serialize the stage drivers even with -j4. Each Rocq submake uses the jobserver.
 .NOTPARALLEL:
@@ -24,6 +24,9 @@ audit: all
 
 tests: parts-ab
 	bash Tests/run.sh
+
+tests-verified: parts-ab
+	bash Tests/run.sh verified
 
 timing: check-project
 	python3 -B check_timing.py

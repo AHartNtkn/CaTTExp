@@ -343,7 +343,13 @@ Facts/CarrierProjectionStep.v
 Facts/PlacesAmbientSliceSyntax.v
 Facts/PlacesAmbientPlacement.v
 Facts/PlacementBaseTransport.v
-Facts/PlacementCheckComplete.v
+Facts/PlacementDepth.v
+Facts/PlacementDepthInterface.v
+Facts/PlacementCheckSteps.v
+Facts/SliceStepComplete.v
+Facts/SliceDemandComplete.v
+Facts/PlacementSliceBounds.v
+Facts/PlacementDepthComplete.v
 Facts/NaturalityCheckComplete.v
 Facts/PostcompositionSubstitution.v
 Facts/PlacesAmbientCommaShape.v
@@ -417,6 +423,8 @@ Facts/OrderedSchedule.v
 Facts/OrderedStateRank.v
 Facts/OrderedStateDescent.v
 Facts/OrderedDecision.v
+Facts/OrderedFastPath.v
+Facts/KernelDecidable.v
 Facts/ArrowBoundaryRank.v
 Facts/ArrowCompositionRank.v
 Facts/ArrowEndpointRank.v

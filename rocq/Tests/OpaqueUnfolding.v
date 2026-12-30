@@ -145,3 +145,18 @@ Proof.
   intros admitted. apply admitted_bodies_are_nonvariables, Forall_inv in admitted.
   exact admitted.
 Qed.
+
+(* Check the same opaque and expanded judgments with the total checker. *)
+From CaTTExp.Facts Require Import KernelDecidable.
+From CaTTExp.Tests Require Import VerifiedCorpus.
+
+Example verified_opaque_signature :
+  check_kernel_b compose_registry (signature_judgment opaque_source) = true.
+Proof. apply verified_acceptance_from_stage. vm_compute. reflexivity. Qed.
+
+Example verified_unfolded_signature :
+  check_kernel_b [] (signature_judgment expanded_source) = true.
+Proof. apply verified_acceptance_from_stage. vm_compute. reflexivity. Qed.
+
+Definition opaque_lift_test := (compose_registry, lift_judgment opaque_source).
+Definition expanded_lift_test := (([] : list opaque), lift_judgment expanded_source).

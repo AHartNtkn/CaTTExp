@@ -468,6 +468,7 @@ Facts/PieceBoundary.v
 Facts/ChainCorrespondence.v
 Facts/KernelChainBridge.v
 Facts/PieceFillers.v
+Facts/IdentityCoherence.v
 Facts/OperationFreeTyping.v
 FreeStructure/DirectedComplex.v
 FreeStructure/ComplexOrder.v

@@ -131,19 +131,30 @@ Proof.
   exists c. split; [reflexivity|now rewrite declaration].
 Qed.
 
+Local Fixpoint merged_names g (entries : list (nat * tree)) (fixed active : list nat) : list nat :=
+  match entries with
+  | [] => []
+  | (i, V) :: entries =>
+      if has_shape V then
+        if i =? g then hd 0 active :: merged_names g entries fixed (tl active)
+        else hd 0 fixed :: merged_names g entries (tl fixed) active
+      else hd 0 (vertex_variables V) :: merged_names g entries fixed active
+  end.
+
 Local Lemma merge_names D g entries fixed active :
   (forall i V, In (i,V) entries -> vertex_globular D V) ->
   Forall2 (fun c V => In c (vertex_variables V) /\ levels (D c) = 0)
     fixed (map snd (filter (shape_outside_gap g) entries)) ->
   Forall2 (fun c V => In c (vertex_variables V))
     active (map snd (filter (shape_in_gap g) entries)) ->
-  exists labels, labels_fit_gap D g labels entries /\
+  let labels := merged_names g entries fixed active in
+  labels_fit_gap D g labels entries /\
     select_vertex_labels (shape_outside_gap g) entries labels = fixed /\
     select_vertex_labels (shape_in_gap g) entries labels = active.
 Proof.
   revert fixed active. induction entries as [|[i V] entries IH]; intros fixed active typed out inside.
   - inversion out; subst. inversion inside; subst.
-    exists []. repeat split. constructor.
+    repeat split. constructor.
   - assert (children : forall j W, In (j,W) entries -> vertex_globular D W).
     { intros j W seen. apply (typed j W). now right. }
     assert (here : vertex_globular D V) by (apply (typed i V); now left).
@@ -155,8 +166,8 @@ Proof.
         { unfold shape_outside_gap. cbn [fst snd]. now rewrite shape, equal. }
         cbn [filter] in inside, out. rewrite kept in inside. rewrite dropped in out.
         cbn [map snd] in inside. inversion inside as [|c W active' vs member rest]; subst.
-        destruct (IH _ _ children out rest) as (labels & valid & keep_out & keep_in).
-        exists (c :: labels). split.
+        destruct (IH _ _ children out rest) as (valid & keep_out & keep_in).
+        cbn [merged_names]. rewrite shape, equal. cbn [hd tl]. split.
         -- constructor; [|exact valid]. split; [exact member|left; now apply Nat.eqb_eq].
         -- unfold select_vertex_labels in *. cbn [combine filter fst].
            rewrite dropped, kept. cbn [map snd]. now rewrite keep_out, keep_in.
@@ -166,8 +177,8 @@ Proof.
         { unfold shape_in_gap. cbn [fst snd]. now rewrite shape, equal. }
         cbn [filter] in inside, out. rewrite dropped in inside. rewrite kept in out.
         cbn [map snd] in out. inversion out as [|c W fixed' vs [member zero] rest]; subst.
-        destruct (IH _ _ children rest inside) as (labels & valid & keep_out & keep_in).
-        exists (c :: labels). split.
+        destruct (IH _ _ children rest inside) as (valid & keep_out & keep_in).
+        cbn [merged_names]. rewrite shape, equal. cbn [hd tl]. split.
         -- constructor; [now split; [exact member|right]|exact valid].
         -- unfold select_vertex_labels in *. cbn [combine filter fst].
            rewrite dropped, kept. cbn [map snd]. now rewrite keep_out, keep_in.
@@ -177,25 +188,32 @@ Proof.
       { unfold shape_outside_gap. cbn [snd]. now rewrite shape. }
       cbn [filter] in inside, out. rewrite dropped_in in inside. rewrite dropped_out in out.
       destruct (shapeless_vertex_name D V here shape) as (c & name & zero).
-      destruct (IH _ _ children out inside) as (labels & valid & keep_out & keep_in).
-      exists (c :: labels). split.
+      destruct (IH _ _ children out inside) as (valid & keep_out & keep_in).
+      cbn [merged_names]. rewrite shape, name. cbn [hd]. split.
       * constructor; [|exact valid]. split; [cbn [snd]; rewrite name; now left|now right].
       * unfold select_vertex_labels in *. cbn [combine filter fst].
         now rewrite dropped_in, dropped_out.
 Qed.
 
+Local Fixpoint indexed_assignment {A} (key : A -> nat) entries labels x :=
+  match entries, labels with
+  | p :: entries, c :: labels => if x =? key p then c else indexed_assignment key entries labels x
+  | _, _ => 0
+  end.
+
 Local Lemma indexed_labels {A} (key : A -> nat) entries labels :
   NoDup (map key entries) -> length labels = length entries ->
-  exists f : nat -> nat, map (fun p => f (key p)) entries = labels.
+  map (fun p => indexed_assignment key entries labels (key p)) entries = labels.
 Proof.
   revert labels. induction entries as [|p entries IH]; intros [|c labels] distinct size; try discriminate.
-  - exists (fun _ => 0). reflexivity.
+  - reflexivity.
   - cbn [map] in distinct. apply NoDup_cons_iff in distinct as [absent tail].
     cbn [length] in size. injection size as size.
-    destruct (IH labels tail size) as (rest & names).
-    exists (fun v => if v =? key p then c else rest v).
-    cbn [map]. rewrite Nat.eqb_refl. f_equal.
-    rewrite <- names. apply map_ext_in. intros q member.
+    specialize (IH labels tail size).
+    cbn [map indexed_assignment]. rewrite Nat.eqb_refl. f_equal.
+    transitivity (map (fun q => indexed_assignment key entries labels (key q)) entries);
+      [|exact IH].
+    apply map_ext_in. intros q member.
     assert (different : (key q =? key p) = false).
     { apply Nat.eqb_neq. intros same. apply absent. rewrite <- same. now apply in_map. }
     now rewrite different.
@@ -218,9 +236,16 @@ Proof.
   apply Permutation_map, Permutation_sym, word_vertices_exact.
 Qed.
 
-Theorem merge_piece_labels D T (typed : planar D T) g fixed active :
+Definition piece_label_assignment D T (typed : planar D T) g fixed active : nat -> nat :=
+  indexed_assignment (fun p => root (snd p)) (gap_vertices T)
+    (merged_names g (gap_vertices T)
+      (fixed_basis_names D (gap_fixed T g) (gap_fixed_typed D T g typed) fixed)
+      (piece_basis_names D T typed g active)).
+
+Theorem piece_label_assignment_spec D T (typed : planar D T) g fixed active :
   NoDup (tree_vars T) ->
-  exists label, vertex_assignment T label /\ assignment_gap D T g label /\
+  let label := piece_label_assignment D T typed g fixed active in
+  vertex_assignment T label /\ assignment_gap D T g label /\
     realizes_piece_labels D T typed g label fixed active.
 Proof.
   intros distinct.
@@ -228,14 +253,19 @@ Proof.
   pose proof (tensor_basis_names_spec D _ (gap_factors_typed D T g typed) active) as inside.
   assert (typed_entries : forall i V, In (i,V) (gap_vertices T) -> vertex_globular D V)
     by (intros i V seen; now apply (gap_vertex_typed D T i)).
-  destruct (merge_names D g _ _ _ typed_entries out inside) as (labels & fits & chose_out & chose_in).
+  destruct (merge_names D g _ _ _ typed_entries out inside) as (fits & chose_out & chose_in).
   pose proof (gap_roots_nodup T distinct) as distinct_keys.
-  destruct (indexed_labels _ _ _ distinct_keys (Forall2_length fits)) as (label & assigned).
+  pose proof (indexed_labels _ _ _ distinct_keys (Forall2_length fits)) as assigned.
+  lazymatch type of assigned with _ = ?labels =>
+    change (map (fun p => piece_label_assignment D T typed g fixed active (root (snd p)))
+      (gap_vertices T) = labels) in assigned
+  end.
   rewrite <- assigned in fits, chose_out, chose_in.
+  set (label := piece_label_assignment D T typed g fixed active) in *.
   assert (chosen : forall i V, In (i,V) (gap_vertices T) ->
     In (label (root V)) (vertex_variables V) /\ (i = g \/ levels (D (label (root V))) = 0)).
   { intros i V present. exact (forall2_mapped_entry _ _ _ fits (i,V) present). }
-  exists label. split.
+  split.
   - intros V present.
     apply (Permutation_in V (Permutation_sym (word_vertices_exact T))) in present.
     rewrite <- (gap_vertices_exact 0 (input_word T)) in present.
@@ -246,6 +276,15 @@ Proof.
     + unfold realizes_piece_labels, gap_fixed, gap_factors, piece_basis_names.
       rewrite !selected_mapped_labels in chose_out, chose_in. rewrite !map_map.
       split; [exact (eq_sym chose_out)|exact (eq_sym chose_in)].
+Qed.
+
+Theorem merge_piece_labels D T (typed : planar D T) g fixed active :
+  NoDup (tree_vars T) ->
+  exists label, vertex_assignment T label /\ assignment_gap D T g label /\
+    realizes_piece_labels D T typed g label fixed active.
+Proof.
+  intros distinct. exists (piece_label_assignment D T typed g fixed active).
+  now apply piece_label_assignment_spec.
 Qed.
 
 Definition assignment_degree D T (label : nat -> nat) : nat :=

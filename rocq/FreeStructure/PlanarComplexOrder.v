@@ -87,11 +87,11 @@ Proof.
   destruct vs as [|V vs]; intros typed.
   - change (forall a b : unit, {a = b} + {a <> b}). decide equality.
   - intros [a rest] [b tail].
-    destruct (vertex_basis_eq_dec D V (Forall_inv typed) a b) as [same|different].
-    + subst b. destruct (vertex_product_eq_dec D vs (Forall_inv_tail typed) rest tail) as [same|other].
-      * now left; subst tail.
-      * right. now injection 1.
-    + right. now injection 1.
+    destruct (vertex_basis_eq_dec D V (Forall_inv typed) a b) as [same_head|different_head].
+    + destruct (vertex_product_eq_dec D vs (Forall_inv_tail typed) rest tail) as [same_tail|different_tail].
+      * left. now rewrite same_head, same_tail.
+      * right. intros same. apply different_tail. now injection same.
+    + right. intros same. apply different_head. now injection same.
 Defined.
 
 Definition piece_basis_eq_dec D T (typed : planar D T) g :

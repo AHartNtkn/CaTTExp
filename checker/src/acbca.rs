@@ -578,7 +578,7 @@ impl Checker {
                 let (mkp, _) = self.etr_parts(r)?;
                 let Tm::Coh(_, mka) = self.st.tmd(mkp).clone() else { return Err("KF′: MVK".into()) };
                 let pp = mka[mka.len() - 7];
-                let bf0 = lp.ends[0].2.iter().flatten().next().copied().ok_or("KF′: no B_f")?;
+                let bf0 = lp.ends[0].2.get(g - 1).copied().flatten().ok_or("KF′: no B_f")?;
                 let (_, xsb) = self.etr_parts(bf0)?;
                 let (x12b, _) = self.etr_parts(xsb)?;
                 let (x1b, _) = self.etr_parts(x12b)?;
@@ -1075,7 +1075,7 @@ impl Checker {
                                         let (pp, qq) = (mka[mka.len() - 7], mka[mka.len() - 2]);
                                         let lc = self.etr_parts(kcr)?.1;
                                         // B_f at end 1: hq = mk⁻¹ ; hp, and mk's moves
-                                        let bf1 = lp.ends[1].2.iter().flatten().next().copied().ok_or("Kα′: no B_f(1)")?;
+                                        let bf1 = lp.ends[1].2.get(g - 1).copied().flatten().ok_or("Kα′: no B_f(1)")?;
                                         let mut f = vec![]; self.abc_etr_factors(bf1, &mut f);
                                         let Tm::Coh(_, x1a) = self.st.tmd(f[2]).clone() else { return Err("Kα′: x1".into()) };
                                         let hq = self.esym_arg_pub(x1a[6])?;
@@ -1488,6 +1488,8 @@ impl Checker {
                                                     }
                                                     let mut k = 0;
                                                     for tu in tus.clone() {
+                                                        // a unit at another arrow entry is not this arrow's
+                                                        if self.abc_mentions_other(tu) { continue; }
                                                         let Tm::Sg(_, tb, _) = self.st.tmd(tu).clone() else { continue };
                                                         let r: R<(TmId, TmId, TmId)> = (|| { let tk = self.ac_tlk(tb, tu)?; Ok((tk, self.rt_lkr(tk)?, self.rt_lkrt(tk)?)) })();
                                                         match r {
@@ -1789,7 +1791,7 @@ impl Checker {
                 if let Err(e) = r { self.abc_why.push(format!("L1836: {}", e.chars().take(3000).collect::<String>())); }
             }
             {
-                let bf0 = lp.ends[0].2.iter().flatten().next().copied().ok_or("KA: no B_f")?;
+                let bf0 = lp.ends[0].2.get(g - 1).copied().flatten().ok_or("KA: no B_f")?;
                 let mut f = vec![]; self.abc_etr_factors(bf0, &mut f);
                 ();
                 for _ in &f { (); }
@@ -5478,6 +5480,15 @@ impl Checker {
         self.st.canon_name(*h).cloned()
     }
 
+    /// whether t mentions a component of the cones at another arrow entry
+    pub(crate) fn abc_mentions_other(&mut self, t: TmId) -> bool {
+        if self.abc_others.is_empty() { return false; }
+        let mut vs = vec![];
+        self.st.vars_in(t, &mut vs);
+        let others = self.abc_others.clone();
+        others.iter().any(|o| matches!(self.st.tmd(*o), Tm::Var(v) if vs.contains(v)))
+    }
+
     /// the name of k's head that f picks out, among all its names (else its
     /// canonical name): for a test that compares the name with several
     pub(crate) fn abc_hname_pick(&self, k: TmId, f: &dyn Fn(&str) -> bool) -> String {
@@ -8393,6 +8404,8 @@ impl Checker {
                                                     }
                                                     let mut k = 0;
                                                     for tu in tus.clone() {
+                                                        // a unit at another arrow entry is not this arrow's
+                                                        if self.abc_mentions_other(tu) { continue; }
                                                         let Tm::Sg(_, tb, _) = self.st.tmd(tu).clone() else { continue };
                                                         let r: R<(TmId, TmId, TmId)> = (|| { let tk = self.ac_tlk(tb, tu)?; Ok((tk, self.rt_lkr(tk)?, self.rt_lkrt(tk)?)) })();
                                                         match r {
@@ -8614,6 +8627,8 @@ impl Checker {
                     let Ok((ws_, k_)) = self.etr_parts(l_) else { continue };
                     if self.esym_arg_pub(ws_).is_err() || !exw.iter().any(|e| e.1 == k_ && e.0.starts_with('!')) { continue; }
                     let Ok((sx, stt)) = self.rt_aks(t) else { (); continue };
+                    // a unit at another arrow entry is not this arrow's
+                    if self.abc_mentions_other(t) { continue; }
                     if let Some(e) = exw.iter_mut().find(|e| e.1 == t) { e.0 = format!("!wX{}", ix); } else { exw.push((format!("!wX{}", ix), t)); }
                     exw.push((format!("!wS{}", ix), sx)); exw.push((format!("!wT{}", ix), stt));
                     ();

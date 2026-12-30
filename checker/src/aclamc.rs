@@ -388,6 +388,7 @@ impl Checker {
             return Err(format!("betaC: {} components each", n - 1));
         }
         let mut sub: HashMap<VarId, TmId> = HashMap::new();
+        let mut thv: Vec<Option<TmId>> = vec![None; n];
         // the diagram's arrows θ become variables too (an identity θ, or two
         // equal ones, are instances of the generic diagram)
         let gb = {
@@ -422,6 +423,7 @@ impl Checker {
                         let fv = self.st.fresh_var(&format!("θ{}", k), tt, Marks::default());
                         sub.insert(fv, th);
                         let ft = self.st.var(fv);
+                        thv[k] = Some(ft);
                         let cx = self.comp(gts[ix], ft)?;
                         let a = self.infer(gts[iy])?;
                         self.st.arr(a, gts[iy], cx)
@@ -492,7 +494,10 @@ impl Checker {
                 return Err(format!("betaC: component {} of the cones is not of the form the construction takes", k % (n - 1) + 1));
             }
         }
-        let e = self.abc_bca_arrow_gen(gb, w, &gc, &gc2, &gm, j)?;
+        self.abc_others = (1..n).filter(|&k| k != j && self.cone_legs_at(gb, k).is_none()).flat_map(|k| [Some(gc[k - 1]), Some(gc2[k - 1]), Some(gm[k - 1]), thv[k]]).flatten().collect();
+        let e = self.abc_bca_arrow_gen(gb, w, &gc, &gc2, &gm, j);
+        self.abc_others.clear();
+        let e = e?;
         let mut memo = HashMap::new();
         let e = self.st.subst_tm(e, &sub, &mut memo);
         let ty = self.ac_bca_type(b0, w, c, c2, m, j)?;

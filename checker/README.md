@@ -410,8 +410,10 @@ following, which the kernel does not have (ledger E32; each is owned there):
   components (c⃗ = c⃗′, an identity θ) uses the generic heads. Heads are
   recognised by every name the checker's constructions and its own files
   gave them (`Store::gen_names`), not by a user's name for the same head.
-  It closes for one arrow between two vertices (vignette 38); cones with
-  two or more arrows (vignette 18's P₂(C), 38's `bcP2`) are refused.
+  Parts of the term that belong to another arrow entry (they mention its
+  generic components or its θ) are left out of the heads built for this
+  one. It closes for one arrow (vignette 38's arrL(F)) and at both arrows
+  of P₂(C) (vignettes 18, 38's `bcP2`, 39).
 - **2-cells out of a free object on a multimap** (`tcut(s)`, vignette 80):
   derived through the residual (curry, lift, evaluate), for Λ on cells
   into cones with arrows.

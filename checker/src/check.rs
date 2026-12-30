@@ -79,6 +79,10 @@ pub struct Checker {
     /// session; it never reaches `ty_memo`, review L-1)
     pub(crate) lin_memo: HashMap<TmId, TyId>,
     pub(crate) slots: HashMap<&'static str, TmId>,
+    /// betaC at an arrow entry: the generic components of the cones at the
+    /// other arrow entries and their arrows θ (a term that mentions them
+    /// belongs to another arrow)
+    pub(crate) abc_others: Vec<TmId>,
     /// the steps of the betaC construction that failed, in order (its error when it does not close)
     pub(crate) abc_why: Vec<String>,
     /// GEN's linearization (elaborator only): while set, a type mismatch
@@ -230,6 +234,7 @@ impl Checker {
             ty_memo: HashMap::new(),
             lin_memo: HashMap::new(),
             slots: HashMap::new(),
+            abc_others: vec![],
             abc_why: vec![],
             lin: None,
             mark_memo: HashMap::new(),

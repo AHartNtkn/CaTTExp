@@ -854,6 +854,8 @@ impl Checker {
                 let r = self.refl(t)?;
                 Ok((e, r))
             }
+            // Λ on cells into a cone, from its legs' Inv (laminv.rs)
+            Tm::Coh(..) if self.lamc_read(t).is_some() => self.lamc_inv(t),
             Tm::Coh(h, sig) => {
                 let info = self.check_head(h)?;
                 // an operation over a mixed context (a move mv(m, k₀, k₁),

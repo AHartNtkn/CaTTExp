@@ -1,14 +1,16 @@
-(* A counterexample to result-type formation for the current (lift) row. *)
+(* Result-type formation for the Core lift with a relative nested source. *)
 From Stdlib Require Import List Lia PeanoNat.
 From CaTTExp.Kernel Require Import Judgments Places.
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import CompleteSubstitution CoreFormation EqualityTelescopeFormation
-  JudgmentPresentations LiftCarrierFormation LiftRenaming NullaryProductFormation
-  OperationFreeTyping PlacesAmbientSyntax Presupposition ProductProjectionTyping
-  RelativePlacementFrame RelativePlacementSupport RelativePlacementTransport
-  RenamingInduction RenamingSound RenamingSyntax ResidualFormation RunSound
-  SignatureContextSubstitution SignatureFamilyPremises SignatureProjectionTyping
-  SourceSubstitution Substitution SubstitutionInduction SubstitutionJudgment TermFormation TypedRenaming.
+From CaTTExp.Facts Require Import BasedSignatureFormation CheckedSignaturePrefixes
+  CompleteSubstitution CoreFormation EqualityTelescopeFormation JudgmentPresentations
+  LiftCarrierFormation LiftRenaming MorphismTelescopeFormation NaturalityPremises NullaryProductFormation
+  OperationFramePlugs OperationFreeTyping OrdinaryFieldFormation OrdinaryMorphismFormation
+  PlacesAmbientSyntax PlacesSound Presupposition ProductProjectionTyping RecordedSourceActions
+  RenamingInduction RenamingSound RenamingSyntax ResidualFormation RunSound SignatureContextSubstitution
+  SignatureFamilyPremises SignatureProjectionTyping SimultaneousWhiskArguments SourceSubstitution
+  StructureSourceScope Substitution SubstitutionInduction SubstitutionJudgment TermFormation
+  TypedRenaming TypingScope.
 Import ListNotations.
 
 (* Both signatures are over Core(⊤). The inner field reads the outer
@@ -277,208 +279,264 @@ Proof.
   cbn [sg_ok entries]. constructor; [rewrite app_nil_r; exact outer_formed|constructor].
 Qed.
 
+Local Lemma outer_lift_component i :
+  i < sg_mor outer ->
+  derivable [] (j_tm [] (lft outer (gens outer) i) (lift_result_type outer (gens outer) i)).
+Proof.
+  intro inside. eapply derive.
+  - apply r_tm. rewrite LiftRenaming.lift_row.
+    rewrite (Logic.proj2 (Nat.ltb_lt _ _) inside). reflexivity.
+  - change (Forall (derivable [])
+      ((j_side (s_signature outer) :: sg_ok [] outer) ++
+        [j_args [] (gens outer) (sg_ctx (entries outer))])).
+    apply Forall_app. split.
+    + exact (Logic.proj1 (signature_over_iff [] [] First _) outer_checked).
+    + constructor; [exact (generated_structure_typed [] [] First _ outer_checked)|constructor].
+Qed.
+
 Local Lemma outer_lift_derivable :
   derivable [] (j_tm [] (lft outer (gens outer) 2) (lift_result_type outer (gens outer) 2)).
+Proof. apply outer_lift_component. change (2 < 4). lia. Qed.
+
+Local Definition recorded_prefix := Sg First projected_carrier.
+Local Definition source_motive_target := wk (sg_mor recorded_prefix) nested_source.
+
+(* The nested signature supplies its own base for the ordinary motive. *)
+Example nested_source_covariant_at_motive :
+  cov_b 20 (dummies (sg_mor recorded_prefix) ++ entries recorded_prefix)
+    [] None source_motive_target = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Local Lemma recorded_prefix_available Γ :
+  derivable [] (j_ctx Γ) ->
+  any_signature recorded_prefix /\ Forall (derivable []) (sg_ok Γ recorded_prefix).
 Proof.
-  eapply derive; [apply r_tm; reflexivity|].
-  change (Forall (derivable [])
-    ((j_side (s_signature outer) :: sg_ok [] outer) ++
-      [j_args [] (gens outer) (sg_ctx (entries outer))])).
-  apply Forall_app. split.
-  - exact (Logic.proj1 (signature_over_iff [] [] First _) outer_checked).
-  - constructor; [exact (generated_structure_typed [] [] First _ outer_checked)|constructor].
+  intro formed. split.
+  - apply (derivable_side_holds [] (s_any recorded_prefix)).
+    apply (run_at_sound [] 20 1 []); [exact empty_formed|vm_compute; reflexivity].
+  - change (Forall (derivable []) [j_ctx (sg_ctx projected_carrier ++ Γ)]).
+    constructor; [now apply prefix_context_formed|constructor].
 Qed.
 
-(* The ordinary source action is a morphism contraction whose
-   motive requires covariance without a Core base. *)
-Local Lemma nested_source_uses_outer_carrier :
-  ~ over_ctx (total entry_size projected_carrier) nested_source.
-Proof.
-  intros [t image].
-  pose proof (weakened_term_observed projected_carrier [] t) as observed.
-  rewrite image in observed.
-  apply observed_generated_signature, observed_signature_entries in observed.
-  unfold inner in observed. cbn [entries] in observed.
-  apply observed_entries_cons in observed as [_ observed].
-  apply observed_entries_cons in observed as [head _].
-  pose proof (f_equal (fun e => match e with field A _ => A | _ => star end) head) as type_observed.
-  change (observed_type (up_sub inner_width (replace_variables projected_carrier []))
-    (maps [outer_carrier] (var 1))) in type_observed.
-  destruct (observed_map_boundaries _ (maps [outer_carrier] (var 1)) I type_observed)
-    as [inputs _].
-  destruct (observed_var_retained _ _ (Forall_inv inputs)) as [i impossible].
-  change (up_sub inner_width (replace_variables projected_carrier []) (inner_width + 1) = var i) in impossible.
-  rewrite up_sub_shift in impossible.
-  change (wk inner_width top = var i) in impossible. discriminate.
-Qed.
+Local Lemma recorded_prefix_based : Forall based_carrier_entry projected_carrier.
+Proof. repeat constructor. Qed.
 
-Local Lemma inner_entries_require_core_base :
-  ~ all_entries FirstOnly projected_carrier [] None (entries inner).
+Local Lemma recorded_prefix_frame Γ σ :
+  derivable [] (j_ctx Γ) ->
+  derivable [] (j_args Γ σ (sg_ctx projected_carrier)) ->
+  derivable [] (j_ctx (morphism_frame recorded_prefix σ ++ Γ)).
 Proof.
-  unfold inner. cbn [entries]. unfold inner_tail, projected_carrier. cbn [app].
-  intro placed.
-  inversion placed; subst; clear placed.
-  match goal with rest : all_entries FirstOnly _ [] None (inner_field :: _) |- _ =>
-    inversion rest; subst; clear rest
-  end.
-  match goal with rest : all_entries FirstOnly _ [] None (proj _ :: carrier :: el _ _ :: _) |- _ =>
-    inversion rest; subst; clear rest
-  end.
-  match goal with rest : all_entries FirstOnly _ [] None (carrier :: el _ _ :: _) |- _ =>
-    inversion rest; subst; clear rest
-  end.
-  match goal with rest : all_entries FirstOnly _ [] None (el _ _ :: proj _ :: _) |- _ =>
-    inversion rest; subst; clear rest
-  end.
-  match goal with el_placed : entry_ok FirstOnly _ [] None (proj _ :: _) (el _ _) |- _ =>
-    inversion el_placed; subst; contradiction
-  end.
-Qed.
-
-Local Lemma nested_source_is_not_baseless_covariant :
-  ~ cov projected_carrier [] None nested_source.
-Proof.
-  intro impossible. inversion impossible; subst.
-  - match goal with witness : fixed projected_carrier [] None nested_source |- _ =>
-      inversion witness; subst; try contradiction
-    end.
-    now apply nested_source_uses_outer_carrier.
-  - assert (placement : placed FirstOnly projected_carrier [] None inner) by assumption.
-    apply inner_entries_require_core_base. now inversion placement.
-Qed.
-
-Local Lemma nested_source_motive_target :
-  sub (fun x => if x <? total entry_size projected_carrier
-    then var (total mor_size projected_carrier + x)
-    else var (x + total mor_size projected_carrier)) nested_source =
-  wk (total mor_size projected_carrier) nested_source.
-Proof.
-  rewrite wk_as_sub. apply SourceSubstitution.sub_agree. intro x.
-  destruct (x <? total entry_size projected_carrier); [reflexivity|].
-  now rewrite Nat.add_comm.
-Qed.
-
-Local Lemma natural_judgment Σ Γ P C D :
-  derivable Σ (j_natural Γ P C D) -> displayed_natural P C D.
-Proof.
-  intros claim. inversion claim as [J ps row premises]. subst J.
-  now inversion row.
-Qed.
-
-Local Lemma ordinary_morphism_motive_necessary Σ Γ P σ C p args T :
-  derivable Σ (j_tm Γ (con (ordinary_motive (eMor P σ)) C p args) T) ->
-  displayed_natural P C no_families.
-Proof.
-  intro claim.
-  destruct (OperationFreeTyping.typed_term_rule _ _ _ _ claim) as (ps & row & premises).
-  destruct (con_uses_telescope_contraction _ _ _ _ _ _ _ _ row) as (K & computed & exact_premises).
-  pose proof (Logic.proj1 exact_premises premises) as (_ & checked).
-  pose proof (Forall_inv (Forall_inv_tail checked)) as natural.
-  cbn [motive_condition motive_tel] in natural, computed.
-  cbn [contracts_to] in computed.
-  destruct (subst_ok Γ σ (sg_ctx (entries P))); [|discriminate].
-  injection computed as <-.
-  exact (natural_judgment Σ _ P C no_families natural).
-Qed.
-
-Local Lemma displayed_map_covariance P Xs Z :
-  displayed_natural P (maps Xs Z) no_families ->
-  cov (dummies (sg_mor P) ++ entries P) [] None Z.
-Proof. inversion 1; subst. assumption. Qed.
-
-Local Lemma nested_source_action_is_untypable Σ Γ σ τ h T :
-  ~ derivable Σ (j_tm Γ
-    (snd (object_source_map First projected_carrier σ τ h nested_source)) T).
-Proof.
-  intro claim.
-  unfold object_source_map in claim. cbn [source_comp_index snd] in claim.
-  apply ordinary_morphism_motive_necessary in claim.
-  apply displayed_map_covariance in claim.
-  change (cov (dummies (total mor_size projected_carrier) ++ projected_carrier) [] None
-    (sub (fun x => if x <? total entry_size projected_carrier
-      then var (total mor_size projected_carrier + x)
-      else var (x + total mor_size projected_carrier)) nested_source)) in claim.
-  rewrite nested_source_motive_target in claim.
-  apply nested_source_is_not_baseless_covariant.
-  apply (covariance_after_arbitrary_cut (dummies (total mor_size projected_carrier))).
-  exact claim.
-Qed.
-
-(* Formation of the computed lift type would type the coherence
-   containing the untypable source action. *)
-Local Lemma unary_whisk_contains_input_map Σ Γ W X Y f t A :
-  derivable Σ (j_tm Γ
-    (term (whisk [Some ([W], f)] None (map_cel [X] Y t))) A) ->
-  exists B, derivable Σ (j_tm Γ f B).
-Proof.
-  intros typed.
-  eapply typed_coherence_argument; [exact typed|].
-  change (In f [t; f; W; Y; X]).
-  now right; left.
+  intros formed typed.
+  destruct (recorded_prefix_available Γ formed) as [placement premises].
+  exact (based_carrier_suffix_frames [] Γ First projected_carrier checked_registry
+    recorded_prefix_based placement premises [] projected_carrier σ eq_refl typed).
 Qed.
 
 Local Lemma full_record_selects_nested_source σ τ h ones :
   source_map self_pull First projected_carrier σ τ h ones (of_ty nested_source (Some 2)) =
   Some (object_source_map First projected_carrier σ τ h nested_source).
 Proof.
-  change (Some (object_source_map First projected_carrier σ τ h (unwk 0 nested_source)) = Some (object_source_map First projected_carrier σ τ h nested_source)).
-  assert (same : unwk 0 nested_source = nested_source).
-  { unfold unwk. rewrite (ren_tm_ext (fun n => n - 0) (fun n => n)) by apply Nat.sub_0_r.
-    apply ren_tm_id. }
-  now rewrite same.
+  change (Some (object_source_map First projected_carrier σ τ h (unwk 0 nested_source)) =
+    Some (object_source_map First projected_carrier σ τ h nested_source)).
+  rewrite <- (wk_zero nested_source) at 1. now rewrite unwk_wk.
 Qed.
 
-Local Lemma nested_source_field_component_is_unformed Σ Γ σ τ h ones x y :
-  ~ derivable Σ (j_ty Γ
-    (comp_at self_pull First projected_carrier
-      (Atom (maps [nested_source] (var 1)) [of_ty nested_source (Some 2)]) σ τ h ones x y)).
+Local Lemma recorded_nested_source_plug Γ σ τ h ones :
+  derivable [] (j_ctx Γ) ->
+  derivable [] (j_tm (sg_ctx projected_carrier ++ Γ) nested_source star) ->
+  derivable [] (j_args Γ σ (sg_ctx projected_carrier)) ->
+  derivable [] (j_args Γ τ (sg_ctx projected_carrier)) ->
+  derivable [] (j_args Γ h (mor_ctx recorded_prefix σ τ (one_mor First projected_carrier σ))) ->
+  typed_input_plugs [] Γ [sub (at_ τ) nested_source]
+    [source_map self_pull First projected_carrier σ τ h ones (of_ty nested_source (Some 2))].
 Proof.
-  intro typed. unfold comp_at in typed.
-  destruct (typed_comparison_endpoints _ _ _ _ _ typed) as [_ rhs].
-  unfold along in rhs.
-  cbn [sources map atom_ty] in rhs.
-  rewrite full_record_selects_nested_source in rhs.
-  destruct (object_source_map First projected_carrier σ τ h nested_source) as [Xs f] eqn:action in rhs.
-  assert (inputs : Xs = [sub (at_ σ) nested_source])
-    by exact (f_equal fst (eq_sym action)).
-  subst Xs.
-  destruct (unary_whisk_contains_input_map _ _ _ _ _ _ _ _ rhs) as (B & typed_map).
-  apply (nested_source_action_is_untypable Σ Γ σ τ h B).
-  now rewrite action.
+  intros formed nested src tgt mor.
+  destruct (recorded_prefix_available Γ formed) as [placement premises].
+  pose proof (ordinary_morphism_contraction [] Γ recorded_prefix σ placement premises src) as contract.
+  destruct (any_signature_entries _ placement) as [bz placed].
+  destruct (CheckedSignaturePrefixes.checked_signature_scopes [] Γ First projected_carrier checked_registry placement premises)
+    as [scope context].
+  pose proof (morphism_frame_arguments_at_placement [] Γ First projected_carrier σ τ h
+    placed scope context src tgt mor) as args.
+  pose proof (recorded_prefix_frame Γ σ formed src) as frame.
+  pose proof (covariant_places_sound _ _ _ _ _ nested_source_covariant_at_motive) as covariance.
+  destruct (object_naturality_source_typed [] Γ First projected_carrier σ τ h nested_source
+    checked_registry eq_refl covariance nested src tgt contract frame args) as [input typed].
+  rewrite full_record_selects_nested_source.
+  destruct (object_source_map First projected_carrier σ τ h nested_source) as [Ws f].
+  cbn [fst snd] in input, typed. subst Ws.
+  apply typed_plugs_insert; [|exact typed|constructor].
+  constructor; [|constructor].
+  exact (substitute_relative_term [] Γ (sg_ctx projected_carrier) σ nested_source star checked_registry src nested).
 Qed.
 
-Local Lemma ordinary_core_lift_result_is_unformed Σ Γ s :
-  ~ derivable Σ (j_ty Γ (lift_result_type outer s 2)).
+Local Definition lift_structure := gens outer.
+Local Definition cut_structure := [gen outer 1; gen outer 0].
+Local Definition cut_operation := gen outer 2.
+Local Definition cut_lift := lifts outer lift_structure 2.
+Local Definition cut_ones := one_mor First projected_carrier cut_structure.
+Local Definition cut_frame := morphism_frame recorded_prefix cut_structure.
+
+Local Lemma cut_field_args :
+  derivable [] (j_args [] (cut_operation :: cut_structure) (sg_ctx (outer_field :: projected_carrier))).
 Proof.
-  apply nested_source_field_component_is_unformed.
+  pose proof (generated_structure_typed [] [] First _ outer_checked) as generated.
+  change (derivable [] (j_args [] (gen outer 3 :: cut_operation :: cut_structure)
+    (part_ty (outer_field :: projected_carrier) outer_projection_comparison 0 ::
+     sg_ctx (outer_field :: projected_carrier)))) in generated.
+  now apply arguments_ext_iff in generated as [generated _].
 Qed.
 
-(* The lift rule has derivations for every premise in the empty
-   context and empty definition registry. *)
-Theorem theorem_6_lift_rule_failure :
+Local Lemma cut_args : derivable [] (j_args [] cut_structure (sg_ctx projected_carrier)).
+Proof.
+  pose proof cut_field_args as cut. apply arguments_ext_iff in cut as [cut _]. exact cut.
+Qed.
+
+Local Lemma cut_component_instance k h :
+  k < 2 -> length h = k ->
+  (mor_ty First (entries (wk_sg k recorded_prefix)) k (map (wk k) cut_structure)
+    (map (wk k) cut_structure) (vs 0 k) (map (wk k) cut_ones))[^ h] =
+  mor_ty First projected_carrier k cut_structure cut_structure h cut_ones.
+Proof.
+  intros index width.
+  destruct (recorded_prefix_available [] empty_formed) as [placement premises].
+  destruct (any_signature_entries _ placement) as [bz placed].
+  destruct (CheckedSignaturePrefixes.checked_signature_scopes [] [] First projected_carrier
+    checked_registry placement premises) as [scope context].
+  exact (instantiate_indexed_morphism_type_at_placement 0 First projected_carrier k
+    cut_structure cut_structure h cut_ones placed scope context index eq_refl eq_refl width eq_refl).
+Qed.
+
+Local Lemma cut_morphism :
+  derivable [] (j_args [] cut_lift (mor_ctx recorded_prefix cut_structure cut_structure cut_ones)).
+Proof.
+  change (derivable [] (j_args []
+    [lft outer lift_structure 1; lft outer lift_structure 0]
+    [mor_ty First (entries (wk_sg 1 recorded_prefix)) 1 (map (wk 1) cut_structure)
+       (map (wk 1) cut_structure) (vs 0 1) (map (wk 1) cut_ones);
+     mor_ty First (entries (wk_sg 0 recorded_prefix)) 0 (map (wk 0) cut_structure)
+       (map (wk 0) cut_structure) (vs 0 0) (map (wk 0) cut_ones)])).
+  apply arguments_ext_iff. split.
+  - apply arguments_ext_iff. split; [apply arguments_empty_iff; exact empty_formed|].
+    rewrite cut_component_instance by (reflexivity || lia).
+    exact (outer_lift_component 0 ltac:(change (0 < 4); lia)).
+  - rewrite cut_component_instance by (reflexivity || lia).
+    exact (outer_lift_component 1 ltac:(change (1 < 4); lia)).
+Qed.
+
+Local Lemma nested_source_typed_closed :
+  derivable [] (j_tm (sg_ctx projected_carrier ++ []) nested_source star).
+Proof. rewrite app_nil_r. exact nested_source_typed. Qed.
+
+Local Lemma cut_frame_formed : derivable [] (j_ctx (cut_frame ++ [])).
+Proof. exact (recorded_prefix_frame [] _ empty_formed cut_args). Qed.
+
+Local Lemma nested_source_typed_in_cut_frame :
+  derivable [] (j_tm (sg_ctx projected_carrier ++ cut_frame ++ []) nested_source star).
+Proof.
+  pose proof (derivable_renaming_aligned [] checked_registry _ nested_source_typed_closed
+    [] (cut_frame ++ []) (sg_ctx projected_carrier) (Nat.add (length cut_frame))
+    eq_refl (typed_renaming_weaken [] [] cut_frame cut_frame_formed)) as typed.
+  assert (context : ren_prefix (Nat.add (length cut_frame)) (sg_ctx projected_carrier) =
+    sg_ctx projected_carrier) by (vm_compute; reflexivity).
+  assert (source : ren (up_ren (length (sg_ctx projected_carrier)) (Nat.add (length cut_frame)))
+    nested_source = nested_source) by (vm_compute; reflexivity).
+  change (derivable [] (j_tm
+    (ren_prefix (Nat.add (length cut_frame)) (sg_ctx projected_carrier) ++ cut_frame ++ [])
+    (ren (up_ren (length (sg_ctx projected_carrier)) (Nat.add (length cut_frame))) nested_source) star)) in typed.
+  now rewrite context, source in typed.
+Qed.
+
+Local Lemma cut_identity :
+  derivable [] (j_args [] cut_ones (mor_ctx recorded_prefix cut_structure cut_structure cut_ones)).
+Proof.
+  destruct (recorded_prefix_available [] empty_formed) as [placed premises].
+  exact (Logic.proj2 (based_carrier_signature_morphism_formation [] First projected_carrier
+    checked_registry recorded_prefix_based [] cut_structure cut_structure placed premises cut_args cut_args)).
+Qed.
+
+Local Lemma cut_frame_args :
+  derivable [] (j_args [] (cut_lift ++ cut_structure) cut_frame).
+Proof.
+  destruct (recorded_prefix_available [] empty_formed) as [placement premises].
+  destruct (any_signature_entries _ placement) as [bz placed].
+  destruct (CheckedSignaturePrefixes.checked_signature_scopes [] [] First projected_carrier
+    checked_registry placement premises) as [scope context].
+  exact (morphism_frame_arguments_at_placement [] [] First projected_carrier cut_structure cut_structure cut_lift
+    placed scope context cut_args cut_args cut_morphism).
+Qed.
+
+Local Lemma cut_generic_plug :
+  typed_input_plugs [] (cut_frame ++ []) [wk 2 nested_source]
+    [source_map self_pull First (entries (wk_sg 4 recorded_prefix))
+      (map (wk 4) cut_structure) (vs 2 2) (vs 0 2) (map (wk 4) cut_ones)
+      (of_ty (ren (wk_in 2 4) nested_source) (Some 2))].
+Proof.
+  destruct (recorded_prefix_available [] empty_formed) as [placement premises].
+  destruct (any_signature_entries _ placement) as [bz placed].
+  destruct (CheckedSignaturePrefixes.checked_signature_scopes [] [] First projected_carrier
+    checked_registry placement premises) as [scope context].
+  pose proof (frame_generic_arguments_at_placement [] [] First projected_carrier cut_structure
+    AnySignature bz checked_registry placed scope context cut_args cut_frame_formed)
+    as (_ & src & tgt & mor).
+  assert (prefix : wk_sg 4 recorded_prefix = recorded_prefix) by (vm_compute; reflexivity).
+  assert (source : ren (wk_in 2 4) nested_source = nested_source) by (vm_compute; reflexivity).
+  assert (shifted : wk 2 nested_source = sub (at_ (vs 2 2)) nested_source) by (vm_compute; reflexivity).
+  cbn zeta in src, tgt, mor.
+  change (derivable [] (j_args (cut_frame ++ []) (map (wk 4) cut_structure)
+    (sg_ctx (entries (wk_sg 4 recorded_prefix))))) in src.
+  change (derivable [] (j_args (cut_frame ++ []) (vs 2 2)
+    (sg_ctx (entries (wk_sg 4 recorded_prefix))))) in tgt.
+  change (derivable [] (j_args (cut_frame ++ []) (vs 0 2)
+    (mor_ctx (wk_sg 4 recorded_prefix) (map (wk 4) cut_structure) (vs 2 2)
+      (one_mor First (entries (wk_sg 4 recorded_prefix)) (map (wk 4) cut_structure))))) in mor.
+  rewrite prefix, source, shifted. rewrite prefix in src, tgt, mor.
+  exact (recorded_nested_source_plug _ _ _ _ _ cut_frame_formed nested_source_typed_in_cut_frame src tgt mor).
+Qed.
+
+Local Lemma outer_lift_type_formed :
+  derivable [] (j_ty [] (lift_result_type outer (gens outer) 2)).
+Proof.
+  destruct (recorded_prefix_available [] empty_formed) as [placement premises].
+  pose proof (ordinary_morphism_contraction [] [] recorded_prefix cut_structure
+    placement premises cut_args) as contract.
+  assert (scoped : Forall (scoped_recorded_source 0 projected_carrier) [of_ty nested_source (Some 2)]).
+  { constructor; [|constructor]. split.
+    - exact (Logic.proj1 (Logic.proj2 (checked_term_scope [] checked_registry _ _ _ nested_source_typed))).
+    - split; [reflexivity|]. exists nested_source. apply wk_zero. }
+  assert (formed : derivable [] (j_ctx (sg_ctx (outer_field :: projected_carrier) ++ [])))
+    by (rewrite app_nil_r; exact outer_field_context).
+  assert (guard : displayed_natural recorded_prefix
+    (gen_C self_pull First projected_carrier
+      (Atom (maps [nested_source] (var 1)) [of_ty nested_source (Some 2)]) cut_structure cut_ones)
+    no_families).
+  { apply (natural_b_sound 20). vm_compute. reflexivity. }
+  pose proof (recorded_nested_source_plug [] cut_structure cut_structure cut_ones cut_ones
+    empty_formed nested_source_typed_closed cut_args cut_args cut_identity) as point_plug.
+  pose proof (recorded_nested_source_plug [] cut_structure cut_structure cut_lift cut_ones
+    empty_formed nested_source_typed_closed cut_args cut_args cut_morphism) as lift_plug.
+  pose proof (ordinary_field_entry_component_formation [] [] First projected_carrier
+    (maps [nested_source] (var 1)) [Some 2] cut_structure cut_structure cut_lift cut_operation cut_operation
+    checked_registry I scoped contract formed cut_frame_formed cut_field_args cut_field_args cut_frame_args
+    guard cut_generic_plug point_plug lift_plug) as [result _].
+  exact result.
+Qed.
+
+Theorem theorem_6_core_lift_formed :
   exists ps, rule_tm [] [] (lft outer (gens outer) 2) =
     Some (ps, lift_result_type outer (gens outer) 2) /\
     Forall (derivable []) ps /\
-    ~ derivable [] (j_ty [] (lift_result_type outer (gens outer) 2)).
+    derivable [] (j_ty [] (lift_result_type outer (gens outer) 2)).
 Proof.
   destruct (OperationFreeTyping.typed_term_rule _ _ _ _ outer_lift_derivable) as (ps & row & premises).
-  exists ps. repeat split; try assumption.
-  apply ordinary_core_lift_result_is_unformed.
+  exists ps. exact (conj row (conj premises outer_lift_type_formed)).
 Qed.
 
-Print Assumptions theorem_6_lift_rule_failure.
-
-
-(* Thm 4 also requires that the type of every typed term is formed. *)
-Corollary theorem_4_term_type_failure :
+Corollary theorem_4_core_lift_type_formed :
   let t := lft outer (gens outer) 2 in
   let A := lift_result_type outer (gens outer) 2 in
-  derivable [] (j_tm [] t A) /\
-  ~ derivable [] (j_ty [] A).
-Proof.
-  split.
-  - exact outer_lift_derivable.
-  - apply ordinary_core_lift_result_is_unformed.
-Qed.
+  derivable [] (j_tm [] t A) /\ derivable [] (j_ty [] A).
+Proof. split; [exact outer_lift_derivable|exact outer_lift_type_formed]. Qed.
 
-Print Assumptions theorem_4_term_type_failure.
+Print Assumptions theorem_6_core_lift_formed.
+Print Assumptions theorem_4_core_lift_type_formed.

@@ -9,7 +9,9 @@ Context (previous : signature_checks) (projection_fuel : nat).
 
 Definition cov_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
   check_fixed previous vis hid bz t || match t with var i => opt (comp_index vis i)
-  | gen P i => (i <? sg_size P) && is_carrier (entries P) (sg_size P - 1 - i) && check_placed previous (match dir_of P with First => FirstOnly | Last => LastOnly end) vis hid bz P | _ => false end.
+  | gen P i => (i <? sg_size P) && is_carrier (entries P) (sg_size P - 1 - i) && (let m := match dir_of P with First => FirstOnly | Last => LastOnly end in
+      check_placed previous m vis hid bz P ||
+      match bz with None => check_placed previous m vis hid (Some top) P | Some _ => false end) | _ => false end.
 
 Definition fixed_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
   over_last (total entry_size (vis ++ hid)) t ||

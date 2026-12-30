@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import CarrierProjectionStep DiskProjectionSubstitution NaturalityAmbient
-  OrdinaryMorphismFormation PasteSubstitution PlacesAmbientComma PlacesAmbientFamilies PlacesAmbientFrame
+  PasteSubstitution PlacesAmbientComma PlacesAmbientFamilies PlacesAmbientFrame
   PlacesAmbientPlacement PlacesAmbientSliceSyntax PlacesAmbientSyntax PlacesAmbientTransportInputs
   PostcompositionSubstitution PullConeSubstitution RelativeElFamily RelativePlaceLookup RelativePlacementFrame RelativePlacementViews
   RenamingSyntax SignaturePartsSubstitution SignatureScope SliceProjectionSteps SourceMap SourceSubstitution StructureSourceSubstitution Substitution.
@@ -511,6 +511,17 @@ Proof.
       split; [now apply structure_source_substitution|now split].
 Qed.
 
+Local Lemma placement_replacement_nested_base f vis hid bz vis' hid' bz' b :
+  ins f vis hid bz vis' hid' bz' -> b = bz \/ bz = None ->
+  exists b', (b' = bz' \/ bz' = None) /\ ins f vis hid b vis' hid' b'.
+Proof.
+  destruct 1 as [before after hid bz f safe eqf|before after vis bz f safe eqf]; intro based.
+  - exists b. split; [exact based|now apply replace_visible].
+  - exists (option_map (sub (replacement_sub before removed pad)) b). split.
+    + destruct based as [->| ->]; [now left|now right].
+    + now apply replace_hidden.
+Qed.
+
 Local Lemma placement_replacement_family :
   (forall vis hid bz t, cov vis hid bz t -> cov_image vis hid bz t) /\
   (forall vis hid bz t, fixed vis hid bz t -> fixed_image vis hid bz t) /\
@@ -535,15 +546,18 @@ Proof.
     destruct (placement_replacement_place _ _ _ _ _ _ _ _ _ _ frame place) as [(j & moved & selected) | erased].
     + rewrite moved. now apply cov_carrier.
     + rewrite erased. apply cov_fixed, fixed_over. exists top. reflexivity.
-  - intros vis hid bz P i m carrier index direction placed IH f vis' hid' bz' frame support.
+  - intros vis hid bz b P i m carrier index direction based placed IH f vis' hid' bz' frame support.
     apply observed_generated_signature in support.
+    destruct (placement_replacement_nested_base _ _ _ _ _ _ _ _ frame based)
+      as (b' & based' & nested_frame).
     change (cov vis' hid' bz' (gen (sub_sg f P) i)).
-    apply cov_form with (m := m).
+    apply cov_form with (m := m) (b := b').
     + rewrite substituted_signature_entry_size, substitute_entries_direction.
       now apply carrier_at_substituted_entries.
     + now rewrite substituted_signature_entry_size.
     + now destruct P.
-    + now apply IH.
+    + exact based'.
+    + exact (IH f vis' hid' b' nested_frame support).
   - intros vis hid bz t fixed f vis' hid' bz' frame _.
     apply fixed_over. eapply placement_replacement_over_ctx; eassumption.
   - intros vis hid bz w some term IH f vis' hid' bz' frame support.
@@ -1151,8 +1165,10 @@ Theorem covariance_after_morphism_dummies es Z :
   cov (dummies (total mor_size es) ++ es) [] None (wk (total mor_size es) Z).
 Proof.
   intro covariance.
+  pose proof (NaturalityAmbient.dummies_entry_size (total mor_size es) []) as width.
+  rewrite app_nil_r, Nat.add_0_r in width.
   replace (wk (total mor_size es) Z)
     with (wk (total entry_size (dummies (total mor_size es))) Z)
-    by now rewrite morphism_dummies_width.
+    by now rewrite width.
   now apply covariance_after_prefix.
 Qed.

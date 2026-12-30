@@ -134,8 +134,12 @@ Proof.
     + apply andb_true_iff in open_place as [valid placed_P].
       apply andb_true_iff in valid as [bound carrier].
       apply Nat.ltb_lt in bound.
-      eapply cov_form; [now apply is_carrier_iff | exact bound | reflexivity |].
-      now apply (check_placed_sound previous sound).
+      cbv zeta in placed_P. apply orb_true_iff in placed_P as [placed_P|placed_P].
+      * apply (cov_form vis hid bz bz) with (1 := Logic.proj1 (is_carrier_iff _ _) carrier) (2 := bound) (3 := eq_refl) (4 := or_introl eq_refl).
+        exact (check_placed_sound previous sound _ _ _ _ _ placed_P).
+      * destruct bz; [discriminate|].
+        apply (cov_form vis hid None (Some top)) with (1 := Logic.proj1 (is_carrier_iff _ _) carrier) (2 := bound) (3 := eq_refl) (4 := or_intror eq_refl).
+        exact (check_placed_sound previous sound _ _ _ _ _ placed_P).
 Qed.
 
 Lemma placed_step_sound previous : signature_checks_sound previous ->

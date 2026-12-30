@@ -76,8 +76,8 @@ Definition not_total (es : list entry) (Z : tm) : Prop := match Z with var i => 
 Inductive cov : list entry -> list entry -> option tm -> tm -> Prop :=
 | cov_fixed vis hid bz t : fixed vis hid bz t -> cov vis hid bz t                                 (* K *)
 | cov_carrier vis hid bz i : is_place vis i -> cov vis hid bz (var i)                          (* X *)
-| cov_form vis hid bz P i m : carrier_at (entries P) (sg_size P - 1 - i) -> i < sg_size P ->
-    m = match dir_of P with First => FirstOnly | Last => LastOnly end -> placed m vis hid bz P -> cov vis hid bz (gen P i)     (* μΔ′, ∀Δ′ *)
+| cov_form vis hid bz b P i m : carrier_at (entries P) (sg_size P - 1 - i) -> i < sg_size P ->
+    m = match dir_of P with First => FirstOnly | Last => LastOnly end -> b = bz \/ bz = None -> placed m vis hid b P -> cov vis hid bz (gen P i)     (* μΔ′, ∀Δ′ *)
 (* an object over Γ; inside a term of ⋆ over Core(Z) also Core(Z), and the total object of a term of ⋆ that is built from the
    entries around it. "Constantly X", for a carrier X around it, is refused *)
 with fixed : list entry -> list entry -> option tm -> tm -> Prop :=

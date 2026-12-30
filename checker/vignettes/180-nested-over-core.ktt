@@ -52,3 +52,19 @@ check "nested over an object, no family" (Z : *) (z : Top -> Z) : * := car(First
 -- every source needs its projection to Core(Y), and the inner structure has none.
 fail "another Core, over ⋆ too" (Z : *) (Y : *) (E : Fib(Core(Y))) (y : Top -> Core(Y)) (t0 : Top -> Core(Z)) : * := car(First{ (T : *) (t : T -> Core(Y)) (H : Fib(T)) (a : car(In(Z, T, comp(bang(T), t0)); U) -> T) (oa : comp(a, t) == comp(bang(car(In(Z, T, comp(bang(T), t0)); U)), y)) (va : a over pull(comp(bang(car(In(Z, T, comp(bang(T), t0)); U)), y); E)) }; T)
 check "the same Core, over ⋆ too" (Z : *) (E : Fib(Core(Z))) : * := car(First{ (T : *) (t : T -> Core(Z)) (H : Fib(T)) (a : car(In(Z, T, t); U) -> T) (oa : comp(a, t) == ups(In(Z, T, t); pu)) (va : a over pull(ups(In(Z, T, t); pu); E)) }; T)
+
+-- 8. Inside a term U(Ψ) over Core(X) a source needs its projection to Core(X).
+-- The total object of a family U(Ψ′), over the Core of another object, enters
+-- through an auxiliary carrier Y over ⋆ with one entry e over U(Ψ′). In Ψ one
+-- then writes El of Y at e (notes/structures-over-a-base.md §4c, S187).
+let Part (X : *) := First{ (U : *) (p : U -> Core(X)) (a : Core(X) -> U) (oa : comp(a, p) == id(Core(X))) }
+let Points (E : Fib(Top)) (X : *) (Y : *) (G : Fib(Y)) (e : Core(X) -> Y) := Last{ (V : *) (q : V -> Core(X)) (r : pull(bang(V); E) ~> pull(comp(q, e); G)) }
+check "a family through an auxiliary carrier" (E : Fib(Top)) : * := car(First{ (X : *) (F : Fib(X)) (Y : *) (G : Fib(Y)) (e : Core(X) -> Y) (ve : e over U(X; Part(X)))
+  (d : Core(X) -> X) (vd : d over U(X; First{ (W : *) (p : W -> Core(X)) (m : car(Points(E, X, Y, G, e); V) -> W) (om : comp(m, p) == ups(Points(E, X, Y, G, e); q)) })) }; X)
+-- With a second Core: the inner family is over Core(Z' × Z), and V also has a
+-- map k to Core(Z'). Here Z is over Γ, and the inverse n of the comparison map
+-- of the Cores is assumed.
+let Points2 (E : Fib(Top)) (Z' Z : *) (n : Times(Core(Z'), Core(Z)) -> Core(Times(Z', Z))) (Y : *) (G : Fib(Y)) (e : Core(Times(Z', Z)) -> Y) := Last{ (V : *) (q : V -> Core(Z)) (k : V -> Core(Z'))
+  (r : pull(bang(V); E) ~> pull(comp(comp(pairing(Core(Z'), Core(Z), V, k, q), n), e); G)) }
+check "a second Core through an auxiliary carrier" (E : Fib(Top)) (Z' Z : *) (n : Times(Core(Z'), Core(Z)) -> Core(Times(Z', Z))) : * := car(First{ (X : *) (F : Fib(X)) (Y : *) (G : Fib(Y)) (e : Core(Times(Z', Z)) -> Y) (ve : e over U(Times(Z', Z); Part(Times(Z', Z))))
+  (d : Core(Z) -> X) (vd : d over U(Z; First{ (W : *) (p : W -> Core(Z)) (m : car(Points2(E, Z', Z, n, Y, G, e); V) -> W) (om : comp(m, p) == ups(Points2(E, Z', Z, n, Y, G, e); q)) })) }; X)

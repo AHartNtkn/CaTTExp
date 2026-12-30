@@ -127,12 +127,13 @@ Proof.
     between_image carrier_image fixed_map_image star_image family_image lies_image list_image slice_image origin_image).
   - intros vis hid bz t fixed IH. now apply cov_fixed.
   - intros vis hid bz i place. apply cov_carrier. unfold is_place. now rewrite unfold_comp_index.
-  - intros vis hid bz P i m carrier index direction placed IH.
+  - intros vis hid bz base' P i m carrier index direction based placed IH.
     change (cov (Es vis) (Es hid) (B' bz) (gen (Sg' P) i)).
-    apply cov_form with (m := m).
+    apply cov_form with (m := m) (b := B' base').
     + rewrite unfold_sg_size. destruct P. now apply unfold_carrier_at.
     + now rewrite unfold_sg_size.
     + now destruct P.
+    + destruct based as [->| ->]; [now left|now right].
     + exact IH.
   - intros vis hid bz t given. apply fixed_over. now apply unfold_fixed_in.
   - intros vis hid bz w some star IH. unfold fixed_image.

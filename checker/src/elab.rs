@@ -15,6 +15,7 @@ use crate::parse::*;
 #[path = "glue.rs"]
 mod glue;
 use crate::stats;
+use std::rc::Rc;
 use crate::syntax::*;
 use crate::fxmap::{HashMap, New};
 use std::time::Instant;
@@ -22,6 +23,7 @@ use std::time::Instant;
 mod draw;
 mod rw;
 
+#[derive(Clone)]
 pub enum Def {
     Head { head: HeadId, explicit: Vec<u32> },
     /// `names`: where the entry names of a body that is a signature come from
@@ -38,6 +40,15 @@ pub enum EntryNames {
     Of(VarId),
 }
 
+
+/// The names in scope of a file that was imported `as p`
+struct Names {
+    defs: HashMap<String, Def>,
+    let_src: HashMap<String, (Vec<Binder>, Option<Type>, Expr)>,
+    notation: HashMap<String, String>,
+    fams: HashMap<String, Vs>,
+    star_cells: HashMap<String, (Val, Val, Vec<(TmId, TmId)>)>,
+}
 
 pub struct Elab {
     pub ck: Checker,
@@ -76,6 +87,11 @@ pub struct Elab {
     pending_head: Option<HeadId>,
     pub rejected_heads: Vec<(String, HeadId)>,
     pub imported: Vec<String>,
+    /// the names that `import "core"` gives
+    core_defs: HashMap<String, Def>,
+    /// `import "file" as p`: the prefixes in use, and the names of the files read so
+    prefixes: HashMap<String, String>,
+    qualified: HashMap<String, Rc<Names>>,
     /// reading core.ktt
     in_core: bool,
     /// reading core.ktt or trunc1.ktt
@@ -257,6 +273,9 @@ impl Elab {
             scopes: vec![],
             results: vec![],
             imported: vec![],
+            core_defs: HashMap::new(),
+            prefixes: HashMap::new(),
+            qualified: HashMap::new(),
             in_core: false,
             in_own: false,
             own_src: false,
@@ -3683,6 +3702,10 @@ impl Elab {
     /// `import "core"`: the file src/core.ktt, which the checker carries
     fn import_core(&mut self, dir: &std::path::Path) -> R<()> {
         if !self.ck.core.is_empty() {
+            // read before, perhaps for a qualified import
+            for (n, d) in &self.core_defs {
+                self.defs.entry(n.clone()).or_insert_with(|| d.clone());
+            }
             return Ok(());
         }
         // Both files are part of the checker, and nothing that the user has
@@ -3699,8 +3722,56 @@ impl Elab {
             "om1", "om2", "om2_beta", "om3", "om3_beta", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
             self.defs.remove(n);
         }
+        self.core_defs = self.defs.clone();
         // a name that the user has defined before the import keeps its meaning
         self.defs.extend(mine);
+        Ok(())
+    }
+
+    /// `import "file" as p`: the file is read with nothing in scope, as if it
+    /// were checked alone, and its names (and those of the files it imports)
+    /// are bound as p::name. Nothing that is in scope changes its meaning. The
+    /// kernel sees no difference: a name stands for the same term
+    fn import_as(&mut self, dir: &std::path::Path, f: &str, p: &str) -> R<()> {
+        let path = dir.join(f);
+        let key = path.canonicalize().map(|x| x.display().to_string()).unwrap_or(f.to_string());
+        if let Some(k) = self.prefixes.get(p) {
+            return if *k == key { Ok(()) } else { Err(format!("import \"{}\" as {}: {} is the prefix of another file", f, p, p)) };
+        }
+        if !self.qualified.contains_key(&key) {
+            let (file, prefixes, imported, order) = (self.file.clone(), std::mem::take(&mut self.prefixes), std::mem::take(&mut self.imported), self.head_order.clone());
+            let outer = Names { defs: std::mem::take(&mut self.defs), let_src: std::mem::take(&mut self.let_src), notation: std::mem::take(&mut self.notation), fams: std::mem::take(&mut self.fams), star_cells: std::mem::take(&mut self.star_cells) };
+            let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
+            self.file = f.to_string();
+            let r = self.run_file(&path);
+            let Names { defs, let_src, notation, fams, star_cells } = outer;
+            let inner = Names {
+                defs: std::mem::replace(&mut self.defs, defs),
+                let_src: std::mem::replace(&mut self.let_src, let_src),
+                notation: std::mem::replace(&mut self.notation, notation),
+                fams: std::mem::replace(&mut self.fams, fams),
+                star_cells: std::mem::replace(&mut self.star_cells, star_cells),
+            };
+            (self.file, self.prefixes, self.imported, self.head_order) = (file, prefixes, imported, order);
+            (self.sections, self.opaques) = (sections, opaques);
+            r?;
+            self.qualified.insert(key.clone(), Rc::new(inner));
+        }
+        let names = self.qualified[&key].clone();
+        for (n, d) in &names.defs {
+            self.defs.insert(format!("{}::{}", p, n), d.clone());
+        }
+        // (not let_src: the source of a let names what its own file has in scope)
+        for (n, d) in &names.notation {
+            self.notation.insert(format!("{}::{}", p, n), d.clone());
+        }
+        for (n, d) in &names.fams {
+            self.fams.insert(format!("{}::{}", p, n), d.clone());
+        }
+        for (n, d) in &names.star_cells {
+            self.star_cells.insert(format!("{}::{}", p, n), d.clone());
+        }
+        self.prefixes.insert(p.to_string(), key);
         Ok(())
     }
 
@@ -3802,6 +3873,10 @@ impl Elab {
                     self.run_file(&p)?;
                     self.file = saved;
                 }
+                continue;
+            }
+            if let Item::ImportAs(f, p) = &it {
+                self.import_as(&dir, f, p)?;
                 continue;
             }
             self.file = fname.clone();
@@ -3985,7 +4060,7 @@ impl Elab {
                 *line,
                 *expect_fail,
             ),
-            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => unreachable!(),
+            Item::Import(_) | Item::ImportAs(..) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => unreachable!(),
         };
         self.pending_check = None;
         self.pending_reject = None;
@@ -4401,7 +4476,7 @@ impl Elab {
                 self.pending_check = Some((vs, tt, t));
                 Ok((Some(t), Some(tt)))
             }
-            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => Ok((None, None)),
+            Item::Import(_) | Item::ImportAs(..) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => Ok((None, None)),
         }
     }
 

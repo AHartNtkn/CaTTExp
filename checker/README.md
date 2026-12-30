@@ -62,9 +62,12 @@ files import is counted in each, and so is an item without an answer. Most items
 without an answer are large bodies of vignettes 100 to 164 that take longer than
 20 seconds. Those of the run for S170 and those of
 vignettes 165 to 179 are accepted by both when given up to 8 minutes.
+In vignettes 195 to 203, 8 items of their own have no answer within 60 seconds: 197:113, 120,
+123, 130, 198:70 and 200:18, 28, 38. Vignette 201 is not run: its export needs more
+than 12 GB.
 `ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
 seconds and 9 GB for each. MEM is counted above what the file needs once it is read.
-Exports of more than 200 MB (vignettes 192 to 194) run one at a time.
+Exports of more than 200 MB (vignettes 192 to 203) run one at a time.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms
@@ -171,8 +174,8 @@ legs in another order than on the sheet.
   dimension above 3 with an interchanger among its cells, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
   gaps, a datum for an initial model other than ℕ, lists and the truncations of vignette 186, or
   for these in a file that does not import vignettes 184 to 186,
-  T-lim at n ≥ 1, (T-init), (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2 (at n = 1 vignettes 187, for ‖A‖₁, 188, for products, and 193 and 194, for
-  one more arrow or equation in a diagram, write it out as
+  T-lim at n ≥ 1, (T-init), (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2 (at n = 1 vignettes 187, for ‖A‖₁, 188, for products, 193, 194 and 198, for
+  one more entry in a diagram, 199, from a datum of `trunc 0`, and 201, for lists, write it out as
   terms, but `Trunc(C, 1)` is not read). A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may

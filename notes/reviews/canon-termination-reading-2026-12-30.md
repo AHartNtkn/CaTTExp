@@ -200,3 +200,33 @@ Then base change moves s by a cell κ of S, and κ ▹ d can be a cell of X whos
 | X-2 | sources and W over Γ: enforce and list it as a refusal, or extend the measure |
 | X-3 | add the step limit to the claim |
 | clause 2 | say when N_u exists for composites |
+
+## Fifth reading: active letters and condition (P)
+
+*2026-12-30, after PR 4724.*
+
+**Verdict.** Active letters are the right refinement. Places (1) and (2) of the request hold. Place (3) holds for the base point a, but **W needs a condition too** (Y-3).
+
+**Y-1. Place (1) holds, for a simpler reason.** Every atom of κ ▹ d ends in the operation d, so no letter in it is active, whatever κ is made of. The list "β cells and the cells k of step 5" is also incomplete: when |e_j| is a map over S, its cell o : e_j ; pb ≡ pb (sheet §6, *Bases*: a cell of families is a map m with a cell o) becomes part of κ too. This is harmless, by the same reason. Suggested wording: "κ is a cell of S, so every atom of κ ▹ d ends in d and is not active".
+
+**Y-2. Place (2) holds, given two refusals.** The only clause that rewrites "letter, then map" is clause 3 of §8.8. It fires only for a map out of the letter's own first structure. For a letter of Δ that is recursion out of a structure over ⋆, which is refused (§8.7). (con) at a signature over ⋆ is refused by `con.rs`, because `read` needs `sig_stars(b)` to be empty.
+
+For a letter ℓ of another structure A, clause 3 replaces ℓ ▹ [σ] by σ_ℓ, which may hold active letters of Δ. But these are parts of a term: of g, where step 1 counts them before ρ(g) is taken, or of e_j, where U-2 puts them before r_j. Please name these two refusals in the proof, since the claim depends on them.
+
+**Y-3. W needs a condition, or an argument.** "W needs no condition" does not follow. The value over an entry is t ; G (§8). For G := El_X and t not the identity, W is the pullback Pb(p, t) over X, and its points hold a path of X. The smallest case:
+```
+Δ := ( X over ⋆;  c : ⊤ → X over ℤ;  d₁ : X → X over El_X;  r : c ≡ c over the successor;  d₂ : X → X over d₁ ; El_X )
+```
+Here W for d₂ is Pb(p, d₁). A point z of it has a path z ▹ o : e ; p ≡ x ; d₁, which may hold active letters in its middle, r among them.
+
+At a point over d₂ the input e is z ; m, and ρ(g) does not count the letters of z. The evaluation of e_j can reach |i⁻¹| for d₁ at z, or at a point made from z's path and letters of e_j, and its active letters may be ≥ r. Then the induction hypothesis is not available. That is the same obstacle that (P) avoids for S.
+
+There are two repairs:
+- extend (P) to the object of every value, so that W is not made from a pullback over X (in the example of X-2, W = E, so it holds);
+- or define the level of a point as the largest active letter *anywhere in it*, nested paths included, and show that the term t that replaces (e, s, g) has a smaller level. That is the open case without (P), in another form.
+
+| Item | Status |
+|---|---|
+| Y-1 | reword "what comes back in step 6": κ ▹ d ends in d |
+| Y-2 | name the two refusals that place (2) needs |
+| Y-3 | add W to (P), or give the argument with nested paths |

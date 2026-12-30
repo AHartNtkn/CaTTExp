@@ -44,7 +44,7 @@ The programs are written for plain CaTT, whose coherences are checked in F(Γ). 
 
 **Algorithm, in outline.** The recursion is on the dimension n and on the part of Γ that the common value c = π(T) uses.
 1. If that part is a globe, or can be contracted to one, a single coherence is enough.
-2. Otherwise c is a composite. It is divided into pieces by the poset of its decompositions (Campion).
+2. Otherwise c is a composite. It is divided into pieces by the poset of its decompositions (Campion; `notes/strict-equals-weak-steiner.md` §3).
 3. In each piece, T and T′ are joined to terms over a pasting context. The cells for this come from calls with a smaller part or a lower dimension.
 4. The local cells are glued along the poset. It is contractible for the reason that Campion's proof gives, a chain of comparable monotone maps from the identity to a constant map.
 

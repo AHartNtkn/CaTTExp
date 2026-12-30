@@ -121,7 +121,7 @@
 
 **Why the test is sound.**
 - *Strict Gray models.* Every derivable term over a pasting context is a cell of the free strict Gray-enriched category, and no term has the reverse interchanger's type. The soundness proof uses the coherence clause at exactly one step, that the two sides have equal images, which is the clause itself read through support-determines-cells. That step is **Agda-checked** for the rule above (`Gray/CohCaseVar.cohV-top`). The full soundness theorem is **Agda-checked** for the implemented checker's rule (`Strict/Soundness.sound-tm`, `Strict/ReverseInterchanger.no-reverse-interchanger`, no hypothesis). Its typing instance at the rule above is **Agda-checked** too (`Gray/CohCaseVarSound.soundV`, closure-form operation case; ledger S30). For plain CaTT, soundness in every strict ω-category is **Agda-checked** (`Strict/OmegaSound`, chapter 1, §1.4).
-- *Oriented (∞,ω)-categories.* Every oriented (∞,ω)-category in Gepner–Heine's sense, in particular ∞Cat with lax transformations, interprets L. Operation-case coherences go to lifts of the total cell, and coherence-case ones to the invertible cells between parallel cells with equal image. The argument uses only the image equality, not which variables are used. **Proved on paper**: `notes/pseudo-vs-gray.md` Theorem 2, and `notes/lax-sc-completeness.md` §4 for the coherence clause above. Its hypotheses (D)–(F) are discharged from the literature (Campion, arXiv 2311.00205, Ex. 3.2, Cor. 3.5; Chanavat, arXiv 2603.22242, Thm 3.29; Gepner–Haugseng §2.5).
+- *Oriented (∞,ω)-categories.* Every oriented (∞,ω)-category in Gepner–Heine's sense, in particular ∞Cat with lax transformations, interprets L. Operation-case coherences go to lifts of the total cell, and coherence-case ones to the invertible cells between parallel cells with equal image. The argument uses only the image equality, not which variables are used. **Proved on paper**: `notes/pseudo-vs-gray.md` Theorem 2, and `notes/lax-sc-completeness.md` §4 for the coherence clause above. Its hypotheses (D) and (E) are proved in `notes/strict-equals-weak-steiner.md` (2026-12-30, [read](reviews/strict-equals-weak-steiner-reading-2026-12-30.md)), because the printed proofs we cited before (Campion, Chanavat) use false lemmas. (F) is Gepner–Haugseng §2.5.
 - *Open ends.* Interpreting a dependent type theory with strict substitution in (∞,ω)-categories needs a coherent choice of composites and coherence cells. This gap is shared with plain CaTT. One direction is done and reconstruction is open (`notes/semantics-gaps.md` §2, (S2′)).
 
 **Lemma 2.2.1 (agreement with the support form).** For 𝕋 = ν (plain CaTT) and 𝕋 = 𝔉 (two-tier L), SC_𝕋 holds iff one of
@@ -166,7 +166,7 @@ By support-determines-cells the operation clause is the support condition `supp(
 **use_k(C; s_C, ε_C; θ)**, a library lemma: a cell θ of hom-dimension ≥ k whose 0-target is C is `inv`, given the `grpd_k` datum of C.
 - At level k it is θ ≅ u_C ∘ (θ̂ ⊗ 1) by lim's β, with u_C invertible by Lemma U (a ⇒ b), whiskering and (S-conj). At levels above k it was T0 (`notes/k-core-theorem.md` §1), which used the k-cores and is **not derived** now (ledger S108). In a gap of a multimap with left inputs or a free shape on the right it is `notes/grpd-k-cotensor.md` §4. In a gap with a general object on the right it was GT′ and its corollary (`notes/reviews/globe-test-gt-check-2026-12-22.md` §2), whose proof used (EQ-pt), so it is **not derived** now (ledger S108). At k = 1 it is the statement D¹ ⊗ U ≃ D¹ × U for a groupoid U.
 - *A segment into a groupoid.* If a generator g = x₁ ⊗ … ⊗ xₙ has a segment x_{p+1}, …, x_m of total dimension ≥ k into a `grpd_k` object, then g[γ] is invertible: regroup it as x₁ ⊗ … ⊗ y ⊗ … with y := x_{p+1} ⊗ … ⊗ x_m by a coherence, take y by use_k, the coarse Gray cell by (INV-fac), and finish by (S-conj). For example α ⊗ β ⊗ δ with middle object `grpd_2` is invertible.
-- *Soundness.* C ∈ Cat_{k−1} implies C/Z′ ∈ Cat_{k−1}, since τ_{k−1}(X ⊗ Z′) ≃ τX ⊗ τZ′ (Campion Thm 3.14; ledger S51(b)(2)).
+- *Soundness.* C ∈ Cat_{k−1} implies C/Z′ ∈ Cat_{k−1}, since τ_{k−1}(X ⊗ Z′) ≃ τX ⊗ τZ′ (Campion Cor. 3.15; ledger S51(b)(2)).
 
 **Tests at points (not derived).** (INV-pt), a pseudo cell between maps that is `inv` at a generic point is `inv`, and (EQ-pt), a fully faithful map through which a generic point lifts is invertible, were derived from transport, (tr-cc) and descent (`notes/eq-pt-derivation.md`, `notes/collage-rule.md` §5). They are **not derived** since the removal of the fibration types, and they cannot come back from the remaining rules: in the model of `notes/without-fibration-types.md` §3 (functors X₀ → X₁, points taken in X₀) both fail (checked, `notes/reviews/without-fibration-types-check-2026-12-23.md`). Whether the kernel should have a test at points is an open question (ledger S108). When W is presented by points and cells (μΔ, INIT), the conclusion of (INV-pt) still follows by (LIFT≡) (`notes/rule-replacements.md` Part A; ledger E26).
 
@@ -250,7 +250,7 @@ The five fibration types (Cocart, Cart, Dist, DistPres, CC), their projections �
 **Status.**
 - The decision procedure for the first base rule (positive path 2-polygraphs) is **Agda-checked** (`archive/agda/src/CaTTExp/Lim/Hpol.agda`).
 - That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`).
-- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
+- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39, with the repair in `strict-equals-weak-steiner.md`, Theorem 8). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
 - The remaining base rules and the closure rules are not formalized, neither the tests nor the implications. This is not pursued, because nothing in the kernel or its checker uses the test (ledger B25, B26).
 
 **Source.** `notes/design-decisions.md` §2.2, §2.7.
@@ -277,7 +277,7 @@ Base rules, one per decidable homotopical class:
 - positive 2-polygraphs (Chanavat Cor. 3.39);
 - positive-to-one polygraphs and their duals;
 - positive 3-polygraphs without matching idle overlaps (relative-coherence r6 Responses 4–5);
-- orientals of finite semisimplicial sets (Chanavat Thm 3.35);
+- orientals of finite semisimplicial sets (Chanavat Thm 3.35, with the same repair);
 - top weight ≤ 2 in any dimension, finite strict cells with abelian tests, one-resource semaphores (homotopy-polygraphs r5);
 - the partition test.
 
@@ -297,7 +297,7 @@ Closure rules, each a proved closure theorem:
 **Status.**
 - The decision procedure for the first base rule (positive path 2-polygraphs) is **Agda-checked** (`archive/agda/src/CaTTExp/Lim/Hpol.agda`).
 - That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`).
-- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
+- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39, with the repair in `strict-equals-weak-steiner.md`, Theorem 8). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
 - The remaining base rules and the closure rules are not formalized, neither the tests nor the implications. This is not pursued, because nothing in the kernel or its checker uses the test (ledger B25, B26).
 
 **Source.** `notes/design-decisions.md` §2.2, §2.7.
@@ -311,10 +311,10 @@ Closure rules, each a proved closure theorem:
 ### 5.1 Relative coherence (RC)
 
 **Status.**
-- RC in every dimension for every finite strong-Steiner context: **proved** (verified researcher answer, `notes/conjectures/answered/relative-coherence-all-dimensions-r9-2026-11-20.md` Response 15; independent second check `notes/relative-coherence.md` §7.14). The one citation gap (cocartesianness of U_{k−2}) is closed at argument level in Campion's setting (§7.15, independently checked). It rests on Campion's §4 at the same level as his own Theorem 4.21.
+- RC in every dimension for every finite strong-Steiner context: **proved** (verified researcher answer, `notes/conjectures/answered/relative-coherence-all-dimensions-r9-2026-11-20.md` Response 15; independent second check `notes/relative-coherence.md` §7.14). The one citation gap (cocartesianness of U_{k−2}) is closed by Theorem 6 of `notes/strict-equals-weak-steiner.md` for every finite loop-free Steiner complex. The earlier argument (§7.15) used two lemmas that are false as printed.
 - The gluing bookkeeping and the poset zigzags: **Agda-checked** (`CaTTExp.CarrierGluing`); the poset counts: computed (`tools/rc_lin_ideals.py`).
 - RC(2) in every context: **proved** (`notes/relative-coherence.md` §2), generated terms **Agda-checked** on instances (§9 there).
-- RC in every dimension for every finite **homotopical** context (by search, which terminates since a witness exists): RC_id(∞) ⟺ homotopical (verified, relative-coherence r8 Response 18). Homotopical classes beyond strong Steiner: loop-free Steiner complexes (Campion, arXiv 2311.00200, Rem. 1.5) and directed complexes with frame-acyclic molecules (Chanavat, arXiv 2603.22242, Thm 3.17). Source: `notes/limits-free-soundness.md` §1.
+- RC in every dimension for every finite **homotopical** context (by search, which terminates since a witness exists): RC_id(∞) ⟺ homotopical (verified, relative-coherence r8 Response 18). Homotopical classes beyond strong Steiner: loop-free Steiner complexes and directed complexes with frame-acyclic molecules (`notes/strict-equals-weak-steiner.md`, Theorems A and 8). Source: `notes/limits-free-soundness.md` §1.
 - RC fails for contexts with loops in dimension 3 (Eckmann–Hilton; the acyclic context (x, a : 1_x → 1_x)): counterexamples.
 - Not pursued: an elementary size bound and a polynomial recognizer for shared canonical forms (E9′). These are cost questions only, and producer output is re-checked (ledger C1, E9).
 
@@ -728,7 +728,7 @@ At n = 0, c is currying (or factorization) and ε : r(c) ⊨ b. At n = 1 with b 
 
 **The product rows (chapter 9, §9.6; ledger S53).** (×-out) and the marked evaluation are rows like the others. They hold because × is ⊗ with its mixed cells inverted (C1′), so maps out of A × W are the multimaps (A, W ▸ Z) with a pseudo gap. Weakening, (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z), is the unit row itself, since the unit is ⊤ (one sort, §8.1). With these rows, function sets are A\ᵐB and F8 is derived at every pair (§9.6). Without them the kernel has no projection out of ⊗ (graded countermodel, `notes/ordinary-math.md` Theorem 6.4).
 
-**Semantics of the product rows.** (×-out) at every gap: by the left and right rows, (L, A × W, R ▸ Z) ≃ (A × W ▸ L\(Z/R)), and C1′ with target L\(Z/R) says maps A × W → X are exactly the maps A ⊗ W → X that invert the mixed cells (`notes/conjectures/gray-vs-cartesian.md`, researcher proof verified). The marked evaluation: representing the marked multimaps gives Map(X, A\ᵐC) ≃ Map(A × X, C), so A\ᵐC is the cartesian Fun(A, C) by Yoneda, and its r-cells are the strong ones of C1″ (the mark tests boundary faces too). **Model scope:** C1′ is proved for the inductive Cat_ω and every finite n (Campion's cube density), and holds in the coinductively complete model by transfer through its reflector (Campion Thm 3.14, Cor. 3.15).
+**Semantics of the product rows.** (×-out) at every gap: by the left and right rows, (L, A × W, R ▸ Z) ≃ (A × W ▸ L\(Z/R)), and C1′ with target L\(Z/R) says maps A × W → X are exactly the maps A ⊗ W → X that invert the mixed cells (`notes/conjectures/gray-vs-cartesian.md`, researcher proof verified). The marked evaluation: representing the marked multimaps gives Map(X, A\ᵐC) ≃ Map(A × X, C), so A\ᵐC is the cartesian Fun(A, C) by Yoneda, and its r-cells are the strong ones of C1″ (the mark tests boundary faces too). **Model scope:** C1′ is proved for the inductive Cat_ω and every finite n (Campion's cube density), and holds in the coinductively complete model by transfer through its reflector (Campion Cor. 3.15).
 
 ### 8.4, derivations
 

@@ -12,7 +12,8 @@
 | 2 | **The homs of B with arrows attached are given by a formula**, for any object B: chains of new arrows with arrows of B between them | kernel | Theorem 2, argued |
 | 3 | **Attaching directed arrows adds no invertible cell between objects:** Core(B) → Core(B[P]) is an equivalence | kernel | Theorem 3, argued |
 | 4 | The same for directed k-cells, every k ≥ 1: the cells that use no new cell are exactly those of B | (∞,ω)-categories | Theorem 4, from Loubaton's theorem |
-| 4′ | The same for directed 2-cells | kernel | Theorem 7, argued. k ≥ 3 is open (S196) |
+| 4′ | The same for directed 2-cells | kernel | Theorem 7, argued |
+| 4″ | The same for directed k-cells, each numeral k | kernel | Theorem 10, argued (S196) |
 | 5 | **Generation:** a class of cells of a free object that contains the generators and is closed under composition is everything | kernel | Theorem 5, a corollary of Theorem A_k of `objects-from-homs.md` |
 
 Everything else in those chapters either confirms a choice we have made or concerns presheaf models (§6).
@@ -30,7 +31,7 @@ comp :  Inv( [⟦Λ⟧, Z] → [⟦D¹⟧, Z] ×_{[⟦D¹⟧, X]} [⟦Λ⟧, X] 
 
 > **Theorem 1.** In (∞,ω)-categories, f satisfies (unit) and (comp) iff it is discrete Conduché.
 
-*Inputs.* ⊗ preserves colimits in each variable. The free (∞,ω)-category on a loop-free pasting diagram is the strict one, and D¹ ⊗ P is such a diagram when P is (the inputs of `kernel-soundness.md` for 𝔉(Δ)).
+*Inputs.* ⊗ preserves colimits in each variable. The free (∞,ω)-category on a loop-free pasting diagram is the strict one, and D¹ ⊗ P is such a diagram when P is (the inputs of `kernel-soundness.md` for 𝔉(Δ); proved in `strict-equals-weak-steiner.md`, S191).
 
 Let 𝓛 be the class of maps left orthogonal to every discrete Conduché map: the smallest one that contains the collapses and the ∇ᵢₖ and is closed under composition, colimits of arrows and pushout. It has left cancellation: g f ∈ 𝓛 and f ∈ 𝓛 give g ∈ 𝓛.
 
@@ -115,7 +116,7 @@ Let C be B with k-cells attached along P ⊗ ∂Dᵏ → B, for k ≥ 1 and any 
 
 The paper states these as Corollary 2.3.24 and Propositions 2.4.14 to 2.4.16, for finite n, by a computation with n-fold Segal spaces. The proof above does not use it.
 
-**In the kernel:** k = 1 is Theorem 3 and k = 2 is Theorem 7 below. For k ≥ 3 one object is missing (S196, end of §4.2).
+**In the kernel:** k = 1 is Theorem 3, k = 2 is Theorem 7, and every numeral k is Theorem 10 in §4.3.
 
 ### 4.1 The object of partial maps, for degrees on arrows
 
@@ -146,7 +147,56 @@ The paper states these as Corollary 2.3.24 and Propositions 2.4.14 to 2.4.16, fo
 
 *Example.* Take B = ⟦f, g : 0 → 1⟧ and attach one 2-cell f ⇒ g. No new invertible 2-cell appears, so f and g stay different. If the entry has type ≡ instead, they become equal.
 
-*k ≥ 3.* The proof is the same with 𝔹ᵏ⁻¹Bool for 𝔹Bool, once Proposition 6 holds for ⊤ → 𝔹ʲBool with j ≥ 2. This is the only missing step (S196). The homs of Z_j(A) should be Z_{j−1}(Hom_A(x, x′)). For j ≥ 2 I have no target like 𝒟 in which these are a monic family of homs, so neither Theorem A′ of `objects-from-homs.md` nor the full image applies directly.
+### 4.3 Partial maps in every dimension, and directed k-cells
+
+*Added on 2026-12-30, after the two sections above.*
+
+Call p : U → B **exponentiable** if base change along p has a right adjoint, for every ω-category as target.
+
+> **Lemma 8.** (a) Fibrations of either variance are exponentiable. (b) A composite of exponentiable maps is exponentiable. (c) A pullback of an exponentiable map is exponentiable.
+
+*Proof.* (a) is a last structure with source N ×_P X. (b) Compose the adjoints. (c) Let p′ be the pullback of p along B′ → B. For W → B′, W ×_{B′} U′ is W ×_B U. So the object for p′ is the pullback along B′ → B of the object for p. ∎
+
+Write D⁺ = {0 → 1} and D⁻ = {1 → 0}. Both are monoidal for "or", with unit 0. Let M_j := 𝔹ʲBool, and I_j^± := 𝔹ʲ(D^±): one cell below j, the two j-cells 0 and 1, and one (j + 1)-cell between them in the direction of the sign. So I₀^± = D^±.
+
+> **Proposition 9.** ⊤ → M_j (j ≥ 1) and ⊤ → I_j^± (j ≥ 0), at the unit, are exponentiable, for each numeral j.
+
+*Proof.* By induction on j.
+1. *j = 0.* {0} → D⁺ and {0} → D⁻ are a sieve and a cosieve, so each is a fibration of one variance. Use (a).
+2. *The step.* Let B be M_j or I_j^±, j ≥ 1. Factor ⊤ → B as ⊤ → T → B, by the identity arrow, with T one of ⊤ ↓ B and B ↓ ⊤. T → B is a fibration. By (a), (b) and (c) it is enough to show that ⊤ → T is a pullback of ⊤ → I_{j−1}^± for one of the signs.
+3. *The cells of T.* Its (j − 1)-cells are m in {0, 1}. Its j-cells m → m′ are γ in {0, 1} with a (j + 1)-cell of B. From the boundary ∂(e ⊗ σ) = 1 ⊗ σ − 0 ⊗ σ − e ⊗ ∂σ of a cylinder, this (j + 1)-cell is, in every dimension,
+
+       T = ⊤ ↓ B :   m′ → m or γ          T = B ↓ ⊤ :   γ or m′ → m.
+
+4. *The degree δ(m) := m.* Read a cell a → b in I_j⁺ as a ≤ b, in I_j⁻ as a ≥ b, and in M_j as a = b.
+
+   | B | T | j-cells m → m′ | δ : T → |
+   |---|---|---|---|
+   | I_j⁺ | B ↓ ⊤ | γ or m′ ≤ m | I_{j−1}⁻, since m ≥ m′ |
+   | I_j⁻ | ⊤ ↓ B | m or γ ≤ m′ | I_{j−1}⁺, since m ≤ m′ |
+   | M_j | ⊤ ↓ B | m or γ = m′ | I_{j−1}⁺ |
+
+   In each row δ is a functor, and m = m′ = 0 forces γ = 0. So the part of T of degree 0 is ⊤, which is the pullback wanted. ∎
+
+*With the other choice of T* the relation is, for example, m′ ≤ m or γ, and δ is not a functor. So both sides of the comma are needed, one after the other. (If the convention for ⊗ is reversed, the two choices of T are exchanged.)
+
+*Proposition 6 is the case M₁,* with a second construction of Z(A): the target is first A with an initial or terminal object added (j = 0).
+
+> **Theorem 10.** For every numeral k ≥ 1, let C be B with directed k-cells attached over a groupoid P. Then B → C is the part of degree 0. Every invertible cell of C of dimension ≤ k comes from B.
+
+*Proof.* k = 1 is Theorem 3. For k ≥ 2 repeat the proof of Theorem 7 with M_{k−1} for 𝔹Bool and Proposition 9 for Proposition 6. The changes are:
+- α_p is a (k − 1)-cell between maps E(a p) → E(b p), so a map out of E(a p) × ⟦Dᵏ⁻¹⟧. The degree of a cell of this product is the "or" of its degree in E and of whether it uses the top cell. So the part of degree 0 is E⁰ × ⟦∂Dᵏ⁻¹⟧, on which α_p is given. Step 2 holds.
+- In step 6 only cells of E of dimension ≥ k − 1 have a degree. So C and B have the same cells below dimension k, and the k-cells of degree 0 are those of B. An invertible k-cell has degree 0. ∎
+
+*What a reader should attack:* the signs in step 3; that M_j, I_j^± and δ are maps the kernel can form (their homs are sets, so this is about finitely many equations); and step 1 of Theorem 7 for k-cells.
+
+### 4.4 The general question (B30)
+
+Let p : U → B be any functor of ω-categories.
+- *Literature searched, 2026-12-30.* For (∞,1)-categories the answer is Conduché's condition (Ayala and Francis, [arXiv:1702.02681](https://arxiv.org/abs/1702.02681); synthetically [arXiv:2407.18072](https://arxiv.org/abs/2407.18072)). For (∞,ω)-categories discrete Conduché functors and classified left cartesian fibrations are known to be enough (Loubaton, Thms 2.2.2.10 and 3.2.3.15). For algebraic patterns there is a criterion for algebrads ([arXiv:2603.29815](https://arxiv.org/abs/2603.29815), Theorems A and B, read in part and through a summary); I did not find that it covers (∞,n)-categories. I found no criterion for a general functor when B has directed 2-cells. The search was short.
+- *A necessary condition.* For every globular sum S = D^{k₀} ⊔_{D^{i₁}} D^{k₁} ⊔ … over B, the pullback U ×_B S is the same colimit of the pullbacks to the discs. For (∞,1)-categories it is also sufficient. In general I expect it to be, and have no proof: the completeness conditions in positive dimension need an argument.
+- *In the kernel.* Lemma 8 gives every map built from fibrations by composition and pullback. That covers ⊤ → 𝔹ʲℕ. For a general inert map I have no such factorisation. The first step of Proposition 9, U → U ↓ B, does not work for all: for the identity of D¹ it is {0 < 2} → [2], which is not exponentiable.
+- The question is written up in `conjectures/outbox/exponentiable-functors-higher-cells.md`.
 
 ## 5. Generation
 
@@ -172,5 +222,6 @@ This is Proposition 2.3.26 of the paper with a proof from our rules. *Example:* 
 
 ## 7. Open
 
-- **S196:** Theorem 7 for directed k-cells with k ≥ 3, from the kernel's rules (§4.2). It is true in (∞,ω)-categories. What is missing is Proposition 6 for ⊤ → 𝔹ʲBool, j ≥ 2.
-- **S197:** a second reading, now also of Proposition 6 and Theorem 7.
+- **S196:** closed by Theorem 10, once it is read (S197).
+- **B30:** a criterion for exponentiable functors over a base with directed 2-cells, and the right adjoint from the kernel's rules (§4.4).
+- **S197:** a second reading, now also of Proposition 6, Theorem 7, Lemma 8, Proposition 9 and Theorem 10.

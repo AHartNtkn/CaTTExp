@@ -19,7 +19,7 @@ impl Checker {
     /// u ≡ v for maps into C, from C's datum at −1
     pub(crate) fn tc_eq(&mut self, c: TmId, s: TmId, eps: TmId, u: TmId, v: TmId) -> R<TmId> {
         let (p, x, y) = self.pn(c, 1)?;
-        let b = self.tl_brep(p)?;
+        let b = self.tl_structure(p)?;
         let (w, _) = self.ends3(u)?;
         let sg = [w, u, v];
         let r = self.tl_lift(b, &sg)?;
@@ -153,9 +153,9 @@ impl Checker {
 
     fn tc_up2(&mut self, c: TmId, s: TmId, eps: TmId) -> R<(TmId, TmId)> {
         let (p, x, y) = self.pn(c, 1)?;
-        let b = self.tl_brep(p)?;
+        let b = self.tl_structure(p)?;
         let top = self.top_obj();
-        let bt = self.tl_brep(top)?;
+        let bt = self.tl_structure(top)?;
         let bang = self.bang(c)?;
         // w ≡ w ; 1 ≡ w ; (! ; s) ≡ (w ; !) ; s ≡ ! ; s
         let mut h = vec![];
@@ -199,7 +199,7 @@ impl Checker {
 
     fn tc_up1(&mut self, c: TmId, s: TmId, eps: TmId) -> R<(TmId, TmId)> {
         let (p, _, _) = self.pn(c, 2)?;
-        let b = self.tl_brep(p)?;
+        let b = self.tl_structure(p)?;
         let ups = self.sig_upsilon(b)?;
         let us = [self.refl_any(ups[1])?, self.tc_eq(c, s, eps, ups[1], ups[2])?];
         let mut ff = vec![];

@@ -145,3 +145,14 @@ So S196(a) has one step left for k ≥ 2 by this route. For k = 1 and k = 2, The
 
 **The question is ready to send.** The statements under "What is known" are right. I read Proposition 4.7.6 and Theorem 4.7.3 of arXiv:2608.02592 in the paper, and they say what the text says. Question 1 now asks for the general form and is not answered by a source I found. I changed one thing: "Loubaton, same paper" stood after Gepner and Heine, and now has its number.
 
+## 8. Lemma 12 (PR 4675)
+
+**Verdict: holds. K-1 is closed.** So Proposition 9 and Theorem 10 are read at argument level, with the kernel constructions written out. Nothing is formalized or run.
+
+- *Step 1.* An arrow of T₁(n) is a γ with one relation, and its homs are posets. So a map to A₀^ε(n) is a map on points with a property. Exactly one side puts γ on the smaller side. At m = m′ = 0 this gives γ = 0.
+- *Step 2, the conditions.* The vertex of T_{j+1}(n) is the identity arrow of the point, since A_j(n) has only the point 𝟎. So for a simplex of the nerve, each {i} ⊗ W ⊗ D¹ → A_{j+1}(n) is constant. This is the vertex condition of N(A_{j+1}(n))_m at the parameter W ⊗ D¹. The condition at the end 0 of D¹ is that W → N(A_{j+1}(n))_m is the degenerate simplex, which is 𝟎 of A_j(n·m). Both sides are limits of the same diagram, so the cells of type ≡ in these conditions agree too. The bracketing needs [m] and D¹ on opposite sides of W, and they are.
+- *Step 2, the nerve on the left.* Theorems C to F may be used for it. The sheet is closed under the mirror, which exchanges the two sides of ⊗: "what is derived for one side holds for the other, by the mirrored derivation" (`spec/kernel-summary.md` §7, *Side*; `kernel-soundness.md` S.6). This depends on (effective) being stated for both sides, which it is since S125-G; §2 of `descent-four-variances.md` is from before that. The mirror carries families at ◁ to families at ▷. The bases here are Δ and Matᵒᵖ × Δ, which have no directed 2-cells, and over such a base the two kinds of family are the same (`descent-four-variances.md` §1). Fun is taken for ×, which the exchange does not change. The note should give this reason, since "by the exchange of the two sides" alone would leave families at the other side.
+- *No parity.* This is why the side can be chosen once: the hom is formed with D¹ on the left of W, and the comma with D¹ on the right.
+- *Step 3.* T_{j+1}(n) has one point up to ≡, so with its vertex it is one of the objects that Theorem F treats. The map δ_j on the pulled back families preserves both transports.
+- *Step 4.* The pullback has one point, because 𝟎 has no loops in A_j^ε(n) but the trivial one. Its hom is the part of degree 0 of T_j(n).
+

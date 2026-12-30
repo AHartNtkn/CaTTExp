@@ -224,7 +224,7 @@ Theorem checked_structured_action_at_record Σ Γ d es Z P r σ τ h :
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
   star_term es [] None (structure Z P) -> recorded es (gen P 0) (Some r) ->
   derivable Σ (j_tm (sg_ctx es ++ Γ) (gen P 0) star) ->
-  detached_without_el (source_later es r) ->
+  el_lookup_neutral (source_later es r) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
   let ones := one_mor d es σ in
   derivable Σ (j_args Γ h (mor_ctx (Sg d es) σ τ ones)) ->
@@ -251,7 +251,7 @@ Proof.
     as (Z0 & P0 & lowered & inner & total_typed & _).
   fold earlier a in lowered, total_typed.
   rewrite lowered in value. rewrite <- layout in value at 1.
-  pose proof (star_term_after_detached_cut later earlier _ cut_ok value) as smaller.
+  pose proof (star_term_after_cut_preserving_el later earlier _ cut_ok value) as smaller.
   pose proof (structured_source_covariance earlier Z0 P0 smaller) as base_cov.
   pose proof (RelativePlacementTransport.covariance_after_morphism_dummies earlier _ base_cov) as guard.
   destruct (checked_structure_action_at_prefix Σ Γ d earlier s t (skipn b h) Z0 P0
@@ -281,7 +281,7 @@ Theorem checked_initial_structured_action_at_record Σ Γ d es e Z P r σ τ h :
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  detached_without_el (source_later es r) ->
+  el_lookup_neutral (source_later es r) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
   let ones := one_mor d es σ in
   derivable Σ (j_args Γ h (mor_ctx (Sg d es) σ τ ones)) ->

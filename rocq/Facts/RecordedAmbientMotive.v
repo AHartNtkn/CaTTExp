@@ -11,28 +11,31 @@ Proof.
   destruct ambient as [A <-]. now apply recorded_fixed_operation_source.
 Qed.
 
-Definition empty_or_detached_recorded_cut es r :=
-  r = 0 \/ detached_without_el (source_later es r).
+Definition recorded_cut_preserves_el es r :=
+  r = 0 \/ el_lookup_neutral (source_later es r).
 
-Theorem operation_source_at_empty_or_detached_cut es X r :
+Theorem operation_source_at_cut_preserving_el es X r :
   cov es [] None X -> recorded es X r ->
-  (forall k, r = Some k -> empty_or_detached_recorded_cut es k) ->
+  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   operation_source es X r.
 Proof.
   intros covariance record cuts. destruct r as [k|].
   - destruct (cuts k eq_refl) as [-> | detached].
     + now apply operation_source_at_empty_record.
-    + apply operation_source_at_detached_cut; [exact covariance|exact record|].
+    + apply operation_source_at_el_neutral_cut; [exact covariance|exact record|].
       intros r equal. now injection equal as <-.
   - destruct record as [A <-]. apply omitted_operation_source.
 Qed.
 
-Lemma empty_or_detached_recorded_cut_cons es e r :
+Lemma recorded_cut_preserves_el_cons es e r :
   r <= length es -> no_base_entry e ->
-  empty_or_detached_recorded_cut es r -> empty_or_detached_recorded_cut (e :: es) r.
+  recorded_cut_preserves_el es r -> recorded_cut_preserves_el (e :: es) r.
 Proof.
   intros index plain [empty | detached]; [now left|right].
   unfold source_later. cbn [length].
   replace (S (length es) - r) with (S (length es - r)) by lia.
-  cbn [firstn]. now apply detached_without_el_cons.
+  cbn [firstn].
+  change (el_lookup_neutral ([e] ++ firstn (length es - r) es)).
+  apply el_lookup_neutral_append; [|exact detached].
+  apply no_base_entries_detached. now repeat constructor.
 Qed.

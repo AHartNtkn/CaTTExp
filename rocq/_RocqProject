@@ -401,6 +401,14 @@ Facts/PointContractionRuleRank.v
 Facts/BaselessValueSourceFormation.v
 Facts/BaselessValueRowFormation.v
 Facts/OrderedCheckerRank.v
+Facts/ArrowBoundaryRank.v
+Facts/ArrowCompositionRank.v
+Facts/ArrowEndpointRank.v
+Facts/ArrowMoveContextRank.v
+Facts/ArrowEndPartRank.v
+Facts/ArrowTensorRank.v
+Facts/ArrowMoveRank.v
+Facts/ArrowContractionRuleRank.v
 Facts/FullStarRank.v
 Facts/BasedSignatureInterleaving.v
 Facts/FullValueRank.v
@@ -422,6 +430,7 @@ Facts/StructuredRecordedAction.v
 Facts/RelativePlaceLookup.v
 Facts/RelativePlacementFrame.v
 Facts/RelativePlacementViews.v
+Facts/RelativeElFamily.v
 Facts/RelativePlacementTransport.v
 Facts/TypedLastStarCovariance.v
 Facts/TypedLastRecordedSources.v

@@ -14,12 +14,12 @@ Definition over_cell_record e : option (option nat) :=
 Definition recorded_over_cell es e :=
   all_entries AnySignature [] [] None (e :: es) /\
   exists r, over_cell_record e = Some r /\
-    forall k, r = Some k -> empty_or_detached_recorded_cut es k.
+    forall k, r = Some k -> recorded_cut_preserves_el es k.
 
 Local Lemma covariant_recorded_field_data D A sources X Y r :
   base_of (view A) = Some ([X], Y) -> sources = [of_ty X r] ->
   cov D [] None X -> cov D [] None Y -> recorded D X r ->
-  (forall k, r = Some k -> empty_or_detached_recorded_cut D k) ->
+  (forall k, r = Some k -> recorded_cut_preserves_el D k) ->
   of_maps A /\ sources = with_records (fst (base_type A)) [r] /\
   Forall2 (operation_source D) (fst (base_type A)) [r] /\
   cov (dummies (total mor_size D) ++ D) [] None (wk (total mor_size D) (snd (base_type A))).
@@ -29,7 +29,7 @@ Proof.
   { clear -base. induction A; cbn [view base_of of_maps] in *; try discriminate; auto. }
   rewrite map_type_base in base by exact based. injection base as exact_base.
   rewrite exact_base. repeat split; [exact based| |].
-  - constructor; [now apply operation_source_at_empty_or_detached_cut|constructor].
+  - constructor; [now apply operation_source_at_cut_preserving_el|constructor].
   - now apply covariance_after_morphism_dummies.
 Qed.
 
@@ -38,7 +38,7 @@ Local Lemma over_cell_cut_data_from_declaration es A R o k g B t u F w c invs r 
   declared es = (A,R,o) -> A = cell k g B t u ->
   el_of es (target_of A) = Some F ->
   Forall (fun S => recorded es S r) (inputs (view (pT (cell_transport es)))) ->
-  (forall k, r = Some k -> empty_or_detached_recorded_cut es k) ->
+  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   forall (e : entry) j,
     (e = over_cell w c invs r \/ e = over_cell_first w r) -> j < mor_size e ->
     let D := cut e j es in let C := part_ty es e j in
@@ -72,7 +72,7 @@ Proof.
       * exact (covariance_after_detached_prefix [over_cell_first w r] es _ I output_cov).
       * now apply BaselessValueRowFormation.record_after_unit_head.
       * intros q selected. subst r. destruct record as [bound _].
-        apply empty_or_detached_recorded_cut_cons; [exact bound|exact I|now apply cuts].
+        apply recorded_cut_preserves_el_cons; [exact bound|exact I|now apply cuts].
   - assert (zero : j = 0) by lia. subst j.
     unfold D, C. cbn [cut].
     eapply covariant_recorded_field_data; [exact short_0|rewrite short_sources; now rewrite SourceSubstitution.wk_zero|assumption..].

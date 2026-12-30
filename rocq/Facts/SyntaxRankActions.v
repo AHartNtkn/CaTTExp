@@ -78,7 +78,7 @@ Proof.
   apply Nat.mul_le_mono_l, sum_costs_scale; [apply fixed_cost_scales|exact below].
 Qed.
 
-Local Opaque natural_family_reserve.
+Local Opaque natural_family_reserve arrow_telescope_multiplier.
 
 Local Ltac solve_scale :=
   first [solve [assumption]

@@ -15,7 +15,7 @@ Theorem checked_initial_baseless_row_component Σ Γ d es e w r σ τ h :
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
-  (forall k, r = Some k -> empty_or_detached_recorded_cut es k) ->
+  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   checked_suffix_morphisms Σ d es ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
@@ -110,7 +110,7 @@ Theorem checked_full_baseless_row_second_component Σ Γ d es e w r σ τ h :
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> mor_size e = 2 -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
-  (forall k, r = Some k -> empty_or_detached_recorded_cut es k) ->
+  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   checked_suffix_morphisms Σ d (cut e 1 es) ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
@@ -181,11 +181,11 @@ Proof.
   }
   assert (recordD : recorded D (val_total u) r).
   { rewrite total_action. now apply record_after_unit_head. }
-  assert (cutD : forall k, r = Some k -> empty_or_detached_recorded_cut D k).
+  assert (cutD : forall k, r = Some k -> recorded_cut_preserves_el D k).
   {
     intros k selected. subst r. destruct record as [r_bound _].
     unfold D. cbn [cut].
-    apply empty_or_detached_recorded_cut_cons; [exact r_bound|exact plain_head|now apply cuts].
+    apply recorded_cut_preserves_el_cons; [exact r_bound|exact plain_head|now apply cuts].
   }
   assert (ordinaryD : r <> None -> uses_object_source u).
   { intro present. unfold u, wkv, wk_value. now apply FamilyValueSourceActions.value_object_renaming, ordinary. }

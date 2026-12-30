@@ -7,9 +7,9 @@ From CaTTExp.Facts Require Import BasedSourceActions CheckedSignaturePrefixes Co
   SimultaneousWhiskArguments SourceSubstitution StructuredRecordedAction StructuredValueInputs Substitution SubstitutionJudgment TypedRenaming.
 Import ListNotations.
 
-Lemma detached_without_el_in_substituted_prefix f k es :
-  k <= length es -> detached_without_el (firstn k es) ->
-  detached_without_el (firstn k (substitute_entries f es)).
+Lemma el_lookup_neutral_in_substituted_prefix f k es :
+  k <= length es -> el_lookup_neutral (firstn k es) ->
+  el_lookup_neutral (firstn k (substitute_entries f es)).
 Proof.
   intros within plain.
   set (recent := firstn k es). set (old := skipn k es).
@@ -18,7 +18,7 @@ Proof.
   { rewrite substitute_entries_length. unfold recent. now rewrite length_firstn, Nat.min_l. }
   rewrite <- layout at 1. rewrite substitute_entries_app, firstn_app, width, Nat.sub_diag.
   rewrite firstn_all2 by now rewrite width.
-  cbn [firstn]. rewrite app_nil_r. now apply detached_without_el_substituted.
+  cbn [firstn]. rewrite app_nil_r. now apply el_lookup_neutral_substituted.
 Qed.
 
 Theorem checked_structured_frame_plugs Σ Γ d es A Z P r s :
@@ -28,7 +28,7 @@ Theorem checked_structured_frame_plugs Σ Γ d es A Z P r s :
   star_term es [] None (structure Z P) -> recorded es (gen P 0) (Some r) ->
   derivable Σ (j_tm (sg_ctx es ++ Γ) (gen P 0) star) ->
   of_maps A -> fst (base_type A) = [gen P 0] ->
-  detached_without_el (source_later es r) ->
+  el_lookup_neutral (source_later es r) ->
   derivable Σ (j_args Γ s (sg_ctx es)) ->
   let U := Sg d es in
   let F := morphism_frame U s in let Δ := F ++ Γ in
@@ -65,10 +65,10 @@ Proof.
   rewrite PlacesAmbientPlacement.substitute_entries_zero_lift, <- entriesE in valueW. fold g Z' P' in valueW.
   assert (recordW : recorded E (gen P' 0) (Some r)).
   { rewrite entriesE. exact (recorded_substituted_entries f es _ _ record). }
-  assert (cutW : detached_without_el (source_later E r)).
+  assert (cutW : el_lookup_neutral (source_later E r)).
   {
     unfold source_later. rewrite entriesE, substitute_entries_length.
-    apply detached_without_el_in_substituted_prefix; [lia|exact cut_allowed].
+    apply el_lookup_neutral_in_substituted_prefix; [lia|exact cut_allowed].
   }
   pose proof (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d es checked any premises) as [scope context].
   destruct (frame_generic_arguments_at_placement Σ Γ d es s AnySignature None
@@ -133,7 +133,7 @@ Theorem checked_initial_structured_frame_plugs Σ Γ d es e Z P r s :
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  detached_without_el (source_later es r) ->
+  el_lookup_neutral (source_later es r) ->
   derivable Σ (j_args Γ s (sg_ctx es)) ->
   let A := part_ty es e 0 in let U := Sg d es in
   let F := morphism_frame U s in let Δ := F ++ Γ in

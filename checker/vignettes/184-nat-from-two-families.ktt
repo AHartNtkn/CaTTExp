@@ -148,3 +148,104 @@ let em1 (V Z : *) (f g : V -> Z) : comp(cce(V, O, T0, bang(V), bang(O)), f) == c
 let dga (V W : *) (t : V -> W) : comp(dg(V, W, t), cce(V, W, T0, bang(V), bang(W))) == id(V) := me(V, W, T0, bang(V), bang(W), V, id(V), t, ab(eqT(V, comp(id(V), bang(V)), comp(t, bang(W)))))
 let dgb {V W Z : *} (t : V -> W) (f : V -> Z) : comp(dg(V, W, t), comp(cce(V, W, T0, bang(V), bang(W)), f)) == f := tr(EP(dga(V, W, t), f), luE(f))
 let em (V Z : *) (t : V -> O) (f g : V -> Z) : f == g := tr(sy(dgb(t, f)), tr(wl(dg(V, O, t), em1(V, Z, f, g)), dgb(t, g)))
+-- Part 4: maps out of ℕ
+let N := First{ (X : *) (z : T0 -> X) (s : X -> X) }
+let n0 := ups(N; z)
+let nS := ups(N; s)
+let ud (A B C : *) (f : A -> B) (g : B -> C) (h : A -> C) (p : comp(f, g) == h) : cmp(A, B, C, f, g) == h := tr(agree(A, B, C, f, g), p)
+let cpS (V D B C : *) (b0 : V -> B) (c0 : V -> C) (f : D -> B) (h h0 : Mor{ O1(V) | B, b0 | C, c0 }) := Nat{ O1(V) | B, b0 | [t t0 ; k k0 => D -> t] | C, c0 | h, h0 | f }
+let ruS (V D B : *) (b0 : V -> B) (f : D -> B) : cpS(V, D, B, B, b0, b0, f, id(B), run(V, B, b0)) == f := NatB{ O1(V) | B, b0 | [t t0 ; k k0 => D -> t] | f }
+let agS (V D B C : *) (b0 : V -> B) (c0 : V -> C) (f : D -> B) (h h0 : Mor{ O1(V) | B, b0 | C, c0 }) : cpS(V, D, B, C, b0, c0, f, h, h0) == comp(f, h)
+  := Nat{ O1(V) | B, b0 | [t t0 ; k k0 => cpS(V, D, B, t, b0, t0, f, k, k0) == comp(f, k)] | C, c0 | h, h0 | tr(ruS(V, D, B, b0, f), sy(ruE(f))) }
+let nto (A : *) (z0 : T0 -> A) (s0 : A -> A) : N -> A := liftS(N; A, z0, s0; X)
+let ntz (A : *) (z0 : T0 -> A) (s0 : A -> A) : comp(n0, nto(A, z0, s0)) == z0 := dr(T0, N, A, n0, nto(A, z0, s0), z0, liftS(N; A, z0, s0; z))
+let nts (A : *) (z0 : T0 -> A) (s0 : A -> A) : comp(nS, nto(A, z0, s0)) == comp(nto(A, z0, s0), s0)
+  := tr(tr(wr(sy(luE(nS)), nto(A, z0, s0)), sy(agS(T0, N, N, A, n0, z0, comp(id(N), nS), nto(A, z0, s0), liftS(N; A, z0, s0; z)))), liftS(N; A, z0, s0; s))
+let ntu (A : *) (z0 : T0 -> A) (s0 : A -> A) (h : N -> A) (q : comp(n0, h) == z0) (r : comp(nS, h) == comp(h, s0)) : nto(A, z0, s0) == h
+  := Unit{ N | A, z0, s0 | [k k0 k1 => nto(A, z0, s0) == k] | h, ud(T0, N, A, n0, h, z0, q), tr(agS(T0, N, N, A, n0, z0, comp(id(N), nS), h, ud(T0, N, A, n0, h, z0, q)), tr(wr(luE(nS), h), r)) | refl(nto(A, z0, s0)) }
+-- the predecessor
+let mk2 {V T E : *} (t : V -> T) (e : V -> E) : V -> C2(T, E) := liftS(C2(T, E); V, t, e; W)
+let m2t {V T E : *} (t : V -> T) (e : V -> E) : comp(mk2(t, e), ups(C2(T, E); t)) == t := mt'(V, C2(T, E), T, mk2(t, e), t, ups(C2(T, E); t), liftS(C2(T, E); V, t, e; t))
+let m2e {V T E : *} (t : V -> T) (e : V -> E) : comp(mk2(t, e), ups(C2(T, E); e)) == e
+  := nt'(T, V, C2(T, E), E, t, ups(C2(T, E); t), mk2(t, e), liftS(C2(T, E); V, t, e; t), e, ups(C2(T, E); e), liftS(C2(T, E); V, t, e; e))
+let P2a := ups(C2(N, N); t)
+let P2b := ups(C2(N, N); e)
+let prr := nto(C2(N, N), mk2(n0, n0), mk2(comp(P2a, nS), P2a))
+let pra : comp(prr, P2a) == id(N) := tr(sy(ntu(N, n0, nS, comp(prr, P2a), tr(sy(asE(n0, prr, P2a)), tr(wr(ntz(C2(N, N), mk2(n0, n0), mk2(comp(P2a, nS), P2a)), P2a), m2t(n0, n0))),
+     tr(sy(asE(nS, prr, P2a)), tr(wr(nts(C2(N, N), mk2(n0, n0), mk2(comp(P2a, nS), P2a)), P2a), tr(asE(prr, mk2(comp(P2a, nS), P2a), P2a), tr(wl(prr, m2t(comp(P2a, nS), P2a)), sy(asE(prr, P2a, nS)))))))),
+   ntu(N, n0, nS, id(N), ruE(n0), tr(ruE(nS), sy(luE(nS)))))
+let nP : N -> N := comp(prr, P2b)
+let sP : comp(nS, nP) == id(N) := tr(sy(asE(nS, prr, P2b)), tr(wr(nts(C2(N, N), mk2(n0, n0), mk2(comp(P2a, nS), P2a)), P2b), tr(asE(prr, mk2(comp(P2a, nS), P2a), P2b), tr(wl(prr, m2e(comp(P2a, nS), P2a)), pra))))
+-- Part 5: a family over ℕ with value A over 0 and B over a successor. An arrow
+-- of ℕ from the image of a point to 0 gives a point of A, and to a successor
+-- one of B.
+let FN (A B : *) := First{ (X : *) (F : Fib(X)) (z : T0 -> X) (oz : z over family(T0; A, bang(A), kal(A), ko(A), kl(A), kc(A), kj(A), kk(A)))
+  (s : X -> X) (os : s over pull(bang(X); family(T0; B, bang(B), kal(B), ko(B), kl(B), kc(B), kj(B), kk(B)))) }
+let FU (A B : *) := car(FN(A, B); X)
+let fz (A B : *) := ups(FN(A, B); z)
+let fs (A B : *) := ups(FN(A, B); s)
+let toF (A B : *) : N -> FU(A, B) := nto(FU(A, B), fz(A, B), fs(A, B))
+let FP (A B : *) := ups(FN(A, B); F.p)
+let FTo (A B : *) := Pb(FP(A, B), toF(A, B))
+let fTp (A B : *) : FTo(A, B) -> N := ups(FTo(A, B); s)
+let fEp (A B : *) := ups(FTo(A, B); e)
+let mkM {V E X : *} {p : E -> X} (e : V -> E) (x : V -> X) (f : comp(e, p) -> x) : V -> CM(E, X, p) := liftS(CM(E, X, p); V, e, x, f; W)
+let mMx {V E X : *} {p : E -> X} (e : V -> E) (x : V -> X) (f : comp(e, p) -> x) : comp(mkM(e, x, f), ups(CM(E, X, p); x)) == x
+  := nt'(E, V, CM(E, X, p), X, e, ups(CM(E, X, p); e), mkM(e, x, f), liftS(CM(E, X, p); V, e, x, f; e), x, ups(CM(E, X, p); x), liftS(CM(E, X, p); V, e, x, f; x))
+-- the transport of e along f : e ; p -> x, and its image
+let TR (A B V : *) (e : V -> car(FN(A, B); F.E)) (x : V -> FU(A, B)) (f : comp(e, FP(A, B)) -> x) := comp(mkM(e, x, f), ups(FN(A, B); F.al))
+let TRo (A B V : *) (e : V -> car(FN(A, B); F.E)) (x : V -> FU(A, B)) (f : comp(e, FP(A, B)) -> x) : comp(TR(A, B, V, e, x, f), FP(A, B)) == x
+  := tr(asE(mkM(e, x, f), ups(FN(A, B); F.al), FP(A, B)), tr(wl(mkM(e, x, f), ups(FN(A, B); F.o)), mMx(e, x, f)))
+-- points over 0 and over a successor
+let PZ (A B V : *) (e : V -> car(FN(A, B); F.E)) (v : V -> T0) (c : comp(e, FP(A, B)) == comp(v, fz(A, B))) : V -> A := comp(liftS(Pb(FP(A, B), fz(A, B)); V, e, v, c; W), back(ups(FN(A, B); oz.i)))
+let PS (A B V : *) (e : V -> car(FN(A, B); F.E)) (v : V -> FU(A, B)) (c : comp(e, FP(A, B)) == comp(v, fs(A, B))) : V -> B
+  := comp(comp(liftS(Pb(FP(A, B), fs(A, B)); V, e, v, c; W), back(ups(FN(A, B); os.i))), ups(Pb(bang(B), bang(FU(A, B))); e))
+-- the same for points of FT
+let fTo (A B V : *) (e : V -> FTo(A, B)) (y : V -> N) (f : comp(e, fTp(A, B)) -> y) : comp(comp(e, fEp(A, B)), FP(A, B)) -> comp(y, toF(A, B))
+  := cj(tr(asE(e, fTp(A, B), toF(A, B)), tr(wl(e, sy(ups(FTo(A, B); i))), sy(asE(e, fEp(A, B), FP(A, B))))), refl(comp(y, toF(A, B))), whiskR(f, toF(A, B)))
+let FZe (A B V : *) (e : V -> FTo(A, B)) (v : V -> T0) (f : comp(e, fTp(A, B)) -> comp(v, n0)) : V -> A
+  := PZ(A, B, V, TR(A, B, V, comp(e, fEp(A, B)), comp(comp(v, n0), toF(A, B)), fTo(A, B, V, e, comp(v, n0), f)), v,
+     tr(TRo(A, B, V, comp(e, fEp(A, B)), comp(comp(v, n0), toF(A, B)), fTo(A, B, V, e, comp(v, n0), f)), tr(asE(v, n0, toF(A, B)), wl(v, ntz(FU(A, B), fz(A, B), fs(A, B))))))
+let FSu (A B V : *) (e : V -> FTo(A, B)) (v : V -> N) (f : comp(e, fTp(A, B)) -> comp(v, nS)) : V -> B
+  := PS(A, B, V, TR(A, B, V, comp(e, fEp(A, B)), comp(comp(v, nS), toF(A, B)), fTo(A, B, V, e, comp(v, nS), f)), comp(v, toF(A, B)),
+     tr(TRo(A, B, V, comp(e, fEp(A, B)), comp(comp(v, nS), toF(A, B)), fTo(A, B, V, e, comp(v, nS), f)), tr(asE(v, nS, toF(A, B)), tr(wl(v, nts(FU(A, B), fz(A, B), fs(A, B))), sy(asE(v, toF(A, B), fs(A, B)))))))
+-- Part 6: Lemma 1. On the comma of p and 1_ℕ the end of the arrow is 0 for the
+-- family (top, empty), and suc after pred for the family (empty, top). Both
+-- sides are second parts of maps ℕ -> Pi(p, ℕ), which are equal by recursion.
+let cst {X Y Z : *} (g : X -> Y) (c : T0 -> Z) : comp(g, comp(bang(Y), c)) == comp(bang(X), c) := tr(sy(asE(g, bang(Y), c)), wr(eqT(X, comp(g, bang(Y)), bang(X)), c))
+let L1z (T : *) (p : T -> N) (z0v : CC(T, T0, N, p, n0) -> N) := pl(T, N, p, N, T0, n0, z0v)
+let L1s (T : *) (p : T -> N) (s0v : CC(T, Pi(p, N), N, p, comp(px(T, N, p, N), nS)) -> N) := pl(T, N, p, N, Pi(p, N), comp(px(T, N, p, N), nS), s0v)
+let L1h (T : *) (p : T -> N) (v : CC(T, N, N, p, id(N)) -> N) := pl(T, N, p, N, N, id(N), v)
+let L1i (T : *) (p : T -> N) (v : CC(T, N, N, p, id(N)) -> N) : comp(L1h(T, p, v), comp(px(T, N, p, N), nS)) == nS := tr(EP(lx(T, N, p, N, N, id(N), v), nS), luE(nS))
+let L1u (T : *) (p : T -> N) (z0v : CC(T, T0, N, p, n0) -> N) (s0v : CC(T, Pi(p, N), N, p, comp(px(T, N, p, N), nS)) -> N) (sv : CC(T, N, N, p, nS) -> N) (v : CC(T, N, N, p, id(N)) -> N)
+  (jz : comp(cm(T, T0, N, N, p, n0, id(N), n0, ruE(n0)), v) == z0v) (js : comp(cm(T, N, N, N, p, nS, id(N), nS, ruE(nS)), v) == sv)
+  (js' : comp(cm(T, N, Pi(p, N), N, p, nS, comp(px(T, N, p, N), nS), L1h(T, p, v), L1i(T, p, v)), s0v) == sv) : nto(Pi(p, N), L1z(T, p, z0v), L1s(T, p, s0v)) == L1h(T, p, v)
+  := ntu(Pi(p, N), L1z(T, p, z0v), L1s(T, p, s0v), L1h(T, p, v), plpre(T, N, p, N, T0, N, n0, id(N), n0, ruE(n0), z0v, v, jz),
+       tr(plpre(T, N, p, N, N, N, nS, id(N), nS, ruE(nS), sv, v, js), sy(plpre(T, N, p, N, N, Pi(p, N), nS, comp(px(T, N, p, N), nS), L1h(T, p, v), L1i(T, p, v), sv, s0v, js'))))
+-- the family (top, empty)
+let F0 := FTo(T0, O)
+let q0 : F0 -> N := fTp(T0, O)
+let bN (T : *) (p : T -> N) (A : *) (y : A -> N) := comp(bang(CC(T, A, N, p, y)), n0)
+let M0 := CC(F0, N, N, q0, id(N))
+let b0' := ccb(F0, N, N, q0, id(N))
+let k0 (v : M0 -> N) (jz : comp(cm(F0, T0, N, N, q0, n0, id(N), n0, ruE(n0)), v) == bN(F0, q0, T0, n0)) (js : comp(cm(F0, N, N, N, q0, nS, id(N), nS, ruE(nS)), v) == bN(F0, q0, N, nS))
+  := L1u(F0, q0, bN(F0, q0, T0, n0), bN(F0, q0, Pi(q0, N), comp(px(F0, N, q0, N), nS)), bN(F0, q0, N, nS), v, jz, js, cst(cm(F0, N, Pi(q0, N), N, q0, nS, comp(px(F0, N, q0, N), nS), L1h(F0, q0, v), L1i(F0, q0, v)), n0))
+let k0b := k0(b0', tr(cmb(F0, T0, N, N, q0, n0, id(N), n0, ruE(n0)), wr(eqT(CC(F0, T0, N, q0, n0), ccb(F0, T0, N, q0, n0), bang(CC(F0, T0, N, q0, n0))), n0)),
+  em(CC(F0, N, N, q0, nS), N, FSu(T0, O, CC(F0, N, N, q0, nS), cce(F0, N, N, q0, nS), ccb(F0, N, N, q0, nS), ccf(F0, N, N, q0, nS)), comp(cm(F0, N, N, N, q0, nS, id(N), nS, ruE(nS)), b0'), bN(F0, q0, N, nS)))
+let k0c := k0(comp(bang(M0), n0), cst(cm(F0, T0, N, N, q0, n0, id(N), n0, ruE(n0)), n0), cst(cm(F0, N, N, N, q0, nS, id(N), nS, ruE(nS)), n0))
+let E0 : b0' == comp(bang(M0), n0) := tr(plq(F0, N, q0, N, N, id(N), b0', comp(bang(M0), n0), tr(sy(k0b), k0c)), cst(cm(F0, N, N, N, q0, id(N), id(N), id(N), plg(F0, N, q0, N, N, id(N), b0', comp(bang(M0), n0), tr(sy(k0b), k0c))), n0))
+-- the family (empty, top)
+let F1 := FTo(O, T0)
+let q1 : F1 -> N := fTp(O, T0)
+let M1 := CC(F1, N, N, q1, id(N))
+let b1' := ccb(F1, N, N, q1, id(N))
+let sp1 := comp(nP, nS)
+let bS := comp(ccb(F1, N, N, q1, nS), nS)
+let k1 (v : M1 -> N) (js : comp(cm(F1, N, N, N, q1, nS, id(N), nS, ruE(nS)), v) == bS)
+  := L1u(F1, q1, bN(F1, q1, T0, n0), comp(ccb(F1, Pi(q1, N), N, q1, comp(px(F1, N, q1, N), nS)), comp(px(F1, N, q1, N), nS)), bS, v,
+      em(CC(F1, T0, N, q1, n0), N, FZe(O, T0, CC(F1, T0, N, q1, n0), cce(F1, T0, N, q1, n0), ccb(F1, T0, N, q1, n0), ccf(F1, T0, N, q1, n0)), comp(cm(F1, T0, N, N, q1, n0, id(N), n0, ruE(n0)), v), bN(F1, q1, T0, n0)), js,
+      tr(EP(cmb(F1, N, Pi(q1, N), N, q1, nS, comp(px(F1, N, q1, N), nS), L1h(F1, q1, v), L1i(F1, q1, v)), comp(px(F1, N, q1, N), nS)), tr(asE(ccb(F1, N, N, q1, nS), L1h(F1, q1, v), comp(px(F1, N, q1, N), nS)), wl(ccb(F1, N, N, q1, nS), L1i(F1, q1, v)))))
+let k1b := k1(b1', cmb(F1, N, N, N, q1, nS, id(N), nS, ruE(nS)))
+let k1c := k1(comp(b1', sp1), tr(EP(cmb(F1, N, N, N, q1, nS, id(N), nS, ruE(nS)), sp1), tr(asE(ccb(F1, N, N, q1, nS), nS, sp1), wl(ccb(F1, N, N, q1, nS), tr(sy(asE(nS, nP, nS)), tr(wr(sP, nS), luE(nS)))))))
+let g1 := plg(F1, N, q1, N, N, id(N), b1', comp(b1', sp1), tr(sy(k1b), k1c))
+let E1 : b1' == comp(b1', sp1) := tr(plq(F1, N, q1, N, N, id(N), b1', comp(b1', sp1), tr(sy(k1b), k1c)), EP(tr(cmb(F1, N, N, N, q1, id(N), id(N), id(N), g1), ruE(b1')), sp1))

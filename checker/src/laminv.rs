@@ -169,7 +169,7 @@ impl Checker {
     /// (L, W, c⃗, c⃗′, m⃗) of a term Λ(m⃗) into a cone, read off the term, so
     /// that an instance of a definition is recognised too. Λ(m⃗) is built
     /// again from what was read and compared with t
-    pub(crate) fn lamc_read(&mut self, t: TmId) -> Option<(BrepId, TmId, Vec<TmId>, Vec<TmId>, Vec<TmId>)> {
+    pub(crate) fn lamc_read(&mut self, t: TmId) -> Option<(StructureId, TmId, Vec<TmId>, Vec<TmId>, Vec<TmId>)> {
         if let Some(r) = self.cone_lamc_of.get(&t) {
             return Some(r.clone());
         }

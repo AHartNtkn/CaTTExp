@@ -24,7 +24,7 @@ use crate::fxmap::{HashMap, New};
 
 impl Checker {
     /// generic variables for the entries of a first signature (X first)
-    pub(crate) fn mf_gens(&mut self, b: BrepId) -> R<Vec<VarId>> {
+    pub(crate) fn mf_gens(&mut self, b: StructureId) -> R<Vec<VarId>> {
         if let Some(g) = self.mf_gen_vars.get(&b) {
             return Ok(g.clone());
         }
@@ -36,7 +36,7 @@ impl Checker {
         if es.is_empty() || es[0].ty != star || es[1..].iter().any(|e| e.ty == star) {
             return Err("the initial-model formers: one carrier, first".into());
         }
-        let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
+        let names = self.st.structure_names.get(&b).cloned().unwrap_or_default();
         let mut vs: Vec<VarId> = vec![];
         let mut ts: Vec<TmId> = vec![];
         for (j, e) in es.iter().enumerate() {
@@ -50,13 +50,13 @@ impl Checker {
         Ok(vs)
     }
 
-    pub(crate) fn mf_gens_tm(&mut self, b: BrepId) -> R<Vec<TmId>> {
+    pub(crate) fn mf_gens_tm(&mut self, b: StructureId) -> R<Vec<TmId>> {
         let g = self.mf_gens(b)?;
         Ok(g.into_iter().map(|v| self.st.var(v)).collect())
     }
 
     /// a term over the generic variables, at the structure sg
-    pub(crate) fn mf_inst(&mut self, b: BrepId, t: TmId, sg: &[TmId]) -> R<TmId> {
+    pub(crate) fn mf_inst(&mut self, b: StructureId, t: TmId, sg: &[TmId]) -> R<TmId> {
         let g = self.mf_gens(b)?;
         if g.len() != sg.len() {
             return Err("internal: mf_inst".into());
@@ -65,12 +65,12 @@ impl Checker {
         Ok(self.st.subst_tm(t, &m, &mut HashMap::new()))
     }
 
-    pub(crate) fn mf_lift(&mut self, b: BrepId, sg: &[TmId]) -> TmId {
+    pub(crate) fn mf_lift(&mut self, b: StructureId, sg: &[TmId]) -> TmId {
         self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.to_vec()))
     }
 
     /// Λ(W; c) := c[υ]
-    pub(crate) fn mf_lam(&mut self, b: BrepId, w: TmId, c: TmId) -> R<TmId> {
+    pub(crate) fn mf_lam(&mut self, b: StructureId, w: TmId, c: TmId) -> R<TmId> {
         let ups = self.sig_upsilon(b)?;
         let t = self.mf_inst(b, c, &ups)?;
         let tt = self.infer(t)?;
@@ -83,7 +83,7 @@ impl Checker {
     }
 
     /// rec(N; σ) := [σ]_X
-    pub(crate) fn mf_rec(&mut self, b: BrepId, sg: &[TmId]) -> R<TmId> {
+    pub(crate) fn mf_rec(&mut self, b: StructureId, sg: &[TmId]) -> R<TmId> {
         self.sig_structure(b, sg, "rec")?;
         Ok(self.mf_lift(b, sg))
     }
@@ -239,7 +239,7 @@ impl Checker {
 
     /// (unit) at C := ([τ]_X ≡ h_X), p := refl: [τ]_X ≡ k_X for a morphism
     /// k : υ → τ
-    pub(crate) fn mf_unit(&mut self, b: BrepId, tau: &[TmId], k: &[TmId]) -> R<TmId> {
+    pub(crate) fn mf_unit(&mut self, b: StructureId, tau: &[TmId], k: &[TmId]) -> R<TmId> {
         let (_, es) = self.sig_entries(b)?;
         let n = es.len();
         if k.len() != n || tau.len() != n {
@@ -269,7 +269,7 @@ impl Checker {
     }
 
     /// G : [υ]_X ≡ 1_N, (unit) at the identity morphism
-    pub(crate) fn mf_gen_id(&mut self, b: BrepId) -> R<TmId> {
+    pub(crate) fn mf_gen_id(&mut self, b: StructureId) -> R<TmId> {
         if let Some(&g) = self.mf_g_memo.get(&b) {
             return Ok(g);
         }
@@ -282,7 +282,7 @@ impl Checker {
 
     /// p_j ; [σ]_X ≡ S_j([σ]_X) ; σ_j, from (lift) at j and (nat) at the
     /// lift (p_j := S_j(1) ; υ_j, the left side of a morphism's cell at j)
-    pub(crate) fn mf_beta_p(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn mf_beta_p(&mut self, b: StructureId, sg: &[TmId], j: usize) -> R<TmId> {
         let n = self.sig_entries(b)?.1.len();
         let ups = self.sig_upsilon(b)?;
         let lifts: Vec<TmId> = (0..n).map(|k| self.st.tm(Tm::Sg(SgK::Lift(k as u32), b, sg.to_vec()))).collect();
@@ -292,7 +292,7 @@ impl Checker {
     }
 
     /// β at an entry: υ_j ; [σ]_X ≡ S_j([σ]_X) ; σ_j
-    pub(crate) fn mf_beta_entry(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn mf_beta_entry(&mut self, b: StructureId, sg: &[TmId], j: usize) -> R<TmId> {
         let e = self.mf_beta_p(b, sg, j)?;
         let t = self.infer(e)?;
         let Ty::Eqv(_, l, _) = self.st.tyd(t).clone() else { return Err("internal: mf_beta_entry".into()) };
@@ -326,7 +326,7 @@ impl Checker {
 
     /// S(h) : S(N) → S(A) for a place S over X (opened at the generic
     /// variables), the sheet's action 1_{S(N)}⟨h⟩ by (nat) over the carrier
-    pub(crate) fn mf_act(&mut self, b: BrepId, y: TmId, h: TmId) -> R<TmId> {
+    pub(crate) fn mf_act(&mut self, b: StructureId, y: TmId, h: TmId) -> R<TmId> {
         let gens = self.mf_gens(b)?;
         let ups = self.sig_upsilon(b)?;
         let ht = self.infer(h)?;
@@ -353,7 +353,7 @@ impl Checker {
 
     /// (nat) over the carrier: from base : C′(N, 1_N), the cell C′(A, h)
     /// for h : N → A; C′ is built over (t, k : N → t)
-    pub(crate) fn mf_carry(&mut self, b: BrepId, h: TmId, base: TmId, build: &mut dyn FnMut(&mut Checker, TmId, TmId) -> R<TyId>) -> R<TmId> {
+    pub(crate) fn mf_carry(&mut self, b: StructureId, h: TmId, base: TmId, build: &mut dyn FnMut(&mut Checker, TmId, TmId) -> R<TyId>) -> R<TmId> {
         let ups = self.sig_upsilon(b)?;
         let ht = self.infer(h)?;
         let (_, _, a) = self.arr_parts(ht, "carry")?;
@@ -371,9 +371,9 @@ impl Checker {
         Ok(d)
     }
 
-    /// the legs of a cone place S over X: (its brep, the legs opened at the
+    /// the legs of a cone place S over X: (its structure, the legs opened at the
     /// generic variables)
-    pub(crate) fn mf_cone_place(&mut self, y: TmId) -> Option<(BrepId, Vec<TmId>)> {
+    pub(crate) fn mf_cone_place(&mut self, y: TmId) -> Option<(StructureId, Vec<TmId>)> {
         let Tm::Sg(SgK::Car(0), cb, a0) = self.st.tmd(y).clone() else { return None };
         if !a0.is_empty() {
             return None;
@@ -383,7 +383,7 @@ impl Checker {
 
     /// S(h) ; π_k ≡ π_k ; ℓ_k(h) at a leg k of a cone place S (ℓ_k(h) := h
     /// at a leg X, nothing at a fixed leg)
-    pub(crate) fn mf_act_leg(&mut self, b: BrepId, y: TmId, k: usize, h: TmId) -> R<TmId> {
+    pub(crate) fn mf_act_leg(&mut self, b: StructureId, y: TmId, k: usize, h: TmId) -> R<TmId> {
         let gens = self.mf_gens(b)?;
         let x = self.st.var(gens[0]);
         let (cb, legs) = self.mf_cone_place(y).ok_or("internal: mf_act_leg")?;
@@ -432,13 +432,13 @@ impl Checker {
     }
 
     /// mf_act with the target carrier given (for a variable map k : N → t)
-    pub(crate) fn mf_act_at(&mut self, b: BrepId, y: TmId, h: TmId, _t: TmId) -> R<TmId> {
+    pub(crate) fn mf_act_at(&mut self, b: StructureId, y: TmId, h: TmId, _t: TmId) -> R<TmId> {
         self.mf_act(b, y, h)
     }
 
     /// the action of [σ] on a side Y of a body map: none at a fixed object,
     /// [σ] at X, S([σ]) at a place S over X
-    pub(crate) fn mf_side(&mut self, b: BrepId, y: TmId, lift: TmId) -> R<Option<TmId>> {
+    pub(crate) fn mf_side(&mut self, b: StructureId, y: TmId, lift: TmId) -> R<Option<TmId>> {
         let gens = self.mf_gens(b)?;
         let x = self.st.var(gens[0]);
         if y == x {
@@ -459,7 +459,7 @@ impl Checker {
     /// nat_t(σ) : t[υ] ; T([σ]) ≡ S([σ]) ; t[σ] for t : S → T over the
     /// generic variables, S and T each X, a fixed object or a cone of these
     /// (a side that is a fixed object has no action on it)
-    pub(crate) fn mf_nat(&mut self, b: BrepId, sg: &[TmId], t: TmId) -> R<TmId> {
+    pub(crate) fn mf_nat(&mut self, b: StructureId, sg: &[TmId], t: TmId) -> R<TmId> {
         let gens = self.mf_gens(b)?;
         let x = self.st.var(gens[0]);
         let ty = self.infer(t)?;
@@ -530,7 +530,7 @@ impl Checker {
 
     /// nat at a pairing c = [W; c⃗] into a cone place S: c[υ] ; S([σ]) ≡
     /// c[σ], by uniq at S(A) with e_k : c[υ] ; S([σ]) ; π_k ≡ c_k[σ]
-    pub(crate) fn mf_nat_pair(&mut self, b: BrepId, sg: &[TmId], t: TmId, y: TmId, a: &[TmId], lift: TmId) -> R<TmId> {
+    pub(crate) fn mf_nat_pair(&mut self, b: StructureId, sg: &[TmId], t: TmId, y: TmId, a: &[TmId], lift: TmId) -> R<TmId> {
         let gens = self.mf_gens(b)?;
         let x = self.st.var(gens[0]);
         let ups = self.sig_upsilon(b)?;
@@ -570,7 +570,7 @@ impl Checker {
     /// fixed one), L := [σ]_X and an empty slot left alone,
     /// L(υ_e(f⃗[υ])) ≡ (L ∘ υ_e(1⃗))(f⃗[υ]) by a coherence, L ∘ υ_e(1⃗) ≡ σ_e(s⃗)
     /// by β at e, and σ_e(s⃗)(f⃗[υ]) ≡ σ_e(f⃗[σ]) by nat of each f_i
-    pub(crate) fn mf_nat_mcomp(&mut self, b: BrepId, sg: &[TmId], j: usize, fs: &[TmId], lift: TmId) -> R<TmId> {
+    pub(crate) fn mf_nat_mcomp(&mut self, b: StructureId, sg: &[TmId], j: usize, fs: &[TmId], lift: TmId) -> R<TmId> {
         let ups = self.sig_upsilon(b)?;
         let gens = self.mf_gens(b)?;
         let x = self.st.var(gens[0]);
@@ -754,7 +754,7 @@ impl Checker {
 
     /// β on the identity cell of a body c: (1_{Λc} ▹ [σ]) ; β → β ; 1_{c[σ]},
     /// one coherence over e : m ; L ≡ m′ (e = nat_c(σ))
-    pub(crate) fn mf_betac_id(&mut self, b: BrepId, sg: &[TmId], c: TmId, inv: bool) -> R<TmId> {
+    pub(crate) fn mf_betac_id(&mut self, b: StructureId, sg: &[TmId], c: TmId, inv: bool) -> R<TmId> {
         self.sig_structure(b, sg, "betaC")?;
         let e = self.mf_nat(b, sg, c)?;
         let ups = self.sig_upsilon(b)?;
@@ -794,7 +794,7 @@ impl Checker {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn mf_nat_comp(&mut self, b: BrepId, sg: &[TmId], m: TmId, f: TmId, g: TmId, sa: Option<TmId>, ta: Option<TmId>, lift: TmId) -> R<TmId> {
+    pub(crate) fn mf_nat_comp(&mut self, b: StructureId, sg: &[TmId], m: TmId, f: TmId, g: TmId, sa: Option<TmId>, ta: Option<TmId>, lift: TmId) -> R<TmId> {
         let gens = self.mf_gens(b)?;
         let ma = self.mf_side(b, m, lift)?;
         let ups = self.sig_upsilon(b)?;
@@ -831,7 +831,7 @@ impl Checker {
     }
 
     /// β(N; σ; W; c) := |nat_c(σ)| : Λ(W; c) ; rec(N; σ) → c[σ]
-    pub(crate) fn mf_beta(&mut self, b: BrepId, sg: &[TmId], c: TmId, inv: bool) -> R<TmId> {
+    pub(crate) fn mf_beta(&mut self, b: StructureId, sg: &[TmId], c: TmId, inv: bool) -> R<TmId> {
         self.sig_structure(b, sg, "β")?;
         let e = self.mf_nat(b, sg, c)?;
         let e = if inv { self.esym1(e)? } else { e };
@@ -839,7 +839,7 @@ impl Checker {
     }
 
     /// η(N; f) := |f ◃ G ; ρ| : f ; [υ]_X → f
-    pub(crate) fn mf_eta(&mut self, b: BrepId, f: TmId, inv: bool) -> R<TmId> {
+    pub(crate) fn mf_eta(&mut self, b: StructureId, f: TmId, inv: bool) -> R<TmId> {
         let g = self.mf_gen_id(b)?;
         let w = self.mf_wl(f, g)?;
         let r = self.mf_ru(f)?;
@@ -850,7 +850,7 @@ impl Checker {
 
     /// cone(N; σ; τ; h; c⃗) : [σ]_X ; h → [τ]_X, from (unit) at the
     /// composite morphism [σ] ; (h, c⃗) : υ → τ (review N-2)
-    pub(crate) fn mf_cone(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: TmId, cs: &[TmId], inv: bool) -> R<TmId> {
+    pub(crate) fn mf_cone(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: TmId, cs: &[TmId], inv: bool) -> R<TmId> {
         let (_, es) = self.sig_entries(b)?;
         let n = es.len();
         if cs.len() + 1 != n {
@@ -934,7 +934,7 @@ impl Checker {
 
     /// etaTri(N; f; σ) : η(f) ▹ [σ]_X → β(N; σ; W; f ; π), one coherence
     /// over G generalised (u : N → N, G : u ≡ 1_N)
-    pub(crate) fn mf_etatri(&mut self, b: BrepId, f: TmId, sg: &[TmId]) -> R<TmId> {
+    pub(crate) fn mf_etatri(&mut self, b: StructureId, f: TmId, sg: &[TmId]) -> R<TmId> {
         self.sig_structure(b, sg, "etaTri")?;
         let hd = self.mf_head("mf_etatri", &mut |ck, gn| {
             let s = ck.st.star;
@@ -981,7 +981,7 @@ impl Checker {
     /// [υ]_X ; [σ]_X ⇒ [σ]_X
     pub(crate) fn mf_path_redex(&mut self, l: TmId, r: TmId) -> Option<TmId> {
         let (Tm::Sg(k, b1, a1), Tm::Sg(SgK::Lift(0), b2, sg)) = (self.st.tmd(l).clone(), self.st.tmd(r).clone()) else { return None };
-        if b1 != b2 || !matches!(self.st.breps.get(b1), Brep::Sig(false, _, _, st) if st.is_empty()) {
+        if b1 != b2 || !matches!(self.st.structures.get(b1), Structure::Sig(false, _, _, st) if st.is_empty()) {
             return None;
         }
         let e = match k {
@@ -1004,7 +1004,7 @@ impl Checker {
 
     /// two maps u, v into a cone are ≡ when their legs are: eu_k : u ; π_k
     /// ≡ w_k and ev_k : v ; π_k ≡ w_k give u ≡ v (uniq twice)
-    pub(crate) fn mf_cone_ext(&mut self, cb: BrepId, u: TmId, v: TmId, w: &[TmId], eu: &[TmId], ev: &[TmId]) -> R<TmId> {
+    pub(crate) fn mf_cone_ext(&mut self, cb: StructureId, u: TmId, v: TmId, w: &[TmId], eu: &[TmId], ev: &[TmId]) -> R<TmId> {
         let ut = self.infer(u)?;
         let (_, src, _) = self.arr_parts(ut, "a map into a cone")?;
         let mut sg = vec![src];
@@ -1018,7 +1018,7 @@ impl Checker {
     /// S([σ]) ; q ≡ S([σ] ; h) for the user's action q : S(A) → S(B) of a
     /// cone place S on h (a pairing whose legs are π_k ; h, or π_k at a
     /// fixed leg)
-    pub(crate) fn mf_act_comp(&mut self, b: BrepId, y: TmId, lift: TmId, h: TmId, q: TmId) -> R<TmId> {
+    pub(crate) fn mf_act_comp(&mut self, b: StructureId, y: TmId, lift: TmId, h: TmId, q: TmId) -> R<TmId> {
         let gens = self.mf_gens(b)?;
         let x = self.st.var(gens[0]);
         let (_, legs) = self.mf_cone_place(y).ok_or("internal")?;
@@ -1100,7 +1100,7 @@ impl Checker {
     }
 
     /// k′_i(τ, k) := det_i(k)⁻¹ ; k_i : υ_i ; k_X ≡ τ_i at a point entry i
-    pub(crate) fn mf_kprime(&mut self, b: BrepId, tau: &[TmId], k: &[TmId], i: usize) -> R<TmId> {
+    pub(crate) fn mf_kprime(&mut self, b: StructureId, tau: &[TmId], k: &[TmId], i: usize) -> R<TmId> {
         let ups = self.sig_upsilon(b)?;
         let d = self.cone_det_at(b, &ups, tau, k, i, true)?;
         let ds = self.esym1(d)?;
@@ -1108,7 +1108,7 @@ impl Checker {
     }
 
     /// the point entries a cell entry j : u → v sits between
-    pub(crate) fn mf_cell_ends(&mut self, b: BrepId, j: usize) -> R<(usize, usize)> {
+    pub(crate) fn mf_cell_ends(&mut self, b: StructureId, j: usize) -> R<(usize, usize)> {
         let (_, es) = self.sig_entries(b)?;
         let gens = self.mf_gens(b)?;
         let gt: Vec<TmId> = gens.iter().map(|&v| self.st.var(v)).collect();
@@ -1129,7 +1129,7 @@ impl Checker {
     /// Nat⟨k⟩(υ_j) ≡ conj(k′_u, υ_j ▹ k_X, k′_v), by (nat) over the entries
     /// before j, with its value at 1_υ from (nat-β), coherences and (nat-β)
     /// of the points' det
-    pub(crate) fn mf_det_cell(&mut self, b: BrepId, tau: &[TmId], k: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn mf_det_cell(&mut self, b: StructureId, tau: &[TmId], k: &[TmId], j: usize) -> R<TmId> {
         let (_, es) = self.sig_entries(b)?;
         let (iu, iv) = self.mf_cell_ends(b, j)?;
         let ups = self.sig_upsilon(b)?;
@@ -1220,7 +1220,7 @@ impl Checker {
     }
 
     /// G3 : m(υ_i)⁻¹ ≡ k′_i(υ, 1_υ), from (nat-β) of det_i's C′
-    pub(crate) fn mf_g3(&mut self, b: BrepId, ups: &[TmId], one: &[TmId], i: usize) -> R<TmId> {
+    pub(crate) fn mf_g3(&mut self, b: StructureId, ups: &[TmId], one: &[TmId], i: usize) -> R<TmId> {
         let d = self.cone_det_at(b, ups, ups, one, i, true)?; // det_i(1)
         let Tm::Sg(SgK::Nat(c2), bj, da) = self.st.tmd(d).clone() else { return Err("internal: g3".into()) };
         let base = *da.last().unwrap();
@@ -1312,7 +1312,7 @@ impl Checker {
     }
 
     /// betaC at a cell entry j : u → v: (υ_j ▹ [σ]) ; β_v → β_u ; σ_j
-    pub(crate) fn mf_betac_entry(&mut self, b: BrepId, sg: &[TmId], j: usize, inv: bool) -> R<TmId> {
+    pub(crate) fn mf_betac_entry(&mut self, b: StructureId, sg: &[TmId], j: usize, inv: bool) -> R<TmId> {
         self.sig_structure(b, sg, "betaC")?;
         if self.mf_cell_ends(b, j).is_err() {
             return Err("betaC: the body must be a cell entry between points (at a point entry, β is the cell)".into());
@@ -1375,7 +1375,7 @@ impl Checker {
     /// carry betaC of σ at j and the user's cell d_j (review N-2's (unit)
     /// at the composite morphism, at a cell entry)
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn mf_cone_cell(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: TmId, k: &[TmId], j: usize, de: TmId, pts: &HashMap<usize, (TmId, TmId)>, cs: &[TmId]) -> R<TmId> {
+    pub(crate) fn mf_cone_cell(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: TmId, k: &[TmId], j: usize, de: TmId, pts: &HashMap<usize, (TmId, TmId)>, cs: &[TmId]) -> R<TmId> {
         let (iu, iv) = self.mf_cell_ends(b, j)?;
         let (&(ceu, du), &(cev, dv)) = match (pts.get(&iu), pts.get(&iv)) {
             (Some(a), Some(c)) => (a, c),
@@ -1423,7 +1423,7 @@ impl Checker {
     }
 
     /// k′_i(τ, k) ≡ r_i for k_i = det_i(k) ; r_i
-    pub(crate) fn mf_cancel(&mut self, b: BrepId, tau: &[TmId], k: &[TmId], i: usize) -> R<TmId> {
+    pub(crate) fn mf_cancel(&mut self, b: StructureId, tau: &[TmId], k: &[TmId], i: usize) -> R<TmId> {
         let ups = self.sig_upsilon(b)?;
         let d = self.cone_det_at(b, &ups, tau, k, i, true)?;
         let (_, r) = self.etr_parts(k[i])?;

@@ -31,7 +31,7 @@
 
 *By instruction 14:* no candidate for a rule came up. The one addition, the theorem of result 3, is derived.
 
-## 3. Open
+## 3. Follow-up
 
 - `gray-tensor-and-localisations.md` and `tensor-of-first-structures.md` are read (`reviews/gray-localisations-and-tensors-reading-2026-12-30.md`). Both hold, and two proofs in the first are repaired (S191).
-- The proof of Campion's Corollary 3.5, which both the tensor on C and the repair use, has a gap. The thread "Learn from paper's pasting shapes" is repairing it for the shapes that we use.
+- The proof of Campion's Corollary 3.5, which both the tensor on C and the repair use, has a gap. It is repaired for the shapes that we use, and read (`strict-equals-weak-steiner.md`, Corollary 7). Nothing is left open here.

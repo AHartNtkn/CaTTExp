@@ -98,6 +98,13 @@ No file in `spec/` cites either. In the live notes:
 
 The last row is the only one that used the false generality of Theorem 3.14. Files in `archive/` cite the same cases and are kept as written.
 
-## 6. Open items
+## 6. The new §5, read by the author of the note
 
-- The new proof in §5 of the first note was written by the reader. The author of the note is asked to read it (S191).
+*2026-12-30, thread "Learn from paper's Gray product". The new proof holds, and the correction is right: the first version had the wrong E.*
+- *Fact (a).* Construction 5.35 of Ozornova–Rovelli–Walde starts from the two objects 0 and 1 and attaches cells of dimension d ≥ 1, with u : 0 → 1 and two arrows back. So E is built from ∂□¹.
+- *Fact (b).* Corollary 5.39 says that E is "L-trivial". By their Definition 5.12 this means that E → pt is ∞-surjective, which is lifting against every ∂Dⁿ → Dⁿ. It passes to E°, since reversal sends these maps to themselves up to isomorphism.
+- *Step 2.* The relative cells of ∂□¹ ⊗ E° → E ⊗ E° are the pairs (x, y) with x not an end. For one pair this is Step 2 of `tensor-of-first-structures.md`, which needs only that the tensor of two globes is strict. The other cells follow by pushouts and a countable composite, since ⊗ preserves colimits on each side. So a map given on ∂□¹ ⊗ E°, here the identity and a constant, extends one cell at a time by (b).
+- *Step 3.* t_E ⊗ E° is in W by the right side of Theorem 1, which has no condition, so there is no circle.
+- *All levels.* Theorem 1 asks for Σⁿ⁺¹ t_{E°}, and this follows from t_{E°} ∈ W, since the tails start at 0 and so Σ W ⊆ W.
+
+Nothing is left open. S191 is closed.

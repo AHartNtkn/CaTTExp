@@ -1,6 +1,6 @@
 # Inert maps, and what attaching a directed cell does
 
-*2026-12-30. By "Learn from paper's free categories", after reading the introduction and chapters 2, 8, 9 and 10 of P. Bustillo Vazquez, "The Moduli of Pasting Diagrams for (∞,n)-Categories", [arXiv:2612.47110](https://arxiv.org/abs/2612.47110) v1. I read the statements of chapters 2, 9 and 10, the main statements of chapter 8 (§§8.4 and 8.6 to 8.8 only in part or not at all), and the proofs in chapter 2 behind §§4 and 5 below. This note is argument level. **Read** (`reviews/inert-maps-and-directed-attachments-check-2026-12-30.md`): Theorems 1 to 5 and 7, Lemma 8 and Propositions 6 and 9 hold. Its repairs are written in; the new proofs in §§1 and 4.3 (Lemma S′, Lemma 11, Theorem 10) are unread. Nothing here is formalized or run in the checker. No kernel rule is proposed.*
+*2026-12-30. By "Learn from paper's free categories", after reading the introduction and chapters 2, 8, 9 and 10 of P. Bustillo Vazquez, "The Moduli of Pasting Diagrams for (∞,n)-Categories", [arXiv:2612.47110](https://arxiv.org/abs/2612.47110) v1. I read the statements of chapters 2, 9 and 10, the main statements of chapter 8 (§§8.4 and 8.6 to 8.8 only in part or not at all), and the proofs in chapter 2 behind §§4 and 5 below. This note is argument level. **Read** (`reviews/inert-maps-and-directed-attachments-check-2026-12-30.md`): Theorems 1 to 5 and 7, Lemma 8 and Propositions 6 and 9 hold. Its repairs are written in; the new proofs of Lemma S′, Lemma 11 and Theorem 10 are read too and hold. Lemma 12, which completes Proposition 9, is unread. Nothing here is formalized or run in the checker. No kernel rule is proposed.*
 
 ## 0. Outcome
 
@@ -13,7 +13,7 @@
 | 3 | **Attaching directed arrows adds no invertible cell between objects:** Core(B) → Core(B[P]) is an equivalence | kernel | Theorem 3, argued |
 | 4 | The same for directed k-cells, every k ≥ 1: the cells that use no new cell are exactly those of B | (∞,ω)-categories | Theorem 4, from Loubaton's theorem |
 | 4′ | The same for directed 2-cells | kernel | Theorem 7, read |
-| 4″ | The same for directed k-cells, each numeral k | kernel | Theorem 10, argued, unread (S196) |
+| 4″ | The same for directed k-cells, each numeral k | kernel | Theorem 10, read, given Lemma 12, which is unread (S196) |
 | 5 | **Generation:** a class of cells of a free object that contains the generators and is closed under composition is everything | kernel | Theorem 5, a corollary of Theorem A_k of `objects-from-homs.md` |
 
 Everything else in those chapters either confirms a choice we have made or concerns presheaf models (§6).
@@ -175,23 +175,42 @@ Write D⁺ = {0 → 1} and D⁻ = {1 → 0}. Both are monoidal for "or", with un
 *Proof.* By induction on j.
 1. *j = 0.* {0} → D⁺ and {0} → D⁻ are a sieve and a cosieve, so each is a fibration of one variance. Use (a).
 2. *The step.* Let B be M_j or I_j^±, j ≥ 1. Factor ⊤ → B as ⊤ → T → B, by the identity arrow, with T one of ⊤ ↓ B and B ↓ ⊤. T → B is a fibration. By (a), (b) and (c) it is enough to show that ⊤ → T is a pullback of ⊤ → I_{j−1}^± for one of the signs.
-3. *The cells of T.* Its (j − 1)-cells are m in {0, 1}. Its j-cells m → m′ are γ in {0, 1} with a (j + 1)-cell of B between m and m′, one of them composed with γ. In one of ⊤ ↓ B and B ↓ ⊤ the cell γ stands beside m, and in the other beside m′, on the opposite side of the (j + 1)-cell. Which one depends on the convention for ⊗ and on the parity of j.
-4. *The choice of T and the degree δ(m) := m.*
-   - *B = I_j^±.* The (j + 1)-cell is a relation ≤ in {0, 1}. For exactly one choice of T, γ stands on the smaller side. There the relation is "m or γ ≤ m′" or "m′ or γ ≤ m". So m ≤ m′ always, or m′ ≤ m always, and δ is a functor to I_{j−1}⁺ or I_{j−1}⁻. These are locally posets, so nothing more is needed.
-   - *B = M_j.* The relation is an equality, and either choice works.
-   - In each case m = m′ = 0 forces γ = 0. So the part of T of degree 0 is ⊤ in every dimension, which is the pullback wanted. ∎
+3. *The degree.* Lemma 12 below gives, for one of the two choices of T, a map δ : T → I_{j−1}⁺ or δ : T → I_{j−1}⁻ whose part of degree 0 is ⊤. This is the pullback wanted. ∎
 
-*(The argument by sides in place of a table of signs is the reviewer's. The table was right for D¹ ⊗ –, but not for the kernel's – ⊗ D¹ in every dimension.)*
+*In words.* The (j − 1)-cells of T are m in {0, 1}, and δ is m. A j-cell m → m′ is a γ in {0, 1} with a (j + 1)-cell of B between m and m′, one of them composed with γ. In one of ⊤ ↓ B and B ↓ ⊤ the cell γ stands beside m, and in the other beside m′. For I_j^± the (j + 1)-cell is a relation ≤, and for exactly one choice γ stands on the smaller side: "m or γ ≤ m′" or "m′ or γ ≤ m". So δ is monotone or antitone, and m = m′ = 0 forces γ = 0. For M_j the relation is an equality and either choice works.
 
 *Proposition 6 is the case M₁,* with a second construction of Z(A): the target is first A with an initial or terminal object added (j = 0).
 
 > **Lemma 11.** The kernel can form M_j and I_j^±, for each numeral j.
 
-*Proof.* Let Mat be the 1-category with objects n in ℕ and arrows the n × n′ matrices over Bool, composed with "or" and "and". It has decidable set homs. By induction on j, there is a functor A_j : Mat → B, for an object B of fibres, with A_j(n) = A_j(1)ⁿ by the projections.
+*Proof.* Let Mat be the 1-category with objects n in ℕ and arrows the n × n′ matrices over Bool, composed with "or" and "and". It has decidable set homs. By induction on j there is a family 𝒜_j over Matᵒᵖ, contravariant, with fibres A_j(n) = A_j(1)ⁿ by the projections.
 - *j = 0.* A₀(1) is D⁺, D⁻ or the set Bool. A matrix acts by joins of coordinates, which is monotone. These are finitely described maps of posets.
-- *The step.* The bar construction of the monoid object 1 of Mat gives a functor Mat × Δᵒᵖ → Mat, (n, [m]) ↦ n·m. All its equations are between matrices. So A_j(n·m) is a family over Mat × Δᵒᵖ, and for fixed n it is a Segal family with X₀ = ⊤. Theorem C of `segal-families-by-modules.md` gives an object A_{j+1}(n) with one point and hom A_j(n), with the composition "or". By Theorem F there it is a functor of n: take T = Matᵒᵖ, so that the family is contravariant over T × Δ. It is a functor of both variables, so its transports commute, which is the hypothesis there. The projections make A_{j+1}(n) → A_{j+1}(1)ⁿ an equivalence, on the point and on homs.
+- *The step.* The bar construction of the monoid object 1 of Mat is a functor Mat × Δᵒᵖ → Mat, (n, [m]) ↦ n·m. All its equations are between matrices. Pull 𝒜_j back along it. For fixed n this is a Segal family over Δ with X₀ = ⊤, and the transports in n and in m commute. So Theorem F of `segal-families-by-modules.md`, with T = Matᵒᵖ, gives a family 𝒜_{j+1} over Matᵒᵖ. Its fibre A_{j+1}(n) has one point and hom A_j(n), with the composition "or". The projections make A_{j+1}(n) → A_{j+1}(1)ⁿ an equivalence, on the point and on homs.
 
 A_j(1) is M_j for the set Bool and I_j^± for D^±. ("Or" is commutative; this is why matrices act and the induction can go on.) ∎
+
+*The side of the nerve.* The nerve of an object A can be formed with maps W ⊗ [m] → A or with maps [m] ⊗ W → A, with the vertices in X₀. Take the second one here, N(A)_m. The two differ by a duality, which exchanges I_j⁺ and I_j⁻ in some dimensions, and all statements here are about both signs together. Theorems C to F hold for it by the exchange of the two sides of ⊗.
+
+> **Lemma 12.** Write 𝟎 for the points 0 of the fibres A_j(n), which matrices preserve. For each sign, and for Bool, there are a choice of side, T_j(n) := 𝟎 ↓ A_j(n) for all j or T_j(n) := A_j(n) ↓ 𝟎 for all j, and a sign ε for the target, with maps
+>
+>     δ_j(n) : T_j(n) → A_{j−1}^ε(n)        for every numeral j ≥ 1
+>
+> of families over Matᵒᵖ. The part of T_j(n) of degree 0 is ⊤.
+
+*Proof.* By induction on j. The comma is taken in families over Matᵒᵖ. It preserves products, so T_j(n) = T_j(1)ⁿ.
+1. *j = 1.* A₁(n) has one point, and hom the poset or set A₀(n). So T₁(n) has the points m in {0, 1}ⁿ, and an arrow m → m′ is a γ in {0, 1}ⁿ with a relation in A₀(n) between m and m′, one of them joined with γ. Choose the side for which γ stands on the smaller side. Then m ≤ m′ for every arrow, or m′ ≤ m for every arrow. So m ↦ m is a functor to the poset A₀^ε(n), for the sign ε that says which. A functor to a poset is given by a map on points with a property, and naturality in Mat is a property too. It holds because a matrix acts on T₁(n) through its action on m and γ. If m = m′ = 0 then γ = 0, and the relation holds in one way. So the part of degree 0 is ⊤.
+2. *The nerve of T_{j+1}, for j ≥ 1.* Say T = 𝟎 ↓ –; the other side is the same. T_{j+1}(n) has one point, since its points are the arrows of A_{j+1}(n), that is, the points of A_j(n), and A_j(n) has one point for j ≥ 1. Take it as the vertex. Then
+
+       maps W → N(T_{j+1}(n))_m  =  maps [m] ⊗ W → 𝟎 ↓ A_{j+1}(n)
+                                 =  maps [m] ⊗ W ⊗ D¹ → A_{j+1}(n), constant at the end 0 of D¹ and over the vertices of [m]
+                                 =  maps W ⊗ D¹ → N(A_{j+1}(n))_m that are 𝟎 at the end 0
+                                 =  maps W → 𝟎 ↓ N(A_{j+1}(n))_m.
+
+   The middle lines are the same maps, bracketed in two ways. So this is natural in [m] and in n. By Theorem D, N(A_{j+1}(n))_m is A_j(n·m). So N(T_{j+1}(n))_m ≃ T_j(n·m), as families over Matᵒᵖ × Δ, pulled back along the bar construction. *In words:* the hom of T_{j+1} is T_j, and its composition is "or" on T_j, naturally in Mat.
+3. *The map.* δ_j is a map of families over Matᵒᵖ. Pull it back along the bar construction. It becomes a map N(T_{j+1}(n))_m → A_{j−1}^ε(n·m) = N(A_j^ε(n))_m over Matᵒᵖ × Δ that preserves both kinds of transport. By the last sentence of Theorem F it is the nerve of one map of families δ_{j+1} : T_{j+1} → 𝒜_j^ε over Matᵒᵖ.
+4. *Degree 0.* The part of T_{j+1}(n) of degree 0 has one point, and its hom is the part of T_j(n) of degree 0, which is ⊤. So it is ⊤. ∎
+
+At n = 1 this is what Proposition 9 uses. The side is chosen once, at j = 1, and there is no parity of j to follow.
 
 > **Theorem 10.** For every numeral k ≥ 1, let C be B with directed k-cells attached along P × ∂Dᵏ → B, for a groupoid P. Then B → C is the part of degree 0. So it is monic, every invertible cell of C of dimension ≤ k comes from B, and Core(B) → Core(C) is an equivalence.
 
@@ -211,7 +230,7 @@ A_j(1) is M_j for the set Bool and I_j^± for D^±. ("Or" is commutative; this i
 
 *Why this replaces the first proof.* That proof repeated Theorem 7 and needed Z_B(T) → B to be a fibration, which was not shown for k ≥ 3 (J-1 of the review). Here no fibration is needed. The proof also covers k = 1 and k = 2, so it is a second proof of Theorems 3 and 7. Theorem 2 still says more: it computes the homs.
 
-*What a reader should attack:* Lemma 11, above all the use of Theorem F over Mat; the identification of (Dᵏ)⁰ in step 1; and in Lemma S′ steps 3b to 3d.
+*Read* (§7 of the review): Lemma S′, Lemma 11 and this theorem hold, given Proposition 9. *What a reader should attack now:* Lemma 12, above all step 2, and Theorems C to F for the nerve with [m] on the left.
 
 ### 4.4 The general question (B30)
 
@@ -245,6 +264,6 @@ This is Proposition 2.3.26 of the paper with a proof from our rules. *Example:* 
 
 ## 7. Open
 
-- **S196(a):** Theorem 10 has a new proof, without the gap J-1. It is unread.
+- **S196(a):** Theorem 10 is read and holds, given Lemma 12 (K-1 of the review), which is unread.
 - **B30, S196(b):** a criterion by factorisations for exponentiable functors over a base with directed 2-cells, and the right adjoint from the kernel's rules (§4.4).
-- **S197:** a reading of the new proofs: Lemma S′, Lemma 11, Theorem 10.
+- **S197:** a reading of Lemma 12.

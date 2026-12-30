@@ -1,6 +1,12 @@
-# tools/: term generators for machine checks
+# tools/: checks and term generators
 
-These Python scripts *generate* CaTT terms, which are then checked by the certified Agda checker (`archive/agda/src/CaTTExp/Check.agda`). The Python side is not trusted. Each generated module asks the Agda checker to infer the term's type, and asserts by `refl` that the inferred type is the stated one. If Agda typechecks the module, the term is a genuine CaTT derivation of that type.
+There are three kinds of script here. All are listed under "Top-level tools" or below it.
+
+- **Checks of the repository**, run before a merge: `check_links.py`, `check_note_links.py`, `check_rule_conditions.py`, `check_derived_rules.py`, `row_dependencies.py`.
+- **Checks of a statement in a note**, by finite computation. Each names its note.
+- **Generators of CaTT terms** for the Agda checker. That development is archived ([`archive/agda/`](../archive/agda/README.md)), and the present checkers are [`rocq/`](../rocq/README.md) and [`checker/`](../checker/README.md). The generators stay because notes cite the terms they made. New terms go to the present checkers.
+
+The rest of this section is about the generators. The terms are checked by the certified Agda checker (`archive/agda/src/CaTTExp/Check.agda`). The Python side is not trusted. Each generated module asks the Agda checker to infer the term's type, and asserts by `refl` that the inferred type is the stated one. If Agda typechecks the module, the term is a genuine CaTT derivation of that type.
 
 ## Layout
 

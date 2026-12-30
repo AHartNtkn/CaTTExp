@@ -19,4 +19,4 @@ LC_ALL=C.UTF-8 agda +RTS -M13G -RTS Everything.agda   # Core + Checks + Archive 
 
 Measured cold on 2026-12-16: Core about 15 minutes, Checks about 23 minutes (peak about 12.7 GB), and the rest of `Everything.agda` about 2 hours 25 minutes. `CaTTExp/Generated/All.agda` is separate and also slow.
 
-The runners in `tools/agda-run/` use this code at its new place. The native checker's exports to it (`checker/dag-check.sh`, the old `checker/cross-check.sh` and `checker/agda/`) were removed on 2026-12-28, since they covered only the older kernel. They are at commit `0b53d34a4`. `tools/agda_dependents.py` lists the modules that depend on a given one.
+The runners in `tools/agda-run/` use this code at its new place. The native checker's exports to it (`checker/dag-check.sh`, the old `checker/cross-check.sh` and `checker/agda/`) were removed on 2026-12-28, since they covered only the older kernel. They are at commit `0b53d34a4`. The scripts that kept the split into Core, Checks and Archive in order are at commit `5c6f2afb7` (`tools/`).

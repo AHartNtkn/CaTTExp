@@ -46,7 +46,7 @@ check "lax naturality as a hole" (T B C : *) (x y : T -> B) (u : x -> y) (F G : 
 -- of the one above, which (PS-fac) allows
 fail "the reverse of lax naturality is not a hole" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)
   : first_a(u, al) -> first_b(u, al) := ?
-check "pseudo naturality as a hole" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)
+check "pseudo naturality as a hole" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) {ps_al : Ps(al)}
   : first_a(u, al) -> first_b(u, al) := ?
 -- no horizontal composite: the two ends have different normal forms
 fail "no hole for a horizontal composite" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')

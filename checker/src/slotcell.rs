@@ -509,6 +509,28 @@ impl Checker {
         Ok(r)
     }
 
+    /// A (planar) coherence e : x ≡ y whose ends have different composites as
+    /// values (vcomp(m(u ; u′, g), …) and the threefold composite, say): its
+    /// own reading over the chain, from the one to the other, as for a
+    /// coherence x → y. None if the values agree (e is then an identity) or e
+    /// is no such coherence
+    fn dev_eqv_l(&mut self, d: &mut Dev, e: TmId) -> R<Option<TmId>> {
+        let te = self.infer(e)?;
+        let (Tm::Coh(h, args), Ty::Eqv(b, x, y)) = (self.st.tmd(e).clone(), self.st.tyd(te).clone()) else { return Ok(None) };
+        // a head of type ≡ is read as its contraction
+        let (h, args) = if self.is_mixed_head(h) && !self.slot_l.contains_key(&h) {
+            let c = self.contract_head(h)?;
+            (c.h0, c.keep.iter().map(|&i| args[i]).collect::<Vec<TmId>>())
+        } else {
+            (h, args.to_vec())
+        };
+        let Some((h0, lmap)) = self.slot_l.get(&h).cloned() else { return Ok(None) };
+        if b == self.st.star || self.op_parts(b).is_some() || self.dev_tm(d, x)? == self.dev_tm(d, y)? {
+            return Ok(None);
+        }
+        self.dev_slot_l(d, h0, &lmap, &args).map(Some)
+    }
+
     /// The value of a term in the chain: a map is the composite of its
     /// spine nodes in execution order; a cell is whiskered by the spine
     /// nodes around it; (SLOT-coh) heads and cells of type ≡ are identities.
@@ -576,9 +598,24 @@ impl Checker {
                     c
                 }
                 Tm::Coh(h, args) => {
-                    if let Ty::Eqv(_, x, _) = self.st.tyd(tt).clone() {
-                        let vx = self.dev_tm(d, x)?;
-                        self.id(vx)?
+                    // |e| for a coherence e : x ≡ y whose ends have different
+                    // composites as values: as for e itself, below
+                    let of_abs = (0..4).any(|k| self.canon.get(["abs0", "abs1", "abs2", "abs3"][k]) == Some(&h));
+                    let e = if of_abs { args.last().copied() } else { None };
+                    let e_val = match e {
+                        Some(e) => self.dev_eqv_l(d, e)?,
+                        None => None,
+                    };
+                    if let Some(r) = e_val {
+                        r
+                    } else if let Ty::Eqv(_, x, _) = self.st.tyd(tt).clone() {
+                        match self.dev_eqv_l(d, t)? {
+                            Some(r) => r,
+                            None => {
+                                let vx = self.dev_tm(d, x)?;
+                                self.id(vx)?
+                            }
+                        }
                     } else if self.slot_heads.contains(&h) && !(self.is_mixed_head(h) && !self.slot_l.contains_key(&h)) {
                         // its two sides have the same image: an identity;
                         // when they are different composites of it (an

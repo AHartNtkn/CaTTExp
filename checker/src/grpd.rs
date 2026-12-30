@@ -34,6 +34,22 @@ pub(crate) struct Gen {
     pub(crate) vs: Vec<VarId>,
 }
 
+/// what `arrow_name` gives
+pub(crate) struct ArrowName {
+    pub(crate) ws: Vec<TmId>,
+    pub(crate) c: TmId,
+    pub(crate) ci: TmId,
+    pub(crate) th: TmId,
+    pub(crate) src: TmId,
+    pub(crate) tgt: TmId,
+    pub(crate) ev1: TmId,
+    pub(crate) f: TmId,
+    pub(crate) g: TmId,
+    pub(crate) ka: TmId,
+    pub(crate) kb: TmId,
+    pub(crate) d5: TmId,
+}
+
 impl Gen {
     pub(crate) fn v(&mut self, ck: &mut Checker, nm: &str, ty: TyId) -> TmId {
         let v = ck.st.fresh_var(nm, ty);
@@ -55,7 +71,7 @@ impl Checker {
         }
         let lty = self.st.subst_ty(ty, &map, &mut memo);
         let h = self.mk_head(es, lty, name);
-        self.check_head(h).map_err(|e| format!("grpd₁ datum, head {}: {}", name, e))?;
+        self.check_head(h).map_err(|e| format!("built Inv, head {}: {}", name, e))?;
         Ok(h)
     }
 
@@ -71,7 +87,7 @@ impl Checker {
     }
 
     /// x[p]: p in the last slot of x, identities elsewhere
-    fn last_at(&mut self, x: TmId, objs: &[TmId], p: TmId) -> R<TmId> {
+    pub(crate) fn last_at(&mut self, x: TmId, objs: &[TmId], p: TmId) -> R<TmId> {
         let mut a = vec![x];
         for &y in objs {
             a.push(self.slot(y)?);
@@ -83,7 +99,7 @@ impl Checker {
     }
 
     /// x after h, for x : (R ▸ Z) and h : (W⃗ ▸ R)
-    fn after(&mut self, x: TmId, h: TmId) -> R<TmId> {
+    pub(crate) fn after(&mut self, x: TmId, h: TmId) -> R<TmId> {
         let r = self.mcomp_canon(vec![x, h])?;
         self.infer(r)?;
         Ok(r)
@@ -337,7 +353,7 @@ impl Checker {
     }
 
     /// k_a := etr(asc(h, e, p), etr(ept(r, p), κ)) : (h ; e[p]) ≡ f
-    fn ka_of(&mut self, ws: &[TmId], rr: TmId, j: TmId, c: TmId, h: TmId, e: TmId, p: TmId, l: TmId, r: TmId, kap: TmId) -> R<TmId> {
+    pub(crate) fn ka_of(&mut self, ws: &[TmId], rr: TmId, j: TmId, c: TmId, h: TmId, e: TmId, p: TmId, l: TmId, r: TmId, kap: TmId) -> R<TmId> {
         let n = ws.len();
         let ha = self.h_asc(n)?;
         let mut aa = ws.to_vec();
@@ -354,7 +370,7 @@ impl Checker {
 
     /// d5: mv(h ◃ e[i], k_a, k_b) ≡ t, over a context in which r, κ₀, κ₁
     /// and κᵢ contract
-    fn h_d5(&mut self, n: usize) -> R<HeadId> {
+    pub(crate) fn h_d5(&mut self, n: usize) -> R<HeadId> {
         let mut g = Gen { vs: vec![] };
         let ws = self.objs_n(&mut g, n, "W");
         let star = self.st.star;
@@ -454,26 +470,27 @@ impl Checker {
         }
     }
 
-    /// Inv(θ) for θ : f → g a cell in the last gap of (W⃗ ▸ C), n ≥ 1, from
-    /// C's datum (c_C, d_C): use₁ at level 1, derived
-    pub(crate) fn grpd1_inv(&mut self, theta: TmId, cc: TmId, dc: TmId) -> R<(TmId, TmId)> {
+    /// θ : f → g in the last gap of (W⃗ ▸ C), n ≥ 1, as ev₁ after a map:
+    /// θ̂ : (W⃗ ▸ C/I) with k_a : θ̂ ; src ≡ f, k_b : θ̂ ; tgt ≡ g and
+    /// d5 : mv(θ̂ ◃ ev₁; k_a, k_b) ≡ θ. No datum is used
+    pub(crate) fn arrow_name(&mut self, theta: TmId) -> R<ArrowName> {
         let tt = self.infer(theta)?;
         let (base, f, g) = match self.st.tyd(tt).clone() {
             Ty::Arr(b, f, g) => (b, f, g),
-            _ => return Err("use₁ from the datum: a cell in the last gap".into()),
+            _ => return Err("the name of an arrow: a cell in the last gap".into()),
         };
-        let (ws, c) = self.op_parts(base).filter(|(ins, _)| !ins.is_empty()).ok_or("use₁ from the datum: a cell between maps or multimaps with an input")?;
+        let (ws, c) = self.op_parts(base).filter(|(ins, _)| !ins.is_empty()).ok_or("the name of an arrow: a cell between maps or multimaps with an input")?;
         let n = ws.len();
         let bi = self.interval()?;
         let iu = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
         let ci = self.mm(Mm::RRes, vec![c, iu]);
-        let (_, _, _, ev) = self.grpd1_parts(c)?;
+        let (src, tgt, ev1, ev) = self.grpd1_parts(c)?;
         let pts: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
         let fr = vec![f, g, theta];
         let l = self.st.tm(Tm::Sg(SgK::ArrL, bi, fr.clone()));
         let k0 = self.st.tm(Tm::Sg(SgK::ArrK0, bi, fr.clone()));
         let k1 = self.st.tm(Tm::Sg(SgK::ArrK1, bi, fr.clone()));
-        let ki = self.st.tm(Tm::Sg(SgK::ArrKi, bi, fr.clone()));
+        let ki = self.st.tm(Tm::Sg(SgK::ArrKi, bi, fr));
         for x in [l, k0, k1, ki] {
             self.infer(x)?;
         }
@@ -483,8 +500,19 @@ impl Checker {
         self.infer(rho)?;
         let ka = self.ka_of(&ws, ci, iu, c, th, ev, pts[0], l, rho, k0)?;
         let kb = self.ka_of(&ws, ci, iu, c, th, ev, pts[1], l, rho, k1)?;
+        let h5 = self.h_d5(n)?;
+        let mut a5 = ws.clone();
+        a5.extend([ci, iu, c, th, ev, pts[0], pts[1], pts[2], l, rho, f, k0, g, k1, theta, ki]);
+        let d5 = self.coh_at(h5, a5)?;
+        Ok(ArrowName { ws, c, ci, th, src, tgt, ev1, f, g, ka, kb, d5 })
+    }
+
+    /// Inv(θ) for θ : f → g a cell in the last gap of (W⃗ ▸ C), n ≥ 1, from
+    /// C's datum (c_C, d_C): use₁ at level 1, derived
+    pub(crate) fn grpd1_inv(&mut self, theta: TmId, cc: TmId, dc: TmId) -> R<(TmId, TmId)> {
+        let ArrowName { ws, c, ci, th, src, tgt, ev1: evi, ka, kb, d5, .. } = self.arrow_name(theta)?;
+        let n = ws.len();
         // c_θ := emv(ka, kb; θ̂ ◃ c_C)
-        let (src, tgt, evi, _) = self.grpd1_parts(c)?;
         let hw = self.h_ewl(n, false)?;
         let mut wa = ws.clone();
         wa.extend([ci, th, c, src, tgt, cc]);
@@ -520,10 +548,6 @@ impl Checker {
         ma.push(o2);
         ma.extend([x2, y2, m1, m2, d2, a2, ka, b2, kb]);
         let d3 = self.coh_at(hmv, ma)?;
-        let h5 = self.h_d5(n)?;
-        let mut a5 = ws.clone();
-        a5.extend([ci, iu, c, th, ev, pts[0], pts[1], pts[2], l, rho, f, k0, g, k1, theta, ki]);
-        let d5 = self.coh_at(h5, a5)?;
         let d = self.etr2(d1, d3)?;
         let d = self.etr2(d, d5)?;
         Ok((cth, d))

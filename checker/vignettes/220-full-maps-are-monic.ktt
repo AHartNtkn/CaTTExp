@@ -7,17 +7,17 @@ import "core"
 -- f : P -> B full over B: a chosen arrow d over g, and e, that it is the only one
 let AO (P B : *) (f : P -> B) := ArrowsOver(P, B, f)
 let FO (P B : *) (f : P -> B) := FillersOver(P, B, f)
-check "the comma" (P B : *) (f : P -> B) : ups(AO(P, B, f); g) == ccf(P, P, B, f, f) := refl(ups(AO(P, B, f); g))
+check "the comma" (P B : *) (f : P -> B) : ups(AO(P, B, f); g) == ccf_184(P, P, B, f, f) := refl(ups(AO(P, B, f); g))
 let Dt (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) := whiskR(d, f)
-let hh (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : Z -> AO(P, B, f) := mk(P, P, B, f, f, Z, u, v, g)
-let ha (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : comp(hh(P, B, f, Z, u, v, g), ups(AO(P, B, f); a)) == u := me(P, P, B, f, f, Z, u, v, g)
-let hb (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : comp(hh(P, B, f, Z, u, v, g), ups(AO(P, B, f); b)) == v := mb(P, P, B, f, f, Z, u, v, g)
-let hg (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : mfw(ha(P, B, f, Z, u, v, g), hb(P, B, f, Z, u, v, g), ups(AO(P, B, f); g)) == g := mf(P, P, B, f, f, Z, u, v, g)
+let hh (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : Z -> AO(P, B, f) := mk_184(P, P, B, f, f, Z, u, v, g)
+let ha (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : comp(hh(P, B, f, Z, u, v, g), ups(AO(P, B, f); a)) == u := me_184(P, P, B, f, f, Z, u, v, g)
+let hb (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : comp(hh(P, B, f, Z, u, v, g), ups(AO(P, B, f); b)) == v := mb_184(P, P, B, f, f, Z, u, v, g)
+let hg (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : mfw_184(ha(P, B, f, Z, u, v, g), hb(P, B, f, Z, u, v, g), ups(AO(P, B, f); g)) == g := mf_184(P, P, B, f, f, Z, u, v, g)
 -- the arrow over g
 let lA (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : u -> v
   := cj(ha(P, B, f, Z, u, v, g), hb(P, B, f, Z, u, v, g), whiskL(hh(P, B, f, Z, u, v, g), d))
-coh fa1 (Z H : *) (h : Z -> H) (P : *) (a b : H -> P) (d : a -> b) (u : Z -> P) (p : comp(h, a) == u) (v : Z -> P) (q : comp(h, b) == v) (B : *) (f : P -> B) : whiskR(cj(p, q, whiskL(h, d)), f) == mfw(p, q, whiskR(d, f))
-con fa2 (V V' E A B : *) (h : V -> V') (e' : V' -> E) (e : V -> E) (q : comp(h, e') == e) (b' : V' -> A) (b : V -> A) (r : comp(h, b') == b) (p : E -> B) (x : A -> B) (g : comp(e', p) -> comp(b', x)) (g' : comp(e', p) -> comp(b', x)) (c : g == g') : mfw(q, r, g) == mfw(q, r, g') := rf2(mfw(q, r, g))
+coh fa1 (Z H : *) (h : Z -> H) (P : *) (a b : H -> P) (d : a -> b) (u : Z -> P) (p : comp(h, a) == u) (v : Z -> P) (q : comp(h, b) == v) (B : *) (f : P -> B) : whiskR(cj(p, q, whiskL(h, d)), f) == mfw_184(p, q, whiskR(d, f))
+con fa2 (V V' E A B : *) (h : V -> V') (e' : V' -> E) (e : V -> E) (q : comp(h, e') == e) (b' : V' -> A) (b : V -> A) (r : comp(h, b') == b) (p : E -> B) (x : A -> B) (g : comp(e', p) -> comp(b', x)) (g' : comp(e', p) -> comp(b', x)) (c : g == g') : mfw_184(q, r, g) == mfw_184(q, r, g') := rf2(mfw_184(q, r, g))
 let lAo (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : whiskR(lA(P, B, f, d, Z, u, v, g), f) == g
   := tr2(fa1(d, ha(P, B, f, Z, u, v, g), hb(P, B, f, Z, u, v, g), f), tr2(fa2(ha(P, B, f, Z, u, v, g), hb(P, B, f, Z, u, v, g), od), hg(P, B, f, Z, u, v, g)))
 coh asr (W X : *) (f : W -> X) (Y : *) (g : X -> Y) (Z : *) (h : Y -> Z) : comp(f, comp(g, h)) == comp(comp(f, g), h)

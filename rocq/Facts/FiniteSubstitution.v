@@ -1,6 +1,5 @@
 (* Thm 2. The substitution laws for complete lists of arguments between finite contexts. *)
 From CaTTExp.Kernel Require Import Syntax Scope.
-From CaTTExp Require Import Statements.
 From CaTTExp.Facts Require Import Substitution.
 
 Definition agree_below n (f g : nat -> tm) := forall i, i < n -> f i = g i.
@@ -142,15 +141,4 @@ Proof.
   intros scope. transitivity (sub_args (compose_sub (at_ s) (at_ t)) r).
   - apply sub_args_comp.
   - eapply sub_args_agree; [exact scope|]. intros i bound. symmetry. now apply at_compose_args.
-Qed.
-
-Theorem finite_substitution_laws : Statements.Thm2.
-Proof.
-  repeat split.
-  - exact finite_ty_identity.
-  - exact finite_tm_identity.
-  - exact finite_args_identity.
-  - intros n A σ τ scope _ _. now apply finite_ty_comp.
-  - intros n u σ τ scope _ _. now apply finite_tm_comp.
-  - intros n ρ σ τ scope _ _. now apply finite_args_comp.
 Qed.

@@ -1,10 +1,52 @@
-(* Thm 7. Agreement of contractions, typing, and the equality-free case. *)
+(* Package the reusable structural proofs against the advertised statements. *)
 From CaTTExp Require Import Statements.
 From CaTTExp.Kernel Require Import CompactContext PastingDeclarations PastingRules Rules Scope.
-From CaTTExp.Facts Require Import ContractionChecks ContractionEndpointTyping
-  ContractionGlobularOrder ContractionIdentity ContractionImageTyping ContractionNameSupport
-  ContractionPastingOrder ContractionPastingReindex ContractionRank ContractionTypedAgreement ContractionTypedSupport
-  GlobularPastingRules Substitution SupportedSignatureContractions TypingScope.
+From CaTTExp.Facts Require Import CompleteRenaming CompleteSubstitution ContractionChecks ContractionEndpointTyping
+  ContractionGlobularOrder ContractionIdentity ContractionImageTyping ContractionNameSupport ContractionPastingOrder
+  ContractionPastingReindex ContractionRank ContractionReindex ContractionTypedAgreement ContractionTypedSupport
+  FiniteSubstitution GlobularPastingRules RenamingSound Substitution SupportedSignatureContractions TypingScope.
+
+Theorem renaming_and_weakening : Statements.Thm1.
+Proof.
+  split; [|split].
+  - intros Σ checked Γ Δ F ρ typed.
+    destruct (rename_context_indexed_judgments_aligned Σ checked)
+      as (derive_image & telescope_image & signature_image & multimap_image).
+    split; [intros context; exact (derive_image _ context Γ Δ F ρ eq_refl typed)|].
+    split; [intros A type; exact (derive_image _ type Γ Δ F ρ eq_refl typed)|].
+    split; [intros t A term; exact (derive_image _ term Γ Δ F ρ eq_refl typed)|].
+    split; [intros τ T substitution; exact (derive_image _ substitution Γ Δ F ρ eq_refl typed)|].
+    split; [intros E T δ contracted; exact (telescope_image Γ Δ F ρ E T δ typed contracted)|].
+    split; [intros es signature; exact (signature_image Γ Δ F ρ First es typed signature)|].
+    split; [intros es signature; exact (signature_image Γ Δ F ρ Last es typed signature)|].
+    intros t Xs Z multimap. exact (multimap_image Γ Δ F ρ t Xs Z typed multimap).
+  - exact pasting_reindex.
+  - exact contraction_reindex.
+Qed.
+
+Theorem finite_substitution_laws : Statements.Thm2.
+Proof.
+  repeat split.
+  - exact finite_ty_identity.
+  - exact finite_tm_identity.
+  - exact finite_args_identity.
+  - intros n A σ τ scope _ _. now apply finite_ty_comp.
+  - intros n u σ τ scope _ _. now apply finite_tm_comp.
+  - intros n ρ σ τ scope _ _. now apply finite_args_comp.
+Qed.
+
+Theorem complete_substitution : Statements.Thm3.
+Proof.
+  intros Σ checked Γ Δ σ typed.
+  split; [intros A; exact (substitute_complete_type Σ checked Γ Δ σ A typed)|].
+  split; [intros t A; exact (substitute_complete_term Σ checked Γ Δ σ t A typed)|].
+  split; [intros t Xs Z; exact (substitute_complete_multimap Σ checked Γ Δ σ t Xs Z typed)|].
+  split; [intros τ Θ; exact (substitute_complete_substitution Σ checked Γ Δ σ τ Θ typed)|].
+  split; [intros E T δ; exact (substitute_complete_telescope Σ checked Γ Δ σ E T δ typed)|].
+  split.
+  - intros es. exact (substitute_complete_signature Σ checked Γ Δ σ First es typed).
+  - intros es. exact (substitute_complete_signature Σ checked Γ Δ σ Last es typed).
+Qed.
 
 (* This is precisely the variable dependency condition. The statement uses
    equality of substitutions. The compaction proof computes the finite support. *)
@@ -61,7 +103,7 @@ Proof.
       contracted reorder presentation).
 Qed.
 
-Theorem contraction_no_choices : Thm7.
+Theorem contraction_no_choices : Statements.Thm7.
 Proof.
   intros Σ D checked formed. split.
   - intros s t. exact (well_formed_contraction_entries_agree Σ D s t checked formed).

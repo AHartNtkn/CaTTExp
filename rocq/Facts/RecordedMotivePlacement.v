@@ -29,11 +29,11 @@ Proof.
   now apply is_place_at_suffix.
 Qed.
 
-Theorem recorded_covariant_motive_target es r X :
-  Forall no_base_entry (source_later es r) -> cov es [] None X ->
+Theorem recorded_covariant_motive_target_at_detached_cut es r X :
+  detached_without_el (source_later es r) -> cov es [] None X ->
   recorded es X (Some r) -> recorded_motive_target es r X.
 Proof.
-  intros plain covariance [_ [S lowered]].
+  intros cut covariance [_ [S lowered]].
   set (later := source_later es r) in *.
   set (earlier := source_earlier es r).
   change (wk (total entry_size later) S = X) in lowered. subst X.
@@ -43,8 +43,27 @@ Proof.
   replace (wk (total mor_size earlier) S)
     with (wk (total entry_size (dummies (total mor_size earlier))) S)
     by now rewrite morphism_dummies_width.
-  apply (covariance_after_replacing_prefix later); [exact plain|apply morphism_dummies_detached|].
+  apply (covariance_after_replacing_detached_prefix later); [exact cut|apply morphism_dummies_detached|].
   now rewrite layout.
+Qed.
+
+Theorem recorded_covariant_motive_target es r X :
+  Forall no_base_entry (source_later es r) -> cov es [] None X ->
+  recorded es X (Some r) -> recorded_motive_target es r X.
+Proof.
+  intros plain. apply recorded_covariant_motive_target_at_detached_cut.
+  now apply no_base_entries_detached_without_el.
+Qed.
+
+Lemma operation_source_at_detached_cut es X r :
+  cov es [] None X -> recorded es X r ->
+  (forall k, r = Some k -> detached_without_el (source_later es k)) ->
+  operation_source es X r.
+Proof.
+  intros covariance record detached. destruct r as [r|].
+  - apply recorded_operation_source; [exact record|exact covariance|].
+    exact (recorded_covariant_motive_target_at_detached_cut es r X (detached r eq_refl) covariance record).
+  - destruct record as [Y <-]. apply omitted_operation_source.
 Qed.
 
 Lemma recorded_companion_free_source es X r :

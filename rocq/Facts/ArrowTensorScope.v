@@ -32,7 +32,7 @@ Proof.
   apply (end_hom_scope n I left X right Z H b located shape base). now apply scoped_slot_end.
 Qed.
 
-Local Lemma endpoint_term_scope n I b c :
+Lemma endpoint_term_scope n I b c :
   valid_slot I (hom_of c) -> scoped_cel n c -> scoped_slot n I ->
   scoped_tm n (term (at_end I b c)).
 Proof.
@@ -44,7 +44,7 @@ Qed.
 Local Lemma valid_slot_upto I i H : valid_slot I H -> valid_slot I (upto i H).
 Proof. now destruct H. Qed.
 
-Local Lemma valid_slot_generic I H : valid_slot I H -> valid_slot I (generic 0 H).
+Lemma valid_slot_generic I H : valid_slot I H -> valid_slot I (generic 0 H).
 Proof.
   unfold valid_slot. destruct H as [[[Xs Z]|] g fs]; [|intros [absent _]; contradiction].
   cbn [base_of generic inputs]. rewrite vs_length. intros [_ bound]; split; [discriminate|exact bound].

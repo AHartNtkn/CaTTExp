@@ -54,6 +54,9 @@ Proof.
   cbn [signature_prefix_rank]. now rewrite (head e_below), (IH es_below).
 Qed.
 
+(* Compare the symbolic coefficient before reducing the fixed reserve. *)
+Local Opaque full_value_entry_limit natural_family_reserve.
+
 Local Ltac equal_rank_fields :=
   first [reflexivity
     | match goal with
@@ -65,6 +68,8 @@ Local Ltac equal_rank_fields :=
     | solve [eapply sum_sizes_equal_below; eassumption]
     | lazymatch goal with |- old ?h = new ?h => apply agree; lia end
     | lazymatch goal with
+      | |- natural_family_reserve _ = natural_family_reserve _ =>
+          apply (f_equal natural_family_reserve); equal_rank_fields
       | |- S _ = S _ => apply f_equal; equal_rank_fields
       | |- ?k * _ = ?k * _ => apply (f_equal (fun n => k * n)); equal_rank_fields
       | |- _ + _ = _ + _ => apply (f_equal2 Nat.add); equal_rank_fields
@@ -92,6 +97,12 @@ Proof.
   all: repeat match goal with
        | bounded : Nat.max _ _ <= _ |- _ => apply Nat.max_lub_iff in bounded as [? ?]
        end.
+  all: try solve [lazymatch goal with
+    | |- full_value_entry_limit * (1 + value_rank old _) =
+           full_value_entry_limit * (1 + value_rank new _) =>
+        apply (f_equal (fun n => full_value_entry_limit * (1 + n)));
+        equal_rank_fields
+    end].
   all: equal_rank_fields.
 Qed.
 

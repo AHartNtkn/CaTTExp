@@ -11,6 +11,20 @@ Definition el_lift_template_limit := 16384.
 Definition el_part_limit := el_lift_template_limit * (4 * el_comma_template_limit).
 Definition el_entry_limit := fib_size * (1 + el_part_limit).
 
+(* A full value has four declaration parts. Each uses a fixed
+   composition, pullback, or inverse template. *)
+Definition full_value_entry_limit := 4 * (1 + 64 * 2048).
+
+(* A star comparison consumes two displayed boundary pairs per level.
+   The initial types are fixed templates over the family projections. *)
+Fixpoint star_comparison_budget dimensions initial :=
+  match dimensions with 0 => initial
+  | S dimensions => star_comparison_budget dimensions (32 + 4*initial)
+  end.
+
+Definition star_comparison_limit boundary_length :=
+  star_comparison_budget (Nat.div2 boundary_length) 1024 + 512.
+
 (* Prefix-dependent builders inspect earlier field boundaries and projection
    targets. Count boundary slots without counting their displayed terms. *)
 Fixpoint type_geometry (A : ty) : nat :=
@@ -82,6 +96,9 @@ Fixpoint signature_prefix_rank (weight : entry -> nat) (es : list entry) : nat :
       weight e + entry_prefix_multiplier e es * entry_prefix_charge_basis e (weight e) prefix + prefix
   end.
 
+(* Naturality can build a pullback over the tensor of displayed sources. *)
+Definition natural_family_reserve displayed := 1024 * (1 + displayed).
+
 Section SyntaxRank.
 Context (symbol_cost : nat -> nat).
 
@@ -117,7 +134,8 @@ with telescope_rank (E : tel) : nat :=
       1 + args Xs + args Ys +
       sum_sizes (fun p : tm * tm => term_rank (fst p) + term_rank (snd p)) bs +
       args [A; p; q; r]
-  | eRes _ A C Ws t => 1 + args Ws + args [A; C; t]
+  | eRes _ A C Ws t =>
+      64 * (1 + (args Ws + term_rank A + term_rank C + term_rank t))
   end
 with signature_rank (P : sg) : nat :=
   match P with Sg _ es => 1 + signature_prefix_rank entry_rank es end
@@ -129,10 +147,10 @@ with entry_rank (e : entry) : nat :=
   | proj B => 3 + term_rank B
   | over B | over_cell_first B _ => 1 + term_rank B
   | field A _ => 1 + type_rank A
-  | over_value w _ => 1 + value_rank w
+  | over_value w _ => full_value_entry_limit * (1 + value_rank w)
   | over_value_first w _ => 3 + value_rank w
   | over_cell w c i _ => 1 + sum_sizes term_rank (w :: c :: i)
-  | star_cell _ F G _ bs => 1 + value_rank F + value_rank G + faces bs
+  | star_cell _ F G _ bs => star_comparison_limit (length bs) * (1 + 3*(value_rank F + value_rank G + faces bs))
   | star_cell_first F G _ bs => 2 + length bs + value_rank F + value_rank G + faces bs
   end
 with value_rank (w : value) : nat :=
@@ -152,8 +170,8 @@ with motive_rank (M : contraction_motive) : nat :=
   match M with
   | ordinary_motive E => 1 + telescope_rank E
   | family_motive P sigma sources _ F G =>
-      1 + signature_rank P + sum_sizes term_rank sigma + sum_sizes term_rank sources +
-        motive_value_rank F + motive_value_rank G
+      1 + signature_rank P + sum_sizes term_rank sigma +
+        natural_family_reserve (sum_sizes term_rank sources + motive_value_rank F + motive_value_rank G)
   end
 with motive_value_rank (w : motive_value) : nat :=
   match w with
@@ -176,7 +194,7 @@ Definition judgment_rank (J : judgment) : nat :=
       match D with
       | no_families => 1
       | displayed_families sources _ F G =>
-          arguments_rank sources + motive_value_rank F + motive_value_rank G + 1
+          natural_family_reserve (arguments_rank sources + motive_value_rank F + motive_value_rank G)
       end
   end.
 

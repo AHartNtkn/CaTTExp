@@ -149,6 +149,7 @@ Facts/SimultaneousWhiskDiskInstance.v
 Facts/SimultaneousWhiskDiskContraction.v
 Facts/SimultaneousWhiskDiskValues.v
 Facts/SimultaneousWhiskValueImages.v
+Facts/CoherenceValueRenaming.v
 Facts/SimultaneousWhiskValueVariables.v
 Facts/SimultaneousWhiskDiskEndpointValue.v
 Facts/SimultaneousWhiskDiskResultShape.v
@@ -214,6 +215,9 @@ Facts/ArrowTensorRecursiveValue.v
 Facts/ArrowTensorAmbient.v
 Facts/ArrowTensorTemplateCell.v
 Facts/ArrowTensorTemplateCoherence.v
+Facts/ArrowMoveTemplate.v
+Facts/ArrowMoveTemplateCoherence.v
+Facts/ArrowMoveTemplateTyping.v
 Facts/ArrowFormation.v
 Facts/DoubleWhiskFormation.v
 Facts/ProductSquareFormation.v
@@ -387,6 +391,19 @@ Facts/StructuredRowTargets.v
 Facts/StructuredRowFramePlugs.v
 Facts/StructuredRowFormation.v
 Facts/StructuredSecondTargets.v
+Facts/OverCellFormation.v
+Facts/RecordedAmbientMotive.v
+Facts/ResidualContractionRuleRank.v
+Facts/OverCellTransportBase.v
+Facts/OverCellPlacement.v
+Facts/NaturalityRank.v
+Facts/PointContractionRuleRank.v
+Facts/BaselessValueSourceFormation.v
+Facts/BaselessValueRowFormation.v
+Facts/OrderedCheckerRank.v
+Facts/FullStarRank.v
+Facts/BasedSignatureInterleaving.v
+Facts/FullValueRank.v
 Facts/StructuredSignatureFormation.v
 Facts/StructuredLiftFormation.v
 Facts/TransportDeclarationRank.v
@@ -445,7 +462,7 @@ Facts/CompleteRenaming.v
 Facts/ContractionPastingReindex.v
 Facts/ContractionCompactTyping.v
 Facts/ContractionImageTyping.v
-Facts/CompleteContraction.v
+Facts/StructuralStatementProofs.v
 Facts/TreeChecks.v
 Facts/KernelPieces.v
 Facts/PieceGapLabels.v

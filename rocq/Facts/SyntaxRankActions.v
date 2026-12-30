@@ -71,10 +71,20 @@ Proof.
   apply prefix_charge_scales; [apply at_e, lift_fits, images|exact IH].
 Qed.
 
+Local Lemma natural_reserve_scales a b :
+  a <= b * k -> natural_family_reserve a <= natural_family_reserve b * k.
+Proof.
+  intro below. unfold natural_family_reserve. rewrite <- Nat.mul_assoc.
+  apply Nat.mul_le_mono_l, sum_costs_scale; [apply fixed_cost_scales|exact below].
+Qed.
+
+Local Opaque natural_family_reserve.
+
 Local Ltac solve_scale :=
   first [solve [assumption]
     | match goal with |- ?n <= ?n * _ => apply fixed_cost_scales end
     | lazymatch goal with
+      | |- natural_family_reserve _ <= natural_family_reserve _ * _ => apply natural_reserve_scales; solve_scale
       | |- _ + _ <= (_ + _) * _ => apply sum_costs_scale; solve_scale
       | |- ?scale * _ <= (?scale * _) * _ => rewrite <- Nat.mul_assoc;
           apply Nat.mul_le_mono_l; solve_scale

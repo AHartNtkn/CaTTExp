@@ -925,7 +925,7 @@ impl Checker {
                 None => Err("an opaque head whose body has no Inv".into()),
             },
             Tm::Des(..) => Err("an inverse projection (gone)".into()),
-            n => Err(format!("another former: {}", format!("{:?}", n).split(|c: char| !c.is_alphanumeric()).next().unwrap_or(""))),
+            _ => Err(format!("no rule builds Inv of {} (not a variable with Inv entries, a coherence, or a cell into an object with a grpd₁ datum)", self.pp(t))),
         }
     }
 

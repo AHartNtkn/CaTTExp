@@ -2296,11 +2296,10 @@ impl Checker {
 
 
     // ---------------------------------------------------------------
-    // S74: truncation is defined. `C : ⋆^{≤n}` is the telescope
-    // (C : ⋆)^{grpd_{max(n+1,1)}}, fill_C : u₀ → v₀ over P_{n+2}(C) (spec
-    // §9.1), plus ctr_C : ⊤ → C at n = −2. The `trunc n` atom of `Marks` is
-    // the surface shortcut: every claim the kernel accepts is backed by a
-    // witness (`trunc_witness`), whose type is re-checked.
+    // S74: truncation is defined. `C : ⋆^{≤n}` is C with the filler entry
+    // fill : u₀ → v₀ over P_{n+2}(C) (spec §9.1), plus ctr : ⊤ → C at
+    // n = −2, written `(t : Trunc(C, n))`. Every use is a witness term
+    // (`trunc_witness`), whose type is re-checked.
 
     /// P_m(C) := lim_{(∂Dᵐ)°}(const C) for m = 1, 2, 3, and its universal
     /// parallel pair (u₀, v₀) of level m − 1.
@@ -2392,11 +2391,8 @@ impl Checker {
         })
     }
 
-    /// The truncation witnesses a checked term uses, by provenance:
-    /// declared fillers (variables), and the witness atoms and head
-    /// telescope parameters (checked at the head's use, not kept in the
-    /// term: the counts are recomputed from its `trunc` entries), by
-    /// `trunc_kind` of their object.
+    /// The truncation witnesses a checked term uses, by provenance: the
+    /// declared filler entries (`Trunc(C, n)` parts) that occur in it.
     pub fn trunc_provenance(&mut self, t: TmId) -> [u64; 6] {
         let mut out = [0u64; 6];
         let mut seen_t = crate::fxmap::HashSet::new();

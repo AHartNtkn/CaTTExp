@@ -81,13 +81,13 @@ pub enum Mm {
 }
 
 /// Provenance of a truncation witness (spec §9.1 after S74), computed from
-/// the object by `Checker::trunc_kind`; a label for reports, not checked.
+/// the object by `Checker::trunc_kind`; for reports, not checked.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum TrK {
     /// (T-cum) from a lower declared level: the J-replacement of
-    /// `trunc-definable.md` §3. The atom stays only when no cumulativity
-    /// lemma is registered for a level (`-- kcheck: trunc-cum`, K24); with
-    /// one, the producer builds the witness from the declared filler
+    /// `trunc-definable.md` §3: the producer builds the witness from the
+    /// declared filler with the lemma registered for each level
+    /// (`-- kcheck: trunc-cum`, K24); without one the use is refused
     Cum,
     /// (T-lim): a lemma whose witness `grpd-locality.md` §9.2 constructs
     /// (sketch; not built by this checker)
@@ -505,8 +505,6 @@ impl Store {
             al.push(names);
         }
     }
-    /// t with every evidence node replaced by its subject (S85): the form
-    /// of a term that a type may mention.
     pub fn tm(&mut self, t: Tm) -> TmId {
         self.tms.intern(t)
     }

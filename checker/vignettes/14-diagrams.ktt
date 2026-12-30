@@ -41,5 +41,11 @@ check "a cone over the bubble" {A : *} (s : id(A) -> id(A)) (W : *) (c : W -> A)
     (cb : ru'(c) -> vcomp(ru'(c), whiskL(c, s)))
   : W -> bubble(s)
   := Lam(bubble(s); W; c, cb)
+fail "the 3-cell component in the wrong direction" {A B : *} (F G : A -> B) (al : F -> G) (W : *)
+    (cx : W -> A) (cy : W -> B) (cf : cy -> comp(cx, F)) (cg : cy -> comp(cx, G))
+    (ca : vcomp(cf, whiskL(cx, al)) -> cg)
+  : W -> lax2(F, G, al)
+  := Lam(lax2(F, G, al); W; cx, cy, cf, cg, ca)
 
--- outside this slice: β, η and Λ on cells at a 2-dimensional diagram
+-- not built: β at a cell entry, η and Λ on cells at a 2-dimensional diagram
+-- (S94); uniqueness is (unit) of the cone, `Unit{…}`

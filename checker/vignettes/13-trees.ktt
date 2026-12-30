@@ -68,7 +68,11 @@ fail "the node component must go through h × h, not twisted" (A : *) (l : top -
   : comp(rec(T; T, leafT, nodeT), h) -> rec(T; A, l, n)
   := cone(T; T, leafT, nodeT; A, l, n; h; c, d)
 
--- outside this slice: a source whose diagram has an arrow of Δ
+-- a source may use an earlier operation: the sheet (§6) asks that the carrier
+-- stands in open places, and the terms at the ends of a cell are any terms.
+-- The old former `Mu` refused this
+check "a source limit over an arrow of Δ" : *
+  := Mu{ (X : *) (e : X -> X) (node : Lim{ (a c : *) (f : a -> c) | X, X, e } -> X) }
 
 -- the cone rule at a nested limit source (PR 1077 review, nit N1): the
 -- action of X × (X × X) on h is h × (h × h), the inner component again
@@ -84,11 +88,8 @@ let node3T : prod(T3, prod(T3, T3)) -> T3
                      comp(pi(prod(T3, T3); a), rec(T3; X, leaf3, node3)),
                      comp(pi(prod(T3, T3); b), rec(T3; X, leaf3, node3))))),
             node3))
-check "uniqueness out of T3 (nested source)" (A : *) (l : top -> A) (n : prod(A, prod(A, A)) -> A) (h : T3 -> A)
-    (c : comp(leaf3T, h) -> l) {inv_c : Inv(c)}
-    (d : comp(node3T, h) -> comp(Lam(prod(A, prod(A, A)); prod(T3, prod(T3, T3));
-                                     comp(pi(prod(T3, prod(T3, T3)); a), h),
-                                     comp(pi(prod(T3, prod(T3, T3)); b),
-                                          Lam(prod(A, A); prod(T3, T3); comp(pi(prod(T3, T3); a), h), comp(pi(prod(T3, T3); b), h)))), n)) {inv_d : Inv(d)}
-  : comp(rec(T3; T3, leaf3T, node3T), h) -> rec(T3; A, l, n)
-  := cone(T3; T3, leaf3T, node3T; A, l, n; h; c, d)
+-- stated with the morphisms of the signature: the component at node3 has the
+-- action of X × (X × X) that (nat) gives
+check "uniqueness out of T3 (nested source)" (A : *) (l : top -> A) (n : prod(A, prod(A, A)) -> A)
+  (h h_leaf3 h_node3 : Mor{ T3 | T3, ups(T3; leaf3), ups(T3; node3) | A, l, n }) : rec(T3; A, l, n) == h
+  := Unit{ T3 | A, l, n | [k k1 k2 => rec(T3; A, l, n) == k] | h, h_leaf3, h_node3 | refl(rec(T3; A, l, n)) }

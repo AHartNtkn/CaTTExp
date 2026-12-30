@@ -1,34 +1,46 @@
--- Vignette 6. The integers as the initial model with an invertible successor,
--- ℤ := ∀(X, z, s^inv).X (spec §9.5): the inv mark is bi-invertibility data,
--- and the generic successor carries it (BREP-mark), so (DES) gives the
--- predecessor and the cells relating it to the successor.
+-- Vignette 6. The integers as the first object with a point and an invertible
+-- successor (spec §9.5). `inv` on an operation s abbreviates its inverse data
+-- (sheet §4, Labels): a left inverse p with l : p ; s ≡ 1 and a right inverse q
+-- with r : s ; q ≡ 1. In a signature they are entries like the others.
 import "prelude.ktt"
 
 let top := Lim{ | }
-let Z := Mu{ (X : *) (z : top -> X) (s : X -> X) {inv_s : Inv(s)} }
-let zero : top -> Z := Lam(Z; top; z)
-let succ : Z -> Z := Lam(Z; Z; comp(rec(Z; X, z, s), s))
+let Z := First{ (X : *) (z : top -> X) (s : X -> X) (p : X -> X) (l : comp(p, s) == id(X)) (q : X -> X) (r : comp(s, q) == id(X)) }
+let zero : top -> Z := ups(Z; z)
+let succ : Z -> Z := ups(Z; s)
+let predl : Z -> Z := ups(Z; p)
+let predr : Z -> Z := ups(Z; q)
+check "pred ; succ ⇒ id" : comp(predl, succ) -> id(Z) := abs(ups(Z; l))
+check "succ ; pred ⇒ id" : comp(succ, predr) -> id(Z) := abs(ups(Z; r))
+check "the cancellation cells are invertible" : id(Z) -> comp(predl, succ) := inv_l(abs(ups(Z; l)))
+-- by (eqv) the successor is a cell of type ≡
+check "the successor is an equivalence" : Z == Z := eqv(succ, predl, ups(Z; l), predr, ups(Z; r))
 
--- predecessor and its two cancellation cells, from (DES) on succ
-let predl : Z -> Z := inv_l(succ)
-let predr : Z -> Z := inv_r(succ)
-check "pred ; succ ⇒ id" : comp(predl, succ) -> id(Z) := inv_lam(succ)
-check "succ ; pred ⇒ id" : comp(succ, predr) -> id(Z) := inv_rho(succ)
-check "the cancellation cells are invertible" : id(Z) -> comp(predl, succ) := inv_l(inv_lam(succ))
+-- the two inverses agree (the usual argument): predl ≡ predl ; (succ ; predr)
+-- ≡ (predl ; succ) ; predr ≡ predr
+coh tr (x y : *) (f g : x -> y) (a : f == g) (h : x -> y) (b : g == h) : f == h
+coh sy (x y : *) (f g : x -> y) (a : f == g) : g == f
+coh wl (x y : *) (f : x -> y) (z : *) (g h : y -> z) (a : g == h) : comp(f, g) == comp(f, h)
+coh wr (x y : *) (f g : x -> y) (a : f == g) (z : *) (h : y -> z) : comp(f, h) == comp(g, h)
+coh ase (w x : *) (f : w -> x) (y : *) (g : x -> y) (z : *) (h : y -> z) : comp(f, comp(g, h)) == comp(comp(f, g), h)
+coh lue (x y : *) (f : x -> y) : comp(id(x), f) == f
+coh rue (x y : *) (f : x -> y) : comp(f, id(y)) == f
+let two_inv {x y : *} (s : x -> y) (p q : y -> x) (l : comp(p, s) == id(y)) (r : comp(s, q) == id(x)) : p == q
+  := tr(sy(rue(p)), tr(wl(p, sy(r)), tr(ase(p, s, q), tr(wr(l, q), lue(q)))))
+let pred_lr : predl == predr := two_inv(succ, predl, predr, ups(Z; l), ups(Z; r))
+check "predl ⇒ predr" : predl -> predr := abs(pred_lr)
 
--- the two inverses agree up to an invertible cell (the usual argument,
--- written out): predl ⇒ predl;(succ;predr) ⇒ (predl;succ);predr ⇒ predr
-let pred_lr : predl -> predr
-  := vcomp3(vcomp(ru'(predl), whiskL(predl, inv_l(inv_rho(succ)))),
-            assoc'(predl, succ, predr),
-            vcomp(whiskR(inv_lam(succ), predr), lu(predr)))
-check "predl ⇒ predr" : predl -> predr := pred_lr
-
--- negation by recursion: the model (ℤ, 0, pred) needs pred inv, which (DES-inv) gives
-let neg : Z -> Z := rec(Z; Z, zero, predl)
+-- negation by recursion into the model (ℤ, 0, pred): succ is a right inverse
+-- of predl, and a left one since predl ≡ predr
+let neg : Z -> Z := liftS(Z; Z, zero, predl, succ, tr(wl(succ, pred_lr), ups(Z; r)), succ, ups(Z; l); X)
 check "neg ∘ succ ⇒ pred ∘ neg" : comp(succ, neg) -> comp(neg, predl)
-  := beta(Z; Z, zero, predl; Z; comp(rec(Z; X, z, s), s))
-check "any automorphism gives a map out of ℤ" (A : *) (a : top -> A) (t : A -> A) {inv_t : Inv(t)} : Z -> A := rec(Z; A, a, t)
+  := beta(Z; Z, zero, predl, succ, tr(wl(succ, pred_lr), ups(Z; r)), succ, ups(Z; l); Z; s)
+check "any automorphism gives a map out of ℤ" (A : *) (a : top -> A) (t t' t'' : A -> A) (l : comp(t', t) == id(A)) (r : comp(t, t'') == id(A)) : Z -> A
+  := liftS(Z; A, a, t, t', l, t'', r; X)
+fail "a model of ℤ needs an invertible successor" (A : *) (a : top -> A) (t : A -> A) : Z -> A := liftS(Z; A, a, t; X)
+check "a map out of ℤ is unique" (A : *) (a : top -> A) (t t' t'' : A -> A) (l : comp(t', t) == id(A)) (r : comp(t, t'') == id(A))
+  (h h_z h_s h_p h_l h_q h_r : Mor{ Z | Z, zero, succ, predl, ups(Z; l), predr, ups(Z; r) | A, a, t, t', l, t'', r }) : liftS(Z; A, a, t, t', l, t'', r; X) == h
+  := Unit{ Z | A, a, t, t', l, t'', r | [k k1 k2 k3 k4 k5 k6 => liftS(Z; A, a, t, t', l, t'', r; X) == k] | h, h_z, h_s, h_p, h_l, h_q, h_r | refl(liftS(Z; A, a, t, t', l, t'', r; X)) }
 
 -- ℤ is a set (T-init with the inv mark)
 let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)

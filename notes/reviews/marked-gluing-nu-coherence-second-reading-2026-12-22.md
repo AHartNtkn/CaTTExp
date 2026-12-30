@@ -110,4 +110,6 @@ Read in the PDF from arXiv on 2026-12-22.
 
 *Which walking equivalence.* Campion localizes at Loubaton's walking coinductive equivalence J, and Part II at the walking reversal tower E. No comparison is needed. Theorem 3.14 allows **any** object C, so it applies to S = {all Σⁿt_I and Σⁿt_E} directly, with I the walking isomorphism.
 
+> **Correction, 2026-12-30** (`../gray-tensor-and-localisations.md`). Theorem 3.14 is false for arbitrary C: the localisation also has to invert the maps of the duals C°. For S = {all Σⁿt_I and Σⁿt_E} this holds (§5 there), so the conclusion of this section stands.
+
 *What Campion does not say.* That a Q-equivalence with complete target is ∞-surjective. Part II takes that from Ozornova–Rovelli–Walde, Prop. 5.29, which was read in PR 1598.

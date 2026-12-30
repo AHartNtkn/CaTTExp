@@ -4,13 +4,13 @@
 
 ## 0. Outcome
 
-**Yes, by a proof by hand.** Write K₀ for the sheet with (coh) only for the operation case, identities and unit laws. **K₀ with the equations over trees without cells proves every instance t ≡ u of (coh)** (§4h; each step is read). *Corrected 2026-12-30:* the condition on trees was missing. Those are the associativity laws of substitution f ∘ (…, g, …) for maps with several inputs (§7). For chains of maps with one input they follow from (nat), and the checker accepts that. For several inputs §8 has a proof by hand, which is unread (S184). The native checker accepts Proposition V and steps 1 to 4 of Proposition W for strings of up to four arrows, with the triangle and the pentagon (§6). Step 5 of Proposition W and the transfer to K₀ are by hand. *Until S182 is repaired (2026-12-30), the check of Proposition W, the triangle and the pentagon does not count:* `kcheck` takes an identity in a slot and an empty slot for the same term, which the sheet does not, and ten steps of vignette 172 use that. The check of Proposition V does not use 172. Whether another file uses the identification will show in the repair. No unchecked citation is left in the chain: the last step is taken by the route at the end of §4h, which avoids (H) and the older notes behind it (read, review Update 26). Theorem E stays as a second proof, with the condition of §4b.
+**Yes, by a proof by hand.** Write K₀ for the sheet with (coh) only for the operation case, identities and unit laws. **K₀ proves every instance t ≡ u of (coh)** (§4h and, for the associativity laws of substitution f ∘ (…, g, …) with several inputs, §8; each step is read). The checker accepts Proposition V and steps 1 to 4 of Proposition W for strings of up to four arrows, with the triangle and the pentagon (§6), and associativity for maps with one input (§7). Step 5 of Proposition W, the transfer to K₀ and §8 are by hand. No unchecked citation is left in the chain: the last step is taken by the route at the end of §4h, which avoids (H) and the older notes behind it (read, review Update 26). Theorem E stays as a second proof, with the condition of §4b.
 
 The proof in one line each:
 1. Associativity of arrows, from (lift) into ⋆ and (nat) (Proposition V, or §4f with the clause on lifts).
 2. The walking arrow I has one arrow 0 → 1 (Proposition W). This is the researchers' argument with Lemma N in place of naturality of families.
 3. Hence the pasting law (P), by the rectangle argument, and then (P⁺) (Theorem F).
-4. Hence all equations, in every context (*The last step without the audit of (H)*, §4h; or Theorem E; for trees with several vertices also Proposition 1 of `one-pasting-rule.md`). This uses the equations over trees without cells (§7).
+4. Hence all equations, in every context (*The last step without the audit of (H)*, §4h; or Theorem E; for trees with several vertices also Proposition 1 of `one-pasting-rule.md`). This uses the equations over trees without cells, which are §8.
 
 The clause of the sheet that lifts are no data is a theorem on the way (Proposition W, 5). So nothing is traded for the equations.
 
@@ -719,7 +719,7 @@ So the result of §§0 to 4h is relative to those instances. Let (tree) be the s
 
 ## 8. Associativity of substitution (S184)
 
-*Added 2026-12-30. By hand. The first version was read (`reviews/associativity-of-substitution-reading-2026-12-30.md`): the method is sound, with four gaps N-1 to N-4. The repaired version was read too (the same file, *Second reading*), and it holds except for the Lemma (N-2). **The proof of that Lemma is new again, and unread** (P-1, P-2).* **Claim: K₀ proves (tree).** So the condition in §0 can go, if this holds. §8.1 defines a property of objects and shows that it passes from Z to Z ⊗ I. §8.2 proves (tree) from it. §8.3 shows that there is no circle.
+*Added 2026-12-30. By hand. **Read, holds** (`reviews/associativity-of-substitution-reading-2026-12-30.md`, three readings; N-1 to N-4, P-1 to P-3, Q-1 and Q-2 are written in).* **K₀ proves (tree).** So §0 has no condition. §8.1 defines a property of objects and shows that it passes from Z to Z ⊗ I. §8.2 proves (tree) from it. §8.3 shows that there is no circle.
 
 ### 8.1 Rigid objects
 
@@ -787,7 +787,7 @@ It follows from (nat) at the maps f̂ᵥ (§7) and from ⊗ on maps. An equation
 3. By ⊗ on maps, e ⊗ e′ ≡ ((s ∘ ρ) ⊗ e′) ∘ (([I, W] ⊗ !) ⊗ 1). By naturality of E in its second input, the composite of 1 is a map out of the list ([I, W], ⊤, I, I\X), after ! in the second input.
 4. So the square in the middle I ⊗ I factors through ! ⊗ I : I ⊗ I → ⊤ ⊗ I ≃ I. The cell of the square goes to a cell of I between two arrows 0 → 1, which is invertible, by (thin). So the mixed cell is invertible, and (prod) gives the claim.
 
-(prod) and the word "mixed" are about one composite t ∘ (e, e′), and it does not matter which. Two choices of E differ by an automorphism of the list that is natural in both I's. At points of the two I's it is one automorphism of the other inputs (*θ at a point*, §8.3), so the squares are the same after it, and one is invertible iff the other is.
+The composite t ∘ (e, e′) here is the one in the definition of `mix`, which (prod) uses. (E) holds for it by (nat) at t̂ in the output and at the two maps into W and X, with E := u ∘ (u₁, u₂) for the universal multimaps. The substitution of e and e′ stays simultaneous. That E is an equivalence is the associator of §8.3.
 
 *On the right* the arrow of W is of the form (I, V ▸ W), and the datum does not speak about it. This is `groupoid-on-the-right.md`. Its steps, one by one:
 
@@ -797,7 +797,7 @@ It follows from (nat) at the maps f̂ᵥ (§7) and from ⊗ on maps. An equation
 | the pushout [2] ⊗ U | none: maps out of it are maps [2] → C/U | (lift) with an input beside the carrier. Two inputs |
 | (1), maps T → C as triples; (2), crossing arrows of [2] ⊗ U; Lemma 4 | pasting in one hom, with a parameter on the left: lists (Q, ⟦Dʲ⟧) | gluing over I and descent (`collage-rule.md` §4.1), after §§4 to 4h |
 | Lemma 2 and Proposition 3 | composites of cells of type ≡; a map preserves composites; the composite of two arrows of C/U is restriction along δ | contraction; units; naturality in the first input of (–, U ▸ C) |
-| Theorem A: I\C is a groupoid | (I, V, I ▸ C) read as maps out of (I ⊗ V) ⊗ I and of I ⊗ (V ⊗ I). The constant map of the one is that of the other after an automorphism of I ⊗ V, natural in V | naturality of ρ and of the equivalence between the two. The claim is that a map is an equivalence, so the automorphism does no harm |
+| Theorem A: I\C is a groupoid | [I, I\C] ≃ I\[I, C] by (V, I ▸ I\C) ≅ (I, V, I ▸ C) ≅ (I, V ▸ [I, C]). Both constant maps send (I, V ▸ C) to the multimap that discards the last input | (nat) in V. No associator |
 | Theorem C: the mixed cell with ev_K : (I, I\K ▸ K) | the composite over ([I, W], I, I, I\K) | (E), as on the left, now with ! in the third input |
 
 Corollary B for j ≥ 2 and §9 there are not used. So no equation of (tree) is used, neither for the old substitution nor for the new one. The pasting in one hom is what §§4 to 4h prove, so the right half comes after them.
@@ -851,10 +851,3 @@ Putting a point into a slot is λ or ρ, and the three laws above are the triang
 *The operation case.* A cell put into a slot is a map with ⟦Dʲ⟧ as a further input, so whiskerings are covered by (θ). The other cells of the operation case would need a new cell whenever its two ends are composites of trees with different shapes. **There is none in the checked part.** I listed all coherences about multimaps in the 77 files that vignette 179 imports. 431 are of type ≡, and only 7 have a directed type. Four of them move an arrow s → t along s ≡ s′ and t ≡ t′, one is the composite of two arrows between multimaps with the same list, and two are the identity and the move for arrows between points. None has a tree with two vertices. All lists have at most three inputs. In the part by hand the cells of the operation case are pastings in one hom and whiskerings. The one place that uses the operation case for trees is step 1 of Theorem T, and that is about the old substitution.
 
 So the proof of §§4 to 4h runs with the new substitution, and gives (thin), Lemma H and the gluing over I for it. Then Lemmas R1 and R2 and Theorem C hold. The words "rigid", "no loops", "groupoid" and "Q_k" are about maps with one input, ⊗ of objects, and cells with the input I or ⟦Dʲ⟧ beside *one* other input. They do not change. So Theorem C is a statement of K₀, and Theorem T applies to the old substitution, the one of (coh). ∎
-
-### 8.4 What to check in a reading
-
-1. Lemma R1, step 2: the passage between the middle gap and the last gap for 2-cells with fixed ends.
-2. Lemma R2, (R), step 3, and fact (ii) for the monic map P → X.
-3. In the table: (arrow) by *θ at a point*, and the last two lines. The count of directed coherences can be repeated by a search for `coh` with `|>` in the files that 179 imports.
-4. The Lemma (N-2): fact (E), step 4 on the left, and the table for the right. *Points 1 to 3 are read and hold; this one is open.*

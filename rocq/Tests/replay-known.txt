@@ -1,8 +1,5 @@
 # Items of checker/vignettes where kcheck and the table of rocq/Kernel/ are known to differ: the name of the item, then the reason.
 # checker/cross-check.sh fails if a listed item agrees, so the line can be removed. See S170 in notes/open-issues.md.
-163-automorphisms-of-the-generic-arrow-are-trivial.ktt:107 S178(b): after contraction the entries left are not a pasting context; the table refuses, kcheck accepts (owned by "Derive the coherence rule's equations")
-163-automorphisms-of-the-generic-arrow-are-trivial.ktt:161 S178(b): after contraction the entries left are not a pasting context; the table refuses, kcheck accepts (owned by "Derive the coherence rule's equations")
-163-automorphisms-of-the-generic-arrow-are-trivial.ktt:80 S178(b): after contraction the entries left are not a pasting context; the table refuses, kcheck accepts (owned by "Derive the coherence rule's equations")
 18-trunc-defined.ktt:144 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
 38-betac-arrow.ktt:42 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
 38-betac-arrow.ktt:45 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
@@ -16,10 +13,3 @@
 74-use1-level2.ktt:116 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
 74-use1-level2.ktt:117 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
 74-use1-level2.ktt:118 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-coherence:GT S178(b): after contraction the entries left are not a pasting context; the table refuses, kcheck accepts (owned by "Derive the coherence rule's equations")
-coherence:GT0 S178(b): after contraction the entries left are not a pasting context; the table refuses, kcheck accepts (owned by "Derive the coherence rule's equations")
-coherence:GTa S178(b): after contraction the entries left are not a pasting context; the table refuses, kcheck accepts (owned by "Derive the coherence rule's equations")
-coherence:vD1 S178(b): after contraction the entries left are not a pasting context; the table refuses, kcheck accepts (owned by "Derive the coherence rule's equations")
-coherence:vD2 S178(b): after contraction the entries left are not a pasting context; the table refuses, kcheck accepts (owned by "Derive the coherence rule's equations")
-coherence:vD3 S178(b): after contraction the entries left are not a pasting context; the table refuses, kcheck accepts (owned by "Derive the coherence rule's equations")
-coherence:vDU S178(b): after contraction the entries left are not a pasting context; the table refuses, kcheck accepts (owned by "Derive the coherence rule's equations")

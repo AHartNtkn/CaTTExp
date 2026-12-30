@@ -76,3 +76,21 @@ fail coh contracted_beside2 (A B C : *) (e e' : (A, B |> C)) (c : e == e') (k : 
 -- a cell between composites is no entry of a pasting context
 fail coh composite (x y z : *) (f : x -> y) (g : y -> z) (h : x -> z) (n : comp(f, g) ->[0] h) : comp(f, g) ->[0] h
 fail coh composite2 (A B C D : *) (f : (A, B |> C)) (g : (C |> D)) (h : (A, B |> D)) (n : mcomp(g; f) -> h) : mcomp(g; f) -> h
+
+-- S178(b). Every cell of a pasting context goes between variables. A cell from io(f) ; b would read as a
+-- cell from b, but this context is not one that the rule allows, also after contraction.
+coh io (x y : *) (f : x -> y) : f ->[0] f
+coh vo (x y : *) (f g : x -> y) (a : f ->[0] g) (h : x -> y) (b : g ->[0] h) : f ->[0] h
+coh jo (x y : *) (f g : x -> y) (a : f ->[0] g) (g' : x -> y) (P : g == g') : f ->[0] g'
+coh wRo (x y : *) (f g : x -> y) (a : f ->[0] g) (z : *) (h : y -> z) : comp(f, h) ->[0] comp(g, h)
+coh wLo (x y : *) (f : x -> y) (z : *) (g h : y -> z) (a : g ->[0] h) : comp(f, g) ->[0] comp(f, h)
+fail coh unitEnd (x y : *) (f g : x -> y) (b b2 : f ->[0] g) (T : vo(io(f), b) -> b2) : b -> b2
+fail coh reflEnd (x y : *) (f g f1 : x -> y) (P : f == f1) (b : f1 ->[0] g) (b2 : f ->[0] g) (T : vo(jo(io(f), P), b) -> b2) : T == T
+fail coh reflEnd2 (x y : *) (f g : x -> y) (b b2 : f ->[0] g) (g1 : x -> y) (P : g == g1) (T : jo(b, P) -> jo(b2, P)) : T == T
+-- io(x) beside a cell is an identity, so this is a unit law (vignette 166)
+coh unitBeside (T U : *) (x : T -> U) (Y : *) (a a' : U -> Y) (v : a ->[0] a') : vo(wRo(io(x), a), wLo(x, v)) == vo(wLo(x, v), wRo(io(x), a'))
+coh rfx (x y : *) (f : x -> y) : f == f
+coh jt (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f ->[0] g) : f' ->[0] g'
+coh sf (x y : *) (f g : x -> y) (p : f == g) : g == f
+coh unitBeside2 (T U : *) (x x' : T -> U) (P : x' == x) (Y : *) (a a' : U -> Y) (v : a ->[0] a') : vo(wRo(jt(rfx(x), sf(P), io(x)), a), wLo(x', v)) == vo(wLo(x, v), wRo(jt(rfx(x), sf(P), io(x)), a'))
+coh unitBeside3 (T U : *) (x x2 : T -> U) (k : x ->[0] x2) (x' : T -> U) (P : x' == x) (j : x ->[0] x') (e : j == jt(rfx(x), sf(P), io(x))) (Y : *) (a a' : U -> Y) (v : a ->[0] a') : vo(wRo(j, a), wLo(x', v)) == vo(wLo(x, v), wRo(j, a'))

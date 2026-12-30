@@ -43,6 +43,8 @@ The audits in the [repository of the book](https://github.com/pbustillo05/molecu
 
 ### 2.1 Inputs
 
+*(I1) is argued here. (I2), (I3) and the results of Steiner are cited from the literature. This thread did not open those sources again, so the second reader should compare the statements.*
+
 Let B be a complete (∞,n−1)-category, seen as a reduced n-fold Segal space, and attach a set E of n-cells to it. Let W be the pushout of n-fold simplicial spaces. Write Lᵢ for Segalification in direction i.
 
 - **(I1)** *B[E] is LₙLₙ₋₁⋯L₁W, and this is already complete.* Lᵢ preserves finite products, so also fibre products over a space that is constant in direction i. In a reduced object the space of objects in direction j < i is constant in direction i. So Lᵢ keeps the Segal condition in the directions already treated, and the result is the free Segal object. *Completeness:* count the attached cells. This is a map to the n-fold bar construction of ℕ, whose part over 0 is the nerve of B. An invertible n-cell has count 0, since 0 is the only invertible element of ℕ, so it lies in B, which is complete. In the other directions nothing changes.

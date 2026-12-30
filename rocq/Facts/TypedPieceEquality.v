@@ -51,8 +51,8 @@ Theorem typed_positive_equality_SC_iff_piece_equality Σ Γ T
     let xs := seq 0 (length Γ) in
     let typed := Logic.proj1 (connected_subtree_properties D T C cut) ambient in
     base_of (view B) = Some (map var (tree_inputs C), var (root C)) /\
-    value_of D xs l (PieceFillers.kernel_top D T C ambient cut g bound _ x) /\
-    value_of D xs r (PieceFillers.kernel_top D T C ambient cut g bound _ y) /\
+    value_of D xs l (PlanarRowReadout.kernel_top D T C ambient cut g bound _ x) /\
+    value_of D xs r (PlanarRowReadout.kernel_top D T C ambient cut g bound _ y) /\
     (SC D xs (cell Eq h (cell To g B a b) l r) <->
       piece_cell_equal D C typed g bound (S (levels B)) x y).
 Proof.

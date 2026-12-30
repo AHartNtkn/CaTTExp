@@ -1,0 +1,213 @@
+-- Vignette 222 (S94, fifth step to (E′)). rho : (N, Q |> Q) with rho(0, x) = a,
+-- rho(n + 1, a) = m(rho(n, a), 0) and rho(n + 1, m(x, i)) = m(rho(n, x), i). It
+-- lands in dimension n (rhop), and rho(p x, x) = x (dr1_e). So the cubes of dimension
+-- n are a retract of all cubes, naturally in n. Part 5: case analysis on N. Part 6:
+-- the recursion, with its uniqueness Ru. Part 7: rho. Parts 8 and 9: N (x) Q == N x Q,
+-- and the second equation.
+import "221-maps-out-of-all-cubes.ktt"
+-- Part 5: case analysis on N
+coh a3 (V K : *) (h : V -> K) (P : *) (k : K -> P) (E : *) (p : P -> E) (g : K -> E) (c : comp(k, p) == g) : comp(comp(h, k), p) == comp(h, g)
+let St (E : *) (e1 : N -> E) : XT(E) -> XT(E) := pairing(N, E, XT(E), comp(pa(N, E), nS), comp(pa(N, E), e1))
+let H0 (E : *) (e0 : T0 -> E) (e1 : N -> E) : N -> XT(E) := nto(XT(E), pairing(N, E, T0, n0, e0), St(E, e1))
+let St1 (E : *) (e1 : N -> E) : comp(St(E, e1), pa(N, E)) == comp(pa(N, E), nS) := pra_e(N, E, XT(E), comp(pa(N, E), nS), comp(pa(N, E), e1))
+let St2 (E : *) (e1 : N -> E) : comp(St(E, e1), pb(N, E)) == comp(pa(N, E), e1) := prb(N, E, XT(E), comp(pa(N, E), nS), comp(pa(N, E), e1))
+let H1 (E : *) (e0 : T0 -> E) (e1 : N -> E) : comp(H0(E, e0, e1), pa(N, E)) == id(N)
+  := tr(sy(ntu(N, n0, nS, comp(H0(E, e0, e1), pa(N, E)), tr(EP(ntz(XT(E), pairing(N, E, T0, n0, e0), St(E, e1)), pa(N, E)), pra_e(N, E, T0, n0, e0)),
+        tr(EP(nts(XT(E), pairing(N, E, T0, n0, e0), St(E, e1)), pa(N, E)), tr(a3(H0(E, e0, e1), St1(E, e1)), sy(asE(H0(E, e0, e1), pa(N, E), nS)))))),
+      ntu(N, n0, nS, id(N), ruE(n0), tr(ruE(nS), sy(luE(nS)))))
+let cs (E : *) (e0 : T0 -> E) (e1 : N -> E) : N -> E := comp(H0(E, e0, e1), pb(N, E))
+let csz (E : *) (e0 : T0 -> E) (e1 : N -> E) : comp(n0, cs(E, e0, e1)) == e0 := tr(EP(ntz(XT(E), pairing(N, E, T0, n0, e0), St(E, e1)), pb(N, E)), prb(N, E, T0, n0, e0))
+let css (E : *) (e0 : T0 -> E) (e1 : N -> E) : comp(nS, cs(E, e0, e1)) == e1 := tr(EP(nts(XT(E), pairing(N, E, T0, n0, e0), St(E, e1)), pb(N, E)), tr(a3(H0(E, e0, e1), St2(E, e1)), tr(sy(asE(H0(E, e0, e1), pa(N, E), e1)), tr(wr(H1(E, e0, e1), e1), luE(e1)))))
+let cs1 (E : *) (k k' : N -> E) (z : comp(n0, k) == comp(n0, k')) (s : comp(nS, k) == comp(nS, k')) : nto(XT(E), pairing(N, E, T0, n0, comp(n0, k')), St(E, comp(nS, k'))) == pairing(N, E, N, id(N), k)
+  := ntu(XT(E), pairing(N, E, T0, n0, comp(n0, k')), St(E, comp(nS, k')), pairing(N, E, N, id(N), k),
+      TM1(N, E, T0, comp(n0, pairing(N, E, N, id(N), k)), pairing(N, E, T0, n0, comp(n0, k')), tr(a3(n0, pra_e(N, E, N, id(N), k)), tr(ruE(n0), sy(pra_e(N, E, T0, n0, comp(n0, k'))))), tr(a3(n0, prb(N, E, N, id(N), k)), tr(z, sy(prb(N, E, T0, n0, comp(n0, k')))))),
+      TM1(N, E, N, comp(nS, pairing(N, E, N, id(N), k)), comp(pairing(N, E, N, id(N), k), St(E, comp(nS, k'))),
+        tr(a3(nS, pra_e(N, E, N, id(N), k)), tr(ruE(nS), tr(sy(luE(nS)), tr(sy(EP(pra_e(N, E, N, id(N), k), nS)), sy(a3(pairing(N, E, N, id(N), k), St1(E, comp(nS, k')))))))),
+        tr(a3(nS, prb(N, E, N, id(N), k)), tr(s, tr(sy(luE(comp(nS, k'))), tr(sy(EP(pra_e(N, E, N, id(N), k), comp(nS, k'))), sy(a3(pairing(N, E, N, id(N), k), St2(E, comp(nS, k')))))))))) 
+let csu (E : *) (k k' : N -> E) (z : comp(n0, k) == comp(n0, k')) (s : comp(nS, k) == comp(nS, k')) : k == k'
+  := tr(sy(prb(N, E, N, id(N), k)), tr(wr(tr(sy(cs1(E, k, k', z, s)), cs1(E, k', k', rf(comp(n0, k')), rf(comp(nS, k')))), pb(N, E)), prb(N, E, N, id(N), k')))
+-- the same with two more inputs on the right: (N, B, C |> Z)
+let EE (B C Z : *) := rres(rres(Z, C), B)
+let ev3 (B C Z : *) : (EE(B, C, Z), B, C |> Z) := mcomp(evr(C, Z); evr(B, rres(Z, C)), _)
+let c3_e (A B C Z : *) (f : (A, B, C |> Z)) : A -> EE(B, C, Z) := resR(A, B, rres(Z, C), R3R(A, B, C, Z, f))
+coh c3a (A E B D : *) (h : A -> E) (v : (E, B |> D)) (g : (A, B |> D)) (c : mcomp(v; h, _) == g) (C Z : *) (w : (D, C |> Z)) : mcomp(mcomp(w; v, _); h, _, _) == mcomp(w; g, _)
+let c3b (A B C Z : *) (f : (A, B, C |> Z)) : mcomp(ev3(B, C, Z); c3_e(A, B, C, Z, f), _, _) == f := tr3m(c3a(resRb(A, B, rres(Z, C), R3R(A, B, C, Z, f)), evr(C, Z)), R3Rb(A, B, C, Z, f))
+let c3u (A B C Z : *) (h k : A -> EE(B, C, Z)) (e : mcomp(ev3(B, C, Z); h, _, _) == mcomp(ev3(B, C, Z); k, _, _)) : h == k
+  := RR_e(B, A, rres(Z, C), h, k, RR2(A, B, C, Z, mcomp(evr(B, rres(Z, C)); h, _), mcomp(evr(B, rres(Z, C)); k, _), tr3m(sy3m(c3a(refl(mcomp(evr(B, rres(Z, C)); h, _)), evr(C, Z))), tr3m(e, c3a(refl(mcomp(evr(B, rres(Z, C)); k, _)), evr(C, Z))))))
+coh c3c (A E B C Z : *) (v : (E, B, C |> Z)) (h k : A -> E) (c : h == k) : mcomp(v; h, _, _) == mcomp(v; k, _, _)
+coh c3d (A0 A E B C Z : *) (g : A0 -> A) (h : A -> E) (v : (E, B, C |> Z)) (f : (A, B, C |> Z)) (c : mcomp(v; h, _, _) == f) (k : A0 -> E) (d : comp(g, h) == k) : mcomp(v; k, _, _) == mcomp(f; g, _, _)
+let cs3 (B C Z : *) (f0 : (T0, B, C |> Z)) (f1 : (N, B, C |> Z)) : (N, B, C |> Z) := mcomp(ev3(B, C, Z); cs(EE(B, C, Z), c3_e(T0, B, C, Z, f0), c3_e(N, B, C, Z, f1)), _, _)
+let cs3z (B C Z : *) (f0 : (T0, B, C |> Z)) (f1 : (N, B, C |> Z)) : mcomp(cs3(B, C, Z, f0, f1); n0, _, _) == f0
+  := tr3m(sy3m(c3d(rf3m(cs3(B, C, Z, f0, f1)), csz(EE(B, C, Z), c3_e(T0, B, C, Z, f0), c3_e(N, B, C, Z, f1)))), c3b(T0, B, C, Z, f0))
+let cs3s (B C Z : *) (f0 : (T0, B, C |> Z)) (f1 : (N, B, C |> Z)) : mcomp(cs3(B, C, Z, f0, f1); nS, _, _) == f1
+  := tr3m(sy3m(c3d(rf3m(cs3(B, C, Z, f0, f1)), css(EE(B, C, Z), c3_e(T0, B, C, Z, f0), c3_e(N, B, C, Z, f1)))), c3b(N, B, C, Z, f1))
+let cs3u (B C Z : *) (f g : (N, B, C |> Z)) (z : mcomp(f; n0, _, _) == mcomp(g; n0, _, _)) (s : mcomp(f; nS, _, _) == mcomp(g; nS, _, _)) : f == g
+  := tr3m(sy3m(c3b(N, B, C, Z, f)), tr3m(c3c(ev3(B, C, Z), csu(EE(B, C, Z), c3_e(N, B, C, Z, f), c3_e(N, B, C, Z, g),
+        c3u(T0, B, C, Z, comp(n0, c3_e(N, B, C, Z, f)), comp(n0, c3_e(N, B, C, Z, g)), tr3m(c3d(c3b(N, B, C, Z, f), rf(comp(n0, c3_e(N, B, C, Z, f)))), tr3m(z, sy3m(c3d(c3b(N, B, C, Z, g), rf(comp(n0, c3_e(N, B, C, Z, g)))))))),
+        c3u(N, B, C, Z, comp(nS, c3_e(N, B, C, Z, f)), comp(nS, c3_e(N, B, C, Z, g)), tr3m(c3d(c3b(N, B, C, Z, f), rf(comp(nS, c3_e(N, B, C, Z, f)))), tr3m(s, sy3m(c3d(c3b(N, B, C, Z, g), rf(comp(nS, c3_e(N, B, C, Z, g)))))))))), c3b(N, B, C, Z, g)))
+-- Part 6: recursion over Q with a parameter in N
+let TT2 (A B : *) (f g : (A, B |> T0)) : f == g := trM(syM(hatb(A, B, T0, f)), trM(ma2(uten(A, B), eqT(Ten(A, B), hat(A, B, T0, f), hat(A, B, T0, g))), hatb(A, B, T0, g)))
+let TT3 (A B C : *) (f g : (A, B, C |> T0)) : f == g := tr3m(sy3m(hat3b(A, B, C, T0, f)), tr3m(cf2'(uten(A, B), TT2(Ten(A, B), C, hat3(A, B, C, T0, f), hat3(A, B, C, T0, g))), hat3b(A, B, C, T0, g)))
+let tt3 (B C : *) : (T0, B, C |> T0) := mcomp(proj1(T0, C); proj1(T0, B), _)
+let Mb (Z : *) (z0 : T0 -> Z) (g : (Z, I |> Z)) : (N, lres(N, Z), I |> Z) := cs3(lres(N, Z), I, Z, mcomp(z0; tt3(lres(N, Z), I)), mcomp(g; evl(N, Z), _))
+let ML (Z : *) (z0 : T0 -> Z) (g : (Z, I |> Z)) : (lres(N, Z), I |> lres(N, Z)) := R3L(N, lres(N, Z), I, Z, Mb(Z, z0, g))
+-- v(n, M(t w, i))
+coh ob1 (W L : *) (t : W -> L) (J L' : *) (M : (L, J |> L')) (A Z : *) (v : (A, L' |> Z)) (b : (A, L, J |> Z)) (c : mcomp(v; _, M) == b) : mcomp(v; _, mcomp(M; t, _)) == mcomp(b; _, t, _)
+coh ob2 (A0 A L J Z : *) (n : A0 -> A) (b : (A, L, J |> Z)) (b0 : (A0, L, J |> Z)) (c : mcomp(b; n, _, _) == b0) (W : *) (t : W -> L) (w : (A, W, J |> Z)) (d : w == mcomp(b; _, t, _)) : mcomp(w; n, _, _) == mcomp(b0; _, t, _)
+coh ob3 (A L J O Z W : *) (t : W -> L) (u : (A, L, J |> O)) (z : O -> Z) (k : (A, W, J |> O)) (c : mcomp(u; _, t, _) == k) : mcomp(mcomp(z; u); _, t, _) == mcomp(z; k)
+coh ob4 (W L A E J Z : *) (t : W -> L) (v : (A, L |> E)) (f : (A, W |> E)) (c : mcomp(v; _, t) == f) (g : (E, J |> Z)) : mcomp(mcomp(g; v, _); _, t, _) == mcomp(g; f, _)
+let Mt (Z : *) (z0 : T0 -> Z) (g : (Z, I |> Z)) (W : *) (t : W -> lres(N, Z)) : (N, W, I |> Z) := mcomp(evl(N, Z); _, mcomp(ML(Z, z0, g); t, _))
+let Mt0 (Z : *) (z0 : T0 -> Z) (g : (Z, I |> Z)) (W : *) (t : W -> lres(N, Z)) : Mt(Z, z0, g, W, t) == mcomp(Mb(Z, z0, g); _, t, _) := ob1(t, R3Lb(N, lres(N, Z), I, Z, Mb(Z, z0, g)))
+let Mtz (Z : *) (z0 : T0 -> Z) (g : (Z, I |> Z)) (W : *) (t : W -> lres(N, Z)) : mcomp(Mt(Z, z0, g, W, t); n0, _, _) == mcomp(z0; tt3(W, I))
+  := tr3m(ob2(cs3z(lres(N, Z), I, Z, mcomp(z0; tt3(lres(N, Z), I)), mcomp(g; evl(N, Z), _)), Mt0(Z, z0, g, W, t)), ob3(z0, TT3(T0, W, I, mcomp(tt3(lres(N, Z), I); _, t, _), tt3(W, I))))
+let Mts (Z : *) (z0 : T0 -> Z) (g : (Z, I |> Z)) (W : *) (t : W -> lres(N, Z)) (f : (N, W |> Z)) (e : mcomp(evl(N, Z); _, t) == f) : mcomp(Mt(Z, z0, g, W, t); nS, _, _) == mcomp(g; f, _)
+  := tr3m(ob2(cs3s(lres(N, Z), I, Z, mcomp(z0; tt3(lres(N, Z), I)), mcomp(g; evl(N, Z), _)), Mt0(Z, z0, g, W, t)), ob4(e, g))
+let A0 (Z : *) (c : N -> Z) : T0 -> lres(N, Z) := resL(N, T0, Z, mcomp(c; prT(N)))
+let rr_e (Z : *) (c : N -> Z) (z0 : T0 -> Z) (g : (Z, I |> Z)) : Q -> lres(N, Z) := qt(lres(N, Z), A0(Z, c), ML(Z, z0, g))
+let R (Z : *) (c : N -> Z) (z0 : T0 -> Z) (g : (Z, I |> Z)) : (N, Q |> Z) := mcomp(evl(N, Z); _, rr_e(Z, c, z0, g))
+coh ob5 (V W L : *) (x : V -> W) (t : W -> L) (k : V -> L) (c : comp(x, t) == k) (A Z : *) (v : (A, L |> Z)) (f : (A, W |> Z)) (e : mcomp(v; _, t) == f) : mcomp(f; _, x) == mcomp(v; _, k)
+coh ob6 (W J U L : *) (u : (W, J |> U)) (t : U -> L) (k : (W, J |> L)) (c : mcomp(t; u) == k) (A Z : *) (v : (A, L |> Z)) (f : (A, U |> Z)) (e : mcomp(v; _, t) == f) : mcomp(f; _, u) == mcomp(v; _, k)
+coh ob7 (A W J Z : *) (f g : (A, W, J |> Z)) (c : f == g) (A0 : *) (n : A0 -> A) : mcomp(f; n, _, _) == mcomp(g; n, _, _)
+let Ra (Z : *) (c : N -> Z) (z0 : T0 -> Z) (g : (Z, I |> Z)) : mcomp(R(Z, c, z0, g); _, qa) == mcomp(c; prT(N)) := trM(ob5(qta(lres(N, Z), A0(Z, c), ML(Z, z0, g)), rfM(R(Z, c, z0, g))), resLb(N, T0, Z, mcomp(c; prT(N))))
+let Rm (Z : *) (c : N -> Z) (z0 : T0 -> Z) (g : (Z, I |> Z)) : mcomp(R(Z, c, z0, g); _, qm) == Mt(Z, z0, g, Q, rr_e(Z, c, z0, g)) := ob6(qtm(lres(N, Z), A0(Z, c), ML(Z, z0, g)), rfM(R(Z, c, z0, g)))
+let Rz (Z : *) (c : N -> Z) (z0 : T0 -> Z) (g : (Z, I |> Z)) : mcomp(mcomp(R(Z, c, z0, g); _, qm); n0, _, _) == mcomp(z0; tt3(Q, I)) := tr3m(ob7(Rm(Z, c, z0, g), n0), Mtz(Z, z0, g, Q, rr_e(Z, c, z0, g)))
+let Rs (Z : *) (c : N -> Z) (z0 : T0 -> Z) (g : (Z, I |> Z)) : mcomp(mcomp(R(Z, c, z0, g); _, qm); nS, _, _) == mcomp(g; R(Z, c, z0, g), _) := tr3m(ob7(Rm(Z, c, z0, g), nS), Mts(Z, z0, g, Q, rr_e(Z, c, z0, g), R(Z, c, z0, g), rfM(R(Z, c, z0, g))))
+let Ru (Z : *) (c : N -> Z) (z0 : T0 -> Z) (g : (Z, I |> Z)) (f : (N, Q |> Z)) (fa : mcomp(f; _, qa) == mcomp(c; prT(N))) (fz : mcomp(mcomp(f; _, qm); n0, _, _) == mcomp(z0; tt3(Q, I))) (fs : mcomp(mcomp(f; _, qm); nS, _, _) == mcomp(g; f, _)) : R(Z, c, z0, g) == f
+  := trM(pd1(qtu(lres(N, Z), A0(Z, c), ML(Z, z0, g), resL(N, Q, Z, f),
+         RL(N, T0, Z, comp(qa, resL(N, Q, Z, f)), A0(Z, c), trM(syM(ob5(rf(comp(qa, resL(N, Q, Z, f))), resLb(N, Q, Z, f))), trM(fa, syM(resLb(N, T0, Z, mcomp(c; prT(N))))))),
+         RL2(N, Q, I, Z, mcomp(resL(N, Q, Z, f); qm), mcomp(ML(Z, z0, g); resL(N, Q, Z, f), _), tr3m(sy3m(ob6(rfM(mcomp(resL(N, Q, Z, f); qm)), resLb(N, Q, Z, f))),
+            cs3u(Q, I, Z, mcomp(f; _, qm), Mt(Z, z0, g, Q, resL(N, Q, Z, f)), tr3m(fz, sy3m(Mtz(Z, z0, g, Q, resL(N, Q, Z, f)))), tr3m(fs, sy3m(Mts(Z, z0, g, Q, resL(N, Q, Z, f), f, resLb(N, Q, Z, f)))))))), evl(N, Z)), resLb(N, Q, Z, f))
+-- Part 7: projections of three inputs
+coh oc1 (B C B' C' O : *) (f : B -> B') (g : C -> C') (w : (B', C' |> O)) (k : (B, C |> O)) (c : mcomp(w; f, g) == k) (A Z : *) (P : (A, O |> Z)) : mcomp(mcomp(P; _, w); _, f, g) == mcomp(P; _, k)
+coh oc2 (B T A E : *) (b : B -> T) (P : (A, T |> E)) (p : (A, B |> E)) (e : p == mcomp(P; _, b)) (C T' Z : *) (c : C -> T') (P' : (E, T' |> Z)) (p' : (E, C |> Z)) (e' : p' == mcomp(P'; _, c)) : mcomp(p'; p, _) == mcomp(mcomp(P'; P, _); _, b, c)
+coh oc3 (A T T' Z : *) (f g : (A, T, T' |> Z)) (c : f == g) (B C : *) (k : B -> T) (l : C -> T') : mcomp(f; _, k, l) == mcomp(g; _, k, l)
+coh oc4 (T T' L A Z : *) (x : ( |> T)) (y : ( |> T')) (h : (T, T' |> L)) (v : (A, L |> Z)) (f : (A, T, T' |> Z)) (c : mcomp(v; _, h) == f) : mcomp(v; _, mcomp(h; x, y)) == mcomp(f; _, x, y)
+coh oc5 (T T' O A Z : *) (x : ( |> T)) (y : ( |> T')) (w : (T, T' |> O)) (k : ( |> O)) (c : mcomp(w; x, y) == k) (P : (A, O |> Z)) (e : A -> Z) (i : mcomp(P; _, k) == e) : mcomp(mcomp(P; _, w); _, x, y) == e
+coh oc6 (T A E T' Z : *) (x : ( |> T)) (P : (A, T |> E)) (e : A -> E) (i : mcomp(P; _, x) == e) (y : ( |> T')) (P' : (E, T' |> Z)) (e' : E -> Z) (i' : mcomp(P'; _, y) == e') : mcomp(mcomp(P'; P, _); _, x, y) == comp(e, e')
+coh oc7 (T T' Z : *) (x : ( |> T)) (y : ( |> T')) (f : (T, T' |> Z)) : mcomp(mcomp(f; _, y); x) == mcomp(f; x, y)
+let P22 (Z : *) (f g : (T0, T0 |> Z)) (e : mcomp(f; t0, t0) == mcomp(g; t0, t0)) : f == g := P2r(T0, Z, f, g, P1(Z, mcomp(f; _, t0), mcomp(g; _, t0), tr0(oc7(t0, t0, f), tr0(e, sy0(oc7(t0, t0, g))))))
+let w2 : (T0, T0 |> T0) := prT(T0)
+let P3e (A Z : *) (f g : (A, T0, T0 |> Z)) (e : mcomp(f; _, t0, t0) == mcomp(g; _, t0, t0)) : f == g
+  := tr3m(sy3m(R3Lb(A, T0, T0, Z, f)), tr3m(ph1_e(evl(A, Z), P22(lres(A, Z), R3L(A, T0, T0, Z, f), R3L(A, T0, T0, Z, g), RL0(A, Z, mcomp(R3L(A, T0, T0, Z, f); t0, t0), mcomp(R3L(A, T0, T0, Z, g); t0, t0), tr(oc4(t0, t0, R3Lb(A, T0, T0, Z, f)), tr(e, sy(oc4(t0, t0, R3Lb(A, T0, T0, Z, g)))))))), R3Lb(A, T0, T0, Z, g)))
+let u12 (A : *) : mcomp(prT(A); prT(A), _) == mcomp(prT(A); _, w2) := P3e(A, A, mcomp(prT(A); prT(A), _), mcomp(prT(A); _, w2), tr(oc6(prTb(A), prTb(A)), tr(luE(id(A)), sy(oc5(ptT(mcomp(w2; t0, t0), t0), prTb(A))))))
+let tt2 (B C : *) : (B, C |> T0) := mcomp(bang(B); proj1(B, C))
+let pr3 (A B C : *) : (A, B, C |> A) := mcomp(prT(A); _, tt2(B, C))
+let pp1 (A B C : *) : mcomp(proj1(A, C); proj1(A, B), _) == pr3(A, B, C) := tr3m(oc2(pr1T(A, B), pr1T(A, C)), tr3m(oc3(u12(A), bang(B), bang(C)), oc1(TT2(B, C, mcomp(w2; bang(B), bang(C)), tt2(B, C)), prT(A))))
+coh od1 (B C D T : *) (m : (B, C |> D)) (b : D -> T) (k : (B, C |> T)) (c : mcomp(b; m) == k) (A E : *) (P : (A, T |> E)) (p : (A, D |> E)) (e : p == mcomp(P; _, b)) : mcomp(p; _, m) == mcomp(P; _, k)
+let pp2 (A B C D : *) (m : (B, C |> D)) : mcomp(proj1(A, D); _, m) == pr3(A, B, C) := od1(TT2(B, C, mcomp(bang(D); m), tt2(B, C)), pr1T(A, D))
+coh od2 (A T E : *) (f g : (A, T |> E)) (c : f == g) (A0 : *) (h : A0 -> A) (B C : *) (w : (B, C |> T)) : mcomp(f; _, w) == mcomp(g; _, w)
+coh od3 (A0 A T E B C : *) (h : A0 -> A) (P : (A, T |> E)) (w : (B, C |> T)) : mcomp(mcomp(P; _, w); h, _, _) == mcomp(mcomp(P; h, _); _, w)
+coh od4 (A0 T E Z B C : *) (P : (A0, T |> E)) (h : E -> Z) (w : (B, C |> T)) : mcomp(mcomp(h; P); _, w) == mcomp(h; mcomp(P; _, w))
+coh od2' (A T E : *) (f g : (A, T |> E)) (c : f == g) (B C : *) (w : (B, C |> T)) : mcomp(f; _, w) == mcomp(g; _, w)
+let pr3n (A0 A B C : *) (h : A0 -> A) : mcomp(pr3(A, B, C); h, _, _) == mcomp(h; pr3(A0, B, C)) := tr3m(od3(h, prT(A), tt2(B, C)), tr3m(od2'(prTn(A0, A, h), tt2(B, C)), od4(prT(A0), h, tt2(B, C))))
+-- the projection rho : (N, Q |> Q)
+let g0 : Q -> Q := mcomp(qm; _, ups(I; x0))
+let cq_e : N -> Q := nto(Q, qa, g0)
+let rho : (N, Q |> Q) := R(Q, cq_e, qa, qm)
+let gs : (N, I |> N) := mcomp(nS; proj1(N, I))
+coh oe1 (A T E : *) (P : (A, T |> E)) (B : *) (b : B -> T) (x : ( |> B)) (y : ( |> T)) (c : mcomp(b; x) == y) (p : (A, B |> E)) (e : p == mcomp(P; _, b)) (i : A -> E) (j : mcomp(P; _, y) == i) : mcomp(p; _, x) == i
+let pr1x (A B : *) (x : ( |> B)) : mcomp(proj1(A, B); _, x) == id(A) := oe1(ptT(mcomp(bang(B); x), t0), pr1T(A, B), prTb(A))
+coh oe2 (A B X Z : *) (m : (A, B |> X)) (x : ( |> B)) (p : X -> Z) : comp(mcomp(m; _, x), p) == mcomp(mcomp(p; m); _, x)
+coh oe3 (A B Z : *) (f g : (A, B |> Z)) (c : f == g) (x : ( |> B)) : mcomp(f; _, x) == mcomp(g; _, x)
+coh oe4 (A B X Z : *) (x : ( |> B)) (m : (A, B |> X)) (i : A -> X) (c : mcomp(m; _, x) == i) (p : X -> Z) : mcomp(mcomp(p; m); _, x) == comp(i, p)
+let g0p : comp(g0, qp) == comp(qp, nS) := tr(oe2(qm, ups(I; x0), qp), tr(oe3(qom, ups(I; x0)), tr(oe4(pr1x(Q, I, ups(I; x0)), comp(qp, nS)), luE(comp(qp, nS)))))
+let cqp : comp(cq_e, qp) == id(N) := tr(sy(ntu(N, n0, nS, comp(cq_e, qp), tr(EP(ntz(Q, qa, g0), qp), qoa), tr(EP(nts(Q, qa, g0), qp), tr(a3(cq_e, g0p), sy(asE(cq_e, qp, nS)))))), ntu(N, n0, nS, id(N), ruE(n0), tr(ruE(nS), sy(luE(nS)))))
+-- p rho = the first projection
+coh of1 (A B C B' X Z : *) (u : (B, C |> B')) (r : (A, B' |> X)) (p : X -> Z) : mcomp(mcomp(p; r); _, u) == mcomp(p; mcomp(r; _, u))
+coh of2 (A0 A B C X Z : *) (n : A0 -> A) (r : (A, B, C |> X)) (p : X -> Z) : mcomp(mcomp(p; r); n, _, _) == mcomp(p; mcomp(r; n, _, _))
+coh of3 (A B C X : *) (r r' : (A, B, C |> X)) (c : r == r') (Z : *) (p : X -> Z) : mcomp(p; r) == mcomp(p; r')
+coh of4 (A B C X Y Z : *) (r : (A, B, C |> X)) (p : X -> Y) (q : Y -> Z) (k : X -> Z) (c : comp(p, q) == k) : mcomp(q; mcomp(p; r)) == mcomp(k; r)
+coh of5 (A B E C X Z : *) (r : (A, B |> E)) (m : (E, C |> X)) (p : X -> Z) (k : (E, C |> Z)) (c : mcomp(p; m) == k) : mcomp(p; mcomp(m; r, _)) == mcomp(k; r, _)
+coh of6 (A B E E' C : *) (r : (A, B |> E)) (p : E -> E') (Z : *) (m : (E', C |> Z)) (k : (E, C |> Z)) (c : mcomp(m; p, _) == k) : mcomp(m; mcomp(p; r), _) == mcomp(k; r, _)
+let Rid := R(N, id(N), n0, gs)
+let rho1 : Rid == mcomp(qp; rho) := Ru(N, id(N), n0, gs, mcomp(qp; rho),
+    trM(as2_e(qa, rho, qp), trM(ma3(Ra(Q, cq_e, qa, qm), qp), po1(prT(N), cqp))),
+    tr3m(ob7(of1(qm, rho, qp), n0), tr3m(of2(n0, mcomp(rho; _, qm), qp), tr3m(of3(Rz(Q, cq_e, qa, qm), qp), of4(tt3(Q, I), qoa)))),
+    tr3m(ob7(of1(qm, rho, qp), nS), tr3m(of2(nS, mcomp(rho; _, qm), qp), tr3m(of3(Rs(Q, cq_e, qa, qm), qp), tr3m(of5(rho, qom), sy3m(of6(rho, trM(as1_e(qp, proj1(N, I), nS), trM(ma3(pr1n(Q, N, I, qp), nS), po1(proj1(Q, I), rf(comp(qp, nS)))))))))))
+  )
+coh og1 (A T Z : *) (P : (A, T |> Z)) (b : T -> T) (c : b == id(T)) : mcomp(P; _, b) == P
+coh og2 (A B Z : *) (P : (A, B |> Z)) : P == mcomp(id(Z); P)
+let rho2 : Rid == proj1(N, Q) := Ru(N, id(N), n0, gs, proj1(N, Q),
+    trM(pr1b(N, T0, Q, qa), trM(pr1T(N, T0), trM(og1(prT(N), eqT(T0, bang(T0), id(T0))), og2(prT(N))))),
+    tr3m(ob7(pp2(N, Q, I, Q, qm), n0), tr3m(pr3n(T0, N, Q, I, n0), of3(TT3(T0, Q, I, pr3(T0, Q, I), tt3(Q, I)), n0))),
+    tr3m(ob7(pp2(N, Q, I, Q, qm), nS), tr3m(pr3n(N, N, Q, I, nS), tr3m(of3(sy3m(pp1(N, Q, I)), nS), of5(proj1(N, Q), rfM(gs))))))
+let rhop : mcomp(qp; rho) == proj1(N, Q) := trM(syM(rho1), rho2)
+-- Part 8: N ⊗ Q is N × Q
+let cN : mcomp(evr(I, N); _, ups(I; x0)) == mcomp(evr(I, N); _, ups(I; x1)) := eqc(mcomp(evr(I, N); _, ups(I; i)))
+let dN : abs(cN) == mcomp(evr(I, N); _, ups(I; i)) := eqe(mcomp(evr(I, N); _, ups(I; i)))
+let TN : Tensor(N, Q) == Times(N, Q) := TW(N, Q, hc'(N, cN, dN), hd'(N, cN, dN))
+let TNo : abs(TN) == can(N, Q) := TWo(N, Q, hc'(N, cN, dN), hd'(N, cN, dN))
+coh oh1 (P T : *) (c : P == T) (f : P -> T) (d : abs(c) == f) : comp(f, back(c)) == id(P)
+coh oh2 (P T : *) (c : P == T) (f : P -> T) (d : abs(c) == f) : comp(back(c), f) == id(T)
+coh oh3 (A B T : *) (u : (A, B |> T)) (X : *) (cn : T -> X) (T' : *) (b : X -> T') (j : T -> T') (c : comp(cn, b) == j) (Z : *) (h : T' -> Z) : mcomp(comp(b, h); mcomp(cn; u)) == mcomp(h; mcomp(j; u))
+coh oh4 (A B T Z : *) (u : (A, B |> T)) (h : T -> Z) : mcomp(h; mcomp(id(T); u)) == mcomp(h; u)
+let hT (V W : *) (C : Tensor(V, W) == Times(V, W)) (Z : *) (f : (V, W |> Z)) : Times(V, W) -> Z := comp(back(C), hat(V, W, Z, f))
+let hTb (V W : *) (C : Tensor(V, W) == Times(V, W)) (Co : abs(C) == can(V, W)) (Z : *) (f : (V, W |> Z)) : mcomp(hT(V, W, C, Z, f); cn2(V, W)) == f := trM(oh3(uten(V, W), oh1(Co), hat(V, W, Z, f)), trM(oh4(uten(V, W), hat(V, W, Z, f)), hatb(V, W, Z, f)))
+let TE0 (V W : *) (C : Tensor(V, W) == Times(V, W)) (Co : abs(C) == can(V, W)) (Z : *) (h : Times(V, W) -> Z) : comp(back(C), comp(can(V, W), h)) == h := tr(sy(asE(back(C), can(V, W), h)), tr(wr(oh2(Co), h), luE(h)))
+let TE (V W : *) (C : Tensor(V, W) == Times(V, W)) (Co : abs(C) == can(V, W)) (Z : *) (h k : Times(V, W) -> Z) (e : mcomp(h; cn2(V, W)) == mcomp(k; cn2(V, W))) : h == k
+  := tr(sy(TE0(V, W, C, Co, Z, h)), tr(wl(back(C), tu(V, W, Z, comp(can(V, W), h), comp(can(V, W), k), trM(ma1(uten(V, W), can(V, W), h), trM(e, syM(ma1(uten(V, W), can(V, W), k)))))), TE0(V, W, C, Co, Z, k)))
+let TE2 (V W : *) (C : Tensor(V, W) == Times(V, W)) (Co : abs(C) == can(V, W)) (J Z : *) (f g : (Times(V, W), J |> Z)) (e : mcomp(f; cn2(V, W), _) == mcomp(g; cn2(V, W), _)) : f == g
+  := trM(syM(resRb(Times(V, W), J, Z, f)), trM(pf1(TE(V, W, C, Co, rres(Z, J), resR(Times(V, W), J, Z, f), resR(Times(V, W), J, Z, g), RR2(V, W, J, Z, mcomp(resR(Times(V, W), J, Z, f); cn2(V, W)), mcomp(resR(Times(V, W), J, Z, g); cn2(V, W)),
+       tr3m(sy3m(cf3(cn2(V, W), resRb(Times(V, W), J, Z, f))), tr3m(e, cf3(cn2(V, W), resRb(Times(V, W), J, Z, g)))))), evr(J, Z)), resRb(Times(V, W), J, Z, g)))
+-- nullary maps into a product
+coh oi1 (X Y Z : *) (x : ( |> X)) (h : X -> Y) (p : Y -> Z) (k : X -> Z) (c : comp(h, p) == k) : mcomp(p; mcomp(h; x)) == mcomp(k; x)
+coh oi2 (X Z : *) (x y : ( |> X)) (c : x == y) (h : X -> Z) : mcomp(h; x) == mcomp(h; y)
+coh oi3 (X Z : *) (h k : X -> Z) (c : h == k) (x : ( |> X)) : mcomp(h; x) == mcomp(k; x)
+let nmp (X Z : *) (x : ( |> X)) (p : X -> Z) : mcomp(comp(nm(X, x), p); t0) == mcomp(p; x) := tr0(sy0(oi1(t0, rf(comp(nm(X, x), p)))), oi2(nmb(X, x), p))
+let TM0 (A B : *) (x y : ( |> Times(A, B))) (c : mcomp(pa(A, B); x) == mcomp(pa(A, B); y)) (d : mcomp(pb(A, B); x) == mcomp(pb(A, B); y)) : x == y
+  := tr0(sy0(nmb(Times(A, B), x)), tr0(oi3(TM1(A, B, T0, nm(Times(A, B), x), nm(Times(A, B), y),
+        P1(A, comp(nm(Times(A, B), x), pa(A, B)), comp(nm(Times(A, B), y), pa(A, B)), tr0(nmp(Times(A, B), A, x, pa(A, B)), tr0(c, sy0(nmp(Times(A, B), A, y, pa(A, B)))))),
+        P1(B, comp(nm(Times(A, B), x), pb(A, B)), comp(nm(Times(A, B), y), pb(A, B)), tr0(nmp(Times(A, B), B, x, pb(A, B)), tr0(d, sy0(nmp(Times(A, B), B, y, pb(A, B))))))), t0), nmb(Times(A, B), y)))
+coh oi4 (A B : *) (x : ( |> A)) (y : ( |> B)) (X Z : *) (u : (A, B |> X)) (p : X -> Z) (k : (A, B |> Z)) (c : mcomp(p; u) == k) : mcomp(p; mcomp(u; x, y)) == mcomp(k; x, y)
+coh oi5 (A : *) (x : ( |> A)) (B : *) (y : ( |> B)) (Z : *) (k : (A, B |> Z)) (i : A -> Z) (c : mcomp(k; _, y) == i) : mcomp(k; x, y) == mcomp(i; x)
+coh oi6 (A : *) (x : ( |> A)) (B : *) (y : ( |> B)) (Z : *) (k : (A, B |> Z)) (i : B -> Z) (c : mcomp(k; x, _) == i) : mcomp(k; x, y) == mcomp(i; y)
+coh oe1' (T B E : *) (P : (T, B |> E)) (A : *) (b : A -> T) (x : ( |> A)) (y : ( |> T)) (c : mcomp(b; x) == y) (p : (A, B |> E)) (e : p == mcomp(P; b, _)) (i : B -> E) (j : mcomp(P; y, _) == i) : mcomp(p; x, _) == i
+let pr2x (A B : *) (x : ( |> A)) : mcomp(proj2(A, B); x, _) == id(B) := oe1'(ptT(mcomp(bang(A); x), t0), pr2T(A, B), prT2b(B))
+let cx1 (A B : *) (x : ( |> A)) (y : ( |> B)) : mcomp(pa(A, B); mcomp(cn2(A, B); x, y)) == x := tr0(oi4(x, y, cna(A, B)), tr0(oi5(x, pr1x(A, B, y)), sy0(id00(x))))
+let cx2 (A B : *) (x : ( |> A)) (y : ( |> B)) : mcomp(pb(A, B); mcomp(cn2(A, B); x, y)) == y := tr0(oi4(x, y, cnb(A, B)), tr0(oi6(y, pr2x(A, B, x)), sy0(id00(y))))
+-- Part 9: rho(p x, x) = x
+let rhoT : Times(N, Q) -> Q := hT(N, Q, TN, Q, rho)
+let rhoTb : mcomp(rhoT; cn2(N, Q)) == rho := hTb(N, Q, TN, TNo, Q, rho)
+let dlt : Q -> Times(N, Q) := pairing(N, Q, Q, qp, id(Q))
+coh oj2 (N : *) (x : ( |> N)) (T : *) (t : ( |> T)) (Q : *) (a : T -> Q) (Z : *) (r : (N, Q |> Z)) (k : (N, T |> Z)) (c : mcomp(r; _, a) == k) : mcomp(r; x, mcomp(a; t)) == mcomp(k; x, t)
+coh oj3 (N : *) (x : ( |> N)) (T : *) (t : ( |> T)) (M Z : *) (P : (N, T |> M)) (i : N -> M) (e : mcomp(P; _, t) == i) (c : M -> Z) : mcomp(mcomp(c; P); x, t) == mcomp(comp(i, c); x)
+coh oj4 (N Z : *) (x : ( |> N)) (c : N -> Z) : mcomp(comp(id(N), c); x) == mcomp(c; x)
+-- at a
+let ja0 : mcomp(rho; mcomp(n0; t0), mcomp(qa; t0)) == mcomp(qa; t0) := tr0(oj2(mcomp(n0; t0), t0, Ra(Q, cq_e, qa, qm)), tr0(oj3(mcomp(n0; t0), prTb(N), cq_e), tr0(oj4(mcomp(n0; t0), cq_e), oi1(t0, ntz(Q, qa, g0)))))
+let aa : T0 -> Times(N, Q) := pairing(N, Q, T0, n0, qa)
+let ja1 : mcomp(aa; t0) == mcomp(cn2(N, Q); mcomp(n0; t0), mcomp(qa; t0)) := TM0(N, Q, mcomp(aa; t0), mcomp(cn2(N, Q); mcomp(n0; t0), mcomp(qa; t0)),
+     tr0(oi1(t0, pra_e(N, Q, T0, n0, qa)), sy0(cx1(N, Q, mcomp(n0; t0), mcomp(qa; t0)))), tr0(oi1(t0, prb(N, Q, T0, n0, qa)), sy0(cx2(N, Q, mcomp(n0; t0), mcomp(qa; t0)))))
+let ja2 : comp(aa, rhoT) == qa := P1(Q, comp(aa, rhoT), qa, tr0(sy0(oi1(t0, rf(comp(aa, rhoT)))), tr0(oi2(ja1, rhoT), tr0(oi4(mcomp(n0; t0), mcomp(qa; t0), rhoTb), ja0))))
+let ja3 : comp(qa, dlt) == aa := TM1(N, Q, T0, comp(qa, dlt), aa, tr(a3(qa, pra_e(N, Q, Q, qp, id(Q))), tr(qoa, sy(pra_e(N, Q, T0, n0, qa)))), tr(a3(qa, prb(N, Q, Q, qp, id(Q))), tr(ruE(qa), sy(prb(N, Q, T0, n0, qa)))))
+let ja : comp(qa, comp(dlt, rhoT)) == qa := tr(sy(asE(qa, dlt, rhoT)), tr(wr(ja3, rhoT), ja2))
+-- at m
+let mm : (Times(N, Q), I |> Times(N, Q)) := xm_e(Q, qm)
+let jm1 : mcomp(dlt; qm) == mcomp(mm; dlt, _) := TM2(N, Q, Q, I, mcomp(dlt; qm), mcomp(mm; dlt, _),
+    nb2(Q, I, qm, XT(Q), N, dlt, pa(N, Q), qp, pra_e(N, Q, Q, qp, id(Q)), nS, proj1(Q, I), qom, mm, proj1(XT(Q), I), xom(Q, qm), pr1n(Q, XT(Q), I, dlt)),
+    nb3(Q, I, qm, XT(Q), Q, dlt, pb(N, Q), id(Q), prb(N, Q, Q, qp, id(Q)), qm, syM(mn1(qm)), mm, PMb(N, Q, XT(Q), I, sQ(XT(Q), pa(N, Q)), mcomp(qm; pb(N, Q), _))))
+coh ok1 (T B E C Z : *) (h : (T, B |> E)) (v : (E, C |> Z)) (f : (T, B, C |> Z)) (c : mcomp(v; h, _) == f) (x : ( |> T)) : mcomp(v; mcomp(h; x, _), _) == mcomp(f; x, _, _)
+let P3l (B C Z : *) (f g : (T0, B, C |> Z)) (e : mcomp(f; t0, _, _) == mcomp(g; t0, _, _)) : f == g
+  := tr3m(sy3m(R3Rb(T0, B, C, Z, f)), tr3m(cf2(evr(C, Z), P2l(B, rres(Z, C), R3R(T0, B, C, Z, f), R3R(T0, B, C, Z, g), RR_e(C, B, Z, mcomp(R3R(T0, B, C, Z, f); t0, _), mcomp(R3R(T0, B, C, Z, g); t0, _), trM(ok1(R3Rb(T0, B, C, Z, f), t0), trM(e, syM(ok1(R3Rb(T0, B, C, Z, g), t0))))))), R3Rb(T0, B, C, Z, g)))
+coh ok2 (T : *) (x : ( |> T)) (B C D E : *) (m : (B, C |> D)) (P : (T, D |> E)) (i : D -> E) (c : mcomp(P; x, _) == i) : mcomp(mcomp(P; _, m); x, _, _) == mcomp(i; m)
+coh ok3 (T : *) (x : ( |> T)) (B E C Z : *) (P : (T, B |> E)) (i : B -> E) (c : mcomp(P; x, _) == i) (m : (E, C |> Z)) : mcomp(mcomp(m; P, _); x, _, _) == mcomp(m; i, _)
+let kk1 : mcomp(prT2(Q); _, qm) == mcomp(qm; prT2(Q), _) := P3l(Q, I, Q, mcomp(prT2(Q); _, qm), mcomp(qm; prT2(Q), _), trM(ok2(qm, prT2b(Q)), trM(syM(mn1(qm)), syM(ok3(prT2b(Q), qm)))))
+coh ok4 (A T : *) (b : A -> T) (D E : *) (P : (T, D |> E)) (p : (A, D |> E)) (e : p == mcomp(P; b, _)) (A0 : *) (n : A0 -> A) (b' : A0 -> T) (c : comp(n, b) == b') (B C : *) (m : (B, C |> D)) (k : (T, B, C |> E)) (d : mcomp(P; _, m) == k) : mcomp(mcomp(p; _, m); n, _, _) == mcomp(k; b', _, _)
+coh ok5 (A T : *) (b : A -> T) (B E C Z : *) (P : (T, B |> E)) (p : (A, B |> E)) (e : p == mcomp(P; b, _)) (m : (E, C |> Z)) : mcomp(m; p, _) == mcomp(mcomp(m; P, _); b, _, _)
+let kk2 : mcomp(mcomp(proj2(N, Q); _, qm); nS, _, _) == mcomp(qm; proj2(N, Q), _) := tr3m(ok4(pr2T(N, Q), sy(to_bang(N, comp(nS, bang(N)))), kk1), sy3m(ok5(pr2T(N, Q), qm)))
+coh ol1 (A B X Z : *) (u : (A, B |> X)) (p : X -> Z) (k : (A, B |> Z)) (c : mcomp(p; u) == k) (A0 : *) (n : A0 -> A) (B0 C : *) (m : (B0, C |> B)) : mcomp(p; mcomp(mcomp(u; _, m); n, _, _)) == mcomp(mcomp(k; _, m); n, _, _)
+coh ol2 (A B X J Y Z : *) (u : (A, B |> X)) (M : (X, J |> Y)) (q : Y -> Z) (k : (X, J |> Z)) (c : mcomp(q; M) == k) : mcomp(q; mcomp(M; u, _)) == mcomp(k; u, _)
+coh ol3 (A B X : *) (u : (A, B |> X)) (P : *) (r : X -> P) (k : (A, B |> P)) (c : mcomp(r; u) == k) (J Z : *) (m : (P, J |> Z)) : mcomp(mcomp(m; r, _); u, _) == mcomp(m; k, _)
+coh wk31 (U C Z : *) (f g : (U, C |> Z)) (c : f == g) (A B : *) (u : (A, B |> U)) : mcomp(f; u, _) == mcomp(g; u, _)
+let cu3 : (N, Q, I |> Times(N, Q)) := mcomp(mcomp(cn2(N, Q); _, qm); nS, _, _)
+-- the projections of mm at the universal multimap
+let km1 : mcomp(sQ(XT(Q), pa(N, Q)); cn2(N, Q), _) == mcomp(nS; pr3(N, Q, I))
+  := tr3m(wk31(syM(trM(as1_e(pa(N, Q), proj1(N, I), nS), trM(ma3(pr1n(XT(Q), N, I, pa(N, Q)), nS), po1(proj1(XT(Q), I), rf(comp(pa(N, Q), nS)))))), cn2(N, Q)),
+      tr3m(ol3(cna(N, Q), gs), tr3m(sy3m(of5(proj1(N, Q), rfM(gs))), of3(pp1(N, Q, I), nS))))
+let km : mcomp(mm; cn2(N, Q), _) == cu3 := TM3(N, Q, N, Q, I, mcomp(mm; cn2(N, Q), _), cu3,
+     tr3m(ol2(cn2(N, Q), xom(Q, qm)), tr3m(km1, sy3m(tr3m(ol1(cna(N, Q), nS, qm), tr3m(ob7(pp2(N, Q, I, Q, qm), nS), pr3n(N, N, Q, I, nS)))))),
+     tr3m(ol2(cn2(N, Q), PMb(N, Q, XT(Q), I, sQ(XT(Q), pa(N, Q)), mcomp(qm; pb(N, Q), _))), tr3m(ol3(cnb(N, Q), qm), sy3m(tr3m(ol1(cnb(N, Q), nS, qm), kk2)))))
+let jm2 : mcomp(rhoT; mm) == mcomp(qm; rhoT, _) := TE2(N, Q, TN, TNo, I, Q, mcomp(rhoT; mm), mcomp(qm; rhoT, _),
+     tr3m(mb1(km, rhoT), tr3m(ol1(rhoTb, nS, qm), tr3m(Rs(Q, cq_e, qa, qm), sy3m(ol3(rhoTb, qm))))))
+let jm : mcomp(comp(dlt, rhoT); qm) == mcomp(qm; comp(dlt, rhoT), _) := nb1(Q, I, Times(N, Q), Q, qm, dlt, mm, jm1, rhoT, qm, jm2)
+let dr1_e : comp(dlt, rhoT) == id(Q) := tr(sy(qtu(Q, qa, qm, comp(dlt, rhoT), ja, jm)), qtu(Q, qa, qm, id(Q), ruE(qa), syM(mn1(qm))))
+let rhoTp : comp(rhoT, qp) == pa(N, Q) := TE(N, Q, TN, TNo, N, comp(rhoT, qp), pa(N, Q), trM(ma1(cn2(N, Q), rhoT, qp), trM(ma3(rhoTb, qp), trM(rhop, syM(cna(N, Q))))))

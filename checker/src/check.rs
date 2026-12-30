@@ -195,6 +195,8 @@ pub struct Checker {
     /// heads made by coherence insertion (producer bookkeeping: which
     /// inserted heads survive in a producer's final term)
     pub inserted_heads: crate::fxmap::HashSet<HeadId>,
+    /// indexes in normal form (indexnf.rs), an untrusted producer's tables
+    pub(crate) idx: crate::indexnf::IndexState,
     /// inside a congruence of gap.rs, whose ends have been compared
     pub(crate) gap_inner: bool,
     /// strict normal forms (fill.rs)
@@ -323,6 +325,7 @@ impl Checker {
             raw_print: false,
             inserted_heads: Default::default(),
             gap_inner: false,
+            idx: Default::default(),
             nf_memo: HashMap::new(),
             ax: Default::default(),
             surface: false,
@@ -2128,7 +2131,15 @@ impl Checker {
                 let d = self.st.opqs[o as usize].clone();
                 self.check_sub(d.ctx, &sig)?;
                 let ss: Vec<TmId> = sig.iter().map(|&x| x).collect();
-                let ty = self.st.inst_ty(d.ty, &ss);
+                let mut ty = self.st.inst_ty(d.ty, &ss);
+                // cells in an inner gap: (eqv) holds there too (the rule is
+                // for t in any gap), so its type stands in that gap
+                if let Some(g) = self.sub_gap(d.ctx, &sig)? {
+                    if !self.eqv_prims.values().any(|&e| e == o) {
+                        return Err(format!("{}: a cell in an inner gap for a cell in the last gap", d.name));
+                    }
+                    ty = self.regap(ty, g);
+                }
                 // the body was checked at objects: at a list of sources it is
                 // checked again, since not every rule has lists
                 if sig.iter().any(|&x| self.is_list(x)) {

@@ -97,6 +97,8 @@ pub struct Elab {
     last_sig_names: Vec<String>,
     /// the definitions of families.ktt, for `glue`
     fam_lib: HashMap<String, (Vec<VarId>, TmId)>,
+    /// lets as they were written: context, declared type, body
+    let_src: HashMap<String, (Vec<Binder>, Option<Type>, Expr)>,
     /// for the lift that an entry with a `lim` target stands for: the entry
     /// names of that target
     lift_names: HashMap<TmId, Vec<String>>,
@@ -272,6 +274,7 @@ impl Elab {
             insert: false,
             last_sig_names: vec![],
             fam_lib: HashMap::new(),
+            let_src: HashMap::new(),
             lift_names: HashMap::new(),
             sweep: false,
             head_order: vec![],
@@ -1345,7 +1348,10 @@ impl Elab {
                 if g.len() != 2 || g[0].len() != 1 || g[1].len() != 1 {
                     return Err("pull(t; F) for a map t : S -> N and a family F over N".into());
                 }
-                let t = self.expr(&g[0][0])?;
+                let mut t = self.expr(&g[0][0])?;
+                if self.ck.surface {
+                    t = self.ck.idx_map(t, &[])?;
+                }
                 let (n, f) = self.family(&g[1][0])?;
                 return Ok(Val::Pull { s: self.ck.ends(t)?.0, t, n, f });
             }
@@ -1686,6 +1692,8 @@ impl Elab {
                     let mut stars = vec![];
                     let mut names = vec![];
                     let mut vs: Vec<VarId> = vec![];
+                    // the generic entries that stand for vs (indexnf.rs)
+                    let mut gen: Vec<VarId> = vec![];
                     for b in ctx {
                         for n in &b.names {
                             let ty = match &b.ty {
@@ -1698,6 +1706,9 @@ impl Elab {
                                 }
                                 t => self.ty(t)?,
                             };
+                            let ty = if self.ck.surface && !matches!(b.ty, Type::Part(..)) {
+                                self.index_entry_ty(ty, &vs, &mut gen)?
+                            } else { ty };
                             // sheet §6: in a first signature an entry with a `lim`
                             // target is notation for the entries of a map into it
                             if *last == Some(false) && !matches!(b.ty, Type::Part(..) | Type::Datum(..)) {
@@ -2107,6 +2118,10 @@ impl Elab {
                 if a.len() != 2 {
                     return Err("Pb(p, f)".into());
                 }
+                if self.ck.surface {
+                    let (p, f) = (self.ck.idx_map(a[0], &[])?, self.ck.idx_map(a[1], &[])?);
+                    return self.ck.pull(p, f);
+                }
                 return self.ck.pull(a[0], a[1]);
             }
             "pi" => {
@@ -2439,14 +2454,16 @@ impl Elab {
                         None => return Err(format!("cannot infer parameter {} of {}", self.ck.st.vars[*p as usize].name, n)),
                     }
                 }
-                self.coerce_args(&params, &explicit, &mut sol)?;
+                self.coerce_args(n, &params, &explicit, &mut sol)?;
                 let r = if params.iter().all(|p| sol.get(p) == Some(&self.ck.st.var(*p))) {
                     body
                 } else {
-                    let r0 = self.ck.st.subst_tm_kept(body, &sol);
-                    self.ck.renorm(r0)?
+                    self.let_at(n, &params, body, &sol)?
                 };
-                self.ck.fold.entry(r).or_insert((n.to_string(), args));
+                // (a name whose value is its argument would print forever)
+                if !args.contains(&r) {
+                    self.ck.fold.entry(r).or_insert((n.to_string(), args));
+                }
                 Ok(r)
             }
             None => Err(match self.notation.get(n) {
@@ -2470,6 +2487,12 @@ impl Elab {
             return Ok((t2, tt2));
         }
         if self.ck.st.ty_dim(exp) <= 1 {
+            if self.ck.surface {
+                if let Some(t2) = self.ck.move_objects(t, tt, exp)? {
+                    let tt2 = self.ck.infer(t2)?;
+                    return Ok((t2, tt2));
+                }
+            }
             return Err(format!("type mismatch: {} against {} (no currying step closes it)", self.ck.pp_ty(tt), self.ck.pp_ty(exp)));
         }
         let t2 = self.ck.coerce(t, tt, exp)?;
@@ -2628,22 +2651,40 @@ impl Elab {
                 None => return Err(at(format!("cannot infer parameter {} of {}", self.ck.st.vars[*p as usize].name, n))),
             }
         }
-        self.coerce_args(&params, &explicit, &mut sol).map_err(at)?;
-        let r = self.ck.st.subst_tm_kept(body, &sol);
-        self.ck.renorm(r).map_err(at)
+        self.coerce_args(n, &params, &explicit, &mut sol).map_err(at)?;
+        self.let_at(n, &params, body, &sol).map_err(at)
     }
 
     /// T₁ at a let's explicit argument whose type matched only up to ≈
     /// (surface) or not at its top boundary: it is coerced to the parameter's
     /// type under the solution. Later types see the coerced argument.
-    fn coerce_args(&mut self, params: &[VarId], explicit: &[bool], sol: &mut HashMap<VarId, TmId>) -> R<()> {
+    fn coerce_args(&mut self, n: &str, params: &[VarId], explicit: &[bool], sol: &mut HashMap<VarId, TmId>) -> R<()> {
         if !self.insert {
             return Ok(());
         }
+        // an opaque name has its type once and for all: at arguments in normal
+        // form its signatures are in normal form, or a map is put in (obj_map)
+        if self.ck.surface && !self.let_src.contains_key(n) {
+            for p in params {
+                let pt = self.ck.st.vars[*p as usize].ty;
+                let want = self.ck.st.subst_ty(pt, sol, &mut HashMap::new());
+                if self.ck.idx_clean_ty(want)? {
+                    continue;
+                }
+                for q in params {
+                    let Some(&a) = sol.get(q) else { continue };
+                    let ta = self.ck.infer(a)?;
+                    if ta != self.ck.st.star && self.ck.op_parts(ta).is_some() {
+                        let a2 = self.ck.idx_map(a, &[])?;
+                        sol.insert(*q, a2);
+                    }
+                }
+                break;
+            }
+        }
         for (p, _) in params.iter().zip(explicit).filter(|(_, e)| **e) {
             let a = sol[p];
-            let pt = self.ck.st.vars[*p as usize].ty;
-            let want = self.ck.st.subst_ty(pt, sol, &mut HashMap::new());
+            let want = self.param_ty(n, *p, params, sol)?;
             let got = self.ck.infer(a)?;
             if got != want {
                 let a2 = self.ck.coerce(a, got, want)?;
@@ -2651,6 +2692,85 @@ impl Elab {
             }
         }
         Ok(())
+    }
+
+    /// The type of an entry of a signature in normal form (indexnf.rs), and
+    /// the generic entry for it; `gen` are those of `vs`
+    fn index_entry_ty(&mut self, ty: TyId, vs: &[VarId], gen: &mut Vec<VarId>) -> R<TyId> {
+        while gen.len() < vs.len() {
+            let i = gen.len();
+            let to: HashMap<VarId, TmId> = vs[..i].iter().zip(gen.iter()).map(|(v, g)| (*v, self.ck.st.var(*g))).collect();
+            let t = self.ck.st.vars[vs[i] as usize].ty;
+            let t = self.ck.st.subst_ty(t, &to, &mut HashMap::new());
+            let g = self.ck.idx_entry(gen, t);
+            gen.push(g);
+        }
+        let to: HashMap<VarId, TmId> = vs.iter().zip(gen.iter()).map(|(v, g)| (*v, self.ck.st.var(*g))).collect();
+        let from: HashMap<VarId, TmId> = vs.iter().zip(gen.iter()).map(|(v, g)| (*g, self.ck.st.var(*v))).collect();
+        let t = self.ck.st.subst_ty(ty, &to, &mut HashMap::new());
+        let t = self.ck.idx_ty(t, gen)?;
+        Ok(self.ck.st.subst_ty(t, &from, &mut HashMap::new()))
+    }
+
+    /// Elaborate something of the let n as it was written, with its
+    /// parameters (those that are solved) standing for terms
+    fn in_let<T>(&mut self, params: &[VarId], sol: &HashMap<VarId, TmId>, f: &mut dyn FnMut(&mut Self) -> R<T>) -> R<T> {
+        let mut sc = HashMap::new();
+        for p in params {
+            if let Some(&t) = sol.get(p) {
+                sc.insert(self.ck.st.vars[*p as usize].name.clone(), t);
+            }
+        }
+        let saved = std::mem::replace(&mut self.scopes, vec![sc]);
+        let r = f(self);
+        self.scopes = saved;
+        r
+    }
+
+    /// The type of the parameter p of n at sol. If a signature in it is not in
+    /// normal form there, the type is elaborated again at these arguments.
+    fn param_ty(&mut self, n: &str, p: VarId, params: &[VarId], sol: &HashMap<VarId, TmId>) -> R<TyId> {
+        let pt = self.ck.st.vars[p as usize].ty;
+        let want = self.ck.st.subst_ty(pt, sol, &mut HashMap::new());
+        if !self.ck.surface || self.ck.idx_clean_ty(want)? {
+            return Ok(want);
+        }
+        let name = self.ck.st.vars[p as usize].name.clone();
+        let Some((ctx, ..)) = self.let_src.get(n) else { return Ok(want) };
+        let Some(b) = ctx.iter().find(|b| b.names.contains(&name)).cloned() else { return Ok(want) };
+        Ok(self.in_let(params, sol, &mut |me| me.ty(&b.ty)).unwrap_or(want))
+    }
+
+    /// The let n at sol. Substitution can take a signature out of its normal
+    /// form (Pb(p, g) at g := f ; (h ; k)). Then the body is elaborated again
+    /// at these arguments, so that its gaps are closed for the new types.
+    fn let_at(&mut self, n: &str, params: &[VarId], body: TmId, sol: &HashMap<VarId, TmId>) -> R<TmId> {
+        let r = self.ck.st.subst_tm_kept(body, sol);
+        let r = self.ck.renorm(r)?;
+        if !self.ck.surface {
+            return Ok(r);
+        }
+        // (the type of an opaque name is fixed)
+        let Some((_, ty, e)) = self.let_src.get(n).cloned() else { return Ok(r) };
+        if self.ck.idx_clean(r)? {
+            return Ok(r);
+        }
+        let t = self.in_let(params, sol, &mut |me| {
+            let want = match &ty {
+                Some(t) => Some(me.ty(t)?),
+                None => None,
+            };
+            let t = me.expr_want(&e, want)?;
+            match want {
+                Some(w) => {
+                    let tt = me.ck.infer(t)?;
+                    Ok(me.close_gap(t, tt, w)?.0)
+                }
+                None => Ok(t),
+            }
+        });
+        // the instance is right in any case, and then maps are put in (obj_map)
+        Ok(t.unwrap_or(r))
     }
 
     /// `match_ty`, put off if it fails while a parameter in the pattern is
@@ -3406,7 +3526,10 @@ impl Elab {
                 // no metas inside: compare after substituting what is solved
                 self.matched.note(&mut self.ck.st, p, sol);
                 let p2 = self.ck.st.subst_tm(p, sol, &mut self.matched.subst);
-                if p2 == a || (self.ck.surface && self.ck.ax_eq(p2, a).unwrap_or(false)) {
+                // two signatures that are equal up to ≈, one of them not in
+                // normal form: the argument is moved later (coerce_args)
+                let open = |me: &mut Self| me.ck.surface && !me.ck.st.mentions_var(p2, metas) && me.ck.obj_map(a, p2).is_some();
+                if p2 == a || (self.ck.surface && self.ck.ax_eq(p2, a).unwrap_or(false)) || open(self) {
                     Ok(())
                 } else {
                     Err(format!("cannot match {} against {}", self.ck.pp(p), self.ck.pp(a)))
@@ -3425,15 +3548,14 @@ impl Elab {
 
     /// Read one of the checker's own files, after its own prelude. Nothing
     /// that the user has written is in scope. Afterwards `self.defs` holds
-    /// the names of the two files; returned are the prelude's names and the
-    /// user's definitions, which the caller puts back
-    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<(Vec<String>, HashMap<String, Def>)> {
+    /// the names of the two files; returned are the user's definitions, which
+    /// the caller puts back
+    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<HashMap<String, Def>> {
         let n = self.results.len();
         let file = self.file.clone();
         let mine = std::mem::take(&mut self.defs);
         let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
         let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
-        let prelude: Vec<String> = self.defs.keys().cloned().collect();
         if r.is_ok() {
             (self.in_own, self.in_core) = (true, name == "core");
             r = self.run_source(src, &dir.join(name));
@@ -3444,7 +3566,7 @@ impl Elab {
         if let Some(e) = self.results[n..].iter().find(|r| !r.ok) {
             return Err(format!("{}.ktt:{}: {}", name, e.line, e.msg));
         }
-        Ok((prelude, mine))
+        Ok(mine)
     }
 
     /// `Trunc(C, 1)`: the file src/trunc1.ktt, which the checker carries. The
@@ -3453,7 +3575,7 @@ impl Elab {
         if !self.ck.trunc1.is_empty() {
             return Ok(());
         }
-        let (_, mine) = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
+        let mine = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
         for n in ["P3", "A1", "d1", "fill1"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.trunc1.insert(n, (params.clone(), *body)),
@@ -3471,7 +3593,7 @@ impl Elab {
         }
         // Both files are part of the checker, and nothing that the user has
         // written is in scope: a symbol says what these two files say
-        let (prelude, mine) = self.run_own(dir, "core", include_str!("core.ktt"))?;
+        let mine = self.run_own(dir, "core", include_str!("core.ktt"))?;
         for n in ["Core", "proj1", "proj2", "Tensor"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.core.insert(n, (params.clone(), *body)),
@@ -3480,16 +3602,11 @@ impl Elab {
         }
         // names that a user's file may want for itself
         for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed", "asr", "bk", "mv_in", "mv_out",
-            "om1", "om2", "om3", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
+            "om1", "om2", "om2_beta", "om3", "om3_beta", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
             self.defs.remove(n);
         }
-        // the names of core.ktt are new, and for the others the user's
-        // definitions stay
-        for (n, d) in mine {
-            if prelude.contains(&n) || !self.defs.contains_key(&n) {
-                self.defs.insert(n, d);
-            }
-        }
+        // a name that the user has defined before the import keeps its meaning
+        self.defs.extend(mine);
         Ok(())
     }
 
@@ -4112,6 +4229,7 @@ impl Elab {
                 let (t, tt) = res?;
                 // S174: a let is exported to the second check like a check
                 self.pending_check = Some((vs.clone(), tt, t));
+                self.let_src.insert(name.clone(), (ctx.clone(), ty.clone(), body.clone()));
                 self.defs.insert(name.clone(), Def::Let { params: vs, explicit: imp.iter().map(|x| !x).collect(), body: t, names });
                 Ok((Some(t), Some(tt)))
             }
@@ -4352,16 +4470,49 @@ impl Elab {
         }
     }
 
+    /// The body t0 : tt0 over vs0, moved to the unfolded interface. The two can
+    /// differ by ≈ on the strict surface: an index with an earlier name of the
+    /// block has its normal form with that name as one letter in the interface,
+    /// and with the letters of its body in tt0.
+    fn body_at_interface(&mut self, vs1: &[VarId], ty1: TyId, vs0: Vec<VarId>, t0: TmId) -> R<(Vec<VarId>, TmId)> {
+        let (mut to, mut sol): (HashMap<VarId, TmId>, HashMap<VarId, TmId>) = (HashMap::new(), HashMap::new());
+        let mut vs = vec![];
+        let mut same = true;
+        for (a, b) in vs1.iter().zip(&vs0) {
+            let v = self.ck.st.vars[*a as usize].clone();
+            let ty = self.ck.st.subst_ty(v.ty, &to, &mut HashMap::new());
+            let ty = self.ck.st.unfold_ty(ty);
+            let w = self.ck.st.fresh_var(&v.name, ty);
+            let wt = self.ck.st.var(w);
+            to.insert(*a, wt);
+            let want = self.ck.st.vars[*b as usize].ty;
+            let want = self.ck.st.subst_ty(want, &sol, &mut HashMap::new());
+            same &= want == ty;
+            let c = self.ck.coerce(wt, ty, want)?;
+            sol.insert(*b, c);
+            vs.push(w);
+        }
+        let want = self.ck.st.subst_ty(ty1, &to, &mut HashMap::new());
+        let want = self.ck.st.unfold_ty(want);
+        let r = self.ck.st.subst_tm_kept(t0, &sol);
+        let r = self.ck.renorm(r)?;
+        let have = self.ck.infer(r)?;
+        if same && have == want {
+            return Ok((vs0, t0));
+        }
+        Ok((vs, self.ck.coerce(r, have, want)?))
+    }
+
     fn opaque_one(&mut self, lname: &str, it: &Item) -> R<()> {
         let (ctx, ty) = match it {
             Item::Let { ctx, ty: Some(ty), .. } => (ctx.clone(), ty.clone()),
             _ => return Err("an opaque let needs a declared type (its interface)".into()),
         };
-        let (vs0, t0) = match self.defs.get(lname) {
+        let (mut vs0, mut t0) = match self.defs.get(lname) {
             Some(Def::Let { params, body, .. }) => (params.clone(), *body),
             _ => return Err("not a transparent definition".into()),
         };
-        let tt0 = self.ck.infer(t0)?;
+        let mut tt0 = self.ck.infer(t0)?;
         // the interface, elaborated again now that the earlier lets of the
         // block are opaque: it names their heads, not their bodies
         let (vs1, imp1) = self.open_ctx(&ctx)?;
@@ -4370,6 +4521,10 @@ impl Elab {
         let ty1 = ty1?;
         if vs1.len() != vs0.len() {
             return Err("the parameters changed when the block was closed".into());
+        }
+        if self.ck.surface {
+            (vs0, t0) = self.body_at_interface(&vs1, ty1, vs0, t0)?;
+            tt0 = self.ck.infer(t0)?;
         }
         // its unfolding must be the interface the body was checked at
         let mut m01 = HashMap::new();
@@ -4459,6 +4614,7 @@ impl Elab {
             }
         }
         self.defs.insert(lname.to_string(), Def::Let { params: vs1, explicit, body: stub, names: None });
+        self.let_src.remove(lname);
         // error messages fold terms back to the definitions that built them;
         // the transparent applications of this name are no longer its value
         self.ck.fold.retain(|_, v| v.0 != lname);

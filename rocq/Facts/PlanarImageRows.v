@@ -5,6 +5,7 @@ From CaTTExp.FreeStructure Require Import DirectedComplex GlobeComplex Nu Planar
 From CaTTExp.Facts Require Import GeneratorChecks GeneratorGapUniqueness KernelChainBridge KernelPieces
   BoundaryFaces ChainCorrespondence PieceBoundary PieceFillers TypedPieceFillers PlanarMapValues MapPreservingImageAssignment
   PlanarMapSubstitution CellImageBoundary.
+From CaTTExp.FreeStructure Require Export PlanarRowReadout.
 Import ListNotations.
 Local Close Scope Z_scope.
 
@@ -16,12 +17,9 @@ Local Abbreviation typed := (proj1 (connected_subtree_properties D T S cut) ambi
 Local Abbreviation K := (piece_complex D S typed g).
 Local Abbreviation cells := (connected_piece_cells D T ambient S cut g bound).
 
-Definition semantic_piece_row n (x : cells n) i side : list gcell :=
-  piece_basis_chain D S typed g (fst x) (proj1_sig (snd x) i side).
-
 Local Lemma semantic_row_relation n (x : cells n) i side :
   Forall2 (fun a G => generator_realizes_piece D S typed g G (fst x) a)
-    (proj1_sig (snd x) i side) (semantic_piece_row n x i side).
+    (proj1_sig (snd x) i side) (semantic_piece_row D T S ambient cut g bound n x i side).
 Proof.
   apply piece_basis_chain_spec.
   exact (connected_subtree_survivors_nodup S T xs cut names distinct).
@@ -29,8 +27,8 @@ Qed.
 
 Theorem semantic_piece_row_cell n (x : cells n) i side :
   is_cell D xs g (tree_inputs S) (root S) (Datatypes.S i)
-    (semantic_piece_row n x i false) (semantic_piece_row n x i true)
-    (semantic_piece_row n x (Datatypes.S i) side).
+    (semantic_piece_row D T S ambient cut g bound n x i false) (semantic_piece_row D T S ambient cut g bound n x i true)
+    (semantic_piece_row D T S ambient cut g bound n x (Datatypes.S i) side).
 Proof.
   pose proof (connected_subtree_survivors_nodup S T xs cut names distinct) as cut_distinct.
   set (R := fun a G => generator_realizes_piece D S typed g G (fst x) a).

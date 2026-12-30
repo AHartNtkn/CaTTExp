@@ -1,0 +1,112 @@
+-- kcheck: surface
+-- Vignette 244 (S73, S66, S190, spec/10-surface.md §10.2, notes/surface-producers.md
+-- §6). Two objects whose signatures differ by associativity, units and whisker
+-- distribution are one object of the surface. No map between them is written here.
+-- The elaborator gives each entry its boundary in normal form (src/indexnf.rs), and
+-- where two objects of the kernel stay different it puts in the map between them.
+import "prelude.ktt"
+
+-- 1. pullbacks: one object of the kernel for all writings of the two maps
+check "pb" (A B C V U E : *) (p : A -> C) (f : E -> U) (g : U -> B) (q : B -> C) (x : V -> Pb(p, comp(f, comp(g, q))))
+  : V -> Pb(p, comp(comp(f, g), q)) := x
+check "pb left" (A A' A'' B C V : *) (h : A -> A') (k : A' -> A'') (p : A'' -> C) (q : B -> C) (x : V -> Pb(comp(h, comp(k, p)), q))
+  : V -> Pb(comp(comp(h, k), p), q) := x
+check "pb unit" (A B C V : *) (p : A -> C) (q : B -> C) (x : V -> Pb(p, q))
+  : V -> Pb(comp(id(A), p), comp(q, id(C))) := x
+check "pb id" (A C V : *) (p : A -> C) (x : V -> Pb(p, id(C)))
+  : V -> Pb(p, comp(id(C), id(C))) := x
+fail "pb other map" (A B C V : *) (p : A -> C) (f g : B -> B) (q : B -> C) (x : V -> Pb(p, comp(f, comp(g, q))))
+  : V -> Pb(p, comp(comp(g, f), q)) := x
+fail "pb swapped" (A B C V : *) (p : A -> C) (q : B -> C) (x : V -> Pb(p, q))
+  : V -> Pb(q, p) := x
+check "refl" (A B C D : *) (p : A -> C) (f : B -> D) (g : D -> D) (q : D -> C)
+  : id(Pb(p, comp(f, comp(g, q)))) == id(Pb(p, comp(comp(f, g), q))) := refl(id(Pb(p, comp(f, comp(g, q)))))
+-- 2. signatures that the user writes, at each kind of entry
+check "last ->" (A B C D V : *) (f : A -> B) (g : B -> C) (h : C -> D)
+   (x : V -> Last{ (X : *) (a : X -> A) (d : X -> D) (s : comp(a, comp(f, comp(g, h))) -> d) })
+  : V -> Last{ (X : *) (a : X -> A) (d : X -> D) (s : comp(comp(comp(a, f), g), h) -> d) } := x
+check "last -> 2" (A B C D V : *) (f : A -> B) (g : B -> C) (h : C -> D)
+   (x : V -> Last{ (X : *) (a : X -> A) (d : X -> D) (s : comp(comp(a, f), comp(g, h)) -> d) })
+  : V -> Last{ (X : *) (a : X -> A) (d : X -> D) (s : comp(comp(a, comp(f, g)), h) -> d) } := x
+check "first" (A B C D V : *) (f : A -> B) (g : B -> C) (h : C -> D)
+   (x : First{ (X : *) (a : D -> X) (d : A -> X) (s : comp(f, comp(g, comp(h, a))) == d) } -> V)
+  : First{ (X : *) (a : D -> X) (d : A -> X) (s : comp(comp(f, comp(g, h)), a) == d) } -> V := x
+fail "arrow direction" (A B V : *) (f : A -> B)
+   (x : V -> Last{ (X : *) (a : X -> A) (d : X -> B) (s : comp(a, f) -> d) })
+  : V -> Last{ (X : *) (a : X -> A) (d : X -> B) (s : d -> comp(a, f)) } := x
+fail "arrow vs ==" (A B V : *) (f : A -> B)
+   (x : V -> Last{ (X : *) (a : X -> A) (d : X -> B) (s : comp(a, f) -> d) })
+  : V -> Last{ (X : *) (a : X -> A) (d : X -> B) (s : comp(a, f) == d) } := x
+-- 3. an entry with cells of dimension 2 in its boundary: one cell for each class
+check "dim 3 entry" (A B V : *) (f g h k : A -> B) (a : f -> g) (b : g -> h) (c : h -> k)
+   (x : V -> Last{ (X : *) (u : X -> A) (r : comp(u, f) -> comp(u, k)) (s : r -> whiskL(u, vcomp(a, vcomp(b, c)))) })
+  : V -> Last{ (X : *) (u : X -> A) (r : comp(u, f) -> comp(u, k)) (s : r -> whiskL(u, vcomp(vcomp(a, b), c))) } := x
+check "dim 3 entry, whisker split" (A B V : *) (f g h : A -> B) (a : f -> g) (b : g -> h)
+   (x : V -> Last{ (X : *) (u : X -> A) (r : comp(u, f) -> comp(u, h)) (s : r -> whiskL(u, vcomp(a, b))) })
+  : V -> Last{ (X : *) (u : X -> A) (r : comp(u, f) -> comp(u, h)) (s : r -> vcomp(whiskL(u, a), whiskL(u, b))) } := x
+fail "dim 3, other cell" (A B V : *) (f : A -> B) (a b : f -> f)
+   (x : V -> Last{ (X : *) (u : X -> A) (r : comp(u, f) -> comp(u, f)) (s : r -> whiskL(u, vcomp(a, b))) })
+  : V -> Last{ (X : *) (u : X -> A) (r : comp(u, f) -> comp(u, f)) (s : r -> whiskL(u, vcomp(b, a))) } := x
+-- 4. names. A let is elaborated again at arguments that take its signatures out
+-- of the normal form
+let P {A B C : *} (p : A -> C) (q : B -> C) : * := Pb(p, q)
+check "let" (A B C V U E : *) (p : A -> C) (f : E -> U) (g : U -> B) (q : B -> C) (x : V -> P(p, comp(f, comp(g, q))))
+  : V -> Pb(p, comp(comp(f, g), q)) := x
+let lk {A B C V : *} (p : A -> C) (q : B -> C) (x : V -> Pb(p, q)) : V -> Pb(p, q) := x
+check "let par" (A B C V U E : *) (p : A -> C) (f : E -> U) (g : U -> B) (q : B -> C) (x : V -> Pb(p, comp(f, comp(g, q))))
+  : V -> Pb(p, comp(comp(f, g), q)) := lk(p, comp(f, comp(g, q)), x)
+opaque O
+let ok {A B C V : *} (p : A -> C) (q : B -> C) (x : V -> Pb(p, q)) : V -> Pb(p, q) := x
+end O
+check "opaque par" (A B C V U E : *) (p : A -> C) (f : E -> U) (g : U -> B) (q : B -> C) (x : V -> Pb(p, comp(f, comp(g, q))))
+  : V -> Pb(p, comp(comp(f, g), q)) := ok(p, comp(f, comp(g, q)), x)
+check "opaque unnormal output" (A B C V U E : *) (p : A -> C) (f : E -> U) (g : U -> B) (q : B -> C) (x : V -> Pb(p, comp(f, comp(g, q))))
+  : ok(p, comp(f, comp(g, q)), x) == ok(p, comp(comp(f, g), q), x) := ?
+let sq {A B B' C V : *} (p : A -> C) (h : B' -> B) (q : B -> C) (x : V -> Pb(p, comp(h, q))) : V -> Pb(p, comp(h, q)) := comp(x, id(Pb(p, comp(h, q))))
+check "let, longer map" (A B B' C D V : *) (p : A -> C) (h : B' -> B) (q : B -> D) (r : D -> C) (x : V -> Pb(p, comp(h, comp(q, r))))
+  : V -> Pb(p, comp(comp(h, q), r)) := sq(p, h, comp(q, r), x)
+check "let, unit argument" (A B C V : *) (p : A -> C) (q : B -> C) (x : V -> Pb(p, q))
+  : V -> Pb(p, q) := sq(p, id(B), q, x)
+-- 5. the type of an opaque name is fixed, so its object at h, q ; r is another
+-- object of the kernel. The map between the two is put in
+opaque O2
+let osq {A B B' C V : *} (p : A -> C) (h : B' -> B) (q : B -> C) (x : V -> Pb(p, comp(h, q))) : V -> Pb(p, comp(h, q)) := x
+end O2
+check "opaque, longer map" (A B B' C D V : *) (p : A -> C) (h : B' -> B) (q : B -> D) (r : D -> C) (x : V -> Pb(p, comp(h, comp(q, r))))
+  : V -> Pb(p, comp(comp(h, q), r)) := osq(p, h, comp(q, r), x)
+check "dim 4 entry" (A B V : *) (f g h : A -> B) (a a' : f -> g) (b b' : g -> h) (m : a -> a') (n : b -> b')
+   (x : V -> Last{ (X : *) (u : X -> A) (r : vcomp(whiskL(u,a), whiskL(u,b)) -> vcomp(whiskL(u,a'), whiskL(u,b'))) })
+  : V -> Last{ (X : *) (u : X -> A) (r : whiskL(u,vcomp(a,b)) -> whiskL(u,vcomp(a',b'))) } := x
+fail "other object" (A B C D V : *) (f : A -> B) (g : B -> C) (h : C -> D) (x : V -> Last{ (X : *) (a : X -> A) }) : V -> Last{ (X : *) (a : X -> B) } := x
+-- an object inside another
+check "nested" (A B C D V : *) (f : A -> B) (g : B -> C) (h : C -> D) (p : D -> D)
+   (x : V -> Last{ (X : *) (a : X -> Pb(p, comp(f, comp(g, h)))) })
+  : V -> Last{ (X : *) (a : X -> Pb(p, comp(comp(f, g), h))) } := x
+
+fail "opaque, other map" (A B B' C V : *) (p : A -> C) (h : B' -> B) (h' : B' -> B) (q : B -> C) (x : V -> Pb(p, comp(h, q)))
+  : V -> Pb(p, comp(h', q)) := osq(p, h, q, x)
+fail "opaque, other map, long" (A B B' C D V : *) (p : A -> C) (h h' : B' -> B) (q : B -> D) (r : D -> C) (x : V -> Pb(p, comp(h, comp(q, r))))
+  : V -> Pb(p, comp(comp(h', q), r)) := osq(p, h, comp(q, r), x)
+opaque O3
+let S2 {A B C D : *} (f : A -> B) (g : B -> C) (h : C -> D) (V : *) (x : V -> Last{ (X : *) (a : X -> A) (d : X -> D) (s : comp(a, comp(f, comp(g, h))) -> d) (t : s -> s) }) : V -> Last{ (X : *) (a : X -> A) (d : X -> D) (s : comp(a, comp(f, comp(g, h))) -> d) (t : s -> s) } := x
+let S3 {A B C D : *} (f : A -> B) (g : B -> C) (h : C -> D) (V : *) (x : First{ (X : *) (a : D -> X) (d : A -> X) (s : comp(f, comp(g, comp(h, a))) == d) } -> V) : First{ (X : *) (a : D -> X) (d : A -> X) (s : comp(f, comp(g, comp(h, a))) == d) } -> V := x
+let S4 {A B C : *} (p : A -> C) (q : B -> C) (V : *) (x y : V -> Pb(p, q)) (m : x -> y) : x -> y := m
+end O3
+check "opaque, last ->" (A B C D E V : *) (f : A -> B) (g : B -> C) (h : C -> D) (k : D -> E)
+  (x : V -> Last{ (X : *) (a : X -> A) (d : X -> E) (s : comp(comp(comp(comp(a, f), g), h), k) -> d) (t : s -> s) })
+  : V -> Last{ (X : *) (a : X -> A) (d : X -> E) (s : comp(comp(a, comp(f, comp(g, h))), k) -> d) (t : s -> s) } := S2(f, g, comp(h, k), V, x)
+check "opaque, first" (A B C D E V : *) (f : A -> B) (g : B -> C) (h : C -> D) (k : D -> E)
+  (x : First{ (X : *) (a : E -> X) (d : A -> X) (s : comp(f, comp(g, comp(h, comp(k, a)))) == d) } -> V)
+  : First{ (X : *) (a : E -> X) (d : A -> X) (s : comp(comp(comp(comp(f, g), h), k), a) == d) } -> V := S3(f, g, comp(h, k), V, x)
+check "opaque, a cell" (A B B' C D V : *) (p : A -> C) (h : B' -> B) (q : B -> D) (r : D -> C) (x y : V -> Pb(p, comp(h, comp(q, r)))) (m : x -> y)
+  : x -> y := S4(p, comp(h, comp(q, r)), V, x, y, m)
+check "through and back" (A B B' C D V : *) (p : A -> C) (h : B' -> B) (q : B -> D) (r : D -> C) (x y : V -> Pb(p, comp(h, comp(q, r))))
+  (m : osq(p, h, comp(q, r), x) -> osq(p, h, comp(q, r), y)) : osq(p, h, comp(q, r), x) -> osq(p, h, comp(q, r), y) := m
+
+-- 6. in a block, an earlier name is one letter of the index, and its body several
+opaque O4
+let tw {x : *} (f : x -> x) : x -> x := comp(f, f)
+let ty {A B V : *} (f : B -> B) (g : A -> B) (x : V -> Pb(id(B), comp(g, tw(f)))) : V -> V := id(V)
+let ty2 {A B : *} (f : B -> B) (g : A -> B) : Pb(id(B), comp(g, tw(f))) -> Pb(id(B), comp(g, tw(f))) := id(Pb(id(B), comp(g, tw(f))))
+end O4
+check "an index with an earlier name of the block" (A B V : *) (f : B -> B) (g : A -> B) : Pb(id(B), comp(g, tw(f))) -> Pb(id(B), comp(g, tw(f))) := ty2(f, g)

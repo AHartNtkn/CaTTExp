@@ -1,0 +1,72 @@
+-- Vignette 220 (S94, third step to (E′)). f : P -> B is full over B: a chosen arrow d
+-- of P over every arrow g of B between images (od), and it is the only one (e). Then
+-- f is monic: mono : u == v for c : u ; f == v ; f, and f takes mono(c) to c.
+import "184-nat-from-two-families.ktt"
+import "218-abs-is-monic-on-equalities.ktt"
+import "core"
+-- f : P -> B full over B: a chosen arrow d over g, and e, that it is the only one
+let AO (P B : *) (f : P -> B) := ArrowsOver(P, B, f)
+let FO (P B : *) (f : P -> B) := FillersOver(P, B, f)
+check "the comma" (P B : *) (f : P -> B) : ups(AO(P, B, f); g) == ccf(P, P, B, f, f) := refl(ups(AO(P, B, f); g))
+let Dt (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) := whiskR(d, f)
+let hh (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : Z -> AO(P, B, f) := mk(P, P, B, f, f, Z, u, v, g)
+let ha (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : comp(hh(P, B, f, Z, u, v, g), ups(AO(P, B, f); a)) == u := me(P, P, B, f, f, Z, u, v, g)
+let hb (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : comp(hh(P, B, f, Z, u, v, g), ups(AO(P, B, f); b)) == v := mb(P, P, B, f, f, Z, u, v, g)
+let hg (P B : *) (f : P -> B) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : mfw(ha(P, B, f, Z, u, v, g), hb(P, B, f, Z, u, v, g), ups(AO(P, B, f); g)) == g := mf(P, P, B, f, f, Z, u, v, g)
+-- the arrow over g
+let lA (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : u -> v
+  := cj(ha(P, B, f, Z, u, v, g), hb(P, B, f, Z, u, v, g), whiskL(hh(P, B, f, Z, u, v, g), d))
+coh fa1 (Z H : *) (h : Z -> H) (P : *) (a b : H -> P) (d : a -> b) (u : Z -> P) (p : comp(h, a) == u) (v : Z -> P) (q : comp(h, b) == v) (B : *) (f : P -> B) : whiskR(cj(p, q, whiskL(h, d)), f) == mfw(p, q, whiskR(d, f))
+con fa2 (V V' E A B : *) (h : V -> V') (e' : V' -> E) (e : V -> E) (q : comp(h, e') == e) (b' : V' -> A) (b : V -> A) (r : comp(h, b') == b) (p : E -> B) (x : A -> B) (g : comp(e', p) -> comp(b', x)) (g' : comp(e', p) -> comp(b', x)) (c : g == g') : mfw(q, r, g) == mfw(q, r, g') := rf2(mfw(q, r, g))
+let lAo (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) : whiskR(lA(P, B, f, d, Z, u, v, g), f) == g
+  := tr2(fa1(d, ha(P, B, f, Z, u, v, g), hb(P, B, f, Z, u, v, g), f), tr2(fa2(ha(P, B, f, Z, u, v, g), hb(P, B, f, Z, u, v, g), od), hg(P, B, f, Z, u, v, g)))
+coh asr (W X : *) (f : W -> X) (Y : *) (g : X -> Y) (Z : *) (h : Y -> Z) : comp(f, comp(g, h)) == comp(comp(f, g), h)
+coh bk (W Z : *) (x y : W -> Z) (c : x == y) : y -> x
+let mv_in {W Z : *} {x x' : W -> Z} (c : x == x') {y y' : W -> Z} (d : y == y') (z : x' -> y') := vcomp(abs(c), vcomp(z, bk(d)))
+-- maps into FO, and the value of e
+let fo (P B : *) (f : P -> B) (Z : *) (h : Z -> AO(P, B, f)) (r : comp(h, ups(AO(P, B, f); a)) -> comp(h, ups(AO(P, B, f); b))) (k : whiskL(h, ups(AO(P, B, f); g)) == mv_in(asr(h, ups(AO(P, B, f); a), f), asr(h, ups(AO(P, B, f); b), f), whiskR(r, f))) : Z -> FO(P, B, f) := liftS(FO(P, B, f); Z, h, r, k; W)
+let fh (P B : *) (f : P -> B) (Z : *) (h : Z -> AO(P, B, f)) (r : comp(h, ups(AO(P, B, f); a)) -> comp(h, ups(AO(P, B, f); b))) (k : whiskL(h, ups(AO(P, B, f); g)) == mv_in(asr(h, ups(AO(P, B, f); a), f), asr(h, ups(AO(P, B, f); b), f), whiskR(r, f)))
+  : comp(fo(P, B, f, Z, h, r, k), ups(FO(P, B, f); h)) == h := mt'(Z, FO(P, B, f), AO(P, B, f), fo(P, B, f, Z, h, r, k), h, ups(FO(P, B, f); h), liftS(FO(P, B, f); Z, h, r, k; h))
+let rn (H P : *) (a b : H -> P) (V V' : *) (h : V -> H) (h' : V' -> H) (r : comp(h, a) -> comp(h, b)) (m m1 : Mor{ C1(H) | V, h | V', h' })
+  := Nat{ C1(H) | V, h | [z z1 ; k k1 => comp(k, comp(z1, a)) -> comp(k, comp(z1, b))] | V', h' | m, m1 | whiskL(id(V), r) }
+let rnc (H P : *) (a b : H -> P) (V V' : *) (h : V -> H) (h' : V' -> H) (r : comp(h, a) -> comp(h, b)) (m m1 : Mor{ C1(H) | V, h | V', h' })
+  : rn(H, P, a, b, V, V', h, h', r, m, m1) == cj(sy(EP(mt'(V, V', H, m, h, h', m1), a)), sy(EP(mt'(V, V', H, m, h, h', m1), b)), r)
+  := Nat{ C1(H) | V, h | [z z1 ; k k1 => rn(H, P, a, b, V, z, h, z1, r, k, k1) == cj(sy(EP(mt'(V, z, H, k, h, z1, k1), a)), sy(EP(mt'(V, z, H, k, h, z1, k1), b)), r)] | V', h' | m, m1
+     | tr2(NatB{ C1(H) | V, h | [z z1 ; k k1 => comp(k, comp(z1, a)) -> comp(k, comp(z1, b))] | whiskL(id(V), r) }, mw3(r, ea2(b, sy3(mt'1(V, H, h))), ea2(a, sy3(mt'1(V, H, h))))) }
+coh fa3 (Z F : *) (q : Z -> F) (H : *) (h' : F -> H) (h : Z -> H) (m : comp(q, h') == h) (P : *) (a b : H -> P) (d : a -> b) : cj(sy(EP(m, a)), sy(EP(m, b)), whiskL(h, d)) == whiskL(q, whiskL(h', d))
+con fa4 (Z F P : *) (q : Z -> F) (a b : F -> P) (r r' : a -> b) (c : r == r') : whiskL(q, r) == whiskL(q, r') := rf2(whiskL(q, r))
+-- whiskL(h, d) == r
+let un0 (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) (Z : *) (h : Z -> AO(P, B, f)) (r : comp(h, ups(AO(P, B, f); a)) -> comp(h, ups(AO(P, B, f); b))) (k : whiskL(h, ups(AO(P, B, f); g)) == mv_in(asr(h, ups(AO(P, B, f); a), f), asr(h, ups(AO(P, B, f); b), f), whiskR(r, f)))
+  : whiskL(h, d) == r
+  := cjcan(sy(EP(fh(P, B, f, Z, h, r, k), ups(AO(P, B, f); a))), sy(EP(fh(P, B, f, Z, h, r, k), ups(AO(P, B, f); b))),
+       tr2(fa3(fh(P, B, f, Z, h, r, k), d), tr2(fa4(fo(P, B, f, Z, h, r, k), e), tr2(sy2(liftS(FO(P, B, f); Z, h, r, k; r)), rnc(AO(P, B, f), P, ups(AO(P, B, f); a), ups(AO(P, B, f); b), Z, FO(P, B, f), h, ups(FO(P, B, f); h), r, fo(P, B, f, Z, h, r, k), liftS(FO(P, B, f); Z, h, r, k; h))))))
+coh fa5a (Z P : *) (u v : Z -> P) (r : u -> v) (x : Z -> P) (p : x == u) (y : Z -> P) (q : y == v) (B : *) (f : P -> B) (w0 : Z -> B) (m0 : w0 == comp(x, f)) (w1 : Z -> B) (m1 : w1 == comp(y, f))
+  : cj(sy(tr(m0, wr(p, f))), sy(tr(m1, wr(q, f))), whiskR(r, f)) == mv_in(m0, m1, whiskR(cj(sy(p), sy(q), r), f))
+coh fa5b (Z H : *) (h : Z -> H) (P : *) (a : H -> P) (B : *) (f : P -> B) : sy(asE(h, a, f)) == asr(h, a, f)
+con fa5c (Z B : *) (w0 x w1 y : Z -> B) (m0 : w0 == x) (m1 : w1 == y) (t : x -> y) (m0' : w0 == x) (c : m0 == m0') : mv_in(m0, m1, t) == mv_in(m0', m1, t) := rf2(mv_in(m0, m1, t))
+con fa5d (Z B : *) (w0 x w1 y : Z -> B) (m0 : w0 == x) (m1 : w1 == y) (t : x -> y) (m1' : w1 == y) (c : m1 == m1') : mv_in(m0, m1, t) == mv_in(m0, m1', t) := rf2(mv_in(m0, m1, t))
+let fa5 (Z H : *) (h : Z -> H) (P : *) (a : H -> P) (u : Z -> P) (p : comp(h, a) == u) (b : H -> P) (v : Z -> P) (q : comp(h, b) == v) (r : u -> v) (B : *) (f : P -> B) : cj(sy(EP(p, f)), sy(EP(q, f)), whiskR(r, f)) == mv_in(asr(h, a, f), asr(h, b, f), whiskR(cj(sy(p), sy(q), r), f))
+  := tr2(fa5a(r, p, q, sy(asE(h, a, f)), sy(asE(h, b, f))), tr2(fa5c(sy(asE(h, b, f)), whiskR(cj(sy(p), sy(q), r), f), fa5b(h, a, f)), fa5d(asr(h, a, f), whiskR(cj(sy(p), sy(q), r), f), fa5b(h, b, f))))
+-- the arrow over r ▹ f is r
+let un1 (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) (Z : *) (u v : Z -> P) (r : u -> v) : lA(P, B, f, d, Z, u, v, whiskR(r, f)) == r
+  := cjiv1(sy2(un0(P, B, f, d, e, Z, hh(P, B, f, Z, u, v, whiskR(r, f)), cj(sy(ha(P, B, f, Z, u, v, whiskR(r, f))), sy(hb(P, B, f, Z, u, v, whiskR(r, f))), r),
+       tr2(sy2(cjiv2(hg(P, B, f, Z, u, v, whiskR(r, f)))), fa5(Z, AO(P, B, f), hh(P, B, f, Z, u, v, whiskR(r, f)), P, ups(AO(P, B, f); a), u, ha(P, B, f, Z, u, v, whiskR(r, f)), ups(AO(P, B, f); b), v, hb(P, B, f, Z, u, v, whiskR(r, f)), r, B, f)))))
+let uniq (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) (Z : *) (u v : Z -> P) (r s : u -> v) (c : whiskR(r, f) == whiskR(s, f)) : r == s
+  := tr2(sy2(un1(P, B, f, d, e, Z, u, v, r)), tr2(Con{ whiskR(r, f) | [g' c' => lA(P, B, f, d, Z, u, v, whiskR(r, f)) == lA(P, B, f, d, Z, u, v, g')] | whiskR(s, f), c | rf2(lA(P, B, f, d, Z, u, v, whiskR(r, f))) }, un1(P, B, f, d, e, Z, u, v, s)))
+coh lb1 (Z P : *) (u v : Z -> P) (r : u -> v) (w : Z -> P) (s : v -> w) (B : *) (f : P -> B) : whiskR(vcomp(r, s), f) == vcomp(whiskR(r, f), whiskR(s, f))
+coh lb2 (Z B : *) (x y : Z -> B) (r r' : x -> y) (c : r == r') (z : Z -> B) (s s' : y -> z) (e : s == s') : vcomp(r, s) == vcomp(r', s')
+coh lb3 (Z B : *) (x y : Z -> B) (c : x == y) : vcomp(abs(c), abs(sy(c))) == id2(x)
+coh lb4 (Z P : *) (u : Z -> P) (B : *) (f : P -> B) : id2(comp(u, f)) == whiskR(id2(u), f)
+coh lb5 (Z P : *) (u v : Z -> P) (c : u == v) (B : *) (f : P -> B) : abs(wr(c, f)) == whiskR(abs(c), f)
+coh lb6 (Z P : *) (u v : Z -> P) (r s : u -> v) (c : r == s) (B : *) (f : P -> B) : whiskR(r, f) == whiskR(s, f)
+coh lb7 (Z B : *) (x y : Z -> B) (c : x == y) : c == sy(sy(c))
+coh lb8 (Z B : *) (x y : Z -> B) (c : x == y) : vcomp(abs(sy(c)), abs(c)) == id2(y)
+let inv0 (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) (Z : *) (u v : Z -> P) (g : comp(u, f) -> comp(v, f)) (g' : comp(v, f) -> comp(u, f)) (i : vcomp(g, g') == id2(comp(u, f)))
+  : vcomp(lA(P, B, f, d, Z, u, v, g), lA(P, B, f, d, Z, v, u, g')) == id2(u)
+  := uniq(P, B, f, d, e, Z, u, u, vcomp(lA(P, B, f, d, Z, u, v, g), lA(P, B, f, d, Z, v, u, g')), id2(u),
+      tr2(lb1(lA(P, B, f, d, Z, u, v, g), lA(P, B, f, d, Z, v, u, g'), f), tr2(lb2(lAo(P, B, f, d, od, Z, u, v, g), lAo(P, B, f, d, od, Z, v, u, g')), tr2(i, lb4(u, f)))))
+-- f is monic: u == v over c
+let mono (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) (Z : *) (u v : Z -> P) (c : comp(u, f) == comp(v, f)) : u == v
+  := eqv(lA(P, B, f, d, Z, u, v, abs(c)), lA(P, B, f, d, Z, v, u, abs(sy(c))), inv0(P, B, f, d, od, e, Z, v, u, abs(sy(c)), abs(c), lb8(c)), lA(P, B, f, d, Z, v, u, abs(sy(c))), inv0(P, B, f, d, od, e, Z, u, v, abs(c), abs(sy(c)), lb3(c)))
+let monob (P B : *) (f : P -> B) (d : ups(AO(P, B, f); a) -> ups(AO(P, B, f); b)) (od : whiskR(d, f) == ups(AO(P, B, f); g)) (e : whiskL(ups(FO(P, B, f); h), d) == ups(FO(P, B, f); r)) (Z : *) (u v : Z -> P) (c : comp(u, f) == comp(v, f)) : wr(mono(P, B, f, d, od, e, Z, u, v, c), f) == c
+  := mK(Z, B, comp(u, f), comp(v, f), wr(mono(P, B, f, d, od, e, Z, u, v, c), f), c, tr2(lb5(mono(P, B, f, d, od, e, Z, u, v, c), f), tr2(lb6(eqvo(lA(P, B, f, d, Z, u, v, abs(c)), lA(P, B, f, d, Z, v, u, abs(sy(c))), inv0(P, B, f, d, od, e, Z, v, u, abs(sy(c)), abs(c), lb8(c)), lA(P, B, f, d, Z, v, u, abs(sy(c))), inv0(P, B, f, d, od, e, Z, u, v, abs(c), abs(sy(c)), lb3(c))), f), lAo(P, B, f, d, od, Z, u, v, abs(c)))))

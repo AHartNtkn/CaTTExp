@@ -77,7 +77,7 @@ The owner is this thread (S94).
 3. This cylinder is the cube of M, up to moving its ends (`cub`, one coherence).
 4. By the cells `dlifti` of the four uses of (arrow), r is the cube of M with its ends moved (`g1` to `g7`). Moving or whiskering a 3-cell that comes from a cell ≡ gives another such 3-cell. So r comes from a cell a ≡ b, and r ≡ gp. ∎
 
-*One more arrow* (*vignettes `192-the-object-of-arrows.ktt`, steps 1 and 2, and `193-one-more-arrow-in-a-limit.ktt`; the Rocq checker accepts all items of 192. Of 193 it accepts all but the last, `dLim`, which runs out of memory at 9 GB. `dLim` is the accepted `dLI` with the accepted `mR` for `mr`. No independent review yet*). For u, v : L → B let L′ be the last object with a map h : L′ → L and an arrow h ; u → h ; v. If L and B have c and m, so has L′ (`cLI`, `mLI`), and with them the datum of `trunc 1` (`dLim`). The lemmas take the cell m of the object of arrows as an entry `mr`, which `dLim` fills with `mR`: with the term of `mR` in their types they are too large for the Rocq checker.
+*One more arrow* (*vignettes `192-the-object-of-arrows.ktt`, steps 1 and 2, and `193-one-more-arrow-in-a-limit.ktt`; the Rocq checker accepts all items of 192. Of 193 it accepts all but the last, `dLim`, which runs out of memory at 9 GB. `dLim` is the accepted `dLI` with the accepted `mR` for `mr`. Independently reviewed, `reviews/pr4618-limits-arrow-equation-2026-12-30.md`*). For u, v : L → B let L′ be the last object with a map h : L′ → L and an arrow h ; u → h ; v. If L and B have c and m, so has L′ (`cLI`, `mLI`), and with them the datum of `trunc 1` (`dLim`). The lemmas take the cell m of the object of arrows as an entry `mr`, which `dLim` fills with `mR`: with the term of `mR` in their types they are too large for the Rocq checker.
 
 *Proof.* Let R := B/I be the object of arrows of B, and B₂(V) the free pair of parallel 2-cells, with its two ends b₀, b₁ : V → B₂(V).
 1. *Cells of type ≡ over B₂(V).* A cell S ≡ T between maps B₂(V) → A is given by its values at b₀ and b₁, if A has c and m (`KB`). By (con) it is a composite of two cells of the kind `bu`, and these depend on the values at the ends only, by m and by `hdu`. The values of `bu` at the ends are the given ones (`bu0`, `bu1`).
@@ -88,9 +88,9 @@ The owner is this thread (S94).
 
 This settles points 1 and 2 below, and point 3 is settled by the proof for 3-cells. The object R is not needed as an assumption: step 2 shows that maps from I into a 1-truncated object form a 1-truncated object.
 
-*An equation* (*vignette `194-an-equation-in-a-limit.ktt`; the Rocq checker accepts all its items. No independent review yet*). The same holds for the object of points h of L with a cell h ; u ≡ h ; v (`ecLI`, `emLI`, `edLI`). The proof is that of points 4 and 5, with point 1 (`KB`) in place of point 3.
+*An equation* (*vignette `194-an-equation-in-a-limit.ktt`; the Rocq checker accepts all its items. Read in the same review*). The same holds for the object of points h of L with a cell h ; u ≡ h ; v (`ecLI`, `emLI`, `edLI`). The proof is that of points 4 and 5, with point 1 (`KB`) in place of point 3.
 
-So each entry that a diagram adds to a limit, a leg, an arrow or an equation, keeps the datum of `trunc 1`.
+So three kinds of entry keep the datum of `trunc 1`: a leg, an arrow between two composites, and an equation between two composites. Two kinds are open: cells of dimension 2 and above between earlier arrows, and entries in an inner gap or with several inputs (ledger S94).
 
 *Left.* The statement for a whole diagram, by induction on its entries. It is a statement about signatures and not one term, so it belongs in the checker (`Trunc(C, 1)`, slice 4 of `checker-lim-mu-retirement.md`).
 

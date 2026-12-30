@@ -56,11 +56,26 @@ is taken by main or by an open PR renames its file before merging.
 | 244 | indexes up to rebracketing, on the strict surface | thread "Fill in more proof steps automatically" |
 | 245–249 | attached directed cells are not invertible, and add no invertible cells (S196) | thread "Learn from paper's free categories" |
 | 250 | 2-cells written as string diagrams | thread "Write 2-cells as string diagrams" |
-| 251–259 | inner gaps, continued: maps into a groupoid extend (251, 252), the triangle, the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
+| 251–259 | inner gaps, continued: maps into a groupoid extend (251, 252), the triangle (253), the parts of an object without an arrow (254), the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
 | 260 | the grpd_k datum of a cone of legs, k ≥ 2 | thread "Build higher groupoid conditions" |
 | 261 | closed loops as words, for `--canon` | "Compute closed terms to canonical form" |
 | 262–269 | attached directed cells, continued: maps of families over an attached arrow, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
 | 270, 271 | interchange inside a composite; maps that preserve entries, with the comparison put in | thread "Fill in more proof steps automatically" |
+| 272, 273 | data of one item do not reach another; cones with 2-cells between composites | PR 4717 |
+
+## What is kept between items
+
+Two items whose contexts begin alike share the variables of that beginning, and
+the memos of terms and types are kept from one item to the next. The entries
+`Inv(x)`, `Ps(x)`, `Mix(x)`, `Trunc(C, n)` and `Grpd(C, k)` hold in their own item
+only. So when a context opens and its entries are others than those before, the
+checker forgets the old entries, all that was built from them, and every type and
+signature that it has checked, since these may contain an inverse
+(`set_item_data` in `src/grpd.rs`; S203, vignette 272). What stays is closed (heads,
+definitions, registered data) or is a table of terms that the elaborator has
+built. Those terms are checked again where they are used. At the end of an item
+the checker refuses a term with a variable that is not in its context, and a
+context in which a type names an entry that is not before it (`own_vars`, `own_ctx`).
 
 ## The second check
 
@@ -184,7 +199,8 @@ legs in another order than on the sheet.
   `trunc n`, n ≤ 0, whether entries or registered: at n = −2, −1 by
   uniqueness of maps and cells into C, at n = 0 through P₂(C), vignettes
   189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, `src/grpd3.rs`, vignettes 72, 74, 210), a cell of level ℓ ≥ k ≥ 2
-  in the last gap into an object with a `Grpd(C, k)` entry by use_k (`src/grpdk.rs`, vignettes 212 and 236), the cone cells β
+  in the last gap into an object with a `Grpd(C, k)` entry by use_k (`src/grpdk.rs`, vignettes 212 and 236),
+  or into a cone of legs with such data (`src/grpdlim.rs`, vignette 260), the cone cells β
   and η by their constructions, Λ on cells into a cone, with or without
   arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
@@ -220,8 +236,8 @@ legs in another order than on the sheet.
   T-lim at n ≥ 2, and at n = 1 for a cone with an entry of dimension 4 or more, an equation between
   cells of type ≡, an entry in an inner gap or with several inputs, or a cell between maps
   other than a leg followed by maps, bracketed to the left, (T-init),
-  (T-hom-pt), the datum of ‖A‖_n at n ≥ 2, and the grpd_k datum of a limit except of a cone of legs at
-  k = 1. A
+  (T-hom-pt), the datum of ‖A‖_n at n ≥ 2, and the grpd_k datum of a limit
+  that is not a cone of legs. A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,
@@ -234,7 +250,9 @@ legs in another order than on the sheet.
 - **Limits.** `Lim{ diagram | θ }` over diagram contexts of
   dimension ≤ 2; its arrows are lax. A limit with entries of type ≡ (a
   pseudo pullback, say) is written as `Last{…}`. Formers `pi`, `Lam`, `beta`,
-  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), and
+  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), also for
+  a `Last{…}` whose 2-cells go between legs with or without a map after them
+  (a comma object: `f : comp(b, G) -> comp(a, F)`), and
   `betaC(L; W; c; c'; m; g)`, β on a 2-cell between cones at an object
   entry g: (Λm ▹ π_g) · β_{c'}(g) ⇛ β_c(g) · m_g, spec §6.2's J2 comparison
   read through β, with its Inv built (S74(a); arrow entries not implemented).

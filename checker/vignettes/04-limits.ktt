@@ -171,36 +171,3 @@ fail "β on cells over a lax pullback points to β_c ∗ m" (W A B C : *) (F : A
 let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)
 fail "a pullback of arbitrary objects is not known to be a set" (A B C : *) (F : A -> C) (G : B -> C)
   : id(pb(F, G)) -> id(pb(F, G)) := setid(id(pb(F, G)))
-
--- Cones whose 2-cells go between legs with or without a map after them
--- (S155 (b)): β at the 2-cell, Λ on cells and its β at a leg, rw, η
-let comma {A B C : *} (F : A -> C) (G : B -> C) := Last{ (W : *) (a : W -> A) (b : W -> B) (f : comp(b, G) -> comp(a, F)) }
-check "beta at the 2-cell" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B)
-  (p : comp(v, G) -> comp(u, F))
-  : vcomp3(whiskL(Lam(comma(F, G); W; u, v, p), pi(comma(F, G); f)), assoc'(Lam(comma(F, G); W; u, v, p), pi(comma(F, G); a), F), whiskR(beta(comma(F, G); W; u, v, p; a), F))
-   -> vcomp3(assoc'(Lam(comma(F, G); W; u, v, p), pi(comma(F, G); b), G), whiskR(beta(comma(F, G); W; u, v, p; b), G), p) := beta(comma(F, G); W; u, v, p; f)
-let inserter {A C : *} (F G : A -> C) := Last{ (W : *) (a : W -> A) (f : comp(a, G) -> comp(a, F)) }
-let into {A C : *} (F : A -> C) := Last{ (W : *) (a : W -> A) (c : W -> C) (f : comp(a, F) -> c) }
-check "into, step" (W A C : *) (F : A -> C) (u : W -> A) (v v2 : W -> C) (p : comp(u, F) -> v) (s : v -> v2)
-  : Lam(into(F); W; u, v, p) -> Lam(into(F); W; u, v2, vcomp(p, s)) := rw(s)
-check "into, step 2" (W A C : *) (F : A -> C) (u u2 : W -> A) (v : W -> C) (p : comp(u2, F) -> v) (s : u -> u2)
-  : Lam(into(F); W; u, v, vcomp(whiskR(s, F), p)) -> Lam(into(F); W; u2, v, p) := rw(s)
-check "LamC comma" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (v v2 : W -> B) (s : u -> u2) (t : v -> v2)
-  (p : comp(v, G) -> comp(u, F)) (q : comp(v2, G) -> comp(u2, F)) (m : vcomp(p, whiskR(s, F)) -> vcomp(whiskR(t, G), q))
-  : Lam(comma(F, G); W; u, v, p) -> Lam(comma(F, G); W; u2, v2, q) := LamC(comma(F, G); W; u, v, p; u2, v2, q; s, t, m)
-check "LamC inserter" (W A C : *) (F G : A -> C) (u u2 : W -> A) (s : u -> u2)
-  (p : comp(u, G) -> comp(u, F)) (q : comp(u2, G) -> comp(u2, F)) (m : vcomp(p, whiskR(s, F)) -> vcomp(whiskR(s, G), q))
-  : Lam(inserter(F, G); W; u, p) -> Lam(inserter(F, G); W; u2, q) := LamC(inserter(F, G); W; u, p; u2, q; s, m)
-check "beta of LamC at a leg" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (v v2 : W -> B) (s : u -> u2) (t : v -> v2)
-  (p : comp(v, G) -> comp(u, F)) (q : comp(v2, G) -> comp(u2, F)) (m : vcomp(p, whiskR(s, F)) -> vcomp(whiskR(t, G), q))
-  : vcomp(whiskR(LamC(comma(F, G); W; u, v, p; u2, v2, q; s, t, m), pi(comma(F, G); b)), beta(comma(F, G); W; u2, v2, q; b)) -> vcomp(beta(comma(F, G); W; u, v, p; b), t) := betaC(comma(F, G); W; u, v, p; u2, v2, q; s, t, m; b)
-fail "LamC, no m" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (v v2 : W -> B) (s : u -> u2) (t : v -> v2)
-  (p : comp(v, G) -> comp(u, F)) (q : comp(v2, G) -> comp(u2, F)) (m : vcomp(whiskR(t, G), q) -> vcomp(p, whiskR(s, F)))
-  : Lam(comma(F, G); W; u, v, p) -> Lam(comma(F, G); W; u2, v2, q) := LamC(comma(F, G); W; u, v, p; u2, v2, q; s, t, m)
-check "eta" (W A B C : *) (F : A -> C) (G : B -> C) (h : W -> comma(F, G))
-  : Lam(comma(F, G); W; comp(h, pi(comma(F, G); a)), comp(h, pi(comma(F, G); b)), vcomp3(assoc(h, pi(comma(F, G); b), G), whiskL(h, pi(comma(F, G); f)), assoc'(h, pi(comma(F, G); a), F))) -> h := eta(comma(F, G); h)
-check "eta, a source alone" (W A C : *) (F : A -> C) (h : W -> into(F))
-  : Lam(into(F); W; comp(h, pi(into(F); a)), comp(h, pi(into(F); c)), vcomp(assoc(h, pi(into(F); a), F), whiskL(h, pi(into(F); f)))) -> h := eta(into(F); h)
-let hom2 (A : *) := Last{ (W : *) (a : W -> A) (b : W -> A) (f : a -> b) }
-check "eta, no maps" (W A : *) (h : W -> hom2(A))
-  : Lam(hom2(A); W; comp(h, pi(hom2(A); a)), comp(h, pi(hom2(A); b)), whiskL(h, pi(hom2(A); f))) -> h := eta(hom2(A); h)

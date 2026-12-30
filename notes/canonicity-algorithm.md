@@ -773,7 +773,7 @@ The program says "no value" and why. The reasons that a closed point can meet:
 
 ### 8.7 Points of structures over ⋆: descent and the winding number
 
-*2026-12-30. Run (`over.rs`, `word.rs`, `over.ktt`; tests in vignette 217). The termination argument at the end is a sketch, unread.*
+*2026-12-30. Run (`over.rs`, `word.rs`, `over.ktt`; tests in vignette 217). The termination argument is at the end.*
 
 **The setting.** Δ has a carrier X with a family F over it: E, p : E → X, and the lifts. A point d : S → X with a value over it gives m : W → E and f : W → S, a cell c : m ; p ≡ f ; d, and an equivalence i : W ≡ Pb(p, d) with |i| ≡ (m, f, c). A cell r : x ≡ y between maps S → X with a value over it gives e₀ : Pb(p, x) ≡ Pb(p, y), which is what transport along r does. Write (e, s, g) for the point of Pb(p, d) with g : e ; p ≡ s ; d.
 
@@ -785,8 +785,8 @@ The program says "no value" and why. The reasons that a closed point can meet:
 2. *The cell o of a pullback at a point (e, s, g)* is g, by the β rule, with the β cells of the two maps around it.
 3. *The start.* Letters that move e are carried out first: (e, s, (k ▹ p) ; g) ≡ (e′, s, g) for k : e ≡ e′. Then comes the cell c of a value, and (z ; m, z ; f, z ▹ c) ≡ z ; |i′|.
 4. *A letter r^±1.* (e, s, g) ; |e₀| ≡ (e, s, g ; (s ◃ r)). So the point after the letter is the point before it, followed by |e₀^±1|.
-5. *A letter κ : s ≡ s′* moves s.
-6. *Change of the base point.* If the point is known over d and r starts at x, where s ; d and a ; x are the same word, then (e, s, g) is written as (e, a, g) over x, as a closure. Back from b ; d to d there is the map (pe, pb ; b, po).
+5. *A cell κ ▹ d with κ : s ≡ s′* moves s, and t stays. A letter r of Δ with maps after it, such as r ▹ d for d : X → X, is of this kind too: it is a cell of S = X, and e₀ is not used.
+6. *Change of the base point.* If the point is known over d and r starts at x, where s ; d and a ; x are the same word, then the point t ≡ (e, s, g) is written over x as (t ; pe, a, (t ▹ o) · (κ ▹ d)), with κ : t ; pb ≡ s. It is a closure whose path is read off t, and not off g. Back from b ; d to d there is the map (pe, pb ; b, po).
 
 So |i⁻¹|(e, s, g) ≡ z ; |i′| ; |e₁^±1| ; … ; |eₙ^±1| ; |i⁻¹|, and this composite is evaluated from the left. In the circle e₀ is |i⁻¹| ; s ; |i|, and everything between two s cancels.
 
@@ -808,16 +808,35 @@ So |i⁻¹|(e, s, g) ≡ z ; |i′| ; |e₁^±1| ; … ; |eₙ^±1| ; |i⁻¹|, 
 
 Then the same with a family of loops n ◃ l, for n in ℤ, that act trivially: the loop at 1 gives 0, ℓ · (1 ◃ l) · ℓ gives s(s(0)), and (1 ◃ l) · ℓ · (0 ◃ l)⁻¹ gives s(0). These use steps 2, 5 and 6. All witnesses are checked. The same file on the other side of ⊗ gives the same values, and there the Rocq table accepts all witnesses. (On the side `before` the export leaves out terms that use a letter, `checker/README.md`.)
 
-**What is refused.** Step 1 gives a word when g is built from the cells of Δ, cells between maps into S, W and E, coherences, cells o of pullbacks at points, and the cells of §8.8. It gives none for a cell of X that is refused there, for example by (eqv) from an arrow. Also refused, without an obstruction that I know: transport along an arrow of X (its value is the map h of the arrow's value), cartesian families, recursion out of a structure over ⋆, a value over a map d that is not reached by step 6, and Δ over Core(Z).
+**What is refused.** Step 1 gives a word when g is built from the cells of Δ, cells between maps into S, W and E, coherences, cells o of pullbacks at points, and the cells of §8.8. It gives none for a cell of X that is a letter there, or for a coherence that uses the inverse of an equivalence, such as |i⁻¹| ; (|i| ; f) ≡ f. Also refused, without an obstruction that I know: transport along an arrow of X (its value is the map h of the arrow's value), cartesian families, recursion out of a structure over ⋆, a value over a map d that is not reached by step 6, and Δ over Core(Z).
 
-**Termination** *(conditional; the condition is not proved).* Order the letters of Δ by their place in the signature. In |i⁻¹|(e, s, g) let M(g) be the multiset of the letters r^±1 in the word of g. Step 4 takes the last letter r away, and evaluates |e₀^±1| at a point with the word g′ that is left. Steps 2, 3 and 5 take away an atom that is no letter, and step 6 makes a closure. If M is empty, the value is z.
+**Termination** *(the version for S and W over Γ is read, X-1 to X-3 of the review file. The version here is more general. It is read too, and Y-1 to Y-3 are written in).* Order the letters of Δ by their place in the signature. In a word in X, call an atom u ▹ r_j^±1 ▹ w *active* if w is empty. Only active atoms are letters for step 4. The others are moved by step 5. Let ρ(g) be the largest active letter in the word of g, that is, the one that comes latest in the order, or 0 if there is none.
 
-- *Letters of e₀.* The value of r may not mention r. The checker asks this for the whole value, and Rocq for w, c and every inverse datum: they are weakenings from the entries before r (U-2 of the review file, settled; tests in vignette 217 and `rocq/Tests/Refused.v`). So all letters of Δ in e₀[υ] are components υ_q with q before r. The entry r stands inside the term υ_q too, since the term contains Δ, but not as a letter.
-- *The condition (U-3).* Let g₁ be the word at a use of |i⁻¹| that the evaluation of |e₀^±1| at (e, s, g′) reaches. **The letters of g₁ that are not before r are letters of g′, each with at most the multiplicity it has there.** Then M(g₁) < M(g) in the multiset order, since r is gone and what is new is before r. This order is well-founded, so with the condition the evaluation ends, by the induction of §8.5.
+*Condition (P).* For each entry d : S → X with a value over it, with object W, and for each end x : S → X of a letter with a value over it, the points of S and of W hold no path of X: S and W are not made from a pullback over X. They may be a carrier or a total object E. A point of E is z ; m with z in some W, so under (P) it holds no path either. (S and W over Γ are a special case. X-2 asks about Δ := (X over ⋆ ; c : ⊤ → X over ℤ ; d : X → X over El_X ; r : c ≡ c over the successor), where S = X and W = E. This satisfies (P).)
 
-*Why the condition should hold.* e₀ is a term over the entries before r. There X, E and p are variables, and the point e of Pb(p, x) is one too. So e ; p is a point of X on which nothing is known but the one path g : e ; p ≡ s ; x. In the graph of points and paths, e ; p has one edge. A reduced word goes through such a point only at its ends, so it uses g at most once. *What is missing* is that every path which e₀ makes has a reduced word over that open context, that is, §8.8 for open terms with E as a variable, and that the evaluation at closed points follows it. The multiplicity can fail for a word that is not reduced, such as g⁻¹ · k · g with k : e ; p ≡ e ; p. So the cancelling in step 1 is needed for the proof and not only for speed.
+*Claim.* Under (P), the evaluation of |i⁻¹| at a point (e, s, g) with computable e and s, and with a word for g, ends: in a value, or in a refusal of the list above. This is about the clauses without the step limit of §8.6.
 
-That some algorithm finds the value does not depend on this: canonicity gives a value with a witness, and a search finds it (§6.0).
+*Letters of e₀.* The value of r may not mention r. The checker asks this for the whole value, and Rocq for w, c and every inverse datum: they are weakenings from the entries before r (U-2 of the review file, settled; tests in vignette 217 and `rocq/Tests/Refused.v`). So all letters in e₀[υ] are components υ_q with q before r. The entry r stands inside the term υ_q too, since the term contains Δ, but not as a letter.
+
+*What is evaluated does not contain g.* Steps 3 to 6 make a term t with (e, s, g) ≡ t, from left to right: z ; |i′| at the start, then |e₁^±1| for a letter, a map (pe, pb ; b, po) for a base change downwards, and the closure of step 6 upwards. In all of them the earlier point comes in as t and not as (e, s, g).
+
+*What comes back in step 6.* The path of the closure is (t ▹ o) · (κ ▹ d) with κ : t ; pb ≡ s. Here κ is a cell of S, so every atom of κ ▹ d ends in d, and none is active (Y-1). It can hold r, as r ▹ d, but that never leads to e₀ again.
+
+*A map after a path makes no letter active* (Y-2). Only clause 3 of §8.8 replaces a letter by a cell σ_ℓ, and only for a map [σ] out of the letter's own first structure. For a letter of Δ this would be recursion out of a structure over ⋆, which is refused (above, and in `con.rs`, where `read` asks for a structure with no value over ⋆). For a letter of another structure, σ_ℓ is a part of g or of some e_j. Its active letters are counted in ρ(g), or come before r_j by the paragraph on e₀.
+
+*Proof of the claim,* by induction on ρ(g) = r. Let 𝒞 be the points that are computable in the sense of §8.5, where a point of E is z ; m or a given one with z in 𝒞, and a point (e, s, g) of Pb(p, d) has e and s in 𝒞 and a word for g **with all active letters before r**. By the induction hypothesis |i⁻¹| takes a point of 𝒞 to a point of W in 𝒞.
+- z ; |i′| is in 𝒞, since its path is z ▹ c′, and c′ is no letter.
+- Let v be in 𝒞 and let r_j be an active letter of g. Its e_j is a term over the entries before r_j, and r_j is r or before it. So all letters in e_j are before r, and the induction on terms of §8.5 shows that |e_j^±1| takes v to a point of 𝒞. The new clauses are |i⁻¹|, which is the induction hypothesis, and maps into Pb(p, d) and E. A path that such a map makes has a word by §8.8, in the letters of e_j and of the paths in v. A map after a path only makes letters inactive.
+- Step 5 does not change t. Step 6 gives a closure in 𝒞, by the last paragraph. By (P) its base point a holds no path, so a is in 𝒞. The downward change gives t ; (pe, pb ; b, po), whose path is that of t.
+- So t is a point of 𝒞. The last step is |i⁻¹| at t, and it ends by the induction hypothesis. If ρ(g) = 0, then t is z ; |i′| up to steps 5 and 6, and the value is z. ∎
+
+A cell that has no clause can stand in a word as an atom that moves neither e nor s. Then the program refuses, which is the second case of the claim.
+
+*Without (P)* the claim is open, for S and for W (Y-3). If S = Pb(p, x), the base point s has a path of its own, with letters that ρ(g) does not count, and e_j can use this path. For W the example is a further entry d₂ : X → X over d₁ ; El_X, where W = Pb(p, d₁). To count the letters in these inner paths too is not enough: the step from r to letters before r fails, since e_r is applied to a point that can hold r. A case to test a proof on (by hand, not checked): let W over c be the object of (y, g, e) with g : y ≡ y and e over y, and let e_r(y, g, e) := (y, g, g · e). Then e_r at (c, r, z) needs e_r at z. This ends since z is nested less deep. So a proof needs an induction on the depth of the nesting, and has to show that e_r does not raise it, or bound how much.
+
+*Tests* (vignette 261). In the example of X-2, the point 0 over d(c) is moved along refl, r ▹ d, (r ▹ d)², l, and words in r ▹ d and l^±1, where l : c ; d ≡ c ; d is a loop that acts trivially. The longest is (r ▹ d) · l · (r ▹ d) · l⁻¹ · (r ▹ d)⁻¹, with two base changes upwards. The value is the point 0 of E each time.
+
+That some algorithm finds the value does not depend on this argument: canonicity gives a value with a witness, and a search finds it (§6.0).
 
 ### 8.8 Closed cells as words
 
@@ -825,12 +844,13 @@ That some algorithm finds the value does not depend on this: canonicity gives a 
 
 **The result.** A closed cell c : u ≡ v between maps is a word: a composite of generators g^±1, each whiskered by maps, with associativity and units between them. `kcheck --canon` prints the word, and the checker types the witness c ≡ word. §7 has a clause for each former. Here three of its clauses, for (nat), (unit) and (≡), are the one principle of §8.3: to have l(e) ≡ r(e) at every end e, it is enough to have it at δ.
 
-**The clauses.** Coherences and cells of pullbacks are in §8.7, steps 1 and 2. For a map u(τ⃗) that ends in an operation τ_d, let N_u : u(σ⃗) ; h_X ≡ u(τ⃗) be made from h_d and the naturality cell σ_d⟨h⟩ ≡ σ_d ; h_X.
+**The clauses.** Coherences and cells of pullbacks are in §8.7, steps 1 and 2. For a composite u(τ⃗) of maps that do not vary and then operations τ_d, let N_u : u(σ⃗) ; h_X ≡ u(τ⃗) be made from the h_d and the naturality cells σ_d⟨h⟩ ≡ σ_d ; h_X. Here h_X goes to the left past one operation after the other. So N_u exists only if every operation after the first starts at a carrier Y, where h_X becomes h_Y. At another source S⃗ it becomes S⃗⟨h⟩, and the cell stays a letter.
 1. *At the point:* p⦃δ⦄ ≡ p, by (con-β).
 2. *(mor), at a cell type u ≡ v of maps into a carrier X:* p⟨h⟩ ≡ N_u⁻¹ ; ((p ▹ h_X) ; N_v). A side can also be q⟨h⟩ itself or a composite that ends in h_X. So a naturality cell that the user writes becomes the program's own one, and that one is a generator.
 3. *A map out of a first structure after a cell of it:* υ_r ▹ [σ] ≡ N_u ; (σ_r ; N_v⁻¹). It follows from clause 2 at h = [σ] and the β entry υ_r⟨[σ]⟩ ≡ σ_r.
 4. *(≡), at a cell k : t ≡ y between maps:* p⦃y, k⦄ ≡ K_u⁻¹ ; (p ; K_v), where K_u : u(t) ≡ u(y) has k at every y in the composite u.
-5. *(lift), after a generator:* υ_d ▹ p⦃h⦄ ≡ M_u ; ((υ_d ▹ p) ; M_v⁻¹), where M : υ_d ; h_X ≡ υ_d ; [τ] is made from h_d and the β cell of [τ]. So a uniqueness cell is computed at the points of the structure, as [τ] is.
+5. *(lift), after generators:* w ▹ p⦃h⦄ ≡ M_u ; ((w ▹ p) ; M_v⁻¹), for a composite w of generators υ_d. A side u of the cell is a composite in which h_X stands once, or not at all. Let s be the composite of the maps before h_X in w ; u, back to a generator from an object that is no carrier. All these maps have to be generators. Then M_u is N_s at h followed by N_s⁻¹ at [τ], with N_s : s ; h_X ≡ s(τ⃗) from clause 2, taken at the morphism (τ⃗, h). If a side has no h_X, there is no M. If the ends have enough generators, w is empty. So a uniqueness cell is computed at the points of the structure, as [τ] is.
+6. *(eqv), at an arrow t with a cell e : t ≡ |c|:* eqv(t, …) ≡ c, because the two cells have equal arrows (vignette 218). Such a c is found for t = |c|, and for a coherence whose arrows all have one: it is the same coherence between cells of type ≡.
 
 nat_c(h) of §7.2 went by recursion on the term c. Clause 2 does not: at the identity morphism both sides are p, and the rest is (con).
 
@@ -843,26 +863,30 @@ nat_c(h) of §7.2 went by recursion on the term c. Clause 2 does not: at the ide
 | (r · r⁻¹)⟨f⟩ | 1 |
 | β⁻¹ · (r ▹ f) · β, with a naturality cell written by hand | r · r |
 | r · r moved along r | r · r |
+| r at x ; s ≡ x ; s, under a map to the circle with r ↦ r · r | r · r |
+| eqv(\|r\| ; \|r\|, …) | r · r |
 | υ_x ▹ U between β cells, for the uniqueness cell U : [x] ≡ [x] that has r at the point | r⁻¹ |
+| x ▹ U, x ; s ▹ U and x ; s ; s ▹ U, for the uniqueness cell U that has r at the point x, where s goes to the map of degree two | r⁻¹, r⁻¹ · r⁻¹ and r⁻⁴ |
+| a uniqueness cell with x ; s in its ends, or with s there and after x | r⁻¹ · r⁻¹, and r · r in the other direction |
 
 The same loops in the circle with the family of §8.7 have the winding numbers 2, 4, 0, 2, 2 and −1. The Rocq table accepts every witness that can be exported. Those that use a letter of a family on the side `before` can not (`checker/README.md`).
 
 **Termination.** *Claim.* Without cells of pullbacks at points, every cell has a word, and the clauses find it in finitely many steps. Take the maps and cells for which there is no clause as generators.
 
 *Proof.* Call a cell good if it has a word. Call a map h good if c ▹ h is good for every good c, and also h ▹ c, so that whiskering by h changes a word into a word. By induction on terms, every cell and every map is good:
-- a generator, a variable, and a map without a clause are good, because the letter whiskered by the map is a letter. A composite of good maps is good. A coherence is a composite of whiskered parts, so it is good;
+- a variable and a map without a clause are good, because the letter whiskered by the map is a letter. A composite of good maps is good. A coherence is a composite of whiskered parts, so it is good, or it is a letter itself;
+- *a generator υ_d* is good on the right. On the left clause 5 can apply to a letter p⦃h⦄, and gives w ▹ p with M_u and M_v. Here the induction is on the letter and not on the map (V-1): **every letter of the word of a term is that term or is built from proper parts of it,** by the cells N, M and β of the clauses. Each clause keeps this, since it uses parts only. So the letters of the word of p are smaller than p⦃h⦄, and M is made from h_d, which is a part too;
 - *[σ] from a first structure:* the letters of c are υ_r^±1, or have no clause with [σ]. Clause 3 replaces υ_r ▹ [σ] by σ_r and N. The parts σ_r and h_d of these are parts of the term [σ], so they are good;
 - *clause 2:* p, h_X and h_d are parts of the term. So p has a word, and p ▹ h_X has one because h_X is good. The naturality cell in N is a generator. For a side q⟨h⟩ there is one more generator, the β cell;
-- *clause 4:* p and k are parts of the term. *Clause 5:* p and h_d are, and υ_d ▹ p has a word since p does.
+- *clause 4:* p and k are parts of the term. *Clause 6:* c is made from parts of t.
 
 A word is finite, and a clause is used once for each letter of a part. ∎
 
 With cells of pullbacks at points, the claim is relative to §§8.5 and 8.7, because step 2 evaluates the point.
 
 **What is left as a generator.** These cells have a value, but the program keeps them as letters, and §8.7 refuses a path that goes through one of them:
-- (eqv) from an arrow, where E1 of §7.2 gives the word of the arrow;
-- (mor) at a side in which an operation τ_d is not the last map of the composite;
-- (lift) after a point that is no generator, and at a side in which h_X is not the first map;
+- (eqv) from an arrow that clause 6 does not take to a cell, with its inverse data l and r, and the cells that an Inv rule gives (E3 of §7.2);
+- (lift) after a point that is no composite of generators, or with another map before h_X in an end;
 - cells into a last structure, except pullbacks, and cells of (arrow);
 - cells between multimaps with several inputs or none, cells between cells, and directed cells. Clauses 2 and 4 use only (con), so they have the same form there.
 
@@ -873,8 +897,10 @@ With cells of pullbacks at points, the claim is relative to §§8.5 and 8.7, bec
 | ~~Implement the clauses for points, with unfolding first (B4), and check the witnesses with the checker~~ | done 2026-12-30, §8 |
 | The refusals of §§8.6 and 8.7 | "Compute closed terms to canonical form" |
 | A reading of §8.5 | first reading: `reviews/canon-termination-reading-2026-12-30.md`. done twice: T-1 to T-3, S-1, S-2 and U-1 are written in |
-| Termination for §8.7: prove condition U-3 | "Compute closed terms to canonical form" |
-| A reading of §8.8 | "Check kernel derivations and decidability" |
+| ~~A reading of §8.8~~ | done, V-1 and V-2 written in. Clause 6 and composites of several operations in clause 2 are newer |
+| ~~A reading of the termination proof of §8.7~~ | done, X-1 to X-3 written in |
+| ~~A reading of the version of the termination proof of §8.7 with (P)~~ | done (fifth reading), Y-1 to Y-3 written in |
+| Termination of §8.7 without condition (P): S or W made from a pullback over X | "Compute closed terms to canonical form" |
 | ~~B1–B5~~ | written in |
 | An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7, read (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`), with E1–E5 written in. **Cells of type ≡ between maps run** (§8.8). Left: the list at the end of §8.8, and the tests 2 and 4 of §7.5: "Compute closed terms to canonical form" |
 | Computing with descent | §6 (argued, unread). **The winding number runs** (§8.7). Left: §6.4 items 2–3, and item 1 as the row above: "Compute closed terms to canonical form" |

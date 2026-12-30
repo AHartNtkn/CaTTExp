@@ -663,6 +663,9 @@ impl Checker {
         if let Some(k) = self.grpdk_level(t)? {
             return self.grpdk_inv(t, k).map(Some);
         }
+        if let Some(b) = self.cone_grpdk_at(t)? {
+            return self.cone_grpdk_inv(t, b).map(Some);
+        }
         let tt = self.infer(t)?;
         let Ty::Arr(b, _, _) = self.st.tyd(tt).clone() else { return Ok(None) };
         if b == self.st.star {
@@ -701,7 +704,7 @@ impl Checker {
         if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
             return Ok(false);
         }
-        if self.grpdk_level(t)?.is_some() {
+        if self.grpdk_level(t)?.is_some() || self.cone_grpdk_at(t)?.is_some() {
             return Ok(true);
         }
         let mut ty = self.infer(t)?;
@@ -747,6 +750,10 @@ impl Checker {
         // a cell of level ≥ k into an object with the grpd_k datum, k ≥ 2 (grpdk.rs);
         // before the next route, which takes every other cell of `datum_target`
         if let Some(r) = self.grpdk_try(t)? {
+            return Ok(r);
+        }
+        // a cell of level ≥ 2 into a cone of legs with grpd_k data (grpdlim.rs)
+        if let Some(r) = self.cone_grpdk_try(t)? {
             return Ok(r);
         }
         // and above level 1, through the cells after I (grpd2.rs, grpd3.rs)
@@ -1195,6 +1202,17 @@ impl Checker {
         let mut sig = self.sphere_args(b);
         sig.push(x);
         self.st.tm(Tm::Coh(h, sig))
+    }
+
+    /// |c| in the gap of the type t, for c between maps
+    pub(crate) fn abs_like(&mut self, c: TmId, t: TyId) -> R<TmId> {
+        if !matches!(self.st.tyd(t), Ty::Gap(..)) {
+            return self.coh_abs(c);
+        }
+        let (b, x, y) = self.cell_parts(t, "|c|")?;
+        let r = self.abs_first(b, x, y, c);
+        self.infer(r)?;
+        Ok(r)
     }
 
     /// |c| in the first gap, for c : x ≡ y between maps

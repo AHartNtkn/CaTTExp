@@ -276,7 +276,7 @@ So the attached arrow is invertible at no point of P. This is Theorem 3 at the g
 
 | Statement | What is missing |
 |---|---|
-| Theorem 3 in full: every invertible arrow between objects of B comes from B | A map *out of* a family that is glued over the attached arrow, over the base (see below). Theorem 2 reads an arrow of C from its chain in this way, and so does Proposition 9 |
+| Theorem 3 in full: every invertible arrow between objects of B comes from B | A map *out of* a family that is glued over the attached arrow, over the base. This is checked now (see below), but not yet used for Theorem 3. Theorem 2 reads an arrow of C from its chain in this way, and so does Proposition 9 |
 | Theorem 7 (k = 2), also at the generator | The same, by the route above. The degree map now goes to an object with one point and a 2-cell on its identity. The family over it needs a map out of I × Z, for I the walking arrow, that is given by its ends and an arrow between them |
 | Theorem 10 and Proposition 9 | The same, over M_k. Then Lemmas 11 and 12, which use Theorem F of `segal-families-by-modules.md` over Boolean matrices. That theorem is not in the checker |
 
@@ -290,7 +290,27 @@ The missing statement is one theorem: **(universal) at →**, Proposition 2 of [
 
 *The proof* is the one of Proposition 2. The map is a section of Π(E, Z) over C. On B it sends a point e, with an arrow from its image to y, to f of its transport. On r it is an arrow over an identity, given by ν, followed by the arrow that goes with restriction along r. On the way, transport along an identity is shown to be the identity in every family, with no hypothesis.
 
-*What is left of S200:* that the map E → Z can be taken over a base when f and ν are, and that it is determined by its data. The proof of Theorem 3 needs the first, for maps of families over C.
+**Such maps can also be taken over the base, for any two maps to it** (2026-12-31, vignettes [262](../checker/vignettes/262-maps-from-a-comma-with-their-images.ktt) to [266](../checker/vignettes/266-maps-over-the-base-out-of-an-object-over-an-attached-arrow.ktt)). Again no rule is added.
+
+> **Checked (`rel`, `relq`, `relb`, `relc`).** Let C be B with an arrow r : a ; i → b ; i attached along a, b : P → B. Let p : E → C and q : Z → C be any maps. Neither has to be a family. Write E ↓ x for the comma of p and x. Its points are a point e of E, a point w, and an arrow p(e) → x(w). Take these data.
+>
+> - A map E ↓ i → Z over B.
+> - A map E ↓ (a ; i) × (free arrow) → Z whose image in C runs along r. At the start it agrees with the first map at a. At the end it agrees with the first map at b, after r.
+>
+> Then there is a map E → Z over C. At a point e over a point of B it is the first map at e and the identity arrow, and the two images in C agree there.
+
+*Example:* let p and q be two functors to the walking arrow. A functor E → Z over it is given by three things. One is a functor E₀ → Z₀. One is a functor E ↓ 1 → Z₁, defined on every object of E together with its arrow to 1. The last is a natural arrow on E₀ over 0 → 1, from the first functor to the second.
+
+*The proof* replaces Π(p, Z) by a new object. A point of it is a point x of C and a map from E ↓ x to Z that lands over one point y of C, and y is recorded. So a point has two images x and y in C. On r the section is a composite of two arrows, over (identity, r) and over (r, identity). So it lies over r on both sides, and x and y are both the identity of C.
+
+*A plan for Theorem 3 from this. The plan is not checked, except for the lemma in step 3.* Let c : i x ≡ i y in C. The goal is u : x ≡ y with i(u) ≡ c.
+1. Give each arrow f : i x → i z of C a degree, which is a point of the free arrow D = (0 → 1). Take the family over C with the fibre D over B, in which r is constant with value 1. The degree of f is the transport of 0 along f. An identity has degree 0, and f ; r has degree 1.
+2. Let K be B and C joined by an arrow λ(b) : b → i(b) for each b. It is the total object of the family over D with the fibres B and C and with i as its transport. It has a map to C, which is transport to the end 1. Take E → C to be i x. Send (f : i x → i z) to the point of K that is the transport of the old point z along 0 → deg f. By `rel` this gives a map E → K over C. At (x, identity) it is the old point x. At (y, c) it lies over the same point of D, so deg c = 0, and it is the old point y. So the old points x and y are equal in K, over c.
+3. Equal old points of K come from equal points of B. For any map q : K → D with fibre P₀ over 0, the map P₀ → K reflects cells ≡, because loops at 0 in D are trivial. **This step is checked** for any K, and with the image in C (`lo`, `oP`, `oV`, `oVx`, vignettes [267](../checker/vignettes/267-loops-at-the-start-of-the-free-arrow.ktt) and [268](../checker/vignettes/268-equal-points-over-the-start-come-from-equal-points.ktt)). The image of u under i is c, up to a cell at each end that depends only on the point. Applying the result to c changed by these cells removes them.
+
+This plan replaces one that used the arrows out of a point as a family over C. Neither that family nor a second copy of `rel` is needed now. K could also be written as an object of partial maps (§4.1), but the checker refuses that signature: an entry on the fibre over 0 is contravariant in the base. K as a total object avoids this, so no rule is asked for.
+
+*What is left of S200:* steps 1 and 2 of this plan, and putting the three together. Then Theorems 7 and 10. The last part of (universal) at →, that the map is determined by its data, is also open. Theorem 3 does not need it.
 
 ## 8. Open
 

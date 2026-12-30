@@ -74,3 +74,34 @@ The three cases of (con) and their names match sheet §6. (mor) has the conditio
 | T-3 | computability at last structures as a greatest fixed point, and the coinduction step for (lift) into them |
 | S-1 | correct §8.3 on (lift), and list the refusal or extend clause 6 |
 | S-2 | complete §8.6 |
+
+## Second reading: the rewritten §8.5, and the sketch in §8.7
+
+*2026-12-30, after PR 4692.*
+
+### §8.5: holds, with one change to the measure
+
+T-2, T-3, S-1 and S-2 are written in correctly. The least and greatest fixed points are stated. The lemma is relative to points below p(v⃗). The case of [σ] from a first structure is by induction on the derivation, and the one into a last structure is by coinduction. §8.6 now lists the refusals.
+
+**U-1. The order of the last two components.** The measure is (inputs that mention the end, target, value). It fails at an infinitary source.
+
+Take T = μ(X; sup : (N\X) → X) and x = sup(f). Clause 4 goes to f at the source N\X, where the target is smaller and the value is the same. The case A\F then evaluates f at a point n and goes to (f at n)⦃e⦄ at the target X, that is, T again. So the second component goes *up*, from N\X back to T, while only the third goes down. The text says that this point "is below x", which is true, but the lexicographic order looks at the target first.
+
+**Repair:** put the value before the target, as (inputs that mention the end, value, target), where the value is the point of the nearest enclosing first structure. Or, more simply, use induction on the derivation that the point is computable at T. That derivation already contains the steps through N\X, and every step of the lemma goes to a proper part of it. With either repair, every case of the proof goes through as written.
+
+### §8.7: the order is the right kind, and the claim needs two conditions
+
+The multiset order (Dershowitz–Manna) on the letters r^±1, ordered by their place in Δ, is well-founded. Step 4 removes the last letter r, and a recursive call may add any finite number of letters smaller than r. Several calls on g′, each with a smaller multiset, are fine. Duplicating g′ *across sibling calls* does no harm. Steps 2 and 3 treat o and c as atoms, not letters. So the start (z ; m, z ; f, z ▹ c) is cancelled at once, and M counts only the letters.
+
+Two things decide whether the claim "the inverse data of r brings in only earlier letters" holds:
+
+1. **r must not occur in its own over-data, except through its ends.** The sheet allows r ▹ El only "for an earlier cell r". But in Rocq the over-data of a cell entry is typed by `over_ctx (from_declaration es)`, and `from_declaration es` = S (index of the declaration) includes the declared entry itself. So a term w, c or i that uses r as a cell seems to pass placement. If e₀ or its inverse data contains the letter r, step 4 can meet r again with the same multiset. The proof has to say that r occurs there only through its ends, and Rocq should check it, or argue why `over_ctx` already excludes it.
+2. **Linearity inside one word.** "Points whose words consist of g′ and letters before r" has to hold as *multisets*. A letter q > r may occur in g′, since a path may use letters in any order. If one recursive call could get a word that contains g′ twice in a single path, then q would occur twice, and the order would not go down. This is part of the invariant that §8.7 already names as missing ("g has a word", kept by every rule). Its statement should include: *the letters ≥ r in a new word are at most those of g′, with their multiplicity.*
+
+The rest of the sketch is consistent with the code as described. Step 6 builds a closure and adds no letter. Step 5 moves s with a κ, which is not a letter of Δ.
+
+| Item | Status |
+|---|---|
+| U-1 | put the value before the target in the measure of §8.5, or use induction on the derivation of computability |
+| U-2 | §8.7: show that r occurs in its own over-data only through its ends, and check it in Rocq or argue that `over_ctx` excludes it |
+| U-3 | §8.7: state the invariant with multiplicities for the letters ≥ r |

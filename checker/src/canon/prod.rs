@@ -118,7 +118,7 @@ impl<'a> Pts<'a> {
     }
 
     /// |c⁻¹|(v) ≡ x, from e : v ≡ |c|(x)
-    fn cancel(&mut self, c: TmId, e: W, x: &V) -> R<W> {
+    pub(super) fn cancel(&mut self, c: TmId, e: W, x: &V) -> R<W> {
         let (a, b) = self.sides(c)?;
         let ac = self.ck.coh_abs(c)?;
         let ci = self.ck.eqv_sym(c)?;

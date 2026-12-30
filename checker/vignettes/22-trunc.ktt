@@ -1,12 +1,13 @@
--- Vignette 18. Truncation is defined (ledger S74, spec §9.1): a declared
--- `(C : *)^{trunc n}` is the telescope (C : *)^{grpd max(n+1,1)} and
--- fill_C : u₀ → v₀, the filler of the universal parallel pair of level n + 1
--- over P_{n+2}(C) := lim over ∂D^{n+2} of const C (plus ctr_C : ⊤ → C at
--- n = −2). fill_C is an implicit parameter in scope by that name; a use of a
--- definition supplies it from the argument: the declared filler, or a filler
--- term the producer builds (T-lim at n ≤ −1, T-cum from registered lemmas),
--- whose type the kernel checks. Every other derived truncation (T-init, the
--- squash's own sq, T-lim at n ≥ 0) is refused (S94): there is no witness atom.
+-- Vignette 18. Truncation is defined (ledger S74, sheet §9): an entry
+-- `(t : Trunc(C, n))` is the datum t.s : P_{n+2}(C) → C_mC, t.e : comp(t.s,
+-- δ_n) ≡ id (at n = −2, t.s : ⊤ → C and t.e : comp(!, t.s) ≡ id), with
+-- P_{n+2}(C) := lim over ∂D^{n+2} of const C. `t.fill`, the filler of the
+-- universal parallel pair of level n + 1, and `t.ctr` are derived from it
+-- (at n = −2 and −1; n = 0 needs β of P₂(C) at its arrow entries and is
+-- refused, S94). A use of a definition supplies a datum parameter from the
+-- argument's own entries; a filler is also built by T-lim at n ≤ −1 and T-cum
+-- from registered lemmas, and the kernel checks its type. Every other derived
+-- truncation (T-init, the squash's own sq, T-lim at n ≥ 0) is refused (S94).
 import "prelude.ktt"
 
 let top := Lim{ | }

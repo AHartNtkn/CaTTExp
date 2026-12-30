@@ -190,10 +190,11 @@ pub struct Checker {
     pub ax: crate::approx::ApproxState,
     pub surface: bool,
     pub fill_stats: crate::fill::FillStats,
-    /// S74: a declared `(C : *)^{trunc n}` of an open context elaborates to
-    /// C with grpd_{max(n+1,1)} and the filler variable fill_C (plus ctr_C at
-    /// n = −2): C ↦ (n, fill_C, ctr_C)
+    /// a cache: C ↦ (n, fill_C, ctr_C), the filler and the centre derived
+    /// from C's `Trunc(C, n)` entries by `fill_from_datum`
     pub trunc_fill: HashMap<VarId, (i32, TmId, Option<TmId>)>,
+    /// the entries (n, s_C, ε_C) of a `Trunc(C, n)` datum
+    pub trunc_datum: HashMap<VarId, (i32, TmId, TmId)>,
     /// S74(c′): registered cumulativity lemmas (`-- kcheck: trunc-cum NAME`):
     /// level d ↦ (C, fill at d, body : fill at d + 1), a checked let whose
     /// only parameters are C (with at most a grpd₁ datum) and its filler
@@ -290,6 +291,7 @@ impl Checker {
             surface: false,
             fill_stats: Default::default(),
             trunc_fill: HashMap::new(),
+            trunc_datum: HashMap::new(),
             trunc_cum: HashMap::new(),
             slot_heads: crate::fxmap::HashSet::new(),
             slot_l: HashMap::new(),
@@ -2301,10 +2303,10 @@ impl Checker {
 
 
     // ---------------------------------------------------------------
-    // S74: truncation is defined. `C : ⋆^{≤n}` is C with the filler entry
-    // fill : u₀ → v₀ over P_{n+2}(C) (spec §9.1), plus ctr : ⊤ → C at
-    // n = −2, written `(t : Trunc(C, n))`. Every use is a witness term
-    // (`trunc_witness`), whose type is re-checked.
+    // S74: truncation is defined. `C : ⋆^{≤n}` is C with the sheet's datum
+    // (s_C, ε_C) of §9, written `(t : Trunc(C, n))`. The filler and the
+    // centre are derived from it (`fill_from_datum`); every use is a
+    // witness term (`trunc_witness`), whose type is re-checked.
 
     /// P_m(C) := lim_{(∂Dᵐ)°}(const C) for m = 1, 2, 3, and its universal
     /// parallel pair (u₀, v₀) of level m − 1.
@@ -2380,12 +2382,180 @@ impl Checker {
     }
 
 
+    /// C_mC := [⟦Dᵐ⟧, C]; only m = 0 (C itself) so far (sheet §9)
+    pub fn cm(&mut self, c: TmId, m: u32) -> R<TmId> {
+        if m == 0 {
+            Ok(c)
+        } else {
+            Err(format!("C_{}C := [⟦D^{}⟧, C] is not built yet, so the datum of trunc {} is not either (S94)", m, m, m))
+        }
+    }
+
+    /// the map ! : X → ⊤
+    pub fn bang(&mut self, x: TmId) -> R<TmId> {
+        let t = self.top_obj();
+        let Tm::Sg(_, bt, _) = self.st.tmd(t).clone() else { return Err("internal: ⊤".into()) };
+        let r = self.st.tm(Tm::Sg(SgK::Lift(0), bt, vec![x]));
+        self.infer(r)?;
+        Ok(r)
+    }
+
+    /// δ_n : C_mC → P_{n+2}(C), x ↦ (x, x) at n = −1 and (1_x, 1_x) at n = 0
+    /// (sheet §9)
+    pub fn delta(&mut self, c: TmId, n: i32) -> R<TmId> {
+        if n < -1 {
+            return Err("internal: δ_n at n = −2 is the map to ⊤".into());
+        }
+        let (p, _, _) = self.pn(c, (n + 2) as u32)?;
+        let Tm::Sg(SgK::Car(0), b, _) = self.st.tmd(p).clone() else { return Err("internal: P_m(C)".into()) };
+        let i = self.id(c)?;
+        let sg = match n {
+            -1 => vec![c, i, i],
+            0 => {
+                let ii = self.comp(i, i)?;
+                let ii = self.tglue(i, ii)?;
+                vec![c, i, i, ii, ii]
+            }
+            _ => return Err(format!("δ_{} is not built yet (S94)", n)),
+        };
+        let d = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg));
+        self.infer(d).map_err(|e| format!("δ_{}: {}", n, e))?;
+        Ok(d)
+    }
+
+    /// The type of the first entry s_C of `Trunc(C, n)`: P_{n+2}(C) → C_mC,
+    /// and ⊤ → C at n = −2
+    pub fn trunc_s_ty(&mut self, c: TmId, n: i32) -> R<TyId> {
+        if n <= -2 {
+            return Ok(self.ctr_ty(c));
+        }
+        let (p, _, _) = self.pn(c, (n + 2) as u32)?;
+        let t = self.cm(c, n.max(0) as u32)?;
+        Ok(self.map_ty(p, t))
+    }
+
+    /// The type of the second entry ε_C: δ_n ∘ s_C ≡ 1, and s_C ∘ ! ≡ 1_C at
+    /// n = −2
+    pub fn trunc_e_ty(&mut self, c: TmId, n: i32, s: TmId) -> R<TyId> {
+        let (x, l) = if n <= -2 {
+            let b = self.bang(c)?;
+            (c, self.comp(b, s)?)
+        } else {
+            let (p, _, _) = self.pn(c, (n + 2) as u32)?;
+            let d = self.delta(c, n)?;
+            (p, self.comp(s, d)?)
+        };
+        let i = self.id(x)?;
+        let t = self.map_ty(x, x);
+        Ok(self.st.ty(Ty::Eqv(t, l, i)))
+    }
+
+    /// x → y by one coherence head, when the two have one normal form
+    fn tglue(&mut self, x: TmId, y: TmId) -> R<TmId> {
+        if x == y {
+            return self.id(x);
+        }
+        let t = self.infer(x)?;
+        self.insert_head(t, x, y)
+    }
+
+    /// a composite of a path of cells
+    fn tchain(&mut self, cs: &[TmId]) -> R<TmId> {
+        let mut r = cs[0];
+        for &c in &cs[1..] {
+            r = self.comp(r, c)?;
+        }
+        Ok(r)
+    }
+
+    /// (T-fill) and (T-ctr) derived from the datum (s_C, ε_C) of C (sheet
+    /// §9): fill_C : u₀ → v₀ over P_{max(n+2,1)}(C), and ctr_C := s_C at
+    /// n = −2. At n = −1, with β_j : δ ; π_j ≡ 1_C,
+    /// fill := u₀ ⇒ ε⁻¹ ▹ u₀ ⇒ s ◃ β₁ ⇒ s ◃ β₂⁻¹ ⇒ ε ▹ v₀ ⇒ v₀ (re-bracketed by
+    /// coherences); at n = −2, u₀ ⇒ u₀ ◃ ε⁻¹ ⇒ η⁻¹ ▹ s ⇒ η ▹ s ⇒ v₀ ◃ ε ⇒ v₀
+    /// through the one map P₁(C) → ⊤.
+    pub fn fill_from_datum(&mut self, c: TmId, n: i32, s: TmId, e: TmId) -> R<(TmId, Option<TmId>)> {
+        let (p, u, v) = self.pn(c, if n <= -2 { 1 } else { (n + 2) as u32 })?;
+        let ei = self.esym1(e)?;
+        let (ec, eic) = (self.coh_abs(e)?, self.coh_abs(ei)?);
+        match n {
+            -2 => {
+                let t = self.top_obj();
+                let Tm::Sg(_, bt, _) = self.st.tmd(t).clone() else { return Err("internal: ⊤".into()) };
+                let bc = self.bang(c)?;
+                let ic = self.id(c)?;
+                let bs = self.comp(bc, s)?;
+                let mut cs = vec![];
+                let ui = self.comp(u, ic)?;
+                cs.push(self.tglue(u, ui)?);
+                cs.push(self.whisk_l(u, eic)?);
+                let ub = self.comp(u, bc)?;
+                let ubs = self.comp(ub, s)?;
+                let ubs1 = self.comp(u, bs)?;
+                cs.push(self.tglue(ubs1, ubs)?);
+                let h0 = self.eta_s(bt, true, ub)?;
+                cs.push(self.whisk_r(h0, s)?);
+                let vb = self.comp(v, bc)?;
+                let h1 = self.eta_s(bt, false, vb)?;
+                cs.push(self.whisk_r(h1, s)?);
+                let vbs = self.comp(vb, s)?;
+                let vbs1 = self.comp(v, bs)?;
+                cs.push(self.tglue(vbs, vbs1)?);
+                cs.push(self.whisk_l(v, ec)?);
+                let vi = self.comp(v, ic)?;
+                cs.push(self.tglue(vi, v)?);
+                let f = self.tchain(&cs)?;
+                Ok((f, Some(s)))
+            }
+            -1 => {
+                let d = self.delta(c, -1)?;
+                let Tm::Sg(SgK::Car(0), b, _) = self.st.tmd(p).clone() else { return Err("internal: P₁(C)".into()) };
+                let ic = self.id(c)?;
+                let sg = vec![c, ic, ic];
+                let b1 = self.cone_beta_eq(b, &sg, 1)?;
+                let b2 = self.cone_beta_eq(b, &sg, 2)?;
+                let b2i = self.esym1(b2)?;
+                let (b1c, b2ic) = (self.coh_abs(b1)?, self.coh_abs(b2i)?);
+                let ip = self.id(p)?;
+                let sd = self.comp(s, d)?;
+                let mut cs = vec![];
+                for (k, w) in [(0, u), (1, v)] {
+                    let iw = self.comp(ip, w)?;
+                    let sdw = self.comp(sd, w)?;
+                    let dw = self.comp(d, w)?;
+                    let sdw1 = self.comp(s, dw)?;
+                    let si = self.comp(s, ic)?;
+                    if k == 0 {
+                        cs.push(self.tglue(w, iw)?);
+                        cs.push(self.whisk_r(eic, w)?);
+                        cs.push(self.tglue(sdw, sdw1)?);
+                        cs.push(self.whisk_l(s, b1c)?);
+                        cs.push(self.tglue(si, s)?);
+                    } else {
+                        cs.push(self.tglue(s, si)?);
+                        cs.push(self.whisk_l(s, b2ic)?);
+                        cs.push(self.tglue(sdw1, sdw)?);
+                        cs.push(self.whisk_r(ec, w)?);
+                        cs.push(self.tglue(iw, w)?);
+                    }
+                }
+                let f = self.tchain(&cs)?;
+                Ok((f, None))
+            }
+            _ => {
+                // n = 0 goes through β of P₂(C) at its arrow entries, which
+                // the cones do not have yet (item 4)
+                Err(format!("the filler of trunc {} is not derived from (s_C, ε_C) yet: it needs β of P_{}(C) at its arrow entries (S94, item 4)", n, n + 2))
+            }
+        }
+    }
+
     /// The provenance of the witness of "C is n-truncated": None for the
     /// declared filler entry of C itself (a `Trunc(C, n)` datum)
     fn trunc_kind(&mut self, c: TmId, n: i32) -> R<Option<TrK>> {
         let same = |m: i32| m == n || (m == -2 && n == -1);
         Ok(match self.st.tmd(c).clone() {
-            Tm::Var(v) => match self.trunc_fill.get(&v).copied() {
+            Tm::Var(v) => match self.trunc_datum.get(&v).copied() {
                 Some((m, _, _)) if same(m) => None,
                 Some((m, _, _)) if m < n => Some(TrK::Cum),
                 _ => return Err(format!("{} has no Trunc datum at level ≤ {}", self.pp(c), n)),
@@ -2455,7 +2625,16 @@ impl Checker {
                     Tm::Var(v) => *v,
                     _ => unreachable!(),
                 };
-                let (_, f, ct) = self.trunc_fill[&v];
+                let (m, f, ct) = match self.trunc_fill.get(&v).copied() {
+                    Some(x) => x,
+                    None => {
+                        let (m, s, e) = self.trunc_datum[&v];
+                        let (f, ct) = self.fill_from_datum(c, m, s, e)?;
+                        self.trunc_fill.insert(v, (m, f, ct));
+                        (m, f, ct)
+                    }
+                };
+                let _ = m;
                 (f, if n == -2 { ct } else { None })
             }
             Some(TrK::Lim) if n <= -1 && self.lim_built(c, n).is_some() => self.lim_built(c, n).unwrap(),
@@ -2484,13 +2663,34 @@ impl Checker {
         Ok(r)
     }
 
+    /// The datum (s_C, ε_C) of `trunc n` at C: the entries of a variable
+    /// with a `Trunc(C, n)` datum. Nothing else builds one yet (S94)
+    pub fn trunc_datum_of(&mut self, c: TmId, n: i32) -> R<(TmId, TmId)> {
+        if let Tm::Var(v) = self.st.tmd(c).clone() {
+            if let Some((m, s, e)) = self.trunc_datum.get(&v).copied() {
+                if m == n {
+                    return Ok((s, e));
+                }
+            }
+        }
+        Err(format!("the datum of trunc {} at {} is not built: only a `Trunc({}, {})` entry gives it so far (S94)", n, self.pp(c), self.pp(c), n))
+    }
+
     /// (T-cum) built: the declared filler of a variable C at level d < n,
     /// carried up level by level by the registered cumulativity lemmas
     /// (the checked J-replacement, `trunc-definable.md` §3). None when C has
     /// no declared filler or a level has no lemma (the witness atom stays).
     fn cum_built(&mut self, c: TmId, n: i32) -> Option<TmId> {
         let declared = match self.st.tmd(c) {
-            Tm::Var(v) => self.trunc_fill.get(v).copied(),
+            Tm::Var(v) => {
+                let v = *v;
+                if !self.trunc_fill.contains_key(&v) {
+                    let (m, s, e) = self.trunc_datum.get(&v).copied()?;
+                    let (f, ct) = self.fill_from_datum(c, m, s, e).ok()?;
+                    self.trunc_fill.insert(v, (m, f, ct));
+                }
+                self.trunc_fill.get(&v).copied()
+            }
             _ => None,
         };
         let (d, f) = match declared {

@@ -130,8 +130,14 @@ legs in another order than on the sheet.
   entries. A binder `(e : Inv(x))` stands for the two entries `e.c : u ≡ v`
   and `e.d : |e.c| ≡ x`; `(g : Grpd(C, 1))` for the two entries of Inv(ev₁),
   `g.c : υ[x₀] ≡ υ[x₁]` and `g.d : |g.c| ≡ υ[i]` for υ : (C/I, I ▸ C);
-  `(t : Trunc(C, n))` for the filler `t.fill : u₀ → v₀` over P_{n+2}(C), and
-  `t.ctr : ⊤ → C` at n = −2. They may stand in the context of a check, a
+  `(t : Trunc(C, n))` for the sheet's datum of `trunc n` (§9): `t.s :
+  P_{n+2}(C) → C_mC` and `t.e : comp(t.s, δ_n) ≡ id`, m = max(n, 0), and at
+  n = −2 `t.s : ⊤ → C` and `t.e : comp(!, t.s) ≡ id`. `t.fill` and `t.ctr`
+  are notation for the filler u₀ → v₀ over P_{max(n+2,1)}(C) and the centre
+  derived from them (`fill_from_datum` in `src/check.rs`): at n = −1 and −2
+  the filler is the underlying cell of a chain of cells of type ≡, so it is
+  invertible; at n = 0 it goes through β of P₂(C) at its arrow entries,
+  which the cones do not have yet, and is refused (S94). They may stand in the context of a check, a
   let or a section, not in a coherence's pasting context, which has no
   entries for them. Inv of a term is built, never read: a variable has it
   from its `Inv(x)` entries, a coherence by (coh) over a mixed context, a
@@ -141,10 +147,11 @@ legs in another order than on the sheet.
   legs (`src/laminv.rs`, vignette 181), and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
-  use from the argument: its Inv, its grpd₁ datum or its filler. Every use
-  of a filler is a term: the declared one, or one built from it (T-lim at
-  n = −2, −1 for cones of objects; T-cum from registered lemmas, K24), and
-  the kernel checks its type. Not built, so refused (S94): `ps` and `mix`
+  use from the argument: its Inv, its grpd₁ datum or its `Trunc` entries
+  (only from a variable's own entries at the same n so far). Every use of a
+  filler is a term: the one derived from the entries, or one built from it
+  (T-lim at n = −2, −1 for cones of objects; T-cum from registered lemmas,
+  K24), and the kernel checks its type. Not built, so refused (S94): `ps` and `mix`
   (Inv(□_r)), `linv p`, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
   gaps, a datum for an object that is a former (ℕ, a limit with arrows),
   T-lim at n ≥ 0, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
@@ -449,7 +456,7 @@ end S
   the component c of the identity morphism, with the components at El named `X`,
   `F.E`, `F.p`, `F.i`, `F.j`. `family(N; 8 parts; cart, before)` is a family
   given by its parts.
-- Data: `(e : Inv(f))`, `(g : Grpd(C, 1))`, `(t : Trunc(C, n))` (n ≥ −2), with parts `e.c`, `e.d`, `g.c`, `g.d`, `t.fill`, `t.ctr`. There are no marks: `^…` is refused with a note that says which entry to write.
+- Data: `(e : Inv(f))`, `(g : Grpd(C, 1))`, `(t : Trunc(C, n))` (n ≥ −2), with parts `e.c`, `e.d`, `g.c`, `g.d`, `t.s`, `t.e` (and the derived `t.fill`, `t.ctr`). There are no marks: `^…` is refused with a note that says which entry to write.
 - Sections (spec Q3.3 D): `section S (assumptions…)` … `end S`. Each `check` and `let` inside receives the assumptions it names, closed under dependency (used-only scoping), prepended to its context; in a `let` they are implicit parameters.
 - Errors print terms as the definitions the author applied (`hc_plus(a, b)`), and a failed side condition reports both supports, the failed clause, and whether the reversed type is accepted (Q2.3, `notes/surface-decisions.md`).
 - Heads take their locally maximal variables as explicit arguments; the

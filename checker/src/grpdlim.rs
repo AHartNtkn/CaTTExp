@@ -725,9 +725,9 @@ impl Checker {
         if ps.len() < 2 || !self.last_gap(tt, mt) {
             return Ok(None);
         }
-        let Some((ins, l)) = self.op_parts(mt) else { return Ok(None) };
+        let Some((_, l)) = self.op_parts(mt) else { return Ok(None) };
         let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(l).clone() else { return Ok(None) };
-        if ins.is_empty() || !a.is_empty() || self.cone_legs(b).is_none() {
+        if !a.is_empty() || self.cone_legs(b).is_none() {
             return Ok(None);
         }
         Ok(self.grpdk_of(l).filter(|&k| k >= 2 && k as usize <= ps.len()).map(|_| b))

@@ -362,6 +362,13 @@ impl Checker {
         Some(e)
     }
 
+    /// Is the head an operation that is read as a word of its arguments?
+    pub(crate) fn ax_word(&mut self, h: HeadId) -> bool {
+        let hd = self.st.heads.get(h).clone();
+        let dims: Vec<u32> = self.st.ctxs.get(hd.ctx).clone().iter().map(|e| self.st.ty_dim(e.ty)).collect();
+        self.st.ty_dim(hd.ty) <= dims.iter().copied().max().unwrap_or(0) && self.ax_linear(h, &dims).is_some()
+    }
+
     /// Clause (ii) after the contraction of the ≡ entries
     fn ax_triv_contracted(&mut self, h: HeadId) -> bool {
         let Ok(c) = self.contract_head(h) else { return false };

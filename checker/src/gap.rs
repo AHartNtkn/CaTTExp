@@ -932,6 +932,9 @@ impl Checker {
         if let Ok(t) = self.eqv_units(a, u, v) {
             return Ok(t);
         }
+        if let Ok(t) = self.eqv_factors(a, u, v) {
+            return Ok(t);
+        }
         // the leaves: a leaf of u is replaced by the one of v that it equals
         let (mut lu, mut lv) = (vec![], vec![]);
         self.gap_leaves(u, &mut lu);
@@ -972,9 +975,24 @@ impl Checker {
     /// arrow of one chosen s : F′ ≡ F (a congruence); then F, F′ and s are
     /// variables, and one coherence does the rest.
     fn eqv_units(&mut self, a: TyId, u: TmId, v: TmId) -> R<TmId> {
+        let ends = self.leaf_ends(&[u, v])?;
+        if ends.is_empty() {
+            return Err("no given cell has a composite end".into());
+        }
+        let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
+        let mut keep: HashSet<TmId> = ends.iter().copied().collect();
+        let gate = std::mem::replace(&mut self.surface, false);
+        let r = self.eqv_units_at(a, u, v, &ends, &mut reps, &mut keep);
+        self.surface = gate;
+        r
+    }
+
+    /// the composites that are ends of the given cells in ts
+    fn leaf_ends(&mut self, ts: &[TmId]) -> R<Vec<TmId>> {
         let mut leaves = vec![];
-        self.gap_leaves(u, &mut leaves);
-        self.gap_leaves(v, &mut leaves);
+        for &t in ts {
+            self.gap_leaves(t, &mut leaves);
+        }
         let mut ends: Vec<TmId> = vec![];
         for l in leaves {
             let mut t = self.infer(l)?;
@@ -987,15 +1005,110 @@ impl Checker {
                 t = b;
             }
         }
-        if ends.is_empty() {
-            return Err("no given cell has a composite end".into());
+        Ok(ends)
+    }
+
+    /// the factors of t : X → Y along its top boundary, from left to right
+    fn gap_factors(&mut self, t: TmId, n: u32, out: &mut Vec<TmId>) -> R<()> {
+        if let Tm::Coh(h, args) = self.st.tmd(t).clone() {
+            let lm = self.gap_lm(h);
+            let top: Vec<TmId> = args.iter().zip(&lm).filter(|(_, l)| **l).map(|(x, _)| *x).collect();
+            let mut all = top.len() > 1 && self.ax_word(h);
+            for &x in &top {
+                let tx = self.infer(x)?;
+                all &= self.st.ty_dim(tx) == n;
+            }
+            if all {
+                for x in top {
+                    self.gap_factors(x, n, out)?;
+                }
+                return Ok(());
+            }
         }
-        let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
-        let mut keep: HashSet<TmId> = ends.iter().copied().collect();
+        out.push(t);
+        Ok(())
+    }
+
+    /// u ≡ v for composites whose factors are the same up to ≈, with other
+    /// brackets inside. The parts of an end can matter in one factor (v₂ at w
+    /// in w ; w′) where the whole end is that of another (v₁ : s → w ; w′), so
+    /// no single context has both. Each factor R′ of v becomes a ; R ; a′, for
+    /// the factor R of u with its value and coherences a, a′. Then the factors
+    /// and their ends are variables, and the rest is as in `eqv_units`.
+    fn eqv_factors(&mut self, a: TyId, u: TmId, v: TmId) -> R<TmId> {
+        let Ty::Arr(b, ..) = self.st.tyd(a).clone() else { return Err("not a composite of arrows".into()) };
+        let n = self.st.ty_dim(a);
+        if b == self.st.star {
+            return Err("a word of maps".into());
+        }
+        let (mut fu, mut fv) = (vec![], vec![]);
+        self.gap_factors(u, n, &mut fu)?;
+        self.gap_factors(v, n, &mut fv)?;
+        if fu.len() < 2 && fv.len() < 2 {
+            return Err("one factor".into());
+        }
         let gate = std::mem::replace(&mut self.surface, false);
-        let r = self.eqv_units_at(a, u, v, &ends, &mut reps, &mut keep);
+        let r = self.eqv_factors_at(a, b, u, v, &fu, &fv);
         self.surface = gate;
         r
+    }
+
+    fn eqv_factors_at(&mut self, a: TyId, b: TyId, u: TmId, v: TmId, fu: &[TmId], fv: &[TmId]) -> R<TmId> {
+        let mut by: Vec<(crate::approx::Val, TmId)> = vec![];
+        let mut ends: Vec<TmId> = vec![];
+        let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
+        let mut keep: HashSet<TmId> = HashSet::new();
+        for &x in fu.iter().chain(fv) {
+            let nx = self.ax_nf(x)?;
+            if matches!(nx, crate::approx::Val::Unit(_)) || reps.contains_key(&x) {
+                continue;
+            }
+            let tx = self.infer(x)?;
+            let Ty::Arr(bx, s, t) = self.st.tyd(tx).clone() else { return Err("a factor that is no arrow".into()) };
+            if bx != b {
+                return Err("a factor between other ends".into());
+            }
+            let Some(&(_, r)) = by.iter().find(|(m, _)| *m == nx) else {
+                by.push((nx, x));
+                reps.insert(x, None);
+                keep.extend([x, s, t]);
+                for e in [s, t] {
+                    if !ends.contains(&e) {
+                        ends.push(e);
+                    }
+                }
+                continue;
+            };
+            let tr = self.infer(r)?;
+            let Ty::Arr(_, s2, t2) = self.st.tyd(tr).clone() else { unreachable!() };
+            let mut y = r;
+            // a, a′ keep the composite ends of the cells in the factor whole
+            let whole: HashSet<TmId> = self.leaf_ends(&[x])?.into_iter().collect();
+            if s != s2 {
+                let c = self.gap_head_in(Goal::Eqv, b, s, s2, &[], Some(whole.clone())).or_else(|_| self.eqv_gap(b, s, s2))?;
+                let c = self.coh_abs(c)?;
+                y = self.compose(b, s, s2, c, t2, y);
+            }
+            if t != t2 {
+                let c = self.gap_head_in(Goal::Eqv, b, t2, t, &[], Some(whole)).or_else(|_| self.eqv_gap(b, t2, t))?;
+                let c = self.coh_abs(c)?;
+                y = self.compose(b, s, t2, y, t, c);
+            }
+            let e = self.gap_head(Goal::Eqv, tx, x, y, &[]).or_else(|_| self.eqv_units(tx, x, y))?;
+            reps.insert(x, Some((y, e)));
+        }
+        let (u2, p) = self.eqv_replace(u, &reps)?;
+        let (v2, q) = self.eqv_replace(v, &reps)?;
+        reps.retain(|_, r| r.is_none());
+        let mut r = self.eqv_units_at(a, u2, v2, &ends, &mut reps, &mut keep)?;
+        if let Some(p) = p {
+            r = self.eqv_then(p, r)?;
+        }
+        if let Some(q) = q {
+            let q = self.eqv_back(q)?;
+            r = self.eqv_then(r, q)?;
+        }
+        Ok(r)
     }
 
     fn eqv_units_at(&mut self, a: TyId, u: TmId, v: TmId, ends: &[TmId], reps: &mut HashMap<TmId, Option<(TmId, TmId)>>, keep: &mut HashSet<TmId>) -> R<TmId> {

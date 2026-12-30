@@ -755,7 +755,7 @@ impl Checker {
     }
 
     /// The binary composite of (k+1)-cells f : a → b, g : b → c in the k-cell type b0.
-    fn compose(&mut self, b0: TyId, a: TmId, b: TmId, f: TmId, c: TmId, gg: TmId) -> TmId {
+    pub(crate) fn compose(&mut self, b0: TyId, a: TmId, b: TmId, f: TmId, c: TmId, gg: TmId) -> TmId {
         let k = self.st.ty_dim(b0);
         let h = self.comp_head(k);
         let mut args = self.bnd(b0);
@@ -957,8 +957,25 @@ impl Checker {
     fn gap_arrow(&mut self, b: TyId, u: TmId, u2: TmId) -> R<TmId> {
         self.insert_head(b, u, u2).or_else(|e| {
             let want = self.st.arr(b, u, u2);
-            self.gap_at(want, &[]).or_else(|_| self.cong_at(want)).map_err(|_| e)
+            self.gap_at(want, &[]).or_else(|_| self.cong_at(want))
+                // several coherences, as a cell of type ≡
+                .or_else(|_| { let c = self.eqv_gap(b, u, u2)?; self.coh_abs(c) })
+                .map_err(|_| e)
         })
+    }
+
+    /// t whiskered at a level c of its boundary, from the ends p, q there to p2, q2
+    pub(crate) fn move_low(&mut self, t: TmId, c: TyId, (p, q): (TmId, TmId), (p2, q2): (TmId, TmId)) -> R<TmId> {
+        let mut r = t;
+        if p != p2 {
+            let al = self.gap_arrow(c, p2, p)?;
+            r = self.whisk_low(c, al, r, true)?;
+        }
+        if q != q2 {
+            let be = self.gap_arrow(c, q, q2)?;
+            r = self.whisk_low(c, be, r, false)?;
+        }
+        Ok(r)
     }
 
     /// Close a gap at the top boundary of t's type: t : have, wanted at `want`.
@@ -1008,15 +1025,7 @@ impl Checker {
                 if c != c2 {
                     return Err("internal: a lower difference was missed".into());
                 }
-                let mut r = t;
-                if p != p2 {
-                    let al = self.gap_arrow(c, p2, p)?;
-                    r = self.whisk_low(c, al, r, true)?;
-                }
-                if q != q2 {
-                    let be = self.gap_arrow(c, q, q2)?;
-                    r = self.whisk_low(c, be, r, false)?;
-                }
+                let r = self.move_low(t, c, (p, q), (p2, q2))?;
                 let have2 = self.infer(r)?;
                 if have2 == have {
                     return Err("internal: whiskering did not change the type".into());

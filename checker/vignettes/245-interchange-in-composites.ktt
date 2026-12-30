@@ -1,0 +1,41 @@
+-- kcheck: insert
+-- Vignette 245 (S198 (c), notes/surface-producers.md §6). Interchange steps in a
+-- larger composite, written with `ich` and no associator. The argument of a whisker
+-- is rebracketed below its top boundary, and a composite that is the end of one cell
+-- is taken apart in the next. They are 6 of the 100 steps of notes/drawn-two-cells.md §4.
+import "prelude.ktt"
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp(whiskL(f, b), whiskR(a, g')) -> vcomp(whiskR(a, g), whiskL(f', b))
+coh mid3 (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b b' : g -> h) (m : b -> b') (k : x -> y) (c : h -> k)
+  : vcomp3(a, b, c) -> vcomp3(a, b', c)
+
+check "a whisker's argument is rebracketed, left" (x0 x1 x2 x3 : *) (s0 : x0 -> x1) (s1 : x1 -> x2) (w00 : x0 -> x1) (w10 : x1 -> x3) (w11 : x3 -> x2) (w20 : x3 -> x2) (v0 : s0 -> w00) (v1 : s1 -> comp(w10, w11)) (v2 : w11 -> w20)
+  : vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskL(s0, v1), whiskR(v0, comp(w10, w11))), whiskL(comp(w00, w10), v2)), id2(comp(comp(w00, w10), w20)))
+  -> vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskR(v0, s1), whiskL(w00, v1)), whiskL(comp(w00, w10), v2)), id2(comp(comp(w00, w10), w20)))
+  := mid3(id2(comp(s0, s1)), whiskR3(ich(v0, v1), whiskL(comp(w00, w10), v2)), id2(comp(comp(w00, w10), w20)))
+check "a whisker's argument is rebracketed, right" (x0 x1 x2 x3 : *) (s0 : x0 -> x1) (s1 : x1 -> x2) (w00 : x0 -> x3) (w01 : x3 -> x1) (w10 : x0 -> x3) (w20 : x3 -> x1) (v0 : s0 -> comp(w00, w01)) (v1 : w00 -> w10) (v2 : w01 -> w20)
+  : vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskR(v0, s1), whiskL(w00, whiskR(v2, s1))), whiskR(v1, comp(w20, s1))), id2(comp(comp(w10, w20), s1)))
+  -> vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskR(v0, s1), whiskR(v1, comp(w01, s1))), whiskL(w10, whiskR(v2, s1))), id2(comp(comp(w10, w20), s1)))
+  := mid3(id2(comp(s0, s1)), whiskL3(whiskR(v0, s1), ich(v1, whiskR(v2, s1))), id2(comp(comp(w10, w20), s1)))
+check "one cell ends in a composite, the next starts inside it" (x0 x1 x2 x3 : *) (s0 : x0 -> x1) (s1 : x1 -> x2) (w00 : x1 -> x2) (w10 : x0 -> x3) (w11 : x3 -> x1) (w20 : x0 -> x3) (v0 : s1 -> w00) (v1 : s0 -> comp(w10, w11)) (v2 : w10 -> w20)
+  : vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskL(s0, v0), whiskR(v1, w00)), whiskR(v2, comp(w11, w00))), id2(comp(comp(w20, w11), w00)))
+  -> vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskR(v1, s1), whiskL(comp(w10, w11), v0)), whiskR(v2, comp(w11, w00))), id2(comp(comp(w20, w11), w00)))
+  := mid3(id2(comp(s0, s1)), whiskR3(ich(v1, v0), whiskR(v2, comp(w11, w00))), id2(comp(comp(w20, w11), w00)))
+check "the same, with a longer composite" (x0 x1 x2 x3 x4 : *) (s0 : x0 -> x1) (s1 : x1 -> x2) (w00 : x0 -> x3) (w01 : x3 -> x1) (w10 : x3 -> x1) (w20 : x1 -> x4) (w21 : x4 -> x2) (v0 : s0 -> comp(w00, w01)) (v1 : w01 -> w10) (v2 : s1 -> comp(w20, w21))
+  : vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskR(v0, s1), whiskL(comp(w00, w01), v2)), whiskL(w00, whiskR(v1, comp(w20, w21)))), id2(comp(comp(comp(w00, w10), w20), w21)))
+  -> vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskR(v0, s1), whiskL(w00, whiskR(v1, s1))), whiskL(comp(w00, w10), v2)), id2(comp(comp(comp(w00, w10), w20), w21)))
+  := mid3(id2(comp(s0, s1)), whiskL3(whiskR(v0, s1), ich(whiskL(w00, v1), v2)), id2(comp(comp(comp(w00, w10), w20), w21)))
+check "both cells end in composites" (x0 x1 x2 x3 x4 : *) (s0 : x0 -> x1) (s1 : x1 -> x2) (w00 : x1 -> x2) (w10 : x0 -> x3) (w11 : x3 -> x1) (w20 : x0 -> x4) (w21 : x4 -> x3) (v0 : s1 -> w00) (v1 : s0 -> comp(w10, w11)) (v2 : w10 -> comp(w20, w21))
+  : vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskL(s0, v0), whiskR(v1, w00)), whiskR(v2, comp(w11, w00))), id2(comp(comp(comp(w20, w21), w11), w00)))
+  -> vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskR(v1, s1), whiskL(comp(w10, w11), v0)), whiskR(v2, comp(w11, w00))), id2(comp(comp(comp(w20, w21), w11), w00)))
+  := mid3(id2(comp(s0, s1)), whiskR3(ich(v1, v0), whiskR(v2, comp(w11, w00))), id2(comp(comp(comp(w20, w21), w11), w00)))
+check "both, with a composite on the other side" (x0 x1 x2 x3 x4 x5 : *) (s0 : x0 -> x1) (s1 : x1 -> x2) (w00 : x0 -> x3) (w01 : x3 -> x1) (w10 : x0 -> x4) (w11 : x4 -> x3) (w20 : x1 -> x5) (w21 : x5 -> x2) (v0 : s0 -> comp(w00, w01)) (v1 : w00 -> comp(w10, w11)) (v2 : s1 -> comp(w20, w21))
+  : vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskR(v0, s1), whiskL(comp(w00, w01), v2)), whiskR(v1, comp(comp(w01, w20), w21))), id2(comp(comp(comp(comp(w10, w11), w01), w20), w21)))
+  -> vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskR(v0, s1), whiskR(v1, comp(w01, s1))), whiskL(comp(comp(w10, w11), w01), v2)), id2(comp(comp(comp(comp(w10, w11), w01), w20), w21)))
+  := mid3(id2(comp(s0, s1)), whiskL3(whiskR(v0, s1), ich(whiskR(v1, w01), v2)), id2(comp(comp(comp(comp(w10, w11), w01), w20), w21)))
+
+-- the brackets are put in, and nothing else is
+fail "two loops in the other order" (x y z : *) (f : x -> y) (g : y -> z) (h : z -> z) (a : comp(f, g) -> comp(f, g)) (b b' : f -> f)
+  : vcomp(vcomp(whiskR(a, h), assoc(f, g, h)), vcomp(whiskR(b, comp(g, h)), whiskR(b', comp(g, h)))) == vcomp(whiskR(a, h), vcomp(vcomp(whiskR(whiskR(b', g), h), whiskR(whiskR(b, g), h)), assoc(f, g, h))) := ?
+check "two loops in the same order" (x y z : *) (f : x -> y) (g : y -> z) (h : z -> z) (a : comp(f, g) -> comp(f, g)) (b b' : f -> f)
+  : vcomp(vcomp(whiskR(a, h), assoc(f, g, h)), vcomp(whiskR(b, comp(g, h)), whiskR(b', comp(g, h)))) == vcomp(whiskR(a, h), vcomp(vcomp(whiskR(whiskR(b, g), h), whiskR(whiskR(b', g), h)), assoc(f, g, h))) := ?

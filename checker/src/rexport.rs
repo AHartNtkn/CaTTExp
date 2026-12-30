@@ -641,11 +641,7 @@ impl RExport {
         let vs = ck.st.facts(t).0;
         let mut all = vs.to_vec();
         if let (Tm::Var(v), [_]) = (ck.st.tmd(t).clone(), &vs[..]) {
-            let mut l = vec![];
-            ck.st.vars_in_ty(ck.st.vars[v as usize].ty, &mut l);
-            l.sort_unstable();
-            l.dedup();
-            for w in l {
+            for w in ck.st.facts_ty(ck.st.vars[v as usize].ty) {
                 let w = ck.st.var(w);
                 all.extend(self.variables(ck, w).iter());
             }

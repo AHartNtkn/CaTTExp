@@ -41,13 +41,17 @@ pub enum EntryNames {
 }
 
 
-/// The names in scope of a file that was imported `as p`
+/// What is in scope after a file that was read with nothing in scope
+#[derive(Clone)]
 struct Names {
     defs: HashMap<String, Def>,
     let_src: HashMap<String, (Vec<Binder>, Option<Type>, Expr)>,
     notation: HashMap<String, String>,
     fams: HashMap<String, Vs>,
     star_cells: HashMap<String, (Val, Val, Vec<(TmId, TmId)>)>,
+    prefixes: HashMap<String, String>,
+    imported: Vec<String>,
+    head_order: Vec<String>,
 }
 
 pub struct Elab {
@@ -89,9 +93,13 @@ pub struct Elab {
     pub imported: Vec<String>,
     /// the names that `import "core"` gives
     core_defs: HashMap<String, Def>,
-    /// `import "file" as p`: the prefixes in use, and the names of the files read so
+    /// `import "file" as p`: the prefixes in use, the files read with nothing
+    /// in scope, and the depth of such imports
     prefixes: HashMap<String, String>,
-    qualified: HashMap<String, Rc<Names>>,
+    alone: HashMap<String, Rc<Names>>,
+    in_alone: u32,
+    /// no item of the user's and no whole file has been read since the last `import as` began
+    clean: bool,
     /// reading core.ktt
     in_core: bool,
     /// reading core.ktt or trunc1.ktt
@@ -275,7 +283,9 @@ impl Elab {
             imported: vec![],
             core_defs: HashMap::new(),
             prefixes: HashMap::new(),
-            qualified: HashMap::new(),
+            alone: HashMap::new(),
+            in_alone: 0,
+            clean: false,
             in_core: false,
             in_own: false,
             own_src: false,
@@ -3728,6 +3738,53 @@ impl Elab {
         Ok(())
     }
 
+    fn take_names(&mut self) -> Names {
+        Names {
+            defs: std::mem::take(&mut self.defs),
+            let_src: std::mem::take(&mut self.let_src),
+            notation: std::mem::take(&mut self.notation),
+            fams: std::mem::take(&mut self.fams),
+            star_cells: std::mem::take(&mut self.star_cells),
+            prefixes: std::mem::take(&mut self.prefixes),
+            imported: std::mem::take(&mut self.imported),
+            head_order: std::mem::take(&mut self.head_order),
+        }
+    }
+
+    fn put_names(&mut self, n: Names) {
+        (self.defs, self.let_src, self.notation, self.fams) = (n.defs, n.let_src, n.notation, n.fams);
+        (self.star_cells, self.prefixes, self.imported, self.head_order) = (n.star_cells, n.prefixes, n.imported, n.head_order);
+    }
+
+    /// Read the file f. If nothing of the user's is in scope inside an `import
+    /// as`, what the file leaves in scope depends on the file only: it is read once
+    fn import_file(&mut self, f: &str, path: &std::path::Path, key: String) -> R<()> {
+        let alone = self.in_alone > 0 && self.clean;
+        // the names of the checker's own files may be there already
+        let key0 = if self.defs.is_empty() { key.clone() } else { format!("{} after {} names", key, self.defs.len()) };
+        if let (true, Some(n)) = (alone, self.alone.get(&key0).cloned()) {
+            let open = std::mem::take(&mut self.imported);
+            self.put_names((*n).clone());
+            self.imported.splice(0..0, open);
+            self.clean = false;
+            return Ok(());
+        }
+        // the files that are being read; no other one has been
+        let open = self.imported.len();
+        self.imported.push(key.clone());
+        let saved = std::mem::replace(&mut self.file, f.to_string());
+        self.run_file(path)?;
+        self.file = saved;
+        if alone {
+            let mut n = self.take_names();
+            self.put_names(n.clone());
+            n.imported.drain(..open);
+            self.clean = false;
+            self.alone.insert(key0, Rc::new(n));
+        }
+        Ok(())
+    }
+
     /// `import "file" as p`: the file is read with nothing in scope, as if it
     /// were checked alone, and its names (and those of the files it imports)
     /// are bound as p::name. Nothing that is in scope changes its meaning. The
@@ -3738,26 +3795,19 @@ impl Elab {
         if let Some(k) = self.prefixes.get(p) {
             return if *k == key { Ok(()) } else { Err(format!("import \"{}\" as {}: {} is the prefix of another file", f, p, p)) };
         }
-        if !self.qualified.contains_key(&key) {
-            let (file, prefixes, imported, order) = (self.file.clone(), std::mem::take(&mut self.prefixes), std::mem::take(&mut self.imported), self.head_order.clone());
-            let outer = Names { defs: std::mem::take(&mut self.defs), let_src: std::mem::take(&mut self.let_src), notation: std::mem::take(&mut self.notation), fams: std::mem::take(&mut self.fams), star_cells: std::mem::take(&mut self.star_cells) };
-            let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
-            self.file = f.to_string();
-            let r = self.run_file(&path);
-            let Names { defs, let_src, notation, fams, star_cells } = outer;
-            let inner = Names {
-                defs: std::mem::replace(&mut self.defs, defs),
-                let_src: std::mem::replace(&mut self.let_src, let_src),
-                notation: std::mem::replace(&mut self.notation, notation),
-                fams: std::mem::replace(&mut self.fams, fams),
-                star_cells: std::mem::replace(&mut self.star_cells, star_cells),
-            };
-            (self.file, self.prefixes, self.imported, self.head_order) = (file, prefixes, imported, order);
-            (self.sections, self.opaques) = (sections, opaques);
+        if !self.alone.contains_key(&key) {
+            let outer = self.take_names();
+            let (file, sections, opaques) = (self.file.clone(), std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
+            self.in_alone += 1;
+            let clean = std::mem::replace(&mut self.clean, true);
+            let r = self.import_file(f, &path, key.clone());
+            self.in_alone -= 1;
+            self.clean = clean;
+            (self.file, self.sections, self.opaques) = (file, sections, opaques);
+            self.put_names(outer);
             r?;
-            self.qualified.insert(key.clone(), Rc::new(inner));
         }
-        let names = self.qualified[&key].clone();
+        let names = self.alone[&key].clone();
         for (n, d) in &names.defs {
             self.defs.insert(format!("{}::{}", p, n), d.clone());
         }
@@ -3867,11 +3917,7 @@ impl Elab {
                 let p = dir.join(f);
                 let key = p.canonicalize().map(|x| x.display().to_string()).unwrap_or(f.clone());
                 if !self.imported.contains(&key) {
-                    self.imported.push(key);
-                    let saved = self.file.clone();
-                    self.file = f.clone();
-                    self.run_file(&p)?;
-                    self.file = saved;
+                    self.import_file(f, &p, key)?;
                 }
                 continue;
             }
@@ -3904,6 +3950,7 @@ impl Elab {
                 _ => {}
             }
             let it = self.in_sections(&it);
+            self.clean &= self.in_own;
             self.item(&it);
             let ok = self.results.last().map_or(false, |r| r.ok);
             if let Item::Let { name, line, .. } = &it {

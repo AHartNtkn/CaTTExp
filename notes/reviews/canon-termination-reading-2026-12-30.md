@@ -176,7 +176,13 @@ U-3 then holds with g′ replaced by nothing, and M(g₁) < M(g) is immediate. T
 
 (Place 1 of the request holds, given V-1. A cell of X that §8.8 keeps as a generator gives no word, and then step 1 refuses.)
 
-**X-2. "S and W are over Γ" is not given by the sheet.** Place 2 of the request rests on it. A value over a first entry d : S⃗ → X is a term of ⋆ over S⃗, of the form t ; G (sheet §8), and the source S⃗ is any covariant expression. It can contain carriers of Δ, as the codes of a universe do (a source X, or a Σ over El). The object W of the value can be the total object of the El of a carrier.
+**X-2. "S and W are over Γ" is not given by the sheet.** Place 2 of the request rests on it. A value over a first entry d : S⃗ → X is a term of ⋆ over S⃗, of the form t ; G (sheet §8), and the source S⃗ is any covariant expression. It can contain carriers of Δ. The object W of the value can be the total object of the El of a carrier.
+
+*The smallest example, in the kernel as it stands* (corrected wording; no universe rule is involved). The rules are a carrier over ⋆ (sheet §6, *Bases*), a first entry whose source is that carrier (§6, grammar), and the first form t ; G of a term of ⋆, with G := El of a carrier (§8):
+```
+Δ := ( X over ⋆;   c : ⊤ → X  over ℤ;   d : X → X  over El_X;   r : c ≡ c  over the successor of ℤ )
+```
+The value over d is El_X itself, through t := 1_X, so the fibre over d(x) is the fibre over x. Here the source of d is S = X, and the object of its value is W = E, the total object of El_X. Neither is over Γ. A path of the circle-like kind through d(c), such as (c ◃ r) followed by its image under d, puts a cell of X into s, which is a point of S = X. Base change along that cell then brings in the letter r.
 
 Then base change moves s by a cell κ of S, and κ ▹ d can be a cell of X whose word contains letters, possibly r itself, since κ is read off "s ; d and a ; x are the same word". The same holds for paths inside points of W. Then 𝒞 (letters before r) is not kept.
 

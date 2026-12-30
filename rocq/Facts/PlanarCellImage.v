@@ -1,17 +1,8 @@
 (* Positive chain images retain their ordered objects, degree and gap. *)
 From Stdlib Require Import Lists.List Lia.
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.Facts Require Import CoherenceDomain PlanarMapSubstitution.
+From CaTTExp.Facts Require Import CoherenceDomain GraftBoundary PlanarMapSubstitution.
 Import ListNotations.
-
-Local Fixpoint graft_forest (Gs args : list gcell) : list gcell * list gcell :=
-  match Gs with
-  | [] => ([], args)
-  | G :: Gs =>
-      let '(H, args') := graft G args in
-      let '(Hs, args'') := graft_forest Gs args' in
-      (H :: Hs, args'')
-  end.
 
 (* A gap predicate accounts for reindexing after each input is replaced by
    an entire input word. It applies only to positive-dimensional labels. *)
@@ -33,12 +24,6 @@ Local Fixpoint forest_placement D (ok : nat -> Prop) (Gs : list gcell) : Prop :=
   | G :: Gs => placement D ok G /\ forest_placement D (fun i => ok (leaves G + i)) Gs
   end.
 
-Fixpoint forest_stands D g o (Gs : list gcell) : Prop :=
-  match Gs with
-  | [] => True
-  | G :: Gs => stands D g o G /\ forest_stands D g (o + leaves G) Gs
-  end.
-
 Local Lemma placement_vertex D c Gs p :
   placement D p (GN c Gs) <->
   (levels (D c) = 0 \/ p (sum leaves (firstn (gap_of (view (D c))) Gs))) /\ forest_placement D p Gs.
@@ -47,25 +32,6 @@ Proof.
   revert p. induction Gs as [|G Gs IH]; intro p; [reflexivity|].
   cbn [forest_placement].
   apply and_iff_compat_l, IH.
-Qed.
-
-Local Lemma stands_vertex D c Gs g o :
-  stands D g o (GN c Gs) <->
-  (levels (D c) = 0 \/ o + sum leaves (firstn (gap_of (view (D c))) Gs) = g) /\ forest_stands D g o Gs.
-Proof.
-  cbn [stands]. apply and_iff_compat_l.
-  revert o. induction Gs as [|G Gs IH]; intro o; [reflexivity|].
-  cbn [forest_stands].
-  apply and_iff_compat_l, IH.
-Qed.
-
-Local Lemma sum_leaves_firstn_le i Gs :
-  sum leaves (firstn i Gs) <= sum leaves Gs.
-Proof.
-  revert i. induction Gs as [|G Gs IH]; intros [|i]; try (cbn [firstn sum fold_right]; lia).
-  specialize (IH i).
-  change (leaves G + sum leaves (firstn i Gs) <= leaves G + sum leaves Gs).
-  lia.
 Qed.
 
 Local Lemma placement_weaken D xs :
@@ -104,7 +70,7 @@ Proof.
   apply piece_pieces_ind.
   - intros. reflexivity.
   - intros c Xs out Gs ins _ _ _ _ _ IH g o.
-    now rewrite stands_vertex, placement_vertex, IH.
+    now rewrite node_stands, placement_vertex, IH.
   - intros. reflexivity.
   - intros G Gs ins ins' X Xs _ IH forest IH' g o. cbn [forest_stands forest_placement].
     rewrite IH, IH'. apply and_iff_compat_l.
@@ -113,21 +79,6 @@ Proof.
       intros i _ eq. cbn beta in *. lia.
     + eapply (proj2 (placement_weaken D xs)); [exact forest| |exact fit].
       intros i _ eq. cbn beta in *. lia.
-Qed.
-
-Local Lemma sum_app (f : gcell -> nat) left right :
-  sum f (left ++ right) = sum f left + sum f right.
-Proof.
-  induction left as [|G left IH]; [reflexivity|].
-  unfold sum in *. cbn [app fold_right]. rewrite IH. lia.
-Qed.
-
-Local Lemma sum_leaves_firstn_app left right i :
-  sum leaves (firstn (length left + i) (left ++ right)) =
-  sum leaves left + sum leaves (firstn i right).
-Proof.
-  rewrite firstn_app, firstn_all2, sum_app by lia.
-  now replace (length left + i - length left) with i by lia.
 Qed.
 
 Local Lemma piece_leaf_count D xs :
@@ -143,40 +94,9 @@ Proof.
     now rewrite length_app, IH, IH'.
 Qed.
 
-Local Lemma forest_length D xs Gs ins outs :
+Lemma forest_length D xs Gs ins outs :
   pieces D xs Gs ins outs -> length Gs = length outs.
 Proof. induction 1; cbn [length]; congruence. Qed.
-
-Local Lemma forest_split D xs Ks all left right :
-  pieces D xs Ks all (left ++ right) ->
-  exists Ks_left Ks_right ins_left ins_right,
-    Ks = Ks_left ++ Ks_right /\ all = ins_left ++ ins_right /\
-    pieces D xs Ks_left ins_left left /\ pieces D xs Ks_right ins_right right.
-Proof.
-  revert Ks all. induction left as [|Y left IH]; intros Ks all formed.
-  - exists [], Ks, [], all. repeat split; [constructor|exact formed].
-  - cbn [app] in formed.
-    inversion formed as [|K rest ins ins' X Xs head tail]; subst.
-    destruct (IH _ _ tail) as (Ks_left & Ks_right & ins_left & ins_right & split_args &
-      split_inputs & formed_left & formed_right).
-    subst rest ins'.
-    exists (K :: Ks_left), Ks_right, (ins ++ ins_left), ins_right.
-    split; [reflexivity|]. split; [now rewrite app_assoc|].
-    split; [now constructor|exact formed_right].
-Qed.
-
-Local Lemma forest_stands_app D g o left right :
-  forest_stands D g o (left ++ right) <->
-  forest_stands D g o left /\ forest_stands D g (o + sum leaves left) right.
-Proof.
-  revert o. induction left as [|G left IH]; intro o; cbn [app forest_stands].
-  - change (forest_stands D g o right <-> True /\ forest_stands D g (o + 0) right).
-    rewrite Nat.add_0_r. tauto.
-  - rewrite IH.
-    replace (o + sum leaves (G :: left)) with (o + leaves G + sum leaves left)
-      by (unfold sum; cbn [fold_right]; lia).
-    tauto.
-Qed.
 
 Local Definition expanded o args i := o + sum leaves (firstn i args).
 
@@ -205,7 +125,7 @@ Proof.
     exists (GN c Hs). split.
     + cbn [graft]. fold graft_forest. now rewrite grafted.
     + split; [eapply piece_vertex; eassumption|].
-      apply stands_vertex. rewrite prefix. now split.
+      apply node_stands. rewrite prefix. now split.
   - intros args inputs rest g o formed _ _. inversion formed; subst.
     exists []. repeat split; try constructor. now intros [|i].
   - intros G Gs ins ins' X Xs built IHhead forest IHtail args inputs rest g o formed [head tail] allowed.
@@ -224,7 +144,7 @@ Proof.
     assert (tail' : forest_placement D (fun i => expanded (o + sum leaves left) right i = g) Gs).
     { eapply (proj2 (placement_weaken D xs)); [exact forest| |exact tail].
       intros i _ gap. cbn beta in *. unfold expanded in *. rewrite leaves_G, <- length_left in gap.
-      rewrite sum_leaves_firstn_app in gap. lia. }
+      rewrite sum_firstn_app in gap. lia. }
     destruct (IHhead _ _ (right ++ rest) _ _ formed_left head' fits_left)
       as (H & grafted_head & built_head & fits_head).
     destruct (IHtail _ _ rest _ _ formed_right tail' fits_right)
@@ -239,7 +159,7 @@ Proof.
       intros [|i]; [reflexivity|].
       change (leaves H + sum leaves (firstn i Hs) =
         sum leaves (firstn (leaves G + sum leaves (firstn i Gs)) (left ++ right))).
-      now rewrite leaves_H, prefix, leaves_G, <- length_left, sum_leaves_firstn_app.
+      now rewrite leaves_H, prefix, leaves_G, <- length_left, sum_firstn_app.
 Qed.
 
 Local Lemma zero_placement D xs :
@@ -318,7 +238,7 @@ Proof.
     cbn [image]. rewrite value. constructor; [|constructor].
     split; [now constructor|now split].
   - intros c Xs out Gs ins declared output base directed forest IH g o fits.
-    apply stands_vertex in fits as [root children].
+    apply node_stands in fits as [root children].
     cbn [image]. fold (image_arguments v Gs).
     apply Forall_forall. intros H occurs.
     apply in_flat_map in occurs as (K & in_value & options).

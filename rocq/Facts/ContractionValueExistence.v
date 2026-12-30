@@ -1,8 +1,8 @@
 (* Kernel chains after contraction, when the moved syntax is operation-free. *)
 From Stdlib Require Import Lists.List Lia.
-From CaTTExp.Kernel Require Import CompactContext Rules.
+From CaTTExp.Kernel Require Import CompactContext PastingDeclarations Rules.
 From CaTTExp.Facts Require Import CompleteSubstitution ContractionCompactContext ContractionCompactTyping
-  FiniteSubstitution Presupposition ReflexivityDirected ReflexivityTemplate StructuralStatementProofs
+  ContractionPastingOrder FiniteSubstitution Presupposition ReflexivityDirected ReflexivityTemplate StructuralStatementProofs
   Substitution TypedOperationFreeValues TypingScope.
 Import ListNotations.
 
@@ -86,23 +86,47 @@ Proof.
   exact (preserves _ _ run (fun x => free_var x)).
 Qed.
 
+Theorem typed_contracted_term_presentation Σ D st t A :
+  definitions_ok Σ -> ct D st -> derivable Σ (j_tm D t A) ->
+  exists names B, Permutation (rest st) names /\
+    derivable Σ (j_tm (compact_context D st names) (sub (compact_name names) (sub (kappa st) t)) B) /\
+    sub (surviving_name names) (sub (compact_name names) (sub (kappa st) t)) = sub (kappa st) t.
+Proof.
+  intros checked contracted typed.
+  pose proof (term_context Σ D t A typed) as formed.
+  destruct (Logic.proj2 contracted) as (T & tree & used).
+  destruct (contraction_pasting_compact_order D st T tree used) as [reorder order].
+  set (names := rev (tree_declarations T)) in *.
+  pose proof (contraction_pasting_substitution_from_ambient_transport Σ D st T
+    checked formed (Logic.proj1 contracted) tree used) as typed_sub.
+  fold names in typed_sub.
+  pose proof (substitute_complete_term Σ checked _ _ _ _ _ typed_sub typed) as typed_image.
+  destruct (checked_term_scope Σ checked D t A typed) as [_ [scope _]].
+  assert (compact_image : sub (at_ (compact_arguments D st names)) t =
+    sub (compact_name names) (sub (kappa st) t)).
+  { rewrite (sub_tm_comp t _ _ (fun x => sub (compact_name names) (kappa st x))) by reflexivity.
+    eapply sub_tm_agree; [exact scope|].
+    intros x within. now apply ContractionCompactTyping.compact_arguments_at. }
+  rewrite compact_image in typed_image.
+  exists names, (A[^ compact_arguments D st names]). split; [exact reorder|].
+  split; [exact typed_image|].
+  destruct (formed_contraction_compact_scope Σ D st names checked formed contracted reorder order)
+    as [_ recovered_images].
+  rewrite (sub_tm_comp t _ _ (fun x => sub (compact_name names) (kappa st x))) by reflexivity.
+  rewrite (sub_tm_comp t _ _ (fun x => sub (surviving_name names) (sub (compact_name names) (kappa st x))))
+    by reflexivity.
+  eapply sub_tm_agree; [exact scope|].
+  intros x within. exact (Logic.proj2 (recovered_images x within)).
+Qed.
+
 Theorem typed_contracted_operation_free_has_value Σ D st t A :
   definitions_ok Σ -> ct D st -> derivable Σ (j_tm D t A) ->
   operation_free (sub (kappa st) t) ->
   exists z, value_of (now D st) (rest st) (sub (kappa st) t) z.
 Proof.
   intros checked contracted typed free.
-  pose proof (term_context Σ D t A typed) as formed.
-  destruct (contraction_no_choices Σ D checked formed) as (_ & _ & _ & presentation & _).
-  destruct (presentation st contracted) as (names & reorder & order & _ & typed_sub).
-  pose proof (substitute_complete_term Σ checked _ _ _ _ _ typed_sub typed) as typed_image.
-  assert (compact_image : sub (at_ (compact_arguments D st names)) t =
-    sub (compact_name names) (sub (kappa st) t)).
-  { destruct (checked_term_scope Σ checked D t A typed) as [_ [scope _]].
-    rewrite (sub_tm_comp t _ _ (fun x => sub (compact_name names) (kappa st x))) by reflexivity.
-    eapply sub_tm_agree; [exact scope|].
-    intros x within. now apply ContractionCompactTyping.compact_arguments_at. }
-  rewrite compact_image in typed_image.
+  destruct (typed_contracted_term_presentation Σ D st t A checked contracted typed)
+    as (names & B & reorder & typed_image & recovered).
   assert (compact_free : operation_free (sub (compact_name names) (sub (kappa st) t))).
   { apply operation_free_term_substitution; [|exact free].
     intro x. unfold compact_name. destruct (surviving_name_index x names); constructor. }
@@ -111,21 +135,6 @@ Proof.
   { rewrite compact_context_length. intros x within.
     apply pasting_variable_has_value; [exact (Logic.proj2 contracted)|].
     eapply Permutation_in; [exact (Permutation_sym reorder)|now apply nth_In]. }
-  assert (recovered : sub (surviving_name names) (sub (compact_name names) (sub (kappa st) t)) =
-    sub (kappa st) t).
-  { pose proof (checked_context_scope Σ checked D formed) as context_scope.
-    destruct (ContractionRank.ranked_prefixes_from_endpoint_closure Σ D st formed context_scope
-      (ContractionTypedAgreement.formed_contraction_endpoint_closure Σ D checked formed)
-      (Logic.proj1 (Logic.proj1 contracted))) as [state_scope _].
-    apply (contraction_presentation_order_iff D st names context_scope state_scope) in order.
-    destruct (formed_contraction_compact_scope Σ D st names checked formed contracted reorder order)
-      as [_ recovered_images].
-    destruct (checked_term_scope Σ checked D t A typed) as [_ [scope _]].
-    rewrite (sub_tm_comp t _ _ (fun x => sub (compact_name names) (kappa st x))) by reflexivity.
-    rewrite (sub_tm_comp t _ _ (fun x => sub (surviving_name names) (sub (compact_name names) (kappa st x))))
-      by reflexivity.
-    eapply sub_tm_agree; [exact scope|].
-    intros x within. exact (Logic.proj2 (recovered_images x within)). }
   rewrite <- recovered.
   eapply typed_operation_free_substitution_has_value; [exact typed_image|exact compact_free|exact each_value].
 Qed.

@@ -3,20 +3,11 @@
 From Stdlib Require Import Lists.List Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import PlanarMaps.
-From CaTTExp.Facts Require Import CoherenceDomain ContractionChecks KernelPieces OperationFreeTyping
+From CaTTExp.Facts Require Import CoherenceDomain ContractionChecks GraftBoundary KernelPieces OperationFreeTyping
   PlanarMapValues SubstitutionInduction SubstitutionJudgment TypedOperationFreeValues.
 Import ListNotations.
 
-Local Fixpoint graft_forest (Gs args : list gcell) : list gcell * list gcell :=
-  match Gs with
-  | [] => ([], args)
-  | G :: Gs =>
-      let '(H, args') := graft G args in
-      let '(Hs, args'') := graft_forest Gs args' in
-      (H :: Hs, args'')
-  end.
-
-Local Lemma forest_split D xs Ks all left right :
+Lemma forest_split D xs Ks all left right :
   pieces D xs Ks all (left ++ right) ->
   exists Ks_left Ks_right ins_left ins_right,
     Ks = Ks_left ++ Ks_right /\ all = ins_left ++ ins_right /\
@@ -32,13 +23,6 @@ Proof.
     exists (K :: Ks_left), Ks_right, (ins ++ ins_left), ins_right.
     split; [reflexivity|]. split; [now rewrite app_assoc|].
     split; [now constructor|exact formed_right].
-Qed.
-
-Local Lemma degree_sum_app D left right :
-  sum (degree D) (left ++ right) = sum (degree D) left + sum (degree D) right.
-Proof.
-  induction left as [|G left IH]; [reflexivity|].
-  unfold sum in *. cbn [app fold_right]. rewrite IH. lia.
 Qed.
 
 Local Lemma graft_preserves_pieces D xs :
@@ -76,7 +60,7 @@ Proof.
       as (Hs & grafted_tail & rebuilt_tail & degree_tail).
     exists (H :: Hs). split.
     + rewrite <- app_assoc. cbn [graft_forest]. now rewrite grafted_head, grafted_tail.
-    + split; [now constructor|]. rewrite degree_sum_app.
+    + split; [now constructor|]. rewrite sum_app.
       change (degree D H + sum (degree D) Hs =
         degree D G + sum (degree D) Gs + (sum (degree D) args_head + sum (degree D) args_tail)).
       rewrite degree_head, degree_tail. lia.

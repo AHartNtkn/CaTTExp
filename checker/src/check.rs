@@ -1602,7 +1602,14 @@ impl Checker {
                 Self::forest_subst(f, gs)
             }
             Tm::Coh(h, args) if self.slot_heads.contains(&h) && self.op_parts(self.st.heads.get(h).ty).is_some() && self.st.tyv(self.st.heads.get(h).ty) != Ty::Star => {
-                // a (SLOT-coh) head of dimension 1: the composite of its tree
+                // a (SLOT-coh) head of dimension 1: the composite of its tree.
+                // Cells of type ≡ in the context are contracted first
+                let (h, args) = if self.is_mixed_head(h) {
+                    let c = self.contract_head(h)?;
+                    (c.h0, c.keep.iter().map(|&i| args[i]).collect())
+                } else {
+                    (h, args)
+                };
                 let es = self.st.ctxs.get(self.st.heads.get(h).ctx).clone();
                 let ty = self.st.heads.get(h).ty;
                 self.slot_tree_img(&es, ty, &args)

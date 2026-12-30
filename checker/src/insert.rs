@@ -219,7 +219,7 @@ impl Checker {
         }
     }
 
-    fn au_vars(&self, t: TmId, out: &mut Vec<VarId>) {
+    pub(crate) fn au_vars(&self, t: TmId, out: &mut Vec<VarId>) {
         match self.st.tmd(t) {
             Tm::Var(v) => {
                 if !out.contains(v) {
@@ -234,7 +234,7 @@ impl Checker {
             _ => {}
         }
     }
-    fn au_vars_ty(&self, a: TyId, out: &mut Vec<VarId>) {
+    pub(crate) fn au_vars_ty(&self, a: TyId, out: &mut Vec<VarId>) {
         if let Ty::Arr(b, s, u) = self.st.tyd(a) {
             self.au_vars_ty(*b, out);
             self.au_vars(*s, out);

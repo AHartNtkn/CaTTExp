@@ -172,3 +172,42 @@ check "a 3-cell before a pseudo modification" (x y : *) (f f' : x -> y) (a a' : 
   : vc3(t1(n, m), t2(n, m)) -> vc3(s1(n, m), s2(n, m)) := inv_l(tess2(n, m))
 fail "a 3-cell before a modification, not without" (x y : *) (f f' : x -> y) (a a' : f -> f') (n : a -> a') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
   : vc3(t1(n, m), t2(n, m)) -> vc3(s1(n, m), s2(n, m)) := inv_l(tess2(n, m))
+
+-- 6. Composites t of dimension 3 and up: Inv(□_t) comes from the entries of
+-- each cell of the composite (psn_comp_inv in checker/src/psn.rs)
+
+coh hc (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) (h : x -> y) (c d : g -> h) (n : c -> d) : vcomp(a, c) -> vcomp(b, d)
+coh hc4 (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) (b2 : f -> g) (k : b -> b2) (h : x -> y) (c d : g -> h) (n : c -> d) (d2 : g -> h) (l : d -> d2) : vcomp(a, c) -> vcomp(b2, d2)
+check "two modifications in a row" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' b2 : g -> g') (m : b -> b') (k : b' -> b2) {e : Ps(m)} {e2 : Ps(k)}
+  : vcomp2(ich(a, b), wh2(whiskR(a, g), wL(f', vcomp2(m, k)))) -> vcomp2(wh1(wL(f, vcomp2(m, k)), whiskR(a, g')), ich(a, b2)) := inv_l(cube(a, vcomp2(m, k)))
+fail "two modifications in a row, one of them pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' b2 : g -> g') (m : b -> b') (k : b' -> b2) {e : Ps(m)}
+  : vcomp2(ich(a, b), wh2(whiskR(a, g), wL(f', vcomp2(m, k)))) -> vcomp2(wh1(wL(f, vcomp2(m, k)), whiskR(a, g')), ich(a, b2)) := inv_l(cube(a, vcomp2(m, k)))
+check "two modifications side by side" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' g2 : y -> z) (b b' : g -> g') (m : b -> b') (c d : g' -> g2) (n : c -> d) {e : Ps(m)} {e2 : Ps(n)}
+  : vcomp2(ich(a, vcomp(b, c)), wh2(whiskR(a, g), wL(f', hc(m, n)))) -> vcomp2(wh1(wL(f, hc(m, n)), whiskR(a, g2)), ich(a, vcomp(b', d))) := inv_l(cube(a, hc(m, n)))
+fail "two modifications side by side, one of them pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' g2 : y -> z) (b b' : g -> g') (m : b -> b') (c d : g' -> g2) (n : c -> d) {e : Ps(n)}
+  : vcomp2(ich(a, vcomp(b, c)), wh2(whiskR(a, g), wL(f', hc(m, n)))) -> vcomp2(wh1(wL(f, hc(m, n)), whiskR(a, g2)), ich(a, vcomp(b', d))) := inv_l(cube(a, hc(m, n)))
+check "two rows side by side" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' g2 : y -> z) (b b' b2 : g -> g') (m : b -> b') (k : b' -> b2) (c d d2 : g' -> g2) (n : c -> d) (l : d -> d2) {e : Ps(m)} {e2 : Ps(k)} {e3 : Ps(n)} {e4 : Ps(l)}
+  : vcomp2(ich(a, vcomp(b, c)), wh2(whiskR(a, g), wL(f', hc4(m, k, n, l)))) -> vcomp2(wh1(wL(f, hc4(m, k, n, l)), whiskR(a, g2)), ich(a, vcomp(b2, d2))) := inv_l(cube(a, hc4(m, k, n, l)))
+check "a modification, then a map" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') (w : *) (h : z -> w) {e : Ps(m)}
+  : vcomp2(ich(a, whiskR(b, h)), wh2(whiskR(a, comp(g, h)), wL(f', wR(m, h)))) -> vcomp2(wh1(wL(f, wR(m, h)), whiskR(a, comp(g', h))), ich(a, whiskR(b', h))) := inv_l(cube(a, wR(m, h)))
+check "a map, then a modification" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (h : y -> z) (w : *) (g g' : z -> w) (b b' : g -> g') (m : b -> b') {e : Ps(m)}
+  : vcomp2(ich(a, whiskL(h, b)), wh2(whiskR(a, comp(h, g)), wL(f', wL(h, m)))) -> vcomp2(wh1(wL(f, wL(h, m)), whiskR(a, comp(h, g'))), ich(a, whiskL(h, b'))) := inv_l(cube(a, wL(h, m)))
+check "two 4-cells in a row" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' m2 : b -> b') (n : m -> m') (k : m' -> m2) {e : Ps(n)} {e2 : Ps(k)}
+  : vc3(cube(a, m), R2(a, vc3(n, k))) -> vc3(L2(a, vc3(n, k)), cube(a, m2)) := inv_l(tess(a, vc3(n, k)))
+let hcomp {x y : *} {f f' : x -> y} (a : f -> f') {z : *} {g g' : y -> z} (b : g -> g') := vcomp(whiskR(a, g), whiskL(f', b))
+check "a 3-cell before two transformations side by side" (x y : *) (f f' : x -> y) (a a' : f -> f') (n : a -> a') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') {e : Ps(b)} {e2 : Ps(c)}
+  : vcomp2(wh2(whiskL(f, hcomp(b, c)), wR(n, comp(g', h'))), ich(a', hcomp(b, c))) -> vcomp2(ich(a, hcomp(b, c)), wh1(wR(n, comp(g, h)), whiskL(f', hcomp(b, c)))) := inv_l(cube2(n, hcomp(b, c)))
+-- the same with the cells of t apart in the coherence
+coh cube_hc (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') (g2 : y -> z) (c d : g' -> g2) (n : c -> d)
+  : vcomp2(wh1(wL(f, hc(m, n)), whiskR(a, g2)), ich(a, vcomp(b', d))) -> vcomp2(ich(a, vcomp(b, c)), wh2(whiskR(a, g), wL(f', hc(m, n))))
+check "one coherence, two modifications" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') (g2 : y -> z) (c d : g' -> g2) (n : c -> d) {e : Ps(m)} {e2 : Ps(n)}
+  : vcomp2(ich(a, vcomp(b, c)), wh2(whiskR(a, g), wL(f', hc(m, n)))) -> vcomp2(wh1(wL(f, hc(m, n)), whiskR(a, g2)), ich(a, vcomp(b', d))) := inv_l(cube_hc(a, m, n))
+fail "one coherence, two modifications, one of them pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') (g2 : y -> z) (c d : g' -> g2) (n : c -> d) {e : Ps(m)}
+  : vcomp2(ich(a, vcomp(b, c)), wh2(whiskR(a, g), wL(f', hc(m, n)))) -> vcomp2(wh1(wL(f, hc(m, n)), whiskR(a, g2)), ich(a, vcomp(b', d))) := inv_l(cube_hc(a, m, n))
+-- t an interchanger b ⊗ c: a ⊗ (b ⊗ c) is (a ⊗ b) ⊗ c, so one of the two is enough
+check "before an interchanger, the last cell pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') {e : Ps(c)}
+  : vcomp2(ich(a, vcomp(whiskL(g, c), whiskR(b, h'))), wh2(whiskR(a, comp(g, h)), wL(f', ich(b, c)))) -> vcomp2(wh1(wL(f, ich(b, c)), whiskR(a, comp(g', h'))), ich(a, vcomp(whiskR(b, h), whiskL(g', c)))) := inv_l(cube(a, ich(b, c)))
+check "before an interchanger, the first cell pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') {e : Ps(b)}
+  : vcomp2(ich(a, vcomp(whiskL(g, c), whiskR(b, h'))), wh2(whiskR(a, comp(g, h)), wL(f', ich(b, c)))) -> vcomp2(wh1(wL(f, ich(b, c)), whiskR(a, comp(g', h'))), ich(a, vcomp(whiskR(b, h), whiskL(g', c)))) := inv_l(cube(a, ich(b, c)))
+fail "before an interchanger, not without" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h')
+  : vcomp2(ich(a, vcomp(whiskL(g, c), whiskR(b, h'))), wh2(whiskR(a, comp(g, h)), wL(f', ich(b, c)))) -> vcomp2(wh1(wL(f, ich(b, c)), whiskR(a, comp(g', h'))), ich(a, vcomp(whiskR(b, h), whiskL(g', c)))) := inv_l(cube(a, ich(b, c)))

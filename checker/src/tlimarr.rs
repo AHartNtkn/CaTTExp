@@ -388,7 +388,6 @@ impl Checker {
     pub(crate) fn tl_arrows(&mut self, c: TmId, n: i32, parts: &[Option<(TmId, TmId, TmId)>]) -> R<(TmId, TmId)> {
         let b = self.tl_brep(c)?;
         let ups = self.sig_upsilon(b)?;
-        let nj = parts.len();
         // the legs' data at level 0, for the equations at the arrows
         let mut da: Vec<Option<Dat>> = vec![];
         for p in parts {

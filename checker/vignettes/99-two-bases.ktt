@@ -23,11 +23,17 @@ check "wa" (Z : *) (E : Fib(Core(Z))) : _ := liftS(P(Z, E); car(P(Z, E); W), ups
 check "a part of * with El_x, for each x" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (d : Core(X) -> X)
   (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (G : Fib(W)) (a : Core(X) -> W) (oa : comp(a, p) == id(Core(X))) (wa : a over pull(incl(X); F)) })) }; X)
 
+-- S177: a map c : Core(Z) -> Core(Z) over Γ is a projection of its source too
+-- (every map into the groupoid Core(Z) is one up to ≡, and no morphism moves c)
+check "over a map into Core(Z) that mentions no entry" (Z : *) (c : Core(Z) -> Core(Z)) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == c) (wa : a over E) }; W)
+
 -- refused
 fail "two bases, the first one no core" (Z B : *) (E : Fib(B)) : * := car(First{ (W : *) (p : W -> B) (G : Fib(W)) (a : B -> W) (oa : comp(a, p) == id(B)) (wa : a over E) }; W)
-fail "not over Core(Z)" (Z : *) (c : Core(Z) -> Core(Z)) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == c) (wa : a over E) }; W)
 fail "no value" (Z : *) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == id(Core(Z))) }; W)
 fail "no cell over Core(Z)" (Z : *) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (wa : a over E) }; W)
+fail "over a map that is an outer entry" (S : *) (E : Fib(S)) : * := car(First{ (X : *) (F : Fib(X)) (c : Core(X) -> Core(X)) (d : Core(X) -> X)
+  (o : d over U(X; First{ (W : *) (p : W -> Core(X)) (G : Fib(W)) (a : Core(X) -> W) (oa : comp(a, p) == c) (wa : a over pull(incl(X); F)) })) }; X)
+fail "over a map that mentions the carrier" (Z : *) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == comp(a, p)) (wa : a over E) }; W)
 fail "a last one" (Z : *) : * := car(Last{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) }; W)
 
 -- An arrow r : a -> b of such a signature has its cell over Core(Z) and then
@@ -57,3 +63,18 @@ fail "an arrow without its cell over Core(Z)" (Z : *) (E1 E2 : Fib(Core(Z))) (h 
 fail "an arrow without its value" (Z : *) (E1 E2 : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W))
   (a : Core(Z) -> W) (oa : comp(a, p) == id(Core(Z))) (va : a over E1) (b : Core(Z) -> W) (ob : comp(b, p) == id(Core(Z))) (vb : b over E2)
   (r : a -> b) (or : whiskr(r; p) == based(abs(ends(oa, ob)); oa)) }; W)
+
+-- S177, the general form: (S, w) with S and w over Γ is a fixed object over Core(Z),
+-- so it is a place in a fibre product, and a cell between maps that lie over w
+-- lies over based(w'; o) with o ending in w
+check "(S, w) as a place in a fibre product" (Z S : *) (w : S -> Core(Z)) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == id(Core(Z))) (wa : a over E) (m : car(Last{ (V : *) (e : V -> W) (s : V -> S) (i : comp(e, p) -> comp(s, w)) }; V) -> W) (om : comp(m, p) == comp(ups(Last{ (V : *) (e : V -> W) (s : V -> S) (i : comp(e, p) -> comp(s, w)) }; e), p)) (wm : m over pull(comp(ups(Last{ (V : *) (e : V -> W) (s : V -> S) (i : comp(e, p) -> comp(s, w)) }; e), p); E)) }; W)
+let Qc (Z : *) (c : Core(Z) -> Core(Z)) (E1 E2 : Fib(Core(Z))) (h : E1.E -> E2.E) (hc : comp(h, E2.p) == E1.p) := First{ (W : *) (p : W -> Core(Z)) (G : Fib(W))
+  (a : Core(Z) -> W) (oa : comp(a, p) == c) (va : a over E1) (b : Core(Z) -> W) (ob : comp(b, p) == c) (vb : b over E2)
+  (r : a -> b) (or : whiskr(r; p) == based(abs(ends(oa, ob)); oa))
+  (vr : r over (comp(comp(inv(va.i), h), vb.m), shift(turn(va.j, betaSE(Pb(G.p, a); E1.E, va.m, E1.p, va.c; s)), hc, vb.c))) }
+check "an arrow between maps over c" (Z : *) (c : Core(Z) -> Core(Z)) (E1 E2 : Fib(Core(Z))) (h : E1.E -> E2.E) (hc : comp(h, E2.p) == E1.p) : * := car(Qc(Z, c, E1, E2, h, hc); W)
+fail "a fibre product along a map through the carrier" (Z S : *) (c : Core(Z) -> Core(Z)) (E : Fib(Core(Z))) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W)) (a : Core(Z) -> W) (oa : comp(a, p) == id(Core(Z))) (wa : a over E) (m : car(Last{ (V : *) (e : V -> W) (s : V -> W) (i : comp(e, p) -> comp(s, comp(p, c))) }; V) -> W) (om : comp(m, p) == comp(ups(Last{ (V : *) (e : V -> W) (s : V -> W) (i : comp(e, p) -> comp(s, comp(p, c))) }; e), p)) (wm : m over pull(comp(ups(Last{ (V : *) (e : V -> W) (s : V -> W) (i : comp(e, p) -> comp(s, comp(p, c))) }; e), p); E)) }; W)
+fail "an arrow between maps over c, its cell not based" (Z : *) (c : Core(Z) -> Core(Z)) (E1 E2 : Fib(Core(Z))) (h : E1.E -> E2.E) (hc : comp(h, E2.p) == E1.p) : * := car(First{ (W : *) (p : W -> Core(Z)) (G : Fib(W))
+  (a : Core(Z) -> W) (oa : comp(a, p) == c) (va : a over E1) (b : Core(Z) -> W) (ob : comp(b, p) == c) (vb : b over E2)
+  (r : a -> b) (or : whiskr(r; p) == abs(ends(oa, ob)))
+  (vr : r over (comp(comp(inv(va.i), h), vb.m), shift(turn(va.j, betaSE(Pb(G.p, a); E1.E, va.m, E1.p, va.c; s)), hc, vb.c))) }; W)

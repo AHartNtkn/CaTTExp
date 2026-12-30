@@ -185,7 +185,7 @@ impl Checker {
                         for q2 in self.lies_over(out, &pl)? {
                             let f = self.over_lhs(vals[j], a, q2)?;
                             if f == l {
-                                ok = self.right_base(a, &qs, w, vs[j]);
+                                ok = self.right_base(a, &qs, w, vs[j], &pl);
                                 n = 2;
                             } else if ok.is_err() {
                                 ok = Err(format!("it is followed by the cell {} == w that says what it lies over", self.pp(f)));
@@ -211,18 +211,36 @@ impl Checker {
     /// What an entry d of type a lies over: the projection of its source if d
     /// is a map, and for a cell u → v any cell w, given with o : u ; q′ ≡ q, so
     /// that the boundary compares u with the projection and with nothing else
-    fn right_base(&mut self, a: TyId, qs: &[TmId], w: TmId, d: VarId) -> R<()> {
+    fn right_base(&mut self, a: TyId, qs: &[TmId], w: TmId, d: VarId, pl: &Places) -> R<()> {
         if self.st.mentions_var(w, &[d]) {
             return Err(format!("the term {} that it lies over is over the entries before", self.pp(w)));
         }
         let want: Vec<String> = qs.iter().map(|&q| self.pp(q)).collect();
         if self.op_parts(a).is_some() {
-            return if qs.contains(&w) { Ok(()) } else { Err(format!("a map of a signature over Core(Z) lies over the projection {} of its source, not over {}", want.join(" or "), self.pp(w))) };
+            if qs.contains(&w) {
+                return Ok(());
+            }
+            // S177: a map w : S → Core(Z) over Γ (it mentions no place, so Z
+            // is fixed and no morphism moves it) is a projection of S: every
+            // map into the groupoid Core(Z) is one up to ≡, with fibre over y
+            // the w-fibre of y, and the map lies over it fibrewise
+            if !self.st.mentions_var(w, &pl.all) && !self.st.mentions_var(w, &pl.hid) {
+                return Ok(());
+            }
+            return Err(format!("a map of a signature over Core(Z) lies over the projection {} of its source, or over a map into Core(Z) that mentions no entry, not over {}", want.join(" or "), self.pp(w)));
         }
         if let Tm::Coh(_, args) = self.st.tmd(w).clone() {
+            // S177: the end of o may also be a map into Core(Z) over Γ, which
+            // is the projection of its source read as a fixed object
+            let mut qs2: Vec<TmId> = qs.to_vec();
+            for &x in &args {
+                if !qs2.contains(&x) && !self.st.mentions_var(x, &pl.all) && !self.st.mentions_var(x, &pl.hid) && !self.st.mentions_var(x, &[d]) {
+                    qs2.push(x);
+                }
+            }
             for &o in &args {
                 for &w2 in &args {
-                    for &q in qs {
+                    for &q in &qs2 {
                         if args.contains(&q) && o != w2 && matches!(self.based(w2, q, o), Ok(t) if t == w) {
                             return Ok(());
                         }
@@ -230,7 +248,7 @@ impl Checker {
                 }
             }
         }
-        Err(format!("a cell of a signature over Core(Z) lies over based(w; o) for a cell o from its lower end to the projection {} of its source, and {} is not of this form", want.join(" or "), self.pp(w)))
+        Err(format!("a cell of a signature over Core(Z) lies over based(w; o) for a cell o from its lower end to the projection {} of its source or to a map into Core(Z) over Γ, and {} is not of this form", want.join(" or "), self.pp(w)))
     }
 
     /// w itself, for a cell w whose lowest source is a map f : S → C, given

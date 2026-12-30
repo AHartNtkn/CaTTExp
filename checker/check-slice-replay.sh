@@ -21,7 +21,7 @@ require_verdict() {
   fi
 
   verdict="$vignette.rx: $4 items accepted by both, $5 refused by both"
-  verdict="$verdict, 0 known differences, 0 without an answer, 0 with another verdict ("
+  verdict="$verdict, $6 known differences, 0 without an answer, 0 with another verdict ("
   if ! grep -Fq "$verdict" "$out/$vignette.txt"; then
     printf 'Expected a definitive matching replay verdict for %s\n' "$item" >&2
     cat "$out/$vignette.txt" >&2
@@ -30,5 +30,6 @@ require_verdict() {
   printf '%s matched the native verdict\n' "$item"
 }
 
-require_verdict 97-over-core 17 K 1 0
-require_verdict 99-two-bases 28 R 0 1
+require_verdict 97-over-core 17 K 1 0 0
+# S177: kcheck accepts 99:28; until the Rocq table has the clause it is a known difference
+require_verdict 99-two-bases 28 K 0 0 1

@@ -2,8 +2,8 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import CarrierProjectionStep GenericTemplateInstantiation NamedScope PartSourceArity ReflexivityTemplate
-  PlacesAmbientCarrierWitness ProjectionSubstitution SignatureProjectionTyping SignatureScope
-  SourceMap SourceSubstitution SubstitutionJudgment TypedRenaming WeakeningReflection.
+  PlacesAmbientCarrierWitness PlacesAmbientSyntax ProjectionSubstitution RuleWidths SignatureProjectionTyping SignatureScope
+  SourceMap SourceSubstitution StructureSourceWeakening SubstitutionJudgment TypedRenaming WeakeningReflection.
 Import ListNotations.
 
 Local Lemma drop_template_arguments Σ Γ tail :
@@ -364,4 +364,23 @@ Proof.
   - apply (strengthen_weakened_term Σ [A] Δ q' (maps [var (S i)] B) checked).
     exact (typed_postc_target_projection_exact Σ (A :: Δ) (view (wk_ty 1 A)) (var 0)
       (wk 1 B) (wk 1 q') _ _ _ (followed_input_base A Xs (var (S i)) has_maps base) left).
+Qed.
+
+(* A displayed projection over the ambient context retains its exact map type
+   after both protected frames are removed. *)
+Theorem strengthen_ambient_core_projection Σ Γ hid vis Z S q :
+  definitions_ok Σ ->
+  over_ctx (total entry_size hid) Z ->
+  fixed_in vis hid S -> fixed_in vis hid q ->
+  derivable Σ (j_tm (sg_ctx (vis ++ hid) ++ Γ) q (maps [S] (core_at vis Z))) ->
+  derivable Σ (j_tm Γ (unwk (total entry_size (vis ++ hid)) q)
+    (maps [unwk (total entry_size (vis ++ hid)) S]
+      (core (unwk (total entry_size hid) Z)))).
+Proof.
+  intros checked [Z0 <-] [S0 <-] [q0 <-] typed.
+  rewrite !unwk_wk. unfold core_at in typed.
+  rewrite <- StructureSourceWeakening.core_weakening, wk_add, <- total_entry_size_app in typed.
+  apply (strengthen_weakened_term Σ (sg_ctx (vis ++ hid)) Γ q0
+    (maps [S0] (core Z0)) checked).
+  now rewrite sg_ctx_length.
 Qed.

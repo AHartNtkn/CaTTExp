@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia Arith.Wf_nat.
 From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import ConeSubstitution JudgmentPresentations LiftComponentSubstitution
-  MorphismTelescopeFormation OperationFramePlugs OrdinaryFieldFormation OrdinaryMorphismFormation
+  MorphismPrefixFormation MorphismTelescopeFormation OperationFramePlugs OrdinaryFieldFormation OrdinaryMorphismFormation
   PartSourceArity PartSourceScope PlacesAmbientSyntax Presupposition
   ProductProjectionTyping RecordedOperationFormation RecordedSignatureActions
   RecordedSignatureSyntax RecordedSourceActions ResidualFormation RuleWidths SourceSubstitution
@@ -256,45 +256,45 @@ Proof.
       assert (available : operation_predecessors Σ es).
       { intros earlier smaller valid. apply (H (length earlier)); [cbn [length] in width; lia|reflexivity|exact valid]. }
       destruct (available es (Nat.le_refl _) tail) as [prefix_context prefix_identity].
-      split.
-      + intros Γ d σ τ formed source target.
-        destruct σ as [|x σ].
-        { pose proof (arguments_length _ _ _ _ source) as invalid. now rewrite cut_ctx in invalid. }
-        destruct τ as [|y τ].
-        { pose proof (arguments_length _ _ _ _ target) as invalid. now rewrite cut_ctx in invalid. }
+      assert (both : forall Γ d σ τ,
+        derivable Σ (j_ctx (sg_ctx (e :: es) ++ Γ)) ->
+        derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
+        derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
+        let P := Sg d (e :: es) in let ones := one_mor d (e :: es) σ in
+        derivable Σ (j_ctx (mor_ctx P σ τ ones ++ Γ)) /\
+        derivable Σ (j_args Γ ones (mor_ctx P σ σ ones))).
+      {
+        intros Γ d [|x σ] [|y τ] formed source target P ones.
+        1-3: first [apply arguments_length in source; rewrite cut_ctx in source; discriminate|
+                    apply arguments_length in target; rewrite cut_ctx in target; discriminate].
         assert (formed_prefix : derivable Σ (j_ctx (sg_ctx es ++ Γ))).
         { rewrite cut_ctx in formed. exact (context_suffix Σ [_] _ formed). }
         assert (source_tail : derivable Σ (j_args Γ σ (sg_ctx es))).
-        { rewrite cut_ctx in source. now apply arguments_ext_iff in source as [source _]. }
+        { rewrite cut_ctx in source. now apply arguments_ext_iff in source as [prefix _]. }
         assert (target_tail : derivable Σ (j_args Γ τ (sg_ctx es))).
-        { rewrite cut_ctx in target. now apply arguments_ext_iff in target as [target _]. }
-        set (o := one_comp d es e 0 (x :: σ) (one_mor d es σ)).
-        pose proof (prefix_context Γ d σ τ formed_prefix source_tail target_tail) as context.
-        pose proof (operation_generic_component Σ Γ d es e σ τ x y o checked tail entry formed source target
-          context available) as head.
-        rewrite identity_at_new_entry by assumption.
-        fold o. rewrite morphism_context_new_entry by assumption.
-        eapply derive; [apply r_ext|]. now constructor.
-      + intros Γ d σ formed source.
-        destruct σ as [|x σ].
-        { pose proof (arguments_length _ _ _ _ source) as invalid. now rewrite cut_ctx in invalid. }
-        assert (formed_prefix : derivable Σ (j_ctx (sg_ctx es ++ Γ))).
-        { rewrite cut_ctx in formed. exact (context_suffix Σ [_] _ formed). }
-        assert (source_tail : derivable Σ (j_args Γ σ (sg_ctx es))).
-        { rewrite cut_ctx in source. now apply arguments_ext_iff in source as [source _]. }
-        pose proof (prefix_identity Γ d σ formed_prefix source_tail) as identity.
-        destruct (operation_new_component Σ Γ d es e σ σ (one_mor d es σ) x x checked tail entry
-          formed source source identity available) as [_ component].
+        { rewrite cut_ctx in target. now apply arguments_ext_iff in target as [prefix _]. }
         destruct (operation_signature_scopes Σ Γ d _ checked fragment formed) as (placed & scope & display).
-        pose proof (arguments_length _ _ _ _ source) as widthσ. rewrite sg_ctx_length in widthσ.
-        rewrite !identity_at_new_entry by assumption. rewrite morphism_context_new_entry by assumption.
-        apply arguments_ext_iff. split; [exact identity|].
-        rewrite <- (identity_at_new_entry d es e σ x entries_one morphisms_one).
-        rewrite (instantiate_indexed_morphism_type (length Γ) d (e :: es)) by
-          (try eassumption; try apply one_mor_length;
-           change (total mor_size es < mor_size e + total mor_size es); lia).
-        rewrite identity_at_new_entry by assumption.
-        now rewrite mor_type_at_new_entry by assumption. }
+        eapply (morphism_entry_prefix_formation Σ Γ AnySignature None d es e (x :: σ) (y :: τ))
+          ; [exact placed|exact scope|exact display|exact source| | | |].
+        - rewrite entries_one. exact (prefix_context Γ d σ τ formed_prefix source_tail target_tail).
+        - rewrite entries_one. exact (prefix_identity Γ d σ formed_prefix source_tail).
+        - intros j within. rewrite morphisms_one in within.
+          replace j with 0 by lia. rewrite Nat.add_0_r. intro prefix.
+          rewrite morphism_context_at_entry_prefix, entry_identity_suffix, entries_one in prefix |- *.
+          unfold numbered_morphism_type. cbn [dir_of].
+          rewrite identity_at_new_entry by assumption.
+          exact (operation_generic_component Σ Γ d es e σ τ x y _ checked tail entry formed
+            source target prefix available).
+        - intros j within. rewrite morphisms_one in within.
+          replace j with 0 by lia. cbn [entry_identity_prefix seq fold_left].
+          rewrite entries_one. intros _.
+          pose proof (prefix_identity Γ d σ formed_prefix source_tail) as typed.
+          exact (Logic.proj2 (operation_new_component Σ Γ d es e σ σ (one_mor d es σ)
+            x x checked tail entry formed source source typed available)).
+      }
+      split.
+      + intros Γ d σ τ formed source target. exact (Logic.proj1 (both Γ d σ τ formed source target)).
+      + intros Γ d σ formed source. exact (Logic.proj2 (both Γ d σ σ formed source source)). }
   intros es fragment. now apply (main (length es)).
 Qed.
 

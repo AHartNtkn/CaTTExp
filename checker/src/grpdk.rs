@@ -9,7 +9,7 @@
 //! and the universal k-cell ev_k : u_k → v_k is its entry υ_m : υ_{s_{k−1}} →
 //! υ_{t_{k−1}}, a cell between maps out of ∀Δ_k(C). The datum is Inv(ev_k):
 //! c : u_k ≡ v_k and d : |c| ≡ ev_k. (At k = 1, grpd.rs has it at the residual
-//! C/⟦D¹⟧. Vignette 209 derives each of the two forms at k = 1 from the other.)
+//! C/⟦D¹⟧. Vignette 212 derives each of the two forms at k = 1 from the other.)
 //!
 //! **use_k.** A cell θ of level k in the last gap of (W⃗ ▸ C) is a structure σ
 //! of Δ_k(C) on lst(W⃗). Let h := [σ] : σ → υ. For each entry e of Δ_k(C)

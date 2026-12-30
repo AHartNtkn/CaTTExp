@@ -1,4 +1,4 @@
--- Vignette 209 (S94). grpd_k as its datum, at every k (src/grpdk.rs). The object of
+-- Vignette 212 (S94). grpd_k as its datum, at every k (src/grpdk.rs). The object of
 -- k-cells of C is the limit of the cone Δ_k(C) := (W, s0, t0 : W -> C, …, m : s -> t),
 -- and `Grpd(C, k)`, k ≥ 2, stands for Inv(ev_k) at its universal k-cell ev_k = υ_m:
 -- the entries g.c : υ_s == υ_t and g.d : |g.c| == υ_m. At k = 1 the datum is Inv(ev_1)

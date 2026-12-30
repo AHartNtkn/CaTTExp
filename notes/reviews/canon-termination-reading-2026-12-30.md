@@ -117,3 +117,48 @@ The rest of the sketch is consistent with the code as described. Step 6 builds a
 - **If it were allowed,** an entry over its own value would have no condition, and (lift) with (β) would make any two values equal (vignette 90 has the example F.E ≡ G.E).
 
 *For the proof in §8.7.* The letters of e₀ and its inverse data are variables of Δ before r, and their types mention r's ends, which are terms over the entries before r too. In e₀[υ] each such variable becomes υ_q, with q before r. The terms υ_q contain Δ, and with it the entry r under its binders. So the letters have to be counted as components υ_q, and not inside Δ.
+
+## Third reading: §8.8 (closed cells as words), and U-3
+
+*2026-12-30, after PR 4706.*
+
+### §8.8: holds, with one invariant to add
+
+The claim is about finding the word, since every cell without a clause is a generator by definition. The clauses are consistent with (con) and (con-β):
+- clause 2 is (nat) at the cell type with the sides moved by N_u and N_v;
+- clause 3 is clause 2 at h = [σ] together with υ_r⟨[σ]⟩ ≡ σ_r;
+- clauses 4 and 5 follow the same pattern.
+
+The tests match: degree 2 gives r · r, and twice gives r⁴.
+
+**Whiskering on the right is covered.** In c ▹ [σ], a letter x ; υ_r ; y with y = 1 becomes x ▹ (N_u ; σ_r ; N_v⁻¹), and every other letter stays a letter. That is one pass over the letters, and σ_r is a part of the term [σ]. "A composite of good maps is good" then carries this through h₁ ; h₂.
+
+**V-1. Whiskering on the left needs an invariant.** "A generator, a variable, and a map without a clause are good, because the letter whiskered by the map is a letter" is false on the left for an operation υ_d. Clause 5 fires on a letter p⦃h⦄ when it is whiskered by υ_d on the left. It gives M_u ; (υ_d ▹ p) ; M_v⁻¹, and υ_d ▹ p again needs υ_d to be good on the left, now at the word of p.
+
+That is an induction on the cell being whiskered, not on the map. It goes down only if the letters of the word of p are smaller than the letter p⦃h⦄. Words are not subterms: they contain N, M, σ_r and β cells from clauses. So the proof needs this invariant: *every letter of the word of a term t is built from proper parts of t* (it holds for each clause as written, since each one uses only parts). Then left whiskering by υ_d is by induction on the size of the letters. Please add it to the proof, and make the bullet on generators say "good on the right; on the left, by the invariant".
+
+**The list of generators.** The list is fine as a list of what §8.7 refuses. Two families are missing from it:
+- the inverse data l and r of an (eqv) whose arrow is not "from an arrow";
+- the cells given by an Inv rule, whose E3 clauses of §7.2 are not implemented here.
+
+If they are generators in `cell.rs`, list them. If not, say which clause takes them.
+
+### U-3: no counterexample. A simpler route that makes the condition hold by construction
+
+**The argument in §8.7 is sound as far as it goes.** Over the entries before r, E, X and p are variables. A loop at e ; p that does not go through g would have to come from a loop of e in E, and a generic E has none. Lifts λ along paths from e ; p are cells of E at e, and step 3 removes them by moving e. Closed loops at s ; x, from a fixed S, do not return to e ; p without g⁻¹. So a reduced word meets g only at its ends.
+
+I tried to build a counterexample with "central" loops of E, of the form g · K · g⁻¹ · M · g with M a loop of e. It needs a loop of e in E, which an open E does not provide. So I have none.
+
+**What is missing for a proof** is as §8.7 says: the evaluation at closed points has to follow the reduced word of the open term.
+
+**A route that avoids the question.** Step 4 evaluates |e₀^±1| "at a point with the word g′". Instead, first finish the recursive call z′ := |i⁻¹|(e, s, g′), and then apply |e₀^±1| to the value |i|(z′). The witness is the congruence along (e, s, g′) ≡ |i|(z′), which the recursive call returns.
+
+Then every path that e₀ reads off its input is z′ ▹ c′, an atom that step 3 cancels at once. So the words that e₀ reaches contain only letters of e₀, which come before r by U-2, together with words already inside the value z′. Those have been evaluated, so they are covered by the induction of §8.5 on computability at W.
+
+U-3 then holds with g′ replaced by nothing, and M(g₁) < M(g) is immediate. The cost is that the paths inside values at W must already be words, which is the invariant at E and Pb that §8.7 lists as missing anyway. This is how the circle already runs: e₀ = |i⁻¹| ; s ; |i| never reads g′.
+
+| Item | Status |
+|---|---|
+| V-1 | §8.8: add the invariant that the letters of the word of t are built from proper parts of t, and do the left whiskering by υ_d by induction on letters |
+| V-2 | §8.8: list the (eqv) data l, r and the Inv-given cells among the generators, or name their clause |
+| U-3 | no counterexample. Suggested: apply e₀ to the value \|i\|(z′) instead of to (e, s, g′), which gives U-3 by construction |

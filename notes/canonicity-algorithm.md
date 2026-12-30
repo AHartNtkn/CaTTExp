@@ -810,7 +810,7 @@ Then the same with a family of loops n ◃ l, for n in ℤ, that act trivially: 
 
 **What is refused.** Step 1 gives a word when g is built from the cells of Δ, cells between maps into S, W and E, coherences, cells o of pullbacks at points, and the cells of §8.8. It gives none for a cell of X that is a letter there. Also refused, without an obstruction that I know: transport along an arrow of X (its value is the map h of the arrow's value), cartesian families, recursion out of a structure over ⋆, a value over a map d that is not reached by step 6, and Δ over Core(Z).
 
-**Termination** *(argued, unread).* Order the letters of Δ by their place in the signature, and let ρ(g) be the last letter r^±1 in the word of g, or 0 if there is none. *Claim.* The evaluation of |i⁻¹| at a point (e, s, g) with computable e and s, and with a word for g, ends: in a value, or in a refusal of the list above.
+**Termination** *(for values over Γ; read, X-1 to X-3 of the review file written in).* Order the letters of Δ by their place in the signature. Let ρ(g) be the largest letter r^±1 in the word of g, that is, the one that comes latest in this order, or 0 if there is none. *Condition (Γ).* For each value (W, c, …) over d : S → X in Δ, the objects S and W are over Γ: no carrier of Δ stands in them. *Claim.* Under (Γ), the evaluation of |i⁻¹| at a point (e, s, g) with computable e and s, and with a word for g, ends: in a value, or in a refusal of the list above. This is about the clauses without the step limit of §8.6.
 
 *Letters of e₀.* The value of r may not mention r. The checker asks this for the whole value, and Rocq for w, c and every inverse datum: they are weakenings from the entries before r (U-2 of the review file, settled; tests in vignette 217 and `rocq/Tests/Refused.v`). So all letters in e₀[υ] are components υ_q with q before r. The entry r stands inside the term υ_q too, since the term contains Δ, but not as a letter.
 
@@ -819,10 +819,12 @@ Then the same with a family of loops n ◃ l, for n in ℤ, that act trivially: 
 *Proof of the claim,* by induction on ρ(g) = r. Let 𝒞 be the points that are computable in the sense of §8.5, where a point of E is z ; m or a given one with z in 𝒞, and a point (e, s, g) of Pb(p, d) has e and s in 𝒞 and a word for g **with all letters before r**. By the induction hypothesis |i⁻¹| takes a point of 𝒞 to a point of W in 𝒞.
 - z ; |i′| is in 𝒞, since its path is z ▹ c′, and c′ is no letter.
 - Let v be in 𝒞 and let r_j be a letter of g. Its e_j is a term over the entries before r_j, and r_j is r or before it. So all letters in e_j are before r, and the induction on terms of §8.5 shows that |e_j^±1| takes v to a point of 𝒞. The new clauses are |i⁻¹|, which is the induction hypothesis, and maps into Pb(p, d) and E. A path that such a map makes has a word by §8.8, in the letters of e_j and of the paths in v.
-- A base change moves s by cells of S and W, which are no letters. These objects are over Γ, so no carrier of Δ stands in them, and their points hold no path of X.
+- A base change moves s by cells of S and W, which are no letters. These objects are over Γ by (Γ), so no carrier of Δ stands in them, and their points hold no path of X.
 - So t is a point of 𝒞. The last step is |i⁻¹| at t, and it ends by the induction hypothesis. If ρ(g) = 0, then t is z ; |i′| up to base changes, and the value is z. ∎
 
 A cell that has no clause can stand in a word as an atom that moves neither e nor s. Then the program refuses, which is the second case of the claim. In the tests with a parameter each letter of the path is now met once: "letter of a path" went from 1, 4 and 5 steps to 1, 3 and 3.
+
+*Without (Γ)* the claim is open (X-2). The sheet allows Δ := (X over ⋆ ; c : ⊤ → X over ℤ ; d : X → X over El_X ; r : c ≡ c over the successor), where S = X, and W is the total of El_X. Here the third step fails: base change moves s by a cell of X, and that cell can bring r in again. The program does not refuse such a Δ for this reason, and the step limit is what makes it stop.
 
 That some algorithm finds the value does not depend on this argument: canonicity gives a value with a witness, and a search finds it (§6.0).
 
@@ -832,12 +834,12 @@ That some algorithm finds the value does not depend on this argument: canonicity
 
 **The result.** A closed cell c : u ≡ v between maps is a word: a composite of generators g^±1, each whiskered by maps, with associativity and units between them. `kcheck --canon` prints the word, and the checker types the witness c ≡ word. §7 has a clause for each former. Here three of its clauses, for (nat), (unit) and (≡), are the one principle of §8.3: to have l(e) ≡ r(e) at every end e, it is enough to have it at δ.
 
-**The clauses.** Coherences and cells of pullbacks are in §8.7, steps 1 and 2. For a composite u(τ⃗) of maps that do not vary and then operations τ_d, let N_u : u(σ⃗) ; h_X ≡ u(τ⃗) be made from the h_d and the naturality cells σ_d⟨h⟩ ≡ σ_d ; h_X. Here h_X goes to the left past one operation after the other.
+**The clauses.** Coherences and cells of pullbacks are in §8.7, steps 1 and 2. For a composite u(τ⃗) of maps that do not vary and then operations τ_d, let N_u : u(σ⃗) ; h_X ≡ u(τ⃗) be made from the h_d and the naturality cells σ_d⟨h⟩ ≡ σ_d ; h_X. Here h_X goes to the left past one operation after the other. So N_u exists only if every operation after the first starts at a carrier Y, where h_X becomes h_Y. At another source S⃗ it becomes S⃗⟨h⟩, and the cell stays a letter.
 1. *At the point:* p⦃δ⦄ ≡ p, by (con-β).
 2. *(mor), at a cell type u ≡ v of maps into a carrier X:* p⟨h⟩ ≡ N_u⁻¹ ; ((p ▹ h_X) ; N_v). A side can also be q⟨h⟩ itself or a composite that ends in h_X. So a naturality cell that the user writes becomes the program's own one, and that one is a generator.
 3. *A map out of a first structure after a cell of it:* υ_r ▹ [σ] ≡ N_u ; (σ_r ; N_v⁻¹). It follows from clause 2 at h = [σ] and the β entry υ_r⟨[σ]⟩ ≡ σ_r.
 4. *(≡), at a cell k : t ≡ y between maps:* p⦃y, k⦄ ≡ K_u⁻¹ ; (p ; K_v), where K_u : u(t) ≡ u(y) has k at every y in the composite u.
-5. *(lift), after a generator:* υ_d ▹ p⦃h⦄ ≡ M_u ; ((υ_d ▹ p) ; M_v⁻¹), where M : υ_d ; h_X ≡ υ_d ; [τ] is made from h_d and the β cell of [τ]. So a uniqueness cell is computed at the points of the structure, as [τ] is.
+5. *(lift), after generators:* w ▹ p⦃h⦄ ≡ M_u ; ((w ▹ p) ; M_v⁻¹), for a composite w of generators υ_d. A side u of the cell is a composite in which h_X stands once, or not at all. Let s be the composite of the maps before h_X in w ; u, back to a generator from an object that is no carrier. All these maps have to be generators. Then M_u is N_s at h followed by N_s⁻¹ at [τ], with N_s : s ; h_X ≡ s(τ⃗) from clause 2, taken at the morphism (τ⃗, h). If a side has no h_X, there is no M. If the ends have enough generators, w is empty. So a uniqueness cell is computed at the points of the structure, as [τ] is.
 6. *(eqv), at an arrow t with a cell e : t ≡ |c|:* eqv(t, …) ≡ c, because the two cells have equal arrows (vignette 218). Such a c is found for t = |c|, and for a coherence whose arrows all have one: it is the same coherence between cells of type ≡.
 
 nat_c(h) of §7.2 went by recursion on the term c. Clause 2 does not: at the identity morphism both sides are p, and the rest is (con).
@@ -854,6 +856,8 @@ nat_c(h) of §7.2 went by recursion on the term c. Clause 2 does not: at the ide
 | r at x ; s ≡ x ; s, under a map to the circle with r ↦ r · r | r · r |
 | eqv(\|r\| ; \|r\|, …) | r · r |
 | υ_x ▹ U between β cells, for the uniqueness cell U : [x] ≡ [x] that has r at the point | r⁻¹ |
+| x ▹ U, x ; s ▹ U and x ; s ; s ▹ U, for the uniqueness cell U that has r at the point x, where s goes to the map of degree two | r⁻¹, r⁻¹ · r⁻¹ and r⁻⁴ |
+| a uniqueness cell with x ; s in its ends, or with s there and after x | r⁻¹ · r⁻¹, and r · r in the other direction |
 
 The same loops in the circle with the family of §8.7 have the winding numbers 2, 4, 0, 2, 2 and −1. The Rocq table accepts every witness that can be exported. Those that use a letter of a family on the side `before` can not (`checker/README.md`).
 
@@ -861,7 +865,7 @@ The same loops in the circle with the family of §8.7 have the winding numbers 2
 
 *Proof.* Call a cell good if it has a word. Call a map h good if c ▹ h is good for every good c, and also h ▹ c, so that whiskering by h changes a word into a word. By induction on terms, every cell and every map is good:
 - a variable and a map without a clause are good, because the letter whiskered by the map is a letter. A composite of good maps is good. A coherence is a composite of whiskered parts, so it is good, or it is a letter itself;
-- *a generator υ_d* is good on the right. On the left clause 5 can apply to a letter p⦃h⦄, and gives υ_d ▹ p with M. Here the induction is on the letter and not on the map (V-1): **every letter of the word of a term is that term or is built from proper parts of it,** by the cells N, M and β of the clauses. Each clause keeps this, since it uses parts only. So the letters of the word of p are smaller than p⦃h⦄, and M is made from h_d, which is a part too;
+- *a generator υ_d* is good on the right. On the left clause 5 can apply to a letter p⦃h⦄, and gives w ▹ p with M_u and M_v. Here the induction is on the letter and not on the map (V-1): **every letter of the word of a term is that term or is built from proper parts of it,** by the cells N, M and β of the clauses. Each clause keeps this, since it uses parts only. So the letters of the word of p are smaller than p⦃h⦄, and M is made from h_d, which is a part too;
 - *[σ] from a first structure:* the letters of c are υ_r^±1, or have no clause with [σ]. Clause 3 replaces υ_r ▹ [σ] by σ_r and N. The parts σ_r and h_d of these are parts of the term [σ], so they are good;
 - *clause 2:* p, h_X and h_d are parts of the term. So p has a word, and p ▹ h_X has one because h_X is good. The naturality cell in N is a generator. For a side q⟨h⟩ there is one more generator, the β cell;
 - *clause 4:* p and k are parts of the term. *Clause 6:* c is made from parts of t.
@@ -872,7 +876,7 @@ With cells of pullbacks at points, the claim is relative to §§8.5 and 8.7, bec
 
 **What is left as a generator.** These cells have a value, but the program keeps them as letters, and §8.7 refuses a path that goes through one of them:
 - (eqv) from an arrow that clause 6 does not take to a cell, with its inverse data l and r, and the cells that an Inv rule gives (E3 of §7.2);
-- (lift) after a point that is no generator, and at a side in which h_X is not the first map;
+- (lift) after a point that is no composite of generators, or with another map before h_X in an end;
 - cells into a last structure, except pullbacks, and cells of (arrow);
 - cells between multimaps with several inputs or none, cells between cells, and directed cells. Clauses 2 and 4 use only (con), so they have the same form there.
 
@@ -884,7 +888,8 @@ With cells of pullbacks at points, the claim is relative to §§8.5 and 8.7, bec
 | The refusals of §§8.6 and 8.7 | "Compute closed terms to canonical form" |
 | A reading of §8.5 | first reading: `reviews/canon-termination-reading-2026-12-30.md`. done twice: T-1 to T-3, S-1, S-2 and U-1 are written in |
 | ~~A reading of §8.8~~ | done, V-1 and V-2 written in. Clause 6 and composites of several operations in clause 2 are newer |
-| A reading of the termination proof of §8.7 | "Check kernel derivations and decidability" |
+| ~~A reading of the termination proof of §8.7~~ | done, X-1 to X-3 written in |
+| Termination of §8.7 for values whose S or W is not over Γ (X-2) | "Compute closed terms to canonical form" |
 | ~~B1–B5~~ | written in |
 | An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7, read (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`), with E1–E5 written in. **Cells of type ≡ between maps run** (§8.8). Left: the list at the end of §8.8, and the tests 2 and 4 of §7.5: "Compute closed terms to canonical form" |
 | Computing with descent | §6 (argued, unread). **The winding number runs** (§8.7). Left: §6.4 items 2–3, and item 1 as the row above: "Compute closed terms to canonical form" |

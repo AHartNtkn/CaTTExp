@@ -139,8 +139,9 @@ legs in another order than on the sheet.
   the filler is the underlying cell of a chain of cells of type ≡, so it is
   invertible; at n = 0 too, since both arrows f, g of P₂(C) are ≡ to one
   underlying cell (`tz_flat` in `src/tlimzero.rs`); at n = 1 it is the
-  underlying cell of a ≡ b over P₃(C), `fillE` of `src/trunc1.ktt`, a file of
-  terms that the checker reads and checks when `Trunc(_, 1)` is used;
+  underlying cell of a ≡ b over P₃(C), `fill1` of `src/trunc1.ktt`, a file of
+  terms that the checker reads and checks when `Trunc(_, 1)` is used or a datum is
+  registered (its P₃(C), C₁C and δ₁ are those of vignette 187);
   `(e : Ps(t))` for the two entries of Inv(□_t), the sheet's `ps`, t : F → G
   between maps B → C; `(e : Mix(m))` for the two entries of Inv(□_m), the
   sheet's `mix(A|B)`, m : (A, B ▸ Z). They may stand in the context of a check, a
@@ -165,21 +166,23 @@ legs in another order than on the sheet.
   (`src/trunccum.rs`), or at a limit, with or without arrows, the datum built from the
   legs' (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, `src/tlimarr.rs`, vignette 182), or
   the pair of checked lets that `-- kcheck: trunc-datum S E` registers, whose types
-  have to be those of the datum (a pair of the wrong type stops the file). The lets
-  may have parameters, namely objects and `Trunc` data of these at levels ≤ 0. An
+  have to be those of the datum at a level n ≤ 1 (a pair of the wrong type stops the file). The lets
+  may have parameters, namely objects and `Trunc` data of these at levels ≤ 1. A pair at
+  a variable C, from its own datum one level below, is a step of T-cum: vignette 199
+  registers the one from 0 to 1, so with it every object with a datum of `trunc 0`, a
+  limit of sets for example, has one of `trunc 1` (vignette 41). An
   object is an instance if some objects that occur in it, put for the parameters, give
   it back exactly (a bound variable of a signature is not a candidate); then their data are looked up in the same way (ℕ: vignette 184,
   lists: vignette 185, also nested, such as List(List(ℕ) × ℕ); ‖A‖₀, ‖A‖₋₁ and ‖A‖₋₂:
   vignette 186). Every use of a
-  filler is a term derived from the datum, above level 0 by registered T-cum
-  lemmas (K24), and the kernel checks its type. Not built, so refused (S94):
+  filler is a term derived from the datum, and the kernel checks its type. Not built, so refused (S94):
   Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
   dimension above 3 with an interchanger among its cells, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
   gaps, a datum for an initial model other than ℕ, lists and the truncations of vignette 186, or
   for these in a file that does not import vignettes 184 to 186,
-  T-lim at n ≥ 1, (T-init), (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2 (at n = 1 vignettes 187, for ‖A‖₁, 188, for products, 193, 194 and 198, for
-  one more entry in a diagram, 199, from a datum of `trunc 0`, and 201, for lists, write it out as
-  terms, but the checker does not find these: a `Trunc(C, 1)` comes from an entry only). A
+  T-lim at n ≥ 1 for legs that are not 0-truncated (at n = 1 vignettes 188, for products,
+  and 193, 194 and 198, for one more entry in a diagram, write it out as terms), (T-init),
+  (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2. A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,

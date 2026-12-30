@@ -44,7 +44,7 @@ So ‖A‖₁ has the datum, and a map from A into an object with the datum exte
 
 **What is open.**
 - The induction over a whole diagram for limits at n = 1 (next section), uniqueness of maps out of ‖A‖₁, and n ≥ 2.
-- The checker reads `Trunc(C, 1)` since 2026-12-30, as an entry (`checker-lim-mu-retirement.md`, "Status (slice 4, and the end of `Mu`)"). Its P₃ and C/I are written as cones and differ in form from those of vignette 187, so the datum at n = 1 is still written out as terms, and `trunc-datum` does not register it yet (S94).
+- The checker reads `Trunc(C, 1)` since 2026-12-30, with the P₃, C₁C and δ₁ of vignette 187 (`checker-lim-mu-retirement.md`, "Status (slice 4, and the end of `Mu`)"). The data of ‖A‖₁ (187) and of lists (201) and the step from `trunc 0` to `trunc 1` (199) are registered with `trunc-datum`, so the checker finds `Trunc(C, 1)` for these and for limits of sets (vignette 41).
 
 The owner is this thread (S94).
 

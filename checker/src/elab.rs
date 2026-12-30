@@ -3570,8 +3570,12 @@ impl Elab {
 
     fn run_source(&mut self, src: &str, path: &std::path::Path) -> R<()> {
         let toks = lex(src)?;
+        let glue = toks.iter().any(|t| matches!(&t.0, Tok::Id(n) if n == "glue"));
         let items = Parser::new(toks).items()?;
         let dir = path.parent().map(|p| p.to_path_buf()).unwrap_or_default();
+        if glue {
+            self.load_families(&dir)?;
+        }
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
         let saved_insert = self.insert;
         let saved_surface = self.ck.surface;
@@ -3581,9 +3585,6 @@ impl Elab {
         self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
         let cum_names: Vec<String> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-cum ").map(|x| x.trim().to_string())).collect();
         let data: Vec<(String, String)> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-datum ")?.trim().split_once(' ').map(|(a, b)| (a.to_string(), b.trim().to_string()))).collect();
-        if src.contains("glue ") && !src.contains("let fpast") {
-            self.load_families(&dir)?;
-        }
         for it in items {
             if matches!(&it, Item::Import(f) if f == "core") {
                 self.import_core(&dir)?;

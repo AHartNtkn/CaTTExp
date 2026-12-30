@@ -741,6 +741,11 @@ impl Checker {
         let h = self.mk_head(es, hty, "ins");
         let h = self.check_gap_head(h)?;
         let args: Vec<TmId> = order.iter().map(|&i| g.orig[&vars[i]]).collect();
+        // With given cells the test does not apply: it reads the ends of every
+        // entry, and an end of a given cell may well be an identity. There the
+        // callers have compared the normal forms first (`move_cell`), or they
+        // move a cell along the given ones, inside a congruence whose two ends
+        // have been compared (`eqv_node`, `eqv_units`).
         if hints.is_empty() {
             self.gap_one_choice(h, &args)?;
         }

@@ -124,3 +124,33 @@ check "r^-1 . r^-1, with x ; s in the ends" : sx == sx := tr(sy(hxs), tr(uw, hxs
 let uw2 : comp(ups(V; s), g2_261) == comp(ups(V; s), g2_261) := Unit{ V | car(S; X), dS, sx | [k ks kx => comp(ups(V; s), k) == comp(ups(V; s), g2_261)] | g2_261, gs, tr(gx, sr) | rf(comp(ups(V; s), g2_261)) }
 check "r . r, with s in the ends, after x" : sx == sx := tr(sy(hxs2), tr(wl(ups(V; x), uw2), hxs2))
 check "r^-4, after x ; s ; s" : sx == sx := tr(sy(tr(asE(xs, ups(V; s), g2_261), tr(wl(xs, hs), tr(sy(asE(xs, g2_261, dS)), tr(wr(hxs, dS), bS))))), tr(wl(comp(xs, ups(V; s)), uv), tr(asE(xs, ups(V; s), g2_261), tr(wl(xs, hs), tr(sy(asE(xs, g2_261, dS)), tr(wr(hxs, dS), bS))))))
+-- A family whose value over an entry d : X -> X is the family itself (the
+-- example X-2 of notes/reviews/canon-termination-reading-2026-12-30.md). A
+-- point over d(x) is a point of the family over x. The loop r before d moves
+-- only the base point. l is a loop at d(x) that acts trivially, and to use it
+-- the evaluator has to read the point over d(x) and then over d again.
+let trC' (X : *) (F : Fib(X; before)) (x : T0 -> X) : comp(pe(F.E, T0, X, F.p, x), F.p) == comp(pb(F.E, T0, X, F.p, x), x) := pfw(rfa(pe(F.E, T0, X, F.p, x)), rfa(pb(F.E, T0, X, F.p, x)), po(F.E, T0, X, F.p, x))
+let trJ' (X : *) (F : Fib(X; before)) (x : T0 -> X) : abs(rfo(PB(F.E, T0, X, F.p, x))) == pk(F.E, T0, X, F.p, x, PB(F.E, T0, X, F.p, x), pe(F.E, T0, X, F.p, x), pb(F.E, T0, X, F.p, x), trC'(X, F, x))
+  := sy(pku(F.E, T0, X, F.p, x, PB(F.E, T0, X, F.p, x), pe(F.E, T0, X, F.p, x), pb(F.E, T0, X, F.p, x), trC'(X, F, x), abs(rfo(PB(F.E, T0, X, F.p, x))), rfa(pe(F.E, T0, X, F.p, x)), rfa(pb(F.E, T0, X, F.p, x)), rf3(trC'(X, F, x))))
+let NE := First{ (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal_94(Z), ko_94(Z), kl_94(Z), kc_94(Z), kj_94(Z), kk_94(Z); before)) (d : X -> X) (v : d over family(X; F.E, F.p, F.al, F.o, F.l, F.c, F.j, F.k; before)) (r : x == x) (o : r over (sucE(X, F, x, w), sucC(X, F, x, w), fibE(X, F, x, w), sucJ(X, F, x, w)))
+  (l : comp(x, d) == comp(x, d)) (o2 : l over (pe(F.E, T0, X, F.p, comp(x, d)), trC'(X, F, comp(x, d)), rfo(PB(F.E, T0, X, F.p, comp(x, d))), trJ'(X, F, comp(x, d)))) }
+let NX := car(NE; X)
+let NT := car(NE; F.E)
+let nx := ups(NE; x)
+let nd := ups(NE; d)
+let nr := ups(NE; r)
+let n0 : T0 -> NT := comp(ups(ZZ; z), ups(NE; w.m))
+let n0b : comp(n0, ups(NE; F.p)) == nx := tr(asE(ups(ZZ; z), ups(NE; w.m), ups(NE; F.p)), tr(wl(ups(ZZ; z), ups(NE; w.c)), tr(sy(asE(ups(ZZ; z), bang(Z), nx)), tr(wr(eqT(T0, comp(ups(ZZ; z), bang(Z)), id(T0)), nx), luE(nx)))))
+let e1_261 : T0 -> NT := comp(n0, ups(NE; v.m))
+let e1b : comp(e1_261, ups(NE; F.p)) == comp(nx, nd) := tr(asE(n0, ups(NE; v.m), ups(NE; F.p)), tr(wl(n0, ups(NE; v.c)), tr(sy(asE(n0, ups(NE; F.p), nd)), wr(n0b, nd))))
+let nst (c : comp(nx, nd) == comp(nx, nd)) : T0 -> NT := comp(pk(NT, NX, NX, ups(NE; F.p), nd, T0, e1_261, nx, tr(e1b, c)), backE(ups(NE; v.i)))
+check "0 over d, along refl" : T0 -> NT := nst(rf(comp(nx, nd)))
+check "0 over d, along r ; d" : T0 -> NT := nst(wr(nr, nd))
+check "0 over d, along r . r ; d" : T0 -> NT := nst(tr(wr(nr, nd), wr(nr, nd)))
+let nl := ups(NE; l)
+let rd := wr(nr, nd)
+check "0 over d, along l" : T0 -> NT := nst(nl)
+check "0 over d, along l . r;d" : T0 -> NT := nst(tr(nl, rd))
+check "0 over d, along r;d . l" : T0 -> NT := nst(tr(rd, nl))
+check "0 over d, along r;d . l . r;d" : T0 -> NT := nst(tr(rd, tr(nl, rd)))
+check "0 over d, along r;d . l . r;d . l^-1 . r;d^-1" : T0 -> NT := nst(tr(rd, tr(nl, tr(rd, tr(sy(nl), sy(rd))))))

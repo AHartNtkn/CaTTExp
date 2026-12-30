@@ -167,7 +167,7 @@ impl Checker {
         self.eq_one(k, true)
     }
 
-    fn etr_g(&mut self, k: TmId, l: TmId) -> R<TmId> {
+    pub(crate) fn etr_g(&mut self, k: TmId, l: TmId) -> R<TmId> {
         let (ty, x, y) = self.eq_ends(k)?;
         let (_, y2, z) = self.eq_ends(l)?;
         if y != y2 {

@@ -1,8 +1,9 @@
--- Vignette 184 (S94, S74, notes/nat-is-a-set-by-recursion.md). ℕ from recursion
+-- Vignette 184 (S94, S74, notes/nat-is-a-set-by-recursion.md). ℕ is a set, from recursion
 -- and two families, in the last gap. Part 1: the comma of p : E -> B and
 -- x : A -> B, and Pi(p, Z), the last object over B whose points over x are maps
 -- from the comma to Z. The text is that of vignette 104 with the gaps changed,
 -- by a script.
+-- kcheck: trunc-datum sN eN
 import "93-lifts-factor.ktt"
 con cjc3 (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f -> g) (b : f -> g) (e : a == b) : cj(p, q, a) == cj(p, q, b) := rf2(cj(p, q, a))
 let CC (E A B : *) (p : E -> B) (x : A -> B) := Last{ (U : *) (e : U -> E) (b : U -> A) (f : comp(e, p) -> comp(b, x)) }
@@ -1057,8 +1058,16 @@ let P2u (V : *) (x y : V -> N) (f g : y -> comp(x, id(N))) (h : V -> P2) (p : co
 let P2e (V : *) (h h' : V -> P2) (p : comp(h, P2x) == comp(h', P2x)) (q : comp(h, P2y) == comp(h', P2y)) : h == h'
   := tr(sy(P2u(V, comp(h', P2x), comp(h', P2y), cj(refl(comp(h', P2y)), sy(asE(h', P2x, id(N))), whiskL(h', P2f)) , cj(refl(comp(h', P2y)), sy(asE(h', P2x, id(N))), whiskL(h', P2f)), h, p, q)),
         P2u(V, comp(h', P2x), comp(h', P2y), cj(refl(comp(h', P2y)), sy(asE(h', P2x, id(N))), whiskL(h', P2f)), cj(refl(comp(h', P2y)), sy(asE(h', P2x, id(N))), whiskL(h', P2f)), h', refl(comp(h', P2x)), refl(comp(h', P2y))))
-let dlN : N -> P2 := liftS(P2; N, id(N), id(N), ab(sy(ruE(id(N)))), ab(sy(ruE(id(N)))); W)
-let dlx : comp(dlN, P2x) == id(N) := mt'(N, P2, N, dlN, id(N), P2x, liftS(P2; N, id(N), id(N), ab(sy(ruE(id(N)))), ab(sy(ruE(id(N)))); x))
-let dly : comp(dlN, P2y) == id(N) := nt'(N, N, P2, N, id(N), P2x, dlN, liftS(P2; N, id(N), id(N), ab(sy(ruE(id(N)))), ab(sy(ruE(id(N)))); x), id(N), P2y, liftS(P2; N, id(N), id(N), ab(sy(ruE(id(N)))), ab(sy(ruE(id(N)))); y))
+-- δ₀, with the cell that the checker's datum has
+coh i11c (x : *) : id(x) -> comp(id(x), id(x))
+let i11 := i11c(N)
+let dlN : N -> P2 := liftS(P2; N, id(N), id(N), i11, i11; W)
+let dlx : comp(dlN, P2x) == id(N) := mt'(N, P2, N, dlN, id(N), P2x, liftS(P2; N, id(N), id(N), i11, i11; x))
+let dly : comp(dlN, P2y) == id(N) := nt'(N, N, P2, N, id(N), P2x, dlN, liftS(P2; N, id(N), id(N), i11, i11; x), id(N), P2y, liftS(P2; N, id(N), id(N), i11, i11; y))
 let sN : P2 -> N := P2x
 let eN : comp(sN, dlN) == id(P2) := P2e(P2, comp(sN, dlN), id(P2), tr(cpt(sN, dlN, dlx, ruE(P2x)), sy(luE(P2x))), tr(cpt(sN, dlN, dly, ruE(P2x)), tr(sy(tr(eqc(P2f), ruE(P2x))), sy(luE(P2y)))))
+-- the directive in the second line registers the datum, and then the checker finds it
+let fill0 (C : *) {t : Trunc(C, 0)} : pi(Lim{ (x y : *) (f g : x -> y) | C, C, id(C), id(C) }; f) -> pi(Lim{ (x y : *) (f g : x -> y) | C, C, id(C), id(C) }; g) := t.fill
+check "ℕ is a set" : P2f -> P2g := fill0(N)
+check "ℕ × ℕ is a set" : pi(Lim{ (x y : *) (f g : x -> y) | C2(N, N), C2(N, N), id(C2(N, N)), id(C2(N, N)) }; f) -> pi(Lim{ (x y : *) (f g : x -> y) | C2(N, N), C2(N, N), id(C2(N, N)), id(C2(N, N)) }; g) := fill0(C2(N, N))
+fail "a first signature with no registered datum" : * := fill0(First{ (X : *) (z : T0 -> X) (s : X -> X) (t : X -> X) })

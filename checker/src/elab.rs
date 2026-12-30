@@ -3422,6 +3422,7 @@ impl Elab {
         self.ck.surface = src.lines().any(|l| l.trim() == "-- kcheck: surface");
         self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
         let cum_names: Vec<String> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-cum ").map(|x| x.trim().to_string())).collect();
+        let data: Vec<(String, String)> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-datum ")?.trim().split_once(' ').map(|(a, b)| (a.to_string(), b.trim().to_string()))).collect();
         for it in items {
             if matches!(&it, Item::Import(f) if f == "core") {
                 self.import_core(&dir)?;
@@ -3470,6 +3471,9 @@ impl Elab {
                 if ok && cum_names.contains(name) {
                     self.register_cum(name).map_err(|e| format!("line {}: trunc-cum {}: {}", line, name, e))?;
                 }
+                if let Some((sn, en)) = data.iter().find(|d| ok && &d.1 == name) {
+                    self.register_datum(sn, en).map_err(|e| format!("line {}: trunc-datum {} {}: {}", line, sn, en, e))?;
+                }
             }
             if let (Item::Let { name, .. }, Some(blk)) = (&it, self.opaques.last_mut()) {
                 if ok {
@@ -3491,6 +3495,35 @@ impl Elab {
             return Err(format!("section {} is not closed", n));
         }
         Ok(())
+    }
+
+    /// S94: register two checked lets without parameters as the datum (s_C,
+    /// ε_C) of `trunc n` at the closed object C in which s_C ends, n ≤ 0.
+    /// Nothing is assumed: the types are compared with those of the datum,
+    /// and what is built from the datum is checked where it is used.
+    fn register_datum(&mut self, sn: &str, en: &str) -> R<()> {
+        let mut ts = vec![];
+        for n in [sn, en] {
+            match self.defs.get(n) {
+                Some(Def::Let { params, body, .. }) if params.is_empty() => ts.push(*body),
+                Some(Def::Let { .. }) => return Err(format!("{} has parameters (only closed objects: not yet)", n)),
+                _ => return Err(format!("{} is not a let", n)),
+            }
+        }
+        let (s, e) = (ts[0], ts[1]);
+        let (st, et) = (self.ck.infer(s)?, self.ck.infer(e)?);
+        let Ty::Arr(_, _, c) = self.ck.st.tyd(st).clone() else { return Err(format!("{} is not a map", sn)) };
+        for n in -2..=0 {
+            if self.ck.trunc_s_ty(c, n)? == st {
+                let want = self.ck.trunc_e_ty(c, n, s)?;
+                if want != et {
+                    return Err(format!("{} has type {}, and the datum of trunc {} needs {}", en, self.ck.pp_ty(et), n, self.ck.pp_ty(want)));
+                }
+                self.ck.trunc_reg.insert(c, (n, s, e));
+                return Ok(());
+            }
+        }
+        Err(format!("{} is not the first part of a datum of trunc n, n ≤ 0", sn))
     }
 
     /// S74(c′): register a checked let `NAME (C : *)^{grpd k} (fl : fill at d)

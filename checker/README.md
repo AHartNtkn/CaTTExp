@@ -151,12 +151,15 @@ legs in another order than on the sheet.
   use from the argument: its Inv, its grpd₁ datum, its Inv(□) or its `Trunc` datum. For
   n ≤ 0 that is a variable's own entries, raised to n by T-cum
   (`src/trunccum.rs`), or at a limit, with or without arrows, the datum built from the
-  legs' (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, `src/tlimarr.rs`, vignette 182). Every use of a
+  legs' (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, `src/tlimarr.rs`, vignette 182), or
+  at a closed object the pair of checked lets that `-- kcheck: trunc-datum S E`
+  registers, whose types have to be those of the datum (ℕ: vignette 184). Every use of a
   filler is a term derived from the datum, above level 0 by registered T-cum
   lemmas (K24), and the kernel checks its type. Not built, so refused (S94):
   Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
   dimension above 2, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
-  gaps, a datum for an object that is a former (ℕ, a limit with arrows),
+  gaps, a datum for an initial model other than ℕ, or for ℕ in a file that does not
+  import vignette 184,
   T-lim at n ≥ 1, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
@@ -389,7 +392,7 @@ cells are built by the producers named, each checked by the kernel.
   whose entries are legs W → A, `pi`, `Lam`, `beta`, `eta` and `LamC` are
   notation for (lift), (unit), (nat) and (arrow) terms, and Inv of β and η
   is built, as are `betaC`, `LamCU`, `betaCU`, `etaTri` and (T-lim) at a
-  cone. A discrete `Lim{…}`, ⊤ and P₁ are such cones; a `Lim{…}` with
+  cone. `betaCE` is the cell of type ≡ whose underlying cell `betaC` is. A discrete `Lim{…}`, ⊤ and P₁ are such cones; a `Lim{…}` with
   entries with data or 2-cells, P₃ and a `Mu{…}` outside the sheet's class are
   refused (the old formers are removed). Limits of diagrams with lax
   arrows are cones too (next item). Inv of `LamC` is built from Inv of its

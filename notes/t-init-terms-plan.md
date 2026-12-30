@@ -2,6 +2,8 @@
 
 *Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23. Ledger E32 (1), S74(b). Source: `truncation-of-initial-models.md` (Theorem T, Lemma F, §§3–4), §7 item 1 there.*
 
+**2026-12-30: for ℕ this is done in another way.** `nat-is-a-set-by-recursion.md` gives the datum from recursion and two families, without (U-⊔), the order or the height, and vignette 184 has the terms. The steps below are still the plan for the other signatures, unless that proof carries over (S94).
+
 Since K33 the checker refuses `trunc n` for an initial model: (T-init) is derived and the checker has no term for it. This note lists what the term `trinit_Δ` needs, in the order of the proof, what the checker has for each step, and who builds what is missing. The target is the smallest real instance, ℕ at n = 0 ("ℕ is a set"), as a checked `.ktt` library that the producer registers the way T-cum lemmas are registered (K24), so that `trunc_witness` can return it.
 
 ## The steps for ℕ, n = 0

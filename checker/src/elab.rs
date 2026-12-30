@@ -4141,6 +4141,8 @@ impl Elab {
     fn define(&mut self, name: &str, d: Def) -> R<()> {
         if let Some(old) = self.defs.get(name).cloned() {
             if !self.same_def(&old, &d) {
+                // not a verdict of the kernel, so not for the second check
+                (self.pending_head, self.pending_check, self.pending_reject) = (None, None, None);
                 return Err(match self.def_file.get(name) {
                     Some(f) if *f != self.file => format!("{} is already defined, in {}; a name has one meaning, so give this one another name", name, f),
                     _ => format!("{} is already defined in this file; a name has one meaning, so give this one another name", name),

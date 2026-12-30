@@ -9,7 +9,7 @@
 --              itself is trivial. At 0 it is the image of a loop at i (vignette 163, AUT), and the square of
 --              const y(0) ; M;y1 carries triviality from 0 to 1.
 --
--- What is used of the coherence rule: as in vignette 92.
+-- What is used of the coherence rule: as in vignette 92, and xi3 and gm3 of vignette 166, which this imports.
 import "161-the-factor-is-an-arrow-from-the-identity.ktt"
 import "162-the-reading-is-one-arrow-after.ktt"
 import "164-a-factor-of-a-lift-through-itself-is-invertible.ktt"

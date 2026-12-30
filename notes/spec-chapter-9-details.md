@@ -426,7 +426,7 @@ A last structure whose targets contain the carrier is a coinductive object.
 - Weakening: the unit of Campion's Gray tensor is the point, which is terminal.
 - (×-out) at every gap: chapter 8, §8.3, *Semantics of the product rows* (C1′ with target L\(Z/R)).
 - The clauses: target, Theorem 1.3 of the locality-classes answer through C1′, with the exponential-ideal property of Cat_{k−1} for a general gap; source, `notes/vestigial-review.md` Proposition 9.3 (an ∞-groupoid A is colim_A pt, and – ⊗ W and – × W preserve colimits, so κ_{A,W} is an equivalence).
-- **Model scope:** the inductive Cat_ω and every finite n by proof (Campion's cube density); the coinductively complete model by transfer through its reflector (Campion Thm 3.14, Cor. 3.15).
+- **Model scope:** the inductive Cat_ω and every finite n by proof (Campion's cube density); the coinductively complete model by transfer through its reflector (Campion Cor. 3.15).
 
 ## 9.7 Colimits indexed by objects
 

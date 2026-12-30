@@ -396,7 +396,7 @@ Every `inv` cell maps to an identity in Steiner(θ⃗), since Steiner complexes 
 - S_Θ is not a suitable site in Campion's Def. 2.1, because it is not closed under subcomplexes. Use instead S, the site of Ex. 3.2 (all strongly loop-free Steiner complexes), and S_Θ ⊂ S as a full monoidal subcategory.
 - Cat_ω^f → Psh(S_Θ) is fully faithful, since S_Θ contains the dense Θ.
 - For X in Cat_ω^f and s ∈ S_Θ, the internal hom from s to X in Psh(S_Θ) is θ ↦ Map(θ ⊗ s, X), with Campion's ⊗ by Cor. 3.5. That is the nerve of the residual X/s, and the mirror case is the same.
-- So Cat_ω^f is an exponential ideal in Psh(S_Θ), and the reflected Day product is Campion's. For complete ω-categories, which 𝒱 uses, cite also Thm 3.14 and Cor. 3.15.
+- So Cat_ω^f is an exponential ideal in Psh(S_Θ), and the reflected Day product is Campion's. For complete ω-categories, which 𝒱 uses, cite also Cor. 3.15.
 - Prop. 4.11 is a guide for §9.5's degeneracies, not a premise.
 
 ### 10.6 Other repairs

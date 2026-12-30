@@ -221,7 +221,7 @@ A cell of Gl_J in gap g is by definition a syntactic cell f, a cell φ of C^J in
 | Statement | Source | Opened |
 |---|---|---|
 | Pushouts of monoids along free maps, by a filtration with punctured cubes | Schwede–Shipley arXiv:math/9801082, proof of Lemma 5.2 | yes |
-| The Gray tensor on (∞,ω)-categories: strict on shapes, preserves colimits in each variable, compatible with completion | Campion arXiv:2311.00205v1, Cor. 3.5, Thm 3.14, Cor. 3.15 | yes |
+| The Gray tensor on (∞,ω)-categories: strict on shapes, preserves colimits in each variable, compatible with completion | Campion arXiv:2311.00205v1, Cor. 3.5, Cor. 3.15 | yes |
 | Monoidal ∞-categories as monoids in a model category; rectification of diagrams; localisation | HA 4.1.8.4, HTT 4.2.4.4, A.3.7.3 | from memory |
 | Decomposition of a cell into cells with one top generator (Prop. 5.4, with Def. 5.3); strongly loop-free unital bases are closed under ⊗ (Example 3.10, Prop. 7.2) | Steiner, *Omega-categories and chain complexes*, arXiv:math/0403237v2 | yes |
 | The universal cofibrant replacement Q, and weak morphisms as strict maps out of QE | Garner, arXiv:0810.4450v3, §2 | yes |

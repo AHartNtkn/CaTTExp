@@ -100,7 +100,8 @@ impl<'a> Pts<'a> {
                 Some(w) => Ok(Some(w)),
                 None => self.cell_mor(&ctr, cty, p),
             },
-            Ctr::Lft { .. } => Ok(None),
+            // the generators may stand in the ends of the cell
+            Ctr::Lft { .. } => Ok(self.cell_before(&[], x)?.map(|r| r.0)),
         }
     }
 
@@ -431,118 +432,128 @@ impl<'a> Pts<'a> {
         Ok(Some((Ac { n, m, xi, g, act, base, beta, lid }, q)))
     }
 
-    /// υ_d ▹ p⦃h⦄ ≡ M_u ; ((υ_d ▹ p) ; M_v⁻¹), for a cell made by (con) at
-    /// (lift) between composites that start with h_X or do not mention h, where
-    /// M : υ_d ; h_X ≡ υ_d ; [τ] is made from h_d and the β cell of [τ]
-    pub(super) fn cell_before(&mut self, f: TmId, x: TmId) -> R<Option<TmId>> {
-        let Tm::Sg(SgK::Up(d), b, _) = *self.ck.st.tmd(f) else { return Ok(None) };
+    /// u ▹ p⦃h⦄ ≡ M_u ; ((u ▹ p) ; M_v⁻¹), for a cell made by (con) at (lift),
+    /// where u is the end of `pre` that is needed, a composite of k generators.
+    /// A side is a composite in which h_X stands once or not at all. Before h_X
+    /// there have to be generators υ_d, back to one from an object that is no
+    /// carrier. For their composite s, M : s ; h_X ≡ s ; [τ] is N at h and then
+    /// N⁻¹ at [τ], with N : s ; h_X ≡ s(τ⃗). Gives the cell and k.
+    pub(super) fn cell_before(&mut self, pre: &[TmId], x: TmId) -> R<Option<(TmId, usize)>> {
         let Some((c, cty, p)) = read(self.ck, x)? else { return Ok(None) };
-        let Ctr::Lft { b: b2, tau, .. } = &c else { return Ok(None) };
-        if b != *b2 || self.ck.sig_entries(b)?.0 {
+        let Ctr::Lft { b, tau, .. } = &c else { return Ok(None) };
+        let (b, tau) = (*b, tau.clone());
+        if self.ck.sig_entries(b)?.0 {
             return Ok(None);
         }
-        let (d, tau) = (d as usize, tau.clone());
         let vs = c.gens(self.ck)?;
         let ts: Vec<TmId> = vs.iter().map(|&v| self.ck.st.var(v)).collect();
         let ty = self.ck.st.open_ty(cty, &ts);
         let Some((u, v)) = cell_type(self.ck, ty) else { return Ok(None) };
-        let mut ws = vec![];
-        let mut xi = None;
+        let up = self.ck.sig_upsilon(b)?;
+        let entry = |t: TmId| up.iter().position(|&y| y == t);
+        // each side, with the place of h_X in it and the generators before
+        let (mut found, mut k) = (vec![], 0);
         for s in [u, v] {
             let mut w = Wd::default();
             let br = w.read(self.ck, s)?;
-            if w.maps.iter().skip(1).any(|&m| self.ck.st.mentions_var(m, &vs)) {
-                return Ok(None);
-            }
-            let hit = match w.maps.first() {
-                Some(&m) if self.ck.st.mentions_var(m, &vs) => {
-                    let Some(i) = ts.iter().position(|&t| t == m) else { return Ok(None) };
-                    xi = Some(i);
-                    true
+            let at: Vec<usize> = (0..w.maps.len()).filter(|&i| self.ck.st.mentions_var(w.maps[i], &vs)).collect();
+            let hit = match at[..] {
+                [] => None,
+                [j] => {
+                    let Some(xi) = ts.iter().position(|&t| t == w.maps[j]) else { return Ok(None) };
+                    let mut ds = vec![];
+                    for &m in w.maps[..j].iter().rev().chain(pre.iter().rev()) {
+                        let Some(d) = entry(m) else { return Ok(None) };
+                        ds.insert(0, d);
+                        let o = ends(self.ck, m)?.0;
+                        if entry(o).is_none() {
+                            break;
+                        }
+                    }
+                    let Some(&d) = ds.first() else { return Ok(None) };
+                    let o = ends(self.ck, up[d])?.0;
+                    if entry(o).is_some() {
+                        return Ok(None);
+                    }
+                    k = k.max(ds.len().saturating_sub(j));
+                    Some((j, xi, ds))
                 }
-                _ => false,
+                _ => return Ok(None),
             };
-            ws.push((w, br, hit));
+            found.push((w, br, hit));
         }
-        let Some(xi) = xi else { return Ok(None) };
-        // N : υ_d ; h_X ≡ τ_d
-        let up = self.ck.sig_upsilon(b)?;
-        let full = [&tau[..], &ts[..]].concat();
-        let l = sides(self.ck, ts[d])?.0;
-        let Some((ac, q)) = self.natural(l, &up, &full, &vs, xi)? else { return Ok(None) };
-        if q != f {
-            return Ok(None);
+        let fs = &pre[pre.len() - k..];
+        let f = line(self.ck, fs)?;
+        // the generators over a morphism from υ⃗
+        let one = self.ck.sig_id(b, &up)?;
+        let dm = [&up[..], &one[..]].concat();
+        let mor = Ctr::Mor { b, sg: up.clone(), tau: up.clone(), h: one };
+        let ms = mor.gens(self.ck)?;
+        let mts: Vec<TmId> = ms.iter().map(|&v| self.ck.st.var(v)).collect();
+        let mut sides_ = vec![];
+        for (w, br, hit) in found {
+            let br = if k > 0 { super::word::c(flat_b(k), br.shift(k)) } else { br };
+            let w = Wd::of(self.ck, &[fs, &w.maps[..]].concat())?;
+            let leg = match hit {
+                None => None,
+                Some((j, xi, ds)) => {
+                    let gs: Vec<TmId> = ds.iter().map(|&d| mts[d]).collect();
+                    let s = line(self.ck, &gs)?.unwrap();
+                    let Some(Side::Word(n)) = self.side(s, &up, &mts, &ms, xi, &dm)? else { return Ok(None) };
+                    Some(Leg { w, br, i0: j + k - ds.len(), j: j + k, xi, n })
+                }
+            };
+            sides_.push(leg);
         }
-        self.step("uniqueness cell after a generator");
+        self.step("uniqueness cell after generators");
         let ck = &mut *self.ck;
-        let n = tau.len();
-        let nat = |ck: &mut Checker, h: &[TmId]| -> R<TmId> {
-            let a = ac.at(ck, &[&tau[..], h].concat()).1;
-            let a = sy(ck, a)?;
-            tr(ck, a, h[d])
-        };
-        debug_assert_eq!(n, ts.len());
         let dl = c.start(ck)?;
-        let n0 = nat(ck, &dl)?;
-        // M ▹ the rest of the side, between the brackets of the side
-        let leg = |ck: &mut Checker, w: &Wd, br: &B, f: TmId, x: TmId, x0: TmId, m: TmId, m0: TmId| -> R<TmId> {
-            let k = w.maps.len();
-            let word = |x: TmId, o: TmId| Wd { objs: [&[o], &w.objs[..]].concat(), maps: [&[f, x], &w.maps[1..]].concat() };
-            let o = ends(ck, f)?.0;
-            let whole = super::word::c(B::L(0), br.shift(1));
-            let flat = round(0, 2, k - 1);
-            let i = sy(ck, m0)?;
-            let mm = tr(ck, m, i)?;
-            let rest = line(ck, &w.maps[1..])?;
-            let t = at(ck, None, mm, rest)?;
-            path(ck, &[(word(x, o), whole.clone(), flat.clone()), (word(x0, o), flat, whole)], &[t])
-        };
+        let mut n0 = vec![];
+        for l in &sides_ {
+            n0.push(match l { Some(l) => Some(l.n.cell(ck, &[&tau[..], &dl[..]].concat())?), None => None });
+        }
         let legs = |ck: &mut Checker, h: &[TmId]| -> R<Vec<Option<TmId>>> {
-            let m = nat(ck, h)?;
-            ws.iter().map(|(w, br, hit)| if *hit { leg(ck, w, br, f, h[xi], dl[xi], m, n0).map(Some) } else { Ok(None) }).collect()
+            let e = [&tau[..], h].concat();
+            sides_.iter().zip(&n0).map(|(l, n0)| match (l, n0) {
+                (Some(l), Some(n0)) => { let m = l.n.cell(ck, &e)?; l.cell(ck, &l.w, h[l.xi], dl[l.xi], m, *n0).map(Some) }
+                _ => Ok(None),
+            }).collect()
         };
         // at [τ] each M is the identity
         let ls = legs(ck, &dl)?;
         let mut one = vec![];
-        for ((w, br, _), l) in ws.iter().zip(&ls) {
-            if l.is_none() {
-                one.push(None);
-                continue;
-            }
-            let mut maps = w.maps.clone();
-            maps[0] = dl[xi];
-            let (o, z) = (ends(ck, f)?.0, w.objs[1]);
-            let (no, nm) = (w.objs.len(), maps.len());
+        for (l, n0) in sides_.iter().zip(&n0) {
+            let (Some(l), Some(n0)) = (l, *n0) else { one.push(None); continue };
+            let mut maps = l.w.maps.clone();
+            maps[l.j] = dl[l.xi];
+            let (no, nm) = (l.w.objs.len(), maps.len());
             let t0 = sides(ck, n0)?.1;
-            let _ = z;
-            let args = [&[o][..], &w.objs, &[f], &maps, &[t0, n0]].concat();
-            one.push(Some(free(ck, format!("leg at 1 {}", br.key()), &args, &mut |ck, l, i| {
-                let (fi, mi, ti) = (no + 1, no + 2, no + 2 + nm);
-                if i <= no {
+            let args = [&l.w.objs[..], &maps, &[t0, n0]].concat();
+            one.push(Some(free(ck, format!("leg at 1 {} {} {}", l.br.key(), l.i0, l.j), &args, &mut |ck, a, i| {
+                if i < no {
                     return Ok(ck.st.star);
                 }
-                if i == fi {
-                    return Ok(ck.mapt(l[0], l[1]));
+                if i < no + nm {
+                    return Ok(ck.mapt(a[i - no], a[i - no + 1]));
                 }
-                if i < ti {
-                    return Ok(ck.mapt(l[i - mi + 1], l[i - mi + 2]));
+                if i == no + nm {
+                    return Ok(ck.mapt(a[l.i0], a[l.j + 1]));
                 }
-                if i == ti {
-                    return Ok(ck.mapt(l[0], l[2]));
+                let w = Wd { objs: a[..no].to_vec(), maps: a[no..no + nm].to_vec() };
+                if i == no + nm + 1 {
+                    let s = line(ck, &w.maps[l.i0..=l.j])?.unwrap();
+                    return eq(ck, s, a[no + nm]);
                 }
-                if i == ti + 1 {
-                    let k = ck.comp(l[fi], l[mi])?;
-                    return eq(ck, k, l[ti]);
-                }
-                let w = Wd { objs: l[1..=no].to_vec(), maps: l[mi..ti].to_vec() };
-                let k = leg(ck, &w, br, l[fi], l[mi], l[mi], l[ti + 1], l[ti + 1])?;
-                let s = sides(ck, k)?.0;
+                let n0 = a[no + nm + 1];
+                let x = w.maps[l.j];
+                let t = l.cell(ck, &w, x, x, n0, n0)?;
+                let s = sides(ck, t)?.0;
                 let r = ck.refl(s)?;
-                eq(ck, k, r)
+                eq(ck, t, r)
             })?));
         }
         let beta = c.beta(ck, cty, p);
-        let sw = swap(ck, Some(f), beta, false, None)?;
+        let sw = swap(ck, f, beta, false, None)?;
         let base = {
             let (k0, k) = sides(ck, sw)?;
             let (a, b) = sides(ck, k)?;
@@ -565,10 +576,9 @@ impl<'a> Pts<'a> {
         let w = c.carry(ck, base, &mut |ck, g, e| {
             let x = g.mk(ck, cty, p);
             let ls = legs(ck, e)?;
-            let k = wl(ck, f, p)?;
-            Ok((wl(ck, f, x)?, inner(ck, ls[0], k, ls[1])?))
+            Ok((at(ck, f, x, None)?, { let q = at(ck, f, p, None)?; inner(ck, ls[0], q, ls[1])? }))
         })?;
-        Ok(Some(w))
+        Ok(Some((w, k)))
     }
 
     /// The side s of a family of cells over a morphism (τ⃗, h⃗)
@@ -704,6 +714,29 @@ fn arrows_tr(ck: &mut Checker, p: TmId, q: TmId) -> R<TmId> {
 fn eq(ck: &mut Checker, a: TmId, b: TmId) -> R<TyId> {
     let t = ck.infer(a)?;
     Ok(ck.eqt(t, a, b))
+}
+
+/// A side of a cell over a morphism from [τ]: the word w with the brackets br
+/// has h_X at j, after the generators from i0 on, whose cell is n
+struct Leg {
+    w: Wd,
+    br: B,
+    i0: usize,
+    j: usize,
+    xi: usize,
+    n: Word,
+}
+impl Leg {
+    /// w with x at j ≡ w with x0 at j, by m ; m0⁻¹
+    fn cell(&self, ck: &mut Checker, w: &Wd, x: TmId, x0: TmId, m: TmId, m0: TmId) -> R<TmId> {
+        let put = |x: TmId| { let mut w = w.clone(); w.maps[self.j] = x; w };
+        let mid = round(self.i0, self.j - self.i0 + 1, w.maps.len() - self.j - 1);
+        let i = sy(ck, m0)?;
+        let mm = tr(ck, m, i)?;
+        let (pre, post) = (line(ck, &w.maps[..self.i0])?, line(ck, &w.maps[self.j + 1..])?);
+        let t = at(ck, pre, mm, post)?;
+        path(ck, &[(put(x), self.br.clone(), mid.clone()), (put(x0), mid, self.br.clone())], &[t])
+    }
 }
 
 /// The cell q⟨h⟩ ≡ q ; h_X at every end of a morphism: (con) at `g` with the
@@ -972,8 +1005,9 @@ pub(super) fn swap(ck: &mut Checker, pre: Option<TmId>, w: TmId, inv: bool, post
 }
 
 /// pre ; (x^±1 ; post) ≡ pure ; (pre′ ; ((x ; f)^±1 ; post′) ; pure⁻¹) for the
-/// first map f of post, or with f ; x for the last map f of pre
-pub(super) fn split(ck: &mut Checker, pre: &[TmId], x: TmId, inv: bool, post: &[TmId], before: bool) -> R<TmId> {
+/// first map f of post, or, for before = k > 0, with f ; x for the composite f
+/// of the last k maps of pre
+pub(super) fn split(ck: &mut Checker, pre: &[TmId], x: TmId, inv: bool, post: &[TmId], before: usize) -> R<TmId> {
     let (u, v) = sides(ck, x)?;
     let (a, _) = ends(ck, u)?;
     let mut o = if pre.is_empty() { a } else { ends(ck, pre[0])?.0 };
@@ -1001,8 +1035,10 @@ pub(super) fn split(ck: &mut Checker, pre: &[TmId], x: TmId, inv: bool, post: &[
         let (p, q) = (line(ck, &ps)?, line(ck, &qs)?);
         let xd = dir(ck, l[xi], inv)?;
         let k = at(ck, p, xd, q)?;
-        let (y, p2, q2) = if before {
-            (wl(ck, *ps.last().unwrap(), l[xi])?, line(ck, &ps[..ps.len() - 1])?, q)
+        let (y, p2, q2) = if before > 0 {
+            let n = ps.len() - before;
+            let f = line(ck, &ps[n..])?;
+            (at(ck, f, l[xi], None)?, line(ck, &ps[..n])?, q)
         } else {
             (wr(ck, l[xi], qs[0])?, p, line(ck, &qs[1..])?)
         };

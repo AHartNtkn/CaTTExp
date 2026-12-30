@@ -57,11 +57,11 @@ Local Abbreviation a := (length (tree_inputs insert)).
 Local Abbreviation a' := (length (tree_inputs insert')).
 Context (index : h = h') (width : a = a').
 
-Local Lemma outer_gap_equal og : outer_image slot og = outer_image slot' og.
-Proof. unfold outer_image, slot_input_index in *. now rewrite index, width. Qed.
+Local Definition outer_gap_equal og : outer_image slot og = outer_image slot' og :=
+  f_equal2 (fun position arity => outer_gap_image position arity og) index width.
 
-Local Lemma inner_gap_equal ig : inner_image slot ig = inner_image slot' ig.
-Proof. unfold inner_image, slot_input_index in *. now rewrite index. Qed.
+Local Definition inner_gap_equal ig : inner_image slot ig = inner_image slot' ig :=
+  f_equal (fun position => position + ig) index.
 
 Definition preserves_outer_plug :=
   forall og ob ob' ig ib ib' nb nb' n
@@ -116,13 +116,12 @@ End Slots.
 
 Definition map_to_piece_profile V ins out
     (inputs : tree_inputs V = ins) (output : root V = out)
-    (f : planar_map E U ins out) : planar_map E U (tree_inputs V) (root V).
-Proof. now destruct inputs, output. Defined.
-
-Lemma map_to_piece_profile_chain V ins out inputs output f :
-  planar_map_chain E U (tree_inputs V) (root V) (map_to_piece_profile V ins out inputs output f) =
-  planar_map_chain E U ins out f.
-Proof. now destruct inputs, output. Qed.
+    (f : planar_map E U ins out) : planar_map E U (tree_inputs V) (root V) :=
+  match inputs in _ = source, output in _ = target return
+    planar_map E U source target -> planar_map E U (tree_inputs V) (root V)
+  with
+  | eq_refl, eq_refl => fun map => map
+  end f.
 
 Record planar_structure_map : Type := {
   structure_map_objects : forall X, In X (tree_vars T) -> D X = star ->

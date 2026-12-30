@@ -1,6 +1,7 @@
 (* Read complete transported values, including the carriers of identities. *)
 From Stdlib Require Import Arith.PeanoNat Arith.Peano_dec Lists.List Sorting.Permutation Logic.Eqdep_dec.
 From CaTTExp.Kernel Require Import Rules.
+From CaTTExp.Facts Require Import NestedSemanticRowFacts.
 From CaTTExp.Facts Require Export NestedSemanticValueDefinitions.
 From CaTTExp.FreeStructure Require Import Nu NuStrictMaps PlanarMaps PlanarPieces.
 From CaTTExp.Facts Require Import AssignmentSemanticDiagram CoherenceDomain ContractedSemanticValues ContractionValueAlignment ContractionValueExistence KernelPieces

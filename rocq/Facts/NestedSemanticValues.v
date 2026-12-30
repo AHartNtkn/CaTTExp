@@ -1,6 +1,8 @@
 (* Recursive certificates for geometric coherence evaluation. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation Wellfounded.Inverse_Image.
 From CaTTExp.Kernel Require Import Rules Unfolding.
+From CaTTExp.Facts Require Import NestedSemanticRowFacts.
+From CaTTExp.Facts Require Import RepresentedValueRowFacts.
 From CaTTExp.Facts Require Export NestedSemanticValueDefinitions.
 From CaTTExp.Facts Require Import AssignedArgumentRows AssignmentSemanticDiagram CoherenceDomain CoherenceEvalRank CoherenceRankRenaming CoherenceValueRenaming
   ContractedSCEquivariance ContractedSemanticValues ImageAssociativity OpaqueConservativity TermFormation UnfoldingRules

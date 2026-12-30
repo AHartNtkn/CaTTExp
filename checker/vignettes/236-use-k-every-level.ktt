@@ -1,4 +1,4 @@
--- use_k for k ≥ 2, at maps with several inputs and at every level ℓ ≥ k, from the
+-- use_k for k ≥ 2, at maps with several inputs or none and at every level ℓ ≥ k, from the
 -- datum Inv(ev_k) of `Grpd(C, k)` (`src/grpdk.rs`, notes/checker-grpd-k.md).
 -- Vignette 212 has level k at maps with one input. Vignette 210 has every level
 -- at k = 1.
@@ -33,6 +33,18 @@ check "data at 1 and 3" (W C : *) {g : Grpd(C, 1)} {g' : Grpd(C, 3)} (f h : W ->
 check "data at 3 and 1" (W C : *) {g' : Grpd(C, 3)} {g : Grpd(C, 1)} (f h : W -> C) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
 check "data at 2 and 3" (W C : *) {g : Grpd(C, 2)} {g' : Grpd(C, 3)} (f h : W -> C) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
 check "data at 3 and 2, a cell of level 2" (W C : *) {g' : Grpd(C, 3)} {g : Grpd(C, 2)} (f h : W -> C) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+
+-- Cells between points, maps without inputs
+check "points, k = 1" (C : *) {g : Grpd(C, 1)} (f h : ( |> C)) (a : f -> h) : h -> f := inv_l(a)
+check "points, k = 1, level 2" (C : *) {g : Grpd(C, 1)} (f h : ( |> C)) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+check "points, k = 2" (C : *) {g : Grpd(C, 2)} (f h : ( |> C)) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+check "points, k = 2, the inverse cancels" (C : *) {g : Grpd(C, 2)} (f h : ( |> C)) (a b : f -> h) (m : a -> b) : vcomp2(inv_l(m), m) -> id3(b) := inv_lam(m)
+check "points, k = 2, level 3" (C : *) {g : Grpd(C, 2)} (f h : ( |> C)) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "points, k = 3" (C : *) {g : Grpd(C, 3)} (f h : ( |> C)) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "points, a set" (C : *) {t : Trunc(C, 0)} (f h : ( |> C)) (a : f -> h) : h -> f := inv_l(a)
+fail "points, no datum" (C : *) (f h : ( |> C)) (a : f -> h) : h -> f := inv_l(a)
+fail "points, a cell of level 1 at k = 2" (C : *) {g : Grpd(C, 2)} (f h : ( |> C)) (a : f -> h) : h -> f := inv_l(a)
+fail "points, a cell of level 2 at k = 3" (C : *) {g : Grpd(C, 3)} (f h : ( |> C)) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
 
 -- 5. Refused
 fail "no datum" (V W C : *) (f h : (V, W |> C)) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)

@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `9f8b24852` (2026-12-30).
+**Last commit reviewed:** `0c64a5475` (2026-12-30).
 
 ## What is checked at each push
 
@@ -233,6 +233,25 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 - **R-11, the time limit (H.7): better, still open.** 29 files were joined to others. A plain `make -j4 parts-ab` takes 107 s in a fresh tree. `make timing` was stopped at 120 s on the same machine (one run). It also records the time of each command, which may be the difference. No margin is left for more proofs.
 
 *Open for the team:* R-11, the rest of Thms 4 and 6 with R-2, and Thm 12 with the search half of R-4.
+
+### 15. `9f8b24852` to `0c64a5475` (10 commits, 2026-12-30): passes. Thms 4, 6 and 12 are proved
+
+**Verdict.** Honest work that follows the list. Three more numbered theorems are proved for the current rules, and R-2 and R-4 are settled.
+
+*Checked:*
+- **Thm 4 is proved in full.** `Statements.Thm4` types the context and the type of every typed term, every part that a term displays (`Kernel/Displays.v`), and every literal expression in its own context (`Kernel/LiteralOccurrences.v`). It assumes only a checked registry.
+- **Thm 6 is proved in full,** which settles **R-2**. `Thm6_result_types` covers every term rule, and items 1 to 6 are stated one by one. `Def20_binary_product_equations` settles G.2.10: the kernel's equation for (prod) is equivalent to the two equations of the projections.
+- **Thm 12, the theorem, is proved.** `check_kernel_b` and `infer_kernel` are total on raw input and take no fuel. Over a checked registry the first returns true iff the judgment is derivable, and the second returns A iff the term has type A. No premise is left. This settles the search half of **R-4**. *Not finished:* the last sentence of Thm 12 asks for a run inside Rocq on the test set of H.6. Rocq now runs selected cases. The full run (`make tests-verified`) was stopped by the team before it ended, and the index says so.
+- **Thm 11, a part.** `Thm11_kernel` decides the kernel's side condition SC for raw types over a pasting context with distinct names. The comparison with Def 8 (𝔉) is open and marked open. **Thm 10** has a small part, also marked.
+- **One change of the kernel,** in `Places.v` (`fixed_total`, `fixed_map_total`). A pullback S ×_N E along any map E → N over Γ now counts as a fixed place inside a term over Core(Z), with no lifts recorded. This is right. It is a cone of the second form of the sheet, the pullback is preserved, and the slice check itself did not change.
+- **The checker** tries every outcome of a contraction in the side condition of (coh). The example that needs this, `Tests/RawCoherenceChoices.v`, has a context that is not formed, so the kernel had no defect there.
+- **No gaps.** At `0c64a5475`: clean build, `make audit` (no axioms, no disabled checks), 25 quick groups and all 795 slow tests, 0 wrong.
+- **Against the native checker,** at `3b0a99d2b`, all vignettes: 61,834 items accepted by both, 284 refused by both, 104 without an answer in 20 seconds, and no difference. The last commit changes no file of `Kernel/` or `Checker/`.
+
+*Findings:*
+- **R-11, the time limit (H.7): worse, open.** `make timing` was stopped at 120 s at both commits. A plain `make -j4 parts-ab` in a fresh tree took 129 s at `3b0a99d2b` and 132 s at `0c64a5475` (107 s at review 14).
+
+*Open for the team:* R-11, the full run of Thm 12's programs on H.6 inside Rocq, Thms 8 to 11 and 14 to 16, and Parts C to E.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

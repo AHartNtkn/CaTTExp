@@ -2101,9 +2101,13 @@ impl Elab {
                 }
                 return Err("beta: B is not a structure of the sheet".into());
             }
-            "betaC" | "betaC'" => {
+            // betaCE is the ≡ whose |-| betaC is (as betaSE is to betaS)
+            "betaC" | "betaC'" | "betaCE" => {
                 let inv = n == "betaC'";
                 let (b, wn) = self.sig_named(&g[0][0])?;
+                if self.is_first(b) && n == "betaCE" {
+                    return Err("betaCE: B is not a cone of the sheet".into());
+                }
                 if self.is_first(b) {
                     // betaC(N; σ; W; l) at a cell entry l
                     one(g, 4)?;
@@ -2125,7 +2129,7 @@ impl Elab {
                         let j = self.cone_entry(b, &wn, &g[5][0])?;
                         let e = self.ck.ac_betac_leg(b, w, &c, &c2, &m, j)?;
                         let e = if inv { self.ck.cone_esym(e)? } else { e };
-                        return self.ck.coh_abs(e);
+                        return if n == "betaCE" { Ok(e) } else { self.ck.coh_abs(e) };
                     }
                     if self.is_cone(b) {
                         // item 4: the β cell of (lift→) at a leg
@@ -2135,7 +2139,7 @@ impl Elab {
                         let j = self.cone_entry(b, &wn, &g[5][0])?;
                         let e = self.ck.cone_betac_eq(b, w, &c, &c2, &m, j)?;
                         let e = if inv { self.ck.cone_esym(e)? } else { e };
-                        return self.ck.coh_abs(e);
+                        return if n == "betaCE" { Ok(e) } else { self.ck.coh_abs(e) };
                     }
                     return Err("betaC: B is not a cone of the sheet".into());
                 }

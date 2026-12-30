@@ -249,3 +249,80 @@ let k1b := k1(b1', cmb(F1, N, N, N, q1, nS, id(N), nS, ruE(nS)))
 let k1c := k1(comp(b1', sp1), tr(EP(cmb(F1, N, N, N, q1, nS, id(N), nS, ruE(nS)), sp1), tr(asE(ccb(F1, N, N, q1, nS), nS, sp1), wl(ccb(F1, N, N, q1, nS), tr(sy(asE(nS, nP, nS)), tr(wr(sP, nS), luE(nS)))))))
 let g1 := plg(F1, N, q1, N, N, id(N), b1', comp(b1', sp1), tr(sy(k1b), k1c))
 let E1 : b1' == comp(b1', sp1) := tr(plq(F1, N, q1, N, N, id(N), b1', comp(b1', sp1), tr(sy(k1b), k1c)), EP(tr(cmb(F1, N, N, N, q1, id(N), id(N), id(N), g1), ruE(b1')), sp1))
+-- Part 7: Lemma 2. For r : x -> y let Vm(r) be the map out of the free arrow on
+-- V that r gives. The connection of r is an arrow from the constant map at x to
+-- Vm(r), read off Λ on cells into the object of arrows.
+coh rtt (x y : *) (f g : x -> y) (c : f == g) (h : x -> y) (d : g == h) : tr(sy(c), tr(c, d)) == d
+let ub (V B C : *) (b0 : V -> B) (c0 : V -> C) (f : V -> B) (h h0 : Mor{ O1(V) | B, b0 | C, c0 }) (l : V -> C) (p : comp(f, h) == l) : cmp1(V, B, C, b0, c0, f, h, h0) == l := tr(agreeb(V, B, C, b0, c0, f, h, h0), p)
+let VIu (V A : *) (f g : V -> A) (a : f -> g) (h : VI(V) -> A) (p0 : comp(ups(VI(V); y0), h) == f) (p1 : comp(ups(VI(V); y1), h) == g) (py : cj(p0, p1, whiskR(ups(VI(V); y), h)) == a) : Vm(V, A, f, g, a) == h
+  := Unit{ VI(V) | A, f, g, a | [k k0 k1 k2 => Vm(V, A, f, g, a) == k] | h, ud(V, VI(V), A, ups(VI(V); y0), h, f, p0), ub(V, VI(V), A, ups(VI(V); y0), f, ups(VI(V); y1), h, ud(V, VI(V), A, ups(VI(V); y0), h, f, p0), g, p1),
+       tr2(agree2(V, VI(V), A, ups(VI(V); y0), ups(VI(V); y1), ups(VI(V); y), f, g, h, ud(V, VI(V), A, ups(VI(V); y0), h, f, p0), ub(V, VI(V), A, ups(VI(V); y0), f, ups(VI(V); y1), h, ud(V, VI(V), A, ups(VI(V); y0), h, f, p0), g, p1)),
+         tr2(cjc(whiskR(ups(VI(V); y), h), rtt(agree(V, VI(V), A, ups(VI(V); y0), h), p0), rtt(agreeb(V, VI(V), A, ups(VI(V); y0), f, ups(VI(V); y1), h, ud(V, VI(V), A, ups(VI(V); y0), h, f, p0)), p1)), py)) | refl(Vm(V, A, f, g, a)) }
+coh cjEP (V D : *) (y0 y1 : V -> D) (y : y0 -> y1) (B : *) (S : D -> B) (k0 : V -> B) (u0 : comp(y0, S) == k0) (k1 : V -> B) (u1 : comp(y1, S) == k1) (A : *) (G : B -> A) (x0 : V -> A) (c0 : comp(k0, G) == x0) (x1 : V -> A) (c1 : comp(k1, G) == x1)
+  : cj(tr(EP(u0, G), c0), tr(EP(u1, G), c1), whiskR(y, comp(S, G))) == cj(c0, c1, whiskR(cj(u0, u1, whiskR(y, S)), G))
+con wrc (x y : *) (f g : x -> y) (a : f -> g) (z : *) (h : y -> z) (a' : f -> g) (e : a == a') : whiskR(a, h) == whiskR(a', h) := rf2(whiskR(a, h))
+-- Vm of an arrow of B followed by a map to A
+let VmG (V B : *) (k0 k1 : V -> B) (m : k0 -> k1) (A : *) (G : B -> A) (x0 x1 : V -> A) (c0 : comp(k0, G) == x0) (c1 : comp(k1, G) == x1) (r : x0 -> x1) (e : cj(c0, c1, whiskR(m, G)) == r) : Vm(V, A, x0, x1, r) == comp(Vm(V, B, k0, k1, m), G)
+  := VIu(V, A, x0, x1, r, comp(Vm(V, B, k0, k1, m), G), tr(EP(v0(V, B, k0, k1, m), G), c0), tr(EP(v1(V, B, k0, k1, m), G), c1),
+       tr2(cjEP(ups(VI(V); y), v0(V, B, k0, k1, m), v1(V, B, k0, k1, m), c0, c1), tr2(cjc3(c0, c1, wrc(G, vy(V, B, k0, k1, m))), e)))
+let AR (A : *) := Last{ (W : *) (b : W -> A) (a : W -> A) (f : a -> comp(b, id(A))) }
+let ix {V A : *} (x : V -> A) : x -> comp(x, id(A)) := ab(sy(ruE(x)))
+coh cnsq (x y : *) (f g : x -> y) (r : f -> g) : vcomp(ab(sy(ruE(f))), whiskR(r, id(y))) == vcomp(id2(f), vcomp(r, ab(sy(ruE(g)))))
+let cnk (V A : *) (x y : V -> A) (r : x -> y) : V -> AR(A) := liftS(AR(A); V, y, x, vcomp(r, ix(y)); W)
+coh ab2 (x y : *) (f g : x -> y) (a b : f -> g) (c : a == b) : a -> b
+let cnL (V A : *) (x y : V -> A) (r : x -> y) := LamC(AR(A); V; x, x, ix(x); y, x, vcomp(r, ix(y)); r, id2(x), ab2(cnsq(r)))
+coh sqcj (x y : *) (f g : x -> y) (a : f -> g) (f' g' : x -> y) (p : f == f') (q : g == g') : cj(p, q, a) == vcomp(ab(sy(p)), vcomp(a, ab(q)))
+con sqcj1 (x y : *) (f f' g' : x -> y) (p : f == f') (b b' : f -> g') (e : b == b') : vcomp(ab(sy(p)), b) == vcomp(ab(sy(p)), b') := rf2(vcomp(ab(sy(p)), b))
+coh sqcj2 (x y : *) (f f' g' : x -> y) (p : f == f') (r : f' -> g') : vcomp(ab(sy(p)), vcomp(ab(p), r)) == r
+let sqj {x y : *} {f g f' g' : x -> y} (a : f -> g) (p : f == f') (q : g == g') (r : f' -> g') (e : vcomp(a, ab(q)) == vcomp(ab(p), r)) : cj(p, q, a) == r := tr2(sqcj(a, p, q), tr2(sqcj1(p, e), sqcj2(p, r)))
+let cnbb (V A : *) (x y : V -> A) (r : x -> y) := sqj(whiskR(cnL(V, A, x, y, r), ups(AR(A); b)), betaSE(AR(A); V, x, x, ix(x); b), betaSE(AR(A); V, y, x, vcomp(r, ix(y)); b), r, betaCE(AR(A); V; x, x, ix(x); y, x, vcomp(r, ix(y)); r, id2(x), ab2(cnsq(r)); b))
+let cnba (V A : *) (x y : V -> A) (r : x -> y) := sqj(whiskR(cnL(V, A, x, y, r), ups(AR(A); a)), betaSE(AR(A); V, x, x, ix(x); a), betaSE(AR(A); V, y, x, vcomp(r, ix(y)); a), id2(x), betaCE(AR(A); V; x, x, ix(x); y, x, vcomp(r, ix(y)); r, id2(x), ab2(cnsq(r)); a))
+let k0A (V A : *) (x : V -> A) : V -> AR(A) := liftS(AR(A); V, x, x, ix(x); W)
+let cnS (V A : *) (x y : V -> A) (r : x -> y) : VI(V) -> AR(A) := Vm(V, AR(A), k0A(V, A, x), cnk(V, A, x, y, r), cnL(V, A, x, y, r))
+let Pj (V : *) : VI(V) -> V := Vm(V, V, id(V), id(V), id2(id(V)))
+coh cjid (x y : *) (f : x -> y) : cj(luE(f), luE(f), whiskR(id2(id(x)), f)) == id2(f)
+let PjE (V A : *) (x : V -> A) : Vm(V, A, x, x, id2(x)) == comp(Pj(V), x) := VmG(V, V, id(V), id(V), id2(id(V)), A, x, x, x, luE(x), luE(x), id2(x), cjid(x))
+let cneb (V A : *) (x y : V -> A) (r : x -> y) : Vm(V, A, x, y, r) == comp(cnS(V, A, x, y, r), ups(AR(A); b))
+  := VmG(V, AR(A), k0A(V, A, x), cnk(V, A, x, y, r), cnL(V, A, x, y, r), A, ups(AR(A); b), x, y, betaSE(AR(A); V, x, x, ix(x); b), betaSE(AR(A); V, y, x, vcomp(r, ix(y)); b), r, cnbb(V, A, x, y, r))
+let cnea (V A : *) (x y : V -> A) (r : x -> y) : Vm(V, A, x, x, id2(x)) == comp(cnS(V, A, x, y, r), ups(AR(A); a))
+  := VmG(V, AR(A), k0A(V, A, x), cnk(V, A, x, y, r), cnL(V, A, x, y, r), A, ups(AR(A); a), x, x, betaSE(AR(A); V, x, x, ix(x); a), betaSE(AR(A); V, y, x, vcomp(r, ix(y)); a), id2(x), cnba(V, A, x, y, r))
+let conn (V A : *) (x y : V -> A) (r : x -> y) : comp(Pj(V), x) -> Vm(V, A, x, y, r)
+  := cj(tr(sy(cnea(V, A, x, y, r)), PjE(V, A, x)), tr(wl(cnS(V, A, x, y, r), ruE(ups(AR(A); b))), sy(cneb(V, A, x, y, r))), whiskL(cnS(V, A, x, y, r), ups(AR(A); f)))
+-- the point of the comma of p and 1 over the free arrow that r gives, for a point t of T with an arrow to x
+let cpt1 (V T : *) (p : T -> N) (t : V -> T) (x y : V -> N) (f : comp(t, p) -> x) (r : x -> y) : comp(comp(Pj(V), t), p) -> comp(Vm(V, N, x, y, r), id(N))
+  := cj(sy(asE(Pj(V), t, p)), sy(ruE(Vm(V, N, x, y, r))), vcomp(whiskL(Pj(V), f), conn(V, N, x, y, r)))
+let Kp (V T : *) (p : T -> N) (t : V -> T) (x y : V -> N) (f : comp(t, p) -> x) (r : x -> y) : VI(V) -> CC(T, N, N, p, id(N)) := mk(T, N, N, p, id(N), VI(V), comp(Pj(V), t), Vm(V, N, x, y, r), cpt1(V, T, p, t, x, y, f, r))
+let Kb (V T : *) (p : T -> N) (t : V -> T) (x y : V -> N) (f : comp(t, p) -> x) (r : x -> y) : comp(Kp(V, T, p, t, x, y, f, r), ccb(T, N, N, p, id(N))) == Vm(V, N, x, y, r)
+  := mb(T, N, N, p, id(N), VI(V), comp(Pj(V), t), Vm(V, N, x, y, r), cpt1(V, T, p, t, x, y, f, r))
+let Z0 (V : *) (t : V -> F0) (x y : V -> N) (f : comp(t, q0) -> x) (r : x -> y) : Vm(V, N, x, y, r) == comp(bang(VI(V)), n0)
+  := tr(sy(Kb(V, F0, q0, t, x, y, f, r)), tr(wl(Kp(V, F0, q0, t, x, y, f, r), E0), cst(Kp(V, F0, q0, t, x, y, f, r), n0)))
+let Z1 (V : *) (t : V -> F1) (x y : V -> N) (f : comp(t, q1) -> x) (r : x -> y) : Vm(V, N, x, y, r) == comp(Vm(V, N, x, y, r), sp1)
+  := tr(sy(Kb(V, F1, q1, t, x, y, f, r)), tr(wl(Kp(V, F1, q1, t, x, y, f, r), E1), EP(Kb(V, F1, q1, t, x, y, f, r), sp1)))
+-- so r is the image of the generic arrow under the other side
+coh cjZ (V D : *) (y0 y1 : V -> D) (y : y0 -> y1) (A : *) (k h : D -> A) (Z : k == h) (x0 : V -> A) (u0 : comp(y0, k) == x0) (x1 : V -> A) (u1 : comp(y1, k) == x1)
+  : cj(tr(sy(wl(y0, Z)), u0), tr(sy(wl(y1, Z)), u1), whiskR(y, h)) == cj(u0, u1, whiskR(y, k))
+let rZ0 {V A : *} {x y : V -> A} (r : x -> y) {h : VI(V) -> A} (Z : Vm(V, A, x, y, r) == h) : comp(ups(VI(V); y0), h) == x := tr(sy(wl(ups(VI(V); y0), Z)), v0(V, A, x, y, r))
+let rZ1 {V A : *} {x y : V -> A} (r : x -> y) {h : VI(V) -> A} (Z : Vm(V, A, x, y, r) == h) : comp(ups(VI(V); y1), h) == y := tr(sy(wl(ups(VI(V); y1), Z)), v1(V, A, x, y, r))
+let rZ {V A : *} {x y : V -> A} (r : x -> y) {h : VI(V) -> A} (Z : Vm(V, A, x, y, r) == h) : cj(rZ0(r, Z), rZ1(r, Z), whiskR(ups(VI(V); y), h)) == r
+  := tr2(cjZ(ups(VI(V); y), Z, v0(V, A, x, y, r), v1(V, A, x, y, r)), vy(V, A, x, y, r))
+-- a map through the final object sends every arrow to an equality
+coh cjT (V D : *) (y0 y1 : V -> D) (y : y0 -> y1) (B : *) (g : D -> B) (A : *) (n : B -> A) (x0 : V -> A) (p0 : comp(y0, comp(g, n)) == x0) (x1 : V -> A) (p1 : comp(y1, comp(g, n)) == x1)
+  : cj(p0, p1, whiskR(y, comp(g, n))) == cj(tr(asE(y0, g, n), p0), tr(asE(y1, g, n), p1), whiskR(whiskR(y, g), n))
+coh cjab (x y : *) (g0 g1 : x -> y) (e : g0 == g1) (z : *) (n : y -> z) (x0 : x -> z) (q0 : comp(g0, n) == x0) (x1 : x -> z) (q1 : comp(g1, n) == x1) : cj(q0, q1, whiskR(ab(e), n)) == ab(tr(sy(q0), tr(wr(e, n), q1)))
+let Tc {V D A : *} {y0 y1 : V -> D} (y : y0 -> y1) (n : T0 -> A) {x0 x1 : V -> A} (p0 : comp(y0, comp(bang(D), n)) == x0) (p1 : comp(y1, comp(bang(D), n)) == x1) : x0 == x1
+  := tr(sy(tr(asE(y0, bang(D), n), p0)), tr(wr(eqT(V, comp(y0, bang(D)), comp(y1, bang(D))), n), tr(asE(y1, bang(D), n), p1)))
+let TcE {V D A : *} {y0 y1 : V -> D} (y : y0 -> y1) (n : T0 -> A) {x0 x1 : V -> A} (p0 : comp(y0, comp(bang(D), n)) == x0) (p1 : comp(y1, comp(bang(D), n)) == x1) : cj(p0, p1, whiskR(y, comp(bang(D), n))) == ab(Tc(y, n, p0, p1))
+  := tr2(cjT(y, p0, p1), tr2(cjc3(tr(asE(y0, bang(D), n), p0), tr(asE(y1, bang(D), n), p1), wrc(n, eqA(V, comp(y0, bang(D)), comp(y1, bang(D)), whiskR(y, bang(D)), ab(eqT(V, comp(y0, bang(D)), comp(y1, bang(D))))))),
+       cjab(eqT(V, comp(y0, bang(D)), comp(y1, bang(D))), tr(asE(y0, bang(D), n), p0), tr(asE(y1, bang(D), n), p1))))
+-- Lemma 2 at 0: an arrow out of x is an equality, for a point of (top, empty) with an arrow to x
+let r0c (V : *) (t : V -> F0) (x y : V -> N) (f : comp(t, q0) -> x) (r : x -> y) : x == y := Tc(ups(VI(V); y), n0, rZ0(r, Z0(V, t, x, y, f, r)), rZ1(r, Z0(V, t, x, y, f, r)))
+let r0e (V : *) (t : V -> F0) (x y : V -> N) (f : comp(t, q0) -> x) (r : x -> y) : ab(r0c(V, t, x, y, f, r)) == r
+  := tr2(sy2(TcE(ups(VI(V); y), n0, rZ0(r, Z0(V, t, x, y, f, r)), rZ1(r, Z0(V, t, x, y, f, r)))), rZ(r, Z0(V, t, x, y, f, r)))
+-- at a successor: r is suc of an arrow, for a point of (empty, top) with an arrow to x
+let r1a {V : *} {x y : V -> N} (r : x -> y) (Z : Vm(V, N, x, y, r) == comp(Vm(V, N, x, y, r), sp1)) : comp(x, sp1) == x := tr(sy(EP(v0(V, N, x, y, r), sp1)), rZ0(r, Z))
+let r1b {V : *} {x y : V -> N} (r : x -> y) (Z : Vm(V, N, x, y, r) == comp(Vm(V, N, x, y, r), sp1)) : comp(y, sp1) == y := tr(sy(EP(v1(V, N, x, y, r), sp1)), rZ1(r, Z))
+coh trs1 (x y : *) (f g h : x -> y) (p : f == g) (q : f == h) : q == tr(p, tr(sy(p), q))
+let r1e {V : *} {x y : V -> N} (r : x -> y) (Z : Vm(V, N, x, y, r) == comp(Vm(V, N, x, y, r), sp1)) : cj(r1a(r, Z), r1b(r, Z), whiskR(r, sp1)) == r
+  := tr2(cjc3(r1a(r, Z), r1b(r, Z), wrc(sp1, sy2(vy(V, N, x, y, r)))),
+     tr2(sy2(cjEP(ups(VI(V); y), v0(V, N, x, y, r), v1(V, N, x, y, r), r1a(r, Z), r1b(r, Z))),
+     tr2(sy2(cjc(whiskR(ups(VI(V); y), comp(Vm(V, N, x, y, r), sp1)), trs1(EP(v0(V, N, x, y, r), sp1), rZ0(r, Z)), trs1(EP(v1(V, N, x, y, r), sp1), rZ1(r, Z)))), rZ(r, Z))))

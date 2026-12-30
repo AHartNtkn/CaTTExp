@@ -1,0 +1,28 @@
+-- Vignette 181. (LAM-inv) at a cone: Λ on cells with invertible legs is
+-- invertible (S94, `src/laminv.rs`). Λ(m⃗) is σ[i] moved to its ends, for a
+-- σ : (V, I ▸ L). If every m_j is |e_j|, σ is the constant arrow at [c⃗] up to
+-- ≡, by (con) at (arrow) and at (lift). So Λ(m⃗) is a move of an identity.
+-- No label is read, and there is no rule for it.
+import "prelude.ktt"
+
+let Pr (A B : *) := Last{ (W : *) (a : W -> A) (b : W -> B) }
+let P3 (A B C : *) := Last{ (W : *) (a : W -> A) (b : W -> B) (c : W -> C) }
+let T0 := Last{ (W : *) }
+check "two legs" (A B V : *) (f f2 : V -> A) (g g2 : V -> B) (x : f -> f2) {ix : Inv(x)} (y : g -> g2) {iy : Inv(y)}
+  : Lam(Pr(A, B); V; f2, g2) -> Lam(Pr(A, B); V; f, g) := inv_l(LamC(Pr(A, B); V; f, g; f2, g2; x, y))
+fail "one leg without Inv" (A B V : *) (f f2 : V -> A) (g g2 : V -> B) (x : f -> f2) {ix : Inv(x)} (y : g -> g2)
+  : Lam(Pr(A, B); V; f2, g2) -> Lam(Pr(A, B); V; f, g) := inv_l(LamC(Pr(A, B); V; f, g; f2, g2; x, y))
+check "three legs, one an identity" (A B C V : *) (f f2 : V -> A) (g g2 : V -> B) (h : V -> C) (x : f -> f2) {ix : Inv(x)} (y : g -> g2) {iy : Inv(y)}
+  : Lam(P3(A, B, C); V; f2, g2, h) -> Lam(P3(A, B, C); V; f, g, h) := inv_l(LamC(P3(A, B, C); V; f, g, h; f2, g2, h; x, y, id2(h)))
+check "no legs" (V : *) : Lam(T0; V; ) -> Lam(T0; V; ) := inv_l(LamC(T0; V; ; ; ))
+
+-- an instance of a definition is recognised from its term
+let lc (A B V : *) (f f2 : V -> A) (g g2 : V -> B) (x : f -> f2) (y : g -> g2)
+  : Lam(Pr(A, B); V; f, g) -> Lam(Pr(A, B); V; f2, g2) := LamC(Pr(A, B); V; f, g; f2, g2; x, y)
+check "an instance" (A B C V : *) (f f2 : V -> Pr(A, C)) (g : V -> B) (x : f -> f2) {ix : Inv(x)}
+  : Lam(Pr(Pr(A, C), B); V; f2, g) -> Lam(Pr(Pr(A, C), B); V; f, g) := inv_l(lc(Pr(A, C), B, V, f, f2, g, g, x, id2(g)))
+fail "an instance, a leg without Inv" (A B C V : *) (f f2 : V -> Pr(A, C)) (g : V -> B) (x : f -> f2)
+  : Lam(Pr(Pr(A, C), B); V; f2, g) -> Lam(Pr(Pr(A, C), B); V; f, g) := inv_l(lc(Pr(A, C), B, V, f, f2, g, g, x, id2(g)))
+check "Λ inside Λ" (A B C V : *) (f f2 : V -> A) (h h2 : V -> C) (g : V -> B) (x : f -> f2) {ix : Inv(x)} (z : h -> h2) {iz : Inv(z)}
+  : Lam(Pr(Pr(A, C), B); V; Lam(Pr(A, C); V; f2, h2), g) -> Lam(Pr(Pr(A, C), B); V; Lam(Pr(A, C); V; f, h), g)
+  := inv_l(LamC(Pr(Pr(A, C), B); V; Lam(Pr(A, C); V; f, h), g; Lam(Pr(A, C); V; f2, h2), g; LamC(Pr(A, C); V; f, h; f2, h2; x, z), id2(g)))

@@ -134,7 +134,8 @@ legs in another order than on the sheet.
   from its `Inv(x)` entries, a coherence by (coh) over a mixed context, a
   cell of level 1 or 2 in the last gap into an object with a grpd₁ datum by
   use₁ (`src/grpd.rs`, `src/grpd2.rs`, vignettes 72, 74), the cone cells β
-  and η by their constructions, and an opaque head from the two further
+  and η by their constructions, Λ on cells into a cone of legs from its
+  legs (`src/laminv.rs`, vignette 181), and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
   use from the argument: its Inv, its grpd₁ datum or its filler. Every use
@@ -378,8 +379,9 @@ cells are built by the producers named, each checked by the kernel.
   cone. A discrete `Lim{…}`, ⊤ and P₁ are such cones; a `Lim{…}` with
   entries with data or 2-cells, P₃ and a `Mu{…}` outside the sheet's class are
   refused (the old formers are removed). Limits of diagrams with lax
-  arrows are cones too (next item). Inv of `LamC` with invertible legs is
-  not built, so it is refused (S94).
+  arrows are cones too (next item). Inv of `LamC` is built from Inv of its
+  legs (`src/laminv.rs`, vignette 181). For a cone with arrows it is not
+  built, so it is refused (S94).
 - **Cones of diagrams with lax arrows** (rebuild item 4, slice 2,
   `src/acone.rs`, vignette 78). A last signature with legs W → A_v and
   cell entries a_y → a_x ; θ takes `pi`, `Lam`, `beta` (at vertices and

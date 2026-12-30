@@ -22,25 +22,25 @@ use crate::syntax::*;
 type R<T> = Result<T, String>;
 
 /// the pieces of Λ on cells into a cone, for its β
-struct LamcParts {
-    phi: TmId,
+pub(crate) struct LamcParts {
+    pub(crate) phi: TmId,
     c: Vec<TmId>,
     c2: Vec<TmId>,
     ci: TmId,
-    kap: Vec<TmId>,
+    pub(crate) kap: Vec<TmId>,
     us: Vec<(TmId, TmId)>,
     steps: Vec<Vec<[TmId; 5]>>,
     #[allow(dead_code)]
     es: Vec<Vec<TmId>>,
     icar: TmId,
     tcar: TmId,
-    um: TmId,
+    pub(crate) um: TmId,
     ii: TmId,
     iws: Vec<TmId>,
-    ws: Vec<TmId>,
+    pub(crate) ws: Vec<TmId>,
     l2: TmId,
-    lt: Vec<TmId>,
-    p: Vec<TmId>,
+    pub(crate) lt: Vec<TmId>,
+    pub(crate) p: Vec<TmId>,
     bi: BrepId,
 }
 
@@ -491,6 +491,11 @@ impl Checker {
         let phi = self.cone_lamc_parts(b, w, c, c2, m)?.phi;
         self.cone_lamc_of.insert(phi, (b, w, c.to_vec(), c2.to_vec(), m.to_vec()));
         Ok(phi)
+    }
+
+    /// the pieces of Λ on cells, for its Inv (laminv.rs)
+    pub(crate) fn cone_lamc_view(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<LamcParts> {
+        self.cone_lamc_parts(b, w, c, c2, m)
     }
 
     fn cone_lamc_parts(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<LamcParts> {

@@ -320,7 +320,7 @@ impl Checker {
 
     /// mv((θ ∘ p)(1⃗, ze); thz(k₀), thz(k₁)) ≡ θ ∘ m from kᵢ : mv(p(1⃗, ze); k₀, k₁) ≡ m
     #[allow(clippy::too_many_arguments)]
-    fn acs_thi(&mut self, th: TmId, p: TmId, ze: TmId, k0: TmId, k1: TmId, ki: TmId) -> R<TmId> {
+    pub(crate) fn acs_thi_pub(&mut self, th: TmId, p: TmId, ze: TmId, k0: TmId, k1: TmId, ki: TmId) -> R<TmId> {
         let tp = self.infer(p)?;
         let (ins, a) = self.io(tp)?;
         let n = ins.len() - 1;
@@ -547,7 +547,7 @@ impl Checker {
         self.infer(tpx)?;
         let t0 = self.acs_thz(th, px, x0, k0x)?;
         let t1 = self.acs_thz(th, px, x1, k1x)?;
-        let ti = self.acs_thi(th, px, i, k0x, k1x, kix)?;
+        let ti = self.acs_thi_pub(th, px, i, k0x, k1x, kix)?;
         let uth = self.arr_uniq0(tcx, tcx2, mxt, tpx, t0, t1, ti)?;
         aks.push(vec![tcx, tcx2, mxt, tpx, t0, t1, ti]);
         let ekx = self.esym1(ends[1])?;

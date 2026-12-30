@@ -1,5 +1,5 @@
 -- kcheck: insert
--- Vignette 245 (S198 (c), notes/surface-producers.md §6). Interchange steps in a
+-- Vignette 260 (S198 (c), notes/surface-producers.md §6). Interchange steps in a
 -- larger composite, written with `ich` and no associator. The argument of a whisker
 -- is rebracketed below its top boundary, and a composite that is the end of one cell
 -- is taken apart in the next. They are 6 of the 100 steps of notes/drawn-two-cells.md §4.
@@ -39,3 +39,8 @@ fail "two loops in the other order" (x y z : *) (f : x -> y) (g : y -> z) (h : z
   : vcomp(vcomp(whiskR(a, h), assoc(f, g, h)), vcomp(whiskR(b, comp(g, h)), whiskR(b', comp(g, h)))) == vcomp(whiskR(a, h), vcomp(vcomp(whiskR(whiskR(b', g), h), whiskR(whiskR(b, g), h)), assoc(f, g, h))) := ?
 check "two loops in the same order" (x y z : *) (f : x -> y) (g : y -> z) (h : z -> z) (a : comp(f, g) -> comp(f, g)) (b b' : f -> f)
   : vcomp(vcomp(whiskR(a, h), assoc(f, g, h)), vcomp(whiskR(b, comp(g, h)), whiskR(b', comp(g, h)))) == vcomp(whiskR(a, h), vcomp(vcomp(whiskR(whiskR(b, g), h), whiskR(whiskR(b', g), h)), assoc(f, g, h))) := ?
+
+-- The same with `drag` (vignette 250): the ends are written by hand, and several
+-- coherences take them to the drawing
+check "a drag between ends written by hand" (x0 x1 x2 x3 : *) (s0 : x0 -> x1) (s1 : x1 -> x2) (w00 : x1 -> x2) (w10 : x0 -> x3) (w11 : x3 -> x1) (w20 : x0 -> x1) (v0 : s1 -> w00) (v1 : s0 -> comp(w10, w11)) (v2 : comp(w10, w11) -> w20) : vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskL(s0, v0), whiskR(v1, w00)), whiskR(v2, w00)), id2(comp(w20, w00))) -> vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskR(v1, s1), whiskL(comp(w10, w11), v0)), whiskR(v2, w00)), id2(comp(w20, w00))) := drag
+fail "and not back" (x0 x1 x2 x3 : *) (s0 : x0 -> x1) (s1 : x1 -> x2) (w00 : x1 -> x2) (w10 : x0 -> x3) (w11 : x3 -> x1) (w20 : x0 -> x1) (v0 : s1 -> w00) (v1 : s0 -> comp(w10, w11)) (v2 : comp(w10, w11) -> w20) : vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskR(v1, s1), whiskL(comp(w10, w11), v0)), whiskR(v2, w00)), id2(comp(w20, w00))) -> vcomp3(id2(comp(s0, s1)), vcomp(vcomp(whiskL(s0, v0), whiskR(v1, w00)), whiskR(v2, w00)), id2(comp(w20, w00))) := drag

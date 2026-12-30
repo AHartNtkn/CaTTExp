@@ -646,6 +646,8 @@ Facts/NestedSemanticValues.v
 Facts/ContractedSemanticValues.v
 Facts/SemanticTemplateBoundary.v
 Facts/TypedTemplateBoundaryAssignment.v
+Facts/TypedCoherenceBoundary.v
+Facts/TotalTypedSemanticSubstitution.v
 FreeStructure/SlotPointUnits.v
 Facts/CertifiedPointPlug.v
 Facts/CertifiedPositivePlug.v

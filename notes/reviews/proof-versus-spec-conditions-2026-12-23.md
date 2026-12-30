@@ -101,7 +101,7 @@ Three texts collapse the kernel if read as they stood. In each the proof has the
 | **G2** | `inv` on an (OP), sheet only | At T[t] = ⊤ the base part is "omitted", so the condition "only if its base part does" had nothing to check. The spec has the case (d : A → X)^inv in its list of exclusions | μ(X, d : A → X, e : B → X), both `inv`, gives A ≅ B for all A and B, for example ⊤ ⊔ ⊤ ≅ ⊤ |
 | **G3** | certificates, in the form with "a coherence-case cell" as a member | the scheme that the clause asks for must be one that the cell carries (`mark-schemes.md` §9.2: "of a passing scheme") | Q(t : u ⇒ v) := "u carries Inv", P(u) := ∃ c : u ⇒ u marked Q, recipe c := 1_u. Every u carries P, and (S-proj) with (S-∀) makes u `inv` |
 
-G3 was in the spec until S97 landed, during this pass. (FIB-coind) has replaced it: `plain e` needs evidence for the mark asked for. The new text now also says that an instance must conclude the mark asked for at the cell that the clause names. The condition is added to the old rule in `declared-marks-extension.md`.
+G3 was in the spec until S97 landed, during this pass. (FIB-coind) has replaced it: `plain e` needs evidence for the mark asked for. The new text now also says that an instance must conclude the mark asked for at the cell that the clause names. The condition is added to the old rule in `archive/declared-marks-extension.md`.
 
 Conditions that were implicit and are now stated, with no collapse known:
 - **G4.** (MIX-intro): t, A, W and Z do not mention X, Y, a, b.

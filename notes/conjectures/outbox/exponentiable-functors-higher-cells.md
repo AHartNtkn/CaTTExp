@@ -12,7 +12,7 @@ For functors f : X → B and g : Y → B the lax comma X ↓ Y is X ×_B [D¹, B
 
 - For (∞,1)-categories, p is exponentiable iff for every arrow a : u → u′ of U and every factorisation p(a) = g ∘ f, the ∞-category of factorisations of a over (f, g) is weakly contractible (Conduché, Giraud; Ayala and Francis, *Fibrations of ∞-categories*, arXiv:1702.02681, Lemma 1.11).
 - Discrete Conduché functors of (∞,ω)-categories are exponentiable. These are the functors right orthogonal to Dᵏ⁺¹ → Dᵏ and to the compositions Dᵏ → Dᵏ ⊔_{Dⁱ} Dᵏ, i < k (Loubaton, arXiv:2406.05425, Theorem 2.2.2.10).
-- Cocartesian and cartesian fibrations are exponentiable (Gepner and Heine, *Colimits in oriented category theory*, arXiv:2608.02592, Theorem 4.7.3; for marked categories Loubaton, same paper, Theorem 3.2.3.15).
+- Cocartesian and cartesian fibrations are exponentiable (Gepner and Heine, *Colimits in oriented category theory*, arXiv:2608.02592, Theorem 4.7.3; for marked categories Loubaton, arXiv:2406.05425, Theorem 3.2.3.15).
 - p is exponentiable iff for every globular sum S and every S → B, the pullback U ×_B S is the colimit of the pullbacks of U to the discs of S (Gepner and Heine, same paper, Proposition 4.7.6). So the condition concerns only the composition of cells.
 - Exponentiable functors are closed under composition and pullback.
 - {0 < 2} → [2] is not exponentiable. The functor {0 < 2} → [2] is also U → U ↓ B for p the identity of D¹.

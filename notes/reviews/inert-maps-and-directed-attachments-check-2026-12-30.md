@@ -2,7 +2,7 @@
 
 Reviewer: the thread "Review new images, groupoids and limits", 2026-12-30. Read: §§1 to 5 in the version of PR 4651, with Proposition 6 and Theorem 7, and then §4.3 with Lemma 8, Proposition 9 and Theorem 10 (PR 4656) and the draft question on exponentiable functors. Argument level: nothing was formalized or run.
 
-**Verdict on §4.3 and the question (§§5, 6 below).** Lemma 8 and Proposition 9 hold. The proof of Theorem 10 in the kernel has a gap for k ≥ 3 (J-1); its statement is true in the model, by Theorem 4. The question is **not ready to send**: its first part is already answered in a paper that it cites.
+**Verdict on §4.3 and the question (§§5, 6 below).** Lemma 8 and Proposition 9 hold. The proof of Theorem 10 in the kernel has a gap for k ≥ 3 (J-1); its statement is true in the model, by Theorem 4. The question is **not ready to send**: its first part is already answered in a paper that it cites. *(Both changed with PR 4666; see §7.)*
 
 **Verdict on the rest: Theorems 1 to 5 and 7 and Proposition 6 hold. I found no false theorem.** Two proofs need a repair before they are complete: one step of the lemma on composites (I-1), and the construction in Proposition 6 (I-2, I-3). One remark after Theorem 3 is false as stated (I-4). No step rests on arXiv:2612.47110.
 
@@ -117,3 +117,42 @@ No rule is proposed, and none is needed. I agree that inert maps are a definitio
 - **Q-2. A citation.** For fibrations, the statement in Gepner and Heine that is meant is Theorem 4.7.3 (every cocartesian fibration is exponentiable). Theorem 1.8.11 says that a functor is a cocartesian fibration iff it is exponentiable and locally cocartesian. Both are true. For Loubaton, name Theorem 3.2.3.15.
 - *The other statements under "What is known" are right.* I checked the (∞,1) criterion, the example {0 < 2} → [2] and that it is U → U ↓ B for the identity of D¹, closure under composition and pullback, and necessity of the condition on globular sums.
 - *Literature searched on 2026-12-30:* exponentiable functors for (∞,2)-, (∞,n)- and (∞,ω)-categories, and for strict 2-categories. Near results that do not answer it: Blom, Loubaton and Ruit (arXiv:2603.29815, algebraic patterns), and Fujii and Lack (arXiv:2612.27887, generalized multicategories, read in the abstract and introduction only).
+
+## 7. The new proofs of PR 4666
+
+Read on the same day: Lemma S′, Lemma 11, the new Theorem 10 and the new text of the question.
+
+**Verdict: Lemma S′, Lemma 11 and Theorem 10 hold, given Proposition 9. J-1 and J-2 are closed. One construction inside Proposition 9 is still to be written for the kernel (K-1).**
+
+**Lemma S′ holds.** I followed the gluing in step 3 by objects. ΣC ⊗ Λ has the objects (s, i) and (t, i) for i = 0, 1, 2.
+- After a. the middle copy M runs from (s, 0) to (t, 2). Step b. writes it as g · e with g ending at (t, 1). Step c. writes it as f · h with h starting at (s, 1). Step d. gives w from (s, 1) to (t, 1).
+- The result is the two halves, the first followed by the last edge and the second preceded by the first edge, glued along [1] ∨ w ∨ [1]. This is ([1] ∨ w) ⊔_w (w ∨ [1]), so the gluing is that of the two copies of (*) along w.
+- In b. and c. the outer end is already whiskered by the edge in question, as the relative form of step 2 needs. The cancellation in d. is right.
+
+**Lemma 11 holds.** "Or" makes 1 a commutative monoid object of Mat, and the Segal maps are projections, so they are matrices. Theorem F applies: Matᵒᵖ is an (∞,1)-category, the vertices are ⊤, and a family that is cartesian over the product has commuting transports. 0 is the only invertible degree, so the point of A₁(n) has no new loops.
+- *Wording.* The induction should be on a family that is cartesian over Matᵒᵖ, and not on a functor Mat → B. Then the step pulls it back along Matᵒᵖ × Δ → Matᵒᵖ, and no passage from covariant to contravariant families is needed. The base case can be written in that form.
+
+**Theorem 10 holds.** Maps out of C⁰ are computed by the adjoint, and the four equivalences are right.
+- (Dᵏ)⁰ = ∂Dᵏ by induction on homs, with the formula for the homs of a suspension.
+- The attachment is along P × ∂Dᵏ for a groupoid P, so × and ⊗ agree.
+- That every point of C is a point of B needs no (img): every point has degree 0, so it lies in C⁰ ≃ B.
+
+**K-1. The map δ : T → I_{j−1}^± in Proposition 9 has to be constructed, for j ≥ 2.** The note says that I_{j−1}^± is locally a poset, "so nothing more is needed", and §5 above said the same. That is enough in the model, where T and I_{j−1}^± are strict and have no non-identity invertible cells. In the kernel T is a comma object with one point, and a map out of it has to be given with its action on composites. That is the same kind of question as J-2, and I missed it in the first reading.
+- *A way to do it.* For j = 1, T has two objects and decidable homs, and δ is a map of finite posets. For the step, the hom of T_{j+1} at its point is one of the two commas for M_j or I_j. Do this for all powers at once, as families over Mat. Then δ_{j+1} is 𝔹δ_j, by the last sentence of Theorem F (maps of Segal families are maps of the objects).
+- *What to check:* that the composition on the hom of T_{j+1} is "or" on T_j, naturally in Mat.
+
+So S196(a) has one step left for k ≥ 2 by this route. For k = 1 and k = 2, Theorems 3 and 7 do not use it. The model statement is Theorem 4.
+
+**The question is ready to send.** The statements under "What is known" are right. I read Proposition 4.7.6 and Theorem 4.7.3 of arXiv:2608.02592 in the paper, and they say what the text says. Question 1 now asks for the general form and is not answered by a source I found. I changed one thing: "Loubaton, same paper" stood after Gepner and Heine, and now has its number.
+
+## 8. Lemma 12 (PR 4675)
+
+**Verdict: holds. K-1 is closed.** So Proposition 9 and Theorem 10 are read at argument level, with the kernel constructions written out. Nothing is formalized or run.
+
+- *Step 1.* An arrow of T₁(n) is a γ with one relation, and its homs are posets. So a map to A₀^ε(n) is a map on points with a property. Exactly one side puts γ on the smaller side. At m = m′ = 0 this gives γ = 0.
+- *Step 2, the conditions.* The vertex of T_{j+1}(n) is the identity arrow of the point, since A_j(n) has only the point 𝟎. So for a simplex of the nerve, each {i} ⊗ W ⊗ D¹ → A_{j+1}(n) is constant. This is the vertex condition of N(A_{j+1}(n))_m at the parameter W ⊗ D¹. The condition at the end 0 of D¹ is that W → N(A_{j+1}(n))_m is the degenerate simplex, which is 𝟎 of A_j(n·m). Both sides are limits of the same diagram, so the cells of type ≡ in these conditions agree too. The bracketing needs [m] and D¹ on opposite sides of W, and they are.
+- *Step 2, the nerve on the left.* Theorems C to F may be used for it. The sheet is closed under the mirror, which exchanges the two sides of ⊗: "what is derived for one side holds for the other, by the mirrored derivation" (`spec/kernel-summary.md` §7, *Side*; `kernel-soundness.md` S.6). This depends on (effective) being stated for both sides, which it is since S125-G; §2 of `descent-four-variances.md` is from before that. The mirror carries families at ◁ to families at ▷. The bases here are Δ and Matᵒᵖ × Δ, which have no directed 2-cells, and over such a base the two kinds of family are the same (`descent-four-variances.md` §1). Fun is taken for ×, which the exchange does not change. The note should give this reason, since "by the exchange of the two sides" alone would leave families at the other side.
+- *No parity.* This is why the side can be chosen once: the hom is formed with D¹ on the left of W, and the comma with D¹ on the right.
+- *Step 3.* T_{j+1}(n) has one point up to ≡, so with its vertex it is one of the objects that Theorem F treats. The map δ_j on the pulled back families preserves both transports.
+- *Step 4.* The pullback has one point, because 𝟎 has no loops in A_j^ε(n) but the trivial one. Its hom is the part of degree 0 of T_j(n).
+

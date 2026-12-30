@@ -2,7 +2,7 @@
 
 *2026-12-14 (ledger S48, `archive/split-marks-review.md` §7): `lsplit` and `rsplit` were replaced by one mark `split` (the whole family Split). Read the statements below about `lsplit` with `split` in its place; those about `rsplit` are historical. The atoms are `trunc n`, `grpd_k`, `iord`, `ord`, `split`. `split` is read as ParObsSplit, and limits of `split` objects are `split` (S48(c), §10, fifth decision).*
 
-> **Current state (2026-12-22):** the kernel is two-tier L, and its object marks are `grpd_k`, `linv_p` and `trunc n`. The statements below about `iord`, `ord` and `split` belong to uniform L. Their longer arguments are in [archive/object-marks.md](archive/object-marks.md).
+> **This note is about an earlier kernel**, which had a judgment for marks. In the present kernel invertibility is data, given by cells of type t ≡ u (`spec/03-invertible-cells.md`). `grpd_k` and `trunc n` are data too. The statements below about `iord`, `ord` and `split` belong to uniform L. Their longer arguments are in [archive/object-marks.md](archive/object-marks.md).
 
 Owner: MKL. Agda: `archive/agda/src/CaTTExp/Uniform/ObjectMarks.agda`. Spec: §3.2, §9.1.
 

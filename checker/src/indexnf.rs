@@ -214,7 +214,8 @@ impl Checker {
     }
 
     /// The map x → y between two objects with a universal property whose
-    /// signatures have the same entries up to ≈, or None
+    /// signatures have the same entries up to ≈, or None. A None is kept too: the
+    /// answer depends on the two terms only
     pub(crate) fn obj_map(&mut self, x: TmId, y: TmId) -> Option<TmId> {
         if let Some(&r) = self.idx.maps.get(&(x, y)) {
             return r;

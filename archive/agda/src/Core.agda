@@ -3,7 +3,7 @@
 -- everything they import, except the heavy example checks (Checks.agda).
 --   cd src && LC_ALL=C.UTF-8 agda +RTS -M6G -RTS Core.agda
 -- A module the spec starts citing moves here from Archive.agda;
--- python3 tools/agda_split_check.py lists what is out of place.
+-- The script that listed what is out of place is at commit 5c6f2afb7.
 module Core where
 
 import CaTTExp.Prelude

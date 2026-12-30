@@ -1,5 +1,7 @@
 # The settled surface's producers in `checker/` (ledger S73(a))
 
+> **The checker reads no marks now.** Invertibility is written as entries `Inv`, `Ps`, `Mix`, `Grpd(C, k)`, `Trunc(C, n)` (`checker/README.md`). The tables below were measured with an earlier form of the vignettes.
+
 *Thread "Build the surface producers", 2026-12-16. Builds follow-up F1 of `surface-decisions.md` §10 for the options settled there: holes filled by RC and by the filler tactics (Q5.1 C, Q9.4 B), lifts by pattern matching with β inserted (Q7.2 B), and families by recursion elaborated to DESC₀ (Q9.3 B) on the slice of DESC the checker has (discrete colimits, `kernel-checker.md` K15). Implicit currying (Q8.3 B) was built by the checker thread with multimaps (`curry_path`, K14), so it is not repeated here. Everything here is an untrusted producer in the sense of `trust-policy.md`: its output is an ordinary kernel term, which the kernel re-checks with `infer` and the item's type comparison. A wrong fill is rejected, never accepted.*
 
 ## 1. What was built

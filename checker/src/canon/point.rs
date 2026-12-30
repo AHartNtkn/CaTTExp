@@ -61,7 +61,7 @@ impl<'a> Pts<'a> {
         Pts { ck, steps: Default::default(), memo: HashMap::new(), rec_memo: HashMap::new(), pat_memo: HashMap::new(), fuel: 200_000 }
     }
 
-    fn step(&mut self, k: &'static str) {
+    pub(super) fn step(&mut self, k: &'static str) {
         *self.steps.entry(k).or_insert(0) += 1;
     }
 
@@ -76,7 +76,7 @@ impl<'a> Pts<'a> {
         self.ck.slot(t)
     }
     /// the term of a value as an argument
-    fn arg(&mut self, v: &V) -> R<TmId> {
+    pub(super) fn arg(&mut self, v: &V) -> R<TmId> {
         match v {
             V::Slot => self.slot(),
             V::App(f, a) => {
@@ -95,7 +95,7 @@ impl<'a> Pts<'a> {
             _ => self.arg(v),
         }
     }
-    fn io(&mut self, f: TmId) -> R<(Vec<TmId>, TmId)> {
+    pub(super) fn io(&mut self, f: TmId) -> R<(Vec<TmId>, TmId)> {
         let t = self.ck.infer(f)?;
         self.ck.op_parts(t).filter(|_| t != self.ck.st.star).ok_or_else(|| format!("{} is not a map", self.ck.pp(f)))
     }
@@ -116,19 +116,19 @@ impl<'a> Pts<'a> {
     // ---------------------------------------------------------------
     // cells of type ≡
 
-    fn cat(&mut self, a: W, b: W) -> R<W> {
+    pub(super) fn cat(&mut self, a: W, b: W) -> R<W> {
         Ok(match (a, b) {
             (None, x) | (x, None) => x,
             (Some(a), Some(b)) => Some(self.ck.etr_any(a, b)?),
         })
     }
-    fn sym(&mut self, a: W) -> R<W> {
+    pub(super) fn sym(&mut self, a: W) -> R<W> {
         Ok(match a {
             None => None,
             Some(a) => Some(self.ck.esym1(a)?),
         })
     }
-    fn sides(&mut self, w: TmId) -> R<(TmId, TmId)> {
+    pub(super) fn sides(&mut self, w: TmId) -> R<(TmId, TmId)> {
         let t = self.ck.infer(w)?;
         match self.ck.st.tyd(t).clone() {
             Ty::Eqv(_, a, b) => Ok((a, b)),
@@ -136,7 +136,7 @@ impl<'a> Pts<'a> {
         }
     }
     /// F[a] ≡ F[b] from w : a ≡ b
-    fn cong(&mut self, w: W, f: &mut dyn FnMut(&mut Checker, TmId) -> R<TmId>) -> R<W> {
+    pub(super) fn cong(&mut self, w: W, f: &mut dyn FnMut(&mut Checker, TmId) -> R<TmId>) -> R<W> {
         let Some(w) = w else { return Ok(None) };
         let (a, b) = self.sides(w)?;
         Ok(Some(self.ck.cong1(false, a, b, w, f)?))
@@ -209,7 +209,7 @@ impl<'a> Pts<'a> {
     }
 
     /// g(a₁, …, aₙ) at values ≡ g(a₁ at its values, …), for g ∘ a⃗ = `whole`
-    fn assoc(&mut self, g: TmId, parts: &[TmId], vals: &[V]) -> R<W> {
+    pub(super) fn assoc(&mut self, g: TmId, parts: &[TmId], vals: &[V]) -> R<W> {
         let mut ch = vec![];
         let mut k = 0;
         for &a in parts {
@@ -284,7 +284,7 @@ impl<'a> Pts<'a> {
     }
 
     /// The value of f at values, with f(v⃗) ≡ its term
-    fn run(&mut self, f: TmId, vals: Vec<V>) -> R<(V, W)> {
+    pub(super) fn run(&mut self, f: TmId, vals: Vec<V>) -> R<(V, W)> {
         let ts = vals.iter().map(|v| self.arg(v)).collect::<R<Vec<_>>>()?;
         let key = (f, ts.clone());
         if let Some(r) = self.memo.get(&key) {
@@ -418,7 +418,7 @@ impl<'a> Pts<'a> {
     }
 
     /// 1(v) ≡ v
-    fn run_id(&mut self, v: V) -> R<(V, W)> {
+    pub(super) fn run_id(&mut self, v: V) -> R<(V, W)> {
         if matches!(v, V::Slot) {
             return Ok((v, None));
         }
@@ -611,53 +611,10 @@ impl<'a> Pts<'a> {
         if name == "prod0" {
             return Ok(Some(self.discard(c, vals)?));
         }
-        Ok(None)
-    }
-
-    /// (A1): the inverse ⊤ → ⟦D⁰⟧ of (prod) without factors, at the point of
-    /// ⊤, is the point x
-    fn discard(&mut self, c: TmId, vals: &[V]) -> R<(V, W)> {
-        if vals.iter().any(|v| matches!(v, V::Slot)) {
-            return Err(NEEDS_NULLARY.into());
+        if name == "prod2" {
+            return Ok(Some(self.unpair(c, &a, vals)?));
         }
-        let tc = self.ck.infer(c)?;
-        let Ty::Eqv(_, pt, tp) = self.ck.st.tyd(tc).clone() else { return Err("internal: prod0".into()) };
-        let Tm::Sg(SgK::Car(0), b, _) = self.ck.st.tmd(pt).clone() else { return Err("internal: prod0".into()) };
-        let x = self.ck.st.tm(Tm::Sg(SgK::Up(1), b, vec![]));
-        let ac = self.ck.coh_abs(c)?;
-        let ci = self.ck.eqv_sym(c)?;
-        let aci = self.ck.coh_abs(ci)?;
-        // v ≡ |c|(x), both points of ⊤
-        let v = self.arg(&vals[0])?;
-        let cx = app(self.ck, ac, &[x])?;
-        let e = self.top_eq(v, cx)?;
-        let w = self.cong(e, &mut |ck, y| app(ck, aci, &[y]))?;
-        // |c⁻¹|(|c|(x)) ≡ x
-        let xv = V::App(x, vec![]);
-        let k = self.assoc(aci, &[ac], &[xv.clone()])?;
-        let k = self.sym(k)?;
-        let w = self.cat(w, k)?;
-        let h = self.ck.cone_gen_head("canon_abs_cancel", &mut |ck, g| {
-            let star = ck.st.star;
-            let a = g.v(ck, "x", star);
-            let b = g.v(ck, "y", star);
-            let ct = ck.eqt(star, a, b);
-            let c = g.v(ck, "c", ct);
-            let l = ck.coh_abs(c)?;
-            let s = ck.eqv_sym(c)?;
-            let r = ck.coh_abs(s)?;
-            let lr = ck.comp(l, r)?;
-            let i = ck.id(a)?;
-            let t = ck.mapt(a, a);
-            Ok(ck.eqt(t, lr, i))
-        })?;
-        let k = self.ck.coh_at(h, vec![pt, tp, c])?;
-        let k = self.cong(Some(k), &mut |ck, y| app(ck, y, &[x]))?;
-        let w = self.cat(w, k)?;
-        let (_, k) = self.run_id(xv)?;
-        let w = self.cat(w, k)?;
-        self.step("(prod) without factors");
-        Ok((V::App(x, vec![]), w))
+        Ok(None)
     }
 
     // ---------------------------------------------------------------
@@ -684,7 +641,7 @@ impl<'a> Pts<'a> {
     }
 
     /// f ≡ g for two maps into ⊤ with the same input, or with none
-    fn top_eq(&mut self, f: TmId, g: TmId) -> R<W> {
+    pub(super) fn top_eq(&mut self, f: TmId, g: TmId) -> R<W> {
         if f == g {
             return Ok(None);
         }
@@ -693,12 +650,7 @@ impl<'a> Pts<'a> {
         let Tm::Sg(SgK::Car(0), b, _) = self.ck.st.tmd(top).clone() else { return Err("internal: ⊤".into()) };
         if ins.is_empty() {
             // maps out of the free object on a point, restricted to the point
-            let star = self.ck.st.star;
-            let x0 = self.ck.st.tm(Tm::BVar(0, 0));
-            let pt = self.ck.st.multi(vec![], x0);
-            let p = self.ck.sig_mk(false, vec![Entry { ty: star }, Entry { ty: pt }]);
-            self.ck.check_brep(p)?;
-            let x = self.ck.st.tm(Tm::Sg(SgK::Up(1), p, vec![]));
+            let (p, x) = self.free_point()?;
             let mut es = vec![];
             let mut hats = vec![];
             for t in [f, g] {
@@ -755,7 +707,7 @@ impl<'a> Pts<'a> {
     }
 
     /// β at an operation: [σ]_X ∘ υ_e ≡ σ_e ∘ S⃗([σ])
-    fn rec_beta(&mut self, b: BrepId, sg: &[TmId], e: u32, xi: u32) -> R<TmId> {
+    pub(super) fn rec_beta(&mut self, b: BrepId, sg: &[TmId], e: u32, xi: u32) -> R<TmId> {
         let key = (b, sg.to_vec(), e);
         if let Some(&c) = self.rec_memo.get(&key) {
             return Ok(c);
@@ -777,7 +729,7 @@ impl<'a> Pts<'a> {
     }
 
     /// p⟨h⟩ ≡ h_X ∘ p, for C with the carrier number x as its target
-    fn at_carrier(&mut self, c: &Ctr, cty: TyId, p: TmId, x: usize) -> R<TmId> {
+    pub(super) fn at_carrier(&mut self, c: &Ctr, cty: TyId, p: TmId, x: usize) -> R<TmId> {
         let Ctr::Mor { sg, .. } = c else { return Err("internal: at_carrier".into()) };
         let n = sg.len();
         let u = self.lid(p)?;

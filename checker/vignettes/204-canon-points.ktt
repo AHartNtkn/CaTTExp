@@ -104,7 +104,9 @@ check "a lift out of the free arrow, at 1" : ( |> U3) := mcomp(dlift(ups(U3; z),
 -- (prod) without factors: a point of ⊤ carried back to the free point
 check "discard an input" : ( |> N) := mcomp(proj1(N, N); two, three)
 check "discard the other input" : ( |> N) := mcomp(proj2(N, N); two, three)
-check "a constant map, through the free point" : T0 -> N := comp(back(prod0), liftS(Point; N, two; X))
+check "a constant map, through the free point" : T0 -> N := comp(abs(esym(prod0)), liftS(Point; N, two; X))
 -- (prod) with two factors: a pair of ⟦×⟧ carried back to the mixed tensor
 check "the first part of a pair in the product" : ( |> N) := mcomp(ups(Times(N, N); a); mcomp(pairing(N, N, N, succ, dbl); two))
-check "a pair carried to the mixed tensor" : ( |> Mix(N, N)) := mcomp(back(prod2(N, N)); mcomp(pairing(N, N, N, succ, dbl); two))
+check "a pair carried to the mixed tensor" : ( |> Mix(N, N)) := mcomp(abs(esym(prod2(N, N))); mcomp(pairing(N, N, N, succ, dbl); two))
+check "a function on pairs, at a pair in the product" : ( |> N)
+  := mcomp(liftS(Tensor(N, N); N, add; X); mcomp(evl(N, Tensor(N, N)); one, mcomp(cutc(l; ups(Tensor(N, N); m)); three)))

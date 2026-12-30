@@ -27,6 +27,7 @@ pub mod con;
 pub mod desc;
 pub mod first;
 pub mod point;
+pub mod prod;
 
 use crate::check::Checker;
 use crate::elab::{Def, Elab};
@@ -411,6 +412,12 @@ impl<'a> Canon<'a> {
 /// kernel check each witness. Returns false if a witness is refused.
 pub fn run(el: &mut Elab) -> bool {
     let checks = el.checks.clone();
+    if !el.ck.core.is_empty() {
+        if let Err(e) = el.canon_lemmas() {
+            println!("canon: the lemmas on pairs: {}", e);
+            return false;
+        }
+    }
     let mut cn = Canon::new(el);
     let mut ok = true;
     for (label, vs, ty, t) in checks {

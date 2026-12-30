@@ -64,4 +64,7 @@ The owner is this thread (S94).
 - *The object of arrows.* An arrow f into it is a square: two arrows of B, and a 2-cell between two composites. A 2-cell f → g gives a 2-cell at each end, so by c the two arrows of f and g are equal, and by m the 2-cells are. That is c. Two parallel 2-cells into it agree at both ends by m, and what is left is a 3-cell of B between given ends. So m needs that parallel 3-cells of B are equal.
 - *3-cells of B.* The free 3-cell is ⟦D¹⟧ ⊗ ⟦D²⟧ with ⟦D¹⟧ ⊗ ∂⟦D²⟧ collapsed to ∂⟦D²⟧. So a 3-cell over V is a 2-cell over V ⊗ ⟦D¹⟧ whose boundary is constant along ⟦D¹⟧, and two such 2-cells with the same boundary are equal by m at V ⊗ ⟦D¹⟧.
 
-In terms, the last two points use the uniqueness of arrows and 2-cells into a limit (sheet §11, (lift→) and (unit→)) at the object of arrows. That is the next step.
+In terms, the last two points use the uniqueness of arrows and 2-cells into a limit (sheet §11, (lift→) and (unit→)) at the object of arrows. That is the next step. A proof of the uniqueness from the rule (arrow), for s, t : (V, I ▸ B) with I := ⟦D¹⟧ and two arrows c, c′ : s → t in the gap after I with the same ends and the same square:
+1. By (arrow) at j = 0, c is a multimap M : (V, I, I ▸ B), and c ≡ c′ if M ≡ M′.
+2. Put the cells of ⟦D¹⟧ into the first I. The ends of M there are the multimaps (V, I ▸ B) that c[0] and c[1] name, and M is given by the arrow N := M[i, –] between them.
+3. N stands in the gap before the other I. So by (arrow) at j = 1 it is given by its values at the two ends, which are s[i] and t[i] moved, and by its square, which is that of c moved.

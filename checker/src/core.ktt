@@ -1,10 +1,11 @@
--- The sheet's operation symbols (prod) and its Core(Y) (spec/kernel-summary.md
--- §§6, 8), as terms. This file is part of the checker: `import "core"` reads
--- it after the checker's own copy of vignettes/prelude.ktt, with nothing else
--- in scope, and `symbol` is allowed nowhere else. A symbol is a constant of the
--- kernel, given by its context and its type (rule (op), §10). The rest are
--- definitions, written like those of rocq/Kernel/Core.v and Operations.v. The
--- rule for terms of ⋆ over Core(Z) compares with `Core` here.
+-- The sheet's operation symbols (prod), (img) and (fill), and its Core(Y)
+-- (spec/kernel-summary.md §§6, 8), as terms. This file is part of the checker:
+-- `import "core"` reads it after the checker's own copy of
+-- vignettes/prelude.ktt, with nothing else in scope, and `symbol` is allowed
+-- nowhere else. A symbol is a constant of the kernel, given by its context and
+-- its type (rule (op), §10). The rest are definitions, written like those of
+-- rocq/Kernel/Core.v and Operations.v. The rule for terms of ⋆ over Core(Z)
+-- compares with `Core` here.
 
 let I := Interval()
 let Top := Last{ (W : *) }
@@ -52,3 +53,77 @@ symbol prod2_over (A B : *) : mcomp(abs(prod2(A, B)); ups(Mix(A, B); m)) == mcom
 let Core (Y : *) := Last{ (X : *) (i : X -> Y) (k : Times(X, I) -> Tensor(X, I)) (k' : Times(X, I) -> Tensor(X, I))
   (l : comp(k, can(X, I)) == id(Times(X, I))) (l' : mcomp(comp(can(X, I), k'); ups(Tensor(X, I); m)) == ups(Tensor(X, I); m)) }
 let incl (Y : *) : Core(Y) -> Y := ups(Core(Y); i)
+
+-- X full over L (§8): over H = X ↓ X a chosen arrow d over g, and for every
+-- arrow r over g a cell e : h ◃ d ≡ r. Its value is `omega`, the chain
+-- (h ◃ d) ▹ p ≡ h ◃ (d ▹ p) ≡ h ◃ g ≡ r ▹ p, moved along associativity
+coh asr (W X : *) (f : W -> X) (Y : *) (g : X -> Y) (Z : *) (h : Y -> Z) : comp(f, comp(g, h)) == comp(comp(f, g), h)
+coh bk (W Z : *) (x y : W -> Z) (c : x == y) : y -> x
+let mv_in {W Z : *} {x x' : W -> Z} (c : x == x') {y y' : W -> Z} (d : y == y') (z : x' -> y') := vcomp(abs(c), vcomp(z, bk(d)))
+let mv_out {W Z : *} {x x' : W -> Z} (c : x == x') {y y' : W -> Z} (d : y == y') (z : x -> y) := vcomp(bk(c), vcomp(z, abs(d)))
+let ArrowsOver (X L : *) (p : X -> L) := Last{ (W : *) (a b : W -> X) (g : comp(a, p) -> comp(b, p)) }
+let FillersOver (X L : *) (p : X -> L) := Last{ (W : *) (h : W -> ArrowsOver(X, L, p)) (r : comp(h, ups(ArrowsOver(X, L, p); a)) -> comp(h, ups(ArrowsOver(X, L, p); b)))
+  (k : whiskL(h, ups(ArrowsOver(X, L, p); g)) == mv_in(asr(h, ups(ArrowsOver(X, L, p); a), p), asr(h, ups(ArrowsOver(X, L, p); b), p), whiskR(r, p))) }
+coh om1 (W H : *) (h : W -> H) (X : *) (a b : H -> X) (d : a -> b) (L : *) (p : X -> L)
+  : whiskR(whiskL(h, d), p) == mv_out(asr(h, a, p), asr(h, b, p), whiskL(h, whiskR(d, p)))
+con om2 (W H X L : *) (h : W -> H) (a b : H -> X) (p : X -> L) (u g : comp(a, p) -> comp(b, p)) (c : u == g)
+  : mv_out(asr(h, a, p), asr(h, b, p), whiskL(h, u)) == mv_out(asr(h, a, p), asr(h, b, p), whiskL(h, g))
+  := refl(mv_out(asr(h, a, p), asr(h, b, p), whiskL(h, u)))
+con om3 (W H X L : *) (h : W -> H) (a b : H -> X) (p : X -> L) (u z : comp(h, comp(a, p)) -> comp(h, comp(b, p))) (c : u == z)
+  : mv_out(asr(h, a, p), asr(h, b, p), u) == mv_out(asr(h, a, p), asr(h, b, p), z)
+  := refl(mv_out(asr(h, a, p), asr(h, b, p), u))
+coh om4 (W Z : *) (x x' : W -> Z) (c : x == x') (y y' : W -> Z) (d : y == y') (z : x' -> y') : mv_out(c, d, mv_in(c, d, z)) == z
+coh chain4 (X Y : *) (f g : X -> Y) (t0 t1 : f -> g) (a : t0 == t1) (t2 : f -> g) (b : t1 == t2) (t3 : f -> g) (c : t2 == t3) (t4 : f -> g) (d : t3 == t4) : t0 == t4
+let omega (X L : *) (p : X -> L) (d : ups(ArrowsOver(X, L, p); a) -> ups(ArrowsOver(X, L, p); b)) (od : whiskR(d, p) == ups(ArrowsOver(X, L, p); g))
+  := chain4(om1(ups(FillersOver(X, L, p); h), d, p),
+            om2(ups(FillersOver(X, L, p); h), od),
+            om3(ups(FillersOver(X, L, p); k)),
+            om4(asr(ups(FillersOver(X, L, p); h), ups(ArrowsOver(X, L, p); a), p), asr(ups(FillersOver(X, L, p); h), ups(ArrowsOver(X, L, p); b), p), whiskR(ups(FillersOver(X, L, p); r), p)))
+-- the full image of g
+let Img (G L : *) (g : G -> L) := First{ (X : *) (p : X -> L)
+  (d : ups(ArrowsOver(X, L, p); a) -> ups(ArrowsOver(X, L, p); b)) (od : whiskR(d, p) == ups(ArrowsOver(X, L, p); g))
+  (e : whiskL(ups(FillersOver(X, L, p); h), d) == ups(FillersOver(X, L, p); r)) (oe : whiskr(e; p) == omega(X, L, p, d, od))
+  (j : G -> X) (oj : comp(j, p) == g) }
+-- Core(f)
+let core_map (X Y : *) (f : X -> Y) : Core(X) -> Core(Y)
+  := liftS(Core(Y); Core(X), comp(incl(X), f), ups(Core(X); k), ups(Core(X); k'), ups(Core(X); l), ups(Core(X); l'); X)
+let diag (G Y : *) (g : G -> Y) : G -> Pb(g, g) := liftS(Pb(g, g); G, id(G), id(G), refl(comp(id(G), g)); W)
+
+-- (img): if g : G → Core(L) is monic, the objects of the full image are those of G
+symbol img (L G : *) (g : G -> Core(L)) (c : G == Pb(g, g)) (d : abs(c) == diag(G, Core(L), g))
+  : Core(G) == Core(Img(G, L, comp(g, incl(L))))
+symbol img_over (L G : *) (g : G -> Core(L)) (c : G == Pb(g, g)) (d : abs(c) == diag(G, Core(L), g))
+  : abs(img(L, G, g, c, d)) == core_map(G, Img(G, L, comp(g, incl(L))), ups(Img(G, L, comp(g, incl(L))); j))
+
+-- all cubes: Q₀ = ⊤ and Q_{k+1} = Q_k ⊗ I, over ℕ
+let Nats := First{ (X : *) (z : Top -> X) (s : X -> X) }
+let zeroN := ups(Nats; z)
+let sucN := ups(Nats; s)
+let AllCubes := First{ (X : *) (p : X -> Nats) (a : Top -> X) (oa : comp(a, p) == zeroN) (m : (X, I |> X)) (om : mcomp(p; m) == mcomp(comp(p, sucN); proj1(X, I))) }
+let QOver (W : *) (q : W -> Nats) := Last{ (U : *) (a : U -> AllCubes) (b : U -> W) (r : comp(a, ups(AllCubes; p)) -> comp(b, q)) }
+let Cubes (X : *) := Last{ (W : *) (q : W -> Nats) (e : QOver(W, q) -> X) }
+let Cube (X : *) := Core(Cubes(X))
+let cube_map (X Y : *) (f : X -> Y) : Cube(X) -> Cube(Y)
+  := core_map(Cubes(X), Cubes(Y), liftS(Cubes(Y); Cubes(X), ups(Cubes(X); q), comp(ups(Cubes(X); e), f); W))
+
+-- all spheres: S₀ = ∅, and S_{j+1} is the suspension of S_j by cells of type ≡
+coh weq (W X : *) (f : W -> X) (Y : *) (g g' : X -> Y) (c : g == g') : comp(f, g) == comp(f, g')
+coh zigzag (X Y : *) (t0 t1 t2 t3 t4 : X -> Y) (a : t1 == t0) (b : t1 == t2) (c : t4 == t3) (d : t4 == t2) : t0 == t3
+let AllSpheres := First{ (X : *) (p : X -> Nats) (n : Nats -> X) (on : comp(n, p) == sucN) (s : Nats -> X) (os : comp(s, p) == sucN)
+  (c : comp(p, n) == comp(p, s)) (oc : whiskr(c; p) == zigzag(asr(p, n, p), weq(p, on), asr(p, s, p), weq(p, os))) }
+let SOver (W : *) (j : W -> Nats) := Last{ (U : *) (a : U -> AllSpheres) (b : U -> W) (r : comp(a, ups(AllSpheres; p)) -> comp(b, j)) }
+-- a point of H with a sphere of lifts
+let Lifts (G H : *) (g : G -> H) := Last{ (W : *) (y : W -> H) (j : W -> Nats) (l : SOver(W, j) -> G) (h : comp(l, g) == comp(ups(SOver(W, j); b), y)) }
+-- the points merely in the image of a
+let Im (G H : *) (a : G -> H) := First{ (M : *) (p : M -> H) (n : G -> M) (on : comp(n, p) == a) (t : ups(Pb(p, p); e) == ups(Pb(p, p); s)) (ot : whiskr(t; p) == ups(Pb(p, p); i)) }
+-- (x, j) ↦ g x with the constant sphere at x
+coh flip2 (X Y : *) (t0 t1 : X -> Y) (c : t0 == t1) : t1 == t0
+let gap (G H : *) (g : G -> H) : Times(G, Nats) -> Lifts(G, H, g)
+  := liftS(Lifts(G, H, g); Times(G, Nats), comp(ups(Times(G, Nats); a), g), ups(Times(G, Nats); b), comp(ups(SOver(Times(G, Nats), ups(Times(G, Nats); b)); b), ups(Times(G, Nats); a)),
+           flip2(asr(ups(SOver(Times(G, Nats), ups(Times(G, Nats); b)); b), ups(Times(G, Nats); a), g)); W)
+
+-- (fill): f is an equivalence if every cube of Y with a sphere of lifts to X
+-- merely has a lift that fills the sphere
+let Filled (X Y : *) (f : X -> Y) := Im(Times(Cube(X), Nats), Lifts(Cube(X), Cube(Y), cube_map(X, Y, f)), gap(Cube(X), Cube(Y), cube_map(X, Y, f)))
+symbol fill (X Y : *) (f : X -> Y) (c : Filled(X, Y, f) == Lifts(Cube(X), Cube(Y), cube_map(X, Y, f))) (d : abs(c) == ups(Filled(X, Y, f); p)) : X == Y
+symbol fill_over (X Y : *) (f : X -> Y) (c : Filled(X, Y, f) == Lifts(Cube(X), Cube(Y), cube_map(X, Y, f))) (d : abs(c) == ups(Filled(X, Y, f); p)) : abs(fill(X, Y, f, c, d)) == f

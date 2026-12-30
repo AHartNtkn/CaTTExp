@@ -2,8 +2,11 @@
 -- s ; δ₁ ≡ 1, where δ₁ sends an arrow f to the pair (1_f, 1_f). An object has it iff
 -- the two ends of a 2-cell are equal (c) and two parallel 2-cells are equal (m).
 -- So ‖A‖₁, the first structure with entries c and m, has it. P₃ is written as a last
--- signature, since the notation Lim does not take 2-cells yet.
+-- signature without the identities that the notation Lim puts at its arrows. The checker's
+-- `Trunc(C, 1)` has the same P₃, A1 and δ₁ (src/trunc1.ktt), so the pair tt1s, tt1e is
+-- registered as the datum of ‖A‖₁.
 import "186-truncations-of-an-object.ktt"
+-- kcheck: trunc-datum tt1s tt1e
 -- Part 1: P₃(L) and its cells
 let P3 (C : *) := Last{ (W : *) (x : W -> C) (y : W -> C) (f : x -> y) (g : x -> y) (a : f -> g) (b : f -> g) }
 let p3x (C : *) : P3(C) -> C := ups(P3(C); x)

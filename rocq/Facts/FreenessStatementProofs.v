@@ -140,9 +140,9 @@ Proof.
   split; [exact (typed_term_has_nested_semantic_value Σ Θ T ambient t A checked names term free)|].
   split; [exact (typed_term_has_nested_semantic_value Σ Γ U target u B checked names' image_term image_free)|].
   intros z V rows w W image_rows source target_value.
-  destruct (typed_nested_semantic_full_readout Σ Θ T ambient t A z V rows term source)
+  destruct (typed_nested_semantic_full_readout Σ Θ T ambient t A z V rows checked term free source)
     as (source_raw & source_rep & _ & source_rows & source_top).
-  destruct (typed_nested_semantic_full_readout Σ Γ U target u B w W image_rows image_term target_value)
+  destruct (typed_nested_semantic_full_readout Σ Γ U target u B w W image_rows checked image_term image_free target_value)
     as (target_raw & target_rep & _ & target_rows & target_top).
   split.
   - destruct (typed_operation_free_assigned_value Σ Θ t A checked pasted_source term free)

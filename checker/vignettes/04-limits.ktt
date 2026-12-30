@@ -37,34 +37,34 @@ let swap2 (A B : *) : comp(swap(A, B), swap(B, A)) -> id(prod(A, B))
 -- ledger S67(a)).
 check "swap2 is invertible by (LAM-inv)" (A B : *) : id(prod(A, B)) -> comp(swap(A, B), swap(B, A)) := inv_l(swap2(A, B))
 
--- A pseudo pullback: both arrows of the cospan marked, so the cone cells over
--- them must be invertible.
-let pb {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) {inv_f : Inv(f)} (g : b -> c) {inv_g : Inv(g)} | A, C, B, F, G }
+-- A pseudo pullback. `Lim` has lax cells only, so its cone is written out, with
+-- entries of type ≡ over the two arrows of the cospan (sheet §4, lim^μ).
+let pb {A B C : *} (F : A -> C) (G : B -> C) := Last{ (W : *) (a : W -> A) (c : W -> C) (b : W -> B) (f : c == comp(a, F)) (g : c == comp(b, G)) }
 
--- a square that commutes up to an invertible cell gives a map into it
-let pbmap {W A B C : *} {F : A -> C} {G : B -> C} {u : W -> A} {v : W -> B} (e : comp(u, F) -> comp(v, G)) {inv_e : Inv(e)}
-  := Lam(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e)
-check "pullback map" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) -> comp(v, G)) {inv_e : Inv(e)}
+-- a square that commutes up to a cell of type ≡ gives a map into it
+let pbmap {W A B C : *} {F : A -> C} {G : B -> C} {u : W -> A} {v : W -> B} (e : comp(u, F) == comp(v, G))
+  := Lam(pb(F, G); W; u, comp(u, F), v, refl(comp(u, F)), e)
+check "pullback map" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) == comp(v, G))
   : W -> pb(F, G)
   := pbmap(e)
-
--- β at the arrow f: a 3-cell, the cylinder of β along the cone cell
-check "β at an arrow of the diagram" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) -> comp(v, G)) {inv_e : Inv(e)}
-  : vcomp3(whiskL(pbmap(e), pi(pb(F, G); f)), assoc'(pbmap(e), pi(pb(F, G); a), F), whiskR(beta(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e; a), F))
- -> vcomp(beta(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e; c), id2(comp(u, F)))
-  := beta(pb(F, G); W; u, comp(u, F), v, id2(comp(u, F)), e; f)
-
--- the legs over marked arrows are invertible (partially lax limits respect
--- their marked legs): the square of the pullback is invertible
+check "β at a leg of the pullback" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) == comp(v, G))
+  : comp(pbmap(e), pi(pb(F, G); b)) -> v
+  := beta(pb(F, G); W; u, comp(u, F), v, refl(comp(u, F)), e; b)
+fail "a cone over a pseudo pullback needs cells of type ≡" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B) (e : comp(u, F) -> comp(v, G))
+  : W -> pb(F, G)
+  := Lam(pb(F, G); W; u, comp(u, F), v, refl(comp(u, F)), e)
 check "the pullback square is invertible" (A B C : *) (F : A -> C) (G : B -> C)
   : comp(pi(pb(F, G); a), F) -> pi(pb(F, G); c)
-  := inv_l(pi(pb(F, G); f))
+  := inv_l(abs(pi(pb(F, G); f)))
 
 -- A comma object: lax at F, pseudo at G. Its square is a directed cell.
-let comma {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c) {inv_g : Inv(g)} | A, C, B, F, G }
+let comma {A B C : *} (F : A -> C) (G : B -> C) := Last{ (W : *) (a : W -> A) (c : W -> C) (b : W -> B) (f : c -> comp(a, F)) (g : c == comp(b, G)) }
 check "comma square" (A B C : *) (F : A -> C) (G : B -> C)
   : comp(pi(comma(F, G); b), G) -> comp(pi(comma(F, G); a), F)
-  := vcomp(inv_l(pi(comma(F, G); g)), pi(comma(F, G); f))
+  := vcomp(inv_l(abs(pi(comma(F, G); g))), pi(comma(F, G); f))
+fail "the comma square has no inverse" (A B C : *) (F : A -> C) (G : B -> C)
+  : comp(pi(comma(F, G); a), F) -> comp(pi(comma(F, G); b), G)
+  := vcomp(inv_l(pi(comma(F, G); f)), abs(pi(comma(F, G); g)))
 
 -- η over a diagram with arrows: a lax pullback (no marks). The cone of h has
 -- the components h ; π_x at the objects and, at an arrow f : a → c,
@@ -169,6 +169,8 @@ fail "β on cells over a lax pullback points to β_c ∗ m" (W A B C : *) (F : A
 
 -- marks of limits (T-lim): a pullback of sets is a set
 let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)
+fail "a pullback of arbitrary objects is not known to be a set" (A B C : *) (F : A -> C) (G : B -> C)
+  : id(pb(F, G)) -> id(pb(F, G)) := setid(id(pb(F, G)))
 -- S94 (kernel-align): (T-lim) above level −1 is derived (spec sheet §9, §11)
 -- and its filler is not built, so the checker refuses it; a development takes
 -- the filler as a hypothesis

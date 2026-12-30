@@ -43,7 +43,12 @@ is taken by main or by an open PR renames its file before merging.
 | 211 | entries of a pasting context in any order | PR 4628 |
 | 212 | the grpd_k datum | PR 4630 |
 | 214–216 | elaborator fills and families (were 208–210) | PR 4633 |
-| 217–223 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
+| 217 | the winding number, for `--canon` | "Compute closed terms to canonical form" |
+| 218–224 | (E′) from (cubes): full maps with lifts on cores are equivalences | thread "Add full images to the checker" |
+| 225, 226 | (T-lim) at n ≤ 1 for whole diagrams | thread "Add limits with 2-cells to checker" |
+| 227 | drawn 2-cells | thread "Learn from paper's pasting geometry" |
+| 228 | the directed torus and BN ⊗ BN | thread "Learn from paper's Gray product" |
+| 229–235 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
 
 ## The second check
 
@@ -104,10 +109,8 @@ legs in another order than on the sheet.
 - The export is not proved either. A wrong translation of an accepted item is
   refused by the table, but an item that both refuse can be refused for two
   different reasons.
-- Two of the checker's coherences are translated to other terms of the table,
-  c[i] and mv(c[i]; κ₀, κ₁). For j ≥ 1 the table still writes mv with (con), while the
-  sheet and `kcheck` have one coherence (S178(a)). The export translates it only
-  at the arrow of I, so items that instantiate e there differ (`replay-known.txt`).
+- The checker's coherence c[i] is translated to another term of the table. mv(c[i]; κ₀, κ₁)
+  is one coherence in both at every j, as on the sheet, and is exported as it is (S178(a)).
 - (eqv) for t : x →[g] y between maps, with g before the last gap, gives x ≡ y in the
   gap g in the table, as on the sheet. `kcheck` writes ≡ between maps in the last gap
   only, so its rule is that one followed by (con) along c : x ≡ y in the gap g, with
@@ -149,7 +152,7 @@ legs in another order than on the sheet.
 - **Data, no marks** (spec/kernel-summary.md §4 and "Labels"; spec
   10-surface.md Q3.1). Invertibility, groupoid data and truncation are
   entries. A binder `(e : Inv(x))` stands for the two entries `e.c : u ≡ v`
-  and `e.d : |e.c| ≡ x`; `(g : Grpd(C, 1))` for the two entries of Inv(ev₁),
+  and `e.d : |e.c| ≡ x`; `(g : Grpd(C, k))` for the two entries of Inv(ev_k),
   `g.c : υ[x₀] ≡ υ[x₁]` and `g.d : |g.c| ≡ υ[i]` for υ : (C/I, I ▸ C);
   `(t : Trunc(C, n))` for the sheet's datum of `trunc n` (§9): `t.s :
   P_{n+2}(C) → C_mC` and `t.e : comp(t.s, δ_n) ≡ id`, m = max(n, 0), and at
@@ -158,18 +161,22 @@ legs in another order than on the sheet.
   derived from them (`fill_from_datum` in `src/check.rs`): at n = −1 and −2
   the filler is the underlying cell of a chain of cells of type ≡, so it is
   invertible; at n = 0 too, since both arrows f, g of P₂(C) are ≡ to one
-  underlying cell (`tz_flat` in `src/tlimzero.rs`);
+  underlying cell (`tz_flat` in `src/tlimzero.rs`); at n = 1 it is the
+  underlying cell of a ≡ b over P₃(C), `fill1` of `src/trunc1.ktt`, a file of
+  terms that the checker reads and checks when `Trunc(_, 1)` is used or a datum is
+  registered (its P₃(C), C₁C and δ₁ are those of vignette 187);
   `(e : Ps(t))` for the two entries of Inv(□_t), the sheet's `ps`, t : F → G
   between maps B → C; `(e : Mix(m))` for the two entries of Inv(□_m), the
   sheet's `mix(A|B)`, m : (A, B ▸ Z). They may stand in the context of a check, a
   let or a section, not in a coherence's pasting context, which has no
   entries for them. Inv of a term is built, never read: a variable has it
   from its `Inv(x)` entries, a coherence by (coh) over a mixed context, a
-  cell of level 1 or 2 in the last gap into an object with a grpd₁ datum by
+  cell of any level in the last gap into an object with a grpd₁ datum by
   use₁ (the datum is a `Grpd(C, 1)` entry, or derived from a datum of
   `trunc n`, n ≤ 0, whether entries or registered: at n = −2, −1 by
   uniqueness of maps and cells into C, at n = 0 through P₂(C), vignettes
-  189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, vignettes 72, 74), the cone cells β
+  189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, `src/grpd3.rs`, vignettes 72, 74, 210), a cell of level k ≥ 2
+  between maps W → C into an object with a `Grpd(C, k)` entry by use_k (`src/grpdk.rs`, vignette 212), the cone cells β
   and η by their constructions, Λ on cells into a cone, with or without
   arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
@@ -178,49 +185,53 @@ legs in another order than on the sheet.
   around one cell from that cell, and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
-  use from the argument: its Inv, its grpd₁ datum, its Inv(□) or its `Trunc` datum. For
+  use from the argument: its Inv, its grpd_k datum, its Inv(□) or its `Trunc` datum. For
   n ≤ 0 that is a variable's own entries, raised to n by T-cum
   (`src/trunccum.rs`), or at a limit, with or without arrows, the datum built from the
   legs' (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, `src/tlimarr.rs`, vignette 182), or
   the pair of checked lets that `-- kcheck: trunc-datum S E` registers, whose types
-  have to be those of the datum (a pair of the wrong type stops the file). The lets
-  may have parameters, namely objects and `Trunc` data of these at levels ≤ 0. An
+  have to be those of the datum at a level n ≤ 1 (a pair of the wrong type stops the file). The lets
+  may have parameters, namely objects and `Trunc` data of these at levels ≤ 1. A pair at
+  a variable C, from its own datum one level below, is a step of T-cum: vignette 199
+  registers the one from 0 to 1, so with it every object with a datum of `trunc 0`, a
+  limit of sets for example, has one of `trunc 1` (vignette 41). An
   object is an instance if some objects that occur in it, put for the parameters, give
   it back exactly (a bound variable of a signature is not a candidate); then their data are looked up in the same way (ℕ: vignette 184,
   lists: vignette 185, also nested, such as List(List(ℕ) × ℕ); ‖A‖₀, ‖A‖₋₁ and ‖A‖₋₂:
   vignette 186). Every use of a
-  filler is a term derived from the datum, above level 0 by registered T-cum
-  lemmas (K24), and the kernel checks its type. Not built, so refused (S94):
+  filler is a term derived from the datum, and the kernel checks its type. Not built, so refused (S94):
   Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
-  dimension above 3 with an interchanger among its cells, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
+  dimension above 3 with an interchanger among its cells, use_k for k ≥ 2 at maps with several inputs and at levels above k, use₁ in inner
   gaps, a datum for an initial model other than ℕ, lists and the truncations of vignette 186, or
   for these in a file that does not import vignettes 184 to 186,
-  T-lim at n ≥ 1, (T-init), (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2 (at n = 1 vignettes 187, for ‖A‖₁, 188, for products, 193, 194 and 198, for
-  one more entry in a diagram, 199, from a datum of `trunc 0`, and 201, for lists, write it out as
-  terms, but `Trunc(C, 1)` is not read). A
+  T-lim at n ≥ 1 for legs that are not 0-truncated (at n = 1 vignettes 188, for products,
+  and 193, 194 and 198, for one more entry in a diagram, write it out as terms), (T-init),
+  (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2. A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,
   colimits (initial models μ(Y, …) with X a parameter, operations into Y),
   ⊗ (with fixed objects or X ⊗ X), and cotensors `lres(P, S)`, `rres(S, P)`
   by Δ-free P; the cone rule uses each source's action S(h).
-- **No FULL, no SUB** (spec §6: the full image and the core are derived
-  terms). `Full{…}` and `Sub{…}` are refused, with `iota`, `uni`, `eps`,
+- **No FULL, no SUB** (spec §6: the full image and the core are defined
+  terms, in `import "core"`). `Full{…}` and `Sub{…}` are refused, with `iota`, `uni`, `eps`,
   `lift` and `liftE`.
 - **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
   cancellation cells `inv_lam`, `inv_rho`. No equations.
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
-  dimension ≤ 2; its arrows are lax. Formers `pi`, `Lam`, `beta`,
+  dimension ≤ 2; its arrows are lax. A limit with entries of type ≡ (a
+  pseudo pullback, say) is written as `Last{…}`. Formers `pi`, `Lam`, `beta`,
   `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), and
   `betaC(L; W; c; c'; m; g)`, β on a 2-cell between cones at an object
   entry g: (Λm ▹ π_g) · β_{c'}(g) ⇛ β_c(g) · m_g, spec §6.2's J2 comparison
   read through β, with its Inv built (S74(a); arrow entries not implemented).
   Diagram 2-cells go between paths of arrows (variables, identities, binary
   composites); over them a cone component is c_α : P(v) ⇛ P(u) · (c_x ◃ θα)
-  (spec §5.4). Formation, cones and legs only: β, η and Λ on cells over a
-  2-dimensional diagram are rejected (K8). Each 2-dimensional base gets a
+  (spec §5.4). Over a 2-dimensional diagram there are formation, cones, legs
+  and β at a leg; β at a cell entry, η and Λ on cells are refused, and
+  uniqueness is `Unit{…}` of the cone. Each 2-dimensional base gets a
   ⊢hpol report line (Q4.1 C), which changes no verdict.
-- **BREP.** `Lim{…}` and `Mu{…}` are read only as the sheet's cones and
+- **BREP.** `Lim{…}` and `Mu{…}` are the sheet's cones and
   first structures (the two items on rebuild item 4 below). The old formers
   (`Obj`, `Pi`, `Lam`, `Beta`, `BetaC`, `BetaCL`, `Cone`, `LamC`, `LamCU`,
   `BetaCU` over `Brep::Lim` and `Brep::Mu`, with the naturality cylinders
@@ -279,11 +290,11 @@ legs in another order than on the sheet.
   `(h₁ … hₙ : Mor{ Δ | σ⃗ | τ⃗ })`. `Nat{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | τ⃗ | h⃗ | p }`,
   `NatB{…}`, `Unit{ Δ | τ⃗ | [k⃗ => C] | h⃗ | p }` and `UnitB{…}` are (nat),
   (nat-β), (unit), (unit-β) with C displayed; (nat) checks that C's sources
-  are over Γ and its target is a carrier or fixed. `Lim{…}` and `Mu{…}` stay until the corpus moves
-  (vignettes 61–62).
+  are over Γ and its target is a carrier or fixed. `Lim{…}` is notation for a `Last{…}`, and `Mu{Δ}` for
+  `First{Δ}` (vignettes 61–62).
   `Con{ u | [y c => C] | y′, c′ | p }` and `ConB{ u | [y c => C] | p }` are
   (con) and (con-β) at (≡), with C displayed over y and c : u ≡ y.
-- **(arrow), case j = 0 (`src/arrow.rs`).** `Interval()` is U of I = ⟦D¹⟧
+- **(arrow), every j ≥ 0 (`src/arrow.rs`).** At j = 0: `Interval()` is U of I = ⟦D¹⟧
   (entries X, x0, x1, i). For p, q : (X⃗, Y⃗ ▸ A) and r : p → q in the gap
   after X⃗, `dlift(p, q, r)` : (X⃗, I, Y⃗ ▸ A) is [p, q, r], with
   `dlift0` : c[0] ≡ p, `dlift1` : c[1] ≡ q and `dlifti` : mv(c[i]; κ₀, κ₁)
@@ -365,8 +376,12 @@ legs in another order than on the sheet.
   names.
 - **Core and terms of ⋆ over Core(Z) (S156, sheet §8, `src/core.ktt`,
   `src/overcore.rs`).** `import "core"` gives `Top`, `Point`, `Times(A, B)`,
-  `Core(X)` with `incl(X)`, and the operation symbol (prod) at no factors and at
-  two (`prod0`, `prod2` with their cells). `symbol` declares an operation symbol,
+  `Core(X)` with `incl(X)`, and the operation symbols: (prod) at no factors and at
+  two (`prod0`, `prod2`), (img) and (fill) (`img`, `fill`), each with its second
+  cell (`prod0_over`, …). It also has the objects that (img) and (fill) speak
+  about: `Img(G, L, g)`, `Cube(X)`, `Lifts(G, H, g)`, `Im(G, H, a)`, `gap` and
+  `Filled(X, Y, f)`, the source of the premise of (fill) (vignette 208). (cubes), a map is invertible
+  if it is on cubes, is derived from (fill): `cubes`, `cubes_over` in vignette 209. `symbol` declares an operation symbol,
   and is allowed in `core.ktt` only. That file is read after the checker's own
   prelude, with no definition of the user in scope (`vignettes/own-prelude/`). `U(Z; Ψ)` is the family z ↦ U(Ψ_z) over
   Core(Z), for a signature Ψ = `First{…}` or `Last{…}` in the objects over
@@ -397,7 +412,9 @@ legs in another order than on the sheet.
   the word after the subwords of its first g_v inputs, and the tree pastes
   to a cell in the gap with that many objects before the shapes. The ends of
   a cell of the context are variables: a composite that only reads as one,
-  like id₀(f) ; b, is refused (S178(b), vignette 124). A tree
+  like id₀(f) ; b, is refused (S178(b), vignette 124). The entries of a
+  pasting context, globular or planar, may be listed in any order in which
+  each follows the variables of its type (`pasting.rs`, vignette 211). A tree
   with no shape is a cell in every gap. mcomp shifts a whiskered cell's
   gap by the inputs before it. A globular coherence (vcomp, id, …) whose
   arguments are cells in gap g is an instance in gap g; cells of two gaps
@@ -412,7 +429,7 @@ legs in another order than on the sheet.
   the chain has cells in it, so the instance is read as itself (vignette 63).
   `--cohinv-audit` checks each Inv(t) that is built.
 
-Not in the slice: diagrams of dimension ≥ 3 and β/η/Λ on cells over
+Not in the slice: diagrams of dimension ≥ 3 and β at cells, η and Λ on cells over
 2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
 variables over cells, coproducts, ⊗ and cotensors in operation sources,
 chapter 8's inner-gap cells, probe pair row and n ≥ 1 cuts, and the data
@@ -429,9 +446,10 @@ cells are built by the producers named, each checked by the kernel.
   whose entries are legs W → A, `pi`, `Lam`, `beta`, `eta` and `LamC` are
   notation for (lift), (unit), (nat) and (arrow) terms, and Inv of β and η
   is built, as are `betaC`, `LamCU`, `betaCU`, `etaTri` and (T-lim) at a
-  cone. `betaCE` is the cell of type ≡ whose underlying cell `betaC` is. A discrete `Lim{…}`, ⊤ and P₁ are such cones; a `Lim{…}` with
-  entries with data or 2-cells, P₃ and a `Mu{…}` outside the sheet's class are
-  refused (the old formers are removed). Limits of diagrams with lax
+  cone. `betaCE` is the cell of type ≡ whose underlying cell `betaC` is. A discrete `Lim{…}`, ⊤ and P₁ are such cones. On any
+  last signature with one carrier W and legs W → A, so also over a diagram with
+  2-cells (P₃) and with entries of type ≡, `pi`, `Lam` and β at a leg are read. A
+  `Lim{…}` with data entries is refused: write `Last{…}`. Limits of diagrams with lax
   arrows are cones too (next item). Inv of `LamC` is built from Inv of its
   components, for a cone of legs (`src/laminv.rs`) and for a cone with
   arrows (`src/laminvarr.rs`), vignette 181.
@@ -460,12 +478,14 @@ cells are built by the producers named, each checked by the kernel.
   4, slice 5, `src/mufirst.rs`, vignette 76). On a `First{…}` structure,
   `rec`, `Lam`, `beta`, `eta`, `etaTri`, `cone` and `LamC` are notation
   for (lift), (unit) and (nat) terms; β is built by recursion on the body,
-  and `match`, hole filling and `rw` work there. A `Mu{…}`
-  with one carrier and operations S → X (S X, a fixed object or a
-  discrete cone of these), and cell entries between points with fixed
-  sources, is elaborated as such a structure (`betaC` at a cell entry too;
-  vignette 77). A Δ with data, other sources built from X and multimap
-  entries are refused.
+  and `match`, hole filling and `rw` work there. `Mu{Δ}` is another
+  spelling of `First{Δ}`, for every Δ. The entries may be data (`Inv`,
+  `Grpd(X, 1)`), which `rec` and the others fill from the given terms. The
+  producers read less than (form) and (lift) do: `beta` and `cone` read
+  operations S → X, with S one of X, a fixed object or a cone of these, and
+  cell entries between points with fixed sources (`betaC` too; vignette 77).
+  β also reads substitutions into a multimap entry whose inputs are X or fixed
+  objects (vignette 25).
 Gone since the alignment with the current spec (K27, K33, S94): marks
 (cell and object marks, the object-mark judgment, a coherence head's
 `trunc n` parameter, (opq-mark), `--lint-marks`, `--infer-marks`); FULL,
@@ -499,7 +519,7 @@ end S
   the component c of the identity morphism, with the components at El named `X`,
   `F.E`, `F.p`, `F.i`, `F.j`. `family(N; 8 parts; cart, before)` is a family
   given by its parts.
-- Data: `(e : Inv(f))`, `(g : Grpd(C, 1))`, `(t : Trunc(C, n))` (n ≥ −2), `(e : Ps(t))`, `(e : Mix(m))`, with parts `e.c`, `e.d`, `g.c`, `g.d`, `t.s`, `t.e` (and the derived `t.fill`, `t.ctr`). There are no marks: `^…` is refused with a note that says which entry to write.
+- Data: `(e : Inv(f))`, `(g : Grpd(C, k))` (k ≥ 1), `(t : Trunc(C, n))` (n ≥ −2), `(e : Ps(t))`, `(e : Mix(m))`, with parts `e.c`, `e.d`, `g.c`, `g.d`, `t.s`, `t.e` (and the derived `t.fill`, `t.ctr`). There are no marks: `^…` is refused with a note that says which entry to write.
 - Sections (spec Q3.3 D): `section S (assumptions…)` … `end S`. Each `check` and `let` inside receives the assumptions it names, closed under dependency (used-only scoping), prepended to its context; in a `let` they are implicit parameters.
 - Errors print terms as the definitions the author applied (`hc_plus(a, b)`), and a failed side condition reports both supports, the failed clause, and whether the reversed type is accepted (Q2.3, `notes/surface-decisions.md`).
 - Heads take their locally maximal variables as explicit arguments; the
@@ -530,12 +550,17 @@ end S
     fixed, `rw` rewrites forward from the source.
   - `match B { op => value | … }` at a type `B -> A` is `rec(B; A, values…)`
     (Q7.2 B); computation cells are then holes.
+  - `glue S { a => EA | r => h, hc }` is a family over the first structure S,
+    with a clause for each entry: a family for a map into the carrier, and for
+    an arrow a map between the values of its ends with its cell.
+    `gluemap(S; G)` is the map S → G, and `fam(S; G)` the family over S
+    (vignette 216, `notes/surface-producers.md` §7).
 
 ## Files
 
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
   de Bruijn depth), `fxmap.rs` (hash maps with a fast hash function), `gray.rs` (𝔉 side condition), `pasting.rs`,
-  `check.rs` (typing, Inv, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
+  `check.rs` (typing, Inv, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `gap.rs` (gaps of type ≡, between maps with several inputs, and by congruence), `glue.rs` and `families.ktt` (families clause by clause), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
   `sig.rs` (signatures), `starsig.rs`, `star.rs` and `selfpull.rs` (entries over ⋆: conditions, terms, inverse data), `overcore.rs` (Core(Z) and the signatures over it), `core.ktt` (its definitions), `parse.rs`, `stats.rs` (DAG and tree sizes), `rexport.rs` (export to the Rocq kernel), `canon/` (`--canon`: the program of notes/canonicity-algorithm.md §8; `point.rs` for points, `con.rs` for (con), `prod.rs` and `pairs.ktt` for (prod), `mod.rs` for the report and for terms that are not points, where only (con-β) steps are taken).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
   Eckmann–Hilton; limits; ℕ; ℤ; the circle, with uniqueness out of S¹), the

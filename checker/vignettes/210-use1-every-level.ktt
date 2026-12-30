@@ -1,0 +1,32 @@
+-- use₁ at every level, from the datum Inv(ev₁) of a `grpd 1` object, through
+-- the cube with one copy of I for each level (`src/grpd3.rs`,
+-- notes/checker-use1-higher-levels.md). Vignettes 72 and 74 have levels 1 and 2.
+import "prelude.ktt"
+
+check "level 3" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (f g : W -> C) (a b : f -> g) (m n : a -> b) (t : m -> n) : n -> m := inv_l(t)
+check "level 3, both sides" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (f g : W -> C) (a b : f -> g) (m n : a -> b) (t : m -> n) : n -> m := inv_r(t)
+check "level 3, two inputs" (V W : *) (C : *) {grpd_C : Grpd(C, 1)} (f g : (V, W |> C)) (a b : f -> g) (m n : a -> b) (t : m -> n) : n -> m := inv_l(t)
+check "level 3, three inputs" (U V W : *) (C : *) {grpd_C : Grpd(C, 1)} (f g : (U, V, W |> C)) (a b : f -> g) (m n : a -> b) (t : m -> n) : n -> m := inv_l(t)
+check "level 4" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (f g : W -> C) (a b : f -> g) (m n : a -> b) (u v : m -> n) (t : u -> v) : v -> u := inv_l(t)
+check "level 4, two inputs" (V W : *) (C : *) {grpd_C : Grpd(C, 1)} (f g : (V, W |> C)) (a b : f -> g) (m n : a -> b) (u v : m -> n) (t : u -> v) : v -> u := inv_l(t)
+check "level 5" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (f g : W -> C) (a b : f -> g) (m n : a -> b) (u v : m -> n) (r s : u -> v) (t : r -> s) : s -> r := inv_l(t)
+
+-- the grpd₁ datum derived from a datum of `trunc n`, n ≤ 0 (vignette 189)
+check "level 3 into a set" (W : *) (C : *) {trunc_C : Trunc(C, 0)} (f g : W -> C) (a b : f -> g) (m n : a -> b) (t : m -> n) : n -> m := inv_l(t)
+check "level 3 into a proposition" (W : *) (C : *) {trunc_C : Trunc(C, -1)} (f g : W -> C) (a b : f -> g) (m n : a -> b) (t : m -> n) : n -> m := inv_l(t)
+
+-- a composite of 4-cells, and a cell that is no variable and no coherence of
+-- invertible cells: t after a map
+coh c4 (x y : *) (f g : x -> y) (a b : f -> g) (m n : a -> b) (t : m -> n) (o : a -> b) (u : n -> o) : m -> o
+check "a composite" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (f g : W -> C) (a b : f -> g) (m n : a -> b) (t : m -> n) (o : a -> b) (u : n -> o) : o -> m := inv_l(c4(t, u))
+
+-- a let's parameter: its Inv after the substitution is Inv of the argument
+coh id5 (x y : *) (f g : x -> y) (a b : f -> g) (m n : a -> b) (t : m -> n) : t -> t
+let L {W C : *} {grpd_C : Grpd(C, 1)} {f g : W -> C} {a b : f -> g} {m n : a -> b} (t : m -> n) : inv_l(t) -> inv_l(t) := id5(inv_l(t))
+check "a let at a composite" (W C : *) {grpd_C : Grpd(C, 1)} (f g : W -> C) (a b : f -> g) (m n o : a -> b) (t : m -> n) (u : n -> o)
+  : inv_l(c4(t, u)) -> inv_l(c4(t, u)) := L(c4(t, u))
+
+-- refused: no datum, a datum of another object, and a gap that is not the last
+fail "no datum" (W C : *) (f g : W -> C) (a b : f -> g) (m n : a -> b) (t : m -> n) : n -> m := inv_l(t)
+fail "a datum of the source" (W C : *) {grpd_W : Grpd(W, 1)} (f g : W -> C) (a b : f -> g) (m n : a -> b) (t : m -> n) : n -> m := inv_l(t)
+fail "an inner gap, not built" (V W C : *) {grpd_C : Grpd(C, 1)} (f g : (V, W |> C)) (a b : f ->[1] g) (m n : a -> b) (t : m -> n) : n -> m := inv_l(t)

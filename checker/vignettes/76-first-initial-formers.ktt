@@ -114,7 +114,7 @@ fail "the cone rule needs inv structure cells" (A : *) (a : top -> A) (t : A -> 
 -- this surface, which elaborates the apex outside the binder)
 fail "Λ's apex is elaborated outside the binder: X is not in scope" : top -> N := Lam(N; X; z)
 
--- a body outside slice 5's grammar (a coherence other than a composite or an
+-- a body outside the grammar (a coherence other than a composite or an
 -- identity) has no β on the sheet yet
 fail "β: a body outside the grammar" (m : top -> N)
   : comp(Lam(N; N; comp3(rec(N; X, z, s), s, s)), rec(N; N, m, succ)) -> comp3(rec(N; N, m, succ), succ, succ)

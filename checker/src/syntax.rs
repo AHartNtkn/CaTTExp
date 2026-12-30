@@ -84,10 +84,8 @@ pub enum Mm {
 /// the object by `Checker::trunc_kind`; for reports, not checked.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum TrK {
-    /// (T-cum) from a lower declared level: the J-replacement of
-    /// `trunc-definable.md` §3: the producer builds the witness from the
-    /// declared filler with the lemma registered for each level
-    /// (`-- kcheck: trunc-cum`, K24); without one the use is refused
+    /// (T-cum) from the datum of a lower level: built below level 0, and a
+    /// registered step (`-- kcheck: trunc-datum`) from there on
     Cum,
     /// a registered datum of the object (`-- kcheck: trunc-datum S E`)
     Reg,
@@ -291,6 +289,17 @@ pub struct Star {
     /// the part at which the entry starts
     pub at: u32,
     pub k: StarK,
+}
+
+impl Ty {
+    /// has the type a level that is not → (≡, or an inner gap)?
+    pub fn tower_not_arrows(&self, st: &Store) -> bool {
+        match self {
+            Ty::Arr(b, ..) => st.tyd(*b).tower_not_arrows(st),
+            Ty::Eqv(..) | Ty::Gap(..) => true,
+            _ => false,
+        }
+    }
 }
 
 impl Star {

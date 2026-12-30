@@ -12,6 +12,8 @@
 
 use crate::check::{Checker};
 use crate::parse::*;
+#[path = "glue.rs"]
+mod glue;
 use crate::stats;
 use crate::syntax::*;
 use crate::fxmap::{HashMap, New};
@@ -56,8 +58,8 @@ pub struct Elab {
     /// accepted checks: (label, context variables, type, term), for export
     pub checks: Vec<(String, Vec<VarId>, TyId, TmId)>,
     /// the grpd₁ data of the items that have them, for the export (S176)
-    pub item_datum: HashMap<String, HashMap<VarId, (TmId, TmId)>>,
-    datum_snap: HashMap<VarId, (TmId, TmId)>,
+    pub item_datum: HashMap<String, HashMap<VarId, (u32, TmId, TmId)>>,
+    datum_snap: HashMap<VarId, (u32, TmId, TmId)>,
     /// the entries of `checks` that are lets (S174)
     pub let_labels: crate::fxmap::HashSet<String>,
     pending_check: Option<(Vec<VarId>, TyId, TmId)>,
@@ -76,6 +78,8 @@ pub struct Elab {
     pub imported: Vec<String>,
     /// reading core.ktt
     in_core: bool,
+    /// reading core.ktt or trunc1.ktt
+    in_own: bool,
     /// reading the checker's own files (the prelude, core.ktt): their
     /// coherences give the canonical names (`Store::gen_names`)
     own_src: bool,
@@ -92,6 +96,8 @@ pub struct Elab {
     pub insert: bool,
     /// the entry names of the signature literal read last
     last_sig_names: Vec<String>,
+    /// the definitions of families.ktt, for `glue`
+    fam_lib: HashMap<String, (Vec<VarId>, TmId)>,
     /// for the lift that an entry with a `lim` target stands for: the entry
     /// names of that target
     lift_names: HashMap<TmId, Vec<String>>,
@@ -171,7 +177,7 @@ fn count_nodes(e: &Expr, k: &mut usize) {
 
 /// The levels a head type mentions.
 fn lvls_ty(st: &Store, t: TyId, out: &mut Vec<u32>) {
-    if let Ty::Arr(b, s, u) = st.tyv(t) {
+    if let Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) | Ty::Gap(_, b, s, u) = st.tyd(t).clone() {
         lvls_tm(st, s, out);
         lvls_tm(st, u, out);
         lvls_ty(st, b, out);
@@ -180,7 +186,7 @@ fn lvls_ty(st: &Store, t: TyId, out: &mut Vec<u32>) {
 fn lvls_tm(st: &Store, t: TmId, out: &mut Vec<u32>) {
     match st.tmd(t) {
         Tm::Lvl(i) => out.push(*i),
-        Tm::Coh(_, s) => {
+        Tm::Coh(_, s) | Tm::MM(_, s) => {
             for x in s.clone() {
                 lvls_tm(st, x, out);
             }
@@ -251,6 +257,7 @@ impl Elab {
             results: vec![],
             imported: vec![],
             in_core: false,
+            in_own: false,
             own_src: false,
             file: String::new(),
             canon: HashMap::new(),
@@ -268,6 +275,7 @@ impl Elab {
             matched: Default::default(),
             insert: false,
             last_sig_names: vec![],
+            fam_lib: HashMap::new(),
             lift_names: HashMap::new(),
             sweep: false,
             head_order: vec![],
@@ -428,18 +436,15 @@ impl Elab {
                 Ok(self.ck.st.ty(Ty::Eqv(tb, ac, b)))
             }
             Datum::Grpd(c, k) => {
-                if *k != 1 {
-                    return Err(format!("Grpd(C, {}): the checker builds the datum of grpd_k only at k = 1 (S94)", k));
-                }
                 if !self.datum_here {
-                    return Err("Grpd(C, 1) here: the datum is entries of a check's, a let's or a section's context".into());
+                    return Err("Grpd(C, k) here: the datum is entries of a check's, a let's or a section's context".into());
                 }
                 let c = self.expr(c)?;
                 if i == 0 {
-                    return self.ck.grpd1_datum_tys(c, None);
+                    return self.ck.grpdk_datum_ty(c, *k, None);
                 }
                 let cc = part(self, "c")?;
-                self.ck.grpd1_datum_tys(c, Some(cc))
+                self.ck.grpdk_datum_ty(c, *k, Some(cc))
             }
             Datum::Trunc(c, n) => {
                 let c = self.expr(c)?;
@@ -488,16 +493,19 @@ impl Elab {
                 of.insert(cv, (xv, false));
                 of.insert(pv, (xv, true));
             }
-            Datum::Grpd(x, _) if i == 1 => {
+            Datum::Grpd(x, k) if i == 1 => {
                 let x = self.expr(x)?;
                 let Tm::Var(xv) = self.ck.st.tmd(x).clone() else {
-                    return Err("Grpd(C, 1) in a context: C is a variable of the context".into());
+                    return Err("Grpd(C, k) in a context: C is a variable of the context".into());
                 };
                 let c = first(self)?;
                 let Tm::Var(cv) = self.ck.st.tmd(c).clone() else { return Err("internal: datum part".into()) };
-                self.ck.grpd_datum.insert(xv, (c, t));
-                self.ck.grpd_param_of.insert(cv, (xv, false));
-                self.ck.grpd_param_of.insert(pv, (xv, true));
+                // of two data for one C the one with the lower k says more
+                if self.ck.grpd_datum.get(&xv).map_or(true, |d| *k < d.0) {
+                    self.ck.grpd_datum.insert(xv, (*k, c, t));
+                }
+                self.ck.grpd_param_of.insert(cv, (xv, *k, false));
+                self.ck.grpd_param_of.insert(pv, (xv, *k, true));
             }
             Datum::Trunc(x, n) => {
                 let x = self.expr(x)?;
@@ -874,14 +882,20 @@ impl Elab {
             })();
             self.scopes.pop();
             let c = c?;
-            let p = self.exprs(&lists[lists.len() - 1])?;
+            let p = self.exprs_at(&lists[lists.len() - 1], &mut |me, _, _| {
+                let r = me.ck.refl(u)?;
+                Ok(me.ck.st.open_ty(c, &[u, r]))
+            })?;
             if p.len() != 1 {
                 return Err(format!("{}{{…}}: one term of C at u and refl", kw));
             }
             if !con {
                 return self.ck.conb_pt(false, u, c, p[0]);
             }
-            let at = self.exprs(&lists[0])?;
+            let at = self.exprs_at(&lists[0], &mut |me, l, i| {
+                let tu = me.ck.infer(u)?;
+                Ok(if i == 0 { tu } else { me.ck.eqt(tu, u, l[0]) })
+            })?;
             if at.len() != 2 {
                 return Err("Con{…}: y′, c′".into());
             }
@@ -992,7 +1006,7 @@ impl Elab {
             names.push(l);
         }
         let binders = names;
-        let fixed = self.exprs(&lists[0])?;
+        let fixed = self.structure_exprs(b, &lists[0])?;
         if fixed.len() != n {
             return Err(format!("{}{{…}}: a structure has one term for each of the {} entries", kw, n));
         }
@@ -1035,25 +1049,44 @@ impl Elab {
         })();
         self.scopes.pop();
         let (c, heads) = res?;
-        let mut args = fixed;
+        let mut args = fixed.clone();
+        // the last term has the type C at σ and its identity, or at the lift
+        let mut point = |me: &mut Self, _: &[TmId], _: usize| -> R<TyId> {
+            let mut at = vec![];
+            if nat {
+                at.extend(fixed.iter().copied());
+                at.extend(me.ck.sig_id(b, &fixed)?);
+            } else {
+                at.extend((0..m).map(|i| me.ck.st.tm(Tm::Sg(SgK::Lift(i as u32), b, fixed.clone()))));
+            }
+            Ok(me.ck.st.open_ty(c, &at))
+        };
         let k = match kw {
             "Nat" => {
-                args.extend(self.exprs(&lists[1])?);
-                args.extend(self.exprs(&lists[2])?);
-                args.extend(self.exprs(&lists[3])?);
+                let tau = self.structure_exprs(b, &lists[1])?;
+                let h = self.exprs_at(&lists[2], &mut |me, h, i| if i < m && tau.len() == n { me.ck.sig_mor_ty(b, &fixed, &tau, h, i) } else { Err(String::new()) })?;
+                args.extend(tau);
+                args.extend(h);
+                args.extend(self.exprs_at(&lists[3], &mut point)?);
                 heads.unwrap().0
             }
             "NatB" => {
-                args.extend(self.exprs(&lists[1])?);
+                args.extend(self.exprs_at(&lists[1], &mut point)?);
                 heads.unwrap().1
             }
             "Unit" => {
-                args.extend(self.exprs(&lists[1])?);
-                args.extend(self.exprs(&lists[2])?);
+                let up = self.ck.sig_upsilon(b)?;
+                let h = self.exprs_at(&lists[1], &mut |me, h, i| match i < m {
+                    true if last => me.ck.sig_mor_ty(b, &fixed, &up, h, i),
+                    true => me.ck.sig_mor_ty(b, &up, &fixed, h, i),
+                    false => Err(String::new()),
+                })?;
+                args.extend(h);
+                args.extend(self.exprs_at(&lists[2], &mut point)?);
                 SgK::Unit(c)
             }
             _ => {
-                args.extend(self.exprs(&lists[1])?);
+                args.extend(self.exprs_at(&lists[1], &mut point)?);
                 SgK::UnitB(c)
             }
         };
@@ -1139,9 +1172,9 @@ impl Elab {
                 Def::Let { names, .. } => names.clone(),
                 _ => None,
             },
-            Expr::Sig(..) | Expr::Mu(_) if now => Some(EntryNames::List(self.last_sig_names.clone())),
+            Expr::Sig(..) | Expr::Mu(_) | Expr::Glue(..) if now => Some(EntryNames::List(self.last_sig_names.clone())),
             // only a first signature has entries that are expanded
-            Expr::Sig(Some(false), _) | Expr::Mu(_) => None,
+            Expr::Sig(Some(false), _) | Expr::Mu(_) | Expr::Glue(..) => None,
             Expr::Sig(_, ctx) => Some(EntryNames::List(flat(ctx))),
             Expr::Lim(ctx, _) => {
                 let mut ns = vec!["W".to_string()];
@@ -1304,6 +1337,14 @@ impl Elab {
     /// A term of ⋆: a family over N, or `pull(t; F)` for a map t : S → N
     fn value(&mut self, e: &Expr) -> R<Val> {
         if let Expr::App(f, g, _) = e {
+            if f == "fam" {
+                if g.len() != 2 || g[0].len() != 1 || g[1].len() != 1 {
+                    return Err("fam(S; G) for G := glue S { … }".into());
+                }
+                let m = self.glue_map_expr(&g[0][0], &g[1][0])?;
+                let el = Expr::App("El".into(), vec![g[1].clone(), vec![Expr::Id("F".into(), 0)]], 0);
+                return self.value(&Expr::App("pull".into(), vec![vec![m], vec![el]], 0));
+            }
             if f == "pull" {
                 if g.len() != 2 || g[0].len() != 1 || g[1].len() != 1 {
                     return Err("pull(t; F) for a map t : S -> N and a family F over N".into());
@@ -1427,6 +1468,27 @@ impl Elab {
         Ok((self.ck.star_part_ty(at, &k, el.as_ref(), &vals, i)?, k))
     }
 
+    /// The first or last structure of a signature that has just been elaborated
+    fn sig_term(&mut self, last: Option<bool>, es: Vec<Entry>, names: Vec<String>, stars: Vec<Star>) -> R<TmId> {
+        let star = self.ck.st.star;
+        let c0 = es.iter().position(|e| e.ty == star).ok_or("a signature needs a carrier X : *")? as u32;
+        let b = self.ck.sig_mk_star(last == Some(true), es, stars);
+        let al = self.ck.st.sig_names.entry(b).or_default();
+        if !al.contains(&names) {
+            al.push(names.clone());
+        }
+        self.last_sig_names = names.clone();
+        self.ck.st.brep_names.entry(b).or_insert(names);
+        let t = self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![]));
+        // Any{…} has no table of places: it is a signature only for (mor).
+        // `infer` asks for the table at its first or last structure
+        if let Err(e) = self.ck.check_brep(b).and_then(|_| if last.is_some() { self.ck.sig_table(b) } else { Ok(()) }) {
+            self.refuse(t, star);
+            return Err(e);
+        }
+        Ok(t)
+    }
+
     /// keep a term that the kernel refuses, if it is over the context of the
     /// `fail` item at hand, for the export
     fn refuse(&mut self, t: TmId, ty: TyId) {
@@ -1447,44 +1509,25 @@ impl Elab {
     }
 
 
-    /// A cone over a limit's diagram, elaborated leg by leg with the type
-    /// each leg must have: W -> θ_j at an object entry j, and
-    /// c_x ; θ_j -> c_y at an arrow entry j : x -> y (S73(a): holes in
-    /// cones get their type). Legs without holes are elaborated as before.
+    /// The components of a map out of w into a limit, one per entry. A
+    /// component that needs its type (S73(a): holes in cones) gets the
+    /// type of its entry at w and the components before it.
     fn lim_cone(&mut self, b: BrepId, w: TmId, es_in: &[Expr]) -> R<Vec<TmId>> {
-        if let Some(legs) = self.ck.cone_legs(b) {
-            // a cone (item 4): leg j has type W → A_j
-            let s = self.ck.st.star;
-            let mut c = vec![];
-            for (j, e) in es_in.iter().enumerate() {
-                let want = legs.get(j).map(|&a| self.ck.st.arr(s, w, a));
-                c.push(self.expr_want(e, if needs_want(e) { want } else { None })?);
-            }
-            return Ok(c);
-        }
-        if self.is_acone(b) {
-            // a cone with arrows (item 4, slice 2): leg j has type W → A_j and
-            // arrow f the (Λ) rule's c_y → c_x ; θ_f
-            let s = self.ck.st.star;
-            let mut c: Vec<TmId> = vec![];
-            for (j, e) in es_in.iter().enumerate() {
-                let mut want = None;
-                if needs_want(e) {
-                    if let Some(a) = self.ck.cone_legs_at(b, j + 1) {
-                        want = Some(self.ck.st.arr(s, w, a));
-                    } else if let Ok((ix, iy, th)) = self.ck.ac_arrow_ends(b, j + 1) {
-                        if let (Some(&cx), Some(&cy)) = (c.get(ix - 1), c.get(iy - 1)) {
-                            let tgt = self.ck.comp(cx, th)?;
-                            let ts = self.ck.infer(tgt)?;
-                            want = Some(self.ck.st.arr(ts, cy, tgt));
-                        }
-                    }
+        let es: Vec<TyId> = self.ck.sig_entries(b)?.1.iter().map(|e| e.ty).collect();
+        let mut c = vec![w];
+        for (j, e) in es_in.iter().enumerate() {
+            let want = match es.get(j + 1) {
+                Some(&t) if needs_want(e) => {
+                    let mut pad = c.clone();
+                    pad.resize(es.len(), w);
+                    Some(self.ck.st.open_ty(t, &pad))
                 }
-                c.push(self.expr_want(e, want)?);
-            }
-            return Ok(c);
+                _ => None,
+            };
+            c.push(self.expr_want(e, want)?);
         }
-        self.exprs(es_in)
+        c.remove(0);
+        Ok(c)
     }
 
     /// A model σ : Δ[A/X] (rec, β and β on cells over an initial model):
@@ -1497,11 +1540,30 @@ impl Elab {
             _ if self.is_first(b) => self.ck.sig_entries(b)?.1.iter().map(|e| e.ty).collect(),
             _ => return self.exprs(es_in),
         };
-        if es_in.len() != es.len() {
+        // the entries of an Inv or a grpd₁ datum in Δ may be left out: they
+        // are filled from the datum of the term they are about, as a let's
+        // implicit data are
+        let data = self.ck.sig_data(b)?;
+        let filled = es_in.len() != es.len() && es_in.len() + 2 * data.len() == es.len();
+        if es_in.len() != es.len() && !filled {
             return self.exprs(es_in);
         }
         let mut m: Vec<TmId> = vec![];
-        for (j, e) in es_in.iter().enumerate() {
+        let mut given = es_in.iter();
+        for j in 0..es.len() {
+            if filled {
+                if data.iter().any(|x| x.1 + 1 == j) {
+                    continue;
+                }
+                if let Some(&(i, _)) = data.iter().find(|x| x.1 == j) {
+                    let t = m[i];
+                    let (c, d) = if es[i] == self.ck.st.star { self.ck.grpd1_datum_of(t) } else { self.ck.inv_coh(t) }
+                        .map_err(|e| format!("a structure of this signature needs the datum of {}: {}", self.ck.pp(t), e))?;
+                    m.extend([c, d]);
+                    continue;
+                }
+            }
+            let e = given.next().ok_or("internal: model_exprs")?;
             if j == 0 {
                 m.push(self.expr(e)?);
                 continue;
@@ -1518,6 +1580,46 @@ impl Elab {
             m.push(t);
         }
         Ok(m)
+    }
+
+    /// Terms whose types are known one after another: `ty(ts, i)` is the
+    /// type of term i, given the terms before it. A hole gets that type, and
+    /// with insertion on a term is moved to it. Where the type cannot be
+    /// computed the term is read on its own.
+    fn exprs_at(&mut self, es: &[Expr], ty: &mut dyn FnMut(&mut Self, &[TmId], usize) -> R<TyId>) -> R<Vec<TmId>> {
+        let es = self.with_parts(es).unwrap_or_else(|| es.to_vec());
+        let mut out: Vec<TmId> = vec![];
+        for (i, e) in es.iter().enumerate() {
+            let hole = needs_want(e);
+            let want = if hole || self.insert { ty(self, &out, i).ok() } else { None };
+            let mut t = self.expr_want(e, want)?;
+            if let Some(w) = want.filter(|_| self.insert) {
+                let tt = self.ck.infer(t)?;
+                if tt != w {
+                    t = self.close_gap(t, tt, w)?.0;
+                }
+            }
+            out.push(t);
+        }
+        Ok(out)
+    }
+
+    /// The terms of a structure σ : Δ, each at the type that Δ gives it
+    fn structure_exprs(&mut self, b: BrepId, es: &[Expr]) -> R<Vec<TmId>> {
+        if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
+            return self.exprs(es);
+        }
+        let tys = self.ck.sig_entries(b)?.1;
+        self.exprs_at(es, &mut |me, ts, i| {
+            let e = tys.get(i).ok_or("too many terms")?.ty;
+            if e == me.ck.st.star {
+                return Ok(e);
+            }
+            // an entry's type mentions earlier entries only
+            let mut pad = ts.to_vec();
+            pad.resize(tys.len(), *ts.first().ok_or("no carrier")?);
+            Ok(me.ck.st.open_ty(e, &pad))
+        })
     }
 
     fn exprs(&mut self, es: &[Expr]) -> R<Vec<TmId>> {
@@ -1564,36 +1666,25 @@ impl Elab {
                 }
             }
             Expr::Lim(ctx, args) => {
+                if ctx.iter().any(|b| matches!(b.ty, Type::Datum(..))) {
+                    return Err("Lim{ Θ | θ }: the cells of a cone over Θ are lax; for an invertible one write the cone as Last{…} with an entry of type ≡ (sheet §6, lim^μ)".into());
+                }
                 let (es, names, _) = self.closed_ctx(ctx, true)?;
-                let star = self.ck.st.star;
-                if es.iter().all(|e| e.ty == star) {
-                    // rebuild item 4, slice 1: a discrete limit is the cone
-                    // Last{ (W : *) (a_v : W -> A_v) … } (sheet §6)
-                    let th = self.exprs(args)?;
-                    if th.len() != es.len() {
-                        return Err(format!("Lim{{ Θ | θ }}: {} entries and {} objects", es.len(), th.len()));
-                    }
-                    let b = self.ck.cone_brep(&th, &names)?;
-                    return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
+                let th = self.exprs(args)?;
+                if th.len() != es.len() {
+                    return Err(format!("Lim{{ Θ | θ }}: {} entries and {} terms", es.len(), th.len()));
                 }
-                if es.iter().all(|e| (e.ty == star || matches!(self.ck.st.tyd(e.ty), Ty::Arr(a0, _, _) if *a0 == star))) {
-                    // slice 2: a diagram with lax arrows is the cone with a
-                    // cell entry per arrow
-                    let th = self.exprs(args)?;
-                    if th.len() != es.len() {
-                        return Err(format!("Lim{{ Θ | θ }}: {} entries and {} objects", es.len(), th.len()));
-                    }
-                    let c = self.ck.st.ctxs.intern(es.clone());
-                    self.ck.st.name_ctx(c, names.clone());
-                    self.ck.check_sub(c, &th)?;
-                    let b = self.ck.cone_brep_arrows(&es, &th, &names)?;
-                    return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
-                }
-                Err("Lim{ Θ | θ }: a diagram with data in its entries or 2-cells is not a cone of the sheet yet (slice 4 of checker-lim-mu-retirement.md)".into())
+                let c = self.ck.st.ctxs.intern(es.clone());
+                self.ck.st.name_ctx(c, names.clone());
+                self.ck.check_sub(c, &th)?;
+                let b = self.ck.cone_brep_of(&es, &th, &names)?;
+                Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])))
             }
             Expr::Sig(last, ctx) => {
                 self.scopes.push(HashMap::new());
                 let saved_notation = self.notation.clone();
+                // `(g : Grpd(X, 1))` at a carrier X stands for its two entries
+                let saved_here = std::mem::replace(&mut self.datum_here, true);
                 let res = (|| -> R<(Vec<Entry>, Vec<String>, Vec<Star>)> {
                     let mut es = vec![];
                     let mut stars = vec![];
@@ -1636,29 +1727,18 @@ impl Elab {
                     Ok((es, names, stars))
                 })();
                 self.notation = saved_notation;
+                self.datum_here = saved_here;
                 self.scopes.pop();
                 let (es, names, stars) = res?;
-                let star = self.ck.st.star;
-                let c0 = es.iter().position(|e| e.ty == star).ok_or("a signature needs a carrier X : *")? as u32;
-                let b = self.ck.sig_mk_star(*last == Some(true), es, stars);
-                let al = self.ck.st.sig_names.entry(b).or_default();
-                if !al.contains(&names) {
-                    al.push(names.clone());
-                }
-                self.last_sig_names = names.clone();
-                self.ck.st.brep_names.entry(b).or_insert(names);
-                let t = self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![]));
-                // Any{…} has no table of places: it is a signature only for (mor).
-                // `infer` asks for the table at its first or last structure
-                if let Err(e) = self.ck.check_brep(b).and_then(|_| if last.is_some() { self.ck.sig_table(b) } else { Ok(()) }) {
-                    self.refuse(t, star);
-                    return Err(e);
-                }
-                Ok(t)
+                self.sig_term(*last, es, names, stars)
+            }
+            Expr::Glue(b, cl, line) => {
+                let r = self.glue_entries(b, cl).and_then(|(es, names, stars)| self.sig_term(Some(false), es, names, stars));
+                r.map_err(|e| if e.starts_with("line ") { e } else { format!("line {}: {}", line, e) })
             }
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
-            Expr::Mu(ctx) if self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(Some(false), ctx.clone())),
-            Expr::Mu(_) => Err("Mu{ Δ }: this Δ is not a first structure of the sheet yet (data, cell entries, sources that are limits or cotensors of X, multimap entries: slice 5 of checker-lim-mu-retirement.md); write it as a signature".into()),
+            // `Mu{ Δ }` is another way to write `First{ Δ }`
+            Expr::Mu(ctx) => self.expr(&Expr::Sig(Some(false), ctx.clone())),
             Expr::Sub(n, args, line) => {
                 if let Some(m) = self.notation.get(n) {
                     return Err(format!("line {}: {}", line, m));
@@ -1934,7 +2014,7 @@ impl Elab {
                 let (b, wn) = self.sig_named(&g[0][0])?;
                 if n.starts_with("beta") {
                     one(g, 3)?;
-                    let sg = self.exprs(&g[1])?;
+                    let sg = self.structure_exprs(b, &g[1])?;
                     let nm = match g[2].first() {
                         Some(Expr::Id(s, _)) => s.clone(),
                         _ => return Err("betaS(Δ; σ⃗; e) takes the name of an entry of Δ".into()),
@@ -1960,7 +2040,7 @@ impl Elab {
             "oneS" => {
                 one(g, 3)?;
                 let (b, wn) = self.sig_named(&g[0][0])?;
-                let sg = self.exprs(&g[1])?;
+                let sg = self.structure_exprs(b, &g[1])?;
                 self.ck.sig_structure(b, &sg, "oneS(Δ; σ⃗; e)")?;
                 let Some(Expr::Id(nm, _)) = g[2].first() else { return Err("oneS(Δ; σ⃗; e) takes the name of an entry of Δ".into()) };
                 let j = self.entry_place(b, &wn, nm, |ns| self.comp_names(b, ns))?;
@@ -1973,7 +2053,7 @@ impl Elab {
                 if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
                     return Err("liftS(Δ; σ⃗; e) is for signatures First{…} and Last{…}".into());
                 }
-                let sg = self.exprs(&g[1])?;
+                let sg = self.structure_exprs(b, &g[1])?;
                 let nm = match g[2].first() {
                     Some(Expr::Id(s, _)) => s.clone(),
                     _ => return Err("liftS(Δ; σ⃗; e) takes the name of an entry of Δ".into()),
@@ -1984,6 +2064,11 @@ impl Elab {
                 return Ok(t);
             }
             // terms of ⋆ (sheet §8): the total object of w and its map
+            "gluemap" => {
+                one(g, 2)?;
+                let m = self.glue_map_expr(&g[0][0], &g[1][0])?;
+                return self.expr(&m);
+            }
             "Tot" | "tmap" => {
                 one(g, 1)?;
                 let w = self.value(&g[0][0])?;
@@ -2037,7 +2122,7 @@ impl Elab {
                     Expr::Id(s, _) => s.clone(),
                     _ => return Err("pi(B; g) takes the name of a diagram entry".into()),
                 };
-                if self.is_cone(b) || self.is_acone(b) {
+                if self.ck.is_lim(b) {
                     let j = self.cone_entry(b, &wn, &g[1][0])?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![])));
                 }
@@ -2057,7 +2142,7 @@ impl Elab {
                 one(g, 3)?;
                 let (b, wn) = self.sig_named(&g[0][0])?;
                 let w = self.expr(&g[1][0])?;
-                if self.is_cone(b) || self.is_acone(b) {
+                if self.ck.is_lim(b) {
                     let mut sg = vec![w];
                     sg.extend(self.lim_cone(b, w, &g[2])?);
                     let t = self.ck.st.tm(Tm::Sg(SgK::Lift(0), b, sg));
@@ -2077,12 +2162,15 @@ impl Elab {
             "beta" | "beta'" => {
                 let inv = n == "beta'";
                 let (b, wn) = self.sig_named(&g[0][0])?;
-                if self.is_cone(b) || self.is_acone(b) {
+                if self.ck.is_lim(b) {
                     one(g, 4)?;
                     let mut sg = vec![self.expr(&g[1][0])?];
                     sg.extend(self.exprs(&g[2])?);
                     let j = self.cone_entry(b, &wn, &g[3][0])?;
-                    let e = if self.is_acone(b) && self.ck.cone_legs_at(b, j).is_none() {
+                    let e = if self.ck.cone_legs_at(b, j).is_none() {
+                        if !self.is_acone(b) {
+                            return Err("β at a cell entry: built for cones whose cells are lax arrows of the diagram".into());
+                        }
                         self.ck.ac_beta_arrow(b, &sg, j)?
                     } else {
                         self.ck.cone_beta_eq(b, &sg, j)?
@@ -2113,8 +2201,17 @@ impl Elab {
                     one(g, 4)?;
                     let m = self.model_exprs(b, &g[1])?;
                     let _w = self.expr(&g[2][0])?;
-                    let Expr::Id(en, _) = &g[3][0] else { return Err("betaC over a first structure: the body is a cell entry (other bodies: not yet)".into()) };
-                    let j = self.entry_place(b, &wn, en, |ns| ns.to_vec()).map_err(|e| format!("betaC over a first structure: the body is a cell entry (other bodies: not yet): {}", e))?;
+                    // or at the identity cell id2(c) of a body c
+                    if !matches!(&g[3][0], Expr::Id(..)) {
+                        let l = self.under_first(b, &wn, &g[3])?;
+                        let c = match self.ck.st.tmd(l[0]).clone() {
+                            Tm::Coh(h, a) if l.len() == 1 && h == self.ck.canon["id1"] => *a.last().unwrap(),
+                            _ => return Err("betaC over a first structure: the body is a cell entry or an identity id2(c) (other bodies: not built)".into()),
+                        };
+                        return self.ck.mf_betac_id(b, &m, c, inv);
+                    }
+                    let Expr::Id(en, _) = &g[3][0] else { return Err("betaC over a first structure: the body is a cell entry or an identity id2(c) (other bodies: not built)".into()) };
+                    let j = self.entry_place(b, &wn, en, |ns| ns.to_vec()).map_err(|e| format!("betaC over a first structure: the body is a cell entry or an identity id2(c) (other bodies: not built): {}", e))?;
                     return self.ck.mf_betac_entry(b, &m, j, inv);
                 }
                 {
@@ -2348,25 +2445,7 @@ impl Elab {
                         None => return Err(format!("cannot infer parameter {} of {}", self.ck.st.vars[*p as usize].name, n)),
                     }
                 }
-                if self.insert {
-                    // T₁ at a let's explicit argument whose type matched only
-                    // up to ≈ (surface) or not at its top boundary: coerce it
-                    // to the parameter's type under the solution
-                    for (i, p) in params.iter().enumerate() {
-                        if !explicit[i] {
-                            continue;
-                        }
-                        let a = sol[p];
-                        let pt = self.ck.st.vars[*p as usize].ty;
-                        let mut memo = HashMap::new();
-                        let want = self.ck.st.subst_ty(pt, &sol, &mut memo);
-                        let got = self.ck.infer(a)?;
-                        if got != want {
-                            let a2 = self.ck.coerce(a, got, want)?;
-                            sol.insert(*p, a2);
-                        }
-                    }
-                }
+                self.coerce_args(&params, &explicit, &mut sol)?;
                 let r = if params.iter().all(|p| sol.get(p) == Some(&self.ck.st.var(*p))) {
                     body
                 } else {
@@ -2461,6 +2540,9 @@ impl Elab {
             }
         }
         let mut done = vec![false; params.len()];
+        // a type that mentions an argument still to come may not match yet
+        // (inside a signature nothing is solved): it is matched again later
+        let mut late: Vec<(TyId, TyId)> = vec![];
         for i in 0..params.len() {
             let Some(k) = argof[i] else { continue };
             if needs_want(&g[k]) {
@@ -2472,7 +2554,7 @@ impl Elab {
             let pt = self.ck.st.vars[params[i] as usize].ty;
             let mut memo = HashMap::new();
             let qt = self.ck.st.subst_ty(pt, &ren, &mut memo);
-            self.match_ty(qt, ta, &copy, &mut qsol).map_err(at)?;
+            self.match_or_defer(qt, ta, &copy, &mut qsol, &mut late).map_err(at)?;
             done[i] = true;
         }
         if let Some(w) = want {
@@ -2502,7 +2584,10 @@ impl Elab {
                 let t = self.expr_want(&g[k], Some(wt)).map_err(at)?;
                 let ta = self.ck.infer(t).map_err(at)?;
                 qsol.insert(copy[i], t);
-                self.match_ty(qt, ta, &copy, &mut qsol).map_err(at)?;
+                self.match_or_defer(qt, ta, &copy, &mut qsol, &mut late).map_err(at)?;
+                for (p, a) in std::mem::take(&mut late) {
+                    self.match_or_defer(p, a, &copy, &mut qsol, &mut late).map_err(at)?;
+                }
                 done[i] = true;
                 progress = true;
             }
@@ -2518,7 +2603,7 @@ impl Elab {
                         let pt = self.ck.st.vars[params[i] as usize].ty;
                         let mut memo = HashMap::new();
                         let qt = self.ck.st.subst_ty(pt, &ren, &mut memo);
-                        self.match_ty(qt, ta, &copy, &mut qsol).map_err(at)?;
+                        self.match_or_defer(qt, ta, &copy, &mut qsol, &mut late).map_err(at)?;
                         done[i] = true;
                         progress = true;
                         break;
@@ -2536,6 +2621,9 @@ impl Elab {
                 if want.is_some() { " and the expected type" } else { "" }
             )));
         }
+        for (p, a) in late {
+            self.match_ty(p, a, &copy, &mut qsol).map_err(at)?;
+        }
         self.trunc_params(&params, &copy, &mut qsol).map_err(at)?;
         let mut sol: HashMap<VarId, TmId> = HashMap::new();
         for (i, p) in params.iter().enumerate() {
@@ -2546,8 +2634,46 @@ impl Elab {
                 None => return Err(at(format!("cannot infer parameter {} of {}", self.ck.st.vars[*p as usize].name, n))),
             }
         }
+        self.coerce_args(&params, &explicit, &mut sol).map_err(at)?;
         let r = self.ck.st.subst_tm_kept(body, &sol);
         self.ck.renorm(r).map_err(at)
+    }
+
+    /// T₁ at a let's explicit argument whose type matched only up to ≈
+    /// (surface) or not at its top boundary: it is coerced to the parameter's
+    /// type under the solution. Later types see the coerced argument.
+    fn coerce_args(&mut self, params: &[VarId], explicit: &[bool], sol: &mut HashMap<VarId, TmId>) -> R<()> {
+        if !self.insert {
+            return Ok(());
+        }
+        for (p, _) in params.iter().zip(explicit).filter(|(_, e)| **e) {
+            let a = sol[p];
+            let pt = self.ck.st.vars[*p as usize].ty;
+            let want = self.ck.st.subst_ty(pt, sol, &mut HashMap::new());
+            let got = self.ck.infer(a)?;
+            if got != want {
+                let a2 = self.ck.coerce(a, got, want)?;
+                sol.insert(*p, a2);
+            }
+        }
+        Ok(())
+    }
+
+    /// `match_ty`, put off if it fails while a parameter in the pattern is
+    /// still unsolved
+    fn match_or_defer(&mut self, p: TyId, a: TyId, metas: &[VarId], sol: &mut HashMap<VarId, TmId>, late: &mut Vec<(TyId, TyId)>) -> R<()> {
+        let mut trial = sol.clone();
+        match self.match_ty(p, a, metas, &mut trial) {
+            Ok(()) => *sol = trial,
+            Err(e) => {
+                let open: Vec<VarId> = metas.iter().copied().filter(|m| !sol.contains_key(m)).collect();
+                if !self.ty_mentions(p, &open) {
+                    return Err(e);
+                }
+                late.push((p, a));
+            }
+        }
+        Ok(())
     }
 
     /// S74: the filler parameters of `trunc n` declarations get the witness
@@ -2578,10 +2704,10 @@ impl Elab {
                 qsol.insert(copy[i], if is_d { d } else { c });
                 continue;
             }
-            if let Some((y, is_d)) = self.ck.grpd_param_of.get(&params[i]).copied() {
+            if let Some((y, k, is_d)) = self.ck.grpd_param_of.get(&params[i]).copied() {
                 let Some(j) = params.iter().position(|p| *p == y) else { continue };
                 let Some(&yt) = qsol.get(&copy[j]) else { continue };
-                let (c, d) = self.ck.grpd1_datum_of(yt).map_err(|e| format!("{} is grpd 1 here: {}", self.ck.st.vars[y as usize].name, e))?;
+                let (c, d) = self.ck.grpdk_datum_of(yt, k).map_err(|e| format!("{} is grpd {} here: {}", self.ck.st.vars[y as usize].name, k, e))?;
                 qsol.insert(copy[i], if is_d { d } else { c });
                 continue;
             }
@@ -2951,9 +3077,13 @@ impl Elab {
 
     /// Match a head type (levels and coherences) against an actual type.
     fn match_pat_ty(&mut self, p: TyId, a: TyId, sig: &mut Vec<Option<TmId>>) -> bool {
-        match (self.ck.st.tyv(p), self.ck.st.tyv(a)) {
+        match (self.ck.st.tyd(p).clone(), self.ck.st.tyd(a).clone()) {
             (Ty::Star, Ty::Star) => true,
-            (Ty::Arr(pa, ps, pt), Ty::Arr(aa, as_, at)) => {
+            (Ty::Gap(n, ..), Ty::Gap(m, ..)) if n != m => false,
+            // a globular head has instances in every gap
+            (Ty::Arr(pa, ps, pt), Ty::Arr(aa, as_, at) | Ty::Gap(_, aa, as_, at))
+            | (Ty::Eqv(pa, ps, pt), Ty::Eqv(aa, as_, at))
+            | (Ty::Gap(_, pa, ps, pt), Ty::Gap(_, aa, as_, at)) => {
                 self.match_pat_tm(ps, as_, sig) && self.match_pat_tm(pt, at, sig) && self.match_pat_ty(pa, aa, sig)
             }
             _ => false,
@@ -2972,6 +3102,9 @@ impl Elab {
                 Some(x) => x == a,
             },
             (Tm::Coh(h1, s1), Tm::Coh(h2, s2)) if h1 == h2 => {
+                s1.iter().zip(&s2).all(|(x, y)| self.match_pat_tm(*x, *y, sig))
+            }
+            (Tm::MM(k1, s1), Tm::MM(k2, s2)) if k1 == k2 && s1.len() == s2.len() => {
                 s1.iter().zip(&s2).all(|(x, y)| self.match_pat_tm(*x, *y, sig))
             }
             _ => false,
@@ -3021,77 +3154,6 @@ impl Elab {
             out.push(x);
         }
         Ok(out)
-    }
-
-    /// slice 5: whether a `Mu{…}` is in the class built on the sheet: one
-    /// carrier X, then operations S → X with S X or a fixed object.
-    /// Any other Δ is refused (data, cell entries, sources that
-    /// are limits or cotensors of X, multimap entries).
-    fn mu_on_sheet(&mut self, ctx: &[Binder]) -> R<bool> {
-        self.scopes.push(HashMap::new());
-        let res = (|| -> R<bool> {
-            let mut first = true;
-            let mut xv: Option<TmId> = None;
-            let mut fixed_pts: Vec<TmId> = Vec::new();
-            for b in ctx {
-                if matches!(b.ty, Type::Datum(..)) {
-                    return Ok(false);
-                }
-                for n in &b.names {
-                    let ty = self.ty(&b.ty)?;
-                    if first {
-                        if ty != self.ck.st.star {
-                            return Ok(false);
-                        }
-                        first = false;
-                    } else {
-                        let Ty::Arr(base, s, t) = self.ck.st.tyd(ty).clone() else { return Ok(false) };
-                        let x = xv.ok_or("internal")?;
-                        let Tm::Var(xvv) = self.ck.st.tmd(x).clone() else { return Ok(false) };
-                        if base != self.ck.st.star && fixed_pts.contains(&s) && fixed_pts.contains(&t) {
-                            // a cell entry between points with fixed sources
-                            let v = self.ck.st.fresh_var(n, ty);
-                            let tv = self.ck.st.var(v);
-                            self.bind(n, tv)?;
-                            continue;
-                        }
-                        if base != self.ck.st.star || t != x {
-                            return Ok(false);
-                        }
-                        if s != x && self.ck.st.mentions_var(s, &[xvv]) {
-                            // a discrete cone of X and fixed objects (review N-1)
-                            let legs = match self.ck.st.tmd(s).clone() {
-                                Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() => self.ck.cone_legs(cb),
-                                _ => None,
-                            };
-                            let Some(legs) = legs else { return Ok(false) };
-                            if !legs.iter().all(|&l| l == x || !self.ck.st.mentions_var(l, &[xvv])) {
-                                return Ok(false);
-                            }
-                        }
-                    }
-                    let fixed_src = match (self.ck.st.tyd(ty).clone(), xv) {
-                        (Ty::Arr(bs, s, _), Some(x)) if bs == self.ck.st.star => match self.ck.st.tmd(x).clone() {
-                            Tm::Var(xvv) => !self.ck.st.mentions_var(s, &[xvv]),
-                            _ => false,
-                        },
-                        _ => false,
-                    };
-                    let v = self.ck.st.fresh_var(n, ty);
-                    let t = self.ck.st.var(v);
-                    self.bind(n, t)?;
-                    if fixed_src {
-                        fixed_pts.push(t);
-                    }
-                    if xv.is_none() {
-                        xv = Some(t);
-                    }
-                }
-            }
-            Ok(!first)
-        })();
-        self.scopes.pop();
-        Ok(res.unwrap_or(false))
     }
 
     /// slice 5: a first structure takes the initial-model formers
@@ -3350,7 +3412,7 @@ impl Elab {
                 // no metas inside: compare after substituting what is solved
                 self.matched.note(&mut self.ck.st, p, sol);
                 let p2 = self.ck.st.subst_tm(p, sol, &mut self.matched.subst);
-                if p2 == a {
+                if p2 == a || (self.ck.surface && self.ck.ax_eq(p2, a).unwrap_or(false)) {
                     Ok(())
                 } else {
                     Err(format!("cannot match {} against {}", self.ck.pp(p), self.ck.pp(a)))
@@ -3367,13 +3429,11 @@ impl Elab {
         self.run_source(&src, path)
     }
 
-    /// `import "core"`: the file src/core.ktt, which the checker carries
-    fn import_core(&mut self, dir: &std::path::Path) -> R<()> {
-        if !self.ck.core.is_empty() {
-            return Ok(());
-        }
-        // Both files are part of the checker, and nothing that the user has
-        // written is in scope: a symbol says what these two files say
+    /// Read one of the checker's own files, after its own prelude. Nothing
+    /// that the user has written is in scope. Afterwards `self.defs` holds
+    /// the names of the two files; returned are the prelude's names and the
+    /// user's definitions, which the caller puts back
+    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<(Vec<String>, HashMap<String, Def>)> {
         let n = self.results.len();
         let file = self.file.clone();
         let mine = std::mem::take(&mut self.defs);
@@ -3381,15 +3441,43 @@ impl Elab {
         let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
         let prelude: Vec<String> = self.defs.keys().cloned().collect();
         if r.is_ok() {
-            self.in_core = true;
-            r = self.run_source(include_str!("core.ktt"), &dir.join("core"));
-            self.in_core = false;
+            (self.in_own, self.in_core) = (true, name == "core");
+            r = self.run_source(src, &dir.join(name));
+            (self.in_own, self.in_core) = (false, false);
         }
         (self.sections, self.opaques, self.file) = (sections, opaques, file);
         r?;
         if let Some(e) = self.results[n..].iter().find(|r| !r.ok) {
-            return Err(format!("core.ktt:{}: {}", e.line, e.msg));
+            return Err(format!("{}.ktt:{}: {}", name, e.line, e.msg));
         }
+        Ok((prelude, mine))
+    }
+
+    /// `Trunc(C, 1)`: the file src/trunc1.ktt, which the checker carries. The
+    /// user sees none of its names
+    fn import_trunc1(&mut self, dir: &std::path::Path) -> R<()> {
+        if !self.ck.trunc1.is_empty() {
+            return Ok(());
+        }
+        let (_, mine) = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
+        for n in ["P3", "A1", "d1", "fill1"] {
+            match self.defs.get(n) {
+                Some(Def::Let { params, body, .. }) => self.ck.trunc1.insert(n, (params.clone(), *body)),
+                _ => return Err(format!("trunc1.ktt has no {}", n)),
+            };
+        }
+        self.defs = mine;
+        Ok(())
+    }
+
+    /// `import "core"`: the file src/core.ktt, which the checker carries
+    fn import_core(&mut self, dir: &std::path::Path) -> R<()> {
+        if !self.ck.core.is_empty() {
+            return Ok(());
+        }
+        // Both files are part of the checker, and nothing that the user has
+        // written is in scope: a symbol says what these two files say
+        let (prelude, mine) = self.run_own(dir, "core", include_str!("core.ktt"))?;
         for n in ["Core", "proj1", "proj2", "Tensor"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.core.insert(n, (params.clone(), *body)),
@@ -3397,7 +3485,8 @@ impl Elab {
             };
         }
         // names that a user's file may want for itself
-        for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed"] {
+        for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed", "asr", "bk", "mv_in", "mv_out",
+            "om1", "om2", "om3", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
             self.defs.remove(n);
         }
         // the names of core.ktt are new, and for the others the user's
@@ -3442,16 +3531,24 @@ impl Elab {
 
     fn run_source(&mut self, src: &str, path: &std::path::Path) -> R<()> {
         let toks = lex(src)?;
-        let items = Parser::new(toks).items()?;
+        let glue = toks.iter().any(|t| matches!(&t.0, Tok::Id(n) if n == "glue"));
+        let mut parser = Parser::new(toks);
+        let items = parser.items()?;
         let dir = path.parent().map(|p| p.to_path_buf()).unwrap_or_default();
+        if glue {
+            self.load_families(&dir)?;
+        }
+        // a registered datum may be one of trunc 1
+        if parser.trunc1 || src.lines().any(|l| l.trim().starts_with("-- kcheck: trunc-datum ")) {
+            self.import_trunc1(&dir)?;
+        }
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
         let saved_insert = self.insert;
         let saved_surface = self.ck.surface;
         let saved_own = self.own_src;
-        self.own_src = fname == "prelude.ktt" || self.in_core;
+        self.own_src = fname == "prelude.ktt" || self.in_own;
         self.ck.surface = src.lines().any(|l| l.trim() == "-- kcheck: surface");
         self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
-        let cum_names: Vec<String> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-cum ").map(|x| x.trim().to_string())).collect();
         let data: Vec<(String, String)> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-datum ")?.trim().split_once(' ').map(|(a, b)| (a.to_string(), b.trim().to_string()))).collect();
         for it in items {
             if matches!(&it, Item::Import(f) if f == "core") {
@@ -3498,9 +3595,6 @@ impl Elab {
             self.item(&it);
             let ok = self.results.last().map_or(false, |r| r.ok);
             if let Item::Let { name, line, .. } = &it {
-                if ok && cum_names.contains(name) {
-                    self.register_cum(name).map_err(|e| format!("line {}: trunc-cum {}: {}", line, name, e))?;
-                }
                 if let Some((sn, en)) = data.iter().find(|d| ok && &d.1 == name) {
                     self.register_datum(sn, en).map_err(|e| format!("line {}: trunc-datum {} {}: {}", line, sn, en, e))?;
                 }
@@ -3528,10 +3622,11 @@ impl Elab {
     }
 
     /// S94: register two checked lets as the datum (s_C, ε_C) of `trunc n` at
-    /// the object C in which s_C ends, n ≤ 0. Nothing is assumed: the types are
+    /// the object C, n ≤ 1. Nothing is assumed: the types are
     /// compared with those of the datum, and what is built from the datum is
     /// checked where it is used. The lets may have parameters, the same for
-    /// both: objects, and `Trunc` data of these at levels ≤ 0.
+    /// both: objects, and `Trunc` data of these at levels ≤ 1. If C is itself
+    /// the parameter, with its datum one level below, they are a step (T-cum).
     fn register_datum(&mut self, sn: &str, en: &str) -> R<()> {
         let mut ts = vec![];
         for n in [sn, en] {
@@ -3567,7 +3662,7 @@ impl Elab {
         for o in objs.iter_mut() {
             if let Some((l, sv, ev)) = self.ck.trunc_datum.get(&o.0).copied() {
                 if let (Tm::Var(sv), Tm::Var(ev)) = (self.ck.st.tmd(sv).clone(), self.ck.st.tmd(ev).clone()) {
-                    if l <= 0 && rest.contains(&sv) && rest.contains(&ev) {
+                    if l <= 1 && rest.contains(&sv) && rest.contains(&ev) {
                         rest.retain(|&r| r != sv && r != ev);
                         o.1 = Some((l, sv, ev));
                     }
@@ -3575,19 +3670,33 @@ impl Elab {
             }
         }
         if !rest.is_empty() {
-            return Err(format!("a parameter of {} is neither an object nor part of a Trunc datum of level ≤ 0", en));
+            return Err(format!("a parameter of {} is neither an object nor part of a Trunc datum of level ≤ 1", en));
         }
         let (st, et) = (self.ck.infer(s)?, self.ck.infer(e)?);
         let Ty::Arr(_, _, c) = self.ck.st.tyd(st).clone() else { return Err(format!("{} is not a map", sn)) };
-        if matches!(self.ck.st.tmd(c), Tm::Var(_)) {
-            return Err(format!("{} is a datum of a variable", sn));
+        // at n = 1, s_C ends in C₁C, the cone of an arrow of C
+        let c = match self.ck.st.tmd(c).clone() {
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.ck.is_lim(b) => match self.ck.cone_legs_at(b, 1) {
+                Some(o) if self.ck.trunc_s_ty(o, 1)? == st => o,
+                _ => c,
+            },
+            _ => c,
+        };
+        // at a variable, from its own datum one level below, it is a step (T-cum)
+        if let Tm::Var(v) = self.ck.st.tmd(c).clone() {
+            let [(o, Some((l, _, _)))] = objs[..] else { return Err(format!("{} is a datum of a variable, so its parameters have to be this object and its datum one level below", sn)) };
+            if o != v || l < 0 || self.ck.trunc_s_ty(c, l + 1)? != st || self.ck.trunc_e_ty(c, l + 1, s)? != et {
+                return Err(format!("{} and {} are not a datum of the variable one level above its own", sn, en));
+            }
+            self.ck.trunc_up.insert(l, crate::check::TrScheme { n: l + 1, c, s, e, objs });
+            return Ok(());
         }
         // else any object would do for it, and `reg_match` could not find it
         if let Some(o) = objs.iter().find(|o| !self.ck.st.facts(c).0.contains(&o.0)) {
             let v = self.ck.st.var(o.0);
             return Err(format!("the parameter {} of {} does not occur in the object {}", self.ck.pp(v), en, self.ck.pp(c)));
         }
-        for n in -2..=0 {
+        for n in -2..=1 {
             if self.ck.trunc_s_ty(c, n)? == st {
                 let want = self.ck.trunc_e_ty(c, n, s)?;
                 if want != et {
@@ -3602,48 +3711,7 @@ impl Elab {
                 return Ok(());
             }
         }
-        Err(format!("{} is not the first part of a datum of trunc n, n ≤ 0", sn))
-    }
-
-    /// S74(c′): register a checked let `NAME (C : *)^{grpd k} (fl : fill at d)
-    /// : fill at d + 1` as the (T-cum) step from d to d + 1; the producer
-    /// then builds T-cum witnesses from it instead of a witness atom.
-    fn register_cum(&mut self, name: &str) -> R<()> {
-        let (params, body) = match self.defs.get(name) {
-            Some(Def::Let { params, body, .. }) => (params.clone(), *body),
-            _ => return Err("not a let".into()),
-        };
-        // C, then (item 2) C's datum entries c_C, d_C when C is grpd 1,
-        // then the filler
-        let datum_ps: Vec<VarId> = params.iter().copied().filter(|p| self.ck.grpd_param_of.get(p).map_or(false, |x| x.0 == params[0])).collect();
-        let rest: Vec<VarId> = params.iter().copied().filter(|p| !datum_ps.contains(p)).collect();
-        if rest.len() != 2 || !(datum_ps.is_empty() || datum_ps.len() == 2) {
-            return Err("needs exactly the parameters C and its filler".into());
-        }
-        let (cv, fv) = (rest[0], rest[1]);
-        let dat = if datum_ps.is_empty() { None } else {
-            let c = datum_ps.iter().copied().find(|p| !self.ck.grpd_param_of[p].1).unwrap();
-            let d = datum_ps.iter().copied().find(|p| self.ck.grpd_param_of[p].1).unwrap();
-            Some((c, d))
-        };
-        if self.ck.st.vars[cv as usize].ty != self.ck.st.star {
-            return Err("the first parameter is not an object".into());
-        }
-        let c = self.ck.st.var(cv);
-        let fty = self.ck.st.vars[fv as usize].ty;
-        let mut found = None;
-        for d in -1..=0 {
-            if self.ck.fill_ty(c, d)? == fty {
-                found = Some(d);
-            }
-        }
-        let Some(d) = found else { return Err("the second parameter is not a filler over P_{d+2}(C) (d = −1, 0)".into()) };
-        let bt = self.ck.infer(body)?;
-        if bt != self.ck.fill_ty(c, d + 1)? {
-            return Err(format!("its type is not the filler at level {}", d + 1));
-        }
-        self.ck.trunc_cum.insert(d, (cv, fv, body, dat));
-        Ok(())
+        Err(format!("{} is not the first part of a datum of trunc n, n ≤ 1", sn))
     }
 
     fn item(&mut self, it: &Item) {

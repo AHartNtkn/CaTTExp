@@ -1,6 +1,6 @@
 # use₁ above level 1 in the native checker: a route through the cell after I
 
-*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23. Level 2 is now built and checked (`checker/src/grpd2.rs`, vignette 74; section "Level 2 as built"). Level 3 is still a plan.*
+*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23, and thread "Build level 3 groupoid inverses", 2026-12-30. Built and checked at every level in the last gap (`checker/src/grpd3.rs`, vignettes 74 and 210; section "One step, repeated"). Inner gaps are open, and the last section says what they need.*
 
 ## The problem
 
@@ -44,42 +44,41 @@ Level 3 is the same one dimension up: (arrow) at j = 2, which PR 3956 provides, 
 
 After this, the corpus reads no label for cells of level 2 into a variable with the datum: 215 such reads before, 0 after. There are 446 reads from the datum in all.
 
-## Level 3 and up: the route needs a correction
+## One step, repeated: every level
 
-The plan above said level 3 is "the same one dimension up". That does not work as written. Step 3, M := [P, Q, R] by (arrow) at j = 0, needs R to be a 1-cell: (arrow) at j = 0 takes p, q : (X⃗, Y⃗ ▸ A) and r : p → q, and it has no form for a 2-cell r. One dimension up, R is a 2-cell, so M cannot be formed that way. (shape) at k = 2 (spec, "Cells and shapes as inputs") would make R a map out of ⟦D²⟧, but the checker does not have (shape).
+Above level 2 the route as first written does not work. Step 3, M := [P, Q, R] by (arrow) at j = 0, needs R to be a 1-cell, and one level up R is a 2-cell. A cube works instead, with one copy of I for each level. It needs one construction, which is repeated.
 
-A route that uses only the formers the checker has is the cube:
+**The step.** Let θ be a cell with d pairs of ends, between maps (X⃗ ▸ C), in the gap q. Then L(θ) is a cell with d − 1 pairs of ends, between maps with one more input I, in the same gap, which is now the gap before that I:
 
-1. From a : f → g, A := [f, g, a] : (W⃗, I₁ ▸ C) by (arrow) at j = 0, and B := [f, g, b] likewise.
-2. From m, n : a → b, cells M_m, M_n : A → B before I₁ by (arrow) at j = 1. Their ends are units, and the square is m or n moved.
-3. From θ : m → n, a 2-cell Θ : M_m → M_n before I₁ by (arrow) at j = 2.
-4. Then (arrow) at j = 0 applied to M_m gives [A, B, M_m] : (W⃗, I₂, I₁ ▸ C). Here r is in an inner gap, which j = 0 allows. Likewise [A, B, M_n].
-5. Θ becomes a 1-cell Φ between those two maps, before I₂, by (arrow) at j = 1.
-6. (arrow) at j = 0 applied to Φ gives the cube M : (W⃗, I₃, I₂, I₁ ▸ C).
-7. N := M with i at I₁ is a level-1 cell in the last gap of (W⃗, I₃, I₂ ▸ C), so Inv(N) is use₁ at level 1, with three inputs.
-8. Back to θ:
-   - N ⊗ i ⊗ i gets Inv by the rule, twice.
-   - The chain back to θ goes through Φ's cylinder, κᵢ(Φ), Θ's cylinder and κᵢ(Θ). These are the level-2 chain's steps, plus one more layer of cylinder and move coherences, one dimension up.
+- d = 1, θ : f → g: L(θ) := [f, g, θ], by (arrow) at j = 0.
+- d = 2, θ : a → b with a, b : f → g: L(θ) : L(1_f) → L(1_g) is [L(1_f), L(1_g); p, q, r], by (arrow) at j = 1. Here p is b moved, q is a moved and r is θ moved. This is R of the route above.
+- d ≥ 3, θ : m → n: L(θ) : L(m) → L(n) is [L(m), L(n); p, q, r], by (arrow) at j = d − 1. The ends p and q contain nothing new: L(m)[x₀] and L(n)[x₀] are both ≡ to one cell by their κ₀, so p := |κ₀(L(m))| ; |κ₀(L(n))|⁻¹, and q is the same with κ₁. Again r is θ moved.
 
-At level ℓ the cube has ℓ copies of I, and N is always a level-1 cell. So level ℓ reduces to level 1 directly, with no induction through level ℓ − 1. The heads are new at each level, because their dimension grows. A generic construction of them, by level, is the general form. Of the corpus's 65 level-3 reads with a datum (all in vignettes 39–41), 61 are β-cells (`betaC`). Those go with rebuild item 4: in BREP, β becomes a cell of type ≡, and such a cell carries its own Inv. Only 4 reads are a variable at level 3 (`Th`, a let parameter in vignettes 40 and 41), and only those need the cube.
+**How θ is moved.** r has to have the type that (arrow) asks for. In every case it is one coherence, `mvd(levels; θ)`: at each level of the boundary of θ there are two cells of type ≡, from the ends of θ, moved by the levels below, to the ends that r must have. At d = 1 this is mv, and at d = 2 it is mv2. The levels for θ : m → n are those of m, which are those of n, with two changes:
+- the top one is composed with κ₀⁻¹ or κ₁⁻¹, because the ends of L(m)[i] are L(m)[x₀] and L(m)[x₁], and not the cells they are ≡ to;
+- a new one is added, from m moved to the source of r, and from n moved to its target. It goes through κᵢ(L(m)) and κᵢ(L(n)).
 
-**Prototype so far** (surface, `/mnt/project-files/scratch-checker/level3-prototype.ktt`). These steps check:
-- Θ := [R(m), R(n); p₃, q₃, r₃] by (arrow) at j = 2. Here R is the level-2 R at m and n, and r₃ is a composite G1 ; (rr(θ) whiskered) ; G2.
-- Φ := [M(m), M(n); p_Φ, q_Φ, r_Φ] at j = 1. Its ends are gap cells |κ₀(M(m))| ; |κ₀(M(n))|⁻¹, and r_Φ := H1 ; (Θ whiskered) ; H2.
-- the cube [M(m), M(n), Φ];
-- Inv(N₃) from the datum, with three inputs;
-- Inv(N₃ ⊗ i) by the rule;
-- N₃ ⊗ i ⊗ i as the Gray cell `sqa2`, which is a coherence.
+**The cube.** For θ at level ℓ in the last gap of (W⃗ ▸ C), M := L^ℓ(θ) is a map (W⃗, I, …, I ▸ C) with ℓ copies of I.
+1. N := M with i in the last I is a cell of level 1 in the last gap, so Inv(N) is use₁ at level 1.
+2. The value of N at i in the other copies of I, one after the other, has Inv by the rule each time.
+3. This value is θ, up to moves: from L^k(θ) at i in all copies, to its r, by κ₀, κ₁, κᵢ, and from r to L^{k−1}(θ) at i in the copies that are left, by undoing `mvd`. For k = ℓ, …, 1 these are 2ℓ − 1 moves, since at k = ℓ there is no `mvd` to undo.
 
-The squares r₃ and r_Φ have to be glued from coherences: a coherence head cannot have a cell between composites (the planar reading refuses such a context), and the two ends of p₃ share a κ-target, which no single context can contract. G1, G2, H1 and H2 work around this with a variable v and l : v ≡ u, which is substituted by the other cell's end.
+Each move compares two cells X, Y over a generic context that contracts, and the two have one value there. So Y ≡ X whiskered by coherences at each level of the boundary (`sandwich` in `psn.rs`), and Inv goes along. Nothing in the construction depends on ℓ. Level 2 still has its own code (`grpd2.rs`), because the construction of `betaC` at an arrow entry (`acbca.rs`) reads the terms that it gives. The cube also derives level 2, and only `betaC` in vignette 18 and what uses it fails with it. The construction uses no rule and no datum besides Inv(N). The checker compares the types of the two entries that come out with those of Inv(θ).
 
-**Still to do:**
-- the ≡ between the cube's two readings, (N₃ ⊗ i ⊗ i), and the triple cylinder of the cube;
-- the chain back through κᵢ(cube), κᵢ(Φ) and κᵢ(Θ), and out of the composites r_Φ and r₃.
+**What a generic context may contain.** The planar reading refuses an entry that is a cell between composites, unless it is contracted. This decided two things. The ≡ between two sources of r is built from whiskerings of a cell of type ≡, one level at a time (`side_eq`), and not as one coherence over the cylinder. And in the levels for r, the end of the other cell stands as a variable v with l : v ≡ p, since κ₀(L(m)) and κ₀(L(n)) end in the same cell and one context cannot contract both.
 
-Each step is a transport of a 3-cell along coherences on its boundary. The boundary terms differ only in how mcomp is nested. The general form is therefore a routine in the checker that builds these transports and ≡ coherences at any dimension, and checks each one as a head. With that routine, the construction is the same program at every level ℓ: ℓ lifts, a cube of ℓ copies of I, a level-1 N, and the rule ℓ − 1 times.
+**Measured** (vignette 210, one cell W → C, without what was built before it): level 3 in 0.12 s, level 4 in 0.24 s, level 5 in 0.73 s.
+
+**Names after a substitution.** Inv of a let's parameter is read again at the argument (`renorm`, see "Level 2 as built"). It was read again only below coherences and opaque definitions. The cube has the cell among the arguments of [p, q, r], and (con) has it in the type that it displays. So `renorm` now goes there too. With this, vignette 40 passes, where 12 of its 191 items were refused before.
 
 ## What this does not cover
 
-- use₁ in an inner gap with general inputs on the right. On the sheet this is derived by Theorem GT′ (`notes/grpd-k-cotensor.md` §4).
-- grpd_k for k ≥ 2, whose datum is Inv(ev_k) at [⟦Dᵏ⟧, C] and needs (shape) at k.
+**Inner gaps.** Let θ be in a gap q of (X⃗, Y⃗ ▸ C) with Y⃗ not empty, C with the `grpd_1` datum.
+- *Level ℓ reduces to level 1.* The step above works in every gap, and N is then a level-1 cell in the gap before the last I, with Y⃗ after it.
+- *Level 1 reduces to one cell.* Transposing X⃗ gives a cell in the first gap of (Y⃗ ▸ D), D := X⃗\C, and D has the datum, from use₁ at level 1 with several inputs. A cell in the first gap of (Y⃗ ▸ D) is the evaluation (I, I\D ▸ D) after a map Y⃗ → I\D. So all of them have Inv if that one cell has, for every D with the datum. Equivalently, the map D → I\D of constant arrows is invertible.
+- *That one cell is Lemma A1* (`reviews/components-test-check-2026-12-23.md` §3): D and I\D are groupoids, the map is monic, and each point of I\D is an arrow of D at ⊤, so it is a constant one by the last gap. The last step, that points decide, is (E′) on the sheet, which is derived from (fill) (§8). `kcheck` has (img), (fill) and (cubes) since 2026-12-30 (vignettes 208, 209), but not yet (E′).
+- *Why no shorter way was found.* The square of i in I and an arrow of I\D would give the cell directly, since the arrows of I\D are invertible. But that needs them invertible in the *first* gap, which is the claim itself. The source clause for mix(P | Q) with the groupoid in Q has the same need.
+
+So inner gaps wait for (E′) in the checker, and then for Lemma A1 as a term. Theorem GT′ (`grpd-k-cotensor.md` §4) is not needed: `inner-gap-without-globes.md` replaces it.
+
+**`grpd_k` for k ≥ 2.** [checker-grpd-k.md](checker-grpd-k.md).

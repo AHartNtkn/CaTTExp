@@ -200,16 +200,17 @@ Proof.
     now split.
 Qed.
 
-Theorem transported_template_agrees_with_representation t A A' z w
+Theorem fixed_transport_agrees_with_representation t A A' z w
     (selected : transport A z w) raw
-    (represented : represented_term_value Γ U target t A' raw) :
+    (represented : represented_term_value Γ U target t A' raw) V rows :
+  result_rows A z w selected V rows ->
   template_annotation_image Δ Γ v A A' ->
   (forall q, value_of E ys t q -> Permutation q w) ->
-  exists V rows, result_rows A z w selected V rows /\
-    represented_value_cut Γ U target t A' raw represented V /\
+  represented_value_cut Γ U target t A' raw represented V /\
     represented_value_rows Γ U target t A' raw represented rows.
 Proof.
-  destruct selected as [ins out f h unique acted
+  intros exact_rows.
+  destruct exact_rows as [ins out f h unique acted
     |B l r g S V cut cut' bound bound' left right x y chosen profile acted
     |g X cut cut' source_declared object acted
     |h B l r g S V cut cut' bound bound' n x right y equality equal profile acted];
@@ -227,7 +228,7 @@ Proof.
     { apply (connected_subtree_inputs_unique U _ _ en (planar_map_connected h) (planar_map_connected f')).
       - rewrite !planar_map_output. congruence.
       - rewrite !planar_map_inputs. congruence. }
-    eexists _, _. split; [apply transported_map_rows|]. split.
+    split.
     + rewrite same_tree. apply represented_map_cut.
     + apply represented_map_rows. intros [|i] side; [exact maps|reflexivity].
   - assert (same_gap : g = h') by exact (Logic.proj1 (Logic.proj2 annotation)). subst h'.
@@ -248,8 +249,8 @@ Proof.
           annotation source_faces faces).
         etransitivity; [apply read, raw_value|exact (mapped (Datatypes.S (levels B)) false)].
       - symmetry. apply mapped. }
-    assert (same_tree : V = W) by (eapply target_rows_determine_tree; apply rows).
-    eexists _, _. split; [apply transported_filler_rows|]. split.
+    assert (same_tree : V = W) by (eapply (target_rows_determine_tree); apply rows).
+    split.
     + rewrite same_tree. apply represented_directed_cut.
     + apply represented_directed_rows. exact rows.
   - destruct annotation as (_ & same_gap & shape & left & _). subst h'.
@@ -260,7 +261,7 @@ Proof.
     pose proof (left _ _ X_value Y_value) as image_top.
     cbn [flat_map image] in image_top. rewrite app_nil_r, object_images in image_top by assumption.
     apply Permutation_length_1_inv in image_top. injection image_top as anchor. subst Y.
-    eexists _, _. split; [apply transported_object_identity_rows|]. split.
+    split.
     + rewrite <- tree. apply represented_equality_cut.
     + apply represented_equality_rows. exact rows.
   - destruct annotation as (_ & same_gap & shape & left & right_value). subst h'.
@@ -284,10 +285,26 @@ Proof.
       - etransitivity; [apply reads|].
         rewrite !planar_piece_identity_row. apply anchor_rows.
       - symmetry. apply mapped. }
-    assert (same_tree : V = W) by (eapply target_rows_determine_tree; apply rows).
-    eexists _, _. split; [apply transported_piece_identity_rows|]. split.
+    assert (same_tree : V = W) by (eapply (target_rows_determine_tree); apply rows).
+    split.
     + rewrite same_tree. apply represented_equality_cut.
     + apply represented_equality_rows. exact rows.
+Qed.
+
+Theorem transported_template_agrees_with_representation t A A' z w
+    (selected : transport A z w) raw
+    (represented : represented_term_value Γ U target t A' raw) :
+  template_annotation_image Δ Γ v A A' ->
+  (forall q, value_of E ys t q -> Permutation q w) ->
+  exists V rows, result_rows A z w selected V rows /\
+    represented_value_cut Γ U target t A' raw represented V /\
+    represented_value_rows Γ U target t A' raw represented rows.
+Proof.
+  intros annotation read.
+  destruct (transported_template_result_rows_exists Δ Γ T U ambient target names rho F A z w selected)
+    as (V & rows & actual).
+  exists V, rows. split; [exact actual|].
+  exact (fixed_transport_agrees_with_representation t A A' z w selected raw represented V rows actual annotation read).
 Qed.
 End Compare.
 
@@ -302,6 +319,63 @@ Local Abbreviation en := (Permutation_NoDup (Permutation_sym names) (seq_NoDup _
 Local Abbreviation val Δ ρ v := (compose_image_assignment v (planar_renaming_values (tyat Δ) ρ)).
 Local Abbreviation term := (coh Θ A s).
 Local Abbreviation result := (sub_ty (at_ s) A).
+
+Theorem typed_coherence_fixed_transport_readback st Δ B ρ T (ambient : planar (tyat Δ) T) z w v
+    (F : planar_structure_map (tyat Δ) E T U ambient target en (fun i => rho (ρ i)))
+    (transported : semantic_template_transport Δ E T U ambient target ys names (seq_NoDup _ _)
+      (fun i => rho (ρ i)) F B z w) V rows :
+  transported_template_result_rows Δ Γ T U ambient target names (fun i => rho (ρ i))
+    F B z w transported V rows ->
+  definitions_ok Σ -> derivable Σ (j_tm Γ term result) ->
+  Forall operation_free_ty Θ -> operation_free_ty A -> Forall operation_free s ->
+  ct Θ st -> Permutation (tree_vars T) (seq 0 (length Δ)) ->
+  sub_ty (kappa st) A = ren_ty ρ B ->
+  derivable Σ (j_ty Δ B) -> operation_free_ty B ->
+  extends_planar_diagram (tyat Δ) E T U ambient target en (fun i => rho (ρ i))
+    (assignment_diagram_rows (tyat Δ) (fun i => rho (ρ i)) (val Δ ρ v)) F ->
+  Permutation (map ρ (seq 0 (length Δ))) (rest st) ->
+  (forall i, In i (seq 0 (length Δ)) -> now Θ st (ρ i) = ren_ty ρ (tyat Δ i)) ->
+  planar_assignment (now Θ st) E (rest st) ys rho v ->
+  (forall c, In c (rest st) -> exists raw,
+    value_of E ys (at_ s c) raw /\ Permutation (v c) raw) ->
+  (forall q, value_of E ys term q -> Permutation q w) ->
+  exists raw (represented : represented_term_value Γ U target term result raw),
+    represented_value_cut Γ U target term result raw represented V /\
+    represented_value_rows Γ U target term result raw represented rows /\ Permutation w raw.
+Proof.
+  intros actual checked typed free_context free_A free_s contracted declared renamed typed_B free_B
+    extends_F domain lookup assignment arguments readback.
+  destruct (TypedAssignedValues.coherence_annotation Σ Γ Θ A s _ typed)
+    as (_ & typed_A & _ & substitution).
+  assert (pasted_source : pasting (tyat Δ) (seq 0 (length Δ))) by now exists T.
+  assert (pasted_target : pasting E ys) by now exists U.
+  pose proof (planar_renaming_assignment (tyat Δ) (now Θ st) (seq 0 (length Δ)) (rest st) ρ
+    pasted_source (seq_NoDup _ _) lookup domain) as renamed_assignment.
+  pose proof (certified_assignment_compose _ _ _ _ _ _ _ _ _ _ pasted_source renamed_assignment assignment)
+    as composed.
+  assert (free_result : operation_free_ty result).
+  { apply ContractionValueExistence.operation_free_type_substitution; [|exact free_A].
+    now apply ContractionValueAlignment.operation_free_declared_arguments. }
+  destruct (typed_operation_free_represented_value Γ U target Σ term result checked names typed
+    (free_coh Θ A s free_context free_A free_s) free_result) as (raw & represented).
+  assert (objects : forall X, In X (seq 0 (length Δ)) -> tyat Δ X = star ->
+    val Δ ρ v X = [GE (rho (ρ X))]).
+  { intros X known object.
+    exact (Logic.proj2 (Logic.proj2 (generator_object_image _ _ _ _ _ _
+      (map_preserving_generators _ _ _ _ _ _ (planar_assignment_maps _ _ _ _ _ _ composed))
+      X known object))). }
+  pose proof (assignment_extension_piece_rows (tyat Δ) E T U ambient target (seq 0 (length Δ)) ys
+    declared names (seq_NoDup _ _) (seq_NoDup _ _) _ _ composed F extends_F) as piece_rows.
+  pose proof (compact_annotation_from_argument_rows Σ Θ Δ Γ s st ρ checked contracted free_context
+    substitution free_s pasted_source pasted_target domain lookup v B A assignment arguments
+    typed_B free_B typed_A free_A renamed) as image_type.
+  destruct (fixed_transport_agrees_with_representation Δ Γ T U ambient target names _ F
+    (val Δ ρ v) objects piece_rows term B result z w transported raw represented V rows actual image_type readback)
+    as (same_cut & read_rows).
+  exists raw, represented.
+  split; [exact same_cut|]. split; [exact read_rows|].
+  symmetry. apply readback. now apply (represented_term_kernel_value Γ U target term result raw).
+Qed.
 
 Theorem typed_coherence_transport_full_result st Δ B ρ T (ambient : planar (tyat Δ) T) z w v
     (F : planar_structure_map (tyat Δ) E T U ambient target en (fun i => rho (ρ i)))
@@ -327,35 +401,14 @@ Theorem typed_coherence_transport_full_result st Δ B ρ T (ambient : planar (ty
 Proof.
   intros checked typed free_context free_A free_s contracted declared renamed typed_B free_B
     extends_F domain lookup assignment arguments readback.
-  destruct (TypedAssignedValues.coherence_annotation Σ Γ Θ A s _ typed)
-    as (_ & typed_A & _ & substitution).
-  assert (pasted_source : pasting (tyat Δ) (seq 0 (length Δ))) by now exists T.
-  assert (pasted_target : pasting E ys) by now exists U.
-  pose proof (planar_renaming_assignment (tyat Δ) (now Θ st) (seq 0 (length Δ)) (rest st) ρ
-    pasted_source (seq_NoDup _ _) lookup domain) as renamed_assignment.
-  pose proof (certified_assignment_compose _ _ _ _ _ _ _ _ _ _ pasted_source renamed_assignment assignment)
-    as composed.
-  assert (free_result : operation_free_ty result).
-  { apply ContractionValueExistence.operation_free_type_substitution; [|exact free_A].
-    now apply ContractionValueAlignment.operation_free_declared_arguments. }
-  destruct (typed_operation_free_represented_value Γ U target Σ term result checked names typed
-    (free_coh Θ A s free_context free_A free_s) free_result) as (raw & represented).
-  assert (objects : forall X, In X (seq 0 (length Δ)) -> tyat Δ X = star ->
-    val Δ ρ v X = [GE (rho (ρ X))]).
-  { intros X known object.
-    exact (Logic.proj2 (Logic.proj2 (generator_object_image _ _ _ _ _ _
-      (map_preserving_generators _ _ _ _ _ _ (planar_assignment_maps _ _ _ _ _ _ composed))
-      X known object))). }
-  pose proof (assignment_extension_piece_rows (tyat Δ) E T U ambient target (seq 0 (length Δ)) ys
-    declared names (seq_NoDup _ _) (seq_NoDup _ _) _ _ composed F extends_F) as piece_rows.
-  pose proof (compact_annotation_value_image Σ Θ Δ Γ s st ρ v checked contracted free_context
-    substitution free_s pasted_source pasted_target domain lookup assignment arguments
-    B A typed_B free_B typed_A free_A renamed) as image_type.
-  destruct (transported_template_agrees_with_representation Δ Γ T U ambient target names _ F
-    (val Δ ρ v) objects piece_rows term B result z w transported raw represented image_type readback)
-    as (V & rows & actual & same_cut & read_rows).
-  exists V, rows, raw, represented.
-  split; [exact actual|]. split; [exact same_cut|]. split; [exact read_rows|].
-  symmetry. apply readback. now apply (represented_term_kernel_value Γ U target term result raw).
+  destruct (transported_template_result_rows_exists Δ Γ T U ambient target names _ F B z w transported)
+    as (V & rows & actual).
+  assert (each : forall c, In c (rest st) -> exists raw,
+    value_of E ys (at_ s c) raw /\ Permutation (v c) raw).
+  { intros c known. exists (v c). split; [now apply assigned_value_is_value, arguments|reflexivity]. }
+  destruct (typed_coherence_fixed_transport_readback st Δ B ρ T ambient z w v F transported V rows
+    actual checked typed free_context free_A free_s contracted declared renamed typed_B free_B
+    extends_F domain lookup assignment each readback) as (raw & represented & cut & represented_rows & top).
+  exists V, rows, raw, represented. now split.
 Qed.
 End TypedCoherence.

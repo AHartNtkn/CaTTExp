@@ -152,6 +152,8 @@ pub struct Checker {
     /// their context: the export writes these
     pub con_terms: HashMap<OpqId, (Vec<VarId>, TmId)>,
     pub core: HashMap<&'static str, (Vec<VarId>, TmId)>,
+    /// P₃(C), C₁C, δ₁ and the filler of `trunc 1`, from trunc1.ktt
+    pub trunc1: HashMap<&'static str, (Vec<VarId>, TmId)>,
     /// sig.rs: the types C at (mor) and at (lift) that are checked over
     /// their generic telescope
     pub nat_ok: crate::fxmap::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
@@ -195,6 +197,8 @@ pub struct Checker {
     /// heads made by coherence insertion (producer bookkeeping: which
     /// inserted heads survive in a producer's final term)
     pub inserted_heads: crate::fxmap::HashSet<HeadId>,
+    /// inside a congruence of gap.rs, whose ends have been compared
+    pub(crate) gap_inner: bool,
     /// strict normal forms (fill.rs)
     pub nf_memo: HashMap<TmId, crate::fill::Pt>,
     /// the surface relation ≈ (approx.rs) and its gate on insertion
@@ -213,22 +217,24 @@ pub struct Checker {
     pub trunc_reg: HashMap<TmId, (i32, TmId, TmId)>,
     /// S94: registered data with parameters
     pub trunc_schemes: Vec<TrScheme>,
-    /// object ↦ the scheme that it is an instance of, with the objects put
-    /// for its parameters (`reg_match`)
-    pub trunc_match: HashMap<TmId, Option<(usize, Vec<TmId>)>>,
-    /// S74(c′): registered cumulativity lemmas (`-- kcheck: trunc-cum NAME`):
-    /// level d ↦ (C, fill at d, body : fill at d + 1), a checked let whose
-    /// only parameters are C (with at most a grpd₁ datum) and its filler
-    /// (C, filler, body, C's grpd₁ datum parameters if it has them)
-    pub trunc_cum: HashMap<i32, (VarId, VarId, TmId, Option<(VarId, VarId)>)>,
+    /// object ↦ the schemes that it is an instance of, highest level first,
+    /// with the objects put for their parameters (`reg_match`)
+    pub trunc_match: HashMap<TmId, Vec<(usize, Vec<TmId>)>>,
+    /// registered steps (T-cum): level n ↦ a datum of trunc n + 1 at a
+    /// variable C, from C's datum of trunc n (`-- kcheck: trunc-datum`)
+    pub trunc_up: HashMap<i32, TrScheme>,
     /// (SLOT-coh) heads accepted so far (`notes/slot-coherence.md`): they may
     /// occur in the types of further (SLOT-coh) heads
     pub slot_heads: crate::fxmap::HashSet<HeadId>,
     /// the one cell of a (planar) head's type, over its chain of shapes: its
     /// generators, each one entry of the head for each shape
     pub slot_w: HashMap<HeadId, std::rc::Rc<Vec<Vec<usize>>>>,
-    /// rebuild item 2: an object variable's grpd₁ datum (c_C, d_C), Inv(ev₁)
-    pub grpd_datum: HashMap<VarId, (TmId, TmId)>,
+    /// rebuild item 2: an object variable's grpd_k datum (k, c_C, d_C), Inv(ev_k)
+    pub grpd_datum: HashMap<VarId, (u32, TmId, TmId)>,
+    /// the cones Δ_k(C) of grpdk.rs
+    pub globe_cones: HashMap<(TmId, usize), BrepId>,
+    /// the cells N_e of grpdk.rs at a structure σ: C and p
+    pub grpdk_names: HashMap<(BrepId, Vec<TmId>), (TyId, TmId)>,
     /// a cell variable's entries of Inv(□_t), the datum `Ps(t)` (ps.rs)
     pub ps_hyp: HashMap<VarId, (TmId, TmId)>,
     pub ps_param_of: HashMap<VarId, (VarId, bool)>,
@@ -240,7 +246,7 @@ pub struct Checker {
     /// the coherences of ps.rs, per number of inputs
     pub ps_moved: HashMap<usize, [HeadId; 5]>,
     /// the datum parameters c_C, d_C of a let, by C and which one
-    pub grpd_param_of: HashMap<VarId, (VarId, bool)>,
+    pub grpd_param_of: HashMap<VarId, (VarId, u32, bool)>,
     /// the converse: fill_C or ctr_C ↦ (C, n, is ctr)
     pub fill_of: HashMap<VarId, (VarId, i32, bool)>,
     /// the truncation witnesses in the last checked item's term, by
@@ -296,6 +302,7 @@ impl Checker {
             shown: crate::fxmap::HashSet::new(),
             con_terms: HashMap::new(),
             core: HashMap::new(),
+            trunc1: HashMap::new(),
             nat_ok: Default::default(),
             unit_ok: Default::default(),
             fib_checked: Default::default(),
@@ -317,6 +324,7 @@ impl Checker {
             head_explicit: HashMap::new(),
             raw_print: false,
             inserted_heads: Default::default(),
+            gap_inner: false,
             nf_memo: HashMap::new(),
             ax: Default::default(),
             surface: false,
@@ -324,13 +332,15 @@ impl Checker {
             trunc_fill: HashMap::new(),
             trunc_datum: HashMap::new(),
             trunc_grpd1_memo: HashMap::new(),
-            trunc_cum: HashMap::new(),
+            trunc_up: HashMap::new(),
             trunc_reg: HashMap::new(),
             trunc_schemes: vec![],
             trunc_match: HashMap::new(),
             slot_heads: crate::fxmap::HashSet::new(),
             slot_w: HashMap::new(),
             grpd_datum: HashMap::new(),
+            globe_cones: HashMap::new(),
+            grpdk_names: HashMap::new(),
             ps_hyp: HashMap::new(),
             ps_param_of: HashMap::new(),
             mix_hyp: HashMap::new(),
@@ -606,11 +616,18 @@ impl Checker {
         let hd = self.canon["ru'"];
         Ok(self.st.tm(Tm::Coh(hd, vec![x, y, f])))
     }
+    /// (f ; g) ; h ⇒ f ; (g ; h)
+    pub fn assoc_fwd(&mut self, f: TmId, g: TmId, h: TmId) -> R<TmId> {
+        self.assoc_at("assoc", f, g, h)
+    }
     pub fn assoc_r(&mut self, f: TmId, g: TmId, h: TmId) -> R<TmId> {
+        self.assoc_at("assoc'", f, g, h)
+    }
+    fn assoc_at(&mut self, n: &'static str, f: TmId, g: TmId, h: TmId) -> R<TmId> {
         let (_, x, y) = { let t = self.infer(f)?; self.arr_parts(t, "assoc")? };
         let (_, _, z) = { let t = self.infer(g)?; self.arr_parts(t, "assoc")? };
         let (_, _, w) = { let t = self.infer(h)?; self.arr_parts(t, "assoc")? };
-        let hd = self.canon["assoc'"];
+        let hd = self.canon[n];
         Ok(self.st.tm(Tm::Coh(hd, vec![x, y, f, z, g, w, h])))
     }
 
@@ -2417,26 +2434,14 @@ impl Checker {
                 th.extend([i2, i2]);
             }
         }
+        // the cone of the diagram, as the surface's Lim{…} is; the pair is its
+        // last two entries
+        let b = self.cone_brep_of(&es, &th, &names)?;
         let k = th.len() as u32;
-        if m == 1 {
-            // item 4, slice 1: P₁(C) = C × C, a cone
-            let b = self.cone_brep(&th, &names)?;
-            let p = self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
-            let u = self.st.tm(Tm::Sg(SgK::Up(1), b, vec![]));
-            let v = self.st.tm(Tm::Sg(SgK::Up(2), b, vec![]));
-            return Ok((p, u, v));
-        }
-        if m == 2 {
-            // item 4, slice 2: P₂(C) is the cone with arrows of its diagram,
-            // as the surface's Lim{…} is
-            let b = self.cone_brep_arrows(&es, &th, &names)?;
-            let p = self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
-            let u = self.st.tm(Tm::Sg(SgK::Up(3), b, vec![]));
-            let v = self.st.tm(Tm::Sg(SgK::Up(4), b, vec![]));
-            return Ok((p, u, v));
-        }
-        let _ = (es, names, k);
-        Err(format!("P_{}(C) is the limit of a diagram with 2-cells, which the sheet's cones do not have yet (slice 4 of checker-lim-mu-retirement.md)", m))
+        let p = self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
+        let u = self.st.tm(Tm::Sg(SgK::Up(k - 1), b, vec![]));
+        let v = self.st.tm(Tm::Sg(SgK::Up(k), b, vec![]));
+        Ok((p, u, v))
     }
 
     /// The type of fill_C for `C : ⋆^{≤n}`: u₀ → v₀ over P_{max(n+2,1)}(C).
@@ -2458,10 +2463,19 @@ impl Checker {
     }
 
 
-    /// C_mC := [⟦Dᵐ⟧, C]; only m = 0 (C itself) so far (sheet §9)
+    /// a definition of trunc1.ktt at the given arguments
+    fn trunc1_at(&mut self, n: &'static str, args: &[TmId]) -> R<TmId> {
+        let (ps, body) = self.trunc1.get(n).cloned().ok_or("internal: trunc1.ktt is not read")?;
+        let m: HashMap<VarId, TmId> = ps.iter().copied().zip(args.iter().copied()).collect();
+        Ok(self.st.subst_tm(body, &m, &mut HashMap::new()))
+    }
+
+    /// C_mC := [⟦Dᵐ⟧, C]; m = 0 (C itself) and m = 1 (C/I) so far (sheet §9)
     pub fn cm(&mut self, c: TmId, m: u32) -> R<TmId> {
         if m == 0 {
             Ok(c)
+        } else if m == 1 {
+            self.trunc1_at("A1", &[c])
         } else {
             Err(format!("C_{}C := [⟦D^{}⟧, C] is not built yet, so the datum of trunc {} is not either (S94)", m, m, m))
         }
@@ -2476,11 +2490,14 @@ impl Checker {
         Ok(r)
     }
 
-    /// δ_n : C_mC → P_{n+2}(C), x ↦ (x, x) at n = −1 and (1_x, 1_x) at n = 0
+    /// δ_n : C_mC → P_{n+2}(C), x ↦ (x, x) at n = −1 and (1_x, 1_x) at n = 0, 1
     /// (sheet §9)
     pub fn delta(&mut self, c: TmId, n: i32) -> R<TmId> {
         if n < -1 {
             return Err("internal: δ_n at n = −2 is the map to ⊤".into());
+        }
+        if n == 1 {
+            return self.trunc1_at("d1", &[c]);
         }
         let (p, _, _) = self.pn(c, (n + 2) as u32)?;
         let Tm::Sg(SgK::Car(0), b, _) = self.st.tmd(p).clone() else { return Err("internal: P_m(C)".into()) };
@@ -2499,13 +2516,21 @@ impl Checker {
         Ok(d)
     }
 
+    /// P_{n+2}(C) in the datum of `trunc n`, n ≥ −1
+    fn trunc_p(&mut self, c: TmId, n: i32) -> R<TmId> {
+        if n == 1 {
+            return self.trunc1_at("P3", &[c]);
+        }
+        Ok(self.pn(c, (n + 2) as u32)?.0)
+    }
+
     /// The type of the first entry s_C of `Trunc(C, n)`: P_{n+2}(C) → C_mC,
     /// and ⊤ → C at n = −2
     pub fn trunc_s_ty(&mut self, c: TmId, n: i32) -> R<TyId> {
         if n <= -2 {
             return Ok(self.ctr_ty(c));
         }
-        let (p, _, _) = self.pn(c, (n + 2) as u32)?;
+        let p = self.trunc_p(c, n)?;
         let t = self.cm(c, n.max(0) as u32)?;
         Ok(self.map_ty(p, t))
     }
@@ -2517,7 +2542,7 @@ impl Checker {
             let b = self.bang(c)?;
             (c, self.comp(b, s)?)
         } else {
-            let (p, _, _) = self.pn(c, (n + 2) as u32)?;
+            let p = self.trunc_p(c, n)?;
             let d = self.delta(c, n)?;
             (p, self.comp(s, d)?)
         };
@@ -2549,7 +2574,7 @@ impl Checker {
     /// n = −2. At n = −1, with β_j : δ ; π_j ≡ 1_C,
     /// fill := u₀ ⇒ ε⁻¹ ▹ u₀ ⇒ s ◃ β₁ ⇒ s ◃ β₂⁻¹ ⇒ ε ▹ v₀ ⇒ v₀ (re-bracketed by
     /// coherences); at n = −2, u₀ ⇒ u₀ ◃ ε⁻¹ ⇒ η⁻¹ ▹ s ⇒ η ▹ s ⇒ v₀ ◃ ε ⇒ v₀
-    /// through the one map P₁(C) → ⊤.
+    /// through the one map P₁(C) → ⊤. At n = 1 it is `fill1` of trunc1.ktt.
     pub fn fill_from_datum(&mut self, c: TmId, n: i32, s: TmId, e: TmId) -> R<(TmId, Option<TmId>)> {
         let (p, u, v) = self.pn(c, if n <= -2 { 1 } else { (n + 2) as u32 })?;
         let ei = self.esym1(e)?;
@@ -2618,6 +2643,7 @@ impl Checker {
                 let f = self.tchain(&cs)?;
                 Ok((f, None))
             }
+            1 => Ok((self.trunc1_at("fill1", &[c, s, e])?, None)),
             _ => {
                 if n > 0 {
                     return Err(format!("the filler of trunc {} is not derived from (s_C, ε_C) yet (S94)", n));
@@ -2642,19 +2668,21 @@ impl Checker {
             },
             Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && (self.cone_legs(b).is_some() || self.is_arrow_cone(b)) => Some(TrK::Lim),
 
-            _ => match self.reg_match(c)? {
-                Some((i, _)) if self.trunc_schemes[i].n <= n => Some(TrK::Reg),
-                _ => return Err(format!("{} is not known to be {}-truncated", self.pp(c), n)),
-            },
+            _ => {
+                if !self.reg_match(c)?.iter().any(|(i, _)| self.trunc_schemes[*i].n <= n) {
+                    return Err(format!("{} is not known to be {}-truncated", self.pp(c), n));
+                }
+                Some(TrK::Reg)
+            }
         })
     }
 
-    /// The registered scheme that C is an instance of. A parameter is looked
+    /// The registered schemes that C is an instance of. A parameter is looked
     /// for among the objects that occur in C as the end of a map type, and an
     /// instance is accepted only if the substitution gives C itself.
-    fn reg_match(&mut self, c: TmId) -> R<Option<(usize, Vec<TmId>)>> {
+    fn reg_match(&mut self, c: TmId) -> R<Vec<(usize, Vec<TmId>)>> {
         if self.trunc_schemes.is_empty() {
-            return Ok(None);
+            return Ok(vec![]);
         }
         if let Some(r) = self.trunc_match.get(&c) {
             return Ok(r.clone());
@@ -2692,8 +2720,8 @@ impl Checker {
             let (_, d, l) = self.st.facts(o);
             d == 0 && !l
         });
-        let mut found = None;
-        'schemes: for i in 0..self.trunc_schemes.len() {
+        let mut found = vec![];
+        for i in 0..self.trunc_schemes.len() {
             let sch = self.trunc_schemes[i].clone();
             let k = sch.objs.len() as u32;
             let total = objs.len().checked_pow(k).filter(|&t| t <= 4096).unwrap_or_else(|| {
@@ -2708,11 +2736,12 @@ impl Checker {
                 }
                 let m: HashMap<VarId, TmId> = sch.objs.iter().map(|o| o.0).zip(pick.iter().copied()).collect();
                 if self.st.subst_tm(sch.c, &m, &mut HashMap::new()) == c {
-                    found = Some((i, pick));
-                    break 'schemes;
+                    found.push((i, pick));
+                    break;
                 }
             }
         }
+        found.sort_by_key(|(i, _)| -self.trunc_schemes[*i].n);
         self.trunc_match.insert(c, found.clone());
         Ok(found)
     }
@@ -2787,23 +2816,13 @@ impl Checker {
                 let _ = m;
                 (f, if n == -2 { ct } else { None })
             }
-            // derived: from the datum (s, ε) that (T-lim) and (T-cum) build,
-            // and above level 0 by the registered cumulativity lemmas. S94
-            // item 3: no witness atom. What cannot be built is refused; take
-            // it as a visible assumption (a `Trunc(C, n)` entry) instead
-            Some(_) if n <= 0 => {
+            // derived: from the datum (s, ε) that (T-lim), (T-cum) and the
+            // registered data build. What cannot be built is refused; take it
+            // as a visible assumption (a `Trunc(C, n)` entry) instead
+            Some(_) => {
                 let (s, e) = self.trunc_datum_of(c, n)?;
                 self.fill_from_datum(c, n, s, e)?
             }
-            Some(k) => match self.cum_built(c, n) {
-                Some(f) => (f, None),
-                None => {
-                    return Err(format!(
-                        "{} is {}-truncated only by a derived rule ({}) whose filler is not built; take the datum as an entry (t : Trunc(C, {})) instead",
-                        self.pp(c), n, match k { TrK::Cum => "T-cum without a registered lemma", TrK::Lim => "T-lim above level 0", TrK::Reg => "a registered datum of a lower level" }, n
-                    ));
-                }
-            },
         };
         let exp = self.fill_ty(c, n)?;
         let got = self.infer(r.0)?;
@@ -2820,7 +2839,7 @@ impl Checker {
     }
 
     /// The datum (s_C, ε_C) of `trunc n` at C: a variable's own `Trunc` entry,
-    /// raised by (T-cum) up to level 0, or (T-lim) at a cone, n ≤ 0
+    /// raised by (T-cum), a registered datum, or (T-lim) at a cone, n ≤ 0
     pub fn trunc_datum_of(&mut self, c: TmId, n: i32) -> R<(TmId, TmId)> {
         if let Tm::Var(v) = self.st.tmd(c).clone() {
             if let Some((m, s, e)) = self.trunc_datum.get(&v).copied() {
@@ -2828,7 +2847,7 @@ impl Checker {
                     // (T-cum), one level at a time
                     let (mut s, mut e) = (s, e);
                     for l in m..n {
-                        (s, e) = self.tc_up(c, l, s, e)?;
+                        (s, e) = self.trunc_step(c, l, s, e)?;
                     }
                     return Ok((s, e));
                 }
@@ -2836,34 +2855,28 @@ impl Checker {
         }
         // a registered datum, raised in the same way
         if let Some((m, mut s, mut e)) = self.trunc_reg.get(&c).copied() {
-            if m <= n && n <= 0 {
+            if m <= n {
                 for l in m..n {
-                    (s, e) = self.tc_up(c, l, s, e)?;
+                    (s, e) = self.trunc_step(c, l, s, e)?;
                 }
                 return Ok((s, e));
             }
         }
         // an instance of a registered datum with parameters, from their data
-        if n <= 0 {
-            if let Some((i, objs)) = self.reg_match(c)? {
-                let sch = self.trunc_schemes[i].clone();
-                if sch.n <= n {
-                    let mut m = HashMap::new();
-                    for ((v, d), &o) in sch.objs.iter().zip(&objs) {
-                        m.insert(*v, o);
-                        if let Some((l, sv, ev)) = d {
-                            let (s, e) = self.trunc_datum_of(o, *l)?;
-                            m.insert(*sv, s);
-                            m.insert(*ev, e);
-                        }
-                    }
-                    let mut s = self.st.subst_tm(sch.s, &m, &mut HashMap::new());
-                    let mut e = self.st.subst_tm(sch.e, &m, &mut HashMap::new());
-                    for l in sch.n..n {
-                        (s, e) = self.tc_up(c, l, s, e)?;
-                    }
-                    return Ok((s, e));
+        for (i, objs) in self.reg_match(c)? {
+            let sch = self.trunc_schemes[i].clone();
+            if sch.n == n {
+                if let Ok(r) = self.trunc_scheme_at(&sch, &objs) {
+                    return Ok(r);
                 }
+            }
+        }
+        // (T-cum) from a datum one level below, if there is one
+        if n > 0 || self.reg_match(c)?.iter().any(|(i, _)| self.trunc_schemes[*i].n < n) {
+            let below = self.trunc_datum_of(c, n - 1);
+            if n > 0 || below.is_ok() {
+                let (s, e) = below?;
+                return self.trunc_step(c, n - 1, s, e);
             }
         }
         // (T-lim), from the data of the legs
@@ -2892,39 +2905,32 @@ impl Checker {
         Err(format!("the datum of trunc {} at {} is not built: it comes from a `Trunc` entry of level ≤ {}, or at a limit from its legs (S94)", n, self.pp(c), n))
     }
 
-    /// (T-cum) above level 0: the filler of C at level 0 (or C's own at a
-    /// higher level), carried up level by level by the registered cumulativity
-    /// lemmas (the checked J-replacement, `trunc-definable.md` §3). None when a
-    /// level has no lemma or C has no datum at 0
-    fn cum_built(&mut self, c: TmId, n: i32) -> Option<TmId> {
-        let own = match self.st.tmd(c) {
-            Tm::Var(v) => self.trunc_datum.get(v).copied().filter(|x| x.0 > 0),
-            _ => None,
-        };
-        let (d, s, e) = match own {
-            Some(x) => x,
-            None => {
-                let (s, e) = self.trunc_datum_of(c, 0).ok()?;
-                (0, s, e)
+    /// a registered datum at the objects put for its parameters
+    fn trunc_scheme_at(&mut self, sch: &TrScheme, objs: &[TmId]) -> R<(TmId, TmId)> {
+        let mut m = HashMap::new();
+        for ((v, d), &o) in sch.objs.iter().zip(objs) {
+            m.insert(*v, o);
+            if let Some((l, sv, ev)) = d {
+                let (s, e) = self.trunc_datum_of(o, *l)?;
+                m.insert(*sv, s);
+                m.insert(*ev, e);
             }
-        };
-        let f = self.fill_from_datum(c, d, s, e).ok()?.0;
-        let mut w = f;
-        for l in d..n {
-            let (cv, fv, body, dat) = self.trunc_cum.get(&l).copied()?;
-            let mut s = HashMap::new();
-            s.insert(cv, c);
-            s.insert(fv, w);
-            if let Some((pc, pd)) = dat {
-                // the lemma uses C's datum
-                let (dc, dd) = self.grpd1_datum_of(c).ok()?;
-                s.insert(pc, dc);
-                s.insert(pd, dd);
-            }
-            let mut memo = HashMap::new();
-            w = self.st.subst_tm(body, &s, &mut memo);
         }
-        Some(w)
+        Ok((self.st.subst_tm(sch.s, &m, &mut HashMap::new()), self.st.subst_tm(sch.e, &m, &mut HashMap::new())))
+    }
+
+    /// (T-cum): the datum of C at level n + 1 from the one at level n. Below
+    /// level 0 it is built; from there on it is a registered step
+    fn trunc_step(&mut self, c: TmId, n: i32, s: TmId, e: TmId) -> R<(TmId, TmId)> {
+        if n < 0 {
+            return self.tc_up(c, n, s, e);
+        }
+        let Some(u) = self.trunc_up.get(&n).cloned() else {
+            return Err(format!("(T-cum) from trunc {} to trunc {} is not registered: from 0 to 1 it is in vignette 199, and it is not built above that (S94)", n, n + 1));
+        };
+        let (v, Some((_, sv, ev))) = u.objs[0] else { return Err("internal: a (T-cum) step".into()) };
+        let m: HashMap<VarId, TmId> = [(v, c), (sv, s), (ev, e)].into_iter().collect();
+        Ok((self.st.subst_tm(u.s, &m, &mut HashMap::new()), self.st.subst_tm(u.e, &m, &mut HashMap::new())))
     }
 
     /// Inv(t) is built: variables carry their entries (an `Inv(x)` datum),

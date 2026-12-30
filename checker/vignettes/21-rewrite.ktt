@@ -207,21 +207,20 @@ fail "… but its other parameters must be determined" (x y : *) (f g : x -> y) 
 -- goes through the inverse of the step, and an object with arrows both ways
 -- is refused.
 let prod (A B : *) := Lim{ (a b : *) | A, B }
-let comma {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c) {inv_g : Inv(g)} | A, C, B, F, G }
+let lcospan {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c) | A, C, B, F, G }
 check "in a product leg" (W A B : *) (u u2 : W -> A) (v : W -> B) (s : u -> u2)
   : Lam(prod(A, B); W; u, v) -> Lam(prod(A, B); W; u2, v) := rw(s)
 check "in a product leg, inside a composite" (V W A B : *) (g : V -> W) (u u2 : W -> A) (v : W -> B) (s : u -> u2)
   : comp(g, Lam(prod(A, B); W; u, v)) -> comp(g, Lam(prod(A, B); W; u2, v)) := rw(s)
-check "comma, leg a (source of f): forward" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (k : W -> C) (v : W -> B)
-  (p : k -> comp(u, F)) (q : k -> comp(v, G)) {inv_q : Inv(q)} (s : u -> u2)
-  : Lam(comma(F, G); W; u, k, v, p, q) -> Lam(comma(F, G); W; u2, k, v, vcomp(p, whiskR(s, F)), q) := rw(s)
+check "lax cospan, leg a (source of f): forward" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (k : W -> C) (v : W -> B)
+  (p : k -> comp(u, F)) (q : k -> comp(v, G)) (s : u -> u2)
+  : Lam(lcospan(F, G); W; u, k, v, p, q) -> Lam(lcospan(F, G); W; u2, k, v, vcomp(p, whiskR(s, F)), q) := rw(s)
 check "a cell inside an arrow leg" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (k : W -> C) (v : W -> B)
-  (p p2 : k -> comp(u, F)) (q : k -> comp(v, G)) {inv_q : Inv(q)} (t : p -> p2)
-  : Lam(comma(F, G); W; u, k, v, p, q) -> Lam(comma(F, G); W; u, k, v, p2, q) := rw(t)
+  (p p2 : k -> comp(u, F)) (q : k -> comp(v, G)) (t : p -> p2)
+  : Lam(lcospan(F, G); W; u, k, v, p, q) -> Lam(lcospan(F, G); W; u, k, v, p2, q) := rw(t)
 check "leg at the target of the arrows: through the inverse" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (k k2 : W -> C) (v : W -> B)
-  (p : k -> comp(u, F)) (q : k -> comp(v, G)) {inv_q : Inv(q)} (s : k -> k2) {inv_s : Inv(s)}
-  : Lam(comma(F, G); W; u, k, v, p, q) -> Lam(comma(F, G); W; u, k2, v, vcomp(inv_l(s), p), vcomp(inv_l(s), q)) := rw(s)
-let lcospan {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c) | A, C, B, F, G }
+  (p : k -> comp(u, F)) (q : k -> comp(v, G)) (s : k -> k2) {inv_s : Inv(s)}
+  : Lam(lcospan(F, G); W; u, k, v, p, q) -> Lam(lcospan(F, G); W; u, k2, v, vcomp(inv_l(s), p), vcomp(inv_l(s), q)) := rw(s)
 fail "… not for a lax step" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (k k2 : W -> C) (v : W -> B)
   (p : k -> comp(u, F)) (q : k -> comp(v, G)) (s : k -> k2) (s2 : k2 -> k)
   : Lam(lcospan(F, G); W; u, k, v, p, q) -> Lam(lcospan(F, G); W; u, k2, v, vcomp(s2, p), vcomp(s2, q)) := rw(s)

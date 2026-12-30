@@ -502,6 +502,8 @@ Facts/KernelPieces.v
 Facts/PieceGapLabels.v
 Facts/GeneratorWord.v
 Facts/GeneratorGapUniqueness.v
+Facts/PlanarMapValues.v
+Facts/PlanarMapSubstitution.v
 Facts/BoundarySlots.v
 Facts/BoundaryCoordinates.v
 Facts/BoundaryWord.v
@@ -524,12 +526,15 @@ FreeStructure/TensorTables.v
 FreeStructure/TensorComposition.v
 FreeStructure/TensorInterchanger.v
 FreeStructure/GlobeInterchanger.v
+Facts/InterchangerRefusal.v
+Facts/InterchangerValues.v
 FreeStructure/PieceInterchanger.v
 FreeStructure/TensorAtoms.v
 FreeStructure/GlobeOrder.v
 FreeStructure/GlobeAtoms.v
 FreeStructure/PlanarPieces.v
 FreeStructure/PlanarComplexOrder.v
+FreeStructure/PlanarMaps.v
 Facts/UniqueTypes.v
 Facts/UnfoldingTraversal.v
 Facts/UnfoldingSubstitution.v

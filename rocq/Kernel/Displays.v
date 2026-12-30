@@ -1,4 +1,5 @@
-(* The syntactic parts for which the kernel has typing judgments. Arguments
+(* Defs 1 and 4 (spec/kernel-summary.md §1). The syntactic parts for which
+   the kernel has typing judgments. Arguments
    of an application have the type supplied by the earlier arguments. The
    arity of an operation is obtained from the registry. *)
 From CaTTExp.Kernel Require Import Judgments.
@@ -25,6 +26,101 @@ Definition display_derivable Σ (x : display) : Prop :=
       side_holds (if partial then s_any P else s_signature P) /\
       Forall (derivable Σ) (sg_ok Γ P)
   | show_natural Γ P C D => derivable Σ (j_natural Γ P C D)
+  end.
+
+(* Def 14 (spec/kernel-summary.md §§6, 8). Literal fields of values and families. Their total objects and maps are
+   generated terms and may contain these fields under extra binders. *)
+Fixpoint value_displays (Γ : list ty) (w : value) : list display :=
+  match w with
+  | pulled S_ t N F => show_tm Γ S_ :: show_tm Γ t :: show_tm Γ N :: family_displays Γ F
+  | itself N F => show_tm Γ N :: family_displays Γ F
+  | structure Z P => [show_tm Γ Z; show_sg Γ P false]
+  end
+with family_displays (Γ : list ty) (F : family) : list display :=
+  match F with
+  | Fam _ _ parts => map (show_tm Γ) parts
+  | Val w => value_displays Γ w
+  end.
+
+Definition motive_value_displays Γ F : list display :=
+  match F with
+  | motive_direct w => value_displays Γ w
+  | motive_after w f => show_tm Γ f :: value_displays Γ w
+  end.
+
+Definition natural_data_displays Γ D : list display :=
+  match D with
+  | no_families => []
+  | displayed_families sources _ F G =>
+      map (show_tm Γ) sources ++ motive_value_displays Γ F ++ motive_value_displays Γ G
+  end.
+
+Definition earlier_declarations Γ es count :=
+  skipn count (sg_ctx es) ++ Γ.
+
+Definition recorded_source_width es r :=
+  total entry_size (firstn (match r with
+    | None => length es
+    | Some count => length es - count
+    end) es).
+
+Definition recorded_source_displays Γ es X r : list display :=
+  match recorded_source_width es r with
+  | 0 => []
+  | S count => [show_tm (earlier_declarations Γ es (S count)) (unwk (S count) X)]
+  end.
+
+Definition recorded_cell_source_displays Γ es r : list display :=
+  flat_map (fun X => recorded_source_displays Γ es X r)
+    (inputs (view (pT (cell_transport es)))).
+
+Definition entry_value_displays Γ es w : list display :=
+  let count := from_declaration es in
+  value_displays (earlier_declarations Γ es count)
+    (sub_value (fun i => var (i - count)) w).
+
+Definition entry_term_displays Γ es ts : list display :=
+  let count := from_declaration es in
+  map (fun t => show_tm (earlier_declarations Γ es count) (unwk count t)) ts.
+
+(* Defs 13–14 (spec/kernel-summary.md §§6, 8). A signature records its
+   sources and values with the declaration prefixes on which they depend. *)
+Definition signature_entry_displays
+    (Γ : list ty) (es : list entry) (e : entry) : list display :=
+  let Δ := sg_ctx es ++ Γ in
+  match e with
+  | carrier | el _ _ => []
+  | proj B => [show_tm Δ B]
+  | field A _ => [show_ty Δ A]
+  | over w | over_cell_first w _ => [show_tm Δ w]
+  | over_value w _ | over_value_first w _ => value_displays Δ w
+  | over_cell w c i _ => map (show_tm Δ) (w :: c :: i)
+  | star_cell _ F G _ bs | star_cell_first F G _ bs =>
+      value_displays Δ F ++ value_displays Δ G ++
+      map (show_tm Δ) (flat_map (fun ab => [fst ab; snd ab]) bs)
+  end.
+
+(* Over entries and recorded sources also have views in their shorter contexts. *)
+Definition earlier_entry_displays (Γ : list ty) (es : list entry) (e : entry) : list display :=
+  match e with
+  | carrier | el _ _ | proj _ => []
+  | field A r => flat_map (fun field => recorded_source_displays Γ es (fst field) (snd field))
+      (combine (fst (base_type A)) r)
+  | over w => entry_term_displays Γ es [w]
+  | over_value w r | over_value_first w r =>
+      entry_value_displays Γ es w ++ recorded_source_displays Γ es (val_total w) r
+  | over_cell w c i r => entry_term_displays Γ es (w :: c :: i) ++ recorded_cell_source_displays Γ es r
+  | over_cell_first w r => entry_term_displays Γ es [w] ++ recorded_cell_source_displays Γ es r
+  | star_cell _ F G r _ | star_cell_first F G r _ =>
+      recorded_source_displays Γ es (val_total (fst (star_ends F G))) r
+  end.
+
+Fixpoint signature_displays
+    (Γ : list ty) (es : list entry) : list display :=
+  match es with
+  | [] => []
+  | e :: es => signature_entry_displays Γ es e ++ earlier_entry_displays Γ es e ++
+      signature_displays Γ es
   end.
 
 Definition arrow_displays Γ Xs Ys Z bs p q r : list display :=
@@ -100,8 +196,10 @@ Definition display_children Σ (x : display) : list display :=
       | None => []
       | Some K => [show_ctx (telescope K ++ Γ); show_args Γ (point_ K) (telescope K)]
       end
-  | show_sg Γ P _ => flat_map judgment_displays (sg_ok Γ P)
-  | show_natural Γ _ _ D => flat_map judgment_displays (natural_data_ok Γ D)
+  | show_sg Γ P _ =>
+      flat_map judgment_displays (sg_ok Γ P) ++ signature_displays Γ (entries P)
+  | show_natural Γ _ _ D =>
+      flat_map judgment_displays (natural_data_ok Γ D) ++ natural_data_displays Γ D
   end.
 
 Inductive displayed_part Σ : display -> display -> Prop :=

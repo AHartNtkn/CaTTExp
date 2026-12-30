@@ -24,6 +24,7 @@ Kernel/Unfolding.v
 Kernel/OperationHeads.v
 Kernel/Judgments.v
 Kernel/Displays.v
+Kernel/LiteralOccurrences.v
 Kernel/Renaming.v
 Kernel/Notions.v
 Statements.v
@@ -296,7 +297,13 @@ Facts/KernelSymbolFormation.v
 Facts/ResultTypeFormation.v
 Facts/DisplayBoundaries.v
 Facts/DisplayInputs.v
+Facts/DisplayValueParameters.v
+Facts/DisplayValueFields.v
+Facts/DisplayMotiveFields.v
+Facts/DisplayWeakening.v
+Facts/DisplaySignatureFields.v
 Facts/DisplayedPresupposition.v
+Facts/LiteralPresupposition.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

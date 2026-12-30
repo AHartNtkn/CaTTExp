@@ -508,7 +508,11 @@ Each represented map or directed endpoint has a kernel value for its top row and
 
 `FreeStructure/NuGeneration.v` · `nu_atom_induction_strong` proves induction by atoms and composition for a unital strongly loop-free basis. `NuStrictMaps.v` · `connected_piece_strict_maps_agree` gives equality on every cell from agreement on atoms in every fixed component. `SlotAtoms.v` relates the tensor of two atoms to the atom on the resulting basis tuple.
 
-`SlotGrayAction.v` gives strict maps on all cells of the tensor complex in the two neighbouring orders. On pure tensors they agree with the corresponding slot operations. The two mixed cases give strict maps with one point fixed. `SlotAssemblyOrder.v` constructs an order for attaching children and proves that the successive trees are planar. `SlotAtomLabels.v` recovers the coordinate labels of an atom. The remaining proof must show that the scheduled operations recover the requested atom with its fixed labels and that the diagram action commutes with plugging, including on the whole tensor source.
+`SlotGrayAction.v` gives strict maps on all cells of the tensor complex in the two neighbouring orders. On pure tensors they agree with the corresponding slot operations. The two mixed cases give strict maps with one point fixed. `SlotAssemblyOrder.v` constructs an order for attaching children and proves that the successive trees are planar. `SlotAtomLabels.v` recovers the coordinate labels of an atom. The schedule also keeps the installed contributors to a final gap together in the partial tree. A pending child contributes one input until installation, even when that child is nullary.
+
+`FreeStructure/SlotConnected.v` and `Facts/ConnectedSlotImages.v` show that compatible connected cuts plug to a connected cut. Cuts with the corresponding image profiles plug at the same input index. `Facts/PlanarPlugRows.v` identifies the kernel chain of two plugged points by grafting at that input. `Facts/CertifiedPointPlug.v` proves that the certified action commutes with plugging points and maps. `FreeStructure/SlotPointUnits.v` and `Facts/CertifiedEdgePoint.v` give the single-edge unit laws.
+
+`Facts/PlanarPlugImage.v` proves that chain images commute with the two ordered graft sums. The remaining proof must recover arbitrary atoms with their fixed labels along the schedule and prove that the action commutes with the geometric operations on higher cells, including the whole tensor source.
 
 ## Total maps and tables
 

@@ -595,10 +595,17 @@ FreeStructure/NuStrictMaps.v
 FreeStructure/PlanarMaps.v
 FreeStructure/SlotLabels.v
 FreeStructure/SlotPlugging.v
+FreeStructure/SlotConnected.v
 FreeStructure/SlotGrayAction.v
 FreeStructure/SlotAtoms.v
 FreeStructure/SlotAssemblyOrder.v
 FreeStructure/SlotAtomLabels.v
+Facts/ConnectedSlotImages.v
+Facts/PlanarPlugImage.v
+Facts/PlanarPlugRows.v
+FreeStructure/SlotPointUnits.v
+Facts/CertifiedPointPlug.v
+Facts/CertifiedEdgePoint.v
 Facts/UniqueTypes.v
 Facts/UnfoldingTraversal.v
 Facts/UnfoldingSubstitution.v

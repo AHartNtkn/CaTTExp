@@ -57,23 +57,36 @@ Qed.
 (* Compare the symbolic coefficient before reducing the fixed reserve. *)
 Local Opaque full_value_entry_limit natural_family_reserve arrow_telescope_multiplier.
 
+(* Dispatch on rank expressions before trying conversion against induction
+   hypotheses. Reflexivity on unequal products can expand large coefficients. *)
 Local Ltac equal_rank_fields :=
-  first [reflexivity
-    | match goal with
-      | IH : ?h -> ?a = ?b |- ?a = ?b => solve [apply IH; assumption]
-      end
-    | solve [eapply context_sizes_equal_below; eassumption]
-    | solve [eapply face_sizes_equal_below; eassumption]
-    | solve [eapply prefix_sizes_equal_below; eassumption]
-    | solve [eapply sum_sizes_equal_below; eassumption]
-    | lazymatch goal with |- old ?h = new ?h => apply agree; lia end
+  lazymatch goal with
+  | |- ?left = ?right =>
+    first [constr_eq left right; reflexivity
     | lazymatch goal with
+      | |- old ?h = new ?h => apply agree; lia
       | |- natural_family_reserve _ = natural_family_reserve _ =>
           apply (f_equal natural_family_reserve); equal_rank_fields
       | |- S _ = S _ => apply f_equal; equal_rank_fields
       | |- ?k * _ = ?k * _ => apply (f_equal (fun n => k * n)); equal_rank_fields
       | |- _ + _ = _ + _ => apply (f_equal2 Nat.add); equal_rank_fields
-      end].
+      | |- sum_sizes (fun A => S (type_rank old A)) _ = sum_sizes _ _ =>
+          solve [eapply context_sizes_equal_below; eassumption]
+      | |- sum_sizes (fun b => term_rank old (fst b) + term_rank old (snd b)) _ = sum_sizes _ _ =>
+          solve [eapply face_sizes_equal_below; eassumption]
+      (* Reducing a literal prefix can leave a fold over its variable tail. *)
+      | |- fold_right (fun x n => term_rank old x + n) 0 _ = _ =>
+          solve [eapply sum_sizes_equal_below; eassumption]
+      | |- sum_sizes _ _ = sum_sizes _ _ =>
+          solve [eapply sum_sizes_equal_below; eassumption]
+      | |- signature_prefix_rank _ _ = signature_prefix_rank _ _ =>
+          solve [eapply prefix_sizes_equal_below; eassumption]
+      | |- _ =>
+          match goal with
+          | IH : ?h -> ?a = ?b |- ?a = ?b => solve [apply IH; assumption]
+          end
+      end]
+  end.
 
 Local Lemma equal_syntax_ranks_below :
   (forall A, equal_below type_head_bound (type_rank old) (type_rank new) A) /\
@@ -97,12 +110,6 @@ Proof.
   all: repeat match goal with
        | bounded : Nat.max _ _ <= _ |- _ => apply Nat.max_lub_iff in bounded as [? ?]
        end.
-  all: try solve [lazymatch goal with
-    | |- full_value_entry_limit * (1 + value_rank old _) =
-           full_value_entry_limit * (1 + value_rank new _) =>
-        apply (f_equal (fun n => full_value_entry_limit * (1 + n)));
-        equal_rank_fields
-    end].
   all: equal_rank_fields.
 Qed.
 

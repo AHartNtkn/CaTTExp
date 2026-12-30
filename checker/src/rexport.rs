@@ -65,6 +65,10 @@ struct Scope {
     gap: Option<usize>,
 }
 
+/// The number of a line, and what was met on the way to it: a label, and an
+/// opaque definition that was unfolded
+type Line = (usize, bool, bool);
+
 /// the target of the maps that a type is about
 fn end_of(ck: &Checker, mut t: TyId) -> Option<TmId> {
     while ck.op_parts(t).is_none() {
@@ -92,10 +96,10 @@ fn first_gap(ck: &Checker, es: &[Entry], stars: &[Star], j: usize) -> bool {
 pub struct RExport {
     pub out: String,
     lines: HashMap<String, usize>,
-    memo: HashMap<(usize, usize, TmId), usize>,
+    memo: HashMap<(usize, usize, TmId), Line>,
     /// displayed types and signatures, which bind variables of their own
-    bound: HashMap<(usize, usize, TyId, usize), usize>,
-    sigs: HashMap<(usize, usize, BrepId), usize>,
+    bound: HashMap<(usize, usize, TyId, usize), Line>,
+    sigs: HashMap<(usize, usize, BrepId), Line>,
     /// The variables of a type, for the places of a scope that have it. They are
     /// the same in all items, so a term under two binders is one term
     binders: HashMap<TyId, Vec<VarId>>,
@@ -103,9 +107,8 @@ pub struct RExport {
     /// lift has the types of its arguments
     met: HashMap<TmId, Rc<[VarId]>>,
     /// The line of a term, by the places of the variables in `met`, counted
-    /// from the innermost one, and the gap of the scope. It is kept for all items,
-    /// with what the term says about labels and opaque definitions
-    placed: HashMap<(TmId, Option<usize>, Vec<usize>), (usize, bool, bool)>,
+    /// from the innermost one, and the gap of the scope. It is kept for all items
+    placed: HashMap<(TmId, Option<usize>, Vec<usize>), Line>,
     /// The number of a scope: the scope before its last variable, that variable
     /// and its number of objects, or the gap that is set. Equal numbers are
     /// equal scopes
@@ -114,6 +117,7 @@ pub struct RExport {
     /// a label was met, in the item or in a coherence it uses
     labels: bool,
     labelled_heads: HashSet<HeadId>,
+    unfolded_heads: HashSet<HeadId>,
     /// an opaque definition was unfolded in the item
     unfolded: bool,
     pub accepted: usize,
@@ -150,6 +154,7 @@ impl RExport {
         self.chain.clear();
         self.heads.clear();
         self.labelled_heads.clear();
+        self.unfolded_heads.clear();
         self.out.push_str("file\n");
     }
 
@@ -167,6 +172,23 @@ impl RExport {
     fn with_gap(&mut self, sc: Scope, gap: Option<usize>) -> Scope {
         let id = self.step(sc.id, VarId::MAX, gap.map_or(0, |g| g + 1));
         Scope { id, gap, ..sc }
+    }
+
+    /// The line that `f` makes, with what it meets
+    fn meeting(&mut self, f: impl FnOnce(&mut Self) -> R<usize>) -> R<Line> {
+        let before = (std::mem::take(&mut self.labels), std::mem::take(&mut self.unfolded));
+        let i = f(self);
+        let met = (self.labels, self.unfolded);
+        self.labels |= before.0;
+        self.unfolded |= before.1;
+        Ok((i?, met.0, met.1))
+    }
+
+    /// a line that was made before
+    fn again(&mut self, (i, labels, unfolded): Line) -> R<usize> {
+        self.labels |= labels;
+        self.unfolded |= unfolded;
+        Ok(i)
     }
 
     fn step(&mut self, id: usize, v: VarId, n: usize) -> usize {
@@ -327,7 +349,7 @@ impl RExport {
         let key = (h, lens.clone(), gap);
         if !self.heads.contains_key(&key) {
             let hd = ck.st.heads.get(h).clone();
-            let before = std::mem::take(&mut self.labels);
+            let before = (std::mem::take(&mut self.labels), std::mem::take(&mut self.unfolded));
             // the cells of the labelled entries only if the type needs them
             let mut r = Err(String::new());
             for cells in [false, true] {
@@ -341,12 +363,16 @@ impl RExport {
                     break;
                 }
             }
-            if std::mem::replace(&mut self.labels, before) {
+            if std::mem::replace(&mut self.labels, before.0) {
                 self.labelled_heads.insert(h);
+            }
+            if std::mem::replace(&mut self.unfolded, before.1) {
+                self.unfolded_heads.insert(h);
             }
             self.heads.insert(key.clone(), r?);
         }
         self.labels |= self.labelled_heads.contains(&h);
+        self.unfolded |= self.unfolded_heads.contains(&h);
         let (s, lab) = self.heads[&key].clone();
         let xs = self.closed_args(ck, sc, a, &lab)?;
         Ok(self.line(format!("{}{}", s, join(&xs))))
@@ -437,9 +463,15 @@ impl RExport {
     fn sig(&mut self, ck: &mut Checker, sc: &Scope, b: BrepId) -> R<usize> {
         let Brep::Sig(last, es, rec, stars) = ck.st.breps.get(b).clone() else { return Err("a limit or initial model of the old formers".into()) };
         let key = (sc.id, sc.size, b);
-        if let Some(&i) = self.sigs.get(&key) {
-            return Ok(i);
+        if let Some(&l) = self.sigs.get(&key) {
+            return self.again(l);
         }
+        let l = self.meeting(|me| me.sig_(ck, sc, last, es, rec, stars))?;
+        self.sigs.insert(key, l);
+        Ok(l.0)
+    }
+
+    fn sig_(&mut self, ck: &mut Checker, sc: &Scope, last: bool, es: Vec<Entry>, rec: SigRec, stars: Vec<Star>) -> R<usize> {
         let star = ck.st.star;
         let mut sc = sc.clone();
         let mut s = format!("S {}", if last { "last" } else { "first" });
@@ -512,9 +544,7 @@ impl RExport {
             }
             gens.push(self.bind(ck, &mut sc, a));
         }
-        let i = self.line(s);
-        self.sigs.insert(key, i);
-        Ok(i)
+        Ok(self.line(s))
     }
 
     /// a term of ⋆
@@ -563,15 +593,15 @@ impl RExport {
     /// C, displayed over n variables. `vars` gives them, with their types
     fn displayed(&mut self, ck: &mut Checker, sc: &Scope, c: TyId, n: usize, vars: &mut dyn FnMut(&mut Checker) -> R<Vec<VarId>>) -> R<usize> {
         let key = (sc.id, sc.size, c, n);
-        if let Some(&i) = self.bound.get(&key) {
-            return Ok(i);
+        if let Some(&l) = self.bound.get(&key) {
+            return self.again(l);
         }
         let vs = vars(ck)?;
         let (sc, ts) = self.displayed_scope(ck, sc, vs);
         let c = ck.st.open_ty(c, &ts);
-        let i = self.ty(ck, &sc, c)?;
-        self.bound.insert(key, i);
-        Ok(i)
+        let l = self.meeting(|me| me.ty(ck, &sc, c))?;
+        self.bound.insert(key, l);
+        Ok(l.0)
     }
 
     /// The family values are bound by the same generic τ and h as C.
@@ -627,8 +657,8 @@ impl RExport {
     }
 
     fn tm(&mut self, ck: &mut Checker, sc: &Scope, t: TmId) -> R<usize> {
-        if let Some(&i) = self.memo.get(&(sc.id, sc.size, t)) {
-            return Ok(i);
+        if let Some(&l) = self.memo.get(&(sc.id, sc.size, t)) {
+            return self.again(l);
         }
         // the line depends only on where these variables stand, unless one of
         // them is labelled: then its cells c and d are met too
@@ -648,23 +678,16 @@ impl RExport {
             }
         }
         let key = at.map(|at| (t, sc.gap, at));
-        if let Some(&(i, labels, unfolded)) = key.as_ref().and_then(|k| self.placed.get(k)) {
-            self.labels |= labels;
-            self.unfolded |= unfolded;
-            self.memo.insert((sc.id, sc.size, t), i);
-            return Ok(i);
+        if let Some(&l) = key.as_ref().and_then(|k| self.placed.get(k)) {
+            self.memo.insert((sc.id, sc.size, t), l);
+            return self.again(l);
         }
-        let before = (std::mem::take(&mut self.labels), std::mem::take(&mut self.unfolded));
-        let i = self.tm_(ck, sc, t);
-        let met = (self.labels, self.unfolded);
-        self.labels |= before.0;
-        self.unfolded |= before.1;
-        let i = i?;
+        let l = self.meeting(|me| me.tm_(ck, sc, t))?;
         if let Some(k) = key {
-            self.placed.insert(k, (i, met.0, met.1));
+            self.placed.insert(k, l);
         }
-        self.memo.insert((sc.id, sc.size, t), i);
-        Ok(i)
+        self.memo.insert((sc.id, sc.size, t), l);
+        Ok(l.0)
     }
 
     fn tm_(&mut self, ck: &mut Checker, sc: &Scope, t: TmId) -> R<usize> {

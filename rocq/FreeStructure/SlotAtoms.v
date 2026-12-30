@@ -241,6 +241,18 @@ Proof.
     (point_basis_atom tt) atom).
 Qed.
 
+Theorem edge_piece_atom_is_point D X (typed : planar D (Edge X)) g bound b x
+    (atom : basis_atom (piece_complex D (Edge X) typed g) b x)
+    (fixed : piece_components D (Edge X) typed g) :
+  dc_degree b = 0 /\
+  fst (edge_piece_unit D X typed g bound) = fixed /\
+  table_eq (piece_complex D (Edge X) typed g)
+    (proj1_sig (snd (edge_piece_unit D X typed g bound))) x.
+Proof.
+  split; [now destruct b|].
+  exact (edge_piece_atom_unique D X typed g bound b x atom fixed).
+Qed.
+
 Local Lemma stable_vertex_basis_surj D V W typed typed' same : forall b,
   exists a, proj1_sig (stable_vertex_basis D V W typed typed' same) a = b.
 Proof.

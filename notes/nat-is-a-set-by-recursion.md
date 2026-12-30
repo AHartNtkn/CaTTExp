@@ -40,7 +40,7 @@ It is `Pi` of vignette 104, for the arrows in the last gap. A map W → Π(p, Z)
 
 ## Other signatures, at every n [argued, not checked]
 
-*2026-12-30. By hand. No independent check yet, and no terms.*
+*2026-12-30. By hand. No independent check yet. Steps 1 to 3 have terms for lists.*
 
 Let X be the initial model with operations c_j : S_j(X) → X, where S_j(Y) = A_j × Y^{k_j} and each A_j is `trunc n`, n ≥ 0. The claim is that X is `trunc n`. The proof is the one above, with one recursion on parallel pairs in place of the two on arrows and on loops. It uses no (U-⊔), no order and no height, which the proof in `truncation-of-initial-models.md` §§2–3 needs.
 
@@ -53,4 +53,4 @@ Let X be the initial model with operations c_j : S_j(X) → X, where S_j(Y) = A_
 
 *What to check first:* the arrow in step 4 for n ≥ 1 (at n = 0 it is the connection of Lemma 2), and that v_i in step 5 may be used at (d′_* k)_i: its arrow y_i → q((d′_* k)_i) is d′ applied to f, and it starts at y_i by step 2. Several sorts, nested sources and `inv` operations reduce to this as in `truncation-of-initial-models.md` §4.
 
-**What is open.** An independent check of this section, and its terms, first for lists. The owner is this thread (S94).
+**What is open.** An independent check of this section, and its terms. For lists, steps 1 to 3 are checked terms in `checker/vignettes/185-lists-from-families.ktt` (`dd1`, `dc`, `lE0`, `lE1`), for every A. Steps 4 to 6 have no terms yet. The owner is this thread (S94).

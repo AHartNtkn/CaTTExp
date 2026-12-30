@@ -391,6 +391,15 @@ Facts/StructuredRowTargets.v
 Facts/StructuredRowFramePlugs.v
 Facts/StructuredRowFormation.v
 Facts/StructuredSecondTargets.v
+Facts/OverCellFormation.v
+Facts/RecordedAmbientMotive.v
+Facts/ResidualContractionRuleRank.v
+Facts/OverCellTransportBase.v
+Facts/OverCellPlacement.v
+Facts/NaturalityRank.v
+Facts/PointContractionRuleRank.v
+Facts/BaselessValueSourceFormation.v
+Facts/BaselessValueRowFormation.v
 Facts/OrderedCheckerRank.v
 Facts/FullStarRank.v
 Facts/BasedSignatureInterleaving.v

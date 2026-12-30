@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import BasedSignatureFormation CheckedSignaturePrefixes ElMorphismPrefixFormation
-  LiftComponentSubstitution MorphismTelescopeFormation OrdinaryCutEntryFormation RecordedMotivePlacement RecordedSignatureSyntax RuleWidths
+  LiftComponentSubstitution MorphismTelescopeFormation OrdinaryCutEntryFormation RecordedAmbientMotive RecordedMotivePlacement RecordedSignatureSyntax RuleWidths
   StructuredCutPredecessors SubstitutionJudgment.
 Import ListNotations.
 
@@ -62,10 +62,10 @@ Proof.
     + unfold D. now apply checked_suffix_morphisms_weaken.
 Qed.
 
-(* At detached cuts, actual placement supplies the ordinary field guards. *)
-Theorem ordinary_field_head_from_detached_cuts es A R :
+(* An ambient source at record zero can discard any entries. *)
+Theorem ordinary_field_head_from_recorded_cuts es A R :
   all_entries AnySignature [] [] None (field A R :: es) ->
-  (forall r, In (Some r) R -> detached_without_el (source_later es r)) ->
+  (forall r, In (Some r) R -> empty_or_detached_recorded_cut es r) ->
   ordinary_based_head es (field A R).
 Proof.
   intros placed cuts.
@@ -81,9 +81,29 @@ Proof.
   revert inputs cuts. induction records as [|X r Xs Rs record rest IH]; intros inputs cuts.
   - constructor.
   - constructor.
-    + apply operation_source_at_detached_cut; [exact (Forall_inv inputs)|exact record|].
+    + apply operation_source_at_empty_or_detached_cut; [exact (Forall_inv inputs)|exact record|].
       intros k equal. apply cuts. rewrite equal. now left.
     + apply IH; [exact (Forall_inv_tail inputs)|]. intros k member. apply cuts. now right.
+Qed.
+
+Lemma ordinary_over_head_from_recorded_cuts es A R w :
+  all_entries AnySignature [] [] None (over w :: field A R :: es) ->
+  (forall r, In (Some r) R -> empty_or_detached_recorded_cut es r) ->
+  ordinary_based_head (field A R :: es) (over w).
+Proof.
+  intros placed cuts.
+  assert (field_placed : all_entries AnySignature [] [] None (field A R :: es)) by now inversion placed.
+  pose proof (ordinary_field_head_from_recorded_cuts es A R field_placed cuts) as head.
+  inversion head; subst. now apply ordinary_head_over.
+Qed.
+
+Theorem ordinary_field_head_from_detached_cuts es A R :
+  all_entries AnySignature [] [] None (field A R :: es) ->
+  (forall r, In (Some r) R -> detached_without_el (source_later es r)) ->
+  ordinary_based_head es (field A R).
+Proof.
+  intros placed cuts. apply ordinary_field_head_from_recorded_cuts; [exact placed|].
+  intros r member. right. now apply cuts.
 Qed.
 
 Lemma ordinary_over_head_from_detached_cuts es A R w :
@@ -91,8 +111,6 @@ Lemma ordinary_over_head_from_detached_cuts es A R w :
   (forall r, In (Some r) R -> detached_without_el (source_later es r)) ->
   ordinary_based_head (field A R :: es) (over w).
 Proof.
-  intros placed cuts.
-  assert (field_placed : all_entries AnySignature [] [] None (field A R :: es)) by now inversion placed.
-  pose proof (ordinary_field_head_from_detached_cuts es A R field_placed cuts) as head.
-  inversion head; subst. now apply ordinary_head_over.
+  intros placed cuts. apply ordinary_over_head_from_recorded_cuts; [exact placed|].
+  intros r member. right. now apply cuts.
 Qed.

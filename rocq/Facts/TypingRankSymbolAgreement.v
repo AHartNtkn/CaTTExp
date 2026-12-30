@@ -55,7 +55,7 @@ Proof.
 Qed.
 
 (* Compare the symbolic coefficient before reducing the fixed reserve. *)
-Local Opaque full_value_entry_limit.
+Local Opaque full_value_entry_limit natural_family_reserve.
 
 Local Ltac equal_rank_fields :=
   first [reflexivity
@@ -68,6 +68,8 @@ Local Ltac equal_rank_fields :=
     | solve [eapply sum_sizes_equal_below; eassumption]
     | lazymatch goal with |- old ?h = new ?h => apply agree; lia end
     | lazymatch goal with
+      | |- natural_family_reserve _ = natural_family_reserve _ =>
+          apply (f_equal natural_family_reserve); equal_rank_fields
       | |- S _ = S _ => apply f_equal; equal_rank_fields
       | |- ?k * _ = ?k * _ => apply (f_equal (fun n => k * n)); equal_rank_fields
       | |- _ + _ = _ + _ => apply (f_equal2 Nat.add); equal_rank_fields

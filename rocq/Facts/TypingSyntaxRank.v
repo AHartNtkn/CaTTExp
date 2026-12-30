@@ -96,6 +96,9 @@ Fixpoint signature_prefix_rank (weight : entry -> nat) (es : list entry) : nat :
       weight e + entry_prefix_multiplier e es * entry_prefix_charge_basis e (weight e) prefix + prefix
   end.
 
+(* Naturality can build a pullback over the tensor of displayed sources. *)
+Definition natural_family_reserve displayed := 1024 * (1 + displayed).
+
 Section SyntaxRank.
 Context (symbol_cost : nat -> nat).
 
@@ -131,7 +134,8 @@ with telescope_rank (E : tel) : nat :=
       1 + args Xs + args Ys +
       sum_sizes (fun p : tm * tm => term_rank (fst p) + term_rank (snd p)) bs +
       args [A; p; q; r]
-  | eRes _ A C Ws t => 1 + args Ws + args [A; C; t]
+  | eRes _ A C Ws t =>
+      64 * (1 + (args Ws + term_rank A + term_rank C + term_rank t))
   end
 with signature_rank (P : sg) : nat :=
   match P with Sg _ es => 1 + signature_prefix_rank entry_rank es end
@@ -166,8 +170,8 @@ with motive_rank (M : contraction_motive) : nat :=
   match M with
   | ordinary_motive E => 1 + telescope_rank E
   | family_motive P sigma sources _ F G =>
-      1 + signature_rank P + sum_sizes term_rank sigma + sum_sizes term_rank sources +
-        motive_value_rank F + motive_value_rank G
+      1 + signature_rank P + sum_sizes term_rank sigma +
+        natural_family_reserve (sum_sizes term_rank sources + motive_value_rank F + motive_value_rank G)
   end
 with motive_value_rank (w : motive_value) : nat :=
   match w with
@@ -190,7 +194,7 @@ Definition judgment_rank (J : judgment) : nat :=
       match D with
       | no_families => 1
       | displayed_families sources _ F G =>
-          arguments_rank sources + motive_value_rank F + motive_value_rank G + 1
+          natural_family_reserve (arguments_rank sources + motive_value_rank F + motive_value_rank G)
       end
   end.
 

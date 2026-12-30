@@ -2,7 +2,8 @@
    a signature tail can use the placement certified by its leading test. *)
 From Stdlib Require Import Arith.Wf_nat.
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality SideChecks TypingRuleRank GeneratedSignatureRank.
+From CaTTExp.Facts Require Import Equality SideChecks TypingRuleRank GeneratedSignatureRank
+  NaturalityRank PointContractionRuleRank ResidualContractionRuleRank.
 
 Definition all_fine_reaches (f : judgment -> result_) (P : judgment) (ps : list judgment) : Prop :=
   exists before after, ps = before ++ P :: after /\ all_fine f before = fine.
@@ -33,6 +34,14 @@ Qed.
 Lemma all_fine_reaches_member f P ps : all_fine_reaches f P ps -> In P ps.
 Proof.
   intros (before & after & -> & _). apply in_or_app. now right; left.
+Qed.
+
+Local Lemma reached_premise_decreases cost f P J ps :
+  typing_rule_decreases cost J ps -> all_fine_reaches f P ps ->
+  judgment_rank cost P < judgment_rank cost J.
+Proof.
+  unfold typing_rule_decreases. rewrite Forall_forall.
+  intros decreases reached. apply decreases. now apply all_fine_reaches_member in reached.
 Qed.
 
 (* The function supplied to all_fine by the term branch of run_at. A type
@@ -84,6 +93,12 @@ Local Fixpoint context_calls_at Σ side_fuel fuel known (Γ : list ty) P : Prop 
       (run_at Σ side_fuel (S fuel) known (j_ctx Δ) = fine /\ P = j_ty Δ A)
   end.
 
+Lemma run_at_natural_premises Σ side_fuel fuel known Γ P C D ps :
+  natural_premises_at side_fuel Γ P C D = Some ps ->
+  run_at Σ side_fuel (S fuel) known (j_natural Γ P C D) =
+    all_fine (run_at Σ side_fuel fuel known) ps.
+Proof. intro row. cbn [run_at]. now rewrite row. Qed.
+
 Definition checker_calls_at Σ side_fuel fuel known (P J : judgment) : Prop :=
   match J with
   | j_ctx Γ => context_calls_at Σ side_fuel fuel known Γ P
@@ -95,7 +110,10 @@ Definition checker_calls_at Σ side_fuel fuel known (P J : judgment) : Prop :=
       exists ps premise, rule_tm Σ Γ t = Some (ps, A) /\
         all_fine_reaches (run_term_premise Σ side_fuel fuel known) premise ps /\
         term_premise_call Σ side_fuel fuel known P premise
-  | j_side _ | j_natural _ _ _ _ => False
+  | j_natural Γ R C D =>
+      exists ps, natural_premises_at side_fuel Γ R C D = Some ps /\
+        all_fine_reaches (run_at Σ side_fuel fuel known) P ps
+  | j_side _ => False
   end.
 
 Lemma leading_term_side_check_reached Σ side_fuel fuel known Γ t A s ps :
@@ -106,11 +124,25 @@ Proof.
   now exists [], ps.
 Qed.
 
+Local Definition ranked_ordinary_telescope (E : tel) : Prop :=
+  match E with ePt _ _ _ _ | eRes _ _ _ _ _ => True | _ => False end.
+
 Definition ranked_checker_row (J : judgment) : Prop :=
   match J with
-  | j_tm _ (con _ _ _ _ | conb _ _ _) _ | j_natural _ _ _ _ => False
+  | j_tm _ (con M _ _ _ | conb M _ _) _ =>
+      match M with ordinary_motive E => ranked_ordinary_telescope E | _ => False end
   | _ => True
   end.
+
+Local Lemma ranked_ordinary_contraction_decreases Σ cost E B p :
+  ranked_ordinary_telescope E ->
+  (forall args, term_typing_rule_decreases Σ cost (con (ordinary_motive E) B p args)) /\
+  term_typing_rule_decreases Σ cost (conb (ordinary_motive E) B p).
+Proof.
+  destruct E; intros covered; try contradiction.
+  - apply point_contraction_typing_rules_decrease.
+  - apply residual_contraction_typing_rules_decrease.
+Qed.
 
 (* The child fuel and context cache are witnesses for a call. Descent
    holds even if those witnesses are chosen anew at each edge. *)
@@ -168,6 +200,12 @@ Proof.
     |P i|P s i|Xs Ys Z bs p q r i|left X C Ws u i]; try contradiction.
   all: try solve [apply displayed_typing_premise_decreases; [exact checked|];
     exists ps; split; [now apply r_tm|]; split; [now apply all_fine_reaches_member in reached|exact I]].
+  - destruct M as [E|P sigma sources side F G]; [|contradiction].
+    eapply reached_premise_decreases; [|exact reached].
+    exact (Logic.proj1 (ranked_ordinary_contraction_decreases Σ _ E C p covered) args Γ A ps row).
+  - destruct M as [E|P sigma sources side F G]; [|contradiction].
+    eapply reached_premise_decreases; [|exact reached].
+    exact (Logic.proj2 (ranked_ordinary_contraction_decreases Σ _ E C p covered) Γ A ps row).
   - assert (order : ps = j_side (s_signature P) :: sg_ok Γ P).
     { cbn [rule_tm] in row. destruct (i <? sg_size P); [now injection row|discriminate]. }
     subst ps. eapply ordered_signature_premise_decreases; [cbn [judgment_rank term_rank]; lia| |exact reached].
@@ -193,12 +231,15 @@ Proof.
     eapply Nat.le_lt_trans; [eapply term_premise_call_rank; exact visit|].
     eapply ranked_term_premise_decreases; eassumption.
   - destruct call as (ps & row & reached).
-    pose proof (flattened_arguments_decrease (typing_symbol_cost Σ) Γ s Δ ps row) as below.
-    unfold typing_rule_decreases in below. rewrite Forall_forall in below.
-    apply below. now apply all_fine_reaches_member in reached.
+    eapply reached_premise_decreases; [|exact reached].
+    exact (flattened_arguments_decrease (typing_symbol_cost Σ) Γ s Δ ps row).
   - destruct call as (ps & row & reached).
     apply displayed_typing_premise_decreases; [exact checked|].
     exists ps. repeat split; [exact row|now apply all_fine_reaches_member in reached].
+  - destruct call as (ps & row & reached).
+    unfold natural_premises_at in row. destruct (natural_b side_fuel D A F); [|discriminate].
+    injection row as <-.
+    eapply reached_premise_decreases; [apply natural_typing_premises_decrease|exact reached].
 Qed.
 
 Theorem guarded_checker_premises_well_founded Σ :

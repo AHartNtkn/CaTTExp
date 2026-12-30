@@ -38,17 +38,17 @@ Proof.
   all: constructor; [exact side|apply Forall_app; split; [exact data|now constructor]].
 Qed.
 
-Local Lemma structured_row_lift_any Σ Γ d es e :
-  recorded_structured_row es e -> signature_over Σ Γ d (e :: es) -> any_signature (Sg d (e :: es)).
+Local Lemma lift_any_from_checked_entries Σ Γ d es :
+  all_entries AnySignature [] [] None es -> signature_over Σ Γ d es -> any_signature (Sg d es).
 Proof.
-  intros [ordinary _] signature. inversion signature as [entries placement data]; subst.
+  intros ordinary signature. inversion signature as [entries placement data]; subst.
   split; [now left|].
-  assert (full : Forall full_entry (e :: es)).
+  assert (full : Forall full_entry es).
   {
     inversion placement; subst;
       match goal with P : placed _ _ _ _ _ |- _ => now inversion P end.
   }
-  exact (Forall_inv_tail full).
+  destruct es; [exact I|]. exact (Forall_inv_tail full).
 Qed.
 
 (* The ordinary placement branch of a checked lift can be used in a
@@ -83,7 +83,7 @@ Theorem structured_ordinary_entries_any es m :
   structured_signature_entries es -> all_entries m [] [] None es ->
   all_entries AnySignature [] [] None es.
 Proof.
-  intros shape. induction shape as [es base|es e tail IH row|es e tail IH head].
+  intros shape. induction shape as [es base|es e tail IH row|es e tail IH head|es e tail IH row|es e tail IH row].
   - revert base. induction es as [|e es IH]; intros base placement; [constructor|].
     inversion placement; subst. constructor.
     + apply IH; [now apply (BasedSignatureFormation.ordinary_based_entries_tail e)|assumption].
@@ -92,6 +92,8 @@ Proof.
   - intro placement. inversion placement; subst. constructor.
     + now apply IH.
     + exact (ordinary_supported_entry_any es e m head ltac:(assumption)).
+  - intros _. exact (Logic.proj1 row).
+  - intros _. exact (Logic.proj1 row).
 Qed.
 
 Local Lemma structured_ordinary_lift_any d es :
@@ -130,7 +132,7 @@ Proof.
   assert (signature : signature_over Σ Γ d (e :: es)).
   { destruct d; exact (Logic.proj1 (lift_contraction_inputs _ _ _ _ _ _ _ contract)). }
   exact (structured_lift_contraction_from_any Σ Γ d (e :: es) s T δ checked
-    (structured_signature_value es e base row) (structured_row_lift_any _ _ _ _ _ row signature) contract).
+    (structured_signature_value es e base row) (lift_any_from_checked_entries _ _ _ _ (Logic.proj1 row) signature) contract).
 Qed.
 
 Theorem interleaved_ordinary_lift_contraction_formation Σ Γ d es s T δ :
@@ -195,7 +197,7 @@ Proof.
   intros checked base row rule data.
   destruct (lift_rule_inputs Σ Γ _ s i A ps rule data) as (_ & _ & signature & _).
   exact (structured_lift_rule_from_any Σ Γ d (e :: es) s i A ps checked
-    (structured_signature_value es e base row) (structured_row_lift_any _ _ _ _ _ row signature) rule data).
+    (structured_signature_value es e base row) (lift_any_from_checked_entries _ _ _ _ (Logic.proj1 row) signature) rule data).
 Qed.
 
 Theorem interleaved_ordinary_lift_rule_formation Σ Γ d es s i A ps :
@@ -207,4 +209,29 @@ Proof.
   intros checked covered placed.
   exact (structured_lift_rule_from_any Σ Γ d es s i A ps checked covered
     (structured_ordinary_lift_any d es covered placed)).
+Qed.
+
+Theorem baseless_value_row_lift_contraction_formation Σ Γ d es e s T δ :
+  definitions_ok Σ -> structured_signature_entries es -> recorded_baseless_value_row es e ->
+  telescope_contracts Σ Γ (eLift (Sg d (e :: es)) s) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked base row contract.
+  assert (signature : signature_over Σ Γ d (e :: es)).
+  { destruct d; exact (Logic.proj1 (lift_contraction_inputs _ _ _ _ _ _ _ contract)). }
+  exact (structured_lift_contraction_from_any Σ Γ d (e :: es) s T δ checked
+    (structured_signature_baseless_value es e base row)
+    (lift_any_from_checked_entries _ _ _ _ (Logic.proj1 row) signature) contract).
+Qed.
+
+Theorem baseless_value_row_lift_rule_formation Σ Γ d es e s i A ps :
+  definitions_ok Σ -> structured_signature_entries es -> recorded_baseless_value_row es e ->
+  rule_tm Σ Γ (lft (Sg d (e :: es)) s i) = Some (ps, A) ->
+  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
+Proof.
+  intros checked base row rule data.
+  destruct (lift_rule_inputs Σ Γ _ s i A ps rule data) as (_ & _ & signature & _).
+  exact (structured_lift_rule_from_any Σ Γ d (e :: es) s i A ps checked
+    (structured_signature_baseless_value es e base row)
+    (lift_any_from_checked_entries _ _ _ _ (Logic.proj1 row) signature) rule data).
 Qed.

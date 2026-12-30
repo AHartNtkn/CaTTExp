@@ -221,7 +221,7 @@ impl Checker {
         let mut own: Vec<VarId> = vec![];
         // carriers over an object B (sheet §6): X ↦ p : X → B, and the cells
         // o_d : d ; p ≡ w of the entries d that end in X
-        let mut based: std::collections::HashMap<VarId, TmId> = std::collections::HashMap::new();
+        let mut based: crate::fxmap::HashMap<VarId, TmId> = crate::fxmap::HashMap::default();
         let mut pending: Option<(usize, TmId, TmId, TyId)> = None;
         // carriers over ⋆ (starsig.rs): the total objects of their families,
         // and the entry that waits for its value
@@ -434,8 +434,8 @@ impl Checker {
         let r = self.mcomp_canon(a2)?;
         let tl = self.infer(l)?;
         let ty = self.st.ty(Ty::Eqv(tl, l, r));
-        let map: std::collections::HashMap<VarId, TmId> = vs.iter().enumerate().map(|(i, &v)| (v, self.st.lvl(i as u32))).collect();
-        let mut memo = std::collections::HashMap::new();
+        let map: crate::fxmap::HashMap<VarId, TmId> = vs.iter().enumerate().map(|(i, &v)| (v, self.st.lvl(i as u32))).collect();
+        let mut memo = crate::fxmap::HashMap::default();
         let mut es = vec![];
         for &v in &vs {
             let vt = self.st.vars[v as usize].ty;

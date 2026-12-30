@@ -5,7 +5,7 @@
 //! `BetaCL` that used them directly was removed on 2026-12-29.)
 use crate::check::{Checker, R};
 use crate::syntax::*;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 
 impl Checker {
     fn lib_var(&mut self, vs: &mut Vec<VarId>, n: &str, ty: TyId) -> TmId {

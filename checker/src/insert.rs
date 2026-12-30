@@ -23,7 +23,7 @@
 
 use crate::check::Checker;
 use crate::syntax::*;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 
 type R<T> = Result<T, String>;
 
@@ -40,7 +40,7 @@ struct AU {
     lm: [Vec<(TmId, VarId)>; 2],
     leaves: usize,
     /// subterms kept whole as leaves (the coarse retry)
-    opaque: std::collections::HashSet<TmId>,
+    opaque: crate::fxmap::HashSet<TmId>,
 }
 
 const MAX_LEAVES: usize = 4096;
@@ -377,7 +377,7 @@ impl Checker {
     /// One-head insertion with the given subterms kept whole (for a gap
     /// between vertical composites whose boundaries are composites: the
     /// factors and their boundaries become variables of the context).
-    pub fn insert_head_coarse(&mut self, a: TyId, u: TmId, u2: TmId, coarse: std::collections::HashSet<TmId>) -> R<TmId> {
+    pub fn insert_head_coarse(&mut self, a: TyId, u: TmId, u2: TmId, coarse: crate::fxmap::HashSet<TmId>) -> R<TmId> {
         let mut first_err: Option<String> = None;
         for all_lm in [true, false] {
             match self.insert_head_in(a, u, u2, coarse.clone(), all_lm, None, &HashMap::new()) {
@@ -393,10 +393,10 @@ impl Checker {
     /// `common` together with the maximal coherence subterms of the
     /// boundaries of the leaves (non-coherence subterms and the terms of
     /// `common`), closed under the same step for the new terms.
-    fn boundary_closure(&mut self, u: TmId, u2: TmId, common: &std::collections::HashSet<TmId>) -> std::collections::HashSet<TmId> {
+    fn boundary_closure(&mut self, u: TmId, u2: TmId, common: &crate::fxmap::HashSet<TmId>) -> crate::fxmap::HashSet<TmId> {
         let mut out = common.clone();
         let mut leaves = vec![];
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fxmap::HashSet::new();
         let mut st = vec![u, u2];
         while let Some(t) = st.pop() {
             if !seen.insert(t) {
@@ -429,7 +429,7 @@ impl Checker {
         // whole is kept whole too (its own type would rebuild the composite)
         if out.len() > common.len() {
             let mut subs = vec![];
-            let mut seen = std::collections::HashSet::new();
+            let mut seen = crate::fxmap::HashSet::new();
             let mut st = vec![u, u2];
             while let Some(t) = st.pop() {
                 if !seen.insert(t) {
@@ -458,12 +458,12 @@ impl Checker {
 
     /// the maximal coherence subterms of u that also occur in u′ (neither
     /// side itself)
-    fn common_maximal(&mut self, u: TmId, u2: TmId) -> std::collections::HashSet<TmId> {
+    fn common_maximal(&mut self, u: TmId, u2: TmId) -> crate::fxmap::HashSet<TmId> {
         // coherences over ≡ entries (|c|, c⁻¹, λ, ρ) are atoms here, as the
         // (DES) nodes they define were: neither kept whole nor entered
-        let mut atoms = std::collections::HashSet::new();
+        let mut atoms = crate::fxmap::HashSet::new();
         {
-            let mut seen = std::collections::HashSet::new();
+            let mut seen = crate::fxmap::HashSet::new();
             let mut st = vec![u, u2];
             while let Some(t) = st.pop() {
                 if !seen.insert(t) {
@@ -478,7 +478,7 @@ impl Checker {
                 }
             }
         }
-        fn subs(ck: &Checker, t: TmId, atoms: &std::collections::HashSet<TmId>, out: &mut std::collections::HashSet<TmId>) {
+        fn subs(ck: &Checker, t: TmId, atoms: &crate::fxmap::HashSet<TmId>, out: &mut crate::fxmap::HashSet<TmId>) {
             if out.insert(t) && !atoms.contains(&t) {
                 if let Tm::Coh(_, a) = ck.st.tmd(t) {
                     for x in a {
@@ -487,10 +487,10 @@ impl Checker {
                 }
             }
         }
-        let mut s2 = std::collections::HashSet::new();
+        let mut s2 = crate::fxmap::HashSet::new();
         subs(self, u2, &atoms, &mut s2);
-        let mut out = std::collections::HashSet::new();
-        fn walk(ck: &Checker, t: TmId, top: bool, s2: &std::collections::HashSet<TmId>, atoms: &std::collections::HashSet<TmId>, out: &mut std::collections::HashSet<TmId>) {
+        let mut out = crate::fxmap::HashSet::new();
+        fn walk(ck: &Checker, t: TmId, top: bool, s2: &crate::fxmap::HashSet<TmId>, atoms: &crate::fxmap::HashSet<TmId>, out: &mut crate::fxmap::HashSet<TmId>) {
             if atoms.contains(&t) {
                 return;
             }
@@ -511,7 +511,7 @@ impl Checker {
 
     /// The pairings of repeated locally maximal leaves to try: the identity
     /// first, then every permutation per repeated term (product capped).
-    fn lm_pairings(&mut self, a: TyId, u: TmId, u2: TmId, opaque: &std::collections::HashSet<TmId>) -> Vec<HashMap<TmId, Vec<usize>>> {
+    fn lm_pairings(&mut self, a: TyId, u: TmId, u2: TmId, opaque: &crate::fxmap::HashSet<TmId>) -> Vec<HashMap<TmId, Vec<usize>>> {
         const PERM_CAP: usize = 64;
         let id = vec![HashMap::new()];
         let mut au = AU { orig: HashMap::new(), vty: HashMap::new(), bind: HashMap::new(), eqs: vec![], lm: [vec![], vec![]], leaves: 0, opaque: opaque.clone() };
@@ -584,7 +584,7 @@ impl Checker {
     /// As `cong_head`; with `coarse`, those subterms are kept whole (a
     /// vertical composite's arguments, so that its factors and their
     /// boundaries are variables of Δ: the hom-level whiskering).
-    pub fn cong_head_in(&mut self, ty: TyId, ux: TmId, uy: TmId, x: TmId, y: TmId, a: TmId, b: TmId, c: TmId, coarse: Option<std::collections::HashSet<TmId>>) -> R<TmId> {
+    pub fn cong_head_in(&mut self, ty: TyId, ux: TmId, uy: TmId, x: TmId, y: TmId, a: TmId, b: TmId, c: TmId, coarse: Option<crate::fxmap::HashSet<TmId>>) -> R<TmId> {
         let common = match &coarse {
             Some(cs) => cs.clone(),
             None => self.common_maximal(ux, uy),
@@ -611,7 +611,7 @@ impl Checker {
         a: TyId,
         u: TmId,
         u2: TmId,
-        opaque: std::collections::HashSet<TmId>,
+        opaque: crate::fxmap::HashSet<TmId>,
         all_lm: bool,
         extra: Option<(TmId, TmId, TmId, TmId, TmId)>,
         pm: &HashMap<TmId, Vec<usize>>,

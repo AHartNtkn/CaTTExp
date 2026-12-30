@@ -2,7 +2,7 @@
 //! `notes/checker-lim-mu-retirement.md`). The type is `betacl.rs`'s
 //! path_B ⇛ path_A with the cone formers in place of the old ones.
 
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 use crate::check::Checker;
 use crate::syntax::*;
 
@@ -1188,9 +1188,9 @@ impl Checker {
                                     let r_ = (|| -> R<TmId> {
                                         let (_, _, rt) = self.eq_ends(kt)?;
                                         let (_, ikn_, rn_) = self.eq_ends(hn)?;
-                                        let mut memo = std::collections::HashMap::new();
+                                        let mut memo = crate::fxmap::HashMap::new();
                                         let has_rn = self.rt_contains_pub(rt, rn_, &mut memo);
-                                        let mut memo2 = std::collections::HashMap::new();
+                                        let mut memo2 = crate::fxmap::HashMap::new();
                                         let has_ik = self.rt_contains_pub(rt, ikn_, &mut memo2);
                                         ();
                                         if !has_rn { return Ok(kt); }
@@ -1202,7 +1202,7 @@ impl Checker {
                                                 // and R_f to IKA_f by half F
                                                 let (_, _, rt2) = self.eq_ends(k2)?;
                                                 let (_, _, rf_) = self.eq_ends(hf)?;
-                                                let mut memo = std::collections::HashMap::new();
+                                                let mut memo = crate::fxmap::HashMap::new();
                                                 let has_rf = self.rt_contains_pub(rt2, rf_, &mut memo);
                                                 ();
                                                 if has_rf { let hs = self.mf_esym(hf)?; let x = self.rt_rewrite(rt2, hs)?; k2 = self.mf_etr(k2, x)?; }
@@ -1373,7 +1373,7 @@ impl Checker {
                                                     for x in ex14.iter().take(4) { ex.push(*x); }
                                                     {
                                                         let kk0 = ex14[0].1;
-                                                        let mut st = vec![x5, r5]; let mut seen = std::collections::HashSet::new();
+                                                        let mut st = vec![x5, r5]; let mut seen = crate::fxmap::HashSet::new();
                                                         let mut found: Vec<TmId> = vec![];
                                                         while let Some(t) = st.pop() {
                                                             if !seen.insert(t) { continue; }
@@ -1445,7 +1445,7 @@ impl Checker {
                                                 let mut lkn: Vec<(String, TmId)> = vec![];
                                                 {
                                                     let mut st = vec![x5, r5]; st.extend(ex.iter().map(|x| x.1));
-                                                    let mut seen = std::collections::HashSet::new(); let mut k = 0;
+                                                    let mut seen = crate::fxmap::HashSet::new(); let mut k = 0;
                                                     let mut found: Vec<TmId> = vec![];
                                                     while let Some(t) = st.pop() {
                                                         if !seen.insert(t) { continue; }
@@ -1468,7 +1468,7 @@ impl Checker {
                                                 }
                                                 {
                                                     let mut st = vec![x5, r5]; st.extend(ex.iter().map(|x| x.1)); st.extend(lkn.iter().map(|x| x.1));
-                                                    let mut seen = std::collections::HashSet::new();
+                                                    let mut seen = crate::fxmap::HashSet::new();
                                                     let mut taus: Vec<(BrepId, Vec<TmId>)> = vec![];
                                                     let mut lktaus: Vec<Vec<TmId>> = vec![];
                                                     let mut tus: Vec<TmId> = vec![];
@@ -1549,7 +1549,7 @@ impl Checker {
                                             {
                                                 let mut ex: Vec<(&str, TmId)> = ex14.iter().take(4).cloned().collect();
                                                 let mut found: Vec<TmId> = vec![];
-                                                let mut st = vec![ikf, rf]; let mut seen = std::collections::HashSet::new();
+                                                let mut st = vec![ikf, rf]; let mut seen = crate::fxmap::HashSet::new();
                                                 while let Some(t) = st.pop() {
                                                     if !seen.insert(t) { continue; }
                                                     if let Ok(ty) = self.infer(t) {
@@ -1600,8 +1600,8 @@ impl Checker {
                                                                                                                                                                                                             for (ix, t) in ia.iter().enumerate() { if !exw.iter().any(|e| e.1 == *t) { exw.push((Box::leak(format!("!G{}", ix).into_boxed_str()), *t)); } }
                                                                 }
                                                                 {
-                                                                    let mut occ = std::collections::HashSet::new();
-                                                                    let forced: std::collections::HashSet<TmId> = exw.iter().filter(|x| x.0.starts_with('!')).map(|x| x.1).collect();
+                                                                    let mut occ = crate::fxmap::HashSet::new();
+                                                                    let forced: crate::fxmap::HashSet<TmId> = exw.iter().filter(|x| x.0.starts_with('!')).map(|x| x.1).collect();
                                                                     let mut st = vec![ikf, wi];
                                                                     while let Some(t) = st.pop() {
                                                                         if !occ.insert(t) { continue; }
@@ -1690,8 +1690,8 @@ impl Checker {
                                                         let asc = self.abc_eassoc(&[v1_, a1_, m_, a3_, v2s_], &ta, &tb)?;
                                                         let mut at2 = at.clone(); at2.retain(|x| x.0 != "!MID");
                                                         let occf = |ck: &mut Checker, l: TmId, r: TmId, ats: &Vec<(String, TmId)>| -> Vec<(String, TmId)> {
-                                                            let stop: std::collections::HashSet<TmId> = ats.iter().map(|x| x.1).collect();
-                                                            let mut occ = std::collections::HashSet::new();
+                                                            let stop: crate::fxmap::HashSet<TmId> = ats.iter().map(|x| x.1).collect();
+                                                            let mut occ = crate::fxmap::HashSet::new();
                                                             let mut st = vec![l, r];
                                                             while let Some(t) = st.pop() {
                                                                 if !occ.insert(t) { continue; }
@@ -3612,7 +3612,7 @@ impl Checker {
     pub(crate) fn abc_arru_solved_at(&mut self, roots: &[TmId], only: Option<TmId>) -> R<Vec<(String, TmId)>> {
         let mut out: Vec<(String, TmId)> = vec![];
         { return Ok(out); }
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fxmap::HashSet::new();
         let mut st: Vec<TmId> = roots.to_vec();
         let mut us: Vec<Vec<TmId>> = vec![];
         let mut tus: Vec<(BrepId, TmId)> = vec![];
@@ -7246,7 +7246,7 @@ impl Checker {
             }
         }
         let mut found: Vec<TmId> = vec![];
-        let mut st = vec![lhs, rest0]; let mut seen = std::collections::HashSet::new();
+        let mut st = vec![lhs, rest0]; let mut seen = crate::fxmap::HashSet::new();
         while let Some(t) = st.pop() {
             if !seen.insert(t) { continue; }
             if let Ok(ty) = self.infer(t) { if matches!(self.st.tyd(ty), Ty::Star) && !matches!(self.st.tmd(t), Tm::Var(_)) && !self.ppr(t).starts_with("lst(") && !self.is_rres(t) && !found.contains(&t) { found.push(t); } }
@@ -7259,10 +7259,10 @@ impl Checker {
         let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
         for (n_, t) in [("K", u), ("z0", ups[0]), ("z1", ups[1]), ("zi", ups[2])] { if !ex.iter().any(|e| e.1 == t) { ex.push((n_, t)); } }
         // the ≡'s the two tails share, abstracted (forced)
-        let mut s0 = std::collections::HashSet::new();
+        let mut s0 = crate::fxmap::HashSet::new();
         { let mut st = vec![rest0]; while let Some(t) = st.pop() { if !s0.insert(t) { continue; } match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } } }
         let mut common: Vec<TmId> = vec![];
-        { let mut st = vec![restl]; let mut sn = std::collections::HashSet::new();
+        { let mut st = vec![restl]; let mut sn = crate::fxmap::HashSet::new();
           while let Some(t) = st.pop() { if !sn.insert(t) { continue; }
             if t != restl && s0.contains(&t) { if let Ok(ty) = self.infer(t) { if matches!(self.st.tyd(ty), Ty::Eqv(..)) && !self.abc_hname_is(t, &|n| n.starts_with("etr")) { if !common.contains(&t) { common.push(t); } continue; } } }
             match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } } }
@@ -7309,9 +7309,9 @@ impl Checker {
                 let r0 = self.coh_at(kh, a0)?;
                 ();
                 let filt = |ck: &mut Checker, l: TmId, r: TmId, ex: &Vec<(String, TmId)>, deep: bool| -> R<Vec<(String, TmId)>> {
-                    let mut forced: std::collections::HashSet<TmId> = std::collections::HashSet::new();
+                    let mut forced: crate::fxmap::HashSet<TmId> = crate::fxmap::HashSet::new();
                     for x in ex.iter() { let isobj = ck.infer(x.1).map(|t| matches!(ck.st.tyd(t), Ty::Star)).unwrap_or(false); if x.0.starts_with('!') || x.0.starts_with('+') || isobj || !deep { forced.insert(x.1); } }
-                    let mut occ = std::collections::HashSet::new();
+                    let mut occ = crate::fxmap::HashSet::new();
                     let mut st = vec![l, r];
                     while let Some(t) = st.pop() {
                         if !occ.insert(t) { continue; }
@@ -7478,8 +7478,8 @@ impl Checker {
         for (n_, t) in [("K", u), ("z0", ups[0]), ("z1", ups[1]), ("zi", ups[2])] { if !ex2.iter().any(|e| e.1 == t) { ex2.push((n_.to_string(), t)); } }
         ex2.push(("!X0".into(), y1)); ex2.push(("!E20".into(), e20));
         {
-            let forced: std::collections::HashSet<TmId> = ex2.iter().filter(|x| x.0.starts_with('!')).map(|x| x.1).collect();
-            let mut occ = std::collections::HashSet::new();
+            let forced: crate::fxmap::HashSet<TmId> = ex2.iter().filter(|x| x.0.starts_with('!')).map(|x| x.1).collect();
+            let mut occ = crate::fxmap::HashSet::new();
             let mut st = vec![k, kmt];
             while let Some(t) = st.pop() {
                 if !occ.insert(t) { continue; }
@@ -7538,7 +7538,7 @@ impl Checker {
         {
             let mut ex: Vec<(String, TmId)> = vec![];
             // each AC(Q) forced with its source |G⁻¹| (as end 0's final GEN)
-            let mut seen = std::collections::HashSet::new(); let mut st = vec![c1]; let mut k = 0;
+            let mut seen = crate::fxmap::HashSet::new(); let mut st = vec![c1]; let mut k = 0;
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
                 if let Tm::Coh(_, xs_) = self.st.tmd(t).clone() {
@@ -7555,7 +7555,7 @@ impl Checker {
             {}
             { let pfx = String::from("!"); {
                 // e_x : k ; u_x ≡ c_x of the RK/ABSK leaves, named whole
-                let mut seen = std::collections::HashSet::new(); let mut st = vec![c1];
+                let mut seen = crate::fxmap::HashSet::new(); let mut st = vec![c1];
                 while let Some(t) = st.pop() {
                     if !seen.insert(t) { continue; }
                     if let Tm::Coh(_, xs_) = self.st.tmd(t).clone() {
@@ -7649,7 +7649,7 @@ impl Checker {
         { let md = String::from("9"); {
             // the two move identities for L5 ≡ L3⁻¹: Z7.2's (Q1) against W9's (Q0)
             let acq = |ck: &mut Checker, r: TmId| -> Option<TmId> {
-                let mut seen = std::collections::HashSet::new(); let mut st = vec![r];
+                let mut seen = crate::fxmap::HashSet::new(); let mut st = vec![r];
                 while let Some(t) = st.pop() { if !seen.insert(t) { continue; } if let Tm::Coh(_, xs_) = ck.st.tmd(t).clone() { if ck.abc_hname_is(t, &|h| h.starts_with("rt_ac")) { return xs_.last().copied(); } st.extend(xs_); } }
                 None
             };
@@ -7673,7 +7673,7 @@ impl Checker {
             match self.rt_gen_auto(q1, q0, &qxr) { Ok(g) => { self.infer(g)?; (); self.slots.insert("OTQQ", g); } Err(e) => () }
         } }
         { let pf = String::from("!"); {
-            let mut seen = std::collections::HashSet::new(); let mut st = vec![l, p4]; let mut k = 0;
+            let mut seen = crate::fxmap::HashSet::new(); let mut st = vec![l, p4]; let mut k = 0;
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
                 if let Tm::Coh(_, xs_) = self.st.tmd(t).clone() {
@@ -7839,7 +7839,7 @@ impl Checker {
             }
             { let Tm::Coh(_, sa) = self.st.tmd(s5).clone() else { return Err("s5".into()) }; bx.push(("%cg".into(), *sa.last().unwrap())); }
             // KF′ and its source
-            let mut st = vec![l]; let mut seen = std::collections::HashSet::new();
+            let mut st = vec![l]; let mut seen = crate::fxmap::HashSet::new();
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
                 if let Tm::Coh(_, a) = self.st.tmd(t).clone() {
@@ -7873,7 +7873,7 @@ impl Checker {
         }
         {
             // each AC(Q) (Q a move identity) forced with its source |G⁻¹|, which it contracts
-            let mut seen = std::collections::HashSet::new();
+            let mut seen = crate::fxmap::HashSet::new();
             let mut st = vec![gl_, gr_];
             let mut k = 0;
             while let Some(t) = st.pop() {
@@ -7900,7 +7900,7 @@ impl Checker {
             let mut found: Vec<TmId> = vec![];
             let mut st: Vec<TmId> = vec![gl_, gr_];
             for e in &ex { st.push(e.1); if let Ok(t) = self.infer(e.1) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); } }
-            let mut seen = std::collections::HashSet::new();
+            let mut seen = crate::fxmap::HashSet::new();
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
                 if let Ok(ty) = self.infer(t) {
@@ -7919,7 +7919,7 @@ impl Checker {
             // the interval's cell υ₃ : υ₁ → υ₂ with its ends first, source before target
             let mut st: Vec<TmId> = vec![gl_, gr_];
             for e in &ex { if let Ok(t) = self.infer(e.1) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); } }
-            let mut seen = std::collections::HashSet::new();
+            let mut seen = crate::fxmap::HashSet::new();
             let mut hit = None;
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
@@ -8289,7 +8289,7 @@ impl Checker {
                                                     for x in base.iter() { ex.push((x.0.as_str(), x.1)); }
                                                     {
                                                         let kk0 = base[0].1;
-                                                        let mut st = vec![x5, r5]; let mut seen = std::collections::HashSet::new();
+                                                        let mut st = vec![x5, r5]; let mut seen = crate::fxmap::HashSet::new();
                                                         let mut found: Vec<TmId> = vec![];
                                                         while let Some(t) = st.pop() {
                                                             if !seen.insert(t) { continue; }
@@ -8361,7 +8361,7 @@ impl Checker {
                                                 let mut lkn: Vec<(String, TmId)> = vec![];
                                                 {
                                                     let mut st = vec![x5, r5]; st.extend(ex.iter().map(|x| x.1));
-                                                    let mut seen = std::collections::HashSet::new(); let mut k = 0;
+                                                    let mut seen = crate::fxmap::HashSet::new(); let mut k = 0;
                                                     let mut found: Vec<TmId> = vec![];
                                                     while let Some(t) = st.pop() {
                                                         if !seen.insert(t) { continue; }
@@ -8384,7 +8384,7 @@ impl Checker {
                                                 }
                                                 {
                                                     let mut st = vec![x5, r5]; st.extend(ex.iter().map(|x| x.1)); st.extend(lkn.iter().map(|x| x.1));
-                                                    let mut seen = std::collections::HashSet::new();
+                                                    let mut seen = crate::fxmap::HashSet::new();
                                                     let mut taus: Vec<(BrepId, Vec<TmId>)> = vec![];
                                                     let mut lktaus: Vec<Vec<TmId>> = vec![];
                                                     let mut tus: Vec<TmId> = vec![];
@@ -8571,7 +8571,7 @@ impl Checker {
             Err(e0) => {
                 // J over the arrunit of ky's data
                 let mut exj: Vec<(String, TmId)> = vec![];
-                let mut st = vec![yr, yi]; let mut seen = std::collections::HashSet::new();
+                let mut st = vec![yr, yi]; let mut seen = crate::fxmap::HashSet::new();
                 while let Some(t) = st.pop() {
                     if !seen.insert(t) { continue; }
                     if let Ok(ty) = self.infer(t) {
@@ -8584,7 +8584,7 @@ impl Checker {
                 {}
                 {
                     // θ u₁x, θ u₂x and θ m_x as atoms, so that the point lifts' κ's into them contract
-                    let mut st = vec![yr, yi]; let mut sn = std::collections::HashSet::new(); let mut qs: Vec<(String, TmId)> = vec![];
+                    let mut st = vec![yr, yi]; let mut sn = crate::fxmap::HashSet::new(); let mut qs: Vec<(String, TmId)> = vec![];
                     while let Some(x) = st.pop() {
                         if !sn.insert(x) { continue; }
                         let ok = { let t_ = self.ppr(x); t_.len() < 40 && !t_.contains('[') && (t_.starts_with("comp(") || t_.starts_with("whiskR(")) };
@@ -8621,7 +8621,7 @@ impl Checker {
             }
             {
                 // an argument X : w⁻¹ ; k ≡ c whose k is a forced argument, in solved form
-                let mut subs: Vec<TmId> = vec![]; { let mut st = vec![ik, w2]; let mut sn = std::collections::HashSet::new(); while let Some(x) = st.pop() { if !sn.insert(x) { continue; } if matches!(self.st.tmd(x), Tm::Sg(..)) { subs.push(x); } match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } } }
+                let mut subs: Vec<TmId> = vec![]; { let mut st = vec![ik, w2]; let mut sn = crate::fxmap::HashSet::new(); while let Some(x) = st.pop() { if !sn.insert(x) { continue; } if matches!(self.st.tmd(x), Tm::Sg(..)) { subs.push(x); } match self.st.tmd(x).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } } }
                 for (ix, &t) in subs.iter().enumerate() {
                     let Ok((_, l_, _)) = self.eq_ends(t) else { continue };
                     let Ok((ws_, k_)) = self.etr_parts(l_) else { continue };
@@ -8682,8 +8682,8 @@ impl Checker {
         let tb = c(c(l(0), l(1)), c(l(2), c(l(3), l(4))));
         let asc = self.abc_eassoc(&[v1_, a1_, m_, a3_, v2s_], &ta, &tb)?;
         let occf = |ck: &mut Checker, l: TmId, r: TmId, ats: &Vec<(String, TmId)>| -> Vec<(String, TmId)> {
-            let stop: std::collections::HashSet<TmId> = ats.iter().map(|x| x.1).collect();
-            let mut occ = std::collections::HashSet::new();
+            let stop: crate::fxmap::HashSet<TmId> = ats.iter().map(|x| x.1).collect();
+            let mut occ = crate::fxmap::HashSet::new();
             let mut st = vec![l, r];
             while let Some(t) = st.pop() {
                 if !occ.insert(t) { continue; }
@@ -8754,7 +8754,7 @@ impl Checker {
                                                 let e19 = self.mf_wr(uu, gg)?;
                                                 let lhs = self.mf_etr(restl, e19)?;
                                                 let mut found: Vec<TmId> = vec![];
-                                                { let mut st = vec![lhs, rest0]; let mut seen = std::collections::HashSet::new();
+                                                { let mut st = vec![lhs, rest0]; let mut seen = crate::fxmap::HashSet::new();
                                                   while let Some(t) = st.pop() { if !seen.insert(t) { continue; }
                                                     if let Ok(ty) = self.infer(t) { if matches!(self.st.tyd(ty), Ty::Star) && !matches!(self.st.tmd(t), Tm::Var(_)) && !self.ppr(t).starts_with("lst(") && !self.is_rres(t) && !found.contains(&t) { found.push(t); } }
                                                     match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } } }
@@ -8793,8 +8793,8 @@ impl Checker {
                                                 for (i, x) in found.iter().enumerate() { base.push((format!("K{}", i + 10), *x)); }
                                                 for (n_, t) in [("K", ku), ("z0", ups_[0]), ("z1", ups_[1]), ("zi", ups_[2])] { if !base.iter().any(|e| e.1 == t) { base.push((n_.to_string(), t)); } }
                                                 let filt = |ck: &mut Checker, l: TmId, r: TmId, ex: &Vec<(String, TmId)>| -> Vec<(String, TmId)> {
-                                                    let forced: std::collections::HashSet<TmId> = ex.iter().filter(|x| x.0.starts_with('!') || x.0.starts_with('+')).map(|x| x.1).collect();
-                                                    let mut occ = std::collections::HashSet::new(); let mut st = vec![l, r];
+                                                    let forced: crate::fxmap::HashSet<TmId> = ex.iter().filter(|x| x.0.starts_with('!') || x.0.starts_with('+')).map(|x| x.1).collect();
+                                                    let mut occ = crate::fxmap::HashSet::new(); let mut st = vec![l, r];
                                                     while let Some(t) = st.pop() { if !occ.insert(t) { continue; } if let Ok(ty) = ck.infer(t) { let mut ws = vec![]; ck.tms_in_ty_c(ty, &mut ws); st.extend(ws); } if forced.contains(&t) { continue; } match ck.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } }
                                                     ex.iter().filter(|x| occ.contains(&x.1) || x.0.starts_with("!UT") || x.0.starts_with("!Y")).cloned().collect()
                                                 };
@@ -9168,7 +9168,7 @@ impl Checker {
         let re = self.abc_reassoc(e3, &[], &tgt)?;
         self.infer(re)?;
         let pre = self.abc_etree_build(&Self::abc_vt_right(0, j), &le[..j].to_vec())?;
-        { let (_, _, r1) = self.eq_ends(re)?; let mut m = std::collections::HashMap::new(); let c1 = self.rt_contains_pub(r1, pre, &mut m); (); }
+        { let (_, _, r1) = self.eq_ends(re)?; let mut m = crate::fxmap::HashMap::new(); let c1 = self.rt_contains_pub(r1, pre, &mut m); (); }
         let suf = { let v = le[j + 1..].to_vec(); let m = v.len(); self.abc_etree_build(&Self::abc_vt_right(0, m), &v)? };
         ();
         let xt = VT::c2(VT::c2(VT::L(0), VT::L(1)), Self::abc_vt_right(2, 5));

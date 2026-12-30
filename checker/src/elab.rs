@@ -14,7 +14,7 @@ use crate::check::{Checker, MK};
 use crate::parse::*;
 use crate::stats;
 use crate::syntax::*;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 use std::time::Instant;
 
 mod rw;
@@ -48,7 +48,7 @@ pub struct Elab {
     pub item_datum: HashMap<String, HashMap<VarId, (TmId, TmId)>>,
     datum_snap: HashMap<VarId, (TmId, TmId)>,
     /// the entries of `checks` that are lets (S174)
-    pub let_labels: std::collections::HashSet<String>,
+    pub let_labels: crate::fxmap::HashSet<String>,
     pending_check: Option<(Vec<VarId>, TyId, TmId)>,
     /// a `check` or `fail` whose type and body elaborated but which the
     /// kernel rejected: (context, expected type, elaborated body)
@@ -74,6 +74,7 @@ pub struct Elab {
     /// so a definition applied to its own parameters (the common case in
     /// chains of lemmas) instantiates to nodes that already exist.
     sizes: stats::SizeMemo,
+    matched: Matched,
     canon: HashMap<(Vec<VarId>, TyId, Marks, String), VarId>,
     /// automatic coherence insertion (T₁) is on in this file
     /// (pragma `-- kcheck: insert`); an untrusted producer, see insert.rs
@@ -237,6 +238,28 @@ fn marks_of(ms: &[MarkAtom]) -> Marks {
     m
 }
 
+/// What `match_ty` has found, kept while the values of the variables it rests
+/// on stay the same. The types of a definition's parameters share most of their
+/// parts, and without this each one goes through them again. It is only used to
+/// find the implicit arguments; the kernel checks what comes out.
+#[derive(Default)]
+struct Matched {
+    /// the variables of the terms below, each with its value in the solution
+    vars: HashMap<VarId, Option<TmId>>,
+    /// pairs (p, a) that match
+    pairs: crate::fxmap::HashSet<(TmId, TmId)>,
+    /// terms with the solution substituted
+    subst: HashMap<(TmId, u32), TmId>,
+}
+
+impl Matched {
+    fn note(&mut self, st: &mut Store, p: TmId, sol: &HashMap<VarId, TmId>) {
+        for v in st.facts(p).0.iter() {
+            self.vars.entry(*v).or_insert_with(|| sol.get(v).copied());
+        }
+    }
+}
+
 impl Elab {
     /// K-I23: mcomp(x; y) with both arguments unary (maps, or one a
     /// 2-cell between unary maps) as the canonical composite; None when
@@ -274,6 +297,7 @@ impl Elab {
             pending_head: None,
             rejected_heads: vec![],
             sizes: Default::default(),
+            matched: Default::default(),
             insert: false,
             mu_names: HashMap::new(),
             let_names: HashMap::new(),
@@ -2316,8 +2340,7 @@ self.ck.check_sub(c, &th, false)?;
                 let r = if params.iter().all(|p| sol.get(p) == Some(&self.ck.st.var(*p))) {
                     body
                 } else {
-                    let mut memo = HashMap::new();
-                    let r0 = self.ck.st.subst_tm(body, &sol, &mut memo);
+                    let r0 = self.ck.st.subst_tm_kept(body, &sol);
                     self.ck.renorm(r0)?
                 };
                 self.ck.fold.entry(r).or_insert((n.to_string(), args));
@@ -2493,8 +2516,7 @@ self.ck.check_sub(c, &th, false)?;
                 None => return Err(at(format!("cannot infer parameter {} of {}", self.ck.st.vars[*p as usize].name, n))),
             }
         }
-        let mut memo = HashMap::new();
-        let r = self.ck.st.subst_tm(body, &sol, &mut memo);
+        let r = self.ck.st.subst_tm_kept(body, &sol);
         self.ck.renorm(r).map_err(at)
     }
 
@@ -3204,30 +3226,40 @@ self.ck.check_sub(c, &th, false)?;
         }
     }
 
+    /// Match a parameter's type p with the type a of its argument: extend
+    /// `sol` so that p becomes a.
     fn match_ty(&mut self, p: TyId, a: TyId, metas: &[VarId], sol: &mut HashMap<VarId, TmId>) -> R<()> {
+        // what is kept holds for the solution it was found with
+        if !self.matched.vars.iter().all(|(v, x)| sol.get(v) == x.as_ref()) {
+            self.matched = Default::default();
+        }
+        self.match_ty_in(p, a, metas, sol)
+    }
+
+    fn match_ty_in(&mut self, p: TyId, a: TyId, metas: &[VarId], sol: &mut HashMap<VarId, TmId>) -> R<()> {
         match (self.ck.st.tyv(p), self.ck.st.tyv(a)) {
             (Ty::Star, Ty::Star) => Ok(()),
             (Ty::Arr(pa, ps, pt), Ty::Arr(aa, as_, at)) => {
                 self.match_tm(ps, as_, metas, sol)?;
                 self.match_tm(pt, at, metas, sol)?;
-                self.match_ty(pa, aa, metas, sol)
+                self.match_ty_in(pa, aa, metas, sol)
             }
             (Ty::Eqv(pa, ps, pt), Ty::Eqv(aa, as_, at)) => {
                 self.match_tm(ps, as_, metas, sol)?;
                 self.match_tm(pt, at, metas, sol)?;
-                self.match_ty(pa, aa, metas, sol)
+                self.match_ty_in(pa, aa, metas, sol)
             }
             (Ty::Gap(pg, pa, ps, pt), Ty::Gap(ag, aa, as_, at)) if pg == ag => {
                 self.match_tm(ps, as_, metas, sol)?;
                 self.match_tm(pt, at, metas, sol)?;
-                self.match_ty(pa, aa, metas, sol)
+                self.match_ty_in(pa, aa, metas, sol)
             }
             // a parameter of type V → Z at a multimap: a map out of its list
             (Ty::Arr(pa, ps, pt), Ty::Multi(..)) => {
                 let Ty::Arr(aa, as_, at) = self.ck.st.tyd(a).clone() else { return Err("internal: a multimap type".into()) };
                 self.match_tm(ps, as_, metas, sol)?;
                 self.match_tm(pt, at, metas, sol)?;
-                self.match_ty(pa, aa, metas, sol)
+                self.match_ty_in(pa, aa, metas, sol)
             }
             // multimap types (a parameter of type (X⃗ ▸ Z))
             (Ty::Multi(pi, po), Ty::Multi(ai, ao)) if pi.len() == ai.len() => {
@@ -3241,14 +3273,25 @@ self.ck.check_sub(c, &th, false)?;
     }
 
     fn match_tm(&mut self, p: TmId, a: TmId, metas: &[VarId], sol: &mut HashMap<VarId, TmId>) -> R<()> {
-        if p == a {
+        if p == a || self.matched.pairs.contains(&(p, a)) {
             return Ok(());
         }
+        self.match_tm_at(p, a, metas, sol)?;
+        self.matched.note(&mut self.ck.st, p, sol);
+        self.matched.pairs.insert((p, a));
+        Ok(())
+    }
+
+    fn match_tm_at(&mut self, p: TmId, a: TmId, metas: &[VarId], sol: &mut HashMap<VarId, TmId>) -> R<()> {
         let pn = self.ck.st.tmd(p).clone();
         let an = self.ck.st.tmd(a).clone();
         match (&pn, &an) {
             (Tm::Var(v), _) if metas.contains(v) => match sol.get(v) {
                 None => {
+                    // a term with v was substituted before v had a value
+                    if self.matched.vars.contains_key(v) {
+                        self.matched = Default::default();
+                    }
                     sol.insert(*v, a);
                     Ok(())
                 }
@@ -3280,8 +3323,8 @@ self.ck.check_sub(c, &th, false)?;
             }
             _ => {
                 // no metas inside: compare after substituting what is solved
-                let mut memo = HashMap::new();
-                let p2 = self.ck.st.subst_tm(p, sol, &mut memo);
+                self.matched.note(&mut self.ck.st, p, sol);
+                let p2 = self.ck.st.subst_tm(p, sol, &mut self.matched.subst);
                 if p2 == a {
                     Ok(())
                 } else {

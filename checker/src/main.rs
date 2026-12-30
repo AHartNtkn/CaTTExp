@@ -10,6 +10,7 @@ mod stats;
 mod rexport;
 mod insert;
 mod fill;
+mod fxmap;
 mod cohinv;
 mod slotcell;
 mod sig;
@@ -132,7 +133,7 @@ fn real_main() -> i32 {
             // a refused user coherence whose context and type equal an
             // internal head that was accepted is that HeadId; it is exported
             // as refused only (review X-1)
-            let refused: std::collections::HashSet<_> = el.rejected_heads.iter().map(|x| x.1).collect();
+            let refused: crate::fxmap::HashSet<_> = el.rejected_heads.iter().map(|x| x.1).collect();
             for h in hs {
                 if refused.contains(&h) {
                     continue;

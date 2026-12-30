@@ -8,7 +8,7 @@
 //! formers allowed inside a coherence's type are variables and coherences.
 
 use crate::syntax::*;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 use std::rc::Rc;
 
 pub type Tuple = Vec<u32>;

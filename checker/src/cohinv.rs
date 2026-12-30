@@ -10,7 +10,7 @@
 
 use crate::check::{Checker, HeadInfo, MK};
 use crate::syntax::*;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 
 type R<T> = Result<T, String>;
 
@@ -28,11 +28,11 @@ impl Checker {
     pub fn is_mixed_head(&mut self, h: HeadId) -> bool {
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fxmap::HashSet::new();
         es.iter().any(|e| self.ty_has_eqv(e.ty, &mut seen)) || self.ty_has_eqv(hd.ty, &mut seen)
     }
 
-    fn ty_has_eqv(&mut self, t: TyId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+    fn ty_has_eqv(&mut self, t: TyId, seen: &mut crate::fxmap::HashSet<TmId>) -> bool {
         match self.st.tyd(t).clone() {
             Ty::Star | Ty::Multi(..) => false,
             Ty::Eqv(..) => true,
@@ -40,7 +40,7 @@ impl Checker {
         }
     }
 
-    fn tm_has_eqv(&mut self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+    fn tm_has_eqv(&mut self, t: TmId, seen: &mut crate::fxmap::HashSet<TmId>) -> bool {
         if !seen.insert(t) {
             return false;
         }
@@ -55,17 +55,31 @@ impl Checker {
         }
     }
 
+    /// The type of each entry that is left, under the substitution so far, and
+    /// the entries that it mentions. Computed once after each step: `step_ok`
+    /// asks for all of them, for every pair of entries.
+    fn types_now(&mut self, es: &[Entry], gens: &[TmId], vids: &[VarId], alive: &[bool], sub: &HashMap<VarId, TmId>) -> Vec<Option<(TyId, Vec<usize>)>> {
+        let mut memo = HashMap::new();
+        (0..es.len()).map(|k| {
+            if !alive[k] {
+                return None;
+            }
+            let t = self.st.inst_ty(es[k].ty, gens);
+            let t = self.st.subst_ty(t, sub, &mut memo);
+            let vs = self.st.facts_ty(t);
+            Some((t, vs.iter().filter_map(|v| vids.iter().position(|w| w == v)).collect()))
+        }).collect()
+    }
+
     /// Is the step c := refl, y := (the other end of c) allowed, given the
-    /// substitution so far? Returns the other end u. "u does not depend on
+    /// types of the entries now (`types_now`)? Returns the other end u. "u does not depend on
     /// y", transitively over the supports of u and B; c not in u or B.
-    fn step_ok(&mut self, es: &[Entry], gens: &[TmId], vids: &[VarId], alive: &[bool], sub: &HashMap<VarId, TmId>, j: usize, i: usize) -> Option<TmId> {
-        let n = es.len();
+    fn step_ok(&mut self, now: &[Option<(TyId, Vec<usize>)>], vids: &[VarId], alive: &[bool], j: usize, i: usize) -> Option<TmId> {
+        let n = now.len();
         if j >= n || i >= n || i == j || !alive[i] || !alive[j] {
             return None;
         }
-        let tyj = self.st.inst_ty(es[j].ty, gens);
-        let mut memo = HashMap::new();
-        let tyj = self.st.subst_ty(tyj, sub, &mut memo);
+        let tyj = now[j].as_ref()?.0;
         let (bty, a, b) = match self.st.tyd(tyj).clone() { Ty::Eqv(b, x, y) => (b, x, y), _ => return None };
         let y = self.st.var(vids[i]);
         let u = if b == y { a } else if a == y { b } else { return None };
@@ -77,12 +91,7 @@ impl Checker {
                 if dep[k] || !alive[k] {
                     continue;
                 }
-                let tk = self.st.inst_ty(es[k].ty, gens);
-                let mut memo = HashMap::new();
-                let tk = self.st.subst_ty(tk, sub, &mut memo);
-                let mut vs = vec![];
-                self.st.vars_in_ty(tk, &mut vs);
-                if vs.iter().any(|v| vids.iter().position(|w| w == v).map_or(false, |p| dep[p])) {
+                if now[k].as_ref().is_some_and(|x| x.1.iter().any(|&p| dep[p])) {
                     dep[k] = true;
                     ch = true;
                 }
@@ -163,6 +172,7 @@ impl Checker {
         let mut sub: HashMap<VarId, TmId> = HashMap::new();
         let mut steps = vec![];
         loop {
+            let now = self.types_now(&es, &gens, &vids, &alive, &sub);
             let mut step = None;
             // mode 2: only the ≡-entries of the highest dimension left
             let top = (0..n).filter(|&j| alive[j] && matches!(self.st.tyd(es[j].ty), Ty::Eqv(..))).map(|j| self.st.ty_dim(es[j].ty)).max();
@@ -189,7 +199,7 @@ impl Checker {
                     if !alive[j] || !matches!(self.st.tyd(es[j].ty), Ty::Eqv(..)) { continue; }
                     for i in (0..n).rev() {
                         if i == j || !alive[i] || !matches!(self.st.tyd(es[i].ty), Ty::Eqv(..)) { continue; }
-                        if let Some(u) = self.step_ok(&es, &gens, &vids, &alive, &sub, j, i) {
+                        if let Some(u) = self.step_ok(&now, &vids, &alive, j, i) {
                             let (mut a2, mut s2) = (alive.clone(), sub.clone());
                             match self.apply_step(&vids, &mut a2, &mut s2, j, i, u) { Ok(()) => { step = Some((j, i, a2, s2)); break 'outer; }
                                 Err(e) => if std::env::var("KM3_DBG").is_ok() { eprintln!("M3 step {} removes {} ill typed: {}", j, i, e.chars().take(700).collect::<String>()); } }
@@ -203,7 +213,7 @@ impl Checker {
                 }
                 let mut best: Option<(usize, Vec<bool>, HashMap<VarId, TmId>)> = None;
                 for i in (0..n).rev() {
-                    if let Some(u) = self.step_ok(&es, &gens, &vids, &alive, &sub, j, i) {
+                    if let Some(u) = self.step_ok(&now, &vids, &alive, j, i) {
                         // a step whose substitution is ill typed is skipped
                         // (the kernel checks the display in any case)
                         let (mut a2, mut s2) = (alive.clone(), sub.clone());
@@ -232,7 +242,7 @@ impl Checker {
         // the order of what is left
         let kept: Vec<usize> = (0..n).filter(|&j| alive[j]).collect();
         let mut placed: Vec<usize> = vec![];
-        let mut done: std::collections::HashSet<VarId> = std::collections::HashSet::new();
+        let mut done: crate::fxmap::HashSet<VarId> = crate::fxmap::HashSet::new();
         while placed.len() < kept.len() {
             let mut next = None;
             for &j in &kept {
@@ -297,7 +307,8 @@ impl Checker {
         let mut sub: HashMap<VarId, TmId> = HashMap::new();
         for (k, &(j, i)) in disp.steps.iter().enumerate() {
             let (j, i) = (j as usize, i as usize);
-            let Some(u) = self.step_ok(&es, &gens, &vids, &alive, &sub, j, i) else {
+            let now = self.types_now(&es, &gens, &vids, &alive, &sub);
+            let Some(u) = self.step_ok(&now, &vids, &alive, j, i) else {
                 return Err(format!("displayed contraction step {}: entry {} cannot remove entry {}", k + 1, j, i));
             };
             self.apply_step(&vids, &mut alive, &mut sub, j, i, u)?;

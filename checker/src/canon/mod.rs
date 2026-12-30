@@ -30,7 +30,7 @@ use crate::check::Checker;
 use crate::elab::{Def, Elab};
 use crate::syntax::{Entry, HeadId, Marks, OpqId, Tm, TmId, Ty, TyId};
 use adapter::View;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 
 type R<T> = Result<T, String>;
 

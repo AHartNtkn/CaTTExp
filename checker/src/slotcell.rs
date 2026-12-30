@@ -19,7 +19,7 @@
 
 use crate::check::{Checker, HeadInfo, STree};
 use crate::syntax::*;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 
 type R<T> = Result<T, String>;
 
@@ -121,7 +121,7 @@ impl Checker {
             }
         }
         let reps: HashMap<TmId, TmId> = rep.keys().map(|&k| (k, find(&rep, k))).collect();
-        let mut has_cells: std::collections::HashSet<TmId> = std::collections::HashSet::new();
+        let mut has_cells: crate::fxmap::HashSet<TmId> = crate::fxmap::HashSet::new();
         let mut vgap: HashMap<TmId, u32> = HashMap::new();
         let mut by_entry: Vec<_> = cell_node.iter().collect();
         by_entry.sort(); // so that a refusal names the same vertex in every run
@@ -206,15 +206,15 @@ impl Checker {
         // `vertex_ps`: no entry stands beside it (Δ ⊢ps, S172)
         let ty = self.st.inst_ty(hd.ty, &gens);
         self.check_ty(ty)?;
-        self.slot_allowed_ty(ty, &mut std::collections::HashSet::new())?;
+        self.slot_allowed_ty(ty, &mut crate::fxmap::HashSet::new())?;
         let (low, s0, u0) = self.lowest_maps(ty)?;
         let (fs, fu) = (self.slot_img(s0)?, self.slot_img(u0)?);
-        let (mut ns, mut nu) = (std::collections::HashSet::new(), std::collections::HashSet::new());
+        let (mut ns, mut nu) = (crate::fxmap::HashSet::new(), crate::fxmap::HashSet::new());
         Self::forest_vars(&fs, &mut ns);
         Self::forest_vars(&fu, &mut nu);
         for &v in &verts {
             let own: Vec<usize> = (0..n).filter(|&i| match kind[i] { 1 => reps[&gens[i]] == v, 2 => reps[&cell_node[&gens[i]]] == v, _ => false }).collect();
-            let at = |f: &std::collections::HashSet<TmId>| own.iter().map(|&i| gens[i]).find(|g| f.contains(g));
+            let at = |f: &crate::fxmap::HashSet<TmId>| own.iter().map(|&i| gens[i]).find(|g| f.contains(g));
             let (a, b) = (at(&ns), at(&nu));
             if a != b {
                 continue;
@@ -249,7 +249,7 @@ impl Checker {
             }
         }
         produced.retain(|_, v| vins.contains_key(v));
-        let consumed: std::collections::HashSet<TmId> = verts.iter().flat_map(|v| vins[v].clone()).collect();
+        let consumed: crate::fxmap::HashSet<TmId> = verts.iter().flat_map(|v| vins[v].clone()).collect();
         let roots: Vec<TmId> = verts.iter().copied().filter(|v| !consumed.contains(&vout[v])).collect();
         if roots.len() != 1 {
             return Err("(planar) side condition fails: the nodes that the type mentions are not one tree".into());
@@ -341,7 +341,7 @@ impl Checker {
         if ss != su {
             return Err(format!("(planar) side condition fails: {} and {} are not the same composite up to the cells at spine vertices", self.pp(s0), self.pp(u0)));
         }
-        let mut used = std::collections::HashSet::new();
+        let mut used = crate::fxmap::HashSet::new();
         Self::forest_vars(&ss, &mut used);
         for &v in &verts {
             if !used.contains(&v) {

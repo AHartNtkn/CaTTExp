@@ -412,7 +412,7 @@ A user cannot add an assumption to the signature. Assumptions are context variab
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
 
-**What is implemented.** *Rocq* is `rocq/Kernel/`. It has every rule of §§1–10 in one table, in the form given here, since 2026-12-28. That types are unique is proved, and no other theorem about the table. `notes/rocq-kernel-against-sheet.md` says where each rule is, what differs from the wording, and what was checked at examples. *Native* is `checker/`, which is not proved. It has the coherence rule and (con) at (≡) as here. For the other rules it has slices or earlier forms (ledger S94):
+**What is implemented.** *Rocq* is `rocq/Kernel/`. It has every rule of §§1–10 in one table, in the form given here, since 2026-12-28. For this table it is proved that substitution, presupposition and unfolding of opaque definitions hold, that types are unique, that every rule gives a type, and that checking is decidable. No theorem about models is proved. `notes/rocq-kernel-against-sheet.md` says where each rule is, what differs from the wording, and what was checked at examples. *Native* is `checker/`, which is not proved. It has the coherence rule and (con) at (≡) as here. For the other rules it has slices or earlier forms (ledger S94):
 
 | Rules | Native |
 |---|---|

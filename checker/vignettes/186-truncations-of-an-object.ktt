@@ -71,3 +71,37 @@ check "lists of ‖A‖₀ are a set" (A : *) : qf(LX(t0(A))) -> qg(LX(t0(A))) :
 check "recursion into a list" (A : *) (g : A -> LX(N)) : t0(A) -> LX(N) := trec(A, LX(N), g)
 fail "‖A‖₀ is not a proposition" (A : *) : PP(t0(A)) -> t0(A) := sq1(t0(A))
 fail "recursion into an object with no datum" (A C : *) (g : A -> C) : t0(A) -> C := trec(A, C, g)
+-- Part 6: the cells of type == of an object with c and m are unique (Hedberg's argument: a
+-- chosen cell between any two terms of a type, natural in them, is by contraction every cell)
+let geq (L V : *) (c : qy(L) == comp(qx(L), id(L))) (x y : V -> L) (r : x -> y) : x == y
+  := tr(sy(qky(L, V, y, x, ruc(r), ruc(r))), tr(wl(qk(L, V, y, x, ruc(r), ruc(r)), tr(c, ruE(qx(L)))), qkx(L, V, y, x, ruc(r), ruc(r))))
+coh und (x y : *) (f g : x -> y) (c : f == g) : f -> g
+coh hb1 (x y : *) (f g : x -> y) (a b : f -> g) (G : a == b) : tr2(sy2(G), G) == rf2(b)
+coh hb2 (x y : *) (a b : x -> y) (G : a == b) : tr(sy(G), G) == refl(b)
+con eqDc (L : *) (z0 : L -> L) (V : *) (c : qy(L) == comp(qx(L), id(L))) (x y : V -> L) (r r2 : x -> y) (e : r == r2) : geq(L, V, c, x, y, r) == geq(L, V, c, x, y, r2) := rf3(geq(L, V, c, x, y, r))
+con hba (C : *) (z0 : C -> C) (V : *) (m : qf(C) == qg(C)) (x y : V -> C) (r : x -> y) (r2 : x -> y) (e : r == r2) : tr2(sy2(gpar(C, V, m, x, y, r, r)), gpar(C, V, m, x, y, r, r2)) == e := hb1(gpar(C, V, m, x, y, r, r))
+con hbe (C : *) (z0 : C -> C) (V : *) (c : qy(C) == comp(qx(C), id(C))) (x : V -> C) (y : V -> C) (d : x == y) : tr(sy(geq(C, V, c, x, x, und(refl(x)))), geq(C, V, c, x, y, und(d))) == d := hb2(geq(C, V, c, x, x, und(refl(x))))
+let uip (C V : *) (c : qy(C) == comp(qx(C), id(C))) (m : qf(C) == qg(C)) (x y : V -> C) (d d2 : x == y) : d == d2
+  := tr3(sy3(hbe(id(C), c, d)), tr3(trc2(sy(geq(C, V, c, x, x, und(refl(x)))), eqDc(id(C), c, gpar(C, V, m, x, y, und(d), und(d2)))), hbe(id(C), c, d2)))
+coh tr3a (x y : *) (f g : x -> y) (a b : f -> g) (p q : a == b) (P : p == q) (r : a == b) (Q : q == r) : p == r
+coh sy3a (x y : *) (f g : x -> y) (a b : f -> g) (p q : a == b) (P : p == q) : q == p
+let uia (C V : *) (m : qf(C) == qg(C)) (x y : V -> C) (r r2 : x -> y) (e e2 : r == r2) : e == e2 := tr3a(sy3a(hba(id(C), m, e)), hba(id(C), m, e2))
+let pq0 (X Y : *) (h : X -> Y) := Nat{ O | X | [t ; k => PQ(X) -> PQ(t)] | Y | h | id(PQ(X)) }
+let tnc (A C : *) (g : A -> C) (h : t0(A) -> C) (q : comp(ti(A), h) == g) := Nat{ O1(A) | t0(A), ti(A) | [t j ; k kj => comp(pq0(t0(A), t, k), qy(t)) == comp(pq0(t0(A), t, k), comp(qx(t), id(t)))] | C, g | h, ud(A, t0(A), C, ti(A), h, g, q) | wl(pq0(t0(A), t0(A), id(t0(A))), tc(A)) }
+let tnd (A C : *) (g : A -> C) (h : t0(A) -> C) (q : comp(ti(A), h) == g) (c : qy(C) == comp(qx(C), id(C))) (m : qf(C) == qg(C)) : tnc(A, C, g, h, q) == wl(pq0(t0(A), C, h), c)
+  := uip(C, PQ(t0(A)), c, m, comp(pq0(t0(A), C, h), qy(C)), comp(pq0(t0(A), C, h), comp(qx(C), id(C))), tnc(A, C, g, h, q), wl(pq0(t0(A), C, h), c))
+let O2 (A : *) := First{ (X : *) (i : A -> X) (c : qy(X) == comp(qx(X), id(X))) }
+coh wle (x y : *) (h : x -> y) (z : *) (f g : y -> z) (a b : f -> g) (e : a == b) : whiskL(h, a) == whiskL(h, b)
+let tne (A C : *) (g : A -> C) (h : t0(A) -> C) (q : comp(ti(A), h) == g) (c : qy(C) == comp(qx(C), id(C))) (m : qf(C) == qg(C))
+  := Nat{ O2(A) | t0(A), ti(A), tc(A) | [t j u ; k kj ku => whiskL(pq0(t0(A), t, k), qf(t)) == whiskL(pq0(t0(A), t, k), qg(t))] | C, g, c | h, ud(A, t0(A), C, ti(A), h, g, q), tnd(A, C, g, h, q, c, m) | wle(pq0(t0(A), t0(A), id(t0(A))), tm(A)) }
+let tuniq (A C : *) (g : A -> C) (h : t0(A) -> C) (q : comp(ti(A), h) == g) (c : qy(C) == comp(qx(C), id(C))) (m : qf(C) == qg(C)) : liftS(T0r(A); C, g, c, m; X) == h
+  := Unit{ T0r(A) | C, g, c, m | [k k1 k2 k3 => liftS(T0r(A); C, g, c, m; X) == k] | h, ud(A, t0(A), C, ti(A), h, g, q), tnd(A, C, g, h, q, c, m),
+       uia(C, PQ(t0(A)), m, comp(pq0(t0(A), C, h), qy(C)), comp(pq0(t0(A), C, h), comp(qx(C), id(C))), whiskL(pq0(t0(A), C, h), qf(C)), whiskL(pq0(t0(A), C, h), qg(C)), tne(A, C, g, h, q, c, m), wle(pq0(t0(A), C, h), m)) | refl(liftS(T0r(A); C, g, c, m; X)) }
+-- two maps out of ‖A‖₀ into a set that agree on A are equal
+let tuni (A C : *) {tC : Trunc(C, 0)} (h h' : t0(A) -> C) (q : comp(ti(A), h) == comp(ti(A), h')) : h == h'
+  := tr(sy(tuniq(A, C, comp(ti(A), h'), h, q, cS(C), mS(C))), tuniq(A, C, comp(ti(A), h'), h', refl(comp(ti(A), h')), cS(C), mS(C)))
+let tbeta (A C : *) {tC : Trunc(C, 0)} (g : A -> C) : comp(ti(A), trec(A, C, g)) == g := dr(A, t0(A), C, ti(A), trec(A, C, g), g, liftS(T0r(A); C, g, cS(C), mS(C); i))
+-- any two maps into a proposition are equal
+let puni (V C : *) {tC : Trunc(C, -1)} (h h' : V -> C) : h == h' := tr(sy(mka(V, C, h, h')), tr(wl(mkP(V, C, h, h'), cP(C)), mkb(V, C, h, h')))
+check "a map out of ‖A‖₀ into ℕ is given by its values on A" (A : *) (h h' : t0(A) -> N) (q : comp(ti(A), h) == comp(ti(A), h')) : h == h' := tuni(A, N, h, h', q)
+fail "into an object with no datum" (A C : *) (h h' : t0(A) -> C) (q : comp(ti(A), h) == comp(ti(A), h')) : h == h' := tuni(A, C, h, h', q)

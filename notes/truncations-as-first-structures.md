@@ -1,6 +1,6 @@
 # The truncations ‖A‖ₙ, n ≤ 0, are truncated
 
-*Thread "Build truncation and groupoid closure constructions", 2026-12-30, ledger S94 and S74. Every step is a checked term in `checker/vignettes/186-truncations-of-an-object.ktt`. The Rocq checker accepts 426 of the 428 items. It gave no answer in 30 seconds on the other two, which are lists of sets. No independent review yet.*
+*Thread "Build truncation and groupoid closure constructions", 2026-12-30, ledger S94 and S74. Every step is a checked term in `checker/vignettes/186-truncations-of-an-object.ktt`. The Rocq checker accepts 439 of the 441 items. It gave no answer in 60 seconds on the other two, which are lists of sets. No independent review yet.*
 
 This is (T-trunc) of spec §9.1 at n ≤ 0: a first structure whose signature gives its carrier the datum has the datum. The datum is not taken from a filler that the kernel assumes. It is built from the entries of the signature.
 
@@ -17,10 +17,14 @@ This is (T-trunc) of spec §9.1 at n ≤ 0: a first structure whose signature gi
 
 **What follows.** ‖A‖ₙ has the datum of `trunc n` for n = 0, −1, −2, for every A, and a map A → C into an object with the datum gives a map ‖A‖ₙ → C (`trec`, `t1rec`, `t2rec`). The checker finds the data by the registration of vignettes 184 and 185, also inside other objects, such as List(‖A‖₀).
 
+**Uniqueness (part 6).** Two maps h, h′ : ‖A‖₀ → C into an object with the datum are equal if i ; h ≡ i ; h′ (`tuni`), and i ; [g] ≡ g (`tbeta`). So maps ‖A‖₀ → C are maps A → C, up to ≡. The rule (unit) asks that h preserves the entries c and m. That holds for every h, since cells of type ≡ in C are unique:
+- *Two cells d, d′ : x ≡ y of an object L with c and m are equal* (`uip`), and *two cells of type ≡ between the same arrows are equal* (`uia`). This is Hedberg's argument. For arrows r, r₂ : x → y let P(r, r₂) : r ≡ r₂ be the cell that m gives. By contraction every e : r ≡ r₂ is P(r, r)⁻¹ · P(r, r₂), which does not depend on e. For points use the cell x ≡ y that c gives for the arrow |d|, and that |d| ≡ |d′|.
+
+So the entries c and m are a property of X, like s and ε, and each pair gives the other. Two maps into a proposition are always equal (`puni`).
+
 **The general statement.** The lemma is about any object L. So every first signature that has the entries c and m gives a set, whatever its other entries are: quotient sets, for example. That is (O-init) at n = 0.
 
 **What is open.**
-- *Uniqueness* of maps out of ‖A‖₀ that agree on A. The rule gives it for maps that preserve c and m. That every map between sets preserves them needs that two cells of type ≡ between the same maps, or the same arrows, into a set are equal.
 - n ≥ 1. There P₃(X) is a limit with 2-cells. The lemma should be the same one level up.
 
-The owner of both is this thread (S94).
+The owner is this thread (S94).

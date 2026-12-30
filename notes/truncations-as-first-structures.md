@@ -43,7 +43,7 @@ So ‖A‖₁ has the datum, and a map from A into an object with the datum exte
 *A step that the rules forbid.* The first version of `gpar2` used a coherence whose type mentions a cell given by (con). The sheet's rule (§2, operation-free) excludes that at every depth. Rocq refused it and the native checker did not: it skipped the arguments of a coherence of type ≡, which have no part in the value. The step is rewritten without (con). The review found two more places where the native checker missed an operation: a type ≡ between objects, and the type of a contracted entry. It now looks at the whole context and type before it contracts them (`op_free_head` in `check.rs`), and no other item of the vignettes changes verdict.
 
 **What is open.**
-- The induction over a whole diagram for limits at n = 1 (next section), uniqueness of maps out of ‖A‖₁, and n ≥ 2.
+- For limits at n = 1, the entries that the next section names under *Left*; uniqueness of maps out of ‖A‖₁, and n ≥ 2.
 - The checker reads `Trunc(C, 1)` since 2026-12-30, with the P₃, C₁C and δ₁ of vignette 187 (`checker-lim-mu-retirement.md`, "Status (slice 4, and the end of `Mu`)"). The data of ‖A‖₁ (187) and of lists (201) and the step from `trunc 0` to `trunc 1` (199) are registered with `trunc-datum`, so the checker finds `Trunc(C, 1)` for these and for limits of sets (vignette 41).
 
 The owner is this thread (S94).
@@ -96,7 +96,16 @@ This settles points 1 and 2 below, and point 3 is settled by the proof for 3-cel
 
 So each entry of a diagram up to dimension 3 keeps the datum of `trunc 1`: a leg, an arrow, a 2-cell or 3-cell, and equations between arrows (of dimension 1 or 2) and between 2-cells. The entries above that are unique for the same reason, if parallel k-cells of B are equal for every k ≥ 4. That should follow from the case k = 3 at the object of arrows of B, which has c and m, again and again. This last step is argued and not written out. An entry of L′ may also stand in an inner gap or have several inputs (`reviews/pr4618-limits-arrow-equation-2026-12-30.md` §3). For those nothing is written yet.
 
-*Left.* Entries in an inner gap or with several inputs. The statement for a whole diagram, by induction on its entries. It is a statement about signatures and not one term, so it belongs in the checker, which reads `Trunc(C, 1)` now (S74, thread "Add limits with 2-cells to checker").
+*A whole diagram* (*`checker/src/tlimone.rs`, with the lemmas of vignette `225-limits-of-1-truncated-objects.ktt`; examples in vignette `226-limits-of-n-truncated-objects.ktt`. The Rocq checker accepts 1,465 items of the two files and those that they import, refuses the 8 that have to fail, and has no answer within 20 seconds on 5, four of them the two about lists of sets and ‖A‖₀, counted in both files, and one new, `tlNa`*). Let L be the limit of a diagram whose cells have dimension at most 3, and let every object that a cell of the diagram ends in have a datum of `trunc 1`. Then the checker builds the datum of L. It does not add one entry at a time, but treats all entries at once.
+
+*Proof.* Let P := P₃(L), let k : B₂(P) → L be the map that the generic parallel pair names, and let E be be or be₂.
+1. By `eq1` and `eq2` it is enough that E ; k ≡ k for both E.
+2. Let σ be the list of the components of k. Both k and E ; k are [σ], by (unit) over the signature of L. For this, (unit) asks for a cell h_j at each entry j, between what (nat) makes of υ_j and σ_j.
+3. At a leg, h_j is the cell E ; (k ; υ_j) ≡ k ; υ_j, which exists because the leg's object has c and m (`cn`, `bn`).
+4. At an arrow or an equation between maps, h_j is a cell between two cells over B₂(P). They agree at b₀ and b₁, since the cell in 3 is the canonical one there. So they are equal by 3 of the proof for one more arrow.
+5. At a cell of dimension 2 or 3, or an equation between cells of dimension 1 or 2, both sides are parallel cells into an object with c and m, and these are equal. ∎
+
+*Left.* Entries of dimension 4 or more, and equations between cells of type ≡; entries in an inner gap or with several inputs; cells between maps other than a leg followed by maps, bracketed to the left (S74, thread "Add limits with 2-cells to checker").
 
 *What the terms have to cover* (from the review):
 1. With one more entry r : u → v the limit is a pullback of L and [⟦D¹⟧, B] over B × B. For c the cells over B × B have to agree too, which is m at B.

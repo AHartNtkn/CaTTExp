@@ -678,7 +678,7 @@ impl Checker {
         if self.datum_target(t)? {
             return self.grpd_up_inv(t).map(Some);
         }
-        Ok(None)
+        self.trunc1_inv(t)
     }
 
     /// Inv(t) derived from the datum. At a variable the two entries are
@@ -740,6 +740,10 @@ impl Checker {
         if let Some(r) = self.grpd1_try(t)? {
             return Ok(r);
         }
+        // a cell of level 1 into a cone of legs with grpd₁ data
+        if let Some(r) = self.cone_grpd_try(t)? {
+            return Ok(r);
+        }
         // a cell of level ≥ k into an object with the grpd_k datum, k ≥ 2 (grpdk.rs);
         // before the next route, which takes every other cell of `datum_target`
         if let Some(r) = self.grpdk_try(t)? {
@@ -747,6 +751,10 @@ impl Checker {
         }
         // and above level 1, through the cells after I (grpd2.rs, grpd3.rs)
         if let Some(r) = self.grpd_up_try(t)? {
+            return Ok(r);
+        }
+        // a 2-cell into an object with the datum of trunc 1
+        if let Some(r) = self.trunc1_try(t)? {
             return Ok(r);
         }
         // a Gray cell whose later factor is pseudo, from Inv(□) (ps.rs)
@@ -782,21 +790,138 @@ impl Checker {
         Ok(out)
     }
 
-    /// The data in Δ: `sig_inv_entries`, and (j, k) for a carrier j whose grpd₁
-    /// datum the entries k, k + 1 are
-    pub(crate) fn sig_data(&mut self, b: StructureId) -> R<Vec<(usize, usize)>> {
-        let mut out = self.sig_inv_entries(b)?;
+    /// The data in Δ, as (j, k, l): the entries k, k + 1 are Inv of the entry j
+    /// (l = 0, `sig_inv_entries`), or the grpd_l datum of the carrier j. The
+    /// level l is read off the type of the entry k, u_l ≡ v_l for (l − 1)-cells
+    pub(crate) fn sig_data(&mut self, b: StructureId) -> R<Vec<(usize, usize, u32)>> {
+        let mut out: Vec<_> = self.sig_inv_entries(b)?.into_iter().map(|(j, k)| (j, k, 0)).collect();
         let (_, es) = self.sig_entries(b)?;
         let ups = self.sig_upsilon(b)?;
         for j in (0..es.len()).filter(|&j| es[j].ty == self.st.star).collect::<Vec<_>>() {
-            let want = self.grpd1_datum_tys(ups[j], None)?;
             for k in j + 1..es.len().saturating_sub(1) {
-                if self.st.open_ty(es[k].ty, &ups) == want && self.st.open_ty(es[k + 1].ty, &ups) == self.grpd1_datum_tys(ups[j], Some(ups[k]))? {
-                    out.push((j, k));
+                let (Ty::Eqv(mut t, _, _), Ty::Eqv(..)) = (self.st.tyd(es[k].ty).clone(), self.st.tyd(es[k + 1].ty).clone()) else { continue };
+                let mut l = 0;
+                while let Ty::Arr(b, _, _) = *self.st.tyd(t) {
+                    t = b;
+                    l += 1;
+                }
+                if l == 0 || t != self.st.star || self.st.open_ty(es[k].ty, &ups) != self.grpdk_datum_ty(ups[j], l, None)? {
+                    continue;
+                }
+                if self.st.open_ty(es[k + 1].ty, &ups) == self.grpdk_datum_ty(ups[j], l, Some(ups[k]))? {
+                    out.push((j, k, l));
                 }
             }
         }
         Ok(out)
+    }
+
+    /// Inv of a 2-cell between maps V → C, from the datum of `trunc 1` of C
+    /// (trunc1.ktt, `use2c` and `use2d`)
+    fn trunc1_try(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
+        let Some(r) = self.trunc1_inv(t)? else { return Ok(None) };
+        self.cohinv_datum += 1;
+        self.datum_entries(t, r).map(Some)
+    }
+
+    fn trunc1_inv(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
+        if self.trunc1.is_empty() {
+            return Ok(None);
+        }
+        let ty = self.infer(t)?;
+        let Ty::Arr(b, f, g) = self.st.tyd(ty).clone() else { return Ok(None) };
+        let Ty::Arr(m, x, y) = self.st.tyd(b).clone() else { return Ok(None) };
+        let Ty::Arr(z, v, c) = self.st.tyd(m).clone() else { return Ok(None) };
+        if z != self.st.star {
+            return Ok(None);
+        }
+        let Ok((s, e)) = self.trunc_datum_of(c, 1) else { return Ok(None) };
+        let args = [c, s, e, v, x, y, f, g, t];
+        let r = (self.trunc1_at("use2c", &args)?, self.trunc1_at("use2d", &args)?);
+        self.infer(r.0)?;
+        self.infer(r.1)?;
+        Ok(Some(r))
+    }
+
+    /// (T-lim) at grpd₁, for a cone of legs L: Inv of a cell t : u → v into L.
+    /// The legs t ▹ π_j have Inv, from the data of the A_j. So Λ(t ▹ π⃗) has Inv
+    /// (`lamc_inv`), and it is ≡ t (`cu_eta`)
+    fn cone_grpd_try(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
+        let Some(r) = self.cone_grpd_inv(t)? else { return Ok(None) };
+        self.cohinv_datum += 1;
+        self.datum_entries(t, r).map(Some)
+    }
+
+    fn cone_grpd_inv(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
+        let tt = self.infer(t)?;
+        let Ty::Arr(m, _, _) = self.st.tyd(tt).clone() else { return Ok(None) };
+        if m == self.st.star {
+            return Ok(None);
+        }
+        let Some((ins, l)) = self.op_parts(m) else { return Ok(None) };
+        let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(l).clone() else { return Ok(None) };
+        if ins.is_empty() || !a.is_empty() || self.lamc_read(t).is_some() {
+            return Ok(None);
+        }
+        let Some(legs) = self.cone_legs(b) else { return Ok(None) };
+        let mut data = vec![];
+        for &x in &legs {
+            let Some(d) = self.grpd1_any(x) else { return Ok(None) };
+            data.push(d);
+        }
+        for (j, (c, d)) in data.into_iter().enumerate() {
+            let pi = self.st.tm(Tm::Sg(SgK::Up(j as u32 + 1), b, vec![]));
+            let mj = self.whisk_r(t, pi)?;
+            let r = self.grpd1_inv(mj, c, d)?;
+            self.invcoh_memo.entry(mj).or_insert(r);
+        }
+        // LamCU(t ▹ π⃗) is the move of Λ(t ▹ π⃗) along η at u and v
+        let (_, u, v) = self.arr_parts(tt, "a cell into a cone")?;
+        let mut m = vec![];
+        for j in 1..=legs.len() {
+            let pi = self.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![]));
+            m.push(self.whisk_r(t, pi)?);
+        }
+        let (phi, lp, ..) = self.cone_lamcu_parts(b, u, v, &m)?;
+        let (eu, ev) = (self.cone_eta_eq(b, u)?, self.cone_eta_eq(b, v)?);
+        let x = self.mv(lp.phi, eu, ev)?;
+        let (c, d) = self.inv_coh_rule(x)?;
+        let n = ins.len();
+        let h = self.mf_head(&format!("mvmv{}", n), &mut |ck, g| {
+            let ws = ck.objs_n(g, n, "W");
+            let ll = g.v(ck, "L", ck.st.star);
+            let mt = ck.st.multi(ws, ll);
+            let (mut a, mut k, mut e) = (vec![], vec![], vec![]);
+            for z in ["u", "v"] {
+                let x: Vec<TmId> = (0..3).map(|i| g.v(ck, &format!("{}{}", z, i), mt)).collect();
+                let t = ck.eqv_of(x[0], x[1])?;
+                k.push(g.v(ck, &format!("k{}", z), t));
+                let t = ck.eqv_of(x[1], x[2])?;
+                e.push(g.v(ck, &format!("e{}", z), t));
+                a.push(x[0]);
+            }
+            let t = ck.st.arr(mt, a[0], a[1]);
+            let m = g.v(ck, "m", t);
+            let l = ck.mv(m, k[0], k[1])?;
+            let l = ck.mv(l, e[0], e[1])?;
+            let (p, q) = (ck.etr_any(k[0], e[0])?, ck.etr_any(k[1], e[1])?);
+            let r = ck.mv(m, p, q)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = ins;
+        args.push(l);
+        for z in 0..2 {
+            let ((_, x0, x1), (_, _, x2)) = (self.eq_ends(lp.kap[z])?, self.eq_ends([eu, ev][z])?);
+            args.extend([x0, x1, x2, lp.kap[z], [eu, ev][z]]);
+        }
+        args.push(lp.ci);
+        let h = self.coh_at(h, args)?;
+        let e = self.cu_eta(b, t)?;
+        if self.eq_ends(e)?.1 != phi {
+            return Err("internal: Inv of a cell into a cone of legs".into());
+        }
+        let d = self.mf_chain(vec![d, h, e])?;
+        Ok(Some((c, d)))
     }
 
     pub(crate) fn inv_coh_rule(&mut self, t: TmId) -> R<(TmId, TmId)> {

@@ -1,0 +1,108 @@
+-- Vignette 225 (S74, sheet §9). (T-lim) at n = 1 for a whole diagram: the lemmas from which the
+-- checker builds the datum of trunc 1 at a limit L from those of its legs. Vignettes 193, 194
+-- and 198 add one entry at a time; here L is any last structure with one carrier W and legs
+-- W -> A, and the checker writes the (nat) and (unit) terms over its entries (src/tlimone.rs).
+-- The proof is that of 193 and 194: L has the cells c and m of vignette 187 when E ; k ≡ k for
+-- E = be2 and E = be, where k : PB(P₃(L)) -> L holds the two 2-cells of P₃(L) (tlD). For that
+-- it is enough that the two maps have the same data at each entry:
+--   - at a leg, by bn and cn of 188 and 193;
+--   - at an arrow or an equation x -> y between maps x, y : L -> Y, since cells over PB(V) into Y
+--     that agree at b0 and b1 are equal (tlNa, tlNe; uPB of 193 and KB of 192);
+--   - at a cell of dimension 2 or 3, since parallel cells of these dimensions into Y are equal.
+import "194-an-equation-in-a-limit.ktt"
+import "198-entries-of-dimension-2-and-above.ktt"
+-- kcheck: trunc-lim tl
+-- 1. c and m of L from E ; k ≡ k
+let tlK (L : *) : PB(P3(L)) -> L := B2(P3(L), L, p3x(L), p3y(L), p3f(L), p3g(L), p3a(L), p3b(L))
+let tlD (L : *) (Kc : comp(be2(P3(L)), tlK(L)) == tlK(L)) (Km : comp(be(P3(L)), tlK(L)) == tlK(L)) : comp(sP(L), d1(L)) == id(P3(L))
+  := gdP(L, eq1(P3(L), L, p3x(L), p3y(L), p3f(L), p3g(L), p3a(L), p3b(L), Kc), eq2(P3(L), L, p3x(L), p3y(L), p3f(L), p3g(L), p3a(L), p3b(L), Km))
+-- E = be2 and E = be, with b0 ; E ≡ b0 and b1 ; E ≡ b1
+let tlE2 (V : *) : PB(V) -> PB(V) := be2(V)
+let tlE20 (V : *) : comp(b0(V), tlE2(V)) == b0(V) := B0(V, PB(V), b0(V), b1(V), by(V), by(V), i2c(by(V)), i2c(by(V)))
+let tlE21 (V : *) : comp(b1(V), tlE2(V)) == b1(V) := B1(V, PB(V), b0(V), b1(V), by(V), by(V), i2c(by(V)), i2c(by(V)))
+let tlE1 (V : *) : PB(V) -> PB(V) := be(V)
+let tlE10 (V : *) : comp(b0(V), tlE1(V)) == b0(V) := B0(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V))
+let tlE11 (V : *) : comp(b1(V), tlE1(V)) == b1(V) := B1(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V))
+-- 2. at a leg X, with the values at b0 and b1
+let tlLc (V X : *) {tX : Trunc(X, 1)} (h : PB(V) -> X) : comp(tlE2(V), h) == h := cn(V, X, dc1(X, tX.s, tX.e), dm1(X, tX.s, tX.e), h)
+let tlLc0 (V X : *) {tX : Trunc(X, 1)} (h : PB(V) -> X) : wlE(b0(V), tlLc(V, X, h)) == EQ(tlE20(V), h) := cnv0(V, X, dc1(X, tX.s, tX.e), dm1(X, tX.s, tX.e), h)
+let tlLc1 (V X : *) {tX : Trunc(X, 1)} (h : PB(V) -> X) : wlE(b1(V), tlLc(V, X, h)) == EQ(tlE21(V), h) := cnv1(V, X, dc1(X, tX.s, tX.e), dm1(X, tX.s, tX.e), h)
+let tlLb (V X : *) {tX : Trunc(X, 1)} (h : PB(V) -> X) : comp(tlE1(V), h) == h := bn(V, X, dm1(X, tX.s, tX.e), h)
+let tlLb0 (V X : *) {tX : Trunc(X, 1)} (h : PB(V) -> X) : wlE(b0(V), tlLb(V, X, h)) == EQ(tlE10(V), h) := bnv0(V, X, dm1(X, tX.s, tX.e), h)
+let tlLb1 (V X : *) {tX : Trunc(X, 1)} (h : PB(V) -> X) : wlE(b1(V), tlLb(V, X, h)) == EQ(tlE11(V), h) := bnv1(V, X, dm1(X, tX.s, tX.e), h)
+-- 3. (unit) and (nat) compare a cell p of σ with K ; υ along equations 1 ; c ≡ K ; u at its ends.
+-- u is a leg, or a leg followed by maps t (tlKK, and tlCv for equations K ; u ≡ c)
+coh tWE (x y : *) (f g : x -> y) (e : f == g) (z : *) (t : y -> z) : comp(f, t) == comp(g, t)
+let tlW1 (V L : *) (k : V -> L) (Y : *) (x y : L -> Y) (r : x -> y) : comp(k, x) -> comp(k, y) := whiskL(k, r)
+let tlW1e (V L : *) (k : V -> L) (Y : *) (x y : L -> Y) (r : x == y) : comp(k, x) == comp(k, y) := wlE(k, r)
+let tlRR (V L : *) (K : V -> L) (X : *) (u : L -> X) (c : V -> X) (b : comp(K, u) == c) : comp(id(V), c) == comp(K, u) := tr(luE(c), sy(b))
+let tlKK (V L : *) (K : V -> L) (X : *) (u : L -> X) (c : V -> X) (a : comp(id(V), c) == comp(K, u)) (Y : *) (t : X -> Y) : comp(id(V), comp(c, t)) == comp(K, comp(u, t)) := tr(tr(sy(asE(id(V), c, t)), tWE(a, t)), asE(K, u, t))
+let tlCv (V L : *) (K : V -> L) (X : *) (u : L -> X) (c : V -> X) (b : comp(K, u) == c) (Y : *) (t : X -> Y) : comp(K, comp(u, t)) == comp(c, t) := Cv(b, t)
+coh tWE1b (x y : *) (f : x -> y) (z : *) (t : y -> z) : refl(comp(f, t)) == tWE(refl(f), t)
+con tWEc (x y : *) (f g : x -> y) (z : *) (t : y -> z) (e e' : f == g) (H : e == e') : tWE(e, t) == tWE(e', t) := rf3(tWE(e, t))
+con tWE1 (x y : *) (f : x -> y) (z : *) (t : y -> z) (e : f == f) (H : refl(f) == e) : refl(comp(f, t)) == tWE(e, t) := tWE1b(f, t)
+con tr2m (x y : *) (f g h l : x -> y) (a : f == g) (c : h == l) (m m' : g == h) (H : m == m') : tr(tr(a, m), c) == tr(tr(a, m'), c) := rf3(tr(tr(a, m), c))
+coh tA0 (V W : *) (f : V -> W) (X : *) (c : W -> X) (Y : *) (t : X -> Y) : refl(comp(f, comp(c, t))) == tr(tr(sy(asE(f, c, t)), refl(comp(comp(f, c), t))), asE(f, c, t))
+let tlKK1 (V X : *) (c : V -> X) (a : comp(id(V), c) == comp(id(V), c)) (H : refl(comp(id(V), c)) == a) (Y : *) (t : X -> Y) : refl(comp(id(V), comp(c, t))) == tlKK(V, V, id(V), X, c, c, a, Y, t)
+  := tr3(tA0(id(V), c, t), tr2m(sy(asE(id(V), c, t)), asE(id(V), c, t), tWE1(t, H)))
+let tlKKc (V L : *) (K : V -> L) (X : *) (u : L -> X) (c : V -> X) (a a' : comp(id(V), c) == comp(K, u)) (H : a == a') (Y : *) (t : X -> Y) : tlKK(V, L, K, X, u, c, a, Y, t) == tlKK(V, L, K, X, u, c, a', Y, t) := tr2m(sy(asE(id(V), c, t)), asE(K, u, t), tWEc(t, H))
+coh tKR (V L : *) (K : V -> L) (X : *) (u : L -> X) (c : V -> X) (b : comp(K, u) == c) (Y : *) (t : X -> Y) : tlKK(V, L, K, X, u, c, tlRR(V, L, K, X, u, c, b), Y, t) == tlRR(V, L, K, Y, comp(u, t), comp(c, t), Cv(b, t))
+let tlKKR (V L : *) (K : V -> L) (X : *) (u : L -> X) (c : V -> X) (b : comp(K, u) == c) (Y : *) (t : X -> Y) : tlKK(V, L, K, X, u, c, tlRR(V, L, K, X, u, c, b), Y, t) == tlRR(V, L, K, Y, comp(u, t), comp(c, t), tlCv(V, L, K, X, u, c, b, Y, t)) := tKR(b, t)
+-- the value at b : V -> D of an equation (E ; k) ; u ≡ c, from the one of k ; u ≡ c
+coh tCC (V D : *) (b : V -> D) (D2 : *) (E : D -> D2) (b' : V -> D2) (B : comp(b, E) == b') (L : *) (k : D2 -> L) (X : *) (u : L -> X) : comp(b, comp(comp(E, k), u)) == comp(b', comp(k, u))
+coh tI0a (V D : *) (b : V -> D) (D2 : *) (E : D -> D2) (L : *) (k : D2 -> L) (X : *) (u : L -> X) (g : D -> X) (n : comp(E, comp(k, u)) == g) : wlE(b, tr(asE(E, k, u), n)) == tr(wlE(b, asE(E, k, u)), wlE(b, n))
+coh tI0b (V D : *) (b : V -> D) (D2 : *) (E : D -> D2) (b' : V -> D2) (B : comp(b, E) == b') (L : *) (k : D2 -> L) (X : *) (u : L -> X) : tr(wlE(b, asE(E, k, u)), EQ(B, comp(k, u))) == tr(tCC(B, k, u), wlE(b', refl(comp(k, u))))
+let tlB1 (D : *) (E : D -> D) (L : *) (k : D -> L) (X : *) (u : L -> X) (n : comp(E, comp(k, u)) == comp(k, u)) : comp(comp(E, k), u) == comp(k, u) := tr(asE(E, k, u), n)
+let tlI0 (V D : *) (b : V -> D) (E : D -> D) (B : comp(b, E) == b) (L : *) (k : D -> L) (X : *) (u : L -> X) (n : comp(E, comp(k, u)) == comp(k, u)) (H : wlE(b, n) == EQ(B, comp(k, u))) : wlE(b, tlB1(D, E, L, k, X, u, n)) == tr(tCC(B, k, u), wlE(b, refl(comp(k, u))))
+  := tr3(tI0a(b, n), tr3(trc2(wlE(b, asE(E, k, u)), H), tI0b(B, k, u)))
+coh tSw (V D : *) (b : V -> D) (M : *) (K : D -> M) (X : *) (u : M -> X) (z : V -> X) (w : comp(b, comp(K, u)) == z) (Y : *) (t : X -> Y) : comp(b, comp(K, comp(u, t))) == comp(z, t)
+coh tI1a (V D : *) (b : V -> D) (M : *) (K : D -> M) (X : *) (u : M -> X) (c : D -> X) (a : comp(K, u) == c) (Y : *) (t : X -> Y) : wlE(b, Cv(a, t)) == tr(tSw(wlE(b, a), t), FG(b, c, t))
+con tI1c (V D : *) (b : V -> D) (M : *) (K : D -> M) (X : *) (u : M -> X) (c : D -> X) (Y : *) (t : X -> Y) (w w' : comp(b, comp(K, u)) == comp(b, c)) (H : w == w') : tr(tSw(w, t), FG(b, c, t)) == tr(tSw(w', t), FG(b, c, t)) := rf3(tr(tSw(w, t), FG(b, c, t)))
+coh tI1b (V D : *) (b : V -> D) (D2 : *) (E : D -> D2) (b' : V -> D2) (B : comp(b, E) == b') (L : *) (k : D2 -> L) (X : *) (u : L -> X) (c : D2 -> X) (a : comp(k, u) == c) (Y : *) (t : X -> Y) : tr(tSw(tr(tCC(B, k, u), wlE(b', a)), t), FG(b', c, t)) == tr(tCC(B, k, comp(u, t)), wlE(b', Cv(a, t)))
+let tlI1 (V D : *) (b : V -> D) (E : D -> D) (B : comp(b, E) == b) (L : *) (k : D -> L) (X : *) (u : L -> X) (c : D -> X) (g : comp(comp(E, k), u) == c) (a : comp(k, u) == c) (H : wlE(b, g) == tr(tCC(B, k, u), wlE(b, a))) (Y : *) (t : X -> Y)
+  : wlE(b, tlCv(D, L, comp(E, k), X, u, c, g, Y, t)) == tr(tCC(B, k, comp(u, t)), wlE(b, tlCv(D, L, k, X, u, c, a, Y, t)))
+  := tr3(tI1a(b, g, t), tr3(tI1c(t, H), tI1b(B, a, t)))
+-- 4. arrows and equations x -> y between maps x, y : L -> Y
+let tlCa (V Y : *) (x y x' y' : V -> Y) (p : x == x') (q : y == y') (a : x -> y) : x' -> y' := cj(p, q, a)
+coh tDa (x y : *) (f : x -> y) (p : f == f) (H : refl(f) == p) (g : x -> y) (q : g == g) (H' : refl(g) == q) (a : f -> g) : a == cj(p, q, a)
+let tlDa (V Y : *) (f g : V -> Y) (p : f == f) (H : refl(f) == p) (q : g == g) (H' : refl(g) == q) (a : f -> g) : a == cj(p, q, a) := tDa(H, H', a)
+coh tUa (V L : *) (K : V -> L) (Y : *) (x y : L -> Y) (r : x -> y) (x' : V -> Y) (g : comp(K, x) == x') (y' : V -> Y) (h : comp(K, y) == y') (s : x' -> y') (N : cj(g, h, whiskL(K, r)) == s) (p : comp(id(V), x') == comp(K, x)) (P : p == tlRR(V, L, K, Y, x, x', g)) (q : comp(id(V), y') == comp(K, y)) (Q : q == tlRR(V, L, K, Y, y, y', h)) : cj(p, q, whiskL(id(V), s)) == whiskL(K, r)
+let tlUa (V L : *) (K : V -> L) (Y : *) (x y : L -> Y) (r : x -> y) (x' : V -> Y) (g : comp(K, x) == x') (y' : V -> Y) (h : comp(K, y) == y') (s : x' -> y') (N : cj(g, h, whiskL(K, r)) == s) (p : comp(id(V), x') == comp(K, x)) (P : p == tlRR(V, L, K, Y, x, x', g)) (q : comp(id(V), y') == comp(K, y)) (Q : q == tlRR(V, L, K, Y, y, y', h)) : cj(p, q, whiskL(id(V), s)) == whiskL(K, r) := tUa(N, P, Q)
+coh tNaa (V D : *) (b : V -> D) (M : *) (K : D -> M) (Y : *) (x y : M -> Y) (r : x -> y) (x' : D -> Y) (g : comp(K, x) == x') (y' : D -> Y) (h : comp(K, y) == y') : whiskL(b, cj(g, h, whiskL(K, r))) == cj(wlE(b, g), wlE(b, h), whiskL(b, whiskL(K, r)))
+coh tNba (V D : *) (b : V -> D) (D2 : *) (E : D -> D2) (b' : V -> D2) (B : comp(b, E) == b') (L : *) (k : D2 -> L) (Y : *) (x y : L -> Y) (r : x -> y) (x' : D2 -> Y) (g : comp(k, x) == x') (y' : D2 -> Y) (h : comp(k, y) == y') : cj(tr(tCC(B, k, x), wlE(b', g)), tr(tCC(B, k, y), wlE(b', h)), whiskL(b, whiskL(comp(E, k), r))) == cj(wlE(b', g), wlE(b', h), whiskL(b', whiskL(k, r)))
+let tNa (V D : *) (b : V -> D) (E : D -> D) (B : comp(b, E) == b) (L : *) (k : D -> L) (Y : *) (x y : L -> Y) (r : x -> y) (x' y' : D -> Y) (g : comp(comp(E, k), x) == x') (a : comp(k, x) == x') (H : wlE(b, g) == tr(tCC(B, k, x), wlE(b, a))) (h : comp(comp(E, k), y) == y') (c : comp(k, y) == y') (I : wlE(b, h) == tr(tCC(B, k, y), wlE(b, c)))
+  : whiskL(b, cj(g, h, whiskL(comp(E, k), r))) == whiskL(b, cj(a, c, whiskL(k, r)))
+  := tr2(tNaa(b, r, g, h), tr2(cjp0(whiskL(b, whiskL(comp(E, k), r)), wlE(b, h), H), tr2(cjp1(whiskL(b, whiskL(comp(E, k), r)), tr(tCC(B, k, x), wlE(b, a)), I), tr2(tNba(B, r, a, c), sy2(tNaa(b, r, a, c))))))
+let tlNa (V : *) (E : PB(V) -> PB(V)) (B : comp(b0(V), E) == b0(V)) (B' : comp(b1(V), E) == b1(V)) (L : *) (k : PB(V) -> L) (Y : *) {tY : Trunc(Y, 1)} (x y : L -> Y) (r : x -> y) (x' y' : PB(V) -> Y)
+  (g : comp(comp(E, k), x) == x') (a : comp(k, x) == x') (H : wlE(b0(V), g) == tr(tCC(B, k, x), wlE(b0(V), a))) (H' : wlE(b1(V), g) == tr(tCC(B', k, x), wlE(b1(V), a)))
+  (h : comp(comp(E, k), y) == y') (c : comp(k, y) == y') (I : wlE(b0(V), h) == tr(tCC(B, k, y), wlE(b0(V), c))) (I' : wlE(b1(V), h) == tr(tCC(B', k, y), wlE(b1(V), c)))
+  : cj(g, h, whiskL(comp(E, k), r)) == cj(a, c, whiskL(k, r))
+  := uPB(V, Y, dc1(Y, tY.s, tY.e), dm1(Y, tY.s, tY.e), mR(Y, dc1(Y, tY.s, tY.e), dm1(Y, tY.s, tY.e)), x', y', cj(g, h, whiskL(comp(E, k), r)), cj(a, c, whiskL(k, r)), tNa(V, PB(V), b0(V), E, B, L, k, Y, x, y, r, x', y', g, a, H, h, c, I), tNa(V, PB(V), b1(V), E, B', L, k, Y, x, y, r, x', y', g, a, H', h, c, I'))
+let tlCe (V Y : *) (x y x' y' : V -> Y) (p : x == x') (q : y == y') (a : x == y) : x' == y' := cjQ(p, q, a)
+coh tDe (x y : *) (f : x -> y) (p : f == f) (H : refl(f) == p) (g : x -> y) (q : g == g) (H' : refl(g) == q) (a : f == g) : a == cjQ(p, q, a)
+let tlDe (V Y : *) (f g : V -> Y) (p : f == f) (H : refl(f) == p) (q : g == g) (H' : refl(g) == q) (a : f == g) : a == cjQ(p, q, a) := tDe(H, H', a)
+coh tUe (V L : *) (K : V -> L) (Y : *) (x y : L -> Y) (r : x == y) (x' : V -> Y) (g : comp(K, x) == x') (y' : V -> Y) (h : comp(K, y) == y') (s : x' == y') (N : cjQ(g, h, wlE(K, r)) == s) (p : comp(id(V), x') == comp(K, x)) (P : p == tlRR(V, L, K, Y, x, x', g)) (q : comp(id(V), y') == comp(K, y)) (Q : q == tlRR(V, L, K, Y, y, y', h)) : cjQ(p, q, wlE(id(V), s)) == wlE(K, r)
+let tlUe (V L : *) (K : V -> L) (Y : *) (x y : L -> Y) (r : x == y) (x' : V -> Y) (g : comp(K, x) == x') (y' : V -> Y) (h : comp(K, y) == y') (s : x' == y') (N : cjQ(g, h, wlE(K, r)) == s) (p : comp(id(V), x') == comp(K, x)) (P : p == tlRR(V, L, K, Y, x, x', g)) (q : comp(id(V), y') == comp(K, y)) (Q : q == tlRR(V, L, K, Y, y, y', h)) : cjQ(p, q, wlE(id(V), s)) == wlE(K, r) := tUe(N, P, Q)
+coh tNae (V D : *) (b : V -> D) (M : *) (K : D -> M) (Y : *) (x y : M -> Y) (r : x == y) (x' : D -> Y) (g : comp(K, x) == x') (y' : D -> Y) (h : comp(K, y) == y') : wlE(b, cjQ(g, h, wlE(K, r))) == cjQ(wlE(b, g), wlE(b, h), wlE(b, wlE(K, r)))
+coh tNbe (V D : *) (b : V -> D) (D2 : *) (E : D -> D2) (b' : V -> D2) (B : comp(b, E) == b') (L : *) (k : D2 -> L) (Y : *) (x y : L -> Y) (r : x == y) (x' : D2 -> Y) (g : comp(k, x) == x') (y' : D2 -> Y) (h : comp(k, y) == y') : cjQ(tr(tCC(B, k, x), wlE(b', g)), tr(tCC(B, k, y), wlE(b', h)), wlE(b, wlE(comp(E, k), r))) == cjQ(wlE(b', g), wlE(b', h), wlE(b', wlE(k, r)))
+let tNe (V D : *) (b : V -> D) (E : D -> D) (B : comp(b, E) == b) (L : *) (k : D -> L) (Y : *) (x y : L -> Y) (r : x == y) (x' y' : D -> Y) (g : comp(comp(E, k), x) == x') (a : comp(k, x) == x') (H : wlE(b, g) == tr(tCC(B, k, x), wlE(b, a))) (h : comp(comp(E, k), y) == y') (c : comp(k, y) == y') (I : wlE(b, h) == tr(tCC(B, k, y), wlE(b, c)))
+  : wlE(b, cjQ(g, h, wlE(comp(E, k), r))) == wlE(b, cjQ(a, c, wlE(k, r)))
+  := tr3(tNae(b, r, g, h), tr3(ecjp0(wlE(b, wlE(comp(E, k), r)), wlE(b, h), H), tr3(ecjp1(wlE(b, wlE(comp(E, k), r)), tr(tCC(B, k, x), wlE(b, a)), I), tr3(tNbe(B, r, a, c), sy3(tNae(b, r, a, c))))))
+let tlNe (V : *) (E : PB(V) -> PB(V)) (B : comp(b0(V), E) == b0(V)) (B' : comp(b1(V), E) == b1(V)) (L : *) (k : PB(V) -> L) (Y : *) {tY : Trunc(Y, 1)} (x y : L -> Y) (r : x == y) (x' y' : PB(V) -> Y)
+  (g : comp(comp(E, k), x) == x') (a : comp(k, x) == x') (H : wlE(b0(V), g) == tr(tCC(B, k, x), wlE(b0(V), a))) (H' : wlE(b1(V), g) == tr(tCC(B', k, x), wlE(b1(V), a)))
+  (h : comp(comp(E, k), y) == y') (c : comp(k, y) == y') (I : wlE(b0(V), h) == tr(tCC(B, k, y), wlE(b0(V), c))) (I' : wlE(b1(V), h) == tr(tCC(B', k, y), wlE(b1(V), c)))
+  : cjQ(g, h, wlE(comp(E, k), r)) == cjQ(a, c, wlE(k, r))
+  := KB(V, Y, dc1(Y, tY.s, tY.e), dm1(Y, tY.s, tY.e), x', y', cjQ(g, h, wlE(comp(E, k), r)), cjQ(a, c, wlE(k, r)), tNe(V, PB(V), b0(V), E, B, L, k, Y, x, y, r, x', y', g, a, H, h, c, I), tNe(V, PB(V), b1(V), E, B', L, k, Y, x, y, r, x', y', g, a, H', h, c, I'))
+-- 5. 2-cells. tlV reads a 2-cell S -> T from K ; S -> K ; T, for the S and T of σ and of υ
+coh tCan (V Y : *) (x y : V -> Y) (S : x -> y) (x2 : V -> Y) (p : comp(id(V), x) == x2) (y2 : V -> Y) (q : comp(id(V), y) == y2) : cj(tr(sy(p), luE(x)), tr(sy(q), luE(y)), cj(p, q, whiskL(id(V), S))) == S
+let tlV (V Y : *) (x y : V -> Y) (S T : x -> y) (x2 y2 : V -> Y) (p : comp(id(V), x) == x2) (q : comp(id(V), y) == y2) (S2 T2 : x2 -> y2) (H : cj(p, q, whiskL(id(V), S)) == S2) (I : cj(p, q, whiskL(id(V), T)) == T2) (r : S2 -> T2) : S -> T
+  := cj2(tCan(S, p, q), tCan(T, p, q), cjm(tr(sy(p), luE(x)), tr(sy(q), luE(y)), cj2(sy2(H), sy2(I), r)))
+let tlVe (V Y : *) (x y : V -> Y) (S T : x -> y) (x2 y2 : V -> Y) (p : comp(id(V), x) == x2) (q : comp(id(V), y) == y2) (S2 T2 : x2 -> y2) (H : cj(p, q, whiskL(id(V), S)) == S2) (I : cj(p, q, whiskL(id(V), T)) == T2) (r : S2 == T2) : S == T
+  := tr2(sy2(tCan(S, p, q)), tr2(cja(tr(sy(p), luE(x)), tr(sy(q), luE(y)), tr2(H, tr2(r, sy2(I)))), tCan(T, p, q)))
+let tlW (V L : *) (k : V -> L) (Y : *) (x y : L -> Y) (S T : x -> y) (r : S -> T) : whiskL(k, S) -> whiskL(k, T) := wlA(k, r)
+let tlWe (V L : *) (k : V -> L) (Y : *) (x y : L -> Y) (S T : x -> y) (r : S == T) : whiskL(k, S) == whiskL(k, T) := wl3e(k, r)
+-- parallel cells of dimension 2 and 3 into Y
+let tlP2 (V Y : *) {tY : Trunc(Y, 1)} (x y : V -> Y) (f g : x -> y) (a b : f -> g) : a == b := gpar2(Y, V, dm1(Y, tY.s, tY.e), x, y, f, g, a, b)
+let tlP2e (V Y : *) {tY : Trunc(Y, 1)} (x y : V -> Y) (f g : x -> y) (a b : f == g) : a == b := hdu(V, Y, dc1(Y, tY.s, tY.e), dm1(Y, tY.s, tY.e), x, y, f, g, a, b)
+let tlP3 (V Y : *) {tY : Trunc(Y, 1)} (x y : V -> Y) (f g : x -> y) (a b : f -> g) (c d : a -> b) : c == d := gpar3(V, Y, dc1(Y, tY.s, tY.e), dm1(Y, tY.s, tY.e), x, y, f, g, a, b, c, d)
+let tlP3e (V Y : *) {tY : Trunc(Y, 1)} (x y : V -> Y) (f g : x -> y) (a b : f -> g) (c d : a == b) : c == d := U3(V, Y, dm1(Y, tY.s, tY.e), c, d)

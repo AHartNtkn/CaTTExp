@@ -1,6 +1,6 @@
 # Reading of `drawn-two-cells.md` §2
 
-*2026-12-30. Thread "Write 2-cells as string diagrams". An independent reading that tried to break Lemma 1, Proposition 2 and the paragraph "In the kernel". The test program shares no code with `tools/picture_layouts.py`.*
+*2026-12-30. Thread "Write 2-cells as string diagrams". An independent reading that tried to break Lemma 1, Proposition 2 and the paragraph "In the kernel". The test program (`checker/bench/pictures/section2.py`) shares no code with `tools/picture_layouts.py`.*
 
 **Verdict.** Lemma 1 and Proposition 2 hold. Three small steps are left implicit (§1). The paragraph "In the kernel" was an inference. §2 proves it, given that the kernel is sound in Cat_ω (E11).
 

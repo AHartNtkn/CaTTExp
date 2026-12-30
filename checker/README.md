@@ -27,6 +27,7 @@ cargo build --release
 ./cross-check.sh                                      # check the exported items with the rules of rocq/Kernel (about 5 min)
 CANON=1 ./cross-check.sh FILE.ktt                     # the same with the cells that --canon makes
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
+./bench/pictures/run.sh                               # random tests of string diagrams (S198)
 ```
 
 ## Vignette numbers

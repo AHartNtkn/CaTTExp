@@ -296,10 +296,6 @@ impl Checker {
             Some(f) => f,
             None => self.draw_comp(lay.at, lay.words().last().unwrap())?,
         };
-        if lay.src.is_empty() || lay.loose().is_some() {
-            let c = self.draw_chain(lay, from, to)?;
-            return self.draw_nest(&c.iter().flatten().copied().collect::<Vec<_>>(), from);
-        }
         let (lay, from, to, at) = self.draw_generic_one(lay, from, to)?;
         let c = self.draw_chain(&lay, from, to)?;
         let t = self.draw_nest(&c.iter().flatten().copied().collect::<Vec<_>>(), from)?;
@@ -342,17 +338,32 @@ impl Checker {
     /// that the variables stand for. In each layout after the first, the
     /// source word starts at a row of the first and stands `d` wires to the
     /// right there, and the target word ends at another row in the same way.
-    /// Wires that are glued by this are one variable. Every vertex has inputs
-    /// and outputs.
+    /// Wires that are glued by this are one variable. A row of k wires has
+    /// k + 1 regions, and a vertex leaves those at its two sides as they are.
     fn draw_generic(&mut self, lays: &[Layout], glue: &[(usize, usize, usize)]) -> R<Generic> {
         let gs: Vec<Graph> = lays.iter().map(|l| l.graph()).collect();
-        // wire e of layout k is the number off[k] + e. Regions: 2n and 2n + 1
-        // are the source and the target of wire n
+        // wire e of layout k is the number off[k] + e, and region i of its row
+        // n is the number roff[k][n] + i
         let mut off = vec![];
+        let mut roff: Vec<Vec<usize>> = vec![];
+        let mut places: Vec<TmId> = vec![];
         let mut wires: Vec<TmId> = vec![];
         for g in &gs {
             off.push(wires.len());
             wires.extend(g.edge.iter().copied());
+            let mut o = vec![];
+            for _ in &g.rows {
+                o.push(0);
+            }
+            roff.push(o);
+        }
+        for (k, l) in lays.iter().enumerate() {
+            for (n, w) in l.words().iter().enumerate() {
+                roff[k][n] = places.len();
+                for i in 0..=w.len() {
+                    places.push(self.draw_obj(l.at, w, i)?);
+                }
+            }
         }
         fn root(p: &[usize], mut x: usize) -> usize {
             while p[x] != x {
@@ -365,51 +376,68 @@ impl Checker {
             p[a.max(b)] = a.min(b);
         }
         let mut wp: Vec<usize> = (0..wires.len()).collect();
-        let mut rp: Vec<usize> = (0..2 * wires.len()).collect();
+        let mut rp: Vec<usize> = (0..places.len()).collect();
         for (k, &(start, stop, d)) in glue.iter().enumerate() {
             let g = &gs[k + 1];
-            for (row, at) in [(&g.rows[0], start), (g.rows.last().unwrap(), stop)] {
+            for (n, at) in [(0, start), (g.rows.len() - 1, stop)] {
+                let row = &g.rows[n];
+                if d + row.len() > gs[0].rows[at].len() {
+                    return Err("internal: a part of a drawing that does not fit".into());
+                }
+                for i in 0..=row.len() {
+                    join(&mut rp, roff[k + 1][n] + i, roff[0][at] + d + i);
+                }
                 for (i, e) in row.iter().enumerate() {
-                    let e0 = *gs[0].rows[at].get(d + i).ok_or("internal: a part of a drawing that does not fit")?;
+                    let e0 = gs[0].rows[at][d + i];
                     join(&mut wp, off[k + 1] + e, e0);
                 }
             }
         }
-        for n in 0..wires.len() {
-            let r = root(&wp, n);
-            join(&mut rp, 2 * n, 2 * r);
-            join(&mut rp, 2 * n + 1, 2 * r + 1);
-        }
-        for (g, o) in gs.iter().zip(&off) {
-            for row in &g.rows {
-                for w in row.windows(2) {
-                    join(&mut rp, 2 * (o + w[0]) + 1, 2 * (o + w[1]));
+        for ((l, g), o) in lays.iter().zip(&gs).zip(&roff) {
+            for (n, y) in l.layers.iter().enumerate() {
+                for i in 0..=y.pos {
+                    join(&mut rp, o[n] + i, o[n + 1] + i);
+                }
+                for i in y.pos + y.ins.len()..=g.rows[n].len() {
+                    join(&mut rp, o[n] + i, o[n + 1] + i - y.ins.len() + y.outs.len());
                 }
             }
-            for (i, u) in g.ins.iter().zip(&g.outs) {
-                join(&mut rp, 2 * (o + i[0]), 2 * (o + u[0]));
-                join(&mut rp, 2 * (o + i.last().unwrap()) + 1, 2 * (o + u.last().unwrap()) + 1);
+        }
+        // a wire of each class with a place in a row
+        let mut spot: HashMap<usize, usize> = HashMap::new();
+        for ((g, o), ro) in gs.iter().zip(&off).zip(&roff) {
+            for (row, ro) in g.rows.iter().zip(ro) {
+                for (i, e) in row.iter().enumerate() {
+                    let w = root(&wp, o + e);
+                    match spot.get(&w).copied() {
+                        None => {
+                            spot.insert(w, ro + i);
+                        }
+                        Some(x) => {
+                            join(&mut rp, x, ro + i);
+                            join(&mut rp, x + 1, ro + i + 1);
+                        }
+                    }
+                }
             }
         }
         let mut at: HashMap<VarId, TmId> = HashMap::new();
         let mut region: HashMap<usize, TmId> = HashMap::new();
         let mut wire: HashMap<usize, TmId> = HashMap::new();
+        for (n, o) in places.iter().enumerate() {
+            if root(&rp, n) == n {
+                let v = self.st.fresh_var("x", self.st.star);
+                at.insert(v, *o);
+                let t = self.st.var(v);
+                region.insert(n, t);
+            }
+        }
         for (n, w) in wires.iter().enumerate() {
             if root(&wp, n) != n {
                 continue;
             }
-            let ty = self.infer(*w)?;
-            let (_, x, y) = self.arr_parts(ty, "a wire")?;
-            let mut ends = vec![];
-            for (r, o) in [(root(&rp, 2 * n), x), (root(&rp, 2 * n + 1), y)] {
-                if !region.contains_key(&r) {
-                    let v = self.st.fresh_var("x", self.st.star);
-                    at.insert(v, o);
-                    let t = self.st.var(v);
-                    region.insert(r, t);
-                }
-                ends.push(region[&r]);
-            }
+            let x = spot[&n];
+            let ends = [region[&root(&rp, x)], region[&root(&rp, x + 1)]];
             let ty = self.map_ty(ends[0], ends[1]);
             let v = self.st.fresh_var("w", ty);
             at.insert(v, *w);
@@ -417,18 +445,18 @@ impl Checker {
             wire.insert(n, t);
         }
         let mut out = vec![];
-        for ((l, g), o) in lays.iter().zip(&gs).zip(&off) {
+        for (((l, g), o), ro) in lays.iter().zip(&gs).zip(&off).zip(&roff) {
             let get = |es: &[usize]| es.iter().map(|e| wire[&root(&wp, o + e)]).collect::<Vec<TmId>>();
             let src = get(&g.rows[0]);
-            let first = *g.rows[0].first().ok_or("internal: a drawing with no wires")?;
-            let x0 = region[&root(&rp, 2 * (o + first))];
+            let x0 = region[&root(&rp, ro[0])];
             let mut layers = vec![];
             for (n, y) in l.layers.iter().enumerate() {
                 let (ins, outs) = (get(&g.ins[n]), get(&g.outs[n]));
-                let x = region[&root(&rp, 2 * (o + g.ins[n][0]))];
+                let x = region[&root(&rp, ro[n] + y.pos)];
                 let ty = self.infer(y.cell)?;
                 let (_, f, h) = self.arr_parts(ty, "a vertex")?;
-                let (gf, gh) = (self.draw_rebracket(f, x, &ins)?, self.draw_rebracket(h, x, &outs)?);
+                let mut end = |t: TmId, own: &[TmId], new: &[TmId]| if own == [t] { Ok(new[0]) } else { self.draw_rebracket(t, x, new) };
+                let (gf, gh) = (end(f, &y.ins, &ins)?, end(h, &y.outs, &outs)?);
                 let hom = self.infer(gf)?;
                 let ty = self.st.arr(hom, gf, gh);
                 let v = self.st.fresh_var("v", ty);
@@ -550,14 +578,14 @@ impl Checker {
         };
         let hom = self.infer(f)?;
         let (pre, post) = (chain[..i].to_vec(), chain[j..].to_vec());
-        let around = |me: &mut Checker, mid: TmId| -> R<TmId> {
+        let around = |me: &mut Checker, pre: &[TmId], mid: TmId, post: &[TmId], f: TmId| -> R<TmId> {
             let mut t = mid;
             if !pre.is_empty() {
-                let p = me.draw_nest(&pre, f)?;
+                let p = me.draw_nest(pre, f)?;
                 t = me.comp(p, t)?;
             }
             if !post.is_empty() {
-                let q = me.draw_nest(&post, f)?;
+                let q = me.draw_nest(post, f)?;
                 t = me.comp(t, q)?;
             }
             Ok(t)
@@ -567,18 +595,19 @@ impl Checker {
         next.extend(&post);
         let mut acc = acc;
         for (from, to, cells) in [(true, false, chain.clone()), (false, false, vec![]), (false, true, next.clone())] {
+            if (from || to) && cells.is_empty() {
+                continue;
+            }
             let t = if from || to {
-                // the 2-cells and the maps between them are kept whole
-                let mut whole = cells.clone();
-                for c in &cells {
-                    let ty = self.infer(*c)?;
-                    let (_, s, u) = self.arr_parts(ty, "a layer")?;
-                    whole.extend([s, u]);
-                }
-                let flat = self.draw_nest(&cells, f)?;
-                let mid = self.draw_nest(&cells[i..cells.len() - post.len()], f)?;
-                let split = around(self, mid)?;
-                if from { self.draw_coh(flat, split, &whole)? } else { self.draw_coh(split, flat, &whole)? }
+                // the 2-cells and the maps between them are variables
+                let (gen, g, at) = self.draw_line(&cells)?;
+                let flat = self.draw_nest(&gen, g)?;
+                let (l, r) = (i, gen.len() - post.len());
+                let mid = if l == r && l > 0 { self.draw_ends(gen[l - 1])?.1 } else { g };
+                let mid = self.draw_nest(&gen[l..r], mid)?;
+                let split = around(self, &gen[..l], mid, &gen[r..], g)?;
+                let t = if from { self.draw_coh(flat, split, &[])? } else { self.draw_coh(split, flat, &[])? };
+                self.st.subst_tm(t, &at, &mut HashMap::new())
             } else {
                 let mut t = phi;
                 if !pre.is_empty() {
@@ -597,6 +626,122 @@ impl Checker {
         Ok(acc)
     }
 
+    /// 2-cells that can be composed, as new variables, with the source of the
+    /// first one: a line m₀ → m₁ → … between new maps x → y. So a coherence
+    /// between their composites does not depend on what they are; an end can
+    /// be an identity, or occur twice.
+    fn draw_line(&mut self, cells: &[TmId]) -> R<(Vec<TmId>, TmId, HashMap<VarId, TmId>)> {
+        let mut at: HashMap<VarId, TmId> = HashMap::new();
+        let (s, _) = self.draw_ends(*cells.first().ok_or("internal: an empty line of 2-cells")?)?;
+        let ty = self.infer(s)?;
+        let (_, x, y) = self.arr_parts(ty, "a layer")?;
+        let mut new = |me: &mut Checker, name: &str, ty: TyId, t: TmId| {
+            let v = me.st.fresh_var(name, ty);
+            at.insert(v, t);
+            me.st.var(v)
+        };
+        let star = self.st.star;
+        let (gx, gy) = (new(self, "x", star, x), new(self, "y", star, y));
+        let hom = self.st.arr(star, gx, gy);
+        let first = new(self, "f", hom, s);
+        let mut m = first;
+        let mut out = vec![];
+        for c in cells {
+            let u = self.draw_ends(*c)?.1;
+            let n = new(self, "f", hom, u);
+            let ty = self.st.arr(hom, m, n);
+            out.push(new(self, "c", ty, *c));
+            m = n;
+        }
+        Ok((out, first, at))
+    }
+
+    /// The wires on the left and on the right of the vertex v in a whiskering
+    /// t of it.
+    fn draw_peel(&mut self, t: TmId, v: TmId) -> R<(Vec<TmId>, Vec<TmId>)> {
+        if t == v {
+            return Ok((vec![], vec![]));
+        }
+        if let Tm::Coh(h, args) = self.st.tmd(t).clone() {
+            if h == self.canon["whiskL"] {
+                let (l, r) = self.draw_peel(args[6], v)?;
+                let mut w = self.draw_word(args[2])?.1;
+                w.extend(l);
+                return Ok((w, r));
+            }
+            if h == self.canon["whiskR"] {
+                let (l, mut r) = self.draw_peel(args[4], v)?;
+                r.extend(self.draw_word(args[6])?.1);
+                return Ok((l, r));
+            }
+        }
+        Err("internal: a layer that is not a whiskering of its vertex".into())
+    }
+
+    /// The whiskering t of v with v replaced by v2 and the wires beside it by
+    /// l, which starts at the object x, and r.
+    fn draw_regen(&mut self, t: TmId, v: TmId, v2: TmId, x: TmId, l: &[TmId], r: &[TmId]) -> R<TmId> {
+        if t == v {
+            return Ok(v2);
+        }
+        let Tm::Coh(h, args) = self.st.tmd(t).clone() else { return Err("internal: a layer that is not a whiskering of its vertex".into()) };
+        if h == self.canon["whiskL"] {
+            let n = self.draw_word(args[2])?.1.len();
+            let f = self.draw_rebracket(args[2], x, &l[..n])?;
+            let y = self.draw_obj(x, l, n)?;
+            let c = self.draw_regen(args[6], v, v2, y, &l[n..], r)?;
+            return self.whisk_l(f, c);
+        }
+        let n = r.len() - self.draw_word(args[6])?.1.len();
+        let c = self.draw_regen(args[4], v, v2, x, l, &r[..n])?;
+        let s = self.draw_ends(c)?.0;
+        let ty = self.infer(s)?;
+        let y = self.arr_parts(ty, "a layer")?.2;
+        let g = self.draw_rebracket(args[6], y, &r[n..])?;
+        self.whisk_r(c, g)
+    }
+
+    /// l and x are the vertex v with the same wires beside it in two
+    /// bracketings: rebracketings p and q, empty if there is nothing to do,
+    /// and the coherence p · l · q → x (None if l is x). It is made for new
+    /// wires at each place. An empty side of v is one new wire, for the
+    /// identity.
+    fn draw_reframe(&mut self, l: TmId, x: TmId, v: TmId) -> R<(Vec<TmId>, Vec<TmId>, Option<TmId>)> {
+        if l == x {
+            return Ok((vec![], vec![], None));
+        }
+        let (left, right) = self.draw_peel(l, v)?;
+        let (s, u) = self.draw_ends(v)?;
+        let (mut ins, mut outs) = (self.draw_word(s)?.1, self.draw_word(u)?.1);
+        if ins.is_empty() {
+            ins = vec![s];
+        }
+        if outs.is_empty() {
+            outs = vec![u];
+        }
+        let sl = self.draw_ends(l)?.0;
+        let ty = self.infer(sl)?;
+        let at = self.arr_parts(ty, "a layer")?.1;
+        let mut src = left.clone();
+        src.extend(&ins);
+        src.extend(&right);
+        let lay = Layout { at, src, layers: vec![Layer { pos: left.len(), cell: v, ins, outs }] };
+        let mut g = self.draw_generic(&[lay], &[])?;
+        let n = g.lays.pop().unwrap();
+        let (gl, gr) = (&n.src[..left.len()], &n.src[n.src.len() - right.len()..]);
+        let c = n.layers[0].cell;
+        let (l2, x2) = (self.draw_regen(l, v, c, n.at, gl, gr)?, self.draw_regen(x, v, c, n.at, gl, gr)?);
+        let ((sl, tl), (sx, tx), (sv, tv)) = (self.draw_ends(l2)?, self.draw_ends(x2)?, self.draw_ends(c)?);
+        let (p, q) = (self.draw_maps(sx, sl, &[sv])?, self.draw_maps(tl, tx, &[tv])?);
+        let mut seg = p.clone();
+        seg.push(l2);
+        seg.extend(&q);
+        let whole = self.draw_nest(&seg, sx)?;
+        let phi = self.draw_coh(whole, x2, &[c, sv, tv])?;
+        let mut back = |ts: Vec<TmId>| ts.into_iter().map(|t| self.st.subst_tm(t, &g.at, &mut HashMap::new())).collect::<Vec<_>>();
+        Ok((back(p), back(q), Some(back(vec![phi])[0])))
+    }
+
     /// The ends of a 2-cell.
     fn draw_ends(&mut self, c: TmId) -> R<(TmId, TmId)> {
         let ty = self.infer(c)?;
@@ -610,17 +755,9 @@ impl Checker {
     /// and the cells at even places rebracket maps.
     fn draw_convert(&mut self, acc: Option<TmId>, chain: &mut Vec<TmId>, first: usize, a: &[Vec<TmId>], b: &[Vec<TmId>], vs: &[TmId]) -> R<Option<TmId>> {
         let mut acc = acc;
-        // p · a[2i + 1] · q → b[2i + 1], where p and q keep the ends of the
-        // vertex whole
         let mut sides = vec![];
         for (i, v) in vs.iter().enumerate() {
-            let (l, x) = (a[2 * i + 1][0], b[2 * i + 1][0]);
-            let ((sl, tl), (sx, tx), (sv, tv)) = (self.draw_ends(l)?, self.draw_ends(x)?, self.draw_ends(*v)?);
-            let hom = self.infer(sl)?;
-            let mut to = |p: TmId, q: TmId, k: TmId| -> R<Vec<TmId>> {
-                if p == q { Ok(vec![]) } else { Ok(vec![self.insert_head_coarse(hom, p, q, [k].into_iter().collect())?]) }
-            };
-            sides.push((to(sx, sl, sv)?, to(tl, tx, tv)?));
+            sides.push(self.draw_reframe(a[2 * i + 1][0], b[2 * i + 1][0], *v)?);
         }
         let m = vs.len();
         let wide: Vec<Vec<TmId>> = (0..=m)
@@ -638,31 +775,22 @@ impl Checker {
             acc = self.draw_put(acc, chain, at, &a[2 * i], &wide[i])?;
         }
         for i in (0..m).rev() {
-            let (l, x) = (a[2 * i + 1][0], b[2 * i + 1][0]);
-            if l == x {
-                continue;
-            }
-            let (p, q) = &sides[i];
-            let mut seg = p.clone();
-            seg.push(l);
-            seg.extend(q);
-            let (sv, tv) = self.draw_ends(vs[i])?;
-            let f = self.draw_ends(seg[0])?.0;
-            let whole = self.draw_nest(&seg, f)?;
-            let phi = self.draw_coh(whole, x, &[vs[i], sv, tv])?;
+            let (p, q, Some(phi)) = &sides[i] else { continue };
+            let x = b[2 * i + 1][0];
             let at = first + (0..i).map(|t| wide[t].len() + 1).sum::<usize>() + wide[i].len() - p.len();
-            acc = self.draw_replace(acc, chain, at, at + seg.len(), &[x], phi)?;
+            acc = self.draw_replace(acc, chain, at, at + p.len() + 1 + q.len(), &[x], *phi)?;
         }
         Ok(acc)
     }
 
-    /// Maps rebracketed from p to q, as a list of at most one cell.
-    fn draw_maps(&mut self, p: TmId, q: TmId) -> R<Vec<TmId>> {
+    /// Maps rebracketed from p to q, as a list of at most one cell. The
+    /// composites in `whole` are not taken apart.
+    fn draw_maps(&mut self, p: TmId, q: TmId, whole: &[TmId]) -> R<Vec<TmId>> {
         if p == q {
             return Ok(vec![]);
         }
         let hom = self.infer(p)?;
-        Ok(vec![self.insert_head_coarse(hom, p, q, Default::default())?])
+        Ok(vec![self.insert_head_coarse(hom, p, q, whole.iter().copied().collect())?])
     }
 
     /// The part of a chain with the vertices n..n + m: its first place in the
@@ -707,7 +835,7 @@ impl Checker {
         let (first, part, start, stop) = self.draw_part(&old, n, 2, from)?;
         let (_, part2, _, _) = self.draw_part(&new, n, 2, from)?;
         let (sx, tx) = (self.draw_ends(x1)?.0, self.draw_ends(x2)?.1);
-        let (r0, r1) = (self.draw_maps(start, sx)?, self.draw_maps(tx, stop)?);
+        let (r0, r1) = (self.draw_maps(start, sx, &[])?, self.draw_maps(tx, stop, &[])?);
         let mut chain: Vec<TmId> = old.iter().flatten().copied().collect();
         let xs = [r0.clone(), vec![x1], vec![], vec![x2], r1.clone()];
         let ys = [r0.clone(), vec![y1], vec![], vec![y2], r1];
@@ -733,7 +861,7 @@ impl Checker {
             let phi = self.draw_coh(p, q, &[])?;
             return self.draw_replace(acc, chain, at, at + old.len(), new, phi);
         }
-        // the identity next to a neighbour, whose ends are kept whole; then
+        // the identity next to a neighbour; then
         // the identity and the rebracketings are cells between maps only
         let gone = new.is_empty();
         let len = old.len();
@@ -746,18 +874,22 @@ impl Checker {
         }
         let before = at + len == chain.len();
         let c = if before { chain[at - 1] } else { chain[at + len] };
-        let ty = self.infer(c)?;
-        let (_, s, u) = self.arr_parts(ty, "a layer")?;
-        let one = self.id(if before { u } else { s })?;
-        let pair = if before { [c, one] } else { [one, c] };
-        let both = self.draw_nest(&pair, s)?;
+        let (gen, _, vars) = self.draw_line(&[c])?;
+        let mut two = |c: TmId| -> R<([TmId; 2], TmId)> {
+            let (s, u) = self.draw_ends(c)?;
+            let one = self.id(if before { u } else { s })?;
+            let pair = if before { [c, one] } else { [one, c] };
+            Ok((pair, self.draw_nest(&pair, s)?))
+        };
+        let (pair, both) = (two(c)?.0, two(gen[0])?.1);
+        let one = if before { pair[1] } else { pair[0] };
+        let phi = if gone { self.draw_coh(both, gen[0], &[])? } else { self.draw_coh(gen[0], both, &[])? };
+        let phi = self.st.subst_tm(phi, &vars, &mut HashMap::new());
         let lo = if before { at - 1 } else { at };
         if gone {
             let acc = self.draw_put(acc, chain, at, old, &[one])?;
-            let phi = self.draw_coh(both, c, &[c, s, u])?;
             self.draw_replace(acc, chain, lo, lo + 2, &[c], phi)
         } else {
-            let phi = self.draw_coh(c, both, &[c, s, u])?;
             let acc = self.draw_replace(acc, chain, lo, lo + 1, &pair, phi)?;
             self.draw_put(acc, chain, at, &[one], new)
         }
@@ -873,11 +1005,6 @@ impl Checker {
         let (_, rfrom, rto) = self.arr_parts(rh, "rewrite")?;
         let (p, q) = (self.read_layout(u)?, self.read_layout(v)?);
         let (a, b) = (self.read_layout(ru)?, self.read_layout(rv)?);
-        for l in [&p, &q, &a, &b] {
-            if let Some(x) = l.loose() {
-                return Err(format!("rewrite is for pictures in which every vertex has a wire above and a wire below, and {} has not. Use rw", self.pp(x.cell)));
-            }
-        }
         let m = a.layers.len();
         if m == 0 {
             return Err(format!("the source of {} has no 2-cell in it, so it does not say where to rewrite", self.pp(r)));
@@ -975,7 +1102,7 @@ impl Checker {
         }
         let (wa, wb) = self.draw_ends(phi)?;
         let (s, e) = self.draw_ends(wa)?;
-        let (r0, r1) = (self.draw_maps(start, s)?, self.draw_maps(e, stop)?);
+        let (r0, r1) = (self.draw_maps(start, s, &[])?, self.draw_maps(e, stop, &[])?);
         // each cell of the two drawings with the wires beside it
         let mut beside = |c: &[Option<TmId>]| -> R<Vec<Vec<TmId>>> {
             let mut out = vec![];
@@ -998,21 +1125,51 @@ impl Checker {
         let mut chain = list(&old);
         let mut acc = self.draw_convert(None, &mut chain, first, &part, &framed(&xa), &cells(&ga))?;
         let at = first + r0.len();
-        // the wires beside a composite, and beside each of its cells
-        let mut whole = |me: &mut Checker, c: &[Option<TmId>], x: &[Vec<TmId>], w: TmId, back: bool| -> R<(TmId, usize)> {
-            let mut keep = list(c);
-            for k in list(c) {
-                let (s, u) = me.draw_ends(k)?;
-                keep.extend([s, u]);
+        // the wires beside a composite, and beside each of its cells; the
+        // cells and the two words of wires are variables
+        let whole = |me: &mut Checker, c: &[Option<TmId>], w: TmId, back: bool| -> R<(TmId, usize)> {
+            let (gen, f, mut vars) = me.draw_line(&list(c))?;
+            let ty = me.infer(f)?;
+            let (_, x, y) = me.arr_parts(ty, "a layer")?;
+            let mut sides = [None, None];
+            for (k, own) in [&left, &right].into_iter().enumerate() {
+                let Some(f) = own.first() else { continue };
+                let ty = me.infer(*f)?;
+                let o = me.arr_parts(ty, "a wire")?.1;
+                let t = me.draw_comp(o, own)?;
+                let end = if k == 0 { o } else { me.draw_obj(o, own, own.len())? };
+                let v = me.st.fresh_var("x", star);
+                vars.insert(v, end);
+                let v = me.st.var(v);
+                let ty = if k == 0 { me.map_ty(v, x) } else { me.map_ty(y, v) };
+                let h = me.st.fresh_var("w", ty);
+                vars.insert(h, t);
+                sides[k] = Some(me.st.var(h));
             }
-            let x: Vec<TmId> = x.concat();
-            let y = me.draw_nest(&x, s)?;
-            Ok((if back { me.draw_coh(w, y, &keep)? } else { me.draw_coh(y, w, &keep)? }, x.len()))
+            let beside = |me: &mut Checker, mut t: TmId| -> R<TmId> {
+                if let Some(h) = sides[1] {
+                    t = me.whisk_r(t, h)?;
+                }
+                if let Some(h) = sides[0] {
+                    t = me.whisk_l(h, t)?;
+                }
+                Ok(t)
+            };
+            let one = me.draw_nest(&gen, f)?;
+            let one = beside(me, one)?;
+            let each = gen.iter().map(|t| beside(me, *t)).collect::<R<Vec<_>>>()?;
+            let s = me.draw_ends(each[0])?.0;
+            let all = me.draw_nest(&each, s)?;
+            let t = if back { me.draw_coh(one, all, &[])? } else { me.draw_coh(all, one, &[])? };
+            if me.st.subst_tm(one, &vars, &mut HashMap::new()) != w {
+                return Err("internal: a rewrite with other wires beside it".into());
+            }
+            Ok((me.st.subst_tm(t, &vars, &mut HashMap::new()), each.len()))
         };
-        let (c1, len) = whole(self, &ca, &xa, wa, false)?;
+        let (c1, len) = whole(self, &ca, wa, false)?;
         acc = self.draw_replace(acc, &mut chain, at, at + len, &[wa], c1)?;
         acc = self.draw_replace(acc, &mut chain, at, at + 1, &[wb], phi)?;
-        let (c2, _) = whole(self, &cb, &xb, wb, true)?;
+        let (c2, _) = whole(self, &cb, wb, true)?;
         acc = self.draw_replace(acc, &mut chain, at, at + 1, &xb.concat(), c2)?;
         acc = self.draw_convert(acc, &mut chain, first, &framed(&xb), &part2, &cells(&gb))?;
         if chain != list(&new) {
@@ -1020,6 +1177,74 @@ impl Checker {
         }
         let start = self.draw_term(p, Some(from), Some(to))?;
         self.draw_between(hom, u, start, acc, &g.at, v)
+    }
+
+    /// The drags from p to q for a picture in which every vertex has inputs
+    /// and outputs: vertex n is moved past vertex n + 1 for each n listed.
+    fn drag_path(&mut self, p: &Layout, q: &Layout) -> R<Vec<usize>> {
+        let mut m = self.same_picture(p, q)?;
+        if let Some(why) = self.drag_blocked(p, &m) {
+            return Err(format!("there is no drag: {}", why));
+        }
+        // m is a permutation; every descent of it is a drag that is wanted
+        let mut out = vec![];
+        while let Some(n) = (0..m.len().saturating_sub(1)).find(|&n| m[n] > m[n + 1]) {
+            m.swap(n, n + 1);
+            out.push(n);
+        }
+        Ok(out)
+    }
+
+    /// The same for any picture. A vertex without inputs or outputs has no
+    /// fixed side (§5), so this tries all drags, shortest sequences first.
+    fn drag_search(&mut self, p: &Layout, q: &Layout) -> R<Vec<usize>> {
+        const MOST: usize = 20000;
+        let n = p.layers.len();
+        if !self.same_word(&p.src, &q.src) || n != q.layers.len() {
+            return Err("the two ends are layouts of different pictures: they do not have the same wires at the source and the same number of vertices".into());
+        }
+        // which vertices of p are the vertex at each height of q
+        let mut same = vec![vec![false; n]; n];
+        for (i, l) in p.layers.iter().enumerate() {
+            for (j, k) in q.layers.iter().enumerate() {
+                same[i][j] = self.ax_eq(l.cell, k.cell)?;
+            }
+        }
+        // a layout: the vertices of p in order, with their places
+        let start: Vec<(usize, usize)> = p.layers.iter().enumerate().map(|(i, l)| (i, l.pos)).collect();
+        let mut seen: HashMap<Vec<(usize, usize)>, ()> = HashMap::new();
+        seen.insert(start.clone(), ());
+        let mut all = vec![(start, 0, 0)];
+        let mut k = 0;
+        while k < all.len() {
+            let now = all[k].0.clone();
+            if now.iter().enumerate().all(|(h, &(v, pos))| same[v][h] && pos == q.layers[h].pos) {
+                let mut out = vec![];
+                while k > 0 {
+                    out.push(all[k].2);
+                    k = all[k].1;
+                }
+                out.reverse();
+                return Ok(out);
+            }
+            for h in 0..n.saturating_sub(1) {
+                let ((b, bp), (a, ap)) = (now[h], now[h + 1]);
+                let la = &p.layers[a];
+                if ap + la.ins.len() <= bp {
+                    let mut next = now.clone();
+                    next[h] = (a, ap);
+                    next[h + 1] = (b, bp + la.outs.len() - la.ins.len());
+                    if seen.insert(next.clone(), ()).is_none() {
+                        all.push((next, k, h));
+                    }
+                }
+            }
+            if all.len() > MOST {
+                return Err(format!("no drag found: after {} layouts the second end was not reached", MOST));
+            }
+            k += 1;
+        }
+        Err(format!("there is no drag: from the first layout, moving the right one of two vertices past the left one reaches {} layouts, and the second is not one of them", all.len()))
     }
 
     /// The cell between two layouts of one picture: a composite of drags.
@@ -1030,24 +1255,14 @@ impl Checker {
         };
         let (_, from, to) = self.arr_parts(hom, "drag")?;
         let (p, q) = (self.read_layout(u)?, self.read_layout(v)?);
-        for l in [&p, &q] {
-            if let Some(x) = l.loose() {
-                return Err(format!("drag is for pictures in which every vertex has a wire above and a wire below, and {} has not. Write the interchangers one at a time", self.pp(x.cell)));
-            }
-        }
-        let mut m = self.same_picture(&p, &q)?;
-        if let Some(why) = self.drag_blocked(&p, &m) {
-            return Err(format!("there is no drag: {}", why));
-        }
+        let path = if p.loose().is_some() || q.loose().is_some() { self.drag_search(&p, &q)? } else { self.drag_path(&p, &q)? };
         let mut acc: Option<TmId> = None;
         let mut steps = 0;
         let (mut gp, gfrom, gto, at) = self.draw_generic_one(&p, from, to)?;
-        // m is a permutation; every descent of it is a drag that is wanted
-        while let Some(n) = (0..m.len().saturating_sub(1)).find(|&n| m[n] > m[n + 1]) {
+        for n in path {
             let (t, next) = self.draw_step(&gp, n, gfrom, gto)?;
             acc = self.draw_then(acc, t)?;
             gp = next;
-            m.swap(n, n + 1);
             steps += 1;
         }
         let start = self.draw_term(&p, Some(from), Some(to))?;
@@ -1190,7 +1405,7 @@ impl Checker {
 
     /// The display of a 2-cell, or of the two ends of a cell between 2-cells.
     pub fn draw_report(&mut self, t: Option<TmId>, ty: TyId) -> Option<String> {
-        let mut show = |me: &mut Checker, head: String, l: &Layout| {
+        let show = |me: &mut Checker, head: String, l: &Layout| {
             let mut s = format!("{}  ({})", head, me.layout_status(l));
             for x in me.layout_picture(l) {
                 s.push_str("\n          ");

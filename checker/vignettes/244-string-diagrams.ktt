@@ -53,6 +53,10 @@ section monoid (x : *) (f : x -> x) (m : comp(f, f) -> f) (e : id(x) -> f)
   -- e has no wire below it, so its picture needs heights
   let left_unit : comp(id(x), f) -> f := layers{ e _ ; m }
   fail "e in a drawing without heights" : comp(id(x), f) -> f := draw{ e _ ; m }
+  -- rewrite and drag also take such vertices
+  check "the unit under a product" (lu : layers{ e f ; m } -> id2(f)) : layers{ e f f ; m _ ; m } -> layers{ m } := rewrite(lu)
+  check "two units" : layers{ e ; e _ } -> layers{ e ; _ e } := drag
+  fail "two units, back" : layers{ e ; _ e } -> layers{ e ; e _ } := drag
 end monoid
 -- f(f(ff)) to ((ff)f)f, the side of the pentagon with an interchange. The first
 -- rewrite ends with the two m's side by side, the right one first.

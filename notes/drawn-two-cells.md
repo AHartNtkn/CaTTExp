@@ -120,7 +120,7 @@ What the paper says is unchecked (see the top). The right column is my inference
 
 ## 7. What is left
 
-S198 in [`open-issues.md`](open-issues.md): pictures with a vertex that has no inputs or no outputs in `drag` and `rewrite`, and drags whose ends are written by hand.
+S198 in [`open-issues.md`](open-issues.md): drags whose ends are written by hand.
 
 ## 8. The notation in the checker
 
@@ -130,7 +130,7 @@ All of this is in the surface part of `kcheck` (`checker/src/draw.rs`, `checker/
 |---|---|
 | `layers{ row ; row ; … }` | A picture with heights. A row lists its wires and vertices from left to right, and the first row happens first. In a row with several vertices the right one is first. |
 | `draw{ row ; row ; … }` | A picture without heights. It is the layout ∂⁻ of §2, however the rows are written. It is refused if a vertex has no inputs or no outputs. |
-| `drag` | At a goal P → Q between two layouts of one picture: the composite of drags. If there is none, the message names two vertices in the wrong order. |
+| `drag` | At a goal P → Q between two layouts of one picture: the composite of drags. If there is none, the message names two vertices in the wrong order. If a vertex has no inputs or no outputs, the criterion of §2 does not apply, and all sequences of drags are tried, up to 20,000 layouts. |
 | `rewrite(R)` | R : A → B is a 3-cell between two pictures. At a goal P → Q, the vertices of A stand at consecutive heights in P, and Q is P with B in their place. **All other vertices keep their heights.** |
 | `kcheck --draw FILE` | Prints each 2-cell, and both ends of each 3-cell, as a picture, and says if it is the layout that `draw{ … }` means. |
 
@@ -151,9 +151,9 @@ layers{ f f m ; f m ; m }
 
 The step in the middle is an interchange, and the notation shows it. If `as` goes the other way, the drag that this side would need does not exist, and `drag` says so. So the direction of the associativity cell matters for a lax monoid.
 
-**How the term is made.** A drag is first made over fresh variables for all regions, wires and vertices, and then substituted. Rebracketings are inserted one place at a time, with only the vertex beside them kept whole. One coherence for the whole layer is often refused, because a vertex can have a composite boundary.
+**How the term is made.** A drag is first made over fresh variables for all regions, wires and vertices, and then substituted. Rebracketings are inserted one place at a time, and each is again made over fresh variables for what stands at that place. One coherence for the whole layer is often refused, because a vertex can have a composite boundary, or an identity as boundary.
 
-**Test.** Random positive pictures in which wires and vertices are variables, on the final version:
+**Test.** `checker/bench/pictures/run.sh`. Random pictures in which wires and vertices are variables. The first four rows are for positive pictures.
 
 | Test | Result |
 |---|---|
@@ -161,5 +161,8 @@ The step in the middle is an interchange, and the notation shows it. If `as` goe
 | Drags that it excludes | 1,286 of 1,286 refused by `drag` |
 | `draw{ … }` from a random layout against ∂⁻ | the same term in all 420 pictures |
 | `rewrite(R)` at random places, with up to 4 vertices around R, also with an identity as the target | 3,200 of 3,200 accepted |
+| Drags with vertices without inputs or outputs, 2 to 5 vertices, where a separate search finds a sequence | 791 of 791 accepted |
+| The same, where that search finds none | 348 of 348 refused by `drag` |
+| `rewrite(R)` in pictures with such vertices | 630 of 630 accepted |
 
-**Limits.** `drag` and `rewrite` are for positive pictures. When the ends of a goal are not written as drawings, `drag` first inserts a coherence from them to the drawing. With the ends that `tools/picture_to_term.py` writes this fails for 19 of the 100 drags of §4, and the message proposes to write the end as `layers{ … }`.
+**Limits.** `draw{ … }` is for positive pictures only. When the ends of a goal are not written as drawings, `drag` first inserts a coherence from them to the drawing. With the ends that `tools/picture_to_term.py` writes this fails for 19 of the 100 drags of §4, and the message proposes to write the end as `layers{ … }`.

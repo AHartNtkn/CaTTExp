@@ -376,6 +376,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [r222-full-kernel.md](r222-full-kernel.md): conservativity under heads and binders.
 - [raw-homotopy-variable-form.md](raw-homotopy-variable-form.md): the homotopy theory those proofs use, for variable-form L.
 - [raw-inner-interchange-gray.md](raw-inner-interchange-gray.md): raw-parallel inner interchange is conservative over L.
+- [drawn-two-cells.md](drawn-two-cells.md): 2-cells drawn as string diagrams: the one layout that a picture stands for, which layouts have cells between them, and why one cannot rewrite in a box and forget the heights; with what arXiv 2612.47110, introduction and Parts II and III, suggests for us (unread).
 - [surface-producers.md](surface-producers.md): the surface's producers in the native checker.
 - [directed-rewriting.md](directed-rewriting.md): directed rewriting and the goal display.
 - [higher-whisker-distribution.md](higher-whisker-distribution.md): Pure conservativity for higher whisker distribution (D_j).

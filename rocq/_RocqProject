@@ -344,6 +344,7 @@ Facts/PlacesAmbientSliceSyntax.v
 Facts/PlacesAmbientPlacement.v
 Facts/PlacementBaseTransport.v
 Facts/PlacementCheckComplete.v
+Facts/NaturalityCheckComplete.v
 Facts/PostcompositionSubstitution.v
 Facts/PlacesAmbientCommaShape.v
 Facts/DiskProjectionSubstitution.v
@@ -410,9 +411,12 @@ Facts/NaturalityRank.v
 Facts/PointContractionRuleRank.v
 Facts/BaselessValueSourceFormation.v
 Facts/BaselessValueRowFormation.v
-Facts/CarrierContractionRuleRank.v
-Facts/OrderedCheckerRank.v
+Facts/RunCalls.v
 Facts/OrderedChecker.v
+Facts/OrderedSchedule.v
+Facts/OrderedStateRank.v
+Facts/OrderedStateDescent.v
+Facts/OrderedDecision.v
 Facts/ArrowBoundaryRank.v
 Facts/ArrowCompositionRank.v
 Facts/ArrowEndpointRank.v

@@ -22,6 +22,7 @@ Kernel/Rules.v
 Kernel/Unfolding.v
 Kernel/OperationHeads.v
 Kernel/Judgments.v
+Kernel/Displays.v
 Kernel/Renaming.v
 Kernel/Notions.v
 Statements.v
@@ -284,6 +285,9 @@ Facts/FillPremiseSubstitution.v
 Facts/FillSymbolFormation.v
 Facts/KernelSymbolFormation.v
 Facts/ResultTypeFormation.v
+Facts/DisplayBoundaries.v
+Facts/DisplayInputs.v
+Facts/DisplayedPresupposition.v
 Facts/SubstitutionFixedConstructors.v
 Facts/SubstitutionFixed.v
 Facts/ContractionTrace.v

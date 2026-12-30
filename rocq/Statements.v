@@ -1,5 +1,5 @@
 (* Statements in notes/conjectures/outbox/complete-rocq-formalization.md. *)
-From CaTTExp.Kernel Require Import CompactContext Judgments Notions OperationHeads PastingRules Renaming Scope Unfolding.
+From CaTTExp.Kernel Require Import CompactContext Displays Judgments Notions OperationHeads PastingRules Renaming Scope Unfolding.
 
 (* Thm 1 for the current judgments. Ambient renamings leave the target of a
    complete substitution fixed. Pasting and context contraction are intrinsic
@@ -74,6 +74,15 @@ Definition Thm4_term : Prop :=
   forall Σ Γ t A,
     definitions_ok Σ -> derivable Σ (j_tm Γ t A) ->
     derivable Σ (j_ctx Γ) /\ derivable Σ (j_ty Γ A).
+
+(* Typed parts and the contexts in which they occur. Context-free shape
+   tests contribute no type judgment. A standalone naturality test
+   contributes its typed data, while a contraction checks its motive type. *)
+Definition Thm4_parts : Prop :=
+  (forall Σ x y, definitions_ok Σ -> display_derivable Σ x ->
+    displayed_part Σ x y -> display_derivable Σ y) /\
+  (forall Σ J x y, definitions_ok Σ -> derivable Σ J ->
+    In x (judgment_displays J) -> displayed_part Σ x y -> display_derivable Σ y).
 
 (* Thm 5. Uniqueness of types, for any table of opaque definitions. *)
 Definition Thm5 : Prop :=

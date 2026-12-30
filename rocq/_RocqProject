@@ -10,6 +10,7 @@ Kernel/Coherence.v
 Kernel/PastingDeclarations.v
 Kernel/PastingRules.v
 Kernel/CompactContext.v
+Kernel/ContractionPresentation.v
 Kernel/Limits.v
 Kernel/Morphisms.v
 Kernel/Cones.v
@@ -45,6 +46,7 @@ Checker/CoherenceChoices.v
 Facts/SignatureSourceSubstitution.v
 Facts/ContractionTypedSupport.v
 Facts/StructuralStatementProofs.v
+Facts/StructuralStatementAudit.v
 Facts/CompleteSubstitution.v
 
 Facts/NaturalityPremises.v
@@ -642,6 +644,9 @@ Facts/PlanarRenamingAssignment.v
 Facts/SemanticTemplateValues.v
 Facts/SemanticTemplateTransport.v
 Facts/TypedSemanticCoherenceValue.v
+Facts/RepresentedValueRows.v
+Facts/AssignedArgumentRows.v
+Facts/SelectedTemplateEndpointRows.v
 Facts/NestedSemanticValues.v
 Facts/ContractedSemanticValues.v
 Facts/SemanticTemplateBoundary.v

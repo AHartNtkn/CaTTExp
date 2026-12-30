@@ -1,11 +1,11 @@
 (* Recursive certificates for geometric coherence evaluation. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation Wellfounded.Inverse_Image.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import AssignmentSemanticDiagram CoherenceDomain CoherenceEvalRank CoherenceRankRenaming CoherenceValueRenaming
+From CaTTExp.Facts Require Import AssignedArgumentRows AssignmentSemanticDiagram CoherenceDomain CoherenceEvalRank CoherenceRankRenaming CoherenceValueRenaming
   ContractedSCEquivariance ContractedSemanticValues ImageAssociativity
   ContractionChecks MapPreservingImageAssignment PlanarMapSubstitution PlanarRenamingAssignment PlanarSemanticAction PlanarStructureCorollaSeeds
   PlanarStructureMaps Presupposition ResultTypeFormation SemanticTemplateTransport SemanticTemplateValues SubstitutionInduction SubstitutionJudgment
-  SimultaneousWhiskValueImages TypedAssignedValues TypedOperationFreeValues TypedPlanarMapValues TypedSemanticCoherenceValue TypedValueUniqueness ValueImageSubstitution.
+  RepresentedValueRows SelectedTemplateEndpointRows SimultaneousWhiskValueImages TypedAssignedValues TypedOperationFreeValues TypedPlanarMapValues TypedSemanticCoherenceValue TypedValueUniqueness ValueImageSubstitution.
 Import ListNotations.
 
 Inductive nested_semantic_value : forall Γ U, planar (tyat Γ) U -> tm -> list gcell -> Prop :=
@@ -29,15 +29,24 @@ Inductive nested_semantic_value : forall Γ U, planar (tyat Γ) U -> tm -> list 
       (fun i => coherence_object_images s (ρ i))
       (assignment_diagram_rows (tyat Δ) (fun i => coherence_object_images s (ρ i))
         (compose_image_assignment v (planar_renaming_values (tyat Δ) ρ))) F ->
-    semantic_template_transport Δ (tyat Γ) T U ambient target (seq 0 (length Γ)) names (seq_NoDup _ _)
-      (fun i => coherence_object_images s (ρ i)) F B z w ->
-    (forall c, In c (rest st) -> exists argument,
-      nested_semantic_value Γ U target (at_ s c) argument /\ Permutation argument (v c)) ->
+    forall (transported : semantic_template_transport Δ (tyat Γ) T U ambient target (seq 0 (length Γ))
+      names (seq_NoDup _ _) (fun i => coherence_object_images s (ρ i)) F B z w),
+    (forall c, In c (rest st) ->
+      exists argument raw (represented : represented_term_value Γ U target (at_ s c)
+        (sub_ty (at_ s) (tyat Θ c)) raw),
+      nested_semantic_value Γ U target (at_ s c) argument /\ Permutation argument raw /\
+      represented_value_rows Γ U target _ _ raw represented
+        (assignment_diagram_rows (now Θ st) (coherence_object_images s) v c)) ->
     (forall k g C l r, B = cell k g C l r ->
-      (forall a, value_of (tyat Δ) (seq 0 (length Δ)) l a -> exists left,
-        nested_semantic_value Δ T ambient l left /\ Permutation left a) /\
-      (forall b, value_of (tyat Δ) (seq 0 (length Δ)) r b -> exists right,
-        nested_semantic_value Δ T ambient r right /\ Permutation right b)) ->
+      forall left right,
+      selected_transport_endpoints Δ (tyat Γ) T U ambient target (seq 0 (length Γ)) names (seq_NoDup _ _)
+        (fun i => coherence_object_images s (ρ i)) F B z w transported l r C left right ->
+      (exists a raw (represented : represented_term_value Δ T ambient l C raw),
+        nested_semantic_value Δ T ambient l a /\ Permutation a raw /\
+        represented_value_rows Δ T ambient l C raw represented left) /\
+      (exists b raw (represented : represented_term_value Δ T ambient r C raw),
+        nested_semantic_value Δ T ambient r b /\ Permutation b raw /\
+        represented_value_rows Δ T ambient r C raw represented right)) ->
     nested_semantic_value Γ U target (coh Θ A s) w.
 
 Local Lemma compact_coherence_endpoints_decrease Θ st A s ρ k g C l r :
@@ -101,17 +110,33 @@ Proof.
           unfold tyat. destruct (nth_error Θ c) as [D|] eqn:found.
           - exact (images c D found).
           - now apply nth_error_Some in bound. }
-        exact (IH (at_ s c) lower Γ U target _ names typed_arg
-          (TypedPlanarMapValues.typed_free_argument Σ Γ Θ s c substitution free_args bound)
-          _ (assigned_value_is_value _ _ _ _ (arguments c known))).
-      * intros k g D l r ->.
+        pose proof (TypedPlanarMapValues.typed_free_argument Σ Γ Θ s c substitution free_args bound) as free_arg.
+        assert (free_arg_type : operation_free_ty (sub_ty (at_ s) (tyat Θ c))).
+        { eapply ContractedSemanticValues.operation_free_typed_type; [|exact typed_arg|exact free_arg].
+          apply TypedPlanarAssignment.pasting_context_operation_free. now exists U. }
+        destruct (typed_operation_free_represented_value Γ U target Σ _ _ checked names typed_arg free_arg free_arg_type)
+          as (raw_arg & represented).
+        destruct (IH (at_ s c) lower Γ U target _ names typed_arg free_arg _
+          (represented_term_kernel_value _ _ _ _ _ _ represented)) as (argument & nested & same).
+        exists argument, raw_arg, represented. split; [exact nested|]. split; [exact same|].
+        eapply (represented_argument_reads_diagram Σ Γ Θ s st U target names checked substitution
+          free_context free_args contracted v assignment).
+        -- intros i inside. apply assigned_value_is_value, arguments, inside.
+        -- exact known.
+      * intros k g D l r shape left_rows right_rows selected_rows.
+        destruct (selected_transport_endpoints_represented Δ (tyat Γ) T U ambient target
+          (seq 0 (length Γ)) names (seq_NoDup _ _) _ F C z w transported l r D left_rows right_rows
+          declared selected_rows) as ((a & represented_a & rows_a) & (b & represented_b & rows_b)).
+        subst C.
         destruct (compact_coherence_endpoints_decrease Θ st B s ρ k g D l r contracted renamed)
           as (lower_left & lower_right).
         destruct (typed_cell_endpoints Σ Δ k g D l r typed_C) as (typed_l & typed_r).
         inversion free_C as [| |? ? ? ? ? _ free_l free_r]; subst.
-        split.
-        -- intros a raw_a. exact (IH l lower_left Δ T ambient D declared typed_l free_l a raw_a).
-        -- intros b raw_b. exact (IH r lower_right Δ T ambient D declared typed_r free_r b raw_b).
+        destruct (IH l lower_left Δ T ambient D declared typed_l free_l a
+          (represented_term_kernel_value _ _ _ _ _ _ represented_a)) as (left & left_value & left_read).
+        destruct (IH r lower_right Δ T ambient D declared typed_r free_r b
+          (represented_term_kernel_value _ _ _ _ _ _ represented_b)) as (right & right_value & right_read).
+        split; [exists left, a, represented_a|exists right, b, represented_b]; now split.
     + eapply Permutation_trans; [exact readback|].
       eapply typed_operation_free_value_unique; [exact checked|exact typed|now constructor| |exact raw_value].
       now apply assigned_value_is_value.
@@ -159,9 +184,12 @@ Proof.
         unfold tyat. destruct (nth_error Θ c) as [D|] eqn:found.
         - exact (images c D found).
         - now apply nth_error_Some in bound. }
-      destruct (arguments c known) as (argument & nested & same).
+      destruct (arguments c known) as (argument & chain & represented & nested & same & rows).
       destruct (IH (at_ s c) lower Γ U target _ argument typed_arg nested) as (raw & value & compares).
-      exists raw. split; [exact value|]. transitivity argument; [now symmetry|exact compares]. }
+      assert (top : Permutation chain (v c)).
+      { eapply represented_argument_top_from_rows; [exact contracted|exact assignment|reflexivity|exact known|exact rows]. }
+      exists raw. split; [exact value|].
+      transitivity chain; [now symmetry|]. transitivity argument; [now symmetry|exact compares]. }
     destruct (choose_on_names [] _ _ each) as (u & chosen).
     pose proof (semantic_template_transport_selects_source _ _ _ _ _ _ _ _ _
       _ F C z w transported) as selected_source.

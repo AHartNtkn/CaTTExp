@@ -1,5 +1,5 @@
 (* Statements in notes/conjectures/outbox/complete-rocq-formalization.md. *)
-From CaTTExp.Kernel Require Import CompactContext Displays Judgments LiteralOccurrences Notions OperationHeads PastingRules ProductProjectionEquations Renaming Scope Unfolding.
+From CaTTExp.Kernel Require Import CompactContext ContractionPresentation Displays Judgments LiteralOccurrences Notions OperationHeads PastingRules ProductProjectionEquations Renaming Scope Unfolding.
 
 (* Thm 1 for the current judgments. Ambient renamings leave the target of a
    complete substitution fixed. Pasting and context contraction are intrinsic
@@ -290,17 +290,6 @@ Definition Thm6_6 : Prop :=
 (* Thm 6 for the kernel: all term results and the six named clauses. *)
 Definition Thm6 : Prop :=
   Thm6_result_types /\ Thm6_1 /\ Thm6_2 /\ Thm6_3 /\ Thm6_4 /\ Thm6_arrow /\ Thm6_6.
-
-(* A named declaration can use only names from its suffix. Its type is
-   unchanged under any two substitutions that coincide on that suffix. *)
-Fixpoint contraction_presentation_order D st names : Prop :=
-  match names with
-  | [] => True
-  | x :: suffix =>
-      (forall f g, (forall i, In i suffix -> f i = g i) ->
-        sub_ty f (now D st x) = sub_ty g (now D st x)) /\
-      contraction_presentation_order D st suffix
-  end.
 
 (* Thm 7. Let Θ be a context. Contraction does not depend on choices.
    Surviving names identify declarations across presentations. Concrete

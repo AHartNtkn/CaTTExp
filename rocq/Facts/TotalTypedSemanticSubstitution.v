@@ -5,9 +5,10 @@ From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces.
 From CaTTExp.Facts Require Import AssignmentSemanticDiagram CoherenceEvalRank CompleteSubstitution
   ContractedArgumentShape ContractedSemanticValues ContractionValueAlignment ContractionValueExistence
   ContractionReflexivityTyping OperationFreeTyping PlanarDiagramExtension PlanarMapSubstitution PlanarMapValues
-  PlanarStructureCorollaSeeds PlanarStructureMaps PlanarUniformAction Presupposition ResultTypeFormation SemanticValueSubstitution
+  PlanarImageFunctor PlanarSemanticAction PlanarStructureCorollaSeeds PlanarStructureMaps PlanarUniformAction
+  Presupposition ResultTypeFormation SemanticValueSubstitution
   SubstitutionInduction SubstitutionJudgment TypedEqualityTowers TypedPieceCertificate TypedPieceFrames
-  TypedPlanarAssignment TypedPlanarMapValues TypedSemanticSubstitution.
+  TypedPlanarAssignment TypedPlanarMapValues TypedPlanarStructureMap TypedSemanticSubstitution ValueImageSubstitution.
 Import ListNotations.
 
 (* An equality over an object uses the edge on that object; all other
@@ -182,21 +183,33 @@ Definition represents_substitution_totally_on_directed (F : structure_map) : Pro
       pieces F S V cut cut' g bound bound' _ x
         (reindex_piece E U V target cut' g bound' _ _ (CoherenceEvalRank.sub_levels f (cell To g B l r)) y).
 
+Definition transports_equality_piece_values (F : structure_map) S cut g bound A l r n
+    (x y : connected_piece_cells D T ambient S cut g bound n) : Prop :=
+  exists V (cut' : connected_subtree V U) bound' n'
+    (x' y' : connected_piece_cells E U target V cut' g bound' n')
+    (dimension : n' = n),
+    planar_cut_image U S V rho /\
+    equality_piece_values Γ U V target cut' g bound' (sub_ty f A) (sub f l) (sub f r) n' x' y' /\
+    pieces F S V cut cut' g bound bound' n x
+      (reindex_piece E U V target cut' g bound' n' n dimension x') /\
+    pieces F S V cut cut' g bound bound' n y
+      (reindex_piece E U V target cut' g bound' n' n dimension y').
+
 Definition represents_substitution_totally_on_equality_pieces (F : structure_map) : Prop :=
   forall S cut g bound A l r n
     (x y : connected_piece_cells D T ambient S cut g bound n),
     derivable Σ (j_tm Θ l A) -> derivable Σ (j_tm Θ r A) ->
     operation_free l -> operation_free r ->
     equality_piece_values Θ T S ambient cut g bound A l r n x y ->
-    exists V (cut' : connected_subtree V U) bound' n'
-      (x' y' : connected_piece_cells E U target V cut' g bound' n')
-      (dimension : n' = n),
-      planar_cut_image U S V rho /\
-      equality_piece_values Γ U V target cut' g bound' (sub_ty f A) (sub f l) (sub f r) n' x' y' /\
-      and (pieces F S V cut cut' g bound bound' n x
-        (reindex_piece E U V target cut' g bound' n' n dimension x'))
-        (pieces F S V cut cut' g bound bound' n y
-        (reindex_piece E U V target cut' g bound' n' n dimension y')).
+    transports_equality_piece_values F S cut g bound A l r n x y.
+
+Definition represents_substitution_totally_on_equality_terms (F : structure_map) : Prop :=
+  forall S cut h bound B l r t n
+    (x y : connected_piece_cells D T ambient S cut h bound n),
+    derivable Σ (j_tm Θ t (cell Eq h B l r)) -> operation_free t ->
+    equality_piece_values Θ T S ambient cut h bound (cell Eq h B l r) t t n x y ->
+    transports_equality_piece_values F S cut h bound (cell Eq h B l r) t t n x y /\
+    represented_term_value Γ U target (sub f t) (sub_ty f (cell Eq h B l r)) [].
 
 Local Lemma directed_preservation_total F :
   represents_substitution_on_pieces Σ Θ Γ s T U ambient target names' F ->
@@ -251,18 +264,44 @@ Proof.
   exists V, cut', bound', n', x', y', dimension. split; [now repeat split|now split].
 Qed.
 
+Local Lemma equality_term_preservation_total F :
+  represents_substitution_totally_on_equality_pieces F ->
+  represents_substitution_totally_on_equality_terms F.
+Proof.
+  intros preserves S cut h bound B l r t n x y term free values.
+  pose proof (preserves S cut h bound (cell Eq h B l r) t t n x y term term free free values) as acted.
+  split; [exact acted|].
+  destruct acted as (V & cut' & bound' & n' & x' & y' & _ & _ & target_values & _).
+  exact (represented_equality Γ U target (sub f t) h (sub_ty f B) (sub f l) (sub f r)
+    V cut' bound' n' x' y' target_values).
+Qed.
+
 Theorem typed_substitution_totally_preserves_represented_values :
   exists v (F : structure_map),
+    (forall c, In c xs -> assigned_value_of E ys (f c) (v c)) /\
+    planar_assignment D E xs ys rho v /\
     extends v F /\
     (forall G, extends v G -> diagram_structure_maps_equal D E T U ambient target ys names' distinct' rho F G) /\
+    (forall ins out x y, maps_of F ins out x y <-> planar_map_action D E T U rho v ins out x y) /\
+    (forall S V cut cut' g bound bound' n x y,
+      pieces F S V cut cut' g bound bound' n x y <->
+      planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n x y) /\
+    (forall t z, assigned_value_of D xs t z ->
+      exists w, assigned_value_of E ys (sub f t) w /\ Permutation (flat_map (image v) z) w) /\
     represents_substitution_totally_on_objects /\
     represents_substitution_totally_on_maps F /\
     represents_substitution_totally_on_directed F /\
-    represents_substitution_totally_on_equality_pieces F.
+    represents_substitution_totally_on_equality_pieces F /\
+    represents_substitution_totally_on_equality_terms F.
 Proof.
-  destruct (typed_substitution_preserves_represented_values Σ Θ Γ s T U ambient target names names'
-    checked typed free_s) as (v & F & extension & unique & _ & map_transport & directed & equality).
-  exists v, F. split; [exact extension|]. split; [exact unique|].
+  destruct (typed_substitution_induces_unique_planar_map Σ Θ Γ s T U ambient target names names'
+    checked typed free_s) as (v & F & arguments & certified & extension & unique & map_action & piece_action & raw).
+  destruct (planar_assignment_preserves_represented_values Σ Θ Γ s T U ambient target names names'
+    v F checked typed free_s arguments certified map_action piece_action) as (_ & map_transport & directed & equality).
+  pose proof (equality_preservation_total F equality) as eq_transport.
+  exists v, F. split; [exact arguments|]. split; [exact certified|].
+  split; [exact extension|]. split; [exact unique|].
+  split; [exact map_action|]. split; [exact piece_action|]. split; [exact raw|].
   split.
   - intros X declared object.
     change (represented_term_value Γ U target (f X) star [GE (rho X)]).
@@ -283,6 +322,7 @@ Proof.
       change (represented_term_value Γ U target (sub f t) (maps (map (sub f) (map var ins)) (f out))
         (planar_map_chain E U (map rho ins) (rho out) y)).
       rewrite inputs, output. exact (represented_map Γ U target (sub f t) _ _ y target_value).
-    + split; [now apply directed_preservation_total|now apply equality_preservation_total].
+    + split; [now apply directed_preservation_total|].
+      split; [exact eq_transport|now apply equality_term_preservation_total].
 Qed.
 End Typed.

@@ -5,18 +5,18 @@ From CaTTExp.Kernel Require Import Limits.
 From CaTTExp.Checker Require Import CoherenceChoices.
 From CaTTExp.Facts Require Import CoherenceDecision InterchangerTypedRefusal KernelDecidable.
 From CaTTExp.Derived Require Import GroupoidFibration GroupoidFibrationData.
-From CaTTExp.Facts Require Import StructuralStatementProofs UniqueTypes.
+From CaTTExp.Facts Require Import StructuralStatementAudit UniqueTypes.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeContext.
 From CaTTExp.Facts Require Import BinaryProductEquations BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation OpaqueConservativity.
 From CaTTExp.Facts Require Import DisplayedPresupposition LiteralPresupposition OrdinaryLastLiftFormation ResultTypeFormation TermFormation.
 
-Definition proof_Thm1 : Statements.Thm1 := StructuralStatementProofs.renaming_and_weakening.
+Definition proof_Thm1 : Statements.Thm1 := StructuralStatementAudit.renaming_and_weakening.
 Print Assumptions proof_Thm1.
 
-Definition proof_Thm2 : Statements.Thm2 := StructuralStatementProofs.finite_substitution_laws.
+Definition proof_Thm2 : Statements.Thm2 := StructuralStatementAudit.finite_substitution_laws.
 Print Assumptions proof_Thm2.
 
-Definition proof_Thm3 : Statements.Thm3 := StructuralStatementProofs.complete_substitution.
+Definition proof_Thm3 : Statements.Thm3 := StructuralStatementAudit.complete_substitution.
 Print Assumptions proof_Thm3.
 
 Definition proof_Thm5 : Statements.Thm5 := UniqueTypes.unique_types.
@@ -91,7 +91,7 @@ Definition proof_Thm6 : Statements.Thm6 :=
   (conj proof_Thm6_arrow proof_Thm6_6))))).
 Print Assumptions proof_Thm6.
 
-Definition proof_Thm7 : Statements.Thm7 := StructuralStatementProofs.contraction_no_choices.
+Definition proof_Thm7 : Statements.Thm7 := StructuralStatementAudit.contraction_no_choices.
 Print Assumptions proof_Thm7.
 
 Definition proof_Thm10_2 : Statements.Thm10_2 := reverse_interchanger_underivable.

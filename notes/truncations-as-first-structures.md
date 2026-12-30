@@ -50,7 +50,7 @@ The owner is this thread (S94).
 
 ## Limits at level 1
 
-**Products** (*vignette `188-products-at-level-1.ktt`, every step a checked term; the Rocq checker accepts 450 items and refuses the one that has to fail, and gave no answer in 60 seconds on the same two about lists of sets. No independent review yet*). If A and E have c and m, so has A × E, and with it the datum of `trunc 1` (`dP`).
+**Products** (*vignette `188-products-at-level-1.ktt`, every step a checked term; the Rocq checker accepts 450 items and refuses the one that has to fail, and gave no answer in 60 seconds on the same two about lists of sets. Independently reviewed, `reviews/pr4612-products-level1-2026-12-30.md`*). If A and E have c and m, so has A × E, and with it the datum of `trunc 1` (`dP`).
 
 *Proof.* For an object V let B₂(V) be the free pair of parallel 2-cells a, b : y → z between maps out of V, and let be : B₂(V) → B₂(V) send b to a and the other entries to themselves.
 1. If X has m, then be ; h ≡ h for every h : B₂(V) → X (`bn`). A map out of B₂(V) is given by its entries, and by m the entries at a and b add nothing (`bu`).
@@ -58,13 +58,20 @@ The owner is this thread (S94).
 3. A map into A × E is determined by its two legs, so by 1 at both legs be ; h ≡ h for h : B₂(V) → A × E. By 2 the product has m (`mP`).
 4. A 2-cell r : f → g of A × E has two legs. By c they give f ≡ g in A and in E, and two arrows into a product with equal legs are equal (`eqC` of vignette 185). So the product has c (`cP`). ∎
 
-**Diagrams with arrows** [argued, not checked, not read]. Steps 1 and 2 hold for any X. Step 3 needs that the cells be ; h ≡ h of two legs fit with an arrow of the diagram between them.
+**Diagrams with arrows** [argued; partly checked, see below; read in the same review, which found no error and three points to cover, listed at the end]. Steps 1 and 2 hold for any X. Step 3 needs that the cells be ; h ≡ h of two legs fit with an arrow of the diagram between them.
 - A limit with one more entry r : u → v, for u, v : L → B, is the object of points h of L with an arrow h ; u → h ; v. So a diagram is built from products by such steps, and it is enough to treat one of them.
 - That step reduces to two statements: the cells be ; h ≡ h are natural in X, and the object of arrows [⟦D¹⟧, B] has c and m if B has.
 - *The object of arrows.* An arrow f into it is a square: two arrows of B, and a 2-cell between two composites. A 2-cell f → g gives a 2-cell at each end, so by c the two arrows of f and g are equal, and by m the 2-cells are. That is c. Two parallel 2-cells into it agree at both ends by m, and what is left is a 3-cell of B between given ends. So m needs that parallel 3-cells of B are equal.
 - *3-cells of B.* The free 3-cell is ⟦D¹⟧ ⊗ ⟦D²⟧ with ⟦D¹⟧ ⊗ ∂⟦D²⟧ collapsed to ∂⟦D²⟧. So a 3-cell over V is a 2-cell over V ⊗ ⟦D¹⟧ whose boundary is constant along ⟦D¹⟧, and two such 2-cells with the same boundary are equal by m at V ⊗ ⟦D¹⟧.
 
-In terms, the last two points use the uniqueness of arrows and 2-cells into a limit (sheet §11, (lift→) and (unit→)) at the object of arrows. That is the next step. A proof of the uniqueness from the rule (arrow), for s, t : (V, I ▸ B) with I := ⟦D¹⟧ and two arrows c, c′ : s → t in the gap after I with the same ends and the same square:
-1. By (arrow) at j = 0, c is a multimap M : (V, I, I ▸ B), and c ≡ c′ if M ≡ M′.
-2. Put the cells of ⟦D¹⟧ into the first I. The ends of M there are the multimaps (V, I ▸ B) that c[0] and c[1] name, and M is given by the arrow N := M[i, –] between them.
-3. N stands in the gap before the other I. So by (arrow) at j = 1 it is given by its values at the two ends, which are s[i] and t[i] moved, and by its square, which is that of c moved.
+*Checked so far* (vignette `190-arrows-over-the-free-arrow.ktt`; independently reviewed, `reviews/pr4614-arrows-over-free-arrow-2026-12-30.md`). Let B have c and m, let I := ⟦D¹⟧, and let s, t : (V, I ▸ B).
+- Two arrows s → t in the gap before I with the same values at the two ends of I are equal (`sqE`): by (arrow) at j = 1 such an arrow is given by its ends and a square, and by m the squares are equal.
+- Two cells of type ≡ between the same two arrows of B are equal (`hdu`), and so are two cells s ≡ t with the same ends (`KU`).
+- Two arrows c, c′ : s → t in the gap after I with the same ends are equal (`SQ`). By (arrow) at j = 0, c is a map M out of (V, I, I). At the first I, M is an arrow N between the maps that the ends of c name. N stands before the second I, and its ends are s[i] and t[i], moved. So by `sqE` the two N's are equal. The cells that move M back to s and t agree by `KU`.
+
+*Left.* By `sqE` the object of maps [I, B] has c. That it has m needs that parallel 3-cells of B are equal. For that a 3-cell ρ : a → b over V has to be written as a 2-cell over (V, I) in the gap after I, with the ends a and b. This is `SQ`'s reading of M one dimension up: (arrow) at j = 0, 1 and 2, one inside the other.
+
+*What the terms have to cover* (from the review):
+1. With one more entry r : u → v the limit is a pullback of L and [⟦D¹⟧, B] over B × B. For c the cells over B × B have to agree too, which is m at B.
+2. That be ; h ≡ h is natural is an equation between cells of type ≡. It is not needed if `eq2` is applied at the pullback itself. But then the arrow r over the free pair B₂(V) has to agree with its image under be. Both are arrows between the same maps with the same values at the two ends, so this is `SQ` with B₂(V) in place of (V, I).
+3. For 3-cells: m at the source (V, I) needs an object for that list, and the way back from the 2-cell over (V, I) to ρ needs that a 2-cell over the free 3-cell is given by its value on ⟦D¹⟧ ⊗ ⟦D²⟧. The side of ⟦D¹⟧ matters, since the Gray tensor is lax.

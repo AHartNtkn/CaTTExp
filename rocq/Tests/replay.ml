@@ -187,6 +187,8 @@ let max_words = (try int_of_string (Sys.getenv "MEM") with Not_found -> 3) * 134
 type nonacceptance = Refusal of Run.error | No_answer | Side_budget_exhausted
 let side_fuel = configured_side_fuel ()
 exception Full
+(* the words that the file itself needs, once it is read. The limit is for the memory above them, and it does not hold while a file is read *)
+let file_words : int option ref = ref None
 (* frees the memory. It is also needed after an exception of the system, which can leave a table without some of its entries *)
 let clear () = Hashtbl.reset known; reset (); forget (); Gc.compact ()
 (* an item for which the memory is full is tried once more, without the results of the items before it *)
@@ -233,7 +235,10 @@ let run_file file =
         | Error No_answer -> undecided := name :: !undecided
         | Error Side_budget_exhausted -> exhausted := name :: !exhausted
         | Error (Refusal e) -> agrees controls name; if Sys.getenv_opt "SHOW" <> None then Printf.printf "  refused, as by kcheck, %s: %s\n" name (show e)) in
-  List.iter check (chosen_items (read file));
+  file_words := None;
+  let items = chosen_items (read file) in
+  file_words := Some (if (Gc.quick_stat ()).Gc.heap_words < max_words / 2 then 0 else (Gc.compact (); (Gc.quick_stat ()).Gc.heap_words));
+  List.iter check items;
   List.iter (fun (name, e) -> Printf.printf "  %s: %s\n" name (if Sys.getenv_opt "SHOW" <> None then e else first_line e)) (List.rev !bad);
   if !exhausted <> [] then
     Printf.printf "  signature side check ran out of fuel at %d: %s\n" side_fuel (String.concat " " (List.rev !exhausted));
@@ -243,7 +248,9 @@ let run_file file =
   !bad = []
 let () =
   Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> Share.stop := Some Slow));
-  ignore (Gc.create_alarm (fun () -> if (Gc.quick_stat ()).Gc.heap_words > max_words then stop := Some Full));
+  ignore (Gc.create_alarm (fun () -> match !file_words with
+    | Some base when (Gc.quick_stat ()).Gc.heap_words > base + max_words -> stop := Some Full
+    | _ -> ()));
   (match Sys.getenv_opt "DEPTH" with Some d -> pd := int_of_string d | None -> ());
   let ok = List.map run_file (List.tl (Array.to_list Sys.argv)) in
   if not (List.for_all Fun.id ok) then exit 1

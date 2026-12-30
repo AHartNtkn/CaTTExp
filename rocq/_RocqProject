@@ -534,6 +534,7 @@ Facts/TypedArgumentCertificates.v
 Facts/AssignedValueRenaming.v
 Facts/CoherenceRankRenaming.v
 Facts/TypedAssignedValues.v
+Facts/ContractedAssignedValues.v
 Facts/InterchangerTypedRefusal.v
 Facts/BoundaryCoordinates.v
 Facts/BoundaryWord.v
@@ -543,6 +544,12 @@ Facts/ChainCorrespondence.v
 Facts/KernelChainBridge.v
 Facts/PieceFillers.v
 Facts/IdentityCoherence.v
+Facts/TotalCellCoherence.v
+Facts/TopDegreeFillers.v
+Facts/TotalPieceTables.v
+Facts/TotalPieceCoherence.v
+Facts/TypedPieceFillers.v
+Facts/TypedPieceFrames.v
 Facts/OperationFreeTyping.v
 FreeStructure/DirectedComplex.v
 FreeStructure/ComplexOrder.v
@@ -558,7 +565,6 @@ FreeStructure/TensorInterchanger.v
 FreeStructure/GlobeInterchanger.v
 Facts/InterchangerRefusal.v
 Facts/InterchangerValues.v
-Facts/InterchangerDirectTyping.v
 FreeStructure/PieceInterchanger.v
 FreeStructure/TensorAtoms.v
 FreeStructure/GlobeOrder.v

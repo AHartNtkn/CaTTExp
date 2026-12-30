@@ -3,10 +3,9 @@
 From Stdlib Require Import Lists.List.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import AssignedCoherenceArguments CompleteSubstitution CompositeEvaluation
-  ContractionChecks ContractionValueAlignment ContractedArgumentShape DirectedVariableValues ImageNodeBoundary MapPreservingImageAssignment
-  KernelPieces PlanarMapSubstitution PlanarMapValues SubstitutionInduction SubstitutionJudgment TypedObjectEqualities TypedPlanarMapValues
+  ContractionChecks ContractionValueAlignment ContractedArgumentShape ImageNodeBoundary MapPreservingImageAssignment
+  PlanarMapSubstitution SubstitutionInduction SubstitutionJudgment TypedObjectEqualities TypedPlanarMapValues
   TypedValueUniqueness ValueImageSubstitution.
-From CaTTExp.FreeStructure Require Import PlanarMaps.
 Import ListNotations.
 
 Definition typed_value_at E ys (A : ty) (z : list gcell) : Prop :=
@@ -136,28 +135,3 @@ Proof.
       (TypedPlanarMapValues.typed_free_argument Σ Γ Θ s c typed free bound) first second).
 Qed.
 End Arguments.
-
-Theorem pasted_variable_typed_value D xs c :
-  NoDup xs -> pasting D xs -> In c xs ->
-  exists z, assigned_value_of D xs (var c) z /\ typed_value_at D xs (D c) z.
-Proof.
-  intros distinct pasted declared.
-  destruct (pasting_lookup_classification D xs pasted c declared) as [object|(ins & out & base & directed)].
-  - exists [GE c]. split.
-    + apply assigned_variable. now apply value_ob.
-    + now rewrite object.
-  - destruct (D c) as [|inputs output|[|] g B l r] eqn:declared_type; [discriminate| | |].
-    + cbn [view base_of] in base. injection base as -> ->.
-      destruct pasted as (T & planar_T & names).
-      destruct (planar_map_variable_value D T planar_T xs names distinct ins out c declared declared_type)
-        as (map_value & _ & raw).
-      exists (planar_map_chain D T ins out map_value). split; [now apply assigned_variable|].
-      exists ins, out. split; [reflexivity|]. split; [reflexivity|].
-      exact (planar_map_chain_sound D T planar_T xs names ins out map_value).
-    + destruct (directed_pasting_variable_value D xs c g B l r pasted declared declared_type)
-        as (inputs & output & a & b & z & source_base & first & last & raw & directed_z).
-      exists z. split; [now apply assigned_variable|].
-      exists inputs, output, a, b. split; [exact source_base|].
-      split; [exact first|]. split; [exact last|exact directed_z].
-    + destruct directed as [impossible _]. discriminate impossible.
-Qed.

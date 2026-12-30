@@ -63,19 +63,10 @@ Proof.
   set (Γ := compact_context Θ st names).
   set (rho := compact_survivor_renaming names).
   set (u := sub (compact_name names) (sub (kappa st) t)).
-  pose proof (contraction_pasting_substitution_from_ambient_transport Σ Θ st T
-    checked formed (Logic.proj1 contracted) tree used) as typed_sub.
-  fold names Γ in typed_sub.
-  pose proof (substitute_complete_term Σ checked Θ Γ _ t A typed_sub typed) as typed_image.
+  pose proof (typed_contracted_term_in_presentation Σ Θ st T t A checked
+    (Logic.proj1 contracted) tree used typed) as typed_image.
+  fold names Γ u in typed_image.
   destruct (checked_term_scope Σ checked Θ t A typed) as [_ [scope _]].
-  assert (compact_image : sub (at_ (compact_arguments Θ st names)) t = u).
-  { unfold u.
-    rewrite (sub_tm_comp t _ _ (fun x => sub (compact_name names) (kappa st x))) by reflexivity.
-    eapply sub_tm_agree; [exact scope|].
-    intros x within. now apply ContractionCompactTyping.compact_arguments_at. }
-  change (derivable Σ (j_tm Γ (sub (at_ (compact_arguments Θ st names)) t)
-    (A[^ compact_arguments Θ st names]))) in typed_image.
-  rewrite compact_image in typed_image.
   pose proof (operation_free_contraction_image Θ st t free_context contracted free) as raw_free.
   assert (compact_free : operation_free u).
   { apply ContractionValueExistence.operation_free_term_substitution; [|exact raw_free].
@@ -122,9 +113,6 @@ Proof.
     + congruence.
     + rewrite lookup in directed. destruct directed as [impossible _]. discriminate.
 Qed.
-
-Local Lemma lower_term_transitive t u v : lower_term t u -> lower_term u v -> lower_term t v.
-Proof. unfold lower_term, coherence_rank_lt. intuition lia. Qed.
 
 Local Lemma lower_coherence_endpoints Θ st k g B l r s :
   ct Θ st ->

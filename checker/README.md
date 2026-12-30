@@ -43,6 +43,7 @@ is taken by main or by an open PR renames its file before merging.
 | 211 | entries of a pasting context in any order | PR 4628 |
 | 212 | the grpd_k datum | PR 4630 |
 | 214–216 | elaborator fills and families (were 208–210) | PR 4633 |
+| 217–223 | (E′) from (cubes): full maps with lifts on cores are equivalences | thread "Add full images to the checker" |
 | 217 | the winding number, for `--canon` | "Compute closed terms to canonical form" |
 
 ## The second check
@@ -204,8 +205,8 @@ legs in another order than on the sheet.
   colimits (initial models μ(Y, …) with X a parameter, operations into Y),
   ⊗ (with fixed objects or X ⊗ X), and cotensors `lres(P, S)`, `rres(S, P)`
   by Δ-free P; the cone rule uses each source's action S(h).
-- **No FULL, no SUB** (spec §6: the full image and the core are derived
-  terms). `Full{…}` and `Sub{…}` are refused, with `iota`, `uni`, `eps`,
+- **No FULL, no SUB** (spec §6: the full image and the core are defined
+  terms, in `import "core"`). `Full{…}` and `Sub{…}` are refused, with `iota`, `uni`, `eps`,
   `lift` and `liftE`.
 - **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
   cancellation cells `inv_lam`, `inv_rho`. No equations.
@@ -365,8 +366,12 @@ legs in another order than on the sheet.
   names.
 - **Core and terms of ⋆ over Core(Z) (S156, sheet §8, `src/core.ktt`,
   `src/overcore.rs`).** `import "core"` gives `Top`, `Point`, `Times(A, B)`,
-  `Core(X)` with `incl(X)`, and the operation symbol (prod) at no factors and at
-  two (`prod0`, `prod2` with their cells). `symbol` declares an operation symbol,
+  `Core(X)` with `incl(X)`, and the operation symbols: (prod) at no factors and at
+  two (`prod0`, `prod2`), (img) and (fill) (`img`, `fill`), each with its second
+  cell (`prod0_over`, …). It also has the objects that (img) and (fill) speak
+  about: `Img(G, L, g)`, `Cube(X)`, `Lifts(G, H, g)`, `Im(G, H, a)`, `gap` and
+  `Filled(X, Y, f)`, the source of the premise of (fill) (vignette 208). (cubes), a map is invertible
+  if it is on cubes, is derived from (fill): `cubes`, `cubes_over` in vignette 209. `symbol` declares an operation symbol,
   and is allowed in `core.ktt` only. That file is read after the checker's own
   prelude, with no definition of the user in scope (`vignettes/own-prelude/`). `U(Z; Ψ)` is the family z ↦ U(Ψ_z) over
   Core(Z), for a signature Ψ = `First{…}` or `Last{…}` in the objects over

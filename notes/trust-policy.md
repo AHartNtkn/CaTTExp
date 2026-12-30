@@ -2,7 +2,11 @@
 
 *Thread "Revisit trust policy, split_F and the universe cost". Prompted by point 2 of an external review that Anthony forwarded on 2026-12-16 with "which I think are right", about the review as a whole. Replaces the policy of ledger S19 (2) and of spec §0.5 "Trust comes from proof, not from re-checking". Companion notes: `dag-certificates.md` (sharing-aware checking, G6), `surface-conservativity.md` §5.5 (coherence insertion), `rc-generator.md` (the largest producer in the project).*
 
-> **Scope (2026-12-22, ledger S87).** This was settled while uniform L was the kernel, where a strict surface is not conservative. It stands for every producer that emits kernel terms. Whether an always-strict surface (Q0.3, option A) is elaborated and re-checked, or trusted by a conservativity theorem, is open.
+> **Scope (2026-12-22, ledger S87).** This was settled while uniform L was the kernel, where a strict surface is not conservative. It stands for every producer that emits kernel terms. Whether an always-strict surface (Q0.3, option A) is elaborated and re-checked, or trusted by a conservativity theorem, was open. **Settled 2026-12-30 (S87): it is elaborated and re-checked, with sharing.** The comparison:
+> - Re-checking catches faults in the elaborator, while Theorem F≡ covers only the rules.
+> - Its cost is the one this note already answers with sharing.
+> - The strict surface's elaborated term contains the same cells as insertion's, so nothing extra is checked.
+> - F≡ means that skipping the check would be sound for the rules, so the check guards the implementation only.
 
 ## 0. Result
 

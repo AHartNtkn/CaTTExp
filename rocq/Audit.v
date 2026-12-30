@@ -95,16 +95,16 @@ Print Assumptions proof_Thm6.
 Definition proof_Thm7 : Statements.Thm7 := StructuralStatementAudit.contraction_no_choices.
 Print Assumptions proof_Thm7.
 
-Definition proof_Thm8_represented : Statements.Thm8_represented :=
-  conj FreenessStatementProofs.planar_diagram_extension FreenessStatementProofs.represented_substitution.
-Print Assumptions proof_Thm8_represented.
+Definition proof_Thm8 : Statements.Thm8 :=
+  conj FreenessStatementProofs.planar_diagram_extension FreenessStatementProofs.recursive_substitution.
+Print Assumptions proof_Thm8.
 
 Definition proof_Thm9 : Statements.Thm9 := FreenessStatementProofs.contracted_nested_value.
 Print Assumptions proof_Thm9.
 
 Definition proof_Thm10_1_geometric : Statements.Thm10_1_geometric :=
-  conj named_object_identity (conj named_piece_identity (conj named_shapeless_total_map
-    (conj named_positive_total_cell named_total_cell_gap_classification))).
+  conj named_object_identity (conj named_piece_identity (conj named_nested_piece_identity
+    (conj named_shapeless_total_map (conj named_positive_total_cell named_total_cell_gap_classification)))).
 Print Assumptions proof_Thm10_1_geometric.
 
 Definition proof_Thm10_2 : Statements.Thm10_2 := reverse_interchanger_underivable.

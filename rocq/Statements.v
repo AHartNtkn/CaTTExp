@@ -327,20 +327,20 @@ Definition Thm7 : Prop :=
         st = State var (seq 0 (length D)) /\ Permutation (seq 0 (length D)) names /\
         contraction_presentation_order D st names /\ pasting (tyat D) names)).
 
-(* Thm 8 for intrinsic diagram extensions and full represented values.
-   The recursive interpretation is compared on top chains. *)
-Definition Thm8_represented : Prop :=
-  planar_diagram_extension_property /\ represented_substitution_property.
+(* Thm 8. Intrinsic diagram extension and substitution on every row of
+   the recursive interpretation. *)
+Definition Thm8 : Prop :=
+  planar_diagram_extension_property /\ recursive_substitution_property.
 
 (* Thm 9. The recursive value of the contracted term has the boundary
    named by its contracted type in compact survivor coordinates. *)
 Definition Thm9 : Prop := contracted_nested_value_property.
 
-(* Thm 10.1 for the geometric SC on represented values and the exact
-   faces of the total cell when it exists. *)
+(* Thm 10.1. The named identities and total cells witness the geometric
+   side condition on the rows of recursively evaluated endpoints. *)
 Definition Thm10_1_geometric : Prop :=
-  object_identity_case /\ piece_identity_case /\ shapeless_total_map_case /\
-  positive_total_cell_case /\ total_cell_gap_classification.
+  object_identity_case /\ piece_identity_case /\ nested_piece_identity_case /\
+  shapeless_total_map_case /\ positive_total_cell_case /\ total_cell_gap_classification.
 
 (* Thm 10.2. Two composable unary arrows in the same gap have no
    operation-free inhabitant in the reverse interchanger direction.

@@ -1,6 +1,6 @@
 # Truncation from homs at points, by cubes
 
-*2026-12-30, ledger S94, thread "Build truncation and groupoid closure constructions". The step in §§2 and 3 is a checked term at n = 1, and so is the induction over all cubes (vignettes 202 to 207 and 217 to 222, §3). The rest is argued, unread. What is left is in §5.*
+*2026-12-30, ledger S94, thread "Build truncation and groupoid closure constructions". The step in §§2 and 3 is a checked term at n = 1, and so is the induction over all cubes (vignettes 202, 203, 205 to 207, 213 and 217 to 222, §3). The rest is argued, unread. What is left is in §5.*
 
 (T-hom-pt): let n ≥ 1 and let Hom_C(x, y) be `trunc (n − 1)` for all points x, y of C. Then C is `trunc n`. The proofs so far (`wanted-rows-derivations.md` §4, `rule-replacements.md` Part B, `equivalences-without-directed-descent.md` §2) treat the homs as a family over C × C and use fibrations and transport, some also descent. Here is one that uses only (cubes), which follows from (fill), and (T-lim) at n − 1. "Point" means a map from a groupoid, as in (T-hom-pt) over the core.
 
@@ -29,7 +29,7 @@ For L = ⊤ this is step 1 of §1 at n = 1, for points ⊤ → C (`homR`).
 
 ## 3. The step over any base
 
-*Checked terms, vignettes 204 to 207. The Rocq checker accepts all of their items. No independent review yet.*
+*Checked terms, vignettes 205 to 207 and 213. The Rocq checker accepts all of their items. No independent review yet.*
 
 (T-hom-pt) is over the core, so a point is a map G → C from a groupoid G, and the hypothesis says that the homs are truncated *over* Core(C) × Core(C). Lemmas 1 and 2 ask that the base is a set, which Core(C) is not. So the hypothesis is stated in C, for arrows over one point of the base.
 
@@ -37,9 +37,9 @@ For L = ⊤ this is step 1 of §1 at n = 1, for points ⊤ → C (`homR`).
 > (c) f ≡ g if there is a 2-cell f → g, and
 > (m) parallel 2-cells f → g are equal.
 
-There is a last diagram of this kind, so (c) and (m) are one cell each (`W3`, `kk`, vignette 204). For L = ⊤ they say that Hom_B(u, v) is `trunc 0`.
+There is a last diagram of this kind, so (c) and (m) are one cell each (`W3`, `kk`, vignette 213). For L = ⊤ they say that Hom_B(u, v) is `trunc 0`.
 
-> **Lemma 3** (`g3p`, vignette 204). If the hom from u to v is `trunc 0` over L, parallel 3-cells between arrows h ; u → h ; v are equal.
+> **Lemma 3** (`g3p`, vignette 213). If the hom from u to v is `trunc 0` over L, parallel 3-cells between arrows h ; u → h ; v are equal.
 
 *Proof.* The proof of vignette 191. It uses (c) and (m) of B at V and at V ⊗ I, only at arrows over one point of L. The point over V ⊗ I is h, constant along I. ∎
 
@@ -88,7 +88,7 @@ The value of d is a term U(X; Ψ) over Core(X) (sheet §8), and T (`TQ`, vignett
 
 ## 4. What the proof does not use
 
-No fibration, no transport, no descent, no core of a product and no (img). It uses (cubes), (arrow), and limits at n − 1. The statement for all k at once is an induction over ℕ (§3).
+No fibration, no transport, no core of a product and no (img). It uses (cubes), (arrow), and limits at n − 1. The statement for all k at once is an induction over ℕ (§3). It uses a first structure with a family over its carrier, for the family of the cubes, and recursion on ℕ. The step at one level uses neither.
 
 ## 5. What is left
 

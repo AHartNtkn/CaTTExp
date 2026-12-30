@@ -20,11 +20,30 @@ cargo build --release
 ./target/release/kcheck --hole-sweep FILE                # replace each derivable cell by a hole, one at a time (S73(a))
 ./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
+./target/release/kcheck --canon FILE                     # evaluate the file's points to canonical form, each with a checked cell point ≡ value
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
 ./check-readme.sh                                     # check the examples in the main README
 ./cross-check.sh                                      # check the exported items with the rules of rocq/Kernel (about 5 min)
+CANON=1 ./cross-check.sh FILE.ktt                     # the same with the cells that --canon makes
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
+
+## Vignette numbers
+
+Several threads add vignettes at once, so a number is reserved here before it is used: in a
+small commit to main that adds a line below, before the PR that adds the vignette. Take the
+next number after the last line and after the highest file in `vignettes/`. A PR whose number
+is taken by main or by an open PR renames its file before merging.
+
+| Number | Vignette | PR or thread |
+|---|---|---|
+| 205–207, 213 | homs at points over a base, all levels (213 was 204) | PR 4625 |
+| 208, 209 | (img), (fill), (cubes) | PR 4629 |
+| 210 | use₁ at every level | PR 4624 |
+| 211 | entries of a pasting context in any order | PR 4628 |
+| 212 | the grpd_k datum | PR 4630 |
+| 214–216 | elaborator fills and families (were 208–210) | PR 4633 |
+| 217–223 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
 
 ## The second check
 
@@ -62,13 +81,13 @@ files import is counted in each, and so is an item without an answer. Most items
 without an answer are large bodies of vignettes 100 to 164 that take longer than
 20 seconds. Those of the run for S170 and those of
 vignettes 165 to 179 are accepted by both when given up to 8 minutes.
-The proofs of the lemmas in vignettes 196, 197, 200, 204 and 205 are opaque definitions, so an
+The proofs of the lemmas in vignettes 196, 197, 200, 205 and 213 are opaque definitions, so an
 export holds each of them once. Before that the export of 201 needed more than 12 GB; now it has
-360 MB. In vignettes 195 to 207 all items are accepted, but 197 and 200 have proofs that take 1 to 3 minutes
+360 MB. In vignettes 195 to 203, 205 to 207 and 213 all items are accepted, but 197 and 200 have proofs that take 1 to 3 minutes
 (`opaque:c1L`, `opaque:l1Uv`, `opaque:m1L`, `opaque:m0L`), and 198:70 takes 5.
 `ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
 seconds and 9 GB for each. MEM is counted above what the file needs once it is read.
-Exports of more than 200 MB (vignettes 192 to 207) run one at a time.
+Exports of more than 200 MB (vignettes 192 to 203, 205 to 207 and 213) run one at a time.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms
@@ -517,7 +536,7 @@ end S
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
   de Bruijn depth), `fxmap.rs` (hash maps with a fast hash function), `gray.rs` (𝔉 side condition), `pasting.rs`,
   `check.rs` (typing, Inv, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
-  `sig.rs` (signatures), `starsig.rs`, `star.rs` and `selfpull.rs` (entries over ⋆: conditions, terms, inverse data), `overcore.rs` (Core(Z) and the signatures over it), `core.ktt` (its definitions), `parse.rs`, `stats.rs` (DAG and tree sizes), `rexport.rs` (export to the Rocq kernel).
+  `sig.rs` (signatures), `starsig.rs`, `star.rs` and `selfpull.rs` (entries over ⋆: conditions, terms, inverse data), `overcore.rs` (Core(Z) and the signatures over it), `core.ktt` (its definitions), `parse.rs`, `stats.rs` (DAG and tree sizes), `rexport.rs` (export to the Rocq kernel), `canon/` (`--canon`: the program of notes/canonicity-algorithm.md §8; `point.rs` for points, `con.rs` for (con), `prod.rs` and `pairs.ktt` for (prod), `mod.rs` for the report and for terms that are not points, where only (con-β) steps are taken).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
   Eckmann–Hilton; limits; ℕ; ℤ; the circle, with uniqueness out of S¹), the
   rules for Inv one at a time (`08-marks`), (LAM-inv) (`09-lam-inv`), the

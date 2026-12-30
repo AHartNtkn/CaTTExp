@@ -1,7 +1,7 @@
 -- Vignette 205 (S94, S74, sheet §§9, 11, (T-hom-pt)). The step of (T-hom-pt) at n = 1 over any
 -- base. Let e : K -> C and q : K -> W, and let L be the object of pairs of points of K over one
 -- point of W (LW). Let the homs of C between such pairs be 0-truncated over L (the cells c and
--- m of vignette 204). Let R := rres(C, I) be the object of arrows of C, and E : P -> R a map
+-- m of vignette 213). Let R := rres(C, I) be the object of arrows of C, and E : P -> R a map
 -- over S whose two ends factor through e, at the point n(s) of W. Then the homs of R between
 -- pairs of points of P over one point of S are 0-truncated (cS1, mS1). So the step applies
 -- again to R and E.
@@ -9,9 +9,9 @@
 -- W = Nat it is one step of an induction, for a family of objects C over Nat. K, W and P need
 -- not be 0-truncated. Vignette 203 has the case of a 0-truncated base.
 --   cRk : an arrow of R is given by its ends and its square: (c) at both ends, (m) for the square
---   mRk : a 2-cell of R is given by its ends, by (m), and a 3-cell of C, by g3p of vignette 204
-import "204-parallel-3-cells-over-a-base.ktt"
--- Part 1: pairs of points of K over one point of W, and vignette 204 for x == a;e, y == b;e
+--   mRk : a 2-cell of R is given by its ends, by (m), and a 3-cell of C, by g3p of vignette 213
+import "213-parallel-3-cells-over-a-base.ktt"
+-- Part 1: pairs of points of K over one point of W, and vignette 213 for x == a;e, y == b;e
 let LW (K W : *) (q : K -> W) := Last{ (U : *) (a b : U -> K) (w : U -> W) (ra : comp(a, q) == w) (rb : comp(b, q) == w) }
 let la (K W : *) (q : K -> W) : LW(K, W, q) -> K := ups(LW(K, W, q); a)
 let lb (K W : *) (q : K -> W) : LW(K, W, q) -> K := ups(LW(K, W, q); b)

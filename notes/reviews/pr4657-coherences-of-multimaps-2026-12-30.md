@@ -28,3 +28,7 @@ With u(f, g, p) : x → y over p : f ≡ g, for arrows f, g : x → y, `kcheck` 
     mcomp(u(refl(h)); f) ≡ mcomp(h; f)        for f : (x, y ▸ z), h : z → w,
 
 with "a cell where a map is expected", and Rocq accepts it. The last case of `slot_img`, for composites of arrows, does not contract. The new comment and the message to me say that the one-input case did so already; that is true outside a planar context only. The same contraction before that case should repair it. It is an incompleteness and not a soundness problem.
+
+**Repaired in PR 4692, read 2026-12-30: holds.** `slot_img` contracts the head's cells of type ≡ before the last case too. Besides `u1r` and `u2r` of vignette 204 I tried thirteen coherences: a cell lu in place of refl, a variable p : h ≡ h′, two cells of type ≡ in one head, the composite inside an input, an identity, and five that must fail. All get the expected verdict, and Rocq agrees (with vignettes 204 and 217: 459 items accepted by both, 4 refused by both, none other).
+
+The same PR changes `rexport.rs`: over ⋆, for a family of the side `before`, only the cell u ≡ v itself is written in the first gap, and no longer what stands inside its ends. This cannot hide a difference. Rocq types the two ends itself, so a wrong gap there gives a refusal. 21 items of these files are still not exported ("a cell u ≡ v between maps in the first gap"), so only `kcheck` checks them. The evaluator for points over ⋆ in that PR is not read here.

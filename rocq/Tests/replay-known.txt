@@ -13,3 +13,7 @@
 74-use1-level2.ktt:116 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
 74-use1-level2.ktt:117 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
 74-use1-level2.ktt:118 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+166-the-first-interval-equation.ktt:25 S178(a): mv at j >= 1 is the table's con, the checker's coherence; the sheet now has the coherence (PR 4532), the table follows
+166-the-first-interval-equation.ktt:42 S178(a): mv at j >= 1 is the table's con, the checker's coherence; the sheet now has the coherence (PR 4532), the table follows
+166-the-first-interval-equation.ktt:85 S178(a): mv at j >= 1 is the table's con, the checker's coherence; the sheet now has the coherence (PR 4532), the table follows
+166-the-first-interval-equation.ktt:89 S178(a): mv at j >= 1 is the table's con, the checker's coherence; the sheet now has the coherence (PR 4532), the table follows

@@ -176,9 +176,9 @@ S′  :=  ∀( V over Core(Z) by q;  k : V → Core(Z′);  r : ⊤ → t ; El_Y
 ```
 This is a last signature over Core(Z), with a target over Γ and a leaf t ; El of a carrier, so it is allowed. S′ is the total of t ; El_Y over Core(Z′) × Core(Z), and the value of e gives S′ ≡ S over Core(Z).
 
-*The carriers of Δ get the same first structure.* Let Δ⁺ be the new signature. A structure of Δ⁺ gives one of Δ on the other carriers, by S′ ≡ S. Call this R. For a structure A of Δ let L(A) be A with Y := Core(Z₁(A)), its family U(Ψ′)_A, and e := 1. A morphism L(A) → B over a given h : A → R(B) is a map Core(Z₁(A)) → Y_B with a cell to Core(Z₁(h)) ; e_B, and its lift over ⋆, which the values of e and T-1 give. So it is unique, and L is left adjoint to R, with R L ≡ 1. Hence μΔ⁺ ≡ L(μΔ), and its part without Y is μΔ. ∎
+*The carriers of Δ get the same first structure.* Let Δ⁺ be the new signature. A structure of Δ⁺ gives one of Δ on the other carriers, by S′ ≡ S. Call this R. *R is defined on morphisms too, since S′ ≡ S is natural:* let h be a morphism of Δ⁺. S acts by the map that T-1 gives for the family U(Ψ′). S′ acts by h_Y and El of Y. A morphism preserves the value of e, which is an entry, and that component says that the family part of h along e is the map of T-1. So the two actions agree along S′ ≡ S. For a structure A of Δ let L(A) be A with Y := Core(Z₁(A)), its family U(Ψ′)_A, and e := 1. A morphism L(A) → B over a given h : A → R(B) is a map Core(Z₁(A)) → Y_B with a cell to Core(Z₁(h)) ; e_B, and its lift over ⋆, which the values of e and T-1 give. So it is unique, and L is left adjoint to R, with R L ≡ 1. Hence μΔ⁺ ≡ L(μΔ), and its part without Y is μΔ. ∎
 
-Vignette 180, part 8, has the pattern with an auxiliary carrier in the case without Z′. Both checkers accept it.
+Vignette 180, part 8, has two cases, and both checkers accept them: Z a carrier, without Z′, and with Z′, for Z over Γ and with ν assumed. Not run: both at once. This needs ν as a written term, so the proof that a product of two cores is a groupoid ((core-grpd), from right to left).
 
 **Other bases.** If the nested carriers lie over an object B and over ⋆, with operations over any w, this is the derived list of `structures-over-the-sort.md` §1, read in the slice.
 

@@ -1,6 +1,5 @@
 # Items of checker/vignettes where kcheck and the table of rocq/Kernel/ are known to differ: the name of the item, then the reason.
 # checker/cross-check.sh fails if a listed item agrees, so the line can be removed. See S170 in notes/open-issues.md.
-171-the-walking-arrow-has-one-arrow.ktt:146 S178(a): fails at mv at j >= 1, or at a coherence that uses it; the table's is con, the checker's a coherence, as on the sheet
 180-nested-over-core.ktt:16 S185: a nested signature over Core in a signature that is not over the same Core; the table refuses it until cov_form is repaired
 180-nested-over-core.ktt:17 S185: a nested signature over Core in a signature that is not over the same Core; the table refuses it until cov_form is repaired
 180-nested-over-core.ktt:18 S185: a nested signature over Core in a signature that is not over the same Core; the table refuses it until cov_form is repaired

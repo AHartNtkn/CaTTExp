@@ -1,6 +1,6 @@
-# The inverse of y ⊗ t for y of dimension 3 and up, in the native checker
+# The inverse of y ⊗ t in higher dimensions, in the native checker
 
-*Thread "Build inverses of squares", 2026-12-30. Dimension 3 is built and checked (`checker/src/psn.rs`, vignette 183 part 5). Dimension 4 and up is a plan. Unread.*
+*Thread "Build inverses of squares", 2026-12-30. Built and checked for y of dimension 2 and 3 and for t of any dimension, composites included (`checker/src/psn.rs`, vignette 183 parts 4 to 6). For y of dimension 4 and up it is a plan. Unread.*
 
 Proposition 3.4.1 gives Inv(y ⊗ t) for every cell y between maps W⃗ → B, from the two entries of Inv(□_t). The checker builds it for y an arrow and t of any dimension (`checker/src/ps.rs`, `checker/src/psn.rs`, vignette 183 parts 1 and 4). For y of dimension 3, t of any dimension, it uses the arrow case as follows.
 
@@ -15,11 +15,18 @@ Let y : a → b be a 3-cell between maps, a, b : f → g, and x a pseudo cell be
 
 Step 4 has cells over three shapes. The planar reader used to give values as bracketed terms and refused such composites, although their values agree. It now computes the values in the free Gray structure, which is what the rule says (`checker/src/slotcell.rs`).
 
+## Composites t of dimension 3 and up
+
+Let t be a composite of dimension k ≥ 3 whose k-cells x₁, …, x_r are pseudo (`psn_comp_inv`).
+
+1. **One cell at a time.** Start from the source of t and replace the source of one x_i by its target, until the target of t is reached. Each step is a coherence v_i over the entries that it uses, with x_i as its only k-cell. So t ≡ v₁ ; … ; v_r.
+2. **One cell with lower ones around it.** □_{v_i} has one generator of dimension k + 1, y ⊗ x_i, where y is ev₁ followed by the maps before x_i. So it is y ⊗ x_i, whiskered at each level by the cell between the two ends. That cell is a coherence, since there is exactly one, and Inv goes along the whiskering.
+3. **Two in a row.** □_{u ; v} is □_v after f ◃ u, then □_u before g ◃ v. Both are moved to the ends of □_{u ; v} as in step 2 and then composed.
+
+Doing the k-cells one at a time matters. For two cells side by side, step 2 on the whole of t would leave two choices at the other cell, and the coherence rule refuses such a type.
+
 ## What is left
 
-- **y of dimension 4 and up.** Steps 2 to 4 are the same. Step 1 needs the names of a cell one level up, and M := [P, Q, R] has no form for R of dimension above 2. This is the cube of [checker-use1-higher-levels.md](checker-use1-higher-levels.md), section "Level 3 and up", which use₁ at level 3 needs too.
-- **Composites t of dimension 3 and up.** The entries are read for a variable t only. A composite of k-cells is a vertical composite of k-cells whiskered by lower ones, so two cases are enough:
-  - u ; v along the top boundary: y ⊗ (u ; v) is ((f ◃ u) whiskered onto y ⊗ v) followed by (y ⊗ u whiskered by g ◃ v);
-  - u whiskered by a lower cell z along level j: by the Leibniz formula, y ⊗ u whiskered at level j by f ◃ z or g ◃ z, and at level j + 1 by y ⊗ z.
-
-  The ends of these parts differ from those of y ⊗ t in their bracketing only, so `sandwich` closes them.
+- **y of dimension 4 and up.** Steps 2 to 4 of the construction for dimension 3 are the same. Step 1 needs the names of a cell one level up, and M := [P, Q, R] has no form for R of dimension above 2. This is the cube of [checker-use1-higher-levels.md](checker-use1-higher-levels.md), section "Level 3 and up", which use₁ at level 3 needs too.
+- **An interchanger in t.** For t = b ⊗ c with 2-cells b, c, y ⊗ (b ⊗ c) is (y ⊗ b) ⊗ c, and it is built when b or c is pseudo (`interchanger_inv`). It is refused when b ⊗ c is one of several cells of t, or b or c has higher dimension, unless t is invertible already.
+- **A coherence written over y of dimension 3 and several cells of t.** For an arrow y between maps with one input it is built (`several_inv`): with y := 1 the part f ◃ t of its source gives the ends of t. For y of dimension 3 it is refused when t is not one variable of its context, while the same cell written with t as one argument is accepted.

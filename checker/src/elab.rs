@@ -19,6 +19,7 @@ use crate::syntax::*;
 use crate::fxmap::{HashMap, New};
 use std::time::Instant;
 
+mod draw;
 mod rw;
 
 pub enum Def {
@@ -123,6 +124,8 @@ pub struct Elab {
     /// --opaque-all: every typed `let` outside an explicit opaque block is made opaque as
     /// soon as it is checked (an experiment: which proofs use unfoldings)
     pub opaque_all: bool,
+    /// --draw: print the 2-cells of each item as string diagrams
+    pub draw: bool,
 }
 
 type R<T> = Result<T, String>;
@@ -130,8 +133,8 @@ type R<T> = Result<T, String>;
 /// Does elaborating `e` need its expected type (a hole or a match in it)?
 pub fn needs_want(e: &Expr) -> bool {
     match e {
-        Expr::Hole(_) | Expr::Match(..) => true,
-        Expr::App(n, _, _) if n == "rw" => true,
+        Expr::Hole(_) | Expr::Match(..) | Expr::Draw(..) | Expr::Drag(_) => true,
+        Expr::App(n, g, _) if n == "rw" || (n == "rewrite" && g.len() == 1 && g[0].len() == 1) => true,
         Expr::App(_, g, _) => g.iter().flatten().any(needs_want),
         _ => false,
     }
@@ -287,6 +290,7 @@ impl Elab {
             unfold_opaque: false,
             unfold_out: vec![],
             opaque_all: false,
+            draw: false,
         }
     }
 
@@ -793,8 +797,19 @@ impl Elab {
         match t {
             Type::Star => Ok(self.ck.st.star),
             Type::Arr(a, b) => {
-                let s = self.expr(a)?;
-                let u = self.expr(b)?;
+                // a drawing takes its ends from the other side
+                let (s, u) = match (a, b) {
+                    (Expr::Draw(..), b) if !matches!(b, Expr::Draw(..)) => {
+                        let u = self.expr(b)?;
+                        let tu = self.ck.infer(u)?;
+                        (self.expr_want(a, Some(tu))?, u)
+                    }
+                    _ => {
+                        let s = self.expr(a)?;
+                        let ts = self.ck.infer(s)?;
+                        (s, if matches!(b, Expr::Draw(..)) { self.expr_want(b, Some(ts))? } else { self.expr(b)? })
+                    }
+                };
                 let ts = self.ck.infer(s)?;
                 Ok(self.ck.st.arr(ts, s, u))
             }
@@ -1743,6 +1758,9 @@ impl Elab {
                 let r = self.glue_entries(b, cl).and_then(|(es, names, stars)| self.sig_term(Some(false), es, names, stars));
                 r.map_err(|e| if e.starts_with("line ") { e } else { format!("line {}: {}", line, e) })
             }
+            Expr::Draw(h, rows, line) => self.draw_expr(*h, rows, *line, None),
+            Expr::Drag(line) if self.lookup("drag").is_some() || self.defs.contains_key("drag") => self.expr(&Expr::Id("drag".into(), *line)),
+            Expr::Drag(line) => Err(format!("line {}: drag needs a known type, from one layout to another", line)),
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
             Expr::Sub(n, args, line) => {
                 if let Some(m) = self.notation.get(n) {
@@ -2880,6 +2898,25 @@ impl Elab {
                 }
                 Ok(t)
             }
+            (Expr::Draw(h, rows, line), w) => self.draw_expr(*h, rows, *line, w),
+            (Expr::Drag(line), Some(w)) if self.lookup("drag").is_none() && !self.defs.contains_key("drag") => {
+                let (t, n) = self.ck.drag_cell(w).map_err(|x| format!("line {}: {}", line, x))?;
+                if self.goals {
+                    self.push_report(format!("drag at line {}: {} interchange{}", line, n, if n == 1 { "" } else { "s" }));
+                }
+                Ok(t)
+            }
+            (Expr::App(n, g, line), Some(w)) if n == "rewrite" && g.len() == 1 && g[0].len() == 1 && !self.defs.contains_key(n) => {
+                let (r, row) = match &g[0][0] {
+                    Expr::App(a, h, _) if a == "at" && h.len() == 2 && h[0].len() == 1 && h[1].len() == 1 && self.lookup("at").is_none() && !self.defs.contains_key("at") => match &h[0][0] {
+                        Expr::Id(k, _) if k.parse::<usize>().is_ok_and(|k| k > 0) => (&h[1][0], k.parse().ok()),
+                        _ => return Err(format!("line {}: at(row; R) takes a number ≥ 1 and a cell", line)),
+                    },
+                    r => (r, None),
+                };
+                let r = self.expr(r)?;
+                self.ck.rewrite_cell(w, r, row).map_err(|x| format!("line {}: {}", line, x))
+            }
             (Expr::App(n, g, line), Some(w)) if n == "rw" => self.rw_expr(g, *line, w),
             (Expr::Match(b, cl, line), Some(w)) => self.match_lift(b, cl, w).map_err(|x| {
                 if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) }
@@ -3903,6 +3940,11 @@ impl Elab {
         self.ck.last_trw = match term { Some(t) => self.ck.trunc_provenance(t), None => [0; 6] };
         let r = stats::measure(&self.ck, &mut self.sizes, with_dag, &self.file, &name, line, ok, expect_fail, msg, term, ty, elapsed, &c0);
         self.results.push(r);
+        if self.draw && ok && !expect_fail && matches!(it, Item::Let { .. } | Item::Check { .. }) {
+            if let Some(s) = ty.and_then(|ty| self.ck.draw_report(term, ty)) {
+                self.results.last_mut().unwrap().reports.push(s);
+            }
+        }
         if sweep_now {
             self.sweep_item(it, &name, line);
         }

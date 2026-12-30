@@ -284,7 +284,7 @@ The kernel of these notes had a judgment for marks and the formers BREP, INIT, F
 - [t-init-terms-plan.md](t-init-terms-plan.md): building the term trinit in the native checker, step by step, with owners.
 - [eqv-checker.md](eqv-checker.md): the ≡ layer in the native checker (rebuild item 1): contraction, (coh′) with (coh-β), (eqv), planar cells by the input word, and what is left.
 - [checker-use1-higher-levels.md](checker-use1-higher-levels.md): use₁ above level 1 in the native checker (rebuild item 2): level 2 as built through the cell after I (reviewed, PR 3973), one construction for every level as built (the cube), and what inner gaps need.
-- [checker-grpd-k.md](checker-grpd-k.md): the datum of grpd_k for every k ≥ 2 in the native checker, at the cone of k-cells, and use_k derived from it by (nat) (S94, vignette 212); unread.
+- [checker-grpd-k.md](checker-grpd-k.md): the datum of grpd_k for every k ≥ 2 in the native checker, at the cone of k-cells, and use_k derived from it by (nat), with several inputs and at every level by the cube (S94, vignettes 212 and 236); unread.
 - [checker-psn-higher-y.md](checker-psn-higher-y.md): the inverse of y ⊗ t in higher dimensions in the native checker (S94), as built for y of dimension 3 and for composites t, and what is left; unread.
 - [checker-lim-mu-retirement.md](checker-lim-mu-retirement.md): how the native checker reads `Lim{…}` as a last structure, and which places it still refuses (rebuild item 4, finished; the gaps are in ledger S94).
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
@@ -373,7 +373,7 @@ The kernel of these notes had a judgment for marks and the formers BREP, INIT, F
 - [r222-full-kernel.md](r222-full-kernel.md): conservativity under heads and binders.
 - [raw-homotopy-variable-form.md](raw-homotopy-variable-form.md): the homotopy theory those proofs use, for variable-form L.
 - [raw-inner-interchange-gray.md](raw-inner-interchange-gray.md): raw-parallel inner interchange is conservative over L.
-- [drawn-two-cells.md](drawn-two-cells.md): 2-cells drawn as string diagrams: the one layout that a picture stands for, which layouts have cells between them, and why one cannot rewrite in a box and forget the heights; with what arXiv 2612.47110, introduction and Parts II and III, suggests for us (unread).
+- [drawn-two-cells.md](drawn-two-cells.md): 2-cells drawn as string diagrams: the one layout that a picture stands for, which layouts have cells between them, and why one cannot rewrite in a box and forget the heights; with what arXiv 2612.47110, introduction and Parts II and III, suggests for us, and the notation for it in the native checker (S198; §2 read, holds: `reviews/drawn-two-cells-section-2-check-2026-12-30.md`).
 - [surface-producers.md](surface-producers.md): the surface's producers in the native checker.
 - [directed-rewriting.md](directed-rewriting.md): directed rewriting and the goal display.
 - [higher-whisker-distribution.md](higher-whisker-distribution.md): Pure conservativity for higher whisker distribution (D_j).

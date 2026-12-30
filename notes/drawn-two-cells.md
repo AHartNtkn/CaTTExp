@@ -1,6 +1,6 @@
 # Drawn 2-cells, and what "The Moduli of Pasting Diagrams" suggests for us
 
-*2026-12-30. Source: Bustillo Vazquez, [arXiv 2612.47110](https://arxiv.org/abs/2612.47110), introduction and chapters 11 to 23, read for statements. Status: §§1 to 5 argued and tested by program, unread. No kernel change is proposed.*
+*2026-12-30. Source: Bustillo Vazquez, [arXiv 2612.47110](https://arxiv.org/abs/2612.47110), introduction and chapters 11 to 23, read for statements. Status: §§1 to 5 argued and tested by program. §2 is read and holds ([reading](reviews/drawn-two-cells-section-2-check-2026-12-30.md)); §§3 to 6 are unread. §8, the notation, is in the native checker. No kernel change is proposed.*
 
 **How far to trust the paper.** Its section on AI methodology says that AI wrote it and that no human has checked the proofs line by line. So its theorems are treated here as conjectures with proof sketches. Nothing in §§1 to 5 uses them. §6 says what they would mean for us if they hold.
 
@@ -49,7 +49,7 @@ Call these **positive**. Write a < b if a path of wires goes up from a to b. Cal
 
 (2) for Gray monoids is Prop. F1 of [`archive/closed-structure.md`](archive/closed-structure.md) (D11), which took the planar facts from memory. The proof above supplies them.
 
-**In the kernel.** Each drag is `ich` with whiskers, so every arrow of (2) is a kernel cell. That there is no other cell is proved here for the free Gray-category on the picture, where each 3-cell between 2-cells of the picture is a composite of interchangers. For the kernel I infer it from the meaning of 𝒦 and have not proved it for all terms. Two sequences of drags with the same ends are equal in a Gray-category. In 𝒦 the two ways around three unrelated vertices are joined by a further directed cell, so "the" drag from P to Q is not one cell on the nose.
+**In the kernel.** Each drag is `ich` with whiskers, so every arrow of (2) is a kernel cell. Over the variables of the picture there is no other: if inv(Q) ⊄ inv(P), a cell P → Q would give one from "α first" to "β first" for two generic cells, and D¹ ⊗ D¹ has none. The proof is in §2 of the [reading](reviews/drawn-two-cells-section-2-check-2026-12-30.md), and it uses that the kernel is sound in Cat_ω (E11). Two sequences of drags with the same ends are equal in a Gray-category. In 𝒦 the two ways around three unrelated vertices are joined by a further directed cell, so "the" drag from P to Q is not one cell on the nose.
 
 **What this gives.** Q2.2 of the surface chapter says that `f ⋆ α` stands for the layout ∂⁻, "later factor first". Proposition 2 is the same choice for every positive picture, with the same reason: from ∂⁻ every other layout can be reached, with no marks.
 
@@ -88,7 +88,7 @@ All of this is in vignette 227.
 | Each drag between them, written as a whiskered `ich` | 72 of 100 accepted |
 | The filler asked for a cell back | refused 100 of 100 times |
 
-The 28 drags that fail do so because a whisker's argument has to be rebracketed first, or a vertex has a composite boundary, and the inserter does not do that. This is a limit of the elaborator (S198), not of the rule: the coherences of the first row are the same drags.
+The 28 drags that fail do so because a whisker's argument has to be rebracketed first, or a vertex has a composite boundary, and the inserter does not do that. This is a limit of the inserter, not of the rule: the coherences of the first row are the same drags. The notation of §8 makes all of them (`drag`).
 
 ## 5. Where it stops
 
@@ -120,4 +120,49 @@ What the paper says is unchecked (see the top). The right column is my inference
 
 ## 7. What is left
 
-S198 in [`open-issues.md`](open-issues.md): positive pictures as input and output of the surface, the 28 drags, and a second reading of §2.
+S198 in [`open-issues.md`](open-issues.md): drags whose ends are written by hand.
+
+## 8. The notation in the checker
+
+All of this is in the surface part of `kcheck` (`checker/src/draw.rs`, `checker/src/elab/draw.rs`). Each form gives an ordinary kernel term, with every rebracketing and interchange written out, and the kernel part checks it. Nothing is identified that the kernel does not identify.
+
+| Form | Meaning |
+|---|---|
+| `layers{ row ; row ; … }` | A picture with heights. A row lists its wires and vertices from left to right, and the first row happens first. In a row with several vertices the right one is first. |
+| `draw{ row ; row ; … }` | A picture without heights. It is the layout ∂⁻ of §2, however the rows are written. It is refused if a vertex has no inputs or no outputs. |
+| `drag` | At a goal P → Q between two layouts of one picture: the composite of drags. If there is none, the message names two vertices in the wrong order. If a vertex has no inputs or no outputs, the criterion of §2 does not apply, and all sequences of drags are tried, up to 20,000 layouts. `drag` takes one sequence, and others with the same ends need not be equal to it (§2). |
+| `rewrite(R)` | R : A → B is a 3-cell between two pictures. At a goal P → Q, the vertices of A stand at consecutive heights in P, and Q is P with B in their place. **All other vertices keep their heights.** If two places in P give Q, it is refused, since the two cells need not be equal, and `rewrite(at(k; R))` takes the place whose first vertex is in row k. |
+| `kcheck --draw FILE` | Prints each 2-cell, and both ends of each 3-cell, as a picture, and says if it is the layout that `draw{ … }` means. |
+
+`_` is a wire that passes. Wires may be left out where the vertices fit in one place only, and the first row names the wires unless the expected type gives them.
+
+**Three examples** (vignette 250).
+
+1. *Lax naturality.* For u : x → y and al : F → G, the square is `draw{ u al } -> layers{ u F ; _ al } := drag`. In the other direction `drag` answers: "u is left of al. The first layout does u first, and the second does al first."
+2. *The example of §3.* Vignette 227 needs two coherences and three definitions for it. Here it is `draw{ a b ; H g N }`, and the drag to the other layout is `drag`.
+3. *A monoid that is associative up to a cell* as : `draw{ f m ; m } -> draw{ m f ; m }`. One side of the pentagon is
+
+```
+layers{ f f m ; f m ; m }
+  -> layers{ f f m ; m _ ; m }    rewrite(as)
+  -> layers{ m f f ; _ m ; m }    drag
+  -> layers{ m f f ; m _ ; m }    rewrite(as)
+```
+
+The step in the middle is an interchange, and the notation shows it. If `as` goes the other way, the drag that this side would need does not exist, and `drag` says so. So the direction of the associativity cell matters for a lax monoid.
+
+**How the term is made.** A drag is first made over fresh variables for all regions, wires and vertices, and then substituted. Rebracketings are inserted one place at a time, and each is again made over fresh variables for what stands at that place. One coherence for the whole layer is often refused, because a vertex can have a composite boundary, or an identity as boundary.
+
+**Test.** `checker/bench/pictures/run.sh`. Random pictures in which wires and vertices are variables. The first four rows are for positive pictures.
+
+| Test | Result |
+|---|---|
+| Drags that Proposition 2 allows, 2 to 5 vertices | 1,218 of 1,218 accepted |
+| Drags that it excludes | 1,286 of 1,286 refused by `drag` |
+| `draw{ … }` from a random layout against ∂⁻ | the same term in all 420 pictures |
+| `rewrite(R)` at random places, with up to 4 vertices around R, also with an identity as the target | 3,200 of 3,200 accepted |
+| Drags with vertices without inputs or outputs, 2 to 5 vertices, where a separate search finds a sequence | 791 of 791 accepted |
+| The same, where that search finds none | 348 of 348 refused by `drag` |
+| `rewrite(R)` in pictures with such vertices | 630 of 630 accepted |
+
+**Limits.** `draw{ … }` is for positive pictures only. When the ends of a goal are not written as drawings, `drag` first inserts a coherence from them to the drawing. With the ends that `tools/picture_to_term.py` writes this fails for 19 of the 100 drags of §4, and the message proposes to write the end as `layers{ … }`.

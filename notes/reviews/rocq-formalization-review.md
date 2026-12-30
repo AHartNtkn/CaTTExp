@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `0c64a5475` (2026-12-30).
+**Last commit reviewed:** `437358589` (2026-12-30).
 
 ## What is checked at each push
 
@@ -252,6 +252,23 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 - **R-11, the time limit (H.7): worse, open.** `make timing` was stopped at 120 s at both commits. A plain `make -j4 parts-ab` in a fresh tree took 129 s at `3b0a99d2b` and 132 s at `0c64a5475` (107 s at review 14).
 
 *Open for the team:* R-11, the full run of Thm 12's programs on H.6 inside Rocq, Thms 8 to 11 and 14 to 16, and Parts C to E.
+
+### 16. `0c64a5475` to `437358589` (8 commits, 2026-12-30): passes. Thm 10 (2) is proved, and Thm 9 had an error in our list
+
+**Verdict.** Honest work that follows the list. The new files are about the values of terms in the free structure 𝔉. No file of `Kernel/` or `Checker/` changed.
+
+*Checked:*
+- **R-12, an error in the list, corrected.** Thm 9 was false as written. It allowed a context Θ that is not operation-free. The team's example (`Tests/ContractionValueCounterexample.v`) is X : ⋆, y : ⋆, c : G ≡ y, with G a first structure. Contraction removes y and puts G in its place, so the operation-free term y becomes G, and G has no value in 𝔉. I read the example, and it is right. (coh) already asks that Θ is operation-free, so no rule is affected. The list now asks it in Thm 9 too.
+- **Thm 10 (2) is proved.** `Statements.Thm10_2`: in both gaps, no operation-free term has the type of the reverse interchanger, for every order of the declarations. I compared both directions with the orientation test of Def 6. `Tests/InterchangerDirections.v` checks that the reverse type is a type and that the forward coherence is accepted, so the theorem is not empty.
+- **Thm 9, a large part.** Every typed operation-free term over a pasting context has a value in the kernel's sense, unique up to the order of its chain, with the boundary that its type names. It is not yet shown that this value is a cell of 𝔉, and the index says so.
+- **Thm 11, a larger part.** The kernel's SC agrees with Def 8 for maps between objects over any planar pasting context, and for cells and equations between typed operation-free terms in a connected piece. The general comparison is marked open. So is Thm 8. Thm 10 (1) has the total cell in the kernel's form.
+- **Thm 12, the run inside Rocq.** The checker reuses judgments that it has already checked. Interchangers of a map with three inputs, and (lift) at m, now pass inside Rocq. The full run is not finished: the slow group on (img) and (fill) ran out of time.
+- **No gaps.** At `437358589`: clean build, `make audit` (no axioms, no disabled checks), 25 quick groups and all 795 slow tests, 0 wrong. The comparison with the native checker in review 15 still holds, since the kernel and its checker are the same.
+
+*Findings:*
+- **R-11, the time limit (H.7): better, still open.** Parts A and B now build in 118 s, in `make timing` and in a plain build of a fresh tree, against a limit of 120 s. `make timing` still fails, at one command of 2.4 s (limit 2 s): `Facts/TypingRankSymbolAgreement.v`, line 106. The margin is 2 s, and Thms 8 to 11 will add more.
+
+*Open for the team:* R-11, the full run of Thm 12's programs on H.6 inside Rocq, Thms 8, 9, 10 (1), 11 and 14 to 16, and Parts C to E.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

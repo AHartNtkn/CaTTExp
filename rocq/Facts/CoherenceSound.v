@@ -131,7 +131,7 @@ Lemma one_sound fuel D xs A z :
   NoDup xs -> pasting D xs -> one fuel D xs A = Some z -> the_cell D xs A z.
 Proof. exact (proj2 (eval_one_sound fuel) D xs A z). Qed.
 
-Local Lemma names_of_vars xs : names (map var xs) = Some xs.
+Lemma names_of_vars xs : names (map var xs) = Some xs.
 Proof. induction xs; cbn [map names]; [reflexivity|now rewrite IHxs]. Qed.
 
 Local Lemma all_to_b_complete A : all_to A -> all_to_b A = true.
@@ -140,7 +140,7 @@ Proof.
   intros [-> directed]. cbn [eqk]. now apply IHA in directed.
 Qed.
 
-Local Lemma eval_var_complete fuel D xs x z :
+Lemma eval_var_complete fuel D xs x z :
   value_of D xs (var x) z -> eval (S fuel) D xs (var x) = Some z.
 Proof.
   intros evaluated.

@@ -50,7 +50,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 8 | Open · freeness |
 | 9 | Open · term values |
 | 10 | Partial · `Facts/IdentityCoherence.v` · `connected_piece_identity` proves that equal cells in any planar piece have the identity as their unique filler. `equal_piece_values_the_cell` gives the empty-chain witness of the kernel side condition when the endpoints have those values, and `object_identity_the_cell` gives the single-edge witness between equal objects. The total-cell case and refusal for operation-free terms remain open. |
-| 11 | `Facts/CoherenceSound.v` decides kernel SC for maps and cells with variable endpoints in pastings with distinct names. `Facts/PieceFillers.v` decides existence and uniqueness of fillers for [connected piece cells](#fillers-in-a-connected-piece). The current evaluator misses a contraction choice on [raw nested endpoints](#fillers-in-a-connected-piece). A complete decision procedure remains open. |
+| 11 | `Statements.Thm11_kernel` decides kernel SC for every raw type over a pasting with distinct names. See [the decision procedure](#deciding-kernel-sc) and [fillers in a connected piece](#fillers-in-a-connected-piece). The comparison of the kernel predicate with Definition 8 for interpreted terms remains open. |
 | 12 | Open · `Facts/RunSound.v` · `run_sound` proves that every successful run with a derivable cached context gives a derivation. Completeness and total decision procedures remain open. |
 | 13 | Audited · `Facts/OpaqueConservativity.v` · `opaque_definitions_add_no_power` proves `Statements.Thm13` for every checked registry and judgment. See [registry expansion](#registry-expansion). |
 | 14 | Open · simultaneous coverage of 1–13 |
@@ -402,9 +402,21 @@ For a planar tree covering that domain, `Facts/KernelPieces.v` · `kernel_piece_
 
 `Facts/BoundaryRelabel.v` · `kernel_boundary_word` expresses the signed boundary of a labelled tree as changes of individual labels in input-word order, up to permutation with multiplicity. `Facts/BoundaryCoordinates.v` · `tensor_boundary_coordinate` computes the tensor differential on lists of basis names. `Facts/PieceBoundary.v` · `piece_boundary_occurrences` matches the two lists after restriction to the chosen gap. Every face keeps the same component, and the correspondence preserves its sign and multiplicity.
 
+## Deciding kernel SC
+
+`Checker/CoherenceChoices.v` · `raw_sc_b` takes a lookup, the declaration names of a pasting and a raw type. It computes its own fuel. `Facts/CoherenceDecision.v` · `raw_sc_b_spec` proves that it returns true exactly when `Kernel/Coherence.v` · `SC` holds. The distinctness hypothesis excludes a presentation that lists a subtree twice. `contracted_raw_sc_b_spec` derives distinctness from contraction in every use of the coherence rule.
+
+`Facts/ContractionChecks.v` · `contract_all_spec` proves that the finite search visits exactly the outcomes of the contraction relation. `Facts/PastingComplete.v` · `pasting_b_complete` supplies the converse to the pasting check on distinct names. The search keeps all outcomes that are pastings. Different histories may give the same outcome, so the search can repeat work.
+
+`Facts/CoherenceEvalRank.v` bounds the heads of the coherences introduced by contraction. `coherence_fuel_covers_all_outcomes` covers every recursive evaluation in the finite search. `eval_all_one_all_complete` in `Facts/CoherenceDecision.v` proves that the enumerator finds every possible value up to permutation. Existence of a successful choice includes the required uniqueness check on each directed filler.
+
+`Checker/Check.v` uses `complete_coherent_b` for the coherence side condition. A successful bounded check returns immediately. On failure the checker tests each contraction outcome with `raw_sc_b`. `Facts/SideChecks.v` · `coherence_side_b_at_spec` proves equivalence to the kernel condition for every starting fuel. The extracted suite includes `live_raw_coherence_judgment` from the regression below.
+
+The remaining comparison with Definition 8 requires a proof that values of typed terms determine the correct component and lower rows as well as the top chain. The connected-piece decision below takes those rows as input.
+
 ## Fillers in a connected piece
 
-`Tests/RawCoherenceChoices.v` · `raw_values_need_not_agree` exhibits two values of a coherence that differ even up to permutation. Its ambient names form a pasting. The nested annotation is scoped, but `raw_annotation_is_unformed` proves it has no context derivation. One contraction leaves a map and another leaves a single object. `raw_sc_holds_but_checker_refuses` proves the equality side condition using the second value, while `one` follows the first choice and fails for every fuel. This concerns raw SC. It leaves open whether the same discrepancy can arise for typed annotations.
+`Tests/RawCoherenceChoices.v` · `raw_values_need_not_agree` exhibits two values of a coherence that differ even up to permutation. Its ambient names form a pasting. The nested annotation is scoped, but `raw_annotation_is_unformed` proves it has no context derivation. One contraction leaves a map and another leaves a single object. `raw_sc_holds_but_deterministic_search_refuses` proves the equality side condition using the second value, while `one` follows the first choice and fails for every fuel. `raw_sc_all_choices_accepts` verifies that `raw_sc_b` accepts this input. `raw_sc_all_choices_refuses` checks the unequal endpoints. The example concerns raw SC and does not give a failure on typed annotations.
 
 `Tests/PieceFillerDecisions.v` checks a nonempty vertex factor by computation. It exercises basis equality, both directions of an arrow and uniqueness at equal endpoints.
 

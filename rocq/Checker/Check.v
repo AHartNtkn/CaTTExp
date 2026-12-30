@@ -3,6 +3,7 @@
    Facts/NaturalityPremises.v validates the returned naturality premises.
    The kernel relation [derivable] defines derivability. *)
 From CaTTExp.Checker Require Export RecursiveSliceWitnesses.
+From CaTTExp.Checker Require Import CoherenceChoices.
 
 Section CheckStep.
 Context (previous : signature_checks) (projection_fuel : nat).
@@ -269,7 +270,8 @@ Definition any_signature_b (n : nat) (P : sg) : bool :=
   match entries P with [] => true | _ :: es => forallb full_entry_b es end.
 Definition side_b_at side_fuel (s : side_condition) : bool := match s with
   | s_gap k g A => (eqk k Eq || directed_b A) && match A with star => eqk k Eq && (g =? 0) | maps Xs _ => g <=? length Xs | cell _ g' _ _ _ => g =? g' end
-  | s_coherent Θ A => coherent_b side_fuel Θ A | s_cells A => match A with star => false | _ => true end | s_maps A => of_maps_b A
+  | s_coherent Θ A => complete_coherent_b side_fuel Θ A
+  | s_cells A => match A with star => false | _ => true end | s_maps A => of_maps_b A
   | s_signature P => first_or_last_b side_fuel P
   | s_any P => any_signature_b side_fuel P end.
 (* Stop as soon as the prefix is long enough to exhaust the side budget. *)

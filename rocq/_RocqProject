@@ -30,12 +30,14 @@ Checker/CellOrder.v
 Checker/PacketOptions.v
 Checker/CellSearch.v
 Checker/Decide.v
+Checker/CoherenceEvalRank.v
 Checker/SignatureChecks.v
 Checker/Check.v
 Checker/SliceWitnesses.v
 Checker/PullbackWitnesses.v
 Checker/RecursiveSliceWitnesses.v
 Checker/Registry.v
+Checker/CoherenceChoices.v
 # Start the longest dependency chains first in parallel builds.
 Facts/SignatureSourceSubstitution.v
 Facts/ContractionTypedSupport.v
@@ -50,7 +52,9 @@ Facts/CellOrderChecks.v
 Facts/CellSolver.v
 Facts/CheckerLists.v
 Facts/CoherenceDomain.v
+Facts/CoherenceEvalRank.v
 Facts/CoherenceSound.v
+Facts/CoherenceDecision.v
 Facts/ContractionChecks.v
 Facts/EntryChecks.v
 Facts/Equality.v
@@ -446,6 +450,7 @@ Facts/SupportedFlatArguments.v
 Facts/SupportedSignatureContractions.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
+Facts/PastingComplete.v
 Facts/PastingDeclarationScope.v
 Facts/GlobularPastingOrder.v
 Facts/GlobularPastingRules.v

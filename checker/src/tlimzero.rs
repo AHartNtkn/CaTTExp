@@ -30,26 +30,13 @@ struct Ent {
 }
 
 impl Checker {
-    /// the arrow component 1 → 1 ; 1 of δ₀
-    fn tz_dcell(&mut self, c: TmId) -> R<TmId> {
-        let i = self.id(c)?;
-        let ii = self.comp(i, i)?;
-        if i == ii {
-            return self.id(i);
-        }
-        let t = self.infer(i)?;
-        self.insert_head(t, i, ii)
-    }
-
     /// δ₀ : C → P₂(C) and its data
     fn tz_delta(&mut self, c: TmId) -> R<(TmId, Vec<TmId>)> {
-        let i = self.id(c)?;
-        let ii = self.tz_dcell(c)?;
-        let sg = vec![c, i, i, ii, ii];
-        let b = self.tz_p(c)?.0;
-        let d = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.clone()));
-        self.infer(d)?;
-        Ok((d, sg))
+        let d = self.delta(c, 0)?;
+        match self.st.tmd(d).clone() {
+            Tm::Sg(SgK::Lift(0), _, sg) => Ok((d, sg)),
+            _ => Err("internal: δ₀".into()),
+        }
     }
 
     fn tz_p(&mut self, c: TmId) -> R<(BrepId, TmId)> {
@@ -68,7 +55,7 @@ impl Checker {
     }
 
     /// E(a_x, a_y) : y ≡ x ; 1 for a_x : x ≡ S, a_y : y ≡ S
-    fn tz_e(&mut self, ax: TmId, ay: TmId) -> R<TmId> {
+    pub(crate) fn tz_e(&mut self, ax: TmId, ay: TmId) -> R<TmId> {
         let (_, _, s) = self.eq_ends(ax)?;
         let (_, c) = self.ends3(s)?;
         let i = self.id(c)?;
@@ -332,7 +319,7 @@ impl Checker {
             let si = ck.comp(s, i)?;
             let ax = Self::tz_eqv(ck, g, "ax", x, si)?;
             let ay = Self::tz_eqv(ck, g, "ay", y, si)?;
-            let sg = ck.tz_dcell(c)?;
+            let sg = ck.tz_delta(c)?.1[3];
             let tau = ck.tz_tau(s, sg, i, i)?;
             let l = ck.tz_push(tau, i, ax, ay)?;
             let ax = ck.tz_ru(ax, s)?;
@@ -577,7 +564,7 @@ impl Checker {
             let ux = Self::tz_eqv(ck, g, "ux", s, x)?;
             let uy = Self::tz_eqv(ck, g, "uy", s, y)?;
             let i = ck.id(c)?;
-            let sg = ck.tz_dcell(c)?;
+            let sg = ck.tz_delta(c)?.1[3];
             let tau = ck.tz_tau(s, sg, i, i)?;
             let gx = ck.tz_g(s, ux)?;
             let gy = ck.tz_g(s, uy)?;
@@ -614,6 +601,15 @@ impl Checker {
         self.coh_at(h, vec![p, c, e.y, e.x, f0, e.f, rr])
     }
 
+    /// the filler f → g over P₂(C) from (s, ε): f ≡ |E(a_x, a_y)| ≡ g
+    pub(crate) fn tz_fill(&mut self, c: TmId, s: TmId, eps: TmId) -> R<TmId> {
+        let (_, _, a) = self.tz_flat(c, s, eps, 3)?;
+        let (_, _, b) = self.tz_flat(c, s, eps, 4)?;
+        let b = self.mf_esym(b)?;
+        let e = self.mf_etr(a, b)?;
+        self.coh_abs(e)
+    }
+
     /// (s, ε) at n = 0 of the cone `c` from those of its legs
     pub(crate) fn tl_zero(&mut self, c: TmId, parts: &[(TmId, TmId)]) -> R<(TmId, TmId)> {
         let b = match self.st.tmd(c) {
@@ -628,7 +624,6 @@ impl Checker {
         let (bp, p) = self.tz_p(c)?;
         let arrows = [3usize, 4];
         let ups = self.sig_upsilon(bp)?;
-        let il = self.id(c)?;
         let pis: Vec<TmId> = (1..=nl).map(|j| self.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![]))).collect();
         // at each leg: c_j := q_j ; s_j, a^j at the two vertices, and
         // φ ≡ |E(a^j)| at the two arrows
@@ -673,18 +668,7 @@ impl Checker {
             us.push(self.cone_uniq(b, &sg, ups[v + 1], &es)?);
             lks.push((1..=nl).map(|j| self.cone_lk(b, &sg, ups[v + 1], &es, j)).collect::<R<Vec<_>>>()?);
         }
-        let (d, dsg) = self.tz_delta(c)?;
-        let k = self.comp(s, d)?;
-        let ip = self.id(p)?;
-        let n = ups.len();
-        let (mut e1, mut b1, mut e2, mut b2) = (vec![None; n - 1], vec![None; n - 1], vec![None; n - 1], vec![None; n - 1]);
-        for v in 1..=2 {
-            let bv = self.cone_beta_eq(bp, &dsg, v)?;
-            let x = self.tz_sd(s, d, ups[v], bv)?;
-            let g = self.tz_g(s, us[v - 1])?;
-            e1[v - 1] = Some(self.etr_any(x, g)?);
-            e2[v - 1] = Some(self.cone_lueq(ups[v])?);
-        }
+        let mut ffs = vec![];
         for (ia, a) in arrows.into_iter().enumerate() {
             let (e, ix, iy) = self.tz_ent(bp, a)?;
             // f ≡ |E(u_x⁻¹, u_y⁻¹)|, leg by leg
@@ -706,7 +690,32 @@ impl Checker {
                 let r12 = self.mf_etr(r1, r2)?;
                 r.push(self.mf_etr(r12, r3)?);
             }
-            let ff = self.cu_cell(b, e.f, fl, &r)?;
+            ffs.push(self.cu_cell(b, e.f, fl, &r)?);
+        }
+        let e = self.tz_eps(c, s, &us, &ffs)?;
+        Ok((s, e))
+    }
+
+    /// ε : s ; δ₀ ≡ 1 from u_v : s ≡ υ_v at the vertices of P₂(C) and
+    /// f ≡ |E(u_x⁻¹, u_y⁻¹)| at the two arrows
+    pub(crate) fn tz_eps(&mut self, c: TmId, s: TmId, us: &[TmId], ff: &[TmId]) -> R<TmId> {
+        let (bp, p) = self.tz_p(c)?;
+        let ups = self.sig_upsilon(bp)?;
+        let (d, dsg) = self.tz_delta(c)?;
+        let k = self.comp(s, d)?;
+        let ip = self.id(p)?;
+        let n = ups.len();
+        let (mut e1, mut b1, mut e2, mut b2) = (vec![None; n - 1], vec![None; n - 1], vec![None; n - 1], vec![None; n - 1]);
+        for v in 1..=2 {
+            let bv = self.cone_beta_eq(bp, &dsg, v)?;
+            let x = self.tz_sd(s, d, ups[v], bv)?;
+            let g = self.tz_g(s, us[v - 1])?;
+            e1[v - 1] = Some(self.etr_any(x, g)?);
+            e2[v - 1] = Some(self.cone_lueq(ups[v])?);
+        }
+        for (ia, a) in [3usize, 4].into_iter().enumerate() {
+            let (e, ix, iy) = self.tz_ent(bp, a)?;
+            let (ux, uy) = (us[ix - 1], us[iy - 1]);
             // B_f of s ; δ
             let bx = self.cone_beta_eq(bp, &dsg, ix)?;
             let by = self.cone_beta_eq(bp, &dsg, iy)?;
@@ -717,7 +726,7 @@ impl Checker {
             let (gx, gy) = (self.tz_g(s, ux)?, self.tz_g(s, uy)?);
             let h4 = self.tz_h4(k, &e, ex, ey, h1, gx, gy).map_err(|e| format!("[H4] {}", e))?;
             let h5 = self.tz_h5(s, ux, uy).map_err(|e| format!("[H5] {}", e))?;
-            let ffs = self.mf_esym(ff)?;
+            let ffs = self.mf_esym(ff[ia])?;
             let h5 = self.mf_etr(h5, ffs)?;
             let ae = self.coh_abs(e1[iy - 1].ok_or("internal: (T-lim)")?)?;
             let w = self.mf_vwl(ae, h5)?;
@@ -729,54 +738,6 @@ impl Checker {
         let u1 = self.ac_uniq(bp, &psg, k, &e1, &b1).map_err(|e| format!("[uniq s ; δ] {}", e))?;
         let u2 = self.ac_uniq(bp, &psg, ip, &e2, &b2).map_err(|e| format!("[uniq 1] {}", e))?;
         let u1s = self.mf_esym(u1)?;
-        Ok((s, self.mf_etr(u1s, u2)?))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn eps_ty(ck: &mut Checker, c: TmId, s: TmId) -> R<TyId> {
-        let (d, _) = ck.tz_delta(c)?;
-        let l = ck.comp(s, d)?;
-        let (_, p) = ck.tz_p(c)?;
-        let i = ck.id(p)?;
-        ck.eqv_of(l, i)
-    }
-
-    fn zero(k: usize) -> R<()> {
-        let mut ck = Checker::new();
-        let star = ck.st.star;
-        let (mut legs, mut parts, mut names) = (vec![], vec![], vec![]);
-        for i in 0..k {
-            let a = ck.st.fresh_var(&format!("A{}", i), star);
-            let a = ck.st.var(a);
-            let (_, p) = ck.tz_p(a)?;
-            let t = ck.map_ty(p, a);
-            let s = ck.st.fresh_var("s", t);
-            let s = ck.st.var(s);
-            let et = eps_ty(&mut ck, a, s)?;
-            let e = ck.st.fresh_var("e", et);
-            legs.push(a);
-            parts.push((s, ck.st.var(e)));
-            names.push(format!("a{}", i));
-        }
-        let b = ck.cone_brep(&legs, &names)?;
-        let l = ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
-        let (s, e) = ck.tl_zero(l, &parts)?;
-        let (_, p) = ck.tz_p(l)?;
-        let t = ck.map_ty(p, l);
-        assert_eq!(ck.infer(s)?, t);
-        let et = eps_ty(&mut ck, l, s)?;
-        assert_eq!(ck.infer(e)?, et);
-        Ok(())
-    }
-
-    #[test]
-    fn level_zero() {
-        for k in 0..4 {
-            zero(k).unwrap_or_else(|e| panic!("{} legs: {}", k, e));
-        }
+        self.mf_etr(u1s, u2)
     }
 }

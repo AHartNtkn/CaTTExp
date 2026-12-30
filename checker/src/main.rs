@@ -28,6 +28,7 @@ mod aclamc;
 mod laminv;
 mod tlim;
 mod tlimzero;
+mod trunccum;
 mod cellunique;
 mod acbca;
 mod acrt;

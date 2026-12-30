@@ -66,7 +66,7 @@ impl Checker {
     /// κ^P_i : mv(P[i], κ^P₀, κ^P₁) ≡ q, K : X ≡ P and κ_ε : X[x_ε] ≡ y_ε, with
     /// a_ε := κ^P_ε⁻¹ ; (K[x_ε]⁻¹ ; κ_ε). Returns the left side and Z.
     #[allow(clippy::too_many_arguments)]
-    fn li_z(&mut self, ws: &[TmId], xs: [TmId; 3], kp: [TmId; 3], k: TmId, kap: [TmId; 2]) -> R<(TmId, TmId)> {
+    pub(crate) fn li_z(&mut self, ws: &[TmId], xs: [TmId; 3], kp: [TmId; 3], k: TmId, kap: [TmId; 2]) -> R<(TmId, TmId)> {
         let n = ws.len();
         let h = self.mf_head(&format!("li_z{}", n), &mut |ck, g| {
             let s = ck.st.star;

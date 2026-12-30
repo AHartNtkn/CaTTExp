@@ -17,36 +17,21 @@ use crate::syntax::*;
 type R<T> = Result<T, String>;
 
 impl Checker {
-    fn tl_brep(&self, p: TmId) -> R<BrepId> {
+    pub(crate) fn tl_brep(&self, p: TmId) -> R<BrepId> {
         match self.st.tmd(p) {
             Tm::Sg(SgK::Car(0), b, a) if a.is_empty() => Ok(*b),
             _ => Err("internal: (T-lim), a cone expected".into()),
         }
     }
 
-    fn tl_lift(&mut self, b: BrepId, sg: &[TmId]) -> R<TmId> {
+    pub(crate) fn tl_lift(&mut self, b: BrepId, sg: &[TmId]) -> R<TmId> {
         let t = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.to_vec()));
         self.infer(t)?;
         Ok(t)
     }
 
-    /// δ₋₁ : C → P₁(C), the diagonal
-    pub(crate) fn tl_diag(&mut self, c: TmId) -> R<TmId> {
-        let (p, _, _) = self.pn(c, 1)?;
-        let b = self.tl_brep(p)?;
-        let i = self.id(c)?;
-        self.tl_lift(b, &[c, i, i])
-    }
-
-    /// the map ! : C → ⊤
-    pub(crate) fn tl_bang(&mut self, c: TmId) -> R<TmId> {
-        let t = self.top_obj();
-        let b = self.tl_brep(t)?;
-        self.tl_lift(b, &[c])
-    }
-
-    /// (s, ε) of the cone `c` at n = −2, −1 from those of its legs
-    pub(crate) fn tl_low(&mut self, c: TmId, n: i32, parts: &[(TmId, TmId)]) -> R<(TmId, TmId)> {
+    /// (s, ε) of the cone `c` from those of its legs, n ≤ 0
+    pub(crate) fn tl_datum(&mut self, c: TmId, n: i32, parts: &[(TmId, TmId)]) -> R<(TmId, TmId)> {
         let b = self.tl_brep(c)?;
         let legs = self.cone_legs(b).ok_or("internal: (T-lim), a cone of legs expected")?;
         if parts.len() != legs.len() {
@@ -55,7 +40,8 @@ impl Checker {
         match n {
             -2 => self.tl_contr(b, c, parts),
             -1 => self.tl_prop(b, c, &legs, parts),
-            _ => Err(format!("(T-lim) at {} is not built", n)),
+            0 => self.tl_zero(c, parts),
+            _ => Err(format!("the datum of trunc {} at a limit is not built (S94)", n)),
         }
     }
 
@@ -69,7 +55,7 @@ impl Checker {
         let mut sg = vec![top];
         sg.extend(parts.iter().map(|p| p.0));
         let s = self.tl_lift(b, &sg)?;
-        let bang = self.tl_bang(c)?;
+        let bang = self.bang(c)?;
         let k = self.comp(bang, s)?;
         let i = self.id(c)?;
         // both sides against [π⃗], at each leg
@@ -82,7 +68,7 @@ impl Checker {
             let a1 = self.mf_as(bang, s, pj)?;
             let bj = self.cone_beta_eq(b, &sg, j + 1)?;
             let a2 = self.mf_wl(bang, bj)?;
-            let bangj = self.tl_bang(aj)?;
+            let bangj = self.bang(aj)?;
             let pb = self.comp(pj, bangj)?;
             let un = self.cone_uniq(bt, &[c], pb, &[])?;
             let a3 = self.mf_wr(un, sj)?;
@@ -98,6 +84,25 @@ impl Checker {
         let u1s = self.mf_esym(u1)?;
         let e = self.mf_etr(u1s, u2)?;
         Ok((s, e))
+    }
+
+    /// s ≡ s ; 1 ≡ s ; (δ ; w) ≡ (s ; δ) ; w ≡ 1 ; w ≡ w for the projection w
+    /// (leg i, from 0) of P₁(A), from (s, ε) of A at n = −1
+    pub(crate) fn tl_sw(&mut self, a: TmId, s: TmId, eps: TmId, i: usize, w: TmId) -> R<TmId> {
+        let (pa, _, _) = self.pn(a, 1)?;
+        let ba = self.tl_brep(pa)?;
+        let dl = self.delta(a, -1)?;
+        let id = self.id(a)?;
+        let r = self.mf_ru(s)?;
+        let r = self.mf_esym(r)?;
+        let bd = self.cone_beta_eq(ba, &[a, id, id], i + 1)?;
+        let bd = self.mf_wl(s, bd)?;
+        let bd = self.mf_esym(bd)?;
+        let x = self.mf_as(s, dl, w)?;
+        let x = self.mf_esym(x)?;
+        let e = self.mf_wr(eps, w)?;
+        let l = self.cone_lueq(w)?;
+        self.mf_chain(vec![r, bd, x, e, l])
     }
 
     fn tl_prop(&mut self, b: BrepId, c: TmId, legs: &[TmId], parts: &[(TmId, TmId)]) -> R<(TmId, TmId)> {
@@ -116,20 +121,8 @@ impl Checker {
             let q = self.tl_lift(ba, &qsg)?;
             let cj = self.comp(q, sj)?;
             sg.push(cj);
-            let dl = self.tl_diag(aj)?;
-            let idj = self.id(aj)?;
             for (i, &w) in [uj, vj].iter().enumerate() {
-                // s_j ≡ s_j ; 1 ≡ s_j ; (δ ; w) ≡ (s_j ; δ) ; w ≡ 1 ; w ≡ w
-                let r = self.mf_ru(sj)?;
-                let r = self.mf_esym(r)?;
-                let bd = self.cone_beta_eq(ba, &[aj, idj, idj], i + 1)?;
-                let bd = self.mf_wl(sj, bd)?;
-                let bd = self.mf_esym(bd)?;
-                let a = self.mf_as(sj, dl, w)?;
-                let a = self.mf_esym(a)?;
-                let e = self.mf_wr(ej, w)?;
-                let l = self.cone_lueq(w)?;
-                let sw = self.mf_chain(vec![r, bd, a, e, l])?;
+                let sw = self.tl_sw(aj, sj, ej, i, w)?;
                 // q ; s_j ≡ q ; w ≡ the leg
                 let qw = self.mf_wl(q, sw)?;
                 let bq = self.cone_beta_eq(ba, &qsg, i + 1)?;
@@ -138,7 +131,7 @@ impl Checker {
             }
         }
         let s = self.tl_lift(b, &sg)?;
-        let dl = self.tl_diag(c)?;
+        let dl = self.delta(c, -1)?;
         let k = self.comp(s, dl)?;
         let ic = self.id(c)?;
         let (mut e1, mut e2) = (vec![], vec![]);
@@ -174,10 +167,10 @@ mod tests {
         for i in 0..k {
             let a = ck.st.fresh_var(&format!("A{}", i), star);
             let a = ck.st.var(a);
-            let (t, e) = datum_ty(&mut ck, a, n)?;
+            let t = ck.trunc_s_ty(a, n)?;
             let s = ck.st.fresh_var("s", t);
             let s = ck.st.var(s);
-            let et = e(&mut ck, s)?;
+            let et = ck.trunc_e_ty(a, n, s)?;
             let e = ck.st.fresh_var("e", et);
             let e = ck.st.var(e);
             legs.push(a);
@@ -186,40 +179,17 @@ mod tests {
         }
         let b = ck.cone_brep(&legs, &names)?;
         let l = ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
-        let (s, e) = ck.tl_low(l, n, &parts)?;
-        let (t, et) = datum_ty(&mut ck, l, n)?;
+        let (s, e) = ck.tl_datum(l, n, &parts)?;
+        let t = ck.trunc_s_ty(l, n)?;
         assert_eq!(ck.infer(s)?, t);
-        let et = et(&mut ck, s)?;
+        let et = ck.trunc_e_ty(l, n, s)?;
         assert_eq!(ck.infer(e)?, et);
         Ok(())
     }
 
-    type EpsTy = Box<dyn Fn(&mut Checker, TmId) -> R<TyId>>;
-
-    fn datum_ty(ck: &mut Checker, c: TmId, n: i32) -> R<(TyId, EpsTy)> {
-        if n == -2 {
-            let top = ck.top_obj();
-            let t = ck.map_ty(top, c);
-            return Ok((t, Box::new(move |ck, s| {
-                let bang = ck.tl_bang(c)?;
-                let l = ck.comp(bang, s)?;
-                let i = ck.id(c)?;
-                ck.eqv_of(l, i)
-            })));
-        }
-        let (p, _, _) = ck.pn(c, 1)?;
-        let t = ck.map_ty(p, c);
-        Ok((t, Box::new(move |ck, s| {
-            let d = ck.tl_diag(c)?;
-            let l = ck.comp(s, d)?;
-            let i = ck.id(p)?;
-            ck.eqv_of(l, i)
-        })))
-    }
-
     #[test]
-    fn low_levels() {
-        for n in [-2, -1] {
+    fn limits_of_legs() {
+        for n in [-2, -1, 0] {
             for k in 0..4 {
                 cone_datum(n, k).unwrap_or_else(|e| panic!("n = {}, {} legs: {}", n, k, e));
             }

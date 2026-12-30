@@ -1404,55 +1404,6 @@ impl Checker {
         Ok(gg)
     }
 
-    /// (T-lim) built at a cone, n = −2, −1 (K24): the filler u → v over
-    /// P₁(L) is η⁻¹ ; Λ(β′ ; ([u ; π_j, v ; π_j] ◃ f_j) ; β) ; η, and at n = −2
-    /// the centre is [ctr_j]
-    pub(crate) fn cone_lim_built(&mut self, b: BrepId, c: TmId, n: i32) -> R<(TmId, Option<TmId>)> {
-        let legs = self.cone_legs(b).ok_or("internal")?;
-        let (p1, u, v) = self.pn(c, 1)?;
-        let (mut cu, mut cv, mut ms, mut ctrs) = (vec![], vec![], vec![], vec![]);
-        for (j, &th) in legs.iter().enumerate() {
-            let (fj, ctj) = self.trunc_witness(th, n)?;
-            if n == -2 {
-                ctrs.push(ctj.ok_or("internal: no centre")?);
-            }
-            let pj = self.st.tm(Tm::Sg(SgK::Up(j as u32 + 1), b, vec![]));
-            let uj = self.comp(u, pj)?;
-            let vj = self.comp(v, pj)?;
-            let (pj1, _, _) = self.pn(th, 1)?;
-            let bj = match self.st.tmd(pj1) {
-                Tm::Sg(SgK::Car(0), bj, _) => *bj,
-                _ => return Err("internal: P₁ of a leg".into()),
-            };
-            let sg = vec![p1, uj, vj];
-            let lamj = self.st.tm(Tm::Sg(SgK::Lift(0), bj, sg.clone()));
-            let ex = self.cone_beta_eq(bj, &sg, 1)?;
-            let exs = self.esym1(ex)?;
-            let bx = self.coh_abs(exs)?;
-            let ey = self.cone_beta_eq(bj, &sg, 2)?;
-            let by = self.coh_abs(ey)?;
-            let wf = self.whisk_l(lamj, fj)?;
-            let m1 = self.comp(wf, by)?;
-            ms.push(self.comp(bx, m1)?);
-            cu.push(uj);
-            cv.push(vj);
-        }
-        let lc = self.cone_lamc(b, p1, &cu, &cv, &ms)?;
-        let e0 = self.eta_s(b, true, u)?;
-        let e1 = self.eta_s(b, false, v)?;
-        let t1 = self.comp(lc, e1)?;
-        let f = self.comp(e0, t1)?;
-        let ct = if n == -2 {
-            let t = self.top_obj();
-            let mut sg = vec![t];
-            sg.extend(ctrs);
-            Some(self.st.tm(Tm::Sg(SgK::Lift(0), b, sg)))
-        } else {
-            None
-        };
-        Ok((f, ct))
-    }
-
     // ---------------------------------------------------------------
     // LamCU, betaCU and etaTri at a cone: Λ on cells between any maps
 
@@ -1815,7 +1766,7 @@ impl Checker {
     }
 
     /// C15 : |x| ≡ |y| from r : x ≡ y
-    fn cone_c15(&mut self, r: TmId) -> R<TmId> {
+    pub(crate) fn cone_c15(&mut self, r: TmId) -> R<TmId> {
         let rt = self.infer(r)?;
         let Ty::Eqv(et, x, y) = self.st.tyd(rt).clone() else { return Err("internal: cone_c15".into()) };
         let Ty::Eqv(mt, f, f2) = self.st.tyd(et).clone() else { return Err("internal: cone_c15".into()) };

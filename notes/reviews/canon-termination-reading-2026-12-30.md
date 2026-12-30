@@ -26,7 +26,7 @@ So the measure is lexicographic: first the number of inputs of C that mention th
 ## T-2. "Induction on the value x" has to be induction on computability, and the (lift) case is circular as written
 
 - **Values are not finite trees.** An argument of υ_sup at a source N\X is a closure, so "its arguments are smaller" has no syntactic meaning. Computability at a first structure has to be the *least* fixed point of the clause "υ_e(x⃗) is computable when the xᵢ are, each at its source". It exists because the grammar of §6 puts carriers only in open places, and A in A\F is over Γ, so the clause is monotone. Clause 4 is then induction on the derivation that x is computable. A point reached through an evaluation of an argument closure lies below x in this order.
-- **(lift) from a first structure.** The β entry gives [σ](υ_e(x⃗)) ≡ σ_e(S(h)(x⃗)) with h = [σ], and S(h) is 1⟨h⟩ at a compound source. So evaluating rec calls (con) at (mor) with e = [σ] itself, and clause 3 then calls h_X = [σ] on points inside x⃗. The lemma of §8.5 assumes "e computable", which here is what is being proved.
+- **(lift) from a first structure.** The β entry gives rec_σ applied to υ_e(x⃗) is ≡ σ_e(S(h)(x⃗)) with h = [σ], and S(h) is 1⟨h⟩ at a compound source. So evaluating rec calls (con) at (mor) with e = [σ] itself, and clause 3 then calls h_X = [σ] on points inside x⃗. The lemma of §8.5 assumes "e computable", which here is what is being proved.
 
   **Repair:** state the lemma relative to a point. If h_X is computable at every point below x, then x⟨h⟩ is computable. Prove "rec_σ is computable" by induction on the derivation for its argument.
 
@@ -34,7 +34,7 @@ So the measure is lexicographic: first the number of inputs of C that mention th
 
 "Every leg is computable" refers to the same structure, as with the tail of a stream, so it defines computability only as a *greatest* fixed point. With that reading, a computable closure is one whose every finite observation terminates in a computable value, and the program agrees: `con_value` returns a closure at a last structure or a residual and does nothing more.
 
-But "each rule gives computable points from computable ones" does not cover (lift) *into* a last structure. Its legs give σ_d followed by F([σ]), and that contains [σ] again at new points. One needs the coinduction step: the set {[σ](w) : w computable} together with the computable points is closed under legs. This is standard, but §2.6 does not have it, and §8.5 should say it.
+But "each rule gives computable points from computable ones" does not cover (lift) *into* a last structure. Its legs give σ_d followed by F([σ]), and that contains [σ] again at new points. One needs the coinduction step: the set of the values of [σ] at computable points w together with the computable points is closed under legs. This is standard, but §2.6 does not have it, and §8.5 should say it.
 
 "A finite list of legs is read" is right as a statement about one observation. It should say that termination is claimed per observation.
 

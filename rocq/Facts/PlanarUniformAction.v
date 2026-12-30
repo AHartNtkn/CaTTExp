@@ -110,7 +110,7 @@ Lemma piece_point_row_permutation (p : points) side :
     (piece_point_chain D T S ambient cut g bound p).
 Proof.
   destruct side; [|reflexivity].
-  unfold semantic_piece_row, piece_point_chain, GeneratorGapUniqueness.piece_basis_chain.
+  unfold semantic_piece_row, piece_point_chain, PlanarRowReadout.piece_basis_chain.
   apply Permutation_map.
   apply (proj1 (DirectedComplex.positive_chain_equiv (PlanarComplexOrder.piece_basis_eq_dec D S typed g) _ _)).
   intro test. symmetry. exact (Nu.nu_top _ _ _ (proj2_sig (snd p)) test).

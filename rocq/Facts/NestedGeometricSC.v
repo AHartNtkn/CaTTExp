@@ -65,7 +65,7 @@ Local Lemma nested_piece_endpoint_raw C cut g bound t B
   derivable Σ (j_tm Γ t B) -> operation_free t ->
   nested_endpoint t (semantic_piece_row D T C ambient cut g bound _ x) ->
   exists raw, value_of D xs t raw /\
-    Permutation (PieceFillers.kernel_top D T C ambient cut g bound _ x) raw.
+    Permutation (PlanarRowReadout.kernel_top D T C ambient cut g bound _ x) raw.
 Proof.
   intros allowed typed free evaluated.
   destruct (nested_endpoint_representation t B _ typed free evaluated) as (raw & rep & reads).
@@ -108,7 +108,7 @@ Proof.
   destruct (nested_piece_endpoint_raw C cut g bound l B x allowed typed_l free_l left) as (a & va & pa).
   destruct (nested_piece_endpoint_raw C cut g bound r B y allowed typed_r free_r right) as (b & vb & pb).
   exists []. eapply one_eq; try eassumption.
-  transitivity (PieceFillers.kernel_top D T C ambient cut g bound _ x); [now symmetry|].
+  transitivity (PlanarRowReadout.kernel_top D T C ambient cut g bound _ x); [now symmetry|].
   etransitivity; [|exact pb]. apply semantic_rows_respect_piece_equal, equal.
 Qed.
 
@@ -132,9 +132,9 @@ Proof.
     as cw.
   rewrite (Logic.proj1 filler) in cw.
   destruct (Logic.proj1 (connected_piece_unique_filler_iff D T C ambient cut xs names distinct g bound
-      c (levels B) x y _ _ cx cy (PieceFillers.kernel_top D T C ambient cut g bound _ w))
+      c (levels B) x y _ _ cx cy (PlanarRowReadout.kernel_top D T C ambient cut g bound _ w))
     ltac:(exists w; now split; [|split])) as [_ exact_on_top].
-  exists (PieceFillers.kernel_top D T C ambient cut g bound _ w).
+  exists (PlanarRowReadout.kernel_top D T C ambient cut g bound _ w).
   eapply one_cell; try eassumption.
   eapply exactly_one_cell_permute_endpoints; eassumption.
 Qed.

@@ -1,9 +1,9 @@
 (* The named identity and total-cell cases of coherence in planar pieces. *)
 From Stdlib Require Import Lists.List Sorting.Permutation Arith.PeanoNat.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.FreeStructure Require Import Nu PlanarMaps PlanarPieces TotalMap.
-From CaTTExp.Facts Require Import NestedGeometricSCDefinitions PieceFillers PlanarImageFunctor
-  PlanarImageRows PlanarMapValues PlanarSemanticAction SemanticCoherence TotalPieceTables TypedEqualityTowers.
+From CaTTExp.FreeStructure Require Import Nu PlanarMaps PlanarPieces TotalMap PlanarRowReadout.
+From CaTTExp.Facts Require Import NestedGeometricSCDefinitions PlanarImageFunctor
+  PlanarSemanticAction SemanticCoherence TotalPieceTables RepresentedValues.
 Import ListNotations.
 
 Definition object_identity_case : Prop :=
@@ -38,7 +38,7 @@ Definition piece_identity_case : Prop :=
     piece_cell_filler D C typed g bound n x y identity /\
     (forall w, piece_cell_filler D C typed g bound n x y w ->
       piece_cell_equal D C typed g bound (S n) w identity) /\
-    PieceFillers.kernel_top D T C ambient cut g bound (S n) identity = [] /\
+    PlanarRowReadout.kernel_top D T C ambient cut g bound (S n) identity = [] /\
     semantic_SC Γ T ambient (cell Eq g A t u) /\
     match A with
     | maps _ _ | cell To _ _ _ _ =>
@@ -116,7 +116,7 @@ Definition positive_total_cell_case : Prop :=
          else if i =? n then total_label_rows factors n side else [])) /\
       let left := planar_piece_face D T T ambient cut g bound (S n) n false tau in
       let right := planar_piece_face D T T ambient cut g bound (S n) n true tau in
-      let top := PieceFillers.kernel_top D T T ambient cut g bound in
+      let top := PlanarRowReadout.kernel_top D T T ambient cut g bound in
       piece_cell_filler D T typed g bound n left right tau /\
       (forall w, piece_cell_filler D T typed g bound n left right w ->
         piece_cell_equal D T typed g bound (S n) w tau) /\

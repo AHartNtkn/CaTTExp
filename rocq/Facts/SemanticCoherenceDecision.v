@@ -76,8 +76,8 @@ Theorem typed_equality_SC_on_represented_piece C (cut : connected_subtree C T)
   let typed := Logic.proj1 (connected_subtree_properties D T C cut) ambient in
   derivable Σ (j_tm Γ l B) -> derivable Σ (j_tm Γ r B) ->
   operation_free l -> operation_free r ->
-  value_of D xs l (PieceFillers.kernel_top D T C ambient cut g bound _ x) ->
-  value_of D xs r (PieceFillers.kernel_top D T C ambient cut g bound _ y) ->
+  value_of D xs l (PlanarRowReadout.kernel_top D T C ambient cut g bound _ x) ->
+  value_of D xs r (PlanarRowReadout.kernel_top D T C ambient cut g bound _ y) ->
   fst x = fst y ->
   parallel_below (piece_complex D C typed g) (levels B)
     (proj1_sig (snd x)) (proj1_sig (snd y)) ->

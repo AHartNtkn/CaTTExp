@@ -49,7 +49,7 @@ Proof.
       as (V & cut' & inputs & output & _ & all_gaps).
     destruct (all_gaps g bound) as (bound' & all_cells).
     destruct (all_cells _ x) as (y & action & _).
-    exists (PieceFillers.kernel_top E U V target cut' g bound' _ y). split.
+    exists (PlanarRowReadout.kernel_top E U V target cut' g bound' _ y). split.
     + eapply transport_template_filler; [exact chosen|now repeat split|now apply piece_read].
     + exact (action (Datatypes.S (levels B)) false).
   - destruct (structure_map_objects D E T U ambient target target_distinct rho F X
@@ -105,7 +105,7 @@ Proof.
     + rewrite (Logic.proj1 (map_read _ _ _ _) evaluated). reflexivity.
   - destruct (rel_total (structure_map_pieces_strict D E T U ambient target target_distinct rho G
       S V cut cut' inputs output g bound bound') _ x) as (result & evaluated).
-    transitivity (PieceFillers.kernel_top E U V target cut' g bound' _ result).
+    transitivity (PlanarRowReadout.kernel_top E U V target cut' g bound' _ result).
     + symmetry. change (Permutation
         (semantic_piece_row E U V target cut' g bound' _ result (Datatypes.S (levels B)) false)
         (semantic_piece_row E U V target cut' g bound' _ y (Datatypes.S (levels B)) false)).

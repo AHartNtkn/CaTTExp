@@ -60,7 +60,7 @@ Proof.
         (semantic_piece_row E U V target cut g bound (S (levels A)) x (S (levels A)) side)
         (semantic_piece_row E U V target cut g bound (S (levels A)) x (S (levels A)) false)).
       destruct side; [|reflexivity].
-      unfold semantic_piece_row, GeneratorGapUniqueness.piece_basis_chain.
+      unfold semantic_piece_row, PlanarRowReadout.piece_basis_chain.
       apply Permutation_map, (proj1 (DirectedComplex.positive_chain_equiv
         (PlanarComplexOrder.piece_basis_eq_dec E V _ g) _ _)).
       intro test. symmetry. exact (Nu.nu_top _ _ _ (proj2_sig (snd x)) test).

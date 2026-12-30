@@ -13,8 +13,8 @@ Local Abbreviation D := (tyat Γ).
 Local Abbreviation xs := (seq 0 (length Γ)).
 Local Abbreviation cells cut := (connected_piece_cells D T ambient _ cut).
 Local Abbreviation typed cut := (Logic.proj1 (connected_subtree_properties D T _ cut) ambient).
-Local Abbreviation top cut := (PieceFillers.kernel_top D T _ ambient cut).
-Local Abbreviation identity cut := (TypedEqualityTowers.piece_identity Γ T _ ambient cut).
+Local Abbreviation top cut := (PlanarRowReadout.kernel_top D T _ ambient cut).
+Local Abbreviation identity cut := (RepresentedValues.piece_identity Γ T _ ambient cut).
 
 Theorem semantic_SC_selects_template A :
   semantic_SC Γ T ambient A -> exists z, semantic_template_value Γ T ambient A z.

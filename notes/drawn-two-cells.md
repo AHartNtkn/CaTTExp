@@ -85,10 +85,11 @@ All of this is in vignette 227.
 | One drag with 0, 1 or 2 wires left of, between and right of the vertices, as one coherence | 27 of 27 accepted |
 | The same, reversed | 27 of 27 refused: "𝔉(Δ) has no cell of this type" |
 | The 168 layouts of the 68 positive pictures with at most 3 vertices and several layouts | all accepted as terms |
-| Each drag between them, written as a whiskered `ich` | 72 of 100 accepted |
+| Each drag between them, written as a whiskered `ich` | 100 of 100 accepted (72 before 2026-12-30) |
+| The same as `drag` (§8), with these ends | 100 of 100 accepted, and 100 of 100 reversed ones refused |
 | The filler asked for a cell back | refused 100 of 100 times |
 
-The 28 drags that fail do so because a whisker's argument has to be rebracketed first, or a vertex has a composite boundary, and the inserter does not do that. This is a limit of the inserter, not of the rule: the coherences of the first row are the same drags. The notation of §8 makes all of them (`drag`).
+The 28 that failed before need an argument of a whisker rebracketed first, or have a vertex with a composite boundary. The inserter does both now (`surface-producers.md` §6, vignette 270). It was a limit of the inserter, not of the rule: the coherences of the first row are the same drags.
 
 ## 5. Where it stops
 
@@ -165,4 +166,4 @@ The step in the middle is an interchange, and the notation shows it. If `as` goe
 | The same, where that search finds none | 348 of 348 refused by `drag` |
 | `rewrite(R)` in pictures with such vertices | 630 of 630 accepted |
 
-**Limits.** `draw{ … }` is for positive pictures only. When the ends of a goal are not written as drawings, `drag` first inserts a coherence from them to the drawing. With the ends that `tools/picture_to_term.py` writes this fails for 19 of the 100 drags of §4, and the message proposes to write the end as `layers{ … }`.
+**Limits.** `draw{ … }` is for positive pictures only. When the ends of a goal are not written as drawings, `drag` first inserts coherences from them to the drawing (`surface-producers.md` §6). With the ends that `tools/picture_to_term.py` writes, all 100 drags of §4 are accepted and all 100 reversed ones are refused (`--test`). If the coherences are not found, the message proposes to write the end as `layers{ … }`.

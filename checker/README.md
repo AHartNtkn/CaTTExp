@@ -60,6 +60,7 @@ is taken by main or by an open PR renames its file before merging.
 | 260 | the grpd_k datum of a cone of legs, k ≥ 2 | thread "Build higher groupoid conditions" |
 | 261 | closed loops as words, for `--canon` | "Compute closed terms to canonical form" |
 | 262–269 | attached directed cells, continued: maps of families over an attached arrow, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
+| 270, 271 | interchange inside a composite; maps that preserve entries, with the comparison put in | thread "Fill in more proof steps automatically" |
 
 ## The second check
 

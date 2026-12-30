@@ -689,7 +689,7 @@ impl Checker {
     /// (nat) and (nat-β) at the type c over the generic τ⃗ and h⃗ of the first
     /// j parts (`blk`): at a type of multimaps as it is, and at a type between
     /// terms of ⋆ with these terms
-    fn nat_heads(&mut self, b: StructureId, j: usize, c: TyId, blk: &[VarId]) -> (SgK, SgK) {
+    pub(crate) fn nat_heads(&mut self, b: StructureId, j: usize, c: TyId, blk: &[VarId]) -> (SgK, SgK) {
         let cc = self.st.close_ty(c, blk);
         if let Some(w) = self.nat_wit(b, j, c, blk) {
             let w = w.iter().map(|(v, f)| (self.st.close_val(v, blk), f.map(|f| self.st.close_tm(f, blk)))).collect();

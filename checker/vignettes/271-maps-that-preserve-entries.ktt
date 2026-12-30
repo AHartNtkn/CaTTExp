@@ -1,0 +1,70 @@
+-- kcheck: surface
+-- A map h out of an object given by its universal property, and an entry r of
+-- its index. The kernel states "h preserves r" with r⟨h⟩, the move of r along
+-- h, which is given by (nat). The user writes the composite r ; T(h) instead:
+-- the comparison r⟨h⟩ ≡ r ; T(h) is put in, once for each entry (thread "Fill
+-- in more proof steps automatically"; notes/surface-producers.md §6).
+import "prelude.ktt"
+
+-- 1. Entries that are operations
+
+let top := Lim{ | }
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
+check "uniqueness, as squares" (A : *) (a : top -> A) (f : A -> A) (h : N -> A) (hz : comp(ups(N; z), h) == a) (hs : comp(ups(N; s), h) == comp(h, f))
+  : liftS(N; A, a, f; X) == h
+  := Unit{ N | A, a, f | [k0 k1 k2 => liftS(N; A, a, f; X) == k0] | h, hz, hs | refl(liftS(N; A, a, f; X)) }
+check "beta at z" (A : *) (a : top -> A) (f : A -> A) : comp(ups(N; z), liftS(N; A, a, f; X)) == a := liftS(N; A, a, f; z)
+check "beta at s" (A : *) (a : top -> A) (f : A -> A) : comp(ups(N; s), liftS(N; A, a, f; X)) == comp(liftS(N; A, a, f; X), f) := liftS(N; A, a, f; s)
+fail "wrong square" (A : *) (a : top -> A) (f g : A -> A) (h : N -> A) (hz : comp(ups(N; z), h) == a) (hs : comp(ups(N; s), h) == comp(h, g))
+  : liftS(N; A, a, f; X) == h
+  := Unit{ N | A, a, f | [k0 k1 k2 => liftS(N; A, a, f; X) == k0] | h, hz, hs | refl(liftS(N; A, a, f; X)) }
+let useM {A B : *} {a : top -> A} {f : A -> A} {b : top -> B} {g : B -> B} (h h1 h2 : Mor{ N | A, a, f | B, b, g }) : A -> B := h
+let S (C : *) := Last{ (X : *) (hd : X -> C) (tl : X -> X) }
+check "streams, uniqueness" (C A : *) (c : A -> C) (d : A -> A) (h : A -> S(C)) (h1 : c == comp(h, ups(S(C); hd))) (h2 : comp(d, h) == comp(h, ups(S(C); tl)))
+  : liftS(S(C); A, c, d; X) == h
+  := Unit{ S(C) | A, c, d | [k0 k1 k2 => liftS(S(C); A, c, d; X) == k0] | h, h1, h2 | refl(liftS(S(C); A, c, d; X)) }
+check "a morphism given to a name" (A B : *) (a : top -> A) (f : A -> A) (b : top -> B) (g : B -> B) (h : A -> B) (p : comp(a, h) == b) (q : comp(f, h) == comp(h, g)) : A -> B
+  := useM(h, p, q)
+let W := First{ (X : *) (m : (X, X |> X)) (e : ( |> X)) }
+check "several inputs" (A : *) (m : (A, A |> A)) (e : ( |> A)) (h : W -> A) (he : mcomp(h; ups(W; e)) == e) (hm : mcomp(h; ups(W; m)) == mcomp(m; h, h))
+  : liftS(W; A, m, e; X) == h
+  := Unit{ W | A, m, e | [k0 k1 k2 => liftS(W; A, m, e; X) == k0] | h, hm, he | refl(liftS(W; A, m, e; X)) }
+
+-- 2. Entries that are cells: (r ▹ h) ; h_b ≡ h_a ; r′ is what the user shows
+
+let T := First{ (X : *) (a b : top -> X) (r : a -> b) }
+check "an entry that is a cell" (A : *) (a b : top -> A) (r : a -> b) (h : T -> A) (ha : comp(ups(T; a), h) == a) (hb : comp(ups(T; b), h) == b)
+   (hr : vcomp(whiskR(ups(T; r), h), abs(hb)) == vcomp(abs(ha), r))
+  : liftS(T; A, a, b, r; X) == h
+  := Unit{ T | A, a, b, r | [k0 k1 k2 k3 => liftS(T; A, a, b, r; X) == k0] | h, ha, hb, hr | refl(liftS(T; A, a, b, r; X)) }
+check "beta at a cell" (A : *) (a b : top -> A) (r : a -> b)
+  : vcomp(whiskR(ups(T; r), liftS(T; A, a, b, r; X)), abs(liftS(T; A, a, b, r; b))) == vcomp(abs(liftS(T; A, a, b, r; a)), r)
+  := liftS(T; A, a, b, r; r)
+let E := First{ (X : *) (a b : top -> X) (r : a == b) }
+coh tr3 (x y : *) (f g h : x -> y) (a : f == g) (b : g == h) : f == h
+check "an entry of type ==" (A : *) (a b : top -> A) (r : a == b) (h : E -> A) (ha : comp(ups(E; a), h) == a) (hb : comp(ups(E; b), h) == b)
+   (hr : tr3(whiskr(ups(E; r); h), hb) == tr3(ha, r))
+  : liftS(E; A, a, b, r; X) == h
+  := Unit{ E | A, a, b, r | [k0 k1 k2 k3 => liftS(E; A, a, b, r; X) == k0] | h, ha, hb, hr | refl(liftS(E; A, a, b, r; X)) }
+let L := First{ (X : *) (a : top -> X) (l : a -> a) }
+check "a loop" (A : *) (a : top -> A) (l : a -> a) (h : L -> A) (ha : comp(ups(L; a), h) == a) (hl : vcomp(whiskR(ups(L; l), h), abs(ha)) == vcomp(abs(ha), l))
+  : liftS(L; A, a, l; X) == h
+  := Unit{ L | A, a, l | [k0 k1 k2 => liftS(L; A, a, l; X) == k0] | h, ha, hl | refl(liftS(L; A, a, l; X)) }
+let M := First{ (X : *) (s t : X -> X) (r : s -> t) }
+check "a cell between endomaps" (A : *) (s t : A -> A) (r : s -> t) (h : M -> A) (hs : comp(ups(M; s), h) == comp(h, s)) (ht : comp(ups(M; t), h) == comp(h, t))
+   (hr : vcomp(whiskR(ups(M; r), h), abs(ht)) == vcomp(abs(hs), whiskL(h, r)))
+  : liftS(M; A, s, t, r; X) == h
+  := Unit{ M | A, s, t, r | [k0 k1 k2 k3 => liftS(M; A, s, t, r; X) == k0] | h, hs, ht, hr | refl(liftS(M; A, s, t, r; X)) }
+let F (A B : *) (f g : A -> B) := Last{ (X : *) (a : X -> A) (b : X -> B) (r : comp(a, f) -> b) }
+check "last, a composite end" (A B V : *) (f g : A -> B) (a : V -> A) (b : V -> B) (r : comp(a, f) -> b) (h : V -> F(A, B, f, g)) (ha : a == comp(h, ups(F(A, B, f, g); a))) (hb : b == comp(h, ups(F(A, B, f, g); b)))
+   (hr : vcomp(r, abs(hb)) == vcomp(whiskR(abs(ha), f), whiskL(h, ups(F(A, B, f, g); r))))
+  : liftS(F(A, B, f, g); V, a, b, r; X) == h
+  := Unit{ F(A, B, f, g) | V, a, b, r | [k0 k1 k2 k3 => liftS(F(A, B, f, g); V, a, b, r; X) == k0] | h, ha, hb, hr | refl(liftS(F(A, B, f, g); V, a, b, r; X)) }
+fail "ends swapped" (A : *) (a : top -> A) (l l' : a -> a) (h : L -> A) (ha : comp(ups(L; a), h) == a) (hl : vcomp(whiskR(ups(L; l), h), abs(ha)) == vcomp(abs(ha), l'))
+  : liftS(L; A, a, l; X) == h
+  := Unit{ L | A, a, l | [k0 k1 k2 => liftS(L; A, a, l; X) == k0] | h, ha, hl | refl(liftS(L; A, a, l; X)) }
+let Mo := First{ (X : *) (e : top -> X) (s : X -> X) (l : comp(e, comp(s, s)) -> e) }
+check "a composite of two entries" (A : *) (e : top -> A) (s : A -> A) (l : comp(e, comp(s, s)) -> e) (h : Mo -> A) (he : comp(ups(Mo; e), h) == e) (hs : comp(ups(Mo; s), h) == comp(h, s))
+   (hl : vcomp(whiskR(ups(Mo; l), h), abs(he)) == vcomp(vcomp(whiskL(ups(Mo; e), whiskL(ups(Mo; s), abs(hs))), vcomp(whiskL(ups(Mo; e), whiskR(abs(hs), s)), whiskR(abs(he), comp(s, s)))), l))
+  : liftS(Mo; A, e, s, l; X) == h
+  := Unit{ Mo | A, e, s, l | [k0 k1 k2 k3 => liftS(Mo; A, e, s, l; X) == k0] | h, he, hs, hl | refl(liftS(Mo; A, e, s, l; X)) }

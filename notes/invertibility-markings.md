@@ -1,6 +1,6 @@
 # Invertibility and pseudo markings for the lax core (L)
 
-> **Current state (2026-12-22):** the kernel is two-tier L, and these are its mark rules. Marks are now stated as schemes, and Theorem 3.5.2 is proved given SSC (ledger E5). Current statement: `spec/03-invertibility-markings.md`. The attempts at uniform L (§1.5, §7) are in [archive/invertibility-markings.md](archive/invertibility-markings.md).
+> **Current state (2026-12-22):** the kernel is two-tier L, and these are its mark rules. Marks are now stated as schemes, and Theorem 3.5.2 is proved given SSC (ledger E5). Current statement: `spec/03-invertible-cells.md`. The attempts at uniform L (§1.5, §7) are in [archive/invertibility-markings.md](archive/invertibility-markings.md).
 
 *Design notes, 2026-11-18. Ledger items E4, E5, E8, E9, E10 (and an attempt on E6). Builds on `pseudo-vs-gray.md` (§2.4, §3, §3.5), the proved result in `conjectures/gray-vs-cartesian.md`, and the ICaTT rules written out in `icatt-and-rice-rules.md`.*
 

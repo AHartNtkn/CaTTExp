@@ -38,7 +38,7 @@ pub struct IndexState {
     /// one variable for each entry over the entries before it, so that the
     /// values of two signatures are over the same letters
     generic: HashMap<(Vec<VarId>, TyId), VarId>,
-    normal: HashMap<BrepId, bool>,
+    normal: HashMap<StructureId, bool>,
     clean: HashSet<TmId>,
     /// the maps between objects with ≈ signatures, by source and target
     maps: HashMap<(TmId, TmId), Option<TmId>>,
@@ -152,11 +152,11 @@ impl Checker {
 
     /// Is the signature in normal form? The parts of entries over ⋆ are
     /// computed by the kernel and are not looked at.
-    pub(crate) fn idx_normal(&mut self, b: BrepId) -> R<bool> {
+    pub(crate) fn idx_normal(&mut self, b: StructureId) -> R<bool> {
         if let Some(&r) = self.idx.normal.get(&b) {
             return Ok(r);
         }
-        let Brep::Sig(_, es, _, st) = self.st.breps.get(b).clone();
+        let Structure::Sig(_, es, _, st) = self.st.structures.get(b).clone();
         let mut vs: Vec<VarId> = vec![];
         let mut ok = true;
         for (j, e) in es.iter().enumerate() {
@@ -227,7 +227,7 @@ impl Checker {
     fn obj_map_in(&mut self, x: TmId, y: TmId) -> R<TmId> {
         let no = || Err("the two objects do not have the same entries".to_string());
         let (Tm::Sg(SgK::Car(j), bx, _), Tm::Sg(SgK::Car(k), by, _)) = (self.st.tmd(x).clone(), self.st.tmd(y).clone()) else { return no() };
-        let (Brep::Sig(lx, ex, _, sx), Brep::Sig(ly, ey, _, sy)) = (self.st.breps.get(bx).clone(), self.st.breps.get(by).clone()) else { return no() };
+        let (Structure::Sig(lx, ex, _, sx), Structure::Sig(ly, ey, _, sy)) = (self.st.structures.get(bx).clone(), self.st.structures.get(by).clone()) else { return no() };
         // (the parts of an entry over ⋆ are not moved here)
         if j != k || lx != ly || ex.len() != ey.len() || !sx.is_empty() || !sy.is_empty() {
             return no();

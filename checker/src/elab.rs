@@ -580,7 +580,7 @@ impl Elab {
                 ret(t)
             }
             Tm::Sg(SgK::Car(0), b2, a) if a.is_empty() && ins.len() == 1 => {
-                let Brep::Sig(true, es2, _, st2) = self.ck.st.breps.get(b2).clone() else { return Ok(None) };
+                let Structure::Sig(true, es2, _, st2) = self.ck.st.structures.get(b2).clone() else { return Ok(None) };
                 if !st2.is_empty() || es2.is_empty() || es2[0].ty != star || es2[1..].iter().any(|e| e.ty == star) {
                     return Ok(None);
                 }
@@ -647,7 +647,7 @@ impl Elab {
         let mut g = self.ck.cell_gap(ty)? as usize;
         // into a last Δ′ of operations: a cell for each leg, named n_e
         if let (Tm::Sg(SgK::Lift(0), b1, a), Tm::Sg(SgK::Lift(0), b2, b)) = (self.ck.st.tmd(u).clone(), self.ck.st.tmd(v).clone()) {
-            let Brep::Sig(true, es2, _, st2) = self.ck.st.breps.get(b1).clone() else { return Ok(None) };
+            let Structure::Sig(true, es2, _, st2) = self.ck.st.structures.get(b1).clone() else { return Ok(None) };
             if !st2.is_empty() || b1 != b2 || a.len() != es2.len() || b.len() != es2.len() || a[0] != b[0] {
                 return Ok(None);
             }
@@ -799,7 +799,7 @@ impl Elab {
                 Ok(self.ck.st.arr(ts, s, u))
             }
             Type::MorAt(d, s, t, i, prev) => {
-                let b = self.brep_of(d)?;
+                let b = self.structure_of(d)?;
                 let sg = self.exprs(s)?;
                 let tau = self.exprs(t)?;
                 let h: Vec<TmId> = prev.iter().map(|n| self.expr(&Expr::Id(n.clone(), 0))).collect::<R<_>>()?;
@@ -979,7 +979,7 @@ impl Elab {
             self.ck.infer(t)?;
             return Ok(t);
         }
-        let b = self.brep_of(d)?;
+        let b = self.structure_of(d)?;
         let (last, es) = self.ck.sig_entries(b)?;
         let n = es.len();
         let star = self.ck.st.star;
@@ -1105,8 +1105,8 @@ impl Elab {
     // Families and cells between them (sheet §§6-8, starsig.rs).
 
     /// the names of the parts for a list with one name for each entry
-    fn part_names(&self, b: BrepId, ns: &[String], tau: bool) -> Vec<String> {
-        let all = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+    fn part_names(&self, b: StructureId, ns: &[String], tau: bool) -> Vec<String> {
+        let all = self.ck.st.structure_names.get(&b).cloned().unwrap_or_default();
         let st = self.ck.sig_stars(b);
         let mut out = vec![];
         let mut j = 0;
@@ -1184,8 +1184,8 @@ impl Elab {
         }
     }
     /// The signature that `e` stands for, and the names it gives to the entries
-    fn sig_named(&mut self, e: &Expr) -> R<(BrepId, Option<Vec<String>>)> {
-        let b = self.brep_of(e)?;
+    fn sig_named(&mut self, e: &Expr) -> R<(StructureId, Option<Vec<String>>)> {
+        let b = self.structure_of(e)?;
         let ns = match self.entry_names(e, true) {
             Some(EntryNames::List(ns)) => self.fitting(b, ns),
             _ => None,
@@ -1193,16 +1193,16 @@ impl Elab {
         Ok((b, ns))
     }
     /// names that are one for each entry
-    fn fitting(&self, b: BrepId, ns: Vec<String>) -> Option<Vec<String>> {
-        match self.ck.st.breps.get(b) {
-            Brep::Sig(_, es, ..) if es.len() == ns.len() => Some(ns),
+    fn fitting(&self, b: StructureId, ns: Vec<String>) -> Option<Vec<String>> {
+        match self.ck.st.structures.get(b) {
+            Structure::Sig(_, es, ..) if es.len() == ns.len() => Some(ns),
             _ => None,
         }
     }
     /// every list of names under which the signature was written
-    fn all_names(&self, b: BrepId) -> Vec<Vec<String>> {
+    fn all_names(&self, b: StructureId) -> Vec<Vec<String>> {
         let mut out: Vec<Vec<String>> = self.ck.st.sig_names.get(&b).cloned().unwrap_or_default();
-        if let Some(ns) = self.ck.st.brep_names.get(&b) {
+        if let Some(ns) = self.ck.st.structure_names.get(&b) {
             if !out.contains(ns) {
                 out.push(ns.clone());
             }
@@ -1211,7 +1211,7 @@ impl Elab {
     }
     /// The names of all entries: those of the expression, and if it gives none,
     /// the only list there is
-    fn names_or_only(&self, b: BrepId, written: Option<Vec<String>>) -> R<Vec<String>> {
+    fn names_or_only(&self, b: StructureId, written: Option<Vec<String>>) -> R<Vec<String>> {
         if let Some(ns) = written {
             return Ok(ns);
         }
@@ -1224,7 +1224,7 @@ impl Elab {
     /// The place of the entry `nm` in the signature `b`. If its expression gives
     /// no names, `nm` has to have one place in all the lists under which the
     /// signature was written.
-    fn entry_place(&self, b: BrepId, written: &Option<Vec<String>>, nm: &str, read: impl Fn(&[String]) -> Vec<String>) -> R<usize> {
+    fn entry_place(&self, b: StructureId, written: &Option<Vec<String>>, nm: &str, read: impl Fn(&[String]) -> Vec<String>) -> R<usize> {
         let place = |ns: &Vec<String>| read(ns).iter().position(|x| x == nm);
         let none = || format!("no entry '{}' in the signature", nm);
         if let Some(ns) = written {
@@ -1240,7 +1240,7 @@ impl Elab {
         found.ok_or_else(none)
     }
     /// the names of the components of a morphism, or of a lift
-    fn comp_names(&self, b: BrepId, all: &[String]) -> Vec<String> {
+    fn comp_names(&self, b: StructureId, all: &[String]) -> Vec<String> {
         let at = |j: usize| all.get(j).cloned().unwrap_or_default();
         self.ck.sig_comps(b).iter().map(|c| match *c {
             crate::starsig::Comp::Part(j) => at(j),
@@ -1248,7 +1248,7 @@ impl Elab {
         }).collect()
     }
     /// the families and cells of a structure whose parts have these names
-    fn note_names(&mut self, b: BrepId, ns: &[String]) {
+    fn note_names(&mut self, b: StructureId, ns: &[String]) {
         for s in self.ck.sig_stars(b) {
             if let StarK::El(v) = s.k {
                 let n = ns[s.at as usize].trim_end_matches(".E").to_string();
@@ -1361,7 +1361,7 @@ impl Elab {
                 }
                 let z = self.expr(&g[0][0])?;
                 let s = self.ck.core_of(z)?;
-                let b = self.brep_of(&g[1][0])?;
+                let b = self.structure_of(&g[1][0])?;
                 self.ck.struct_starts(b, s)?;
                 return Ok(Val::Struct { z, s, b });
             }
@@ -1480,11 +1480,11 @@ impl Elab {
             al.push(names.clone());
         }
         self.last_sig_names = names.clone();
-        self.ck.st.brep_names.entry(b).or_insert(names);
+        self.ck.st.structure_names.entry(b).or_insert(names);
         let t = self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![]));
         // Any{…} has no table of places: it is a signature only for (mor).
         // `infer` asks for the table at its first or last structure
-        if let Err(e) = self.ck.check_brep(b).and_then(|_| if last.is_some() { self.ck.sig_table(b) } else { Ok(()) }) {
+        if let Err(e) = self.ck.check_structure(b).and_then(|_| if last.is_some() { self.ck.sig_table(b) } else { Ok(()) }) {
             self.refuse(t, star);
             return Err(e);
         }
@@ -1502,7 +1502,7 @@ impl Elab {
         }
     }
 
-    fn brep_of(&mut self, e: &Expr) -> R<BrepId> {
+    fn structure_of(&mut self, e: &Expr) -> R<StructureId> {
         let t = self.expr(e)?;
         match self.ck.st.tmd(t) {
              Tm::Sg(_, b, _) => Ok(*b),
@@ -1514,7 +1514,7 @@ impl Elab {
     /// The components of a map out of w into a limit, one per entry. A
     /// component that needs its type (S73(a): holes in cones) gets the
     /// type of its entry at w and the components before it.
-    fn lim_cone(&mut self, b: BrepId, w: TmId, es_in: &[Expr]) -> R<Vec<TmId>> {
+    fn lim_cone(&mut self, b: StructureId, w: TmId, es_in: &[Expr]) -> R<Vec<TmId>> {
         let es: Vec<TyId> = self.ck.sig_entries(b)?.1.iter().map(|e| e.ty).collect();
         let mut c = vec![w];
         for (j, e) in es_in.iter().enumerate() {
@@ -1536,8 +1536,8 @@ impl Elab {
     /// entry j has the type Δ gives it over the entries before it, so a hole
     /// there has a known type, and with insertion on a gap to that type is
     /// closed (T₁ under the former, K25).
-    fn model_exprs(&mut self, b: BrepId, es_in: &[Expr]) -> R<Vec<TmId>> {
-        let es: Vec<TyId> = match self.ck.st.breps.get(b).clone() {
+    fn model_exprs(&mut self, b: StructureId, es_in: &[Expr]) -> R<Vec<TmId>> {
+        let es: Vec<TyId> = match self.ck.st.structures.get(b).clone() {
 
             _ if self.is_first(b) => self.ck.sig_entries(b)?.1.iter().map(|e| e.ty).collect(),
             _ => return self.exprs(es_in),
@@ -1607,8 +1607,8 @@ impl Elab {
     }
 
     /// The terms of a structure σ : Δ, each at the type that Δ gives it
-    fn structure_exprs(&mut self, b: BrepId, es: &[Expr]) -> R<Vec<TmId>> {
-        if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
+    fn structure_exprs(&mut self, b: StructureId, es: &[Expr]) -> R<Vec<TmId>> {
+        if !matches!(self.ck.st.structures.get(b), Structure::Sig(..)) {
             return self.exprs(es);
         }
         let tys = self.ck.sig_entries(b)?.1;
@@ -1679,7 +1679,7 @@ impl Elab {
                 let c = self.ck.st.ctxs.intern(es.clone());
                 self.ck.st.name_ctx(c, names.clone());
                 self.ck.check_sub(c, &th)?;
-                let b = self.ck.cone_brep_of(&es, &th, &names)?;
+                let b = self.ck.cone_structure_of(&es, &th, &names)?;
                 Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])))
             }
             Expr::Sig(last, ctx) => {
@@ -1929,7 +1929,7 @@ impl Elab {
                     Expr::Id(s, _) => s.clone(),
                     _ => return Err(format!("{}(Δ; x) takes the name of an entry of Δ", n)),
                 };
-                if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
+                if !matches!(self.ck.st.structures.get(b), Structure::Sig(..)) {
                     return Err(format!("{}(Δ; x) is for signatures First{{…}} and Last{{…}}", n));
                 }
                 let j = self.entry_place(b, &wn, &nm, |ns| ns.to_vec())? as u32;
@@ -2055,7 +2055,7 @@ impl Elab {
             }
             "liftS" => {
                 let (b, wn) = self.sig_named(&g[0][0])?;
-                if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
+                if !matches!(self.ck.st.structures.get(b), Structure::Sig(..)) {
                     return Err("liftS(Δ; σ⃗; e) is for signatures First{…} and Last{…}".into());
                 }
                 let sg = self.structure_exprs(b, &g[1])?;
@@ -2140,7 +2140,7 @@ impl Elab {
             }
             "rec" => {
                 one(g, 2)?;
-                let b = self.brep_of(&g[0][0])?;
+                let b = self.structure_of(&g[0][0])?;
                 if self.is_first(b) {
                     let m = self.model_exprs(b, &g[1])?;
                     return self.ck.mf_rec(b, &m);
@@ -2301,13 +2301,13 @@ impl Elab {
             }
             "eta" | "eta'" => {
                 one(g, 2)?;
-                let b = self.brep_of(&g[0][0])?;
+                let b = self.structure_of(&g[0][0])?;
                 let f = self.expr(&g[1][0])?;
                 return self.ck.eta_s(b, n == "eta'", f);
             }
             "cone" | "cone'" => {
                 one(g, 5)?;
-                let b = self.brep_of(&g[0][0])?;
+                let b = self.structure_of(&g[0][0])?;
                 let s = self.exprs(&g[1])?;
                 let t = self.exprs(&g[2])?;
                 let h = self.expr(&g[3][0])?;
@@ -2522,7 +2522,7 @@ impl Elab {
         let lv = if n == "eta'" { s } else { t };
         let Tm::Lvl(i) = self.ck.st.tmd(lv).clone() else { return None };
         let end = sig.get(i as usize).copied().flatten()?;
-        let b = self.brep_of(&g[0][0]).ok()?;
+        let b = self.structure_of(&g[0][0]).ok()?;
         self.ck.cnt.holes += 1;
         self.ck.eta_s(b, n == "eta'", end).ok()
     }
@@ -2900,7 +2900,7 @@ impl Elab {
             (Expr::App(n, g, _), Some(w)) if (n == "eta" || n == "eta'") && g.len() == 2 && g[1].len() == 1 && needs_want(&g[1][0]) => {
                 // eta'(B; f) : f -> Λ(…) and eta(B; f) : Λ(…) -> f, so the
                 // map f is that end
-                let b = self.brep_of(&g[0][0])?;
+                let b = self.structure_of(&g[0][0])?;
                 let end = match self.ck.st.tyv(w) {
                     Ty::Arr(_, s, t) => if n == "eta'" { s } else { t },
                     _ => return Err(format!("{} has an arrow type, expected {}", n, self.ck.pp_ty(w))),
@@ -2919,7 +2919,7 @@ impl Elab {
                 // over an initial model: LamC(B; W; c) : Λ(c₁) -> Λ(c₂) for
                 // c : c₁ -> c₂ under the binder, so the body's type is read
                 // off the expected ends (S73(a))
-                let b = self.brep_of(&g[0][0])?;
+                let b = self.structure_of(&g[0][0])?;
                 if self.is_first(b) && matches!(g[2][0], Expr::Hole(_)) {
                     // over a first structure LamC(N; W; γ) is γ at υ, so a
                     // hole for γ is a hole at the expected type itself
@@ -2996,8 +2996,8 @@ impl Elab {
         if src != bt {
             return Err(format!("match over {} at a map out of {}", self.ck.pp(bt), self.ck.pp(src)));
         }
-        let es = match self.ck.st.breps.get(bb).clone() {
-             Brep::Sig(false, es, ..) => es,
+        let es = match self.ck.st.structures.get(bb).clone() {
+             Structure::Sig(false, es, ..) => es,
             _ => unreachable!(),
         };
         let written = match written {
@@ -3229,17 +3229,17 @@ impl Elab {
     }
 
     /// a limit read as a cone: its signature
-    fn is_cone(&self, b: BrepId) -> bool {
+    fn is_cone(&self, b: StructureId) -> bool {
         self.ck.cone_legs(b).is_some()
     }
 
     /// a limit with arrows read as a cone
-    fn is_acone(&mut self, b: BrepId) -> bool {
+    fn is_acone(&mut self, b: StructureId) -> bool {
         self.ck.is_arrow_cone(b)
     }
 
     /// the entry of a cone a vertex name stands for (1 + its index)
-    fn cone_entry(&self, b: BrepId, written: &Option<Vec<String>>, e: &Expr) -> R<usize> {
+    fn cone_entry(&self, b: StructureId, written: &Option<Vec<String>>, e: &Expr) -> R<usize> {
         let Expr::Id(name, _) = e else { return Err("expected the name of a diagram entry".into()) };
         match self.entry_place(b, written, name, |ns| ns.to_vec())? {
             0 => Err(format!("no diagram entry '{}'", name)),
@@ -3274,13 +3274,13 @@ impl Elab {
     }
 
     /// a first structure takes the initial-model formers
-    fn is_first(&self, b: BrepId) -> bool {
-        matches!(self.ck.st.breps.get(b), Brep::Sig(false, _, _, st) if st.is_empty())
+    fn is_first(&self, b: StructureId) -> bool {
+        matches!(self.ck.st.structures.get(b), Structure::Sig(false, _, _, st) if st.is_empty())
     }
 
     /// Elaborate expressions under the binder of a first structure: Δ's
     /// names are bound to its generic variables; the results stay open.
-    fn under_first(&mut self, b: BrepId, written: &Option<Vec<String>>, es: &[Expr]) -> R<Vec<TmId>> {
+    fn under_first(&mut self, b: StructureId, written: &Option<Vec<String>>, es: &[Expr]) -> R<Vec<TmId>> {
         let gens = self.ck.mf_gens_tm(b)?;
         let names = self.names_or_only(b, written.clone())?;
         self.scopes.push(HashMap::new());

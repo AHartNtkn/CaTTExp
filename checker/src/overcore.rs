@@ -175,7 +175,10 @@ impl Checker {
                 let a = ty(self, j);
                 let (ins, out) = self.sig_entry_parts(a)?;
                 let qs = self.list_over(&ins, &pl).map_err(&at)?;
-                if qs.is_empty() {
+                // a source over Γ has no projection here: its entry may only lie
+                // over a map into Core(Z) over Γ (S177), see `right_base`
+                let over_g = ins.iter().all(|&x| !self.st.mentions_var(x, &pl.all) && !self.st.mentions_var(x, &pl.hid));
+                if qs.is_empty() && !over_g {
                     let l: Vec<String> = ins.iter().map(|&x| self.pp(x)).collect();
                     return Err(at(format!("the source ({}) is not a fibre product over Core({})", l.join(", "), self.pp(z))));
                 }

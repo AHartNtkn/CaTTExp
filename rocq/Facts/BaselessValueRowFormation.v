@@ -9,10 +9,10 @@ From CaTTExp.Facts Require Import BaselessValueSourceFormation CheckedSignatureP
   StructuredValueGenericPlacement StructuredValueInputs Presupposition TypedRenaming.
 Import ListNotations.
 
-Theorem checked_initial_baseless_row_component Σ Γ d es e w r σ τ h :
+Theorem checked_initial_baseless_row_component Σ Γ d es e w r σ τ h {bz} :
   definitions_ok Σ -> any_signature (Sg d (e :: es)) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
-  all_entries AnySignature [] [] None (e :: es) ->
+  all_entries AnySignature [] [] bz (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
   checked_suffix_morphisms Σ d es ->
@@ -36,8 +36,8 @@ Proof.
   assert (width : 0 < mor_size e <= 2).
   { clear -shape. destruct e; cbn [value_entry mor_size] in *; try contradiction; lia. }
   assert (noncarrier : e <> carrier) by (intros ->; contradiction).
-  assert (entry : entry_ok AnySignature [] [] None es e) by now inversion placed.
-  assert (tail : all_entries AnySignature [] [] None es) by now inversion placed.
+  assert (entry : entry_ok AnySignature [] [] bz es e) by now inversion placed.
+  assert (tail : all_entries AnySignature [] [] bz es) by now inversion placed.
   pose proof (any_signature_tail _ _ _ any) as any_tail.
   pose proof (checked_signature_premises_tail _ _ _ _ _ premises) as data_tail.
   pose proof (StructuredValueInputs.initial_component_context Σ Γ es e positive (Forall_inv premises)) as declared.
@@ -58,7 +58,7 @@ Proof.
     now rewrite base.
   }
   pose proof (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d _ checked any premises) as [scope context].
-  destruct (ordinary_component_sources_scoped (length Γ) AnySignature d es e 0 None
+  destruct (ordinary_component_sources_scoped (length Γ) AnySignature d es e 0 bz
     noncarrier (Logic.proj2 width) (Logic.proj1 width) placed scope context) as (_ & _ & _ & _ & source_scope).
   cbn [cut] in source_scope. rewrite sources in source_scope.
   pose proof (Forall_inv source_scope) as scope_value.
@@ -93,10 +93,10 @@ Proof.
     cbn [comp_ty one_comp cut]; rewrite !Nat.sub_0_r; exact formed.
 Qed.
 
-Theorem checked_full_baseless_row_second_component Σ Γ d es e w r σ τ h :
+Theorem checked_full_baseless_row_second_component Σ Γ d es e w r σ τ h {bz} :
   definitions_ok Σ -> any_signature (Sg d (e :: es)) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
-  all_entries AnySignature [] [] None (e :: es) ->
+  all_entries AnySignature [] [] bz (e :: es) ->
   value_entry e -> mor_size e = 2 -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
   checked_suffix_morphisms Σ d (cut e 1 es) ->
@@ -110,8 +110,8 @@ Theorem checked_full_baseless_row_second_component Σ Γ d es e w r σ τ h :
 Proof.
   intros checked any premises placed shape full sources ordinary suffixes σ_typed τ_typed D s t ones morphism.
   set (A := part_ty es e 1). set (u := wkv 1 w).
-  assert (entry : entry_ok AnySignature [] [] None es e) by now inversion placed.
-  assert (tail : all_entries AnySignature [] [] None es) by now inversion placed.
+  assert (entry : entry_ok AnySignature [] [] bz es e) by now inversion placed.
+  assert (tail : all_entries AnySignature [] [] bz es) by now inversion placed.
   assert (bound : mor_size e <= 2) by lia.
   assert (inside : 1 < mor_size e) by lia.
   pose proof (cut_signature d es e 1 bound inside any) as any_cut.
@@ -129,7 +129,7 @@ Proof.
     apply TypedRenaming.context_head. exact (context_suffix Σ _ _ formed).
   }
   destruct (placed_initial_baseless_value es e w r shape entry tail sources) as (value & record & cov_source).
-  destruct (star_term_weakened_projections es [] None w value 1) as (total_action & _ & source_action).
+  destruct (star_term_weakened_projections es [] bz w value 1) as (total_action & _ & source_action).
   fold u in total_action, source_action.
   destruct (full_value_second_base es e w r entry shape full sources) as (based & base & target).
   fold A in based, base, target. fold D in target.
@@ -147,13 +147,13 @@ Proof.
   }
   assert (noncarrier : e <> carrier) by (intro impossible; subst e; contradiction).
   pose proof (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d _ checked any premises) as [scope ctx].
-  destruct (ordinary_component_sources_scoped (length Γ) AnySignature d es e 1 None
+  destruct (ordinary_component_sources_scoped (length Γ) AnySignature d es e 1 bz
     noncarrier bound inside placed scope ctx) as (_ & _ & _ & _ & scoped).
   rewrite second_sources in scoped. fold D in scoped.
   pose proof (Forall_inv scoped) as u_scope.
   assert (head_width : entry_size (first_part e) = 1)
     by (destruct e; cbn [value_entry mor_size] in shape, full; try contradiction; try discriminate; reflexivity).
-  assert (valueD : star_term D [] None u).
+  assert (valueD : star_term D [] bz u).
   {
     pose proof (star_term_after_prefix [first_part e] es _ value) as shift.
     cbn [total app] in shift. rewrite head_width in shift. exact shift.

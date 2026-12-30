@@ -1,21 +1,21 @@
 (* Recover the covariant legs used by the checked over-cell transport. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import LastCommaCovariance MorphismAtomScope OverCellTransportBase PartSourceArity
+From CaTTExp.Facts Require Import BasedOrdinaryFormation LastCommaCovariance MorphismAtomScope OverCellTransportBase PartSourceArity
   PlacesAmbientSyntax RelativePlacementTransport SourceSubstitution StructuredRowTargets StructuredSecondTargets.
 Import ListNotations.
 
-Local Lemma field_el_domain_after_prefix es pad A R F :
-  all_entries AnySignature [] [] None (field A R :: es) -> detached_prefix pad ->
+Local Lemma field_el_domain_after_prefix es pad A R F {bz} :
+  all_entries AnySignature [] [] bz (field A R :: es) -> detached_prefix pad ->
   let W := wk_ty (total entry_size pad) A in
   el_of (pad ++ es) (target_of W) = Some F ->
   exists S, inputs (view W) = [S] /\ cov (pad ++ es) [] None S.
 Proof.
   intros entries_ok detached W found.
-  assert (field_ok : entry_ok AnySignature [] [] None es (field A R)) by now inversion entries_ok.
+  assert (field_ok : entry_ok AnySignature [] [] bz es (field A R)) by now inversion entries_ok.
   assert (maps : of_maps A) by now inversion field_ok.
-  assert (endpoints : between AnySignature [] [] None es (fst (base_type A)) (snd (base_type A))) by now inversion field_ok.
-  assert (sources : Forall (cov es [] None) (fst (base_type A))).
+  assert (endpoints : between AnySignature [] [] bz es (fst (base_type A)) (snd (base_type A))) by now inversion field_ok.
+  assert (sources : Forall (cov es [] bz) (fst (base_type A))).
   { inversion endpoints; try discriminate. now rewrite app_nil_r in *. }
   assert (family_guard : el_of es (target_of A) <> None -> length (fst (base_type A)) = 1).
   {
@@ -49,11 +49,11 @@ Proof.
   exists (wk n S). split.
   - unfold inputs. now rewrite viewW.
   - apply covariance_after_prefix.
-    exact (Forall_inv sources).
+    exact (covariance_without_base es bz _ (Forall_inv sources)).
 Qed.
 
-Local Lemma declared_el_domain es A R o F :
-  all_entries AnySignature [] [] None es -> declared es = (A,R,o) ->
+Local Lemma declared_el_domain es A R o F {bz} :
+  all_entries AnySignature [] [] bz es -> declared es = (A,R,o) ->
   el_of es (target_of A) = Some F ->
   exists S, inputs (view A) = [S] /\ cov es [] None S.
 Proof.
@@ -67,7 +67,7 @@ Proof.
     destruct older as [|B'|v' s'|D records'|t'|w' r'|a b faces rs|k F0 G0 r0 faces|w' r'|t' r'|F0 G0 r0 faces]; cbn [declared] in declaration;
       try (injection declaration as <- <- <-; now rewrite el_of_zero in found).
     injection declaration as <- <- <-.
-    assert (tail : all_entries AnySignature [] [] None (field D records' :: es)) by now inversion entries_ok.
+    assert (tail : all_entries AnySignature [] [] bz (field D records' :: es)) by now inversion entries_ok.
     exact (field_el_domain_after_prefix es [over t; field D records'] D records' F tail I found).
 Qed.
 
@@ -88,8 +88,8 @@ Proof.
   - exact (covariance_after_prefix [canonical_second S; canonical_first E; carrier] es X target).
 Qed.
 
-Theorem placed_cell_transport_covariance es A R o k g B t u F :
-  all_entries AnySignature [] [] None es ->
+Theorem placed_cell_transport_covariance es A R o k g B t u F {bz} :
+  all_entries AnySignature [] [] bz es ->
   declared es = (A, R, o) -> A = cell k g B t u ->
   el_of es (target_of A) = Some F ->
   cov es [] None (transport_low_source F (view A)) /\

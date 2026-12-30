@@ -25,6 +25,7 @@ mod acbeta;
 mod acut;
 mod adf;
 mod aclamc;
+mod laminv;
 mod acbca;
 mod acrt;
 mod grpd;

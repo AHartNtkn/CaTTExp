@@ -57,6 +57,21 @@ Proof.
   now rewrite Nat.sub_0_r in sound.
 Qed.
 
+Lemma packet_options_bound packet left k rest :
+  In (k, rest) (packet_options packet left) -> k <= length left.
+Proof.
+  unfold packet_options.
+  assert (bound : forall budget count pending,
+    In (k, rest) (packet_options_from budget count packet pending) -> k <= count + budget).
+  { induction budget as [|budget IH]; intros count pending; cbn [packet_options_from In].
+    - intros [same|[]]. injection same as <- _. lia.
+    - intros [same|listed].
+      + injection same as <- _. lia.
+      + destruct (remove_packet packet pending) as [tail|]; [|contradiction].
+        specialize (IH (S count) tail listed). lia. }
+  apply (bound (length left) 0 left).
+Qed.
+
 Local Lemma packet_options_from_complete budget count packet left k rest :
   k <= budget -> Permutation left (concat (repeat packet k) ++ rest) ->
   exists residual, In (count + k, residual) (packet_options_from budget count packet left) /\ Permutation residual rest.

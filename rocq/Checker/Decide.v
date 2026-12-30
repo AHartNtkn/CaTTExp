@@ -103,10 +103,13 @@ Fixpoint stands_b (g o : nat) (G : gcell) : bool := match G with GE _ => true | 
   let h := gap_of (view (D c)) in ((levels (D c) =? 0) || (o + sum leaves (firstn h Gs) =? g)) &&
   (fix go o Gs := match Gs with [] => true | G :: Gs => stands_b g o G && go (o + leaves G) Gs end) o Gs end.
 Definition all_same (zs : list (list gcell)) : option (list gcell) := match zs with z :: zs => if forallb (perm z) zs then Some z else None | [] => None end.
-Definition find_cell (g : nat) (Xs : list nat) (Z n : nat) (a b : list gcell) : option (list gcell) :=
+Definition find_cells (g : nat) (Xs : list nat) (Z n : nat) (a b : list gcell) : list (list gcell) :=
   if mem Z xs && forallb (fun X => mem X xs) Xs then
-  let Gs := filter (fun G => (degree D G =? n) && stands_b g 0 G) (gens_of Z Xs) in
-  all_same (cell_solutions (map (candidate_of D) Gs) a b) else None.
+    let Gs := filter (fun G => (degree D G =? n) && stands_b g 0 G) (gens_of Z Xs) in
+    cell_solutions (map (candidate_of D) Gs) a b
+  else [].
+Definition find_cell (g : nat) (Xs : list nat) (Z n : nat) (a b : list gcell) : option (list gcell) :=
+  all_same (find_cells g Xs Z n a b).
 Definition find_map (Xs : list nat) (Z : nat) : option (list gcell) := match filter (fun G => degree D G =? 0) (gens_of Z Xs) with [G] => Some [G] | _ => None end.
 End Find.
 Fixpoint eval (n : nat) (D : look) (xs : list nat) (t : tm) : option (list gcell) := match n with 0 => None | S n => match t with

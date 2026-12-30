@@ -1,8 +1,9 @@
 (* Kernel chains and actual ν fillers of a connected planar piece. *)
-From Stdlib Require Import Lists.List Sorting.Permutation.
+From Stdlib Require Import Bool.Bool Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Coherence.
+From CaTTExp.Checker Require Import Decide.
 From CaTTExp.FreeStructure Require Import DirectedComplex Nu ChainFillers PlanarPieces PlanarComplexOrder.
-From CaTTExp.Facts Require Import ChainCorrespondence GeneratorGapUniqueness KernelPieces.
+From CaTTExp.Facts Require Import CellChecks ChainCorrespondence GeneratorGapUniqueness KernelPieces.
 From CaTTExp.Facts Require Import KernelChainBridge PieceBoundary.
 Import ListNotations.
 
@@ -126,12 +127,9 @@ Local Lemma filler_realizes_chain w :
   fills w -> exists z, Forall2 (realizes component) (top_of w) z /\ forms z.
 Proof.
   intros filling.
-  assert (all : Forall (fun basis => exists G, realizes component basis G) (top_of w)).
-  { apply Forall_forall. intros basis inside.
-    destruct (piece_basis_realization D cut typed g component basis piece_distinct) as (G & valid & _).
-    now exists G. }
-  destruct (related_chain_preimage (fun G basis => realizes component basis G) _ all) as (z & related).
-  apply Forall2_flip in related.
+  set (z := piece_basis_chain D cut typed g component (top_of w)).
+  assert (related : Forall2 (realizes component) (top_of w) z) by
+    (apply piece_basis_chain_spec; exact piece_distinct).
   exists z. split; [exact related|].
   apply (proj1 (connected_piece_filler_iff z)). now exists w.
 Qed.
@@ -175,4 +173,144 @@ Proof.
     now apply unique.
 Qed.
 
+Local Abbreviation check_parallel :=
+  (parallel_below_b K (piece_basis_eq_dec D cut typed g) k (proj1_sig x) (proj1_sig y)).
+
+Local Definition has_filler_from_chains_b : bool :=
+  check_parallel &&
+    match find_cells D xs g (tree_inputs cut) (root cut) (S k) a b with
+    | [] => false
+    | _ :: _ => true
+    end.
+
+Local Lemma has_filler_from_chains_b_spec :
+  has_filler_from_chains_b = true <-> exists w : cells (S k), fills w.
+Proof.
+  assert (parallel_spec : check_parallel = true <-> common_rows).
+  { apply parallel_below_b_spec. }
+  assert (search_spec :
+    (match find_cells D xs g (tree_inputs cut) (root cut) (S k) a b with
+     | [] => false
+     | _ :: _ => true
+     end) = true <-> exists z, forms z).
+  { rewrite <- find_cells_nonempty.
+    - destruct (find_cells D xs g (tree_inputs cut) (root cut) (S k) a b);
+        split; congruence.
+    - exact distinct.
+    - exists T. now split. }
+  unfold has_filler_from_chains_b. rewrite andb_true_iff, parallel_spec, search_spec.
+  split.
+  - intros [parallel [z formed]].
+    destruct (proj2 (connected_piece_filler_iff z) (conj parallel formed))
+      as (w & filling & _).
+    now exists w.
+  - intros [w filling]. split.
+    + apply (nu_filler_parallel K k x y (snd w)). exact (proj2 (proj2 filling)).
+    + destruct (filler_realizes_chain w filling) as (z & _ & formed). now exists z.
+Qed.
+
+Local Definition has_unique_filler_from_chains_b : bool :=
+  check_parallel &&
+    match find_cell D xs g (tree_inputs cut) (root cut) (S k) a b with
+    | Some _ => true
+    | None => false
+    end.
+
+Local Lemma has_unique_filler_from_chains_b_spec :
+  has_unique_filler_from_chains_b = true <->
+  exists w : cells (S k), fills w /\
+    forall w', fills w' -> piece_cell_equal D cut typed g valid_gap (S k) w w'.
+Proof.
+  assert (pasted : pasting D xs) by (exists T; now split).
+  unfold has_unique_filler_from_chains_b.
+  rewrite andb_true_iff, parallel_below_b_spec.
+  split.
+  - intros [parallel accepted].
+    destruct (find_cell D xs g (tree_inputs cut) (root cut) (S k) a b) as [z|] eqn:found;
+      [|discriminate].
+    apply find_cell_sound in found; [|exact distinct|exact pasted].
+    destruct (proj2 (connected_piece_unique_filler_iff z) (conj parallel found))
+      as (w & filling & _ & unique).
+    now exists w.
+  - intros (w & filling & unique).
+    destruct (filler_realizes_chain w filling) as (z & related & _).
+    destruct (proj1 (connected_piece_unique_filler_iff z) ltac:(now exists w))
+      as [parallel single].
+    destruct (find_cell_complete D xs g (tree_inputs cut) (root cut) k a b distinct pasted z single)
+      as (out & found & _).
+    now rewrite found.
+Qed.
+
 End ConnectedPieceFillers.
+
+Section DecideConnectedPieceFillers.
+Context (D : look) (T cut : tree) (ambient : planar D T) (connected : connected_subtree cut T).
+Context (xs : list nat) (survivors : Permutation (tree_vars T) xs) (distinct : NoDup xs).
+Context (g : nat) (valid_gap : g <= length (tree_inputs cut)) (k : nat).
+
+Local Abbreviation typed := (proj1 (connected_subtree_properties D T cut connected) ambient).
+Local Abbreviation K := (piece_complex D cut typed g).
+Local Abbreviation cells := (connected_piece_cells D T ambient cut connected g valid_gap).
+Local Abbreviation fills := (piece_cell_filler D cut typed g valid_gap k).
+
+Local Definition kernel_top (x : cells k) : list gcell :=
+  piece_basis_chain D cut typed g (fst x) (proj1_sig (snd x) k false).
+
+Local Lemma kernel_top_spec (x : cells k) :
+  Forall2 (realizes D T cut ambient connected g (fst x))
+    (proj1_sig (snd x) k false) (kernel_top x).
+Proof.
+  apply piece_basis_chain_spec.
+  exact (connected_subtree_survivors_nodup cut T xs connected survivors distinct).
+Qed.
+
+Local Definition check_same_component
+    (check : nu K k -> nu K k -> list gcell -> list gcell -> bool)
+    (x y : cells k) : bool :=
+  if piece_components_eq_dec D cut typed g (fst x) (fst y)
+  then check (snd x) (snd y) (kernel_top x) (kernel_top y)
+  else false.
+
+Local Lemma different_components_have_no_filler (x y : cells k) :
+  fst x <> fst y -> forall w : cells (S k), ~ fills x y w.
+Proof.
+  intros different w [from_x [from_y _]]. apply different. now rewrite <- from_x, from_y.
+Qed.
+
+Definition connected_piece_has_filler_b : cells k -> cells k -> bool :=
+  check_same_component (has_filler_from_chains_b D T cut ambient connected xs g k).
+
+Theorem connected_piece_has_filler_b_spec x y :
+  connected_piece_has_filler_b x y = true <-> exists w : cells (S k), fills x y w.
+Proof.
+  unfold connected_piece_has_filler_b, check_same_component.
+  destruct x as [component x], y as [component' y]; cbn [fst snd].
+  destruct (piece_components_eq_dec D cut typed g component component') as [<-|different].
+  - apply has_filler_from_chains_b_spec; [exact survivors|exact distinct| |].
+    + exact (kernel_top_spec (component, x)).
+    + exact (kernel_top_spec (component, y)).
+  - split; [discriminate|].
+    intros [w filled]. exfalso.
+    exact (different_components_have_no_filler (component, x) (component', y) different w filled).
+Qed.
+
+Definition connected_piece_has_unique_filler_b : cells k -> cells k -> bool :=
+  check_same_component (has_unique_filler_from_chains_b D T cut ambient connected xs g k).
+
+Theorem connected_piece_has_unique_filler_b_spec x y :
+  connected_piece_has_unique_filler_b x y = true <->
+  exists w : cells (S k), fills x y w /\
+    forall w', fills x y w' -> piece_cell_equal D cut typed g valid_gap (S k) w w'.
+Proof.
+  unfold connected_piece_has_unique_filler_b, check_same_component.
+  destruct x as [component x], y as [component' y]; cbn [fst snd].
+  destruct (piece_components_eq_dec D cut typed g component component') as [<-|different].
+  - apply has_unique_filler_from_chains_b_spec; [exact survivors|exact distinct| |].
+    + exact (kernel_top_spec (component, x)).
+    + exact (kernel_top_spec (component, y)).
+  - split; [discriminate|].
+    intros [w [filled _]]. exfalso.
+    exact (different_components_have_no_filler (component, x) (component', y) different w filled).
+Qed.
+
+End DecideConnectedPieceFillers.

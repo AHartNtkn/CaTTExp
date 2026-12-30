@@ -4,12 +4,12 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import BasedOrdinaryFormation CheckedSignaturePrefixes FamilyValueSourceActions LastCommaCovariance MorphismSourceWeakening OrdinaryMorphismFormation PlacesAmbientSyntax
   RecordedMotivePlacement RecordedOperationFormation
   RelativePlacementTransport RecordedSignatureSyntax BasedSourceActions
-  SimultaneousWhiskArguments SignatureScope SourceSubstitution StructuredRowTargets StructuredSecondTargets
+  SignaturePartsSubstitution SimultaneousWhiskArguments SignatureScope SourceSubstitution StructuredRowTargets StructuredSecondTargets
   StructuredValueInputs Substitution.
 Import ListNotations.
 
-Lemma baseless_family_boundary_covariance es N F :
-  family_ok es [] None N F -> cov es [] None N /\ cov es [] None (fam_total F).
+Lemma baseless_family_boundary_covariance es N F {bz} :
+  family_ok es [] bz N F -> cov es [] None N /\ cov es [] None (fam_total F).
 Proof.
   intro family. inversion family; subst.
   - rewrite app_nil_r in *.
@@ -26,11 +26,16 @@ Proof.
       destruct (el_lookup_total_is_place _ _ _ found) as (j & -> & total);
       split; apply cov_carrier; [exact (StructuredSecondTargets.el_lookup_carrier_is_place _ _ _ found)|exact total]
     end.
-  - contradiction.
+  - split.
+    + apply cov_fixed, fixed_over. rewrite app_nil_r. now exists (val_source w).
+    + apply (covariance_without_base es bz), cov_fixed.
+      change (fixed es [] bz (val_total (wkv (total entry_size es) w))).
+      rewrite (Logic.proj1 (star_term_weakened_projections [] [] bz w ltac:(assumption) (total entry_size es))).
+      apply fixed_total; assumption.
 Qed.
 
-Lemma baseless_value_total_covariant es w :
-  star_term es [] None w -> uses_object_source w -> cov es [] None (val_source w) ->
+Lemma baseless_value_total_covariant es w {bz} :
+  star_term es [] bz w -> uses_object_source w -> cov es [] None (val_source w) ->
   cov es [] None (val_total w).
 Proof.
   intros placed ordinary source. inversion placed; subst.
@@ -47,10 +52,10 @@ Proof.
   - contradiction.
 Qed.
 
-Lemma checked_baseless_value_source_plug Σ Γ d es σ τ h ones w r :
+Lemma checked_baseless_value_source_plug Σ Γ d es σ τ h ones w r {bz} :
   definitions_ok Σ -> any_signature (Sg d es) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
-  star_term es [] None w -> (r <> None -> uses_object_source w) ->
+  star_term es [] bz w -> (r <> None -> uses_object_source w) ->
   cov es [] None (val_source w) -> recorded es (val_total w) r ->
   derivable Σ (j_tm (sg_ctx es ++ Γ) (val_total w) star) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
@@ -63,21 +68,21 @@ Proof.
   destruct r as [r|].
   - eapply checked_value_object_source_plug; try eassumption.
     apply operation_source_from_covariance; [|exact record].
-    apply baseless_value_total_covariant; [exact value|now apply ordinary|exact covariance].
+    apply (baseless_value_total_covariant _ _ (bz := bz)); [exact value|now apply ordinary|exact covariance].
   - apply typed_plugs_skip. constructor.
 Qed.
 
-Local Lemma weakened_declared_source_covariance pad es A R n S X :
-  all_entries AnySignature [] [] None (field A R :: es) ->
+Local Lemma weakened_declared_source_covariance pad es A R n S X {bz} :
+  all_entries AnySignature [] [] bz (field A R :: es) ->
   total entry_size pad = n ->
   wk_ty n A = maps [S] (var X) ->
   cov (pad ++ es) [] None S.
 Proof.
   intros placed width declaration.
-  assert (field_ok : entry_ok AnySignature [] [] None es (field A R)) by now inversion placed.
+  assert (field_ok : entry_ok AnySignature [] [] bz es (field A R)) by now inversion placed.
   assert (based : of_maps A) by now inversion field_ok.
-  assert (endpoints : between AnySignature [] [] None es (fst (base_type A)) (snd (base_type A))) by now inversion field_ok.
-  assert (inputs : Forall (cov es [] None) (fst (base_type A))).
+  assert (endpoints : between AnySignature [] [] bz es (fst (base_type A)) (snd (base_type A))) by now inversion field_ok.
+  assert (inputs : Forall (cov es [] bz) (fst (base_type A))).
   { inversion endpoints; subst; try discriminate. now rewrite app_nil_r in *. }
   pose proof (f_equal (fun T => fst (base_type T)) declaration) as base.
   unfold wk_ty in base. rewrite ren_ty_as_sub, base_type_substitution in base by exact based.
@@ -87,13 +92,13 @@ Proof.
   assert (lifted : Forall (cov (pad ++ es) [] None) (map (wk n) (fst (base_type A)))).
   {
     apply Forall_map. eapply Forall_impl; [|exact inputs].
-    intros T covariance. rewrite <- width. now apply covariance_after_prefix.
+    intros T covariance. rewrite <- width. apply covariance_after_prefix. now apply (covariance_without_base es bz).
   }
   rewrite alignment in lifted. exact (Forall_inv lifted).
 Qed.
 
-Lemma ordinary_declared_source_covariance es S X :
-  all_entries AnySignature [] [] None es ->
+Lemma ordinary_declared_source_covariance es S X {bz} :
+  all_entries AnySignature [] [] bz es ->
   fst (fst (declared es)) = maps [S] (var X) ->
   cov es [] None S.
 Proof.
@@ -103,25 +108,25 @@ Proof.
     cbn [declared fst] in declaration; try discriminate.
   - exact (weakened_declared_source_covariance [field A R] es A R 1 S X entries_ok eq_refl declaration).
   - destruct es as [|older es]; [discriminate|]. destruct older; cbn [declared fst] in declaration; try discriminate.
-    assert (tail : all_entries AnySignature [] [] None (field A r :: es)) by now inversion entries_ok.
+    assert (tail : all_entries AnySignature [] [] bz (field A r :: es)) by now inversion entries_ok.
     exact (weakened_declared_source_covariance [over t; field A r] es A r 2 S X tail eq_refl declaration).
 Qed.
 
-Local Lemma placed_baseless_star_start es F G :
-  star_term es [] None F -> star_term es [] None G ->
+Local Lemma placed_baseless_star_start es F G {bz} :
+  star_term es [] bz F -> star_term es [] bz G ->
   val_source F = val_source G -> cov es [] None (val_source F) ->
-  star_term es [] None (fst (star_ends F G)) /\ cov es [] None (val_source (fst (star_ends F G))).
+  star_term es [] bz (fst (star_ends F G)) /\ cov es [] None (val_source (fst (star_ends F G))).
 Proof.
   intros left right same source.
   unfold star_ends. destruct (star_sign F G); cbn [fst]; [now split|].
   split; [exact right|now rewrite <- same].
 Qed.
 
-Lemma placed_initial_baseless_value es e w r :
-  value_entry e -> entry_ok AnySignature [] [] None es e ->
-  all_entries AnySignature [] [] None es ->
+Lemma placed_initial_baseless_value es e w r {bz} :
+  value_entry e -> entry_ok AnySignature [] [] bz es e ->
+  all_entries AnySignature [] [] bz es ->
   part_sources es e 0 = [of_value w r] ->
-  star_term es [] None w /\ recorded es (val_total w) r /\ cov es [] None (val_source w).
+  star_term es [] bz w /\ recorded es (val_total w) r /\ cov es [] None (val_source w).
 Proof.
   intros shape placed entries_ok sources.
   inversion placed; subst; cbn [value_entry part_sources] in *; try contradiction;
@@ -132,7 +137,7 @@ Proof.
     destruct (declared es) as [[A R] o]. cbn [fst] in *.
     match goal with guard : A = _ /\ _ |- _ => exact (Logic.proj1 guard) end.
   - injection sources as value selected.
-    assert (source : cov es [] None (val_source F)) by (apply H6; discriminate).
+    assert (source : cov es [] None (val_source F)) by (apply (covariance_without_base es bz); apply H6; discriminate).
     destruct (placed_baseless_star_start es F G H1 H2 H3 source) as [start guard].
     rewrite value in start, guard. split; [exact start|].
     split; [rewrite <- value, <- selected; assumption|exact guard].
@@ -142,15 +147,15 @@ Proof.
     destruct (declared es) as [[A R] o]. cbn [fst] in *.
     match goal with guard : A = _ /\ _ |- _ => exact (Logic.proj1 guard) end.
   - injection sources as value selected.
-    destruct (placed_baseless_star_start es F G H0 H1 H2 H4) as [start guard].
+    destruct (placed_baseless_star_start es F G H0 H1 H2 (covariance_without_base es bz _ H4)) as [start guard].
     rewrite value in start, guard. split; [exact start|].
     split; [rewrite <- value, <- selected; assumption|exact guard].
 Qed.
 
-Theorem checked_initial_baseless_row_source_plug Σ Γ d es e w r σ τ h ones :
+Theorem checked_initial_baseless_row_source_plug Σ Γ d es e w r σ τ h ones {bz} :
   definitions_ok Σ -> any_signature (Sg d (e :: es)) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
-  all_entries AnySignature [] [] None (e :: es) ->
+  all_entries AnySignature [] [] bz (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) ->
@@ -161,8 +166,8 @@ Theorem checked_initial_baseless_row_source_plug Σ Γ d es e w r σ τ h ones :
     [source_map self_pull d es σ τ h ones (of_value w r)].
 Proof.
   intros checked placement premises entries_ok shape exact_source ordinary source target morphism frames.
-  assert (entry : entry_ok AnySignature [] [] None es e) by now inversion entries_ok.
-  assert (tail : all_entries AnySignature [] [] None es) by now inversion entries_ok.
+  assert (entry : entry_ok AnySignature [] [] bz es e) by now inversion entries_ok.
+  assert (tail : all_entries AnySignature [] [] bz es) by now inversion entries_ok.
   destruct (placed_initial_baseless_value es e w r shape entry tail exact_source) as (value & record & covariance).
   exact (checked_baseless_value_source_plug Σ Γ d es σ τ h ones w r checked
     (any_signature_tail _ _ _ placement) (checked_signature_premises_tail _ _ _ _ _ premises)
@@ -171,10 +176,10 @@ Proof.
     source target morphism frames).
 Qed.
 
-Theorem checked_baseless_value_generic_plug Σ Γ d es A w r σ :
+Theorem checked_baseless_value_generic_plug Σ Γ d es A w r σ {bz} :
   definitions_ok Σ -> any_signature (Sg d es) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
-  star_term es [] None w -> recorded es (val_total w) r -> cov es [] None (val_source w) ->
+  star_term es [] bz w -> recorded es (val_total w) r -> cov es [] None (val_source w) ->
   derivable Σ (j_tm (sg_ctx es ++ Γ) (val_total w) star) ->
   (r <> None -> uses_object_source w) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) ->
@@ -204,14 +209,14 @@ Proof.
   rewrite RecordedOperationFormation.operation_generic_target in plugs.
   cbn [map wk_atom family_value_atom sources].
   rewrite value_object_source_map by now apply FamilyValueSourceActions.value_object_renaming.
-  rewrite value_total_renaming by exact (star_term_fibration_widths es [] None w value).
+  rewrite value_total_renaming by exact (star_term_fibration_widths es [] bz w value).
   exact plugs.
 Qed.
 
-Theorem checked_initial_baseless_row_generic_plug Σ Γ d es e w r σ :
+Theorem checked_initial_baseless_row_generic_plug Σ Γ d es e w r σ {bz} :
   definitions_ok Σ -> any_signature (Sg d (e :: es)) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
-  all_entries AnySignature [] [] None (e :: es) ->
+  all_entries AnySignature [] [] bz (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) ->
@@ -223,8 +228,8 @@ Theorem checked_initial_baseless_row_generic_plug Σ Γ d es e w r σ :
       (sources (wk_atom n k (family_value_atom (part_ty es e 0) w r)))).
 Proof.
   intros checked placement premises entries_ok shape exact_source ordinary source P Δ n m k W frames formed.
-  assert (entry : entry_ok AnySignature [] [] None es e) by now inversion entries_ok.
-  assert (tail : all_entries AnySignature [] [] None es) by now inversion entries_ok.
+  assert (entry : entry_ok AnySignature [] [] bz es e) by now inversion entries_ok.
+  assert (tail : all_entries AnySignature [] [] bz es) by now inversion entries_ok.
   destruct (placed_initial_baseless_value es e w r shape entry tail exact_source) as (value & record & covariance).
   exact (checked_baseless_value_generic_plug Σ Γ d es (part_ty es e 0) w r σ checked
     (any_signature_tail _ _ _ placement) (checked_signature_premises_tail _ _ _ _ _ premises)

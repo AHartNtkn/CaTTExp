@@ -18,8 +18,8 @@ impl Checker {
     /// a last signature W, legs a_v : W → A_v, and at least one cell entry
     /// a_y → a_x ; θ between earlier legs (the cone of a diagram with lax
     /// arrows)
-    pub(crate) fn is_arrow_cone(&mut self, b: BrepId) -> bool {
-        let Brep::Sig(true, es, _, st) = self.st.breps.get(b).clone() else { return false };
+    pub(crate) fn is_arrow_cone(&mut self, b: StructureId) -> bool {
+        let Structure::Sig(true, es, _, st) = self.st.structures.get(b).clone() else { return false };
         let mut thetas = vec![];
         let star = self.st.star;
         if !st.is_empty() || es.is_empty() || es[0].ty != star {
@@ -57,8 +57,8 @@ impl Checker {
     }
 
     /// Some(A_v) when entry j of a cone is a leg W → A_v
-    pub(crate) fn cone_legs_at(&self, b: BrepId, j: usize) -> Option<TmId> {
-        let Brep::Sig(true, es, ..) = self.st.breps.get(b) else { return None };
+    pub(crate) fn cone_legs_at(&self, b: StructureId, j: usize) -> Option<TmId> {
+        let Structure::Sig(true, es, ..) = self.st.structures.get(b) else { return None };
         match self.st.tyd(es.get(j)?.ty) {
             Ty::Arr(s0, _, a) if *s0 == self.st.star => Some(*a),
             _ => None,
@@ -66,7 +66,7 @@ impl Checker {
     }
 
     /// the vertex entries an arrow entry j : a_y → a_x ; θ sits between, and θ
-    pub(crate) fn ac_arrow_ends(&mut self, b: BrepId, j: usize) -> R<(usize, usize, TmId)> {
+    pub(crate) fn ac_arrow_ends(&mut self, b: StructureId, j: usize) -> R<(usize, usize, TmId)> {
         let (_, es) = self.sig_entries(b)?;
         let ups = self.sig_upsilon(b)?;
         let ty = self.st.open_ty(es[j].ty, &ups);
@@ -81,7 +81,7 @@ impl Checker {
     }
 
     /// k′_v := det_v(k)⁻¹ ; k_v : 1 ; σ_v ≡ k_W ; τ_v
-    fn ac_kprime(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], k: &[TmId], v: usize) -> R<TmId> {
+    fn ac_kprime(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], k: &[TmId], v: usize) -> R<TmId> {
         let d = self.cone_det_at(b, sg, tau, k, v, false)?;
         let ds = self.esym1(d)?;
         self.etr_any(ds, k[v])
@@ -106,7 +106,7 @@ impl Checker {
     /// det at an arrow entry j for a morphism k : σ → τ:
     /// Nat⟨k⟩(p) ≡ conj(k′_y, p, K(k′_x)), p := 1 ◃ σ_j, by (nat) over the
     /// entries before j; its value at 1_σ is (nat-β) and coherences
-    pub(crate) fn ac_det_cell(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], k: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn ac_det_cell(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], k: &[TmId], j: usize) -> R<TmId> {
         let (_, es) = self.sig_entries(b)?;
         let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
         let star = self.st.star;
@@ -187,7 +187,7 @@ impl Checker {
     }
 
     /// G1 : refl ≡ k′_v(1_σ), from (nat-β) of det_v's C′ (det_v(1) ≡ (nat-β))
-    fn ac_g1(&mut self, b: BrepId, sg: &[TmId], one: &[TmId], v: usize) -> R<TmId> {
+    fn ac_g1(&mut self, b: StructureId, sg: &[TmId], one: &[TmId], v: usize) -> R<TmId> {
         let d = self.cone_det_at(b, sg, sg, one, v, false)?;
         let Tm::Sg(SgK::Nat(c2), bj, da) = self.st.tmd(d).clone() else { return Err("internal: ac_g1".into()) };
         let base = *da.last().unwrap();
@@ -371,7 +371,7 @@ impl Checker {
     /// β at an arrow entry j : a_y → a_x ; θ of the cone, as an ≡:
     /// (Λc ◃ π_j) ; assoc(Λc, π_x, θ) ; (β_x ▹ θ) ≡ β_y ; c_j
     /// X′ : Λc ◃ π_j ≡ conj(k′_y, c_j, K(k′_x)) at an arrow entry j
-    pub(crate) fn ac_det_conj(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn ac_det_conj(&mut self, b: StructureId, sg: &[TmId], j: usize) -> R<TmId> {
         self.sig_structure(b, sg, "β of a cone")?;
         let n = self.sig_entries(b)?.1.len();
         let lifts: Vec<TmId> = (0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg.to_vec()))).collect();
@@ -381,7 +381,7 @@ impl Checker {
         self.mf_etr(dcs, dc)
     }
 
-    pub(crate) fn ac_beta_arrow(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn ac_beta_arrow(&mut self, b: StructureId, sg: &[TmId], j: usize) -> R<TmId> {
         self.sig_structure(b, sg, "β of a cone")?;
         let n = self.sig_entries(b)?.1.len();
         let lifts: Vec<TmId> = (0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg.to_vec()))).collect();
@@ -391,7 +391,7 @@ impl Checker {
     /// βB(h⃗): the β-shaped cell at an arrow entry j of a morphism h⃗ : σ → υ
     /// (`ac_beta_arrow` is its value at the lifts), with e_v(h⃗) := h_v⁻¹ ;
     /// (det_v(h⃗) ; λ): comp3(h₀ ◃ υ_j, assoc(h₀, υ_x, θ), |e_x| ▹ θ) ≡ |e_y| ; σ_j
-    pub(crate) fn ac_beta_arrow_at(&mut self, b: BrepId, sg: &[TmId], hm: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn ac_beta_arrow_at(&mut self, b: StructureId, sg: &[TmId], hm: &[TmId], j: usize) -> R<TmId> {
         let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
         let ups = self.sig_upsilon(b)?;
         let k = hm[0];
@@ -870,7 +870,7 @@ impl Checker {
     /// B_f : comp3(k ◃ υ_f, assoc(k, υ_x, θ), |e_x| ▹ θ) ≡ |e_y| ; σ_f:
     /// step 1's chain for β run backwards, Nat⟨k⟩(1 ◃ σ_f) ≡ k ◃ υ_f
     #[allow(clippy::too_many_arguments)]
-    fn acu_cell(&mut self, b: BrepId, sg: &[TmId], ups: &[TmId], hm: &[TmId], e: &[Option<TmId>], j: usize, bf: TmId) -> R<TmId> {
+    fn acu_cell(&mut self, b: StructureId, sg: &[TmId], ups: &[TmId], hm: &[TmId], e: &[Option<TmId>], j: usize, bf: TmId) -> R<TmId> {
         let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
         let k = hm[0];
         let ex = e[ix - 1].ok_or("internal: uniq, e_x")?;
@@ -946,12 +946,12 @@ impl Checker {
 
     /// uniq into a cone with arrows: [σ] ≡ k from e_v : k ; υ_v ≡ σ_v at
     /// the legs and the β-shaped B_f at the arrows (`e` by entry, from 1)
-    pub(crate) fn ac_uniq(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[Option<TmId>], bf: &[Option<TmId>]) -> R<TmId> {
+    pub(crate) fn ac_uniq(&mut self, b: StructureId, sg: &[TmId], k: TmId, e: &[Option<TmId>], bf: &[Option<TmId>]) -> R<TmId> {
         Ok(self.ac_uniq_parts(b, sg, k, e, bf)?.0)
     }
 
     /// ac_uniq's (unit) term, its type family C and the morphism h⃗
-    pub(crate) fn ac_uniq_parts(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[Option<TmId>], bf: &[Option<TmId>]) -> R<(TmId, TyId, Vec<TmId>)> {
+    pub(crate) fn ac_uniq_parts(&mut self, b: StructureId, sg: &[TmId], k: TmId, e: &[Option<TmId>], bf: &[Option<TmId>]) -> R<(TmId, TyId, Vec<TmId>)> {
         let n = self.sig_entries(b)?.1.len();
         if e.len() + 1 != n || bf.len() + 1 != n {
             return Err("internal: ac_uniq".into());
@@ -997,7 +997,7 @@ impl Checker {
     // ---- η: (unit) with a cell at each arrow entry
 
     /// η : [h ; υ⃗, (h ◃ υ_f) ; assoc(h, υ_x, θ_f) …]_W ≡ h for a cone with arrows
-    pub(crate) fn ac_eta_eq(&mut self, b: BrepId, h: TmId) -> R<TmId> {
+    pub(crate) fn ac_eta_eq(&mut self, b: StructureId, h: TmId) -> R<TmId> {
         let n = self.sig_entries(b)?.1.len();
         let ups = self.sig_upsilon(b)?;
         let ht = self.infer(h)?;
@@ -1050,7 +1050,7 @@ impl Checker {
     }
 
     /// the morphism's cell at an arrow entry for η: Nat⟨h⟩(1 ◃ σ_f) ≡ h ◃ υ_f
-    fn ac_eta_cell(&mut self, b: BrepId, sg: &[TmId], ups: &[TmId], hm: &[TmId], j: usize) -> R<TmId> {
+    fn ac_eta_cell(&mut self, b: StructureId, sg: &[TmId], ups: &[TmId], hm: &[TmId], j: usize) -> R<TmId> {
         let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
         let h = hm[0];
         let dc = self.ac_det_cell(b, sg, ups, hm, j)?;
@@ -1313,15 +1313,15 @@ impl Checker {
     // ---- 2-cells out of T := First{ (X : *) (m : (W⃗ ▸ X)) }
 
     /// T := First{ (X : *) (m : (W⃗ ▸ X)) }, its carrier and υ_m
-    pub(crate) fn ac_tsig(&mut self, ws: &[TmId]) -> R<(BrepId, TmId, TmId)> {
+    pub(crate) fn ac_tsig(&mut self, ws: &[TmId]) -> R<(StructureId, TmId, TmId)> {
         let star = self.st.star;
         let xv = self.st.fresh_var("X", star);
         let xt = self.st.var(xv);
         let mty = self.st.multi(ws.to_vec(), xt);
         let es = vec![Entry { ty: star }, Entry { ty: self.st.close_ty(mty, &[xv]) }];
         let tb = self.sig_mk(false, es);
-        self.st.brep_names.entry(tb).or_insert(vec!["X".into(), "m".into()]);
-        self.check_brep(tb)?;
+        self.st.structure_names.entry(tb).or_insert(vec!["X".into(), "m".into()]);
+        self.check_structure(tb)?;
         self.sig_table(tb)?;
         let tcar = self.st.tm(Tm::Sg(SgK::Car(0), tb, vec![]));
         let um = self.st.tm(Tm::Sg(SgK::Up(1), tb, vec![]));
@@ -1333,7 +1333,7 @@ impl Checker {
     /// g := [T; Z/I, cutc(r; A)], M := evr ∘ (g, 1_I), and Cut(s) :=
     /// mv(M[i], κ₀, κ₁) with κ_ε : M[x_ε] ≡ [T; Z, b or c] by T's (unit).
     /// Returns Cut(s), M and the κ's.
-    pub(crate) fn ac_cut(&mut self, tb: BrepId, s: TmId) -> R<(TmId, TmId, TmId, TmId)> {
+    pub(crate) fn ac_cut(&mut self, tb: StructureId, s: TmId) -> R<(TmId, TmId, TmId, TmId)> {
         let st = self.infer(s)?;
         let (mty, b, c) = self.cell_parts(st, "Cut")?;
         let (ws, z) = self.op_parts(mty).ok_or("Cut: a cell between multimaps")?;
@@ -1381,7 +1381,7 @@ impl Checker {
     /// ((e′ ∘ (g, 1)) ∘ (1, z)) ∘ u ≡ b over gb : g ∘ u ≡ m′,
     /// rc : e′ ∘ (m′, 1) ≡ A and ke : A ∘ (1⃗, z) ≡ b
     #[allow(clippy::too_many_arguments)]
-    fn ac_tunit(&mut self, tb: BrepId, z: TmId, e: TmId, h0: TmId, g: TmId, mp: TmId, rc: TmId, ke: TmId, ev: TmId, xe: TmId) -> R<TmId> {
+    fn ac_tunit(&mut self, tb: StructureId, z: TmId, e: TmId, h0: TmId, g: TmId, mp: TmId, rc: TmId, ke: TmId, ev: TmId, xe: TmId) -> R<TmId> {
         let ups = self.sig_upsilon(tb)?;
         let tau = vec![z, e];
         // g ∘ υ_m ≡ m′ (lift at m)
@@ -1448,7 +1448,7 @@ impl Checker {
 
     /// [τ] ≡ h0 for τ = (Z, e) over T, from H : h0 ∘ υ_m ≡ e, by T's (unit)
     /// at C := ([τ] ≡ k_X) with the morphism (h0, det_m ; H)
-    pub(crate) fn ac_tuniq(&mut self, tb: BrepId, tau: &[TmId], h0: TmId, hh: TmId) -> R<TmId> {
+    pub(crate) fn ac_tuniq(&mut self, tb: StructureId, tau: &[TmId], h0: TmId, hh: TmId) -> R<TmId> {
         let ups = self.sig_upsilon(tb)?;
         let tau = tau.to_vec();
         // the morphism υ → τ: (h0, det_m(h) ; H)
@@ -1480,7 +1480,7 @@ impl Checker {
     /// Tk, T's analogue of cone.rs's Lk: for tu := ac_tuniq(tb, τ, h₀, H),
     /// etr((tu ▹ υ_m)⁻¹, β_τ) ≡ H with β_τ : [τ] ∘ υ_m ≡ e T's β at m;
     /// by (unit) at the type of that ≡, with (unit-β) and L1t at the lift
-    pub(crate) fn ac_tlk(&mut self, tb: BrepId, tu: TmId) -> R<TmId> {
+    pub(crate) fn ac_tlk(&mut self, tb: StructureId, tu: TmId) -> R<TmId> {
         let Tm::Sg(SgK::Unit(cc), _, args) = self.st.tmd(tu).clone() else { return Err("internal: Tk".into()) };
         let tau = args[..2].to_vec();
         let k = args[2..4].to_vec();
@@ -1524,7 +1524,7 @@ impl Checker {
     }
 
     /// β_τ : [τ] ∘ υ_m ≡ e, T's β at m (det at the lift, then (lift)'s cell)
-    pub(crate) fn ac_tbeta(&mut self, tb: BrepId, tau: &[TmId]) -> R<TmId> {
+    pub(crate) fn ac_tbeta(&mut self, tb: StructureId, tau: &[TmId]) -> R<TmId> {
         let ups = self.sig_upsilon(tb)?;
         let lift = self.st.tm(Tm::Sg(SgK::Lift(0), tb, tau.to_vec()));
         self.infer(lift)?;

@@ -42,6 +42,7 @@ mod grpd;
 mod grpd2;
 mod grpd3;
 mod grpdk;
+mod draw;
 mod ps;
 mod psn;
 mod rewrite;
@@ -73,7 +74,7 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--hole-sweep] [--goals] [--rw-sweep] [--serve] [--raw-print] [--unfold-opaque] [--opaque-all] [--rocq OUT] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--hole-sweep] [--goals] [--draw] [--rw-sweep] [--serve] [--raw-print] [--unfold-opaque] [--opaque-all] [--rocq OUT] FILE.ktt ...");
         return 2;
     }
     if args.iter().any(|a| a == "--serve") {
@@ -96,6 +97,7 @@ fn real_main() -> i32 {
         if args.iter().any(|a| a == "--cohinv-audit") {
             el.ck.cohinv_audit = Some((0, 0, Default::default(), 0, 0));
         }
+        el.draw = args.iter().any(|a| a == "--draw");
         el.rw_sweep = args.iter().any(|a| a == "--rw-sweep");
         el.unfold_opaque = args.iter().any(|a| a == "--unfold-opaque");
         el.opaque_all = args.iter().any(|a| a == "--opaque-all");

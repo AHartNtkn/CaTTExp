@@ -1,0 +1,87 @@
+-- Vignette 244. 2-cells written as string diagrams (S198, notes/drawn-two-cells.md §8).
+--   layers{ row ; row ; … }   each row is a height, the first row happens first.
+--                             In a row with several 2-cells the right one is first
+--   draw{ row ; row ; … }     the same without heights: the canonical layout
+--   drag                      the cell from one layout of a picture to another
+--   rewrite(R)                the cell R between two pictures, inside a larger one
+-- A row lists the maps (wires) and the 2-cells (vertices) from left to right.
+-- `_` is a wire that passes. Wires may be left out if the 2-cells fit in one place only.
+-- Each item is an ordinary kernel term, with every rebracketing and interchange in it.
+--   kcheck --draw vignettes/244-string-diagrams.ktt    prints the pictures
+import "prelude.ktt"
+
+-- ---------------------------------------------------------------------------
+-- 1. Lax naturality (vignette 2). u is an arrow of B and al : F -> G a
+-- transformation. The square is the move of u below al.
+let beta_first {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskL(f, b), whiskR(a, g'))
+let alpha_first {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskR(a, g), whiskL(f', b))
+section naturality (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)
+  check "the square of al at u" : draw{ u al } -> layers{ u F ; _ al } := drag
+  check "its ends are the 2-cells of vignette 2" : beta_first(u, al) -> alpha_first(u, al) := drag
+  fail "and not back" : layers{ u F ; _ al } -> draw{ u al } := drag
+  check "back, if al is pseudo" {ps_al : Ps(al)} : layers{ u F ; _ al } -> draw{ u al } := inv_l(drag)
+end naturality
+
+-- ---------------------------------------------------------------------------
+-- 2. Three vertices (vignette 227). There the picture takes two coherences and
+-- three definitions; here it is two rows.
+section three (x u y v z : *) (F : x -> y) (H : x -> u) (K : u -> y) (L : y -> z) (M : y -> v) (N : v -> z) (P : u -> v)
+    (a : F -> comp(H, K)) (b : L -> comp(M, N)) (g : comp(K, M) -> P)
+  let picture := draw{ a b ; H g N }
+  check "it means b, then a, then g" : draw{ a b ; H g N } -> layers{ F b ; a _ _ ; _ g _ }
+    := id3(layers{ F b ; a _ _ ; _ g _ })
+  let ends_as_wanted : comp(F, L) -> comp3(H, P, N) := draw{ a b ; g }
+  check "the other layout" : draw{ a b ; g } -> layers{ a L ; b ; g } := drag
+  fail "and not back" : layers{ a L ; b ; g } -> draw{ a b ; g } := drag
+end three
+
+-- ---------------------------------------------------------------------------
+-- 3. The Gray cube (vignette 3). al, be, ga stand side by side. From right first
+-- to left first takes three interchanges, and `drag` composes them.
+section cube (a0 a1 a2 a3 : *) (f f' : a0 -> a1) (al : f -> f') (g g' : a1 -> a2) (be : g -> g') (h h' : a2 -> a3) (ga : h -> h')
+  check "one side of the cube" : draw{ al be ga } -> layers{ al g h ; _ be _ ; _ _ ga } := drag
+  check "from an order in the middle" : layers{ f be h ; al _ _ ; _ _ ga } -> layers{ al g h ; _ be _ ; _ _ ga } := drag
+  fail "two orders in the middle have no cell between them" : layers{ f be h ; al _ _ ; _ _ ga } -> layers{ f g ga ; al _ _ ; _ be _ } := drag
+end cube
+
+-- ---------------------------------------------------------------------------
+-- 4. A monoid that is associative up to a directed cell (the context of
+-- vignette 10, with a cell for associativity). Heights after a rewrite matter.
+section monoid (x : *) (f : x -> x) (m : comp(f, f) -> f) (e : id(x) -> f)
+  -- e has no wire below it, so its picture needs heights
+  let left_unit : comp(id(x), f) -> f := layers{ e _ ; m }
+  fail "e in a drawing without heights" : comp(id(x), f) -> f := draw{ e _ ; m }
+end monoid
+-- f(f(ff)) to ((ff)f)f, the side of the pentagon with an interchange. The first
+-- rewrite ends with the two m's side by side, the right one first.
+let step1 {x : *} {f : x -> x} {m : comp(f, f) -> f} (as : draw{ f m ; m } -> draw{ m f ; m })
+  : layers{ f f m ; f m ; m } -> layers{ f f m ; m _ ; m } := rewrite(as)
+let step2 {x : *} {f : x -> x} (m : comp(f, f) -> f)
+  : layers{ f f m ; m _ ; m } -> layers{ m f f ; _ m ; m } := drag
+let step3 {x : *} {f : x -> x} {m : comp(f, f) -> f} (as : draw{ f m ; m } -> draw{ m f ; m })
+  : layers{ m f f ; _ m ; m } -> layers{ m f f ; m _ ; m } := rewrite(as)
+check "the side with an interchange" (x : *) (f : x -> x) (m : comp(f, f) -> f) (as : draw{ f m ; m } -> draw{ m f ; m })
+  : layers{ f f m ; f m ; m } -> layers{ m f f ; m _ ; m }
+  := vcomp2(vcomp2(step1(as), step2(m)), step3(as))
+fail "a rewrite does not move the other vertices" (x : *) (f : x -> x) (m : comp(f, f) -> f) (as : draw{ f m ; m } -> draw{ m f ; m })
+  : layers{ f f m ; f m ; m } -> layers{ m f f ; _ m ; m } := rewrite(as)
+check "the other side" (x : *) (f : x -> x) (m : comp(f, f) -> f) (as : draw{ f m ; m } -> draw{ m f ; m })
+  : layers{ f f m ; f m ; m } -> layers{ f m f ; f m ; m } := rewrite(as)
+-- With associativity in the other direction the same side does not compose. The
+-- rewrite ends with the left m first, and the next one needs the right m first.
+check "the first step" (x : *) (f : x -> x) (m : comp(f, f) -> f) (sa : draw{ m f ; m } -> draw{ f m ; m })
+  : layers{ m f f ; m _ ; m } -> layers{ m f f ; _ m ; m } := rewrite(sa)
+fail "the step that is missing" (x : *) (f : x -> x) (m : comp(f, f) -> f)
+  : layers{ m f f ; _ m ; m } -> layers{ f f m ; m _ ; m } := drag
+
+-- ---------------------------------------------------------------------------
+-- 5. Rewriting part of a picture (§5 of the note, vignette 227). The result is
+-- s, q, p, which is not the canonical layout of the new picture.
+section box (x y z : *) (c a a' : x -> y) (b b' : y -> z) (s : c -> a)
+    (r : comp(a, b) -> comp(a', b')) (p : a -> a') (q : b -> b') (R : r -> draw{ p q })
+  check "R under s keeps the heights" : draw{ s b ; r } -> layers{ s b ; p q } := rewrite(R)
+  check "the canonical layout goes to it" : draw{ s b ; p q } -> layers{ s b ; p q } := drag
+  fail "so R gives no cell to the picture without heights" : layers{ s b ; p q } -> draw{ s b ; p q } := drag
+end box

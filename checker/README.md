@@ -19,6 +19,7 @@ cargo build --release
 ./target/release/kcheck --opaque-all FILE                  # make every typed let opaque at once (where do proofs use unfoldings?)
 ./target/release/kcheck --hole-sweep FILE                # replace each derivable cell by a hole, one at a time (S73(a))
 ./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
+./target/release/kcheck --draw FILE                      # 2-cells and the ends of 3-cells as string diagrams (S198)
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
 ./target/release/kcheck --canon FILE                     # evaluate the file's points to canonical form, each with a checked cell point ≡ value
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
@@ -51,6 +52,7 @@ is taken by main or by an open PR renames its file before merging.
 | 229–235 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
 | 236 | use_k for k ≥ 2 with several inputs and at every level | thread "Build higher groupoid conditions" |
 | 237–243 | cells in inner gaps: the ends of the free arrow, gluing for I ⊗ U, Theorem A | thread "Build level 3 groupoid inverses" |
+| 244 | 2-cells written as string diagrams | thread "Write 2-cells as string diagrams" |
 
 ## The second check
 
@@ -526,6 +528,10 @@ end S
     end matches only the whole current side). Identities are inserted
     where a path or a vertical composite passes a boundary. In an argument whose target is not
     fixed, `rw` rewrites forward from the source.
+  - `draw{ row ; row }` and `layers{ row ; row }` are 2-cells written as string
+    diagrams, without and with heights. `drag` is the cell between two layouts of
+    one picture, and `rewrite(R)` puts the 3-cell R inside a picture and keeps the
+    heights of the other vertices (S198, `notes/drawn-two-cells.md` §8, vignette 244).
   - `match B { op => value | … }` at a type `B -> A` is `rec(B; A, values…)`
     (Q7.2 B); computation cells are then holes.
   - `glue S { a => EA | r => h, hc }` is a family over the first structure S,
@@ -538,7 +544,7 @@ end S
 
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
   de Bruijn depth), `fxmap.rs` (hash maps with a fast hash function), `gray.rs` (𝔉 side condition), `pasting.rs`,
-  `check.rs` (typing, Inv, structures), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `gap.rs` (gaps of type ≡, between maps with several inputs, and by congruence), `glue.rs` and `families.ktt` (families clause by clause), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
+  `check.rs` (typing, Inv, structures), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `gap.rs` (gaps of type ≡, between maps with several inputs, and by congruence), `glue.rs` and `families.ktt` (families clause by clause), `fill.rs` (holes, β on paths, strict normal forms), `draw.rs` and `elab/draw.rs` (string diagrams: `draw`, `layers`, `drag`, `rewrite`, `--draw`), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
   `sig.rs` (signatures), `starsig.rs`, `star.rs` and `selfpull.rs` (entries over ⋆: conditions, terms, inverse data), `overcore.rs` (Core(Z) and the signatures over it), `core.ktt` (its definitions), `parse.rs`, `stats.rs` (DAG and tree sizes), `rexport.rs` (export to the Rocq kernel), `canon/` (`--canon`: the program of notes/canonicity-algorithm.md §8; `point.rs` for points, `con.rs` for (con), `prod.rs` and `pairs.ktt` for (prod), `mod.rs` for the report and for terms that are not points, where only (con-β) steps are taken).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
   Eckmann–Hilton; limits; ℕ; ℤ; the circle, with uniqueness out of S¹), the

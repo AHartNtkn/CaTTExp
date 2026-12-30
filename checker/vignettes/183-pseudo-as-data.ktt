@@ -44,7 +44,7 @@ check "the datum is Inv at the universal arrow" (B C : *) (F G : B -> C) (al : F
 check "Ps's entries" (B C : *) (F G : B -> C) (al : F -> G) (e : Ps(al)) : abs(e.c) == ich(ev(B), al) := e.d
 check "naturality in two inputs" (U V B C : *) (x y : (U, V |> B)) (u : x -> y) (F G : B -> C) (al : F -> G) {e : Ps(al)}
   : vcomp(mcomp(F; u), mcomp(al; y)) -> vcomp(mcomp(al; x), mcomp(G; u)) := inv_l(ich(u, al))
-fail "a cell of another kind" (B C : *) (F G : B -> C) (a b : F -> G) (m : a -> b) (e : Ps(m)) : a -> b := m
+fail "Ps is for cells, not for maps" (B C : *) (F : B -> C) (e : Ps(F)) : B -> C := F
 
 -- 2. mix, the squares of a map with two inputs
 
@@ -105,3 +105,35 @@ coh beside (X Y A B Z : *) (h : (A, B |> Z)) (f f' : X -> A) (u : f -> f') (f2 :
   : vcomp(mcomp(h; vcomp(u, u2), g), mcomp(h; f2, v)) -> vcomp3(mcomp(h; u, g), mcomp(h; u2, g), mcomp(h; f2, v))
 check "back, beside another cell" (X Y A B Z : *) (h : (A, B |> Z)) (f f' : X -> A) (u : f -> f') (f2 : X -> A) (u2 : f' -> f2) (g g' : Y -> B) (v : g ->[0] g')
   : vcomp3(mcomp(h; u, g), mcomp(h; u2, g), mcomp(h; f2, v)) -> vcomp(mcomp(h; vcomp(u, u2), g), mcomp(h; f2, v)) := inv_l(beside(h, u, u2, v))
+
+-- 4. Pseudo cells t of higher dimension (checker/src/psn.rs): modifications
+-- and up, with an arrow a before them. The Gray cell of a and m has the parts
+-- f ◃ m and a ⊗ m⁺ in its source, a ⊗ m⁻ and f′ ◃ m in its target
+
+coh wL (x y : *) (f : x -> y) (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') : whiskL(f, b) -> whiskL(f, b')
+coh wh1 (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) (h : x -> y) (c : g -> h) : vcomp(a, c) -> vcomp(b, c)
+coh wh2 (x y : *) (f g : x -> y) (c : f -> g) (h : x -> y) (a b : g -> h) (m : a -> b) : vcomp(c, a) -> vcomp(c, b)
+coh cube (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
+  : vcomp2(wh1(wL(f, m), whiskR(a, g')), ich(a, b')) -> vcomp2(ich(a, b), wh2(whiskR(a, g), wL(f', m)))
+check "a pseudo modification" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') {e : Ps(m)}
+  : vcomp2(ich(a, b), wh2(whiskR(a, g), wL(f', m))) -> vcomp2(wh1(wL(f, m), whiskR(a, g')), ich(a, b')) := inv_l(cube(a, m))
+fail "a modification, not without" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
+  : vcomp2(ich(a, b), wh2(whiskR(a, g), wL(f', m))) -> vcomp2(wh1(wL(f, m), whiskR(a, g')), ich(a, b')) := inv_l(cube(a, m))
+fail "a modification between pseudo transformations need not be pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') {e : Ps(b)} {e2 : Ps(b')} (m : b -> b')
+  : vcomp2(ich(a, b), wh2(whiskR(a, g), wL(f', m))) -> vcomp2(wh1(wL(f, m), whiskR(a, g')), ich(a, b')) := inv_l(cube(a, m))
+check "an invertible modification" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') {e : Inv(m)}
+  : vcomp2(ich(a, b), wh2(whiskR(a, g), wL(f', m))) -> vcomp2(wh1(wL(f, m), whiskR(a, g')), ich(a, b')) := inv_l(cube(a, m))
+check "an arrow between maps with two inputs" (U V y : *) (f f' : (U, V |> y)) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') {e : Ps(m)}
+  : vcomp2(ich(a, b), wh2(whiskR(a, g), wL(f', m))) -> vcomp2(wh1(wL(f, m), whiskR(a, g')), ich(a, b')) := inv_l(cube(a, m))
+-- a 4-cell n, and its Gray cell with an arrow
+let L1 {x y : *} {f f' : x -> y} (a : f -> f') {z : *} {g g' : y -> z} {b b' : g -> g'} (m : b -> b') := wh1(wL(f, m), whiskR(a, g'))
+let R1 {x y : *} {f f' : x -> y} (a : f -> f') {z : *} {g g' : y -> z} {b b' : g -> g'} (m : b -> b') := wh2(whiskR(a, g), wL(f', m))
+coh L2 (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (n : m -> m') : vcomp2(L1(a, m), ich(a, b')) -> vcomp2(L1(a, m'), ich(a, b'))
+coh R2 (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (n : m -> m') : vcomp2(ich(a, b), R1(a, m)) -> vcomp2(ich(a, b), R1(a, m'))
+coh vc3 (x y : *) (f g : x -> y) (a b : f -> g) (m n : a -> b) (p : m -> n) (k : a -> b) (q : n -> k) : m -> k
+coh tess (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (n : m -> m')
+  : vc3(L2(a, n), cube(a, m')) -> vc3(cube(a, m), R2(a, n))
+check "a pseudo 4-cell" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (n : m -> m') {e : Ps(n)}
+  : vc3(cube(a, m), R2(a, n)) -> vc3(L2(a, n), cube(a, m')) := inv_l(tess(a, n))
+fail "a pseudo 4-cell, not without" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (n : m -> m')
+  : vc3(cube(a, m), R2(a, n)) -> vc3(L2(a, n), cube(a, m')) := inv_l(tess(a, n))

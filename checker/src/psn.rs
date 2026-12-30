@@ -1,0 +1,423 @@
+//! Pseudo cells of every dimension (ps.rs has the 2-cells): Inv(y ⊗ x) for an
+//! arrow y : f → g between maps W⃗ → B and x a cell of dimension k ≥ 3 between
+//! maps B → C, from the two entries of Inv(□_x), □_x := ev₁ ⊗ x.
+//!
+//! **The Gray cell.** ∂(y ⊗ x) has the parts f ◃ x and y ⊗ x⁺ in its source
+//! and y ⊗ x⁻ and g ◃ x in its target (`box_at`, by recursion on k). The first
+//! is whiskered by the faces of y ⊗ x of lower dimension, `wh`.
+//!
+//! Several inputs W⃗ are read as the one list lst(W⃗), since nothing here looks
+//! into them, so that every context below is one of maps with one input.
+//!
+//! **Moving a cell.** Two cells X, Y of a context whose contraction reads both
+//! as one cell differ by coherences at each level of their boundary. So Y ≡
+//! X whiskered by these, level by level (`sandwich`), and Inv goes along.
+
+use crate::check::Checker;
+use crate::grpd::{ArrowName, Gen};
+use crate::syntax::*;
+
+type R<T> = Result<T, String>;
+type El = (TmId, TmId);
+
+/// the coherences of a move, level by level from the ends up; then S
+#[derive(Clone)]
+pub(crate) struct Sandwich {
+    levels: Vec<(usize, Option<HeadId>, Option<HeadId>)>,
+    s: HeadId,
+}
+
+impl Checker {
+    /// the maps' type and the boundary pairs of a cell, lowest first
+    fn sph(&mut self, x: TmId) -> R<(TyId, Vec<(TmId, TmId)>)> {
+        let t = self.infer(x)?;
+        self.hsphere(t).ok_or_else(|| "ps: a cell between maps expected".to_string())
+    }
+
+    /// a generic cell with d boundary levels over mt: its variables in order,
+    /// pairs first
+    fn globe(&mut self, g: &mut Gen, mt: TyId, d: usize, nm: &str) -> TmId {
+        let mut ty = mt;
+        for i in 0..d {
+            let a = g.v(self, &format!("{}s{}", nm, i), ty);
+            let b = g.v(self, &format!("{}t{}", nm, i), ty);
+            ty = self.st.arr(ty, a, b);
+        }
+        g.v(self, nm, ty)
+    }
+
+    fn globe_args(&self, pairs: &[(TmId, TmId)], x: TmId) -> Vec<TmId> {
+        let mut v: Vec<TmId> = pairs.iter().flat_map(|&(a, b)| [a, b]).collect();
+        v.push(x);
+        v
+    }
+
+    /// h ◃ x (left) or x ▹ h for a map h and a cell x of any dimension
+    fn wmap(&mut self, x: TmId, h: TmId, left: bool) -> R<TmId> {
+        let (mt, pairs) = self.sph(x)?;
+        let d = pairs.len();
+        if d <= 1 {
+            return if left { self.after(x, h) } else { self.after(h, x) };
+        }
+        let th = self.infer(h)?;
+        let ((mut xi, xo), (mut hi, ho)) = (self.io_eq(mt)?, self.io_eq(th)?);
+        let key = format!("psn_wmap{}_{}", left, d);
+        let hd = match self.cone_heads.get(&key) {
+            Some(&h) => h,
+            None => {
+                let mut g = Gen { vs: vec![] };
+                let star = self.st.star;
+                let (w, r) = (g.v(self, "W", star), g.v(self, "R", star));
+                let wr = self.st.multi(vec![w], r);
+                let (xv, hv);
+                if left {
+                    hv = g.v(self, "h", wr);
+                    let c = g.v(self, "C", star);
+                    let rc = self.st.multi(vec![r], c);
+                    xv = self.globe(&mut g, rc, d, "x");
+                } else {
+                    xv = self.globe(&mut g, wr, d, "x");
+                    let c = g.v(self, "C", star);
+                    let rc = self.st.multi(vec![r], c);
+                    hv = g.v(self, "h", rc);
+                }
+                let (_, s, t) = self.cell_of(xv)?;
+                let (l, r) = (self.wmap(s, hv, left)?, self.wmap(t, hv, left)?);
+                let tl = self.infer(l)?;
+                let ty = self.st.arr(tl, l, r);
+                let hd = self.gen_head(&g, ty, "wmap")?;
+                self.note_whiskering(hd, &g, hv, xv);
+                self.cone_heads.insert(key, hd);
+                hd
+            }
+        };
+        let ga = self.globe_args(&pairs, x);
+        let args = if left {
+            hi.extend([ho, h, xo]);
+            hi.extend(ga);
+            hi
+        } else {
+            xi.push(xo);
+            xi.extend(ga);
+            xi.extend([ho, h]);
+            xi
+        };
+        self.coh_at(hd, args)
+    }
+
+    /// x ; y for cells of any one dimension
+    fn comp_any(&mut self, x: TmId, y: TmId) -> R<TmId> {
+        let (mt, px) = self.sph(x)?;
+        let j = px.len() - 1;
+        if j < 3 {
+            return self.comp(x, y);
+        }
+        let (_, _, c) = self.cell_of(y)?;
+        let key = format!("psn_comp{}", j);
+        let hd = match self.cone_heads.get(&key) {
+            Some(&h) => h,
+            None => {
+                let mut g = Gen { vs: vec![] };
+                let (_, _, mut ty) = self.gmaps(&mut g, 1);
+                for i in 0..j {
+                    let (a, b) = (g.v(self, &format!("s{}", i), ty), g.v(self, &format!("t{}", i), ty));
+                    ty = self.st.arr(ty, a, b);
+                }
+                let (a, b) = (g.v(self, "a", ty), g.v(self, "b", ty));
+                let t = self.st.arr(ty, a, b);
+                g.v(self, "x", t);
+                let c = g.v(self, "c", ty);
+                let t = self.st.arr(ty, b, c);
+                g.v(self, "y", t);
+                let t = self.st.arr(ty, a, c);
+                let h = self.gen_head(&g, t, "comp")?;
+                self.cone_heads.insert(key, h);
+                h
+            }
+        };
+        let (mut args, out) = self.io_eq(mt)?;
+        args.push(out);
+        args.extend(self.globe_args(&px, x));
+        args.extend([c, y]);
+        self.coh_at(hd, args)
+    }
+
+    /// z ; w (left) or w ; z along level j, z of boundary depth j + 1, w at
+    /// least as deep: the cell z ends where w begins at that level
+    fn wh(&mut self, w: TmId, z: TmId, j: usize, left: bool) -> R<TmId> {
+        let (mt, pw) = self.sph(w)?;
+        let (_, pz) = self.sph(z)?;
+        if pz.len() != j + 1 || pw.len() < j + 1 || pw[..j] != pz[..j] {
+            return Err("ps: a whiskering of cells that do not meet".into());
+        }
+        if (left && pz[j].1 != pw[j].0) || (!left && pw[j].1 != pz[j].0) {
+            return Err("ps: a whiskering of cells with different ends".into());
+        }
+        if pw.len() == j + 1 {
+            return if left { self.comp_any(z, w) } else { self.comp_any(w, z) };
+        }
+        let d = pw.len();
+        let key = format!("psn_wh{}_{}_{}", left, j, d);
+        let hd = match self.cone_heads.get(&key) {
+            Some(&h) => h,
+            None => {
+                let mut g = Gen { vs: vec![] };
+                let (_, _, mut ty) = self.gmaps(&mut g, 1);
+                for i in 0..j {
+                    let (a, b) = (g.v(self, &format!("s{}", i), ty), g.v(self, &format!("t{}", i), ty));
+                    ty = self.st.arr(ty, a, b);
+                }
+                let mut a = g.v(self, "a", ty);
+                let mut zv = None;
+                if left {
+                    let a2 = g.v(self, "b", ty);
+                    let t = self.st.arr(ty, a, a2);
+                    zv = Some(g.v(self, "z", t));
+                    a = a2;
+                }
+                let b = g.v(self, "c", ty);
+                let up = self.st.arr(ty, a, b);
+                let wv = self.globe(&mut g, up, d - j - 1, "w");
+                if !left {
+                    let b2 = g.v(self, "d", ty);
+                    let t = self.st.arr(ty, b, b2);
+                    zv = Some(g.v(self, "z", t));
+                }
+                let zv = zv.ok_or("internal: ps")?;
+                let (_, s, t) = self.cell_of(wv)?;
+                let (l, r) = (self.wh(s, zv, j, left)?, self.wh(t, zv, j, left)?);
+                let tl = self.infer(l)?;
+                let ty = self.st.arr(tl, l, r);
+                let hd = self.gen_head(&g, ty, "wh")?;
+                self.note_whiskering(hd, &g, zv, wv);
+                self.cone_heads.insert(key, hd);
+                hd
+            }
+        };
+        let (mut args, out) = self.io_eq(mt)?;
+        args.push(out);
+        args.extend(pw[..j].iter().flat_map(|&(a, b)| [a, b]));
+        if left {
+            args.extend([pz[j].0, pz[j].1, z, pw[j].1]);
+        } else {
+            args.extend([pw[j].0, pw[j].1]);
+        }
+        args.extend(self.globe_args(&pw[j + 1..], w));
+        if !left {
+            args.extend([pz[j].1, z]);
+        }
+        self.coh_at(hd, args)
+    }
+
+    /// (planar) reads the head's instances at identities with strict units
+    fn note_whiskering(&mut self, h: HeadId, g: &Gen, z: TmId, w: TmId) {
+        let at = |v: TmId| g.vs.iter().position(|&u| matches!(self.st.tmd(v), Tm::Var(x) if *x == u));
+        if let (Some(z), Some(w)) = (at(z), at(w)) {
+            self.wh_heads.insert(h, (z, w));
+        }
+    }
+
+    /// y ⊗ x for an arrow y between maps W⃗ → B and a cell x of dimension
+    /// k ≥ 2 between maps B → C
+    pub(crate) fn box_at(&mut self, y: TmId, x: TmId) -> R<TmId> {
+        let (mt, px) = self.sph(x)?;
+        if px.len() == 1 {
+            return self.ich_at(y, x);
+        }
+        let (my, f, f2) = self.cell_of(y)?;
+        let d = px.len();
+        let key = format!("psn_box{}", d);
+        let hd = match self.cone_heads.get(&key) {
+            Some(&h) => h,
+            None => {
+                let mut g = Gen { vs: vec![] };
+                let star = self.st.star;
+                let (_, b, wb) = self.gmaps(&mut g, 1);
+                let yv = self.globe(&mut g, wb, 1, "y");
+                let c = g.v(self, "C", star);
+                let bc = self.st.multi(vec![b], c);
+                let xv = self.globe(&mut g, bc, d, "x");
+                let (_, _, l, r) = self.box_ends(yv, xv)?;
+                let tl = self.infer(l)?;
+                let ty = self.st.arr(tl, l, r);
+                let h = self.gen_head(&g, ty, "box")?;
+                self.cone_heads.insert(key, h);
+                h
+            }
+        };
+        let (mut args, b) = self.io_eq(my)?;
+        args.extend([b, f, f2, y, self.io(mt)?.1]);
+        args.extend(self.globe_args(&px, x));
+        self.coh_at(hd, args)
+    }
+
+    /// (f ◃ x and g ◃ x whiskered to the boundary of y ⊗ –, the source and the
+    /// target of y ⊗ x)
+    fn box_ends(&mut self, y: TmId, x: TmId) -> R<(TmId, TmId, TmId, TmId)> {
+        let (_, f, g) = self.cell_of(y)?;
+        let (_, px) = self.sph(x)?;
+        let (mut l, mut r) = (self.wmap(x, f, true)?, self.wmap(x, g, true)?);
+        // the faces of lower dimension: y ⊗ x⁺ after f ◃ –, y ⊗ x⁻ before g ◃ –
+        for (j, &(xs, xt)) in px.iter().enumerate() {
+            let (zt, zs) = if j == 0 { (self.after(xt, y)?, self.after(xs, y)?) } else { (self.box_at(y, xt)?, self.box_at(y, xs)?) };
+            l = self.wh(l, zt, j, false)?;
+            r = self.wh(r, zs, j, true)?;
+        }
+        Ok((l, r, l, r))
+    }
+
+    /// in the context g, for cells X, Y with one value: the coherences of the
+    /// move from X to the type of Y, and S : X moved ≡ Y
+    pub(crate) fn sandwich(&mut self, g: &Gen, x: TmId, y: TmId) -> R<Sandwich> {
+        let args: Vec<TmId> = g.vs.iter().map(|&v| self.st.var(v)).collect();
+        let (_, py) = self.sph(y)?;
+        let mut cur = x;
+        let mut levels = vec![];
+        for j in 0..py.len() {
+            let (_, pc) = self.sph(cur)?;
+            if pc.len() != py.len() {
+                return Err("internal: ps: a move between cells of different dimension".into());
+            }
+            let mut two = [None, None];
+            for (side, slot) in two.iter_mut().enumerate() {
+                let (a, b) = if side == 0 { (py[j].0, pc[j].0) } else { (pc[j].1, py[j].1) };
+                if a == b {
+                    continue;
+                }
+                let (ta, tb) = (self.infer(a)?, self.infer(b)?);
+                if ta != tb {
+                    return Err("ps: a move between cells of different type".into());
+                }
+                let ty = self.st.arr(ta, a, b);
+                let h = self.gen_head(g, ty, &format!("ps_e{}{}", j, side))?;
+                let k = self.coh_at(h, args.clone())?;
+                cur = self.wh(cur, k, j, side == 0)?;
+                *slot = Some(h);
+            }
+            levels.push((j, two[0], two[1]));
+        }
+        let ty = self.eqv_of(cur, y)?;
+        let s = self.gen_head(g, ty, "ps_S")?;
+        Ok(Sandwich { levels, s })
+    }
+
+    /// Inv(Y) from Inv(X), at an instance of the context of the move
+    pub(crate) fn inv_sandwich(&mut self, m: &Sandwich, args: &[TmId], x: TmId, ix: El) -> R<El> {
+        let mut cur = x;
+        for &(j, l, r) in &m.levels {
+            for (h, left) in [(l, true), (r, false)] {
+                if let Some(h) = h {
+                    let k = self.coh_at(h, args.to_vec())?;
+                    cur = self.wh(cur, k, j, left)?;
+                }
+            }
+        }
+        let i = if cur == x { ix } else { self.inv_with(cur, x, ix)? };
+        let s = self.coh_at(m.s, args.to_vec())?;
+        self.sconj(i, s)
+    }
+
+    /// Inv(y ⊗ x) from Inv(□_x), for an arrow y between maps
+    pub(crate) fn box_inv(&mut self, y: TmId, x: TmId) -> R<El> {
+        let ib = self.ps_inv(x)?;
+        let bx = self.ps_box(x)?;
+        if self.box_at(y, x)? == bx {
+            return Ok(ib);
+        }
+        let ArrowName { ws, c: b, ci, th, src, tgt, ev1, f, g: f2, ka, kb, d5 } = self.arrow_name(y)?;
+        let (mt, px) = self.sph(x)?;
+        let (_, c) = self.io(mt)?;
+        let (n, d) = (ws.len(), px.len());
+        let key = format!("{}_{}", n, d);
+        let m = match self.psn_moves.get(&key) {
+            Some(m) => m.clone(),
+            None => {
+                let mut g = Gen { vs: vec![] };
+                let (h, b, m, y) = self.name_ctx(&mut g, n)?;
+                let c = g.v(self, "C", self.st.star);
+                let bc = self.st.multi(vec![b], c);
+                let xv = self.globe(&mut g, bc, d, "x");
+                let l = self.box_at(m, xv)?;
+                let l = self.wmap(l, h, true)?;
+                let r = self.box_at(y, xv)?;
+                let s = self.sandwich(&g, l, r)?;
+                self.psn_moves.insert(key, s.clone());
+                s
+            }
+        };
+        let mut args = ws;
+        args.extend([ci, th, b, src, tgt, ev1, f, ka, f2, kb, y, d5, c]);
+        args.extend(self.globe_args(&px, x));
+        let l = self.wmap(bx, th, true)?;
+        let il = self.inv_with(l, bx, ib)?;
+        self.inv_sandwich(&m, &args, l, il)
+    }
+
+    /// Inv(t) for a coherence t whose value is y ⊗ x, over exactly an arrow y
+    /// between maps W⃗ → B and a cell x of dimension ≥ 3 between maps B → C.
+    /// None for another form
+    pub(crate) fn psn_try(&mut self, t: TmId) -> R<Option<El>> {
+        let Tm::Coh(h, sig) = self.st.tmd(t).clone() else { return Ok(None) };
+        let hd = self.st.heads.get(h).clone();
+        if self.ps_hyp.is_empty() || self.st.ty_dim(hd.ty) < 4 || !matches!(self.st.tyd(hd.ty), Ty::Arr(..)) {
+            return Ok(None);
+        }
+        let gens = self.head_gens_pub(h);
+        let Some((y, x)) = self.shape_of(&gens)? else { return Ok(None) };
+        let (dy, dx) = (self.sph(y)?.1.len(), self.sph(x)?.1.len());
+        if dy + dx + 1 != self.st.ty_dim(hd.ty) as usize || self.check_head(h)?.coh_case {
+            return Ok(None);
+        }
+        // y of higher dimension is not built (S94, checker-psn-higher-y.md)
+        if dy > 1 {
+            return Ok(None);
+        }
+        let (yi, xi) = (self.at_sig(y, &gens, &sig), self.at_sig(x, &gens, &sig));
+        self.infer(xi)?;
+        self.infer(yi)?;
+        if self.ps_box(xi).map_or(false, |b| b == t) {
+            return self.ps_inv(xi).map(Some);
+        }
+        let ii = self.box_inv(yi, xi)?;
+        let bg = self.box_at(y, x)?;
+        let tg = self.st.tm(Tm::Coh(h, gens.clone()));
+        if bg == tg {
+            return Ok(Some(ii));
+        }
+        let g = self.gen_of(&gens);
+        let m = self.sandwich(&g, bg, tg)?;
+        let x0 = self.box_at(yi, xi)?;
+        self.inv_sandwich(&m, &sig, x0, ii).map(Some)
+    }
+
+    /// the context as one cell y : (W⃗ ▸ B) and one cell x : B → C, with
+    /// their boundaries
+    fn shape_of(&mut self, gens: &[TmId]) -> R<Option<(TmId, TmId)>> {
+        let mut fam: Vec<(TmId, Vec<TmId>, TyId)> = vec![];
+        let mut inner = vec![];
+        for &v in gens {
+            if self.infer(v)? == self.st.star {
+                continue;
+            }
+            let Ok((mt, p)) = self.sph(v) else { return Ok(None) };
+            inner.extend(p.iter().flat_map(|&(a, b)| [a, b]));
+            let all = self.globe_args(&p, v);
+            fam.push((v, all, mt));
+        }
+        fam.retain(|f| !inner.contains(&f.0));
+        let [a, b] = &fam[..] else { return Ok(None) };
+        let ((ai, ao), (bi, bo)) = (self.io(a.2)?, self.io(b.2)?);
+        let (y, x) = if bi == [ao] { (a, b) } else if ai == [bo] { (b, a) } else { return Ok(None) };
+        let ((mut v, b), (_, c)) = (self.io(y.2)?, self.io(x.2)?);
+        v.extend([b, c]);
+        v.extend(y.1.iter().copied());
+        v.extend(x.1.iter().copied());
+        if v.len() != gens.len() || y.1.len() < 3 || x.1.len() < 3 {
+            return Ok(None);
+        }
+        if gens.iter().any(|g| !v.contains(g)) {
+            return Ok(None);
+        }
+        Ok(Some((y.0, x.0)))
+    }
+}

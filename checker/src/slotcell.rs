@@ -759,6 +759,14 @@ impl Checker {
                                 }
                             }
                         }
+                        // the same for a whiskering of a cell by a lower cell or
+                        // a map (psn.rs) that is an identity
+                        if let Some(&(z, w)) = self.wh_heads.get(&h) {
+                            if self.is_id_val(a2[z]) {
+                                d.val.insert(t, a2[w]);
+                                return Ok(a2[w]);
+                            }
+                        }
                         // a coherence (context of lower dimension) at identity
                         // values whose two ends agree once composites with
                         // identities are read as the other factor (the strict

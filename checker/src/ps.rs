@@ -130,7 +130,7 @@ impl Checker {
         Ok(h)
     }
 
-    fn ich_at(&mut self, y: TmId, t: TmId) -> R<TmId> {
+    pub(crate) fn ich_at(&mut self, y: TmId, t: TmId) -> R<TmId> {
         let (mt, f, f2) = self.cell_of(y)?;
         let (ws, b) = self.io(mt)?;
         let (mt2, p, q) = self.cell_of(t)?;
@@ -144,15 +144,19 @@ impl Checker {
         self.coh_at(h, a)
     }
 
-    /// □_t := ev₁ ⊗ t for a 2-cell t between maps B → C
+    /// □_t := ev₁ ⊗ t for a cell t, not a map, between maps B → C
     pub(crate) fn ps_box(&mut self, t: TmId) -> R<TmId> {
-        let bad = "Ps(t): t is a cell F → G between maps B → C in the last gap";
+        let bad = "Ps(t): t is a cell of dimension 2 or more between maps B → C, in the last gap";
         let tt = self.infer(t)?;
-        let Ty::Arr(mt, _, _) = self.st.tyd(tt).clone() else { return Err(bad.into()) };
+        // no cell in an inner gap: □_t is for maps with one input
+        let Some((mt, pairs)) = self.hsphere(tt) else { return Err(bad.into()) };
+        if pairs.is_empty() || self.ty_has_gap(tt) {
+            return Err(bad.into());
+        }
         match self.op_parts(mt) {
             Some((ins, _)) if ins.len() == 1 && !matches!(self.st.tmd(ins[0]), Tm::MM(Mm::Lst, _)) => {
                 let (_, _, ev, _) = self.grpd1_parts(ins[0])?;
-                self.ich_at(ev, t)
+                self.box_at(ev, t)
             }
             _ => Err(bad.into()),
         }
@@ -240,14 +244,10 @@ impl Checker {
         self.inv_moved(m, &args, x, ix)
     }
 
-    /// S : mv2(…; h ◃ (m ⊗ t)) ≡ y ⊗ t over a context with m : s₀ → s₁
-    /// between maps R → B, h : W⃗ → R and q : mv(h ◃ m; k_a, k_b) ≡ y
-    fn h_name_moved(&mut self, n: usize) -> R<Moved> {
-        if let Some(&m) = self.ps_moved.get(&n) {
-            return Ok(Moved(m));
-        }
-        let mut g = Gen { vs: vec![] };
-        let ws = self.objs_n(&mut g, n, "W");
+    /// (h, B, m, y) in a context with m : s₀ → s₁ between maps R → B,
+    /// h : W⃗ → R and q : mv(h ◃ m; k_a, k_b) ≡ y: h is a name of y
+    pub(crate) fn name_ctx(&mut self, g: &mut Gen, n: usize) -> R<(TmId, TmId, TmId, TmId)> {
+        let ws = self.objs_n(g, n, "W");
         let star = self.st.star;
         let r = g.v(self, "R", star);
         let ht = self.st.multi(ws.clone(), r);
@@ -273,6 +273,18 @@ impl Checker {
         let l = self.mv(hm, ka, kb)?;
         let ty = self.eqv_of(l, y)?;
         g.v(self, "q", ty);
+        Ok((h, b, m, y))
+    }
+
+    /// S : mv2(…; h ◃ (m ⊗ t)) ≡ y ⊗ t over a context with m : s₀ → s₁
+    /// between maps R → B, h : W⃗ → R and q : mv(h ◃ m; k_a, k_b) ≡ y
+    fn h_name_moved(&mut self, n: usize) -> R<Moved> {
+        if let Some(&m) = self.ps_moved.get(&n) {
+            return Ok(Moved(m));
+        }
+        let mut g = Gen { vs: vec![] };
+        let (h, b, m, y) = self.name_ctx(&mut g, n)?;
+        let star = self.st.star;
         let c = g.v(self, "C", star);
         let bc = self.st.multi(vec![b], c);
         let p = g.v(self, "F", bc);
@@ -336,7 +348,7 @@ impl Checker {
         match l { Some(l) => self.after(x, l), None => Ok(x) }
     }
 
-    fn at_sig(&mut self, x: TmId, gens: &[TmId], sig: &[TmId]) -> TmId {
+    pub(crate) fn at_sig(&mut self, x: TmId, gens: &[TmId], sig: &[TmId]) -> TmId {
         let mut m: HashMap<VarId, TmId> = HashMap::new();
         for (&g, &s) in gens.iter().zip(sig) {
             if let Tm::Var(v) = self.st.tmd(g) {
@@ -346,7 +358,7 @@ impl Checker {
         self.st.subst_tm(x, &m, &mut HashMap::new())
     }
 
-    fn gen_of(&self, gens: &[TmId]) -> Gen {
+    pub(crate) fn gen_of(&self, gens: &[TmId]) -> Gen {
         Gen { vs: gens.iter().filter_map(|&g| match self.st.tmd(g) { Tm::Var(v) => Some(*v), _ => None }).collect() }
     }
 

@@ -214,6 +214,11 @@ pub struct Checker {
     /// a map's entries of Inv(□_m), the datum `Mix(m)`
     pub mix_hyp: HashMap<VarId, (TmId, TmId)>,
     pub mix_param_of: HashMap<VarId, (VarId, bool)>,
+    /// the whiskerings of psn.rs: the places of the lower cell or map, and of
+    /// the whiskered cell
+    pub wh_heads: HashMap<HeadId, (usize, usize)>,
+    /// the moves of psn.rs, by the shape of their context
+    pub psn_moves: HashMap<String, crate::psn::Sandwich>,
     /// the coherences of ps.rs, per number of inputs
     pub ps_moved: HashMap<usize, [HeadId; 5]>,
     /// the datum parameters c_C, d_C of a let, by C and which one
@@ -308,6 +313,8 @@ impl Checker {
             ps_param_of: HashMap::new(),
             mix_hyp: HashMap::new(),
             mix_param_of: HashMap::new(),
+            wh_heads: HashMap::new(),
+            psn_moves: HashMap::new(),
             ps_moved: HashMap::new(),
             grpd_param_of: HashMap::new(),
             fill_of: HashMap::new(),

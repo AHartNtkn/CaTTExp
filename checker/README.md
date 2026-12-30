@@ -143,7 +143,8 @@ legs in another order than on the sheet.
   and η by their constructions, Λ on cells into a cone of legs from its
   legs (`src/laminv.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
-  map m is composed of (`src/ps.rs`, vignette 183), a multimap composite
+  map m is composed of (`src/ps.rs`, vignette 183; for t of dimension
+  above 2, a variable, and an arrow y, `src/psn.rs`), a multimap composite
   around one cell from that cell, and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
@@ -153,7 +154,8 @@ legs in another order than on the sheet.
   legs' (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, `src/tlimarr.rs`, vignette 182). Every use of a
   filler is a term derived from the datum, above level 0 by registered T-cum
   lemmas (K24), and the kernel checks its type. Not built, so refused (S94):
-  Inv(□_t) for t, and Inv of y ⊗ t for y, of dimension above 2, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
+  Inv of y ⊗ t for a cell y of dimension above 2, or for a composite t of
+  dimension above 2, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
   gaps, a datum for an object that is a former (ℕ, a limit with arrows),
   T-lim at n ≥ 1, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
   development takes what it needs as entries of its context.

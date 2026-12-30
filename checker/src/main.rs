@@ -36,6 +36,7 @@ mod acrt;
 mod grpd;
 mod grpd2;
 mod ps;
+mod psn;
 mod rewrite;
 mod star;
 mod starsig;

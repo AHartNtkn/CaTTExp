@@ -13,6 +13,9 @@ let top := Lim{ | }
 let LU (U : *) := Mu{ (X : *) (nil : top -> X) (cons : (X, U |> X)) }
 check "a multimap operation in Δ" (U : *) : * := LU(U)
 check "recursion out of it" (U C : *) (n : top -> C) (c : (C, U |> C)) : LU(U) -> C := rec(LU(U); C, n, c)
+fail "a model entry must be the multimap" (U C : *) (n : top -> C) (c : C -> C) : LU(U) -> C := rec(LU(U); C, n, c)
+fail "the target must be X" (U : *) : * := Mu{ (X : *) (o : (X, U |> U)) }
+fail "an input must be a source (no X in a cotensor's exponent)" (U : *) : * := Mu{ (X : *) (o : (lres(X, U), U |> X)) }
 let BT := Mu{ (X : *) (leaf : top -> X) (node : (X, X |> X)) }
 check "X in two slots" (C : *) (l : top -> C) (n : (C, C |> C)) : BT -> C := rec(BT; C, l, n)
 let Nul := Mu{ (X : *) (z : ( |> X)) }
@@ -20,16 +23,22 @@ check "a nullary multimap operation" (C : *) (z : ( |> C)) : Nul -> C := rec(Nul
 -- the cone rule at a multimap entry (S77(p)): the structure cell at
 -- m : (S₁, …, S_k ▸ X) is mcomp(h; σ_m) ⇒ mcomp(τ_m; S₁(h), …, S_k(h)),
 -- with S_i(h) the source action (id(S_i) when S_i does not mention X)
-check "the cone rule at a multimap entry" (U C D : *) (n : top -> C) (c : (C, U |> C)) (m : top -> D) (d : (D, U |> D))
-    (h : C -> D) (cn : comp(n, h) -> m) {inv_cn : Inv(cn)} (cc : mcomp(h; c) -> mcomp(d; h, _)) {inv_cc : Inv(cc)}
-  : comp(rec(LU(U); C, n, c), h) -> rec(LU(U); D, m, d)
-  := cone(LU(U); C, n, c; D, m, d; h; cn, cc)
-check "the cone rule with X in two slots" (C D : *) (l : top -> C) (n : (C, C |> C)) (l' : top -> D) (n' : (D, D |> D))
-    (h : C -> D) (cl : comp(l, h) -> l') {inv_cl : Inv(cl)} (cn : mcomp(h; n) -> mcomp(n'; h, h)) {inv_cn : Inv(cn)}
-  : comp(rec(BT; C, l, n), h) -> rec(BT; D, l', n')
-  := cone(BT; C, l, n; D, l', n'; h; cl, cn)
+check "uniqueness at a multimap entry" (U D : *) (m : top -> D) (d : (D, U |> D))
+  (h h_nil h_cons : Mor{ LU(U) | LU(U), ups(LU(U); nil), ups(LU(U); cons) | D, m, d }) : rec(LU(U); D, m, d) == h
+  := Unit{ LU(U) | D, m, d | [k k1 k2 => rec(LU(U); D, m, d) == k] | h, h_nil, h_cons | refl(rec(LU(U); D, m, d)) }
+check "uniqueness with X in two slots" (D : *) (l' : top -> D) (n' : (D, D |> D))
+  (h h_leaf h_node : Mor{ BT | BT, ups(BT; leaf), ups(BT; node) | D, l', n' }) : rec(BT; D, l', n') == h
+  := Unit{ BT | D, l', n' | [k k1 k2 => rec(BT; D, l', n') == k] | h, h_leaf, h_node | refl(rec(BT; D, l', n')) }
 check "the cone rule at a nullary multimap entry" (C D : *) (z : ( |> C)) (z' : ( |> D)) (h : C -> D)
     (cz : mcomp(h; z) -> z') {inv_cz : Inv(cz)}
+  : comp(rec(Nul; C, z), h) -> rec(Nul; D, z')
+  := cone(Nul; C, z; D, z'; h; cz)
+fail "the multimap structure cell reversed" (C D : *) (z : ( |> C)) (z' : ( |> D)) (h : C -> D)
+    (cz : z' -> mcomp(h; z)) {inv_cz : Inv(cz)}
+  : comp(rec(Nul; C, z), h) -> rec(Nul; D, z')
+  := cone(Nul; C, z; D, z'; h; cz)
+fail "the multimap structure cell must be inv" (C D : *) (z : ( |> C)) (z' : ( |> D)) (h : C -> D)
+    (cz : mcomp(h; z) -> z')
   : comp(rec(Nul; C, z), h) -> rec(Nul; D, z')
   := cone(Nul; C, z; D, z'; h; cz)
 -- review of PR 1102, F1: BREP-intro and BREP-η hold for any positive Δ,
@@ -50,6 +59,26 @@ check "β⁻ at the multimap operation" (U C : *) (n : top -> C) (c : (C, U |> C
   : mcomp(c; rec(LU(U); C, n, c), _) -> mcomp(rec(LU(U); C, n, c); consT(U))
   := beta'(LU(U); C, n, c; lst(LU(U), U); mcomp(cons; rec(LU(U); X, nil, cons), _))
 check "the generic nullary operation" : ( |> Nul) := Lam(Nul; lst(); z)
+fail "β at the multimap operation points from the composite" (U C : *) (n : top -> C) (c : (C, U |> C))
+  : mcomp(c; rec(LU(U); C, n, c), _) -> mcomp(rec(LU(U); C, n, c); consT(U))
+  := beta(LU(U); C, n, c; lst(LU(U), U); mcomp(cons; rec(LU(U); X, nil, cons), _))
+-- X in two slots, and a substitution into a substitution
+check "β at a node of two trees" (C : *) (l : top -> C) (n : (C, C |> C))
+  : mcomp(rec(BT; C, l, n); Lam(BT; lst(BT, BT); mcomp(node; rec(BT; X, leaf, node), rec(BT; X, leaf, node))))
+    -> mcomp(n; rec(BT; C, l, n), rec(BT; C, l, n))
+  := beta(BT; C, l, n; lst(BT, BT); mcomp(node; rec(BT; X, leaf, node), rec(BT; X, leaf, node)))
+check "β at a node over a leaf" (C : *) (l : top -> C) (n : (C, C |> C))
+  : mcomp(rec(BT; C, l, n); Lam(BT; lst(top, BT, BT); mcomp(node; leaf, mcomp(node; rec(BT; X, leaf, node), rec(BT; X, leaf, node)))))
+    -> mcomp(n; l, mcomp(n; rec(BT; C, l, n), rec(BT; C, l, n)))
+  := beta(BT; C, l, n; lst(top, BT, BT); mcomp(node; leaf, mcomp(node; rec(BT; X, leaf, node), rec(BT; X, leaf, node))))
+check "β with a map into the fixed input" (U V C : *) (g : V -> U) (n : top -> C) (c : (C, U |> C))
+  : mcomp(rec(LU(U); C, n, c); Lam(LU(U); lst(LU(U), V); mcomp(cons; rec(LU(U); X, nil, cons), g)))
+    -> mcomp(c; rec(LU(U); C, n, c), g)
+  := beta(LU(U); C, n, c; lst(LU(U), V); mcomp(cons; rec(LU(U); X, nil, cons), g))
+fail "β at a node, the subtrees swapped" (C : *) (l : top -> C) (n : (C, C |> C)) (t : top -> BT)
+  : mcomp(rec(BT; C, l, n); Lam(BT; lst(top, BT); mcomp(node; leaf, rec(BT; X, leaf, node))))
+    -> mcomp(n; rec(BT; C, l, n), l)
+  := beta(BT; C, l, n; lst(top, BT); mcomp(node; leaf, rec(BT; X, leaf, node)))
 fail "a list apex over a limit" (A B : *) : (A, B |> top) := Lam(top; lst(A, B); )
 let prod (A B : *) := Lim{ (a b : *) | A, B }
 fail "a multimap into a product" (A B C D : *) (f : (A, B |> C)) (g : (A, B |> D)) : (A, B |> prod(C, D)) := Lam(prod(C, D); lst(A, B); f, g)
@@ -124,3 +153,4 @@ fail "β at an arrow with a list apex: the wrong component" (P Q A B C : *) (F :
 let Mo := Mu{ (X : *) (op : (X, X |> X)) (c : op -> op) }
 check "a cell variable over a multimap operation" : * := Mo
 check "recursion out of it" (C : *) (o : (C, C |> C)) (d : o -> o) : Mo -> C := rec(Mo; C, o, d)
+fail "the model's cell must lie over the multimap" (C : *) (o : (C, C |> C)) (d : id(C) -> id(C)) : Mo -> C := rec(Mo; C, o, d)

@@ -6,7 +6,8 @@
 > - Re-checking catches faults in the elaborator, while Theorem F≡ covers only the rules.
 > - Its cost is the one this note already answers with sharing.
 > - The strict surface's elaborated term contains the same cells as insertion's, so nothing extra is checked.
-> - F≡ means that skipping the check would be sound for the rules, so the check guards the implementation only.
+> - If F≡ holds (argued and read, with Rocq for the word fragment), skipping the check would be sound for a correct elaborator. So the check guards the implementation.
+> - This is the project's choice on evidence. It answers the cost half of the objection of 2026-11-22 only so far as measured: vignettes 214 and 215 (91 items of inserted cells) check in 0.18 s together, and no large file has been measured (`reviews/pr4638-strict-surface-2026-12-30.md` §2).
 
 ## 0. Result
 

@@ -1,6 +1,6 @@
 -- Vignette 7. A higher inductive object: the directed loop
 -- S := ∀(X, b : ⊤ → X, l : b ⇒ b).X, and the groupoidal circle S¹ with l
--- marked inv. Generic cells are Λ on the cell variables; recursion is the leg;
+-- with the entries of Inv(l). Generic cells are Λ on the cell variables; recursion is the leg;
 -- β on cells is the cylinder of the loop along the leg.
 import "prelude.ktt"
 
@@ -20,23 +20,25 @@ check "β at the loop: a 3-cell" (A : *) (a : top -> A) (p : a -> a)
 -- the directed loop is not invertible
 fail "the directed loop has no inverse" : base -> base := inv_l(loop)
 
--- the circle: l marked inv; its generic loop is inv by BREP-mark
+-- the circle: its generic loop has the Inv that the signature gives
 let S1 := Mu{ (X : *) (b : top -> X) (l : b -> b) {inv_l : Inv(l)} }
 let base1 : top -> S1 := Lam(S1; top; b)
 let loop1 : base1 -> base1 := LamC(S1; top; l)
 check "loop⁻¹" : base1 -> base1 := inv_l(loop1)
 check "loop ; loop⁻¹ ⇒ id" : vcomp(loop1, inv_r(loop1)) -> id2(base1) := inv_rho(loop1)
 
--- uniqueness out of S¹ (the cone rule, K5): a strong model morphism h from
--- the generic model to (A, a, p) is a 2-cell c at the point and an invertible
--- 3-cell d at the loop, the cylinder of the loop along h. The cone rule then
--- identifies h with recursion, through the leg at the generic model.
-check "uniqueness out of S¹" (A : *) (a : top -> A) (p : a -> a) {inv_p : Inv(p)} (h : S1 -> A) (c : comp(base1, h) -> a) {inv_c : Inv(c)}
-    (d : vcomp(whiskR(loop1, h), c) -> vcomp(c, p)) {inv_d : Inv(d)}
-  : comp(rec(S1; S1, base1, loop1), h) -> rec(S1; A, a, p)
-  := cone(S1; S1, base1, loop1; A, a, p; h; c, d)
+-- uniqueness out of S¹. The two entries of Inv(l) are entries of the signature,
+-- so a morphism out of it has a component at each of them, and it is stated
+-- with `Mor`. Then (unit) identifies h with recursion.
+check "uniqueness out of S¹" (A : *) (a : top -> A) (p : a -> a) (c : a == a) (d : abs(c) == p)
+  (h h_b h_l h_c h_d : Mor{ S1 | S1, ups(S1; b), ups(S1; l), ups(S1; inv_l.c), ups(S1; inv_l.d) | A, a, p, c, d }) : rec(S1; A, a, p, c, d) == h
+  := Unit{ S1 | A, a, p, c, d | [k k1 k2 k3 k4 => rec(S1; A, a, p, c, d) == k] | h, h_b, h_l, h_c, h_d | refl(rec(S1; A, a, p, c, d)) }
+check "recursion out of S¹ at an invertible cell" (A : *) (a : top -> A) (p : a -> a) {inv_p : Inv(p)} : S1 -> A := rec(S1; A, a, p)
+fail "recursion out of S¹ needs an invertible cell" (A : *) (a : top -> A) (p : a -> a) : S1 -> A := rec(S1; A, a, p)
 
--- the same for the directed loop S, where p need not be invertible
+-- the same for the directed loop S, by the cone rule (K5): a strong model
+-- morphism h from the generic model to (A, a, p) is a 2-cell c at the point
+-- and an invertible 3-cell d at the loop, the cylinder of the loop along h. Here p need not be invertible
 check "uniqueness out of S" (A : *) (a : top -> A) (p : a -> a) (h : S -> A) (c : comp(base, h) -> a) {inv_c : Inv(c)}
     (d : vcomp(whiskR(loop, h), c) -> vcomp(c, p)) {inv_d : Inv(d)}
   : comp(rec(S; S, base, loop), h) -> rec(S; A, a, p)

@@ -176,7 +176,7 @@ impl Checker {
     }
 
     /// the same for cells in the gap q of maps with n inputs
-    fn mv2_ctx_gap(&mut self, g: &mut Gen, n: usize, q: usize) -> R<Vec<TmId>> {
+    pub(crate) fn mv2_ctx_gap(&mut self, g: &mut Gen, n: usize, q: usize) -> R<Vec<TmId>> {
         let (_, _, mt) = self.gmaps(g, n);
         let f = g.v(self, "f", mt);
         let f2 = g.v(self, "f2", mt);

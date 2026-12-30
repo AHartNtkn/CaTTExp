@@ -6,6 +6,7 @@
 --         every cell uh(u) == uh(v) fits;
 --   mS2 : in a 0-truncated A parallel 2-cells are equal; cT, mT, dT : c, m and the datum.
 import "196-2-cells-lift-along-the-family.ktt"
+-- kcheck: trunc-datum sT dT
 -- Part 1: u == v from uh(u) == uh(v)
 coh tAr (V D : *) (b : V -> D) (X : *) (S T : D -> X) (al al' : S -> T) (E : al == al') (a0 : V -> X) (S0 : comp(b, S) == a0) (b0 : V -> X) (T0 : comp(b, T) == b0) (k0 : a0 -> b0) (A0 : mv(whiskL(b, al), S0, T0) == k0) : mv(whiskL(b, al'), S0, T0) == k0
 coh RBE (V D : *) (y0 y1 : V -> D) (y : y0 -> y1) (X : *) (S T : D -> X) (al al' : S -> T) (E : al == al') (a0 : V -> X) (S0 : comp(y0, S) == a0) (b0 : V -> X) (T0 : comp(y0, T) == b0) (k0 : a0 -> b0) (A0 : mv(whiskL(y0, al), S0, T0) == k0)
@@ -30,6 +31,7 @@ let mS2 (A V : *) {tA : Trunc(A, 0)} (x y : V -> A) (f g : x -> y) (u v : f -> g
        hS(A, V, y, y, mv(whiskL(ups(VI(V); y1), uh(V, A, x, y, f, g, v)), v1(V, A, x, y, g), v1(V, A, x, y, f)), i1c(y), tAr(parA(A, VI(V), Vm(V, A, x, y, g), Vm(V, A, x, y, f), uh(V, A, x, y, f, g, u), uh(V, A, x, y, f, g, v)), uh1(V, A, x, y, f, g, u)), uh1(V, A, x, y, f, g, v)))
 let cT (A : *) {t : Trunc(A, 0)} : p3f(A) == p3g(A) := parA(A, P3(A), p3x(A), p3y(A), p3f(A), p3g(A))
 let mT (A : *) {t : Trunc(A, 0)} : p3a(A) == p3b(A) := mS2(A, P3(A), p3x(A), p3y(A), p3f(A), p3g(A), p3a(A), p3b(A))
-let dT (A : *) {t : Trunc(A, 0)} : comp(sP(A), d1(A)) == id(P3(A)) := gdP(A, cT(A), mT(A))
+let sT (A : *) {t : Trunc(A, 0)} : P3(A) -> A1(A) := sP(A)
+let dT (A : *) {t : Trunc(A, 0)} : comp(sT(A), d1(A)) == id(P3(A)) := gdP(A, cT(A), mT(A))
 fail "without a datum of trunc 0" (A : *) : p3a(A) == p3b(A) := mS2(A, P3(A), p3x(A), p3y(A), p3f(A), p3g(A), p3a(A), p3b(A))
 fail "uh(u) == uh(v) has to fit at y0" (V X : *) (a b : V -> X) (f g : a -> b) (u v : f -> g) (E : uh(V, X, a, b, f, g, u) == uh(V, X, a, b, f, g, v)) (K1 : tAr(E, uh1(V, X, a, b, f, g, u)) == uh1(V, X, a, b, f, g, v)) : u == v := uhE(V, X, a, b, f, g, u, v, E, K1, K1)

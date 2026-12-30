@@ -12,12 +12,11 @@ let prod (A B : *) := Lim{ (a : *) (b : *) | A, B }
 
 
 -- allowed: limit-preserving sources
-check "X itself (ℤ)" (A : *) (s : A -> A) {inv_s : Inv(s)} (a : top -> A)
-  : Mu{ (X : *) (sX : X -> X) {inv_sX : Inv(sX)} (pX : top -> X) } -> A
-  := rec(Mu{ (X : *) (sX : X -> X) {inv_sX : Inv(sX)} (pX : top -> X) }; A, s, a)
-check "X × X" (A : *) (d : prod(A, A) -> A) {inv_d : Inv(d)} (a : top -> A)
-  : Mu{ (X : *) (dX : prod(X, X) -> X) {inv_dX : Inv(dX)} (pX : top -> X) } -> A
-  := rec(Mu{ (X : *) (dX : prod(X, X) -> X) {inv_dX : Inv(dX)} (pX : top -> X) }; A, d, a)
+check "X itself (ℤ)" (A : *) (s p q : A -> A) (l : comp(p, s) == id(A)) (r : comp(s, q) == id(A)) (a : top -> A)
+  : First{ (X : *) (sX pX : X -> X) (lX : comp(pX, sX) == id(X)) (qX : X -> X) (rX : comp(sX, qX) == id(X)) (tX : top -> X) } -> A
+  := rec(First{ (X : *) (sX pX : X -> X) (lX : comp(pX, sX) == id(X)) (qX : X -> X) (rX : comp(sX, qX) == id(X)) (tX : top -> X) }; A, s, p, l, q, r, a)
+-- an entry whose target is a limit is notation for its components (sheet §6)
+check "X × X, a left inverse" : * := First{ (X : *) (dX : prod(X, X) -> X) (pX : X -> prod(X, X)) (lX : comp(pX, dX) == id(X)) (tX : top -> X) }
 -- unmarked operations and marked cells keep the general source condition
 check "a tensor source, unmarked" (A : *) (d : tensor(A, A) -> A) (a : top -> A)
   : Mu{ (X : *) (dX : tensor(X, X) -> X) (pX : top -> X) } -> A

@@ -65,8 +65,9 @@ check "a monoid-shaped context" (x : *) (f : x -> x) (m : comp(f, f) -> f) (e : 
 let Nat1 := Mu{ (X : *) (z : top -> X) (s : X -> X) }
 let Nat2 := Mu{ (Y : *) (o : top -> Y) (t : Y -> Y) }
 check "two declarations of one context are one object" : Nat1 -> Nat2 := id(Nat1)
--- a different context (here s marked inv) is a different object
-let Int1 := Mu{ (X : *) (z : top -> X) (s : X -> X) {inv_s : Inv(s)} }
+-- a different context (here s has an inverse) is a different object
+let Int1 := First{ (X : *) (z : top -> X) (s p : X -> X) (l : comp(p, s) == id(X)) (q : X -> X) (r : comp(s, q) == id(X)) }
+fail "a different positive context is a different object" : Nat1 -> Int1 := id(Nat1)
 
 -- ---------------------------------------------------------------------------
 -- Q7.2 (lifts by pattern matching insert β). Every β is inv by BREP's head

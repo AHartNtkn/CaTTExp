@@ -1,4 +1,4 @@
--- Vignette 225 (notes/tensor-of-first-structures.md §4). The directed circle tensored
+-- Vignette 227 (notes/tensor-of-first-structures.md §4). The directed circle tensored
 -- with itself, and the directed torus. BN has one point and one arrow. T2 has one
 -- point, two arrows and one 2-cell p;q -> q;p: one entry for each pair of entries of BN.
 --   tor  : T2 -> BN ⊗ BN, with p from the second factor and q from the first

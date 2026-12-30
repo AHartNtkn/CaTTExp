@@ -16,7 +16,7 @@
 | Question | What the paper claims | What we have | What follows |
 |---|---|---|---|
 | Maps with several inputs | Nothing with cells in several gaps. Its monoidal category of pasting shapes describes maps out of a tensor by families on tuples of shapes (chapter 25) | Trees with one gap for each vertex (sheet §5), `multimap-presentation.md` | Nothing |
-| The interchanger | The square I ⊗ I has one 2-cell, with a direction (introduction) | The same: sheet §5 and vignette 225, where the reverse is refused | Nothing |
+| The interchanger | The square I ⊗ I has one 2-cell, with a direction (introduction) | The same: sheet §5 and vignette 227, where the reverse is refused | Nothing |
 | Cubes | Each cell of a cube occurs in it in an essentially unique way (Theorem 25.4.6), and cubes have no automorphisms | (cubes) of sheet §8, and the contractions by min and max in `gray-tensor-is-rigid.md` | No use found (§2) |
 | The coherence rule over products of shapes | Products of pasting shapes are pasting shapes with a unique composite (Theorems 4.4.4, 4.4.5). Products of all free categories are free (Theorem 4.3.40) | (tensor) of sheet §11, for pasting contexts, derived from (arrow) | The general case, proved in `tensor-of-first-structures.md` |
 | Uniqueness of the Gray product | One monoidal structure that agrees with the given one on cubes and passes to colimits (Theorem 25.5.7) | `gray-tensor-is-rigid.md`: one monoidal structure whose binary tensor is equivalent to ⊗, with no condition on cubes or associators | Ours is stronger |

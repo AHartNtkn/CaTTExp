@@ -59,7 +59,7 @@ If a has type ≡ and b has either type, or the other way round, a ⊠ b is an e
 
 ## 4. What the checker checks
 
-`checker/vignettes/225-directed-torus.ktt` has, for BN and the directed torus T2:
+`checker/vignettes/227-directed-torus.ktt` has, for BN and the directed torus T2:
 - the map T2 → BN ⊗ BN with p from the second factor, q from the first, and t the total cell of l and l. The checker refuses the reversed total cell, and it refuses the map with p and q exchanged. So the direction p ; q → q ; p is the one of the kernel's ⊗;
 - for any object A with a point b, arrows p, q and a 2-cell p ; q → q ; p, the multimap (I, I ▸ A) that it gives, by (arrow) at j = 0 and j = 1. The reversed 2-cell is refused. At T2 this is the square from which the map BN ⊗ BN → T2 is built.
 

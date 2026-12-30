@@ -4,3 +4,4 @@ MAlonzo/
 .DS_Store
 __pycache__/
 checker/vignettes/zz-*.ktt
+rocq/.nia.cache

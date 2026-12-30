@@ -84,7 +84,7 @@ Two items elsewhere are also questions or remarks rather than decisions:
 |---|---|---|---|
 | Q5.1, derived constructions both by name and by automatic insertion | the insertion half cited Q0.3 | The named half stands: the names are user abbreviations (Q1.2), used throughout the vignettes. The insertion half was open with Q0.3. Settled by evidence 2026-12-30: cells between ≈ ends are inserted, as part of strictness (`spec/10-surface.md` §10.2). | settled (S87, closed) |
 | Q9.4, fillers run at every hole | cited Q0.3 | That the filler never fails on parallel pairs with equal normal forms still holds (`FillTotal.fill-ok`). Whether the surface fills silently was open with Q0.3. Settled 2026-12-30: gaps between ≈ ends need no fill, and other holes are filled where the user writes `?`. | settled (S87, closed) |
-| S62 for an always-strict surface | see §1 | settled 2026-12-30 by comparison: elaborated and re-checked, with sharing (`trust-policy.md`, scope note) | settled (S87, closed) |
+| S62 for an always-strict surface | see §1 | the project's choice on evidence, 2026-12-30, not an answer to the whole objection: elaborated and re-checked, with sharing. It answers the cost half only as far as measured, on small files (`trust-policy.md`, scope note) | settled (S87, closed) |
 | Q1.2's matching | see §2 | stands; its reason has to be re-checked if the surface converts | same (S87) |
 | Q4.2, bases written as contexts | cited Q0.3 as one ground | stands on the measurement in `14-diagrams` | – |
 | Q7.2, pattern matching with β inserted; Q9.3, the same for families | called β "the same kind" of cell as Q0.3 inserts | stands: β is `inv` by BREP's head marks (measured), and β is not part of ≈, so it is inserted under either answer to Q0.3 | – |

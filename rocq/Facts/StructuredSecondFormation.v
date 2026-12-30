@@ -57,7 +57,7 @@ Theorem checked_full_structured_second_component Σ Γ d es e Z P r σ τ h :
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> mor_size e = 2 -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  Forall no_base_entry (source_later es r) ->
+  detached_without_el (source_later es r) ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
   let D := cut e 1 es in
@@ -128,11 +128,11 @@ Proof.
       by (destruct e; cbn [value_entry mor_size] in shape, full; try contradiction; try discriminate; reflexivity).
     cbn [total app] in shift. rewrite head_width in shift. exact shift.
   }
-  assert (plain : Forall no_base_entry (source_later D r)).
+  assert (plain : detached_without_el (source_later D r)).
   {
     destruct old_record as [r_bound _]. unfold source_later, D. cbn [cut length].
     replace (S (length es) - r) with (S (length es - r)) by lia.
-    cbn [firstn]. constructor; [|exact allowed].
+    cbn [firstn]. apply detached_without_el_cons; [|exact allowed].
     destruct e; cbn [value_entry] in shape; try contradiction; exact I.
   }
   pose proof (covariance_after_morphism_dummies D _ target) as guard.

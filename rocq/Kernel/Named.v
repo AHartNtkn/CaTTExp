@@ -173,8 +173,31 @@ with tens_cel (n : nat) (I : arrow_slot) (c : cel) : cel := match n with 0 => c 
 Definition tens (I : arrow_slot) (H : hom) (p q : tm) : hom := tens_ (3 * S (dim H)) I H p q.
 Definition at_arrow (I : arrow_slot) (c : cel) : cel := tens_cel (3 * S (dim (hom_of c))) I c.
 
-(* mv(m; k, l) moves m : ∂ᵢ(a, b) along k : a ≡ a' and l : b ≡ b' to ∂ᵢ(a', b'). For maps it is one coherence, and for
-   cells it is (con) along k and then along l. H is the type of c, and A and B those of a and of b. *)
+(* The moved cylinder at j ≥ 1. Its head extends the cylinder context by the
+   two new ends and their equalities to c[a] and c[b]. *)
+Definition arrow_move_slot (H : hom) : arrow_slot :=
+  let o := shape_size H in
+  Slot (var (gap_of H)) (var (S o)) (var (S (S o))) (var (S (S (S o)))) (gap_of H).
+Definition arrow_move_telescope (H : hom) : list ty :=
+  let G := generic 0 H in let o := shape_size H in let I := arrow_move_slot H in
+  let A := end_hom I false G in let B := end_hom I true G in
+  let C := Cel G (var o) in
+  generic_ctx 0 H ++
+  [ty_of G; maps [] (I_ob I); maps [] (I_ob I);
+   cell To 0 (maps [] (I_ob I)) (I_0 I) (I_1 I);
+   ty_of A; cell Eq (gap_of H) (ty_of A) (term (at_end I false C)) (var (4 + o));
+   ty_of B; cell Eq (gap_of H) (ty_of B) (term (at_end I true C)) (var (6 + o))].
+Definition arrow_move_type (H : hom) : ty :=
+  let o := shape_size H in
+  ty_of (tens (arrow_move_slot H) (generic 0 H) (var (4 + o)) (var (6 + o))).
+Definition mv_higher (I : arrow_slot) (c : cel) (p k0 q k1 : tm) : tm :=
+  let H := hom_of c in
+  gencoh (arrow_move_telescope H) (arrow_move_type H)
+    (shape_args H ++ [term c; I_0 I; I_1 I; I_i I; p; k0; q; k1]).
+
+(* Moving an arbitrary filler m : ∂ᵢ(a, b) along k : a ≡ a' and l : b ≡ b'
+   to ∂ᵢ(a', b'). This uses one coherence for maps and two (con) applications
+   for higher cells. The higher (arrow) row uses [mv_higher] instead. *)
 Definition con_eq (H : hom) (left : bool) (u : tm) (C : tm -> ty) (p y c : tm) : tm := con (ordinary_motive (ePt left (gap_of H) (ty_of H) u)) (C (var 1)) p [c; y].
 Definition mv (n : nat) (H : hom) (a b a' b' m k l : tm) : tm :=
   let I := the_I n in
@@ -187,3 +210,11 @@ Definition mv (n : nat) (H : hom) (a b a' b' m k l : tm) : tm :=
          let A := set_gap n (end_hom I false H) in let B := set_gap n (end_hom I true H) in
          con_eq B true b (fun y => ty_of (tens I H2 (wk 2 a') y))
            (con_eq A true a (fun y => ty_of (tens I H2 y (wk 2 b))) m a' k) b' l end.
+
+Definition arrow_move (I : arrow_slot) (c : cel) (p k0 q k1 : tm) : tm :=
+  let H := hom_of c in
+  match faces H with
+  | [] => mv (I_at I) H (term (at_end I false c)) (term (at_end I true c))
+      p q (term (at_arrow I c)) k0 k1
+  | _ => mv_higher I c p k0 q k1
+  end.

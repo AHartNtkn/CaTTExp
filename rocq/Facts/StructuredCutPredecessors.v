@@ -57,6 +57,36 @@ Proof.
     (available left right (total entry_size right) layout)).
 Qed.
 
+(* One predecessor invariant supplies the ambient, actual, and generic frames. *)
+Lemma checked_predecessor_frame_data Σ Γ d es s :
+  definitions_ok Σ -> any_signature (Sg d es) -> Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
+  derivable Σ (j_args Γ s (sg_ctx es)) -> checked_suffix_morphisms Σ d es ->
+  let P := Sg d es in let F := morphism_frame P s in let Δ := F ++ Γ in
+  let k := sg_size P + sg_mor P in let W := wk_sg k P in let ones := one_mor d es s in
+  derivable Σ (j_ctx Δ) /\ derivable Σ (j_args Γ ones (mor_ctx P s s ones)) /\
+  checked_suffix_frames Σ Γ d es /\ checked_suffix_frames Σ Δ d (entries W).
+Proof.
+  intros checked any premises source available P F Δ k W ones.
+  pose proof (checked_suffix_frames_from_morphisms Σ Γ d es checked any premises available) as frames.
+  pose proof (frames [] es s eq_refl source) as frame.
+  pose proof (available [] es 0 eq_refl) as original.
+  rewrite StructureSourceSubstitution.wk_sg_zero in original.
+  destruct (original Γ s s any premises source source) as [_ identity].
+  split; [exact frame|]. split; [exact identity|]. split; [exact frames|].
+  destruct (any_signature_entries _ any) as [bz placed].
+  assert (anyW : any_signature W).
+  { unfold W. rewrite ConeSubstitution.wk_sg_as_sub. now apply any_signature_ambient_substitution. }
+  assert (dataW : Forall (derivable Σ) (sg_ok Δ W)).
+  {
+    unfold W, Δ, k. rewrite <- (morphism_frame_width P s).
+    exact (checked_signature_premises_weaken Σ Γ F AnySignature bz d es checked frame placed premises).
+  }
+  assert (direction : W = Sg d (entries W)) by reflexivity.
+  rewrite direction in anyW, dataW.
+  exact (checked_suffix_frames_from_morphisms Σ Δ d (entries W) checked anyW dataW
+    (checked_suffix_morphisms_weaken Σ d es k available)).
+Qed.
+
 Theorem checked_structured_cut_from_suffix_morphisms Σ Γ d es r s :
   definitions_ok Σ -> any_signature (Sg d es) -> Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
   derivable Σ (j_args Γ s (sg_ctx es)) -> checked_suffix_morphisms Σ d es ->
@@ -77,27 +107,8 @@ Proof.
     intros left right amount <-. apply (available (later ++ left)).
     now rewrite <- app_assoc.
   }
-  pose proof (morphism_frame_from_checked_tail Σ Γ d earlier u checked any_tail premises_tail source_tail
-    (available later earlier (total entry_size earlier) layout)) as frame.
-  fold Q F in frame.
-  destruct (any_signature_entries _ any_tail) as [bz placed].
-  assert (W_dir : W = Sg d (entries W)) by reflexivity.
-  assert (anyW : any_signature W).
-  { unfold W. rewrite ConeSubstitution.wk_sg_as_sub. now apply any_signature_ambient_substitution. }
-  assert (dataW : Forall (derivable Σ) (sg_ok (F ++ Γ) W)).
-  {
-    unfold W, k. rewrite <- (morphism_frame_width Q u).
-    exact (checked_signature_premises_weaken Σ Γ F AnySignature bz d earlier checked frame placed premises_tail).
-  }
-  assert (frames : checked_suffix_frames Σ (F ++ Γ) d (entries W)).
-  {
-    rewrite W_dir in anyW, dataW.
-    apply checked_suffix_frames_from_morphisms; try assumption.
-    unfold W. now apply checked_suffix_morphisms_weaken.
-  }
-  pose proof (available later earlier 0 layout) as original.
-  rewrite StructureSourceSubstitution.wk_sg_zero in original.
-  destruct (original Γ u u any_tail premises_tail source_tail source_tail) as [_ identity].
+  destruct (checked_predecessor_frame_data Σ Γ d earlier u checked any_tail premises_tail source_tail available_tail)
+    as (frame & identity & _ & frames).
   exact (conj frame (conj frames identity)).
 Qed.
 
@@ -112,11 +123,8 @@ Theorem structured_row_predecessor_data Σ Γ d es r s :
   structured_cut_formation Σ Δ d (entries W) r (map (wk k) s).
 Proof.
   intros checked any premises source available U F Δ k W ones.
-  pose proof (checked_suffix_frames_from_morphisms Σ Γ d es checked any premises available [] es s eq_refl source) as frame.
-  fold U F Δ in frame.
-  pose proof (available [] es 0 eq_refl) as original.
-  rewrite StructureSourceSubstitution.wk_sg_zero in original.
-  destruct (original Γ s s any premises source source) as [_ identity].
+  destruct (checked_predecessor_frame_data Σ Γ d es s checked any premises source available)
+    as (frame & identity & _ & _).
   destruct (any_signature_entries _ any) as [bz placed].
   pose proof (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d es checked any premises) as [scope context].
   destruct (frame_generic_arguments_at_placement Σ Γ d es s AnySignature bz checked placed scope context source frame)
@@ -136,4 +144,66 @@ Proof.
     (checked_structured_cut_from_suffix_morphisms Σ Γ d es r s checked any premises source available)
     (checked_structured_cut_from_suffix_morphisms Σ Δ d (entries W) r (map (wk k) s)
       checked anyW premisesW sourceW (checked_suffix_morphisms_weaken Σ d es k available))))).
+Qed.
+
+Lemma checked_suffix_morphisms_at_signature Σ d es :
+  checked_suffix_morphisms Σ d es -> checked_signature_morphism_formation Σ d es.
+Proof.
+  intro suffixes. pose proof (suffixes [] es 0 eq_refl) as whole.
+  now rewrite StructureSourceSubstitution.wk_sg_zero in whole.
+Qed.
+
+Definition checked_signature_head_extension Σ d es e : Prop :=
+  forall Γ σ τ,
+    any_signature (Sg d (e :: es)) -> Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
+    derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
+    derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
+    let s := skipn (entry_size e) σ in let t := skipn (entry_size e) τ in
+    let ones := one_mor d es s in
+    derivable Σ (j_ctx (mor_ctx (Sg d es) s t ones ++ Γ)) ->
+    derivable Σ (j_args Γ ones (mor_ctx (Sg d es) s s ones)) ->
+    let P := Sg d (e :: es) in let full := one_mor d (e :: es) σ in
+    derivable Σ (j_ctx (mor_ctx P σ τ full ++ Γ)) /\
+    derivable Σ (j_args Γ full (mor_ctx P σ σ full)).
+
+(* Extend suffix formation by one declaration, checking its head at every
+   ambient weakening. The already formed suffix supplies context and point. *)
+Lemma checked_suffix_morphisms_extend Σ d es e :
+  checked_suffix_morphisms Σ d es ->
+  (forall k,
+    let earlier := entries (wk_sg k (Sg d es)) in
+    let head := sub_entry (up_sub (total entry_size es) (MorphismTelescopeFormation.shift_variables k)) e in
+    checked_suffix_morphisms Σ d earlier ->
+    checked_signature_head_extension Σ d earlier head) ->
+  checked_suffix_morphisms Σ d (e :: es).
+Proof.
+  intros tail step [|a later] earlier k layout.
+  - cbn [app] in layout. subst earlier.
+    specialize (step k).
+    set (older := entries (wk_sg k (Sg d es))) in *.
+    set (head := sub_entry (up_sub (total entry_size es) (MorphismTelescopeFormation.shift_variables k)) e) in *.
+    pose proof (checked_suffix_morphisms_weaken Σ d es k tail) as available.
+    fold older in available. specialize (step available).
+    assert (shape : entries (wk_sg k (Sg d (e :: es))) = head :: older).
+    {
+      unfold head, older. rewrite !CheckedSignaturePrefixes.weakened_entries_eq.
+      apply substitute_entries_cons.
+    }
+    rewrite shape.
+    intros Γ σ τ any premises source target.
+    pose proof (signature_context_suffix [head] older) as suffix.
+    cbn [total app] in suffix. rewrite Nat.add_0_r in suffix.
+    assert (source_tail : derivable Σ (j_args Γ (skipn (entry_size head) σ) (sg_ctx older))).
+    { rewrite <- suffix. now apply arguments_skipn. }
+    assert (target_tail : derivable Σ (j_args Γ (skipn (entry_size head) τ) (sg_ctx older))).
+    { rewrite <- suffix. now apply arguments_skipn. }
+    pose proof (checked_suffix_morphisms_at_signature Σ d older available Γ _ _
+      (any_signature_tail _ _ _ any) (checked_signature_premises_tail _ _ _ _ _ premises)
+      source_tail target_tail) as [context _].
+    pose proof (checked_suffix_morphisms_at_signature Σ d older available Γ _ _
+      (any_signature_tail _ _ _ any) (checked_signature_premises_tail _ _ _ _ _ premises)
+      source_tail source_tail) as [_ point].
+    exact (step Γ σ τ any premises source target context point).
+  - cbn [app] in layout. injection layout as <- remaining.
+    exact (tail later earlier k remaining).
 Qed.

@@ -150,6 +150,58 @@ Proof.
       unfold wk. now apply rename_term_head_bound.
 Qed.
 
+Lemma bounded_mv_higher n I c p k0 q k1 :
+  bounded_slot n I -> bounded_cel n c -> bounded_terms n [p; k0; q; k1] ->
+  term_head_bound (mv_higher I c p k0 q k1) <= n.
+Proof.
+  destruct c as [H t]. intros (left & right & edge) [H_bound t_bound] payload.
+  set (G := generic 0 H).
+  set (J := arrow_move_slot H).
+  assert (G_bound : bounded_hom n G) by apply bounded_generic.
+  assert (J_bound : bounded_slot n J) by (repeat split; apply bounded_var).
+  assert (end_bound : forall b, bounded_hom n (end_hom J b G))
+    by (intro b; now apply bounded_end_hom).
+  assert (end_term_bound : forall b,
+    term_head_bound (term (at_end J b (Cel G (var (shape_size H))))) <= n).
+  { intro b. exact (Logic.proj2 (bounded_at_end n J b (Cel G (var (shape_size H))) J_bound
+      (conj G_bound (bounded_var n _)))). }
+  unfold mv_higher. cbn [hom_of term]. apply bounded_gencoh.
+  - unfold arrow_move_telescope. cbn zeta. fold G J.
+    apply Forall_app. split; [apply bounded_generic_ctx|].
+    constructor; [now apply bounded_ty_of|].
+    do 3 (constructor; [apply Nat.le_0_l|]).
+    constructor; [apply bounded_ty_of, end_bound|].
+    constructor.
+    { apply bounded_cell. split; [apply bounded_ty_of, end_bound|].
+      split; [apply end_term_bound|apply bounded_var]. }
+    constructor; [apply bounded_ty_of, end_bound|].
+    constructor; [|constructor].
+    apply bounded_cell. split; [apply bounded_ty_of, end_bound|].
+    split; [apply end_term_bound|apply bounded_var].
+  - unfold arrow_move_type. cbn zeta. fold G J.
+    apply bounded_ty_of, bounded_tens; auto using bounded_var.
+  - apply Forall_app. split; [now apply bounded_shape_args|].
+    constructor; [exact t_bound|]. constructor; [exact left|].
+    constructor; [exact right|]. constructor; [exact edge|exact payload].
+Qed.
+
+Lemma bounded_arrow_move n I c p k0 q k1 :
+  bounded_slot n I -> bounded_cel n c -> bounded_terms n [p; k0; q; k1] ->
+  term_head_bound (arrow_move I c p k0 q k1) <= n.
+Proof.
+  destruct c as [H t]. intros slot c_bound payload.
+  unfold arrow_move. cbn [hom_of]. destruct (faces H).
+  - unfold bounded_terms in payload. rewrite !Forall_cons_iff in payload.
+    destruct payload as (p_bound & k0_bound & q_bound & k1_bound & _).
+    apply bounded_mv; [exact (Logic.proj1 c_bound)|].
+    constructor; [exact (Logic.proj2 (bounded_at_end n I false _ slot c_bound))|].
+    constructor; [exact (Logic.proj2 (bounded_at_end n I true _ slot c_bound))|].
+    constructor; [exact p_bound|]. constructor; [exact q_bound|].
+    constructor; [exact (Logic.proj2 (bounded_at_arrow n I _ slot c_bound))|].
+    now constructor; [|constructor].
+  - now apply bounded_mv_higher.
+Qed.
+
 Lemma arrow_rule_head_bounds Σ Xs Ys Z bs p q r i :
   term_rule_head_bounds Σ (arr Xs Ys Z bs p q r i).
 Proof.
@@ -177,10 +229,7 @@ Proof.
   - apply bounded_eq; [now apply bounded_ty_of| |exact r_bound].
     assert (H_bound : bounded_hom n H) by now apply bounded_ty_of.
     assert (c_bound : bounded_cel n (Cel H (a 0))) by exact (conj H_bound (display 0)).
-    apply bounded_mv; [exact H_bound|].
-    constructor; [exact (Logic.proj2 (bounded_at_end n I false _ (bounded_the_I n _) c_bound))|].
-    constructor; [exact (Logic.proj2 (bounded_at_end n I true _ (bounded_the_I n _) c_bound))|].
-    constructor; [exact p_bound|]. constructor; [exact q_bound|].
-    constructor; [exact (Logic.proj2 (bounded_at_arrow n I _ (bounded_the_I n _) c_bound))|].
-    constructor; [exact (display 1)|]. constructor; [exact (display 2)|constructor].
+    apply bounded_arrow_move; [apply bounded_the_I|exact c_bound|].
+    constructor; [exact p_bound|]. constructor; [exact (display 1)|].
+    constructor; [exact q_bound|]. constructor; [exact (display 2)|constructor].
 Qed.

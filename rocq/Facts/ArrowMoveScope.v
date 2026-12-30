@@ -118,3 +118,93 @@ Proof.
     fold I H2. apply con_eq_scope; try assumption; [apply ends_scope|].
     apply con_eq_scope; try assumption. apply ends_scope.
 Qed.
+
+Local Lemma arrow_move_slot_scope depth H :
+  S (S (S (shape_size H))) < depth ->
+  scoped_slot depth (arrow_move_slot H).
+Proof.
+  intro inside. unfold scoped_slot, arrow_move_slot.
+  cbn [I_0 I_1 I_i scoped_tm]. repeat split; lia.
+Qed.
+
+Local Lemma arrow_move_telescope_scope H :
+  valid_slot (arrow_move_slot H) H ->
+  levels_scope 0 (arrow_move_telescope H).
+Proof.
+  intro located.
+  set (G := generic 0 H).
+  set (o := shape_size H).
+  set (J := arrow_move_slot H).
+  assert (inside : gap_of H < o).
+  { destruct located as [present slot].
+    change (gap_of H < length (inputs H)) in slot.
+    unfold o, shape_size, inputs in *. destruct (base_of H) as [[Xs Z]|]; [lia|contradiction]. }
+  assert (valid_G : valid_slot J G) by now apply valid_slot_generic.
+  assert (G_scope : forall depth, o <= depth -> scoped_hom depth G).
+  { intros depth widens. apply (scoped_hom_weaken_depth o); [exact widens|apply generic_hom_scope]. }
+  assert (end_scope : forall depth b, S (S (S o)) < depth ->
+    scoped_hom depth (end_hom J b G)).
+  { intros depth b bound. apply endpoint_hom_scope; [exact valid_G|apply G_scope|apply arrow_move_slot_scope]; lia. }
+  assert (end_term_scope : forall depth b, S (S (S o)) < depth ->
+    scoped_tm depth (term (at_end J b (Cel G (var o))))).
+  { intros depth b bound. apply endpoint_term_scope; [exact valid_G| |now apply arrow_move_slot_scope].
+    split; [apply G_scope|cbn [term scoped_tm]]; lia. }
+  unfold arrow_move_telescope. cbn zeta. fold G o J.
+  apply levels_scope_app; [apply generic_ctx_levels|].
+  rewrite generic_ctx_length, Nat.add_0_l. fold o.
+  intros [|[|[|[|[|[|[|[|i]]]]]]]] A found; [| | | | | | | |destruct i; discriminate];
+    injection found as <-.
+  - apply ty_of_scope, G_scope. lia.
+  - cbn [J arrow_move_slot I_ob scoped_ty scoped_all scoped_tm]. split; lia.
+  - cbn [J arrow_move_slot I_ob scoped_ty scoped_all scoped_tm]. split; lia.
+  - cbn [J arrow_move_slot I_ob I_0 I_1 scoped_ty scoped_all scoped_tm]. repeat split; lia.
+  - apply ty_of_scope, end_scope. lia.
+  - split; [apply ty_of_scope, end_scope|split; [apply end_term_scope|cbn [scoped_tm]]]; lia.
+  - apply ty_of_scope, end_scope. lia.
+  - split; [apply ty_of_scope, end_scope|split; [apply end_term_scope|cbn [scoped_tm]]]; lia.
+Qed.
+
+Lemma mv_higher_scope depth I c p k0 q k1 :
+  valid_slot (arrow_move_slot (hom_of c)) (hom_of c) ->
+  scoped_slot depth I -> scoped_cel depth c ->
+  scoped_tm depth p -> scoped_tm depth k0 -> scoped_tm depth q -> scoped_tm depth k1 ->
+  scoped_tm depth (mv_higher I c p k0 q k1).
+Proof.
+  destruct c as [H t]. cbn [hom_of term].
+  intros located [left [right edge]] [H_scope t_scope] p_scope k0_scope q_scope k1_scope.
+  unfold mv_higher. cbn [hom_of term]. apply gencoh_scope.
+  - now apply arrow_move_telescope_scope.
+  - unfold arrow_move_telescope, arrow_move_type. cbn zeta.
+    rewrite length_app, generic_ctx_length. cbn [length].
+    apply ty_of_scope, tens_scope.
+    + now apply valid_slot_generic.
+    + apply arrow_move_slot_scope. lia.
+    + apply (scoped_hom_weaken_depth (shape_size H)); [lia|apply generic_hom_scope].
+    + cbn [scoped_tm]. lia.
+    + cbn [scoped_tm]. lia.
+  - apply scoped_all_app. split; [now apply scoped_shape_arguments|].
+    cbn [scoped_all]. tauto.
+Qed.
+
+Theorem arrow_move_scope depth I c p k0 q k1 :
+  I_at I = gap_of (hom_of c) ->
+  valid_slot I (hom_of c) -> scoped_slot depth I -> scoped_cel depth c ->
+  scoped_tm depth p -> scoped_tm depth k0 -> scoped_tm depth q -> scoped_tm depth k1 ->
+  scoped_tm depth (arrow_move I c p k0 q k1).
+Proof.
+  destruct c as [H t]. cbn [hom_of term].
+  intros gap located slot c_scope p_scope k0_scope q_scope k1_scope.
+  unfold arrow_move. cbn [hom_of]. destruct (faces H).
+  - apply mv_scope.
+    + exact located.
+    + exact (Logic.proj1 c_scope).
+    + now apply endpoint_term_scope.
+    + now apply endpoint_term_scope.
+    + exact p_scope.
+    + exact q_scope.
+    + exact (Logic.proj2 (at_arrow_scope depth I (Cel H t) located slot c_scope)).
+    + exact k0_scope.
+    + exact k1_scope.
+  - apply mv_higher_scope; try assumption.
+    unfold valid_slot, arrow_move_slot. cbn [hom_of I_at]. rewrite <- gap. exact located.
+Qed.

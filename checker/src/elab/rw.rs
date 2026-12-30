@@ -195,6 +195,10 @@ impl Elab {
             )),
             (Err(e), _) | (_, Err(e)) => out.push(format!("  strict nf: none ({})", e)),
         }
+        // the two ends as string diagrams, heights as they are in the terms
+        if let Some(s) = self.ck.draw_report(None, w) {
+            out.push(format!("  drawn:     {}", s));
+        }
         // one coherence, either way
         let fwd = self.ck.insert_head(b, u, v);
         let fwd_s = match &fwd {

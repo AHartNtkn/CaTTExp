@@ -6,6 +6,7 @@ From CaTTExp.FreeStructure Require Import DirectedComplex PlanarPieces PlanarMap
 From CaTTExp.Facts Require Import
   CoherenceDecision GeneratorGapUniqueness GeneratorWord KernelPieces
   PastingOrder PieceGapLabels TreeEnumeration.
+From CaTTExp.FreeStructure Require Export PlanarRowReadout.
 Import ListNotations.
 
 Local Lemma sum_zero_iff {A} (weight : A -> nat) xs :
@@ -52,9 +53,6 @@ Proof.
     cbn [map] in children. injection children as head tail.
     destruct occurs as [<-|rest]; auto.
 Qed.
-
-Definition planar_map_chain D T ins out (f : planar_map D T ins out) : list gcell :=
-  [relabel (planar_map_labels f) (planar_map_tree f)].
 
 Local Lemma map_var_injective ins ins' : map var ins = map var ins' -> ins = ins'.
 Proof.

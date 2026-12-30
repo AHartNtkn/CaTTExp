@@ -1021,6 +1021,8 @@ impl Checker {
     /// eqv° : |eqv| ≡ t. One primitive head per dimension of B, and one more
     /// for t between maps x, y : V → W in the first gap (the rule is for t in
     /// any gap): its context and type are the same with `->[0]` for t, s, s′.
+    /// If B has a cell in an inner gap, the instance stands in that gap, as
+    /// for a globular coherence (`sub_gap`).
     pub fn eqv_op(&mut self, t: TmId, s: TmId, l: TmId, s2: TmId, r: TmId, second: bool) -> R<TmId> {
         let tt = self.infer(t)?;
         let (b, x, y) = self.cell_parts(tt, "(eqv)")?;
@@ -1028,9 +1030,6 @@ impl Checker {
             return Err("(eqv) at a multimap type is not in this slice".into());
         }
         let first = matches!(self.st.tyd(tt), Ty::Gap(..));
-        if !first && self.ty_has_gap(b) {
-            return Err("(eqv) for a cell over a cell in an inner gap is not in this slice".into());
-        }
         let k = self.st.ty_dim(b);
         let o = self.eqv_prim(k, second, first)?;
         let mut args = self.sphere_args(b);

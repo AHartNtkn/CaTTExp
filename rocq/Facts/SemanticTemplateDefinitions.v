@@ -1,9 +1,9 @@
 (* Selection, transport and endpoint rows of a coherence template. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces.
-From CaTTExp.Facts Require Import PieceFillers PlanarImageFunctor PlanarImageRows PlanarMapValues
-  PlanarSemanticAction PlanarSemanticDiagram PlanarStructureMaps PlanarUniformAction TypedEqualityTowers TypedPieceFrames.
+From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces PlanarRowReadout.
+From CaTTExp.Facts Require Import PlanarImageFunctor PlanarSemanticAction PlanarSemanticDiagram
+  PlanarStructureMaps PlanarUniformAction RepresentedValues.
 Import ListNotations.
 
 Section Template.
@@ -12,8 +12,8 @@ Local Abbreviation D := (tyat Γ).
 Local Abbreviation xs := (seq 0 (length Γ)).
 Local Abbreviation cells cut := (connected_piece_cells D T ambient _ cut).
 Local Abbreviation typed cut := (Logic.proj1 (connected_subtree_properties D T _ cut) ambient).
-Local Abbreviation top cut := (PieceFillers.kernel_top D T _ ambient cut).
-Local Abbreviation identity cut := (TypedEqualityTowers.piece_identity Γ T _ ambient cut).
+Local Abbreviation top cut := (PlanarRowReadout.kernel_top D T _ ambient cut).
+Local Abbreviation identity cut := (RepresentedValues.piece_identity Γ T _ ambient cut).
 
 Definition selected_template_filler g B l r C (cut : connected_subtree C T) bound
     (x y : cells cut g bound (levels B)) (w : cells cut g bound (S (levels B))) : Prop :=
@@ -69,8 +69,8 @@ Inductive semantic_template_transport (F : maps_of) : ty -> list gcell -> list g
     planar_cut_image U S V rho ->
     acted F S V cut cut' g bound bound' (Datatypes.S (levels B)) x y ->
     semantic_template_transport F (cell To g B l r)
-      (PieceFillers.kernel_top D T S ambient cut g bound _ x)
-      (PieceFillers.kernel_top E U V target cut' g bound' _ y)
+      (PlanarRowReadout.kernel_top D T S ambient cut g bound _ x)
+      (PlanarRowReadout.kernel_top E U V target cut' g bound' _ y)
 | transport_template_object_identity g X
     (cut : connected_subtree (Edge X) T) (cut' : connected_subtree (Edge (rho X)) U) :
     In X xs -> D X = star ->

@@ -3548,15 +3548,14 @@ impl Elab {
 
     /// Read one of the checker's own files, after its own prelude. Nothing
     /// that the user has written is in scope. Afterwards `self.defs` holds
-    /// the names of the two files; returned are the prelude's names and the
-    /// user's definitions, which the caller puts back
-    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<(Vec<String>, HashMap<String, Def>)> {
+    /// the names of the two files; returned are the user's definitions, which
+    /// the caller puts back
+    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<HashMap<String, Def>> {
         let n = self.results.len();
         let file = self.file.clone();
         let mine = std::mem::take(&mut self.defs);
         let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
         let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
-        let prelude: Vec<String> = self.defs.keys().cloned().collect();
         if r.is_ok() {
             (self.in_own, self.in_core) = (true, name == "core");
             r = self.run_source(src, &dir.join(name));
@@ -3567,7 +3566,7 @@ impl Elab {
         if let Some(e) = self.results[n..].iter().find(|r| !r.ok) {
             return Err(format!("{}.ktt:{}: {}", name, e.line, e.msg));
         }
-        Ok((prelude, mine))
+        Ok(mine)
     }
 
     /// `Trunc(C, 1)`: the file src/trunc1.ktt, which the checker carries. The
@@ -3576,7 +3575,7 @@ impl Elab {
         if !self.ck.trunc1.is_empty() {
             return Ok(());
         }
-        let (_, mine) = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
+        let mine = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
         for n in ["P3", "A1", "d1", "fill1"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.trunc1.insert(n, (params.clone(), *body)),
@@ -3594,7 +3593,7 @@ impl Elab {
         }
         // Both files are part of the checker, and nothing that the user has
         // written is in scope: a symbol says what these two files say
-        let (prelude, mine) = self.run_own(dir, "core", include_str!("core.ktt"))?;
+        let mine = self.run_own(dir, "core", include_str!("core.ktt"))?;
         for n in ["Core", "proj1", "proj2", "Tensor"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.core.insert(n, (params.clone(), *body)),
@@ -3603,16 +3602,11 @@ impl Elab {
         }
         // names that a user's file may want for itself
         for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed", "asr", "bk", "mv_in", "mv_out",
-            "om1", "om2", "om3", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
+            "om1", "om2", "om2_beta", "om3", "om3_beta", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
             self.defs.remove(n);
         }
-        // the names of core.ktt are new, and for the others the user's
-        // definitions stay
-        for (n, d) in mine {
-            if prelude.contains(&n) || !self.defs.contains_key(&n) {
-                self.defs.insert(n, d);
-            }
-        }
+        // a name that the user has defined before the import keeps its meaning
+        self.defs.extend(mine);
         Ok(())
     }
 
@@ -3622,28 +3616,49 @@ impl Elab {
         if self.ck.core.contains_key("puniq") {
             return Ok(());
         }
+        let l = self.lemmas(include_str!("canon/pairs.ktt"), "pairs.ktt", &["puniq"])?;
+        self.ck.core.extend(l);
+        Ok(())
+    }
+
+    /// The lemmas of canon/over.ktt on points of families, for both sides:
+    /// `over.NAME` for `before`, `after.NAME` for the other one
+    pub fn over_lemmas(&mut self) -> R<()> {
+        let names = ["over.TR", "over.SY", "over.WL", "over.WR", "over.START", "over.PULL", "over.MVS", "over.MVF", "over.POB", "over.PKE", "over.PKB", "over.ASE", "over.MOVG", "over.LET1", "over.LET1I"];
+        let src = include_str!("canon/over.ktt");
+        let l = self.lemmas(src, "over.ktt", &names)?;
+        self.ck.core.extend(l);
+        let after: String = src.lines().filter(|l| !l.starts_with("coh ab0 ")).map(|l| l.replace("->[0]", "->").replace("; before)", ")").replace("ab0(", "abs(") + "\n").collect();
+        let l = self.lemmas(&after, "over.ktt", &["after.LET1", "after.LET1I"])?;
+        self.ck.core.extend(l);
+        Ok(())
+    }
+
+    /// Check a file of lemmas after the prelude, apart from the definitions of
+    /// the user, and return the ones with these names (after the last dot)
+    fn lemmas(&mut self, src: &str, file: &str, names: &[&'static str]) -> R<Vec<(&'static str, (Vec<VarId>, TmId))>> {
         let n = self.results.len();
-        let (file, defs) = (self.file.clone(), std::mem::take(&mut self.defs));
+        let (own, defs) = (self.file.clone(), std::mem::take(&mut self.defs));
         let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
         let checks = self.checks.len();
         let dir = std::path::Path::new("");
         let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
         if r.is_ok() {
-            r = self.run_source(include_str!("canon/pairs.ktt"), &dir.join("pairs.ktt"));
+            r = self.run_source(src, &dir.join(file));
         }
         let mine = std::mem::replace(&mut self.defs, defs);
-        (self.sections, self.opaques, self.file) = (sections, opaques, file);
+        (self.sections, self.opaques, self.file) = (sections, opaques, own);
         self.checks.truncate(checks);
-        let bad = self.results[n..].iter().find(|r| !r.ok).map(|e| format!("pairs.ktt:{}: {}", e.line, e.msg));
+        let bad = self.results[n..].iter().find(|r| !r.ok).map(|e| format!("{}:{}: {}", file, e.line, e.msg));
         self.results.truncate(n);
         r?;
-        match (bad, mine.get("puniq")) {
-            (None, Some(Def::Let { params, body, .. })) => {
-                self.ck.core.insert("puniq", (params.clone(), *body));
-                Ok(())
-            }
-            (e, _) => Err(e.unwrap_or("pairs.ktt has no puniq".into())),
+        if let Some(e) = bad {
+            return Err(e);
         }
+        names.iter().map(|&k| match mine.get(k.rsplit('.').next().unwrap_or(k)) {
+            Some(Def::Let { params, body, .. }) => Ok((k, (params.clone(), *body))),
+            _ => Err(format!("{} has no {}", file, k)),
+        }).collect()
     }
 
     fn run_source(&mut self, src: &str, path: &std::path::Path) -> R<()> {

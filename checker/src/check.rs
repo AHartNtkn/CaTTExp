@@ -1618,10 +1618,17 @@ impl Checker {
                 self.slot_tree_img(&es, ty, &args)
             }
             Tm::Coh(h, args) => {
-                let hd = self.st.heads.get(h).clone();
-                if !matches!(self.st.tyv(hd.ty), Ty::Arr(b, _, _) if b == self.st.star) {
+                if !matches!(self.st.tyv(self.st.heads.get(h).ty), Ty::Arr(b, _, _) if b == self.st.star) {
                     return Err("(SLOT-coh): a cell where a map is expected".into());
                 }
+                // here too the cells of type ≡ are contracted first
+                let (h, args) = if self.is_mixed_head(h) {
+                    let c = self.contract_head(h)?;
+                    (c.h0, c.keep.iter().map(|&i| args[i]).collect())
+                } else {
+                    (h, args)
+                };
+                let hd = self.st.heads.get(h).clone();
                 let es = self.st.ctxs.get(hd.ctx).clone();
                 if es.iter().all(|e| self.st.tyv(e.ty) == Ty::Star) {
                     // the identity on an object
@@ -2124,7 +2131,15 @@ impl Checker {
                 let d = self.st.opqs[o as usize].clone();
                 self.check_sub(d.ctx, &sig)?;
                 let ss: Vec<TmId> = sig.iter().map(|&x| x).collect();
-                let ty = self.st.inst_ty(d.ty, &ss);
+                let mut ty = self.st.inst_ty(d.ty, &ss);
+                // cells in an inner gap: (eqv) holds there too (the rule is
+                // for t in any gap), so its type stands in that gap
+                if let Some(g) = self.sub_gap(d.ctx, &sig)? {
+                    if !self.eqv_prims.values().any(|&e| e == o) {
+                        return Err(format!("{}: a cell in an inner gap for a cell in the last gap", d.name));
+                    }
+                    ty = self.regap(ty, g);
+                }
                 // the body was checked at objects: at a list of sources it is
                 // checked again, since not every rule has lists
                 if sig.iter().any(|&x| self.is_list(x)) {

@@ -155,7 +155,7 @@ Local Theorem typed_directed_piece_filler_with_lower_rows_or_zero k B t l r (x y
   definitions_ok Σ ->
   derivable Σ (j_tm Γ t (cell To g B l r)) ->
   operation_free t -> operation_free l -> operation_free r ->
-  value_of D xs l (PieceFillers.kernel_top D T S ambient cut g bound k x) -> value_of D xs r (PieceFillers.kernel_top D T S ambient cut g bound k y) ->
+  value_of D xs l (PlanarRowReadout.kernel_top D T S ambient cut g bound k x) -> value_of D xs r (PlanarRowReadout.kernel_top D T S ambient cut g bound k y) ->
   k = 0 \/ fst x = fst y ->
   parallel_below (piece_complex D S typed g) k (proj1_sig (snd x)) (proj1_sig (snd y)) ->
   exists z (w : cells (Datatypes.S k)),
@@ -172,11 +172,11 @@ Proof.
   apply PlanarMapSubstitution.map_var_names_injective in same_inputs. subst ins.
   pose proof (Logic.proj2 (term_presupposition Σ Γ t _ checked term)) as type.
   destruct (typed_cell_endpoints _ _ _ _ _ _ _ type) as [typed_l typed_r].
-  assert (same_l : Permutation a (PieceFillers.kernel_top D T S ambient cut g bound k x)).
-  { exact (typed_operation_free_value_unique Σ Γ l B D xs a (PieceFillers.kernel_top D T S ambient cut g bound k x) checked typed_l free_l value_l point_l). }
-  assert (same_r : Permutation b (PieceFillers.kernel_top D T S ambient cut g bound k y)).
-  { exact (typed_operation_free_value_unique Σ Γ r B D xs b (PieceFillers.kernel_top D T S ambient cut g bound k y) checked typed_r free_r value_r point_r). }
-  assert (forms : is_cell D xs g (tree_inputs S) (root S) (Datatypes.S k) (PieceFillers.kernel_top D T S ambient cut g bound k x) (PieceFillers.kernel_top D T S ambient cut g bound k y) z).
+  assert (same_l : Permutation a (PlanarRowReadout.kernel_top D T S ambient cut g bound k x)).
+  { exact (typed_operation_free_value_unique Σ Γ l B D xs a (PlanarRowReadout.kernel_top D T S ambient cut g bound k x) checked typed_l free_l value_l point_l). }
+  assert (same_r : Permutation b (PlanarRowReadout.kernel_top D T S ambient cut g bound k y)).
+  { exact (typed_operation_free_value_unique Σ Γ r B D xs b (PlanarRowReadout.kernel_top D T S ambient cut g bound k y) checked typed_r free_r value_r point_r). }
+  assert (forms : is_cell D xs g (tree_inputs S) (root S) (Datatypes.S k) (PlanarRowReadout.kernel_top D T S ambient cut g bound k x) (PlanarRowReadout.kernel_top D T S ambient cut g bound k y) z).
   { rewrite grade in top. eapply AssignedCoherenceArguments.image_cell_endpoints_permutation;
       [exact same_l|exact same_r|exact top]. }
   assert (same_component : fst x = fst y).
@@ -197,7 +197,7 @@ Theorem typed_directed_piece_filler_with_lower_rows k B t l r (x y : cells k) :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ t (cell To g B l r)) ->
   operation_free t -> operation_free l -> operation_free r ->
-  value_of D xs l (PieceFillers.kernel_top D T S ambient cut g bound k x) -> value_of D xs r (PieceFillers.kernel_top D T S ambient cut g bound k y) ->
+  value_of D xs l (PlanarRowReadout.kernel_top D T S ambient cut g bound k x) -> value_of D xs r (PlanarRowReadout.kernel_top D T S ambient cut g bound k y) ->
   fst x = fst y ->
   parallel_below (piece_complex D S typed g) k (proj1_sig (snd x)) (proj1_sig (snd y)) ->
   exists z (w : cells (Datatypes.S k)),

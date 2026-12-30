@@ -513,11 +513,15 @@ impl RExport {
                 let r: Vec<String> = rec.get(j).cloned().unwrap_or_default().iter().map(part).collect();
                 // the checker's u ≡ v between maps has no gap. Over ⋆ the entry
                 // stands in the gap of the side of the family
-                let mut at = sc.clone();
-                if first_gap(ck, &es, &stars, j) {
-                    at = self.with_gap(at, Some(0));
-                }
-                write!(s, " F/{}/{}", self.ty(ck, &at, a)?, r.join(",")).unwrap();
+                let t = match ck.st.tyd(a).clone() {
+                    // only this cell: a structure inside its ends keeps its gaps
+                    Ty::Eqv(b, x, y) if first_gap(ck, &es, &stars, j) => {
+                        let l = format!("e 0 {} {} {}", self.ty(ck, &sc, b)?, self.tm(ck, &sc, x)?, self.tm(ck, &sc, y)?);
+                        self.line(l)
+                    }
+                    _ => self.ty(ck, &sc, a)?,
+                };
+                write!(s, " F/{}/{}", t, r.join(",")).unwrap();
                 over = based.contains(&end_of(ck, a).ok_or("a signature entry between objects")?);
             }
             gens.push(self.bind(ck, &mut sc, a));

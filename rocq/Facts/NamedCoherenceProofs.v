@@ -92,8 +92,8 @@ Proof.
   - split; [|exact I].
     exists C, cut, bound, 0, edge, edge. split; [now apply equality_object_identities|exact equal].
   - split; [|exact I].
-    exists C, cut, bound, (S n), (TypedEqualityTowers.piece_identity Γ T C ambient cut g bound n x),
-      (TypedEqualityTowers.piece_identity Γ T C ambient cut g bound n y).
+    exists C, cut, bound, (S n), (RepresentedValues.piece_identity Γ T C ambient cut g bound n x),
+      (RepresentedValues.piece_identity Γ T C ambient cut g bound n y).
     split; [now apply equality_cell_identities|exact equal].
 Qed.
 

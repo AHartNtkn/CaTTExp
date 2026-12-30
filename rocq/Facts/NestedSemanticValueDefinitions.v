@@ -1,11 +1,11 @@
 (* The recursively evaluated cut and rows of a typed value. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.FreeStructure Require Import PlanarMaps.
-From CaTTExp.Facts Require Import AssignmentSemanticDiagram CoherenceValueRenaming ContractedSemanticValues
-  ImageAssociativity PlanarImageFunctor PlanarImageRows PlanarMapSubstitution PlanarMapValues PlanarRenamingAssignment
-  PlanarSemanticAction PlanarSemanticDiagram PlanarDiagramMorphisms PlanarStructureMaps RepresentedValueRows
-  SemanticTemplateDefinitions.
+From CaTTExp.FreeStructure Require Import PlanarMaps PlanarRowReadout.
+From CaTTExp.Facts Require Import AssignmentSemanticDiagram CoherenceValueRenaming RepresentedValues
+  ImageAssociativity PlanarImageFunctor PlanarMapSubstitution PlanarRenamingAssignment
+  PlanarSemanticAction PlanarSemanticDiagram PlanarDiagramMorphisms PlanarStructureMaps
+  RepresentedValueRows SemanticTemplateDefinitions.
 Import ListNotations.
 
 (* The readout is indexed by the exact transport witness. *)

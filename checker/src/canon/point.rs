@@ -416,6 +416,9 @@ impl<'a> Pts<'a> {
                     return self.run_arrow(b, &a, vals);
                 }
                 if !self.ck.sig_stars(b).is_empty() {
+                    if let (SgK::Up(e), false) = (k, self.ck.sig_entries(b)?.0) {
+                        return self.run_star(f, b, e, vals);
+                    }
                     return Err(format!("{}a signature over ⋆", STUCK));
                 }
                 let (last, es) = self.ck.sig_entries(b)?;
@@ -622,6 +625,9 @@ impl<'a> Pts<'a> {
             })?;
             let g = ctr.mk(self.ck, cty2, q);
             return self.replace(w, g, vals);
+        }
+        if self.total(c)?.is_some() {
+            return self.run_total(c, inv, vals);
         }
         let Tm::Opq(o, a) = self.ck.st.tmd(c).clone() else { return Err(format!("{}the equivalence {}", STUCK, self.ck.pp(c))) };
         let d = &self.ck.st.opqs[o as usize];
@@ -906,6 +912,16 @@ impl<'a> Pts<'a> {
                 self.step("β of a last structure");
                 (self.ck.esym1(le)?, l)
             }
+            _ if self.total_abs(g)?.is_some() => {
+                // |w.i| ≡ (m, f, c) by w.j
+                let (_, j) = self.total_abs(g)?.unwrap();
+                self.step("point of the total object of a value");
+                let c = self.cong(Some(j), &mut |ck, y| {
+                    let ps: Vec<TmId> = parts.iter().enumerate().map(|(k, &x)| if k == i { y } else { x }).collect();
+                    app(ck, f, &ps)
+                })?.unwrap();
+                (c, self.sides(c)?.1)
+            }
             _ => match read(self.ck, g)? {
                 Some((c, cty, p)) => {
                     self.step("(con) moved past a leg");
@@ -1157,7 +1173,7 @@ impl<'a> Pts<'a> {
                     let m = along(self.ck, *k)?;
                     return self.then_at(w, m, x);
                 }
-                let Ctr::Mor { sg, h, .. } = c else { return Err("internal: an object that varies in (lift)".into()) };
+                let Ctr::Mor { sg, h, .. } = c else { return Err(format!("{}(con) at (lift) at an object that varies", STUCK)) };
                 let i = e[..sg.len()].iter().position(|&y| y == out).ok_or("internal: a carrier")?;
                 let w = self.at_carrier(c, cty, xt, i)?;
                 self.then_at(w, h[i], x)

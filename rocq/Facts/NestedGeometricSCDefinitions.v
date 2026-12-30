@@ -1,8 +1,9 @@
 (* SC on the geometric rows of recursively evaluated terms. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces.
-From CaTTExp.Facts Require Import NestedSemanticValueDefinitions PlanarImageRows PlanarSemanticDiagram SemanticCoherence.
+From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces PlanarRowReadout.
+From CaTTExp.Facts Require Import NestedSemanticValueDefinitions PlanarSemanticDiagram
+  SemanticCoherence.
 Import ListNotations.
 
 Section GeometricSC.

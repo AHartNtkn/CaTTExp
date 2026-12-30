@@ -19,13 +19,13 @@ Local Abbreviation typed := (Logic.proj1 (connected_subtree_properties D T S cut
 Local Abbreviation K := (piece_complex D S typed g).
 Local Abbreviation cells := (connected_piece_cells D T ambient S cut g bound).
 Local Abbreviation read := (semantic_piece_row D T S ambient cut g bound).
-Local Abbreviation top := (PieceFillers.kernel_top D T S ambient cut g bound).
+Local Abbreviation top := (PlanarRowReadout.kernel_top D T S ambient cut g bound).
 
 Local Lemma semantic_top_row_permutation n (x : cells n) side :
   Permutation (read n x n side) (top n x).
 Proof.
   destruct side; [|reflexivity].
-  unfold semantic_piece_row, PieceFillers.kernel_top, GeneratorGapUniqueness.piece_basis_chain.
+  unfold semantic_piece_row, PlanarRowReadout.kernel_top, PlanarRowReadout.piece_basis_chain.
   apply Permutation_map.
   apply (Logic.proj1 (positive_chain_equiv (piece_basis_eq_dec D S typed g) _ _)).
   intro test. symmetry. exact (nu_top K n _ (proj2_sig (snd x)) test).

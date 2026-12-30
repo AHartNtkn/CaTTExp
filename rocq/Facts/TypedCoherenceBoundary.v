@@ -63,7 +63,7 @@ Local Abbreviation cells' := (connected_piece_cells E U target V cut' g bound').
 Local Abbreviation acted := (structure_map_pieces D E T U ambient target en rho F S V cut cut' g bound bound').
 Local Abbreviation reads := (assignment_extension_piece_rows D E T U ambient target xs ys
   declared names (seq_NoDup _ _) (seq_NoDup _ _) rho v assignment F extends_F S V cut cut' g bound bound').
-Local Abbreviation top' := (PieceFillers.kernel_top E U V target cut' g bound').
+Local Abbreviation top' := (PlanarRowReadout.kernel_top E U V target cut' g bound').
 
 Theorem typed_transported_template_filler_agrees B l r A' t left right
     (x : cells (Datatypes.S (levels B))) (y : cells' (Datatypes.S (levels B)))

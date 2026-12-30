@@ -422,7 +422,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §6: signatures, (form), (lift), (con) at (lift) and (mor) | first slices |
 | §6: (prod) | at no factors and at two |
 | §6: coinductive objects, inputs beside the carrier | no |
-| §6: object data `grpd_k` | for an object that is a variable, by an entry `Grpd(C, k)`: the datum Inv(ev_k) as terms, at every k ≥ 1. Use at k ≥ 2 is derived for cells of level k between maps with one input, at the last gap (`notes/checker-grpd-k.md`) |
+| §6: object data `grpd_k` | for an object that is a variable, by an entry `Grpd(C, k)`: the datum Inv(ev_k) as terms, at every k ≥ 1. use_k is derived for every cell of level ≥ k in the last gap (`notes/checker-grpd-k.md`) |
 | §7: Fib(X), and descent | yes, as (lift) into a carrier over ⋆ |
 | §8: carriers over ⋆, terms U(Ψ) of ⋆, Core, universes | yes |
 | §8: "full" as two entries | yes, over an object and over ⋆ |

@@ -200,6 +200,11 @@ pub enum Expr {
     /// `glue S { a => EA | r => h, hc | s over (w, c) }`: the signature of
     /// the first structure S with a family over it, clause by clause (glue.rs)
     Glue(Box<Expr>, Vec<(String, bool, Vec<Expr>)>, usize),
+    /// `draw{ row ; row }` and `layers{ row ; row }` (true): a 2-cell drawn as
+    /// a string diagram, without and with heights (elab/draw.rs)
+    Draw(bool, Vec<Vec<Expr>>, usize),
+    /// `drag`: the cell between two layouts of one picture, at its type
+    Drag(usize),
 }
 
 #[derive(Clone, Debug)]
@@ -680,6 +685,26 @@ impl Parser {
             self.pos += 1;
             return Ok(Expr::Hole(line));
         }
+        if (self.is_id("draw") || self.is_id("layers")) && matches!(self.toks.get(self.pos + 1), Some((Tok::Sym("{"), _))) {
+            let heights = self.is_id("layers");
+            self.pos += 2;
+            let mut rows = vec![vec![]];
+            while !self.is_sym("}") {
+                if self.is_sym(";") {
+                    self.pos += 1;
+                    rows.push(vec![]);
+                } else {
+                    let e = self.expr()?;
+                    rows.last_mut().unwrap().push(e);
+                }
+            }
+            self.pos += 1;
+            return Ok(Expr::Draw(heights, rows, line));
+        }
+        if self.is_id("drag") && !matches!(self.toks.get(self.pos + 1), Some((Tok::Sym("(" | "["), _))) {
+            self.pos += 1;
+            return Ok(Expr::Drag(line));
+        }
         if self.is_id("match") {
             self.pos += 1;
             let b = self.expr()?;
@@ -824,6 +849,13 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
             }
         }
         Expr::Sig(..) | Expr::SgF(..) | Expr::Hole(_) => {}
+        // a variable or a definition may have this name (Elab::expr)
+        Expr::Drag(_) => out.push("drag".into()),
+        Expr::Draw(_, rows, _) => {
+            for x in rows.iter().flatten() {
+                idents_expr(x, out);
+            }
+        }
         Expr::Glue(b, cl, _) => {
             idents_expr(b, out);
             for x in cl.iter().flat_map(|c| &c.2) {

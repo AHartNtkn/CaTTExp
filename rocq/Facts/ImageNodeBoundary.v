@@ -1,5 +1,6 @@
 (* The boundary of a node after choosing an image for every label and child. *)
 From Stdlib Require Import Lists.List Bool.Bool Lia ZArith.BinInt setoid_ring.ZArithRing.
+From CaTTExp.Facts Require Export PlanarAssignments.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import DirectedComplex.
 From CaTTExp.Facts Require Import BoundarySlots BoundaryFaces GraftBoundary GraftedBoundaryParts
@@ -140,11 +141,6 @@ Proof.
     rewrite (IH rest chosen_rest); [reflexivity|].
     intros P inside J selected. exact (degrees P (or_intror inside) J selected).
 Qed.
-
-Definition local_name_image_boundary D E v c : Prop :=
-  chain_eq (chain_boundary E (v c))
-    (extend (fun n => positive_chain (v n)) (map (fun '(s,n) => (n, if (s : bool) then -1 else 1))
-      (name_boundary D c))).
 
 Local Lemma local_name_image_sum D E v c :
   local_name_image_boundary D E v c ->

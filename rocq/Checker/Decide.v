@@ -1,4 +1,5 @@
 (* Contraction, pasting and coherence checks for the executable rule checker. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From CaTTExp.Kernel Require Export Coherence Equal.
 From CaTTExp.Checker Require Export GeneratorEquality.
 From CaTTExp.Checker Require Import CellOrder CellSearch.
@@ -106,13 +107,6 @@ Definition pasting_b (D : look) (xs : list nat) : bool :=
 Definition ct_all (D : list ty) : list state :=
   filter (fun st => pasting_b (now D st) (rest st)) (contract_all D).
 
-(* All inputs must be variables, in their given order. *)
-Fixpoint names (Xs : list tm) : option (list nat) := match Xs with
-  | [] => Some []
-  | var X :: Xs => option_map (cons X) (names Xs)
-  | _ => None
-  end.
-
 Fixpoint all_to_b (A : ty) : bool := match A with
   | cell k _ A _ _ => eqk k To && all_to_b A
   | maps _ _ => true
@@ -133,7 +127,7 @@ Fixpoint trees (n : nat) (Z : nat) (Xs : list nat) : list (gcell * list nat) := 
   if mem Z xs then
   match D Z, Xs with star, X :: Xs' => if X =? Z then [(GE X, Xs')] else [] | _, _ => [] end ++
   flat_map (fun c => if all_to_b (D c) then match base_of (view (D c)) with
-    | Some (Ys, var Y) => if Y =? Z then match names Ys with
+    | Some (Ys, var Y) => if Y =? Z then match VariableNames.names Ys with
         | Some ins => map (fun p => (GN c (fst p), snd p)) (tree_arguments (trees n) ins Xs)
         | None => [] end else []
     | _ => [] end else []) xs else [] end.
@@ -155,7 +149,7 @@ End Find.
 Fixpoint eval (n : nat) (D : look) (xs : list nat) (t : tm) : option (list gcell) := match n with 0 => None | S n => match t with
   | var x => if mem x xs then match D x with star => Some [GE x] | A =>
       if all_to_b A then match base_of (view A) with
-      | Some (Xs, var Y) => match names Xs with
+      | Some (Xs, var Y) => match VariableNames.names Xs with
           | Some ins => if mem Y xs && forallb (fun X => mem X xs) ins
                         then Some [GN x (map GE ins)] else None
           | None => None end
@@ -171,12 +165,12 @@ Fixpoint eval (n : nat) (D : look) (xs : list nat) (t : tm) : option (list gcell
   | _ => None end end
 with one (n : nat) (D : look) (xs : list nat) (A : ty) : option (list gcell) := match n with 0 => None | S n => match A with
   | star => None
-  | maps Xs (var Z) => match names Xs with Some ins => find_map D xs ins Z | None => None end
+  | maps Xs (var Z) => match VariableNames.names Xs with Some ins => find_map D xs ins Z | None => None end
   | maps _ _ => None
   | cell k g A t u => match eval n D xs t, eval n D xs u with
       | Some a, Some b => match k with Eq => if perm a b then Some [] else None
           | To => match base_of (view A) with
-              | Some (Xs, var Z) => match names Xs with
+              | Some (Xs, var Z) => match VariableNames.names Xs with
                   | Some ins => find_cell D xs g ins Z (S (levels A)) a b
                   | None => None end
               | _ => None end end

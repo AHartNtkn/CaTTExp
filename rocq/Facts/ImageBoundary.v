@@ -1,16 +1,11 @@
 (* The signed boundary equation of kernel chains and its transport by image. *)
 From Stdlib Require Import Lists.List ZArith.BinInt setoid_ring.ZArithRing Lia.
+From CaTTExp.Facts Require Export PlanarAssignments.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import DirectedComplex.
 From CaTTExp.Facts Require Import BoundaryFaces GeneratorChecks.
 Import ListNotations.
 Open Scope Z_scope.
-
-Definition signed_cells (p : list (bool * gcell)) : chain gcell :=
-  map (fun '(s, G) => (G, if (s : bool) then -1 else 1)) p.
-
-Definition chain_boundary D z : chain gcell :=
-  flat_map (fun G => signed_cells (boundary D G)) z.
 
 Definition extend_image v : chain gcell -> chain gcell :=
   extend (fun G => positive_chain (image v G)).

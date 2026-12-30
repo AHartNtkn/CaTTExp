@@ -1,0 +1,57 @@
+-- Vignette 261: closed loops as words, as a test for the canonicity evaluator
+-- at cells (notes/canonicity-algorithm.md §8.8). Run it with --canon. The loops
+-- of the circle of vignette 217 are made here by a map out of another circle,
+-- by naturality, by moving a loop along a cell, and by uniqueness. A `check` of
+-- a loop gives its word in r, and `wind` gives its winding number.
+import "217-canon-winding.ktt"
+let S := First{ (X : *) (x : T0 -> X) (r : x == x) }
+-- without a family: the word of the image of r under the map of degree two from
+-- the circle to itself
+let sx := ups(S; x)
+let sr := ups(S; r)
+let dS : car(S; X) -> car(S; X) := liftS(S; car(S; X), sx, tr(sr, sr); X)
+let nS (l : sx == sx) : sx == sx := Nat{ S | car(S; X), sx, sr | [X x r ; k kx kr => x == x] | car(S; X), sx, tr(sr, sr) | dS, liftS(S; car(S; X), sx, tr(sr, sr); x), liftS(S; car(S; X), sx, tr(sr, sr); r) | l }
+con jS (T X : *) (t : T -> X) (l : t == t) (y : T -> X) (c : t == y) : y == y := l
+check "the word r . r" : sx == sx := nS(sr)
+check "the word r . r . r . r" : sx == sx := nS(nS(sr))
+check "the word 1, of r . r^-1" : sx == sx := nS(tr(sr, sy(sr)))
+check "the word r . r, moved along r" : sx == sx := jS(nS(sr), sr)
+let S0 := First{ (X : *) (x : T0 -> X) }
+let xc := ups(CIRC; x)
+let dbl : car(S; X) -> S1 := liftS(S; S1, xc, tr(rr, rr); X)
+let bx := liftS(S; S1, xc, tr(rr, rr); x)
+let br := liftS(S; S1, xc, tr(rr, rr); r)
+-- the image of r by naturality
+let im1 : xc == xc := Nat{ S | car(S; X), ups(S; x), ups(S; r) | [X x r ; k kx kr => x == x] | S1, xc, tr(rr, rr) | dbl, bx, br | ups(S; r) }
+let im2 : xc == xc := Nat{ S | car(S; X), ups(S; x), ups(S; r) | [X x r ; k kx kr => x == x] | S1, xc, tr(rr, rr) | dbl, bx, br | tr(ups(S; r), sy(ups(S; r))) }
+let im3 : xc == xc := Nat{ S | car(S; X), ups(S; x), ups(S; r) | [X x r ; k kx kr => x == x] | S1, xc, tr(rr, rr) | dbl, bx, br | tr(ups(S; r), ups(S; r)) }
+check "winding number 2, of the image of r under a map" : T0 -> Z := wind(im1)
+check "winding number 0" : T0 -> Z := wind(im2)
+check "winding number 4" : T0 -> Z := wind(im3)
+-- the same loop with the whiskered cell and an own naturality cell
+let cmpS (W : *) (p : T0 -> car(S; X)) (g : car(S; X) -> W) := Nat{ O | car(S; X) | [t ; k => T0 -> t] | W | g | p }
+let agrS (W : *) (p : T0 -> car(S; X)) (g : car(S; X) -> W) : cmpS(W, p, g) == comp(p, g) := Nat{ O | car(S; X) | [t ; k => cmpS(t, p, k) == comp(p, k)] | W | g | tr(NatB{ O | car(S; X) | [t ; k => T0 -> t] | p }, sy(ruE(p))) }
+let bxc : comp(ups(S; x), dbl) == xc := tr(sy(agrS(S1, ups(S; x), dbl)), bx)
+let im4 : xc == xc := tr(sy(bxc), tr(wr(ups(S; r), dbl), bxc))
+check "winding number 2, whiskered" : T0 -> Z := wind(im4)
+let im5 : xc == xc := Nat{ S | car(S; X), ups(S; x), ups(S; r) | [X x r ; k kx kr => x == x] | S1, xc, tr(rr, rr) | dbl, bx, br | tr(sy(ruE(ups(S; x))), tr(wr(ups(S; r), id(car(S; X))), ruE(ups(S; x)))) }
+check "winding number 2, with an identity" : T0 -> Z := wind(im5)
+-- a loop moved along a cell
+con jl (T X : *) (t : T -> X) (l : t == t) (y : T -> X) (c : t == y) : y == y := l
+con jf (T X : *) (y : T -> X) (l : y == y) (t : T -> X) (c : t == y) : t == t := l
+con jw (A T X : *) (m : A -> T) (t : T -> X) (l : t == t) (y : T -> X) (c : t == y) : comp(m, y) == comp(id(A), comp(m, y)) := tr(wl(m, l), sy(luE(comp(m, t))))
+check "winding number 3, moved" : T0 -> Z := wind(tr(jl(im1, rr), rr))
+check "winding number 2, moved and whiskered" : T0 -> Z := wind(tr(sy(luE(xc)), tr(jw(id(T0), im1, sy(rr)), tr(luE(comp(id(T0), xc)), luE(xc)))))
+check "winding number 1, moved back" : T0 -> Z := wind(tr(jf(im1, rr), sy(rr)))
+-- a uniqueness cell: [xc] with the loop r at the point is [xc]
+let pt0 : car(S0; X) -> S1 := liftS(S0; S1, xc; X)
+let uq : pt0 == pt0 := Unit{ S0 | S1, xc | [k kx => pt0 == k] | pt0, tr(liftS(S0; S1, xc; x), rr) | rf(pt0) }
+let cmp0 (W : *) (p : T0 -> car(S0; X)) (g : car(S0; X) -> W) := Nat{ O | car(S0; X) | [t ; k => T0 -> t] | W | g | p }
+let agr0 (W : *) (p : T0 -> car(S0; X)) (g : car(S0; X) -> W) : cmp0(W, p, g) == comp(p, g) := Nat{ O | car(S0; X) | [t ; k => cmp0(t, p, k) == comp(p, k)] | W | g | tr(NatB{ O | car(S0; X) | [t ; k => T0 -> t] | p }, sy(ruE(p))) }
+let b0c : comp(ups(S0; x), pt0) == xc := tr(sy(agr0(S1, ups(S0; x), pt0)), liftS(S0; S1, xc; x))
+let ulp : xc == xc := tr(sy(b0c), tr(wl(ups(S0; x), uq), b0c))
+check "winding number -1, of a uniqueness cell" : T0 -> Z := wind(ulp)
+check "winding number 1, of its inverse" : T0 -> Z := wind(sy(ulp))
+check "the word of the image of r" : xc == xc := im1
+check "the word 1" : xc == xc := im2
+check "the word of the moved loop" : xc == xc := jl(im1, sy(rr))

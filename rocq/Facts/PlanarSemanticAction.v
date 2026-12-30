@@ -1,16 +1,13 @@
 (* A certified assignment acts on every map and cell of a named planar piece. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
+From CaTTExp.Facts Require Export PlanarAssignments.
+From CaTTExp.FreeStructure Require Export PlanarActions.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import DirectedComplex Nu PlanarMaps PlanarPieces PlanarComplexOrder.
 From CaTTExp.Facts Require Import GeneratorWord GeneratorGapUniqueness ImageAssociativity PlanarCellImage KernelPieces PlanarMapSubstitution PlanarMapValues
   TypedPieceFillers PlanarImageRows PlanarImageFunctor
   MapPreservingImageAssignment ImageNodeBoundary.
 Import ListNotations.
-
-Record planar_assignment D E xs ys rho v : Prop := {
-  planar_assignment_maps : map_preserving_generator_image_assignment D xs E ys rho v;
-  planar_assignment_boundary : forall c, In c xs -> local_name_image_boundary D E v c
-}.
 
 Section Action.
 Context (D E : look) (T U S V : tree)
@@ -68,20 +65,6 @@ Proof.
   apply (connected_subtree_inputs_unique U V W); try assumption.
   now apply (Permutation_NoDup (Permutation_sym names)).
 Qed.
-
-Definition planar_edge_map D T X (cut : connected_subtree (Edge X) T) :
-    planar_map D T [X] X.
-Proof.
-  refine {| planar_map_tree := Edge X; planar_map_connected := cut;
-    planar_map_inputs := eq_refl; planar_map_output := eq_refl;
-    planar_map_labels := fun a => a |}.
-  intros V occurrence. inversion occurrence.
-Defined.
-
-Definition planar_map_action D E T U rho v ins out
-    (f : planar_map D T ins out) (h : planar_map E U (map rho ins) (rho out)) : Prop :=
-  planar_map_chain E U (map rho ins) (rho out) h =
-    flat_map (image v) (planar_map_chain D T ins out f).
 
 Theorem certified_map_action_functional D E T U
     (ambient : planar D T) (target : planar E U) xs ys

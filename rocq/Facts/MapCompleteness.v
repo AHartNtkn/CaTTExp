@@ -1,5 +1,6 @@
 (* The parser enumerates each generator at most once, even when its input
    list has a suffix left over. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From CaTTExp.Checker Require Import Decide.
 From CaTTExp.Facts Require Import TreeChecks TreeEnumeration.
 
@@ -99,7 +100,7 @@ Proof.
     destruct (base_of (view (D c))) as [[sources T]|]; [|split; constructor].
     destruct T as [Y| | | | | | | | |]; try (split; constructor).
     destruct (Y =? Z); [|split; constructor].
-    destruct (names sources) as [roots|]; [|split; constructor].
+    destruct (VariableNames.names sources) as [roots|]; [|split; constructor].
     rewrite map_map. change (NoDup (map (fun p => GN c (fst p))
       (tree_arguments (trees D xs fuel) roots inputs)) /\
       Forall (fun G => exists Gs, G = GN c Gs)

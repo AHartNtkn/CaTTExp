@@ -24,6 +24,7 @@
 //! `adapter::view` does not know.
 
 pub mod adapter;
+pub mod cell;
 pub mod con;
 pub mod over;
 pub mod point;
@@ -413,7 +414,8 @@ pub fn run(el: &mut Elab) -> bool {
     let own = format!("{}:", el.file);
     let checks: Vec<_> = el.checks.iter().filter(|c| c.0.starts_with(&own)).cloned().collect();
     let stars = (0..el.ck.st.structures.items.len()).any(|b| !el.ck.sig_stars(b as _).is_empty());
-    if stars {
+    let cells = checks.iter().any(|c| c.1.is_empty() && over::is_cell_type(&el.ck, c.2));
+    if stars || cells {
         if let Err(e) = el.over_lemmas() {
             println!("canon: the lemmas on families: {}", e);
             return false;
@@ -436,6 +438,15 @@ pub fn run(el: &mut Elab) -> bool {
                 cn.el.checks.push((format!("{}+canon", label), vs, ty, w));
             }
             continue;
+        }
+        if vs.is_empty() && over::is_cell_type(cn.ck(), ty) {
+            if let Some((good, wit)) = run_cell(cn.ck(), &label, ty, t) {
+                ok &= good;
+                if let Some((ty, w)) = wit {
+                    cn.el.checks.push((format!("{}+canon", label), vs, ty, w));
+                }
+                continue;
+            }
         }
         cn.beta_steps = 0;
         cn.cong_steps = 0;
@@ -472,6 +483,32 @@ pub fn run(el: &mut Elab) -> bool {
         }
     }
     ok
+}
+
+/// A closed cell of type ≡ between maps, as a word of generators (cell.rs),
+/// with the witness checked. None if there is no clause for it.
+fn run_cell(ck: &mut Checker, label: &str, ty: TyId, t: TmId) -> Option<(bool, Option<(TyId, TmId)>)> {
+    let u = ck.st.unfold_tm(t);
+    let mut e = point::Pts::new(ck, true);
+    let r = e.cell_word(u);
+    let steps: Vec<String> = e.steps.iter().map(|(k, n)| format!("{} {}", n, k)).collect();
+    match r {
+        Err(m) if !m.contains("internal") => None,
+        Err(m) => {
+            println!("canon {:<40} no value: {}", label, m);
+            Some((false, None))
+        }
+        Ok((word, v, w)) => {
+            let uty = if u == t { Ok(ty) } else { ck.infer(u) };
+            let g = match (ck.infer(w), uty) {
+                (Ok(g), Ok(ty)) if g == ck.st.ty(Ty::Eqv(ty, u, v)) => Some(g),
+                _ => None,
+            };
+            let good = g.is_some();
+            println!("canon {:<40} the word {}  ({}; witness {})", label, word, if steps.is_empty() { "coherences".into() } else { steps.join(", ") }, if good { "checked by the kernel" } else { "REFUSED by the kernel" });
+            Some((good, g.map(|g| (g, w))))
+        }
+    }
 }
 
 /// A point: its canonical value (point.rs), with the witness checked, and the

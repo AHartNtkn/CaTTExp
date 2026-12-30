@@ -1,13 +1,11 @@
 (* Renaming a pasting sends each declaration to the renamed generator. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
+From CaTTExp.Facts Require Export PlanarAssignmentRows.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import CoherenceDomain PlanarCellImage AssignedCoherenceArguments CoherenceValueRenaming ContractedSCEquivariance
   GeneratorChecks PlanarDeclarationRows PlanarImageFunctor PlanarMapValues PlanarSemanticAction
   SimultaneousWhiskValueImages.
 Import ListNotations.
-
-Definition planar_renaming_values D rho c :=
-  map (rename_generator rho) (planar_identity_assignment D c).
 
 Local Lemma identity_value_at_base D c ins out :
   base_of (view (D c)) = Some (map var ins, var out) ->

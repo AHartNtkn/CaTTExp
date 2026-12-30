@@ -99,13 +99,13 @@ impl Checker {
 
     /// y ⊗ t : (f ◃ t) ; (y ▹ G) → (y ▹ F) ; (g ◃ t), for y : f → g between
     /// maps (W⃗ ▸ B) and t : F → G between maps B → C
-    fn h_ich(&mut self, n: usize) -> R<HeadId> {
-        let key = format!("ps_ich{}", n);
+    fn h_ich(&mut self) -> R<HeadId> {
+        let key = "ps_ich".to_string();
         if let Some(&h) = self.cone_heads.get(&key) {
             return Ok(h);
         }
         let mut g = Gen { vs: vec![] };
-        let ws = self.objs_n(&mut g, n, "x");
+        let ws = self.objs_n(&mut g, 1, "x");
         let star = self.st.star;
         let b = g.v(self, "y", star);
         let mt = self.st.multi(ws, b);
@@ -132,13 +132,14 @@ impl Checker {
 
     pub(crate) fn ich_at(&mut self, y: TmId, t: TmId) -> R<TmId> {
         let (mt, f, f2) = self.cell_of(y)?;
-        let (ws, b) = self.io(mt)?;
+        // several inputs are the one list of them, as where y ⊗ t is written
+        let (ws, b) = self.io_eq(mt)?;
         let (mt2, p, q) = self.cell_of(t)?;
         let (b2, c) = self.io(mt2)?;
         if b2 != [b] {
             return Err("ps: y ⊗ t needs t between maps out of the object where y ends".into());
         }
-        let h = self.h_ich(ws.len())?;
+        let h = self.h_ich()?;
         let mut a = ws;
         a.extend([b, f, f2, y, c, p, q, t]);
         self.coh_at(h, a)

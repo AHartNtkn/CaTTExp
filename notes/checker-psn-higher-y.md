@@ -1,6 +1,6 @@
 # The inverse of y ⊗ t in higher dimensions, in the native checker
 
-*Thread "Build inverses of squares", 2026-12-30. Built and checked for y and t of any dimension, composites t with interchangers included (`checker/src/psn.rs`, `checker/src/cellterm.rs`, vignette 183 parts 4 to 8). Unread.*
+*Thread "Build inverses of squares", 2026-12-30. Built and checked for y and t of any dimension, composites t with interchangers included (`checker/src/psn.rs`, `checker/src/cellterm.rs`, vignette 183 parts 4 to 8). The construction as built, with its checks, is read and holds ([review](reviews/pr4686-inv-y-tensor-t-2026-12-30.md)). That review does not cover Proposition 3.4.1 itself.*
 
 Proposition 3.4.1 gives Inv(y ⊗ t) for every cell y between maps W⃗ → B, from the two entries of Inv(□_t). The checker builds it for y an arrow and t of any dimension (`checker/src/ps.rs`, `checker/src/psn.rs`, vignette 183 parts 1 and 4). For y of dimension 3 and up it uses the arrow case as follows.
 
@@ -40,6 +40,7 @@ The parts v_i and the coherence Y ⊗ r have ends that are composites of several
 - **What a cell is given by.** A generator is a chain u₁ ⊗ … ⊗ u_n, one entry for each step from x₀ to x_n, some of them maps. A cell of dimension k is its set of k-generators and its *frame*: for each level below k, the two sets of generators that are its ends there.
 - **One generator** is one coherence between its ends, over the entries that it uses. Its ends are cells of one dimension less, written in the same way.
 - **More than one generator.** They are done one after the other. Each stands in a larger cell. So it is whiskered at level 1, then at level 2, and so on, by the generators that come before it and after it at that level (`lift`). The whiskers are cells of lower dimension, written in the same way.
+- **The order.** The next generator is any one whose source lies in the boundary reached so far. This never gets stuck. Write c ◁ c′ if a part of the target of c is in the source of c′. The generators of a pasting context have no loop under ◁, and a Gray tensor of such structures has none either (Steiner, *Omega-categories and chain complexes*, 2004). A generator whose source lies in the current boundary has nothing left before it under ◁. So the order found is a linear extension of ◁. A wrong order could only give an error, since `parts` compares the end that it reaches with the one asked for.
 - **Terms that meet.** The ends of each term are the terms that `real` writes for those ends. So two cells that meet have the same term there.
 
 The whiskers have to be written out. As one coherence over the whole context a part would be refused in some cases, because there can be a second cell with the same ends: with a modification b → b′ in the context, both b and b′ fit in a whisker.

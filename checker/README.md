@@ -61,7 +61,7 @@ is taken by main or by an open PR renames its file before merging.
 | 261 | closed loops as words, for `--canon` | "Compute closed terms to canonical form" |
 | 262–269 | attached directed cells, continued: maps of families over an attached arrow, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
 | 270, 271 | interchange inside a composite; maps that preserve entries, with the comparison put in | thread "Fill in more proof steps automatically" |
-| 272–279 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
+| 272–289 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
 
 ## The second check
 

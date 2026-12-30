@@ -427,7 +427,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: carriers over ⋆, terms U(Ψ) of ⋆, Core, universes | yes |
 | §8: "full" as two entries | yes, over an object and over ⋆ |
 | §8: Img; (img) and (fill) | Img is defined; for the two symbols it has a rule for full subobjects |
-| §9: `trunc n` | no: a mark with a filler, in a few cases |
+| §9: `trunc n` | n ≤ 1: the datum (s, ε), a declared one or one it builds (T-cum, T-lim) or finds among registered terms |
 | §10: opaque definitions | yes |
 
 The native checker accepts nothing beyond the kernel: its formers are notation for kernel terms, and what it does not build yet is refused (`checker/README.md`, open issue S94).

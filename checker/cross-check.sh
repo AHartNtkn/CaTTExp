@@ -3,6 +3,7 @@
 # kernel, and run its table of rules (rocq/Kernel/Rules.v) on them.
 #
 #   ./cross-check.sh [FILE.ktt…]     default: the numbered vignettes
+#   CANON=1 ./cross-check.sh [FILE.ktt…]   also the witnesses of `kcheck --canon`
 #
 # It fails if an exported item gets another verdict than kcheck's, unless it is
 # listed in rocq/Tests/replay-known.txt. What the check does and does not show
@@ -36,7 +37,7 @@ printf '%s\n' "$@" | xargs -P 4 -I{} sh -c '
   f=$OUT/$(basename "$1" .ktt)
   imp=client.ktt; [ "$1" = vignettes/100-universe.ktt ] && imp=client.ktt,core
   [ "$1" = vignettes/22-trunc.ktt ] && imp=client.ktt,trunc1
-  ./target/release/kcheck --quiet --rocq "$f.rx" --rocq-imported-lets "$imp" "$1" > /dev/null 2> "$f.export.txt" || true
+  ./target/release/kcheck --quiet ${CANON:+--canon} --rocq "$f.rx" --rocq-imported-lets "$imp" "$1" > /dev/null 2> "$f.export.txt" || true
   if [ ! -s "$f.rx" ]; then echo "$1: nothing was exported"; elif [ "$(stat -c %s "$f.rx")" -gt 200000000 ]; then flock "$OUT/large.lock" "$B/replay" "$f.rx"; else "$B/replay" "$f.rx"; fi > "$f.txt" 2>&1 || echo "$1" >> "$OUT/failed.txt"' _ {}
 cat $(ls "$OUT"/*.txt | grep -v 'export.txt\|failed.txt') | grep -v ', 0 known differences, 0 without an answer, 0 with another verdict' || true
 echo "not exported:"

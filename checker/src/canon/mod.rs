@@ -7,7 +7,10 @@
 //! check, and every auxiliary head it needs goes through the elaborator's
 //! ordinary `coh` and `con` paths.
 //!
-//! What is implemented (the coherence fragment of §2, with (con-β)):
+//! Points, terms of type (⊤, …, ⊤ ▸ A) or ( ▸ A), are evaluated by `point`
+//! (§8 of the note), with every former of the sheet but the entries over ⋆,
+//! (img) and (fill). For any other term, this file does the steps that
+//! (con-β) gives:
 //! - a `con` head J applied at arguments whose last two are u, refl_u is
 //!   a redex: J[τ, u, refl_u] ≡ p[τ] by J_beta[τ];
 //! - arguments are evaluated first, at the locally maximal positions, and
@@ -16,15 +19,14 @@
 //! - steps are composed by a transitivity coherence at the dimension of
 //!   the term.
 //!
-//! Everything else is a value as it is: variables, coherences with no
-//! redex inside, opaque definitions (B4 asks to unfold them first; the
-//! kernel has no unfolding cell, so they are kept), and every former that
-//! `adapter::view` does not know (first and last structures, families:
-//! the clauses of §§2–3 and §6, which wait for those formers).
+//! In such a term everything else is a value as it is: variables, coherences
+//! with no redex inside, opaque definitions, and every former that
+//! `adapter::view` does not know.
 
 pub mod adapter;
-pub mod desc;
-pub mod first;
+pub mod con;
+pub mod point;
+pub mod prod;
 
 use crate::check::Checker;
 use crate::elab::{Def, Elab};
@@ -81,9 +83,6 @@ impl<'a> Canon<'a> {
     }
 
     fn eval_raw(&mut self, t: TmId) -> R<(TmId, Option<TmId>)> {
-        if let Some(r) = self.eval_comp(t)? {
-            return Ok(r);
-        }
         let (args, name, explicit, prim) = match adapter::view(&self.el.ck, t) {
             View::Var | View::Other => return Ok((t, None)),
             View::Coh(h, a) => match self.coh_name(h) {
@@ -408,10 +407,27 @@ impl<'a> Canon<'a> {
 /// `kcheck --canon`: evaluate every accepted `check` item, and have the
 /// kernel check each witness. Returns false if a witness is refused.
 pub fn run(el: &mut Elab) -> bool {
-    let checks = el.checks.clone();
+    // an imported file is evaluated in its own run
+    let own = format!("{}:", el.file);
+    let checks: Vec<_> = el.checks.iter().filter(|c| c.0.starts_with(&own)).cloned().collect();
+    if !el.ck.core.is_empty() {
+        if let Err(e) = el.canon_lemmas() {
+            println!("canon: the lemmas on pairs: {}", e);
+            return false;
+        }
+    }
     let mut cn = Canon::new(el);
     let mut ok = true;
-    for (label, _vs, ty, t) in checks {
+    for (label, vs, ty, t) in checks {
+        if point::is_point_type(cn.ck(), ty) {
+            let (good, wit) = run_point(cn.ck(), &label, t, vs.is_empty());
+            ok &= good;
+            // with --rocq, the witness is exported next to the point
+            if let Some((ty, w)) = wit {
+                cn.el.checks.push((format!("{}+canon", label), vs, ty, w));
+            }
+            continue;
+        }
         cn.beta_steps = 0;
         cn.cong_steps = 0;
         cn.stuck.clear();
@@ -419,8 +435,8 @@ pub fn run(el: &mut Elab) -> bool {
         let res = cn.eval(t);
         match res {
             Err(e) => {
-                println!("canon {:<40} error: {}", label, e);
-                ok = false;
+                println!("canon {:<40} no value: {}", label, e);
+                ok &= !e.contains("internal");
             }
             Ok((_, None)) => {
                 let s = if cn.stuck.is_empty() { String::new() } else { format!("; kept unevaluated: {}", cn.stuck.join(", ")) };
@@ -447,4 +463,39 @@ pub fn run(el: &mut Elab) -> bool {
         }
     }
     ok
+}
+
+/// A point: its canonical value (point.rs), with the witness checked, and the
+/// witness with its type.
+/// Opaque definitions are unfolded first, which the report says (B4).
+fn run_point(ck: &mut Checker, label: &str, t: TmId, closed: bool) -> (bool, Option<(TyId, TmId)>) {
+    let u = ck.st.unfold_tm(t);
+    let mut note = if u == t { String::new() } else { "; opaque definitions unfolded".to_string() };
+    let mut e = point::Pts::new(ck, closed);
+    let r = e.point(u);
+    if matches!(&r, Ok(r) if r.of != u) {
+        note.push_str("; at the point of ⊤ without inputs, since the input ⊤ is not used exactly once");
+    }
+    let steps: Vec<String> = e.steps.iter().map(|(k, n)| format!("{} {}", n, k)).collect();
+    match r {
+        Err(m) => {
+            println!("canon {:<40} no value: {}", label, m);
+            (!m.contains("internal"), None)
+        }
+        Ok(point::Point { of, value: v, wit: None }) => {
+            println!("canon {:<40} a value already: {}{}", label, ck.pp(v), note);
+            (v == of, None)
+        }
+        Ok(point::Point { of: u, value: v, wit: Some(w) }) => {
+            let got = ck.infer(w);
+            let ty = ck.infer(u);
+            let ty = match (got, ty) {
+                (Ok(g), Ok(ty)) if g == ck.st.ty(Ty::Eqv(ty, u, v)) => Some(g),
+                _ => None,
+            };
+            let good = ty.is_some();
+            println!("canon {:<40} value {}  ({}; witness {}){}", label, ck.pp(v), steps.join(", "), if good { "checked by the kernel" } else { "REFUSED by the kernel" }, note);
+            (good, ty.map(|g| (g, w)))
+        }
+    }
 }

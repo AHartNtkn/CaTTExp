@@ -1,20 +1,5 @@
 # Items of checker/vignettes where kcheck and the table of rocq/Kernel/ are known to differ: the name of the item, then the reason.
 # checker/cross-check.sh fails if a listed item agrees, so the line can be removed. See S170 in notes/open-issues.md.
-18-trunc-defined.ktt:144 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-38-betac-arrow.ktt:42 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-38-betac-arrow.ktt:45 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-38-betac-arrow.ktt:48 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-40-trunc-m1-unique.ktt:112 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-40-trunc-m1-unique.ktt:29 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-40-trunc-m1-unique.ktt:36 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-74-use1-level2.ktt:109 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-74-use1-level2.ktt:110 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-74-use1-level2.ktt:111 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-74-use1-level2.ktt:116 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-74-use1-level2.ktt:117 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-74-use1-level2.ktt:118 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
-167-loops-at-the-start-of-a-free-arrow.ktt:38 S178(a): fails at mv at j >= 1, or at a coherence that uses it; the table's is con, the checker's a coherence, as on the sheet
-171-the-walking-arrow-has-one-arrow.ktt:146 S178(a): fails at mv at j >= 1, or at a coherence that uses it; the table's is con, the checker's a coherence, as on the sheet
 180-nested-over-core.ktt:16 S185: a nested signature over Core in a signature that is not over the same Core; the table refuses it until cov_form is repaired
 180-nested-over-core.ktt:17 S185: a nested signature over Core in a signature that is not over the same Core; the table refuses it until cov_form is repaired
 180-nested-over-core.ktt:18 S185: a nested signature over Core in a signature that is not over the same Core; the table refuses it until cov_form is repaired

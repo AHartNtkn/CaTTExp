@@ -392,25 +392,19 @@ impl RExport {
         es.iter().all(|e| ck.ty_globular(e.ty)) && es.iter().any(|e| ck.st.ty_dim(e.ty) >= 1)
     }
 
-    /// The checker's coherences c[e] and mv(c[i]; κ₀, κ₁) for a cell c
-    /// (`arrow_head`). They have names in the Rocq kernel, and there the
-    /// second one is (con) along κ₀ and κ₁, as on the sheet
+    /// The checker's coherence c[e] for a cell c (`arrow_head`), at_arrow in
+    /// the Rocq kernel. The move mv(c[i]; κ₀, κ₁) is written as the plain
+    /// coherence that it is in both (arrow_move in the table, S178)
     fn at_arrow(&mut self, ck: &mut Checker, sc: &Scope, h: HeadId, a: &[TmId]) -> R<Option<usize>> {
-        let moved = if ck.st.head_named(h, &|n| n == "mvi") { true } else if ck.st.head_named(h, &|n| n == "ci") { false } else { return Ok(None) };
-        let n = a.len() - if moved { 8 } else { 4 };
+        if !ck.st.head_named(h, &|n| n == "ci") {
+            return Ok(None);
+        }
+        let n = a.len() - 4;
         let tc = ck.infer(a[n])?;
         let (c, e) = (a[n], &a[n + 1..n + 4]);
         let (tc2, slots) = self.ty_slots(ck, sc, tc)?;
         let k = slots.ok_or("c[i] at a cell between objects")?.1;
         let c = self.tm(ck, sc, c)?;
-        if moved {
-            let bi = ck.interval()?;
-            if e[2] != ck.st.tm(Tm::Sg(SgK::Up(3), bi, vec![])) {
-                return Ok(None);
-            }
-            let xs = self.args(ck, sc, &a[n + 4..])?;
-            return Ok(Some(self.line(format!("M {} {} {}{}", tc2, c, k, join(&xs)))));
-        }
         let te = ck.infer(e[0])?;
         let j = ck.op_parts(te).ok_or("c[e] at a cell that is not between points")?.1;
         let mut xs = vec![self.tm(ck, sc, j)?];
@@ -1042,6 +1036,65 @@ impl RExport {
         }
     }
 
+    /// f(h⃗) with a cell in one slot and maps in others, as a coherence: its
+    /// context is a generic copy of f, the h's and the cell (fresh objects in
+    /// every place, so that the context is a pasting one), its type the
+    /// composite's, and the given parts are its arguments
+    fn beside_head(ck: &mut Checker, a: &[TmId], tys: &[TyId]) -> R<(HeadId, Vec<TmId>)> {
+        // a generic copy of a type of maps or cells; `out` fixes the target
+        // object of the maps under it
+        fn gen(ck: &mut Checker, t: TyId, out: Option<TmId>, g: &mut crate::grpd::Gen, args: &mut Vec<TmId>) -> R<TyId> {
+            let star = ck.st.star;
+            if let Some((ins, o)) = ck.op_parts(t) {
+                let mut gi = vec![];
+                for x in ins.iter().copied().chain(std::iter::once(o).filter(|_| out.is_none())) {
+                    if matches!(ck.st.tmd(x), Tm::MM(Mm::Lst, _)) || ck.infer(x)? != star {
+                        return Err("a cell in a slot beside other maps, with a list among the objects".into());
+                    }
+                    gi.push(g.v(ck, "X", star));
+                    args.push(x);
+                }
+                let go = match out { Some(z) => z, None => gi.pop().unwrap() };
+                return Ok(ck.st.multi(gi, go));
+            }
+            match ck.st.tyd(t).clone() {
+                Ty::Arr(b, x, y) | Ty::Gap(_, b, x, y) => {
+                    let gb = gen(ck, b, out, g, args)?;
+                    let gx = g.v(ck, "s", gb);
+                    args.push(x);
+                    let gy = g.v(ck, "t", gb);
+                    args.push(y);
+                    Ok(match ck.st.tyd(t).clone() {
+                        Ty::Gap(k, ..) => ck.st.ty(Ty::Gap(k, gb, gx, gy)),
+                        _ => ck.st.arr(gb, gx, gy),
+                    })
+                }
+                _ => Err("a cell in a slot beside other maps, of a type the export does not copy".into()),
+            }
+        }
+        let mut g = crate::grpd::Gen { vs: vec![] };
+        let mut args = vec![];
+        let tf = gen(ck, tys[0], None, &mut g, &mut args)?;
+        let (fins, _) = ck.op_parts(tf).ok_or("a cell in a slot beside other maps: f is not a map")?;
+        let gf = g.v(ck, "f", tf);
+        args.push(a[0]);
+        let mut ga = vec![gf];
+        for i in 1..a.len() {
+            if ck.is_slot(a[i]) {
+                let e = ck.slot(fins[i - 1])?;
+                ga.push(e);
+            } else {
+                let t = gen(ck, tys[i], Some(fins[i - 1]), &mut g, &mut args)?;
+                ga.push(g.v(ck, "h", t));
+                args.push(a[i]);
+            }
+        }
+        let t = ck.mm(Mm::Comp, ga);
+        let ty = ck.infer(t)?;
+        let h = ck.gen_head(&g, ty, "beside").map_err(|e| format!("a cell in a slot beside other maps: {}", e))?;
+        Ok((h, args))
+    }
+
     /// Planar substitution. An empty slot is no plug
     fn comp(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId]) -> R<usize> {
         let tys: Vec<TyId> = a.iter().map(|&x| ck.arg_ty(x)).collect::<R<_>>()?;
@@ -1049,7 +1102,10 @@ impl RExport {
         let f = (self.ty(ck, sc, tys[0])?, self.tm(ck, sc, a[0])?);
         if let Some(p) = cell {
             if (1..a.len()).any(|i| i != p && !ck.is_slot(a[i])) {
-                return Err("a cell in a slot beside other maps".into());
+                // the composite is a coherence over a generic copy of its
+                // parts (S180): the table has no plug of a cell beside maps
+                let (h, args) = Self::beside_head(ck, a, &tys)?;
+                return self.coh(ck, sc, h, &args);
             }
             let g = (self.ty(ck, sc, tys[p])?, self.tm(ck, sc, a[p])?);
             if let Ok((pt, x, y)) = ck.cell_parts(tys[p], "") {

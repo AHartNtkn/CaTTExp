@@ -8,7 +8,7 @@
 --   Dl, Dll  : so D has an inverse, by vignette 165.
 --   D1'      : if also D ; D == D, then D == 1.
 --
--- What is used of the coherence rule: as in vignette 92, and xi3 and gm3 of vignette 166, which this imports.
+-- What is used of the coherence rule: as in vignettes 92 and 172.
 import "161-the-factor-is-an-arrow-from-the-identity.ktt"
 import "162-the-reading-is-one-arrow-after.ktt"
 import "164-a-factor-of-a-lift-through-itself-is-invertible.ktt"

@@ -1,5 +1,5 @@
 (* Statements in notes/conjectures/outbox/complete-rocq-formalization.md. *)
-From CaTTExp.Kernel Require Import CompactContext Judgments OperationHeads PastingRules Renaming Scope Unfolding.
+From CaTTExp.Kernel Require Import CompactContext Judgments Notions OperationHeads PastingRules Renaming Scope Unfolding.
 
 (* Thm 1 for the current judgments. Ambient renamings leave the target of a
    complete substitution fixed. Pasting and context contraction are intrinsic
@@ -247,3 +247,26 @@ Definition Thm13 : Prop :=
     (forall J, derivable Σ J -> derivable [] (unfold_registry Σ J)) /\
     (forall J, judgment_operation_head_bound J <= symbol_count ->
       (derivable Σ J <-> derivable [] J)).
+
+(* Thm 25, the groupoid clause at After for both variances. The witness
+   functions supply the projection comparison, the comparison over the base,
+   and the two parts of invertibility of χ at the identity lift. *)
+Definition Thm25_groupoid_after : Type :=
+  { projection : sign -> tm -> tm -> tm -> tm -> tm &
+  { over : sign -> tm -> tm -> tm -> tm -> tm -> tm &
+  { chi_inverse : sign -> tm -> tm -> tm -> tm &
+  { chi_comparison : sign -> tm -> tm -> tm -> tm |
+    forall Σ Γ v E X p c c',
+      definitions_ok Σ ->
+      derivable Σ (j_tm Γ E star) ->
+      derivable Σ (j_tm Γ X star) ->
+      derivable Σ (j_tm Γ p (mapT E X)) ->
+      derivable Σ (j_tm Γ c (fst (grpd 1 1 X))) ->
+      derivable Σ (j_tm Γ c' (snd (grpd 1 1 X) c)) ->
+      let T := comma v After E X p in
+      let a := T 1 in
+      let l := idt (Hom (Some ([T 0], E)) (gap_at After) []) a in
+      let fields := [chi_comparison v E X p; chi_inverse v E X p; over v E X p c c';
+        l; projection v E X p c; a; p; E] in
+      Forall (derivable Σ) (families_ok Γ [Fibration X v After fields])
+  }}}}.

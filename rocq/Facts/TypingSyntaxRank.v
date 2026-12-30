@@ -37,21 +37,49 @@ Fixpoint postcompose_multiplier g fuel : nat :=
   | S fuel => postcompose_seed g + 2*g*postcompose_multiplier g fuel
   end.
 
+(* Charge the numbered transport before substituting any raw boundary.
+   A step pays for the contexts of reflexivity, the substituted second
+   type, and the contractions assembling the two comparison terms. *)
+Definition comma_template_limit := 32768 + 2048*8192.
+
+Definition transport_step_allowance m := 64*S m*S m*m + 64*m + (32*m)*(32*m) + 64.
+
+Fixpoint transport_template_multiplier g depth :=
+  match depth with
+  | 0 => 4
+  | S depth => comma_template_limit +
+      16 * transport_step_allowance (4*g+3 + transport_template_multiplier g depth)
+  end.
+
+Definition transported_prefix_template_limit es :=
+  let g := S (sum_sizes entry_geometry es) in transport_template_multiplier g g.
+
+Definition full_transport_declaration_limit es :=
+  let b := transported_prefix_template_limit es in
+  32 + 16*b + (b+2)*(b+3).
+
 Definition entry_prefix_multiplier (e : entry) (es : list entry) : nat :=
   if reads_prefix e then
     let g := S (sum_sizes entry_geometry es) in
     match e with
     | over _ => S (2 * postcompose_multiplier g (2+g))
-    | _ => Nat.pow (S g) (S g)
+    | over_cell_first _ _ => S (transported_prefix_template_limit es)
+    | over_cell _ _ _ _ => full_transport_declaration_limit es
+    | _ => 0
     end
   else 0.
+
+(* The full transport comparison substitutes its own first part into
+   the second type and also uses it in the moving term. *)
+Definition entry_prefix_charge_basis (e : entry) own prefix :=
+  match e with over_cell _ _ _ _ => S (prefix + own) | _ => S prefix end.
 
 Fixpoint signature_prefix_rank (weight : entry -> nat) (es : list entry) : nat :=
   match es with
   | [] => 0
   | e :: es =>
       let prefix := signature_prefix_rank weight es in
-      weight e + entry_prefix_multiplier e es * S prefix + prefix
+      weight e + entry_prefix_multiplier e es * entry_prefix_charge_basis e (weight e) prefix + prefix
   end.
 
 Section SyntaxRank.

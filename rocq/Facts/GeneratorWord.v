@@ -2,12 +2,7 @@
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import KernelPieces PastingOrder PieceGapLabels.
 From CaTTExp.FreeStructure Require Import DirectedComplex GlobeComplex PlanarPieces.
-
-Fixpoint relabel (label : nat -> nat) (T : tree) : gcell :=
-  match T with
-  | Edge X => GE X
-  | Vertex _ _ Y Ts => GN (label Y) (map (relabel label) Ts)
-  end.
+From CaTTExp.FreeStructure Require Export PlanarRowReadout.
 
 Theorem relabel_generator T label :
   vertex_assignment T label -> generator_labels T (relabel label T).

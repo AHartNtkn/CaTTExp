@@ -139,20 +139,20 @@ Theorem connected_piece_identity_the_cell k (x y : cells k) A t u :
   piece_cell_equal D cut typed g valid_gap k x y ->
   base_of (view A) = Some (map var (tree_inputs cut), var (root cut)) ->
   levels A = k ->
-  value_of D xs t (PieceFillers.kernel_top D T cut ambient connected g valid_gap k x) ->
-  value_of D xs u (PieceFillers.kernel_top D T cut ambient connected g valid_gap k y) ->
+  value_of D xs t (PlanarRowReadout.kernel_top D T cut ambient connected g valid_gap k x) ->
+  value_of D xs u (PlanarRowReadout.kernel_top D T cut ambient connected g valid_gap k y) ->
   let identity : cells (S k) := (fst x, nu_identity K k (snd x)) in
   piece_cell_filler D cut typed g valid_gap k x y identity /\
   (forall w : cells (S k), piece_cell_filler D cut typed g valid_gap k x y w ->
     piece_cell_equal D cut typed g valid_gap (S k) w identity) /\
-  PieceFillers.kernel_top D T cut ambient connected g valid_gap (S k) identity = [] /\
+  PlanarRowReadout.kernel_top D T cut ambient connected g valid_gap (S k) identity = [] /\
   the_cell D xs (cell To g A t u) [].
 Proof.
   intros equal base dimension source_value target_value.
   destruct (connected_piece_identity k x y equal) as [fills unique].
   split; [exact fills|]. split; [exact unique|].
   split.
-  - unfold PieceFillers.kernel_top, nu_identity. cbn [fst snd proj1_sig].
+  - unfold PlanarRowReadout.kernel_top, nu_identity. cbn [fst snd proj1_sig].
     destruct (proj2_sig (snd x)) as [_ _ _ _ above].
     rewrite above by apply Nat.lt_succ_diag_r.
     reflexivity.

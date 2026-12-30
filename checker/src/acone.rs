@@ -81,7 +81,7 @@ impl Checker {
     }
 
     /// k′_v := det_v(k)⁻¹ ; k_v : 1 ; σ_v ≡ k_W ; τ_v
-    fn ac_kprime(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], k: &[TmId], v: usize) -> R<TmId> {
+    pub(crate) fn ac_kprime(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], k: &[TmId], v: usize) -> R<TmId> {
         let d = self.cone_det_at(b, sg, tau, k, v, false)?;
         let ds = self.esym1(d)?;
         self.etr_any(ds, k[v])
@@ -187,7 +187,7 @@ impl Checker {
     }
 
     /// G1 : refl ≡ k′_v(1_σ), from (nat-β) of det_v's C′ (det_v(1) ≡ (nat-β))
-    fn ac_g1(&mut self, b: StructureId, sg: &[TmId], one: &[TmId], v: usize) -> R<TmId> {
+    pub(crate) fn ac_g1(&mut self, b: StructureId, sg: &[TmId], one: &[TmId], v: usize) -> R<TmId> {
         let d = self.cone_det_at(b, sg, sg, one, v, false)?;
         let Tm::Sg(SgK::Nat(c2), bj, da) = self.st.tmd(d).clone() else { return Err("internal: ac_g1".into()) };
         let base = *da.last().unwrap();
@@ -1100,7 +1100,7 @@ impl Checker {
     }
 
     /// d⁻¹ ; (d ; r) ≡ r
-    fn ac_cancel(&mut self, d: TmId, r: TmId) -> R<TmId> {
+    pub(crate) fn ac_cancel(&mut self, d: TmId, r: TmId) -> R<TmId> {
         let hd = self.mf_head("ac_cancel", &mut |ck, gn| {
             let s = ck.st.star;
             let p = gn.v(ck, "P", s);

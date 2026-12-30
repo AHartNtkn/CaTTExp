@@ -14,7 +14,7 @@ Local Abbreviation xs := (seq 0 (length Γ)).
 Context (names : Permutation (tree_vars T) xs).
 Context (S : tree) (cut : connected_subtree S T) (g : nat) (bound : g <= length (tree_inputs S)).
 Local Abbreviation cells := (connected_piece_cells D T ambient S cut g bound).
-Local Abbreviation top := (PieceFillers.kernel_top D T S ambient cut g bound).
+Local Abbreviation top := (PlanarRowReadout.kernel_top D T S ambient cut g bound).
 Local Abbreviation read := (semantic_piece_row D T S ambient cut g bound).
 
 Theorem represented_piece_endpoint B t (x : cells (levels B)) :

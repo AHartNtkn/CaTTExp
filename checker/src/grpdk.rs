@@ -12,7 +12,7 @@
 //! C/⟦D¹⟧. Vignette 212 derives each of the two forms at k = 1 from the other.)
 //!
 //! **use_k.** A cell θ of level k in the last gap of (W⃗ ▸ C) is a structure σ
-//! of Δ_k(C) on lst(W⃗). Let h := [σ] : σ → υ. For each entry e of Δ_k(C)
+//! of Δ_k(C) on W, if W⃗ is one object W. Let h := [σ] : σ → υ. For each entry e of Δ_k(C)
 //! after W, (nat) gives the cell
 //!
 //! ```text
@@ -25,6 +25,10 @@
 //! by (coh), from the datum, and then θ has it: over a generic context in which
 //! the right sides are variables, the N contract and both sides are θ
 //! (`sandwich`). The construction is the same at every k, and no rule is added.
+//!
+//! That is `one_input_inv`, for level k and maps W → C. Several inputs and levels
+//! above k go through the cube of θ (grpd3.rs): its cell of level k is curried k
+//! times, to a map followed by a cell with one input (`curried_inv`).
 
 use crate::check::Checker;
 use crate::grpd::Gen;
@@ -109,8 +113,8 @@ impl Checker {
         self.inv_coh(ev).map_err(|e| format!("{} has no grpd {} datum here, and Inv(ev_{}) is not reached: {}", self.pp(c), k, k, e))
     }
 
-    /// k, if t is a cell of level k ≥ 2 in the last gap into a variable with
-    /// the grpd_k datum
+    /// k, if t is a cell of level ≥ k in the last gap into a variable with the
+    /// grpd_k datum, k ≥ 2
     pub(crate) fn grpdk_level(&mut self, t: TmId) -> R<Option<u32>> {
         if self.grpd_datum.values().all(|d| d.0 == 1) {
             return Ok(None);
@@ -127,7 +131,7 @@ impl Checker {
         let Some((ins, c)) = self.op_parts(mt) else { return Ok(None) };
         let Tm::Var(v) = self.st.tmd(c) else { return Ok(None) };
         match self.grpd_datum.get(v) {
-            Some(&(k, _, _)) if k >= 2 && k as usize == ps.len() && !ins.is_empty() => Ok(Some(k)),
+            Some(&(k, _, _)) if k >= 2 && k as usize <= ps.len() && !ins.is_empty() => Ok(Some(k)),
             _ => Ok(None),
         }
     }
@@ -154,56 +158,9 @@ impl Checker {
         self.datum_entries(t, r).map(Some)
     }
 
-    // ---------------------------------------------------------------
-    // a cell moved along ≡ cells at each level of its boundary, over W → C
-
-    /// d levels s, s′, ks : (s moved along the levels below) ≡ s′, and t, t′,
-    /// kt; then m. Returns the levels, m, and the last s′, t′
-    fn kmv_ctx(&mut self, g: &mut Gen, d: usize) -> R<(Vec<Pair>, TmId, Pair)> {
-        let (_, _, mt) = self.gmaps(g, 1);
-        let (mut ty, mut ty2) = (mt, mt);
-        let (mut lv, mut ends) = (vec![], None);
-        for j in 0..d {
-            let mut x = vec![];
-            for nm in ["s", "t"] {
-                let s = g.v(self, &format!("{}{}", nm, j), ty);
-                let s2 = g.v(self, &format!("{}{}'", nm, j), ty2);
-                let ms = self.kmv(&lv, s)?;
-                let kt = self.eqv_of(ms, s2)?;
-                x.push((s, s2, g.v(self, &format!("k{}{}", nm, j), kt)));
-            }
-            ty = self.st.arr(ty, x[0].0, x[1].0);
-            ty2 = self.st.arr(ty2, x[0].1, x[1].1);
-            lv.push((x[0].2, x[1].2));
-            ends = Some((x[0].1, x[1].1));
-        }
-        let m = g.v(self, "m", ty);
-        Ok((lv, m, ends.ok_or("internal: use_k: a move of a map")?))
-    }
-
+    /// m moved along the levels lv (grpd3.rs), or m itself if there are none
     fn kmv(&mut self, lv: &[Pair], m: TmId) -> R<TmId> {
-        let d = lv.len();
-        match lv {
-            [] => return Ok(m),
-            [(a, b)] => return self.mv(m, *a, *b),
-            _ => {}
-        }
-        let h = self.head_kept(format!("gk_mv{}", d), |ck| {
-            let mut g = Gen { vs: vec![] };
-            let (_, _, (s, t)) = ck.kmv_ctx(&mut g, d)?;
-            let ts = ck.infer(s)?;
-            let ty = ck.st.arr(ts, s, t);
-            ck.gen_head(&g, ty, "mvd")
-        })?;
-        let (mt, ps) = self.sph(m)?;
-        let (mut a, c) = self.io_eq(mt)?;
-        a.push(c);
-        for (&(ks, kt), &(x, y)) in lv.iter().zip(&ps) {
-            let (x2, y2) = (self.eq_ends(ks)?.2, self.eq_ends(kt)?.2);
-            a.extend([x, x2, ks, y, y2, kt]);
-        }
-        a.push(m);
-        self.coh_at(h, a)
+        if lv.is_empty() { Ok(m) } else { self.mvd(lv, m) }
     }
 
     // ---------------------------------------------------------------
@@ -342,9 +299,139 @@ impl Checker {
         Ok(s)
     }
 
-    /// Inv(θ) for θ of level k ≥ 2 in the last gap of (W⃗ ▸ C), from C's
-    /// grpd_k datum
+    /// Inv(θ) for θ of level ≥ k in the last gap of (W⃗ ▸ C), from C's grpd_k
+    /// datum, k ≥ 2
     pub(crate) fn grpdk_inv(&mut self, th: TmId, k: u32) -> R<Pair> {
+        let (mt, ps) = self.sph(th)?;
+        if ps.len() == k as usize && self.io(mt)?.0.len() == 1 {
+            self.one_input_inv(th, k)
+        } else {
+            self.cube_inv(th, k as usize)
+        }
+    }
+
+    /// Inv of the cell z = M[–, …, –, i, …, i] of level k in the last gap of
+    /// (V⃗ ▸ C), where M : (V⃗, I, …, I ▸ C) is the cube of a cell. M is U : (R, I,
+    /// …, I ▸ C) after its currying ĥ : (V⃗ ▸ R), R := C/I/…/I, so z is U[–, i, …,
+    /// i] after ĥ, up to one move, and U[–, i, …, i] has one input
+    pub(crate) fn curried_inv(&mut self, nm: &crate::grpd3::CubeName, z: TmId, k: usize) -> R<Pair> {
+        let m = *nm.cells.last().ok_or("internal: use_k: a cube")?;
+        let (mt, _) = self.sph(m)?;
+        let (all, c) = self.io(mt)?;
+        let n = all.len() - k;
+        let [iu, x0, x1, i] = self.ival()?;
+        let (mut cur, mut out, mut u, mut r) = (m, c, None, None);
+        for j in (0..k).rev() {
+            let h = self.st.tm(Tm::MM(Mm::CutC(Row::R), vec![cur]));
+            self.infer(h)?;
+            let rho = self.st.tm(Tm::Res(ResK::Cell(Row::R), vec![cur]));
+            self.infer(rho)?;
+            let ev = self.mm(Mm::EvR, vec![iu, out]);
+            let res = self.mm(Mm::RRes, vec![out, iu]);
+            if let (Some(u0), Some(r0)) = (u, r) {
+                let hd = self.curry_head(n, j, k)?;
+                let mut a = all.clone();
+                a.extend([res, out, c, ev, u0, h, cur, rho, m, r0]);
+                u = Some(self.first_after(u0, ev, &vec![iu; k - j - 1])?);
+                r = Some(self.coh_at(hd, a)?);
+            } else {
+                (u, r) = (Some(ev), Some(rho));
+            }
+            (cur, out) = (h, res);
+        }
+        let (u, r) = (u.ok_or("internal: use_k: no input I")?, r.ok_or("internal: use_k: no input I")?);
+        let zu = *self.cube_z(u, &[out], &vec![iu; k], &vec![i; k])?.last().ok_or("internal: use_k: a cube")?;
+        let iz = self.one_input_inv(zu, k as u32)?;
+        let x = self.wmap(zu, cur, true)?;
+        let ix = self.inv_with(x, zu, iz)?;
+        let key = format!("gk_curried{}_{}", n, k);
+        let mv = match self.psn_moves.get(&key) {
+            Some(s) => s.clone(),
+            None => {
+                let mut g = Gen { vs: vec![] };
+                let star = self.st.star;
+                let vs = self.objs_n(&mut g, n, "V");
+                let js = self.objs_n(&mut g, k, "J");
+                let (rv, cv) = (g.v(self, "R", star), g.v(self, "C", star));
+                let t = self.st.multi(vs.clone(), rv);
+                let h = g.v(self, "h", t);
+                let t = self.st.multi([vec![rv], js.clone()].concat(), cv);
+                let uv = g.v(self, "u", t);
+                let t = self.st.multi([vs.clone(), js.clone()].concat(), cv);
+                let mm = g.v(self, "M", t);
+                let l = self.first_after(uv, h, &js)?;
+                let t = self.eqv_of(l, mm)?;
+                g.v(self, "r", t);
+                let mut es = vec![];
+                for (j, &o) in js.iter().enumerate() {
+                    es.push(self.points(&mut g, o, &format!("p{}", j)).2);
+                }
+                let zu = *self.cube_z(uv, &[rv], &js, &es)?.last().unwrap();
+                let x = self.wmap(zu, h, true)?;
+                let y = *self.cube_z(mm, &vs, &js, &es)?.last().unwrap();
+                let s = self.sandwich(&g, x, y).map_err(|e| format!("the move from the curried cube: {}", e))?;
+                self.psn_moves.insert(key, s.clone());
+                s
+            }
+        };
+        let mut a = all;
+        a.extend([out, c, cur, u, m, r]);
+        for _ in 0..k {
+            a.extend([x0, x1, i]);
+        }
+        let r = self.inv_sandwich(&mv, &a, x, ix)?;
+        let (t, z0, z1) = self.cell_of(z)?;
+        if self.infer(r.0)? != self.st.ty(Ty::Eqv(t, z0, z1)) {
+            return Err("internal: use_k: the curried cube is another cell".into());
+        }
+        Ok(r)
+    }
+
+    /// x with y in its first slot, and identities at the inputs js after it
+    fn first_after(&mut self, x: TmId, y: TmId, js: &[TmId]) -> R<TmId> {
+        let mut a = vec![x, y];
+        for &j in js {
+            a.push(self.slot(j)?);
+        }
+        let r = self.mcomp_canon(a)?;
+        self.infer(r)?;
+        Ok(r)
+    }
+
+    /// u : (R, J_{j+1}, … ▸ C), v : (R′, J_j ▸ R), h : (V⃗, J_0, …, J_{j−1} ▸ R′), ρ :
+    /// v after h ≡ q, r : u after q ≡ M  ⟹  (u after v) after h ≡ M
+    fn curry_head(&mut self, n: usize, j: usize, k: usize) -> R<HeadId> {
+        self.head_kept(format!("gk_curry{}_{}_{}", n, j, k), |ck| {
+            let mut g = Gen { vs: vec![] };
+            let star = ck.st.star;
+            let vs = ck.objs_n(&mut g, n, "V");
+            let js = ck.objs_n(&mut g, k, "J");
+            let [r2, r1, c] = ["R'", "R", "C"].map(|x| g.v(ck, x, star));
+            let t = ck.st.multi(vec![r2, js[j]], r1);
+            let v = g.v(ck, "v", t);
+            let t = ck.st.multi([vec![r1], js[j + 1..].to_vec()].concat(), c);
+            let u = g.v(ck, "u", t);
+            let t = ck.st.multi([vs.clone(), js[..j].to_vec()].concat(), r2);
+            let h = g.v(ck, "h", t);
+            let t = ck.st.multi([vs.clone(), js[..=j].to_vec()].concat(), r1);
+            let q = g.v(ck, "q", t);
+            let l = ck.first_after(v, h, &js[j..=j])?;
+            let t = ck.eqv_of(l, q)?;
+            g.v(ck, "rho", t);
+            let t = ck.st.multi([vs, js.clone()].concat(), c);
+            let m = g.v(ck, "M", t);
+            let l = ck.first_after(u, q, &js[j + 1..])?;
+            let t = ck.eqv_of(l, m)?;
+            g.v(ck, "r", t);
+            let uv = ck.first_after(u, v, &js[j + 1..])?;
+            let l = ck.first_after(uv, h, &js[j..])?;
+            let t = ck.eqv_of(l, m)?;
+            ck.gen_head(&g, t, "curry")
+        })
+    }
+
+    /// Inv(θ) for θ of level k ≥ 2 between maps W → C, from C's grpd_k datum
+    fn one_input_inv(&mut self, th: TmId, k: u32) -> R<Pair> {
         let (mt, ps) = self.sph(th)?;
         let (w, c) = self.io_eq(mt)?;
         let dat = self.grpdk_datum_of(c, k)?;

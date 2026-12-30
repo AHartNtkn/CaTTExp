@@ -19,6 +19,7 @@ use crate::syntax::*;
 use crate::fxmap::{HashMap, New};
 use std::time::Instant;
 
+mod draw;
 mod rw;
 
 pub enum Def {
@@ -123,6 +124,8 @@ pub struct Elab {
     /// --opaque-all: every typed `let` outside an explicit opaque block is made opaque as
     /// soon as it is checked (an experiment: which proofs use unfoldings)
     pub opaque_all: bool,
+    /// --draw: print the 2-cells of each item as string diagrams
+    pub draw: bool,
 }
 
 type R<T> = Result<T, String>;
@@ -130,8 +133,8 @@ type R<T> = Result<T, String>;
 /// Does elaborating `e` need its expected type (a hole or a match in it)?
 pub fn needs_want(e: &Expr) -> bool {
     match e {
-        Expr::Hole(_) | Expr::Match(..) => true,
-        Expr::App(n, _, _) if n == "rw" => true,
+        Expr::Hole(_) | Expr::Match(..) | Expr::Draw(..) | Expr::Drag(_) => true,
+        Expr::App(n, g, _) if n == "rw" || (n == "rewrite" && g.len() == 1 && g[0].len() == 1) => true,
         Expr::App(_, g, _) => g.iter().flatten().any(needs_want),
         _ => false,
     }
@@ -287,6 +290,7 @@ impl Elab {
             unfold_opaque: false,
             unfold_out: vec![],
             opaque_all: false,
+            draw: false,
         }
     }
 
@@ -793,8 +797,19 @@ impl Elab {
         match t {
             Type::Star => Ok(self.ck.st.star),
             Type::Arr(a, b) => {
-                let s = self.expr(a)?;
-                let u = self.expr(b)?;
+                // a drawing takes its ends from the other side
+                let (s, u) = match (a, b) {
+                    (Expr::Draw(..), b) if !matches!(b, Expr::Draw(..)) => {
+                        let u = self.expr(b)?;
+                        let tu = self.ck.infer(u)?;
+                        (self.expr_want(a, Some(tu))?, u)
+                    }
+                    _ => {
+                        let s = self.expr(a)?;
+                        let ts = self.ck.infer(s)?;
+                        (s, if matches!(b, Expr::Draw(..)) { self.expr_want(b, Some(ts))? } else { self.expr(b)? })
+                    }
+                };
                 let ts = self.ck.infer(s)?;
                 let u = self.at_type(u, ts)?;
                 Ok(self.ck.st.arr(ts, s, u))
@@ -1555,7 +1570,7 @@ impl Elab {
             _ if self.is_first(b) => self.ck.sig_entries(b)?.1.iter().map(|e| e.ty).collect(),
             _ => return self.exprs(es_in),
         };
-        // the entries of an Inv or a grpd₁ datum in Δ may be left out: they
+        // the entries of an Inv or a grpd_k datum in Δ may be left out: they
         // are filled from the datum of the term they are about, as a let's
         // implicit data are
         let data = self.ck.sig_data(b)?;
@@ -1570,9 +1585,9 @@ impl Elab {
                 if data.iter().any(|x| x.1 + 1 == j) {
                     continue;
                 }
-                if let Some(&(i, _)) = data.iter().find(|x| x.1 == j) {
+                if let Some(&(i, _, lv)) = data.iter().find(|x| x.1 == j) {
                     let t = m[i];
-                    let (c, d) = if es[i] == self.ck.st.star { self.ck.grpd1_datum_of(t) } else { self.ck.inv_coh(t) }
+                    let (c, d) = if lv > 0 { self.ck.grpdk_datum_of(t, lv) } else { self.ck.inv_coh(t) }
                         .map_err(|e| format!("a structure of this signature needs the datum of {}: {}", self.ck.pp(t), e))?;
                     m.extend([c, d]);
                     continue;
@@ -1756,6 +1771,9 @@ impl Elab {
                 let r = self.glue_entries(b, cl).and_then(|(es, names, stars)| self.sig_term(Some(false), es, names, stars));
                 r.map_err(|e| if e.starts_with("line ") { e } else { format!("line {}: {}", line, e) })
             }
+            Expr::Draw(h, rows, line) => self.draw_expr(*h, rows, *line, None),
+            Expr::Drag(line) if self.lookup("drag").is_some() || self.defs.contains_key("drag") => self.expr(&Expr::Id("drag".into(), *line)),
+            Expr::Drag(line) => Err(format!("line {}: drag needs a known type, from one layout to another", line)),
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
             Expr::Sub(n, args, line) => {
                 if let Some(m) = self.notation.get(n) {
@@ -2896,6 +2914,25 @@ impl Elab {
                 }
                 Ok(t)
             }
+            (Expr::Draw(h, rows, line), w) => self.draw_expr(*h, rows, *line, w),
+            (Expr::Drag(line), Some(w)) if self.lookup("drag").is_none() && !self.defs.contains_key("drag") => {
+                let (t, n) = self.ck.drag_cell(w).map_err(|x| format!("line {}: {}", line, x))?;
+                if self.goals {
+                    self.push_report(format!("drag at line {}: {} interchange{}", line, n, if n == 1 { "" } else { "s" }));
+                }
+                Ok(t)
+            }
+            (Expr::App(n, g, line), Some(w)) if n == "rewrite" && g.len() == 1 && g[0].len() == 1 && !self.defs.contains_key(n) => {
+                let (r, row) = match &g[0][0] {
+                    Expr::App(a, h, _) if a == "at" && h.len() == 2 && h[0].len() == 1 && h[1].len() == 1 && self.lookup("at").is_none() && !self.defs.contains_key("at") => match &h[0][0] {
+                        Expr::Id(k, _) if k.parse::<usize>().is_ok_and(|k| k > 0) => (&h[1][0], k.parse().ok()),
+                        _ => return Err(format!("line {}: at(row; R) takes a number ≥ 1 and a cell", line)),
+                    },
+                    r => (r, None),
+                };
+                let r = self.expr(r)?;
+                self.ck.rewrite_cell(w, r, row).map_err(|x| format!("line {}: {}", line, x))
+            }
             (Expr::App(n, g, line), Some(w)) if n == "rw" => self.rw_expr(g, *line, w),
             (Expr::Match(b, cl, line), Some(w)) => self.match_lift(b, cl, w).map_err(|x| {
                 if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) }
@@ -3605,15 +3642,14 @@ impl Elab {
 
     /// Read one of the checker's own files, after its own prelude. Nothing
     /// that the user has written is in scope. Afterwards `self.defs` holds
-    /// the names of the two files; returned are the prelude's names and the
-    /// user's definitions, which the caller puts back
-    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<(Vec<String>, HashMap<String, Def>)> {
+    /// the names of the two files; returned are the user's definitions, which
+    /// the caller puts back
+    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<HashMap<String, Def>> {
         let n = self.results.len();
         let file = self.file.clone();
         let mine = std::mem::take(&mut self.defs);
         let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
         let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
-        let prelude: Vec<String> = self.defs.keys().cloned().collect();
         if r.is_ok() {
             (self.in_own, self.in_core) = (true, name == "core");
             r = self.run_source(src, &dir.join(name));
@@ -3624,7 +3660,7 @@ impl Elab {
         if let Some(e) = self.results[n..].iter().find(|r| !r.ok) {
             return Err(format!("{}.ktt:{}: {}", name, e.line, e.msg));
         }
-        Ok((prelude, mine))
+        Ok(mine)
     }
 
     /// `Trunc(C, 1)`: the file src/trunc1.ktt, which the checker carries. The
@@ -3633,8 +3669,8 @@ impl Elab {
         if !self.ck.trunc1.is_empty() {
             return Ok(());
         }
-        let (_, mine) = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
-        for n in ["P3", "A1", "d1", "fill1"] {
+        let mine = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
+        for n in ["P3", "A1", "d1", "fill1", "use2c", "use2d"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.trunc1.insert(n, (params.clone(), *body)),
                 _ => return Err(format!("trunc1.ktt has no {}", n)),
@@ -3651,7 +3687,7 @@ impl Elab {
         }
         // Both files are part of the checker, and nothing that the user has
         // written is in scope: a symbol says what these two files say
-        let (prelude, mine) = self.run_own(dir, "core", include_str!("core.ktt"))?;
+        let mine = self.run_own(dir, "core", include_str!("core.ktt"))?;
         for n in ["Core", "proj1", "proj2", "Tensor"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.core.insert(n, (params.clone(), *body)),
@@ -3660,16 +3696,11 @@ impl Elab {
         }
         // names that a user's file may want for itself
         for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed", "asr", "bk", "mv_in", "mv_out",
-            "om1", "om2", "om3", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
+            "om1", "om2", "om2_beta", "om3", "om3_beta", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
             self.defs.remove(n);
         }
-        // the names of core.ktt are new, and for the others the user's
-        // definitions stay
-        for (n, d) in mine {
-            if prelude.contains(&n) || !self.defs.contains_key(&n) {
-                self.defs.insert(n, d);
-            }
-        }
+        // a name that the user has defined before the import keeps its meaning
+        self.defs.extend(mine);
         Ok(())
     }
 
@@ -3679,28 +3710,49 @@ impl Elab {
         if self.ck.core.contains_key("puniq") {
             return Ok(());
         }
+        let l = self.lemmas(include_str!("canon/pairs.ktt"), "pairs.ktt", &["puniq"])?;
+        self.ck.core.extend(l);
+        Ok(())
+    }
+
+    /// The lemmas of canon/over.ktt on points of families, for both sides:
+    /// `over.NAME` for `before`, `after.NAME` for the other one
+    pub fn over_lemmas(&mut self) -> R<()> {
+        let names = ["over.TR", "over.SY", "over.WL", "over.WR", "over.START", "over.PULL", "over.MVS", "over.MVF", "over.POB", "over.PKE", "over.PKB", "over.ASE", "over.MOVG", "over.LET1", "over.LET1I"];
+        let src = include_str!("canon/over.ktt");
+        let l = self.lemmas(src, "over.ktt", &names)?;
+        self.ck.core.extend(l);
+        let after: String = src.lines().filter(|l| !l.starts_with("coh ab0 ")).map(|l| l.replace("->[0]", "->").replace("; before)", ")").replace("ab0(", "abs(") + "\n").collect();
+        let l = self.lemmas(&after, "over.ktt", &["after.LET1", "after.LET1I"])?;
+        self.ck.core.extend(l);
+        Ok(())
+    }
+
+    /// Check a file of lemmas after the prelude, apart from the definitions of
+    /// the user, and return the ones with these names (after the last dot)
+    fn lemmas(&mut self, src: &str, file: &str, names: &[&'static str]) -> R<Vec<(&'static str, (Vec<VarId>, TmId))>> {
         let n = self.results.len();
-        let (file, defs) = (self.file.clone(), std::mem::take(&mut self.defs));
+        let (own, defs) = (self.file.clone(), std::mem::take(&mut self.defs));
         let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
         let checks = self.checks.len();
         let dir = std::path::Path::new("");
         let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
         if r.is_ok() {
-            r = self.run_source(include_str!("canon/pairs.ktt"), &dir.join("pairs.ktt"));
+            r = self.run_source(src, &dir.join(file));
         }
         let mine = std::mem::replace(&mut self.defs, defs);
-        (self.sections, self.opaques, self.file) = (sections, opaques, file);
+        (self.sections, self.opaques, self.file) = (sections, opaques, own);
         self.checks.truncate(checks);
-        let bad = self.results[n..].iter().find(|r| !r.ok).map(|e| format!("pairs.ktt:{}: {}", e.line, e.msg));
+        let bad = self.results[n..].iter().find(|r| !r.ok).map(|e| format!("{}:{}: {}", file, e.line, e.msg));
         self.results.truncate(n);
         r?;
-        match (bad, mine.get("puniq")) {
-            (None, Some(Def::Let { params, body, .. })) => {
-                self.ck.core.insert("puniq", (params.clone(), *body));
-                Ok(())
-            }
-            (e, _) => Err(e.unwrap_or("pairs.ktt has no puniq".into())),
+        if let Some(e) = bad {
+            return Err(e);
         }
+        names.iter().map(|&k| match mine.get(k.rsplit('.').next().unwrap_or(k)) {
+            Some(Def::Let { params, body, .. }) => Ok((k, (params.clone(), *body))),
+            _ => Err(format!("{} has no {}", file, k)),
+        }).collect()
     }
 
     fn run_source(&mut self, src: &str, path: &std::path::Path) -> R<()> {
@@ -3713,7 +3765,7 @@ impl Elab {
             self.load_families(&dir)?;
         }
         // a registered datum may be one of trunc 1
-        if parser.trunc1 || src.lines().any(|l| l.trim().starts_with("-- kcheck: trunc-datum ")) {
+        if parser.trunc1 || src.lines().any(|l| ["trunc-datum ", "trunc-lim "].iter().any(|d| l.trim().strip_prefix("-- kcheck: ").is_some_and(|r| r.starts_with(d)))) {
             self.import_trunc1(&dir)?;
         }
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
@@ -3724,6 +3776,8 @@ impl Elab {
         self.ck.surface = src.lines().any(|l| l.trim() == "-- kcheck: surface");
         self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
         let data: Vec<(String, String)> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-datum ")?.trim().split_once(' ').map(|(a, b)| (a.to_string(), b.trim().to_string()))).collect();
+        let lim1 = src.lines().find_map(|l| l.trim().strip_prefix("-- kcheck: trunc-lim ")).map(|l| l.trim().to_string());
+        let mut lim1_left = crate::tlimone::LIM1.len();
         for it in items {
             if matches!(&it, Item::Import(f) if f == "core") {
                 self.import_core(&dir)?;
@@ -3771,6 +3825,14 @@ impl Elab {
             if let Item::Let { name, line, .. } = &it {
                 if let Some((sn, en)) = data.iter().find(|d| ok && &d.1 == name) {
                     self.register_datum(sn, en).map_err(|e| format!("line {}: trunc-datum {} {}: {}", line, sn, en, e))?;
+                }
+            }
+            if let (Item::Let { name, .. }, Some(pre), true) = (&it, &lim1, ok) {
+                if name.strip_prefix(pre.as_str()).is_some_and(|n| crate::tlimone::LIM1.contains(&n)) {
+                    lim1_left -= 1;
+                    if lim1_left == 0 {
+                        self.register_lim1(pre)?;
+                    }
                 }
             }
             if let (Item::Let { name, .. }, Some(blk)) = (&it, self.opaques.last_mut()) {
@@ -3888,6 +3950,18 @@ impl Elab {
         Err(format!("{} is not the first part of a datum of trunc n, n ≤ 1", sn))
     }
 
+    /// S74: the lemmas for (T-lim) at n = 1, checked lets. What the checker
+    /// builds from them is inferred like any term, so no type is trusted here
+    fn register_lim1(&mut self, pre: &str) -> R<()> {
+        for n in crate::tlimone::LIM1 {
+            match self.defs.get(&format!("{}{}", pre, n)) {
+                Some(Def::Let { params, body, .. }) => self.ck.trunc_lim1.insert(n, (params.clone(), *body)),
+                _ => return Err(format!("trunc-lim: {}{} is not a let", pre, n)),
+            };
+        }
+        Ok(())
+    }
+
     fn item(&mut self, it: &Item) {
         self.datum_snap.clear();
         let t0 = Instant::now();
@@ -3945,6 +4019,11 @@ impl Elab {
         self.ck.last_trw = match term { Some(t) => self.ck.trunc_provenance(t), None => [0; 6] };
         let r = stats::measure(&self.ck, &mut self.sizes, with_dag, &self.file, &name, line, ok, expect_fail, msg, term, ty, elapsed, &c0);
         self.results.push(r);
+        if self.draw && ok && !expect_fail && matches!(it, Item::Let { .. } | Item::Check { .. }) {
+            if let Some(s) = ty.and_then(|ty| self.ck.draw_report(term, ty)) {
+                self.results.last_mut().unwrap().reports.push(s);
+            }
+        }
         if sweep_now {
             self.sweep_item(it, &name, line);
         }

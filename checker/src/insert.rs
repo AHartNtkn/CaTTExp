@@ -954,7 +954,7 @@ impl Checker {
     }
 
     /// The cell u → u′ of a gap: one head, or a congruence (gap.rs)
-    fn gap_arrow(&mut self, b: TyId, u: TmId, u2: TmId) -> R<TmId> {
+    pub(crate) fn gap_arrow(&mut self, b: TyId, u: TmId, u2: TmId) -> R<TmId> {
         self.insert_head(b, u, u2).or_else(|e| {
             let want = self.st.arr(b, u, u2);
             self.gap_at(want, &[]).or_else(|_| self.cong_at(want))

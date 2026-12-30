@@ -515,7 +515,8 @@ impl Checker {
         Ok(r)
     }
 
-    /// the grpd₁ datum of an object, if it is built: a `Grpd(C, 1)` entry, or
+    /// the grpd₁ datum of an object, if it is built: a `Grpd(C, 1)` entry, that
+    /// of a cone of legs from its legs' (`cone_grpd_try`), or
     /// derived from a datum of `trunc n`, n ≤ 0 (entries, registered, or
     /// raised by T-cum: `trunc_datum_of`), at the lowest n that has one
     /// (cached; a derivation that comes back here fails instead of looping)
@@ -525,7 +526,7 @@ impl Checker {
                 return Some((x, d));
             }
         }
-        if self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
+        if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
             return None;
         }
         if let Some(x) = self.trunc_grpd1_memo.get(&c) {
@@ -533,7 +534,14 @@ impl Checker {
         }
         self.trunc_grpd1_memo.insert(c, None);
         let mut r = None;
-        for n in -2..=0 {
+        if let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(c).clone() {
+            // (T-lim) at a cone of legs that all have the datum
+            if a.is_empty() && self.cone_legs(b).is_some_and(|ls| ls.iter().all(|&l| self.grpd1_any(l).is_some())) {
+                let ev = self.grpd1_parts(c).map(|x| x.2);
+                r = ev.and_then(|ev| self.inv_coh(ev)).ok();
+            }
+        }
+        for n in if r.is_some() { 1..=0 } else { -2..=0 } {
             let Ok((s, e)) = self.trunc_datum_of(c, n) else { continue };
             match self.grpd1_from_trunc(c, n, s, e) {
                 Ok(x) => {

@@ -326,7 +326,7 @@ impl Checker {
     /// The pasting of an operation-case head as an expression in the
     /// composite of `NormalForm.v` (along min(dim) − 1), or None if a
     /// composite along d has two factors above d + 1 (not a word).
-    fn ax_linear(&mut self, h: HeadId, dims: &[u32]) -> Option<Expr> {
+    pub(crate) fn ax_linear(&mut self, h: HeadId, dims: &[u32]) -> Option<Expr> {
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
         let mut bnd: Vec<Option<(usize, usize)>> = vec![None; es.len()];

@@ -223,6 +223,8 @@ pub struct Checker {
     /// registered steps (T-cum): level n ↦ a datum of trunc n + 1 at a
     /// variable C, from C's datum of trunc n (`-- kcheck: trunc-datum`)
     pub trunc_up: HashMap<i32, TrScheme>,
+    /// the lemmas for (T-lim) at n = 1 (tlimone.rs)
+    pub(crate) trunc_lim1: crate::tlimone::Lim1,
     /// (SLOT-coh) heads accepted so far (`notes/slot-coherence.md`): they may
     /// occur in the types of further (SLOT-coh) heads
     pub slot_heads: crate::fxmap::HashSet<HeadId>,
@@ -334,6 +336,7 @@ impl Checker {
             trunc_datum: HashMap::new(),
             trunc_grpd1_memo: HashMap::new(),
             trunc_up: HashMap::new(),
+            trunc_lim1: HashMap::new(),
             trunc_reg: HashMap::new(),
             trunc_schemes: vec![],
             trunc_match: HashMap::new(),
@@ -1618,10 +1621,17 @@ impl Checker {
                 self.slot_tree_img(&es, ty, &args)
             }
             Tm::Coh(h, args) => {
-                let hd = self.st.heads.get(h).clone();
-                if !matches!(self.st.tyv(hd.ty), Ty::Arr(b, _, _) if b == self.st.star) {
+                if !matches!(self.st.tyv(self.st.heads.get(h).ty), Ty::Arr(b, _, _) if b == self.st.star) {
                     return Err("(SLOT-coh): a cell where a map is expected".into());
                 }
+                // here too the cells of type ≡ are contracted first
+                let (h, args) = if self.is_mixed_head(h) {
+                    let c = self.contract_head(h)?;
+                    (c.h0, c.keep.iter().map(|&i| args[i]).collect())
+                } else {
+                    (h, args)
+                };
+                let hd = self.st.heads.get(h).clone();
                 let es = self.st.ctxs.get(hd.ctx).clone();
                 if es.iter().all(|e| self.st.tyv(e.ty) == Ty::Star) {
                     // the identity on an object
@@ -2124,7 +2134,15 @@ impl Checker {
                 let d = self.st.opqs[o as usize].clone();
                 self.check_sub(d.ctx, &sig)?;
                 let ss: Vec<TmId> = sig.iter().map(|&x| x).collect();
-                let ty = self.st.inst_ty(d.ty, &ss);
+                let mut ty = self.st.inst_ty(d.ty, &ss);
+                // cells in an inner gap: (eqv) holds there too (the rule is
+                // for t in any gap), so its type stands in that gap
+                if let Some(g) = self.sub_gap(d.ctx, &sig)? {
+                    if !self.eqv_prims.values().any(|&e| e == o) {
+                        return Err(format!("{}: a cell in an inner gap for a cell in the last gap", d.name));
+                    }
+                    ty = self.regap(ty, g);
+                }
                 // the body was checked at objects: at a list of sources it is
                 // checked again, since not every rule has lists
                 if sig.iter().any(|&x| self.is_list(x)) {
@@ -2466,7 +2484,7 @@ impl Checker {
 
 
     /// a definition of trunc1.ktt at the given arguments
-    fn trunc1_at(&mut self, n: &'static str, args: &[TmId]) -> R<TmId> {
+    pub(crate) fn trunc1_at(&mut self, n: &'static str, args: &[TmId]) -> R<TmId> {
         let (ps, body) = self.trunc1.get(n).cloned().ok_or("internal: trunc1.ktt is not read")?;
         let m: HashMap<VarId, TmId> = ps.iter().copied().zip(args.iter().copied()).collect();
         Ok(self.st.subst_tm(body, &m, &mut HashMap::new()))
@@ -2519,7 +2537,7 @@ impl Checker {
     }
 
     /// P_{n+2}(C) in the datum of `trunc n`, n ≥ −1
-    fn trunc_p(&mut self, c: TmId, n: i32) -> R<TmId> {
+    pub(crate) fn trunc_p(&mut self, c: TmId, n: i32) -> R<TmId> {
         if n == 1 {
             return self.trunc1_at("P3", &[c]);
         }
@@ -2668,8 +2686,7 @@ impl Checker {
                 Some((m, _, _)) if m < n => Some(TrK::Cum),
                 _ => return Err(format!("{} has no Trunc datum at level ≤ {}", self.pp(c), n)),
             },
-            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && (self.cone_legs(b).is_some() || self.is_arrow_cone(b)) => Some(TrK::Lim),
-
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.is_lim(b) => Some(TrK::Lim),
             _ => {
                 if !self.reg_match(c)?.iter().any(|(i, _)| self.trunc_schemes[*i].n <= n) {
                     return Err(format!("{} is not known to be {}-truncated", self.pp(c), n));
@@ -2876,19 +2893,27 @@ impl Checker {
         // (T-cum) from a datum one level below, if there is one
         if n > 0 || self.reg_match(c)?.iter().any(|(i, _)| self.trunc_schemes[*i].n < n) {
             let below = self.trunc_datum_of(c, n - 1);
-            if n > 0 || below.is_ok() {
+            let own = match self.st.tmd(c).clone() {
+                Tm::Sg(SgK::Car(0), b, a) => a.is_empty() && self.is_lim(b),
+                Tm::Var(_) => true, // the message below names the level asked for
+                _ => false,
+            };
+            if (n > 0 && !own) || below.is_ok() {
                 let (s, e) = below?;
                 return self.trunc_step(c, n - 1, s, e);
             }
         }
         // (T-lim), from the data of the legs
         if let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(c).clone() {
+            if a.is_empty() && n == 1 && self.is_lim(b) {
+                return self.t1_datum(c);
+            }
             if a.is_empty() {
                 if let Some(legs) = self.cone_legs(b) {
                     let parts = legs.iter().map(|&l| self.trunc_datum_of(l, n)).collect::<R<Vec<_>>>()?;
                     return self.tl_datum(c, n, &parts);
                 }
-                if self.is_arrow_cone(b) {
+                if self.is_lim(b) {
                     let k = self.sig_entries(b)?.1.len();
                     let mut parts = vec![];
                     for j in 1..k {

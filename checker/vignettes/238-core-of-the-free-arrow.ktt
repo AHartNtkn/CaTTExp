@@ -1,0 +1,102 @@
+-- Vignette 238 (S94, notes/checker-use1-higher-levels.md, step (S1) for inner gaps).
+-- Every point of the core of the free arrow Ar is merely one of its two ends:
+-- `atend` : Core(Ar) -> EM over Ar (`atendo`), where EM is the image Im of the map
+-- from the two points `Bd` to Core(Ar). No hypotheses. It is the part of (Ends)
+-- (notes/collage-equivalence-new-kernel.md §6) that needs no homs of Ar.
+-- 1. T0 has the entries of a core, so a point of X is one of Core(X): cpt_238.
+-- 2. Im(G, H, g) -> H is monic (mC, mD). So for g : G -> Core(L), (img) makes the
+--    core of the full image FI of Im(G, Core(L), g) in L equal to that of Im.
+-- 3. If FI -> L has a section s, every point of Core(L) is merely in the image of g,
+--    over L: `rho`, `rhoo`. This is for any G, L and g.
+-- 4. For Ar the section comes from its universal property: FI has points over both
+--    ends, and it is full, so it has an arrow over the arrow of Ar.
+import "139-the-lift-is-constant-for-every-family.ktt"
+import "209-cubes-from-fill.ktt"
+import "221-maps-out-of-all-cubes.ktt"
+import "core"
+-- T0 has the entries of a core: both T0 x I and T0 (x) I are I
+let u0 := uten(T0, I)
+let j0' : I -> Ten(T0, I) := mcomp(u0; t0, _)
+let k0_238 : Times(T0, I) -> Tensor(T0, I) := comp(pb(T0, I), j0')
+coh qa_238 (A B X : *) (u : (A, B |> X)) (p : ( |> A)) (Z : *) (h : X -> Z) : comp(mcomp(u; p, _), h) == mcomp(mcomp(h; u); p, _)
+coh qb (A B X : *) (u v : (A, B |> X)) (c : u == v) (p : ( |> A)) : mcomp(u; p, _) == mcomp(v; p, _)
+coh qc (A A' B X : *) (u : (A', B |> X)) (h h' : A -> A') (c : h == h') : mcomp(u; h, _) == mcomp(u; h', _)
+coh qd (A B X : *) (u : (A, B |> X)) : mcomp(u; id(A), _) == u
+let pr2T0 : proj2(T0, I) == prT2(I) := trM(pr2T(T0, I), trM(qc(prT2(I), eqT(T0, bang(T0), id(T0))), qd(prT2(I))))
+let jcb : comp(j0', comp(can(T0, I), pb(T0, I))) == id(I)
+  := tr(wl(j0', prb(T0, I, Ten(T0, I), hat(T0, I, T0, proj1(T0, I)), hat(T0, I, I, proj2(T0, I)))),
+     tr(qa_238(u0, t0, hat(T0, I, I, proj2(T0, I))), tr(qb(hatb(T0, I, I, proj2(T0, I)), t0), tr(qb(pr2T0, t0), prT2b(I)))))
+let T0l : comp(k0_238, can(T0, I)) == id(Times(T0, I))
+  := TM1(T0, I, Times(T0, I), comp(k0_238, can(T0, I)), id(Times(T0, I)), eqT(Times(T0, I), comp(comp(k0_238, can(T0, I)), pa(T0, I)), comp(id(Times(T0, I)), pa(T0, I))),
+       tr(asE(k0_238, can(T0, I), pb(T0, I)), tr(asE(pb(T0, I), j0', comp(can(T0, I), pb(T0, I))), tr(wl(pb(T0, I), jcb), tr(ruE(pb(T0, I)), sy(luE(pb(T0, I))))))))
+let T0l' : mcomp(comp(can(T0, I), k0_238); u0) == u0
+  := P2l(I, Ten(T0, I), mcomp(comp(can(T0, I), k0_238); u0), u0, tr(sy(qa_238(u0, t0, comp(can(T0, I), k0_238))),
+       tr(wl(j0', sy(asE(can(T0, I), pb(T0, I), j0'))), tr(sy(asE(j0', comp(can(T0, I), pb(T0, I)), j0')), tr(wr(jcb, j0'), luE(j0'))))))
+-- so a point of X is a point of its core
+let cpt_238 (X : *) (x : T0 -> X) : T0 -> Core(X) := liftS(Core(X); T0, x, k0_238, k0_238, T0l, T0l'; X)
+let cpti (X : *) (x : T0 -> X) : comp(cpt_238(X, x), incl(X)) == x := mt'(T0, Core(X), X, cpt_238(X, x), x, incl(X), liftS(Core(X); T0, x, k0_238, k0_238, T0l, T0l'; i))
+-- Im(G, H, g) -> H is monic: the diagonal is invertible
+let Jm (G H : *) (g : G -> H) := ups(Im(G, H, g); p)
+coh ma (V G : *) (e s : V -> G) (t : e == s) (H : *) (m : G -> H) : pfw(ruE(e), tr(ruE(e), t), refl(comp(id(G), m))) == whiskr(t; m)
+let Dg (G H : *) (g : G -> H) : Im(G, H, g) -> Pb(Jm(G, H, g), Jm(G, H, g)) := pk(Im(G, H, g), Im(G, H, g), H, Jm(G, H, g), Jm(G, H, g), Im(G, H, g), id(Im(G, H, g)), id(Im(G, H, g)), refl(comp(id(Im(G, H, g)), Jm(G, H, g))))
+let mr_238 (G H : *) (g : G -> H) : comp(ups(Pb(Jm(G, H, g), Jm(G, H, g)); e), Dg(G, H, g)) == id(Pb(Jm(G, H, g), Jm(G, H, g)))
+  := tr(pkn(Im(G, H, g), Im(G, H, g), H, Jm(G, H, g), Jm(G, H, g), Pb(Jm(G, H, g), Jm(G, H, g)), Im(G, H, g), ups(Pb(Jm(G, H, g), Jm(G, H, g)); e), id(Im(G, H, g)), id(Im(G, H, g)), refl(comp(id(Im(G, H, g)), Jm(G, H, g))),
+         ups(Pb(Jm(G, H, g), Jm(G, H, g)); e), ups(Pb(Jm(G, H, g), Jm(G, H, g)); s), ups(Pb(Jm(G, H, g), Jm(G, H, g)); i), ruE(ups(Pb(Jm(G, H, g), Jm(G, H, g)); e)), tr(ruE(ups(Pb(Jm(G, H, g), Jm(G, H, g)); e)), ups(Im(G, H, g); t)),
+         tr3(ma(ups(Im(G, H, g); t), Jm(G, H, g)), ups(Im(G, H, g); ot))),
+       pkI(Im(G, H, g), Im(G, H, g), H, Jm(G, H, g), Jm(G, H, g)))
+let ml_e (G H : *) (g : G -> H) : comp(Dg(G, H, g), ups(Pb(Jm(G, H, g), Jm(G, H, g)); e)) == id(Im(G, H, g))
+  := pke(Im(G, H, g), Im(G, H, g), H, Jm(G, H, g), Jm(G, H, g), Im(G, H, g), id(Im(G, H, g)), id(Im(G, H, g)), refl(comp(id(Im(G, H, g)), Jm(G, H, g))))
+let mC (G H : *) (g : G -> H) : Im(G, H, g) == Pb(Jm(G, H, g), Jm(G, H, g)) := eqv(Dg(G, H, g), ups(Pb(Jm(G, H, g), Jm(G, H, g)); e), mr_238(G, H, g), ups(Pb(Jm(G, H, g), Jm(G, H, g)); e), ml_e(G, H, g))
+let mD (G H : *) (g : G -> H) : abs(mC(G, H, g)) == Dg(G, H, g) := eqvo(Dg(G, H, g), ups(Pb(Jm(G, H, g), Jm(G, H, g)); e), mr_238(G, H, g), ups(Pb(Jm(G, H, g), Jm(G, H, g)); e), ml_e(G, H, g))
+-- the full image of the points of L that are merely in the image of g, and (img) for it
+let FI (G L : *) (g : G -> Core(L)) := Img(Im(G, Core(L), g), L, comp(Jm(G, Core(L), g), incl(L)))
+let fI (G L : *) (g : G -> Core(L)) : Core(Im(G, Core(L), g)) == Core(FI(G, L, g)) := img(L, Im(G, Core(L), g), Jm(G, Core(L), g), mC(G, Core(L), g), mD(G, Core(L), g))
+let fIo (G L : *) (g : G -> Core(L)) : abs(fI(G, L, g)) == core_map(Im(G, Core(L), g), FI(G, L, g), ups(FI(G, L, g); j)) := img_over(L, Im(G, Core(L), g), Jm(G, Core(L), g), mC(G, Core(L), g), mD(G, Core(L), g))
+let fq (G L : *) (g : G -> Core(L)) : FI(G, L, g) -> L := ups(FI(G, L, g); p)
+-- if the full image has a section, every point of the core of L is merely in the image of g
+let cmi_238 (X Y : *) (f : X -> Y) : comp(core_map(X, Y, f), incl(Y)) == comp(incl(X), f) := mt'(Core(X), Core(Y), Y, core_map(X, Y, f), comp(incl(X), f), incl(Y), liftS(Core(Y); Core(X), comp(incl(X), f), ups(Core(X); k), ups(Core(X); k'), ups(Core(X); l), ups(Core(X); l'); i))
+let rho (G L : *) (g : G -> Core(L)) (s : L -> FI(G, L, g)) : Core(L) -> Im(G, Core(L), g) := comp(comp(core_map(L, FI(G, L, g), s), back(fI(G, L, g))), incl(Im(G, Core(L), g)))
+coh bka (A B : *) (c : A == B) (d : A -> B) (e : abs(c) == d) : comp(back(c), d) == id(B)
+coh ca5 (A B C D E : *) (a : A -> B) (b : B -> C) (c : C -> D) (d : D -> E) : comp(comp(comp(a, b), c), d) == comp(a, comp(b, comp(c, d)))
+let rhoo (G L : *) (g : G -> Core(L)) (s : L -> FI(G, L, g)) (os : comp(s, fq(G, L, g)) == id(L)) : comp(rho(G, L, g, s), comp(Jm(G, Core(L), g), incl(L))) == incl(L)
+  := tr(ca5(core_map(L, FI(G, L, g), s), back(fI(G, L, g)), incl(Im(G, Core(L), g)), comp(Jm(G, Core(L), g), incl(L))),
+     tr(wl(core_map(L, FI(G, L, g), s), tr(wl(back(fI(G, L, g)), tr(wl(incl(Im(G, Core(L), g)), sy(ups(FI(G, L, g); oj))), tr(sy(asE(incl(Im(G, Core(L), g)), ups(FI(G, L, g); j), fq(G, L, g))), tr(wr(sy(cmi_238(Im(G, Core(L), g), FI(G, L, g), ups(FI(G, L, g); j))), fq(G, L, g)), asE(core_map(Im(G, Core(L), g), FI(G, L, g), ups(FI(G, L, g); j)), incl(FI(G, L, g)), fq(G, L, g)))))),
+          tr(sy(asE(back(fI(G, L, g)), core_map(Im(G, Core(L), g), FI(G, L, g), ups(FI(G, L, g); j)), comp(incl(FI(G, L, g)), fq(G, L, g)))), tr(wr(bka(fIo(G, L, g)), comp(incl(FI(G, L, g)), fq(G, L, g))), luE(comp(incl(FI(G, L, g)), fq(G, L, g))))))),
+     tr(sy(asE(core_map(L, FI(G, L, g), s), incl(FI(G, L, g)), fq(G, L, g))), tr(wr(cmi_238(L, FI(G, L, g), s), fq(G, L, g)), tr(asE(incl(L), s, fq(G, L, g)), tr(wl(incl(L), os), ruE(incl(L))))))))
+-- the free arrow with its two ends
+let Ar_238 := First{ (X : *) (y0 y1 : T0 -> X) (y : y0 -> y1) }
+let a0_238 := ups(Ar_238; y0)
+let a1_238 := ups(Ar_238; y1)
+let Bd := First{ (X : *) (x0 x1 : T0 -> X) }
+let ends : Bd -> Core(Ar_238) := liftS(Bd; Core(Ar_238), cpt_238(Ar_238, a0_238), cpt_238(Ar_238, a1_238); X)
+let e0' : comp(ups(Bd; x0), ends) == cpt_238(Ar_238, a0_238) := tr(sy(agree(T0, Bd, Core(Ar_238), ups(Bd; x0), ends)), liftS(Bd; Core(Ar_238), cpt_238(Ar_238, a0_238), cpt_238(Ar_238, a1_238); x0))
+let e1' : comp(ups(Bd; x1), ends) == cpt_238(Ar_238, a1_238) := tr(sy(agreeb(T0, Bd, Core(Ar_238), ups(Bd; x0), cpt_238(Ar_238, a0_238), ups(Bd; x1), ends, liftS(Bd; Core(Ar_238), cpt_238(Ar_238, a0_238), cpt_238(Ar_238, a1_238); x0))), liftS(Bd; Core(Ar_238), cpt_238(Ar_238, a0_238), cpt_238(Ar_238, a1_238); x1))
+let EM := Im(Bd, Core(Ar_238), ends)
+let FA := FI(Bd, Ar_238, ends)
+let qA := fq(Bd, Ar_238, ends)
+-- the ends as points of the full image
+let jn' : Bd -> FA := comp(ups(EM; n), ups(FA; j))
+let jno : comp(jn', qA) == comp(ends, incl(Ar_238)) := tr(asE(ups(EM; n), ups(FA; j), qA), tr(wl(ups(EM; n), ups(FA; oj)), tr(sy(asE(ups(EM; n), ups(EM; p), incl(Ar_238))), wr(ups(EM; on), incl(Ar_238)))))
+let f0 := comp(ups(Bd; x0), jn')
+let f1 := comp(ups(Bd; x1), jn')
+let f0o : comp(f0, qA) == a0_238 := tr(asE(ups(Bd; x0), jn', qA), tr(wl(ups(Bd; x0), jno), tr(sy(asE(ups(Bd; x0), ends, incl(Ar_238))), tr(wr(e0', incl(Ar_238)), cpti(Ar_238, a0_238)))))
+let f1o : comp(f1, qA) == a1_238 := tr(asE(ups(Bd; x1), jn', qA), tr(wl(ups(Bd; x1), jno), tr(sy(asE(ups(Bd; x1), ends, incl(Ar_238))), tr(wr(e1', incl(Ar_238)), cpti(Ar_238, a1_238)))))
+let fy : f0 -> f1 := lA(FA, Ar_238, qA, ups(FA; d), T0, f0, f1, cj(sy(f0o), sy(f1o), ups(Ar_238; y)))
+let fyo : whiskR(fy, qA) == cj(sy(f0o), sy(f1o), ups(Ar_238; y)) := lAo(FA, Ar_238, qA, ups(FA; d), ups(FA; od), T0, f0, f1, cj(sy(f0o), sy(f1o), ups(Ar_238; y)))
+let sA : Ar_238 -> FA := Vm(T0, FA, f0, f1, fy)
+coh wR2 (V A : *) (f g : V -> A) (a b : f -> g) (c : a == b) (B : *) (h : A -> B) : whiskR(a, h) == whiskR(b, h)
+let s0p : comp(a0_238, comp(sA, qA)) == a0_238 := tr(sy(asE(a0_238, sA, qA)), tr(wr(v0(T0, FA, f0, f1, fy), qA), f0o))
+let s1p : comp(a1_238, comp(sA, qA)) == a1_238 := tr(sy(asE(a1_238, sA, qA)), tr(wr(v1(T0, FA, f0, f1, fy), qA), f1o))
+coh cjE (V D : *) (y0 y1 : V -> D) (y : y0 -> y1) (B : *) (S : D -> B) (k0_238 : V -> B) (u0 : comp(y0, S) == k0_238) (k1 : V -> B) (u1 : comp(y1, S) == k1) (A : *) (G : B -> A) (x0 : V -> A) (c0 : comp(k0_238, G) == x0) (x1 : V -> A) (c1 : comp(k1, G) == x1)
+  : cj(tr(sy(asE(y0, S, G)), tr(wr(u0, G), c0)), tr(sy(asE(y1, S, G)), tr(wr(u1, G), c1)), whiskR(y, comp(S, G))) == cj(c0, c1, whiskR(cj(u0, u1, whiskR(y, S)), G))
+coh cj3 (x y : *) (f g : x -> y) (a b : f -> g) (c : a == b) (f' : x -> y) (P : f == f') (g' : x -> y) (Q : g == g') : cj(P, Q, a) == cj(P, Q, b)
+let syp : cj(s0p, s1p, whiskR(ups(Ar_238; y), comp(sA, qA))) == ups(Ar_238; y)
+  := tr2(cjE(ups(Ar_238; y), v0(T0, FA, f0, f1, fy), v1(T0, FA, f0, f1, fy), f0o, f1o),
+     tr2(cj3(tr2(wR2(vy(T0, FA, f0, f1, fy), qA), fyo), f0o, f1o), cjiv0(f0o, f1o, ups(Ar_238; y))))
+let sAo : comp(sA, qA) == id(Ar_238) := tr(sy(VIu(T0, Ar_238, a0_238, a1_238, ups(Ar_238; y), comp(sA, qA), s0p, s1p, syp)), VIu(T0, Ar_238, a0_238, a1_238, ups(Ar_238; y), id(Ar_238), ruE(a0_238), ruE(a1_238), cjr(ups(Ar_238; y))))
+-- every point of the core of the free arrow is merely one of its ends
+let atend : Core(Ar_238) -> EM := rho(Bd, Ar_238, ends, sA)
+let atendo : comp(atend, comp(ups(EM; p), incl(Ar_238))) == incl(Ar_238) := rhoo(Bd, Ar_238, ends, sA, sAo)
+-- the lemma needs the section
+fail "a map to L that is not a section" (G L : *) (g : G -> Core(L)) (s : L -> FI(G, L, g)) : comp(rho(G, L, g, s), comp(Jm(G, Core(L), g), incl(L))) == incl(L) := rhoo(G, L, g, s, refl(comp(s, fq(G, L, g))))
+fail "that is over Ar, and not an equality with the ends" : Core(Ar_238) -> Bd := atend

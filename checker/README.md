@@ -149,7 +149,7 @@ legs in another order than on the sheet.
   use₁ (the datum is a `Grpd(C, 1)` entry, or derived from a datum of
   `trunc n`, n ≤ 0, whether entries or registered: at n = −2, −1 by
   uniqueness of maps and cells into C, at n = 0 through P₂(C), vignettes
-  189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, `src/grpd3.rs`, vignettes 72, 74, 204), the cone cells β
+  189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, `src/grpd3.rs`, vignettes 72, 74, 210), the cone cells β
   and η by their constructions, Λ on cells into a cone, with or without
   arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the

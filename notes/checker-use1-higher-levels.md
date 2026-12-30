@@ -1,6 +1,6 @@
 # use₁ above level 1 in the native checker: a route through the cell after I
 
-*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23, and thread "Build level 3 groupoid inverses", 2026-12-30. Built and checked at every level in the last gap (`checker/src/grpd3.rs`, vignettes 74 and 204; section "One step, repeated"). Inner gaps are open, and the last section says what they need.*
+*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23, and thread "Build level 3 groupoid inverses", 2026-12-30. Built and checked at every level in the last gap (`checker/src/grpd3.rs`, vignettes 74 and 210; section "One step, repeated"). Inner gaps are open, and the last section says what they need.*
 
 ## The problem
 
@@ -67,7 +67,7 @@ Each move compares two cells X, Y over a generic context that contracts, and the
 
 **What a generic context may contain.** The planar reading refuses an entry that is a cell between composites, unless it is contracted. This decided two things. The ≡ between two sources of r is built from whiskerings of a cell of type ≡, one level at a time (`side_eq`), and not as one coherence over the cylinder. And in the levels for r, the end of the other cell stands as a variable v with l : v ≡ p, since κ₀(L(m)) and κ₀(L(n)) end in the same cell and one context cannot contract both.
 
-**Measured** (vignette 204, one cell W → C, without what was built before it): level 3 in 0.12 s, level 4 in 0.24 s, level 5 in 0.73 s.
+**Measured** (vignette 210, one cell W → C, without what was built before it): level 3 in 0.12 s, level 4 in 0.24 s, level 5 in 0.73 s.
 
 **Names after a substitution.** Inv of a let's parameter is read again at the argument (`renorm`, see "Level 2 as built"). It was read again only below coherences and opaque definitions. The cube has the cell among the arguments of [p, q, r], and (con) has it in the type that it displays. So `renorm` now goes there too. With this, vignette 40 passes, where 12 of its 191 items were refused before.
 

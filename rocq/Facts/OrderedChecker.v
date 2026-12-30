@@ -1,8 +1,7 @@
 (* A rank-bounded checker for the kernel table. Its diagnostics distinguish
    an invalid judgment from an ordered call still missing a rank bound. *)
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality SideChecks OrderedCheckerRank TypingRuleRank
-  NaturalityRank SubstitutionJudgment RenamingInduction.
+From CaTTExp.Facts Require Import Equality SideChecks SubstitutionJudgment.
 Import ListNotations.
 
 Local Lemma directed_b_complete A : directed A -> directed_b A = true.
@@ -101,6 +100,227 @@ Proof.
 Qed.
 End Rows.
 
+(* Evaluate an annotated premise list in order, stopping at the first failure. *)
+Local Fixpoint all_scheduled_fine {X : Type} (check : X -> result_) (xs : list X) : result_ :=
+  match xs with
+  | [] => fine
+  | x :: rest => match check x with fine => all_scheduled_fine check rest | failure => failure end
+  end.
+
+Local Definition result_holds (P : Prop) (blocked : judgment -> judgment -> Prop) verdict : Prop :=
+  match verdict with
+  | fine => P
+  | no_rule _ | other_type _ _ _ | side_fails _ => ~ P
+  | rank_blocked J K => blocked J K
+  | out_of_fuel => False
+  end.
+
+Local Lemma all_scheduled_fine_correct {X : Type} (holds : X -> Prop) check ps (blocked : judgment -> judgment -> Prop) :
+  (forall before P after, ps = before ++ P :: after -> Forall holds before ->
+    result_holds (holds P) blocked (check P)) ->
+  result_holds (Forall holds ps) blocked (all_scheduled_fine check ps).
+Proof.
+  intro correct.
+  assert (suffix : forall rest before, ps = before ++ rest -> Forall holds before ->
+    result_holds (Forall holds rest) blocked (all_scheduled_fine check rest)).
+  { induction rest as [|P rest IH]; intros before order passed; cbn [all_scheduled_fine].
+    - constructor.
+    - pose proof (correct before P rest order passed) as next.
+      destruct (check P) eqn:verdict; cbn [result_holds] in next |- *;
+        try exact next; try solve [intro accepted_row; exact (next (Forall_inv accepted_row))].
+      assert (prefix : Forall holds (before ++ [P])).
+      { apply Forall_app. split; [exact passed|now constructor]. }
+      specialize (IH (before ++ [P])). rewrite <- app_assoc in IH. cbn [app] in IH.
+      specialize (IH order prefix).
+      destruct (all_scheduled_fine check rest); cbn [result_holds] in IH |- *;
+        try exact IH; try solve [intro accepted_row; exact (IH (Forall_inv_tail accepted_row))].
+      now constructor. }
+  exact (suffix ps [] eq_refl (Forall_nil _)).
+Qed.
+
+(* The second component is the length of the certified suffix of the
+   judgment's ambient context. *)
+Definition ordered_state := (judgment * nat)%type.
+
+Definition ordered_context (J : judgment) : list ty :=
+  match J with
+  | j_ctx Γ | j_ty Γ _ | j_tm Γ _ _ | j_args Γ _ _ | j_sub Γ _ _ | j_natural Γ _ _ _ => Γ
+  | j_side _ => []
+  end.
+
+Definition ordered_cache_valid Σ (state : ordered_state) : Prop :=
+  let '(J, k) := state in
+  let Γ := ordered_context J in
+  k <= length Γ /\ derivable Σ (j_ctx (skipn (length Γ - k) Γ)).
+
+Definition ordered_cache_hit (state : ordered_state) : bool :=
+  match state with
+  | (j_ctx Γ, S k) => S k =? length Γ
+  | _ => false
+  end.
+
+Lemma ordered_cache_empty Σ J : ordered_cache_valid Σ (J, 0).
+Proof.
+  cbn [ordered_cache_valid]. rewrite Nat.sub_0_r, skipn_all.
+  split; [lia|]. eapply derive; [apply r_empty|constructor].
+Qed.
+
+Local Lemma ordered_cache_hit_sound Σ state :
+  ordered_cache_valid Σ state -> ordered_cache_hit state = true -> derivable Σ (fst state).
+Proof.
+  destruct state as [J [|k]], J;
+    cbn [ordered_cache_valid ordered_cache_hit ordered_context fst];
+    intros [_ cached] same; try discriminate.
+  apply Nat.eqb_eq in same. now rewrite <- same, Nat.sub_diag in cached.
+Qed.
+
+Definition ordered_schedule := ordered_state -> list judgment -> list ordered_state.
+(* Keep every premise and give it an empty cache. *)
+Definition empty_schedule : ordered_schedule := fun _ => map (fun J => (J, 0)).
+
+Definition scheduled_call Σ (row : judgment -> list judgment + result_) (schedule : ordered_schedule) (child parent : ordered_state) : Prop :=
+  ordered_cache_hit parent = false /\
+  exists ps before after, row (fst parent) = inl ps /\
+    schedule parent ps = before ++ child :: after /\
+    Forall (fun st => derivable Σ (fst st)) before.
+
+(* A schedule may compute every annotation before checking the row. Cache
+   validity is needed only for the first child after a derivable prefix. *)
+Record ordered_schedule_valid Σ (row : judgment -> list judgment + result_) (schedule : ordered_schedule) : Prop := {
+  scheduled_subjects : forall parent ps, row (fst parent) = inl ps ->
+    map fst (schedule parent ps) = ps;
+  scheduled_cache : forall child parent, ordered_cache_valid Σ parent ->
+    scheduled_call Σ row schedule child parent -> ordered_cache_valid Σ child
+}.
+
+Definition check_scheduled_step row (schedule : ordered_schedule) (rank : ordered_state -> nat)
+    (parent : ordered_state) (check : ordered_state -> result_) : result_ :=
+  if ordered_cache_hit parent then fine else
+  match row (fst parent) with
+  | inl ps => all_scheduled_fine (fun child =>
+      if rank child <? rank parent then check child else rank_blocked (fst parent) (fst child))
+      (schedule parent ps)
+  | inr failure => failure
+  end.
+
+Fixpoint check_scheduled_at row schedule rank (fuel : nat) (parent : ordered_state) : result_ :=
+  match fuel with
+  | 0 => out_of_fuel
+  | S fuel => check_scheduled_step row schedule rank parent (check_scheduled_at row schedule rank fuel)
+  end.
+
+Definition check_scheduled row schedule rank parent :=
+  check_scheduled_at row schedule rank (S (rank parent)) parent.
+
+Section Scheduled.
+
+Context (Σ : list opaque).
+Context (row : judgment -> list judgment + result_).
+Context (schedule : ordered_schedule).
+Context (rank : ordered_state -> nat).
+
+Inductive scheduled_rank_failure (parent child : judgment) : ordered_state -> Prop :=
+| scheduled_failure_here k l :
+    scheduled_call Σ row schedule (child, l) (parent, k) ->
+    rank (parent, k) <= rank (child, l) -> scheduled_rank_failure parent child (parent, k)
+| scheduled_failure_below st next :
+    scheduled_call Σ row schedule next st -> scheduled_rank_failure parent child next ->
+    scheduled_rank_failure parent child st.
+
+Definition scheduled_result_holds (state : ordered_state) :=
+  result_holds (derivable Σ (fst state)) (fun parent child => scheduled_rank_failure parent child state).
+
+Context (row_spec : forall J, derivable Σ J <-> exists ps, row J = inl ps /\ Forall (derivable Σ) ps).
+Context (row_fails : forall J failure, row J = inr failure ->
+  match failure with fine | rank_blocked _ _ | out_of_fuel => False | _ => True end).
+Context (schedule_spec : ordered_schedule_valid Σ row schedule).
+
+Theorem check_scheduled_at_correct fuel state :
+  rank state < fuel -> ordered_cache_valid Σ state ->
+  scheduled_result_holds state (check_scheduled_at row schedule rank fuel state).
+Proof.
+  revert state. induction fuel as [|fuel IH]; intros state within valid; [lia|].
+  cbn [check_scheduled_at]. unfold check_scheduled_step.
+  destruct (ordered_cache_hit state) eqn:cache.
+  { cbn [scheduled_result_holds result_holds]. now apply (ordered_cache_hit_sound Σ state). }
+  pose proof (row_spec (fst state)) as derivation.
+  destruct (row (fst state)) as [ps|failure] eqn:computed.
+  - set (states := schedule state ps).
+    assert (equivalent : derivable Σ (fst state) <-> Forall (fun st => derivable Σ (fst st)) states).
+    { transitivity (Forall (derivable Σ) ps).
+      - rewrite derivation. split; [intros (qs & [= <-] & premises); exact premises|]. now exists ps.
+      - pose proof (scheduled_subjects _ _ _ schedule_spec _ _ computed) as subjects.
+        fold states in subjects. rewrite <- subjects at 1. apply Forall_map. }
+    set (check := fun child =>
+      if rank child <? rank state then check_scheduled_at row schedule rank fuel child
+      else rank_blocked (fst state) (fst child)).
+    assert (correct : forall before child after, states = before ++ child :: after ->
+      Forall (fun st => derivable Σ (fst st)) before ->
+      result_holds (derivable Σ (fst child)) (fun J K => scheduled_rank_failure J K state) (check child)).
+    { intros before child after order passed.
+      assert (call : scheduled_call Σ row schedule child state).
+      { split; [exact cache|]. now exists ps, before, after. }
+      unfold check. destruct (rank child <? rank state) eqn:test.
+      - apply Nat.ltb_lt in test.
+        pose proof (scheduled_cache _ _ _ schedule_spec child state valid call) as valid_child.
+        pose proof (IH child ltac:(lia) valid_child) as outcome.
+        destruct (check_scheduled_at row schedule rank fuel child);
+          cbn [scheduled_result_holds result_holds] in *; try exact outcome.
+        eapply scheduled_failure_below with (next := child); eassumption.
+      - apply Nat.ltb_ge in test. destruct state as [J k], child as [P l].
+        exact (scheduled_failure_here J P k l call test). }
+    pose proof (all_scheduled_fine_correct _ _ _ _ correct) as outcome.
+    unfold scheduled_result_holds.
+    destruct (all_scheduled_fine check states); cbn [result_holds] in outcome |- *; tauto.
+  - assert (underivable : ~ derivable Σ (fst state))
+      by (rewrite derivation; intros (ps & impossible & _); discriminate).
+    pose proof (row_fails _ _ computed) as refused.
+    destruct failure; try contradiction; exact underivable.
+Qed.
+
+Theorem check_scheduled_correct state :
+  ordered_cache_valid Σ state ->
+  scheduled_result_holds state (check_scheduled row schedule rank state).
+Proof. apply check_scheduled_at_correct. lia. Qed.
+
+Inductive scheduled_reachable : ordered_state -> ordered_state -> Prop :=
+| scheduled_reachable_refl st : scheduled_reachable st st
+| scheduled_reachable_step st next target :
+    scheduled_call Σ row schedule next st -> scheduled_reachable next target ->
+    scheduled_reachable st target.
+
+Theorem scheduled_reachable_cache_valid root state :
+  scheduled_reachable root state -> ordered_cache_valid Σ root -> ordered_cache_valid Σ state.
+Proof.
+  induction 1 as [st|st next target edge path IH]; [trivial|].
+  intro valid. apply IH. exact (scheduled_cache _ _ _ schedule_spec next st valid edge).
+Qed.
+
+Theorem scheduled_rank_failure_reached parent child state :
+  scheduled_rank_failure parent child state ->
+  exists k l, scheduled_reachable state (parent, k) /\
+    scheduled_call Σ row schedule (child, l) (parent, k) /\ rank (parent, k) <= rank (child, l).
+Proof.
+  induction 1 as [k l edge blocked|st next edge failure (k & l & path & details)].
+  - exists k, l. split; [constructor|now split].
+  - exists k, l. split; [eapply scheduled_reachable_step; eassumption|exact details].
+Qed.
+
+Theorem check_scheduled_decides state :
+  ordered_cache_valid Σ state ->
+  (forall parent child, scheduled_reachable state parent ->
+    scheduled_call Σ row schedule child parent -> rank child < rank parent) ->
+  {derivable Σ (fst state)} + {~ derivable Σ (fst state)}.
+Proof.
+  intros valid decreases. pose proof (check_scheduled_correct state valid) as correct.
+  destruct (check_scheduled row schedule rank state); cbn [scheduled_result_holds result_holds] in correct;
+    try solve [now left | now right | contradiction].
+  exfalso. apply scheduled_rank_failure_reached in correct as (k & l & path & call & blocked).
+  pose proof (decreases _ _ path call). lia.
+Defined.
+
+End Scheduled.
+
 Section Checker.
 Context (Σ : list opaque).
 Context (first_last_b any_b : sg -> bool).
@@ -108,9 +328,9 @@ Context (displayed_b : sg -> ty -> natural_data -> bool).
 Local Abbreviation row := (ordered_row Σ first_last_b any_b displayed_b).
 Context (rank : judgment -> nat).
 
+Local Abbreviation state_rank := (fun st : ordered_state => rank (fst st)).
 Local Definition check_ranked_at fuel J :=
-  run_rows Σ (ordered_side_result first_last_b any_b) (ordered_natural_premises displayed_b)
-    (fun P K => rank P <? rank K) fuel None J.
+  check_scheduled_at row empty_schedule state_rank fuel (J, 0).
 
 Definition check_ranked (J : judgment) := check_ranked_at (S (rank J)) J.
 
@@ -140,41 +360,10 @@ Context (displayed_spec : forall P C D, displayed_b P C D = true <-> displayed_n
 Local Abbreviation row_spec := (ordered_row_derivation Σ first_last_b any_b displayed_b
   first_last_spec any_spec displayed_spec).
 
-Local Definition result_holds (P : Prop) (blocked : judgment -> judgment -> Prop) verdict : Prop :=
-  match verdict with
-  | fine => P
-  | no_rule _ | other_type _ _ _ | side_fails _ => ~ P
-  | rank_blocked J K => blocked J K
-  | out_of_fuel => False
-  end.
-
-Local Lemma all_fine_correct check ps (blocked : judgment -> judgment -> Prop) :
-  (forall before P after, ps = before ++ P :: after -> Forall (derivable Σ) before ->
-    result_holds (derivable Σ P) blocked (check P)) ->
-  result_holds (Forall (derivable Σ) ps) blocked (all_fine check ps).
-Proof.
-  intro correct.
-  assert (suffix : forall rest before, ps = before ++ rest -> Forall (derivable Σ) before ->
-    result_holds (Forall (derivable Σ) rest) blocked (all_fine check rest)).
-  { induction rest as [|P rest IH]; intros before order passed; cbn [all_fine].
-    - constructor.
-    - pose proof (correct before P rest order passed) as next.
-      destruct (check P) eqn:verdict; cbn [result_holds] in next |- *;
-        try exact next; try solve [intro accepted_row; exact (next (Forall_inv accepted_row))].
-      assert (prefix : Forall (derivable Σ) (before ++ [P])).
-      { apply Forall_app. split; [exact passed|now constructor]. }
-      specialize (IH (before ++ [P])). rewrite <- app_assoc in IH. cbn [app] in IH.
-      specialize (IH order prefix).
-      destruct (all_fine check rest); cbn [result_holds] in IH |- *;
-        try exact IH; try solve [intro accepted_row; exact (IH (Forall_inv_tail accepted_row))].
-      now constructor. }
-  exact (suffix ps [] eq_refl (Forall_nil _)).
-Qed.
-
 Definition checking_result_holds J := result_holds (derivable Σ J)
   (fun parent child => ordered_rank_failure parent child J).
 
-Local Lemma ordered_row_fails J failure : row J = inr failure ->
+Lemma ordered_row_fails J failure : row J = inr failure ->
   match failure with fine | rank_blocked _ _ | out_of_fuel => False | _ => True end.
 Proof.
   destruct J as [Γ|Γ A|Γ t A|Γ s Δ|Γ s Δ|s|Γ P C D];
@@ -188,38 +377,49 @@ Proof.
   - destruct (displayed_b P C D); [discriminate|now intros [= <-]].
 Qed.
 
+Local Lemma empty_schedule_subjects st ps : map fst (empty_schedule st ps) = ps.
+Proof. unfold empty_schedule. rewrite map_map. apply map_id. Qed.
+
+Local Lemma empty_schedule_valid : ordered_schedule_valid Σ row empty_schedule.
+Proof.
+  constructor.
+  - intros. apply empty_schedule_subjects.
+  - intros P J _ (_ & ps & before & after & _ & scheduled & _).
+    assert (listed : In P (empty_schedule J ps))
+      by (rewrite scheduled; apply in_or_app; now right; left).
+    apply in_map_iff in listed as [child [<- _]].
+    apply ordered_cache_empty.
+Qed.
+
+Local Lemma empty_schedule_ordered_call P J :
+  scheduled_call Σ row empty_schedule P J -> ordered_call (fst P) (fst J).
+Proof.
+  intros (_ & ps & before & after & computed & scheduled & checked).
+  exists (map fst before), (map fst after). split.
+  - rewrite <- (empty_schedule_subjects J ps) in computed.
+    now rewrite scheduled, map_app in computed.
+  - now apply Forall_map.
+Qed.
+
+Local Lemma empty_schedule_rank_failure parent child state :
+  scheduled_rank_failure Σ row empty_schedule state_rank parent child state ->
+  ordered_rank_failure parent child (fst state).
+Proof.
+  induction 1 as [k l call stopped|st next call failure IH].
+  - apply rank_failure_here; [exact (empty_schedule_ordered_call _ _ call)|exact stopped].
+  - eapply rank_failure_below; [exact (empty_schedule_ordered_call _ _ call)|exact IH].
+Qed.
+
 Local Lemma check_ranked_at_correct fuel J :
   rank J < fuel -> checking_result_holds J (check_ranked_at fuel J).
 Proof.
-  revert J. induction fuel as [|fuel IH]; intros J within; [lia|].
-  assert (step : check_ranked_at (S fuel) J =
-    match row J with
-    | inl ps => all_fine (fun P => if rank P <? rank J then check_ranked_at fuel P else rank_blocked J P) ps
-    | inr failure => failure
-    end).
-  { destruct J; reflexivity. }
-  rewrite step. pose proof (row_spec J) as derivation.
-  destruct (row J) as [ps|failure] eqn:computed.
-  - assert (equivalent : derivable Σ J <-> Forall (derivable Σ) ps).
-    { rewrite derivation. split; [intros (qs & [= <-] & premises); exact premises|].
-      now exists ps. }
-    set (check := fun P => if rank P <? rank J then check_ranked_at fuel P else rank_blocked J P).
-    assert (correct : forall before P after, ps = before ++ P :: after -> Forall (derivable Σ) before ->
-      result_holds (derivable Σ P) (fun parent child => ordered_rank_failure parent child J) (check P)).
-    { intros before P after order passed.
-      assert (call : ordered_call P J) by (exists before, after; now rewrite computed, <- order).
-      unfold check. destruct (rank P <? rank J) eqn:test.
-      - apply Nat.ltb_lt in test. pose proof (IH P ltac:(lia)) as child.
-        destruct (check_ranked_at fuel P); cbn [checking_result_holds result_holds] in *; try exact child.
-        apply rank_failure_below with P; assumption.
-      - apply Nat.ltb_ge in test. now apply rank_failure_here. }
-    pose proof (all_fine_correct check ps (fun parent child => ordered_rank_failure parent child J)
-      correct) as checked.
-    unfold checking_result_holds.
-    destruct (all_fine check ps); cbn [result_holds] in checked |- *; tauto.
-  - assert (underivable : ~ derivable Σ J) by (rewrite derivation; intros (ps & impossible & _); discriminate).
-    pose proof (ordered_row_fails J failure computed) as refused.
-    destruct failure; try contradiction; exact underivable.
+  intro within.
+  pose proof (check_scheduled_at_correct Σ row empty_schedule state_rank row_spec
+    ordered_row_fails empty_schedule_valid fuel (J, 0) within (ordered_cache_empty Σ J)) as correct.
+  unfold check_ranked_at.
+  destruct (check_scheduled_at row empty_schedule state_rank fuel (J, 0));
+    cbn [scheduled_result_holds checking_result_holds result_holds] in *; try exact correct.
+  exact (empty_schedule_rank_failure _ _ _ correct).
 Qed.
 
 Theorem check_ranked_correct J : checking_result_holds J (check_ranked J).
@@ -269,99 +469,3 @@ Proof.
   pose proof (decreases parent child path call). lia.
 Defined.
 End Checker.
-
-Section RemainingRanks.
-Context (Σ : list opaque).
-Context (first_last_b any_b : sg -> bool).
-Context (displayed_b : sg -> ty -> natural_data -> bool).
-Context (first_last_spec : forall P, first_last_b P = true <-> first_or_last P).
-Context (any_spec : forall P, any_b P = true <-> any_signature P).
-Context (displayed_spec : forall P C D, displayed_b P C D = true <-> displayed_natural P C D).
-Context (checked : definitions_ok Σ).
-Local Abbreviation row := (ordered_row Σ first_last_b any_b displayed_b).
-Local Abbreviation call := (ordered_call Σ first_last_b any_b displayed_b).
-Local Abbreviation rank := (raw_typing_rank Σ).
-
-Local Definition placement_guard J :=
-  match J with
-  | j_side (s_signature P) => if first_last_b P then fine else side_fails J
-  | _ => fine
-  end.
-
-Local Lemma derived_placement_guard J : derivable Σ J -> placement_guard J = fine.
-Proof.
-  destruct J; try reflexivity. destruct s; try reflexivity.
-  intro derived. apply derivable_side_holds in derived.
-  cbn [placement_guard]. now rewrite (Logic.proj2 (first_last_spec _) derived).
-Qed.
-
-Local Lemma derived_placement_prefix before :
-  Forall (derivable Σ) before -> all_fine placement_guard before = fine.
-Proof.
-  induction 1 as [|K before typed earlier IH]; [reflexivity|].
-  cbn [all_fine]. now rewrite (derived_placement_guard K typed), IH.
-Qed.
-
-Theorem ranked_ordered_call_decreases P J :
-  ranked_checker_row J -> call P J -> rank P < rank J.
-Proof.
-  intros covered (before & after & computed & passed).
-  assert (listed : In P (before ++ P :: after)) by (apply in_or_app; now right; left).
-  assert (structural :
-    (match J with j_tm _ _ _ | j_args _ _ _ | j_natural _ _ _ _ => False | _ => True end) ->
-    rank P < rank J).
-  { intro ordinary.
-    assert (non_args : match J with j_args _ _ _ => False | _ => True end)
-      by (destruct J; first [exact ordinary | exact I]).
-    assert (structural_rule : match J with j_tm _ _ _ | j_natural _ _ _ _ => False | _ => True end)
-      by (destruct J; first [exact ordinary | exact I]).
-    pose proof (Logic.proj1 (ordered_row_rule Σ first_last_b any_b displayed_b first_last_spec any_spec
-      displayed_spec J _ non_args) computed) as computed_rule.
-    pose proof (structural_typing_rules_decrease Σ (typing_symbol_cost Σ) J _ computed_rule structural_rule)
-      as smaller.
-    apply Forall_forall with (x := P) in smaller; assumption. }
-  destruct J as [Γ|Γ A|Γ t A|Γ s Δ|Γ s Δ|s|Γ D A F]; try solve [apply structural; exact I].
-  - unfold ordered_row, checker_row in computed.
-    destruct (rule_tm Σ Γ t) as [[ps B]|] eqn:term_row; [|discriminate].
-    destruct (eqty A B) eqn:same; [|discriminate].
-    apply eqty_eq in same. subst B. injection computed as ->.
-    eapply ranked_term_premise_decreases with (f := placement_guard); try eassumption.
-    + intros R. cbn [placement_guard]. destruct (first_last_b R) eqn:placement; [|discriminate].
-      intros _. now apply first_last_spec.
-    + exists before, after. split; [reflexivity|now apply derived_placement_prefix].
-  - unfold ordered_row, checker_row in computed.
-    destruct (subst_ok Γ s Δ) as [ps|] eqn:args; [|discriminate].
-    injection computed as ->.
-    pose proof (flattened_arguments_decrease (typing_symbol_cost Σ) Γ s Δ _ args) as smaller.
-    apply Forall_forall with (x := P) in smaller; assumption.
-  - unfold ordered_row, checker_row, ordered_natural_premises in computed.
-    destruct (displayed_b D A F); [|discriminate].
-    injection computed as exact_row. rewrite <- exact_row in listed.
-    pose proof (natural_typing_premises_decrease (typing_symbol_cost Σ) Γ D A F) as smaller.
-    apply Forall_forall with (x := P) in smaller; assumption.
-Qed.
-
-Theorem ordered_rank_failure_unranked parent child J :
-  ordered_rank_failure Σ first_last_b any_b displayed_b rank parent child J ->
-  ~ ranked_checker_row parent.
-Proof.
-  intros failure covered. induction failure as [reached blocked|K P reached failure IH]; [|exact IH].
-  pose proof (ranked_ordered_call_decreases child parent covered reached). lia.
-Qed.
-
-(* For the existing syntax rank, only the reachable rows outside the
-   proved fragment need a separate descent bound. *)
-Corollary check_typing_rank_decides J :
-  (forall parent child, ordered_reachable Σ first_last_b any_b displayed_b J parent ->
-    ~ ranked_checker_row parent -> call child parent -> rank child < rank parent) ->
-  {derivable Σ J} + {~ derivable Σ J}.
-Proof.
-  intro remaining. apply (check_ranked_decides Σ first_last_b any_b displayed_b rank
-    first_last_spec any_spec displayed_spec J).
-  intros parent child reached edge.
-  destruct (Nat.lt_ge_cases (rank child) (rank parent)) as [decreases|blocked]; [exact decreases|].
-  assert (unranked : ~ ranked_checker_row parent).
-  { intro covered. pose proof (ranked_ordered_call_decreases child parent covered edge). lia. }
-  exact (remaining parent child reached unranked edge).
-Defined.
-End RemainingRanks.

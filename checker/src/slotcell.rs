@@ -199,8 +199,11 @@ impl Checker {
         // uses it. If s and u have the same node at a vertex, no cell there is
         // used either, as Θ_v has no cell from a node to itself but identities.
         // So that vertex is read as this node, and its shape need not stand
-        // with the others. The whole context is a tree by the checks above and
-        // `vertex_ps`: no entry stands beside it (Δ ⊢ps, S172)
+        // with the others. The whole context is a tree by the checks above, and
+        // the cells at each vertex are a pasting context: `vertex_ps` asks it
+        // here for the vertices left out, and for the others `is_pasting` asks
+        // it below of the chain of their shapes. So no entry stands beside the
+        // tree (Δ ⊢ps, S172)
         let ty = self.st.inst_ty(hd.ty, &gens);
         self.check_ty(ty)?;
         self.slot_allowed_ty(ty, &mut crate::fxmap::HashSet::new())?;
@@ -355,7 +358,14 @@ impl Checker {
         let y = self.dev_tm(&mut dev, u1)?;
         let dim = self.st.ty_dim(ty) - self.st.ty_dim(low) + 1;
         let c0 = self.st.ctxs.intern(es0);
-        crate::pasting::is_pasting(&self.st, c0).map_err(|e| format!("(planar), read over the chain of shapes: not a pasting context: {}", e))?;
+        if let Err(e) = crate::pasting::is_pasting(&self.st, c0) {
+            // say at which vertex, by the names of its entries
+            for v in &spine {
+                let own: Vec<usize> = (0..n).filter(|&i| match kind[i] { 1 => reps[&gens[i]] == *v, 2 => reps[&cell_node[&gens[i]]] == *v, _ => false }).collect();
+                self.vertex_ps(&own, &gens, &tys, &kind)?;
+            }
+            return Err(format!("(planar), read over the chain of shapes: not a pasting context: {}", e));
+        }
         let names: Vec<String> = {
             let nm = self.st.ctx_names.get(&hd.ctx).cloned().unwrap_or_default();
             lmap.iter().enumerate().map(|(k, m)| m.and_then(|i| nm.get(i).cloned()).unwrap_or(format!("p{}", k))).collect()
@@ -421,7 +431,10 @@ impl Checker {
             es.push(Entry { ty });
         }
         let c = self.st.ctxs.intern(es);
-        crate::pasting::is_pasting(&self.st, c).map_err(|e| format!("(planar): the cells at one vertex are not a pasting context: {}", e))
+        crate::pasting::is_pasting(&self.st, c).map_err(|_| {
+            let names: Vec<String> = own.iter().map(|&i| self.pp(gens[i])).collect();
+            format!("(planar): the maps and cells {} between the same objects are not a pasting context", names.join(", "))
+        })
     }
 
     /// some argument is a cell in gap 0 of unary maps

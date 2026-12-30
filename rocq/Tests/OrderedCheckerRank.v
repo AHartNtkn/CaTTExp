@@ -1,5 +1,5 @@
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import OrderedChecker RunSound TypingRuleRank.
+From CaTTExp.Facts Require Import OrderedChecker OrderedDecision RunSound TypingRuleRank.
 Import ListNotations.
 
 (* The existing rank ties on the motive type of a two-carrier (mor) row,
@@ -47,3 +47,30 @@ Example raw_typing_rank_blocks_the_motive_type :
   rank_blocked (j_tm two_carrier_context two_carrier_beta two_carrier_result)
     (j_ty two_carrier_motive_context two_carrier_motive).
 Proof. vm_compute. reflexivity. Qed.
+
+Local Definition check := check_ordered [] (first_or_last_b 8) (any_signature_b 8) (natural_b 8).
+Local Definition infer := infer_ordered [] (first_or_last_b 8) (any_signature_b 8) (natural_b 8).
+
+Example scheduled_check_accepts_two_carrier_beta :
+  check (j_tm two_carrier_context two_carrier_beta two_carrier_result) = fine.
+Proof. vm_compute. reflexivity. Qed.
+
+Example scheduled_inference_accepts_two_carrier_beta :
+  infer two_carrier_context two_carrier_beta = inl two_carrier_result.
+Proof. vm_compute. reflexivity. Qed.
+
+Example scheduled_inference_rejects_an_invalid_prefix :
+  let bad := conb (eMor two_carrier_signature [var 1; var 2]) two_carrier_motive (var 0) in
+  infer two_carrier_context bad = inr (no_rule (j_tm two_carrier_context (var 2) star)).
+Proof. vm_compute. reflexivity. Qed.
+
+Example scheduled_inference_rejects_an_invalid_motive :
+  let bad := conb (eMor two_carrier_signature [var 1; var 1]) (maps [var 6] (var 6)) (var 0) in
+  infer two_carrier_context bad = inr (no_rule (j_tm two_carrier_motive_context (var 6) star)).
+Proof. vm_compute. reflexivity. Qed.
+
+Example scheduled_standalone_naturality_checks_only_its_premises :
+  let Γ := [maps [var 0] (var 0)] in
+  check (j_natural Γ (Sg First []) (maps [var 0] (var 0)) no_families) = fine /\
+  check (j_ctx Γ) = no_rule (j_tm [] (var 0) star).
+Proof. vm_compute. split; reflexivity. Qed.

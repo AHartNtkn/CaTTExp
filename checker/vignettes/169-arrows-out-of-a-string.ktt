@@ -11,17 +11,18 @@
 -- What is used of the coherence rule: as in vignette 92.
 import "163-automorphisms-of-the-generic-arrow-are-trivial.ktt"
 -- 1. a string: Z with a new first point and an arrow to z (as in vignette 126)
+let SO1 (V : *) := First{ (Y : *) (y0 : V -> Y) }
 let SWS (Z : *) := First{ (Y : *) (i : Z -> Y) (o : T0 -> Y) }
 let SW4 (Z : *) (z : T0 -> Z) := First{ (Y : *) (i : Z -> Y) (o : T0 -> Y) (a : o ->[0] comp(z, i)) }
 let Swi (Z : *) (z : T0 -> Z) := ups(SW4(Z, z); i)
 let Swo (Z : *) (z : T0 -> Z) := ups(SW4(Z, z); o)
 let SwA (Z : *) (z : T0 -> Z) := ups(SW4(Z, z); a)
-let Sno (Z B C : *) (b0 : Z -> B) (c0 : Z -> C) (f : T0 -> B) (h h0 : Mor{ O1(Z) | B, b0 | C, c0 }) := Nat{ O1(Z) | B, b0 | [t t0 ; k k0 => T0 -> t] | C, c0 | h, h0 | f }
-let Sro (Z B : *) (b0 : Z -> B) (f : T0 -> B) := NatB{ O1(Z) | B, b0 | [t t0 ; k k0 => T0 -> t] | f }
+let Sno (Z B C : *) (b0 : Z -> B) (c0 : Z -> C) (f : T0 -> B) (h h0 : Mor{ SO1(Z) | B, b0 | C, c0 }) := Nat{ SO1(Z) | B, b0 | [t t0 ; k k0 => T0 -> t] | C, c0 | h, h0 | f }
+let Sro (Z B : *) (b0 : Z -> B) (f : T0 -> B) := NatB{ SO1(Z) | B, b0 | [t t0 ; k k0 => T0 -> t] | f }
 let Sqo (Z B : *) (b0 : Z -> B) (f : T0 -> B) := tr(Sro(Z, B, b0, f), sy(ruE(f)))
-let Sgo (Z B C : *) (b0 : Z -> B) (c0 : Z -> C) (f : T0 -> B) (h h0 : Mor{ O1(Z) | B, b0 | C, c0 }) : Sno(Z, B, C, b0, c0, f, h, h0) == comp(f, h) := Nat{ O1(Z) | B, b0 | [t t0 ; k k0 => Sno(Z, B, t, b0, t0, f, k, k0) == comp(f, k)] | C, c0 | h, h0 | Sqo(Z, B, b0, f) }
-let SGo (Z B : *) (b0 : Z -> B) (f : T0 -> B) := NatB{ O1(Z) | B, b0 | [t t0 ; k k0 => Sno(Z, B, t, b0, t0, f, k, k0) == comp(f, k)] | Sqo(Z, B, b0, f) }
-let Sdob (Z B C : *) (b0 : Z -> B) (c0 : Z -> C) (f : T0 -> B) (h h0 : Mor{ O1(Z) | B, b0 | C, c0 }) (l : T0 -> C) (c : Sno(Z, B, C, b0, c0, f, h, h0) == l) : comp(f, h) == l := tr(sy(Sgo(Z, B, C, b0, c0, f, h, h0)), c)
+let Sgo (Z B C : *) (b0 : Z -> B) (c0 : Z -> C) (f : T0 -> B) (h h0 : Mor{ SO1(Z) | B, b0 | C, c0 }) : Sno(Z, B, C, b0, c0, f, h, h0) == comp(f, h) := Nat{ SO1(Z) | B, b0 | [t t0 ; k k0 => Sno(Z, B, t, b0, t0, f, k, k0) == comp(f, k)] | C, c0 | h, h0 | Sqo(Z, B, b0, f) }
+let SGo (Z B : *) (b0 : Z -> B) (f : T0 -> B) := NatB{ SO1(Z) | B, b0 | [t t0 ; k k0 => Sno(Z, B, t, b0, t0, f, k, k0) == comp(f, k)] | Sqo(Z, B, b0, f) }
+let Sdob (Z B C : *) (b0 : Z -> B) (c0 : Z -> C) (f : T0 -> B) (h h0 : Mor{ SO1(Z) | B, b0 | C, c0 }) (l : T0 -> C) (c : Sno(Z, B, C, b0, c0, f, h, h0) == l) : comp(f, h) == l := tr(sy(Sgo(Z, B, C, b0, c0, f, h, h0)), c)
 let Seo (Z B : *) (b0 : Z -> B) (f : T0 -> B) : Sdob(Z, B, B, b0, b0, f, id(B), run(Z, B, b0), f, Sro(Z, B, b0, f)) == ruE(f) := te(cgt(Sro(Z, B, b0, f), SGo(Z, B, b0, f)), trst(Sro(Z, B, b0, f), ruE(f)))
 let Szc {Z B C : *} (z : T0 -> Z) {b0 : Z -> B} {h : B -> C} {f : Z -> C} (p : comp(b0, h) == f) : comp(comp(z, b0), h) == comp(z, f) := tr(asE(z, b0, h), wl(z, p))
 con Szcc (Z B C : *) (z : T0 -> Z) (b0 : Z -> B) (h : B -> C) (f : Z -> C) (p p' : comp(b0, h) == f) (e : p == p') : Szc(z, p) == Szc(z, p') := rf3(Szc(z, p))

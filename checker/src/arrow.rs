@@ -1,5 +1,6 @@
-//! (arrow), sheet §6 "Inputs beside the carrier", case j = 0. Let
+//! (arrow), sheet §6 "Inputs beside the carrier", at every j ≥ 0. Let
 //! I := ⟦D¹⟧, the first structure of two points and an arrow i : 0 → 1.
+//! At j = 0:
 //!
 //! ```text
 //! (lift)   p, q : (X⃗, Y⃗ ▸ A),  r : p → q in the gap after X⃗   ⟹  [p, q, r] : (X⃗, I, Y⃗ ▸ A)
@@ -17,8 +18,10 @@
 //! `CutC(L)`), with the cell [σ] ; υ ≡ σ, and (unit): f : (W⃗ ▸ A\C) with
 //! κ : f ; υ ≡ σ, (f, κ) contracted to [σ] with that cell; C/A likewise.
 //!
-//! Not here: the case j ≥ 1 (cylinders between j-cells, with the displayed
-//! ∂ᵢ).
+//! At j ≥ 1 the frame is (s, t, p, q, r), with s, t the ends of the j-cell and
+//! r : ∂ᵢ(s, t; p, q) (`arrow_frame1`). s and t are arguments of the rule,
+//! since p and q give only their restrictions to the two ends of I. Here mv
+//! is `arrow_move1`, one coherence too.
 
 use crate::check::Checker;
 use crate::fxmap::{HashMap, New};
@@ -45,7 +48,7 @@ impl Checker {
     /// p, q : (X⃗, Y⃗ ▸ A) and r : p → q in gap k = |X⃗|: the inputs, A and k
     pub(crate) fn arrow_parts(&mut self, p: TmId, q: TmId, r: TmId) -> R<(Vec<TmId>, TmId, u32, TyId, TyId)> {
         let tp = self.infer(p)?;
-        let (ins, out) = self.op_parts(tp).filter(|_| tp != self.st.star).ok_or("(arrow): p is a map or multimap")?;
+        let (ins, out) = self.op_parts(tp).filter(|_| tp != self.st.star).ok_or("(arrow): with three arguments p is a map or multimap; between cells the rule takes the ends too, (s, t, p, q, r)")?;
         let tq = self.infer(q)?;
         if tq != tp {
             return Err(format!("(arrow): p has type {} and q has type {}", self.pp_ty(tp), self.pp_ty(tq)));

@@ -1,6 +1,6 @@
-# The truncations ‖A‖ₙ, n ≤ 0, are truncated
+# The truncations ‖A‖ₙ, n ≤ 1, are truncated
 
-*Thread "Build truncation and groupoid closure constructions", 2026-12-30, ledger S94 and S74. Every step is a checked term in `checker/vignettes/186-truncations-of-an-object.ktt`. The Rocq checker accepts 439 of the 441 items. It gave no answer in 60 seconds on the other two, which are lists of sets, and accepts them with a limit of 300 seconds. Parts 1 to 5 are independently reviewed (`reviews/vignette186-truncations-2026-12-30.md`). Part 6, uniqueness, answers that review's open question and is not reviewed yet.*
+*Thread "Build truncation and groupoid closure constructions", 2026-12-30, ledger S94 and S74. Every step is a checked term in `checker/vignettes/186-truncations-of-an-object.ktt`. The Rocq checker accepts 439 of the 441 items. It gave no answer in 60 seconds on the other two, which are lists of sets, and accepts them with a limit of 300 seconds. Parts 1 to 5 are independently reviewed (`reviews/vignette186-truncations-2026-12-30.md`). Part 6, uniqueness, is reviewed too (`reviews/pr4605-uniqueness-2026-12-30.md`).*
 
 This is (T-trunc) of spec §9.1 at n ≤ 0: a first structure whose signature gives its carrier the datum has the datum. The datum is not taken from a filler that the kernel assumes. It is built from the entries of the signature.
 
@@ -24,7 +24,26 @@ So the entries c and m are a property of X, like s and ε, and each pair gives t
 
 **The general statement.** The lemma is about any object L. So every first signature that has the entries c and m gives a set, whatever its other entries are: quotient sets, for example. That is (O-init) at n = 0.
 
+## Level 1
+
+*Vignette `187-the-first-truncation.ktt`. Every step is a checked term. The Rocq checker accepts 459 of the 461 items that have to be accepted, and gave no answer in 60 seconds on the other two, which are about lists of sets. The reviewer got an answer on all with a limit of 300 seconds.*
+
+At n = 1 the lemma is the same one level up. Let P₃(L) be the last object of parallel pairs a, b : f → g of 2-cells between arrows f, g : x → y. The entries are
+```
+‖A‖₁  :=  μ(X ;  i : A → X ;  c : f ≡ g ;  m : a ≡ b)
+```
+and δ₁ : [⟦D¹⟧, L] → P₃(L) sends an arrow f to (1_f, 1_f).
+
+> **Lemma.** L has s : P₃(L) → [⟦D¹⟧, L] with s ; δ₁ ≡ 1 iff it has c and m.
+
+*Proof.* By m, parallel 2-cells of L are equal (`gpar2`). For this one needs that the 2-cell part of a morphism between structures is conjugation by its arrow parts (`kAc`). So a map into P₃(L) is determined by its two ends and its two arrows (`P3u`). Put s := (x, y, f). Then s ; δ₁ and 1 have the same ends and the same first arrow, and their second arrows f and g agree by c (`gdP`). Conversely, δ₁ makes f and g equal and a and b equal, so s ; δ₁ ≡ 1 gives c and m (`dc1`, `dm1`). ∎
+
+So ‖A‖₁ has the datum, and a map from A into an object with the datum extends to ‖A‖₁. Arrows of ‖A‖₁ stay directed.
+
+*A step that the rules forbid.* The first version of `gpar2` used a coherence whose type mentions a cell given by (con). The sheet's rule (§2, operation-free) excludes that at every depth. Rocq refused it and the native checker did not: it skipped the arguments of a coherence of type ≡, which have no part in the value. The step is rewritten without (con). The review found two more places where the native checker missed an operation: a type ≡ between objects, and the type of a contracted entry. It now looks at the whole context and type before it contracts them (`op_free_head` in `check.rs`), and no other item of the vignettes changes verdict.
+
 **What is open.**
-- n ≥ 1. There P₃(X) is a limit with 2-cells. The lemma should be the same one level up.
+- Limits of 1-truncated objects, uniqueness of maps out of ‖A‖₁, and n ≥ 2.
+- The checker does not read `Trunc(C, 1)`: its P₃ is a `Lim` with 2-cells, which it does not have (`checker-lim-mu-retirement.md`, slice 4). So the datum at n = 1 is written out as terms, and `trunc-datum` cannot register it.
 
 The owner is this thread (S94).

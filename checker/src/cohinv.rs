@@ -474,6 +474,7 @@ impl Checker {
     /// (coh) over a mixed context: contract, then the side condition on
     /// (Θ₀, A₀); for a type ≡ only the coherence case.
     pub fn check_mixed_head(&mut self, h: HeadId) -> R<HeadInfo> {
+        self.op_free_head(h)?;
         let hd = self.st.heads.get(h).clone();
         let gens = self.head_gens_pub(h);
         let ty = self.st.inst_ty(hd.ty, &gens);
@@ -803,7 +804,10 @@ impl Checker {
                 return Ok(false);
             }
             if let Some((ins, c)) = self.op_parts(b) {
-                return Ok(!ins.is_empty() && matches!(self.st.tmd(c), Tm::Var(v) if self.grpd_datum.contains_key(v) || self.trunc_datum.get(v).map_or(false, |x| x.0 <= -1)));
+                return Ok(!ins.is_empty() && matches!(self.st.tmd(c), Tm::Var(v) if self.grpd_datum.contains_key(v) || self.trunc_datum.get(v).map_or(false, |x| x.0 <= -1)) && {
+                    let Tm::Var(v) = self.st.tmd(c).clone() else { unreachable!() };
+                    self.grpd_datum.contains_key(&v) || self.trunc_grpd1(v).is_some()
+                });
             }
             ty = b;
         }

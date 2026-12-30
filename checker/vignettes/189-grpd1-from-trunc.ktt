@@ -1,4 +1,4 @@
--- Vignette 187. The grpd₁ datum of a truncated object (sheet §9: "C also
+-- Vignette 189. The grpd₁ datum of a truncated object (sheet §9: "C also
 -- has the grpd_{max(n+1,1)} datum of chapter 3"; review M-3 of PR 4578). From
 -- the entries (s, ε) of `Trunc(C, n)` at n = −1, c_C : src ≡ tgt and d_C :
 -- |c_C| ≡ ev₁ are built by uniqueness of maps and of cells into C (tc_eq and

@@ -487,6 +487,8 @@ impl Checker {
             return *x;
         }
         let c = self.st.var(cv);
+        // a derivation that came back here fails instead of looping
+        self.trunc_grpd1_memo.insert(cv, None);
         let r = match self.grpd1_from_trunc(c, n, s, e) {
             Ok(x) => Some(x),
             Err(m) => {

@@ -22,11 +22,11 @@ let RsV5 (V : *) := First{ (Y : *) (y0 : V -> Y) (y1 : V -> Y) (y2 : V -> Y) (y3
 let RsV6 (V : *) := First{ (Y : *) (y0 : V -> Y) (y1 : V -> Y) (y2 : V -> Y) (y3 : V -> Y) (e0 : y0 ->[0] y1) (e1 : y1 ->[0] y2) }
 let RsV7 (V : *) := First{ (Y : *) (y0 : V -> Y) (y1 : V -> Y) (y2 : V -> Y) (y3 : V -> Y) (e0 : y0 ->[0] y1) (e1 : y1 ->[0] y2) (e2 : y2 ->[0] y3) }
 let RcV0 (V : *) (B : *) (C : *) (f : V -> B) (h : Mor{ RsV0(V) | B | C }) := Nat{ RsV0(V) | B | [t ; k => V -> t] | C | h | f }
-let RrV0 (V : *) (B : *) (f : V -> B) : RcV0(V, B, B, f, oneS(RsV0(V); B; X)) == f := NatB{ RsV0(V) | B | [t ; k => V -> t] | f }
+let RrV0 (V : *) (B : *) (f : V -> B) : RcV0(V, B, B, f, oneS(RsV0(V); B; Y)) == f := NatB{ RsV0(V) | B | [t ; k => V -> t] | f }
 let RaV0 (V : *) (B : *) (C : *) (f : V -> B) (h : Mor{ RsV0(V) | B | C }) : RcV0(V, B, C, f, h) == comp(f, h) := Nat{ RsV0(V) | B | [t ; k => RcV0(V, B, t, f, k) == comp(f, k)] | C | h | tr(RrV0(V, B, f), sy(ruE(f))) }
-let RAV0 (V : *) (B : *) (f : V -> B) : RaV0(V, B, B, f, oneS(RsV0(V); B; X)) == tr(RrV0(V, B, f), sy(ruE(f))) := NatB{ RsV0(V) | B | [t ; k => RcV0(V, B, t, f, k) == comp(f, k)] | tr(RrV0(V, B, f), sy(ruE(f))) }
+let RAV0 (V : *) (B : *) (f : V -> B) : RaV0(V, B, B, f, oneS(RsV0(V); B; Y)) == tr(RrV0(V, B, f), sy(ruE(f))) := NatB{ RsV0(V) | B | [t ; k => RcV0(V, B, t, f, k) == comp(f, k)] | tr(RrV0(V, B, f), sy(ruE(f))) }
 let RdV0 (V : *) (B : *) (C : *) (f : V -> B) (h : Mor{ RsV0(V) | B | C }) (l : V -> C) (q : RcV0(V, B, C, f, h) == l) : comp(f, h) == l := tr(sy(RaV0(V, B, C, f, h)), q)
-let RDV0 (V : *) (B : *) (f : V -> B) : RdV0(V, B, B, f, oneS(RsV0(V); B; X), f, RrV0(V, B, f)) == ruE(f) := te(cgt(RrV0(V, B, f), RAV0(V, B, f)), trst(RrV0(V, B, f), ruE(f)))
+let RDV0 (V : *) (B : *) (f : V -> B) : RdV0(V, B, B, f, oneS(RsV0(V); B; Y), f, RrV0(V, B, f)) == ruE(f) := te(cgt(RrV0(V, B, f), RAV0(V, B, f)), trst(RrV0(V, B, f), ruE(f)))
 let RcV1 (V : *) (B : *) (b0 : V -> B) (C : *) (c0 : V -> C) (f : V -> B) (h h0 : Mor{ RsV1(V) | B, b0 | C, c0 }) := Nat{ RsV1(V) | B, b0 | [t t0 ; k k0 => V -> t] | C, c0 | h, h0 | f }
 let RrV1 (V : *) (B : *) (b0 : V -> B) (f : V -> B) : RcV1(V, B, b0, B, b0, f, oneS(RsV1(V); B, b0; Y), oneS(RsV1(V); B, b0; y0)) == f := NatB{ RsV1(V) | B, b0 | [t t0 ; k k0 => V -> t] | f }
 let RaV1 (V : *) (B : *) (b0 : V -> B) (C : *) (c0 : V -> C) (f : V -> B) (h h0 : Mor{ RsV1(V) | B, b0 | C, c0 }) : RcV1(V, B, b0, C, c0, f, h, h0) == comp(f, h) := Nat{ RsV1(V) | B, b0 | [t t0 ; k k0 => RcV1(V, B, b0, t, t0, f, k, k0) == comp(f, k)] | C, c0 | h, h0 | tr(RrV1(V, B, b0, f), sy(ruE(f))) }

@@ -21,7 +21,18 @@ mod rw;
 
 pub enum Def {
     Head { head: HeadId, explicit: Vec<u32> },
-    Let { params: Vec<VarId>, explicit: Vec<bool>, body: TmId },
+    /// `names`: where the entry names of a body that is a signature come from
+    Let { params: Vec<VarId>, explicit: Vec<bool>, body: TmId, names: Option<EntryNames> },
+}
+
+/// The names that an expression for a signature gives to its entries. Signatures
+/// that differ in these names only are one term, so the names belong to the
+/// expression.
+#[derive(Clone, Debug)]
+pub enum EntryNames {
+    List(Vec<String>),
+    /// those of the argument for this parameter of the `let`
+    Of(VarId),
 }
 
 
@@ -78,14 +89,11 @@ pub struct Elab {
     /// automatic coherence insertion (T₁) is on in this file
     /// (pragma `-- kcheck: insert`); an untrusted producer, see insert.rs
     pub insert: bool,
-    /// the operation names of each `let B := Mu{…}` as declared: two
-    /// declarations of one context are one object (Q7.1), so the names a
-    /// `match` uses belong to the declaration, not to the object
-    mu_names: HashMap<String, Vec<String>>,
-    /// the entry names of a `let` whose body is a signature, and those of the
-    /// signature read last
-    let_names: HashMap<String, Vec<String>>,
+    /// the entry names of the signature literal read last
     last_sig_names: Vec<String>,
+    /// for the lift that an entry with a `lim` target stands for: the entry
+    /// names of that target
+    lift_names: HashMap<TmId, Vec<String>>,
     /// named heads in order of declaration (the library a hole searches)
     head_order: Vec<String>,
     /// --hole-sweep: (item, replaced head, verdict)
@@ -275,9 +283,8 @@ impl Elab {
             rejected_heads: vec![],
             sizes: Default::default(),
             insert: false,
-            mu_names: HashMap::new(),
-            let_names: HashMap::new(),
             last_sig_names: vec![],
+            lift_names: HashMap::new(),
             sweep: false,
             head_order: vec![],
             sweep_out: vec![],
@@ -464,8 +471,9 @@ impl Elab {
     /// (no carrier inside a μΔ′) and not a carrier: the entries a map into
     /// T consists of. A\F gives (A, S⃗ ▸ F) and n := [it]; F/A gives (S⃗, A ▸
     /// F); a last Δ′ with one source S gives Δ′'s entries at W := S, named
-    /// n_e, and n := their lift. Returns n's term, or None to keep the entry.
-    fn lim_expand(&mut self, n: &str, ty: TyId, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>) -> R<Option<Option<TmId>>> {
+    /// n_e, and n := their lift. `tgt` is T as it is written, for the names e.
+    /// Returns n's term, or None to keep the entry.
+    fn lim_expand(&mut self, n: &str, ty: TyId, tgt: Option<&Expr>, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>) -> R<Option<Option<TmId>>> {
         let star = self.ck.st.star;
         if let Some(t) = self.lim_expand_cell(n, ty, es, names, vs)? {
             return Ok(Some(t));
@@ -476,8 +484,8 @@ impl Elab {
         if matches!(self.ck.st.tmd(out), Tm::Var(v) if car.contains(v)) || !self.ck.st.mentions_var(out, &car) {
             return Ok(None);
         }
-        let push = |me: &mut Self, nm: &str, t: TyId, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>| -> R<TmId> {
-            if let Some(x) = me.lim_expand(nm, t, es, names, vs)? {
+        let push = |me: &mut Self, nm: &str, t: TyId, tgt: Option<&Expr>, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>| -> R<TmId> {
+            if let Some(x) = me.lim_expand(nm, t, tgt, es, names, vs)? {
                 return x.ok_or_else(|| format!("signature entry {} is a map, not a cell", nm));
             }
             let v = me.ck.st.fresh_var(nm, t, Marks::default());
@@ -491,7 +499,11 @@ impl Elab {
                 let mut i2 = vec![v[0]];
                 i2.extend(ins);
                 let t2 = self.ck.st.multi(i2, v[1]);
-                let x = push(self, n, t2, es, names, vs)?;
+                let inner = match tgt {
+                    Some(Expr::App(f, g, _)) if f == "lres" => g.iter().flatten().nth(1),
+                    _ => None,
+                };
+                let x = push(self, n, t2, inner, es, names, vs)?;
                 let t = self.ck.st.tm(Tm::MM(Mm::CutC(Row::L), vec![x]));
                 self.ck.infer(t)?;
                 ret(t)
@@ -500,7 +512,11 @@ impl Elab {
                 let mut i2 = ins.clone();
                 i2.push(v[1]);
                 let t2 = self.ck.st.multi(i2, v[0]);
-                let x = push(self, n, t2, es, names, vs)?;
+                let inner = match tgt {
+                    Some(Expr::App(f, g, _)) if f == "rres" => g.iter().flatten().next(),
+                    _ => None,
+                };
+                let x = push(self, n, t2, inner, es, names, vs)?;
                 let t = self.ck.st.tm(Tm::MM(Mm::CutC(Row::R), vec![x]));
                 self.ck.infer(t)?;
                 ret(t)
@@ -510,7 +526,11 @@ impl Elab {
                 if !st2.is_empty() || es2.is_empty() || es2[0].ty != star || es2[1..].iter().any(|e| e.ty == star) {
                     return Ok(None);
                 }
-                let nm2 = self.ck.st.brep_names.get(&b2).cloned().unwrap_or_default();
+                let written = match tgt.and_then(|e| self.entry_names(e, false)) {
+                    Some(EntryNames::List(ns)) => self.fitting(b2, ns),
+                    _ => None,
+                };
+                let nm2 = self.names_or_only(b2, written)?;
                 let mut vals = vec![ins[0]];
                 for (i, e) in es2.iter().enumerate().skip(1) {
                     let et = self.ck.st.open_ty(e.ty, &vals);
@@ -539,12 +559,13 @@ impl Elab {
                             continue;
                         }
                     }
-                    let x = push(self, &sub, et, es, names, vs)?;
+                    let x = push(self, &sub, et, None, es, names, vs)?;
                     self.bind(&sub, x)?;
                     vals.push(x);
                 }
                 let t = self.ck.st.tm(Tm::Sg(SgK::Lift(0), b2, vals));
                 self.ck.infer(t)?;
+                self.lift_names.insert(t, nm2);
                 ret(t)
             }
             _ => Ok(None),
@@ -575,7 +596,12 @@ impl Elab {
             if es2[1..].iter().any(|e| matches!(self.ck.st.tyd(e.ty), Ty::Eqv(..)) || matches!(self.ck.st.tyd(e.ty), Ty::Arr(b0, _, _) | Ty::Gap(_, b0, _, _) if *b0 != star)) {
                 return Err(format!("signature entry {}: a cell between maps into a last signature with cells is not yet notation", n));
             }
-            let nm2 = self.ck.st.brep_names.get(&b1).cloned().unwrap_or_default();
+            // the names of the legs are those of the two ends
+            let nm2 = match (self.lift_names.get(&u).cloned(), self.lift_names.get(&v).cloned()) {
+                (Some(x), Some(y)) if x != y => return Err(format!("signature entry {}: its ends name the legs {} and {}", n, x.join(", "), y.join(", "))),
+                (Some(x), _) | (None, Some(x)) => x,
+                _ => self.names_or_only(b1, None)?,
+            };
             let gap = self.ck.cell_gap(ty)?;
             for i in 1..es2.len() {
                 let tb = self.ck.infer(a[i])?;
@@ -1017,30 +1043,117 @@ impl Elab {
         }
         out
     }
-    /// The place of the entry `nm` in the signature `b`, written `e`. Signatures
-    /// that differ in the names of their entries only are one node. So the names
-    /// are first those of the `let` that `e` uses, then the first list under which
-    /// the signature was written, then the others. A name with two places in the
-    /// others is an error.
-    fn entry_place(&self, e: &Expr, b: BrepId, nm: &str, read: impl Fn(&[String]) -> Vec<String>) -> R<usize> {
-        let place = |ns: &Vec<String>| read(ns).iter().position(|x| x == nm);
-        let len = self.ck.st.brep_names.get(&b).map(|x| x.len());
-        if let Expr::Id(n, _) | Expr::App(n, _, _) = e {
-            if let Some(i) = self.let_names.get(n).filter(|x| Some(x.len()) == len).and_then(place) {
-                return Ok(i);
+    /// The entry names that the expression `e` gives to the signature it stands
+    /// for: a literal, or a `let` through other lets and through parameters.
+    /// `now` says that `e` has just been elaborated, which gives the names of a
+    /// literal whose entries are expanded (`lim_expand`).
+    fn entry_names(&self, e: &Expr, now: bool) -> Option<EntryNames> {
+        let flat = |ctx: &[Binder]| ctx.iter().flat_map(|b| b.names.clone()).collect::<Vec<_>>();
+        let list = |ns: &[&str]| Some(EntryNames::List(ns.iter().map(|n| n.to_string()).collect()));
+        match e {
+            Expr::Id(n, _) => match self.lookup(n) {
+                Some(t) => match self.ck.st.tmd(t) {
+                    Tm::Var(v) => Some(EntryNames::Of(*v)),
+                    _ => None,
+                },
+                None => match self.defs.get(n) {
+                    Some(Def::Let { names, .. }) => names.clone(),
+                    _ => None,
+                },
+            },
+            Expr::App(n, g, _) => match n.as_str() {
+                "Pb" => list(&["W", "e", "s", "i"]),
+                "Interval" => list(&["X", "x0", "x1", "i"]),
+                "car" | "ups" => self.entry_names(g.first()?.first()?, now),
+                _ => match self.defs.get(n)? {
+                    Def::Let { names: Some(EntryNames::Of(v)), params, explicit, .. } => {
+                        let at = params.iter().position(|p| p == v)?;
+                        let k = explicit[..at].iter().filter(|x| **x).count();
+                        // a family among the arguments stands for its parts
+                        if !explicit[at] || g.len() != 1 || g[0].len() != explicit.iter().filter(|x| **x).count() {
+                            return None;
+                        }
+                        self.entry_names(&g[0][k], false)
+                    }
+                    Def::Let { names, .. } => names.clone(),
+                    _ => None,
+                },
+            },
+            Expr::Sub(n, args, _) => match self.defs.get(n)? {
+                Def::Let { names: Some(EntryNames::Of(v)), params, .. } => {
+                    let at = params.iter().position(|p| p == v)?;
+                    self.entry_names(args.get(at)?, false)
+                }
+                Def::Let { names, .. } => names.clone(),
+                _ => None,
+            },
+            Expr::Sig(..) | Expr::Mu(_) if now => Some(EntryNames::List(self.last_sig_names.clone())),
+            // only a first signature has entries that are expanded
+            Expr::Sig(Some(false), _) | Expr::Mu(_) => None,
+            Expr::Sig(_, ctx) => Some(EntryNames::List(flat(ctx))),
+            Expr::Lim(ctx, _) => {
+                let mut ns = vec!["W".to_string()];
+                ns.extend(flat(ctx));
+                Some(EntryNames::List(ns))
+            }
+            _ => None,
+        }
+    }
+    /// The signature that `e` stands for, and the names it gives to the entries
+    fn sig_named(&mut self, e: &Expr) -> R<(BrepId, Option<Vec<String>>)> {
+        let b = self.brep_of(e)?;
+        let ns = match self.entry_names(e, true) {
+            Some(EntryNames::List(ns)) => self.fitting(b, ns),
+            _ => None,
+        };
+        Ok((b, ns))
+    }
+    /// names that are one for each entry
+    fn fitting(&self, b: BrepId, ns: Vec<String>) -> Option<Vec<String>> {
+        match self.ck.st.breps.get(b) {
+            Brep::Sig(_, es, ..) if es.len() == ns.len() => Some(ns),
+            _ => None,
+        }
+    }
+    /// every list of names under which the signature was written
+    fn all_names(&self, b: BrepId) -> Vec<Vec<String>> {
+        let mut out: Vec<Vec<String>> = self.ck.st.sig_names.get(&b).cloned().unwrap_or_default();
+        if let Some(ns) = self.ck.st.brep_names.get(&b) {
+            if !out.contains(ns) {
+                out.push(ns.clone());
             }
         }
-        if let Some(i) = self.ck.st.brep_names.get(&b).and_then(place) {
-            return Ok(i);
+        out
+    }
+    /// The names of all entries: those of the expression, and if it gives none,
+    /// the only list there is
+    fn names_or_only(&self, b: BrepId, written: Option<Vec<String>>) -> R<Vec<String>> {
+        if let Some(ns) = written {
+            return Ok(ns);
+        }
+        let mut all = self.all_names(b);
+        if all.len() > 1 {
+            return Err(format!("the names of the entries are not clear: this signature was written with the names {} and {}. Name it by a let", all[0].join(", "), all[1].join(", ")));
+        }
+        Ok(all.pop().unwrap_or_default())
+    }
+    /// The place of the entry `nm` in the signature `b`. If its expression gives
+    /// no names, `nm` has to have one place in all the lists under which the
+    /// signature was written.
+    fn entry_place(&self, b: BrepId, written: &Option<Vec<String>>, nm: &str, read: impl Fn(&[String]) -> Vec<String>) -> R<usize> {
+        let place = |ns: &Vec<String>| read(ns).iter().position(|x| x == nm);
+        let none = || format!("no entry '{}' in the signature", nm);
+        if let Some(ns) = written {
+            return place(ns).ok_or_else(none);
         }
         let mut found: Option<usize> = None;
-        for i in self.ck.st.sig_names.get(&b).into_iter().flatten().filter_map(place) {
+        for i in self.all_names(b).iter().filter_map(place) {
             match found {
-                Some(j) if j != i => return Err(format!("entry '{}' names two entries: this signature was also written with other names", nm)),
+                Some(j) if j != i => return Err(format!("entry '{}' names two entries: this signature was written with its names in different orders. Name it by a let", nm)),
                 _ => found = Some(i),
             }
         }
-        found.ok_or(format!("no entry '{}' in the signature", nm))
+        found.ok_or_else(none)
     }
     /// the names of the components of a morphism, or of a lift
     fn comp_names(&self, b: BrepId, all: &[String]) -> Vec<String> {
@@ -1113,10 +1226,9 @@ impl Elab {
             }
             Expr::App(f, g, _) if f == "El" && g.len() == 2 => {
                 let ps = self.parts_of(e).ok_or("El(Δ; F) takes the name of a family in Δ")?;
-                let b = self.brep_of(&g[0][0])?;
+                let (b, wn) = self.sig_named(&g[0][0])?;
                 let Expr::Id(n, _) = &g[1][0] else { unreachable!() };
-                let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
-                let at = names.iter().position(|x| *x == format!("{}.E", n));
+                let at = Some(self.entry_place(b, &wn, &format!("{}.E", n), |ns| ns.to_vec())?);
                 let v = self.ck.sig_stars(b).iter().find_map(|s| match s.k { StarK::El(v) if Some(s.at as usize) == at => Some(v), _ => None });
                 (v.ok_or(format!("no family '{}' in the signature", n))?, self.exprs(&ps)?)
             }
@@ -1488,7 +1600,11 @@ self.ck.check_sub(c, &th, false)?;
                             // sheet §6: in a first signature an entry with a `lim`
                             // target is notation for the entries of a map into it
                             if *last == Some(false) && m.is_empty() && !matches!(b.ty, Type::Part(..)) {
-                                if let Some(t) = self.lim_expand(n, ty, &mut es, &mut names, &mut vs)? {
+                                let tgt = match &b.ty {
+                                    Type::Arr(_, t) | Type::Multi(_, t) => Some(t),
+                                    _ => None,
+                                };
+                                if let Some(t) = self.lim_expand(n, ty, tgt, &mut es, &mut names, &mut vs)? {
                                     if let Some(t) = t {
                                         self.bind(n, t)?;
                                     }
@@ -1788,7 +1904,7 @@ self.ck.check_sub(c, &th, false)?;
             // sheet §6 (form): the carrier U at X, and υ at an entry e
             "car" | "ups" => {
                 one(g, 2)?;
-                let b = self.brep_of(&g[0][0])?;
+                let (b, wn) = self.sig_named(&g[0][0])?;
                 let nm = match &g[1][0] {
                     Expr::Id(s, _) => s.clone(),
                     _ => return Err(format!("{}(Δ; x) takes the name of an entry of Δ", n)),
@@ -1796,7 +1912,7 @@ self.ck.check_sub(c, &th, false)?;
                 if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
                     return Err(format!("{}(Δ; x) is for signatures First{{…}} and Last{{…}}", n));
                 }
-                let j = self.entry_place(&g[0][0], b, &nm, |ns| ns.to_vec())? as u32;
+                let j = self.entry_place(b, &wn, &nm, |ns| ns.to_vec())? as u32;
                 let k = if n == "car" { SgK::Car(j) } else { SgK::Up(j) };
                 let t = self.ck.st.tm(Tm::Sg(k, b, vec![]));
                 self.ck.infer(t)?;
@@ -1880,7 +1996,7 @@ self.ck.check_sub(c, &th, false)?;
             // sheet's terms. betaSE/etaSE are the cells of type ≡, betaS,
             // betaS' and etaS the cells → they give
             "betaS" | "betaS'" | "betaSE" | "etaS" | "etaSE" => {
-                let b = self.brep_of(&g[0][0])?;
+                let (b, wn) = self.sig_named(&g[0][0])?;
                 if n.starts_with("beta") {
                     one(g, 3)?;
                     let sg = self.exprs(&g[1])?;
@@ -1888,7 +2004,7 @@ self.ck.check_sub(c, &th, false)?;
                         Some(Expr::Id(s, _)) => s.clone(),
                         _ => return Err("betaS(Δ; σ⃗; e) takes the name of an entry of Δ".into()),
                     };
-                    let j = self.entry_place(&g[0][0], b, &nm, |ns| ns.to_vec())?;
+                    let j = self.entry_place(b, &wn, &nm, |ns| ns.to_vec())?;
                     // at a map of another cone, and else for the cones of cone.rs
                     let e = if self.is_cone(b) || self.is_acone(b) || self.ck.cone_legs_at(b, j).is_none() { self.ck.cone_beta_eq(b, &sg, j)? } else { self.ck.cone_beta1(b, &sg, j)? };
                     return match n {
@@ -1908,17 +2024,17 @@ self.ck.check_sub(c, &th, false)?;
             // the components of 1_σ: oneS(Δ; σ⃗; e)
             "oneS" => {
                 one(g, 3)?;
-                let b = self.brep_of(&g[0][0])?;
+                let (b, wn) = self.sig_named(&g[0][0])?;
                 let sg = self.exprs(&g[1])?;
                 self.ck.sig_structure(b, &sg, "oneS(Δ; σ⃗; e)")?;
                 let Some(Expr::Id(nm, _)) = g[2].first() else { return Err("oneS(Δ; σ⃗; e) takes the name of an entry of Δ".into()) };
-                let j = self.entry_place(&g[0][0], b, nm, |ns| self.comp_names(b, ns))?;
+                let j = self.entry_place(b, &wn, nm, |ns| self.comp_names(b, ns))?;
                 let t = self.ck.sig_id(b, &sg)?[j];
                 self.ck.infer(t)?;
                 return Ok(t);
             }
             "liftS" => {
-                let b = self.brep_of(&g[0][0])?;
+                let (b, wn) = self.sig_named(&g[0][0])?;
                 if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
                     return Err("liftS(Δ; σ⃗; e) is for signatures First{…} and Last{…}".into());
                 }
@@ -1927,7 +2043,7 @@ self.ck.check_sub(c, &th, false)?;
                     Some(Expr::Id(s, _)) => s.clone(),
                     _ => return Err("liftS(Δ; σ⃗; e) takes the name of an entry of Δ".into()),
                 };
-                let j = self.entry_place(&g[0][0], b, &nm, |ns| self.comp_names(b, ns))? as u32;
+                let j = self.entry_place(b, &wn, &nm, |ns| self.comp_names(b, ns))? as u32;
                 let t = self.ck.st.tm(Tm::Sg(SgK::Lift(j), b, sg));
                 self.ck.infer(t)?;
                 return Ok(t);
@@ -1981,13 +2097,13 @@ self.ck.check_sub(c, &th, false)?;
             }
             "pi" => {
                 one(g, 2)?;
-                let b = self.brep_of(&g[0][0])?;
+                let (b, wn) = self.sig_named(&g[0][0])?;
                 let gname = match &g[1][0] {
                     Expr::Id(s, _) => s.clone(),
                     _ => return Err("pi(B; g) takes the name of a diagram entry".into()),
                 };
                 if self.is_cone(b) || self.is_acone(b) {
-                    let j = self.cone_entry(b, &g[1][0])?;
+                    let j = self.cone_entry(b, &wn, &g[1][0])?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![])));
                 }
                 let _ = gname;
@@ -2004,7 +2120,7 @@ self.ck.check_sub(c, &th, false)?;
             }
             "Lam" => {
                 one(g, 3)?;
-                let b = self.brep_of(&g[0][0])?;
+                let (b, wn) = self.sig_named(&g[0][0])?;
                 let w = self.expr(&g[1][0])?;
                 if self.is_cone(b) || self.is_acone(b) {
                     let mut sg = vec![w];
@@ -2015,7 +2131,7 @@ self.ck.check_sub(c, &th, false)?;
                 }
                 if self.is_first(b) {
                     one(g, 3)?;
-                    let c = self.under_first(b, &g[2])?;
+                    let c = self.under_first(b, &wn, &g[2])?;
                     if c.len() != 1 {
                         return Err("Λ over a first structure: one body".into());
                     }
@@ -2025,12 +2141,12 @@ self.ck.check_sub(c, &th, false)?;
             }
             "beta" | "beta'" => {
                 let inv = n == "beta'";
-                let b = self.brep_of(&g[0][0])?;
+                let (b, wn) = self.sig_named(&g[0][0])?;
                 if self.is_cone(b) || self.is_acone(b) {
                     one(g, 4)?;
                     let mut sg = vec![self.expr(&g[1][0])?];
                     sg.extend(self.exprs(&g[2])?);
-                    let j = self.cone_entry(b, &g[3][0])?;
+                    let j = self.cone_entry(b, &wn, &g[3][0])?;
                     let e = if self.is_acone(b) && self.ck.cone_legs_at(b, j).is_none() {
                         self.ck.ac_beta_arrow(b, &sg, j)?
                     } else {
@@ -2042,7 +2158,7 @@ self.ck.check_sub(c, &th, false)?;
                 if self.is_first(b) {
                     one(g, 4)?;
                     let m = self.model_exprs(b, &g[1])?;
-                    let c = self.under_first(b, &g[3])?;
+                    let c = self.under_first(b, &wn, &g[3])?;
                     if c.len() != 1 {
                         return Err("β over a first structure: one body".into());
                     }
@@ -2052,15 +2168,14 @@ self.ck.check_sub(c, &th, false)?;
             }
             "betaC" | "betaC'" => {
                 let inv = n == "betaC'";
-                let b = self.brep_of(&g[0][0])?;
+                let (b, wn) = self.sig_named(&g[0][0])?;
                 if self.is_first(b) {
                     // betaC(N; σ; W; l) at a cell entry l
                     one(g, 4)?;
                     let m = self.model_exprs(b, &g[1])?;
                     let _w = self.expr(&g[2][0])?;
                     let Expr::Id(en, _) = &g[3][0] else { return Err("betaC over a first structure: the body is a cell entry (other bodies: not yet)".into()) };
-                    let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
-                    let j = names.iter().position(|x| x == en).ok_or("betaC over a first structure: the body is a cell entry (other bodies: not yet)")?;
+                    let j = self.entry_place(b, &wn, en, |ns| ns.to_vec()).map_err(|e| format!("betaC over a first structure: the body is a cell entry (other bodies: not yet): {}", e))?;
                     return self.ck.mf_betac_entry(b, &m, j, inv);
                 }
                 {
@@ -2072,7 +2187,7 @@ self.ck.check_sub(c, &th, false)?;
                         let c = self.lim_cone(b, w, &g[2])?;
                         let c2 = self.lim_cone(b, w, &g[3])?;
                         let m = self.exprs(&g[4])?;
-                        let j = self.cone_entry(b, &g[5][0])?;
+                        let j = self.cone_entry(b, &wn, &g[5][0])?;
                         let e = self.ck.ac_betac_leg(b, w, &c, &c2, &m, j)?;
                         let e = if inv { self.ck.cone_esym(e)? } else { e };
                         return self.ck.coh_abs(e);
@@ -2082,7 +2197,7 @@ self.ck.check_sub(c, &th, false)?;
                         let c = self.exprs(&g[2])?;
                         let c2 = self.exprs(&g[3])?;
                         let m = self.cone_legs_want(&g[4], &c, &c2)?;
-                        let j = self.cone_entry(b, &g[5][0])?;
+                        let j = self.cone_entry(b, &wn, &g[5][0])?;
                         let e = self.ck.cone_betac_eq(b, w, &c, &c2, &m, j)?;
                         let e = if inv { self.ck.cone_esym(e)? } else { e };
                         return self.ck.coh_abs(e);
@@ -2094,7 +2209,7 @@ self.ck.check_sub(c, &th, false)?;
                 // S83: Λ on cells with given ends, LamCU(B; u; u′; m…), its
                 // comparison betaCU(B; u; u′; m…; σ… | g), and η's triangle
                 // etaTri(B; f; σ… | g), the comparison of η_f's Λ on cells
-                let b = self.brep_of(&g[0][0])?;
+                let (b, wn) = self.sig_named(&g[0][0])?;
                 if self.is_first(b) && n == "etaTri" {
                     if g.len() != 3 || g[1].len() != 1 {
                         return Err("etaTri(N; f; σ)".into());
@@ -2111,7 +2226,7 @@ self.ck.check_sub(c, &th, false)?;
                             return Err("etaTri(L; f; v)".into());
                         }
                         let f = self.expr(&g[1][0])?;
-                        let j = self.cone_entry(b, &g[2][0])?;
+                        let j = self.cone_entry(b, &wn, &g[2][0])?;
                         let e = self.ck.cone_etatri_eq(b, f, j)?;
                         return self.ck.coh_abs(e);
                     }
@@ -2133,7 +2248,7 @@ self.ck.check_sub(c, &th, false)?;
                     if n == "LamCU" {
                         return self.ck.cone_lamcu(b, u, u2, &m);
                     }
-                    let j = self.cone_entry(b, &g[4][0])?;
+                    let j = self.cone_entry(b, &wn, &g[4][0])?;
                     let e = self.ck.cone_betacu_eq(b, u, u2, &m, j)?;
                     return self.ck.coh_abs(e);
                 }
@@ -2159,11 +2274,11 @@ self.ck.check_sub(c, &th, false)?;
                 return Err("cone: B is not a first structure of the sheet".into());
             }
             "LamC" => {
-                let b = self.brep_of(&g[0][0])?;
+                let (b, wn) = self.sig_named(&g[0][0])?;
                 if self.is_first(b) {
                     one(g, 3)?;
                     let wt = self.expr(&g[1][0])?;
-                    let c = self.under_first(b, &g[2])?;
+                    let c = self.under_first(b, &wn, &g[2])?;
                     if c.len() != 1 {
                         return Err("Λ on cells over a first structure: one body".into());
                     }
@@ -2253,7 +2368,7 @@ self.ck.check_sub(c, &th, false)?;
                     .collect::<R<_>>()?;
                 Ok(self.ck.st.tm(Tm::Coh(head, sig)))
             }
-            Some(Def::Let { params, explicit, body }) => {
+            Some(Def::Let { params, explicit, body, .. }) => {
                 let (params, explicit, body) = (params.clone(), explicit.clone(), *body);
                 let nexp = explicit.iter().filter(|x| **x).count();
                 if args.len() != nexp {
@@ -2381,7 +2496,7 @@ self.ck.check_sub(c, &th, false)?;
     fn app_let_want(&mut self, n: &str, g: &[Expr], line: usize, want: Option<TyId>) -> R<TmId> {
         let at = |e: String| if e.starts_with("line ") { e } else { format!("line {}: {}", line, e) };
         let (params, explicit, body) = match self.defs.get(n) {
-            Some(Def::Let { params, explicit, body }) => (params.clone(), explicit.clone(), *body),
+            Some(Def::Let { params, explicit, body, .. }) => (params.clone(), explicit.clone(), *body),
             _ => unreachable!(),
         };
         let nexp = explicit.iter().filter(|x| **x).count();
@@ -2671,20 +2786,11 @@ self.ck.check_sub(c, &th, false)?;
         None
     }
 
-    /// The operation names of an initial model as the expression `b` names
-    /// them (see `mu_names`).
-    fn op_names(&self, b: &Expr, bb: BrepId) -> Vec<String> {
-        match b {
-            Expr::Id(n, _) | Expr::App(n, _, _) if self.mu_names.contains_key(n) => self.mu_names[n].clone(),
-            Expr::Mu(ctx) => ctx.iter().flat_map(|x| x.names.clone()).collect(),
-            _ => self.ck.st.brep_names.get(&bb).cloned().unwrap_or_default(),
-        }
-    }
-
     /// Q7.2: `match B { op => value | … }` at type B -> A is rec(B; A, values…),
     /// the values in the order of B's operations.
     fn match_lift(&mut self, b: &Expr, cl: &[(String, Expr)], want: TyId) -> R<TmId> {
         let bt = self.expr(b)?;
+        let written = self.entry_names(b, true);
         let bb = match self.ck.st.tmd(bt) {
 
             Tm::Sg(SgK::Car(0), x, a) if a.is_empty() && self.is_first(*x) => *x,
@@ -2701,7 +2807,11 @@ self.ck.check_sub(c, &th, false)?;
              Brep::Sig(false, es, ..) => es,
             _ => unreachable!(),
         };
-        let names = self.op_names(b, bb);
+        let written = match written {
+            Some(EntryNames::List(ns)) => self.fitting(bb, ns),
+            _ => None,
+        };
+        let names = self.names_or_only(bb, written)?;
         for (n, _) in cl {
             if !names.contains(n) {
                 return Err(format!("{} is not an operation of {}", n, self.ck.pp(bt)));
@@ -2929,25 +3039,12 @@ self.ck.check_sub(c, &th, false)?;
     }
 
     /// the entry of a cone a vertex name stands for (1 + its index)
-    fn cone_entry(&self, b: BrepId, e: &Expr) -> R<usize> {
-        let name = match e {
-            Expr::Id(s, _) => s.clone(),
-            _ => return Err("expected the name of a diagram entry".into()),
-        };
-        let mut found: Option<usize> = None;
-        let mut als = self.ck.st.sig_alias.get(&b).cloned().unwrap_or_default();
-        if let Some(ns) = self.ck.st.brep_names.get(&b) {
-            als.push(ns[1..].to_vec());
+    fn cone_entry(&self, b: BrepId, written: &Option<Vec<String>>, e: &Expr) -> R<usize> {
+        let Expr::Id(name, _) = e else { return Err("expected the name of a diagram entry".into()) };
+        match self.entry_place(b, written, name, |ns| ns.to_vec())? {
+            0 => Err(format!("no diagram entry '{}'", name)),
+            j => Ok(j),
         }
-        for names in &als {
-            if let Some(i) = names.iter().position(|x| *x == name) {
-                match found {
-                    Some(j) if j != i + 1 => return Err(format!("diagram entry '{}' names two entries under different namings of this diagram", name)),
-                    _ => found = Some(i + 1),
-                }
-            }
-        }
-        found.ok_or(format!("no diagram entry '{}'", name))
     }
 
     /// the legs m_j : c_j → c′_j of Λ on cells into a cone, each
@@ -3054,9 +3151,9 @@ self.ck.check_sub(c, &th, false)?;
 
     /// Elaborate expressions under the binder of a first structure: Δ's
     /// names are bound to its generic variables; the results stay open.
-    fn under_first(&mut self, b: BrepId, es: &[Expr]) -> R<Vec<TmId>> {
+    fn under_first(&mut self, b: BrepId, written: &Option<Vec<String>>, es: &[Expr]) -> R<Vec<TmId>> {
         let gens = self.ck.mf_gens_tm(b)?;
-        let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+        let names = self.names_or_only(b, written.clone())?;
         self.scopes.push(HashMap::new());
         let res = (|| -> R<Vec<TmId>> {
             for (i, n) in names.iter().enumerate() {
@@ -4039,12 +4136,14 @@ self.ck.check_sub(c, &th, false)?;
                         return Err(e);
                     }
                 };
+                let mut names = None;
                 let res = (|| -> R<(TmId, TyId)> {
                     let want = match ty {
                         Some(ty) if needs_want(body) => Some(self.ty(ty)?),
                         _ => None,
                     };
                     let t = self.expr_want(body, want)?;
+                    names = self.entry_names(body, true);
                     let tt = self.ck.infer(t)?;
                     let (t, tt) = match ty {
                         Some(ty) => {
@@ -4069,14 +4168,7 @@ self.ck.check_sub(c, &th, false)?;
                 let (t, tt) = res?;
                 // S174: a let is exported to the second check like a check
                 self.pending_check = Some((vs.clone(), tt, t));
-                self.let_names.remove(name);
-                if let Expr::Sig(..) = body {
-                    self.let_names.insert(name.clone(), self.last_sig_names.clone());
-                }
-                if let Expr::Mu(c) = body {
-                    self.mu_names.insert(name.clone(), c.iter().flat_map(|x| x.names.clone()).collect());
-                }
-                self.defs.insert(name.clone(), Def::Let { params: vs, explicit: imp.iter().map(|x| !x).collect(), body: t });
+                self.defs.insert(name.clone(), Def::Let { params: vs, explicit: imp.iter().map(|x| !x).collect(), body: t, names });
                 Ok((Some(t), Some(tt)))
             }
             Item::Check { ctx, ty, body, .. } => {
@@ -4180,7 +4272,7 @@ self.ck.check_sub(c, &th, false)?;
         if st_ty != ty {
             return Err("internal: (opq) at the parameters is not the type".into());
         }
-        self.defs.insert(nm.to_string(), Def::Let { params: xs.to_vec(), explicit: ex, body: stub });
+        self.defs.insert(nm.to_string(), Def::Let { params: xs.to_vec(), explicit: ex, body: stub, names: None });
         Ok(stub)
     }
 
@@ -4388,7 +4480,7 @@ self.ck.check_sub(c, &th, false)?;
         if st_ty != ty1 {
             return Err("internal: (opq) at the parameters is not the interface".into());
         }
-        self.defs.insert(lname.to_string(), Def::Let { params: vs1, explicit, body: stub });
+        self.defs.insert(lname.to_string(), Def::Let { params: vs1, explicit, body: stub, names: None });
         // error messages fold terms back to the definitions that built them;
         // the transparent applications of this name are no longer its value
         self.ck.fold.retain(|_, v| v.0 != lname);

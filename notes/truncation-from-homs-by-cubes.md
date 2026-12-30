@@ -92,7 +92,8 @@ No fibration, no transport, no core of a product and no (img). It uses (cubes), 
 
 ## 5. What is left
 
-1. *From the cubes to C.* Step 2 of §1 takes the theorem of §3 to `trunc 1` of C. It needs (cubes) at d, with Core([Q, −]) of the sheet, or with Core(T) in its place: the two should agree, since they have the same points at groupoids. This is not written out.
-2. *(cubes) in the native checker.* (img), (fill) and (cubes) are in PR 4629, not merged yet ("Add full images to the checker").
-3. *The side of the cubes.* In Lemma 2 the new arrow stands before I, in (V, I′, I ▸ C). So step 2 gives the statement for cells in the gap before the cube. The definition of `trunc n` puts them after it. The two agree, because both say that C has unique fillers for the boundaries of disks of dimension above n + 1. This has to be written out.
-4. *n ≥ 2,* which needs (T-lim) at n − 1 ≥ 1 for this one diagram.
+1. *From the cubes to C.* (cubes) is a checked term (vignette 209). It speaks about Cube(X) = Core([Q, X]), and the theorem of §3 about Core(T). The two have the same points at groupoids, but there is no term for this yet. A plan, argued only. Write G for Core(T) and G ×_ℕ V for the pairs over one n.
+   - *The step.* Both directions need that G ×_ℕ (V ⊗ I) is (G ×_ℕ V) ⊗ I, for any V over ℕ. Then a map Q ×_ℕ G → X, the evaluation of a cube, is given by recursion on Q. The step holds because G is a groupoid: G × − is G ⊗ −. It is false for a general family in place of G.
+   - *Over ℕ.* G ×_ℕ V is a retract of G × V, so it is enough to have the step for G × −. The retraction needs a map ρ(n, −) : T → T_n for each n, with ρ(n, t) ≡ t for t in T_n. It is given by recursion on n: ρ(n + 1, −) sends an arrow t of T_m to the arrow ρ(n, t), and a point over 0 to the constant arrow at its value. This is a map by cases on the dimension of t (`cases`, vignette 220).
+2. *The side of the cubes.* In Lemma 2 the new arrow stands before I, in (V, I′, I ▸ C). So step 2 gives the statement for cells in the gap before the cube. The definition of `trunc n` puts them after it. The two agree, because both say that C has unique fillers for the boundaries of disks of dimension above n + 1. This has to be written out.
+3. *n ≥ 2,* which needs (T-lim) at n − 1 ≥ 1 for this one diagram.

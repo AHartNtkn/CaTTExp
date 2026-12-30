@@ -276,7 +276,7 @@ So the attached arrow is invertible at no point of P. This is Theorem 3 at the g
 
 | Statement | What is missing |
 |---|---|
-| Theorem 3 in full: every invertible arrow between objects of B comes from B | A map *out of* a family that is glued over the attached arrow, over the base (see below). Theorem 2 reads an arrow of C from its chain in this way, and so does Proposition 9 |
+| Theorem 3 in full: every invertible arrow between objects of B comes from B | A map *out of* a family that is glued over the attached arrow, over the base. This is checked now (see below), but not yet used for Theorem 3. Theorem 2 reads an arrow of C from its chain in this way, and so does Proposition 9 |
 | Theorem 7 (k = 2), also at the generator | The same, by the route above. The degree map now goes to an object with one point and a 2-cell on its identity. The family over it needs a map out of I × Z, for I the walking arrow, that is given by its ends and an arrow between them |
 | Theorem 10 and Proposition 9 | The same, over M_k. Then Lemmas 11 and 12, which use Theorem F of `segal-families-by-modules.md` over Boolean matrices. That theorem is not in the checker |
 
@@ -290,7 +290,27 @@ The missing statement is one theorem: **(universal) at →**, Proposition 2 of [
 
 *The proof* is the one of Proposition 2. The map is a section of Π(E, Z) over C. On B it sends a point e, with an arrow from its image to y, to f of its transport. On r it is an arrow over an identity, given by ν, followed by the arrow that goes with restriction along r. On the way, transport along an identity is shown to be the identity in every family, with no hypothesis.
 
-*What is left of S200:* that the map E → Z can be taken over a base when f and ν are, and that it is determined by its data. The proof of Theorem 3 needs the first, for maps of families over C.
+**Such maps can also be taken over the base, for any two maps to it** (2026-12-31, vignettes [262](../checker/vignettes/262-maps-from-a-comma-with-their-images.ktt) to [266](../checker/vignettes/266-maps-over-the-base-out-of-an-object-over-an-attached-arrow.ktt)). Again no rule is added.
+
+> **Checked (`rel`, `relq`, `relb`, `relc`).** Let C be B with an arrow r : a ; i → b ; i attached along a, b : P → B. Let p : E → C and q : Z → C be any maps. Neither has to be a family. Write E ↓ x for the comma of p and x. Its points are a point e of E, a point w, and an arrow p(e) → x(w). Take these data.
+>
+> - A map E ↓ i → Z over B.
+> - A map E ↓ (a ; i) × (free arrow) → Z whose image in C runs along r. At the start it agrees with the first map at a. At the end it agrees with the first map at b, after r.
+>
+> Then there is a map E → Z over C. At a point e over a point of B it is the first map at e and the identity arrow, and the two images in C agree there.
+
+*Example:* let p and q be two functors to the walking arrow. A functor E → Z over it is given by three things. One is a functor E₀ → Z₀. One is a functor E ↓ 1 → Z₁, defined on every object of E together with its arrow to 1. The last is a natural arrow on E₀ over 0 → 1, from the first functor to the second.
+
+*The proof* replaces Π(p, Z) by a new object. A point of it is a point x of C and a map from E ↓ x to Z that lands over one point y of C, and y is recorded. So a point has two images x and y in C. On r the section is a composite of two arrows, over (identity, r) and over (r, identity). So it lies over r on both sides, and x and y are both the identity of C.
+
+*A plan for Theorem 3 from this. It is not checked.* Let c : i x ≡ i y in C.
+1. Let C₂ have two copies of B and arrows r₁ : i₁ a → i₂ b and r₂ : i₂ a → i₂ b. So i₁ is the part of degree 0, and i₂ is the rest. The family over C with the fibre {0, 1} in which r is constant with value 1 gives each arrow f : i x → i z a degree. Let E be the object of all (x, y, c), over C. Send f to the copy of z that its degree names. By `rel` this is a map E → C₂ over C. By `relc` it gives i₁ x ≡ i₁ y over c.
+2. Over C₂ take the family with the fibre x / B over the first copy and the arrows i x → i z of C over the second. The arrows act by u ↦ i(u) ; r and v ↦ v ; r. Transport of 1 along c gives u : x → y.
+3. The same method, with the arrows of C out of i x as target, gives c ≡ i(u). For an inverse, use c⁻¹ and the transport of i₁(u ; s).
+
+No sum of two families is needed. What is needed and not yet in the checker is `rel` for two copies of B and two arrows, and the families of arrows out of a point with a parameter.
+
+*What is left of S200:* Theorem 3 from this, for the two families of its proof. Then Theorems 7 and 10. The last part of (universal) at →, that the map is determined by its data, is also open. Theorem 3 does not need it.
 
 ## 8. Open
 

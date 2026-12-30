@@ -10,6 +10,7 @@ mod stats;
 mod rexport;
 mod insert;
 mod gap;
+mod indexnf;
 mod fill;
 mod fxmap;
 mod cohinv;

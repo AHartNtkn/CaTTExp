@@ -272,6 +272,9 @@ impl Checker {
         if let Some(nm) = self.st.head_names.get(&h).cloned() {
             self.st.head_names.entry(h2).or_insert(nm);
         }
+        for nm in self.st.gen_names.get(&h).cloned().unwrap_or_default() {
+            self.st.add_gen_name(h2, &nm, false);
+        }
         if let Some(ex) = self.head_explicit.get(&h).cloned() {
             self.head_explicit.entry(h2).or_insert(ex);
         }
@@ -853,7 +856,7 @@ impl Checker {
                 Ok((c, d))
             }
             // |e| for e of type ≡: Inv(|e|) = (e, refl_{|e|})
-            Tm::Coh(h, sig) if self.st.head_names.get(&h).map_or(false, |n| n == "abs") => {
+            Tm::Coh(h, sig) if self.st.head_named(h, &|n| n == "abs") => {
                 let e = *sig.last().ok_or("abs: no argument")?;
                 let r = self.refl(t)?;
                 Ok((e, r))

@@ -15,6 +15,7 @@
 
 use crate::check::Checker;
 use crate::syntax::*;
+use std::collections::HashMap;
 
 type R<T> = Result<T, String>;
 
@@ -375,7 +376,141 @@ impl Checker {
     /// betaC at an arrow entry j: the construction of `acbca.rs`, its result
     /// checked against betaC's type
     pub(crate) fn abc_bca_arrow(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
+        // the construction runs on generic cones: c⃗, c⃗′ and m⃗ become
+        // variables of their types (the vertex legs' types, an arrow leg
+        // c_f : c_y → c_x ; θ, and m's components between them), and its
+        // result is instantiated at the given ones. Instances where two
+        // components coincide (c⃗ = c⃗′, an identity m) then use the same
+        // heads as the generic one
+        let (_, es) = self.sig_entries(b)?;
+        let n = es.len();
+        if c.len() + 1 != n || c2.len() + 1 != n || m.len() + 1 != n {
+            return Err(format!("betaC: {} components each", n - 1));
+        }
+        let mut sub: HashMap<VarId, TmId> = HashMap::new();
+        let mut thv: Vec<Option<TmId>> = vec![None; n];
+        // the diagram's arrows θ become variables too (an identity θ, or two
+        // equal ones, are instances of the generic diagram)
+        let gb = {
+            let Brep::Sig(last, es1, rec, stl) = self.st.breps.get(b).clone();
+            let star = self.st.star;
+            // Δ's shape: a carrier, vertices x : X → D_x, arrows
+            // f : y → x ; θ_f. Each D_x and θ_f becomes a variable
+            let mut ok = stl.is_empty() && matches!(self.st.tyd(es1[0].ty), Ty::Star);
+            let mut out = vec![es1[0].clone()];
+            if ok {
+                let v0 = self.st.fresh_var("X", star, Marks::default());
+                let mut gens: Vec<VarId> = vec![v0];
+                let mut gts: Vec<TmId> = vec![self.st.var(v0)];
+                let mut img: Vec<Option<TmId>> = vec![None; n];
+                for k in 1..n {
+                    let t = self.st.open_ty(es1[k].ty, &gts);
+                    let nt = if self.cone_legs_at(b, k).is_some() {
+                        match self.st.tyd(t).clone() {
+                            Ty::Arr(a, x, d) if a == star && x == gts[0] => {
+                                let dv = self.st.fresh_var(&format!("D{}", k), star, Marks::default());
+                                sub.insert(dv, d);
+                                let dt = self.st.var(dv);
+                                img[k] = Some(dt);
+                                self.st.arr(star, gts[0], dt)
+                            }
+                            _ => { ok = false; break; }
+                        }
+                    } else {
+                        let (ix, iy, th) = self.ac_arrow_ends(b, k)?;
+                        let (Some(dx), Some(dy)) = (img[ix], img[iy]) else { ok = false; break; };
+                        let tt = self.st.arr(star, dx, dy);
+                        let fv = self.st.fresh_var(&format!("θ{}", k), tt, Marks::default());
+                        sub.insert(fv, th);
+                        let ft = self.st.var(fv);
+                        thv[k] = Some(ft);
+                        let cx = self.comp(gts[ix], ft)?;
+                        let a = self.infer(gts[iy])?;
+                        self.st.arr(a, gts[iy], cx)
+                    };
+                    let mut memo = HashMap::new();
+                    if self.st.subst_ty(nt, &sub, &mut memo) != t { ok = false; break; }
+                    let ev = self.st.fresh_var(&format!("e{}", k), nt, Marks::default());
+                    let ty = self.st.close_ty(nt, &gens);
+                    out.push(Entry { ty, marks: es1[k].marks.clone() });
+                    gens.push(ev);
+                    gts.push(self.st.var(ev));
+                }
+            }
+            if !ok {
+                return Err("betaC at an arrow entry: Δ is not a carrier with vertices X → D and arrows y → x ; θ".into());
+            }
+            self.st.breps.intern(Brep::Sig(last, out, rec, stl))
+        };
+        {
+            let mut memo = HashMap::new();
+            let bt = self.st.tm(Tm::Sg(SgK::Car(0), gb, vec![]));
+            let bt = self.st.subst_tm(bt, &sub, &mut memo);
+            if bt != self.st.tm(Tm::Sg(SgK::Car(0), b, vec![])) { return Err("internal: the generic diagram".into()); }
+        }
+        let (gb, b0) = (gb, b);
+        let b = gb;
+        let (mut gc, mut gc2, mut gm): (Vec<TmId>, Vec<TmId>, Vec<TmId>) = (vec![], vec![], vec![]);
+        for k in 1..n {
+            // a leg's type is its entry of Δ at the legs before it
+            let (tc, tc2) = {
+                let (_, ges) = self.sig_entries(b)?;
+                let mut a1 = vec![w]; a1.extend_from_slice(&gc);
+                let mut a2 = vec![w]; a2.extend_from_slice(&gc2);
+                (self.st.open_ty(ges[k].ty, &a1), self.st.open_ty(ges[k].ty, &a2))
+            };
+            let vc = self.st.fresh_var(&format!("c{}", k), tc, Marks::default());
+            let vc2 = self.st.fresh_var(&format!("c'{}", k), tc2, Marks::default());
+            let (xc, xc2) = (self.st.var(vc), self.st.var(vc2));
+            gc.push(xc);
+            gc2.push(xc2);
+            sub.insert(vc, c[k - 1]);
+            sub.insert(vc2, c2[k - 1]);
+        }
+        // m⃗ after both cones, as a context lists them
+        for k in 1..n {
+            let (xc, xc2) = (gc[k - 1], gc2[k - 1]);
+            let tm = if self.cone_legs_at(b, k).is_some() {
+                let tc = self.infer(xc)?;
+                self.st.arr(tc, xc, xc2)
+            } else {
+                let (ix, iy, th) = self.ac_arrow_ends(b, k)?;
+                let mxt = self.whisk_r(gm[ix - 1], th)?;
+                let s = self.comp(xc, mxt)?;
+                let t = self.comp(gm[iy - 1], xc2)?;
+                let a = self.infer(s)?;
+                self.st.arr(a, s, t)
+            };
+            let vm = self.st.fresh_var(&format!("m{}", k), tm, Marks::default());
+            gm.push(self.st.var(vm));
+            sub.insert(vm, m[k - 1]);
+        }
+        // the given components have the generic types at the given ones
+        for (k, (g, x)) in gc.iter().zip(c).chain(gc2.iter().zip(c2)).chain(gm.iter().zip(m)).enumerate() {
+            let tg = self.infer(*g)?;
+            let mut memo = HashMap::new();
+            let tg = self.st.subst_ty(tg, &sub, &mut memo);
+            if self.infer(*x)? != tg {
+                return Err(format!("betaC: component {} of the cones is not of the form the construction takes", k % (n - 1) + 1));
+            }
+        }
+        self.abc_others = (1..n).filter(|&k| k != j && self.cone_legs_at(gb, k).is_none()).flat_map(|k| [Some(gc[k - 1]), Some(gc2[k - 1]), Some(gm[k - 1]), thv[k]]).flatten().collect();
+        let e = self.abc_bca_arrow_gen(gb, w, &gc, &gc2, &gm, j);
+        self.abc_others.clear();
+        let e = e?;
+        let mut memo = HashMap::new();
+        let e = self.st.subst_tm(e, &sub, &mut memo);
+        let ty = self.ac_bca_type(b0, w, c, c2, m, j)?;
+        let pt = self.infer(ty.path_b)?;
+        let gt = self.st.ty(Ty::Eqv(pt, ty.path_b, ty.path_a));
+        if self.infer(e)? != gt { return Err("the construction's result, instantiated, does not have betaC's type".into()); }
+        Ok(e)
+    }
+
+    fn abc_bca_arrow_gen(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
         self.slots.clear();
+        // the arrow component m_f, which [J base] keeps out of its renamed variables
+        self.slots.insert("MF", m[j - 1]);
         self.abc_why.clear();
         let r = self.abc_fwd(b, w, c, c2, m, j);
         let e = self.slots.remove("BCA_ARROW");

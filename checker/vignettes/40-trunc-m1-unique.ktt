@@ -246,3 +246,6 @@ let uniq {W : *} {C : *}^{grpd 1} {u v : W -> C} {b b' : u -> v} (P Q : b -> b')
 check "C trunc 0 at m = 1: any two parallel 3-cells of W → C are joined by a 4-cell" (W : *) (C : *)^{grpd 1} (fl : pi(P2(C); f) -> pi(P2(C); g)) (u v : W -> C) (b b' : u -> v) (P Q : b -> b')
   : P -> Q
   := uniq(P, Q, fl)
+fail "core alone does not join P and Q: its right-hand side still depends on P" (W : *) (C : *)^{grpd 1} (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P Q : B -> B')
+  : vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P))) -> vcomp2(inv_l(Tf(A, Q)), vcomp2(FL1(A, Q, fl), Tg(A, Q)))
+  := vc4(core(A, P, fl), inv_l(core(A, Q, fl)))

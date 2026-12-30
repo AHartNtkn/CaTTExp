@@ -51,15 +51,18 @@ A `let` is an item like a check: its context, its type and its elaborated body
 used it). Each file exports its own lets, not those of the files it imports, and
 the summary of `cross-check.sh` ends with how many lets were exported.
 
-Result on 2026-12-29, with the lets: 18,159 items accepted by both, 252 refused by
-both, no known differences (they would be in `rocq/Tests/replay-known.txt`), no
-other verdicts, and 204 items without an answer from the table in 20 seconds. 2,097
-of the 2,145 lets are exported; the others have an inverse of a variable that is
-not marked inv (42), or a former the table does not have (6). A coherence that
-several files import is counted in each, and so is an item without an answer.
-Before the lets were added the count without an answer was 52 (16 different
-items, most of which agree when they get minutes; S170 lists the others); the
-lets add large bodies of vignettes 100 to 123 that take longer than 20 seconds.
+Result on 2026-12-30, with the lets of every file (S176): 38,691 items accepted by
+both, 255 refused by both, 3 known differences (in `rocq/Tests/replay-known.txt`),
+24 other verdicts, and 382 items without an answer from the table in 20 seconds.
+The other verdicts are S178: 14 items that use the grpd₁ datum, and 10 coherences of
+vignette 163, and they are listed in `rocq/Tests/replay-known.txt`. 2,838 of the 2,862 lets are exported; the others are a cell in a slot
+beside other maps, or a former the table does not have. The opaque files are in the list
+with their lets. A vignette that imports `client.ktt` exports its lets too, and
+vignette 100 exports the lets of `core.ktt`, which cannot be checked alone. A check or let under a grpd₁ datum is exported with that datum,
+and a variable's Inv is written as the derivation from it. A coherence that several
+files import is counted in each, and so is an item without an answer. Most items
+without an answer are large bodies of vignettes 100 to 164 that take longer than
+20 seconds (S170 lists the ones that do not agree when given minutes).
 `ONLY=NAME,… LIMIT=7000 MEM=5 replay FILE.rx` runs single items, here with 7000
 seconds and 5 GB for each.
 

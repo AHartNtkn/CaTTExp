@@ -56,6 +56,8 @@ both, 258 refused by both, 18 where the two differ (all listed in
 `rocq/Tests/replay-known.txt`), and 82 without an answer from the table in 20
 seconds (44 different ones).
 Those that differ are S178: items that use the grpd₁ datum, and 4 of vignette 166.
+Vignettes 167 to 171 came later. With 166, which was changed, they have 67 items that
+differ, and these are listed under S178 too.
 2,838 of the 2,862 lets are exported; the others are a cell in a slot
 beside other maps, or a former the table does not have. The opaque files are in the list
 with their lets. A vignette that imports `client.ktt` exports its lets too, and

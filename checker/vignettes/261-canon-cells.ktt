@@ -1,7 +1,7 @@
 -- Vignette 261: closed loops as words, as a test for the canonicity evaluator
 -- at cells (notes/canonicity-algorithm.md §8.8). Run it with --canon. The loops
 -- of the circle of vignette 217 are made here by a map out of another circle,
--- by naturality, by moving a loop along a cell, and by uniqueness. A `check` of
+-- by naturality, by moving a loop along a cell, by uniqueness, and by (eqv). A `check` of
 -- a loop gives its word in r, and `wind` gives its winding number.
 import "217-canon-winding.ktt"
 let S := First{ (X : *) (x : T0 -> X) (r : x == x) }
@@ -55,3 +55,72 @@ check "winding number 1, of its inverse" : T0 -> Z := wind(sy(ulp))
 check "the word of the image of r" : xc == xc := im1
 check "the word 1" : xc == xc := im2
 check "the word of the moved loop" : xc == xc := jl(im1, sy(rr))
+-- a structure with a point, a map and a loop at s(x)
+let U := First{ (X : *) (x : T0 -> X) (s : X -> X) (r : comp(x, s) == comp(x, s)) }
+let UX := car(U; X)
+let ux := ups(U; x)
+let us := ups(U; s)
+let ur := ups(U; r)
+let l0 : comp(xc, id(S1)) == comp(xc, id(S1)) := tr(ruE(xc), tr(tr(rr, rr), sy(ruE(xc))))
+let f := liftS(U; S1, xc, id(S1), l0; X)
+let fx := liftS(U; S1, xc, id(S1), l0; x)
+let fs := liftS(U; S1, xc, id(S1), l0; s)
+let fr := liftS(U; S1, xc, id(S1), l0; r)
+let im (l : comp(ux, us) == comp(ux, us)) : comp(xc, id(S1)) == comp(xc, id(S1)) := Nat{ U | UX, ux, us, ur | [X x s r ; k kx ks kr => comp(x, s) == comp(x, s)] | S1, xc, id(S1), l0 | f, fx, fs, fr | l }
+let atx (l : comp(xc, id(S1)) == comp(xc, id(S1))) : xc == xc := tr(sy(ruE(xc)), tr(l, ruE(xc)))
+check "r . r" : xc == xc := atx(im(ur))
+check "the word 1, past s" : xc == xc := atx(im(tr(ur, sy(ur))))
+check "winding number 2, past s" : T0 -> Z := wind(atx(im(ur)))
+-- the same loop with the whiskered cell, and naturality cells written by hand
+let cmU (W : *) (p : T0 -> UX) (g : UX -> W) := Nat{ O | UX | [t ; k => T0 -> t] | W | g | p }
+let agU (W : *) (p : T0 -> UX) (g : UX -> W) : cmU(W, p, g) == comp(p, g) := Nat{ O | UX | [t ; k => cmU(t, p, k) == comp(p, k)] | W | g | tr(NatB{ O | UX | [t ; k => T0 -> t] | p }, sy(ruE(p))) }
+let ns : comp(us, f) == comp(f, id(S1)) := Nat{ U | UX, ux, us, ur | [X x s r ; k kx ks kr => comp(us, k) == comp(k, s)] | S1, xc, id(S1), l0 | f, fx, fs, fr | tr(ruE(us), sy(luE(us))) }
+let nx : comp(ux, f) == xc := tr(sy(agU(S1, ux, f)), fx)
+let nxs : comp(comp(ux, us), f) == comp(xc, id(S1)) := tr(asE(ux, us, f), tr(wl(ux, ns), tr(sy(asE(ux, f, id(S1))), wr(nx, id(S1)))))
+check "r . r, whiskered" : xc == xc := atx(tr(sy(nxs), tr(wr(ur, f), nxs)))
+check "winding number 2, whiskered" : T0 -> Z := wind(atx(tr(sy(nxs), tr(wr(ur, f), nxs))))
+-- a loop that (eqv) makes from the arrow |r|
+coh ivl (A B : *) (f g : A -> B) (c : f == g) : vcomp(abs(sy(c)), abs(c)) == id2(g)
+coh ivr (A B : *) (f g : A -> B) (c : f == g) : vcomp(abs(c), abs(sy(c))) == id2(f)
+let er : xc == xc := eqv(abs(rr), abs(sy(rr)), ivl(rr), abs(sy(rr)), ivr(rr))
+check "r, by (eqv)" : xc == xc := er
+check "winding number 2, by (eqv)" : T0 -> Z := wind(tr(er, rr))
+coh ivl2 (A B : *) (f g : A -> B) (c : f == g) : vcomp(vcomp(abs(sy(c)), id2(f)), abs(c)) == id2(g)
+coh ivl4 (A B : *) (f g h : A -> B) (c : f == g) (d : g == h) : vcomp(abs(sy(tr(c, d))), vcomp(abs(c), abs(d))) == id2(h)
+coh ivr4 (A B : *) (f g h : A -> B) (c : f == g) (d : g == h) : vcomp(vcomp(abs(c), abs(d)), abs(sy(tr(c, d)))) == id2(f)
+let er2 : xc == xc := eqv(vcomp(abs(rr), abs(rr)), abs(sy(tr(rr, rr))), ivl4(rr, rr), abs(sy(tr(rr, rr))), ivr4(rr, rr))
+check "r . r, by (eqv) at a composite" : xc == xc := er2
+check "winding number 2, by (eqv) at a composite" : T0 -> Z := wind(er2)
+coh ab0 (A B : *) (f g : A -> B) (c : f == g) : f ->[0] g
+coh id0 (A B : *) (f : A -> B) : f ->[0] f
+coh fvl (A B : *) (f g : A -> B) (c : f == g) : vcomp(ab0(sy(c)), ab0(c)) == id0(g)
+coh fvr (A B : *) (f g : A -> B) (c : f == g) : vcomp(ab0(c), ab0(sy(c))) == id0(f)
+let er0 : xc == xc := eqv(ab0(rr), ab0(sy(rr)), fvl(rr), ab0(sy(rr)), fvr(rr))
+check "r, by (eqv) in the first gap" : xc == xc := er0
+-- uniqueness cells after a composite of generators, or with generators in the
+-- ends: V has a point x and a map s, and s goes to the map of degree two
+let V := First{ (X : *) (s : X -> X) (x : T0 -> X) }
+let P := First{ (X : *) (s : X -> X) }
+let VX := car(V; X)
+let g2 := liftS(V; car(S; X), dS, sx; X)
+let gx := liftS(V; car(S; X), dS, sx; x)
+let gs := liftS(V; car(S; X), dS, sx; s)
+let uv : g2 == g2 := Unit{ V | car(S; X), dS, sx | [k ks kx => g2 == k] | g2, gs, tr(gx, sr) | rf(g2) }
+let cmS2 (W : *) (p : T0 -> car(S; X)) (g : car(S; X) -> W) := Nat{ O | car(S; X) | [t ; k => T0 -> t] | W | g | p }
+let agS (W : *) (p : T0 -> car(S; X)) (g : car(S; X) -> W) : cmS2(W, p, g) == comp(p, g) := Nat{ O | car(S; X) | [t ; k => cmS2(t, p, k) == comp(p, k)] | W | g | tr(NatB{ O | car(S; X) | [t ; k => T0 -> t] | p }, sy(ruE(p))) }
+let hx : comp(ups(V; x), g2) == sx := tr(sy(Nat{ P | VX, ups(V; s) | [t u ; k ku => Nat{ P | VX, ups(V; s) | [a b ; c cb => T0 -> a] | t, u | k, ku | ups(V; x) } == comp(ups(V; x), k)] | car(S; X), dS | g2, gs | tr(NatB{ P | VX, ups(V; s) | [a b ; c cb => T0 -> a] | ups(V; x) }, sy(ruE(ups(V; x)))) }), gx)
+let cmW (Y Z W : *) (p : Y -> Z) (g : Z -> W) := Nat{ O | Z | [t ; k => Y -> t] | W | g | p }
+let agW (Y Z W : *) (p : Y -> Z) (g : Z -> W) : cmW(Y, Z, W, p, g) == comp(p, g) := Nat{ O | Z | [t ; k => cmW(Y, Z, t, p, k) == comp(p, k)] | W | g | tr(NatB{ O | Z | [t ; k => Y -> t] | p }, sy(ruE(p))) }
+let hs : comp(ups(V; s), g2) == comp(g2, dS) := tr(wr(sy(luE(ups(V; s))), g2), tr(sy(agW(VX, VX, car(S; X), comp(id(VX), ups(V; s)), g2)), gs))
+let bS : comp(sx, dS) == sx := tr(sy(agS(car(S; X), sx, dS)), liftS(S; car(S; X), sx, tr(sr, sr); x))
+let xs := comp(ups(V; x), ups(V; s))
+let hxs : comp(xs, g2) == sx := tr(asE(ups(V; x), ups(V; s), g2), tr(wl(ups(V; x), hs), tr(sy(asE(ups(V; x), g2, dS)), tr(wr(hx, dS), bS))))
+check "r^-1, after x" : sx == sx := tr(sy(hx), tr(wl(ups(V; x), uv), hx))
+check "r^-1 . r^-1, after x ; s" : sx == sx := tr(sy(hxs), tr(wl(xs, uv), hxs))
+let hxs2 : comp(ups(V; x), comp(ups(V; s), g2)) == sx := tr(sy(asE(ups(V; x), ups(V; s), g2)), hxs)
+check "r^-1 . r^-1, whiskered twice" : sx == sx := tr(sy(hxs2), tr(wl(ups(V; x), wl(ups(V; s), uv)), hxs2))
+let uw : comp(xs, g2) == comp(xs, g2) := Unit{ V | car(S; X), dS, sx | [k ks kx => comp(xs, g2) == comp(xs, k)] | g2, gs, tr(gx, sr) | rf(comp(xs, g2)) }
+check "r^-1 . r^-1, with x ; s in the ends" : sx == sx := tr(sy(hxs), tr(uw, hxs))
+let uw2 : comp(ups(V; s), g2) == comp(ups(V; s), g2) := Unit{ V | car(S; X), dS, sx | [k ks kx => comp(ups(V; s), k) == comp(ups(V; s), g2)] | g2, gs, tr(gx, sr) | rf(comp(ups(V; s), g2)) }
+check "r . r, with s in the ends, after x" : sx == sx := tr(sy(hxs2), tr(wl(ups(V; x), uw2), hxs2))
+check "r^-4, after x ; s ; s" : sx == sx := tr(sy(tr(asE(xs, ups(V; s), g2), tr(wl(xs, hs), tr(sy(asE(xs, g2, dS)), tr(wr(hxs, dS), bS))))), tr(wl(comp(xs, ups(V; s)), uv), tr(asE(xs, ups(V; s), g2), tr(wl(xs, hs), tr(sy(asE(xs, g2, dS)), tr(wr(hxs, dS), bS))))))

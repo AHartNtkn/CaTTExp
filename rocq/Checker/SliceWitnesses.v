@@ -38,8 +38,13 @@ Definition slice_carrier_projection (Z : tm) (vis : list entry) (i : nat) : opti
 Definition projection_test := list entry -> tm -> list entry -> tm -> tm -> bool.
 Definition list_projection_test := list entry -> tm -> list entry -> list tm -> tm -> bool.
 
+Definition raw_ambient_projection_b hid Z vis S_ q : bool :=
+  over_last (total entry_size hid) (core Z) &&
+  fixed_in_b vis hid S_ && fixed_in_b vis hid q.
+
 Definition demanded_projection previous : projection_test :=
   fun hid Z vis S_ q =>
+    raw_ambient_projection_b hid Z vis S_ q ||
     match check_lies previous hid Z vis S_ with
     | Some found => eqtm found q
     | None => false

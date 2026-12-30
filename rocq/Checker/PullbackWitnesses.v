@@ -1,4 +1,4 @@
-(* Recover the kernel value recorded by a demanded pullback projection. *)
+(* Read the displayed total object and projection of a pullback. *)
 From CaTTExp.Kernel Require Import Limits Morphisms.
 From CaTTExp.Checker Require Export SliceWitnesses.
 
@@ -42,7 +42,7 @@ Definition displayed_structure_origin previous hid Z N E p : option value :=
   | _, _ => None
   end.
 
-Definition recover_family_origin
+Definition recover_recorded_family_origin
   (recover : list entry -> tm -> tm -> tm -> tm -> option value) hid Z N E p :=
   match displayed_family_origin hid N E p with
   | Some F => Some F
@@ -63,7 +63,7 @@ Fixpoint recover_value_origin fuel previous hid Z N E p : option value :=
               match displayed_pullback_args P with
               | Some (total_object, X, base_object, map, arrow) =>
                   if eqtm N X && eqtm p (gen P 2) then
-                    match recover_family_origin (recover_value_origin n previous)
+                    match recover_recorded_family_origin (recover_value_origin n previous)
                         hid Z base_object total_object map with
                     | Some F => exact_value_origin N E p (pulled X arrow base_object F)
                     | None => None
@@ -76,12 +76,33 @@ Fixpoint recover_value_origin fuel previous hid Z N E p : option value :=
       end
   end.
 
+(* The equation in [pull_sg] displays the two terms needed from a family
+   over Γ. For a family over the hidden entries, follow its recorded origin. *)
+Definition recover_family_origin
+  (recover : list entry -> tm -> tm -> tm -> tm -> bool) hid Z N E p :=
+  let width := total entry_size hid in
+  (over_last width N && over_last width E && over_last width p) ||
+  recover hid Z N E p.
+
+Fixpoint recover_slice_value_origin fuel previous hid Z N E p : bool :=
+  opt (displayed_family_origin hid N E p) ||
+  opt (displayed_structure_origin previous hid Z N E p) ||
+  match fuel, E with
+  | S n, gen P 0 =>
+      match displayed_pullback_args P with
+      | Some (total_object, X, base_object, map, _) =>
+          eqtm N X && eqtm p (gen P 2) &&
+          recover_family_origin (recover_slice_value_origin n previous)
+            hid Z base_object total_object map
+      | None => false
+      end
+  | _, _ => false
+  end.
+
 Definition demanded_value_projection_b fuel previous hid Z vis S_ p :=
   let width := total entry_size vis in
-  match recover_value_origin fuel previous hid Z (core Z) (unwk width S_) (unwk width p) with
-  | Some w => eqtm S_ (wk width (val_total w)) && eqtm p (wk width (val_map w))
-  | None => false
-  end.
+  over_last width S_ && over_last width p &&
+  recover_slice_value_origin fuel previous hid Z (core Z) (unwk width S_) (unwk width p).
 
 Definition checked_total_candidate_b previous hid Z E candidate :=
   match candidate with

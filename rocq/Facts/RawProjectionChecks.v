@@ -26,46 +26,20 @@ Proof.
   - exact (based_test_sound (hom_of (followed (cell k g A t u) C q')) (wk 1 q) w).
 Qed.
 
-(* The declarative relation still permits this ambient leaf. This test
-   records the missing evidence in the raw relation and is used only in proofs. *)
-Definition raw_ambient_projection_b hid Z vis S_ q : bool :=
-  let width := total entry_size (vis ++ hid) in
-  over_last (total entry_size hid) (core Z) &&
-  over_last width S_ && over_last width q.
-
-Definition raw_demanded_projection previous : projection_test :=
-  fun hid Z vis S_ q =>
-    raw_ambient_projection_b hid Z vis S_ q ||
-    demanded_projection previous hid Z vis S_ q.
-
-Local Lemma ambient_weakened_parts hid vis t :
-  over_ctx (total entry_size (vis ++ hid)) t ->
-  exists u, over_ctx (total entry_size hid) u /\ wk (total entry_size vis) u = t.
+Lemma raw_ambient_projection_iff hid Z vis S_ q :
+  raw_ambient_projection_b hid Z vis S_ q = true <->
+  over_ctx (total entry_size hid) (core Z) /\ fixed_in vis hid S_ /\ fixed_in vis hid q.
 Proof.
-  intros [v <-].
-  exists (wk (total entry_size hid) v).
-  split; [now exists v|].
-  now rewrite wk_add, PlacesAmbientSyntax.total_entry_size_app.
+  unfold raw_ambient_projection_b, fixed_in_b, fixed_in.
+  rewrite !andb_true_iff, !over_last_iff. tauto.
 Qed.
 
 Lemma raw_ambient_projection_sound hid Z vis S_ q :
   raw_ambient_projection_b hid Z vis S_ q = true ->
   lies_over hid Z vis S_ q.
 Proof.
-  unfold raw_ambient_projection_b. intros accepted.
-  apply andb_true_iff in accepted as [checked projection].
-  apply andb_true_iff in checked as [base source].
-  apply over_last_iff in base.
-  apply over_last_iff in source.
-  apply over_last_iff in projection.
-  destruct (ambient_weakened_parts _ _ _ source) as (A & A_over & <-).
-  destruct (ambient_weakened_parts _ _ _ projection) as (p & p_over & <-).
-  (* The unchecked list only witnesses the raw family-over rule. *)
-  apply (lies_value hid Z vis
-    (itself (core Z) (Fam Cocart After [A; A; A; A; A; A; p; A]))).
-  - apply itself_ok, family_over; [now rewrite app_nil_l| |reflexivity].
-    cbn [app]. repeat (constructor; [assumption|]). constructor.
-  - reflexivity.
+  intros accepted. apply raw_ambient_projection_iff in accepted as (base & source & projection).
+  now apply lies_fixed.
 Qed.
 
 Lemma slice_carrier_projection_iff hid Z vis i q :
@@ -107,7 +81,8 @@ Lemma demanded_projection_sound previous hid Z vis S_ q :
   demanded_projection previous hid Z vis S_ q = true ->
   lies_over hid Z vis S_ q.
 Proof.
-  intros sound. unfold demanded_projection. intro known.
+  intros sound. unfold demanded_projection. rewrite orb_true_iff.
+  intros [ambient|known]; [now apply raw_ambient_projection_sound|].
   destruct (check_lies previous hid Z vis S_) as [p|] eqn:found; [|discriminate].
   apply eqtm_eq in known. subst p. now apply (check_lies_sound previous sound).
 Qed.

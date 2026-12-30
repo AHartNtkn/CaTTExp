@@ -4,7 +4,7 @@ From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import CarrierProjectionStep DiskProjectionSubstitution NaturalityAmbient
   OrdinaryMorphismFormation PasteSubstitution PlacesAmbientComma PlacesAmbientFamilies PlacesAmbientFrame
   PlacesAmbientPlacement PlacesAmbientSliceSyntax PlacesAmbientSyntax PlacesAmbientTransportInputs
-  PostcompositionSubstitution RelativePlaceLookup RelativePlacementFrame RelativePlacementViews
+  PostcompositionSubstitution PullConeSubstitution RelativePlaceLookup RelativePlacementFrame RelativePlacementViews
   RenamingSyntax SliceProjectionSteps SourceMap SourceSubstitution StructureSourceSubstitution Substitution.
 Import ListNotations.
 
@@ -58,6 +58,9 @@ Local Definition slice_image hid Z vis es :=
   detached_prefix es ->
   forall f vis' hid' Z', slice_frame hid Z vis f vis' hid' Z' ->
     sliced hid' Z' vis' (Es f es).
+Local Definition origin_image hid Z N E p :=
+  forall f hid' Z', ins f [] hid (Some Z) [] hid' (Some Z') ->
+    slice_value_origin hid' Z' (sub f N) (sub f E) (sub f p).
 
 Local Lemma replacement_star_below f vis hid bz vis' hid' bz' w :
   ins f vis hid bz vis' hid' bz' ->
@@ -244,10 +247,11 @@ Local Lemma placement_replacement_family :
   (forall vis hid bz N F, family_ok vis hid bz N F -> family_image vis hid bz N F) /\
   (forall hid Z vis S_ q, lies_over hid Z vis S_ q -> lies_image hid Z vis S_ q) /\
   (forall hid Z vis Xs q, list_over hid Z vis Xs q -> list_image hid Z vis Xs q) /\
-  (forall hid Z vis es, sliced hid Z vis es -> slice_image hid Z vis es).
+  (forall hid Z vis es, sliced hid Z vis es -> slice_image hid Z vis es) /\
+  (forall hid Z N E p, slice_value_origin hid Z N E p -> origin_image hid Z N E p).
 Proof.
   apply (ambient_placement_ind cov_image fixed_image placed_image entries_image entry_image
-    between_image carrier_image fixed_map_image star_image family_image lies_image list_image slice_image).
+    between_image carrier_image fixed_map_image star_image family_image lies_image list_image slice_image origin_image).
   - intros vis hid bz t fixed IH f vis' hid' bz' frame. now apply cov_fixed, IH.
   - intros vis hid bz i place f vis' hid' bz' frame.
     change (cov vis' hid' bz' (f i)).
@@ -512,6 +516,17 @@ Proof.
   - intros hid Z vis f vis' hid' Z' frame.
     unfold lies_image. rewrite subst_identity, (slice_frame_core _ _ _ _ _ _ _ frame).
     apply lies_core.
+  - intros hid Z vis S_ q core source projection f vis' hid' Z' frame.
+    destruct frame as (_ & insertion & _). unfold lies_image.
+    apply lies_fixed.
+    + destruct (placement_replacement_under_visible _ _ _ _ _ _ _ _ _ insertion)
+        as (g & [(-> & same & identity)|hidden] & base & shift).
+      * injection same as same_base. now subst Z'.
+      * cbn [option_map] in base. injection base as new_base. subst Z'.
+        rewrite <- core_ambient_substitution.
+        exact (placement_replacement_over_ctx _ _ _ [] _ _ [] _ _ _ hidden core).
+    + exact (placement_replacement_over_ctx _ _ _ _ _ _ _ _ _ _ insertion source).
+    + exact (placement_replacement_over_ctx _ _ _ _ _ _ _ _ _ _ insertion projection).
   - intros hid Z vis i A carrier lookup shape f vis' hid' Z' frame.
     pose proof (carrier_at_inside _ _ carrier) as inside.
     assert (selected : carrier_at vis' (S i)).
@@ -543,16 +558,17 @@ Proof.
     rewrite subst_thenm, <- total_eq, <- map_eq, variable, (slice_frame_core _ _ _ _ _ _ _ frame).
     rewrite variable in source'.
     apply lies_el with (i := i); [now rewrite <- entries, el_of_substituted_entries|exact source'].
-  - intros hid Z vis w term IH source k f vis' hid' Z' frame.
+  - intros hid Z vis E p origin IH k f vis' hid' Z' frame.
     destruct frame as (_ & insertion & _).
-    destruct (replacement_star_below _ _ _ _ _ _ _ _ insertion term IH)
-      as (g & star & base & shift).
-    unfold lies_image, k. rewrite !(weaken_through_replacement _ _ _ _ _ shift).
-    destruct (star_term_projections_substitution _ _ _ _ term g) as [total_eq map_eq].
-    rewrite <- total_eq, <- map_eq.
-    cbn [option_map] in base. injection base as ->.
-    apply lies_value; [exact star|].
-    now rewrite (star_term_source_substitution _ _ _ _ term g), source, core_ambient_substitution.
+    destruct (placement_replacement_under_visible _ _ _ _ _ _ _ _ _ insertion)
+      as (g & [(-> & same & identity)|hidden] & base & shift).
+    + injection same as same_base. subst Z'. unfold lies_image, k.
+      rewrite !(weaken_through_replacement _ _ _ _ _ shift).
+      rewrite !(sub_tm_identity _ g identity). exact (lies_value _ _ _ _ _ origin).
+    + unfold lies_image, k. rewrite !(weaken_through_replacement _ _ _ _ _ shift).
+      apply lies_value.
+      cbn [option_map] in base. injection base as new_base. subst Z'.
+      rewrite <- core_ambient_substitution. now apply IH.
   - intros hid Z vis flip S_ k q source IH f vis' hid' Z' frame.
     unfold lies_image.
     rewrite with_disk_substitution, disk_proj_substitution, (slice_frame_core _ _ _ _ _ _ _ frame).
@@ -674,6 +690,33 @@ Proof.
     eapply sliced_cone; [exact tail'| |].
     + destruct extended as (_ & insertion & _). now apply valueIH.
     + rewrite (star_term_source_substitution _ _ _ _ term). exact source'.
+  - intros hid Z i F found f hid' Z' frame.
+    destruct (placement_replacement_el _ _ _ [] _ _ [] _ _ _ _
+      removed_plain pad_safe frame found) as (j & location & family).
+    pose proof (el_of_fibration_width _ _ _ found (var i)) as widths.
+    destruct (value_projections_substitution f (itself (var i) F) widths) as [total map].
+    change (fam_total (sub_fam f F) = sub f (fam_total F)) in total.
+    change (fam_map (sub_fam f F) = sub f (fam_map F)) in map.
+    change (slice_value_origin hid' Z' (f i) (sub f (fam_total F)) (sub f (fam_map F))).
+    rewrite location, <- total, <- map. now apply slice_origin_el.
+  - intros hid Z B P term IH f hid' Z' frame.
+    assert (over : over_core B (entries P)) by now inversion term.
+    rewrite <- (structure_source_substitution f B P over).
+    change (slice_value_origin hid' Z' (val_source (structure (sub f B) (sub_sg f P)))
+      (gen (sub_sg f P) 0) (gen (sub_sg f P) 1)).
+    apply slice_origin_structure. now apply IH.
+  - intros hid Z S_ t N E p source sourceIH f hid' Z' frame.
+    unfold pull. change (slice_value_origin hid' Z' (sub f S_)
+      (gen (sub_sg f (pull_sg E S_ N p t)) 0) (gen (sub_sg f (pull_sg E S_ N p t)) 2)).
+    rewrite subst_pull_sg. apply slice_origin_pull.
+    destruct sourceIH as [original IH | original _].
+    + left. now apply IH.
+    + right. destruct original as (base & total_eq & map_eq).
+      split.
+      * exact (placement_replacement_over_ctx _ _ _ [] _ _ [] _ _ _ frame base).
+      * split.
+        -- exact (placement_replacement_over_ctx _ _ _ [] _ _ [] _ _ _ frame total_eq).
+        -- exact (placement_replacement_over_ctx _ _ _ [] _ _ [] _ _ _ frame map_eq).
 Qed.
 
 Theorem covariance_after_entry_replacement f vis hid bz vis' hid' bz' Z :

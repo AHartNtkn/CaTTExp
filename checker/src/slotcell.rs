@@ -112,6 +112,11 @@ impl Checker {
                     cell_node.insert(gens[i], s);
                     break;
                 }
+                // above the lowest level the ends are cells of the context too
+                // (sheet §4: the entries left are a pasting context)
+                if !gens[..i].contains(&s) || !gens[..i].contains(&u) {
+                    return Err(format!("(planar): the cell {} is not between two cell variables (cells between composites are the rewriting form)", i + 1));
+                }
                 a = b;
             }
         }
@@ -759,6 +764,34 @@ impl Checker {
     /// c is a coherence of type x → x, possibly once its mixed-head
     /// instances at refl are read through their contraction (|refl_x|)
     fn same_end_coh(&mut self, c: TmId) -> bool {
+        // mv(m, k₀, k₁) contracted is m, as in dev_tm
+        if let Tm::Coh(h, args) = self.st.tmd(c).clone() {
+            if self.is_mixed_head(h) {
+                if let Ok(ch) = self.contract_head(h) {
+                    if ch.h0 != h {
+                        let s0: Vec<TmId> = ch.keep.iter().map(|&i| args[i]).collect();
+                        if let Ok(t0) = self.unary_or(ch.h0, s0) {
+                            if t0 != c {
+                                return self.same_end_coh(t0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // the same for a head over arrows between maps, whose type has the
+        // gap in it (id0 of a map x): S162, vignette 166
+        if let Tm::Coh(h, _) = self.st.tmd(c).clone() {
+            let hd = self.st.heads.get(h).clone();
+            let dt = self.st.ty_dim(hd.ty);
+            if self.slot_heads.contains(&h) && self.st.ctxs.get(hd.ctx).iter().all(|e| self.st.ty_dim(e.ty) < dt) {
+                if let Ok((_, s, u)) = self.infer(c).and_then(|ty| self.cell_parts(ty, "(planar)")) {
+                    if s == u {
+                        return true;
+                    }
+                }
+            }
+        }
         let c = self.simp_refl_tm(c, &mut HashMap::new()).unwrap_or(c);
         match self.st.tmd(c).clone() {
             Tm::Coh(h, _) => self.same_end_head(h),

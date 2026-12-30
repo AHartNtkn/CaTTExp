@@ -175,17 +175,14 @@ Theorem recover_raw_ambient_unary_comparison previous hid Z vis es A w S_ i q q'
   over_ctx (total entry_size hid) (core Z) ->
   over_ctx (total entry_size ((es ++ vis) ++ hid)) S_ ->
   over_ctx (total entry_size ((es ++ vis) ++ hid)) q ->
-  first_comparison_b (displayed_list_projection_b (raw_demanded_projection previous))
+  first_comparison_b (displayed_list_projection_b (demanded_projection previous))
     hid Z vis es A w = true.
 Proof.
   intros shape carrier target right base source projection.
   apply (first_comparison_b_complete _ hid Z vis es A w [S_] i q q'); try assumption.
-  cbn [displayed_list_projection_b]. unfold raw_demanded_projection.
+  cbn [displayed_list_projection_b]. unfold demanded_projection.
   apply orb_true_iff. left.
-  unfold raw_ambient_projection_b.
-  apply andb_true_iff. split.
-  - apply andb_true_iff. split; now apply over_last_iff.
-  - now apply over_last_iff.
+  apply raw_ambient_projection_iff. now repeat split.
 Qed.
 
 (* The candidates of a formed first slice are the actual typed projections

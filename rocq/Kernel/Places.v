@@ -157,9 +157,12 @@ with family_ok : list entry -> list entry -> option tm -> tm -> family -> Prop :
 (* sources and entries over Core(Z), as said above *)
 with lies_over : list entry -> tm -> list entry -> tm -> tm -> Prop :=
 | lies_core hid Z vis : lies_over hid Z vis (core_at vis Z) (id_ob (core_at vis Z))
+| lies_fixed hid Z vis S_ q : over_ctx (total entry_size hid) (core Z) ->
+    fixed_in vis hid S_ -> fixed_in vis hid q -> lies_over hid Z vis S_ q
 | lies_carrier hid Z vis i A : carrier_at vis (S i) -> nth_error (sg_ctx vis) i = Some A -> wk_ty (S i) A = maps [var (S i)] (core_at vis Z) -> lies_over hid Z vis (var (S i)) (var i)
 | lies_el hid Z vis i F q : el_of vis i = Some F -> lies_over hid Z vis (var i) q -> lies_over hid Z vis (fam_total F) (thenm (fam_total F) (var i) (core_at vis Z) (fam_map F) q)
-| lies_value hid Z vis w : star_term [] hid (Some Z) w -> val_source w = core Z -> let k := total entry_size vis in lies_over hid Z vis (wk k (val_total w)) (wk k (val_map w))
+| lies_value hid Z vis E p : slice_value_origin hid Z (core Z) E p ->
+    let k := total entry_size vis in lies_over hid Z vis (wk k E) (wk k p)
 | lies_disk hid Z vis flip S_ k q : lies_over hid Z vis S_ q -> lies_over hid Z vis (with_disk flip S_ k) (disk_proj flip S_ k (core_at vis Z) q)
 | lies_structure hid Z vis P : over_core (wk (total entry_size vis) Z) (entries P) ->
     placed (mode_of P) vis hid (Some Z) P -> sliced hid Z vis (entries P) -> lies_over hid Z vis (gen P 0) (gen P 1)
@@ -186,7 +189,19 @@ with sliced : list entry -> tm -> list entry -> list entry -> Prop :=
 | sliced_last hid Z vis es A r r' Xs T q q' w : sliced hid Z vis es -> base_type A = (Xs, T) -> list_over hid Z (es ++ vis) Xs q -> lies_over hid Z (es ++ vis) T q' ->
     let C := core_at (es ++ vis) Z in right_base A C q' q w -> let c := followed A C q' in sliced hid Z vis (field (eqT (ty_of (hom_of c)) (term c) w) r' :: field A r :: es)
 | sliced_cone hid Z vis es k F G r bs q : sliced hid Z vis es -> star_term (es ++ vis) hid (Some Z) F ->
-    lies_over hid Z (es ++ vis) (val_source F) q -> sliced hid Z vis (star_cell k F G r bs :: es).
+    lies_over hid Z (es ++ vis) (val_source F) q -> sliced hid Z vis (star_cell k F G r bs :: es)
+(* The hidden data a displayed projection uses. An ambient family contributes
+   its total object and map to a pullback, with no auxiliary lifts. *)
+with slice_value_origin : list entry -> tm -> tm -> tm -> tm -> Prop :=
+| slice_origin_el hid Z i F : el_of hid i = Some F ->
+    slice_value_origin hid Z (var i) (fam_total F) (fam_map F)
+| slice_origin_structure hid Z B P : star_term [] hid (Some Z) (structure B P) ->
+    slice_value_origin hid Z (val_source (structure B P)) (gen P 0) (gen P 1)
+| slice_origin_pull hid Z S_ t N E p :
+    (slice_value_origin hid Z N E p \/
+      (over_ctx (total entry_size hid) N /\ over_ctx (total entry_size hid) E /\ over_ctx (total entry_size hid) p)) ->
+    slice_value_origin hid Z S_ (pull E S_ N p t) (gen (pull_sg E S_ N p t) 2).
+
 
 (* Δ is a first, or a last, signature over Γ, and Δ is any signature *)
 Inductive first_or_last (P : sg) : Prop :=

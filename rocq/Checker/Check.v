@@ -123,8 +123,11 @@ Definition lies_disk_test (hid : list entry) (Z : tm) (vis : list entry) (S0 : t
 Definition lies_step (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : option tm :=
   let C := core_at vis Z in let k := total entry_size vis in
   if eqtm S_ C then Some (id_ob C) else
+  (* Total-only recovery stops at a structure, an El, or one pullback of El. *)
   let value := if over_last k S_ then match value_of_total hid (unwk k S_) with
-    | Some w => if check_term previous [] hid (Some Z) w && eqtm (val_source w) (core Z) && eqtm S_ (wk k (val_total w)) then Some (wk k (val_map w)) else None | None => None end else None in
+    | Some w => if recover_slice_value_origin 1 previous hid Z (val_source w) (val_total w) (val_map w) &&
+        eqtm (val_source w) (core Z) && eqtm S_ (wk k (val_total w)) then Some (wk k (val_map w)) else None
+    | None => None end else None in
   match value with Some q => Some q | None => match S_ with
   | var 0 => None
   | var (S i) => if is_carrier vis (S i) then match nth_error (sg_ctx vis) i with

@@ -102,11 +102,31 @@ Proof.
     apply orb_true_iff; right; apply orb_true_iff; left; now apply accepted.
 Qed.
 
+Corollary recursive_demanded_projection_recovers_slice_origin previous hid Z vis E p :
+  slice_value_origin hid Z (core Z) E p ->
+  (forall Y P, star_term [] hid (Some Z) (structure Y P) ->
+    check_term previous [] hid (Some Z) (structure Y P) = true) ->
+  exists bound, forall fuel, bound <= fuel ->
+    recursive_demanded_projection fuel previous hid Z vis
+      (wk (total entry_size vis) E) (wk (total entry_size vis) p) = true.
+Proof.
+  intros origin structures.
+  destruct (recover_slice_value_origin_complete previous hid Z (core Z) E p origin structures)
+    as (bound & recovered).
+  exists bound. intros [|fuel] enough; cbn [recursive_demanded_projection];
+    apply orb_true_iff; right; apply orb_true_iff; left;
+    apply demanded_value_projection_checks_origin; now apply recovered.
+Qed.
+
 (* Provenance whose recursive projections are displayed in the source
    or in the demand. Pulled values and nested structures are separate. *)
 Inductive displayed_projection_origin hid Z vis : tm -> tm -> Prop :=
 | origin_core :
     displayed_projection_origin hid Z vis (core_at vis Z) (id_ob (core_at vis Z))
+| origin_fixed S_ p :
+    over_ctx (total entry_size hid) (core Z) ->
+    fixed_in vis hid S_ -> fixed_in vis hid p ->
+    displayed_projection_origin hid Z vis S_ p
 | origin_carrier i p :
     carrier_at vis i -> lies_over hid Z vis (var i) p ->
     displayed_projection_origin hid Z vis (var i) p
@@ -160,7 +180,7 @@ Theorem recursive_demanded_projection_complete previous hid Z vis S_ p :
     recursive_demanded_projection fuel previous hid Z vis S_ p = true.
 Proof.
   intros origin. induction origin as
-    [|i p carrier raw|i F p family source [bound source_ok]
+    [|S_ p base source projection|i p carrier raw|i F p family source [bound source_ok]
     |flip S_ k p source [bound source_ok]
     |flip g N X Q a x p N_fixed Q_fixed a_fixed source [bound source_ok]
     |flip g N X a p source [source_bound source_ok] leg [leg_bound leg_ok]
@@ -169,6 +189,10 @@ Proof.
     apply recursive_demanded_projection_direct.
     unfold direct_demanded_projection. apply orb_true_iff. right.
     apply orb_true_iff. left. apply andb_true_iff. split; apply eqtm_eq; reflexivity.
+  - exists 0. intros fuel _. apply recursive_demanded_projection_direct.
+    unfold direct_demanded_projection, demanded_projection.
+    do 2 (apply orb_true_iff; left).
+    apply raw_ambient_projection_iff. now repeat split.
   - exists 0. intros fuel _.
     apply recursive_demanded_projection_direct.
     unfold direct_demanded_projection. apply orb_true_iff. right.
@@ -207,8 +231,15 @@ Proof.
     apply source_ok. lia.
 Qed.
 
-(* Shape placement of any ambient family still implies a raw projection.
-   The production search additionally requires a recorded value origin. *)
+Local Lemma weaken_ambient_projection_term hid vis t :
+  over_ctx (total entry_size hid) t ->
+  fixed_in vis hid (wk (total entry_size vis) t).
+Proof.
+  intros [u <-]. exists u. now rewrite wk_add, PlacesAmbientSyntax.total_entry_size_app.
+Qed.
+
+(* A family over the ambient context gives the fixed source and map
+   directly. Any other family data are irrelevant to the projection. *)
 Lemma ambient_itself_projection_is_raw hid Z vis v side G :
   star_term [] hid (Some Z) (itself (core Z) (Fam v side G)) ->
   lies_over hid Z vis
@@ -216,7 +247,12 @@ Lemma ambient_itself_projection_is_raw hid Z vis v side G :
     (wk (total entry_size vis) (part_of G 1)).
 Proof.
   intro placed.
-  exact (lies_value hid Z vis (itself (core Z) (Fam v side G)) placed eq_refl).
+  assert (family : family_ok [] hid (Some Z) (core Z) (Fam v side G))
+    by now inversion placed.
+  inversion family as [vis' hid' bz N v' side' G' base parts size| |]; subst; try discriminate.
+  rewrite Forall_forall in parts.
+  apply lies_fixed; [exact base| |];
+    apply weaken_ambient_projection_term, parts, nth_In; unfold part_of, fib_size in *; lia.
 Qed.
 
 (* A direct Val wrapper has no effect on the displayed total and map.

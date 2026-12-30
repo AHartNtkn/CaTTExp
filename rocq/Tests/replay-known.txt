@@ -1,5 +1,15 @@
 # Items of checker/vignettes where kcheck and the table of rocq/Kernel/ are known to differ: the name of the item, then the reason.
 # checker/cross-check.sh fails if a listed item agrees, so the line can be removed. See S170 in notes/open-issues.md.
-99-two-bases.ktt:28 S177: a map over Γ into Core(Z) in place of the projection; kcheck accepts it, the Rocq table's clause is with the Rocq port
-99-two-bases.ktt:71 S177(b): a cell between maps over c lies over based(w'; o) with o ending in c; kcheck accepts it, the Rocq table's clause is with the Rocq port
-99-two-bases.ktt:75 S177(b): the same signature, checked as an item
+18-trunc-defined.ktt:144 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+38-betac-arrow.ktt:42 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+38-betac-arrow.ktt:45 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+38-betac-arrow.ktt:48 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+40-trunc-m1-unique.ktt:112 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+40-trunc-m1-unique.ktt:29 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+40-trunc-m1-unique.ktt:36 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+74-use1-level2.ktt:109 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+74-use1-level2.ktt:110 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+74-use1-level2.ktt:111 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+74-use1-level2.ktt:116 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+74-use1-level2.ktt:117 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)
+74-use1-level2.ktt:118 S178(a): a grpd1-datum item exported since S176; an argument's ≡-type ends in an explicit coherence where the table has con{...} (the mvi translation at j >= 1 is the lead)

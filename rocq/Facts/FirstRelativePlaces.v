@@ -274,12 +274,13 @@ Proof.
     (forall vis hid bz N F, family_ok vis hid bz N F -> True) /\
     (forall hid Z vis X q, lies_over hid Z vis X q -> True) /\
     (forall hid Z vis Xs q, list_over hid Z vis Xs q -> True) /\
-    (forall hid Z vis es, sliced hid Z vis es -> True)).
+    (forall hid Z vis es, sliced hid Z vis es -> True) /\
+    (forall hid Z N E p, slice_value_origin hid Z N E p -> True)).
   { apply (ambient_placement_ind move_cov (fun _ _ _ _ => True)
       move_placed move_entries move_entry move_between
       (fun _ _ _ _ _ => True) (fun _ _ _ _ _ _ => True)
       (fun _ _ _ _ => True) (fun _ _ _ _ _ => True)
-      (fun _ _ _ _ _ => True) (fun _ _ _ _ _ => True) (fun _ _ _ _ => True)).
+      (fun _ _ _ _ _ => True) (fun _ _ _ _ _ => True) (fun _ _ _ _ => True) (fun _ _ _ _ _ => True)).
     all: try solve [intros; exact I].
     all: try solve [
       repeat (lazymatch goal with |- move_entry _ _ _ _ _ _ => fail | |- forall _, _ => intro end);

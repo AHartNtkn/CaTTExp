@@ -1618,10 +1618,17 @@ impl Checker {
                 self.slot_tree_img(&es, ty, &args)
             }
             Tm::Coh(h, args) => {
-                let hd = self.st.heads.get(h).clone();
-                if !matches!(self.st.tyv(hd.ty), Ty::Arr(b, _, _) if b == self.st.star) {
+                if !matches!(self.st.tyv(self.st.heads.get(h).ty), Ty::Arr(b, _, _) if b == self.st.star) {
                     return Err("(SLOT-coh): a cell where a map is expected".into());
                 }
+                // here too the cells of type ≡ are contracted first
+                let (h, args) = if self.is_mixed_head(h) {
+                    let c = self.contract_head(h)?;
+                    (c.h0, c.keep.iter().map(|&i| args[i]).collect())
+                } else {
+                    (h, args)
+                };
+                let hd = self.st.heads.get(h).clone();
                 let es = self.st.ctxs.get(hd.ctx).clone();
                 if es.iter().all(|e| self.st.tyv(e.ty) == Ty::Star) {
                     // the identity on an object

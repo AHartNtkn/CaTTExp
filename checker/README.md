@@ -50,24 +50,19 @@ A `let` is an item like a check: its context, its type and its elaborated body
 used it). Each file exports its own lets, not those of the files it imports, and
 the summary of `cross-check.sh` ends with how many lets were exported.
 
-Result on 2026-12-30, with the lets of every file (S176): 41,124 items accepted by
-both, 258 refused by both, 18 where the two differ (all listed in
-`rocq/Tests/replay-known.txt`), and 82 without an answer from the table in 20
-seconds (44 different ones).
-Those that differ are S178: items that use the grpd₁ datum, and 4 of vignette 166.
-Vignettes 167 to 173 came later. With 166, which was changed, they have 67 items that
-differ, and these are listed under S178 too.
-In that run 2,838 of the 2,862 lets were exported; the others were a cell in a slot
-beside other maps, or a former the table does not have. The first case is exported
-since later that day (S180), and so are opaque blocks (S186). Vignettes 163, 167, 168,
-170 to 173 and 176 to 179 export all their lets, with no item that differs, and no item
-is listed in `replay-known.txt` now (S178). The opaque files are in the list
+Result on 2026-12-30, on all 178 files, with vignettes 177 and 179 (PR 4584): 58,537
+items accepted by both, 284 refused by both, none where the two differ (`replay-known.txt`
+lists none), and 86 without an answer from the table in 20 seconds (51 different ones).
+3,467 of the 3,469 lets are exported; the other two, of `24-sources`, use a former that
+the table does not have. The run took 30 minutes with four files at a time in 16 GB. The opaque files are in the list
 with their lets. A vignette that imports `client.ktt` exports its lets too, and
 vignette 100 exports the lets of `core.ktt`, which cannot be checked alone. A check or let under a grpd₁ datum is exported with that datum,
 and a variable's Inv is written as the derivation from it. A coherence that several
 files import is counted in each, and so is an item without an answer. Most items
 without an answer are large bodies of vignettes 100 to 164 that take longer than
-20 seconds. All of them are accepted by both when given up to 8 minutes (S170).
+20 seconds. Those of the run for S170, and those of vignettes 171,
+176, 177 and 179, are accepted by both when given up to 8 minutes; the few that are new in
+other files have not been run with more time.
 `ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
 seconds and 9 GB for each.
 

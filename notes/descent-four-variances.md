@@ -38,6 +38,8 @@ So op is an equivalence from Cat_ω with oplax cells to Cat_ω with lax cells an
 
 ## 2. Why no derivation is known
 
+*[2026-12-30: this section and the last two rows of §0 describe the sheet before (effective) was stated for both sides. It is now, so the mirror M sends every rule to a rule or a derived one (`spec/kernel-summary.md` §7, Side; `kernel-soundness.md` S.6). Do not cite this section for the present kernel.]*
+
 **Everything internal keeps w.** Go through what the kernel can do to a family.
 - *Base change, composites, the free family, transport, gluing at either type:* the cotensor of the result is the one of the input.
 - *D:* it keeps the order of ⊗ (it keeps gaps, `reviews/self-duality-new-rules-check-2026-12-23.md` A1), so it changes v and keeps w.

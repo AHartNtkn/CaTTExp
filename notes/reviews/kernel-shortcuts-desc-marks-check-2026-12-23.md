@@ -1,6 +1,6 @@
 # Check: `kernel-shortcuts.md` §§3–5 and `dj-over-l.md` §9.6 (ledger E32)
 
-*2026-12-23, thread "Extend classifiers and fibration colimits", for "Rewrite the kernel summary sheet". Read against `spec/09-ordinary-math.md` §9.2 and `spec/03-invertibility-markings.md` §3.3 and (CYL-ind) on main at 2026-12-23, and against `cylinder-induction.md` §1.1 and §6.*
+*2026-12-23, thread "Extend classifiers and fibration colimits", for "Rewrite the kernel summary sheet". Read against `spec/09-ordinary-math.md` §9.2 and `spec/03-invertible-cells.md` §3.3 and (CYL-ind) on main at 2026-12-23, and against `cylinder-induction.md` §1.1 and §6.*
 
 ## Verdicts
 

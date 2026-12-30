@@ -41,7 +41,7 @@ For the more general local lists of [the local variant](directed-universe-raw.md
 
 ## 3. A derived test for closed monic maps
 
-Let m : P → S be a closed monic map of groupoids. Suppose the ordinary syntax in the declaration prefix supplies a lift of s in the context s : 1 → S. **Literal closure proves that m is invertible.** This is a consequence of the new size scheme, not a citation of a point test from the old kernel. The [current sheet](../../../spec/03-invertibility-markings.md) explicitly excludes general tests at generic points.
+Let m : P → S be a closed monic map of groupoids. Suppose the ordinary syntax in the declaration prefix supplies a lift of s in the context s : 1 → S. **Literal closure proves that m is invertible.** This is a consequence of the new size scheme, not a citation of a point test from the old kernel. The [current sheet](../../../spec/03-invertible-cells.md) explicitly excludes general tests at generic points.
 
 Here are details of the relative version of the [tree argument](directed-universe-raw.md#2-a-proposition-detected-by-smallness). Use a completed family D → C at a fixed generation with the point represented. Work with groupoids over S. Take A over S of labels (s,a) with D_a a groupoid and with inverse data for
 

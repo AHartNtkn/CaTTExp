@@ -28,7 +28,7 @@ The formalization proves facts about these rules, and it contains a checker that
 
 ## Port now
 
-The parts are in dependency order. The trial has plain-CaTT versions of most of parts 1, 3 and 4 in [tools/port-trial](../../tools/port-trial), to use or rewrite. Parts 1 to 4 give a usable verified checker for terms without formers. Parts 5 and 6 can proceed alongside part 4. Module names are relative to [archive/agda/src/CaTTExp](../../archive/agda/src/CaTTExp), and each line count excludes modules already counted above it.
+The parts are in dependency order. The trial has plain-CaTT versions of most of parts 1, 3 and 4 in [archive/port-trial](../../archive/port-trial), to use or rewrite. Parts 1 to 4 give a usable verified checker for terms without formers. Parts 5 and 6 can proceed alongside part 4. Module names are relative to [archive/agda/src/CaTTExp](../../archive/agda/src/CaTTExp), and each line count excludes modules already counted above it.
 
 | Part | What must be defined and proved | Start from | Lines |
 | --- | --- | --- | --- |
@@ -89,7 +89,7 @@ Items 3, 4 and 5 are independent of the rest and can start now. Do items 1 and 2
 
 **Now.** Certificates reach Rocq as `.v` files of list literals. On the 18,794-entry DagMid certificate, compiling takes 48 to 57 s and 1.4 GB, but `vm_compute` accounts for only 2.9 s and `Qed` for another 2.9 s. Nearly all the rest is Rocq reading the literals. That cost grew linearly in tests, so Horiz3 query 2 would need roughly half an hour and tens of GB. (That is an extrapolation, not a run.)
 
-**Why it matters.** Large certificates as theorems inside Rocq are the main reason for the port. The earlier trial (`tools/port-trial/`) checked this same certificate inside Rocq in 106 s, or 31 s with native compilation, using 1.6 GB.
+**Why it matters.** Large certificates as theorems inside Rocq are the main reason for the port. The earlier trial (`archive/port-trial/`) checked this same certificate inside Rocq in 106 s, or 31 s with native compilation, using 1.6 GB.
 
 **Asked for.** Encode the certificate as packed primitive strings or primitive arrays with a decoder that runs inside the checker, as the trial did. `PrimString`, `PArray` and `Uint63` keep the source small. The decoder needs no correctness proof if the theorem is about the decoded table and the query is stated separately. Please state in the README that primitive types then join the trusted base. Replacing `PositiveMap` with arrays should also reduce the compiled checker's 5.7 GB.
 

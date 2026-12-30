@@ -1,4 +1,4 @@
-"""J_n(Q) is strong Steiner for every pasting context Q (ledger S52(b2'), notes/brep-compound-faces.md §3).
+"""J_n(Q) is strong Steiner for every pasting context Q (ledger S52(b2'), notes/archive/brep-compound-faces.md §3).
 
 J_n(Q) glues the n-transfor cone shape Tr_n(Q; c) to the forward cylinder on Q along its end 0.
 Basis (dimension in brackets):

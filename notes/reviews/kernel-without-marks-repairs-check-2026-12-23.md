@@ -6,7 +6,7 @@ Checker: "Settle the kernel mark judgment", 2026-12-23. By hand, argument level.
 
 ## P1. A label `mix` on a cone-target entry, for A\ᵐC and the marked cotensor
 
-- **The obstacle is real.** □_e mentions the apex inside ⟦D¹⟧\Φ, so ≡-data for □_e is not a cone entry, and E1 refuses it. This corrects my E32 (5) draft (`gap-marks-and-one-judgment.md` §1.2), which made the marked entry (D-conj). The author of S101 found the same thing.
+- **The obstacle is real.** □_e mentions the apex inside ⟦D¹⟧\Φ, so ≡-data for □_e is not a cone entry, and E1 refuses it. This corrects my E32 (5) draft (`archive/gap-marks-and-one-judgment.md` §1.2), which made the marked entry (D-conj). The author of S101 found the same thing.
 - **FULL cannot replace the label.** Full(A\C; e. Inv(□_e)) tests at points w : ⊤ → W. At a point, the mixing between A and W is trivial, so FULL would give all of A\C. The mark is not pointwise, so a label from which the cone context is computed, as with μ, is needed.
 - **Sound.** (BREP-leg) gives ≡-data for □ at the universal entry. This holds in the model, since the universal mixed square of the mix sub-object is inverted. (BREP-intro) asks for the same data at the given cone. The β and η cells are unchanged. Inv(□) is a property (3.2), so the extra data adds no choices, and the universal property stays one of the underlying object.
 - **C1.** The label computes the cone context, and it is not an entry, so E1 is untouched. The rule text must still say that the label is read only at an entry of a cone target, never in an index context. Otherwise it would be a gap mark on a variable again. Everything that uses [⟦D¹⟧, E]^♮ (`cocart`, ch. 9) inherits it.

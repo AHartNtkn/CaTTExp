@@ -3,7 +3,7 @@
 From Stdlib Require Import Lists.List Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import ContractionJoining ContractionTypedSupport OperationFreeTyping PlanarMapSubstitution
-  SubstitutionJudgment TypedObjectEqualities TypedPlanarMapValues.
+  SubstitutionJudgment TypedObjectEqualities TypedOperationFreeValues TypedPlanarMapValues.
 Import ListNotations.
 
 Local Lemma substituted_lookup_base f B :
@@ -93,4 +93,51 @@ Proof.
   unfold now. destruct (tyat Θ c) as [|Xs Z|k' g' B t u]; try discriminate.
   intro shape. injection shape as -> -> <- <- <-.
   exists B, t, u. repeat split.
+Qed.
+
+Theorem contracted_type_base Σ Γ Θ s st B ins out :
+  derivable Σ (j_ctx Θ) -> Forall operation_free_ty Θ ->
+  derivable Σ (j_ty Θ B) -> operation_free_ty B ->
+  derivable Σ (j_sub Γ s Θ) -> Forall operation_free s ->
+  steps Θ (State var (seq 0 (length Θ))) st ->
+  solves_object_equalities Θ (at_ s) ->
+  base_of (view (sub_ty (kappa st) B)) = Some (map var ins, var out) ->
+  Forall (fun X => now Θ st X = star) ins /\ now Θ st out = star /\
+  base_of (view (sub_ty (at_ s) B)) =
+    Some (map var (map (coherence_object_images s) ins), var (coherence_object_images s out)).
+Proof.
+  intros formed free_context typed free_type typed_args free_args run solves base.
+  rewrite substituted_lookup_base in base |- *.
+  destruct (base_of (view B)) as [[inputs output]|] eqn:original; [|discriminate].
+  destruct (operation_free_base_variables Σ Θ B inputs output typed free_type original)
+    as (xs & z & -> & -> & declared).
+  assert (each : forall X, In X (z :: xs) -> exists Y,
+    kappa st X = var Y /\ at_ s X = var (coherence_object_images s Y) /\ now Θ st Y = star).
+  { intros X member.
+    pose proof (Logic.proj1 (Forall_forall _ _) declared X member) as known.
+    destruct (TypedPlanarMapValues.contracted_object_argument Σ Γ Θ s st X
+      formed free_context typed_args free_args run solves known) as (Y & image & actual).
+    destruct (contraction_preserves_object_images Σ Θ st (at_ s) formed free_context
+      run solves X (Logic.proj2 known)) as (Z & image' & typed_Z & _).
+    assert (Z = Y) by congruence. subst Z. exists Y.
+    split; [exact image|]. split; [exact actual|].
+    unfold now. now rewrite typed_Z. }
+  destruct (choose_on_names 0 _ _ each) as (name & images).
+  pose proof (images z (or_introl eq_refl)) as (out_form & out_actual & out_star).
+  assert (base_inputs : map (sub (kappa st)) (map var xs) = map var (map name xs)).
+  { rewrite !map_map. apply map_ext_in. intros X inside.
+    exact (Logic.proj1 (images X (or_intror inside))). }
+  change (Some (map (sub (kappa st)) (map var xs), kappa st z) =
+    Some (map var ins, var out)) in base.
+  rewrite base_inputs, out_form in base.
+  injection base as ins_eq <-. apply PlanarMapSubstitution.map_var_names_injective in ins_eq.
+  subst ins. split.
+  - apply Forall_map, Forall_forall. intros X present.
+    exact (Logic.proj2 (Logic.proj2 (images X (or_intror present)))).
+  - split; [exact out_star|].
+    change (Some (map (sub (at_ s)) (map var xs), at_ s z) =
+      Some (map var (map (coherence_object_images s) (map name xs)), var (coherence_object_images s (name z)))).
+    rewrite out_actual. f_equal. f_equal. rewrite !map_map.
+    apply map_ext_in. intros X inside.
+    exact (Logic.proj1 (Logic.proj2 (images X (or_intror inside)))).
 Qed.

@@ -532,6 +532,9 @@ Facts/ContractedArgumentShape.v
 Facts/AssignedCoherenceResults.v
 Facts/TypedArgumentCertificates.v
 Facts/AssignedValueRenaming.v
+Facts/CoherenceRankRenaming.v
+Facts/TypedAssignedValues.v
+Facts/InterchangerTypedRefusal.v
 Facts/BoundaryCoordinates.v
 Facts/BoundaryWord.v
 Facts/BoundaryRelabel.v

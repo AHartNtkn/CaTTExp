@@ -440,17 +440,64 @@ impl Checker {
     }
 
     /// the grpd₁ datum (c_C, d_C) of an object at a use: its entries when C
-    /// is a variable of the context that carries them; otherwise Inv(ev₁) by
-    /// whatever route builds it (for a former, or an object with only a
-    /// `Trunc(C, n)` entry, none does yet, and the use is refused: S94)
+    /// is a variable of the context that carries them; from its `Trunc(C, n)`
+    /// entries at n = −2, −1 (sheet §9, "C also has the grpd_{max(n+1,1)}
+    /// datum"); otherwise Inv(ev₁) by whatever route builds it (at n = 0 and
+    /// for a former none does yet, and the use is refused: S94)
     pub(crate) fn grpd1_datum_of(&mut self, c: TmId) -> R<(TmId, TmId)> {
         if let Tm::Var(v) = self.st.tmd(c).clone() {
             if let Some(x) = self.grpd_datum.get(&v).copied() {
                 return Ok(x);
             }
+            if let Some((n, s, e)) = self.trunc_datum.get(&v).copied() {
+                if n <= -1 {
+                    if let Some(x) = self.trunc_grpd1(v) {
+                        return Ok(x);
+                    }
+                    return self.grpd1_from_trunc(c, n, s, e);
+                }
+            }
         }
         let (_, _, ev, _) = self.grpd1_parts(c)?;
         self.inv_coh(ev).map_err(|e| format!("{} has no grpd₁ datum here, and Inv(ev₁) is not reached: {}", self.pp(c), e))
+    }
+
+    /// the grpd₁ datum from the datum (s, ε) of `trunc n`, n = −2, −1: c_C :
+    /// src ≡ tgt and d_C : |c_C| ≡ ev₁ by uniqueness at n = −1 (`tc_eq`,
+    /// `tc_cell`), after raising the datum to n = −1 at n = −2 (`tc_up`)
+    pub(crate) fn grpd1_from_trunc(&mut self, c: TmId, n: i32, s: TmId, e: TmId) -> R<(TmId, TmId)> {
+        let (s, e) = if n == -2 { self.tc_up(c, -2, s, e)? } else { (s, e) };
+        let (src, tgt, ev, _) = self.grpd1_parts(c)?;
+        let cc = self.tc_eq(c, s, e, src, tgt)?;
+        let k = self.tc_cell(c, s, e, ev, cc)?;
+        let dc = self.mf_esym(k)?;
+        let want = self.grpd1_datum_tys(c, None)?;
+        let want2 = self.grpd1_datum_tys(c, Some(cc))?;
+        if self.infer(cc)? != want || self.infer(dc)? != want2 {
+            return Err("internal: the grpd₁ datum from the Trunc entries has the wrong type".into());
+        }
+        Ok((cc, dc))
+    }
+
+    /// the grpd₁ datum of a variable from its `Trunc` entries, if it has
+    /// them at n ≤ −1 (cached)
+    pub(crate) fn trunc_grpd1(&mut self, cv: VarId) -> Option<(TmId, TmId)> {
+        let (n, s, e) = self.trunc_datum.get(&cv).copied().filter(|x| x.0 <= -1)?;
+        if let Some(x) = self.trunc_grpd1_memo.get(&cv) {
+            return *x;
+        }
+        let c = self.st.var(cv);
+        let r = match self.grpd1_from_trunc(c, n, s, e) {
+            Ok(x) => Some(x),
+            Err(m) => {
+                if std::env::var("KC_INVDBG").is_ok() {
+                    eprintln!("grpd₁ from Trunc: {}", m);
+                }
+                None
+            }
+        };
+        self.trunc_grpd1_memo.insert(cv, r);
+        r
     }
 
     /// the types of the datum entries c_C : src ≡ tgt and, given c_C,

@@ -4,6 +4,7 @@
 -- So ‖A‖₁, the first structure with entries c and m, has it. P₃ is written as a last
 -- signature, since the notation Lim does not take 2-cells yet.
 import "186-truncations-of-an-object.ktt"
+-- kcheck: trunc-datum tt1s tt1e
 -- Part 1: P₃(L) and its cells
 let P3 (C : *) := Last{ (W : *) (x : W -> C) (y : W -> C) (f : x -> y) (g : x -> y) (a : f -> g) (b : f -> g) }
 let p3x (C : *) : P3(C) -> C := ups(P3(C); x)

@@ -3332,7 +3332,7 @@ impl Elab {
             return Ok(());
         }
         let (_, mine) = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
-        for n in ["C1", "d1", "fill1"] {
+        for n in ["P3", "A1", "d1", "fill1"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.trunc1.insert(n, (params.clone(), *body)),
                 _ => return Err(format!("trunc1.ktt has no {}", n)),
@@ -3375,7 +3375,8 @@ impl Elab {
         let mut parser = Parser::new(toks);
         let items = parser.items()?;
         let dir = path.parent().map(|p| p.to_path_buf()).unwrap_or_default();
-        if parser.trunc1 {
+        // a registered datum may be one of trunc 1
+        if parser.trunc1 || src.lines().any(|l| l.trim().starts_with("-- kcheck: trunc-datum ")) {
             self.import_trunc1(&dir)?;
         }
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
@@ -3385,7 +3386,6 @@ impl Elab {
         self.own_src = fname == "prelude.ktt" || self.in_own;
         self.ck.surface = src.lines().any(|l| l.trim() == "-- kcheck: surface");
         self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
-        let cum_names: Vec<String> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-cum ").map(|x| x.trim().to_string())).collect();
         let data: Vec<(String, String)> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-datum ")?.trim().split_once(' ').map(|(a, b)| (a.to_string(), b.trim().to_string()))).collect();
         for it in items {
             if matches!(&it, Item::Import(f) if f == "core") {
@@ -3432,9 +3432,6 @@ impl Elab {
             self.item(&it);
             let ok = self.results.last().map_or(false, |r| r.ok);
             if let Item::Let { name, line, .. } = &it {
-                if ok && cum_names.contains(name) {
-                    self.register_cum(name).map_err(|e| format!("line {}: trunc-cum {}: {}", line, name, e))?;
-                }
                 if let Some((sn, en)) = data.iter().find(|d| ok && &d.1 == name) {
                     self.register_datum(sn, en).map_err(|e| format!("line {}: trunc-datum {} {}: {}", line, sn, en, e))?;
                 }
@@ -3462,10 +3459,11 @@ impl Elab {
     }
 
     /// S94: register two checked lets as the datum (s_C, ε_C) of `trunc n` at
-    /// the object C in which s_C ends, n ≤ 0. Nothing is assumed: the types are
+    /// the object C, n ≤ 1. Nothing is assumed: the types are
     /// compared with those of the datum, and what is built from the datum is
     /// checked where it is used. The lets may have parameters, the same for
-    /// both: objects, and `Trunc` data of these at levels ≤ 0.
+    /// both: objects, and `Trunc` data of these at levels ≤ 1. If C is itself
+    /// the parameter, with its datum one level below, they are a step (T-cum).
     fn register_datum(&mut self, sn: &str, en: &str) -> R<()> {
         let mut ts = vec![];
         for n in [sn, en] {
@@ -3501,7 +3499,7 @@ impl Elab {
         for o in objs.iter_mut() {
             if let Some((l, sv, ev)) = self.ck.trunc_datum.get(&o.0).copied() {
                 if let (Tm::Var(sv), Tm::Var(ev)) = (self.ck.st.tmd(sv).clone(), self.ck.st.tmd(ev).clone()) {
-                    if l <= 0 && rest.contains(&sv) && rest.contains(&ev) {
+                    if l <= 1 && rest.contains(&sv) && rest.contains(&ev) {
                         rest.retain(|&r| r != sv && r != ev);
                         o.1 = Some((l, sv, ev));
                     }
@@ -3509,19 +3507,33 @@ impl Elab {
             }
         }
         if !rest.is_empty() {
-            return Err(format!("a parameter of {} is neither an object nor part of a Trunc datum of level ≤ 0", en));
+            return Err(format!("a parameter of {} is neither an object nor part of a Trunc datum of level ≤ 1", en));
         }
         let (st, et) = (self.ck.infer(s)?, self.ck.infer(e)?);
         let Ty::Arr(_, _, c) = self.ck.st.tyd(st).clone() else { return Err(format!("{} is not a map", sn)) };
-        if matches!(self.ck.st.tmd(c), Tm::Var(_)) {
-            return Err(format!("{} is a datum of a variable", sn));
+        // at n = 1, s_C ends in C₁C, the cone of an arrow of C
+        let c = match self.ck.st.tmd(c).clone() {
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.ck.is_lim(b) => match self.ck.cone_legs_at(b, 1) {
+                Some(o) if self.ck.trunc_s_ty(o, 1)? == st => o,
+                _ => c,
+            },
+            _ => c,
+        };
+        // at a variable, from its own datum one level below, it is a step (T-cum)
+        if let Tm::Var(v) = self.ck.st.tmd(c).clone() {
+            let [(o, Some((l, _, _)))] = objs[..] else { return Err(format!("{} is a datum of a variable, so its parameters have to be this object and its datum one level below", sn)) };
+            if o != v || l < 0 || self.ck.trunc_s_ty(c, l + 1)? != st || self.ck.trunc_e_ty(c, l + 1, s)? != et {
+                return Err(format!("{} and {} are not a datum of the variable one level above its own", sn, en));
+            }
+            self.ck.trunc_up.insert(l, crate::check::TrScheme { n: l + 1, c, s, e, objs });
+            return Ok(());
         }
         // else any object would do for it, and `reg_match` could not find it
         if let Some(o) = objs.iter().find(|o| !self.ck.st.facts(c).0.contains(&o.0)) {
             let v = self.ck.st.var(o.0);
             return Err(format!("the parameter {} of {} does not occur in the object {}", self.ck.pp(v), en, self.ck.pp(c)));
         }
-        for n in -2..=0 {
+        for n in -2..=1 {
             if self.ck.trunc_s_ty(c, n)? == st {
                 let want = self.ck.trunc_e_ty(c, n, s)?;
                 if want != et {
@@ -3536,48 +3548,7 @@ impl Elab {
                 return Ok(());
             }
         }
-        Err(format!("{} is not the first part of a datum of trunc n, n ≤ 0", sn))
-    }
-
-    /// S74(c′): register a checked let `NAME (C : *)^{grpd k} (fl : fill at d)
-    /// : fill at d + 1` as the (T-cum) step from d to d + 1; the producer
-    /// then builds T-cum witnesses from it instead of a witness atom.
-    fn register_cum(&mut self, name: &str) -> R<()> {
-        let (params, body) = match self.defs.get(name) {
-            Some(Def::Let { params, body, .. }) => (params.clone(), *body),
-            _ => return Err("not a let".into()),
-        };
-        // C, then (item 2) C's datum entries c_C, d_C when C is grpd 1,
-        // then the filler
-        let datum_ps: Vec<VarId> = params.iter().copied().filter(|p| self.ck.grpd_param_of.get(p).map_or(false, |x| x.0 == params[0])).collect();
-        let rest: Vec<VarId> = params.iter().copied().filter(|p| !datum_ps.contains(p)).collect();
-        if rest.len() != 2 || !(datum_ps.is_empty() || datum_ps.len() == 2) {
-            return Err("needs exactly the parameters C and its filler".into());
-        }
-        let (cv, fv) = (rest[0], rest[1]);
-        let dat = if datum_ps.is_empty() { None } else {
-            let c = datum_ps.iter().copied().find(|p| !self.ck.grpd_param_of[p].1).unwrap();
-            let d = datum_ps.iter().copied().find(|p| self.ck.grpd_param_of[p].1).unwrap();
-            Some((c, d))
-        };
-        if self.ck.st.vars[cv as usize].ty != self.ck.st.star {
-            return Err("the first parameter is not an object".into());
-        }
-        let c = self.ck.st.var(cv);
-        let fty = self.ck.st.vars[fv as usize].ty;
-        let mut found = None;
-        for d in -1..=0 {
-            if self.ck.fill_ty(c, d)? == fty {
-                found = Some(d);
-            }
-        }
-        let Some(d) = found else { return Err("the second parameter is not a filler over P_{d+2}(C) (d = −1, 0)".into()) };
-        let bt = self.ck.infer(body)?;
-        if bt != self.ck.fill_ty(c, d + 1)? {
-            return Err(format!("its type is not the filler at level {}", d + 1));
-        }
-        self.ck.trunc_cum.insert(d, (cv, fv, body, dat));
-        Ok(())
+        Err(format!("{} is not the first part of a datum of trunc n, n ≤ 1", sn))
     }
 
     fn item(&mut self, it: &Item) {

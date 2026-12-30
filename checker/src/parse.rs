@@ -198,6 +198,9 @@ pub enum Expr {
     /// `match B { e => t | … }`: a map out of the initial model B given by
     /// its values on B's operations (Q7.2), elaborated to rec(B; A, t, …)
     Match(Box<Expr>, Vec<(String, Expr)>, usize),
+    /// `glue S { a => EA | r => h, hc | s over (w, c) }`: the signature of
+    /// the first structure S with a family over it, clause by clause (glue.rs)
+    Glue(Box<Expr>, Vec<(String, bool, Vec<Expr>)>, usize),
 }
 
 #[derive(Clone, Debug)]
@@ -224,13 +227,15 @@ pub enum Item {
 pub struct Parser {
     toks: Vec<(Tok, usize)>,
     pos: usize,
+    /// a `Trunc(C, 1)` was read: the file needs the checker's trunc1.ktt
+    pub trunc1: bool,
 }
 
 type PR<T> = Result<T, String>;
 
 impl Parser {
     pub fn new(toks: Vec<(Tok, usize)>) -> Parser {
-        Parser { toks, pos: 0 }
+        Parser { toks, pos: 0, trunc1: false }
     }
     fn peek(&self) -> Option<&Tok> {
         self.toks.get(self.pos).map(|x| &x.0)
@@ -585,6 +590,7 @@ impl Parser {
                     if n < -2 {
                         return Err(format!("line {}: Trunc(C, n) needs n ≥ −2", line));
                     }
+                    self.trunc1 |= n == 1;
                     Datum::Trunc(x, n as i32)
                 }
             }
@@ -704,6 +710,35 @@ impl Parser {
             self.pos += 1;
             return Ok(Expr::Match(Box::new(b), cl, line));
         }
+        if self.is_id("glue") && matches!(self.toks.get(self.pos + 1), Some((Tok::Id(_), _))) {
+            self.pos += 1;
+            let b = self.expr()?;
+            self.expect("{")?;
+            let mut cl = vec![];
+            while !self.is_sym("}") {
+                if self.is_sym("|") {
+                    self.pos += 1;
+                }
+                let n = self.ident()?;
+                let raw = self.is_id("over");
+                let mut xs = vec![];
+                if raw {
+                    self.pos += 1;
+                    self.expect("(")?;
+                    xs = self.args(")")?.concat();
+                } else {
+                    self.expect("=>")?;
+                    xs.push(self.expr()?);
+                    while self.is_sym(",") {
+                        self.pos += 1;
+                        xs.push(self.expr()?);
+                    }
+                }
+                cl.push((n, raw, xs));
+            }
+            self.pos += 1;
+            return Ok(Expr::Glue(Box::new(b), cl, line));
+        }
         if self.is_id("Full") || self.is_id("Sub") {
             return Err(format!("line {}: FULL and SUB are not formers of the kernel (spec §6: the full image and the core are derived)", line));
         }
@@ -812,6 +847,12 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
             }
         }
         Expr::Mu(_) | Expr::Sig(..) | Expr::SgF(..) | Expr::Hole(_) => {}
+        Expr::Glue(b, cl, _) => {
+            idents_expr(b, out);
+            for x in cl.iter().flat_map(|c| &c.2) {
+                idents_expr(x, out);
+            }
+        }
         Expr::Match(b, cl, _) => {
             idents_expr(b, out);
             for (_, x) in cl {

@@ -522,8 +522,8 @@ impl Checker {
     /// (cached; a derivation that comes back here fails instead of looping)
     pub(crate) fn grpd1_any(&mut self, c: TmId) -> Option<(TmId, TmId)> {
         if let Tm::Var(v) = self.st.tmd(c).clone() {
-            if let Some(x) = self.grpd_datum.get(&v).copied() {
-                return Some(x);
+            if let Some((1, x, d)) = self.grpd_datum.get(&v).copied() {
+                return Some((x, d));
             }
         }
         if self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {

@@ -6,6 +6,7 @@ From CaTTExp.FreeStructure Require Import DirectedComplex BasisAtoms GlobeComple
 From CaTTExp.Facts Require Import KernelPieces TreeEnumeration GeneratorGapUniqueness PlanarMapValues PlanarImageRows
   PlanarImageFunctor PlanarSemanticAction PlanarUniformAction PlanarSemanticDiagram
   PlanarDeclarationRows PlanarDeclarationAtom PlanarStructureMaps.
+From CaTTExp.Facts Require Export PlanarDiagramMorphisms.
 Import ListNotations.
 
 Section Seeds.
@@ -17,25 +18,6 @@ Local Abbreviation map_action := (structure_map_maps D E T U ambient target dist
 Local Abbreviation piece_action := (structure_map_pieces D E T U ambient target distinct' rho).
 Local Abbreviation typed cut := (proj1 (connected_subtree_properties D T _ cut) ambient).
 Local Abbreviation typed' cut := (proj1 (connected_subtree_properties E U _ cut) target).
-
-Record extends_planar_diagram (F : structure_map) : Prop := {
-  extends_map_declarations : forall c ins out f f',
-    In c (tree_vars T) -> D c = maps (map var ins) (var out) ->
-    planar_map_chain D T ins out f = [GN c (map GE ins)] ->
-    map_action F ins out f f' ->
-    planar_map_chain E U (map rho ins) (rho out) f' = rows c 0 false;
-  extends_cell_declarations : forall S V cut cut' g bound bound' n
-    (x : connected_piece_cells D T ambient S cut g bound n)
-    (y : connected_piece_cells E U target V cut' g bound' n) c,
-    tree_inputs V = map rho (tree_inputs S) -> root V = rho (root S) ->
-    In c (tree_vars T) ->
-    base_of (view (D c)) = Some (map var (tree_inputs S), var (root S)) ->
-    all_to (D c) -> 0 < n -> n = levels (D c) ->
-    (forall i side, Permutation (semantic_piece_row D T S ambient cut g bound n x i side)
-      (declaration_rows (D c) c (tree_inputs S) i side)) ->
-    piece_action F S V cut cut' g bound bound' n x y ->
-    forall i side, Permutation (semantic_piece_row E U V target cut' g bound' n y i side) (rows c i side)
-}.
 
 Theorem structure_maps_agree_on_edges (F G : structure_map) X V
     (cut : connected_subtree (Edge X) T) (cut' : connected_subtree V U)
@@ -60,7 +42,7 @@ Proof.
 Qed.
 
 Section Corolla.
-Context (F G : structure_map) (extends_F : extends_planar_diagram F) (extends_G : extends_planar_diagram G).
+Context (F G : structure_map) (extends_F : extends_planar_diagram D E T U ambient target distinct' rho rows F) (extends_G : extends_planar_diagram D E T U ambient target distinct' rho rows G).
 Context (P : globe) (pivot X : nat) (ins : list nat).
 Local Definition corolla := Vertex P pivot X (map Edge ins).
 Context (cut : connected_subtree corolla T).
@@ -120,9 +102,9 @@ Proof.
   destruct (structure_map_maps_total D E T U ambient target distinct' rho G _ _ f) as (f'' & image_g).
   assert (source_type : D c = maps (map var (tree_inputs corolla)) (var (root corolla))).
   { rewrite corolla_inputs. exact declaration. }
-  pose proof (extends_map_declarations F extends_F c _ _ f f' (corolla_declared c local)
+  pose proof (extends_map_declarations D E T U ambient target distinct' rho rows F extends_F c _ _ f f' (corolla_declared c local)
     source_type source_chain image_f) as image_f_chain.
-  pose proof (extends_map_declarations G extends_G c _ _ f f'' (corolla_declared c local)
+  pose proof (extends_map_declarations D E T U ambient target distinct' rho rows G extends_G c _ _ f f'' (corolla_declared c local)
     source_type source_chain image_g) as image_g_chain.
   pose proof (structure_map_points D E T U ambient target distinct' rho F corolla V cut cut' inputs output
     g bound bound' x y f f' represents image_f first) as y_represents.
@@ -174,10 +156,10 @@ Proof.
     assert (dimension : S n = levels (D c)) by lia.
     apply (semantic_piece_rows_determine_cell E U V target cut' (tree_vars U) (Permutation_refl _) distinct').
     intros i side. transitivity (rows c i side).
-    + exact (extends_cell_declarations F extends_F corolla V cut cut' pivot bound bound' _ x y c inputs output
+    + exact (extends_cell_declarations D E T U ambient target distinct' rho rows F extends_F corolla V cut cut' pivot bound bound' _ x y c inputs output
         (corolla_declared c local) base directed (Nat.lt_0_succ n) dimension source_rows first i side).
     + symmetry.
-      exact (extends_cell_declarations G extends_G corolla V cut cut' pivot bound bound' _ x z c inputs output
+      exact (extends_cell_declarations D E T U ambient target distinct' rho rows G extends_G corolla V cut cut' pivot bound bound' _ x z c inputs output
         (corolla_declared c local) base directed (Nat.lt_0_succ n) dimension source_rows second i side).
 Qed.
 

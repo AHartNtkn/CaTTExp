@@ -4,6 +4,7 @@ From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces.
 From CaTTExp.Facts Require Import ContractedSemanticValues PieceFillers PlanarImageRows PlanarMapSubstitution
   PlanarMapValues PlanarSemanticDiagram PlanarStructureMaps SemanticTemplateTransport PlanarUniformAction RepresentedValueRows TypedEqualityTowers TypedPieceFrames.
+From CaTTExp.Facts Require Export SemanticTemplateDefinitions.
 Import ListNotations.
 
 Section Endpoints.
@@ -91,26 +92,9 @@ Local Abbreviation transport := (semantic_template_transport Γ E T U ambient ta
 Local Abbreviation read := (semantic_piece_row D T).
 Local Abbreviation rows := (nat -> bool -> list gcell).
 
-Inductive selected_transport_endpoints :
-    forall A z w, transport A z w -> tm -> tm -> ty -> rows -> rows -> Prop :=
-| selected_object_endpoints g X cut cut' declared object acted :
-    selected_transport_endpoints _ _ _
-      (transport_template_object_identity Γ E T U ambient target ys names' distinct' rho F g X cut cut'
-        declared object acted) (var X) (var X) star (point_rows [GE X]) (point_rows [GE X])
-| selected_filler_endpoints B l r g S V cut cut' bound bound' left right x y chosen profile acted :
-    selected_transport_endpoints _ _ _
-      (transport_template_filler Γ E T U ambient target ys names' distinct' rho F B l r g S V cut cut' bound bound'
-        left right x y chosen profile acted) l r B
-      (read S ambient cut g bound _ left) (read S ambient cut g bound _ right)
-| selected_identity_endpoints h B l r g S V cut cut' bound bound' n x right y values equal profile acted :
-    selected_transport_endpoints _ _ _
-      (transport_template_piece_identity Γ E T U ambient target ys names' distinct' rho F h B l r g S V cut cut'
-        bound bound' n x right y values equal profile acted) l r B
-      (read S ambient cut g bound n x) (read S ambient cut g bound n right).
-
 Theorem selected_transport_endpoints_exist A z w (selected : transport A z w) k h B l r :
   A = cell k h B l r ->
-  exists left right, selected_transport_endpoints A z w selected l r B left right.
+  exists left right, selected_transport_endpoints Γ E T U ambient target ys names' distinct' rho F A z w selected l r B left right.
 Proof.
   destruct selected; intro shape; try discriminate; inversion shape; subst.
   - do 2 eexists. apply selected_filler_endpoints.
@@ -120,7 +104,7 @@ Qed.
 
 Theorem selected_transport_endpoints_represented A z w (selected : transport A z w) l r B left right :
   Permutation (tree_vars T) xs ->
-  selected_transport_endpoints A z w selected l r B left right ->
+  selected_transport_endpoints Γ E T U ambient target ys names' distinct' rho F A z w selected l r B left right ->
   (exists a (represented : represented_term_value Γ T ambient l B a),
     represented_value_rows Γ T ambient l B a represented left) /\
   (exists b (represented : represented_term_value Γ T ambient r B b),

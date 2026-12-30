@@ -953,6 +953,14 @@ impl Checker {
         out
     }
 
+    /// The cell u → u′ of a gap: one head, or a congruence (gap.rs)
+    fn gap_arrow(&mut self, b: TyId, u: TmId, u2: TmId) -> R<TmId> {
+        self.insert_head(b, u, u2).or_else(|e| {
+            let want = self.st.arr(b, u, u2);
+            self.gap_at(want, &[]).or_else(|_| self.cong_at(want)).map_err(|_| e)
+        })
+    }
+
     /// Close a gap at the top boundary of t's type: t : have, wanted at `want`.
     pub fn coerce(&mut self, t: TmId, have: TyId, want: TyId) -> R<TmId> {
         if have == want {
@@ -961,15 +969,18 @@ impl Checker {
         if let Some(r) = self.coerce_under(t, have, want)? {
             return Ok(r);
         }
+        if !matches!(self.st.tyd(want), Ty::Arr(..)) || self.st.tyd(want).tower_not_arrows(&self.st) {
+            return self.move_cell(t, want);
+        }
         match (self.st.tyv(have), self.st.tyv(want)) {
             (Ty::Arr(b, s, u), Ty::Arr(b2, s2, u2)) if b == b2 => {
                 let mut r = t;
                 if s != s2 {
-                    let p = self.insert_head(b, s2, s)?;
+                    let p = self.gap_arrow(b, s2, s)?;
                     r = self.compose(b, s2, s, p, u, r);
                 }
                 if u != u2 {
-                    let q = self.insert_head(b, u, u2)?;
+                    let q = self.gap_arrow(b, u, u2)?;
                     r = self.compose(b, s2, u, r, u2, q);
                 }
                 Ok(r)
@@ -993,11 +1004,11 @@ impl Checker {
                 }
                 let mut r = t;
                 if p != p2 {
-                    let al = self.insert_head(c, p2, p)?;
+                    let al = self.gap_arrow(c, p2, p)?;
                     r = self.whisk_low(c, al, r, true)?;
                 }
                 if q != q2 {
-                    let be = self.insert_head(c, q, q2)?;
+                    let be = self.gap_arrow(c, q, q2)?;
                     r = self.whisk_low(c, be, r, false)?;
                 }
                 let have2 = self.infer(r)?;

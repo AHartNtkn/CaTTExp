@@ -79,3 +79,4 @@
 171-the-walking-arrow-has-one-arrow.ktt:159 S178(a): fails at mv at j >= 1, or at a coherence that uses it; the table's is con, the checker's a coherence, as on the sheet
 171-the-walking-arrow-has-one-arrow.ktt:163 S178(a): fails at mv at j >= 1, or at a coherence that uses it; the table's is con, the checker's a coherence, as on the sheet
 171-the-walking-arrow-has-one-arrow.ktt:164 S178(a): fails at mv at j >= 1, or at a coherence that uses it; the table's is con, the checker's a coherence, as on the sheet
+172-the-square-of-a-constant-arrow.ktt:89 S178(a): its type has dmv on maps with two inputs, so mv at j >= 1; the table's is con, the checker's a coherence, as on the sheet

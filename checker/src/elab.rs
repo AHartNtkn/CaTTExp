@@ -3397,7 +3397,8 @@ impl Elab {
             };
         }
         // names that a user's file may want for itself
-        for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed"] {
+        for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed", "asr", "bk", "mv_in", "mv_out",
+            "om1", "om2", "om3", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
             self.defs.remove(n);
         }
         // the names of core.ktt are new, and for the others the user's

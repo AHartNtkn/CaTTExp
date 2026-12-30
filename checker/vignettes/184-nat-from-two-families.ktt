@@ -326,3 +326,201 @@ let r1e {V : *} {x y : V -> N} (r : x -> y) (Z : Vm(V, N, x, y, r) == comp(Vm(V,
   := tr2(cjc3(r1a(r, Z), r1b(r, Z), wrc(sp1, sy2(vy(V, N, x, y, r)))),
      tr2(sy2(cjEP(ups(VI(V); y), v0(V, N, x, y, r), v1(V, N, x, y, r), r1a(r, Z), r1b(r, Z))),
      tr2(sy2(cjc(whiskR(ups(VI(V); y), comp(Vm(V, N, x, y, r), sp1)), trs1(EP(v0(V, N, x, y, r), sp1), rZ0(r, Z)), trs1(EP(v1(V, N, x, y, r), sp1), rZ1(r, Z)))), rZ(r, Z))))
+-- Part 8: parts 1 and 2 with the arrow the other way, b ; x -> e ; p (names end
+-- in R). The comma is that of part 1 with x and p exchanged, and the new part is
+-- that it is covariant in the map at the start of the arrow. Made from the text
+-- of parts 1 and 2 by a script.
+let cjR {x y : *} {f g f' g' : x -> y} (p : f == f') (q : g == g') (a : g -> f) : g' -> f' := cj(q, p, a)
+con cjc1R (x y : *) (f g f' g' : x -> y) (a : g -> f) (p : f == f') (q : g == g') (p2 : f == f') (e : p == p2) : cjR(p, q, a) == cjR(p2, q, a) := rf2(cjR(p, q, a))
+con cjc2R (x y : *) (f g f' g' : x -> y) (a : g -> f) (p : f == f') (q : g == g') (q2 : g == g') (d : q == q2) : cjR(p, q, a) == cjR(p, q2, a) := rf2(cjR(p, q, a))
+let cjcR {x y : *} {f g f' g' : x -> y} (a : g -> f) {p p2 : f == f'} (e : p == p2) {q q2 : g == g'} (d : q == q2) : cjR(p, q, a) == cjR(p2, q2, a) := tr2(cjc1R(a, q, e), cjc2R(a, p2, d))
+coh cjiv0R (x y : *) (g f g' f' : x -> y) (P : f == f') (Q : g == g') (w : g' -> f') : cjR(P, Q, cjR(sy(P), sy(Q), w)) == w
+coh cjiv0'R (x y : *) (g f g' f' : x -> y) (P : f == f') (Q : g == g') (w : g -> f) : cjR(sy(P), sy(Q), cjR(P, Q, w)) == w
+con cjiv1R (x y : *) (f g f' g' : x -> y) (P : f == f') (Q : g == g') (w : g' -> f') (z : g -> f) (r : cjR(sy(P), sy(Q), w) == z) : cjR(P, Q, z) == w := cjiv0R(P, Q, w)
+con cjiv2R (x y : *) (f g f' g' : x -> y) (P : f == f') (Q : g == g') (z : g -> f) (w : g' -> f') (r : cjR(P, Q, z) == w) : cjR(sy(P), sy(Q), w) == z := cjiv0'R(P, Q, z)
+coh cpqR (x y : *) (h : x -> y) (z : *) (g : y -> z) (E : *) (b a : z -> E) (w : b -> a) (a' : y -> E) (P1 : comp(g, a) == a') (b' : y -> E) (Q1 : comp(g, b) == b') (a2 : x -> E) (P : comp(h, a') == a2) (b2 : x -> E) (Q : comp(h, b') == b2)
+  : cjR(tr(asE(h, g, a), tr(wl(h, P1), P)), tr(asE(h, g, b), tr(wl(h, Q1), Q)), whiskL(comp(h, g), w)) == cjR(P, Q, whiskL(h, cjR(P1, Q1, whiskL(g, w))))
+con cjw3R (x y z : *) (h : x -> y) (a b : y -> z) (f g : x -> z) (P : comp(h, a) == f) (Q : comp(h, b) == g) (w : b -> a) (w2 : b -> a) (e : w == w2) : cjR(P, Q, whiskL(h, w)) == cjR(P, Q, whiskL(h, w2)) := rf2(cjR(P, Q, whiskL(h, w)))
+con cjc3R (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : g -> f) (b : g -> f) (e : a == b) : cjR(p, q, a) == cjR(p, q, b) := rf2(cjR(p, q, a))
+let CCR (E A B : *) (p : E -> B) (x : A -> B) := CC(A, E, B, x, p)
+let cceR (E A B : *) (p : E -> B) (x : A -> B) := ccb(A, E, B, x, p)
+let ccbR (E A B : *) (p : E -> B) (x : A -> B) := cce(A, E, B, x, p)
+let ccfR (E A B : *) (p : E -> B) (x : A -> B) := ccf(A, E, B, x, p)
+let mkR (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(b, x) -> comp(e, p)) : V -> CCR(E, A, B, p, x) := mk(A, E, B, x, p, V, b, e, f)
+let mwfR {V V' E A B : *} {h : V -> V'} {e' : V' -> E} {e : V -> E} (q : comp(h, e') == e) {b' : V' -> A} {b : V -> A} (r : comp(h, b') == b) {p : E -> B} {x : A -> B} (f : comp(b, x) -> comp(e, p)) : comp(h, comp(b', x)) -> comp(h, comp(e', p))
+  := cjR(sy(EP(q, p)), sy(EP(r, x)), f)
+let mfwR {V V' E A B : *} {h : V -> V'} {e' : V' -> E} {e : V -> E} (q : comp(h, e') == e) {b' : V' -> A} {b : V -> A} (r : comp(h, b') == b) {p : E -> B} {x : A -> B} (f' : comp(b', x) -> comp(e', p)) : comp(b, x) -> comp(e, p)
+  := cjR(EP(q, p), EP(r, x), whiskL(h, f'))
+let meR (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(b, x) -> comp(e, p)) : comp(mkR(E, A, B, p, x, V, e, b, f), cceR(E, A, B, p, x)) == e := mb(A, E, B, x, p, V, b, e, f)
+let mbR (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(b, x) -> comp(e, p)) : comp(mkR(E, A, B, p, x, V, e, b, f), ccbR(E, A, B, p, x)) == b := me(A, E, B, x, p, V, b, e, f)
+let mfR (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(b, x) -> comp(e, p)) : mfwR(meR(E, A, B, p, x, V, e, b, f), mbR(E, A, B, p, x, V, e, b, f), ccfR(E, A, B, p, x)) == f := mf(A, E, B, x, p, V, b, e, f)
+let muR (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(b, x) -> comp(e, p)) (h : V -> CCR(E, A, B, p, x)) (q : comp(h, cceR(E, A, B, p, x)) == e) (r : comp(h, ccbR(E, A, B, p, x)) == b) (s : mfwR(q, r, ccfR(E, A, B, p, x)) == f)
+  : mkR(E, A, B, p, x, V, e, b, f) == h
+  := mu(A, E, B, x, p, V, b, e, f, h, r, q, s)
+let cmR (E A A' B : *) (p : E -> B) (x : A -> B) (x' : A' -> B) (h : A -> A') (i : comp(h, x') == x) : CCR(E, A, B, p, x) -> CCR(E, A', B, p, x')
+  := mkR(E, A', B, p, x', CCR(E, A, B, p, x), cceR(E, A, B, p, x), comp(ccbR(E, A, B, p, x), h), cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(ccbR(E, A, B, p, x), i), ccfR(E, A, B, p, x)))
+let cn0R (E A A' B : *) (p : E -> B) (x : A -> B) (x' : A' -> B) (h h1 : Mor{ C1(B) | A, x | A', x' }) := Nat{ C1(B) | A, x | [z z1 ; k k1 => CCR(E, A, B, p, x) -> CCR(E, z, B, p, z1)] | A', x' | h, h1 | id(CCR(E, A, B, p, x)) }
+coh cmaR (x y : *) (b a : x -> y) (f : b -> a) (c : x -> y) (R : b == c) : cjR(luE(a), tr(luE(b), R), whiskL(id(x), f)) == cjR(refl(a), R, f)
+let cmiR {V E A B : *} {e : V -> E} {p : E -> B} {b : V -> A} {x : A -> B} (f : comp(b, x) -> comp(e, p))
+  : cjR(EP(luE(e), p), EP(tr(luE(b), sy(ruE(b))), x), whiskL(id(V), f)) == cjR(refl(comp(e, p)), sy(tr(asE(b, id(A), x), wl(b, luE(x)))), f)
+  := tr2(cjcR(whiskL(id(V), f), cmq(e, p), cmr(b, x)), cmaR(f, sy(tr(asE(b, id(A), x), wl(b, luE(x))))))
+let cm1R (E A B : *) (p : E -> B) (x : A -> B) : cmR(E, A, A, B, p, x, x, id(A), luE(x)) == id(CCR(E, A, B, p, x))
+  := muR(E, A, B, p, x, CCR(E, A, B, p, x), cceR(E, A, B, p, x), comp(ccbR(E, A, B, p, x), id(A)), cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(ccbR(E, A, B, p, x), luE(x)), ccfR(E, A, B, p, x)), id(CCR(E, A, B, p, x)), luE(cceR(E, A, B, p, x)), tr(luE(ccbR(E, A, B, p, x)), sy(ruE(ccbR(E, A, B, p, x)))), cmiR(ccfR(E, A, B, p, x)))
+con cmcR (E A A' B : *) (p : E -> B) (x : A -> B) (x' : A' -> B) (h : A -> A') (i : comp(h, x') == x) (i' : comp(h, x') == x) (z : i == i') : cmR(E, A, A', B, p, x, x', h, i) == cmR(E, A, A', B, p, x, x', h, i') := rf(cmR(E, A, A', B, p, x, x', h, i))
+let cnmR (E A A' B : *) (p : E -> B) (x : A -> B) (x' : A' -> B) (h h1 : Mor{ C1(B) | A, x | A', x' }) : cn0R(E, A, A', B, p, x, x', h, h1) == cmR(E, A, A', B, p, x, x', h, mt'(A, A', B, h, x, x', h1))
+  := Nat{ C1(B) | A, x | [z z1 ; k k1 => cn0R(E, A, z, B, p, x, z1, k, k1) == cmR(E, A, z, B, p, x, z1, k, mt'(A, z, B, k, x, z1, k1))] | A', x' | h, h1
+     | tr(NatB{ C1(B) | A, x | [z z1 ; k k1 => CCR(E, A, B, p, x) -> CCR(E, z, B, p, z1)] | id(CCR(E, A, B, p, x)) }, tr(sy(cm1R(E, A, B, p, x)), cmcR(p, sy3(mt'1(A, B, x))))) }
+let PiR {E B : *} (p : E -> B) (Z : *) := Last{ (W : *) (x : W -> B) (v : Last{ (U : *) (b : U -> W) (e : U -> E) (f : comp(b, x) -> comp(e, p)) } -> Z) }
+let plR (E B : *) (p : E -> B) (Z A : *) (x : A -> B) (v : CCR(E, A, B, p, x) -> Z) : A -> PiR(p, Z) := liftS(PiR(p, Z); A, x, v; W)
+let kPR (E B : *) (p : E -> B) (Z A A' : *) (x : A -> B) (x' : A' -> B) (h h1 : Mor{ C1(B) | A, x | A', x' }) (w : CCR(E, A, B, p, x) -> Z) := Nat{ C1(B) | A, x | [z z1 ; k k1 => CCR(E, A, B, p, x) -> Z] | A', x' | h, h1 | w }
+let kPcR (E B : *) (p : E -> B) (Z A A' : *) (x : A -> B) (x' : A' -> B) (h h1 : Mor{ C1(B) | A, x | A', x' }) (w : CCR(E, A, B, p, x) -> Z) : kPR(E, B, p, Z, A, A', x, x', h, h1, w) == w
+  := Nat{ C1(B) | A, x | [z z1 ; k k1 => kPR(E, B, p, Z, A, z, x, z1, k, k1, w) == w] | A', x' | h, h1 | NatB{ C1(B) | A, x | [z z1 ; k k1 => CCR(E, A, B, p, x) -> Z] | w } }
+let c1nR (E B : *) (p : E -> B) (A : *) (x : A -> B) := cn0R(E, A, A, B, p, x, x, oneS(C1(B); A, x; W), oneS(C1(B); A, x; t))
+let c1eR (E B : *) (p : E -> B) (A : *) (x : A -> B) : c1nR(E, B, p, A, x) == id(CCR(E, A, B, p, x)) := NatB{ C1(B) | A, x | [z z1 ; k k1 => CCR(E, A, B, p, x) -> CCR(E, z, B, p, z1)] | id(CCR(E, A, B, p, x)) }
+let ddR (E B : *) (p : E -> B) (Z A : *) (x : A -> B) (v : CCR(E, A, B, p, x) -> Z) : comp(c1nR(E, B, p, A, x), v) == v := tr(wr(c1eR(E, B, p, A, x), v), luE(v))
+let pvR (E B : *) (p : E -> B) (Z A A' : *) (x : A -> B) (x' : A' -> B) (h h1 : Mor{ C1(B) | A, x | A', x' }) (v : CCR(E, A, B, p, x) -> Z) (v' : CCR(E, A', B, p, x') -> Z)
+  (c : kPR(E, B, p, Z, A, A', x, x', h, h1, comp(c1nR(E, B, p, A, x), v)) == comp(cn0R(E, A, A', B, p, x, x', h, h1), v')) : comp(cmR(E, A, A', B, p, x, x', h, mt'(A, A', B, h, x, x', h1)), v') == v
+  := tr(wr(sy(cnmR(E, A, A', B, p, x, x', h, h1)), v'), tr(sy(c), tr(kPcR(E, B, p, Z, A, A', x, x', h, h1, comp(c1nR(E, B, p, A, x), v)), ddR(E, B, p, Z, A, x, v))))
+let pwR (E B : *) (p : E -> B) (Z A A' : *) (x : A -> B) (x' : A' -> B) (h : A -> A') (i : comp(h, x') == x) (v : CCR(E, A, B, p, x) -> Z) (v' : CCR(E, A', B, p, x') -> Z) (j : comp(cmR(E, A, A', B, p, x, x', h, i), v') == v)
+  : kPR(E, B, p, Z, A, A', x, x', h, mt(A, A', B, h, x, x', i), comp(c1nR(E, B, p, A, x), v)) == comp(cn0R(E, A, A', B, p, x, x', h, mt(A, A', B, h, x, x', i)), v')
+  := tr(kPcR(E, B, p, Z, A, A', x, x', h, mt(A, A', B, h, x, x', i), comp(c1nR(E, B, p, A, x), v)), tr(ddR(E, B, p, Z, A, x, v), tr(sy(j), wr(tr(cmcR(p, sy3(mtmt(A, A', B, h, x, x', i))), sy(cnmR(E, A, A', B, p, x, x', h, mt(A, A', B, h, x, x', i)))), v'))))
+let pxR (E B : *) (p : E -> B) (Z : *) := ups(PiR(p, Z); x)
+let pevR (E B : *) (p : E -> B) (Z : *) : CCR(E, PiR(p, Z), B, p, pxR(E, B, p, Z)) -> Z := ups(PiR(p, Z); v)
+let lxR (E B : *) (p : E -> B) (Z A : *) (x : A -> B) (v : CCR(E, A, B, p, x) -> Z) : comp(plR(E, B, p, Z, A, x, v), pxR(E, B, p, Z)) == x := mt'(A, PiR(p, Z), B, plR(E, B, p, Z, A, x, v), x, pxR(E, B, p, Z), liftS(PiR(p, Z); A, x, v; x))
+let lvR (E B : *) (p : E -> B) (Z A : *) (x : A -> B) (v : CCR(E, A, B, p, x) -> Z) : comp(cmR(E, A, PiR(p, Z), B, p, x, pxR(E, B, p, Z), plR(E, B, p, Z, A, x, v), lxR(E, B, p, Z, A, x, v)), pevR(E, B, p, Z)) == v
+  := pvR(E, B, p, Z, A, PiR(p, Z), x, pxR(E, B, p, Z), plR(E, B, p, Z, A, x, v), liftS(PiR(p, Z); A, x, v; x), v, pevR(E, B, p, Z), liftS(PiR(p, Z); A, x, v; v))
+let luR (E B : *) (p : E -> B) (Z A : *) (x : A -> B) (v : CCR(E, A, B, p, x) -> Z) (h : A -> PiR(p, Z)) (i : comp(h, pxR(E, B, p, Z)) == x) (j : comp(cmR(E, A, PiR(p, Z), B, p, x, pxR(E, B, p, Z), h, i), pevR(E, B, p, Z)) == v) : plR(E, B, p, Z, A, x, v) == h
+  := Unit{ PiR(p, Z) | A, x, v | [k k0 k1 => plR(E, B, p, Z, A, x, v) == k] | h, mt(A, PiR(p, Z), B, h, x, pxR(E, B, p, Z), i), pwR(E, B, p, Z, A, PiR(p, Z), x, pxR(E, B, p, Z), h, i, v, pevR(E, B, p, Z), j) | refl(plR(E, B, p, Z, A, x, v)) }
+let mfpR {V V' V2 E A B : *} (h : V -> V') (g : V' -> V2) {p : E -> B} {x : A -> B} {e2 : V2 -> E} {b2 : V2 -> A} (f2 : comp(b2, x) -> comp(e2, p)) {e1 : V' -> E} (q1 : comp(g, e2) == e1) {b1 : V' -> A} (r1 : comp(g, b2) == b1) {f1 : comp(b1, x) -> comp(e1, p)} (s1 : mfwR(q1, r1, f2) == f1)
+  {e : V -> E} (q : comp(h, e1) == e) {b : V -> A} (r : comp(h, b1) == b) : mfwR(cpt(h, g, q1, q), cpt(h, g, r1, r), f2) == mfwR(q, r, f1)
+  := tr2(cjcR(whiskL(comp(h, g), f2), ept(q1, q, p), ept(r1, r, x)), tr2(cpqR(f2, EP(q1, p), EP(r1, x), EP(q, p), EP(r, x)), cjw3R(EP(q, p), EP(r, x), s1)))
+coh mfb1R (x y : *) (h : x -> y) (z : *) (c1 c0 : y -> z) (f : c1 -> c0) (c2 : y -> z) (R : c1 == c2) (d0 : x -> z) (P : comp(h, c0) == d0) (d1 : x -> z) (Q : comp(h, c1) == d1) (d2 : x -> z) (S : d1 == d2)
+  : cjR(P, tr(sy(wl(h, R)), tr(Q, S)), whiskL(h, cjR(refl(c0), R, f))) == cjR(refl(d0), S, cjR(P, Q, whiskL(h, f)))
+let mkcmR (E A A' B : *) (p : E -> B) (x : A -> B) (x' : A' -> B) (k : A -> A') (j : comp(k, x') == x) (V : *) (e : V -> E) (b : V -> A) (f : comp(b, x) -> comp(e, p))
+  : mkR(E, A', B, p, x', V, e, comp(b, k), cjR(refl(comp(e, p)), bc(b, j), f)) == comp(mkR(E, A, B, p, x, V, e, b, f), cmR(E, A, A', B, p, x, x', k, j))
+  := muR(E, A', B, p, x', V, e, comp(b, k), cjR(refl(comp(e, p)), bc(b, j), f), comp(mkR(E, A, B, p, x, V, e, b, f), cmR(E, A, A', B, p, x, x', k, j)),
+       cpt(mkR(E, A, B, p, x, V, e, b, f), cmR(E, A, A', B, p, x, x', k, j), meR(E, A', B, p, x', CCR(E, A, B, p, x), cceR(E, A, B, p, x), comp(ccbR(E, A, B, p, x), k), cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(ccbR(E, A, B, p, x), j), ccfR(E, A, B, p, x))), meR(E, A, B, p, x, V, e, b, f)),
+       cpt(mkR(E, A, B, p, x, V, e, b, f), cmR(E, A, A', B, p, x, x', k, j), mbR(E, A', B, p, x', CCR(E, A, B, p, x), cceR(E, A, B, p, x), comp(ccbR(E, A, B, p, x), k), cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(ccbR(E, A, B, p, x), j), ccfR(E, A, B, p, x))), EP(mbR(E, A, B, p, x, V, e, b, f), k)),
+       tr2(mfpR(mkR(E, A, B, p, x, V, e, b, f), cmR(E, A, A', B, p, x, x', k, j), ccfR(E, A', B, p, x'), meR(E, A', B, p, x', CCR(E, A, B, p, x), cceR(E, A, B, p, x), comp(ccbR(E, A, B, p, x), k), cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(ccbR(E, A, B, p, x), j), ccfR(E, A, B, p, x))), mbR(E, A', B, p, x', CCR(E, A, B, p, x), cceR(E, A, B, p, x), comp(ccbR(E, A, B, p, x), k), cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(ccbR(E, A, B, p, x), j), ccfR(E, A, B, p, x))),
+              mfR(E, A', B, p, x', CCR(E, A, B, p, x), cceR(E, A, B, p, x), comp(ccbR(E, A, B, p, x), k), cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(ccbR(E, A, B, p, x), j), ccfR(E, A, B, p, x))), meR(E, A, B, p, x, V, e, b, f), EP(mbR(E, A, B, p, x, V, e, b, f), k)),
+        tr2(cjc2R(whiskL(mkR(E, A, B, p, x, V, e, b, f), cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(ccbR(E, A, B, p, x), j), ccfR(E, A, B, p, x))), EP(meR(E, A, B, p, x, V, e, b, f), p), mfb2(mbR(E, A, B, p, x, V, e, b, f), j)),
+        tr2(mfb1R(ccfR(E, A, B, p, x), bc(ccbR(E, A, B, p, x), j), EP(meR(E, A, B, p, x, V, e, b, f), p), EP(mbR(E, A, B, p, x, V, e, b, f), x), bc(b, j)), cjc3R(refl(comp(e, p)), bc(b, j), mfR(E, A, B, p, x, V, e, b, f))))))
+coh cjrrR (x y : *) (b a : x -> y) (f : b -> a) : f == cjR(refl(a), refl(b), f)
+con mkfR (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(b, x) -> comp(e, p)) (f2 : comp(b, x) -> comp(e, p)) (ff : f == f2) : mkR(E, A, B, p, x, V, e, b, f) == mkR(E, A, B, p, x, V, e, b, f2) := rf(mkR(E, A, B, p, x, V, e, b, f))
+let mkb0R (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(b, x) -> comp(e, p)) : mkR(E, A, B, p, x, V, e, b, f) == mkR(E, A, B, p, x, V, e, b, cjR(refl(comp(e, p)), wr(refl(b), x), f))
+  := mkfR(tr2(cjrrR(f), cjc2R(f, refl(comp(e, p)), wrr(b, x))))
+con mkbR (E A B : *) (p : E -> B) (x : A -> B) (V : *) (e : V -> E) (b : V -> A) (f : comp(b, x) -> comp(e, p)) (b2 : V -> A) (bb : b == b2) : mkR(E, A, B, p, x, V, e, b, f) == mkR(E, A, B, p, x, V, e, b2, cjR(refl(comp(e, p)), wr(bb, x), f)) := mkb0R(E, A, B, p, x, V, e, b, f)
+coh cjr3R (x y : *) (b a : x -> y) (f : b -> a) (c : x -> y) (p : b == c) (d : x -> y) (q : c == d) (e : x -> y) (r : d == e) : cjR(refl(a), r, cjR(refl(a), q, cjR(refl(a), p, f))) == cjR(refl(a), tr(p, tr(q, r)), f)
+let cmcmpR (E A A' A'' B : *) (p : E -> B) (x : A -> B) (x1 : A' -> B) (x2 : A'' -> B) (h : A -> A') (i : comp(h, x1) == x) (k : A' -> A'') (j : comp(k, x2) == x1)
+  : cmR(E, A, A'', B, p, x, x2, comp(h, k), cpt(h, k, j, i)) == comp(cmR(E, A, A', B, p, x, x1, h, i), cmR(E, A', A'', B, p, x1, x2, k, j))
+  := tr(sy(tr(mkbR(cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(comp(ccbR(E, A, B, p, x), h), j), cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(ccbR(E, A, B, p, x), i), ccfR(E, A, B, p, x))), asE(ccbR(E, A, B, p, x), h, k)),
+              mkfR(tr2(cjr3R(ccfR(E, A, B, p, x), bc(ccbR(E, A, B, p, x), i), bc(comp(ccbR(E, A, B, p, x), h), j), wr(asE(ccbR(E, A, B, p, x), h, k), x2)), cjc2R(ccfR(E, A, B, p, x), refl(comp(cceR(E, A, B, p, x), p)), cmb3(ccbR(E, A, B, p, x), j, i)))))),
+        mkcmR(E, A', A'', B, p, x1, x2, k, j, CCR(E, A, B, p, x), cceR(E, A, B, p, x), comp(ccbR(E, A, B, p, x), h), cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(ccbR(E, A, B, p, x), i), ccfR(E, A, B, p, x))))
+let plpreR (E B : *) (p : E -> B) (Z A A' : *) (x : A -> B) (x' : A' -> B) (h : A -> A') (i : comp(h, x') == x) (v : CCR(E, A, B, p, x) -> Z) (v' : CCR(E, A', B, p, x') -> Z) (j : comp(cmR(E, A, A', B, p, x, x', h, i), v') == v)
+  : comp(h, plR(E, B, p, Z, A', x', v')) == plR(E, B, p, Z, A, x, v)
+  := sy(luR(E, B, p, Z, A, x, v, comp(h, plR(E, B, p, Z, A', x', v')), cpt(h, plR(E, B, p, Z, A', x', v'), lxR(E, B, p, Z, A', x', v'), i),
+       tr(wr(cmcmpR(E, A, A', PiR(p, Z), B, p, x, x', pxR(E, B, p, Z), h, i, plR(E, B, p, Z, A', x', v'), lxR(E, B, p, Z, A', x', v')), pevR(E, B, p, Z)),
+       tr(asE(cmR(E, A, A', B, p, x, x', h, i), cmR(E, A', PiR(p, Z), B, p, x', pxR(E, B, p, Z), plR(E, B, p, Z, A', x', v'), lxR(E, B, p, Z, A', x', v')), pevR(E, B, p, Z)), tr(wl(cmR(E, A, A', B, p, x, x', h, i), lvR(E, B, p, Z, A', x', v')), j)))))
+let cmbR (E A A' B : *) (p : E -> B) (x : A -> B) (x' : A' -> B) (h : A -> A') (i : comp(h, x') == x) : comp(cmR(E, A, A', B, p, x, x', h, i), ccbR(E, A', B, p, x')) == comp(ccbR(E, A, B, p, x), h)
+  := mbR(E, A', B, p, x', CCR(E, A, B, p, x), cceR(E, A, B, p, x), comp(ccbR(E, A, B, p, x), h), cjR(refl(comp(cceR(E, A, B, p, x), p)), bc(ccbR(E, A, B, p, x), i), ccfR(E, A, B, p, x)))
+con cmkR (E A A' B : *) (p : E -> B) (x : A -> B) (x' : A' -> B) (h1 : A -> A') (l : comp(h1, x') == x) (h : A -> A') (k : h1 == h)
+  : cmR(E, A, A', B, p, x, x', h1, l) == cmR(E, A, A', B, p, x, x', h, tr(sy(wr(k, x')), l)) := cmcR(p, wrr1(l))
+let evgR (E B : *) (p : E -> B) (Z A : *) (x : A -> B) (h : A -> PiR(p, Z)) (l i : comp(h, pxR(E, B, p, Z)) == x)
+  : comp(cmR(E, A, PiR(p, Z), B, p, x, pxR(E, B, p, Z), h, i), pevR(E, B, p, Z)) == comp(cmR(E, A, A, B, p, x, x, id(A), gm(l, i)), comp(cmR(E, A, PiR(p, Z), B, p, x, pxR(E, B, p, Z), h, l), pevR(E, B, p, Z)))
+  := tr(wr(tr(cmcR(p, gam(l, i)), tr(sy(cmkR(p, cpt(id(A), h, l, gm(l, i)), luE(h))), cmcmpR(E, A, A, PiR(p, Z), B, p, x, x, pxR(E, B, p, Z), id(A), gm(l, i), h, l))), pevR(E, B, p, Z)),
+        asE(cmR(E, A, A, B, p, x, x, id(A), gm(l, i)), cmR(E, A, PiR(p, Z), B, p, x, pxR(E, B, p, Z), h, l), pevR(E, B, p, Z)))
+let plgR (E B : *) (p : E -> B) (Z A : *) (x : A -> B) (v1 v2 : CCR(E, A, B, p, x) -> Z) (k : plR(E, B, p, Z, A, x, v1) == plR(E, B, p, Z, A, x, v2)) : comp(id(A), x) == x
+  := gm(lxR(E, B, p, Z, A, x, v2), tr(sy(wr(k, pxR(E, B, p, Z))), lxR(E, B, p, Z, A, x, v1)))
+let plqR (E B : *) (p : E -> B) (Z A : *) (x : A -> B) (v1 v2 : CCR(E, A, B, p, x) -> Z) (k : plR(E, B, p, Z, A, x, v1) == plR(E, B, p, Z, A, x, v2)) : v1 == comp(cmR(E, A, A, B, p, x, x, id(A), plgR(E, B, p, Z, A, x, v1, v2, k)), v2)
+  := tr(sy(lvR(E, B, p, Z, A, x, v1)), tr(wr(cmkR(p, lxR(E, B, p, Z, A, x, v1), k), pevR(E, B, p, Z)), tr(evgR(E, B, p, Z, A, x, plR(E, B, p, Z, A, x, v2), lxR(E, B, p, Z, A, x, v2), tr(sy(wr(k, pxR(E, B, p, Z))), lxR(E, B, p, Z, A, x, v1))),
+       wl(cmR(E, A, A, B, p, x, x, id(A), plgR(E, B, p, Z, A, x, v1, v2, k)), lvR(E, B, p, Z, A, x, v2)))))
+-- Part 9: the object of arrows of A, its uniqueness, and the image of a map
+let KA (A : *) := LS(A, A, id(A))
+let kx (A : *) := ups(KA(A); t)
+let ky (A : *) := ups(KA(A); e)
+let kr (V A : *) (h : V -> KA(A)) : comp(h, kx(A)) -> comp(h, ky(A)) := cj(wl(h, ruE(kx(A))), refl(comp(h, ky(A))), whiskL(h, ups(KA(A); w)))
+let kw0 {V A : *} {x y : V -> A} (r : x -> y) : comp(x, id(A)) -> y := cj(sy(ruE(x)), refl(y), r)
+let mkK {V A : *} {x y : V -> A} (r : x -> y) : V -> KA(A) := liftS(KA(A); V, x, y, kw0(r); W)
+coh kc0 (V D : *) (h : V -> D) (A : *) (t1 t : D -> A) (z : t1 == t) (e : D -> A) (w : t1 -> e) (x : V -> A) (p : comp(h, t) == x) (y : V -> A) (q : comp(h, e) == y)
+  : cj(tr(wl(h, tr(z, sy(ruE(t)))), tr(sy(asE(h, t, id(A))), wr(p, id(A)))), q, whiskL(h, w)) == cj(sy(ruE(x)), refl(y), cj(p, q, cj(wl(h, z), refl(comp(h, e)), whiskL(h, w))))
+coh kc1 (x y : *) (h : x -> y) (z : *) (f g : y -> z) (E : f == g) (k : x -> z) (X : comp(h, f) == k) : X == tr(wl(h, tr(E, sy(E))), X)
+let kc3 {V D A : *} (h : V -> D) (t e : D -> A) (w : comp(t, id(A)) -> e) {x y : V -> A} (p : comp(h, t) == x) (q : comp(h, e) == y)
+  : cj(tr(sy(asE(h, t, id(A))), wr(p, id(A))), q, whiskL(h, w)) == cj(sy(ruE(x)), refl(y), cj(p, q, cj(wl(h, ruE(t)), refl(comp(h, e)), whiskL(h, w))))
+  := tr2(cjc1(whiskL(h, w), q, kc1(ruE(t), tr(sy(asE(h, t, id(A))), wr(p, id(A))))), kc0(ruE(t), w, p, q))
+-- uniqueness: a map to KA(A) with ends x, y and arrow r is mkK(r)
+let KU (V A : *) (h : V -> KA(A)) {x y : V -> A} (p : comp(h, kx(A)) == x) (q : comp(h, ky(A)) == y) (r : x -> y) (s : cj(p, q, kr(V, A, h)) == r) : mkK(r) == h
+  := LSu(A, A, id(A), V, x, y, kw0(r), h, p, q, tr2(kc3(h, kx(A), ky(A), ups(KA(A); w), p, q), cjc3(sy(ruE(x)), refl(y), s)))
+let KU2 (V A : *) (h h' : V -> KA(A)) {x y : V -> A} (p : comp(h, kx(A)) == x) (q : comp(h, ky(A)) == y) (p' : comp(h', kx(A)) == x) (q' : comp(h', ky(A)) == y) (r : x -> y) (s : cj(p, q, kr(V, A, h)) == r) (s' : cj(p', q', kr(V, A, h')) == r) : h == h'
+  := tr(sy(KU(V, A, h, p, q, r, s)), KU(V, A, h', p', q', r, s'))
+let bkx {V A : *} {x y : V -> A} (r : x -> y) : comp(mkK(r), kx(A)) == x := bt(A, A, id(A), V, x, y, kw0(r))
+let bky {V A : *} {x y : V -> A} (r : x -> y) : comp(mkK(r), ky(A)) == y := be(A, A, id(A), V, x, y, kw0(r))
+coh cjcc (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f -> g) : cj(sy(p), sy(q), cj(p, q, a)) == a
+let cjcan {x y : *} {f g f' g' : x -> y} (p : f == f') (q : g == g') {a b : f -> g} (e : cj(p, q, a) == cj(p, q, b)) : a == b := tr2(sy2(cjcc(p, q, a)), tr2(cjc3(sy(p), sy(q), e), cjcc(p, q, b)))
+let bkr {V A : *} {x y : V -> A} (r : x -> y) : cj(bkx(r), bky(r), kr(V, A, mkK(r))) == r
+  := cjcan(sy(ruE(x)), refl(y), tr2(sy2(kc3(mkK(r), kx(A), ky(A), ups(KA(A); w), bkx(r), bky(r))), bw(A, A, id(A), V, x, y, kw0(r))))
+-- the parts of g ; mkK(r)
+coh kpp (V D : *) (g : V -> D) (B : *) (m : D -> B) (A : *) (t t1 : B -> A) (z : t1 == t) (e : B -> A) (w : t1 -> e) (x : D -> A) (p : comp(m, t) == x) (y : D -> A) (q : comp(m, e) == y)
+  : cj(cpt(g, m, p, refl(comp(g, x))), cpt(g, m, q, refl(comp(g, y))), cj(wl(comp(g, m), z), refl(comp(comp(g, m), e)), whiskL(comp(g, m), w))) == whiskL(g, cj(p, q, cj(wl(m, z), refl(comp(m, e)), whiskL(m, w))))
+con wlc (x y : *) (h : x -> y) (z : *) (f g : y -> z) (a : f -> g) (a' : f -> g) (e : a == a') : whiskL(h, a) == whiskL(h, a') := rf2(whiskL(h, a))
+let pkx {V D A : *} (g : V -> D) {x y : D -> A} (r : x -> y) : comp(comp(g, mkK(r)), kx(A)) == comp(g, x) := cpt(g, mkK(r), bkx(r), refl(comp(g, x)))
+let pky {V D A : *} (g : V -> D) {x y : D -> A} (r : x -> y) : comp(comp(g, mkK(r)), ky(A)) == comp(g, y) := cpt(g, mkK(r), bky(r), refl(comp(g, y)))
+let pkr {V D A : *} (g : V -> D) {x y : D -> A} (r : x -> y) : cj(pkx(g, r), pky(g, r), kr(V, A, comp(g, mkK(r)))) == whiskL(g, r)
+  := tr2(kpp(g, ruE(kx(A)), ups(KA(A); w), bkx(r), bky(r)), wlc(g, bkr(r)))
+-- the image under a map
+let kr0 (A : *) : kx(A) -> ky(A) := cj(ruE(kx(A)), refl(ky(A)), ups(KA(A); w))
+let ac {A A' : *} (g : A -> A') : KA(A) -> KA(A') := mkK(whiskR(kr0(A), g))
+let acx (V A A' : *) (e : V -> KA(A)) (g : A -> A') : comp(comp(e, ac(g)), kx(A')) == comp(comp(e, kx(A)), g) := tr(pkx(e, whiskR(kr0(A), g)), sy(asE(e, kx(A), g)))
+let acy (V A A' : *) (e : V -> KA(A)) (g : A -> A') : comp(comp(e, ac(g)), ky(A')) == comp(comp(e, ky(A)), g) := tr(pky(e, whiskR(kr0(A), g)), sy(asE(e, ky(A), g)))
+coh kac (V B : *) (e : V -> B) (A : *) (t t1 : B -> A) (z : t1 == t) (y : B -> A) (w : t1 -> y) (A' : *) (g : A -> A')
+  : cj(sy(asE(e, t, g)), sy(asE(e, y, g)), whiskL(e, whiskR(cj(z, refl(y), w), g))) == whiskR(cj(wl(e, z), refl(comp(e, y)), whiskL(e, w)), g)
+coh cjt (x y : *) (f g f1 g1 f2 g2 : x -> y) (p : f == f1) (p2 : f1 == f2) (q : g == g1) (q2 : g1 == g2) (a : f -> g) : cj(tr(p, p2), tr(q, q2), a) == cj(p2, q2, cj(p, q, a))
+let acr (V A A' : *) (e : V -> KA(A)) (g : A -> A') : cj(acx(V, A, A', e, g), acy(V, A, A', e, g), kr(V, A', comp(e, ac(g)))) == whiskR(kr(V, A, e), g)
+  := tr2(cjt(pkx(e, whiskR(kr0(A), g)), sy(asE(e, kx(A), g)), pky(e, whiskR(kr0(A), g)), sy(asE(e, ky(A), g)), kr(V, A', comp(e, ac(g)))),
+     tr2(cjc3(sy(asE(e, kx(A), g)), sy(asE(e, ky(A), g)), pkr(e, whiskR(kr0(A), g))), kac(e, ruE(kx(A)), ups(KA(A); w), g)))
+-- the identity arrows
+let dK (A : *) : A -> KA(A) := mkK(id2(id(A)))
+coh kid (x y : *) (f g : x -> y) (c : f == g) : cj(ruE(f), tr(ruE(f), c), whiskL(f, id2(id(y)))) == ab(c)
+-- a point of KA(A) whose arrow is |c| is an identity arrow
+let kD (V A : *) (e : V -> KA(A)) (c : comp(e, kx(A)) == comp(e, ky(A))) (s : ab(c) == kr(V, A, e)) : e == comp(comp(e, kx(A)), dK(A))
+  := KU2(V, A, e, comp(comp(e, kx(A)), dK(A)), refl(comp(e, kx(A))), refl(comp(e, ky(A))), tr(pkx(comp(e, kx(A)), id2(id(A))), ruE(comp(e, kx(A)))), tr(pky(comp(e, kx(A)), id2(id(A))), tr(ruE(comp(e, kx(A))), c)), kr(V, A, e),
+       sy2(cjrr(kr(V, A, e))),
+       tr2(cjt(pkx(comp(e, kx(A)), id2(id(A))), ruE(comp(e, kx(A))), pky(comp(e, kx(A)), id2(id(A))), tr(ruE(comp(e, kx(A))), c), kr(V, A, comp(comp(e, kx(A)), dK(A)))),
+       tr2(cjc3(ruE(comp(e, kx(A))), tr(ruE(comp(e, kx(A))), c), pkr(comp(e, kx(A)), id2(id(A)))), tr2(kid(c), s))))
+-- a point whose arrow is its image under a ; b, moved, is its image under a and then b
+coh wr2 (x y : *) (f g : x -> y) (r : f -> g) (z : *) (a : y -> z) (w : *) (b : z -> w) : cj(asE(f, a, b), asE(g, a, b), whiskR(whiskR(r, a), b)) == whiskR(r, comp(a, b))
+coh wrcj (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f -> g) (z : *) (h : y -> z) : cj(wr(p, h), wr(q, h), whiskR(a, h)) == whiskR(cj(p, q, a), h)
+let kS (V A B : *) (e : V -> KA(A)) (a : A -> B) (b : B -> A) (wx : comp(comp(e, kx(A)), comp(a, b)) == comp(e, kx(A))) (wy : comp(comp(e, ky(A)), comp(a, b)) == comp(e, ky(A))) (s : cj(wx, wy, whiskR(kr(V, A, e), comp(a, b))) == kr(V, A, e))
+  : e == comp(comp(e, ac(a)), ac(b))
+  := KU2(V, A, e, comp(comp(e, ac(a)), ac(b)), refl(comp(e, kx(A))), refl(comp(e, ky(A))),
+       tr(acx(V, B, A, comp(e, ac(a)), b), tr(wr(acx(V, A, B, e, a), b), tr(asE(comp(e, kx(A)), a, b), wx))), tr(acy(V, B, A, comp(e, ac(a)), b), tr(wr(acy(V, A, B, e, a), b), tr(asE(comp(e, ky(A)), a, b), wy))), kr(V, A, e), sy2(cjrr(kr(V, A, e))),
+       tr2(cjt(acx(V, B, A, comp(e, ac(a)), b), tr(wr(acx(V, A, B, e, a), b), tr(asE(comp(e, kx(A)), a, b), wx)), acy(V, B, A, comp(e, ac(a)), b), tr(wr(acy(V, A, B, e, a), b), tr(asE(comp(e, ky(A)), a, b), wy)), kr(V, A, comp(comp(e, ac(a)), ac(b)))),
+       tr2(cjc3(tr(wr(acx(V, A, B, e, a), b), tr(asE(comp(e, kx(A)), a, b), wx)), tr(wr(acy(V, A, B, e, a), b), tr(asE(comp(e, ky(A)), a, b), wy)), acr(V, B, A, comp(e, ac(a)), b)),
+       tr2(cjt(wr(acx(V, A, B, e, a), b), tr(asE(comp(e, kx(A)), a, b), wx), wr(acy(V, A, B, e, a), b), tr(asE(comp(e, ky(A)), a, b), wy), whiskR(kr(V, B, comp(e, ac(a))), b)),
+       tr2(cjc3(tr(asE(comp(e, kx(A)), a, b), wx), tr(asE(comp(e, ky(A)), a, b), wy), tr2(wrcj(acx(V, A, B, e, a), acy(V, A, B, e, a), kr(V, B, comp(e, ac(a))), b), wrc(b, acr(V, A, B, e, a)))),
+       tr2(cjt(asE(comp(e, kx(A)), a, b), wx, asE(comp(e, ky(A)), a, b), wy, whiskR(whiskR(kr(V, A, e), a), b)), tr2(cjc3(wx, wy, wr2(kr(V, A, e), a, b)), s)))))))
+-- Part 10: the points of the families over 0 and over a successor
+let Fpt {V A B : *} (e : V -> car(FN(A, B); F.E)) (y : V -> N) (c : comp(e, FP(A, B)) == comp(y, toF(A, B))) : V -> FTo(A, B) := liftS(FTo(A, B); V, e, y, c; W)
+let Fpp (A B V : *) (e : V -> car(FN(A, B); F.E)) (y : V -> N) (c : comp(e, FP(A, B)) == comp(y, toF(A, B))) : comp(liftS(FTo(A, B); V, e, y, c; W), fTp(A, B)) == y
+  := nt'(car(FN(A, B); F.E), V, FTo(A, B), N, e, fEp(A, B), liftS(FTo(A, B); V, e, y, c; W), liftS(FTo(A, B); V, e, y, c; e), y, fTp(A, B), liftS(FTo(A, B); V, e, y, c; s))
+let s0e := ups(FN(T0, O); oz.m)
+let s0c : comp(s0e, FP(T0, O)) == comp(n0, toF(T0, O)) := tr(ups(FN(T0, O); oz.c), tr(wr(eqT(T0, bang(T0), id(T0)), fz(T0, O)), tr(luE(fz(T0, O)), sy(ntz(FU(T0, O), fz(T0, O), fs(T0, O))))))
+let st0 : T0 -> F0 := liftS(FTo(T0, O); T0, s0e, n0, s0c; W)
+let st0p : comp(st0, q0) == n0 := Fpp(T0, O, T0, s0e, n0, s0c)
+let PbU := Pb(bang(T0), bang(FU(O, T0)))
+let s1m : N -> PbU := liftS(PbU; N, bang(N), toF(O, T0), eqT(N, comp(bang(N), bang(T0)), comp(toF(O, T0), bang(FU(O, T0)))); W)
+let s1s : comp(s1m, ups(PbU; s)) == toF(O, T0) := nt'(T0, N, PbU, FU(O, T0), bang(N), ups(PbU; e), s1m, liftS(PbU; N, bang(N), toF(O, T0), eqT(N, comp(bang(N), bang(T0)), comp(toF(O, T0), bang(FU(O, T0)))); e), toF(O, T0), ups(PbU; s), liftS(PbU; N, bang(N), toF(O, T0), eqT(N, comp(bang(N), bang(T0)), comp(toF(O, T0), bang(FU(O, T0)))); s))
+let s1e := comp(s1m, ups(FN(O, T0); os.m))
+let s1c : comp(s1e, FP(O, T0)) == comp(nS, toF(O, T0)) := tr(asE(s1m, ups(FN(O, T0); os.m), FP(O, T0)), tr(wl(s1m, ups(FN(O, T0); os.c)), tr(EP(s1s, fs(O, T0)), sy(nts(FU(O, T0), fz(O, T0), fs(O, T0))))))
+let st1 : N -> F1 := liftS(FTo(O, T0); N, s1e, nS, s1c; W)
+let st1p : comp(st1, q1) == nS := Fpp(O, T0, N, s1e, nS, s1c)
+-- Part 11: an arrow out of 0 is an equality, and one out of a successor is suc of
+-- its predecessor, for points of K = KA(ℕ)
+let K := KA(N)
+let Kx := kx(N)
+let xd := comp(Kx, dK(N))
+let SP := comp(ac(nP), ac(nS))
+let atZ (V : *) (e : V -> K) (b : V -> T0) (f : comp(b, n0) -> comp(e, Kx)) : e == comp(e, xd)
+  := tr(kD(V, N, e, r0c(V, comp(b, st0), comp(e, Kx), comp(e, ky(N)), cj(sy(tr(asE(b, st0, q0), wl(b, st0p))), refl(comp(e, Kx)), f), kr(V, N, e)), r0e(V, comp(b, st0), comp(e, Kx), comp(e, ky(N)), cj(sy(tr(asE(b, st0, q0), wl(b, st0p))), refl(comp(e, Kx)), f), kr(V, N, e))), asE(e, Kx, dK(N)))
+let atSz (V : *) (e : V -> K) (b : V -> N) (f : comp(b, nS) -> comp(e, Kx)) := Z1(V, comp(b, st1), comp(e, Kx), comp(e, ky(N)), cj(sy(tr(asE(b, st1, q1), wl(b, st1p))), refl(comp(e, Kx)), f), kr(V, N, e))
+let atS (V : *) (e : V -> K) (b : V -> N) (f : comp(b, nS) -> comp(e, Kx)) : e == comp(e, SP)
+  := tr(kS(V, N, N, e, nP, nS, r1a(kr(V, N, e), atSz(V, e, b, f)), r1b(kr(V, N, e), atSz(V, e, b, f)), r1e(kr(V, N, e), atSz(V, e, b, f))), asE(e, ac(nP), ac(nS)))

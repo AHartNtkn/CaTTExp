@@ -79,6 +79,10 @@ pub struct Elab {
     /// declarations of one context are one object (Q7.1), so the names a
     /// `match` uses belong to the declaration, not to the object
     mu_names: HashMap<String, Vec<String>>,
+    /// the entry names of a `let` whose body is a signature, and those of the
+    /// signature read last
+    let_names: HashMap<String, Vec<String>>,
+    last_sig_names: Vec<String>,
     /// named heads in order of declaration (the library a hole searches)
     head_order: Vec<String>,
     /// --hole-sweep: (item, replaced head, verdict)
@@ -268,6 +272,8 @@ impl Elab {
             sizes: Default::default(),
             insert: false,
             mu_names: HashMap::new(),
+            let_names: HashMap::new(),
+            last_sig_names: vec![],
             sweep: false,
             head_order: vec![],
             sweep_out: vec![],
@@ -1007,9 +1013,33 @@ impl Elab {
         }
         out
     }
+    /// The place of the entry `nm` in the signature `b`, written `e`. Signatures
+    /// that differ in the names of their entries only are one node. So the names
+    /// are first those of the `let` that `e` uses, then the first list under which
+    /// the signature was written, then the others. A name with two places in the
+    /// others is an error.
+    fn entry_place(&self, e: &Expr, b: BrepId, nm: &str, read: impl Fn(&[String]) -> Vec<String>) -> R<usize> {
+        let place = |ns: &Vec<String>| read(ns).iter().position(|x| x == nm);
+        let len = self.ck.st.brep_names.get(&b).map(|x| x.len());
+        if let Expr::Id(n, _) | Expr::App(n, _, _) = e {
+            if let Some(i) = self.let_names.get(n).filter(|x| Some(x.len()) == len).and_then(place) {
+                return Ok(i);
+            }
+        }
+        if let Some(i) = self.ck.st.brep_names.get(&b).and_then(place) {
+            return Ok(i);
+        }
+        let mut found: Option<usize> = None;
+        for i in self.ck.st.sig_names.get(&b).into_iter().flatten().filter_map(place) {
+            match found {
+                Some(j) if j != i => return Err(format!("entry '{}' names two entries: this signature was also written with other names", nm)),
+                _ => found = Some(i),
+            }
+        }
+        found.ok_or(format!("no entry '{}' in the signature", nm))
+    }
     /// the names of the components of a morphism, or of a lift
-    fn comp_names(&self, b: BrepId) -> Vec<String> {
-        let all = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+    fn comp_names(&self, b: BrepId, all: &[String]) -> Vec<String> {
         let at = |j: usize| all.get(j).cloned().unwrap_or_default();
         self.ck.sig_comps(b).iter().map(|c| match *c {
             crate::starsig::Comp::Part(j) => at(j),
@@ -1477,6 +1507,11 @@ self.ck.check_sub(c, &th, false)?;
                 let star = self.ck.st.star;
                 let c0 = es.iter().position(|e| e.ty == star).ok_or("a signature needs a carrier X : *")? as u32;
                 let b = self.ck.sig_mk_star(*last == Some(true), es, stars);
+                let al = self.ck.st.sig_names.entry(b).or_default();
+                if !al.contains(&names) {
+                    al.push(names.clone());
+                }
+                self.last_sig_names = names.clone();
                 self.ck.st.brep_names.entry(b).or_insert(names);
                 let t = self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![]));
                 // Any{…} has no table of places: it is a signature only for (mor).
@@ -1757,8 +1792,7 @@ self.ck.check_sub(c, &th, false)?;
                 if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
                     return Err(format!("{}(Δ; x) is for signatures First{{…}} and Last{{…}}", n));
                 }
-                let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
-                let j = names.iter().position(|x| *x == nm).ok_or(format!("no entry '{}' in the signature", nm))? as u32;
+                let j = self.entry_place(&g[0][0], b, &nm, |ns| ns.to_vec())? as u32;
                 let k = if n == "car" { SgK::Car(j) } else { SgK::Up(j) };
                 let t = self.ck.st.tm(Tm::Sg(k, b, vec![]));
                 self.ck.infer(t)?;
@@ -1850,8 +1884,7 @@ self.ck.check_sub(c, &th, false)?;
                         Some(Expr::Id(s, _)) => s.clone(),
                         _ => return Err("betaS(Δ; σ⃗; e) takes the name of an entry of Δ".into()),
                     };
-                    let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
-                    let j = names.iter().position(|x| *x == nm).ok_or(format!("no entry '{}' in the signature", nm))?;
+                    let j = self.entry_place(&g[0][0], b, &nm, |ns| ns.to_vec())?;
                     // at a map of another cone, and else for the cones of cone.rs
                     let e = if self.is_cone(b) || self.is_acone(b) || self.ck.cone_legs_at(b, j).is_none() { self.ck.cone_beta_eq(b, &sg, j)? } else { self.ck.cone_beta1(b, &sg, j)? };
                     return match n {
@@ -1875,7 +1908,7 @@ self.ck.check_sub(c, &th, false)?;
                 let sg = self.exprs(&g[1])?;
                 self.ck.sig_structure(b, &sg, "oneS(Δ; σ⃗; e)")?;
                 let Some(Expr::Id(nm, _)) = g[2].first() else { return Err("oneS(Δ; σ⃗; e) takes the name of an entry of Δ".into()) };
-                let j = self.comp_names(b).iter().position(|x| x == nm).ok_or(format!("no entry '{}' in the signature", nm))?;
+                let j = self.entry_place(&g[0][0], b, nm, |ns| self.comp_names(b, ns))?;
                 let t = self.ck.sig_id(b, &sg)?[j];
                 self.ck.infer(t)?;
                 return Ok(t);
@@ -1890,8 +1923,7 @@ self.ck.check_sub(c, &th, false)?;
                     Some(Expr::Id(s, _)) => s.clone(),
                     _ => return Err("liftS(Δ; σ⃗; e) takes the name of an entry of Δ".into()),
                 };
-                let names = self.comp_names(b);
-                let j = names.iter().position(|x| *x == nm).ok_or(format!("no entry '{}' in the signature", nm))? as u32;
+                let j = self.entry_place(&g[0][0], b, &nm, |ns| self.comp_names(b, ns))? as u32;
                 let t = self.ck.st.tm(Tm::Sg(SgK::Lift(j), b, sg));
                 self.ck.infer(t)?;
                 return Ok(t);
@@ -4024,6 +4056,10 @@ self.ck.check_sub(c, &th, false)?;
                 let (t, tt) = res?;
                 // S174: a let is exported to the second check like a check
                 self.pending_check = Some((vs.clone(), tt, t));
+                self.let_names.remove(name);
+                if let Expr::Sig(..) = body {
+                    self.let_names.insert(name.clone(), self.last_sig_names.clone());
+                }
                 if let Expr::Mu(c) = body {
                     self.mu_names.insert(name.clone(), c.iter().flat_map(|x| x.names.clone()).collect());
                 }

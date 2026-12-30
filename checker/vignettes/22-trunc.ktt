@@ -5,10 +5,10 @@
 -- universal parallel pair of level n + 1, and `t.ctr` are derived from it
 -- (n ≤ 0). A use of a definition supplies a datum parameter from the
 -- argument's own entries, raised by T-cum up to level 0 (vignette 182), or by
--- T-lim at a limit without arrows, n ≤ 0; above level 0 a filler is built by
+-- T-lim at a limit, n ≤ 0; above level 0 a filler is built by
 -- T-cum from registered lemmas. The kernel checks every one. Every other
--- derived truncation (T-init, the squash's own sq, T-lim above 0 and at limits
--- with arrows) is refused (S94).
+-- derived truncation (T-init, the squash's own sq, T-lim above 0) is refused
+-- (S94).
 import "prelude.ktt"
 
 let top := Lim{ | }

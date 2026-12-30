@@ -810,9 +810,9 @@ Then the same with a family of loops n ◃ l, for n in ℤ, that act trivially: 
 
 **What is refused.** Step 1 gives a word when g is built from the cells of Δ, cells between maps into S, W and E, coherences, cells o of pullbacks at points, and the cells of §8.8. It gives none for a cell of X that is a letter there, or for a coherence that uses the inverse of an equivalence, such as |i⁻¹| ; (|i| ; f) ≡ f. Also refused, without an obstruction that I know: transport along an arrow of X (its value is the map h of the arrow's value), cartesian families, recursion out of a structure over ⋆, a value over a map d that is not reached by step 6, and Δ over Core(Z).
 
-**Termination** *(the version for S and W over Γ is read, X-1 to X-3 of the review file. The version here is more general, unread).* Order the letters of Δ by their place in the signature. In a word in X, call an atom u ▹ r_j^±1 ▹ w *active* if w is empty. Only active atoms are letters for step 4. The others are moved by step 5. Let ρ(g) be the largest active letter in the word of g, that is, the one that comes latest in the order, or 0 if there is none.
+**Termination** *(the version for S and W over Γ is read, X-1 to X-3 of the review file. The version here is more general. It is read too, and Y-1 to Y-3 are written in).* Order the letters of Δ by their place in the signature. In a word in X, call an atom u ▹ r_j^±1 ▹ w *active* if w is empty. Only active atoms are letters for step 4. The others are moved by step 5. Let ρ(g) be the largest active letter in the word of g, that is, the one that comes latest in the order, or 0 if there is none.
 
-*Condition (P).* For each entry d : S → X with a value over it, and for each end x : S → X of a letter with a value over it, the points of S hold no path of X: S is not made from a pullback over X. S may be a carrier or a total object E. (S over Γ is a special case. X-2 asks about Δ := (X over ⋆ ; c : ⊤ → X over ℤ ; d : X → X over El_X ; r : c ≡ c over the successor), where S = X and W = E. This satisfies (P).)
+*Condition (P).* For each entry d : S → X with a value over it, with object W, and for each end x : S → X of a letter with a value over it, the points of S and of W hold no path of X: S and W are not made from a pullback over X. They may be a carrier or a total object E. A point of E is z ; m with z in some W, so under (P) it holds no path either. (S and W over Γ are a special case. X-2 asks about Δ := (X over ⋆ ; c : ⊤ → X over ℤ ; d : X → X over El_X ; r : c ≡ c over the successor), where S = X and W = E. This satisfies (P).)
 
 *Claim.* Under (P), the evaluation of |i⁻¹| at a point (e, s, g) with computable e and s, and with a word for g, ends: in a value, or in a refusal of the list above. This is about the clauses without the step limit of §8.6.
 
@@ -820,7 +820,9 @@ Then the same with a family of loops n ◃ l, for n in ℤ, that act trivially: 
 
 *What is evaluated does not contain g.* Steps 3 to 6 make a term t with (e, s, g) ≡ t, from left to right: z ; |i′| at the start, then |e₁^±1| for a letter, a map (pe, pb ; b, po) for a base change downwards, and the closure of step 6 upwards. In all of them the earlier point comes in as t and not as (e, s, g).
 
-*What comes back in step 6.* The path of the closure is (t ▹ o) · (κ ▹ d) with κ : t ; pb ≡ s. Here κ is made from β cells of pullbacks, whose words at points are trivial, and from the cells k by which step 5 has moved s. For each of these, k ▹ d is an atom of g that is not active. So the word of κ ▹ d has no active letter. It can hold r, as r ▹ d, but that never leads to e₀ again.
+*What comes back in step 6.* The path of the closure is (t ▹ o) · (κ ▹ d) with κ : t ; pb ≡ s. Here κ is a cell of S, so every atom of κ ▹ d ends in d, and none is active (Y-1). It can hold r, as r ▹ d, but that never leads to e₀ again.
+
+*A map after a path makes no letter active* (Y-2). Only clause 3 of §8.8 replaces a letter by a cell σ_ℓ, and only for a map [σ] out of the letter's own first structure. For a letter of Δ this would be recursion out of a structure over ⋆, which is refused (above, and in `con.rs`, where `read` asks for a structure with no value over ⋆). For a letter of another structure, σ_ℓ is a part of g or of some e_j. Its active letters are counted in ρ(g), or come before r_j by the paragraph on e₀.
 
 *Proof of the claim,* by induction on ρ(g) = r. Let 𝒞 be the points that are computable in the sense of §8.5, where a point of E is z ; m or a given one with z in 𝒞, and a point (e, s, g) of Pb(p, d) has e and s in 𝒞 and a word for g **with all active letters before r**. By the induction hypothesis |i⁻¹| takes a point of 𝒞 to a point of W in 𝒞.
 - z ; |i′| is in 𝒞, since its path is z ▹ c′, and c′ is no letter.
@@ -830,7 +832,7 @@ Then the same with a family of loops n ◃ l, for n in ℤ, that act trivially: 
 
 A cell that has no clause can stand in a word as an atom that moves neither e nor s. Then the program refuses, which is the second case of the claim.
 
-*Without (P)* the claim is open. If S = Pb(p, x), then the base point s has a path of its own, with letters that ρ(g) does not count, and e_j can use this path.
+*Without (P)* the claim is open, for S and for W (Y-3). If S = Pb(p, x), the base point s has a path of its own, with letters that ρ(g) does not count, and e_j can use this path. For W the example is a further entry d₂ : X → X over d₁ ; El_X, where W = Pb(p, d₁). To count the letters in these inner paths too is not enough: the step from r to letters before r fails, since e_r is applied to a point that can hold r. A case to test a proof on (by hand, not checked): let W over c be the object of (y, g, e) with g : y ≡ y and e over y, and let e_r(y, g, e) := (y, g, g · e). Then e_r at (c, r, z) needs e_r at z. This ends since z is nested less deep. So a proof needs an induction on the depth of the nesting, and has to show that e_r does not raise it, or bound how much.
 
 *Tests* (vignette 261). In the example of X-2, the point 0 over d(c) is moved along refl, r ▹ d, (r ▹ d)², l, and words in r ▹ d and l^±1, where l : c ; d ≡ c ; d is a loop that acts trivially. The longest is (r ▹ d) · l · (r ▹ d) · l⁻¹ · (r ▹ d)⁻¹, with two base changes upwards. The value is the point 0 of E each time.
 
@@ -897,8 +899,8 @@ With cells of pullbacks at points, the claim is relative to §§8.5 and 8.7, bec
 | A reading of §8.5 | first reading: `reviews/canon-termination-reading-2026-12-30.md`. done twice: T-1 to T-3, S-1, S-2 and U-1 are written in |
 | ~~A reading of §8.8~~ | done, V-1 and V-2 written in. Clause 6 and composites of several operations in clause 2 are newer |
 | ~~A reading of the termination proof of §8.7~~ | done, X-1 to X-3 written in |
-| A reading of the new version of the termination proof of §8.7, for S and W not over Γ | "Check kernel derivations and decidability" |
-| Termination of §8.7 without condition (P): S made from a pullback over X | "Compute closed terms to canonical form" |
+| ~~A reading of the version of the termination proof of §8.7 with (P)~~ | done (fifth reading), Y-1 to Y-3 written in |
+| Termination of §8.7 without condition (P): S or W made from a pullback over X | "Compute closed terms to canonical form" |
 | ~~B1–B5~~ | written in |
 | An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7, read (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`), with E1–E5 written in. **Cells of type ≡ between maps run** (§8.8). Left: the list at the end of §8.8, and the tests 2 and 4 of §7.5: "Compute closed terms to canonical form" |
 | Computing with descent | §6 (argued, unread). **The winding number runs** (§8.7). Left: §6.4 items 2–3, and item 1 as the row above: "Compute closed terms to canonical form" |

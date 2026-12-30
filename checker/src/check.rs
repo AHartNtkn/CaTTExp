@@ -2089,7 +2089,7 @@ impl Checker {
                     // succeeded (in this item: a term of an earlier one may
                     // name it, and then it is made here), or for the ≡ cell of
                     // a former of type ≡
-                    if self.datum_named.contains(&x) || (self.datum_target(x)? && self.inv_coh(x).is_ok() && self.datum_named.contains(&x)) {
+                    if self.datum_named.contains(&x) || (self.inv_coh(x).is_ok() && self.datum_named.contains(&x)) {
                     } else if self.datum_target(x)? {
                         return Err(format!("Inv of {} is derived from the datum, and that derivation has not been made", self.pp(x)));
                     } else if !self.eqv_cmp_cell_pub(x) {

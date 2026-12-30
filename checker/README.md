@@ -51,6 +51,7 @@ is taken by main or by an open PR renames its file before merging.
 | 229–235 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
 | 236 | use_k for k ≥ 2 with several inputs and at every level | thread "Build higher groupoid conditions" |
 | 237–243 | cells in inner gaps: the ends of the free arrow, gluing for I ⊗ U, Theorem A | thread "Build level 3 groupoid inverses" |
+| 244 | indexes up to rebracketing, on the strict surface | thread "Fill in more proof steps automatically" |
 
 ## The second check
 
@@ -89,11 +90,11 @@ without an answer are large bodies of vignettes 100 to 164 that take longer than
 vignettes 165 to 179 are accepted by both when given up to 8 minutes.
 The proofs of the lemmas in vignettes 196, 197, 200, 205 and 213 are opaque definitions, so an
 export holds each of them once. Before that the export of 201 needed more than 12 GB; now it has
-360 MB. In vignettes 195 to 203, 205 to 207 and 213 all items are accepted, but 197 and 200 have proofs that take 1 to 3 minutes
-(`opaque:c1L`, `opaque:l1Uv`, `opaque:m1L`, `opaque:dn_c`), and 198:70 takes 5.
+360 MB. In vignettes 195 to 203, 205 to 207, 213 and 229 to 235 all items are accepted, but 197 and 200 have proofs that take 1 to 3 minutes
+(`opaque:c1L`, `opaque:l1Uv`, `opaque:m1L`, `opaque:m0L`), 198:70 takes 5, and 234:35 takes 6.
 `ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
 seconds and 9 GB for each. MEM is counted above what the file needs once it is read.
-Exports of more than 200 MB (vignettes 192 to 203, 205 to 207 and 213) run one at a time.
+Exports of more than 200 MB (vignettes 192 to 203, 205 to 207, 213 and 229 to 234) run one at a time.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms
@@ -541,12 +542,15 @@ end S
     an arrow a map between the values of its ends with its cell.
     `gluemap(S; G)` is the map S → G, and `fam(S; G)` the family over S
     (vignette 216, `notes/surface-producers.md` §7).
+  - With `-- kcheck: surface`, two objects whose signatures differ by
+    associativity, units and whisker distribution are one object
+    (vignette 244, `notes/surface-producers.md` §6).
 
 ## Files
 
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
   de Bruijn depth), `fxmap.rs` (hash maps with a fast hash function), `gray.rs` (𝔉 side condition), `pasting.rs`,
-  `check.rs` (typing, Inv, structures), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `gap.rs` (gaps of type ≡, between maps with several inputs, and by congruence), `glue.rs` and `families.ktt` (families clause by clause), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
+  `check.rs` (typing, Inv, structures), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `gap.rs` (gaps of type ≡, between maps with several inputs, and by congruence), `indexnf.rs` (signatures in normal form, and maps between objects with equal ones), `glue.rs` and `families.ktt` (families clause by clause), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
   `sig.rs` (signatures), `starsig.rs`, `star.rs` and `selfpull.rs` (entries over ⋆: conditions, terms, inverse data), `overcore.rs` (Core(Z) and the signatures over it), `core.ktt` (its definitions), `parse.rs`, `stats.rs` (DAG and tree sizes), `rexport.rs` (export to the Rocq kernel), `canon/` (`--canon`: the program of notes/canonicity-algorithm.md §8; `point.rs` for points, `con.rs` for (con), `prod.rs` and `pairs.ktt` for (prod), `mod.rs` for the report and for terms that are not points, where only (con-β) steps are taken).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
   Eckmann–Hilton; limits; ℕ; ℤ; the circle, with uniqueness out of S¹), the

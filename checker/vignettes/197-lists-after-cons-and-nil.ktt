@@ -15,7 +15,7 @@ con Bv_n (A V : *) (zz : A -> A) (t t' : V -> G0(A)) (k : t == t') : ExM(s1k(sy3
   := Bv0(monov0(A, V, t, t, wr(refl(t), r0(A))), syq(s1q_n_beta(zz, t)))
 con Cv_n (A V : *) (zz : A -> A) (t t' : V -> G0(A)) (l l' : comp(t, r0(A)) == comp(t', r0(A))) (e : l == l') : wQ(s1c_n(zz, e), r0(A)) == tr3(monov0(A, V, t, t', l), tr3(e, sy3(monov0(A, V, t, t', l')))) := Cv0(monov0(A, V, t, t', l), syq(s1c_n_beta(zz, l)))
 let mfav_n (A V : *) (t t' : V -> G0(A)) (k k' : t == t') (e : wr(k, r0(A)) == wr(k', r0(A))) : wQ(mfa_n(A, V, t, t', k, k', e), r0(A)) == e
-  := trQ(mfx(cvT(Cv_n(id(A), e)), Bv_n(id(A), k), Bv_n(id(A), k')), ZcF(e))
+  := trU(mfx(cvT(Cv_n(id(A), e)), Bv_n(id(A), k), Bv_n(id(A), k')), ZcF(e))
 let afl_n (A V : *) (a b : V -> G0(A)) (r r' : a -> b) (E : whiskR(r, r0(A)) == whiskR(r', r0(A))) := tr(sy(gQ(V, G0(A), LX(A), r0(A), a, b, r, whiskR(r', r0(A)), E)), gQ(V, G0(A), LX(A), r0(A), a, b, r', whiskR(r', r0(A)), rf2(whiskR(r', r0(A)))))
 let afK_n (A V : *) (a b : V -> G0(A)) (r r' : a -> b) (E : whiskR(r, r0(A)) == whiskR(r', r0(A))) : Vm(V, G0(A), a, b, r) == Vm(V, G0(A), a, b, r') := mono0(A, VI(V), Vm(V, G0(A), a, b, r), Vm(V, G0(A), a, b, r'), afl_n(A, V, a, b, r, r', E))
 let afKv_n (A V : *) (a b : V -> G0(A)) (r r' : a -> b) (E : whiskR(r, r0(A)) == whiskR(r', r0(A))) : wr(afK_n(A, V, a, b, r, r', E), r0(A)) == afl_n(A, V, a, b, r, r', E) := monov0(A, VI(V), Vm(V, G0(A), a, b, r), Vm(V, G0(A), a, b, r'), afl_n(A, V, a, b, r, r', E))

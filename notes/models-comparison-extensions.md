@@ -130,7 +130,7 @@ Gepner–Heine, *Oriented category theory*, arXiv 2510.10504v2 (read in the PDF,
 - **Remark 3.1.2, Remark 3.5.4.** ∞Cat ⇄ ∞Cat_strict is a monoidal localisation with fully faithful right adjoint, and it induces localisations of enriched categories whose right adjoints (strict oriented Gray-categories into oriented categories) are fully faithful.
 - Thm 1.6.1 / 4.3.1 is the case V = Gray cubes (Θ(□, ⊠)); we use Thm 2.4.8 with a different V.
 
-Take 𝒲 = (∞Cat, lax Gray) and V = W_Θ, the closure of Θ under finite Gray products. W_Θ is small, full, monoidal (unit ∗ ∈ Θ) and dense (it contains Θ). By Campion (arXiv 2311.00205, Cor. 3.5, Thm 3.14, Cor. 3.15; already used for (S4) in `semantics-gaps.md`), its objects are the strict Steiner products ν(λΘ₁ ⊗ … ⊗ λΘ_k), gaunt strict ω-categories. Put
+Take 𝒲 = (∞Cat, lax Gray) and V = W_Θ, the closure of Θ under finite Gray products. W_Θ is small, full, monoidal (unit ∗ ∈ Θ) and dense (it contains Θ). By Campion (arXiv 2311.00205, Cor. 3.5, Cor. 3.15; already used for (S4) in `semantics-gaps.md`), its objects are the strict Steiner products ν(λΘ₁ ⊗ … ⊗ λΘ_k), gaunt strict ω-categories. Put
 
 ```
 Θ^or := Θ(W_Θ),    the finite wedges  S(w₁) ∨ … ∨ S(w_k),  wᵢ ∈ W_Θ.

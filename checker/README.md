@@ -46,7 +46,9 @@ is taken by main or by an open PR renames its file before merging.
 | 217 | the winding number, for `--canon` | "Compute closed terms to canonical form" |
 | 218–224 | (E′) from (cubes): full maps with lifts on cores are equivalences | thread "Add full images to the checker" |
 | 225, 226 | (T-lim) at n ≤ 1 for whole diagrams | thread "Add limits with 2-cells to checker" |
-| 227–233 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
+| 227 | drawn 2-cells | thread "Learn from paper's pasting geometry" |
+| 228 | the directed torus and BN ⊗ BN | thread "Learn from paper's Gray product" |
+| 229–235 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
 
 ## The second check
 

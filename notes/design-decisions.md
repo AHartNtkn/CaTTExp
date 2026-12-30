@@ -395,7 +395,7 @@ Reasons: C2 removes two head families (compare P5 and P6 of `stated-preferences.
 
 - **X0. No contraction.** Function sets stay the primitive F8 (exp, exp-λ, exp-uni). [A, B] and A\B are then unrelated objects even for sets (Theorem 6.4 (b)), and the diagonal of g : ℕ → ℕ\ℕ is not expressible through A\B.
 - **X1. L-set only** (contraction at `trunc 0` targets). Sound outright (Proposition 6.6 (i)). Derives F8 for sets only.
-- **X2. L-× at `grpd_2` targets.** The row H = (A × W, S ▸ B) → (A, W, S ▸ B), r(x) = x ∘₀ κ, for `B grpd_2`. Sound at every `grpd_2` target relative to cited theorems (Campion Thm 3.14, Cor. 3.15; Goldthorpe Lemma 3.0.3), maximal (Proposition 6.6 (ii): any target with contraction is `grpd_2`), and it derives F8 for every `grpd_2` B (Proposition 6.5).
+- **X2. L-× at `grpd_2` targets.** The row H = (A × W, S ▸ B) → (A, W, S ▸ B), r(x) = x ∘₀ κ, for `B grpd_2`. Sound at every `grpd_2` target relative to cited theorems (Campion Cor. 3.15; Goldthorpe Lemma 3.0.3), maximal (Proposition 6.6 (ii): any target with contraction is `grpd_2`), and it derives F8 for every `grpd_2` B (Proposition 6.5).
 - **X3. Contraction at every target.** Unsound: by maximality it would force every target to be `grpd_2`.
 
 ### 8.2 Worked examples

@@ -937,12 +937,12 @@ impl Checker {
     }
 
     /// The coherence between an end that was written by hand and its layout
-    /// as it is drawn here. One coherence is tried and no search: `layers`
-    /// says the same 2-cell in the form that needs none.
+    /// as it is drawn here, or several (gap.rs). `layers` says the same 2-cell in
+    /// the form that needs none.
     fn draw_written(&mut self, hom: TyId, u: TmId, v: TmId) -> R<TmId> {
-        self.insert_head(hom, u, v).map_err(|_| {
+        self.gap_arrow(hom, u, v).map_err(|_| {
             let l = self.read_layout(u).map(|l| self.layout_text(&l)).unwrap_or_default();
-            format!("one end is not written as a drawing, and no single coherence takes it to one. Write it as {}", l)
+            format!("one end is not written as a drawing, and no coherences found take it to one. Write it as {}", l)
         })
     }
 

@@ -21,7 +21,7 @@ cargo build --release
 ./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
 ./target/release/kcheck --draw FILE                      # 2-cells and the ends of 3-cells as string diagrams (S198)
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
-./target/release/kcheck --canon FILE                     # evaluate the file's points to canonical form, each with a checked cell point ≡ value
+./target/release/kcheck --canon FILE                     # evaluate the file's points to canonical form and its closed cells to words, each with a checked cell to the value
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
 ./check-readme.sh                                     # check the examples in the main README
 ./cross-check.sh                                      # check the exported items with the rules of rocq/Kernel (about 5 min)
@@ -56,7 +56,11 @@ is taken by main or by an open PR renames its file before merging.
 | 244 | indexes up to rebracketing, on the strict surface | thread "Fill in more proof steps automatically" |
 | 245–249 | attached directed cells are not invertible, and add no invertible cells (S196) | thread "Learn from paper's free categories" |
 | 250 | 2-cells written as string diagrams | thread "Write 2-cells as string diagrams" |
-| 251–259 | inner gaps, continued: the triangle, the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
+| 251–259 | inner gaps, continued: maps into a groupoid extend (251, 252), the triangle, the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
+| 260 | the grpd_k datum of a cone of legs, k ≥ 2 | thread "Build higher groupoid conditions" |
+| 261 | closed loops as words, for `--canon` | "Compute closed terms to canonical form" |
+| 262–269 | attached directed cells, continued: maps of families over an attached arrow, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
+| 270, 271 | interchange inside a composite; maps that preserve entries, with the comparison put in | thread "Fill in more proof steps automatically" |
 
 ## The second check
 
@@ -184,8 +188,8 @@ legs in another order than on the sheet.
   and η by their constructions, Λ on cells into a cone, with or without
   arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
-  map m is composed of (`src/ps.rs`, vignette 183; for t of dimension
-  above 2, or y of dimension 3, `src/psn.rs`), a multimap composite
+  map m is composed of (`src/ps.rs`, vignette 183; for y or t of dimension
+  above 2 `src/psn.rs` and `src/cellterm.rs`), a multimap composite
   around one cell from that cell, and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
@@ -210,8 +214,7 @@ legs in another order than on the sheet.
   vignette 225. At n ≤ 0 a limit needs vignettes 199 and 225 if its diagram has a cell of dimension 3 or an
   equation between 2-cells, or is a `Lim{…}` with a 2-cell. The lemmas are ordinary lets, and the type of the
   resulting ε is compared with the datum's. Not built, so refused (S94):
-  Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
-  dimension above 3 with an interchanger among its cells, use₁ and use_k in inner
+  use₁ and use_k in inner
   gaps, a datum for an initial model other than ℕ, lists and the truncations of vignette 186, or
   for these in a file that does not import vignettes 184 to 186,
   T-lim at n ≥ 2, and at n = 1 for a cone with an entry of dimension 4 or more, an equation between

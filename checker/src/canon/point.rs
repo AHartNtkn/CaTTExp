@@ -13,6 +13,8 @@
 //!
 //! Cells are never evaluated, and values are never compared.
 
+use super::over::{sy3, tr3};
+use super::word::{ends, sides};
 use super::con::{read, Ctr, R};
 use crate::check::Checker;
 use crate::fxmap::{HashMap, New};
@@ -513,7 +515,7 @@ impl<'a> Pts<'a> {
     }
 
     /// 1 ∘ t ≡ t
-    fn lid(&mut self, t: TmId) -> R<W> {
+    pub(super) fn lid(&mut self, t: TmId) -> R<W> {
         let (ins, _) = self.io(t)?;
         let t = Tr::Node(t, ins.into_iter().map(Tr::Leaf).collect());
         self.coh("lid", &t, &mut |ck, t| {
@@ -1280,7 +1282,7 @@ impl<'a> Pts<'a> {
     }
 
     /// J[τ, y, c] ≡ p⦃y, c⦄
-    fn prim_con(&mut self, f: TmId, o: OpqId, a: &[TmId]) -> R<(TmId, TmId)> {
+    pub(super) fn prim_con(&mut self, f: TmId, o: OpqId, a: &[TmId]) -> R<(TmId, TmId)> {
         let d = self.ck.st.opqs[o as usize].clone();
         if !d.prim {
             return Err("internal: an opaque definition is left".into());
@@ -1300,17 +1302,24 @@ impl<'a> Pts<'a> {
                 continue;
             }
             let (u, y, c) = (la[n - 2], a[n - 2], a[n - 1]);
-            let tc = self.ck.infer(c)?;
-            let Ty::Eqv(_, s, _) = self.ck.st.tyd(tc).clone() else { return Err("internal: con".into()) };
-            let ctr = Ctr::Pt { flip: s != u, u, y, c };
+            // the direction of c is in the declaration: u and y may be equal here
+            let Some(&(_, t)) = self.ck.con_terms.get(&o).as_ref() else { return Err("internal: con".into()) };
+            let Tm::Res(ResK::Pt(flip, _), _) = *self.ck.st.tmd(*t) else { return Err("internal: con".into()) };
+            let ctr = Ctr::Pt { flip, u, y, c };
             let head = |ck: &mut Checker, e: &[TmId]| ck.st.tm(Tm::Opq(o, [&a[..n - 2], e].concat()));
             let cty = ctr.family(self.ck, &mut |ck, _, e| {
                 let t = head(ck, e);
                 ck.infer(t)
             })?;
             let pb = ctr.beta(self.ck, cty, p);
-            let pb = self.sym(Some(pb))?;
-            let base = self.cat(Some(bt), pb)?.unwrap();
+            let between_maps = match sides(self.ck, p) { Ok((s, _)) => ends(self.ck, s).is_ok(), _ => false };
+            let base = if between_maps {
+                let pb = sy3(self.ck, pb)?;
+                tr3(self.ck, bt, pb)?
+            } else {
+                let pb = self.sym(Some(pb))?;
+                self.cat(Some(bt), pb)?.unwrap()
+            };
             let w = ctr.carry(self.ck, base, &mut |ck, g, e| Ok((head(ck, e), g.mk(ck, cty, p))))?;
             let g = ctr.mk(self.ck, cty, p);
             return Ok((w, g));

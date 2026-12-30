@@ -1,14 +1,15 @@
 (* Parsing variable lists and checking equality and permutation of generators. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From CaTTExp.Checker Require Import Decide.
 From CaTTExp.Facts Require Import Equality.
 Import ListNotations.
 
-Lemma names_sound Xs ns : names Xs = Some ns -> Xs = map var ns.
+Lemma names_sound Xs ns : VariableNames.names Xs = Some ns -> Xs = map var ns.
 Proof.
-  revert ns. induction Xs as [|X Xs IH]; intros ns; cbn [names].
+  revert ns. induction Xs as [|X Xs IH]; intros ns; cbn [VariableNames.names].
   - intros [= <-]. reflexivity.
   - destruct X as [x| | | | | | | | |]; try discriminate.
-    destruct (names Xs) as [ys|]; [|discriminate].
+    destruct (VariableNames.names Xs) as [ys|]; [|discriminate].
     intros [= <-]. cbn [map]. now rewrite (IH ys eq_refl).
 Qed.
 
@@ -20,10 +21,10 @@ Proof.
   - rewrite andb_true_iff, eqk_eq. intros [kind body]. split; [exact kind|now apply IH].
 Qed.
 
-Lemma names_vars Xs : names (map var Xs) = Some Xs.
+Lemma names_vars Xs : VariableNames.names (map var Xs) = Some Xs.
 Proof.
   induction Xs as [|X Xs IH]; [reflexivity|].
-  cbn [map names]. now rewrite IH.
+  cbn [map VariableNames.names]. now rewrite IH.
 Qed.
 
 Lemma all_to_check A : all_to A -> all_to_b A = true.

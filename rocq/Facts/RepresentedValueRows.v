@@ -2,7 +2,7 @@
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces PlanarRowReadout.
-From CaTTExp.Facts Require Import RepresentedValues PlanarSemanticDiagram.
+From CaTTExp.Facts Require Import RepresentedValues PlanarDiagramDefinitions.
 Import ListNotations.
 
 Section Read.

@@ -2,8 +2,8 @@
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces PlanarRowReadout.
-From CaTTExp.Facts Require Import NestedSemanticValueDefinitions PlanarSemanticDiagram
-  SemanticCoherence.
+From CaTTExp.Facts Require Import NestedSemanticValueDefinitions SemanticCoherence
+  PlanarDiagramDefinitions.
 Import ListNotations.
 
 Section GeometricSC.

@@ -831,6 +831,7 @@ impl Elab {
                     }
                 };
                 let ts = self.ck.infer(s)?;
+                let u = self.at_type(u, ts)?;
                 Ok(self.ck.st.arr(ts, s, u))
             }
             Type::MorAt(d, s, t, i, prev) => {
@@ -871,6 +872,7 @@ impl Elab {
                 let s = self.expr(a)?;
                 let u = self.expr(b)?;
                 let ts = self.ck.infer(s)?;
+                let u = self.at_type(u, ts)?;
                 let t = self.ck.st.ty(Ty::Eqv(ts, s, u));
                 self.ck.check_ty(t)?;
                 Ok(t)
@@ -887,6 +889,17 @@ impl Elab {
 
     // ---------------------------------------------------------------
     // Expressions.
+
+    /// The second end of a type s → u or s ≡ u at the type of s: with insertion
+    /// on it can differ from the type of u. Where it can't be moved u stays, and
+    /// the check of the type says so
+    fn at_type(&mut self, u: TmId, ts: TyId) -> R<TmId> {
+        let tu = self.ck.infer(u)?;
+        if !self.insert || tu == ts || ts == self.ck.st.star {
+            return Ok(u);
+        }
+        Ok(self.ck.coerce(u, tu, ts).unwrap_or(u))
+    }
 
     /// Nat{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | τ⃗ | h⃗ | p }, NatB{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | p },
     /// Unit{ Δ | τ⃗ | [k⃗ => C] | h⃗ | p }, UnitB{ Δ | τ⃗ | [k⃗ => C] | p }:
@@ -2434,8 +2447,11 @@ impl Elab {
                         Err(e) => {
                             // T₁: the argument disagrees with an earlier one at its
                             // top boundary; compose it with inserted heads
+                            // (or further down, and then it is whiskered there first)
+                            let a = self.move_arg_low(args[k], es[v as usize].ty, &sig)?;
+                            let ta = self.ck.infer(a)?;
                             let want = self.want_ty(es[v as usize].ty, ta, &sig).ok_or(e)?;
-                            let a2 = self.ck.coerce(args[k], ta, want)?;
+                            let a2 = self.ck.coerce(a, ta, want)?;
                             let ta2 = self.ck.infer(a2)?;
                             args[k] = a2;
                             sig[v as usize] = Some(a2);
@@ -3464,6 +3480,36 @@ impl Elab {
         }
     }
 
+    /// An argument t for an entry of type p: where a level that is already
+    /// fixed is an end of t below its top boundary, t gets this end
+    fn move_arg_low(&mut self, t: TmId, p: TyId, sig: &[Option<TmId>]) -> R<TmId> {
+        let mut t = t;
+        for lv in 1.. {
+            let a = self.ck.infer(t)?;
+            // from the objects up, and not the top boundary itself
+            let mut pats = vec![];
+            let (mut x, mut y) = (p, a);
+            while let (Ty::Arr(pb, ps, pt), Ty::Arr(ab, s, u)) = (self.ck.st.tyv(x), self.ck.st.tyv(y)) {
+                pats.push((ps, pt, ab, s, u));
+                (x, y) = (pb, ab);
+            }
+            pats.reverse();
+            if lv + 1 >= pats.len() {
+                break;
+            }
+            let (ps, pt, c, s, u) = pats[lv];
+            let fixed = |me: &Self, x: TmId, old: TmId| match me.ck.st.tmd(x) {
+                Tm::Lvl(i) => sig[*i as usize].unwrap_or(old),
+                _ => old,
+            };
+            let (s2, u2) = (fixed(self, ps, s), fixed(self, pt, u));
+            if (s2, u2) != (s, u) {
+                t = self.ck.move_low(t, c, (s, u), (s2, u2))?;
+            }
+        }
+        Ok(t)
+    }
+
     /// The type an argument should have for the levels already fixed: its
     /// own type with the top source/target replaced by the fixed ones, if
     /// everything below matches.
@@ -3540,6 +3586,14 @@ impl Elab {
         Ok(())
     }
 
+    fn nat_pattern(&mut self, p: TmId, a: TmId) -> Option<TmId> {
+        let nat = |me: &Self, x: TmId| matches!(me.ck.st.tmd(x), Tm::Sg(SgK::Nat(_), ..));
+        if !self.ck.surface || !nat(self, p) || nat(self, a) {
+            return None;
+        }
+        self.ck.nat_word(p)
+    }
+
     fn match_tm_at(&mut self, p: TmId, a: TmId, metas: &[VarId], sol: &mut HashMap<VarId, TmId>) -> R<()> {
         let pn = self.ck.st.tmd(p).clone();
         let an = self.ck.st.tmd(a).clone();
@@ -3585,9 +3639,12 @@ impl Elab {
                 let p2 = self.ck.st.subst_tm(p, sol, &mut self.matched.subst);
                 // two signatures that are equal up to ≈, one of them not in
                 // normal form: the argument is moved later (coerce_args)
-                let open = |me: &mut Self| me.ck.surface && !me.ck.st.mentions_var(p2, metas) && me.ck.obj_map(a, p2).is_some();
+                let open = |me: &mut Self| me.ck.surface && !me.ck.st.mentions_var(p2, metas) && (me.ck.obj_map(a, p2).is_some() || me.ck.nat_same(a, p2));
                 if p2 == a || (self.ck.surface && self.ck.ax_eq(p2, a).unwrap_or(false)) || open(self) {
                     Ok(())
+                } else if let Some(p3) = self.nat_pattern(p2, a) {
+                    // p⟨h⟩ against p ; T(h), with parameters still to be found
+                    self.match_tm(p3, a, metas, sol)
                 } else {
                     Err(format!("cannot match {} against {}", self.ck.pp(p), self.ck.pp(a)))
                 }

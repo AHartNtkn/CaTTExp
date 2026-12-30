@@ -43,7 +43,9 @@ let ev (B : *) := mcomp(evr(I, B); _, ups(I; i))
 check "the datum is Inv at the universal arrow" (B C : *) (F G : B -> C) (al : F -> G) {e : Ps(al)} : af(ev(B), al) -> bf(ev(B), al) := inv_l(ich(ev(B), al))
 check "Ps's entries" (B C : *) (F G : B -> C) (al : F -> G) (e : Ps(al)) : abs(e.c) == ich(ev(B), al) := e.d
 check "naturality in two inputs" (U V B C : *) (x y : (U, V |> B)) (u : x -> y) (F G : B -> C) (al : F -> G) {e : Ps(al)}
-  : vcomp(mcomp(F; u), mcomp(al; y)) -> vcomp(mcomp(al; x), mcomp(G; u)) := inv_l(ich(u, al))
+  : af(u, al) -> bf(u, al) := inv_l(ich(u, al))
+check "and its unit" (U V B C : *) (x y : (U, V |> B)) (u : x -> y) (F G : B -> C) (al : F -> G) {e : Ps(al)}
+  : vcomp2(inv_l(ich(u, al)), ich(u, al)) -> id3(af(u, al)) := inv_lam(ich(u, al))
 fail "Ps is for cells, not for maps" (B C : *) (F : B -> C) (e : Ps(F)) : B -> C := F
 
 -- 2. mix, the squares of a map with two inputs
@@ -240,3 +242,130 @@ check "before two interchangers" (x y : *) (f f' : x -> y) (a : f -> f') (z : *)
   : vcomp2(ich(a, vcomp3(whiskL(g, c), whiskR(b, h'), whiskR(k, h'))), wh2(whiskR(a, comp(g, h)), wL(f', ich4(b, k, c)))) -> vcomp2(wh1(wL(f, ich4(b, k, c)), whiskR(a, comp(g2, h'))), ich(a, vcomp3(whiskR(b, h), whiskR(k, h), whiskL(g2, c)))) := inv_l(cube(a, ich4(b, k, c)))
 fail "before two interchangers, one cell of three pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (g2 : y -> z) (k : g' -> g2) (w : *) (h h' : z -> w) (c : h -> h') {e : Ps(b)}
   : vcomp2(ich(a, vcomp3(whiskL(g, c), whiskR(b, h'), whiskR(k, h'))), wh2(whiskR(a, comp(g, h)), wL(f', ich4(b, k, c)))) -> vcomp2(wh1(wL(f, ich4(b, k, c)), whiskR(a, comp(g2, h'))), ich(a, vcomp3(whiskR(b, h), whiskR(k, h), whiskL(g2, c)))) := inv_l(cube(a, ich4(b, k, c)))
+
+-- 7. y of dimension 4 and up: its names are those of the cube with one copy
+-- of I for each level (cube_name in checker/src/grpd3.rs)
+
+coh qs (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp2(ich(a, b), wh1(wR(n, g), whiskL(f', b))) -> vcomp2(ich(a, b), wh1(wR(n', g), whiskL(f', b)))
+coh qt (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp2(wh2(whiskL(f, b), wR(n, g')), ich(a', b)) -> vcomp2(wh2(whiskL(f, b), wR(n', g')), ich(a', b))
+coh cube3 (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g') : vc3(cube2(n, b), qt(q, b)) -> vc3(qs(q, b), cube2(n', b))
+check "a 4-cell before t" (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g') {e : Ps(b)}
+  : vc3(qs(q, b), cube2(n', b)) -> vc3(cube2(n, b), qt(q, b)) := inv_l(cube3(q, b))
+fail "a 4-cell before t, not without" (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g')
+  : vc3(qs(q, b), cube2(n', b)) -> vc3(cube2(n, b), qt(q, b)) := inv_l(cube3(q, b))
+check "a 4-cell between maps with two inputs before t" (U V y : *) (f f' : (U, V |> y)) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g') {e : Ps(b)}
+  : vc3(qs(q, b), cube2(n', b)) -> vc3(cube2(n, b), qt(q, b)) := inv_l(cube3(q, b))
+coh vc4 (x y : *) (f g : x -> y) (a b : f -> g) (m n : a -> b) (p q : m -> n) (u : p -> q) (r : m -> n) (v : q -> r) : p -> r
+-- a 5-cell r
+coh qs' (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q q' : n -> n') (r : q -> q') (z : *) (g g' : y -> z) (b : g -> g')
+  : vc3(cube2(n, b), qt(q, b)) -> vc3(cube2(n, b), qt(q', b))
+coh qt' (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q q' : n -> n') (r : q -> q') (z : *) (g g' : y -> z) (b : g -> g')
+  : vc3(qs(q, b), cube2(n', b)) -> vc3(qs(q', b), cube2(n', b))
+coh cube4 (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q q' : n -> n') (r : q -> q') (z : *) (g g' : y -> z) (b : g -> g')
+  : vc4(cube3(q, b), qt'(r, b)) -> vc4(qs'(r, b), cube3(q', b))
+check "a 5-cell before t" (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q q' : n -> n') (r : q -> q') (z : *) (g g' : y -> z) (b : g -> g') {e : Ps(b)}
+  : vc4(qs'(r, b), cube3(q', b)) -> vc4(cube3(q, b), qt'(r, b)) := inv_l(cube4(r, b))
+-- a 4-cell before the separate cells of t
+coh hs (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g') (g2 : y -> z) (c : g' -> g2)
+  : vcomp2(ich(a, vcomp(b, c)), wh1(wR(n, g), whiskL(f', vcomp(b, c)))) -> vcomp2(ich(a, vcomp(b, c)), wh1(wR(n', g), whiskL(f', vcomp(b, c))))
+coh ht (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g') (g2 : y -> z) (c : g' -> g2)
+  : vcomp2(wh2(whiskL(f, vcomp(b, c)), wR(n, g2)), ich(a', vcomp(b, c))) -> vcomp2(wh2(whiskL(f, vcomp(b, c)), wR(n', g2)), ich(a', vcomp(b, c)))
+coh cube3_v (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g') (g2 : y -> z) (c : g' -> g2)
+  : vc3(cube2_v(n, b, c), ht(q, b, c)) -> vc3(hs(q, b, c), cube2_v(n', b, c))
+check "a 4-cell before two transformations in a row, one coherence" (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g') (g2 : y -> z) (c : g' -> g2) {e : Ps(b)} {e2 : Ps(c)}
+  : vc3(hs(q, b, c), cube2_v(n', b, c)) -> vc3(cube2_v(n, b, c), ht(q, b, c)) := inv_l(cube3_v(q, b, c))
+fail "a 4-cell before two transformations in a row, one pseudo" (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g') (g2 : y -> z) (c : g' -> g2) {e : Ps(b)}
+  : vc3(hs(q, b, c), cube2_v(n', b, c)) -> vc3(cube2_v(n, b, c), ht(q, b, c)) := inv_l(cube3_v(q, b, c))
+-- a 4-cell before a modification
+let nS {x y : *} {f f' : x -> y} {a a' : f -> f'} (n : a -> a') {z : *} {g g' : y -> z} {b b' : g -> g'} (m : b -> b')
+  : vcomp2(vcomp2(L1(a, m), ich(a, b')), wh1(wR(n, g), whiskL(f', b'))) -> vcomp2(wh2(whiskL(f, b), wR(n, g')), vcomp2(ich(a', b), R1(a', m))) := vc3(s1(n, m), s2(n, m))
+let nT {x y : *} {f f' : x -> y} {a a' : f -> f'} (n : a -> a') {z : *} {g g' : y -> z} {b b' : g -> g'} (m : b -> b')
+  : vcomp2(vcomp2(L1(a, m), ich(a, b')), wh1(wR(n, g), whiskL(f', b'))) -> vcomp2(wh2(whiskL(f, b), wR(n, g')), vcomp2(ich(a', b), R1(a', m))) := vc3(t1(n, m), t2(n, m))
+coh ms (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
+  : vcomp2(vcomp2(L1(a, m), ich(a, b')), wh1(wR(n, g), whiskL(f', b'))) -> vcomp2(vcomp2(L1(a, m), ich(a, b')), wh1(wR(n', g), whiskL(f', b')))
+coh mt (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
+  : vcomp2(wh2(whiskL(f, b), wR(n, g')), vcomp2(ich(a', b), R1(a', m))) -> vcomp2(wh2(whiskL(f, b), wR(n', g')), vcomp2(ich(a', b), R1(a', m)))
+coh mS (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
+  : vc3(nS(n, m), mt(q, m)) -> vc3(ms(q, m), nS(n', m))
+coh mT (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
+  : vc3(nT(n, m), mt(q, m)) -> vc3(ms(q, m), nT(n', m))
+coh whA (x y : *) (f g : x -> y) (a b : f -> g) (m n : a -> b) (t u : m -> n) (s : t -> u) (c : a -> b) (k : n -> c) : vc3(t, k) -> vc3(u, k)
+coh whB (x y : *) (f g : x -> y) (a b : f -> g) (m n : a -> b) (t : m -> n) (c : a -> b) (k k' : n -> c) (s : k -> k') : vc3(t, k) -> vc3(t, k')
+coh tess3 (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
+  : vc4(whA(tess2(n, m), mt(q, m)), mT(q, m)) -> vc4(mS(q, m), whB(ms(q, m), tess2(n', m)))
+check "a 4-cell before a pseudo modification" (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') {e : Ps(m)}
+  : vc4(mS(q, m), whB(ms(q, m), tess2(n', m))) -> vc4(whA(tess2(n, m), mt(q, m)), mT(q, m)) := inv_l(tess3(q, m))
+fail "a 4-cell before a modification, not without" (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b')
+  : vc4(mS(q, m), whB(ms(q, m), tess2(n', m))) -> vc4(whA(tess2(n, m), mt(q, m)), mT(q, m)) := inv_l(tess3(q, m))
+
+-- 8. Interchangers in t of dimension 4 and up: each cell of the composite is
+-- written as a term from its value (checker/src/cellterm.rs). y ⊗ (b ⊗ c) is
+-- (y ⊗ b) ⊗ c, so one pseudo factor is enough
+
+check "before m ⊗ c, the modification m pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') (w : *) (h h' : z -> w) (c : h -> h') {e0 : Ps(m)}
+  : vc3(cube(a, vcomp2(ich(b, c), wh1(wR(m, h), whiskL(g', c)))), R2(a, cube2(m, c))) -> vc3(L2(a, cube2(m, c)), cube(a, vcomp2(wh2(whiskL(g, c), wR(m, h')), ich(b', c)))) := inv_l(tess(a, cube2(m, c)))
+check "before m ⊗ c, the transformation c pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') (w : *) (h h' : z -> w) (c : h -> h') {e0 : Ps(c)}
+  : vc3(cube(a, vcomp2(ich(b, c), wh1(wR(m, h), whiskL(g', c)))), R2(a, cube2(m, c))) -> vc3(L2(a, cube2(m, c)), cube(a, vcomp2(wh2(whiskL(g, c), wR(m, h')), ich(b', c)))) := inv_l(tess(a, cube2(m, c)))
+fail "before m ⊗ c, only the ends of m pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') (w : *) (h h' : z -> w) (c : h -> h') {e0 : Ps(b)} {e1 : Ps(b')}
+  : vc3(cube(a, vcomp2(ich(b, c), wh1(wR(m, h), whiskL(g', c)))), R2(a, cube2(m, c))) -> vc3(L2(a, cube2(m, c)), cube(a, vcomp2(wh2(whiskL(g, c), wR(m, h')), ich(b', c)))) := inv_l(tess(a, cube2(m, c)))
+check "before b ⊗ m, the transformation b pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c c' : h -> h') (m : c -> c') {e0 : Ps(b)}
+  : vc3(cube(a, vcomp2(wh1(wL(g, m), whiskR(b, h')), ich(b, c'))), R2(a, cube(b, m))) -> vc3(L2(a, cube(b, m)), cube(a, vcomp2(ich(b, c), wh2(whiskR(b, h), wL(g', m))))) := inv_l(tess(a, cube(b, m)))
+check "before b ⊗ m, the modification m pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c c' : h -> h') (m : c -> c') {e0 : Ps(m)}
+  : vc3(cube(a, vcomp2(wh1(wL(g, m), whiskR(b, h')), ich(b, c'))), R2(a, cube(b, m))) -> vc3(L2(a, cube(b, m)), cube(a, vcomp2(ich(b, c), wh2(whiskR(b, h), wL(g', m))))) := inv_l(tess(a, cube(b, m)))
+fail "before b ⊗ m, neither pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c c' : h -> h') (m : c -> c') {e0 : Ps(c)}
+  : vc3(cube(a, vcomp2(wh1(wL(g, m), whiskR(b, h')), ich(b, c'))), R2(a, cube(b, m))) -> vc3(L2(a, cube(b, m)), cube(a, vcomp2(ich(b, c), wh2(whiskR(b, h), wL(g', m))))) := inv_l(tess(a, cube(b, m)))
+coh cube2_r (y z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') (b2 : g -> g') (k : b' -> b2) (w : *) (h h' : z -> w) (c : h -> h')
+  : vcomp2(ich(b, c), wh1(wR(vcomp2(m, k), h), whiskL(g', c))) -> vcomp2(wh2(whiskL(g, c), wR(vcomp2(m, k), h')), ich(b2, c))
+check "before (m ; k) ⊗ c in one coherence, m and k pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') (b2 : g -> g') (k : b' -> b2) (w : *) (h h' : z -> w) (c : h -> h') {e0 : Ps(m)} {e1 : Ps(k)}
+  : vc3(cube(a, vcomp2(ich(b, c), wh1(wR(vcomp2(m, k), h), whiskL(g', c)))), R2(a, cube2_r(m, k, c))) -> vc3(L2(a, cube2_r(m, k, c)), cube(a, vcomp2(wh2(whiskL(g, c), wR(vcomp2(m, k), h')), ich(b2, c)))) := inv_l(tess(a, cube2_r(m, k, c)))
+check "before (m ; k) ⊗ c in one coherence, c pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') (b2 : g -> g') (k : b' -> b2) (w : *) (h h' : z -> w) (c : h -> h') {e0 : Ps(c)}
+  : vc3(cube(a, vcomp2(ich(b, c), wh1(wR(vcomp2(m, k), h), whiskL(g', c)))), R2(a, cube2_r(m, k, c))) -> vc3(L2(a, cube2_r(m, k, c)), cube(a, vcomp2(wh2(whiskL(g, c), wR(vcomp2(m, k), h')), ich(b2, c)))) := inv_l(tess(a, cube2_r(m, k, c)))
+fail "before (m ; k) ⊗ c in one coherence, only m pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') (b2 : g -> g') (k : b' -> b2) (w : *) (h h' : z -> w) (c : h -> h') {e0 : Ps(m)}
+  : vc3(cube(a, vcomp2(ich(b, c), wh1(wR(vcomp2(m, k), h), whiskL(g', c)))), R2(a, cube2_r(m, k, c))) -> vc3(L2(a, cube2_r(m, k, c)), cube(a, vcomp2(wh2(whiskL(g, c), wR(vcomp2(m, k), h')), ich(b2, c)))) := inv_l(tess(a, cube2_r(m, k, c)))
+coh mw1 (y z : *) (g g' : y -> z) (b : g -> g') (g2 : y -> z) (d d' : g' -> g2) (p : d -> d') (w : *) (h h' : z -> w) (c : h -> h')
+  : vcomp3(whiskR(b, h), whiskR(d, h), whiskL(g2, c)) -> vcomp3(whiskR(b, h), whiskR(d', h), whiskL(g2, c))
+coh mw2 (y z : *) (g g' : y -> z) (b : g -> g') (g2 : y -> z) (d d' : g' -> g2) (p : d -> d') (w : *) (h h' : z -> w) (c : h -> h')
+  : vcomp3(whiskR(b, h), whiskL(g', c), whiskR(d, h')) -> vcomp3(whiskR(b, h), whiskL(g', c), whiskR(d', h'))
+coh mixc (y z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (r : m -> m') (g2 : y -> z) (d d' : g' -> g2) (p : d -> d') (w : *) (h h' : z -> w) (c : h -> h')
+  : vcomp2(ich3(m, d, c), mw1(b', p, c)) -> vcomp2(mw2(b, p, c), ich3(m', d', c))
+check "before a 4-cell and p ⊗ c side by side, r and p pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (r : m -> m') (g2 : y -> z) (d d' : g' -> g2) (p : d -> d') (w : *) (h h' : z -> w) (c : h -> h') {e0 : Ps(r)} {e1 : Ps(p)}
+  : vc3(cube(a, vcomp2(ich3(m, d, c), mw1(b', p, c))), R2(a, mixc(r, p, c))) -> vc3(L2(a, mixc(r, p, c)), cube(a, vcomp2(mw2(b, p, c), ich3(m', d', c)))) := inv_l(tess(a, mixc(r, p, c)))
+check "before a 4-cell and p ⊗ c side by side, r and c pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (r : m -> m') (g2 : y -> z) (d d' : g' -> g2) (p : d -> d') (w : *) (h h' : z -> w) (c : h -> h') {e0 : Ps(r)} {e1 : Ps(c)}
+  : vc3(cube(a, vcomp2(ich3(m, d, c), mw1(b', p, c))), R2(a, mixc(r, p, c))) -> vc3(L2(a, mixc(r, p, c)), cube(a, vcomp2(mw2(b, p, c), ich3(m', d', c)))) := inv_l(tess(a, mixc(r, p, c)))
+fail "before a 4-cell and p ⊗ c side by side, only r pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (r : m -> m') (g2 : y -> z) (d d' : g' -> g2) (p : d -> d') (w : *) (h h' : z -> w) (c : h -> h') {e0 : Ps(r)}
+  : vc3(cube(a, vcomp2(ich3(m, d, c), mw1(b', p, c))), R2(a, mixc(r, p, c))) -> vc3(L2(a, mixc(r, p, c)), cube(a, vcomp2(mw2(b, p, c), ich3(m', d', c)))) := inv_l(tess(a, mixc(r, p, c)))
+fail "before a 4-cell and p ⊗ c side by side, r not pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (r : m -> m') (g2 : y -> z) (d d' : g' -> g2) (p : d -> d') (w : *) (h h' : z -> w) (c : h -> h') {e0 : Ps(p)} {e1 : Ps(c)}
+  : vc3(cube(a, vcomp2(ich3(m, d, c), mw1(b', p, c))), R2(a, mixc(r, p, c))) -> vc3(L2(a, mixc(r, p, c)), cube(a, vcomp2(mw2(b, p, c), ich3(m', d', c)))) := inv_l(tess(a, mixc(r, p, c)))
+coh tri (y z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') (v : *) (k k' : w -> v) (d : k -> k')
+  : vcomp2(wh1(wL(g, ich(c, d)), whiskR(b, comp(h', k'))), ich(b, vcomp(whiskR(c, k), whiskL(h', d)))) -> vcomp2(ich(b, vcomp(whiskL(h, d), whiskR(c, k'))), wh2(whiskR(b, comp(h, k)), wL(g', ich(c, d))))
+check "before b ⊗ c ⊗ d, b pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') (v : *) (k k' : w -> v) (d : k -> k') {e0 : Ps(b)}
+  : vc3(cube(a, vcomp2(wh1(wL(g, ich(c, d)), whiskR(b, comp(h', k'))), ich(b, vcomp(whiskR(c, k), whiskL(h', d))))), R2(a, cube(b, ich(c, d)))) -> vc3(L2(a, cube(b, ich(c, d))), cube(a, vcomp2(ich(b, vcomp(whiskL(h, d), whiskR(c, k'))), wh2(whiskR(b, comp(h, k)), wL(g', ich(c, d)))))) := inv_l(tess(a, cube(b, ich(c, d))))
+check "before b ⊗ c ⊗ d in one coherence, b pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') (v : *) (k k' : w -> v) (d : k -> k') {e0 : Ps(b)}
+  : vc3(cube(a, vcomp2(wh1(wL(g, ich(c, d)), whiskR(b, comp(h', k'))), ich(b, vcomp(whiskR(c, k), whiskL(h', d))))), R2(a, tri(b, c, d))) -> vc3(L2(a, tri(b, c, d)), cube(a, vcomp2(ich(b, vcomp(whiskL(h, d), whiskR(c, k'))), wh2(whiskR(b, comp(h, k)), wL(g', ich(c, d)))))) := inv_l(tess(a, tri(b, c, d)))
+check "before b ⊗ c ⊗ d, c pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') (v : *) (k k' : w -> v) (d : k -> k') {e0 : Ps(c)}
+  : vc3(cube(a, vcomp2(wh1(wL(g, ich(c, d)), whiskR(b, comp(h', k'))), ich(b, vcomp(whiskR(c, k), whiskL(h', d))))), R2(a, cube(b, ich(c, d)))) -> vc3(L2(a, cube(b, ich(c, d))), cube(a, vcomp2(ich(b, vcomp(whiskL(h, d), whiskR(c, k'))), wh2(whiskR(b, comp(h, k)), wL(g', ich(c, d)))))) := inv_l(tess(a, cube(b, ich(c, d))))
+check "before b ⊗ c ⊗ d in one coherence, c pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') (v : *) (k k' : w -> v) (d : k -> k') {e0 : Ps(c)}
+  : vc3(cube(a, vcomp2(wh1(wL(g, ich(c, d)), whiskR(b, comp(h', k'))), ich(b, vcomp(whiskR(c, k), whiskL(h', d))))), R2(a, tri(b, c, d))) -> vc3(L2(a, tri(b, c, d)), cube(a, vcomp2(ich(b, vcomp(whiskL(h, d), whiskR(c, k'))), wh2(whiskR(b, comp(h, k)), wL(g', ich(c, d)))))) := inv_l(tess(a, tri(b, c, d)))
+check "before b ⊗ c ⊗ d, d pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') (v : *) (k k' : w -> v) (d : k -> k') {e0 : Ps(d)}
+  : vc3(cube(a, vcomp2(wh1(wL(g, ich(c, d)), whiskR(b, comp(h', k'))), ich(b, vcomp(whiskR(c, k), whiskL(h', d))))), R2(a, cube(b, ich(c, d)))) -> vc3(L2(a, cube(b, ich(c, d))), cube(a, vcomp2(ich(b, vcomp(whiskL(h, d), whiskR(c, k'))), wh2(whiskR(b, comp(h, k)), wL(g', ich(c, d)))))) := inv_l(tess(a, cube(b, ich(c, d))))
+check "before b ⊗ c ⊗ d in one coherence, d pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') (v : *) (k k' : w -> v) (d : k -> k') {e0 : Ps(d)}
+  : vc3(cube(a, vcomp2(wh1(wL(g, ich(c, d)), whiskR(b, comp(h', k'))), ich(b, vcomp(whiskR(c, k), whiskL(h', d))))), R2(a, tri(b, c, d))) -> vc3(L2(a, tri(b, c, d)), cube(a, vcomp2(ich(b, vcomp(whiskL(h, d), whiskR(c, k'))), wh2(whiskR(b, comp(h, k)), wL(g', ich(c, d)))))) := inv_l(tess(a, tri(b, c, d)))
+fail "before b ⊗ c ⊗ d, not without" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') (v : *) (k k' : w -> v) (d : k -> k') 
+  : vc3(cube(a, vcomp2(wh1(wL(g, ich(c, d)), whiskR(b, comp(h', k'))), ich(b, vcomp(whiskR(c, k), whiskL(h', d))))), R2(a, tri(b, c, d))) -> vc3(L2(a, tri(b, c, d)), cube(a, vcomp2(ich(b, vcomp(whiskL(h, d), whiskR(c, k'))), wh2(whiskR(b, comp(h, k)), wL(g', ich(c, d)))))) := inv_l(tess(a, tri(b, c, d)))
+-- the same one dimension up: t the 5-cell q ⊗ c, for a 4-cell q
+coh L3 (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (n n' : m -> m') (r : n -> n')
+  : vc3(L2(a, n), cube(a, m')) -> vc3(L2(a, n'), cube(a, m'))
+coh R3 (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (n n' : m -> m') (r : n -> n')
+  : vc3(cube(a, m), R2(a, n)) -> vc3(cube(a, m), R2(a, n'))
+coh pent (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (n n' : m -> m') (r : n -> n')
+  : vc4(L3(a, r), tess(a, n')) -> vc4(tess(a, n), R3(a, r))
+check "before q ⊗ c, q pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (q : m -> m') (w : *) (h h' : z -> w) (c : h -> h') {e : Ps(q)}
+  : vc4(tess(a, vc3(cube2(m, c), qt(q, c))), R3(a, cube3(q, c))) -> vc4(L3(a, cube3(q, c)), tess(a, vc3(qs(q, c), cube2(m', c)))) := inv_l(pent(a, cube3(q, c)))
+check "before q ⊗ c, c pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (q : m -> m') (w : *) (h h' : z -> w) (c : h -> h') {e : Ps(c)}
+  : vc4(tess(a, vc3(cube2(m, c), qt(q, c))), R3(a, cube3(q, c))) -> vc4(L3(a, cube3(q, c)), tess(a, vc3(qs(q, c), cube2(m', c)))) := inv_l(pent(a, cube3(q, c)))
+fail "before q ⊗ c, only the ends of q pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m m' : b -> b') (q : m -> m') (w : *) (h h' : z -> w) (c : h -> h') {e : Ps(m)} {e2 : Ps(m')}
+  : vc4(tess(a, vc3(cube2(m, c), qt(q, c))), R3(a, cube3(q, c))) -> vc4(L3(a, cube3(q, c)), tess(a, vc3(qs(q, c), cube2(m', c)))) := inv_l(pent(a, cube3(q, c)))
+check "a 4-cell before an interchanger" (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') {e : Ps(b)}
+  : vc4(mS(q, ich(b, c)), whB(ms(q, ich(b, c)), tess2(n', ich(b, c)))) -> vc4(whA(tess2(n, ich(b, c)), mt(q, ich(b, c))), mT(q, ich(b, c))) := inv_l(tess3(q, ich(b, c)))

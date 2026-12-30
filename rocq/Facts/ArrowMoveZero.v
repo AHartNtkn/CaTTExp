@@ -1,5 +1,6 @@
 (* The single coherence used by (arrow) to move a directed cell between
    multimaps along its two displayed boundary equalities. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import ContractionIdentity ContractionReflexivityTyping
@@ -368,13 +369,13 @@ Proof.
   - rewrite top in base. cbn [view base_of] in base.
     change (Some (map var sources, var 7) = Some (map var Xs, var Y)) in base.
     injection base as same <-. split; [now left|]. split; [|reflexivity].
-    apply (f_equal Decide.names) in same. rewrite !names_vars in same. congruence.
+    apply (f_equal VariableNames.names) in same. rewrite !names_vars in same. congruence.
   - rewrite target in base. change (Some (map var sources, var 7) = Some (map var Xs, var Y)) in base.
     injection base as same <-. split; [now right; left|]. split; [|reflexivity].
-    apply (f_equal Decide.names) in same. rewrite !names_vars in same. congruence.
+    apply (f_equal VariableNames.names) in same. rewrite !names_vars in same. congruence.
   - rewrite source in base. change (Some (map var sources, var 7) = Some (map var Xs, var Y)) in base.
     injection base as same <-. split; [now right; right|]. split; [|reflexivity].
-    apply (f_equal Decide.names) in same. rewrite !names_vars in same. congruence.
+    apply (f_equal VariableNames.names) in same. rewrite !names_vars in same. congruence.
   - apply in_seq in inside. rewrite objects in base by lia. discriminate.
 Qed.
 

@@ -1,0 +1,158 @@
+-- Vignette 252 (S94, notes/checker-use1-higher-levels.md, step (S4′) for inner gaps).
+-- Maps into a groupoid extend. Let p : E -> B be a map, D a groupoid (gc : the two ends of
+-- its generic arrow are equal), and PiR(p, D) the object of an x : B with a map from the
+-- arrows x -> p(e) to D. tK_252 : B x D -> PiR(p, D) sends (x, d) to the constant map at d.
+-- If tK_252 has a section over Core(PiR(p, D)), and every point of Core(B) has an arrow to some
+-- p(e), then tK_252 is an equivalence: `const_eq`, `const_eq_over`. So every h : E -> D extends
+-- along p to a map B -> D: `ext_core`, `ext_core_over`.
+-- The proof: on a family of cubes over a core, a map into PiR(p, D) and a map into D are
+-- determined by their values at the start vertices, by the arrow omQ of vignette 251. This
+-- takes the place of the lifts and of the diagonal in vignette 239, and parts 7 and 8 are
+-- parts 20 and 21 of that vignette with a lift of the cubes and its uniqueness as hypotheses.
+import "251-arrows-into-a-groupoid.ktt"
+-- Part 5: the constant maps. tK_252 sends (x, d) to the constant map at d
+let vK (E B : *) (p : E -> B) (D : *) := comp(ccbR(E, Times(B, D), B, p, pa(B, D)), pb(B, D))
+let tK_252 (E B : *) (p : E -> B) (D : *) : Times(B, D) -> PiR(p, D) := plR(E, B, p, D, Times(B, D), pa(B, D), vK(E, B, p, D))
+let tKx (E B : *) (p : E -> B) (D : *) : comp(tK_252(E, B, p, D), pxR(E, B, p, D)) == pa(B, D) := lxR(E, B, p, D, Times(B, D), pa(B, D), vK(E, B, p, D))
+-- the value of a map h into the object of maps, at a point (e, f)
+let ev0_252 (E B : *) (p : E -> B) (D Z : *) (h : Z -> PiR(p, D)) (e : Z -> E) (f : comp(h, pxR(E, B, p, D)) -> comp(e, p)) : Z -> D := comp(mkR(E, PiR(p, D), B, p, pxR(E, B, p, D), Z, e, h, f), pevR(E, B, p, D))
+coh cfi (x y : *) (b a : x -> y) (f : b -> a) (c : x -> y) (t : c == b) : f == cjR(refl(a), t, cjR(refl(a), sy(t), f))
+let evT (E B : *) (p : E -> B) (D Z : *) (u : Z -> Times(B, D)) (e : Z -> E) (f : comp(comp(u, tK_252(E, B, p, D)), pxR(E, B, p, D)) -> comp(e, p)) : ev0_252(E, B, p, D, Z, comp(u, tK_252(E, B, p, D)), e, f) == comp(u, pb(B, D))
+  := tr(wr(tr(mkfR(cfi(f, bc(u, tKx(E, B, p, D)))), mkcmR(E, Times(B, D), PiR(p, D), B, p, pa(B, D), pxR(E, B, p, D), tK_252(E, B, p, D), tKx(E, B, p, D), Z, e, u, cjR(refl(comp(e, p)), sy(bc(u, tKx(E, B, p, D))), f))), pevR(E, B, p, D)),
+     tr(a3(mkR(E, Times(B, D), B, p, pa(B, D), Z, e, u, cjR(refl(comp(e, p)), sy(bc(u, tKx(E, B, p, D))), f)), lvR(E, B, p, D, Times(B, D), pa(B, D), vK(E, B, p, D))),
+        EP(mbR(E, Times(B, D), B, p, pa(B, D), Z, e, u, cjR(refl(comp(e, p)), sy(bc(u, tKx(E, B, p, D))), f)), pb(B, D))))
+-- the values of any map plR(x, v), as in evT
+let evP (E B : *) (p : E -> B) (D A : *) (x : A -> B) (v : CCR(E, A, B, p, x) -> D) (Z : *) (k : Z -> A) (e : Z -> E) (f : comp(comp(k, plR(E, B, p, D, A, x, v)), pxR(E, B, p, D)) -> comp(e, p))
+  : ev0_252(E, B, p, D, Z, comp(k, plR(E, B, p, D, A, x, v)), e, f) == comp(mkR(E, A, B, p, x, Z, e, k, cjR(refl(comp(e, p)), sy(bc(k, lxR(E, B, p, D, A, x, v))), f)), v)
+  := tr(wr(tr(mkfR(cfi(f, bc(k, lxR(E, B, p, D, A, x, v)))), mkcmR(E, A, PiR(p, D), B, p, x, pxR(E, B, p, D), plR(E, B, p, D, A, x, v), lxR(E, B, p, D, A, x, v), Z, e, k, cjR(refl(comp(e, p)), sy(bc(k, lxR(E, B, p, D, A, x, v))), f))), pevR(E, B, p, D)),
+     a3(mkR(E, A, B, p, x, Z, e, k, cjR(refl(comp(e, p)), sy(bc(k, lxR(E, B, p, D, A, x, v))), f)), lvR(E, B, p, D, A, x, v)))
+-- so an arrow from a constant map to h gives the values of h
+let evA (E B : *) (p : E -> B) (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (Z : *) (u : Z -> Times(B, D)) (h : Z -> PiR(p, D)) (r : comp(u, tK_252(E, B, p, D)) -> h) (e : Z -> E) (f : comp(h, pxR(E, B, p, D)) -> comp(e, p)) : ev0_252(E, B, p, D, Z, h, e, f) == comp(u, pb(B, D))
+  := tr(sy(arE(E, PiR(p, D), B, p, pxR(E, B, p, D), D, gc, pevR(E, B, p, D), Z, e, comp(u, tK_252(E, B, p, D)), h, r, f)), evT(E, B, p, D, Z, u, e, arg(E, PiR(p, D), B, p, pxR(E, B, p, D), Z, e, comp(u, tK_252(E, B, p, D)), h, r, f)))
+-- a map H : W -> PiR(p, D) with an arrow from a constant map, over the comma, is constant at d
+let CH (E B : *) (p : E -> B) (D W : *) (H : W -> PiR(p, D)) := CCR(E, W, B, p, comp(H, pxR(E, B, p, D)))
+let cHb (E B : *) (p : E -> B) (D W : *) (H : W -> PiR(p, D)) : CH(E, B, p, D, W, H) -> W := ccbR(E, W, B, p, comp(H, pxR(E, B, p, D)))
+let LL_252 (E B : *) (p : E -> B) (D W : *) (H : W -> PiR(p, D)) (d : W -> D) : W -> Times(B, D) := pairing(B, D, W, comp(H, pxR(E, B, p, D)), d)
+let LLo (E B : *) (p : E -> B) (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (W : *) (H : W -> PiR(p, D)) (d : W -> D)
+  (u : CH(E, B, p, D, W, H) -> Times(B, D)) (r : comp(u, tK_252(E, B, p, D)) -> comp(cHb(E, B, p, D, W, H), H)) (k : comp(u, pb(B, D)) == comp(cHb(E, B, p, D, W, H), d)) : comp(LL_252(E, B, p, D, W, H, d), tK_252(E, B, p, D)) == H
+  := tr(plpreR(E, B, p, D, W, Times(B, D), comp(H, pxR(E, B, p, D)), pa(B, D), LL_252(E, B, p, D, W, H, d), pra_e(B, D, W, comp(H, pxR(E, B, p, D)), d), comp(cHb(E, B, p, D, W, H), d), vK(E, B, p, D),
+          tr(EP(cmbR(E, W, Times(B, D), B, p, comp(H, pxR(E, B, p, D)), pa(B, D), LL_252(E, B, p, D, W, H, d), pra_e(B, D, W, comp(H, pxR(E, B, p, D)), d)), pb(B, D)), a3(cHb(E, B, p, D, W, H), prb(B, D, W, comp(H, pxR(E, B, p, D)), d)))),
+        luR(E, B, p, D, W, comp(H, pxR(E, B, p, D)), comp(cHb(E, B, p, D, W, H), d), H, rf(comp(H, pxR(E, B, p, D))),
+          tr(evA(E, B, p, D, gc, CH(E, B, p, D, W, H), u, comp(cHb(E, B, p, D, W, H), H), r, cceR(E, W, B, p, comp(H, pxR(E, B, p, D))), cjR(refl(comp(cceR(E, W, B, p, comp(H, pxR(E, B, p, D))), p)), bc(cHb(E, B, p, D, W, H), rf(comp(H, pxR(E, B, p, D)))), ccfR(E, W, B, p, comp(H, pxR(E, B, p, D))))), k)))
+-- Part 6: cubes. ZX(q) is a family of cubes over a core; jZ(q) is the start vertex of the
+-- cube at v, and omZ is the arrow from the start vertex
+let CNu_252 (E A : *) (p : E -> N) (x : A -> N) (V : *) (h k : V -> CC(E, A, N, p, x)) (qe : comp(h, cce(E, A, N, p, x)) == comp(k, cce(E, A, N, p, x))) (qb : comp(h, ccb(E, A, N, p, x)) == comp(k, ccb(E, A, N, p, x))) : h == k
+  := tr(sy(mu(E, A, N, p, x, V, comp(k, cce(E, A, N, p, x)), comp(k, ccb(E, A, N, p, x)), mfw(rf(comp(k, cce(E, A, N, p, x))), rf(comp(k, ccb(E, A, N, p, x))), ccf(E, A, N, p, x)), h, qe, qb, eqN_251(V, comp(comp(k, cce(E, A, N, p, x)), p), comp(comp(k, ccb(E, A, N, p, x)), x), mfw(qe, qb, ccf(E, A, N, p, x)), mfw(rf(comp(k, cce(E, A, N, p, x))), rf(comp(k, ccb(E, A, N, p, x))), ccf(E, A, N, p, x))))),
+        mu(E, A, N, p, x, V, comp(k, cce(E, A, N, p, x)), comp(k, ccb(E, A, N, p, x)), mfw(rf(comp(k, cce(E, A, N, p, x))), rf(comp(k, ccb(E, A, N, p, x))), ccf(E, A, N, p, x)), k, rf(comp(k, cce(E, A, N, p, x))), rf(comp(k, ccb(E, A, N, p, x))), rf2(mfw(rf(comp(k, cce(E, A, N, p, x))), rf(comp(k, ccb(E, A, N, p, x))), ccf(E, A, N, p, x)))))
+let ZX (X : *) (q : Core(X) -> N) := CC(Q, Core(X), N, qp, q)
+let Ze (X : *) (q : Core(X) -> N) : ZX(X, q) -> Q := cce(Q, Core(X), N, qp, q)
+let Zb (X : *) (q : Core(X) -> N) : ZX(X, q) -> Core(X) := ccb(Q, Core(X), N, qp, q)
+let Zq (X : *) (q : Core(X) -> N) : comp(Ze(X, q), qp) == comp(Zb(X, q), q) := eqc(ccf(Q, Core(X), N, qp, q))
+let jZp (X : *) (q : Core(X) -> N) : comp(comp(q, zz), qp) == comp(id(Core(X)), q) := tr(a3(q, zzp), tr(ruE(q), sy(luE(q))))
+let jZ (X : *) (q : Core(X) -> N) : Core(X) -> ZX(X, q) := mk(Q, Core(X), N, qp, q, Core(X), comp(q, zz), id(Core(X)), ab(jZp(X, q)))
+let jZe (X : *) (q : Core(X) -> N) : comp(jZ(X, q), Ze(X, q)) == comp(q, zz) := me(Q, Core(X), N, qp, q, Core(X), comp(q, zz), id(Core(X)), ab(jZp(X, q)))
+let jZb (X : *) (q : Core(X) -> N) : comp(jZ(X, q), Zb(X, q)) == id(Core(X)) := mb(Q, Core(X), N, qp, q, Core(X), comp(q, zz), id(Core(X)), ab(jZp(X, q)))
+let se_252 (X : *) (q : Core(X) -> N) := comp(comp(Zb(X, q), jZ(X, q)), Ze(X, q))
+let omE (X : *) (q : Core(X) -> N) : se_252(X, q) -> Ze(X, q)
+  := cj(tr(sy(asE(Ze(X, q), qp, zz)), tr(wr(Zq(X, q), zz), tr(asE(Zb(X, q), q, zz), sy(a3(Zb(X, q), jZe(X, q)))))), ruE(Ze(X, q)), whiskL(Ze(X, q), omQ))
+let omM (X : *) (q : Core(X) -> N) : VI(ZX(X, q)) -> Q := Vm(ZX(X, q), Q, se_252(X, q), Ze(X, q), omE(X, q))
+let omMq (X : *) (q : Core(X) -> N) : comp(omM(X, q), qp) == comp(comp(Pj(ZX(X, q)), Zb(X, q)), q)
+  := tr(eqc(whiskR(cocon(ZX(X, q), Q, se_252(X, q), Ze(X, q), omE(X, q)), qp)), tr(a3(Pj(ZX(X, q)), Zq(X, q)), sy(asE(Pj(ZX(X, q)), Zb(X, q), q))))
+let omK (X : *) (q : Core(X) -> N) : VI(ZX(X, q)) -> ZX(X, q) := mk(Q, Core(X), N, qp, q, VI(ZX(X, q)), omM(X, q), comp(Pj(ZX(X, q)), Zb(X, q)), ab(omMq(X, q)))
+let omKe (X : *) (q : Core(X) -> N) := me(Q, Core(X), N, qp, q, VI(ZX(X, q)), omM(X, q), comp(Pj(ZX(X, q)), Zb(X, q)), ab(omMq(X, q)))
+let omKb (X : *) (q : Core(X) -> N) := mb(Q, Core(X), N, qp, q, VI(ZX(X, q)), omM(X, q), comp(Pj(ZX(X, q)), Zb(X, q)), ab(omMq(X, q)))
+let om0 (X : *) (q : Core(X) -> N) : comp(ups(VI(ZX(X, q)); y0), omK(X, q)) == comp(Zb(X, q), jZ(X, q))
+  := CNu_252(Q, Core(X), qp, q, ZX(X, q), comp(ups(VI(ZX(X, q)); y0), omK(X, q)), comp(Zb(X, q), jZ(X, q)),
+       tr(a3(ups(VI(ZX(X, q)); y0), omKe(X, q)), v0(ZX(X, q), Q, se_252(X, q), Ze(X, q), omE(X, q))),
+       tr(a3(ups(VI(ZX(X, q)); y0), omKb(X, q)), tr(qe0(ZX(X, q), Core(X), Zb(X, q)), sy(tr(a3(Zb(X, q), jZb(X, q)), ruE(Zb(X, q)))))))
+let om1 (X : *) (q : Core(X) -> N) : comp(ups(VI(ZX(X, q)); y1), omK(X, q)) == id(ZX(X, q))
+  := CNu_252(Q, Core(X), qp, q, ZX(X, q), comp(ups(VI(ZX(X, q)); y1), omK(X, q)), id(ZX(X, q)),
+       tr(a3(ups(VI(ZX(X, q)); y1), omKe(X, q)), tr(v1(ZX(X, q), Q, se_252(X, q), Ze(X, q), omE(X, q)), sy(luE(Ze(X, q))))),
+       tr(a3(ups(VI(ZX(X, q)); y1), omKb(X, q)), tr(qe1(ZX(X, q), Core(X), Zb(X, q)), sy(luE(Zb(X, q))))))
+let omZ (X : *) (q : Core(X) -> N) : comp(Zb(X, q), jZ(X, q)) -> id(ZX(X, q)) := cj(om0(X, q), om1(X, q), whiskR(ups(VI(ZX(X, q)); y), omK(X, q)))
+-- a family of cubes of PiR(p, D) consists of constant maps, if tK_252 has a section on the core
+let cu (E B : *) (p : E -> B) (D : *) (s : Core(PiR(p, D)) -> Times(B, D)) (X : *) (q : Core(X) -> N) (H : ZX(X, q) -> PiR(p, D)) : Core(X) -> Times(B, D) := comp(CL(X, PiR(p, D), comp(jZ(X, q), H)), s)
+let cuo (E B : *) (p : E -> B) (D : *) (s : Core(PiR(p, D)) -> Times(B, D)) (os : comp(s, tK_252(E, B, p, D)) == incl(PiR(p, D))) (X : *) (q : Core(X) -> N) (H : ZX(X, q) -> PiR(p, D)) : comp(cu(E, B, p, D, s, X, q, H), tK_252(E, B, p, D)) == comp(jZ(X, q), H)
+  := tr(a3(CL(X, PiR(p, D), comp(jZ(X, q), H)), os), CLi(X, PiR(p, D), comp(jZ(X, q), H)))
+let cd (E B : *) (p : E -> B) (D : *) (s : Core(PiR(p, D)) -> Times(B, D)) (X : *) (q : Core(X) -> N) (H : ZX(X, q) -> PiR(p, D)) : ZX(X, q) -> D := comp(Zb(X, q), comp(cu(E, B, p, D, s, X, q, H), pb(B, D)))
+let lK (E B : *) (p : E -> B) (D : *) (s : Core(PiR(p, D)) -> Times(B, D)) (X : *) (q : Core(X) -> N) (H : ZX(X, q) -> PiR(p, D)) : ZX(X, q) -> Times(B, D) := LL_252(E, B, p, D, ZX(X, q), H, cd(E, B, p, D, s, X, q, H))
+let lKo (E B : *) (p : E -> B) (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (s : Core(PiR(p, D)) -> Times(B, D)) (os : comp(s, tK_252(E, B, p, D)) == incl(PiR(p, D))) (X : *) (q : Core(X) -> N) (H : ZX(X, q) -> PiR(p, D)) : comp(lK(E, B, p, D, s, X, q, H), tK_252(E, B, p, D)) == H
+  := LLo(E, B, p, D, gc, ZX(X, q), H, cd(E, B, p, D, s, X, q, H), comp(cHb(E, B, p, D, ZX(X, q), H), comp(Zb(X, q), cu(E, B, p, D, s, X, q, H))),
+       cj(tr(wl(cHb(E, B, p, D, ZX(X, q), H), tr(asE(Zb(X, q), jZ(X, q), H), tr(wl(Zb(X, q), sy(cuo(E, B, p, D, s, os, X, q, H))), sy(asE(Zb(X, q), cu(E, B, p, D, s, X, q, H), tK_252(E, B, p, D)))))), sy(asE(cHb(E, B, p, D, ZX(X, q), H), comp(Zb(X, q), cu(E, B, p, D, s, X, q, H)), tK_252(E, B, p, D)))),
+          wl(cHb(E, B, p, D, ZX(X, q), H), luE(H)), whiskL(cHb(E, B, p, D, ZX(X, q), H), whiskR(omZ(X, q), H))),
+       a3(cHb(E, B, p, D, ZX(X, q), H), asE(Zb(X, q), cu(E, B, p, D, s, X, q, H), pb(B, D))))
+-- and tK_252 is monic on them, if every point of Core(B) has an arrow to some p(e)
+let mF (E B : *) (p : E -> B) (D : *) (fa : Core(B) -> E) (fi : incl(B) -> comp(fa, p)) (X : *) (w : Core(X) -> Times(B, D)) : comp(comp(w, tK_252(E, B, p, D)), pxR(E, B, p, D)) -> comp(comp(CL(X, B, comp(w, pa(B, D))), fa), p)
+  := cj(tr(CLi(X, B, comp(w, pa(B, D))), sy(a3(w, tKx(E, B, p, D)))), sy(asE(CL(X, B, comp(w, pa(B, D))), fa, p)), whiskL(CL(X, B, comp(w, pa(B, D))), fi))
+let mC0 (E B : *) (p : E -> B) (D : *) (fa : Core(B) -> E) (fi : incl(B) -> comp(fa, p)) (X : *) (w w' : Core(X) -> Times(B, D)) (c : comp(w, tK_252(E, B, p, D)) == comp(w', tK_252(E, B, p, D))) : comp(w, pb(B, D)) == comp(w', pb(B, D))
+  := tr(sy(evT(E, B, p, D, Core(X), w, comp(CL(X, B, comp(w, pa(B, D))), fa), mF(E, B, p, D, fa, fi, X, w))),
+     tr(wr(mkbR(mF(E, B, p, D, fa, fi, X, w), c), pevR(E, B, p, D)),
+        evT(E, B, p, D, Core(X), w', comp(CL(X, B, comp(w, pa(B, D))), fa), cjR(refl(comp(comp(CL(X, B, comp(w, pa(B, D))), fa), p)), wr(c, pxR(E, B, p, D)), mF(E, B, p, D, fa, fi, X, w)))))
+let tKa (E B : *) (p : E -> B) (D Z : *) (k k' : Z -> Times(B, D)) (c : comp(k, tK_252(E, B, p, D)) == comp(k', tK_252(E, B, p, D))) : comp(k, pa(B, D)) == comp(k', pa(B, D))
+  := tr(sy(a3(k, tKx(E, B, p, D))), tr(wr(c, pxR(E, B, p, D)), a3(k', tKx(E, B, p, D))))
+let mZ (B D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (X : *) (q : Core(X) -> N) (k : ZX(X, q) -> D) : comp(Zb(X, q), comp(jZ(X, q), k)) == k
+  := tr(sy(asE(Zb(X, q), jZ(X, q), k)), tr(gcE(D, gc, ZX(X, q), comp(comp(Zb(X, q), jZ(X, q)), k), comp(id(ZX(X, q)), k), whiskR(omZ(X, q), k)), luE(k)))
+let mK_252 (E B : *) (p : E -> B) (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (fa : Core(B) -> E) (fi : incl(B) -> comp(fa, p)) (X : *) (q : Core(X) -> N) (k k' : ZX(X, q) -> Times(B, D)) (c : comp(k, tK_252(E, B, p, D)) == comp(k', tK_252(E, B, p, D))) : k == k'
+  := TM1(B, D, ZX(X, q), k, k', tKa(E, B, p, D, ZX(X, q), k, k', c),
+       tr(sy(mZ(B, D, gc, X, q, comp(k, pb(B, D)))), tr(wl(Zb(X, q), tr(sy(asE(jZ(X, q), k, pb(B, D))), tr(mC0(E, B, p, D, fa, fi, X, comp(jZ(X, q), k), comp(jZ(X, q), k'), tr(asE(jZ(X, q), k, tK_252(E, B, p, D)), tr(wl(jZ(X, q), c), sy(asE(jZ(X, q), k', tK_252(E, B, p, D)))))), asE(jZ(X, q), k', pb(B, D))))), mZ(B, D, gc, X, q, comp(k', pb(B, D))))))
+-- Part 7: Cubes(f), and its cubes
+let ph_252 (P B : *) (f : P -> B) : Cubes(P) -> Cubes(B) := pl(Q, N, qp, B, Cubes(P), px(Q, N, qp, P), comp(pev(Q, N, qp, P), f))
+let phx_252 (P B : *) (f : P -> B) : comp(ph_252(P, B, f), px(Q, N, qp, B)) == px(Q, N, qp, P) := lx(Q, N, qp, B, Cubes(P), px(Q, N, qp, P), comp(pev(Q, N, qp, P), f))
+let cube_is_252 (P B : *) (f : P -> B) : cube_map(P, B, f) == CL(Cubes(P), Cubes(B), comp(incl(Cubes(P)), ph_252(P, B, f))) := rf(cube_map(P, B, f))
+let Eph_252 (P B : *) (f : P -> B) (V : *) (h : V -> Cubes(P)) (x : V -> N) (i : comp(h, px(Q, N, qp, P)) == x) (i' : comp(comp(h, ph_252(P, B, f)), px(Q, N, qp, B)) == x)
+  : comp(cm(Q, V, Pi(qp, B), N, qp, x, px(Q, N, qp, B), comp(h, ph_252(P, B, f)), i'), pev(Q, N, qp, B)) == comp(comp(cm(Q, V, Pi(qp, P), N, qp, x, px(Q, N, qp, P), h, i), pev(Q, N, qp, P)), f)
+  := tr(wr(tr(cmc(qp, uip(i', cpt(h, ph_252(P, B, f), phx_252(P, B, f), i))), cmcmp(Q, V, Cubes(P), Cubes(B), N, qp, x, px(Q, N, qp, P), px(Q, N, qp, B), h, i, ph_252(P, B, f), phx_252(P, B, f))), pev(Q, N, qp, B)),
+     tr(asE(cm(Q, V, Cubes(P), N, qp, x, px(Q, N, qp, P), h, i), cm(Q, Cubes(P), Cubes(B), N, qp, px(Q, N, qp, P), px(Q, N, qp, B), ph_252(P, B, f), phx_252(P, B, f)), pev(Q, N, qp, B)),
+     tr(wl(cm(Q, V, Cubes(P), N, qp, x, px(Q, N, qp, P), h, i), lv(Q, N, qp, B, Cubes(P), px(Q, N, qp, P), comp(pev(Q, N, qp, P), f))), sy(asE(cm(Q, V, Cubes(P), N, qp, x, px(Q, N, qp, P), h, i), pev(Q, N, qp, P), f)))))
+-- Part 8: the lift of all cubes of B
+let cq0_252 (B : *) : Core(Cubes(B)) -> N := comp(incl(Cubes(B)), px(Q, N, qp, B))
+let ce_252 (B : *) : CC(Q, Core(Cubes(B)), N, qp, cq0_252(B)) -> B := comp(cm(Q, Core(Cubes(B)), Pi(qp, B), N, qp, cq0_252(B), px(Q, N, qp, B), incl(Cubes(B)), rf(cq0_252(B))), pev(Q, N, qp, B))
+let s0_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) : Core(Cubes(B)) -> Cubes(P) := pl(Q, N, qp, P, Core(Cubes(B)), cq0_252(B), l1)
+let s0x_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) : comp(s0_252(P, B, f, l1, l1o), px(Q, N, qp, P)) == cq0_252(B) := lx(Q, N, qp, P, Core(Cubes(B)), cq0_252(B), l1)
+let s0i_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) : comp(comp(s0_252(P, B, f, l1, l1o), ph_252(P, B, f)), px(Q, N, qp, B)) == cq0_252(B) := tr(a3(s0_252(P, B, f, l1, l1o), phx_252(P, B, f)), s0x_252(P, B, f, l1, l1o))
+let s0o_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) : comp(s0_252(P, B, f, l1, l1o), ph_252(P, B, f)) == incl(Cubes(B))
+  := tr(sy(lu(Q, N, qp, B, Core(Cubes(B)), cq0_252(B), ce_252(B), comp(s0_252(P, B, f, l1, l1o), ph_252(P, B, f)), s0i_252(P, B, f, l1, l1o), tr(Eph_252(P, B, f, Core(Cubes(B)), s0_252(P, B, f, l1, l1o), cq0_252(B), s0x_252(P, B, f, l1, l1o), s0i_252(P, B, f, l1, l1o)), tr(wr(lv(Q, N, qp, P, Core(Cubes(B)), cq0_252(B), l1), f), l1o)))),
+        lu(Q, N, qp, B, Core(Cubes(B)), cq0_252(B), ce_252(B), incl(Cubes(B)), rf(cq0_252(B)), rf(ce_252(B))))
+let sg_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) : Core(Cubes(B)) -> Core(Cubes(P)) := CL(Cubes(B), Cubes(P), s0_252(P, B, f, l1, l1o))
+let cmi'_252 (P B : *) (f : P -> B) : comp(cube_map(P, B, f), incl(Cubes(B))) == comp(incl(Cubes(P)), ph_252(P, B, f)) := CLi(Cubes(P), Cubes(B), comp(incl(Cubes(P)), ph_252(P, B, f)))
+let sg1_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) : comp(sg_252(P, B, f, l1, l1o), cube_map(P, B, f)) == id(Core(Cubes(B)))
+  := CM_e(Cubes(B), Cubes(B), comp(sg_252(P, B, f, l1, l1o), cube_map(P, B, f)), id(Core(Cubes(B))), tr(a3(sg_252(P, B, f, l1, l1o), cmi'_252(P, B, f)), tr(sy(asE(sg_252(P, B, f, l1, l1o), incl(Cubes(P)), ph_252(P, B, f))), tr(wr(CLi(Cubes(B), Cubes(P), s0_252(P, B, f, l1, l1o)), ph_252(P, B, f)), tr(s0o_252(P, B, f, l1, l1o), sy(luE(incl(Cubes(B)))))))))
+let sg2c_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) : comp(comp(cube_map(P, B, f), s0_252(P, B, f, l1, l1o)), ph_252(P, B, f)) == comp(incl(Cubes(P)), ph_252(P, B, f)) := tr(a3(cube_map(P, B, f), s0o_252(P, B, f, l1, l1o)), cmi'_252(P, B, f))
+let sg2x_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) : comp(comp(cube_map(P, B, f), s0_252(P, B, f, l1, l1o)), px(Q, N, qp, P)) == comp(incl(Cubes(P)), px(Q, N, qp, P)) := tr(a3(cube_map(P, B, f), s0x_252(P, B, f, l1, l1o)), tr(sy(asE(cube_map(P, B, f), incl(Cubes(B)), px(Q, N, qp, B))), tr(wr(cmi'_252(P, B, f), px(Q, N, qp, B)), a3(incl(Cubes(P)), phx_252(P, B, f)))))
+-- the two families of cubes of P that have to agree, and that they agree after f
+let kA (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) : ZX(Cubes(P), cq0_252(P)) -> P := comp(cm(Q, Core(Cubes(P)), Pi(qp, P), N, qp, comp(incl(Cubes(P)), px(Q, N, qp, P)), px(Q, N, qp, P), incl(Cubes(P)), rf(comp(incl(Cubes(P)), px(Q, N, qp, P)))), pev(Q, N, qp, P))
+let kB (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) : ZX(Cubes(P), cq0_252(P)) -> P := comp(cm(Q, Core(Cubes(P)), Pi(qp, P), N, qp, comp(incl(Cubes(P)), px(Q, N, qp, P)), px(Q, N, qp, P), comp(cube_map(P, B, f), s0_252(P, B, f, l1, l1o)), sg2x_252(P, B, f, l1, l1o)), pev(Q, N, qp, P))
+let kAB (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) : comp(kA(P, B, f, l1, l1o), f) == comp(kB(P, B, f, l1, l1o), f)
+  := sy(tr(sy(Eph_252(P, B, f, Core(Cubes(P)), comp(cube_map(P, B, f), s0_252(P, B, f, l1, l1o)), comp(incl(Cubes(P)), px(Q, N, qp, P)), sg2x_252(P, B, f, l1, l1o), tr(a3(comp(cube_map(P, B, f), s0_252(P, B, f, l1, l1o)), phx_252(P, B, f)), sg2x_252(P, B, f, l1, l1o)))), tr(wr(cmk(qp, tr(a3(comp(cube_map(P, B, f), s0_252(P, B, f, l1, l1o)), phx_252(P, B, f)), sg2x_252(P, B, f, l1, l1o)), sg2c_252(P, B, f, l1, l1o)), pev(Q, N, qp, B)), Eph_252(P, B, f, Core(Cubes(P)), incl(Cubes(P)), comp(incl(Cubes(P)), px(Q, N, qp, P)), rf(comp(incl(Cubes(P)), px(Q, N, qp, P))), tr(sy(wr(sg2c_252(P, B, f, l1, l1o), px(Q, N, qp, B))), tr(a3(comp(cube_map(P, B, f), s0_252(P, B, f, l1, l1o)), phx_252(P, B, f)), sg2x_252(P, B, f, l1, l1o)))))))
+let phm_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) (mo : kA(P, B, f, l1, l1o) == kB(P, B, f, l1, l1o)) : incl(Cubes(P)) == comp(cube_map(P, B, f), s0_252(P, B, f, l1, l1o))
+  := tr(sy(lu(Q, N, qp, P, Core(Cubes(P)), comp(incl(Cubes(P)), px(Q, N, qp, P)), kA(P, B, f, l1, l1o), incl(Cubes(P)), rf(comp(incl(Cubes(P)), px(Q, N, qp, P))), rf(kA(P, B, f, l1, l1o)))),
+        lu(Q, N, qp, P, Core(Cubes(P)), comp(incl(Cubes(P)), px(Q, N, qp, P)), kA(P, B, f, l1, l1o), comp(cube_map(P, B, f), s0_252(P, B, f, l1, l1o)), sg2x_252(P, B, f, l1, l1o), sy(mo)))
+let sg2_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) (mo : kA(P, B, f, l1, l1o) == kB(P, B, f, l1, l1o)) : comp(cube_map(P, B, f), sg_252(P, B, f, l1, l1o)) == id(Core(Cubes(P)))
+  := CM_e(Cubes(P), Cubes(P), comp(cube_map(P, B, f), sg_252(P, B, f, l1, l1o)), id(Core(Cubes(P))), tr(a3(cube_map(P, B, f), CLi(Cubes(B), Cubes(P), s0_252(P, B, f, l1, l1o))), tr(sy(phm_252(P, B, f, l1, l1o, mo)), sy(luE(incl(Cubes(P)))))))
+let LE_e_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) (mo : kA(P, B, f, l1, l1o) == kB(P, B, f, l1, l1o)) : Cube(P) == Cube(B) := eqv(cube_map(P, B, f), sg_252(P, B, f, l1, l1o), sg1_252(P, B, f, l1, l1o), sg_252(P, B, f, l1, l1o), sg2_252(P, B, f, l1, l1o, mo))
+let LEo_252 (P B : *) (f : P -> B) (l1 : ZX(Cubes(B), cq0_252(B)) -> P) (l1o : comp(l1, f) == ce_252(B)) (mo : kA(P, B, f, l1, l1o) == kB(P, B, f, l1, l1o)) : abs(LE_e_252(P, B, f, l1, l1o, mo)) == cube_map(P, B, f) := eqvo(cube_map(P, B, f), sg_252(P, B, f, l1, l1o), sg1_252(P, B, f, l1, l1o), sg_252(P, B, f, l1, l1o), sg2_252(P, B, f, l1, l1o, mo))
+-- Part 10: the constant maps are an equivalence
+let l1K (E B : *) (p : E -> B) (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (s : Core(PiR(p, D)) -> Times(B, D)) (os : comp(s, tK_252(E, B, p, D)) == incl(PiR(p, D))) : ZX(Cubes(PiR(p, D)), cq0_252(PiR(p, D))) -> Times(B, D) := lK(E, B, p, D, s, Cubes(PiR(p, D)), cq0_252(PiR(p, D)), ce_252(PiR(p, D)))
+let l1Ko (E B : *) (p : E -> B) (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (s : Core(PiR(p, D)) -> Times(B, D)) (os : comp(s, tK_252(E, B, p, D)) == incl(PiR(p, D))) : comp(l1K(E, B, p, D, gc, s, os), tK_252(E, B, p, D)) == ce_252(PiR(p, D)) := lKo(E, B, p, D, gc, s, os, Cubes(PiR(p, D)), cq0_252(PiR(p, D)), ce_252(PiR(p, D)))
+let moK (E B : *) (p : E -> B) (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (s : Core(PiR(p, D)) -> Times(B, D)) (os : comp(s, tK_252(E, B, p, D)) == incl(PiR(p, D))) (fa : Core(B) -> E) (fi : incl(B) -> comp(fa, p)) : kA(Times(B, D), PiR(p, D), tK_252(E, B, p, D), l1K(E, B, p, D, gc, s, os), l1Ko(E, B, p, D, gc, s, os)) == kB(Times(B, D), PiR(p, D), tK_252(E, B, p, D), l1K(E, B, p, D, gc, s, os), l1Ko(E, B, p, D, gc, s, os))
+  := mK_252(E, B, p, D, gc, fa, fi, Cubes(Times(B, D)), cq0_252(Times(B, D)), kA(Times(B, D), PiR(p, D), tK_252(E, B, p, D), l1K(E, B, p, D, gc, s, os), l1Ko(E, B, p, D, gc, s, os)), kB(Times(B, D), PiR(p, D), tK_252(E, B, p, D), l1K(E, B, p, D, gc, s, os), l1Ko(E, B, p, D, gc, s, os)), kAB(Times(B, D), PiR(p, D), tK_252(E, B, p, D), l1K(E, B, p, D, gc, s, os), l1Ko(E, B, p, D, gc, s, os)))
+-- Part 9: if the constant maps are an equivalence c, every h : E -> D extends along p
+let hh_252 (E B : *) (p : E -> B) (D : *) (h : E -> D) : B -> PiR(p, D) := plR(E, B, p, D, B, id(B), comp(cceR(E, B, B, p, id(B)), h))
+let exL (E B : *) (p : E -> B) (D : *) (c : Times(B, D) == PiR(p, D)) (co : abs(c) == tK_252(E, B, p, D)) (h : E -> D) : B -> Times(B, D) := comp(hh_252(E, B, p, D, h), back(c))
+let exLo (E B : *) (p : E -> B) (D : *) (c : Times(B, D) == PiR(p, D)) (co : abs(c) == tK_252(E, B, p, D)) (h : E -> D) : comp(exL(E, B, p, D, c, co, h), tK_252(E, B, p, D)) == hh_252(E, B, p, D, h) := tr(a3(hh_252(E, B, p, D, h), oh2(co)), ruE(hh_252(E, B, p, D, h)))
+let ext (E B : *) (p : E -> B) (D : *) (c : Times(B, D) == PiR(p, D)) (co : abs(c) == tK_252(E, B, p, D)) (h : E -> D) : B -> D := comp(exL(E, B, p, D, c, co, h), pb(B, D))
+let ex0 (E B : *) (p : E -> B) (D : *) (c : Times(B, D) == PiR(p, D)) (co : abs(c) == tK_252(E, B, p, D)) (h : E -> D) : comp(comp(p, exL(E, B, p, D, c, co, h)), tK_252(E, B, p, D)) == comp(p, hh_252(E, B, p, D, h)) := a3(p, exLo(E, B, p, D, c, co, h))
+let exf (E B : *) (p : E -> B) (D : *) (c : Times(B, D) == PiR(p, D)) (co : abs(c) == tK_252(E, B, p, D)) (h : E -> D) : comp(comp(p, hh_252(E, B, p, D, h)), pxR(E, B, p, D)) == comp(id(E), p) := tr(a3(p, lxR(E, B, p, D, B, id(B), comp(cceR(E, B, B, p, id(B)), h))), tr(ruE(p), sy(luE(p))))
+let exf0 (E B : *) (p : E -> B) (D : *) (c : Times(B, D) == PiR(p, D)) (co : abs(c) == tK_252(E, B, p, D)) (h : E -> D) := cjR(refl(comp(id(E), p)), wr(sy(ex0(E, B, p, D, c, co, h)), pxR(E, B, p, D)), ab(exf(E, B, p, D, c, co, h)))
+let exG (E B : *) (p : E -> B) (D : *) (c : Times(B, D) == PiR(p, D)) (co : abs(c) == tK_252(E, B, p, D)) (h : E -> D) := cjR(refl(comp(id(E), p)), sy(bc(p, lxR(E, B, p, D, B, id(B), comp(cceR(E, B, B, p, id(B)), h)))), ab(exf(E, B, p, D, c, co, h)))
+let ext_over (E B : *) (p : E -> B) (D : *) (c : Times(B, D) == PiR(p, D)) (co : abs(c) == tK_252(E, B, p, D)) (h : E -> D) : comp(p, ext(E, B, p, D, c, co, h)) == h
+  := tr(sy(asE(p, exL(E, B, p, D, c, co, h), pb(B, D))), tr(sy(evT(E, B, p, D, E, comp(p, exL(E, B, p, D, c, co, h)), id(E), exf0(E, B, p, D, c, co, h))),
+     tr(sy(wr(mkbR(ab(exf(E, B, p, D, c, co, h)), sy(ex0(E, B, p, D, c, co, h))), pevR(E, B, p, D))),
+     tr(evP(E, B, p, D, B, id(B), comp(cceR(E, B, B, p, id(B)), h), E, p, id(E), ab(exf(E, B, p, D, c, co, h))),
+     tr(EP(meR(E, B, B, p, id(B), E, id(E), p, exG(E, B, p, D, c, co, h)), h), luE(h))))))
+import "209-cubes-from-fill.ktt"
+let const_eq (E B : *) (p : E -> B) (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (s : Core(PiR(p, D)) -> Times(B, D)) (os : comp(s, tK_252(E, B, p, D)) == incl(PiR(p, D))) (fa : Core(B) -> E) (fi : incl(B) -> comp(fa, p)) : Times(B, D) == PiR(p, D) := cubes(Times(B, D), PiR(p, D), tK_252(E, B, p, D), LE_e_252(Times(B, D), PiR(p, D), tK_252(E, B, p, D), l1K(E, B, p, D, gc, s, os), l1Ko(E, B, p, D, gc, s, os), moK(E, B, p, D, gc, s, os, fa, fi)), LEo_252(Times(B, D), PiR(p, D), tK_252(E, B, p, D), l1K(E, B, p, D, gc, s, os), l1Ko(E, B, p, D, gc, s, os), moK(E, B, p, D, gc, s, os, fa, fi)))
+let const_eq_over (E B : *) (p : E -> B) (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (s : Core(PiR(p, D)) -> Times(B, D)) (os : comp(s, tK_252(E, B, p, D)) == incl(PiR(p, D))) (fa : Core(B) -> E) (fi : incl(B) -> comp(fa, p)) : abs(const_eq(E, B, p, D, gc, s, os, fa, fi)) == tK_252(E, B, p, D) := cubes_over(Times(B, D), PiR(p, D), tK_252(E, B, p, D), LE_e_252(Times(B, D), PiR(p, D), tK_252(E, B, p, D), l1K(E, B, p, D, gc, s, os), l1Ko(E, B, p, D, gc, s, os), moK(E, B, p, D, gc, s, os, fa, fi)), LEo_252(Times(B, D), PiR(p, D), tK_252(E, B, p, D), l1K(E, B, p, D, gc, s, os), l1Ko(E, B, p, D, gc, s, os), moK(E, B, p, D, gc, s, os, fa, fi)))
+let ext_core (E B : *) (p : E -> B) (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (s : Core(PiR(p, D)) -> Times(B, D)) (os : comp(s, tK_252(E, B, p, D)) == incl(PiR(p, D))) (fa : Core(B) -> E) (fi : incl(B) -> comp(fa, p)) (h : E -> D) : B -> D := ext(E, B, p, D, const_eq(E, B, p, D, gc, s, os, fa, fi), const_eq_over(E, B, p, D, gc, s, os, fa, fi), h)
+let ext_core_over (E B : *) (p : E -> B) (D : *) (gc : mcomp(evr(I, D); _, ups(I; x0)) == mcomp(evr(I, D); _, ups(I; x1))) (s : Core(PiR(p, D)) -> Times(B, D)) (os : comp(s, tK_252(E, B, p, D)) == incl(PiR(p, D))) (fa : Core(B) -> E) (fi : incl(B) -> comp(fa, p)) (h : E -> D) : comp(p, ext_core(E, B, p, D, gc, s, os, fa, fi, h)) == h := ext_over(E, B, p, D, const_eq(E, B, p, D, gc, s, os, fa, fi), const_eq_over(E, B, p, D, gc, s, os, fa, fi), h)
+fail "D has to be a groupoid" (E B : *) (p : E -> B) (D : *) (s : Core(PiR(p, D)) -> Times(B, D)) (os : comp(s, tK_252(E, B, p, D)) == incl(PiR(p, D))) (fa : Core(B) -> E) (fi : incl(B) -> comp(fa, p)) : Times(B, D) == PiR(p, D) := const_eq(E, B, p, D, refl(mcomp(evr(I, D); _, ups(I; x0))), s, os, fa, fi)

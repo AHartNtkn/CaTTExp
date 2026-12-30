@@ -1,4 +1,5 @@
 (* Pasting and the identity contraction for the generic tensor context. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import ArrowTensorMapCoherence ArrowTensorMapShape ArrowTensorTemplate
@@ -47,7 +48,7 @@ Proof.
   pose proof (Logic.proj1 (declare 3 bound)) as row.
   change (base_of (view (D 3)) = Some (map var (L ++ slot :: R), var o)) in row.
   rewrite tip in row. injection row as word same. subst Y.
-  apply (f_equal Decide.names) in word. rewrite !GeneratorChecks.names_vars in word.
+  apply (f_equal VariableNames.names) in word. rewrite !GeneratorChecks.names_vars in word.
   injection word as ->.
   destruct (arrow_tensor_template_interval_lookup left X right Z fs) as (arrow & finish & start).
   fold H D o r in arrow, finish, start.

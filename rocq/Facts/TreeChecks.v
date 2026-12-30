@@ -1,4 +1,5 @@
 (* The generator search returns pieces with exactly the inputs it consumes. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From CaTTExp.Checker Require Import Decide.
 From CaTTExp.Facts Require Import CheckerLists GeneratorChecks TreeEnumeration.
 Import ListNotations.
@@ -49,7 +50,7 @@ Proof.
     destruct T as [Y| | | | | | | | |]; try contradiction.
     destruct (Y =? Z) eqn:same; [|contradiction].
     apply Nat.eqb_eq in same. subst Y.
-    destruct (names sources) as [roots|] eqn:decoded; [|contradiction].
+    destruct (VariableNames.names sources) as [roots|] eqn:decoded; [|contradiction].
     apply in_map_iff in vertex as ((Gs, unused) & output & built).
     cbn [fst snd] in output.
     injection output as <- <-.

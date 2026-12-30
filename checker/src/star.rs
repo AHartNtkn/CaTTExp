@@ -13,7 +13,7 @@ use crate::syntax::*;
 /// The variables of a coherence that is being written, and its arguments
 #[derive(Default)]
 pub(crate) struct Gen {
-    vs: Vec<VarId>,
+    pub(crate) vs: Vec<VarId>,
     pub args: Vec<TmId>,
 }
 

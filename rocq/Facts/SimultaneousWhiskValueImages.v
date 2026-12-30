@@ -1,13 +1,8 @@
 (* Images of generators when each vertex is instantiated by a single variable. *)
 From CaTTExp.Kernel Require Import Coherence.
+From CaTTExp.Facts Require Export PlanarAssignments.
 From CaTTExp.Facts Require Import CoherenceDomain NullaryWhiskCoherence.
 Import ListNotations.
-
-Fixpoint rename_generator (rho : nat -> nat) (G : gcell) : gcell :=
-  match G with
-  | GE X => GE (rho X)
-  | GN c Gs => GN (rho c) (map (rename_generator rho) Gs)
-  end.
 
 Lemma image_of_variable_arguments D names (rho : nat -> nat) v :
   (forall X, In X names -> D X = star -> v X = [GE (rho X)]) ->

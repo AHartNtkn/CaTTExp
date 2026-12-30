@@ -1,5 +1,6 @@
 (* Shifting the names of a coherence diagram preserves its computed cells. *)
 From CaTTExp.Kernel Require Import Coherence.
+From CaTTExp.Facts Require Export PlanarAssignments.
 From CaTTExp.Facts Require Import CoherenceDomain ContractionChecks
   NullaryWhiskCoherence RenamingSyntax SimultaneousWhiskValueImages.
 Import ListNotations.
@@ -278,17 +279,6 @@ Proof.
     exact equivalent.
 Qed.
 End Inverse.
-
-Inductive value_args_complete : tm -> Prop :=
-| complete_value_var x : value_args_complete (var x)
-| complete_value_coh Θ A s : length s = length Θ ->
-    Forall value_args_complete s -> value_args_complete (coh Θ A s).
-
-Definition cell_value_args_complete A :=
-  match A with
-  | cell _ _ _ t u => value_args_complete t /\ value_args_complete u
-  | _ => True
-  end.
 
 Local Lemma map_flat_map_cell {A B C : Type} (f : B -> C) (g : A -> list B) xs :
   map f (flat_map g xs) = flat_map (fun x => map f (g x)) xs.

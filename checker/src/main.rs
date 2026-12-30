@@ -47,6 +47,7 @@ mod grpdk;
 mod draw;
 mod ps;
 mod psn;
+mod cellterm;
 mod rewrite;
 mod star;
 mod starsig;

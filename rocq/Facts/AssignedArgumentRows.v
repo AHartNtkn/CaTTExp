@@ -1,4 +1,5 @@
 (* Every row of a represented surviving argument agrees with its assignment diagram. *)
+From CaTTExp.Facts Require Import CoherenceDimensions.
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import DirectedComplex Nu PlanarComplexOrder PlanarPieces.
@@ -139,7 +140,7 @@ Proof.
   induction A as [|args output|kind gap B IH l r]; intros c S cut g bound x known shape lower top i side.
   all: lazymatch type of x with
     | connected_piece_cells _ _ _ _ _ _ _ ?n =>
-        assert (degree : levels (D c) = n) by (rewrite shape, !CoherenceEvalRank.sub_levels; reflexivity);
+        assert (degree : levels (D c) = n) by (rewrite shape, !CoherenceDimensions.sub_levels; reflexivity);
         destruct (Nat.lt_trichotomy i n) as [below|[at_top|above]]
     end.
   all: try solve [subst i; transitivity (v c);
@@ -161,7 +162,7 @@ Proof.
     set (n := levels (sub_ty arg B)).
     change (i < Datatypes.S n)%nat in below.
     assert (inner_degree : levels (sub_ty (kappa st) B) = n)
-      by (unfold n; now rewrite !CoherenceEvalRank.sub_levels).
+      by (unfold n; now rewrite !CoherenceDimensions.sub_levels).
     assert (read_face : forall (selected : bool), Permutation
         (semantic_piece_row E U S target cut g bound n
           (planar_piece_face E U S target cut g bound (Datatypes.S n) n selected x) i side)

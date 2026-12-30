@@ -1,4 +1,5 @@
 (* Ranks for the recursive calls of raw coherence evaluation. *)
+From CaTTExp.Facts Require Import CoherenceDimensions.
 From Stdlib Require Import Arith.Wf_nat Wellfounded.Wellfounded.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Checker Require Import Decide.
@@ -70,11 +71,8 @@ Proof.
   intros x. apply Nat.le_0_l.
 Qed.
 
-Local Lemma sub_levels s A : levels (sub_ty s A) = levels A.
-Proof. induction A; cbn [levels]; try reflexivity. exact (f_equal S IHA). Qed.
-
 Local Lemma ren_levels r A : levels (ren_ty r A) = levels A.
-Proof. rewrite ren_ty_as_sub. apply sub_levels. Qed.
+Proof. rewrite ren_ty_as_sub. apply CoherenceDimensions.sub_levels. Qed.
 
 Local Definition hom_head_bound n (H : hom) : Prop :=
   Forall (fun t => coherence_term_heads t <= n) (inputs H) /\
@@ -262,7 +260,7 @@ Proof.
   { destruct ends as [[<- _]|[_ <-]]; assumption. }
   assert (degree : 2 + levels B <= n).
   { apply (f_equal levels) in declaration. unfold now in declaration.
-    rewrite sub_levels in declaration. cbn [levels] in declaration.
+    rewrite CoherenceDimensions.sub_levels in declaration. cbn [levels] in declaration.
     pose proof (tyat_level_bound D c). lia. }
   intros x. cbn [kappa]. apply coherence_substitute_term_heads; [apply images|].
   intros i. destruct (i =? y), (i =? c); try exact end_bound; try apply Nat.le_0_l.

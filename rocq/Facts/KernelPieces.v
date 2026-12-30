@@ -1,4 +1,5 @@
 (* Relating the kernel's pieces to connected parts of their ambient planar tree. *)
+From CaTTExp.Kernel Require Import VariableNames.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import CoherenceDomain GeneratorChecks PastingOrder TreeEnumeration.
 From CaTTExp.FreeStructure Require Import GlobeComplex PlanarPieces.
@@ -183,7 +184,7 @@ Proof.
     injection found_base as arguments <-.
     replace (map (fun U => var (root U)) Ts) with (map var (map root Ts)) in arguments
       by now rewrite map_map.
-    apply (f_equal Decide.names) in arguments. rewrite !names_vars in arguments.
+    apply (f_equal VariableNames.names) in arguments. rewrite !names_vars in arguments.
     injection arguments as roots.
     pose proof (vertex_site _ T vertex) as site.
     assert (sites : Forall (fun U => subtree_site U T) Ts).

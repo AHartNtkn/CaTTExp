@@ -97,9 +97,10 @@ Proof.
   remember (gen (comma_ob_sg flip g N (var i) C n x) 0) as S_ eqn:displayed in projection.
   destruct projection as
     [hid Z vis
+    |hid Z vis S_ q core fixed_source fixed_q
     |hid Z vis j A found declaration field
     |hid Z vis j F p family nested
-    |hid Z vis w term base
+    |hid Z vis E p origin
     |hid Z vis disk_flip S k p nested
     |hid Z vis Q over _ slice
     |hid Z vis flip' g' N' X' C' n' x' p nested side
@@ -107,11 +108,14 @@ Proof.
   - unfold core_at in displayed. rewrite StructureSourceWeakening.core_weakening in displayed.
     pose proof (f_equal (fun t => match t with gen Q _ => length (entries Q) | _ => 0 end) displayed)
       as size. destruct flip; discriminate size.
+  - exfalso. apply (ordinary_carrier_comma_not_over_ctx (total entry_size (vis ++ hid)) flip g i N C n x).
+    + rewrite total_entry_size_app. lia.
+    + now rewrite <- displayed.
   - discriminate displayed.
   - destruct (PlacesAmbientFamilies.protected_el_parts _ _ _ family) as (v & s & a & -> & _).
     discriminate displayed.
   - exfalso. apply (ordinary_carrier_comma_not_over_ctx _ flip g i N C n x inside).
-    now exists (val_total w).
+    now exists E.
   - destruct disk_flip, flip; discriminate displayed.
   - pose proof (f_equal (fun t => match t with gen Q _ => Q | _ => Sg First [] end) displayed) as same.
     change (Q = comma_ob_sg flip g N (var i) C n x) in same. subst Q.

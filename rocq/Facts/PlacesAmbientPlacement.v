@@ -1,7 +1,7 @@
 (* Ambient transport of placement and slices by mutual induction. *)
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import NaturalityAmbient PlacesAmbientComma PlacesAmbientFamilies
-  CarrierProjectionStep PlacesAmbientFrame PlacesAmbientProjectionLeaves PlacesAmbientSliceSyntax
+  CarrierProjectionStep PullConeSubstitution PlacesAmbientFrame PlacesAmbientProjectionLeaves PlacesAmbientSliceSyntax
   PlacesAmbientSyntax SliceProjectionSteps SourceMap SourceSubstitution StructureSourceSubstitution.
 
 Scheme All for Forall.
@@ -19,10 +19,11 @@ Scheme ambient_cov_ind := Minimality for cov Sort Prop
   with ambient_family_ind := Minimality for family_ok Sort Prop
   with ambient_lies_ind := Minimality for lies_over Sort Prop
   with ambient_list_ind := Minimality for list_over Sort Prop
-  with ambient_slice_ind := Minimality for sliced Sort Prop.
+  with ambient_slice_ind := Minimality for sliced Sort Prop
+  with ambient_origin_ind := Minimality for slice_value_origin Sort Prop.
 Combined Scheme ambient_placement_ind from ambient_cov_ind, ambient_fixed_ind, ambient_placed_ind,
   ambient_entries_ind, ambient_entry_ind, ambient_between_ind, ambient_carrier_ind, ambient_map_ind,
-  ambient_star_ind, ambient_family_ind, ambient_lies_ind, ambient_list_ind, ambient_slice_ind.
+  ambient_star_ind, ambient_family_ind, ambient_lies_ind, ambient_list_ind, ambient_slice_ind, ambient_origin_ind.
 
 Definition aligned_slice_ambient_transport : Prop :=
   forall f m hid Z P,
@@ -76,6 +77,9 @@ Local Definition list_after_substitution hid Z vis Xs q := forall f,
   visible_slice_after f hid Z vis -> substituted_list_over f hid Z vis Xs q.
 Local Definition sliced_after_substitution hid Z vis es := forall f,
   visible_slice_after f hid Z vis -> slice_prefix_after f hid Z vis es.
+Local Definition origin_after_substitution hid Z N E p := forall f,
+  let g := up_sub (total entry_size hid) f in
+  slice_value_origin (place_hidden f hid) (sub g Z) (sub g N) (sub g E) (sub g p).
 
 Local Lemma visible_slice_append f hid Z vis es :
   visible_slice_after f hid Z vis -> slice_prefix_after f hid Z vis es ->
@@ -163,10 +167,11 @@ Theorem placement_and_slices_ambient_transport :
   (forall vis hid bz N F, family_ok vis hid bz N F -> family_after_substitution vis hid bz N F) /\
   (forall hid Z vis S_ q, lies_over hid Z vis S_ q -> lies_after_substitution hid Z vis S_ q) /\
   (forall hid Z vis Xs q, list_over hid Z vis Xs q -> list_after_substitution hid Z vis Xs q) /\
-  (forall hid Z vis es, sliced hid Z vis es -> sliced_after_substitution hid Z vis es).
+  (forall hid Z vis es, sliced hid Z vis es -> sliced_after_substitution hid Z vis es) /\
+  (forall hid Z N E p, slice_value_origin hid Z N E p -> origin_after_substitution hid Z N E p).
 Proof.
   apply (ambient_placement_ind cov_after_substitution fixed_after_substitution placed_after_substitution entries_after_substitution entry_after_substitution between_after_substitution carrier_source_after_substitution fixed_map_after_substitution star_term_after_substitution family_after_substitution
-    lies_after_substitution list_after_substitution sliced_after_substitution).
+    lies_after_substitution list_after_substitution sliced_after_substitution origin_after_substitution).
   - intros vis hid bz t fixed IH f. apply cov_fixed. exact (IH f).
   - intros vis hid bz i place f.
     assert (inside : i < total entry_size vis).
@@ -451,12 +456,13 @@ Proof.
     rewrite <- (substitute_entries_size (up_sub (total entry_size hid) f) vis).
     apply family_value; [now apply place_base_present|exact (IH f)].
   - intros hid Z vis f _. apply lies_core_substitution_step.
+  - intros hid Z vis S_ q core source projection f _. now apply lies_fixed_substitution_step.
   - intros hid Z vis i A carrier _ _ f frame.
     now apply lies_carrier_substitution_step.
   - intros hid Z vis i F q found source sourceIH f frame.
     exact (lies_el_substitution_step f hid Z vis i F q found (sourceIH f frame)).
-  - intros hid Z vis w value valueIH source k f _.
-    apply lies_value_substitution_step; [exact value|exact source|exact (valueIH f)].
+  - intros hid Z vis E p origin originIH k f _.
+    exact (lies_value_substitution_step f hid Z vis E p (originIH f)).
   - intros hid Z vis flip S_ k q source sourceIH f frame.
     exact (lies_disk_substitution_step f hid Z vis flip S_ k q (sourceIH f frame)).
   - intros hid Z vis P over placement placementIH slice sliceIH f frame.
@@ -509,12 +515,28 @@ Proof.
     pose proof (valueIH f) as value'.
     unfold substituted_lies_over in source'. rewrite place_visible_app in source', value'.
     eapply slice_cone_after; [exact tail'|exact value|exact value'|exact source'].
+  - intros hid Z i F found f. now apply slice_origin_el_substitution_step.
+  - intros hid Z B P term IH f g.
+    assert (over : over_core B (entries P)) by now inversion term.
+    rewrite <- (structure_source_substitution g B P over).
+    change (slice_value_origin (place_hidden f hid) (sub g Z)
+      (val_source (structure (sub g B) (sub_sg g P))) (gen (sub_sg g P) 0) (gen (sub_sg g P) 1)).
+    apply slice_origin_structure. exact (IH f).
+  - intros hid Z S_ t N E p source sourceIH f g.
+    unfold pull. change (slice_value_origin (place_hidden f hid) (sub g Z) (sub g S_)
+      (gen (sub_sg g (pull_sg E S_ N p t)) 0) (gen (sub_sg g (pull_sg E S_ N p t)) 2)).
+    rewrite subst_pull_sg. apply slice_origin_pull.
+    destruct sourceIH as [original IH | original _].
+    + left. exact (IH f).
+    + right. destruct original as (base & total & map).
+      unfold place_hidden. rewrite substitute_entries_size.
+      repeat split; now apply over_ctx_ambient_substitution.
 Qed.
 
 Theorem aligned_slice_ambient_transport_holds : aligned_slice_ambient_transport.
 Proof.
   intros f m hid Z P _ _ _ slice _.
-  destruct placement_and_slices_ambient_transport as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & transport).
+  destruct placement_and_slices_ambient_transport as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & transport & _).
   specialize (transport hid Z [] _ slice f (sliced_nil _ _ _)).
   rewrite substitute_entries_direction. exact transport.
 Qed.

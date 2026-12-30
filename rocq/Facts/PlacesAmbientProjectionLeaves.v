@@ -1,6 +1,6 @@
 (* Transport of projection witnesses from the core, a family, or a slice. *)
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import PlacesAmbientFamilies PlacesAmbientFrame PlacesAmbientSyntax
+From CaTTExp.Facts Require Import NaturalityAmbient PlacesAmbientFamilies PlacesAmbientFrame PlacesAmbientSyntax
   PasteSubstitution SliceProjectionSteps SourceSubstitution StructureSourceSubstitution.
 
 Local Lemma place_projection_sub_weaken f hid vis t :
@@ -46,21 +46,61 @@ Proof.
   unfold place_visible. now rewrite el_of_substituted_entries.
 Qed.
 
-Theorem lies_value_substitution_step f hid Z vis w :
-  star_term [] hid (Some Z) w -> val_source w = core Z ->
-  star_term [] (place_hidden f hid) (place_base f hid (Some Z))
-    (sub_value (up_sub (total entry_size hid) f) w) ->
-  let k := total entry_size vis in
-  substituted_lies_over f hid Z vis (wk k (val_total w)) (wk k (val_map w)).
+Lemma fixed_in_substitution f hid vis t :
+  fixed_in vis hid t ->
+  fixed_in (place_visible f vis hid) (place_hidden f hid) (sub (place_visible_sub f vis hid) t).
 Proof.
-  intros term base transported k. unfold k, substituted_lies_over, place_base in *.
-  destruct (star_term_projections_substitution _ _ _ _ term (up_sub (total entry_size hid) f))
-    as [total_eq map_eq].
-  rewrite !place_projection_sub_weaken, <- total_eq, <- map_eq.
+  unfold fixed_in.
+  assert (size : total entry_size (place_visible f vis hid ++ place_hidden f hid) =
+    total entry_size (vis ++ hid)).
+  {
+    rewrite !total_entry_size_app. unfold place_visible, place_hidden.
+    now rewrite !substitute_entries_size.
+  }
+  rewrite size. apply over_ctx_ambient_substitution.
+Qed.
+
+Theorem lies_fixed_substitution_step f hid Z vis S_ q :
+  over_ctx (total entry_size hid) (core Z) -> fixed_in vis hid S_ -> fixed_in vis hid q ->
+  substituted_lies_over f hid Z vis S_ q.
+Proof.
+  intros core source projection. unfold substituted_lies_over.
+  apply lies_fixed; [|now apply fixed_in_substitution|now apply fixed_in_substitution].
+  unfold place_hidden. rewrite substitute_entries_size, <- core_ambient_substitution.
+  now apply over_ctx_ambient_substitution.
+Qed.
+
+Theorem lies_value_substitution_step f hid Z vis E p :
+  slice_value_origin (place_hidden f hid) (sub (up_sub (total entry_size hid) f) Z)
+    (sub (up_sub (total entry_size hid) f) (core Z))
+    (sub (up_sub (total entry_size hid) f) E) (sub (up_sub (total entry_size hid) f) p) ->
+  substituted_lies_over f hid Z vis (wk (total entry_size vis) E) (wk (total entry_size vis) p).
+Proof.
+  intros origin. unfold substituted_lies_over.
+  rewrite !place_projection_sub_weaken.
   assert (size : total entry_size (place_visible f vis hid) = total entry_size vis).
   { unfold place_visible. apply substitute_entries_size. }
-  rewrite <- size. apply lies_value; [exact transported|].
-  now rewrite (star_term_source_substitution _ _ _ _ term), base, core_ambient_substitution.
+  rewrite <- size. apply lies_value.
+  now rewrite core_ambient_substitution in origin.
+Qed.
+
+Lemma slice_origin_el_substitution_step f hid Z i F :
+  el_of hid i = Some F ->
+  let g := up_sub (total entry_size hid) f in
+  slice_value_origin (place_hidden f hid) (sub g Z)
+    (sub g (var i)) (sub g (fam_total F)) (sub g (fam_map F)).
+Proof.
+  intros found g. unfold g.
+  destruct (protected_el_substitution f hid i F found) as [variable family].
+  pose proof (el_of_fibration_width _ _ _ found (var i)) as widths.
+  pose proof (value_projections_substitution (up_sub (total entry_size hid) f)
+    (itself (var i) F) widths) as [total_eq map_eq].
+  change (fam_total (sub_fam (up_sub (total entry_size hid) f) F) =
+    sub (up_sub (total entry_size hid) f) (fam_total F)) in total_eq.
+  change (fam_map (sub_fam (up_sub (total entry_size hid) f) F) =
+    sub (up_sub (total entry_size hid) f) (fam_map F)) in map_eq.
+  rewrite variable, <- total_eq, <- map_eq, family. apply slice_origin_el.
+  unfold place_hidden. now rewrite el_of_substituted_entries.
 Qed.
 
 Theorem lies_structure_substitution_step f hid Z vis P :

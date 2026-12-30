@@ -50,33 +50,20 @@ Qed.
 Local Definition generated_arity t :=
   match t with gen P _ => length (entries P) | _ => 0 end.
 
-Local Lemma old_core_not_total vis hid bz w :
-  star_term vis hid bz w -> vis = [] -> hid = [carrier] -> val_total w <> core old_base.
+Local Lemma old_core_not_value_origin Z N E p :
+  slice_value_origin [carrier] Z N E p -> E <> core old_base.
 Proof.
-  revert vis hid bz w.
-  fix Values 5 with (Families (vis hid : list entry) (bz : option tm) (N : tm) (F : family)
-    (valid : family_ok vis hid bz N F) {struct valid} :
-    vis = [] -> hid = [carrier] -> fam_total F <> core old_base).
-  - intros vis hid bz w valid. destruct valid as
-      [vis hid bz So t N F family | vis hid bz N F family | vis hid bz Z P m].
-    + intros _ _ same. apply (f_equal generated_arity) in same. discriminate same.
-    + apply (Families _ _ _ _ _ family).
-    + intros _ _ same. change (gen P 0 = gen (core_sg old_base) 0) in same.
-      injection same as ->.
-      match goal with
-      | over : over_core ?Z (entries (core_sg old_base)) |- _ =>
-        exact (old_core_not_over_core Z over)
-      end.
-  - intros vis hid bz N F valid. destruct valid as
-      [vis hid bz N v s G base data width | vis hid bz i F family | vis hid bz w some valid].
-    + intros -> -> same. apply old_core_mentions_carrier.
-      change (part_of G 0 = core old_base) in same. rewrite <- same.
-      apply Forall_forall with (x := part_of G 0) in data.
-      * exact data.
-      * unfold part_of. apply nth_In. rewrite width. unfold fib_size. lia.
-    + intros -> -> _. destruct i as [|[|i]]; discriminate family.
-    + intros -> ->. cbn [total] in *. change (val_total (wkv 0 w) <> core old_base).
-      rewrite wk_value_zero. exact (Values _ _ _ _ valid eq_refl eq_refl).
+  intro origin. inversion origin as
+    [hid B i F family | hid B base P term | hid B X f Y T q family]; subst.
+  - destruct i as [|[|i]]; discriminate family.
+  - intro same. change (gen P 0 = gen (core_sg old_base) 0) in same.
+    injection same as ->.
+    inversion term; subst.
+    match goal with
+    | over : over_core ?B (entries (core_sg old_base)) |- _ =>
+      exact (old_core_not_over_core B over)
+    end.
+  - intro same. apply (f_equal generated_arity) in same. discriminate same.
 Qed.
 
 Local Lemma old_core_not_over_new_base hid Z vis S q :
@@ -85,19 +72,21 @@ Local Lemma old_core_not_over_new_base hid Z vis S q :
 Proof.
   intros valid. destruct valid as
     [hid Z vis
+    |hid Z vis S q base source projection
     |hid Z vis i A carrier found type
     |hid Z vis i F q family child
-    |hid Z vis w term base
+    |hid Z vis E p origin
     |hid Z vis flip S k q child
     |hid Z vis P over placed slice
     |hid Z vis flip g N X P n x q child side
     |hid Z vis flip N X F x M G r q child fixed].
   - intros _ -> -> same. change (wk 0 (core new_base) = core old_base) in same.
     rewrite wk_zero in same. apply core_base_injective in same. discriminate same.
+  - intros -> _ -> ->. apply old_core_mentions_carrier. exact source.
   - intros _ _ _ same. discriminate same.
   - intros _ _ -> _. discriminate family.
   - intros -> _ -> same. cbn [total] in same. rewrite wk_zero in same.
-    exact (old_core_not_total _ _ _ _ term eq_refl eq_refl same).
+    exact (old_core_not_value_origin _ _ _ _ origin same).
   - intros _ _ _ same. destruct flip; apply (f_equal generated_arity) in same; discriminate same.
   - intros _ _ -> same. change (gen P 0 = gen (core_sg old_base) 0) in same.
     injection same as ->. rewrite wk_zero in over. exact (old_core_not_over_core _ over).
@@ -178,21 +167,16 @@ Proof.
   end.
 Qed.
 
-(* The raw witness in [lies_value] can insert fibration data which no
-   enclosing typing premise sees. Here even the projection is unbound. *)
+(* Signature placement leaves typing of the displayed map to formation. *)
 Theorem raw_lies_over_allows_an_unbound_projection :
   lies_over [] top [] top (var 0) /\
   ~ derivable [] (j_tm [] (var 0) (maps [top] (core top))).
 Proof.
   split.
-  - apply (lies_value [] top [] (itself (core top)
-      (Fam Cocart After [top; top; top; top; top; top; var 0; top]))).
-    + apply itself_ok, family_over.
-      * exists (core top). apply wk_zero.
-      * assert (fixed : forall t, over_ctx 0 t) by (intros t; exists t; apply wk_zero).
-        repeat constructor; apply fixed.
-      * reflexivity.
-    + reflexivity.
+  - apply lies_fixed; unfold fixed_in; cbn [app total].
+    + exists (core top). apply wk_zero.
+    + exists top. apply wk_zero.
+    + exists (var 0). apply wk_zero.
   - intros typed. apply term_derivation_iff in typed as (ps & row & _). discriminate row.
 Qed.
 

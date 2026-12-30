@@ -1,5 +1,5 @@
 #!/bin/sh
-# Require actual replay verdicts for the two Core slice regressions.
+# Require actual replay verdicts for the Core slice regressions.
 set -eu
 cd "$(dirname "$0")"
 
@@ -31,5 +31,12 @@ require_verdict() {
 }
 
 require_verdict 97-over-core 17 K 1 0 0
-# S177: kcheck accepts 99:28; until the Rocq table has the clause it is a known difference
-require_verdict 99-two-bases 28 K 0 0 1
+require_verdict 99-two-bases 28 K 1 0 0
+
+# Replay the refusal separately so each verdict has its own exact count.
+(
+  . ../rocq/env.sh
+  ONLY=99-two-bases.ktt:36 KNOWN=../rocq/Tests/replay-known.txt SIDE_FUEL=400 \
+    ../rocq/Tests/_build/replay/replay "$out/99-two-bases.rx"
+) > "$out/99-two-bases.txt" || { cat "$out/99-two-bases.txt" >&2; exit 1; }
+require_verdict 99-two-bases 36 R 0 1 0

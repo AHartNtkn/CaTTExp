@@ -1,6 +1,6 @@
 # The tensor of two first structures is a first structure
 
-*2026-12-30, thread "Learn from paper's Gray product", ledger S191. Argument level, unread. The rules used are those of `spec/kernel-summary.md`. No rule is added.*
+*2026-12-30, thread "Learn from paper's Gray product", ledger S191. Argument level, [read](reviews/gray-localisations-and-tensors-reading-2026-12-30.md): it holds. The rules used are those of `spec/kernel-summary.md`. No rule is added.*
 
 ## 0. Result
 
@@ -51,9 +51,9 @@ is a pushout of the same map for the two inclusions S ⊗ ⟦∂Dᵏ⟧ → S �
 
 If a has type ≡ and b has either type, or the other way round, a ⊠ b is an entry of type ≡ and dimension k + j. If j = 0 it is a at the points b.
 
-*Proof.* Steps 1, 3 and 4 are the same. In Step 2 let ⟦Dᵏ⟧ → ⟦Dᵏ⁻¹⟧ be the collapse of the top cell, and let j ≥ 1. A map ⟦Dᵏ⁻¹⟧ ⊗ ⟦Dʲ⟧ → C is an invertible k-cell of C/⟦Dʲ⟧. The restriction to P is its image in C/⟦∂Dʲ⟧, which is invertible too. So the claim is that a k-cell of C/⟦Dʲ⟧ whose image in C/⟦∂Dʲ⟧ is invertible is itself invertible if and only if its last component, a (k + j)-cell of C, is. This is (higher) of sheet §11 for the limit C/⟦Dʲ⟧ over C/⟦∂Dʲ⟧: cells of type ≡ lift to cells of type ≡. If b also has type ≡, then ⟦Dʲ⟧ is replaced by ⟦Dʲ⁻¹⟧. A cell of C/⟦Dʲ⁻¹⟧ is one of C/⟦Dʲ⟧ whose components at the top cell are invertible, and the same argument applies. ∎
+*Proof.* Steps 1, 3 and 4 are the same. In Step 2 let ⟦Dᵏ⟧ → ⟦Dᵏ⁻¹⟧ be the collapse of the top cell, and let j ≥ 1. A map ⟦Dᵏ⁻¹⟧ ⊗ ⟦Dʲ⟧ → C is an invertible k-cell of C/⟦Dʲ⟧. The restriction to P is its image in C/⟦∂Dʲ⟧, which is invertible too. So the claim is that a k-cell of C/⟦Dʲ⟧ whose image in C/⟦∂Dʲ⟧ is invertible is itself invertible if and only if its last component, a (k + j)-cell of C, is. This is (higher) of sheet §11 for the limit C/⟦Dʲ⟧ over C/⟦∂Dʲ⟧: cells of type ≡ lift to cells of type ≡. (That rule starts from a list of cells of type ≡ and gives one cell. The given k-cell of C/⟦Dʲ⟧ has the same components, so it is that cell, by the uniqueness (unit→) of arrows into a limit, with ⟦Dᵏ⁻¹⟧ as a further input if k ≥ 2.) If b also has type ≡, then ⟦Dʲ⟧ is replaced by ⟦Dʲ⁻¹⟧. A cell of C/⟦Dʲ⁻¹⟧ is one of C/⟦Dʲ⟧ whose components at the top cell are invertible, and the same argument applies. ∎
 
-**Corollary 2.** The tensor of more than two cellular first structures is free on the tuples, by induction. For sources that are not groupoids in the second factor there is no such statement: the shape of a would have to pass T.
+**Corollary 2.** The tensor of more than two cellular first structures is free on the tuples, by induction, if all sources in every factor but the first are groupoids. If a source T in the second factor is not a groupoid, the proof stops at Step 3: the shape of a would have to pass T.
 
 **Corollary 3 (truncated structures).** Let τ_n be the reflection onto objects whose cells above dimension n are trivial. Then maps τ_nμΔ ⊗ τ_nμΔ′ → C into an n-truncated C are the structures of Δ ⊠ Δ′ in C. *Proof.* C/V and U\C are n-truncated when C is. ∎ For the free 2-category M on a monad, Δ has the entries of a monad (a point, t, μ, η, and three cells of type ≡ in dimension 3). In a 2-category C, the pairs of dimension 3 are equations and the others above dimension 2 say nothing. This gives the list in `sketched-rows-written-out.md` §14.2: two monads, one cell ℓ, and four equations.
 

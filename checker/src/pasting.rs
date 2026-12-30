@@ -7,7 +7,7 @@ use crate::syntax::*;
 
 /// Γ ⊢ps on a closed context: in the order of the rules, or in another one
 pub fn is_pasting(st: &Store, c: CtxId) -> Result<(), String> {
-    in_rule_order(st, c).or_else(|e| if any_order(st, c) { Ok(()) } else { Err(e) })
+    in_rule_order(st, c).or_else(|e| if any_order(st, c) { Ok(()) } else { Err(format!("no order of its entries is one. In the order listed, {}", e)) })
 }
 
 /// The entries are those of a globular pasting context, in some order. The
@@ -15,6 +15,9 @@ pub fn is_pasting(st: &Store, c: CtxId) -> Result<(), String> {
 /// type of some entry, no other type over A is, and the same holds of those.
 fn any_order(st: &Store, c: CtxId) -> bool {
     let es = st.ctxs.get(c);
+    if es.is_empty() {
+        return false;
+    }
     let mut of: HashMap<TyId, Vec<u32>> = HashMap::new();
     let mut over: HashMap<TyId, Vec<(TyId, u32, u32)>> = HashMap::new();
     for (i, e) in es.iter().enumerate() {

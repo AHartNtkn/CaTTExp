@@ -12,7 +12,7 @@
 //! C/⟦D¹⟧. Vignette 212 derives each of the two forms at k = 1 from the other.)
 //!
 //! **use_k.** A cell θ of level k in the last gap of (W⃗ ▸ C) is a structure σ
-//! of Δ_k(C) on lst(W⃗). Let h := [σ] : σ → υ. For each entry e of Δ_k(C)
+//! of Δ_k(C) on W, if W⃗ is one object W. Let h := [σ] : σ → υ. For each entry e of Δ_k(C)
 //! after W, (nat) gives the cell
 //!
 //! ```text
@@ -25,6 +25,10 @@
 //! by (coh), from the datum, and then θ has it: over a generic context in which
 //! the right sides are variables, the N contract and both sides are θ
 //! (`sandwich`). The construction is the same at every k, and no rule is added.
+//!
+//! That is `one_input_inv`, for level k and maps W → C. Several inputs and levels
+//! above k go through the cube of θ (grpd3.rs): its cell of level k is curried k
+//! times, to a map followed by a cell with one input (`curried_inv`).
 
 use crate::check::Checker;
 use crate::grpd::Gen;

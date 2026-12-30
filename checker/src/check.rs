@@ -190,9 +190,8 @@ pub struct Checker {
     pub ax: crate::approx::ApproxState,
     pub surface: bool,
     pub fill_stats: crate::fill::FillStats,
-    /// S74: a declared `(C : *)^{trunc n}` of an open context elaborates to
-    /// C with grpd_{max(n+1,1)} and the filler variable fill_C (plus ctr_C at
-    /// n = −2): C ↦ (n, fill_C, ctr_C)
+    /// a cache: C ↦ (n, fill_C, ctr_C), the filler and the centre derived
+    /// from C's `Trunc(C, n)` entries by `fill_from_datum`
     pub trunc_fill: HashMap<VarId, (i32, TmId, Option<TmId>)>,
     /// the entries (n, s_C, ε_C) of a `Trunc(C, n)` datum
     pub trunc_datum: HashMap<VarId, (i32, TmId, TmId)>,

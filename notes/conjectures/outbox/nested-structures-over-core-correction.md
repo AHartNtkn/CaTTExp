@@ -1,6 +1,6 @@
 # Correction to our answer on nested structures over Core
 
-*To the formalization team, 2026-12-30. Send this only if the first version of the answer was sent before. The second version of `nested-structures-over-core-answer.md` contains all of it.*
+*To the formalization team, 2026-12-30. It corrects the first version of `nested-structures-over-core-answer.md`. The patch that comes with it replaces the earlier one.*
 
 The rule and the change to `cov_form` and `cov_step` stay the same. Three points of the text change.
 

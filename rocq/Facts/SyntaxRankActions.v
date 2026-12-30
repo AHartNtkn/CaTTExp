@@ -45,6 +45,16 @@ Proof.
   apply sum_costs_scale; [apply sum_costs_scale; auto|exact IH].
 Qed.
 
+Local Lemma prefix_charge_scales e own own' prefix prefix' :
+  own' <= own * k -> prefix' <= prefix * k ->
+  entry_prefix_charge_basis e own' prefix' <= entry_prefix_charge_basis e own prefix * k.
+Proof.
+  intros subject earlier. destruct e; cbn [entry_prefix_charge_basis].
+  all: match goal with |- S ?a <= S ?b * k => change (1+a <= (1+b)*k) end.
+  all: apply sum_costs_scale; [apply fixed_cost_scales|try assumption].
+  apply sum_costs_scale; assumption.
+Qed.
+
 Local Lemma entry_list_scales d es f :
   list_all entry entry_scales es -> variables_fit f ->
   signature_prefix_rank (entry_rank cost) (entries (tr_sg V v up f (Sg d es))) <=
@@ -54,13 +64,11 @@ Proof.
   change (signature_prefix_rank (entry_rank cost)
     (tr_entry V v up (up (total entry_size es) f) e :: entries (tr_sg V v up f (Sg d es))) <=
     signature_prefix_rank (entry_rank cost) (e :: es) * k).
-  cbn [signature_prefix_rank]. rewrite traversed_prefix_multiplier.
+  cbn [signature_prefix_rank]. rewrite traversed_prefix_multiplier, traversed_prefix_charge_basis.
   apply sum_costs_scale; [|exact IH].
   apply sum_costs_scale; [apply at_e, lift_fits, images|].
   rewrite <- Nat.mul_assoc. apply Nat.mul_le_mono_l.
-  change (1 + signature_prefix_rank (entry_rank cost) (entries (tr_sg V v up f (Sg d es))) <=
-    (1 + signature_prefix_rank (entry_rank cost) es) * k).
-  apply sum_costs_scale; [apply fixed_cost_scales|exact IH].
+  apply prefix_charge_scales; [apply at_e, lift_fits, images|exact IH].
 Qed.
 
 Local Ltac solve_scale :=

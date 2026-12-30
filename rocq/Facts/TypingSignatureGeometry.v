@@ -28,5 +28,10 @@ Lemma traversed_prefix_multiplier V v up f width d e es :
   entry_prefix_multiplier (tr_entry V v up (up width f) e) (entries (tr_sg V v up f (Sg d es))) =
   entry_prefix_multiplier e es.
 Proof.
-  unfold entry_prefix_multiplier. rewrite traversed_prefix_geometry. now destruct e.
+  unfold entry_prefix_multiplier, full_transport_declaration_limit, transported_prefix_template_limit.
+  rewrite traversed_prefix_geometry. now destruct e.
 Qed.
+
+Lemma traversed_prefix_charge_basis V v up f e own prefix :
+  entry_prefix_charge_basis (tr_entry V v up f e) own prefix = entry_prefix_charge_basis e own prefix.
+Proof. now destruct e. Qed.

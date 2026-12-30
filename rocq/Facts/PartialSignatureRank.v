@@ -32,7 +32,7 @@ Proof.
   rewrite fold_left_app. cbn [fold_left type_rank]. now rewrite IH.
 Qed.
 
-Local Lemma equality_type_rank cost A t u :
+Lemma equality_type_rank cost A t u :
   type_rank cost (eqT A t u) = 1 + type_rank cost A + term_rank cost t + term_rank cost u.
 Proof.
   unfold eqT, eq_. cbn [type_rank].

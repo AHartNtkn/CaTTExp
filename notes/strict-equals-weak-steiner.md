@@ -1,6 +1,6 @@
 # Strict and weak free objects agree on loop-free Steiner complexes
 
-*2026-12-30, thread "Learn from paper's pasting shapes". Argued here, not yet read by a second thread. The finite statements of §3 are also checked by `tools/steiner_layer_cells.py`.*
+*2026-12-30, thread "Learn from paper's pasting shapes". Argued here. [Read by a second thread](reviews/strict-equals-weak-steiner-reading-2026-12-30.md) the same day: it holds, and the sentences that the reading added are in the text. The finite statements of §§2.2 and 3 are also checked by `tools/steiner_layer_cells.py` and `tools/steiner_least_lifts.py`.*
 
 **Why this note exists.** The coherence rule is trusted because, over a pasting context, the strict free object and the weak one agree (`pseudo-vs-gray.md` Theorem 2, hypothesis (D)). We cited this from Campion ([2311.00200](https://arxiv.org/abs/2311.00200)) and Chanavat ([2603.22242](https://arxiv.org/abs/2603.22242)). A lemma in each of the two printed proofs is false (§1). The theorems themselves are not refuted, and this note proves what we use:
 
@@ -27,6 +27,8 @@ The proof of Theorem A follows Theorem 6.4.5 of Bustillo Vazquez, *The Moduli of
 
 *Counterexample.* The suspended triangle: 1-cells f₀, f₁, f₂ : x → y, 2-cells b : f₀ ⇒ f₁, c : f₁ ⇒ f₂ and d : f₀ ⇒ f₂, and a 3-cell a : d ⇛ b;c. Take the atom of a, and k = 1. Then x₂⁺ = {b, c}, which is one class because both lie in the target of a. But ⟨b⟩₁⁺ = {f₁} and x₁⁺ = {f₂}: f₁ is used up by c. ∎
 
+*Parts (1) and (2) are false too.* (2) says that ⟨a⟩ₖ⁺ is the union of the ⟨b⟩ₖ⁺ for b in ⟨a⟩ᵢ⁺. In the same example ⟨a⟩₁⁺ = {f₂}, and the union is {f₁, f₂}. (1) says that ⟨p⟩ₖ⁺ and ⟨q⟩ₖ⁺ are disjoint for different p, q in xᵢ⁺. Suspend the example once more and take k = 1: the 3-cells b and c now have the same 1-dimensional target. There Lemma 4.14 fails as well: the trivial decomposition is not in the image that it describes.
+
 It is not a corner case. The script finds the same failure in the Gray cube I³ and in D² ⊗ D². Lemma 4.14, Proposition 4.15 and Lemmas 4.16 to 4.18 use 4.13(3), and Theorems A, B and C use those.
 
 **Chanavat, Lemma 2.49(1).** Let L be a layering of U. Refining subdivisions by L is said to be monotone: u ≤ v gives û ≤ v̂.
@@ -43,13 +45,14 @@ The audits in the [repository of the book](https://github.com/pbustillo05/molecu
 
 ### 2.1 Inputs
 
-*(I1) is argued here. (I2), (I3) and the results of Steiner are cited from the literature. This thread did not open those sources again, so the second reader should compare the statements.*
+*The second reader opened every source of this section, and each says what is used.*
 
 Let B be a complete (∞,n−1)-category, seen as a reduced n-fold Segal space, and attach a set E of n-cells to it. Let W be the pushout of n-fold simplicial spaces. Write Lᵢ for Segalification in direction i.
 
-- **(I1)** *B[E] is LₙLₙ₋₁⋯L₁W, and this is already complete.* Lᵢ preserves finite products, so also fibre products over a space that is constant in direction i. In a reduced object the space of objects in direction j < i is constant in direction i. So Lᵢ keeps the Segal condition in the directions already treated, and the result is the free Segal object. *Completeness:* count the attached cells. This is a map to the n-fold bar construction of ℕ, whose part over 0 is the nerve of B. An invertible n-cell has count 0, since 0 is the only invertible element of ℕ, so it lies in B, which is complete. In the other directions nothing changes.
-- **(I2)** *Necklaces* (Barkan–Steinebrunner, Theorem A of the paper on Segalification). For a simplicial space V, the space (LV)₁ is the colimit of V(T) over the opposite of the category of necklaces T = Δ^{m₁} ∨ … ∨ Δ^{m_b}. If V has a degree in ℕ^E and the degeneracies are equivalences onto the parts with the zeros inserted, one may restrict to necklaces whose edges all have non-zero degree. These form a finite poset for each total degree.
+- **(I1)** *B[E] is LₙLₙ₋₁⋯L₁W, and this is already complete.* Lᵢ preserves finite products, so also fibre products over a space that is constant in direction i. In a reduced object the space of objects in direction j < i is constant in direction i. So Lᵢ keeps the Segal condition in the directions already treated, and the result is the free Segal object. (This is Lemma 2.15 and Proposition 2.16 of Barkan–Steinebrunner, [2301.08650](https://arxiv.org/abs/2301.08650). They warn that the order matters.) *Completeness:* count the attached cells. This is a map to the n-fold bar construction of ℕ, whose part over 0 is the nerve of B. An invertible n-cell has count 0, since 0 is the only invertible element of ℕ, so it lies in B, which is complete. In the other directions nothing changes.
+- **(I2)** *Necklaces* (Barkan–Steinebrunner, 2301.08650, Theorem A). For a simplicial space V, the space (LV)₁ is the colimit of V(T) over the opposite of the category of necklaces T = Δ^{m₁} ∨ … ∨ Δ^{m_b}. If V has a degree in ℕ^E and the degeneracies are equivalences onto the parts with the zeros inserted, one may restrict to necklaces whose edges all have non-zero degree. These form a finite poset for each total degree. *Why one may restrict:* collapsing the edges of degree 0 is a left adjoint to the inclusion of those necklaces over V, because a map of necklaces over V sends an edge of degree 0 to one of degree 0. An adjoint does not change the realization.
 - **(I3)** *Covers* (Lurie, *Higher Algebra*, Theorem A.3.1). If I → Open(Y) is such that {i : y ∈ Uᵢ} is weakly contractible for every y, then Y is the homotopy colimit of the Uᵢ.
+- **(I4)** *Two models* (Haugseng, [1604.08480](https://arxiv.org/abs/1604.08480), Corollary 4.2). n-fold Segal spaces are the same as Segal presheaves on Θₙ, before completion too. Theorem A is proved in the first model, and §§4 and 5 use it in the second.
 
 ### 2.2 Valid layerings are contractible
 
@@ -103,7 +106,7 @@ cl(x) is the closure under faces of the basis elements in the table of x. A *max
 
 Now let g ∈ ⟨a⟩ₖ⁺ with dim a > k. It is not in ⟨a⟩ₖ⁻, so some e in ⟨a⟩ₖ₊₁⁺ produces it, and nothing in ⟨a⟩ₖ₊₁⁺ consumes it. Nothing in another set does, by the last paragraph. So g ∈ xₖ⁺ by Lemma 1. The producer is unique, so the sets for different a are disjoint. An element of xₖ⁺ that nothing in xₖ₊₁⁺ produces is in xₖ⁻ too. By Lemma 3 and its mirror nothing in cl(x) consumes or produces it, so it is maximal. The statement for xₖ⁻ follows from xₖ⁻ = xₖ⁺ − ∂xₖ₊₁⁺, which is additive over the sets.
 
-(2) Let x = y ∘ₖ₋₁ z with y first. Then xⱼ^± = yⱼ^± ⊔ zⱼ^± for j ≥ k. The two parts share no element of dimension ≥ k, so each ⟨a⟩ₖ⁺ lies in one of them, and yₖ⁺ is closed under predecessors in Atₖ(x). It determines y: by (1), y contains the maximal a with ⟨a⟩ₖ⁺ ⊆ yₖ⁺, and those give all rows from k up. Conversely, let D ⊆ xₖ⁺ be closed under predecessors. By (1) it is a union of sets ⟨a⟩ₖ⁺, a in some M_D. Put yⱼ^± = Σ_{a ∈ M_D} ⟨a⟩ⱼ^± for j ≥ k, yₖ₋₁⁻ = xₖ₋₁⁻, yₖ₋₁⁺ = xₖ₋₁⁻ + ∂D, and the rows of x below. The boundary equations are linear, so they hold. The chain yₖ₋₁⁺ is non-negative, because D can be applied first in an order along ≺. So y is a cell, the complement of D gives z in the same way, and y ∘ₖ₋₁ z = x. Chains of such sets D are linear preorders. ∎
+(2) Let x = y ∘ₖ₋₁ z with y first. Then xⱼ^± = yⱼ^± ⊔ zⱼ^± for j ≥ k. *cl(y) and cl(z) share no element of dimension ≥ k:* let c of dimension j ≥ k be in both. By the proof of Lemma 3, c occurs in a j-cell with the (j−1)-boundary of y and in one with that of z. Their composite along k−1 is a cell that contains c twice, against Steiner. So each ⟨a⟩ₖ⁺ lies in one of them, and yₖ⁺ is closed under predecessors in Atₖ(x): if p ≺ q through g with q in yₖ⁺, then g is provided when y is applied, and by Lemma 1 only p provides it. It determines y: by (1), y contains the maximal a with ⟨a⟩ₖ⁺ ⊆ yₖ⁺, and those give all rows from k up. Conversely, let D ⊆ xₖ⁺ be closed under predecessors. By (1) it is a union of sets ⟨a⟩ₖ⁺, a in some M_D. Put yⱼ^± = Σ_{a ∈ M_D} ⟨a⟩ⱼ^± for j ≥ k, yₖ₋₁⁻ = xₖ₋₁⁻, yₖ₋₁⁺ = xₖ₋₁⁻ + ∂D, and the rows of x below. The boundary equations are linear, so they hold. The chain yₖ₋₁⁺ is non-negative, because D can be applied first in an order along ≺. So y is a cell, the complement of D gives z in the same way, and y ∘ₖ₋₁ z = x. Chains of such sets D are linear preorders. ∎
 
 *Example.* In the suspended triangle there is one maximal element, a. Proposition 4(1) at k = 1 says x₁⁺ = ⟨a⟩₁⁺ = {f₂}. The false lemma applied it to b, which is not maximal.
 
@@ -121,7 +124,7 @@ Let k be the largest index for which Atₖ(x) is not an equivalence relation. Fo
 
 *The lift.* Let v̂ be v with each p cut into the layers of L_p. By interchange, the t-th layer of L_w is the composite of the t-th layers of the pieces p (or identities), since both have the same set in degree l+1 and Proposition 4(2) is injective. So u ≤ v̂, and U(v̂) = v.
 
-*It is least.* Let u ≤ u′ and v ≤ U(u′). A piece q of U(u′) lies in some p, and u′ cuts it along l into pieces r₁, …, r_m. As u ≤ u′, each rᵢ lies in one layer of L_w, and these layers do not decrease with i, because a cut of w along l restricts to a cut of q. So the t-th layer of L_p is a composite of layers of the q's, and those are composites of pieces of u′. Hence v̂ ≤ u′.
+*It is least.* Let u ≤ u′ and v ≤ U(u′). A piece q of U(u′) lies in some p, and u′ cuts it along l into pieces r₁, …, r_m. As u ≤ u′, each rᵢ lies in one layer of L_w, and these layers do not decrease with i. *This is where the order matters, and where Lemma 2.49(1) goes wrong.* The end of rᵢ along l is the start of rᵢ₊₁, and it is not an identity, so some element of rᵢ in dimension l+1 is ≺ one of rᵢ₊₁ in the complex of the theta u′. The layers of L_w are composites in u′, so they are a cut of that complex, and by Proposition 4(2) a cut is closed under predecessors. So the t-th layer of L_p is a composite of layers of the q's, and those are composites of pieces of u′. Hence v̂ ≤ u′.
 
 The two maps of the statement are composites of such maps, with the trivial decomposition removed (Campion's Remark 4.20). For the contractibility, Campion's proof of 4.21 now applies, with Corollary 5 for his Lemma 1.12 and Proposition 4(2) for his 4.15. ∎
 
@@ -135,7 +138,7 @@ Let 𝒮 be the category of finite strongly loop-free unital Steiner complexes, 
 
 > **Corollary 7.** Presheaves of spaces X on 𝒮 with X(∅) = ∗ that send every attachment square to a pullback are the flagged (∞,ω)-categories, by restriction to Θ. Day convolution descends to a tensor on them that preserves colimits in each variable, and 𝒮 → Cat_ω^f is strong monoidal: ν(Λ) ⊗ ν(Λ′) ≃ ν(Λ ⊗ Λ′).
 
-This is the tensor that Campion defines, and the statement is his Corollary 3.5(2) for this site.
+This is the tensor that Campion defines, and the statement is his Corollary 3.5 for this site. It is the only biclosed one for which 𝒮 → Cat_ω^f is strong monoidal in the given way: a tensor that preserves colimits in each variable is determined by its values on 𝒮, which generates.
 
 *Proof.* *Presheaves.* Every shape in Θ is an iterated attachment of globes, so a local X restricts to a Segal presheaf RX on Θ. For C in Cat_ω^f the presheaf NC(Λ) = Map(νΛ, C) is local by Theorem A and its Remark, and RN = id. The map X → NRX given by R is an equivalence on globes. Both sides are local and every Λ is an iterated attachment of globes, so it is an equivalence. Representables are local: Map(Λ″, Λ) = Map(νΛ″, νΛ).
 
@@ -151,7 +154,7 @@ This class is not needed for pasting contexts. `limits-free-soundness.md` §1.2 
 
 > **Theorem 8** (Chanavat, Theorems 2.52 and 3.17). For a frame-acyclic molecule U that is not an atom, Sd(U) is contractible. A directed complex with frame-acyclic molecules is a homotopy polygraph.
 
-*Proof.* *Contractibility.* The lifts of Theorem 6 replace Lemma 2.49(1) in the base case of Lemma 2.50. They use Proposition 4(2) and restriction. For frame-acyclic molecules these are his Proposition 2.18 and the remark that submolecules inherit the hypothesis. The rest of his §2 stands.
+*Proof.* *Contractibility.* The lifts of Theorem 6 replace Lemma 2.49(1) in the base case of Lemma 2.50. They use Proposition 4(2) and restriction. For frame-acyclic molecules these are his Proposition 2.18 and the fact that submolecules inherit the hypothesis (Hadzihasanovic, 2404.07273, Lemma 8.1.2; Chanavat's 2.15 prints frdim U where the definition there has frdim V). A piece p of v has frame dimension ≤ k, since its maximal elements of dimension > k are maximal in U. The rest of his §2 stands.
 
 *Attaching the composites (his Proposition 3.13).* Let Q be the presheaf on Θ of quotient-free cells of U together with the spine, and Q_< the part whose principal diagram is not the whole of U. For u : θ → U in Sd(U) let ∂θ ⊂ θ be the presheaf of non-active cells. Then u is a monomorphism and u⁻¹(Q_<) = ∂θ. Look at the square from hocolim_{Sd(U)} ∂θ_u → hocolim_{Sd(U)} θ_u to Q_< → Q. Over a shape ξ, what the right side adds is the set of active cells w : ξ → U. Over w, the left side adds the realization of {u ∈ Sd(U) : the non-degenerate part w′ of w satisfies w′ ≤ u}. If w′ is not the big cell, this has the least element w′. If it is, it is Sd(U). Both are contractible, so the square is a homotopy pushout of presheaves. Each ∂θ_u → θ_u is a flagged equivalence, by the theorem for Θ (Theorem A, or Campion's Corollary 5.5). So Q_< → Q is one.
 

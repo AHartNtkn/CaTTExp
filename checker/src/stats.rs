@@ -28,9 +28,9 @@ pub struct ItemResult {
 }
 
 pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
-    let brep = |b: BrepId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>| match st.breps.get(b) {
+    let structure = |b: StructureId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>| match st.structures.get(b) {
 
-         Brep::Sig(_, es, ..) => {
+         Structure::Sig(_, es, ..) => {
             for e in es {
                 tys.push(e.ty);
             }
@@ -59,7 +59,7 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
 
         Tm::Res(_, a) => out.extend(a.iter().copied()),
         Tm::Sg(_, b, a) => {
-            brep(*b, out, tys);
+            structure(*b, out, tys);
             out.extend(a.iter().copied());
         }
 

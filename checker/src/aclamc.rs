@@ -34,11 +34,11 @@ pub(crate) struct AcLamc {
 
 impl Checker {
     /// Λ on cells into a cone with arrows: [c⃗] → [c⃗′]
-    pub(crate) fn ac_lamc(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<TmId> {
+    pub(crate) fn ac_lamc(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<TmId> {
         Ok(self.ac_lamc_parts(b, w, c, c2, m)?.phi)
     }
 
-    pub(crate) fn ac_lamc_parts(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<AcLamc> {
+    pub(crate) fn ac_lamc_parts(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<AcLamc> {
         let (_, es) = self.sig_entries(b)?;
         let n = es.len();
         if c.len() + 1 != n || c2.len() + 1 != n || m.len() + 1 != n {
@@ -374,7 +374,7 @@ impl Checker {
 
     /// betaC at an arrow entry j: the construction of `acbca.rs`, its result
     /// checked against betaC's type
-    pub(crate) fn abc_bca_arrow(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn abc_bca_arrow(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
         // the construction runs on generic cones: c⃗, c⃗′ and m⃗ become
         // variables of their types (the vertex legs' types, an arrow leg
         // c_f : c_y → c_x ; θ, and m's components between them), and its
@@ -391,7 +391,7 @@ impl Checker {
         // the diagram's arrows θ become variables too (an identity θ, or two
         // equal ones, are instances of the generic diagram)
         let gb = {
-            let Brep::Sig(last, es1, rec, stl) = self.st.breps.get(b).clone();
+            let Structure::Sig(last, es1, rec, stl) = self.st.structures.get(b).clone();
             let star = self.st.star;
             // Δ's shape: a carrier, vertices x : X → D_x, arrows
             // f : y → x ; θ_f. Each D_x and θ_f becomes a variable
@@ -439,7 +439,7 @@ impl Checker {
             if !ok {
                 return Err("betaC at an arrow entry: Δ is not a carrier with vertices X → D and arrows y → x ; θ".into());
             }
-            self.st.breps.intern(Brep::Sig(last, out, rec, stl))
+            self.st.structures.intern(Structure::Sig(last, out, rec, stl))
         };
         {
             let mut memo = HashMap::new();
@@ -506,7 +506,7 @@ impl Checker {
         Ok(e)
     }
 
-    fn abc_bca_arrow_gen(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
+    fn abc_bca_arrow_gen(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
         self.slots.clear();
         // the arrow component m_f, which [J base] keeps out of its renamed variables
         self.slots.insert("MF", m[j - 1]);
@@ -525,7 +525,7 @@ impl Checker {
     }
 
     /// betaC at a leg j: Λ(m) ▹ π_j ; β_j(c⃗′) ≡ β_j(c⃗) ; m_j
-    pub(crate) fn ac_betac_leg(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn ac_betac_leg(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
         if j == 0 {
             return Err("betaC: not at the apex".into());
         }

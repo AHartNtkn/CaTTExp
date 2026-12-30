@@ -135,7 +135,7 @@ impl Checker {
 
     /// uniq into the cone b, with its equations at the arrows by `ta_par`:
     /// [σ] ≡ k from e_v : k ; υ_v ≡ σ_v at the legs
-    pub(crate) fn ta_uniq(&mut self, b: BrepId, da: &[Option<Dat>], sg: &[TmId], k: TmId, e: &[Option<TmId>]) -> R<TmId> {
+    pub(crate) fn ta_uniq(&mut self, b: StructureId, da: &[Option<Dat>], sg: &[TmId], k: TmId, e: &[Option<TmId>]) -> R<TmId> {
         let n = da.len();
         let ups = self.sig_upsilon(b)?;
         let mut bf = vec![None; n];
@@ -156,7 +156,7 @@ impl Checker {
     }
 
     /// the data of k : W → L as a lift: k ; υ_v, and (k ◃ υ_f) ; assoc
-    fn ta_etasg(&mut self, b: BrepId, da: &[Option<Dat>], k: TmId) -> R<Vec<TmId>> {
+    fn ta_etasg(&mut self, b: StructureId, da: &[Option<Dat>], k: TmId) -> R<Vec<TmId>> {
         let ups = self.sig_upsilon(b)?;
         let (w, _) = self.ends3(k)?;
         let mut sg = vec![w];
@@ -174,7 +174,7 @@ impl Checker {
     }
 
     /// d ≡ d′ for d, d′ : u ≡ v into the cone b with 0-truncated legs
-    fn ta_eq(&mut self, b: BrepId, da: &[Option<Dat>], d: TmId, d2: TmId) -> R<TmId> {
+    fn ta_eq(&mut self, b: StructureId, da: &[Option<Dat>], d: TmId, d2: TmId) -> R<TmId> {
         let ups = self.sig_upsilon(b)?;
         let (_, u, v) = self.eq_ends(d)?;
         let sg = self.ta_etasg(b, da, v)?;
@@ -220,7 +220,7 @@ impl Checker {
 
     /// φ ≡ |e| for an arrow φ : a → b into the cone b with 0-truncated legs
     /// and any e : a ≡ b
-    fn ta_cell(&mut self, br: BrepId, da: &[Option<Dat>], phi: TmId, e: TmId) -> R<TmId> {
+    fn ta_cell(&mut self, br: StructureId, da: &[Option<Dat>], phi: TmId, e: TmId) -> R<TmId> {
         let (mt, a, b) = self.eq_ends(e)?;
         let (ws, _) = self.io(mt)?;
         let ups = self.sig_upsilon(br)?;
@@ -296,7 +296,7 @@ impl Checker {
     /// (s, ε) at n ≤ 0 of a cone with arrows. `parts` has the datum at n of
     /// each leg, by entry
     pub(crate) fn tl_arrows(&mut self, c: TmId, n: i32, parts: &[Option<(TmId, TmId, TmId)>]) -> R<(TmId, TmId)> {
-        let b = self.tl_brep(c)?;
+        let b = self.tl_structure(c)?;
         let ups = self.sig_upsilon(b)?;
         let nj = parts.len();
         // the legs' data at level 0, for the equations at the arrows
@@ -316,7 +316,7 @@ impl Checker {
             return self.ta_contr(b, c, parts, &da);
         }
         let (p, _, _) = self.pn(c, (n + 2) as u32)?;
-        let bp = self.tl_brep(p)?;
+        let bp = self.tl_structure(p)?;
         let pv = self.sig_upsilon(bp)?;
         // a^j_v : υ_v ; π_j ≡ c_j := q_j ; s_j at the two vertices of P_{n+2}
         let mut sg = vec![p];
@@ -330,7 +330,7 @@ impl Checker {
             };
             let pi = ups[j + 1];
             let (pa, _, _) = self.pn(a, (n + 2) as u32)?;
-            let ba = self.tl_brep(pa)?;
+            let ba = self.tl_structure(pa)?;
             let mut qsg = vec![p, self.comp(pv[1], pi)?, self.comp(pv[2], pi)?];
             if n == 0 {
                 for f in [3, 4] {
@@ -388,10 +388,10 @@ impl Checker {
     }
 
     /// n = −2: s := [s_j, |s_y ≡ s_x ; θ|], and ε as for a cone of legs
-    fn ta_contr(&mut self, b: BrepId, c: TmId, parts: &[Option<(TmId, TmId, TmId)>], da: &[Option<Dat>]) -> R<(TmId, TmId)> {
+    fn ta_contr(&mut self, b: StructureId, c: TmId, parts: &[Option<(TmId, TmId, TmId)>], da: &[Option<Dat>]) -> R<(TmId, TmId)> {
         let ups = self.sig_upsilon(b)?;
         let top = self.top_obj();
-        let bt = self.tl_brep(top)?;
+        let bt = self.tl_structure(top)?;
         let mut sg = vec![top];
         for (j, p) in parts.iter().enumerate() {
             let t = match p {
@@ -465,7 +465,7 @@ mod tests {
             parts.push(None);
         }
         let names: Vec<String> = (0..th.len()).map(|i| format!("a{}", i)).collect();
-        let b = ck.cone_brep_of(&es, &th, &names)?;
+        let b = ck.cone_structure_of(&es, &th, &names)?;
         let l = ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
         let (s, e) = ck.tl_arrows(l, n, &parts)?;
         let t = ck.trunc_s_ty(l, n)?;

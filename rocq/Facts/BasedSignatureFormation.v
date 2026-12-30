@@ -85,6 +85,90 @@ Proof.
   now apply ordinary_based_entries_suffix in shape.
 Qed.
 
+(* The support for a head entry is independent of how its prefix was formed. *)
+Inductive ordinary_based_head : list entry -> entry -> Prop :=
+| ordinary_head_carrier es : ordinary_based_head es carrier
+| ordinary_head_projection B es : ordinary_based_head es (proj B)
+| ordinary_head_el v s es : ordinary_based_head es (el v s)
+| ordinary_head_field A R es : of_maps A ->
+    Forall2 (operation_source es) (fst (base_type A)) R -> cov es [] None (snd (base_type A)) ->
+    ordinary_based_head es (field A R)
+| ordinary_head_over w A R es : of_maps A -> Forall2 (operation_source es) (fst (base_type A)) R ->
+    ordinary_based_head (field A R :: es) (over w).
+
+Lemma ordinary_based_supported_head es e :
+  ordinary_based_entries (e :: es) -> ordinary_based_head es e.
+Proof.
+  intros covered. inversion covered; subst; try now constructor.
+  apply ordinary_head_over; match goal with H : ordinary_based_entries (field _ _ :: _) |- _ => now inversion H end.
+Qed.
+
+Lemma ordinary_based_head_substitution f es e :
+  ordinary_based_head es e ->
+  ordinary_based_head (substitute_entries f es) (sub_entry (up_sub (total entry_size es) f) e).
+Proof.
+  intros head. destruct head as [es|B es|v s es|A R es based sources target|w A R es based sources];
+    try (now constructor).
+  - change (ordinary_based_head (substitute_entries f es)
+      (field (sub_ty (up_sub (total entry_size es) f) A) R)).
+    apply ordinary_head_field; [now apply of_maps_substitution| |].
+    + rewrite base_type_substitution by exact based. cbn [fst].
+      induction sources; cbn [sub_args map]; constructor; auto using operation_source_substitution.
+    + rewrite base_type_substitution by exact based. cbn [snd].
+      now apply (Logic.proj1 covariance_and_star_terms_ambient).
+  - rewrite substitute_entries_cons. apply ordinary_head_over; [now apply of_maps_substitution|].
+    change (Forall2 (operation_source (substitute_entries f es))
+      (fst (base_type (sub_ty (up_sub (total entry_size es) f) A))) R).
+    rewrite base_type_substitution by exact based. cbn [fst].
+    induction sources; cbn [sub_args map]; constructor; auto using operation_source_substitution.
+Qed.
+
+Lemma supported_head_component Σ Γ d es e σ τ h x y :
+  definitions_ok Σ ->
+  ordinary_based_head es e -> entry_size e = 1 ->
+  any_signature (Sg d (e :: es)) -> Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
+  derivable Σ (j_args Γ (x :: σ) (sg_ctx (e :: es))) ->
+  derivable Σ (j_args Γ (y :: τ) (sg_ctx (e :: es))) ->
+  let P := Sg d es in let ones := one_mor d es σ in
+  derivable Σ (j_ctx (morphism_frame P σ ++ Γ)) ->
+  checked_suffix_frames Σ Γ d es ->
+  checked_suffix_frames Σ (morphism_frame P σ ++ Γ) d
+    (entries (wk_sg (sg_size P + sg_mor P) P)) ->
+  derivable Σ (j_args Γ h (mor_ctx P σ τ ones)) ->
+  derivable Σ (j_args Γ ones (mor_ctx P σ σ ones)) ->
+  derivable Σ (j_ty Γ (comp_ty d es e 0 (x :: σ) (y :: τ) h ones)) /\
+  derivable Σ (j_tm Γ (one_comp d es e 0 (x :: σ) ones)
+    (comp_ty d es e 0 (x :: σ) (x :: σ) ones ones)).
+Proof.
+  intros checked shape width any premises full_src full_tgt P ones frame frames typedW morphism identity.
+  pose proof (any_signature_tail _ _ _ any) as any_tail.
+  pose proof (checked_signature_premises_tail _ _ _ _ _ premises) as premises_tail.
+  assert (split_ctx : sg_ctx (e :: es) = part_ty es e 0 :: sg_ctx es).
+  { cbn [sg_ctx]. now rewrite width. }
+  pose proof full_src as src. pose proof full_tgt as tgt.
+  rewrite split_ctx in src, tgt.
+  apply arguments_ext_iff in src as [source x_typed]. apply arguments_ext_iff in tgt as [target y_typed].
+  destruct (any_signature_entries _ any) as [bz placed].
+  destruct shape as [tail|B tail|v sign tail|A R tail maps records guard|w A R tail _ records].
+  - change (derivable Σ (j_tm Γ x star)) in x_typed.
+    change (derivable Σ (j_tm Γ y star)) in y_typed.
+    split; [|now apply object_identity_typed].
+    apply maps_formation_iff. split; [exact (term_context _ _ _ _ x_typed)|].
+    split; [exact y_typed|now constructor].
+  - assert (carrier_first : exists older, tail = carrier :: older).
+    { inversion placed as [|? ? ? ? ? ? _ head]; subst. inversion head; subst. now eexists. }
+    destruct carrier_first as [older ->].
+    destruct (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d _ checked any_tail premises_tail) as [scope display].
+    exact (projection_component_and_identity Σ Γ AnySignature bz d older B σ τ h x y
+      checked placed scope display any_tail premises_tail (Forall_inv premises) full_src full_tgt frame morphism identity).
+  - discriminate.
+  - exact (checked_field_component_and_identity Σ Γ d tail A R σ τ h x y
+      checked any premises records (covariance_after_morphism_dummies tail _ guard)
+      full_src full_tgt frame frames typedW morphism identity).
+  - exact (checked_over_component_and_identity Σ Γ d tail A R w σ τ h x y checked any premises records
+      full_src full_tgt frame frames typedW morphism identity).
+Qed.
+
 Local Lemma covered_step_component Σ Γ d es e n σ τ h x y :
   definitions_ok Σ ->
   ordinary_based_predecessors Σ d n -> length es <= n ->
@@ -126,27 +210,9 @@ Proof.
     - rewrite <- W_form. unfold W. rewrite <- (morphism_frame_width P σ).
       exact (checked_signature_premises_weaken Σ Γ F AnySignature bz_tail d es checked frame placed_tail premises_tail).
   }
-  destruct (any_signature_entries _ any) as [bz placed].
-  inversion shape as [| |B tail accepted|v s tail accepted|A R tail accepted maps records guard|w A R tail accepted];
-    subst.
-  - change (derivable Σ (j_tm Γ x star)) in x_typed.
-    change (derivable Σ (j_tm Γ y star)) in y_typed.
-    split; [|now apply object_identity_typed].
-    apply maps_formation_iff. split; [exact (term_context _ _ _ _ x_typed)|].
-    split; [exact y_typed|now constructor].
-  - assert (carrier_first : exists older, es = carrier :: older).
-    { inversion placed as [|? ? ? ? ? ? _ head]; subst. inversion head; subst. now eexists. }
-    destruct carrier_first as [older ->].
-    destruct (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d _ checked any_tail premises_tail) as [scope display].
-    exact (projection_component_and_identity Σ Γ AnySignature bz d older B σ τ h x y
-      checked placed scope display any_tail premises_tail (Forall_inv premises) full_src full_tgt frame morphism identity).
-  - discriminate.
-  - exact (checked_field_component_and_identity Σ Γ d es A R σ τ h x y
-      checked any premises records (covariance_after_morphism_dummies es _ guard)
-      full_src full_tgt frame frames typedW morphism identity).
-  - assert (records : Forall2 (operation_source tail) (fst (base_type A)) R) by now inversion accepted.
-    exact (checked_over_component_and_identity Σ Γ d tail A R w σ τ h x y checked any premises records
-      full_src full_tgt frame frames typedW morphism identity).
+  exact (supported_head_component Σ Γ d es e σ τ h x y checked
+    (ordinary_based_supported_head es e shape) width any premises full_src full_tgt
+    frame frames typedW morphism identity).
 Qed.
 
 Theorem ordinary_based_signature_morphism_formation Σ d entries0 :

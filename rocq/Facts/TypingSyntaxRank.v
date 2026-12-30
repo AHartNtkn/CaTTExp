@@ -11,6 +11,20 @@ Definition el_lift_template_limit := 16384.
 Definition el_part_limit := el_lift_template_limit * (4 * el_comma_template_limit).
 Definition el_entry_limit := fib_size * (1 + el_part_limit).
 
+(* A full value has four declaration parts. Each uses a fixed
+   composition, pullback, or inverse template. *)
+Definition full_value_entry_limit := 4 * (1 + 64 * 2048).
+
+(* A star comparison consumes two displayed boundary pairs per level.
+   The initial types are fixed templates over the family projections. *)
+Fixpoint star_comparison_budget dimensions initial :=
+  match dimensions with 0 => initial
+  | S dimensions => star_comparison_budget dimensions (32 + 4*initial)
+  end.
+
+Definition star_comparison_limit boundary_length :=
+  star_comparison_budget (Nat.div2 boundary_length) 1024 + 512.
+
 (* Prefix-dependent builders inspect earlier field boundaries and projection
    targets. Count boundary slots without counting their displayed terms. *)
 Fixpoint type_geometry (A : ty) : nat :=
@@ -129,10 +143,10 @@ with entry_rank (e : entry) : nat :=
   | proj B => 3 + term_rank B
   | over B | over_cell_first B _ => 1 + term_rank B
   | field A _ => 1 + type_rank A
-  | over_value w _ => 1 + value_rank w
+  | over_value w _ => full_value_entry_limit * (1 + value_rank w)
   | over_value_first w _ => 3 + value_rank w
   | over_cell w c i _ => 1 + sum_sizes term_rank (w :: c :: i)
-  | star_cell _ F G _ bs => 1 + value_rank F + value_rank G + faces bs
+  | star_cell _ F G _ bs => star_comparison_limit (length bs) * (1 + 3*(value_rank F + value_rank G + faces bs))
   | star_cell_first F G _ bs => 2 + length bs + value_rank F + value_rank G + faces bs
   end
 with value_rank (w : value) : nat :=

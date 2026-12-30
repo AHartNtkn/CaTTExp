@@ -8,6 +8,7 @@ Context (h : nat) (b : tm).
 Local Abbreviation U := (unfold_tm h b).
 Local Abbreviation T := (unfold_ty h b).
 Local Abbreviation H' := (unfold_hom h b).
+Local Abbreviation I' := (unfold_slot h b).
 Local Abbreviation B' := (unfold_face h b).
 Local Abbreviation Args := (unfold_args h b).
 Local Abbreviation Ctx := (unfold_ctx h b).
@@ -20,13 +21,6 @@ Local Lemma unfold_I_end_term n H end_ t :
   U (term (at_end (the_I n) end_ (Cel H t))) = term (at_end (the_I n) end_ (Cel (H' H) (U t))).
 Proof.
   pose proof (f_equal term (unfold_at_end h b (the_I n) end_ (Cel H t))) as same.
-  now rewrite unfold_the_I in same.
-Qed.
-
-Local Lemma unfold_I_arrow_term n H t :
-  U (term (at_arrow (the_I n) (Cel H t))) = term (at_arrow (the_I n) (Cel (H' H) (U t))).
-Proof.
-  pose proof (f_equal term (unfold_at_arrow h b (the_I n) (Cel H t))) as same.
   now rewrite unfold_the_I in same.
 Qed.
 
@@ -110,6 +104,72 @@ Proof.
     rewrite <- point_image. apply unfold_con_eq. now rewrite unfold_move_type, unfold_wk.
 Qed.
 
+Local Lemma unfold_arrow_move_slot_shape H :
+  arrow_move_slot (H' H) = arrow_move_slot H.
+Proof.
+  unfold arrow_move_slot. now rewrite unfold_shape_size.
+Qed.
+
+Local Lemma unfold_arrow_move_slot_fixed H :
+  I' (arrow_move_slot H) = arrow_move_slot H.
+Proof. reflexivity. Qed.
+
+Local Lemma unfold_arrow_move_end H end_ :
+  U (term (at_end (arrow_move_slot H) end_ (Cel (generic 0 H) (var (shape_size H))))) =
+  term (at_end (arrow_move_slot H) end_ (Cel (generic 0 H) (var (shape_size H)))).
+Proof.
+  pose proof (f_equal term (unfold_at_end h b (arrow_move_slot H) end_
+    (Cel (generic 0 H) (var (shape_size H))))) as same.
+  change (U (term (at_end (arrow_move_slot H) end_ (Cel (generic 0 H) (var (shape_size H))))) =
+    term (at_end (I' (arrow_move_slot H)) end_ (Cel (H' (generic 0 H)) (var (shape_size H))))) in same.
+  now rewrite unfold_arrow_move_slot_fixed, unfold_generic_fixed in same.
+Qed.
+
+Local Lemma unfold_arrow_move_telescope H :
+  Ctx (arrow_move_telescope H) = arrow_move_telescope (H' H).
+Proof.
+  unfold arrow_move_telescope. cbn zeta.
+  rewrite unfold_generic_shape, unfold_generic_context_shape, unfold_shape_size, unfold_arrow_move_slot_shape.
+  unfold unfold_ctx. rewrite map_app. fold (Ctx (generic_ctx 0 H)).
+  rewrite unfold_generic_context_fixed. cbn [map eq_ unfold_ty].
+  now rewrite !unfold_ty_of, !unfold_end_hom, !unfold_arrow_move_end,
+    !unfold_arrow_move_slot_fixed, !unfold_generic_fixed.
+Qed.
+
+Local Lemma unfold_arrow_move_type H :
+  T (arrow_move_type H) = arrow_move_type (H' H).
+Proof.
+  unfold arrow_move_type. cbn zeta.
+  rewrite unfold_arrow_move_slot_shape, unfold_generic_shape, unfold_shape_size.
+  now rewrite unfold_ty_of, unfold_tens, unfold_arrow_move_slot_fixed, unfold_generic_fixed.
+Qed.
+
+Local Lemma unfold_mv_higher I H t p k0 q k1 :
+  U (mv_higher I (Cel H t) p k0 q k1) =
+  mv_higher (I' I) (Cel (H' H) (U t)) (U p) (U k0) (U q) (U k1).
+Proof.
+  unfold mv_higher. cbn [hom_of term]. rewrite unfold_gencoh.
+  rewrite unfold_arrow_move_telescope, unfold_arrow_move_type.
+  unfold unfold_args. rewrite map_app. fold (Args (shape_args H)).
+  now rewrite unfold_shape_args.
+Qed.
+
+Lemma unfold_arrow_move I H t p k0 q k1 :
+  U (arrow_move I (Cel H t) p k0 q k1) =
+  arrow_move (I' I) (Cel (H' H) (U t)) (U p) (U k0) (U q) (U k1).
+Proof.
+  unfold arrow_move. cbn [hom_of].
+  change (faces (H' H)) with (map B' (faces H)).
+  destruct (faces H); cbn [map].
+  - change (I_at (I' I)) with (I_at I).
+    rewrite unfold_mv.
+    pose proof (fun b' => f_equal term (unfold_at_end h b I b' (Cel H t))) as ends.
+    pose proof (f_equal term (unfold_at_arrow h b I (Cel H t))) as edge.
+    cbn [unfold_cel hom_of term] in ends, edge.
+    now rewrite (ends false), (ends true), edge.
+  - apply unfold_mv_higher.
+Qed.
+
 Definition unfold_arrow_faces (bs : list (tm * tm)) := map (fun p => (U (fst p), U (snd p))) bs.
 
 Local Lemma unfold_arrow_args_length s : length (Args s) = length s.
@@ -135,7 +195,7 @@ Proof.
   - apply unfold_ty_of.
   - now rewrite unfold_eqT, unfold_ty_of, unfold_arr_end, unfold_I_end_term.
   - now rewrite unfold_eqT, unfold_ty_of, unfold_arr_end, unfold_I_end_term.
-  - now rewrite unfold_eq, unfold_tens, unfold_the_I, unfold_mv, !unfold_I_end_term, unfold_I_arrow_term.
+  - now rewrite unfold_eq, unfold_tens, unfold_arrow_move, unfold_the_I.
 Qed.
 
 Local Lemma unfold_arrow_premises Γ Xs Ys Z bs p q r :

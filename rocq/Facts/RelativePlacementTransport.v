@@ -10,7 +10,7 @@ Import ListNotations.
 
 Section Transport.
 Context (removed pad : list entry).
-Hypothesis removed_plain : Forall no_base_entry removed.
+Hypothesis removed_safe : detached_without_el removed.
 Hypothesis pad_safe : detached_prefix pad.
 
 Local Abbreviation lift es f := (up_sub (total entry_size es) f).
@@ -502,7 +502,7 @@ Proof.
     + change (length (sub_args f G) = fib_size).
       unfold sub_args. now rewrite length_map.
   - intros vis hid bz i F found f vis' hid' bz' frame.
-    destruct (placement_replacement_el _ _ _ _ _ _ _ _ _ _ _ removed_plain pad_safe frame found) as (j & moved & family).
+    destruct (placement_replacement_el _ _ _ _ _ _ _ _ _ _ _ removed_safe pad_safe frame found) as (j & moved & family).
     change (family_ok vis' hid' bz' (f i) (sub_fam f F)). rewrite moved.
     now apply family_el.
   - intros vis hid bz w some term IH k f vis' hid' bz' frame.
@@ -692,7 +692,7 @@ Proof.
     + rewrite (star_term_source_substitution _ _ _ _ term). exact source'.
   - intros hid Z i F found f hid' Z' frame.
     destruct (placement_replacement_el _ _ _ [] _ _ [] _ _ _ _
-      removed_plain pad_safe frame found) as (j & location & family).
+      removed_safe pad_safe frame found) as (j & location & family).
     pose proof (el_of_fibration_width _ _ _ found (var i)) as widths.
     destruct (value_projections_substitution f (itself (var i) F) widths) as [total map].
     change (fam_total (sub_fam f F) = sub f (fam_total F)) in total.
@@ -728,8 +728,8 @@ Proof.
 Qed.
 End Transport.
 
-Theorem covariance_after_replacing_prefix removed pad es Z :
-  Forall no_base_entry removed -> detached_prefix pad ->
+Theorem covariance_after_replacing_detached_prefix removed pad es Z :
+  detached_without_el removed -> detached_prefix pad ->
   cov (removed ++ es) [] None (wk (total entry_size removed) Z) ->
   cov (pad ++ es) [] None (wk (total entry_size pad) Z).
 Proof.
@@ -745,6 +745,16 @@ Proof.
     (replace_variables removed pad) (fun i => var (total entry_size pad + i))
     (replace_variables_at_suffix removed pad)) in relocated.
   exact relocated.
+Qed.
+
+Theorem covariance_after_replacing_prefix removed pad es Z :
+  Forall no_base_entry removed -> detached_prefix pad ->
+  cov (removed ++ es) [] None (wk (total entry_size removed) Z) ->
+  cov (pad ++ es) [] None (wk (total entry_size pad) Z).
+Proof.
+  intros plain safe covariance.
+  exact (covariance_after_replacing_detached_prefix removed pad es Z
+    (no_base_entries_detached_without_el removed plain) safe covariance).
 Qed.
 
 Theorem covariance_after_detached_prefix pad es Z :

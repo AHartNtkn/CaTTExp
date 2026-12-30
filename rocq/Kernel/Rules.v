@@ -60,7 +60,7 @@ Definition arr_part (Xs Ys : list tm) (A : tm) (bs : list (tm * tm)) (p q r : tm
   let n := length Xs in let H := arr_hom Xs Ys A bs in let I := the_I n in let C := Cel H c in
   let c0 := term (at_end I false C) in let c1 := term (at_end I true C) in
   match i with 0 => ty_of H | 1 => eqT (ty_of (arr_end n H false)) c0 p | 2 => eqT (ty_of (arr_end n H true)) c1 q
-  | _ => eq_ (tens I H p q) (mv n H c0 c1 p q (term (at_arrow I C)) k0 k1) r end.
+  | _ => eq_ (tens I H p q) (arrow_move I C p k0 q k1) r end.
 (* the residuals: the type of the part i of (f, κ) *)
 Definition res_part (lf : bool) (A C : tm) (Ws : list tm) (t : tm) (i : nat) (f : tm) : ty :=
   match i with 0 => maps Ws (resid lf A C) | _ => eqT (maps (if lf then A :: Ws else Ws ++ [A]) C) (eval_at lf A C Ws f) t end.

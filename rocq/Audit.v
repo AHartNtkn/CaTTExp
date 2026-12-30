@@ -3,17 +3,17 @@
 From CaTTExp Require Import Statements.
 From CaTTExp.Kernel Require Import Limits.
 From CaTTExp.Derived Require Import GroupoidFibration GroupoidFibrationData.
-From CaTTExp.Facts Require Import CompleteContraction CompleteRenaming CompleteSubstitution FiniteSubstitution UniqueTypes.
+From CaTTExp.Facts Require Import StructuralStatementProofs UniqueTypes.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeFormation.
 From CaTTExp.Facts Require Import BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation OpaqueConservativity.
 
-Definition proof_Thm1 : Statements.Thm1 := CompleteRenaming.renaming_and_weakening.
+Definition proof_Thm1 : Statements.Thm1 := StructuralStatementProofs.renaming_and_weakening.
 Print Assumptions proof_Thm1.
 
-Definition proof_Thm2 : Statements.Thm2 := FiniteSubstitution.finite_substitution_laws.
+Definition proof_Thm2 : Statements.Thm2 := StructuralStatementProofs.finite_substitution_laws.
 Print Assumptions proof_Thm2.
 
-Definition proof_Thm3 : Statements.Thm3 := CompleteSubstitution.complete_substitution.
+Definition proof_Thm3 : Statements.Thm3 := StructuralStatementProofs.complete_substitution.
 Print Assumptions proof_Thm3.
 
 Definition proof_Thm5 : Statements.Thm5 := UniqueTypes.unique_types.
@@ -25,10 +25,11 @@ Definition proof_Thm6_arrow : Statements.Thm6_arrow :=
   (conj ArrowFormation.arrow_at_arrow_typed
   (conj ArrowMoveZero.arrow_move_zero_typed
   (conj ArrowFormation.arrow_higher_move_typed
+  (conj ArrowFormation.arrow_move_typed
   (conj ArrowFormation.arrow_rule_formation
   (conj ArrowFormation.arrow_telescope_formation
   (conj ArrowTelescopeFormation.arrow_contraction_point_typing
-        ArrowTelescopeFormation.arrow_contraction_beta_formation))))))).
+        ArrowTelescopeFormation.arrow_contraction_beta_formation)))))))).
 Print Assumptions proof_Thm6_arrow.
 
 Definition proof_Thm6_prod : Statements.Thm6_prod :=
@@ -49,7 +50,7 @@ Print Assumptions proof_Thm6_fill.
 Definition proof_Thm6_6 : Statements.Thm6_6 := KernelSymbolFormation.kernel_symbols_formation.
 Print Assumptions proof_Thm6_6.
 
-Definition proof_Thm7 : Statements.Thm7 := CompleteContraction.contraction_no_choices.
+Definition proof_Thm7 : Statements.Thm7 := StructuralStatementProofs.contraction_no_choices.
 Print Assumptions proof_Thm7.
 
 Definition proof_Thm13 : Statements.Thm13 := OpaqueConservativity.opaque_definitions_add_no_power.

@@ -1,7 +1,7 @@
 (* A full or shortened structured row extends the checked signature prefixes. *)
 From Stdlib Require Import List Lia Arith.Wf_nat.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import BasedSignatureFormation CheckedSignaturePrefixes FirstPartMorphismPrefix LiftComponentSubstitution
+From CaTTExp.Facts Require Import BasedSignatureFormation BasedSignatureInterleaving CheckedSignaturePrefixes FirstPartMorphismPrefix LiftComponentSubstitution
   MorphismPrefixFormation MorphismTelescopeFormation OrdinaryCutEntryFormation PlacesAmbientPlacement
   PlacesAmbientSyntax RecordedSignatureSyntax RelativePlaceLookup RuleWidths SignaturePrefixes
   SignatureSourceSubstitution StructuredCutPredecessors StructuredRowFormation StructuredRowFramePlugs
@@ -11,7 +11,7 @@ Import ListNotations.
 Definition recorded_structured_row es e :=
   all_entries AnySignature [] [] None (e :: es) /\ value_entry e /\
   exists Z P r, part_sources es e 0 = [of_value (structure Z P) (Some r)] /\
-    Forall no_base_entry (source_later es r).
+    detached_without_el (source_later es r).
 
 Local Lemma value_row_morphism_width e :
   value_entry e -> 0 < mor_size e <= 2.
@@ -35,7 +35,7 @@ Proof.
         row (Logic.proj1 (value_row_morphism_width e shape))) as image.
       now rewrite exact_source in image.
     + unfold source_later. rewrite substitute_entries_length.
-      now apply StructuredRowFramePlugs.no_base_in_substituted_prefix.
+      apply detached_without_el_in_substituted_prefix; [lia|exact plain].
 Qed.
 
 Local Lemma recorded_structured_row_first_part es e :
@@ -69,16 +69,6 @@ Proof.
       ltac:(lia) exact_source plain σ_typed τ_typed frame morphism point actual generic).
 Qed.
 
-Local Lemma checked_suffix_morphisms_cons Σ d es e :
-  (forall k, checked_signature_morphism_formation Σ d (entries (wk_sg k (Sg d (e :: es))))) ->
-  checked_suffix_morphisms Σ d es -> checked_suffix_morphisms Σ d (e :: es).
-Proof.
-  intros head tail [|a later] earlier k layout.
-  - cbn [app] in layout. now subst earlier.
-  - cbn [app] in layout. injection layout as <- remaining.
-    exact (tail later earlier k remaining).
-Qed.
-
 Theorem structured_row_extends_checked_suffixes Σ d es e :
   definitions_ok Σ -> recorded_structured_row es e ->
   checked_suffix_morphisms Σ d es -> checked_suffix_morphisms Σ d (e :: es).
@@ -90,36 +80,16 @@ Proof.
   {
     induction n using lt_wf_ind.
     intros tail head rank row tail_suffixes.
-    apply checked_suffix_morphisms_cons; [|exact tail_suffixes].
-    intros k.
-    set (F := shift_variables k).
-    set (older := entries (wk_sg k (Sg d tail))).
-    set (new := sub_entry (up_sub (total entry_size tail) F) head).
-    assert (older_weak : older = substitute_entries F tail) by apply CheckedSignaturePrefixes.weakened_entries_eq.
-    rewrite CheckedSignaturePrefixes.weakened_entries_eq, substitute_entries_cons. fold F new.
-    rewrite <- older_weak.
+    apply checked_suffix_morphisms_extend; [exact tail_suffixes|].
+    intros k older new older_forms.
     assert (row_weak : recorded_structured_row older new).
-    { unfold new. rewrite older_weak. now apply recorded_structured_row_substitution. }
-    assert (older_forms : checked_suffix_morphisms Σ d older) by now apply checked_suffix_morphisms_weaken.
+    {
+      unfold older, new. rewrite CheckedSignaturePrefixes.weakened_entries_eq.
+      now apply recorded_structured_row_substitution.
+    }
     destruct (value_row_morphism_width new (Logic.proj1 (Logic.proj2 row_weak))) as [_ bound].
-    intros Γ σ τ any premises source target.
-    cbv zeta.
-    assert (source_tail : derivable Σ (j_args Γ (skipn (entry_size new) σ) (sg_ctx older))).
-    {
-      pose proof (signature_context_suffix [new] older) as layout.
-      cbn [total app] in layout. rewrite Nat.add_0_r in layout.
-      rewrite <- layout. now apply arguments_skipn.
-    }
-    assert (target_tail : derivable Σ (j_args Γ (skipn (entry_size new) τ) (sg_ctx older))).
-    {
-      pose proof (signature_context_suffix [new] older) as layout.
-      cbn [total app] in layout. rewrite Nat.add_0_r in layout.
-      rewrite <- layout. now apply arguments_skipn.
-    }
-    pose proof (older_forms [] older 0 eq_refl) as base.
-    rewrite StructureSourceSubstitution.wk_sg_zero in base.
-    destruct (base Γ _ _ (any_signature_tail _ _ _ any) (checked_signature_premises_tail _ _ _ _ _ premises)
-      source_tail target_tail) as [formed point].
+    unfold checked_signature_head_extension.
+    intros Γ σ τ any premises source target. cbv zeta. intros formed point.
     apply (checked_ordinary_entry_from_cut_components Σ Γ d older new σ τ checked bound any premises source target);
       [|exact formed|exact point].
     intro i.
@@ -150,17 +120,20 @@ Qed.
 Inductive structured_signature_entries : list entry -> Prop :=
 | structured_signature_base es : ordinary_based_entries es -> structured_signature_entries es
 | structured_signature_value es e : structured_signature_entries es ->
-  recorded_structured_row es e -> structured_signature_entries (e :: es).
+  recorded_structured_row es e -> structured_signature_entries (e :: es)
+| structured_signature_ordinary es e : structured_signature_entries es ->
+  ordinary_based_head es e -> structured_signature_entries (e :: es).
 
 Theorem structured_signature_checked_suffixes Σ d es :
   definitions_ok Σ -> structured_signature_entries es -> checked_suffix_morphisms Σ d es.
 Proof.
-  intros checked supported. induction supported as [es base|es e tail IH row].
+  intros checked supported. induction supported as [es base|es e tail IH row|es e tail IH ordinary].
   - intros later earlier k layout. apply ordinary_based_signature_morphism_formation; [exact checked|].
     apply ordinary_based_entries_weaken.
     apply (BasedSignatureFormation.ordinary_based_entries_suffix later).
     now rewrite layout.
   - exact (structured_row_extends_checked_suffixes Σ d es e checked row IH).
+  - exact (ordinary_head_extends_checked_suffixes Σ d es e checked ordinary IH).
 Qed.
 
 Theorem structured_signature_morphism_formation Σ d es :

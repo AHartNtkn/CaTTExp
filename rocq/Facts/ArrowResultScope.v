@@ -67,8 +67,7 @@ Lemma arrow_comparison_result_scope Σ Γ Xs Ys Z bs p q r :
   let n := length Xs in let I := the_I n in
   let a := arr Xs Ys Z bs p q r in let c := Cel H (a 0) in
   scoped_tm (length Γ)
-    (mv n H (term (at_end I false c)) (term (at_end I true c)) p q
-      (term (at_arrow I c)) (a 1) (a 2)) ->
+    (arrow_move I c p (a 1) q (a 2)) ->
   term_row_result_scope Σ Γ (a 3).
 Proof.
   cbn zeta. intros move. unfold term_row_result_scope. intros A ps row _ scoped _.
@@ -90,19 +89,17 @@ Proof.
   assert (located : valid_slot I H).
   { unfold valid_slot, I, H, arr_hom, the_I. cbn [base_of I_at].
     split; [discriminate|]. cbn [inputs base_of]. unfold n. rewrite length_app. cbn [length]. lia. }
-  assert (left : scoped_tm (length Γ) (term (at_end I false c))).
-  { apply (arrow_endpoint_scope (length Γ) Xs Ys Z); [reflexivity|exact H_scope|exact display]. }
-  assert (right : scoped_tm (length Γ) (term (at_end I true c))).
-  { apply (arrow_endpoint_scope (length Γ) Xs Ys Z); [reflexivity|exact H_scope|exact display]. }
-  assert (moved : scoped_tm (length Γ) (term (at_arrow I c))).
-  { exact (Logic.proj2 (at_arrow_scope (length Γ) I c located (the_I_scope (length Γ) n)
-      (conj H_scope display))). }
   pose proof display as payload. destruct payload as (_ & _ & _ & _ & p_scope & q_scope & _).
-  assert (comparison : scoped_tm (length Γ)
-    (mv n H (term (at_end I false c)) (term (at_end I true c)) p q
-      (term (at_arrow I c)) (a 1) (a 2))).
-  { exact (mv_scope (length Γ) n H (term (at_end I false c)) (term (at_end I true c)) p q
-      (term (at_arrow I c)) (a 1) (a 2) located H_scope left right p_scope q_scope moved display display). }
+  assert (comparison : scoped_tm (length Γ) (arrow_move I c p (a 1) q (a 2))).
+  { apply arrow_move_scope.
+    - reflexivity.
+    - exact located.
+    - apply the_I_scope.
+    - exact (conj H_scope display).
+    - exact p_scope.
+    - exact display.
+    - exact q_scope.
+    - exact display. }
   exact (arrow_comparison_result_scope Σ Γ Xs Ys Z bs p q r comparison A ps row derived scoped display).
 Qed.
 

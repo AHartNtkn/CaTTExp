@@ -77,7 +77,8 @@ Definition Thm5 : Prop :=
     A = B.
 
 (* Thm 6 item 5, with the arrow cases of telescope and contraction-β
-   formation. The two move clauses apply to the raw term mv. *)
+   formation. The move clauses cover arbitrary fillers and the particular
+   cylinder used in (arrow). *)
 Definition Thm6_arrow : Prop :=
   (forall Σ Γ Xs Ys Z bs p q,
     let n := length Xs in
@@ -134,6 +135,21 @@ Definition Thm6_arrow : Prop :=
     derivable Σ (j_tm Γ l (eqT B b b')) ->
     derivable Σ (j_tm Γ m (ty_of (tens I H a b))) ->
     derivable Σ (j_tm Γ (mv n H a b a' b' m k l) (ty_of (tens I H a' b')))) /\
+  (forall Σ Γ Xs Ys Z bs c p k0 q k1,
+    let n := length Xs in
+    let H := arr_hom Xs Ys Z bs in
+    let I := the_I n in
+    let C := Cel H c in
+    let A := ty_of (arr_end n H false) in
+    let B := ty_of (arr_end n H true) in
+    definitions_ok Σ ->
+    derivable Σ (j_ty Γ (ty_of H)) ->
+    derivable Σ (j_tm Γ c (ty_of H)) ->
+    derivable Σ (j_tm Γ p A) ->
+    derivable Σ (j_tm Γ q B) ->
+    derivable Σ (j_tm Γ k0 (eqT A (term (at_end I false C)) p)) ->
+    derivable Σ (j_tm Γ k1 (eqT B (term (at_end I true C)) q)) ->
+    derivable Σ (j_tm Γ (arrow_move I C p k0 q k1) (ty_of (tens I H p q)))) /\
   (forall Σ Γ Xs Ys Z bs p q r i A ps,
     definitions_ok Σ ->
     rule_tm Σ Γ (arr Xs Ys Z bs p q r i) = Some (ps, A) ->

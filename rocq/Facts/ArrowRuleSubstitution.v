@@ -235,6 +235,36 @@ Proof.
       now rewrite move_motive_substitution, sub_wk_ambient by exact based.
 Qed.
 
+Lemma mv_higher_substitution f I H t p k0 q k1 :
+  sub f (mv_higher I (Cel H t) p k0 q k1) =
+  mv_higher (sub_slot f I) (Cel (sub_hom f H) (sub f t))
+    (sub f p) (sub f k0) (sub f q) (sub f k1).
+Proof.
+  unfold mv_higher, arrow_move_telescope, arrow_move_type, arrow_move_slot.
+  cbn [hom_of term]. cbn zeta.
+  change (gap_of (sub_hom f H)) with (gap_of H).
+  now rewrite !generic_substitution, generic_ctx_substitution, !shape_size_substitution,
+    subst_gencoh, subst_args_app, <- shape_args_substitution.
+Qed.
+
+Lemma arrow_move_substitution f I H t p k0 q k1 :
+  base_of H <> None ->
+  sub f (arrow_move I (Cel H t) p k0 q k1) =
+  arrow_move (sub_slot f I) (Cel (sub_hom f H) (sub f t))
+    (sub f p) (sub f k0) (sub f q) (sub f k1).
+Proof.
+  intro based. unfold arrow_move. cbn [hom_of].
+  change (faces (sub_hom f H)) with (map (NamedTermSubstitution.subst_face f) (faces H)).
+  destruct (faces H); cbn [map].
+  - change (I_at (sub_slot f I)) with (I_at I).
+    rewrite mv_substitution by exact based.
+    pose proof (fun b => f_equal term (at_end_substitution f I b H t based)) as ends.
+    pose proof (f_equal term (at_arrow_substitution f I H t based)) as edge.
+    cbn [sub_cel hom_of term] in ends, edge.
+    now rewrite (ends false), (ends true), edge.
+  - apply mv_higher_substitution.
+Qed.
+
 (* The arrow term rule and its contraction data. *)
 
 Definition sub_arrow_faces f (bs : list (tm * tm)) :=
@@ -267,15 +297,6 @@ Proof.
   now rewrite subst_the_I in same.
 Qed.
 
-Local Lemma at_arrow_term_substitution f n H t :
-  base_of H <> None ->
-  sub f (term (at_arrow (the_I n) (Cel H t))) =
-    term (at_arrow (the_I n) (Cel (sub_hom f H) (sub f t))).
-Proof.
-  intros based. pose proof (f_equal term (at_arrow_substitution f (the_I n) H t based)) as same.
-  now rewrite subst_the_I in same.
-Qed.
-
 Lemma arr_part_substitution f Xs Ys A bs p q r i c k0 k1 :
   sub_ty f (arr_part Xs Ys A bs p q r i c k0 k1) =
     arr_part (sub_args f Xs) (sub_args f Ys) (sub f A) (sub_arrow_faces f bs)
@@ -292,8 +313,7 @@ Proof.
       by exact based. reflexivity.
   - rewrite subst_eqT, <- ty_of_substitution, arr_end_substitution, at_end_term_substitution
       by exact based. reflexivity.
-  - rewrite subst_eq_, tens_substitution, mv_substitution,
-      !at_end_term_substitution, at_arrow_term_substitution by exact based.
+  - rewrite subst_eq_, tens_substitution, arrow_move_substitution by exact based.
     now rewrite subst_the_I.
 Qed.
 

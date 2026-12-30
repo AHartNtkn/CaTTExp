@@ -132,8 +132,7 @@ impl Datum {
     pub fn parts(&self) -> &'static [&'static str] {
         match self {
             Datum::Inv(_) | Datum::Ps(_) | Datum::Mix(_) | Datum::Grpd(..) => &["c", "d"],
-            Datum::Trunc(_, -2) => &["fill", "ctr"],
-            Datum::Trunc(..) => &["fill"],
+            Datum::Trunc(..) => &["s", "e"],
         }
     }
 }

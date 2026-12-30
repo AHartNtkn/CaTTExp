@@ -443,7 +443,12 @@ impl Elab {
             }
             Datum::Trunc(c, n) => {
                 let c = self.expr(c)?;
-                if i == 0 { self.ck.fill_ty(c, *n) } else { Ok(self.ck.ctr_ty(c)) }
+                if i == 0 {
+                    self.ck.trunc_s_ty(c, *n)
+                } else {
+                    let s = part(self, "s")?;
+                    self.ck.trunc_e_ty(c, *n, s)
+                }
             }
         }
     }
@@ -502,9 +507,8 @@ impl Elab {
                 self.ck.fill_of.insert(pv, (xv, *n, i == 1));
                 let last = i + 1 == d.parts().len();
                 if last {
-                    let f = first(self)?;
-                    let ctr = if *n == -2 { Some(t) } else { None };
-                    self.ck.trunc_fill.insert(xv, (*n, f, ctr));
+                    let s = first(self)?;
+                    self.ck.trunc_datum.insert(xv, (*n, s, t));
                 }
             }
             _ => {}
@@ -1528,6 +1532,17 @@ impl Elab {
             Expr::Id(n, line) => {
                 if let Some(t) = self.lookup(n) {
                     return Ok(t);
+                }
+                // `t.fill`, `t.ctr` of a `Trunc(C, n)` binder t: notation for
+                // the filler and the centre derived from its entries (§9)
+                if let Some(base) = n.strip_suffix(".fill").or_else(|| n.strip_suffix(".ctr")) {
+                    if let Some(Tm::Var(sv)) = self.lookup(&format!("{}.s", base)).map(|t| self.ck.st.tmd(t).clone()) {
+                        if let Some((cv, m, _)) = self.ck.fill_of.get(&sv).copied() {
+                            let c = self.ck.st.var(cv);
+                            let (f, ct) = self.ck.trunc_witness(c, m).map_err(|e| format!("line {}: {}", line, e))?;
+                            return if n.ends_with(".fill") { Ok(f) } else { ct.ok_or(format!("line {}: no centre: {} is the datum of trunc {}", line, base, m)) };
+                        }
+                    }
                 }
                 if let Some(m) = self.notation.get(n) {
                     return Err(format!("line {}: {}", line, m));
@@ -2569,9 +2584,8 @@ impl Elab {
             if let Some((y, tn, is_ctr)) = self.ck.fill_of.get(&params[i]).copied() {
                 let Some(j) = params.iter().position(|p| *p == y) else { continue };
                 let Some(&yt) = qsol.get(&copy[j]) else { continue };
-                let (f, c) = self.ck.trunc_witness(yt, tn)?;
-                let w = if is_ctr { c.ok_or("internal: no centre")? } else { f };
-                qsol.insert(copy[i], w);
+                let (s, e) = self.ck.trunc_datum_of(yt, tn)?;
+                qsol.insert(copy[i], if is_ctr { e } else { s });
             }
         }
         Ok(())

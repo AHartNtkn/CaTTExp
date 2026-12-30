@@ -1,6 +1,6 @@
 # The truncations ‖A‖ₙ, n ≤ 0, are truncated
 
-*Thread "Build truncation and groupoid closure constructions", 2026-12-30, ledger S94 and S74. Every step is a checked term in `checker/vignettes/186-truncations-of-an-object.ktt`. The Rocq checker accepts 439 of the 441 items. It gave no answer in 60 seconds on the other two, which are lists of sets. No independent review yet.*
+*Thread "Build truncation and groupoid closure constructions", 2026-12-30, ledger S94 and S74. Every step is a checked term in `checker/vignettes/186-truncations-of-an-object.ktt`. The Rocq checker accepts 439 of the 441 items. It gave no answer in 60 seconds on the other two, which are lists of sets, and accepts them with a limit of 300 seconds. Parts 1 to 5 are independently reviewed (`reviews/vignette186-truncations-2026-12-30.md`). Part 6, uniqueness, answers that review's open question and is not reviewed yet.*
 
 This is (T-trunc) of spec §9.1 at n ≤ 0: a first structure whose signature gives its carrier the datum has the datum. The datum is not taken from a filler that the kernel assumes. It is built from the entries of the signature.
 

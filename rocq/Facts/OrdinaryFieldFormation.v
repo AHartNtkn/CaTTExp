@@ -124,7 +124,7 @@ Proof.
     change (length h + total entry_size es = total entry_size es + total mor_size es) in width. lia. }
   assert (widthones : length ones = total mor_size es) by apply one_mor_length.
   assert (base : base_of (view (atom_ty a)) <> None).
-  { destruct (SimultaneousWhiskDirectedTyping.map_view_base _ based) as (Xs & Z & ->). discriminate. }
+  { destruct (SimultaneousWhiskTyping.map_view_base _ based) as (Xs & Z & ->). discriminate. }
   assert (baseσ : of_maps Aσ) by now apply of_maps_substitution.
   assert (baseτ : of_maps Aτ) by now apply of_maps_substitution.
   destruct (ordinary_along_formation Σ Γ self_pull d es a σ σ ones ones x checked baseσ formedσ typedσ one_plugs) as [_ left].

@@ -4,7 +4,7 @@ From CaTTExp Require Import Statements.
 From CaTTExp.Kernel Require Import Limits.
 From CaTTExp.Derived Require Import GroupoidFibration GroupoidFibrationData.
 From CaTTExp.Facts Require Import StructuralStatementProofs UniqueTypes.
-From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeFormation.
+From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeContext.
 From CaTTExp.Facts Require Import BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation OpaqueConservativity.
 
 Definition proof_Thm1 : Statements.Thm1 := StructuralStatementProofs.renaming_and_weakening.
@@ -28,8 +28,8 @@ Definition proof_Thm6_arrow : Statements.Thm6_arrow :=
   (conj ArrowFormation.arrow_move_typed
   (conj ArrowFormation.arrow_rule_formation
   (conj ArrowFormation.arrow_telescope_formation
-  (conj ArrowTelescopeFormation.arrow_contraction_point_typing
-        ArrowTelescopeFormation.arrow_contraction_beta_formation)))))))).
+  (conj ArrowTelescopeContext.arrow_contraction_point_typing
+        ArrowTelescopeContext.arrow_contraction_beta_formation)))))))).
 Print Assumptions proof_Thm6_arrow.
 
 Definition proof_Thm6_prod : Statements.Thm6_prod :=

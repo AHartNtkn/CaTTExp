@@ -3,6 +3,7 @@ From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Checker Require Import CoherenceChoices.
 From CaTTExp.FreeStructure Require Import PlanarPieces.
+From CaTTExp.Facts Require Import RepresentedValueRowFacts.
 From CaTTExp.Facts Require Import CoherenceDecision CoherenceDomain ContractedSemanticValues
   ContractionReflexivityTyping NestedGeometricSCDefinitions NestedSemanticValues
   PieceFillers PlanarImageFunctor PlanarImageRows PlanarSemanticDiagram

@@ -1,0 +1,37 @@
+(* Existence of a represented value’s rows and transport by permutation. *)
+From Stdlib Require Import Lists.List Sorting.Permutation.
+From CaTTExp.Kernel Require Import Rules.
+From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces PlanarRowReadout.
+From CaTTExp.Facts Require Import RepresentedValues PlanarDiagramDefinitions RepresentedValueRows.
+Import ListNotations.
+
+Section Read.
+Context (Γ : list ty) (T : tree) (ambient : planar (tyat Γ) T).
+Local Abbreviation D := (tyat Γ).
+
+Theorem represented_value_rows_exists t A z (represented : represented_term_value Γ T ambient t A z) :
+  exists rows, represented_value_rows Γ T ambient t A z represented rows.
+Proof.
+  destruct represented as [X declared object|u ins out f value|u g B l r S cut bound x profile certificate
+    |u h B l r S cut bound n x y identity].
+  - exists (point_rows [GE X]). apply represented_object_rows. reflexivity.
+  - exists (point_rows (planar_map_chain D T ins out f)). apply represented_map_rows. reflexivity.
+  - exists (semantic_piece_row D T S ambient cut g bound _ x). apply represented_directed_rows. reflexivity.
+  - exists (semantic_piece_row D T S ambient cut h bound n x). apply represented_equality_rows. reflexivity.
+Qed.
+
+Lemma represented_value_rows_trans t A z (represented : represented_term_value Γ T ambient t A z) rows other :
+  represented_value_rows Γ T ambient t A z represented rows ->
+  (forall i side, Permutation (rows i side) (other i side)) ->
+  represented_value_rows Γ T ambient t A z represented other.
+Proof.
+  intros first second. destruct first as [X declared object rows read|u ins out f value rows read|
+    u g B l r S cut bound x profile certificate rows read|u h B l r S cut bound n x y identity rows read|
+    u h B l r S cut bound n x y identity rows read].
+  - apply represented_object_rows. intros i side. etransitivity; [apply read|apply second].
+  - apply represented_map_rows. intros i side. etransitivity; [apply read|apply second].
+  - apply represented_directed_rows. intros i side. etransitivity; [apply read|apply second].
+  - apply represented_equality_rows. intros i side. etransitivity; [apply read|apply second].
+  - apply represented_equality_right_rows. intros i side. etransitivity; [apply read|apply second].
+Qed.
+End Read.

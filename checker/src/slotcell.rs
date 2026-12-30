@@ -389,6 +389,23 @@ impl Checker {
         // the value of h: each place of the chain as the entry of h there
         let w = w.iter().map(|t| t.iter().map(|&l| lmap[l as usize].unwrap()).collect()).collect();
         self.slot_w.insert(h, Rc::new(w));
+        // and those of the ends of its type, lowest first
+        let (mut f, mut a) = (vec![], ty);
+        while let Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) | Ty::Eqv(b, s, u) = self.st.tyv(a) {
+            let mut two = vec![];
+            for e in [s, u] {
+                let v = self.dev_tm(&mut dev, e)?;
+                two.push(v.iter().map(|t| t.iter().map(|&l| lmap[l as usize].unwrap()).collect()).collect());
+            }
+            let u = two.pop().unwrap();
+            f.push((two.pop().unwrap(), u));
+            if self.op_parts(b).is_some() {
+                break;
+            }
+            a = b;
+        }
+        f.reverse();
+        self.slot_f.insert(h, Rc::new(f));
         Ok(info)
     }
 

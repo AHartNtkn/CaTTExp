@@ -24,7 +24,7 @@ check "B: from a ⋆ b to a padded layering, no marks" (x y : *) (f f' : x -> y)
 -- it needs the interchanger's inverse, so a mark
 fail "C: from a ⋆ b (∂⁺) to the ∂⁻-layering, unmarked" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
   : hc_plus(a, b) -> hc(a, b) := inv_l(ich(a, b))
-check "C: the same with b marked ps" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+check "C: the same with b marked ps" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') {ps_b : Ps(b)}
   : hc_plus(a, b) -> hc(a, b) := inv_l(ich(a, b))
 
 -- ---------------------------------------------------------------------------
@@ -44,7 +44,7 @@ fail coh ich_rev (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z)
 -- so `kcheck --lint-marks` finds no unneeded mark below; with
 -- `--section-all` every item receives every assumption, and the lint reports
 -- al^ps unused in the second check and Y^{grpd 1} unused in the first.
-section natural (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) (Y : *) {grpd_Y : Grpd(Y, 1)}
+section natural (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) {ps_al : Ps(al)} (Y : *) {grpd_Y : Grpd(Y, 1)}
   check "pseudo naturality, in a section"
     : hc_plus(u, al) -> hc(u, al) := inv_l(ich(u, al))
   check "a 2-cell into a 1-groupoid, same section" (W : *) (p q : W -> Y) (a : p -> q)

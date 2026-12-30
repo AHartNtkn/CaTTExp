@@ -46,7 +46,7 @@ fail "lax naturality has no inverse" (T B C : *) (x y : T -> B) (u : x -> y) (F 
   := inv_l(nat(u, al))
 
 -- pseudo: mark α ps, and (PS-fac) makes the naturality cell invertible
-check "pseudo naturality" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)
+check "pseudo naturality" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) {ps_al : Ps(al)}
   : alpha_first(u, al) -> beta_first(u, al)
   := inv_l(nat(u, al))
 
@@ -56,11 +56,11 @@ check "lax naturality at an invertible arrow" (T B C : *) (x y : T -> B) (u : x 
   := inv_r(nat(u, al))
 
 -- one-sidedness (§3.3 example (b)): the earlier factor pseudo is not enough
-fail "earlier factor pseudo is not enough" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)
+fail "earlier factor pseudo is not enough" (T B C : *) (x y : T -> B) (u : x -> y) {ps_u : Ps(u)} (F G : B -> C) (al : F -> G)
   : alpha_first(u, al) -> beta_first(u, al)
   := inv_l(nat(u, al))
 
 -- (DES) also gives the cancellation cell, the projection λ of the Inv scheme
-check "pseudo naturality, cancellation" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G)
+check "pseudo naturality, cancellation" (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) {ps_al : Ps(al)}
   : vcomp2(inv_l(nat(u, al)), nat(u, al)) -> id3(alpha_first(u, al))
   := inv_lam(nat(u, al))

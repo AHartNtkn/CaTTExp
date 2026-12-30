@@ -7,8 +7,8 @@ From CaTTExp.Facts Require Import CoherenceDecision.
 From CaTTExp.Derived Require Import GroupoidFibration GroupoidFibrationData.
 From CaTTExp.Facts Require Import StructuralStatementProofs UniqueTypes.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeContext.
-From CaTTExp.Facts Require Import BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation OpaqueConservativity.
-From CaTTExp.Facts Require Import OrdinaryLastLiftFormation ResultTypeFormation TermFormation.
+From CaTTExp.Facts Require Import BinaryProductEquations BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation OpaqueConservativity.
+From CaTTExp.Facts Require Import DisplayedPresupposition OrdinaryLastLiftFormation ResultTypeFormation TermFormation.
 
 Definition proof_Thm1 : Statements.Thm1 := StructuralStatementProofs.renaming_and_weakening.
 Print Assumptions proof_Thm1.
@@ -43,6 +43,10 @@ Print Assumptions proof_Thm6_result_types.
 Definition proof_Thm4_term : Statements.Thm4_term := ResultTypeFormation.term_presupposition.
 Print Assumptions proof_Thm4_term.
 
+Definition proof_Thm4_parts : Statements.Thm4_parts :=
+  conj DisplayedPresupposition.displayed_part_formed DisplayedPresupposition.judgment_part_formed.
+Print Assumptions proof_Thm4_parts.
+
 Definition proof_Thm6_arrow : Statements.Thm6_arrow :=
   conj ArrowFormation.arrow_tensor_formation
   (conj ArrowEndpointRules.arrow_at_end_typed
@@ -60,6 +64,10 @@ Definition proof_Thm6_prod : Statements.Thm6_prod :=
   conj BinaryProductFormation.product_symbols_formation
        BinaryProductFormation.product_rule_formation.
 Print Assumptions proof_Thm6_prod.
+
+Definition proof_Def20_binary_product_equations : Statements.Def20_binary_product_equations :=
+  BinaryProductEquations.binary_product_projection_equations_iff.
+Print Assumptions proof_Def20_binary_product_equations.
 
 Definition proof_Thm6_img : Statements.Thm6_img :=
   conj ImageSymbolFormation.image_symbols_formation

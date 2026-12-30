@@ -338,6 +338,8 @@ impl Elab {
                     Datum::Trunc(x, l) => (x, format!("trunc {}", l)),
                     Datum::Grpd(x, k) => (x, format!("grpd {}", k)),
                     Datum::Inv(x) => (x, "inv".to_string()),
+                    Datum::Ps(x) => (x, "ps".to_string()),
+                    Datum::Mix(x) => (x, "mix".to_string()),
                 };
                 if let Expr::Id(n, _) = x {
                     m.entry(n.clone()).or_default().push_str(&format!("\u{0}{} {}", base, k));
@@ -366,6 +368,8 @@ impl Elab {
                             Datum::Trunc(x, l) => (x, format!("trunc {}", l)),
                             Datum::Grpd(x, k) => (x, format!("grpd {}", k)),
                             Datum::Inv(x) => (x, "inv".to_string()),
+                    Datum::Ps(x) => (x, "ps".to_string()),
+                    Datum::Mix(x) => (x, "mix".to_string()),
                         };
                         let x = self.expr(x)?;
                         format!("{}\u{0}{} {} {:?}", n, k, i, x)
@@ -411,6 +415,18 @@ impl Elab {
                 let ac = self.ck.coh_abs(c)?;
                 Ok(self.ck.st.ty(Ty::Eqv(tx, ac, x)))
             }
+            Datum::Ps(x) | Datum::Mix(x) => {
+                let x = self.expr(x)?;
+                let b = if matches!(d, Datum::Ps(_)) { self.ck.ps_box(x)? } else { self.ck.mix_box(x)? };
+                let tb = self.ck.infer(b)?;
+                let Ty::Arr(bt, s, t) = self.ck.st.tyd(tb).clone() else { return Err("internal: □".into()) };
+                if i == 0 {
+                    return Ok(self.ck.st.ty(Ty::Eqv(bt, s, t)));
+                }
+                let c = part(self, "c")?;
+                let ac = self.ck.coh_abs(c)?;
+                Ok(self.ck.st.ty(Ty::Eqv(tb, ac, b)))
+            }
             Datum::Grpd(c, k) => {
                 if *k != 1 {
                     return Err(format!("Grpd(C, {}): the checker builds the datum of grpd_k only at k = 1 (S94)", k));
@@ -455,6 +471,22 @@ impl Elab {
                 self.ck.inv_bound.insert(pv);
                 self.ck.inv_param_of.insert(cv, (xv, false));
                 self.ck.inv_param_of.insert(pv, (xv, true));
+            }
+            Datum::Ps(x) | Datum::Mix(x) if i == 1 => {
+                let x = self.expr(x)?;
+                let Tm::Var(xv) = self.ck.st.tmd(x).clone() else {
+                    return Err("Ps(x), Mix(x) in a context: x is a variable of the context".into());
+                };
+                let c = first(self)?;
+                let Tm::Var(cv) = self.ck.st.tmd(c).clone() else { return Err("internal: datum part".into()) };
+                let (hyp, of) = if matches!(d, Datum::Ps(_)) {
+                    (&mut self.ck.ps_hyp, &mut self.ck.ps_param_of)
+                } else {
+                    (&mut self.ck.mix_hyp, &mut self.ck.mix_param_of)
+                };
+                hyp.insert(xv, (c, t));
+                of.insert(cv, (xv, false));
+                of.insert(pv, (xv, true));
             }
             Datum::Grpd(x, _) if i == 1 => {
                 let x = self.expr(x)?;
@@ -2528,6 +2560,20 @@ impl Elab {
                 qsol.insert(copy[i], if is_d { d } else { c });
                 continue;
             }
+            if let Some((y, is_d)) = self.ck.mix_param_of.get(&params[i]).copied() {
+                let Some(j) = params.iter().position(|p| *p == y) else { continue };
+                let Some(&yt) = qsol.get(&copy[j]) else { continue };
+                let (c, d) = self.ck.mix_inv(yt)?;
+                qsol.insert(copy[i], if is_d { d } else { c });
+                continue;
+            }
+            if let Some((y, is_d)) = self.ck.ps_param_of.get(&params[i]).copied() {
+                let Some(j) = params.iter().position(|p| *p == y) else { continue };
+                let Some(&yt) = qsol.get(&copy[j]) else { continue };
+                let (c, d) = self.ck.ps_inv(yt).map_err(|e| format!("{} needs Inv(□) of its argument {}: {}", self.ck.st.vars[y as usize].name, self.ck.pp(yt), e))?;
+                qsol.insert(copy[i], if is_d { d } else { c });
+                continue;
+            }
             if let Some((y, is_d)) = self.ck.grpd_param_of.get(&params[i]).copied() {
                 let Some(j) = params.iter().position(|p| *p == y) else { continue };
                 let Some(&yt) = qsol.get(&copy[j]) else { continue };
@@ -3594,7 +3640,7 @@ impl Elab {
         for i in 0..sec.len() {
             if let Type::Datum(d, _, _) = &sec[i].ty {
                 let x = match d {
-                    Datum::Inv(x) | Datum::Grpd(x, _) | Datum::Trunc(x, _) => x,
+                    Datum::Inv(x) | Datum::Ps(x) | Datum::Mix(x) | Datum::Grpd(x, _) | Datum::Trunc(x, _) => x,
                 };
                 if let Expr::Id(n, _) = x {
                     if let Some(j) = sec.iter().position(|b| &b.names[0] == n) {

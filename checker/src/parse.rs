@@ -118,6 +118,12 @@ pub enum Type {
 #[derive(Clone, Debug)]
 pub enum Datum {
     Inv(Expr),
+    /// Inv(□_x), x a cell between maps out of B, □_x its Gray cell with the
+    /// universal arrow of B: x is pseudo (sheet §6, "Notation for data")
+    Ps(Expr),
+    /// Inv(□_m) for a map m : (A, B |> Z): its square at the universal arrows
+    /// of A and of B is invertible, which is mix(A|B)
+    Mix(Expr),
     Grpd(Expr, u32),
     Trunc(Expr, i32),
 }
@@ -125,7 +131,7 @@ pub enum Datum {
 impl Datum {
     pub fn parts(&self) -> &'static [&'static str] {
         match self {
-            Datum::Inv(_) | Datum::Grpd(..) => &["c", "d"],
+            Datum::Inv(_) | Datum::Ps(_) | Datum::Mix(_) | Datum::Grpd(..) => &["c", "d"],
             Datum::Trunc(..) => &["s", "e"],
         }
     }
@@ -545,14 +551,14 @@ impl Parser {
     /// linv p}`) are gone (S94): what they stood for is entries
     fn no_marks(&mut self) -> PR<()> {
         if self.is_sym("^") {
-            return Err(format!("line {}: marks are not syntax: write the entries, as (e : Inv(x)) for an invertible x, (g : Grpd(C, 1)) for the datum of a groupoid, (t : Trunc(C, n)) for a filler", self.line()));
+            return Err(format!("line {}: marks are not syntax: write the entries, as (e : Inv(x)) for an invertible x, (e : Ps(x)) for a pseudo cell x, (g : Grpd(C, 1)) for the datum of a groupoid, (t : Trunc(C, n)) for a filler", self.line()));
         }
         Ok(())
     }
 
-    /// `Inv(x)`, `Grpd(C, k)`, `Trunc(C, n)` as the type of a binder
+    /// `Inv(x)`, `Ps(x)`, `Mix(m)`, `Grpd(C, k)`, `Trunc(C, n)` as the type of a binder
     fn datum(&mut self) -> PR<Option<Datum>> {
-        let kw = ["Inv", "Grpd", "Trunc"].into_iter().find(|k| self.is_id(k));
+        let kw = ["Inv", "Ps", "Mix", "Grpd", "Trunc"].into_iter().find(|k| self.is_id(k));
         let Some(kw) = kw else { return Ok(None) };
         if !matches!(self.toks.get(self.pos + 1).map(|x| &x.0), Some(Tok::Sym(s)) if *s == "(") {
             return Ok(None);
@@ -562,6 +568,8 @@ impl Parser {
         let x = self.expr()?;
         let d = match kw {
             "Inv" => Datum::Inv(x),
+            "Ps" => Datum::Ps(x),
+            "Mix" => Datum::Mix(x),
             _ => {
                 self.expect(",")?;
                 let n = match self.next() {
@@ -835,7 +843,7 @@ pub fn idents_ty(t: &Type, out: &mut Vec<String>) {
         Type::Star => {}
         Type::Of(e) => idents_expr(e, out),
         Type::Datum(d, i, n) => {
-            let (Datum::Inv(x) | Datum::Grpd(x, _) | Datum::Trunc(x, _)) = d;
+            let (Datum::Inv(x) | Datum::Ps(x) | Datum::Mix(x) | Datum::Grpd(x, _) | Datum::Trunc(x, _)) = d;
             idents_expr(x, out);
             out.extend(d.parts()[..*i].iter().map(|s| format!("{}.{}", n, s)));
         }

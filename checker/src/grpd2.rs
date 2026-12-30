@@ -158,6 +158,11 @@ impl Checker {
     /// mv2: m : s → t moved along kf : f ≡ f₂, kg : g ≡ g₂ and ks : mv(s; kf,
     /// kg) ≡ s₂, kt : mv(t; kf, kg) ≡ t₂
     pub(crate) fn mv2_ctx(&mut self, g: &mut Gen, n: usize) -> R<Vec<TmId>> {
+        self.mv2_ctx_gap(g, n, n)
+    }
+
+    /// the same for cells in the gap q of maps with n inputs
+    fn mv2_ctx_gap(&mut self, g: &mut Gen, n: usize, q: usize) -> R<Vec<TmId>> {
         let (_, _, mt) = self.gmaps(g, n);
         let f = g.v(self, "f", mt);
         let f2 = g.v(self, "f2", mt);
@@ -167,8 +172,8 @@ impl Checker {
         let g2 = g.v(self, "g2", mt);
         let kgt = self.st.ty(Ty::Eqv(mt, gg, g2));
         let kg = g.v(self, "kg", kgt);
-        let ct = self.st.arr(mt, f, gg);
-        let ct2 = self.st.arr(mt, f2, g2);
+        let ct = self.gap_cell(n, q, mt, f, gg);
+        let ct2 = self.gap_cell(n, q, mt, f2, g2);
         let s = g.v(self, "s", ct);
         let s2 = g.v(self, "s2", ct2);
         let ms = self.mv(s, kf, kg)?;
@@ -184,9 +189,14 @@ impl Checker {
         Ok(vec![kf, kg, ks, kt, m, s2, t2])
     }
 
-    fn h_mv2(&mut self, n: usize) -> R<HeadId> {
+    /// the type of cells a → b in the gap q of maps with n inputs
+    pub(crate) fn gap_cell(&mut self, n: usize, q: usize, mt: TyId, a: TmId, b: TmId) -> TyId {
+        if n == q { self.st.arr(mt, a, b) } else { self.st.ty(Ty::Gap(q as u32, mt, a, b)) }
+    }
+
+    fn h_mv2(&mut self, n: usize, q: usize) -> R<HeadId> {
         let mut g = Gen { vs: vec![] };
-        let v = self.mv2_ctx(&mut g, n)?;
+        let v = self.mv2_ctx_gap(&mut g, n, q)?;
         let (s2, t2) = (v[5], v[6]);
         let (ct2, _, _) = self.cell_of(s2)?;
         let _ = ct2;
@@ -211,7 +221,9 @@ impl Checker {
     pub(crate) fn mv2_at(&mut self, kf: TmId, kg: TmId, ks: TmId, kt: TmId, m: TmId) -> R<TmId> {
         let args = self.mv2_args(kf, kg, ks, kt, m)?;
         let n = args.len() - 14;
-        let h = self.h_mv2(n)?;
+        let tm = self.infer(m)?;
+        let q = self.cell_gap(tm)? as usize;
+        let h = self.h_mv2(n, q)?;
         self.coh_at(h, args)
     }
 
@@ -857,7 +869,7 @@ impl Checker {
     }
 
     /// (S-conj): Inv(x) and k : x ≡ y give Inv(y)
-    fn sconj(&mut self, inv: (TmId, TmId), k: TmId) -> R<(TmId, TmId)> {
+    pub(crate) fn sconj(&mut self, inv: (TmId, TmId), k: TmId) -> R<(TmId, TmId)> {
         let d = self.etr_any(inv.1, k)?;
         Ok((inv.0, d))
     }
@@ -865,7 +877,7 @@ impl Checker {
     /// Inv of an operation whose top cell y has the Inv just derived: y's
     /// entry is put in the memo only for this call, so that Inv of y
     /// elsewhere does not depend on the order in which cells were met
-    fn inv_with(&mut self, x: TmId, y: TmId, iy: (TmId, TmId)) -> R<(TmId, TmId)> {
+    pub(crate) fn inv_with(&mut self, x: TmId, y: TmId, iy: (TmId, TmId)) -> R<(TmId, TmId)> {
         // every entry made while y's entry is in place may depend on it,
         // so the memo is put back as it was
         let saved = self.invcoh_memo.clone();

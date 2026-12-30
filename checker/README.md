@@ -50,24 +50,18 @@ A `let` is an item like a check: its context, its type and its elaborated body
 used it). Each file exports its own lets, not those of the files it imports, and
 the summary of `cross-check.sh` ends with how many lets were exported.
 
-Result on 2026-12-30, with the lets of every file (S176): 41,124 items accepted by
-both, 258 refused by both, 18 where the two differ (all listed in
-`rocq/Tests/replay-known.txt`), and 82 without an answer from the table in 20
-seconds (44 different ones).
-Those that differ are S178: items that use the grpd₁ datum, and 4 of vignette 166.
-Vignettes 167 to 173 came later. With 166, which was changed, they have 67 items that
-differ, and these are listed under S178 too.
-In that run 2,838 of the 2,862 lets were exported; the others were a cell in a slot
-beside other maps, or a former the table does not have. The first case is exported
-since later that day (S180), and so are opaque blocks (S186). Vignettes 163, 167, 168,
-170 to 173 and 176 to 179 export all their lets, with no item that differs, and no item
-is listed in `replay-known.txt` now (S178). The opaque files are in the list
+Result on 2026-12-30, on all 178 files, with vignettes 177 and 179 (PR 4584): 58,537
+items accepted by both, 284 refused by both, none where the two differ (`replay-known.txt`
+lists none), and 86 without an answer from the table in 20 seconds (51 different ones).
+3,467 of the 3,469 lets are exported; the other two, of `24-sources`, use a former that
+the table does not have. The run took 30 minutes with four files at a time in 16 GB. The opaque files are in the list
 with their lets. A vignette that imports `client.ktt` exports its lets too, and
 vignette 100 exports the lets of `core.ktt`, which cannot be checked alone. A check or let under a grpd₁ datum is exported with that datum,
 and a variable's Inv is written as the derivation from it. A coherence that several
 files import is counted in each, and so is an item without an answer. Most items
 without an answer are large bodies of vignettes 100 to 164 that take longer than
-20 seconds. All of them are accepted by both when given up to 8 minutes (S170).
+20 seconds. Those of the run for S170 and those of
+vignettes 165 to 179 are accepted by both when given up to 8 minutes.
 `ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
 seconds and 9 GB for each.
 
@@ -137,23 +131,29 @@ legs in another order than on the sheet.
   derived from them (`fill_from_datum` in `src/check.rs`): at n = −1 and −2
   the filler is the underlying cell of a chain of cells of type ≡, so it is
   invertible; at n = 0 too, since both arrows f, g of P₂(C) are ≡ to one
-  underlying cell (`tz_flat` in `src/tlimzero.rs`). They may stand in the context of a check, a
+  underlying cell (`tz_flat` in `src/tlimzero.rs`);
+  `(e : Ps(t))` for the two entries of Inv(□_t), the sheet's `ps`, t : F → G
+  between maps B → C; `(e : Mix(m))` for the two entries of Inv(□_m), the
+  sheet's `mix(A|B)`, m : (A, B ▸ Z). They may stand in the context of a check, a
   let or a section, not in a coherence's pasting context, which has no
   entries for them. Inv of a term is built, never read: a variable has it
   from its `Inv(x)` entries, a coherence by (coh) over a mixed context, a
   cell of level 1 or 2 in the last gap into an object with a grpd₁ datum by
   use₁ (`src/grpd.rs`, `src/grpd2.rs`, vignettes 72, 74), the cone cells β
   and η by their constructions, Λ on cells into a cone of legs from its
-  legs (`src/laminv.rs`, vignette 181), and an opaque head from the two further
+  legs (`src/laminv.rs`, vignette 181), an interchanger y ⊗ t or a square
+  of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
+  map m is composed of (`src/ps.rs`, vignette 183), a multimap composite
+  around one cell from that cell, and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
-  use from the argument: its Inv, its grpd₁ datum or its `Trunc` datum. For
+  use from the argument: its Inv, its grpd₁ datum, its Inv(□) or its `Trunc` datum. For
   n ≤ 0 that is a variable's own entries, raised to n by T-cum
   (`src/trunccum.rs`), or at a limit, with or without arrows, the datum built from the
   legs' (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, `src/tlimarr.rs`, vignette 182). Every use of a
   filler is a term derived from the datum, above level 0 by registered T-cum
-  lemmas (K24), and the kernel checks its type. Not built, so refused (S94): `ps` and `mix`
-  (Inv(□_r)), `linv p`, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
+  lemmas (K24), and the kernel checks its type. Not built, so refused (S94):
+  Inv(□_t) for t, and Inv of y ⊗ t for y, of dimension above 2, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
   gaps, a datum for an object that is a former (ℕ, a limit with arrows),
   T-lim at n ≥ 1, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
   development takes what it needs as entries of its context.
@@ -457,7 +457,7 @@ end S
   the component c of the identity morphism, with the components at El named `X`,
   `F.E`, `F.p`, `F.i`, `F.j`. `family(N; 8 parts; cart, before)` is a family
   given by its parts.
-- Data: `(e : Inv(f))`, `(g : Grpd(C, 1))`, `(t : Trunc(C, n))` (n ≥ −2), with parts `e.c`, `e.d`, `g.c`, `g.d`, `t.s`, `t.e` (and the derived `t.fill`, `t.ctr`). There are no marks: `^…` is refused with a note that says which entry to write.
+- Data: `(e : Inv(f))`, `(g : Grpd(C, 1))`, `(t : Trunc(C, n))` (n ≥ −2), `(e : Ps(t))`, `(e : Mix(m))`, with parts `e.c`, `e.d`, `g.c`, `g.d`, `t.s`, `t.e` (and the derived `t.fill`, `t.ctr`). There are no marks: `^…` is refused with a note that says which entry to write.
 - Sections (spec Q3.3 D): `section S (assumptions…)` … `end S`. Each `check` and `let` inside receives the assumptions it names, closed under dependency (used-only scoping), prepended to its context; in a `let` they are implicit parameters.
 - Errors print terms as the definitions the author applied (`hc_plus(a, b)`), and a failed side condition reports both supports, the failed clause, and whether the reversed type is accepted (Q2.3, `notes/surface-decisions.md`).
 - Heads take their locally maximal variables as explicit arguments; the

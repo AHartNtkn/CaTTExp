@@ -59,6 +59,7 @@ is taken by main or by an open PR renames its file before merging.
 | 251–259 | inner gaps, continued: the triangle, the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
 | 260 | the grpd_k datum of a cone of legs, k ≥ 2 | thread "Build higher groupoid conditions" |
 | 261 | closed loops as words, for `--canon` | "Compute closed terms to canonical form" |
+| 262–269 | attached directed cells, continued: maps of families over an attached arrow, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
 
 ## The second check
 

@@ -40,12 +40,12 @@ pub(crate) struct LamcParts {
     pub(crate) l2: TmId,
     pub(crate) lt: Vec<TmId>,
     pub(crate) p: Vec<TmId>,
-    pub(crate) bi: BrepId,
+    pub(crate) bi: StructureId,
 }
 
 impl Checker {
     /// the targets A_j of a discrete cone, or None
-    pub(crate) fn cone_legs(&self, b: BrepId) -> Option<Vec<TmId>> {
+    pub(crate) fn cone_legs(&self, b: StructureId) -> Option<Vec<TmId>> {
         let legs = self.cone_legs_raw(b)?;
         // review A-2: a leg's target is over Γ
         if legs.iter().any(|&a| self.bvar_free_ro(a)) {
@@ -64,8 +64,8 @@ impl Checker {
         }
     }
 
-    fn cone_legs_raw(&self, b: BrepId) -> Option<Vec<TmId>> {
-        let Brep::Sig(true, es, _, st) = self.st.breps.get(b) else { return None };
+    fn cone_legs_raw(&self, b: StructureId) -> Option<Vec<TmId>> {
+        let Structure::Sig(true, es, _, st) = self.st.structures.get(b) else { return None };
         if !st.is_empty() || es.is_empty() || es[0].ty != self.st.star {
             return None;
         }
@@ -81,9 +81,9 @@ impl Checker {
 
     /// the cone Last{ (W : *) (a_v : W -> A_v) … } of a discrete diagram,
     /// with its vertex names
-    pub(crate) fn cone_brep(&mut self, th: &[TmId], names: &[String]) -> R<BrepId> {
+    pub(crate) fn cone_structure(&mut self, th: &[TmId], names: &[String]) -> R<StructureId> {
         let es = vec![Entry { ty: self.st.star }; th.len()];
-        self.cone_brep_of(&es, th, names)
+        self.cone_structure_of(&es, th, names)
     }
 
     /// the cone of a diagram of dimension ≤ 2 with lax cells (sheet §6):
@@ -92,7 +92,7 @@ impl Checker {
     /// f : x → y and the 2-cells α : u → v of the diagram, u and v paths from
     /// x to y (`cone_path`). The diagram's entries are in level form and θ
     /// is its image, one term per entry
-    pub(crate) fn cone_brep_of(&mut self, es: &[Entry], th: &[TmId], names: &[String]) -> R<BrepId> {
+    pub(crate) fn cone_structure_of(&mut self, es: &[Entry], th: &[TmId], names: &[String]) -> R<StructureId> {
         let star = self.st.star;
         let wv = self.st.fresh_var("W", star);
         let wt = self.st.var(wv);
@@ -142,8 +142,8 @@ impl Checker {
         if !al.contains(&nm) {
             al.push(nm.clone());
         }
-        self.st.brep_names.entry(b).or_insert(nm);
-        self.check_brep(b)?;
+        self.st.structure_names.entry(b).or_insert(nm);
+        self.check_structure(b)?;
         self.sig_table(b)?;
         Ok(b)
     }
@@ -210,15 +210,15 @@ impl Checker {
     /// a limit, or any last structure of one carrier W whose other entries
     /// are legs W → A, A fixed, and cells between maps out of W: the number
     /// of its entries. Formation, legs, (lift) and β at a leg need no more
-    pub(crate) fn lim_check(&mut self, b: BrepId) -> R<usize> {
+    pub(crate) fn lim_check(&mut self, b: StructureId) -> R<usize> {
         if !self.is_lim(b) {
             return Err("a limit: a last signature with one carrier W, legs W → A and cells between maps out of W".into());
         }
         Ok(self.sig_entries(b)?.1.len())
     }
 
-    pub(crate) fn is_lim(&mut self, b: BrepId) -> bool {
-        let Brep::Sig(true, es, _, st) = self.st.breps.get(b).clone() else { return false };
+    pub(crate) fn is_lim(&mut self, b: StructureId) -> bool {
+        let Structure::Sig(true, es, _, st) = self.st.structures.get(b).clone() else { return false };
         let star = self.st.star;
         if !st.is_empty() || es.first().map_or(true, |e| e.ty != star) {
             return false;
@@ -240,7 +240,7 @@ impl Checker {
     }
 
     /// a discrete cone: a last signature W, a_1 : W → A_1, …, a_n : W → A_n
-    pub(crate) fn cone_check(&mut self, b: BrepId) -> R<usize> {
+    pub(crate) fn cone_check(&mut self, b: StructureId) -> R<usize> {
         let (last, es) = self.sig_entries(b)?;
         let star = self.st.star;
         if !last || es.is_empty() || es[0].ty != star {
@@ -264,13 +264,13 @@ impl Checker {
     /// det_j : (1 ; σ_j)⟨h⟩ ≡ 1 ; σ_j for h : σ → τ given before j, the
     /// target of entry j fixed: (nat) at C′(τ⃗, h⃗) := (p⟨h⟩ ≡ p) with p := 1 ; σ_j,
     /// whose value at h = 1_σ is (nat-β)
-    pub(crate) fn cone_det(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn cone_det(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: &[TmId], j: usize) -> R<TmId> {
         self.cone_det_at(b, sg, tau, h, j, false)
     }
 
     /// as `cone_det`; with `post`, entry j's target is the carrier at entry
     /// 0 and the cell is p⟨h⟩ ≡ h_X ; p, from (nat-β) and a unit law
-    pub(crate) fn cone_det_at(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], j: usize, post: bool) -> R<TmId> {
+    pub(crate) fn cone_det_at(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: &[TmId], j: usize, post: bool) -> R<TmId> {
         let (_, es) = self.sig_entries(b)?;
         let star = self.st.star;
         let lhs_ty = self.sig_mor_ty(b, sg, tau, h, j)?;
@@ -324,7 +324,7 @@ impl Checker {
     }
 
     /// [σ] at every entry, and υ
-    fn cone_lifts(&mut self, b: BrepId, sg: &[TmId], n: usize) -> (Vec<TmId>, Vec<TmId>) {
+    fn cone_lifts(&mut self, b: StructureId, sg: &[TmId], n: usize) -> (Vec<TmId>, Vec<TmId>) {
         let lifts = (0..n).map(|k| self.st.tm(Tm::Sg(SgK::Lift(k as u32), b, sg.to_vec()))).collect();
         let ups = (0..n).map(|k| {
             let kk = if k == 0 { SgK::Car(0) } else { SgK::Up(k as u32) };
@@ -334,7 +334,7 @@ impl Checker {
     }
 
     /// e_j : [σ]_W ; υ_j ≡ σ_j
-    pub(crate) fn cone_beta_eq(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn cone_beta_eq(&mut self, b: StructureId, sg: &[TmId], j: usize) -> R<TmId> {
         let n = self.lim_check(b)?;
         if j >= n || self.cone_legs_at(b, j).is_none() {
             return Err("β of a cone: at a leg".into());
@@ -355,12 +355,12 @@ impl Checker {
 
     /// (unit) at C := ([σ]_W ≡ h_W), p := refl: [σ]_W ≡ k for any k with
     /// e_j : k ; υ_j ≡ σ_j at each leg
-    pub(crate) fn cone_uniq(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[TmId]) -> R<TmId> {
+    pub(crate) fn cone_uniq(&mut self, b: StructureId, sg: &[TmId], k: TmId, e: &[TmId]) -> R<TmId> {
         Ok(self.cone_uniq_parts(b, sg, k, e)?.0)
     }
 
     /// uniq, with its C and h⃗
-    fn cone_uniq_parts(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[TmId]) -> R<(TmId, TyId, Vec<TmId>)> {
+    fn cone_uniq_parts(&mut self, b: StructureId, sg: &[TmId], k: TmId, e: &[TmId]) -> R<(TmId, TyId, Vec<TmId>)> {
         let n = self.cone_check(b)?;
         if e.len() + 1 != n {
             return Err("internal: cone_uniq".into());
@@ -397,7 +397,7 @@ impl Checker {
     }
 
     /// η : [h ; υ⃗]_W ≡ h
-    pub(crate) fn cone_eta_eq(&mut self, b: BrepId, h: TmId) -> R<TmId> {
+    pub(crate) fn cone_eta_eq(&mut self, b: StructureId, h: TmId) -> R<TmId> {
         if self.is_arrow_cone(b) {
             return self.ac_eta_eq(b, h);
         }
@@ -555,18 +555,18 @@ impl Checker {
     }
 
     /// Λ on cells into a cone: [c⃗] → [c⃗′] from m_j : c_j → c′_j
-    pub(crate) fn cone_lamc(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<TmId> {
+    pub(crate) fn cone_lamc(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<TmId> {
         let phi = self.cone_lamc_parts(b, w, c, c2, m)?.phi;
         self.cone_lamc_of.insert(phi, (b, w, c.to_vec(), c2.to_vec(), m.to_vec()));
         Ok(phi)
     }
 
     /// the pieces of Λ on cells, for its Inv (laminv.rs)
-    pub(crate) fn cone_lamc_view(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<LamcParts> {
+    pub(crate) fn cone_lamc_view(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<LamcParts> {
         self.cone_lamc_parts(b, w, c, c2, m)
     }
 
-    fn cone_lamc_parts(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<LamcParts> {
+    fn cone_lamc_parts(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<LamcParts> {
         let n = self.cone_check(b)?;
         let legs = self.cone_legs(b).ok_or("internal: cone_lamc")?;
         if c.len() + 1 != n || c2.len() + 1 != n || m.len() + 1 != n {
@@ -589,8 +589,8 @@ impl Checker {
         let mty = self.st.multi([ws.clone(), vec![icar]].concat(), xt);
         let es = vec![Entry { ty: star }, Entry { ty: self.st.close_ty(mty, &[xv]) }];
         let tb = self.sig_mk(false, es);
-        self.st.brep_names.entry(tb).or_insert(vec!["X".into(), "m".into()]);
-        self.check_brep(tb)?;
+        self.st.structure_names.entry(tb).or_insert(vec!["X".into(), "m".into()]);
+        self.check_structure(tb)?;
         self.sig_table(tb)?;
         let tcar = self.st.tm(Tm::Sg(SgK::Car(0), tb, vec![]));
         let um = self.st.tm(Tm::Sg(SgK::Up(1), tb, vec![]));
@@ -1302,7 +1302,7 @@ impl Checker {
 
     /// Lk : (uniq(σ, k, e⃗) ▹ π_j)⁻¹ ; e_j(σ) ≡ e_j, by (unit) at the type of
     /// that ≡, with (unit-β) and L1b at the lift
-    pub(crate) fn cone_lk(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn cone_lk(&mut self, b: StructureId, sg: &[TmId], k: TmId, e: &[TmId], j: usize) -> R<TmId> {
         let n = self.cone_check(b)?;
         let (_, c0, h) = self.cone_uniq_parts(b, sg, k, e)?;
         let (lifts, ups) = self.cone_lifts(b, sg, n);
@@ -1357,7 +1357,7 @@ impl Checker {
 
     /// Lk for a cone with arrows, at a leg j: (ac_uniq(σ, k, e⃗, B⃗) ▹ π_j)⁻¹ ;
     /// e_j(σ) ≡ e_j, the same (unit) argument as cone_lk
-    pub(crate) fn ac_lk(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[Option<TmId>], bf: &[Option<TmId>], j: usize) -> R<TmId> {
+    pub(crate) fn ac_lk(&mut self, b: StructureId, sg: &[TmId], k: TmId, e: &[Option<TmId>], bf: &[Option<TmId>], j: usize) -> R<TmId> {
         let n = self.sig_entries(b)?.1.len();
         let ej = e[j - 1].ok_or("internal: Lk at a leg")?;
         let (_, c0, h) = self.ac_uniq_parts(b, sg, k, e, bf)?;
@@ -1422,7 +1422,7 @@ impl Checker {
 
     /// betaC at leg j (an entry of the cone, from 1), as a cell of type ≡:
     /// vcomp(LamC ▹ π_j, β_j(c⃗′)) ≡ vcomp(β_j(c⃗), m_j)
-    pub(crate) fn cone_betac_eq(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn cone_betac_eq(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
         let n = self.cone_check(b)?;
         if j == 0 || j >= n {
             return Err("β of Λ on cells into a cone: at a leg".into());
@@ -1661,7 +1661,7 @@ impl Checker {
     }
 
     /// apl(η_u, π_j) ≡ e_j(u ; π⃗), from Lk at e⃗ := refl
-    pub(crate) fn cone_eta_leg(&mut self, b: BrepId, u: TmId, j: usize) -> R<(TmId, TmId)> {
+    pub(crate) fn cone_eta_leg(&mut self, b: StructureId, u: TmId, j: usize) -> R<(TmId, TmId)> {
         let n = self.cone_check(b)?;
         let (_, ups) = self.cone_lifts(b, &[], n);
         let (_, w, _) = { let t = self.infer(u)?; self.arr_parts(t, "cone")? };
@@ -1682,7 +1682,7 @@ impl Checker {
 
     /// Λ on cells between u, v : V → L, from m_j : u ; π_j → v ; π_j, and
     /// the parts for its β
-    pub(crate) fn cone_lamcu_parts(&mut self, b: BrepId, u: TmId, v: TmId, m: &[TmId]) -> R<(TmId, LamcParts, TmId, TmId)> {
+    pub(crate) fn cone_lamcu_parts(&mut self, b: StructureId, u: TmId, v: TmId, m: &[TmId]) -> R<(TmId, LamcParts, TmId, TmId)> {
         let n = self.cone_check(b)?;
         let (_, ups) = self.cone_lifts(b, &[], n);
         let (_, w, _) = { let t = self.infer(u)?; self.arr_parts(t, "Λ on cells")? };
@@ -1701,12 +1701,12 @@ impl Checker {
         Ok((phi, lp, k0, k1))
     }
 
-    pub(crate) fn cone_lamcu(&mut self, b: BrepId, u: TmId, v: TmId, m: &[TmId]) -> R<TmId> {
+    pub(crate) fn cone_lamcu(&mut self, b: StructureId, u: TmId, v: TmId, m: &[TmId]) -> R<TmId> {
         Ok(self.cone_lamcu_parts(b, u, v, m)?.0)
     }
 
     /// betaCU at leg j: LamCU ▹ π_j ≡ m_j
-    pub(crate) fn cone_betacu_eq(&mut self, b: BrepId, u: TmId, v: TmId, m: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn cone_betacu_eq(&mut self, b: StructureId, u: TmId, v: TmId, m: &[TmId], j: usize) -> R<TmId> {
         let n = self.cone_check(b)?;
         if j == 0 || j >= n {
             return Err("β of Λ on cells into a cone: at a leg".into());
@@ -1745,7 +1745,7 @@ impl Checker {
     }
 
     /// the chain Q : mv(σ[i] ▹ π_j, E₀, E₁) ≡ m_j, with σ[i] ▹ π_j and E₀, E₁
-    pub(crate) fn cone_q(&mut self, b: BrepId, lp: &LamcParts, m: &[TmId], j: usize) -> R<(TmId, TmId, TmId, TmId)> {
+    pub(crate) fn cone_q(&mut self, b: StructureId, lp: &LamcParts, m: &[TmId], j: usize) -> R<(TmId, TmId, TmId, TmId)> {
         let jj = j - 1;
         let pij = self.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![]));
         let x0 = self.st.tm(Tm::Sg(SgK::Up(1), lp.bi, vec![]));
@@ -1795,7 +1795,7 @@ impl Checker {
     }
 
     /// etaTri at leg j: η_f ▹ π_j ≡ β_j, as cells
-    pub(crate) fn cone_etatri_eq(&mut self, b: BrepId, f: TmId, j: usize) -> R<TmId> {
+    pub(crate) fn cone_etatri_eq(&mut self, b: StructureId, f: TmId, j: usize) -> R<TmId> {
         let pij = self.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![]));
         let (eta, r) = self.cone_eta_leg(b, f, j)?;
         let c14 = self.cone_c14(eta, pij)?;
@@ -1865,7 +1865,7 @@ impl Checker {
 
 impl Checker {
     /// uniq's (unit) family C₀ := ([σ] ≡ h₀) over the morphisms h⃗ : σ → υ
-    pub(crate) fn ac_c0(&mut self, b: BrepId, sg: &[TmId]) -> R<TyId> {
+    pub(crate) fn ac_c0(&mut self, b: StructureId, sg: &[TmId]) -> R<TyId> {
         let n = self.sig_entries(b)?.1.len();
         let ups = self.sig_upsilon(b)?;
         let lift0 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.to_vec()));
@@ -1883,7 +1883,7 @@ impl Checker {
     }
 
     /// Lk's (unit) family at a leg j and its base at the lifts (as `ac_lk`)
-    pub(crate) fn ac_lk_fam(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<(TyId, TmId)> {
+    pub(crate) fn ac_lk_fam(&mut self, b: StructureId, sg: &[TmId], j: usize) -> R<(TyId, TmId)> {
         let n = self.sig_entries(b)?.1.len();
         let c0 = self.ac_c0(b, sg)?;
         let (lifts, ups) = self.cone_lifts(b, sg, n);

@@ -17,14 +17,14 @@ use crate::syntax::*;
 type R<T> = Result<T, String>;
 
 impl Checker {
-    pub(crate) fn tl_brep(&self, p: TmId) -> R<BrepId> {
+    pub(crate) fn tl_structure(&self, p: TmId) -> R<StructureId> {
         match self.st.tmd(p) {
             Tm::Sg(SgK::Car(0), b, a) if a.is_empty() => Ok(*b),
             _ => Err("internal: (T-lim), a cone expected".into()),
         }
     }
 
-    pub(crate) fn tl_lift(&mut self, b: BrepId, sg: &[TmId]) -> R<TmId> {
+    pub(crate) fn tl_lift(&mut self, b: StructureId, sg: &[TmId]) -> R<TmId> {
         let t = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.to_vec()));
         self.infer(t)?;
         Ok(t)
@@ -32,7 +32,7 @@ impl Checker {
 
     /// (s, ε) of the cone `c` from those of its legs, n ≤ 0
     pub(crate) fn tl_datum(&mut self, c: TmId, n: i32, parts: &[(TmId, TmId)]) -> R<(TmId, TmId)> {
-        let b = self.tl_brep(c)?;
+        let b = self.tl_structure(c)?;
         let legs = self.cone_legs(b).ok_or("internal: (T-lim), a cone of legs expected")?;
         if parts.len() != legs.len() {
             return Err("internal: (T-lim), one datum for each leg".into());
@@ -45,12 +45,12 @@ impl Checker {
         }
     }
 
-    fn tl_pi(&mut self, b: BrepId, j: usize) -> TmId {
+    fn tl_pi(&mut self, b: StructureId, j: usize) -> TmId {
         self.st.tm(Tm::Sg(SgK::Up(j as u32 + 1), b, vec![]))
     }
 
     /// ! ; s_j ≡ (π ; !) ; s_j ≡ π ; (! ; s_j) ≡ π ; 1 ≡ π for π : C → A
-    pub(crate) fn tl_bang_leg(&mut self, bt: BrepId, c: TmId, pi: TmId, a: TmId, s: TmId, e: TmId) -> R<TmId> {
+    pub(crate) fn tl_bang_leg(&mut self, bt: StructureId, c: TmId, pi: TmId, a: TmId, s: TmId, e: TmId) -> R<TmId> {
         let bangj = self.bang(a)?;
         let pb = self.comp(pi, bangj)?;
         let un = self.cone_uniq(bt, &[c], pb, &[])?;
@@ -61,9 +61,9 @@ impl Checker {
         self.mf_chain(vec![a3, a4, a5, a6])
     }
 
-    fn tl_contr(&mut self, b: BrepId, c: TmId, parts: &[(TmId, TmId)]) -> R<(TmId, TmId)> {
+    fn tl_contr(&mut self, b: StructureId, c: TmId, parts: &[(TmId, TmId)]) -> R<(TmId, TmId)> {
         let top = self.top_obj();
-        let bt = self.tl_brep(top)?;
+        let bt = self.tl_structure(top)?;
         let mut sg = vec![top];
         sg.extend(parts.iter().map(|p| p.0));
         let s = self.tl_lift(b, &sg)?;
@@ -96,7 +96,7 @@ impl Checker {
     /// (leg i, from 0) of P₁(A), from (s, ε) of A at n = −1
     pub(crate) fn tl_sw(&mut self, a: TmId, s: TmId, eps: TmId, i: usize, w: TmId) -> R<TmId> {
         let (pa, _, _) = self.pn(a, 1)?;
-        let ba = self.tl_brep(pa)?;
+        let ba = self.tl_structure(pa)?;
         let dl = self.delta(a, -1)?;
         let id = self.id(a)?;
         let r = self.mf_ru(s)?;
@@ -111,7 +111,7 @@ impl Checker {
         self.mf_chain(vec![r, bd, x, e, l])
     }
 
-    fn tl_prop(&mut self, b: BrepId, c: TmId, legs: &[TmId], parts: &[(TmId, TmId)]) -> R<(TmId, TmId)> {
+    fn tl_prop(&mut self, b: StructureId, c: TmId, legs: &[TmId], parts: &[(TmId, TmId)]) -> R<(TmId, TmId)> {
         let (p, u, v) = self.pn(c, 1)?;
         let mut sg = vec![p];
         // e[0], e[1] : u ; π_j, v ; π_j ≡ q_j ; s_j
@@ -120,7 +120,7 @@ impl Checker {
             let aj = legs[j];
             let pj = self.tl_pi(b, j);
             let (pa, uj, vj) = self.pn(aj, 1)?;
-            let ba = self.tl_brep(pa)?;
+            let ba = self.tl_structure(pa)?;
             let (x, y) = (self.comp(u, pj)?, self.comp(v, pj)?);
             let qsg = [p, x, y];
             let q = self.tl_lift(ba, &qsg)?;
@@ -144,7 +144,7 @@ impl Checker {
     /// ε : s ; δ ≡ 1 at n = −1 from s ≡ u and s ≡ v, the legs of P₁(C)
     pub(crate) fn tl_eps(&mut self, c: TmId, s: TmId, us: [TmId; 2]) -> R<TmId> {
         let (p, u, v) = self.pn(c, 1)?;
-        let bp = self.tl_brep(p)?;
+        let bp = self.tl_structure(p)?;
         let dl = self.delta(c, -1)?;
         let k = self.comp(s, dl)?;
         let ic = self.id(c)?;
@@ -189,7 +189,7 @@ mod tests {
             parts.push((s, e));
             names.push(format!("a{}", i));
         }
-        let b = ck.cone_brep(&legs, &names)?;
+        let b = ck.cone_structure(&legs, &names)?;
         let l = ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
         let (s, e) = ck.tl_datum(l, n, &parts)?;
         let t = ck.trunc_s_ty(l, n)?;

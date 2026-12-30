@@ -94,7 +94,7 @@ impl Checker {
         Err(format!("(T-lim): the map {} in the diagram is not a leg followed by maps (S74)", self.pp(t)))
     }
 
-    fn t1_ents(&mut self, b: BrepId) -> R<Vec<Ent>> {
+    fn t1_ents(&mut self, b: StructureId) -> R<Vec<Ent>> {
         let (_, es) = self.sig_entries(b)?;
         let ups = self.sig_upsilon(b)?;
         let star = self.st.star;
@@ -153,7 +153,7 @@ impl Checker {
     }
 
     /// p : 1 ; x(σ) ≡ K ; x(τ) for a morphism h : σ → τ, K = h₀
-    fn t1_kk(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], x: &End) -> R<TmId> {
+    fn t1_kk(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: &[TmId], x: &End) -> R<TmId> {
         let mut p = self.ac_kprime(b, sg, tau, h, x.leg)?;
         let (mut u, mut c) = (tau[x.leg], sg[x.leg]);
         let (_, l) = self.ends3(h[0])?;
@@ -167,7 +167,7 @@ impl Checker {
     }
 
     /// refl ≡ p at the morphism 1_σ
-    fn t1_kk1(&mut self, b: BrepId, sg: &[TmId], one: &[TmId], x: &End) -> R<TmId> {
+    fn t1_kk1(&mut self, b: StructureId, sg: &[TmId], one: &[TmId], x: &End) -> R<TmId> {
         let mut h = self.ac_g1(b, sg, one, x.leg)?;
         let mut c = sg[x.leg];
         for &t in &x.th {
@@ -196,7 +196,7 @@ impl Checker {
 
     /// (nat) over the entries before j, at the morphism h : σ → τ: the family
     /// `fam` over (τ⃗, h⃗), from its value at 1_σ
-    fn t1_nat(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], j: usize, base: TmId, fam: &mut dyn FnMut(&mut Checker, &[TmId], &[TmId]) -> R<TyId>) -> R<TmId> {
+    fn t1_nat(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: &[TmId], j: usize, base: TmId, fam: &mut dyn FnMut(&mut Checker, &[TmId], &[TmId]) -> R<TyId>) -> R<TmId> {
         let (_, es) = self.sig_entries(b)?;
         let star = self.st.star;
         let bj = self.sig_prefix(b, j)?;
@@ -228,7 +228,7 @@ impl Checker {
 
     /// det at an entry j : x → y: Nat⟨h⟩(p) ≡ cj(…, p), p := 1 ◃ σ_j
     #[allow(clippy::too_many_arguments)]
-    fn t1_det(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], j: usize, eq: bool, x: &End, y: &End) -> R<TmId> {
+    fn t1_det(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: &[TmId], j: usize, eq: bool, x: &End, y: &End) -> R<TmId> {
         let ty = self.sig_mor_ty(b, sg, tau, h, j)?;
         let Ty::Eqv(_, lhs, _) = self.st.tyd(ty).clone() else { return Err("internal: t1_det".into()) };
         let Tm::Sg(SgK::Nat(c), bj, a) = self.st.tmd(lhs).clone() else { return Err("internal: t1_det".into()) };
@@ -254,7 +254,7 @@ impl Checker {
     /// cj(…, 1 ◃ S(σ)) ≡ h₀ ◃ S(τ) for an end S : x → y of the 2-cell entry j,
     /// the source if `src`
     #[allow(clippy::too_many_arguments)]
-    fn t1_detend(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], j: usize, src: bool, x: &End, y: &End) -> R<TmId> {
+    fn t1_detend(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: &[TmId], j: usize, src: bool, x: &End, y: &End) -> R<TmId> {
         let (_, es) = self.sig_entries(b)?;
         let end = |ck: &mut Checker, t: &[TmId]| -> R<TmId> {
             let ty = ck.st.open_ty(es[j].ty, &t[..j]);
@@ -301,7 +301,7 @@ impl Checker {
     }
 
     /// p ≡ RR(g) at an end, for the p of `t1_kk` at h_v = det ; RR(e_v)
-    fn t1_kkr(&mut self, b: BrepId, sg: &[TmId], ups: &[TmId], hm: &[TmId], x: &End, e: TmId) -> R<TmId> {
+    fn t1_kkr(&mut self, b: StructureId, sg: &[TmId], ups: &[TmId], hm: &[TmId], x: &End, e: TmId) -> R<TmId> {
         let k = hm[0];
         let (v, l) = self.ends3(k)?;
         let (d, r) = self.etr_parts(hm[x.leg])?;
@@ -324,7 +324,7 @@ impl Checker {
 
     /// the cell h_j of (unit) at entry j of a map K = h₀ : V → L
     #[allow(clippy::too_many_arguments)]
-    fn t1_hom(&mut self, b: BrepId, sg: &[TmId], ups: &[TmId], hm: &[TmId], en: &[Ent], e: &[Option<TmId>], j: usize, nj: Option<TmId>) -> R<TmId> {
+    fn t1_hom(&mut self, b: StructureId, sg: &[TmId], ups: &[TmId], hm: &[TmId], en: &[Ent], e: &[Option<TmId>], j: usize, nj: Option<TmId>) -> R<TmId> {
         let k = hm[0];
         let (v, l) = self.ends3(k)?;
         match en[j].clone() {
@@ -394,7 +394,7 @@ impl Checker {
     }
 
     /// [σ] ≡ K, from the cells h⃗ at the entries (h₀ = K)
-    pub(crate) fn t1_uniq(&mut self, b: BrepId, sg: &[TmId], hm: &[TmId]) -> R<TmId> {
+    pub(crate) fn t1_uniq(&mut self, b: StructureId, sg: &[TmId], hm: &[TmId]) -> R<TmId> {
         let lift0 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.to_vec()));
         let ups = self.sig_upsilon(b)?;
         let (mut hv, mut ht) = (vec![], vec![]);
@@ -484,7 +484,7 @@ impl Checker {
 
     /// E ; k ≡ k, from uk : [σ] ≡ k
     #[allow(clippy::too_many_arguments)]
-    fn t1_same(&mut self, b: BrepId, c: TmId, k: TmId, sg: &[TmId], en: &[Ent], uk: TmId, nm: [&'static str; 6]) -> R<TmId> {
+    fn t1_same(&mut self, b: StructureId, c: TmId, k: TmId, sg: &[TmId], en: &[Ent], uk: TmId, nm: [&'static str; 6]) -> R<TmId> {
         let ups = self.sig_upsilon(b)?;
         let v = self.trunc_p(c, 1)?;
         let e = self.t1(nm[0], &[v])?;

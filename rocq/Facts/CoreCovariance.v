@@ -38,10 +38,11 @@ Local Lemma tensor_covariance vis A B :
 Proof.
   intros left right. change (cov vis [] None (gen (tensor_sg A B) 0)).
   rewrite TensorFormation.tensor_signature_shape.
-  eapply cov_form with (m := FirstOnly).
+  apply cov_form with (m := FirstOnly) (b := None).
   - exact (carrier_at_prefix [field (maps [wk 1 A; wk 1 B] (var 0)) [None; None]] []).
   - cbn [sg_size entries total entry_size]. lia.
   - reflexivity.
+  - now left.
   - apply placed_sg.
     + constructor; [repeat constructor|]. apply ok_field; [exact I|exact I| | |].
       * constructor; [now exists A|]. constructor; [now exists B|constructor].
@@ -150,7 +151,7 @@ Theorem covariance_of_core vis Z :
   cov vis [] None Z -> cov vis [] None (core Z).
 Proof.
   intro covariance. unfold core. rewrite CoreFormation.core_signature_shape.
-  eapply cov_form with (m := LastOnly).
+  apply cov_form with (m := LastOnly) (b := None).
   - unfold CoreFormation.core_entries. exact (carrier_at_prefix
       [field (CoreFormation.core_right_inverse (var 4) (var 1)) [Some 1; None];
        field (CoreFormation.core_left_inverse (var 3) (var 1)) [Some 1];
@@ -158,6 +159,7 @@ Proof.
        field (CoreFormation.core_inverse (var 1)) [Some 1]; canonical_first Z] []).
   - unfold CoreFormation.core_entries. cbn [sg_size entries total entry_size]. lia.
   - reflexivity.
+  - now left.
   - apply placed_sg.
     + cbn [entries]. unfold CoreFormation.core_entries.
       set (F0 := canonical_first Z).

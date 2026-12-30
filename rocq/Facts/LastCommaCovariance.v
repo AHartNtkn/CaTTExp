@@ -96,10 +96,11 @@ Local Lemma covariance_of_last_pair_fields vis bz E S k g N t u :
   cov vis [] bz (gen (Sg Last [canonical_third k g N t u;
     canonical_second S; canonical_first E; carrier]) 0).
 Proof.
-  intros left right comparison. apply cov_form with (m := LastOnly).
+  intros left right comparison. apply cov_form with (m := LastOnly) (b := bz).
   - exact (carrier_at_prefix [canonical_third k g N t u; canonical_second S; canonical_first E] []).
   - cbn [sg_size entries total canonical_third canonical_second canonical_first entry_size]. lia.
   - reflexivity.
+  - now left.
   - now apply placed_last_pair_fields.
 Qed.
 
@@ -321,8 +322,7 @@ Proof.
     recorded (two_leg_prefix E S) (val_total (fst (star_ends F G))) r).
   { inversion head; subst. now split. }
   destruct signed_recorded as [signs record].
-  apply cov_form with (m := LastOnly).
-  - exact (carrier_at_prefix [star_cell To F G r []; canonical_second S; canonical_first E] []).
+  apply cov_form with (m := LastOnly) (1 := carrier_at_prefix [star_cell To F G r []; canonical_second S; canonical_first E] []) (4 := or_introl eq_refl).
   - cbn [sg_size entries two_leg_prefix total canonical_second canonical_first entry_size]. lia.
   - reflexivity.
   - apply placed_sg.

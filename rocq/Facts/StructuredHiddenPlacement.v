@@ -79,8 +79,8 @@ Proof.
     erase_origin).
   - intros vis hid bz t data IH kept extra -> detached. now apply cov_fixed, (IH kept extra).
   - intros vis hid bz i point kept extra -> detached. exact (cov_carrier _ _ _ _ point).
-  - intros vis hid bz P i m carrier index direction placed IH kept extra -> detached.
-    eapply cov_form; [exact carrier|exact index|exact direction|now apply (IH kept extra)].
+  - intros vis hid bz b P i m carrier index direction based placed IH kept extra -> detached.
+    eapply cov_form; [exact carrier|exact index|exact direction|exact based|now apply (IH kept extra)].
   - intros vis hid bz t data kept extra -> detached. now apply fixed_over, (erase_visible_scope vis kept extra).
   - intros vis hid bz w some term IH kept extra -> detached.
     apply fixed_total; [exact some|]. apply (IH kept extra eq_refl). now apply detached_tail in detached.

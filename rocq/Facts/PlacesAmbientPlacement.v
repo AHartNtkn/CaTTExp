@@ -184,14 +184,15 @@ Proof.
     rewrite kept. apply cov_carrier. unfold is_place in *.
     change (comp_index (entries (sub_sg (up_sub (total entry_size hid) f) (Sg First vis))) i <> None).
     now rewrite comp_index_substituted_signature.
-  - intros vis hid bz P i m carrier index direction placed IH f.
+  - intros vis hid bz b P i m carrier index direction based placed IH f.
     change (cov (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
       (gen (sub_sg (place_visible_sub f vis hid) P) i)).
-    apply cov_form with (m := m).
+    apply cov_form with (m := m) (b := place_base f hid b).
     + rewrite substituted_signature_entry_size, substitute_entries_direction.
       now apply carrier_at_substituted_entries.
     + now rewrite substituted_signature_entry_size.
     + now destruct P.
+    + destruct based as [->| ->]; [now left|now right].
     + exact (IH f).
   - intros vis hid bz t fixed f. apply fixed_over. now apply fixed_in_substituted_entries.
   - intros vis hid bz w some term IH f.

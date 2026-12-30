@@ -649,6 +649,14 @@ The interval test uses the same kind of grid to show that 0 ↓ J is a family. H
 
        *Arrows out of a string (`checker/vignettes/169-arrows-out-of-a-string.ktt`):* **checked.** Let U, V : F → G be arrows of maps out of the string 0 → 1 → 2, with cells e₁ : U ≡ V on 0 → 1 and e₂ : U ≡ V on 1 → 2 that agree at the point 1. Then U ≡ V. The proof takes the object where U and V agree, Last{(W) (h : W → S) (e : h ▹ U ≡ h ▹ V)}. The string has a map to it, by e₁ and e₂, and following it with h gives the identity. If e₁ and e₂ do not agree at 1, e₂ can be corrected when V is N on 1 → 2. N has an automorphism with any given value at 0, by the natural automorphisms of vignette 163.
 
+       *The second interval equation (`checker/vignettes/170-the-second-interval-equation.ktt`):* **checked.** N is first changed by an automorphism of const 1, so that N(1) ≡ 1; then N(0) ≡ i. Let S be the string 0 → 1 → 2, and let f, g : S → T send 0, 1, 2 to 0, 0, 1 and to 0, 1, 1. There is an arrow Q : f → g that is M on 0 → 1 and N on 1 → 2, because M(1) ≡ i ≡ N(0). Let c : T → S be the arrow 0 → 2. Then c ; f ≡ 1 ≡ c ; g, so D := c ▹ Q is an arrow 1 → 1. It has the three properties that vignette 168 needs:
+
+       - D ; N ≡ N, from Q ; (g ▹ N) ≡ f ▹ N. On 0 → 1 this is the first interval equation, and on 1 → 2 it is N ; const N(1) ≡ N.
+       - D(0) ≡ M(0) ≡ 1, and in the same way D(1) ≡ N(1) ≡ 1.
+       - D ; D ≡ D, from Q ; (g ▹ D) ≡ Q. On 0 → 1 this is M ; D ≡ M (vignette 168), and on 1 → 2 it is N ; const D(1) ≡ N.
+
+       So D ≡ 1. The two equations on the string are checked on its parts by vignette 169. Loops at the points 0 and 1 are trivial, by the naturality of M and N, so it does not matter how the ends are identified.
+
        *A condition that "(★) with sides" leaves out, and how to meet it* *(2026-12-29, by hand; read, holds: Update 3 of the review).* Step 3 of the direct repair reads bg(λ / D) ≡ (λ / D) / N ≡ λ / (D / N) ≡ λ / N ≡ bg(λ) and cancels bg. Cancelling bg needs the unit as the side at d = 0. That side contains the associativity cell of λ(0), 1₀ and the arrow i in E, with the identity in the *middle*. Before (thin) nothing says that this cell is the one given by the unit laws. Vignette 122 arranges this for an identity in the last place only. The same correction works in the middle:
        1. Let α(a, b, c) : (a ; b) ; c ≡ a ; (b ; c) be the cell of vignette 122. Let L(a, c) be the loop of a ; c that α(a, 1, c) makes with the unit laws. Both are preserved by maps, and by cells ≡ between the arrows.
        2. Put α′(a, b, c) := α(a, b, c) after the inverse of the loop L(a ; b, c). For b = 1 the loop is L(a, c), up to the cell a ; 1 ≡ a. So α′(a, 1, c) is the cell of the unit laws.

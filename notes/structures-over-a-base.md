@@ -156,6 +156,36 @@ In §4a S⃗ is Core(Z). The proofs read everything in this way.
 - *The variance* (A-2). At ⋆⁻ a cell F → G is a map from the total object of G to that of F. So the total object of El is ⊤ ↓ X at ⋆⁺ and X ↓ ⊤ at ⋆⁻. §3 above is written for ⋆⁺.
 - *The gaps* (A-3). A cell in another gap than that of the side is written as an operation with the further input ⟦D¹⟧ in that gap, over a family over the larger source.
 
+### 4c. A second Core inside a term over Core(Z)
+
+*2026-12-30, ledger S187. Argument level.*
+
+**Question.** Let Ψ be a signature over Core(Z). May a source of Ψ be a nested structure whose carriers lie over Core(Z′) × Core(Z), for Z′ over Γ? Since Core(Z′ × Z) → Core(Z′) × Core(Z) is invertible (above), this is S := U(Ψ′), the total object of a term of ⋆ over Core(Z₁) for Z₁ := Z′ × Z, with the map to Core(Z) after its projection. At z it is the sum of the fibres U(Ψ′_{z′,z}) over z′ : Core(Z′).
+
+**It is sound.** By T-1 a morphism h : A → B of the outer signature Δ preserves the family U(Ψ′) over Core(Z₁), up to pullback along Core(Z′ × Z(h)). The square of this map and Core(Z(h)) over the two projections is a pullback, since Z′ does not move. So S is pulled back along Core(Z(h)), as a place has to be.
+
+**The sheet and both checkers refuse it as it stands.** The projection of S is not that of a signature over Core(Z). To allow it takes one more form of source.
+
+**For a first Δ it is derived.** Declare, before the entry d that has the value U(Ψ), an auxiliary carrier
+```
+Y : ⋆ over ⋆          e : Core(Z₁) → Y  over U(Ψ′)
+```
+Z₁ is covariant, so this is a first entry. In Ψ write, in place of S,
+```
+S′  :=  ∀( V over Core(Z) by q;  k : V → Core(Z′);  r : ⊤ → t ; El_Y )          t := (k, q) ; ν ; e,   ν : Core(Z′) × Core(Z) → Core(Z₁) the inverse
+```
+This is a last signature over Core(Z), with a target over Γ and a leaf t ; El of a carrier, so it is allowed. S′ is the total of t ; El_Y over Core(Z′) × Core(Z), and the value of e gives S′ ≡ S over Core(Z).
+
+*The carriers of Δ get the same first structure.* Let Δ⁺ be the new signature. A structure of Δ⁺ gives one of Δ on the other carriers, by S′ ≡ S. Call this R. For a structure A of Δ let L(A) be A with Y := Core(Z₁(A)), its family U(Ψ′)_A, and e := 1. A morphism L(A) → B over a given h : A → R(B) is a map Core(Z₁(A)) → Y_B with a cell to Core(Z₁(h)) ; e_B, and its lift over ⋆, which the values of e and T-1 give. So it is unique, and L is left adjoint to R, with R L ≡ 1. Hence μΔ⁺ ≡ L(μΔ), and its part without Y is μΔ. ∎
+
+Vignette 180, part 8, has the pattern with an auxiliary carrier in the case without Z′. Both checkers accept it.
+
+**Other bases.** If the nested carriers lie over an object B and over ⋆, with operations over any w, this is the derived list of `structures-over-the-sort.md` §1, read in the slice.
+
+**For a last Δ** an auxiliary carrier over ⋆ is not allowed, and this derivation does not apply. We have neither another derivation nor a proof that there is none. No result on the list needs such a source.
+
+**Verdict.** No change of the sheet. The extra form gives nothing new for a first Δ, and for a last one nobody has a use for it. By `spec/00-principles.md` the burden is on the addition. If a result for a last Δ ever needs it, the soundness argument above is the reason that it can be added.
+
 ## 5. (nat)
 
 The sheet asks that the target of C is a covariant expression. Now: *a covariant expression, or a base.* For an object over Γ this is the present text. For ⋆ the ends of C are terms of ⋆, or such terms after a map, and C is a cell between two of them, → or ≡, or a cell ≡ between such cells.

@@ -21,20 +21,36 @@ AUDIT = "Audit.v"
 STATEMENTS = "Statements.v"
 
 
+COMMENT_MARKERS = re.compile(r'"|\(\*|\*\)')
+COMMENT_TEXT = re.compile(r"[^\n]+")
+
+
 def without_comments(text):
     """Blank out comments, which nest; strings are left alone."""
-    out, depth, i, string = [], 0, 0, False
-    while i < len(text):
-        two = text[i:i + 2]
-        if not string and two == "(*":
-            depth += 1; i += 2; out.append("  "); continue
-        if not string and depth and two == "*)":
-            depth -= 1; i += 2; out.append("  "); continue
-        if text[i] == '"' and not depth:
-            string = not string
-        out.append(text[i] if not depth or text[i] == "\n" else " ")
-        i += 1
-    return "".join(out)
+    parts = []
+    depth = 0
+    quoted = False
+    offset = 0
+    for marker in COMMENT_MARKERS.finditer(text):
+        token = marker[0]
+        if token == '"' and depth == 0:
+            quoted = not quoted
+        elif token == "(*" and not quoted:
+            if depth == 0:
+                start = marker.start()
+            depth += 1
+        elif token == "*)" and depth:
+            depth -= 1
+            if depth == 0:
+                parts.append(text[offset:start])
+                offset = marker.end()
+                parts.append(COMMENT_TEXT.sub(lambda line: " " * len(line[0]), text[start:offset]))
+    if depth:
+        parts.append(text[offset:start])
+        parts.append(COMMENT_TEXT.sub(lambda line: " " * len(line[0]), text[start:]))
+    else:
+        parts.append(text[offset:])
+    return "".join(parts)
 
 
 def check_coverage(sources, problems):
@@ -108,13 +124,15 @@ def main():
         for f in sorted(ROOT.rglob("*.v"))
     }
     tests = [f for f in sources if f.startswith("Tests/")]
-    problems = [f"{f}: not in _RocqProject or Tests/" for f in sources if f not in [*library, *tests, AUDIT]]
+    default_sources = set(library)
+    allowed_sources = default_sources | set(tests) | {AUDIT}
+    problems = [f"{f}: not in _RocqProject or Tests/" for f in sources if f not in allowed_sources]
     problems += [f"{f}: listed, but there is no such file" for f in library if f not in sources]
     problems += [f"{f}: a test or audit file in the default build" for f in library if f in tests or f == AUDIT]
     if STATEMENTS not in library:
         problems.append(f"{STATEMENTS}: missing from _RocqProject")
     for f, t in sources.items():
-        if f in library:
+        if f in default_sources:
             if "CaTTExp.Tests" in t:
                 problems.append(f"{f}: requires a test")
             if f.startswith("Kernel/") and "CaTTExp.Checker" in t:

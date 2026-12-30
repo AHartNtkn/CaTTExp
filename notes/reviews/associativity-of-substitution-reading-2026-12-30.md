@@ -46,3 +46,54 @@ Either prove these equivalences in K₀ with the new substitution, or avoid them
 | N-2 | Prove (W × A) ⊗ (W′ × B) ≃ (W × W′) × (A ⊗ B) for groupoids in K₀ without equations over trees with cells, or avoid it | same |
 | N-3 | Prove the property of cubes by ℕ-induction in the kernel, uniformly in k, for (cubes) | same |
 | N-4 | Write the transfer to the new substitution rule by rule, with r, s and t natural in cells of every dimension | same |
+
+## Second reading: the repaired §8 (2026-12-30, morning)
+
+*At origin/main of 06:30 UTC, read as a new proof and by hand. I reproduced the count of directed coherences (431 equations and 7 directed coherences about multimaps in the 76 files that vignette 179 imports; the author has 77 files, and the difference is probably `core`). I also checked the step from the old substitution to the reading through ⊗.*
+
+**Verdict.**
+- **N-1, N-3 and N-4 are repaired.** (R) on maps from any X removes the old step 5. Theorem C is an induction inside the kernel. The table and (θ) hold where I checked them.
+- **N-2 comes back in one place (P-1).** The left half of Lemma (N-2) rests on Theorem C′ of `groupoid-on-the-left.md`. Its proof composes the two-input multimap t with two two-input multimaps, ev_K and ev′_W, into a list of four inputs, and argues with that composite. For the old substitution these are instances of (tree) of a kind that neither the 40 nor the (nat) cases cover. So used as written, they are a circle.
+- **The right half (P-2) has the same open question.** It was read at argument level under the whole of (coh), and its equations are listed only by kind.
+
+The repair looks cheap (below). Until P-1 and P-2 are done the condition in S162 stays.
+
+### What holds
+
+- *(R) and (N).* Each is one property: B(Z) is the object of pairs of arrows with swapped ends, and (N) says the diagonal is monic. For products only (R) is needed, so W × Q_k has (R) without (N), as the text says.
+- *Lemma R1.* The components at the ends are invertible, and b's become loops that (N) removes. In step 2, a 2-cell with fixed ends, read in the other order of I and I′, is an arrow between the maps X ⊗ I′ → Z in the last gap. a and b give the two directions, and both are read the same way, so the flip of direction does no harm. (R) for Z at the source X ⊗ I′ then applies. ✓
+- *Lemma R2.*
+  - (i) The step 2 of Lemma H that is used does not use that Z is gaunt. (ii) is `collage-rule.md` Proposition 5. (iii) follows from (thin).
+  - (N): the fibre inclusions are monic and I has (N), so loops lie in the fibres or in H_T. ✓
+  - (R): step 1 uses that [I, I] → I × I is monic, so the composites are identities by (thin). In step 3 the 2-cells of a and b at h, read in the other gap as in R1, are arrows between maps V → [I, T] that land in H_T, which is rigid by R1. Step 4 applies (ii) to the monic map P → X. ✓
+- *Theorem C.* The induction over ℕ is right, given two things that should be said.
+  - The locus is that of the family over L, so it holds at generalized k.
+  - Q_L ⊗ I is a family over L whose fibres are Q_k ⊗ I. This uses the projection Q_L ⊗ I → L ⊗ ⊤ ≃ L, and that – ⊗ I commutes with pulling back to the points of the set L, by universality.
+
+  (P-3, small.)
+- *Theorem T.* Step 5 now needs only (R) of Z ≃ W′ × Q_m, and that holds. The higher equations use R1, step 2, once in each dimension. ✓
+- *(θ).* I derived the relation between the old composite and the reading through ⊗ for trees of depth one. Take g ∘₁ h with h : (A, T ▸ X) and g : (X, V ▸ Z). Then the old (ĝ ∘ u) ∘₁ (ĥ ∘ u) is ≡ ĝ ∘ (ĥ ⊗ V) ∘ a⁻¹, using only:
+  - the cases of (nat) in §7 (the last map ĝ; the map ĥ between two multimaps u, contracted at (X; w : (X, V ▸ Y)));
+  - ⊗ on maps, defined by u ∘₁ ĥ ≡ (ĥ ⊗ V) ∘ u;
+  - the definition of a.
+
+  In the same way a point into a slot is λ or ρ, with λ⁻¹ := u ∘₁ t₀. So θ = 1 for lists of at most two inputs holds up to derived cells. *A by-product:* `iip` of vignette 163, one of the 40, is then derived for the old substitution too, by λ_⊤ ≡ ρ_⊤ and bifunctoriality. Deeper trees give one composite of a's that the shape fixes. No equation between two such composites is needed.
+- *The table.* The (arrow) row is right by naturality of θ at the point and at the cell i. The operation case has, in the checked part, only the 7 directed coherences listed, and none has a tree of two vertices. ✓
+
+### P-1: Lemma (N-2), the left half
+
+The text says that Theorem C′ uses "no equation of pasting", and that is so. But its step 1 forms t ∘ (ev_K ⊗ ev′_W) : [I, K] ⊗ I ⊗ I ⊗ (I\W) → Z. Its step 3 replaces ev_K along a cell of type ≡ inside that composite and reads off the restriction to the middle I ⊗ I. Both use equations between composites of trees whose vertices have several inputs, for instance (u ∘₁ f) ∘₂ g ≡ (u ∘₂ g) ∘₁ f with f and g two-input multimaps, and insertions into a list of four inputs. For the old substitution, before Theorem T, these are not available. Theorem T step 4 uses the Lemma, so as written this is a circle. `groupoid-on-the-left.md` is also marked unchecked in the index.
+
+*Repair.* The Lemma is about objects, so prove it with the new substitution, after §§4 to 4h, and then use it as it stands. For the new substitution the equation above holds by naturality of a′ in its third input and bifunctoriality of ⊗ alone. Both sides come to û ∘ (f̂ ⊗ ĝ) ∘ a′⁻¹_{A,B,C⊗D}, with no pentagon. I checked that one. What is to do: list every equation between tree composites that the proof of C′ uses, and check that each comes out of naturality of a′, ⊗ on maps and λ/ρ, without an equation between two composites of a′.
+
+### P-2: Lemma (N-2), the right half
+
+The "checked" of `groupoid-on-the-right.md` Theorem C was a reading at argument level, under the whole of (coh). The text lists its equations by kind (§8.4, 4). It needs the same audit as P-1: each equation either has lists of at most two inputs, so that θ = 1, or holds for the new substitution by naturality alone. Its use of descent, Theorem A and gluing over I comes after §§4 to 4h for the new substitution, which is the right order.
+
+| | Item | Owner |
+|---|---|---|
+| P-1 | Theorem C′ (left half of Lemma (N-2)) uses tree composites with several multi-input vertices. Run it with the new substitution, and check that each equation needs only naturality of a′, bifunctoriality and λ/ρ | "Derive the coherence rule's equations" |
+| P-2 | Audit the equations of `groupoid-on-the-right.md` Theorem C in the same way | same |
+| P-3 | Theorem C: say that the locus is relative, and that Q_L ⊗ I has the fibres Q_k ⊗ I over the set L | same |
+| N-1, N-3 | repaired, read | — |
+| N-4 | repaired, read, apart from P-1 and P-2 | — |

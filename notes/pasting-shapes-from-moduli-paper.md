@@ -48,4 +48,4 @@ It contains the LaTeX sources, a tool that draws the dependency graph of a LaTeX
 
 | Item | Owner |
 |---|---|
-| Second reading of `strict-equals-weak-steiner.md` (S191) | thread "Verify repaired coherence soundness proof" |
+| Second reading of `strict-equals-weak-steiner.md` | done, it holds ([reading](reviews/strict-equals-weak-steiner-reading-2026-12-30.md)) |

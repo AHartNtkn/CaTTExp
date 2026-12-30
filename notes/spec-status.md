@@ -121,7 +121,7 @@
 
 **Why the test is sound.**
 - *Strict Gray models.* Every derivable term over a pasting context is a cell of the free strict Gray-enriched category, and no term has the reverse interchanger's type. The soundness proof uses the coherence clause at exactly one step, that the two sides have equal images, which is the clause itself read through support-determines-cells. That step is **Agda-checked** for the rule above (`Gray/CohCaseVar.cohV-top`). The full soundness theorem is **Agda-checked** for the implemented checker's rule (`Strict/Soundness.sound-tm`, `Strict/ReverseInterchanger.no-reverse-interchanger`, no hypothesis). Its typing instance at the rule above is **Agda-checked** too (`Gray/CohCaseVarSound.soundV`, closure-form operation case; ledger S30). For plain CaTT, soundness in every strict ω-category is **Agda-checked** (`Strict/OmegaSound`, chapter 1, §1.4).
-- *Oriented (∞,ω)-categories.* Every oriented (∞,ω)-category in Gepner–Heine's sense, in particular ∞Cat with lax transformations, interprets L. Operation-case coherences go to lifts of the total cell, and coherence-case ones to the invertible cells between parallel cells with equal image. The argument uses only the image equality, not which variables are used. **Proved on paper**: `notes/pseudo-vs-gray.md` Theorem 2, and `notes/lax-sc-completeness.md` §4 for the coherence clause above. Its hypotheses (D) and (E) are proved in `notes/strict-equals-weak-steiner.md` (2026-12-30, awaiting a second reading, S191), because the printed proofs we cited before (Campion, Chanavat) use false lemmas. (F) is Gepner–Haugseng §2.5.
+- *Oriented (∞,ω)-categories.* Every oriented (∞,ω)-category in Gepner–Heine's sense, in particular ∞Cat with lax transformations, interprets L. Operation-case coherences go to lifts of the total cell, and coherence-case ones to the invertible cells between parallel cells with equal image. The argument uses only the image equality, not which variables are used. **Proved on paper**: `notes/pseudo-vs-gray.md` Theorem 2, and `notes/lax-sc-completeness.md` §4 for the coherence clause above. Its hypotheses (D) and (E) are proved in `notes/strict-equals-weak-steiner.md` (2026-12-30, [read](reviews/strict-equals-weak-steiner-reading-2026-12-30.md)), because the printed proofs we cited before (Campion, Chanavat) use false lemmas. (F) is Gepner–Haugseng §2.5.
 - *Open ends.* Interpreting a dependent type theory with strict substitution in (∞,ω)-categories needs a coherent choice of composites and coherence cells. This gap is shared with plain CaTT. One direction is done and reconstruction is open (`notes/semantics-gaps.md` §2, (S2′)).
 
 **Lemma 2.2.1 (agreement with the support form).** For 𝕋 = ν (plain CaTT) and 𝕋 = 𝔉 (two-tier L), SC_𝕋 holds iff one of
@@ -250,7 +250,7 @@ The five fibration types (Cocart, Cart, Dist, DistPres, CC), their projections �
 **Status.**
 - The decision procedure for the first base rule (positive path 2-polygraphs) is **Agda-checked** (`archive/agda/src/CaTTExp/Lim/Hpol.agda`).
 - That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`).
-- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
+- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39, with the repair in `strict-equals-weak-steiner.md`, Theorem 8). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
 - The remaining base rules and the closure rules are not formalized, neither the tests nor the implications. This is not pursued, because nothing in the kernel or its checker uses the test (ledger B25, B26).
 
 **Source.** `notes/design-decisions.md` §2.2, §2.7.
@@ -277,7 +277,7 @@ Base rules, one per decidable homotopical class:
 - positive 2-polygraphs (Chanavat Cor. 3.39);
 - positive-to-one polygraphs and their duals;
 - positive 3-polygraphs without matching idle overlaps (relative-coherence r6 Responses 4–5);
-- orientals of finite semisimplicial sets (Chanavat Thm 3.35);
+- orientals of finite semisimplicial sets (Chanavat Thm 3.35, with the same repair);
 - top weight ≤ 2 in any dimension, finite strict cells with abelian tests, one-resource semaphores (homotopy-polygraphs r5);
 - the partition test.
 
@@ -297,7 +297,7 @@ Closure rules, each a proved closure theorem:
 **Status.**
 - The decision procedure for the first base rule (positive path 2-polygraphs) is **Agda-checked** (`archive/agda/src/CaTTExp/Lim/Hpol.agda`).
 - That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`).
-- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
+- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39, with the repair in `strict-equals-weak-steiner.md`, Theorem 8). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
 - The remaining base rules and the closure rules are not formalized, neither the tests nor the implications. This is not pursued, because nothing in the kernel or its checker uses the test (ledger B25, B26).
 
 **Source.** `notes/design-decisions.md` §2.2, §2.7.

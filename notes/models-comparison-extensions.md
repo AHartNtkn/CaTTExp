@@ -81,9 +81,9 @@ So, for each finite computad, (11)_𝔠 is equivalent to an RC-type statement ex
 
 By Theorem B, (11)_𝔠 ⟺ RC_id(𝔠) for every finite computad in the known homotopical classes (all listed with sources in `homotopy-polygraphs.md` §3):
 
-- strongly loop-free Steiner complexes (Campion), the torsion-free case of the response;
-- **positive 2-polygraphs, loops and cycles allowed** (Chanavat, arXiv 2603.22242, Cor. 3.39), e.g. (x; f : x → x; α : f ⇒ f ∗₀ f);
-- regular 3-polygraphs in Henry's sense (Chanavat, Cor. 3.38);
+- strongly loop-free Steiner complexes (Campion; proved in `strict-equals-weak-steiner.md`, Theorem A), the torsion-free case of the response;
+- **positive 2-polygraphs, loops and cycles allowed** (Chanavat, arXiv 2603.22242, Cor. 3.39, with the repair in `strict-equals-weak-steiner.md`, Theorem 8), e.g. (x; f : x → x; α : f ⇒ f ∗₀ f);
+- regular 3-polygraphs in Henry's sense (Chanavat, Cor. 3.38, with the same repair);
 - the partition-test class of item 7 (adjoining 1-generators, loops allowed, preserves homotopicality in dimension 2), the operadic class of items 4–5 (e.g. (∗; t; η : 1 ⇒ t)) and its suspensions, item 9's non-regular 3-polygraph, item 10's attachments.
 
 For these the unit condition is now exactly relative coherence with identity image. RC_id is the RC program (C1, D2, B19), whose outbox prompt `relative-coherence-all-dimensions.md` already asks about homotopy polygraphs in its Question 2; the RC_id refinement (identity image is needed once loops are allowed) is passed to its owner (RCX).

@@ -65,7 +65,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [two-tier-redecisions.md](two-tier-redecisions.md): the decisions that changed when two-tier L became the kernel.
 - [pseudo-vs-gray.md](pseudo-vs-gray.md): the Gray-style coherence rule, its soundness theorems, and how it handles the main constructions.
 - [lax-sc-completeness.md](lax-sc-completeness.md): the lax side condition accepts everything the weak model has.
-- [strict-equals-weak-steiner.md](strict-equals-weak-steiner.md): **why the coherence rule may be tested in a strict object**: strict and weak free objects agree on finite loop-free Steiner complexes, Gray tensors of shapes are strict, and the layer posets for relative coherence, all with proofs, because two published proofs we cited use false lemmas (S191; unread).
+- [strict-equals-weak-steiner.md](strict-equals-weak-steiner.md): **why the coherence rule may be tested in a strict object**: strict and weak free objects agree on finite loop-free Steiner complexes, Gray tensors of shapes are strict, and the layer posets for relative coherence, all with proofs, because two published proofs we cited use false lemmas ([read](reviews/strict-equals-weak-steiner-reading-2026-12-30.md)).
 - [pasting-shapes-from-moduli-paper.md](pasting-shapes-from-moduli-paper.md): what the pasting chapters of arXiv:2612.47110 give our system, and why the coherence rule keeps its class of shapes.
 - [one-lifting-rule.md](one-lifting-rule.md): one lifting schema with a row per former, in place of about twelve universal-property rules; why Mimram's contractible types do not transfer.
 - [eq-pt-derivation.md](eq-pt-derivation.md): (EQ-pt) is derived from the other rules, for every W (checked twice); it is no longer a kernel rule.

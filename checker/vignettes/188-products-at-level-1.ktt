@@ -1,0 +1,116 @@
+-- Vignette 188 (S94, S74, sheet §9). (T-lim) at n = 1 for products: if A and E have the
+-- cells c and m of vignette 187, that is the datum of trunc 1, then so has A x E (dP).
+-- Part 2 is about any object A with m: every map h out of the free pair of parallel
+-- 2-cells over V satisfies be ; h == h, where be sends both 2-cells to the first (bn).
+-- If this holds for the map that two 2-cells name, they are equal (eq2). A map into a
+-- product is given by its two legs, so the property passes to the product.
+import "187-the-first-truncation.ktt"
+-- Part 1: a 2-cell along a map out of its target: conjugation by the arrow parts
+coh wrA (x y : *) (f g : x -> y) (r s : f -> g) (a : r -> s) (z : *) (h : y -> z) : whiskR(r, h) -> whiskR(s, h)
+coh mR1 (V E : *) (a e : V -> E) (w : a -> e) : w == cj(ruE(a), ruE(e), whiskR(w, id(E)))
+con mR2 (V E : *) (a e : V -> E) (w : a -> e) (q : comp(e, id(E)) == e) (y : ruE(e) == q) : w == cj(ruE(a), q, whiskR(w, id(E))) := mR1(w)
+con mR3 (V E : *) (a e : V -> E) (w : a -> e) (q : comp(e, id(E)) == e) (y : ruE(e) == q) (p : comp(a, id(E)) == a) (x : ruE(a) == p) : w == cj(p, q, whiskR(w, id(E))) := mR2(w, y)
+coh bR0 (V E : *) (a e : V -> E) (w w2 : a -> e) (r : w -> w2) : r == cj2(sy2(mR1(w)), sy2(mR1(w2)), cjm(ruE(a), ruE(e), wrA(r, id(E))))
+con bR1 (V E : *) (a e : V -> E) (w w2 : a -> e) (r : w -> w2) (q : comp(e, id(E)) == e) (y : ruE(e) == q) : r == cj2(sy2(mR2(w, y)), sy2(mR2(w2, y)), cjm(ruE(a), q, wrA(r, id(E))))
+  := tr4(bR0(r), tr4(c2a(cjm(ruE(a), ruE(e), wrA(r, id(E))), mR1(w2), sy3a(mR2_beta(w))), c2b(cjm(ruE(a), ruE(e), wrA(r, id(E))), mR2(w, rf3(ruE(e))), sy3a(mR2_beta(w2)))))
+con bR2 (V E : *) (a e : V -> E) (w w2 : a -> e) (r : w -> w2) (q : comp(e, id(E)) == e) (y : ruE(e) == q) (p : comp(a, id(E)) == a) (x : ruE(a) == p) : r == cj2(sy2(mR3(w, y, x)), sy2(mR3(w2, y, x)), cjm(p, q, wrA(r, id(E))))
+  := tr4(bR1(r, y), tr4(c2a(cjm(ruE(a), q, wrA(r, id(E))), mR2(w2, y), sy3a(mR3_beta(w, y))), c2b(cjm(ruE(a), q, wrA(r, id(E))), mR3(w, y, rf3(ruE(a))), sy3a(mR3_beta(w2, y)))))
+let D2 (V : *) := First{ (Y : *) (y0 : V -> Y) (y1 : V -> Y) }
+let ag (V B A : *) (b0 b1 : V -> B) (b : b0 -> b1) (f0 f1 : V -> A) (h h0 h1 : Mor{ D2(V) | B, b0, b1 | A, f0, f1 }) : ctm(V, B, A, b0, b1, b, f0, f1, h, h0, h1) == cj(dr(V, B, A, b0, h, f0, h0), db(V, B, A, b0, f0, b1, h, h0, f1, h1), whiskR(b, h))
+  := Nat{ D2(V) | B, b0, b1 | [Z z0 z1 ; k k0 k1 => ctm(V, B, Z, b0, b1, b, z0, z1, k, k0, k1) == cj(dr(V, B, Z, b0, k, z0, k0), db(V, B, Z, b0, z0, b1, k, k0, z1, k1), whiskR(b, k))] | A, f0, f1 | h, h0, h1 | tr2(NatB{ D2(V) | B, b0, b1 | [Z z0 z1 ; k k0 k1 => z0 -> z1] | b }, mR3(b, sy3(db1(V, B, b0, b1)), sy3(dr1(V, B, b0)))) }
+let ag_1 (V B : *) (b0 b1 : V -> B) (b : b0 -> b1) : ag(V, B, B, b0, b1, b, b0, b1, id(B), run(V, B, b0), runb(V, B, b0, b1)) == tr2(NatB{ D2(V) | B, b0, b1 | [Z z0 z1 ; k k0 k1 => z0 -> z1] | b }, mR3(b, sy3(db1(V, B, b0, b1)), sy3(dr1(V, B, b0))))
+  := NatB{ D2(V) | B, b0, b1 | [Z z0 z1 ; k k0 k1 => ctm(V, B, Z, b0, b1, b, z0, z1, k, k0, k1) == cj(dr(V, B, Z, b0, k, z0, k0), db(V, B, Z, b0, z0, b1, k, k0, z1, k1), whiskR(b, k))] | tr2(NatB{ D2(V) | B, b0, b1 | [Z z0 z1 ; k k0 k1 => z0 -> z1] | b }, mR3(b, sy3(db1(V, B, b0, b1)), sy3(dr1(V, B, b0)))) }
+let agv_1 (V B : *) (b0 b1 : V -> B) (y z : b0 -> b1) : agv(V, B, B, b0, b1, y, z, b0, b1, y, id(B), run(V, B, b0), runb(V, B, b0, b1), NatB{ D2(V) | B, b0, b1 | [Z z0 z1 ; k k0 k1 => z0 -> z1] | y }) == tr2(NatB{ VI(V) | B, b0, b1, y | [Z z0 z1 z2 ; k k0 k1 k2 => z0 -> z1] | z }, sy2(NatB{ D2(V) | B, b0, b1 | [Z z0 z1 ; k k0 k1 => z0 -> z1] | z }))
+  := NatB{ VI(V) | B, b0, b1, y | [Z z0 z1 z2 ; k k0 k1 k2 => ctv(V, B, Z, b0, b1, y, z, z0, z1, z2, k, k0, k1, k2) == ctm(V, B, Z, b0, b1, z, z0, z1, k, k0, k1)] | tr2(NatB{ VI(V) | B, b0, b1, y | [Z z0 z1 z2 ; k k0 k1 k2 => z0 -> z1] | z }, sy2(NatB{ D2(V) | B, b0, b1 | [Z z0 z1 ; k k0 k1 => z0 -> z1] | z })) }
+let aU (V B A : *) (b0 b1 : V -> B) (y : b0 -> b1) (f0 f1 : V -> A) (f : f0 -> f1) (h h0 h1 h2 : Mor{ VI(V) | B, b0, b1, y | A, f0, f1, f }) : cj(dr(V, B, A, b0, h, f0, h0), db(V, B, A, b0, f0, b1, h, h0, f1, h1), whiskR(y, h)) == f
+  := tr2(sy2(ag(V, B, A, b0, b1, y, f0, f1, h, h0, h1)), h2)
+let aW (V B A : *) (b0 b1 : V -> B) (y z : b0 -> b1) (f0 f1 : V -> A) (f g : f0 -> f1) (h h0 h1 h2 h3 : Mor{ Pf(V) | B, b0, b1, y, z | A, f0, f1, f, g }) : cj(dr(V, B, A, b0, h, f0, h0), db(V, B, A, b0, f0, b1, h, h0, f1, h1), whiskR(z, h)) == g
+  := tr2(sy2(ag(V, B, A, b0, b1, z, f0, f1, h, h0, h1)), tr2(sy2(agv(V, B, A, b0, b1, y, z, f0, f1, f, h, h0, h1, h2)), h3))
+let r2 (V B A : *) (b0 b1 : V -> B) (y z : b0 -> b1) (r : y -> z) (f0 f1 : V -> A) (f g : f0 -> f1) (h h0 h1 h2 h3 : Mor{ Pf(V) | B, b0, b1, y, z | A, f0, f1, f, g })
+  := Nat{ Pf(V) | B, b0, b1, y, z | [Z z0 z1 z2 z3 ; k k0 k1 k2 k3 => z2 -> z3] | A, f0, f1, f, g | h, h0, h1, h2, h3 | r }
+let aU1 (V B : *) (b0 b1 : V -> B) (y : b0 -> b1) : sy2(mR3(y, sy3(db1(V, B, b0, b1)), sy3(dr1(V, B, b0)))) == aU(V, B, B, b0, b1, y, b0, b1, y, id(B), run(V, B, b0), runb(V, B, b0, b1), NatB{ D2(V) | B, b0, b1 | [Z z0 z1 ; k k0 k1 => z0 -> z1] | y }) := ku1(sy3a(ag_1(V, B, b0, b1, y)))
+let aW1 (V B : *) (b0 b1 : V -> B) (y z : b0 -> b1) : sy2(mR3(z, sy3(db1(V, B, b0, b1)), sy3(dr1(V, B, b0)))) == aW(V, B, B, b0, b1, y, z, b0, b1, y, z, id(B), run(V, B, b0), runb(V, B, b0, b1), NatB{ D2(V) | B, b0, b1 | [Z z0 z1 ; k k0 k1 => z0 -> z1] | y }, NatB{ VI(V) | B, b0, b1, y | [Z z0 z1 z2 ; k k0 k1 k2 => z0 -> z1] | z })
+  := kw2q(sy3a(ag_1(V, B, b0, b1, z)), sy3a(agv_1(V, B, b0, b1, y, z)))
+let a3 (V B A : *) (b0 b1 : V -> B) (y z : b0 -> b1) (r : y -> z) (f0 f1 : V -> A) (f g : f0 -> f1) (h h0 h1 h2 h3 : Mor{ Pf(V) | B, b0, b1, y, z | A, f0, f1, f, g })
+  : r2(V, B, A, b0, b1, y, z, r, f0, f1, f, g, h, h0, h1, h2, h3) == cj2(aU(V, B, A, b0, b1, y, f0, f1, f, h, h0, h1, h2), aW(V, B, A, b0, b1, y, z, f0, f1, f, g, h, h0, h1, h2, h3), cjm(dr(V, B, A, b0, h, f0, h0), db(V, B, A, b0, f0, b1, h, h0, f1, h1), wrA(r, h)))
+  := Nat{ Pf(V) | B, b0, b1, y, z | [Z z0 z1 z2 z3 ; k k0 k1 k2 k3 => r2(V, B, Z, b0, b1, y, z, r, z0, z1, z2, z3, k, k0, k1, k2, k3) == cj2(aU(V, B, Z, b0, b1, y, z0, z1, z2, k, k0, k1, k2), aW(V, B, Z, b0, b1, y, z, z0, z1, z2, z3, k, k0, k1, k2, k3), cjm(dr(V, B, Z, b0, k, z0, k0), db(V, B, Z, b0, z0, b1, k, k0, z1, k1), wrA(r, k)))] | A, f0, f1, f, g | h, h0, h1, h2, h3
+     | tr4(NatB{ Pf(V) | B, b0, b1, y, z | [Z z0 z1 z2 z3 ; k k0 k1 k2 k3 => z2 -> z3] | r }, tr4(bR2(r, sy3(db1(V, B, b0, b1)), sy3(dr1(V, B, b0))),
+         tr4(c2c(cjm(dr(V, B, B, b0, id(B), b0, run(V, B, b0)), db(V, B, B, b0, b0, b1, id(B), run(V, B, b0), b1, runb(V, B, b0, b1)), wrA(r, id(B))), sy2(mR3(z, sy3(db1(V, B, b0, b1)), sy3(dr1(V, B, b0)))), aU1(V, B, b0, b1, y)), c2d(cjm(dr(V, B, B, b0, id(B), b0, run(V, B, b0)), db(V, B, B, b0, b0, b1, id(B), run(V, B, b0), b1, runb(V, B, b0, b1)), wrA(r, id(B))), aU(V, B, B, b0, b1, y, b0, b1, y, id(B), run(V, B, b0), runb(V, B, b0, b1), NatB{ D2(V) | B, b0, b1 | [Z z0 z1 ; k k0 k1 => z0 -> z1] | y }), aW1(V, B, b0, b1, y, z))))) }
+let PA (V : *) := First{ (Y : *) (y0 : V -> Y) (y1 : V -> Y) (y : y0 -> y1) (z : y0 -> y1) (a : y -> z) }
+let r3 (V B A : *) (b0 b1 : V -> B) (y z : b0 -> b1) (a r : y -> z) (f0 f1 : V -> A) (f g : f0 -> f1) (a' : f -> g) (h h0 h1 h2 h3 h4 : Mor{ PA(V) | B, b0, b1, y, z, a | A, f0, f1, f, g, a' })
+  := Nat{ PA(V) | B, b0, b1, y, z, a | [Z z0 z1 z2 z3 z4 ; k k0 k1 k2 k3 k4 => z2 -> z3] | A, f0, f1, f, g, a' | h, h0, h1, h2, h3, h4 | r }
+let r3a (V B A : *) (b0 b1 : V -> B) (y z : b0 -> b1) (a r : y -> z) (f0 f1 : V -> A) (f g : f0 -> f1) (a' : f -> g) (h h0 h1 h2 h3 h4 : Mor{ PA(V) | B, b0, b1, y, z, a | A, f0, f1, f, g, a' })
+  : r3(V, B, A, b0, b1, y, z, a, r, f0, f1, f, g, a', h, h0, h1, h2, h3, h4) == r2(V, B, A, b0, b1, y, z, r, f0, f1, f, g, h, h0, h1, h2, h3)
+  := Nat{ PA(V) | B, b0, b1, y, z, a | [Z z0 z1 z2 z3 z4 ; k k0 k1 k2 k3 k4 => r3(V, B, Z, b0, b1, y, z, a, r, z0, z1, z2, z3, z4, k, k0, k1, k2, k3, k4) == r2(V, B, Z, b0, b1, y, z, r, z0, z1, z2, z3, k, k0, k1, k2, k3)] | A, f0, f1, f, g, a' | h, h0, h1, h2, h3, h4
+     | tr4(NatB{ PA(V) | B, b0, b1, y, z, a | [Z z0 z1 z2 z3 z4 ; k k0 k1 k2 k3 k4 => z2 -> z3] | r }, sy4(NatB{ Pf(V) | B, b0, b1, y, z | [Z z0 z1 z2 z3 ; k k0 k1 k2 k3 => z2 -> z3] | r })) }
+-- Part 2: the free pair of parallel 2-cells
+let PB (V : *) := First{ (Y : *) (y0 : V -> Y) (y1 : V -> Y) (y : y0 -> y1) (z : y0 -> y1) (a : y -> z) (b : y -> z) }
+let b0 (V : *) := ups(PB(V); y0)
+let b1 (V : *) := ups(PB(V); y1)
+let by (V : *) : b0(V) -> b1(V) := ups(PB(V); y)
+let bz (V : *) : b0(V) -> b1(V) := ups(PB(V); z)
+let ba (V : *) : by(V) -> bz(V) := ups(PB(V); a)
+let bb (V : *) : by(V) -> bz(V) := ups(PB(V); b)
+let B2 (V A : *) (x0 x1 : V -> A) (f g : x0 -> x1) (a b : f -> g) : PB(V) -> A := liftS(PB(V); A, x0, x1, f, g, a, b; Y)
+let bc1 (V A : *) (x0 x1 : V -> A) (f : x0 -> x1) (h : PB(V) -> A) (q0 : comp(b0(V), h) == x0) (q1 : comp(b1(V), h) == x1) (c : b0(V) -> b1(V)) (qy : cj(q0, q1, whiskR(c, h)) == f)
+  : ctm(V, PB(V), A, b0(V), b1(V), c, x0, x1, h, ud(V, PB(V), A, b0(V), h, x0, q0), ub(V, PB(V), A, b0(V), x0, b1(V), h, ud(V, PB(V), A, b0(V), h, x0, q0), x1, q1)) == f
+  := tr2(agree2(V, PB(V), A, b0(V), b1(V), c, x0, x1, h, ud(V, PB(V), A, b0(V), h, x0, q0), ub(V, PB(V), A, b0(V), x0, b1(V), h, ud(V, PB(V), A, b0(V), h, x0, q0), x1, q1)),
+         tr2(cjc(whiskR(c, h), rtt(agree(V, PB(V), A, b0(V), h), q0), rtt(agreeb(V, PB(V), A, b0(V), x0, b1(V), h, ud(V, PB(V), A, b0(V), h, x0, q0)), q1)), qy))
+let bcz (V A : *) (x0 x1 : V -> A) (f g : x0 -> x1) (h : PB(V) -> A) (q0 : comp(b0(V), h) == x0) (q1 : comp(b1(V), h) == x1) (qy : cj(q0, q1, whiskR(by(V), h)) == f) (qz : cj(q0, q1, whiskR(bz(V), h)) == g)
+  := tr2(agv(V, PB(V), A, b0(V), b1(V), by(V), bz(V), x0, x1, f, h, ud(V, PB(V), A, b0(V), h, x0, q0), ub(V, PB(V), A, b0(V), x0, b1(V), h, ud(V, PB(V), A, b0(V), h, x0, q0), x1, q1), bc1(V, A, x0, x1, f, h, q0, q1, by(V), qy)), bc1(V, A, x0, x1, g, h, q0, q1, bz(V), qz))
+-- with m, a map out of it is given by its two arrows
+let bu (V A : *) (m : p3a(A) == p3b(A)) (x0 x1 : V -> A) (f g : x0 -> x1) (a b : f -> g) (h : PB(V) -> A) (q0 : comp(b0(V), h) == x0) (q1 : comp(b1(V), h) == x1) (qy : cj(q0, q1, whiskR(by(V), h)) == f) (qz : cj(q0, q1, whiskR(bz(V), h)) == g)
+  : B2(V, A, x0, x1, f, g, a, b) == h
+  := Unit{ PB(V) | A, x0, x1, f, g, a, b | [k k0 k1 k2 k3 k4 k5 => B2(V, A, x0, x1, f, g, a, b) == k] | h, ud(V, PB(V), A, b0(V), h, x0, q0), ub(V, PB(V), A, b0(V), x0, b1(V), h, ud(V, PB(V), A, b0(V), h, x0, q0), x1, q1), bc1(V, A, x0, x1, f, h, q0, q1, by(V), qy), bcz(V, A, x0, x1, f, g, h, q0, q1, qy, qz),
+       gpar2(A, V, m, x0, x1, f, g, r2(V, PB(V), A, b0(V), b1(V), by(V), bz(V), ba(V), x0, x1, f, g, h, ud(V, PB(V), A, b0(V), h, x0, q0), ub(V, PB(V), A, b0(V), x0, b1(V), h, ud(V, PB(V), A, b0(V), h, x0, q0), x1, q1), bc1(V, A, x0, x1, f, h, q0, q1, by(V), qy), bcz(V, A, x0, x1, f, g, h, q0, q1, qy, qz)), a),
+       gpar2(A, V, m, x0, x1, f, g, r3(V, PB(V), A, b0(V), b1(V), by(V), bz(V), ba(V), bb(V), x0, x1, f, g, a, h, ud(V, PB(V), A, b0(V), h, x0, q0), ub(V, PB(V), A, b0(V), x0, b1(V), h, ud(V, PB(V), A, b0(V), h, x0, q0), x1, q1), bc1(V, A, x0, x1, f, h, q0, q1, by(V), qy), bcz(V, A, x0, x1, f, g, h, q0, q1, qy, qz),
+         gpar2(A, V, m, x0, x1, f, g, r2(V, PB(V), A, b0(V), b1(V), by(V), bz(V), ba(V), x0, x1, f, g, h, ud(V, PB(V), A, b0(V), h, x0, q0), ub(V, PB(V), A, b0(V), x0, b1(V), h, ud(V, PB(V), A, b0(V), h, x0, q0), x1, q1), bc1(V, A, x0, x1, f, h, q0, q1, by(V), qy), bcz(V, A, x0, x1, f, g, h, q0, q1, qy, qz)), a)), b)
+     | refl(B2(V, A, x0, x1, f, g, a, b)) }
+let B0 (V A : *) (x0 x1 : V -> A) (f g : x0 -> x1) (a b : f -> g) : comp(b0(V), B2(V, A, x0, x1, f, g, a, b)) == x0 := dr(V, PB(V), A, b0(V), B2(V, A, x0, x1, f, g, a, b), x0, liftS(PB(V); A, x0, x1, f, g, a, b; y0))
+let B1 (V A : *) (x0 x1 : V -> A) (f g : x0 -> x1) (a b : f -> g) : comp(b1(V), B2(V, A, x0, x1, f, g, a, b)) == x1 := db(V, PB(V), A, b0(V), x0, b1(V), B2(V, A, x0, x1, f, g, a, b), liftS(PB(V); A, x0, x1, f, g, a, b; y0), x1, liftS(PB(V); A, x0, x1, f, g, a, b; y1))
+let By (V A : *) (x0 x1 : V -> A) (f g : x0 -> x1) (a b : f -> g) : cj(B0(V, A, x0, x1, f, g, a, b), B1(V, A, x0, x1, f, g, a, b), whiskR(by(V), B2(V, A, x0, x1, f, g, a, b))) == f
+  := aU(V, PB(V), A, b0(V), b1(V), by(V), x0, x1, f, B2(V, A, x0, x1, f, g, a, b), liftS(PB(V); A, x0, x1, f, g, a, b; y0), liftS(PB(V); A, x0, x1, f, g, a, b; y1), liftS(PB(V); A, x0, x1, f, g, a, b; y))
+let Bz (V A : *) (x0 x1 : V -> A) (f g : x0 -> x1) (a b : f -> g) : cj(B0(V, A, x0, x1, f, g, a, b), B1(V, A, x0, x1, f, g, a, b), whiskR(bz(V), B2(V, A, x0, x1, f, g, a, b))) == g
+  := aW(V, PB(V), A, b0(V), b1(V), by(V), bz(V), x0, x1, f, g, B2(V, A, x0, x1, f, g, a, b), liftS(PB(V); A, x0, x1, f, g, a, b; y0), liftS(PB(V); A, x0, x1, f, g, a, b; y1), liftS(PB(V); A, x0, x1, f, g, a, b; y), liftS(PB(V); A, x0, x1, f, g, a, b; z))
+let Ba (V A : *) (x0 x1 : V -> A) (f g : x0 -> x1) (a b : f -> g) : cj2(By(V, A, x0, x1, f, g, a, b), Bz(V, A, x0, x1, f, g, a, b), cjm(B0(V, A, x0, x1, f, g, a, b), B1(V, A, x0, x1, f, g, a, b), wrA(ba(V), B2(V, A, x0, x1, f, g, a, b)))) == a
+  := tr4(sy4(a3(V, PB(V), A, b0(V), b1(V), by(V), bz(V), ba(V), x0, x1, f, g, B2(V, A, x0, x1, f, g, a, b), liftS(PB(V); A, x0, x1, f, g, a, b; y0), liftS(PB(V); A, x0, x1, f, g, a, b; y1), liftS(PB(V); A, x0, x1, f, g, a, b; y), liftS(PB(V); A, x0, x1, f, g, a, b; z))), liftS(PB(V); A, x0, x1, f, g, a, b; a))
+let Bb (V A : *) (x0 x1 : V -> A) (f g : x0 -> x1) (a b : f -> g) : cj2(By(V, A, x0, x1, f, g, a, b), Bz(V, A, x0, x1, f, g, a, b), cjm(B0(V, A, x0, x1, f, g, a, b), B1(V, A, x0, x1, f, g, a, b), wrA(bb(V), B2(V, A, x0, x1, f, g, a, b)))) == b
+  := tr4(sy4(tr4(r3a(V, PB(V), A, b0(V), b1(V), by(V), bz(V), ba(V), bb(V), x0, x1, f, g, a, B2(V, A, x0, x1, f, g, a, b), liftS(PB(V); A, x0, x1, f, g, a, b; y0), liftS(PB(V); A, x0, x1, f, g, a, b; y1), liftS(PB(V); A, x0, x1, f, g, a, b; y), liftS(PB(V); A, x0, x1, f, g, a, b; z), liftS(PB(V); A, x0, x1, f, g, a, b; a)),
+       a3(V, PB(V), A, b0(V), b1(V), by(V), bz(V), bb(V), x0, x1, f, g, B2(V, A, x0, x1, f, g, a, b), liftS(PB(V); A, x0, x1, f, g, a, b; y0), liftS(PB(V); A, x0, x1, f, g, a, b; y1), liftS(PB(V); A, x0, x1, f, g, a, b; y), liftS(PB(V); A, x0, x1, f, g, a, b; z)))), liftS(PB(V); A, x0, x1, f, g, a, b; b))
+-- the map that sends both 2-cells to the first, and two 2-cells that agree along it
+let be (V : *) : PB(V) -> PB(V) := B2(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V))
+let bew (V : *) : wrA(ba(V), be(V)) == wrA(bb(V), be(V)) := cn1(B0(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)), B1(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)), By(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)), Bz(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)), wrA(ba(V), be(V)), wrA(bb(V), be(V)),
+  tr4(Ba(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)), sy4(Bb(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)))))
+con wrK (x y : *) (f g : x -> y) (r s : f -> g) (a b : r -> s) (z : *) (h : y -> z) (e : wrA(a, h) == wrA(b, h)) (h' : y -> z) (K : h == h') : wrA(a, h') == wrA(b, h') := e
+coh wra2 (x y : *) (f g : x -> y) (r s : f -> g) (a : r -> s) (z : *) (h : y -> z) (w : *) (k : z -> w)
+  : cj2(wr2(r, h, k), wr2(s, h, k), cjm(asE(f, h, k), asE(g, h, k), wrA(wrA(a, h), k))) == wrA(a, comp(h, k))
+con wrac (x y : *) (f g : x -> y) (r s : f -> g) (a : r -> s) (z : *) (h : y -> z) (b : r -> s) (e : a == b) : wrA(a, h) == wrA(b, h) := rf4(wrA(a, h))
+let wrS {x y : *} {f g : x -> y} {r s : f -> g} (a b : r -> s) {z : *} (h : y -> z) (e : wrA(a, h) == wrA(b, h)) {w : *} (k : z -> w) : wrA(a, comp(h, k)) == wrA(b, comp(h, k))
+  := tr4(sy4(wra2(a, h, k)), tr4(c2r(wr2(r, h, k), wr2(s, h, k), cjmc(asE(f, h, k), asE(g, h, k), wrac(k, e))), wra2(b, h, k)))
+coh cjE1 (V D : *) (y0 y1 : V -> D) (y : y0 -> y1) (B : *) (S : D -> B) (k0 k1 : V -> B) (p : comp(y0, S) == k0) (q : comp(y1, S) == k1) (A : *) (G : B -> A) : cj(EP(p, G), EP(q, G), whiskR(y, comp(S, G))) == whiskR(cj(p, q, whiskR(y, S)), G)
+let eq2 (V A : *) (x0 x1 : V -> A) (f g : x0 -> x1) (a b : f -> g) (K : comp(be(V), B2(V, A, x0, x1, f, g, a, b)) == B2(V, A, x0, x1, f, g, a, b)) : a == b
+  := tr4(sy4(Ba(V, A, x0, x1, f, g, a, b)), tr4(c2r(By(V, A, x0, x1, f, g, a, b), Bz(V, A, x0, x1, f, g, a, b), cjmc(B0(V, A, x0, x1, f, g, a, b), B1(V, A, x0, x1, f, g, a, b), wrK(wrS(ba(V), bb(V), be(V), bew(V), B2(V, A, x0, x1, f, g, a, b)), K))), Bb(V, A, x0, x1, f, g, a, b)))
+let bh (V A : *) (h : PB(V) -> A) : PB(V) -> A := B2(V, A, comp(b0(V), h), comp(b1(V), h), whiskR(by(V), h), whiskR(bz(V), h), wrA(ba(V), h), wrA(bb(V), h))
+coh cjr1 (x y : *) (f g : x -> y) (a : f -> g) : cj(refl(f), refl(g), a) == a
+let bhu (V A : *) (m : p3a(A) == p3b(A)) (h : PB(V) -> A) : bh(V, A, h) == h
+  := bu(V, A, m, comp(b0(V), h), comp(b1(V), h), whiskR(by(V), h), whiskR(bz(V), h), wrA(ba(V), h), wrA(bb(V), h), h, refl(comp(b0(V), h)), refl(comp(b1(V), h)), cjr1(whiskR(by(V), h)), cjr1(whiskR(bz(V), h)))
+let bn (V A : *) (m : p3a(A) == p3b(A)) (h : PB(V) -> A) : comp(be(V), h) == h
+  := tr(sy(bu(V, A, m, comp(b0(V), h), comp(b1(V), h), whiskR(by(V), h), whiskR(bz(V), h), wrA(ba(V), h), wrA(bb(V), h), comp(be(V), h), EP(B0(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)), h), EP(B1(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)), h),
+       tr2(cjE1(by(V), B0(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)), B1(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)), h), wrc(h, By(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)))),
+       tr2(cjE1(bz(V), B0(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)), B1(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)), h), wrc(h, Bz(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V)))))), bhu(V, A, m, h))
+-- Part 3: products
+let mPu (V A E : *) (h h' : V -> C2(A, E)) (t : comp(h, ct(A, E)) == comp(h', ct(A, E))) (e : comp(h, ce(A, E)) == comp(h', ce(A, E))) : h == h'
+  := tr(sy(m2u(comp(h', ct(A, E)), comp(h', ce(A, E)), h, t, e)), m2u(comp(h', ct(A, E)), comp(h', ce(A, E)), h', refl(comp(h', ct(A, E))), refl(comp(h', ce(A, E)))))
+let mP2 (V A E : *) (mA : p3a(A) == p3b(A)) (mE : p3a(E) == p3b(E)) (h : PB(V) -> C2(A, E)) : comp(be(V), h) == h
+  := mPu(PB(V), A, E, comp(be(V), h), h, tr(asE(be(V), h, ct(A, E)), bn(V, A, mA, comp(h, ct(A, E)))), tr(asE(be(V), h, ce(A, E)), bn(V, E, mE, comp(h, ce(A, E)))))
+let mP (A E : *) (mA : p3a(A) == p3b(A)) (mE : p3a(E) == p3b(E)) : p3a(C2(A, E)) == p3b(C2(A, E))
+  := eq2(P3(C2(A, E)), C2(A, E), p3x(C2(A, E)), p3y(C2(A, E)), p3f(C2(A, E)), p3g(C2(A, E)), p3a(C2(A, E)), p3b(C2(A, E)), mP2(P3(C2(A, E)), A, E, mA, mE, B2(P3(C2(A, E)), C2(A, E), p3x(C2(A, E)), p3y(C2(A, E)), p3f(C2(A, E)), p3g(C2(A, E)), p3a(C2(A, E)), p3b(C2(A, E)))))
+-- c: an arrow r : f -> g between arrows makes them equal
+let c1e (C V : *) (c : p3f(C) == p3g(C)) (x y : V -> C) (f g : x -> y) (r : f -> g) : f == g
+  := tr2(sy2(b3f(C, V, x, y, f, g, r, r)), tr2(cjc3(b3x(C, V, x, y, f, g, r, r), b3y(C, V, x, y, f, g, r, r), wlc(mk3(C, V, x, y, f, g, r, r), c)), b3g(C, V, x, y, f, g, r, r)))
+let cP (A E : *) (cA : p3f(A) == p3g(A)) (cE : p3f(E) == p3g(E)) : p3f(C2(A, E)) == p3g(C2(A, E))
+  := eqC(P3(C2(A, E)), A, E, p3x(C2(A, E)), p3y(C2(A, E)), p3f(C2(A, E)), p3g(C2(A, E)),
+      c1e(A, P3(C2(A, E)), cA, comp(p3x(C2(A, E)), ct(A, E)), comp(p3y(C2(A, E)), ct(A, E)), whiskR(p3f(C2(A, E)), ct(A, E)), whiskR(p3g(C2(A, E)), ct(A, E)), wrA(p3a(C2(A, E)), ct(A, E))),
+      c1e(E, P3(C2(A, E)), cE, comp(p3x(C2(A, E)), ce(A, E)), comp(p3y(C2(A, E)), ce(A, E)), whiskR(p3f(C2(A, E)), ce(A, E)), whiskR(p3g(C2(A, E)), ce(A, E)), wrA(p3a(C2(A, E)), ce(A, E))))
+let dP (A E : *) (cA : p3f(A) == p3g(A)) (cE : p3f(E) == p3g(E)) (mA : p3a(A) == p3b(A)) (mE : p3a(E) == p3b(E)) : comp(sP(C2(A, E)), d1(C2(A, E))) == id(P3(C2(A, E))) := gdP(C2(A, E), cP(A, E, cA, cE), mP(A, E, mA, mE))
+fail "the cells of one factor are not enough" (A E : *) (cA : p3f(A) == p3g(A)) (mA : p3a(A) == p3b(A)) : comp(sP(C2(A, E)), d1(C2(A, E))) == id(P3(C2(A, E))) := gdP(C2(A, E), cP(A, E, cA, cA), mP(A, E, mA, mA))

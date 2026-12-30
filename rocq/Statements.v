@@ -1,5 +1,9 @@
 (* Statements in notes/conjectures/outbox/complete-rocq-formalization.md. *)
-From CaTTExp.Kernel Require Import CompactContext Displays Judgments LiteralOccurrences Notions OperationHeads PastingRules ProductProjectionEquations Renaming Scope Unfolding.
+From CaTTExp.Kernel Require Import CompactContext ContractionPresentation Displays Judgments LiteralOccurrences Notions OperationHeads PastingRules ProductProjectionEquations Renaming Scope Unfolding.
+
+From CaTTExp.Facts Require Import FreenessStatements.
+From CaTTExp.Facts Require Import NamedCoherenceStatements.
+From CaTTExp.Facts Require Import NestedGeometricSCDefinitions.
 
 (* Thm 1 for the current judgments. Ambient renamings leave the target of a
    complete substitution fixed. Pasting and context contraction are intrinsic
@@ -291,17 +295,6 @@ Definition Thm6_6 : Prop :=
 Definition Thm6 : Prop :=
   Thm6_result_types /\ Thm6_1 /\ Thm6_2 /\ Thm6_3 /\ Thm6_4 /\ Thm6_arrow /\ Thm6_6.
 
-(* A named declaration can use only names from its suffix. Its type is
-   unchanged under any two substitutions that coincide on that suffix. *)
-Fixpoint contraction_presentation_order D st names : Prop :=
-  match names with
-  | [] => True
-  | x :: suffix =>
-      (forall f g, (forall i, In i suffix -> f i = g i) ->
-        sub_ty f (now D st x) = sub_ty g (now D st x)) /\
-      contraction_presentation_order D st suffix
-  end.
-
 (* Thm 7. Let Θ be a context. Contraction does not depend on choices.
    Surviving names identify declarations across presentations. Concrete
    contexts list the newest declaration first. The (ps) rules introduce
@@ -334,6 +327,21 @@ Definition Thm7 : Prop :=
         st = State var (seq 0 (length D)) /\ Permutation (seq 0 (length D)) names /\
         contraction_presentation_order D st names /\ pasting (tyat D) names)).
 
+(* Thm 8 for intrinsic diagram extensions and full represented values.
+   The recursive interpretation is compared on top chains. *)
+Definition Thm8_represented : Prop :=
+  planar_diagram_extension_property /\ represented_substitution_property.
+
+(* Thm 9. The recursive value of the contracted term has the boundary
+   named by its contracted type in compact survivor coordinates. *)
+Definition Thm9 : Prop := contracted_nested_value_property.
+
+(* Thm 10.1 for the geometric SC on represented values and the exact
+   faces of the total cell when it exists. *)
+Definition Thm10_1_geometric : Prop :=
+  object_identity_case /\ piece_identity_case /\ shapeless_total_map_case /\
+  positive_total_cell_case /\ total_cell_gap_classification.
+
 (* Thm 10.2. Two composable unary arrows in the same gap have no
    operation-free inhabitant in the reverse interchanger direction.
    The declarations may appear in any valid order. *)
@@ -364,12 +372,21 @@ Definition Thm10_2 : Prop :=
 (* Thm 11. Decide kernel SC for every raw type over a pasting context.
    The ambient list enumerates the distinct declaration names of the
    context. A full context has domain seq 0 (length D), and contraction
-   only removes declarations from that domain. The comparison with
-   the free-structure interpretation of Def 8 remains open. *)
+   only removes declarations from that domain. *)
 Definition Thm11_kernel : Type :=
   { decide : look -> list nat -> ty -> bool |
     forall D xs A, NoDup xs -> pasting D xs ->
       decide D xs A = true <-> SC D xs A }.
+
+(* The same decision program reflects geometric SC on formed operation-free
+   types over a planar presentation. Its endpoints use full recursive values. *)
+Definition Thm11_geometric : Type :=
+  { kernel : Thm11_kernel |
+    forall Γ T (ambient : planar (tyat Γ) T) Σ,
+      Permutation (tree_vars T) (seq 0 (length Γ)) -> definitions_ok Σ ->
+      forall A, derivable Σ (j_ty Γ A) -> operation_free_ty A ->
+        proj1_sig kernel (tyat Γ) (seq 0 (length Γ)) A = true <->
+        nested_geometric_SC Γ T ambient A }.
 
 (* Thm 12. Check each raw judgment and infer the unique type of a raw term
    in the current kernel over a checked registry. *)

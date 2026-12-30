@@ -1,5 +1,5 @@
 (* The identity case of Theorem 10.1 for planar pieces and their kernel chains. *)
-From Stdlib Require Import Lists.List Sorting.Permutation.
+From Stdlib Require Import Lists.List Sorting.Permutation Arith.PeanoNat.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import DirectedComplex Nu PlanarPieces PlanarComplexOrder.
 From CaTTExp.Facts Require Import CellChecks ChainCorrespondence
@@ -133,6 +133,35 @@ Proof.
   pose proof (piece_basis_chain_spec D cut typed g component
     (proj1_sig y k false) cut_distinct) as target.
   exact (connected_piece_identity_from_chains component k x y _ _ source target equal).
+Qed.
+(* The geometric identity and the named kernel witness use the same endpoints. *)
+Theorem connected_piece_identity_the_cell k (x y : cells k) A t u :
+  piece_cell_equal D cut typed g valid_gap k x y ->
+  base_of (view A) = Some (map var (tree_inputs cut), var (root cut)) ->
+  levels A = k ->
+  value_of D xs t (PieceFillers.kernel_top D T cut ambient connected g valid_gap k x) ->
+  value_of D xs u (PieceFillers.kernel_top D T cut ambient connected g valid_gap k y) ->
+  let identity : cells (S k) := (fst x, nu_identity K k (snd x)) in
+  piece_cell_filler D cut typed g valid_gap k x y identity /\
+  (forall w : cells (S k), piece_cell_filler D cut typed g valid_gap k x y w ->
+    piece_cell_equal D cut typed g valid_gap (S k) w identity) /\
+  PieceFillers.kernel_top D T cut ambient connected g valid_gap (S k) identity = [] /\
+  the_cell D xs (cell To g A t u) [].
+Proof.
+  intros equal base dimension source_value target_value.
+  destruct (connected_piece_identity k x y equal) as [fills unique].
+  split; [exact fills|]. split; [exact unique|].
+  split.
+  - unfold PieceFillers.kernel_top, nu_identity. cbn [fst snd proj1_sig].
+    destruct (proj2_sig (snd x)) as [_ _ _ _ above].
+    rewrite above by apply Nat.lt_succ_diag_r.
+    reflexivity.
+  - destruct x as [component x], y as [other y].
+    destruct equal as [same equal]. cbn [fst] in same. subst other.
+    apply (equal_piece_values_the_cell component k x y _ _
+      (PieceFillers.kernel_top_spec D T cut ambient connected xs names distinct g valid_gap k (component, x))
+      (PieceFillers.kernel_top_spec D T cut ambient connected xs names distinct g valid_gap k (component, y))
+      equal A t u base dimension source_value target_value).
 Qed.
 End ConnectedPiece.
 

@@ -87,7 +87,7 @@ check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := 
 
 ## 6. Gaps of every kind (S73, S66)
 
-*Added 2026-12-30 by "Fill in more proof steps automatically". Code: `checker/src/gap.rs`. Tests: vignettes 208 and 209, and the former refusals in 33, 34 and 49. No rule changed. Each cell that is put in is a kernel term, and the kernel checks it.*
+*Added 2026-12-30 by "Fill in more proof steps automatically". Code: `checker/src/gap.rs`. Tests: vignettes 214 and 215, and the former refusals in 33, 34 and 49. No rule changed. Each cell that is put in is a kernel term, and the kernel checks it.*
 
 `insert.rs` closes a gap between cells of type → over a globular context, with one coherence. `gap.rs` does the rest.
 
@@ -105,7 +105,7 @@ check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := 
 - *Different cells.* A congruence is only put in between two cells with one normal form (`approx.rs`). So nothing that the user would have to choose is filled this way.
 - *Interchange where two answers fit.* At cells whose ends are identities, α ; β and β ; α are joined by two different cells, the braiding and its inverse. One coherence exists for each, and which one is found depends on the search. The filler refuses these (`gap_one_choice`). Other interchanges are filled when the user writes a hole, and in the strict-surface mode they are not.
 
-**What is not done.** An object whose index is only rebracketed, such as Pb(p, f ; (g ; q)) and Pb(p, (f ; g) ; q), is two objects of the kernel. The two are equivalent by (lift), but the checker does not put that map in (vignette 209, LIMIT). What should happen there depends on Q0.3 (S87), which is open:
+**What is not done.** An object whose index is only rebracketed, such as Pb(p, f ; (g ; q)) and Pb(p, (f ; g) ; q), is two objects of the kernel. The two are equivalent by (lift), but the checker does not put that map in (vignette 215, LIMIT). What should happen there depends on Q0.3 (S87), which is open:
 
 | | the surface is strict | the elaborator inserts |
 |---|---|---|
@@ -119,7 +119,7 @@ The cells of this section are needed for both options: with a strict surface the
 
 ## 7. Families over a diagram with arrows
 
-*Added 2026-12-30. Code: `checker/src/glue.rs` and the definitions in `checker/src/families.ktt`. Tests: vignette 210.*
+*Added 2026-12-30. Code: `checker/src/glue.rs` and the definitions in `checker/src/families.ktt`. Tests: vignette 216.*
 
 PO is the first structure with a : A → X, b : B → X and an arrow r : f ; a → g ; b.
 

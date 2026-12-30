@@ -1,4 +1,4 @@
--- Vignette 210 (S73, notes/surface-producers.md §7). Families over a first
+-- Vignette 216 (S73, notes/surface-producers.md §7). Families over a first
 -- structure with arrows, clause by clause: glue S { a => EA | r => h, hc }. A map
 -- into the carrier has a family for its value, and an arrow r : u -> v between maps
 -- has a map h between the values of u and v over their source, with its cell hc.

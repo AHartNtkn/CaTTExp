@@ -73,7 +73,7 @@ All 51 vignettes still pass. The existing insertion vignettes, run under the gat
 | a `let` with implicit arguments that meet at two bracketings | lem(a, b) | ≈. *Was refused before, fixed* |
 | **vignette 5, associativity of addition on ℕ** (vignette 50) | the proof with all 7 associators and unitors removed, one of them under Λ | ≈. *The one under Λ was refused before, fixed* |
 | interchange, in its allowed direction | id3 | **refused**, with both normal forms. The user writes ich |
-| an opaque name at rebracketed arguments | the cell | ≈. *Was refused before 2026-12-30, fixed* (vignettes 49 and 209) |
+| an opaque name at rebracketed arguments | the cell | ≈. *Was refused before 2026-12-30, fixed* (vignettes 49 and 215) |
 
 **Where a user still writes something:**
 1. *Interchange,* also with an invertible factor. By design.
@@ -86,7 +86,7 @@ Nothing else in the vignettes needed a written associator.
 
 | # | Item | Owner |
 |---|---|---|
-| 1 | The atom action (row (a)) in the inserter, for opaque names and formers | **done** 2026-12-30, by (con) at ≡ (`checker/src/gap.rs`, vignettes 49 and 209) |
+| 1 | The atom action (row (a)) in the inserter, for opaque names and formers | **done** 2026-12-30, by (con) at ≡ (`checker/src/gap.rs`, vignettes 49 and 215) |
 | 2 | §2 in the checker, with cells of type ≡ and clause (ii)'s pattern condition | **done** 2026-12-30 (`approx.rs`): cells of type ≡ are read through their arrows, and a coherence is an identity if its ends agree after its contraction |
 | 3 | A `let` body's normal form computed once at its parameters (§1.2) | SID |
 | 4 | The inserted re-indexing for signatures: a map between two objects whose indexes are ≈ | "Settle what the surface may identify": what the user should see depends on Q0.3 (S87). Both options with examples: `surface-producers.md` §6 |

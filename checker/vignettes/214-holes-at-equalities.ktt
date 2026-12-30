@@ -1,4 +1,4 @@
--- Vignette 208 (S73, notes/surface-producers.md §6). Holes at ==, holes between
+-- Vignette 214 (S73, notes/surface-producers.md §6). Holes at ==, holes between
 -- maps with several inputs, and holes in the arguments of the constructions.
 -- Each is filled with one coherence, or a congruence of coherences (gap.rs).
 -- The fails are cells between which there is a choice, or nothing.

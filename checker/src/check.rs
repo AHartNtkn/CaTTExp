@@ -2647,11 +2647,21 @@ impl Checker {
         }
         objs.sort_unstable();
         objs.dedup();
+        // `subst_tm` does not shift what it puts under a binder, so a bound
+        // variable would be captured there: the carrier of the binary trees
+        // μ(X; ⊤ → X; X × X → X) would make them an instance of the lists
+        objs.retain(|&o| {
+            let (_, d, l) = self.st.facts(o);
+            d == 0 && !l
+        });
         let mut found = None;
         'schemes: for i in 0..self.trunc_schemes.len() {
             let sch = self.trunc_schemes[i].clone();
             let k = sch.objs.len() as u32;
-            let total = objs.len().checked_pow(k).filter(|&t| t <= 4096).unwrap_or(0);
+            let total = objs.len().checked_pow(k).filter(|&t| t <= 4096).unwrap_or_else(|| {
+                eprintln!("note: trunc-datum: {} candidates for {} parameters are not searched", objs.len(), k);
+                0
+            });
             for mut j in 0..total {
                 let mut pick = vec![];
                 for _ in 0..k {

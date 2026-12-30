@@ -3552,6 +3552,11 @@ impl Elab {
         if matches!(self.ck.st.tmd(c), Tm::Var(_)) {
             return Err(format!("{} is a datum of a variable", sn));
         }
+        // else any object would do for it, and `reg_match` could not find it
+        if let Some(o) = objs.iter().find(|o| !self.ck.st.facts(c).0.contains(&o.0)) {
+            let v = self.ck.st.var(o.0);
+            return Err(format!("the parameter {} of {} does not occur in the object {}", self.ck.pp(v), en, self.ck.pp(c)));
+        }
         for n in -2..=0 {
             if self.ck.trunc_s_ty(c, n)? == st {
                 let want = self.ck.trunc_e_ty(c, n, s)?;

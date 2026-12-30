@@ -156,7 +156,7 @@ legs in another order than on the sheet.
   have to be those of the datum (a pair of the wrong type stops the file). The lets
   may have parameters, namely objects and `Trunc` data of these at levels ≤ 0. An
   object is an instance if some objects that occur in it, put for the parameters, give
-  it back exactly; then their data are looked up in the same way (ℕ: vignette 184,
+  it back exactly (a bound variable of a signature is not a candidate); then their data are looked up in the same way (ℕ: vignette 184,
   lists: vignette 185, also nested, such as List(List(ℕ) × ℕ); ‖A‖₀, ‖A‖₋₁ and ‖A‖₋₂:
   vignette 186). Every use of a
   filler is a term derived from the datum, above level 0 by registered T-cum

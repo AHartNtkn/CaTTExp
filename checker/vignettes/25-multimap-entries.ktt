@@ -13,6 +13,9 @@ let top := Lim{ | }
 let LU (U : *) := Mu{ (X : *) (nil : top -> X) (cons : (X, U |> X)) }
 check "a multimap operation in Δ" (U : *) : * := LU(U)
 check "recursion out of it" (U C : *) (n : top -> C) (c : (C, U |> C)) : LU(U) -> C := rec(LU(U); C, n, c)
+fail "a model entry must be the multimap" (U C : *) (n : top -> C) (c : C -> C) : LU(U) -> C := rec(LU(U); C, n, c)
+fail "the target must be X" (U : *) : * := Mu{ (X : *) (o : (X, U |> U)) }
+fail "an input must be a source (no X in a cotensor's exponent)" (U : *) : * := Mu{ (X : *) (o : (lres(X, U), U |> X)) }
 let BT := Mu{ (X : *) (leaf : top -> X) (node : (X, X |> X)) }
 check "X in two slots" (C : *) (l : top -> C) (n : (C, C |> C)) : BT -> C := rec(BT; C, l, n)
 let Nul := Mu{ (X : *) (z : ( |> X)) }
@@ -28,6 +31,14 @@ check "uniqueness with X in two slots" (D : *) (l' : top -> D) (n' : (D, D |> D)
   := Unit{ BT | D, l', n' | [k k1 k2 => rec(BT; D, l', n') == k] | h, h_leaf, h_node | refl(rec(BT; D, l', n')) }
 check "the cone rule at a nullary multimap entry" (C D : *) (z : ( |> C)) (z' : ( |> D)) (h : C -> D)
     (cz : mcomp(h; z) -> z') {inv_cz : Inv(cz)}
+  : comp(rec(Nul; C, z), h) -> rec(Nul; D, z')
+  := cone(Nul; C, z; D, z'; h; cz)
+fail "the multimap structure cell reversed" (C D : *) (z : ( |> C)) (z' : ( |> D)) (h : C -> D)
+    (cz : z' -> mcomp(h; z)) {inv_cz : Inv(cz)}
+  : comp(rec(Nul; C, z), h) -> rec(Nul; D, z')
+  := cone(Nul; C, z; D, z'; h; cz)
+fail "the multimap structure cell must be inv" (C D : *) (z : ( |> C)) (z' : ( |> D)) (h : C -> D)
+    (cz : mcomp(h; z) -> z')
   : comp(rec(Nul; C, z), h) -> rec(Nul; D, z')
   := cone(Nul; C, z; D, z'; h; cz)
 -- review of PR 1102, F1: BREP-intro and BREP-η hold for any positive Δ,
@@ -122,3 +133,4 @@ fail "β at an arrow with a list apex: the wrong component" (P Q A B C : *) (F :
 let Mo := Mu{ (X : *) (op : (X, X |> X)) (c : op -> op) }
 check "a cell variable over a multimap operation" : * := Mo
 check "recursion out of it" (C : *) (o : (C, C |> C)) (d : o -> o) : Mo -> C := rec(Mo; C, o, d)
+fail "the model's cell must lie over the multimap" (C : *) (o : (C, C |> C)) (d : id(C) -> id(C)) : Mo -> C := rec(Mo; C, o, d)

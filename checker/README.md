@@ -138,7 +138,9 @@ legs in another order than on the sheet.
   derived from them (`fill_from_datum` in `src/check.rs`): at n = −1 and −2
   the filler is the underlying cell of a chain of cells of type ≡, so it is
   invertible; at n = 0 too, since both arrows f, g of P₂(C) are ≡ to one
-  underlying cell (`tz_flat` in `src/tlimzero.rs`);
+  underlying cell (`tz_flat` in `src/tlimzero.rs`); at n = 1 it is the
+  underlying cell of a ≡ b over P₃(C), `fillE` of `src/trunc1.ktt`, a file of
+  terms that the checker reads and checks when `Trunc(_, 1)` is used;
   `(e : Ps(t))` for the two entries of Inv(□_t), the sheet's `ps`, t : F → G
   between maps B → C; `(e : Mix(m))` for the two entries of Inv(□_m), the
   sheet's `mix(A|B)`, m : (A, B ▸ Z). They may stand in the context of a check, a
@@ -177,7 +179,7 @@ legs in another order than on the sheet.
   for these in a file that does not import vignettes 184 to 186,
   T-lim at n ≥ 1, (T-init), (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2 (at n = 1 vignettes 187, for ‖A‖₁, 188, for products, 193, 194 and 198, for
   one more entry in a diagram, 199, from a datum of `trunc 0`, and 201, for lists, write it out as
-  terms, but `Trunc(C, 1)` is not read). A
+  terms, but the checker does not find these: a `Trunc(C, 1)` comes from an entry only). A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,
@@ -190,17 +192,19 @@ legs in another order than on the sheet.
 - **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
   cancellation cells `inv_lam`, `inv_rho`. No equations.
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
-  dimension ≤ 2; its arrows are lax. Formers `pi`, `Lam`, `beta`,
+  dimension ≤ 2; its arrows are lax. A limit with entries of type ≡ (a
+  pseudo pullback, say) is written as `Last{…}`. Formers `pi`, `Lam`, `beta`,
   `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), and
   `betaC(L; W; c; c'; m; g)`, β on a 2-cell between cones at an object
   entry g: (Λm ▹ π_g) · β_{c'}(g) ⇛ β_c(g) · m_g, spec §6.2's J2 comparison
   read through β, with its Inv built (S74(a); arrow entries not implemented).
   Diagram 2-cells go between paths of arrows (variables, identities, binary
   composites); over them a cone component is c_α : P(v) ⇛ P(u) · (c_x ◃ θα)
-  (spec §5.4). Formation, cones and legs only: β, η and Λ on cells over a
-  2-dimensional diagram are rejected (K8). Each 2-dimensional base gets a
+  (spec §5.4). Over a 2-dimensional diagram there are formation, cones, legs
+  and β at a leg; β at a cell entry, η and Λ on cells are refused, and
+  uniqueness is `Unit{…}` of the cone. Each 2-dimensional base gets a
   ⊢hpol report line (Q4.1 C), which changes no verdict.
-- **BREP.** `Lim{…}` and `Mu{…}` are read only as the sheet's cones and
+- **BREP.** `Lim{…}` and `Mu{…}` are the sheet's cones and
   first structures (the two items on rebuild item 4 below). The old formers
   (`Obj`, `Pi`, `Lam`, `Beta`, `BetaC`, `BetaCL`, `Cone`, `LamC`, `LamCU`,
   `BetaCU` over `Brep::Lim` and `Brep::Mu`, with the naturality cylinders
@@ -259,8 +263,8 @@ legs in another order than on the sheet.
   `(h₁ … hₙ : Mor{ Δ | σ⃗ | τ⃗ })`. `Nat{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | τ⃗ | h⃗ | p }`,
   `NatB{…}`, `Unit{ Δ | τ⃗ | [k⃗ => C] | h⃗ | p }` and `UnitB{…}` are (nat),
   (nat-β), (unit), (unit-β) with C displayed; (nat) checks that C's sources
-  are over Γ and its target is a carrier or fixed. `Lim{…}` and `Mu{…}` stay until the corpus moves
-  (vignettes 61–62).
+  are over Γ and its target is a carrier or fixed. `Lim{…}` is notation for a `Last{…}`, and `Mu{Δ}` for
+  `First{Δ}` (vignettes 61–62).
   `Con{ u | [y c => C] | y′, c′ | p }` and `ConB{ u | [y c => C] | p }` are
   (con) and (con-β) at (≡), with C displayed over y and c : u ≡ y.
 - **(arrow), case j = 0 (`src/arrow.rs`).** `Interval()` is U of I = ⟦D¹⟧
@@ -392,7 +396,7 @@ legs in another order than on the sheet.
   the chain has cells in it, so the instance is read as itself (vignette 63).
   `--cohinv-audit` checks each Inv(t) that is built.
 
-Not in the slice: diagrams of dimension ≥ 3 and β/η/Λ on cells over
+Not in the slice: diagrams of dimension ≥ 3 and β at cells, η and Λ on cells over
 2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
 variables over cells, coproducts, ⊗ and cotensors in operation sources,
 chapter 8's inner-gap cells, probe pair row and n ≥ 1 cuts, and the data
@@ -409,9 +413,10 @@ cells are built by the producers named, each checked by the kernel.
   whose entries are legs W → A, `pi`, `Lam`, `beta`, `eta` and `LamC` are
   notation for (lift), (unit), (nat) and (arrow) terms, and Inv of β and η
   is built, as are `betaC`, `LamCU`, `betaCU`, `etaTri` and (T-lim) at a
-  cone. `betaCE` is the cell of type ≡ whose underlying cell `betaC` is. A discrete `Lim{…}`, ⊤ and P₁ are such cones; a `Lim{…}` with
-  entries with data or 2-cells, P₃ and a `Mu{…}` outside the sheet's class are
-  refused (the old formers are removed). Limits of diagrams with lax
+  cone. `betaCE` is the cell of type ≡ whose underlying cell `betaC` is. A discrete `Lim{…}`, ⊤ and P₁ are such cones. On any
+  last signature with one carrier W and legs W → A, so also over a diagram with
+  2-cells (P₃) and with entries of type ≡, `pi`, `Lam` and β at a leg are read. A
+  `Lim{…}` with data entries is refused: write `Last{…}`. Limits of diagrams with lax
   arrows are cones too (next item). Inv of `LamC` is built from Inv of its
   components, for a cone of legs (`src/laminv.rs`) and for a cone with
   arrows (`src/laminvarr.rs`), vignette 181.
@@ -440,12 +445,13 @@ cells are built by the producers named, each checked by the kernel.
   4, slice 5, `src/mufirst.rs`, vignette 76). On a `First{…}` structure,
   `rec`, `Lam`, `beta`, `eta`, `etaTri`, `cone` and `LamC` are notation
   for (lift), (unit) and (nat) terms; β is built by recursion on the body,
-  and `match`, hole filling and `rw` work there. A `Mu{…}`
-  with one carrier and operations S → X (S X, a fixed object or a
-  discrete cone of these), and cell entries between points with fixed
-  sources, is elaborated as such a structure (`betaC` at a cell entry too;
-  vignette 77). A Δ with data, other sources built from X and multimap
-  entries are refused.
+  and `match`, hole filling and `rw` work there. `Mu{Δ}` is another
+  spelling of `First{Δ}`, for every Δ. The entries may be data (`Inv`,
+  `Grpd(X, 1)`), which `rec` and the others fill from the given terms. The
+  producers read less than (form) and (lift) do: `beta` and `cone` read
+  operations S → X, with S one of X, a fixed object or a cone of these, and
+  cell entries between points with fixed sources (`betaC` too; vignette 77).
+  β at a body that substitutes into a multimap entry is refused (vignette 25).
 Gone since the alignment with the current spec (K27, K33, S94): marks
 (cell and object marks, the object-mark judgment, a coherence head's
 `trunc n` parameter, (opq-mark), `--lint-marks`, `--infer-marks`); FULL,

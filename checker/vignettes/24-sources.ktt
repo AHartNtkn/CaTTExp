@@ -33,6 +33,8 @@ check "uniqueness at a cotensor P \\ X" (P D : *) (m : top -> D) (t : lres(P, D)
   (h h_lf h_sup : Mor{ WP(P) | WP(P), ups(WP(P); lf), ups(WP(P); sup) | D, m, t }) : rec(WP(P); D, m, t) == h
   := Unit{ WP(P) | D, m, t | [k k1 k2 => rec(WP(P); D, m, t) == k] | h, h_lf, h_sup | refl(rec(WP(P); D, m, t)) }
 let WR (P : *) := Mu{ (X : *) (sup : rres(X, P) -> X) }
+fail "a cotensor by an object mentioning X is contravariant" : * := Mu{ (X : *) (o : lres(X, X) -> X) }
+fail "X in the exponent of a right cotensor" (P : *) : * := Mu{ (X : *) (o : rres(P, X) -> X) }
 let ract (P : *) {C D : *} (h : C -> D) : rres(C, P) -> rres(D, P) := cutc(r; mcomp(h; evr(P, C)))
 check "uniqueness at a cotensor X / P" (P D : *) (t : rres(D, P) -> D)
   (h h_sup : Mor{ WR(P) | WR(P), ups(WR(P); sup) | D, t }) : rec(WR(P); D, t) == h

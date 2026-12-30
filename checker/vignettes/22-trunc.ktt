@@ -101,24 +101,30 @@ check "maps out of the squash are unique" (A D : *) {grpd_D : Grpd(D, 1)} (g : A
   (h h_c h_d h_i h_sq : Mor{ sqA(A) | sqA(A), ups(sqA(A); grpd_X.c), ups(sqA(A); grpd_X.d), ups(sqA(A); i), ups(sqA(A); sq) | D, grpd_D.c, grpd_D.d, g, q })
   : rec(sqA(A); D, g, q) == h
   := Unit{ sqA(A) | D, grpd_D.c, grpd_D.d, g, q | [k k1 k2 k3 k4 => rec(sqA(A); D, g, q) == k] | h, h_c, h_d, h_i, h_sq | refl(rec(sqA(A); D, g, q)) }
+fail "a model needs the filler" (A : *) (C : *) {grpd_C : Grpd(C, 1)} (g : A -> C) : sqA(A) -> C := rec(sqA(A); C, g)
+fail "without grpd 1 on the carrier it is not a proposition" (A : *)
+  : pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); x)
+    -> pi(P1(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }); y)
+  := propfill(Mu{ (X : *) (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) })
 -- the squash is a proposition: its witness is its own sq (the generic
 -- model's constructor; its transport to a closed term is not built)
 -- S94 (kernel-align): the squash filler is derived (spec sheet §9, §11) and its
 -- filler is not built, so the checker refuses it; a development takes the
 -- filler as a hypothesis
 -- K-I24 (spec §9.3): a cell of Δ may have composite ends (a boundary
--- correction); formation, recursion and β agree with Agda's INIT. The
--- cone rule at such a cell is not in this slice.
+-- correction); formation, recursion and β agree with Agda's INIT.
+-- (`cone` is not built at such a cell; `Unit{…}` states uniqueness.)
 check "a sq with composite ends is a boundary correction" (A : *) : *
   := Mu{ (X : *) {grpd_X : Grpd(X, 1)} (f : X -> X) (sq : pi(prod(X, X); a) -> comp(pi(prod(X, X); a), f)) }
 let Bc := Mu{ (X : *) (z : top -> X) (f : X -> X) (c : comp(z, f) -> z) }
 check "a cell with a composite end" : * := Bc
 check "recursion out of it" (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : comp(z2, f2) -> z2) : Bc -> C := rec(Bc; C, z2, f2, c2)
+fail "the model's cell must have the composite end" (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : z2 -> z2) : Bc -> C := rec(Bc; C, z2, f2, c2)
 check "β at an operation before the cell" (C : *) (z2 : top -> C) (f2 : C -> C) (c2 : comp(z2, f2) -> z2)
   : comp(Lam(Bc; top; z), rec(Bc; C, z2, f2, c2)) -> z2
   := beta(Bc; C, z2, f2, c2; top; z)
 
--- n ≥ 2 needs P_4, a limit over a 3-dimensional diagram (not in this slice)
+-- n ≥ 2 needs P_4, a limit over a 3-dimensional diagram (not read)
 fail "trunc 2 is beyond this checker's diagrams" (C : *) {trunc_C : Trunc(C, 2)} (x : top -> C) : x -> x := id2(x)
 
 -- review of PR 1032, D1: a coherence head's parameter names are not names
@@ -140,15 +146,9 @@ let P3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id
 let tr0 (A : *) := Mu{ (X : *) {grpd_X : Grpd(X, 1)} (i : A -> X) (sq : pi(P2(X); f) -> pi(P2(X); g)) }
 let gpdfill (C : *) {trunc_C : Trunc(C, 1)} : pi(P3(C); a) -> pi(P3(C); b) := trunc_C.fill
 check "recursion from ‖A‖₀ into a set" (A : *) (C : *) {trunc_C : Trunc(C, 0)} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
--- S94 (kernel-align): the trunc of ‖A‖₀ from its sq is derived (spec sheet §9,
--- §11) and its filler is not built, so the checker refuses it; a development
--- takes the filler as a hypothesis
--- S94 (kernel-align): the trunc of ‖A‖₁ from its sq is derived (spec sheet §9,
--- §11) and its filler is not built, so the checker refuses it; a development
--- takes the filler as a hypothesis
--- uniqueness (the cone rule) at these sq is not in this slice: P₂(X)'s
--- source action now exists (S77(m), cone cells at its identity arrows), but
--- model morphisms at cell variables of dimension ≥ 3 are not implemented
+fail "recursion from ‖A‖₀ needs a set" (A : *) (C : *) {trunc_C : Trunc(C, 1)} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
+-- the data of ‖A‖₀ and ‖A‖₁ are terms of vignettes 186 and 187, for
+-- signatures with entries of type ≡
 -- review of PR 1053, N1: a map constructor whose source mentions X through
 -- an arrow (Ar(X), with the identity of X as its diagram arrow) forms; since
 -- S77(m) the cone rule builds the source action's cone cell at the identity

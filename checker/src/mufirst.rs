@@ -35,7 +35,7 @@ impl Checker {
         }
         let star = self.st.star;
         if es.is_empty() || es[0].ty != star || es[1..].iter().any(|e| e.ty == star) {
-            return Err("the initial-model formers (slice 5): one carrier, first".into());
+            return Err("the initial-model formers: one carrier, first".into());
         }
         let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
         let mut vs: Vec<VarId> = vec![];
@@ -466,7 +466,7 @@ impl Checker {
         let ty = self.infer(t)?;
         let (base, s, tg) = self.arr_parts(ty, "a body of Λ")?;
         if base != self.st.star {
-            return Err("nat: a body of Λ is a map (cells are slice 5's later part)".into());
+            return Err("nat: a body of Λ is a map (β on a cell is betaC)".into());
         }
         if !self.st.mentions_var(t, &gens) {
             return self.refl_any(t);
@@ -514,7 +514,7 @@ impl Checker {
                     return self.etr_any(l, rs);
                 }
             }
-            Err(format!("nat: the body {} is outside slice 5's grammar (entries, the projection, composites, identities, pairings into a cone)", self.pp(t)))
+            Err(format!("nat: the body {} is outside the grammar (entries, the projection, composites, identities, pairings into a cone)", self.pp(t)))
         })()?;
         self.mf_expect("nat", r, lhs, rhs)?;
         Ok(r)
@@ -880,12 +880,12 @@ impl Checker {
         let (base, u, v) = self.arr_parts(ty, "a cell entry")?;
         let (bb, src, _) = self.arr_parts(base, "a cell entry")?;
         if bb != self.st.star || self.st.mentions_var(src, &gens) {
-            return Err("a cell entry over maps with a fixed source only (slice 5)".into());
+            return Err("a cell entry over maps with a fixed source only".into());
         }
         let idx = |x: TmId| gt.iter().position(|&g| g == x);
         match (idx(u), idx(v)) {
             (Some(a), Some(c)) if a > 0 && c > 0 && a < j && c < j => Ok((a, c)),
-            _ => Err("a cell entry between two point entries only (slice 5)".into()),
+            _ => Err("a cell entry between two point entries only".into()),
         }
     }
 

@@ -35,7 +35,7 @@ Correct.
 
 - **What changes.** `inv` becomes Inv(·) data, which are ≡-cells. 9.1's "iff" becomes two maps between Inv(ε at θ_w) and Inv(ε₀ at θ_w). They are given by Inv_conj and Inv_comp (3.8, 3.6 of `kernel-without-marks.md`), with no cancellation rule needed. That removes V2.
 - **What stays.**
-  - The fibration marks keep their evidence and projections (ℓ^♮, η, ε^♮, τ_ℓ, `kernel-without-marks.md` §0; `fixed-marks-kernel.md` §1). So the convention, (EI) and 9.3 stand as written.
+  - The fibration marks keep their evidence and projections (ℓ^♮, η, ε^♮, τ_ℓ, `kernel-without-marks.md` §0; `archive/fixed-marks-kernel.md` §1). So the convention, (EI) and 9.3 stand as written.
   - V1 stands too.
   - `dist` stays a property, since its components are Inv data (3.2).
 - **What it depends on.** Moving d_h along κ is transport of a fibration structure along ≡. That is the motive extension P2 of `kernel-without-marks-degenerate-instances`, checked in `kernel-without-marks-repairs-check-2026-12-23.md` with condition C2. Without P2, 9.3's naturality has no rule in that design.

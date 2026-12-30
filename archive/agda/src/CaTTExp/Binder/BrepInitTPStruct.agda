@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- S52(b4), structural part of type preservation
--- (notes/brep-type-preservation.md): the translation tr of
+-- (notes/archive/brep-type-preservation.md): the translation tr of
 -- CaTTExp.Binder.BrepInit preserves INIT's positivity check, sorts and
 -- sort recognition on binder-free map-only telescopes. So the
 -- positivity and sort hypotheses of CaTTExp.Binder.BrepInitTP's

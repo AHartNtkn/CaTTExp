@@ -30,6 +30,16 @@ The text of an archived note is not maintained: it describes the design at the t
 - [gray-tensor-agda.md](gray-tensor-agda.md): Agda plan for the Gray tensor of strict ω-categories (ledger E16, closed). Built in `archive/agda/src/CaTTExp/Strict/GrayTensor/`; its only consumer was the uniform-L item E15.
 - [steiner-nu-freeness.md](steiner-nu-freeness.md): Plan for Steiner's freeness theorem in Agda (ledger A5, closed). The result is in `archive/agda/src/CaTTExp/Strict/`.
 
+- [kernel-sheet-without-marks.md](kernel-sheet-without-marks.md): The kernel sheet with and without marks, compared in size (S101). The kernel is the one without marks since 2026-12-23, and `spec/kernel-summary.md` is its sheet.
+- [gap-marks-and-one-judgment.md](gap-marks-and-one-judgment.md): Gap marks as one `inv` square, and one `inv` judgment with evidence (E32). The kernel has no mark judgment; `mix` is the data Inv(□_m).
+- [declared-marks-extension.md](declared-marks-extension.md): Rules for marks that a user declares (S97). The kernel has no marks, so there is nothing to extend.
+- [fixed-marks-kernel.md](fixed-marks-kernel.md): The kernel with a fixed list of marks and one coinduction rule for fibrations (S97). Fib(X) is a finite list of cells now (sheet §7).
+- [scheme-declarations.md](scheme-declarations.md): Which mark schemes a user may declare (S35). The kernel has no schemes.
+- [s92-projection-rule.md](s92-projection-rule.md): Projections of mark evidence do not compute (S92). The kernel has no evidence and no projections.
+- [brep-type-preservation.md](brep-type-preservation.md): Type preservation of the translation of INIT into BREP in Agda (S52(b4)). Neither former is in the kernel; both are first structures (sheet §6).
+- [brep-uni-y.md](brep-uni-y.md): The cell uni_y built from BREP in Agda (S52(b3)). BREP is not in the kernel.
+- [brep-compound-faces.md](brep-compound-faces.md): BREP cone transport at generators with compound faces (S52(b2′)), a sketch. BREP is not in the kernel.
+- [desc-marked-higher-cells.md](desc-marked-higher-cells.md): DESC over marked index cells of dimension ≥ 2 (S59). The descent rule is (effective) now: `descent-is-effectivity.md`.
 - [homs-of-glued-objects.md](homs-of-glued-objects.md): encode–decode for glued objects and its consequences. Merged into `descent-and-what-it-gives.md`, with the repairs of its check.
 - [descent-universality-and-circle.md](descent-universality-and-circle.md): universality from the two gluing operations and ΩS¹ ≃ ℤ. Merged into `descent-and-what-it-gives.md` §§4.1, 5.
 - [gray-cylinders.md](gray-cylinders.md): cylinders, vertical composition and the Gray cube in Agda. Moved with the Agda code, 2026-12-23.

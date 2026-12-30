@@ -9,10 +9,8 @@ From CaTTExp.Facts Require Import AssignedCoherenceArguments BoundaryFaces Chain
 Import ListNotations.
 Local Close Scope Z_scope.
 
-Section TypedDegreeOne.
-Context (Σ : list opaque) (Γ : list ty) (T S : tree).
-Local Abbreviation D := (tyat Γ).
-Local Abbreviation xs := (seq 0 (length Γ)).
+Section DegreeZeroComponents.
+Context (D : look) (T S : tree) (xs : list nat) (distinct : NoDup xs).
 Context (ambient : planar D T) (cut : connected_subtree S T).
 Context (names : Permutation (tree_vars T) xs).
 Context (g : nat) (bound : g <= length (tree_inputs S)).
@@ -20,7 +18,6 @@ Local Abbreviation typed := (Logic.proj1 (connected_subtree_properties D T S cut
 Local Abbreviation cells := (connected_piece_cells D T ambient S cut g bound).
 Local Abbreviation points := (cells 0).
 Local Abbreviation read := (piece_point_chain D T S ambient cut g bound).
-Local Abbreviation A := (maps (map var (tree_inputs S)) (var (root S))).
 
 Local Abbreviation K := (piece_complex D S typed g).
 Local Abbreviation component := (piece_components D S typed g).
@@ -51,7 +48,7 @@ Proof.
     fold_right (fun p n => (weight p + n)%Z) 0%Z negative).
   induction formed as [|G z [[c b] realized] _ [positive [negative [pos [neg cut_balance]]]]].
   - exists [], []. repeat constructor.
-  - destruct (PieceFillers.component_boundary D T S ambient cut xs names (seq_NoDup (length Γ) 0)
+  - destruct (PieceFillers.component_boundary D T S ambient cut xs names distinct
       g c b G realized) as (pos_head & neg_head & pos_matches & neg_matches & balance).
     assert (tag_weight : forall bs, fold_right (fun p n => (weight p + n)%Z) 0%Z (map (fun b => (c,b)) bs) =
       if piece_components_eq_dec D S typed g c fixed
@@ -78,12 +75,11 @@ Proof.
         destruct (piece_components_eq_dec D S typed g c fixed); lia.
 Qed.
 
-Theorem degree_zero_endpoint_components (x y : points) z :
+Theorem piece_zero_endpoint_components (x y : points) z :
   is_cell D xs g (tree_inputs S) (root S) 1 (read x) (read y) z ->
   fst x = fst y.
 Proof.
   intros (_ & _ & pieces & balance).
-  pose proof (seq_NoDup (length Γ) 0) as distinct.
   assert (all : Forall (fun G => exists p, located p G) z).
   { eapply Forall_impl; [|exact pieces]. intros G (shape & _ & gap).
     destruct (Logic.proj1 (connected_piece_generator_realization D xs T S ambient typed g G
@@ -128,6 +124,29 @@ Proof.
   pose proof (nu_augment K 0 (proj1_sig x) (proj2_sig x) false) as unit.
   change (evaluate (positive_chain (proj1_sig x 0 false)) dc_augmentation = 1%Z) in unit.
   lia.
+Qed.
+
+End DegreeZeroComponents.
+
+Section TypedDegreeOne.
+Context (Σ : list opaque) (Γ : list ty) (T S : tree).
+Local Abbreviation D := (tyat Γ).
+Local Abbreviation xs := (seq 0 (length Γ)).
+Context (ambient : planar D T) (cut : connected_subtree S T).
+Context (names : Permutation (tree_vars T) xs).
+Context (g : nat) (bound : g <= length (tree_inputs S)).
+Local Abbreviation typed := (Logic.proj1 (connected_subtree_properties D T S cut) ambient).
+Local Abbreviation cells := (connected_piece_cells D T ambient S cut g bound).
+Local Abbreviation points := (cells 0).
+Local Abbreviation read := (piece_point_chain D T S ambient cut g bound).
+Local Abbreviation A := (maps (map var (tree_inputs S)) (var (root S))).
+
+Theorem degree_zero_endpoint_components (x y : points) z :
+  is_cell D xs g (tree_inputs S) (root S) 1 (read x) (read y) z ->
+  fst x = fst y.
+Proof.
+  apply (piece_zero_endpoint_components D T S xs (seq_NoDup (length Γ) 0)
+    ambient cut names g bound).
 Qed.
 
 Local Theorem typed_directed_piece_filler_with_lower_rows_or_zero k B t l r (x y : cells k) :

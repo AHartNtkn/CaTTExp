@@ -5,7 +5,7 @@ From CaTTExp.FreeStructure Require Import DirectedComplex Nu PlanarPieces Planar
 From CaTTExp.Facts Require Import ChainCorrespondence GeneratorGapUniqueness
   PlanarMapValues PieceFillers TypedPieceFrames TypedMapPieceFillers TypedValueUniqueness.
 
-Local Lemma nu_equal_on_common_lower_rows K n (x y : nu K n) :
+Lemma nu_equal_on_common_lower_rows K n (x y : nu K n) :
   parallel_below K n (proj1_sig x) (proj1_sig y) ->
   (nu_equal K n x y <->
     chain_eq (positive_chain (proj1_sig x n false)) (positive_chain (proj1_sig y n false))).
@@ -22,7 +22,7 @@ Proof.
         (nu_truncate _ _ _ (proj2_sig y) i side above). reflexivity.
 Qed.
 
-Local Lemma typed_equality_sc_iff Σ Γ l r B g a b :
+Lemma typed_equality_sc_iff Σ Γ l r B g a b :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ l B) -> derivable Σ (j_tm Γ r B) ->
   operation_free l -> operation_free r ->

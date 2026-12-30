@@ -48,7 +48,7 @@ Local Definition inhabits t A := derivable Σ (j_tm Γ t A) /\ operation_free t.
 
 (* The degree-zero step needs a separate component conservation theorem:
    distinct map points need not belong to the same component. *)
-Local Lemma typed_map_point t :
+Lemma typed_map_point t :
   inhabits t base -> exists x : cells 0, value_of D names t (top 0 x).
 Proof.
   intros [derivation free].
@@ -93,10 +93,22 @@ Inductive iterated_piece_type : ty -> Prop :=
 | piece_directed_type B l r :
     iterated_piece_type B -> iterated_piece_type (cell To g B l r).
 
+Fixpoint piece_lower_boundary B : cells (levels B) -> Prop :=
+  match B as A return cells (levels A) -> Prop with
+  | maps _ _ => fun _ => True
+  | cell To h A a b => fun w =>
+      h = g /\ exists x y : cells (levels A),
+        value_of D names a (top _ x) /\ value_of D names b (top _ y) /\
+        piece_lower_boundary A x /\ piece_lower_boundary A y /\
+        piece_cell_filler D C typed g bound (levels A) x y w
+  | _ => fun _ => False
+  end.
+
 Definition typed_piece_frame B l r :=
   exists x y : cells (levels B),
     value_of D names l (top (levels B) x) /\
     value_of D names r (top (levels B) y) /\
+    piece_lower_boundary B x /\ piece_lower_boundary B y /\
     fst x = fst y /\
     parallel_below K (levels B) (proj1_sig (snd x)) (proj1_sig (snd y)) /\
     forall t, inhabits t (cell To g B l r) ->
@@ -114,12 +126,14 @@ Local Lemma frame_from_endpoints B l r (x y : cells (levels B)) :
   operation_free l -> operation_free r ->
   value_of D names l (top (levels B) x) ->
   value_of D names r (top (levels B) y) ->
+  piece_lower_boundary B x -> piece_lower_boundary B y ->
   fst x = fst y ->
   parallel_below K (levels B) (proj1_sig (snd x)) (proj1_sig (snd y)) ->
   typed_piece_frame B l r.
 Proof.
-  intros shape free_l free_r value_l value_r component below.
+  intros shape free_l free_r value_l value_r lower_l lower_r component below.
   exists x, y. split; [exact value_l|]. split; [exact value_r|].
+  split; [exact lower_l|]. split; [exact lower_r|].
   split; [exact component|]. split; [exact below|].
   intros t (derivation & free_t).
   destruct (typed_directed_piece_filler_with_lower_rows Σ Γ T C ambient cut declared g bound
@@ -150,18 +164,20 @@ Proof.
     destruct (map_endpoints_agree l r free_l free_r ltac:(exists t; now split))
       as (x & y & value_l & value_r & component).
     apply (frame_from_endpoints base l r x y);
-      try assumption; [constructor|intros i side test below; cbn [levels] in below; lia].
+      try assumption; try exact I; [constructor|intros i side test below; cbn [levels] in below; lia].
   - inversion free as [| |? ? ? ? ? lower free_l free_r]; subst.
     pose proof (Logic.proj2 (term_presupposition Σ Γ t _ checked derivation)) as formed.
     destruct (typed_cell_endpoints _ _ _ _ _ _ _ formed) as [type_l type_r].
-    destruct (IH a b lower ltac:(exists l; now split)) as (x & y & _ & _ & _ & _ & frame).
+    destruct (IH a b lower ltac:(exists l; now split)) as (x & y & value_x & value_y & lower_x & lower_y & _ & _ & frame).
     destruct (frame l (conj type_l free_l)) as (wl & fill_l & cert_l).
     destruct (frame r (conj type_r free_r)) as (wr & fill_r & cert_r).
     destruct (piece_fillers_share_lower_rows D C typed g bound _ x y wl wr fill_l fill_r)
       as (component & below).
     apply (frame_from_endpoints (cell To g B a b) l r wl wr);
       try assumption; try (now apply assigned_value_is_value).
-    now constructor.
+    + now constructor.
+    + split; [reflexivity|]. exists x, y. tauto.
+    + split; [reflexivity|]. exists x, y. tauto.
 Qed.
 Local Lemma cell_base_and_gap B l r :
   derivable Σ (j_ty Γ (cell To g B l r)) ->
@@ -286,6 +302,43 @@ Qed.
 
 (* Parallel positive-dimensional endpoints share the frame of their
    common type even before any cell between them is chosen. *)
+Theorem typed_positive_parallel_endpoints_certified_piece Σ Γ T
+    (ambient : planar (tyat Γ) T) (names : Permutation (tree_vars T) (seq 0 (length Γ)))
+    g B a b l r :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ l (cell To g B a b)) ->
+  derivable Σ (j_tm Γ r (cell To g B a b)) ->
+  operation_free l -> operation_free r -> operation_free_ty (cell To g B a b) ->
+  exists C (cut : connected_subtree C T) (bound : g <= length (tree_inputs C))
+    (x y : connected_piece_cells (tyat Γ) T ambient C cut g bound (S (levels B))),
+    let D := tyat Γ in
+    let xs := seq 0 (length Γ) in
+    let typed := Logic.proj1 (connected_subtree_properties D T C cut) ambient in
+    base_of (view B) = Some (map var (tree_inputs C), var (root C)) /\
+    value_of D xs l (PieceFillers.kernel_top D T C ambient cut g bound _ x) /\
+    value_of D xs r (PieceFillers.kernel_top D T C ambient cut g bound _ y) /\
+    piece_lower_boundary Γ T C ambient cut g bound (cell To g B a b) x /\
+    piece_lower_boundary Γ T C ambient cut g bound (cell To g B a b) y /\
+    fst x = fst y /\
+    parallel_below (piece_complex D C typed g) (S (levels B))
+      (proj1_sig (snd x)) (proj1_sig (snd y)).
+Proof.
+  intros checked typed_l typed_r free_l free_r free_ty.
+  destruct (typed_directed_value_in_connected_piece Σ Γ T ambient names
+    g B l a b checked typed_l free_l free_ty)
+    as (C & cut & bound & shape & u & v & value_u & value_v & lower_u & lower_v & _ & _ & frame).
+  destruct (frame l (conj typed_l free_l)) as (x & filled_x & cert_x).
+  destruct (frame r (conj typed_r free_r)) as (y & filled_y & cert_y).
+  destruct (piece_fillers_share_lower_rows (tyat Γ) C _ g bound _ u v x y filled_x filled_y)
+    as (component & lower).
+  exists C, cut, bound, x, y. split; [exact shape|].
+  split; [now apply assigned_value_is_value|].
+  split; [now apply assigned_value_is_value|].
+  split; [split; [reflexivity|exists u, v; tauto]|].
+  split; [split; [reflexivity|exists u, v; tauto]|].
+  now split.
+Qed.
+
 Theorem typed_positive_parallel_endpoints_common_piece Σ Γ T
     (ambient : planar (tyat Γ) T) (names : Permutation (tree_vars T) (seq 0 (length Γ)))
     g B a b l r :
@@ -306,17 +359,11 @@ Theorem typed_positive_parallel_endpoints_common_piece Σ Γ T
       (proj1_sig (snd x)) (proj1_sig (snd y)).
 Proof.
   intros checked typed_l typed_r free_l free_r free_ty.
-  destruct (typed_directed_value_in_connected_piece Σ Γ T ambient names
-    g B l a b checked typed_l free_l free_ty)
-    as (C & cut & bound & shape & u & v & _ & _ & _ & _ & frame).
-  destruct (frame l (conj typed_l free_l)) as (x & filled_x & cert_x).
-  destruct (frame r (conj typed_r free_r)) as (y & filled_y & cert_y).
-  destruct (piece_fillers_share_lower_rows (tyat Γ) C _ g bound _ u v x y filled_x filled_y)
-    as (component & lower).
+  destruct (typed_positive_parallel_endpoints_certified_piece Σ Γ T ambient names
+    g B a b l r checked typed_l typed_r free_l free_r free_ty)
+    as (C & cut & bound & x & y & shape & left & right & _ & _ & component & lower).
   exists C, cut, bound, x, y. split; [exact shape|].
-  split; [now apply assigned_value_is_value|].
-  split; [now apply assigned_value_is_value|].
-  now split.
+  split; [exact left|]. split; [exact right|]. now split.
 Qed.
 
 Section PieceCoherence.

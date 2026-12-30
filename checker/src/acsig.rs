@@ -77,8 +77,8 @@ impl Checker {
             let a = g.v(ck, "a", pj);
             let pk = ck.st.multi(vec![], k);
             let z = g.v(ck, "z", pk);
-            let ij = ck.id(j)?;
-            let ik = ck.id(k)?;
+            let ij = ck.slot(j)?;
+            let ik = ck.slot(k)?;
             let mz = ck.plug(m, &ws, &[ij, z])?;
             let l = ck.plug(mz, &ws, &[a])?;
             let ma = ck.plug(m, &ws, &[a, ik])?;
@@ -150,8 +150,8 @@ impl Checker {
             let z = g.v(ck, "z", pk);
             let mtk = ck.st.multi([ws.clone(), vec![k]].concat(), c);
             let mt = ck.st.multi(ws.clone(), c);
-            let ik = ck.id(k)?;
-            let ij = ck.id(j)?;
+            let ik = ck.slot(k)?;
+            let ij = ck.slot(j)?;
             let p = g.v(ck, "P", mtk);
             let q = g.v(ck, "Q", mtk);
             let m0 = ck.plug(m, &ws, &[a0, ik])?;
@@ -522,7 +522,7 @@ impl Checker {
         let k0m = self.acs_sg(SgK::ArrK0, fm.clone())?;
         let k1m = self.acs_sg(SgK::ArrK1, fm.clone())?;
         let kim = self.acs_sg(SgK::ArrKi, fm)?;
-        let idi = self.id(iu)?;
+        let idi = self.slot(iu)?;
         let sigma = self.plug(m, &ws, &[idi, i])?;
         let mut ends = vec![];
         let mut aks = vec![];

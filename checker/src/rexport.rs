@@ -1036,24 +1036,19 @@ impl RExport {
                 Ok(self.line(format!("r {} 0 {} {}", if r == Row::L { "l" } else { "r" }, t, x)))
             }
             Mm::Comp => {
-                let t = ck.mm(Mm::Comp, a.to_vec());
-                let fixed = ck.fixed_slots.get(&t).cloned();
-                self.comp(ck, sc, a, fixed)
+                self.comp(ck, sc, a)
             }
             _ => Err(format!("a former that the Rocq kernel does not have ({})", format!("{:?}", k).split('(').next().unwrap())),
         }
     }
 
-    /// Planar substitution. An identity in a slot is no plug, as in the types
-    /// of the Rocq table. In S⃗(h) ; t those are the sources over Γ (`fixed`)
-    fn comp(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId], fixed: Option<Vec<usize>>) -> R<usize> {
-        let id0 = ck.canon["id0"];
-        let tys: Vec<TyId> = a.iter().map(|&x| ck.infer(x)).collect::<R<_>>()?;
-        let plain = |ck: &Checker, i: usize| matches!(ck.st.tmd(a[i]), Tm::Coh(h, _) if *h == id0);
+    /// Planar substitution. An empty slot is no plug
+    fn comp(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId]) -> R<usize> {
+        let tys: Vec<TyId> = a.iter().map(|&x| ck.arg_ty(x)).collect::<R<_>>()?;
         let cell = (1..a.len()).find(|&i| ck.op_parts(tys[i]).is_none());
         let f = (self.ty(ck, sc, tys[0])?, self.tm(ck, sc, a[0])?);
         if let Some(p) = cell {
-            if (1..a.len()).any(|i| i != p && !plain(ck, i)) {
+            if (1..a.len()).any(|i| i != p && !ck.is_slot(a[i])) {
                 return Err("a cell in a slot beside other maps".into());
             }
             let g = (self.ty(ck, sc, tys[p])?, self.tm(ck, sc, a[p])?);
@@ -1070,7 +1065,7 @@ impl RExport {
         }
         let mut s = format!("w {} {}", f.0, f.1);
         for i in 1..a.len() {
-            if fixed.as_ref().map_or(plain(ck, i), |l| l.contains(&(i - 1))) {
+            if ck.is_slot(a[i]) {
                 s.push_str(" -");
             } else {
                 write!(s, " {}/{}", self.ty(ck, sc, tys[i])?, self.tm(ck, sc, a[i])?).unwrap();

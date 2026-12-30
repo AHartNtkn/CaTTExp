@@ -125,7 +125,7 @@ let curry (A B C : *) (m : (A, B |> C)) : B -> Fun(A, C) := cutc(l; m)
 let eval  (A C : *) : (A, Fun(A, C) |> C) := evl(A, C)
 
 check "evaluating a curried map" (A B C : *) (m : (A, B |> C))
-  : mcomp(eval(A, C); id(A), curry(A, B, C, m)) == m
+  : mcomp(eval(A, C); _, curry(A, B, C, m)) == m
   := rescell(l; m)
 
 let I := Interval()

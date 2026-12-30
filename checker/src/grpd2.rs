@@ -45,7 +45,7 @@ impl Checker {
     pub(crate) fn plug(&mut self, x: TmId, ws: &[TmId], extra: &[TmId]) -> R<TmId> {
         let mut a = vec![x];
         for &w in ws {
-            a.push(self.id(w)?);
+            a.push(self.slot(w)?);
         }
         a.extend_from_slice(extra);
         let r = self.mcomp_canon(a)?;
@@ -375,14 +375,14 @@ impl Checker {
 
     /// M[x, y] read with K first: (M[–, y])[x]
     fn ma(&mut self, ws: &[TmId], j: TmId, m: TmId, x: TmId, y: TmId) -> R<TmId> {
-        let idj = self.id(j)?;
+        let idj = self.slot(j)?;
         let my = self.plug(m, ws, &[idj, y])?;
         self.plug(my, ws, &[x])
     }
 
     /// M[x, y] read with J first: (M[x, –])[y]
     fn mb(&mut self, ws: &[TmId], k: TmId, m: TmId, x: TmId, y: TmId) -> R<TmId> {
-        let idk = self.id(k)?;
+        let idk = self.slot(k)?;
         let mx = self.plug(m, ws, &[x, idk])?;
         self.plug(mx, ws, &[y])
     }
@@ -443,7 +443,7 @@ impl Checker {
         let [j, _, c] = jkc;
         let n = ws.len();
         let (p0, p1, e, q0, q1, e2, m) = (v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
-        let idj = self.id(j)?;
+        let idj = self.slot(j)?;
         let s = self.plug(m, ws, &[idj, q0])?;
         let t = self.plug(m, ws, &[idj, q1])?;
         let x = self.plug(m, ws, &[idj, e2])?;
@@ -466,7 +466,7 @@ impl Checker {
         let mut g = Gen { vs: vec![] };
         let (ws, jkc, v) = self.gm2(&mut g, n, true);
         let l = self.sq2m(&ws, jkc, &v)?;
-        let idk = self.id(jkc[1])?;
+        let idk = self.slot(jkc[1])?;
         let me = self.plug(v[6], &ws, &[v[2], idk])?;
         let r = self.gcyl(me, v[5])?;
         let ty = self.eqv_of(l, r)?;
@@ -948,7 +948,7 @@ impl Checker {
         let s12 = self.coh_at(hs12, Self::gm2_args(&ws, jkc, &v))?;
         let inv_sq1 = self.sconj(inv, s12)?;
         // CYLMV: to R[i]
-        let idi = self.id(iu)?;
+        let idi = self.slot(iu)?;
         let ms = self.plug(m, &ws, &[x0, idi])?;
         let mt_ = self.plug(m, &ws, &[x1, idi])?;
         let mx = self.plug(m, &ws, &[i, idi])?;
@@ -1005,7 +1005,7 @@ impl Checker {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn g2_cyl_mvi(&mut self, ws: &[TmId], iu: TmId, c: TmId, x0: TmId, x1: TmId, i: TmId, m: TmId, pf: TmId, k0m: TmId, pg: TmId, k1m: TmId, r: TmId, kim: TmId, pp: TmId, k0r: TmId, qq: TmId, k1r: TmId) -> R<(TmId, TmId)> {
         let n = ws.len();
-        let idi = self.id(iu)?;
+        let idi = self.slot(iu)?;
         let ms = self.plug(m, ws, &[x0, idi])?;
         let mt_ = self.plug(m, ws, &[x1, idi])?;
         let mx = self.plug(m, ws, &[i, idi])?;

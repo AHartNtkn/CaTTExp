@@ -764,7 +764,7 @@ impl Checker {
 
     /// S⃗(f) ; t for entry j: t a term of entry j's type over the structure
     /// `vals`, the maps `cm[k]` at the carrier inputs. A fixed input is left
-    /// out (an identity in a slot of a multimap with other inputs).
+    /// out (an empty slot of a multimap with other inputs).
     fn sig_whisk(&mut self, es: &[Entry], j: usize, t: TmId, cm: &[Option<TmId>], vals: &[TmId], mc: Mc) -> R<TmId> {
         let (ins, _) = self.sig_entry_parts(es[j].ty)?;
         let rec = match self.st.breps.get(mc.b).clone() {
@@ -774,7 +774,6 @@ impl Checker {
         // a source that is the total object of a term U(Ψ), not covariant
         let fam = self.star_source(mc.b, j).filter(|w| matches!(w, Val::Struct { .. }));
         let mut args = vec![];
-        let mut fixed = vec![];
         let mut any = false;
         for (si, &x) in ins.iter().enumerate() {
             match self.st.tmd(x).clone() {
@@ -795,8 +794,7 @@ impl Checker {
                         any = true;
                     } else {
                         let o = self.st.open_tm(x, &vals[..j]);
-                        args.push(self.id(o)?);
-                        fixed.push(si);
+                        args.push(self.slot(o)?);
                     }
                 }
             }
@@ -833,8 +831,6 @@ impl Checker {
         a.extend(args);
         let r = self.mm(Mm::Comp, a);
         self.infer(r)?;
-        // for the export: an identity at a source over Γ is no map there
-        self.fixed_slots.insert(r, fixed);
         Ok(r)
     }
 

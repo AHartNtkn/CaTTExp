@@ -3,17 +3,17 @@
 -- (W⃗ ▸ A\C) with rescell(l; σ) : [σ] ; υ ≡ σ, and (unit) ResUnit /
 -- ResUnitB, which contract (f, κ : f ; υ ≡ σ) to [σ]; C/A at row r.
 import "prelude.ktt"
-check "the cell on the left" (A X C : *) (s : (A, X |> C)) : mcomp(evl(A, C); id(A), cutc(l; s)) == s := rescell(l; s)
-check "the cell on the right" (A X C : *) (s : (X, A |> C)) : mcomp(evr(A, C); cutc(r; s), id(A)) == s := rescell(r; s)
-check "no other inputs" (A C : *) (s : A -> C) : mcomp(evl(A, C); id(A), cutc(l; s)) == s := rescell(l; s)
-check "two other inputs" (A X Y C : *) (s : (A, X, Y |> C)) : mcomp(evl(A, C); id(A), cutc(l; s)) == s := rescell(l; s)
-check "unit" (A X C : *) (s : (A, X |> C)) (f : X -> lres(A, C)) (k : mcomp(evl(A, C); id(A), f) == s)
+check "the cell on the left" (A X C : *) (s : (A, X |> C)) : mcomp(evl(A, C); _, cutc(l; s)) == s := rescell(l; s)
+check "the cell on the right" (A X C : *) (s : (X, A |> C)) : mcomp(evr(A, C); cutc(r; s), _) == s := rescell(r; s)
+check "no other inputs" (A C : *) (s : A -> C) : mcomp(evl(A, C); _, cutc(l; s)) == s := rescell(l; s)
+check "two other inputs" (A X Y C : *) (s : (A, X, Y |> C)) : mcomp(evl(A, C); _, cutc(l; s)) == s := rescell(l; s)
+check "unit" (A X C : *) (s : (A, X |> C)) (f : X -> lres(A, C)) (k : mcomp(evl(A, C); _, f) == s)
   : cutc(l; s) == f
   := ResUnit{ s | l | [g c => cutc(l; s) == g] | f, k | refl(cutc(l; s)) }
 check "unit-β" (A X C : *) (s : (A, X |> C))
   : ResUnit{ s | l | [g c => cutc(l; s) == g] | cutc(l; s), rescell(l; s) | refl(cutc(l; s)) } == refl(cutc(l; s))
   := ResUnitB{ s | l | [g c => cutc(l; s) == g] | refl(cutc(l; s)) }
-fail "κ over another σ" (A X C : *) (s t : (A, X |> C)) (f : X -> lres(A, C)) (k : mcomp(evl(A, C); id(A), f) == t)
+fail "κ over another σ" (A X C : *) (s t : (A, X |> C)) (f : X -> lres(A, C)) (k : mcomp(evl(A, C); _, f) == t)
   : cutc(l; s) == f
   := ResUnit{ s | l | [g c => cutc(l; s) == g] | f, k | refl(cutc(l; s)) }
 fail "σ needs an input" (C : *) (s : ( |> C)) : s == s := rescell(l; s)

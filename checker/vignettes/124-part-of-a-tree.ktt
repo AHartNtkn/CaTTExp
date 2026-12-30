@@ -14,8 +14,8 @@ coh before_cell (x y : *) (e e' : x -> y) (n : e ->[0] e') (z : *) (k k' : y -> 
 coh before_last (x y w : *) (e e' : (x, w |> y)) (n : e -> e') (z : *) (k : (y |> z)) : e -> e'
 coh longer (x y : *) (e e' : x -> y) (n : e ->[0] e') (z w : *) (k : y -> z) (l : z -> w) : comp(e, k) ->[0] comp(e', k)
 coh first_of_two (x y : *) (e e' : x -> y) (n : e ->[0] e') (k : x -> y) (m : e' ->[0] k) : e ->[0] e'
-coh other_shape_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) (g3 : (B, C |> D)) (b3 : g2 -> g3) : mcomp(g2; f, id(C)) ->[1] mcomp(g2; f2, id(C))
-coh other_shape_apart2 (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b b' : g -> g2) (t : b -> b') : mcomp(g2; f, id(C)) ->[1] mcomp(g2; f2, id(C))
+coh other_shape_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) (g3 : (B, C |> D)) (b3 : g2 -> g3) : mcomp(g2; f, _) ->[1] mcomp(g2; f2, _)
+coh other_shape_apart2 (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b b' : g -> g2) (t : b -> b') : mcomp(g2; f, _) ->[1] mcomp(g2; f2, _)
 
 -- an identity, also in a gap in which the shapes do not stand
 coh one_apart (x y : *) (e e' : x -> y) (n : e ->[0] e') (z w : *) (k : y -> z) (l : z -> w) : comp(k, l) ->[0] comp(k, l)
@@ -31,10 +31,10 @@ coh no_part (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : (D |> D)
 coh part_below (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) : (C, D |> E)
 
 -- what a part names counts, and not the entries that are written in it
-coh names_whole (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : mcomp(g; f, id(D)) -> whole(f, g)
-coh names_part (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : mcomp(g; f, id(D)) -> mcomp(part(f, g); f, id(D))
+coh names_whole (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : mcomp(g; f, _) -> whole(f, g)
+coh names_part (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : mcomp(g; f, _) -> mcomp(part(f, g); f, _)
 coh names_node (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) : part_below(n, g) -> g
-coh names_node2 (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) : mcomp(part_below(n, g); f, id(D)) ->[2] mcomp(g; f', id(D))
+coh names_node2 (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) : mcomp(part_below(n, g); f, _) ->[2] mcomp(g; f', _)
 coh names_node3 (A B C D E F : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) (k k' : (E |> F)) (m : k -> k') : mcomp(k; part_below(n, g)) -> mcomp(k'; g)
 
 -- refused
@@ -46,7 +46,7 @@ fail coh beside3 (x y : *) (e e' : x -> y) (n : e ->[0] e') (k k' : x -> y) : e 
 fail coh beside_last (A B C : *) (f f2 : (A, B |> C)) (a : f -> f2) (k : (A, B |> C)) : f -> f2
 fail coh beside_cell (A B C : *) (f f2 : (A, B |> C)) (a : f -> f2) (k k' : (A, B |> C)) (c : k -> k') : f -> f2
 fail coh beside4 (x y : *) (e e' : x -> y) (n : e ->[0] e') (k : x -> y) (m : e' ->[0] k) (l : x -> y) : e ->[0] e'
-fail coh beside_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) (g3 : (B, C |> D)) : mcomp(g2; f, id(C)) ->[1] mcomp(g2; f2, id(C))
+fail coh beside_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) (g3 : (B, C |> D)) : mcomp(g2; f, _) ->[1] mcomp(g2; f2, _)
 
 -- objects and maps that are not joined to the tree, and a cycle
 fail coh object (x y : *) (e e' : x -> y) (n : e ->[0] e') (z : *) : e ->[0] e'
@@ -58,8 +58,8 @@ fail coh cycle (x y : *) (e e' : x -> y) (n : e ->[0] e') (z w : *) (k : z -> w)
 -- not use them
 fail coh two_cells (x y : *) (e e' : x -> y) (n n' : e ->[0] e') : e ->[0] e'
 fail coh into (x y : *) (e e' : x -> y) (n : e ->[0] e') (k : x -> y) (m : k ->[0] e') : e ->[0] e'
-fail coh into_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) (g3 : (B, C |> D)) (b3 : g3 -> g2) : mcomp(g2; f, id(C)) ->[1] mcomp(g2; f2, id(C))
-fail coh two_cells_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b b' : g -> g2) : mcomp(g2; f, id(C)) ->[1] mcomp(g2; f2, id(C))
+fail coh into_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) (g3 : (B, C |> D)) (b3 : g3 -> g2) : mcomp(g2; f, _) ->[1] mcomp(g2; f2, _)
+fail coh two_cells_apart (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b b' : g -> g2) : mcomp(g2; f, _) ->[1] mcomp(g2; f2, _)
 
 -- no map, or more than one
 fail coh no_map (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : (A, D |> E)
@@ -68,7 +68,7 @@ fail coh two_maps (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D 
 fail coh two_maps2 (x y : *) (e e' : x -> y) (n : e ->[0] e') (z : *) (k : y -> z) : x -> y
 
 -- no cell: the direction
-fail coh reverse (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) : mcomp(part_below(n, g); f', id(D)) ->[2] mcomp(g; f, id(D))
+fail coh reverse (A B C D E : *) (f f' : (A, B |> C)) (n : f -> f') (g : (C, D |> E)) : mcomp(part_below(n, g); f', _) ->[2] mcomp(g; f, _)
 -- a cell of type ≡ is contracted first, and the rest has to be a tree
 coh contracted (x y : *) (e e' : x -> y) (c : e == e') (z : *) (k : y -> z) : e == e'
 fail coh contracted_beside (x y : *) (e e' : x -> y) (c : e == e') (k : x -> y) : e == e'

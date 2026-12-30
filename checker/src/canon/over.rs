@@ -9,6 +9,7 @@
 //! then z ; |w′.i| ; |e₀^±1| ; … with one |e₀^±1| for each letter. The lemmas
 //! are in over.ktt, and the words in word.rs.
 
+use super::cell::{round, split, swap};
 use super::con::R;
 use super::point::{app, Pts, STUCK, V};
 use super::word::*;
@@ -62,6 +63,12 @@ fn no<T>(ck: &Checker, what: &str, t: TmId) -> R<T> {
     Err(format!("{}{} {}", STUCK, what, ck.pp(t)))
 }
 
+/// u ≡ v for maps u, v with one input
+pub fn is_cell_type(ck: &Checker, t: TyId) -> bool {
+    let Ty::Eqv(m, ..) = ck.st.tyd(t) else { return false };
+    matches!(ck.st.tyd(*m), Ty::Arr(b, ..) if *b == ck.st.star)
+}
+
 /// the maps of a composite, in order
 fn maps(ck: &mut Checker, t: TmId) -> R<Vec<TmId>> {
     let mut w = Wd::default();
@@ -69,7 +76,7 @@ fn maps(ck: &mut Checker, t: TmId) -> R<Vec<TmId>> {
     Ok(w.maps)
 }
 
-fn flat_b(n: usize) -> B {
+pub(super) fn flat_b(n: usize) -> B {
     (0..n).map(B::L).reduce(c).unwrap_or(B::I(0))
 }
 /// u ≡ the same composite bracketed to the left
@@ -93,7 +100,7 @@ fn ase(ck: &mut Checker, f: TmId, g: TmId, h: TmId) -> R<TmId> {
     lemma(ck, "over.ASE", &[x, y, z, w, f, g, h])
 }
 /// composite of two cells between cells
-fn tr3(ck: &mut Checker, a: TmId, b: TmId) -> R<TmId> {
+pub(super) fn tr3(ck: &mut Checker, a: TmId, b: TmId) -> R<TmId> {
     let ((x, y), (_, z)) = (sides(ck, a)?, sides(ck, b)?);
     let (u, v) = sides(ck, x)?;
     let mut c = Par::new(ck, u)?;
@@ -103,7 +110,7 @@ fn tr3(ck: &mut Checker, a: TmId, b: TmId) -> R<TmId> {
     c.add(b, Kind::Cell2(y, z));
     c.coh(ck, "tr3".into(), &mut |_, l| Ok((l[x], l[z])))
 }
-fn sy3(ck: &mut Checker, a: TmId) -> R<TmId> {
+pub(super) fn sy3(ck: &mut Checker, a: TmId) -> R<TmId> {
     let (x, y) = sides(ck, a)?;
     let (u, v) = sides(ck, x)?;
     let mut c = Par::new(ck, u)?;
@@ -126,13 +133,13 @@ fn atom_cell(ck: &mut Checker, a: &Atom) -> R<TmId> {
     at(ck, p, x, q)
 }
 /// φ⁻¹ ; (k ; ψ)
-fn conj(ck: &mut Checker, phi: TmId, k: TmId, psi: TmId) -> R<TmId> {
+pub(super) fn conj(ck: &mut Checker, phi: TmId, k: TmId, psi: TmId) -> R<TmId> {
     let r = tr(ck, k, psi)?;
     let l = sy(ck, phi)?;
     tr(ck, l, r)
 }
 /// φ ; (k ; ψ⁻¹), or φ ; ψ⁻¹
-fn unconj(ck: &mut Checker, phi: TmId, k: Option<TmId>, psi: TmId) -> R<TmId> {
+pub(super) fn unconj(ck: &mut Checker, phi: TmId, k: Option<TmId>, psi: TmId) -> R<TmId> {
     let r = sy(ck, psi)?;
     let r = match k { Some(k) => tr(ck, k, r)?, None => r };
     tr(ck, phi, r)
@@ -150,13 +157,13 @@ fn normal(ck: &mut Checker, u: TmId, atoms: &[Atom], v: TmId) -> R<TmId> {
 
 /// a context of parallel maps x → y and cells between them, for coherences
 /// between composites of the cells
-struct Par {
+pub(super) struct Par {
     /// the leaves, and for each its kind
-    args: Vec<TmId>,
-    kinds: Vec<Kind>,
+    pub(super) args: Vec<TmId>,
+    pub(super) kinds: Vec<Kind>,
 }
 #[derive(Clone, Copy)]
-enum Kind {
+pub(super) enum Kind {
     Obj,
     Map(usize, usize),
     /// a cell between two maps
@@ -165,19 +172,30 @@ enum Kind {
     Cell2(usize, usize),
 }
 impl Par {
-    fn new(ck: &mut Checker, f: TmId) -> R<Par> {
+    pub(super) fn new(ck: &mut Checker, f: TmId) -> R<Par> {
         let (x, y) = ends(ck, f)?;
         Ok(Par { args: vec![x, y], kinds: vec![Kind::Obj, Kind::Obj] })
     }
-    fn add(&mut self, t: TmId, k: Kind) -> usize {
+    pub(super) fn add(&mut self, t: TmId, k: Kind) -> usize {
         self.args.push(t);
         self.kinds.push(k);
         self.args.len() - 1
     }
-    fn map(&mut self, t: TmId) -> usize {
+    pub(super) fn map(&mut self, t: TmId) -> usize {
         self.add(t, Kind::Map(0, 1))
     }
-    fn coh(&self, ck: &mut Checker, key: String, lr: &mut dyn FnMut(&mut Checker, &[TmId]) -> R<(TmId, TmId)>) -> R<TmId> {
+    /// the type of the leaf i, over the leaves l
+    pub(super) fn leaf(&self, ck: &mut Checker, l: &[TmId], i: usize) -> R<TyId> {
+        Ok(match self.kinds[i] {
+            Kind::Obj => ck.st.star,
+            Kind::Map(x, y) => ck.mapt(l[x], l[y]),
+            Kind::Cell(a, b) | Kind::Cell2(a, b) => {
+                let t = ck.infer(l[a])?;
+                ck.eqt(t, l[a], l[b])
+            }
+        })
+    }
+    pub(super) fn coh(&self, ck: &mut Checker, key: String, lr: &mut dyn FnMut(&mut Checker, &[TmId]) -> R<(TmId, TmId)>) -> R<TmId> {
         free(ck, key, &self.args, &mut |ck, l, i| {
             if i == self.args.len() {
                 let (a, b) = lr(ck, l)?;
@@ -258,7 +276,7 @@ fn absorb(ck: &mut Checker, c1: TmId, [pi, pi2]: [TmId; 2], [wa, wb]: [TmId; 2],
 }
 
 /// a coherence over `c` and hypotheses between cells, given by their ends
-fn with_hyps(ck: &mut Checker, c: &Par, key: String, hyps: &[TmId], f: &mut dyn FnMut(&mut Checker, &[TmId], usize) -> R<(TmId, TmId)>) -> R<TmId> {
+pub(super) fn with_hyps(ck: &mut Checker, c: &Par, key: String, hyps: &[TmId], f: &mut dyn FnMut(&mut Checker, &[TmId], usize) -> R<(TmId, TmId)>) -> R<TmId> {
     let n = c.args.len();
     free(ck, key, &[&c.args[..], hyps].concat(), &mut |ck, l, i| {
         if i >= n {
@@ -284,6 +302,22 @@ fn pure_cast(ck: &mut Checker, u: TmId, v: TmId) -> R<TmId> {
         let (u, v) = (w.mk(ck, &a)?, w.mk(ck, &b)?);
         let (pu, pv) = (cast(ck, u)?, cast(ck, v)?);
         Ok((w.pure(ck, &a, &b)?, unconj(ck, pu, None, pv)?))
+    })
+}
+
+/// pure(u, v) ; φ_v ≡ φ_u, where u and v are brackets a, b over the maps ms,
+/// and φ is over the maps in these
+fn coarse_tri(ck: &mut Checker, ms: &[TmId], a: &B, b: &B) -> R<TmId> {
+    let mut wd = Wd::default();
+    let bs = ms.iter().map(|&m| wd.read(ck, m)).collect::<R<Vec<_>>>()?;
+    let key = format!("coarse tri {} {} {}", bs.iter().map(|b| b.key()).collect::<Vec<_>>().join(" "), a.key(), b.key());
+    wd.coh(ck, key, &mut |ck, w| {
+        let ms = bs.iter().map(|b| w.mk(ck, b)).collect::<R<Vec<_>>>()?;
+        let w = Wd::of(ck, &ms)?;
+        let (u, v) = (w.mk(ck, a)?, w.mk(ck, b)?);
+        let (pu, pv) = (cast(ck, u)?, cast(ck, v)?);
+        let p = w.pure(ck, a, b)?;
+        Ok((tr(ck, p, pv)?, pu))
     })
 }
 
@@ -572,6 +606,44 @@ impl<'a> Pts<'a> {
         let Tm::Coh(h, vals) = ck.st.tmd(x).clone() else {
             if let Some(r) = self.leg_cell(pre, x, inv, post, k)? {
                 return Ok(r);
+            }
+            // a cell that has a step
+            if let Some(w) = self.cell_step(x)? {
+                let c = swap(self.ck, lp, w, inv, lq)?;
+                let x2 = sides(self.ck, w)?.1;
+                let (atoms, r) = self.norm(pre, x2, inv, post)?;
+                return Ok((atoms, tr3(self.ck, c, r)?));
+            }
+            // a cell of a first structure before a map out of it, and a
+            // uniqueness cell after a generator
+            for before in [false, true] {
+                let w = match if before { pre.last() } else { post.first() } {
+                    Some(&f) if before => self.cell_before(f, x)?,
+                    Some(&f) => self.cell_after(x, f)?,
+                    None => None,
+                };
+                let Some(w) = w else { continue };
+                let (pre2, post2) = if before { (&pre[..pre.len() - 1], post) } else { (pre, &post[1..]) };
+                let ck = &mut *self.ck;
+                let c1 = split(ck, pre, x, inv, post, before)?;
+                let (_, rhs) = sides(ck, c1)?;
+                let (p1, p2) = unconj_parts(ck, rhs)?;
+                let y = sides(ck, w)?.1;
+                let (lp, lq) = (line(ck, pre2)?, line(ck, post2)?);
+                let c2 = swap(ck, lp, w, inv, lq)?;
+                let (atoms, r) = self.norm(pre2, y, inv, post2)?;
+                let ck = &mut *self.ck;
+                let r = tr3(ck, c2, r)?;
+                // the pure cells of `split` have the ends of x as leaves
+                let (np, nq) = (pre.len(), post.len());
+                let fine = round(np, 1, nq);
+                let lifted = if before { round(np - 1, 2, nq) } else { round(np, 2, nq - 1) };
+                let (s, t) = sides(ck, x)?;
+                let (s, t) = if inv { (t, s) } else { (s, t) };
+                let mut tri = |m: TmId| coarse_tri(ck, &[pre, &[m], post].concat(), &fine, &lifted);
+                let (wa, wb) = (tri(s)?, tri(t)?);
+                let w = absorb(ck, c1, [p1, p2], [wa, wb], &atoms, r)?;
+                return Ok((atoms, w));
             }
             let ck = &mut *self.ck;
             // a cell that is no coherence: φ ; ((φ⁻¹ ; (k ; ψ)) ; ψ⁻¹) ≡ k
@@ -963,6 +1035,24 @@ impl<'a> Pts<'a> {
             atoms = rest;
         }
         Ok((atoms, w))
+    }
+
+    /// A cell between maps as a word, with its normal form and the witness
+    pub(super) fn cell_word(&mut self, g: TmId) -> R<(String, TmId, TmId)> {
+        let (atoms, w) = self.reduced(g)?;
+        let ck = &mut *self.ck;
+        let v = sides(ck, w)?.1;
+        let mut out = vec![];
+        for a in &atoms {
+            let mut t = ck.pp(a.cell);
+            if a.inv {
+                t = format!("{}⁻¹", t);
+            }
+            let pre: String = a.pre.iter().map(|&m| format!("{} ▹ ", ck.pp(m))).collect();
+            let post: String = a.post.iter().map(|&m| format!(" ▹ {}", ck.pp(m))).collect();
+            out.push(format!("{}{}{}", pre, t, post));
+        }
+        Ok((if out.is_empty() { "1".into() } else { out.join(" · ") }, v, w))
     }
 
     /// g ≡ g′ for two cells with the same normal form

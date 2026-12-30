@@ -757,6 +757,9 @@ impl Checker {
         if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
             return Ok(None);
         }
+        if let Some(k) = self.grpdk_level(t)? {
+            return self.grpdk_inv(t, k).map(Some);
+        }
         let tt = self.infer(t)?;
         let Ty::Arr(b, _, _) = self.st.tyd(tt).clone() else { return Ok(None) };
         if b == self.st.star {
@@ -780,7 +783,7 @@ impl Checker {
     /// after a substitution t := s they are read again at s (`renorm`):
     /// Inv of a let's parameter, substituted, is then Inv of the argument,
     /// whichever route that one takes (the rule, when s is a coherence)
-    fn datum_entries(&mut self, t: TmId, r: (TmId, TmId)) -> R<(TmId, TmId)> {
+    pub(crate) fn datum_entries(&mut self, t: TmId, r: (TmId, TmId)) -> R<(TmId, TmId)> {
         if matches!(self.st.tmd(t), Tm::Var(_)) {
             self.datum_named.insert(t);
             return self.given_entries(t);
@@ -793,6 +796,9 @@ impl Checker {
     pub(crate) fn datum_target(&mut self, t: TmId) -> R<bool> {
         if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
             return Ok(false);
+        }
+        if self.grpdk_level(t)?.is_some() {
+            return Ok(true);
         }
         let mut ty = self.infer(t)?;
         for _ in 0..2 {
@@ -833,6 +839,10 @@ impl Checker {
         }
         // and at level 2, through the cell after I (grpd2.rs)
         if let Some(r) = self.grpd2_try(t)? {
+            return Ok(r);
+        }
+        // a cell of level k into an object with the grpd_k datum, k ≥ 2 (grpdk.rs)
+        if let Some(r) = self.grpdk_try(t)? {
             return Ok(r);
         }
         // a Gray cell whose later factor is pseudo, from Inv(□) (ps.rs)

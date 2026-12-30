@@ -39,6 +39,7 @@ mod acbca;
 mod acrt;
 mod grpd;
 mod grpd2;
+mod grpdk;
 mod ps;
 mod psn;
 mod rewrite;

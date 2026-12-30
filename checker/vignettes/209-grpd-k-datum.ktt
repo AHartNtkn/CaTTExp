@@ -1,0 +1,79 @@
+-- Vignette 209 (S94). grpd_k as its datum, at every k (src/grpdk.rs). The object of
+-- k-cells of C is the limit of the cone Δ_k(C) := (W, s0, t0 : W -> C, …, m : s -> t),
+-- and `Grpd(C, k)`, k ≥ 2, stands for Inv(ev_k) at its universal k-cell ev_k = υ_m:
+-- the entries g.c : υ_s == υ_t and g.d : |g.c| == υ_m. At k = 1 the datum is Inv(ev_1)
+-- at the residual C/⟦D¹⟧ (vignette 72). use_k is derived from the datum:
+-- a k-cell θ into C is a structure σ of Δ_k(C), [σ] : σ -> υ is a morphism, and
+-- (nat) gives N : θ moved == [σ] ◃ ev_k, whose right side has Inv from the datum.
+import "prelude.ktt"
+let I := Interval()
+let D1 (C : *) := Last{ (W : *) (s t : W -> C) (m : s -> t) }
+let D2 (C : *) := Last{ (W : *) (s0 t0 : W -> C) (s1 t1 : s0 -> t0) (m : s1 -> t1) }
+let D3 (C : *) := Last{ (W : *) (s0 t0 : W -> C) (s1 t1 : s0 -> t0) (s2 t2 : s1 -> t1) (m : s2 -> t2) }
+
+-- 1. What the entries are
+check "g.c at k = 2" (C : *) {g : Grpd(C, 2)} : ups(D2(C); s1) == ups(D2(C); t1) := g.c
+check "g.d at k = 2" (C : *) {g : Grpd(C, 2)} : abs(g.c) == ups(D2(C); m) := g.d
+check "g.c at k = 3" (C : *) {g : Grpd(C, 3)} : ups(D3(C); s2) == ups(D3(C); t2) := g.c
+check "g.d at k = 3" (C : *) {g : Grpd(C, 3)} : abs(g.c) == ups(D3(C); m) := g.d
+
+-- 2. The construction written out at k = 1, for the cone Δ_1(C)
+coh unE (x y : *) (f : x -> y) : f == comp(id(x), f)
+-- N_m at 1_σ: the N of the ends contract to unE along (nat-β)
+coh ptm (x y : *) (f g : x -> y) (m : f -> g) (n1 : f == comp(id(x), f)) (b1 : n1 == unE(f)) (n2 : g == comp(id(x), g)) (b2 : n2 == unE(g))
+  : mv(m, n1, n2) == whiskL(id(x), m)
+let hh {W C : *} (f g : W -> C) (m : f -> g) := liftS(D1(C); W, f, g, m; W)
+let Ns {W C : *} (f g : W -> C) (m : f -> g) (U : *) (f1 g1 : U -> C) (m1 : f1 -> g1) (h hs ht hm : Mor{ D1(C) | W, f, g, m | U, f1, g1, m1 }) : f == comp(h, f1)
+  := Nat{ D1(C) | W, f, g, m | [X a b q ; k ka kb kq => f == comp(k, a)] | U, f1, g1, m1 | h, hs, ht, hm | unE(f) }
+let Nt {W C : *} (f g : W -> C) (m : f -> g) (U : *) (f1 g1 : U -> C) (m1 : f1 -> g1) (h hs ht hm : Mor{ D1(C) | W, f, g, m | U, f1, g1, m1 }) : g == comp(h, g1)
+  := Nat{ D1(C) | W, f, g, m | [X a b q ; k ka kb kq => g == comp(k, b)] | U, f1, g1, m1 | h, hs, ht, hm | unE(g) }
+let Nm {W C : *} (f g : W -> C) (m : f -> g) (U : *) (f1 g1 : U -> C) (m1 : f1 -> g1) (h hs ht hm : Mor{ D1(C) | W, f, g, m | U, f1, g1, m1 })
+  : mv(m, Ns(f, g, m, U, f1, g1, m1, h, hs, ht, hm), Nt(f, g, m, U, f1, g1, m1, h, hs, ht, hm)) == whiskL(h, m1)
+  := Nat{ D1(C) | W, f, g, m | [X a b q ; k ka kb kq => mv(m, Ns(f, g, m, X, a, b, q, k, ka, kb, kq), Nt(f, g, m, X, a, b, q, k, ka, kb, kq)) == whiskL(k, q)] | U, f1, g1, m1 | h, hs, ht, hm
+     | ptm(m, NatB{ D1(C) | W, f, g, m | [X a b q ; k ka kb kq => f == comp(k, a)] | unE(f) }, NatB{ D1(C) | W, f, g, m | [X a b q ; k ka kb kq => g == comp(k, b)] | unE(g) }) }
+-- and back: over the N, a cell c between the ends of [σ] ◃ υ_m with |c| == [σ] ◃ υ_m
+coh bc (x y : *) (f z1 : x -> y) (n1 : f == z1) (g z2 : x -> y) (n2 : g == z2) (c : z1 == z2) : f == g
+coh bm (x y : *) (f z1 : x -> y) (n1 : f == z1) (g z2 : x -> y) (n2 : g == z2) (z : z1 -> z2) : f -> g
+coh bd1 (x y : *) (f z1 : x -> y) (n1 : f == z1) (g z2 : x -> y) (n2 : g == z2) (c : z1 == z2) : abs(bc(n1, n2, c)) == bm(n1, n2, abs(c))
+coh bd2 (x y : *) (f z1 : x -> y) (n1 : f == z1) (g z2 : x -> y) (n2 : g == z2) (w z : z1 -> z2) (d : w == z) : bm(n1, n2, w) == bm(n1, n2, z)
+coh bd3 (x y : *) (f z1 : x -> y) (n1 : f == z1) (g z2 : x -> y) (n2 : g == z2) (m : f -> g) (z : z1 -> z2) (nm : mv(m, n1, n2) == z) : bm(n1, n2, z) == m
+coh etr2 (x y : *) (f g : x -> y) (a b : f -> g) (k : a == b) (c : f -> g) (l : b == c) : a == c
+coh hc (x y : *) (h : x -> y) (z : *) (a b : y -> z) (c : a == b) : comp(h, a) == comp(h, b)
+coh hd (x y : *) (h : x -> y) (z : *) (a b : y -> z) (m : a -> b) (c : a == b) (d : abs(c) == m) : abs(hc(h, c)) == whiskL(h, m)
+let us (C : *) := ups(D1(C); s)
+let ut (C : *) := ups(D1(C); t)
+let um (C : *) := ups(D1(C); m)
+let ns {W C : *} (f g : W -> C) (m : f -> g) := Ns(f, g, m, car(D1(C); W), us(C), ut(C), um(C), hh(f, g, m), liftS(D1(C); W, f, g, m; s), liftS(D1(C); W, f, g, m; t), liftS(D1(C); W, f, g, m; m))
+let nt {W C : *} (f g : W -> C) (m : f -> g) := Nt(f, g, m, car(D1(C); W), us(C), ut(C), um(C), hh(f, g, m), liftS(D1(C); W, f, g, m; s), liftS(D1(C); W, f, g, m; t), liftS(D1(C); W, f, g, m; m))
+let nn {W C : *} (f g : W -> C) (m : f -> g) := Nm(f, g, m, car(D1(C); W), us(C), ut(C), um(C), hh(f, g, m), liftS(D1(C); W, f, g, m; s), liftS(D1(C); W, f, g, m; t), liftS(D1(C); W, f, g, m; m))
+let cu (W C : *) (c : us(C) == ut(C)) (f g : W -> C) (m : f -> g) : f == g := bc(ns(f, g, m), nt(f, g, m), hc(hh(f, g, m), c))
+let du (W C : *) (c : us(C) == ut(C)) (d : abs(c) == um(C)) (f g : W -> C) (m : f -> g) : abs(cu(W, C, c, f, g, m)) == m
+  := etr2(bd1(ns(f, g, m), nt(f, g, m), hc(hh(f, g, m), c)),
+       etr2(bd2(ns(f, g, m), nt(f, g, m), hd(hh(f, g, m), d)), bd3(nn(f, g, m))))
+
+-- 3. At k = 1 the cone gives the same condition as the residual C/⟦D¹⟧
+let src (C : *) := mcomp(evr(I, C); _, ups(I; x0))
+let tgt (C : *) := mcomp(evr(I, C); _, ups(I; x1))
+let ev (C : *) := mcomp(evr(I, C); _, ups(I; i))
+check "from the residual to the cone" (C : *) {g : Grpd(C, 1)} : ut(C) -> us(C) := inv_l(um(C))
+check "from the cone to the residual, c" (C : *) (c : us(C) == ut(C)) (d : abs(c) == um(C)) : src(C) == tgt(C) := cu(rres(C, I), C, c, src(C), tgt(C), ev(C))
+check "from the cone to the residual, d" (C : *) (c : us(C) == ut(C)) (d : abs(c) == um(C)) : abs(cu(rres(C, I), C, c, src(C), tgt(C), ev(C))) == ev(C) := du(rres(C, I), C, c, d, src(C), tgt(C), ev(C))
+
+-- 4. use_k, as the checker builds it
+check "k = 2" (W C : *) {g : Grpd(C, 2)} (f h : W -> C) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+check "k = 2, the inverse cancels" (W C : *) {g : Grpd(C, 2)} (f h : W -> C) (a b : f -> h) (m : a -> b) : vcomp2(inv_l(m), m) -> id3(b) := inv_lam(m)
+check "k = 2, a composite" (W C : *) {g : Grpd(C, 2)} (f h : W -> C) (a b c : f -> h) (m : a -> b) (n : b -> c) : c -> a := inv_l(vcomp2(m, n))
+check "k = 3" (W C : *) {g : Grpd(C, 3)} (f h : W -> C) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "k = 4" (W C : *) {g : Grpd(C, 4)} (f h : W -> C) (a b : f -> h) (s t : a -> b) (p q : s -> t) (m : p -> q) : q -> p := inv_l(m)
+let viaLet {W C : *} {g : Grpd(C, 2)} {f h : W -> C} {a b : f -> h} (m : a -> b) := inv_l(m)
+check "a let's datum, from the same k" (W C : *) {g : Grpd(C, 2)} (f h : W -> C) (a b : f -> h) (m : a -> b) : b -> a := viaLet(m)
+check "a let's datum, from k = 1" (W C : *) {g : Grpd(C, 1)} (f h : W -> C) (a b : f -> h) (m : a -> b) : b -> a := viaLet(m)
+
+-- 5. Refused
+fail "no datum" (W C : *) (f h : W -> C) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+fail "a cell of level 1 at k = 2" (W C : *) {g : Grpd(C, 2)} (f h : W -> C) (m : f -> h) : h -> f := inv_l(m)
+fail "a cell of level 2 at k = 3" (W C : *) {g : Grpd(C, 3)} (f h : W -> C) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+fail "the datum is of the target, not the source" (W C : *) {g : Grpd(W, 2)} (f h : W -> C) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+let need1 (C : *) {g : Grpd(C, 1)} := g.c
+fail "a let that needs k = 1, from k = 2" (C : *) {g : Grpd(C, 2)} : _ := need1(C)
+fail "the entries at k = 2 are not those at k = 3" (C : *) {g : Grpd(C, 2)} : ups(D3(C); s2) == ups(D3(C); t2) := g.c

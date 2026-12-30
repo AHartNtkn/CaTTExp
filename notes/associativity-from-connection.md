@@ -433,7 +433,7 @@ The strict structure on cells is made outside the kernel, by induction on the di
 
 ## 5. What this says about the sheet
 
-No rule changes. The equations of (coh) are no extra strength over its other instances, except possibly those over trees without cells (§7). The text of (coh) should stay for its uniformity, and the sentence on lifts in §6 of the sheet is an abbreviation justified by a theorem (`which-rule-carries-associativity.md`).
+No rule changes. The equations of (coh) are no extra strength over its other instances (for those over trees without cells: §§7 and 8). The text of (coh) should stay for its uniformity, and the sentence on lifts in §6 of the sheet is an abbreviation justified by a theorem (`which-rule-carries-associativity.md`).
 
 ## 6. Items
 
@@ -713,9 +713,9 @@ e ∘ (h ∘ p)  ≡  (e ∘ h) ∘ p        as multimaps (T, V ▸ Z)
 ```
 Here no map with one input is left to contract. The hand proof does not derive these equations:
 - §§4 to 4h treat cells between multimaps with the same inputs, that is, one vertex or a chain. The researchers' notes start from a monoidal ∞-category, so composition of maps and ⊗ are coherent there by assumption (axiom 1 of `conjectures/outbox/associativity-from-units.md`). The transfer to K₀ did not name this assumption.
-- For trees with several vertices, Proposition 1 of `one-pasting-rule.md` curries the cells into one chain. It uses "the instances over trees without cells" as an input.
+- For trees with several vertices, Proposition 1 of `one-pasting-rule.md` curries the cells into one chain. It uses "the instances over trees without cells" as an input. They are proved in §8.
 
-So the result of §§0 to 4h is relative to those instances. Let (tree) be the statement that two composites of the same tree without cells are ≡, with the higher equations between such cells. The sheet is not affected, since it has (coh) for trees.
+So the result of §§0 to 4h by itself is relative to those instances. §8 proves them. Let (tree) be the statement that two composites of the same tree without cells are ≡, with the higher equations between such cells. The sheet is not affected, since it has (coh) for trees.
 
 ## 8. Associativity of substitution (S184)
 

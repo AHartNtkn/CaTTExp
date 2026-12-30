@@ -14,7 +14,7 @@
 --   UE1: so the two arrows are inverse, and (eqv) makes their ends equal. THIN reads this off.
 -- Loops at ka(t) between the rows vanish next to MM|ka and NP|ka (AM, AN), and loops at the points by vignette 170.
 --
--- What is used of the coherence rule: as in vignette 92, and xi3 and gm3 of vignette 166, which this imports.
+-- What is used of the coherence rule: as in vignettes 92 and 172.
 import "152-a-family-over-an-arrow-with-a-parameter.ktt"
 import "159-the-fibre-of-a-pullback-over-a-point.ktt"
 import "157-exact-factors-through-any-lift.ktt"

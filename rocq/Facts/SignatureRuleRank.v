@@ -65,7 +65,8 @@ Fixpoint signature_context_fits cost es : Prop :=
   | [] => True
   | e :: es =>
       context_rank cost (map (part_ty es e) (rev (seq 0 (entry_size e)))) <=
-        entry_rank cost e + entry_prefix_multiplier e es * S (signature_prefix_rank (entry_rank cost) es) /\
+        entry_rank cost e + entry_prefix_multiplier e es *
+        entry_prefix_charge_basis e (entry_rank cost e) (signature_prefix_rank (entry_rank cost) es) /\
       signature_context_fits cost es
   end.
 
@@ -81,7 +82,8 @@ Proof.
   cbn [sg_ctx]. rewrite context_rank_app.
   change (context_rank cost (map (part_ty es e) (rev (seq 0 (entry_size e)))) +
     context_rank cost (sg_ctx es) <= entry_rank cost e +
-      entry_prefix_multiplier e es * S (signature_prefix_rank (entry_rank cost) es) +
+      entry_prefix_multiplier e es *
+        entry_prefix_charge_basis e (entry_rank cost e) (signature_prefix_rank (entry_rank cost) es) +
       signature_prefix_rank (entry_rank cost) es). lia.
 Qed.
 
@@ -98,17 +100,20 @@ Proof.
   - eapply Forall_impl; [|exact (entry_families_typing_rank cost (sg_ctx es ++ Γ) e)].
     intros P P_below. rewrite context_rank_app in P_below.
     change (judgment_rank cost P <= context_rank cost Γ +
-      (entry_rank cost e + entry_prefix_multiplier e es * S (signature_prefix_rank (entry_rank cost) es) +
+      (entry_rank cost e + entry_prefix_multiplier e es *
+        entry_prefix_charge_basis e (entry_rank cost e) (signature_prefix_rank (entry_rank cost) es) +
         signature_prefix_rank (entry_rank cost) es)).
     lia.
   - eapply Forall_impl; [|exact (entry_inverse_typing_rank cost (sg_ctx es ++ Γ) es e)].
     intros P P_below. rewrite context_rank_app in P_below.
     change (judgment_rank cost P <= context_rank cost Γ +
-      (entry_rank cost e + entry_prefix_multiplier e es * S (signature_prefix_rank (entry_rank cost) es) +
+      (entry_rank cost e + entry_prefix_multiplier e es *
+        entry_prefix_charge_basis e (entry_rank cost e) (signature_prefix_rank (entry_rank cost) es) +
         signature_prefix_rank (entry_rank cost) es)). lia.
   - eapply Forall_impl; [|exact IH].
     intros P P_below. change (judgment_rank cost P <= context_rank cost Γ +
-      (entry_rank cost e + entry_prefix_multiplier e es * S (signature_prefix_rank (entry_rank cost) es) +
+      (entry_rank cost e + entry_prefix_multiplier e es *
+        entry_prefix_charge_basis e (entry_rank cost e) (signature_prefix_rank (entry_rank cost) es) +
         signature_prefix_rank (entry_rank cost) es)).
     cbn beta in P_below. lia.
 Qed.

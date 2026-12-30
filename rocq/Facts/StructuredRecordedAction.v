@@ -219,6 +219,63 @@ Proof.
   end.
 Qed.
 
+Theorem checked_structured_action_at_record Σ Γ d es Z P r σ τ h :
+  definitions_ok Σ -> any_signature (Sg d es) ->
+  Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
+  star_term es [] None (structure Z P) -> recorded es (gen P 0) (Some r) ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) (gen P 0) star) ->
+  Forall no_base_entry (source_later es r) ->
+  derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
+  let ones := one_mor d es σ in
+  derivable Σ (j_args Γ h (mor_ctx (Sg d es) σ τ ones)) ->
+  let earlier := source_earlier es r in let a := total entry_size (source_later es r) in
+  let s := skipn a σ in let t := skipn a τ in
+  let Q := Sg d earlier in let F := morphism_frame Q s in
+  let Q' := wk_sg (sg_size Q + sg_mor Q) Q in
+  derivable Σ (j_ctx (F ++ Γ)) -> checked_suffix_frames Σ (F ++ Γ) d (entries Q') ->
+  derivable Σ (j_args Γ (one_mor d earlier s) (mor_ctx Q s s (one_mor d earlier s))) ->
+  exists f, source_map self_pull d es σ τ h ones (of_value (structure Z P) (Some r)) =
+    Some ([sub (at_ σ) (gen P 0)], f) /\
+  derivable Σ (j_tm Γ f (maps [sub (at_ σ) (gen P 0)] (sub (at_ τ) (gen P 0)))).
+Proof.
+  intros checked any premises value record total_typed_here cut_ok src tgt ones morphism earlier a s t Q F Q' frame frames identity.
+  set (later := source_later es r). set (b := total mor_size later).
+  assert (layout : later ++ earlier = es) by apply firstn_skipn.
+  destruct (checked_signature_suffix Σ Γ d later earlier ltac:(now rewrite layout) ltac:(now rewrite layout))
+    as [any_cut premises_cut].
+  pose proof (typed_signature_prefix Σ Γ d later earlier σ τ h
+    ltac:(rewrite layout; exact (Forall_inv premises))
+    ltac:(now rewrite layout) ltac:(now rewrite layout) ltac:(now rewrite layout)) as [_ [src_cut [tgt_cut mor_cut]]].
+  assert (core : over_core Z (entries P)) by now inversion value.
+  destruct (checked_recorded_structure_at_cut Σ Γ es Z P r checked record core total_typed_here)
+    as (Z0 & P0 & lowered & inner & total_typed & _).
+  fold earlier a in lowered, total_typed.
+  rewrite lowered in value. rewrite <- layout in value at 1.
+  pose proof (star_term_after_companion_free_cut later earlier _ cut_ok value) as smaller.
+  pose proof (structured_source_covariance earlier Z0 P0 smaller) as base_cov.
+  pose proof (RelativePlacementTransport.covariance_after_morphism_dummies earlier _ base_cov) as guard.
+  destruct (checked_structure_action_at_prefix Σ Γ d earlier s t (skipn b h) Z0 P0
+    checked any_cut premises_cut inner smaller total_typed src_cut tgt_cut base_cov guard
+    frame frames mor_cut identity) as (f & computes & typed).
+  assert (ones_cut : skipn b ones = one_mor d earlier s).
+  {
+    pose proof (signature_identity_suffix d later earlier σ) as cut.
+    rewrite layout in cut. exact cut.
+  }
+  assert (bound : a <= total entry_size es).
+  { rewrite <- layout, total_entry_size_app. unfold a, later. lia. }
+  assert (source_width : length σ = total entry_size es) by (rewrite <- sg_ctx_length; now apply (arguments_length Σ Γ)).
+  assert (target_width : length τ = total entry_size es) by (rewrite <- sg_ctx_length; now apply (arguments_length Σ Γ)).
+  assert (total_eq : gen P 0 = wk a (gen P0 0)) by exact (f_equal val_total lowered).
+  exists f. split.
+  - rewrite (structured_source_map_at_record d es Z P r Z0 P0 σ τ h ones lowered).
+    change (source_map self_pull d earlier s t (skipn b h) (skipn b ones)
+      (of_value (structure Z0 P0) (Some (length earlier))) = Some ([sub (at_ σ) (gen P 0)], f)).
+    rewrite ones_cut, computes, total_eq.
+    now rewrite RecordedOperationFormation.instantiate_weakened_prefix_source by lia.
+  - rewrite total_eq, !RecordedOperationFormation.instantiate_weakened_prefix_source by lia. exact typed.
+Qed.
+
 Theorem checked_initial_structured_action_at_record Σ Γ d es e Z P r σ τ h :
   definitions_ok Σ -> any_signature (Sg d (e :: es)) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
@@ -239,44 +296,13 @@ Theorem checked_initial_structured_action_at_record Σ Γ d es e Z P r σ τ h :
   derivable Σ (j_tm Γ f (maps [sub (at_ σ) (gen P 0)] (sub (at_ τ) (gen P 0)))).
 Proof.
   intros checked any premises entries_ok shape sources cut_ok src tgt ones morphism earlier a s t Q F Q' frame frames identity.
-  set (later := source_later es r). set (b := total mor_size later). set (m := total mor_size earlier).
-  assert (layout : later ++ earlier = es) by apply firstn_skipn.
-  pose proof (any_signature_tail _ _ _ any) as any_tail.
-  pose proof (checked_signature_premises_tail _ _ _ _ _ premises) as premises_tail.
-  destruct (checked_signature_suffix Σ Γ d later earlier ltac:(now rewrite layout) ltac:(now rewrite layout))
-    as [any_cut premises_cut].
-  pose proof (typed_signature_prefix Σ Γ d later earlier σ τ h
-    ltac:(rewrite layout; exact (Forall_inv premises_tail))
-    ltac:(now rewrite layout) ltac:(now rewrite layout) ltac:(now rewrite layout)) as [_ [src_cut [tgt_cut mor_cut]]].
-  destruct (checked_initial_structured_source_core_covariant Σ Γ d es e Z P r checked any premises
-    entries_ok shape sources cut_ok) as (Z0 & P0 & lowered & core & total_typed & _ & _ & guard).
-  fold earlier a m in lowered, total_typed, guard.
   assert (placed : entry_ok AnySignature [] [] None es e) by now inversion entries_ok.
-  pose proof (Logic.proj1 (initial_structured_value_placement_at_record es e Z P r Z0 P0
-    shape placed sources cut_ok lowered)) as value.
-  pose proof (structured_source_covariance earlier Z0 P0 value) as base_cov.
-  assert (guard' : cov (dummies m ++ earlier) [] None (wk m (val_source (structure Z0 P0)))).
-  { now rewrite structure_source_is_core by exact core. }
-  destruct (checked_structure_action_at_prefix Σ Γ d earlier s t (skipn b h) Z0 P0
-    checked any_cut premises_cut core value total_typed src_cut tgt_cut base_cov guard'
-    frame frames mor_cut identity) as (f & computes & typed).
-  assert (ones_cut : skipn b ones = one_mor d earlier s).
-  {
-    pose proof (signature_identity_suffix d later earlier σ) as cut.
-    rewrite layout in cut. exact cut.
-  }
-  assert (bound : a <= total entry_size es).
-  { rewrite <- layout, total_entry_size_app. unfold a, later. lia. }
-  assert (source_width : length σ = total entry_size es) by (rewrite <- sg_ctx_length; now apply (arguments_length Σ Γ)).
-  assert (target_width : length τ = total entry_size es) by (rewrite <- sg_ctx_length; now apply (arguments_length Σ Γ)).
-  assert (total_eq : gen P 0 = wk a (gen P0 0)) by exact (f_equal val_total lowered).
-  exists f. split.
-  - rewrite (structured_source_map_at_record d es Z P r Z0 P0 σ τ h ones lowered).
-    change (source_map self_pull d earlier s t (skipn b h) (skipn b ones)
-      (of_value (structure Z0 P0) (Some (length earlier))) = Some ([sub (at_ σ) (gen P 0)], f)).
-    rewrite ones_cut, computes, total_eq.
-    now rewrite RecordedOperationFormation.instantiate_weakened_prefix_source by lia.
-  - rewrite total_eq, !RecordedOperationFormation.instantiate_weakened_prefix_source by lia. exact typed.
+  destruct (StructuredValueInputs.placed_initial_structured_value None es e Z P r shape placed sources)
+    as [value record].
+  destruct (checked_initial_structured_value Σ Γ d es e Z P r any premises shape sources) as (_ & _ & total).
+  exact (checked_structured_action_at_record Σ Γ d es Z P r σ τ h checked
+    (any_signature_tail _ _ _ any) (checked_signature_premises_tail _ _ _ _ _ premises)
+    value record total cut_ok src tgt morphism frame frames identity).
 Qed.
 
 (* The second field of either full row uses the first field's recorded map;

@@ -17,7 +17,7 @@ make -j4 timing  # clean stage builds, file and command timings, fast tests
 Tests/run.sh slow
 ```
 
-`Statements.v` records Thm 1 (renaming and weakening), Thm 2 (finite substitution laws), Thm 3 (substitution for the seven listed judgments), Thm 5 (uniqueness of types), the arrow and built-in operation cases of Thm 6 (item 5 and all eight kernel symbols of item 6), Thm 7 (contraction in a formed context), and Thm 13 (elimination of opaque definitions and conservativity). The rest of Thm 6 and the comparison of the binary product equation with the sheet in G.2.10 remain open. The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
+`Statements.v` records Thm 1 (renaming and weakening), Thm 2 (finite substitution laws), Thm 3 (substitution for the seven listed judgments), Thm 5 (uniqueness of types), the arrow and built-in operation cases of Thm 6 (item 5 and all eight kernel symbols of item 6), Thm 7 (contraction in a formed context), Thm 13 (elimination of opaque definitions and conservativity), and the groupoid clause of Thm 25 at After for both variances. The rest of Thm 6 and the comparison of the binary product equation with the sheet in G.2.10 remain open. The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
 
 The default build runs the following targets in order. You can also run any one with `make -j4`. Its dependencies are built as needed.
 
@@ -25,7 +25,7 @@ The default build runs the following targets in order. You can also run any one 
 | --- | --- |
 | `parts-ab` | Kernel, Checker, Facts, FreeStructure and Statements |
 | `parts-cd` | Soundness and future Canonicity modules |
-| `part-e` | Derived results. This stage has no sources yet. |
+| `part-e` | Derived results, starting with fibrations over groupoids |
 
 `_RocqProject` lists every library file. `build_stages.py` checks that earlier stages do not depend on later ones. The fast tests depend on Parts A and B. The audit covers the full library.
 
@@ -67,6 +67,7 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 
 - `FreeStructure/DirectedComplex.v` and `FreeStructure/Nu.v` construct directed complexes, ordered tensors and ν. `GlobeComplex.v` and `PlanarPieces.v` use the kernel’s globes and planar trees. Connecting these constructions to the coherence condition remains open.
 - `Facts/` contains the substitution laws, the relation between relative arguments and substitutions, support of coherence values after contraction, and uniqueness of types.
+- `Derived/` contains the χ inverse comparisons at identity lifts and the explicit fibration fields for maps into groupoids.
 - `Soundness/Shapes.v` defines the indexing category for Part C.1. A map keeps coordinates of each kind in order and can insert fixed ends. It factors uniquely as a projection followed by an end face. The semantic model and interpretation remain open.
 
 ## Earlier code

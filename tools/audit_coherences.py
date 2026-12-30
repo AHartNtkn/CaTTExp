@@ -27,7 +27,7 @@ n=0;bad=[]
 for f in sorted(glob.glob(V+'[0-9]*.ktt'),key=lambda f:int(re.match(r'\d+',os.path.basename(f)).group())):
     k=int(re.match(r'\d+',os.path.basename(f)).group())
     if k<92: continue
-    txt=re.sub(r'\n\s+',' ',re.sub(r'--[^\n]*','',open(f).read()))
+    txt=re.sub(r'\n[ \t]+',' ',re.sub(r'--[^\n]*','',open(f).read()))
     for l in txt.split('\n'):
         m=re.match(r'coh (\S+) (.*)',l)
         if not m: continue

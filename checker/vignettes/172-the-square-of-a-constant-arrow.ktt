@@ -1,0 +1,89 @@
+-- Vignette 172 (S162, notes/associativity-from-connection.md §6). The square of a constant arrow is trivial:
+--   csh : for v : a -> b between maps ⊤ -> Y, the square of const v at the arrow i of I is an identity cell.
+-- Vignette 166 uses it. The proof contracts I -> ⊤:
+-- 1. sc_gu4 : the square of an arrow w of maps out of (J, T) at an identity of J is trivial (a unit law).
+-- 2. sc_SQn : for k : I -> J, the square of w after k, at i, is the square of w at k ; i.
+-- 3. sc_ehz : a map I -> ⊤ takes i to an identity, since there is one map I -> ⊤, and one with that value.
+-- 4. const v is an arrow over (⊤, ⊤) after I -> ⊤, since maps into ⊤ are unique (sc_n0). So 2, 3 and 1 give csh.
+--
+-- What is used of the coherence rule: as in vignette 92, and sc_SQn. That one keeps the arrow of I and the arrow w, in
+-- two factors, but no equation of the interchange is in it: with the map k contracted, both sides are the same operation
+-- up to unit laws. So it follows from unit laws by cayley-and-contraction.md §2, as the others do.
+import "106-identity-on-the-end.ktt"
+import "112-lift-at-a-list.ktt"
+let sc_TT := Ten(I, T0)
+coh sc_ab3 (x y : *) (f g : x -> y) (a b : f ->[0] g) (c : a == b) : a -> b
+coh sc_u6 (x y : *) (a b : x -> y) (A : a ->[0] b) (c : x -> y) (B : b ->[0] c) (W : a ->[0] c) (e : W == vcomp(A, B)) (a' : x -> y) (P : a == a') (b' : x -> y) (Q : b == b') (A' : a' ->[0] b') (hA : cj(P, Q, A) == A') (c' : x -> y) (R : c == c') (B' : b' ->[0] c') (hB : cj(Q, R, B) == B') : cj(P, R, W) == vcomp(A', B')
+coh sc_ty2 (x y : *) (f g : x -> y) (a b : f ->[0] g) (S T : a -> b) (z : S == T) (U : a -> b) (z' : T == U) : S == U
+coh sc_idP (J : *) (o : ( |> J)) : o -> o
+coh sc_syP (J : *) (a b : ( |> J)) (p : a == b) : b == a
+coh sc_cjP (J : *) (a b : ( |> J)) (j : a -> b) (a2 : ( |> J)) (P : a == a2) (b2 : ( |> J)) (Q : b == b2) : a2 -> b2
+coh sc_aM (A B Z : *) (a b : (A, B |> Z)) (p : a == b) (c : (A, B |> Z)) (q : b == c) : a == c
+coh sc_cM (A B Z : *) (f g f2 g2 : (A, B |> Z)) (p : f == f2) (q : g == g2) (a : f ->[0] g) : f2 ->[0] g2
+-- unit law: the square of w at an identity
+coh sc_gu3 (J T : *) (z o : ( |> J)) (a0 : o == z) (o' : ( |> J)) (a1 : o' == z) (j : o -> o') (ej : j == sc_cjP(sc_idP(z), sc_syP(a0), sc_syP(a1))) (Y : *) (s t : (J, T |> Y)) (w : s ->[0] t) : vcomp(mcomp(s; j, id(T)), mcomp(w; o', id(T))) == vcomp(mcomp(w; o, id(T)), mcomp(t; j, id(T)))
+coh sc_gu4 (J T : *) (z o : ( |> J)) (a0 : o == z) (o' : ( |> J)) (a1 : o' == z) (j : o -> o') (ej : j == sc_cjP(sc_idP(z), sc_syP(a0), sc_syP(a1))) (Y : *) (s t : (J, T |> Y)) (w : s ->[0] t) : gmv(w, j, refl(mcomp(w; o, id(T))), refl(mcomp(w; o', id(T)))) == sc_ab3(sc_gu3(ej, w))
+coh sc_syQ (x y : *) (f g : x -> y) (a b : f ->[0] g) (S T : a -> b) (z : S == T) : T == S
+-- the parts of the square of w' after a map k
+coh sc_ks0 (J : *) (o : ( |> J)) (J' : *) (k : J -> J') (T Y : *) (s' : (J', T |> Y)) (s : (J, T |> Y)) (Ks : mcomp(s'; k, id(T)) == s) : mcomp(s'; mcomp(k; o), id(T)) == mcomp(s; o, id(T))
+coh sc_ksi (J : *) (o o' : ( |> J)) (j : o -> o') (J' : *) (k : J -> J') (T Y : *) (s' : (J', T |> Y)) (s : (J, T |> Y)) (Ks : mcomp(s'; k, id(T)) == s) : cj(sc_ks0(o, Ks), sc_ks0(o', Ks), mcomp(s'; mcomp(k; j), id(T))) == mcomp(s; j, id(T))
+coh sc_kwi (J : *) (o : ( |> J)) (J' : *) (k : J -> J') (T Y : *) (s' t' : (J', T |> Y)) (w' : s' ->[0] t') (s : (J, T |> Y)) (Ks : mcomp(s'; k, id(T)) == s) (t : (J, T |> Y)) (Kt : mcomp(t'; k, id(T)) == t) (w : s ->[0] t) (Kw : sc_cM(Ks, Kt, mcomp(w'; k, id(T))) == w) : cj(sc_ks0(o, Ks), sc_ks0(o, Kt), mcomp(w'; mcomp(k; o), id(T))) == mcomp(w; o, id(T))
+coh sc_cnv (x y : *) (f g : x -> y) (A B : f ->[0] g) (S : A -> B) (f2 : x -> y) (P : f == f2) (g2 : x -> y) (R : g == g2) (A2 : f2 ->[0] g2) (e1 : cj(P, R, A) == A2) (B2 : f2 ->[0] g2) (e2 : cj(P, R, B) == B2) : A2 -> B2
+coh sc_cnq (x y : *) (f g : x -> y) (A B : f ->[0] g) (c : A == B) (f2 : x -> y) (P : f == f2) (g2 : x -> y) (R : g == g2) (A2 : f2 ->[0] g2) (e1 : cj(P, R, A) == A2) (B2 : f2 ->[0] g2) (e2 : cj(P, R, B) == B2) : A2 == B2
+coh sc_cna (x y : *) (f g : x -> y) (A B : f ->[0] g) (c : A == B) (f2 : x -> y) (P : f == f2) (g2 : x -> y) (R : g == g2) (A2 : f2 ->[0] g2) (e1 : cj(P, R, A) == A2) (B2 : f2 ->[0] g2) (e2 : cj(P, R, B) == B2) : sc_cnv(sc_ab3(c), e1, e2) == sc_ab3(sc_cnq(c, e1, e2))
+coh sc_cnc (x y : *) (f g : x -> y) (A B : f ->[0] g) (S S' : A -> B) (z : S == S') (f2 : x -> y) (P : f == f2) (g2 : x -> y) (R : g == g2) (A2 : f2 ->[0] g2) (e1 : cj(P, R, A) == A2) (B2 : f2 ->[0] g2) (e2 : cj(P, R, B) == B2) : sc_cnv(S, e1, e2) == sc_cnv(S', e1, e2)
+coh sc_vre (x y : *) (a b : x -> y) (A : a ->[0] b) (c : x -> y) (B : b ->[0] c) : vcomp(A, B) == vcomp(A, B)
+let sc_sL (J : *) (o o' : ( |> J)) (j : o -> o') (J' : *) (k : J -> J') (T Y : *) (s' t' : (J', T |> Y)) (w' : s' ->[0] t') (s : (J, T |> Y)) (Ks : mcomp(s'; k, id(T)) == s) (t : (J, T |> Y)) (Kt : mcomp(t'; k, id(T)) == t) (w : s ->[0] t) (Kw : sc_cM(Ks, Kt, mcomp(w'; k, id(T))) == w) := sc_u6(sc_vre(mcomp(s'; mcomp(k; j), id(T)), mcomp(w'; mcomp(k; o'), id(T))), sc_ksi(j, Ks), sc_kwi(o', Kw))
+let sc_sR (J : *) (o o' : ( |> J)) (j : o -> o') (J' : *) (k : J -> J') (T Y : *) (s' t' : (J', T |> Y)) (w' : s' ->[0] t') (s : (J, T |> Y)) (Ks : mcomp(s'; k, id(T)) == s) (t : (J, T |> Y)) (Kt : mcomp(t'; k, id(T)) == t) (w : s ->[0] t) (Kw : sc_cM(Ks, Kt, mcomp(w'; k, id(T))) == w) := sc_u6(sc_vre(mcomp(w'; mcomp(k; o), id(T)), mcomp(t'; mcomp(k; j), id(T))), sc_kwi(o, Kw), sc_ksi(j, Kt))
+-- the square of w' after k, at j, is the square of w' at k ; j
+coh sc_SQn (J : *) (o o' : ( |> J)) (j : o -> o') (J' : *) (k : J -> J') (T Y : *) (s' t' : (J', T |> Y)) (w' : s' ->[0] t') (s : (J, T |> Y)) (Ks : mcomp(s'; k, id(T)) == s) (t : (J, T |> Y)) (Kt : mcomp(t'; k, id(T)) == t) (w : s ->[0] t) (Kw : sc_cM(Ks, Kt, mcomp(w'; k, id(T))) == w) : sc_cnv(gmv(w', mcomp(k; j), refl(mcomp(w'; mcomp(k; o), id(T))), refl(mcomp(w'; mcomp(k; o'), id(T)))), sc_u6(sc_vre(mcomp(s'; mcomp(k; j), id(T)), mcomp(w'; mcomp(k; o'), id(T))), sc_ksi(j, Ks), sc_kwi(o', Kw)), sc_u6(sc_vre(mcomp(w'; mcomp(k; o), id(T)), mcomp(t'; mcomp(k; j), id(T))), sc_kwi(o, Kw), sc_ksi(j, Kt))) == gmv(w, j, refl(mcomp(w; o, id(T))), refl(mcomp(w; o', id(T))))
+-- points of the interval, after a map out of it: as dr, db, ctm and vy of vignette 94, for ( |> J) in place of V -> J
+coh sc_trP (J : *) (a b : ( |> J)) (p : a == b) (c : ( |> J)) (q : b == c) : a == c
+coh sc_rnP (J : *) (a : ( |> J)) : mcomp(id(J); a) == a
+coh sc_teP (J : *) (a b : ( |> J)) (c d : a == b) (z : c == d) (e : a == b) (z' : d == e) : c == e
+con sc_cgP (J : *) (a b : ( |> J)) (h : ( |> J)) (c : a == b) (d : a == h) (c' : a == b) (e : c == c') : sc_trP(sc_syP(c), d) == sc_trP(sc_syP(c'), d) := refl(sc_trP(sc_syP(c), d))
+coh sc_tsP (J : *) (a b : ( |> J)) (c : a == b) (h : ( |> J)) (d : h == b) : sc_trP(sc_syP(sc_trP(c, sc_syP(d))), c) == d
+let sc_Pc (A B : *) (f : ( |> A)) (g : A -> B) : ( |> B) := Nat{ O | A | [t ; k => ( |> t)] | B | g | f }
+let sc_Pr (A : *) (f : ( |> A)) : sc_Pc(A, A, f, id(A)) == f := NatB{ O | A | [t ; k => ( |> t)] | f }
+let sc_Pa (A B : *) (f : ( |> A)) (g : A -> B) : sc_Pc(A, B, f, g) == mcomp(g; f) := Nat{ O | A | [t ; k => sc_Pc(A, t, f, k) == mcomp(k; f)] | B | g | sc_trP(sc_Pr(A, f), sc_syP(sc_rnP(f))) }
+let sc_Pa1 (A : *) (f : ( |> A)) : sc_Pa(A, A, f, id(A)) == sc_trP(sc_Pr(A, f), sc_syP(sc_rnP(f))) := NatB{ O | A | [t ; k => sc_Pc(A, t, f, k) == mcomp(k; f)] | sc_trP(sc_Pr(A, f), sc_syP(sc_rnP(f))) }
+let sc_Pd (A B : *) (f : ( |> A)) (g : A -> B) (h : ( |> B)) (c : sc_Pc(A, B, f, g) == h) : mcomp(g; f) == h := sc_trP(sc_syP(sc_Pa(A, B, f, g)), c)
+let sc_Pd1 (A : *) (f : ( |> A)) : sc_Pd(A, A, f, id(A), f, sc_Pr(A, f)) == sc_rnP(f) := sc_teP(sc_cgP(sc_Pr(A, f), sc_Pa1(A, f)), sc_tsP(sc_Pr(A, f), sc_rnP(f)))
+let sc_Q1 := First{ (Y : *) (y0 : ( |> Y)) }
+let sc_Q2 := First{ (Y : *) (y0 : ( |> Y)) (y1 : ( |> Y)) }
+let sc_Rc (B C : *) (b0 : ( |> B)) (c0 : ( |> C)) (f : ( |> B)) (h h0 : Mor{ sc_Q1 | B, b0 | C, c0 }) : ( |> C) := Nat{ sc_Q1 | B, b0 | [t t0 ; k k0 => ( |> t)] | C, c0 | h, h0 | f }
+let sc_Rr (B : *) (b0 f : ( |> B)) : sc_Rc(B, B, b0, b0, f, id(B), sc_Pr(B, b0)) == f := NatB{ sc_Q1 | B, b0 | [t t0 ; k k0 => ( |> t)] | f }
+let sc_Ra (B C : *) (b0 : ( |> B)) (c0 : ( |> C)) (f : ( |> B)) (h h0 : Mor{ sc_Q1 | B, b0 | C, c0 }) : sc_Rc(B, C, b0, c0, f, h, h0) == mcomp(h; f) := Nat{ sc_Q1 | B, b0 | [t t0 ; k k0 => sc_Rc(B, t, b0, t0, f, k, k0) == mcomp(k; f)] | C, c0 | h, h0 | sc_trP(sc_Rr(B, b0, f), sc_syP(sc_rnP(f))) }
+let sc_Ra1 (B : *) (b0 f : ( |> B)) : sc_Ra(B, B, b0, b0, f, id(B), sc_Pr(B, b0)) == sc_trP(sc_Rr(B, b0, f), sc_syP(sc_rnP(f))) := NatB{ sc_Q1 | B, b0 | [t t0 ; k k0 => sc_Rc(B, t, b0, t0, f, k, k0) == mcomp(k; f)] | sc_trP(sc_Rr(B, b0, f), sc_syP(sc_rnP(f))) }
+let sc_Rd (B C : *) (b0 : ( |> B)) (c0 : ( |> C)) (f : ( |> B)) (h h0 : Mor{ sc_Q1 | B, b0 | C, c0 }) (l : ( |> C)) (c : sc_Rc(B, C, b0, c0, f, h, h0) == l) : mcomp(h; f) == l := sc_trP(sc_syP(sc_Ra(B, C, b0, c0, f, h, h0)), c)
+let sc_Rd1 (B : *) (b0 f : ( |> B)) : sc_Rd(B, B, b0, b0, f, id(B), sc_Pr(B, b0), f, sc_Rr(B, b0, f)) == sc_rnP(f) := sc_teP(sc_cgP(sc_Rr(B, b0, f), sc_Ra1(B, b0, f)), sc_tsP(sc_Rr(B, b0, f), sc_rnP(f)))
+coh sc_tQ (J : *) (a b : ( |> J)) (c d e : a -> b) (z : c == d) (z' : d == e) : c == e
+coh sc_sQ (J : *) (a b : ( |> J)) (c d : a -> b) (z : c == d) : d == c
+coh sc_cjQ (J : *) (a b : ( |> J)) (j : a -> b) (a2 : ( |> J)) (P P' : a == a2) (e : P == P') (b2 : ( |> J)) (R R' : b == b2) (d : R == R') : sc_cjP(j, P, R) == sc_cjP(j, P', R')
+coh sc_cjr1 (J : *) (a b : ( |> J)) (j : a -> b) : sc_cjP(mcomp(id(J); j), sc_rnP(a), sc_rnP(b)) == j
+let sc_Ct (B A : *) (b0 b1 : ( |> B)) (b : b0 -> b1) (f g : ( |> A)) (h h0 h1 : Mor{ sc_Q2 | B, b0, b1 | A, f, g }) : f -> g := Nat{ sc_Q2 | B, b0, b1 | [Z z0 z1 ; k k0 k1 => z0 -> z1] | A, f, g | h, h0, h1 | b }
+let sc_Cg (B A : *) (b0 b1 : ( |> B)) (b : b0 -> b1) (f g : ( |> A)) (h h0 h1 : Mor{ sc_Q2 | B, b0, b1 | A, f, g }) : sc_Ct(B, A, b0, b1, b, f, g, h, h0, h1) == sc_cjP(mcomp(h; b), sc_Pd(B, A, b0, h, f, h0), sc_Rd(B, A, b0, f, b1, h, h0, g, h1)) := Nat{ sc_Q2 | B, b0, b1 | [Z z0 z1 ; k k0 k1 => sc_Ct(B, Z, b0, b1, b, z0, z1, k, k0, k1) == sc_cjP(mcomp(k; b), sc_Pd(B, Z, b0, k, z0, k0), sc_Rd(B, Z, b0, z0, b1, k, k0, z1, k1))] | A, f, g | h, h0, h1 | sc_tQ(NatB{ sc_Q2 | B, b0, b1 | [Z z0 z1 ; k k0 k1 => z0 -> z1] | b }, sc_sQ(sc_tQ(sc_cjQ(mcomp(id(B); b), sc_Pd1(B, b0), sc_Rd1(B, b0, b1)), sc_cjr1(b)))) }
+-- the map I -> T0 takes i to an identity
+let sc_zz : ( |> T0) := mcomp(bang(I); ups(I; x0))
+let sc_hz : I -> T0 := liftS(I; T0, sc_zz, sc_zz, sc_idP(sc_zz); X)
+let sc_hz0 : mcomp(sc_hz; ups(I; x0)) == sc_zz := sc_Pd(I, T0, ups(I; x0), sc_hz, sc_zz, liftS(I; T0, sc_zz, sc_zz, sc_idP(sc_zz); x0))
+let sc_hz1 : mcomp(sc_hz; ups(I; x1)) == sc_zz := sc_Rd(I, T0, ups(I; x0), sc_zz, ups(I; x1), sc_hz, liftS(I; T0, sc_zz, sc_zz, sc_idP(sc_zz); x0), sc_zz, liftS(I; T0, sc_zz, sc_zz, sc_idP(sc_zz); x1))
+let sc_hzi : sc_cjP(mcomp(sc_hz; ups(I; i)), sc_hz0, sc_hz1) == sc_idP(sc_zz) := sc_tQ(sc_sQ(sc_Cg(I, T0, ups(I; x0), ups(I; x1), ups(I; i), sc_zz, sc_zz, sc_hz, liftS(I; T0, sc_zz, sc_zz, sc_idP(sc_zz); x0), liftS(I; T0, sc_zz, sc_zz, sc_idP(sc_zz); x1))), liftS(I; T0, sc_zz, sc_zz, sc_idP(sc_zz); i))
+coh sc_uP (J : *) (a b : ( |> J)) (j : a -> b) (a2 : ( |> J)) (P : a == a2) (b2 : ( |> J)) (R : b == b2) (l : a2 -> b2) (z : sc_cjP(j, P, R) == l) : j == sc_cjP(l, sc_syP(P), sc_syP(R))
+let sc_ehz : mcomp(sc_hz; ups(I; i)) == sc_cjP(sc_idP(sc_zz), sc_syP(sc_hz0), sc_syP(sc_hz1)) := sc_uP(sc_hzi)
+coh sc_asM (A B S U Y : *) (u : (A, B |> S)) (b : S -> U) (a : U -> Y) : mcomp(comp(b, a); u) == mcomp(a; mcomp(b; u))
+-- a multimap into T0 is unique, by the tensor of its inputs
+coh sc_wM (A B S : *) (u : (A, B |> S)) (Y : *) (f g : S -> Y) (e : f == g) : mcomp(f; u) == mcomp(g; u)
+coh sc_sM (A B Z : *) (a b : (A, B |> Z)) (p : a == b) : b == a
+let sc_eqM (A B : *) (f g : (A, B |> T0)) : f == g := sc_aM(sc_sM(hatb(A, B, T0, f)), sc_aM(sc_wM(uten(A, B), eqT(Ten(A, B), hat(A, B, T0, f), hat(A, B, T0, g))), hatb(A, B, T0, g)))
+let sc_m0 : (T0, T0 |> T0) := mcomp(bang(Ten(T0, T0)); uten(T0, T0))
+let sc_n0 : mcomp(sc_m0; sc_hz, id(T0)) == mcomp(bang(sc_TT); uten(I, T0)) := sc_eqM(I, T0, mcomp(sc_m0; sc_hz, id(T0)), mcomp(bang(sc_TT); uten(I, T0)))
+coh sc_kK1 (I' J T Z : *) (k : I' -> J) (m : (J, T |> Z)) (g : (I', T |> Z)) (n : mcomp(m; k, id(T)) == g) (Y : *) (a : Z -> Y) : mcomp(mcomp(a; m); k, id(T)) == mcomp(a; g)
+coh sc_kK2 (A B S Z : *) (u : (A, B |> S)) (b : S -> Z) (Y : *) (a : Z -> Y) : mcomp(a; mcomp(b; u)) == mcomp(comp(b, a); u)
+coh sc_kK3 (I' J T Z : *) (k : I' -> J) (m : (J, T |> Z)) (g : (I', T |> Z)) (n : mcomp(m; k, id(T)) == g) (Y : *) (a a' : Z -> Y) (v : a ->[0] a') : sc_cM(sc_kK1(n, a), sc_kK1(n, a'), mcomp(whiskL(m, v); k, id(T))) == whiskL(g, v)
+coh sc_kK4 (A B S Z : *) (u : (A, B |> S)) (b : S -> Z) (Y : *) (a a' : Z -> Y) (v : a ->[0] a') : sc_cM(sc_kK2(u, b, a), sc_kK2(u, b, a'), whiskL(mcomp(b; u), v)) == whiskL(u, whiskL(b, v))
+coh sc_cMt (A B Z : *) (f g : (A, B |> Z)) (w : f ->[0] g) (f1 : (A, B |> Z)) (p : f == f1) (g1 : (A, B |> Z)) (q : g == g1) (w1 : f1 ->[0] g1) (z : sc_cM(p, q, w) == w1) (f2 : (A, B |> Z)) (p2 : f1 == f2) (g2 : (A, B |> Z)) (q2 : g1 == g2) (w2 : f2 ->[0] g2) (z2 : sc_cM(p2, q2, w1) == w2) : sc_cM(sc_aM(p, p2), sc_aM(q, q2), w) == w2
+let sc_Ka (Y : *) (a : T0 -> Y) : mcomp(mcomp(a; sc_m0); sc_hz, id(T0)) == mcomp(comp(bang(sc_TT), a); uten(I, T0)) := sc_aM(sc_kK1(sc_n0, a), sc_kK2(uten(I, T0), bang(sc_TT), a))
+let sc_Kv (Y : *) (a b : T0 -> Y) (v : a ->[0] b) : sc_cM(sc_Ka(Y, a), sc_Ka(Y, b), mcomp(whiskL(sc_m0, v); sc_hz, id(T0))) == whiskL(uten(I, T0), whiskL(bang(sc_TT), v)) := sc_cMt(sc_kK3(sc_n0, v), sc_kK4(uten(I, T0), bang(sc_TT), v))
+let csq (Y : *) (a b : T0 -> Y) (v : a ->[0] b) : vcomp(mcomp(mcomp(comp(bang(sc_TT), a); uten(I, T0)); ups(I; i), id(T0)), mcomp(whiskL(uten(I, T0), whiskL(bang(sc_TT), v)); ups(I; x1), id(T0))) == vcomp(mcomp(whiskL(uten(I, T0), whiskL(bang(sc_TT), v)); ups(I; x0), id(T0)), mcomp(mcomp(comp(bang(sc_TT), b); uten(I, T0)); ups(I; i), id(T0))) := sc_cnq(sc_gu3(sc_ehz, whiskL(sc_m0, v)), sc_sL(I, ups(I; x0), ups(I; x1), ups(I; i), T0, sc_hz, T0, Y, mcomp(a; sc_m0), mcomp(b; sc_m0), whiskL(sc_m0, v), mcomp(comp(bang(sc_TT), a); uten(I, T0)), sc_Ka(Y, a), mcomp(comp(bang(sc_TT), b); uten(I, T0)), sc_Ka(Y, b), whiskL(uten(I, T0), whiskL(bang(sc_TT), v)), sc_Kv(Y, a, b, v)), sc_sR(I, ups(I; x0), ups(I; x1), ups(I; i), T0, sc_hz, T0, Y, mcomp(a; sc_m0), mcomp(b; sc_m0), whiskL(sc_m0, v), mcomp(comp(bang(sc_TT), a); uten(I, T0)), sc_Ka(Y, a), mcomp(comp(bang(sc_TT), b); uten(I, T0)), sc_Ka(Y, b), whiskL(uten(I, T0), whiskL(bang(sc_TT), v)), sc_Kv(Y, a, b, v)))
+let csh (Y : *) (a b : T0 -> Y) (v : a ->[0] b) : dmv(whiskL(uten(I, T0), whiskL(bang(sc_TT), v)), refl(mcomp(whiskL(uten(I, T0), whiskL(bang(sc_TT), v)); ups(I; x0), id(T0))), refl(mcomp(whiskL(uten(I, T0), whiskL(bang(sc_TT), v)); ups(I; x1), id(T0)))) == sc_ab3(csq(Y, a, b, v)) := sc_ty2(sc_syQ(sc_SQn(ups(I; i), sc_Kv(Y, a, b, v))), sc_ty2(sc_cnc(sc_gu4(sc_ehz, whiskL(sc_m0, v)), sc_sL(I, ups(I; x0), ups(I; x1), ups(I; i), T0, sc_hz, T0, Y, mcomp(a; sc_m0), mcomp(b; sc_m0), whiskL(sc_m0, v), mcomp(comp(bang(sc_TT), a); uten(I, T0)), sc_Ka(Y, a), mcomp(comp(bang(sc_TT), b); uten(I, T0)), sc_Ka(Y, b), whiskL(uten(I, T0), whiskL(bang(sc_TT), v)), sc_Kv(Y, a, b, v)), sc_sR(I, ups(I; x0), ups(I; x1), ups(I; i), T0, sc_hz, T0, Y, mcomp(a; sc_m0), mcomp(b; sc_m0), whiskL(sc_m0, v), mcomp(comp(bang(sc_TT), a); uten(I, T0)), sc_Ka(Y, a), mcomp(comp(bang(sc_TT), b); uten(I, T0)), sc_Ka(Y, b), whiskL(uten(I, T0), whiskL(bang(sc_TT), v)), sc_Kv(Y, a, b, v))), sc_cna(sc_gu3(sc_ehz, whiskL(sc_m0, v)), sc_sL(I, ups(I; x0), ups(I; x1), ups(I; i), T0, sc_hz, T0, Y, mcomp(a; sc_m0), mcomp(b; sc_m0), whiskL(sc_m0, v), mcomp(comp(bang(sc_TT), a); uten(I, T0)), sc_Ka(Y, a), mcomp(comp(bang(sc_TT), b); uten(I, T0)), sc_Ka(Y, b), whiskL(uten(I, T0), whiskL(bang(sc_TT), v)), sc_Kv(Y, a, b, v)), sc_sR(I, ups(I; x0), ups(I; x1), ups(I; i), T0, sc_hz, T0, Y, mcomp(a; sc_m0), mcomp(b; sc_m0), whiskL(sc_m0, v), mcomp(comp(bang(sc_TT), a); uten(I, T0)), sc_Ka(Y, a), mcomp(comp(bang(sc_TT), b); uten(I, T0)), sc_Ka(Y, b), whiskL(uten(I, T0), whiskL(bang(sc_TT), v)), sc_Kv(Y, a, b, v)))))

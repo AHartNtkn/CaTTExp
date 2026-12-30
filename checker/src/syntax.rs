@@ -291,6 +291,17 @@ pub struct Star {
     pub k: StarK,
 }
 
+impl Ty {
+    /// has the type a level that is not → (≡, or an inner gap)?
+    pub fn tower_not_arrows(&self, st: &Store) -> bool {
+        match self {
+            Ty::Arr(b, ..) => st.tyd(*b).tower_not_arrows(st),
+            Ty::Eqv(..) | Ty::Gap(..) => true,
+            _ => false,
+        }
+    }
+}
+
 impl Star {
     /// the number of parts
     pub fn size(&self) -> usize {

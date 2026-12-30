@@ -34,6 +34,7 @@ mod cellunique;
 mod tcells;
 mod arrequal;
 mod arrnat;
+mod laminvarr;
 mod acbca;
 mod acrt;
 mod grpd;

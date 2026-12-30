@@ -206,7 +206,7 @@ impl Checker {
     }
 
     /// na_f : c_f ; m_q → m_y ; c′_f, the interchange of a and π_f moved
-    fn an_na(&mut self, n: usize, known: &[(&str, TmId)]) -> R<TmId> {
+    pub(crate) fn an_na(&mut self, n: usize, known: &[(&str, TmId)]) -> R<TmId> {
         let h = self.rt_head(&format!("an_na{}", n), &mut |ck, g| {
             let mut c = ck.an_c0(g, n);
             ck.an_cl(g, &mut c);
@@ -604,7 +604,7 @@ impl Checker {
     }
 
     /// (l ; (π ; θ)) ≡ c ; θ from β : l ; π ≡ c
-    fn an_bq(&mut self, n: usize, th: TmId, pi: TmId, l: TmId, be: TmId) -> R<TmId> {
+    pub(crate) fn an_bq(&mut self, n: usize, th: TmId, pi: TmId, l: TmId, be: TmId) -> R<TmId> {
         let h = self.rt_head(&format!("an_bq{}", n), &mut |ck, g| {
             let mut c = ck.an_c0(g, n);
             let ll = ck.an_obj(g, &mut c, "L");
@@ -648,7 +648,7 @@ impl Checker {
     }
 
     /// the leg π_x ; θ, from the leg π_x
-    fn an_legq(&mut self, n: usize, th: TmId, v: &AnLeg) -> R<AnLeg> {
+    pub(crate) fn an_legq(&mut self, n: usize, th: TmId, v: &AnLeg) -> R<AnLeg> {
         let (_, a, _) = self.eq_ends(v.nu)?;
         // mv's last argument is a ▹ π, whose cell is a
         let Tm::Coh(_, x) = self.st.tmd(a).clone() else { return Err("internal: an_legq".into()) };
@@ -781,7 +781,7 @@ impl Checker {
     }
 
     /// mv(P ◃ π_f; G_y⁻¹, g)
-    fn an_rhs(&mut self, p: TmId, pif: TmId, gy: TmId, gt: TmId) -> R<TmId> {
+    pub(crate) fn an_rhs(&mut self, p: TmId, pif: TmId, gy: TmId, gt: TmId) -> R<TmId> {
         let w = self.whisk_l(p, pif)?;
         let a = self.esym1(gy)?;
         self.mv(w, a, gt)

@@ -1,0 +1,36 @@
+-- Vignette 208 (S160). The entries of a pasting context may be listed in any
+-- order in which each follows the variables of its type (sheet §5). A globular
+-- context is the tree with one input at each vertex, so this holds for it too.
+import "prelude.ktt"
+
+-- 1. globular contexts
+coh pathObjectsFirst (X Y Z : *) (f : X -> Y) (g : Y -> Z) : (X |> Z)
+coh pathLastFirst (Z Y X : *) (g : Y -> Z) (f : X -> Y) : X -> Z
+coh mapsFirst (X Y : *) (u v w : X -> Y) (b : v -> w) (a : u -> v) : u -> w
+coh cellsFirst (X Y : *) (u v : X -> Y) (a b c : u -> v) (n : b -> c) (m : a -> b) : a -> c
+coh assocAny (W Z Y X : *) (h : Z -> W) (g : Y -> Z) (f : X -> Y) : comp(comp(f, g), h) -> comp(f, comp(g, h))
+-- the head's own value is read in the order of the path
+coh nested (Z Y X : *) (g : Y -> Z) (f : X -> Y) : pathLastFirst(g, f) -> comp(f, g)
+coh inter (Z Y X : *) (g g2 : Y -> Z) (b : g -> g2) (f f2 : X -> Y) (a : f -> f2) : vcomp(whiskL(f, b), whiskR(a, g2)) -> vcomp(whiskR(a, g), whiskL(f2, b))
+fail coh interRev (Z Y X : *) (g g2 : Y -> Z) (b : g -> g2) (f f2 : X -> Y) (a : f -> f2) : vcomp(whiskR(a, g), whiskL(f2, b)) -> vcomp(whiskL(f, b), whiskR(a, g2))
+coh contracted (Z Y X Y2 : *) (g : Y -> Z) (f : X -> Y2) (e : Y2 == Y) : X -> Z
+fail coh back (Z Y X : *) (g : Y -> Z) (f : X -> Y) : Z -> X
+
+-- 2. a vertex of a planar tree, and cells in the first gap
+coh vertexAny (X Y Z W : *) (f : (X, Y |> Z)) (g0 g1 g2 : Z -> W) (c : g1 -> g2) (b : g0 -> g1) : mcomp(g0; f) -> mcomp(g2; f)
+coh firstGap (X Y : *) (u v w : X -> Y) (a : u ->[0] v) (b : v ->[0] w) : u ->[0] w
+coh firstGapPath (Z X Y : *) (g g2 : (Y |> Z)) (b : g ->[1] g2) (f : (X |> Y)) : mcomp(g; f) ->[1] mcomp(g2; f)
+
+-- 3. no order makes these a pasting context
+fail coh span (Z X Y : *) (g : Y -> Z) (f : Y -> X) : Y -> Z
+fail coh cospan (Z X Y : *) (g : X -> Z) (f : Y -> Z) : Y -> Z
+fail coh loop (X Y Z : *) (f : X -> Y) (g : Y -> X) : X -> Y
+fail coh parallel (X Y : *) (u v : X -> Y) (w : X -> Y) (a : u -> v) (b : u -> w) : u -> v
+fail coh cycle (X Y : *) (u v w : X -> Y) (a : u -> v) (b : v -> u) : u -> v
+fail coh besides (X Y : *) (u v w : X -> Y) (a b : u -> v) : u -> v
+
+-- 4. a cell through a node that the type does not mention, and an identity
+-- beside cells that it does not use (S160, review D-1)
+coh through (X Y Z W : *) (f : (X, Y |> Z)) (g0 g1 : Z -> W) (b : g0 -> g1) (g2 : Z -> W) (c : g1 -> g2) : mcomp(g0; f) -> mcomp(g2; f)
+coh unitBeside (X Y Z W : *) (f : (X, Y |> Z)) (g0 g1 : Z -> W) (b : g0 -> g1) (g2 : Z -> W) (c : g1 -> g2) : mcomp(g1; f) -> mcomp(g1; f)
+fail coh twoWays (X Y Z W : *) (f : (X, Y |> Z)) (g0 g1 : Z -> W) (b b2 : g0 -> g1) (m : b -> b2) (g2 : Z -> W) (c : g1 -> g2) : mcomp(g0; f) -> mcomp(g2; f)

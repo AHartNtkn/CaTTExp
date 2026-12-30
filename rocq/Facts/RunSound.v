@@ -19,7 +19,7 @@ Theorem run_at_sound side_fuel fuel known J :
 Proof.
   revert known J. induction fuel as [|fuel IH]; [discriminate|].
   intros known J known_ok.
-  destruct J as [Γ|Γ A|Γ t A|Γ s Δ|Γ s Δ|s|Γ P A D]; cbn [run_at].
+  destruct J as [Γ|Γ A|Γ t A|Γ s Δ|Γ s Δ|s|Γ P A D]; cbn [run_at run_rows checker_row side_result_at].
   - destruct (ctx_eqb Γ known) eqn:same.
     + intros _. apply (leqb_eq eqty eqty_eq) in same. now subst Γ.
     + (* The context loop also recurses on the length at this fuel. *)
@@ -36,7 +36,7 @@ Proof.
         constructor; [eapply IH; [now apply tail_sound|exact accepted]|constructor].
   - destruct A as [|Xs Z|k g A t u].
     + intro accepted. eapply derive; [apply r_star|].
-      constructor; [now apply (IH known _ known_ok)|constructor].
+      eapply all_fine_sound; [exact (fun J => IH known J known_ok)|exact accepted].
     + intro accepted. eapply derive; [apply r_maps|].
       eapply all_fine_sound; [exact (fun J => IH known J known_ok)|exact accepted].
     + intro accepted. eapply derive; [apply r_cell|].
@@ -49,6 +49,7 @@ Proof.
     intros [Γ'|Δ T|Γ' u T|Γ' args Δ|Γ' args Δ|s|Γ' R T D] result;
       try solve [now apply (IH known _ known_ok)].
     (* The context of a type premise can become the cache after a successful check. *)
+    fold (run_at Σ side_fuel fuel known (j_ctx Δ)) in result.
     destruct (run_at Σ side_fuel fuel known (j_ctx Δ)) eqn:context; try discriminate.
     exact (IH Δ _ (IH known _ known_ok context) result).
   - destruct (subst_ok Γ s Δ) as [ps|] eqn:premises; [|discriminate].
@@ -56,7 +57,9 @@ Proof.
     eapply all_fine_sound; [exact (fun J => IH known J known_ok)|exact accepted].
   - intro accepted. eapply derive; [apply r_sub|].
     eapply all_fine_sound; [exact (fun J => IH known J known_ok)|exact accepted].
-  - destruct (side_budget_short side_fuel s); [discriminate|].
+  - change (run_at Σ side_fuel (S fuel) known (j_side s) = fine -> derivable Σ (j_side s)).
+    rewrite run_at_side. unfold side_result_at.
+    destruct (side_budget_short side_fuel s); [discriminate|].
     destruct (side_b_at side_fuel s) eqn:checked; [|discriminate].
     intros _. apply side_b_at_sound in checked.
     eapply derive; [now apply r_side|constructor].

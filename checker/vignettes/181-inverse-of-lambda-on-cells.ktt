@@ -26,3 +26,32 @@ fail "an instance, a leg without Inv" (A B C V : *) (f f2 : V -> Pr(A, C)) (g : 
 check "Λ inside Λ" (A B C V : *) (f f2 : V -> A) (h h2 : V -> C) (g : V -> B) (x : f -> f2) {ix : Inv(x)} (z : h -> h2) {iz : Inv(z)}
   : Lam(Pr(Pr(A, C), B); V; Lam(Pr(A, C); V; f2, h2), g) -> Lam(Pr(Pr(A, C), B); V; Lam(Pr(A, C); V; f, h), g)
   := inv_l(LamC(Pr(Pr(A, C), B); V; Lam(Pr(A, C); V; f, h), g; Lam(Pr(A, C); V; f2, h2), g; LamC(Pr(A, C); V; f, h; f2, h2; x, z), id2(g)))
+
+-- A cone with arrows (`src/laminvarr.rs`): the legs as above, and at an arrow
+-- f an equation of cells out of T. It holds if it holds at υ_m, where it is
+-- σ_f ≡ P ◃ π_f, moved, for P the constant arrow at [c⃗] (`src/arrnat.rs`).
+-- Each arrow component has to have Inv as well.
+let ArL (A B : *) (F : A -> B) := Last{ (W : *) (x : W -> A) (y : W -> B) (f : y -> comp(x, F)) }
+let Tow (A B C : *) (F : A -> B) (G : B -> C) := Last{ (W : *) (x : W -> A) (y : W -> B) (z : W -> C) (f : y -> comp(x, F)) (g : z -> comp(y, G)) }
+check "one arrow" (A B V : *) (F : A -> B) (u u2 : V -> A) (v v2 : V -> B) (p : v -> comp(u, F)) (p2 : v2 -> comp(u2, F))
+  (mx : u -> u2) {ix : Inv(mx)} (my : v -> v2) {iy : Inv(my)} (mf : vcomp(p, whiskR(mx, F)) -> vcomp(my, p2)) {jf : Inv(mf)}
+  : Lam(ArL(A, B, F); V; u2, v2, p2) -> Lam(ArL(A, B, F); V; u, v, p)
+  := inv_l(LamC(ArL(A, B, F); V; u, v, p; u2, v2, p2; mx, my, mf))
+fail "one arrow, its component without Inv" (A B V : *) (F : A -> B) (u u2 : V -> A) (v v2 : V -> B) (p : v -> comp(u, F)) (p2 : v2 -> comp(u2, F))
+  (mx : u -> u2) {ix : Inv(mx)} (my : v -> v2) {iy : Inv(my)} (mf : vcomp(p, whiskR(mx, F)) -> vcomp(my, p2))
+  : Lam(ArL(A, B, F); V; u2, v2, p2) -> Lam(ArL(A, B, F); V; u, v, p)
+  := inv_l(LamC(ArL(A, B, F); V; u, v, p; u2, v2, p2; mx, my, mf))
+fail "one arrow, a leg without Inv" (A B V : *) (F : A -> B) (u u2 : V -> A) (v v2 : V -> B) (p : v -> comp(u, F)) (p2 : v2 -> comp(u2, F))
+  (mx : u -> u2) (my : v -> v2) {iy : Inv(my)} (mf : vcomp(p, whiskR(mx, F)) -> vcomp(my, p2)) {jf : Inv(mf)}
+  : Lam(ArL(A, B, F); V; u2, v2, p2) -> Lam(ArL(A, B, F); V; u, v, p)
+  := inv_l(LamC(ArL(A, B, F); V; u, v, p; u2, v2, p2; mx, my, mf))
+check "two arrows, one after the other" (A B C V : *) (F : A -> B) (G : B -> C) (u u2 : V -> A) (v v2 : V -> B) (w w2 : V -> C)
+  (p : v -> comp(u, F)) (p2 : v2 -> comp(u2, F)) (q : w -> comp(v, G)) (q2 : w2 -> comp(v2, G))
+  (mx : u -> u2) {ix : Inv(mx)} (my : v -> v2) {iy : Inv(my)} (mz : w -> w2) {iz : Inv(mz)}
+  (mf : vcomp(p, whiskR(mx, F)) -> vcomp(my, p2)) {jf : Inv(mf)} (mg : vcomp(q, whiskR(my, G)) -> vcomp(mz, q2)) {jg : Inv(mg)}
+  : Lam(Tow(A, B, C, F, G); V; u2, v2, w2, p2, q2) -> Lam(Tow(A, B, C, F, G); V; u, v, w, p, q)
+  := inv_l(LamC(Tow(A, B, C, F, G); V; u, v, w, p, q; u2, v2, w2, p2, q2; mx, my, mz, mf, mg))
+check "one arrow, composite legs" (A B V X : *) (F : A -> B) (h : V -> X) (k k2 : X -> A) (v : V -> B) (p : v -> comp(comp(h, k), F)) (p2 : v -> comp(comp(h, k2), F))
+  (m : k -> k2) {im : Inv(m)} (mf : vcomp(p, whiskR(whiskL(h, m), F)) -> vcomp(id2(v), p2)) {jf : Inv(mf)}
+  : Lam(ArL(A, B, F); V; comp(h, k2), v, p2) -> Lam(ArL(A, B, F); V; comp(h, k), v, p)
+  := inv_l(LamC(ArL(A, B, F); V; comp(h, k), v, p; comp(h, k2), v, p2; whiskL(h, m), id2(v), mf))

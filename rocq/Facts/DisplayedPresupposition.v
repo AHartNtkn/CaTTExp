@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Syntax.
 From CaTTExp.Kernel Require Import Displays Judgments.
 From CaTTExp.Facts Require Import ResultTypeFormation.
-From CaTTExp.Facts Require Import DisplayBoundaries DisplayInputs JudgmentPresentations Presupposition
+From CaTTExp.Facts Require Import DisplayBoundaries DisplayInputs DisplayMotiveFields DisplaySignatureFields JudgmentPresentations Presupposition
   SubstitutionJudgment TypedRenaming.
 
 Local Lemma judgment_displays_formed Σ J :
@@ -42,11 +42,12 @@ Proof.
     pose proof (telescope_formation _ _ _ _ _ registry typed) as [context point].
     apply telescope_contracts_iff in typed as (K & row & -> & -> & _).
     rewrite row. now repeat constructor.
-  - change (Forall (display_derivable Σ) (flat_map judgment_displays (sg_ok Γ P))).
+  - apply Forall_app. split; [|exact (signature_literal_children_formed _ _ _ _ registry typed)].
     apply Forall_flat_map. destruct typed as [_ checked].
     eapply Forall_impl; [|exact checked].
     intros J derived. exact (judgment_displays_formed Σ J registry derived).
-  - inversion typed as [J ps row premises]; subst. inversion row; subst.
+  - apply Forall_app. split; [|exact (natural_data_displays_formed _ _ _ _ _ registry typed)].
+    inversion typed as [J ps row premises]; subst. inversion row; subst.
     apply Forall_flat_map. eapply Forall_impl; [|exact premises].
     intros J derived. exact (judgment_displays_formed Σ J registry derived).
 Qed.

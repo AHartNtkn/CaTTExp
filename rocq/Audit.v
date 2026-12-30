@@ -8,7 +8,7 @@ From CaTTExp.Derived Require Import GroupoidFibration GroupoidFibrationData.
 From CaTTExp.Facts Require Import StructuralStatementProofs UniqueTypes.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeContext.
 From CaTTExp.Facts Require Import BinaryProductEquations BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation OpaqueConservativity.
-From CaTTExp.Facts Require Import DisplayedPresupposition OrdinaryLastLiftFormation ResultTypeFormation TermFormation.
+From CaTTExp.Facts Require Import DisplayedPresupposition LiteralPresupposition OrdinaryLastLiftFormation ResultTypeFormation TermFormation.
 
 Definition proof_Thm1 : Statements.Thm1 := StructuralStatementProofs.renaming_and_weakening.
 Print Assumptions proof_Thm1.
@@ -40,12 +40,12 @@ Print Assumptions proof_Thm6_4.
 Definition proof_Thm6_result_types : Statements.Thm6_result_types := ResultTypeFormation.term_rule_formation.
 Print Assumptions proof_Thm6_result_types.
 
-Definition proof_Thm4_term : Statements.Thm4_term := ResultTypeFormation.term_presupposition.
-Print Assumptions proof_Thm4_term.
-
-Definition proof_Thm4_parts : Statements.Thm4_parts :=
-  conj DisplayedPresupposition.displayed_part_formed DisplayedPresupposition.judgment_part_formed.
-Print Assumptions proof_Thm4_parts.
+Definition proof_Thm4 : Statements.Thm4 :=
+  conj ResultTypeFormation.term_presupposition
+    (conj
+      (conj DisplayedPresupposition.displayed_part_formed DisplayedPresupposition.judgment_part_formed)
+      LiteralPresupposition.term_literal_part_formed).
+Print Assumptions proof_Thm4.
 
 Definition proof_Thm6_arrow : Statements.Thm6_arrow :=
   conj ArrowFormation.arrow_tensor_formation

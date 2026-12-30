@@ -2,6 +2,7 @@
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import GeneratorWord KernelPieces PieceGapLabels.
 From CaTTExp.FreeStructure Require Import DirectedComplex PlanarPieces.
+From CaTTExp.FreeStructure Require Export PlanarRowReadout.
 
 Local Lemma map_equal_at {A B} (f h : A -> B) xs y :
   map f xs = map h xs -> In y xs -> f y = h y.
@@ -145,9 +146,6 @@ Proof.
   exact (realized_generator_determined D T typed g label label' fixed active assigned assigned' first second).
 Qed.
 
-Definition piece_basis_generator D T (typed : planar D T) g fixed active : gcell :=
-  relabel (piece_label_assignment D T typed g fixed active) T.
-
 Theorem piece_basis_generator_spec D T (typed : planar D T) g fixed active :
   NoDup (tree_vars T) ->
   generator_realizes_piece D T typed g (piece_basis_generator D T typed g fixed active) fixed active.
@@ -159,10 +157,6 @@ Proof.
   split; [exact fits|].
   now split.
 Qed.
-
-Definition piece_basis_chain D T (typed : planar D T) g fixed
-    (chain : list (dc_basis (piece_complex D T typed g))) : list gcell :=
-  map (piece_basis_generator D T typed g fixed) chain.
 
 Theorem piece_basis_chain_spec D T (typed : planar D T) g fixed chain :
   NoDup (tree_vars T) ->

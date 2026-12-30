@@ -52,6 +52,7 @@ is taken by main or by an open PR renames its file before merging.
 | 236 | use_k for k ≥ 2 with several inputs and at every level | thread "Build higher groupoid conditions" |
 | 237–243 | cells in inner gaps: the ends of the free arrow, gluing for I ⊗ U, Theorem A | thread "Build level 3 groupoid inverses" |
 | 244 | indexes up to rebracketing, on the strict surface | thread "Fill in more proof steps automatically" |
+| 245–249 | attached directed cells are not invertible, and add no invertible cells (S196) | thread "Learn from paper's free categories" |
 
 ## The second check
 
@@ -201,8 +202,8 @@ legs in another order than on the sheet.
   filler is a term derived from the datum, and the kernel checks its type.
   T-lim at n = 1 uses the 41 lemmas of vignette 225, which that file registers with
   `-- kcheck: trunc-lim tl` (`tl` is the prefix of their names). So a file that needs it imports
-  vignette 225. At n ≤ 0 a limit with a cell of dimension 3 or an equation between 2-cells
-  needs vignettes 199 and 225. The lemmas are ordinary lets, and the type of the
+  vignette 225. At n ≤ 0 a limit needs vignettes 199 and 225 if its diagram has a cell of dimension 3 or an
+  equation between 2-cells, or is a `Lim{…}` with a 2-cell. The lemmas are ordinary lets, and the type of the
   resulting ε is compared with the datum's. Not built, so refused (S94):
   Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
   dimension above 3 with an interchanger among its cells, use_k for k ≥ 2 at maps with several inputs and at levels above k, use₁ in inner
@@ -277,7 +278,9 @@ legs in another order than on the sheet.
   the coherence case counts. `con J (Γ) (y : B) (c : u == y) : C := p`
   is the contraction rule (con) at (≡) (spec/kernel-summary.md §4), with
   its (con-β) `J_beta : J[Γ, u, refl u] ≡ p`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
-  with two inverses, for t in the last gap, or in the first gap between maps V → W. Planar contexts with ≡-entries and with cells are read
+  with two inverses, for t in the last gap, in the first gap between maps V → W, or between
+  arrows in an inner gap (vignette 218); no other definition can take a cell from an inner
+  gap to the last one. Planar contexts with ≡-entries and with cells are read
   by the input word (vignettes 51–55).
 - **Signatures (sheet §6, `src/sig.rs`).** `First{ Δ }` and
   `Last{ Δ }` are a signature of carriers, operations and cells, checked by
@@ -380,8 +383,11 @@ legs in another order than on the sheet.
   cell (`prod0_over`, …). It also has the objects that (img) and (fill) speak
   about: `Img(G, L, g)`, `Cube(X)`, `Lifts(G, H, g)`, `Im(G, H, a)`, `gap` and
   `Filled(X, Y, f)`, the source of the premise of (fill) (vignette 208). (cubes), a map is invertible
-  if it is on cubes, is derived from (fill): `cubes`, `cubes_over` in vignette 209. `symbol` declares an operation symbol,
-  and is allowed in `core.ktt` only. That file is read after the checker's own
+  if it is on cubes, is derived from (fill): `cubes`, `cubes_over` in vignette 209. (E′), a full
+  map with a section on the core is invertible, is derived from (cubes): `full_eq`,
+  `full_eq_over` in vignette 224, the last of seven files. `symbol` declares an operation symbol,
+  and is allowed in `core.ktt` only. A name that the user has defined before the import
+  keeps the user's meaning. That file is read after the checker's own
   prelude, with no definition of the user in scope (`vignettes/own-prelude/`). `U(Z; Ψ)` is the family z ↦ U(Ψ_z) over
   Core(Z), for a signature Ψ = `First{…}` or `Last{…}` in the objects over
   Core(Z). Its first entries are W : ⋆ and p : W → Core(Z). Every source must be

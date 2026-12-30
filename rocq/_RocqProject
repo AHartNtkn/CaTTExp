@@ -506,6 +506,7 @@ Facts/ContractedSCEquivariance.v
 Facts/ContractionImageTyping.v
 Facts/TreeChecks.v
 Facts/KernelPieces.v
+FreeStructure/PlanarRowReadout.v
 Facts/PieceGapLabels.v
 Facts/GeneratorWord.v
 Facts/GeneratorGapUniqueness.v
@@ -566,6 +567,7 @@ Facts/PlanarUniformAction.v
 Facts/PlanarSemanticDiagram.v
 Facts/PlanarDeclarationRows.v
 Facts/PlanarDeclarationAtom.v
+Facts/RepresentedValues.v
 Facts/TypedPieceFrames.v
 Facts/TypedMapPieceFillers.v
 Facts/TypedPieceEquality.v
@@ -668,6 +670,7 @@ Facts/ContractedNestedGeometricSC.v
 Facts/ArrowIdentitySemantics.v
 Facts/OrderedTensorSources.v
 Facts/OrderedTensorBeta.v
+Facts/OrderedTensorDirectBeta.v
 Facts/TypedTemplateBoundaryAssignment.v
 Facts/TypedCoherenceBoundary.v
 Facts/RepresentedSubstitution.v

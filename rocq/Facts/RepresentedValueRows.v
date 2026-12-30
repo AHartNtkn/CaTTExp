@@ -1,9 +1,8 @@
 (* Read every row from the same geometric witness that represents the term. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces.
-From CaTTExp.Facts Require Import ContractedSemanticValues PieceFillers PlanarImageRows PlanarMapValues
-  PlanarSemanticDiagram TypedEqualityTowers TypedPieceCertificate.
+From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces PlanarRowReadout.
+From CaTTExp.Facts Require Import RepresentedValues PlanarSemanticDiagram.
 Import ListNotations.
 
 Section Read.

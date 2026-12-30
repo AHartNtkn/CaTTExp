@@ -1,0 +1,166 @@
+-- Vignette 218 (S94). First of seven files that derive (E′) from (cubes); the
+-- statement and an outline are at the end, in vignette 224.
+-- Two cells c, c' : x == y with the same underlying arrow are equal: mK(e) : c == c'
+-- for e : |c| == |c'|, and mKE says that |mK(e)| is e. The proof writes c as the
+-- cell that (eqv) makes from inverse data of |c| (HD, BB) and moves c to c' in it.
+-- It is written twice by the same steps: for cells between two maps Z -> Q (names
+-- that begin with m) and for cells between two arrows of multimaps (with t).
+import "prelude.ktt"
+coh mI (Z Q : *) (x : Z -> Q) : x -> x
+coh mM (Z Q : *) (x y : Z -> Q) (t : x -> y) (z : Z -> Q) (s : y -> z) : x -> z
+coh mab (Z Q : *) (x y : Z -> Q) (c : x == y) : x -> y
+coh mrf (Z Q : *) (x : Z -> Q) : x == x
+coh msy (Z Q : *) (x y : Z -> Q) (c : x == y) : y == x
+coh mtr (Z Q : *) (x y : Z -> Q) (c : x == y) (z : Z -> Q) (d : y == z) : x == z
+coh mrA (Z Q : *) (x y : Z -> Q) (t : x -> y) : t == t
+coh msA (Z Q : *) (x y : Z -> Q) (t s : x -> y) (e : t == s) : s == t
+coh mtA (Z Q : *) (x y : Z -> Q) (t s : x -> y) (e : t == s) (r : x -> y) (d : s == r) : t == r
+coh mrP (Z Q : *) (x y : Z -> Q) (c : x == y) : c == c
+coh msP (Z Q : *) (x y : Z -> Q) (c d : x == y) (e : c == d) : d == c
+coh mtP (Z Q : *) (x y : Z -> Q) (c d : x == y) (e : c == d) (b : x == y) (e' : d == b) : c == b
+coh mac (Z Q : *) (x y : Z -> Q) (c d : x == y) (e : c == d) : mab(c) == mab(d)
+-- inverse data of t from c : x == y, e : |c| == t, k and k'
+coh mla (Z Q : *) (z y : Z -> Q) (n : z -> y) (x : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (s : z -> x) (k : mM(n, mab(msy(c))) == s) : mM(s, t) == n
+coh mro (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (z : Z -> Q) (n : x -> z) (s : y -> z) (k : mM(mab(msy(c)), n) == s) : mM(t, s) == n
+coh mkl (Z Q : *) (z x : Z -> Q) (s : z -> x) (y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (n : z -> y) (l : mM(s, t) == n) : mM(n, mab(msy(c))) == s
+coh mkr (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (z : Z -> Q) (s : y -> z) (n : x -> z) (r : mM(t, s) == n) : mM(mab(msy(c)), n) == s
+coh mbl (Z Q : *) (z x : Z -> Q) (s : z -> x) (y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (n : z -> y) (l : mM(s, t) == n) : mla(e, mkl(e, l)) == l
+coh mbr (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (z : Z -> Q) (s : y -> z) (n : x -> z) (r : mM(t, s) == n) : mro(e, mkr(e, r)) == r
+let mp0 (Z Q : *) (x : Z -> Q) : x == x := eqv(mab(mrf(x)), mM(mI(x), mab(msy(mrf(x)))), mla(mrA(mab(mrf(x))), mrA(mM(mI(x), mab(msy(mrf(x)))))), mM(mab(msy(mrf(x))), mI(x)), mro(mrA(mab(mrf(x))), mrA(mM(mab(msy(mrf(x))), mI(x)))))
+let mo0 (Z Q : *) (x : Z -> Q) : mab(mp0(Z, Q, x)) == mab(mrf(x)) := eqvo(mab(mrf(x)), mM(mI(x), mab(msy(mrf(x)))), mla(mrA(mab(mrf(x))), mrA(mM(mI(x), mab(msy(mrf(x)))))), mM(mab(msy(mrf(x))), mI(x)), mro(mrA(mab(mrf(x))), mrA(mM(mab(msy(mrf(x))), mI(x)))))
+coh mi1 (Z Q : *) (x y : Z -> Q) (p : x == y) : mab(msy(p)) == mM(mab(msy(p)), mab(mrf(x)))
+coh mi2 (Z Q : *) (x y : Z -> Q) (p : x == y) : mM(mab(msy(p)), mab(p)) == mab(mrf(y))
+coh mwL (Z Q : *) (x y : Z -> Q) (a : x -> y) (z : Z -> Q) (b d : y -> z) (e : b == d) : mM(a, b) == mM(a, d)
+let mo1 (Z Q : *) (x : Z -> Q) : mab(msy(mp0(Z, Q, x))) == mab(mrf(x)) := mtA(mi1(mp0(Z, Q, x)), mtA(mwL(mab(msy(mp0(Z, Q, x))), msA(mo0(Z, Q, x))), mi2(mp0(Z, Q, x))))
+coh mo2 (Z Q : *) (x z : Z -> Q) (p : x == z) (y : Z -> Q) (E : z == y) (t : z -> y) (o : mab(E) == t) : mab(mtr(p, E)) == mM(mab(p), t)
+coh mo3 (Z Q : *) (x : Z -> Q) (a : x -> x) (o : mab(mrf(x)) == a) (y : Z -> Q) (t : x -> y) : mM(a, t) == t
+let mH (Z Q : *) (x y : Z -> Q) (t : x -> y) (s : y -> x) (l : mM(s, t) == mI(y)) (s' : y -> x) (r : mM(t, s') == mI(x)) : x == y := mtr(msy(mp0(Z, Q, x)), eqv(t, s, l, s', r))
+let mO (Z Q : *) (x y : Z -> Q) (t : x -> y) (s : y -> x) (l : mM(s, t) == mI(y)) (s' : y -> x) (r : mM(t, s') == mI(x)) : mab(mH(Z, Q, x, y, t, s, l, s', r)) == t
+  := mtA(mo2(msy(mp0(Z, Q, x)), eqvo(t, s, l, s', r)), mo3(msA(mo1(Z, Q, x)), t))
+let mHD (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (s : y -> x) (k : mM(mI(y), mab(msy(c))) == s) (s' : y -> x) (k' : mM(mab(msy(c)), mI(x)) == s') : x == y := mH(Z, Q, x, y, t, s, mla(e, k), s', mro(e, k'))
+let mOD (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (s : y -> x) (k : mM(mI(y), mab(msy(c))) == s) (s' : y -> x) (k' : mM(mab(msy(c)), mI(x)) == s') : mab(mHD(Z, Q, x, y, c, t, e, s, k, s', k')) == t := mO(Z, Q, x, y, t, s, mla(e, k), s', mro(e, k'))
+let mHC (Z Q : *) (x y : Z -> Q) (c : x == y) : x == y := mHD(Z, Q, x, y, c, mab(c), mrA(mab(c)), mM(mI(y), mab(msy(c))), mrA(mM(mI(y), mab(msy(c)))), mM(mab(msy(c)), mI(x)), mrA(mM(mab(msy(c)), mI(x))))
+let mOC (Z Q : *) (x y : Z -> Q) (c : x == y) : mab(mHC(Z, Q, x, y, c)) == mab(c) := mOD(Z, Q, x, y, c, mab(c), mrA(mab(c)), mM(mI(y), mab(msy(c))), mrA(mM(mI(y), mab(msy(c)))), mM(mab(msy(c)), mI(x)), mrA(mM(mab(msy(c)), mI(x))))
+coh mcn (Z Q : *) (x y : Z -> Q) (p : x == y) : mtr(msy(p), p) == mrf(y)
+con mB0 (Z Q : *) (x y : Z -> Q) (c : x == y) : mHC(Z, Q, x, y, c) == c := mcn(mp0(Z, Q, x))
+let mom (Z Q : *) (x y : Z -> Q) (c : x == y) : mab(c) == mab(c) := mtA(msA(mac(mB0(c))), mOC(Z, Q, x, y, c))
+coh mn0 (Z Q : *) (x y : Z -> Q) (h c : x == y) (b : h == c) (t : x -> y) (o : mab(h) == t) : o == mtA(mac(b), mtA(mtA(msA(mac(b)), o), mrA(t)))
+con mB1 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) : mHD(Z, Q, x, y, c, t, e, mM(mI(y), mab(msy(c))), mrA(mM(mI(y), mab(msy(c)))), mM(mab(msy(c)), mI(x)), mrA(mM(mab(msy(c)), mI(x)))) == c := mB0(c)
+con mB2 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (s : y -> x) (k : mM(mI(y), mab(msy(c))) == s) : mHD(Z, Q, x, y, c, t, e, s, k, mM(mab(msy(c)), mI(x)), mrA(mM(mab(msy(c)), mI(x)))) == c := mB1(e)
+con mB3 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (s : y -> x) (k : mM(mI(y), mab(msy(c))) == s) (s' : y -> x) (k' : mM(mab(msy(c)), mI(x)) == s') : mHD(Z, Q, x, y, c, t, e, s, k, s', k') == c := mB2(e, k)
+con mB4 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (s s' : y -> x) (l : mM(s, t) == mI(y)) (r : mM(t, s') == mI(x)) (b : mH(Z, Q, x, y, t, s, l, s', r) == c) (l1 : mM(s, t) == mI(y)) (q : l == l1) : mH(Z, Q, x, y, t, s, l1, s', r) == c := b
+con mB5 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (s s' : y -> x) (l : mM(s, t) == mI(y)) (r : mM(t, s') == mI(x)) (b : mH(Z, Q, x, y, t, s, l, s', r) == c) (r1 : mM(t, s') == mI(x)) (q : r == r1) : mH(Z, Q, x, y, t, s, l, s', r1) == c := b
+-- the same with the image under | |
+coh mcg (Z Q : *) (x y : Z -> Q) (h c : x == y) (b b' : h == c) (q : b' == b) (t : x -> y) (o : mab(h) == t) (w : mab(c) == t) (n : o == mtA(mac(b), w)) : o == mtA(mac(b'), w)
+con mN1 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) : mOD(Z, Q, x, y, c, t, e, mM(mI(y), mab(msy(c))), mrA(mM(mI(y), mab(msy(c)))), mM(mab(msy(c)), mI(x)), mrA(mM(mab(msy(c)), mI(x)))) == mtA(mac(mB1(e)), mtA(mom(Z, Q, x, y, c), e))
+  := mcg(mB1_beta(c), mn0(mB0(c), mOC(Z, Q, x, y, c)))
+con mN2 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (s : y -> x) (k : mM(mI(y), mab(msy(c))) == s) : mOD(Z, Q, x, y, c, t, e, s, k, mM(mab(msy(c)), mI(x)), mrA(mM(mab(msy(c)), mI(x)))) == mtA(mac(mB2(e, k)), mtA(mom(Z, Q, x, y, c), e))
+  := mcg(mB2_beta(e), mN1(e))
+con mN3 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (s : y -> x) (k : mM(mI(y), mab(msy(c))) == s) (s' : y -> x) (k' : mM(mab(msy(c)), mI(x)) == s') : mOD(Z, Q, x, y, c, t, e, s, k, s', k') == mtA(mac(mB3(e, k, k')), mtA(mom(Z, Q, x, y, c), e))
+  := mcg(mB3_beta(e, k), mN2(e, k))
+con mN4 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (s s' : y -> x) (l : mM(s, t) == mI(y)) (r : mM(t, s') == mI(x)) (b : mH(Z, Q, x, y, t, s, l, s', r) == c) (w : mab(c) == t) (n : mO(Z, Q, x, y, t, s, l, s', r) == mtA(mac(b), w)) (l1 : mM(s, t) == mI(y)) (q : l == l1) : mO(Z, Q, x, y, t, s, l1, s', r) == mtA(mac(mB4(b, q)), w) := mcg(mB4_beta(b), n)
+con mN5 (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (s s' : y -> x) (l : mM(s, t) == mI(y)) (r : mM(t, s') == mI(x)) (b : mH(Z, Q, x, y, t, s, l, s', r) == c) (w : mab(c) == t) (n : mO(Z, Q, x, y, t, s, l, s', r) == mtA(mac(b), w)) (r1 : mM(t, s') == mI(x)) (q : r == r1) : mO(Z, Q, x, y, t, s, l, s', r1) == mtA(mac(mB5(b, q)), w) := mcg(mB5_beta(b), n)
+let mBB (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (s s' : y -> x) (l : mM(s, t) == mI(y)) (r : mM(t, s') == mI(x)) : mH(Z, Q, x, y, t, s, l, s', r) == c
+  := mB5(mB4(mB3(e, mkl(e, l), mkr(e, r)), mbl(e, l)), mbr(e, r))
+let mNB (Z Q : *) (x y : Z -> Q) (c : x == y) (t : x -> y) (e : mab(c) == t) (s s' : y -> x) (l : mM(s, t) == mI(y)) (r : mM(t, s') == mI(x)) : mO(Z, Q, x, y, t, s, l, s', r) == mtA(mac(mBB(Z, Q, x, y, c, t, e, s, s', l, r)), mtA(mom(Z, Q, x, y, c), e))
+  := mN5(mN4(mN3(e, mkl(e, l), mkr(e, r)), mbl(e, l)), mbr(e, r))
+coh mlc (Z Q : *) (x y : Z -> Q) (c : x == y) : mM(mab(msy(c)), mab(c)) == mI(y)
+coh mrc (Z Q : *) (x y : Z -> Q) (c : x == y) : mM(mab(c), mab(msy(c))) == mI(x)
+coh ms1 (Z Q : *) (x y : Z -> Q) (t u : x -> y) (a : t == u) (v : x -> y) (w : u == v) (o : t == v) (n : o == mtA(a, w)) : mtA(msA(a), o) == w
+coh ms2 (Z Q : *) (x y : Z -> Q) (h c : x == y) (b : h == c) (c' : x == y) (b' : h == c') (t : x -> y) (o : mab(h) == t) (w : mab(c) == t) (n : mtA(msA(mac(b)), o) == w) (w' : mab(c') == t) (n' : mtA(msA(mac(b')), o) == w') : mac(mtP(msP(b), b')) == mtA(w, msA(w'))
+-- c == c' from |c| == |c'|, and the image of it
+let mK (Z Q : *) (x y : Z -> Q) (c c' : x == y) (e : mab(c) == mab(c')) : c == c'
+  := mtP(msP(mBB(Z, Q, x, y, c, mab(c'), e, mab(msy(c')), mab(msy(c')), mlc(c'), mrc(c'))), mBB(Z, Q, x, y, c', mab(c'), mrA(mab(c')), mab(msy(c')), mab(msy(c')), mlc(c'), mrc(c')))
+let mK1 (Z Q : *) (x y : Z -> Q) (c c' : x == y) (e : mab(c) == mab(c')) : mac(mK(Z, Q, x, y, c, c', e)) == mtA(mtA(mom(Z, Q, x, y, c), e), msA(mtA(mom(Z, Q, x, y, c'), mrA(mab(c')))))
+  := ms2(ms1(mNB(Z, Q, x, y, c, mab(c'), e, mab(msy(c')), mab(msy(c')), mlc(c'), mrc(c'))), ms1(mNB(Z, Q, x, y, c', mab(c'), mrA(mab(c')), mab(msy(c')), mab(msy(c')), mlc(c'), mrc(c'))))
+coh ms3 (Z Q : *) (x y : Z -> Q) (c : x == y) : mac(mrP(c)) == mrA(mab(c))
+coh mrA2 (Z Q : *) (x y : Z -> Q) (p q : x -> y) (m : p == q) : m == m
+coh msA2 (Z Q : *) (x y : Z -> Q) (p q : x -> y) (m n : p == q) (j : m == n) : n == m
+coh ms4 (Z Q : *) (x y : Z -> Q) (p q : x -> y) (w : p == q) (r : x -> y) (m n : q == r) (j : m == n) : mtA(w, m) == mtA(w, n)
+coh ms7 (Z Q : *) (x y : Z -> Q) (p q : x -> y) (m n : p == q) (j : m == n) (r : x -> y) (w : q == r) : mtA(m, w) == mtA(n, w)
+coh ms8 (Z Q : *) (x y : Z -> Q) (p q : x -> y) (w : p == q) (a b : p == q) (j : mtA(w, mrA(q)) == a) (j' : mtA(mrA(p), w) == b) : a == b
+con mK2 (Z Q : *) (x y : Z -> Q) (c c' : x == y) (k : c == c') : mtA(mom(Z, Q, x, y, c), mac(k)) == mtA(mac(k), mom(Z, Q, x, y, c')) := ms8(ms4(mom(Z, Q, x, y, c), msA2(ms3(c))), ms7(msA2(ms3(c)), mom(Z, Q, x, y, c)))
+coh ms5 (Z Q : *) (x y : Z -> Q) (p q : x -> y) (w : p == q) (r : x -> y) (e : q == r) (v : x -> y) (z : v == r) (a : p == v) (n : a == mtA(mtA(w, e), msA(mtA(z, mrA(r))))) : mtA(a, z) == mtA(w, e)
+coh ms6 (Z Q : *) (x y : Z -> Q) (p q : x -> y) (w : p == q) (r : x -> y) (a : q == r) (m : p == r) (n : mtA(w, a) == m) : a == mtA(msA(w), m)
+coh mtA2 (Z Q : *) (x y : Z -> Q) (p q : x -> y) (m n : p == q) (j : m == n) (h : p == q) (j' : n == h) : m == h
+let mKE (Z Q : *) (x y : Z -> Q) (c c' : x == y) (e : mab(c) == mab(c')) : mac(mK(Z, Q, x, y, c, c', e)) == e
+  := mtA2(ms6(mtA2(mK2(mK(Z, Q, x, y, c, c', e)), ms5(mK1(Z, Q, x, y, c, c', e)))), msA2(ms6(mrA2(mtA(mom(Z, Q, x, y, c), e)))))
+
+
+coh tsy (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) : y == x
+coh ttr (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (z : f ->[1] g) (d : y == z) : x == z
+coh tsA (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (t s : x -> y) (e : t == s) : s == t
+coh ttA (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (t s : x -> y) (e : t == s) (r : x -> y) (d : s == r) : t == r
+coh tsP (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c d : x == y) (e : c == d) : d == c
+coh ttP (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c d : x == y) (e : c == d) (b : x == y) (e' : d == b) : c == b
+coh tac (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c d : x == y) (e : c == d) : abs(c) == abs(d)
+-- inverse data of t from c : x == y, e : |c| == t, k and k'
+coh tla (A B X : *) (f g : (A, B |> X)) (z y : f ->[1] g) (n : z -> y) (x : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (s : z -> x) (k : vcomp2(n, abs(tsy(c))) == s) : vcomp2(s, t) == n
+coh tro (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (z : f ->[1] g) (n : x -> z) (s : y -> z) (k : vcomp2(abs(tsy(c)), n) == s) : vcomp2(t, s) == n
+coh tkl (A B X : *) (f g : (A, B |> X)) (z x : f ->[1] g) (s : z -> x) (y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (n : z -> y) (l : vcomp2(s, t) == n) : vcomp2(n, abs(tsy(c))) == s
+coh tkr (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (z : f ->[1] g) (s : y -> z) (n : x -> z) (r : vcomp2(t, s) == n) : vcomp2(abs(tsy(c)), n) == s
+coh tbl (A B X : *) (f g : (A, B |> X)) (z x : f ->[1] g) (s : z -> x) (y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (n : z -> y) (l : vcomp2(s, t) == n) : tla(e, tkl(e, l)) == l
+coh tbr (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (z : f ->[1] g) (s : y -> z) (n : x -> z) (r : vcomp2(t, s) == n) : tro(e, tkr(e, r)) == r
+let tp0 (A B X : *) (f g : (A, B |> X)) (x : f ->[1] g) : x == x := eqv(abs(refl(x)), vcomp2(id3(x), abs(tsy(refl(x)))), tla(refl(abs(refl(x))), refl(vcomp2(id3(x), abs(tsy(refl(x)))))), vcomp2(abs(tsy(refl(x))), id3(x)), tro(refl(abs(refl(x))), refl(vcomp2(abs(tsy(refl(x))), id3(x)))))
+let to0 (A B X : *) (f g : (A, B |> X)) (x : f ->[1] g) : abs(tp0(A, B, X, f, g, x)) == abs(refl(x)) := eqvo(abs(refl(x)), vcomp2(id3(x), abs(tsy(refl(x)))), tla(refl(abs(refl(x))), refl(vcomp2(id3(x), abs(tsy(refl(x)))))), vcomp2(abs(tsy(refl(x))), id3(x)), tro(refl(abs(refl(x))), refl(vcomp2(abs(tsy(refl(x))), id3(x)))))
+coh ti1 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p : x == y) : abs(tsy(p)) == vcomp2(abs(tsy(p)), abs(refl(x)))
+coh ti2 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p : x == y) : vcomp2(abs(tsy(p)), abs(p)) == abs(refl(y))
+coh twL (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (a : x -> y) (z : f ->[1] g) (b d : y -> z) (e : b == d) : vcomp2(a, b) == vcomp2(a, d)
+let to1 (A B X : *) (f g : (A, B |> X)) (x : f ->[1] g) : abs(tsy(tp0(A, B, X, f, g, x))) == abs(refl(x)) := ttA(ti1(tp0(A, B, X, f, g, x)), ttA(twL(abs(tsy(tp0(A, B, X, f, g, x))), tsA(to0(A, B, X, f, g, x))), ti2(tp0(A, B, X, f, g, x))))
+coh to2 (A B X : *) (f g : (A, B |> X)) (x z : f ->[1] g) (p : x == z) (y : f ->[1] g) (E : z == y) (t : z -> y) (o : abs(E) == t) : abs(ttr(p, E)) == vcomp2(abs(p), t)
+coh to3 (A B X : *) (f g : (A, B |> X)) (x : f ->[1] g) (a : x -> x) (o : abs(refl(x)) == a) (y : f ->[1] g) (t : x -> y) : vcomp2(a, t) == t
+let tH (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (t : x -> y) (s : y -> x) (l : vcomp2(s, t) == id3(y)) (s' : y -> x) (r : vcomp2(t, s') == id3(x)) : x == y := ttr(tsy(tp0(A, B, X, f, g, x)), eqv(t, s, l, s', r))
+let tO (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (t : x -> y) (s : y -> x) (l : vcomp2(s, t) == id3(y)) (s' : y -> x) (r : vcomp2(t, s') == id3(x)) : abs(tH(A, B, X, f, g, x, y, t, s, l, s', r)) == t
+  := ttA(to2(tsy(tp0(A, B, X, f, g, x)), eqvo(t, s, l, s', r)), to3(tsA(to1(A, B, X, f, g, x)), t))
+let tHD (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (s : y -> x) (k : vcomp2(id3(y), abs(tsy(c))) == s) (s' : y -> x) (k' : vcomp2(abs(tsy(c)), id3(x)) == s') : x == y := tH(A, B, X, f, g, x, y, t, s, tla(e, k), s', tro(e, k'))
+let tOD (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (s : y -> x) (k : vcomp2(id3(y), abs(tsy(c))) == s) (s' : y -> x) (k' : vcomp2(abs(tsy(c)), id3(x)) == s') : abs(tHD(A, B, X, f, g, x, y, c, t, e, s, k, s', k')) == t := tO(A, B, X, f, g, x, y, t, s, tla(e, k), s', tro(e, k'))
+let tHC (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) : x == y := tHD(A, B, X, f, g, x, y, c, abs(c), refl(abs(c)), vcomp2(id3(y), abs(tsy(c))), refl(vcomp2(id3(y), abs(tsy(c)))), vcomp2(abs(tsy(c)), id3(x)), refl(vcomp2(abs(tsy(c)), id3(x))))
+let tOC (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) : abs(tHC(A, B, X, f, g, x, y, c)) == abs(c) := tOD(A, B, X, f, g, x, y, c, abs(c), refl(abs(c)), vcomp2(id3(y), abs(tsy(c))), refl(vcomp2(id3(y), abs(tsy(c)))), vcomp2(abs(tsy(c)), id3(x)), refl(vcomp2(abs(tsy(c)), id3(x))))
+coh tcn (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p : x == y) : ttr(tsy(p), p) == refl(y)
+con tB0 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) : tHC(A, B, X, f, g, x, y, c) == c := tcn(tp0(A, B, X, f, g, x))
+let tom (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) : abs(c) == abs(c) := ttA(tsA(tac(tB0(c))), tOC(A, B, X, f, g, x, y, c))
+coh tn0 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (h c : x == y) (b : h == c) (t : x -> y) (o : abs(h) == t) : o == ttA(tac(b), ttA(ttA(tsA(tac(b)), o), refl(t)))
+con tB1 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) : tHD(A, B, X, f, g, x, y, c, t, e, vcomp2(id3(y), abs(tsy(c))), refl(vcomp2(id3(y), abs(tsy(c)))), vcomp2(abs(tsy(c)), id3(x)), refl(vcomp2(abs(tsy(c)), id3(x)))) == c := tB0(c)
+con tB2 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (s : y -> x) (k : vcomp2(id3(y), abs(tsy(c))) == s) : tHD(A, B, X, f, g, x, y, c, t, e, s, k, vcomp2(abs(tsy(c)), id3(x)), refl(vcomp2(abs(tsy(c)), id3(x)))) == c := tB1(e)
+con tB3 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (s : y -> x) (k : vcomp2(id3(y), abs(tsy(c))) == s) (s' : y -> x) (k' : vcomp2(abs(tsy(c)), id3(x)) == s') : tHD(A, B, X, f, g, x, y, c, t, e, s, k, s', k') == c := tB2(e, k)
+con tB4 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (s s' : y -> x) (l : vcomp2(s, t) == id3(y)) (r : vcomp2(t, s') == id3(x)) (b : tH(A, B, X, f, g, x, y, t, s, l, s', r) == c) (l1 : vcomp2(s, t) == id3(y)) (q : l == l1) : tH(A, B, X, f, g, x, y, t, s, l1, s', r) == c := b
+con tB5 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (s s' : y -> x) (l : vcomp2(s, t) == id3(y)) (r : vcomp2(t, s') == id3(x)) (b : tH(A, B, X, f, g, x, y, t, s, l, s', r) == c) (r1 : vcomp2(t, s') == id3(x)) (q : r == r1) : tH(A, B, X, f, g, x, y, t, s, l, s', r1) == c := b
+-- the same with the image under | |
+coh tcg (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (h c : x == y) (b b' : h == c) (q : b' == b) (t : x -> y) (o : abs(h) == t) (w : abs(c) == t) (n : o == ttA(tac(b), w)) : o == ttA(tac(b'), w)
+con tN1 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) : tOD(A, B, X, f, g, x, y, c, t, e, vcomp2(id3(y), abs(tsy(c))), refl(vcomp2(id3(y), abs(tsy(c)))), vcomp2(abs(tsy(c)), id3(x)), refl(vcomp2(abs(tsy(c)), id3(x)))) == ttA(tac(tB1(e)), ttA(tom(A, B, X, f, g, x, y, c), e))
+  := tcg(tB1_beta(c), tn0(tB0(c), tOC(A, B, X, f, g, x, y, c)))
+con tN2 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (s : y -> x) (k : vcomp2(id3(y), abs(tsy(c))) == s) : tOD(A, B, X, f, g, x, y, c, t, e, s, k, vcomp2(abs(tsy(c)), id3(x)), refl(vcomp2(abs(tsy(c)), id3(x)))) == ttA(tac(tB2(e, k)), ttA(tom(A, B, X, f, g, x, y, c), e))
+  := tcg(tB2_beta(e), tN1(e))
+con tN3 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (s : y -> x) (k : vcomp2(id3(y), abs(tsy(c))) == s) (s' : y -> x) (k' : vcomp2(abs(tsy(c)), id3(x)) == s') : tOD(A, B, X, f, g, x, y, c, t, e, s, k, s', k') == ttA(tac(tB3(e, k, k')), ttA(tom(A, B, X, f, g, x, y, c), e))
+  := tcg(tB3_beta(e, k), tN2(e, k))
+con tN4 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (s s' : y -> x) (l : vcomp2(s, t) == id3(y)) (r : vcomp2(t, s') == id3(x)) (b : tH(A, B, X, f, g, x, y, t, s, l, s', r) == c) (w : abs(c) == t) (n : tO(A, B, X, f, g, x, y, t, s, l, s', r) == ttA(tac(b), w)) (l1 : vcomp2(s, t) == id3(y)) (q : l == l1) : tO(A, B, X, f, g, x, y, t, s, l1, s', r) == ttA(tac(tB4(b, q)), w) := tcg(tB4_beta(b), n)
+con tN5 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (s s' : y -> x) (l : vcomp2(s, t) == id3(y)) (r : vcomp2(t, s') == id3(x)) (b : tH(A, B, X, f, g, x, y, t, s, l, s', r) == c) (w : abs(c) == t) (n : tO(A, B, X, f, g, x, y, t, s, l, s', r) == ttA(tac(b), w)) (r1 : vcomp2(t, s') == id3(x)) (q : r == r1) : tO(A, B, X, f, g, x, y, t, s, l, s', r1) == ttA(tac(tB5(b, q)), w) := tcg(tB5_beta(b), n)
+let tBB (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (s s' : y -> x) (l : vcomp2(s, t) == id3(y)) (r : vcomp2(t, s') == id3(x)) : tH(A, B, X, f, g, x, y, t, s, l, s', r) == c
+  := tB5(tB4(tB3(e, tkl(e, l), tkr(e, r)), tbl(e, l)), tbr(e, r))
+let tNB (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> y) (e : abs(c) == t) (s s' : y -> x) (l : vcomp2(s, t) == id3(y)) (r : vcomp2(t, s') == id3(x)) : tO(A, B, X, f, g, x, y, t, s, l, s', r) == ttA(tac(tBB(A, B, X, f, g, x, y, c, t, e, s, s', l, r)), ttA(tom(A, B, X, f, g, x, y, c), e))
+  := tN5(tN4(tN3(e, tkl(e, l), tkr(e, r)), tbl(e, l)), tbr(e, r))
+coh tlc (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) : vcomp2(abs(tsy(c)), abs(c)) == id3(y)
+coh trc (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) : vcomp2(abs(c), abs(tsy(c))) == id3(x)
+coh ts1 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (t u : x -> y) (a : t == u) (v : x -> y) (w : u == v) (o : t == v) (n : o == ttA(a, w)) : ttA(tsA(a), o) == w
+coh ts2 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (h c : x == y) (b : h == c) (c' : x == y) (b' : h == c') (t : x -> y) (o : abs(h) == t) (w : abs(c) == t) (n : ttA(tsA(tac(b)), o) == w) (w' : abs(c') == t) (n' : ttA(tsA(tac(b')), o) == w') : tac(ttP(tsP(b), b')) == ttA(w, tsA(w'))
+-- c == c' from |c| == |c'|, and the image of it
+let tK (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c c' : x == y) (e : abs(c) == abs(c')) : c == c'
+  := ttP(tsP(tBB(A, B, X, f, g, x, y, c, abs(c'), e, abs(tsy(c')), abs(tsy(c')), tlc(c'), trc(c'))), tBB(A, B, X, f, g, x, y, c', abs(c'), refl(abs(c')), abs(tsy(c')), abs(tsy(c')), tlc(c'), trc(c')))
+let tK1 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c c' : x == y) (e : abs(c) == abs(c')) : tac(tK(A, B, X, f, g, x, y, c, c', e)) == ttA(ttA(tom(A, B, X, f, g, x, y, c), e), tsA(ttA(tom(A, B, X, f, g, x, y, c'), refl(abs(c')))))
+  := ts2(ts1(tNB(A, B, X, f, g, x, y, c, abs(c'), e, abs(tsy(c')), abs(tsy(c')), tlc(c'), trc(c'))), ts1(tNB(A, B, X, f, g, x, y, c', abs(c'), refl(abs(c')), abs(tsy(c')), abs(tsy(c')), tlc(c'), trc(c'))))
+coh ts3 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) : tac(refl(c)) == refl(abs(c))
+coh trA2 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p q : x -> y) (m : p == q) : m == m
+coh tsA2 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p q : x -> y) (m n : p == q) (j : m == n) : n == m
+coh ts4 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p q : x -> y) (w : p == q) (r : x -> y) (m n : q == r) (j : m == n) : ttA(w, m) == ttA(w, n)
+coh ts7 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p q : x -> y) (m n : p == q) (j : m == n) (r : x -> y) (w : q == r) : ttA(m, w) == ttA(n, w)
+coh ts8 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p q : x -> y) (w : p == q) (a b : p == q) (j : ttA(w, refl(q)) == a) (j' : ttA(refl(p), w) == b) : a == b
+con tK2 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c c' : x == y) (k : c == c') : ttA(tom(A, B, X, f, g, x, y, c), tac(k)) == ttA(tac(k), tom(A, B, X, f, g, x, y, c')) := ts8(ts4(tom(A, B, X, f, g, x, y, c), tsA2(ts3(c))), ts7(tsA2(ts3(c)), tom(A, B, X, f, g, x, y, c)))
+coh ts5 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p q : x -> y) (w : p == q) (r : x -> y) (e : q == r) (v : x -> y) (z : v == r) (a : p == v) (n : a == ttA(ttA(w, e), tsA(ttA(z, refl(r))))) : ttA(a, z) == ttA(w, e)
+coh ts6 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p q : x -> y) (w : p == q) (r : x -> y) (a : q == r) (m : p == r) (n : ttA(w, a) == m) : a == ttA(tsA(w), m)
+coh ttA2 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p q : x -> y) (m n : p == q) (j : m == n) (h : p == q) (j' : n == h) : m == h
+let tKE (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c c' : x == y) (e : abs(c) == abs(c')) : tac(tK(A, B, X, f, g, x, y, c, c', e)) == e
+  := ttA2(ts6(ttA2(tK2(tK(A, B, X, f, g, x, y, c, c', e)), ts5(tK1(A, B, X, f, g, x, y, c, c', e)))), tsA2(ts6(trA2(ttA(tom(A, B, X, f, g, x, y, c), e)))))
+-- (eqv) for a cell between arrows in an inner gap: the inverse data are checked there
+check "(eqv) in an inner gap" (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (t : x -> y) (s : y -> x) (l : vcomp2(s, t) == id3(y)) (s' : y -> x) (r : vcomp2(t, s') == id3(x)) : abs(eqv(t, s, l, s', r)) == t := eqvo(t, s, l, s', r)
+fail "without the second inverse law" (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (t : x -> y) (s : y -> x) (l : vcomp2(s, t) == id3(y)) : x == y := eqv(t, s, l, s, l)
+fail "with inverses of another cell" (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (t t' : x -> y) (s : y -> x) (l : vcomp2(s, t) == id3(y)) (s' : y -> x) (r : vcomp2(t, s') == id3(x)) : abs(eqv(t, s, l, s', r)) == t' := eqvo(t, s, l, s', r)

@@ -50,8 +50,8 @@ Local Lemma identity_piece_nested_rows g B l r t C cut bound
   derivable Σ (j_tm Γ t (cell To g B l r)) -> operation_free t ->
   operation_free_ty (cell To g B l r) ->
   base_of (view B) = Some (map var (tree_inputs C), var (root C)) ->
-  value_of D xs l (PieceFillers.kernel_top D T C ambient cut g bound _ x) ->
-  value_of D xs r (PieceFillers.kernel_top D T C ambient cut g bound _ y) ->
+  value_of D xs l (PlanarRowReadout.kernel_top D T C ambient cut g bound _ x) ->
+  value_of D xs r (PlanarRowReadout.kernel_top D T C ambient cut g bound _ y) ->
   piece_lower_boundary Γ T C ambient cut g bound B x ->
   piece_lower_boundary Γ T C ambient cut g bound B y ->
   piece_cell_equal D C (Logic.proj1 (connected_subtree_properties D T C cut) ambient)
@@ -65,10 +65,10 @@ Proof.
   destruct (connected_piece_identity_the_cell D T C ambient cut xs names (seq_NoDup _ _) g bound
     (levels B) x y B l r equal profile eq_refl left right) as (fills & _ & empty & _).
   set (identity := planar_piece_identity D T C ambient cut g bound (levels B) x).
-  change (PieceFillers.kernel_top D T C ambient cut g bound (S (levels B)) identity = []) in empty.
+  change (PlanarRowReadout.kernel_top D T C ambient cut g bound (S (levels B)) identity = []) in empty.
   assert (certificate : certified_piece_value Γ T C ambient cut g bound (cell To g B l r) t identity).
   { split.
-    - change (value_of D xs t (PieceFillers.kernel_top D T C ambient cut g bound (S (levels B)) identity)).
+    - change (value_of D xs t (PlanarRowReadout.kernel_top D T C ambient cut g bound (S (levels B)) identity)).
       rewrite empty. exact raw.
     - split; [reflexivity|]. exists x, y. tauto. }
   eapply NestedGeometricSC.nested_endpoint_of_representation with

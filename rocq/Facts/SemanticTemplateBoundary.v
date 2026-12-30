@@ -40,8 +40,8 @@ Local Abbreviation cells := (connected_piece_cells D T ambient S cut g bound).
 Local Abbreviation cells' := (connected_piece_cells E U target V cut' g bound').
 Local Abbreviation read := (semantic_piece_row D T S ambient cut g bound).
 Local Abbreviation read' := (semantic_piece_row E U V target cut' g bound').
-Local Abbreviation top := (PieceFillers.kernel_top D T S ambient cut g bound).
-Local Abbreviation top' := (PieceFillers.kernel_top E U V target cut' g bound').
+Local Abbreviation top := (PlanarRowReadout.kernel_top D T S ambient cut g bound).
+Local Abbreviation top' := (PlanarRowReadout.kernel_top E U V target cut' g bound').
 Local Abbreviation lower := (piece_lower_boundary Θ T S ambient cut g bound).
 Local Abbreviation lower' := (piece_lower_boundary Γ U V target cut' g bound').
 

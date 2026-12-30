@@ -3548,15 +3548,14 @@ impl Elab {
 
     /// Read one of the checker's own files, after its own prelude. Nothing
     /// that the user has written is in scope. Afterwards `self.defs` holds
-    /// the names of the two files; returned are the prelude's names and the
-    /// user's definitions, which the caller puts back
-    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<(Vec<String>, HashMap<String, Def>)> {
+    /// the names of the two files; returned are the user's definitions, which
+    /// the caller puts back
+    fn run_own(&mut self, dir: &std::path::Path, name: &str, src: &str) -> R<HashMap<String, Def>> {
         let n = self.results.len();
         let file = self.file.clone();
         let mine = std::mem::take(&mut self.defs);
         let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
         let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
-        let prelude: Vec<String> = self.defs.keys().cloned().collect();
         if r.is_ok() {
             (self.in_own, self.in_core) = (true, name == "core");
             r = self.run_source(src, &dir.join(name));
@@ -3567,7 +3566,7 @@ impl Elab {
         if let Some(e) = self.results[n..].iter().find(|r| !r.ok) {
             return Err(format!("{}.ktt:{}: {}", name, e.line, e.msg));
         }
-        Ok((prelude, mine))
+        Ok(mine)
     }
 
     /// `Trunc(C, 1)`: the file src/trunc1.ktt, which the checker carries. The
@@ -3576,7 +3575,7 @@ impl Elab {
         if !self.ck.trunc1.is_empty() {
             return Ok(());
         }
-        let (_, mine) = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
+        let mine = self.run_own(dir, "trunc1", include_str!("trunc1.ktt"))?;
         for n in ["P3", "A1", "d1", "fill1", "use2c", "use2d"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.trunc1.insert(n, (params.clone(), *body)),
@@ -3594,7 +3593,7 @@ impl Elab {
         }
         // Both files are part of the checker, and nothing that the user has
         // written is in scope: a symbol says what these two files say
-        let (prelude, mine) = self.run_own(dir, "core", include_str!("core.ktt"))?;
+        let mine = self.run_own(dir, "core", include_str!("core.ktt"))?;
         for n in ["Core", "proj1", "proj2", "Tensor"] {
             match self.defs.get(n) {
                 Some(Def::Let { params, body, .. }) => self.ck.core.insert(n, (params.clone(), *body)),
@@ -3603,16 +3602,11 @@ impl Elab {
         }
         // names that a user's file may want for itself
         for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed", "asr", "bk", "mv_in", "mv_out",
-            "om1", "om2", "om3", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
+            "om1", "om2", "om2_beta", "om3", "om3_beta", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
             self.defs.remove(n);
         }
-        // the names of core.ktt are new, and for the others the user's
-        // definitions stay
-        for (n, d) in mine {
-            if prelude.contains(&n) || !self.defs.contains_key(&n) {
-                self.defs.insert(n, d);
-            }
-        }
+        // a name that the user has defined before the import keeps its meaning
+        self.defs.extend(mine);
         Ok(())
     }
 

@@ -5,6 +5,7 @@ From CaTTExp.Checker Require Import Decide.
 From CaTTExp.FreeStructure Require Import DirectedComplex Nu ChainFillers PlanarPieces PlanarComplexOrder.
 From CaTTExp.Facts Require Import CellChecks ChainCorrespondence GeneratorGapUniqueness KernelPieces.
 From CaTTExp.Facts Require Import KernelChainBridge PieceBoundary.
+From CaTTExp.FreeStructure Require Export PlanarRowReadout.
 Import ListNotations.
 
 Section ConnectedPieceFillers.
@@ -253,12 +254,9 @@ Local Abbreviation K := (piece_complex D cut typed g).
 Local Abbreviation cells := (connected_piece_cells D T ambient cut connected g valid_gap).
 Local Abbreviation fills := (piece_cell_filler D cut typed g valid_gap k).
 
-Local Definition kernel_top (x : cells k) : list gcell :=
-  piece_basis_chain D cut typed g (fst x) (proj1_sig (snd x) k false).
-
 Local Lemma kernel_top_spec (x : cells k) :
   Forall2 (realizes D T cut ambient connected g (fst x))
-    (proj1_sig (snd x) k false) (kernel_top x).
+    (proj1_sig (snd x) k false) (kernel_top D T cut ambient connected g valid_gap k x).
 Proof.
   apply piece_basis_chain_spec.
   exact (connected_subtree_survivors_nodup cut T xs connected survivors distinct).
@@ -268,7 +266,7 @@ Local Definition check_same_component
     (check : nu K k -> nu K k -> list gcell -> list gcell -> bool)
     (x y : cells k) : bool :=
   if piece_components_eq_dec D cut typed g (fst x) (fst y)
-  then check (snd x) (snd y) (kernel_top x) (kernel_top y)
+  then check (snd x) (snd y) (kernel_top D T cut ambient connected g valid_gap k x) (kernel_top D T cut ambient connected g valid_gap k y)
   else false.
 
 Local Lemma different_components_have_no_filler (x y : cells k) :

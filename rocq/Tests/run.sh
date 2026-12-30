@@ -12,8 +12,8 @@ done
 # These proofs also depend on facts outside the checker dependency tree.
 rocq compile -native-compiler no -w none -Q .. CaTTExp NaturalityRenaming.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp DisplayedPresupposition.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp RecordedSourcePresupposition.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp IntrinsicRenaming.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp RecordedSourcePresupposition.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientCounterexample.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientBareStructure.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientTypedProjection.v
@@ -24,6 +24,7 @@ rocq compile -native-compiler no -w none -Q .. CaTTExp PieceFillerDecisions.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp RawCoherenceChoices.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp StructuralValueTotals.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp NestedTotalTargets.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp OrderedCheckerRank.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp DetachedElCuts.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp OrdinaryLastLift.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp TwoBases.v

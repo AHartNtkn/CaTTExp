@@ -153,9 +153,9 @@ Proof.
     assert (bound : side_budget_short (S fuel) (s_signature (Sg First (repeat carrier n))) =
       (S fuel <=? S n)).
     { rewrite signature_budget_short_count. cbn [entries]. now rewrite repeat_length. }
-    cbn [run run_at side_b_at].
+    unfold run. rewrite !run_at_side. unfold side_result_at.
     rewrite bound. split.
     + intro short. apply Nat.leb_le in short. now rewrite short.
-    + intro enough. rewrite repeated_carriers_signature_b by exact enough.
+    + intro enough. cbn [side_b_at]. rewrite repeated_carriers_signature_b by exact enough.
       apply Nat.leb_gt in enough. now rewrite enough.
 Qed.

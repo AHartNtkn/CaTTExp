@@ -59,7 +59,7 @@ Lemma run_at_term_premises Σ side_fuel fuel known Γ t A ps :
   run_at Σ side_fuel (S fuel) known (j_tm Γ t A) =
     all_fine (run_term_premise Σ side_fuel fuel known) ps.
 Proof.
-  intros row. cbn [run_at]. rewrite row.
+  intros row. cbn [run_at run_rows checker_row side_result_at]. rewrite row.
   rewrite (Logic.proj2 (eqty_eq A A) eq_refl). reflexivity.
 Qed.
 
@@ -98,7 +98,7 @@ Lemma run_at_natural_premises Σ side_fuel fuel known Γ P C D ps :
   natural_premises_at side_fuel Γ P C D = Some ps ->
   run_at Σ side_fuel (S fuel) known (j_natural Γ P C D) =
     all_fine (run_at Σ side_fuel fuel known) ps.
-Proof. intro row. cbn [run_at]. now rewrite row. Qed.
+Proof. intro row. cbn [run_at run_rows checker_row side_result_at]. now rewrite row. Qed.
 
 Definition checker_calls_at Σ side_fuel fuel known (P J : judgment) : Prop :=
   match J with
@@ -195,32 +195,32 @@ Qed.
 Local Lemma accepted_signature_placement Σ side_fuel fuel known P :
   run_at Σ side_fuel fuel known (j_side (s_signature P)) = fine -> first_or_last P.
 Proof.
-  destruct fuel as [|fuel]; [discriminate|]. cbn [run_at].
+  destruct fuel as [|fuel]; [discriminate|]. rewrite run_at_side. unfold side_result_at.
   destruct (side_budget_short side_fuel (s_signature P)); [discriminate|].
   destruct (side_b_at side_fuel (s_signature P)) eqn:accepted; [|discriminate].
   intros _. exact (side_b_at_sound _ _ accepted).
 Qed.
 
-Local Lemma ordered_signature_premise_decreases Σ cost side_fuel fuel known P J K ps :
+Local Lemma ordered_signature_premise_decreases cost f P J K ps :
+  (f (j_side (s_signature P)) = fine -> first_or_last P) ->
   judgment_rank cost (j_side (s_signature P)) < judgment_rank cost J ->
   (first_or_last P -> typing_rule_decreases cost J (j_side (s_signature P) :: ps)) ->
-  all_fine_reaches (run_term_premise Σ side_fuel fuel known) K (j_side (s_signature P) :: ps) ->
+  all_fine_reaches f K (j_side (s_signature P) :: ps) ->
   judgment_rank cost K < judgment_rank cost J.
 Proof.
-  intros leading tail. rewrite all_fine_reaches_cons.
+  intros sound leading tail. rewrite all_fine_reaches_cons.
   intros [->|[checked reached]]; [exact leading|].
-  apply accepted_signature_placement in checked.
-  specialize (tail checked). unfold typing_rule_decreases in tail.
+  specialize (tail (sound checked)). unfold typing_rule_decreases in tail.
   rewrite Forall_forall in tail. apply tail. right. now apply all_fine_reaches_member in reached.
 Qed.
 
-Local Lemma ranked_term_premise_decreases Σ side_fuel fuel known Γ t A ps K :
+Lemma ranked_term_premise_decreases Σ (f : judgment -> result_) Γ t A ps K :
   definitions_ok Σ -> ranked_checker_row (j_tm Γ t A) ->
-  rule_tm Σ Γ t = Some (ps, A) ->
-  all_fine_reaches (run_term_premise Σ side_fuel fuel known) K ps ->
+  (forall P, f (j_side (s_signature P)) = fine -> first_or_last P) ->
+  rule_tm Σ Γ t = Some (ps, A) -> all_fine_reaches f K ps ->
   raw_typing_rank Σ K < raw_typing_rank Σ (j_tm Γ t A).
 Proof.
-  intros checked covered row reached.
+  intros checked covered sound row reached.
   destruct t as [v|D C args|h args|M C p args|M C p|b g C x y u s s' l r
     |P i|P s i|Xs Ys Z bs p q r i|left X C Ws u i]; try contradiction.
   all: try solve [apply displayed_typing_premise_decreases; [exact checked|];
@@ -231,12 +231,14 @@ Proof.
     exact (Logic.proj2 (ranked_contraction_decreases Σ _ M C p covered) Γ A ps row).
   - assert (order : ps = j_side (s_signature P) :: sg_ok Γ P).
     { cbn [rule_tm] in row. destruct (i <? sg_size P); [now injection row|discriminate]. }
-    subst ps. eapply ordered_signature_premise_decreases; [cbn [judgment_rank term_rank]; lia| |exact reached].
+    subst ps. eapply ordered_signature_premise_decreases;
+      [apply sound|cbn [judgment_rank term_rank]; lia| |exact reached].
     intro placed. exact (Logic.proj1 (placed_signature_typing_rules_decrease Σ _ P placed) i Γ A _ row).
   - assert (order : ps = j_side (s_signature P) :: sg_ok Γ P ++ [j_args Γ s (sg_ctx (entries P))]).
     { cbn [rule_tm] in row. destruct (i <? sg_mor P); [|discriminate].
       destruct (dir_of P); now injection row. }
-    subst ps. eapply ordered_signature_premise_decreases; [cbn [judgment_rank term_rank]; lia| |exact reached].
+    subst ps. eapply ordered_signature_premise_decreases;
+      [apply sound|cbn [judgment_rank term_rank]; lia| |exact reached].
     intro placed. exact (Logic.proj2 (placed_signature_typing_rules_decrease Σ _ P placed) s i Γ A _ row).
 Qed.
 
@@ -252,7 +254,8 @@ Proof.
     exists ps. repeat split; [exact row|now apply all_fine_reaches_member in reached].
   - destruct call as (ps & premise & row & reached & visit).
     eapply Nat.le_lt_trans; [eapply term_premise_call_rank; exact visit|].
-    eapply ranked_term_premise_decreases; eassumption.
+    eapply ranked_term_premise_decreases; try eassumption.
+    intros R. apply accepted_signature_placement.
   - destruct call as (ps & row & reached).
     eapply reached_premise_decreases; [|exact reached].
     exact (flattened_arguments_decrease (typing_symbol_cost Σ) Γ s Δ ps row).

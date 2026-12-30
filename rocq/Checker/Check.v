@@ -291,29 +291,80 @@ Definition side_budget_short side_fuel s :=
   end.
 
 (* What went wrong: the first judgment that fails, with the type that the table gives *)
-Inductive result_ := fine | no_rule (J : judgment) | other_type (t : tm) (found wanted : ty) | side_fails (J : judgment) | out_of_fuel.
+Inductive result_ :=
+| fine
+| no_rule (J : judgment)
+| other_type (t : tm) (found wanted : ty)
+| side_fails (J : judgment)
+| out_of_fuel
+| rank_blocked (parent child : judgment).
 Definition ctx_eqb := leqb eqty.
+
+Fixpoint all_fine (f : judgment -> result_) (Js : list judgment) : result_ := match Js with [] => fine | J :: Js => match f J with fine => all_fine f Js | r => r end end.
+
+Definition checker_row Σ (side : side_condition -> result_)
+    (natural : list ty -> sg -> ty -> natural_data -> option (list judgment))
+    (J : judgment) : list judgment + result_ :=
+  match J with
+  | j_ctx [] => inl []
+  | j_ctx (A :: Γ) => inl [j_ty Γ A]
+  | j_ty Γ star => inl [j_ctx Γ]
+  | j_ty Γ (maps Xs Z) => inl (j_ctx Γ :: map (fun X => j_tm Γ X star) (Z :: Xs))
+  | j_ty Γ (cell k g B t u) => inl [j_ty Γ B; j_tm Γ t B; j_tm Γ u B; j_side (s_gap k g B)]
+  | j_tm Γ t A => match rule_tm Σ Γ t with
+    | Some (ps, B) => if eqty A B then inl ps else inr (other_type t B A)
+    | None => inr (no_rule J)
+    end
+  | j_args Γ s Δ => match subst_ok Γ s Δ with Some ps => inl ps | None => inr (no_rule J) end
+  | j_sub Γ s Δ => inl [j_ctx Δ; j_args Γ s Δ]
+  | j_side s => match side s with fine => inl [] | failure => inr failure end
+  | j_natural Γ P C D => match natural Γ P C D with Some ps => inl ps | None => inr (side_fails J) end
+  end.
+
 Section Run.
 Context (Σ : list opaque).
-Fixpoint all_fine (f : judgment -> result_) (Js : list judgment) : result_ := match Js with [] => fine | J :: Js => match f J with fine => all_fine f Js | r => r end end.
-(* [known] is a context that has been checked *)
-Fixpoint run_at (side_fuel n : nat) (known : list ty) (J : judgment) : result_ := match n with 0 => out_of_fuel | S n => match J with
-  | j_ctx Γ => if ctx_eqb Γ known then fine else (fix go Γ := match Γ with [] => fine | A :: Γ' => if ctx_eqb Γ known then fine else match go Γ' with fine => run_at side_fuel n Γ' (j_ty Γ' A) | r => r end end) Γ
-  | j_ty Γ A => match A with star => run_at side_fuel n known (j_ctx Γ)
-      | maps Xs Z => all_fine (run_at side_fuel n known) (j_ctx Γ :: map (fun X => j_tm Γ X star) (Z :: Xs))
-      | cell k g B t u => all_fine (run_at side_fuel n known) [j_ty Γ B; j_tm Γ t B; j_tm Γ u B; j_side (s_gap k g B)] end
-  | j_tm Γ t A => match rule_tm Σ Γ t with None => no_rule J
-      | Some (ps, B) => if eqty A B then all_fine (fun J => match J with
-          | j_ty Δ _ => match run_at side_fuel n known (j_ctx Δ) with fine => run_at side_fuel n Δ J | r => r end | _ => run_at side_fuel n known J end) ps else other_type t B A end
-  | j_args Γ s Δ => match subst_ok Γ s Δ with Some ps => all_fine (run_at side_fuel n known) ps | None => no_rule J end
-  | j_sub Γ s Δ => all_fine (run_at side_fuel n known) [j_ctx Δ; j_args Γ s Δ]
-  | j_side s =>
-      if side_budget_short side_fuel s then out_of_fuel
-      else if side_b_at side_fuel s then fine else side_fails J
-  | j_natural Γ P C D => match natural_premises_at side_fuel Γ P C D with
-      | Some ps => all_fine (run_at side_fuel n known) ps
-      | None => side_fails J
-      end end end.
+
+(* With [Some known], all declarations of [known] have already been checked.
+   The cache-free runner follows the table directly and needs no such witness. *)
+Fixpoint run_rows side natural (descends : judgment -> judgment -> bool)
+    (n : nat) (known : option (list ty)) (J : judgment) : result_ :=
+  match n with
+  | 0 => out_of_fuel
+  | S n =>
+      let call cache P := if descends P J then run_rows side natural descends n cache P
+                          else rank_blocked J P in
+      match J, known with
+      | j_ctx Γ, Some known =>
+          if ctx_eqb Γ known then fine else
+          (fix go Γ := match Γ with
+           | [] => fine
+           | A :: Δ => if ctx_eqb Γ known then fine else
+               match go Δ with fine => call (Some Δ) (j_ty Δ A) | failure => failure end
+           end) Γ
+      | _, _ => match checker_row Σ side natural J with
+        | inr failure => failure
+        | inl ps => all_fine (fun P =>
+            match J, known, P with
+            | j_tm _ _ _, Some _, j_ty Δ _ =>
+                match call known (j_ctx Δ) with fine => call (Some Δ) P | failure => failure end
+            | _, _, _ => call known P
+            end) ps
+        end
+      end
+  end.
+
+Definition side_result_at side_fuel s :=
+  if side_budget_short side_fuel s then out_of_fuel
+  else if side_b_at side_fuel s then fine else side_fails (j_side s).
+
+Definition run_at (side_fuel n : nat) (known : list ty) (J : judgment) :=
+  run_rows (side_result_at side_fuel) (natural_premises_at side_fuel) (fun _ _ => true) n (Some known) J.
+
+Lemma run_at_side side_fuel fuel known s :
+  run_at side_fuel (S fuel) known (j_side s) = side_result_at side_fuel s.
+Proof.
+  cbn [run_at run_rows checker_row]. now destruct (side_result_at side_fuel s).
+Qed.
 (* Each premise shares the initial side-checking budget, independently of
    how much of the judgment recursion budget remains. *)
 Definition run n := run_at n n.

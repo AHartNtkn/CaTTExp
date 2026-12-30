@@ -409,6 +409,7 @@ Facts/BaselessValueSourceFormation.v
 Facts/BaselessValueRowFormation.v
 Facts/CarrierContractionRuleRank.v
 Facts/OrderedCheckerRank.v
+Facts/OrderedChecker.v
 Facts/ArrowBoundaryRank.v
 Facts/ArrowCompositionRank.v
 Facts/ArrowEndpointRank.v

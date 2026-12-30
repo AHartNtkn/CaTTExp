@@ -1,4 +1,4 @@
--- Vignette 204 (S94, S74, sheet §§9, 11, (T-hom-pt)). Homs that are 0-truncated over a base L.
+-- Vignette 213 (S94, S74, sheet §§9, 11, (T-hom-pt)). Homs that are 0-truncated over a base L.
 -- For u, v : L -> B, the hom from u to v is 0-truncated over L if, for every h : V -> L,
 --   (c) two arrows x -> y with a 2-cell between them are equal, and
 --   (m) two parallel 2-cells between such arrows are equal,

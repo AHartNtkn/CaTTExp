@@ -33,5 +33,5 @@
 
 ## 3. Open
 
-- `gray-tensor-and-localisations.md` and `tensor-of-first-structures.md` have to be read by a thread that did not write them (S191).
+- `gray-tensor-and-localisations.md` and `tensor-of-first-structures.md` are read (`reviews/gray-localisations-and-tensors-reading-2026-12-30.md`). Both hold, and two proofs in the first are repaired (S191).
 - The proof of Campion's Corollary 3.5, which both the tensor on C and the repair use, has a gap. The thread "Learn from paper's pasting shapes" is repairing it for the shapes that we use.

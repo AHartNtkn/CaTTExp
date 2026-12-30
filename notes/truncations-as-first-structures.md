@@ -90,11 +90,26 @@ This settles points 1 and 2 below, and point 3 is settled by the proof for 3-cel
 
 *An equation* (*vignette `194-an-equation-in-a-limit.ktt`; the Rocq checker accepts all its items. Read in the same review*). The same holds for the object of points h of L with a cell h ; u ≡ h ; v (`ecLI`, `emLI`, `edLI`). The proof is that of points 4 and 5, with point 1 (`KB`) in place of point 3.
 
-So three kinds of entry keep the datum of `trunc 1`: a leg, an arrow between two composites, and an equation between two composites. Two kinds are open: cells of dimension 2 and above between earlier arrows, and entries in an inner gap or with several inputs (ledger S94).
+*Entries of dimension 2 and above* (*vignette `198-entries-of-dimension-2-and-above.ktt`; the Rocq checker accepts its items, except `dE4`, which has no answer within 60 seconds. No independent review yet*). Let F, G : u → v be arrows between maps L → B, and s, t : F → G. The same holds for the object of points h of L with one of these: a cell h ; F ≡ h ; G (`dE1`), a 2-cell h ; F → h ; G (`dE2`), a cell h ; s ≡ h ; t (`dE3`), a 3-cell h ; s → h ; t (`dE4`).
 
-*Left.* The statement for a whole diagram, by induction on its entries. It is a statement about signatures and not one term, so it belongs in the checker (`Trunc(C, 1)`, slice 4 of `checker-lim-mu-retirement.md`).
+*Proof.* Such an entry is unique, since B has c and m: cells F ≡ G are equal (`hdu`), and so are parallel 2-cells (`gpar2`), cells s ≡ t (`U3`) and parallel 3-cells (`gpar3`). So two maps into the new object are equal if their maps to L are (`mE1` to `mE4`), and be ; k ≡ k and be₂ ; k ≡ k follow from L. The value of the first cell at b₀ and b₁ is not needed here. ∎
+
+So each entry of a diagram up to dimension 3 keeps the datum of `trunc 1`: a leg, an arrow, a 2-cell or 3-cell, and equations between arrows (of dimension 1 or 2) and between 2-cells. The entries above that are unique for the same reason, if parallel k-cells of B are equal for every k ≥ 4. That should follow from the case k = 3 at the object of arrows of B, which has c and m, again and again. This last step is argued and not written out. An entry of L′ may also stand in an inner gap or have several inputs (`reviews/pr4618-limits-arrow-equation-2026-12-30.md` §3). For those nothing is written yet.
+
+*Left.* Entries in an inner gap or with several inputs. The statement for a whole diagram, by induction on its entries. It is a statement about signatures and not one term, so it belongs in the checker (`Trunc(C, 1)`, slice 4 of `checker-lim-mu-retirement.md`).
 
 *What the terms have to cover* (from the review):
 1. With one more entry r : u → v the limit is a pullback of L and [⟦D¹⟧, B] over B × B. For c the cells over B × B have to agree too, which is m at B.
 2. That be ; h ≡ h is natural is an equation between cells of type ≡. It is not needed if `eq2` is applied at the pullback itself. But then the arrow r over the free pair B₂(V) has to agree with its image under be. Both are arrows between the same maps with the same values at the two ends, so this is `SQ` with B₂(V) in place of (V, I).
 3. For 3-cells: m at the source (V, I) needs an object for that list, and the way back from the 2-cell over (V, I) to ρ needs that a 2-cell over the free 3-cell is given by its value on ⟦D¹⟧ ⊗ ⟦D²⟧. The side of ⟦D¹⟧ matters, since the Gray tensor is lax.
+
+## From level 0 to level 1 (T-cum)
+
+*Checked terms, vignette `199-trunc-0-gives-trunc-1.ktt`; the Rocq checker accepts all its items. No independent review yet.* If A has a datum of `trunc 0`, it has the datum of `trunc 1` (`dT`).
+
+*Proof.* In a 0-truncated A two parallel arrows over any V are equal, by the filler and by uniqueness of maps into A (`parA`). That is c. For m, let u, v : f → g be parallel 2-cells over V.
+1. Read u and v as arrows uh(u), uh(v) over V ⊗ ⟦D¹⟧ (vignette 196). They are parallel, so they are equal by c at V ⊗ ⟦D¹⟧.
+2. u is read off uh(u) and its values at the two ends of ⟦D¹⟧, which are identities. So u ≡ v, if the cell uh(u) ≡ uh(v) fits with the cells that say so (`uhE`; no truncation is assumed here).
+3. It fits, because in A two parallel cells of type ≡ between arrows are equal (`hS`). This is Hedberg's argument: any two parallel arrows are equal by a cell, chosen for all of them. ∎
+
+*Higher n* [argued]. The same proof goes from n to n + 1. A cell of level n + 2 over V is one of level n + 1 over V ⊗ ⟦D¹⟧ with constant ends, so parallel cells of level n + 2 are equal by the statement for n + 1, and step 3 is the same. The datum at levels n ≥ 2 has not been written out in the checker.

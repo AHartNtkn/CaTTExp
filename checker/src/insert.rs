@@ -960,6 +960,8 @@ impl Checker {
             self.gap_at(want, &[]).or_else(|_| self.cong_at(want))
                 // several coherences, as a cell of type ≡
                 .or_else(|_| { let c = self.eqv_gap(b, u, u2)?; self.coh_abs(c) })
+                // p⟨h⟩ against p ; T(h)
+                .or_else(|_| { let c = self.nat_gap(b, u, u2)?; self.coh_abs(c) })
                 .map_err(|_| e)
         })
     }

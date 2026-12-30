@@ -796,6 +796,7 @@ impl Elab {
                 let s = self.expr(a)?;
                 let u = self.expr(b)?;
                 let ts = self.ck.infer(s)?;
+                let u = self.at_type(u, ts)?;
                 Ok(self.ck.st.arr(ts, s, u))
             }
             Type::MorAt(d, s, t, i, prev) => {
@@ -836,6 +837,7 @@ impl Elab {
                 let s = self.expr(a)?;
                 let u = self.expr(b)?;
                 let ts = self.ck.infer(s)?;
+                let u = self.at_type(u, ts)?;
                 let t = self.ck.st.ty(Ty::Eqv(ts, s, u));
                 self.ck.check_ty(t)?;
                 Ok(t)
@@ -852,6 +854,17 @@ impl Elab {
 
     // ---------------------------------------------------------------
     // Expressions.
+
+    /// The second end of a type s → u or s ≡ u at the type of s: with insertion
+    /// on it can differ from the type of u. Where it can't be moved u stays, and
+    /// the check of the type says so
+    fn at_type(&mut self, u: TmId, ts: TyId) -> R<TmId> {
+        let tu = self.ck.infer(u)?;
+        if !self.insert || tu == ts || ts == self.ck.st.star {
+            return Ok(u);
+        }
+        Ok(self.ck.coerce(u, tu, ts).unwrap_or(u))
+    }
 
     /// Nat{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | τ⃗ | h⃗ | p }, NatB{ Δ | σ⃗ | [t⃗ ; k⃗ => C] | p },
     /// Unit{ Δ | τ⃗ | [k⃗ => C] | h⃗ | p }, UnitB{ Δ | τ⃗ | [k⃗ => C] | p }:
@@ -3516,6 +3529,14 @@ impl Elab {
         Ok(())
     }
 
+    fn nat_pattern(&mut self, p: TmId, a: TmId) -> Option<TmId> {
+        let nat = |me: &Self, x: TmId| matches!(me.ck.st.tmd(x), Tm::Sg(SgK::Nat(_), ..));
+        if !self.ck.surface || !nat(self, p) || nat(self, a) {
+            return None;
+        }
+        self.ck.nat_word(p)
+    }
+
     fn match_tm_at(&mut self, p: TmId, a: TmId, metas: &[VarId], sol: &mut HashMap<VarId, TmId>) -> R<()> {
         let pn = self.ck.st.tmd(p).clone();
         let an = self.ck.st.tmd(a).clone();
@@ -3564,6 +3585,9 @@ impl Elab {
                 let open = |me: &mut Self| me.ck.surface && !me.ck.st.mentions_var(p2, metas) && (me.ck.obj_map(a, p2).is_some() || me.ck.nat_same(a, p2));
                 if p2 == a || (self.ck.surface && self.ck.ax_eq(p2, a).unwrap_or(false)) || open(self) {
                     Ok(())
+                } else if let Some(p3) = self.nat_pattern(p2, a) {
+                    // p⟨h⟩ against p ; T(h), with parameters still to be found
+                    self.match_tm(p3, a, metas, sol)
                 } else {
                     Err(format!("cannot match {} against {}", self.ck.pp(p), self.ck.pp(a)))
                 }

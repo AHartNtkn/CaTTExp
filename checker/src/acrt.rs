@@ -2593,7 +2593,7 @@ impl Checker {
                 if free { if let Tm::Coh(_, a) = self.st.tmd(t).clone() { stack.extend(a); } }
                 continue;
             }
-            let ty = self.infer(t)?;
+            let ty = self.arg_ty(t)?;
             let is_obj = matches!(self.st.tyd(ty), Ty::Star);
             match self.st.tmd(t).clone() {
                 Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(..) => {}

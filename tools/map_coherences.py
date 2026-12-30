@@ -133,8 +133,8 @@ def library(p,mt,cm,wk,T,F,A):
     let('Kc',f"{c} (u v : {m2}) (c : u ->[0] v) : {p}nw{a} == {sw} := {p}tc({p}r1({p}cw{a}), {p}r2({sw}, {p}e1({cs}), {p}e1({ct})))")
     return o
 LIB=library('gA_',lambda J:f"{J} -> Y",lambda k,s:f"comp({k}, {s})",lambda k,w:f"whiskL({k}, {w})",'',"A -> Z","A Z")
-LIB+=library('gM_',lambda J:f"({J}, T |> Y)",*2*[lambda k,s:f"mcomp({s}; {k}, id(T))"],'T ',"(A, B |> Z)","A B Z")
-LIB+=library('gN_',lambda J:f"(T, {J} |> Y)",*2*[lambda k,s:f"mcomp({s}; id(T), {k})"],'T ',"(A, B |> Z)","A B Z")
+LIB+=library('gM_',lambda J:f"({J}, T |> Y)",*2*[lambda k,s:f"mcomp({s}; {k}, _)"],'T ',"(A, B |> Z)","A B Z")
+LIB+=library('gN_',lambda J:f"(T, {J} |> Y)",*2*[lambda k,s:f"mcomp({s}; _, {k})"],'T ',"(A, B |> Z)","A B Z")
 
 def last_map(E):
     ob={w for w,t in E if t=='*'}
@@ -174,7 +174,7 @@ def reduce(n,E,A):
         m=middle_map(E) if homs(E)>stop else None
         if not m: break
         g,b,c,(p,T,Y),us,ty=m
-        cm={'gA_':lambda u:f"comp({g}, {u})",'gM_':lambda u:f"mcomp({u}; {g}, id({T}))",'gN_':lambda u:f"mcomp({u}; id({T}), {g})"}[p]
+        cm={'gA_':lambda u:f"comp({g}, {u})",'gM_':lambda u:f"mcomp({u}; {g}, _)",'gN_':lambda u:f"mcomp({u}; _, {g})"}[p]
         src=[cm(u) for u in us[:2]]+[f"whiskL({g}, {w})" if p=='gA_' else cm(w) for w in us[2:]]
         pre=', '.join([b]+([T] if T else [])+[Y,c,g]); x=sub(ty,{c:'X_'})
         hs=[g,f"{p}Ku({pre}, {us[0]})"]+([f"{p}Kv({pre}, {us[0]}, {us[1]})",f"{p}Kc({pre}, {', '.join(us)})"] if len(us)>1 else [])

@@ -144,8 +144,6 @@ pub struct Checker {
     /// their context: the export writes these
     pub con_terms: HashMap<OpqId, (Vec<VarId>, TmId)>,
     pub core: HashMap<&'static str, (Vec<VarId>, TmId)>,
-    /// sig.rs: in a whiskering S⃗(h) ; t, the sources over Γ
-    pub fixed_slots: HashMap<TmId, Vec<usize>>,
     /// sig.rs: the types C at (mor) and at (lift) that are checked over
     /// their generic telescope
     pub nat_ok: crate::fxmap::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
@@ -271,7 +269,6 @@ impl Checker {
             symbols: vec![],
             con_terms: HashMap::new(),
             core: HashMap::new(),
-            fixed_slots: HashMap::new(),
             nat_ok: Default::default(),
             unit_ok: Default::default(),
             fib_checked: Default::default(),
@@ -522,6 +519,16 @@ impl Checker {
         sig.extend([x, y, t, z, s, w, r]);
         Ok(self.st.tm(Tm::Coh(h, sig)))
     }
+    /// an empty slot at an input X of a multimap
+    pub(crate) fn slot(&mut self, x: TmId) -> R<TmId> {
+        self.obj(x)?;
+        Ok(self.mm(Mm::Slot, vec![x]))
+    }
+
+    pub(crate) fn is_slot(&self, t: TmId) -> bool {
+        matches!(self.st.tmd(t), Tm::MM(Mm::Slot, _))
+    }
+
     pub fn id(&mut self, x: TmId) -> R<TmId> {
         let tx = self.infer(x)?;
         let k = self.st.ty_dim(tx);
@@ -703,6 +710,10 @@ impl Checker {
                             Mm::EvL => ("evl".into(), String::new()),
                             Mm::EvR => ("evr".into(), String::new()),
                             Mm::Comp => ("mcomp".into(), String::new()),
+                            Mm::Slot => {
+                                out.push('_');
+                                return;
+                            }
                             Mm::CutC(r) | Mm::CutE(r) => (
                                 if matches!(k, Mm::CutC(_)) { "cutc".into() } else { "cute".into() },
                                 match r { Row::L => "l; ".into(), Row::R => "r; ".into(), Row::Pair(i) => format!("pair{}; ", i), Row::Unit(i) => format!("unit{}; ", i) },
@@ -907,6 +918,7 @@ impl Checker {
                 Ok(self.st.multi(vec![], t))
             }
             Mm::Comp => self.infer_mcomp(a),
+            Mm::Slot => Err("an empty slot `_` stands only among the arguments of mcomp".into()),
             // S1′: the list object ⟪W₁, …, W_k⟫ (k ≠ 1) is an object, and a
             // multimap (W₁, …, W_k ▸ Z) is a map out of it (BrepGB's ⟪–⟫)
             Mm::Lst => {
@@ -1036,16 +1048,16 @@ impl Checker {
     /// B = (ins ▸ z).
     pub fn row_restrict(&mut self, row: Row, x: TmId, h_ins: &[TmId], h_out: TmId, ins: &[TmId], z: TmId) -> R<TmId> {
         let _ = h_out;
-        let ids = |ck: &mut Checker, xs: &[TmId]| -> R<Vec<TmId>> { xs.iter().map(|&y| ck.id(y)).collect() };
+        let ids = |ck: &mut Checker, xs: &[TmId]| -> R<Vec<TmId>> { xs.iter().map(|&y| ck.slot(y)).collect() };
         Ok(match row {
             Row::L => {
-                let ida = self.id(ins[0])?;
+                let ida = self.slot(ins[0])?;
                 let e = self.mm(Mm::EvL, vec![ins[0], z]);
                 self.mm(Mm::Comp, vec![e, ida, x])
             }
             Row::R => {
                 let n = ins.len();
-                let ida = self.id(ins[n - 1])?;
+                let ida = self.slot(ins[n - 1])?;
                 let e = self.mm(Mm::EvR, vec![ins[n - 1], z]);
                 self.mm(Mm::Comp, vec![e, x, ida])
             }
@@ -1076,7 +1088,10 @@ impl Checker {
         if a.is_empty() {
             return Err("mcomp(f; g₁, …, gₙ) needs f".into());
         }
-        let tys: Vec<TyId> = a.iter().map(|&x| self.infer(x)).collect::<R<_>>()?;
+        if a[1..].iter().all(|&x| self.is_slot(x)) {
+            return Err("mcomp(f; g₁, …, gₙ) with every slot empty: write f".into());
+        }
+        let tys: Vec<TyId> = a.iter().map(|&x| self.arg_ty(x)).collect::<R<_>>()?;
         // the one argument that is a cell, if any
         let cells: Vec<usize> = (0..a.len()).filter(|&i| self.op_parts(tys[i]).is_none()).collect();
         if cells.len() > 1 {
@@ -1156,10 +1171,25 @@ impl Checker {
         }
     }
 
+    /// the type of an argument of mcomp: X → X at an empty slot
+    pub(crate) fn arg_ty(&mut self, t: TmId) -> R<TyId> {
+        match self.st.tmd(t) {
+            Tm::MM(Mm::Slot, a) => {
+                let x = a[0];
+                self.obj(x)?;
+                Ok(self.st.arr(self.st.star, x, x))
+            }
+            _ => self.infer(t),
+        }
+    }
+
     /// K-I23: a unary mcomp has one spelling, mcomp(g; f) = comp(f, g),
     /// mcomp(α; f) = f ◃ α, mcomp(g; α) = α ▹ g, for α a cell in the last
     /// gap; any other mcomp is itself
     pub(crate) fn mcomp_canon(&mut self, a: Vec<TmId>) -> R<TmId> {
+        if a.len() > 1 && a[1..].iter().all(|&x| self.is_slot(x)) {
+            return Ok(a[0]);
+        }
         if a.len() == 2 {
             if let (Ok(tx), Ok(ty)) = (self.infer(a[0]), self.infer(a[1])) {
                 let star = self.st.star;
@@ -1351,7 +1381,7 @@ impl Checker {
             return false;
         }
         match self.st.tmd(t).clone() {
-            Tm::MM(Mm::Comp, _) | Tm::MM(Mm::Lst, _) => true,
+            Tm::MM(Mm::Comp | Mm::Lst | Mm::Slot, _) => true,
             Tm::MM(_, a) | Tm::Coh(_, a) => a.iter().any(|x| self.tm_mentions_mm(*x, seen)),
             _ => false,
         }
@@ -1515,7 +1545,7 @@ impl Checker {
         }
         match self.st.tmd(t).clone() {
             Tm::Var(_) | Tm::Lvl(_) => Ok(()),
-            Tm::MM(Mm::Comp, a) | Tm::MM(Mm::Lst, a) => a.iter().try_for_each(|x| self.slot_allowed_tm(*x, seen)),
+            Tm::MM(Mm::Comp | Mm::Lst | Mm::Slot, a) => a.iter().try_for_each(|x| self.slot_allowed_tm(*x, seen)),
             Tm::Coh(h2, a) => {
                 if !(self.slot_heads.contains(&h2) || self.pure_head(h2)) {
                     return Err(format!("(SLOT-coh): the head of {} is not one the former knows (only CaTT coherences, planar substitution, list objects and (SLOT-coh) heads)", self.pp(t)));
@@ -1544,6 +1574,9 @@ impl Checker {
     /// strict monoidal category on its nodes: a planar forest, one tree
     /// per output, leaves the inputs in order.
     pub(crate) fn slot_img(&mut self, t: TmId) -> R<Vec<STree>> {
+        if let Tm::MM(Mm::Slot, a) = self.st.tmd(t) {
+            return Ok(vec![STree::Leaf(a[0])]);
+        }
         let ty = self.infer(t)?;
         match self.st.tmd(t).clone() {
             Tm::Var(_) => {
@@ -2359,8 +2392,8 @@ impl Checker {
         };
         let r = match k {
             Mm::Tensor => {
-                let f1 = self.src_action(args[0], xv, a, bb, h)?;
-                let f2 = self.src_action(args[1], xv, a, bb, h)?;
+                let mut part = |ck: &mut Checker, s: TmId| if ck.st.mentions_var(s, &[xv]) { ck.src_action(s, xv, a, bb, h) } else { ck.slot(s) };
+                let (f1, f2) = (part(self, args[0])?, part(self, args[1])?);
                 let (b1, b2) = (sub(self, args[0], bb), sub(self, args[1], bb));
                 let pr = self.mm(Mm::Pair, vec![b1, b2]);
                 let m = self.mm(Mm::Comp, vec![pr, f1, f2]);

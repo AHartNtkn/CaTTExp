@@ -1354,11 +1354,11 @@ impl Checker {
         let g = self.st.tm(Tm::Sg(SgK::Lift(0), tb, vec![rz, mp]));
         self.infer(g)?;
         let evr = self.st.tm(Tm::MM(Mm::EvR, vec![icar, z]));
-        let ii_d = self.id(icar)?;
+        let ii_d = self.slot(icar)?;
         let m = self.mcomp_canon(vec![evr, g, ii_d])?;
         self.infer(m)?;
         let tcar = self.st.tm(Tm::Sg(SgK::Car(0), tb, vec![]));
-        let it = self.id(tcar)?;
+        let it = self.slot(tcar)?;
         let mut kap = vec![];
         for (xe, end, kk) in [(x0, b, SgK::ArrK0), (x1, c, SgK::ArrK1)] {
             let h0 = self.mcomp_canon(vec![m, it, xe])?;
@@ -1421,7 +1421,7 @@ impl Checker {
             gn.v(ck, "gb", gbt);
             let at = ck.st.multi([v.clone(), vec![j]].concat(), zz);
             let a = gn.v(ck, "A", at);
-            let ij = ck.id(j)?;
+            let ij = ck.slot(j)?;
             let emp = ck.mcomp_canon(vec![e, mp, ij])?;
             let rct = ck.st.ty(Ty::Eqv(at, emp, a));
             gn.v(ck, "rc", rct);
@@ -1429,12 +1429,12 @@ impl Checker {
             let zp = gn.v(ck, "z", pt);
             let bt = ck.st.multi(v.clone(), zz);
             let b = gn.v(ck, "b", bt);
-            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.slot(*x)).collect::<R<Vec<_>>>()?;
             let az = ck.mcomp_canon([vec![a], iv.clone(), vec![zp]].concat())?;
             let ket = ck.st.ty(Ty::Eqv(bt, az, b));
             gn.v(ck, "ke", ket);
             let eg = ck.mcomp_canon(vec![e, g, ij])?;
-            let it0 = ck.id(t0)?;
+            let it0 = ck.slot(t0)?;
             let egz = ck.mcomp_canon(vec![eg, it0, zp])?;
             let lhs = ck.mcomp_canon(vec![egz, u])?;
             Ok(ck.st.ty(Ty::Eqv(bt, lhs, b)))

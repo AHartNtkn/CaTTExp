@@ -3,7 +3,7 @@
 -- or with itself), cotensors P\S and S/P by fixed objects P, and colimits
 -- (initial models with X as a parameter). The cone rule uses each source's
 -- action S(h) : S(C) → S(D):
---   (P ⊗ S)(h) = cutc(pair0; mcomp(mpair(P, S(D)); id(P), S(h)))
+--   (P ⊗ S)(h) = cutc(pair0; mcomp(mpair(P, S(D)); _, S(h)))
 --   (P \ S)(h) = cutc(l; mcomp(S(h); evl(P, S(C))))
 --   (S / P)(h) = cutc(r; mcomp(S(h); evr(P, S(C))))
 --   M(h)       = rec(M(C); M(D), …), M(D)'s operations after S_j(h, M(D))
@@ -15,7 +15,7 @@ let top := Lim{ | }
 let LP (P : *) := Mu{ (X : *) (nil : top -> X) (cons : tensor(P, X) -> X) }
 check "⊗ in a source forms" (P : *) : * := LP(P)
 check "recursion out of LP" (P C : *) (n : top -> C) (c : tensor(P, C) -> C) : LP(P) -> C := rec(LP(P); C, n, c)
-let tact (P : *) {C D : *} (h : C -> D) : tensor(P, C) -> tensor(P, D) := cutc(pair0; mcomp(mpair(P, D); id(P), h))
+let tact (P : *) {C D : *} (h : C -> D) : tensor(P, C) -> tensor(P, D) := cutc(pair0; mcomp(mpair(P, D); _, h))
 check "the cone rule at a ⊗ source" (P C D : *) (n : top -> C) (c : tensor(P, C) -> C) (m : top -> D) (d : tensor(P, D) -> D)
     (h : C -> D) (cn : comp(n, h) -> m)^inv (cc : comp(c, h) -> comp(tact(P, h), d))^inv
   : comp(rec(LP(P); C, n, c), h) -> rec(LP(P); D, m, d)
@@ -61,8 +61,8 @@ let Rose := Mu{ (X : *) (node : LP(X) -> X) }
 check "rose trees form (Y in a colimit's operation source)" : * := Rose
 let roseAct {C D : *} (h : C -> D) : LP(C) -> LP(D)
   := rec(LP(C); LP(D), Lam(LP(D); top; nil),
-         comp(cutc(pair0; mcomp(mpair(D, LP(D)); h, id(LP(D)))),
-              Lam(LP(D); tensor(D, LP(D)); comp(cutc(pair0; mcomp(mpair(D, X); id(D), rec(LP(D); X, nil, cons))), cons))))
+         comp(cutc(pair0; mcomp(mpair(D, LP(D)); h, _)),
+              Lam(LP(D); tensor(D, LP(D)); comp(cutc(pair0; mcomp(mpair(D, X); _, rec(LP(D); X, nil, cons))), cons))))
 check "the cone rule at rose trees" (C D : *) (c : LP(C) -> C) (d : LP(D) -> D)
     (h : C -> D) (cc : comp(c, h) -> comp(roseAct(h), d))^inv
   : comp(rec(Rose; C, c), h) -> rec(Rose; D, d)

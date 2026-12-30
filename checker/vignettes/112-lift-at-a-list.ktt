@@ -60,28 +60,28 @@ let tuE (A B Z : *) (h h' : Ten(A, B) -> Z) (c : mcomp(h; uten(A, B)) == mcomp(h
      tuc(A, B, Z, mcomp(hat(A, B, Z, mcomp(h'; uten(A, B))); uten(A, B)), mcomp(h'; uten(A, B)), mcomp(h'; uten(A, B)), wlM(uten(A, B), tm'(A, B, Z, mcomp(h'; uten(A, B)), h', refl(mcomp(h'; uten(A, B))))), hatb(A, B, Z, mcomp(h'; uten(A, B))), refl(mcomp(h'; uten(A, B))), tmE(A, B, Z, mcomp(h'; uten(A, B)), h', refl(mcomp(h'; uten(A, B)))))), trr1(c))
 -- an arrow between composites with uten: as a multimap (I, A, B |> Z), curried
 -- at I, extended to T, and evaluated again
-coh nh (K A B X R : *) (u : (A, B |> X)) (m : X -> R) (l : (A, B |> R)) (c : mcomp(m; u) == l) (Z : *) (e : (K, R |> Z)) (H : (K, A, B |> Z)) (d : mcomp(e; id(K), l) == H) : mcomp(mcomp(e; id(K), m); id(K), u) == H
-let nh' (K A B X R : *) (u : (A, B |> X)) (m : X -> R) (l : (A, B |> R)) (c : mcomp(m; u) == l) (Z : *) (e : (K, R |> Z)) (H : (K, A, B |> Z)) (d : mcomp(e; id(K), l) == H) := nh(c, d)
-coh ptM (K A B X Z : *) (u : (A, B |> X)) (N : (K, X |> Z)) (H : (K, A, B |> Z)) (e : mcomp(N; id(K), u) == H) (x : ( |> K)) (p : (A, B |> Z)) (k : mcomp(H; x, id(A), id(B)) == p) : mcomp(mcomp(N; x, id(X)); u) == p
-let ptM' (K A B X Z : *) (u : (A, B |> X)) (N : (K, X |> Z)) (H : (K, A, B |> Z)) (e : mcomp(N; id(K), u) == H) (x : ( |> K)) (p : (A, B |> Z)) (k : mcomp(H; x, id(A), id(B)) == p) := ptM(e, k)
-coh ptMa (K A B X Z : *) (u : (A, B |> X)) (N : (K, X |> Z)) (H : (K, A, B |> Z)) (e : mcomp(N; id(K), u) == H) (x : ( |> K)) (p : (A, B |> Z)) (k : mcomp(H; x, id(A), id(B)) == p) : trM(syM(ptM(e, refl(mcomp(H; x, id(A), id(B))))), ptM(e, k)) == k
+coh nh (K A B X R : *) (u : (A, B |> X)) (m : X -> R) (l : (A, B |> R)) (c : mcomp(m; u) == l) (Z : *) (e : (K, R |> Z)) (H : (K, A, B |> Z)) (d : mcomp(e; _, l) == H) : mcomp(mcomp(e; _, m); _, u) == H
+let nh' (K A B X R : *) (u : (A, B |> X)) (m : X -> R) (l : (A, B |> R)) (c : mcomp(m; u) == l) (Z : *) (e : (K, R |> Z)) (H : (K, A, B |> Z)) (d : mcomp(e; _, l) == H) := nh(c, d)
+coh ptM (K A B X Z : *) (u : (A, B |> X)) (N : (K, X |> Z)) (H : (K, A, B |> Z)) (e : mcomp(N; _, u) == H) (x : ( |> K)) (p : (A, B |> Z)) (k : mcomp(H; x, _, _) == p) : mcomp(mcomp(N; x, _); u) == p
+let ptM' (K A B X Z : *) (u : (A, B |> X)) (N : (K, X |> Z)) (H : (K, A, B |> Z)) (e : mcomp(N; _, u) == H) (x : ( |> K)) (p : (A, B |> Z)) (k : mcomp(H; x, _, _) == p) := ptM(e, k)
+coh ptMa (K A B X Z : *) (u : (A, B |> X)) (N : (K, X |> Z)) (H : (K, A, B |> Z)) (e : mcomp(N; _, u) == H) (x : ( |> K)) (p : (A, B |> Z)) (k : mcomp(H; x, _, _) == p) : trM(syM(ptM(e, refl(mcomp(H; x, _, _)))), ptM(e, k)) == k
 con trl (A B Z : *) (f g h : (A, B |> Z)) (c : f == g) (d : f == h) (d' : f == h) (e : d == d') : trM(syM(c), d) == trM(syM(c), d') := rfm2(trM(syM(c), d))
-coh tcC (K A B X Z : *) (u : (A, B |> X)) (N : (K, X |> Z)) (H : (K, A, B |> Z)) (e : mcomp(N; id(K), u) == H) (x0 x1 : ( |> K)) (i : x0 -> x1)
-  (F : X -> Z) (n0 : mcomp(N; x0, id(X)) == F) (k0 : mcomp(H; x0, id(A), id(B)) == mcomp(F; u)) (a0 : trM(syM(ptM(e, refl(mcomp(H; x0, id(A), id(B))))), wlM(u, n0)) == k0)
-  (G : X -> Z) (n1 : mcomp(N; x1, id(X)) == G) (k1 : mcomp(H; x1, id(A), id(B)) == mcomp(G; u)) (a1 : trM(syM(ptM(e, refl(mcomp(H; x1, id(A), id(B))))), wlM(u, n1)) == k1)
-  (r : mcomp(F; u) ->[0] mcomp(G; u)) (c : mv(mcomp(H; i, id(A), id(B)), k0, k1) == r) : whiskL(u, mv(mcomp(N; i, id(X)), n0, n1)) == r
+coh tcC (K A B X Z : *) (u : (A, B |> X)) (N : (K, X |> Z)) (H : (K, A, B |> Z)) (e : mcomp(N; _, u) == H) (x0 x1 : ( |> K)) (i : x0 -> x1)
+  (F : X -> Z) (n0 : mcomp(N; x0, _) == F) (k0 : mcomp(H; x0, _, _) == mcomp(F; u)) (a0 : trM(syM(ptM(e, refl(mcomp(H; x0, _, _)))), wlM(u, n0)) == k0)
+  (G : X -> Z) (n1 : mcomp(N; x1, _) == G) (k1 : mcomp(H; x1, _, _) == mcomp(G; u)) (a1 : trM(syM(ptM(e, refl(mcomp(H; x1, _, _)))), wlM(u, n1)) == k1)
+  (r : mcomp(F; u) ->[0] mcomp(G; u)) (c : mv(mcomp(H; i, _, _), k0, k1) == r) : whiskL(u, mv(mcomp(N; i, _), n0, n1)) == r
 let tcH (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : (I, A, B |> Z) := dlift(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), r)
-let tcN (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : (I, Ten(A, B) |> Z) := mcomp(evl(I, Z); id(I), hat(A, B, lres(I, Z), cutc(l; tcH(A, B, Z, F, G, r))))
-let tce (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : mcomp(tcN(A, B, Z, F, G, r); id(I), uten(A, B)) == tcH(A, B, Z, F, G, r)
+let tcN (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : (I, Ten(A, B) |> Z) := mcomp(evl(I, Z); _, hat(A, B, lres(I, Z), cutc(l; tcH(A, B, Z, F, G, r))))
+let tce (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : mcomp(tcN(A, B, Z, F, G, r); _, uten(A, B)) == tcH(A, B, Z, F, G, r)
   := nh'(I, A, B, Ten(A, B), lres(I, Z), uten(A, B), hat(A, B, lres(I, Z), cutc(l; tcH(A, B, Z, F, G, r))), cutc(l; tcH(A, B, Z, F, G, r)), hatb(A, B, lres(I, Z), cutc(l; tcH(A, B, Z, F, G, r))), Z, evl(I, Z), tcH(A, B, Z, F, G, r), rescell(l; tcH(A, B, Z, F, G, r)))
 let tcq0 (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) := ptM(tce(A, B, Z, F, G, r), dlift0(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), r))
 let tcq1 (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) := ptM(tce(A, B, Z, F, G, r), dlift1(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), r))
-let tcn0 (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : mcomp(tcN(A, B, Z, F, G, r); ups(I; x0), id(Ten(A, B))) == F := tu(A, B, Z, mcomp(tcN(A, B, Z, F, G, r); ups(I; x0), id(Ten(A, B))), F, tcq0(A, B, Z, F, G, r))
-let tcn1 (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : mcomp(tcN(A, B, Z, F, G, r); ups(I; x1), id(Ten(A, B))) == G := tu(A, B, Z, mcomp(tcN(A, B, Z, F, G, r); ups(I; x1), id(Ten(A, B))), G, tcq1(A, B, Z, F, G, r))
-let tc (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : F ->[0] G := mv(mcomp(tcN(A, B, Z, F, G, r); ups(I; i), id(Ten(A, B))), tcn0(A, B, Z, F, G, r), tcn1(A, B, Z, F, G, r))
+let tcn0 (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : mcomp(tcN(A, B, Z, F, G, r); ups(I; x0), _) == F := tu(A, B, Z, mcomp(tcN(A, B, Z, F, G, r); ups(I; x0), _), F, tcq0(A, B, Z, F, G, r))
+let tcn1 (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : mcomp(tcN(A, B, Z, F, G, r); ups(I; x1), _) == G := tu(A, B, Z, mcomp(tcN(A, B, Z, F, G, r); ups(I; x1), _), G, tcq1(A, B, Z, F, G, r))
+let tc (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : F ->[0] G := mv(mcomp(tcN(A, B, Z, F, G, r); ups(I; i), _), tcn0(A, B, Z, F, G, r), tcn1(A, B, Z, F, G, r))
 let tcb (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) : whiskL(uten(A, B), tc(A, B, Z, F, G, r)) == r
-  := tcC(trM2(trl(ptM(tce(A, B, Z, F, G, r), refl(mcomp(tcH(A, B, Z, F, G, r); ups(I; x0), id(A), id(B)))), tuE(A, B, Z, mcomp(tcN(A, B, Z, F, G, r); ups(I; x0), id(Ten(A, B))), F, tcq0(A, B, Z, F, G, r))), ptMa(tce(A, B, Z, F, G, r), dlift0(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), r))),
-       trM2(trl(ptM(tce(A, B, Z, F, G, r), refl(mcomp(tcH(A, B, Z, F, G, r); ups(I; x1), id(A), id(B)))), tuE(A, B, Z, mcomp(tcN(A, B, Z, F, G, r); ups(I; x1), id(Ten(A, B))), G, tcq1(A, B, Z, F, G, r))), ptMa(tce(A, B, Z, F, G, r), dlift1(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), r))),
+  := tcC(trM2(trl(ptM(tce(A, B, Z, F, G, r), refl(mcomp(tcH(A, B, Z, F, G, r); ups(I; x0), _, _))), tuE(A, B, Z, mcomp(tcN(A, B, Z, F, G, r); ups(I; x0), _), F, tcq0(A, B, Z, F, G, r))), ptMa(tce(A, B, Z, F, G, r), dlift0(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), r))),
+       trM2(trl(ptM(tce(A, B, Z, F, G, r), refl(mcomp(tcH(A, B, Z, F, G, r); ups(I; x1), _, _))), tuE(A, B, Z, mcomp(tcN(A, B, Z, F, G, r); ups(I; x1), _), G, tcq1(A, B, Z, F, G, r))), ptMa(tce(A, B, Z, F, G, r), dlift1(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), r))),
        dlifti(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), r))
 -- the same with the two composites given up to ==
 coh cjMs (A B Z : *) (f g f' g' : (A, B |> Z)) (p : f == f') (q : g == g') (a : f' ->[0] g') (b : f ->[0] g) (e : b == cj(sy(p), sy(q), a)) : cj(p, q, b) == a

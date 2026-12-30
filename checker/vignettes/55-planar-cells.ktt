@@ -12,21 +12,21 @@ import "54-planar-eqv.ktt"
 coh one2 (A B C : *) (f f' : (A, B |> C)) (a : f -> f') : f -> f'
 -- a cell in the last slot of h: the word is D, A, B, ⟦f⟧
 coh wl (D A B C E : *) (h : (D, C |> E)) (f f' : (A, B |> C)) (a : f -> f')
-  : mcomp(h; id(D), f) -> mcomp(h; id(D), f')
+  : mcomp(h; _, f) -> mcomp(h; _, f')
 check "the slot action is an instance" (D A B C E : *) (h : (D, C |> E)) (f f' : (A, B |> C)) (a : f -> f')
-  : mcomp(h; id(D), f) -> mcomp(h; id(D), f') := wl(h, a)
+  : mcomp(h; _, f) -> mcomp(h; _, f') := wl(h, a)
 -- functoriality of the slot action: both sides are the same cell of the tensor
 coh wlfun (D A B C E : *) (h : (D, C |> E)) (f f' : (A, B |> C)) (a : f -> f') (f'' : (A, B |> C)) (a' : f' -> f'')
-  : vcomp(mcomp(h; id(D), a), mcomp(h; id(D), a')) -> mcomp(h; id(D), vcomp(a, a'))
+  : vcomp(mcomp(h; _, a), mcomp(h; _, a')) -> mcomp(h; _, vcomp(a, a'))
 coh wlfun' (D A B C E : *) (h : (D, C |> E)) (f f' : (A, B |> C)) (a : f -> f') (f'' : (A, B |> C)) (a' : f' -> f'')
-  : mcomp(h; id(D), vcomp(a, a')) == vcomp(mcomp(h; id(D), a), mcomp(h; id(D), a'))
+  : mcomp(h; _, vcomp(a, a')) == vcomp(mcomp(h; _, a), mcomp(h; _, a'))
 -- two shapes, ⟦f⟧ then ⟦h⟧: the interchanger of the chain f ; h (chapter 2's
 -- direction for ΣΘ_f ∨ ΣΘ_h, the order of the word)
 coh ichp (D A B C E : *) (h h' : (D, C |> E)) (b : h -> h') (f f' : (A, B |> C)) (a : f -> f')
-  : vcomp(mcomp(b; id(D), f), mcomp(h'; id(D), a)) -> vcomp(mcomp(h; id(D), a), mcomp(b; id(D), f'))
+  : vcomp(mcomp(b; _, f), mcomp(h'; _, a)) -> vcomp(mcomp(h; _, a), mcomp(b; _, f'))
 -- a closed tree: c : ( ▸ z) to the right of f leaves no object after ⟦f⟧
 coh closed (x z y : *) (f f' : (x, z |> y)) (a : f -> f') (c : ( |> z))
-  : mcomp(f; id(x), c) -> mcomp(f'; id(x), c)
+  : mcomp(f; _, c) -> mcomp(f'; _, c)
 -- a cell on g in the first slot, with only a nullary input to its right:
 -- the word is w, ⟦g⟧ (the old clause "on the spine" refused it)
 coh closed2 (w x z y : *) (f : (x, z |> y)) (g g' : w -> x) (a : g -> g') (c : ( |> z))
@@ -35,13 +35,13 @@ coh closed2 (w x z y : *) (f : (x, z |> y)) (g g' : w -> x) (a : g -> g') (c : (
 -- refused
 -- the reverse interchanger
 fail coh ichp_rev (D A B C E : *) (h h' : (D, C |> E)) (b : h -> h') (f f' : (A, B |> C)) (a : f -> f')
-  : vcomp(mcomp(h; id(D), a), mcomp(b; id(D), f')) -> vcomp(mcomp(b; id(D), f), mcomp(h'; id(D), a))
+  : vcomp(mcomp(h; _, a), mcomp(b; _, f')) -> vcomp(mcomp(b; _, f), mcomp(h'; _, a))
 -- ⟪f, z⟫ → ⟪f′, z⟫ in the last gap: the word is x, ⟦f⟧, z, so the total
 -- cell is in the gap before z: written ->[1], vignette 56's inner1
 fail coh inner (x y z W : *) (h : (y, z |> W)) (f f' : x -> y) (a : f -> f')
-  : mcomp(h; f, id(z)) -> mcomp(h; f', id(z))
+  : mcomp(h; f, _) -> mcomp(h; f', _)
 -- two parallel directed cells
 fail coh par (A B C : *) (f f' : (A, B |> C)) (a a' : f -> f') : a -> a'
 -- an unused cell: (coh!) accepts it, the one cell is the whisker of a
 coh unusedc (D A B C E : *) (h h' : (D, C |> E)) (b : h -> h') (f f' : (A, B |> C)) (a : f -> f')
-  : mcomp(h; id(D), f) -> mcomp(h; id(D), f')
+  : mcomp(h; _, f) -> mcomp(h; _, f')

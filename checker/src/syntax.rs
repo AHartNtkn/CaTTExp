@@ -140,8 +140,13 @@ pub enum Mm {
     EvL,
     EvR,
     Tt,
-    /// planar substitution f ∘ (g₁, …, gₙ): args [f, g₁, …, gₙ]
+    /// planar substitution f ∘ (g₁, …, gₙ): args [f, g₁, …, gₙ], where gᵢ may
+    /// be an empty slot
     Comp,
+    /// an empty slot of `Comp`, args [X]: the input X of f is left alone. The
+    /// identity 1_X in the slot is another term, joined to this one by a
+    /// unit law (sheet §§1, 5)
+    Slot,
     /// S77(p): an input list ⟪W₁, …, W_k⟫ (k ≠ 1) as the apex of Λ and β
     /// over an initial model (spec §9.3 E1); not an object elsewhere
     Lst,

@@ -418,7 +418,7 @@ impl Checker {
             let pt = ck.st.arr(star, p, a);
             let pa = g.v(ck, "pa", pt);
             let lu = ck.mcomp_canon(vec![l, u])?;
-            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.slot(*x)).collect::<R<Vec<_>>>()?;
             let luz = ck.mcomp_canon([vec![lu], iv.clone(), vec![z]].concat())?;
             let lhs = ck.comp(luz, pa)?;
             let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
@@ -441,7 +441,7 @@ impl Checker {
             let a = g.v(ck, "A", star);
             let gt = ck.st.arr(star, t0, a);
             let gg = g.v(ck, "g", gt);
-            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.slot(*x)).collect::<R<Vec<_>>>()?;
             let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
             let lhs = ck.comp(uz, gg)?;
             let gu = ck.mcomp_canon(vec![gg, u])?;
@@ -468,7 +468,7 @@ impl Checker {
             let u2 = g.v(ck, "u2", ut);
             let wt = ck.st.ty(Ty::Eqv(ut, u, u2));
             g.v(ck, "w", wt);
-            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.slot(*x)).collect::<R<Vec<_>>>()?;
             let l = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
             let r = ck.mcomp_canon([vec![u2], iv.clone(), vec![z]].concat())?;
             let t = ck.infer(l)?;
@@ -546,7 +546,7 @@ impl Checker {
         self.infer(l2)?;
         let sig = self.mcomp_canon(vec![l2, um])?;
         self.infer(sig)?;
-        let iws: Vec<TmId> = ws.iter().map(|x| self.id(*x)).collect::<R<Vec<_>>>()?;
+        let iws: Vec<TmId> = ws.iter().map(|x| self.slot(*x)).collect::<R<Vec<_>>>()?;
         let mut kap = vec![];
         let mut steps: Vec<Vec<[TmId; 5]>> = vec![];
         let mut es: Vec<Vec<TmId>> = vec![];
@@ -1071,7 +1071,7 @@ impl Checker {
             let pt = ck.st.arr(star, p, a);
             let pa = g.v(ck, "pa", pt);
             let lu = ck.mcomp_canon(vec![l, u])?;
-            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.slot(*x)).collect::<R<Vec<_>>>()?;
             let luz = ck.mcomp_canon([vec![lu], iv.clone(), vec![z]].concat())?;
             let w = ck.whisk_r(luz, pa)?;
             let a0 = ck.cone_a1(&v, j, t0, u, z0, l, pa)?;
@@ -1138,7 +1138,7 @@ impl Checker {
             let (z0, z1, z) = Checker::cone_zcell(ck, g, j);
             let gt = ck.st.arr(star, t0, a);
             let gg = g.v(ck, "g", gt);
-            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.slot(*x)).collect::<R<Vec<_>>>()?;
             let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
             let w = ck.whisk_r(uz, gg)?;
             let a0 = ck.cone_a2(&v, j, t0, u, z0, gg)?;
@@ -1167,7 +1167,7 @@ impl Checker {
             let u2 = g.v(ck, "u2", ut);
             let wt = ck.st.ty(Ty::Eqv(ut, u, u2));
             let w = g.v(ck, "w", wt);
-            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.slot(*x)).collect::<R<Vec<_>>>()?;
             let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
             let a0 = ck.cone_apm(&v, j, z0, w)?;
             let a1 = ck.cone_apm(&v, j, z1, w)?;

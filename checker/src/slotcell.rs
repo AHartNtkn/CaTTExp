@@ -526,7 +526,7 @@ impl Checker {
             // the argument that is a cell, when t whiskers a cell by maps
             let whiskered = match self.st.tmd(t).clone() {
                 Tm::MM(Mm::Comp, a) => {
-                    let tys: Vec<TyId> = a.iter().map(|&x| self.infer(x)).collect::<R<_>>()?;
+                    let tys: Vec<TyId> = a.iter().map(|&x| self.arg_ty(x)).collect::<R<_>>()?;
                     let p = (0..a.len()).find(|&i| self.op_parts(tys[i]).is_none()).ok_or("internal: a cell composite with no cell")?;
                     Some(a[p])
                 }

@@ -77,10 +77,10 @@ impl Checker {
             let m = g.v(ck, "M", mt);
             let pk = ck.st.multi(vec![], kk);
             let k = g.v(ck, "k", pk);
-            let ik = ck.id(kk)?;
+            let ik = ck.slot(kk)?;
             let nn = ck.mcomp_canon(vec![m, um, ik])?;
             let l = ck.plug(nn, &vs, &[k])?;
-            let it = ck.id(t0)?;
+            let it = ck.slot(t0)?;
             let mk = ck.mcomp_canon(vec![m, it, k])?;
             let r = ck.comp(um, mk)?;
             ck.eqv_of(l, r)
@@ -108,10 +108,10 @@ impl Checker {
             let mt = ck.st.multi(vec![t0, kk], z);
             let m = g.v(ck, "M", mt);
             let (k0, k1, ke) = ck.points(g, kk, "k");
-            let it = ck.id(t0)?;
+            let it = ck.slot(t0)?;
             let mke = ck.mcomp_canon(vec![m, it, ke])?;
             let l = ck.whisk_l(um, mke)?;
-            let ik = ck.id(kk)?;
+            let ik = ck.slot(kk)?;
             let nn = ck.mcomp_canon(vec![m, um, ik])?;
             let ne = ck.plug(nn, &vs, &[ke])?;
             let z0 = ck.acc_zx(um, m, k0)?;
@@ -285,7 +285,7 @@ impl Checker {
             let g0 = g.v(ck, "g", gt);
             let et = ck.st.multi(vec![r, j], z);
             let e = g.v(ck, "e", et);
-            let ij = ck.id(j)?;
+            let ij = ck.slot(j)?;
             let m = ck.mcomp_canon(vec![e, g0, ij])?;
             let l = ck.mcomp_canon(vec![m, um, ij])?;
             let ug = ck.comp(um, g0)?;
@@ -318,7 +318,7 @@ impl Checker {
             let y = g.v(ck, "y", xt);
             let t = ck.st.ty(Ty::Eqv(xt, x, y));
             g.v(ck, "k", t);
-            let ij = ck.id(j)?;
+            let ij = ck.slot(j)?;
             let l = ck.mcomp_canon(vec![e, x, ij])?;
             let rr = ck.mcomp_canon(vec![e, y, ij])?;
             ck.eqv_of(l, rr)
@@ -451,7 +451,7 @@ impl Checker {
             let gb = g.v(ck, "gb", gbt);
             let at = ck.st.multi([v.clone(), vec![j]].concat(), zz);
             let a = g.v(ck, "A", at);
-            let ij = ck.id(j)?;
+            let ij = ck.slot(j)?;
             let emp = ck.mcomp_canon(vec![e, mp, ij])?;
             let rct = ck.st.ty(Ty::Eqv(at, emp, a));
             let rc = g.v(ck, "rc", rct);
@@ -491,7 +491,7 @@ impl Checker {
         let (tcar, um) = (ut[0], ut[1]);
         let umt = self.infer(um)?;
         let (vs, _) = self.io(umt)?;
-        let it = self.id(tcar)?;
+        let it = self.slot(tcar)?;
         let mi = self.mcomp_canon(vec![m, it, ii])?;
         self.infer(mi)?;
         // the two (unit)s and H's

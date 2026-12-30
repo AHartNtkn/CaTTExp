@@ -10,50 +10,50 @@
 import "prelude.ktt"
 -- nest: substitution into a substituted input
 coh nest (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
-  : mcomp(mcomp(f; g, id(B)); k, id(E), id(B)) -> mcomp(f; mcomp(g; k, id(E)), id(B))
+  : mcomp(mcomp(f; g, _); k, _, _) -> mcomp(f; mcomp(g; k, _), _)
 coh nest' (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
-  : mcomp(f; mcomp(g; k, id(E)), id(B)) -> mcomp(mcomp(f; g, id(B)); k, id(E), id(B))
+  : mcomp(f; mcomp(g; k, _), _) -> mcomp(mcomp(f; g, _); k, _, _)
 -- unit, both sides
-coh unitr (A B C : *) (f : (A, B |> C)) : mcomp(f; id(A), id(B)) -> f
+coh unitr (A B C : *) (f : (A, B |> C)) : mcomp(f; id(A), _) -> f
 coh unitl (A B C : *) (f : (A, B |> C)) : f -> mcomp(id(C); f)
 -- swap: substitutions into different inputs commute
 coh swap (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (h : (P, Q |> B))
-  : mcomp(mcomp(f; g, id(B)); id(D), id(E), h) -> mcomp(mcomp(f; id(A), h); g, id(P), id(Q))
+  : mcomp(mcomp(f; g, _); _, _, h) -> mcomp(mcomp(f; _, h); g, _, _)
 -- substitution against composition of maps
 coh postc (A B C D E : *) (f : (A, B |> C)) (u : C -> D) (v : D -> E)
   : mcomp(comp(u, v); f) -> mcomp(v; mcomp(u; f))
 -- a nullary node removes an input
 coh pt (A B C D D2 : *) (f : (A, B |> C)) (a : ( |> A)) (k : (D, D2 |> B))
-  : mcomp(mcomp(f; a, id(B)); k) -> mcomp(f; a, k)
+  : mcomp(mcomp(f; a, _); k) -> mcomp(f; a, k)
 -- the same with D used twice is not a context (a tree uses each object once;
 -- sheet §5, S160 (iv)): it is the instance of pt at D2 := D
 fail coh pt0 (A B C D : *) (f : (A, B |> C)) (a : ( |> A)) (k : (D, D |> B))
-  : mcomp(mcomp(f; a, id(B)); k) -> mcomp(f; a, k)
+  : mcomp(mcomp(f; a, _); k) -> mcomp(f; a, k)
 -- a cycle beside the tree is not a tree either (review T-1)
-fail coh cycc (A B C D E : *) (f : (A, B |> C)) (p : (D |> E)) (q : (E |> D)) : mcomp(f; id(A), id(B)) -> f
+fail coh cycc (A B C D E : *) (f : (A, B |> C)) (p : (D |> E)) (q : (E |> D)) : mcomp(f; id(A), _) -> f
 -- the inverse laws: (SLOT-coh) heads in a (SLOT-coh) type, and a filler
 -- between distinct parallel composites
 coh nestinv (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
-  : vcomp(nest(f, g, k), nest'(f, g, k)) -> id2(mcomp(mcomp(f; g, id(B)); k, id(E), id(B)))
+  : vcomp(nest(f, g, k), nest'(f, g, k)) -> id2(mcomp(mcomp(f; g, _); k, _, _))
 coh nestfill (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
   : nest(f, g, k) -> vcomp(nest(f, g, k), vcomp(nest'(f, g, k), nest(f, g, k)))
 -- instances at a context, and the (COH)-style mark
 check "nest at a context" (X Y Z U V : *) (f : (X, X |> Y)) (g : (U, V |> X)) (k : (Z, Z |> U))
-  : mcomp(mcomp(f; g, id(X)); k, id(V), id(X)) -> mcomp(f; mcomp(g; k, id(V)), id(X)) := nest(f, g, k)
+  : mcomp(mcomp(f; g, _); k, _, _) -> mcomp(f; mcomp(g; k, _), _) := nest(f, g, k)
 check "a (SLOT-coh) head is invertible" (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
-  : mcomp(f; mcomp(g; k, id(E)), id(B)) -> mcomp(mcomp(f; g, id(B)); k, id(E), id(B)) := inv_l(nest(f, g, k))
+  : mcomp(f; mcomp(g; k, _), _) -> mcomp(mcomp(f; g, _); k, _, _) := inv_l(nest(f, g, k))
 -- refused by the side condition
 fail coh reorder (A C : *) (f : (A, A |> C)) (a b : ( |> A)) : mcomp(f; a, b) -> mcomp(f; b, a)
-fail coh unused (A B C D : *) (f : (A, B |> C)) (k : (D, D |> B)) : mcomp(f; id(A), id(B)) -> f
+fail coh unused (A B C D : *) (f : (A, B |> C)) (k : (D, D |> B)) : mcomp(f; id(A), _) -> f
 fail coh twoNodes (A B C : *) (f g : (A, B |> C)) : f -> g
 -- refused by the shape and head checks
-fail coh marked (A B C : *) (f : (A, B |> C))^inv : mcomp(f; id(A), id(B)) -> f
+fail coh marked (A B C : *) (f : (A, B |> C))^inv : mcomp(f; id(A), _) -> f
 -- (coh!): an unused cell does not stop the unit coherence (its one cell is empty)
-coh withCell (A B C : *) (f g : (A, B |> C)) (a : f -> g) : mcomp(f; id(A), id(B)) -> f
-fail coh foreignHead (A C : *) : mcomp(evl(A, C); id(A), id(lres(A, C))) -> evl(A, C)
+coh withCell (A B C : *) (f g : (A, B |> C)) (a : f -> g) : mcomp(f; id(A), _) -> f
+fail coh foreignHead (A C : *) : mcomp(evl(A, C); id(A), _) -> evl(A, C)
 -- (S160 (vi)) a coherence whose type is a type of multimaps: the one cell is the composite of the tree
 coh dimOne (A B C : *) (f : (A, B |> C)) : (A, B |> C)
 coh dimTwo (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : (A, B, D |> E)
 fail coh dimTwoWord (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : (D, A, B |> E)
 fail coh dimTwoOut (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : (A, B, D |> C)
-coh dimTwoIs (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : dimTwo(f, g) -> mcomp(g; f, id(D))
+coh dimTwoIs (A B C D E : *) (f : (A, B |> C)) (g : (C, D |> E)) : dimTwo(f, g) -> mcomp(g; f, _)

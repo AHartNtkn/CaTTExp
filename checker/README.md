@@ -198,7 +198,8 @@ legs in another order than on the sheet.
 - **Chapter 8 (multimaps).** Types `(X1, …, Xn |> Z)` (unary is an ordinary
   map), objects `tensor(A, B)`, `lres(A, C)` (A\C), `rres(C, A)` (C/A),
   corollas `mpair`, `evl`, `evr`, `tt()`, planar substitution
-  `mcomp(f; g1, …, gn)`, and the n = 0 cut goals `cutc(ROW; b)`,
+  `mcomp(f; g1, …, gn)` with `_` for an input that is left alone (an empty
+  slot; `id(X)` there is the identity substituted, another term), and the n = 0 cut goals `cutc(ROW; b)`,
   `cute(ROW; b)` for ROW `l`, `r`, `pairN`, `unitN`. Cells over a multimap
   type have their time slot in the rightmost gap; other gaps are ⟦D¹⟧ inputs.
   With the insert pragma, mismatches along the left and right rows get

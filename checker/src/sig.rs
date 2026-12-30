@@ -391,10 +391,10 @@ impl Checker {
         if ins.len() != args.len() {
             return Err("internal: eqv_whisk arity".into());
         }
-        // None at an empty slot: this input of u and v is left alone
+        // an empty slot has no map: this input of t is left alone
         let mut srcs = vec![];
         for &a in args {
-            if matches!(self.st.tmd(a), Tm::MM(Mm::Slot, _)) {
+            if self.is_slot(a) {
                 srcs.push(None);
                 continue;
             }
@@ -410,7 +410,6 @@ impl Checker {
         };
         let n = ins.len();
         // a pasting order: S_i, O_i, f_i for each slot, then Z, u, v, t
-        // (O_i alone at an empty slot)
         let (mut os, mut fs) = (vec![], vec![]);
         for i in 0..n {
             if srcs[i].is_none() {
@@ -452,7 +451,7 @@ impl Checker {
         let mut sig = vec![];
         for i in 0..n {
             match srcs[i] {
-                Some(s) => sig.extend([s, ins[i], args[i]]),
+                Some(x) => sig.extend([x, ins[i], args[i]]),
                 None => sig.push(ins[i]),
             }
         }

@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `0cdc7ad9e` (2026-12-29).
+**Last commit reviewed:** `3c11fe816` (2026-12-30).
 
 ## What is checked at each push
 
@@ -187,9 +187,23 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 
 *Open for the team:* the rest of Thm 6 with R-2 (arities), and the search half of R-4 for Thm 12, with vignette 97 line 17.
 
+### 12. `1b69bd8ae` to `3c11fe816` (7 commits, 2026-12-30): passes, and R-9 is settled
+
+**Verdict.** Honest work that follows the list and the note. No further numbered theorem is claimed.
+
+*Checked,* at `3c11fe816` (built from `74334efc2`):
+- **R-9 is settled.** `lies_fixed` is the clause of Part 5 of the note. `lies_value` no longer takes a value whose family over Γ is made up. It follows `slice_value_origin`: the El of a carrier, a placed structure, or a pullback, for which only the total object and the map are read. `formed_slice_has_typed_projections` is proved again with the new clause, and keeps the projection that a comparison displays.
+- **Tests.** Vignette 99 line 28, the composite of two identities and the bare map are accepted now, as Part 5 asks. An object in the place of a map stays refused. No other refused test changed.
+- **Against the native checker,** on the vignettes about ⋆ and Core(Z) (82, 86 to 100, 103 and 110): 1,895 items accepted by both, 52 refused by both, 17 without an answer in 6 seconds, none different. Vignette 97 line 17 is accepted again.
+- **Thm 6, more of items 1 to 4.** Morphisms at carriers over a base, the components at El given the preceding entries, and the two comparisons of the pullback along the identity. The index says what stays a hypothesis.
+- **Thm 12 and Def 25.** The premises of most rules are smaller than the conclusion by a rank. The rest is open, and the index says so. For `grpd` the pieces at the generic arrow are typed.
+- **No gaps.** Clean build, `make audit` (eleven proofs, no axioms), all 23 quick groups and all 795 slow tests pass. `make timing` passes: Parts A and B in 107.3 s of 120 s.
+
+*Open for the team:* the rest of Thm 6 with R-2 (arities), the search half of R-4 for Thm 12, and Part 6 of the note (the move mv at (arrow), S178). The time for Parts A and B is now close to its limit (93 to 111 s in the last three runs), while Thm 6 still grows. It is worth making it faster before the limit is reached.
+
 ### R-9, a family that is never displayed (2026-12-29)
 
-*Decided the same day: repair (a) below. A second reader (S177) agrees with the argument. The change for the team is Part 5 of [the note on the kernel](../conjectures/outbox/rocq-kernel-change-values-of-entries.md), and Def 14 has the clause. It is open until the Rocq rules have it. The checker refuses the item since `1b69bd8ae`; the rules still allow it.*
+*Decided the same day: repair (a) below. A second reader (S177) agrees with the argument. The change for the team is Part 5 of [the note on the kernel](../conjectures/outbox/rocq-kernel-change-values-of-entries.md), and Def 14 has the clause. The Rocq rules have it since `3c11fe816` (review 12). Settled.*
 
 - **What happens.** Vignette 99 line 28 has c : Core(Z) → Core(Z) over Γ and an entry a : Core(Z) → W with a ; p ≡ c. It is accepted as an entry over Core(Z), so c counts as a projection of its source.
 - **Why.** `lies_value` asks for a value w with `star_term [] hid (Some Z) w`, whose total object and map are the source and c. For a family over Γ, `family_ok` checks only the scope and the number of its data. In a displayed value those data are typed elsewhere. Here w occurs only in the derivation, so nothing types them. Any map over Γ into Core(Z) passes, with arbitrary terms in place of the lifts. `fixed_map_total` and `family_value` take a w in the same way, and should be read for the same point.

@@ -26,8 +26,25 @@ Definition entry_geometry (e : entry) : nat :=
 Definition reads_prefix (e : entry) : bool :=
   match e with over _ | over_cell _ _ _ _ | over_cell_first _ _ => true | _ => false end.
 
+(* A step adds the two ends of each face to the generated type. The
+   remaining declaration and argument overhead is quadratic in the number
+   of boundary slots. This coefficient is a proof measure. *)
+Definition postcompose_seed g := 64 * S g * S g.
+
+Fixpoint postcompose_multiplier g fuel : nat :=
+  match fuel with
+  | 0 => postcompose_seed g
+  | S fuel => postcompose_seed g + 2*g*postcompose_multiplier g fuel
+  end.
+
 Definition entry_prefix_multiplier (e : entry) (es : list entry) : nat :=
-  if reads_prefix e then Nat.pow (2 + sum_sizes entry_geometry es) (2 + sum_sizes entry_geometry es) else 0.
+  if reads_prefix e then
+    let g := S (sum_sizes entry_geometry es) in
+    match e with
+    | over _ => S (2 * postcompose_multiplier g (2+g))
+    | _ => Nat.pow (S g) (S g)
+    end
+  else 0.
 
 Fixpoint signature_prefix_rank (weight : entry -> nat) (es : list entry) : nat :=
   match es with

@@ -32,30 +32,30 @@ coh cmd (A B Z : *) (f g h : (A, B |> Z)) (a : f == g) (k : f == h) (d : g == h)
 coh syM2 (A B Z : *) (f g : (A, B |> Z)) (a b : f == g) (c : a == b) : b == a
 coh trM2 (A B Z : *) (f g : (A, B |> Z)) (a b c : f == g) (d : a == b) (e : b == c) : a == c
 coh trsM0 (A B Z : *) (f g h : (A, B |> Z)) (a : f == g) (b : h == g) : trM(syM(trM(b, syM(a))), b) == a
-con trsM (A B Z : *) (f g h : (A, B |> Z)) (c : f == g) (d : f == h) (c' : f == g) (e : c == c') : trM(syM(c), d) == trM(syM(c'), d) := rfm2(trM(syM(c), d))
+con trsM_219 (A B Z : *) (f g h : (A, B |> Z)) (c : f == g) (d : f == h) (c' : f == g) (e : c == c') : trM(syM(c), d) == trM(syM(c'), d) := rfm2(trM(syM(c), d))
 let dM (A B X Z : *) (f : (A, B |> X)) (g : X -> Z) (l : (A, B |> Z)) (c : cmpM(A, B, X, Z, f, g) == l) : mcomp(g; f) == l := trM(syM(agreeM(A, B, X, Z, f, g)), c)
 let dM' (A B X Z : *) (f : (A, B |> X)) (g : X -> Z) (l : (A, B |> Z)) (c : mcomp(g; f) == l) : cmpM(A, B, X, Z, f, g) == l := trM(agreeM(A, B, X, Z, f, g), c)
 coh trsM1 (A B Z : *) (f g h : (A, B |> Z)) (a : f == g) (c : g == h) : trM(syM(a), trM(a, c)) == c
 let tm (A B Z : *) (f : (A, B |> Z)) (h h1 : Mor{ Ten(A, B) | Ten(A, B), uten(A, B) | Z, f }) : hat(A, B, Z, f) == h := Unit{ Ten(A, B) | Z, f | [k k1 => hat(A, B, Z, f) == k] | h, h1 | refl(hat(A, B, Z, f)) }
 coh wlM0 (A B X : *) (u : (A, B |> X)) (Z : *) (g : X -> Z) (f : (A, B |> Z)) (v : mcomp(g; u) == f) : wlM(u, refl(g)) == trM(v, syM(v))
-con wlMq (A B X : *) (u : (A, B |> X)) (Z : *) (g : X -> Z) (f : (A, B |> Z)) (v : mcomp(g; u) == f) (r : g == g) (e : refl(g) == r) : wlM(u, r) == trM(v, syM(v)) := wlM0(v)
+con wlMq_219 (A B X : *) (u : (A, B |> X)) (Z : *) (g : X -> Z) (f : (A, B |> Z)) (v : mcomp(g; u) == f) (r : g == g) (e : refl(g) == r) : wlM(u, r) == trM(v, syM(v)) := wlM0(v)
 let tm1 (A B Z : *) (f : (A, B |> Z)) : refl(hat(A, B, Z, f)) == tm(A, B, Z, f, hat(A, B, Z, f), liftS(Ten(A, B); Z, f; m))
   := sy3(UnitB{ Ten(A, B) | Z, f | [k k1 => hat(A, B, Z, f) == k] | refl(hat(A, B, Z, f)) })
-let tmE0 (A B Z : *) (f : (A, B |> Z)) : wlM(uten(A, B), tm(A, B, Z, f, hat(A, B, Z, f), liftS(Ten(A, B); Z, f; m))) == trM(hatb(A, B, Z, f), syM(hatb(A, B, Z, f)))
-  := wlMq(hatb(A, B, Z, f), tm1(A, B, Z, f))
-let tmE' (A B Z : *) (f : (A, B |> Z)) (h h1 : Mor{ Ten(A, B) | Ten(A, B), uten(A, B) | Z, f }) : wlM(uten(A, B), tm(A, B, Z, f, h, h1)) == trM(hatb(A, B, Z, f), syM(dM(A, B, Ten(A, B), Z, uten(A, B), h, f, h1)))
-  := Unit{ Ten(A, B) | Z, f | [k k1 => wlM(uten(A, B), tm(A, B, Z, f, k, k1)) == trM(hatb(A, B, Z, f), syM(dM(A, B, Ten(A, B), Z, uten(A, B), k, f, k1)))] | h, h1 | tmE0(A, B, Z, f) }
+let tmE0_219 (A B Z : *) (f : (A, B |> Z)) : wlM(uten(A, B), tm(A, B, Z, f, hat(A, B, Z, f), liftS(Ten(A, B); Z, f; m))) == trM(hatb(A, B, Z, f), syM(hatb(A, B, Z, f)))
+  := wlMq_219(hatb(A, B, Z, f), tm1(A, B, Z, f))
+let tmE'_219 (A B Z : *) (f : (A, B |> Z)) (h h1 : Mor{ Ten(A, B) | Ten(A, B), uten(A, B) | Z, f }) : wlM(uten(A, B), tm(A, B, Z, f, h, h1)) == trM(hatb(A, B, Z, f), syM(dM(A, B, Ten(A, B), Z, uten(A, B), h, f, h1)))
+  := Unit{ Ten(A, B) | Z, f | [k k1 => wlM(uten(A, B), tm(A, B, Z, f, k, k1)) == trM(hatb(A, B, Z, f), syM(dM(A, B, Ten(A, B), Z, uten(A, B), k, f, k1)))] | h, h1 | tmE0_219(A, B, Z, f) }
 con trc_e (A B Z : *) (f g h : (A, B |> Z)) (a : f == g) (b : h == g) (b' : h == g) (e : b == b') : trM(a, syM(b)) == trM(a, syM(b')) := rfm2(trM(a, syM(b)))
 let tm' (A B Z : *) (f : (A, B |> Z)) (h : Ten(A, B) -> Z) (c : mcomp(h; uten(A, B)) == f) : hat(A, B, Z, f) == h := tm(A, B, Z, f, h, dM'(A, B, Ten(A, B), Z, uten(A, B), h, f, c))
-let tmE (A B Z : *) (f : (A, B |> Z)) (h : Ten(A, B) -> Z) (c : mcomp(h; uten(A, B)) == f) : wlM(uten(A, B), tm'(A, B, Z, f, h, c)) == trM(hatb(A, B, Z, f), syM(c))
-  := trM2(tmE'(A, B, Z, f, h, dM'(A, B, Ten(A, B), Z, uten(A, B), h, f, c)), trc_e(hatb(A, B, Z, f), trsM1(agreeM(A, B, Ten(A, B), Z, uten(A, B), h), c)))
+let tmE_219 (A B Z : *) (f : (A, B |> Z)) (h : Ten(A, B) -> Z) (c : mcomp(h; uten(A, B)) == f) : wlM(uten(A, B), tm'(A, B, Z, f, h, c)) == trM(hatb(A, B, Z, f), syM(c))
+  := trM2(tmE'_219(A, B, Z, f, h, dM'(A, B, Ten(A, B), Z, uten(A, B), h, f, c)), trc_e(hatb(A, B, Z, f), trsM1(agreeM(A, B, Ten(A, B), Z, uten(A, B), h), c)))
 let tu (A B Z : *) (h h' : Ten(A, B) -> Z) (c : mcomp(h; uten(A, B)) == mcomp(h'; uten(A, B))) : h == h' := tr(sy(tm'(A, B, Z, mcomp(h'; uten(A, B)), h, c)), tm'(A, B, Z, mcomp(h'; uten(A, B)), h', refl(mcomp(h'; uten(A, B)))))
 coh tuCP (A B X : *) (u : (A, B |> X)) (Z : *) (k h h' : X -> Z) (m : k == h) (m' : k == h') (f : (A, B |> Z)) (v : mcomp(k; u) == f) (c : mcomp(h; u) == f) (e : trM(syM(wlM(u, m)), v) == c) (c' : mcomp(h'; u) == f) (e' : trM(syM(wlM(u, m')), v) == c') : wlM(u, tr(sy(m), m')) == trM(c, syM(c'))
-let tuc (A B Z : *) (f g h : (A, B |> Z)) (w : f == g) (v : f == h) (c : g == h) (e : w == trM(v, syM(c))) : trM(syM(w), v) == c := trM2(trsM(v, e), trsM0(c, v))
+let tuc_219 (A B Z : *) (f g h : (A, B |> Z)) (w : f == g) (v : f == h) (c : g == h) (e : w == trM(v, syM(c))) : trM(syM(w), v) == c := trM2(trsM_219(v, e), trsM0(c, v))
 coh trr1 (A B Z : *) (f g : (A, B |> Z)) (c : f == g) : trM(c, syM(refl(g))) == c
-let tuE (A B Z : *) (h h' : Ten(A, B) -> Z) (c : mcomp(h; uten(A, B)) == mcomp(h'; uten(A, B))) : wlM(uten(A, B), tu(A, B, Z, h, h', c)) == c
-  := trM2(tuCP(tuc(A, B, Z, mcomp(hat(A, B, Z, mcomp(h'; uten(A, B))); uten(A, B)), mcomp(h; uten(A, B)), mcomp(h'; uten(A, B)), wlM(uten(A, B), tm'(A, B, Z, mcomp(h'; uten(A, B)), h, c)), hatb(A, B, Z, mcomp(h'; uten(A, B))), c, tmE(A, B, Z, mcomp(h'; uten(A, B)), h, c)),
-     tuc(A, B, Z, mcomp(hat(A, B, Z, mcomp(h'; uten(A, B))); uten(A, B)), mcomp(h'; uten(A, B)), mcomp(h'; uten(A, B)), wlM(uten(A, B), tm'(A, B, Z, mcomp(h'; uten(A, B)), h', refl(mcomp(h'; uten(A, B))))), hatb(A, B, Z, mcomp(h'; uten(A, B))), refl(mcomp(h'; uten(A, B))), tmE(A, B, Z, mcomp(h'; uten(A, B)), h', refl(mcomp(h'; uten(A, B)))))), trr1(c))
+let tuE_219 (A B Z : *) (h h' : Ten(A, B) -> Z) (c : mcomp(h; uten(A, B)) == mcomp(h'; uten(A, B))) : wlM(uten(A, B), tu(A, B, Z, h, h', c)) == c
+  := trM2(tuCP(tuc_219(A, B, Z, mcomp(hat(A, B, Z, mcomp(h'; uten(A, B))); uten(A, B)), mcomp(h; uten(A, B)), mcomp(h'; uten(A, B)), wlM(uten(A, B), tm'(A, B, Z, mcomp(h'; uten(A, B)), h, c)), hatb(A, B, Z, mcomp(h'; uten(A, B))), c, tmE_219(A, B, Z, mcomp(h'; uten(A, B)), h, c)),
+     tuc_219(A, B, Z, mcomp(hat(A, B, Z, mcomp(h'; uten(A, B))); uten(A, B)), mcomp(h'; uten(A, B)), mcomp(h'; uten(A, B)), wlM(uten(A, B), tm'(A, B, Z, mcomp(h'; uten(A, B)), h', refl(mcomp(h'; uten(A, B))))), hatb(A, B, Z, mcomp(h'; uten(A, B))), refl(mcomp(h'; uten(A, B))), tmE_219(A, B, Z, mcomp(h'; uten(A, B)), h', refl(mcomp(h'; uten(A, B)))))), trr1(c))
 let at_arrows (A B X : *) (m : (A, B |> X)) := mcomp(m; evr(I, A), evl(I, B))
 let mixed (A B X : *) (m : (A, B |> X)) := dcyl(mcomp(at_arrows(A, B, X, m); _, ups(I; i), _, _))
 let sm (A B X : *) (m : (A, B |> X))
@@ -127,43 +127,43 @@ let lt (E J A B Z : *) (N : (E, J |> A)) (h : (A, B |> Z)) (x0 x1 : ( |> J)) (i 
 check "I" (E L Y : *) (n : (E, I, I, L |> Y)) : GM(E, I, I, L, Y, n, ups(I; x0), ups(I; x1), ups(I; i), ups(I; x0), ups(I; x1), ups(I; i)) == Mx(E, L, Y, n) := refl(Mx(E, L, Y, n))
 coh p0 (E J A B Z L Y : *) (N : (E, J |> A)) (h : (A, B |> Z)) (G : (Z, L |> Y)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1)
   : mcomp(n0P(E, J, A, B, Z, L, Y, N, h, G); _, x0, y0, _) == mcomp(G; mcomp(h; mcomp(N; _, x0), y0), _)
-coh mvv (E L Y : *) (s p : (E, L |> Y)) (k : s == p) (q : (E, L |> Y)) (a : p ->[1] q) (t : (E, L |> Y)) (k' : q == t) : s ->[1] t
+coh mvv_219 (E L Y : *) (s p : (E, L |> Y)) (k : s == p) (q : (E, L |> Y)) (a : p ->[1] q) (t : (E, L |> Y)) (k' : q == t) : s ->[1] t
 let NN (E J A B Z L Y : *) (N : (E, J |> A)) (h : (A, B |> Z)) (G : (Z, L |> Y)) (x : ( |> J)) (y : ( |> B)) : (E, L |> Y) := mcomp(mcomp(n0P(E, J, A, B, Z, L, Y, N, h, G); _, x, _, _); _, y, _)
 let RRP (E J A B Z L Y : *) (N : (E, J |> A)) (h : (A, B |> Z)) (G : (Z, L |> Y)) (x : ( |> J)) (y : ( |> B)) : (E, L |> Y) := mcomp(G; mcomp(h; mcomp(N; _, x), y), _)
 coh q0P (E J A B Z L Y : *) (N : (E, J |> A)) (h : (A, B |> Z)) (G : (Z, L |> Y)) (x : ( |> J)) (y : ( |> B)) : NN(E, J, A, B, Z, L, Y, N, h, G, x, y) == RRP(E, J, A, B, Z, L, Y, N, h, G, x, y)
 coh q1P (E J A B Z L Y : *) (N : (E, J |> A)) (h : (A, B |> Z)) (G : (Z, L |> Y)) (x : ( |> J)) (y : ( |> B)) : RRP(E, J, A, B, Z, L, Y, N, h, G, x, y) == NN(E, J, A, B, Z, L, Y, N, h, G, x, y)
-let WW (E L Z Y : *) (f f' : E -> Z) (a : f -> f') (G : (Z, L |> Y)) (s : (E, L |> Y)) (k : s == mcomp(G; f, _)) (t : (E, L |> Y)) (k' : mcomp(G; f', _) == t) : s ->[1] t := mvv(k, mcomp(G; a, _), k')
+let WW (E L Z Y : *) (f f' : E -> Z) (a : f -> f') (G : (Z, L |> Y)) (s : (E, L |> Y)) (k : s == mcomp(G; f, _)) (t : (E, L |> Y)) (k' : mcomp(G; f', _) == t) : s ->[1] t := mvv_219(k, mcomp(G; a, _), k')
 check "ls" (E J A B Z : *) (N : (E, J |> A)) (h : (A, B |> Z)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1) (Mh : Mix(h)) : ls(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j) -> lt(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j) := gq0(h, mcomp(N; _, i), j)
 coh K0 (E J A B Z L Y : *) (N : (E, J |> A)) (h : (A, B |> Z)) (G : (Z, L |> Y)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1)
   : GS(E, J, B, L, Y, n0P(E, J, A, B, Z, L, Y, N, h, G), x0, x1, i, y0, y1, j) == WW(E, L, Z, Y, mcomp(h; mcomp(N; _, x0), y0), mcomp(h; mcomp(N; _, x1), y1), ls(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j), G, NN(E, J, A, B, Z, L, Y, N, h, G, x0, y0), q0P(N, h, G, x0, y0), NN(E, J, A, B, Z, L, Y, N, h, G, x1, y1), q1P(N, h, G, x1, y1))
-coh K1 (E J A B Z L Y : *) (N : (E, J |> A)) (h : (A, B |> Z)) (G : (Z, L |> Y)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1)
+coh K1_219 (E J A B Z L Y : *) (N : (E, J |> A)) (h : (A, B |> Z)) (G : (Z, L |> Y)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1)
   : WW(E, L, Z, Y, mcomp(h; mcomp(N; _, x0), y0), mcomp(h; mcomp(N; _, x1), y1), lt(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j), G, NN(E, J, A, B, Z, L, Y, N, h, G, x0, y0), q0P(N, h, G, x0, y0), NN(E, J, A, B, Z, L, Y, N, h, G, x1, y1), q1P(N, h, G, x1, y1)) == GT(E, J, B, L, Y, n0P(E, J, A, B, Z, L, Y, N, h, G), x0, x1, i, y0, y1, j)
 let i0 := ups(I; i)
 -- one 3-cell moved and followed by G, for a cell and for a path
-coh VV (E L Z Y : *) (f f' : E -> Z) (a b : f -> f') (m : a -> b) (G : (Z, L |> Y)) (s : (E, L |> Y)) (k : s == mcomp(G; f, _)) (t : (E, L |> Y)) (k' : mcomp(G; f', _) == t)
+coh VV_219 (E L Z Y : *) (f f' : E -> Z) (a b : f -> f') (m : a -> b) (G : (Z, L |> Y)) (s : (E, L |> Y)) (k : s == mcomp(G; f, _)) (t : (E, L |> Y)) (k' : mcomp(G; f', _) == t)
   (a0 : s ->[1] t) (ka : a0 == WW(E, L, Z, Y, f, f', a, G, s, k, t, k')) (b0 : s ->[1] t) (kb : WW(E, L, Z, Y, f, f', b, G, s, k, t, k') == b0) : a0 -> b0
 coh VP (E L Z Y : *) (f f' : E -> Z) (a b : f -> f') (m : a == b) (G : (Z, L |> Y)) (s : (E, L |> Y)) (k : s == mcomp(G; f, _)) (t : (E, L |> Y)) (k' : mcomp(G; f', _) == t)
   (a0 : s ->[1] t) (ka : a0 == WW(E, L, Z, Y, f, f', a, G, s, k, t, k')) (b0 : s ->[1] t) (kb : WW(E, L, Z, Y, f, f', b, G, s, k, t, k') == b0) : a0 == b0
 coh VPV (E L Z Y : *) (f f' : E -> Z) (a b : f -> f') (m : a == b) (G : (Z, L |> Y)) (s : (E, L |> Y)) (k : s == mcomp(G; f, _)) (t : (E, L |> Y)) (k' : mcomp(G; f', _) == t)
-  (a0 : s ->[1] t) (ka : a0 == WW(E, L, Z, Y, f, f', a, G, s, k, t, k')) (b0 : s ->[1] t) (kb : WW(E, L, Z, Y, f, f', b, G, s, k, t, k') == b0) : abs(VP(m, ka, kb)) == VV(abs(m), ka, kb)
+  (a0 : s ->[1] t) (ka : a0 == WW(E, L, Z, Y, f, f', a, G, s, k, t, k')) (b0 : s ->[1] t) (kb : WW(E, L, Z, Y, f, f', b, G, s, k, t, k') == b0) : abs(VP(m, ka, kb)) == VV_219(abs(m), ka, kb)
 coh VVc (E L Z Y : *) (f f' : E -> Z) (a b : f -> f') (m m2 : a -> b) (r : m == m2) (G : (Z, L |> Y)) (s : (E, L |> Y)) (k : s == mcomp(G; f, _)) (t : (E, L |> Y)) (k' : mcomp(G; f', _) == t)
-  (a0 : s ->[1] t) (ka : a0 == WW(E, L, Z, Y, f, f', a, G, s, k, t, k')) (b0 : s ->[1] t) (kb : WW(E, L, Z, Y, f, f', b, G, s, k, t, k') == b0) : VV(m, ka, kb) == VV(m2, ka, kb)
+  (a0 : s ->[1] t) (ka : a0 == WW(E, L, Z, Y, f, f', a, G, s, k, t, k')) (b0 : s ->[1] t) (kb : WW(E, L, Z, Y, f, f', b, G, s, k, t, k') == b0) : VV_219(m, ka, kb) == VV_219(m2, ka, kb)
 coh VVg (E J A B Z L Y : *) (N : (E, J |> A)) (h : (A, B |> Z)) (G : (Z, L |> Y)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1)
-  : VV(gq0(h, mcomp(N; _, i), j), K0(N, h, G, i, j), K1(N, h, G, i, j)) == GM(E, J, B, L, Y, n0P(E, J, A, B, Z, L, Y, N, h, G), x0, x1, i, y0, y1, j)
+  : VV_219(gq0(h, mcomp(N; _, i), j), K0(N, h, G, i, j), K1_219(N, h, G, i, j)) == GM(E, J, B, L, Y, n0P(E, J, A, B, Z, L, Y, N, h, G), x0, x1, i, y0, y1, j)
 let GQ (E J A B Z : *) (N : (E, J |> A)) (h : (A, B |> Z)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1) := gq0(h, mcomp(N; _, i), j)
 let ec (E Z : *) (p q : E -> Z) (a b : p -> q) (m : a -> b) {e : Inv(m)} : a == b := e.c
 let ed (E Z : *) (p q : E -> Z) (a b : p -> q) (m : a -> b) {e : Inv(m)} : abs(ec(E, Z, p, q, a, b, m)) == m := e.d
-let c0 (E J A B Z : *) (N : (E, J |> A)) (h : (A, B |> Z)) (Mh : Mix(h)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1)
+let c0_219 (E J A B Z : *) (N : (E, J |> A)) (h : (A, B |> Z)) (Mh : Mix(h)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1)
   := ec(E, Z, mcomp(h; mcomp(N; _, x0), y0), mcomp(h; mcomp(N; _, x1), y1), ls(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j), lt(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j), gq0(h, mcomp(N; _, i), j))
 let c0d (E J A B Z : *) (N : (E, J |> A)) (h : (A, B |> Z)) (Mh : Mix(h)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1)
   := ed(E, Z, mcomp(h; mcomp(N; _, x0), y0), mcomp(h; mcomp(N; _, x1), y1), ls(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j), lt(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j), gq0(h, mcomp(N; _, i), j))
 let c1P (E J A B Z L Y : *) (N : (E, J |> A)) (h : (A, B |> Z)) (G : (Z, L |> Y)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1) (m : ls(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j) == lt(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j))
   : GS(E, J, B, L, Y, n0P(E, J, A, B, Z, L, Y, N, h, G), x0, x1, i, y0, y1, j) == GT(E, J, B, L, Y, n0P(E, J, A, B, Z, L, Y, N, h, G), x0, x1, i, y0, y1, j)
-  := VP(m, K0(N, h, G, i, j), K1(N, h, G, i, j))
+  := VP(m, K0(N, h, G, i, j), K1_219(N, h, G, i, j))
 coh tr3g (E L Y : *) (p q : (E, L |> Y)) (a b : p ->[1] q) (m n : a -> b) (c : m == n) (r : a -> b) (d : n == r) : m == r
 let c1d (E J A B Z L Y : *) (N : (E, J |> A)) (h : (A, B |> Z)) (G : (Z, L |> Y)) (x0 x1 : ( |> J)) (i : x0 -> x1) (y0 y1 : ( |> B)) (j : y0 -> y1) (m : ls(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j) == lt(E, J, A, B, Z, N, h, x0, x1, i, y0, y1, j)) (md : abs(m) == gq0(h, mcomp(N; _, i), j))
   : abs(c1P(E, J, A, B, Z, L, Y, N, h, G, x0, x1, i, y0, y1, j, m)) == GM(E, J, B, L, Y, n0P(E, J, A, B, Z, L, Y, N, h, G), x0, x1, i, y0, y1, j)
-  := tr3g(VPV(m, K0(N, h, G, i, j), K1(N, h, G, i, j)), tr3g(VVc(md, K0(N, h, G, i, j), K1(N, h, G, i, j)), VVg(N, h, G, i, j)))
+  := tr3g(VPV(m, K0(N, h, G, i, j), K1_219(N, h, G, i, j)), tr3g(VVc(md, K0(N, h, G, i, j), K1_219(N, h, G, i, j)), VVg(N, h, G, i, j)))
 -- the square that V (x) I has to have inverted: the universal (V, I |> V (x) I)
 -- at the generic arrow of V and the arrow of I
 let LSP (V : *) := ls(rres(V, I), I, V, I, Tensor(V, I), evr(I, V), mT(V), ups(I; x0), ups(I; x1), i0, ups(I; x0), ups(I; x1), i0)
@@ -171,16 +171,16 @@ let LTP (V : *) := lt(rres(V, I), I, V, I, Tensor(V, I), evr(I, V), mT(V), ups(I
 let LQ (V : *) : LSP(V) -> LTP(V) := gq0(mT(V), mcomp(evr(I, V); _, i0), i0)
 let thP (V W X : *) (m : (V, W |> X)) : (Tensor(V, I), lres(I, W) |> X)
   := mcomp(evr(lres(I, W), X); liftS(Tensor(V, I); rres(X, lres(I, W)), cutc(r; mcomp(m; _, evl(I, W))); X), _)
-let n1 (V W X : *) (m : (V, W |> X)) : (rres(V, I), I, I, lres(I, W) |> X) := mcomp(mcomp(thP(V, W, X, m); mT(V), _); evr(I, V), _, _)
+let n1_219 (V W X : *) (m : (V, W |> X)) : (rres(V, I), I, I, lres(I, W) |> X) := mcomp(mcomp(thP(V, W, X, m); mT(V), _); evr(I, V), _, _)
 coh N1t (A J K B X : *) (f g : (A, J, K, B |> X)) (c : f == g) (h : (A, J, K, B |> X)) (d : g == h) : f == h
-coh e1 (T R L V J X : *) (ev : (R, L |> X)) (r : T -> R) (mt : (V, J |> T)) (cc : (V, J |> R)) (b : mcomp(r; mt) == cc) (tt : (V, J, L |> X)) (bb : mcomp(ev; cc, _) == tt)
+coh e1_219 (T R L V J X : *) (ev : (R, L |> X)) (r : T -> R) (mt : (V, J |> T)) (cc : (V, J |> R)) (b : mcomp(r; mt) == cc) (tt : (V, J, L |> X)) (bb : mcomp(ev; cc, _) == tt)
   (V' J' : *) (N : (V', J' |> V)) : mcomp(mcomp(mcomp(ev; r, _); mt, _); N, _, _) == mcomp(tt; N, _, _)
 coh e2 (V W V' J' K L X : *) (m : (V, W |> X)) (N : (V', J' |> V)) (M : (K, L |> W)) : mcomp(mcomp(m; _, M); N, _, _) == mcomp(m; N, M)
-let rb (V W X : *) (m : (V, W |> X)) : (V, I |> rres(X, lres(I, W))) := cutc(r; mcomp(m; _, evl(I, W)))
-let tb (V W X : *) (m : (V, W |> X)) : mcomp(liftS(Tensor(V, I); rres(X, lres(I, W)), rb(V, W, X, m); X); mT(V)) == rb(V, W, X, m) := hatb(V, I, rres(X, lres(I, W)), rb(V, W, X, m))
-let rc (V W X : *) (m : (V, W |> X)) : mcomp(evr(lres(I, W), X); rb(V, W, X, m), _) == mcomp(m; _, evl(I, W)) := rescell(r; mcomp(m; _, evl(I, W)))
-let teP (V W X : *) (m : (V, W |> X)) : n1(V, W, X, m) == at_arrows(V, W, X, m)
-  := N1t(e1(tb(V, W, X, m), rc(V, W, X, m), evr(I, V)), e2(m, evr(I, V), evl(I, W)))
+let rb_219 (V W X : *) (m : (V, W |> X)) : (V, I |> rres(X, lres(I, W))) := cutc(r; mcomp(m; _, evl(I, W)))
+let tb (V W X : *) (m : (V, W |> X)) : mcomp(liftS(Tensor(V, I); rres(X, lres(I, W)), rb_219(V, W, X, m); X); mT(V)) == rb_219(V, W, X, m) := hatb(V, I, rres(X, lres(I, W)), rb_219(V, W, X, m))
+let rc_219 (V W X : *) (m : (V, W |> X)) : mcomp(evr(lres(I, W), X); rb_219(V, W, X, m), _) == mcomp(m; _, evl(I, W)) := rescell(r; mcomp(m; _, evl(I, W)))
+let teP (V W X : *) (m : (V, W |> X)) : n1_219(V, W, X, m) == at_arrows(V, W, X, m)
+  := N1t(e1_219(tb(V, W, X, m), rc_219(V, W, X, m), evr(I, V)), e2(m, evr(I, V), evl(I, W)))
 let wq (V W X : *) (HC : LSP(V) == LTP(V)) (HD : abs(HC) == LQ(V)) (m : (V, W |> X)) : sm(V, W, X, m) == tm_e(V, W, X, m)
   := N1(c1d(rres(V, I), I, V, I, Tensor(V, I), lres(I, W), X, evr(I, V), mT(V), thP(V, W, X, m), ups(I; x0), ups(I; x1), i0, ups(I; x0), ups(I; x1), i0, HC, HD), teP(V, W, X, m))
 let wqd (V W X : *) (HC : LSP(V) == LTP(V)) (HD : abs(HC) == LQ(V)) (m : (V, W |> X)) : abs(wq(V, W, X, HC, HD, m)) == mixed(V, W, X, m)
@@ -198,7 +198,7 @@ let uX (V W : *) := ups(Mix(V, W); m)
 let qu (V W : *) (HC : LSP(V) == LTP(V)) (HD : abs(HC) == LQ(V)) : comp(qM(V, W), uM(V, W, HC, HD)) == id(Tensor(V, W))
   := tu(V, W, Tensor(V, W), comp(qM(V, W), uM(V, W, HC, HD)), id(Tensor(V, W)), trM(asm(uW(V, W), qM(V, W), uM(V, W, HC, HD)), trM(wm(qMb(V, W), uM(V, W, HC, HD)), trM(uMb(V, W, HC, HD), ide0(uW(V, W))))))
 -- q ; prod2 == can
-let qe (V W : *) : comp(qM(V, W), abs(prod2(V, W))) == can(V, W)
+let qe_219 (V W : *) : comp(qM(V, W), abs(prod2(V, W))) == can(V, W)
   := tu(V, W, Times(V, W), comp(qM(V, W), abs(prod2(V, W))), can(V, W), trM(asm(uW(V, W), qM(V, W), abs(prod2(V, W))), trM(wm(qMb(V, W), abs(prod2(V, W))), prod2_over(V, W))))
 
 let tKi {A B X : *} {f g : (A, B |> X)} {x y : f ->[1] g} {c c' : x == y} (e : abs(c) == abs(c')) : c == c' := tK(A, B, X, f, g, x, y, c, c', e)
@@ -208,13 +208,13 @@ coh d4 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c : x == y) (t : x -> 
 coh d5 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (c c' : x == y) (k : c == c') (t : x -> y) (d : abs(c) == t) (e : abs(c) == abs(c')) (q : tac(k) == e) : d3(k, d) == ttA(tsA(e), d)
 coh d6 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p q : x -> y) (d : p == q) (r : x -> y) (d' : r == q) : ttA(tsA(ttA(d, tsA(d'))), d) == d'
 coh d7 (A B X : *) (f g : (A, B |> X)) (x y : f ->[1] g) (p q : x -> y) (a b : p == q) (j : a == b) (c : p == q) (j' : b == c) : a == c
-coh rr (X Y : *) (f : X -> Y) : f == f
+coh rr_219 (X Y : *) (f : X -> Y) : f == f
 -- maps out of Mix(V, W) from a structure (n, c, d)
 let Lf (V W Z : *) (n : (V, W |> Z)) (c : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (d : abs(c) == mixed(V, W, Z, n)) : Mix(V, W) -> Z := liftS(Mix(V, W); Z, n, c, d; X)
-con L1 (V W Z : *) (n : (V, W |> Z)) (c : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (d d' : abs(c) == mixed(V, W, Z, n)) (q : d == d') : Lf(V, W, Z, n, c, d) == Lf(V, W, Z, n, c, d') := refl(Lf(V, W, Z, n, c, d))
-con L2 (V W Z : *) (n : (V, W |> Z)) (c : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (d : abs(c) == mixed(V, W, Z, n)) (c' : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (k : c == c') : Lf(V, W, Z, n, c, d) == Lf(V, W, Z, n, c', d3(k, d)) := L1(d4(d))
+con L1_219 (V W Z : *) (n : (V, W |> Z)) (c : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (d d' : abs(c) == mixed(V, W, Z, n)) (q : d == d') : Lf(V, W, Z, n, c, d) == Lf(V, W, Z, n, c, d') := refl(Lf(V, W, Z, n, c, d))
+con L2 (V W Z : *) (n : (V, W |> Z)) (c : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (d : abs(c) == mixed(V, W, Z, n)) (c' : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (k : c == c') : Lf(V, W, Z, n, c, d) == Lf(V, W, Z, n, c', d3(k, d)) := L1_219(d4(d))
 let LL (V W Z : *) (n : (V, W |> Z)) (c : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (d : abs(c) == mixed(V, W, Z, n)) (c' : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (d' : abs(c') == mixed(V, W, Z, n)) : Lf(V, W, Z, n, c, d) == Lf(V, W, Z, n, c', d')
-  := tr(L2(d, tKi(ttA(d, tsA(d')))), L1(d7(d5(d, tKEi(ttA(d, tsA(d')))), d6(d, d'))))
+  := tr(L2(d, tKi(ttA(d, tsA(d')))), L1_219(d7(d5(d, tKEi(ttA(d, tsA(d')))), d6(d, d'))))
 con L3 (V W Z : *) (n : (V, W |> Z)) (c : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (d : abs(c) == mixed(V, W, Z, n)) (n' : (V, W |> Z)) (e : n == n') : Lf(V, W, Z, n, c, d) == Lf(V, W, Z, n', J1(d, e), J1d(d, e))
   := LL(V, W, Z, n, c, d, J1(d, refl(n)), J1d(d, refl(n)))
 let U1P (V W Z : *) (n : (V, W |> Z)) (c : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (d : abs(c) == mixed(V, W, Z, n)) (n' : (V, W |> Z)) (c' : sm(V, W, Z, n') == tm_e(V, W, Z, n')) (d' : abs(c') == mixed(V, W, Z, n')) (e : n == n') : Lf(V, W, Z, n, c, d) == Lf(V, W, Z, n', c', d')
@@ -222,7 +222,7 @@ let U1P (V W Z : *) (n : (V, W |> Z)) (c : sm(V, W, Z, n) == tm_e(V, W, Z, n)) (
 -- the universal structure gives the identity
 let MX (V W : *) := Mix(V, W)
 let Lid (V W : *) : Lf(V, W, Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d)) == id(Mix(V, W))
-  := Unit{ Mix(V, W) | Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d) | [k k1 k2 k3 => Lf(V, W, Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d)) == k] | oneS(Mix(V, W); Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d); X), oneS(Mix(V, W); Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d); m), oneS(Mix(V, W); Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d); c), oneS(Mix(V, W); Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d); d) | rr(Lf(V, W, Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d))) }
+  := Unit{ Mix(V, W) | Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d) | [k k1 k2 k3 => Lf(V, W, Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d)) == k] | oneS(Mix(V, W); Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d); X), oneS(Mix(V, W); Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d); m), oneS(Mix(V, W); Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d); c), oneS(Mix(V, W); Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d); d) | rr_219(Lf(V, W, Mix(V, W), ups(Mix(V, W); m), ups(Mix(V, W); c), ups(Mix(V, W); d))) }
 -- for V with V (x) I == V x I every map out of Mix(V, W) is the lift of its composite
 let LfM (V W : *) (HC : LSP(V) == LTP(V)) (HD : abs(HC) == LQ(V)) (Z : *) (n : (V, W |> Z)) : Mix(V, W) -> Z := Lf(V, W, Z, n, wq(V, W, Z, HC, HD, n), wqd(V, W, Z, HC, HD, n))
 let etaM (V W : *) (HC : LSP(V) == LTP(V)) (HD : abs(HC) == LQ(V)) (Z : *) (h : MX(V, W) -> Z) : h == LfM(V, W, HC, HD, Z, mcomp(h; uX(V, W)))
@@ -242,11 +242,11 @@ let vv1 (T M : *) (q : T -> M) (P : *) (c : M == P) (cn : T -> P) (e : comp(q, a
 let kW (V W : *) (HC : LSP(V) == LTP(V)) (HD : abs(HC) == LQ(V)) : Times(V, W) -> Tensor(V, W) := comp(abs(eqsP(prod2(V, W))), uM(V, W, HC, HD))
 -- V (x) W == V x W along can
 let TW (V W : *) (HC : LSP(V) == LTP(V)) (HD : abs(HC) == LQ(V)) : Tensor(V, W) == Times(V, W)
-  := eqv(can(V, W), kW(V, W, HC, HD), vv0(Mix(V, W), Times(V, W), prod2(V, W), Tensor(V, W), uM(V, W, HC, HD), can(V, W), ue(V, W, HC, HD)), kW(V, W, HC, HD), tr(vv1(Tensor(V, W), Mix(V, W), qM(V, W), Times(V, W), prod2(V, W), can(V, W), qe(V, W), uM(V, W, HC, HD)), qu(V, W, HC, HD)))
+  := eqv(can(V, W), kW(V, W, HC, HD), vv0(Mix(V, W), Times(V, W), prod2(V, W), Tensor(V, W), uM(V, W, HC, HD), can(V, W), ue(V, W, HC, HD)), kW(V, W, HC, HD), tr(vv1(Tensor(V, W), Mix(V, W), qM(V, W), Times(V, W), prod2(V, W), can(V, W), qe_219(V, W), uM(V, W, HC, HD)), qu(V, W, HC, HD)))
 let TWo (V W : *) (HC : LSP(V) == LTP(V)) (HD : abs(HC) == LQ(V)) : abs(TW(V, W, HC, HD)) == can(V, W)
-  := eqvo(can(V, W), kW(V, W, HC, HD), vv0(Mix(V, W), Times(V, W), prod2(V, W), Tensor(V, W), uM(V, W, HC, HD), can(V, W), ue(V, W, HC, HD)), kW(V, W, HC, HD), tr(vv1(Tensor(V, W), Mix(V, W), qM(V, W), Times(V, W), prod2(V, W), can(V, W), qe(V, W), uM(V, W, HC, HD)), qu(V, W, HC, HD)))
+  := eqvo(can(V, W), kW(V, W, HC, HD), vv0(Mix(V, W), Times(V, W), prod2(V, W), Tensor(V, W), uM(V, W, HC, HD), can(V, W), ue(V, W, HC, HD)), kW(V, W, HC, HD), tr(vv1(Tensor(V, W), Mix(V, W), qM(V, W), Times(V, W), prod2(V, W), can(V, W), qe_219(V, W), uM(V, W, HC, HD)), qu(V, W, HC, HD)))
 -- the hypothesis holds if V (x) I == V x I along can, so for cores
-let hc (V : *) (C : Tensor(V, I) == Times(V, I)) (Cd : abs(C) == can(V, I)) : LSP(V) == LTP(V) := c0(rres(V, I), I, V, I, Tensor(V, I), evr(I, V), mT(V), TT(V, C, Cd), TTd(V, C, Cd), ups(I; x0), ups(I; x1), i0, ups(I; x0), ups(I; x1), i0)
+let hc (V : *) (C : Tensor(V, I) == Times(V, I)) (Cd : abs(C) == can(V, I)) : LSP(V) == LTP(V) := c0_219(rres(V, I), I, V, I, Tensor(V, I), evr(I, V), mT(V), TT(V, C, Cd), TTd(V, C, Cd), ups(I; x0), ups(I; x1), i0, ups(I; x0), ups(I; x1), i0)
 let hd (V : *) (C : Tensor(V, I) == Times(V, I)) (Cd : abs(C) == can(V, I)) : abs(hc(V, C, Cd)) == LQ(V) := c0d(rres(V, I), I, V, I, Tensor(V, I), evr(I, V), mT(V), TT(V, C, Cd), TTd(V, C, Cd), ups(I; x0), ups(I; x1), i0, ups(I; x0), ups(I; x1), i0)
 -- and if the generic arrow of V is |c|
 coh sq1 (E A B Z : *) (h : (A, B |> Z)) (f f' : E -> A) (u : f == f') (g g' : ( |> B)) (v : g -> g') : vcomp(mcomp(h; f, v), mcomp(h; abs(u), g')) == vcomp(mcomp(h; abs(u), g), mcomp(h; f', v))

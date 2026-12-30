@@ -17,21 +17,21 @@ import "core"
 -- T0 has the entries of a core: both T0 x I and T0 (x) I are I
 let u0 := uten(T0, I)
 let j0' : I -> Ten(T0, I) := mcomp(u0; t0, _)
-let k0_238 : Times(T0, I) -> Tensor(T0, I) := comp(pb(T0, I), j0')
+let k0_238 : Times(T0, I) -> Tensor(T0, I) := comp(pb_221(T0, I), j0')
 coh qa_238 (A B X : *) (u : (A, B |> X)) (p : ( |> A)) (Z : *) (h : X -> Z) : comp(mcomp(u; p, _), h) == mcomp(mcomp(h; u); p, _)
 coh qb (A B X : *) (u v : (A, B |> X)) (c : u == v) (p : ( |> A)) : mcomp(u; p, _) == mcomp(v; p, _)
 coh qc (A A' B X : *) (u : (A', B |> X)) (h h' : A -> A') (c : h == h') : mcomp(u; h, _) == mcomp(u; h', _)
 coh qd (A B X : *) (u : (A, B |> X)) : mcomp(u; id(A), _) == u
 let pr2T0 : proj2(T0, I) == prT2(I) := trM(pr2T(T0, I), trM(qc(prT2(I), eqT(T0, bang(T0), id(T0))), qd(prT2(I))))
-let jcb : comp(j0', comp(can(T0, I), pb(T0, I))) == id(I)
+let jcb : comp(j0', comp(can(T0, I), pb_221(T0, I))) == id(I)
   := tr(wl(j0', prb(T0, I, Ten(T0, I), hat(T0, I, T0, proj1(T0, I)), hat(T0, I, I, proj2(T0, I)))),
      tr(qa_238(u0, t0, hat(T0, I, I, proj2(T0, I))), tr(qb(hatb(T0, I, I, proj2(T0, I)), t0), tr(qb(pr2T0, t0), prT2b(I)))))
 let T0l : comp(k0_238, can(T0, I)) == id(Times(T0, I))
   := TM1(T0, I, Times(T0, I), comp(k0_238, can(T0, I)), id(Times(T0, I)), eqT(Times(T0, I), comp(comp(k0_238, can(T0, I)), pa(T0, I)), comp(id(Times(T0, I)), pa(T0, I))),
-       tr(asE(k0_238, can(T0, I), pb(T0, I)), tr(asE(pb(T0, I), j0', comp(can(T0, I), pb(T0, I))), tr(wl(pb(T0, I), jcb), tr(ruE(pb(T0, I)), sy(luE(pb(T0, I))))))))
+       tr(asE(k0_238, can(T0, I), pb_221(T0, I)), tr(asE(pb_221(T0, I), j0', comp(can(T0, I), pb_221(T0, I))), tr(wl(pb_221(T0, I), jcb), tr(ruE(pb_221(T0, I)), sy(luE(pb_221(T0, I))))))))
 let T0l' : mcomp(comp(can(T0, I), k0_238); u0) == u0
   := P2l(I, Ten(T0, I), mcomp(comp(can(T0, I), k0_238); u0), u0, tr(sy(qa_238(u0, t0, comp(can(T0, I), k0_238))),
-       tr(wl(j0', sy(asE(can(T0, I), pb(T0, I), j0'))), tr(sy(asE(j0', comp(can(T0, I), pb(T0, I)), j0')), tr(wr(jcb, j0'), luE(j0'))))))
+       tr(wl(j0', sy(asE(can(T0, I), pb_221(T0, I), j0'))), tr(sy(asE(j0', comp(can(T0, I), pb_221(T0, I)), j0')), tr(wr(jcb, j0'), luE(j0'))))))
 -- so a point of X is a point of its core
 let cpt_238 (X : *) (x : T0 -> X) : T0 -> Core(X) := liftS(Core(X); T0, x, k0_238, k0_238, T0l, T0l'; X)
 let cpti (X : *) (x : T0 -> X) : comp(cpt_238(X, x), incl(X)) == x := mt'(T0, Core(X), X, cpt_238(X, x), x, incl(X), liftS(Core(X); T0, x, k0_238, k0_238, T0l, T0l'; i))
@@ -93,7 +93,7 @@ coh cj3 (x y : *) (f g : x -> y) (a b : f -> g) (c : a == b) (f' : x -> y) (P : 
 let syp : cj(s0p, s1p, whiskR(ups(Ar_238; y), comp(sA, qA))) == ups(Ar_238; y)
   := tr2(cjE(ups(Ar_238; y), v0(T0, FA, f0, f1, fy), v1(T0, FA, f0, f1, fy), f0o, f1o),
      tr2(cj3(tr2(wR2(vy(T0, FA, f0, f1, fy), qA), fyo), f0o, f1o), cjiv0(f0o, f1o, ups(Ar_238; y))))
-let sAo : comp(sA, qA) == id(Ar_238) := tr(sy(VIu(T0, Ar_238, a0_238, a1_238, ups(Ar_238; y), comp(sA, qA), s0p, s1p, syp)), VIu(T0, Ar_238, a0_238, a1_238, ups(Ar_238; y), id(Ar_238), ruE(a0_238), ruE(a1_238), cjr(ups(Ar_238; y))))
+let sAo : comp(sA, qA) == id(Ar_238) := tr(sy(VIu_184(T0, Ar_238, a0_238, a1_238, ups(Ar_238; y), comp(sA, qA), s0p, s1p, syp)), VIu_184(T0, Ar_238, a0_238, a1_238, ups(Ar_238; y), id(Ar_238), ruE(a0_238), ruE(a1_238), cjr(ups(Ar_238; y))))
 -- every point of the core of the free arrow is merely one of its ends
 let atend : Core(Ar_238) -> EM := rho(Bd, Ar_238, ends, sA)
 let atendo : comp(atend, comp(ups(EM; p), incl(Ar_238))) == incl(Ar_238) := rhoo(Bd, Ar_238, ends, sA, sAo)

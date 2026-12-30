@@ -11,7 +11,7 @@ check" below. Findings and measurements are in
 cargo build --release
 ./target/release/kcheck vignettes/05-nat.ktt          # one line per item
 ./target/release/kcheck --quiet vignettes/*.ktt       # failures and totals only
-./target/release/kcheck --quiet vignettes/own-prelude/{client,order}.ktt   # `import "core"` reads no file
+./target/release/kcheck --quiet vignettes/own-prelude/{client,order,names}.ktt   # `import "core"` reads no file; a name has one meaning
 ./target/release/kcheck --md FILE                     # a markdown table
 ./target/release/kcheck --rocq OUT.rx FILE...          # export the items for the second check
 ./target/release/kcheck --raw-print FILE                 # errors print elaborated heads in full (no folding)
@@ -382,8 +382,8 @@ legs in another order than on the sheet.
   if it is on cubes, is derived from (fill): `cubes`, `cubes_over` in vignette 209. (E′), a full
   map with a section on the core is invertible, is derived from (cubes): `full_eq`,
   `full_eq_over` in vignette 224, the last of seven files. `symbol` declares an operation symbol,
-  and is allowed in `core.ktt` only. A name that the user has defined before the import
-  keeps the user's meaning. That file is read after the checker's own
+  and is allowed in `core.ktt` only. Its names come to the user's file as from
+  any import, so the import is refused if the user has given one of them another meaning. That file is read after the checker's own
   prelude, with no definition of the user in scope (`vignettes/own-prelude/`). `U(Z; Ψ)` is the family z ↦ U(Ψ_z) over
   Core(Z), for a signature Ψ = `First{…}` or `Last{…}` in the objects over
   Core(Z). Its first entries are W : ⋆ and p : W → Core(Z). Every source must be
@@ -513,7 +513,11 @@ end S
 - Errors print terms as the definitions the author applied (`hc_plus(a, b)`), and a failed side condition reports both supports, the failed clause, and whether the reversed type is accepted (Q2.3, `notes/surface-decisions.md`).
 - Heads take their locally maximal variables as explicit arguments; the
   others are inferred (spec Q1.2 B). `let` parameters in `{…}` are implicit.
-- Distinct names, no shadowing (Q1.1). Composition is diagrammatic (Q0.1).
+- Distinct names, no shadowing (Q1.1). A second definition of a name is refused, and the
+  message says in which file the first one is. This holds for imported names too, so two
+  files that give one name different meanings cannot be imported together. The same
+  definition again is allowed. In the vignettes a name that was taken has the number of its
+  file added, as `cm_184` for the `cm` of vignette 184 (S199). Composition is diagrammatic (Q0.1).
 - Former arguments are grouped with `;`, e.g. `beta(N; N, m, succ; top; z)`
   is β of the initial model N at the model (N, m, succ), apex top, body z.
 - Surface producers (S73(a), `notes/surface-producers.md`; untrusted: the

@@ -3,7 +3,7 @@
 -- map d : Core(X) -> X, whose value at x is the object of arrows of the fibre over x. TQ is the
 -- pullback of its total object along N -> X. That map comes from recursion into Core(X):
 --   d lifts to Core(X), because Core(X) carries its own inverse k of can (dC);
---   z lifts, because the terminal object has such a k (kT0, kc, ck), by (prod) with no factors.
+--   z lifts, because the terminal object has such a k (kT0, kc_229, ck_229), by (prod) with no factors.
 -- Vignette 207 uses such a family. Its data of the shift are built in vignettes 230 to 233.
 import "186-truncations-of-an-object.ktt"
 import "core"
@@ -11,8 +11,8 @@ let I := Interval()
 -- Part 1: the signature
 let ZF (C : *) := First{ (X : *) (F : Fib(X)) (z : T0 -> X) (oz : z over family(T0; C, bang(C), kal(C), ko(C), kl(C), kc(C), kj(C), kk(C))) (d : Core(X) -> X) (o : d over U(X; Last{ (W : *) (p : W -> Core(X)) (a : (W, I |> Pb(F.p, incl(X)))) (oa : mcomp(ups(Pb(F.p, incl(X)); s); a) == mcomp(p; proj1(W, I))) })) }
 let zX (C : *) := car(ZF(C); X)
-let zE (C : *) := car(ZF(C); F.E)
-let cbP (C : *) : zE(C) -> zX(C) := ups(ZF(C); F.p)
+let zE_229 (C : *) := car(ZF(C); F.E)
+let cbP (C : *) : zE_229(C) -> zX(C) := ups(ZF(C); F.p)
 let zz0 (C : *) : T0 -> zX(C) := ups(ZF(C); z)
 let zd (C : *) : Core(zX(C)) -> zX(C) := ups(ZF(C); d)
 -- the total object of the family over Core(X), and the object of arrows of its fibres
@@ -51,11 +51,11 @@ coh ev1 (R V Z T : *) (h k : T -> R) (c : h == k) (e : (R, V |> Z)) (u : (T, V |
 let pt2 (V Z : *) (u v : (T0, V |> Z)) (c : mcomp(u; pt0, _) == mcomp(v; pt0, _)) : u == v
   := ev1(ptE(rres(Z, V), cutc(r; u), cutc(r; v), tr0(sy0(ptR(V, Z, mcomp(v; pt0, _), mcomp(cutc(r; u); pt0), pv1[T0, rres(Z, V), V, Z, pt0, cutc(r; u), evr(V, Z), u, rescell(r; u), mcomp(v; pt0, _), c])), ptR(V, Z, mcomp(v; pt0, _), mcomp(cutc(r; v); pt0), pv1[T0, rres(Z, V), V, Z, pt0, cutc(r; v), evr(V, Z), v, rescell(r; v), mcomp(v; pt0, _), refl(mcomp(v; pt0, _))]))), rescell(r; u), rescell(r; v))
 let parT (V : *) (x y : V -> T0) (f g : x -> y) : f == g := parA(T0, V, x, y, f, g)
-let whTr (A B V : *) (h : V -> Times(A, B)) := mfw(refl(comp(h, ups(Times(A, B); a))), refl(comp(h, ups(Times(A, B); b))), ccf(A, B, T0, bang(A), bang(B)))
+let whTr (A B V : *) (h : V -> Times(A, B)) := mfw_184(refl(comp(h, ups(Times(A, B); a))), refl(comp(h, ups(Times(A, B); b))), ccf_184(A, B, T0, bang(A), bang(B)))
 -- two maps into A x B with the same factors are equal
 let tmE (A B V : *) (h h' : V -> Times(A, B)) (qa : comp(h, ups(Times(A, B); a)) == comp(h', ups(Times(A, B); a))) (qb : comp(h, ups(Times(A, B); b)) == comp(h', ups(Times(A, B); b))) : h == h'
-  := tr(sy(mu(A, B, T0, bang(A), bang(B), V, comp(h, ups(Times(A, B); a)), comp(h, ups(Times(A, B); b)), whTr(A, B, V, h), h, refl(comp(h, ups(Times(A, B); a))), refl(comp(h, ups(Times(A, B); b))), parT(V, comp(comp(h, ups(Times(A, B); a)), bang(A)), comp(comp(h, ups(Times(A, B); b)), bang(B)), mfw(refl(comp(h, ups(Times(A, B); a))), refl(comp(h, ups(Times(A, B); b))), ccf(A, B, T0, bang(A), bang(B))), whTr(A, B, V, h)))),
-        mu(A, B, T0, bang(A), bang(B), V, comp(h, ups(Times(A, B); a)), comp(h, ups(Times(A, B); b)), whTr(A, B, V, h), h', sy(qa), sy(qb), parT(V, comp(comp(h, ups(Times(A, B); a)), bang(A)), comp(comp(h, ups(Times(A, B); b)), bang(B)), mfw(sy(qa), sy(qb), ccf(A, B, T0, bang(A), bang(B))), whTr(A, B, V, h))))
+  := tr(sy(mu_184(A, B, T0, bang(A), bang(B), V, comp(h, ups(Times(A, B); a)), comp(h, ups(Times(A, B); b)), whTr(A, B, V, h), h, refl(comp(h, ups(Times(A, B); a))), refl(comp(h, ups(Times(A, B); b))), parT(V, comp(comp(h, ups(Times(A, B); a)), bang(A)), comp(comp(h, ups(Times(A, B); b)), bang(B)), mfw_184(refl(comp(h, ups(Times(A, B); a))), refl(comp(h, ups(Times(A, B); b))), ccf_184(A, B, T0, bang(A), bang(B))), whTr(A, B, V, h)))),
+        mu_184(A, B, T0, bang(A), bang(B), V, comp(h, ups(Times(A, B); a)), comp(h, ups(Times(A, B); b)), whTr(A, B, V, h), h', sy(qa), sy(qb), parT(V, comp(comp(h, ups(Times(A, B); a)), bang(A)), comp(comp(h, ups(Times(A, B); b)), bang(B)), mfw_184(sy(qa), sy(qb), ccf_184(A, B, T0, bang(A), bang(B))), whTr(A, B, V, h))))
 let iTm := ups(Tensor(T0, I); m)
 let iT : I -> Tensor(T0, I) := mcomp(iTm; pt0, _)
 let kT0 : Times(T0, I) -> Tensor(T0, I) := comp(ups(Times(T0, I); b), iT)
@@ -74,22 +74,22 @@ let wCE (B : *) : mcomp(wC(B); pt0) == cutc(r; id(B))
   := tr0(wk3(ptx, tr(sy(asE(bang(Pnt), bang(T0), bk)), tr(wr(eqT(Pnt, comp(bang(Pnt), bang(T0)), bang(Pnt)), bk), bkE)), otP(rres(B, B), cutc(r; id(B)))), tr0(wk4(ptx, otP(rres(B, B), cutc(r; id(B)))), tr0(sy0(agree0(Pnt, rres(B, B), ptx, otP(rres(B, B), cutc(r; id(B))))), liftS(Pnt; rres(B, B), cutc(r; id(B)); x))))
 let pj2E (B : *) : mcomp(proj2(T0, B); pt0, _) == id(B) := pj1(wCE(B), rescell(r; id(B)))
 -- k is inverse to can
-let c2 : Tensor(T0, I) -> I := liftS(Tensor(T0, I); I, proj2(T0, I); X)
+let c2_229 : Tensor(T0, I) -> I := liftS(Tensor(T0, I); I, proj2(T0, I); X)
 let cmT (A B X Z : *) (u : (A, B |> X)) (g : X -> Z) := Nat{ O | X | [t ; k => (A, B |> t)] | Z | g | u }
 let agT (A B X Z : *) (u : (A, B |> X)) (g : X -> Z) : cmT(A, B, X, Z, u, g) == mcomp(g; u) := Nat{ O | X | [t ; k => cmT(A, B, X, t, u, k) == mcomp(k; u)] | Z | g | trB(NatB{ O | X | [t ; k => (A, B |> t)] | u }, syB(ruB(u))) }
-let c2m : mcomp(c2; iTm) == proj2(T0, I) := trB(syB(agT(T0, I, Tensor(T0, I), I, iTm, c2)), liftS(Tensor(T0, I); I, proj2(T0, I); m))
-let canb : comp(can(T0, I), ups(Times(T0, I); b)) == c2 := nt'(T0, Tensor(T0, I), Times(T0, I), I, liftS(Tensor(T0, I); T0, proj1(T0, I); X), ups(Times(T0, I); a), can(T0, I), liftS(Times(T0, I); Tensor(T0, I), liftS(Tensor(T0, I); T0, proj1(T0, I); X), c2, abs(top_eq(Tensor(T0, I), comp(liftS(Tensor(T0, I); T0, proj1(T0, I); X), bang(T0)), comp(c2, bang(I)))); a), c2, ups(Times(T0, I); b), liftS(Times(T0, I); Tensor(T0, I), liftS(Tensor(T0, I); T0, proj1(T0, I); X), c2, abs(top_eq(Tensor(T0, I), comp(liftS(Tensor(T0, I); T0, proj1(T0, I); X), bang(T0)), comp(c2, bang(I)))); b))
-coh plg (A B X Z : *) (u : (A, B |> X)) (g : X -> Z) (v : (A, B |> Z)) (c : mcomp(g; u) == v) (x : ( |> A)) (f : B -> Z) (d : mcomp(v; x, _) == f) : comp(mcomp(u; x, _), g) == f
-let iTc : comp(iT, c2) == id(I) := plg(c2m, pj2E(I))
+let c2m : mcomp(c2_229; iTm) == proj2(T0, I) := trB(syB(agT(T0, I, Tensor(T0, I), I, iTm, c2_229)), liftS(Tensor(T0, I); I, proj2(T0, I); m))
+let canb : comp(can(T0, I), ups(Times(T0, I); b)) == c2_229 := nt'(T0, Tensor(T0, I), Times(T0, I), I, liftS(Tensor(T0, I); T0, proj1(T0, I); X), ups(Times(T0, I); a), can(T0, I), liftS(Times(T0, I); Tensor(T0, I), liftS(Tensor(T0, I); T0, proj1(T0, I); X), c2_229, abs(top_eq(Tensor(T0, I), comp(liftS(Tensor(T0, I); T0, proj1(T0, I); X), bang(T0)), comp(c2_229, bang(I)))); a), c2_229, ups(Times(T0, I); b), liftS(Times(T0, I); Tensor(T0, I), liftS(Tensor(T0, I); T0, proj1(T0, I); X), c2_229, abs(top_eq(Tensor(T0, I), comp(liftS(Tensor(T0, I); T0, proj1(T0, I); X), bang(T0)), comp(c2_229, bang(I)))); b))
+coh plg_229 (A B X Z : *) (u : (A, B |> X)) (g : X -> Z) (v : (A, B |> Z)) (c : mcomp(g; u) == v) (x : ( |> A)) (f : B -> Z) (d : mcomp(v; x, _) == f) : comp(mcomp(u; x, _), g) == f
+let iTc : comp(iT, c2_229) == id(I) := plg_229(c2m, pj2E(I))
 let iTb : comp(iT, comp(can(T0, I), ups(Times(T0, I); b))) == id(I) := tr(wl(iT, canb), iTc)
-let kc : comp(kT0, can(T0, I)) == id(Times(T0, I))
+let kc_229 : comp(kT0, can(T0, I)) == id(Times(T0, I))
   := tmE(T0, I, Times(T0, I), comp(kT0, can(T0, I)), id(Times(T0, I)), eqT(Times(T0, I), comp(comp(kT0, can(T0, I)), ups(Times(T0, I); a)), comp(id(Times(T0, I)), ups(Times(T0, I); a))),
        tr(asE(kT0, can(T0, I), ups(Times(T0, I); b)), tr(asE(ups(Times(T0, I); b), iT, comp(can(T0, I), ups(Times(T0, I); b))), tr(wl(ups(Times(T0, I); b), iTb), tr(ruE(ups(Times(T0, I); b)), sy(luE(ups(Times(T0, I); b))))))))
 coh plm (A B X Z : *) (u : (A, B |> X)) (g : X -> Z) (x : ( |> A)) (f : B -> Z) (d : comp(mcomp(u; x, _), g) == f) : mcomp(mcomp(g; u); x, _) == f
-let ck : mcomp(comp(can(T0, I), kT0); iTm) == iTm
+let ck_229 : mcomp(comp(can(T0, I), kT0); iTm) == iTm
   := pt2(I, Tensor(T0, I), mcomp(comp(can(T0, I), kT0); iTm), iTm, plm(tr(wl(iT, sy(asE(can(T0, I), ups(Times(T0, I); b), iT))), tr(sy(asE(iT, comp(can(T0, I), ups(Times(T0, I); b)), iT)), tr(wr(iTb, iT), luE(iT))))))
 -- so a point of X is a point of Core(X), and d lifts since Core(X) has its own k
-let z0C (C : *) : T0 -> Core(zX(C)) := liftS(Core(zX(C)); T0, zz0(C), kT0, kT0, kc, ck; X)
+let z0C (C : *) : T0 -> Core(zX(C)) := liftS(Core(zX(C)); T0, zz0(C), kT0, kT0, kc_229, ck_229; X)
 -- recursion from N to Core(X), and the family over N
 let gC (C : *) : N -> Core(zX(C)) := nto(Core(zX(C)), z0C(C), dC(C))
 let gX (C : *) : N -> zX(C) := comp(gC(C), incl(zX(C)))

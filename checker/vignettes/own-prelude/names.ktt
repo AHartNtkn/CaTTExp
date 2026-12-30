@@ -1,0 +1,11 @@
+-- A name has one meaning. A second definition of it is refused, also when the
+-- first one is imported (S199). The same definition again is allowed.
+import "core"
+coh two (X Y : *) (f : X -> Y) (Z : *) (g : Y -> Z) : X -> Z
+fail coh two (X Y : *) (f : X -> Y) (Z : *) (g : Y -> Z) (W : *) (h : Z -> W) : X -> W
+fail coh comp (X Y : *) (f : X -> Y) (Z : *) (g : Y -> Z) (W : *) (h : Z -> W) : X -> W
+fail coh Core (X Y : *) (f : X -> Y) (Z : *) (g : Y -> Z) : X -> Z
+coh comp (A B : *) (u : A -> B) (C : *) (v : B -> C) : A -> C
+let L (X : *) : * := Core(X)
+let L (Y : *) : * := Core(Y)
+check "two is still the first one" (X Y : *) (f : X -> Y) : X -> Top := two(f, bang(Y))

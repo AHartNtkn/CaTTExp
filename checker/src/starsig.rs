@@ -60,28 +60,28 @@ pub(crate) struct Places {
 }
 
 impl Checker {
-    pub(crate) fn sig_stars(&self, b: BrepId) -> Vec<Star> {
-        match self.st.breps.get(b) {
-            Brep::Sig(_, _, _, st) => st.clone(),
+    pub(crate) fn sig_stars(&self, b: StructureId) -> Vec<Star> {
+        match self.st.structures.get(b) {
+            Structure::Sig(_, _, _, st) => st.clone(),
             _ => vec![],
         }
     }
     /// the components of a morphism over the signature
-    pub(crate) fn sig_comps(&self, b: BrepId) -> Vec<Comp> {
-        match self.st.breps.get(b) {
-            Brep::Sig(_, es, _, st) => comps(st, es.len()),
+    pub(crate) fn sig_comps(&self, b: StructureId) -> Vec<Comp> {
+        match self.st.structures.get(b) {
+            Structure::Sig(_, es, _, st) => comps(st, es.len()),
             _ => vec![],
         }
     }
     /// the number of components at the entries before the part j
-    pub(crate) fn sig_ncomps(&self, b: BrepId, j: usize) -> usize {
+    pub(crate) fn sig_ncomps(&self, b: StructureId, j: usize) -> usize {
         self.sig_comps(b).iter().filter(|c| matches!(c, Comp::Part(k) | Comp::El(k, _) if *k < j)).count()
     }
 
     /// the maps between objects of a morphism with the components h: at each
     /// carrier, and at each total object of a family
-    pub(crate) fn sig_maps(&self, b: BrepId, h: &[TmId]) -> Vec<Option<TmId>> {
-        let Brep::Sig(_, es, _, _) = self.st.breps.get(b) else { return vec![] };
+    pub(crate) fn sig_maps(&self, b: StructureId, h: &[TmId]) -> Vec<Option<TmId>> {
+        let Structure::Sig(_, es, _, _) = self.st.structures.get(b) else { return vec![] };
         let mut out = vec![None; es.len()];
         for (i, c) in self.sig_comps(b).iter().enumerate() {
             if let (Comp::Part(j) | Comp::El(j, 0), true) = (*c, i < h.len()) {
@@ -121,7 +121,7 @@ impl Checker {
     }
 
     /// the term of ⋆ whose total object is the source of the part j
-    pub(crate) fn star_source(&self, b: BrepId, j: usize) -> Option<Val> {
+    pub(crate) fn star_source(&self, b: StructureId, j: usize) -> Option<Val> {
         match &star_at(&self.sig_stars(b), j)?.k {
             StarK::OverV(w) | StarK::OverV1(w) => Some(w.clone()),
             StarK::Cell(_, f, g, _) | StarK::Cell1(f, g, _) => {
@@ -420,7 +420,7 @@ impl Checker {
 
     /// The type of the component k at El: E_σ ≡ h_X ; E_τ over σ_X, as a map
     /// with its cell and inverse data
-    pub(crate) fn el_comp_ty(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], at: usize, k: usize) -> R<TyId> {
+    pub(crate) fn el_comp_ty(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: &[TmId], at: usize, k: usize) -> R<TyId> {
         let (e, p) = (sg[at], sg[at + 1]);
         let (e2, p2) = (tau[at], tau[at + 1]);
         let x2 = self.el_carrier(tau[at - 1])?;
@@ -565,7 +565,7 @@ impl Checker {
     /// p and f of a pullback E ×_X S
     pub(crate) fn pull_args(&mut self, w: TmId) -> Option<(TmId, TmId)> {
         let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(w).clone() else { return None };
-        let Brep::Sig(true, es, _, st) = self.st.breps.get(b).clone() else { return None };
+        let Structure::Sig(true, es, _, st) = self.st.structures.get(b).clone() else { return None };
         if !a.is_empty() || !st.is_empty() || es.len() != 4 {
             return None;
         }

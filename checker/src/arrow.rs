@@ -31,7 +31,7 @@ type R<T> = Result<T, String>;
 
 impl Checker {
     /// I := ⟦D¹⟧ = μ(X, x₀ : ( ▸ X), x₁ : ( ▸ X), i : x₀ → x₁)
-    pub(crate) fn interval(&mut self) -> R<BrepId> {
+    pub(crate) fn interval(&mut self) -> R<StructureId> {
         let star = self.st.star;
         let x = self.st.tm(Tm::BVar(0, 0));
         let pt = self.st.multi(vec![], x);
@@ -39,8 +39,8 @@ impl Checker {
         let ity = self.st.arr(pt, x0, x1);
         let es = vec![Entry { ty: star }, Entry { ty: pt }, Entry { ty: pt }, Entry { ty: ity }];
         let b = self.sig_mk(false, es);
-        self.st.brep_names.entry(b).or_insert(vec!["X".into(), "x0".into(), "x1".into(), "i".into()]);
-        self.check_brep(b)?;
+        self.st.structure_names.entry(b).or_insert(vec!["X".into(), "x0".into(), "x1".into(), "i".into()]);
+        self.check_structure(b)?;
         self.sig_table(b)?;
         Ok(b)
     }
@@ -63,7 +63,7 @@ impl Checker {
     }
 
     /// c[x]: entry x (1 = x₀, 2 = x₁, 3 = i) of I put into the slot k of c
-    pub(crate) fn arrow_end(&mut self, bi: BrepId, c: TmId, k: u32, x: u32) -> R<TmId> {
+    pub(crate) fn arrow_end(&mut self, bi: StructureId, c: TmId, k: u32, x: u32) -> R<TmId> {
         let mut tc = self.infer(c)?;
         // c a multimap, or a cell between multimaps (j ≥ 1)
         while self.op_parts(tc).is_none() {
@@ -133,7 +133,7 @@ impl Checker {
     }
 
     /// the arrow's three cells, for c with κ₀, κ₁: their types
-    pub(crate) fn arrow_cells_ty(&mut self, bi: BrepId, c: TmId, k: u32, p: TmId, q: TmId, r: TmId, tp: TyId, tr: TyId, k0: TmId, k1: TmId) -> R<(TyId, TyId, TyId)> {
+    pub(crate) fn arrow_cells_ty(&mut self, bi: StructureId, c: TmId, k: u32, p: TmId, q: TmId, r: TmId, tp: TyId, tr: TyId, k0: TmId, k1: TmId) -> R<(TyId, TyId, TyId)> {
         let c0 = self.arrow_end(bi, c, k, 1)?;
         let c1 = self.arrow_end(bi, c, k, 2)?;
         let ci = self.arrow_end(bi, c, k, 3)?;
@@ -409,7 +409,7 @@ impl Checker {
     /// Returns X⃗ with A, the slot k of I, the sphere of [p, q, r] (its
     /// pairs, ending in (s, t)), and the type of p, of q, of r, and of
     /// [p, q, r].
-    fn arrow_frame1(&mut self, bi: BrepId, f: &[TmId]) -> R<(Vec<TmId>, u32, Vec<(TmId, TmId)>, [TyId; 4])> {
+    fn arrow_frame1(&mut self, bi: StructureId, f: &[TmId]) -> R<(Vec<TmId>, u32, Vec<(TmId, TmId)>, [TyId; 4])> {
         let (s, t, p, q, r) = (f[0], f[1], f[2], f[3], f[4]);
         let ts = self.infer(s)?;
         let tt = self.infer(t)?;
@@ -460,7 +460,7 @@ impl Checker {
     }
 
     /// c[i] moved along κ₀ : c[0] ≡ p and κ₁ : c[1] ≡ q, at j ≥ 1
-    fn arrow_mv1(&mut self, bi: BrepId, objs: &[TmId], k: u32, pairs: &[(TmId, TmId)], c: TmId, p: TmId, k0: TmId, q: TmId, k1: TmId) -> R<TmId> {
+    fn arrow_mv1(&mut self, bi: StructureId, objs: &[TmId], k: u32, pairs: &[(TmId, TmId)], c: TmId, p: TmId, k0: TmId, q: TmId, k1: TmId) -> R<TmId> {
         let n = objs.len() as u32 - 1;
         let mut args = objs.to_vec();
         for &(x, y) in pairs {
@@ -605,7 +605,7 @@ impl Checker {
     }
 
     /// the three cells' types at j = 1, for c with κ₀, κ₁
-    fn arrow_cells_ty1(&mut self, bi: BrepId, f: &[TmId], c: TmId, k0: Option<TmId>, k1: Option<TmId>) -> R<(TyId, TyId, Option<TyId>)> {
+    fn arrow_cells_ty1(&mut self, bi: StructureId, f: &[TmId], c: TmId, k0: Option<TmId>, k1: Option<TmId>) -> R<(TyId, TyId, Option<TyId>)> {
         let (objs, kk, pairs, [tp, tq, tr, _]) = self.arrow_frame1(bi, f)?;
         let c0 = self.arrow_end(bi, c, kk, 1)?;
         let c1 = self.arrow_end(bi, c, kk, 2)?;
@@ -621,7 +621,7 @@ impl Checker {
         Ok((t0, t1, ti))
     }
 
-    fn infer_arrow1(&mut self, k: SgK, bi: BrepId, a: &[TmId]) -> R<TyId> {
+    fn infer_arrow1(&mut self, k: SgK, bi: StructureId, a: &[TmId]) -> R<TyId> {
         let f = a[..5].to_vec();
         let (_, _, _, [_, _, _, cty]) = self.arrow_frame1(bi, &f)?;
         let lift = self.st.tm(Tm::Sg(SgK::ArrL, bi, f.clone()));
@@ -690,7 +690,7 @@ impl Checker {
         Ok(vec![cv, k0v, k1v, kiv])
     }
 
-    pub(crate) fn infer_arrow(&mut self, k: SgK, b: BrepId, a: &[TmId]) -> R<TyId> {
+    pub(crate) fn infer_arrow(&mut self, k: SgK, b: StructureId, a: &[TmId]) -> R<TyId> {
         let bi = self.interval()?;
         if b != bi {
             return Err("(arrow) is over the interval I".into());

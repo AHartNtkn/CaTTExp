@@ -87,6 +87,6 @@ Each move compares two cells X, Y over a generic context that contracts, and the
 4. The reversed arrow and its two composites (Lemma 2, Proposition 3), then (eqv), which vignette 127 has for the first gap. This is Theorem A.
 5. In the checker: the two reductions above, with the term of step 4 in the place of Inv(ev₁).
 
-None of these is written yet. Step 1 and the first half of step 2 do not need (E′). Theorem GT′ (`grpd-k-cotensor.md` §4) is not needed: `inner-gap-without-globes.md` replaces it.
+Written so far, from step 1: the free arrow has no arrow from its end back to its start (vignette 237, `noback`; the arrow is in the last gap). Nothing else is written yet. Step 1 and the first half of step 2 do not need (E′). Theorem GT′ (`grpd-k-cotensor.md` §4) is not needed: `inner-gap-without-globes.md` replaces it.
 
 **`grpd_k` for k ≥ 2.** [checker-grpd-k.md](checker-grpd-k.md).

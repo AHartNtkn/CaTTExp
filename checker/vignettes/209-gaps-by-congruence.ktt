@@ -1,0 +1,59 @@
+-- kcheck: surface
+-- Vignette 209 (S66, S73, notes/surface-producers.md §6). Gaps at ==, and gaps
+-- that one coherence does not close: a name or a construction at arguments that
+-- are only rebracketed, and a given cell whose ends are composites. The terms are
+-- written with no associator. Each cell that is put in is in the term.
+import "prelude.ktt"
+
+-- 1. cells of type ==, at their ends and inside them
+check "an end of a cell ==" (x0 x1 : *) (f : x0 -> x1) (x2 : *) (g : x1 -> x2) (x3 : *) (h : x2 -> x3) (k : x0 -> x3) (e : comp(comp(f, g), h) == k)
+  : comp(f, comp(g, h)) == k := e
+check "both ends" (x0 x1 : *) (f : x0 -> x1) (x2 : *) (g : x1 -> x2) (x3 : *) (h : x2 -> x3) (k : x0 -> x3) (e : comp(comp(f, g), h) == k)
+  : comp(f, comp(g, h)) == comp(k, id(x3)) := e
+check "== between 2-cells" (x0 x1 : *) (f : x0 -> x1) (x2 : *) (g : x1 -> x2) (x3 : *) (h : x2 -> x3) (k : x0 -> x3) (a b : comp(comp(f, g), h) -> k) (e : a == b)
+  : vcomp(assoc'(f,g,h), a) == vcomp(assoc'(f,g,h), b) := e
+
+-- 2. names at rebracketed arguments
+opaque Twice
+let twice {x : *} (f : x -> x) : x -> x := comp(f, f)
+let same {x : *} {f g : x -> x} (a : f -> g) : f -> g := a
+end Twice
+check "a name" (x : *) (f g h : x -> x)
+    (a : twice(comp(comp(f, g), h)) -> twice(comp(comp(f, g), h)))
+  : twice(comp(f, comp(g, h))) -> twice(comp(f, comp(g, h)))
+  := a
+check "a name, at ==" (x : *) (f g h : x -> x)
+  : twice(comp(f, comp(g, h))) == twice(comp(comp(f, g), h)) := ?
+check "a name in a composite" (x : *) (f g h : x -> x)
+  : comp(f, twice(comp(f, comp(g, h)))) -> comp(comp(f, twice(comp(comp(f, g), h))), id(x)) := ?
+check "a name in a name" (x : *) (f g h : x -> x)
+  : twice(comp(f, twice(comp(f, comp(g, h))))) == twice(comp(comp(f, twice(comp(comp(f, g), h))), id(x))) := ?
+check "a name of a cell" (x : *) (f g h k : x -> x) (a : f -> g) (b : g -> h) (c : h -> k)
+  : same(vcomp(vcomp(a, b), c)) == same(vcomp(a, vcomp(b, c))) := ?
+fail "other arguments" (x : *) (f g : x -> x) : twice(f) == twice(g) := ?
+fail "arguments in another order" (x : *) (f g : x -> x) (e : twice(comp(f,g)) == g) : twice(comp(g, f)) == g := e
+
+-- 3. names with arguments whose type mentions an argument before them
+opaque Dep
+let nn {x : *} (f : x -> x) (a : f -> f) : x -> x := comp(f, f)
+let mm {x y : *} (f : x -> y) (a : f -> f) : a -> a := id3(a)
+let m3 {x y : *} (f g : x -> y) (a : f -> g) : x -> y := f
+end Dep
+check "dependent argument" (x : *) (f g h : x -> x) (a : comp(comp(f, g), h) -> comp(comp(f, g), h))
+  : nn(comp(comp(f, g), h), a) == nn(comp(f, comp(g, h)), a) := ?
+check "dependent, type changes" (x : *) (f g h : x -> x) (a : comp(comp(f, g), h) -> comp(comp(f, g), h))
+  : a -> a := mm(comp(f, comp(g, h)), a)
+check "m3" (x : *) (f g h k : x -> x) (a : comp(comp(f, g), h) -> k)
+  : m3(comp(comp(f, g), h), k, a) == m3(comp(f, comp(g, h)), k, a) := ?
+
+-- 4. gaps below the top boundary, at a cell whose own ends are composites
+check "dependent nonloop" (x : *) (f g h k : x -> x) (a : comp(comp(f, g), h) -> k) (e : a -> a)
+  : vcomp(assoc'(f,g,h), a) -> vcomp(assoc'(f,g,h), a) := whiskL3(assoc'(f,g,h), e)
+check "below" (x : *) (f g h k : x -> x) (a b : comp(comp(f, g), h) -> k) (e : a -> b)
+  : vcomp(assoc'(f,g,h), a) -> vcomp(assoc'(f,g,h), b) := e
+check "below, triangle" (x : *) (f g : x -> x) (k : x -> x) (a b : comp(f, g) -> k) (e : a -> b)
+  : vcomp(lu(comp(f,g)), a) -> vcomp(lu(comp(f,g)), b) := e
+check "under a cell of a loop" (x : *) (f : x -> x) (a : f -> f) (e : a -> a)
+  : vcomp(lu(f), a) -> vcomp(lu(f), a) := e
+check "loop, composite end" (x : *) (f g : x -> x) (a : comp(f, g) -> comp(f, g)) (e : a -> a)
+  : vcomp(lu(comp(f,g)), a) -> vcomp(lu(comp(f,g)), a) := e

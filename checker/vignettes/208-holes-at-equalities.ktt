@@ -1,0 +1,38 @@
+-- Vignette 208 (S73, notes/surface-producers.md §6). Holes at ==, holes between
+-- maps with several inputs, and holes in the arguments of the constructions.
+-- Each is filled with one coherence, or a congruence of coherences (gap.rs).
+-- The fails are cells between which there is a choice, or nothing.
+import "prelude.ktt"
+coh trn (x y : *) (f g h : x -> y) (a : f == g) (b : g == h) : f == h
+coh tr2 (x y : *) (f g : x -> y) (a : f == g) (h : x -> y) (b : g == h) (k : x -> y) (c : h == k) : f == k
+coh wl2 (A B : *) (f : A -> B) (C : *) (u v : B -> C) (c : u == v) : comp(f, u) == comp(f, v)
+coh sy (x y : *) (f g : x -> y) (a : f == g) : g == f
+
+-- 1. goals of type ==
+check "assoc ==" (w x : *) (f : w -> x) (y : *) (g : x -> y) (z : *) (h : y -> z) : comp(comp(f, g), h) == comp(f, comp(g, h)) := ?
+check "assoc of trn" (x y : *) (f g h k : x -> y) (a : f == g) (b : g == h) (c : h == k) : trn(trn(a, b), c) == trn(a, trn(b, c)) := ?
+check "hole in trn" (w x : *) (f : w -> x) (y : *) (g : x -> y) (z : *) (h : y -> z) (k : w -> z) (c : comp(f, comp(g, h)) == k) : comp(comp(f, g), h) == k := trn(?, c)
+check "interchange ==" (X C : *) (f g h : X -> C) (p q : f -> g) (al : p -> q) (r s : g -> h) (be : r -> s)
+  : vcomp2(whiskR3(al, r), whiskL3(q, be)) == vcomp2(whiskL3(p, be), whiskR3(al, s)) := ?
+check "cancel" (x y : *) (f g h : x -> y) (a : f == g) (b : g == h) : trn(a, trn(sy(a), a)) == a := ?
+check "abs of trn" (x y : *) (f g h : x -> y) (a : f == g) (b : g == h) : abs(trn(a, b)) == vcomp(abs(a), abs(b)) := ?
+check "abs of trn ->" (x y : *) (f g h : x -> y) (a : f == g) (b : g == h) : abs(trn(a, b)) -> vcomp(abs(a), abs(b)) := ?
+fail "no" (x y : *) (f g h : x -> y) (a b : f == g) : a == b := ?
+fail "loop" (x y : *) (f : x -> y) (a b : f == f) : trn(a, b) == trn(b, a) := ?
+fail "braiding ==" (X C : *) (f : X -> C) (al : id2(f) -> id2(f)) (be : id2(f) -> id2(f))
+  : vcomp2(whiskR3(al, id2(f)), whiskL3(id2(f), be)) == vcomp2(whiskL3(id2(f), be), whiskR3(al, id2(f))) := ?
+
+-- 2. maps with several inputs
+check "multi assoc" (A B C D : *) (m : (A, B |> C)) (f : C -> D) (E : *) (g : D -> E) : comp(comp(m, f), g) -> comp(m, comp(f, g)) := ?
+check "multi assoc ==" (A B C D : *) (m : (A, B |> C)) (f : C -> D) (E : *) (g : D -> E) : comp(comp(m, f), g) == comp(m, comp(f, g)) := ?
+check "slot unit" (A B C : *) (m : (A, B |> C)) : mcomp(m; id(A), id(B)) -> m := ?
+check "slot nest" (A B C D E : *) (m : (A, B |> C)) (f : D -> A) (g : E -> D) : mcomp(mcomp(m; f, _); g, _) -> mcomp(m; comp(g, f), _) := ?
+check "slot nest ==" (A B C D E : *) (m : (A, B |> C)) (f : D -> A) (g : E -> D) : mcomp(mcomp(m; f, _); g, _) == mcomp(m; comp(g, f), _) := ?
+check "vertical of multicells" (A B C : *) (f g h k : (A, B |> C)) (a : f -> g) (b : g -> h) (c : h -> k) : vcomp(vcomp(a, b), c) -> vcomp(a, vcomp(b, c)) := ?
+check "vertical of multicells gap1" (A B C : *) (f g h k : (A, B |> C)) (a : f ->[1] g) (b : g ->[1] h) (c : h ->[1] k) : vcomp(vcomp(a, b), c) -> vcomp(a, vcomp(b, c)) := ?
+check "slot functorial" (A B C D : *) (m : (A, B |> C)) (f g h : D -> B) (a : f -> g) (b : g -> h) : mcomp(m; _, vcomp(a, b)) -> vcomp(mcomp(m; _, a), mcomp(m; _, b)) := ?
+
+-- 3. arguments of a lift: the cells of a cone. The type of each argument is that
+-- of its entry over the arguments before it.
+check "a hole in liftS" (A B C W V : *) (p : A -> C) (q : B -> C) (e : W -> A) (s : W -> B) (i : comp(e, p) == comp(s, q)) (k : V -> W)
+  : V -> Pb(p, q) := liftS(Pb(p, q); V, comp(k, e), comp(k, s), tr2(?, wl2(k, i), ?); W)

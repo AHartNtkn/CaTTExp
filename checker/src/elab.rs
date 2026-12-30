@@ -12,6 +12,8 @@
 
 use crate::check::{Checker};
 use crate::parse::*;
+#[path = "glue.rs"]
+mod glue;
 use crate::stats;
 use crate::syntax::*;
 use crate::fxmap::{HashMap, New};
@@ -92,6 +94,8 @@ pub struct Elab {
     pub insert: bool,
     /// the entry names of the signature literal read last
     last_sig_names: Vec<String>,
+    /// the definitions of families.ktt, for `glue`
+    fam_lib: HashMap<String, (Vec<VarId>, TmId)>,
     /// for the lift that an entry with a `lim` target stands for: the entry
     /// names of that target
     lift_names: HashMap<TmId, Vec<String>>,
@@ -268,6 +272,7 @@ impl Elab {
             matched: Default::default(),
             insert: false,
             last_sig_names: vec![],
+            fam_lib: HashMap::new(),
             lift_names: HashMap::new(),
             sweep: false,
             head_order: vec![],
@@ -1164,9 +1169,9 @@ impl Elab {
                 Def::Let { names, .. } => names.clone(),
                 _ => None,
             },
-            Expr::Sig(..) | Expr::Mu(_) if now => Some(EntryNames::List(self.last_sig_names.clone())),
+            Expr::Sig(..) | Expr::Mu(_) | Expr::Glue(..) if now => Some(EntryNames::List(self.last_sig_names.clone())),
             // only a first signature has entries that are expanded
-            Expr::Sig(Some(false), _) | Expr::Mu(_) => None,
+            Expr::Sig(Some(false), _) | Expr::Mu(_) | Expr::Glue(..) => None,
             Expr::Sig(_, ctx) => Some(EntryNames::List(flat(ctx))),
             Expr::Lim(ctx, _) => {
                 let mut ns = vec!["W".to_string()];
@@ -1329,6 +1334,14 @@ impl Elab {
     /// A term of ⋆: a family over N, or `pull(t; F)` for a map t : S → N
     fn value(&mut self, e: &Expr) -> R<Val> {
         if let Expr::App(f, g, _) = e {
+            if f == "fam" {
+                if g.len() != 2 || g[0].len() != 1 || g[1].len() != 1 {
+                    return Err("fam(S; G) for G := glue S { … }".into());
+                }
+                let m = self.glue_map_expr(&g[0][0], &g[1][0])?;
+                let el = Expr::App("El".into(), vec![g[1].clone(), vec![Expr::Id("F".into(), 0)]], 0);
+                return self.value(&Expr::App("pull".into(), vec![vec![m], vec![el]], 0));
+            }
             if f == "pull" {
                 if g.len() != 2 || g[0].len() != 1 || g[1].len() != 1 {
                     return Err("pull(t; F) for a map t : S -> N and a family F over N".into());
@@ -1450,6 +1463,27 @@ impl Elab {
             vals.push(self.expr(&Expr::Id(format!("{}.{}", n, s), 0))?);
         }
         Ok((self.ck.star_part_ty(at, &k, el.as_ref(), &vals, i)?, k))
+    }
+
+    /// The first or last structure of a signature that has just been elaborated
+    fn sig_term(&mut self, last: Option<bool>, es: Vec<Entry>, names: Vec<String>, stars: Vec<Star>) -> R<TmId> {
+        let star = self.ck.st.star;
+        let c0 = es.iter().position(|e| e.ty == star).ok_or("a signature needs a carrier X : *")? as u32;
+        let b = self.ck.sig_mk_star(last == Some(true), es, stars);
+        let al = self.ck.st.sig_names.entry(b).or_default();
+        if !al.contains(&names) {
+            al.push(names.clone());
+        }
+        self.last_sig_names = names.clone();
+        self.ck.st.brep_names.entry(b).or_insert(names);
+        let t = self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![]));
+        // Any{…} has no table of places: it is a signature only for (mor).
+        // `infer` asks for the table at its first or last structure
+        if let Err(e) = self.ck.check_brep(b).and_then(|_| if last.is_some() { self.ck.sig_table(b) } else { Ok(()) }) {
+            self.refuse(t, star);
+            return Err(e);
+        }
+        Ok(t)
     }
 
     /// keep a term that the kernel refuses, if it is over the context of the
@@ -1703,23 +1737,11 @@ impl Elab {
                 self.notation = saved_notation;
                 self.scopes.pop();
                 let (es, names, stars) = res?;
-                let star = self.ck.st.star;
-                let c0 = es.iter().position(|e| e.ty == star).ok_or("a signature needs a carrier X : *")? as u32;
-                let b = self.ck.sig_mk_star(*last == Some(true), es, stars);
-                let al = self.ck.st.sig_names.entry(b).or_default();
-                if !al.contains(&names) {
-                    al.push(names.clone());
-                }
-                self.last_sig_names = names.clone();
-                self.ck.st.brep_names.entry(b).or_insert(names);
-                let t = self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![]));
-                // Any{…} has no table of places: it is a signature only for (mor).
-                // `infer` asks for the table at its first or last structure
-                if let Err(e) = self.ck.check_brep(b).and_then(|_| if last.is_some() { self.ck.sig_table(b) } else { Ok(()) }) {
-                    self.refuse(t, star);
-                    return Err(e);
-                }
-                Ok(t)
+                self.sig_term(*last, es, names, stars)
+            }
+            Expr::Glue(b, cl, line) => {
+                let r = self.glue_entries(b, cl).and_then(|(es, names, stars)| self.sig_term(Some(false), es, names, stars));
+                r.map_err(|e| if e.starts_with("line ") { e } else { format!("line {}: {}", line, e) })
             }
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
             Expr::Mu(ctx) if self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(Some(false), ctx.clone())),
@@ -2049,6 +2071,11 @@ impl Elab {
                 return Ok(t);
             }
             // terms of ⋆ (sheet §8): the total object of w and its map
+            "gluemap" => {
+                one(g, 2)?;
+                let m = self.glue_map_expr(&g[0][0], &g[1][0])?;
+                return self.expr(&m);
+            }
             "Tot" | "tmap" => {
                 one(g, 1)?;
                 let w = self.value(&g[0][0])?;
@@ -3524,6 +3551,9 @@ impl Elab {
         self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
         let cum_names: Vec<String> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-cum ").map(|x| x.trim().to_string())).collect();
         let data: Vec<(String, String)> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-datum ")?.trim().split_once(' ').map(|(a, b)| (a.to_string(), b.trim().to_string()))).collect();
+        if src.contains("glue ") && !src.contains("let fpast") {
+            self.load_families(&dir)?;
+        }
         for it in items {
             if matches!(&it, Item::Import(f) if f == "core") {
                 self.import_core(&dir)?;

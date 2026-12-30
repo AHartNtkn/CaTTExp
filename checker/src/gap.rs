@@ -916,7 +916,7 @@ impl Checker {
         // the largest parts of u and v that are the same up to ≈ and have one type
         if let (Tm::Coh(h, s), Tm::Coh(h2, s2)) = (self.st.tmd(u).clone(), self.st.tmd(v).clone()) {
             if h == h2 {
-                if let Ok(t) = self.eqv_args(a, u, v, &s, &s2) {
+                if let Ok(t) = self.eqv_args(h, &s, &s2) {
                     return Ok(t);
                 }
             }
@@ -1085,13 +1085,22 @@ impl Checker {
             return Ok((*q, Some(*e)));
         }
         let Tm::Coh(h, args) = self.st.tmd(t).clone() else { return Ok((t, None)) };
+        let to = args.iter().map(|&x| Ok(match self.eqv_replace(x, reps)? {
+            (y, Some(e)) => Some((y, e)),
+            _ => None,
+        })).collect::<R<Vec<_>>>()?;
+        self.eqv_cong(h, &args, &to)
+    }
+
+    /// h[σ′] and h[σ] ≡ h[σ′], where σ′ has y for σᵢ at toᵢ = (y, σᵢ ≡ y)
+    fn eqv_cong(&mut self, h: HeadId, args: &[TmId], to: &[Option<(TmId, TmId)>]) -> R<(TmId, Option<TmId>)> {
         let lm = self.gap_lm(h);
         let mut es = self.st.ctxs.get(self.st.heads.get(h).ctx).clone();
         let mut at: Vec<TmId> = (0..args.len()).map(|i| self.st.lvl(i as u32)).collect();
         let l0 = self.st.tm(Tm::Coh(h, at.clone()));
-        let (mut args2, mut sig) = (args.clone(), args.clone());
-        for (i, &x) in args.iter().enumerate() {
-            let (y, Some(e)) = self.eqv_replace(x, reps)? else { continue };
+        let (mut args2, mut sig) = (args.to_vec(), args.to_vec());
+        for (i, z) in to.iter().enumerate() {
+            let &Some((y, e)) = z else { continue };
             if !lm[i] {
                 return Err("a coherence at the end of a given cell".into());
             }
@@ -1105,8 +1114,9 @@ impl Checker {
             args2[i] = y;
             sig.extend([y, e]);
         }
+        let t2 = self.st.tm(Tm::Coh(h, args2));
         if sig.len() == args.len() {
-            return Ok((t, None));
+            return Ok((t2, None));
         }
         let l1 = self.st.tm(Tm::Coh(h, at));
         let hty = self.st.heads.get(h).ty;
@@ -1115,22 +1125,24 @@ impl Checker {
         let c = self.check_gap_head(c)?;
         let e = self.st.tm(Tm::Coh(c, sig));
         self.infer(e)?;
-        Ok((self.st.tm(Tm::Coh(h, args2)), Some(e)))
+        Ok((t2, Some(e)))
     }
 
     /// h[σ] ≡ h[σ′] from σᵢ ≡ σ′ᵢ at the places where they differ
-    fn eqv_args(&mut self, a: TyId, u: TmId, v: TmId, s: &[TmId], s2: &[TmId]) -> R<TmId> {
-        let mut hints = vec![];
+    fn eqv_args(&mut self, h: HeadId, s: &[TmId], s2: &[TmId]) -> R<TmId> {
+        let mut to = vec![];
         for (&x, &y) in s.iter().zip(s2) {
-            if x != y {
-                let (tx, ty) = (self.infer(x)?, self.infer(y)?);
-                if tx != ty || tx == self.st.star {
-                    return Err("arguments of different types".into());
-                }
-                hints.push(self.eqv_gap(tx, x, y)?);
+            if x == y {
+                to.push(None);
+                continue;
             }
+            let (tx, ty) = (self.infer(x)?, self.infer(y)?);
+            if tx != ty || tx == self.st.star {
+                return Err("arguments of different types".into());
+            }
+            to.push(Some((y, self.eqv_gap(tx, x, y)?)));
         }
-        self.gap_head(Goal::Eqv, a, u, v, &hints)
+        self.eqv_cong(h, s, &to)?.1.ok_or_else(|| "nothing to change".into())
     }
 
     /// The non-coherence subterms, as `gap_tm` finds them

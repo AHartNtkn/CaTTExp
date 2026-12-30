@@ -1,0 +1,44 @@
+-- Vignette 210 (S73, notes/surface-producers.md §7). Families over a first
+-- structure with arrows, clause by clause: glue S { a => EA | r => h, hc }. A map
+-- into the carrier has a family for its value, and an arrow r : u -> v between maps
+-- has a map h between the values of u and v over their source, with its cell hc.
+-- The first item says in one line what vignette 101 writes by hand (PO, GL, to).
+-- gluemap(S; G) is the map S -> G, and fam(S; G) the family over S. A clause with
+-- `over` gives the value as the kernel asks for it, over the entries before it.
+import "prelude.ktt"
+let PO (A B C : *) (f : C -> A) (g : C -> B) := First{ (X : *) (a : A -> X) (b : B -> X) (r : comp(f, a) -> comp(g, b)) }
+let GL (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s))
+  := glue PO(A, B, C, f, g) { a => EA | b => EB | r => h, hc }
+check "map" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s))
+  : PO(A, B, C, f, g) -> GL(A, B, C, f, g, EA, EB, h, hc) := gluemap(PO(A, B, C, f, g); GL(A, B, C, f, g, EA, EB, h, hc))
+check "total" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s))
+  : Tot(fam(PO(A, B, C, f, g); GL(A, B, C, f, g, EA, EB, h, hc))) -> PO(A, B, C, f, g) := tmap(fam(PO(A, B, C, f, g); GL(A, B, C, f, g, EA, EB, h, hc)))
+check "the restriction to A" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s))
+  : EA.E == Pb(ups(GL(A, B, C, f, g, EA, EB, h, hc); F.p), ups(GL(A, B, C, f, g, EA, EB, h, hc); a)) := ups(GL(A, B, C, f, g, EA, EB, h, hc); over_a.i)
+check "transport" (A B C : *) (f : C -> A) (g : C -> B) (EA : Fib(A)) (EB : Fib(B)) (h : Pb(EA.p, f) -> Pb(EB.p, g)) (hc : comp(h, ups(Pb(EB.p, g); s)) == ups(Pb(EA.p, f); s))
+  : _ := ups(GL(A, B, C, f, g, EA, EB, h, hc); over_r.m)
+let AR (S : *) := First{ (X : *) (x y : S -> X) (r : x -> y) }
+check "arrow" (S : *) (E0 E1 : Fib(S)) (h : E0.E -> E1.E) (hc : comp(h, E1.p) == E0.p) : * := glue AR(S) { x => E0 | y => E1 | r => h, hc }
+check "hole cell" (S : *) (E0 : Fib(S)) : * := glue AR(S) { x => E0 | y => E0 | r => id(E0.E) }
+let CH (S : *) := First{ (X : *) (x y z : S -> X) (r : x -> y) (s : y -> z) }
+check "chain" (S : *) (E0 E1 E2 : Fib(S)) (h : E0.E -> E1.E) (hc : comp(h, E1.p) == E0.p) (k : E1.E -> E2.E) (kc : comp(k, E2.p) == E1.p) : * := glue CH(S) { x => E0 | y => E1 | z => E2 | r => h, hc | s => k, kc }
+let LO (S : *) (t u : S -> S) := First{ (X : *) (x : S -> X) (r : comp(t, comp(u, x)) -> x) }
+check "rebracketed loop" (S : *) (t u : S -> S) (E0 : Fib(S)) (h : Pb(E0.p, comp(t, u)) -> E0.E) (hc : comp(h, E0.p) == ups(Pb(E0.p, comp(t, u)); s)) : * := glue LO(S, t, u) { x => E0 | r => h, hc }
+let BE (S : *) := First{ (X : *) (x y : S -> X) (r : x ->[0] y) }
+check "before" (S : *) (E0 E1 : Fib(S; before)) (h : E0.E -> E1.E) (hc : comp(h, E1.p) == E0.p) : * := glue BE(S) { x => E0 | y => E1 | r => h, hc }
+check "cart" (S : *) (E0 E1 : Fib(S; cart)) (h : E1.E -> E0.E) (hc : comp(h, E0.p) == E1.p) : * := glue AR(S) { x => E0 | y => E1 | r => h, hc }
+check "pulled value" (S T : *) (t : S -> T) (E : Fib(T)) (E1 : Fib(S)) (h : Pb(E.p, t) -> E1.E) (hc : comp(h, E1.p) == ups(Pb(E.p, t); s)) : * := glue AR(S) { x => pull(t; E) | y => E1 | r => h, hc }
+check "raw" (S : *) (E0 : Fib(S)) : * := glue AR(S) { x => E0 | y over (pull(x; F)) | r over (over_y.m, over_y.c) }
+-- (inv2: the inverse data of the identity of a pullback, as in vignette 86)
+let IV (P : *) (E X S : *) (p : E -> X) (z : S -> X) := Unit{ Pb(p, z) | car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i) | [kW ke ks ki => liftS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); W) == kW] | oneS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); W), oneS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); e), oneS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); s), oneS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); i) | refl(liftS(Pb(p, z); car(Pb(p, z); W), ups(Pb(p, z); e), ups(Pb(p, z); s), ups(Pb(p, z); i); W)) }
+coh absrefl (P : *) (f : P -> P) (c : f == id(P)) : abs(refl(P)) == f
+let inv2 (E X S : *) (p : E -> X) (z : S -> X) := absrefl(IV(S, E, X, S, p, z))
+check "a cell ==, given over the entries" (S : *) (E : Fib(S)) : * := glue First{ (X : *) (z : S -> X) (r : z == z) } { z => E | r over (ups(Pb(F.p, z); e), ups(Pb(F.p, z); i), refl(Pb(F.p, z)), inv2(F.E, X, S, F.p, z)) }
+
+-- refused
+fail "missing" (S : *) (E0 E1 : Fib(S)) : * := glue AR(S) { x => E0 | y => E1 }
+fail "backwards" (S : *) (E0 E1 : Fib(S)) (h : E1.E -> E0.E) (hc : comp(h, E0.p) == E1.p) : * := glue AR(S) { x => E0 | y => E1 | r => h, hc }
+fail "not over S" (S : *) (E0 E1 : Fib(S)) (h : E0.E -> E1.E) : * := glue AR(S) { x => E0 | y => E1 | r => h }
+fail "wrong base" (S T : *) (E0 : Fib(S)) (E1 : Fib(T)) (h : E0.E -> E1.E) : * := glue AR(S) { x => E0 | y => E1 | r => h }
+fail "no such entry" (S : *) (E0 E1 : Fib(S)) : * := glue AR(S) { x => E0 | w => E1 }
+fail "side" (S : *) (E0 E1 : Fib(S; before)) (h : E0.E -> E1.E) (hc : comp(h, E1.p) == E0.p) : * := glue AR(S) { x => E0 | y => E1 | r => h, hc }

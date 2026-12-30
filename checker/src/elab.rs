@@ -58,8 +58,8 @@ pub struct Elab {
     /// accepted checks: (label, context variables, type, term), for export
     pub checks: Vec<(String, Vec<VarId>, TyId, TmId)>,
     /// the grpd₁ data of the items that have them, for the export (S176)
-    pub item_datum: HashMap<String, HashMap<VarId, (TmId, TmId)>>,
-    datum_snap: HashMap<VarId, (TmId, TmId)>,
+    pub item_datum: HashMap<String, HashMap<VarId, (u32, TmId, TmId)>>,
+    datum_snap: HashMap<VarId, (u32, TmId, TmId)>,
     /// the entries of `checks` that are lets (S174)
     pub let_labels: crate::fxmap::HashSet<String>,
     pending_check: Option<(Vec<VarId>, TyId, TmId)>,
@@ -436,18 +436,15 @@ impl Elab {
                 Ok(self.ck.st.ty(Ty::Eqv(tb, ac, b)))
             }
             Datum::Grpd(c, k) => {
-                if *k != 1 {
-                    return Err(format!("Grpd(C, {}): the checker builds the datum of grpd_k only at k = 1 (S94)", k));
-                }
                 if !self.datum_here {
-                    return Err("Grpd(C, 1) here: the datum is entries of a check's, a let's or a section's context".into());
+                    return Err("Grpd(C, k) here: the datum is entries of a check's, a let's or a section's context".into());
                 }
                 let c = self.expr(c)?;
                 if i == 0 {
-                    return self.ck.grpd1_datum_tys(c, None);
+                    return self.ck.grpdk_datum_ty(c, *k, None);
                 }
                 let cc = part(self, "c")?;
-                self.ck.grpd1_datum_tys(c, Some(cc))
+                self.ck.grpdk_datum_ty(c, *k, Some(cc))
             }
             Datum::Trunc(c, n) => {
                 let c = self.expr(c)?;
@@ -496,16 +493,19 @@ impl Elab {
                 of.insert(cv, (xv, false));
                 of.insert(pv, (xv, true));
             }
-            Datum::Grpd(x, _) if i == 1 => {
+            Datum::Grpd(x, k) if i == 1 => {
                 let x = self.expr(x)?;
                 let Tm::Var(xv) = self.ck.st.tmd(x).clone() else {
-                    return Err("Grpd(C, 1) in a context: C is a variable of the context".into());
+                    return Err("Grpd(C, k) in a context: C is a variable of the context".into());
                 };
                 let c = first(self)?;
                 let Tm::Var(cv) = self.ck.st.tmd(c).clone() else { return Err("internal: datum part".into()) };
-                self.ck.grpd_datum.insert(xv, (c, t));
-                self.ck.grpd_param_of.insert(cv, (xv, false));
-                self.ck.grpd_param_of.insert(pv, (xv, true));
+                // of two data for one C the one with the lower k says more
+                if self.ck.grpd_datum.get(&xv).map_or(true, |d| *k < d.0) {
+                    self.ck.grpd_datum.insert(xv, (*k, c, t));
+                }
+                self.ck.grpd_param_of.insert(cv, (xv, *k, false));
+                self.ck.grpd_param_of.insert(pv, (xv, *k, true));
             }
             Datum::Trunc(x, n) => {
                 let x = self.expr(x)?;
@@ -2704,10 +2704,10 @@ impl Elab {
                 qsol.insert(copy[i], if is_d { d } else { c });
                 continue;
             }
-            if let Some((y, is_d)) = self.ck.grpd_param_of.get(&params[i]).copied() {
+            if let Some((y, k, is_d)) = self.ck.grpd_param_of.get(&params[i]).copied() {
                 let Some(j) = params.iter().position(|p| *p == y) else { continue };
                 let Some(&yt) = qsol.get(&copy[j]) else { continue };
-                let (c, d) = self.ck.grpd1_datum_of(yt).map_err(|e| format!("{} is grpd 1 here: {}", self.ck.st.vars[y as usize].name, e))?;
+                let (c, d) = self.ck.grpdk_datum_of(yt, k).map_err(|e| format!("{} is grpd {} here: {}", self.ck.st.vars[y as usize].name, k, e))?;
                 qsol.insert(copy[i], if is_d { d } else { c });
                 continue;
             }

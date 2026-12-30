@@ -229,8 +229,12 @@ pub struct Checker {
     /// the one cell of a (planar) head's type, over its chain of shapes: its
     /// generators, each one entry of the head for each shape
     pub slot_w: HashMap<HeadId, std::rc::Rc<Vec<Vec<usize>>>>,
-    /// rebuild item 2: an object variable's grpd₁ datum (c_C, d_C), Inv(ev₁)
-    pub grpd_datum: HashMap<VarId, (TmId, TmId)>,
+    /// rebuild item 2: an object variable's grpd_k datum (k, c_C, d_C), Inv(ev_k)
+    pub grpd_datum: HashMap<VarId, (u32, TmId, TmId)>,
+    /// the cones Δ_k(C) of grpdk.rs
+    pub globe_cones: HashMap<(TmId, usize), BrepId>,
+    /// the cells N_e of grpdk.rs at a structure σ: C and p
+    pub grpdk_names: HashMap<(BrepId, Vec<TmId>), (TyId, TmId)>,
     /// a cell variable's entries of Inv(□_t), the datum `Ps(t)` (ps.rs)
     pub ps_hyp: HashMap<VarId, (TmId, TmId)>,
     pub ps_param_of: HashMap<VarId, (VarId, bool)>,
@@ -242,7 +246,7 @@ pub struct Checker {
     /// the coherences of ps.rs, per number of inputs
     pub ps_moved: HashMap<usize, [HeadId; 5]>,
     /// the datum parameters c_C, d_C of a let, by C and which one
-    pub grpd_param_of: HashMap<VarId, (VarId, bool)>,
+    pub grpd_param_of: HashMap<VarId, (VarId, u32, bool)>,
     /// the converse: fill_C or ctr_C ↦ (C, n, is ctr)
     pub fill_of: HashMap<VarId, (VarId, i32, bool)>,
     /// the truncation witnesses in the last checked item's term, by
@@ -335,6 +339,8 @@ impl Checker {
             slot_heads: crate::fxmap::HashSet::new(),
             slot_w: HashMap::new(),
             grpd_datum: HashMap::new(),
+            globe_cones: HashMap::new(),
+            grpdk_names: HashMap::new(),
             ps_hyp: HashMap::new(),
             ps_param_of: HashMap::new(),
             mix_hyp: HashMap::new(),

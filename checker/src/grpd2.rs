@@ -36,6 +36,20 @@ use crate::syntax::*;
 
 type R<T> = Result<T, String>;
 
+/// θ : a → b between maps (W⃗ ▸ B) as R[i] and M[i, –][i], up to moves
+pub(crate) struct SphereName {
+    pub(crate) ws: Vec<TmId>,
+    pub(crate) b: TmId,
+    pub(crate) m: TmId,
+    pub(crate) rr: TmId,
+    /// I, 0, 1, i
+    pub(crate) i: [TmId; 4],
+    /// r′ = mv2(kf, kg, ks, kt; λ ; θ ; ρ)
+    pub(crate) moved: [TmId; 5],
+    /// P, κ₀(M), Q, κ₁(M), R, κᵢ(M), p′, κ₀(R), q′, κ₁(R), r′, κᵢ(R)
+    pub(crate) data: Vec<TmId>,
+}
+
 impl Checker {
     pub(crate) fn vc(&mut self, a: TmId, b: TmId) -> R<TmId> {
         self.comp(a, b)
@@ -773,7 +787,7 @@ impl Checker {
         self.vc(y, rb)
     }
 
-    fn unit_x(&mut self, a: TmId, b: TmId, t: TmId) -> R<TmId> {
+    pub(crate) fn unit_x(&mut self, a: TmId, b: TmId, t: TmId) -> R<TmId> {
         let la = self.unit2(0, a)?;
         let rb = self.unit2(1, b)?;
         let x = self.vc(la, t)?;
@@ -887,9 +901,9 @@ impl Checker {
         r
     }
 
-    /// Inv(θ) for θ : a → b, a, b : f → g in the last gap of (W⃗ ▸ C), C a
-    /// variable with the grpd₁ datum: use₁ at level 2, derived
-    pub(crate) fn grpd2_inv(&mut self, theta: TmId) -> R<(TmId, TmId)> {
+    /// the names R and M of a 3-cell θ (the head of this file), and r′; no
+    /// datum is used
+    pub(crate) fn sphere_name(&mut self, theta: TmId) -> R<SphereName> {
         let (fg, a, b) = self.cell_of(theta)?;
         let (mt, f, gg) = self.cell_parts(fg, "use₁ at level 2")?;
         let (ws, c) = self.io(mt)?;
@@ -950,6 +964,20 @@ impl Checker {
         let k0m = sg(self, SgK::ArrK0, fm.clone())?;
         let k1m = sg(self, SgK::ArrK1, fm.clone())?;
         let kim = sg(self, SgK::ArrKi, fm)?;
+        Ok(SphereName {
+            ws, b: c, m, rr, i: [iu, x0, x1, i], moved: [e0p, e1q, ks, kt, x],
+            data: vec![pf, k0m, pg, k1m, r, kim, pp, k0r, qq, k1r, rr, kir],
+        })
+    }
+
+    /// Inv(θ) for θ : a → b, a, b : f → g in the last gap of (W⃗ ▸ C), C a
+    /// variable with the grpd₁ datum: use₁ at level 2, derived
+    pub(crate) fn grpd2_inv(&mut self, theta: TmId) -> R<(TmId, TmId)> {
+        let SphereName { ws, b: c, m, rr, i: [iu, x0, x1, i], moved: [e0p, e1q, ks, kt, x], data } = self.sphere_name(theta)?;
+        let [pf, k0m, pg, k1m, r, kim, pp, k0r, qq, k1r, _, kir] = data[..] else { return Err("internal: use₁ at level 2".into()) };
+        let (fg, a, b) = self.cell_of(theta)?;
+        let (_, f, gg) = self.cell_parts(fg, "use₁ at level 2")?;
+        let n = ws.len();
         // N ⊗ i, moved: Inv by the rule from Inv(N), which is use₁ at level 1
         let jkc = [iu, iu, c];
         let v = vec![x0, x1, i, x0, x1, i, m];

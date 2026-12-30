@@ -144,7 +144,7 @@ legs in another order than on the sheet.
   legs (`src/laminv.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
   map m is composed of (`src/ps.rs`, vignette 183; for t of dimension
-  above 2, a variable, and an arrow y, `src/psn.rs`), a multimap composite
+  above 2, a variable, or y of dimension 3, `src/psn.rs`), a multimap composite
   around one cell from that cell, and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
@@ -154,7 +154,7 @@ legs in another order than on the sheet.
   legs' (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, `src/tlimarr.rs`, vignette 182). Every use of a
   filler is a term derived from the datum, above level 0 by registered T-cum
   lemmas (K24), and the kernel checks its type. Not built, so refused (S94):
-  Inv of y ⊗ t for a cell y of dimension above 2, or for a composite t of
+  Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
   dimension above 2, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
   gaps, a datum for an object that is a former (ℕ, a limit with arrows),
   T-lim at n ≥ 1, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
@@ -267,7 +267,7 @@ legs in another order than on the sheet.
   P whiskers by the lower cells' cylinders. At j = 2 it is s[i] ; (p ▹
   v[i]) → (u[i] ◃ q) ; t[i]. Each c[i] is one coherence head checked by
   the planar rule, which reads a nested cylinder through its own reading
-  over the chain (`slot_l`), and the rule refuses the reversed head.
+  over the chain, and the rule refuses the reversed head.
   `dcyl(x)` is x[i] for a cell x before I. Not yet: the cell after I
   through j = 0 and j = 1 (vignettes 64–66, 71).
 - **Places with carriers in them (`src/sig.rs`).** An open place may hold

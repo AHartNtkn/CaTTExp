@@ -1529,8 +1529,7 @@ impl Checker {
                                                 for (nm, x) in &lkn { ex.push((nm.as_str(), *x)); }
                                                 let nbn: Vec<String> = (0..nbs.len()).map(|i| format!("!nb{}", i)).collect();
                                                 for (i, &x) in nbs.iter().enumerate() { ex.push((nbn[i].as_str(), x)); }
-                                                let drop = String::from("!ea,!eb,!ka,!kb,!Ya,!Yb,!MID,!KMB,!KGB,!kf0,!kg0,!kfN0,!kgN0,!kfN1,!kgN1,!XL2,!XL3,!XL4,!XK1");
-                                                ex.retain(|x| !drop.split(',').any(|d| d == x.0));
+                                                ex.retain(|x| !["!ea", "!eb", "!ka", "!kb", "!Ya", "!Yb", "!MID", "!KMB", "!KGB", "!kf0", "!kg0", "!kfN0", "!kgN0", "!kfN1", "!kgN1", "!XL2", "!XL3", "!XL4", "!XK1"].iter().any(|d| *d == x.0));
                                                 // with KAC_LT, T's (unit) witness carries U_θ: its Ak's at L_θ's κ's, solved
                                                 let mut uts: Vec<(String, TmId)> = vec![];
                                                 {}
@@ -1635,8 +1634,7 @@ impl Checker {
                                                 }
                                                 let fk: Vec<(String, TmId)> = vec![];
                                                 if !fk.is_empty() { ex.retain(|x| !["K", "z0", "z1", "zi"].contains(&x.0)); }
-                                                let drop = String::new();
-                                                for (n_, x) in &fk { if !drop.split(',').any(|d| d == n_) { ex.push((n_.as_str(), *x)); } }
+                                                for (n_, x) in &fk { ex.push((n_.as_str(), *x)); }
                                                 match self.rt_gen_auto(ikf, rf, &ex) {
                                                     Ok(g) => { let _ = self.infer(g)?; (); }
                                                     Err(e) => { self.abc_why.push(format!("L1674: {}", e.chars().take(3000).collect::<String>())); }
@@ -1702,7 +1700,7 @@ impl Checker {
                                                         };
                                                         let la = self.mf_etr(v1_, a1_)?;
                                                         let mut at2a = occf(self, la, a1p, &at2);
-                                                        { let d = String::from("!S2,!CXf"); at2a.retain(|x| !d.split(',').any(|q| q == x.0)); }
+                                                        at2a.retain(|x| !["!S2", "!CXf"].iter().any(|d| *d == x.0));
                                                         let at2r: Vec<(&str, TmId)> = at2a.iter().map(|(n, t)| (n.as_str(), *t)).collect();
                                                         let ga = self.rt_gen_auto(la, a1p, &at2r).map_err(|e| format!("[glue Ga] {}", e.chars().take(1200).collect::<String>()))?;
  ();
@@ -6934,7 +6932,6 @@ impl Checker {
         ex.push(("P".into(), p)); ex.push(("Q".into(), q));
         let mut nodes: Vec<TmId> = vec![];
         let mut done: Vec<TmId> = vec![];
-        let pre = String::from("!");
         for (i, &l) in lv.iter().enumerate() {
             let (_, x, y) = self.cell_of(l)?;
             for e in [x, y] { if !nodes.contains(&e) { nodes.push(e); done.push(e); ex.push((format!("!n{}", nodes.len() - 1), e)); } }
@@ -6950,7 +6947,7 @@ impl Checker {
                     let bready = !cmp || { let mut bl = vec![]; self.abc_leaves_stop(b, &[], &mut bl); bl.iter().all(|x| done.contains(x)) };
                     if done.contains(&a) && bready {
                         if !done.contains(&b) { if !cmp { ex.push((format!("!t{}", j), b)); } done.push(b); }
-                        ex.push((format!("{}e{}", pre, j), e)); done.push(e);
+                        ex.push((format!("!e{}", j), e)); done.push(e);
                         moved = true;
                     }
                 }
@@ -7369,7 +7366,7 @@ impl Checker {
                 // H1: QA ≡ A ; ε_M
                 let mut ex1 = { base.clone() };
                 ex1.push(("S".into(), ka[2])); ex1.push(("U".into(), ka[7]));
-                { let spec = String::from("none"); for i in spec.split(',').filter_map(|x| x.parse::<usize>().ok()) { ex1.push((format!("!f{}", i), ka[i])); } }
+                
                 let h1r = self.mf_etr(aa, epm)?;
                 {}
                 let lt_ = { let (xi_, yi_, th_) = self.ac_arrow_ends(b, g)?; let sg_ = self.ac_sigma(th_, m[xi_ - 1], m[yi_ - 1], c[g - 1], c2[g - 1], m[g - 1])?; let a2 = sg_.aks[2].clone(); self.acs_sg(SgK::ArrL, a2[0..3].to_vec())? };
@@ -7546,27 +7543,27 @@ impl Checker {
                         let q = *xs_.last().unwrap();
                         let hq = self.abc_hname_pick(q, &|n| n == "refl" || n.starts_with("abc_ess"));
                         if hq == "refl" || hq.starts_with("abc_ess") { st.extend(xs_); continue; }
-                        if !ex.iter().any(|e| e.1 == q) { let (_, g0, _) = self.eq_ends(q)?; match String::from("").as_str() { "plus" => ex.push((format!("+Q{}", k), q)), "q" => ex.push((format!("!Q{}", k), q)), "none" => {}, _ => { ex.push((format!("!g{}", k), g0)); ex.push((format!("!Q{}", k), q)); } } k += 1; (); }
+                        if !ex.iter().any(|e| e.1 == q) { let (_, g0, _) = self.eq_ends(q)?; ex.push((format!("!g{}", k), g0)); ex.push((format!("!Q{}", k), q)); k += 1; (); }
                         continue;
                     }
                     st.extend(xs_);
                 }
             }
             {}
-            { let pfx = String::from("!"); {
+            { {
                 // e_x : k ; u_x ≡ c_x of the RK/ABSK leaves, named whole
                 let mut seen = std::collections::HashSet::new(); let mut st = vec![c1];
                 while let Some(t) = st.pop() {
                     if !seen.insert(t) { continue; }
                     if let Tm::Coh(_, xs_) = self.st.tmd(t).clone() {
                         let h = self.abc_hname_pick(t, &|n| n == "abc_rk" || n == "abc_absk");
-                        if h == "abc_rk" || h == "abc_absk" { let e = *xs_.last().unwrap(); if !ex.iter().any(|x| x.1 == e) { ex.push((format!("{}E{}", pfx, ex.len()), e)); } }
+                        if h == "abc_rk" || h == "abc_absk" { let e = *xs_.last().unwrap(); if !ex.iter().any(|x| x.1 == e) { ex.push((format!("!E{}", ex.len()), e)); } }
                         st.extend(xs_);
                     }
                 }
                 ();
             } }
-            { let nm = String::from("all"); { if let Tm::Coh(_, xa) = self.st.tmd(x1).clone() { if nm == "all" { let n = xa.len(); for (i, v) in ["W", "L", "S", "A", "p", "B", "th", "c"].iter().enumerate().rev() { ex.insert(0, (v.to_string(), xa[n - 9 + i])); } } else { ex.insert(0, (nm, xa[1])); } } } }
+            if let Tm::Coh(_, xa) = self.st.tmd(x1).clone() { let n = xa.len(); for (i, v) in ["W", "L", "S", "A", "p", "B", "th", "c"].iter().enumerate().rev() { ex.insert(0, (v.to_string(), xa[n - 9 + i])); } }
             {}
             {}
             if let Some(&kmn) = self.slots.get("KMN") { let (_, a, b) = self.eq_ends(kmn)?; let qs: Vec<TmId> = ex.iter().filter(|e| e.0.starts_with("!Q")).map(|e| e.1).collect(); (); } else { (); }
@@ -7617,17 +7614,16 @@ impl Checker {
         {}
         let mut ex: Vec<(String, TmId)> = vec![];
         {}
-        { let o = String::from("all"); {
+        { {
             // Z7.1 is built from Y ≡ P4 by SOLVE and RTS (as end 0's CHX, BB): Y, S(Y), RTS(Y) named
             let za = args(self, zf[1])?;
             let (sv, rts) = (za[13], za[14]);
             let sa = args(self, sv)?; let yy = *sa.last().unwrap();
             ();
             let mut v = vec![("!Y".to_string(), yy), ("!SY".into(), sv), ("!RTSY".into(), rts)];
-            if o == "yonly" { v.truncate(1); } else if o == "srts" { v.remove(0); }
             ex.extend(v);
         } }
-        { let pf = String::from("!"); {
+        { {
             // the 2-cell leaves opaque
             let mut lv = vec![];
             for f in ch.iter().chain([p4].iter()) { let mut ff = vec![]; self.abc_etr_factors(*f, &mut ff); for g in ff { let (_, a, b) = self.eq_ends(g)?; let _ = self.rt_vtree(a, &mut lv); let _ = self.rt_vtree(b, &mut lv); } }
@@ -7638,15 +7634,15 @@ impl Checker {
                     if h == "abs" { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { x = *xa.last().unwrap(); while self.abc_hname_is(x, &|h| h == "esym") { let Tm::Coh(_, ea) = self.st.tmd(x).clone() else { break }; x = *ea.last().unwrap(); } } }
                     else if h == "whiskR" || h == "whiskL" { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { let d = { let t = self.infer(x)?; self.st.ty_dim(t) }; if let Some(c) = xa.iter().copied().find(|c| self.infer(*c).map(|t| self.st.ty_dim(t) == d).unwrap_or(false)) { x = c; } } }
                 }
-                { let sk = String::from("17"); if sk.split(',').any(|q| q.parse::<usize>().ok().map(|i| gl.get(i) == Some(&x)).unwrap_or(false)) { continue; } }
+                if gl.get(17) == Some(&x) { continue; }
                 
-                if !ex.iter().any(|e| e.1 == x) { ex.push((format!("{}L{}", pf, k), x)); k += 1; }
+                if !ex.iter().any(|e| e.1 == x) { ex.push((format!("!L{}", k), x)); k += 1; }
             }
             ();
         } }
         {}
         {}
-        { let md = String::from("9"); {
+        { {
             // the two move identities for L5 ≡ L3⁻¹: Z7.2's (Q1) against W9's (Q0)
             let acq = |ck: &mut Checker, r: TmId| -> Option<TmId> {
                 let mut seen = std::collections::HashSet::new(); let mut st = vec![r];
@@ -7662,7 +7658,7 @@ impl Checker {
             for k in ["KNN_FIN", "KGN", "OTHF", "OTHN"] { if let Some(&f) = self.slots.get(k) { let (_, a, b) = self.eq_ends(f)?; (); } }
             for k in ["KNN_FIN", "KGN", "OTHF", "OTHN"] { if let Some(&f) = self.slots.get(k) { let (_, a, b) = self.eq_ends(f)?; (); } }
             let qa = args(self, q0)?;
-            let mind: u32 = md.parse().unwrap_or(2);
+            let mind: u32 = 9;
             let mut qx: Vec<(String, TmId)> = vec![];
             for (i, a) in qa.iter().enumerate() { let ty = self.infer(*a)?; let d = self.st.ty_dim(ty); (); if d >= mind && !matches!(self.st.tmd(*a), Tm::Var(..)) { qx.push((format!("!q{}", i), *a)); } }
             {
@@ -7672,7 +7668,7 @@ impl Checker {
             let qxr: Vec<(&str, TmId)> = qx.iter().map(|(n, t)| (n.as_str(), *t)).collect();
             match self.rt_gen_auto(q1, q0, &qxr) { Ok(g) => { self.infer(g)?; (); self.slots.insert("OTQQ", g); } Err(e) => () }
         } }
-        { let pf = String::from("!"); {
+        { {
             let mut seen = std::collections::HashSet::new(); let mut st = vec![l, p4]; let mut k = 0;
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
@@ -7681,21 +7677,21 @@ impl Checker {
                         let q = *xs_.last().unwrap();
                         let hq = self.abc_hname_pick(q, &|n| n == "refl" || n.starts_with("abc_ess"));
                         if hq == "refl" || hq.starts_with("abc_ess") { st.extend(xs_); continue; }
-                        if !ex.iter().any(|e| e.1 == q) { (); ex.push((format!("{}Q{}", pf, k), q)); k += 1; }
+                        if !ex.iter().any(|e| e.1 == q) { (); ex.push((format!("!Q{}", k), q)); k += 1; }
                         continue;
                     }
                     st.extend(xs_);
                 }
             }
         } }
-        { let o = String::from("W,L,l1,k1,B,uy"); {
+        { {
             // the objects and arrows in pasting order, from Z7.1's head (W, L, l₁, lift₀, B, uy, cy, u2y)
             let za = args(self, zf[1])?;
             let nm = ["W", "L", "l1", "k1", "B", "uy", "cy", "u2y"];
             let ix = [0usize, 1, 2, 3, 5, 6, 7, 9];
-            let sel: Vec<&str> = o.split(',').collect();
+            let sel = ["W", "L", "l1", "k1", "B", "uy"];
             let mut v = vec![];
-            for (n, i) in nm.iter().zip(ix.iter()) { if o == "all" || sel.contains(n) { v.push((n.to_string(), za[*i])); } }
+            for (n, i) in nm.iter().zip(ix.iter()) { if sel.contains(n) { v.push((n.to_string(), za[*i])); } }
             ();
             ex.splice(0..0, v);
         } }
@@ -7706,7 +7702,7 @@ impl Checker {
                 ex.retain(|e| e.1 != a);
             }
         }
-        { let v = String::from("W,L,l1,k1,!L0,B,uy"); { let key: Vec<&str> = v.split(',').collect(); ex.sort_by_key(|x| key.iter().position(|k| x.0.starts_with(k)).unwrap_or(99)); } }
+        { { let key = ["W", "L", "l1", "k1", "!L0", "B", "uy"]; ex.sort_by_key(|x| key.iter().position(|k| x.0.starts_with(k)).unwrap_or(99)); } }
         {}
         let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
         // KF′ moved to IKA_f ; KFB in the leg chain first
@@ -7914,7 +7910,7 @@ impl Checker {
             }
             for (i, o) in found.iter().enumerate() { (); ex.insert(0, (format!("O{}", i), *o)); }
         }
-        { let d = String::from("!bb,!Sbb,!RTSbb,!by1"); ex.retain(|x| !d.split(',').any(|q| q == x.0)); }
+        ex.retain(|x| !["!bb", "!Sbb", "!RTSbb", "!by1"].iter().any(|d| *d == x.0));
         {
             // the interval's cell υ₃ : υ₁ → υ₂ with its ends first, source before target
             let mut st: Vec<TmId> = vec![gl_, gr_];
@@ -8446,10 +8442,8 @@ impl Checker {
                                                 for (nm, x) in &lkn { ex.push((nm.as_str(), *x)); }
                                                 let nbn: Vec<String> = (0..nbs.len()).map(|i| format!("!nb{}", i)).collect();
                                                 for (i, &x) in nbs.iter().enumerate() { ex.push((nbn[i].as_str(), x)); }
-                                                let drop = String::from("!ea,!eb,!ka,!kb,!Ya,!Yb,!MID,!KMB,!KGB,!kf0,!kg0,!kfN0,!kgN0,!kfN1,!kgN1,!XL2,!XL3,!XL4,!XK1");
-                                                ex.retain(|x| !drop.split(',').any(|d| d == x.0));
-        let drop = "!kf0,!kg0,!kfN0,!kgN0,!kfN1,!kgN1,!XL2,!XL3,!XL4,!XK1".to_string();
-        ex.retain(|x| !drop.split(',').any(|d| d == x.0));
+                                                ex.retain(|x| !["!ea", "!eb", "!ka", "!kb", "!Ya", "!Yb", "!MID", "!KMB", "!KGB", "!kf0", "!kg0", "!kfN0", "!kgN0", "!kfN1", "!kgN1", "!XL2", "!XL3", "!XL4", "!XK1"].iter().any(|d| *d == x.0));
+        ex.retain(|x| !["!kf0", "!kg0", "!kfN0", "!kgN0", "!kfN1", "!kgN1", "!XL2", "!XL3", "!XL4", "!XK1"].iter().any(|d| *d == x.0));
         // at y there is no θ: the Tk (the unit at the θ composite) is not used
         if y { ex.retain(|x| !x.0.starts_with("!TK")); }
         for (n, t) in extra { ex.push((n.as_str(), *t)); }

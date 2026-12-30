@@ -1273,10 +1273,8 @@ impl<'a> Pts<'a> {
         let pi = self.lem("START", pb0, &[w0, wm, f, wc, wi, wj, top, z])?;
         let mut st = self.state(pb0, pi)?;
         for a in &atoms[1..] {
-            if let Some((x, _)) = self.letter_of(pb.p, a)? {
-                if !a.post.is_empty() {
-                    return no(self.ck, "a path in the base through", a.cell);
-                }
+            // a letter with maps after it is a cell of the source of the last one
+            if let Some((x, _)) = if a.post.is_empty() { self.letter_of(pb.p, a)? } else { None } {
                 if x != st.pb.d {
                     // the same point over x, as a closure
                     st = self.rebase(st, em, x, &a.pre)?;

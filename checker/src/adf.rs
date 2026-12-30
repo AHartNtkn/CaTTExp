@@ -223,8 +223,8 @@ impl Checker {
             let pj = ck.st.multi(vec![], j);
             let a = g.v(ck, "a", pj);
             let (k0, k1, ke) = ck.points(g, kk, "k");
-            let ij = ck.id(j)?;
-            let ik = ck.id(kk)?;
+            let ij = ck.slot(j)?;
+            let ik = ck.slot(kk)?;
             let me = ck.plug(m, &ws, &[ij, ke])?;
             let mea = ck.plug(me, &ws, &[a])?;
             let x0 = ck.acs_xc(&ws, m, a, k0)?;

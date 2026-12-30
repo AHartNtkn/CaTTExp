@@ -23,13 +23,13 @@ fail "unit: κ₀ must start at c[0]"
   (ci : mv(mcomp(c; ups(I; i)), c0, c1) == r)
   : dlift(p, q, r) == c
   := ArrUnit{ p | q, r | [d d0 d1 di => dlift(p, q, r) == d] | c, c0, c1, ci | refl(dlift(p, q, r)) }
-check "the cell of a map arrow" (A B : *) (p q : A -> B) (r : p -> q) : mv(mcomp(dlift(p, q, r); id(A), ups(I; i)), dlift0(p, q, r), dlift1(p, q, r)) == r := dlifti(p, q, r)
-check "the cell in the first gap" (A B : *) (p q : A -> B) (r : p ->[0] q) : mv(mcomp(dlift(p, q, r); ups(I; i), id(A)), dlift0(p, q, r), dlift1(p, q, r)) == r := dlifti(p, q, r)
+check "the cell of a map arrow" (A B : *) (p q : A -> B) (r : p -> q) : mv(mcomp(dlift(p, q, r); _, ups(I; i)), dlift0(p, q, r), dlift1(p, q, r)) == r := dlifti(p, q, r)
+check "the cell in the first gap" (A B : *) (p q : A -> B) (r : p ->[0] q) : mv(mcomp(dlift(p, q, r); ups(I; i), _), dlift0(p, q, r), dlift1(p, q, r)) == r := dlifti(p, q, r)
 check "the arrow of two multimaps" (A B C : *) (p q : (A, B |> C)) (r : p -> q) : (A, B, I |> C) := dlift(p, q, r)
 check "between multimaps, gap 1" (A B C : *) (p q : (A, B |> C)) (r : p ->[1] q) : (A, I, B |> C) := dlift(p, q, r)
 check "unit at maps"
-  (A B : *) (p q : A -> B) (r : p -> q) (c : (A, I |> B)) (c0 : mcomp(c; id(A), ups(I; x0)) == p) (c1 : mcomp(c; id(A), ups(I; x1)) == q)
-  (ci : mv(mcomp(c; id(A), ups(I; i)), c0, c1) == r)
+  (A B : *) (p q : A -> B) (r : p -> q) (c : (A, I |> B)) (c0 : mcomp(c; _, ups(I; x0)) == p) (c1 : mcomp(c; _, ups(I; x1)) == q)
+  (ci : mv(mcomp(c; _, ups(I; i)), c0, c1) == r)
   : dlift(p, q, r) == c
   := ArrUnit{ p | q, r | [d d0 d1 di => dlift(p, q, r) == d] | c, c0, c1, ci | refl(dlift(p, q, r)) }
 fail "unit: p_C must sit over the lift"

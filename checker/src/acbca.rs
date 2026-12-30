@@ -6230,8 +6230,8 @@ impl Checker {
         let mtk = ck.st.multi([ws.clone(), vec![kk]].concat(), c);
         let mtj = ck.st.multi([ws.clone(), vec![jj]].concat(), c);
         let mt = ck.st.multi(ws.clone(), c);
-        let idk = ck.id(kk)?;
-        let idj = ck.id(jj)?;
+        let idk = ck.slot(kk)?;
+        let idj = ck.slot(jj)?;
         let mp = ck.plug(m, &ws, &[p, idk])?;
         let pp = gn.v(ck, "P", mtk);
         let t = ck.st.ty(Ty::Eqv(mtk, mp, pp));
@@ -6354,8 +6354,8 @@ impl Checker {
         let mtk = ck.st.multi([ws.clone(), vec![kk]].concat(), c);
         let mtj = ck.st.multi([ws.clone(), vec![jj]].concat(), c);
         let mt = ck.st.multi(ws.clone(), c);
-        let idk = ck.id(kk)?;
-        let idj = ck.id(jj)?;
+        let idk = ck.slot(kk)?;
+        let idj = ck.slot(jj)?;
         let mp = ck.plug(m, &ws, &[p, idk])?;
         let pp = gn.v(ck, "P", mtk);
         let t = ck.st.ty(Ty::Eqv(mtk, mp, pp));
@@ -6409,8 +6409,8 @@ impl Checker {
         let mtk = ck.st.multi([ws.clone(), vec![kk]].concat(), c);
         let mtj = ck.st.multi([ws.clone(), vec![jj]].concat(), c);
         let mt = ck.st.multi(ws.clone(), c);
-        let idk = ck.id(kk)?;
-        let idj = ck.id(jj)?;
+        let idk = ck.slot(kk)?;
+        let idj = ck.slot(jj)?;
         let mp = ck.plug(m, &ws, &[p, idk])?;
         let pp = gn.v(ck, "P", mtk);
         let t = ck.st.ty(Ty::Eqv(mtk, mp, pp));
@@ -8480,8 +8480,8 @@ impl Checker {
         let mtk = ck.st.multi([ws.clone(), vec![kk]].concat(), c);
         let mtj = ck.st.multi([ws.clone(), vec![jj]].concat(), c);
         let mt = ck.st.multi(ws.clone(), c);
-        let idk = ck.id(kk)?;
-        let idj = ck.id(jj)?;
+        let idk = ck.slot(kk)?;
+        let idj = ck.slot(jj)?;
         let mp = ck.plug(m, &ws, &[p, idk])?;
         let pp = gn.v(ck, "P", mtk);
         let t = ck.st.ty(Ty::Eqv(mtk, mp, pp));

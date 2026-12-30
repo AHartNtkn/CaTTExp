@@ -74,7 +74,7 @@ impl Checker {
     fn last_at(&mut self, x: TmId, objs: &[TmId], p: TmId) -> R<TmId> {
         let mut a = vec![x];
         for &y in objs {
-            a.push(self.id(y)?);
+            a.push(self.slot(y)?);
         }
         a.push(p);
         let r = self.mcomp_canon(a)?;
@@ -213,7 +213,7 @@ impl Checker {
 
     /// h ; e := e with h in its first slot, for e : (R, J ▸ C)
     fn he(&mut self, h: TmId, e: TmId, j: TmId) -> R<TmId> {
-        let idj = self.id(j)?;
+        let idj = self.slot(j)?;
         let r = self.mcomp_canon(vec![e, h, idj])?;
         self.infer(r)?;
         Ok(r)

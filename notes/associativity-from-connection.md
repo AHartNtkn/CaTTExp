@@ -719,35 +719,79 @@ So the result of §§0 to 4h is relative to those instances. Let (tree) be the s
 
 ## 8. Associativity of substitution (S184)
 
-*Added 2026-12-30. By hand, **unread**.* **Claim: K₀ proves (tree).** So the condition in §0 can go, if this holds. There are two parts. §8.1 proves (tree) from a property of cubes. §8.2 shows that the proof of that property does not need (tree), only a choice of associator with good units.
+*Added 2026-12-30. By hand. The first version was read (`reviews/associativity-of-substitution-reading-2026-12-30.md`): the method is sound, with four gaps N-1 to N-4. **This is the repaired version, and it is unread.*** **Claim: K₀ proves (tree).** So the condition in §0 can go, if this holds. §8.1 defines a property of objects and shows that it passes from Z to Z ⊗ I. §8.2 proves (tree) from it. §8.3 shows that there is no circle.
 
-### 8.1 (tree) from a property of cubes
+### 8.1 Rigid objects
 
-Call an object Z *antisymmetric* if, for all parallel cells s, t of Z of any dimension (points included) and all cells a : s → t and b : t → s, a is invertible.
+*Arrows both ways* between maps f, g : X → Z are cells a : f → g and b : g → f, both in the last gap (X, I ▸ Z). Nothing is asked about their composites.
+- **(R)** Z is *rigid*: whenever there are arrows both ways a, b between maps X → Z, for any X, a is invertible.
+- **(N)** Z has *no loops*: Z → Z × Z is monic. So a cell θ : f ≡ f, for a map f : X → Z, is refl.
 
-> **Theorem T.** In K₀, assume that W × Q_k is antisymmetric for every groupoid W and every cube Q_k, uniformly in k. Then (tree) holds.
+Each is **one** property, Inv of one map, and not a list over all dimensions. For (R) let B(Z) → [I, Z] be the object of all pairs (a, b), with its projection to a. Z → [I, Z] is monic by (eqv), and (R) says that B(Z) lands in it. So the source X is generic, and there is no induction on disks. By exchanging a and b, b is invertible too.
 
-*Proof.* Let L and R be two composites of a tree with inputs X₁, …, Xₙ and output Z.
+*Why not only on points.* If arrows both ways between *points* are invertible, those between maps need not be. The reading has the example of the 2-category with one object and the hom (ℤ, ≤, +) (N-1).
+
+> **Lemma R1.** (R) and (N) are closed under limits. If Z has both, so has [I, Z].
+
+*Proof.* An arrow into a limit is invertible if its components are, since ≡ is monic in →. (N) for [I, Z] is (N) at the maps X ⊗ I → Z. For (R) let a, b be arrows both ways between maps φ, ψ : X → [I, Z]. As cells of Z they are (X, I, I′ ▸ Z), with I′ the input of [I, Z].
+1. At I′ = 0 and 1 they are arrows both ways between maps X → Z in the last gap. By (R) all four are invertible. Contract the two of a. Those of b become loops, and are refl by (N).
+2. What is left of a and b are 2-cells φ → ψ and ψ → φ with fixed ends. By (arrow) at j = 1 and units, a 2-cell with fixed ends is an arrow in the middle gap (X, I, I′ ▸ Z) and also one in the last gap (X, I′, I ▸ Z), in the opposite direction. We have both directions. So there are arrows both ways between φ and ψ, as maps X ⊗ I′ → Z, in the last gap. By (R) they are invertible. Contract. Then the 2-cell is an identity, and a is invertible. ∎
+
+> **Lemma R2.** If Z has (R) and (N), so has T := Z ⊗ I.
+
+*Proof.* Let p : T → I. Three facts are used, all from the part of the notes for one hom.
+- *(i)* The fibres of T are Z and Z, and their inclusions are monic. The object H_T of arrows from the fibre over 0 to the one over 1 is [I, Z] ×_Z [I, Z] (Lemma H, step 2, at generic points).
+- *(ii)* A map X′ → X of objects over I is an equivalence if it is one on the fibres over 0 and 1 and on the objects H. For X is glued from these three (`collage-rule.md` §4.1, Proposition 5).
+- *(iii)* [I, I] → I × I is monic. Both are fibrations over I by the source, and by (thin) the fibres over 0 and 1 are I → I and ⊤ → I, which are monic.
+
+*(N).* Let L(T) → T be the object of loops of T. I has (N) by (i) at Z = ⊤. So L(T) → T is over I, and on the fibres it is L(Z) → Z, an equivalence. A loop of an arrow of T, trivial at the ends, is a loop in H_T, which has (N) by Lemma R1. So L(T) → T is an equivalence by (ii).
+
+*(R).* Let a, b be arrows both ways between f, g : X → T.
+1. p a and p b are arrows both ways between maps X → I. Their composites are identities by (iii), so p a is invertible by (eqv). Contract it. Then p b is a loop, so refl by (N) for I. Now a and b lie over a map q : X → I.
+2. Let P → X be the locus where a is invertible. It is monic. It is all of X over 0 and over 1, by (R) for Z.
+3. *On the objects H.* Let h : V ⊗ I → X be an arrow over 0 → 1. Then a at h is an arrow f h → g h between maps V ⊗ I → T, in the last gap, and b is one back. At the ends of h all four are invertible, by 2. Contract the two of a; those of b are refl, by (N). So we have 2-cells both ways between f h and g h with fixed ends. As in Lemma R1 these are arrows both ways between maps V → H_T. H_T is rigid by Lemma R1. So a at h is invertible, and h is an arrow of P.
+4. By (ii) P → X is an equivalence. ∎
+
+> **Theorem C (cubes).** For the family Q → ℕ of all cubes, every Q_k has (R) and (N), and this holds for a generic k.
+
+*Proof.* (R) and (N) are properties, so there is the locus L → ℕ of the k for which they hold. It is monic. 0 is in it, since Q₀ = ⊤. Let Q_L be the family over L. Its total object has (R) and (N): L is a groupoid with (N), so all arrows and loops are in the fibres. By Lemma R2 Q_L ⊗ I has both, and it is the family of the Q_{k+1} over L. So L is closed under successors. As ℕ is the first structure with 0 and a successor, L → ℕ has a section, and L = ℕ. ∎
+
+This is the induction of `groupoid-on-the-right.md` §9, step 2. It is inside the kernel and uniform in k, as (cubes) needs (N-3).
+
+*Groupoids.* A groupoid W has (R), since every arrow into it in the last gap is invertible. It need not have (N). So W × Q_k has (R), by closure under products.
+
+### 8.2 (tree) from rigid cubes
+
+> **Theorem T.** Let L and R be two composites of a tree with inputs X₁, …, Xₙ and output Z. Then L ≡ R.
+
+*Proof.*
 1. *Arrows both ways.* Put an arrow w : e → e′ at one vertex e. The operation case of (coh) gives a cell from L, with e, to R, with e′, since one end uses the source of w and the other its target. At w = 1 this is α : L → R. In the same way there is β : R → L. Both are natural in every Xⱼ, by (nat) at the last signature with the carrier Xⱼ and the vertex that Xⱼ enters. They are natural in Z and in the inner edges by (nat) as in §7.
-2. *Invertibility is a property.* Curry the inputs other than Xⱼ away. Then α is a map Xⱼ → [I, Y], for an object Y made from Z by residuals. The map Y → [I, Y] that names identities is monic, by (eqv). Let P → Xⱼ be its pullback along α. So P → Xⱼ is monic, and α is invertible iff this map is an equivalence.
+2. *Invertibility is a property.* Curry the inputs other than Xⱼ away. Then α is a map Xⱼ → [I, Y], for an object Y made from Z by residuals. The map Y → [I, Y] is monic, by (eqv). Let P → Xⱼ be its pullback along α. So P → Xⱼ is monic, and α is invertible iff this map is an equivalence.
 3. *Detection.* By (cubes) it is enough that every cube of Xⱼ lifts to P, with a groupoid W of parameters. The spheres of lifts are filled since P → Xⱼ is monic. A lift of q : W × Q_k → Xⱼ says that α is invertible after q, and by 1 that is α for the tree with W × Q_k in place of Xⱼ. Do this for one input after the other. So all inputs may be taken of the form W × Q_k.
-4. *Universal vertices.* Every vertex is ≡ to a universal multimap followed by a map with one input. By 1 it is enough to treat the tree of universal multimaps, with a vertex without inputs replaced by t₀ : ( ▸ ⊤). Then Z is a tensor of objects W × Q_k and ⊤. For a groupoid W, W ⊗ X ≃ W × X ≃ X ⊗ W, and Q_k ⊗ Q_l ≃ Q_{k+l}. So Z ≃ W′ × Q_m.
-5. *Maps into an antisymmetric object.* Let f, g : X → Z be maps, and a : f → g and b : g → f arrows. Then a is invertible: by 2 and detection on disks it is enough to take X = Dʲ (again with W). Now use induction on j, for all homs of Z at once. For j = 0 it is the assumption. For j + 1, a and b have components at the two ends of Dʲ⁺¹. These are invertible, by the assumption, and can be contracted. What is left of a and b are arrows both ways between maps Dʲ → Hom_Z(x, y), and Hom_Z(x, y) is antisymmetric.
-6. So α is invertible, and L ≡ R.
+4. *Universal vertices.* Every vertex is ≡ to a universal multimap followed by a map with one input. By 1 it is enough to treat the tree of universal multimaps, with a vertex without inputs replaced by t₀ : ( ▸ ⊤). Then Z is a tensor of objects W × Q_k and ⊤. By the Lemma below Z ≃ W′ × Q_m.
+5. So Z has (R). α and β are arrows both ways between two maps X₁ ⊗ … ⊗ Xₙ → Z. So α is invertible, and L ≡ R.
 
-*Higher equations.* Let θ, θ′ : L ≡ R be parallel cells made from such cells. |θ| and |θ′| are arrows, and step 1 one dimension higher gives cells both ways between them. Steps 2 to 5 apply, so |θ| ≡ |θ′|, and θ ≡ θ′ since ≡ is monic in →, by (eqv). The same in every dimension. ∎
+*Higher equations.* Let θ, θ′ : L ≡ R be parallel cells made from such cells. |θ| and |θ′| are arrows, and step 1 one dimension higher gives cells both ways between them. Steps 2 to 4 apply. By (R), used as in step 2 of Lemma R1, |θ| ≡ |θ′|. So θ ≡ θ′, since ≡ is monic in →, by (eqv). The same in every dimension. ∎
 
-This does not use a bound on the dimension, and no equation of (coh) over trees. The idea that was missing in the first attempts is step 2: L ≡ R is data, but "α is invertible" is a property, so it can be tested on cubes.
+> **Lemma (N-2).** For groupoids W, W′ and all objects X, Y: W ⊗ X → W × X and X ⊗ W → X × W are equivalences, and (W × X) ⊗ (W′ × Y) ≃ (W × W′) × (X ⊗ Y).
 
-### 8.2 Why this is no circle
+*Proof.* *On the left:* `groupoid-on-the-left.md`, Theorem C′. A mixed cell of W ⊗ X is a square with an arrow (V, I ▸ W) in one direction. This arrow is |c| for a cell c of type ≡. Contract c. The square is then degenerate, and invertible by units. (prod) gives the claim. No equation of pasting is used, so the circle that the reading feared, a square pasted with the square at the inverse, does not come up.
 
-Cubes are antisymmetric if all of (coh) is there. By induction on k: the homs of A ⊗ I are ∅, homs of A, or the limits of Lemma H, made from A and [I, A], and limits and [I, –] keep the property, as for *gaunt* in §4c. This uses §§4c to 4h, and these use some instances of (tree). So one has to see which.
+*On the right* the arrow of W is of the form (I, V ▸ W), and the datum does not speak about it. This is Theorem C of `groupoid-on-the-right.md` (checked), which first shows W ≃ I\W. Its equations are of these kinds: – ⊗ U preserves composites of maps, which is a case of (nat) (§7); equations between composites of cells of type ≡, which hold by contraction; a map preserves composites; and pasting in one hom, through the gluing of an object over I (`collage-rule.md` §4.1). There is no composite of two multimaps in it. Pasting in one hom is what §§4 to 4h prove, so this theorem is used after them.
 
-**Which instances are used.** In the checked part they are the 40 equations of §7. I went through all 40. *Each has a point, or an arrow between points, put into a tree of two vertices.* They say
+*The last claim.* The two sides are W ⊗ X ⊗ W′ ⊗ Y and W ⊗ W′ ⊗ X ⊗ Y, and X ⊗ W′ ≃ X × W′ ≃ W′ × X ≃ W′ ⊗ X. This uses ⊗ on maps and *some* equivalence (A ⊗ B) ⊗ C ≃ A ⊗ (B ⊗ C), but no equation about it: step 4 only needs that Z is equivalent to W′ × Q_m in some way. For the same reason Q_k ⊗ Q_l ≃ Q_{k+l}, by induction on l, is enough. ∎
+
+The idea that was missing in the first attempts is step 2: L ≡ R is data, but "α is invertible" is a property, so it can be tested on cubes.
+
+### 8.3 Why this is no circle
+
+Theorem C uses §§4 to 4h: (thin), Lemma H and the gluing of objects over I. These use some instances of (tree). So one has to see which.
+
+**Which instances are used.** In the checked part they are the 40 equations of §7. I went through all 40, and the reading through 15. *Each has a point, or an arrow between points, put into a tree of two vertices.* They say
 ```
 (g ∘₁ h) ∘₁ p  ≡  g ∘₁ (h ∘₁ p)          (g ∘₂ h) ∘₁ p  ≡  (g ∘₁ p) ∘ h          (u ∘₁ p) ∘ q  ≡  (u ∘₂ q) ∘ p
 ```
-with the mirror images, or that these cells are natural in an arrow. None compares two composites of multimaps with two or more inputs without a point. In the part by hand (§4h, *The last step without the audit of (H)*) I find the same: families over quotients of A ⊗ I, the grids and the boundaries of the generators of A ⊗ I ⊗ Dⁿ put points and cells into the slots of one multimap. The equivalences (A ⊗ B) ⊗ C ≃ A ⊗ (B ⊗ C) are used, with their values at points, but no equation between two composites of them.
+with the mirror images, or that these cells are natural in an arrow. In the part by hand (§4h, *The last step without the audit of (H)*) I find the same, and so does the reading. One equation there has no point: the grid's (u ∘₁ f) ∘₂ g ≡ (u ∘₂ g) ∘₁ f with *maps* f and g. That is a case of (nat) (§7), so it is derived. The equivalences (A ⊗ B) ⊗ C ≃ A ⊗ (B ⊗ C) are used, with their values at points, but no equation between two composites of them.
 
 **These instances can be had by a choice.** Use ⊗ with two factors, its functoriality in each factor, which is about maps with one input, and the unit maps λ_T : ⊤ ⊗ T → T and ρ_T : T ⊗ ⊤ → T. They are natural, and λ_⊤ ≡ ρ_⊤ since ⊤ is terminal. Let a_{A,T,V} : (A ⊗ T) ⊗ V → A ⊗ (T ⊗ V) be the natural equivalence that multimaps with three inputs give.
 
@@ -759,11 +803,35 @@ with the mirror images, or that these cells are natural in an arrow. None compar
 2. The second holds up to s_{A,V}, an automorphism of A ⊗ V with s ∘ (A ⊗ λ_V) ∘ a ≡ ρ_A ⊗ V. At A = ⊤ the first triangle with T = ⊤, λ_⊤ ≡ ρ_⊤ and λ_{⊤⊗V} ≡ ⊤ ⊗ λ_V give s_{⊤,V} ≡ 1. Replace a by s_{A,T⊗V} ∘ a. The second triangle holds by naturality of s at λ_V, and the first is unchanged.
 3. The third holds up to t_{A,T}, an automorphism of A ⊗ T with (A ⊗ ρ_T) ∘ a ≡ t ∘ ρ_{A⊗T}. The first triangle at V = ⊤ gives t_{⊤,T} ≡ 1, and the second at V = ⊤ gives t_{A,⊤} ≡ 1, by naturality of ρ. Replace a by a ∘ (t⁻¹_{A,T} ⊗ V). The third triangle holds by naturality of ρ, and the other two are unchanged. ∎
 
-Now read a multimap with several inputs as a map out of a nested ⊗, and define substitution by the new a. Putting a point into a slot is λ or ρ, and the three laws above are the triangles. (arrow) and the other rules on lists hold for the new operations, since these differ from the old ones by automorphisms of the other inputs, which are natural and can be moved into the data. The words "arrow", "invertible", "groupoid" and "family over B" do not change, as they are about maps with one input. So the proof of §§4 to 4h runs with the new substitution, and it gives that cubes are antisymmetric. That statement does not mention substitution. So Theorem T applies to the old one, the substitution of (coh). ∎
+**The new substitution.** Let a′ be the associator of Lemma N. Read a multimap with inputs A, T, V as a map out of A ⊗ (T ⊗ V). Then for h : (T, V ▸ X) and g : (A, X ▸ Z) the composite g ∘₂ h is g after A ⊗ h, and nothing has to be chosen. For h : (A, T ▸ X) and g : (X, V ▸ Z) let the new g ∘₁ h be g after (h ⊗ V) ∘ a′⁻¹. So
 
-### 8.3 What to check in a reading
+> **(θ)** every new composite is the old one after an automorphism θ of the inputs. θ depends only on the shape of the tree. It is a composite of r, s and t, and natural in every input. For a list of at most two inputs, and for maps with one input, θ is 1.
 
-1. The list of instances in the part by hand (§8.2). An equation between composites of associators, such as the pentagon for ⊗, would not be covered by Lemma N.
-2. That the property of cubes is proved uniformly in k, since (cubes) asks for all k at once, and with the groupoid W.
-3. Step 1 of Theorem T: that the type L → R, with w at e, is an operation case of the sheet's (coh) for trees.
-4. That (arrow) and the residuals transfer to the new substitution, for cells of every dimension.
+Putting a point into a slot is λ or ρ, and the three laws above are the triangles.
+
+*θ is natural in cells of every dimension.* r, s and t are cells of type ≡ or maps, made for generic objects. Their naturality at a map T → T′ is (nat). A j-cell between maps X → T is a map X ⊗ ⟦Dʲ⟧ → T, by the residuals and (tensor), so naturality at cells is naturality at this map, with X ⊗ ⟦Dʲ⟧ for the input. The equation is the one of §7 with one vertex after the map, so it is derived in K₀.
+
+*θ at a point.* Let θ be an automorphism of S ⊗ X ⊗ T, natural in X. At a point x : ⊤ → X it is θ_⊤, an automorphism of S ⊗ T that does not depend on x, by naturality at x.
+
+**The rules hold for the new substitution (N-4).** The terms for maps with one input, their cells, and ⊗ on maps do not change. What changes is a rule in which a multimap or a point is put into a slot of a list with at least two other inputs.
+
+| Rule | For the new substitution |
+|---|---|
+| structural rules, units | f with 1 in a slot: θ is 1 for a map with one input. No change |
+| (arrow): c : (S⃗, I, T⃗ ▸ A) is the same as its ends c[0], c[1] and its cell c[i] | By *θ at a point*, the new c[0], c[1] and c[i] are the old ones after the same θ_⊤. So take the old rule at the data after θ_⊤⁻¹. The same for j-cells: ⟦Dʲ⟧ is one more input, and θ_⊤ is natural in it |
+| (lift) and (unit) for last structures, residuals | The universal cell is composed with a multimap g into the residual. The new composite is the old one after θ, which is natural in g. So lift the old data after θ⁻¹. Uniqueness is the same statement after θ |
+| (lift) for first structures beside a list, (tensor) | The universal multimap m is put into a slot of c. The new c ∘ m is the old one after θ. So lift the old data after θ⁻¹ |
+| (nat) and (con) | The type C is any type, so also one written with the new composites. The components of a morphism are composites with one map k, in a slot or at the end, and these do not change |
+| families, (lift) into ⋆, descent, (img), (fill) | The lists in the definition of Fib have the two inputs (W, I), and θ is 1 there. For cells they are (W, ⟦Dʲ⟧, I), and the line on (arrow) applies |
+| (coh), operation case | See below |
+
+*The operation case.* A cell put into a slot is a map with ⟦Dʲ⟧ as a further input, so whiskerings are covered by (θ). The other cells of the operation case would need a new cell whenever its two ends are composites of trees with different shapes. **There is none in the checked part.** I listed all coherences about multimaps in the 77 files that vignette 179 imports. 431 are of type ≡, and only 7 have a directed type. Four of them move an arrow s → t along s ≡ s′ and t ≡ t′, one is the composite of two arrows between multimaps with the same list, and two are the identity and the move for arrows between points. None has a tree with two vertices. All lists have at most three inputs. In the part by hand the cells of the operation case are pastings in one hom and whiskerings. The one place that uses the operation case for trees is step 1 of Theorem T, and that is about the old substitution.
+
+So the proof of §§4 to 4h runs with the new substitution, and gives (thin), Lemma H and the gluing over I for it. Then Lemmas R1 and R2 and Theorem C hold. The words "rigid", "no loops", "groupoid" and "Q_k" are about maps with one input, ⊗ of objects, and cells with the input I or ⟦Dʲ⟧ beside *one* other input. They do not change. So Theorem C is a statement of K₀, and Theorem T applies to the old substitution, the one of (coh). ∎
+
+### 8.4 What to check in a reading
+
+1. Lemma R1, step 2: the passage between the middle gap and the last gap for 2-cells with fixed ends.
+2. Lemma R2, (R), step 3, and fact (ii) for the monic map P → X.
+3. In the table: (arrow) by *θ at a point*, and the last two lines. The count of directed coherences can be repeated by a search for `coh` with `|>` in the files that 179 imports.
+4. The equations behind `groupoid-on-the-right.md`, which I listed by kind only.

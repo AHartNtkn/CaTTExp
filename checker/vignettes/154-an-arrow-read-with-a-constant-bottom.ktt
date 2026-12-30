@@ -12,11 +12,11 @@
 -- cell (up2, dn2, ud2), which move it along cells ==. The proof is by the uniqueness of
 -- (arrow) at j = 1. No arrows of maps are composed.
 import "128-arrows-from-their-values.ktt"
-let ev0 {Y : *} (s : (I, T0 |> Y)) : T0 -> Y := mcomp(s; ups(I; x0), id(T0))
-let ev1 {Y : *} (s : (I, T0 |> Y)) : T0 -> Y := mcomp(s; ups(I; x1), id(T0))
-let evi {Y : *} (s : (I, T0 |> Y)) : ev0(s) ->[0] ev1(s) := mcomp(s; ups(I; i), id(T0))
-let ew0 {Y : *} {s t : (I, T0 |> Y)} (w : s ->[0] t) : ev0(s) ->[0] ev0(t) := mcomp(w; ups(I; x0), id(T0))
-let ew1 {Y : *} {s t : (I, T0 |> Y)} (w : s ->[0] t) : ev1(s) ->[0] ev1(t) := mcomp(w; ups(I; x1), id(T0))
+let ev0 {Y : *} (s : (I, T0 |> Y)) : T0 -> Y := mcomp(s; ups(I; x0), _)
+let ev1 {Y : *} (s : (I, T0 |> Y)) : T0 -> Y := mcomp(s; ups(I; x1), _)
+let evi {Y : *} (s : (I, T0 |> Y)) : ev0(s) ->[0] ev1(s) := mcomp(s; ups(I; i), _)
+let ew0 {Y : *} {s t : (I, T0 |> Y)} (w : s ->[0] t) : ev0(s) ->[0] ev0(t) := mcomp(w; ups(I; x0), _)
+let ew1 {Y : *} {s t : (I, T0 |> Y)} (w : s ->[0] t) : ev1(s) ->[0] ev1(t) := mcomp(w; ups(I; x1), _)
 let cy {Y : *} {s t : (I, T0 |> Y)} (w : s ->[0] t) : vcomp(evi(s), ew1(w)) -> vcomp(ew0(w), evi(t)) := dmv(w, refl(ew0(w)), refl(ew1(w)))
 coh up2 (x y : *) (s t : x -> y) (A B : s ->[0] t) (S : A -> B) (c : x -> y) (k : c == t) (A1 : s ->[0] c) (e1 : A1 == cj(refl(s), sy(k), A)) (B1 : s ->[0] c) (e2 : B1 == cj(refl(s), sy(k), B)) : A1 -> B1
 coh dn2 (x y : *) (s c : x -> y) (A1 B1 : s ->[0] c) (S : A1 -> B1) (t : x -> y) (k : c == t) (A : s ->[0] t) (f1 : A == cj(refl(s), k, A1)) (B : s ->[0] t) (f2 : B == cj(refl(s), k, B1)) : A -> B
@@ -58,11 +58,11 @@ coh FIN (x y : *) (s t : x -> y) (A B : s ->[0] t) (X : A -> B) (c : x -> y) (k 
 let cyb (Y : *) (s t : (I, T0 |> Y)) (c : (I, T0 |> Y)) (k0 : ev0(c) == ev1(t)) (k1 : ev1(c) == ev1(t)) (hc : evi(c) == cj(sy(k0), sy(k1), id0(ev1(t)))) (w : s ->[0] t) : cy(bgM(Y, s, t, c, k0, k1, hc, w)) == ud2(bR(Y, s, t, c, k0, k1, hc, w), vD(evi(s), bgM1(Y, s, t, c, k0, k1, hc, w)), vG(sy2(bgM0(Y, s, t, c, k0, k1, hc, w)), evi(c))) := iv2(vDs(evi(s), bgM1(Y, s, t, c, k0, k1, hc, w)), vGs(bgM0(Y, s, t, c, k0, k1, hc, w), evi(c)), tr5(sy5(L2[Y, s, c, bgM(Y, s, t, c, k0, k1, hc, w), cj(refl(ev1(s)), sy(k1), ew1(w)), bgM1(Y, s, t, c, k0, k1, hc, w), cj(refl(ev0(s)), sy(k0), vcomp(ew0(w), evi(t))), bgM0(Y, s, t, c, k0, k1, hc, w)]), bgMi(Y, s, t, c, k0, k1, hc, w)))
 let cig (Y : *) (s t : (I, T0 |> Y)) (c : (I, T0 |> Y)) (k0 : ev0(c) == ev1(t)) (k1 : ev1(c) == ev1(t)) (hc : evi(c) == cj(sy(k0), sy(k1), id0(ev1(t)))) (w : s ->[0] t) : dmv(w, refl(ew0(w)), c1g(Y, s, t, c, k0, k1, hc, w)) == gR(Y, s, t, c, k0, k1, hc, ew0(w), bgM(Y, s, t, c, k0, k1, hc, w), bgM0(Y, s, t, c, k0, k1, hc, w)) := tr5(L2(c1g(Y, s, t, c, k0, k1, hc, w), refl(ew0(w))), tr5(FIN(cy(w), EA(evi(s), bgM1(Y, s, t, c, k0, k1, hc, w)), EB(hc, bgM0(Y, s, t, c, k0, k1, hc, w))), dnc(udc(sy5(cyb(Y, s, t, c, k0, k1, hc, w)), vD(evi(s), sy2(kk5(ew1(bgM(Y, s, t, c, k0, k1, hc, w)), k1))), vG(bgM0(Y, s, t, c, k0, k1, hc, w), evi(c))), flk(bE1(evi(s), cj(refl(ev1(s)), k1, ew1(bgM(Y, s, t, c, k0, k1, hc, w))), k1)), flk(bE2(ew0(w), evi(t), hc)))))
 let gbt (Y : *) (s t : (I, T0 |> Y)) (c : (I, T0 |> Y)) (k0 : ev0(c) == ev1(t)) (k1 : ev1(c) == ev1(t)) (hc : evi(c) == cj(sy(k0), sy(k1), id0(ev1(t)))) (w : s ->[0] t) : gbM(Y, s, t, c, k0, k1, hc, ew0(w), bgM(Y, s, t, c, k0, k1, hc, w), bgM0(Y, s, t, c, k0, k1, hc, w)) == w := ArrUnit{ s | t, ew0(w), cj(refl(ev1(s)), k1, ew1(bgM(Y, s, t, c, k0, k1, hc, w))), gR(Y, s, t, c, k0, k1, hc, ew0(w), bgM(Y, s, t, c, k0, k1, hc, w), bgM0(Y, s, t, c, k0, k1, hc, w)) | [d d0 d1 di => dlift(s, t, ew0(w), cj(refl(ev1(s)), k1, ew1(bgM(Y, s, t, c, k0, k1, hc, w))), gR(Y, s, t, c, k0, k1, hc, ew0(w), bgM(Y, s, t, c, k0, k1, hc, w), bgM0(Y, s, t, c, k0, k1, hc, w))) == d] | w, refl(ew0(w)), c1g(Y, s, t, c, k0, k1, hc, w), cig(Y, s, t, c, k0, k1, hc, w) | rf2(dlift(s, t, ew0(w), cj(refl(ev1(s)), k1, ew1(bgM(Y, s, t, c, k0, k1, hc, w))), gR(Y, s, t, c, k0, k1, hc, ew0(w), bgM(Y, s, t, c, k0, k1, hc, w), bgM0(Y, s, t, c, k0, k1, hc, w)))) }
-coh wM0 (I' T Y : *) (o : ( |> I')) (s c : (I', T |> Y)) (v v' : s ->[0] c) (e : v == v') : mcomp(v; o, id(T)) == mcomp(v'; o, id(T))
+coh wM0 (I' T Y : *) (o : ( |> I')) (s c : (I', T |> Y)) (v v' : s ->[0] c) (e : v == v') : mcomp(v; o, _) == mcomp(v'; o, _)
 coh rfw (I' T Y : *) (s c : (I', T |> Y)) (v : s ->[0] c) : v == v
 coh syw (I' T Y : *) (s c : (I', T |> Y)) (v v' : s ->[0] c) (e : v == v') : v' == v
 coh trw (I' T Y : *) (s c : (I', T |> Y)) (v v' v'' : s ->[0] c) (e : v == v') (d : v' == v'') : v == v''
-coh wMr (I' T Y : *) (o : ( |> I')) (s c : (I', T |> Y)) (v : s ->[0] c) (P : mcomp(s; o, id(T)) ->[0] mcomp(c; o, id(T))) (H : mcomp(v; o, id(T)) == P) : H == tr2(sy2(wM0(o, refl(v))), H)
+coh wMr (I' T Y : *) (o : ( |> I')) (s c : (I', T |> Y)) (v : s ->[0] c) (P : mcomp(s; o, _) ->[0] mcomp(c; o, _)) (H : mcomp(v; o, _) == P) : H == tr2(sy2(wM0(o, refl(v))), H)
 coh cPq (x y : *) (s0 t0 : x -> y) (p p' : s0 ->[0] t0) (E : p == p') (t1 : x -> y) (ti : t0 ->[0] t1) (c0 : x -> y) (k0 : c0 == t1) : cj(refl(s0), sy(k0), vcomp(p, ti)) == cj(refl(s0), sy(k0), vcomp(p', ti))
 coh cPr (x y : *) (s0 t0 : x -> y) (p : s0 ->[0] t0) (t1 : x -> y) (ti : t0 ->[0] t1) (c0 : x -> y) (k0 : c0 == t1) (v0 : s0 ->[0] c0) (H : v0 == cj(refl(s0), sy(k0), vcomp(p, ti))) : H == tr2(H, cPq(refl(p), ti, k0))
 con gc1 (Y : *) (s t : (I, T0 |> Y)) (c : (I, T0 |> Y)) (k0 : ev0(c) == ev1(t)) (k1 : ev1(c) == ev1(t)) (hc : evi(c) == cj(sy(k0), sy(k1), id0(ev1(t)))) (p : ev0(s) ->[0] ev0(t)) (v : s ->[0] c) (H0 : ew0(v) == cj(refl(ev0(s)), sy(k0), vcomp(p, evi(t)))) (H1 : ew0(v) == cj(refl(ev0(s)), sy(k0), vcomp(p, evi(t)))) (z : H0 == H1) : gbM(Y, s, t, c, k0, k1, hc, p, v, H0) == gbM(Y, s, t, c, k0, k1, hc, p, v, H1) := rfw(gbM(Y, s, t, c, k0, k1, hc, p, v, H0))

@@ -76,7 +76,7 @@ impl Checker {
             if j as u32 == k {
                 a.push(self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![])));
             } else {
-                a.push(self.id(y)?);
+                a.push(self.slot(y)?);
             }
         }
         let t = self.mcomp_canon(a)?;
@@ -272,7 +272,7 @@ impl Checker {
         let n = objs.len() - 1;
         let mut v = vec![x];
         for (i, &y) in objs[..n].iter().enumerate() {
-            v.push(if i as u32 == k { z } else { self.id(y)? });
+            v.push(if i as u32 == k { z } else { self.slot(y)? });
         }
         let r = self.mcomp_canon(v)?;
         self.infer(r)?;

@@ -1827,7 +1827,25 @@ self.ck.check_sub(c, &th, false)?;
             "mcomp" => {
                 one(g, 2)?;
                 let mut a = vec![self.expr(&g[0][0])?];
-                a.extend(self.exprs(&g[1])?);
+                // `_` is an empty slot: this input of f is left alone
+                let empty = |e: &Expr| matches!(e, Expr::Id(x, _) if x == "_");
+                let mut ins = vec![];
+                if g[1].iter().any(empty) {
+                    let mut t = self.ck.infer(a[0])?;
+                    ins = loop {
+                        match (self.ck.op_parts(t), self.ck.st.tyd(t)) {
+                            (Some((ins, _)), _) => break ins,
+                            (_, Ty::Arr(b, ..) | Ty::Gap(_, b, ..)) => t = *b,
+                            _ => return Err("mcomp: `_` is an input of a multimap".into()),
+                        }
+                    };
+                    if ins.len() != g[1].len() {
+                        return Err(format!("mcomp: f has {} inputs, given {} arguments", ins.len(), g[1].len()));
+                    }
+                }
+                for (i, e) in g[1].iter().enumerate() {
+                    a.push(if empty(e) { self.ck.slot(ins[i])? } else { self.expr(e)? });
+                }
                 // K-I23: a unary mcomp is surface syntax for the canonical
                 // composite (spec §8.0: maps are the arity-1 multimaps), so
                 // the kernel term keeps one spelling: mcomp(g; f) is

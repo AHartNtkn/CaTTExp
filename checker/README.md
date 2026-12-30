@@ -377,7 +377,7 @@ legs in another order than on the sheet.
   a cell of the context are variables: a composite that only reads as one,
   like id₀(f) ; b, is refused (S178(b), vignette 124). The entries of a
   pasting context, globular or planar, may be listed in any order in which
-  each follows the variables of its type (`pasting.rs`, vignette 208). A tree
+  each follows the variables of its type (`pasting.rs`, vignette 211). A tree
   with no shape is a cell in every gap. mcomp shifts a whiskered cell's
   gap by the inputs before it. A globular coherence (vcomp, id, …) whose
   arguments are cells in gap g is an instance in gap g; cells of two gaps

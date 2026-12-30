@@ -1,4 +1,4 @@
--- Vignette 208 (S160). The entries of a pasting context may be listed in any
+-- Vignette 211 (S160). The entries of a pasting context may be listed in any
 -- order in which each follows the variables of its type (sheet §5). A globular
 -- context is the tree with one input at each vertex, so this holds for it too.
 import "prelude.ktt"

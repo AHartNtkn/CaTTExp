@@ -11,13 +11,13 @@ Import ListNotations.
 Definition over_cell_record e : option (option nat) :=
   match e with over_cell _ _ _ r | over_cell_first _ r => Some r | _ => None end.
 
-Definition recorded_over_cell es e :=
-  all_entries AnySignature [] [] None (e :: es) /\
+Definition recorded_over_cell_at bz es e :=
+  all_entries AnySignature [] [] bz (e :: es) /\
   exists X r, over_cell_record e = Some r /\
     part_sources es e 0 = [of_ty X r] /\ operation_source es X r.
 
-Local Lemma over_cell_declaration es e r :
-  entry_ok AnySignature [] [] None es e -> over_cell_record e = Some r ->
+Local Lemma over_cell_declaration es e r {bz} :
+  entry_ok AnySignature [] [] bz es e -> over_cell_record e = Some r ->
   exists A R o k g B t u F, declared es = (A,R,o) /\
     A = cell k g B t u /\ el_of es (target_of A) = Some F /\
     Forall (fun S => recorded es S r) (inputs (view (pT (cell_transport es)))).
@@ -46,12 +46,12 @@ Proof.
   rewrite <- transported in base. unfold inputs. now rewrite base.
 Qed.
 
-Theorem recorded_over_cell_from_placement es e r :
-  all_entries AnySignature [] [] None (e :: es) -> over_cell_record e = Some r -> recorded_over_cell es e.
+Theorem recorded_over_cell_from_placement es e r {bz} :
+  all_entries AnySignature [] [] bz (e :: es) -> over_cell_record e = Some r -> recorded_over_cell_at bz es e.
 Proof.
   intros placed selected.
-  assert (head : entry_ok AnySignature [] [] None es e) by now inversion placed.
-  assert (tail : all_entries AnySignature [] [] None es) by now inversion placed.
+  assert (head : entry_ok AnySignature [] [] bz es e) by now inversion placed.
+  assert (tail : all_entries AnySignature [] [] bz es) by now inversion placed.
   destruct (over_cell_declaration es e r head selected)
     as (A & R & o & k & g & B & t & u & F & declared & shape & found & records).
   pose proof (over_cell_transport_source es A R o k g B t u F declared shape found) as inputs_eq.
@@ -83,8 +83,8 @@ Proof.
   - now apply covariance_after_morphism_dummies.
 Qed.
 
-Local Lemma over_cell_cut_data_from_declaration es A R o k g B t u F w c invs r :
-  all_entries AnySignature [] [] None es ->
+Local Lemma over_cell_cut_data_from_declaration es A R o k g B t u F w c invs r {bz} :
+  all_entries AnySignature [] [] bz es ->
   declared es = (A,R,o) -> A = cell k g B t u ->
   el_of es (target_of A) = Some F ->
   forall (e : entry) j X,
@@ -118,16 +118,16 @@ Proof.
     eapply covariant_recorded_field_data; [exact short_0|now rewrite short_sources, wk_zero|exact source|exact total].
 Qed.
 
-Theorem recorded_over_cell_component_placement es e j :
-  recorded_over_cell es e -> j < mor_size e ->
+Theorem recorded_over_cell_component_placement es e j {bz} :
+  recorded_over_cell_at bz es e -> j < mor_size e ->
   let D := cut e j es in let C := part_ty es e j in
   exists r, of_maps C /\ part_sources es e j = with_records (fst (base_type C)) [r] /\
   Forall2 (operation_source D) (fst (base_type C)) [r] /\
   cov (dummies (total mor_size D) ++ D) [] None (wk (total mor_size D) (snd (base_type C))).
 Proof.
   intros [placed (X & r & selected & sources & action)] inside D C.
-  assert (head : entry_ok AnySignature [] [] None es e) by now inversion placed.
-  assert (tail : all_entries AnySignature [] [] None es) by now inversion placed.
+  assert (head : entry_ok AnySignature [] [] bz es e) by now inversion placed.
+  assert (tail : all_entries AnySignature [] [] bz es) by now inversion placed.
   destruct (over_cell_declaration es e r head selected)
     as (A & R & o & k & g & B & t & u & F & declared & shape & found & _).
   exists r. unfold D, C.
@@ -181,8 +181,8 @@ Local Lemma over_cell_morphism_width e r :
   over_cell_record e = Some r -> 0 < mor_size e <= 2.
 Proof. destruct e; cbn [over_cell_record mor_size]; intro tag; try discriminate; lia. Qed.
 
-Theorem checked_over_cell_cut_components Σ d es e :
-  definitions_ok Σ -> recorded_over_cell es e ->
+Theorem checked_over_cell_cut_components Σ d es e {bz} :
+  definitions_ok Σ -> recorded_over_cell_at bz es e ->
   (forall j, j < mor_size e -> checked_suffix_morphisms Σ d (cut e j es)) ->
   ordinary_cut_component_formation Σ d es e.
 Proof.
@@ -215,7 +215,7 @@ Proof.
   }
   destruct (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d _ checked any premises)
     as [scope context].
-  destruct (ordinary_component_sources_scoped (length Γ) AnySignature d es e j None
+  destruct (ordinary_component_sources_scoped (length Γ) AnySignature d es e j bz
     noncarrier bound inside placed scope context) as (_ & _ & _ & _ & scoped).
   fold D in scoped. rewrite sources in scoped.
   assert (field_sources : part_sources D (field A [q]) 0 = part_sources es e j).

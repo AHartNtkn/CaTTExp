@@ -69,12 +69,67 @@ Definition Thm3 : Prop :=
     (forall es, last_signature_over Σ Γ es ->
       last_signature_over Σ Δ (entries (sub_sg (at_ σ) (Sg Last es)))).
 
+(* The context and type of a derivable term, the first clause of Thm 4. *)
+Definition Thm4_term : Prop :=
+  forall Σ Γ t A,
+    definitions_ok Σ -> derivable Σ (j_tm Γ t A) ->
+    derivable Σ (j_ctx Γ) /\ derivable Σ (j_ty Γ A).
+
 (* Thm 5. Uniqueness of types, for any table of opaque definitions. *)
 Definition Thm5 : Prop :=
   forall Σ Γ t A B,
     derivable Σ (j_tm Γ t A) ->
     derivable Σ (j_tm Γ t B) ->
     A = B.
+
+(* Formation of the result of every term rule (Thm 6). *)
+Definition Thm6_result_types : Prop :=
+  forall Σ Γ t A ps,
+    definitions_ok Σ ->
+    rule_tm Σ Γ t = Some (ps, A) ->
+    Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
+
+(* Thm 6 item 1, for the actual formation and lift rule premises. *)
+Definition Thm6_1 : Prop :=
+  (forall Σ Γ P i A ps,
+    definitions_ok Σ ->
+    rule_tm Σ Γ (gen P i) = Some (ps, A) ->
+    Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A)) /\
+  (forall Σ Γ P s i A ps,
+    definitions_ok Σ ->
+    rule_tm Σ Γ (lft P s i) = Some (ps, A) ->
+    Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A)).
+
+(* Thm 6 item 2. The arguments preceding a dependent component have
+   the types of the corresponding prefix of the morphism telescope. *)
+Definition Thm6_2 : Prop :=
+  forall Σ Γ d es σ τ h i,
+    definitions_ok Σ -> signature_over Σ Γ d es ->
+    derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
+    i < total mor_size es ->
+    let P := Sg d es in let ones := one_mor d es σ in
+    let H := mor_ctx P σ τ ones in
+    derivable Σ (j_args Γ h (skipn (sg_mor P - i) H)) ->
+    derivable Σ (j_ty Γ (mor_ty d es i σ τ h ones)).
+
+(* Thm 6 item 3. The identities, generators and lift terms give the
+   indicated arguments for a formed signature. *)
+Definition Thm6_3 : Prop :=
+  (forall Σ Γ d es σ,
+    definitions_ok Σ -> signature_over Σ Γ d es -> derivable Σ (j_args Γ σ (sg_ctx es)) ->
+    let P := Sg d es in let ones := one_mor d es σ in
+    derivable Σ (j_args Γ ones (mor_ctx P σ σ ones))) /\
+  (forall Σ Γ d es s,
+    definitions_ok Σ -> signature_over Σ Γ d es -> derivable Σ (j_args Γ s (sg_ctx es)) ->
+    let P := Sg d es in
+    let '(σ, τ) := match d with First => (gens P, s) | Last => (s, gens P) end in
+    derivable Σ (j_args Γ (gens P) (sg_ctx es)) /\
+    derivable Σ (j_args Γ (lifts P s (sg_mor P)) (mor_ctx P σ τ (one_mor d es σ)))).
+
+(* Thm 6 item 4 for each contraction annotation of the kernel. *)
+Definition Thm6_4 : Prop :=
+  forall Σ Γ E T δ, definitions_ok Σ -> telescope_contracts Σ Γ E T δ ->
+    derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
 
 (* Thm 6 item 5, with the arrow cases of telescope and contraction-β
    formation. The move clauses cover arbitrary fillers and the particular
@@ -211,6 +266,10 @@ Definition Thm6_6 : Prop :=
       rule_tm Σ Γ (op h s) = Some (ps, B) ->
       Forall (derivable Σ) ps ->
       derivable Σ (j_ty Γ B)).
+
+(* Thm 6 for the kernel: all term results and the six named clauses. *)
+Definition Thm6 : Prop :=
+  Thm6_result_types /\ Thm6_1 /\ Thm6_2 /\ Thm6_3 /\ Thm6_4 /\ Thm6_arrow /\ Thm6_6.
 
 (* A named declaration can use only names from its suffix. Its type is
    unchanged under any two substitutions that coincide on that suffix. *)

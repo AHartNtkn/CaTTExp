@@ -145,16 +145,41 @@ Proof.
   exact (realized_generator_determined D T typed g label label' fixed active assigned assigned' first second).
 Qed.
 
+Definition piece_basis_generator D T (typed : planar D T) g fixed active : gcell :=
+  relabel (piece_label_assignment D T typed g fixed active) T.
+
+Theorem piece_basis_generator_spec D T (typed : planar D T) g fixed active :
+  NoDup (tree_vars T) ->
+  generator_realizes_piece D T typed g (piece_basis_generator D T typed g fixed active) fixed active.
+Proof.
+  intros distinct. unfold piece_basis_generator, generator_realizes_piece.
+  exists (piece_label_assignment D T typed g fixed active).
+  destruct (piece_label_assignment_spec D T typed g fixed active distinct) as (assigned & fits & realizes).
+  split; [exact assigned|].
+  split; [exact fits|].
+  now split.
+Qed.
+
+Definition piece_basis_chain D T (typed : planar D T) g fixed
+    (chain : list (dc_basis (piece_complex D T typed g))) : list gcell :=
+  map (piece_basis_generator D T typed g fixed) chain.
+
+Theorem piece_basis_chain_spec D T (typed : planar D T) g fixed chain :
+  NoDup (tree_vars T) ->
+  Forall2 (fun active G => generator_realizes_piece D T typed g G fixed active)
+    chain (piece_basis_chain D T typed g fixed chain).
+Proof.
+  intros distinct. unfold piece_basis_chain.
+  induction chain; constructor; [now apply piece_basis_generator_spec|assumption].
+Qed.
+
 Theorem piece_basis_realization D T (typed : planar D T) g fixed active :
   NoDup (tree_vars T) ->
   exists! G, generator_realizes_piece D T typed g G fixed active.
 Proof.
   intros distinct.
-  destruct (generator_gap_reconstruction D T typed g fixed active distinct)
-    as (label & assigned & fits & _ & _ & realizes & _).
-  assert (valid : generator_realizes_piece D T typed g (relabel label T) fixed active).
-  { exists label. split; [exact assigned|]. split; [exact fits|]. now split. }
-  exists (relabel label T). split; [exact valid|].
+  pose proof (piece_basis_generator_spec D T typed g fixed active distinct) as valid.
+  exists (piece_basis_generator D T typed g fixed active). split; [exact valid|].
   intros G other. exact (generator_realization_unique_generator D T typed g _ _ fixed active valid other).
 Qed.
 

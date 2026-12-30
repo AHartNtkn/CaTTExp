@@ -274,10 +274,10 @@ Proof.
   - rewrite total_eq, !RecordedOperationFormation.instantiate_weakened_prefix_source by lia. exact typed.
 Qed.
 
-Theorem checked_initial_structured_action_at_record Σ Γ d es e Z P r σ τ h :
+Theorem checked_initial_structured_action_at_record Σ Γ d es e Z P r σ τ h {bz} :
   definitions_ok Σ -> any_signature (Sg d (e :: es)) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
-  all_entries AnySignature [] [] None (e :: es) ->
+  all_entries AnySignature [] [] bz (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
   derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
   let ones := one_mor d es σ in
@@ -293,13 +293,13 @@ Theorem checked_initial_structured_action_at_record Σ Γ d es e Z P r σ τ h :
   derivable Σ (j_tm Γ f (maps [sub (at_ σ) (gen P 0)] (sub (at_ τ) (gen P 0)))).
 Proof.
   intros checked any premises entries_ok shape sources src tgt ones morphism earlier a s t Q F Q' frame frames identity.
-  assert (placed : entry_ok AnySignature [] [] None es e) by now inversion entries_ok.
-  destruct (StructuredValueInputs.placed_initial_structured_value None es e Z P r shape placed sources)
+  assert (placed : entry_ok AnySignature [] [] bz es e) by now inversion entries_ok.
+  destruct (StructuredValueInputs.placed_initial_structured_value bz es e Z P r shape placed sources)
     as [value record].
   destruct (checked_initial_structured_value Σ Γ d es e Z P r any premises shape sources) as (_ & _ & total).
   exact (checked_structured_action_at_record Σ Γ d es Z P r σ τ h checked
     (any_signature_tail _ _ _ any) (checked_signature_premises_tail _ _ _ _ _ premises)
-    value record total src tgt morphism frame frames identity).
+    (structured_value_without_outer_base es bz Z P value) record total src tgt morphism frame frames identity).
 Qed.
 
 (* The second field of either full row uses the first field's recorded map;

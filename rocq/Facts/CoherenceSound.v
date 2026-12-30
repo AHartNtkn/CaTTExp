@@ -1,7 +1,7 @@
 (* Soundness of the checker for operation-free coherence, from evaluation to cell search. *)
 From CaTTExp.Checker Require Import Decide.
 From CaTTExp.Facts Require Import CellChecks CheckerLists ContractionChecks GeneratorChecks
-  PastingChecks Substitution TreeChecks.
+  MapCompleteness PastingChecks Substitution TreeChecks.
 Import ListNotations.
 
 (* Reflection for operation-free syntax. *)
@@ -130,6 +130,93 @@ Proof. exact (proj1 (eval_one_sound fuel) D xs t z). Qed.
 Lemma one_sound fuel D xs A z :
   NoDup xs -> pasting D xs -> one fuel D xs A = Some z -> the_cell D xs A z.
 Proof. exact (proj2 (eval_one_sound fuel) D xs A z). Qed.
+
+Local Lemma names_of_vars xs : names (map var xs) = Some xs.
+Proof. induction xs; cbn [map names]; [reflexivity|now rewrite IHxs]. Qed.
+
+Local Lemma all_to_b_complete A : all_to A -> all_to_b A = true.
+Proof.
+  induction A; cbn [all_to all_to_b]; [contradiction|reflexivity|].
+  intros [-> directed]. cbn [eqk]. now apply IHA in directed.
+Qed.
+
+Local Lemma eval_var_complete fuel D xs x z :
+  value_of D xs (var x) z -> eval (S fuel) D xs (var x) = Some z.
+Proof.
+  intros evaluated.
+  inversion evaluated as [D' xs' X declared lookup |
+    D' xs' c Xs Y declared inputs output base directed |]; subst.
+  - cbn [eval]. now rewrite (proj2 (mem_true_iff _ _) declared), lookup.
+  - assert (inputs_b : forallb (fun X => mem X xs) Xs = true).
+    { apply forallb_forall. rewrite Forall_forall in inputs.
+      intros X inside. now apply mem_true_iff, inputs. }
+    cbn [eval]. rewrite (proj2 (mem_true_iff _ _) declared).
+    destruct (D x); [contradiction| |];
+      now rewrite (all_to_b_complete _ directed), base, names_of_vars,
+        (proj2 (mem_true_iff _ _) output), inputs_b.
+Qed.
+
+(* Endpoint values may be represented by any permutation of their generators. *)
+Theorem one_reflect_from_endpoints fuel D xs A :
+  NoDup xs -> pasting D xs ->
+  (match A with
+   | cell _ _ _ t u =>
+       (forall a, value_of D xs t a ->
+          exists a', eval fuel D xs t = Some a' /\ Permutation a a') /\
+       (forall b, value_of D xs u b ->
+          exists b', eval fuel D xs u = Some b' /\ Permutation b b')
+   | _ => True
+   end) ->
+  (match one (S fuel) D xs A with Some _ => true | None => false end) = true <-> SC D xs A.
+Proof.
+  intros distinct pasted evaluate_endpoints. split.
+  - destruct (one (S fuel) D xs A) as [z|] eqn:found; [|discriminate].
+    intros _. exists z. now apply one_sound in found.
+  - intros [z accepted]. destruct accepted as
+      [D xs Xs Z z single |
+       D xs g A t u Xs Z a b z base source target single|
+       D xs g A t u a b source target same].
+    + cbn [one]. rewrite names_of_vars.
+      now rewrite (find_map_complete D xs Xs Z z distinct pasted single).
+    + destruct evaluate_endpoints as [evaluate_source evaluate_target].
+      destruct (evaluate_source a source) as (a' & source' & equivalent_source).
+      destruct (evaluate_target b target) as (b' & target' & equivalent_target).
+      assert (forms_iff : forall w,
+        is_cell D xs g Xs Z (S (levels A)) a b w <->
+        is_cell D xs g Xs Z (S (levels A)) a' b' w).
+      { intros w. unfold is_cell. now rewrite equivalent_source, equivalent_target. }
+      assert (single' : exactly_one (is_cell D xs g Xs Z (S (levels A)) a' b') z).
+      { destruct single as [formed unique]. split.
+        - now apply forms_iff.
+        - intros w another. apply unique. now apply forms_iff. }
+      destruct (find_cell_complete D xs g Xs Z (levels A) a' b' distinct pasted z single')
+        as (out & found & _).
+      cbn [one]. now rewrite source', target', base, names_of_vars, found.
+    + destruct evaluate_endpoints as [evaluate_source evaluate_target].
+      destruct (evaluate_source a source) as (a' & source' & equivalent_source).
+      destruct (evaluate_target b target) as (b' & target' & equivalent_target).
+      assert (same' : Permutation a' b').
+      { transitivity a; [now symmetry|]. now transitivity b. }
+      cbn [one]. now rewrite source', target', (perm_complete _ _ same').
+Qed.
+
+Theorem sc_maps_reflect D xs inputs target :
+  NoDup xs -> pasting D xs ->
+  (match one 1 D xs (maps inputs target) with Some _ => true | None => false end) = true <->
+  SC D xs (maps inputs target).
+Proof.
+  intros distinct pasted. now apply one_reflect_from_endpoints.
+Qed.
+
+Theorem sc_variable_ends_reflect D xs k g A x y :
+  NoDup xs -> pasting D xs ->
+  (match one 2 D xs (cell k g A (var x) (var y)) with Some _ => true | None => false end) = true <->
+  SC D xs (cell k g A (var x) (var y)).
+Proof.
+  intros distinct pasted. apply one_reflect_from_endpoints; [exact distinct|exact pasted|].
+  split; intros z evaluated; exists z; split; [now apply eval_var_complete|reflexivity|
+    now apply eval_var_complete|reflexivity].
+Qed.
 
 (* Soundness of the coherence check. *)
 

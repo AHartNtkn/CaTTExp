@@ -1,7 +1,7 @@
 (* Typed boundaries of recorded structured values at the initial component. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import LastCommaCovariance StructureSourceSubstitution StructuredValueProjectionTyping
+From CaTTExp.Facts Require Import BasedOrdinaryFormation LastCommaCovariance StructureSourceSubstitution StructuredValueProjectionTyping
   RecordedSourceActions CheckedSignaturePrefixes MorphismPrefixFormation PartSourceArity
   PlacesAmbientSyntax Presupposition RecordedSignatureSyntax RuleWidths SignaturePrefixes
   SignatureProjectionTyping SignatureScope Substitution SourceSubstitution StructureSourceWeakening TypedRenaming WeakeningReflection.
@@ -127,6 +127,20 @@ Proof.
   - injection sources as initial selected. subst. split.
     + rewrite <- initial. unfold star_ends. now destruct (star_sign F G).
     + change (recorded es (val_total (structure Z P)) (Some r)). now rewrite <- initial.
+Qed.
+
+(* The outer Core is ambient at a top-level prefix. The structured
+   value retains its own placement and slice when used in a motive. *)
+Lemma structured_value_without_outer_base es bz Z P :
+  star_term es [] bz (structure Z P) -> star_term es [] None (structure Z P).
+Proof.
+  intro value. inversion value as [| |? ? ? ? ? m mode base placed projection slice]; subst.
+  eapply structure_ok; [reflexivity| |exact placed|exact projection|exact slice].
+  left. destruct base as [covariant|own].
+  - now apply (covariance_without_base es bz).
+  - destruct bz as [B|]; cbn in own; [|discriminate].
+    injection own as <-. apply cov_fixed, fixed_over.
+    rewrite app_nil_r. now exists B.
 Qed.
 
 Theorem checked_initial_structured_value Σ Γ d es e Z P r :

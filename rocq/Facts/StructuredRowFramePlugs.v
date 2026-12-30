@@ -7,10 +7,10 @@ From CaTTExp.Facts Require Import BasedSourceActions CheckedSignaturePrefixes Co
   SimultaneousWhiskArguments SourceSubstitution StructuredRecordedAction StructuredValueInputs Substitution SubstitutionJudgment TypedRenaming.
 Import ListNotations.
 
-Theorem checked_structured_frame_plugs Σ Γ d es A Z P r s :
+Theorem checked_structured_frame_plugs Σ Γ d es A Z P r s {bz} :
   definitions_ok Σ -> any_signature (Sg d es) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
-  all_entries AnySignature [] [] None es ->
+  all_entries AnySignature [] [] bz es ->
   star_term es [] None (structure Z P) -> recorded es (gen P 0) (Some r) ->
   derivable Σ (j_tm (sg_ctx es ++ Γ) (gen P 0) star) ->
   of_maps A -> fst (base_type A) = [gen P 0] ->
@@ -39,7 +39,7 @@ Proof.
   assert (anyW : any_signature (wk_sg k U)).
   { unfold U. rewrite ConeSubstitution.wk_sg_as_sub. now apply any_signature_ambient_substitution. }
   assert (premisesW : Forall (derivable Σ) (sg_ok Δ (wk_sg k U))).
-  { rewrite <- widthF. now apply (checked_signature_premises_weaken Σ Γ F AnySignature None). }
+  { rewrite <- widthF. now apply (checked_signature_premises_weaken Σ Γ F AnySignature bz). }
   assert (same_sig : wk_sg k U = Sg d E) by reflexivity.
   rewrite same_sig in anyW, premisesW.
   destruct placement_ambient_transport as (_ & _ & _ & _ & _ & _ & _ & _ & transport_star & _).
@@ -51,7 +51,7 @@ Proof.
   assert (recordW : recorded E (gen P' 0) (Some r)).
   { rewrite entriesE. exact (recorded_substituted_entries f es _ _ record). }
   pose proof (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d es checked any premises) as [scope context].
-  destruct (frame_generic_arguments_at_placement Σ Γ d es s AnySignature None
+  destruct (frame_generic_arguments_at_placement Σ Γ d es s AnySignature bz
     checked placed scope context s_typed frame) as (_ & src & tgt & morphism).
   fold U F n m k E ss in src, tgt, morphism.
   assert (sub_image : forall i, g i = var (wk_in n k i)).
@@ -71,7 +71,7 @@ Proof.
     - symmetry. now apply CompleteSubstitution.sub_signature_ext.
   }
   assert (display : sg_ctx E = sub_ctx f (sg_ctx es)).
-  { rewrite entriesE. exact (placed_signature_context_action f d AnySignature [] [] None _ placed [] es eq_refl). }
+  { rewrite entriesE. exact (placed_signature_context_action f d AnySignature [] [] bz _ placed [] es eq_refl). }
   assert (totalW : derivable Σ (j_tm (sg_ctx E ++ Δ) (gen P' 0) star)).
   {
     pose proof (derivable_renaming_aligned Σ checked _ total Γ Δ (sg_ctx es) (Nat.add (length F))
@@ -108,10 +108,10 @@ Proof.
   - constructor.
 Qed.
 
-Theorem checked_initial_structured_frame_plugs Σ Γ d es e Z P r s :
+Theorem checked_initial_structured_frame_plugs Σ Γ d es e Z P r s {bz} :
   definitions_ok Σ -> any_signature (Sg d (e :: es)) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
-  all_entries AnySignature [] [] None (e :: es) ->
+  all_entries AnySignature [] [] bz (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
   derivable Σ (j_args Γ s (sg_ctx es)) ->
   let A := part_ty es e 0 in let U := Sg d es in
@@ -130,9 +130,9 @@ Theorem checked_initial_structured_frame_plugs Σ Γ d es e Z P r s :
 Proof.
   intros checked any premises placed shape source_exact s_typed
     A U F Δ m n k E ss earlier a s0 Q G frame cut_frame cut_frames cut_identity.
-  assert (row : entry_ok AnySignature [] [] None es e) by now inversion placed.
-  assert (tail : all_entries AnySignature [] [] None es) by now inversion placed.
-  destruct (StructuredValueInputs.placed_initial_structured_value None es e Z P r shape row source_exact)
+  assert (row : entry_ok AnySignature [] [] bz es e) by now inversion placed.
+  assert (tail : all_entries AnySignature [] [] bz es) by now inversion placed.
+  destruct (StructuredValueInputs.placed_initial_structured_value bz es e Z P r shape row source_exact)
     as [value record].
   destruct (checked_initial_structured_value Σ Γ d es e Z P r any premises shape source_exact)
     as (_ & _ & total).
@@ -143,5 +143,5 @@ Proof.
   rewrite map_type_base in base by exact based. injection base as base.
   exact (checked_structured_frame_plugs Σ Γ d es A Z P r s checked
     (any_signature_tail _ _ _ any) (checked_signature_premises_tail _ _ _ _ _ premises)
-    tail value record total based (f_equal fst base) s_typed frame cut_frame cut_frames cut_identity).
+    tail (structured_value_without_outer_base es bz Z P value) record total based (f_equal fst base) s_typed frame cut_frame cut_frames cut_identity).
 Qed.

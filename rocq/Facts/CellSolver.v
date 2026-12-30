@@ -223,3 +223,46 @@ Proof.
     exact (Permutation_in G (candidate_generators_permute D Gs ordered ordered_perm) inside). }
   now apply (search_candidates_complete D ordered a b z boundary sorted self negative).
 Qed.
+
+Local Lemma minus_length_le a b : length (minus a b) <= length a.
+Proof.
+  revert a. induction b as [|G b IH]; intros a; cbn [minus].
+  - reflexivity.
+  - destruct (remove1 G a) as [tail|] eqn:removed; [|apply IH].
+    apply remove1_sound, Permutation_length in removed. cbn [length] in removed.
+    specialize (IH tail). lia.
+Qed.
+
+Local Lemma search_candidates_length_bound D cs a b z :
+  Forall (matches_boundary D) cs ->
+  In z (search_candidates cs a b) -> length z <= length cs * length a.
+Proof.
+  intros packets. revert a b z.
+  induction packets as [|c cs [negative positive] packets IH]; intros a b z;
+    cbn [search_candidates].
+  - destruct (perm a b); [intros [<-|[]]; reflexivity|contradiction].
+  - intros found. apply in_flat_map in found as ([k residual] & quota & found).
+    apply in_map_iff in found as (tail & <- & found).
+    pose proof (packet_options_bound _ _ _ _ quota) as copies.
+    rewrite negative in quota. rewrite positive in found.
+    pose proof (packet_replacement_size D (candidate_generator c) _ _ _ quota) as available.
+    pose proof (minus_length_le a b) as remaining.
+    set (next := residual ++ concat (repeat (part D false [candidate_generator c]) k)) in *.
+    assert (next_bound : length next <= length a).
+    { unfold next. rewrite length_app. rewrite length_app in available. lia. }
+    specialize (IH next (minus b a) tail found).
+    rewrite length_app, repeat_length. cbn [length]. nia.
+Qed.
+
+Theorem cell_solutions_length_bound D Gs a b z :
+  In z (cell_solutions (map (candidate_of D) Gs) a b) ->
+  length z <= length Gs * length a.
+Proof.
+  unfold cell_solutions.
+  destruct (order_candidates (map (candidate_of D) Gs)) as [ordered|] eqn:ordering; [|contradiction].
+  apply order_candidates_sound in ordering as [ordered_perm _].
+  assert (boundary : Forall (matches_boundary D) ordered).
+  { eapply Permutation_Forall; [exact ordered_perm|apply candidate_boundaries]. }
+  apply Permutation_length in ordered_perm. rewrite length_map in ordered_perm.
+  rewrite ordered_perm. exact (search_candidates_length_bound D ordered a b z boundary).
+Qed.

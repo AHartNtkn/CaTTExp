@@ -91,22 +91,61 @@ Proof.
     now rewrite absent in occurs.
 Qed.
 
+Theorem find_cells_sound z :
+  In z (find_cells D xs g Xs Z (S n) a b) -> is_cell D xs g Xs Z (S n) a b z.
+Proof.
+  unfold find_cells.
+  destruct (mem Z xs && forallb (fun X => mem X xs) Xs) eqn:present; [|contradiction].
+  apply names_checked in present as [inputs target].
+  now apply checked_chain_sound.
+Qed.
+
+Theorem find_cells_complete z :
+  is_cell D xs g Xs Z (S n) a b z ->
+  exists out, In out (find_cells D xs g Xs Z (S n) a b) /\ Permutation out z.
+Proof.
+  intros valid. destruct valid as (inputs & target & formed & balance).
+  unfold find_cells. rewrite (proj2 names_checked (conj inputs target)).
+  apply checked_chain_complete. repeat split; assumption.
+Qed.
+
+Theorem is_cell_length_bound z :
+  is_cell D xs g Xs Z (S n) a b z ->
+  length z <= length generators * length a.
+Proof.
+  intros valid.
+  destruct (checked_chain_complete z valid) as (out & listed & same).
+  apply Permutation_length in same. rewrite <- same.
+  exact (cell_solutions_length_bound D generators a b out listed).
+Qed.
+
+Theorem find_cells_nonempty :
+  find_cells D xs g Xs Z (S n) a b <> [] <->
+  exists z, is_cell D xs g Xs Z (S n) a b z.
+Proof.
+  split.
+  - destruct (find_cells D xs g Xs Z (S n) a b) as [|z zs] eqn:listed; [contradiction|].
+    intros _. exists z. apply find_cells_sound. rewrite listed. now left.
+  - intros [z valid] empty.
+    destruct (find_cells_complete z valid) as [out [listed _]].
+    now rewrite empty in listed.
+Qed.
+
 Theorem find_cell_sound z :
   find_cell D xs g Xs Z (S n) a b = Some z -> exactly_one (is_cell D xs g Xs Z (S n) a b) z.
 Proof.
   unfold find_cell.
-  destruct (mem Z xs && forallb (fun X => mem X xs) Xs) eqn:present; [|discriminate].
-  apply names_checked in present as [inputs target].
-  assert (accepted_search : all_same chains = Some z ->
-    In z chains /\ forall w, In w chains -> Permutation z w).
-  { unfold all_same. destruct chains as [|head tail]; [discriminate|].
+  set (solutions := find_cells D xs g Xs Z (S n) a b).
+  assert (accepted_search : all_same solutions = Some z ->
+    In z solutions /\ forall w, In w solutions -> Permutation z w).
+  { unfold all_same. destruct solutions as [|head tail]; [discriminate|].
     destruct (forallb (perm head) tail) eqn:same; [|discriminate].
     injection 1 as <-. split; [now left|].
     intros w [<-|inside]; [reflexivity|].
     apply perm_sound. rewrite forallb_forall in same. now apply same. }
   intros accepted. apply accepted_search in accepted as [found same].
-  split; [now apply checked_chain_sound|].
-  intros z' valid. destruct (checked_chain_complete z' valid) as (out & listed & permuted).
+  split; [now apply find_cells_sound|].
+  intros z' valid. destruct (find_cells_complete z' valid) as (out & listed & permuted).
   transitivity out; [now apply same|exact permuted].
 Qed.
 
@@ -114,13 +153,12 @@ Theorem find_cell_complete z :
   exactly_one (is_cell D xs g Xs Z (S n) a b) z ->
   exists out, find_cell D xs g Xs Z (S n) a b = Some out /\ Permutation z out.
 Proof.
-  intros [valid unique]. destruct valid as (inputs & target & formed & balance).
-  assert (valid : is_cell D xs g Xs Z (S n) a b z) by (repeat split; assumption).
-  destruct (checked_chain_complete z valid) as (out & listed & _).
-  assert (all_valid : forall w, In w chains -> Permutation z w).
-  { intros w present. apply unique. now apply checked_chain_sound. }
-  unfold find_cell. rewrite (proj2 names_checked (conj inputs target)).
-  unfold all_same. destruct chains as [|head tail]; [contradiction|].
+  intros [valid unique].
+  destruct (find_cells_complete z valid) as (out & listed & _).
+  assert (all_valid : forall w, In w (find_cells D xs g Xs Z (S n) a b) -> Permutation z w).
+  { intros w present. apply unique. now apply find_cells_sound. }
+  unfold find_cell, all_same.
+  destruct (find_cells D xs g Xs Z (S n) a b) as [|head tail]; [contradiction|].
   exists head. split; [|apply all_valid; now left].
   assert (same : forallb (perm head) tail = true).
   { rewrite forallb_forall. intros w inside. apply perm_complete.

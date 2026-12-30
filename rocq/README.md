@@ -20,7 +20,7 @@ Tests/run.sh verified group 0
 Tests/run.sh verified slow group 4
 ```
 
-`Statements.v` records Thm 1 (renaming and weakening), Thm 2 (finite substitution laws), Thm 3 (substitution for the seven listed judgments), presupposition for typed terms, displayed judgment parts and literal occurrences (Thm 4), Thm 5 (uniqueness of types), the result types of all term rules and the six items of Thm 6 for the current kernel, Thm 7 (contraction in a formed context), the kernel SC decision of Thm 11, checking and type inference in the current kernel (Thm 12), Thm 13 (elimination of opaque definitions and conservativity), and the groupoid clause of Thm 25 at After for both variances. The [display traversal](Formalization.md#presupposition-for-displayed-parts) distinguishes typed premises from standalone shape checks. The [binary product comparison](Formalization.md#binary-product-equations) addresses G.2.10. The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
+`Statements.v` records Thm 1 (renaming and weakening), Thm 2 (finite substitution laws), Thm 3 (substitution for the seven listed judgments), presupposition for typed terms, displayed judgment parts and literal occurrences (Thm 4), Thm 5 (uniqueness of types), the result types of all term rules and the six items of Thm 6 for the current kernel, Thm 7 (contraction in a formed context), diagram extension and substitution on every row of recursive values (Thm 8), term values in compact survivor coordinates (Thm 9), named coherence cases and refusal of the reverse interchanger (Thm 10), the raw kernel SC decision and its geometric interpretation for formed operation-free types (Thm 11), checking, type inference and the standalone judgment decisions (Thm 12), Thm 13 (elimination of opaque definitions and conservativity), the combined metatheory of the current kernel (`Thm14_current`), and the groupoid clause of Thm 25 at After for both variances. The [display traversal](Formalization.md#presupposition-for-displayed-parts) distinguishes typed premises from standalone shape checks. The [binary product comparison](Formalization.md#binary-product-equations) addresses G.2.10. The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
 
 The default build runs the following targets in order. You can also run any one with `make -j4`. Its dependencies are built as needed.
 
@@ -70,7 +70,7 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 
 ## Other files
 
-- `FreeStructure/DirectedComplex.v` and `FreeStructure/Nu.v` construct directed complexes, ordered tensors and ν. `GlobeComplex.v` and `PlanarPieces.v` use the kernel’s globes and planar trees. Connecting these constructions to the coherence condition remains open.
+- `FreeStructure/DirectedComplex.v` and `FreeStructure/Nu.v` construct directed complexes, ordered tensors and ν. `GlobeComplex.v` and `PlanarPieces.v` use the kernel’s globes and planar trees. The geometric SC decision compares recursive values in these pieces. See [the typed comparison](Formalization.md#typed-comparison-with-pieces).
 - `Facts/` contains the substitution laws, the relation between relative arguments and substitutions, support of coherence values after contraction, and uniqueness of types.
 - `Derived/` contains the χ inverse comparisons at identity lifts and the explicit fibration fields for maps into groupoids.
 - `Soundness/Shapes.v` defines the indexing category for Part C.1. A map keeps coordinates of each kind in order and can insert fixed ends. It factors uniquely as a projection followed by an end face. The semantic model and interpretation remain open.
@@ -79,7 +79,7 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 
 ### Proofs on the marked syntax
 
-Commit `acfa399eb` preserves the 45 files of the former `FreeStructure/Syntax.v` development. They formed a separate library on marked terms. No current kernel, checker, statement or test imports it. The 18 files retained in `FreeStructure/` cover directed complexes, tensors, globes, planar pieces and their orders and cells. The full proofs for the current syntax remain open.
+Commit `acfa399eb` preserves the 45 files of the former `FreeStructure/Syntax.v` development. They formed a separate library on marked terms. No current kernel, checker, statement or test imports it. The current `FreeStructure/` modules cover directed complexes, tensors, globes, planar pieces and their orders and cells. See the [formalization index](Formalization.md) for the current proof status.
 
 | Historical reference at `acfa399eb` | Scope |
 | --- | --- |

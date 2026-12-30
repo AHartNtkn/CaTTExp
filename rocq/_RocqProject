@@ -10,6 +10,7 @@ Kernel/Coherence.v
 Kernel/PastingDeclarations.v
 Kernel/PastingRules.v
 Kernel/CompactContext.v
+Kernel/ContractionPresentation.v
 Kernel/Limits.v
 Kernel/Morphisms.v
 Kernel/Cones.v
@@ -45,6 +46,7 @@ Checker/CoherenceChoices.v
 Facts/SignatureSourceSubstitution.v
 Facts/ContractionTypedSupport.v
 Facts/StructuralStatementProofs.v
+Facts/StructuralStatementAudit.v
 Facts/CompleteSubstitution.v
 
 Facts/NaturalityPremises.v
@@ -425,6 +427,7 @@ Facts/OrderedStateDescent.v
 Facts/OrderedDecision.v
 Facts/OrderedFastPath.v
 Facts/KernelDecidable.v
+Facts/StandaloneJudgmentDecision.v
 Facts/ArrowBoundaryRank.v
 Facts/ArrowCompositionRank.v
 Facts/ArrowEndpointRank.v
@@ -545,12 +548,15 @@ Facts/ChainCorrespondence.v
 Facts/KernelChainBridge.v
 Facts/PieceFillers.v
 Facts/IdentityCoherence.v
+FreeStructure/TotalMap.v
 Facts/TotalCellCoherence.v
 Facts/TopDegreeFillers.v
 Facts/TotalPieceTables.v
 Facts/GlobeTopIncidence.v
 Facts/PieceTopIncidence.v
 Facts/PositiveTotalCell.v
+Facts/NamedCoherenceStatements.v
+Facts/NamedCoherenceProofs.v
 Facts/TypedPieceFillers.v
 Facts/PlanarImageRows.v
 Facts/PlanarImageFunctor.v
@@ -564,6 +570,7 @@ Facts/TypedMapPieceFillers.v
 Facts/TypedPieceEquality.v
 Facts/TypedPieceCertificate.v
 Facts/TypedEqualityTowers.v
+Facts/SemanticCoherence.v
 Facts/SemanticCoherenceDecision.v
 Facts/ContractedSemanticCoherence.v
 Facts/OperationFreeTyping.v
@@ -579,6 +586,7 @@ FreeStructure/NuGeneration.v
 FreeStructure/TensorTables.v
 FreeStructure/PositiveTransport.v
 FreeStructure/TensorComposition.v
+FreeStructure/PieceReindex.v
 FreeStructure/SlotPadding.v
 FreeStructure/TensorInterchanger.v
 FreeStructure/GlobeInterchanger.v
@@ -642,12 +650,26 @@ Facts/PlanarRenamingAssignment.v
 Facts/SemanticTemplateValues.v
 Facts/SemanticTemplateTransport.v
 Facts/TypedSemanticCoherenceValue.v
+Facts/RepresentedValueRows.v
+Facts/AssignedArgumentRows.v
+Facts/SelectedTemplateEndpointRows.v
+Facts/NestedSemanticValueDefinitions.v
+Facts/TypedCoherenceFullBoundary.v
 Facts/NestedSemanticValues.v
 Facts/ContractedSemanticValues.v
 Facts/SemanticTemplateBoundary.v
+Facts/RepresentedValueRowAgreement.v
+Facts/NestedGeometricSCDefinitions.v
+Facts/NestedGeometricSC.v
+Facts/ContractedNestedGeometricSC.v
+Facts/ArrowIdentitySemantics.v
+Facts/OrderedTensorSources.v
 Facts/TypedTemplateBoundaryAssignment.v
 Facts/TypedCoherenceBoundary.v
+Facts/RepresentedSubstitution.v
 Facts/TotalTypedSemanticSubstitution.v
+Facts/FreenessStatements.v
+Facts/FreenessStatementProofs.v
 FreeStructure/SlotPointUnits.v
 Facts/CertifiedPointPlug.v
 Facts/CertifiedPositivePlug.v

@@ -13,8 +13,16 @@
 //!   it too;
 //! * a cell of dimension 2 or more is first moved to the boundary L gives,
 //!   and then the first cell met in its class stands for the class. This is
-//!   the elaborator's one table. If the cell cannot be moved there, the index
-//!   has no literal member that we find, and it is refused.
+//!   the elaborator's one table. If we find no way to move the cell there, the
+//!   entry keeps the boundary that it was written with.
+//!
+//! Substitution can take a signature out of this form: Pb(p, g) at g := f ; h.
+//! A let is then elaborated again at its arguments (elab.rs, `let_at`). The
+//! type of an opaque name is fixed, and an entry can have kept its boundary, so
+//! two signatures that are equal up to ≈ can still be two objects. There
+//! `obj_map` makes the map between them: the lift of the universal structure of
+//! one, with its entries moved to the types of the other. `coerce` puts it in.
+//! A cell that joins the way there and back to the identity is not put in.
 
 use crate::approx::Val;
 use crate::check::Checker;
@@ -32,6 +40,8 @@ pub struct IndexState {
     generic: HashMap<(Vec<VarId>, TyId), VarId>,
     normal: HashMap<BrepId, bool>,
     clean: HashSet<TmId>,
+    /// the maps between objects with ≈ signatures, by source and target
+    maps: HashMap<(TmId, TmId), Option<TmId>>,
 }
 
 impl Checker {
@@ -48,12 +58,17 @@ impl Checker {
 
     /// The type of an entry in normal form; `own` are the entries before it
     pub(crate) fn idx_ty(&mut self, ty: TyId, own: &[VarId]) -> R<TyId> {
+        // no member found: the entry stays as it was written
+        Ok(self.idx_ty_in(ty, own).unwrap_or(ty))
+    }
+
+    fn idx_ty_in(&mut self, ty: TyId, own: &[VarId]) -> R<TyId> {
         let star = self.st.star;
         let (b, s, u) = match self.st.tyd(ty).clone() {
             Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) | Ty::Gap(_, b, s, u) if b != star => (b, s, u),
             _ => return Ok(ty),
         };
-        let b2 = self.idx_ty(b, own)?;
+        let b2 = self.idx_ty_in(b, own)?;
         let (s2, u2) = (self.idx_cell(s, b2, own)?, self.idx_cell(u, b2, own)?);
         Ok(match self.st.tyd(ty).clone() {
             Ty::Eqv(..) => self.st.ty(Ty::Eqv(b2, s2, u2)),
@@ -67,12 +82,21 @@ impl Checker {
         if self.op_parts(b).is_some() {
             return self.idx_map(t, own);
         }
+        // moving t does not change its value. So whether a member is found
+        // does not depend on how t is written, once one is known
+        let v = self.ax_nf(t)?;
+        if let Some(&r) = self.idx.table.get(&(b, v.clone())) {
+            return Ok(r);
+        }
         let have = self.infer(t)?;
         let t2 = if have == b { t } else {
-            self.coerce(t, have, b).map_err(|e| format!("the index is refused: no cell of the kernel was found for {} between the normal forms of its ends ({}). Write the index with other boundaries, or the comparison cell by hand", self.pp(t), e))?
+            self.coerce(t, have, b)?
         };
-        let v = self.ax_nf(t2)?;
-        Ok(*self.idx.table.entry((b, v)).or_insert(t2))
+        if self.ax_nf(t2)? != v {
+            return Err("the moved cell has another value".into());
+        }
+        self.idx.table.insert((b, v), t2);
+        Ok(t2)
     }
 
     fn idx_letters(&mut self, t: TmId, out: &mut Vec<TmId>) -> R<()> {
@@ -187,5 +211,77 @@ impl Checker {
             }
             Ty::Star => Ok(true),
         }
+    }
+
+    /// The map x → y between two objects with a universal property whose
+    /// signatures have the same entries up to ≈, or None
+    pub(crate) fn obj_map(&mut self, x: TmId, y: TmId) -> Option<TmId> {
+        if let Some(&r) = self.idx.maps.get(&(x, y)) {
+            return r;
+        }
+        let r = self.obj_map_in(x, y).ok();
+        self.idx.maps.insert((x, y), r);
+        r
+    }
+
+    fn obj_map_in(&mut self, x: TmId, y: TmId) -> R<TmId> {
+        let no = || Err("the two objects do not have the same entries".to_string());
+        let (Tm::Sg(SgK::Car(j), bx, _), Tm::Sg(SgK::Car(k), by, _)) = (self.st.tmd(x).clone(), self.st.tmd(y).clone()) else { return no() };
+        let (Brep::Sig(lx, ex, _, sx), Brep::Sig(ly, ey, _, sy)) = (self.st.breps.get(bx).clone(), self.st.breps.get(by).clone()) else { return no() };
+        // (the parts of an entry over ⋆ are not moved here)
+        if j != k || lx != ly || ex.len() != ey.len() || !sx.is_empty() || !sy.is_empty() {
+            return no();
+        }
+        // last: the structure of x, moved to y's entries, lifts to x → y.
+        // first: the structure of y, moved to x's entries, lifts to x → y.
+        let (from, to, es, fs) = if lx { (bx, by, ex, ey) } else { (by, bx, ey, ex) };
+        let mut sg: Vec<TmId> = vec![];
+        for i in 0..es.len() {
+            let want = self.st.open_ty(fs[i].ty, &sg);
+            let star = self.st.star;
+            if (es[i].ty == star) != (want == star) {
+                return no();
+            }
+            let k = if want == star { SgK::Car(i as u32) } else { SgK::Up(i as u32) };
+            let u = self.st.tm(Tm::Sg(k, from, vec![]));
+            let have = self.infer(u)?;
+            let c = self.coerce(u, have, want)?;
+            if self.infer(c)? != want {
+                return no();
+            }
+            sg.push(c);
+        }
+        let e = self.lft(to, sg, j);
+        let want = self.mapt(x, y);
+        if self.infer(e)? != want { no() } else { Ok(e) }
+    }
+
+    /// t, a map or a cell between maps, taken to the objects of `want` where
+    /// they differ from its own: t with the maps of `obj_map` before and after
+    pub(crate) fn move_objects(&mut self, t: TmId, have: TyId, want: TyId) -> R<Option<TmId>> {
+        let ends = |ck: &mut Checker, mut a: TyId| loop {
+            if let Some(r) = ck.op_parts(a) {
+                return Some(r);
+            }
+            match *ck.st.tyd(a) {
+                Ty::Arr(b, ..) | Ty::Eqv(b, ..) | Ty::Gap(_, b, ..) => a = b,
+                _ => return None,
+            }
+        };
+        let (Some((i1, o1)), Some((i2, o2))) = (ends(self, have), ends(self, want)) else { return Ok(None) };
+        if (i1 == i2 && o1 == o2) || i1.len() != i2.len() || (i1 != i2 && i1.len() != 1) {
+            return Ok(None);
+        }
+        let map = self.op_parts(have).is_some();
+        let mut r = t;
+        if i1 != i2 {
+            let Some(e) = self.obj_map(i2[0], i1[0]) else { return Ok(None) };
+            r = if map { self.comp(e, r)? } else { self.whisk1(r, e, true)? };
+        }
+        if o1 != o2 {
+            let Some(e) = self.obj_map(o1, o2) else { return Ok(None) };
+            r = if map { self.comp(r, e)? } else { self.whisk1(r, e, false)? };
+        }
+        Ok(Some(r))
     }
 }

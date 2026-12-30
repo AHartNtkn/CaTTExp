@@ -966,6 +966,12 @@ impl Checker {
         if have == want {
             return Ok(t);
         }
+        if self.surface {
+            if let Some(r) = self.move_objects(t, have, want)? {
+                let have = self.infer(r)?;
+                return self.coerce(r, have, want);
+            }
+        }
         if let Some(r) = self.coerce_under(t, have, want)? {
             return Ok(r);
         }

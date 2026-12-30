@@ -27,6 +27,7 @@
 use crate::check::Checker;
 use crate::syntax::*;
 use crate::fxmap::{HashMap, New};
+use std::rc::Rc;
 
 type R<T> = Result<T, String>;
 pub type Atom = u32;
@@ -165,6 +166,10 @@ pub struct ApproxState {
     pub linear: HashMap<HeadId, Option<Expr>>,
     pub refused: usize,
     pub closed: usize,
+    /// the atoms by number
+    keys: Vec<AtomKey>,
+    /// the value of a let: its body and the arguments of its parameters
+    pub(crate) insts: HashMap<TmId, (TmId, Rc<HashMap<VarId, TmId>>)>,
 }
 
 /// An expression over the positions of a head's context.
@@ -176,14 +181,105 @@ pub enum Expr {
 
 impl Checker {
     fn ax_atom(&mut self, k: AtomKey) -> Atom {
-        let n = self.ax.atoms.len() as Atom;
-        *self.ax.atoms.entry(k).or_insert(n)
+        if let Some(&a) = self.ax.atoms.get(&k) {
+            return a;
+        }
+        let n = self.ax.keys.len() as Atom;
+        self.ax.keys.push(k.clone());
+        self.ax.atoms.insert(k, n);
+        n
+    }
+
+    /// The normal form of a let's body b at arguments sol, from that of b at
+    /// its parameters (surface-decision-procedure.md §1.2)
+    fn ax_let(&mut self, b: TmId, sol: &HashMap<VarId, TmId>) -> R<Val> {
+        let v = self.ax_nf(b)?;
+        self.ax_put(&v, sol, &mut HashMap::new())
+    }
+
+    fn ax_put(&mut self, v: &Val, sol: &HashMap<VarId, TmId>, memo: &mut HashMap<Atom, Val>) -> R<Val> {
+        match v {
+            Val::Pt(x) => self.ax_put_atom(*x, 0, sol, memo),
+            Val::Unit(v) => Ok(Val::Unit(Box::new(self.ax_put(v, sol, memo)?))),
+            Val::Word(d, bs) => self.ax_put_word(*d, bs, sol, memo),
+        }
+    }
+
+    fn ax_put_word(&mut self, d: u32, bs: &[Block], sol: &HashMap<VarId, TmId>, memo: &mut HashMap<Atom, Val>) -> R<Val> {
+        let mut r: Option<Val> = None;
+        for b in bs {
+            // a block is its middle with a word before and a word after it
+            let (j, l, m, u) = match b {
+                Block::At(l, x, u) => (1, l, self.ax_put_atom(*x, d, sol, memo)?, u),
+                Block::Whisker(j, l, n, u) => (*j, l, self.ax_put_word(d, n, sol, memo)?, u),
+            };
+            let mut m = m;
+            if !l.is_empty() {
+                m = cmp(&self.ax_put_word(j, l, sol, memo)?, &m);
+            }
+            if !u.is_empty() {
+                m = cmp(&m, &self.ax_put_word(j, u, sol, memo)?);
+            }
+            r = Some(match r {
+                None => m,
+                Some(r) => cmp(&r, &m),
+            });
+        }
+        r.ok_or_else(|| "an empty word".into())
+    }
+
+    fn ax_put_atom(&mut self, x: Atom, d: u32, sol: &HashMap<VarId, TmId>, memo: &mut HashMap<Atom, Val>) -> R<Val> {
+        if let Some(v) = memo.get(&x) {
+            return Ok(v.clone());
+        }
+        let v = match self.ax.keys[x as usize].clone() {
+            AtomKey::Var(p) => match sol.get(&p) {
+                Some(&t) => self.ax_nf(t)?,
+                None => leaf(x, d),
+            },
+            AtomKey::Gen(..) => leaf(x, d),
+            AtomKey::Coh(h, a) => {
+                let a = a.iter().map(|v| self.ax_put(v, sol, memo)).collect::<R<Vec<_>>>()?;
+                self.ax_head(h, a)?
+            }
+            AtomKey::Opq(o, a) => {
+                let a = a.iter().map(|v| self.ax_put(v, sol, memo)).collect::<R<Vec<_>>>()?;
+                leaf(self.ax_atom(AtomKey::Opq(o, a)), d)
+            }
+            AtomKey::Node(n, a) => {
+                let a = a.iter().map(|v| self.ax_put(v, sol, memo)).collect::<R<Vec<_>>>()?;
+                // the signature and the displayed type in the node
+                let n = if matches!(n, Tm::Sg(..) | Tm::Res(..)) {
+                    let t = self.st.tm(n);
+                    let t = self.st.subst_tm_kept(t, sol);
+                    self.st.tmd(t).clone()
+                } else { n };
+                leaf(self.ax_atom(AtomKey::Node(n, a)), d)
+            }
+            AtomKey::Lit(t) => {
+                let t = self.st.subst_tm_kept(t, sol);
+                self.ax_nf(t)?
+            }
+        };
+        memo.insert(x, v.clone());
+        Ok(v)
     }
 
     /// The normal form of a term (closed in the item's context).
     pub fn ax_nf(&mut self, t: TmId) -> R<Val> {
         if let Some(v) = self.ax.memo.get(&t) {
             return Ok(v.clone());
+        }
+        if let Some((b, sol)) = self.ax.insts.get(&t).cloned() {
+            let v = self.ax_let(b, &sol)?;
+            #[cfg(debug_assertions)]
+            {
+                // the same as from the term itself
+                self.ax.insts.remove(&t);
+                assert!(self.ax_nf(t)? == v, "the normal form of a let differs from that of its instance");
+            }
+            self.ax.memo.insert(t, v.clone());
+            return Ok(v);
         }
         let v = match self.st.tmd(t).clone() {
             Tm::Var(x) => {
@@ -197,7 +293,7 @@ impl Checker {
                 for &s in &sig {
                     args.push(self.ax_nf(s)?);
                 }
-                self.ax_head(h, args, Some(t))?
+                self.ax_head(h, args)?
             }
             Tm::Opq(o, sig) => {
                 let mut args = vec![];
@@ -250,14 +346,14 @@ impl Checker {
                 for &s in &sig {
                     args.push(self.ax_nf_gen(h, s, dims)?);
                 }
-                self.ax_head(h2, args, None)
+                self.ax_head(h2, args)
             }
             _ => Err("a coherence type mentions a term that is not a coherence".into()),
         }
     }
 
     /// coh_h[σ] from the normal forms of σ.
-    fn ax_head(&mut self, h: HeadId, args: Vec<Val>, whole: Option<TmId>) -> R<Val> {
+    fn ax_head(&mut self, h: HeadId, args: Vec<Val>) -> R<Val> {
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
         let dims: Vec<u32> = es.iter().map(|e| self.st.ty_dim(e.ty)).collect();
@@ -293,7 +389,6 @@ impl Checker {
             let src = self.ax_inst(s, &args, &dims)?;
             return Ok(Val::Unit(Box::new(src)));
         }
-        let _ = whole;
         let ex = match self.ax.linear.get(&h) {
             Some(e) => e.clone(),
             None => {
@@ -317,7 +412,7 @@ impl Checker {
                 for &s in &sig {
                     a2.push(self.ax_inst(s, args, dims)?);
                 }
-                self.ax_head(h2, a2, None)
+                self.ax_head(h2, a2)
             }
             _ => Err("a coherence type mentions a term that is not a coherence".into()),
         }
@@ -387,9 +482,8 @@ impl Checker {
     }
 
     pub fn ax_show(&self, v: &Val) -> String {
-        let inv: HashMap<Atom, &AtomKey> = self.ax.atoms.iter().map(|(k, a)| (*a, k)).collect();
         let at = |a: &Atom| -> String {
-            match inv.get(a) {
+            match self.ax.keys.get(*a as usize) {
                 Some(AtomKey::Var(x)) => self.st.vars[*x as usize].name.clone(),
                 Some(AtomKey::Gen(_, i)) => format!("#{}", i),
                 Some(AtomKey::Coh(h, _)) => format!("[{}…]", self.st.head_names.get(h).cloned().unwrap_or("coh".into())),

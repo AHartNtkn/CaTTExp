@@ -1476,9 +1476,6 @@ impl Elab {
         let star = self.ck.st.star;
         let c0 = es.iter().position(|e| e.ty == star).ok_or("a signature needs a carrier X : *")? as u32;
         let b = self.ck.sig_mk_star(last == Some(true), es, stars);
-        if self.ck.surface && !self.ck.idx_normal(b)? {
-            return Err("the index is refused: an entry that stands for others, or stands over ⋆, does not have its boundaries in normal form (maps bracketed to the left, no identities)".into());
-        }
         let al = self.ck.st.sig_names.entry(b).or_default();
         if !al.contains(&names) {
             al.push(names.clone());
@@ -2491,6 +2488,12 @@ impl Elab {
             return Ok((t2, tt2));
         }
         if self.ck.st.ty_dim(exp) <= 1 {
+            if self.ck.surface {
+                if let Some(t2) = self.ck.move_objects(t, tt, exp)? {
+                    let tt2 = self.ck.infer(t2)?;
+                    return Ok((t2, tt2));
+                }
+            }
             return Err(format!("type mismatch: {} against {} (no currying step closes it)", self.ck.pp_ty(tt), self.ck.pp_ty(exp)));
         }
         let t2 = self.ck.coerce(t, tt, exp)?;
@@ -2661,7 +2664,7 @@ impl Elab {
             return Ok(());
         }
         // an opaque name has its type once and for all: at arguments in normal
-        // form its signatures are in normal form, or it is refused (let_at)
+        // form its signatures are in normal form, or a map is put in (obj_map)
         if self.ck.surface && !self.let_src.contains_key(n) {
             for p in params {
                 let pt = self.ck.st.vars[*p as usize].ty;
@@ -2736,25 +2739,23 @@ impl Elab {
         let name = self.ck.st.vars[p as usize].name.clone();
         let Some((ctx, ..)) = self.let_src.get(n) else { return Ok(want) };
         let Some(b) = ctx.iter().find(|b| b.names.contains(&name)).cloned() else { return Ok(want) };
-        self.in_let(params, sol, &mut |me| me.ty(&b.ty))
+        Ok(self.in_let(params, sol, &mut |me| me.ty(&b.ty)).unwrap_or(want))
     }
 
     /// The let n at sol. Substitution can take a signature out of its normal
     /// form (Pb(p, g) at g := f ; (h ; k)). Then the body is elaborated again
     /// at these arguments, so that its gaps are closed for the new types.
     fn let_at(&mut self, n: &str, params: &[VarId], body: TmId, sol: &HashMap<VarId, TmId>) -> R<TmId> {
-        let r = self.ck.st.subst_tm_kept(body, sol);
-        let r = self.ck.renorm(r)?;
+        let r0 = self.ck.st.subst_tm_kept(body, sol);
+        let r = self.ck.renorm(r0)?;
         if !self.ck.surface {
             return Ok(r);
         }
-        let Some((_, ty, e)) = self.let_src.get(n).cloned() else {
-            let t = self.ck.infer(r)?;
-            if !self.ck.idx_clean(r)? || !self.ck.idx_clean_ty(t)? {
-                return Err(format!("the index is refused: in the type of the opaque name {} at these arguments a signature is not in normal form, and the type of an opaque name is fixed", n));
-            }
-            return Ok(r);
-        };
+        if r == r0 && r != body && !matches!(self.ck.st.tmd(r), Tm::Opq(..) | Tm::Var(_)) {
+            self.ck.ax.insts.entry(r).or_insert_with(|| (body, std::rc::Rc::new(sol.clone())));
+        }
+        // (the type of an opaque name is fixed)
+        let Some((_, ty, e)) = self.let_src.get(n).cloned() else { return Ok(r) };
         if self.ck.idx_clean(r)? {
             return Ok(r);
         }
@@ -2771,11 +2772,9 @@ impl Elab {
                 }
                 None => Ok(t),
             }
-        }).map_err(|e| format!("{} at these arguments: {}", n, e))?;
-        if !self.ck.idx_clean(t)? {
-            return Err(format!("the index is refused: in {} at these arguments a signature is not in normal form", n));
-        }
-        Ok(t)
+        });
+        // the instance is right in any case, and then maps are put in (obj_map)
+        Ok(t.unwrap_or(r))
     }
 
     /// `match_ty`, put off if it fails while a parameter in the pattern is
@@ -3602,9 +3601,9 @@ impl Elab {
                 // no metas inside: compare after substituting what is solved
                 self.matched.note(&mut self.ck.st, p, sol);
                 let p2 = self.ck.st.subst_tm(p, sol, &mut self.matched.subst);
-                // a signature that substitution took out of its normal form is
-                // looked at when the parameter's type is made again (param_ty)
-                let open = |me: &mut Self| me.ck.surface && !me.ck.st.mentions_var(p2, metas) && !me.ck.idx_clean(p2).unwrap_or(true);
+                // two signatures that are equal up to ≈, one of them not in
+                // normal form: the argument is moved later (coerce_args)
+                let open = |me: &mut Self| me.ck.surface && !me.ck.st.mentions_var(p2, metas) && me.ck.obj_map(a, p2).is_some();
                 if p2 == a || (self.ck.surface && self.ck.ax_eq(p2, a).unwrap_or(false)) || open(self) {
                     Ok(())
                 } else {
@@ -4530,16 +4529,49 @@ impl Elab {
         }
     }
 
+    /// The body t0 : tt0 over vs0, moved to the unfolded interface. The two can
+    /// differ by ≈ on the strict surface: an index with an earlier name of the
+    /// block has its normal form with that name as one letter in the interface,
+    /// and with the letters of its body in tt0.
+    fn body_at_interface(&mut self, vs1: &[VarId], ty1: TyId, vs0: Vec<VarId>, t0: TmId) -> R<(Vec<VarId>, TmId)> {
+        let (mut to, mut sol): (HashMap<VarId, TmId>, HashMap<VarId, TmId>) = (HashMap::new(), HashMap::new());
+        let mut vs = vec![];
+        let mut same = true;
+        for (a, b) in vs1.iter().zip(&vs0) {
+            let v = self.ck.st.vars[*a as usize].clone();
+            let ty = self.ck.st.subst_ty(v.ty, &to, &mut HashMap::new());
+            let ty = self.ck.st.unfold_ty(ty);
+            let w = self.ck.st.fresh_var(&v.name, ty);
+            let wt = self.ck.st.var(w);
+            to.insert(*a, wt);
+            let want = self.ck.st.vars[*b as usize].ty;
+            let want = self.ck.st.subst_ty(want, &sol, &mut HashMap::new());
+            same &= want == ty;
+            let c = self.ck.coerce(wt, ty, want)?;
+            sol.insert(*b, c);
+            vs.push(w);
+        }
+        let want = self.ck.st.subst_ty(ty1, &to, &mut HashMap::new());
+        let want = self.ck.st.unfold_ty(want);
+        let r = self.ck.st.subst_tm_kept(t0, &sol);
+        let r = self.ck.renorm(r)?;
+        let have = self.ck.infer(r)?;
+        if same && have == want {
+            return Ok((vs0, t0));
+        }
+        Ok((vs, self.ck.coerce(r, have, want)?))
+    }
+
     fn opaque_one(&mut self, lname: &str, it: &Item) -> R<()> {
         let (ctx, ty) = match it {
             Item::Let { ctx, ty: Some(ty), .. } => (ctx.clone(), ty.clone()),
             _ => return Err("an opaque let needs a declared type (its interface)".into()),
         };
-        let (vs0, t0) = match self.defs.get(lname) {
+        let (mut vs0, mut t0) = match self.defs.get(lname) {
             Some(Def::Let { params, body, .. }) => (params.clone(), *body),
             _ => return Err("not a transparent definition".into()),
         };
-        let tt0 = self.ck.infer(t0)?;
+        let mut tt0 = self.ck.infer(t0)?;
         // the interface, elaborated again now that the earlier lets of the
         // block are opaque: it names their heads, not their bodies
         let (vs1, imp1) = self.open_ctx(&ctx)?;
@@ -4548,6 +4580,10 @@ impl Elab {
         let ty1 = ty1?;
         if vs1.len() != vs0.len() {
             return Err("the parameters changed when the block was closed".into());
+        }
+        if self.ck.surface {
+            (vs0, t0) = self.body_at_interface(&vs1, ty1, vs0, t0)?;
+            tt0 = self.ck.infer(t0)?;
         }
         // its unfolding must be the interface the body was checked at
         let mut m01 = HashMap::new();

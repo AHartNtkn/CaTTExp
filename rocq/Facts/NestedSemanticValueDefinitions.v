@@ -4,8 +4,8 @@ From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import PlanarMaps.
 From CaTTExp.Facts Require Import AssignmentSemanticDiagram CoherenceValueRenaming ContractedSemanticValues
   ImageAssociativity PlanarImageFunctor PlanarImageRows PlanarMapSubstitution PlanarMapValues PlanarRenamingAssignment
-  PlanarSemanticAction PlanarSemanticDiagram PlanarStructureCorollaSeeds PlanarStructureMaps RepresentedValueRows
-  SelectedTemplateEndpointRows SemanticTemplateTransport.
+  PlanarSemanticAction PlanarSemanticDiagram PlanarDiagramMorphisms PlanarStructureMaps RepresentedValueRows
+  SemanticTemplateDefinitions.
 Import ListNotations.
 
 (* The readout is indexed by the exact transport witness. *)

@@ -30,6 +30,7 @@ rocq compile -native-compiler no -w none -Q .. CaTTExp DetachedElCuts.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp OrdinaryLastLift.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp TwoBases.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp StandaloneJudgments.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp StandaloneDecisions.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp ContractionValueCounterexample.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionVariables.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionJudgments.v

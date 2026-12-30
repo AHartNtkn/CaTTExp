@@ -4,6 +4,7 @@ From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import Nu PlanarPieces PlanarMaps.
 From CaTTExp.Facts Require Import PieceFillers PlanarMapValues PlanarImageFunctor SemanticCoherenceDecision
   TypedEqualityTowers TypedPieceFrames.
+From CaTTExp.Facts Require Export SemanticTemplateDefinitions.
 Import ListNotations.
 
 Section Template.
@@ -15,58 +16,32 @@ Local Abbreviation typed cut := (Logic.proj1 (connected_subtree_properties D T _
 Local Abbreviation top cut := (PieceFillers.kernel_top D T _ ambient cut).
 Local Abbreviation identity cut := (TypedEqualityTowers.piece_identity Γ T _ ambient cut).
 
-Definition selected_template_filler g B l r C (cut : connected_subtree C T) bound
-    (x y : cells cut g bound (levels B)) (w : cells cut g bound (S (levels B))) : Prop :=
-  base_of (view B) = Some (map var (tree_inputs C), var (root C)) /\
-  value_of D xs l (top cut g bound _ x) /\ value_of D xs r (top cut g bound _ y) /\
-  piece_lower_boundary Γ T C ambient cut g bound B x /\
-  piece_lower_boundary Γ T C ambient cut g bound B y /\
-  piece_cell_filler D C (typed cut) g bound (levels B) x y w /\
-  forall w', piece_cell_filler D C (typed cut) g bound (levels B) x y w' ->
-    piece_cell_equal D C (typed cut) g bound _ w w'.
-
-Inductive semantic_template_value : ty -> list gcell -> Prop :=
-| template_map ins out (f : planar_map D T ins out) :
-    (forall h, planar_map_equal D T ins out f h) ->
-    semantic_template_value (maps (map var ins) (var out)) (planar_map_chain D T ins out f)
-| template_filler g B l r C (cut : connected_subtree C T) bound
-    (x y : cells cut g bound (levels B)) (w : cells cut g bound (S (levels B))) :
-    selected_template_filler g B l r C cut bound x y w ->
-    semantic_template_value (cell To g B l r) (top cut g bound _ w)
-| template_object_identity g X :
-    In X xs -> D X = star ->
-    semantic_template_value (cell Eq g star (var X) (var X)) []
-| template_piece_identity h B l r C (cut : connected_subtree C T) g bound n (x y : cells cut g bound n) :
-    equality_piece_values Γ T C ambient cut g bound B l r n x y ->
-    piece_cell_equal D C (typed cut) g bound n x y ->
-    semantic_template_value (cell Eq h B l r) (top cut g bound _ (identity cut g bound n x)).
-
 Theorem semantic_SC_selects_template A :
-  semantic_SC Γ T ambient A -> exists z, semantic_template_value A z.
+  semantic_SC Γ T ambient A -> exists z, semantic_template_value Γ T ambient A z.
 Proof.
   destruct A as [|inputs output|k h B l r].
   - contradiction.
-  - intros (ins & out & -> & -> & f & unique). eexists. exact (template_map ins out f unique).
+  - intros (ins & out & -> & -> & f & unique). eexists. exact (template_map Γ T ambient ins out f unique).
   - destruct k.
     + intros (C & cut & bound & x & y & profile & left & right & lower_l & lower_r & w & filler & unique).
-      eexists. eapply (template_filler h B l r C cut bound x y w).
+      eexists. eapply (template_filler Γ T ambient h B l r C cut bound x y w).
       exact (conj profile (conj left (conj right (conj lower_l (conj lower_r (conj filler unique)))))).
     + destruct B as [|inputs output|k g B a b].
       * intros (X & -> & -> & declared & object). exists []. now apply template_object_identity.
       * intros (C & cut & bound & x & y & profile & left & right & _ & _ & equal).
         cbn [view base_of] in profile. injection profile as -> ->.
-        eexists. exact (template_piece_identity h _ l r C cut h bound 0 x y
+        eexists. exact (template_piece_identity Γ T ambient h _ l r C cut h bound 0 x y
           (equality_map_values Γ T C ambient cut h bound l r x y left right) equal).
       * destruct k.
         -- intros (C & cut & bound & x & y & profile & left & right & lower_l & lower_r & equal).
-           eexists. exact (template_piece_identity h _ l r C cut g bound _ x y
+           eexists. exact (template_piece_identity Γ T ambient h _ l r C cut g bound _ x y
              (equality_directed_values Γ T C ambient cut g bound B a b l r x y profile lower_l lower_r left right) equal).
         -- intros (C & cut & bound & n & x & y & values & equal).
-           eexists. exact (template_piece_identity h (cell Eq g B a b) l r C cut h bound n x y values equal).
+           eexists. exact (template_piece_identity Γ T ambient h (cell Eq g B a b) l r C cut h bound n x y values equal).
 Qed.
 
 Theorem selected_template_readback A z :
-  Permutation (tree_vars T) xs -> semantic_template_value A z -> the_cell D xs A z.
+  Permutation (tree_vars T) xs -> semantic_template_value Γ T ambient A z -> the_cell D xs A z.
 Proof.
   intros names selected.
   assert (distinct : NoDup xs) by apply seq_NoDup.

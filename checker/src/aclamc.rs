@@ -537,7 +537,7 @@ impl Checker {
             self.fold = fold0;
             self.internal_depth = depth0;
             self.slots.clear();
-            return r.map_err(|e| format!("betaC at an arrow entry of a cone with arrows: not derived for this cone yet (slice 2, gap (a)): {}", e.chars().take(4000).collect::<String>()));
+            return r.map_err(|e| format!("betaC at an arrow entry of a cone with arrows: not derived for this cone: {}", e.chars().take(4000).collect::<String>()));
         }
         let lp = self.ac_lamc_parts(b, w, c, c2, m)?;
         let bi = self.interval()?;

@@ -1,49 +1,43 @@
--- Vignette 41. (T-cum) built from the checked J-replacement (ledger S74(c′);
--- notes/kernel-checker.md K24). A declared (C : *)^{trunc d} used where
--- trunc n (d < n) is needed got the witness atom "lemma T-cum" (K16). With
--- the J-replacement now a kernel derivation at m = 0 (vignette 18) and m = 1
--- (vignette 29), the two steps are registered as lemmas and the producer
--- builds the witness: the declared filler carried up level by level, a real
--- kernel term the checker re-checks. The directive `-- kcheck: trunc-cum NAME`
--- registers a checked let whose only parameters are C (marked at most
--- grpd_{max(d+1,1)}) and its filler at level d, and whose type is the filler
--- at level d + 1.
--- Since 2026-12-30 the step −1 → 0 is built on the datum (s_C, ε_C) itself
--- (vignette 182), so cumA is a lemma here and no longer registered.
-import "18-trunc-defined.ktt"
-import "40-trunc-m1-unique.ktt"
-let P3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id(C), id2(id(C)), id2(id(C)) }
--- kcheck: trunc-cum cumB
--- level −1 → 0: fill-unique of vignette 18 at W = P₂(C) and the universal pair
-let cumA (C : *) {grpd_C : Grpd(C, 1)} (fl : pi(prod(C, C); a) -> pi(prod(C, C); b)) : pi(P2(C); f) -> pi(P2(C); g)
-  := vcomp2(canon(P2(C), C, fl, pi(P2(C); f)), inv_l(canon(P2(C), C, fl, pi(P2(C); g))))
--- level 0 → 1: uniq of vignette 29 at W = P₃(C) and the universal pair
-let cumB (C : *) {grpd_C : Grpd(C, 1)} (fl : pi(P2(C); f) -> pi(P2(C); g)) : pi(P3(C); a) -> pi(P3(C); b)
-  := uniq(pi(P3(C); a), pi(P3(C); b), fl)
+-- Vignette 41. (T-cum) and (T-lim) on the datum of `trunc n` (sheet §9; S94). An
+-- object with a datum at one level has one at each level above. The steps
+-- −2 → −1 → 0 are built by the checker (vignette 182), and the step 0 → 1 is the
+-- pair of terms of vignette 199, registered with `-- kcheck: trunc-datum sT dT`.
+-- So a file that imports 199 can use a set, a proposition or a limit of sets where
+-- `Trunc(C, 1)` is needed.
+import "199-trunc-0-gives-trunc-1.ktt"
+let prod (A B : *) := Lim{ (a b : *) | A, B }
+let Q2 (C : *) := Lim{ (x y : *) (f g : x -> y) | C, C, id(C), id(C) }
+let Q3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id(C), id2(id(C)), id2(id(C)) }
 let propfill (C : *) {trunc_C : Trunc(C, -1)} : pi(prod(C, C); a) -> pi(prod(C, C); b) := trunc_C.fill
-let setfill (C : *) {trunc_C : Trunc(C, 0)} : pi(P2(C); f) -> pi(P2(C); g) := trunc_C.fill
-let gpdfill (C : *) {trunc_C : Trunc(C, 1)} : pi(P3(C); a) -> pi(P3(C); b) := trunc_C.fill
+let setfill (C : *) {trunc_C : Trunc(C, 0)} : pi(Q2(C); f) -> pi(Q2(C); g) := trunc_C.fill
+let gpdfill (C : *) {trunc_C : Trunc(C, 1)} : pi(Q3(C); a) -> pi(Q3(C); b) := trunc_C.fill
 check "a proposition is a set: T-cum on the datum" (C : *) {trunc_C : Trunc(C, -1)}
-  : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
-check "a set is a 1-type: T-cum built from vignette 29" (C : *) {trunc_C : Trunc(C, 0)}
-  : pi(P3(C); a) -> pi(P3(C); b) := gpdfill(C)
+  : pi(Q2(C); f) -> pi(Q2(C); g) := setfill(C)
+check "a set is a 1-type: T-cum of vignette 199" (C : *) {trunc_C : Trunc(C, 0)}
+  : pi(Q3(C); a) -> pi(Q3(C); b) := gpdfill(C)
 check "a proposition is a 1-type: two steps" (C : *) {trunc_C : Trunc(C, -1)}
-  : pi(P3(C); a) -> pi(P3(C); b) := gpdfill(C)
+  : pi(Q3(C); a) -> pi(Q3(C); b) := gpdfill(C)
 check "the same filler at its own level" (C : *) {trunc_C : Trunc(C, 0)}
-  : pi(P2(C); f) -> pi(P2(C); g) := setfill(C)
+  : pi(Q2(C); f) -> pi(Q2(C); g) := setfill(C)
 fail "no step down: a set is not a proposition" (C : *) {trunc_C : Trunc(C, 0)}
   : pi(prod(C, C); a) -> pi(prod(C, C); b) := propfill(C)
 -- (T-lim) built at n = −2, −1 for limits of diagrams with object entries only:
 -- η⁻¹ ; Λ on cells of the factors' fillers (each read through β) ; η
 let prod3 (A B D : *) := Lim{ (a b d : *) | A, B, D }
-let ctrfill (C : *) {trunc_C : Trunc(C, -2)} : top -> C := trunc_C.ctr
+let ctrfill (C : *) {trunc_C : Trunc(C, -2)} : T0 -> C := trunc_C.ctr
 check "a product of propositions is a proposition: T-lim built" (A B : *) {trunc_A : Trunc(A, -1)} {trunc_B : Trunc(B, -1)}
   : pi(prod(prod(A, B), prod(A, B)); a) -> pi(prod(prod(A, B), prod(A, B)); b) := propfill(prod(A, B))
-check "⊤ is a proposition: T-lim built over the empty diagram" : pi(prod(top, top); a) -> pi(prod(top, top); b) := propfill(top)
+check "⊤ is a proposition: T-lim built over the empty diagram" : pi(prod(T0, T0); a) -> pi(prod(T0, T0); b) := propfill(T0)
 check "a ternary product of propositions" (A B D : *) {trunc_A : Trunc(A, -1)} {trunc_B : Trunc(B, -1)} {trunc_D : Trunc(D, -1)}
   : pi(prod(prod3(A, B, D), prod3(A, B, D)); a) -> pi(prod(prod3(A, B, D), prod3(A, B, D)); b) := propfill(prod3(A, B, D))
-check "a product of contractibles has a centre: T-lim built" (A B : *) {trunc_A : Trunc(A, -2)} {trunc_B : Trunc(B, -2)} : top -> prod(A, B) := ctrfill(prod(A, B))
+check "a product of contractibles has a centre: T-lim built" (A B : *) {trunc_A : Trunc(A, -2)} {trunc_B : Trunc(B, -2)} : T0 -> prod(A, B) := ctrfill(prod(A, B))
 check "a product of propositions is a set: T-lim built, then T-cum" (A B : *) {trunc_A : Trunc(A, -1)} {trunc_B : Trunc(B, -1)}
-  : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := setfill(prod(A, B))
+  : pi(Q2(prod(A, B)); f) -> pi(Q2(prod(A, B)); g) := setfill(prod(A, B))
 fail "a product with a set factor is not a proposition" (A : *) {trunc_A : Trunc(A, -1)} (B : *) {trunc_B : Trunc(B, 0)}
   : pi(prod(prod(A, B), prod(A, B)); a) -> pi(prod(prod(A, B), prod(A, B)); b) := propfill(prod(A, B))
+check "a product of sets is a 1-type: T-lim at level 0, then T-cum" (A B : *) {trunc_A : Trunc(A, 0)} {trunc_B : Trunc(B, 0)}
+  : pi(Q3(prod(A, B)); a) -> pi(Q3(prod(A, B)); b) := gpdfill(prod(A, B))
+check "ℕ is a 1-type" : pi(Q3(N); a) -> pi(Q3(N); b) := gpdfill(N)
+check "‖A‖₁ is a 1-type" (A : *) : pi(Q3(tt1(A)); a) -> pi(Q3(tt1(A)); b) := gpdfill(tt1(A))
+fail "‖A‖₁ is not known to be a set" (A : *) : pi(Q2(tt1(A)); f) -> pi(Q2(tt1(A)); g) := setfill(tt1(A))
+fail "a 1-type is not known to be a set" (C : *) {trunc_C : Trunc(C, 1)} : pi(Q2(C); f) -> pi(Q2(C); g) := setfill(C)

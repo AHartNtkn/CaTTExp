@@ -14,9 +14,9 @@ pub type R<T> = Result<T, String>;
 #[derive(Clone, Debug)]
 pub enum Ctr {
     /// (mor), E = (τ⃗, h⃗) at σ
-    Mor { b: BrepId, sg: Vec<TmId>, tau: Vec<TmId>, h: Vec<TmId> },
+    Mor { b: StructureId, sg: Vec<TmId>, tau: Vec<TmId>, h: Vec<TmId> },
     /// (lift), E = h⃗ at [τ]
-    Lft { b: BrepId, tau: Vec<TmId>, h: Vec<TmId> },
+    Lft { b: StructureId, tau: Vec<TmId>, h: Vec<TmId> },
     /// (≡), E = (y, c) at (u, refl)
     Pt { flip: bool, u: TmId, y: TmId, c: TmId },
 }

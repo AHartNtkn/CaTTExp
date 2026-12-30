@@ -764,7 +764,7 @@ impl Checker {
 
     /// The pairs (j, k) for which the entries k, k + 1 of Δ are the two
     /// entries of Inv of the entry j: c : u ≡ v and d : |c| ≡ x, for x : u → v
-    pub(crate) fn sig_inv_entries(&mut self, b: BrepId) -> R<Vec<(usize, usize)>> {
+    pub(crate) fn sig_inv_entries(&mut self, b: StructureId) -> R<Vec<(usize, usize)>> {
         let (_, es) = self.sig_entries(b)?;
         let mut out = vec![];
         for k in 1..es.len().saturating_sub(1) {
@@ -784,7 +784,7 @@ impl Checker {
 
     /// The data in Δ: `sig_inv_entries`, and (j, k) for a carrier j whose grpd₁
     /// datum the entries k, k + 1 are
-    pub(crate) fn sig_data(&mut self, b: BrepId) -> R<Vec<(usize, usize)>> {
+    pub(crate) fn sig_data(&mut self, b: StructureId) -> R<Vec<(usize, usize)>> {
         let mut out = self.sig_inv_entries(b)?;
         let (_, es) = self.sig_entries(b)?;
         let ups = self.sig_upsilon(b)?;

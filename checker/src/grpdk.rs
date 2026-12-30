@@ -44,7 +44,7 @@ impl Checker {
     }
 
     /// Δ_k(C)
-    pub(crate) fn globe_cone(&mut self, c: TmId, k: usize) -> R<BrepId> {
+    pub(crate) fn globe_cone(&mut self, c: TmId, k: usize) -> R<StructureId> {
         if let Some(&b) = self.globe_cones.get(&(c, k)) {
             return Ok(b);
         }
@@ -60,8 +60,8 @@ impl Checker {
         }
         let names = g.vs.iter().map(|&v| self.st.vars[v as usize].name.clone()).collect();
         let b = self.sig_mk(true, es);
-        self.st.brep_names.entry(b).or_insert(names);
-        self.check_brep(b)?;
+        self.st.structure_names.entry(b).or_insert(names);
+        self.check_structure(b)?;
         self.sig_table(b)?;
         self.globe_cones.insert((c, k), b);
         Ok(b)
@@ -222,7 +222,7 @@ impl Checker {
     }
 
     /// N_i(τ, h) and the head it is an instance of, with p
-    fn nm(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], i: usize) -> R<TmId> {
+    fn nm(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: &[TmId], i: usize) -> R<TmId> {
         let (cc, bi, p) = self.nm_c(b, sg, i)?;
         let mut a = sg[..=i].to_vec();
         a.extend_from_slice(&tau[..=i]);
@@ -234,7 +234,7 @@ impl Checker {
     }
 
     /// (nat-β) at N_i : N_i(σ, 1_σ) ≡ p_i
-    fn nm_beta(&mut self, b: BrepId, sg: &[TmId], i: usize) -> R<TmId> {
+    fn nm_beta(&mut self, b: StructureId, sg: &[TmId], i: usize) -> R<TmId> {
         let (cc, bi, p) = self.nm_c(b, sg, i)?;
         let mut a = sg[..=i].to_vec();
         a.push(p);
@@ -244,7 +244,7 @@ impl Checker {
     }
 
     /// the type C of N_i, closed, the initial part of Δ_k(C) it is over, and p_i
-    fn nm_c(&mut self, b: BrepId, sg: &[TmId], i: usize) -> R<(TyId, BrepId, TmId)> {
+    fn nm_c(&mut self, b: StructureId, sg: &[TmId], i: usize) -> R<(TyId, StructureId, TmId)> {
         let bi = self.sig_prefix(b, i + 1)?;
         let key = (bi, sg[..=i].to_vec());
         if let Some(&(cc, p)) = self.grpdk_names.get(&key) {
@@ -263,7 +263,7 @@ impl Checker {
 
     /// p_i : the type of N_i at 1_σ. Over a generic σ, with the N below i as
     /// variables n_e and the cells n_e ≡ p_e of (nat-β), it is a coherence
-    fn nm_pt(&mut self, b: BrepId, sg: &[TmId], i: usize) -> R<TmId> {
+    fn nm_pt(&mut self, b: StructureId, sg: &[TmId], i: usize) -> R<TmId> {
         let hd = self.nm_pt_head(i)?;
         let lo = 2 * ((i - 1) / 2);
         let bi = self.sig_prefix(b, i + 1)?;

@@ -204,7 +204,7 @@ impl Checker {
         }
         match self.st.tmd(t) {
 
-            Tm::Sg(SgK::Lift(0), b, _) if matches!(self.st.breps.get(*b), Brep::Sig(true, _, ..)) => out.push(t),
+            Tm::Sg(SgK::Lift(0), b, _) if matches!(self.st.structures.get(*b), Structure::Sig(true, _, ..)) => out.push(t),
             Tm::Coh(_, a) => {
                 for x in a.clone() {
                     self.lam_nodes(x, out, seen);
@@ -223,7 +223,7 @@ impl Checker {
         match self.st.tmd(t) {
 
             // a lift of a first structure at a structure other than υ
-            Tm::Sg(SgK::Lift(0), b, m) if !m.is_empty() && matches!(self.st.breps.get(*b), Brep::Sig(false, _, ..)) && !m[1..].iter().all(|x| matches!(self.st.tmd(*x), Tm::Sg(SgK::Up(_), _, _))) => out.push(t),
+            Tm::Sg(SgK::Lift(0), b, m) if !m.is_empty() && matches!(self.st.structures.get(*b), Structure::Sig(false, _, ..)) && !m[1..].iter().all(|x| matches!(self.st.tmd(*x), Tm::Sg(SgK::Up(_), _, _))) => out.push(t),
             Tm::Coh(_, a) => {
                 for x in a.clone() {
                     self.rec_nodes(x, out, seen);
@@ -239,7 +239,7 @@ impl Checker {
     /// coherence), one l : k ⇒ y to inv_r(s) ; l (its component from the
     /// inverse law inv_l(inv_ρ(s))); with the target known, the same for the
     /// inverse step, inverted. Returns the cell and the two models.
-    fn rec_step(&mut self, b: BrepId, m: &[TmId], k: usize, st: &Step, known_src: bool) -> R<(TmId, Vec<TmId>, Vec<TmId>)> {
+    fn rec_step(&mut self, b: StructureId, m: &[TmId], k: usize, st: &Step, known_src: bool) -> R<(TmId, Vec<TmId>, Vec<TmId>)> {
         let (_, delta, gt) = self.rs_delta(b)?;
         // the cell variables touching k, as (entry, k is its source)
         let mut touch = vec![];
@@ -294,7 +294,7 @@ impl Checker {
     /// except at k, where the step is placed by rw; then the unit law. The
     /// cone rule asks every structure cell to be inv, so only invertible
     /// steps go through (the kernel decides).
-    fn rec_cone(&mut self, b: BrepId, sg: &[TmId], ta: &[TmId], k: usize, st: &Step, extra: &[(usize, TmId)]) -> R<TmId> {
+    fn rec_cone(&mut self, b: StructureId, sg: &[TmId], ta: &[TmId], k: usize, st: &Step, extra: &[(usize, TmId)]) -> R<TmId> {
         let (first, delta, gt) = self.rs_delta(b)?;
         // a point moved under a cell variable changes that variable's type:
         // its entry would have to move too (not built yet, S75(e″))
@@ -410,7 +410,7 @@ impl Checker {
     }
 
     /// Δ's entry types and generic variables, for a first structure
-    fn rs_delta(&mut self, b: BrepId) -> R<(bool, Vec<TyId>, Vec<TmId>)> {
+    fn rs_delta(&mut self, b: StructureId) -> R<(bool, Vec<TyId>, Vec<TmId>)> {
         let (_, es) = self.sig_entries(b)?;
         let gens = self.mf_gens(b)?;
         let gt = gens.iter().map(|&v| self.st.var(v)).collect();
@@ -1285,7 +1285,7 @@ impl Checker {
     #[allow(clippy::too_many_arguments)]
     fn lim_lamc_core(
         &mut self,
-        bb: BrepId,
+        bb: StructureId,
         w: TmId,
         th: &[TmId],
         c: &[TmId],
@@ -1352,7 +1352,7 @@ impl Checker {
     #[allow(clippy::too_many_arguments)]
     fn lim_lamc_easy(
         &mut self,
-        bb: BrepId,
+        bb: StructureId,
         w: TmId,
         th: &[TmId],
         c: &[TmId],

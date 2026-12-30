@@ -31,7 +31,7 @@ pub(crate) struct Pair {
 /// The types and terms of a cone's entry n at σ, over a morphism from σ:
 /// (1 ; σ_n)⟨h⟩, and the cell (1 ; σ_n)⟨h⟩ ≡ σ_n if the entry is a map
 pub(crate) struct ConePart {
-    b: BrepId,
+    b: StructureId,
     s: Vec<TmId>,
     c: TyId,
     pt: TmId,
@@ -453,7 +453,7 @@ impl Checker {
         Ok(self.st.open_ty(c_ty, &[y, c]))
     }
 
-    pub(crate) fn nat_at(&mut self, b: BrepId, c: TyId, s: &[TmId], tau: &[TmId], h: &[TmId], p: TmId) -> TmId {
+    pub(crate) fn nat_at(&mut self, b: StructureId, c: TyId, s: &[TmId], tau: &[TmId], h: &[TmId], p: TmId) -> TmId {
         let a = [s, tau, h, &[p]].concat();
         self.st.tm(Tm::Sg(SgK::Nat(c), b, a))
     }
@@ -474,7 +474,7 @@ impl Checker {
 
     /// The last signature with an apex W and the entries that `f` gives; it is
     /// built once for each name and arguments
-    fn cone_sig(&mut self, name: &'static str, vs: Option<Vs>, args: &[TmId], names: &[&str], f: &mut dyn FnMut(&mut Checker, &[TmId], usize) -> R<TyId>) -> R<BrepId> {
+    fn cone_sig(&mut self, name: &'static str, vs: Option<Vs>, args: &[TmId], names: &[&str], f: &mut dyn FnMut(&mut Checker, &[TmId], usize) -> R<TyId>) -> R<StructureId> {
         let key = (name, vs, args.to_vec());
         if let Some(&b) = self.star_sigs.get(&key) {
             return Ok(b);
@@ -488,22 +488,22 @@ impl Checker {
             ts.push(self.st.var(v));
         }
         let b = self.sig_mk(true, es);
-        self.st.brep_names.entry(b).or_insert(names.iter().map(|s| s.to_string()).collect());
+        self.st.structure_names.entry(b).or_insert(names.iter().map(|s| s.to_string()).collect());
         self.star_sigs.insert(key, b);
         Ok(b)
     }
 
     /// the part j of the universal structure of a last signature
-    pub(crate) fn uni(&mut self, b: BrepId, j: u32) -> TmId {
+    pub(crate) fn uni(&mut self, b: StructureId, j: u32) -> TmId {
         let k = if j == 0 { SgK::Car(0) } else { SgK::Up(j) };
         self.st.tm(Tm::Sg(k, b, vec![]))
     }
-    pub(crate) fn lft(&mut self, b: BrepId, s: Vec<TmId>, j: u32) -> TmId {
+    pub(crate) fn lft(&mut self, b: StructureId, s: Vec<TmId>, j: u32) -> TmId {
         self.st.tm(Tm::Sg(SgK::Lift(j), b, s))
     }
 
     /// E ×_X S for p : E → X and f : S → X: the cone (W, W → E, W → S, a cell)
-    pub(crate) fn pull_sg(&mut self, p: TmId, f: TmId) -> R<BrepId> {
+    pub(crate) fn pull_sg(&mut self, p: TmId, f: TmId) -> R<StructureId> {
         let ((e, x), (s, x2)) = (self.ends(p)?, self.ends(f)?);
         if x != x2 {
             return Err(format!("a pullback of {} along {}: they have different targets", self.pp(p), self.pp(f)));
@@ -539,7 +539,7 @@ impl Checker {
     }
 
     /// The lax comma T E: a point e with an arrow p(e) → x, or x → p(e)
-    pub(crate) fn comma_sg(&mut self, v: Vs, p: TmId) -> R<BrepId> {
+    pub(crate) fn comma_sg(&mut self, v: Vs, p: TmId) -> R<StructureId> {
         let (e, x) = self.ends(p)?;
         self.cone_sig("comma", Some(v), &[p], &["W", "e", "x", "f"], &mut |ck, w, i| {
             Ok(match i {
@@ -554,7 +554,7 @@ impl Checker {
     }
 
     /// L(u′) of §7 for u′ : T → E: t, e and w : t ; u′ → e
-    fn l_sg(&mut self, v: Vs, u: TmId) -> R<BrepId> {
+    fn l_sg(&mut self, v: Vs, u: TmId) -> R<StructureId> {
         let (t, e) = self.ends(u)?;
         self.cone_sig("L", Some(v), &[u], &["W", "t", "e", "w"], &mut |ck, w, i| {
             Ok(match i {
@@ -569,7 +569,7 @@ impl Checker {
     }
 
     /// R(a) of §7 for a : u → u′ (u′ → u for cartesian families)
-    fn r_sg(&mut self, v: Vs, p: TmId, u: TmId, u2: TmId, a: TmId) -> R<BrepId> {
+    fn r_sg(&mut self, v: Vs, p: TmId, u: TmId, u2: TmId, a: TmId) -> R<StructureId> {
         let ((t, e), (_, x)) = (self.ends(u)?, self.ends(p)?);
         self.cone_sig("R", Some(v), &[p, u, u2, a], &["W", "t", "e", "m", "k", "r"], &mut |ck, w, i| {
             Ok(match i {
@@ -685,7 +685,7 @@ impl Checker {
     // ---------- cones: the cells of a lift as they are used ----------
 
     /// the entry n of a cone (every source is the apex) at σ
-    pub(crate) fn cone_part(&mut self, b: BrepId, sg: &[TmId], n: usize) -> R<ConePart> {
+    pub(crate) fn cone_part(&mut self, b: StructureId, sg: &[TmId], n: usize) -> R<ConePart> {
         let (SgK::Nat(c), _) = self.sig_cty(b, sg, n)? else { return Err("internal: an entry of a cone at a type between families".into()) };
         let bn = self.sig_prefix(b, n)?;
         let one = self.id(sg[0])?;
@@ -716,7 +716,7 @@ impl Checker {
     }
 
     /// [σ] ; υ_n ≡ σ_n at a map entry n of a cone
-    pub(crate) fn cone_beta1(&mut self, b: BrepId, sg: &[TmId], n: usize) -> R<TmId> {
+    pub(crate) fn cone_beta1(&mut self, b: StructureId, sg: &[TmId], n: usize) -> R<TmId> {
         let part = self.cone_part(b, sg, n)?;
         let l: Vec<TmId> = (0..n as u32).map(|i| self.lft(b, sg.to_vec(), i)).collect();
         let u: Vec<TmId> = (0..n as u32).map(|i| self.uni(b, i)).collect();

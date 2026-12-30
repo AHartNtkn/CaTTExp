@@ -278,7 +278,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [truncations-as-first-structures.md](truncations-as-first-structures.md): ‖A‖ₙ for n ≤ 1 is `trunc n`, from its own entries; every step is a checked term (vignettes 186 and 187). Limits at n = 1 for products, and for one more arrow or equation in a diagram, too (vignettes 188 and 190 to 194).
 - [t-init-terms-plan.md](t-init-terms-plan.md): building the term trinit in the native checker, step by step, with owners.
 - [eqv-checker.md](eqv-checker.md): the ≡ layer in the native checker (rebuild item 1): contraction, (coh′) with (coh-β), (eqv), planar cells by the input word, and what is left.
-- [checker-use1-higher-levels.md](checker-use1-higher-levels.md): use₁ above level 1 in the native checker (rebuild item 2): level 2 as built through the cell after I (reviewed, PR 3973), and the cube route for level 3 and up.
+- [checker-use1-higher-levels.md](checker-use1-higher-levels.md): use₁ above level 1 in the native checker (rebuild item 2): level 2 as built through the cell after I (reviewed, PR 3973), one construction for every level as built (the cube), and what inner gaps need.
 - [checker-psn-higher-y.md](checker-psn-higher-y.md): the inverse of y ⊗ t in higher dimensions in the native checker (S94), as built for y of dimension 3 and for composites t, and what is left; unread.
 - [checker-lim-mu-retirement.md](checker-lim-mu-retirement.md): a plan for retiring the old `Lim{…}`/`Mu{…}` formers in the native checker (rebuild item 4): each becomes notation for the sheet's last and first structures, (lift→) and (unit→); unread.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.

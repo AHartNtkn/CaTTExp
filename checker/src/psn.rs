@@ -795,7 +795,7 @@ impl Checker {
 
     /// Z at an arrow e : p₀ → p₁ of J, for a cell Z between maps (W⃗, J ▸ C) in
     /// the last gap: the Gray cell e ⊗ Z, with the ends of `box_ends`
-    fn cyl_last(&mut self, z: TmId, e: TmId) -> R<TmId> {
+    pub(crate) fn cyl_last(&mut self, z: TmId, e: TmId) -> R<TmId> {
         let (mt, pz) = self.sph(z)?;
         let (ins, c) = self.io(mt)?;
         let ws = ins[..ins.len() - 1].to_vec();

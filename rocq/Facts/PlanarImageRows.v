@@ -375,6 +375,51 @@ Local Abbreviation typed := (proj1 (connected_subtree_properties D T S cut) ambi
 Local Abbreviation cells := (connected_piece_cells D T ambient S cut g bound).
 
 
+Theorem image_piece_cell_at_cut n (x : cells n) V
+    (cut' : connected_subtree V U) (bound' : g <= length (tree_inputs V))
+    (inputs : tree_inputs V = map rho (tree_inputs S)) (output : root V = rho (root S)) :
+    exists y : connected_piece_cells E U target V cut' g bound' n,
+      forall i side, semantic_piece_row E U V target cut' g bound' n y i side =
+        image_piece_row D T S ambient cut g bound v n x i side.
+Proof.
+  set (rows := image_piece_row D T S ambient cut g bound v n x).
+  assert (point : forall side, exists p : connected_piece_cells E U target V cut' g bound' 0,
+    piece_point_chain E U V target cut' g bound' p = rows 0 side).
+  { intro side. apply (piece_point_chain_complete E U V target cut' ys target_names target_distinct).
+    rewrite inputs, output. exact (image_piece_zero_row_map D E T S ambient cut xs ys
+      names distinct g bound rho v assignment n x side). }
+  destruct (point false) as (p & p_row). destruct (point true) as (q & q_row).
+  assert (positive : forall i side, is_cell E ys g (tree_inputs V) (root V) (Datatypes.S i)
+    (rows i false) (rows i true) (rows (Datatypes.S i) side)).
+  { rewrite inputs, output. exact (image_piece_positive_row_cell D E T S ambient cut xs ys
+      names distinct g bound rho v assignment boundaries n x). }
+  assert (same : fst p = fst q).
+  { eapply (piece_zero_endpoint_components E U V ys target_distinct target cut' target_names g bound' p q).
+    rewrite p_row, q_row. exact (positive 0 false). }
+  assert (represented : forall i side, exists bs,
+    Forall2 (fun a G => generator_realizes_piece E V (proj1 (connected_subtree_properties E U V cut') target) g G (fst p) a) bs (rows i side)).
+  { apply (image_piece_rows_in_component D E T U S ambient target cut xs ys names target_names
+      distinct target_distinct g bound rho v assignment boundaries n x V cut' inputs output).
+    intros [].
+    - fold rows. rewrite same, <- q_row. exists (proj1_sig (snd q) 0 false).
+      apply piece_basis_chain_spec. exact (connected_subtree_survivors_nodup V U ys cut' target_names target_distinct).
+    - fold rows. rewrite <- p_row. exists (proj1_sig (snd p) 0 false).
+      apply piece_basis_chain_spec. exact (connected_subtree_survivors_nodup V U ys cut' target_names target_distinct). }
+  destruct (reconstruct_piece_from_rows E U V target cut' ys target_names target_distinct g bound'
+    (fst p) n rows) as (y & _ & row_equal).
+  - exact represented.
+  - rewrite inputs, output. exact (image_piece_zero_row_map D E T S ambient cut xs ys
+      names distinct g bound rho v assignment n x).
+  - exact positive.
+  - unfold rows, image_piece_row, semantic_piece_row, piece_basis_chain.
+    apply Permutation_flat_map, Permutation_map.
+    apply (proj1 (positive_chain_equiv (piece_basis_eq_dec D S typed g) _ _)).
+    exact (nu_top _ _ _ (proj2_sig (snd x))).
+  - intros i side above. unfold rows, image_piece_row, semantic_piece_row.
+    now rewrite (nu_truncate _ _ _ (proj2_sig (snd x)) i side above).
+  - now exists y.
+Qed.
+
 Theorem image_piece_cell_exists n (x : cells n) :
   exists V (connected : connected_subtree V U)
     (target_bound : g <= length (tree_inputs V)),
@@ -383,25 +428,14 @@ Theorem image_piece_cell_exists n (x : cells n) :
       forall i side, semantic_piece_row E U V target connected g target_bound n y i side =
         image_piece_row D T S ambient cut g bound v n x i side.
 Proof.
-  destruct (image_piece_has_target_rows D E T U S ambient target cut xs ys names target_names
-    distinct target_distinct g bound rho v assignment boundaries n x)
-    as (V & connected & target_bound & inputs & output & p & _ & represented).
+  pose proof (image_piece_zero_row_map D E T S ambient cut xs ys names distinct
+    g bound rho v assignment n x false) as point.
+  destruct (planar_map_chain_complete E U target ys target_names target_distinct _ _ _ point)
+    as ([V connected inputs output labels zero] & _).
+  assert (target_bound : g <= length (tree_inputs V)).
+  { rewrite inputs, length_map. exact bound. }
   exists V, connected, target_bound. split; [exact inputs|]. split; [exact output|].
-  destruct (reconstruct_piece_from_rows E U V target connected ys target_names
-    target_distinct g target_bound (fst p) n (image_piece_row D T S ambient cut g bound v n x))
-    as (y & _ & realizes).
-  - exact represented.
-  - rewrite inputs, output. exact (image_piece_zero_row_map D E T S ambient cut xs ys
-      names distinct g bound rho v assignment n x).
-  - rewrite inputs, output. exact (image_piece_positive_row_cell D E T S ambient cut xs ys
-      names distinct g bound rho v assignment boundaries n x).
-  - unfold image_piece_row, semantic_piece_row, piece_basis_chain.
-    apply Permutation_flat_map, Permutation_map.
-    apply (proj1 (positive_chain_equiv (piece_basis_eq_dec D S typed g) _ _)).
-    exact (nu_top _ _ _ (proj2_sig (snd x))).
-  - intros i side above. unfold image_piece_row, semantic_piece_row.
-    now rewrite (nu_truncate _ _ _ (proj2_sig (snd x)) i side above).
-  - now exists y.
+  apply image_piece_cell_at_cut; assumption.
 Qed.
 End ImageCell.
 

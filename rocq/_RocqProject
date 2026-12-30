@@ -334,6 +334,7 @@ Facts/RenamingContractions.v
 Facts/RenamingInductionRows.v
 Facts/NaturalityAmbient.v
 Facts/PlacesAmbientSyntax.v
+Facts/FixedValueOrigins.v
 Facts/PlacesAmbientFamilies.v
 Facts/PlacesAmbientTransportInputs.v
 Facts/PlacesAmbientComma.v
@@ -341,6 +342,8 @@ Facts/PlacesAmbientFrame.v
 Facts/CarrierProjectionStep.v
 Facts/PlacesAmbientSliceSyntax.v
 Facts/PlacesAmbientPlacement.v
+Facts/PlacementBaseTransport.v
+Facts/PlacementCheckComplete.v
 Facts/PostcompositionSubstitution.v
 Facts/PlacesAmbientCommaShape.v
 Facts/DiskProjectionSubstitution.v

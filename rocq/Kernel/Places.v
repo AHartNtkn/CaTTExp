@@ -82,7 +82,8 @@ Inductive cov : list entry -> list entry -> option tm -> tm -> Prop :=
    entries around it. "Constantly X", for a carrier X around it, is refused *)
 with fixed : list entry -> list entry -> option tm -> tm -> Prop :=
 | fixed_over vis hid bz t : over_ctx (total entry_size (vis ++ hid)) t -> fixed vis hid bz t
-| fixed_total vis hid bz w : bz <> None -> star_term [] hid bz w -> fixed vis hid bz (wk (total entry_size vis) (val_total w))
+| fixed_total vis hid Z N E p : slice_value_origin hid Z N E p ->
+    fixed vis hid (Some Z) (wk (total entry_size vis) E)
 | fixed_core vis hid Z : fixed vis hid (Some Z) (wk (total entry_size vis) (core Z))
 with placed : mode -> list entry -> list entry -> option tm -> sg -> Prop :=
 | placed_sg m vis hid bz P : all_entries m vis hid bz (entries P) -> Forall full_entry (entries P) -> closed (entries P) -> placed m vis hid bz P
@@ -141,7 +142,8 @@ with from_carrier : list entry -> list entry -> option tm -> list entry -> tm ->
 (* a map n : N → P over Γ; inside a term of ⋆ also the map of a term of ⋆ to Core(Z) *)
 with fixed_map : list entry -> list entry -> option tm -> tm -> tm -> tm -> Prop :=
 | fixed_map_over vis hid bz N P n : over_ctx (total entry_size (vis ++ hid)) n -> fixed_map vis hid bz N P n
-| fixed_map_total vis hid bz w : bz <> None -> star_term [] hid bz w -> let k := total entry_size vis in fixed_map vis hid bz (wk k (val_total w)) (wk k (val_source w)) (wk k (val_map w))
+| fixed_map_total vis hid Z N E p : slice_value_origin hid Z N E p ->
+    let k := total entry_size vis in fixed_map vis hid (Some Z) (wk k E) (wk k N) (wk k p)
 (* the two forms of terms of ⋆ *)
 with star_term : list entry -> list entry -> option tm -> value -> Prop :=
 | pulled_ok vis hid bz So t N F : family_ok vis hid bz N F -> star_term vis hid bz (pulled So t N F)

@@ -215,7 +215,7 @@ Lemma fixed_last_over_context vis bz t :
 Proof.
   intro fixed_t. inversion fixed_t; subst.
   - now rewrite app_nil_r in *.
-  - now exists (val_total w).
+  - now exists E.
   - now exists (core Z).
 Qed.
 

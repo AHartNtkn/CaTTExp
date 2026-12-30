@@ -136,9 +136,9 @@ Proof.
     + destruct based as [->| ->]; [now left|now right].
     + exact IH.
   - intros vis hid bz t given. apply fixed_over. now apply unfold_fixed_in.
-  - intros vis hid bz w some star IH. unfold fixed_image.
-    rewrite unfold_wk, unfold_val_total, <- (unfold_entry_width h b vis).
-    apply fixed_total; [now apply unfold_base_some|exact IH].
+  - intros vis hid Z N E p origin IH. unfold fixed_image.
+    rewrite unfold_wk, <- (unfold_entry_width h b vis).
+    exact (fixed_total (Es vis) (Es hid) (U Z) (U N) (U E) (U p) IH).
   - intros vis hid Z. unfold fixed_image. rewrite unfold_wk, unfold_core by exact primitives.
     rewrite <- (unfold_entry_width h b vis). apply fixed_core.
   - intros m vis hid bz [d es] all IH full close. apply placed_sg.
@@ -275,9 +275,9 @@ Proof.
     + unfold family_image in FIH. now rewrite unfold_places_app in FIH.
     + unfold family_image in GIH. now rewrite unfold_places_app in GIH.
   - intros. apply fixed_map_over. now apply unfold_fixed_in.
-  - intros vis hid bz w some star IH. unfold fixed_map_image.
-    rewrite !unfold_wk, unfold_val_total, unfold_val_source, unfold_val_map, <- (unfold_entry_width h b vis).
-    apply fixed_map_total; [now apply unfold_base_some|exact IH].
+  - intros vis hid Z N E p origin IH. unfold fixed_map_image.
+    rewrite !unfold_wk, <- (unfold_entry_width h b vis).
+    now apply fixed_map_total.
   - intros. now apply pulled_ok.
   - intros. now apply itself_ok.
   - intros vis hid bz Z P m mode base baseIH placement IH over slice sliceIH.

@@ -170,6 +170,23 @@ Proof.
   - exists g. split; [exact (IH g _ _ _ hidden)|now split].
 Qed.
 
+Local Lemma observed_origin_image_below f vis hid Z vis' hid' bz' N E p :
+  ins f vis hid (Some Z) vis' hid' bz' ->
+  slice_value_origin hid Z N E p -> origin_image hid Z N E p ->
+  exists g, bz' = Some (sub g Z) /\
+    (forall i, f (total entry_size vis + i) = wk (total entry_size vis') (g i)) /\
+    (observed_term g E ->
+      slice_value_origin hid' (sub g Z) (sub g N) (sub g E) (sub g p)).
+Proof.
+  intros replacement original IH.
+  destruct (placement_replacement_under_visible _ _ _ _ _ _ _ _ _ replacement)
+    as (g & view & base & shift).
+  exists g. split; [exact base|]. split; [exact shift|].
+  destruct view as [(-> & _ & same)|hidden].
+  - intros _. now rewrite !(fun t => sub_tm_identity t g same).
+  - rewrite base in hidden. exact (IH g _ _ hidden).
+Qed.
+
 Local Lemma projected_pulled_image f vis hid bz vis' hid' bz' S t N F :
   family_ok vis hid bz N F ->
   (observed_term f N -> observed_term f (fam_total F) -> observed_term f (fam_map F) ->
@@ -560,15 +577,12 @@ Proof.
     + exact (IH f vis' hid' b' nested_frame support).
   - intros vis hid bz t fixed f vis' hid' bz' frame _.
     apply fixed_over. eapply placement_replacement_over_ctx; eassumption.
-  - intros vis hid bz w some term IH f vis' hid' bz' frame support.
-    destruct (observed_star_image_below _ _ _ _ _ _ _ _ frame term IH)
-      as (g & (_ & transport & _) & base & shift).
-    change (observed_term f (wk (total entry_size vis) (val_total w))) in support.
+  - intros vis hid Z N E p origin IH f vis' hid' bz' frame support.
+    destruct (observed_origin_image_below _ _ _ _ _ _ _ _ _ _ frame origin IH)
+      as (g & base & shift & transport).
     apply (Logic.proj1 (observed_term_lowered _ _ _ _ _ shift)) in support.
-    destruct (transport support) as (w' & valid & result).
-    change (fixed vis' hid' bz' (sub f (wk (total entry_size vis) (val_total w)))).
-    rewrite (weaken_through_replacement _ _ _ _ _ shift), <- result.
-    apply fixed_total; [eapply placement_replacement_base_present; eassumption|exact valid].
+    rewrite base, (weaken_through_replacement _ _ _ _ _ shift).
+    eapply fixed_total. exact (transport support).
   - intros vis hid Z f vis' hid' bz' frame _.
     destruct (placement_replacement_under_visible _ _ _ _ _ _ _ _ _ frame)
       as (g & _ & base & shift).
@@ -781,17 +795,13 @@ Proof.
     + exact (Logic.proj1 (GIH _ _ _ _ local_frame) obsG).
   - intros vis hid bz N P n fixed f vis' hid' bz' frame _ _ _.
     apply fixed_map_over. eapply placement_replacement_over_ctx; eassumption.
-  - intros vis hid bz w some term IH k f vis' hid' bz' frame obsE obsN obsp.
-    destruct (observed_star_image_below _ _ _ _ _ _ _ _ frame term IH)
-      as (g & (_ & _ & transport) & base & shift).
-    change (observed_term f (wk k (val_total w))) in obsE.
-    change (observed_term f (wk k (val_source w))) in obsN.
-    change (observed_term f (wk k (val_map w))) in obsp.
-    apply (Logic.proj1 (observed_term_lowered _ _ _ _ _ shift)) in obsE, obsN, obsp.
-    destruct (transport obsN obsE obsp) as (w' & valid & source_eq & total_eq & map_eq).
-    unfold fixed_map_image, k. rewrite !(weaken_through_replacement _ _ _ _ _ shift).
-    rewrite <- source_eq, <- total_eq, <- map_eq.
-    apply fixed_map_total; [eapply placement_replacement_base_present; eassumption|exact valid].
+  - intros vis hid Z N E p origin IH k f vis' hid' bz' frame obsE _ _.
+    destruct (observed_origin_image_below _ _ _ _ _ _ _ _ _ _ frame origin IH)
+      as (g & base & shift & transport).
+    apply (Logic.proj1 (observed_term_lowered _ _ _ _ _ shift)) in obsE.
+    unfold fixed_map_image, k.
+    rewrite base, !(weaken_through_replacement _ _ _ _ _ shift).
+    apply fixed_map_total. exact (transport obsE).
   - intros vis hid bz S t N F original IH f vis' hid' bz' replacement.
     destruct (IH f vis' hid' bz' replacement) as (exact_family & _ & projected).
     split.

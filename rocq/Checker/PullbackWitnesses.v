@@ -42,40 +42,6 @@ Definition displayed_structure_origin previous hid Z N E p : option value :=
   | _, _ => None
   end.
 
-Definition recover_recorded_family_origin
-  (recover : list entry -> tm -> tm -> tm -> tm -> option value) hid Z N E p :=
-  match displayed_family_origin hid N E p with
-  | Some F => Some F
-  | None => option_map Val (recover hid Z N E p)
-  end.
-
-(* Only a displayed pullback consumes a recursive step. An itself/Val
-   wrapper around a recovered value adds no observation to this search. *)
-Fixpoint recover_value_origin fuel previous hid Z N E p : option value :=
-  match displayed_family_origin hid N E p with
-  | Some F => exact_value_origin N E p (itself N F)
-  | None =>
-      match displayed_structure_origin previous hid Z N E p with
-      | Some w => Some w
-      | None =>
-          match fuel, E with
-          | S n, gen P 0 =>
-              match displayed_pullback_args P with
-              | Some (total_object, X, base_object, map, arrow) =>
-                  if eqtm N X && eqtm p (gen P 2) then
-                    match recover_recorded_family_origin (recover_value_origin n previous)
-                        hid Z base_object total_object map with
-                    | Some F => exact_value_origin N E p (pulled X arrow base_object F)
-                    | None => None
-                    end
-                  else None
-              | None => None
-              end
-          | _, _ => None
-          end
-      end
-  end.
-
 (* The equation in [pull_sg] displays the two terms needed from a family
    over Γ. For a family over the hidden entries, follow its recorded origin. *)
 Definition recover_family_origin
@@ -113,25 +79,20 @@ Definition checked_total_candidate_b previous hid Z E candidate :=
 (* A signature can have the entry layout of a pullback and still be a
    structure. Check its companion independently of pullback recognition. *)
 Definition checked_value_total_b fuel previous hid Z E :=
-  checked_total_candidate_b previous hid Z E (value_of_total hid E) ||
   match E with
+  | var _ => existsb (fun entry => eqtm E (fam_total (snd entry))) (els hid)
   | gen P 0 =>
       checked_total_candidate_b previous hid Z E (value_of_structure P) ||
       match displayed_pullback_args P with
-      | Some (_, X, _, _, _) => opt (recover_value_origin fuel previous hid Z X E (gen P 2))
+      | Some (_, X, _, _, _) => recover_slice_value_origin fuel previous hid Z X E (gen P 2)
       | None => false
       end
   | _ => false
   end.
 
-(* A fixed map in an ordinary comma records all three terms. Check each
-   again after weakening so removing the visible prefix cannot hide a use. *)
+(* A fixed map in an ordinary comma records the total, source and projection. *)
 Definition displayed_fixed_value_map_b fuel previous hid Z vis E N p :=
   let width := total entry_size vis in
-  match recover_value_origin fuel previous hid Z
-    (unwk width N) (unwk width E) (unwk width p) with
-  | Some w =>
-      eqtm E (wk width (val_total w)) && eqtm N (wk width (val_source w)) &&
-      eqtm p (wk width (val_map w))
-  | None => false
-  end.
+  over_last width E && over_last width N && over_last width p &&
+  recover_slice_value_origin fuel previous hid Z
+    (unwk width N) (unwk width E) (unwk width p).

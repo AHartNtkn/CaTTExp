@@ -290,7 +290,7 @@ Proof.
       apply move_fixed_input.
       rewrite <- same. inversion fixed; subst.
       + now rewrite app_nil_r in *.
-      + now exists (val_total w).
+      + now exists E.
       + now exists (core Z).
     - intros vis hid bz i found locals X -> -> same _.
       exact (move_place_input locals X i bz same found).

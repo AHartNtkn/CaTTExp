@@ -51,9 +51,10 @@ Qed.
 Lemma structural_total_is_fixed :
   fixed [] hidden (Some Z) (gen structural_total 0).
 Proof.
-  pose proof (fixed_total [] hidden (Some Z) (structure Z structural_total)
-    ltac:(discriminate) structural_total_is_a_value) as fixed_object.
-  cbn [total val_total] in fixed_object. now rewrite wk_zero in fixed_object.
+  rewrite <- (wk_zero (gen structural_total 0)).
+  apply (fixed_total [] hidden Z (val_source (structure Z structural_total))
+    (gen structural_total 0) (gen structural_total 1)).
+  exact (slice_origin_structure hidden Z Z structural_total structural_total_is_a_value).
 Qed.
 
 Example pullback_shape_recovers_its_structural_total :

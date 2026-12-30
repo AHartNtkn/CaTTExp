@@ -79,6 +79,15 @@ Proof.
     apply family_value; [now apply substituted_base_exists|exact term'].
 Qed.
 
+End HiddenTerms.
+
+Section HiddenOrigins.
+Hypothesis transport_hidden_origin : forall f hid Z N E p,
+  slice_value_origin hid Z N E p ->
+  let lifted := up_sub (total entry_size hid) f in
+  slice_value_origin (substitute_entries f hid) (sub lifted Z)
+    (sub lifted N) (sub lifted E) (sub lifted p).
+
 Theorem fixed_ambient_substitution f vis hid bz t :
   fixed vis hid bz t ->
   let lifted := up_sub (total entry_size hid) f in
@@ -86,13 +95,11 @@ Theorem fixed_ambient_substitution f vis hid bz t :
     (sub (up_sub (total entry_size (vis ++ hid)) f) t).
 Proof.
   intros valid. destruct valid as
-    [vis hid bz t base |vis hid bz w some term|vis hid Z]; intros lifted.
+    [vis hid bz t base |vis hid Z N E p origin|vis hid Z]; intros lifted.
   - apply fixed_over. exact (fixed_in_substituted_entries f vis hid t base).
-  - pose proof (transport_hidden_term f _ _ _ term) as term'.
-    destruct (star_term_projections_substitution _ _ _ _ term lifted) as [total_eq map_eq].
-    rewrite total_entry_size_app, sub_wk_across. fold lifted. rewrite <- total_eq.
+  - rewrite total_entry_size_app, sub_wk_across. fold lifted.
     rewrite <- (substitute_entries_size lifted vis).
-    apply fixed_total; [now apply substituted_base_exists|exact term'].
+    eapply fixed_total. exact (transport_hidden_origin f hid Z N E p origin).
   - rewrite total_entry_size_app, sub_wk_across. fold lifted. rewrite core_ambient_substitution.
     rewrite <- (substitute_entries_size lifted vis). apply fixed_core.
 Qed.
@@ -104,14 +111,10 @@ Theorem fixed_map_ambient_substitution f vis hid bz N P n :
   fixed_map (substitute_entries lifted vis) (substitute_entries f hid) (option_map (sub lifted) bz)
     (sub local N) (sub local P) (sub local n).
 Proof.
-  intros valid. destruct valid as [vis hid bz N P n base |vis hid bz w some term k]; intros lifted local.
+  intros valid. destruct valid as [vis hid bz N P n base |vis hid Z N E p origin k]; intros lifted local.
   - apply fixed_map_over. exact (fixed_in_substituted_entries f vis hid n base).
-  - pose proof (transport_hidden_term f _ _ _ term) as term'.
-    pose proof (star_term_source_substitution _ _ _ _ term lifted) as source.
-    destruct (star_term_projections_substitution _ _ _ _ term lifted) as [total_eq map_eq].
-    unfold local, k. rewrite total_entry_size_app, !sub_wk_across. fold lifted.
-    rewrite <- total_eq, <- source, <- map_eq.
+  - unfold local, k. rewrite total_entry_size_app, !sub_wk_across. fold lifted.
     rewrite <- (substitute_entries_size lifted vis).
-    apply fixed_map_total; [now apply substituted_base_exists|exact term'].
+    apply fixed_map_total. exact (transport_hidden_origin f hid Z N E p origin).
 Qed.
-End HiddenTerms.
+End HiddenOrigins.

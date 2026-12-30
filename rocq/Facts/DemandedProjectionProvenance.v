@@ -5,15 +5,6 @@ From CaTTExp.Checker Require Import RecursiveSliceWitnesses.
 From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders PlacesAmbientSyntax PlacesSound.
 From CaTTExp.Facts Require Import PullbackOriginComplete PullbackWitnesses SignatureProjectionTyping SignatureScope SliceWitnesses SourceMap SourceSubstitution StarCommaWitnesses.
 
-Local Lemma els_complete vis i F : el_of vis i = Some F -> In (i, F) (els vis).
-Proof.
-  intro family. unfold els. apply in_flat_map. exists i. split.
-  - apply in_seq. split; [lia|].
-    destruct (i <? total entry_size vis) eqn:bound; [now apply Nat.ltb_lt|].
-    apply Nat.ltb_ge in bound. rewrite (el_of_outside vis i bound) in family. discriminate.
-  - rewrite family. now left.
-Qed.
-
 Lemma displayed_el_projection_complete source hid Z vis i F p :
   el_of vis i = Some F ->
   source hid Z vis (var i) p = true ->
@@ -96,10 +87,20 @@ Corollary recursive_demanded_projection_recovers_value previous hid Z vis w :
     (wk (total entry_size vis) (val_total w)) (wk (total entry_size vis) (val_map w)) = true.
 Proof.
   intros sound placed source checked.
-  destruct (demanded_value_projection_complete previous hid Z vis w sound placed source checked)
-    as (bound & accepted).
-  exists bound. intros [|fuel] enough; cbn [recursive_demanded_projection];
-    apply orb_true_iff; right; apply orb_true_iff; left; now apply accepted.
+  destruct (recover_displayed_value_origin_uniform hid Z w placed) as [bound accepted].
+  exists bound. intros fuel enough.
+  pose proof (accepted fuel previous enough checked) as found. rewrite source in found.
+  unfold recover_family_origin in found. apply orb_true_iff in found as [ambient|displayed].
+  - apply andb_true_iff in ambient as [source_total map].
+    apply andb_true_iff in source_total as [base ambient_total].
+    assert (checked_ambient : raw_ambient_projection_b hid Z vis
+      (wk (total entry_size vis) (val_total w)) (wk (total entry_size vis) (val_map w)) = true).
+    { unfold raw_ambient_projection_b, fixed_in_b. rewrite base.
+      apply andb_true_iff. split; now apply over_last_ambient_weakening. }
+    all: destruct fuel; cbn [recursive_demanded_projection]; apply orb_true_iff; left;
+      unfold direct_demanded_projection, demanded_projection; now rewrite checked_ambient.
+  - destruct fuel; cbn [recursive_demanded_projection]; apply orb_true_iff; right;
+      apply orb_true_iff; left; now apply demanded_value_projection_checks_origin.
 Qed.
 
 Corollary recursive_demanded_projection_recovers_slice_origin previous hid Z vis E p :
@@ -323,7 +324,8 @@ Local Lemma ordinary_from_step_checks_map previous fuel hid Z vis es flip g i E 
   carrier_at es i -> g <= 1 ->
   check_fixed previous (es ++ vis) hid (Some Z) E = true ->
   check_fixed previous (es ++ vis) hid (Some Z) N = true ->
-  displayed_fixed_value_map_b fuel previous hid Z (es ++ vis) E N p = true ->
+  (over_last (total entry_size (es ++ vis ++ hid)) p ||
+    displayed_fixed_value_map_b fuel previous hid Z (es ++ vis) E N p) = true ->
   from_step previous fuel vis hid (Some Z) es (gen (comma_ob_sg flip g E (var i) N p x) 0) = true.
 Proof.
   intros carrier gap E_fixed N_fixed map.
@@ -331,8 +333,7 @@ Proof.
   exists flip. split; [destruct flip; cbn; auto|].
   rewrite SliceWitnesses.comma_args_complete.
   apply is_carrier_iff in carrier. apply Nat.leb_le in gap.
-  rewrite carrier, gap, E_fixed, N_fixed. cbn [andb].
-  now apply orb_true_iff; right.
+  now rewrite carrier, gap, E_fixed, N_fixed.
 Qed.
 
 Theorem ordinary_from_b_eventually_recovers_value hid Z vis es w flip g i x :
@@ -357,7 +358,8 @@ Proof.
   apply ordinary_from_step_checks_map; try assumption.
   - apply E_fixed. lia.
   - apply N_fixed. lia.
-  - apply accepted; [lia|apply checks_at_sound|apply structures; lia].
+  - replace (es ++ vis ++ hid) with ((es ++ vis) ++ hid) by now rewrite app_assoc.
+    apply accepted; [lia|apply structures; lia].
 Qed.
 
 Corollary fixed_step_recovers_pullback previous hid Z vis X f N F :
@@ -389,8 +391,9 @@ Theorem ordinary_from_step_recovers_value previous hid Z vis es w flip g i x :
     from_step previous fuel vis hid (Some Z) es (gen (comma_ob_sg flip g E (var i) N p x) 0) = true.
 Proof.
   intros visible width E N p sound carrier gap placed checked E_fixed N_fixed.
-  destruct (displayed_fixed_value_map_complete previous hid Z visible w sound placed checked)
-    as (bound & eventually).
+  destruct (displayed_fixed_value_map_cutoff hid Z visible w placed) as (bound & eventually).
   exists bound. intros fuel enough.
-  apply ordinary_from_step_checks_map; try assumption. now apply eventually.
+  apply ordinary_from_step_checks_map; try assumption.
+  replace (es ++ vis ++ hid) with ((es ++ vis) ++ hid) by now rewrite app_assoc.
+  now apply eventually.
 Qed.

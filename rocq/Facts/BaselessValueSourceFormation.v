@@ -28,10 +28,10 @@ Proof.
     end.
   - split.
     + apply cov_fixed, fixed_over. rewrite app_nil_r. now exists (val_source w).
-    + apply (covariance_without_base es bz), cov_fixed.
-      change (fixed es [] bz (val_total (wkv (total entry_size es) w))).
+    + apply cov_fixed, fixed_over. rewrite app_nil_r.
+      change (over_ctx (total entry_size es) (val_total (wkv (total entry_size es) w))).
       rewrite (Logic.proj1 (star_term_weakened_projections [] [] bz w ltac:(assumption) (total entry_size es))).
-      apply fixed_total; assumption.
+      now exists (val_total w).
 Qed.
 
 Lemma baseless_value_total_covariant es w {bz} :

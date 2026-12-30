@@ -10,7 +10,7 @@ Import ListNotations.
 Lemma fixed_empty_hidden_over_ctx vis bz B :
   fixed vis [] bz B -> over_ctx (total entry_size vis) B.
 Proof.
-  inversion 1; subst; [now rewrite app_nil_r in *|now exists (val_total w)|now exists (core Z)].
+  inversion 1; subst; [now rewrite app_nil_r in *|now exists E|now exists (core Z)].
 Qed.
 
 Local Lemma projection_input_record es :

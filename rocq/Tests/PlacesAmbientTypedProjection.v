@@ -409,106 +409,12 @@ Proof.
   now apply eqtm_eq in same.
 Qed.
 
-Local Lemma unwk_zero_here t : unwk 0 t = t.
-Proof. pose proof (unwk_wk 0 t) as same. now rewrite wk_zero in same. Qed.
-
-Local Lemma no_family_at_hidden_core E p :
-  displayed_family_origin hidden_pull_entries (core hidden_pull_carrier) E p = None.
-Proof. reflexivity. Qed.
-
-Local Lemma no_structure_at_pull_projection previous P :
-  displayed_structure_origin previous hidden_pull_entries hidden_pull_carrier
-    (core hidden_pull_carrier) (gen P 0) (gen P 2) = None.
-Proof.
-  unfold displayed_structure_origin. rewrite PullbackOriginComplete.core_arg_complete.
-  unfold exact_value_origin.
-  assert (different : eqtm (gen P 2) (gen P 1) = false)
-    by (apply different_terms_b; discriminate).
-  cbn [val_map]. now rewrite different, andb_false_r.
-Qed.
-
-Local Lemma hidden_el_projection_is_found :
-  displayed_family_origin hidden_pull_entries hidden_pull_carrier
-    (fam_total hidden_pull_family) (fam_map hidden_pull_family) = Some hidden_pull_family.
-Proof.
-  unfold displayed_family_origin, hidden_pull_carrier.
-  assert (known : el_of hidden_pull_entries fib_size = Some hidden_pull_family) by reflexivity.
-  now rewrite known, !same_term_b.
-Qed.
-
-(* Expose one search step using the displayed pullback arguments. *)
-Local Lemma hidden_core_pullback_step fuel f N F :
-  let X := core hidden_pull_carrier in
-  let w := pulled X f N F in
-  recover_value_origin (S fuel) no_signature_checks hidden_pull_entries hidden_pull_carrier
-    (val_source w) (val_total w) (val_map w) =
-  match recover_recorded_family_origin (recover_value_origin fuel no_signature_checks)
-    hidden_pull_entries hidden_pull_carrier N (fam_total F) (fam_map F) with
-  | Some G => exact_value_origin X (val_total w) (val_map w) (pulled X f N G)
-  | None => None
-  end.
-Proof.
-  intros X w.
-  set (P := pull_sg (fam_total F) X N (fam_map F) f).
-  change (recover_value_origin (S fuel) no_signature_checks hidden_pull_entries hidden_pull_carrier
-    X (gen P 0) (gen P 2) =
-    match recover_recorded_family_origin (recover_value_origin fuel no_signature_checks)
-      hidden_pull_entries hidden_pull_carrier N (fam_total F) (fam_map F) with
-    | Some G => exact_value_origin X (gen P 0) (gen P 2) (pulled X f N G)
-    | None => None
-    end).
-  cbn [recover_value_origin]. unfold X.
-  rewrite no_family_at_hidden_core, no_structure_at_pull_projection.
-  subst P. now rewrite PullbackOriginComplete.displayed_pullback_args_complete, !same_term_b.
-Qed.
-
-Local Lemma hidden_core_pullback_at_zero P :
-  recover_value_origin 0 no_signature_checks hidden_pull_entries hidden_pull_carrier
-    (core hidden_pull_carrier) (gen P 0) (gen P 2) = None.
-Proof.
-  cbn [recover_value_origin].
-  now rewrite no_family_at_hidden_core, no_structure_at_pull_projection.
-Qed.
-
-Local Lemma inner_pull_origin_at_fuel fuel :
-  recover_value_origin fuel no_signature_checks hidden_pull_entries hidden_pull_carrier
-    (val_source inner_pull) (val_total inner_pull) (val_map inner_pull) =
-    match fuel with 0 => None | S _ => Some inner_pull end.
-Proof.
-  unfold inner_pull. destruct fuel as [|fuel].
-  - apply hidden_core_pullback_at_zero.
-  - rewrite hidden_core_pullback_step.
-    unfold recover_recorded_family_origin. rewrite hidden_el_projection_is_found.
-    apply PullbackWitnesses.exact_value_origin_complete; reflexivity.
-Qed.
-
-Local Lemma outer_pull_origin_after_inner fuel :
-  recover_value_origin (S fuel) no_signature_checks hidden_pull_entries hidden_pull_carrier
-    (val_source outer_pull) (val_total outer_pull) (val_map outer_pull) =
-    match fuel with 0 => None | S _ => Some outer_pull end.
-Proof.
-  unfold outer_pull. rewrite hidden_core_pullback_step.
-  unfold recover_recorded_family_origin. rewrite no_family_at_hidden_core.
-  cbn [fam_total fam_map].
-  replace (recover_value_origin fuel no_signature_checks hidden_pull_entries hidden_pull_carrier
-    (core hidden_pull_carrier) (val_total inner_pull) (val_map inner_pull))
-    with (match fuel with 0 => None | S _ => Some inner_pull end)
-    by (symmetry; exact (inner_pull_origin_at_fuel fuel)).
-  destruct fuel; [reflexivity|].
-  apply PullbackWitnesses.exact_value_origin_complete; reflexivity.
-Qed.
-
 Example pulled_val_projection_uses_the_displayed_inner_pull :
   recursive_demanded_projection 1 no_signature_checks hidden_pull_entries hidden_pull_carrier []
     (val_total outer_pull) (val_map outer_pull) = false /\
   recursive_demanded_projection 2 no_signature_checks hidden_pull_entries hidden_pull_carrier []
     (val_total outer_pull) (val_map outer_pull) = true.
 Proof. vm_compute. now split. Qed.
-
-Example nested_pullback_recovers_an_actual_value :
-  recover_value_origin 2 no_signature_checks hidden_pull_entries hidden_pull_carrier
-    (core hidden_pull_carrier) (val_total outer_pull) (val_map outer_pull) = Some outer_pull.
-Proof. exact (outer_pull_origin_after_inner 1). Qed.
 
 (* This signature admits its structural generator and a distinct comma
    projection. A visible map keeps it out of the ambient projection case. *)
@@ -667,12 +573,12 @@ Proof.
   now rewrite wk_zero, SignatureScope.wk_value_zero in family.
 Qed.
 
-Local Lemma nested_pullback_total_is_fixed :
-  fixed [] hidden_pull_entries (Some hidden_pull_carrier) (val_total outer_pull).
+Local Lemma nested_pullback_slice_origin :
+  slice_value_origin hidden_pull_entries hidden_pull_carrier (val_source outer_pull)
+    (val_total outer_pull) (val_map outer_pull).
 Proof.
-  pose proof (fixed_total [] hidden_pull_entries (Some hidden_pull_carrier) outer_pull
-    ltac:(discriminate) nested_pullback_is_a_value) as placed.
-  cbn [total] in placed. now rewrite wk_zero in placed.
+  apply slice_origin_pull. left. apply slice_origin_pull. left.
+  apply slice_origin_el. reflexivity.
 Qed.
 
 Local Definition nested_value_carrier_prefix :=
@@ -690,11 +596,11 @@ Proof.
   unfold nested_value_comma, nested_value_comma_with_map. apply from_XN.
   - exact (carrier_at_prefix [proj (wk 1 (core hidden_pull_carrier))] []).
   - apply Nat.le_refl.
-  - exact (fixed_total nested_value_carrier_prefix hidden_pull_entries (Some hidden_pull_carrier)
-      outer_pull ltac:(discriminate) nested_pullback_is_a_value).
+  - exact (fixed_total nested_value_carrier_prefix hidden_pull_entries hidden_pull_carrier
+      (val_source outer_pull) (val_total outer_pull) (val_map outer_pull) nested_pullback_slice_origin).
   - exact (fixed_core nested_value_carrier_prefix hidden_pull_entries hidden_pull_carrier).
-  - exact (fixed_map_total nested_value_carrier_prefix hidden_pull_entries (Some hidden_pull_carrier)
-      outer_pull ltac:(discriminate) nested_pullback_is_a_value).
+  - exact (fixed_map_total nested_value_carrier_prefix hidden_pull_entries hidden_pull_carrier
+      (val_source outer_pull) (val_total outer_pull) (val_map outer_pull) nested_pullback_slice_origin).
 Qed.
 
 Local Lemma nested_pullback_is_eventually_fixed vis :
@@ -706,7 +612,7 @@ Proof.
     (core hidden_pull_carrier) (id_ob (core hidden_pull_carrier))
     (core hidden_pull_carrier) (Val inner_pull)).
   - exact nested_pullback_is_a_value.
-  - exists 0. intros fuel _. exists hidden_pull_family. exact hidden_el_projection_is_found.
+  - exists 0. intros fuel _. exact I.
 Qed.
 
 Example nested_value_comma_is_eventually_checked flip :
@@ -720,7 +626,7 @@ Proof.
   - exact (carrier_at_prefix [proj (wk 1 (core hidden_pull_carrier))] []).
   - apply Nat.le_refl.
   - exact nested_pullback_is_a_value.
-  - exists 0. intros fuel _. exists hidden_pull_family. exact hidden_el_projection_is_found.
+  - exists 0. intros fuel _. exact I.
   - apply nested_pullback_is_eventually_fixed.
   - exists 1. intros [|fuel] enough; [now inversion enough|].
     change (fixed_step (checks_at fuel) fuel nested_value_carrier_prefix hidden_pull_entries
@@ -792,8 +698,8 @@ Example ambient_pullback_projection_requires_recursive_recovery :
     (gen unrecorded_pull 0) (gen unrecorded_pull 1) = false.
 Proof. vm_compute. now repeat split. Qed.
 
-Example ambient_pullback_with_an_unrecorded_family_is_not_fixed :
-  fixed_b 6 [] hidden_pull_entries (Some hidden_pull_carrier) (gen unrecorded_pull 0) = false.
+Example ambient_pullback_with_an_unrecorded_family_is_fixed :
+  fixed_b 2 [] hidden_pull_entries (Some hidden_pull_carrier) (gen unrecorded_pull 0) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 Example ambient_family_pair_alone_is_not_a_slice_value :

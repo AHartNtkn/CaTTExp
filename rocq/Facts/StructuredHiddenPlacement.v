@@ -82,8 +82,10 @@ Proof.
   - intros vis hid bz b P i m carrier index direction based placed IH kept extra -> detached.
     eapply cov_form; [exact carrier|exact index|exact direction|exact based|now apply (IH kept extra)].
   - intros vis hid bz t data kept extra -> detached. now apply fixed_over, (erase_visible_scope vis kept extra).
-  - intros vis hid bz w some term IH kept extra -> detached.
-    apply fixed_total; [exact some|]. apply (IH kept extra eq_refl). now apply detached_tail in detached.
+  - intros vis hid Z N E p origin IH kept extra -> detached.
+    destruct (IH kept extra eq_refl (detached_tail vis kept detached)) as [value|(_ & total & _)].
+    + now apply (fixed_total vis kept Z N E p).
+    + now apply fixed_over, erase_scope_apply_weakening.
   - intros vis hid Z kept extra -> detached. apply fixed_core.
   - intros m vis hid bz P entries IH full closed kept extra -> detached.
     now apply placed_sg; [apply (IH kept extra)| |].
@@ -151,8 +153,10 @@ Proof.
       exact (FIH kept extra eq_refl local)|exact (GIH kept extra eq_refl local)].
   - intros vis hid bz N P n data kept extra -> detached.
     now apply fixed_map_over, (erase_visible_scope vis kept extra).
-  - intros vis hid bz w some term IH k kept extra -> detached.
-    apply fixed_map_total; [exact some|]. apply (IH kept extra eq_refl). now apply detached_tail in detached.
+  - intros vis hid Z N E p origin IH k kept extra -> detached.
+    destruct (IH kept extra eq_refl (detached_tail vis kept detached)) as [value|(_ & _ & projection)].
+    + now apply fixed_map_total.
+    + now apply fixed_map_over, erase_scope_apply_weakening.
   - intros vis hid bz S t N F family IH kept extra -> detached. now apply pulled_ok, (IH kept extra).
   - intros vis hid bz N F family IH kept extra -> detached. now apply itself_ok, (IH kept extra).
   - intros vis hid bz Z P m mode base baseIH placement IH over slice sliceIH kept extra -> detached.

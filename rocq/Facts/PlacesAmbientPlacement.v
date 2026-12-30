@@ -195,14 +195,13 @@ Proof.
     + destruct based as [->| ->]; [now left|now right].
     + exact (IH f).
   - intros vis hid bz t fixed f. apply fixed_over. now apply fixed_in_substituted_entries.
-  - intros vis hid bz w some term IH f.
-    destruct (star_term_projections_substitution _ _ _ _ term
-      (up_sub (total entry_size hid) f)) as [total_eq map_eq].
-    change (fixed (place_visible f vis hid) (place_hidden f hid) (place_base f hid bz)
-      (sub (place_visible_sub f vis hid) (wk (total entry_size vis) (val_total w)))).
-    unfold place_visible_sub. rewrite total_entry_size_app, sub_wk_across, <- total_eq.
+  - intros vis hid Z N E p origin IH f.
+    change (fixed (place_visible f vis hid) (place_hidden f hid)
+      (Some (sub (up_sub (total entry_size hid) f) Z))
+      (sub (place_visible_sub f vis hid) (wk (total entry_size vis) E))).
+    unfold place_visible_sub. rewrite total_entry_size_app, sub_wk_across.
     rewrite <- (substitute_entries_size (up_sub (total entry_size hid) f) vis).
-    apply fixed_total; [now apply place_base_present|exact (IH f)].
+    eapply fixed_total. exact (IH f).
   - intros vis hid Z f.
     change (fixed (place_visible f vis hid) (place_hidden f hid) (Some (sub (up_sub (total entry_size hid) f) Z))
       (sub (place_visible_sub f vis hid) (wk (total entry_size vis) (core Z)))).
@@ -401,13 +400,11 @@ Proof.
     + specialize (FIH f). now rewrite place_visible_app in FIH.
     + specialize (GIH f). now rewrite place_visible_app in GIH.
   - intros vis hid bz N P n fixed f. apply fixed_map_over. now apply fixed_in_substituted_entries.
-  - intros vis hid bz w some term IH k f.
-    pose proof (star_term_source_substitution _ _ _ _ term (up_sub (total entry_size hid) f)) as source.
-    destruct (star_term_projections_substitution _ _ _ _ term (up_sub (total entry_size hid) f)) as [total_eq map_eq].
-    unfold fixed_map_after_substitution, place_visible_sub, k. rewrite total_entry_size_app, !sub_wk_across.
-    rewrite <- total_eq, <- source, <- map_eq.
+  - intros vis hid Z N E p origin IH k f.
+    unfold fixed_map_after_substitution, place_visible_sub, k.
+    rewrite total_entry_size_app, !sub_wk_across.
     rewrite <- (substitute_entries_size (up_sub (total entry_size hid) f) vis).
-    apply fixed_map_total; [now apply place_base_present|exact (IH f)].
+    apply fixed_map_total. exact (IH f).
   - intros vis hid bz S t N F family IH f. apply pulled_ok. exact (IH f).
   - intros vis hid bz N F family IH f. apply itself_ok. exact (IH f).
   - intros vis hid bz Z P m mode base baseIH placement IH over slice sliceIH f.

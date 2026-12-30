@@ -71,3 +71,15 @@ Proof.
   destruct (el_of hid j) as [G|] eqn:el; [|contradiction].
   destruct H as [H|[]]. injection H as <- <-. exact el.
 Qed.
+
+Lemma el_total_is_variable hid i F :
+  el_of hid i = Some F -> exists j, fam_total F = var j.
+Proof.
+  unfold el_of. destruct (locate hid i) as [[[[later e] older] slot]|]; [|discriminate].
+  destruct later as [|companion later]; [discriminate|].
+  destruct companion; try discriminate.
+  - destruct later as [|companion later]; [discriminate|].
+    destruct companion; try discriminate. destruct e; try discriminate.
+    intros [= <-]. now eexists.
+  - destruct e; try discriminate. intros [= <-]. now eexists.
+Qed.

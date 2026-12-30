@@ -1,9 +1,9 @@
-(* Completeness of exact displayed value recovery relative to the
-   nested-structure placement check already used by the checker. *)
+(* Sufficient budgets for displayed slice origins and their fixed data,
+   given the checks of the structure leaves. *)
 From CaTTExp.Kernel Require Import Syntax.
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Checker Require Import PullbackWitnesses.
-From CaTTExp.Facts Require Import Equality LastCommaCovariance PlaceChecks.
+From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders PlacesAmbientSyntax.
 From CaTTExp.Facts Require Import PullbackWitnesses SignatureScope SourceSubstitution.
 
 Local Lemma displayed_pullback_args_complete E X N p f :
@@ -26,16 +26,16 @@ Qed.
 
 Local Lemma value_of_structure_complete Y P :
   over_core Y (entries P) ->
-  value_of_structure P = Some (structure Y P).
+  value_of_structure P = Some (structure Y P) /\ val_source (structure Y P) = core Y.
 Proof.
-  unfold value_of_structure, structure_from_reversed_entries, over_core.
+  unfold value_of_structure, structure_from_reversed_entries, over_core, val_source.
   destruct (rev (entries P)) as [|e [|f es]].
   - contradiction.
   - now destruct e.
   - destruct e; try contradiction.
     destruct f; try contradiction.
-    + intros ->. unfold structure_over. now rewrite unwk_wk, core_arg_complete.
-    + intros ->. unfold structure_over. now rewrite unwk_wk, core_arg_complete.
+    + intros ->. unfold structure_over. cbn [nth_error]. now rewrite unwk_wk, core_arg_complete.
+    + intros ->. unfold structure_over. cbn [nth_error]. now rewrite unwk_wk, core_arg_complete.
 Qed.
 
 Lemma checked_value_total_recovers_structure previous fuel hid Z Y P :
@@ -44,39 +44,18 @@ Lemma checked_value_total_recovers_structure previous fuel hid Z Y P :
   checked_value_total_b fuel previous hid Z (gen P 0) = true.
 Proof.
   intros base checked. unfold checked_value_total_b.
-  apply orb_true_iff. right. apply orb_true_iff. left.
-  rewrite (value_of_structure_complete Y P base).
+  apply orb_true_iff. left.
+  destruct (value_of_structure_complete Y P base) as [decoded _]. rewrite decoded.
   unfold checked_total_candidate_b. cbn [val_total].
   now rewrite checked, (Logic.proj2 (eqtm_eq _ _) eq_refl).
 Qed.
 
 Local Lemma direct_el_family_found hid i F :
   el_of hid i = Some F ->
-  exists G, displayed_family_origin hid (var i) (fam_total F) (fam_map F) = Some G.
+  displayed_family_origin hid (var i) (fam_total F) (fam_map F) = Some F.
 Proof.
   intro family. unfold displayed_family_origin.
-  rewrite family, !(Logic.proj2 (eqtm_eq _ _) eq_refl). eexists; reflexivity.
-Qed.
-
-Local Lemma direct_family_gives_value previous fuel hid Z N E p F :
-  displayed_family_origin hid N E p = Some F ->
-  recover_value_origin fuel previous hid Z N E p = Some (itself N F).
-Proof.
-  intro direct. destruct (displayed_family_origin_sound hid Z N E p F direct)
-    as (_ & total_eq & map).
-  destruct fuel; cbn [recover_value_origin]; rewrite direct;
-    apply PullbackWitnesses.exact_value_origin_complete; try reflexivity; assumption.
-Qed.
-
-Local Lemma family_candidate_gives_value previous fuel hid Z N E p F :
-  recover_recorded_family_origin (recover_value_origin fuel previous) hid Z N E p = Some F ->
-  exists w, recover_value_origin fuel previous hid Z N E p = Some w.
-Proof.
-  unfold recover_recorded_family_origin.
-  destruct (displayed_family_origin hid N E p) as [G|] eqn:direct.
-  - intros _. exists (itself N G). now apply direct_family_gives_value.
-  - destruct (recover_value_origin fuel previous hid Z N E p) as [w|]; [|discriminate].
-    intros _. now exists w.
+  now rewrite family, !(Logic.proj2 (eqtm_eq _ _) eq_refl).
 Qed.
 
 Local Lemma displayed_structure_origin_complete previous hid Z Y P :
@@ -86,173 +65,32 @@ Local Lemma displayed_structure_origin_complete previous hid Z Y P :
   Some (structure Y P).
 Proof.
   intros base checked. unfold displayed_structure_origin.
-  rewrite (structure_source_is_core Y P base), core_arg_complete.
+  destruct (value_of_structure_complete Y P base) as [_ source].
+  rewrite source, core_arg_complete.
   assert (exact_match : exact_value_origin (core Y) (gen P 0) (gen P 1) (structure Y P) =
     Some (structure Y P)).
   { apply PullbackWitnesses.exact_value_origin_complete;
-      [now apply structure_source_is_core|reflexivity|reflexivity]. }
+      [exact source|reflexivity|reflexivity]. }
   now rewrite exact_match, checked.
 Qed.
 
-Local Lemma structure_candidate_found previous fuel hid Z Y P :
-  over_core Y (entries P) ->
+Local Lemma recover_el_slice_origin fuel previous hid Z i F :
+  el_of hid i = Some F ->
+  recover_slice_value_origin fuel previous hid Z (var i) (fam_total F) (fam_map F) = true.
+Proof.
+  intros declared. destruct fuel; cbn [recover_slice_value_origin];
+    now rewrite (direct_el_family_found hid i F declared).
+Qed.
+
+Local Lemma recover_structure_slice_origin fuel previous hid Z Y P :
+  star_term [] hid (Some Z) (structure Y P) ->
   check_term previous [] hid (Some Z) (structure Y P) = true ->
-  exists w, recover_value_origin fuel previous hid Z (val_source (structure Y P)) (gen P 0) (gen P 1) = Some w.
+  recover_slice_value_origin fuel previous hid Z
+    (val_source (structure Y P)) (gen P 0) (gen P 1) = true.
 Proof.
-  intros base checked.
-  destruct (displayed_family_origin hid (val_source (structure Y P)) (gen P 0) (gen P 1))
-    as [F|] eqn:direct.
-  - exists (itself (val_source (structure Y P)) F). now apply direct_family_gives_value.
-  - exists (structure Y P).
-    destruct fuel; cbn [recover_value_origin];
-      now rewrite direct, (displayed_structure_origin_complete previous hid Z Y P base checked).
-Qed.
-
-Local Lemma pulled_candidate_found previous fuel hid Z X f N F G :
-  signature_checks_sound previous ->
-  recover_recorded_family_origin (recover_value_origin fuel previous) hid Z N (fam_total F) (fam_map F) = Some G ->
-  let w := pulled X f N F in
-  exists w', recover_value_origin (S fuel) previous hid Z X (val_total w) (val_map w) = Some w'.
-Proof.
-  intros sound recovered w.
-  destruct (displayed_family_origin hid X (val_total w) (val_map w)) as [H|] eqn:direct.
-  - exists (itself X H). now apply direct_family_gives_value.
-  - cbn [recover_value_origin]. rewrite direct.
-    destruct (displayed_structure_origin previous hid Z X (val_total w) (val_map w)) as [structure_value|].
-    + now exists structure_value.
-    + change (exists w', (match displayed_pullback_args (pull_sg (fam_total F) X N (fam_map F) f) with
-      | Some (total_object, source, base_object, map, arrow) =>
-          if eqtm X source && eqtm (gen (pull_sg (fam_total F) X N (fam_map F) f) 2)
-              (gen (pull_sg (fam_total F) X N (fam_map F) f) 2)
-          then match recover_recorded_family_origin (recover_value_origin fuel previous) hid Z base_object total_object map with
-               | Some H => exact_value_origin X (val_total w) (val_map w) (pulled source arrow base_object H)
-               | None => None
-               end
-          else None
-      | None => None
-      end) = Some w').
-      rewrite displayed_pullback_args_complete, !(Logic.proj2 (eqtm_eq _ _) eq_refl), recovered.
-      destruct (recover_recorded_family_origin_sound _ _ _ _ _ _ _
-          (recover_value_origin_sound previous fuel sound hid Z) recovered)
-        as (_ & total_eq & map).
-      exists (pulled X f N G). apply PullbackWitnesses.exact_value_origin_complete;
-        [reflexivity| |]; cbn [val_total val_map]; now rewrite total_eq, map.
-Qed.
-
-(* Only actual structure subvalues depend on the nested slice checker. *)
-(* A raw placed value can still carry an ambient family that is
-   absent from the input. The search bound applies to recorded origins. *)
-Fixpoint value_origins_checked previous hid Z w : Prop :=
-  match w with
-  | pulled _ _ N F | itself N F => family_origins_checked previous hid Z N F
-  | structure _ _ => check_term previous [] hid (Some Z) w = true
-  end
-with family_origins_checked previous hid Z N F : Prop :=
-  match F with
-  | Fam _ _ _ => exists found, displayed_family_origin hid N (fam_total F) (fam_map F) = Some found
-  | Val w => value_origins_checked previous hid Z w
-  end.
-
-Local Definition recoverable_value hid Z w :=
-  exists bound, forall fuel previous, bound <= fuel ->
-  signature_checks_sound previous -> value_origins_checked previous hid Z w ->
-  exists found, recover_value_origin fuel previous hid Z (val_source w) (val_total w) (val_map w) = Some found.
-
-Local Definition recoverable_family hid Z N F :=
-  exists bound, forall fuel previous, bound <= fuel ->
-  signature_checks_sound previous -> family_origins_checked previous hid Z N F ->
-  exists found, recover_recorded_family_origin (recover_value_origin fuel previous) hid Z
-    N (fam_total F) (fam_map F) = Some found.
-
-Scheme recovery_star_ind := Induction for star_term Sort Prop
-  with recovery_family_ind := Induction for family_ok Sort Prop.
-Combined Scheme recovery_ind from recovery_star_ind, recovery_family_ind.
-
-(* The shape of the witness determines the search cutoff. The preceding
-   signature suite can vary independently after that cutoff is chosen. *)
-Theorem recover_value_origin_uniform : forall hid Z w,
-  star_term [] hid (Some Z) w ->
-  exists bound, forall fuel previous, bound <= fuel ->
-  signature_checks_sound previous -> value_origins_checked previous hid Z w ->
-  exists found, recover_value_origin fuel previous hid Z (val_source w) (val_total w) (val_map w) = Some found.
-Proof.
-  assert (both :
-    (forall vis hid bz w, star_term vis hid bz w -> forall Z, vis = [] -> bz = Some Z ->
-      recoverable_value hid Z w) /\
-    (forall vis hid bz N F, family_ok vis hid bz N F -> forall Z, vis = [] -> bz = Some Z ->
-      recoverable_family hid Z N F)).
-  { apply recovery_ind.
-    - intros vis hid bz X f N F family IH Z0 -> ->.
-      destruct (IH Z0 eq_refl eq_refl) as (bound & accepted).
-      exists (S bound). intros [|fuel] previous enough sound checked; [lia|].
-      destruct (accepted fuel previous ltac:(lia) sound checked) as (found & recovered).
-      exact (pulled_candidate_found previous fuel hid Z0 X f N F found sound recovered).
-    - intros vis hid bz N F family IH Z0 -> ->.
-      destruct (IH Z0 eq_refl eq_refl) as (bound & accepted).
-      exists bound. intros fuel previous enough sound checked.
-      destruct (accepted fuel previous enough sound checked) as (found & recovered).
-      exact (family_candidate_gives_value previous fuel hid Z0 N _ _ found recovered).
-    - intros vis hid bz Y P m mode base placed core sliced Z0 -> ->.
-      exists 0. intros fuel previous _ _ checked.
-      exact (structure_candidate_found previous fuel hid Z0 Y P core checked).
-    - intros vis hid bz N v side G base parts width Z0 -> ->.
-      exists 0. intros fuel previous _ _ [found displayed].
-      exists found. unfold recover_recorded_family_origin. now rewrite displayed.
-    - intros vis hid bz i F declaration Z0 -> ->.
-      exists 0. intros fuel previous _ _ _.
-      destruct (direct_el_family_found hid i F declaration) as (G & direct).
-      exists G. unfold recover_recorded_family_origin. now rewrite direct.
-    - intros vis hid bz w allowed placed IH. cbv zeta.
-      intros Z0 -> ->.
-      destruct (IH Z0 eq_refl eq_refl) as (bound & accepted).
-      exists bound. intros fuel previous enough sound checked.
-      cbn [family_origins_checked total] in checked.
-      rewrite SignatureScope.wk_value_zero in checked.
-      destruct (accepted fuel previous enough sound checked) as (r & found).
-      cbn [total]. rewrite wk_zero, SignatureScope.wk_value_zero.
-      unfold recover_recorded_family_origin. cbn [fam_total fam_map].
-      destruct (displayed_family_origin hid (val_source w) (val_total w) (val_map w)).
-      + now eexists.
-      + exists (Val r). now rewrite found. }
-  intros hid Z w placed.
-  exact (Logic.proj1 both [] hid (Some Z) w placed Z eq_refl eq_refl).
-Qed.
-
-Theorem recover_value_origin_complete previous :
-  signature_checks_sound previous ->
-  forall hid Z w, star_term [] hid (Some Z) w ->
-  value_origins_checked previous hid Z w ->
-  exists bound, forall fuel, bound <= fuel ->
-  exists found, recover_value_origin fuel previous hid Z (val_source w) (val_total w) (val_map w) = Some found.
-Proof.
-  intros sound hid Z w placed checked.
-  destruct (recover_value_origin_uniform hid Z w placed) as (bound & accepted).
-  exists bound. intros fuel enough.
-  exact (accepted fuel previous enough sound checked).
-Qed.
-
-(* Recorded value recovery is one way to recover the displayed slice origin. *)
-Lemma recorded_value_recovers_slice_origin fuel previous hid Z :
-  forall N E p w, recover_value_origin fuel previous hid Z N E p = Some w ->
-  recover_slice_value_origin fuel previous hid Z N E p = true.
-Proof.
-  induction fuel as [|fuel IH]; intros N E p w;
-    cbn [recover_value_origin recover_slice_value_origin].
-  all: destruct (displayed_family_origin hid N E p) as [F|] eqn:family; [intros _; reflexivity|].
-  all: destruct (displayed_structure_origin previous hid Z N E p) as [v|] eqn:structure_value;
-    [intros _; reflexivity|].
-  - discriminate.
-  - destruct E as [| | | | | |P [|i]| | |]; try discriminate.
-    destruct (displayed_pullback_args P) as [[[[[T X] Y] map] arrow]|]; [|discriminate].
-    destruct (eqtm N X && eqtm p (gen P 2)); [|discriminate].
-    cbn [opt orb andb].
-    unfold recover_recorded_family_origin, recover_family_origin.
-    destruct (displayed_family_origin hid Y T map) as [G|] eqn:displayed.
-    + intros _. apply orb_true_iff. right. destruct fuel; cbn [recover_slice_value_origin];
-        now rewrite displayed.
-    + destruct (recover_value_origin fuel previous hid Z Y T map) as [v|] eqn:found;
-        [|discriminate].
-      intros _. apply orb_true_iff. right. now apply IH with (w := v).
+  intros placed checked. assert (base : over_core Y (entries P)) by now inversion placed.
+  pose proof (displayed_structure_origin_complete previous hid Z Y P base checked) as displayed.
+  destruct fuel; cbn [recover_slice_value_origin]; rewrite displayed, orb_true_r; reflexivity.
 Qed.
 
 Local Lemma recover_pullback_slice_origin previous fuel hid Z S_ t N E p :
@@ -265,8 +103,39 @@ Proof.
   now rewrite displayed_pullback_args_complete, !(Logic.proj2 (eqtm_eq _ _) eq_refl).
 Qed.
 
-(* Only a nested structure needs a signature check. The ambient inputs of
-   a pullback are read directly from the displayed signature. *)
+Definition structure_leaves_placed hid Z (leaves : list (tm * sg)) :=
+  Forall (fun '(Y, P) => star_term [] hid (Some Z) (structure Y P)) leaves.
+
+Definition structure_leaves_checked previous hid Z (leaves : list (tm * sg)) :=
+  Forall (fun '(Y, P) => check_term previous [] hid (Some Z) (structure Y P) = true) leaves.
+
+(* The origin determines both the search budget and the structure checks it uses. *)
+Theorem recover_slice_value_origin_uniform :
+  forall hid Z N E p, slice_value_origin hid Z N E p ->
+  exists bound leaves, structure_leaves_placed hid Z leaves /\
+    forall fuel previous, bound <= fuel ->
+      structure_leaves_checked previous hid Z leaves ->
+      recover_slice_value_origin fuel previous hid Z N E p = true.
+Proof.
+  fix IH 6. intros hid Z N E p origin.
+  destruct origin as
+    [hid Z i F family|hid Z Y P placed|hid Z S_ t N E p [recorded|(base & object & map)]].
+  - exists 0, []. split; [constructor|]. intros fuel previous _ _. now apply recover_el_slice_origin.
+  - exists 0, [(Y, P)]. split; [now constructor; [exact placed|constructor]|].
+    intros fuel previous _ checked. apply recover_structure_slice_origin; [exact placed|].
+    exact (Forall_inv checked).
+  - destruct (IH hid Z N E p recorded) as (bound & leaves & placed & recovered).
+    exists (S bound), leaves. split; [exact placed|].
+    intros [|fuel] previous enough checked; [lia|].
+    apply recover_pullback_slice_origin. unfold recover_family_origin.
+    apply orb_true_iff. right. apply recovered; [lia|exact checked].
+  - exists 1, []. split; [constructor|].
+    intros [|fuel] previous enough _; [lia|].
+    apply recover_pullback_slice_origin. unfold recover_family_origin.
+    apply orb_true_iff. left. rewrite !andb_true_iff, !over_last_iff.
+    now repeat split.
+Qed.
+
 Theorem recover_slice_value_origin_complete :
   forall previous hid Z N E p, slice_value_origin hid Z N E p ->
   (forall Y P, star_term [] hid (Some Z) (structure Y P) ->
@@ -274,25 +143,12 @@ Theorem recover_slice_value_origin_complete :
   exists bound, forall fuel, bound <= fuel ->
     recover_slice_value_origin fuel previous hid Z N E p = true.
 Proof.
-  fix IH 7.
   intros previous hid Z N E p origin structures.
-  destruct origin as
-    [hid Z i F family|hid Z Y P placed|hid Z S_ t N E p [recorded|(base & object & map)]].
-  - destruct (direct_el_family_found hid i F family) as (G & displayed).
-    exists 0. intros [|fuel] _; cbn [recover_slice_value_origin]; now rewrite displayed.
-  - assert (base : over_core Y (entries P)) by now inversion placed.
-    pose proof (displayed_structure_origin_complete previous hid Z Y P base
-      (structures Y P placed)) as displayed.
-    exists 0. intros [|fuel] _; cbn [recover_slice_value_origin];
-      rewrite displayed, orb_true_r; reflexivity.
-  - destruct (IH previous hid Z N E p recorded structures) as (bound & recovered).
-    exists (S bound). intros [|fuel] enough; [lia|].
-    apply recover_pullback_slice_origin. unfold recover_family_origin.
-    apply orb_true_iff. right. apply recovered. lia.
-  - exists 1. intros [|fuel] enough; [lia|].
-    apply recover_pullback_slice_origin. unfold recover_family_origin.
-    apply orb_true_iff. left. rewrite !andb_true_iff, !over_last_iff.
-    now repeat split.
+  destruct (recover_slice_value_origin_uniform hid Z N E p origin) as (bound & leaves & placed & accepted).
+  exists bound. intros fuel enough.
+  apply accepted; [exact enough|].
+  unfold structure_leaves_checked. eapply Forall_impl; [|exact placed].
+  intros [Y P] value. now apply structures.
 Qed.
 
 Lemma demanded_value_projection_checks_origin previous fuel hid Z vis E p :
@@ -305,20 +161,159 @@ Proof.
   split; [split; now eexists|exact recovered].
 Qed.
 
-Theorem demanded_value_projection_complete previous hid Z vis w :
-  signature_checks_sound previous ->
-  star_term [] hid (Some Z) w -> val_source w = core Z ->
-  value_origins_checked previous hid Z w ->
-  exists bound, forall fuel, bound <= fuel ->
-  demanded_value_projection_b fuel previous hid Z vis
-    (wk (total entry_size vis) (val_total w)) (wk (total entry_size vis) (val_map w)) = true.
+Lemma els_complete vis i F : el_of vis i = Some F -> In (i, F) (els vis).
 Proof.
-  intros sound placed source checked.
-  destruct (recover_value_origin_complete previous sound hid Z w placed checked) as (bound & accepted).
-  exists bound. intros fuel enough.
-  destruct (accepted fuel enough) as (found & exact_witness). rewrite source in exact_witness.
-  apply demanded_value_projection_checks_origin.
-  now apply recorded_value_recovers_slice_origin with (w := found).
+  intro family. unfold els. apply in_flat_map. exists i. split.
+  - apply in_seq. split; [lia|].
+    destruct (i <? total entry_size vis) eqn:bound; [now apply Nat.ltb_lt|].
+    apply Nat.ltb_ge in bound. rewrite (el_of_outside vis i bound) in family. discriminate.
+  - rewrite family. now left.
+Qed.
+
+Local Lemma checked_value_total_recovers_el previous fuel hid Z i F :
+  el_of hid i = Some F -> checked_value_total_b fuel previous hid Z (fam_total F) = true.
+Proof.
+  intro declared. destruct (el_total_is_variable hid i F declared) as (j & total).
+  rewrite total. cbn [checked_value_total_b]. apply existsb_exists.
+  exists (i, F). split; [now apply els_complete|].
+  cbn [snd]. rewrite <- total. now apply eqtm_eq.
+Qed.
+
+Lemma checked_value_total_checks_origin previous fuel hid Z N E p :
+  signature_checks_sound previous ->
+  recover_slice_value_origin fuel previous hid Z N E p = true ->
+  checked_value_total_b fuel previous hid Z E = true.
+Proof.
+  intros sound recovered.
+  assert (checked_el : opt (displayed_family_origin hid N E p) = true ->
+    forall fuel, checked_value_total_b fuel previous hid Z E = true).
+  { destruct (displayed_family_origin hid N E p) as [F|] eqn:result; [|discriminate].
+    intros _ search. apply displayed_family_origin_lookup in result as (i & _ & declared & -> & _).
+    now apply checked_value_total_recovers_el with (i := i). }
+  assert (checked_structure : opt (displayed_structure_origin previous hid Z N E p) = true ->
+    forall fuel, checked_value_total_b fuel previous hid Z E = true).
+  { destruct (displayed_structure_origin previous hid Z N E p) as [w|] eqn:result; [|discriminate].
+    intros _ search. apply displayed_structure_origin_data in result as (Y & P & -> & _ & -> & _ & checked).
+    assert (placed : star_term [] hid (Some Z) (structure Y P)).
+    { eapply check_term_sound; eassumption. }
+    assert (base : over_core Y (entries P)) by now inversion placed.
+    now apply checked_value_total_recovers_structure with (Y := Y). }
+  pose proof recovered as cases.
+  destruct fuel as [|fuel]; cbn [recover_slice_value_origin] in cases;
+    rewrite !orb_true_iff in cases; destruct cases as [[el|structure]|pullback].
+  all: try solve [auto | discriminate].
+  destruct E as [| | | | | |P [|i]| | |]; try discriminate.
+  destruct (displayed_pullback_args P) as [[[[[T X] B] map] arrow]|] eqn:decoded; [|discriminate].
+  apply andb_true_iff in pullback as [exact_terms _].
+  apply andb_true_iff in exact_terms as [source projection].
+  apply eqtm_eq in source, projection. subst N p.
+  cbn [checked_value_total_b]. now rewrite decoded, recovered, orb_true_r.
+Qed.
+
+Lemma displayed_fixed_value_map_checks_origin previous fuel hid Z vis N E p :
+  recover_slice_value_origin fuel previous hid Z N E p = true ->
+  displayed_fixed_value_map_b fuel previous hid Z vis
+    (wk (total entry_size vis) E) (wk (total entry_size vis) N)
+    (wk (total entry_size vis) p) = true.
+Proof.
+  intro accepted. unfold displayed_fixed_value_map_b.
+  rewrite !unwk_wk, !andb_true_iff, !over_last_iff.
+  split; [split; [split; now eexists|now eexists]|exact accepted].
+Qed.
+
+Theorem checked_value_total_slice_origin_cutoff hid Z N E p :
+  slice_value_origin hid Z N E p ->
+  exists bound leaves, structure_leaves_placed hid Z leaves /\
+    forall fuel previous, bound <= fuel ->
+      signature_checks_sound previous -> structure_leaves_checked previous hid Z leaves ->
+      checked_value_total_b fuel previous hid Z E = true.
+Proof.
+  intro origin.
+  destruct (recover_slice_value_origin_uniform hid Z N E p origin) as (bound & leaves & placed & accepted).
+  exists bound, leaves. split; [exact placed|]. intros fuel previous enough sound checked.
+  apply (checked_value_total_checks_origin previous fuel hid Z N E p sound).
+  now apply accepted.
+Qed.
+
+Theorem displayed_fixed_value_map_slice_origin_cutoff hid Z vis N E p :
+  slice_value_origin hid Z N E p ->
+  exists bound leaves, structure_leaves_placed hid Z leaves /\
+    forall fuel previous, bound <= fuel ->
+      structure_leaves_checked previous hid Z leaves ->
+      displayed_fixed_value_map_b fuel previous hid Z vis
+        (wk (total entry_size vis) E) (wk (total entry_size vis) N)
+        (wk (total entry_size vis) p) = true.
+Proof.
+  intro origin.
+  destruct (recover_slice_value_origin_uniform hid Z N E p origin) as (bound & leaves & placed & accepted).
+  exists bound, leaves. split; [exact placed|]. intros fuel previous enough checked.
+  now apply displayed_fixed_value_map_checks_origin, accepted.
+Qed.
+
+(* The only callbacks for an explicit value are its own structure leaves. *)
+Fixpoint value_origins_checked previous hid Z w : Prop :=
+  match w with
+  | pulled _ _ _ F | itself _ F => family_origins_checked previous hid Z F
+  | structure _ _ => check_term previous [] hid (Some Z) w = true
+  end
+with family_origins_checked previous hid Z F : Prop :=
+  match F with
+  | Fam _ _ _ => True
+  | Val w => value_origins_checked previous hid Z w
+  end.
+
+Local Definition recoverable_value hid Z w :=
+  exists bound, forall fuel previous, bound <= fuel ->
+    value_origins_checked previous hid Z w ->
+    recover_family_origin (recover_slice_value_origin fuel previous) hid Z
+      (val_source w) (val_total w) (val_map w) = true.
+
+Local Definition recoverable_family hid Z N F :=
+  exists bound, forall fuel previous, bound <= fuel ->
+    family_origins_checked previous hid Z F ->
+    recover_family_origin (recover_slice_value_origin fuel previous) hid Z
+      N (fam_total F) (fam_map F) = true.
+
+Scheme recovery_star_ind := Induction for star_term Sort Prop
+  with recovery_family_ind := Induction for family_ok Sort Prop.
+Combined Scheme recovery_ind from recovery_star_ind, recovery_family_ind.
+
+Theorem recover_displayed_value_origin_uniform :
+  forall hid Z w, star_term [] hid (Some Z) w -> recoverable_value hid Z w.
+Proof.
+  assert (both :
+    (forall vis hid bz w, star_term vis hid bz w -> forall Z, vis = [] -> bz = Some Z ->
+      recoverable_value hid Z w) /\
+    (forall vis hid bz N F, family_ok vis hid bz N F -> forall Z, vis = [] -> bz = Some Z ->
+      recoverable_family hid Z N F)).
+  { apply recovery_ind.
+    - intros vis hid bz X f N F family IH Z0 -> ->.
+      destruct (IH Z0 eq_refl eq_refl) as (bound & accepted).
+      exists (S bound). intros [|fuel] previous enough checked; [lia|].
+      unfold recover_family_origin. apply orb_true_iff. right.
+      apply recover_pullback_slice_origin, accepted; [lia|exact checked].
+    - intros vis hid bz N F family IH Z0 -> ->.
+      exact (IH Z0 eq_refl eq_refl).
+    - intros vis hid bz Y P m mode base placed core sliced Z0 -> ->.
+      exists 0. intros fuel previous _ checked.
+      unfold recover_family_origin. apply orb_true_iff. right.
+      apply recover_structure_slice_origin; [|exact checked].
+      exact (structure_ok [] hid (Some Z0) Y P m mode base placed core sliced).
+    - intros vis hid bz N variance orientation data base parts width Z0 -> ->.
+      exists 0. intros fuel previous _ _.
+      unfold recover_family_origin. apply orb_true_iff. left.
+      rewrite !andb_true_iff, !over_last_iff. split; [split; [exact base|]|].
+      all: cbn [fam_total fam_map]; unfold part_of; rewrite Forall_forall in parts;
+        apply parts, nth_In; unfold fib_size in width; lia.
+    - intros vis hid bz i F declared Z0 -> ->.
+      exists 0. intros fuel previous _ _.
+      unfold recover_family_origin. apply orb_true_iff. right.
+      now apply recover_el_slice_origin.
+    - intros vis hid bz w allowed placed IH. cbv zeta.
+      intros Z0 -> ->.
+      cbn [total fam_total fam_map]. rewrite wk_zero, SignatureScope.wk_value_zero.
+      exact (IH Z0 eq_refl eq_refl). }
+  intros hid Z w placed. exact (Logic.proj1 both [] hid (Some Z) w placed Z eq_refl eq_refl).
 Qed.
 
 Theorem checked_value_total_pullback_cutoff hid Z X f N F :
@@ -329,63 +324,51 @@ Theorem checked_value_total_pullback_cutoff hid Z X f N F :
     checked_value_total_b fuel previous hid Z (val_total w) = true.
 Proof.
   intros w placed.
-  destruct (recover_value_origin_uniform hid Z w placed) as (bound & eventually).
-  exists bound. intros fuel previous enough sound checked.
-  destruct (eventually fuel previous enough sound checked) as (found & recovered).
-  unfold checked_value_total_b. apply orb_true_iff. right.
-  cbn [w val_total pull]. apply orb_true_iff. right.
-  change ((match displayed_pullback_args (pull_sg (fam_total F) X N (fam_map F) f) with
-    | Some (_, source, _, _, _) =>
-        opt (recover_value_origin fuel previous hid Z source (val_total w) (val_map w))
-    | None => false
-    end) = true).
-  rewrite displayed_pullback_args_complete.
-  change (opt (recover_value_origin fuel previous hid Z (val_source w) (val_total w) (val_map w)) = true).
-  now rewrite recovered.
+  assert (family : star_term [] hid (Some Z) (itself N F))
+    by (apply itself_ok; now inversion placed).
+  destruct (recover_displayed_value_origin_uniform hid Z (itself N F) family)
+    as (bound & eventually).
+  exists (S bound). intros [|fuel] previous enough sound checked; [lia|].
+  apply (checked_value_total_checks_origin previous (S fuel) hid Z (val_source w) _
+    (val_map w) sound).
+  apply recover_pullback_slice_origin, eventually; [lia|exact checked].
 Qed.
 
 Theorem checked_value_total_recovers_pullback previous hid Z X f N F :
   let w := pulled X f N F in
   signature_checks_sound previous ->
-  star_term [] hid (Some Z) w ->
-  value_origins_checked previous hid Z w ->
+  star_term [] hid (Some Z) w -> value_origins_checked previous hid Z w ->
   exists bound, forall fuel, bound <= fuel ->
     checked_value_total_b fuel previous hid Z (val_total w) = true.
 Proof.
   intros w sound placed checked.
-  destruct (checked_value_total_pullback_cutoff hid Z X f N F placed) as (bound & eventually).
-  exists bound. intros fuel enough.
-  exact (eventually fuel previous enough sound checked).
+  destruct (checked_value_total_pullback_cutoff hid Z X f N F placed) as [bound accepted].
+  exists bound. intros fuel enough. now apply accepted.
+Qed.
+
+Lemma over_last_ambient_weakening vis hid t :
+  over_last (total entry_size hid) t = true ->
+  over_last (total entry_size (vis ++ hid)) (wk (total entry_size vis) t) = true.
+Proof.
+  rewrite !over_last_iff. intros [ambient <-].
+  rewrite total_entry_size_app, wk_add. now exists ambient.
 Qed.
 
 Theorem displayed_fixed_value_map_cutoff hid Z vis w :
   star_term [] hid (Some Z) w ->
   exists bound, forall fuel previous, bound <= fuel ->
-  signature_checks_sound previous -> value_origins_checked previous hid Z w ->
+    value_origins_checked previous hid Z w ->
     let width := total entry_size vis in
-    displayed_fixed_value_map_b fuel previous hid Z vis
-      (wk width (val_total w)) (wk width (val_source w)) (wk width (val_map w)) = true.
+    over_last (total entry_size (vis ++ hid)) (wk width (val_map w)) ||
+      displayed_fixed_value_map_b fuel previous hid Z vis
+        (wk width (val_total w)) (wk width (val_source w)) (wk width (val_map w)) = true.
 Proof.
   intro placed.
-  destruct (recover_value_origin_uniform hid Z w placed) as (bound & eventually).
-  exists bound. intros fuel previous enough sound checked width.
-  destruct (eventually fuel previous enough sound checked) as (found & recovered).
-  unfold displayed_fixed_value_map_b. rewrite !unwk_wk, recovered.
-  destruct (recover_value_origin_sound previous fuel sound _ _ _ _ _ _ recovered)
-    as (_ & source & total_eq & map).
-  now rewrite source, total_eq, map, !(Logic.proj2 (eqtm_eq _ _) eq_refl).
-Qed.
-Theorem displayed_fixed_value_map_complete previous hid Z vis w :
-  signature_checks_sound previous ->
-  star_term [] hid (Some Z) w ->
-  value_origins_checked previous hid Z w ->
-  exists bound, forall fuel, bound <= fuel ->
-    let width := total entry_size vis in
-    displayed_fixed_value_map_b fuel previous hid Z vis
-      (wk width (val_total w)) (wk width (val_source w)) (wk width (val_map w)) = true.
-Proof.
-  intros sound placed checked.
-  destruct (displayed_fixed_value_map_cutoff hid Z vis w placed) as (bound & eventually).
-  exists bound. intros fuel enough.
-  exact (eventually fuel previous enough sound checked).
+  destruct (recover_displayed_value_origin_uniform hid Z w placed) as [bound accepted].
+  exists bound. intros fuel previous enough checked width.
+  pose proof (accepted fuel previous enough checked) as found.
+  unfold recover_family_origin in found. apply orb_true_iff in found as [ambient|recorded].
+  - apply orb_true_iff. left. apply andb_true_iff in ambient as [_ ambient].
+    now apply over_last_ambient_weakening.
+  - apply orb_true_iff. right. now apply displayed_fixed_value_map_checks_origin.
 Qed.

@@ -71,7 +71,6 @@ Proof.
     end.
     + match goal with weakened : over_ctx _ (var 0) |- _ => destruct weakened as [t same] end.
       destruct t; cbn [wk ren tr_tm] in same; try discriminate.
-    + contradiction.
   - match goal with place : is_place _ _ |- _ => apply place; reflexivity end.
 Qed.
 

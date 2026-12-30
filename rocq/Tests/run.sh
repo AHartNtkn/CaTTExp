@@ -17,6 +17,7 @@ rocq compile -native-compiler no -w none -Q .. CaTTExp RecordedSourcePresupposit
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientCounterexample.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientBareStructure.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientTypedProjection.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp AmbientFixedPullback.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp CoreSliceProjectionPremises.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp CoreSliceLiftCounterexample.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp NestedCoreChecks.v

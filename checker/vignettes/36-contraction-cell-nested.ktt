@@ -26,9 +26,9 @@ let P (c x y z : *) (f : x -> y) (g : y -> z)
   := vcomp(vcomp(pg, whiskR(pf, g)), assoc(px, f, g))
 let K (c x y z : *) (f : x -> y) (g : y -> z)
   (px : c -> x) (py : c -> y) (pz : c -> z) (pf : py -> comp(px, f)) (pg : pz -> comp(py, g))
-  (kx : px -> px)^inv (ky : py -> py)^inv (kz : pz -> pz)^inv
-  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf))^inv
-  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg))^inv
+  (kx : px -> px) {inv_kx : Inv(kx)} (ky : py -> py) {inv_ky : Inv(ky)} (kz : pz -> pz) {inv_kz : Inv(kz)}
+  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf)) {inv_kf : Inv(kf)}
+  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg)) {inv_kg : Inv(kg)}
   := vcomp2(va(vcomp(pg, whiskR(pf, g)), assoc(px, f, g), whiskR(kx, comp(f, g))),
     vcomp2(whiskL3(vcomp(pg, whiskR(pf, g)), wassoc(kx, f, g)),
     vcomp2(rebOne(pg, whiskR(pf, g), whiskR(whiskR(kx, f), g), assoc(px, f, g)),
@@ -40,34 +40,34 @@ let K (c x y z : *) (f : x -> y) (g : y -> z)
     rebThree(kz, pg, whiskR(pf, g), assoc(px, f, g))))))))))
 check "K has the type of a component at P" (c x y z : *) (f : x -> y) (g : y -> z)
   (px : c -> x) (py : c -> y) (pz : c -> z) (pf : py -> comp(px, f)) (pg : pz -> comp(py, g))
-  (kx : px -> px)^inv (ky : py -> py)^inv (kz : pz -> pz)^inv
-  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf))^inv
-  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg))^inv
+  (kx : px -> px) {inv_kx : Inv(kx)} (ky : py -> py) {inv_ky : Inv(ky)} (kz : pz -> pz) {inv_kz : Inv(kz)}
+  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf)) {inv_kf : Inv(kf)}
+  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg)) {inv_kg : Inv(kg)}
   : vcomp(P(c, x, y, z, f, g, px, py, pz, pf, pg), whiskR(kx, comp(f, g))) -> vcomp(kz, P(c, x, y, z, f, g, px, py, pz, pf, pg))
   := K(c, x, y, z, f, g, px, py, pz, pf, pg, kx, ky, kz, kf, kg)
 check "K is inv" (c x y z : *) (f : x -> y) (g : y -> z)
   (px : c -> x) (py : c -> y) (pz : c -> z) (pf : py -> comp(px, f)) (pg : pz -> comp(py, g))
-  (kx : px -> px)^inv (ky : py -> py)^inv (kz : pz -> pz)^inv
-  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf))^inv
-  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg))^inv
+  (kx : px -> px) {inv_kx : Inv(kx)} (ky : py -> py) {inv_ky : Inv(ky)} (kz : pz -> pz) {inv_kz : Inv(kz)}
+  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf)) {inv_kf : Inv(kf)}
+  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg)) {inv_kg : Inv(kg)}
   : vcomp(kz, P(c, x, y, z, f, g, px, py, pz, pf, pg)) -> vcomp(P(c, x, y, z, f, g, px, py, pz, pf, pg), whiskR(kx, comp(f, g)))
   := inv_l(K(c, x, y, z, f, g, px, py, pz, pf, pg, kx, ky, kz, kf, kg))
 check "the component at comp(comp(f, g), h) is inv" (c x y z w : *) (f : x -> y) (g : y -> z) (h : z -> w)
   (px : c -> x) (py : c -> y) (pz : c -> z) (pw : c -> w)
   (pf : py -> comp(px, f)) (pg : pz -> comp(py, g)) (ph : pw -> comp(pz, h))
-  (kx : px -> px)^inv (ky : py -> py)^inv (kz : pz -> pz)^inv (kw : pw -> pw)^inv
-  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf))^inv
-  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg))^inv
-  (kh : vcomp(ph, whiskR(kz, h)) -> vcomp(kw, ph))^inv
+  (kx : px -> px) {inv_kx : Inv(kx)} (ky : py -> py) {inv_ky : Inv(ky)} (kz : pz -> pz) {inv_kz : Inv(kz)} (kw : pw -> pw) {inv_kw : Inv(kw)}
+  (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf)) {inv_kf : Inv(kf)}
+  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg)) {inv_kg : Inv(kg)}
+  (kh : vcomp(ph, whiskR(kz, h)) -> vcomp(kw, ph)) {inv_kh : Inv(kh)}
   : vcomp(kw, P(c, x, z, w, comp(f, g), h, px, pz, pw, P(c, x, y, z, f, g, px, py, pz, pf, pg), ph)) -> vcomp(P(c, x, z, w, comp(f, g), h, px, pz, pw, P(c, x, y, z, f, g, px, py, pz, pf, pg), ph), whiskR(kx, comp(comp(f, g), h)))
   := inv_l(K(c, x, z, w, comp(f, g), h, px, pz, pw, P(c, x, y, z, f, g, px, py, pz, pf, pg), ph, kx, kz, kw,
        K(c, x, y, z, f, g, px, py, pz, pf, pg, kx, ky, kz, kf, kg), kh))
 -- Control: with kf unmarked the inverse is refused.
 fail "kf unmarked: refused" (c x y z : *) (f : x -> y) (g : y -> z)
   (px : c -> x) (py : c -> y) (pz : c -> z) (pf : py -> comp(px, f)) (pg : pz -> comp(py, g))
-  (kx : px -> px)^inv (ky : py -> py)^inv (kz : pz -> pz)^inv
+  (kx : px -> px) {inv_kx : Inv(kx)} (ky : py -> py) {inv_ky : Inv(ky)} (kz : pz -> pz) {inv_kz : Inv(kz)}
   (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf))
-  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg))^inv
+  (kg : vcomp(pg, whiskR(ky, g)) -> vcomp(kz, pg)) {inv_kg : Inv(kg)}
   : vcomp(kz, P(c, x, y, z, f, g, px, py, pz, pf, pg)) -> vcomp(P(c, x, y, z, f, g, px, py, pz, pf, pg), whiskR(kx, comp(f, g)))
   := inv_l(vcomp2(va(vcomp(pg, whiskR(pf, g)), assoc(px, f, g), whiskR(kx, comp(f, g))),
     vcomp2(whiskL3(vcomp(pg, whiskR(pf, g)), wassoc(kx, f, g)),

@@ -27,38 +27,38 @@ check "β on cells at the second of two parallel cells" (A : *) (x y : top -> A)
 
 -- the cone rule at a cell entry: a strong morphism from the generic model
 check "uniqueness out of the walking arrow" (A : *) (x y : top -> A) (f : x -> y) (h : D1 -> A)
-    (c : comp(s0, h) -> x)^inv (c2 : comp(t0, h) -> y)^inv
-    (d : vcomp(whiskR(a0, h), c2) -> vcomp(c, f))^inv
+    (c : comp(s0, h) -> x) {inv_c : Inv(c)} (c2 : comp(t0, h) -> y) {inv_c2 : Inv(c2)}
+    (d : vcomp(whiskR(a0, h), c2) -> vcomp(c, f)) {inv_d : Inv(d)}
   : comp(rec(D1; D1, s0, t0, a0), h) -> rec(D1; A, x, y, f)
   := cone(D1; D1, s0, t0, a0; A, x, y, f; h; c, c2, d)
 check "… between arbitrary models" (B : *) (u v : top -> B) (g : u -> v) (A : *) (x y : top -> A) (f : x -> y) (h : B -> A)
-    (c : comp(u, h) -> x)^inv (c2 : comp(v, h) -> y)^inv
-    (d : vcomp(whiskR(g, h), c2) -> vcomp(c, f))^inv
+    (c : comp(u, h) -> x) {inv_c : Inv(c)} (c2 : comp(v, h) -> y) {inv_c2 : Inv(c2)}
+    (d : vcomp(whiskR(g, h), c2) -> vcomp(c, f)) {inv_d : Inv(d)}
   : comp(rec(D1; B, u, v, g), h) -> rec(D1; A, x, y, f)
   := cone(D1; B, u, v, g; A, x, y, f; h; c, c2, d)
 check "… two cell entries" (A : *) (x y : top -> A) (f g : x -> y) (h : P2 -> A)
-    (c : comp(Lam(P2; top; s), h) -> x)^inv (c2 : comp(Lam(P2; top; t), h) -> y)^inv
-    (d : vcomp(whiskR(LamC(P2; top; a), h), c2) -> vcomp(c, f))^inv
-    (d2 : vcomp(whiskR(LamC(P2; top; a2), h), c2) -> vcomp(c, g))^inv
+    (c : comp(Lam(P2; top; s), h) -> x) {inv_c : Inv(c)} (c2 : comp(Lam(P2; top; t), h) -> y) {inv_c2 : Inv(c2)}
+    (d : vcomp(whiskR(LamC(P2; top; a), h), c2) -> vcomp(c, f)) {inv_d : Inv(d)}
+    (d2 : vcomp(whiskR(LamC(P2; top; a2), h), c2) -> vcomp(c, g)) {inv_d2 : Inv(d2)}
   : comp(rec(P2; P2, Lam(P2; top; s), Lam(P2; top; t), LamC(P2; top; a), LamC(P2; top; a2)), h) -> rec(P2; A, x, y, f, g)
   := cone(P2; P2, Lam(P2; top; s), Lam(P2; top; t), LamC(P2; top; a), LamC(P2; top; a2); A, x, y, f, g; h; c, c2, d, d2)
 
 -- rw inside a model with a cell entry: the step at the cell, and a moved
 -- point carrying the cell along
-check "rw at the cell entry" (A : *) (x y : top -> A) (f g : x -> y) (e : f -> g)^inv
+check "rw at the cell entry" (A : *) (x y : top -> A) (f g : x -> y) (e : f -> g) {inv_e : Inv(e)}
   : rec(D1; A, x, y, f) -> rec(D1; A, x, y, g) := rw(e)
-check "rw at a point, the cell extended" (A : *) (x y t : top -> A) (e : t -> y)^inv (f : x -> t)
+check "rw at a point, the cell extended" (A : *) (x y t : top -> A) (e : t -> y) {inv_e : Inv(e)} (f : x -> t)
   : rec(D1; A, x, t, f) -> rec(D1; A, x, y, vcomp(f, e)) := rw(e)
 
 -- controls
 fail "a lax cell component" (A : *) (x y : top -> A) (f : x -> y) (h : D1 -> A)
-    (c : comp(s0, h) -> x)^inv (c2 : comp(t0, h) -> y)^inv
+    (c : comp(s0, h) -> x) {inv_c : Inv(c)} (c2 : comp(t0, h) -> y) {inv_c2 : Inv(c2)}
     (d : vcomp(whiskR(a0, h), c2) -> vcomp(c, f))
   : comp(rec(D1; D1, s0, t0, a0), h) -> rec(D1; A, x, y, f)
   := cone(D1; D1, s0, t0, a0; A, x, y, f; h; c, c2, d)
 fail "a cell component at the wrong cell" (A : *) (x y : top -> A) (f g : x -> y) (h : P2 -> A)
-    (c : comp(Lam(P2; top; s), h) -> x)^inv (c2 : comp(Lam(P2; top; t), h) -> y)^inv
-    (d : vcomp(whiskR(LamC(P2; top; a), h), c2) -> vcomp(c, f))^inv
+    (c : comp(Lam(P2; top; s), h) -> x) {inv_c : Inv(c)} (c2 : comp(Lam(P2; top; t), h) -> y) {inv_c2 : Inv(c2)}
+    (d : vcomp(whiskR(LamC(P2; top; a), h), c2) -> vcomp(c, f)) {inv_d : Inv(d)}
   : comp(rec(P2; P2, Lam(P2; top; s), Lam(P2; top; t), LamC(P2; top; a), LamC(P2; top; a2)), h) -> rec(P2; A, x, y, f, g)
   := cone(P2; P2, Lam(P2; top; s), Lam(P2; top; t), LamC(P2; top; a), LamC(P2; top; a2); A, x, y, f, g; h; c, c2, d, d)
 fail "β on cells at a point entry" (A : *) (x y : top -> A) (f : x -> y) : x -> x

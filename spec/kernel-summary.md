@@ -430,7 +430,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §9: `trunc n` | no: a mark with a filler, in a few cases |
 | §10: opaque definitions | yes |
 
-What the native checker accepts beyond the kernel is listed in `checker/README.md`.
+The native checker accepts nothing beyond the kernel: its formers are notation for kernel terms, and what it does not build yet is refused (`checker/README.md`, open issue S94).
 
 ## 11. Derived rules and definitions (not part of the kernel)
 

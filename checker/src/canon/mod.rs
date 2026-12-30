@@ -28,7 +28,7 @@ pub mod first;
 
 use crate::check::Checker;
 use crate::elab::{Def, Elab};
-use crate::syntax::{Entry, HeadId, Marks, OpqId, Tm, TmId, Ty, TyId};
+use crate::syntax::{Entry, HeadId, OpqId, Tm, TmId, Ty, TyId};
 use adapter::View;
 use crate::fxmap::{HashMap, New};
 
@@ -203,12 +203,11 @@ impl<'a> Canon<'a> {
         let exy = ck.st.ty(Ty::Eqv(tk, x, y));
         let eyz = ck.st.ty(Ty::Eqv(tk, y, z));
         let exz = ck.st.ty(Ty::Eqv(tk, x, z));
-        let m = Marks::default();
-        es.push(Entry { ty: tk, marks: m });
-        es.push(Entry { ty: tk, marks: m });
-        es.push(Entry { ty: exy, marks: m });
-        es.push(Entry { ty: tk, marks: m });
-        es.push(Entry { ty: eyz, marks: m });
+        es.push(Entry { ty: tk });
+        es.push(Entry { ty: tk });
+        es.push(Entry { ty: exy });
+        es.push(Entry { ty: tk });
+        es.push(Entry { ty: eyz });
         let h = ck.mk_head(es, exz, "canon_cat");
         self.cat.insert(k, h);
         Ok(h)

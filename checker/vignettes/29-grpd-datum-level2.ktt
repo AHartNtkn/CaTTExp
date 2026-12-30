@@ -55,27 +55,27 @@ coh lunw3 (x y : *) (f g : x -> y) (a1 a2 : f -> g) (m1 : a1 -> a2) (a3 : f -> g
 
 
 -- (1) the tail at level 2
-check "θ ▹ s is inv: a level-2 cell into the 2-core (OBJ-k at K)" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "θ ▹ s is inv: a level-2 cell into the 2-core (OBJ-k at K)" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : whiskR(b, s) -> whiskR(a, s) := inv_l(whR2(m, s))
-check "(θ ▹ s) ▹ ι is inv (INV-fac)" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "(θ ▹ s) ▹ ι is inv (INV-fac)" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : whiskR(whiskR(b, s), i) -> whiskR(whiskR(a, s), i) := inv_l(whR2(whR2(m, s), i))
-fail "a level-1 cell into the 2-core is not inv" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a : f -> g)
+fail "a level-1 cell into the 2-core is not inv" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a : f -> g)
   : comp(g, s) -> comp(f, s) := inv_l(whiskR(a, s))
 -- SUB is not a kernel former (spec sheet; Core(Y) is a derived limit term), and
 -- its use rule for a whisker by a composite ending in ι went with it
-fail "T θ = θ ▹ (s ; ι) is bare-inv: the tail's use rule at level 2" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+fail "T θ = θ ▹ (s ; ι) is bare-inv: the tail's use rule at level 2" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : whiskR(b, comp(s, i)) -> whiskR(a, comp(s, i)) := inv_l(whR2(m, comp(s, i)))
-fail "θ itself is not bare-inv: no grpd atom on C" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+fail "θ itself is not bare-inv: no grpd atom on C" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : b -> a := inv_l(m)
 
 -- (2) Lemma B at j = 2
-check "N_θ = θ ⊗ ε : N_a ;₁ (Tθ ;₀ ε_g) ⇛ (ε_f ;₀ (θ ▹ 1)) ;₁ N_b" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "N_θ = θ ⊗ ε : N_a ;₁ (Tθ ;₀ ε_g) ⇛ (ε_f ;₀ (θ ▹ 1)) ;₁ N_b" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C)) {inv_e : Inv(e)} (f g : W -> C) (a b : f -> g) (m : a -> b)
   : vcomp2(ich(a, e), whiskR3(whR2(m, comp(s, i)), whiskL(g, e))) -> vcomp2(whiskL3(whiskL(f, e), whR2(m, id(C))), ich(b, e))
   := ich3(m, e)
-check "N_θ is inv (INV-fac at ε)" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "N_θ is inv (INV-fac at ε)" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C)) {inv_e : Inv(e)} (f g : W -> C) (a b : f -> g) (m : a -> b)
   : vcomp2(whiskL3(whiskL(f, e), whR2(m, id(C))), ich(b, e)) -> vcomp2(ich(a, e), whiskR3(whR2(m, comp(s, i)), whiskL(g, e)))
   := inv_l(ich3(m, e))
-fail "without ε inv, N_θ is directed" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C)) (f g : W -> C) (a b : f -> g) (m : a -> b)
+fail "without ε inv, N_θ is directed" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C)) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : vcomp2(whiskL3(whiskL(f, e), whR2(m, id(C))), ich(b, e)) -> vcomp2(ich(a, e), whiskR3(whR2(m, comp(s, i)), whiskL(g, e)))
   := inv_l(ich3(m, e))
 
@@ -91,17 +91,17 @@ let conj3 {w c : *} {f g : w -> c} {a b : f -> g} (m : a -> b) {k : *} (s : c ->
 coh Nd (w c : *) (f g : w -> c) (a b : f -> g) (m : a -> b) (k : *) (s : c -> k) (c2 : *) (i : k -> c2)
   : vcomp2(dB'(a, s, i), whR2(m, comp(s, i))) -> vcomp2(conj3(m, s, i), dB'(b, s, i))
 
-let PT (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := dB'(a, s, i)
-let XT (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := whR2(m, comp(s, i))
-let BT (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := vcomp2(conj3(m, s, i), dB'(b, s, i))
-let NT (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := Nd(m, s, i)
-let tl (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := vcomp2(inv_l(BT(C, W, K, i, s, f, g, a, b, m)), PT(C, W, K, i, s, f, g, a, b, m))
-let tr (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := vcomp2(inv_r(BT(C, W, K, i, s, f, g, a, b, m)), PT(C, W, K, i, s, f, g, a, b, m))
-let lT (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+let PT (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := dB'(a, s, i)
+let XT (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := whR2(m, comp(s, i))
+let BT (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := vcomp2(conj3(m, s, i), dB'(b, s, i))
+let NT (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := Nd(m, s, i)
+let tl (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := vcomp2(inv_l(BT(C, W, K, i, s, f, g, a, b, m)), PT(C, W, K, i, s, f, g, a, b, m))
+let tr (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) := vcomp2(inv_r(BT(C, W, K, i, s, f, g, a, b, m)), PT(C, W, K, i, s, f, g, a, b, m))
+let lT (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   := vcomp4(vcomp4(va3(inv_l(BT(C, W, K, i, s, f, g, a, b, m)), PT(C, W, K, i, s, f, g, a, b, m), XT(C, W, K, i, s, f, g, a, b, m)),
                    whiskL4(inv_l(BT(C, W, K, i, s, f, g, a, b, m)), NT(C, W, K, i, s, f, g, a, b, m))),
             inv_lam(BT(C, W, K, i, s, f, g, a, b, m)))
-let rT (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) :=
+let rT (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b) :=
     vcomp4(vcomp4(vcomp4(vcomp4(vcomp4(vcomp4(vcomp4(
       lun3'(vcomp2(XT(C, W, K, i, s, f, g, a, b, m), tr(C, W, K, i, s, f, g, a, b, m))),
       whiskR4(inv_l(inv_lam(PT(C, W, K, i, s, f, g, a, b, m))), vcomp2(XT(C, W, K, i, s, f, g, a, b, m), tr(C, W, K, i, s, f, g, a, b, m)))),
@@ -112,21 +112,21 @@ let rT (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b 
       lunw3(inv_l(PT(C, W, K, i, s, f, g, a, b, m)), PT(C, W, K, i, s, f, g, a, b, m))),
       inv_lam(PT(C, W, K, i, s, f, g, a, b, m)))
 
-check "P (the cylinder's end) is inv: coherence case" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "P (the cylinder's end) is inv: coherence case" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : whiskR(a, comp(s, i)) -> conjA(a, s, i) := inv_l(PT(C, W, K, i, s, f, g, a, b, m))
-check "B is inv (bare: (θ ▹ s) ▹ ι conjugated, and a coherence)" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "B is inv (bare: (θ ▹ s) ▹ ι conjugated, and a coherence)" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : whiskR(b, comp(s, i)) -> conjA(a, s, i) := inv_l(BT(C, W, K, i, s, f, g, a, b, m))
-check "N : P ; Tθ ⇛ B, inv (coherence case)" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "N : P ; Tθ ⇛ B, inv (coherence case)" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : BT(C, W, K, i, s, f, g, a, b, m) -> vcomp2(PT(C, W, K, i, s, f, g, a, b, m), XT(C, W, K, i, s, f, g, a, b, m)) := inv_l(NT(C, W, K, i, s, f, g, a, b, m))
-check "Tθ⁻ˡ : Tb ⇛ Ta" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "Tθ⁻ˡ : Tb ⇛ Ta" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : whiskR(b, comp(s, i)) -> whiskR(a, comp(s, i)) := tl(C, W, K, i, s, f, g, a, b, m)
-check "l : Tθ⁻ˡ ; Tθ ⇛ 1" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "l : Tθ⁻ˡ ; Tθ ⇛ 1" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : vcomp2(tl(C, W, K, i, s, f, g, a, b, m), XT(C, W, K, i, s, f, g, a, b, m)) -> id3(whiskR(b, comp(s, i))) := lT(C, W, K, i, s, f, g, a, b, m)
-check "l is inv" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "l is inv" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : id3(whiskR(b, comp(s, i))) -> vcomp2(tl(C, W, K, i, s, f, g, a, b, m), XT(C, W, K, i, s, f, g, a, b, m)) := inv_l(lT(C, W, K, i, s, f, g, a, b, m))
-check "r : Tθ ; Tθ⁻ʳ ⇛ 1" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "r : Tθ ; Tθ⁻ʳ ⇛ 1" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : vcomp2(XT(C, W, K, i, s, f, g, a, b, m), tr(C, W, K, i, s, f, g, a, b, m)) -> id3(whiskR(a, comp(s, i))) := rT(C, W, K, i, s, f, g, a, b, m)
-check "r is inv" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "r is inv" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : id3(whiskR(a, comp(s, i))) -> vcomp2(XT(C, W, K, i, s, f, g, a, b, m), tr(C, W, K, i, s, f, g, a, b, m)) := inv_l(rT(C, W, K, i, s, f, g, a, b, m))
 fail "without the 2-core, (θ ▹ t) ▹ id is directed (the input of B is missing)" (C W : *) (t : C -> C) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : whiskR(whiskR(b, t), id(C)) -> whiskR(whiskR(a, t), id(C)) := inv_l(whR2(whR2(m, t), id(C)))
@@ -155,21 +155,21 @@ check "the unitor cylinder is inv (coherence case)" (x y : *) (q q2 : x -> y) (a
   : vcomp2(lun2(a1), X) -> vcomp2(whiskL3(id2(q), X), lun2(b1)) := inv_l(Ucyl(X))
 
 -- the instance: X := θ ▹ 1, w := ε_f, with K at r := λ_w : w⁻ˡ ; w ⇛ 1
-check "associator step at the instance" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "associator step at the instance" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C)) {inv_e : Inv(e)} (f g : W -> C) (a b : f -> g) (m : a -> b)
   : vcomp2(whiskL3(inv_l(whiskL(f, e)), whiskL3(whiskL(f, e), whR2(m, id(C)))), va'(inv_l(whiskL(f, e)), whiskL(f, e), whiskR(b, id(C))))
  -> vcomp2(va'(inv_l(whiskL(f, e)), whiskL(f, e), whiskR(a, id(C))), whiskL3(vcomp(inv_l(whiskL(f, e)), whiskL(f, e)), whR2(m, id(C))))
   := Acyl(inv_l(whiskL(f, e)), whiskL(f, e), whR2(m, id(C)))
-check "K at the instance" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "K at the instance" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C)) {inv_e : Inv(e)} (f g : W -> C) (a b : f -> g) (m : a -> b)
   : vcomp2(whiskL3(vcomp(inv_l(whiskL(f, e)), whiskL(f, e)), whR2(m, id(C))), whiskR3(inv_lam(whiskL(f, e)), whiskR(b, id(C))))
  -> vcomp2(whiskR3(inv_lam(whiskL(f, e)), whiskR(a, id(C))), whiskL3(id2(comp(f, id(C))), whR2(m, id(C))))
   := Kcyl(inv_lam(whiskL(f, e)), whR2(m, id(C)))
-check "K at the instance is inv" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "K at the instance is inv" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C)) {inv_e : Inv(e)} (f g : W -> C) (a b : f -> g) (m : a -> b)
   : vcomp2(whiskR3(inv_lam(whiskL(f, e)), whiskR(a, id(C))), whiskL3(id2(comp(f, id(C))), whR2(m, id(C))))
  -> vcomp2(whiskL3(vcomp(inv_l(whiskL(f, e)), whiskL(f, e)), whR2(m, id(C))), whiskR3(inv_lam(whiskL(f, e)), whiskR(b, id(C))))
   := inv_l(Kcyl(inv_lam(whiskL(f, e)), whR2(m, id(C))))
 check "unitor step at the instance" (C W : *) (f g : W -> C) (a b : f -> g) (m : a -> b)
   : vcomp2(whiskL3(id2(comp(f, id(C))), whR2(m, id(C))), lun2(whiskR(b, id(C)))) -> vcomp2(lun2(whiskR(a, id(C))), whR2(m, id(C)))
   := Ucyl(whR2(m, id(C)))
-check "the whisker r := λ_w on K's sides is inv" (C W : *) (K : *)^{grpd 2} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C))^inv (f g : W -> C) (a b : f -> g) (m : a -> b)
+check "the whisker r := λ_w on K's sides is inv" (C W : *) (K : *) {grpd_K : Grpd(K, 2)} (i : K -> C) (s : C -> K) (e : comp(s, i) -> id(C)) {inv_e : Inv(e)} (f g : W -> C) (a b : f -> g) (m : a -> b)
   : vcomp(id2(comp(f, id(C))), whiskR(a, id(C))) -> vcomp(vcomp(inv_l(whiskL(f, e)), whiskL(f, e)), whiskR(a, id(C)))
   := inv_l(whiskR3(inv_lam(whiskL(f, e)), whiskR(a, id(C))))

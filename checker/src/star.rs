@@ -62,7 +62,7 @@ impl Checker {
 
     /// a new variable of the coherence, and the argument for it
     pub(crate) fn gv(&mut self, g: &mut Gen, ty: TyId, arg: TmId) -> TmId {
-        let v = self.st.fresh_var(&format!("x{}", g.vs.len()), ty, Marks::default());
+        let v = self.st.fresh_var(&format!("x{}", g.vs.len()), ty);
         g.vs.push(v);
         g.args.push(arg);
         self.st.var(v)
@@ -130,7 +130,7 @@ impl Checker {
         let mut es = vec![];
         for &i in &order {
             let t = self.st.vars[g.vs[i] as usize].ty;
-            es.push(Entry { ty: self.st.subst_ty(t, &map, &mut memo), marks: Marks::default() });
+            es.push(Entry { ty: self.st.subst_ty(t, &map, &mut memo) });
         }
         let lty = self.st.subst_ty(ty, &map, &mut memo);
         let h = self.mk_head(es, lty, name);
@@ -402,10 +402,10 @@ impl Checker {
     /// C, displayed over (y, c) as the telescope of (≡) has them
     pub(crate) fn over_pt(&mut self, flip: bool, u: TmId, f: &mut dyn FnMut(&mut Checker, TmId, TmId) -> R<TyId>) -> R<TyId> {
         let tu = self.infer(u)?;
-        let y = self.st.fresh_var("y", tu, Marks::default());
+        let y = self.st.fresh_var("y", tu);
         let yt = self.st.var(y);
         let tc = if flip { self.eqt(tu, yt, u) } else { self.eqt(tu, u, yt) };
-        let c = self.st.fresh_var("c", tc, Marks::default());
+        let c = self.st.fresh_var("c", tc);
         let ct = self.st.var(c);
         let r = f(self, yt, ct)?;
         Ok(self.st.close_ty(r, &[y, c]))
@@ -420,11 +420,11 @@ impl Checker {
         self.infer(u)?;
         if !self.pt_ok.contains(&(flip, c_ty, u)) {
             let tu = self.infer(u)?;
-            let y = self.st.fresh_var("y", tu, Marks::default());
+            let y = self.st.fresh_var("y", tu);
             let yt = self.st.var(y);
             let tc = if flip { self.eqt(tu, yt, u) } else { self.eqt(tu, u, yt) };
             self.check_ty(tc)?;
-            let c = self.st.fresh_var("c", tc, Marks::default());
+            let c = self.st.fresh_var("c", tc);
             let ct = self.st.var(c);
             let g = self.st.open_ty(c_ty, &[yt, ct]);
             if g == self.st.star {
@@ -482,8 +482,8 @@ impl Checker {
         let (mut vars, mut ts, mut es): (Vec<VarId>, Vec<TmId>, Vec<Entry>) = (vec![], vec![], vec![]);
         for (i, n) in names.iter().enumerate() {
             let ty = if i == 0 { self.st.star } else { f(self, &ts, i)? };
-            es.push(Entry { ty: self.st.close_ty(ty, &vars), marks: Marks::default() });
-            let v = self.st.fresh_var(n, ty, Marks::default());
+            es.push(Entry { ty: self.st.close_ty(ty, &vars) });
+            let v = self.st.fresh_var(n, ty);
             vars.push(v);
             ts.push(self.st.var(v));
         }
@@ -746,7 +746,7 @@ impl Checker {
     /// the second type over the first part
     fn eq_snd_over(&mut self, a: &Pair, b: &Pair) -> R<TyId> {
         let t = self.eq_fst(a, b);
-        let v = self.st.fresh_var("o", t, Marks::default());
+        let v = self.st.fresh_var("o", t);
         let vt = self.st.var(v);
         let r = self.eq_snd(a, b, vt)?;
         Ok(self.st.close_ty(r, &[v]))
@@ -786,7 +786,7 @@ impl Checker {
         let tau = self.lft(q, sg.clone(), 0);
         let t = self.comp(tau, g[2])?;
         let t_ty = self.mapt(pb, e);
-        let y = self.st.fresh_var("y", t_ty, Marks::default());
+        let y = self.st.fresh_var("y", t_ty);
         let yt = self.st.var(y);
         let yp = self.comp(yt, p)?;
         let s_ty = self.eqm(pb, x, yp, f);
@@ -942,7 +942,7 @@ impl Checker {
         }
         let s = self.val_source(f);
         let mut t_ty = self.mapt(w, w2);
-        let y = self.st.fresh_var("m", t_ty, Marks::default());
+        let y = self.st.fresh_var("m", t_ty);
         let yt = self.st.var(y);
         let yq = self.comp(yt, q2)?;
         let s_ty = self.eqm(w, s, yq, q);

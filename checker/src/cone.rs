@@ -84,12 +84,12 @@ impl Checker {
     /// with its vertex names
     pub(crate) fn cone_brep(&mut self, th: &[TmId], names: &[String]) -> R<BrepId> {
         let star = self.st.star;
-        let wv = self.st.fresh_var("W", star, Marks::default());
+        let wv = self.st.fresh_var("W", star);
         let wt = self.st.var(wv);
-        let mut ses = vec![Entry { ty: star, marks: Marks::default() }];
+        let mut ses = vec![Entry { ty: star }];
         for &t in th {
             let ty = self.st.arr(star, wt, t);
-            ses.push(Entry { ty: self.st.close_ty(ty, &[wv]), marks: Marks::default() });
+            ses.push(Entry { ty: self.st.close_ty(ty, &[wv]) });
         }
         let b = self.sig_mk(true, ses);
         let mut nm = vec!["W".to_string()];
@@ -110,10 +110,10 @@ impl Checker {
     /// direction of the old former's components and legs
     pub(crate) fn cone_brep_arrows(&mut self, es: &[Entry], th: &[TmId], names: &[String]) -> R<BrepId> {
         let star = self.st.star;
-        let wv = self.st.fresh_var("W", star, Marks::default());
+        let wv = self.st.fresh_var("W", star);
         let wt = self.st.var(wv);
         let mut vs = vec![wv];
-        let mut ses = vec![Entry { ty: star, marks: Marks::default() }];
+        let mut ses = vec![Entry { ty: star }];
         for (i, e) in es.iter().enumerate() {
             let ty = if e.ty == star {
                 self.st.arr(star, wt, th[i])
@@ -129,8 +129,8 @@ impl Checker {
                 let base = self.st.arr(star, wt, th[yi]);
                 self.st.arr(base, ay, r)
             };
-            let v = self.st.fresh_var(&names[i], ty, Marks::default());
-            ses.push(Entry { ty: self.st.close_ty(ty, &vs), marks: Marks::default() });
+            let v = self.st.fresh_var(&names[i], ty);
+            ses.push(Entry { ty: self.st.close_ty(ty, &vs) });
             vs.push(v);
         }
         let b = self.sig_mk(true, ses);
@@ -216,7 +216,7 @@ impl Checker {
         let mut tt: Vec<TmId> = vec![];
         for k in 0..j {
             let ty = if es[k].ty == star { star } else { self.st.open_ty(es[k].ty, &tt) };
-            let v = self.st.fresh_var(&format!("t{}", k), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("t{}", k), ty);
             tv.push(v);
             tt.push(self.st.var(v));
         }
@@ -224,7 +224,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for k in 0..j {
             let ty = self.sig_mor_ty(b, sg, &tt, &ht, k)?;
-            let v = self.st.fresh_var(&format!("k{}", k), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("k{}", k), ty);
             hv.push(v);
             ht.push(self.st.var(v));
         }
@@ -312,7 +312,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for j in 0..n {
             let ty = self.sig_mor_ty(b, sg, &ups, &ht, j)?;
-            let v = self.st.fresh_var(&format!("h{}", j), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("h{}", j), ty);
             hv.push(v);
             ht.push(self.st.var(v));
         }
@@ -506,7 +506,7 @@ impl Checker {
         let x1 = self.st.tm(Tm::Sg(SgK::Up(2), bi, vec![]));
         let ii = self.st.tm(Tm::Sg(SgK::Up(3), bi, vec![]));
         // T := First{ (X : *) (m : (V, I ▸ X)) }
-        let xv = self.st.fresh_var("X", star, Marks::default());
+        let xv = self.st.fresh_var("X", star);
         let xt = self.st.var(xv);
         // the apex's inputs: a list object ⟪A, B⟫ gives (A, B, I ▸ X)
         let ws: Vec<TmId> = match self.st.tmd(w).clone() {
@@ -514,7 +514,7 @@ impl Checker {
             _ => vec![w],
         };
         let mty = self.st.multi([ws.clone(), vec![icar]].concat(), xt);
-        let es = vec![Entry { ty: star, marks: Marks::default() }, Entry { ty: self.st.close_ty(mty, &[xv]), marks: Marks::default() }];
+        let es = vec![Entry { ty: star }, Entry { ty: self.st.close_ty(mty, &[xv]) }];
         let tb = self.sig_mk(false, es);
         self.st.brep_names.entry(tb).or_insert(vec!["X".into(), "m".into()]);
         self.check_brep(tb)?;
@@ -584,32 +584,6 @@ impl Checker {
         self.infer(ci)?;
         let phi = self.mv(ci, kap[0], kap[1])?;
         Ok(LamcParts { phi, c: c.to_vec(), c2: c2.to_vec(), ci, kap, us, steps, es, icar, tcar, um, ii, iws, ws: ws.clone(), l2, lt, p, bi })
-    }
-
-    /// σ[i] of `cone_lamc`: the legs m⃗ it was built from
-    pub(crate) fn cone_lamc_cyl(&self, t: TmId) -> Option<Vec<TmId>> {
-        let Tm::MM(Mm::Comp, a) = self.st.tmd(t) else { return None };
-        if a.len() != 3 || !matches!(self.st.tmd(a[2]), Tm::Sg(SgK::Up(3), _, x) if x.is_empty()) {
-            return None;
-        }
-        // L2 ∘ υ_m, which the kernel spells comp(υ_m, L2)
-        let (l2, um) = match self.st.tmd(a[0]) {
-            Tm::MM(Mm::Comp, s) if s.len() == 2 => (s[0], s[1]),
-            Tm::Coh(h, s) if Some(h) == self.canon.get("comp0") && s.len() == 5 => (s[4], s[2]),
-            _ => return None,
-        };
-        if !matches!(self.st.tmd(um), Tm::Sg(SgK::Up(1), _, x) if x.is_empty()) {
-            return None;
-        }
-        let Tm::Sg(SgK::Lift(0), b, sgc) = self.st.tmd(l2) else { return None };
-        self.cone_legs(*b)?;
-        let mut out = vec![];
-        for &l in &sgc[1..] {
-            let Tm::Sg(SgK::Lift(0), _, x) = self.st.tmd(l) else { return None };
-            let Tm::Sg(SgK::ArrL, _, r) = self.st.tmd(*x.get(1)?) else { return None };
-            out.push(*r.get(2)?);
-        }
-        Some(out)
     }
 
     // ---------------------------------------------------------------
@@ -1265,7 +1239,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for i in 0..n {
             let ty = self.sig_mor_ty(b, sg, &ups, &ht, i)?;
-            let v = self.st.fresh_var(&format!("h{}", i), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("h{}", i), ty);
             hv.push(v);
             ht.push(self.st.var(v));
         }
@@ -1320,7 +1294,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for i in 0..n {
             let ty = self.sig_mor_ty(b, sg, &ups, &ht, i)?;
-            let v = self.st.fresh_var(&format!("h{}", i), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("h{}", i), ty);
             hv.push(v);
             ht.push(self.st.var(v));
         }
@@ -1875,7 +1849,7 @@ impl Checker {
         let mut htm: Vec<TmId> = vec![];
         for j in 0..n {
             let ty = self.sig_mor_ty(b, sg, &ups, &htm, j)?;
-            let vv = self.st.fresh_var(&format!("h{}", j), ty, Marks::default());
+            let vv = self.st.fresh_var(&format!("h{}", j), ty);
             hv.push(vv);
             htm.push(self.st.var(vv));
         }
@@ -1894,7 +1868,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for i in 0..n {
             let ty = self.sig_mor_ty(b, sg, &ups, &ht, i)?;
-            let v = self.st.fresh_var(&format!("h{}", i), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("h{}", i), ty);
             hv.push(v);
             ht.push(self.st.var(v));
         }

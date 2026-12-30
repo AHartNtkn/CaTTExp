@@ -45,8 +45,8 @@
 //! cells in any gap. In the Rocq kernel these are two coherences, and the
 //! gap of the arguments gives the one that is meant.
 //!
-//! Labels are not in the Rocq kernel. An entry labelled `inv` is followed by
-//! its two cells c and d, and an inverse is read off them (`Checker::des`).
+//! An invertible entry x is followed in the context by its two cells c and
+//! d (an `Inv(x)` datum), and an inverse is read off them (`Checker::des`).
 
 use crate::check::Checker;
 use crate::starsig::star_at;
@@ -69,9 +69,9 @@ struct Scope {
     gap: Option<usize>,
 }
 
-/// The number of a line, and what was met on the way to it: a label, and an
-/// opaque definition that was unfolded
-type Line = (usize, bool, bool);
+/// The number of a line, and whether an opaque definition was unfolded on
+/// the way to it
+type Line = (usize, bool);
 
 /// the target of the maps that a type is about
 fn end_of(ck: &Checker, mut t: TyId) -> Option<TmId> {
@@ -125,10 +125,7 @@ pub struct RExport {
     /// and its number of objects, or the gap that is set. Equal numbers are
     /// equal scopes
     chain: HashMap<(usize, VarId, usize), usize>,
-    heads: HashMap<(HeadId, Vec<usize>, Option<usize>), (String, Vec<VarId>)>,
-    /// a label was met, in the item or in a coherence it uses
-    labels: bool,
-    labelled_heads: HashSet<HeadId>,
+    heads: HashMap<(HeadId, Vec<usize>, Option<usize>), String>,
     unfolded_heads: HashSet<HeadId>,
     /// an opaque definition was unfolded in the item
     unfolded: bool,
@@ -174,7 +171,6 @@ impl RExport {
         self.met.clear();
         self.chain.clear();
         self.heads.clear();
-        self.labelled_heads.clear();
         self.unfolded_heads.clear();
         self.defs.clear();
         self.opened.clear();
@@ -202,17 +198,15 @@ impl RExport {
 
     /// The line that `f` makes, with what it meets
     fn meeting(&mut self, f: impl FnOnce(&mut Self) -> R<usize>) -> R<Line> {
-        let before = (std::mem::take(&mut self.labels), std::mem::take(&mut self.unfolded));
+        let before = std::mem::take(&mut self.unfolded);
         let i = f(self);
-        let met = (self.labels, self.unfolded);
-        self.labels |= before.0;
-        self.unfolded |= before.1;
-        Ok((i?, met.0, met.1))
+        let met = self.unfolded;
+        self.unfolded |= before;
+        Ok((i?, met))
     }
 
     /// a line that was made before
-    fn again(&mut self, (i, labels, unfolded): Line) -> R<usize> {
-        self.labels |= labels;
+    fn again(&mut self, (i, unfolded): Line) -> R<usize> {
         self.unfolded |= unfolded;
         Ok(i)
     }
@@ -234,7 +228,7 @@ impl RExport {
         let v = match vs.iter().find(|v| !sc.at.contains_key(v)) {
             Some(&v) => v,
             None => {
-                vs.push(ck.st.fresh_var("b", ty, Marks::default()));
+                vs.push(ck.st.fresh_var("b", ty));
                 vs[vs.len() - 1]
             }
         };
@@ -307,25 +301,23 @@ impl RExport {
     }
 
     /// A closed context, opened with variables. `lens` gives the number of
-    /// objects that each entry stands for; with `cells`, an entry labelled
+    /// objects that each entry stands for
     /// `inv` is followed by its cells c and d
-    fn open_ctx(&mut self, ck: &mut Checker, c: CtxId, lens: &[usize], gap: Option<usize>, cells: bool) -> R<(Scope, Vec<usize>, Vec<TmId>, Vec<VarId>)> {
+    fn open_ctx(&mut self, ck: &mut Checker, c: CtxId, lens: &[usize], gap: Option<usize>) -> R<(Scope, Vec<usize>, Vec<TmId>)> {
         let es = ck.st.ctxs.get(c).clone();
         let mut sc = self.with_gap(Scope::default(), gap);
-        let (mut tys, mut ts, mut labelled) = (vec![], vec![], vec![]);
+        let (mut tys, mut ts) = (vec![], vec![]);
         for (i, e) in es.iter().enumerate() {
             let t = ck.st.inst_ty(e.ty, &ts);
-            let v = ck.st.fresh_var(&format!("x{}", i), t, e.marks);
+            let v = ck.st.fresh_var(&format!("x{}", i), t);
             ts.push(ck.st.var(v));
-            self.entry(ck, &mut sc, &mut tys, v, lens[i], cells, &mut labelled)?;
+            self.entry(ck, &mut sc, &mut tys, v, lens[i])?;
         }
-        Ok((sc, tys, ts, labelled))
+        Ok((sc, tys, ts))
     }
 
-    fn entry(&mut self, ck: &mut Checker, sc: &mut Scope, tys: &mut Vec<usize>, v: VarId, len: usize, cells: bool, labelled: &mut Vec<VarId>) -> R<()> {
+    fn entry(&mut self, ck: &mut Checker, sc: &mut Scope, tys: &mut Vec<usize>, v: VarId, len: usize) -> R<()> {
         let a = ck.st.vars[v as usize].ty;
-        let marks = ck.st.vars[v as usize].marks;
-        self.labels |= !marks.is_empty();
         for _ in 0..len {
             tys.push(self.ty(ck, sc, a)?);
             if len != 1 && a != ck.st.star {
@@ -333,19 +325,6 @@ impl RExport {
             }
         }
         self.push(sc, v, len);
-        if cells && marks.inv {
-            let x = ck.st.var(v);
-            let (c, d) = ck.inv_coh(x)?;
-            for y in [c, d] {
-                let Tm::Var(w) = ck.st.tmd(y).clone() else { return Err("Inv of a labelled entry is not a pair of variables".into()) };
-                let b = ck.st.vars[w as usize].ty;
-                tys.push(self.ty(ck, sc, b)?);
-                self.push(sc, w, 1);
-            }
-            // they are in the context, so an inverse may mention them
-            ck.inv_unbound.clear();
-            labelled.push(v);
-        }
         Ok(())
     }
 
@@ -375,32 +354,20 @@ impl RExport {
         let key = (h, lens.clone(), gap);
         if !self.heads.contains_key(&key) {
             let hd = ck.st.heads.get(h).clone();
-            let before = (std::mem::take(&mut self.labels), std::mem::take(&mut self.unfolded));
-            // the cells of the labelled entries only if the type needs them
-            let mut r = Err(String::new());
-            for cells in [false, true] {
-                r = self.open_ctx(ck, hd.ctx, &lens, gap, cells).and_then(|(s, tys, ts, lab)| {
-                    let t = ck.st.inst_ty(hd.ty, &ts);
-                    let t = self.ty(ck, &s, t)?;
-                    let pos: Vec<VarId> = lab.iter().map(|v| ts.iter().position(|&t| t == ck.st.var(*v)).unwrap() as VarId).collect();
-                    Ok((format!("c {}{} {}", tys.len(), join(&tys), t), pos))
-                });
-                if r.is_ok() {
-                    break;
-                }
-            }
-            if std::mem::replace(&mut self.labels, before.0) {
-                self.labelled_heads.insert(h);
-            }
-            if std::mem::replace(&mut self.unfolded, before.1) {
+            let before = std::mem::take(&mut self.unfolded);
+            let r = self.open_ctx(ck, hd.ctx, &lens, gap).and_then(|(s, tys, ts)| {
+                let t = ck.st.inst_ty(hd.ty, &ts);
+                let t = self.ty(ck, &s, t)?;
+                Ok(format!("c {}{} {}", tys.len(), join(&tys), t))
+            });
+            if std::mem::replace(&mut self.unfolded, before) {
                 self.unfolded_heads.insert(h);
             }
             self.heads.insert(key.clone(), r?);
         }
-        self.labels |= self.labelled_heads.contains(&h);
         self.unfolded |= self.unfolded_heads.contains(&h);
-        let (s, lab) = self.heads[&key].clone();
-        let xs = self.closed_args(ck, sc, a, &lab)?;
+        let s = self.heads[&key].clone();
+        let xs = self.closed_args(ck, sc, a)?;
         Ok(self.line(format!("{}{}", s, join(&xs))))
     }
 
@@ -431,16 +398,11 @@ impl RExport {
         Ok(Some(self.line(format!("y {} {} {}{}", tc2, c, k, join(&xs)))))
     }
 
-    /// Arguments for a closed context, with Inv at the labelled entries
-    fn closed_args(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId], lab: &[VarId]) -> R<Vec<usize>> {
+    /// Arguments for a closed context
+    fn closed_args(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId]) -> R<Vec<usize>> {
         let mut xs = vec![];
-        for (i, &x) in a.iter().enumerate() {
+        for &x in a {
             xs.extend(self.sources(ck, sc, x)?);
-            if lab.contains(&(i as VarId)) {
-                let (c, d) = ck.inv_coh(x)?;
-                xs.push(self.tm(ck, sc, c)?);
-                xs.push(self.tm(ck, sc, d)?);
-            }
         }
         Ok(xs)
     }
@@ -451,7 +413,7 @@ impl RExport {
     /// (mor) that is not first, j may be an entry like any other: then B is
     /// not over Γ, or an entry that ends in X has no cell after it
     fn over_object(ck: &mut Checker, es: &[Entry], stars: &[Star], j: usize) -> bool {
-        let gens: Vec<TmId> = (0..es.len()).map(|k| { let ty = ck.st.star; let v = ck.st.fresh_var(&format!("e{}", k), ty, Marks::default()); ck.st.var(v) }).collect();
+        let gens: Vec<TmId> = (0..es.len()).map(|k| { let ty = ck.st.star; let v = ck.st.fresh_var(&format!("e{}", k), ty); ck.st.var(v) }).collect();
         let var = |ck: &Checker, k: usize| match *ck.st.tmd(gens[k]) { Tm::Var(v) => v, _ => unreachable!() };
         let p = var(ck, j);
         let tj = ck.st.open_ty(es[j].ty, &gens[..j]);
@@ -672,13 +634,12 @@ impl RExport {
         if let Some(&l) = self.memo.get(&(sc.id, sc.size, t)) {
             return self.again(l);
         }
-        // the line depends only on where these variables stand, unless one of
-        // them is labelled: then its cells c and d are met too
+        // the line depends only on where these variables stand
         let vs = self.variables(ck, t);
         let mut at = Some(vec![]);
         for v in vs.iter() {
             match sc.at.get(v) {
-                Some(ls) if !ck.st.vars[*v as usize].marks.inv => {
+                Some(ls) => {
                     let at = at.as_mut().unwrap();
                     at.push(ls.len());
                     at.extend(ls.iter().map(|l| sc.size - 1 - l));
@@ -709,7 +670,6 @@ impl RExport {
                 _ => Err("a list of inputs as an object".into()),
             },
             Tm::Coh(h, a) => self.coh(ck, sc, h, &a),
-            Tm::Ev(x, ..) => self.tm(ck, sc, x),
             Tm::Des(k, x) => {
                 let r = match k {
                     DesKind::GivC => ck.inv_coh(x)?.0,
@@ -725,7 +685,7 @@ impl RExport {
                     }
                 } else { r };
                 if r == t || matches!(ck.st.tmd(r), Tm::Des(..)) {
-                    return Err(format!("Inv is read off a label, not built ({})", kind(ck, x)));
+                    return Err(format!("Inv of {} is given, not built", kind(ck, x)));
                 }
                 self.tm(ck, sc, r)
             }
@@ -804,8 +764,8 @@ impl RExport {
         }
         let d = ck.st.opqs[o as usize].clone();
         let n = ck.st.ctxs.get(d.ctx).len();
-        let before = (std::mem::take(&mut self.labels), std::mem::take(&mut self.unfolded));
-        let r = self.open_ctx(ck, d.ctx, &vec![1; n], None, false).and_then(|(s, tys, ts, _)| {
+        let before = std::mem::take(&mut self.unfolded);
+        let r = self.open_ctx(ck, d.ctx, &vec![1; n], None).and_then(|(s, tys, ts)| {
             let (a, mut w) = (ck.st.inst_ty(d.ty, &ts), ck.st.inst_tm1(d.body, &ts));
             // the context and the type are open already
             if !ck.shown.is_empty() {
@@ -818,10 +778,9 @@ impl RExport {
             let (a, w) = (self.ty(ck, &s, a)?, self.tm(ck, &s, w)?);
             Ok(format!("{} {}{}", w, a, join(&tys)))
         });
-        let labels = std::mem::replace(&mut self.labels, before.0);
-        self.unfolded = before.1;
+        self.unfolded = before;
         let h = match r {
-            Ok(s) if !labels => {
+            Ok(s) => {
                 writeln!(self.out, "O opaque:{} {}", d.name, s).unwrap();
                 self.def_count += 1;
                 Some(KERNEL_SYMBOLS + self.def_count - 1)
@@ -887,7 +846,7 @@ impl RExport {
                 continue;
             }
             let es = ck.st.ctxs.get(d.ctx).clone();
-            let es2: Vec<Entry> = es.iter().map(|e| Entry { ty: self.open_ty(ck, e.ty), marks: e.marks }).collect();
+            let es2: Vec<Entry> = es.iter().map(|e| Entry { ty: self.open_ty(ck, e.ty) }).collect();
             let (ctx, ty) = (ck.st.ctxs.intern(es2), self.open_ty(ck, d.ty));
             if (ctx, ty) != (d.ctx, d.ty) {
                 let body = self.open_tm(ck, d.body);
@@ -914,7 +873,7 @@ impl RExport {
                 us.push(v);
                 continue;
             }
-            let x = ck.st.fresh_var(&i.name, t, i.marks);
+            let x = ck.st.fresh_var(&i.name, t);
             if let Some(&d) = ck.grpd_datum.get(&v) {
                 ck.grpd_datum.insert(x, d);
             }
@@ -1098,7 +1057,7 @@ impl RExport {
         let (mut vs, mut ts) = (vec![], vec![]);
         for j in 0..ck.sig_comps(b).len() {
             let a = ck.sig_mor_ty(b, from, to, &ts, j)?;
-            let v = ck.st.fresh_var(&format!("h{}", j), a, Marks::default());
+            let v = ck.st.fresh_var(&format!("h{}", j), a);
             vs.push(v);
             ts.push(ck.st.var(v));
         }
@@ -1146,10 +1105,10 @@ impl RExport {
             let q = if flip { |ck: &mut Checker, t, u, y| ck.eqt(t, y, u) } else { |ck: &mut Checker, t, u, y| ck.eqt(t, u, y) };
             let e = q(ck, t, a[0], a[0]);
             let g = self.ty_slots(ck, sc, e)?.1.map_or(0, |s| s.1);
-            let y = ck.st.fresh_var("y", t, Marks::default());
+            let y = ck.st.fresh_var("y", t);
             let yt = ck.st.var(y);
             let tc = q(ck, t, a[0], yt);
-            let v = ck.st.fresh_var("c", tc, Marks::default());
+            let v = ck.st.fresh_var("c", tc);
             let c = self.displayed(ck, sc, c, 2, &mut |_| Ok(vec![y, v]))?;
             let (t, xs) = (self.ty(ck, sc, t)?, self.args(ck, sc, a)?);
             let l = if matches!(k, ResK::Pt(..)) { "d" } else { "D" };
@@ -1303,10 +1262,9 @@ impl RExport {
         self.datum = *self.data.entry(data).or_insert(k);
         let mut sc = self.with_gap(Scope::default(), None);
         let mut tys = vec![];
-        self.labels = false;
         self.unfolded = opened;
         for &v in &vs {
-            self.entry(ck, &mut sc, &mut tys, v, 1, true, &mut vec![])?;
+            self.entry(ck, &mut sc, &mut tys, v, 1)?;
         }
         let (a, w) = (self.ty(ck, &sc, a)?, self.tm(ck, &sc, w)?);
         Ok(format!("{} {}{}", w, a, join(&tys)))
@@ -1334,7 +1292,7 @@ impl RExport {
         let (mut vs, mut ts) = (vec![], vec![]);
         for (i, e) in ck.st.ctxs.get(hd.ctx).clone().iter().enumerate() {
             let t = ck.st.inst_ty(e.ty, &ts);
-            let v = ck.st.fresh_var(&format!("x{}", i), t, e.marks);
+            let v = ck.st.fresh_var(&format!("x{}", i), t);
             vs.push(v);
             ts.push(ck.st.var(v));
         }
@@ -1348,14 +1306,9 @@ impl RExport {
         }
     }
 
-    /// An item that the checker refuses. With labels in the context the
-    /// refusal can be about a label, and the Rocq kernel has none
+    /// An item that the checker refuses
     pub fn reject(&mut self, ck: &mut Checker, label: &str, vs: &[VarId], a: TyId, w: TmId) {
-        if vs.iter().any(|&v| !ck.st.vars[v as usize].marks.is_empty()) {
-            return self.skip(label, "a refused item with labels".into());
-        }
         match self.item(ck, vs, a, w) {
-            Ok(_) if self.labels => self.skip(label, "a refused item with labels".into()),
             // the refusal can be about what the definition hides
             Ok(_) if self.unfolded => self.skip(label, "a refused item with an opaque definition".into()),
             Ok(s) => {

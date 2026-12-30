@@ -22,81 +22,6 @@ pub type BrepId = u32;
 pub type VarId = u32;
 pub type OpqId = u32;
 
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
-pub struct Marks {
-    pub inv: bool,
-    pub ps: bool,
-    /// greatest p with linv_p (u32::MAX: every p)
-    pub linv: Option<u32>,
-    /// least k with grpd_k
-    pub grpd: Option<u32>,
-    /// least n with trunc n
-    pub trunc: Option<i32>,
-}
-
-impl Marks {
-    pub fn is_empty(&self) -> bool {
-        *self == Marks::default()
-    }
-    /// Close an object marking under the entailments of spec §3.2.
-    pub fn close_obj(mut self) -> Marks {
-        if let Some(n) = self.trunc {
-            let k = if n + 1 < 1 { 1 } else { (n + 1) as u32 };
-            self.grpd = Some(self.grpd.map_or(k, |g| g.min(k)));
-        }
-        // grpd_1 ⇒ linv_p for every p
-        if self.grpd.map_or(false, |g| g <= 1) {
-            self.linv = Some(u32::MAX);
-        }
-        self
-    }
-    /// Does `self` (closed) entail every atom of `req`?
-    pub fn entails_obj(&self, req: &Marks) -> bool {
-        let s = self.close_obj();
-        req.linv.map_or(true, |p| s.linv.map_or(false, |q| p <= q))
-            && req.grpd.map_or(true, |k| s.grpd.map_or(false, |g| g <= k))
-            // the decision only: every use of a trunc entry asks
-            // `trunc_witness` for the filler term (S94)
-            && req.trunc.map_or(true, |n| s.trunc.map_or(false, |m| m <= n))
-    }
-    /// Meet of two closed object markings (what holds of both).
-    pub fn meet_obj(a: Marks, b: Marks) -> Marks {
-        let a = a.close_obj();
-        let b = b.close_obj();
-        Marks {
-            inv: false,
-            ps: false,
-            linv: match (a.linv, b.linv) {
-                (Some(x), Some(y)) => Some(x.min(y)),
-                _ => None,
-            },
-            grpd: match (a.grpd, b.grpd) {
-                (Some(x), Some(y)) => Some(x.max(y)),
-                _ => None,
-            },
-            trunc: match (a.trunc, b.trunc) {
-                (Some(x), Some(y)) => Some(x.max(y)),
-                _ => None,
-            },
-        }
-    }
-    /// Former clauses read `linv_p` only through `grpd_1` (spec §3.2).
-    pub fn without_linv(&self) -> Marks {
-        Marks { linv: None, ..*self }
-    }
-    pub fn obj_part(&self) -> Marks {
-        Marks { inv: false, ps: false, ..*self }
-    }
-    pub fn show(&self) -> String {
-        let mut v = vec![];
-        if self.inv { v.push("inv".to_string()) }
-        if self.ps { v.push("ps".to_string()) }
-        if let Some(p) = self.linv { v.push(if p == u32::MAX { "linv ∞".to_string() } else { format!("linv {}", p) }) }
-        if let Some(k) = self.grpd { v.push(format!("grpd {}", k)) }
-        if let Some(n) = self.trunc { v.push(format!("trunc {}", n)) }
-        v.join(", ")
-    }
-}
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub enum Ty {
@@ -156,53 +81,19 @@ pub enum Mm {
 }
 
 /// Provenance of a truncation witness (spec §9.1 after S74), computed from
-/// the object by `Checker::trunc_kind`; a label for reports, not checked.
+/// the object by `Checker::trunc_kind`; for reports, not checked.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum TrK {
-    /// the telescope parameter of a coherence head's own context variable
-    Hyp,
     /// (T-cum) from a lower declared level: the J-replacement of
-    /// `trunc-definable.md` §3. The atom stays only when no cumulativity
-    /// lemma is registered for a level (`-- kcheck: trunc-cum`, K24); with
-    /// one, the producer builds the witness from the declared filler
+    /// `trunc-definable.md` §3: the producer builds the witness from the
+    /// declared filler with the lemma registered for each level
+    /// (`-- kcheck: trunc-cum`, K24); without one the use is refused
     Cum,
     /// (T-lim): a lemma whose witness `grpd-locality.md` §9.2 constructs
     /// (sketch; not built by this checker)
     Lim,
 }
 
-/// FULL and SUB (spec §6.8, §6.9): the comprehension formers.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub enum Cmp {
-    /// Full(L; x. c ms): args [L], body c under one binder (x : ⊤ → L is
-    /// BVar(depth, 0))
-    Full(Marks),
-    /// ι : F → L, args [F]
-    Iota,
-    /// ⟨h⟩, args [F, h]: h a map W → L (or, for FULL, a 2-cell between
-    /// such maps: ι is full on cells)
-    Uni,
-    /// ε_h : ι ∘ ⟨h⟩ ⇒ h (true: ε⁻_h), args [F, h]
-    Eps(bool),
-    /// η_f : ⟨ι ∘ f⟩ ⇒ f (true: η⁻_f), args [F, f]. Not a kernel rule
-    /// since S83 (spec §6.8): η is the lift of ε_{ι∘f}, η⁻ is (DES)'s; the
-    /// kernel refuses this node, the elaborator builds the derived term
-    /// (FULL-lift), (SUB-lift): ᾱ : u ⇒ u′ for parallel maps u, u′ : W → F
-    /// and α : ι·u ⇒ ι·u′; args [F, u, u′, α]
-    Lift,
-    /// its comparison E_α : ι·ᾱ ⇛ α, inv; args [F, u, u′, α]
-    LiftE,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub enum EvK {
-    Bang,
-    Intro,
-    Can,
-    DInv,
-    DLam,
-    DRho,
-}
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum DesKind {
@@ -211,7 +102,8 @@ pub enum DesKind {
     Lam,
     Rho,
     /// the two entries of Inv(t) for a former whose rebuild is pending:
-    /// c⟨t⟩ : u ≡ v and d⟨t⟩ : |c⟨t⟩| ≡ t, read off its label
+    /// c⟨t⟩ : u ≡ v and d⟨t⟩ : |c⟨t⟩| ≡ t, for a cell whose Inv is given
+    /// by its rule (a comparison cell or a lift of type ≡)
     GivC,
     GivD,
 }
@@ -223,19 +115,8 @@ pub enum Tm {
     BVar(u32, u32),
     Coh(HeadId, Vec<TmId>),
     Des(DesKind, TmId),
-    /// Evidence (spec §3.7, ledger S85): Ev(t, k, a) is t, with evidence
-    /// that t is inv. Its type is t's; it is inv. The evidence's parts are
-    /// terms: Bang []; Intro [s, s′, Ev(l, e_l), Ev(r, e_r)] (inv-intro,
-    /// l : s ; t ⇛ 1, r : t ; s′ ⇛ 1); Can [a_i or Ev(a_i, e_i)] for t a
-    /// coherence application with arguments a_i (arguments upgraded by
-    /// evidence, fed to §3.3); DInv/DLam/DRho [Ev(x, e)] for t = linv(e) or
-    /// rinv(e), λ(e), ρ(e) of the evidenced cell x. Types never contain Ev:
-    /// a substitution into a head's type uses its arguments with Ev removed.
-    Ev(TmId, EvK, Vec<TmId>),
     /// chapter 8 (multimaps)
     MM(Mm, Vec<TmId>),
-    /// FULL and SUB: (former, arguments, body under one binder)
-    Cm(Cmp, Vec<TmId>, Option<TmId>),
     /// An opaque definition applied to its parameters: entry `o` of
     /// `Store::opqs`, args in the order of its closed context. Its only
     /// rule is (opq): Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. It is not identical
@@ -295,12 +176,12 @@ pub enum SgK {
     ArrUB(TyId),
 }
 
-/// A opaque definition: an operation head whose context, type and marks
+/// A opaque definition: an operation head whose context and type
 /// were established once from a checked body (notes/opaque-definitions.md).
 #[derive(Clone, Debug)]
 pub struct OpqDef {
     pub name: String,
-    /// closed context (level form), with the parameters' marks
+    /// closed context (level form)
     pub ctx: CtxId,
     /// the interface type over `ctx` (level form); may mention earlier
     /// opaque heads
@@ -308,10 +189,6 @@ pub struct OpqDef {
     /// the body over `ctx` (level form). Kept for `--unfold-opaque` and the
     /// audit; the kernel's (opq) rule never reads it.
     pub body: TmId,
-    /// the marks the body was shown to have in `ctx` (stored once)
-    pub inv: bool,
-    pub ps: bool,
-    pub obj: Option<Marks>,
     /// explicit parameters, for printing
     pub explicit: Vec<bool>,
     /// a primitive with no body: a head of the contraction rule (`con`),
@@ -322,7 +199,6 @@ pub struct OpqDef {
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub struct Entry {
     pub ty: TyId,
-    pub marks: Marks,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -473,7 +349,6 @@ pub type SigRec = Vec<Vec<(u32, bool)>>;
 pub struct VarInfo {
     pub name: String,
     pub ty: TyId,
-    pub marks: Marks,
 }
 
 pub struct Interner<T: std::hash::Hash + Eq + Clone> {
@@ -568,10 +443,6 @@ pub struct Store {
     /// --unfold-opaque: a primitive head whose context or type mentions an
     /// opaque definition, and its copy over the unfolded ones
     pub unfold_prim: HashMap<u32, u32>,
-    /// map_tm removes Ev nodes (strip_ev)
-    pub strip_ev: bool,
-    /// some evidence node exists (else strip_ev is the identity)
-    pub any_ev: bool,
     /// experimental (cohinv.rs): a mixed head's contraction h₀ and kept positions
     pub mixed: HashMap<HeadId, (HeadId, Vec<usize>)>,
 }
@@ -623,8 +494,6 @@ impl Store {
             gen_names: HashMap::new(),
             opqs: vec![],
             unfold_prim: HashMap::new(),
-            strip_ev: false,
-            any_ev: false,
             mixed: HashMap::new(),
         }
     }
@@ -636,40 +505,7 @@ impl Store {
             al.push(names);
         }
     }
-    /// t with every evidence node replaced by its subject (S85): the form
-    /// of a term that a type may mention.
-    pub fn strip_ev(&mut self, t: TmId) -> TmId {
-        if !self.any_ev {
-            return t;
-        }
-        let mut memo = HashMap::new();
-        self.strip_ev = true;
-        let r = self.map_tm(t, 0, &mut |_, _, _| None, &mut memo);
-        self.strip_ev = false;
-        r
-    }
-    /// Inside an evidence slot (S85, review of PR 1772, N1): keep every
-    /// evidence node and strip the evidence from their subjects, so the
-    /// slot stays consistent with stripped arguments. Called with
-    /// `strip_ev` set.
-    fn strip_keep(&mut self, t: TmId) -> TmId {
-        match self.tmd(t).clone() {
-            Tm::Ev(y, k, ps) => {
-                let mut memo = HashMap::new();
-                let y2 = self.map_tm(y, 0, &mut |_, _, _| None, &mut memo);
-                let ps2: Vec<TmId> = ps.iter().map(|p| self.strip_keep(*p)).collect();
-                self.tm(Tm::Ev(y2, k, ps2))
-            }
-            _ => {
-                let mut memo = HashMap::new();
-                self.map_tm(t, 0, &mut |_, _, _| None, &mut memo)
-            }
-        }
-    }
     pub fn tm(&mut self, t: Tm) -> TmId {
-        if matches!(t, Tm::Ev(..)) {
-            self.any_ev = true;
-        }
         self.tms.intern(t)
     }
     pub fn ty(&mut self, t: Ty) -> TyId {
@@ -684,9 +520,9 @@ impl Store {
     pub fn lvl(&mut self, i: u32) -> TmId {
         self.tm(Tm::Lvl(i))
     }
-    pub fn fresh_var(&mut self, name: &str, ty: TyId, marks: Marks) -> VarId {
+    pub fn fresh_var(&mut self, name: &str, ty: TyId) -> VarId {
         let id = self.vars.len() as VarId;
-        self.vars.push(VarInfo { name: name.to_string(), ty, marks });
+        self.vars.push(VarInfo { name: name.to_string(), ty });
         id
     }
     pub fn tyd(&self, t: TyId) -> &Ty {
@@ -791,9 +627,7 @@ impl Store {
     /// starts at a term, which is entered
     fn parts(&mut self, top: bool, g: impl FnOnce(&mut Store)) -> Vec<(TmId, u32)> {
         let keep = std::mem::replace(&mut self.keep, Keep::List(vec![], top));
-        let strip = std::mem::replace(&mut self.strip_ev, false);
         g(self);
-        self.strip_ev = strip;
         let Keep::List(l, _) = std::mem::replace(&mut self.keep, keep) else { unreachable!() };
         l
     }
@@ -888,15 +722,6 @@ impl Store {
                 let x2 = self.map_tm(*x, depth, f, memo);
                 self.tm(Tm::Des(*k, x2))
             }
-            Tm::Ev(x, k, a) => {
-                let x2 = self.map_tm(*x, depth, f, memo);
-                if self.strip_ev {
-                    x2
-                } else {
-                    let a2 = self.map_vec(a, depth, f, memo);
-                    self.tm(Tm::Ev(x2, *k, a2))
-                }
-            }
 
 
             Tm::Sg(k, b, a) => {
@@ -926,24 +751,6 @@ impl Store {
                     k => k,
                 };
                 self.tm(Tm::Res(k2, a2))
-            }
-
-
-
-
-
-
-
-
-            Tm::Cm(k, a, b) => {
-                let a2 = self.map_vec(a, depth, f, memo);
-                // S85 (review of PR 1772, N1): the evidence slot of an
-                // evidenced ⟨h⟩ / ε (`uniby`, `epsby`) is the premise itself,
-                // not a subterm a type mentions: stripping keeps its outer
-                // evidence node and strips only its subject, so the slot
-                // stays consistent with the stripped arguments
-                let b2 = if self.strip_ev { b.map(|x| self.strip_keep(x)) } else { b.map(|x| self.map_tm(x, depth + 1, f, memo)) };
-                self.tm(Tm::Cm(*k, a2, b2))
             }
             Tm::MM(k, a) => {
                 let a2 = self.map_vec(a, depth, f, memo);
@@ -1104,7 +911,7 @@ impl Store {
             Brep::Sig(last, es, rec, st) => {
                 let es2 = es
                     .iter()
-                    .map(|e| Entry { ty: self.map_ty(e.ty, depth + 1, f, memo), marks: e.marks })
+                    .map(|e| Entry { ty: self.map_ty(e.ty, depth + 1, f, memo) })
                     .collect();
                 let st2 = st.iter().map(|x| Star { at: x.at, k: self.map_star(&x.k, depth + 1, f, memo) }).collect();
                 Brep::Sig(last, es2, rec, st2)
@@ -1328,7 +1135,7 @@ impl Store {
             self.unfold_prim.insert(o, o);
             return o;
         }
-        let es2: Vec<Entry> = es.iter().map(|e| Entry { ty: self.unfold_ty(e.ty), marks: e.marks }).collect();
+        let es2: Vec<Entry> = es.iter().map(|e| Entry { ty: self.unfold_ty(e.ty) }).collect();
         let ctx2 = self.ctxs.intern(es2);
         let ty2 = self.unfold_ty(d.ty);
         let body2 = self.unfold_tm(d.body);

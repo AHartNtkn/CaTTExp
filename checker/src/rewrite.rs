@@ -12,8 +12,8 @@
 //!     becomes u′[b] (the step is a cell u′ → u′[b]);
 //!  2. target side, forward: b occurs in the current target v′, which
 //!     becomes v′[a] (the step v′[a] → v′ is used at the end of the chain);
-//!  3. and 4. the same with the inverse inv_l(c), only when the mark
-//!     judgment makes c invertible; otherwise the report says that the
+//!  3. and 4. the same with the inverse inv_l(c), only when Inv of
+//!     c is built; otherwise the report says that the
 //!     rewrite exists only backwards.
 //! An occurrence is either a syntactic subterm (any dimension; the step is
 //! one congruence head C[c] : C[a] → C[b], an operation-case coherence whose
@@ -72,14 +72,9 @@ impl Checker {
     pub(crate) fn tm_split(&self, t: TmId) -> (Tm, Vec<TmId>) {
         let z = |v: &Vec<TmId>| vec![SK; v.len()];
         match self.st.tmd(t).clone() {
-            n @ (Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) | Tm::Cm(..)) => (n, vec![]),
+            n @ (Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _)) => (n, vec![]),
             Tm::Coh(h, s) => (Tm::Coh(h, z(&s)), s),
             Tm::Des(k, x) => (Tm::Des(k, SK), vec![x]),
-            Tm::Ev(x, k, a) => {
-                let mut ch = vec![x];
-                ch.extend(a.iter().copied());
-                (Tm::Ev(SK, k, z(&a)), ch)
-            }
 
 
 
@@ -475,8 +470,8 @@ impl Checker {
         // cur's occurrences of `sub` are rewritten; c : from → to with
         // sub = from (source side) or sub = to (target side)
         let sty = self.infer(sub)?;
-        let x = self.st.fresh_var("ξ", sty, Marks::default());
-        let y = self.st.fresh_var("υ", sty, Marks::default());
+        let x = self.st.fresh_var("ξ", sty);
+        let y = self.st.fresh_var("υ", sty);
         let (xt, yt) = (self.st.var(x), self.st.var(y));
         let n = self.count_occ(cur, sub);
         let mut errs = vec![];
@@ -561,8 +556,8 @@ impl Checker {
                 continue;
             }
             let (ic, a2, l) = self.cong_nested(args[j], sub, rep, c, fwd, depth + 1)?;
-            let x = self.st.fresh_var("ξ", aty, Marks::default());
-            let y = self.st.fresh_var("υ", aty, Marks::default());
+            let x = self.st.fresh_var("ξ", aty);
+            let y = self.st.fresh_var("υ", aty);
             let (xt, yt) = (self.st.var(x), self.st.var(y));
             let mut ax = args.clone();
             ax[j] = xt;
@@ -932,8 +927,8 @@ impl Checker {
                             // factors and their boundaries kept whole
                             let ct = self.infer(c2)?;
                             let Ty::Arr(xty, cf, ctt) = self.st.tyv(ct) else { continue };
-                            let x = self.st.fresh_var("ξ", xty, Marks::default());
-                            let y = self.st.fresh_var("υ", xty, Marks::default());
+                            let x = self.st.fresh_var("ξ", xty);
+                            let y = self.st.fresh_var("υ", xty);
                             let (xt, yt) = (self.st.var(x), self.st.var(y));
                             let mut px = pre.clone();
                             px.push(xt);
@@ -1156,7 +1151,7 @@ impl Checker {
                 let cur = if ts { right } else { left };
                 let (v, _) = self.rw_cands(b, cur, &lem, ts, true, 1)?;
                 if !v.is_empty() {
-                    notes.push(format!("{} applies backwards ({}), and the marks make it invertible: write rev({})", lem.label, if ts { "into the target" } else { "at the source" }, lem.label));
+                    notes.push(format!("{} applies backwards ({}), and its Inv is built: write rev({})", lem.label, if ts { "into the target" } else { "at the source" }, lem.label));
                     break;
                 }
             }
@@ -1183,7 +1178,7 @@ impl Checker {
             // a step that moves a point of a cell variable, a structure map
             // of a model or a leg of a pseudo cone is placed only for an
             // invertible cell (strong morphisms, inverse laws): say so
-            if lem.metas.is_empty() && lem.nth.is_none() && !self.has_mark(lem.cell, crate::check::MK::Inv).unwrap_or(true) {
+            if lem.metas.is_empty() && lem.nth.is_none() && !self.has_inv(lem.cell).unwrap_or(true) {
                 notes.push(format!("{} is not inv: steps inside a model, at a point of a cell variable or along a leg that needs an inverse are tried only for invertible cells", lem.label));
             }
             if !notes.is_empty() {
@@ -1197,7 +1192,7 @@ impl Checker {
 
     /// `rw` with only its source known (an argument of a chain whose
     /// middle boundary is not fixed yet): each cell forward at the current
-    /// source, first occurrence, inverse only under marks; the target is
+    /// source, first occurrence, inverse only where Inv is built; the target is
     /// where the rewrites end.
     pub fn rewrite_from(&mut self, u: TmId, lemmas: &[Lemma]) -> R<(TmId, Vec<String>)> {
         let b = self.infer(u)?;

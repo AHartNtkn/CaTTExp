@@ -86,4 +86,4 @@ check "swap2 is invertible" (A B : *) : id(Pr(A, B)) -> comp(swap(A, B), swap(B,
 
 -- (T-lim) at a cone: a cell into a product of groupoids is invertible, built
 -- from the legs' inverses by Λ on cells
-check "(T-lim) at a cone" (A B : *)^{grpd 1} (W : *) (f g : W -> Pr(A, B)) (t : f -> g) : g -> f := inv_l(t)
+check "(T-lim) at a cone" (A B : *) {grpd_A : Grpd(A, 1)} {grpd_B : Grpd(B, 1)} (W : *) (f g : W -> Pr(A, B)) (t : f -> g) : g -> f := inv_l(t)

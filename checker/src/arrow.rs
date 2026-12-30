@@ -34,8 +34,7 @@ impl Checker {
         let pt = self.st.multi(vec![], x);
         let (x0, x1) = (self.st.tm(Tm::BVar(0, 1)), self.st.tm(Tm::BVar(0, 2)));
         let ity = self.st.arr(pt, x0, x1);
-        let m = Marks::default();
-        let es = vec![Entry { ty: star, marks: m }, Entry { ty: pt, marks: m }, Entry { ty: pt, marks: m }, Entry { ty: ity, marks: m }];
+        let es = vec![Entry { ty: star }, Entry { ty: pt }, Entry { ty: pt }, Entry { ty: ity }];
         let b = self.sig_mk(false, es);
         self.st.brep_names.entry(b).or_insert(vec!["X".into(), "x0".into(), "x1".into(), "i".into()]);
         self.check_brep(b)?;
@@ -103,25 +102,24 @@ impl Checker {
             _ => return Err("mv: k_b is a cell b ≡ b′".into()),
         };
         let n = ins.len() as u32;
-        let m0 = Marks::default();
-        let mut es: Vec<Entry> = (0..=n).map(|_| Entry { ty: star, marks: m0 }).collect();
+        let mut es: Vec<Entry> = (0..=n).map(|_| Entry { ty: star }).collect();
         let lins: Vec<TmId> = (0..n).map(|i| self.st.lvl(i)).collect();
         let lout = self.st.lvl(n);
         let lb = self.st.multi(lins, lout);
         let l = |ck: &mut Checker, i: u32| ck.st.lvl(n + 1 + i);
         let (la, la2, lka, lbb, lb2, lkb) = (l(self, 0), l(self, 1), l(self, 2), l(self, 3), l(self, 4), l(self, 5));
         let _ = (lka, lkb);
-        es.push(Entry { ty: lb, marks: m0 });
-        es.push(Entry { ty: lb, marks: m0 });
+        es.push(Entry { ty: lb });
+        es.push(Entry { ty: lb });
         let e1 = self.st.ty(Ty::Eqv(lb, la, la2));
-        es.push(Entry { ty: e1, marks: m0 });
-        es.push(Entry { ty: lb, marks: m0 });
-        es.push(Entry { ty: lb, marks: m0 });
+        es.push(Entry { ty: e1 });
+        es.push(Entry { ty: lb });
+        es.push(Entry { ty: lb });
         let e2 = self.st.ty(Ty::Eqv(lb, lbb, lb2));
-        es.push(Entry { ty: e2, marks: m0 });
+        es.push(Entry { ty: e2 });
         let cell = |ck: &mut Checker, s: TmId, t: TmId| if g == n { ck.st.arr(lb, s, t) } else { ck.st.ty(Ty::Gap(g, lb, s, t)) };
         let mty = cell(self, la, lbb);
-        es.push(Entry { ty: mty, marks: m0 });
+        es.push(Entry { ty: mty });
         let ty = cell(self, la2, lb2);
         let h = self.mk_head(es, ty, "mv");
         let mut args = ins.clone();
@@ -149,20 +147,19 @@ impl Checker {
         let lift = self.st.tm(Tm::Sg(SgK::ArrL, bi, vec![p, q, r]));
         let cty = self.infer(lift)?;
         let (_, _, g, tp, tr) = self.arrow_parts(p, q, r)?;
-        let m = Marks::default();
-        let cv = self.st.fresh_var(&names[0], cty, m);
+        let cv = self.st.fresh_var(&names[0], cty);
         let c = self.st.var(cv);
         let c0 = self.arrow_end(bi, c, g, 1)?;
         let c1 = self.arrow_end(bi, c, g, 2)?;
         let ci = self.arrow_end(bi, c, g, 3)?;
         let t0 = self.st.ty(Ty::Eqv(tp, c0, p));
         let t1 = self.st.ty(Ty::Eqv(tp, c1, q));
-        let k0v = self.st.fresh_var(&names[1], t0, m);
-        let k1v = self.st.fresh_var(&names[2], t1, m);
+        let k0v = self.st.fresh_var(&names[1], t0);
+        let k1v = self.st.fresh_var(&names[2], t1);
         let (k0, k1) = (self.st.var(k0v), self.st.var(k1v));
         let mv = self.mv(ci, k0, k1)?;
         let ti = self.st.ty(Ty::Eqv(tr, mv, r));
-        let kiv = self.st.fresh_var(&names[3], ti, m);
+        let kiv = self.st.fresh_var(&names[3], ti);
         Ok(vec![cv, k0v, k1v, kiv])
     }
 
@@ -345,10 +342,9 @@ impl Checker {
     /// p, q, κ₁ : c[b] ≡ q): c[e] moved to ∂ᵢ(…; p, q). The rule checks it.
     fn arrow_head(&mut self, n: u32, k: u32, d: u32, moved: bool) -> R<HeadId> {
         let star = self.st.star;
-        let m0 = Marks::default();
         let mut vs: Vec<VarId> = vec![];
         let nv = |ck: &mut Checker, nm: &str, ty: TyId, vs: &mut Vec<VarId>| -> TmId {
-            let v = ck.st.fresh_var(nm, ty, m0);
+            let v = ck.st.fresh_var(nm, ty);
             vs.push(v);
             ck.st.var(v)
         };
@@ -398,7 +394,7 @@ impl Checker {
         for &v in &vs {
             let vt = self.st.vars[v as usize].ty;
             let lt = self.st.subst_ty(vt, &map, &mut memo);
-            es.push(Entry { ty: lt, marks: m0 });
+            es.push(Entry { ty: lt });
         }
         let lty = self.st.subst_ty(ty, &map, &mut memo);
         let h = self.mk_head(es, lty, if moved { "mvi" } else { "ci" });
@@ -681,15 +677,14 @@ impl Checker {
         let bi = self.interval()?;
         let lift = self.st.tm(Tm::Sg(SgK::ArrL, bi, f.to_vec()));
         let cty = self.infer(lift)?;
-        let m = Marks::default();
-        let cv = self.st.fresh_var(&names[0], cty, m);
+        let cv = self.st.fresh_var(&names[0], cty);
         let c = self.st.var(cv);
         let (t0, t1, _) = self.arrow_cells_ty1(bi, f, c, None, None)?;
-        let k0v = self.st.fresh_var(&names[1], t0, m);
-        let k1v = self.st.fresh_var(&names[2], t1, m);
+        let k0v = self.st.fresh_var(&names[1], t0);
+        let k1v = self.st.fresh_var(&names[2], t1);
         let (k0, k1) = (self.st.var(k0v), self.st.var(k1v));
         let ti = self.arrow_cells_ty1(bi, f, c, Some(k0), Some(k1))?.2.unwrap();
-        let kiv = self.st.fresh_var(&names[3], ti, m);
+        let kiv = self.st.fresh_var(&names[3], ti);
         Ok(vec![cv, k0v, k1v, kiv])
     }
 
@@ -812,11 +807,10 @@ impl Checker {
     /// generic (f, κ) over σ, for a displayed C
     pub(crate) fn res_generic(&mut self, row: Row, s: TmId, names: &[String]) -> R<Vec<VarId>> {
         let (_, _, _, fty) = self.res_parts(row, s)?;
-        let m = Marks::default();
-        let fv = self.st.fresh_var(&names[0], fty, m);
+        let fv = self.st.fresh_var(&names[0], fty);
         let f = self.st.var(fv);
         let kt = self.res_cell_ty(row, s, f)?;
-        let kv = self.st.fresh_var(&names[1], kt, m);
+        let kv = self.st.fresh_var(&names[1], kt);
         Ok(vec![fv, kv])
     }
 

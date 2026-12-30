@@ -14,15 +14,15 @@ coh va' (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -
 coh lun2 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(id2(f), a) -> a
 
 -- K^±: e⁻ ; (e ; B) ⇛ B, inv by (INV-fac) and (COH-inv)
-let Kc {W C : *} {a a' b' : W -> C} (ea : a -> a')^inv (B : a' -> b')
+let Kc {W C : *} {a a' b' : W -> C} (ea : a -> a') {inv_ea : Inv(ea)} (B : a' -> b')
   : vcomp(inv_l(ea), vcomp(ea, B)) -> B
   := vcomp2(va'(inv_l(ea), ea, B), vcomp2(whiskR3(inv_lam(ea), B), lun2(B)))
-check "K is inv" {W C : *} {a a' b' : W -> C} (ea : a -> a')^inv (B : a' -> b')
+check "K is inv" {W C : *} {a a' b' : W -> C} (ea : a -> a') {inv_ea : Inv(ea)} (B : a' -> b')
   : B -> vcomp(inv_l(ea), vcomp(ea, B)) := inv_l(Kc(ea, B))
 
 let lid2 {W C : *} {a b a' b' : W -> C} {Am Ap : a -> b} {Bm Bp : a' -> b'}
-    (ea : a -> a')^inv (eb : b -> b')^inv
-    (cm : vcomp(Am, eb) -> vcomp(ea, Bm))^inv (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
+    (ea : a -> a') {inv_ea : Inv(ea)} (eb : b -> b') {inv_eb : Inv(eb)}
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm)) {inv_cm : Inv(cm)} (cp : vcomp(Ap, eb) -> vcomp(ea, Bp)) {inv_cp : Inv(cp)}
     (F : Am -> Ap)
   : Bm -> Bp
   := vcomp2(vcomp2(inv_l(Kc(ea, Bm)),
@@ -30,29 +30,29 @@ let lid2 {W C : *} {a b a' b' : W -> C} {Am Ap : a -> b} {Bm Bp : a' -> b'}
             Kc(ea, Bp))
 
 check "the lid at m = 2" (W C : *) (a b a' b' : W -> C) (Am Ap : a -> b) (Bm Bp : a' -> b')
-    (ea : a -> a')^inv (eb : b -> b')^inv
-    (cm : vcomp(Am, eb) -> vcomp(ea, Bm))^inv (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
+    (ea : a -> a') {inv_ea : Inv(ea)} (eb : b -> b') {inv_eb : Inv(eb)}
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm)) {inv_cm : Inv(cm)} (cp : vcomp(Ap, eb) -> vcomp(ea, Bp)) {inv_cp : Inv(cp)}
     (F : Am -> Ap)
   : Bm -> Bp := lid2(ea, eb, cm, cp, F)
 -- the lid is inv when F is (INV-fac, COH-inv, DES-inv)
 check "an inv F gives an inv lid" (W C : *) (a b a' b' : W -> C) (Am Ap : a -> b) (Bm Bp : a' -> b')
-    (ea : a -> a')^inv (eb : b -> b')^inv
-    (cm : vcomp(Am, eb) -> vcomp(ea, Bm))^inv (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
-    (F : Am -> Ap)^inv
+    (ea : a -> a') {inv_ea : Inv(ea)} (eb : b -> b') {inv_eb : Inv(eb)}
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm)) {inv_cm : Inv(cm)} (cp : vcomp(Ap, eb) -> vcomp(ea, Bp)) {inv_cp : Inv(cp)}
+    (F : Am -> Ap) {inv_F : Inv(F)}
   : Bp -> Bm := inv_l(lid2(ea, eb, cm, cp, F))
 -- negative controls: the cylinder must be inv
 fail "e_a must be inv" (W C : *) (a b a' b' : W -> C) (Am Ap : a -> b) (Bm Bp : a' -> b')
-    (ea : a -> a') (eb : b -> b')^inv
-    (cm : vcomp(Am, eb) -> vcomp(ea, Bm))^inv (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
+    (ea : a -> a') (eb : b -> b') {inv_eb : Inv(eb)}
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm)) {inv_cm : Inv(cm)} (cp : vcomp(Ap, eb) -> vcomp(ea, Bp)) {inv_cp : Inv(cp)}
     (F : Am -> Ap)
   : Bm -> Bp := lid2(ea, eb, cm, cp, F)
 fail "c⁻ must be inv" (W C : *) (a b a' b' : W -> C) (Am Ap : a -> b) (Bm Bp : a' -> b')
-    (ea : a -> a')^inv (eb : b -> b')^inv
-    (cm : vcomp(Am, eb) -> vcomp(ea, Bm)) (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
+    (ea : a -> a') {inv_ea : Inv(ea)} (eb : b -> b') {inv_eb : Inv(eb)}
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm)) (cp : vcomp(Ap, eb) -> vcomp(ea, Bp)) {inv_cp : Inv(cp)}
     (F : Am -> Ap)
   : Bm -> Bp := lid2(ea, eb, cm, cp, F)
 fail "a non-inv F gives no inverse" (W C : *) (a b a' b' : W -> C) (Am Ap : a -> b) (Bm Bp : a' -> b')
-    (ea : a -> a')^inv (eb : b -> b')^inv
-    (cm : vcomp(Am, eb) -> vcomp(ea, Bm))^inv (cp : vcomp(Ap, eb) -> vcomp(ea, Bp))^inv
+    (ea : a -> a') {inv_ea : Inv(ea)} (eb : b -> b') {inv_eb : Inv(eb)}
+    (cm : vcomp(Am, eb) -> vcomp(ea, Bm)) {inv_cm : Inv(cm)} (cp : vcomp(Ap, eb) -> vcomp(ea, Bp)) {inv_cp : Inv(cp)}
     (F : Am -> Ap)
   : Bp -> Bm := inv_l(lid2(ea, eb, cm, cp, F))

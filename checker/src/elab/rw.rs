@@ -3,7 +3,6 @@
 //! every producer, what it returns is re-checked by the kernel.
 
 use super::*;
-use crate::check::MK;
 use crate::rewrite::{Lemma, Try};
 
 impl Elab {
@@ -49,7 +48,7 @@ impl Elab {
                         for (i, e) in es.iter().enumerate() {
                             let ty = self.ck.st.inst_ty(e.ty, &vs);
                             let nm = names.get(i).cloned().unwrap_or_else(|| format!("#{}", i));
-                            let v = self.ck.st.fresh_var(&nm, ty, Marks::default());
+                            let v = self.ck.st.fresh_var(&nm, ty);
                             metas.push(v);
                             vs.push(self.ck.st.var(v));
                         }
@@ -131,7 +130,7 @@ impl Elab {
     }
 
     /// The goal display of a hole (or of an `rw` that failed): its folded
-    /// source and target, what is in scope with its marks, whether one
+    /// source and target, what is in scope, whether one
     /// coherence fills it or its reverse, and which cells in scope rewrite it.
     pub(super) fn goal_report(&mut self, w: TyId, line: usize, what: &str) -> String {
         // nothing the inspector tries may count as the item's own output
@@ -150,7 +149,7 @@ impl Elab {
         };
         out.push(format!("goal ({} at line {}): {} -> {}", what, line, self.ck.pp(u), self.ck.pp(v)));
         out.push(format!("  kind:      {} of {}", kind, self.ck.pp_ty(b)));
-        // the context, with marks
+        // the context
         let mut sc: Vec<(VarId, String)> = vec![];
         for s in &self.scopes {
             for (n, t) in s {
@@ -163,11 +162,10 @@ impl Elab {
         let mut ctx = vec![];
         for (x, n) in &sc {
             let vi = self.ck.st.vars[*x as usize].clone();
-            let m = vi.marks.show();
-            ctx.push(format!("{} : {}{}", n, self.ck.pp_ty(vi.ty), if m.is_empty() { String::new() } else { format!(" ^{{{}}}", m) }));
+            ctx.push(format!("{} : {}", n, self.ck.pp_ty(vi.ty)));
         }
         out.push(format!("  context:   {}", if ctx.is_empty() { "(empty)".to_string() } else { ctx.join(", ") }));
-        // marks of the objects at the bottom of the goal, and what they give
+        // the objects at the bottom of the goal
         let mut objs = vec![];
         let mut t = w;
         while let Ty::Arr(bb, s, tt) = self.ck.st.tyv(t) {
@@ -180,19 +178,11 @@ impl Elab {
             }
             t = bb;
         }
-        let mut om = vec![];
-        for o in objs {
-            if let Ok(m) = self.ck.obj_marks(o) {
-                let s = m.show();
-                om.push(format!("{} {{{}}}", self.ck.pp(o), if s.is_empty() { "no marks".to_string() } else { s }));
-            }
-        }
-        out.push(format!("  objects:   {}", om.join(", ")));
-        let probe = self.ck.st.fresh_var("?", w, Marks::default());
+        let probe = self.ck.st.fresh_var("?", w);
         let pt = self.ck.st.var(probe);
-        let inv = self.ck.has_mark(pt, MK::Inv).unwrap_or(false);
+        let inv = self.ck.has_inv(pt).unwrap_or(false);
         out.push(format!(
-            "  marks:     {}",
+            "  inv:       {}",
             if inv { "every cell of this type is inv (OBJ-k), so any fill can be reversed by inv_l" } else { "a cell of this type is inv only by its own form (no OBJ-k at this dimension)" }
         ));
         // normal forms
@@ -223,8 +213,8 @@ impl Elab {
             Ok(r) => {
                 let dt = self.ck.st.tm(Tm::Des(DesKind::L, *r));
                 match self.ck.infer(dt) {
-                    Ok(_) => "yes, and its inverse inv_l(…) is accepted (the marks make it invertible)".to_string(),
-                    Err(_) => "yes, but its inverse is refused: the reverse exists only as a lax cell (mark a factor inv or ps)".to_string(),
+                    Ok(_) => "yes, and its inverse inv_l(…) is accepted (its Inv is built)".to_string(),
+                    Err(_) => "yes, but its inverse is refused: the reverse exists only as a lax cell (give a factor Inv entries)".to_string(),
                 }
             }
             Err(_) => "no".to_string(),
@@ -286,9 +276,9 @@ impl Elab {
         // restore what the item reports as its own output (inserted heads,
         // holes, rewrites); work counters (heads checked, infer and mark
         // calls) keep the display's work, which the item column then shows
-        let work = (self.ck.cnt.heads_checked, self.ck.cnt.infer_calls, self.ck.cnt.infer_hits, self.ck.cnt.mark_calls);
+        let work = (self.ck.cnt.heads_checked, self.ck.cnt.infer_calls, self.ck.cnt.infer_hits, self.ck.cnt.inv_calls);
         self.ck.cnt = saved_cnt;
-        (self.ck.cnt.heads_checked, self.ck.cnt.infer_calls, self.ck.cnt.infer_hits, self.ck.cnt.mark_calls) = work;
+        (self.ck.cnt.heads_checked, self.ck.cnt.infer_calls, self.ck.cnt.infer_hits, self.ck.cnt.inv_calls) = work;
         self.ck.fill_stats = saved_fill;
         out.join("\n      ")
     }

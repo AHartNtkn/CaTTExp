@@ -21,7 +21,7 @@ check "β at the loop: a 3-cell" (A : *) (a : top -> A) (p : a -> a)
 fail "the directed loop has no inverse" : base -> base := inv_l(loop)
 
 -- the circle: l marked inv; its generic loop is inv by BREP-mark
-let S1 := Mu{ (X : *) (b : top -> X) (l : b -> b)^inv }
+let S1 := Mu{ (X : *) (b : top -> X) (l : b -> b) {inv_l : Inv(l)} }
 let base1 : top -> S1 := Lam(S1; top; b)
 let loop1 : base1 -> base1 := LamC(S1; top; l)
 check "loop⁻¹" : base1 -> base1 := inv_l(loop1)
@@ -31,23 +31,23 @@ check "loop ; loop⁻¹ ⇒ id" : vcomp(loop1, inv_r(loop1)) -> id2(base1) := in
 -- the generic model to (A, a, p) is a 2-cell c at the point and an invertible
 -- 3-cell d at the loop, the cylinder of the loop along h. The cone rule then
 -- identifies h with recursion, through the leg at the generic model.
-check "uniqueness out of S¹" (A : *) (a : top -> A) (p : a -> a)^inv (h : S1 -> A) (c : comp(base1, h) -> a)^inv
-    (d : vcomp(whiskR(loop1, h), c) -> vcomp(c, p))^inv
+check "uniqueness out of S¹" (A : *) (a : top -> A) (p : a -> a) {inv_p : Inv(p)} (h : S1 -> A) (c : comp(base1, h) -> a) {inv_c : Inv(c)}
+    (d : vcomp(whiskR(loop1, h), c) -> vcomp(c, p)) {inv_d : Inv(d)}
   : comp(rec(S1; S1, base1, loop1), h) -> rec(S1; A, a, p)
   := cone(S1; S1, base1, loop1; A, a, p; h; c, d)
 
 -- the same for the directed loop S, where p need not be invertible
-check "uniqueness out of S" (A : *) (a : top -> A) (p : a -> a) (h : S -> A) (c : comp(base, h) -> a)^inv
-    (d : vcomp(whiskR(loop, h), c) -> vcomp(c, p))^inv
+check "uniqueness out of S" (A : *) (a : top -> A) (p : a -> a) (h : S -> A) (c : comp(base, h) -> a) {inv_c : Inv(c)}
+    (d : vcomp(whiskR(loop, h), c) -> vcomp(c, p)) {inv_d : Inv(d)}
   : comp(rec(S; S, base, loop), h) -> rec(S; A, a, p)
   := cone(S; S, base, loop; A, a, p; h; c, d)
 
 -- a strong morphism needs the 3-cell, and an invertible one
-fail "a lax loop component is not a strong morphism" (A : *) (a : top -> A) (p : a -> a) (h : S -> A) (c : comp(base, h) -> a)^inv
+fail "a lax loop component is not a strong morphism" (A : *) (a : top -> A) (p : a -> a) (h : S -> A) (c : comp(base, h) -> a) {inv_c : Inv(c)}
     (d : vcomp(whiskR(loop, h), c) -> vcomp(c, p))
   : comp(rec(S; S, base, loop), h) -> rec(S; A, a, p)
   := cone(S; S, base, loop; A, a, p; h; c, d)
-fail "the loop component in the wrong direction" (A : *) (a : top -> A) (p : a -> a) (h : S -> A) (c : comp(base, h) -> a)^inv
-    (d : vcomp(c, p) -> vcomp(whiskR(loop, h), c))^inv
+fail "the loop component in the wrong direction" (A : *) (a : top -> A) (p : a -> a) (h : S -> A) (c : comp(base, h) -> a) {inv_c : Inv(c)}
+    (d : vcomp(c, p) -> vcomp(whiskR(loop, h), c)) {inv_d : Inv(d)}
   : comp(rec(S; S, base, loop), h) -> rec(S; A, a, p)
   := cone(S; S, base, loop; A, a, p; h; c, d)

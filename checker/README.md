@@ -14,8 +14,6 @@ cargo build --release
 ./target/release/kcheck --quiet vignettes/own-prelude/{client,order}.ktt   # `import "core"` reads no file
 ./target/release/kcheck --md FILE                     # a markdown table
 ./target/release/kcheck --rocq OUT.rx FILE...          # export the items for the second check
-./target/release/kcheck --lint-marks FILE                # marks a passing item does not need (Q3.3)
-./target/release/kcheck --infer-marks FILE               # all minimal markings of each check (Q3.3 B, simulated)
 ./target/release/kcheck --raw-print FILE                 # errors print elaborated heads in full (no folding)
 ./target/release/kcheck --unfold-opaque FILE                    # unfold every opaque head and re-check (S76)
 ./target/release/kcheck --opaque-all FILE                  # make every typed let opaque at once (where do proofs use unfoldings?)
@@ -109,9 +107,7 @@ legs in another order than on the sheet.
   not write. For two terms U(Ψ) any is allowed, and the replay takes the one that
   the table writes.
 - What the Rocq kernel does not have is not exported, about 370 items, and the
-  script prints how many for each reason: limits and initial models of the old
-  formers, Full, inverses that are read off a label, and refused items with
-  labels.
+  script prints how many for each reason.
 
 ## The slice
 
@@ -126,46 +122,45 @@ legs in another order than on the sheet.
   was removed on 2026-12-28: they agree wherever the old one accepts, and 11
   heads are accepted only by (coh!) (unused variables, whiskers beside an
   unused cell).
-- **Marks** (spec §3.2–3.3). Cell marks `inv`, `ps`; object marks
-  `grpd k`, `trunc n`, `linv p` with their entailments, decided as a
-  judgment (see "What the checker accepts beyond the kernel"). `trunc n` is
-  defined (S74, spec §9): a declared `(C : *)^{trunc n}` also binds
-  `fill_C : u₀ → v₀` over P_{n+2}(C) (and `ctr_C` at n = −2). Every use of a
-  `trunc n` entry needs a filler term: the declared one, or one the producer
-  builds from it (T-lim at n = −2, −1 for object-only diagrams; T-cum from
-  registered lemmas, K24), and the kernel checks that term's type. No other
-  derived truncation is accepted: (T-init), (T-hom-pt), the squash filler of
-  ‖A‖_n and T-lim at n ≥ 0 are refused with that reason (S94, K33), and a
-  development takes the filler as a hypothesis. Clauses (COH-inv),
-  (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (OBJ-k), (OBJ-seg),
-  (INV⇒PS), (DES-inv), (LAM-inv). Substitution must preserve marks. The
-  pure-term verdicts are cross-checked against `Gray/MarksG ∅ ccV`.
+- **Data, no marks** (spec/kernel-summary.md §4 and "Labels"; spec
+  10-surface.md Q3.1). Invertibility, groupoid data and truncation are
+  entries. A binder `(e : Inv(x))` stands for the two entries `e.c : u ≡ v`
+  and `e.d : |e.c| ≡ x`; `(g : Grpd(C, 1))` for the two entries of Inv(ev₁),
+  `g.c : υ[x₀] ≡ υ[x₁]` and `g.d : |g.c| ≡ υ[i]` for υ : (C/I, I ▸ C);
+  `(t : Trunc(C, n))` for the filler `t.fill : u₀ → v₀` over P_{n+2}(C), and
+  `t.ctr : ⊤ → C` at n = −2. They may stand in the context of a check, a
+  let or a section, not in a coherence's pasting context, which has no
+  entries for them. Inv of a term is built, never read: a variable has it
+  from its `Inv(x)` entries, a coherence by (coh) over a mixed context, a
+  cell of level 1 or 2 in the last gap into an object with a grpd₁ datum by
+  use₁ (`src/grpd.rs`, `src/grpd2.rs`, vignettes 72, 74), the cone cells β
+  and η by their constructions, and an opaque head from the two further
+  opaque heads `L.c`, `L.d` that its block exports when the body has Inv
+  (sheet §10). A let's implicit datum parameters `{…}` are filled at each
+  use from the argument: its Inv, its grpd₁ datum or its filler. Every use
+  of a filler is a term: the declared one, or one built from it (T-lim at
+  n = −2, −1 for cones of objects; T-cum from registered lemmas, K24), and
+  the kernel checks its type. Not built, so refused (S94): `ps` and `mix`
+  (Inv(□_r)), `linv p`, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
+  gaps, a datum for an object that is a former (ℕ, a limit with arrows),
+  T-lim at n ≥ 0, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
+  development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,
   colimits (initial models μ(Y, …) with X a parameter, operations into Y),
   ⊗ (with fixed objects or X ⊗ X), and cotensors `lres(P, S)`, `rres(S, P)`
   by Δ-free P; the cone rule uses each source's action S(h).
-- **FULL** (spec §6; `notes/kernel-checker.md` K18).
-  `Full{ L ; x => c ; ^ms }` with `iota(F)`, `uni(F; h)` (FULL-uni: c(w ; h)
-  must carry ms at a generic point w : ⊤ → W; also on a 2-cell between maps
-  into L, ι full on cells), `eps(F; h)` (inv), and (FULL-mark): c(p) carries
-  ms at a point p that factors through ι. Not in this slice: ⟨–⟩ on cells
-  above dimension 2, ε on cells. SUB is not a kernel former (the spec's
-  Core(Y) is a derived limit term) and the checker refuses `Sub{…}` (K33).
-  **Derived η (S83, K27):** the kernel terms are `lift(F; u; u′; α) : u ⇒ u′`
-  for any parallel maps u, u′ into F and α : ι·u ⇒ ι·u′ (FULL-lift), and its comparison `liftE(F; u; u′; α) : ι·lift ⇛ α` (inv).
-  `etaf(F; f)` elaborates to lift(⟨f;ι⟩, f, ε_{f;ι}), `uni(F; α)` on a cell to
-  lift(⟨h⟩, ⟨h′⟩, ε_h ; α ; inv_l(ε_{h′})), and `epsinv`, `etafinv` to (DES)'s
-  `inv_l`. There is no primitive η or inverse.
+- **No FULL, no SUB** (spec §6: the full image and the core are derived
+  terms). `Full{…}` and `Sub{…}` are refused, with `iota`, `uni`, `eps`,
+  `lift` and `liftE`.
 - **DES.** `inv_l`, `inv_r` (the two inverses of an `inv` cell) and the
   cancellation cells `inv_lam`, `inv_rho`. No equations.
 - **BREP, Δ empty (limits).** `Lim{ diagram | θ }` over diagram contexts of
-  dimension ≤ 2; an arrow of the diagram marked `inv` makes its cone cells
-  invertible (pseudo), unmarked it is lax. Formers `pi`, `Lam`, `beta`,
+  dimension ≤ 2; its arrows are lax. Formers `pi`, `Lam`, `beta`,
   `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), and
   `betaC(L; W; c; c'; m; g)`, β on a 2-cell between cones at an object
   entry g: (Λm ▹ π_g) · β_{c'}(g) ⇛ β_c(g) · m_g, spec §6.2's J2 comparison
-  read through β, marked inv (S74(a); arrow entries not implemented).
+  read through β, with its Inv built (S74(a); arrow entries not implemented).
   Diagram 2-cells go between paths of arrows (variables, identities, binary
   composites); over them a cone component is c_α : P(v) ⇛ P(u) · (c_x ◃ θα)
   (spec §5.4). Formation, cones and legs only: β, η and Λ on cells over a
@@ -187,8 +182,9 @@ legs in another order than on the sheet.
 - **Opaque definitions (S76, `notes/opaque-definitions.md`).** `opaque S` …
   `end S`: the typed `let`s of the block are transparent inside it and
   become opaque heads at `end S` (term node `Opq`). An opaque head is typed
-  by its interface (rule (op)) and carries the marks its body had
-  ((opq-mark)); the body is never read. `--unfold-opaque` unfolds every opaque
+  by its interface (rule (op)). If the body has Inv, the block also exports
+  `L.c` and `L.d`, two more opaque heads for its Inv entries, and Inv of the
+  head is read from them (sheet §10); the body is never read. `--unfold-opaque` unfolds every opaque
   head in each check and re-checks it (`19-opaque`, `20-opaque-refactor`).
 
 - **T₁ (coherence insertion, untrusted producer).** With the line
@@ -360,52 +356,30 @@ legs in another order than on the sheet.
   by the rule, so §2's interchanger is refused there (S127); the same
   holds in gap 0 of a multimap, and in a gap g ≥ 1 only the first map of
   the chain has cells in it, so the instance is read as itself (vignette 63).
-  `--cohinv-audit` builds Inv(t) by the rule for each `inv` mark. The marks
-  stay until the other sources are rebuilt.
+  `--cohinv-audit` checks each Inv(t) that is built.
 
 Not in the slice: diagrams of dimension ≥ 3 and β/η/Λ on cells over
 2-dimensional ones, BREP with both Δ and Φ general, cone components at cell
 variables over cells, coproducts, ⊗ and cotensors in operation sources,
-chapter 8's inner-gap cells, probe pair row, gap marks and n ≥ 1 cuts, the evidence forms `rel` and `clock`, schemes and certificates (the evidence layer is a first slice, K28), and (INV-clock).
+chapter 8's inner-gap cells, probe pair row and n ≥ 1 cuts, and the data
+listed as refused under "Data, no marks".
 
-## What the checker accepts beyond the kernel
+## Notation for limits and initial models
 
-The kernel is `spec/kernel-summary.md` §§1–9. The checker still accepts the
-following, which the kernel does not have (ledger E32; each is owned there):
+The kernel is `spec/kernel-summary.md` §§1–9, and the checker accepts only
+what it derives: the formers below are notation for its terms, and their
+cells are built by the producers named, each checked by the kernel.
 
-- **Object marks as a judgment.** The kernel has no judgment for object marks:
-  `grpd_k`, `linv_p` and `trunc n` are data (spec §4, S90(o)). The checker
-  decides them: from declarations, the entailments, the meet of a limit's
-  factors (T-lim for grpd/linv), the sort marks of a μ (O-init), an opaque
-  head's stored marks and (FULL-mark) at object atoms, and it reads them in
-  (OBJ-k) and (OBJ-seg) without building the datum or using use_k, except
-  in the first slice of rebuild item 2 (`src/grpd.rs`, vignette 72): in a
-  check's, a let's or a section's context an object `(C : *)^{grpd 1}` gets
-  the datum Inv(ev₁) as two implicit entries c_C : υ[x₀] ≡ υ[x₁] and d_C :
-  |c_C| ≡ υ[i], for υ : (C/I, I ▸ C), and Inv of a cell of level 1 in the
-  last gap into C is derived from them (use₁: the transpose cutc(r; [f, g,
-  θ]), its residual cell, and coherences whose ≡ entries contract). A let's
-  datum parameters are filled at each use by the argument's datum; an
-  argument without one (a former, or an object labelled `trunc n`) is given
-  Inv(ev₁) by the old route, which reads the label. A coherence's context
-  may not carry `grpd k` (review D-1): a pasting context has no entries for
-  the datum. At level 2 (θ : a → b, a, b : f → g into C) Inv is derived
-  from use₁ at level 1 through the cell after I (`src/grpd2.rs`, vignette
-  74, `notes/checker-use1-higher-levels.md`). At a variable the derived
-  entries stay named c⟨t⟩, d⟨t⟩ and are read again after a substitution.
-  Level 3, inner gaps, objects that are formers, `grpd k` for k ≥ 2 and
-  `trunc n` still read the label. For `trunc n` the decision only says
-  which filler to build; the filler itself must be a term (above).
 - **Limits are partly the sheet's cones** (rebuild item 4, `src/cone.rs`,
   vignette 75, `notes/checker-lim-mu-retirement.md`). On a `Last{…}` cone
   whose entries are legs W → A, `pi`, `Lam`, `beta`, `eta` and `LamC` are
   notation for (lift), (unit), (nat) and (arrow) terms, and Inv of β and η
   is built, as are `betaC`, `LamCU`, `betaCU`, `etaTri` and (T-lim) at a
   cone. A discrete `Lim{…}`, ⊤ and P₁ are such cones; a `Lim{…}` with
-  marked entries or 2-cells, P₃ and a `Mu{…}` outside the sheet's class are
+  entries with data or 2-cells, P₃ and a `Mu{…}` outside the sheet's class are
   refused (the old formers are removed). Limits of diagrams with lax
-  arrows are cones too (next item). Inv of `LamC` with invertible legs
-  still reads (LAM-inv).
+  arrows are cones too (next item). Inv of `LamC` with invertible legs is
+  not built, so it is refused (S94).
 - **Cones of diagrams with lax arrows** (rebuild item 4, slice 2,
   `src/acone.rs`, vignette 78). A last signature with legs W → A_v and
   cell entries a_y → a_x ; θ takes `pi`, `Lam`, `beta` (at vertices and
@@ -432,26 +406,15 @@ following, which the kernel does not have (ledger E32; each is owned there):
   `rec`, `Lam`, `beta`, `eta`, `etaTri`, `cone` and `LamC` are notation
   for (lift), (unit) and (nat) terms; β is built by recursion on the body,
   and `match`, hole filling and `rw` work there. A `Mu{…}`
-  with one carrier and unmarked operations S → X (S X, a fixed object or a
-  discrete cone of these), and unmarked cell entries between points with
-  fixed sources, is elaborated as such a structure (`betaC` at a cell entry
-  too; vignette 77). Marked Δ,
-  other sources built from X and multimap entries are refused.
-- **A coherence head's `trunc n` parameter.** At each use the checker builds
-  the filler term and checks its type, but the head's substitution does not
-  keep it: the stored term has the object only.
-- **The evidence layer is a first slice** (K28, S85). `by(t; e)` carries
-  evidence that t is `inv`, checked structurally: `!`, inv-intro
-  (`inv(t; s, s′, l, r; e_l, e_r)`), `can` for coherence applications, `dinv`,
-  `dλ`, `dρ`, and FULL's ⟨–⟩ and ε by evidence (`uniby`, `epsby`). Not in it:
-  `rel`, `clock`, `ind`, `conj`, schemes and certificates. Where a premise
-  needs a form that is missing, the checker refuses: this makes it weaker,
-  not stronger. The object-mark judgment above is the exception: it stands in
-  for the use_k evidence of a `grpd_k` datum (for example vignettes 24 and 29,
-  where (OBJ-k) reads K's `grpd_k` mark).
-
-Gone since the alignment with the current spec (K27, K33): SUB and its
-core; primitive η, ε⁻, η⁻, β⁻, βC⁻ and cone inverses (the surface names
+  with one carrier and operations S → X (S X, a fixed object or a
+  discrete cone of these), and cell entries between points with fixed
+  sources, is elaborated as such a structure (`betaC` at a cell entry too;
+  vignette 77). A Δ with data, other sources built from X and multimap
+  entries are refused.
+Gone since the alignment with the current spec (K27, K33, S94): marks
+(cell and object marks, the object-mark judgment, a coherence head's
+`trunc n` parameter, (opq-mark), `--lint-marks`, `--infer-marks`); FULL,
+SUB and its core; the evidence layer (`by`, `uniby`, `epsby`); primitive η, ε⁻, η⁻, β⁻, βC⁻ and cone inverses (the surface names
 elaborate to (DES)'s `inv_l`); the native (T-init) clause and the squash's
 trunc mark; truncation witness atoms (`fill_w`/`ctr_w`), which the kernel
 used to accept on the decision procedure's word. (EQ-pt) and (INV-pt) are
@@ -465,7 +428,7 @@ import "prelude.ktt"
 coh assoc (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
   : comp(comp(f, g), h) -> comp(f, comp(g, h))
 let swap (A B : *) : prod(A, B) -> prod(B, A) := Lam(prod(B, A); prod(A, B); pi(prod(A, B); b), pi(prod(A, B); a))
-check "label" (x : *)^{grpd 1} (f : x -> x)^inv : TYPE := TERM
+check "label" (x : *) {g : Grpd(x, 1)} (f : x -> x) {e : Inv(f)} : TYPE := TERM
 fail "label" ... := TERM        -- must be rejected
 fail coh name ... : TYPE        -- a head that must be rejected
 opaque S                          -- typed lets until `end S` become opaque there
@@ -481,7 +444,7 @@ end S
   the component c of the identity morphism, with the components at El named `X`,
   `F.E`, `F.p`, `F.i`, `F.j`. `family(N; 8 parts; cart, before)` is a family
   given by its parts.
-- Marks: `(f : x -> y)^inv`, `^ps`, `(C : *)^{grpd 1, trunc 0, linv 2}` (k ≥ 1 for `grpd`, n ≥ −2 for `trunc`, p ≥ 1 for `linv`).
+- Data: `(e : Inv(f))`, `(g : Grpd(C, 1))`, `(t : Trunc(C, n))` (n ≥ −2), with parts `e.c`, `e.d`, `g.c`, `g.d`, `t.fill`, `t.ctr`. There are no marks: `^…` is refused with a note that says which entry to write.
 - Sections (spec Q3.3 D): `section S (assumptions…)` … `end S`. Each `check` and `let` inside receives the assumptions it names, closed under dependency (used-only scoping), prepended to its context; in a `let` they are implicit parameters.
 - Errors print terms as the definitions the author applied (`hc_plus(a, b)`), and a failed side condition reports both supports, the failed clause, and whether the reversed type is accepted (Q2.3, `notes/surface-decisions.md`).
 - Heads take their locally maximal variables as explicit arguments; the
@@ -493,7 +456,7 @@ end S
   kernel type-checks the term each one outputs):
   - `?` is a hole, filled at its type (Q5.1 C, Q9.4 B) by one coherence head,
     by β on paths for 2-cells between maps, by `inv_l` of a reversed fill when
-    the marks allow it, or by a named coherence whose type is an instance of
+    Inv of the cell is built, or by a named coherence whose type is an instance of
     the hole's. Its type comes from the check or typed `let`, from the other
     arguments of a head or `let`, or from a BREP former's typing rule.
   - `rw(c1, …, cn)` at a goal u → v (S75, `notes/directed-rewriting.md`)
@@ -501,8 +464,8 @@ end S
     variable) at an occurrence inside an end: a subterm (one congruence
     head, or one per layer), or modulo bracketing and units a subpath of a
     map or a run of factors of a vertical composite; forward at the source,
-    forward into the target, and backwards (`inv_l`) only when the marks
-    make the cell invertible and it is written `rev(c)`; `at(k; c)` takes
+    forward into the target, and backwards (`inv_l`) only when Inv of the
+    cell is built and it is written `rev(c)`; `at(k; c)` takes
     the k-th place; occurrences inside the body of an initial model's Λ are
     rewritten through `LamC`, occurrences in the legs of a limit's cone through `LamC` with a component per leg (lax direction tracked), and occurrences in the model of a `rec` through `cone` of the identity (invertible steps only). What is left is closed by the hole filler. A
     `let` or coherence named without arguments is a pattern whose
@@ -517,11 +480,11 @@ end S
 
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
   de Bruijn depth), `fxmap.rs` (hash maps with a fast hash function), `gray.rs` (𝔉 side condition), `pasting.rs`,
-  `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
+  `check.rs` (typing, Inv, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
   `sig.rs` (signatures), `starsig.rs`, `star.rs` and `selfpull.rs` (entries over ⋆: conditions, terms, inverse data), `overcore.rs` (Core(Z) and the signatures over it), `core.ktt` (its definitions), `parse.rs`, `stats.rs` (DAG and tree sizes), `rexport.rs` (export to the Rocq kernel).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
   Eckmann–Hilton; limits; ℕ; ℤ; the circle, with uniqueness out of S¹), the
-  mark rules one at a time (`08-marks`), (LAM-inv) (`09-lam-inv`), the
+  rules for Inv one at a time (`08-marks`), (LAM-inv) (`09-lam-inv`), the
   surface tests (`10-surface`), coherence insertion (`11-insertion`, and
   `12-nat-insert`, which is `05-nat` without its hand-written coherences),
   binary trees (`13-trees`), 2-dimensional limit diagrams

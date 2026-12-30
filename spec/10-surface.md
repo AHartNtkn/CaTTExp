@@ -13,15 +13,15 @@ The surface is what a person writes. The elaborator turns it into kernel terms, 
 | **Q1.3** pasting contexts | an ordinary context, in any order that respects dependency. The elaborator puts it in the canonical order |
 | **Q2.2** two cells across an object | `f ⋆ α` means the layering ∂⁻, later factor first ("β first" in the example at the start of chapter 2). Every other layering is reached from it by a derivable cell |
 | **Q2.3** a failed side condition | the report prints both ends by their maximal cells, says which case failed, and says whether the reversed type is accepted |
-| **Q3.1** invertibility | `inv`, `ps`, `grpd_k` and `trunc n` are written on declarations only. The elaborator turns each into the entries of chapter 3, §3.2, and writes an element of Inv at each use. An unmarked cell is lax |
-| **Q3.2** `pseudo` | no abbreviation: `ps` is written on the cell itself |
+| **Q3.1** invertibility | there are no marks. Invertibility is data and is written as entries: a binder `(e : Inv(x))` stands for the two entries `e.c : u ≡ v` and `e.d : \|e.c\| ≡ x` of Inv(x), `(g : Grpd(C, k))` for the two entries of Inv(ev_k), and `(t : Trunc(C, n))` for the filler entries (`t.fill`, and `t.ctr` at n = −2). The labels `inv`, `grpd_k`, `trunc n` of the sheet are abbreviations for these entries in the text only (`spec/kernel-summary.md`, "Labels"). A declaration may take such entries as implicit parameters `{…}`; at each use the elaborator fills them with an element of Inv of the argument that it builds by the rules, never by reading a label. A cell without Inv entries is lax |
+| **Q3.2** `pseudo` | no abbreviation and no mark: a pseudo cell is a cell with the two entries of Inv(□_r) written out, as the sheet's label `ps` says |
 | **Q3.3** repeated assumptions | sections `section S (…) … end S`. A declaration in a section receives the assumptions that it uses, as ordinary hypotheses |
 | **Q4.1, Q4.2** diagrams | a diagram is written as a context. The elaborator reports which presentation of the diagram it used |
 | **Q5.1, Q5.2** generated cells | constructions such as cones and naturality cells have names, and a hole `?` is filled when a producer finds its cell. The generated term is stored behind a name, and its type is shown |
-| **Q6.2, Q6.3** limits | a base context with a substitution. Shapes such as pullbacks are abbreviations. An unmarked variable of a base is lax |
+| **Q6.2, Q6.3** limits | a base context with a substitution. Shapes such as pullbacks are abbreviations. A variable of a base without Inv entries is lax |
 | **Q7.1, Q7.2** free objects | named by `let`. A map out of one is given by its values on the generators, and the computation cells are inserted |
 | **Q8.1–Q8.3** multimaps | written `(X₁, …, Xₙ ▸ Z)`, with `A\C` and `C/A`. Currying is inserted |
-| **Q9.1** h-levels | declared for variables, inferred for objects built by formers |
+| **Q9.1** h-levels | a `Trunc(C, n)` entry declared for a variable. For an object built by a former, the elaborator writes the filler term where a construction gives it (for example a product of propositions), and otherwise the user takes the filler as a hypothesis |
 | **Q9.2** initial models | written as a signature and named by `let` |
 | **Q9.4** filler tactics | run at every hole whose two ends have the same normal form |
 

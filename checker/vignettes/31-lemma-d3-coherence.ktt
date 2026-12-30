@@ -117,9 +117,9 @@ check "D.3 whole cell (a) ⇛ (b), inv, from β on the body and SUB's inverse la
   (pS : RS -> SA) (iA : SA -> A) (sp : A -> SA) (Sp : SR -> SA)
   (eh : comp(H, iR) -> hh) (bh : comp(hh, p) -> comp(pS, iA)) (bo : comp(o, pS) -> comp(p, sp)) (ep : comp(sp, iA) -> id(A))
   (eg : comp(o, hh) -> id(R))
-  (bc : vcomp(whiskR(eg, p), lu(p)) -> vcomp(assoc(o, hh, p), tailD3(bh, bo, ep)))^inv
+  (bc : vcomp(whiskR(eg, p), lu(p)) -> vcomp(assoc(o, hh, p), tailD3(bh, bo, ep))) {inv_bc : Inv(bc)}
   (epi : comp(Sp, iA) -> comp(iR, p)) (epi' : comp(iR, p) -> comp(Sp, iA))
-  (law : vcomp(epi', epi) -> id2(comp(iR, p)))^inv
+  (law : vcomp(epi', epi) -> id2(comp(iR, p))) {inv_law : Inv(law)}
   : vcomp(assoc(comp(o, H), iR, p),
       vcomp(vcomp(whiskL(comp(o, H), epi'), whiskL(comp(o, H), epi)),
             vcomp(vcomp(assoc(o, H, comp(iR, p)), whiskL(o, assoc'(H, iR, p))),

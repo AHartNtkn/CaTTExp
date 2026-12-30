@@ -36,7 +36,7 @@ pub(crate) struct Gen {
 
 impl Gen {
     pub(crate) fn v(&mut self, ck: &mut Checker, nm: &str, ty: TyId) -> TmId {
-        let v = ck.st.fresh_var(nm, ty, Marks::default());
+        let v = ck.st.fresh_var(nm, ty);
         self.vs.push(v);
         ck.st.var(v)
     }
@@ -51,7 +51,7 @@ impl Checker {
         for &v in &g.vs {
             let vt = self.st.vars[v as usize].ty;
             let lt = self.st.subst_ty(vt, &map, &mut memo);
-            es.push(Entry { ty: lt, marks: Marks::default() });
+            es.push(Entry { ty: lt });
         }
         let lty = self.st.subst_ty(ty, &map, &mut memo);
         let h = self.mk_head(es, lty, name);
@@ -425,8 +425,8 @@ impl Checker {
 
     /// the grpd₁ datum (c_C, d_C) of an object at a use: its entries when C
     /// is a variable of the context that carries them; otherwise Inv(ev₁) by
-    /// whatever route builds it (for a former, or an object labelled
-    /// trunc n, none does yet, and the use is refused: item 2)
+    /// whatever route builds it (for a former, or an object with only a
+    /// `Trunc(C, n)` entry, none does yet, and the use is refused: S94)
     pub(crate) fn grpd1_datum_of(&mut self, c: TmId) -> R<(TmId, TmId)> {
         if let Tm::Var(v) = self.st.tmd(c).clone() {
             if let Some(x) = self.grpd_datum.get(&v).copied() {

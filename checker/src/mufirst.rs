@@ -43,7 +43,7 @@ impl Checker {
         for (j, e) in es.iter().enumerate() {
             let ty = if e.ty == star { star } else { self.st.open_ty(e.ty, &ts) };
             let nm = names.get(j).cloned().unwrap_or(format!("^{}", j));
-            let v = self.st.fresh_var(&nm, ty, Marks::default());
+            let v = self.st.fresh_var(&nm, ty);
             vs.push(v);
             ts.push(self.st.var(v));
         }
@@ -252,7 +252,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for j in 0..n {
             let ty = self.sig_mor_ty(b, &ups, tau, &ht, j)?;
-            let v = self.st.fresh_var(&format!("h{}", j), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("h{}", j), ty);
             hv.push(v);
             ht.push(self.st.var(v));
         }
@@ -333,10 +333,10 @@ impl Checker {
         let ht = self.infer(h)?;
         let (_, _, a) = self.arr_parts(ht, "a source's action")?;
         let star = self.st.star;
-        let tv = self.st.fresh_var("τ0", star, Marks::default());
+        let tv = self.st.fresh_var("τ0", star);
         let tt = self.st.var(tv);
         let kty = self.sig_mor_ty(b, &ups, &[tt], &[], 0)?;
-        let kv = self.st.fresh_var("h0", kty, Marks::default());
+        let kv = self.st.fresh_var("h0", kty);
         let sub = |ck: &mut Checker, v: TmId| -> TmId {
             let m: HashMap<VarId, TmId> = [(gens[0], v)].into_iter().collect();
             ck.st.subst_tm(y, &m, &mut HashMap::new())
@@ -359,10 +359,10 @@ impl Checker {
         let ht = self.infer(h)?;
         let (_, _, a) = self.arr_parts(ht, "carry")?;
         let star = self.st.star;
-        let tv = self.st.fresh_var("t0", star, Marks::default());
+        let tv = self.st.fresh_var("t0", star);
         let tt = self.st.var(tv);
         let kty = self.sig_mor_ty(b, &ups, &[tt], &[], 0)?;
-        let kv = self.st.fresh_var("k0", kty, Marks::default());
+        let kv = self.st.fresh_var("k0", kty);
         let kt = self.st.var(kv);
         let body = build(self, tt, kt)?;
         let c2 = self.st.close_ty(body, &[tv, kv]);
@@ -909,7 +909,7 @@ impl Checker {
         let mut tt: Vec<TmId> = vec![];
         for q in 0..j {
             let ty = if es[q].ty == star { star } else { self.st.open_ty(es[q].ty, &tt) };
-            let v = self.st.fresh_var(&format!("t{}", q), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("t{}", q), ty);
             tv.push(v);
             tt.push(self.st.var(v));
         }
@@ -917,7 +917,7 @@ impl Checker {
         let mut ht: Vec<TmId> = vec![];
         for q in 0..j {
             let ty = self.sig_mor_ty(b, &ups, &tt, &ht, q)?;
-            let v = self.st.fresh_var(&format!("k{}", q), ty, Marks::default());
+            let v = self.st.fresh_var(&format!("k{}", q), ty);
             hv.push(v);
             ht.push(self.st.var(v));
         }

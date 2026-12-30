@@ -10,7 +10,7 @@
 //!   term. Sharing comes from hash-consing, so the replacement costs one node
 //!   per new subterm.
 
-use crate::check::{Checker, MK};
+use crate::check::{Checker};
 use crate::parse::*;
 use crate::stats;
 use crate::syntax::*;
@@ -46,7 +46,7 @@ pub struct Elab {
     /// cells between families
     fams: HashMap<String, Vs>,
     star_cells: HashMap<String, (Val, Val, Vec<(TmId, TmId)>)>,
-    /// item 2: give objects labelled grpd 1 their datum entries (check
+    /// item 2: give objects with a `Grpd(C, 1)` binder their datum entries (check
     /// contexts only, for now)
     datum_here: bool,
     pub no_grpd_datum: bool,
@@ -86,7 +86,7 @@ pub struct Elab {
     /// chains of lemmas) instantiates to nodes that already exist.
     sizes: stats::SizeMemo,
     matched: Matched,
-    canon: HashMap<(Vec<VarId>, TyId, Marks, String), VarId>,
+    canon: HashMap<(Vec<VarId>, TyId, String), VarId>,
     /// automatic coherence insertion (T₁) is on in this file
     /// (pragma `-- kcheck: insert`); an untrusted producer, see insert.rs
     pub insert: bool,
@@ -100,14 +100,6 @@ pub struct Elab {
     /// --hole-sweep: (item, replaced head, verdict)
     pub sweep: bool,
     pub sweep_out: Vec<(String, String, String)>,
-    /// Q3.1 M2 / Q6.3 B simulation: unmarked declared cells of dimension
-    /// ≥ 2 are `ps`, unmarked arrows of limit diagrams are `inv`
-    /// Q3.3: report marks a passing item does not need
-    pub lint: bool,
-    pub lint_out: Vec<String>,
-    /// Q3.3 B: infer minimal marks for each check by greedy descent
-    pub infer: bool,
-    /// variables given a mark by --pseudo-default in the current item
     /// open sections (Q3.3 D): name and assumptions
     sections: Vec<(String, Vec<Binder>)>,
     /// give every item of a section all of its assumptions (default: only
@@ -116,7 +108,7 @@ pub struct Elab {
     pub goals: bool,
     /// --rw-sweep: (item, content cells, verdicts)
     pub rw_sweep: bool,
-    /// --rw-auto-inverse: rw uses a cell backwards on its own when the marks allow it
+    /// --rw-auto-inverse: rw uses a cell backwards on its own when its Inv is built
     pub rw_sweep_out: Vec<(String, usize, Vec<String>)>,
     /// open opaque blocks: name, line, and the lets defined in the block (in order)
     opaques: Vec<(String, usize, Vec<(String, Item)>)>,
@@ -214,38 +206,6 @@ fn parse_row(r: &str) -> Option<Row> {
     }
 }
 
-/// Marks encoded by the parser as `#`-identifiers (FULL/SUB profiles).
-fn dec_marks(es: &[Expr]) -> R<Marks> {
-    let mut v = vec![];
-    for e in es {
-        let Expr::Id(s, _) = e else { return Err("internal: mark encoding".into()) };
-        let (h, num) = s.split_once('#').map_or((s.as_str(), None), |(a, b)| (a, b.parse::<i64>().ok()));
-        v.push(match (h, num) {
-            ("inv", None) => MarkAtom::Inv,
-            ("ps", None) => MarkAtom::Ps,
-            ("linv", Some(p)) => MarkAtom::Linv(p as u32),
-            ("grpd", Some(k)) => MarkAtom::Grpd(k as u32),
-            ("trunc", Some(k)) => MarkAtom::Trunc(k as i32),
-            _ => return Err("internal: mark encoding".into()),
-        });
-    }
-    Ok(marks_of(&v))
-}
-
-fn marks_of(ms: &[MarkAtom]) -> Marks {
-    let mut m = Marks::default();
-    for a in ms {
-        match a {
-            MarkAtom::Inv => m.inv = true,
-            MarkAtom::Ps => m.ps = true,
-            MarkAtom::Linv(p) => m.linv = Some(m.linv.map_or(*p, |q| q.max(*p))),
-            MarkAtom::Grpd(k) => m.grpd = Some(m.grpd.map_or(*k, |g| g.min(*k))),
-            MarkAtom::Trunc(n) => m.trunc = Some(m.trunc.map_or(*n, |g| g.min(*n))),
-        }
-    }
-    m
-}
-
 /// What `match_ty` has found, kept while the values of the variables it rests
 /// on stay the same. The types of a definition's parameters share most of their
 /// parts, and without this each one goes through them again. It is only used to
@@ -312,9 +272,6 @@ impl Elab {
             sweep: false,
             head_order: vec![],
             sweep_out: vec![],
-            lint: false,
-            lint_out: vec![],
-            infer: false,
             sections: vec![],
             goals: false,
             rw_sweep: false,
@@ -366,28 +323,60 @@ impl Elab {
         r
     }
 
+    /// The data a context gives each of its variables, as a key part: a
+    /// variable with `Inv(x)` entries and the same variable without them are
+    /// different variables (canonical variables are shared between items, and
+    /// what is registered for one must not hold for the other)
+    fn data_tags(ctx: &[Binder]) -> HashMap<String, String> {
+        let mut m: HashMap<String, String> = HashMap::new();
+        for b in ctx {
+            if let Type::Datum(d, i, base) = &b.ty {
+                if *i != 0 {
+                    continue;
+                }
+                let (x, k) = match d {
+                    Datum::Trunc(x, l) => (x, format!("trunc {}", l)),
+                    Datum::Grpd(x, k) => (x, format!("grpd {}", k)),
+                    Datum::Inv(x) => (x, "inv".to_string()),
+                };
+                if let Expr::Id(n, _) = x {
+                    m.entry(n.clone()).or_default().push_str(&format!("\u{0}{} {}", base, k));
+                }
+            }
+        }
+        m
+    }
+
     fn open_ctx_in(&mut self, ctx: &[Binder]) -> R<(Vec<VarId>, Vec<bool>)> {
+        let tags = Self::data_tags(ctx);
         let mut vs = vec![];
         let mut imp = vec![];
         for b in ctx {
             for n in &b.names {
                 let ty = self.ty(&b.ty)?;
                 self.ck.check_ty(ty)?;
-                let m = marks_of(&b.marks);
-                let is_obj = ty == self.ck.st.star;
-                if is_obj && (m.inv || m.ps) {
-                    return Err(format!("object variable {} cannot be marked inv or ps", n));
-                }
-                if !is_obj && !m.obj_part().is_empty() {
-                    return Err(format!("{} is not an object; only objects carry object marks", n));
-                }
                 // canonical, as in closed_ctx: the open type already names
                 // the earlier canonical variables
-                let key = (vs.clone(), ty, m, n.clone());
+                // a datum part is keyed by its datum too: the filler entry of
+                // `Trunc(C, -1)` and of `Trunc(C, -2)` have one type, but
+                // they are different entries
+                let tag = match &b.ty {
+                    Type::Datum(d, i, _) => {
+                        let (x, k) = match d {
+                            Datum::Trunc(x, l) => (x, format!("trunc {}", l)),
+                            Datum::Grpd(x, k) => (x, format!("grpd {}", k)),
+                            Datum::Inv(x) => (x, "inv".to_string()),
+                        };
+                        let x = self.expr(x)?;
+                        format!("{}\u{0}{} {} {:?}", n, k, i, x)
+                    }
+                    _ => format!("{}{}", n, tags.get(n).map(|s| s.as_str()).unwrap_or("")),
+                };
+                let key = (vs.clone(), ty, tag);
                 let v = match self.canon.get(&key) {
                     Some(&v) => v,
                     None => {
-                        let v = self.ck.st.fresh_var(n, ty, m);
+                        let v = self.ck.st.fresh_var(n, ty);
                         self.canon.insert(key, v);
                         v
                     }
@@ -396,97 +385,99 @@ impl Elab {
                 self.bind(n, t)?;
                 vs.push(v);
                 imp.push(b.implicit);
-                // S74: `(C : *)^{trunc n}` is the telescope C, fill_C (and
-                // ctr_C at n = −2); the filler is an implicit parameter, in
-                // scope as fill_C, supplied at each use by trunc_witness
-                if let (true, Some(tn)) = (is_obj, m.trunc) {
-                    let fty = self.ck.fill_ty(t, tn)?;
-                    let mut extra = vec![(format!("fill_{}", n), fty, false)];
-                    if tn == -2 {
-                        let cty = self.ck.ctr_ty(t);
-                        extra.push((format!("ctr_{}", n), cty, true));
-                    }
-                    let mut got = vec![];
-                    for (fname, fty, is_ctr) in extra {
-                        let key = (vs.clone(), fty, Marks::default(), fname.clone());
-                        let fv = match self.canon.get(&key) {
-                            Some(&fv) => fv,
-                            None => {
-                                let fv = self.ck.st.fresh_var(&fname, fty, Marks::default());
-                                self.canon.insert(key, fv);
-                                fv
-                            }
-                        };
-                        let ft = self.ck.st.var(fv);
-                        self.bind(&fname, ft)?;
-                        vs.push(fv);
-                        imp.push(true);
-                        self.ck.fill_of.insert(fv, (v, tn, is_ctr));
-                        got.push(ft);
-                    }
-                    self.ck.trunc_fill.insert(v, (tn, got[0], got.get(1).copied()));
-                }
-                // item 2: `(C : *)^{grpd 1}` carries the datum Inv(ev₁), the
-                // entries c_C : src ≡ tgt and d_C : |c_C| ≡ ev₁ (implicit)
-                if is_obj && m.grpd == Some(1) && self.datum_here {
-                    let cty = self.ck.grpd1_datum_tys(t, None)?;
-                    let cv = self.ck.st.fresh_var(&format!("c_{}", n), cty, Marks::default());
-                    let ct = self.ck.st.var(cv);
-                    vs.push(cv);
-                    imp.push(true);
-                    let dty = self.ck.grpd1_datum_tys(t, Some(ct))?;
-                    let dv = self.ck.st.fresh_var(&format!("d_{}", n), dty, Marks::default());
-                    let dt = self.ck.st.var(dv);
-                    vs.push(dv);
-                    imp.push(true);
-                    self.ck.grpd_datum.insert(v, (ct, dt));
-                    self.ck.grpd_param_of.insert(cv, (v, false));
-                    self.ck.grpd_param_of.insert(dv, (v, true));
-                }
-                // the label inv on x : a → b stands for the entries
-                // c_x : a ≡ b and d_x : |c_x| ≡ x (spec §4), implicit, filled
-                // at each use by Inv of the argument
-                if !is_obj && m.inv {
-                    let (b, a0, b0) = match self.ck.st.tyv(ty) {
-                        Ty::Arr(b, a0, b0) => (b, a0, b0),
-                        _ => return Err(format!("{} is labelled inv but is not an arrow", n)),
-                    };
-                    let cty = self.ck.st.ty(Ty::Eqv(b, a0, b0));
-                    let ckey = (vs.clone(), cty, Marks::default(), format!("c_{}", n));
-                    let cv = match self.canon.get(&ckey) {
-                        Some(&cv) => cv,
-                        None => {
-                            let cv = self.ck.st.fresh_var(&format!("c_{}", n), cty, Marks::default());
-                            self.canon.insert(ckey, cv);
-                            cv
-                        }
-                    };
-                    let ct = self.ck.st.var(cv);
-                    vs.push(cv);
-                    imp.push(true);
-                    let ac = self.ck.coh_abs(ct)?;
-                    let dty = self.ck.st.ty(Ty::Eqv(ty, ac, t));
-                    let dkey = (vs.clone(), dty, Marks::default(), format!("d_{}", n));
-                    let dv = match self.canon.get(&dkey) {
-                        Some(&dv) => dv,
-                        None => {
-                            let dv = self.ck.st.fresh_var(&format!("d_{}", n), dty, Marks::default());
-                            self.canon.insert(dkey, dv);
-                            dv
-                        }
-                    };
-                    let dt = self.ck.st.var(dv);
-                    vs.push(dv);
-                    imp.push(true);
-                    self.ck.inv_hyp2.insert(v, (ct, dt));
-                    self.ck.inv_bound.insert(cv);
-                    self.ck.inv_bound.insert(dv);
-                    self.ck.inv_param_of.insert(cv, (v, false));
-                    self.ck.inv_param_of.insert(dv, (v, true));
+                if let Type::Datum(d, i, base) = &b.ty {
+                    self.datum_bound(d, *i, base, t)?;
                 }
             }
         }
         Ok((vs, imp))
+    }
+
+    /// The type of part i of a datum binder named `base` (sheet §4, §6, §9)
+    fn datum_ty(&mut self, d: &Datum, i: usize, base: &str) -> R<TyId> {
+        let part = |me: &mut Self, s: &str| me.expr(&Expr::Id(format!("{}.{}", base, s), 0));
+        match d {
+            Datum::Inv(x) => {
+                let x = self.expr(x)?;
+                let tx = self.ck.infer(x)?;
+                let (b, a0, b0) = match self.ck.st.tyv(tx) {
+                    Ty::Arr(b, a0, b0) | Ty::Gap(_, b, a0, b0) => (b, a0, b0),
+                    _ => return Err("Inv(x): x is not an arrow or a cell".into()),
+                };
+                if i == 0 {
+                    return Ok(self.ck.st.ty(Ty::Eqv(b, a0, b0)));
+                }
+                let c = part(self, "c")?;
+                let ac = self.ck.coh_abs(c)?;
+                Ok(self.ck.st.ty(Ty::Eqv(tx, ac, x)))
+            }
+            Datum::Grpd(c, k) => {
+                if *k != 1 {
+                    return Err(format!("Grpd(C, {}): the checker builds the datum of grpd_k only at k = 1 (S94)", k));
+                }
+                if !self.datum_here {
+                    return Err("Grpd(C, 1) here: the datum is entries of a check's, a let's or a section's context".into());
+                }
+                let c = self.expr(c)?;
+                if i == 0 {
+                    return self.ck.grpd1_datum_tys(c, None);
+                }
+                let cc = part(self, "c")?;
+                self.ck.grpd1_datum_tys(c, Some(cc))
+            }
+            Datum::Trunc(c, n) => {
+                let c = self.expr(c)?;
+                if i == 0 { self.ck.fill_ty(c, *n) } else { Ok(self.ck.ctr_ty(c)) }
+            }
+        }
+    }
+
+    /// After the last part of a datum is bound: record it, so that Inv of
+    /// x, use₁ at C and the filler of C are read from these entries
+    fn datum_bound(&mut self, d: &Datum, i: usize, base: &str, t: TmId) -> R<()> {
+        let Tm::Var(pv) = self.ck.st.tmd(t).clone() else { return Err("internal: datum part".into()) };
+        let first = |me: &mut Self| me.expr(&Expr::Id(format!("{}.{}", base, d.parts()[0]), 0));
+        match d {
+            Datum::Inv(x) if i == 1 => {
+                let x = self.expr(x)?;
+                let Tm::Var(xv) = self.ck.st.tmd(x).clone() else {
+                    return Err("Inv(x) in a context: x is a variable of the context".into());
+                };
+                let c = first(self)?;
+                let Tm::Var(cv) = self.ck.st.tmd(c).clone() else { return Err("internal: datum part".into()) };
+                self.ck.inv_hyp2.insert(xv, (c, t));
+                self.ck.inv_bound.insert(cv);
+                self.ck.inv_bound.insert(pv);
+                self.ck.inv_param_of.insert(cv, (xv, false));
+                self.ck.inv_param_of.insert(pv, (xv, true));
+            }
+            Datum::Grpd(x, _) if i == 1 => {
+                let x = self.expr(x)?;
+                let Tm::Var(xv) = self.ck.st.tmd(x).clone() else {
+                    return Err("Grpd(C, 1) in a context: C is a variable of the context".into());
+                };
+                let c = first(self)?;
+                let Tm::Var(cv) = self.ck.st.tmd(c).clone() else { return Err("internal: datum part".into()) };
+                self.ck.grpd_datum.insert(xv, (c, t));
+                self.ck.grpd_param_of.insert(cv, (xv, false));
+                self.ck.grpd_param_of.insert(pv, (xv, true));
+            }
+            Datum::Trunc(x, n) => {
+                let x = self.expr(x)?;
+                let Tm::Var(xv) = self.ck.st.tmd(x).clone() else {
+                    return Err("Trunc(C, n) in a context: C is a variable of the context".into());
+                };
+                self.ck.fill_of.insert(pv, (xv, *n, i == 1));
+                let last = i + 1 == d.parts().len();
+                if last {
+                    let f = first(self)?;
+                    let ctr = if *n == -2 { Some(t) } else { None };
+                    self.ck.trunc_fill.insert(xv, (*n, f, ctr));
+                }
+            }
+            _ => {}
+        }
+        Ok(())
     }
 
     /// Elaborate a closed context (coherence heads, diagrams): returns the
@@ -512,8 +503,8 @@ impl Elab {
             if let Some(x) = me.lim_expand(nm, t, tgt, es, names, vs)? {
                 return x.ok_or_else(|| format!("signature entry {} is a map, not a cell", nm));
             }
-            let v = me.ck.st.fresh_var(nm, t, Marks::default());
-            es.push(Entry { ty: me.ck.st.close_ty(t, vs), marks: Marks::default() });
+            let v = me.ck.st.fresh_var(nm, t);
+            es.push(Entry { ty: me.ck.st.close_ty(t, vs) });
             names.push(nm.to_string());
             vs.push(v);
             Ok(me.ck.st.var(v))
@@ -646,8 +637,8 @@ impl Elab {
                     Some(Some(x)) => self.bind(&sub, x)?,
                     Some(None) => {}
                     None => {
-                        let x = self.ck.st.fresh_var(&sub, ct, Marks::default());
-                        es.push(Entry { ty: self.ck.st.close_ty(ct, vs), marks: Marks::default() });
+                        let x = self.ck.st.fresh_var(&sub, ct);
+                        es.push(Entry { ty: self.ck.st.close_ty(ct, vs) });
                         names.push(sub.clone());
                         vs.push(x);
                         let x = self.ck.st.var(x);
@@ -684,8 +675,8 @@ impl Elab {
             return Ok(None);
         }
         let push = |me: &mut Self, nm: &str, t: TyId, es: &mut Vec<Entry>, names: &mut Vec<String>, vs: &mut Vec<VarId>| -> TmId {
-            let x = me.ck.st.fresh_var(nm, t, Marks::default());
-            es.push(Entry { ty: me.ck.st.close_ty(t, vs), marks: Marks::default() });
+            let x = me.ck.st.fresh_var(nm, t);
+            es.push(Entry { ty: me.ck.st.close_ty(t, vs) });
             names.push(nm.to_string());
             vs.push(x);
             me.ck.st.var(x)
@@ -716,6 +707,7 @@ impl Elab {
     }
 
     fn closed_ctx(&mut self, ctx: &[Binder], lim: bool) -> R<(Vec<Entry>, Vec<String>, HashMap<VarId, TmId>)> {
+        let tags = Self::data_tags(ctx);
         let saved = std::mem::take(&mut self.scopes);
         self.scopes.push(HashMap::new());
         let res = (|| -> R<(Vec<Entry>, Vec<String>, HashMap<VarId, TmId>)> {
@@ -727,15 +719,14 @@ impl Elab {
                 for n in &b.names {
                     let ty = self.ty(&b.ty)?;
                     self.ck.check_ty(ty)?;
-                    let m = marks_of(&b.marks);
                     let mut memo = HashMap::new();
                     let lty = self.ck.st.subst_ty(ty, &map, &mut memo);
                     // keyed by the earlier (canonical) variables themselves
-                    let key = (vs.clone(), lty, m, n.clone());
+                    let key = (vs.clone(), lty, format!("{}{}", n, tags.get(n).map(|s| s.as_str()).unwrap_or("")));
                     let v = match self.canon.get(&key) {
                         Some(&v) => v,
                         None => {
-                            let v = self.ck.st.fresh_var(n, ty, m);
+                            let v = self.ck.st.fresh_var(n, ty);
                             self.canon.insert(key, v);
                             v
                         }
@@ -743,7 +734,7 @@ impl Elab {
                     vs.push(v);
                     let t = self.ck.st.var(v);
                     self.bind(n, t)?;
-                    es.push(Entry { ty: lty, marks: m });
+                    es.push(Entry { ty: lty });
                     names.push(n.clone());
                     let l = self.ck.st.lvl(map.len() as u32);
                     map.insert(v, l);
@@ -779,6 +770,7 @@ impl Elab {
                 self.ck.sig_mor_ty(b, &sg, &tau, &h, *i)
             }
             Type::Part(t, n, i) => Ok(self.star_ty(t, n, *i)?.0),
+            Type::Datum(d, i, n) => self.datum_ty(d, *i, n),
             Type::Of(e) => {
                 let t = self.expr(e)?;
                 self.ck.infer(t)
@@ -834,11 +826,11 @@ impl Elab {
             self.scopes.push(HashMap::new());
             let c = (|| -> R<TyId> {
                 let tu = self.ck.infer(u)?;
-                let y = self.ck.st.fresh_var(&binders[0][0], tu, Marks::default());
+                let y = self.ck.st.fresh_var(&binders[0][0], tu);
                 let yt = self.ck.st.var(y);
                 self.bind(&binders[0][0], yt)?;
                 let tc = self.ck.eqt(tu, u, yt);
-                let c = self.ck.st.fresh_var(&binders[0][1], tc, Marks::default());
+                let c = self.ck.st.fresh_var(&binders[0][1], tc);
                 let ct = self.ck.st.var(c);
                 self.bind(&binders[0][1], ct)?;
                 let g = self.ty(cty)?;
@@ -975,7 +967,7 @@ impl Elab {
                 let mut tt: Vec<TmId> = vec![];
                 for k in 0..n {
                     let ty = if es[k].ty == star { star } else { self.ck.st.open_ty(es[k].ty, &tt) };
-                    let v = self.ck.st.fresh_var(&binders[0][k], ty, Marks::default());
+                    let v = self.ck.st.fresh_var(&binders[0][k], ty);
                     let t = self.ck.st.var(v);
                     self.bind(&binders[0][k], t)?;
                     blk.push(v);
@@ -995,7 +987,7 @@ impl Elab {
             }
             for k in 0..m {
                 let ty = self.ck.sig_mor_ty(b, &src, &tgt, &ht, k)?;
-                let v = self.ck.st.fresh_var(&hn[k], ty, Marks::default());
+                let v = self.ck.st.fresh_var(&hn[k], ty);
                 let t = self.ck.st.var(v);
                 self.bind(&hn[k], t)?;
                 blk.push(v);
@@ -1492,54 +1484,6 @@ impl Elab {
         Ok(m)
     }
 
-    /// The evidence node for t from an evidence expression (S85).
-    fn ev_expr(&mut self, t: TmId, e: &Expr) -> R<TmId> {
-        let mk = |me: &mut Self, k: EvK, a: Vec<TmId>| me.ck.st.tm(Tm::Ev(t, k, a));
-        match e {
-            Expr::Id(n, _) if n == "bang" => Ok(mk(self, EvK::Bang, vec![])),
-            Expr::App(n, g, _) if n == "intro" => {
-                if g.len() != 6 || g.iter().any(|x| x.len() != 1) {
-                    return Err("intro(s; s′; l; r; e_l; e_r)".into());
-                }
-                let s = self.expr(&g[0][0])?;
-                let s2 = self.expr(&g[1][0])?;
-                let l = self.expr(&g[2][0])?;
-                let r = self.expr(&g[3][0])?;
-                let el = self.ev_expr(l, &g[4][0])?;
-                let er = self.ev_expr(r, &g[5][0])?;
-                Ok(mk(self, EvK::Intro, vec![s, s2, el, er]))
-            }
-            Expr::App(n, g, _) if n == "can" => {
-                let Tm::Coh(_, args) = self.ck.st.tmd(t).clone() else {
-                    return Err("can(…) is evidence for a coherence application".into());
-                };
-                let es: Vec<&Expr> = g.iter().flatten().collect();
-                if es.len() != args.len() {
-                    return Err(format!("can(…) takes one evidence per argument ({}), bang for none", args.len()));
-                }
-                let mut a = vec![];
-                for (i, x) in es.iter().enumerate() {
-                    a.push(match x {
-                        Expr::Id(n, _) if n == "bang" => args[i],
-                        _ => self.ev_expr(args[i], x)?,
-                    });
-                }
-                Ok(mk(self, EvK::Can, a))
-            }
-            Expr::App(n, g, _) if n == "dinv" || n == "dlam" || n == "drho" => {
-                if g.len() != 2 || g.iter().any(|x| x.len() != 1) {
-                    return Err(format!("{}(x; e)", n));
-                }
-                let x = self.expr(&g[0][0])?;
-                let ex = self.ev_expr(x, &g[1][0])?;
-                let k = match n.as_str() { "dinv" => EvK::DInv, "dlam" => EvK::DLam, _ => EvK::DRho };
-                Ok(mk(self, k, vec![ex]))
-            }
-            _ => Err("evidence: bang, intro(…), can(…), dinv(x; e), dlam(x; e), drho(x; e) (rel and clock are not in this slice)".into()),
-        }
-    }
-
-
     fn exprs(&mut self, es: &[Expr]) -> R<Vec<TmId>> {
         if let Some(l) = self.with_parts(es) {
             return l.iter().map(|e| self.expr(e)).collect();
@@ -1575,7 +1519,7 @@ impl Elab {
             Expr::Lim(ctx, args) => {
                 let (es, names, _) = self.closed_ctx(ctx, true)?;
                 let star = self.ck.st.star;
-                if es.iter().all(|e| e.ty == star && e.marks == Marks::default()) {
+                if es.iter().all(|e| e.ty == star) {
                     // rebuild item 4, slice 1: a discrete limit is the cone
                     // Last{ (W : *) (a_v : W -> A_v) … } (sheet §6)
                     let th = self.exprs(args)?;
@@ -1585,7 +1529,7 @@ impl Elab {
                     let b = self.ck.cone_brep(&th, &names)?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
                 }
-                if es.iter().all(|e| e.marks == Marks::default() && (e.ty == star || matches!(self.ck.st.tyd(e.ty), Ty::Arr(a0, _, _) if *a0 == star))) {
+                if es.iter().all(|e| (e.ty == star || matches!(self.ck.st.tyd(e.ty), Ty::Arr(a0, _, _) if *a0 == star))) {
                     // slice 2: a diagram with lax arrows is the cone with a
                     // cell entry per arrow
                     let th = self.exprs(args)?;
@@ -1594,11 +1538,11 @@ impl Elab {
                     }
                     let c = self.ck.st.ctxs.intern(es.clone());
                     self.ck.st.name_ctx(c, names.clone());
-self.ck.check_sub(c, &th, false)?;
+                    self.ck.check_sub(c, &th)?;
                     let b = self.ck.cone_brep_arrows(&es, &th, &names)?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
                 }
-                Err("Lim{ Θ | θ }: a diagram with marked entries or 2-cells is not a cone of the sheet yet (slice 4 of checker-lim-mu-retirement.md)".into())
+                Err("Lim{ Θ | θ }: a diagram with data in its entries or 2-cells is not a cone of the sheet yet (slice 4 of checker-lim-mu-retirement.md)".into())
             }
             Expr::Sig(last, ctx) => {
                 self.scopes.push(HashMap::new());
@@ -1620,10 +1564,9 @@ self.ck.check_sub(c, &th, false)?;
                                 }
                                 t => self.ty(t)?,
                             };
-                            let m = marks_of(&b.marks);
                             // sheet §6: in a first signature an entry with a `lim`
                             // target is notation for the entries of a map into it
-                            if *last == Some(false) && m.is_empty() && !matches!(b.ty, Type::Part(..)) {
+                            if *last == Some(false) && !matches!(b.ty, Type::Part(..) | Type::Datum(..)) {
                                 let tgt = match &b.ty {
                                     Type::Arr(_, t) | Type::Multi(_, t) => Some(t),
                                     _ => None,
@@ -1635,10 +1578,10 @@ self.ck.check_sub(c, &th, false)?;
                                     continue;
                                 }
                             }
-                            let v = self.ck.st.fresh_var(n, ty, m);
+                            let v = self.ck.st.fresh_var(n, ty);
                             let t = self.ck.st.var(v);
                             self.bind(n, t)?;
-                            es.push(Entry { ty: self.ck.st.close_ty(ty, &vs), marks: m });
+                            es.push(Entry { ty: self.ck.st.close_ty(ty, &vs) });
                             names.push(n.clone());
                             vs.push(v);
                         }
@@ -1668,7 +1611,7 @@ self.ck.check_sub(c, &th, false)?;
             }
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
             Expr::Mu(ctx) if self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(Some(false), ctx.clone())),
-            Expr::Mu(_) => Err("Mu{ Δ }: this Δ is not a first structure of the sheet yet (marks, cell entries, sources that are limits or cotensors of X, multimap entries: slice 5 of checker-lim-mu-retirement.md); write it as a signature".into()),
+            Expr::Mu(_) => Err("Mu{ Δ }: this Δ is not a first structure of the sheet yet (data, cell entries, sources that are limits or cotensors of X, multimap entries: slice 5 of checker-lim-mu-retirement.md); write it as a signature".into()),
             Expr::Sub(n, args, line) => {
                 if let Some(m) = self.notation.get(n) {
                     return Err(format!("line {}: {}", line, m));
@@ -1730,20 +1673,6 @@ self.ck.check_sub(c, &th, false)?;
                     "inv_lam" => DesKind::Lam,
                     _ => DesKind::Rho,
                 };
-                // (DES) at inv-intro evidence: the data are its components
-                // (spec §3.7: linv(e) := s, rinv(e) := s′, λ(e) := l, ρ(e) := r)
-                if let Tm::Ev(_, EvK::Intro, p) = self.ck.st.tmd(x).clone() {
-                    // the kernel checks the evidence before its data are used
-                    self.ck.infer(x)?;
-                    let sub = |me: &Self, y: TmId| match me.ck.st.tmd(y) { Tm::Ev(z, _, _) => *z, _ => y };
-                    return Ok(match k {
-                        DesKind::L => p[0],
-                        DesKind::R => p[1],
-                        DesKind::Lam => sub(self, p[2]),
-                        DesKind::Rho => sub(self, p[3]),
-                        DesKind::GivC | DesKind::GivD => return Err("c⟨…⟩ and d⟨…⟩ are not surface syntax".into()),
-                    });
-                }
                 return Ok(self.ck.des(k, x)?);
             }
             // refl(a) and |c| = abs(c): definitions, each a coherence
@@ -1765,45 +1694,6 @@ self.ck.check_sub(c, &th, false)?;
                     v.push(self.expr(x)?);
                 }
                 return self.ck.eqv_op(v[0], v[1], v[2], v[3], v[4], n == "eqvo");
-            }
-            // FULL-uni with its inv premise met by evidence (spec §3.3, S85):
-            // uniby(F; h; e) and epsby(F; h; e), e evidence for c(w ; h) at
-            // the generic point w : ⊤ → W, which e may name as `w`
-            "uniby" | "epsby" => {
-                one(g, 3)?;
-                let f = self.expr(&g[0][0])?;
-                let h = self.expr(&g[1][0])?;
-                let (_, _, body) = self.ck.cm_parts(f)?;
-                let Some(c) = body else { return Err(format!("{}: evidence at a premise is for FULL", n)) };
-                let th = self.ck.infer(h)?;
-                let w = match self.ck.st.tyv(th) {
-                    Ty::Arr(_, w, _) => w,
-                    _ => return Err(format!("{}: h must be a map", n)),
-                };
-                let top = self.ck.top_obj();
-                let wt = self.ck.map_ty(top, w);
-                let wv = self.ck.st.fresh_var("w", wt, Marks::default());
-                let wtm = self.ck.st.var(wv);
-                let p = self.ck.comp(wtm, h)?;
-                let cp = self.ck.st.open_tm(c, &[p]);
-                self.scopes.push(HashMap::new());
-                let r = (|| -> R<TmId> {
-                    self.bind("w", wtm)?;
-                    self.ev_expr(cp, &g[2][0])
-                })();
-                self.scopes.pop();
-                let ev = r?;
-                let evb = self.ck.st.close_tm(ev, &[wv]);
-                let k = if n == "uniby" { Cmp::Uni } else { Cmp::Eps(false) };
-                return Ok(self.ck.st.tm(Tm::Cm(k, vec![f, h], Some(evb))));
-            }
-            // evidence (spec §3.7, S85): by(t; e), e ::= bang | intro(s; s′; l; r;
-            // e_l; e_r) | can(e₁, …, e_n) (bang for an argument left as is) |
-            // dinv(x; e) | dlam(x; e) | drho(x; e)
-            "by" => {
-                one(g, 2)?;
-                let t = self.expr(&g[0][0])?;
-                return self.ev_expr(t, &g[1][0]);
             }
             // chapter 8 (multimaps)
             "tensor" | "lres" | "rres" | "mpair" | "evl" | "evr" | "tt" => {
@@ -1898,50 +1788,6 @@ self.ck.check_sub(c, &th, false)?;
                 }
                 let k = if n == "cutc" { Mm::CutC(row) } else { Mm::CutE(row) };
                 return Ok(self.ck.st.tm(Tm::MM(k, vec![b])));
-            }
-            // FULL and SUB (spec §6.8, §6.9)
-            "Full#" => {
-                one(g, 4)?;
-                let l = self.expr(&g[0][0])?;
-                let x = match &g[1][0] {
-                    Expr::Id(x, _) => x.clone(),
-                    _ => unreachable!(),
-                };
-                let ms = dec_marks(&g[3])?;
-                let top = self.ck.top_obj();
-                let xt = self.ck.map_ty(top, l);
-                let xv = self.ck.st.fresh_var(&x, xt, Marks::default());
-                let xtm = self.ck.st.var(xv);
-                self.scopes.push(HashMap::new());
-                let r = (|| -> R<TmId> {
-                    self.bind(&x, xtm)?;
-                    self.expr(&g[2][0])
-                })();
-                self.scopes.pop();
-                let c = self.ck.st.close_tm(r?, &[xv]);
-                return Ok(self.ck.st.tm(Tm::Cm(Cmp::Full(ms), vec![l], Some(c))));
-            }
-            "Sub#" => {
-                return Err(format!(
-                    "line {}: SUB is not a kernel former (the spec's Core(Y) is a derived limit term, notes/groupoid-core.md); the checker no longer accepts Sub{{…}}",
-                    _line
-                ));
-            }
-            "iota" | "uni" | "eps" | "epsinv" | "etaf" | "etafinv" | "lift" | "liftE" => {
-                let ar = match n {
-                    "iota" => 1,
-                    "lift" | "liftE" => 4,
-                    _ => 2,
-                };
-                one(g, ar)?;
-                let mut a = vec![];
-                for gr in g {
-                    if gr.len() != 1 {
-                        return Err(format!("{}: one argument per ';'-group", n));
-                    }
-                    a.push(self.expr(&gr[0])?);
-                }
-                return self.ck.cm_surface(n, a);
             }
             // sheet §6 (form): the carrier U at X, and υ at an entry e
             "car" | "ups" => {
@@ -2422,7 +2268,7 @@ self.ck.check_sub(c, &th, false)?;
                 let mut copy: Vec<VarId> = vec![];
                 for p in &params {
                     let vi = self.ck.st.vars[*p as usize].clone();
-                    let q = self.ck.st.fresh_var(&vi.name, vi.ty, vi.marks);
+                    let q = self.ck.st.fresh_var(&vi.name, vi.ty);
                     copy.push(q);
                     let qt = self.ck.st.var(q);
                     ren.insert(*p, qt);
@@ -2548,7 +2394,7 @@ self.ck.check_sub(c, &th, false)?;
         let mut copy: Vec<VarId> = vec![];
         for p in &params {
             let vi = self.ck.st.vars[*p as usize].clone();
-            let q = self.ck.st.fresh_var(&vi.name, vi.ty, vi.marks);
+            let q = self.ck.st.fresh_var(&vi.name, vi.ty);
             copy.push(q);
             let qt = self.ck.st.var(q);
             ren.insert(*p, qt);
@@ -3114,8 +2960,8 @@ self.ck.check_sub(c, &th, false)?;
     }
 
     /// slice 5: whether a `Mu{…}` is in the class built on the sheet: one
-    /// carrier X, then unmarked operations S → X with S X or a fixed object.
-    /// Any other Δ keeps the old former (marks, cell entries, sources that
+    /// carrier X, then operations S → X with S X or a fixed object.
+    /// Any other Δ is refused (data, cell entries, sources that
     /// are limits or cotensors of X, multimap entries).
     fn mu_on_sheet(&mut self, ctx: &[Binder]) -> R<bool> {
         self.scopes.push(HashMap::new());
@@ -3124,7 +2970,7 @@ self.ck.check_sub(c, &th, false)?;
             let mut xv: Option<TmId> = None;
             let mut fixed_pts: Vec<TmId> = Vec::new();
             for b in ctx {
-                if !b.marks.is_empty() {
+                if matches!(b.ty, Type::Datum(..)) {
                     return Ok(false);
                 }
                 for n in &b.names {
@@ -3140,7 +2986,7 @@ self.ck.check_sub(c, &th, false)?;
                         let Tm::Var(xvv) = self.ck.st.tmd(x).clone() else { return Ok(false) };
                         if base != self.ck.st.star && fixed_pts.contains(&s) && fixed_pts.contains(&t) {
                             // a cell entry between points with fixed sources
-                            let v = self.ck.st.fresh_var(n, ty, Marks::default());
+                            let v = self.ck.st.fresh_var(n, ty);
                             let tv = self.ck.st.var(v);
                             self.bind(n, tv)?;
                             continue;
@@ -3167,7 +3013,7 @@ self.ck.check_sub(c, &th, false)?;
                         },
                         _ => false,
                     };
-                    let v = self.ck.st.fresh_var(n, ty, Marks::default());
+                    let v = self.ck.st.fresh_var(n, ty);
                     let t = self.ck.st.var(v);
                     self.bind(n, t)?;
                     if fixed_src {
@@ -3607,7 +3453,6 @@ self.ck.check_sub(c, &th, false)?;
         if self.ck.st.vars[cv as usize].ty != self.ck.st.star {
             return Err("the first parameter is not an object".into());
         }
-        let cm = self.ck.st.vars[cv as usize].marks.clone();
         let c = self.ck.st.var(cv);
         let fty = self.ck.st.vars[fv as usize].ty;
         let mut found = None;
@@ -3617,10 +3462,6 @@ self.ck.check_sub(c, &th, false)?;
             }
         }
         let Some(d) = found else { return Err("the second parameter is not a filler over P_{d+2}(C) (d = −1, 0)".into()) };
-        let g = std::cmp::max(d + 1, 1) as u32;
-        if cm.trunc.is_some() || cm.inv || cm.ps || cm.linv.is_some() || cm.grpd.map_or(false, |k| k < g) {
-            return Err(format!("C may carry at most the mark grpd {} (what trunc {} gives)", g, d));
-        }
         let bt = self.ck.infer(body)?;
         if bt != self.ck.fill_ty(c, d + 1)? {
             return Err(format!("its type is not the filler at level {}", d + 1));
@@ -3670,13 +3511,7 @@ self.ck.check_sub(c, &th, false)?;
                 self.item_datum.insert(format!("{}:{}", self.file, line), d);
             }
         }
-        if self.lint && res.is_ok() && !expect_fail {
-            self.lint_item(it, &name, line);
-        }
         let sweep_now = self.sweep && res.is_ok() && !expect_fail;
-        if self.infer && res.is_ok() && !expect_fail {
-            self.infer_item(it, &name, line);
-        }
         let elapsed = t0.elapsed();
         let (ok, msg, term, ty) = match res {
             Ok((t, ty)) => (!expect_fail, if expect_fail { "accepted, but expected to fail".to_string() } else { self.item_note.take().unwrap_or_default() }, t, ty),
@@ -3717,7 +3552,7 @@ self.ck.check_sub(c, &th, false)?;
         for (_, c) in &self.sections {
             for b in c {
                 for n in &b.names {
-                    sec.push(Binder { names: vec![n.clone()], ty: b.ty.clone(), marks: b.marks.clone(), implicit: true });
+                    sec.push(Binder { names: vec![n.clone()], ty: b.ty.clone(), implicit: true });
                 }
             }
         }
@@ -3740,6 +3575,22 @@ self.ck.check_sub(c, &th, false)?;
                 idents_ty(&sec[i].ty, &mut used);
             }
         }
+        // the data of an included assumption come with it: its `Inv(x)`,
+        // `Grpd(C, k)` and `Trunc(C, n)` entries (what a mark on it said)
+        for i in 0..sec.len() {
+            if let Type::Datum(d, _, _) = &sec[i].ty {
+                let x = match d {
+                    Datum::Inv(x) | Datum::Grpd(x, _) | Datum::Trunc(x, _) => x,
+                };
+                if let Expr::Id(n, _) = x {
+                    if let Some(j) = sec.iter().position(|b| &b.names[0] == n) {
+                        if keep[j] {
+                            keep[i] = true;
+                        }
+                    }
+                }
+            }
+        }
         let mut nctx: Vec<Binder> = sec.into_iter().zip(keep).filter(|(_, k)| *k).map(|(b, _)| b).collect();
         nctx.extend(ctx.iter().cloned());
         match it {
@@ -3749,9 +3600,6 @@ self.ck.check_sub(c, &th, false)?;
         }
     }
 
-    /// Try each written mark of a passing item: drop it, or weaken an
-    /// object mark one step (grpd k → k + 1, trunc n → n + 1). Records each
-    /// mark the item still checks without.
     /// S73(a) measurement: replace each application of a named coherence
     /// head in a passing item's body by a hole, one at a time, and record
     /// whether the item still checks with the hole filled.
@@ -3847,239 +3695,15 @@ self.ck.check_sub(c, &th, false)?;
         }
     }
 
-    fn lint_item(&mut self, it: &Item, name: &str, line: usize) {
-        let ctx = match it {
-            Item::Check { ctx, .. } | Item::Let { ctx, .. } => ctx.clone(),
-            _ => return,
-        };
-        // one binder per name, so a mark is tried per variable
-        let mut split: Vec<Binder> = vec![];
-        for b in &ctx {
-            for n in &b.names {
-                split.push(Binder { names: vec![n.clone()], ty: b.ty.clone(), marks: b.marks.clone(), implicit: b.implicit });
-            }
-        }
-        let saved_def = if let Item::Let { name: ln, .. } = it { self.defs.remove(ln).map(|d| (ln.clone(), d)) } else { None };
-        for bi in 0..split.len() {
-            for mi in 0..split[bi].marks.len() {
-                let atom = split[bi].marks[mi].clone();
-                let mut cands: Vec<(Option<MarkAtom>, String)> = vec![(None, "dropped".into())];
-                match atom {
-                    MarkAtom::Grpd(k) => cands.insert(0, (Some(MarkAtom::Grpd(k + 1)), format!("weakened to grpd {}", k + 1))),
-                    MarkAtom::Trunc(n) => cands.insert(0, (Some(MarkAtom::Trunc(n + 1)), format!("weakened to trunc {}", n + 1))),
-                    _ => {}
-                }
-                let mut verdict = None;
-                for (rep, what) in cands {
-                    let mut c2 = split.clone();
-                    match rep {
-                        Some(a) => c2[bi].marks[mi] = a,
-                        None => {
-                            c2[bi].marks.remove(mi);
-                        }
-                    }
-                    let it2 = match it {
-                        Item::Check { ty, body, line, label, .. } => Item::Check { ctx: c2, ty: ty.clone(), body: body.clone(), line: *line, expect_fail: false, label: label.clone() },
-                        Item::Let { name, ty, body, line, .. } => Item::Let { name: name.clone(), ctx: c2, ty: ty.clone(), body: body.clone(), line: *line },
-                        _ => unreachable!(),
-                    };
-                    let ok = self.item_inner(&it2).is_ok();
-                    if let Item::Let { name: ln, .. } = it {
-                        self.defs.remove(ln);
-                    }
-                    if ok {
-                        verdict = Some(what);
-                    } else {
-                        break;
-                    }
-                }
-                if let Some(what) = verdict {
-                    self.lint_out.push(format!("{}:{} {}: mark {:?} on {} can be {}", self.file, line, name, atom, split[bi].names[0], what));
-                }
-            }
-        }
-        self.pending_check = None;
-        if let Some((ln, d)) = saved_def {
-            self.defs.insert(ln, d);
-        }
-    }
-
-    /// Q3.3 option B, simulated: forget the written cell marks and the
-    /// grpd/trunc marks of a passing check, start from the strongest
-    /// assignment (every cell inv, every object grpd 1 and trunc -2), and
-    /// lower one mark one step at a time while the check still passes. Each
-    /// order of lowering ends at a minimal assignment; several orders are
-    /// tried, and the distinct minimal assignments found are reported.
-    fn infer_item(&mut self, it: &Item, name: &str, line: usize) {
-        let (ctx, ty, body, label) = match it {
-            Item::Check { ctx, ty, body, label, .. } => (ctx.clone(), ty.clone(), body.clone(), label.clone()),
-            _ => return,
-        };
-        let mut vars: Vec<(String, Type, bool, Vec<MarkAtom>)> = vec![]; // name, type, implicit, kept (linv) marks
-        for b in &ctx {
-            for n in &b.names {
-                let keep: Vec<MarkAtom> = b.marks.iter().filter(|a| matches!(a, MarkAtom::Linv(_))).cloned().collect();
-                vars.push((n.clone(), b.ty.clone(), b.implicit, keep));
-            }
-        }
-        // levels: cells 0 = inv, 1 = ps, 2 = none; objects grpd 1..3 then none (lv 0..2, 3), trunc -2..2 then none (5)
-        let is_obj: Vec<bool> = vars.iter().map(|v| matches!(v.1, Type::Star)).collect();
-        // atoms: (var, kind) with kind 0 = cell, 1 = grpd, 2 = trunc; 400 random descents
-        let mut atoms: Vec<(usize, u8)> = vec![];
-        for (i, o) in is_obj.iter().enumerate() {
-            if *o {
-                atoms.push((i, 1));
-                atoms.push((i, 2));
-            } else {
-                atoms.push((i, 0));
-            }
-        }
-        let bottom = |k: u8| -> u32 { match k { 0 => 2, 1 => 3, _ => 5 } };
-        let render = |lv: &[u32]| -> Vec<Binder> {
-            let mut out = vec![];
-            for (i, v) in vars.iter().enumerate() {
-                let mut ms = v.3.clone();
-                for (j, &(vi, k)) in atoms.iter().enumerate() {
-                    if vi != i || lv[j] == bottom(k) {
-                        continue;
-                    }
-                    ms.push(match k {
-                        0 => if lv[j] == 0 { MarkAtom::Inv } else { MarkAtom::Ps },
-                        1 => MarkAtom::Grpd(lv[j] + 1),
-                        _ => MarkAtom::Trunc(lv[j] as i32 - 2),
-                    });
-                }
-                out.push(Binder { names: vec![v.0.clone()], ty: v.1.clone(), marks: ms, implicit: v.2 });
-            }
-            out
-        };
-        let show = |lv: &[u32]| -> String {
-            let mut parts = vec![];
-            for (j, &(vi, k)) in atoms.iter().enumerate() {
-                if lv[j] == bottom(k) {
-                    continue;
-                }
-                // a grpd entailed by the same object's trunc is not shown
-                if k == 1 {
-                    if let Some(jt) = atoms.iter().position(|&(w, kk)| w == vi && kk == 2) {
-                        if lv[jt] != bottom(2) && (lv[jt] as i32 - 2 + 1).max(1) as u32 <= lv[j] + 1 {
-                            continue;
-                        }
-                    }
-                }
-                let m = match k {
-                    0 => if lv[j] == 0 { "inv".to_string() } else { "ps".to_string() },
-                    1 => format!("grpd {}", lv[j] + 1),
-                    _ => format!("trunc {}", lv[j] as i32 - 2),
-                };
-                parts.push(format!("{}^{}", vars[vi].0, m));
-            }
-            if parts.is_empty() { "no marks".into() } else { parts.join(" ") }
-        };
-        let closed_of = |lv: &[u32], var: usize| -> Marks {
-            let mut ms = vec![];
-            for (j, &(vi, k)) in atoms.iter().enumerate() {
-                if vi != var || lv[j] == bottom(k) {
-                    continue;
-                }
-                ms.push(match k {
-                    0 => if lv[j] == 0 { MarkAtom::Inv } else { MarkAtom::Ps },
-                    1 => MarkAtom::Grpd(lv[j] + 1),
-                    _ => MarkAtom::Trunc(lv[j] as i32 - 2),
-                });
-            }
-            marks_of(&ms).close_obj()
-        };
-        let try_lv = |el: &mut Elab, lv: &[u32]| -> bool {
-            let it2 = Item::Check { ctx: render(lv), ty: ty.clone(), body: body.clone(), line, expect_fail: false, label: label.clone() };
-            el.item_inner(&it2).is_ok()
-        };
-        let top: Vec<u32> = vec![0; atoms.len()];
-        if !try_lv(self, &top) {
-            self.lint_out.push(format!("{}:{} {}: infer: fails even with every mark", self.file, line, name));
-            self.pending_check = None;
-            return;
-        }
-        // random single-step descent: at each step, try the weakening moves
-        // (one atom one step, changing the closed marking) in random order
-        // and take the first that passes; stop when none does. By
-        // monotonicity of the rules, the end point is a minimal element of
-        // the entailment order. Different seeds find different minima.
-        let n = atoms.len();
-        let mut seed: u64 = 0x9e3779b97f4a7c15 ^ (line as u64);
-        let mut rnd = move || {
-            seed ^= seed << 13;
-            seed ^= seed >> 7;
-            seed ^= seed << 17;
-            seed
-        };
-        let mut found: Vec<Vec<u32>> = vec![];
-        for _run in 0..400 {
-            let mut lv = top.clone();
-            loop {
-                let mut moves: Vec<usize> = (0..n).filter(|&j| lv[j] < bottom(atoms[j].1)).collect();
-                for i in (1..moves.len()).rev() {
-                    let r = (rnd() % (i as u64 + 1)) as usize;
-                    moves.swap(i, r);
-                }
-                let mut moved = false;
-                for j in moves {
-                    let before = closed_of(&lv, atoms[j].0);
-                    lv[j] += 1;
-                    if closed_of(&lv, atoms[j].0) != before && try_lv(self, &lv) {
-                        moved = true;
-                        break;
-                    }
-                    lv[j] -= 1;
-                }
-                if !moved {
-                    break;
-                }
-            }
-            if !found.contains(&lv) {
-                found.push(lv);
-            }
-        }
-        // keep the minimal ones in the entailment order (inv ⇒ ps; §3.2 for objects)
-        let geq = |a: &Vec<u32>, b: &Vec<u32>| -> bool {
-            (0..vars.len()).all(|v| {
-                let (ma, mb) = (closed_of(a, v), closed_of(b, v));
-                let cell = |m: &Marks| if m.inv { 2 } else if m.ps { 1 } else { 0 };
-                cell(&ma) >= cell(&mb) && ma.entails_obj(&mb.obj_part())
-            })
-        };
-        let all = found.clone();
-        found.retain(|a| !all.iter().any(|b| b != a && geq(a, b) && !geq(b, a)));
-        let written: Vec<String> = ctx
-            .iter()
-            .flat_map(|b| b.names.iter().map(move |n| (n, b)))
-            .flat_map(|(n, b)| b.marks.iter().filter(|a| !matches!(a, MarkAtom::Linv(_))).map(move |a| format!("{}^{:?}", n, a)))
-            .collect();
-        let shown: Vec<String> = found.iter().map(|l| show(l)).collect();
-        self.lint_out.push(format!(
-            "{}:{} {}: infer: {} minimal assignment(s): [{}]; written: [{}]",
-            self.file,
-            line,
-            name,
-            found.len(),
-            shown.join("] or ["),
-            written.join(" ")
-        ));
-        self.pending_check = None;
-    }
-
     fn item_inner(&mut self, it: &Item) -> R<(Option<TmId>, Option<TyId>)> {
         match it {
             Item::Con { name, ctx, ty, body, .. } => self.con(name, ctx, ty, body),
             Item::Symbol { name, ctx, ty, .. } => self.symbol(name, ctx, ty),
             Item::Coh { name, ctx, ty, disp, .. } => {
-                // review D-1: grpd_k is data (entries of a check's or a let's
-                // context), and a coherence's context is a pasting context,
-                // so it has no place for them. (trunc n on a coherence's
-                // context is still the old probe of the mark decision, used
-                // in vignettes 04, 05, 06, 12, 22, 30: item 2, trunc n.)
-                if let Some(b) = ctx.iter().find(|b| b.marks.iter().any(|m| matches!(m, MarkAtom::Grpd(_)))) {
-                    return Err(format!("{} is labelled grpd in a coherence's context; grpd_k is data, which a pasting context has no entries for (put it in a check or a let)", b.names.join(" ")));
+                // review D-1: grpd_k and trunc n are data, and a coherence's
+                // context is a pasting context, so it has no place for them
+                if let Some(b) = ctx.iter().find(|b| matches!(b.ty, Type::Datum(Datum::Grpd(..) | Datum::Trunc(..), ..))) {
+                    return Err(format!("{} is a datum in a coherence's context; a pasting context has no entries for it (put it in a check or a let)", b.names.join(" ")));
                 }
                 let (es, names, map) = self.closed_ctx(ctx, false)?;
                 // the type, over the context's variables, then in level form
@@ -4276,8 +3900,8 @@ self.ck.check_sub(c, &th, false)?;
 
     // ---------------------------------------------------------------
     // Opaque definitions (notes/opaque-definitions.md). A producer step:
-    // what it hands the kernel is the table entry (Δ_o, B_o, marks, body),
-    // and the kernel's (opq) rule reads only Δ_o, B_o and the marks.
+    // what it hands the kernel is the table entry (Δ_o, B_o, body), and the
+    // kernel's (opq) rule reads only Δ_o and B_o.
 
     /// The contraction rule (con) at (≡), spec/kernel-summary.md §4 and
     /// notes/three-simplifications.md §2.2:
@@ -4300,8 +3924,8 @@ self.ck.check_sub(c, &th, false)?;
             cnt += b.names.len();
             tail.push(b);
         }
-        if tail.iter().any(|b| !b.marks.is_empty()) {
-            return Err("(con): y and c carry no marks".into());
+        if tail.iter().any(|b| matches!(b.ty, Type::Datum(..))) {
+            return Err("(con): y and c are not data".into());
         }
         let (vs, _imp) = self.open_ctx(ctx)?;
         let res = self.con_in(name, &vs, ty, body);
@@ -4317,7 +3941,7 @@ self.ck.check_sub(c, &th, false)?;
             let v = self.ck.st.vars[*x as usize].clone();
             let mut memo = HashMap::new();
             let t = self.ck.st.subst_ty(v.ty, &l, &mut memo);
-            es.push(Entry { ty: t, marks: v.marks });
+            es.push(Entry { ty: t });
         }
         let c = self.ck.st.ctxs.intern(es);
         let ns: Vec<String> = xs.iter().map(|x| self.ck.st.vars[*x as usize].name.clone()).collect();
@@ -4326,7 +3950,7 @@ self.ck.check_sub(c, &th, false)?;
         let tyl = self.ck.st.subst_ty(ty, &l, &mut memo);
         let o = self.ck.st.opqs.len() as OpqId;
         let dummy = self.ck.st.lvl(0);
-        self.ck.st.opqs.push(OpqDef { name: nm.to_string(), ctx: c, ty: tyl, body: dummy, inv: false, ps: false, obj: None, explicit: ex.clone(), prim: true });
+        self.ck.st.opqs.push(OpqDef { name: nm.to_string(), ctx: c, ty: tyl, body: dummy, explicit: ex.clone(), prim: true });
         let args: Vec<TmId> = xs.iter().map(|x| self.ck.st.var(*x)).collect();
         let stub = self.ck.st.tm(Tm::Opq(o, args));
         let st_ty = self.ck.infer(stub)?;
@@ -4499,7 +4123,7 @@ self.ck.check_sub(c, &th, false)?;
             let mut memo = HashMap::new();
             let ta = self.ck.st.subst_ty(ta, &m01, &mut memo);
             let ua = self.ck.st.unfold_ty(ta);
-            if ua != self.ck.st.vars[*b as usize].ty || self.ck.st.vars[*a as usize].marks != self.ck.st.vars[*b as usize].marks {
+            if ua != self.ck.st.vars[*b as usize].ty {
                 return Err(format!("parameter {} does not unfold to the parameter the body was checked in", self.ck.st.vars[*a as usize].name));
             }
         }
@@ -4508,14 +4132,8 @@ self.ck.check_sub(c, &th, false)?;
         if self.ck.st.unfold_ty(ty1s) != tt0 {
             return Err(format!("the interface {} does not unfold to the body's type {}", self.ck.pp_ty(ty1), self.ck.pp_ty(tt0)));
         }
-        // the marks the body has over its parameters, stored once
-        let dim = self.ck.st.ty_dim(tt0);
-        let (inv, ps) = if dim >= 1 && !matches!(&self.ck.st.tyv(tt0), Ty::Multi(..)) {
-            (self.ck.has_mark(t0, MK::Inv)?, self.ck.has_mark(t0, MK::Ps)?)
-        } else {
-            (false, false)
-        };
-        let obj = if tt0 == self.ck.st.star { Some(self.ck.obj_marks(t0)?) } else { None };
+        // nothing about the body is stored besides its type: its Inv or an
+        // object datum are exported as further opaque definitions (sheet §10)
         // level form
         let mut l1 = HashMap::new();
         let mut l0 = HashMap::new();
@@ -4529,7 +4147,7 @@ self.ck.check_sub(c, &th, false)?;
             let v = self.ck.st.vars[*a as usize].clone();
             let mut memo = HashMap::new();
             let ty = self.ck.st.subst_ty(v.ty, &l1, &mut memo);
-            es.push(Entry { ty, marks: v.marks });
+            es.push(Entry { ty });
         }
         let names: Vec<String> = vs1.iter().map(|a| self.ck.st.vars[*a as usize].name.clone()).collect();
         let c = self.ck.st.ctxs.intern(es);
@@ -4540,13 +4158,46 @@ self.ck.check_sub(c, &th, false)?;
         let body_l = self.ck.st.subst_tm(t0, &l0, &mut memo);
         let explicit: Vec<bool> = imp1.iter().map(|x| !x).collect();
         let o = self.ck.st.opqs.len() as OpqId;
-        self.ck.st.opqs.push(OpqDef { name: lname.to_string(), ctx: c, ty: ty_l, body: body_l, inv, ps, obj, explicit: explicit.clone(), prim: false });
+        self.ck.st.opqs.push(OpqDef { name: lname.to_string(), ctx: c, ty: ty_l, body: body_l, explicit: explicit.clone(), prim: false });
         let args: Vec<TmId> = vs1.iter().map(|a| self.ck.st.var(*a)).collect();
-        let stub = self.ck.st.tm(Tm::Opq(o, args));
+        let stub = self.ck.st.tm(Tm::Opq(o, args.clone()));
         // the kernel's (opq) rule at the parameters gives the interface back
         let st_ty = self.ck.infer(stub)?;
         if st_ty != ty1 {
             return Err("internal: (opq) at the parameters is not the interface".into());
+        }
+        // Inv of the body, built in its own context, is exported as two
+        // further opaque heads `L.c : u ≡ v` and `L.d : |L.c| ≡ L` over the
+        // same parameters (sheet §10: opaque definitions export Inv as
+        // further opaque definitions). Nothing else about the body is kept.
+        if let Ty::Arr(b1, u1, v1) = self.ck.st.tyd(ty1).clone() {
+            if self.ck.has_inv(t0).unwrap_or(false) {
+                let (c0, d0) = self.ck.inv_coh(t0)?;
+                let cty = self.ck.st.ty(Ty::Eqv(b1, u1, v1));
+                let mut memo = HashMap::new();
+                let cty_l = self.ck.st.subst_ty(cty, &l1, &mut memo);
+                let mut memo = HashMap::new();
+                let c0_l = self.ck.st.subst_tm(c0, &l0, &mut memo);
+                let oc = self.ck.st.opqs.len() as OpqId;
+                self.ck.st.opqs.push(OpqDef { name: format!("{}.c", lname), ctx: c, ty: cty_l, body: c0_l, explicit: explicit.clone(), prim: false });
+                let cstub = self.ck.st.tm(Tm::Opq(oc, args.clone()));
+                if self.ck.infer(cstub)? != cty {
+                    return Err("internal: the exported c of an opaque head".into());
+                }
+                let ac = self.ck.coh_abs(cstub)?;
+                let dty = self.ck.st.ty(Ty::Eqv(ty1, ac, stub));
+                let mut memo = HashMap::new();
+                let dty_l = self.ck.st.subst_ty(dty, &l1, &mut memo);
+                let mut memo = HashMap::new();
+                let d0_l = self.ck.st.subst_tm(d0, &l0, &mut memo);
+                let od = self.ck.st.opqs.len() as OpqId;
+                self.ck.st.opqs.push(OpqDef { name: format!("{}.d", lname), ctx: c, ty: dty_l, body: d0_l, explicit: explicit.clone(), prim: false });
+                let dstub = self.ck.st.tm(Tm::Opq(od, args.clone()));
+                if self.ck.infer(dstub)? != dty {
+                    return Err("internal: the exported d of an opaque head".into());
+                }
+                self.ck.opq_inv.insert(o, (oc, od));
+            }
         }
         self.defs.insert(lname.to_string(), Def::Let { params: vs1, explicit, body: stub, names: None });
         // error messages fold terms back to the definitions that built them;
@@ -4599,7 +4250,7 @@ self.ck.check_sub(c, &th, false)?;
                 let mut memo = HashMap::new();
                 let t1 = self.ck.st.subst_ty(info.ty, &map, &mut memo);
                 let t2 = self.ck.st.unfold_ty(t1);
-                let nv = self.ck.st.fresh_var(&info.name, t2, info.marks);
+                let nv = self.ck.st.fresh_var(&info.name, t2);
                 let nt = self.ck.st.var(nv);
                 map.insert(*v, nt);
             }
@@ -4632,7 +4283,7 @@ self.ck.check_sub(c, &th, false)?;
             for (i, e) in es.iter().enumerate() {
                 let t = self.ck.st.inst_ty(e.ty, &args);
                 if let Err(x) = self.ck.check_ty(t) { err = Some(format!("entry {}: {}", i + 1, x)); break; }
-                let v = self.ck.st.fresh_var(&format!("u{}", i), t, e.marks);
+                let v = self.ck.st.fresh_var(&format!("u{}", i), t);
                 args.push(self.ck.st.var(v));
             }
             if err.is_none() {

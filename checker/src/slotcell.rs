@@ -50,9 +50,6 @@ impl Checker {
         let n = es.len();
         let mut tys = vec![];
         for (i, e) in es.iter().enumerate() {
-            if !e.marks.is_empty() {
-                return Err("(planar): a marked entry; invertible cells are entries of type ≡".into());
-            }
             tys.push(self.st.inst_ty(e.ty, &gens[..i]));
         }
         // kinds: 0 object, 1 node, 2 cell, 3 left out of the reading (below)
@@ -291,7 +288,7 @@ impl Checker {
         let star = self.st.star;
         let mut pv = vec![];
         for j in 0..=m {
-            let v = self.st.fresh_var(&format!("p{}", j), star, Marks::default());
+            let v = self.st.fresh_var(&format!("p{}", j), star);
             pv.push(v);
         }
         let pts: Vec<TmId> = pv.iter().map(|&v| self.st.var(v)).collect();
@@ -314,7 +311,7 @@ impl Checker {
                 }
                 let lty = if kind[i] == 1 { self.st.arr(star, pts[j], pts[j + 1]) } else { self.dev_ty(&mut dev, tys[i])? };
                 let nm = self.st.vars[match self.st.tmd(gens[i]) { Tm::Var(x) => *x as usize, _ => unreachable!() }].name.clone();
-                let lv = self.st.fresh_var(&nm, lty, Marks::default());
+                let lv = self.st.fresh_var(&nm, lty);
                 lvars.push(lv);
                 lmap.push(Some(i));
                 let lt = self.st.var(lv);
@@ -363,7 +360,7 @@ impl Checker {
             let t = self.st.vars[v as usize].ty;
             let mut memo = HashMap::new();
             let t = self.st.subst_ty(t, &lv, &mut memo);
-            es0.push(Entry { ty: t, marks: Marks::default() });
+            es0.push(Entry { ty: t });
             let l = self.st.lvl(k as u32);
             lv.insert(v, l);
         }
@@ -413,7 +410,7 @@ impl Checker {
     /// Θ_v is a globular pasting context: its nodes read as maps p → q
     fn vertex_ps(&mut self, own: &[usize], gens: &[TmId], tys: &[TyId], kind: &[u8]) -> R<()> {
         let star = self.st.star;
-        let mut es: Vec<Entry> = vec![Entry { ty: star, marks: Marks::default() }; 2];
+        let mut es: Vec<Entry> = vec![Entry { ty: star }; 2];
         let mut lv: HashMap<TmId, TmId> = HashMap::new();
         let (p, q) = (self.st.lvl(0), self.st.lvl(1));
         fn go(ck: &mut Checker, a: TyId, hom: TyId, lv: &HashMap<TmId, TmId>) -> R<TyId> {
@@ -432,7 +429,7 @@ impl Checker {
             let ty = if kind[i] == 1 { hom } else { go(self, tys[i], hom, &lv)? };
             let l = self.st.lvl(es.len() as u32);
             lv.insert(gens[i], l);
-            es.push(Entry { ty, marks: Marks::default() });
+            es.push(Entry { ty });
         }
         let c = self.st.ctxs.intern(es);
         crate::pasting::is_pasting(&self.st, c).map_err(|e| format!("(planar): the cells at one vertex are not a pasting context: {}", e))

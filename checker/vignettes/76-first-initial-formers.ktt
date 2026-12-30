@@ -92,7 +92,7 @@ check "1 + (1 + 1) ⇒ (1 + 1) + 1" : plus(one, plus(one, one)) -> plus(plus(one
 
 -- ℕ is a set by (T-init), a derived rule: ℕ-valued cells would satisfy
 -- lemmas stated over sets once the elaborator builds trinit (E32 (1))
-coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
+let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)
 -- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
 -- is not built, so the checker refuses it; a development takes the filler as a
 -- hypothesis
@@ -103,11 +103,11 @@ fail "a model needs the right types" (m : top -> N) : N -> N := rec(N; N, succ, 
 -- the cone rule needs a strong model morphism. The negative control uses an
 -- unmarked carrier A, so that no mark makes its structure cells inv.
 check "cone into an arbitrary model" (A : *) (a : top -> A) (t : A -> A) (h : N -> A)
-    (cz : comp(zero, h) -> a)^inv (cs : comp(succ, h) -> comp(h, t))^inv
+    (cz : comp(zero, h) -> a) {inv_cz : Inv(cz)} (cs : comp(succ, h) -> comp(h, t)) {inv_cs : Inv(cs)}
   : comp(gen, h) -> rec(N; A, a, t)
   := cone(N; N, zero, succ; A, a, t; h; cz, cs)
 fail "the cone rule needs inv structure cells" (A : *) (a : top -> A) (t : A -> A) (h : N -> A)
-    (cz : comp(zero, h) -> a) (cs : comp(succ, h) -> comp(h, t))^inv
+    (cz : comp(zero, h) -> a) (cs : comp(succ, h) -> comp(h, t)) {inv_cs : Inv(cs)}
   : comp(gen, h) -> rec(N; A, a, t)
   := cone(N; N, zero, succ; A, a, t; h; cz, cs)
 -- (the kernel's check that Λ's apex is over Γ alone is not reachable from
@@ -123,7 +123,7 @@ fail "β: a body outside the grammar" (m : top -> N)
 -- the cone at any σ, not only the Λ-generic one (review N-2): (unit) at the
 -- composite morphism [σ] ; (h, c⃗)
 check "cone between arbitrary models" (A B : *) (a : top -> A) (f : A -> A) (b : top -> B) (g : B -> B) (h : A -> B)
-    (cz : comp(a, h) -> b)^inv (cs : comp(f, h) -> comp(h, g))^inv
+    (cz : comp(a, h) -> b) {inv_cz : Inv(cz)} (cs : comp(f, h) -> comp(h, g)) {inv_cs : Inv(cs)}
   : comp(rec(N; A, a, f), h) -> rec(N; B, b, g)
   := cone(N; A, a, f; B, b, g; h; cz, cs)
 check "β at a model, at an entry" (A : *) (a : top -> A) (f : A -> A)

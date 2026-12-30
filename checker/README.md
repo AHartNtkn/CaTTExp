@@ -140,8 +140,8 @@ legs in another order than on the sheet.
   from its `Inv(x)` entries, a coherence by (coh) over a mixed context, a
   cell of level 1 or 2 in the last gap into an object with a grpd₁ datum by
   use₁ (`src/grpd.rs`, `src/grpd2.rs`, vignettes 72, 74), the cone cells β
-  and η by their constructions, Λ on cells into a cone of legs from its
-  legs (`src/laminv.rs`, vignette 181), an interchanger y ⊗ t or a square
+  and η by their constructions, Λ on cells into a cone, with or without
+  arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
   map m is composed of (`src/ps.rs`, vignette 183), a multimap composite
   around one cell from that cell, and an opaque head from the two further
@@ -391,8 +391,8 @@ cells are built by the producers named, each checked by the kernel.
   entries with data or 2-cells, P₃ and a `Mu{…}` outside the sheet's class are
   refused (the old formers are removed). Limits of diagrams with lax
   arrows are cones too (next item). Inv of `LamC` is built from Inv of its
-  legs (`src/laminv.rs`, vignette 181). For a cone with arrows it is not
-  built, so it is refused (S94).
+  components, for a cone of legs (`src/laminv.rs`) and for a cone with
+  arrows (`src/laminvarr.rs`), vignette 181.
 - **Cones of diagrams with lax arrows** (rebuild item 4, slice 2,
   `src/acone.rs`, vignette 78). A last signature with legs W → A_v and
   cell entries a_y → a_x ; θ takes `pi`, `Lam`, `beta` (at vertices and

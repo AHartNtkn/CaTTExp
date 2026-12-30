@@ -89,5 +89,5 @@ Nothing else in the vignettes needed a written associator.
 | 1 | The atom action (row (a)) in the inserter, for opaque names and formers | **done** 2026-12-30, by (con) at ≡ (`checker/src/gap.rs`, vignettes 49 and 215) |
 | 2 | §2 in the checker, with cells of type ≡ and clause (ii)'s pattern condition | **done** 2026-12-30 (`approx.rs`): cells of type ≡ are read through their arrows, and a coherence is an identity if its ends agree after its contraction |
 | 3 | A `let` body's normal form computed once at its parameters (§1.2) | SID |
-| 4 | The inserted re-indexing for signatures: a map between two objects whose indexes are ≈ | "Settle what the surface may identify": what the user should see depends on Q0.3 (S87). Both options with examples: `surface-producers.md` §6 |
+| 4 | The inserted re-indexing for signatures: a map between two objects whose indexes are ≈ | Q0.3 is settled (S87): the two objects are one, through nf Θ (`spec/10-surface.md` §10.2). Left: nf Θ in the checker (S73). Owner: "Settle what the surface may identify", until a checker thread takes it |
 | 5 | A reading of `approx.rs` against `NormalForm.v` (the port), and of the linearity test | **done**: `reviews/approx-port-check-2026-12-23.md`, faithful; N-1 (early exit) and N-2 (formers literal) are done (2026-12-30): the arguments of a former are compared by their normal forms |

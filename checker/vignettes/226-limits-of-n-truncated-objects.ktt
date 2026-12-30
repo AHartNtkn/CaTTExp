@@ -1,0 +1,45 @@
+-- Vignette 226 (S74, sheet §9). (T-lim) at n = 1, 0 and -1 for diagrams with arrows, equations, 2-cells
+-- and 3-cells: the checker finds `Trunc(L, n)` at the limit L from the data of the objects that
+-- the diagram's cells end in. It writes the terms (src/tlimone.rs at n = 1, with the lemmas of
+-- vignette 225; src/tlimarr.rs at n ≤ 0), and the kernel checks them. At n ≤ 0 a cell of
+-- dimension 3 or an equation between 2-cells is settled at level 1, so vignette 199 is needed.
+import "199-trunc-0-gives-trunc-1.ktt"
+import "225-limits-of-1-truncated-objects.ktt"
+let SQ (A B C : *) (f : A -> C) (g : B -> C) := Lim{ (x y z : *) (u : x -> z) (v : y -> z) | A, B, C, f, g }
+let PU (A B C : *) (f : A -> C) (g : B -> C) := Last{ (W : *) (a : W -> A) (b : W -> B) (r : comp(a, f) == comp(b, g)) }
+let CO (A B C D : *) (f : A -> D) (d : D -> C) (g : B -> C) := Last{ (W : *) (a : W -> A) (b : W -> B) (r : comp(comp(a, f), d) -> comp(b, g)) }
+let I2 (A B : *) (f g : A -> B) (s t : f -> g) := Last{ (W : *) (a : W -> A) (r : whiskL(a, s) == whiskL(a, t)) }
+let L2 (A B : *) (f g : A -> B) (s : f -> g) := Lim{ (x y : *) (u v : x -> y) (w : u -> v) | A, B, f, g, s }
+let I3 (A B : *) (f g : A -> B) (F G : f -> g) (s t : F -> G) := Last{ (W : *) (a : W -> A) (r : wlA(a, s) -> wlA(a, t)) }
+-- n = 1
+let at1 (C : *) {t : Trunc(C, 1)} : P3(C) -> A1(C) := t.s
+check "a product, n = 1" (A B : *) {tA : Trunc(A, 1)} {tB : Trunc(B, 1)} : P3(Lim{ (x y : *) | A, B }) -> A1(Lim{ (x y : *) | A, B }) := at1(Lim{ (x y : *) | A, B })
+check "a square with lax cells, n = 1" (A B C : *) (f : A -> C) (g : B -> C) {tA : Trunc(A, 1)} {tB : Trunc(B, 1)} {tC : Trunc(C, 1)} : P3(SQ(A, B, C, f, g)) -> A1(SQ(A, B, C, f, g)) := at1(SQ(A, B, C, f, g))
+check "a pullback, n = 1" (A B C : *) (f : A -> C) (g : B -> C) {tA : Trunc(A, 1)} {tB : Trunc(B, 1)} {tC : Trunc(C, 1)} : P3(PU(A, B, C, f, g)) -> A1(PU(A, B, C, f, g)) := at1(PU(A, B, C, f, g))
+check "a comma object, with an arrow through D, n = 1" (A B C D : *) (f : A -> D) (d : D -> C) (g : B -> C) {tA : Trunc(A, 1)} {tB : Trunc(B, 1)} {tC : Trunc(C, 1)} : P3(CO(A, B, C, D, f, d, g)) -> A1(CO(A, B, C, D, f, d, g)) := at1(CO(A, B, C, D, f, d, g))
+check "where two 2-cells are equal, n = 1" (A B : *) (f g : A -> B) (s t : f -> g) {tA : Trunc(A, 1)} {tB : Trunc(B, 1)} : P3(I2(A, B, f, g, s, t)) -> A1(I2(A, B, f, g, s, t)) := at1(I2(A, B, f, g, s, t))
+check "a diagram with a 2-cell, n = 1" (A B : *) (f g : A -> B) (s : f -> g) {tA : Trunc(A, 1)} {tB : Trunc(B, 1)} : P3(L2(A, B, f, g, s)) -> A1(L2(A, B, f, g, s)) := at1(L2(A, B, f, g, s))
+check "a diagram with a 3-cell, n = 1" (A B : *) (f g : A -> B) (F G : f -> g) (s t : F -> G) {tA : Trunc(A, 1)} {tB : Trunc(B, 1)} : P3(I3(A, B, f, g, F, G, s, t)) -> A1(I3(A, B, f, g, F, G, s, t)) := at1(I3(A, B, f, g, F, G, s, t))
+-- n = 0
+let at0 (C : *) {t : Trunc(C, 0)} (id' : C -> C) : C -> C := id'
+check "a product, n = 0" (A B : *) {tA : Trunc(A, 0)} {tB : Trunc(B, 0)} : Lim{ (x y : *) | A, B } -> Lim{ (x y : *) | A, B } := at0(Lim{ (x y : *) | A, B }, id(Lim{ (x y : *) | A, B }))
+check "a square with lax cells, n = 0" (A B C : *) (f : A -> C) (g : B -> C) {tA : Trunc(A, 0)} {tB : Trunc(B, 0)} {tC : Trunc(C, 0)} : SQ(A, B, C, f, g) -> SQ(A, B, C, f, g) := at0(SQ(A, B, C, f, g), id(SQ(A, B, C, f, g)))
+check "a pullback, n = 0" (A B C : *) (f : A -> C) (g : B -> C) {tA : Trunc(A, 0)} {tB : Trunc(B, 0)} {tC : Trunc(C, 0)} : PU(A, B, C, f, g) -> PU(A, B, C, f, g) := at0(PU(A, B, C, f, g), id(PU(A, B, C, f, g)))
+check "a comma object, with an arrow through D, n = 0" (A B C D : *) (f : A -> D) (d : D -> C) (g : B -> C) {tA : Trunc(A, 0)} {tB : Trunc(B, 0)} {tC : Trunc(C, 0)} : CO(A, B, C, D, f, d, g) -> CO(A, B, C, D, f, d, g) := at0(CO(A, B, C, D, f, d, g), id(CO(A, B, C, D, f, d, g)))
+check "where two 2-cells are equal, n = 0" (A B : *) (f g : A -> B) (s t : f -> g) {tA : Trunc(A, 0)} {tB : Trunc(B, 0)} : I2(A, B, f, g, s, t) -> I2(A, B, f, g, s, t) := at0(I2(A, B, f, g, s, t), id(I2(A, B, f, g, s, t)))
+check "a diagram with a 2-cell, n = 0" (A B : *) (f g : A -> B) (s : f -> g) {tA : Trunc(A, 0)} {tB : Trunc(B, 0)} : L2(A, B, f, g, s) -> L2(A, B, f, g, s) := at0(L2(A, B, f, g, s), id(L2(A, B, f, g, s)))
+check "a diagram with a 3-cell, n = 0" (A B : *) (f g : A -> B) (F G : f -> g) (s t : F -> G) {tA : Trunc(A, 0)} {tB : Trunc(B, 0)} : I3(A, B, f, g, F, G, s, t) -> I3(A, B, f, g, F, G, s, t) := at0(I3(A, B, f, g, F, G, s, t), id(I3(A, B, f, g, F, G, s, t)))
+-- n = -1
+let atm (C : *) {t : Trunc(C, -1)} (id' : C -> C) : C -> C := id'
+check "a product, n = -1" (A B : *) {tA : Trunc(A, -1)} {tB : Trunc(B, -1)} : Lim{ (x y : *) | A, B } -> Lim{ (x y : *) | A, B } := atm(Lim{ (x y : *) | A, B }, id(Lim{ (x y : *) | A, B }))
+check "a square with lax cells, n = -1" (A B C : *) (f : A -> C) (g : B -> C) {tA : Trunc(A, -1)} {tB : Trunc(B, -1)} {tC : Trunc(C, -1)} : SQ(A, B, C, f, g) -> SQ(A, B, C, f, g) := atm(SQ(A, B, C, f, g), id(SQ(A, B, C, f, g)))
+check "a pullback, n = -1" (A B C : *) (f : A -> C) (g : B -> C) {tA : Trunc(A, -1)} {tB : Trunc(B, -1)} {tC : Trunc(C, -1)} : PU(A, B, C, f, g) -> PU(A, B, C, f, g) := atm(PU(A, B, C, f, g), id(PU(A, B, C, f, g)))
+check "a comma object, with an arrow through D, n = -1" (A B C D : *) (f : A -> D) (d : D -> C) (g : B -> C) {tA : Trunc(A, -1)} {tB : Trunc(B, -1)} {tC : Trunc(C, -1)} : CO(A, B, C, D, f, d, g) -> CO(A, B, C, D, f, d, g) := atm(CO(A, B, C, D, f, d, g), id(CO(A, B, C, D, f, d, g)))
+check "where two 2-cells are equal, n = -1" (A B : *) (f g : A -> B) (s t : f -> g) {tA : Trunc(A, -1)} {tB : Trunc(B, -1)} : I2(A, B, f, g, s, t) -> I2(A, B, f, g, s, t) := atm(I2(A, B, f, g, s, t), id(I2(A, B, f, g, s, t)))
+check "a diagram with a 2-cell, n = -1" (A B : *) (f g : A -> B) (s : f -> g) {tA : Trunc(A, -1)} {tB : Trunc(B, -1)} : L2(A, B, f, g, s) -> L2(A, B, f, g, s) := atm(L2(A, B, f, g, s), id(L2(A, B, f, g, s)))
+check "a diagram with a 3-cell, n = -1" (A B : *) (f g : A -> B) (F G : f -> g) (s t : F -> G) {tA : Trunc(A, -1)} {tB : Trunc(B, -1)} : I3(A, B, f, g, F, G, s, t) -> I3(A, B, f, g, F, G, s, t) := atm(I3(A, B, f, g, F, G, s, t), id(I3(A, B, f, g, F, G, s, t)))
+-- a limit of limits: a pullback along the leg of another one
+check "a pullback of a pullback, n = 1" (A B C D : *) (f : A -> C) (g : B -> C) (h : D -> B) {tA : Trunc(A, 1)} {tB : Trunc(B, 1)} {tC : Trunc(C, 1)} {tD : Trunc(D, 1)} : P3(PU(PU(A, B, C, f, g), D, B, ups(PU(A, B, C, f, g); b), h)) -> A1(PU(PU(A, B, C, f, g), D, B, ups(PU(A, B, C, f, g); b), h)) := at1(PU(PU(A, B, C, f, g), D, B, ups(PU(A, B, C, f, g); b), h))
+-- the object C that the equation is in needs its datum too, and D in the middle does not
+fail "a pullback over an object without a datum" (A B C : *) (f : A -> C) (g : B -> C) {tA : Trunc(A, 1)} {tB : Trunc(B, 1)} : P3(PU(A, B, C, f, g)) -> A1(PU(A, B, C, f, g)) := at1(PU(A, B, C, f, g))
+fail "a pullback of an object without a datum" (A B C : *) (f : A -> C) (g : B -> C) {tA : Trunc(A, 0)} {tC : Trunc(C, 0)} : PU(A, B, C, f, g) -> PU(A, B, C, f, g) := at0(PU(A, B, C, f, g), id(PU(A, B, C, f, g)))

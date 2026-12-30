@@ -1,4 +1,4 @@
-//! (T-lim) at a cone with arrows, n ≤ 0: (s, ε) of L from those of its legs.
+//! (T-lim) at a limit over any diagram, n ≤ 0: (s, ε) of L from those of its legs.
 //!
 //! Every equation at an arrow of the diagram is one between two parallel
 //! arrows W → A_j, and those hold because A_j is 0-truncated:
@@ -19,6 +19,7 @@
 //! f ≡ |d| for some d (`li_z`), and d ≡ E since their legs agree (`ta_eq`).
 
 use crate::check::Checker;
+use crate::tlimone::End;
 use crate::syntax::*;
 
 type R<T> = Result<T, String>;
@@ -133,44 +134,133 @@ impl Checker {
         self.mf_chain(vec![m1, mid, m2])
     }
 
-    /// uniq into the cone b, with its equations at the arrows by `ta_par`:
-    /// [σ] ≡ k from e_v : k ; υ_v ≡ σ_v at the legs
-    pub(crate) fn ta_uniq(&mut self, b: BrepId, da: &[Option<Dat>], sg: &[TmId], k: TmId, e: &[Option<TmId>]) -> R<TmId> {
-        let n = da.len();
-        let ups = self.sig_upsilon(b)?;
-        let mut bf = vec![None; n];
-        for j in 1..=n {
-            if da[j - 1].is_some() {
-                continue;
-            }
-            let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
-            let (ex, ey) = (e[ix - 1].ok_or("internal: ta_uniq")?, e[iy - 1].ok_or("internal: ta_uniq")?);
-            let l = self.tz_bl(k, ups[ix], ups[j], th, ex)?;
-            let ae = self.coh_abs(ey)?;
-            let r = self.comp(ae, sg[j])?;
-            // the arrow lands where a_y does
-            let d = da[iy - 1].ok_or("internal: ta_uniq")?;
-            bf[j - 1] = Some(self.ta_par(&d, l, r)?);
+    /// the datum of trunc 0 at the object that an entry's cells end in
+    fn ta_dat(&mut self, da: &[Option<Dat>], y: TmId) -> R<Dat> {
+        if let Some(d) = da.iter().flatten().find(|d| d.0 == y) {
+            return Ok(*d);
         }
-        self.ac_uniq(b, sg, k, e, &bf)
+        let (s, e) = self.trunc_datum_of(y, 0)?;
+        Ok((y, s, e))
     }
 
-    /// the data of k : W → L as a lift: k ; υ_v, and (k ◃ υ_f) ; assoc
+    /// a ≡ c for parallel cells a, c between maps into a 0-truncated object
+    fn ta_same(&mut self, da: &[Option<Dat>], a: TmId, c: TmId) -> R<TmId> {
+        let t = self.infer(a)?;
+        let star = self.st.star;
+        if let Ty::Arr(m, x, _) | Ty::Eqv(m, x, _) = self.st.tyd(t).clone() {
+            if matches!(self.st.tyd(m), Ty::Arr(s, ..) if *s == star) {
+                let (_, y) = self.ends3(x)?;
+                let d = self.ta_dat(da, y)?;
+                return if matches!(self.st.tyd(t), Ty::Eqv(..)) { self.ta_loop(&d, a, c) } else { self.ta_par(&d, a, c) };
+            }
+        }
+        self.t1_par(t, a, c)
+    }
+
+    /// adds the data over σ of the next entry j, not a leg: at an arrow or an
+    /// equation x → y, `at` gives it, and a cell between two others is |S ≡ T|
+    fn ta_fill1(&mut self, b: BrepId, da: &[Option<Dat>], sg: &mut Vec<TmId>, at: &mut dyn FnMut(&mut Checker, &[TmId], usize, bool, &End, &End) -> R<TmId>) -> R<()> {
+        let (_, es) = self.sig_entries(b)?;
+        let ups = self.sig_upsilon(b)?;
+        let star = self.st.star;
+        let j = sg.len();
+        let ty = self.st.open_ty(es[j].ty, sg);
+        let (eq, m, s, t) = match self.st.tyd(ty).clone() {
+            Ty::Arr(m, s, t) => (false, m, s, t),
+            Ty::Eqv(m, s, t) => (true, m, s, t),
+            _ => return Err("(T-lim): an entry with several inputs (S74)".into()),
+        };
+        let one = matches!(self.st.tyd(m), Ty::Arr(a, ..) if *a == star);
+        let v = if one {
+            let tu = self.infer(ups[j])?;
+            let (Ty::Arr(_, x, y) | Ty::Eqv(_, x, y)) = self.st.tyd(tu).clone() else { return Err("internal: (T-lim)".into()) };
+            let (x, y) = (self.t1_end(&ups, x)?, self.t1_end(&ups, y)?);
+            at(self, sg, j, eq, &x, &y)?
+        } else {
+            let p = self.ta_same(da, s, t)?;
+            if eq { p } else { self.coh_abs(p)? }
+        };
+        sg.push(v);
+        Ok(())
+    }
+
+    /// the data of k : W → L moved along g_v : k ; υ_v ≡ σ_v at the legs, for
+    /// σ given there
+    fn ta_move(&mut self, b: BrepId, da: &[Option<Dat>], k: TmId, g: &[Option<TmId>], legs: &[TmId]) -> R<Vec<TmId>> {
+        let ups = self.sig_upsilon(b)?;
+        let mut sg = vec![legs[0]];
+        for j in 1..=da.len() {
+            // entries are filled in order, as a leg may come after a cell
+            if da[j - 1].is_some() {
+                sg.push(legs[j]);
+                continue;
+            }
+            let end = |ck: &mut Checker, x: &End| -> R<TmId> {
+                let mut u = ups[x.leg];
+                let mut p = g[x.leg - 1].ok_or("internal: (T-lim)")?;
+                for &t in &x.th {
+                    let a = ck.mf_as(k, u, t)?;
+                    let a = ck.esym1(a)?;
+                    let q = ck.cone_apl_pub(p, t)?;
+                    p = ck.etr_any(a, q)?;
+                    u = ck.comp(u, t)?;
+                }
+                Ok(p)
+            };
+            self.ta_fill1(b, da, &mut sg, &mut |ck, _, j, eq, x, y| {
+                let (p, q) = (end(ck, x)?, end(ck, y)?);
+                if eq {
+                    let r = ck.mf_wl(k, ups[j])?;
+                    let p = ck.esym1(p)?;
+                    let r = ck.etr_any(r, q)?;
+                    ck.etr_any(p, r)
+                } else {
+                    let w = ck.whisk_l(k, ups[j])?;
+                    ck.mv(w, p, q)
+                }
+            })?;
+        }
+        Ok(sg)
+    }
+
+    /// uniq into the cone b, with its cells at the other entries by
+    /// `ta_same`: [σ] ≡ k from e_v : k ; υ_v ≡ σ_v at the legs
+    pub(crate) fn ta_uniq(&mut self, b: BrepId, da: &[Option<Dat>], sg: &[TmId], k: TmId, e: &[Option<TmId>]) -> R<TmId> {
+        let ups = self.sig_upsilon(b)?;
+        let mut hm = vec![k];
+        for j in 1..=da.len() {
+            let h = if let Some(ev) = e[j - 1] {
+                let d = self.cone_det(b, sg, &ups, &hm, j)?;
+                let lam = self.cone_lueq(sg[j])?;
+                let se = self.esym1(ev)?;
+                let r = self.etr_any(lam, se)?;
+                self.etr_any(d, r)?
+            } else {
+                let ty = self.sig_mor_ty(b, sg, &ups, &hm, j)?;
+                let Ty::Eqv(_, l, r) = self.st.tyd(ty).clone() else { return Err("internal: ta_uniq".into()) };
+                self.ta_same(da, l, r)?
+            };
+            hm.push(h);
+        }
+        self.t1_uniq(b, sg, &hm)
+    }
+
+    /// the data of k : W → L as a lift
     fn ta_etasg(&mut self, b: BrepId, da: &[Option<Dat>], k: TmId) -> R<Vec<TmId>> {
         let ups = self.sig_upsilon(b)?;
         let (w, _) = self.ends3(k)?;
-        let mut sg = vec![w];
+        let (mut legs, mut g) = (vec![w], vec![]);
         for j in 1..=da.len() {
-            sg.push(if da[j - 1].is_some() {
-                self.comp(k, ups[j])?
+            if da[j - 1].is_some() {
+                let s = self.comp(k, ups[j])?;
+                legs.push(s);
+                g.push(Some(self.refl_any(s)?));
             } else {
-                let (ix, _, th) = self.ac_arrow_ends(b, j)?;
-                let w = self.whisk_l(k, ups[j])?;
-                let a = self.assoc_r(k, ups[ix], th)?;
-                self.comp(w, a)?
-            });
+                legs.push(w);
+                g.push(None);
+            }
         }
-        Ok(sg)
+        self.ta_move(b, da, k, &g, &legs)
     }
 
     /// d ≡ d′ for d, d′ : u ≡ v into the cone b with 0-truncated legs
@@ -357,19 +447,8 @@ impl Checker {
                 aj[i].push(Some(self.tz_aj(q, be, ends[i])?));
             }
         }
-        // the arrows of s: x ◃ π_f moved to the c_j
-        for j in 1..=nj {
-            if parts[j - 1].is_some() {
-                continue;
-            }
-            let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
-            let w = self.whisk_l(pv[1], ups[j])?;
-            let a = self.mf_as(pv[1], ups[ix], th)?;
-            let a = self.esym1(a)?;
-            let x = self.cone_apl_pub(aj[0][ix - 1].ok_or("internal: (T-lim)")?, th)?;
-            let r = self.etr_any(a, x)?;
-            sg[j] = self.mv(w, aj[0][iy - 1].ok_or("internal: (T-lim)")?, r)?;
-        }
+        // the other entries of s: those of the first vertex x, moved to the c_j
+        let sg = self.ta_move(b, &da, pv[1], &aj[0], &sg)?;
         let s = self.tl_lift(b, &sg)?;
         let us = [self.ta_uniq(b, &da, &sg, pv[1], &aj[0])?, self.ta_uniq(b, &da, &sg, pv[2], &aj[1])?];
         if n == -1 {
@@ -393,19 +472,23 @@ impl Checker {
         let top = self.top_obj();
         let bt = self.tl_brep(top)?;
         let mut sg = vec![top];
-        for (j, p) in parts.iter().enumerate() {
-            let t = match p {
-                Some((_, s, _)) => *s,
-                None => {
-                    let (ix, iy, th) = self.ac_arrow_ends(b, j + 1)?;
-                    let (a, s, e) = parts[iy - 1].ok_or("internal: (T-lim)")?;
-                    let (s1, e1) = self.tc_up(a, -2, s, e)?;
-                    let y = self.comp(sg[ix], th)?;
-                    let d = self.tc_eq(a, s1, e1, sg[iy], y)?;
-                    self.coh_abs(d)?
+        for p in parts {
+            if let Some((_, s, _)) = p {
+                sg.push(*s);
+                continue;
+            }
+            self.ta_fill1(b, da, &mut sg, &mut |ck, sg, _, eq, x, y| {
+                let mut m = [sg[x.leg], sg[y.leg]];
+                for (m, e) in m.iter_mut().zip([x, y]) {
+                    for &t in &e.th {
+                        *m = ck.comp(*m, t)?;
+                    }
                 }
-            };
-            sg.push(t);
+                let (_, a) = ck.ends3(m[0])?;
+                let (s, e) = ck.trunc_datum_of(a, -1)?;
+                let d = ck.tc_eq(a, s, e, m[0], m[1])?;
+                if eq { Ok(d) } else { ck.coh_abs(d) }
+            })?;
         }
         let s = self.tl_lift(b, &sg)?;
         let bang = self.bang(c)?;
@@ -442,14 +525,15 @@ mod tests {
         let mut legs = vec![];
         let mut parts = vec![];
         for i in 0..=m {
-            let a = ck.st.fresh_var(&format!("A{}", i), star);
-            let a = ck.st.var(a);
+            let av = ck.st.fresh_var(&format!("A{}", i), star);
+            let a = ck.st.var(av);
             let t = ck.trunc_s_ty(a, n)?;
             let s = ck.st.fresh_var("s", t);
             let s = ck.st.var(s);
             let t = ck.trunc_e_ty(a, n, s)?;
             let e = ck.st.fresh_var("e", t);
             let e = ck.st.var(e);
+            ck.trunc_datum.insert(av, (n, s, e));
             legs.push(a);
             parts.push(Some((a, s, e)));
         }

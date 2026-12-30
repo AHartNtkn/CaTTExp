@@ -3376,7 +3376,7 @@ impl Elab {
         let items = parser.items()?;
         let dir = path.parent().map(|p| p.to_path_buf()).unwrap_or_default();
         // a registered datum may be one of trunc 1
-        if parser.trunc1 || src.lines().any(|l| l.trim().starts_with("-- kcheck: trunc-datum ")) {
+        if parser.trunc1 || src.lines().any(|l| ["trunc-datum ", "trunc-lim "].iter().any(|d| l.trim().strip_prefix("-- kcheck: ").is_some_and(|r| r.starts_with(d)))) {
             self.import_trunc1(&dir)?;
         }
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
@@ -3387,6 +3387,8 @@ impl Elab {
         self.ck.surface = src.lines().any(|l| l.trim() == "-- kcheck: surface");
         self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
         let data: Vec<(String, String)> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-datum ")?.trim().split_once(' ').map(|(a, b)| (a.to_string(), b.trim().to_string()))).collect();
+        let lim1 = src.lines().find_map(|l| l.trim().strip_prefix("-- kcheck: trunc-lim ")).map(|l| l.trim().to_string());
+        let mut lim1_left = crate::tlimone::LIM1.len();
         for it in items {
             if matches!(&it, Item::Import(f) if f == "core") {
                 self.import_core(&dir)?;
@@ -3434,6 +3436,14 @@ impl Elab {
             if let Item::Let { name, line, .. } = &it {
                 if let Some((sn, en)) = data.iter().find(|d| ok && &d.1 == name) {
                     self.register_datum(sn, en).map_err(|e| format!("line {}: trunc-datum {} {}: {}", line, sn, en, e))?;
+                }
+            }
+            if let (Item::Let { name, .. }, Some(pre), true) = (&it, &lim1, ok) {
+                if name.strip_prefix(pre.as_str()).is_some_and(|n| crate::tlimone::LIM1.contains(&n)) {
+                    lim1_left -= 1;
+                    if lim1_left == 0 {
+                        self.register_lim1(pre)?;
+                    }
                 }
             }
             if let (Item::Let { name, .. }, Some(blk)) = (&it, self.opaques.last_mut()) {
@@ -3549,6 +3559,18 @@ impl Elab {
             }
         }
         Err(format!("{} is not the first part of a datum of trunc n, n ≤ 1", sn))
+    }
+
+    /// S74: the lemmas for (T-lim) at n = 1, checked lets. What the checker
+    /// builds from them is inferred like any term, so no type is trusted here
+    fn register_lim1(&mut self, pre: &str) -> R<()> {
+        for n in crate::tlimone::LIM1 {
+            match self.defs.get(&format!("{}{}", pre, n)) {
+                Some(Def::Let { params, body, .. }) => self.ck.trunc_lim1.insert(n, (params.clone(), *body)),
+                _ => return Err(format!("trunc-lim: {}{} is not a let", pre, n)),
+            };
+        }
+        Ok(())
     }
 
     fn item(&mut self, it: &Item) {

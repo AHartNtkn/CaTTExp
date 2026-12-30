@@ -264,3 +264,20 @@ fail "a cell that occurs nowhere" (m n : top -> N) : comp(succ, add(m)) -> comp(
 fail "a cell of the wrong dimension" (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) : comp(f, id(y)) -> g := rw(m)
 fail "what is left after the rewrites is not a coherence" (m : top -> N)
   : comp(comp(zero, succ), add(m)) -> comp(comp(m, succ), succ) := rw(add_s(m))
+
+-- A comma object written with the maps F and G on both ends of its 2-cell
+-- (S155 (b)): Λ on cells moves either leg. The step at b, the source of the
+-- 2-cell, needs an inverse.
+let comma {A B C : *} (F : A -> C) (G : B -> C) := Last{ (W : *) (a : W -> A) (b : W -> B) (f : comp(b, G) -> comp(a, F)) }
+check "comma, leg a (target of f)" (W A B C : *) (F : A -> C) (G : B -> C) (u u2 : W -> A) (v : W -> B)
+  (p : comp(v, G) -> comp(u, F)) (s : u -> u2)
+  : Lam(comma(F, G); W; u, v, p) -> Lam(comma(F, G); W; u2, v, vcomp(p, whiskR(s, F))) := rw(s)
+check "comma, inside the arrow" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v : W -> B)
+  (p p2 : comp(v, G) -> comp(u, F)) (t : p -> p2)
+  : Lam(comma(F, G); W; u, v, p) -> Lam(comma(F, G); W; u, v, p2) := rw(t)
+check "comma, leg b, through the inverse" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v v2 : W -> B)
+  (p : comp(v, G) -> comp(u, F)) (s : v -> v2) {inv_s : Inv(s)}
+  : Lam(comma(F, G); W; u, v, p) -> Lam(comma(F, G); W; u, v2, vcomp(whiskR(inv_l(s), G), p)) := rw(s)
+fail "comma, leg b, a lax step" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (v v2 : W -> B)
+  (p : comp(v, G) -> comp(u, F)) (s : v -> v2) (s2 : v2 -> v)
+  : Lam(comma(F, G); W; u, v, p) -> Lam(comma(F, G); W; u, v2, vcomp(whiskR(s2, G), p)) := rw(s)

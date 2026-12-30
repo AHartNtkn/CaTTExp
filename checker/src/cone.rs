@@ -246,7 +246,7 @@ impl Checker {
         if !last || es.is_empty() || es[0].ty != star {
             return Err("a cone: a last signature whose first entry is its carrier".into());
         }
-        let arrows = self.is_arrow_cone(b);
+        let arrows = self.is_cell_cone(b);
         for e in &es[1..] {
             if arrows && matches!(self.st.tyd(e.ty), Ty::Arr(a0, _, _) if *a0 != star) {
                 continue;
@@ -400,6 +400,9 @@ impl Checker {
     pub(crate) fn cone_eta_eq(&mut self, b: StructureId, h: TmId) -> R<TmId> {
         if self.is_arrow_cone(b) {
             return self.ac_eta_eq(b, h);
+        }
+        if self.is_cell_cone(b) {
+            return self.ace_eta(b, h);
         }
         let n = self.cone_check(b)?;
         let (_, ups) = self.cone_lifts(b, &[], n);

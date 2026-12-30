@@ -2231,7 +2231,7 @@ impl Elab {
                         if !self.is_acone(b) {
                             return Err("β at a cell entry: built for cones whose cells are lax arrows of the diagram".into());
                         }
-                        self.ck.ac_beta_arrow(b, &sg, j)?
+                        if self.ck.is_arrow_cone(b) { self.ck.ac_beta_arrow(b, &sg, j)? } else { self.ck.ace_beta_cells(b, &sg, j)? }
                     } else {
                         self.ck.cone_beta_eq(b, &sg, j)?
                     };
@@ -3305,7 +3305,7 @@ impl Elab {
 
     /// a limit with arrows read as a cone
     fn is_acone(&mut self, b: StructureId) -> bool {
-        self.ck.is_arrow_cone(b)
+        self.ck.is_cell_cone(b)
     }
 
     /// the entry of a cone a vertex name stands for (1 + its index)

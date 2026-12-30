@@ -140,6 +140,10 @@ pub struct Checker {
     /// what the rule for terms of ⋆ over Core(Z) uses of core.ktt: the
     /// definitions with their parameters
     pub symbols: Vec<crate::syntax::OpqId>,
+    /// The opaque definitions that the type of another one in their block
+    /// mentions. The body of that one was checked with them unfolded, so the
+    /// rule of the sheet's §10, which has no blocks, needs them unfolded
+    pub shown: crate::fxmap::HashSet<crate::syntax::OpqId>,
     /// the heads of `con` and of their (con-β), as terms of (con) at (≡) over
     /// their context: the export writes these
     pub con_terms: HashMap<OpqId, (Vec<VarId>, TmId)>,
@@ -267,6 +271,7 @@ impl Checker {
             el_of: HashMap::new(),
             families: HashMap::new(),
             symbols: vec![],
+            shown: crate::fxmap::HashSet::new(),
             con_terms: HashMap::new(),
             core: HashMap::new(),
             nat_ok: Default::default(),

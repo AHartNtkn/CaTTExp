@@ -7,6 +7,7 @@ From CaTTExp.Facts Require Import ContractionCompactContext ContractionCompactPr
   ContractionValueAlignment ContractionValueExistence OperationFreeTyping PieceFillers
   PlanarMapValues Presupposition ResultTypeFormation StructuralStatementProofs TypedAssignedValues TypedEqualityTowers
   TypedPieceCertificate TypedPieceFrames TypedPlanarMapValues TypingScope ValueImageSubstitution.
+From CaTTExp.Facts Require Export RepresentedValues.
 Import ListNotations.
 
 Section Representatives.
@@ -14,27 +15,8 @@ Context (Γ : list ty) (T : tree) (ambient : planar (tyat Γ) T).
 Local Abbreviation D := (tyat Γ).
 Local Abbreviation xs := (seq 0 (length Γ)).
 
-Inductive represented_term_value : tm -> ty -> list gcell -> Prop :=
-| represented_object X :
-    In X xs -> D X = star ->
-    represented_term_value (var X) star [GE X]
-| represented_map t ins out (f : planar_map D T ins out) :
-    value_of D xs t (planar_map_chain D T ins out f) ->
-    represented_term_value t (maps (map var ins) (var out)) (planar_map_chain D T ins out f)
-| represented_directed t g B l r S (cut : connected_subtree S T)
-    (bound : g <= length (tree_inputs S))
-    (x : connected_piece_cells D T ambient S cut g bound (levels (cell To g B l r))) :
-    base_of (view B) = Some (map var (tree_inputs S), var (root S)) ->
-    certified_piece_value Γ T S ambient cut g bound (cell To g B l r) t x ->
-    represented_term_value t (cell To g B l r) (PieceFillers.kernel_top D T S ambient cut g bound _ x)
-| represented_equality t h B l r S (cut : connected_subtree S T)
-    (bound : h <= length (tree_inputs S)) n
-    (x y : connected_piece_cells D T ambient S cut h bound n) :
-    equality_piece_values Γ T S ambient cut h bound (cell Eq h B l r) t t n x y ->
-    represented_term_value t (cell Eq h B l r) [].
-
 Lemma represented_term_kernel_value t A z :
-  represented_term_value t A z -> value_of D xs t z.
+  represented_term_value Γ T ambient t A z -> value_of D xs t z.
 Proof.
   intros [X declared object|u ins out f value|u g B l r S cut bound x profile [top _]|
     u h B l r S cut bound n x y identity].
@@ -48,7 +30,7 @@ Qed.
 Theorem typed_operation_free_represented_value Σ t A :
   definitions_ok Σ -> Permutation (tree_vars T) xs ->
   derivable Σ (j_tm Γ t A) -> operation_free t -> operation_free_ty A ->
-  exists z, represented_term_value t A z.
+  exists z, represented_term_value Γ T ambient t A z.
 Proof.
   intros checked names typed free free_A.
   destruct A as [|inputs output|k g B l r].
@@ -57,13 +39,13 @@ Proof.
     exists [GE X]. constructor; [apply in_seq; lia|exact object].
   - destruct (typed_operation_free_planar_map_has_named_value Σ Γ T t inputs output
       ambient names typed free) as (ins & out & -> & -> & f & value).
-    eexists. exact (represented_map t ins out f value).
+    eexists. exact (represented_map Γ T ambient t ins out f value).
   - destruct k.
     + destruct (typed_directed_value_in_connected_piece Σ Γ T ambient names
         g B t l r checked typed free free_A)
         as (S & cut & bound & profile & a & b & value_a & value_b & lower_a & lower_b & _ & _ & frame).
       destruct (frame t (conj typed free)) as (x & fills & evaluated).
-      eexists. apply (represented_directed t g B l r S cut bound x profile).
+      eexists. apply (represented_directed Γ T ambient t g B l r S cut bound x profile).
       split; [now apply assigned_value_is_value|].
       split; [reflexivity|]. exists a, b. exact (conj value_a (conj value_b (conj lower_a (conj lower_b fills)))).
     + assert (formed : derivable Σ (j_ty Γ (cell Eq g (cell Eq g B l r) t t))).
@@ -75,7 +57,7 @@ Proof.
       destruct (typed_equality_tower_piece_values Σ Γ T ambient names checked
         (cell Eq g B l r) ltac:(discriminate) g t t formed free_type)
         as (S & cut & bound & n & x & y & represented & _).
-      exists []. exact (represented_equality t g B l r S cut bound n x y represented).
+      exists []. exact (represented_equality Γ T ambient t g B l r S cut bound n x y represented).
 Qed.
 End Representatives.
 

@@ -119,10 +119,10 @@ Qed.
 
 Local Lemma top_read S cut g bound n (x : connected_piece_cells E U target S cut g bound n) side :
   Permutation (semantic_piece_row E U S target cut g bound n x n side)
-    (PieceFillers.kernel_top E U S target cut g bound n x).
+    (PlanarRowReadout.kernel_top E U S target cut g bound n x).
 Proof.
   destruct side; [|reflexivity].
-  unfold semantic_piece_row, PieceFillers.kernel_top, GeneratorGapUniqueness.piece_basis_chain.
+  unfold semantic_piece_row, PlanarRowReadout.kernel_top, PlanarRowReadout.piece_basis_chain.
   apply Permutation_map.
   apply (Logic.proj1 (positive_chain_equiv (piece_basis_eq_dec _ _ _ _) _ _)).
   intro test. symmetry. exact (nu_top _ _ _ (proj2_sig (snd x)) test).
@@ -132,7 +132,7 @@ Theorem assigned_argument_piece_rows A c S (cut : connected_subtree S U) g bound
     (x : connected_piece_cells E U target S cut g bound (levels (sub_ty arg A))) :
   In c xs -> D c = sub_ty (kappa st) A ->
   piece_lower_boundary Γ U S target cut g bound (sub_ty arg A) x ->
-  Permutation (PieceFillers.kernel_top E U S target cut g bound _ x) (v c) ->
+  Permutation (PlanarRowReadout.kernel_top E U S target cut g bound _ x) (v c) ->
   forall i side, Permutation (semantic_piece_row E U S target cut g bound _ x i side) (diagram_rows c i side).
 Proof.
   revert c S cut g bound x.

@@ -153,8 +153,8 @@ Local Lemma template_map_endpoint_rows S R cut cut' g h bound bound' n m
     (x : connected_piece_cells D T ambient S cut g bound n)
     (a : connected_piece_cells E U target R cut' h bound' m) l l' :
   n = 0 -> m = 0 ->
-  value_of D xs l (PieceFillers.kernel_top D T S ambient cut g bound n x) ->
-  value_of E ys l' (PieceFillers.kernel_top E U R target cut' h bound' m a) ->
+  value_of D xs l (PlanarRowReadout.kernel_top D T S ambient cut g bound n x) ->
+  value_of E ys l' (PlanarRowReadout.kernel_top E U R target cut' h bound' m a) ->
   template_value_image Δ Γ v l l' ->
   forall i side, Permutation (semantic_piece_row E U R target cut' h bound' m a i side)
     (flat_map (image v) (semantic_piece_row D T S ambient cut g bound n x i side)).

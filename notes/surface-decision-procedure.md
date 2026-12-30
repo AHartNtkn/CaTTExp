@@ -32,7 +32,7 @@
 
 - The normal form is memoised per hash-consed term node. A `let` used many times at the same arguments is one node, so its normal form is computed once.
 - *Opaque names* are atoms. A proof that uses a large opaque lemma at ≈ arguments compares the arguments, never the body.
-- *Not yet done:* computing a `let` body's normal form once at its parameters and instantiating it. A `let` used at many different arguments is normalised once per instance, which costs the size of the instance. The normal form commutes with substitution up to renormalising at the substituted atoms, so this is a cache, not a new theorem.
+- *A cache that is not worth it.* A `let` body's normal form can be computed once at its parameters, and the values of the arguments put in. This was built and measured (2026-12-30). It gave the same normal form as the direct computation at all 146,336 instances of a `let` in the vignettes, all read with the strict surface on. It saved no time on the files measured. On a file made for it, with 400 instances of a body of 150 associator pairs, it saved a fifth. The reason is that the kernel term of the instance has to be built and checked anyway, and it has the same size. So the checker does not have it.
 
 ## 2. For the kernel with cells of type ≡
 
@@ -88,6 +88,6 @@ Nothing else in the vignettes needed a written associator.
 |---|---|---|
 | 1 | The atom action (row (a)) in the inserter, for opaque names and formers | **done** 2026-12-30, by (con) at ≡ (`checker/src/gap.rs`, vignettes 49 and 215) |
 | 2 | §2 in the checker, with cells of type ≡ and clause (ii)'s pattern condition | **done** 2026-12-30 (`approx.rs`): cells of type ≡ are read through their arrows, and a coherence is an identity if its ends agree after its contraction |
-| 3 | A `let` body's normal form computed once at its parameters (§1.2) | SID |
-| 4 | The inserted re-indexing for signatures: a map between two objects whose indexes are ≈ | Q0.3 is settled (S87): the two are one object of the surface by congruence, and the kernel term contains the map e between them (`spec/10-surface.md` §10.2). Left: inserting e in the checker (S73). Owner: "Fill in more proof steps automatically" |
+| 3 | A `let` body's normal form computed once at its parameters (§1.2) | **done** 2026-12-30: built, measured, and left out, since it saves no time |
+| 4 | The inserted re-indexing for signatures: a map between two objects whose indexes are ≈ | **done** 2026-12-30 (`checker/src/indexnf.rs`, vignette 237, `surface-producers.md` §6): one kernel object where the boundaries can be put in normal form, and an inserted map elsewhere |
 | 5 | A reading of `approx.rs` against `NormalForm.v` (the port), and of the linearity test | **done**: `reviews/approx-port-check-2026-12-23.md`, faithful; N-1 (early exit) and N-2 (formers literal) are done (2026-12-30): the arguments of a former are compared by their normal forms |

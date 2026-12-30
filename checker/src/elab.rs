@@ -2751,13 +2751,10 @@ impl Elab {
     /// form (Pb(p, g) at g := f ; (h ; k)). Then the body is elaborated again
     /// at these arguments, so that its gaps are closed for the new types.
     fn let_at(&mut self, n: &str, params: &[VarId], body: TmId, sol: &HashMap<VarId, TmId>) -> R<TmId> {
-        let r0 = self.ck.st.subst_tm_kept(body, sol);
-        let r = self.ck.renorm(r0)?;
+        let r = self.ck.st.subst_tm_kept(body, sol);
+        let r = self.ck.renorm(r)?;
         if !self.ck.surface {
             return Ok(r);
-        }
-        if r == r0 && r != body && !matches!(self.ck.st.tmd(r), Tm::Opq(..) | Tm::Var(_)) {
-            self.ck.ax.insts.entry(r).or_insert_with(|| (body, std::rc::Rc::new(sol.clone())));
         }
         // (the type of an opaque name is fixed)
         let Some((_, ty, e)) = self.let_src.get(n).cloned() else { return Ok(r) };

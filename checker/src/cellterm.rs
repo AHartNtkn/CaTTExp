@@ -130,7 +130,7 @@ impl Checker {
     }
 
     /// the cell with the generators w and the frame f
-    fn real(&mut self, w: &Set, f: &[(Set, Set)], gens: &[TmId]) -> R<TmId> {
+    pub(crate) fn real(&mut self, w: &Set, f: &[(Set, Set)], gens: &[TmId]) -> R<TmId> {
         if f.is_empty() {
             let [c] = &w[..] else { return Err("internal: a cell as a term: a composite of maps expected".into()) };
             return self.atom(c, gens);
@@ -255,5 +255,59 @@ impl Checker {
         }
         f.reverse();
         Ok((set(&w), f))
+    }
+
+    /// `value_of` for a coherence whose context starts with maps into the
+    /// object b, with a chain of maps with one input after it. With several
+    /// inputs before b the value is that of the planar reading
+    /// (slotcell.rs), which leaves out the maps without a cell; they are put
+    /// back here. None for a context of another form
+    pub(crate) fn value_after(&mut self, h: HeadId, gens: &[TmId], b: TmId) -> R<Option<(Set, Frame)>> {
+        let (Some(w), Some(f)) = (self.slot_w.get(&h).cloned(), self.slot_f.get(&h).cloned()) else {
+            return if self.pure_head(h) { self.value_of(h, gens).map(Some) } else { Ok(None) };
+        };
+        // for each step after b: its map, if it is the only one
+        let (mut only, mut at) = (vec![], b);
+        loop {
+            let mut maps = vec![];
+            for &x in gens {
+                let t = self.infer(x)?;
+                if let Some((ins, out)) = self.op_parts(t) {
+                    if ins.contains(&at) {
+                        if ins.len() > 1 {
+                            return Ok(None);
+                        }
+                        maps.push((x, out));
+                    }
+                }
+            }
+            let Some(&(x, out)) = maps.first() else { break };
+            only.push(if maps.len() == 1 { Some(x) } else { None });
+            at = out;
+        }
+        let with = only.iter().filter(|x| x.is_none()).count();
+        let set = |w: &Vec<Vec<usize>>| -> Option<Set> {
+            let mut s: Set = vec![];
+            for c in w {
+                if c.len() != with + 1 {
+                    return None;
+                }
+                let mut it = c.iter().map(|&l| gens[l]);
+                let mut v = vec![it.next()?];
+                for x in &only {
+                    v.push(match x { Some(x) => *x, None => it.next()? });
+                }
+                s.push(v);
+            }
+            s.sort();
+            Some(s)
+        };
+        let Some(w) = set(&w) else { return Ok(None) };
+        let mut fr = vec![];
+        for (s, t) in f.iter() {
+            let (Some(s), Some(t)) = (set(s), set(t)) else { return Ok(None) };
+            fr.push((s, t));
+        }
+        Ok(Some((w, fr)))
     }
 }

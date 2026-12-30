@@ -34,14 +34,13 @@ pub(crate) struct Sandwich {
     s: HeadId,
 }
 
-/// a coherence with the value y ⊗ t, over a cell y : (W⃗ ▸ B) and a pasting
+/// a coherence T with the value y ⊗ t, over a cell y : (W⃗ ▸ B) and a pasting
 /// context of maps and cells after it
 #[derive(Clone)]
 struct Shape {
-    h: HeadId,
-    /// where each entry of its context stands in the list W⃗, B, y with its
-    /// ends, rest
-    place: Vec<usize>,
+    tm: TmId,
+    /// W⃗
+    ws: Vec<TmId>,
     y: TmId,
     b: TmId,
     /// the entries after y
@@ -666,8 +665,44 @@ impl Checker {
         v.push(b);
         v.extend(self.globe_args(&py, y));
         v.extend(xs.iter().copied());
-        let args = t.place.iter().map(|&i| v[i]).collect();
-        self.coh_at(t.h, args)
+        let l = self.shape_list(t)?;
+        let r = self.at_sig(t.tm, &l, &v);
+        self.infer(r)?;
+        Ok(r)
+    }
+
+    /// W⃗, B, y with its ends, rest
+    fn shape_list(&mut self, t: &Shape) -> R<Vec<TmId>> {
+        let (_, py) = self.sph(t.y)?;
+        let mut v = t.ws.clone();
+        v.push(t.b);
+        v.extend(self.globe_args(&py, t.y));
+        v.extend(t.rest.iter().copied());
+        Ok(v)
+    }
+
+    /// T with one input in place of W⃗: the cell of the same value, for y
+    /// between maps from one object. It can be used at a list of inputs
+    fn one_input(&mut self, h: HeadId, gens: &[TmId], t: &Shape) -> R<Option<Shape>> {
+        let Some((w, f)) = self.value_after(h, gens, t.b)? else { return Ok(None) };
+        let (_, py) = self.sph(t.y)?;
+        let mut g = Gen { vs: vec![] };
+        let wv = g.v(self, "W", self.st.star);
+        g.vs.extend(self.gen_of(&[t.b]).vs);
+        let mt = self.st.multi(vec![wv], t.b);
+        let y = self.globe(&mut g, mt, py.len(), "y");
+        g.vs.extend(self.gen_of(&t.rest).vs);
+        let (_, p1) = self.sph(y)?;
+        let (from, to) = (self.globe_args(&py, t.y), self.globe_args(&p1, y));
+        let re = |w: &Vec<Vec<TmId>>| -> Vec<Vec<TmId>> {
+            let mut s: Vec<Vec<TmId>> = w.iter().map(|c| c.iter().map(|x| from.iter().position(|z| z == x).map_or(*x, |i| to[i])).collect()).collect();
+            s.sort();
+            s
+        };
+        let f: Vec<_> = f.iter().map(|(a, b)| (re(a), re(b))).collect();
+        let all: Vec<TmId> = g.vs.iter().map(|&v| self.st.var(v)).collect();
+        let tm = self.real(&re(&w), &f, &all)?;
+        Ok(Some(Shape { tm, ws: vec![wv], y, b: t.b, rest: t.rest.clone(), t: t.t }))
     }
 
     /// t at the object b and the entries xs
@@ -704,7 +739,7 @@ impl Checker {
             let (ty, _) = self.sph(y)?;
             let b = self.io(ty)?.1;
             let all: Vec<TmId> = g.vs.iter().map(|&v| self.st.var(v)).collect();
-            let key = format!("deep{}_{}_{}_{}", t.h, n, l, j);
+            let key = format!("deep{}_{}_{}_{}", t.tm, n, l, j);
             let mv = match self.psn_moves.get(&key) {
                 Some(m) => m.clone(),
                 None => {
@@ -756,11 +791,12 @@ impl Checker {
 
     /// Inv(t) for a coherence t whose value is y ⊗ x, over exactly a cell y of
     /// dimension 2 or more between maps W⃗ → B and a cell x between maps B → C.
-    /// None for another form, and for the 2-cells of ps.rs
+    /// None for another form. 2-cells over a chain of maps with one input are
+    /// for ps.rs, which is asked first
     pub(crate) fn psn_try(&mut self, t: TmId) -> R<Option<El>> {
         let Tm::Coh(h, sig) = self.st.tmd(t).clone() else { return Ok(None) };
         let hd = self.st.heads.get(h).clone();
-        if self.ps_hyp.is_empty() || self.st.ty_dim(hd.ty) < 4 || !matches!(self.st.tyd(hd.ty), Ty::Arr(..)) {
+        if self.ps_hyp.is_empty() || self.st.ty_dim(hd.ty) < 3 || !matches!(self.st.tyd(hd.ty), Ty::Arr(..)) {
             return Ok(None);
         }
         let gens = self.head_gens_pub(h);
@@ -780,7 +816,15 @@ impl Checker {
         }
         if dy >= 2 {
             let xs: Vec<TmId> = sh.rest.iter().map(|&x| self.at_sig(x, &gens, &sig)).collect();
-            return self.deep_inv(&sh, yi, &xs).map(Some);
+            if sh.ws.len() == 1 {
+                return self.deep_inv(&sh, yi, &xs).map(Some);
+            }
+            let Some(one) = self.one_input(h, &gens, &sh)? else { return Ok(None) };
+            let ii = self.deep_inv(&one, yi, &xs)?;
+            let x = self.t_at(&one, sh.y, &sh.rest)?;
+            let m = self.sandwich(&self.gen_of(&gens), x, sh.tm)?;
+            let x0 = self.t_at(&one, yi, &xs)?;
+            return self.inv_sandwich(&m, &sig, x0, ii).map(Some);
         }
         let ii = self.box_inv(yi, ti)?;
         let bg = self.box_at(sh.y, sh.t)?;
@@ -796,9 +840,8 @@ impl Checker {
 
     /// the context of h as one cell y : (W⃗ ▸ B) and the entries after it, and
     /// the cell t with y ⊗ t the value of h. For one cell x after y, t is x.
-    /// Else the end of h in the dimension of t has the part f ◃ t, which is
-    /// all of it once y is an identity, so its ends are ends for t. None for
-    /// another form
+    /// Else t is written from the value: its generators are those that stand
+    /// after y there. None for another form
     fn shape_of(&mut self, h: HeadId, gens: &[TmId]) -> R<Option<Shape>> {
         let star = self.st.star;
         // y: the first map with its cells, all in one globe
@@ -838,13 +881,10 @@ impl Checker {
         }
         let Some((y, ws, b, fam, rest)) = found else { return Ok(None) };
         let list: Vec<TmId> = ws.iter().copied().chain([b]).chain(fam.iter().copied()).chain(rest.iter().copied()).collect();
-        let mut place = vec![];
-        for g in gens {
-            match list.iter().position(|z| z == g) {
-                Some(i) => place.push(i),
-                None => return Ok(None),
-            }
+        if gens.iter().any(|g| !list.contains(g)) {
+            return Ok(None);
         }
+        let tm = self.st.tm(Tm::Coh(h, gens.to_vec()));
         // one cell x after y
         let last = *rest.last().unwrap();
         if self.infer(last)? != star {
@@ -852,34 +892,21 @@ impl Checker {
             let mut xs = vec![self.io(mt)?.1];
             xs.extend(self.globe_args(&p, last));
             if !p.is_empty() && xs.len() == rest.len() && xs.iter().all(|x| rest.contains(x)) {
-                return Ok(Some(Shape { h, place, y, b, rest, t: last }));
+                return Ok(Some(Shape { tm, ws, y, b, rest, t: last }));
             }
         }
-        // y := 1, and with it its ends
-        let [w] = ws[..] else { return Ok(None) };
-        if !self.pure_head(h) {
+        // t from the value y ⊗ t: its generators stand after y there, and the
+        // generators of its ends after the lowest ends of y
+        let Some((w, f)) = self.value_after(h, gens, b)? else { return Ok(None) };
+        let own: Vec<TmId> = std::iter::once(b).chain(rest.iter().copied()).collect();
+        let at = |w: &Vec<Vec<TmId>>, u: TmId| -> Vec<Vec<TmId>> { w.iter().filter(|c| c[0] == u).map(|c| c[1..].to_vec()).collect() };
+        let tw = at(&w, y);
+        let k = f.len() + 1 - (fam.len() - 1) / 2;
+        if tw.is_empty() || tw.len() != w.len() || k < 2 {
             return Ok(None);
         }
-        let tg = self.st.tm(Tm::Coh(h, gens.to_vec()));
-        let (_, pt) = self.sph(tg)?;
-        let dy = (fam.len() - 1) / 2;
-        let Some(&(s, _)) = pt.len().checked_sub(dy).and_then(|i| pt.get(i)) else { return Ok(None) };
-        let (mut from, mut to, mut i) = (vec![w], vec![b], b);
-        for c in fam.chunks(2) {
-            i = self.id(i)?;
-            from.extend(c);
-            to.extend(c.iter().map(|_| i));
-        }
-        let s1 = self.at_sig(s, &from, &to);
-        let tt = self.infer(s1)?;
-        let own: Vec<TmId> = std::iter::once(b).chain(rest.iter().copied()).collect();
-        let g = self.gen_of(&own);
-        // two transformations side by side have two composites with the same
-        // ends; then t is the end itself
-        let t = match self.gen_head(&g, tt, "after") {
-            Ok(ht) => self.coh_at(ht, own)?,
-            Err(_) => s1,
-        };
-        Ok(Some(Shape { h, place, y, b, rest, t }))
+        let tf: Vec<_> = f[..k - 1].iter().map(|(s, u)| (at(s, fam[0]), at(u, fam[1]))).collect();
+        let t = self.real(&tw, &tf, &own)?;
+        Ok(Some(Shape { tm, ws, y, b, rest, t }))
     }
 }

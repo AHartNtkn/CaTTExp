@@ -167,11 +167,11 @@ legs in another order than on the sheet.
   let or a section, not in a coherence's pasting context, which has no
   entries for them. Inv of a term is built, never read: a variable has it
   from its `Inv(x)` entries, a coherence by (coh) over a mixed context, a
-  cell of level 1 or 2 in the last gap into an object with a grpd₁ datum by
+  cell of any level in the last gap into an object with a grpd₁ datum by
   use₁ (the datum is a `Grpd(C, 1)` entry, or derived from a datum of
   `trunc n`, n ≤ 0, whether entries or registered: at n = −2, −1 by
   uniqueness of maps and cells into C, at n = 0 through P₂(C), vignettes
-  189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, vignettes 72, 74), a cell of level k ≥ 2
+  189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, `src/grpd3.rs`, vignettes 72, 74, 210), a cell of level k ≥ 2
   between maps W → C into an object with a `Grpd(C, k)` entry by use_k (`src/grpdk.rs`, vignette 212), the cone cells β
   and η by their constructions, Λ on cells into a cone, with or without
   arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
@@ -197,7 +197,7 @@ legs in another order than on the sheet.
   vignette 186). Every use of a
   filler is a term derived from the datum, and the kernel checks its type. Not built, so refused (S94):
   Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
-  dimension above 3 with an interchanger among its cells, use_k for k ≥ 2 at maps with several inputs and at levels above k, use₁ at level 3 and in inner
+  dimension above 3 with an interchanger among its cells, use_k for k ≥ 2 at maps with several inputs and at levels above k, use₁ in inner
   gaps, a datum for an initial model other than ℕ, lists and the truncations of vignette 186, or
   for these in a file that does not import vignettes 184 to 186,
   T-lim at n ≥ 1 for legs that are not 0-truncated (at n = 1 vignettes 188, for products,

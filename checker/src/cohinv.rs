@@ -721,34 +721,25 @@ impl Checker {
         self.datum_entries(t, r).map(Some)
     }
 
-    fn grpd2_try(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
-        if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
+    /// use₁ at level 2 and up, in the last gap into an object with the datum
+    fn grpd_up_try(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
+        if !self.datum_target(t)? {
             return Ok(None);
         }
-        let tt = self.infer(t)?;
-        let Ty::Arr(b1, _, _) = self.st.tyd(tt).clone() else { return Ok(None) };
-        if b1 == self.st.star {
-            return Ok(None);
-        }
-        let Ty::Arr(mt, _, _) = self.st.tyd(b1).clone() else { return Ok(None) };
-        if mt == self.st.star {
-            return Ok(None);
-        }
-        let Some((ins, c)) = self.op_parts(mt) else { return Ok(None) };
-        if ins.is_empty() {
-            return Ok(None);
-        }
-        if self.grpd1_any(c).is_none() {
-            return Ok(None);
-        }
-        let r = self.grpd2_inv(t).map_err(|e| {
+        let r = self.grpd_up_inv(t).map_err(|e| {
             if std::env::var("KINV_DBG").is_ok() {
-                eprintln!("use₁ at level 2 failed at {}: {}", self.pp(t), e);
+                eprintln!("use₁ above level 1 failed at {}: {}", self.pp(t), e);
             }
             e
         })?;
         self.cohinv_datum += 1;
         self.datum_entries(t, r).map(Some)
+    }
+
+    /// level 2 by grpd2.rs, whose terms acbca.rs reads, and level 3 and up by
+    /// the cube (grpd3.rs)
+    fn grpd_up_inv(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        if self.sph(t)?.1.len() == 2 { self.grpd2_inv(t) } else { self.cube_inv(t) }
     }
 
     /// Inv(t) from the datum, built and not kept as names: what the export
@@ -773,7 +764,7 @@ impl Checker {
             return self.grpd1_inv(t, cc, dc).map(Some);
         }
         if self.datum_target(t)? {
-            return self.grpd2_inv(t).map(Some);
+            return self.grpd_up_inv(t).map(Some);
         }
         Ok(None)
     }
@@ -791,8 +782,9 @@ impl Checker {
         Ok(r)
     }
 
-    /// t is a cell that the datum route covers: of level 1 or 2 in the last
-    /// gap into a variable with the datum in scope
+    /// t is a cell that the datum route covers: of any level in the last
+    /// gap into an object with a grpd₁ datum in scope, or of level k into a
+    /// variable with a grpd_k datum
     pub(crate) fn datum_target(&mut self, t: TmId) -> R<bool> {
         if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
             return Ok(false);
@@ -801,7 +793,7 @@ impl Checker {
             return Ok(true);
         }
         let mut ty = self.infer(t)?;
-        for _ in 0..2 {
+        loop {
             let Ty::Arr(b, _, _) = self.st.tyd(ty).clone() else { return Ok(false) };
             if b == self.st.star {
                 return Ok(false);
@@ -811,7 +803,6 @@ impl Checker {
             }
             ty = b;
         }
-        Ok(false)
     }
 
     fn inv_coh_raw(&mut self, t: TmId) -> R<(TmId, TmId)> {
@@ -837,12 +828,13 @@ impl Checker {
         if let Some(r) = self.grpd1_try(t)? {
             return Ok(r);
         }
-        // and at level 2, through the cell after I (grpd2.rs)
-        if let Some(r) = self.grpd2_try(t)? {
+        // a cell of level k into an object with the grpd_k datum, k ≥ 2 (grpdk.rs);
+        // before the next route, which takes every other cell of `datum_target`
+        if let Some(r) = self.grpdk_try(t)? {
             return Ok(r);
         }
-        // a cell of level k into an object with the grpd_k datum, k ≥ 2 (grpdk.rs)
-        if let Some(r) = self.grpdk_try(t)? {
+        // and above level 1, through the cells after I (grpd2.rs, grpd3.rs)
+        if let Some(r) = self.grpd_up_try(t)? {
             return Ok(r);
         }
         // a Gray cell whose later factor is pseudo, from Inv(□) (ps.rs)
@@ -1386,7 +1378,8 @@ impl Checker {
     /// After a substitution: the definitions that read Inv of their argument
     /// (inv_l, inv_r, λ, ρ, and c⟨t⟩, d⟨t⟩ of a pending former) are read
     /// again at the substituted argument, so that a definition used through
-    /// a `let` and the same definition written directly are one term.
+    /// a `let` and the same definition written directly are one term. Also
+    /// among the arguments of a former: the cube of a cell has it there.
     pub fn renorm(&mut self, t: TmId) -> R<TmId> {
         let mut memo = std::mem::take(&mut self.renorm_memo);
         let r = self.renorm_inv(t, &mut memo);
@@ -1394,28 +1387,79 @@ impl Checker {
         r
     }
 
+    fn renorm_ty(&mut self, t: TyId, memo: &mut HashMap<TmId, TmId>) -> R<TyId> {
+        let r = match self.st.tyd(t).clone() {
+            Ty::Star => return Ok(t),
+            Ty::Multi(ins, out) => {
+                let ins = ins.iter().map(|&x| self.renorm_inv(x, memo)).collect::<R<Vec<_>>>()?;
+                Ty::Multi(ins, self.renorm_inv(out, memo)?)
+            }
+            Ty::Arr(b, x, y) => Ty::Arr(self.renorm_ty(b, memo)?, self.renorm_inv(x, memo)?, self.renorm_inv(y, memo)?),
+            Ty::Eqv(b, x, y) => Ty::Eqv(self.renorm_ty(b, memo)?, self.renorm_inv(x, memo)?, self.renorm_inv(y, memo)?),
+            Ty::Gap(g, b, x, y) => Ty::Gap(g, self.renorm_ty(b, memo)?, self.renorm_inv(x, memo)?, self.renorm_inv(y, memo)?),
+        };
+        Ok(self.st.ty(r))
+    }
+
     pub fn renorm_inv(&mut self, t: TmId, memo: &mut HashMap<TmId, TmId>) -> R<TmId> {
         if let Some(&r) = memo.get(&t) {
             return Ok(r);
         }
         let r = match self.st.tmd(t).clone() {
-            Tm::Coh(h, s) => {
+            Tm::Coh(_, s) | Tm::Opq(_, s) | Tm::MM(_, s) | Tm::Sg(_, _, s) | Tm::Res(_, s) => {
                 let mut s2 = Vec::with_capacity(s.len());
                 for &x in &s {
                     s2.push(self.renorm_inv(x, memo)?);
                 }
-                if s2 == s { t } else { self.st.tm(Tm::Coh(h, s2)) }
-            }
-            Tm::Opq(o, s) => {
-                let mut s2 = Vec::with_capacity(s.len());
-                for &x in &s {
-                    s2.push(self.renorm_inv(x, memo)?);
+                // and in the type C that a (con) displays
+                let (mut sk, mut rk) = (SgK::ArrL, ResK::Cell(Row::R));
+                let mut same = s2 == s;
+                match self.st.tmd(t).clone() {
+                    Tm::Sg(k, ..) => {
+                        sk = match k {
+                            SgK::Nat(c) => SgK::Nat(self.renorm_ty(c, memo)?),
+                            SgK::NatB(c) => SgK::NatB(self.renorm_ty(c, memo)?),
+                            SgK::NatV(c, w) => SgK::NatV(self.renorm_ty(c, memo)?, w),
+                            SgK::NatVB(c, w) => SgK::NatVB(self.renorm_ty(c, memo)?, w),
+                            SgK::Unit(c) => SgK::Unit(self.renorm_ty(c, memo)?),
+                            SgK::UnitB(c) => SgK::UnitB(self.renorm_ty(c, memo)?),
+                            SgK::ArrU(c) => SgK::ArrU(self.renorm_ty(c, memo)?),
+                            SgK::ArrUB(c) => SgK::ArrUB(self.renorm_ty(c, memo)?),
+                            k => k,
+                        };
+                        same &= sk == k;
+                    }
+                    Tm::Res(k, _) => {
+                        rk = match k {
+                            ResK::Cell(_) => k,
+                            ResK::U(r, c) => ResK::U(r, self.renorm_ty(c, memo)?),
+                            ResK::UB(r, c) => ResK::UB(r, self.renorm_ty(c, memo)?),
+                            ResK::Pt(r, c) => ResK::Pt(r, self.renorm_ty(c, memo)?),
+                            ResK::PtB(r, c) => ResK::PtB(r, self.renorm_ty(c, memo)?),
+                        };
+                        same &= rk == k;
+                    }
+                    _ => {}
                 }
-                if s2 == s { t } else { self.st.tm(Tm::Opq(o, s2)) }
+                if same {
+                    t
+                } else {
+                    let n = match self.st.tmd(t).clone() {
+                        Tm::Coh(h, _) => Tm::Coh(h, s2),
+                        Tm::Opq(o, _) => Tm::Opq(o, s2),
+                        Tm::MM(m, _) => Tm::MM(m, s2),
+                        Tm::Sg(_, b, _) => Tm::Sg(sk, b, s2),
+                        Tm::Res(_, _) => Tm::Res(rk, s2),
+                        _ => return Err("internal: renorm".into()),
+                    };
+                    self.st.tm(n)
+                }
             }
             Tm::Des(k, x) => {
                 let x2 = self.renorm_inv(x, memo)?;
                 match k {
+                    // under the binder of a displayed type: no term of the context
+                    _ if self.st.has_dangling_bvar(x2) => self.st.tm(Tm::Des(k, x2)),
                     DesKind::GivC | DesKind::GivD => match self.inv_coh(x2) {
                         Ok((c, d)) => if k == DesKind::GivC { c } else { d },
                         // review H-1: a name of a derivation is not kept

@@ -195,6 +195,9 @@ pub struct Checker {
     pub trunc_fill: HashMap<VarId, (i32, TmId, Option<TmId>)>,
     /// the entries (n, s_C, ε_C) of a `Trunc(C, n)` datum
     pub trunc_datum: HashMap<VarId, (i32, TmId, TmId)>,
+    /// S94: registered data (`-- kcheck: trunc-datum S E`): a closed object C
+    /// ↦ (n, s_C, ε_C), two checked lets whose types are those of the datum
+    pub trunc_reg: HashMap<TmId, (i32, TmId, TmId)>,
     /// S74(c′): registered cumulativity lemmas (`-- kcheck: trunc-cum NAME`):
     /// level d ↦ (C, fill at d, body : fill at d + 1), a checked let whose
     /// only parameters are C (with at most a grpd₁ datum) and its filler
@@ -303,6 +306,7 @@ impl Checker {
             trunc_fill: HashMap::new(),
             trunc_datum: HashMap::new(),
             trunc_cum: HashMap::new(),
+            trunc_reg: HashMap::new(),
             slot_heads: crate::fxmap::HashSet::new(),
             slot_w: HashMap::new(),
             grpd_datum: HashMap::new(),
@@ -2571,6 +2575,9 @@ impl Checker {
     /// declared filler entry of C itself (a `Trunc(C, n)` datum)
     fn trunc_kind(&mut self, c: TmId, n: i32) -> R<Option<TrK>> {
         let same = |m: i32| m == n || (m == -2 && n == -1);
+        if self.trunc_reg.get(&c).is_some_and(|x| x.0 <= n) {
+            return Ok(Some(TrK::Reg));
+        }
         Ok(match self.st.tmd(c).clone() {
             Tm::Var(v) => match self.trunc_datum.get(&v).copied() {
                 Some((m, _, _)) if same(m) => None,
@@ -2595,7 +2602,6 @@ impl Checker {
             self.trw_none = (Default::default(), Default::default(), self.fill_of.len());
         }
         let mut any = false;
-        let idx = |k: Option<TrK>| match k { None => 0, Some(TrK::Cum) => 2, Some(TrK::Lim) => 3 };
         loop {
             if let Some(x) = stack.pop() {
                 if self.trw_none.0.contains(&x) || !seen_t.insert(x) {
@@ -2667,7 +2673,7 @@ impl Checker {
                 None => {
                     return Err(format!(
                         "{} is {}-truncated only by a derived rule ({}) whose filler is not built; take the datum as an entry (t : Trunc(C, {})) instead",
-                        self.pp(c), n, match k { TrK::Cum => "T-cum without a registered lemma", TrK::Lim => "T-lim above level 0" }, n
+                        self.pp(c), n, match k { TrK::Cum => "T-cum without a registered lemma", TrK::Lim => "T-lim above level 0", TrK::Reg => "a registered datum of a lower level" }, n
                     ));
                 }
             },
@@ -2699,6 +2705,15 @@ impl Checker {
                     }
                     return Ok((s, e));
                 }
+            }
+        }
+        // a registered datum, raised in the same way
+        if let Some((m, mut s, mut e)) = self.trunc_reg.get(&c).copied() {
+            if m <= n && n <= 0 {
+                for l in m..n {
+                    (s, e) = self.tc_up(c, l, s, e)?;
+                }
+                return Ok((s, e));
             }
         }
         // (T-lim), from the data of the legs

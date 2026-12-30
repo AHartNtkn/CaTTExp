@@ -89,6 +89,8 @@ pub enum TrK {
     /// declared filler with the lemma registered for each level
     /// (`-- kcheck: trunc-cum`, K24); without one the use is refused
     Cum,
+    /// a registered datum of the object (`-- kcheck: trunc-datum S E`)
+    Reg,
     /// (T-lim): a lemma whose witness `grpd-locality.md` §9.2 constructs
     /// (sketch; not built by this checker)
     Lim,

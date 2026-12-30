@@ -2,7 +2,7 @@
    have corresponding values under the composed generator assignment. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import AssignedValueRenaming CoherenceValueRenaming CompleteSubstitution ContractedArgumentShape
+From CaTTExp.Facts Require Import AssignedValueRenaming CoherenceDomain CoherenceValueRenaming CompleteSubstitution ContractedArgumentShape
   ContractionChecks ContractionValueAlignment ContractionValueExistence FiniteSubstitution
   ImageAssociativity MapPreservingImageAssignment OperationFreeTyping PlanarCellImage PlanarImageFunctor
   PlanarMapSubstitution PlanarRenamingAssignment PlanarSemanticAction Presupposition
@@ -56,17 +56,23 @@ Proof.
     now rewrite (named c ins out known base directed).
 Qed.
 
-Local Lemma composed_values (formed : derivable Σ (j_ctx Δ)) :
-  forall c, In c xs -> assigned_value_of E ys (f (ρ c)) (target_assignment c).
+Local Lemma composite_on_compact_name (formed : derivable Σ (j_ctx Δ)) c :
+  In c xs -> target_assignment c = v (ρ c).
 Proof.
-  intros c declared.
+  intro declared.
   pose proof (assigned_value_rename D K xs (rest st) ρ domain lookup (var c)
     (planar_identity_assignment D c)
     (assigned_variable D xs c _ (named_compact_value formed c declared))) as renamed.
   apply assigned_value_is_value in renamed.
   change (value_of K (rest st) (var (ρ c)) (planar_renaming_values D ρ c)) in renamed.
   unfold compose_image_assignment.
-  rewrite (variable_value_image K E (rest st) ys rho v (ρ c) _ (Logic.proj2 contracted) generators renamed).
+  exact (variable_value_image K E (rest st) ys rho v (ρ c) _ (Logic.proj2 contracted) generators renamed).
+Qed.
+
+Local Lemma composed_values (formed : derivable Σ (j_ctx Δ)) :
+  forall c, In c xs -> assigned_value_of E ys (f (ρ c)) (target_assignment c).
+Proof.
+  intros c declared. rewrite composite_on_compact_name by assumption.
   apply arguments. apply (Permutation_in _ domain). now apply in_map.
 Qed.
 
@@ -164,3 +170,79 @@ Proof.
   now rewrite (map_map ρ rho ins) in image.
 Qed.
 End CompactBoundary.
+
+Section ArgumentRows.
+Context (Σ : list opaque) (Θ Δ Γ : list ty) (s : list tm) (st : state) (ρ : nat -> nat).
+Local Abbreviation D := (tyat Δ).
+Local Abbreviation E := (tyat Γ).
+Local Abbreviation K := (now Θ st).
+Local Abbreviation xs := (seq 0 (length Δ)).
+Local Abbreviation ys := (seq 0 (length Γ)).
+Local Abbreviation rho := (coherence_object_images s).
+Local Abbreviation val v := (compose_image_assignment v (planar_renaming_values D ρ)).
+Context (checked : definitions_ok Σ) (contracted : ct Θ st)
+  (free_context : Forall operation_free_ty Θ)
+  (substitution : derivable Σ (j_sub Γ s Θ)) (free_s : Forall operation_free s)
+  (source : pasting D xs) (target : pasting E ys)
+  (domain : Permutation (map ρ xs) (rest st))
+  (lookup : forall c, In c xs -> K (ρ c) = ren_ty ρ (D c)).
+
+Local Lemma annotation_image_permutation v v' B C :
+  (forall c, In c xs -> Permutation (v c) (v' c)) ->
+  template_annotation_image Δ Γ v B C ->
+  template_annotation_image Δ Γ v' B C.
+Proof.
+  intros images.
+  assert (term_image : forall t u, template_value_image Δ Γ v t u ->
+      template_value_image Δ Γ v' t u).
+  { intros t u found a b xa yb. etransitivity; [exact (found a b xa yb)|].
+    apply (image_chain_permutation xs); [exact (Logic.proj1 values_supported _ _ _ _ xa)|reflexivity|exact images]. }
+  revert C. induction B as [|ins out|k g B IH l r]; intros []; cbn; try tauto.
+  intros (kind & gap & lower & left & right).
+  split; [exact kind|]. split; [exact gap|]. split; [now apply IH|].
+  split; now apply term_image.
+Qed.
+
+Theorem compact_annotation_from_argument_rows v B A :
+  planar_assignment K E (rest st) ys rho v ->
+  (forall c, In c (rest st) -> exists raw,
+    value_of E ys (at_ s c) raw /\ Permutation (v c) raw) ->
+  derivable Σ (j_ty Δ B) -> operation_free_ty B ->
+  derivable Σ (j_ty Θ A) -> operation_free_ty A ->
+  sub_ty (kappa st) A = ren_ty ρ B ->
+  template_annotation_image Δ Γ (val v) B (sub_ty (at_ s) A).
+Proof.
+  intros assignment each typed_B free_B typed_A free_A renamed.
+  destruct (complete_substitution_action Σ Θ Γ s substitution) as (formed & _ & typed_images).
+  assert (typed_argument : forall c, c < length Θ ->
+    derivable Σ (j_tm Γ (at_ s c) (sub_ty (at_ s) (tyat Θ c)))).
+  { intros c bound. unfold tyat. destruct (nth_error Θ c) as [C|] eqn:found.
+    - exact (typed_images c C found).
+    - now apply nth_error_Some in bound. }
+  assert (arguments : forall c, c < length Θ -> exists z,
+    assigned_value_of E ys (at_ s c) z /\ typed_value_at E ys (sub_ty (at_ s) (tyat Θ c)) z).
+  { intros c bound. apply (typed_operation_free_assigned_value Σ Γ); try assumption.
+    - now apply typed_argument.
+    - exact (TypedPlanarMapValues.typed_free_argument Σ Γ Θ s c substitution free_s bound). }
+  destruct (typed_coherence_argument_assignment Σ Γ Θ s st checked formed free_context
+    substitution free_s target contracted arguments) as (v' & exact_values & maps & boundaries).
+  assert (assignment' : planar_assignment K E (rest st) ys rho v') by now constructor.
+  pose proof (compact_annotation_value_image Σ Θ Δ Γ s st ρ v' checked contracted free_context
+    substitution free_s source target domain lookup assignment' exact_values
+    B A typed_B free_B typed_A free_A renamed) as exact_image.
+  eapply annotation_image_permutation; [|exact exact_image].
+  assert (source_formed : derivable Σ (j_ctx Δ)) by (eapply Presupposition.type_context; exact typed_B).
+  intros c declared.
+  rewrite (composite_on_compact_name Σ Θ Δ Γ s st ρ v checked contracted source domain lookup
+    assignment source_formed c declared).
+  rewrite (composite_on_compact_name Σ Θ Δ Γ s st ρ v' checked contracted source domain lookup
+    assignment' source_formed c declared).
+  assert (known : In (ρ c) (rest st)) by (apply (Permutation_in _ domain); now apply in_map).
+  pose proof (contracts_rest_in_range Θ st (Logic.proj1 contracted) _ known) as bound.
+  destruct (each _ known) as (raw & raw_value & perm).
+  transitivity raw; [|now symmetry]. symmetry.
+  exact (typed_operation_free_value_unique Σ Γ _ _ E ys raw (v' (ρ c)) checked
+    (typed_argument _ bound) (TypedPlanarMapValues.typed_free_argument Σ Γ Θ s _ substitution free_s bound)
+    raw_value (assigned_value_is_value _ _ _ _ (exact_values _ known))).
+Qed.
+End ArgumentRows.

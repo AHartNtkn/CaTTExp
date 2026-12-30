@@ -172,7 +172,7 @@ U ∈ 𝓜    U ⊢ t →_A u    Δ ⊢ σ : U
 Δ ⊢ coh_{U, t→_A u}[σ] : (t →_A u)[σ]
 ```
 
-- **Semantic licence:** Campion's pasting theorem. For torsion-free complexes, which include lax Gray cubes, composites exist and the space of them is contractible.
+- **Semantic licence:** Campion's pasting theorem, as proved in `strict-equals-weak-steiner.md` (Theorems A and 6) for finite loop-free Steiner complexes. For these, which include lax Gray cubes, composites exist and the space of them is contractible.
 - **The class 𝓜 must be molecules, not arbitrary computads.** For example, the 2-skeleton of the Gray cube (a 2-sphere with no 3-cell) is a computad but not a molecule. Coh over it would *create* the Gray cube's 3-cell as an invertible coherence, collapsing laxness.
 - So the shape judgment must certify "molecule", not just "finite computad". A natural candidate is the class generated from globes by ⊗, joins and pasting.
 - **Gain:** ∂^α(x⊗y) is a single unbiased term coh_{∂^α(x⊗y)}. G1 becomes a statement about molecules, not about chosen bracketings.

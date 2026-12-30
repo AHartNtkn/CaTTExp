@@ -18,21 +18,15 @@ Qed.
 Section LocalGlobe.
 Context (D : look) (T : tree) (ambient : planar D T) (xs : list nat)
   (names : Permutation (tree_vars T) xs) (distinct : NoDup xs).
-Context (P : globe) (g Y : nat) (Ts : list tree).
-Context (vertex : In (Vertex P g Y Ts) (tree_vertices T)).
-Context (globe : globular D g (maps (map var (map root Ts)) (var Y)) P).
-Local Abbreviation ins := (map root Ts).
-Local Definition source_vertex := Vertex P g Y (map (fun R => Edge (root R)) Ts).
-Local Lemma source_cut : connected_subtree source_vertex T.
-Proof.
-  apply (PlanarMapValues.vertex_cut_occurs source_vertex (Vertex P g Y Ts) T vertex).
-  apply cut_vertex, PlanarMapValues.cut_children_at_roots.
-Qed.
+Context (P : globe) (g Y : nat) (ins : list nat).
+Context (globe : globular D g (maps (map var ins) (var Y)) P).
+Local Definition source_vertex := Vertex P g Y (map Edge ins).
+Context (source_cut : connected_subtree source_vertex T).
 
 Local Lemma source_inputs : tree_inputs source_vertex = ins.
 Proof.
-  unfold source_vertex. cbn [tree_inputs]. clear -Ts.
-  induction Ts as [|U Us IH]; [reflexivity|].
+  unfold source_vertex. cbn [tree_inputs]. clear -ins.
+  induction ins as [|X xs IH]; [reflexivity|].
   cbn [map flat_map tree_inputs]. now rewrite IH.
 Qed.
 
@@ -45,7 +39,7 @@ Qed.
 
 Local Lemma source_gap : g <= length (tree_inputs source_vertex).
 Proof.
-  rewrite source_inputs, length_map.
+  rewrite source_inputs.
   pose proof shaped as formed.
   unfold source_vertex in formed. inversion formed as [|? ? ? ? ? gap ? ?].
   now rewrite length_map in gap.
@@ -64,7 +58,8 @@ Proof.
   apply (labelled_connected_piece D xs T source_vertex (GN c (map GE ins)) ambient).
   - intros n occurs. exact (Permutation_in n names occurs).
   - exact source_cut.
-  - constructor; [exact local|apply PlanarMapValues.single_vertex_generator_children].
+  - constructor; [exact local|].
+    clear. induction ins as [|A tail IH]; constructor; [apply labels_edge|exact IH].
 Qed.
 
 Local Lemma local_label_degree c : degree D (GN c (map GE ins)) = levels (D c).
@@ -279,7 +274,7 @@ Proof.
   set (label := piece_label_assignment D source_vertex typed h fixed b).
   assert (generator : G = GN (label Y) (map GE ins)).
   { change (relabel label source_vertex = GN (label Y) (map GE ins)).
-    unfold source_vertex. cbn [relabel]. now rewrite !map_map. }
+    unfold source_vertex. cbn [relabel]. now rewrite map_map. }
   rewrite generator in labels, stands_G, degree_G.
   inversion labels as [|? ? ? ? c Gs local children]; subst c.
   exists (label Y). split; [exact local|]. split; [exact generator|].
@@ -299,7 +294,7 @@ Proof.
     rewrite firstn_map, sum_edges, length_firstn in at_gap.
     assert (bounded : g <= length ins).
     { unfold source_vertex in typed. inversion typed as [|? ? ? ? ? gap ? ?].
-      now rewrite !length_map in gap |- *. }
+      now rewrite !length_map in gap. }
     lia.
 Qed.
 
@@ -371,13 +366,17 @@ Proof.
     as [object|(P & g & Y & Ts & vertex & globe & local & _)].
   { rewrite object in base. discriminate. }
   replace (map (fun U => var (root U)) Ts) with (map var (map root Ts)) in globe by apply map_map.
-  pose proof (local_base D P g Y Ts globe c local) as shape.
+  pose proof (local_base D P g Y (map root Ts) globe c local) as shape.
   rewrite base in shape. injection shape as inputs output.
   apply PlanarMapSubstitution.map_var_names_injective in inputs. subst ins out.
-  exists (source_vertex P g Y Ts), (source_cut T P g Y Ts vertex), g.
-  exists (source_gap D T ambient P g Y Ts vertex).
+  assert (cut : connected_subtree (source_vertex P g Y (map root Ts)) T).
+  { apply (PlanarMapValues.vertex_cut_occurs _ (Vertex P g Y Ts) T vertex).
+    unfold source_vertex. rewrite map_map.
+    apply cut_vertex, PlanarMapValues.cut_children_at_roots. }
+  exists (source_vertex P g Y (map root Ts)), cut, g.
+  exists (source_gap D T ambient P g Y (map root Ts) cut).
   split; [apply source_inputs|]. split; [reflexivity|].
-  exact (local_declaration_atom D T ambient xs names distinct P g Y Ts vertex globe c local).
+  exact (local_declaration_atom D T ambient xs names distinct P g Y (map root Ts) globe cut c local).
 Qed.
 
 Theorem semantic_diagram_declaration_atom_action D E T U

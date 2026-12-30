@@ -622,6 +622,16 @@ Facts/PlanarZeroConnectivity.v
 Facts/CertifiedGrayTensorAction.v
 Facts/CertifiedConnectedGrayPlug.v
 Facts/PlanarStrictRelations.v
+FreeStructure/SlotSubcuts.v
+Facts/PlanarTypingProofs.v
+Facts/PlanarStructureMaps.v
+FreeStructure/StrictPositiveRelations.v
+Facts/IntrinsicPositiveMaps.v
+Facts/CertifiedStructureSlotLaws.v
+Facts/PlanarStructureMapExistence.v
+Facts/PlanarStructureUniqueness.v
+Facts/PlanarStructureCorollaSeeds.v
+Facts/PlanarDiagramExtension.v
 FreeStructure/SlotPointUnits.v
 Facts/CertifiedPointPlug.v
 Facts/CertifiedPositivePlug.v

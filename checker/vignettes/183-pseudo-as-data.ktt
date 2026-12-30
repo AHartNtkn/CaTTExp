@@ -1,0 +1,107 @@
+-- Pseudo cells and mix as data: the entries of Inv(□_r) (spec ch. 3 §3.4,
+-- ch. 8 §8.1 "Pseudo gaps"; S94).
+--
+-- `(e : Ps(t))` stands for the two entries of Inv(□_t), for t : F → G between
+-- maps B → C and □_t its interchanger with the universal arrow of B:
+-- e.c : u ≡ v and e.d : |e.c| ≡ □_t. `(e : Mix(m))` stands for the two entries
+-- of Inv(□_m), for m : (A, B ▸ Z) and □_m its square at the universal arrows
+-- of A and B. These are the only entries about t and m. Every other inverse
+-- below is built from them by the rules (checker/src/ps.rs): an arrow y of B is
+-- the universal arrow at the name of y, so y ⊗ t is □_t restricted along that
+-- name, up to a coherence, and (coh) and conjugation carry Inv along.
+import "prelude.ktt"
+let I := Interval()
+
+-- 1. Pseudo cells
+
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp(whiskL(f, b), whiskR(a, g')) -> vcomp(whiskR(a, g), whiskL(f', b))
+let af {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g') := vcomp(whiskR(a, g), whiskL(f', b))
+let bf {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g') := vcomp(whiskL(f, b), whiskR(a, g'))
+check "three" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' g2 g3 : y -> z) (b : g -> g') {e : Ps(b)} (c : g' -> g2) {e2 : Ps(c)} (d : g2 -> g3) {e3 : Inv(d)}
+  : af(a, vcomp3(b, c, d)) -> bf(a, vcomp3(b, c, d)) := inv_l(ich(a, vcomp3(b, c, d)))
+fail "three, one not" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' g2 g3 : y -> z) (b : g -> g') {e : Ps(b)} (c : g' -> g2) (d : g2 -> g3) {e3 : Inv(d)}
+  : af(a, vcomp3(b, c, d)) -> bf(a, vcomp3(b, c, d)) := inv_l(ich(a, vcomp3(b, c, d)))
+check "whisk before" (x y : *) (f f' : x -> y) (a : f -> f') (w z : *) (k : y -> w) (g g' : w -> z) (b : g -> g') {e : Ps(b)}
+  : af(a, whiskL(k, b)) -> bf(a, whiskL(k, b)) := inv_l(ich(a, whiskL(k, b)))
+check "whisk after" (x y : *) (f f' : x -> y) (a : f -> f') (w z : *) (g g' : y -> w) (b : g -> g') {e : Ps(b)} (k : w -> z)
+  : af(a, whiskR(b, k)) -> bf(a, whiskR(b, k)) := inv_l(ich(a, whiskR(b, k)))
+check "both, nested" (x y : *) (f f' : x -> y) (a : f -> f') (v w z : *) (j : y -> v) (g g' g2 : v -> w) (b : g -> g') {e : Ps(b)} (c : g' -> g2) {e2 : Ps(c)} (k : w -> z)
+  : af(a, whiskL(j, whiskR(vcomp(b, c), k))) -> bf(a, whiskL(j, whiskR(vcomp(b, c), k))) := inv_l(ich(a, whiskL(j, whiskR(vcomp(b, c), k))))
+-- one coherence with units, a slot between and one after
+coh big (x y : *) (f f' : x -> y) (a : f -> f') (f2 : x -> y) (a2 : f' -> f2) (m : *) (k : y -> m) (z : *) (g g' : m -> z) (b : g -> g') (n : *) (l : z -> n)
+  : vcomp3(whiskL(comp(f, k), whiskR(b, l)), whiskR(whiskR(a, k), comp(g', l)), whiskR(whiskR(a2, k), comp(g', l))) -> vcomp(whiskR(whiskR(vcomp(a, a2), k), comp(g, l)), whiskL(comp(f2, k), whiskR(b, l)))
+check "one coherence, five slots" (x y : *) (f f' f2 : x -> y) (a : f -> f') (a2 : f' -> f2) (m : *) (k : y -> m) (z : *) (g g' : m -> z) (b : g -> g') {e : Ps(b)} (n : *) (l : z -> n)
+  : vcomp(whiskR(whiskR(vcomp(a, a2), k), comp(g, l)), whiskL(comp(f2, k), whiskR(b, l))) -> vcomp3(whiskL(comp(f, k), whiskR(b, l)), whiskR(whiskR(a, k), comp(g', l)), whiskR(whiskR(a2, k), comp(g', l))) := inv_l(big(a, a2, k, b, l))
+-- a let with the datum, at a composite
+let nt {x y : *} {f f' : x -> y} (a : f -> f') {z : *} {g g' : y -> z} (b : g -> g') {e : Ps(b)} := inv_l(ich(a, b))
+check "a let's Ps, filled at a composite" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' g2 : y -> z) (b : g -> g') {e : Ps(b)} (c : g' -> g2) {e2 : Ps(c)}
+  : af(a, vcomp(b, c)) -> bf(a, vcomp(b, c)) := nt(a, vcomp(b, c))
+fail "a let's Ps, not there" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' g2 : y -> z) (b : g -> g') {e : Ps(b)} (c : g' -> g2)
+  : af(a, vcomp(b, c)) -> bf(a, vcomp(b, c)) := nt(a, vcomp(b, c))
+let ev (B : *) := mcomp(evr(I, B); _, ups(I; i))
+check "the datum is Inv at the universal arrow" (B C : *) (F G : B -> C) (al : F -> G) {e : Ps(al)} : af(ev(B), al) -> bf(ev(B), al) := inv_l(ich(ev(B), al))
+check "Ps's entries" (B C : *) (F G : B -> C) (al : F -> G) (e : Ps(al)) : abs(e.c) == ich(ev(B), al) := e.d
+check "naturality in two inputs" (U V B C : *) (x y : (U, V |> B)) (u : x -> y) (F G : B -> C) (al : F -> G) {e : Ps(al)}
+  : vcomp(mcomp(F; u), mcomp(al; y)) -> vcomp(mcomp(al; x), mcomp(G; u)) := inv_l(ich(u, al))
+fail "a cell of another kind" (B C : *) (F G : B -> C) (a b : F -> G) (m : a -> b) (e : Ps(m)) : a -> b := m
+
+-- 2. mix, the squares of a map with two inputs
+
+coh sq (X Y A B Z : *) (h : (A, B |> Z)) (f f' : X -> A) (u : f -> f') (g g' : Y -> B) (v : g ->[0] g')
+  : vcomp(mcomp(h; f, v), mcomp(h; u, g')) -> vcomp(mcomp(h; u, g), mcomp(h; f', v))
+let at_arrows (A B X : *) (m : (A, B |> X)) := mcomp(m; evr(I, A), evl(I, B))
+let mixed (A B X : *) (m : (A, B |> X)) := dcyl(mcomp(at_arrows(A, B, X, m); _, ups(I; i), _, _))
+let lo {X Y A B Z : *} (m : (A, B |> Z)) {f f' : X -> A} (u : f -> f') {g g' : Y -> B} (v : g ->[0] g') := vcomp(mcomp(m; f, v), mcomp(m; u, g'))
+let hi {X Y A B Z : *} (m : (A, B |> Z)) {f f' : X -> A} (u : f -> f') {g g' : Y -> B} (v : g ->[0] g') := vcomp(mcomp(m; u, g), mcomp(m; f', v))
+check "entry" (A B Z : *) (m : (A, B |> Z)) (e : Mix(m)) : abs(e.c) == mixed(A, B, Z, m) := e.d
+check "square" (X Y A B Z : *) (m : (A, B |> Z)) {e : Mix(m)} (f f' : X -> A) (u : f -> f') (g g' : Y -> B) (v : g ->[0] g')
+  : hi(m, u, v) -> lo(m, u, v) := inv_l(sq(m, u, v))
+fail "no mix" (X Y A B Z : *) (m : (A, B |> Z)) (f f' : X -> A) (u : f -> f') (g g' : Y -> B) (v : g ->[0] g')
+  : hi(m, u, v) -> lo(m, u, v) := inv_l(sq(m, u, v))
+coh sq0 (A B Z : *) (h : (A, B |> Z)) (f f' : ( |> A)) (u : f -> f') (g g' : ( |> B)) (v : g -> g') : vcomp(mcomp(h; f, v), mcomp(h; u, g')) -> vcomp(mcomp(h; u, g), mcomp(h; f', v))
+check "points" (A B Z : *) (m : (A, B |> Z)) {e : Mix(m)} (f f' : ( |> A)) (u : f -> f') (g g' : ( |> B)) (v : g -> g')
+  : vcomp(mcomp(m; u, g), mcomp(m; f', v)) -> vcomp(mcomp(m; f, v), mcomp(m; u, g')) := inv_l(sq0(m, u, v))
+check "restricted" (X Y A A2 B B2 Z : *) (m : (A, B |> Z)) {e : Mix(m)} (a : A2 -> A) (b : B2 -> B) (f f' : X -> A2) (u : f -> f') (g g' : Y -> B2) (v : g ->[0] g')
+  : hi(mcomp(m; a, b), u, v) -> lo(mcomp(m; a, b), u, v) := inv_l(sq(mcomp(m; a, b), u, v))
+check "restricted twice" (X Y A A2 A3 B B2 Z : *) (m : (A, B |> Z)) {e : Mix(m)} (a : A2 -> A) (a2 : A3 -> A2) (b : B2 -> B) (f f' : X -> A3) (u : f -> f') (g g' : Y -> B2) (v : g ->[0] g')
+  : hi(mcomp(mcomp(m; a, b); a2, id(B2)), u, v) -> lo(mcomp(mcomp(m; a, b); a2, id(B2)), u, v) := inv_l(sq(mcomp(mcomp(m; a, b); a2, id(B2)), u, v))
+check "a map after" (X Y A B Z Z2 : *) (m : (A, B |> Z)) {e : Mix(m)} (r : Z -> Z2) (f f' : X -> A) (u : f -> f') (g g' : Y -> B) (v : g ->[0] g')
+  : hi(mcomp(r; m), u, v) -> lo(mcomp(r; m), u, v) := inv_l(sq(mcomp(r; m), u, v))
+check "after and before" (X Y A A2 B Z Z2 : *) (m : (A, B |> Z)) {e : Mix(m)} (a : A2 -> A) (r : Z -> Z2) (f f' : X -> A2) (u : f -> f') (g g' : Y -> B) (v : g ->[0] g')
+  : hi(mcomp(comp(m, r); a, _), u, v) -> lo(mcomp(comp(m, r); a, _), u, v) := inv_l(sq(mcomp(comp(m, r); a, _), u, v))
+check "a composite on one side" (X Y A B Z : *) (m : (A, B |> Z)) {e : Mix(m)} (f f' f2 : X -> A) (u : f -> f') (u2 : f' -> f2) (g g' : Y -> B) (v : g ->[0] g')
+  : hi(m, vcomp(u, u2), v) -> lo(m, vcomp(u, u2), v) := inv_l(sq(m, vcomp(u, u2), v))
+coh sqb (X Y A B Z : *) (h : (A, B |> Z)) (f f' : X -> A) (u : f -> f') (f2 : X -> A) (u2 : f' -> f2) (g g' : Y -> B) (v : g ->[0] g')
+  : vcomp(mcomp(h; f, v), mcomp(h; vcomp(u, u2), g')) -> vcomp3(mcomp(h; u, g), mcomp(h; u2, g), mcomp(h; f2, v))
+check "one coherence, two cells on one side" (X Y A B Z : *) (m : (A, B |> Z)) {e : Mix(m)} (f f' f2 : X -> A) (u : f -> f') (u2 : f' -> f2) (g g' : Y -> B) (v : g ->[0] g')
+  : vcomp3(mcomp(m; u, g), mcomp(m; u2, g), mcomp(m; f2, v)) -> vcomp(mcomp(m; f, v), mcomp(m; vcomp(u, u2), g')) := inv_l(sqb(m, u, u2, v))
+coh sqn (X X2 Y Y2 A B Z : *) (h : (A, B |> Z)) (f f' : (X, X2 |> A)) (u : f -> f') (g g' : (Y, Y2 |> B)) (v : g ->[0] g')
+  : vcomp(mcomp(h; f, v), mcomp(h; u, g')) -> vcomp(mcomp(h; u, g), mcomp(h; f', v))
+check "several inputs" (X Y A B Z : *) (m : (A, B |> Z)) {e : Mix(m)} (f f' : (X, Y |> A)) (u : f -> f') (g g' : (Y, X |> B)) (v : g ->[0] g')
+  : vcomp(mcomp(m; u, g), mcomp(m; f', v)) -> vcomp(mcomp(m; f, v), mcomp(m; u, g')) := inv_l(sqn(m, u, v))
+-- a let that asks for the datum, at a composite
+let back {X Y A B Z : *} (m : (A, B |> Z)) {e : Mix(m)} {f f' : X -> A} (u : f -> f') {g g' : Y -> B} (v : g ->[0] g') := inv_l(sq(m, u, v))
+check "a let's Mix, filled at a composite" (X Y A B Z Z2 : *) (m : (A, B |> Z)) {e : Mix(m)} (r : Z -> Z2) (f f' : X -> A) (u : f -> f') (g g' : Y -> B) (v : g ->[0] g') : hi(comp(m, r), u, v) -> lo(comp(m, r), u, v) := back(comp(m, r), u, v)
+fail "a let's Mix, not there" (X Y A B Z Z2 : *) (m : (A, B |> Z)) (r : Z -> Z2) (f f' : X -> A) (u : f -> f') (g g' : Y -> B) (v : g ->[0] g') : hi(comp(m, r), u, v) -> lo(comp(m, r), u, v) := back(comp(m, r), u, v)
+fail "three inputs" (A B C Z : *) (m : (A, B, C |> Z)) (e : Mix(m)) : (A, B, C |> Z) := m
+fail "mix says nothing of other cells" (A B Z : *) (m n : (A, B |> Z)) (a : m -> n) (e : Mix(m)) : n -> m := inv_l(a)
+check "restricted on the right only" (X Y A B B2 Z : *) (m : (A, B |> Z)) {e : Mix(m)} (b : B2 -> B) (f f' : X -> A) (u : f -> f') (g g' : Y -> B2) (v : g ->[0] g')
+  : hi(mcomp(m; _, b), u, v) -> lo(mcomp(m; _, b), u, v) := inv_l(sq(mcomp(m; _, b), u, v))
+fail "the earlier composite is not enough" (X Y A B Z Z2 : *) (m : (A, B |> Z)) (r : Z -> Z2) {e : Mix(comp(m, r))} (f f' : X -> A) (u : f -> f') (g g' : Y -> B) (v : g ->[0] g') : hi(m, u, v) -> lo(m, u, v) := inv_l(sq(m, u, v))
+check "Inv of a multimap at an invertible cell" (X A B Z : *) (m : (A, B |> Z)) (f f' : X -> A) (u : f -> f') {iu : Inv(u)} (g : ( |> B)) : mcomp(m; f', g) -> mcomp(m; f, g) := inv_l(mcomp(m; u, g))
+fail "not without" (X A B Z : *) (m : (A, B |> Z)) (f f' : X -> A) (u : f -> f') (g : ( |> B)) : mcomp(m; f', g) -> mcomp(m; f, g) := inv_l(mcomp(m; u, g))
+
+-- 3. Inverses of coherences between cells of maps with several inputs. The
+-- ends of `beside` are different composites over the chain of its shapes
+-- (one-pasting-rule.md §1), so |c| for its inverse data c is read as the
+-- coherence from the one to the other, not as an identity
+
+coh fn2 (X Y A B Z : *) (h : (A, B |> Z)) (f f' : X -> A) (u : f -> f') (f2 : X -> A) (u2 : f' -> f2) (g : Y -> B)
+  : mcomp(h; vcomp(u, u2), g) -> vcomp(mcomp(h; u, g), mcomp(h; u2, g))
+check "back" (X Y A B Z : *) (h : (A, B |> Z)) (f f' : X -> A) (u : f -> f') (f2 : X -> A) (u2 : f' -> f2) (g : Y -> B)
+  : vcomp(mcomp(h; u, g), mcomp(h; u2, g)) -> mcomp(h; vcomp(u, u2), g) := inv_l(fn2(h, u, u2, g))
+coh beside (X Y A B Z : *) (h : (A, B |> Z)) (f f' : X -> A) (u : f -> f') (f2 : X -> A) (u2 : f' -> f2) (g g' : Y -> B) (v : g ->[0] g')
+  : vcomp(mcomp(h; vcomp(u, u2), g), mcomp(h; f2, v)) -> vcomp3(mcomp(h; u, g), mcomp(h; u2, g), mcomp(h; f2, v))
+check "back, beside another cell" (X Y A B Z : *) (h : (A, B |> Z)) (f f' : X -> A) (u : f -> f') (f2 : X -> A) (u2 : f' -> f2) (g g' : Y -> B) (v : g ->[0] g')
+  : vcomp3(mcomp(h; u, g), mcomp(h; u2, g), mcomp(h; f2, v)) -> vcomp(mcomp(h; vcomp(u, u2), g), mcomp(h; f2, v)) := inv_l(beside(h, u, u2, v))

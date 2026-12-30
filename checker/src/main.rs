@@ -35,6 +35,7 @@ mod acbca;
 mod acrt;
 mod grpd;
 mod grpd2;
+mod ps;
 mod rewrite;
 mod star;
 mod starsig;

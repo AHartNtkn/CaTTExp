@@ -837,10 +837,17 @@ impl Checker {
         if let Some(r) = self.grpd2_try(t)? {
             return Ok(r);
         }
+        // a Gray cell whose later factor is pseudo, from Inv(□) (ps.rs)
+        if let Some(r) = self.ps_try(t)? {
+            return Ok(r);
+        }
+        if let Some(r) = self.mix_try(t)? {
+            return Ok(r);
+        }
         self.inv_coh_rule(t)
     }
 
-    fn inv_coh_rule(&mut self, t: TmId) -> R<(TmId, TmId)> {
+    pub(crate) fn inv_coh_rule(&mut self, t: TmId) -> R<(TmId, TmId)> {
         match self.st.tmd(t).clone() {
             Tm::Var(v) => {
                 if let Some(&el) = self.inv_hyp2.get(&v) {
@@ -927,6 +934,8 @@ impl Checker {
                 None => Err("an opaque head whose body has no Inv".into()),
             },
             Tm::Des(..) => Err("an inverse projection (gone)".into()),
+            // planar substitution of maps around a cell x
+            Tm::MM(Mm::Comp, a) => self.mcomp_inv(t, &a),
             _ => Err(format!("no rule builds Inv of {} (not a variable with Inv entries, a coherence, or a cell into an object with a grpd₁ datum)", self.pp(t))),
         }
     }

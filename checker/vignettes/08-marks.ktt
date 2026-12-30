@@ -27,17 +27,17 @@ fail "INV-obj needs every factor invertible" (x y z : *) (f : x -> y) {inv_f : I
   : z -> x := inv_l(comp(f, g))
 
 -- (PS-fac) and one-sidedness (§3.3 examples (a), (b))
-check "PS-fac: the later factor pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+check "PS-fac: the later factor pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') {ps_b : Ps(b)}
   : alpha_first(a, b) -> beta_first(a, b) := inv_l(ich(a, b))
-fail "PS-fac is one-sided" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+fail "PS-fac is one-sided" (x y : *) (f f' : x -> y) (a : f -> f') {ps_a : Ps(a)} (z : *) (g g' : y -> z) (b : g -> g')
   : alpha_first(a, b) -> beta_first(a, b) := inv_l(ich(a, b))
 check "INV-fac in an interchanger" (x y : *) (f f' : x -> y) (a : f -> f') {inv_a : Inv(a)} (z : *) (g g' : y -> z) (b : g -> g')
   : alpha_first(a, b) -> beta_first(a, b) := inv_l(ich(a, b))
 
 -- (OP-ps): a composite of pseudo cells is pseudo (§3.3 example (c))
-check "OP-ps: vertical composite of pseudo cells" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (g'' : y -> z) (b' : g' -> g'')
+check "OP-ps: vertical composite of pseudo cells" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') {ps_b : Ps(b)} (g'' : y -> z) (b' : g' -> g'') {ps_b' : Ps(b')}
   : alpha_first(a, vcomp(b, b')) -> beta_first(a, vcomp(b, b')) := inv_l(ich(a, vcomp(b, b')))
-fail "OP-ps needs every top factor pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') (g'' : y -> z) (b' : g' -> g'')
+fail "OP-ps needs every top factor pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') {ps_b : Ps(b)} (g'' : y -> z) (b' : g' -> g'')
   : alpha_first(a, vcomp(b, b')) -> beta_first(a, vcomp(b, b')) := inv_l(ich(a, vcomp(b, b')))
 
 -- (OBJ-seg): α ⊗ β ⊗ γ with the object between β and γ a 2-groupoid. The

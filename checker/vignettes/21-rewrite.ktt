@@ -94,7 +94,7 @@ check "right-first maps to left-first" (x y z : *) (f f' : x -> y) (g g' : y -> 
   : right_first(x, y, z, f, f', g, g', a, b) -> left_first(x, y, z, f, f', g, g', a, b) := ?
 fail "left-first does not map back" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
   : left_first(x, y, z, f, f', g, g', a, b) -> right_first(x, y, z, f, f', g, g', a, b) := ?
-check "… unless the later factor is pseudo (PS-fac)" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
+check "… unless the later factor is pseudo (PS-fac)" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g') {ps_b : Ps(b)}
   : left_first(x, y, z, f, f', g, g', a, b) -> right_first(x, y, z, f, f', g, g', a, b) := ?
 
 -- ---------------------------------------------------------------------------
@@ -125,7 +125,7 @@ check "under a layering, then the interchanger" (x y z : *) (f f' : x -> y) (g g
   : beta_first(a, b) -> alpha_first(a2, b) := rw(m)
 fail "… but not against the interchanger" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a a2 : f -> f') (m : a -> a2) (b : g -> g')
   : alpha_first(a, b) -> beta_first(a2, b) := rw(m)
-check "… unless the later factor is pseudo" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a a2 : f -> f') (m : a -> a2) (b : g -> g')
+check "… unless the later factor is pseudo" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a a2 : f -> f') (m : a -> a2) (b : g -> g') {ps_b : Ps(b)}
   : alpha_first(a, b) -> beta_first(a2, b) := rw(m)
 
 -- the Gray hexagon of 03-gray-cube-eh by rw over its three interchangers,

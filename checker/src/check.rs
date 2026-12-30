@@ -208,6 +208,14 @@ pub struct Checker {
     pub slot_l: HashMap<HeadId, (HeadId, Vec<Option<usize>>)>,
     /// rebuild item 2: an object variable's grpd₁ datum (c_C, d_C), Inv(ev₁)
     pub grpd_datum: HashMap<VarId, (TmId, TmId)>,
+    /// a cell variable's entries of Inv(□_t), the datum `Ps(t)` (ps.rs)
+    pub ps_hyp: HashMap<VarId, (TmId, TmId)>,
+    pub ps_param_of: HashMap<VarId, (VarId, bool)>,
+    /// a map's entries of Inv(□_m), the datum `Mix(m)`
+    pub mix_hyp: HashMap<VarId, (TmId, TmId)>,
+    pub mix_param_of: HashMap<VarId, (VarId, bool)>,
+    /// the coherences of ps.rs, per number of inputs
+    pub ps_moved: HashMap<usize, [HeadId; 5]>,
     /// the datum parameters c_C, d_C of a let, by C and which one
     pub grpd_param_of: HashMap<VarId, (VarId, bool)>,
     /// the converse: fill_C or ctr_C ↦ (C, n, is ctr)
@@ -296,6 +304,11 @@ impl Checker {
             slot_heads: crate::fxmap::HashSet::new(),
             slot_l: HashMap::new(),
             grpd_datum: HashMap::new(),
+            ps_hyp: HashMap::new(),
+            ps_param_of: HashMap::new(),
+            mix_hyp: HashMap::new(),
+            mix_param_of: HashMap::new(),
+            ps_moved: HashMap::new(),
             grpd_param_of: HashMap::new(),
             fill_of: HashMap::new(),
             last_trw: [0; 6],

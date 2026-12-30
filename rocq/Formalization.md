@@ -27,7 +27,7 @@ Paths are relative to `Kernel/` unless a directory is shown.
 | 17 | `Notions.v` · `grpd`, `trunc`, `pseudo` | Relative forms, signature entries, general mixes, gaps and labels open per G.2.8. |
 | 18 | `Limits.v` · `fib_ty` and `Notions.v` · `fib_map` | Fibration data and maps. |
 | 19 | `Core.v` · `core`, `Operations.v` · `full_entries`, `Img`, `nat_sg`, `Q_sg`, `cubes_sg`, `Cube`, `S_sg`, `Lifts_sg`, `gap_map`, `Im_sg` and `Notions.v` · `free_groupoid_sg` | Fullness over ⋆ open. |
-| 20 | `Operations.v` · `kernel_symbol` and `Rules.v` · `symbol`, `definitions_ok` | Compare the binary product equation with the projections, G.2.10. |
+| 20 | `Operations.v` · `kernel_symbol` and `Rules.v` · `symbol`, `definitions_ok` | [Binary product equations](#binary-product-equations) · G.2.10. |
 | 21 | `Named.v` · `idt`, `seqc`, `whisk`, `mv` and `Limits.v` · `pull` | Family pullback data, lift comparison and descent map open. |
 | 22 | `Notions.v` · `circle_sg`, `streams_sg`, `free_sg` | General shapes, limits, colimits and the full universe open. |
 | 23 | Open | Dual. |
@@ -45,7 +45,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 3 | Audited · `Facts/StructuralStatementProofs.v` · `complete_substitution` proves `Statements.Thm3` for all seven judgments over any checked registry · [rules with local premises](#substitution-in-rules-with-local-premises) |
 | 4 | `Statements.Thm4_term` · `Facts/ResultTypeFormation.v` · `term_presupposition` gives a formed context and type for every typed term in a checked registry. See [result types](#formation-of-result-types). `Statements.Thm4_parts` proves derivability of the [displayed parts](#presupposition-for-displayed-parts) covered by the traversal. |
 | 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
-| 6 | `Statements.Thm6` combines all six items for the current kernel with `Thm6_result_types`, which covers every term rule. `Thm6_1` through `Thm6_4` cover generation, lifts, morphism components, points and contraction telescopes for all checked signatures. See [result types](#formation-of-result-types) and the [nested Core example](#a-lift-over-core). Item 5 uses `Thm6_arrow` for the arrow telescope, moves and contraction β rule. Item 6 uses `Thm6_6` for all eight built-in symbols. The comparison with the sheet in G.2.10 remains open. |
+| 6 | `Statements.Thm6` combines all six items for the current kernel with `Thm6_result_types`, which covers every term rule. `Thm6_1` through `Thm6_4` cover generation, lifts, morphism components, points and contraction telescopes for all checked signatures. See [result types](#formation-of-result-types) and the [nested Core example](#a-lift-over-core). Item 5 uses `Thm6_arrow` for the arrow telescope, moves and contraction β rule. Item 6 uses `Thm6_6` for all eight built-in symbols. See the [comparison with the projection equations](#binary-product-equations) in G.2.10. |
 | 7 | Audited · `Facts/StructuralStatementProofs.v` · `contraction_no_choices` proves `Statements.Thm7` for the current contraction and pasting judgments. `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs follow the current kernel relation. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. The [S152 correction](#theorem-7-and-the-domain-of-contraction) requires a well-formed source context throughout Theorem 7. The equality-free case is proved. `Facts/ContractionTypedAgreement.v` proves agreement of the surviving names, their types and κ on the original domain. `Facts/StructuralStatementProofs.v` proves agreement of the declaration orders for unary planar trees and typing of κ for every planar witness of a contraction from a formed context and a checked registry. `Facts/ContractionCompactTyping.v` proves target formation and typing for variable images. |
 | 8 | Open · freeness |
 | 9 | Open · term values |
@@ -196,6 +196,12 @@ For every checked registry, the theorems in `Facts/TermFormation.v` start from a
 `Facts/CommaObjectFormation.v` · `times_typed` and `pairing_typed` give the product object and pairing. `Facts/TensorFormation.v` types the tensor generators and lift. `Facts/ProductProjectionTyping.v` types the two projections. `Facts/ProductComparisonTyping.v` · `can_typed` combines these to type the canonical comparison. `Facts/BinaryPostcompositionTyping.v` gives the postcomposition used in the second binary product symbol.
 
 `Facts/BinaryProductFormation.v` · `product_symbols_formation` proves that the arities of symbols 0–3 are contexts and the results are types over them. `product_rule_formation` proves result formation for every application from its premises. These results concern the current kernel rules. The universal property of products is a separate theorem.
+
+### Binary product equations
+
+`Facts/BinaryProductEquations.v` · `binary_product_projection_equations_iff` compares the second binary product symbol with the two projection equations of G.2.10. Fix any checked registry, context, typed objects A and B, and a term c of the first comparison type. A witness of the kernel equation gives a witness of each projection equation by `binary_product_symbol_projection_witness`. The proof postcomposes with the selected leg and uses the pairing and tensor β laws. In the other direction, `binary_product_symbol_witness` takes both projection witnesses. The proof uses uniqueness for maps to the product, including the comparison over the terminal object, and the tensor unit law. Both conversions construct terms of the kernel.
+
+### Image and filler symbols
 
 `Facts/CoreFormation.v` forms the signature of the core and types the object, its inclusion and the induced map. `Facts/PullbackFormation.v` forms an ordinary pullback signature and types its object, maps into it and the diagonal. `Facts/ImageArityFormation.v` · `image_arity_formed` and `image_symbol_arities_agree` prove that the common arity of (img) symbols 4 and 5 is a context. `image_parameters_typed` types the objects and map used in their results.
 

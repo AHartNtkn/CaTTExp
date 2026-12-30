@@ -18,6 +18,7 @@ Kernel/Structures.v
 Kernel/Core.v
 Kernel/Places.v
 Kernel/Operations.v
+Kernel/ProductProjectionEquations.v
 Kernel/Rules.v
 Kernel/Unfolding.v
 Kernel/OperationHeads.v
@@ -228,6 +229,14 @@ Facts/ProductComparisonTyping.v
 Facts/BinaryPostcompositionTyping.v
 Facts/SymbolApplicationFormation.v
 Facts/BinaryProductFormation.v
+Facts/UnaryMapEquations.v
+Facts/TensorUnit.v
+Facts/BinaryPostcompositionComparisons.v
+Facts/ProductPairingBeta.v
+Facts/TerminalArrows.v
+Facts/ProductPairingUnit.v
+Facts/BinaryProductUniqueness.v
+Facts/BinaryProductEquations.v
 Facts/CoreFormation.v
 Facts/PullbackFormation.v
 Facts/SelfPullFormation.v

@@ -1,5 +1,5 @@
 (* Statements in notes/conjectures/outbox/complete-rocq-formalization.md. *)
-From CaTTExp.Kernel Require Import CompactContext Displays Judgments Notions OperationHeads PastingRules Renaming Scope Unfolding.
+From CaTTExp.Kernel Require Import CompactContext Displays Judgments Notions OperationHeads PastingRules ProductProjectionEquations Renaming Scope Unfolding.
 
 (* Thm 1 for the current judgments. Ambient renamings leave the target of a
    complete substitution fixed. Pasting and context contraction are intrinsic
@@ -242,6 +242,19 @@ Definition Thm6_prod : Prop :=
     rule_tm Σ Γ (op h s) = Some (ps, A) ->
     Forall (derivable Σ) ps ->
     derivable Σ (j_ty Γ A)).
+
+(* Def 20, G.2.10. Fix the object equality c. Its comparison equation
+   is inhabited exactly when both projection equations are inhabited. *)
+Definition Def20_binary_product_equations : Prop :=
+  forall Σ Γ A B c,
+    definitions_ok Σ ->
+    derivable Σ (j_tm Γ A star) ->
+    derivable Σ (j_tm Γ B star) ->
+    derivable Σ (j_tm Γ c (fst (prod1 A B c))) ->
+    (exists e, derivable Σ (j_tm Γ e (snd (prod1 A B c)))) <->
+    (exists e1 e2,
+      derivable Σ (j_tm Γ e1 (binary_product_projection_equation true A B c)) /\
+      derivable Σ (j_tm Γ e2 (binary_product_projection_equation false A B c))).
 
 (* Thm 6 item 6 for both image symbols and their rules. *)
 Definition Thm6_img : Prop :=

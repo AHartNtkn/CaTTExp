@@ -43,7 +43,9 @@ let ev (B : *) := mcomp(evr(I, B); _, ups(I; i))
 check "the datum is Inv at the universal arrow" (B C : *) (F G : B -> C) (al : F -> G) {e : Ps(al)} : af(ev(B), al) -> bf(ev(B), al) := inv_l(ich(ev(B), al))
 check "Ps's entries" (B C : *) (F G : B -> C) (al : F -> G) (e : Ps(al)) : abs(e.c) == ich(ev(B), al) := e.d
 check "naturality in two inputs" (U V B C : *) (x y : (U, V |> B)) (u : x -> y) (F G : B -> C) (al : F -> G) {e : Ps(al)}
-  : vcomp(mcomp(F; u), mcomp(al; y)) -> vcomp(mcomp(al; x), mcomp(G; u)) := inv_l(ich(u, al))
+  : af(u, al) -> bf(u, al) := inv_l(ich(u, al))
+check "and its unit" (U V B C : *) (x y : (U, V |> B)) (u : x -> y) (F G : B -> C) (al : F -> G) {e : Ps(al)}
+  : vcomp2(inv_l(ich(u, al)), ich(u, al)) -> id3(af(u, al)) := inv_lam(ich(u, al))
 fail "Ps is for cells, not for maps" (B C : *) (F : B -> C) (e : Ps(F)) : B -> C := F
 
 -- 2. mix, the squares of a map with two inputs

@@ -76,9 +76,9 @@ Each move compares two cells X, Y over a generic context that contracts, and the
 **Inner gaps.** Let θ be in a gap q of (X⃗, Y⃗ ▸ C) with Y⃗ not empty, C with the `grpd_1` datum.
 - *Level ℓ reduces to level 1.* The step above works in every gap, and N is then a level-1 cell in the gap before the last I, with Y⃗ after it.
 - *Level 1 reduces to one cell.* Transposing X⃗ gives a cell in the first gap of (Y⃗ ▸ D), D := X⃗\C, and D has the datum, from use₁ at level 1 with several inputs. A cell in the first gap of (Y⃗ ▸ D) is the evaluation (I, I\D ▸ D) after a map Y⃗ → I\D. So all of them have Inv if that one cell has, for every D with the datum. Equivalently, the map D → I\D of constant arrows is invertible.
-- *That one cell is Lemma A1* (`reviews/components-test-check-2026-12-23.md` §3): D and I\D are groupoids, the map is monic, and each point of I\D is an arrow of D at ⊤, so it is a constant one by the last gap. The last step, that points decide, is (E′) on the sheet, which is derived from (fill) (§8). `kcheck` has neither (img) nor (fill).
+- *That one cell is Lemma A1* (`reviews/components-test-check-2026-12-23.md` §3): D and I\D are groupoids, the map is monic, and each point of I\D is an arrow of D at ⊤, so it is a constant one by the last gap. The last step, that points decide, is (E′) on the sheet, which is derived from (fill) (§8). `kcheck` has (img), (fill) and (cubes) since 2026-12-30 (vignettes 208, 209), but not yet (E′).
 - *Why no shorter way was found.* The square of i in I and an arrow of I\D would give the cell directly, since the arrows of I\D are invertible. But that needs them invertible in the *first* gap, which is the claim itself. The source clause for mix(P | Q) with the groupoid in Q has the same need.
 
-So inner gaps wait for (fill) in the checker. Theorem GT′ (`grpd-k-cotensor.md` §4) is not needed: `inner-gap-without-globes.md` replaces it.
+So inner gaps wait for (E′) in the checker, and then for Lemma A1 as a term. Theorem GT′ (`grpd-k-cotensor.md` §4) is not needed: `inner-gap-without-globes.md` replaces it.
 
 **`grpd_k` for k ≥ 2.** Its datum is Inv(ev_k) at [⟦Dᵏ⟧, C] and needs (shape) at k.

@@ -106,7 +106,7 @@ This changes the spec's earlier recommendation (D with B). The reason is a measu
 - Named operations already exist: they are user abbreviations (Q1.2). The vignettes are written that way (`nat`, `gen_id`, `cone`).
 - The filler implements automatic insertion for the coherence fragment (T₁), which is option B on that fragment. *(Corrected 2026-12-22: Q0.3 is open, not decided, so this precedent does not hold. The measured evidence stands. With strictness always on, the point would be met by conversion instead of insertion.)*
 - Under S62 a hole-filler is an untrusted producer whose output the kernel re-checks, so B costs no trust. Its remaining cost is reporting a failed RC call, which the Q2.3 report (supports, folded names) covers.
-- *Status (2026-12-22):* the named half of C stands. Whether the surface also inserts automatically is **open** with Q0.3 (S87). The filler is built (F1).
+- *Status (2026-12-22):* the named half of C stands. Whether the surface also inserts automatically was open with Q0.3. It is settled by evidence (2026-12-30): cells between ≈ ends are inserted, as part of strictness. The filler is built (F1).
 
 ### Q5.2 How much of the generated term the user sees: **Option B** (type shown, term stored by reference) (M)
 
@@ -193,7 +193,7 @@ These decisions follow from Q0.1/Q0.2's principle (align the surface with the ke
 - Running fillers automatically applies Q0.3's insertion option to a larger class of fillers. *(Corrected 2026-12-22: Q0.3 is open, not decided, so this precedent does not hold. The measured evidence stands. With strictness always on, the point would be met by conversion instead of insertion.)*
 - The option text's worry, failures reported in normal forms, is handled like Q2.3: print the two normal forms with definitions folded (K6).
 - The marked version of the filler is still open (F4c).
-- *Status (2026-12-22):* the first point stands. Whether fills happen without the user asking is **open** with Q0.3 (S87).
+- *Status (2026-12-22):* the first point stands. Whether fills happen without the user asking was open with Q0.3. Settled by evidence (2026-12-30): gaps between ≈ ends need no fill, and other holes are filled where the user writes `?`.
 
 ## 9. Summary
 
@@ -206,7 +206,7 @@ These decisions follow from Q0.1/Q0.2's principle (align the surface with the ke
 | Q3.3 | A + D (used-only), B as lint/report only | M |
 | Q4.1 | C: report only | S |
 | Q4.2 | A: contexts | M |
-| Q5.1 | C: both (the automatic half is open with Q0.3, S87) | M |
+| Q5.1 | C: both (the automatic half is the strictness of Q0.3, 2026-12-30) | M |
 | Q5.2 | B: stored by reference | M |
 | Q6.1 | kernel form (with Q0.2) | decided 2026-11-22 |
 | Q6.2 | A, shapes as user abbreviations | M, P |
@@ -219,7 +219,7 @@ These decisions follow from Q0.1/Q0.2's principle (align the surface with the ke
 | Q9.1 | B: formers inferred | M |
 | Q9.2 | A: positive context with `let` | M |
 | Q9.3 | B: recursion syntax over DESC₀ | P |
-| Q9.4 | B: automatic fill (open with Q0.3, S87) | S |
+| Q9.4 | B: automatic fill, which is the strictness of Q0.3 at ≈ ends. Other holes when written `?` (2026-12-30) | S |
 
 ## 10. Follow-ups
 
@@ -233,4 +233,4 @@ The spec states each decision without its date or author. Anthony's exact words,
 
 | question | status | record |
 |---|---|---|
-| Q0.3: **open** (corrected 2026-12-22) | not decided | S19. Anthony's words (2026-12-14, replying to a description of an elaborator that inserts associators and unitors as kernel terms): "hmm, if that can be done everywhere, then this is more convenient than switches. It's essentially something like an "auto" proof feature. If the choice is between this and switches, I'd want this." On 2026-12-22 Anthony said that reading this as a decision was wrong ("I never agreed to that"). The remark is conditional on insertion working everywhere. That is not yet the case, since the filler refuses some holes (`notes/conservativity-reduction.md` §7.3). It was also made when the kernel was uniform L. In Anthony's words (2026-12-22): "that question was asked when we were using the old Uniform L design, which was significantly more restrictive in terms of its options. In particular, we disproved the possibility of having proper semi-strictness in that setting, which is why this question even came up." So the remark has no standing over two-tier L, where semistrictness has not been disproved. **Q0.3 is open.** This row previously said Anthony chose the elaborator. |
+| Q0.3: **settled by evidence 2026-12-30**, strictness always on (`spec/10-surface.md` §10.2). It was open from 2026-12-22 to 2026-12-30 | not decided by Anthony | S19. Anthony's words (2026-12-14, replying to a description of an elaborator that inserts associators and unitors as kernel terms): "hmm, if that can be done everywhere, then this is more convenient than switches. It's essentially something like an "auto" proof feature. If the choice is between this and switches, I'd want this." On 2026-12-22 Anthony said that reading this as a decision was wrong ("I never agreed to that"). The remark is conditional on insertion working everywhere. That is not yet the case, since the filler refuses some holes (`notes/conservativity-reduction.md` §7.3). It was also made when the kernel was uniform L. In Anthony's words (2026-12-22): "that question was asked when we were using the old Uniform L design, which was significantly more restrictive in terms of its options. In particular, we disproved the possibility of having proper semi-strictness in that setting, which is why this question even came up." So the remark has no standing over two-tier L, where semistrictness has not been disproved. **Q0.3 is open.** This row previously said Anthony chose the elaborator. |

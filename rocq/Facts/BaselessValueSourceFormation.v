@@ -2,8 +2,8 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import BasedOrdinaryFormation CheckedSignaturePrefixes FamilyValueSourceActions LastCommaCovariance MorphismSourceWeakening OrdinaryMorphismFormation PlacesAmbientSyntax
-  RecordedOperationFormation
-  RelativePlacementTransport RecordedAmbientMotive RecordedSignatureSyntax BasedSourceActions
+  RecordedMotivePlacement RecordedOperationFormation
+  RelativePlacementTransport RecordedSignatureSyntax BasedSourceActions
   SimultaneousWhiskArguments SignatureScope SourceSubstitution StructuredRowTargets StructuredSecondTargets
   StructuredValueInputs Substitution.
 Import ListNotations.
@@ -38,10 +38,10 @@ Proof.
       destruct (baseless_family_boundary_covariance _ N F premise) as [base total] end.
     cbn [val_source] in source. cbn [val_total].
     apply covariance_of_pull.
-    + exact (covariance_after_detached_prefix [carrier] es _ I total).
-    + exact (covariance_after_detached_prefix [LastCommaCovariance.canonical_first (fam_total F); carrier] es _ I source).
-    + exact (covariance_after_detached_prefix [LastCommaCovariance.canonical_second So;
-        LastCommaCovariance.canonical_first (fam_total F); carrier] es _ I base).
+    + exact (covariance_after_prefix [carrier] es _ total).
+    + exact (covariance_after_prefix [LastCommaCovariance.canonical_first (fam_total F); carrier] es _ source).
+    + exact (covariance_after_prefix [LastCommaCovariance.canonical_second So;
+        LastCommaCovariance.canonical_first (fam_total F); carrier] es _ base).
   - match goal with premise : family_ok _ _ _ _ _ |- _ =>
       exact (Logic.proj2 (baseless_family_boundary_covariance _ _ _ premise)) end.
   - contradiction.
@@ -52,7 +52,6 @@ Lemma checked_baseless_value_source_plug Σ Γ d es σ τ h ones w r :
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
   star_term es [] None w -> (r <> None -> uses_object_source w) ->
   cov es [] None (val_source w) -> recorded es (val_total w) r ->
-  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   derivable Σ (j_tm (sg_ctx es ++ Γ) (val_total w) star) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
   derivable Σ (j_args Γ h (mor_ctx (Sg d es) σ τ (one_mor d es σ))) ->
@@ -60,21 +59,21 @@ Lemma checked_baseless_value_source_plug Σ Γ d es σ τ h ones w r :
   typed_input_plugs Σ Γ [sub (at_ τ) (val_total w)]
     [source_map self_pull d es σ τ h ones (of_value w r)].
 Proof.
-  intros checked placement premises value ordinary covariance record detached typed source target morphism frames.
+  intros checked placement premises value ordinary covariance record typed source target morphism frames.
   destruct r as [r|].
   - eapply checked_value_object_source_plug; try eassumption.
-    apply operation_source_at_cut_preserving_el; try assumption.
+    apply operation_source_from_covariance; [|exact record].
     apply baseless_value_total_covariant; [exact value|now apply ordinary|exact covariance].
   - apply typed_plugs_skip. constructor.
 Qed.
 
 Local Lemma weakened_declared_source_covariance pad es A R n S X :
   all_entries AnySignature [] [] None (field A R :: es) ->
-  detached_prefix pad -> total entry_size pad = n ->
+  total entry_size pad = n ->
   wk_ty n A = maps [S] (var X) ->
   cov (pad ++ es) [] None S.
 Proof.
-  intros placed detached width declaration.
+  intros placed width declaration.
   assert (field_ok : entry_ok AnySignature [] [] None es (field A R)) by now inversion placed.
   assert (based : of_maps A) by now inversion field_ok.
   assert (endpoints : between AnySignature [] [] None es (fst (base_type A)) (snd (base_type A))) by now inversion field_ok.
@@ -88,7 +87,7 @@ Proof.
   assert (lifted : Forall (cov (pad ++ es) [] None) (map (wk n) (fst (base_type A)))).
   {
     apply Forall_map. eapply Forall_impl; [|exact inputs].
-    intros T covariance. rewrite <- width. now apply covariance_after_detached_prefix.
+    intros T covariance. rewrite <- width. now apply covariance_after_prefix.
   }
   rewrite alignment in lifted. exact (Forall_inv lifted).
 Qed.
@@ -102,10 +101,10 @@ Proof.
   destruct es as [|e es]; [discriminate|].
   destruct e as [|B|v s|A R|t|w r|t u bs r|k F G r bs|w r|t r|F G r bs];
     cbn [declared fst] in declaration; try discriminate.
-  - exact (weakened_declared_source_covariance [field A R] es A R 1 S X entries_ok I eq_refl declaration).
+  - exact (weakened_declared_source_covariance [field A R] es A R 1 S X entries_ok eq_refl declaration).
   - destruct es as [|older es]; [discriminate|]. destruct older; cbn [declared fst] in declaration; try discriminate.
     assert (tail : all_entries AnySignature [] [] None (field A r :: es)) by now inversion entries_ok.
-    exact (weakened_declared_source_covariance [over t; field A r] es A r 2 S X tail I eq_refl declaration).
+    exact (weakened_declared_source_covariance [over t; field A r] es A r 2 S X tail eq_refl declaration).
 Qed.
 
 Local Lemma placed_baseless_star_start es F G :
@@ -154,7 +153,6 @@ Theorem checked_initial_baseless_row_source_plug Σ Γ d es e w r σ τ h ones :
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
-  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) ->
   derivable Σ (j_args Γ τ (sg_ctx es)) ->
   derivable Σ (j_args Γ h (mor_ctx (Sg d es) σ τ (one_mor d es σ))) ->
@@ -162,13 +160,13 @@ Theorem checked_initial_baseless_row_source_plug Σ Γ d es e w r σ τ h ones :
   typed_input_plugs Σ Γ [sub (at_ τ) (val_total w)]
     [source_map self_pull d es σ τ h ones (of_value w r)].
 Proof.
-  intros checked placement premises entries_ok shape exact_source ordinary detached source target morphism frames.
+  intros checked placement premises entries_ok shape exact_source ordinary source target morphism frames.
   assert (entry : entry_ok AnySignature [] [] None es e) by now inversion entries_ok.
   assert (tail : all_entries AnySignature [] [] None es) by now inversion entries_ok.
   destruct (placed_initial_baseless_value es e w r shape entry tail exact_source) as (value & record & covariance).
   exact (checked_baseless_value_source_plug Σ Γ d es σ τ h ones w r checked
     (any_signature_tail _ _ _ placement) (checked_signature_premises_tail _ _ _ _ _ premises)
-    value ordinary covariance record detached
+    value ordinary covariance record
     (checked_initial_value_total Σ Γ d es e w r premises shape exact_source)
     source target morphism frames).
 Qed.
@@ -179,7 +177,6 @@ Theorem checked_baseless_value_generic_plug Σ Γ d es A w r σ :
   star_term es [] None w -> recorded es (val_total w) r -> cov es [] None (val_source w) ->
   derivable Σ (j_tm (sg_ctx es ++ Γ) (val_total w) star) ->
   (r <> None -> uses_object_source w) ->
-  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) ->
   let P := Sg d es in let Δ := morphism_frame P σ ++ Γ in
   let n := sg_size P in let m := sg_mor P in let k := n + m in let W := entries (wk_sg k P) in
@@ -188,12 +185,12 @@ Theorem checked_baseless_value_generic_plug Σ Γ d es A w r σ :
     (map (source_map self_pull d W (map (wk k) σ) (vs m n) (vs 0 m) (map (wk k) (one_mor d es σ)))
       (sources (wk_atom n k (family_value_atom A w r)))).
 Proof.
-  intros checked placement premises value record covariance typed ordinary detached source P Δ n m k W frames formed.
+  intros checked placement premises value record covariance typed ordinary source P Δ n m k W frames formed.
   destruct r as [r|]; [|cbn [map wk_atom family_value_atom sources]; apply typed_plugs_skip; constructor].
   assert (direct : uses_object_source w) by now apply ordinary.
   assert (recorded_source : operation_source es (val_total w) (Some r)).
   {
-    apply operation_source_at_cut_preserving_el; [|exact record|exact detached].
+    apply operation_source_from_covariance; [|exact record].
     exact (baseless_value_total_covariant es w value direct covariance).
   }
   assert (records : Forall2 (operation_source es) [val_total w] [Some r]) by now constructor.
@@ -217,7 +214,6 @@ Theorem checked_initial_baseless_row_generic_plug Σ Γ d es e w r σ :
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value w r] ->
   (r <> None -> uses_object_source w) ->
-  (forall k, r = Some k -> recorded_cut_preserves_el es k) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) ->
   let P := Sg d es in let Δ := morphism_frame P σ ++ Γ in
   let n := sg_size P in let m := sg_mor P in let k := n + m in let W := entries (wk_sg k P) in
@@ -226,12 +222,12 @@ Theorem checked_initial_baseless_row_generic_plug Σ Γ d es e w r σ :
     (map (source_map self_pull d W (map (wk k) σ) (vs m n) (vs 0 m) (map (wk k) (one_mor d es σ)))
       (sources (wk_atom n k (family_value_atom (part_ty es e 0) w r)))).
 Proof.
-  intros checked placement premises entries_ok shape exact_source ordinary detached source P Δ n m k W frames formed.
+  intros checked placement premises entries_ok shape exact_source ordinary source P Δ n m k W frames formed.
   assert (entry : entry_ok AnySignature [] [] None es e) by now inversion entries_ok.
   assert (tail : all_entries AnySignature [] [] None es) by now inversion entries_ok.
   destruct (placed_initial_baseless_value es e w r shape entry tail exact_source) as (value & record & covariance).
   exact (checked_baseless_value_generic_plug Σ Γ d es (part_ty es e 0) w r σ checked
     (any_signature_tail _ _ _ placement) (checked_signature_premises_tail _ _ _ _ _ premises)
     value record covariance (checked_initial_value_total Σ Γ d es e w r premises shape exact_source)
-    ordinary detached source frames formed).
+    ordinary source frames formed).
 Qed.

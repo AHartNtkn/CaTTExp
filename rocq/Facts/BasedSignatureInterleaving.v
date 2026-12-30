@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import BasedSignatureFormation CheckedSignaturePrefixes ElMorphismPrefixFormation
-  LiftComponentSubstitution MorphismTelescopeFormation OrdinaryCutEntryFormation RecordedAmbientMotive RecordedMotivePlacement RecordedSignatureSyntax RuleWidths
+  LiftComponentSubstitution MorphismTelescopeFormation OrdinaryCutEntryFormation RecordedMotivePlacement RecordedSignatureSyntax RuleWidths
   StructuredCutPredecessors SubstitutionJudgment.
 Import ListNotations.
 
@@ -62,13 +62,11 @@ Proof.
     + unfold D. now apply checked_suffix_morphisms_weaken.
 Qed.
 
-(* An ambient source at record zero can discard any entries. *)
-Theorem ordinary_field_head_from_recorded_cuts es A R :
+Theorem ordinary_field_head_from_placement es A R :
   all_entries AnySignature [] [] None (field A R :: es) ->
-  (forall r, In (Some r) R -> recorded_cut_preserves_el es r) ->
   ordinary_based_head es (field A R).
 Proof.
-  intros placed cuts.
+  intro placed.
   assert (field_ok : entry_ok AnySignature [] [] None es (field A R)) by now inversion placed.
   assert (maps : of_maps A) by now inversion field_ok.
   assert (records : Forall2 (recorded es) (fst (base_type A)) R) by now inversion field_ok.
@@ -77,22 +75,20 @@ Proof.
   assert (covariance : Forall (cov es [] None) (fst (base_type A)) /\ cov es [] None (snd (base_type A))).
   { inversion endpoints; subst; try discriminate. now rewrite app_nil_r in *. }
   destruct covariance as [inputs target]. apply ordinary_head_field; [exact maps| |exact target].
-  clear -records inputs cuts.
-  revert inputs cuts. induction records as [|X r Xs Rs record rest IH]; intros inputs cuts.
+  clear -records inputs.
+  revert inputs. induction records as [|X r Xs Rs record rest IH]; intro inputs.
   - constructor.
   - constructor.
-    + apply operation_source_at_cut_preserving_el; [exact (Forall_inv inputs)|exact record|].
-      intros k equal. apply cuts. rewrite equal. now left.
-    + apply IH; [exact (Forall_inv_tail inputs)|]. intros k member. apply cuts. now right.
+    + exact (operation_source_from_covariance es X r (Forall_inv inputs) record).
+    + exact (IH (Forall_inv_tail inputs)).
 Qed.
 
-Lemma ordinary_over_head_from_recorded_cuts es A R w :
+Lemma ordinary_over_head_from_placement es A R w :
   all_entries AnySignature [] [] None (over w :: field A R :: es) ->
-  (forall r, In (Some r) R -> recorded_cut_preserves_el es r) ->
   ordinary_based_head (field A R :: es) (over w).
 Proof.
-  intros placed cuts.
+  intro placed.
   assert (field_placed : all_entries AnySignature [] [] None (field A R :: es)) by now inversion placed.
-  pose proof (ordinary_field_head_from_recorded_cuts es A R field_placed cuts) as head.
+  pose proof (ordinary_field_head_from_placement es A R field_placed) as head.
   inversion head; subst. now apply ordinary_head_over.
 Qed.

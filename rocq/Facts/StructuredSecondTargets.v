@@ -80,9 +80,8 @@ Proof.
     split; [change ([val_total (wkv 1 w)] = [wk 1 (val_total w)]); exact (f_equal (fun t => [t]) total)|].
     change (cov (over_value_first w r :: es) [] None (var (X + 1))).
     replace (X + 1) with (1 + X) by lia.
-    apply (covariance_after_detached_prefix [over_value_first w r] es (var X)).
-    + exact I.
-    + apply cov_carrier. exact (el_lookup_carrier_is_place _ _ _ lookup).
+    apply (covariance_after_prefix [over_value_first w r] es (var X)).
+    apply cov_carrier. exact (el_lookup_carrier_is_place _ _ _ lookup).
   - cbn [part_sources] in sources. rewrite wk_value_zero in sources. injection sources as value rec. subst r0.
     rewrite app_nil_r in *.
     assert (source_cov : cov es [] None (val_source (fst (star_ends F G)))).
@@ -112,8 +111,8 @@ Proof.
         as [maps base]
     end.
     rewrite base. split; [exact maps|]. split; [reflexivity|].
-    apply (covariance_after_detached_prefix [first_part (star_cell k F G r bs)] es
-      (val_source w)); [exact I|exact source_cov].
+    apply (covariance_after_prefix [first_part (star_cell k F G r bs)] es
+      (val_source w)); exact source_cov.
 Qed.
 
 

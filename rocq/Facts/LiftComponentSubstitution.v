@@ -1,6 +1,6 @@
 (* Ambient substitution of the data at one checked morphism component. *)
 From CaTTExp.Kernel Require Import Places Scope.
-From CaTTExp.Facts Require Import LiftAtomSubstitution PartSourceScope MorphismComponentScope
+From CaTTExp.Facts Require Import LiftAtomSubstitution RecordedMorphismSources PartSourceArity MorphismComponentScope
   SignaturePrefixes PlacesAmbientSyntax SourceSubstitution StructureSourceSubstitution
   Substitution ConeSubstitution StructurePairSubstitution PullConeSubstitution
   PasteSubstitution SelfPullSubstitution SelfPullDataSubstitution IdentityComponentScope.
@@ -79,10 +79,9 @@ Local Lemma ordinary_one_component d es e j σ ones :
   one_at self_pull d (cut e j es) (cut_atom es e j) (skipn k σ) ones (nth (k - 1) σ (var 0)).
 Proof. destruct e; cbn [mor_size]; intros; try contradiction; try lia; reflexivity. Qed.
 
-Lemma checked_ordinary_component_substitution n f m d es e j σ τ h ones {bz} :
+Lemma placed_ordinary_component_substitution f m d es e j σ τ h ones {bz} :
   e <> carrier -> mor_size e <= 2 -> j < mor_size e ->
   all_entries m [] [] bz (e :: es) ->
-  scoped_sg n (Sg d (e :: es)) -> scoped_ctx n (sg_ctx (e :: es)) ->
   cut_atom_substitution f es e j ->
   length σ = total entry_size (e :: es) -> length τ = total entry_size (e :: es) ->
   length h = total mor_size es + j -> length ones = total mor_size es + j ->
@@ -90,9 +89,11 @@ Lemma checked_ordinary_component_substitution n f m d es e j σ τ h ones {bz} :
   comp_ty d (substitute_entries f es) (sub_entry (up_sub (total entry_size es) f) e) j
     (sub_args f σ) (sub_args f τ) (sub_args f h) (sub_args f ones).
 Proof.
-  intros noncarrier ordinary index placed signature context atom_image σ_width τ_width h_width ones_width.
-  destruct (ordinary_component_sources_scoped n m d es e j bz noncarrier ordinary index placed signature context)
-    as (Xs & Z & base & _ & records).
+  intros noncarrier ordinary index placed atom_image σ_width τ_width h_width ones_width.
+  pose proof (ordinary_component_sources_placed m es e j noncarrier ordinary index placed) as records.
+  assert (ordinary_entry : match e with carrier | el _ _ => False | _ => True end).
+  { destruct e; cbn [mor_size] in ordinary; try exact I; [contradiction|lia]. }
+  destruct (part_sources_base _ _ _ _ placed index ordinary_entry) as (Xs & Z & base & _).
   destruct (cut_width es e j ordinary index) as [cut_types cut_morphisms].
   pose proof (component_entry_index e j index) as part_index.
   cbn [total] in σ_width, τ_width.
@@ -106,25 +107,26 @@ Proof.
   rewrite sub_entry_size. fold k. cbn zeta.
   rewrite <- sub_cut, atom_image, !skipn_sub_args, <- !sub_nth_inside by (unfold k; lia).
   change (substitute_entries f (cut e j es)) with (entries (sub_sg f (Sg d (cut e j es)))).
-  apply (comp_at_checked_substitution n); try assumption.
+  apply comp_at_placed_substitution; try assumption.
   - cbn [cut_atom atom_ty]. now rewrite base.
   - lia.
   - lia.
 Qed.
 
-Lemma checked_ordinary_one_component_substitution n f m d es e j σ ones {bz} :
+Lemma placed_ordinary_one_component_substitution f m d es e j σ ones {bz} :
   e <> carrier -> mor_size e <= 2 -> j < mor_size e ->
   all_entries m [] [] bz (e :: es) ->
-  scoped_sg n (Sg d (e :: es)) -> scoped_ctx n (sg_ctx (e :: es)) ->
   cut_atom_substitution f es e j ->
   length σ = total entry_size (e :: es) -> length ones = total mor_size es + j ->
   sub f (one_comp d es e j σ ones) =
   one_comp d (substitute_entries f es) (sub_entry (up_sub (total entry_size es) f) e) j
     (sub_args f σ) (sub_args f ones).
 Proof.
-  intros noncarrier ordinary index placed signature context atom_image σ_width ones_width.
-  destruct (ordinary_component_sources_scoped n m d es e j bz noncarrier ordinary index placed signature context)
-    as (Xs & Z & base & _ & records).
+  intros noncarrier ordinary index placed atom_image σ_width ones_width.
+  pose proof (ordinary_component_sources_placed m es e j noncarrier ordinary index placed) as records.
+  assert (ordinary_entry : match e with carrier | el _ _ => False | _ => True end).
+  { destruct e; cbn [mor_size] in ordinary; try exact I; [contradiction|lia]. }
+  destruct (part_sources_base _ _ _ _ placed index ordinary_entry) as (Xs & Z & base & _).
   destruct (cut_width es e j ordinary index) as [cut_types cut_morphisms].
   pose proof (component_entry_index e j index) as part_index.
   cbn [total] in σ_width.
@@ -136,7 +138,7 @@ Proof.
   rewrite sub_entry_size. fold k. cbn zeta.
   rewrite <- sub_cut, atom_image, !skipn_sub_args, <- !sub_nth_inside by (unfold k; lia).
   change (substitute_entries f (cut e j es)) with (entries (sub_sg f (Sg d (cut e j es)))).
-  apply (one_at_checked_substitution n); try assumption.
+  apply one_at_placed_substitution; try assumption.
   - cbn [cut_atom atom_ty]. now rewrite base.
   - lia.
 Qed.
@@ -201,9 +203,8 @@ Proof.
   all: now rewrite <- !sub_nth_inside by lia.
 Qed.
 
-Lemma checked_component_substitution n f m d es e j σ τ h ones {bz} :
+Lemma placed_component_substitution f m d es e j σ τ h ones {bz} :
   j < mor_size e -> all_entries m [] [] bz (e :: es) ->
-  scoped_sg n (Sg d (e :: es)) -> scoped_ctx n (sg_ctx (e :: es)) ->
   (e <> carrier -> mor_size e <= 2 -> cut_atom_substitution f es e j) ->
   length σ = total entry_size (e :: es) -> length τ = total entry_size (e :: es) ->
   length h = total mor_size es + j -> length ones = total mor_size es + j ->
@@ -211,31 +212,30 @@ Lemma checked_component_substitution n f m d es e j σ τ h ones {bz} :
   comp_ty d (substitute_entries f es) (sub_entry (up_sub (total entry_size es) f) e) j
     (sub_args f σ) (sub_args f τ) (sub_args f h) (sub_args f ones).
 Proof.
-  intros index checked signature context atom σ_width τ_width h_width ones_width.
+  intros index checked atom σ_width τ_width h_width ones_width.
   destruct e.
   all: first [
     exact (carrier_component_substitution f d es j σ τ h ones σ_width τ_width)
     | eapply checked_el_component_substitution; eassumption
-    | eapply (checked_ordinary_component_substitution n f m d);
+    | eapply (placed_ordinary_component_substitution f m d);
       try eassumption; try discriminate; try solve [cbn [mor_size]; lia];
       apply atom; [discriminate|cbn [mor_size]; lia]].
 Qed.
 
-Lemma checked_one_component_substitution n f m d es e j σ ones {bz} :
+Lemma placed_one_component_substitution f m d es e j σ ones {bz} :
   j < mor_size e -> all_entries m [] [] bz (e :: es) ->
-  scoped_sg n (Sg d (e :: es)) -> scoped_ctx n (sg_ctx (e :: es)) ->
   (e <> carrier -> mor_size e <= 2 -> cut_atom_substitution f es e j) ->
   length σ = total entry_size (e :: es) -> length ones = total mor_size es + j ->
   sub f (one_comp d es e j σ ones) =
   one_comp d (substitute_entries f es) (sub_entry (up_sub (total entry_size es) f) e) j
     (sub_args f σ) (sub_args f ones).
 Proof.
-  intros index checked signature context atom σ_width ones_width.
+  intros index checked atom σ_width ones_width.
   destruct e.
   all: first [
     exact (carrier_one_component_substitution f d es j σ ones σ_width)
     | eapply checked_el_one_component_substitution; eassumption
-    | eapply (checked_ordinary_one_component_substitution n f m d);
+    | eapply (placed_ordinary_one_component_substitution f m d);
       try eassumption; try discriminate; try solve [cbn [mor_size]; lia];
       apply atom; [discriminate|cbn [mor_size]; lia]].
 Qed.

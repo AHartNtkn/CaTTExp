@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Structures.
 From CaTTExp.Facts Require Import ConeSubstitution NamedTermSubstitution
   RecordedStructureSubstitution SourceSubstitution StructureSourceScope
-  StructureSourceSubstitution MorphismSourceWeakening WhiskSubstitution Substitution RenamingSyntax.
+  StructureSourceSubstitution MorphismSourceWeakening RecordedMorphismSources WhiskSubstitution Substitution RenamingSyntax.
 From Stdlib Require Import Lia.
 
 Definition substitute_source f s : source := match s with
@@ -13,9 +13,9 @@ Definition substitute_source f s : source := match s with
 Definition substitute_atom f k a := Atom (sub_ty (up_sub k f) (atom_ty a))
   (map (substitute_source (up_sub k f)) (sources a)).
 
-Lemma checked_source_map_substitution n f d es σ τ h ones s :
+Lemma placed_source_map_substitution f d es σ τ h ones s :
   length σ = total entry_size es -> length τ = total entry_size es ->
-  length h = total mor_size es -> scoped_recorded_source n es s ->
+  length h = total mor_size es -> recorded_source_placement es s ->
   source_map self_pull d (entries (sub_sg f (Sg d es)))
     (sub_args f σ) (sub_args f τ) (sub_args f h) (sub_args f ones)
     (substitute_source (up_sub (total entry_size es) f) s) =
@@ -23,8 +23,8 @@ Lemma checked_source_map_substitution n f d es σ τ h ones s :
 Proof.
   intros σ_width τ_width h_width checked.
   destruct s as [t [r|]|w [r|]]; try reflexivity.
-  - destruct checked as [_ recorded]. now apply recorded_object_source_map_substitution.
-  - destruct checked as [_ [recorded evidence]]. destruct w as [S_ u N F|N F|Z P].
+  - now apply recorded_object_source_map_substitution.
+  - destruct checked as [recorded evidence]. destruct w as [S_ u N F|N F|Z P].
     + apply recorded_value_source_map_substitution; [now intros Z P | exact evidence | exact recorded | exact σ_width | exact h_width].
     + apply recorded_value_source_map_substitution; [now intros Z P | exact evidence | exact recorded | exact σ_width | exact h_width].
     + now apply recorded_structure_source_map_substitution.
@@ -37,9 +37,9 @@ Proof.
   destruct (base_of (view A)); [now destruct p|contradiction].
 Qed.
 
-Theorem along_checked_substitution n f d es a σ τ h ones t :
+Theorem along_placed_substitution f d es a σ τ h ones t :
   base_of (view (atom_ty a)) <> None ->
-  Forall (scoped_recorded_source n es) (sources a) ->
+  Forall (recorded_source_placement es) (sources a) ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   length h = total mor_size es ->
   sub_cel f (along self_pull d es a σ τ h ones t) =
@@ -52,7 +52,7 @@ Proof.
   cbn [substitute_atom atom_ty sources]. unfold sub_plugs, sub_source_result.
   rewrite !map_map. f_equal.
   apply map_ext_in. intros s inside. symmetry.
-  apply (checked_source_map_substitution n f d es σ τ h ones s σ_width τ_width h_width).
+  apply (placed_source_map_substitution f d es σ τ h ones s σ_width τ_width h_width).
   rewrite Forall_forall in checked. exact (checked s inside).
 Qed.
 
@@ -99,9 +99,9 @@ Local Lemma along_hom_independent d es a σ τ h ones t u :
   hom_of (along self_pull d es a σ τ h ones t) = hom_of (along self_pull d es a σ τ h ones u).
 Proof. unfold along. apply whisk_no_post_hom_independent. Qed.
 
-Theorem gen_C_checked_substitution n f d es a σ ones :
+Theorem gen_C_placed_substitution f d es a σ ones :
   base_of (view (atom_ty a)) <> None ->
-  Forall (scoped_recorded_source n es) (sources a) ->
+  Forall (recorded_source_placement es) (sources a) ->
   length σ = total entry_size es ->
   sub_ty (up_sub (total entry_size es + total mor_size es) f) (gen_C self_pull d es a σ ones) =
   gen_C self_pull d (entries (sub_sg f (Sg d es))) (substitute_atom f (total entry_size es) a)
@@ -117,15 +117,15 @@ Proof.
   assert (mw : total mor_size (entries Pw) = m) by apply weakened_signature_mor_size.
   assert (generic_base : base_of (view (atom_ty (wk_atom k K a))) <> None).
   { cbn [wk_atom atom_ty]. rewrite ren_ty_as_sub. now apply instantiated_atom_has_base. }
-  assert (generic_sources : Forall (scoped_recorded_source (K + n) (entries Pw)) (sources (wk_atom k K a))).
-  { now apply scoped_recorded_atom_sources_weakening. }
+  assert (generic_sources : Forall (recorded_source_placement (entries Pw)) (sources (wk_atom k K a))).
+  { now apply placed_atom_sources_weakening. }
   assert (generic_source_width : length (map (wk K) σ) = total entry_size (entries Pw)).
   { now rewrite length_map, kw. }
   assert (generic_target_width : length (vs m k) = total entry_size (entries Pw)).
   { unfold vs. now rewrite length_map, length_seq, kw. }
   assert (generic_morphism_width : length (vs 0 m) = total mor_size (entries Pw)).
   { unfold vs. now rewrite length_map, length_seq, mw. }
-  pose proof (along_checked_substitution (K + n) (up_sub K f) d (entries Pw)
+  pose proof (along_placed_substitution (up_sub K f) d (entries Pw)
     (wk_atom k K a) (map (wk K) σ) (vs m k) (vs 0 m) (map (wk K) ones) (var 0)
     generic_base generic_sources generic_source_width generic_target_width generic_morphism_width) as same.
   rewrite kw in same. change (Sg d (entries Pw)) with Pw in same.
@@ -143,22 +143,22 @@ Proof.
   exact typed.
 Qed.
 
-Lemma point_of_checked_substitution n f d es a σ ones x :
+Lemma point_of_placed_substitution f d es a σ ones x :
   base_of (view (atom_ty a)) <> None ->
-  Forall (scoped_recorded_source n es) (sources a) ->
+  Forall (recorded_source_placement es) (sources a) ->
   length σ = total entry_size es -> length ones = total mor_size es ->
   sub f (point_of self_pull d es a σ ones x) =
   point_of self_pull d (entries (sub_sg f (Sg d es))) (substitute_atom f (total entry_size es) a)
     (sub_args f σ) (sub_args f ones) (sub f x).
 Proof.
   intros base checked σ_width ones_width. unfold point_of.
-  exact (f_equal term (along_checked_substitution n f d es a σ σ ones ones x
+  exact (f_equal term (along_placed_substitution f d es a σ σ ones ones x
     base checked σ_width σ_width ones_width)).
 Qed.
 
-Theorem one_at_checked_substitution n f d es a σ ones x :
+Theorem one_at_placed_substitution f d es a σ ones x :
   base_of (view (atom_ty a)) <> None ->
-  Forall (scoped_recorded_source n es) (sources a) ->
+  Forall (recorded_source_placement es) (sources a) ->
   length σ = total entry_size es -> length ones = total mor_size es ->
   sub f (one_at self_pull d es a σ ones x) =
   one_at self_pull d (entries (sub_sg f (Sg d es))) (substitute_atom f (total entry_size es) a)
@@ -168,14 +168,14 @@ Proof.
   rewrite subst_mor_conb.
   change (sg_size (Sg d es)) with (total entry_size es).
   change (sg_mor (Sg d es)) with (total mor_size es).
-  rewrite (gen_C_checked_substitution n f d es a σ ones base checked σ_width).
-  rewrite (point_of_checked_substitution n f d es a σ ones x base checked σ_width ones_width).
+  rewrite (gen_C_placed_substitution f d es a σ ones base checked σ_width).
+  rewrite (point_of_placed_substitution f d es a σ ones x base checked σ_width ones_width).
   reflexivity.
 Qed.
 
-Local Lemma carried_checked_substitution n f d es a σ τ h ones x :
+Local Lemma carried_placed_substitution f d es a σ τ h ones x :
   base_of (view (atom_ty a)) <> None ->
-  Forall (scoped_recorded_source n es) (sources a) ->
+  Forall (recorded_source_placement es) (sources a) ->
   length σ = total entry_size es -> length ones = total mor_size es ->
   sub f (carried self_pull d es a σ τ h ones x) =
   carried self_pull d (entries (sub_sg f (Sg d es))) (substitute_atom f (total entry_size es) a)
@@ -185,14 +185,14 @@ Proof.
   rewrite subst_mor_con, subst_args_app.
   change (sg_size (Sg d es)) with (total entry_size es).
   change (sg_mor (Sg d es)) with (total mor_size es).
-  rewrite (gen_C_checked_substitution n f d es a σ ones base checked σ_width).
-  rewrite (point_of_checked_substitution n f d es a σ ones x base checked σ_width ones_width).
+  rewrite (gen_C_placed_substitution f d es a σ ones base checked σ_width).
+  rewrite (point_of_placed_substitution f d es a σ ones x base checked σ_width ones_width).
   reflexivity.
 Qed.
 
-Theorem comp_at_checked_substitution n f d es a σ τ h ones x y :
+Theorem comp_at_placed_substitution f d es a σ τ h ones x y :
   base_of (view (atom_ty a)) <> None ->
-  Forall (scoped_recorded_source n es) (sources a) ->
+  Forall (recorded_source_placement es) (sources a) ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   length h = total mor_size es -> length ones = total mor_size es ->
   sub_ty f (comp_at self_pull d es a σ τ h ones x y) =
@@ -200,11 +200,25 @@ Theorem comp_at_checked_substitution n f d es a σ τ h ones x y :
     (sub_args f σ) (sub_args f τ) (sub_args f h) (sub_args f ones) (sub f x) (sub f y).
 Proof.
   intros base checked σ_width τ_width h_width ones_width. unfold comp_at.
-  rewrite subst_eqT, (carried_checked_substitution n f d es a σ τ h ones x base checked σ_width ones_width).
-  pose proof (along_checked_substitution n f d es a σ τ h ones y base checked σ_width τ_width h_width) as along'.
+  rewrite subst_eqT, (carried_placed_substitution f d es a σ τ h ones x base checked σ_width ones_width).
+  pose proof (along_placed_substitution f d es a σ τ h ones y base checked σ_width τ_width h_width) as along'.
   pose proof (f_equal (fun c => ty_of (hom_of c)) along') as typed.
   pose proof (f_equal term along') as term'.
   cbn beta in typed. unfold sub_cel in typed, term'. cbn [hom_of] in typed.
   rewrite ty_of_substitution in typed.
   cbn [term] in term'. now rewrite typed, term'.
+Qed.
+
+Theorem along_checked_substitution n f d es a σ τ h ones t :
+  base_of (view (atom_ty a)) <> None ->
+  Forall (scoped_recorded_source n es) (sources a) ->
+  length σ = total entry_size es -> length τ = total entry_size es ->
+  length h = total mor_size es ->
+  sub_cel f (along self_pull d es a σ τ h ones t) =
+  along self_pull d (entries (sub_sg f (Sg d es))) (substitute_atom f (total entry_size es) a)
+    (sub_args f σ) (sub_args f τ) (sub_args f h) (sub_args f ones) (sub f t).
+Proof.
+  intros. eapply along_placed_substitution; try eassumption.
+  eapply Forall_impl; [|eassumption].
+  intros s scoped. exact (scoped_source_placement n es s scoped).
 Qed.

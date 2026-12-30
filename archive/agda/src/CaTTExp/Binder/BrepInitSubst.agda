@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- S52(b4) step 1 (notes/brep-type-preservation.md): the images of
+-- S52(b4) step 1 (notes/archive/brep-type-preservation.md): the images of
 -- CaTTExp.Binder.BrepInit's translation commute with substituting the
 -- parameters, for a locally closed σ. This file: the building blocks
 -- and the images at sorts and maps (∀Δ.X_k, π_σ, the whiskers, Λ and β

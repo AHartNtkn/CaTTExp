@@ -169,7 +169,6 @@ Read in this order. The first five are the present rules and what follows from t
 - [conservativity-reduction.md](conservativity-reduction.md): surface conservativity for the kernel reduced to one coherence statement (GC). The check found (GC) and the word case false as stated; the repaired form (GC\*) is open. Restricting the relation to ≈ᵣ does not avoid it (check of 2026-12-22).
 - [reviews/kernel-smuggling-review-2026-12-22.md](reviews/kernel-smuggling-review-2026-12-22.md): what got into the kernel without being needed or without being said, worst first, and what should stay (S92–S100).
 - [lost-results-triage.md](lost-results-triage.md): the results lost with the fibration types, sorted, checked in [reviews/lost-results-triage-check-2026-12-23.md](reviews/lost-results-triage-check-2026-12-23.md); [lost-results-still-wanted.md](lost-results-still-wanted.md) proves again the ones first sorted as not wanted (S108).
-- [primitive-audit.md](primitive-audit.md): which primitives a standard definition could replace; new formers are checked against its §4.
 - [vestigial-review.md](vestigial-review.md): which design elements follow from the aims.
 - [no-go-reexamined.md](no-go-reexamined.md): what the "cannot be removed" results really show, and × as ⊗ plus marks.
 - [catt-aesthetic-audit.md](catt-aesthetic-audit.md): the kernel against CaTT's style, and closed binders (S79).
@@ -181,7 +180,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [higher-from-lemma-u.md](higher-from-lemma-u.md): (higher) from the first-or-last rule.
 - [pointwise-structures.md](pointwise-structures.md): Pointwise structures on cotensors, and uniqueness at every level.
 
-## Marks and invertibility
+## Invertible cells and their data
 
 - [kernel-without-marks.md](kernel-without-marks.md): a type of invertible cells in place of every mark on cells, compared with evidence only and with a walking equivalence (S101; key lemmas in Rocq, the rest unchecked).
 - [canonicity-without-marks.md](canonicity-without-marks.md): the gluing rows for that kernel: t ≡ u as paths, one row for (path) at every witness, (ind), the fibration types, and canonicity at closed c : a ≡ b (S101; argued, checked).
@@ -192,39 +191,49 @@ Read in this order. The first five are the present rules and what follows from t
 - [canonicity-algorithm.md](canonicity-algorithm.md): canonicity as an algorithm. It sorts the proof's steps into constructive and non-constructive, and gives an evaluator for coherences, ℕ, limits and function objects that returns a numeral and a kernel cell (S107; §2 read, with repairs B1–B5; the clauses are in `reviews/canonicity-algorithm-check-2026-12-23.md` §2). §8 is the program for closed points, `kcheck --canon`.
 - [kernel-without-marks-rules.md](kernel-without-marks-rules.md): the draft of the spec change, now made: what each current rule becomes, fibration structures, (SLOT-coh), conservativity in both directions, and the surface (S101; unchecked).
 - [gaps-and-invertible-cells.md](gaps-and-invertible-cells.md): the square □_t from primitive formers only, and moving an invertible cell from one gap to another by (path) and (ind) (S101; argued, unchecked).
-- [kernel-sheet-without-marks.md](kernel-sheet-without-marks.md): the kernel sheet with and without marks, compared in size, and the points of the design that the sheet had to settle (S101).
-- [marks-to-equiv.md](marks-to-equiv.md): the translation from the kernel with marks as it stands to the kernel with ≡: three theorems, and the open case of nested binders (S101; argued, checked once).
 - [inverses-for-different-reasons.md](inverses-for-different-reasons.md): whether two inverses of one cell, found for different reasons, may be identified: a collapse if the reasons are, and a conservativity sketch if they are only hidden (S101, S66; unchecked).
 - [kernel-without-marks-soundness.md](kernel-without-marks-soundness.md): soundness in both models and the gluing rows for that kernel, witness by witness (S101; unchecked).
 - [kernel-without-marks-full-and-cores.md](kernel-without-marks-full-and-cores.md): FULL, Inv(Y), Map^cc and the cores in that kernel (S101, S93; unchecked).
+- [detection-rules.md](detection-rules.md): what (GLB), (tr-cc) and (FIB-tr) assume, whether they are derivable, and whether the spec states what was proved (E32; argument level, unchecked).
+- [globe-tests.md](globe-tests.md): testing invertibility on globes, as rules (GLB) and (GRPD-intro-rel).
+- [grpd-locality.md](grpd-locality.md): `grpd_k` as locality, and what that cannot remove.
+- [trunc-definable.md](trunc-definable.md): `trunc n` defined by a filler datum.
+- [components-test.md](components-test.md): Invertible components: a cell over any parameter is `inv` when its components are, for bounded targets.
+- [displayed-fillers.md](displayed-fillers.md): Displayed fillers: kernel rules that choose nothing (S99).
+- [grpd-items-under-equiv.md](grpd-items-under-equiv.md): Three object-data items, restated for the kernel without marks (S101).
+- [grpd-k-cotensor.md](grpd-k-cotensor.md): `grpd_k` as its cotensor datum, at every k (kernels K_A and K_B).
+- [invertible-coherence-test-cases.md](invertible-coherence-test-cases.md): Test cases for a coherence rule over contexts with ≡-cells.
+- [k-test-closure.md](k-test-closure.md): Closure of the k-test under pseudo colimits, from the (k − 1)-core.
+
+## Results proved for an earlier kernel
+
+The kernel of these notes had a judgment for marks and the formers BREP, INIT, FULL and SUB. The present kernel has the type t ≡ u and one rule for first and last structures (`spec/kernel-summary.md` §§4, 6). The notes stay because a proof or a table still cites a result in them. For the rules, read the spec.
+
+- [marks-to-equiv.md](marks-to-equiv.md): the translation from the kernel with marks to the kernel with ≡: three theorems, and the open case of nested binders (S101; argued, checked once).
 - [invertibility-markings.md](invertibility-markings.md): the mark rules, their soundness, and pseudo as L plus marks.
 - [marks-soundness.md](marks-soundness.md): soundness of the mark judgment in the weak model.
-- [declared-marks-extension.md](declared-marks-extension.md): the rules for marks that a user declares, taken out of the kernel, with their soundness statement (S97).
-- [fixed-marks-kernel.md](fixed-marks-kernel.md): the kernel with a fixed list of marks and one coinduction rule for fibrations, and user-declared marks as an extension (S97).
 - [mark-schemes.md](mark-schemes.md): marks as coinductive schemes, and what is special about invertibility.
 - [marking-alternatives.md](marking-alternatives.md): why invertibility is a judgment plus evidence, and why it has no finite certificates.
 - [object-marks.md](object-marks.md): marks on objects (`grpd_k`, `trunc n`) and their closure rules.
 - [uniform-marks.md](uniform-marks.md): which derived constructions need marks (§6), and the rule (OBJ-seg) (§9.5).
 - [full-subobjects.md](full-subobjects.md): FULL-inv is not a marked limit; what (REC-core) needs.
 - [full-any-mark.md](full-any-mark.md): FULL generalised to any mark.
-- [detection-rules.md](detection-rules.md): what (GLB), (tr-cc) and (FIB-tr) assume, whether they are derivable, and whether the spec states what was proved (E32; argument level, unchecked).
-- [globe-tests.md](globe-tests.md): testing invertibility on globes, as rules (GLB) and (GRPD-intro-rel).
 - [groupoid-core.md](groupoid-core.md): the groupoid core by comprehension on cells (SUB).
 - [grpd-datum.md](grpd-datum.md): `grpd_k` and `linv_p` as data over SUB's cores.
-- [grpd-locality.md](grpd-locality.md): `grpd_k` as locality, and what that cannot remove.
-- [trunc-definable.md](trunc-definable.md): `trunc n` defined by a filler datum.
 - [object-mark-certificates.md](object-mark-certificates.md): property certificates for `grpd_k`, `linv_p`, `trunc n` and `mix` (S91; argument level, checked).
 - [certificates-give-properties.md](certificates-give-properties.md): Certificates give properties: the general argument, for every mark on the fixed list.
-- [components-test.md](components-test.md): Invertible components: a cell over any parameter is `inv` when its components are, for bounded targets.
-- [displayed-fillers.md](displayed-fillers.md): Displayed fillers: kernel rules that choose nothing (S99).
-- [gap-marks-and-one-judgment.md](gap-marks-and-one-judgment.md): E32 (5) and (7): gap marks as one `inv` square, and one `inv` judgment with evidence.
-- [grpd-items-under-equiv.md](grpd-items-under-equiv.md): Three object-data items, restated for the kernel without marks (S101).
-- [grpd-k-cotensor.md](grpd-k-cotensor.md): `grpd_k` as its cotensor datum, at every k (kernels K_A and K_B).
-- [invertible-coherence-test-cases.md](invertible-coherence-test-cases.md): Test cases for a coherence rule over contexts with ≡-cells.
-- [k-test-closure.md](k-test-closure.md): Closure of the k-test under pseudo colimits, from the (k − 1)-core.
 - [object-marks-as-data.md](object-marks-as-data.md): Object marks out of the kernel: data only, no judgment.
-- [s92-projection-rule.md](s92-projection-rule.md): S92: projections of evidence do not compute.
-- [scheme-declarations.md](scheme-declarations.md): Which schemes may be declared.
+- [primitive-audit.md](primitive-audit.md): which primitives a standard definition could replace; new formers are checked against its §4.
+- [binder-representability.md](binder-representability.md): BREP, one rule for every universal construction, with a binder. The rule for first and last structures took its place.
+- [unified-engine.md](unified-engine.md): the shared principles behind marks and object formers; the open cocone case S37(e′).
+- [chapter8-brep.md](chapter8-brep.md): chapter 8 read as BREP over the multimap judgment.
+- [universe-free-principles.md](universe-free-principles.md): DESC and INIT, and what they derive without universes.
+- [higher-inductive.md](higher-inductive.md): higher and directed inductive objects from INIT.
+- [marked-init.md](marked-init.md): INIT with lax model morphisms.
+- [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark), and (T-hom-pt) as a lemma (checked).
+- `k-core-closure.md`: closure of the k-test under pseudo pushouts without SUB's tail (S64(c⁗)(ix)); proved for k = 1 only, its word quotient fails (`reviews/k-core-closure-check-2026-12-22.md`); k = 2 is proved by gluing marked commas, and closure at k is reduced to the (k − 1)-core (`reviews/k-core-closure-k2-check-and-rel-2026-12-22.md`). Replaced by `k-test-closure.md`
+- `k-core-theorem.md`: the k-core T_k(Y) as a term, for every k ≥ 2: monic, `grpd_k`, with its lifting rule. One induction with (EQ-pt), without SUB (S90; argument level, checked, fixes applied). Its proof uses rules that are not in the present kernel; the proof for it is in `k-core-by-classifier.md`
+- `k-core-inputs.md`: the fibration lemmas under the k-core theorem: commas of two maps, cells over their ends, limits, composites, FULL and ℕ\(–) on fibrations, colimits of preserving maps in Fib(A), iterates over T (S90; argument level, checked, fixes applied)
 
 ## Coherence, naturality and contexts
 
@@ -246,11 +255,6 @@ Read in this order. The first five are the present rules and what follows from t
 - [limits-free-soundness.md](limits-free-soundness.md): soundness of limits and free objects.
 - [free-objects.md](free-objects.md): free ω-categories as objects.
 - [free-objects-proofs.md](free-objects-proofs.md): the proofs behind the free-object rules.
-- [binder-representability.md](binder-representability.md): BREP, the one universal-construction rule.
-- [unified-engine.md](unified-engine.md): the shared principles behind marks and object formers; the open cocone case S37(e′).
-- [brep-type-preservation.md](brep-type-preservation.md): type preservation of the translation of INIT into BREP.
-- [brep-uni-y.md](brep-uni-y.md): the uniqueness cell uni_y built from BREP.
-- [brep-compound-faces.md](brep-compound-faces.md): BREP at generators with compound faces.
 - [opaque-definitions.md](opaque-definitions.md): opaque definitions without postulates.
 
 ## Closed structure (chapter 8)
@@ -258,7 +262,6 @@ Read in this order. The first five are the present rules and what follows from t
 - [closed-structure.md](closed-structure.md): the Gray biclosed rules and their source (F.7.4), and dualities.
 - [internal-hom.md](internal-hom.md): lax and pseudo homs, and the Gray tensor of contexts.
 - [one-sort-closed-structure.md](one-sort-closed-structure.md): why chapter 8 has one sort.
-- [chapter8-brep.md](chapter8-brep.md): chapter 8 read as BREP over the multimap judgment.
 - [residuals-unary.md](residuals-unary.md): the residuals as single-input rules.
 - [slot-coherence.md](slot-coherence.md): (SLOT-coh), the coherence of planar substitution.
 - [one-pasting-rule.md](one-pasting-rule.md): one coherence rule for maps with several inputs: planar trees as pasting contexts, with the ordinary rule as the case of one input.
@@ -268,15 +271,11 @@ Read in this order. The first five are the present rules and what follows from t
 ## Ordinary mathematics (chapter 9)
 
 - [ordinary-math.md](ordinary-math.md): h-levels, dependent elimination, presentations, object-indexed colimits, lax functors.
-- [universe-free-principles.md](universe-free-principles.md): DESC and INIT, and what they derive without universes.
 - [descent-vs-init.md](descent-vs-init.md): what each of the two rules gives that the other doesn't.
 - [desc-by-construction.md](desc-by-construction.md): descent data by construction, which closes the hole at lax index cells.
-- [desc-marked-higher-cells.md](desc-marked-higher-cells.md): DESC over marked index cells of dimension ≥ 2.
 - [dj-over-l.md](dj-over-l.md): cocartesian fibrations and DJ over L.
 - [collapse-lemma.md](collapse-lemma.md): Lemma 9.0 without marks on identity summands.
-- [higher-inductive.md](higher-inductive.md): higher and directed inductive objects from INIT.
 - [coinductive.md](coinductive.md): which coinductive objects are derivable.
-- [marked-init.md](marked-init.md): INIT with lax model morphisms.
 - [t-init-inv-operations.md](t-init-inv-operations.md): (T-init) fails with several `inv` operations above sets.
 - [u-coprod-and-set-grpd-terms.md](u-coprod-and-set-grpd-terms.md): universality of coproducts, and `grpd_1` for ℕ and ⊤ ⊔ ⊤, as terms (E32).
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
@@ -287,13 +286,9 @@ Read in this order. The first five are the present rules and what follows from t
 - [checker-use1-higher-levels.md](checker-use1-higher-levels.md): use₁ above level 1 in the native checker (rebuild item 2): level 2 as built through the cell after I (reviewed, PR 3973), one construction for every level as built (the cube), and what inner gaps need.
 - [checker-grpd-k.md](checker-grpd-k.md): the datum of grpd_k for every k ≥ 2 in the native checker, at the cone of k-cells, and use_k derived from it by (nat) (S94, vignette 212); unread.
 - [checker-psn-higher-y.md](checker-psn-higher-y.md): the inverse of y ⊗ t in higher dimensions in the native checker (S94), as built for y of dimension 3 and for composites t, and what is left; unread.
-- [checker-lim-mu-retirement.md](checker-lim-mu-retirement.md): a plan for retiring the old `Lim{…}`/`Mu{…}` formers in the native checker (rebuild item 4): each becomes notation for the sheet's last and first structures, (lift→) and (unit→); unread.
+- [checker-lim-mu-retirement.md](checker-lim-mu-retirement.md): how the native checker reads `Lim{…}` as a last structure, and which places it still refuses (rebuild item 4, finished; the gaps are in ledger S94).
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [truncation-from-homs-by-cubes.md](truncation-from-homs-by-cubes.md): a shorter proof of (T-hom-pt), from cubes and limits; its main step is a checked term at n = 1, over any base and for all levels of a family (vignettes 202, 203, 205 to 207 and 213). The rest is argued, unread.
-- [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
-- `k-core-closure.md`: closure of the k-test under pseudo pushouts without SUB's tail (S64(c⁗)(ix)); proved for k = 1 only, its word quotient fails (`reviews/k-core-closure-check-2026-12-22.md`); k = 2 is proved by gluing marked commas, and closure at k is reduced to the (k − 1)-core (`reviews/k-core-closure-k2-check-and-rel-2026-12-22.md`)
-- `k-core-theorem.md`: the k-core T_k(Y) as a term, for every k ≥ 2: monic, `grpd_k`, with its lifting rule. One induction with (EQ-pt), without SUB (S90; argument level, checked, fixes applied)
-- `k-core-inputs.md`: the fibration lemmas under the k-core theorem: commas of two maps, cells over their ends, limits, composites, FULL and ℕ\(–) on fibrations, colimits of preserving maps in Fib(A), iterates over T (S90; argument level, checked, fixes applied)
 - `k-core-by-homs.md`: the k-core term's lifting rule and density of globes, one question given closure and monicity (S64(c⁗)(ix); checked, with corrections, in `reviews/k-core-density-check-2026-12-22.md` and `reviews/density-infinity-one-check-2026-12-22.md`)
 - `low-cores-higher-cuts.md`: every p-low core has a finite term with its lifting rule (sketch, S64(c⁗)(ix))
 - [kan-extensions-with-a-universe.md](kan-extensions-with-a-universe.md): right Kan extension of families in the present kernel, and with a universe: exchange of variance, weighted colimits, the free cocompletion, presentable objects and the adjoint functor theorem, and which closure properties of a universe they use (S139; [read](reviews/kan-extensions-with-a-universe-check-2026-12-27.md), except Theorem 9).

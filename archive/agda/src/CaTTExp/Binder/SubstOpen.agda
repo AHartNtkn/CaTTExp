@@ -13,7 +13,7 @@
 --   opTm d τ (t [ σ ]tm) ≡ t [ opSub d τ σ ]tm.
 --
 -- Used for uni_y's image G[σ] (ledger S52 (b4), notes/
--- brep-type-preservation.md, uni_y item (ii)).
+-- notes/archive/brep-type-preservation.md, uni_y item (ii)).
 ------------------------------------------------------------------------
 
 open import CaTTExp.Prelude

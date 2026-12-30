@@ -1,5 +1,7 @@
 # The surface questions, with their options
 
+> **What the surface does is in `spec/10-surface.md`.** The options for Q3.1 to Q3.3 speak of marks on declarations. These are the entries `Inv`, `Ps`, `Mix`, `Grpd(C, k)` and `Trunc(C, n)` now, and the checker options named there do not exist now.
+
 *Moved out of the chapters on 2026-12-23. `spec/10-surface.md` states what the surface does. This note has, for each question, the options, the comparison and the reason for the decision. The evidence is in `surface-decisions.md`, and the record of what Anthony said is in `stated-preferences.md`.*
 
 ## Chapter 0. Principles

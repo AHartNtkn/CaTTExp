@@ -1,4 +1,4 @@
-# Check of `s92-projection-rule.md` at the fibration marks
+# Check of `archive/s92-projection-rule.md` at the fibration marks
 
 *2026-12-23, thread "Verify the repaired inner interchange proof". Ledger S92. By hand, at argument level. Read against spec §3.9 and §9.2 as of today, with the fixed list of marks, (FIB-coind) and its three stages. The coordinator asked for the weight to be on `cocart`, `cart`, `dist`, `dist-pres` and `cc`.*
 

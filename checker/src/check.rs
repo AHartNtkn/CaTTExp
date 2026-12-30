@@ -195,6 +195,8 @@ pub struct Checker {
     /// heads made by coherence insertion (producer bookkeeping: which
     /// inserted heads survive in a producer's final term)
     pub inserted_heads: crate::fxmap::HashSet<HeadId>,
+    /// inside a congruence of gap.rs, whose ends have been compared
+    pub(crate) gap_inner: bool,
     /// strict normal forms (fill.rs)
     pub nf_memo: HashMap<TmId, crate::fill::Pt>,
     /// the surface relation ≈ (approx.rs) and its gate on insertion
@@ -317,6 +319,7 @@ impl Checker {
             head_explicit: HashMap::new(),
             raw_print: false,
             inserted_heads: Default::default(),
+            gap_inner: false,
             nf_memo: HashMap::new(),
             ax: Default::default(),
             surface: false,

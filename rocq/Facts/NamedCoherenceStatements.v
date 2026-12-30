@@ -2,8 +2,8 @@
 From Stdlib Require Import Lists.List Sorting.Permutation Arith.PeanoNat.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import Nu PlanarMaps PlanarPieces TotalMap.
-From CaTTExp.Facts Require Import PieceFillers PlanarImageFunctor PlanarMapValues PlanarSemanticAction
-  SemanticCoherence TotalPieceTables TypedEqualityTowers.
+From CaTTExp.Facts Require Import NestedGeometricSCDefinitions PieceFillers PlanarImageFunctor
+  PlanarImageRows PlanarMapValues PlanarSemanticAction SemanticCoherence TotalPieceTables TypedEqualityTowers.
 Import ListNotations.
 
 Definition object_identity_case : Prop :=
@@ -18,7 +18,9 @@ Definition object_identity_case : Prop :=
       (forall f, planar_map_equal D T [X] X identity f) /\
       semantic_SC Γ T ambient (maps [var X] (var X)) /\
       the_cell D xs (maps [var X] (var X)) [GE X] /\
-      semantic_SC Γ T ambient (cell Eq 0 star (var X) (var X)).
+      semantic_SC Γ T ambient (cell Eq 0 star (var X) (var X)) /\
+      nested_geometric_SC Γ T ambient (maps [var X] (var X)) /\
+      nested_geometric_SC Γ T ambient (cell Eq 0 star (var X) (var X)).
 
 (* The comparison is at the full component cell, including any identity
    carrier at an equality type. *)
@@ -45,6 +47,36 @@ Definition piece_identity_case : Prop :=
     | _ => True
     end.
 
+(* For maps and directed cells, the annotation names the same profile
+   and degree as the two points. Equality types retain their carrier rows. *)
+Definition nested_piece_identity_case : Prop :=
+  forall Σ Γ T (ambient : planar (tyat Γ) T),
+    let D := tyat Γ in
+    let xs := seq 0 (length Γ) in
+    definitions_ok Σ -> Permutation (tree_vars T) xs ->
+    forall C (cut : connected_subtree C T) g (bound : g <= length (tree_inputs C)) A t u n
+      (x y : connected_piece_cells D T ambient C cut g bound n),
+    let typed := Logic.proj1 (connected_subtree_properties D T C cut) ambient in
+    derivable Σ (j_ty Γ (cell Eq g A t u)) -> operation_free_ty (cell Eq g A t u) ->
+    (match A with
+     | star => False
+     | maps _ _ | cell To _ _ _ _ =>
+         levels A = n /\ base_of (view A) = Some (map var (tree_inputs C), var (root C))
+     | cell Eq _ _ _ _ => True
+     end) ->
+    nested_endpoint Γ T ambient t (semantic_piece_row D T C ambient cut g bound n x) ->
+    nested_endpoint Γ T ambient u (semantic_piece_row D T C ambient cut g bound n y) ->
+    piece_cell_equal D C typed g bound n x y ->
+    let identity := planar_piece_identity D T C ambient cut g bound n x in
+    piece_cell_filler D C typed g bound n x y identity /\
+    (forall w, piece_cell_filler D C typed g bound n x y w ->
+      piece_cell_equal D C typed g bound (S n) w identity) /\
+    nested_geometric_SC Γ T ambient (cell Eq g A t u) /\
+    match A with
+    | maps _ _ | cell To _ _ _ _ => nested_geometric_SC Γ T ambient (cell To g A t u)
+    | _ => True
+    end.
+
 Definition shapeless_total_map_case : Prop :=
   forall Γ T (ambient : planar (tyat Γ) T),
     let D := tyat Γ in
@@ -57,7 +89,8 @@ Definition shapeless_total_map_case : Prop :=
       planar_map_chain D T ins out tau = [total_map T] /\
       (forall f, planar_map_equal D T ins out tau f) /\
       semantic_SC Γ T ambient (maps (map var ins) (var out)) /\
-      the_cell D xs (maps (map var ins) (var out)) [total_map T].
+      the_cell D xs (maps (map var ins) (var out)) [total_map T] /\
+      nested_geometric_SC Γ T ambient (maps (map var ins) (var out)).
 
 Definition positive_total_cell_case : Prop :=
   forall Γ T (ambient : planar (tyat Γ) T),
@@ -87,12 +120,20 @@ Definition positive_total_cell_case : Prop :=
       piece_cell_filler D T typed g bound n left right tau /\
       (forall w, piece_cell_filler D T typed g bound n left right w ->
         piece_cell_equal D T typed g bound (S n) w tau) /\
-      forall A t u,
+      (forall A t u,
         base_of (view A) = Some (map var (tree_inputs T), var (root T)) ->
         levels A = n -> value_of D xs t (top n left) -> value_of D xs u (top n right) ->
         the_cell D xs (cell To g A t u) (top (S n) tau) /\
         forall Σ, definitions_ok Σ -> derivable Σ (j_ty Γ (cell To g A t u)) ->
-          operation_free_ty (cell To g A t u) -> semantic_SC Γ T ambient (cell To g A t u).
+          operation_free_ty (cell To g A t u) -> semantic_SC Γ T ambient (cell To g A t u)) /\
+      (forall Σ A t u,
+        definitions_ok Σ -> derivable Σ (j_ty Γ (cell To g A t u)) ->
+        operation_free_ty (cell To g A t u) ->
+        base_of (view A) = Some (map var (tree_inputs T), var (root T)) ->
+        levels A = n ->
+        nested_endpoint Γ T ambient t (semantic_piece_row D T T ambient cut g bound n left) ->
+        nested_endpoint Γ T ambient u (semantic_piece_row D T T ambient cut g bound n right) ->
+        nested_geometric_SC Γ T ambient (cell To g A t u)).
 
 Definition total_cell_gap_classification : Prop :=
   forall T,

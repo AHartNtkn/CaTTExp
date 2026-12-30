@@ -327,20 +327,20 @@ Definition Thm7 : Prop :=
         st = State var (seq 0 (length D)) /\ Permutation (seq 0 (length D)) names /\
         contraction_presentation_order D st names /\ pasting (tyat D) names)).
 
-(* Thm 8 for intrinsic diagram extensions and full represented values.
-   The recursive interpretation is compared on top chains. *)
-Definition Thm8_represented : Prop :=
-  planar_diagram_extension_property /\ represented_substitution_property.
+(* Thm 8. Intrinsic diagram extension and substitution on every row of
+   the recursive interpretation. *)
+Definition Thm8 : Prop :=
+  planar_diagram_extension_property /\ recursive_substitution_property.
 
 (* Thm 9. The recursive value of the contracted term has the boundary
    named by its contracted type in compact survivor coordinates. *)
 Definition Thm9 : Prop := contracted_nested_value_property.
 
-(* Thm 10.1 for the geometric SC on represented values and the exact
-   faces of the total cell when it exists. *)
+(* Thm 10.1. The named identities and total cells witness the geometric
+   side condition on the rows of recursively evaluated endpoints. *)
 Definition Thm10_1_geometric : Prop :=
-  object_identity_case /\ piece_identity_case /\ shapeless_total_map_case /\
-  positive_total_cell_case /\ total_cell_gap_classification.
+  object_identity_case /\ piece_identity_case /\ nested_piece_identity_case /\
+  shapeless_total_map_case /\ positive_total_cell_case /\ total_cell_gap_classification.
 
 (* Thm 10.2. Two composable unary arrows in the same gap have no
    operation-free inhabitant in the reverse interchanger direction.
@@ -397,6 +397,28 @@ Definition Thm12 : Type :=
     (forall Σ Γ t A, definitions_ok Σ ->
       (infer_term Σ Γ t = Some A <-> derivable Σ (j_tm Γ t A))) }}.
 
+(* Thm 12, standalone judgments of the sheet. The contraction checker
+   checks both the compact target and the substitution on the source. *)
+Definition Thm12_standalone : Type :=
+  { check_pasting : list ty -> bool &
+  { check_context_contraction : list opaque -> list ty -> list ty -> list tm -> bool &
+  { check_telescope_contraction : list opaque -> list ty -> tel -> list ty -> list tm -> bool &
+  { check_multimap : list opaque -> list ty -> tm -> list tm -> tm -> bool &
+  { check_signature : list opaque -> list ty -> dir -> list entry -> bool |
+    (forall Γ, check_pasting Γ = true <-> pasting (tyat Γ) (seq 0 (length Γ))) /\
+    (forall Σ Θ Δ δ, definitions_ok Σ ->
+      (check_context_contraction Σ Θ Δ δ = true <->
+        derivable Σ (j_ctx Θ) /\
+        exists st names, ct Θ st /\ Permutation (rest st) names /\
+          contraction_presentation_order Θ st names /\
+          Δ = compact_context Θ st names /\ δ = compact_arguments Θ st names)) /\
+    (forall Σ Γ E T δ, definitions_ok Σ ->
+      (check_telescope_contraction Σ Γ E T δ = true <-> telescope_contracts Σ Γ E T δ)) /\
+    (forall Σ Γ t Xs Z, definitions_ok Σ ->
+      (check_multimap Σ Γ t Xs Z = true <-> multimap_over Σ Γ t Xs Z)) /\
+    (forall Σ Γ d es, definitions_ok Σ ->
+      (check_signature Σ Γ d es = true <-> signature_over Σ Γ d es)) }}}}}.
+
 (* Thm 13. In a checked registry, unfolding preserves every judgment.
    A bound of symbol_count means that only primitive operation identifiers
    occur anywhere in the raw judgment. *)
@@ -405,6 +427,13 @@ Definition Thm13 : Prop :=
     (forall J, derivable Σ J -> derivable [] (unfold_registry Σ J)) /\
     (forall J, judgment_operation_head_bound J <= symbol_count ->
       (derivable Σ J <-> derivable [] J)).
+
+(* Simultaneous metatheory for the current Rocq kernel. The numbered
+   statements all refer to its single syntax and rule table. *)
+Definition Thm14_current : Type :=
+  ((Thm1 /\ Thm2 /\ Thm3 /\ Thm4 /\ Thm5 /\ Thm6 /\ Thm7 /\ Thm8 /\ Thm9 /\
+     Thm10_1_geometric /\ Thm10_2) *
+    (Thm11_geometric * (Thm12 * (Thm12_standalone * Thm13))))%type.
 
 (* Thm 25, the groupoid clause at After for both variances. The witness
    functions supply the projection comparison, the comparison over the base,

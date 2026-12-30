@@ -382,6 +382,7 @@ Facts/NaturalityRank.v
 Facts/PointContractionRuleRank.v
 Facts/BaselessValueSourceFormation.v
 Facts/BaselessValueRowFormation.v
+Facts/CarrierContractionRuleRank.v
 Facts/OrderedCheckerRank.v
 Facts/ArrowBoundaryRank.v
 Facts/ArrowCompositionRank.v

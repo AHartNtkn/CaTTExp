@@ -145,103 +145,130 @@ Definition arrow_part_multiplier g := 2 * arrow_move_multiplier g.
 
 Definition arrow_telescope_multiplier g := 64 * (1 + arrow_part_multiplier g).
 
-Section SyntaxRank.
-Context (symbol_cost : nat -> nat).
+(* A generated morphism frame is charged through its displayed signature.
+   The coefficient must agree on a signature and its ambient substitution. *)
+Class MorphismTelescopeScale := {
+  morphism_telescope_scale : sg -> nat
+}.
 
-Fixpoint type_rank (A : ty) : nat :=
+Definition single_carrier_signature P :=
+  match entries P with
+  | [e] => match e with carrier => true | _ => false end
+  | _ => false
+  end.
+
+Definition carrier_telescope_scale P := if single_carrier_signature P then 16 else 1.
+
+#[global] Instance checker_telescope_scale : MorphismTelescopeScale :=
+  {| morphism_telescope_scale := carrier_telescope_scale |}.
+
+Lemma carrier_telescope_scale_tr V v up f P :
+  carrier_telescope_scale (tr_sg V v up f P) = carrier_telescope_scale P.
+Proof.
+  destruct P as [d [|e [|e' es]]]; [reflexivity|destruct e; reflexivity|reflexivity].
+Qed.
+
+Lemma checker_telescope_scale_tr V v up f P :
+  morphism_telescope_scale (tr_sg V v up f P) = morphism_telescope_scale P.
+Proof. apply carrier_telescope_scale_tr. Qed.
+
+Fixpoint type_rank (symbol_cost : nat -> nat) `{scale : MorphismTelescopeScale} (A : ty) {struct A} : nat :=
   match A with
   | star => 1
-  | maps Xs Z => 1 + sum_sizes term_rank Xs + term_rank Z
-  | cell _ _ B t u => 1 + type_rank B + term_rank t + term_rank u
+  | maps Xs Z => 1 + sum_sizes (term_rank symbol_cost) Xs + (term_rank symbol_cost) Z
+  | cell _ _ B t u => 1 + (type_rank symbol_cost) B + (term_rank symbol_cost) t + (term_rank symbol_cost) u
   end
-with term_rank (t : tm) : nat :=
-  let args := sum_sizes term_rank in
-  let faces := sum_sizes (fun p : tm * tm => term_rank (fst p) + term_rank (snd p)) in
+with term_rank (symbol_cost : nat -> nat) `{scale : MorphismTelescopeScale} (t : tm) {struct t} : nat :=
+  let args := sum_sizes (term_rank symbol_cost) in
+  let faces := sum_sizes (fun p : tm * tm => (term_rank symbol_cost) (fst p) + (term_rank symbol_cost) (snd p)) in
   match t with
   | var _ => 1
-  | coh D A s => 3 + sum_sizes (fun B => S (type_rank B)) D + type_rank A + args s
+  | coh D A s => 3 + sum_sizes (fun B => S ((type_rank symbol_cost) B)) D + (type_rank symbol_cost) A + args s
   | op h s => 3 + symbol_cost h + args s
-  | con M C p s => 2 + motive_rank M + type_rank C + term_rank p + args s
-  | conb M C p => 2 + motive_rank M + type_rank C + term_rank p
-  | inv _ _ A x y t s s' l r => 2 + type_rank A + args [x; y; t; s; s'; l; r]
-  | gen P _ => 1 + signature_rank P
-  | lft P s _ => 1 + signature_rank P + args s
+  | con M C p s => 2 + (motive_rank symbol_cost) M + (type_rank symbol_cost) C + (term_rank symbol_cost) p + args s
+  | conb M C p => 2 + (motive_rank symbol_cost) M + (type_rank symbol_cost) C + (term_rank symbol_cost) p
+  | inv _ _ A x y t s s' l r => 2 + (type_rank symbol_cost) A + args [x; y; t; s; s'; l; r]
+  | gen P _ => 1 + (signature_rank symbol_cost) P
+  | lft P s _ => 1 + (signature_rank symbol_cost) P + args s
   (* The displayed arity inserts the free arrow of rank 16 and one cell
      constructor per pair of faces. *)
   | arr Xs Ys A bs p q r _ => 18 + length bs + args Xs + args Ys + faces bs + args [A; p; q; r]
   | res _ A C Ws t _ => 2 + args Ws + args [A; C; t]
   end
-with telescope_rank (E : tel) : nat :=
-  let args := sum_sizes term_rank in
+with telescope_rank (symbol_cost : nat -> nat) `{scale : MorphismTelescopeScale} (E : tel) {struct E} : nat :=
+  let args := sum_sizes (term_rank symbol_cost) in
   match E with
-  | ePt _ _ A u => 5 + 2 * type_rank A + term_rank u
-  | eLift P s | eMor P s => 1 + signature_rank P + args s
+  | ePt _ _ A u => 5 + 2 * (type_rank symbol_cost) A + (term_rank symbol_cost) u
+  | eLift P s | eMor P s => morphism_telescope_scale P * (1 + (signature_rank symbol_cost) P + args s)
   | eArr Xs Ys A bs p q r =>
       arrow_telescope_multiplier (S (length Xs + length Ys + length bs)) *
         (1 + (args Xs + args Ys +
-          sum_sizes (fun b : tm * tm => term_rank (fst b) + term_rank (snd b)) bs +
+          sum_sizes (fun b : tm * tm => (term_rank symbol_cost) (fst b) + (term_rank symbol_cost) (snd b)) bs +
           args [A; p; q; r]))
   | eRes _ A C Ws t =>
-      64 * (1 + (args Ws + term_rank A + term_rank C + term_rank t))
+      64 * (1 + (args Ws + (term_rank symbol_cost) A + (term_rank symbol_cost) C + (term_rank symbol_cost) t))
   end
-with signature_rank (P : sg) : nat :=
-  match P with Sg _ es => 1 + signature_prefix_rank entry_rank es end
-with entry_rank (e : entry) : nat :=
-  let faces := sum_sizes (fun p : tm * tm => term_rank (fst p) + term_rank (snd p)) in
+with signature_rank (symbol_cost : nat -> nat) `{scale : MorphismTelescopeScale} (P : sg) {struct P} : nat :=
+  match P with Sg _ es => 1 + signature_prefix_rank (entry_rank symbol_cost) es end
+with entry_rank (symbol_cost : nat -> nat) `{scale : MorphismTelescopeScale} (e : entry) {struct e} : nat :=
+  let faces := sum_sizes (fun p : tm * tm => (term_rank symbol_cost) (fst p) + (term_rank symbol_cost) (snd p)) in
   match e with
   | carrier => 2
   | el _ _ => el_entry_limit
-  | proj B => 3 + term_rank B
-  | over B | over_cell_first B _ => 1 + term_rank B
-  | field A _ => 1 + type_rank A
-  | over_value w _ => full_value_entry_limit * (1 + value_rank w)
-  | over_value_first w _ => 3 + value_rank w
-  | over_cell w c i _ => 1 + sum_sizes term_rank (w :: c :: i)
-  | star_cell _ F G _ bs => star_comparison_limit (length bs) * (1 + 3*(value_rank F + value_rank G + faces bs))
-  | star_cell_first F G _ bs => 2 + length bs + value_rank F + value_rank G + faces bs
+  | proj B => 3 + (term_rank symbol_cost) B
+  | over B | over_cell_first B _ => 1 + (term_rank symbol_cost) B
+  | field A _ => 1 + (type_rank symbol_cost) A
+  | over_value w _ => full_value_entry_limit * (1 + (value_rank symbol_cost) w)
+  | over_value_first w _ => 3 + (value_rank symbol_cost) w
+  | over_cell w c i _ => 1 + sum_sizes (term_rank symbol_cost) (w :: c :: i)
+  | star_cell _ F G _ bs => star_comparison_limit (length bs) * (1 + 3*((value_rank symbol_cost) F + (value_rank symbol_cost) G + faces bs))
+  | star_cell_first F G _ bs => 2 + length bs + (value_rank symbol_cost) F + (value_rank symbol_cost) G + faces bs
   end
-with value_rank (w : value) : nat :=
+with value_rank (symbol_cost : nat -> nat) `{scale : MorphismTelescopeScale} (w : value) {struct w} : nat :=
   match w with
   (* A pullback's signature is a fixed template. Give both copies of the
      family data room for its total object and its projection. *)
-  | pulled X t N F => 256 * (1 + term_rank X + term_rank t + term_rank N + family_rank F)
-  | itself N F => 1 + term_rank N + family_rank F
-  | structure Z P => 1 + term_rank Z + signature_rank P
+  | pulled X t N F => 256 * (1 + (term_rank symbol_cost) X + (term_rank symbol_cost) t + (term_rank symbol_cost) N + (family_rank symbol_cost) F)
+  | itself N F => 1 + (term_rank symbol_cost) N + (family_rank symbol_cost) F
+  | structure Z P => 1 + (term_rank symbol_cost) Z + (signature_rank symbol_cost) P
   end
-with family_rank (F : family) : nat :=
+with family_rank (symbol_cost : nat -> nat) `{scale : MorphismTelescopeScale} (F : family) {struct F} : nat :=
   match F with
-  | Fam _ _ G => 1 + sum_sizes term_rank G
-  | Val w => 1 + value_rank w
+  | Fam _ _ G => 1 + sum_sizes (term_rank symbol_cost) G
+  | Val w => 1 + (value_rank symbol_cost) w
   end
-with motive_rank (M : contraction_motive) : nat :=
+with motive_rank (symbol_cost : nat -> nat) `{scale : MorphismTelescopeScale} (M : contraction_motive) {struct M} : nat :=
   match M with
-  | ordinary_motive E => 1 + telescope_rank E
+  | ordinary_motive E => 1 + (telescope_rank symbol_cost) E
   | family_motive P sigma sources _ F G =>
-      1 + signature_rank P + sum_sizes term_rank sigma +
-        natural_family_reserve (sum_sizes term_rank sources + motive_value_rank F + motive_value_rank G)
+      morphism_telescope_scale P * (1 + (signature_rank symbol_cost) P + sum_sizes (term_rank symbol_cost) sigma) +
+        natural_family_reserve (sum_sizes (term_rank symbol_cost) sources + (motive_value_rank symbol_cost) F + (motive_value_rank symbol_cost) G)
   end
-with motive_value_rank (w : motive_value) : nat :=
+with motive_value_rank (symbol_cost : nat -> nat) `{scale : MorphismTelescopeScale} (w : motive_value) {struct w} : nat :=
   match w with
-  | motive_direct w => 1 + value_rank w
-  | motive_after w f => 1 + value_rank w + term_rank f
+  | motive_direct w => 1 + (value_rank symbol_cost) w
+  | motive_after w f => 1 + (value_rank symbol_cost) w + (term_rank symbol_cost) f
   end.
 
-Definition context_rank := sum_sizes (fun A => S (type_rank A)).
-Definition arguments_rank := sum_sizes term_rank.
+Section SyntaxRank.
+Context (symbol_cost : nat -> nat) `{scale : MorphismTelescopeScale}.
+
+Definition context_rank := sum_sizes (fun A => S ((type_rank symbol_cost) A)).
+Definition arguments_rank := sum_sizes (term_rank symbol_cost).
 
 Definition judgment_rank (J : judgment) : nat :=
   match J with
   | j_ctx Γ => context_rank Γ
-  | j_ty Γ A => context_rank Γ + type_rank A
-  | j_tm Γ t _ => context_rank Γ + term_rank t
+  | j_ty Γ A => context_rank Γ + (type_rank symbol_cost) A
+  | j_tm Γ t _ => context_rank Γ + (term_rank symbol_cost) t
   | j_args Γ s _ => context_rank Γ + arguments_rank s + 1
   | j_sub Γ s Δ => context_rank Γ + arguments_rank s + 2 + context_rank Δ
   | j_side _ => 0
-  | j_natural Γ P C D => context_rank Γ + signature_rank P + type_rank C +
+  | j_natural Γ P C D => context_rank Γ + (signature_rank symbol_cost) P + (type_rank symbol_cost) C +
       match D with
       | no_families => 1
       | displayed_families sources _ F G =>
-          natural_family_reserve (arguments_rank sources + motive_value_rank F + motive_value_rank G)
+          natural_family_reserve (arguments_rank sources + (motive_value_rank symbol_cost) F + (motive_value_rank symbol_cost) G)
       end
   end.
 

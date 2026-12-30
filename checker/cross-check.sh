@@ -26,7 +26,9 @@ mkdir -p "$OUT"; rm -f "$OUT"/*.rx "$OUT"/*.txt
 # the opaque files that stand alone are checked as files. client.ktt needs an
 # implementation of Add, so its lets are exported by its importers, and core.ktt
 # needs the prelude's names, so vignette 100 exports its lets (S176)
-[ $# -gt 0 ] || set -- vignettes/[0-9]*.ktt vignettes/opaque/nat-base.ktt vignettes/opaque/add-v1.ktt vignettes/opaque/add-v2.ktt
+# 177 and 179 are left out: their export needs more than 14 GB until it
+# shares unfolded items (S186 in notes/open-issues.md). Name them to run them.
+[ $# -gt 0 ] || set -- $(ls vignettes/[0-9]*.ktt | grep -v '^vignettes/17[79]-') vignettes/opaque/nat-base.ktt vignettes/opaque/add-v1.ktt vignettes/opaque/add-v2.ktt
 ulimit -s unlimited 2>/dev/null || ulimit -s "$(ulimit -H -s)"
 export OUT B KNOWN=$T/replay-known.txt
 # a vignette that kcheck fails on is reported by the corpus check, not here

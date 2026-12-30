@@ -3,7 +3,8 @@
 From Stdlib Require Import Arith.Wf_nat.
 From CaTTExp.Checker Require Import Check.
 From CaTTExp.Facts Require Import Equality SideChecks TypingRuleRank GeneratedSignatureRank
-  NaturalityRank PointContractionRuleRank ResidualContractionRuleRank ArrowContractionRuleRank.
+  NaturalityRank PointContractionRuleRank ResidualContractionRuleRank ArrowContractionRuleRank
+  CarrierContractionRuleRank.
 
 Definition all_fine_reaches (f : judgment -> result_) (P : judgment) (ps : list judgment) : Prop :=
   exists before after, ps = before ++ P :: after /\ all_fine f before = fine.
@@ -127,25 +128,45 @@ Qed.
 Local Definition ranked_ordinary_telescope (E : tel) : Prop :=
   match E with
   | ePt _ _ _ _ | eArr _ _ _ _ _ _ _ | eRes _ _ _ _ _ => True
-  | _ => False
+  | eLift P _ | eMor P _ => single_carrier_signature P = true
+  end.
+
+Local Definition ranked_contraction_motive (M : contraction_motive) : Prop :=
+  match M with
+  | ordinary_motive E => ranked_ordinary_telescope E
+  | family_motive P _ _ _ _ _ => single_carrier_signature P = true
   end.
 
 Definition ranked_checker_row (J : judgment) : Prop :=
   match J with
-  | j_tm _ (con M _ _ _ | conb M _ _) _ =>
-      match M with ordinary_motive E => ranked_ordinary_telescope E | _ => False end
+  | j_tm _ (con M _ _ _ | conb M _ _) _ => ranked_contraction_motive M
   | _ => True
   end.
 
-Local Lemma ranked_ordinary_contraction_decreases Σ cost E B p :
-  ranked_ordinary_telescope E ->
-  (forall args, term_typing_rule_decreases Σ cost (con (ordinary_motive E) B p args)) /\
-  term_typing_rule_decreases Σ cost (conb (ordinary_motive E) B p).
+Local Lemma single_carrier_signature_shape P :
+  single_carrier_signature P = true -> exists d, P = Sg d [carrier].
 Proof.
-  destruct E; intros covered; try contradiction.
-  - apply point_contraction_typing_rules_decrease.
-  - apply arrow_contraction_typing_rules_decrease.
-  - apply residual_contraction_typing_rules_decrease.
+  destruct P as [d [|e [|e' es]]]; intro checked; try discriminate.
+  destruct e; try discriminate. now exists d.
+Qed.
+
+Local Lemma ranked_contraction_decreases Σ cost M B p :
+  ranked_contraction_motive M ->
+  (forall args, term_typing_rule_decreases Σ cost (con M B p args)) /\
+  term_typing_rule_decreases Σ cost (conb M B p).
+Proof.
+  destruct M as [E|P sigma sources variance F G]; cbn [ranked_contraction_motive].
+  - destruct E; cbn [ranked_ordinary_telescope]; intros covered.
+    + apply point_contraction_typing_rules_decrease.
+    + destruct (single_carrier_signature_shape _ covered) as [d ->].
+      apply carrier_lift_typing_rules_decrease.
+    + destruct (single_carrier_signature_shape _ covered) as [d ->].
+      exact (carrier_morphism_typing_rules_decrease Σ cost (ordinary_motive (eMor (Sg d [carrier]) s)) d s B p eq_refl).
+    + apply arrow_contraction_typing_rules_decrease.
+    + apply residual_contraction_typing_rules_decrease.
+  - intros covered. destruct (single_carrier_signature_shape _ covered) as [d ->].
+    exact (carrier_morphism_typing_rules_decrease Σ cost
+      (family_motive (Sg d [carrier]) sigma sources variance F G) d sigma B p eq_refl).
 Qed.
 
 (* The child fuel and context cache are witnesses for a call. Descent
@@ -204,12 +225,10 @@ Proof.
     |P i|P s i|Xs Ys Z bs p q r i|left X C Ws u i]; try contradiction.
   all: try solve [apply displayed_typing_premise_decreases; [exact checked|];
     exists ps; split; [now apply r_tm|]; split; [now apply all_fine_reaches_member in reached|exact I]].
-  - destruct M as [E|P sigma sources side F G]; [|contradiction].
-    eapply reached_premise_decreases; [|exact reached].
-    exact (Logic.proj1 (ranked_ordinary_contraction_decreases Σ _ E C p covered) args Γ A ps row).
-  - destruct M as [E|P sigma sources side F G]; [|contradiction].
-    eapply reached_premise_decreases; [|exact reached].
-    exact (Logic.proj2 (ranked_ordinary_contraction_decreases Σ _ E C p covered) Γ A ps row).
+  - eapply reached_premise_decreases; [|exact reached].
+    exact (Logic.proj1 (ranked_contraction_decreases Σ _ M C p covered) args Γ A ps row).
+  - eapply reached_premise_decreases; [|exact reached].
+    exact (Logic.proj2 (ranked_contraction_decreases Σ _ M C p covered) Γ A ps row).
   - assert (order : ps = j_side (s_signature P) :: sg_ok Γ P).
     { cbn [rule_tm] in row. destruct (i <? sg_size P); [now injection row|discriminate]. }
     subst ps. eapply ordered_signature_premise_decreases; [cbn [judgment_rank term_rank]; lia| |exact reached].

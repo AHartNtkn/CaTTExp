@@ -135,7 +135,7 @@ In `Facts/NaturalityCheckComplete.v`, `natural_b_spec_at_placement_fuel` reduces
 
 Each fast check starts with an empty cache. A successful judgment can be reused within the same registry when all its data match. The cache holds two batches of at most 1,024 judgments. Displayed family comparisons bypass this cache. Inference passes the premises it already computed to the checker and uses the same ranked fallback on exhaustion.
 
-The original test runner uses the caller’s fuel for signature and motive checks. The checker detects exhaustion when there is too little fuel to visit the outer entries of a signature. Nested Boolean tests still return a refusal when they exhaust their budget. For instance, a valid motive in `Tests/NestedTotalTargets.v` reports `side_fails` at fuel one and succeeds at fuel two. A refusal at low fuel cannot establish that the side condition fails. The Theorem 12 programs use the proved bounds instead.
+The extracted test runner uses the caller’s fuel for signature and motive checks. The checker detects exhaustion when there is too little fuel to visit the outer entries of a signature. Nested Boolean tests still return a refusal when they exhaust their budget. For instance, a valid motive in `Tests/NestedTotalTargets.v` reports `side_fails` at fuel one and succeeds at fuel two. A refusal at low fuel cannot establish that the side condition fails. The Theorem 12 programs use the proved bounds instead.
 
 ### Part H coverage of the decision procedure
 

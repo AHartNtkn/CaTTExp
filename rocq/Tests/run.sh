@@ -34,8 +34,11 @@ rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionVariables.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionJudgments.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp TestCorpus.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedCorpus.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp InterchangerDirections.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp TernaryInterchangers.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedFastPath.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedSignatureCases.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedStarLift.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp OpaqueUnfolding.v
 if [ "${1-}" = verified ]; then
   shift

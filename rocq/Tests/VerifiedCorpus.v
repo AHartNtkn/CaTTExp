@@ -62,15 +62,8 @@ Definition stage_check (Σ : list opaque) (J : judgment) :=
     (ordered_row Σ first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b)
     concrete_ordered_schedule ordered_fast_depth (J, 0).
 
-Local Definition stage_infer Γ term : ty + result_ :=
-  match rule_tm [] Γ term with
-  | None => inr (no_rule (j_tm Γ term star))
-  | Some (_, A) =>
-      match stage_check [] (j_tm Γ term A) with
-      | fine => inl A
-      | failure => inr failure
-      end
-  end.
+Local Definition stage_infer :=
+  infer_ordered_stage [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b.
 
 Definition stage_matches := matches (stage_check []) stage_infer.
 
@@ -92,12 +85,9 @@ Local Lemma stage_infer_definitive Γ term :
   stage_infer Γ term <> inr out_of_fuel ->
   infer_kernel_result [] Γ term = stage_infer Γ term.
 Proof.
-  unfold stage_infer, infer_kernel_result, infer_ordered_fast.
-  destruct (rule_tm [] Γ term) as [[ps A]|]; [|reflexivity].
-  intro definitive.
-  fold (check_kernel [] (j_tm Γ term A)).
-  rewrite stage_check_definitive; [reflexivity|].
-  intro exhausted. apply definitive. now rewrite exhausted.
+  unfold infer_kernel_result, infer_ordered_fast. fold stage_infer.
+  destruct (stage_infer Γ term) as [A|failure]; [reflexivity|].
+  destruct failure; congruence.
 Qed.
 
 Local Lemma matches_definitive expected t :

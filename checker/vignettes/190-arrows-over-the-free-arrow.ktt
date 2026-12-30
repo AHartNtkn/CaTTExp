@@ -1,3 +1,11 @@
+-- Vignette 190 (S94, S74, sheet §9). Arrows between maps out of (V, I), I the free arrow,
+-- into an object B with the cells c and m of vignette 187 are given by their ends.
+--   sqE : two arrows s -> t before I with the same values at the ends of I are equal (m);
+--   hdu : two cells == between the same arrows of B are equal (c and m, Hedberg);
+--   KU  : two cells == between maps out of (V, I) with the same ends are equal;
+--   SQ  : two arrows s -> t after I with the same values at the ends of I are equal.
+-- For SQ an arrow after I is read as a map M out of (V, I, I), and M at the first I as an
+-- arrow N before the second one. By sqE the two N's are equal.
 import "188-products-at-level-1.ktt"
 let I := Interval()
 -- values of cells over (V, I) at the ends of I

@@ -119,7 +119,7 @@ pub struct RExport {
     /// item, from which Inv of a variable is written. It is kept for all items
     placed: HashMap<(TmId, Option<usize>, Vec<usize>, usize), Line>,
     /// the number of the grpd₁ data that an item has, and that of this item
-    data: HashMap<Vec<(VarId, TmId, TmId)>, usize>,
+    data: HashMap<Vec<(VarId, u32, TmId, TmId)>, usize>,
     datum: usize,
     /// The number of a scope: the scope before its last variable, that variable
     /// and its number of objects, or the gap that is set. Equal numbers are
@@ -1256,7 +1256,7 @@ impl RExport {
         self.memo.clear();
         self.bound.clear();
         self.sigs.clear();
-        let mut data: Vec<_> = ck.grpd_datum.iter().map(|(&v, &(c, d))| (v, c, d)).collect();
+        let mut data: Vec<_> = ck.grpd_datum.iter().map(|(&v, &(k, c, d))| (v, k, c, d)).collect();
         data.sort_unstable();
         let k = self.data.len();
         self.datum = *self.data.entry(data).or_insert(k);

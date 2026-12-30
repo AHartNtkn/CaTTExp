@@ -81,4 +81,4 @@ Each move compares two cells X, Y over a generic context that contracts, and the
 
 So inner gaps wait for (E′) in the checker, and then for Lemma A1 as a term. Theorem GT′ (`grpd-k-cotensor.md` §4) is not needed: `inner-gap-without-globes.md` replaces it.
 
-**`grpd_k` for k ≥ 2.** Its datum is Inv(ev_k) at [⟦Dᵏ⟧, C] and needs (shape) at k.
+**`grpd_k` for k ≥ 2.** [checker-grpd-k.md](checker-grpd-k.md).

@@ -41,6 +41,7 @@ mod acrt;
 mod grpd;
 mod grpd2;
 mod grpd3;
+mod grpdk;
 mod ps;
 mod psn;
 mod rewrite;

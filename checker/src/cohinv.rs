@@ -748,6 +748,9 @@ impl Checker {
         if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
             return Ok(None);
         }
+        if let Some(k) = self.grpdk_level(t)? {
+            return self.grpdk_inv(t, k).map(Some);
+        }
         let tt = self.infer(t)?;
         let Ty::Arr(b, _, _) = self.st.tyd(tt).clone() else { return Ok(None) };
         if b == self.st.star {
@@ -771,7 +774,7 @@ impl Checker {
     /// after a substitution t := s they are read again at s (`renorm`):
     /// Inv of a let's parameter, substituted, is then Inv of the argument,
     /// whichever route that one takes (the rule, when s is a coherence)
-    fn datum_entries(&mut self, t: TmId, r: (TmId, TmId)) -> R<(TmId, TmId)> {
+    pub(crate) fn datum_entries(&mut self, t: TmId, r: (TmId, TmId)) -> R<(TmId, TmId)> {
         if matches!(self.st.tmd(t), Tm::Var(_)) {
             self.datum_named.insert(t);
             return self.given_entries(t);
@@ -780,10 +783,14 @@ impl Checker {
     }
 
     /// t is a cell that the datum route covers: of any level in the last
-    /// gap into an object with a grpd₁ datum in scope
+    /// gap into an object with a grpd₁ datum in scope, or of level k into a
+    /// variable with a grpd_k datum
     pub(crate) fn datum_target(&mut self, t: TmId) -> R<bool> {
         if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
             return Ok(false);
+        }
+        if self.grpdk_level(t)?.is_some() {
+            return Ok(true);
         }
         let mut ty = self.infer(t)?;
         loop {
@@ -819,6 +826,11 @@ impl Checker {
         // item 2: a cell into an object with the grpd₁ datum, at level 1
         // in the last gap: use₁, derived from the datum (grpd.rs)
         if let Some(r) = self.grpd1_try(t)? {
+            return Ok(r);
+        }
+        // a cell of level k into an object with the grpd_k datum, k ≥ 2 (grpdk.rs);
+        // before the next route, which takes every other cell of `datum_target`
+        if let Some(r) = self.grpdk_try(t)? {
             return Ok(r);
         }
         // and above level 1, through the cells after I (grpd2.rs, grpd3.rs)

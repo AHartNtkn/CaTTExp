@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 78. Cones over diagrams with lax arrows (item 4, slice 2, step 1)
 -- The cone of a diagram with an arrow f : x → y over θ_f is the last
 -- signature with a leg a_v : W → A_v per vertex and a cell entry

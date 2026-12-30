@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 123 (S162, notes/associativity-from-connection.md §6, piece 2).
 -- TRANSPORT ALONG A COMPOSITE IS THE COMPOSITE OF THE TRANSPORTS.
 -- F is a family over X, e : V -> F.E lies over q0, and L1 ; L2 == L3 are arrows

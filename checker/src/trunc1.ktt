@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- The level 1 truncation (sheet §9, n = 1), as terms. This file is part of the
 -- checker: it is read, after the checker's own copy of vignettes/prelude.ktt and
 -- with nothing of the user in scope, when a file writes `Trunc(C, 1)` or

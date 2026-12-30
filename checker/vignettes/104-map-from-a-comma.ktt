@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 104 (S162, notes/associativity-from-connection.md §6). Let D be the
 -- free arrow jy : j0 -> j1, and p : E -> D any map. Pi(p, Z) is the last object
 -- over D whose points over x are the maps from the comma of p and x to Z.

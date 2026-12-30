@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- The value of an arrow between maps into X, for `glue S { … }` (elab.rs,
 -- notes/surface-producers.md §7). This file is part of the checker, but it is
 -- not trusted: these are definitions, checked like any others.

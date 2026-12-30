@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 152 (S162, notes/associativity-from-connection.md §6). The family over an
 -- arrow ga : const g0 -> const g1 with the parameter A, whose fibres are the point and A
 -- and whose transport is the identity of A (vignette 111 has it for A = D).

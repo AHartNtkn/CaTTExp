@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 93 (S162, notes/associativity-from-connection.md §4h). After 92.
 -- 1. Proposition V: transport along an identity is 1 at the end of a cylinder
 --    whose end is the constant family. It is one use of (nat).

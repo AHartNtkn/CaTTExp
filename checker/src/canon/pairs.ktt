@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Two maps into A × B with the same legs are ≡ (`puniq`). Read by the
 -- canonicity evaluator (canon/prod.rs) for the inverse of (prod) at two
 -- factors; the checker checks it like any other file. `bang` and `Times` are

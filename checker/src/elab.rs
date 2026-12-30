@@ -16,7 +16,7 @@ use crate::parse::*;
 mod glue;
 use crate::stats;
 use crate::syntax::*;
-use crate::fxmap::{HashMap, New};
+use crate::fxmap::{HashMap, HashSet, New};
 use std::time::Instant;
 
 mod draw;
@@ -100,6 +100,9 @@ pub struct Elab {
     fam_lib: HashMap<String, (Vec<VarId>, TmId)>,
     /// lets as they were written: context, declared type, body
     let_src: HashMap<String, (Vec<Binder>, Option<Type>, Expr)>,
+    /// lets of files in kernel terms: used as they are, and where such a type
+    /// has another index than an argument a map is put in (obj_map)
+    as_written: HashSet<String>,
     /// for the lift that an entry with a `lim` target stands for: the entry
     /// names of that target
     lift_names: HashMap<TmId, Vec<String>>,
@@ -278,6 +281,7 @@ impl Elab {
             last_sig_names: vec![],
             fam_lib: HashMap::new(),
             let_src: HashMap::new(),
+            as_written: HashSet::new(),
             lift_names: HashMap::new(),
             sweep: false,
             head_order: vec![],
@@ -2698,7 +2702,7 @@ impl Elab {
         }
         // an opaque name has its type once and for all: at arguments in normal
         // form its signatures are in normal form, or a map is put in (obj_map)
-        if self.ck.surface && !self.let_src.contains_key(n) {
+        if self.ck.surface && !self.let_src.contains_key(n) && !self.as_written.contains(n) {
             for p in params {
                 let pt = self.ck.st.vars[*p as usize].ty;
                 let want = self.ck.st.subst_ty(pt, sol, &mut HashMap::new());
@@ -3506,6 +3510,20 @@ impl Elab {
                 let t2 = pick(pt, at, &self.ck.st);
                 Some(self.ck.st.arr(aa, s2, t2))
             }
+            // cells of type ≡ and of an inner gap
+            (Ty::Eqv(pa, ps, pt), Ty::Eqv(aa, as_, at)) | (Ty::Gap(_, pa, ps, pt) | Ty::Arr(pa, ps, pt), Ty::Gap(_, aa, as_, at)) => {
+                let mut trial = sig.to_vec();
+                self.match_lvl(pa, aa, &mut trial).ok()?;
+                let pick = |x: TmId, act: TmId, st: &Store| match st.tmd(x) {
+                    Tm::Lvl(i) => sig[*i as usize].unwrap_or(act),
+                    _ => act,
+                };
+                let (s2, t2) = (pick(ps, as_, &self.ck.st), pick(pt, at, &self.ck.st));
+                Some(match self.ck.st.tyv(a) {
+                    Ty::Gap(n, ..) => self.ck.st.ty(Ty::Gap(n, aa, s2, t2)),
+                    _ => self.ck.st.ty(Ty::Eqv(aa, s2, t2)),
+                })
+            }
             _ => None,
         }
     }
@@ -3773,8 +3791,11 @@ impl Elab {
         let saved_surface = self.ck.surface;
         let saved_own = self.own_src;
         self.own_src = fname == "prelude.ktt" || self.in_own;
-        self.ck.surface = src.lines().any(|l| l.trim() == "-- kcheck: surface");
-        self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
+        // the surface is strict unless the file says that it is written in the
+        // terms of the kernel, or that only insertion is wanted
+        let says = |m: &str| src.lines().any(|l| l.trim().strip_prefix("-- kcheck: ") == Some(m));
+        self.insert = !says("kernel");
+        self.ck.surface = self.insert && !says("insert");
         let data: Vec<(String, String)> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-datum ")?.trim().split_once(' ').map(|(a, b)| (a.to_string(), b.trim().to_string()))).collect();
         let lim1 = src.lines().find_map(|l| l.trim().strip_prefix("-- kcheck: trunc-lim ")).map(|l| l.trim().to_string());
         let mut lim1_left = crate::tlimone::LIM1.len();
@@ -4350,7 +4371,13 @@ impl Elab {
                 let (t, tt) = res?;
                 // S174: a let is exported to the second check like a check
                 self.pending_check = Some((vs.clone(), tt, t));
-                self.let_src.insert(name.clone(), (ctx.clone(), ty.clone(), body.clone()));
+                if self.ck.surface {
+                    self.as_written.remove(name);
+                    self.let_src.insert(name.clone(), (ctx.clone(), ty.clone(), body.clone()));
+                } else {
+                    self.let_src.remove(name);
+                    self.as_written.insert(name.clone());
+                }
                 self.defs.insert(name.clone(), Def::Let { params: vs, explicit: imp.iter().map(|x| !x).collect(), body: t, names });
                 Ok((Some(t), Some(tt)))
             }

@@ -888,6 +888,11 @@ impl<'a> Pts<'a> {
                 (self.ck.st.tm(Tm::Res(ResK::Cell(row), vec![s[0]])), s[0])
             }
             Tm::Sg(SgK::Lift(_), b, sg) => {
+                if !self.ck.sig_entries(b)?.0 {
+                    // [σ](n) of a first structure, for n that is no operation:
+                    // it waits for a variable
+                    return Err(format!("{}{} at {}", STUCK, self.ck.pp(f), self.ck.pp(g)));
+                }
                 let Tm::Sg(SgK::Up(e), b2, _) = self.ck.st.tmd(f).clone() else { return Err("internal: a leg".into()) };
                 if b != b2 {
                     return Err("internal: a leg of another structure".into());

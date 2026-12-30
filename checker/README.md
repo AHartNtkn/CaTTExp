@@ -82,8 +82,9 @@ legs in another order than on the sheet.
   refused by the table, but an item that both refuse can be refused for two
   different reasons.
 - Two of the checker's coherences are translated to other terms of the table,
-  c[i] and mv(c[i]; κ₀, κ₁). For j ≥ 1 the table writes mv with (con), as on the
-  sheet, and `kcheck` has one coherence (S160).
+  c[i] and mv(c[i]; κ₀, κ₁). For j ≥ 1 the table still writes mv with (con), while the
+  sheet and `kcheck` have one coherence (S178(a)). The export translates it only
+  at the arrow of I, so items that instantiate e there differ (`replay-known.txt`).
 - (eqv) for t : x →[g] y between maps, with g before the last gap, gives x ≡ y in the
   gap g in the table, as on the sheet. `kcheck` writes ≡ between maps in the last gap
   only, so its rule is that one followed by (con) along c : x ≡ y in the gap g, with

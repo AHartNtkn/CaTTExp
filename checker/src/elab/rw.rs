@@ -34,7 +34,7 @@ impl Elab {
         if let Expr::Id(n, _) = e {
             if self.lookup(n).is_none() {
                 match self.defs.get(n) {
-                    Some(Def::Let { params, body, explicit }) if !params.is_empty() => {
+                    Some(Def::Let { params, body, explicit, .. }) if !params.is_empty() => {
                         let shown = params.iter().zip(explicit).filter(|(_, e)| **e).map(|(p, _)| *p).collect();
                         return Ok(Lemma { label: n.clone(), cell: *body, metas: params.clone(), shown, nth: None, rev: false });
                     }
@@ -249,7 +249,7 @@ impl Elab {
         let mut names: Vec<String> = self.defs.keys().cloned().collect();
         names.sort();
         for n in names {
-            if let Some(Def::Let { params, body, explicit }) = self.defs.get(&n) {
+            if let Some(Def::Let { params, body, explicit, .. }) = self.defs.get(&n) {
                 let shown: Vec<VarId> = params.iter().zip(explicit).filter(|(_, e)| **e).map(|(p, _)| *p).collect();
                 let (params, body) = (params.clone(), *body);
                 if let Ok(bt) = self.ck.infer(body) {

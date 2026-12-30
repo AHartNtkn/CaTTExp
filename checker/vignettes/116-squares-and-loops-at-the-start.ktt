@@ -20,11 +20,11 @@ let A2X (X : *) := Last{ (W : *) (p : W -> X) (q : W -> X) }
 let km1X (X : *) (V V' : *) (p : V -> X) (p' : V' -> X) (h h1 : Mor{ A1X(X) | V, p | V', p' }) (e : V -> X) := Nat{ A1X(X) | V, p | [z z1 ; k k1 => V -> X] | V', p' | h, h1 | e }
 let km1cX (X : *) (V V' : *) (p : V -> X) (p' : V' -> X) (h h1 : Mor{ A1X(X) | V, p | V', p' }) (e : V -> X) : km1X(X, V, V', p, p', h, h1, e) == e
   := Nat{ A1X(X) | V, p | [z z1 ; k k1 => km1X(X, V, z, p, z1, k, k1, e) == e] | V', p' | h, h1 | NatB{ A1X(X) | V, p | [z z1 ; k k1 => V -> X] | e } }
-let km1c1X (X : *) (V : *) (p e : V -> X) : km1cX(X, V, V, p, p, oneS(A1X(X); V, p; W), oneS(A1X(X); V, p; t), e) == NatB{ A1X(X) | V, p | [z z1 ; k k1 => V -> X] | e }
+let km1c1X (X : *) (V : *) (p e : V -> X) : km1cX(X, V, V, p, p, oneS(A1X(X); V, p; W), oneS(A1X(X); V, p; p), e) == NatB{ A1X(X) | V, p | [z z1 ; k k1 => V -> X] | e }
   := NatB{ A1X(X) | V, p | [z z1 ; k k1 => km1X(X, V, z, p, z1, k, k1, e) == e] | NatB{ A1X(X) | V, p | [z z1 ; k k1 => V -> X] | e } }
 let nqX (X : *) (V V' : *) (p : V -> X) (p' : V' -> X) (h h1 : Mor{ A1X(X) | V, p | V', p' }) (e : V -> X) (e' : V' -> X) (h2 : km1X(X, V, V', p, p', h, h1, comp(id(V), e)) == comp(h, e')) : comp(h, e') == e
   := sy(tr(sy(luE(e)), tr(sy(km1cX(X, V, V', p, p', h, h1, comp(id(V), e))), h2)))
-let nq1X (X : *) (V : *) (p e : V -> X) : nqX(X, V, V, p, p, id(V), oneS(A1X(X); V, p; t), e, e, oneS(A2X(X); V, p, e; q)) == luE(e) := mtl(luE(e), km1c1X(X, V, p, comp(id(V), e)))
+let nq1X (X : *) (V : *) (p e : V -> X) : nqX(X, V, V, p, p, id(V), oneS(A1X(X); V, p; p), e, e, oneS(A2X(X); V, p, e; q)) == luE(e) := mtl(luE(e), km1c1X(X, V, p, comp(id(V), e)))
 let krX (X : *) (V V' : *) (p q : V -> X) (r : p ->[0] q) (p' q' : V' -> X) (h h1 h2 : Mor{ A2X(X) | V, p, q | V', p', q' })
   := Nat{ A2X(X) | V, p, q | [z z1 z2 ; k k1 k2 => comp(k, z1) ->[0] comp(k, z2)] | V', p', q' | h, h1, h2 | whiskL(id(V), r) }
 let krcX (X : *) (V V' : *) (p q : V -> X) (r : p ->[0] q) (p' q' : V' -> X) (h h1 h2 : Mor{ A2X(X) | V, p, q | V', p', q' })

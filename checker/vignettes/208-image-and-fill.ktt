@@ -1,0 +1,38 @@
+-- Vignette 208 (S94, S138). The operation symbols (img) and (fill) of the
+-- sheet (§8), from `import "core"`. Each concludes Inv of a map from Inv of
+-- another map, so it is two symbols: `img`, `fill` give the cell X ≡ Y, and
+-- `img_over`, `fill_over` say that its underlying map is the one meant. The
+-- objects they speak about are definitions in src/core.ktt.
+import "core"
+
+-- the full image of g : G → L, with the arrows and the cells of "full"
+check "the full image" (G L : *) (g : G -> L) : * := Img(G, L, g)
+check "its map to L" (G L : *) (g : G -> L) : Img(G, L, g) -> L := ups(Img(G, L, g); p)
+check "an arrow over every arrow between two images" (G L : *) (g : G -> L) : _ := ups(Img(G, L, g); d)
+check "it is the only one" (G L : *) (g : G -> L) : _ := ups(Img(G, L, g); e)
+check "a full object over L with a map from G" (G L X : *) (g : G -> L) (p : X -> L)
+  (d : ups(ArrowsOver(X, L, p); a) -> ups(ArrowsOver(X, L, p); b)) (od : whiskR(d, p) == ups(ArrowsOver(X, L, p); g))
+  (e : whiskL(ups(FillersOver(X, L, p); h), d) == ups(FillersOver(X, L, p); r)) (oe : whiskr(e; p) == omega(X, L, p, d, od))
+  (j : G -> X) (oj : comp(j, p) == g) : Img(G, L, g) -> X := liftS(Img(G, L, g); X, p, d, od, e, oe, j, oj; X)
+
+-- (img)
+check "(img)" (L G : *) (g : G -> Core(L)) (c : G == Pb(g, g)) (d : abs(c) == liftS(Pb(g, g); G, id(G), id(G), refl(comp(id(G), g)); W))
+  : Core(G) == Core(Img(G, L, comp(g, incl(L)))) := img(L, G, g, c, d)
+check "(img) is over Core(j)" (L G : *) (g : G -> Core(L)) (c : G == Pb(g, g)) (d : abs(c) == liftS(Pb(g, g); G, id(G), id(G), refl(comp(id(G), g)); W))
+  : abs(img(L, G, g, c, d)) == core_map(G, Img(G, L, comp(g, incl(L))), ups(Img(G, L, comp(g, incl(L))); j)) := img_over(L, G, g, c, d)
+fail "(img) without the premise that g is monic" (L G : *) (g : G -> Core(L)) : Core(G) == Core(Img(G, L, comp(g, incl(L)))) := img(L, G, g, refl(G), refl(id(G)))
+fail "(img) with an equivalence that is not the diagonal" (L G : *) (g : G -> Core(L)) (c : G == Pb(g, g)) : Core(G) == Core(Img(G, L, comp(g, incl(L)))) := img(L, G, g, c, refl(abs(c)))
+fail "(img) for a map into L that is not into its core" (L G : *) (g : G -> L) (c : G == Pb(g, g)) (d : abs(c) == liftS(Pb(g, g); G, id(G), id(G), refl(comp(id(G), g)); W))
+  : Core(G) == Core(Img(G, L, g)) := img(L, G, g, c, d)
+fail "(img) without the cores" (L G : *) (g : G -> Core(L)) (c : G == Pb(g, g)) (d : abs(c) == liftS(Pb(g, g); G, id(G), id(G), refl(comp(id(G), g)); W))
+  : G == Img(G, L, comp(g, incl(L))) := img(L, G, g, c, d)
+
+-- (fill)
+check "all cubes of X" (X : *) : * := Cube(X)
+check "the map of the premise" (X Y : *) (f : X -> Y) : Filled(X, Y, f) -> Lifts(Cube(X), Cube(Y), cube_map(X, Y, f)) := ups(Filled(X, Y, f); p)
+check "(fill)" (X Y : *) (f : X -> Y) (c : Filled(X, Y, f) == Lifts(Cube(X), Cube(Y), cube_map(X, Y, f))) (d : abs(c) == ups(Filled(X, Y, f); p)) : X == Y := fill(X, Y, f, c, d)
+check "(fill) is over f" (X Y : *) (f : X -> Y) (c : Filled(X, Y, f) == Lifts(Cube(X), Cube(Y), cube_map(X, Y, f))) (d : abs(c) == ups(Filled(X, Y, f); p)) : abs(fill(X, Y, f, c, d)) == f := fill_over(X, Y, f, c, d)
+fail "(fill) for another map" (X Y : *) (f g : X -> Y) (c : Filled(X, Y, f) == Lifts(Cube(X), Cube(Y), cube_map(X, Y, f))) (d : abs(c) == ups(Filled(X, Y, f); p)) : abs(fill(X, Y, f, c, d)) == g := fill_over(X, Y, f, c, d)
+fail "(fill) with a cell that is not over the projection" (X Y : *) (f : X -> Y) (c : Filled(X, Y, f) == Lifts(Cube(X), Cube(Y), cube_map(X, Y, f))) : X == Y := fill(X, Y, f, c, refl(abs(c)))
+fail "(fill) from points only, without cubes" (X Y : *) (f : X -> Y) (c : Im(Times(Core(X), Nats), Lifts(Core(X), Core(Y), core_map(X, Y, f)), gap(Core(X), Core(Y), core_map(X, Y, f))) == Lifts(Core(X), Core(Y), core_map(X, Y, f)))
+  (d : abs(c) == ups(Im(Times(Core(X), Nats), Lifts(Core(X), Core(Y), core_map(X, Y, f)), gap(Core(X), Core(Y), core_map(X, Y, f))); p)) : X == Y := fill(X, Y, f, c, d)

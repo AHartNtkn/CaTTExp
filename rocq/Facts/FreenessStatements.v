@@ -1,9 +1,10 @@
 (* The intrinsic extension property and substitution on represented values. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import AssignmentSemanticDiagram ContractedSemanticValues NestedSemanticValueDefinitions PlanarDiagramMorphisms
-  PlanarImageFunctor PlanarMapSubstitution PlanarSemanticAction PlanarSemanticDiagram
-  PlanarStructureMaps RepresentedSubstitution RepresentedValueRows ValueImageSubstitution.
+From CaTTExp.Facts Require Import AssignmentSemanticDiagram RepresentedValues
+  NestedSemanticValueDefinitions PlanarDiagramMorphisms PlanarImageFunctor PlanarMapSubstitution
+  PlanarSemanticAction PlanarSemanticDiagram PlanarStructureMaps RepresentedSubstitution
+  RepresentedValueRows ValueImageSubstitution.
 
 (* The unary trees in this statement include the globular presentations. *)
 Definition planar_diagram_extension_property : Prop :=

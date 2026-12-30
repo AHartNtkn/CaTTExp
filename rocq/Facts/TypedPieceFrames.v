@@ -5,6 +5,7 @@ From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import Nu PlanarPieces.
 From CaTTExp.Facts Require Import AssignedCoherenceArguments ChainCorrespondence CoherenceDomain GeneratorGapUniqueness KernelPieces
   PieceFillers PlanarMapValues PlanarMapSubstitution Presupposition RenamingInduction ResultTypeFormation TypedArgumentCertificates TypedAssignedValues TypedValueUniqueness TypedPieceFillers ValueImageSubstitution.
+From CaTTExp.Facts Require Export RepresentedValues.
 Import ListNotations.
 
 Lemma piece_fillers_share_lower_rows D T (typed : planar D T) g bound k
@@ -42,7 +43,7 @@ Context (checked : definitions_ok Σ).
 Local Abbreviation typed := (Logic.proj1 (connected_subtree_properties D T C cut) ambient).
 Local Abbreviation K := (piece_complex D C typed g).
 Local Abbreviation cells := (connected_piece_cells D T ambient C cut g bound).
-Local Abbreviation top := (PieceFillers.kernel_top D T C ambient cut g bound).
+Local Abbreviation top := (PlanarRowReadout.kernel_top D T C ambient cut g bound).
 Local Abbreviation base := (maps (map var (tree_inputs C)) (var (root C))).
 Local Definition inhabits t A := derivable Σ (j_tm Γ t A) /\ operation_free t.
 
@@ -93,22 +94,11 @@ Inductive iterated_piece_type : ty -> Prop :=
 | piece_directed_type B l r :
     iterated_piece_type B -> iterated_piece_type (cell To g B l r).
 
-Fixpoint piece_lower_boundary B : cells (levels B) -> Prop :=
-  match B as A return cells (levels A) -> Prop with
-  | maps _ _ => fun _ => True
-  | cell To h A a b => fun w =>
-      h = g /\ exists x y : cells (levels A),
-        value_of D names a (top _ x) /\ value_of D names b (top _ y) /\
-        piece_lower_boundary A x /\ piece_lower_boundary A y /\
-        piece_cell_filler D C typed g bound (levels A) x y w
-  | _ => fun _ => False
-  end.
-
 Definition typed_piece_frame B l r :=
   exists x y : cells (levels B),
     value_of D names l (top (levels B) x) /\
     value_of D names r (top (levels B) y) /\
-    piece_lower_boundary B x /\ piece_lower_boundary B y /\
+    piece_lower_boundary Γ T C ambient cut g bound B x /\ piece_lower_boundary Γ T C ambient cut g bound B y /\
     fst x = fst y /\
     parallel_below K (levels B) (proj1_sig (snd x)) (proj1_sig (snd y)) /\
     forall t, inhabits t (cell To g B l r) ->
@@ -126,7 +116,7 @@ Local Lemma frame_from_endpoints B l r (x y : cells (levels B)) :
   operation_free l -> operation_free r ->
   value_of D names l (top (levels B) x) ->
   value_of D names r (top (levels B) y) ->
-  piece_lower_boundary B x -> piece_lower_boundary B y ->
+  piece_lower_boundary Γ T C ambient cut g bound B x -> piece_lower_boundary Γ T C ambient cut g bound B y ->
   fst x = fst y ->
   parallel_below K (levels B) (proj1_sig (snd x)) (proj1_sig (snd y)) ->
   typed_piece_frame B l r.
@@ -315,8 +305,8 @@ Theorem typed_positive_parallel_endpoints_certified_piece Σ Γ T
     let xs := seq 0 (length Γ) in
     let typed := Logic.proj1 (connected_subtree_properties D T C cut) ambient in
     base_of (view B) = Some (map var (tree_inputs C), var (root C)) /\
-    value_of D xs l (PieceFillers.kernel_top D T C ambient cut g bound _ x) /\
-    value_of D xs r (PieceFillers.kernel_top D T C ambient cut g bound _ y) /\
+    value_of D xs l (PlanarRowReadout.kernel_top D T C ambient cut g bound _ x) /\
+    value_of D xs r (PlanarRowReadout.kernel_top D T C ambient cut g bound _ y) /\
     piece_lower_boundary Γ T C ambient cut g bound (cell To g B a b) x /\
     piece_lower_boundary Γ T C ambient cut g bound (cell To g B a b) y /\
     fst x = fst y /\
@@ -352,8 +342,8 @@ Theorem typed_positive_parallel_endpoints_common_piece Σ Γ T
     let xs := seq 0 (length Γ) in
     let typed := Logic.proj1 (connected_subtree_properties D T C cut) ambient in
     base_of (view B) = Some (map var (tree_inputs C), var (root C)) /\
-    value_of D xs l (PieceFillers.kernel_top D T C ambient cut g bound _ x) /\
-    value_of D xs r (PieceFillers.kernel_top D T C ambient cut g bound _ y) /\
+    value_of D xs l (PlanarRowReadout.kernel_top D T C ambient cut g bound _ x) /\
+    value_of D xs r (PlanarRowReadout.kernel_top D T C ambient cut g bound _ y) /\
     fst x = fst y /\
     parallel_below (piece_complex D C typed g) (S (levels B))
       (proj1_sig (snd x)) (proj1_sig (snd y)).
@@ -376,7 +366,7 @@ Context (g : nat) (bound : g <= length (tree_inputs C)).
 Local Abbreviation typed := (Logic.proj1 (connected_subtree_properties D T C cut) ambient).
 Local Abbreviation cells := (connected_piece_cells D T ambient C cut g bound).
 Local Abbreviation K := (piece_complex D C typed g).
-Local Abbreviation top := (PieceFillers.kernel_top D T C ambient cut g bound).
+Local Abbreviation top := (PlanarRowReadout.kernel_top D T C ambient cut g bound).
 
 Theorem typed_SC_iff_unique_piece_filler B l r (x y : cells (levels B)) :
   definitions_ok Σ ->
@@ -439,8 +429,8 @@ Theorem typed_positive_SC_iff_connected_unique_filler Σ Γ T
     let xs := seq 0 (length Γ) in
     let typed := Logic.proj1 (connected_subtree_properties D T C cut) ambient in
     base_of (view B) = Some (map var (tree_inputs C), var (root C)) /\
-    value_of D xs l (PieceFillers.kernel_top D T C ambient cut g bound _ x) /\
-    value_of D xs r (PieceFillers.kernel_top D T C ambient cut g bound _ y) /\
+    value_of D xs l (PlanarRowReadout.kernel_top D T C ambient cut g bound _ x) /\
+    value_of D xs r (PlanarRowReadout.kernel_top D T C ambient cut g bound _ y) /\
     (SC D xs (cell To g (cell To g B a b) l r) <->
       exists w : connected_piece_cells D T ambient C cut g bound (S (S (levels B))),
         piece_cell_filler D C typed g bound (S (levels B)) x y w /\

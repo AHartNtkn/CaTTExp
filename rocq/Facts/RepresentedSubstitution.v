@@ -1,9 +1,9 @@
 (* What it means to transport a full represented value along a substitution. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.FreeStructure Require Import PieceReindex PlanarMaps PlanarPieces.
-From CaTTExp.Facts Require Import CoherenceEvalRank ContractedSemanticValues PlanarMapSubstitution
-  PlanarMapValues PlanarStructureMaps PlanarUniformAction TypedEqualityTowers TypedPieceCertificate.
+From CaTTExp.FreeStructure Require Import PieceReindex PlanarMaps PlanarPieces PlanarRowReadout.
+From CaTTExp.Facts Require Import CoherenceEvalRank RepresentedValues PlanarMapSubstitution
+  PlanarStructureMaps PlanarUniformAction.
 Import ListNotations.
 
 Section Typed.

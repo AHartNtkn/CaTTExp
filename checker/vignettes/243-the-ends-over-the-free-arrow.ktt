@@ -1,0 +1,29 @@
+-- Vignette 243 (S94, notes/checker-use1-higher-levels.md, step (S3) for inner gaps).
+-- The ends of I ⊗ U over the free arrow Ar = (a0 -> a1). pA : I ⊗ U -> Ar is the
+-- projection, for any object U. If t : V -> I ⊗ U has an arrow from a1 to pA(t), then
+-- t == i1(pr(t)) (`at1`), and if it has an arrow from pA(t) to a0, then t == i0(pr(t))
+-- (`at0`). No hypotheses. They are end1 and end0 of vignettes 241 and 242 for the maps
+-- a1, a0 : T0 -> Ar; that there is no arrow from a1 to a0 is vignette 237.
+import "221-maps-out-of-all-cubes.ktt"
+import "237-no-arrow-back.ktt"
+import "242-the-start-of-an-arrow-of-maps.ktt"
+-- the free arrow as an arrow in the first gap between constant maps U -> Ar
+let k0U (U : *) : U -> Ar := mcomp(proj1(Ar, U); mcomp(a0; t0), _)
+let k1U (U : *) : U -> Ar := mcomp(proj1(Ar, U); mcomp(a1; t0), _)
+let kyU (U : *) : k0U(U) ->[0] k1U(U) := mcomp(proj1(Ar, U); mcomp(ups(Ar; y); t0), _)
+coh pj1 (A X : *) (h : A -> X) (B Y : *) (Q : (X, B |> Y)) (M : (A, B |> Y)) (e : mcomp(Q; h, _) == M) (a : ( |> A)) : mcomp(Q; mcomp(h; a), _) == mcomp(M; a, _)
+coh pj2 (A B A' : *) (R : (A, B |> A')) (a : ( |> A)) (X : *) (h : A' -> X) : mcomp(mcomp(h; R); a, _) == comp(mcomp(R; a, _), h)
+let kcU (U : *) (a : T0 -> Ar) : mcomp(proj1(Ar, U); mcomp(a; t0), _) == comp(bang(U), a)
+  := tr(pj1(pr1n(T0, Ar, U, a), t0), tr(pj2(proj1(T0, U), t0, a), wr(eqT(U, mcomp(proj1(T0, U); t0, _), bang(U)), a)))
+-- the projection of I ⊗ U to the free arrow
+let pA (U : *) : Fa(U) -> Ar := Fm(U, Ar, k0U(U), k1U(U), kyU(U))
+let cw_e (W V : *) (b : W -> V) (a : T0 -> Ar) (k : V -> Ar) (c : k == comp(bang(V), a)) : comp(b, k) == comp(bang(W), a) := tr(wl(b, c), tr(sy(asE(b, bang(V), a)), wr(eqT(W, comp(b, bang(V)), bang(W)), a)))
+-- there are no arrows from a1 to the start, or from the end to a0
+let n1U (U : *) : CC(T0, U, Ar, a1, k0U(U)) -> O
+  := noback(CC(T0, U, Ar, a1, k0U(U)), cj(wr(eqT(CC(T0, U, Ar, a1, k0U(U)), cce(T0, U, Ar, a1, k0U(U)), bang(CC(T0, U, Ar, a1, k0U(U)))), a1), cw_e(CC(T0, U, Ar, a1, k0U(U)), U, ccb(T0, U, Ar, a1, k0U(U)), a0, k0U(U), kcU(U, a0)), ccf(T0, U, Ar, a1, k0U(U))))
+let n0U (U : *) : CCR(T0, U, Ar, a0, k1U(U)) -> O
+  := noback(CCR(T0, U, Ar, a0, k1U(U)), cj(cw_e(CCR(T0, U, Ar, a0, k1U(U)), U, ccbR(T0, U, Ar, a0, k1U(U)), a1, k1U(U), kcU(U, a1)), wr(eqT(CCR(T0, U, Ar, a0, k1U(U)), cceR(T0, U, Ar, a0, k1U(U)), bang(CCR(T0, U, Ar, a0, k1U(U)))), a0), ccfR(T0, U, Ar, a0, k1U(U))))
+-- (S3): a point t of I ⊗ U with an arrow from a1 to pA(t) is an end 1, and one with an arrow from pA(t) to a0 is an end 0
+let at1 (U V : *) (t : V -> Fa(U)) (a : comp(bang(V), a1) -> comp(t, pA(U))) : t == comp(t, comp(pr(U), en(U))) := end1(T0, Ar, a1, U, k0U(U), k1U(U), kyU(U), n1U(U), V, t, bang(V), a)
+let at0 (U V : *) (t : V -> Fa(U)) (a : comp(t, pA(U)) -> comp(bang(V), a0)) : t == comp(t, comp(pr(U), st(U))) := end0(T0, Ar, a0, U, k0U(U), k1U(U), kyU(U), n0U(U), V, t, bang(V), a)
+fail "an arrow out of a0 says nothing" (U V : *) (t : V -> Fa(U)) (a : comp(bang(V), a0) -> comp(t, pA(U))) : t == comp(t, comp(pr(U), st(U))) := at0(U, V, t, a)

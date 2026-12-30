@@ -8,8 +8,8 @@
 //! ordinary `coh` and `con` paths.
 //!
 //! Points, terms of type (⊤, …, ⊤ ▸ A) or ( ▸ A), are evaluated by `point`
-//! (§8 of the note), with every former of the sheet but the entries over ⋆,
-//! (img) and (fill). For any other term, this file does the steps that
+//! (§8 of the note), with every former of the sheet but
+//! (img) and (fill). `over` has the points of structures over ⋆ (§8.7). For any other term, this file does the steps that
 //! (con-β) gives:
 //! - a `con` head J applied at arguments whose last two are u, refl_u is
 //!   a redex: J[τ, u, refl_u] ≡ p[τ] by J_beta[τ];
@@ -25,8 +25,10 @@
 
 pub mod adapter;
 pub mod con;
+pub mod over;
 pub mod point;
 pub mod prod;
+pub mod word;
 
 use crate::check::Checker;
 use crate::elab::{Def, Elab};
@@ -410,7 +412,14 @@ pub fn run(el: &mut Elab) -> bool {
     // an imported file is evaluated in its own run
     let own = format!("{}:", el.file);
     let checks: Vec<_> = el.checks.iter().filter(|c| c.0.starts_with(&own)).cloned().collect();
-    if !el.ck.core.is_empty() {
+    let stars = (0..el.ck.st.structures.items.len()).any(|b| !el.ck.sig_stars(b as _).is_empty());
+    if stars {
+        if let Err(e) = el.over_lemmas() {
+            println!("canon: the lemmas on families: {}", e);
+            return false;
+        }
+    }
+    if el.ck.core.keys().any(|k| !k.contains('.')) {
         if let Err(e) = el.canon_lemmas() {
             println!("canon: the lemmas on pairs: {}", e);
             return false;

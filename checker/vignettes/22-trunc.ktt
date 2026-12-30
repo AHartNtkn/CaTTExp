@@ -127,13 +127,19 @@ check "a witness after instantiation" (A B : *) {trunc_A : Trunc(A, -1)} {trunc_
 
 -- ‖A‖₀ with the hub-and-spoke constructor one level up, a recursive 3-cell
 -- constructor between the two top projections of P₂(X), whose diagram arrows
--- are identities of X. (‖A‖₁ in this form needs grpd₂ entries (S94); vignette
--- 187 has it with entries of type ≡.) The filler of `trunc 1` is over P₃
+-- are identities of X. ‖A‖₁ in this form is `tr1`, with a grpd₂ datum and P₃(X); vignette
+-- 187 has it with entries of type ≡. The filler of `trunc 1` is over P₃. `rec` finds the
+-- grpd₂ datum of C from the one of `trunc 1`: a 2-cell r : f → g into C gives f ≡ g, and
+-- parallel 2-cells into C are ≡ (src/trunc1.ktt, use2c and use2d)
 let P3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id(C), id2(id(C)), id2(id(C)) }
 let tr0 (A : *) := First{ (X : *) {grpd_X : Grpd(X, 1)} (i : A -> X) (sq : pi(P2(X); f) -> pi(P2(X); g)) }
 let gpdfill (C : *) {trunc_C : Trunc(C, 1)} : pi(P3(C); a) -> pi(P3(C); b) := trunc_C.fill
 check "recursion from ‖A‖₀ into a set" (A : *) (C : *) {trunc_C : Trunc(C, 0)} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
 fail "recursion from ‖A‖₀ needs a set" (A : *) (C : *) {trunc_C : Trunc(C, 1)} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
+let tr1 (A : *) := First{ (X : *) {grpd_X : Grpd(X, 2)} (i : A -> X) (sq : pi(P3(X); a) -> pi(P3(X); b)) }
+check "recursion from ‖A‖₁ into a 1-type" (A : *) (C : *) {trunc_C : Trunc(C, 1)} (g : A -> C) : tr1(A) -> C := rec(tr1(A); C, g, gpdfill(C))
+check "recursion from ‖A‖₁ into a set" (A : *) (C : *) {trunc_C : Trunc(C, 0)} (fl : pi(P3(C); a) -> pi(P3(C); b)) (g : A -> C) : tr1(A) -> C := rec(tr1(A); C, g, fl)
+fail "recursion from ‖A‖₁ needs the grpd₂ datum" (A : *) (C : *) (fl : pi(P3(C); a) -> pi(P3(C); b)) (g : A -> C) : tr1(A) -> C := rec(tr1(A); C, g, fl)
 -- the data of ‖A‖₀ and ‖A‖₁ are terms of vignettes 186 and 187, for
 -- signatures with entries of type ≡
 -- review of PR 1053, N1: a map constructor whose source mentions X through

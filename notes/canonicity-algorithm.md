@@ -1,6 +1,6 @@
 # Canonicity as an algorithm
 
-*2026-12-23, "Build comparison cells for closed binders" (CCB), at the coordinator's request. **The part for points runs** since 2026-12-30: `kcheck --canon` (§8, with what differs from the plan). The rest is at argument level and has not been run. **§2 is read** (`reviews/canonicity-algorithm-check-2026-12-23.md`): the method, termination and function objects are right. The repairs B1–B5 are written in below, and **the clauses to implement are those of §2 of the review**, which replace §2.3. The question: can the canonicity proof of `canonicity-new-kernel-assembled.md` (§0) be turned into an algorithm? Given a closed term t : ⊤ → ℕ, we want a numeral n and a cell w : t ≡ sⁿ z built from the kernel's own cells.*
+*2026-12-23, "Build comparison cells for closed binders" (CCB), at the coordinator's request. **The part for points runs** since 2026-12-30: `kcheck --canon` (§8, with what differs from the plan), and so does the winding number (§8.7). The rest is at argument level and has not been run. **§2 is read** (`reviews/canonicity-algorithm-check-2026-12-23.md`): the method, termination and function objects are right. The repairs B1–B5 are written in below, and **the clauses to implement are those of §2 of the review**, which replace §2.3. The question: can the canonicity proof of `canonicity-new-kernel-assembled.md` (§0) be turned into an algorithm? Given a closed term t : ⊤ → ℕ, we want a numeral n and a cell w : t ≡ sⁿ z built from the kernel's own cells.*
 
 ## 0. Answer
 
@@ -208,6 +208,8 @@ Keep the discipline of B1: cells are data, and they are never compared.
 **At T = → (the lax pushout)** transport along the gluing arrow is the given map h, with witness ζ. There are no inverses, and there is no word with c⁻¹. This is the easier case, as expected.
 
 ### 6.2 The winding number
+
+*It runs since 2026-12-30, §8.7, for the present entries over ⋆. There the value is read by |i⁻¹|, and transport is not used.*
 
 Take:
 - S¹ := μ(X; x : ⊤ → X; ℓ : x ≡ x);
@@ -673,9 +675,9 @@ The induction hypothesis gives step 2. For each closed x, this is a finite compo
 
 ## 8. The program, for points
 
-*2026-12-30, "Compute closed terms to canonical form". Run. The termination argument of §8.5 is argued and unread.*
+*2026-12-30, "Compute closed terms to canonical form". Run. The termination argument of §8.5 was rewritten after its first reading (`reviews/canon-termination-reading-2026-12-30.md`, T-1 to T-3). The new text and the one in §8.7 are unread.*
 
-`kcheck --canon FILE` evaluates every closed point of the file: every checked term of type (⊤, …, ⊤ ▸ A) or ( ▸ A). It prints the value and hands the checker a cell w : t ≡ value, whose type must be exactly that. The program is `checker/src/canon/` (`point.rs`, `con.rs`, `prod.rs`) and its tests are vignettes 66 and 204. It adds no rule and is untrusted: a mistake in it can only give a refused witness or no answer. `CANON=1 checker/cross-check.sh` also gives the witnesses to the Rocq table of rules, which accepts all those of vignettes 66, 125 and 204.
+`kcheck --canon FILE` evaluates every closed point of the file: every checked term of type (⊤, …, ⊤ ▸ A) or ( ▸ A). It prints the value and hands the checker a cell w : t ≡ value, whose type must be exactly that. The program is `checker/src/canon/` (`point.rs`, `con.rs`, `prod.rs`, and for structures over ⋆ `over.rs` and `word.rs`) and its tests are vignettes 66, 204 and 217. It adds no rule and is untrusted: a mistake in it can only give a refused witness or no answer. `CANON=1 checker/cross-check.sh` also gives the witnesses to the Rocq table of rules, which accepts all those of vignettes 66, 125 and 204, and those of §8.7.
 
 ### 8.1 Values
 
@@ -718,7 +720,7 @@ Let e be the end of any case of (con): (≡), (lift) or (mor). Write δ for its 
 5. *T is a last structure or a residual:* the value is the closure x⦃e⦄. A leg or an evaluation d passes inside: d ∘ x⦃e⦄ ≡ (d ∘ x)⦃e⦄.
 6. *An input F(y) of C mentions the end y, at (≡) between objects:* p⦃y, c⦄ ≡ (p ∘ b)⦃y, c⦄, where b : F(y) ▸ F(u) is the identity contracted back along c. On the right the input is fixed.
 
-At (lift) and (mor) the sources of C are over Γ, by the condition of (con), so clause 6 is needed at (≡) only. No clause looks inside a term of T, so the cells of a signature in T, which were the reason for the terms N (T3, T4 of §7.7), play no part.
+At (mor) the sources of C are over Γ, by the condition of (con). At (lift) the sheet has no condition on C, so an input can mention the end there too. Clause 6 is written for (≡) only, and the program refuses the case at (lift) (§8.6). No clause looks inside a term of T, so the cells of a signature in T, which were the reason for the terms N (T3, T4 of §7.7), play no part.
 
 ### 8.4 Tests
 
@@ -732,32 +734,95 @@ All with the witness checked:
 
 ### 8.5 Termination
 
-*Argued, unread.* Tait's method, as in §2.6. A value at a first structure is computable when its arguments are, and one at a function object or a last structure when every evaluation at computable points, or every leg, is. Then each rule gives computable points from computable ones. The case that §2.6 does not have is (con). Let p be computable at C[δ] and let e be computable. Then p⦃e⦄ is computable, by induction on the target T of C:
-- at a carrier and at an end y, because h_X and \|c^±1\| are computable maps;
-- at a first structure, by induction on the value x, whose arguments are smaller, or lie at a smaller expression in T;
-- at A\F, because an evaluation of x⦃e⦄ is a point at F;
-- at a last structure, because a leg of x⦃e⦄ is (d ∘ x)⦃e⦄, at a smaller expression or at the same structure. In the second case one leg has been used, and a finite list of legs is read;
-- for clause 6, b is the same statement at F, with c⁻¹ for c.
+*Argued. Rewritten after the first reading, and the new text is unread. For signatures without entries over ⋆; §8.7 has the rest.* The claim is about one evaluation: it ends in a value. A closure is a value, and what it does under a leg is another evaluation.
+
+**Computable points.** Tait's method, as in §2.6. A point is computable when its evaluation ends and the value v is as follows:
+- *At a first structure or ⊗:* v = υ_e(x⃗) and each xᵢ is computable at its source. This is a *least* fixed point. The clause is monotone, because the carriers of a signature stand only in open places, and A in a source A\F is over Γ. So "below x" means below in the derivation that x is computable. It does not mean a smaller term: an argument can be a closure, and a point that an evaluation of this closure gives is below x.
+- *At A\C and C/A:* every evaluation of v at computable points is computable.
+- *At a last structure:* every leg of v, at computable points if the leg has inputs, is computable. A leg may end in the same structure, as the tail of a stream does, so this is a *greatest* fixed point. It says that every finite list of legs ends in a computable value.
+
+A map is computable when it takes computable points to computable points.
+
+**Lemma (con).** Let p be computable at C[δ], and let e be the end of a case of (con). At (≡) let |c| and |c⁻¹| be computable. At (lift) and (mor) let each map h_X be computable at the points of X that are below p(v⃗), for the inputs v⃗ in question. Then p⦃e⦄ is computable at v⃗.
+
+*Proof.* The measure is lexicographic: first the number of inputs of C that mention the end, then the target T of C, then the value of p at v⃗ in the order "below" of the outermost first structure of T.
+- *An input mentions the end.* Clause 6 of §8.3 is used once. It fixes all inputs, so the first number becomes 0. The back maps bᵢ have a fixed input, so for them the number is 0 already, and their target is an input of the old C. (An induction on T alone fails here: in C = (F(y) ▸ y) the input F can be larger than the target.)
+- *T is a carrier or an end:* the value is h_X or |c^±1| after a point that is computable.
+- *T is a first structure or ⊗:* clause 4 goes to the arguments. They lie at sources of T, which are smaller expressions, or at T itself and are below.
+- *T is A\F or C/A:* an evaluation of x⦃e⦄ at a is (x at a)⦃e⦄, at the target F. If A mentions the end, which only (≡) allows, clause 6 comes first, once, and its back map has the target A, a part of T.
+- *T is a last structure:* we have to show that every leg is computable, and may use coinduction. A leg of x⦃e⦄ is (d ∘ x)⦃e⦄. It lies at a smaller expression, where the induction applies, or at T again, where it has the same form with the computable point d ∘ x in place of x. So the points x⦃e⦄ with x computable, together with the computable points, are closed under legs. ∎
+
+**Every map of the kernel is computable.** By induction on the term. The cases that need more than their parts:
+- *[σ] from a first structure, at x.* By induction on the derivation that x is computable. The β entry gives σ_e at S([σ])(x⃗), which is 1⟨h⟩ with h = [σ]. So the lemma is used at the very morphism that is being proved computable. It asks for [σ] only at points below x, and there the induction hypothesis gives it.
+- *[σ] into a last structure, at w.* By coinduction. A leg gives σ_d at w, followed by F([σ]), which is again (con) at (mor) with h = [σ]. The points [σ] ∘ w with w computable, together with the computable points, are closed under legs, by the argument of the lemma in the case of a last structure.
+- *(eqv), (arrow), (prod), and coherences:* the value is given by parts that are computable by induction. (coh) gives a composite of the maps in it and of |c^±1| for its cells between objects.
+
+**(eqv) and |c|.** |c| is evaluated by the form of c: (eqv) gives one of its two maps, a coherence gives a composite of the |cᵢ^±1|, and (con) gives |p|⦃e⦄. Each goes to a part of c.
 
 ### 8.6 What is refused
 
 The program says "no value" and why. The reasons that a closed point can meet:
-1. signatures with an entry over ⋆. This is descent (§6), and needs values of the cells of the base;
+1. from §8.7: a path in the base that is not a word in the sense of that section, recursion out of a structure over ⋆, transport along an arrow of the base, and points without the input ⊤;
 2. a leg whose source is X.N, with a base for its parameter;
 3. an input of C at (≡) that depends on the cell c and not only on its end;
-4. (img) and (fill), which the native checker does not have;
-5. more than 200,000 steps. This is a limit of the program and not of the algorithm.
+4. an input of C at (lift) that mentions the end, and an object that varies at (lift) in another place than the program knows, since the sheet has no condition on C there;
+5. (con) at a target that is no carrier, end, structure, ⊗, A\C or C/A;
+6. (con) at a point of a first structure whose value is not an operation of the structure at δ;
+7. (img) and (fill);
+8. more than 200,000 steps. This is a limit of the program and not of the algorithm.
+
+### 8.7 Points of structures over ⋆: descent and the winding number
+
+*2026-12-30. Run (`over.rs`, `word.rs`, `over.ktt`; tests in vignette 217). The termination argument at the end is a sketch, unread.*
+
+**The setting.** Δ has a carrier X with a family F over it: E, p : E → X, and the lifts. A point d : S → X with a value over it gives m : W → E and f : W → S, a cell c : m ; p ≡ f ; d, and an equivalence i : W ≡ Pb(p, d) with |i| ≡ (m, f, c). A cell r : x ≡ y between maps S → X with a value over it gives e₀ : Pb(p, x) ≡ Pb(p, y), which is what transport along r does. Write (e, s, g) for the point of Pb(p, d) with g : e ; p ≡ s ; d.
+
+**Values.** z ; m at E, the given points at X, and |i| ∘ z at Pb(p, d). A leg reads the last one as (z ; m, z ; f, z ▹ c). Then z ; m ; p ≡ z ; f ; d by c.
+
+**The one clause.** What is left is |i⁻¹| at a point (e, s, g). This is "which z has the coordinates e and s, when the path is g": the encode map of §6.2. The cell g is a closed cell of the base, and the program writes it as a word.
+
+1. *Words.* A coherence between maps is a composite of the cells in it, each whiskered by maps, and of coherences with no cells. The program finds the composite by a search over the words of the context. Its witness is one coherence, so the side condition checks the result. This is done again inside the cells, until no cell is a coherence. a ; a⁻¹ is cancelled.
+2. *The cell o of a pullback at a point (e, s, g)* is g, by the β rule, with the β cells of the two maps around it.
+3. *The start.* Letters that move e are carried out first: (e, s, (k ▹ p) ; g) ≡ (e′, s, g) for k : e ≡ e′. Then comes the cell c of a value, and (z ; m, z ; f, z ▹ c) ≡ z ; |i′|.
+4. *A letter r^±1.* (e, s, g) ; |e₀| ≡ (e, s, g ; (s ◃ r)). So the point after the letter is the point before it, followed by |e₀^±1|.
+5. *A letter κ : s ≡ s′* moves s.
+6. *Change of the base point.* If the point is known over d and r starts at x, where s ; d and a ; x are the same word, then (e, s, g) is written as (e, a, g) over x, as a closure. Back from b ; d to d there is the map (pe, pb ; b, po).
+
+So |i⁻¹|(e, s, g) ≡ z ; |i′| ; |e₁^±1| ; … ; |eₙ^±1| ; |i⁻¹|, and this composite is evaluated from the left. In the circle e₀ is |i⁻¹| ; s ; |i|, and everything between two s cancels.
+
+**Transport is not used.** The clause needs one fact about the lifts α of F, in step 4: transport along an identity cell is 1.
+
+**Lemma (ζ ≡ 1 at points).** Let F : Fib(X), x₀ : ⊤ → X, and t : V → E with t ; p ≡ ! ; x₀. Then t ; ζ ≡ t, where ζ is transport along the identity cells, and the cell lies over the identity.
+
+*Proof.* The fibre Pb(p, x₀) is the value over x₀ of the constant family with the identity as its inverse data. So Proposition V of `associativity-from-connection.md` applies to it, and t factors through the fibre. ∎ (`zcE` and `zcX` in `over.ktt`, checked. No hypothesis on F, on either side of ⊗.)
+
+**Tests** (vignette 217). The circle with the integers and the successor over it:
+
+| Loop c | \|i⁻¹\|(0, 1, c) |
+|---|---|
+| refl | 0 |
+| ℓ | s(0) |
+| ℓ · ℓ · ℓ | s(s(s(0))) |
+| ℓ · ℓ⁻¹ · ℓ | s(0) |
+| ℓ⁻¹ | s⁻¹(0) |
+
+Then the same with a family of loops n ◃ l, for n in ℤ, that act trivially: the loop at 1 gives 0, ℓ · (1 ◃ l) · ℓ gives s(s(0)), and (1 ◃ l) · ℓ · (0 ◃ l)⁻¹ gives s(0). These use steps 2, 5 and 6. All witnesses are checked. The same file on the other side of ⊗ gives the same values, and there the Rocq table accepts all witnesses. (On the side `before` the export leaves out terms that use a letter, `checker/README.md`.)
+
+**What is refused.** Step 1 gives a word when g is built from the cells of Δ, cells between maps into S, W and E, coherences, and cells o of pullbacks at points. It gives none for a cell of X made by (con), by a map out of a first structure, or by (eqv). For these the cell itself has to be evaluated, which is §7. Also refused, without an obstruction that I know: transport along an arrow of X (its value is the map h of the arrow's value), cartesian families, recursion out of a structure over ⋆, a value over a map d that is not reached by step 6, and Δ over Core(Z).
+
+**Termination** *(sketch, unread).* Order the letters of Δ by their place in the signature. The inverse data e₀ of a letter r is a term over the entries before r. So all letters of Δ in it come before r. In |i⁻¹|(e, s, g) let M(g) be the multiset of the letters r^±1 in the word of g. Step 4 takes the last letter r away, and evaluates |e₀^±1| at a point with the word g′ that is left. The evaluation can use |i⁻¹| again, at points whose words consist of g′ and letters before r. The number of these letters is finite, but it can depend on the values. So M goes down in the multiset order, which is well-founded. Steps 2, 3 and 5 take away an atom, or put in the word of a part of the term. If M is empty, the value is z. With this order, |e₀^±1| and |i^±1| are computable by the induction of §8.5, where W and S are computable as sources of Δ. What is missing for a proof is to define computability at E and at Pb(p, d) so that it includes "g has a word", and to show that every rule that makes a cell of X in the fragment keeps it.
 
 ## 5. Open
 
 | Item | Owner |
 |---|---|
 | ~~Implement the clauses for points, with unfolding first (B4), and check the witnesses with the checker~~ | done 2026-12-30, §8 |
-| The refusals of §8.6 | "Compute closed terms to canonical form" |
-| A reading of §8.5 | read (`reviews/canon-termination-reading-2026-12-30.md`): the program terminates on what it accepts, but the argument needs T-1 to T-3, and §§8.3 and 8.6 need S-1 and S-2. Repairs: "Compute closed terms to canonical form" |
+| The refusals of §§8.6 and 8.7 | "Compute closed terms to canonical form" |
+| A reading of §8.5 | first reading: `reviews/canon-termination-reading-2026-12-30.md`. T-1 to T-3, S-1 and S-2 are written in. The new text needs a second reading, and so does §8.7: "Check kernel derivations and decidability" |
+| Termination for §8.7, from the sketch to a proof | "Compute closed terms to canonical form" |
 | ~~B1–B5~~ | written in |
 | An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7, read (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`), with E1–E5 written in; implementation: "Compute closed terms to canonical form", tests §7.5 |
-| Computing with descent | §6 (argued, unread). Left: §6.4 items 2–3, and item 1 as the row above: "Compute closed terms to canonical form" |
+| Computing with descent | §6 (argued, unread). **The winding number runs** (§8.7). Left: §6.4 items 2–3, and item 1 as the row above: "Compute closed terms to canonical form" |
 | A reading of §§1 and 3 | done: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`, K1–K4 written in |
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |

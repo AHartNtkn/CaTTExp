@@ -262,8 +262,29 @@ This is Proposition 2.3.26 of the paper with a proof from our rules. *Example:* 
 | The necklace formula computes Segalification in one step iff n ≤ 2 (8.9.8) | About presheaf models. No use in the kernel |
 | Theorem F: a free category is gaunt iff the generators are discrete and every diagram that occurs is rigid (6.3.5, 6.3.8) | A criterion for B24, consistent with `homotopy-polygraphs.md`: a bubble and the 3-dimensional counterexample both have a diagram that is not rigid. Chapter 6 is read by "Learn from paper's pasting shapes" |
 
-## 7. Open
+## 7. What the checker has
+
+*Added 2026-12-30.* `kcheck` accepts [vignette 245](../checker/vignettes/245-an-attached-arrow-is-not-invertible.ktt), with no new rule and no hypotheses. The second check by the Rocq table gives the same verdict on every item.
+
+> **Checked (`notinv`).** Let r : a ; i → b ; i be the arrow attached to B along a, b : P → B, for any B and P. Let p : V → P and let c : p ; a ; i ≡ p ; b ; i be a cell whose arrow is r at p. Then there is a map V → ∅.
+
+So the attached arrow is invertible at no point of P. This is Theorem 3 at the generator. *Example:* the arrow of 𝔹ℕ, the walking arrow, and each arrow of a graph are not invertible.
+
+*The proof there* does not use the formula of Theorem 2. The degree map sends B to one point and r to a loop. Over that loop there is a family with the fibre {0, 1} in which the loop acts as the constant map with value 1. An invertible cell acts as the identity, so 0 ≡ 1 over V.
+
+**Not checked, and why.**
+
+| Statement | What is missing |
+|---|---|
+| Theorem 3 in full: every invertible arrow between objects of B comes from B | A map *out of* a family that is glued over the attached arrow. Theorem 2 reads an arrow of C from its chain in this way, and so does Proposition 9 |
+| Theorem 7 (k = 2), also at the generator | The same, by the route above. The degree map now goes to an object with one point and a 2-cell on its identity. The family over it needs a map out of I × Z, for I the walking arrow, that is given by its ends and an arrow between them |
+| Theorem 10 and Proposition 9 | The same, over M_k. Then Lemmas 11 and 12, which use Theorem F of `segal-families-by-modules.md` over Boolean matrices. That theorem is not in the checker |
+
+The missing statement is one theorem: **(universal) at →**, Proposition 2 of [`descent-is-effectivity.md`](descent-is-effectivity.md) §2. It says that the total object of a family over A ⊗ I is glued from the cylinder on its first end and its second end. It is read and holds on paper, from last structures and (lift) at arrows. So no rule is missing, only the terms. The checker has the case where the first end is a point (vignettes 125 and 151). The general case is S200.
+
+## 8. Open
 
 - **S196(a):** done. Theorem 10 is read and holds, for every numeral k.
 - **B30, S196(b):** a criterion by factorisations for exponentiable functors over a base with directed 2-cells, and the right adjoint from the kernel's rules (§4.4).
 - **S197:** done, all of §§1 to 5 is read.
+- **S200:** (universal) at → as terms of the checker, and then Theorems 3, 7 and 10 (§7).

@@ -41,14 +41,35 @@ check "OP-ps: vertical composite of pseudo cells" (x y : *) (f f' : x -> y) (a :
 fail "OP-ps needs every top factor pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') {ps_b : Ps(b)} (g'' : y -> z) (b' : g' -> g'')
   : alpha_first(a, vcomp(b, b')) -> beta_first(a, vcomp(b, b')) := inv_l(ich(a, vcomp(b, b')))
 
--- α ⊗ β ⊗ γ with the object between β and γ a 2-groupoid. The block α ⊗ β
--- lands in 𝒦(a0, a2) at hom-dimension 2, so it is invertible, and so is the cube
+-- α ⊗ β ⊗ γ with the object between β and γ a 2-groupoid. The
+-- block α ⊗ β is a 3-cell between maps a0 → a2, so it has Inv by the datum (use₂).
+-- The cube is `gr`, Y ⊗ γ for a 3-cell Y, at Y := α ⊗ β, up to the brackets of its
+-- boundary (`cubeY`, `cubeYe`), and `gr` has Inv if Y has
+coh wR3 (x y : *) (p q : x -> y) (P Q : p -> q) (Y : P -> Q) (z : *) (h : y -> z) : whiskR(P, h) -> whiskR(Q, h)
+coh gr (x y : *) (p q : x -> y) (P Q : p -> q) (Y : P -> Q) (z : *) (h h' : y -> z) (ga : h -> h')
+  : vcomp2(ich(P, ga), RW(wR3(Y, h), whiskL(q, ga))) -> vcomp2(LW(whiskL(p, ga), wR3(Y, h')), ich(Q, ga))
+coh cj (x y : *) (s t s' t' : x -> y) (p : s == s') (q : t == t') (a : s -> t) : s' -> t'
+coh cjm (x y : *) (s t s' t' : x -> y) (p : s == s') (q : t == t') (a b : s -> t) (r : a -> b) : cj(p, q, a) -> cj(p, q, b)
+coh cj2 (x y : *) (s t : x -> y) (a b a' b' : s -> t) (P : a == a') (Q : b == b') (r : a -> b) : a' -> b'
+coh cjn (x y : *) (s t s' t' : x -> y) (p : s == s') (q : t == t') (a b : s -> t) (a' b' : s' -> t') (P : cj(p, q, a) == a') (Q : cj(p, q, b) == b')
+  (E F : a -> b) (E' F' : a' -> b') (R : cj2(P, Q, cjm(p, q, E)) == E') (R' : cj2(P, Q, cjm(p, q, F)) == F') (m : E -> F) : E' -> F'
+coh c3e (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w) : comp(comp(f, g), h) == comp3(f, g, h)
+coh cbP (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h') : cj(c3e(f, g, h), c3e(f', g', h'), vcomp(whiskL(comp(f, g), ga), whiskR(beta_first(al, be), h'))) == vcomp(vcomp(Wc(f, g, ga), Wb(f, be, h')), Wa(al, g', h'))
+coh cbQ (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h') : cj(c3e(f, g, h), c3e(f', g', h'), vcomp(whiskR(alpha_first(al, be), h), whiskL(comp(f', g'), ga))) == vcomp(vcomp(Wa(al, g, h), Wb(f', be, h)), Wc(f', g', ga))
+coh cbE (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : cj2(cbP(al, be, ga), cbQ(al, be, ga), cjm(c3e(f, g, h), c3e(f', g', h'), vcomp2(ich(beta_first(al, be), ga), RW(wR3(ich(al, be), h), whiskL(comp(f', g'), ga))))) == hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
+coh cbF (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : cj2(cbP(al, be, ga), cbQ(al, be, ga), cjm(c3e(f, g, h), c3e(f', g', h'), vcomp2(LW(whiskL(comp(f, g), ga), wR3(ich(al, be), h')), ich(alpha_first(al, be), ga)))) == hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
+let cubeY (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+  : hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
+  := cjn(cbE(al, be, ga), cbF(al, be, ga), gr(ich(al, be), ga))
+coh cubeYe (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h') : cubeY(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) == cube(al, be, ga)
 check "a block into a groupoid: the cube over a 2-groupoid middle object" (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) {grpd_a2 : Grpd(a2, 2)} (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
   : hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
-  := inv_l(cube(al, be, ga))
+  := inv_l(cubeY(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga))
 fail "a block into a groupoid needs the block's dimension to reach k" (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) {grpd_a2 : Grpd(a2, 3)} (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
   : hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
-  := inv_l(cube(al, be, ga))
+  := inv_l(cubeY(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga))
 check "a block into a groupoid, with one factor (also INV-fac)" (a0 : *) (a1 : *) {grpd_a1 : Grpd(a1, 1)} (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
   : hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
   := inv_l(cube(al, be, ga))

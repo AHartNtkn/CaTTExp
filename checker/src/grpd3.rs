@@ -280,7 +280,7 @@ impl Checker {
         Ok(t)
     }
 
-    fn ival(&mut self) -> R<[TmId; 4]> {
+    pub(crate) fn ival(&mut self) -> R<[TmId; 4]> {
         let bi = self.interval()?;
         let iu = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
         let u: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
@@ -670,7 +670,7 @@ impl Checker {
 
     /// M at the arrows es of its inputs after ws, the last one first: the arrow
     /// N := M[–, …, –, e], and N's value at the others
-    fn cube_z(&mut self, m: TmId, ws: &[TmId], js: &[TmId], es: &[TmId]) -> R<Vec<TmId>> {
+    pub(crate) fn cube_z(&mut self, m: TmId, ws: &[TmId], js: &[TmId], es: &[TmId]) -> R<Vec<TmId>> {
         let k = js.len();
         let mut at = vec![];
         for &j in &js[..k - 1] {
@@ -765,15 +765,16 @@ impl Checker {
         Ok(out)
     }
 
-    /// Inv(θ) for θ at any level ℓ ≥ 2 in the last gap of (W⃗ ▸ C), C with the
-    /// grpd₁ datum: use₁ at level ℓ, derived from use₁ at level 1
-    pub(crate) fn cube_inv(&mut self, th: TmId) -> R<Pair> {
+    /// Inv(θ) for θ at any level ℓ ≥ k in the last gap of (W⃗ ▸ C), C with the
+    /// grpd_k datum: use_k at level ℓ, derived from use_k at level k
+    pub(crate) fn cube_inv(&mut self, th: TmId, k: usize) -> R<Pair> {
         let nm = self.cube_name(th)?;
         let l = nm.lows.len();
         let js = vec![nm.i[0]; l];
         let zs = self.cube_z(nm.cells[l], &nm.ws, &js, &vec![nm.i[3]; l])?;
-        let mut inv = self.inv_coh(zs[0])?;
-        for w in zs.windows(2) {
+        // zs[k − 1] is a cell of level k in the last gap
+        let mut inv = if k == 1 { self.inv_coh(zs[0])? } else { self.curried_inv(&nm, zs[k - 1], k)? };
+        for w in zs[k - 1..].windows(2) {
             inv = self.inv_with(w[1], w[0], inv)?;
         }
         let mut cur = *zs.last().unwrap();

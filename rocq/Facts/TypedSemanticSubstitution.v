@@ -4,7 +4,7 @@ Import ListNotations.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import PlanarPieces PlanarMaps.
 From CaTTExp.Facts Require Import AssignmentSemanticDiagram CoherenceEvalRank PlanarMapSubstitution
-  PlanarMapValues PlanarStructureMaps PlanarStructureCorollaSeeds PlanarDiagramExtension
+  PlanarMapValues PlanarImageFunctor PlanarSemanticAction PlanarStructureMaps PlanarStructureCorollaSeeds PlanarDiagramExtension
   SemanticValueSubstitution SemanticEqualitySubstitution TypedEqualityTowers TypedPieceCertificate
   TypedPlanarStructureMap OperationFreeTyping ValueImageSubstitution.
 
@@ -61,20 +61,20 @@ Definition represents_substitution_on_equality_pieces (F : structure_map) : Prop
       pieces F S V cut cut' g bound bound' n y
         (reindex_piece E U V target cut' g bound' n' n dimension y').
 
-Theorem typed_substitution_preserves_represented_values :
+Lemma planar_assignment_preserves_represented_values v (F : structure_map) :
   definitions_ok Σ -> derivable Σ (j_sub Γ s Θ) -> Forall operation_free s ->
-  exists v (F : structure_map),
-    extends v F /\
-    (forall G, extends v G -> diagram_structure_maps_equal D E T U ambient target ys names' distinct' rho F G) /\
-    represents_substitution_on_objects /\
-    represents_substitution_on_maps F /\ represents_substitution_on_pieces F /\
-    represents_substitution_on_equality_pieces F.
+  (forall c, In c xs -> assigned_value_of E ys (f c) (v c)) ->
+  planar_assignment D E xs ys rho v ->
+  (forall ins out x y, map_graph F ins out x y <-> planar_map_action D E T U rho v ins out x y) ->
+  (forall S V cut cut' g bound bound' n x y,
+    pieces F S V cut cut' g bound bound' n x y <->
+    planar_piece_action D E T U S V ambient target cut cut' g bound bound' v n x y) ->
+  represents_substitution_on_objects /\
+  represents_substitution_on_maps F /\ represents_substitution_on_pieces F /\
+  represents_substitution_on_equality_pieces F.
 Proof.
-  intros checked typed free_s.
+  intros checked typed free_s arguments assignment map_action cell_action.
   assert (source : pasting D xs) by (exists T; now split).
-  destruct (typed_substitution_induces_unique_planar_map Σ Θ Γ s T U ambient target names names'
-    checked typed free_s) as (v & F & arguments & assignment & extension & unique & map_action & cell_action & _).
-  exists v, F. split; [exact extension|]. split; [exact unique|].
   split.
   - intros t X term free evaluated.
     destruct (operation_free_object_variable Σ Θ t term free) as (i & ->).
@@ -100,5 +100,22 @@ Proof.
           A l r n x y values typed_l typed_r free_l free_r free_type n' x' y' values')
           as (dimension & acts_x & acts_y).
         exists dimension. split; now apply cell_action.
+Qed.
+
+Theorem typed_substitution_preserves_represented_values :
+  definitions_ok Σ -> derivable Σ (j_sub Γ s Θ) -> Forall operation_free s ->
+  exists v (F : structure_map),
+    extends v F /\
+    (forall G, extends v G -> diagram_structure_maps_equal D E T U ambient target ys names' distinct' rho F G) /\
+    represents_substitution_on_objects /\
+    represents_substitution_on_maps F /\ represents_substitution_on_pieces F /\
+    represents_substitution_on_equality_pieces F.
+Proof.
+  intros checked typed free_s.
+  destruct (typed_substitution_induces_unique_planar_map Σ Θ Γ s T U ambient target names names'
+    checked typed free_s) as (v & F & arguments & assignment & extension & unique & map_action & cell_action & _).
+  exists v, F. split; [exact extension|]. split; [exact unique|].
+  exact (planar_assignment_preserves_represented_values v F
+    checked typed free_s arguments assignment map_action cell_action).
 Qed.
 End Typed.

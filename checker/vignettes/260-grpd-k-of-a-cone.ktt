@@ -1,0 +1,41 @@
+-- (T-lim) at `grpd_k`, k ≥ 2, for a cone of legs L: a cell of level ℓ ≥ k into L is
+-- invertible if every leg has a `Grpd` entry at k or below, and so L has the grpd_k
+-- datum (`src/grpdlim.rs`, notes/checker-grpd-k.md, "A cone of legs"). It is derived
+-- from the free ℓ-cell, by (nat) and (unit). Vignette 75 has k = 1.
+import "prelude.ktt"
+
+let Pr (A B : *) := Last{ (W : *) (a : W -> A) (b : W -> B) }
+let P3 (A B C : *) := Last{ (W : *) (a : W -> A) (b : W -> B) (c : W -> C) }
+
+-- 1. Cells into a product
+check "k = 2" (W A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+check "k = 2, the inverse cancels" (W A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (a b : p -> q) (m : a -> b) : vcomp2(inv_l(m), m) -> id3(b) := inv_lam(m)
+check "k = 2, a composite" (W A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (a b c : p -> q) (m : a -> b) (n : b -> c) : c -> a := inv_l(vcomp2(m, n))
+check "k = 3" (W A B : *) {g : Grpd(A, 3)} {h : Grpd(B, 3)} (p q : W -> Pr(A, B)) (a b : p -> q) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "k = 2, level 3" (W A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (a b : p -> q) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "k = 2, two inputs" (V W A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} (p q : (V, W |> Pr(A, B))) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+check "k = 3, two inputs" (V W A B : *) {g : Grpd(A, 3)} {h : Grpd(B, 3)} (p q : (V, W |> Pr(A, B))) (a b : p -> q) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+
+-- 2. Other cones
+check "three legs" (W A B C : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} {i : Grpd(C, 2)} (p q : W -> P3(A, B, C)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+check "a product of products" (W A B C : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} {i : Grpd(C, 2)} (p q : W -> Pr(Pr(A, B), C)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+check "the same leg twice" (W A : *) {g : Grpd(A, 2)} (p q : W -> Pr(A, A)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+check "legs at 1 and 2" (W A B : *) {g : Grpd(A, 1)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+check "legs at 2 and 3, a cell of level 3" (W A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 3)} (p q : W -> Pr(A, B)) (a b : p -> q) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "a set and a 2-groupoid" (W A B : *) {g : Trunc(A, 0)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+check "a cell out of a product" (A B C : *) {g : Grpd(C, 2)} (p q : Pr(A, B) -> C) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+
+-- 3. The datum itself
+let need2 (C : *) {g : Grpd(C, 2)} := g.d
+check "the datum of A × B at 2" (A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} : _ := need2(Pr(A, B))
+let need3 (C : *) {g : Grpd(C, 3)} := g.d
+check "the datum of A × B at 3" (A B : *) {g : Grpd(A, 3)} {h : Grpd(B, 2)} : _ := need3(Pr(A, B))
+let viaLet {W C : *} {g : Grpd(C, 2)} {f h : W -> C} {a b : f -> h} (m : a -> b) := inv_l(m)
+check "a let used at A × B" (W A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (a b : p -> q) (m : a -> b) : b -> a := viaLet(m)
+
+-- 4. Refused
+fail "one leg has no datum" (W A B : *) {g : Grpd(A, 2)} (p q : W -> Pr(A, B)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+fail "a cell of level 1 at k = 2" (W A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (m : p -> q) : q -> p := inv_l(m)
+fail "legs at 2 and 3, a cell of level 2" (W A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 3)} (p q : W -> Pr(A, B)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+fail "the datum at 2 from legs at 2 and 3" (A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 3)} : _ := need2(Pr(A, B))
+fail "an inner gap, not built" (V W A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} (p q : (V, W |> Pr(A, B))) (a b : p ->[1] q) (m : a -> b) : b -> a := inv_l(m)

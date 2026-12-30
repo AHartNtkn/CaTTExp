@@ -65,7 +65,7 @@ vignettes 165 to 179 are accepted by both when given up to 8 minutes.
 The proofs of the lemmas in vignettes 196, 197, 200, 204 and 205 are opaque definitions, so an
 export holds each of them once. Before that the export of 201 needed more than 12 GB; now it has
 360 MB. In vignettes 195 to 207 all items are accepted, but 197 and 200 have proofs that take 1 to 3 minutes
-(`opaque:c1L`, `opaque:l1Uv`, `opaque:m1L`, `opaque:dn_c`), and 198:70 takes 5.
+(`opaque:c1L`, `opaque:l1Uv`, `opaque:m1L`, `opaque:m0L`), and 198:70 takes 5.
 `ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
 seconds and 9 GB for each. MEM is counted above what the file needs once it is read.
 Exports of more than 200 MB (vignettes 192 to 207) run one at a time.

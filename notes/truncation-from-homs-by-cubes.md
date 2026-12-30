@@ -72,7 +72,11 @@ No fibration, no transport, no descent, no core of a product and no (img). It us
 
 ## 5. What is left
 
-1. *The family of the cubes.* The induction over k is the last theorem of §3. It needs the family T_k = C_k with its shift, as one object over ℕ. The object [Q, C] := ∀(q : W → ℕ, Q ↓ W → C) of the sheet's §8 has the right points at groupoids W, but not the right arrows: an arrow of it over k is a map out of I × Q_k, and T needs maps out of I ⊗ Q_k. A candidate is ∀(q : W → ℕ, W ⊗_ℕ Q → C), where W ⊗_ℕ Q is the part of W ⊗ Q whose two maps to ℕ agree. For a groupoid W it is Q ↓ W, so the points are the cubes of C. Its shift would come from Q ↓ suc ≃ I ⊗ Q, which is descent for the initial object Q, as for the lists after cons (vignette 185). This is not written out, and the native checker does not take this last structure yet: it refuses a source in which the carrier W stands in a tensor under a further entry.
+1. *The family of the cubes.* The induction over k is the last theorem of §3. It needs the family T_k = C_k with its shift, as one object over ℕ. The object [Q, C] := ∀(q : W → ℕ, Q ↓ W → C) of the sheet's §8 has the right points at groupoids W, but not the right arrows: an arrow of it over k is a map out of I × Q_k, and T needs maps out of I ⊗ Q_k. The family can be given by its values instead:
+
+   μ(X;  F : X → ⋆;  z : ⊤ → X over C;  d : Core(X) → X over x ↦ [I, F(x)]).
+
+   The native checker accepts this signature, with the value of d as a term U(X; Ψ) over Core(X) (sheet §8, and vignette 97 for the form). Its shift is (lift) at d: the arrows of F(x) are the fibre over d(x). What is left is the map ℕ → Core(X) along which F is pulled back to ℕ. It is given by recursion, once the map z and the map d are lifted to Core(X), and needs that ⊤ and Core(X) are groupoids. The points of this family over n then have to be compared with the n-cubes of C. None of this is written out.
 2. *(fill) in the native checker.* It has no rule (fill) or (cubes), nor the objects Q, S and Im of the sheet's §8 in its form. The Rocq kernel has (fill). So step 2 of §1 has no native term yet.
 3. *The side of the cubes.* In Lemma 2 the new arrow stands before I, in (V, I′, I ▸ C). So step 2 gives the statement for cells in the gap before the cube. The definition of `trunc n` puts them after it. The two agree, because both say that C has unique fillers for the boundaries of disks of dimension above n + 1. This has to be written out.
 4. *n ≥ 2,* which needs (T-lim) at n − 1 ≥ 1 for this one diagram.

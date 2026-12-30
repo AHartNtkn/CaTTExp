@@ -333,7 +333,7 @@ impl Checker {
     }
 
     /// the composite of maps, or of cells along a map; None if there is none
-    fn chain_comp(&mut self, xs: &[TmId]) -> R<Option<TmId>> {
+    pub(crate) fn chain_comp(&mut self, xs: &[TmId]) -> R<Option<TmId>> {
         let Some((&x, rest)) = xs.split_first() else { return Ok(None) };
         let mut r = x;
         for &y in rest {
@@ -343,7 +343,7 @@ impl Checker {
     }
 
     /// l ◃ x ▹ r for a 2-cell x, with either side left out
-    fn whisk_both(&mut self, l: Option<TmId>, x: TmId, r: Option<TmId>) -> R<TmId> {
+    pub(crate) fn whisk_both(&mut self, l: Option<TmId>, x: TmId, r: Option<TmId>) -> R<TmId> {
         let x = match r { Some(r) => self.after(r, x)?, None => x };
         match l { Some(l) => self.after(x, l), None => Ok(x) }
     }
@@ -415,6 +415,9 @@ impl Checker {
         if self.inv_coh(t).is_ok() {
             let bx = self.ps_box(t)?;
             return self.inv_coh_rule(bx);
+        }
+        if self.sph(t)?.1.len() > 1 {
+            return self.psn_comp_inv(t);
         }
         let not = format!("{} is not pseudo here: a cell of its composite has neither Inv(□) nor Inv entries", self.pp(t));
         let Tm::Coh(h, sig) = self.st.tmd(t).clone() else { return Err(not) };

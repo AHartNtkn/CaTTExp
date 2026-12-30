@@ -2109,8 +2109,17 @@ impl Elab {
                     one(g, 4)?;
                     let m = self.model_exprs(b, &g[1])?;
                     let _w = self.expr(&g[2][0])?;
-                    let Expr::Id(en, _) = &g[3][0] else { return Err("betaC over a first structure: the body is a cell entry (other bodies: not yet)".into()) };
-                    let j = self.entry_place(b, &wn, en, |ns| ns.to_vec()).map_err(|e| format!("betaC over a first structure: the body is a cell entry (other bodies: not yet): {}", e))?;
+                    // or at the identity cell id2(c) of a body c
+                    if !matches!(&g[3][0], Expr::Id(..)) {
+                        let l = self.under_first(b, &wn, &g[3])?;
+                        let c = match self.ck.st.tmd(l[0]).clone() {
+                            Tm::Coh(h, a) if l.len() == 1 && h == self.ck.canon["id1"] => *a.last().unwrap(),
+                            _ => return Err("betaC over a first structure: the body is a cell entry or an identity id2(c) (other bodies: not built)".into()),
+                        };
+                        return self.ck.mf_betac_id(b, &m, c, inv);
+                    }
+                    let Expr::Id(en, _) = &g[3][0] else { return Err("betaC over a first structure: the body is a cell entry or an identity id2(c) (other bodies: not built)".into()) };
+                    let j = self.entry_place(b, &wn, en, |ns| ns.to_vec()).map_err(|e| format!("betaC over a first structure: the body is a cell entry or an identity id2(c) (other bodies: not built): {}", e))?;
                     return self.ck.mf_betac_entry(b, &m, j, inv);
                 }
                 {

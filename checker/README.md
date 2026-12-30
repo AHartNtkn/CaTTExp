@@ -451,7 +451,8 @@ cells are built by the producers named, each checked by the kernel.
   producers read less than (form) and (lift) do: `beta` and `cone` read
   operations S → X, with S one of X, a fixed object or a cone of these, and
   cell entries between points with fixed sources (`betaC` too; vignette 77).
-  β at a body that substitutes into a multimap entry is refused (vignette 25).
+  β also reads substitutions into a multimap entry whose inputs are X or fixed
+  objects (vignette 25).
 Gone since the alignment with the current spec (K27, K33, S94): marks
 (cell and object marks, the object-mark judgment, a coherence head's
 `trunc n` parameter, (opq-mark), `--lint-marks`, `--infer-marks`); FULL,

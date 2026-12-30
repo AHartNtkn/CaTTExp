@@ -136,8 +136,8 @@ legs in another order than on the sheet.
   are notation for the filler u₀ → v₀ over P_{max(n+2,1)}(C) and the centre
   derived from them (`fill_from_datum` in `src/check.rs`): at n = −1 and −2
   the filler is the underlying cell of a chain of cells of type ≡, so it is
-  invertible; at n = 0 it goes through β of P₂(C) at its arrow entries,
-  which the cones do not have yet, and is refused (S94). They may stand in the context of a check, a
+  invertible; at n = 0 too, since both arrows f, g of P₂(C) are ≡ to one
+  underlying cell (`tz_flat` in `src/tlimzero.rs`). They may stand in the context of a check, a
   let or a section, not in a coherence's pasting context, which has no
   entries for them. Inv of a term is built, never read: a variable has it
   from its `Inv(x)` entries, a coherence by (coh) over a mixed context, a
@@ -147,14 +147,15 @@ legs in another order than on the sheet.
   legs (`src/laminv.rs`, vignette 181), and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
-  use from the argument: its Inv, its grpd₁ datum or its `Trunc` entries
-  (only from a variable's own entries at the same n so far). Every use of a
-  filler is a term: the one derived from the entries, or one built from it
-  (T-lim at n = −2, −1 for cones of objects; T-cum from registered lemmas,
-  K24), and the kernel checks its type. Not built, so refused (S94): `ps` and `mix`
+  use from the argument: its Inv, its grpd₁ datum or its `Trunc` datum. For
+  n ≤ 0 that is a variable's own entries, raised to n by T-cum
+  (`src/trunccum.rs`), or at a cone of legs the datum built from the legs'
+  (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, vignette 182). Every use of a
+  filler is a term derived from the datum, above level 0 by registered T-cum
+  lemmas (K24), and the kernel checks its type. Not built, so refused (S94): `ps` and `mix`
   (Inv(□_r)), `linv p`, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
   gaps, a datum for an object that is a former (ℕ, a limit with arrows),
-  T-lim at n ≥ 0, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
+  T-lim at n ≥ 1 and at limits with arrows, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,

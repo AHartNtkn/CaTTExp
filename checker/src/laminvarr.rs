@@ -545,7 +545,7 @@ impl Checker {
     }
 
     /// Inv(Λ(m⃗)) at a cone with arrows
-    pub(crate) fn lamc_inv_arrows(&mut self, phi: TmId, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<(TmId, TmId)> {
+    pub(crate) fn lamc_inv_arrows(&mut self, phi: TmId, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<(TmId, TmId)> {
         let mut inv = vec![];
         for (j, &mj) in m.iter().enumerate() {
             inv.push(self.inv_coh(mj).map_err(|e| format!("Λ on cells: its component {} is not invertible: {}", j + 1, e))?);
@@ -610,8 +610,8 @@ impl Checker {
     /// B_f
     #[allow(clippy::too_many_arguments, clippy::type_complexity)]
     fn la_arrow(
-        &mut self, b: BrepId, j: usize, lp: &crate::aclamc::AcLamc, sg: &[TmId], c2: &[TmId], m: &[TmId], inv: (TmId, TmId),
-        pd: (TmId, TmId, [TmId; 3], BrepId, TmId, TmId), legs: &[Option<(AnLeg, TmId, TmId, TmId)>], invs: &[(TmId, TmId)], n: usize,
+        &mut self, b: StructureId, j: usize, lp: &crate::aclamc::AcLamc, sg: &[TmId], c2: &[TmId], m: &[TmId], inv: (TmId, TmId),
+        pd: (TmId, TmId, [TmId; 3], StructureId, TmId, TmId), legs: &[Option<(AnLeg, TmId, TmId, TmId)>], invs: &[(TmId, TmId)], n: usize,
     ) -> R<TmId> {
         let (l, p, kp, tb, ph, bp) = pd;
         let ups = self.sig_upsilon(b)?;

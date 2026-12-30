@@ -288,7 +288,7 @@ impl Checker {
     }
 
     /// (1 ◃ i)⟨h⟩ ≡ paste, by (nat)
-    fn nat_paste(&mut self, pb: BrepId, p: TmId, one: TmId, sg: &[TmId], parts: &[ConePart; 3], tau: &[TmId], h: &[TmId]) -> R<TmId> {
+    fn nat_paste(&mut self, pb: StructureId, p: TmId, one: TmId, sg: &[TmId], parts: &[ConePart; 3], tau: &[TmId], h: &[TmId]) -> R<TmId> {
         let (w, a, b, i) = (sg[0], sg[1], sg[2], sg[3]);
         let q = self.sig_prefix(pb, 3)?;
         let ones = self.sig_id_upto(pb, sg, 3)?;

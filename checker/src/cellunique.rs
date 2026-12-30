@@ -22,7 +22,7 @@ use crate::syntax::*;
 type R<T> = Result<T, String>;
 
 impl Checker {
-    fn cu_pi(&mut self, b: BrepId, j: usize) -> TmId {
+    fn cu_pi(&mut self, b: StructureId, j: usize) -> TmId {
         self.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![]))
     }
 
@@ -93,7 +93,7 @@ impl Checker {
     }
 
     /// d ≡ d′ for d, d′ : u ≡ v into the cone b, from r_j : d ▹ π_j ≡ d′ ▹ π_j
-    pub(crate) fn cu_eq(&mut self, b: BrepId, d: TmId, d2: TmId, r: &[TmId]) -> R<TmId> {
+    pub(crate) fn cu_eq(&mut self, b: StructureId, d: TmId, d2: TmId, r: &[TmId]) -> R<TmId> {
         let legs = self.cone_legs(b).ok_or("internal: cu_eq, a cone of legs")?;
         if r.len() != legs.len() {
             return Err("internal: cu_eq, one equation for each leg".into());
@@ -297,7 +297,7 @@ impl Checker {
     }
 
     /// Λ(α ▹ π⃗) ≡ α for α : u → v into the cone b
-    pub(crate) fn cu_eta(&mut self, b: BrepId, al: TmId) -> R<TmId> {
+    pub(crate) fn cu_eta(&mut self, b: StructureId, al: TmId) -> R<TmId> {
         let legs = self.cone_legs(b).ok_or("internal: cu_eta, a cone of legs")?;
         let nl = legs.len();
         let ta = self.infer(al)?;
@@ -383,7 +383,7 @@ impl Checker {
     }
 
     /// k_z ▹ π_j ≡ s₁ ; … ; s₅ for an end k_z of Λ on cells between any maps
-    fn cu_lamleg(&mut self, b: BrepId, lp: &crate::cone::LamcParts, z: usize, end: TmId, kz: TmId, jj: usize) -> R<TmId> {
+    fn cu_lamleg(&mut self, b: StructureId, lp: &crate::cone::LamcParts, z: usize, end: TmId, kz: TmId, jj: usize) -> R<TmId> {
         let pij = self.cu_pi(b, jj + 1);
         let s = lp.steps[z][jj];
         let mut tz = s[4];
@@ -411,7 +411,7 @@ impl Checker {
     }
 
     /// α ≡ β for α, β : u → v into the cone b, from r_j : α ▹ π_j ≡ β ▹ π_j
-    pub(crate) fn cu_cell(&mut self, b: BrepId, al: TmId, be: TmId, r: &[TmId]) -> R<TmId> {
+    pub(crate) fn cu_cell(&mut self, b: StructureId, al: TmId, be: TmId, r: &[TmId]) -> R<TmId> {
         let ta = self.infer(al)?;
         let (_, u, v) = self.cell_parts(ta, "a cell into a cone")?;
         let n = r.len();
@@ -445,7 +445,7 @@ impl Checker {
 mod tests {
     use super::*;
 
-    fn setup(k: usize) -> R<(Checker, BrepId, Vec<TmId>, TyId)> {
+    fn setup(k: usize) -> R<(Checker, StructureId, Vec<TmId>, TyId)> {
         let mut ck = Checker::new();
         let star = ck.st.star;
         let mut legs = vec![];
@@ -454,7 +454,7 @@ mod tests {
             legs.push(ck.st.var(a));
         }
         let names: Vec<String> = (0..k).map(|i| format!("a{}", i)).collect();
-        let b = ck.cone_brep(&legs, &names)?;
+        let b = ck.cone_structure(&legs, &names)?;
         let l = ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
         let w = ck.st.fresh_var("W", star);
         let w = ck.st.var(w);

@@ -39,7 +39,7 @@ impl Checker {
         }
     }
 
-    pub(crate) fn tz_p(&mut self, c: TmId) -> R<(BrepId, TmId)> {
+    pub(crate) fn tz_p(&mut self, c: TmId) -> R<(StructureId, TmId)> {
         let (p, _, _) = self.pn(c, 2)?;
         match self.st.tmd(p) {
             Tm::Sg(SgK::Car(0), b, _) => Ok((*b, p)),
@@ -48,7 +48,7 @@ impl Checker {
     }
 
     /// the entries of P₂(C) at the arrow j (3 or 4)
-    fn tz_ent(&mut self, b: BrepId, j: usize) -> R<(Ent, usize, usize)> {
+    fn tz_ent(&mut self, b: StructureId, j: usize) -> R<(Ent, usize, usize)> {
         let (ix, iy, _) = self.ac_arrow_ends(b, j)?;
         let ups = self.sig_upsilon(b)?;
         Ok((Ent { x: ups[ix], y: ups[iy], f: ups[j] }, ix, iy))
@@ -455,7 +455,7 @@ impl Checker {
     }
 
     /// φ at the arrow j of P₂(L) in b, for a leg π
-    pub(crate) fn tz_leg(&mut self, b: BrepId, j: usize, pi: TmId) -> R<TmId> {
+    pub(crate) fn tz_leg(&mut self, b: StructureId, j: usize, pi: TmId) -> R<TmId> {
         let (e, _, _) = self.tz_ent(b, j)?;
         self.tz_phi(&e, pi)
     }

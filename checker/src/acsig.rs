@@ -594,7 +594,7 @@ impl Checker {
     }
 
     /// â_v := [T; A_v, p_v] and β_v : â_v ∘ υ_m ≡ p_v, for p_v : (W⃗, I ▸ A_v)
-    pub(crate) fn acs_tlift(&mut self, tb: BrepId, p: TmId) -> R<(TmId, TmId)> {
+    pub(crate) fn acs_tlift(&mut self, tb: StructureId, p: TmId) -> R<(TmId, TmId)> {
         let tp = self.infer(p)?;
         let (_, av) = self.io(tp)?;
         let ups = self.sig_upsilon(tb)?;
@@ -612,7 +612,7 @@ impl Checker {
     /// cells into a cone with arrows, given the components at j's ends: a leg's
     /// is c_j → c′_j, an arrow's c_f ; (m_x ▹ θ) → m_y ; c′_f. None while an
     /// end is not set.
-    pub(crate) fn ac_lamc_entry_ty(&mut self, b: BrepId, c: &[TmId], c2: &[TmId], m: &[Option<TmId>], j: usize) -> R<Option<TyId>> {
+    pub(crate) fn ac_lamc_entry_ty(&mut self, b: StructureId, c: &[TmId], c2: &[TmId], m: &[Option<TmId>], j: usize) -> R<Option<TyId>> {
         if self.cone_legs_at(b, j + 1).is_some() {
             let t = self.infer(c[j])?;
             return Ok(Some(self.st.arr(t, c[j], c2[j])));
@@ -629,7 +629,7 @@ impl Checker {
     /// the arrow component of the cone over T: â_f : â_y → â_x ; θ, as
     /// Cut(σ_f) moved along T's (unit) at [T; A_y, θ ∘ p_x] ≡ â_x ; θ
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn ac_arrow_comp(&mut self, tb: BrepId, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId) -> R<TmId> {
+    pub(crate) fn ac_arrow_comp(&mut self, tb: StructureId, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId) -> R<TmId> {
         let sg = self.ac_sigma(th, mx, my, cf, cf2, mf)?;
         let lt = false;
         // with KAC_LT: σ_f ends at the lift L_θ of θ's arrow, and U_θ enters only T's (unit) witness

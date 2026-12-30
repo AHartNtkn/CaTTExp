@@ -154,3 +154,9 @@ check "‖A‖₁ has the datum of trunc 1" (A : *) : comp(tt1s(A), d1(tt1(A))) 
 -- cjc3 is one, below a cell of type ≡, which has no part in the value of the type
 fail coh cn2 (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a b : f -> g) (r : a -> b)
   : cj2(tr2(cjc3(sy(p), sy(q), rf2(cj(p, q, a))), cjcc(p, q, a)), cjcc(p, q, b), cjm(sy(p), sy(q), cjm(p, q, r))) == r
+-- the same where the contraction or the value drops the part with the operation: a type ≡
+-- between objects, and the type of a contracted entry
+fail coh obj1 (x : *) : C2(x, x) == C2(x, x)
+fail coh obj3 (x : *) (y : *) (p : x == y) : C2(x, y) == C2(y, x)
+con mycon (x y : *) (f g : x -> y) (a b : f -> g) (e : a == b) : a == b := rf2(a)
+fail coh cn7 (x y : *) (f g : x -> y) (a b : f -> g) (E : a == b) (e : a == b) (R : e == mycon(E)) : a -> a

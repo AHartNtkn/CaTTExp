@@ -115,8 +115,9 @@ legs in another order than on the sheet.
   up with ∂w = ⟦u⟧ − ⟦t⟧ (§1.5: w = ∅ when ⟦t⟧ = ⟦u⟧, otherwise a bounded
   0/1 search that stops at two). That cell is the coherence's value, and
   (OP-inv)/(OP-ps) read it. `src/gray.rs`. The type may contain only
-  variables and coherences, at every depth (`op_free`; until 2026-12-30 the arguments
-  of a coherence of type ≡ were not looked at). The old two-case test (`sideG`
+  variables and coherences, at every depth. Over a context with cells of type ≡
+  `op_free_head` asks this of the context and the type before the contraction,
+  which drops parts of them (since 2026-12-30). The old two-case test (`sideG`
   of `Gray/SupportG ∅ ccV`) was compared with it over the corpus before it
   was removed on 2026-12-28: they agree wherever the old one accepts, and 11
   heads are accepted only by (coh!) (unused variables, whiskers beside an

@@ -26,7 +26,7 @@ So the entries c and m are a property of X, like s and ε, and each pair gives t
 
 ## Level 1
 
-*Vignette `187-the-first-truncation.ktt`. Every step is a checked term. The Rocq checker accepts 459 of the 461 items, and gave no answer in 60 seconds on two about lists of sets. No independent review yet.*
+*Vignette `187-the-first-truncation.ktt`. Every step is a checked term. The Rocq checker accepts 459 of the 461 items that have to be accepted, and gave no answer in 60 seconds on the other two, which are about lists of sets. The reviewer got an answer on all with a limit of 300 seconds.*
 
 At n = 1 the lemma is the same one level up. Let P₃(L) be the last object of parallel pairs a, b : f → g of 2-cells between arrows f, g : x → y. The entries are
 ```
@@ -40,7 +40,7 @@ and δ₁ : [⟦D¹⟧, L] → P₃(L) sends an arrow f to (1_f, 1_f).
 
 So ‖A‖₁ has the datum, and a map from A into an object with the datum extends to ‖A‖₁. Arrows of ‖A‖₁ stay directed.
 
-*A step that the rules forbid.* The first version of `gpar2` used a coherence whose type mentions a cell given by (con). The sheet's rule (§2, operation-free) excludes that at every depth. Rocq refused it and the native checker did not: it skipped the arguments of a coherence of type ≡, which have no part in the value. The step is rewritten without (con). The native checker now looks at these arguments too (`op_free` in `gray.rs`), and no other item of the vignettes changes verdict.
+*A step that the rules forbid.* The first version of `gpar2` used a coherence whose type mentions a cell given by (con). The sheet's rule (§2, operation-free) excludes that at every depth. Rocq refused it and the native checker did not: it skipped the arguments of a coherence of type ≡, which have no part in the value. The step is rewritten without (con). The review found two more places where the native checker missed an operation: a type ≡ between objects, and the type of a contracted entry. It now looks at the whole context and type before it contracts them (`op_free_head` in `check.rs`), and no other item of the vignettes changes verdict.
 
 **What is open.**
 - Limits of 1-truncated objects, uniqueness of maps out of ‖A‖₁, and n ≥ 2.

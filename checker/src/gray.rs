@@ -45,8 +45,6 @@ pub struct CtxInfo {
 }
 
 pub struct Gray {
-    /// terms that `op_free` has found operation-free
-    free: crate::fxmap::HashSet<TmId>,
     pub ctx_info: HashMap<CtxId, Rc<CtxInfo>>,
     pub tops: HashMap<TmId, Rc<TSet>>,
     pub coh_case: HashMap<HeadId, bool>,
@@ -209,7 +207,7 @@ fn chain_t(sg: bool, k: u32, hs: &[HomT]) -> TSet {
 
 impl Gray {
     pub fn new() -> Gray {
-        Gray { free: Default::default(), ctx_info: HashMap::new(), tops: HashMap::new(), coh_case: HashMap::new(), witness: HashMap::new(), refusal: HashMap::new(), two: HashMap::new(), calls: 0, search_nodes: 0 }
+        Gray { ctx_info: HashMap::new(), tops: HashMap::new(), coh_case: HashMap::new(), witness: HashMap::new(), refusal: HashMap::new(), two: HashMap::new(), calls: 0, search_nodes: 0 }
     }
 
     pub fn info(&mut self, st: &Store, c: CtxId) -> Rc<CtxInfo> {
@@ -268,13 +266,9 @@ impl Gray {
             // experimental (cohinv.rs): refl and a cell of type ≡ are
             // identities in 𝔉; a coherence over a mixed context has the
             // value of its contraction
-            Tm::Coh(h, rho) if matches!(st.tyd(st.heads.get(h).ty), Ty::Eqv(..)) => {
-                self.op_free(st, &rho)?;
-                vec![]
-            }
+            Tm::Coh(h, _) if matches!(st.tyd(st.heads.get(h).ty), Ty::Eqv(..)) => vec![],
             Tm::Coh(h, rho) if st.mixed.contains_key(&h) => {
                 let (h0, keep) = st.mixed[&h].clone();
-                self.op_free(st, &rho)?;
                 let rho0: Vec<TmId> = keep.iter().map(|&i| rho[i]).collect();
                 return self.top_coh(st, t, h0, rho0);
             }
@@ -284,27 +278,6 @@ impl Gray {
         let r = Rc::new(r);
         self.tops.insert(t, r.clone());
         Ok(r)
-    }
-
-    /// Operation-free (sheet §2): built from variables and coherences only, at
-    /// every depth. `top_s` calls it for the arguments that have no part in the
-    /// value: those of a coherence of type ≡, and the contracted ones.
-    fn op_free(&mut self, st: &Store, ts: &[TmId]) -> Result<(), String> {
-        let mut todo = ts.to_vec();
-        while let Some(t) = todo.pop() {
-            if !self.free.insert(t) {
-                continue;
-            }
-            match st.tmd(t) {
-                Tm::Lvl(_) => {}
-                Tm::Coh(_, rho) => todo.extend(rho),
-                _ => {
-                    self.free.clear();
-                    return Err("only variables and coherences may occur in a coherence's type".into());
-                }
-            }
-        }
-        Ok(())
     }
 
     fn top_coh(&mut self, st: &Store, t: TmId, h: HeadId, rho: Vec<TmId>) -> Result<Rc<TSet>, String> {

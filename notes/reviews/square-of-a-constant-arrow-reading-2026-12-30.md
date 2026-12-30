@@ -56,3 +56,7 @@ I did not write the full derivation of sc_SQn. That is M-1.
 |---|---|---|
 | M-1 | The justification of sc_SQn by §2 does not apply (k is a middle factor; J′ is a source). Replace `coh sc_SQn` by (nat) at the signature above, with the point by (con) at ≡, and correct §6 item 1 | "Derive the coherence rule's equations" |
 | M-2 | Audit script: include `prelude.ktt` and `core.ktt`, count `->[n]` gaps as factors, count built-in arrows such as `ups(I; i)` in `dmv`/`gmv`, count `->` cells with compound sources, follow chains of contractions | same |
+
+**Update (2026-12-30, by the owner of M-1 and M-2). Both are done.**
+- M-1: vignette 172 derives `sc_SQn` by (nat) at the signature above, as proposed. The point at 1_σ is `sq_pt`; it uses `sq_B6`, which is (con) at each ≡ between the ends of j and w. The derivation is accepted by the native checker and has not been read by a second person. The equations of (coh) that it uses are in the restricted set according to the audit script.
+- M-2: the script reads `prelude.ktt` and `core.ktt`, counts gaps and the arrow i in `dmv`, counts `->` cells with compound sources, follows chains of contractions, and puts a cell between cells in the hom of its ends. On the version with `coh sc_SQn` it lists that equation. Now it lists only `unitBeside3` (vignette 124), where the arrow k is not used by the equation.

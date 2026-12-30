@@ -9,3 +9,16 @@ coh comp (A B : *) (u : A -> B) (C : *) (v : B -> C) : A -> C
 let L (X : *) : * := Core(X)
 let L (Y : *) : * := Core(Y)
 check "two is still the first one" (X Y : *) (f : X -> Y) : X -> Top := two(f, bang(Y))
+-- The names of the entries of a signature count too. `let` items cannot be
+-- marked `fail`, so this is shown with a new name: S and S' differ in them only
+let S (A B : *) : * := Last{ (X : *) (a : X -> A) (b : X -> B) }
+let S' (A B : *) : * := Last{ (X : *) (b : X -> A) (a : X -> B) }
+check "a is the first leg of S" (A B : *) : S(A, B) -> A := ups(S(A, B); a)
+check "and the second leg of S'" (A B : *) : S'(A, B) -> B := ups(S'(A, B); a)
+-- a contraction defines two names, and is refused if one of them is taken
+con M (x : *) (y : *) (f : x -> y) (g : x -> y) (h : f == g) : g == f := refl(f)
+fail con M (x : *) (y : *) (f : x -> y) (g : x -> y) (h : f == g) : g == f := refl(f)
+let N_beta (x : *) : x -> x := id(x)
+fail con N (x : *) (y : *) (f : x -> y) (g : x -> y) (h : f == g) : g == f := refl(f)
+coh N (x y : *) (f : x -> y) (z : *) (g : y -> z) : x -> z
+check "N was not defined by the refused contraction" (x y : *) (f : x -> y) : x -> y := N(f, id(y))

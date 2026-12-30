@@ -32,7 +32,7 @@ pub enum Def {
 /// The names that an expression for a signature gives to its entries. Signatures
 /// that differ in these names only are one term, so the names belong to the
 /// expression.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum EntryNames {
     List(Vec<String>),
     /// those of the argument for this parameter of the `let`
@@ -4141,12 +4141,7 @@ impl Elab {
     fn define(&mut self, name: &str, d: Def) -> R<()> {
         if let Some(old) = self.defs.get(name).cloned() {
             if !self.same_def(&old, &d) {
-                // not a verdict of the kernel, so not for the second check
-                (self.pending_head, self.pending_check, self.pending_reject) = (None, None, None);
-                return Err(match self.def_file.get(name) {
-                    Some(f) if *f != self.file => format!("{} is already defined, in {}; a name has one meaning, so give this one another name", name, f),
-                    _ => format!("{} is already defined in this file; a name has one meaning, so give this one another name", name),
-                });
+                return Err(self.taken(name));
             }
         }
         self.def_file.insert(name.to_string(), self.file.clone());
@@ -4154,12 +4149,30 @@ impl Elab {
         Ok(())
     }
 
+    /// The refusal of a name that has a meaning. It is not a verdict of the
+    /// kernel, so nothing of the item goes to the second check
+    fn taken(&mut self, name: &str) -> String {
+        (self.pending_head, self.pending_check, self.pending_reject) = (None, None, None);
+        match self.def_file.get(name) {
+            Some(f) if *f != self.file => format!("{} is already defined, in {}; a name has one meaning, so give this one another name", name, f),
+            _ => format!("{} is already defined in this file; a name has one meaning, so give this one another name", name),
+        }
+    }
+
     /// Do two definitions agree, up to the names of the parameters?
     fn same_def(&mut self, a: &Def, b: &Def) -> bool {
         match (a, b) {
             (Def::Head { head: h, explicit: e }, Def::Head { head: h2, explicit: e2 }) => h == h2 && e == e2,
-            (Def::Let { params: p, explicit: e, body: t, .. }, Def::Let { params: q, explicit: e2, body: u, .. }) => {
+            (Def::Let { params: p, explicit: e, body: t, names: l }, Def::Let { params: q, explicit: e2, body: u, names: l2 }) => {
                 if p.len() != q.len() || e != e2 {
+                    return false;
+                }
+                // the entries of a signature have names too
+                let l = match l {
+                    Some(EntryNames::Of(v)) => p.iter().position(|x| x == v).map(|i| EntryNames::Of(q[i])),
+                    _ => l.clone(),
+                };
+                if l != *l2 {
                     return false;
                 }
                 let mut m = HashMap::new();
@@ -4527,6 +4540,13 @@ impl Elab {
             return Err(format!("(con): p must have type C[u, refl u] = {}, but it has type {}", self.ck.pp_ty(ad), self.ck.pp_ty(ptt)));
         }
         let ex = self.locally_maximal(vs);
+        // each `con` is a new operation symbol with its β, so both names have
+        // to be free, also if the same `con` is written again
+        for n in [name.to_string(), format!("{}_beta", name)] {
+            if self.defs.contains_key(&n) {
+                return Err(self.taken(&n));
+            }
+        }
         let g = self.register_prim(name, vs, ex, a)?;
         // (con-β) over Γ: J[Γ, u, refl u] ≡ p
         let o = match self.ck.st.tmd(g).clone() { Tm::Opq(o, _) => o, _ => unreachable!() };

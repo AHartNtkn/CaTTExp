@@ -1,5 +1,7 @@
 # From the kernel with marks to the kernel with ≡
 
+> **This note is about an earlier kernel**, which had a judgment for marks. In the present kernel invertibility is data, given by cells of type t ≡ u (`spec/03-invertible-cells.md`). It is called (M) below, and the kernel with ≡ is (P).
+
 *2026-12-23, ledger S101. By "Verify the repaired inner interchange proof". The direction that `kernel-without-marks-rules.md` §5.3 leaves open. [argued. **Checked 2026-12-23**, `reviews/marks-to-equiv-check-2026-12-23.md`: Theorems 1–3 hold after repairs K1–K5, which are applied here.]*
 
 (M) is the present kernel, with t⁻ˡ depending on t alone. (P) is the kernel of `kernel-without-marks.md` §1.1. "Plain" is as in `kernel-without-marks-rules.md` §5.1. A *destructor* is t⁻ˡ, t⁻ʳ, λ_t or ρ_t. A term t is **keyed**, for a mark Q, if a destructor of t occurs in the derivation, or if t fills a place where a former of (P) holds an element of Q(t) that the raw term of (M) does not show. The places are:

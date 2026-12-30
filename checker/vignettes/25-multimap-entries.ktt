@@ -1,8 +1,8 @@
 -- Vignette 25. Multimap operations in positive contexts (spec §9.3 E2;
 -- ledger S77(p), native half): an entry (S₁, …, S_k ▸ X) whose inputs are
--- sources. Formation, recursion, Λ on maps and η (BREP-intro and BREP-η
--- hold for any positive Δ), the cone rule (S77(p)), and list apices
--- lst(W₁, …, W_k) for Λ and β (spec §9.3 E1) for the old former Mu: the
+-- sources. Formation, recursion, Λ on maps and η (which
+-- hold for any first signature), the cone rule (S77(p)), and list apices
+-- lst(W₁, …, W_k) for Λ and β (spec §9.3 E1): the
 -- generic model's multimap operation and β at it. For limits a list apex is
 -- refused (S169): the sheet has (lift) at an object only, and vignette 112
 -- derives the maps from a list. So every item below that maps a list into a
@@ -10,15 +10,15 @@
 import "prelude.ktt"
 
 let top := Lim{ | }
-let LU (U : *) := Mu{ (X : *) (nil : top -> X) (cons : (X, U |> X)) }
+let LU (U : *) := First{ (X : *) (nil : top -> X) (cons : (X, U |> X)) }
 check "a multimap operation in Δ" (U : *) : * := LU(U)
 check "recursion out of it" (U C : *) (n : top -> C) (c : (C, U |> C)) : LU(U) -> C := rec(LU(U); C, n, c)
 fail "a model entry must be the multimap" (U C : *) (n : top -> C) (c : C -> C) : LU(U) -> C := rec(LU(U); C, n, c)
-fail "the target must be X" (U : *) : * := Mu{ (X : *) (o : (X, U |> U)) }
-fail "an input must be a source (no X in a cotensor's exponent)" (U : *) : * := Mu{ (X : *) (o : (lres(X, U), U |> X)) }
-let BT := Mu{ (X : *) (leaf : top -> X) (node : (X, X |> X)) }
+fail "the target must be X" (U : *) : * := First{ (X : *) (o : (X, U |> U)) }
+fail "an input must be a source (no X in a cotensor's exponent)" (U : *) : * := First{ (X : *) (o : (lres(X, U), U |> X)) }
+let BT := First{ (X : *) (leaf : top -> X) (node : (X, X |> X)) }
 check "X in two slots" (C : *) (l : top -> C) (n : (C, C |> C)) : BT -> C := rec(BT; C, l, n)
-let Nul := Mu{ (X : *) (z : ( |> X)) }
+let Nul := First{ (X : *) (z : ( |> X)) }
 check "a nullary multimap operation" (C : *) (z : ( |> C)) : Nul -> C := rec(Nul; C, z)
 -- the cone rule at a multimap entry (S77(p)): the structure cell at
 -- m : (S₁, …, S_k ▸ X) is mcomp(h; σ_m) ⇒ mcomp(τ_m; S₁(h), …, S_k(h)),
@@ -41,7 +41,7 @@ fail "the multimap structure cell must be inv" (C D : *) (z : ( |> C)) (z' : ( |
     (cz : mcomp(h; z) -> z')
   : comp(rec(Nul; C, z), h) -> rec(Nul; D, z')
   := cone(Nul; C, z; D, z'; h; cz)
--- review of PR 1102, F1: BREP-intro and BREP-η hold for any positive Δ,
+-- review of PR 1102, F1: Λ and η hold for any first signature,
 -- so η over this Δ is accepted (a multimap entry does not block it)
 check "η over a Δ with a multimap entry" (U : *)
   : Lam(LU(U); LU(U); comp(id(LU(U)), rec(LU(U); X, nil, cons))) -> id(LU(U)) := eta(LU(U); id(LU(U)))
@@ -150,7 +150,7 @@ fail "β at an arrow with a list apex: the wrong component" (P Q A B C : *) (F :
 
 -- O2 (review of PR 1116): a cell variable over a multimap operation. Its
 -- source ⟪X, X⟫ is a positive source, as in Agda's INIT positivity.
-let Mo := Mu{ (X : *) (op : (X, X |> X)) (c : op -> op) }
+let Mo := First{ (X : *) (op : (X, X |> X)) (c : op -> op) }
 check "a cell variable over a multimap operation" : * := Mo
 check "recursion out of it" (C : *) (o : (C, C |> C)) (d : o -> o) : Mo -> C := rec(Mo; C, o, d)
 fail "the model's cell must lie over the multimap" (C : *) (o : (C, C |> C)) (d : id(C) -> id(C)) : Mo -> C := rec(Mo; C, o, d)

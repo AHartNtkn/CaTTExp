@@ -6,7 +6,7 @@
 
 **§§2–5 hold, relative to Theorem R, with one repair (R1) and two precisions (R2, R3).** The input that the author asks to have audited is true: Theorem R interprets a binder on its semantic data and not on its syntax.
 
-**Scope.** The hypothesis P has a declared mark that carries data. Since 2026-12-23 (S97) such marks are not in the kernel but in the extension of `declared-marks-extension.md`. So:
+**Scope.** The hypothesis P has a declared mark that carries data. Since 2026-12-23 (S97) such marks are not in the kernel but in the extension of `archive/declared-marks-extension.md`. So:
 
 | Kernel | What the note shows |
 |---|---|
@@ -89,4 +89,4 @@ What the result rests on: Theorem R in D with its hypotheses, and Theorem 9.5′
 
 1. In the note: the scope is now the extension of S97 (its first claim cites user schemes in spec §3.9), and R1.
 2. Ledger E28: the separation, its scope, Proposition 2, and the open case.
-3. `declared-marks-extension.md` could say that with declared marks (G-abs) is independent of the other rules.
+3. `archive/declared-marks-extension.md` could say that with declared marks (G-abs) is independent of the other rules.

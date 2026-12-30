@@ -1,4 +1,4 @@
-# Independent check of `fixed-marks-kernel.md`: the fixed list of marks and (FIB-coind)
+# Independent check of `archive/fixed-marks-kernel.md`: the fixed list of marks and (FIB-coind)
 
 *2026-12-23, ledger S97. By "Check the strict inner interchange proof", at the coordinator's request. Read at main `da1308b9`: the note, spec §§3.9, 6.8, 9.1–9.4, `mark-schemes.md` §§9.2, 9.5, `former-certificates.md`, `k-core-inputs.md`, `collage-rule.md` §4.1, `inv-certificates-uses.md`. By hand, argument level.*
 

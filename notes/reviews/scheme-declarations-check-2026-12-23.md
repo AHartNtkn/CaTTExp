@@ -1,4 +1,4 @@
-# Check of `scheme-declarations.md` §§3 and 5 (S35)
+# Check of `archive/scheme-declarations.md` §§3 and 5 (S35)
 
 *2026-12-23, thread "Get the groupoid core by comprehension", independent reader. Argument level.*
 

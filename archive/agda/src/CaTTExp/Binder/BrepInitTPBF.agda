@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- S52(b4): type preservation on the binder-free fragment
--- (notes/brep-type-preservation.md, proof plan step 1). For INIT over
+-- (notes/archive/brep-type-preservation.md, proof plan step 1). For INIT over
 -- a base β (`initSig β`, plain CaTT side condition, marks by rule MARK)
 -- and BREP with BrepCoh over the base with the translated constant
 -- types (`cohSig (cbase) shape`): a derivation of a context, type, term

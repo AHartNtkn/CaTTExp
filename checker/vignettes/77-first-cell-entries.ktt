@@ -1,14 +1,13 @@
 -- Vignette 77. First structures with cell entries (slice 5, step 4)
--- A Mu{…} whose cell entries run between points with fixed sources is a
--- first structure by default: β on cells at a cell entry, the cone rule's
+-- Cell entries that run between points with fixed sources: β on cells at a cell entry, the cone rule's
 -- component at a cell entry and rw inside a model with cell entries are
--- built from (nat), (unit) and coherence heads, with no Lim/Mu reads.
+-- built from (nat), (unit) and coherence heads.
 import "prelude.ktt"
 
 let top := Lim{ | }
 -- the walking arrow, and a pair of parallel cells
-let D1 := Mu{ (X : *) (s t : top -> X) (a : s -> t) }
-let P2 := Mu{ (X : *) (s t : top -> X) (a a2 : s -> t) }
+let D1 := First{ (X : *) (s t : top -> X) (a : s -> t) }
+let P2 := First{ (X : *) (s t : top -> X) (a a2 : s -> t) }
 let s0 : top -> D1 := Lam(D1; top; s)
 let t0 : top -> D1 := Lam(D1; top; t)
 let a0 : s0 -> t0 := LamC(D1; top; a)

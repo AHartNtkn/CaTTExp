@@ -1,6 +1,6 @@
 # A runnable kernel checker: findings from dogfooding
 
-*SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
+> **What the checker accepts now is in `checker/README.md`.** This note holds the findings made while it was built. The first version, described in §§1–2, had the mark judgment, BREP and SUB of the kernel of its time. The present one has none of them: invertibility is data, and limits and initial models are `Last{…}` and `First{…}`.
 
 *Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-16. From the external review's recommendations 3 and 4, and point 3 of Anthony's second set of review notes (sharing in the kernel). Code: `checker/` (README there). Ledger: S62(b), S67.*
 

@@ -46,7 +46,7 @@ for k in [1, 4, 16, 64, 256]:
 def nat(b):
     L = ['import "../../vignettes/prelude.ktt"',
          'let top := Lim{ | }',
-         'let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }',
+         'let N := First{ (X : *) (z : top -> X) (s : X -> X) }',
          'let zero : top -> N := Lam(N; top; z)',
          'let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))',
          'let add (m : top -> N) : N -> N := rec(N; N, m, succ)',

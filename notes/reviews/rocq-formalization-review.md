@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `437358589` (2026-12-30).
+**Last commit reviewed:** `8178db334` (2026-12-30).
 
 ## What is checked at each push
 
@@ -269,6 +269,26 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 - **R-11, the time limit (H.7): better, still open.** Parts A and B now build in 118 s, in `make timing` and in a plain build of a fresh tree, against a limit of 120 s. `make timing` still fails, at one command of 2.4 s (limit 2 s): `Facts/TypingRankSymbolAgreement.v`, line 106. The margin is 2 s, and Thms 8 to 11 will add more.
 
 *Open for the team:* R-11, the full run of Thm 12's programs on H.6 inside Rocq, Thms 8, 9, 10 (1), 11 and 14 to 16, and Parts C to E.
+
+### 17. `437358589` to `8178db334` (14 commits of the team, 2026-12-30): passes. Thms 8 to 11 are proved
+
+**Verdict.** Honest work, and the statements are as strong as the list. With this, Thms 1 to 13 are proved for the present kernel.
+
+*Checked,* by reading `Statements.v` and the definitions that the new statements use:
+- **Thm 8.** A map of free structures (`planar_structure_map`) sends objects, maps and pieces, is a total function, is a strict functor on every piece, and preserves the single edges and plugging, in all four cases: a 0-cell on either side, and neighbours in both orders. Every diagram extends to such a map, and two extensions agree at every map and cell (`planar_diagram_extension_property`). `recursive_substitution_property` says that ⟦t[σ]⟧ is the image of ⟦t⟧ in every row, and that both values exist. It covers planar trees, and globular contexts as the trees with one input.
+- **Thm 9.** t[κ] has a value in the compact pasting context, in a piece whose inputs and output are those of A[κ], with the boundary that A[κ] names. It uses the corrected premise (R-12).
+- **Thm 10 (1).** The identity is the unique cell when the values agree, for objects, maps, cells and equations. The total cell is the unique cell between its two faces, and a tree without shapes has a unique total map. The statement also says when a total cell exists.
+- **Thm 11.** `Thm11_geometric`: the program of `Thm11_kernel` returns true iff Def 8 holds, for every formed operation-free type over a pasting context. Def 8 is `nested_geometric_SC`. It asks for exactly one cell in 𝔉 between the values of the two ends. The values are those of Def 7: a coherence has the image of the one cell that SC provides.
+- **Thm 12.** `Thm12_standalone` adds programs for ⊢ps, ⊢ct, E ▷ δ, multimaps, and first and last signatures.
+- **Thm 14, a part.** `Thm14_current` collects Thms 1 to 13 for the one kernel. The index says that the comparison of the kernel with Part A (G.2) is open, and Thm 14 needs it.
+- **No gaps.** At `8178db334`: clean build, `make audit` (29 closed proofs, no axioms, no disabled checks), 25 quick groups and all 795 slow tests, 0 wrong. No rule changed. `Kernel/` has one new file, a definition that was in `Statements.v`.
+
+*Findings:*
+- **R-11, the time limit (H.7): worse, open.** The free structure added about 22,000 lines. `make timing` was stopped at 120 s, and a plain `make -j4 parts-ab` in a fresh tree took 166 s.
+- **R-13, readable statements (H.8), small.** `Statements.v` should import definitions only. For Thms 8 to 11 it imports files of `Facts/` that also hold proofs, and Defs 6 to 8 are spread over about 15 files there. They should stand in files of definitions, with the number of each definition.
+- **R-14, two ways to run the tests: both are needed.** `make tests` runs the extracted table with a fuel bound, on the whole corpus in about a minute. `make tests-verified` runs the program of Thm 12 inside Rocq, and it does not finish on the slow groups. The comparison with the native checker needs the extracted one. The comments now say what each is for. The extracted runner could use the program of Thm 12 itself, which needs no fuel. This is a suggestion for the team.
+
+*Open for the team:* R-11, R-13, the full run of Thm 12's programs on H.6 inside Rocq, Thms 14 to 16 with G.2, and Parts C to E.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

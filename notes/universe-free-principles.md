@@ -1,6 +1,6 @@
 # Closing the universe-free rule list (F10)
 
-> **Current state (2026-12-16):** INIT is no longer a primitive; the one binding former is BREP and INIT is derived from it (`binder-representability.md` Proposition B.1). Current statement: `spec/09-ordinary-math.md` §9.2–9.3; decision in `design-decisions.md` §13. The text below is the research record and may describe superseded designs.
+> **This note is about an earlier kernel**, in which INIT was a primitive. The present kernel has one rule for first and last structures (`spec/09-ordinary-math.md` §§9.2–9.3). The text below is the research record.
 
 *Design notes, 2026-11-21. Owner: thread "Replace ad hoc rules with general principles" (ledger F10). Companion to `ordinary-math.md` (where every rule discussed here was introduced) and `spec/09-ordinary-math.md`. Fixed constraints: no universes; universal properties witnessed by cells; rule classes in the style of published CaTT variants; most general version first. Anthony's additional direction (2026-11-21): impredicative definitions do not need an explicit universe (System F), and an adaptation of (co)end calculus is welcome.*
 

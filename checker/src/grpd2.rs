@@ -1,4 +1,4 @@
-//! Rebuild item 2, second slice: use₁ at level 2 from the grpd₁ datum,
+//! Use₁ at level 2 from the grpd₁ datum,
 //! through the cell after I (`notes/checker-use1-higher-levels.md`).
 //!
 //! For θ : a → b with a, b : f → g in the last gap of (W⃗ ▸ C), C with the
@@ -27,7 +27,7 @@
 //! λ′ ; (λ ; θ ; ρ) ; ρ′ ≡ θ                              UNIT
 //! ```
 //!
-//! The label is read nowhere for θ. The same derivation is written in the
+//! The same derivation is written in the
 //! surface in vignette 74.
 
 use crate::check::Checker;
@@ -93,7 +93,7 @@ impl Checker {
     /// a map type as the generic ≡ heads (esym, etr, refl) read it: a
     /// multimap (W⃗ ▸ C) is a map out of the list object (S1′), lst(W⃗) → C,
     /// so that an ≡ over it has one spelling whether it is built here or
-    /// inside a unary head instantiated at lst(W⃗) (slice 2, list apexes)
+    /// inside a unary head instantiated at lst(W⃗) (list apexes)
     pub(crate) fn io_eq(&mut self, mt: TyId) -> R<(Vec<TmId>, TmId)> {
         match self.st.tyd(mt).clone() {
             Ty::Arr(a, x, z) if a == self.st.star => Ok((vec![x], z)),

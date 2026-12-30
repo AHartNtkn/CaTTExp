@@ -12,14 +12,14 @@ For functors f : X → B and g : Y → B the lax comma X ↓ Y is X ×_B [D¹, B
 
 - For (∞,1)-categories, p is exponentiable iff for every arrow a : u → u′ of U and every factorisation p(a) = g ∘ f, the ∞-category of factorisations of a over (f, g) is weakly contractible (Conduché, Giraud; Ayala and Francis, *Fibrations of ∞-categories*, arXiv:1702.02681, Lemma 1.11).
 - Discrete Conduché functors of (∞,ω)-categories are exponentiable. These are the functors right orthogonal to Dᵏ⁺¹ → Dᵏ and to the compositions Dᵏ → Dᵏ ⊔_{Dⁱ} Dᵏ, i < k (Loubaton, arXiv:2406.05425, Theorem 2.2.2.10).
-- Cocartesian and cartesian fibrations are exponentiable (Loubaton, same paper, §3.2.3; Gepner and Heine, *Colimits in oriented category theory*, arXiv:2608.02592, Theorem 1.8.11).
+- Cocartesian and cartesian fibrations are exponentiable (Gepner and Heine, *Colimits in oriented category theory*, arXiv:2608.02592, Theorem 4.7.3; for marked categories Loubaton, arXiv:2406.05425, Theorem 3.2.3.15).
+- p is exponentiable iff for every globular sum S and every S → B, the pullback U ×_B S is the colimit of the pullbacks of U to the discs of S (Gepner and Heine, same paper, Proposition 4.7.6). So the condition concerns only the composition of cells.
 - Exponentiable functors are closed under composition and pullback.
 - {0 < 2} → [2] is not exponentiable. The functor {0 < 2} → [2] is also U → U ↓ B for p the identity of D¹.
-- If p is exponentiable, then for every globular sum S over B the pullback U ×_B S is the colimit of the pullbacks of U to the discs of S.
 
 ## Questions
 
-1. **Characterise the exponentiable functors of (∞,ω)-categories by a condition on cells.** Is the last condition above sufficient? Is it enough to ask it for sums of two discs? State it as a contractibility condition on factorisations of a k-cell of U along i-cells, for i < k, that gives the known one for (∞,1)-categories.
+1. **Characterise the exponentiable functors of (∞,ω)-categories by factorisations of cells.** Find a condition of this form, for all 0 ≤ i < k at once: for every k-cell a of U and every way to write p(a) as a composite of two k-cells of B along an i-cell, a certain space or (∞,ω)-category of factorisations of a over it is contractible. The condition should be equivalent to exponentiability, and give the known one for (∞,1)-categories. Say what the morphisms between two factorisations are when U has directed cells above dimension i. In particular, is it enough to ask the condition on globular sums above for sums of two discs D^j ⊔_{Dⁱ} Dᵏ?
 2. **Construct the right adjoint from fibrations.** Let p : U → B be exponentiable and C an (∞,ω)-category. Give a construction of the (∞,ω)-category Z → B with Map_{/B}(W, Z) ≃ Map(W ×_B U, C) that uses only:
    - finite limits, and [D¹, –];
    - the right adjoints to pullback along cocartesian and cartesian fibrations;

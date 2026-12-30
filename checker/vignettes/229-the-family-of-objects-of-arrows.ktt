@@ -1,10 +1,10 @@
--- Vignette 217 (S94, S74, sheet §§8, 9, (T-hom-pt)). The family C, [I, C], [I, [I, C]], ... as one
+-- Vignette 229 (S94, S74, sheet §§8, 9, (T-hom-pt)). The family C, [I, C], [I, [I, C]], ... as one
 -- object TQ(C) with a map qQ(C) to N. ZF is one signature: a base X with a point z over C and a
 -- map d : Core(X) -> X, whose value at x is the object of arrows of the fibre over x. TQ is the
 -- pullback of its total object along N -> X. That map comes from recursion into Core(X):
 --   d lifts to Core(X), because Core(X) carries its own inverse k of can (dC);
 --   z lifts, because the terminal object has such a k (kT0, kc, ck), by (prod) with no factors.
--- Vignette 207 uses such a family. Its data of the shift are built in vignettes 218 to 221.
+-- Vignette 207 uses such a family. Its data of the shift are built in vignettes 230 to 233.
 import "186-truncations-of-an-object.ktt"
 import "core"
 let I := Interval()

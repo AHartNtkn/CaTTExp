@@ -1,9 +1,9 @@
--- Vignette 219 (S94, S74, sheet §§6, 8, 9, (T-hom-pt)). Let T be the pullback of s : E -> K along
+-- Vignette 231 (S94, S74, sheet §§6, 8, 9, (T-hom-pt)). Let T be the pullback of s : E -> K along
 -- g : N -> K, with N 0-truncated. An arrow of T is constant in N, so it is a point of N with an arrow
 -- of E over it. AA(E, K, s) is the object of arrows of E over a point of K, Z its pullback along g.
 --   RZ : rres(T, I) -> Z, ZR : Z -> rres(T, I), ZZ : ZR;RZ == id(Z)
 -- The other composite is not needed.
-import "218-pullbacks-along-maps-of-sets.ktt"
+import "230-pullbacks-along-maps-of-sets.ktt"
 -- Part 1: a multimap (V, I |> N) does not depend on I
 coh cp1 (P T : *) (x : ( |> P)) (f g : P -> T) (c : f == g) : mcomp(f; x) == mcomp(g; x)
 coh cp2 (P T : *) (f : P -> T) (x y : ( |> P)) (c : x == y) : mcomp(f; x) == mcomp(f; y)

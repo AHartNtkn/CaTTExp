@@ -1,10 +1,10 @@
--- Vignette 222 (S94, S74, sheet §§8, 9, 11, (T-hom-pt)). Vignette 221 with its hypothesis stated
+-- Vignette 234 (S94, S74, sheet §§8, 9, 11, (T-hom-pt)). Vignette 233 with its hypothesis stated
 -- about C. If the homs of C between points Core(C) -> C are 0-truncated (c, m, as in vignette 205
 -- with W the terminal object), so are the homs between points of every T_n, where T_0 = C and
 -- T_(n+1) = [I, T_n] (cCb, mCb).
 --   crn : a point of T_n has a first corner, a point of C. For n = 0 it is the point itself (crz)
-import "221-homs-at-points-of-iterated-arrows.ktt"
--- Part 1: maps out of G over N by recursion, and their value over 0. In cases (vignette 220) the
+import "233-homs-at-points-of-iterated-arrows.ktt"
+-- Part 1: maps out of G over N by recursion, and their value over 0. In cases (vignette 232) the
 -- value over the successor does not use the value before it
 let rs1 (G : *) (nu : G -> N) (H : *) (v0 : CC(G, T0, N, nu, zNo) -> H) (vs : CC(G, PiN(G, H, nu), N, nu, comp(px(G, N, nu, H), nS)) -> H) : PiN(G, H, nu) -> PiN(G, H, nu) := pl(G, N, nu, H, PiN(G, H, nu), comp(px(G, N, nu, H), nS), vs)
 let rs0 (G : *) (nu : G -> N) (H : *) (v0 : CC(G, T0, N, nu, zNo) -> H) (vs : CC(G, PiN(G, H, nu), N, nu, comp(px(G, N, nu, H), nS)) -> H) : T0 -> PiN(G, H, nu) := pl(G, N, nu, H, T0, zNo, v0)

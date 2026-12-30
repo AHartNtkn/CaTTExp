@@ -1,8 +1,8 @@
--- Vignette 218 (S94, S74, sheet §§8, 9, (T-hom-pt)). Pullbacks Ps(M, T, N, s, q) of q : T -> N
+-- Vignette 230 (S94, S74, sheet §§8, 9, (T-hom-pt)). Pullbacks Ps(M, T, N, s, q) of q : T -> N
 -- along s : M -> N, for a 0-truncated N and an s with a retraction.
 --   pm, lff, laE : the leg to T is monic for ==, and full and faithful up to dimension 2
 --   paste        : (E x_X K) x_K N == E x_X N
-import "217-the-family-of-objects-of-arrows.ktt"
+import "229-the-family-of-objects-of-arrows.ktt"
 import "199-trunc-0-gives-trunc-1.ktt"
 -- Part 1: a pullback along a map s of sets with s;r == id is full and faithful over T
 coh hdm (x y : *) (m h : x -> y) (c : m == h) : refl(h) == tr(sy(c), c)

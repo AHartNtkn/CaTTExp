@@ -9,7 +9,7 @@
 -- == (eqD).
 --   indC, indM : induction over N for two arrows and two 2-cells out of an object nu : E -> N
 --   stC, stM   : the successor step at any V, from cRk and mRk of vignette 205
--- The family for (T-hom-pt), T_n = the maps from the n-cube to C, is in vignettes 217 to 222.
+-- The family for (T-hom-pt), T_n = the maps from the n-cube to C, is in vignettes 229 to 234.
 import "206-two-steps-of-homs-at-points.ktt"
 let zN : T0 -> N := ups(N; z)
 let sN' : N -> N := ups(N; s)

@@ -1,8 +1,8 @@
--- Vignette 220 (S94, S74, sheet §§6, 9, 11, (T-hom-pt)). Two tools for the points over successors.
+-- Vignette 232 (S94, S74, sheet §§6, 9, 11, (T-hom-pt)). Two tools for the points over successors.
 --   cases, casesE : a map out of any G over N, given over 0 and over the successors, and its value
 --                   over the successors
 --   coL, coLi     : a retract V of a core is a groupoid, so maps from V to Y lift to Core(Y)
-import "219-arrows-of-a-pullback-over-a-set.ktt"
+import "231-arrows-of-a-pullback-over-a-set.ktt"
 -- Part 1: a map h by cases on N, out of G over N: v0 on the part over 0 and g on the part over the
 -- successors. It is the value at n of a map N -> Pi(nu, H) defined by recursion
 -- the name Pi is used again in vignette 193

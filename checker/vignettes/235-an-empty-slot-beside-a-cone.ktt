@@ -1,8 +1,8 @@
--- Vignette 223. A last object with multimaps out of (W, J) and an equation between them. The
+-- Vignette 235. A last object with multimaps out of (W, J) and an equation between them. The
 -- carrier W is one input of a and b, and J is another that stays empty (`_`). (lift), its cells and
 -- (unit) whisker the equation along a map into W only, so the input J keeps no map. kcheck
 -- refused this before 2026-12-30 with "an empty slot `_` stands only among the arguments of mcomp";
--- the Rocq table always accepted it. Vignette 219 uses it.
+-- the Rocq table always accepted it. Vignette 231 uses it.
 import "core"
 let Eq2 (E J : *) := Last{ (W : *) (a b : (W, J |> E)) (o : a == b) }
 let mk2 (E J : *) (V : *) (a b : (V, J |> E)) (o : a == b) : V -> Eq2(E, J) := liftS(Eq2(E, J); V, a, b, o; W)

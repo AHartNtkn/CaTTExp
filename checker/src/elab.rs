@@ -3668,6 +3668,15 @@ impl Elab {
         let after: String = src.lines().filter(|l| !l.starts_with("coh ab0 ")).map(|l| l.replace("->[0]", "->").replace("; before)", ")").replace("ab0(", "abs(") + "\n").collect();
         let l = self.lemmas(&after, "over.ktt", &["after.LET1", "after.LET1I"])?;
         self.ck.core.extend(l);
+        // for the clause of (eqv), in the last gap and in the first
+        if self.ck.st.opqs.iter().any(|o| o.prim && o.name == "eqv") {
+            let src = include_str!("canon/eqv.ktt");
+            let l = self.lemmas(&src.replace("~>", "->"), "eqv.ktt", &["last.K"])?;
+            self.ck.core.extend(l);
+            let first: String = src.lines().filter(|l| !l.starts_with("coh mM ") && !l.starts_with("coh mrA ")).map(|l| l.replace("mM(", "vcomp(").replace("mrA(", "refl(").replace("~>", "->[0]") + "\n").collect();
+            let l = self.lemmas(&first, "eqv.ktt", &["first.K"])?;
+            self.ck.core.extend(l);
+        }
         Ok(())
     }
 

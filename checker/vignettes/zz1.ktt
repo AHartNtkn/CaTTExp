@@ -1,0 +1,39 @@
+import "217-canon-winding.ktt"
+-- a structure with a point, a map and a loop at s(x)
+let U := First{ (X : *) (x : T0 -> X) (s : X -> X) (r : comp(x, s) == comp(x, s)) }
+let UX := car(U; X)
+let ux := ups(U; x)
+let us := ups(U; s)
+let ur := ups(U; r)
+let xc := ups(CIRC; x)
+let l0 : comp(xc, id(S1)) == comp(xc, id(S1)) := tr(ruE(xc), tr(tr(rr, rr), sy(ruE(xc))))
+let f := liftS(U; S1, xc, id(S1), l0; X)
+let fx := liftS(U; S1, xc, id(S1), l0; x)
+let fs := liftS(U; S1, xc, id(S1), l0; s)
+let fr := liftS(U; S1, xc, id(S1), l0; r)
+let im (l : comp(ux, us) == comp(ux, us)) : comp(xc, id(S1)) == comp(xc, id(S1)) := Nat{ U | UX, ux, us, ur | [X x s r ; k kx ks kr => comp(x, s) == comp(x, s)] | S1, xc, id(S1), l0 | f, fx, fs, fr | l }
+let atx (l : comp(xc, id(S1)) == comp(xc, id(S1))) : xc == xc := tr(sy(ruE(xc)), tr(l, ruE(xc)))
+
+check "rr rr" : xc == xc := atx(im(ur))
+check "1" : xc == xc := atx(im(tr(ur, sy(ur))))
+check "winding number 2" : T0 -> Z := wind(atx(im(ur)))
+-- the same loop with the whiskered cell, and naturality cells written by hand
+let cmU (W : *) (p : T0 -> UX) (g : UX -> W) := Nat{ O | UX | [t ; k => T0 -> t] | W | g | p }
+let agU (W : *) (p : T0 -> UX) (g : UX -> W) : cmU(W, p, g) == comp(p, g) := Nat{ O | UX | [t ; k => cmU(t, p, k) == comp(p, k)] | W | g | tr(NatB{ O | UX | [t ; k => T0 -> t] | p }, sy(ruE(p))) }
+let ns : comp(us, f) == comp(f, id(S1)) := Nat{ U | UX, ux, us, ur | [X x s r ; k kx ks kr => comp(us, k) == comp(k, s)] | S1, xc, id(S1), l0 | f, fx, fs, fr | tr(ruE(us), sy(luE(us))) }
+let nx : comp(ux, f) == xc := tr(sy(agU(S1, ux, f)), fx)
+let nxs : comp(comp(ux, us), f) == comp(xc, id(S1)) := tr(asE(ux, us, f), tr(wl(ux, ns), tr(sy(asE(ux, f, id(S1))), wr(nx, id(S1)))))
+check "rr rr, whiskered" : xc == xc := atx(tr(sy(nxs), tr(wr(ur, f), nxs)))
+check "winding number 2, whiskered" : T0 -> Z := wind(atx(tr(sy(nxs), tr(wr(ur, f), nxs))))
+-- a loop that (eqv) makes from the arrow |r|
+coh ivl (A B : *) (f g : A -> B) (c : f == g) : vcomp(abs(sy(c)), abs(c)) == id2(g)
+coh ivr (A B : *) (f g : A -> B) (c : f == g) : vcomp(abs(c), abs(sy(c))) == id2(f)
+let er : xc == xc := eqv(abs(rr), abs(sy(rr)), ivl(rr), abs(sy(rr)), ivr(rr))
+check "r, by (eqv)" : xc == xc := er
+check "winding number 2, by (eqv)" : T0 -> Z := wind(tr(er, rr))
+coh ivl2 (A B : *) (f g : A -> B) (c : f == g) : vcomp(vcomp(abs(sy(c)), id2(f)), abs(c)) == id2(g)
+coh ivl4 (A B : *) (f g h : A -> B) (c : f == g) (d : g == h) : vcomp(abs(sy(tr(c, d))), vcomp(abs(c), abs(d))) == id2(h)
+coh ivr4 (A B : *) (f g h : A -> B) (c : f == g) (d : g == h) : vcomp(vcomp(abs(c), abs(d)), abs(sy(tr(c, d)))) == id2(f)
+let er2 : xc == xc := eqv(vcomp(abs(rr), abs(rr)), abs(sy(tr(rr, rr))), ivl4(rr, rr), abs(sy(tr(rr, rr))), ivr4(rr, rr))
+check "r r, by (eqv) at a composite" : xc == xc := er2
+check "winding number 2, by (eqv) at a composite" : T0 -> Z := wind(er2)

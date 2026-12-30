@@ -10,6 +10,7 @@
 //!   term. Sharing comes from hash-consing, so the replacement costs one node
 //!   per new subterm.
 
+use crate::grpd::ItemData;
 use crate::check::{Checker};
 use crate::parse::*;
 #[path = "glue.rs"]
@@ -57,11 +58,8 @@ pub struct Elab {
     pub results: Vec<stats::ItemResult>,
     /// accepted checks: (label, context variables, type, term), for export
     pub checks: Vec<(String, Vec<VarId>, TyId, TmId)>,
-    /// the grpd₁ data of the items that have them, for the export (S176)
-    pub item_datum: HashMap<String, HashMap<VarId, (u32, TmId, TmId)>>,
-    /// and its `Trunc` entries
-    pub item_trunc: HashMap<String, Vec<(VarId, (i32, TmId, TmId))>>,
-    datum_snap: HashMap<VarId, (u32, TmId, TmId)>,
+    /// the data entries of the items that have them, for the export (S176)
+    pub item_data: HashMap<String, ItemData>,
     /// the entries of `checks` that are lets (S174)
     pub let_labels: crate::fxmap::HashSet<String>,
     pending_check: Option<(Vec<VarId>, TyId, TmId)>,
@@ -266,9 +264,7 @@ impl Elab {
             canon: HashMap::new(),
             let_labels: Default::default(),
             checks: vec![],
-            item_datum: HashMap::new(),
-            item_trunc: HashMap::new(),
-            datum_snap: HashMap::new(),
+            item_data: HashMap::new(),
             pending_check: None,
             pending_reject: None,
             item_vars: vec![],
@@ -328,8 +324,10 @@ impl Elab {
     /// Elaborate an open context: fresh variables, bound in a new scope
     /// (the caller pops it). Returns (vars, implicit flags).
     fn open_ctx(&mut self, ctx: &[Binder]) -> R<(Vec<VarId>, Vec<bool>)> {
+        self.ck.set_item_data(ItemData::default());
         self.scopes.push(HashMap::new());
         let r = self.open_ctx_in(ctx);
+        let r = r.and_then(|(vs, imp)| self.ck.own_ctx(&vs).map(|_| (vs, imp)));
         if r.is_err() {
             // the caller pops the scope only on success
             self.scopes.pop();
@@ -337,11 +335,11 @@ impl Elab {
         r
     }
 
-    /// the `Trunc` entries of an item, for its export
-    fn keep_trunc(&mut self, line: usize, vs: &[VarId]) {
-        let d: Vec<_> = vs.iter().filter_map(|v| self.ck.trunc_datum.get(v).map(|&x| (*v, x))).collect();
-        if !d.is_empty() {
-            self.item_trunc.insert(format!("{}:{}", self.file, line), d);
+    /// keep the data entries of the item at this line, for its export
+    fn keep_data(&mut self, line: usize) {
+        let d = self.ck.item_data();
+        if d != ItemData::default() {
+            self.item_data.insert(format!("{}:{}", self.file, line), d);
         }
     }
 
@@ -485,11 +483,7 @@ impl Elab {
                 };
                 let c = first(self)?;
                 let Tm::Var(cv) = self.ck.st.tmd(c).clone() else { return Err("internal: datum part".into()) };
-                // items share x and may have other entries for it: what was
-                // built from those of an earlier item is not over this context
-                if self.ck.inv_hyp2.insert(xv, (c, t)).is_some_and(|o| o != (c, t)) {
-                    self.ck.clear_inv_memos();
-                }
+                self.ck.inv_hyp2.insert(xv, (c, t));
                 self.ck.inv_bound.insert(cv);
                 self.ck.inv_bound.insert(pv);
                 self.ck.inv_param_of.insert(cv, (xv, false));
@@ -507,12 +501,9 @@ impl Elab {
                 } else {
                     (&mut self.ck.mix_hyp, &mut self.ck.mix_param_of)
                 };
-                let old = hyp.insert(xv, (c, t));
+                hyp.insert(xv, (c, t));
                 of.insert(cv, (xv, false));
                 of.insert(pv, (xv, true));
-                if old.is_some_and(|o| o != (c, t)) {
-                    self.ck.clear_inv_memos();
-                }
             }
             Datum::Grpd(x, k) if i == 1 => {
                 let x = self.expr(x)?;
@@ -537,13 +528,13 @@ impl Elab {
                 let last = i + 1 == d.parts().len();
                 if last {
                     let s = first(self)?;
-                    if self.ck.trunc_datum.insert(xv, (*n, s, t)).is_some_and(|o| o != (*n, s, t)) {
-                        self.ck.clear_inv_memos();
-                    }
+                    self.ck.trunc_datum.insert(xv, (*n, s, t));
                 }
             }
             _ => {}
         }
+        // an Inv that was not found without this entry may be found with it
+        self.ck.clear_inv_memos();
         Ok(())
     }
 
@@ -3983,7 +3974,7 @@ impl Elab {
     }
 
     fn item(&mut self, it: &Item) {
-        self.datum_snap.clear();
+        self.ck.set_item_data(ItemData::default());
         let t0 = Instant::now();
         let c0 = self.ck.cnt.clone();
         let (name, line, expect_fail) = match it {
@@ -4004,12 +3995,8 @@ impl Elab {
         self.pending_head = None;
         let res = self.item_inner(it);
         if let (Err(_), Some(pr), true) = (&res, self.pending_reject.take(), expect_fail) {
-            self.keep_trunc(line, &pr.0);
+            self.keep_data(line);
             self.rejected.push((format!("{}:{}", self.file, line), pr.0, pr.1, pr.2));
-            let d = if self.ck.grpd_datum.is_empty() { self.datum_snap.clone() } else { self.ck.grpd_datum.clone() };
-            if !d.is_empty() {
-                self.item_datum.insert(format!("{}:{}", self.file, line), d);
-            }
         }
         if let (Err(_), Some(h), true) = (&res, self.pending_head.take(), expect_fail) {
             self.rejected_heads.push((format!("{}:{}", self.file, line), h));
@@ -4018,12 +4005,8 @@ impl Elab {
             if matches!(it, Item::Let { .. }) {
                 self.let_labels.insert(format!("{}:{}", self.file, line));
             }
-            self.keep_trunc(line, &pc.0);
+            self.keep_data(line);
             self.checks.push((format!("{}:{}", self.file, line), pc.0, pc.1, pc.2));
-            let d = if self.ck.grpd_datum.is_empty() { self.datum_snap.clone() } else { self.ck.grpd_datum.clone() };
-            if !d.is_empty() {
-                self.item_datum.insert(format!("{}:{}", self.file, line), d);
-            }
         }
         let sweep_now = self.sweep && res.is_ok() && !expect_fail;
         let elapsed = t0.elapsed();
@@ -4323,23 +4306,10 @@ impl Elab {
                 // item 2 (review D-1): a let's `{g : Grpd(C, 1)}` is
                 // the datum, as implicit parameters filled at each use by the
                 // datum of the argument
-                if !self.ck.grpd_datum.is_empty() {
-                    self.ck.grpd_datum.clear();
-                    self.ck.clear_inv_memos();
-                }
                 self.datum_here = true;
                 let r = self.open_ctx(ctx);
                 self.datum_here = false;
-                if !self.ck.grpd_datum.is_empty() {
-                    self.ck.clear_inv_memos();
-                }
-                let (vs, imp) = match r {
-                    Ok(x) => x,
-                    Err(e) => {
-                        self.ck.grpd_datum.clear();
-                        return Err(e);
-                    }
-                };
+                let (vs, imp) = r?;
                 let mut names = None;
                 let res = (|| -> R<(TmId, TyId)> {
                     let want = match ty {
@@ -4365,10 +4335,6 @@ impl Elab {
                     Ok((t, tt))
                 })();
                 self.scopes.pop();
-                if !self.ck.grpd_datum.is_empty() {
-                    self.datum_snap = std::mem::take(&mut self.ck.grpd_datum);
-                    self.ck.clear_inv_memos();
-                }
                 let (t, tt) = res?;
                 // S174: a let is exported to the second check like a check
                 self.ck.own_vars(&vs, t, tt)?;
@@ -4378,17 +4344,9 @@ impl Elab {
                 Ok((Some(t), Some(tt)))
             }
             Item::Check { ctx, ty, body, .. } => {
-                if !self.ck.grpd_datum.is_empty() {
-                    self.ck.grpd_datum.clear();
-                    self.ck.clear_inv_memos();
-                }
                 self.datum_here = true;
                 let r = self.open_ctx(ctx);
                 self.datum_here = false;
-                if !self.ck.grpd_datum.is_empty() {
-                    // Inv built here may use this item's datum entries
-                    self.ck.clear_inv_memos();
-                }
                 let (vs, _) = r?;
                 self.item_vars = vs.clone();
                 let res = (|| -> R<(TmId, TyId)> {
@@ -4407,10 +4365,6 @@ impl Elab {
                     Ok((t, tt))
                 })();
                 self.scopes.pop();
-                if !self.ck.grpd_datum.is_empty() {
-                    self.datum_snap = std::mem::take(&mut self.ck.grpd_datum);
-                    self.ck.clear_inv_memos();
-                }
                 let (t, tt) = res?;
                 self.ck.own_vars(&vs, t, tt)?;
                 self.pending_check = Some((vs, tt, t));

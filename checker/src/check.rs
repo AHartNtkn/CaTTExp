@@ -2561,7 +2561,7 @@ impl Checker {
                 Some((m, _, _)) if m < n => Some(TrK::Cum),
                 _ => return Err(format!("{} has no Trunc datum at level ≤ {}", self.pp(c), n)),
             },
-            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.cone_legs(b).is_some() => Some(TrK::Lim),
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && (self.cone_legs(b).is_some() || self.is_arrow_cone(b)) => Some(TrK::Lim),
 
             _ => return Err(format!("{} is not known to be {}-truncated", self.pp(c), n)),
         })
@@ -2671,7 +2671,7 @@ impl Checker {
     }
 
     /// The datum (s_C, ε_C) of `trunc n` at C: a variable's own `Trunc` entry,
-    /// raised by (T-cum) up to level 0, or (T-lim) at a cone of legs, n ≤ 0
+    /// raised by (T-cum) up to level 0, or (T-lim) at a cone, n ≤ 0
     pub fn trunc_datum_of(&mut self, c: TmId, n: i32) -> R<(TmId, TmId)> {
         if let Tm::Var(v) = self.st.tmd(c).clone() {
             if let Some((m, s, e)) = self.trunc_datum.get(&v).copied() {
@@ -2692,9 +2692,23 @@ impl Checker {
                     let parts = legs.iter().map(|&l| self.trunc_datum_of(l, n)).collect::<R<Vec<_>>>()?;
                     return self.tl_datum(c, n, &parts);
                 }
+                if self.is_arrow_cone(b) {
+                    let k = self.sig_entries(b)?.1.len();
+                    let mut parts = vec![];
+                    for j in 1..k {
+                        parts.push(match self.cone_legs_at(b, j) {
+                            Some(l) => {
+                                let (s, e) = self.trunc_datum_of(l, n)?;
+                                Some((l, s, e))
+                            }
+                            None => None,
+                        });
+                    }
+                    return self.tl_arrows(c, n, &parts);
+                }
             }
         }
-        Err(format!("the datum of trunc {} at {} is not built: it comes from a `Trunc` entry of level ≤ {}, or at a limit without arrows from its legs (S94)", n, self.pp(c), n))
+        Err(format!("the datum of trunc {} at {} is not built: it comes from a `Trunc` entry of level ≤ {}, or at a limit from its legs (S94)", n, self.pp(c), n))
     }
 
     /// (T-cum) above level 0: the filler of C at level 0 (or C's own at a

@@ -62,7 +62,7 @@ impl Checker {
     }
 
     /// d ≡ X⁻¹ ; N from m : X ; d ≡ N
-    fn cu_solve(&mut self, m: TmId) -> R<TmId> {
+    pub(crate) fn cu_solve(&mut self, m: TmId) -> R<TmId> {
         let (_, xd, nn) = self.eq_ends(m)?;
         let (x, d) = self.etr_parts(xd)?;
         let (mt, a, u) = self.eq_ends(x)?;
@@ -147,7 +147,7 @@ impl Checker {
     }
 
     /// (α̂ ; π) ∘ υ ≡ p_j from β̂ : α̂ ∘ υ ≡ p and U : p_j ≡ π ∘ p
-    fn cu_h(&mut self, um: TmId, ah: TmId, pi: TmId, be: TmId, u: TmId) -> R<TmId> {
+    pub(crate) fn cu_h(&mut self, um: TmId, ah: TmId, pi: TmId, be: TmId, u: TmId) -> R<TmId> {
         let t = self.acs_tas(um, ah, pi, be)?;
         let us = self.mf_esym(u)?;
         self.mf_etr(t, us)

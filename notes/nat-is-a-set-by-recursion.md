@@ -40,7 +40,7 @@ It is `Pi` of vignette 104, for the arrows in the last gap. A map W → Π(p, Z)
 
 ## Other signatures, at every n [argued, not checked]
 
-*2026-12-30. By hand, with no independent check yet. For lists at n = 0 everything is a checked term (vignette 185).*
+*2026-12-30. By hand. Read independently (`reviews/pr4601-trunc-schemes-2026-12-30.md`): step 7 was missing (G-1) and is new here, and two cells of step 4 have to be written out for n ≥ 1 (G-2, G-3, below). For lists at n = 0 everything is a checked term (vignette 185).*
 
 Let X be the initial model with operations c_j : S_j(X) → X, where S_j(Y) = A_j × Y^{k_j} and each A_j is `trunc n`, n ≥ 0. The claim is that X is `trunc n`. The proof is the one above, with one recursion on parallel pairs in place of the two on arrows and on loops. It uses no (U-⊔), no order and no height, which the proof in `truncation-of-initial-models.md` §§2–3 needs.
 
@@ -53,15 +53,21 @@ Let X be the initial model with operations c_j : S_j(X) → X, where S_j(Y) = A_
 5. *Recursion.* Let h : P(C) → P(C) be (u, v) ↦ (u, u). It is natural in C, and h ≡ 1 at A_j since A_j is `trunc n`. Compare (1, k) and (1, h k), two maps X → Π′(q, P(X)). Put on Π′(q, P(X)) the structure that takes (a, (y_i, v_i)) to c_j(a, y) with the value (c_j)_*((d′_* k)_A, v_i((d′_* k)_i)) at k. The first map is a morphism by step 4. The second is one by step 4, naturality of h and h ≡ 1 at A_j. So h ≡ 1 on P(X).
 6. *The filler.* It follows from h ≡ 1 as in `truncation-of-initial-models.md` §3, step 4. At n = 0: the cell gives loops α and β with s ; β ≡ α ; r and r ; β ≡ α ; r, so r ≡ s.
 
-*What to check first:* the connection in step 4 for n ≥ 1 (at n = 0 it is in part 7 of vignette 184), and that v_i in step 5 may be used at (d′_* k)_i. For that, c_j has the lift S_j(X) → F_j by the points over c_j. Moving it along f gives an arrow of F_j, and e sends this arrow to one from (a, y) to the 0-source of d′_* k. Several sorts, nested sources and `inv` operations reduce to this as in `truncation-of-initial-models.md` §4.
+7. *Every (n+1)-cell is an identity.* The datum also needs this, and steps 5 and 6 do not give it (G-1 of the review). It is a second recursion, in the form used for lists below. Let R be the last object of points y of X with a cell a ≡ a′ for every (n+1)-cell u : a → a′ whose 0-source has an arrow from y. Here a and a′ are parallel n-cells, and the cell fixes their boundary. R is a model over X: at c_j, lift u to ũ : ã → ã′ in F_j by step 4 and apply e. The parts of e_* ã and e_* ã′ in A_j are equal since A_j is `trunc n`, and the parts in X are equal by the property at y_i. So e_* ã ≡ e_* ã′, and c_j gives a ≡ a′, moved along p_j ≡ e ; c_j. By recursion every point of X has the property. By step 6 the cell u is the underlying cell of a ≡ a′, since the two are parallel. So u is equal to an identity. For lists this is `eqL`. Cells of level ≤ n may stay directed.
 
-**Lists at n = 0.** *Every step is a checked term in `checker/vignettes/185-lists-from-families.ktt`, for every A with a datum of `trunc 0`.* Steps 1 to 4 are as above. Step 5 is simpler than above, and nothing in it is compared by uniqueness except an endomorphism of List(A):
+**To write out for n ≥ 1** (the review's G-2 and G-3).
+- *The connection in step 4* exists in the lax orientation only. Its component at the source point is the identity, and at the target point it is the 1-source of u. At the 1-target it is the 2-source of u, and so on up. In the other orientation it would need a cell from the 1-target to the 1-source, and there is none. So the arrow f of the comma has to be p_j t → q k, as it is above.
+- *Gluing the two lifts.* p_j is a mono, so the two lifts of the boundary are equal by a cell of type ≡ over the identity, and not the same term. One lift has to be moved along that cell before the two form a pair k̃ (the lid lemma, `grpd-datum.md` §4.1 (b)).
+
+*Also to check:* that v_i in step 5 may be used at (d′_* k)_i. For that, c_j has the lift S_j(X) → F_j by the points over c_j. Moving it along f gives an arrow of F_j, and e sends this arrow to one from (a, y) to the 0-source of d′_* k. Several sorts, nested sources and `inv` operations reduce to this as in `truncation-of-initial-models.md` §4.
+
+**Lists at n = 0.** *Every step is a checked term in `checker/vignettes/185-lists-from-families.ktt`, for every A with a datum of `trunc 0`. The Rocq checker accepts 714 of its 715 items. It gave no answer in 400 seconds on the other one, `PLu`, the uniqueness of maps into P₂(List(A)).* Steps 1 to 4 are as above. Step 5 is simpler than above, and nothing in it is compared by uniqueness except an endomorphism of List(A):
 - Let R be the last object of points y : W → List(A) with the property that u ≡ v for every parallel pair u, v : x → x′ with an arrow y → x. The property is a cell between maps out of the comma, so R is a signature of the sheet (`RR`).
 - R is a model over List(A). At the empty list use the family F of the empty list: its projection goes through ⊤, where parallel arrows are equal. At cons(a, y) lift u and v to F by step 4 and compare their images under e in A × List(A). The parts in A agree since A is a set, and the parts in List(A) agree by the property at y.
 - So recursion gives H : List(A) → R. H followed by the projection is an endomorphism of the model List(A), so it is 1. Hence every list has the property, and parallel arrows are equal (`parL`).
 - The same recursion with x ≡ x′ for every arrow x → x′ in place of u ≡ v gives a cell of type ≡ for each arrow (`eqL`), and by `parL` the arrow is its underlying cell.
-- s and ε follow as for ℕ (`sL`, `eL`).
+- s and ε follow as for ℕ (`sL`, `eL`). The checker registers them with their parameter A, so it finds the datum of List(A) from that of A.
 
-This form should replace step 5 at every n: the property is u ≡ v for parallel (n+1)-cells, and no height, pair object h or lid lemma is needed for it.
+This form should replace step 5 at every n: the property is u ≡ v for parallel (n+1)-cells, and no height and no pair object h is needed for it. It covers the filler, step 7 covers the identities, and both use the lifts of step 4.
 
-**What is open.** An independent check of this section. A datum with parameters in the checker's registry, so that uses of `trunc 0` at List(A) find it. Terms for signatures in general and for n ≥ 1. The owner is this thread (S94).
+**What is open.** The two cells to write out for n ≥ 1, and a check of step 7. Terms for signatures in general and for n ≥ 1. The owner is this thread (S94).

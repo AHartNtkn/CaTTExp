@@ -62,6 +62,17 @@ impl LinUf {
     }
 }
 
+/// A registered datum (s, ε) of `trunc n` at an object C with parameters:
+/// objects, each with the entries (m, s, ε) of its own datum if it has them
+#[derive(Clone)]
+pub struct TrScheme {
+    pub n: i32,
+    pub c: TmId,
+    pub s: TmId,
+    pub e: TmId,
+    pub objs: Vec<(VarId, Option<(i32, VarId, VarId)>)>,
+}
+
 pub struct Checker {
     pub st: Store,
     pub gray: Gray,
@@ -198,6 +209,11 @@ pub struct Checker {
     /// S94: registered data (`-- kcheck: trunc-datum S E`): a closed object C
     /// ↦ (n, s_C, ε_C), two checked lets whose types are those of the datum
     pub trunc_reg: HashMap<TmId, (i32, TmId, TmId)>,
+    /// S94: registered data with parameters
+    pub trunc_schemes: Vec<TrScheme>,
+    /// object ↦ the scheme that it is an instance of, with the objects put
+    /// for its parameters (`reg_match`)
+    pub trunc_match: HashMap<TmId, Option<(usize, Vec<TmId>)>>,
     /// S74(c′): registered cumulativity lemmas (`-- kcheck: trunc-cum NAME`):
     /// level d ↦ (C, fill at d, body : fill at d + 1), a checked let whose
     /// only parameters are C (with at most a grpd₁ datum) and its filler
@@ -307,6 +323,8 @@ impl Checker {
             trunc_datum: HashMap::new(),
             trunc_cum: HashMap::new(),
             trunc_reg: HashMap::new(),
+            trunc_schemes: vec![],
+            trunc_match: HashMap::new(),
             slot_heads: crate::fxmap::HashSet::new(),
             slot_w: HashMap::new(),
             grpd_datum: HashMap::new(),
@@ -2586,8 +2604,79 @@ impl Checker {
             },
             Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && (self.cone_legs(b).is_some() || self.is_arrow_cone(b)) => Some(TrK::Lim),
 
-            _ => return Err(format!("{} is not known to be {}-truncated", self.pp(c), n)),
+            _ => match self.reg_match(c)? {
+                Some((i, _)) if self.trunc_schemes[i].n <= n => Some(TrK::Reg),
+                _ => return Err(format!("{} is not known to be {}-truncated", self.pp(c), n)),
+            },
         })
+    }
+
+    /// The registered scheme that C is an instance of. A parameter is looked
+    /// for among the objects that occur in C as the end of a map type, and an
+    /// instance is accepted only if the substitution gives C itself.
+    fn reg_match(&mut self, c: TmId) -> R<Option<(usize, Vec<TmId>)>> {
+        if self.trunc_schemes.is_empty() {
+            return Ok(None);
+        }
+        if let Some(r) = self.trunc_match.get(&c) {
+            return Ok(r.clone());
+        }
+        let mut objs: Vec<TmId> = vec![];
+        let (mut st, mut sy) = (vec![c], vec![]);
+        let (mut seen_t, mut seen_y) = (crate::fxmap::HashSet::new(), crate::fxmap::HashSet::new());
+        loop {
+            let (mut cs, mut ys) = (vec![], vec![]);
+            if let Some(x) = st.pop() {
+                if seen_t.insert(x) {
+                    crate::stats::children(&self.st, x, &mut cs, &mut ys);
+                }
+            } else if let Some(y) = sy.pop() {
+                if seen_y.insert(y) {
+                    if let Ty::Arr(a, u, v) = self.st.tyd(y).clone() {
+                        if a == self.st.star {
+                            objs.extend([u, v]);
+                        }
+                    }
+                    crate::stats::ty_children(&self.st, y, &mut cs, &mut ys);
+                }
+            } else {
+                break;
+            }
+            st.extend(cs);
+            sy.extend(ys);
+        }
+        objs.sort_unstable();
+        objs.dedup();
+        // `subst_tm` does not shift what it puts under a binder, so a bound
+        // variable would be captured there: the carrier of the binary trees
+        // μ(X; ⊤ → X; X × X → X) would make them an instance of the lists
+        objs.retain(|&o| {
+            let (_, d, l) = self.st.facts(o);
+            d == 0 && !l
+        });
+        let mut found = None;
+        'schemes: for i in 0..self.trunc_schemes.len() {
+            let sch = self.trunc_schemes[i].clone();
+            let k = sch.objs.len() as u32;
+            let total = objs.len().checked_pow(k).filter(|&t| t <= 4096).unwrap_or_else(|| {
+                eprintln!("note: trunc-datum: {} candidates for {} parameters are not searched", objs.len(), k);
+                0
+            });
+            for mut j in 0..total {
+                let mut pick = vec![];
+                for _ in 0..k {
+                    pick.push(objs[j % objs.len()]);
+                    j /= objs.len();
+                }
+                let m: HashMap<VarId, TmId> = sch.objs.iter().map(|o| o.0).zip(pick.iter().copied()).collect();
+                if self.st.subst_tm(sch.c, &m, &mut HashMap::new()) == c {
+                    found = Some((i, pick));
+                    break 'schemes;
+                }
+            }
+        }
+        self.trunc_match.insert(c, found.clone());
+        Ok(found)
     }
 
     /// The truncation witnesses a checked term uses, by provenance: the
@@ -2714,6 +2803,29 @@ impl Checker {
                     (s, e) = self.tc_up(c, l, s, e)?;
                 }
                 return Ok((s, e));
+            }
+        }
+        // an instance of a registered datum with parameters, from their data
+        if n <= 0 {
+            if let Some((i, objs)) = self.reg_match(c)? {
+                let sch = self.trunc_schemes[i].clone();
+                if sch.n <= n {
+                    let mut m = HashMap::new();
+                    for ((v, d), &o) in sch.objs.iter().zip(&objs) {
+                        m.insert(*v, o);
+                        if let Some((l, sv, ev)) = d {
+                            let (s, e) = self.trunc_datum_of(o, *l)?;
+                            m.insert(*sv, s);
+                            m.insert(*ev, e);
+                        }
+                    }
+                    let mut s = self.st.subst_tm(sch.s, &m, &mut HashMap::new());
+                    let mut e = self.st.subst_tm(sch.e, &m, &mut HashMap::new());
+                    for l in sch.n..n {
+                        (s, e) = self.tc_up(c, l, s, e)?;
+                    }
+                    return Ok((s, e));
+                }
             }
         }
         // (T-lim), from the data of the legs

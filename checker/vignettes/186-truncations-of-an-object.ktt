@@ -1,0 +1,73 @@
+-- Vignette 186 (S94, S74, sheet §9 and §11, (T-trunc)). The truncations ‖A‖₀, ‖A‖₋₁
+-- and ‖A‖₋₂ are first structures whose entries say that the carrier is truncated, and
+-- they have the datum. In place of s and ε the signatures have simpler entries that
+-- say the same: at n = 0 the two ends of an arrow are equal (c) and two parallel arrows
+-- are equal (m), at n = −1 two points are equal. Parts 1 and 2 are the two directions.
+-- kcheck: trunc-datum s0 e0
+-- kcheck: trunc-datum s1 e1
+-- kcheck: trunc-datum s2 e2
+import "185-lists-from-families.ktt"
+-- Part 1: at any object L, two cells give the datum of trunc 0
+let gpar (L V : *) (m : qf(L) == qg(L)) (x y : V -> L) (r r2 : x -> y) : r == r2
+  := cjcan(refl(x), sy(ruE(y)), tr2(sy2(qkf(L, V, y, x, ruc(r), ruc(r2))), tr2(cjc3(qky(L, V, y, x, ruc(r), ruc(r2)), qb(qkx(L, V, y, x, ruc(r), ruc(r2))), wlc(qk(L, V, y, x, ruc(r), ruc(r2)), m)), qkg(L, V, y, x, ruc(r), ruc(r2)))))
+let gfk (L V : *) (k : V -> PQ(L)) : comp(k, qy(L)) -> comp(comp(k, qx(L)), id(L)) := cj(refl(comp(k, qy(L))), sy(asE(k, qx(L), id(L))), whiskL(k, qf(L)))
+let gPu (L V : *) (m : qf(L) == qg(L)) (x y : V -> L) (f g : y -> comp(x, id(L))) (h : V -> PQ(L)) (p : comp(h, qx(L)) == x) (q : comp(h, qy(L)) == y) : qk(L, V, x, y, f, g) == h
+  := Unit{ PQ(L) | V, x, y, f, g | [k k1 k2 k3 k4 => qk(L, V, x, y, f, g) == k] | h, mt(V, PQ(L), L, h, x, qx(L), p), nt(L, V, PQ(L), L, x, qx(L), h, mt(V, PQ(L), L, h, x, qx(L), p), y, qy(L), q),
+       gpar(L, V, m, comp(h, qy(L)), comp(h, comp(qx(L), id(L))), qF(L, V, PQ(L), x, qx(L), y, qy(L), f, h, mt(V, PQ(L), L, h, x, qx(L), p), nt(L, V, PQ(L), L, x, qx(L), h, mt(V, PQ(L), L, h, x, qx(L), p), y, qy(L), q)), whiskL(h, qf(L))),
+       gpar(L, V, m, comp(h, qy(L)), comp(h, comp(qx(L), id(L))), qG(L, V, PQ(L), x, qx(L), y, qy(L), f, g, qf(L), h, mt(V, PQ(L), L, h, x, qx(L), p), nt(L, V, PQ(L), L, x, qx(L), h, mt(V, PQ(L), L, h, x, qx(L), p), y, qy(L), q),
+              gpar(L, V, m, comp(h, qy(L)), comp(h, comp(qx(L), id(L))), qF(L, V, PQ(L), x, qx(L), y, qy(L), f, h, mt(V, PQ(L), L, h, x, qx(L), p), nt(L, V, PQ(L), L, x, qx(L), h, mt(V, PQ(L), L, h, x, qx(L), p), y, qy(L), q)), whiskL(h, qf(L)))), whiskL(h, qg(L))) | refl(qk(L, V, x, y, f, g)) }
+let gPe (L V : *) (m : qf(L) == qg(L)) (h h' : V -> PQ(L)) (p : comp(h, qx(L)) == comp(h', qx(L))) (q : comp(h, qy(L)) == comp(h', qy(L))) : h == h'
+  := tr(sy(gPu(L, V, m, comp(h', qx(L)), comp(h', qy(L)), gfk(L, V, h'), gfk(L, V, h'), h, p, q)), gPu(L, V, m, comp(h', qx(L)), comp(h', qy(L)), gfk(L, V, h'), gfk(L, V, h'), h', refl(comp(h', qx(L))), refl(comp(h', qy(L)))))
+let gd (L : *) (c : qy(L) == comp(qx(L), id(L))) (m : qf(L) == qg(L)) : comp(qx(L), dlt(L)) == id(PQ(L))
+  := gPe(L, PQ(L), m, comp(qx(L), dlt(L)), id(PQ(L)), tr(cpt(qx(L), dlt(L), qkx(L, L, id(L), id(L), i11c(L), i11c(L)), ruE(qx(L))), sy(luE(qx(L)))),
+       tr(cpt(qx(L), dlt(L), qky(L, L, id(L), id(L), i11c(L), i11c(L)), ruE(qx(L))), tr(sy(tr(c, ruE(qx(L)))), sy(luE(qy(L))))))
+-- Part 2: conversely, the datum gives the two cells
+let cS (C : *) {tC : Trunc(C, 0)} : qy(C) == comp(qx(C), id(C)) := eqD(C, PQ(C), qy(C), comp(qx(C), id(C)), qf(C))
+let mS (C : *) {tC : Trunc(C, 0)} : qf(C) == qg(C) := parA(C, PQ(C), qy(C), comp(qx(C), id(C)), qf(C), qg(C))
+-- Part 3: the 0-truncation of A
+let T0r (A : *) := First{ (X : *) (i : A -> X) (c : qy(X) == comp(qx(X), id(X))) (m : qf(X) == qg(X)) }
+let t0 (A : *) := car(T0r(A); X)
+let ti (A : *) : A -> t0(A) := ups(T0r(A); i)
+let tc (A : *) : qy(t0(A)) == comp(qx(t0(A)), id(t0(A))) := ups(T0r(A); c)
+let tm (A : *) : qf(t0(A)) == qg(t0(A)) := ups(T0r(A); m)
+let s0 (A : *) : PQ(t0(A)) -> t0(A) := qx(t0(A))
+let e0 (A : *) : comp(s0(A), dlt(t0(A))) == id(PQ(t0(A))) := gd(t0(A), tc(A), tm(A))
+let trec (A C : *) {tC : Trunc(C, 0)} (g : A -> C) : t0(A) -> C := liftS(T0r(A); C, g, cS(C), mS(C); X)
+check "‖A‖₀ is a set" (A : *) : qf(t0(A)) -> qg(t0(A)) := fill0(t0(A))
+-- Part 4: the (-1)-truncation of A: any two points are joined
+let PP (C : *) := Lim{ (a b : *) | C, C }
+let pa (C : *) : PP(C) -> C := ups(PP(C); a)
+let pb (C : *) : PP(C) -> C := ups(PP(C); b)
+let mkP (V C : *) (x y : V -> C) : V -> PP(C) := liftS(PP(C); V, x, y; W)
+let mka (V C : *) (x y : V -> C) : comp(mkP(V, C, x, y), pa(C)) == x := mt'(V, PP(C), C, mkP(V, C, x, y), x, pa(C), liftS(PP(C); V, x, y; a))
+let mkb (V C : *) (x y : V -> C) : comp(mkP(V, C, x, y), pb(C)) == y := nt'(C, V, PP(C), C, x, pa(C), mkP(V, C, x, y), liftS(PP(C); V, x, y; a), y, pb(C), liftS(PP(C); V, x, y; b))
+let mkU (V C : *) (h : V -> PP(C)) (x y : V -> C) (p : comp(h, pa(C)) == x) (q : comp(h, pb(C)) == y) : mkP(V, C, x, y) == h
+  := Unit{ PP(C) | V, x, y | [k k1 k2 => mkP(V, C, x, y) == k] | h, mt(V, PP(C), C, h, x, pa(C), p), nt(C, V, PP(C), C, x, pa(C), h, mt(V, PP(C), C, h, x, pa(C), p), y, pb(C), q) | refl(mkP(V, C, x, y)) }
+let dlp (C : *) : C -> PP(C) := mkP(C, C, id(C), id(C))
+let gd1p (C : *) (c : pa(C) == pb(C)) : comp(pa(C), dlp(C)) == id(PP(C))
+  := tr(sy(mkU(PP(C), C, comp(pa(C), dlp(C)), pa(C), pb(C), cpt(pa(C), dlp(C), mka(C, C, id(C), id(C)), ruE(pa(C))), cpt(pa(C), dlp(C), mkb(C, C, id(C), id(C)), tr(ruE(pa(C)), c)))), mkU(PP(C), C, id(PP(C)), pa(C), pb(C), luE(pa(C)), luE(pb(C))))
+let T1r (A : *) := First{ (X : *) (i : A -> X) (c : pa(X) == pb(X)) }
+let t1 (A : *) := car(T1r(A); X)
+let t1i (A : *) : A -> t1(A) := ups(T1r(A); i)
+let s1 (A : *) : PP(t1(A)) -> t1(A) := pa(t1(A))
+let e1 (A : *) : comp(s1(A), dlp(t1(A))) == id(PP(t1(A))) := gd1p(t1(A), ups(T1r(A); c))
+let cPj (C : *) {tC : Trunc(C, -1)} (j : PP(C) -> C) (d : comp(dlp(C), j) == id(C)) : tC.s == j := tr(sy(cpt(tC.s, dlp(C), d, ruE(tC.s))), tr(wr(tC.e, j), luE(j)))
+let cP (C : *) {tC : Trunc(C, -1)} : pa(C) == pb(C) := tr(sy(cPj(C, pa(C), mka(C, C, id(C), id(C)))), cPj(C, pb(C), mkb(C, C, id(C), id(C))))
+let t1rec (A C : *) {tC : Trunc(C, -1)} (g : A -> C) : t1(A) -> C := liftS(T1r(A); C, g, cP(C); X)
+let sq1 (C : *) {t : Trunc(C, -1)} : PP(C) -> C := t.s
+let ctr2 (C : *) {t : Trunc(C, -2)} : T0 -> C := t.s
+check "‖A‖₋₁ is a proposition" (A : *) : PP(t1(A)) -> t1(A) := sq1(t1(A))
+check "‖A‖₋₁ is a set" (A : *) : qf(t1(A)) -> qg(t1(A)) := fill0(t1(A))
+-- Part 5: the (-2)-truncation of A
+let T2r (A : *) := First{ (X : *) (i : A -> X) (s : T0 -> X) (e : comp(bang(X), s) == id(X)) }
+let t2 (A : *) := car(T2r(A); X)
+let s2 (A : *) : T0 -> t2(A) := ups(T2r(A); s)
+let e2 (A : *) : comp(bang(t2(A)), s2(A)) == id(t2(A)) := ups(T2r(A); e)
+let cE (C : *) {tC : Trunc(C, -2)} : comp(bang(C), tC.s) == id(C) := tC.e
+let t2rec (A C : *) {tC : Trunc(C, -2)} (g : A -> C) : t2(A) -> C := liftS(T2r(A); C, g, tC.s, cE(C); X)
+check "‖A‖₋₂ has a centre" (A : *) : T0 -> t2(A) := ctr2(t2(A))
+check "‖A‖₀ × List(ℕ) is a set" (A : *) : qf(C2(t0(A), LX(N))) -> qg(C2(t0(A), LX(N))) := fill0(C2(t0(A), LX(N)))
+check "lists of ‖A‖₀ are a set" (A : *) : qf(LX(t0(A))) -> qg(LX(t0(A))) := fill0(LX(t0(A)))
+check "recursion into a list" (A : *) (g : A -> LX(N)) : t0(A) -> LX(N) := trec(A, LX(N), g)
+fail "‖A‖₀ is not a proposition" (A : *) : PP(t0(A)) -> t0(A) := sq1(t0(A))
+fail "recursion into an object with no datum" (A C : *) (g : A -> C) : t0(A) -> C := trec(A, C, g)

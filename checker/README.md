@@ -147,9 +147,10 @@ legs in another order than on the sheet.
   entries for them. Inv of a term is built, never read: a variable has it
   from its `Inv(x)` entries, a coherence by (coh) over a mixed context, a
   cell of level 1 or 2 in the last gap into an object with a grpd₁ datum by
-  use₁ (the datum is a `Grpd(C, 1)` entry, or derived from `Trunc(C, n)`
-  entries at n = −2, −1 by uniqueness of maps and cells into C, vignette
-  189) (`src/grpd.rs`, `src/grpd2.rs`, vignettes 72, 74), the cone cells β
+  use₁ (the datum is a `Grpd(C, 1)` entry, or derived from a datum of
+  `trunc n`, n ≤ 0, whether entries or registered: at n = −2, −1 by
+  uniqueness of maps and cells into C, at n = 0 through P₂(C), vignettes
+  189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, vignettes 72, 74), the cone cells β
   and η by their constructions, Λ on cells into a cone, with or without
   arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the

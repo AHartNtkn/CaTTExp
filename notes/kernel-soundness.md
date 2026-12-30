@@ -30,7 +30,7 @@ Everything else is a definition or is derived (sheet §11), descent included. Th
 
 **Facts about C that are used throughout.**
 - C is presentable (with Goldthorpe, arXiv:2307.00442) and cartesian closed.
-- C is Gray-biclosed, with the strict tensor on Steiner shapes (Campion, arXiv:2311.00205), and its unit is the point. That the tensor passes from flagged categories to C, and from C to D and to Cat_n, is his Corollary 3.15. His proof goes through Theorem 3.14, which is false as stated; the corollary is proved in `gray-tensor-and-localisations.md`.
+- C is Gray-biclosed, with the strict tensor on Steiner shapes (Campion, arXiv:2311.00205), and its unit is the point. That the tensor passes from flagged categories to C, and from C to D and to Cat_n, is his Corollary 3.15. His proof goes through Theorem 3.14, which is false as stated; the corollary is proved in `gray-tensor-and-localisations.md` §4, and the case of D as Ozornova–Rovelli–Walde define it in its §5 (both read).
 - C is complete, and invertibility is decided at a finite level.
 - Straightening holds (Loubaton arXiv:2406.05425 Thm 4.1.4.2; Gepner–Heine arXiv:2608.02592).
 - The total dual D is a monoidal automorphism (S.3).

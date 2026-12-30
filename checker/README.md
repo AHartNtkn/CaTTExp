@@ -149,7 +149,7 @@ legs in another order than on the sheet.
 - **Data, no marks** (spec/kernel-summary.md §4 and "Labels"; spec
   10-surface.md Q3.1). Invertibility, groupoid data and truncation are
   entries. A binder `(e : Inv(x))` stands for the two entries `e.c : u ≡ v`
-  and `e.d : |e.c| ≡ x`; `(g : Grpd(C, 1))` for the two entries of Inv(ev₁),
+  and `e.d : |e.c| ≡ x`; `(g : Grpd(C, k))` for the two entries of Inv(ev_k),
   `g.c : υ[x₀] ≡ υ[x₁]` and `g.d : |g.c| ≡ υ[i]` for υ : (C/I, I ▸ C);
   `(t : Trunc(C, n))` for the sheet's datum of `trunc n` (§9): `t.s :
   P_{n+2}(C) → C_mC` and `t.e : comp(t.s, δ_n) ≡ id`, m = max(n, 0), and at
@@ -169,7 +169,8 @@ legs in another order than on the sheet.
   use₁ (the datum is a `Grpd(C, 1)` entry, or derived from a datum of
   `trunc n`, n ≤ 0, whether entries or registered: at n = −2, −1 by
   uniqueness of maps and cells into C, at n = 0 through P₂(C), vignettes
-  189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, vignettes 72, 74), the cone cells β
+  189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, vignettes 72, 74), a cell of level k ≥ 2
+  between maps W → C into an object with a `Grpd(C, k)` entry by use_k (`src/grpdk.rs`, vignette 212), the cone cells β
   and η by their constructions, Λ on cells into a cone, with or without
   arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
@@ -178,7 +179,7 @@ legs in another order than on the sheet.
   around one cell from that cell, and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
-  use from the argument: its Inv, its grpd₁ datum, its Inv(□) or its `Trunc` datum. For
+  use from the argument: its Inv, its grpd_k datum, its Inv(□) or its `Trunc` datum. For
   n ≤ 0 that is a variable's own entries, raised to n by T-cum
   (`src/trunccum.rs`), or at a limit, with or without arrows, the datum built from the
   legs' (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, `src/tlimarr.rs`, vignette 182), or
@@ -192,7 +193,7 @@ legs in another order than on the sheet.
   filler is a term derived from the datum, above level 0 by registered T-cum
   lemmas (K24), and the kernel checks its type. Not built, so refused (S94):
   Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
-  dimension above 3 with an interchanger among its cells, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
+  dimension above 3 with an interchanger among its cells, use_k for k ≥ 2 at maps with several inputs and at levels above k, use₁ at level 3 and in inner
   gaps, a datum for an initial model other than ℕ, lists and the truncations of vignette 186, or
   for these in a file that does not import vignettes 184 to 186,
   T-lim at n ≥ 1, (T-init), (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2 (at n = 1 vignettes 187, for ‖A‖₁, 188, for products, 193, 194 and 198, for
@@ -503,7 +504,7 @@ end S
   the component c of the identity morphism, with the components at El named `X`,
   `F.E`, `F.p`, `F.i`, `F.j`. `family(N; 8 parts; cart, before)` is a family
   given by its parts.
-- Data: `(e : Inv(f))`, `(g : Grpd(C, 1))`, `(t : Trunc(C, n))` (n ≥ −2), `(e : Ps(t))`, `(e : Mix(m))`, with parts `e.c`, `e.d`, `g.c`, `g.d`, `t.s`, `t.e` (and the derived `t.fill`, `t.ctr`). There are no marks: `^…` is refused with a note that says which entry to write.
+- Data: `(e : Inv(f))`, `(g : Grpd(C, k))` (k ≥ 1), `(t : Trunc(C, n))` (n ≥ −2), `(e : Ps(t))`, `(e : Mix(m))`, with parts `e.c`, `e.d`, `g.c`, `g.d`, `t.s`, `t.e` (and the derived `t.fill`, `t.ctr`). There are no marks: `^…` is refused with a note that says which entry to write.
 - Sections (spec Q3.3 D): `section S (assumptions…)` … `end S`. Each `check` and `let` inside receives the assumptions it names, closed under dependency (used-only scoping), prepended to its context; in a `let` they are implicit parameters.
 - Errors print terms as the definitions the author applied (`hc_plus(a, b)`), and a failed side condition reports both supports, the failed clause, and whether the reversed type is accepted (Q2.3, `notes/surface-decisions.md`).
 - Heads take their locally maximal variables as explicit arguments; the

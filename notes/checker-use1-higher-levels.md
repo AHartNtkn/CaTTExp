@@ -125,6 +125,17 @@ T := I ⊗ U with ends i₀, i₁ : U → T and projections p : T → I and pr :
   - The principle behind both, that a map from an object with a first point into a groupoid is constant at the value there, needs its own term. `const_eq` is not that statement.
 - *What is used of vignettes 251 and 252:* `omQ`, `cocon`, `arE`, and the last parts of 252, which make an equivalence from a lift of cubes and its uniqueness. `const_eq` itself is not used. The uniqueness of the lift is new.
 
+*(S4″) A form that uses (S4′) again* (2026-12-30, night; argument level, unread). It replaces X, λ, ν and the equation. The uniqueness of the lifts of X is an equation between equations of D, and here that work is done by `const_eq`.
+
+Let q : R → Ar be any map to the free arrow a₀ → a₁ and D a groupoid. Let E₀ be the r with an arrow q(r) → a₀, and E₁ the r with an arrow a₁ → q(r). Let G₁ be the object of the arrows r → r₁ with r₁ in E₁, over R by r, and K the part of it with r in E₀. **Let 𝒴 be E₀ and G₁ glued along K by an equality.** It is a pushout over R (vignette 240 has them), so a map 𝒴 → D is e₀ on E₀, e₁ on E₁ and a cell φ on K. The claim is that (S4′) applies to 𝒴 → R. Then maps R → D are the same as such triples.
+- *Why gluing by an equality is allowed.* The earlier J could not be glued so, because its two parts have different images in R. In G₁ the image is the start r of the arrow, so the two images of K agree.
+- *First arrows, x in E₀.* The first one is (x, 1) in E₀. To a point r′ of E₀ with m : x → r′ there is the arrow m itself, since arrows to a₀ are unique. To n : r′ → r₁ in G₁ there is the glued equality (x) = (x → r₁) and then the arrow m of G₁. On K the two agree, because the glued equality is natural.
+- *First arrows, x in E₁.* The first one is 1 : x → x in G₁. To n : r′ → r₁ there is the arrow with the parts m : x → r′ and n m : x → r₁. There is no arrow from x to a point of E₀, by vignette 237.
+- *The core.* A point of Core(R) goes to a₀ or a₁ in Ar, by (S1) and (S3), so it is in E₀ or in E₁.
+- No statement that π₀ or π₁ is fully faithful is needed.
+
+*For the triangle*, with q = p t₂: e₀ = c t₁, e₁ = c i₀ pr t₁, and φ is c t₁ ≡ c t₂ at the end r₁, by `at1`, with c t₂ ≡ c i₀ pr at the start, by `at0`. This gives e : R → D. Its value on the diagonal (t, t) is a map c′ : T → D. That c′ is f pr is the uniqueness for the map p : T → Ar: both have the values f at the two ends, and on an arrow κ from one end to the other φ is c(κ), then c(κ) backwards, then f(pr κ).
+
 *(S5) The right inverse.* Let y : i₀ → i₁ be the arrow of T in the first gap. In R, (y, 1) followed by (1, y) is (y, y), with the arrows a from the connections of I. After e the first is c and the third is constant at f. So the second is a right inverse of c.
 
 What does not work: to define f ≡ g directly, or the reversed arrow by transport, needs an arrow i₀u → i₁u for a general u. That is (cen), and it cannot be had without (C1′).

@@ -1,4 +1,4 @@
-# Five changes to the Rocq kernel
+# Six changes to the Rocq kernel
 
 *2026-12-29. For everyone who works on `rocq/`.*
 
@@ -8,9 +8,10 @@
 | 2 | A term of (con) at (mor) carries the families that its type C goes between | **Done** by you in `71ebb693e`. Reviewed, right |
 | 3 | A type C := w → w′ is no longer allowed at (mor), S ×_X E is a covariant target, and the map of a cell between families ends in a covariant object | **Done** by you in `71ebb693e` and `160451d4d`. Reviewed, right. The composite on the left side and Lemma 3, which stood here before, are **not needed** |
 | 4 | (form), (lift) and (mor) take a first signature whose carrier lies over Core(Z) and over ⋆ | **Done** by you in `b4b36dbc5` and `a398290c8`. Reviewed, right |
-| 5 | A map over Γ into Core(Z) is a projection of its source, and no family is made up for it | **Open**, yours |
+| 5 | A map over Γ into Core(Z) is a projection of its source, and no family is made up for it | **Done** by you in `3c11fe816`. Reviewed, right |
+| 6 | At (arrow), the move mv of a cell of dimension j ≥ 1 is one coherence, not (con) twice | **Open**, yours |
 
-The list, `complete-rocq-formalization.md`, already has all five, in Defs 11, 14 and 15.
+The list, `complete-rocq-formalization.md`, already has all six, in Defs 11, 14, 15 and 16.
 
 # Part 1. The value of an entry is given over the entries before it
 
@@ -147,7 +148,7 @@ Definition any_signature (P : sg) : Prop :=
 
 # Part 5. A map over Γ into Core(Z) is a projection of its source
 
-*State:* **open**, 2026-12-29. It settles the question that `rocq/Formalization.md` leaves open about `lies_value` and vignette 99, line 28.
+*State:* **done.** You made the change in `3c11fe816`, with `slice_value_origin` for the values that stay. Reviewed, right. Nothing is left here. The text stays as the reason for the change. It settled the question that `rocq/Formalization.md` leaves open about `lies_value` and vignette 99, line 28.
 
 **What is wrong.** `lies_value` takes a value w that occurs only in the derivation. If w is `itself N (Fam v s G)` with a family over Γ, then `family_ok` checks only the scope and the number of the terms G. So the derivation can name any map over Γ into Core(Z), with arbitrary terms in place of the lifts, and nobody types them. Your checker refuses this since `1b69bd8ae`, but the rules allow it, so Thm 12 cannot hold as things are.
 
@@ -170,3 +171,34 @@ Definition any_signature (P : sg) : Prop :=
 Vignette 99 has since been extended by a cell between maps that lie over a map w over Γ (lines 71 and 75, accepted), and by the same cell without `based` and a fibre product along a map through the carrier (lines 76 and 77, refused). With the change every item of it that gets an answer agrees with the native checker. So the one clause covers the cells too.
 
 **Tests to change.** Vignette 99, line 28, and the bare map in `CoreSliceMorphisms.v` become accepted, and so does the composite of two identities. These stay refused: a map that is an outer entry (99, line 34), a map that mentions the carrier (99, line 36), and an object in the place of the map, at full generator formation. When the change is in, delete the lines of vignette 99 from `Tests/replay-known.txt`, and let `check-slice-replay.sh` expect `require_verdict 99-two-bases 28 K 1 0 0`.
+
+# Part 6. The move mv at (arrow) is one coherence
+
+*State:* **open**, 2026-12-30.
+
+**What changes.** In the type of κᵢ at (arrow), mv moves c[i] along κ₀ : c[0] ≡ p and κ₁ : c[1] ≡ q. For maps (j = 0) it is one coherence. For cells (j ≥ 1) `mv` in `Kernel/Named.v` is `con_eq` twice. The sheet (§4.10) now makes it one coherence there too. Nothing false followed from the old form. The two forms are equal up to ≡.
+
+**Why.** A coherence can mention only coherences in its type, and (con) is not one. So with the old form no coherence can speak of a moved c[i] at j ≥ 1. Constructions with arrows of dimension 2 need such coherences. The native checker always had the new form, and 18 of its items differ from your table only for this reason (vignettes 18, 38, 40, 41, 74 and 166).
+
+**The change.** The new move takes the cell c and the arrow slot, since the context of the coherence has c, a, b and e and not a variable for c[e]:
+
+```coq
+(* c[e] moved along k : c[a] = p and l : c[b] = q, for a cell c of positive dimension: one coherence *)
+Definition mv_cell (I : arrow_slot) (c : cel) (p q k l : tm) : tm :=
+  let H := hom_of c in let G := generic 0 H in let o := shape_size H in let g := I_at I in
+  let J := Slot (var g) (var (S o)) (var (o + 2)) (var (o + 3)) g in let C := Cel G (var o) in
+  let side b y := let A := set_gap g (end_hom J b G) in eqT (ty_of A) (term (at_end J b C)) y in
+  let T b := ty_of (set_gap g (end_hom J b G)) in
+  gencoh (generic_ctx 0 H ++ [ty_of G; maps [] (I_ob J); maps [] (I_ob J); cell To 0 (maps [] (I_ob J)) (I_0 J) (I_1 J);
+            T false; side false (var (o + 4)); T true; side true (var (o + 6))])
+    (ty_of (tens J G (var (o + 4)) (var (o + 6))))
+    (shape_args H ++ [term c; I_0 I; I_1 I; I_i I; p; k; q; l]).
+```
+
+In `arr_part`, the last case uses `mv_cell I C p q k0 k1` if `bs` is not empty, and `mv` as it is now if it is empty. The second case of `mv` and `con_eq` are then not needed for (arrow).
+
+**What it costs you.** Item 5 of Thm 6 is proved for the old form. The clause of `Thm6_arrow` for bs ≠ [] moves an arbitrary m : ∂ᵢ(a, b). The new form moves only c[e], so the clause becomes: for c of the type H, and k : c[0] ≡ a′ and l : c[1] ≡ b′, the term `mv_cell` has the type ∂ᵢ(a′, b′). The proofs about the second case of `mv` change with it: `ArrowMoveHigher.v`, and parts of `ArrowMoveScope.v`, `ArrowRuleSubstitution.v`, `ArrowHeadBounds.v` and `UnfoldingArrowRows.v`.
+
+**What we ran.** We tried this in a copy of your rules at `3c11fe816`, with an export that writes mv out as a coherence. On 104 vignettes of the native checker no verdict differs: 10,959 items accepted by both, 227 refused by both, 23 without an answer in the time limit. Of the 18 items that differed before, 17 are now accepted by both, and one of vignette 166 gets no answer in 130 seconds. We did not adapt the proofs in `Facts/`, and did not run your tests with it.
+
+**After the change.** The replay writes mv by name for the free arrow only (the line `M` in `Tests/replay.ml` and in the native checker's export). That special case and the lines about S178(a) in `Tests/replay-known.txt` can then go. We remove them when your change is on `main`.

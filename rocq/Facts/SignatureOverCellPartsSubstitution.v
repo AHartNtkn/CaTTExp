@@ -57,17 +57,18 @@ Proof.
   now rewrite comma_sig_substitution.
 Qed.
 
-Local Lemma comma_pair_substitution f v s G So X k u w r :
-  length G = fib_size ->
+Local Lemma comma_pair_substitution_with_parts f v s G So X k u w r :
+  (forall i, i < 4 -> part_of (sub_args f G) i = sub f (part_of G i)) ->
   sub_pair f (comma_pair (Fam v s G) So X k u w r) =
   comma_pair (Fam v s (sub_args f G)) (sub f So) (sub f X) k (sub f u) (sub f w) (sub f r).
 Proof.
-  intros width.
-  destruct (fam_projections_substitution f v s G width) as [total projectMap].
+  intros parts.
+  pose proof (parts 0 ltac:(lia)) as total.
+  pose proof (parts 1 ltac:(lia)) as projectMap.
   change (fam_total (Fam v s (sub_args f G)) = sub f (fam_total (Fam v s G))) in total.
   change (fam_map (Fam v s (sub_args f G)) = sub f (fam_map (Fam v s G))) in projectMap.
-  pose proof (SourceSubstitution.subst_part_of f G 2 ltac:(unfold fib_size in width; lia)) as part2.
-  pose proof (SourceSubstitution.subst_part_of f G 3 ltac:(unfold fib_size in width; lia)) as part3.
+  pose proof (parts 2 ltac:(lia)) as part2.
+  pose proof (parts 3 ltac:(lia)) as part3.
   unfold sub_pair, comma_pair.
   cbn beta iota zeta delta [pT pS fst_ snd_].
   rewrite total, projectMap, part2, part3.
@@ -85,6 +86,24 @@ Proof.
     rewrite lft_comma_substitution. cbn [sub_args map].
     rewrite !subst_gencoh. cbn [sub_args map].
     now rewrite !subst_thenm, !SourceSubstitution.subst_pull_part, !gen_comma_substitution.
+Qed.
+
+Local Lemma comma_pair_substitution f v s G So X k u w r :
+  length G = fib_size ->
+  sub_pair f (comma_pair (Fam v s G) So X k u w r) =
+  comma_pair (Fam v s (sub_args f G)) (sub f So) (sub f X) k (sub f u) (sub f w) (sub f r).
+Proof.
+  intros width. apply comma_pair_substitution_with_parts.
+  intros i valid. apply SourceSubstitution.subst_part_of. unfold fib_size in width. lia.
+Qed.
+
+Local Lemma part_of_substitution_at_default f G i :
+  f 0 = var 0 -> part_of (sub_args f G) i = sub f (part_of G i).
+Proof.
+  intros keeps_zero. unfold part_of, sub_args. generalize (7 - i) as j; clear i.
+  intro j. rewrite <- keeps_zero at 1.
+  change (nth j (map (sub f) G) (sub f (var 0)) = sub f (nth j G (var 0))).
+  apply map_nth.
 Qed.
 
 Local Lemma path_to_substitution f T t :
@@ -121,8 +140,8 @@ Proof.
   rewrite <- subst_wk_in. now apply sub_ty_agree_globally, up_sub_nested.
 Qed.
 
-Lemma transport_substitution f v s G :
-  f 0 = var 0 -> length G = fib_size ->
+Lemma transport_substitution_raw f v s G :
+  f 0 = var 0 ->
   forall n H t,
   sub_pair f (transport n (Fam v s G) H t) =
   transport n (sub_fam f (Fam v s G)) (sub_hom f H) (sub f t).
@@ -131,14 +150,14 @@ Proof.
   assert (shifted_face : forall f H, rev (faces (sub_hom f H)) =
     map (subst_face f) (rev (faces H))).
   { intros f H. unfold sub_hom. cbn [faces]. symmetry. apply map_rev. }
-  intros f v s G keeps_zero width n. revert f v s G keeps_zero width.
-  induction n as [|n IH]; intros f v s G keeps_zero width H t; [reflexivity|].
+  intros f v s G keeps_zero n. revert f v s G keeps_zero.
+  induction n as [|n IH]; intros f v s G keeps_zero H t; [reflexivity|].
   cbn [transport]. rewrite shifted_face.
   destruct (rev (faces H)) as [|[[k a] b] [|head tail]]; [reflexivity| |].
   - cbn [map subst_face sub_fam tr_fam].
     rewrite PlacesAmbientTransportInputs.sub_hom_initial_inputs by exact keeps_zero.
     rewrite PlacesAmbientTransportInputs.sub_hom_output by exact keeps_zero.
-    destruct v; now apply comma_pair_substitution.
+    destruct v; apply comma_pair_substitution_with_parts; intros; now apply part_of_substitution_at_default.
   - cbn [map subst_face]. cbv zeta. rewrite <- subst_hom_upto, ty_of_substitution.
     set (H' := upto n H).
     set (A := ty_of H').
@@ -148,8 +167,8 @@ Proof.
     set (Ta := transport n F H' a).
     set (Tb := transport n F H' b).
     set (Y := transport n (wk_fam 2 F) (view (wk_ty 2 A)) (var 1)).
-    pose proof (IH f v s G keeps_zero width H' a) as act_a.
-    pose proof (IH f v s G keeps_zero width H' b) as act_b.
+    pose proof (IH f v s G keeps_zero H' a) as act_a.
+    pose proof (IH f v s G keeps_zero H' b) as act_b.
     fold F Ta in act_a. fold F Tb in act_b.
     rewrite <- act_a, <- act_b.
     fold F Ta Tb.
@@ -161,7 +180,7 @@ Proof.
       fold F in act_F. rewrite <- act_F.
       fold F. rewrite <- subst_wk_ty, view_substitution.
       change (wk_fam 2 F) with (Fam v s (map (wk 2) G)).
-      symmetry. apply IH; [reflexivity|now rewrite length_map]. }
+      symmetry. apply IH. reflexivity. }
     rewrite weakened.
     (* Only the lifting and the comparison motives now remain. *)
     unfold sub_pair at 1. cbn beta iota zeta delta [pT pS fst_ snd_].
@@ -187,6 +206,13 @@ Proof.
       rewrite ConeSubstitution.refl_hom_substitution, view_substitution.
       reflexivity.
 Qed.
+
+Lemma transport_substitution f v s G :
+  f 0 = var 0 -> length G = fib_size ->
+  forall n H t,
+  sub_pair f (transport n (Fam v s G) H t) =
+  transport n (sub_fam f (Fam v s G)) (sub_hom f H) (sub f t).
+Proof. intros keeps_zero _. exact (transport_substitution_raw f v s G keeps_zero). Qed.
 
 (* The displayed part types over El. *)
 

@@ -147,6 +147,30 @@ Qed.
 
 Local Definition base_whisk sign side W T E X t u p :=
   postc (pre W t (celv sign side T E u u (identity_lift_arrow side T E u))) X p.
+Lemma post_pre_celv_substitution f sign side W T E X t u u' a p :
+  sub_cel f (postc (pre W t (celv sign side T E u u' a)) X p) =
+  postc (pre (sub f W) (sub f t)
+    (celv sign side (sub f T) (sub f E) (sub f u) (sub f u') (sub f a))) (sub f X) (sub f p).
+Proof.
+  assert (post_sub : forall c L q, base_of (hom_of c) <> None ->
+    sub_cel f (postc c L q) = postc (sub_cel f c) (sub f L) (sub f q)).
+  { intros [H r] L q based. exact (postc_substitution f H r L q based). }
+  rewrite post_sub by (destruct sign; discriminate).
+  now rewrite pre_celv_substitution.
+Qed.
+
+Local Lemma identity_lift_arrow_substitution f side W X a :
+  sub f (identity_lift_arrow side W X a) =
+  identity_lift_arrow side (sub f W) (sub f X) (sub f a).
+Proof. unfold identity_lift_arrow. now rewrite subst_idt. Qed.
+
+Lemma base_whisk_substitution f sign side W T E X t u p :
+  sub_cel f (base_whisk sign side W T E X t u p) =
+  base_whisk sign side (sub f W) (sub f T) (sub f E) (sub f X) (sub f t) (sub f u) (sub f p).
+Proof.
+  unfold base_whisk. now rewrite post_pre_celv_substitution, identity_lift_arrow_substitution.
+Qed.
+
 Local Definition base_whisk_type sign side W T E X t u p :=
   let a := thenm W E X (thenm W T E t u) p in
   unary_arrow_eq (gap_at side) W X a a (term (base_whisk sign side W T E X t u p))
@@ -160,17 +184,12 @@ Local Lemma base_whisk_type_substitution f sign side W T E X t u p :
   base_whisk_type sign side (sub f W) (sub f T) (sub f E) (sub f X) (sub f t) (sub f u) (sub f p).
 Proof.
   unfold base_whisk_type, unary_arrow_eq. rewrite ConeSubstitution.subst_eqT.
-  unfold identity_lift_arrow. rewrite subst_idt.
-  assert (whisk_sub : sub_cel f (base_whisk sign side W T E X t u p) =
-    base_whisk sign side (sub f W) (sub f T) (sub f E) (sub f X) (sub f t) (sub f u) (sub f p)).
-  { unfold base_whisk, identity_lift_arrow.
-    assert (post_sub : forall c L q, base_of (hom_of c) <> None ->
-      sub_cel f (postc c L q) = postc (sub_cel f c) (sub f L) (sub f q)).
-    { intros [H r] L q based. exact (postc_substitution f H r L q based). }
-    rewrite post_sub by (destruct sign, side; discriminate).
-    now rewrite pre_celv_substitution, subst_idt. }
-  pose proof (f_equal term whisk_sub) as whisk_term_sub.
-  cbn [sub_cel term] in whisk_term_sub. rewrite whisk_term_sub. unfold unary_arrow. cbn [sub_ty tr_ty]. fold sub. now rewrite !subst_thenm.
+  assert (action : forall c, sub f (term c) = term (sub_cel f c)) by (intros []; reflexivity).
+  assert (unary_substitution : forall g Y Z x y,
+    sub_ty f (unary_arrow g Y Z x y) =
+      unary_arrow g (sub f Y) (sub f Z) (sub f x) (sub f y)) by reflexivity.
+  rewrite unary_substitution, action, base_whisk_substitution, identity_lift_arrow_substitution.
+  now rewrite !subst_thenm.
 Qed.
 
 Local Lemma base_whisk_identity_typed Σ Γ sign side W T E X t u p :

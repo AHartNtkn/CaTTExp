@@ -446,6 +446,7 @@ Facts/RecordedSignatureFormation.v
 Facts/AmbientSignatureFormation.v
 Facts/AmbientLiftFormation.v
 Facts/TypedLastOperationFormation.v
+Facts/OrdinaryLastLiftFormation.v
 Facts/TypedFirstOperationFormation.v
 Facts/TypedSignaturePremises.v
 Facts/MorphismContextSubstitution.v

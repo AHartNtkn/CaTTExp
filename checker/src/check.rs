@@ -203,9 +203,9 @@ pub struct Checker {
     /// (SLOT-coh) heads accepted so far (`notes/slot-coherence.md`): they may
     /// occur in the types of further (SLOT-coh) heads
     pub slot_heads: crate::fxmap::HashSet<HeadId>,
-    /// a (planar) head's reading over its chain of shapes, and for each
-    /// entry of that reading the entry of the head it is (None: a point)
-    pub slot_l: HashMap<HeadId, (HeadId, Vec<Option<usize>>)>,
+    /// the one cell of a (planar) head's type, over its chain of shapes: its
+    /// generators, each one entry of the head for each shape
+    pub slot_w: HashMap<HeadId, std::rc::Rc<Vec<Vec<usize>>>>,
     /// rebuild item 2: an object variable's grpd₁ datum (c_C, d_C), Inv(ev₁)
     pub grpd_datum: HashMap<VarId, (TmId, TmId)>,
     /// a cell variable's entries of Inv(□_t), the datum `Ps(t)` (ps.rs)
@@ -214,9 +214,6 @@ pub struct Checker {
     /// a map's entries of Inv(□_m), the datum `Mix(m)`
     pub mix_hyp: HashMap<VarId, (TmId, TmId)>,
     pub mix_param_of: HashMap<VarId, (VarId, bool)>,
-    /// the whiskerings of psn.rs: the places of the lower cell or map, and of
-    /// the whiskered cell
-    pub wh_heads: HashMap<HeadId, (usize, usize)>,
     /// the moves of psn.rs, by the shape of their context
     pub psn_moves: HashMap<String, crate::psn::Sandwich>,
     /// the coherences of ps.rs, per number of inputs
@@ -307,13 +304,12 @@ impl Checker {
             trunc_datum: HashMap::new(),
             trunc_cum: HashMap::new(),
             slot_heads: crate::fxmap::HashSet::new(),
-            slot_l: HashMap::new(),
+            slot_w: HashMap::new(),
             grpd_datum: HashMap::new(),
             ps_hyp: HashMap::new(),
             ps_param_of: HashMap::new(),
             mix_hyp: HashMap::new(),
             mix_param_of: HashMap::new(),
-            wh_heads: HashMap::new(),
             psn_moves: HashMap::new(),
             ps_moved: HashMap::new(),
             grpd_param_of: HashMap::new(),

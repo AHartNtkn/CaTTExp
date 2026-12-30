@@ -1,0 +1,45 @@
+-- use_k for k ≥ 2, at maps with several inputs and at every level ℓ ≥ k, from the
+-- datum Inv(ev_k) of `Grpd(C, k)` (`src/grpdk.rs`, notes/checker-grpd-k.md).
+-- Vignette 212 has level k at maps with one input. Vignette 210 has every level
+-- at k = 1.
+import "prelude.ktt"
+
+-- 1. Level k, several inputs
+check "k = 2, two inputs" (V W C : *) {g : Grpd(C, 2)} (f h : (V, W |> C)) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+check "k = 2, two inputs, the other side" (V W C : *) {g : Grpd(C, 2)} (f h : (V, W |> C)) (a b : f -> h) (m : a -> b) : b -> a := inv_r(m)
+check "k = 2, three inputs" (U V W C : *) {g : Grpd(C, 2)} (f h : (U, V, W |> C)) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+check "k = 3, two inputs" (V W C : *) {g : Grpd(C, 3)} (f h : (V, W |> C)) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "k = 2, a composite" (V W C : *) {g : Grpd(C, 2)} (f h : (V, W |> C)) (a b c : f -> h) (m : a -> b) (n : b -> c) : c -> a := inv_l(vcomp2(m, n))
+check "an input that is C" (W C : *) {g : Grpd(C, 2)} (f h : (C, W |> C)) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+
+-- 2. Levels above k
+check "k = 2, level 3" (W C : *) {g : Grpd(C, 2)} (f h : W -> C) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "k = 2, level 3, two inputs" (V W C : *) {g : Grpd(C, 2)} (f h : (V, W |> C)) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "k = 2, level 4" (W C : *) {g : Grpd(C, 2)} (f h : W -> C) (a b : f -> h) (s t : a -> b) (p q : s -> t) (m : p -> q) : q -> p := inv_l(m)
+check "k = 3, level 4" (W C : *) {g : Grpd(C, 3)} (f h : W -> C) (a b : f -> h) (s t : a -> b) (p q : s -> t) (m : p -> q) : q -> p := inv_l(m)
+
+-- 3. (T-cum) as data: a datum at k gives the datum at k + 1, since ev_{k+1} is a
+-- cell of level k + 1 into C
+let need3 (C : *) {g : Grpd(C, 3)} := g.d
+check "the datum at 3 from 2" (C : *) {g : Grpd(C, 2)} : _ := need3(C)
+let need4 (C : *) {g : Grpd(C, 4)} := g.d
+check "the datum at 4 from 3" (C : *) {g : Grpd(C, 3)} : _ := need4(C)
+let viaLet {V W C : *} {g : Grpd(C, 3)} {f h : (V, W |> C)} {a b : f -> h} {s t : a -> b} (m : s -> t) := inv_l(m)
+check "a let's datum, from k = 2" (V W C : *) {g : Grpd(C, 2)} (f h : (V, W |> C)) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := viaLet(m)
+
+-- 4. Two data for one object: the lower one gives every inverse that the higher
+-- one gives
+check "data at 1 and 3" (W C : *) {g : Grpd(C, 1)} {g' : Grpd(C, 3)} (f h : W -> C) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "data at 3 and 1" (W C : *) {g' : Grpd(C, 3)} {g : Grpd(C, 1)} (f h : W -> C) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "data at 2 and 3" (W C : *) {g : Grpd(C, 2)} {g' : Grpd(C, 3)} (f h : W -> C) (a b : f -> h) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+check "data at 3 and 2, a cell of level 2" (W C : *) {g' : Grpd(C, 3)} {g : Grpd(C, 2)} (f h : W -> C) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+
+-- 5. Refused
+fail "no datum" (V W C : *) (f h : (V, W |> C)) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+fail "a cell of level 1 at k = 2" (V W C : *) {g : Grpd(C, 2)} (f h : (V, W |> C)) (m : f -> h) : h -> f := inv_l(m)
+fail "a cell of level 2 at k = 3" (V W C : *) {g : Grpd(C, 3)} (f h : (V, W |> C)) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+fail "a cell of level 1 at data 2 and 3" (W C : *) {g : Grpd(C, 2)} {g' : Grpd(C, 3)} (f h : W -> C) (m : f -> h) : h -> f := inv_l(m)
+fail "data of the inputs" (V W C : *) {g : Grpd(V, 2)} {g' : Grpd(W, 2)} (f h : (V, W |> C)) (a b : f -> h) (m : a -> b) : b -> a := inv_l(m)
+let need2 (C : *) {g : Grpd(C, 2)} := g.d
+fail "the datum at 2 from 3" (C : *) {g : Grpd(C, 3)} : _ := need2(C)
+fail "an inner gap, not built" (V W C : *) {g : Grpd(C, 2)} (f h : (V, W |> C)) (a b : f ->[1] h) (m : a -> b) : b -> a := inv_l(m)

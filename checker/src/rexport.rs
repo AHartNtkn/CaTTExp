@@ -392,25 +392,19 @@ impl RExport {
         es.iter().all(|e| ck.ty_globular(e.ty)) && es.iter().any(|e| ck.st.ty_dim(e.ty) >= 1)
     }
 
-    /// The checker's coherences c[e] and mv(c[i]; κ₀, κ₁) for a cell c
-    /// (`arrow_head`). They have names in the Rocq kernel: c[e] is at_arrow,
-    /// and the second is arrow_move, one coherence at every j as here
+    /// The checker's coherence c[e] for a cell c (`arrow_head`), at_arrow in
+    /// the Rocq kernel. The move mv(c[i]; κ₀, κ₁) is written as the plain
+    /// coherence that it is in both (arrow_move in the table, S178)
     fn at_arrow(&mut self, ck: &mut Checker, sc: &Scope, h: HeadId, a: &[TmId]) -> R<Option<usize>> {
-        let moved = if ck.st.head_named(h, &|n| n == "mvi") { true } else if ck.st.head_named(h, &|n| n == "ci") { false } else { return Ok(None) };
-        let n = a.len() - if moved { 8 } else { 4 };
+        if !ck.st.head_named(h, &|n| n == "ci") {
+            return Ok(None);
+        }
+        let n = a.len() - 4;
         let tc = ck.infer(a[n])?;
         let (c, e) = (a[n], &a[n + 1..n + 4]);
         let (tc2, slots) = self.ty_slots(ck, sc, tc)?;
         let k = slots.ok_or("c[i] at a cell between objects")?.1;
         let c = self.tm(ck, sc, c)?;
-        if moved {
-            let bi = ck.interval()?;
-            if e[2] != ck.st.tm(Tm::Sg(SgK::Up(3), bi, vec![])) {
-                return Ok(None);
-            }
-            let xs = self.args(ck, sc, &a[n + 4..])?;
-            return Ok(Some(self.line(format!("M {} {} {}{}", tc2, c, k, join(&xs)))));
-        }
         let te = ck.infer(e[0])?;
         let j = ck.op_parts(te).ok_or("c[e] at a cell that is not between points")?.1;
         let mut xs = vec![self.tm(ck, sc, j)?];

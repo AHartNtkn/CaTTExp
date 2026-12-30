@@ -156,8 +156,6 @@ let read file : item list =
         put_tm (whisk [] (Some { left_ins = l; right_ins = List.tl r; new_out = z; post_map = tm f }) { hom_of = view (ty b); term = tm c }).term
     | ["y"; a; c; k; j; x; y; e] ->
         put_tm (at_arrow { i_ob = tm j; i_0 = tm x; i_1 = tm y; i_i = tm e; i_at = int k } { hom_of = view (ty a); term = tm c }).term
-    | ["M"; t; c; k; p; k0; q; k1] -> let (xs, ys, a, bs, p, q, _) = arrow t k p q p in
-        (match arr_part xs ys a bs p q p 3 (tm c) (tm k0) (tm k1) with Cell (_, _, _, m, _) -> put_tm m | _ -> failwith "mv")
     | ["*"] -> put_ty Star
     | "m" :: z :: l -> put_ty (Maps (List.map tm l, tm z))
     | [("t" | "e" as k); g; a; x; y] -> put_ty (Cell ((if k = "t" then To else Eq), int g, ty a, tm x, tm y))

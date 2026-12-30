@@ -11,6 +11,10 @@ check "level 4" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (f g : W -> C) (a b : f ->
 check "level 4, two inputs" (V W : *) (C : *) {grpd_C : Grpd(C, 1)} (f g : (V, W |> C)) (a b : f -> g) (m n : a -> b) (u v : m -> n) (t : u -> v) : v -> u := inv_l(t)
 check "level 5" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (f g : W -> C) (a b : f -> g) (m n : a -> b) (u v : m -> n) (r s : u -> v) (t : r -> s) : s -> r := inv_l(t)
 
+-- the grpd₁ datum derived from a datum of `trunc n`, n ≤ 0 (vignette 189)
+check "level 3 into a set" (W : *) (C : *) {trunc_C : Trunc(C, 0)} (f g : W -> C) (a b : f -> g) (m n : a -> b) (t : m -> n) : n -> m := inv_l(t)
+check "level 3 into a proposition" (W : *) (C : *) {trunc_C : Trunc(C, -1)} (f g : W -> C) (a b : f -> g) (m n : a -> b) (t : m -> n) : n -> m := inv_l(t)
+
 -- a composite of 4-cells, and a cell that is no variable and no coherence of
 -- invertible cells: t after a map
 coh c4 (x y : *) (f g : x -> y) (a b : f -> g) (m n : a -> b) (t : m -> n) (o : a -> b) (u : n -> o) : m -> o

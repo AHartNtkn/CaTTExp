@@ -60,9 +60,8 @@ vignette 100 exports the lets of `core.ktt`, which cannot be checked alone. A ch
 and a variable's Inv is written as the derivation from it. A coherence that several
 files import is counted in each, and so is an item without an answer. Most items
 without an answer are large bodies of vignettes 100 to 164 that take longer than
-20 seconds. Those of the run for S170, and those of vignettes 171,
-176, 177 and 179, are accepted by both when given up to 8 minutes; the few that are new in
-other files have not been run with more time.
+20 seconds. Those of the run for S170 and those of
+vignettes 165 to 179 are accepted by both when given up to 8 minutes.
 `ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
 seconds and 9 GB for each.
 

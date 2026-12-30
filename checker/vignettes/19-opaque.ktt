@@ -20,15 +20,15 @@ fail "dbl is not comp" (x y : *) (f : x -> y) (z : *) (g : y -> z)
   : dbl(f, g) -> comp(f, g) := id2(dbl(f, g))
 fail coh dbl_comp (x y : *) (f : x -> y) (z : *) (g : y -> z) : dbl(f, g) -> comp(f, g)
 
--- marks: an opaque head has exactly the marks its body had over its
--- parameters, and its arguments must carry the parameters' marks
-opaque Marks
+-- Inv of an opaque head: its block exports Inv exactly when the body has it over
+-- the parameters, and the arguments must supply the data of the parameters
+opaque Keep
 let keep {x y : *} {f g : x -> y} (a : f -> g) : f -> g := a
 let keepi {x y : *} {f g : x -> y} (a : f -> g) {inv_a : Inv(a)} : f -> g := a
-end Marks
+end Keep
 check "an inv parameter makes the opaque cell inv" (x y : *) (f g : x -> y) (a : f -> g) {inv_a : Inv(a)}
   : g -> f := inv_l(keepi(a))
-fail "an unmarked parameter does not" (x y : *) (f g : x -> y) (a : f -> g) {inv_a : Inv(a)}
+fail "a parameter without Inv does not" (x y : *) (f g : x -> y) (a : f -> g) {inv_a : Inv(a)}
   : g -> f := inv_l(keep(a))
-fail "arguments must carry the parameters' marks" (x y : *) (f g : x -> y) (a : f -> g)
+fail "arguments must supply the parameters' data" (x y : *) (f g : x -> y) (a : f -> g)
   : f -> g := keepi(a)

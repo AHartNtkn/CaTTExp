@@ -1,7 +1,7 @@
 -- (I3) measurement: holes a user meets in proofs about a
 -- monad (t, mu, eta) and a comonad-like delta : s -> t;t, each written as a bare `?`
--- (notes/conservativity-reduction.md §7.3). All ten are filled. Until 2026-12-30, 6 and 10 (a congruence step) and 7
--- (the composite boundary comp(t, t) of mu as one opaque 1-cell) were refused. None is a scalar choice.
+-- (notes/conservativity-reduction.md §7.3). All ten are filled: 6 and 10 by a congruence step, 7
+-- with the composite boundary comp(t, t) of mu as one opaque 1-cell. None is a scalar choice.
 import "prelude.ktt"
 check "1 rebracket 1-cells before (mu|>t);mu" (x : *) (t : x -> x) (mu : comp(t, t) -> t)
   : comp(t, comp(t, t)) -> t := vcomp(?, vcomp(whiskR(mu, t), mu))

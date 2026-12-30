@@ -7,7 +7,7 @@ let top := Lim{ | }
 -- ---------------------------------------------------------------------------
 -- Q2.2 (horizontal composite). Option B: the composite α ⋆ β is the
 -- ∂⁻-layering (β first). Every other layering is reached from it by a
--- derivable cell with no marks; nothing needs an inverse.
+-- derivable cell, and nothing needs an inverse.
 let hc {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
   := vcomp(whiskL(f, b), whiskR(a, g'))
 let hc_plus {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
@@ -16,15 +16,15 @@ coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -
   : hc(a, b) -> hc_plus(a, b)
 coh pad (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
   : hc(a, b) -> vcomp(vcomp(id2(comp(f, g)), whiskL(f, b)), whiskR(a, g'))
-check "B: from a ⋆ b to the other layering, no marks" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+check "B: from a ⋆ b to the other layering" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
   : hc(a, b) -> hc_plus(a, b) := ich(a, b)
-check "B: from a ⋆ b to a padded layering, no marks" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+check "B: from a ⋆ b to a padded layering" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
   : hc(a, b) -> vcomp(vcomp(id2(comp(f, g)), whiskL(f, b)), whiskR(a, g')) := pad(a, b)
 -- Option C: the composite is the ∂⁺-layering; reaching the ∂⁻-layering from
--- it needs the interchanger's inverse, so a mark
-fail "C: from a ⋆ b (∂⁺) to the ∂⁻-layering, unmarked" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+-- it needs the interchanger's inverse, so data of a or b
+fail "C: from a ⋆ b (∂⁺) to the ∂⁻-layering, without data" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
   : hc_plus(a, b) -> hc(a, b) := inv_l(ich(a, b))
-check "C: the same with b marked ps" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') {ps_b : Ps(b)}
+check "C: the same with b pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') {ps_b : Ps(b)}
   : hc_plus(a, b) -> hc(a, b) := inv_l(ich(a, b))
 
 -- ---------------------------------------------------------------------------
@@ -39,11 +39,9 @@ fail coh ich_rev (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z)
   : hc_plus(a, b) -> hc(a, b)
 
 -- ---------------------------------------------------------------------------
--- Q3.3 (object marks), option D: a section states its assumptions once.
--- Each item receives only the assumptions it uses (and what they depend on),
--- so `kcheck --lint-marks` finds no unneeded mark below; with
--- `--section-all` every item receives every assumption, and the lint reports
--- al^ps unused in the second check and Y^{grpd 1} unused in the first.
+-- Q3.3 (data of objects), option D: a section states its assumptions once.
+-- Each item receives only the assumptions it uses (and what they depend on):
+-- the first check receives ps_al and not grpd_Y, the second the other way.
 section natural (T B C : *) (x y : T -> B) (u : x -> y) (F G : B -> C) (al : F -> G) {ps_al : Ps(al)} (Y : *) {grpd_Y : Grpd(Y, 1)}
   check "pseudo naturality, in a section"
     : hc_plus(u, al) -> hc(u, al) := inv_l(ich(u, al))
@@ -62,18 +60,18 @@ check "a monoid-shaped context" (x : *) (f : x -> x) (m : comp(f, f) -> f) (e : 
 -- Q7.1 / Q9.2 (naming free objects). Two declarations of the same positive
 -- context, with different variable names, are the same kernel object
 -- (hash-consed node), not merely equivalent ones.
-let Nat1 := Mu{ (X : *) (z : top -> X) (s : X -> X) }
-let Nat2 := Mu{ (Y : *) (o : top -> Y) (t : Y -> Y) }
+let Nat1 := First{ (X : *) (z : top -> X) (s : X -> X) }
+let Nat2 := First{ (Y : *) (o : top -> Y) (t : Y -> Y) }
 check "two declarations of one context are one object" : Nat1 -> Nat2 := id(Nat1)
 -- a different context (here s has an inverse) is a different object
 let Int1 := First{ (X : *) (z : top -> X) (s p : X -> X) (l : comp(p, s) == id(X)) (q : X -> X) (r : comp(s, q) == id(X)) }
 fail "a different positive context is a different object" : Nat1 -> Int1 := id(Nat1)
 
 -- ---------------------------------------------------------------------------
--- Q7.2 (lifts by pattern matching insert β). Every β is inv by BREP's head
--- marks, also β on a lax cell constructor (the directed loop S, l unmarked),
+-- Q7.2 (lifts by pattern matching insert β). Every β is inv by its
+-- construction, also β on a lax cell constructor (the directed loop S),
 -- so an inserted β never changes a statement.
-let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let S := First{ (X : *) (b : top -> X) (l : b -> b) }
 let base : top -> S := Lam(S; top; b)
 let loop : base -> base := LamC(S; top; l)
 let srec (A : *) (a : top -> A) (p : a -> a) : S -> A := rec(S; A, a, p)

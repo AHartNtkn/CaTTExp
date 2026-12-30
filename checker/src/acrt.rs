@@ -1,7 +1,6 @@
 //! RT: βB at the morphism uniq builds from B_f, against B_f. A chain of small
 //! heads, each local (its ≡ hypotheses contract free variable ends), and
-//! each undoing one step of acu_cell (notes/checker-lim-mu-retirement.md,
-//! "RT, the shape it has to take").
+//! each undoing one step of acu_cell.
 
 use crate::check::{Checker, R};
 use crate::syntax::*;

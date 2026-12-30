@@ -9,7 +9,7 @@
 import "prelude.ktt"
 
 let top := Lim{ | }
-let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
 let zero : top -> N := Lam(N; top; z)
 let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
 let add (m : top -> N) : N -> N := rec(N; N, m, succ)
@@ -147,7 +147,7 @@ let hexm (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2)
   := rw(Ibg, Iag, Iab)
 
 -- ---------------------------------------------------------------------------
--- Repeated atoms (external review point 4): the same BREP atom or cell at
+-- Repeated atoms (external review point 4): the same atom or cell at
 -- several positions. Rewriting every occurrence with one head makes Δ a
 -- loop, which is not a pasting context, so each occurrence is rewritten
 -- with its own head.
@@ -248,8 +248,8 @@ fail "… not for a lax step (the cone needs strong morphisms)" (A : *) (a : top
 
 -- models with cell variables: the components there are computed as in the
 -- cone rule; a 3-cell can rewrite a cell entry
-let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
-let D1 := Mu{ (X : *) (s t : top -> X) (a : s -> t) }
+let S := First{ (X : *) (b : top -> X) (l : b -> b) }
+let D1 := First{ (X : *) (s t : top -> X) (a : s -> t) }
 check "inside a model with a cell variable: at the loop" (A : *) (x : top -> A) (m m2 : x -> x) (e : m -> m2) {inv_e : Inv(e)} : rec(S; A, x, m) -> rec(S; A, x, m2) := rw(e)
 -- moving a point moves the cell variables at it (S75(e″)): one ending there
 -- is extended by the step, one starting there gets inv_r(step) and the

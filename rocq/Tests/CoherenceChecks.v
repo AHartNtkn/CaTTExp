@@ -24,6 +24,24 @@ Example coherence_rejects_nested_non_pasting_context :
   coherent_b 60 [star] (nested_identity [star; star] [var 0; var 0]) = false.
 Proof. reflexivity. Qed.
 
+(* Moving a cylinder along reflexivity gives the same cell, with a variable
+   arrow in the middle input of the multimap. *)
+Example coherence_accepts_arrow_move_at_reflexivity :
+  let Xs := [v 0; v 1; v 2] in
+  let B := maps Xs (v 3) in
+  let H := Hom (Some (Xs, v 3)) 1 [(To, v 4, v 5)] in
+  let C := Cel H (v 6) in
+  let P := maps [] (v 1) in
+  let I := Slot (v 1) (v 7) (v 8) (v 9) 1 in
+  let D := [star; star; star; star; B; B; ty_of H; P; P; cell To 0 P (v 7) (v 8)] in
+  let a := at_end I false C in
+  let b := at_end I true C in
+  let m := at_arrow I C in
+  let moved := arrow_move I C (term a) (refl (hom_of a) (term a))
+    (term b) (refl (hom_of b) (term b)) in
+  coherent_b 60 (tel_ctx D) (lower_ty (length D) (eq_ (hom_of m) moved (term m))) = true.
+Proof. vm_compute; reflexivity. Qed.
+
 Local Definition equality_declaration (_ : nat) :=
   cell Eq 0 identity_type (var 0) (var 0).
 

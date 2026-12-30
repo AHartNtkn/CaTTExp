@@ -224,7 +224,7 @@ Proof.
   now destruct b.
 Qed.
 
-Local Lemma tensor_endpoint_cell_typed Σ Γ I left right Z fs (b : bool) t :
+Lemma tensor_endpoint_cell_typed Σ Γ I left right Z fs (b : bool) t :
   let H := Hom (Some (left ++ I_ob I :: right,Z)) (length left) fs in
   definitions_ok Σ ->
   I_at I = length left ->
@@ -474,7 +474,7 @@ Proof.
   - cbn [all_to]. now split.
 Qed.
 
-Local Theorem tensor_typing_by_dimension Σ :
+Theorem tensor_typing_by_dimension Σ :
   definitions_ok Σ -> arrow_tensor_templates_coherent ->
   forall d, tensor_formation_in_dimension Σ d /\ tensor_terms_in_dimension Σ d.
 Proof.

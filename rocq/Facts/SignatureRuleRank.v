@@ -36,7 +36,13 @@ Proof.
   destruct e; cbn [entry_families]; intros listed; try contradiction.
   all: try apply in_app_or in listed as [listed|listed].
   all: apply (value_family_subject_rank cost _ f i) in listed.
-  all: cbn [entry_rank]; lia.
+  all: cbn [entry_rank].
+  all: try solve [unfold full_value_entry_limit; lia].
+  all: match goal with
+       | |- _ <= star_comparison_limit _ * ?operands =>
+           eapply Nat.le_trans with (1 * operands); [lia|];
+           apply Nat.mul_le_mono_r; unfold star_comparison_limit; lia
+       end.
 Qed.
 
 Local Lemma entry_families_typing_rank cost Γ e :

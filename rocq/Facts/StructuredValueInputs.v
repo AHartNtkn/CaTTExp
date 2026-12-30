@@ -53,11 +53,11 @@ Definition value_entry (e : entry) : Prop :=
   | _ => False
   end.
 
-Local Lemma value_entry_initial_base es e Z P r :
-  value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  exists Y, base_of (view (part_ty es e 0)) = Some ([gen P 0], Y).
+Local Lemma value_entry_initial_base_for_value es e u r :
+  value_entry e -> part_sources es e 0 = [of_value u r] ->
+  exists Y, base_of (view (part_ty es e 0)) = Some ([val_total u], Y).
 Proof.
-  destruct e as [|B|v s|A R|t|w q|t u inverses q|k F G q bs|w q|t q|F G q bs];
+  destruct e as [|B|v s|A R|t|w q|t t' inverses q|k F G q bs|w q|t q|F G q bs];
     cbn [value_entry]; try contradiction; intros _ sources;
     cbn [part_sources] in sources; rewrite wk_value_zero in sources.
   - injection sources as initial _. subst w.
@@ -75,12 +75,39 @@ Proof.
     cbn [fst] in initial. subst start.
     exists (val_total finish).
     change (base_of (view (fold_left (fun T ab => eqT T (fst ab) (snd ab)) bs
-      (maps [gen P 0] (val_total finish)))) = Some ([gen P 0], val_total finish)).
-    assert (base : base_of (view (maps [gen P 0] (val_total finish))) =
-      Some ([gen P 0], val_total finish)) by reflexivity.
-    revert base. generalize (maps [gen P 0] (val_total finish)) as A.
-    induction bs as [|[t u] bs IH]; intros A base; [exact base|].
+      (maps [val_total u] (val_total finish)))) = Some ([val_total u], val_total finish)).
+    assert (base : base_of (view (maps [val_total u] (val_total finish))) =
+      Some ([val_total u], val_total finish)) by reflexivity.
+    revert base. generalize (maps [val_total u] (val_total finish)) as A.
+    induction bs as [|[t q'] bs IH]; intros A base; [exact base|].
     cbn [fold_left]. apply IH. now rewrite eqT_base.
+Qed.
+
+Local Lemma value_entry_initial_base es e Z P r :
+  value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
+  exists Y, base_of (view (part_ty es e 0)) = Some ([gen P 0], Y).
+Proof. exact (value_entry_initial_base_for_value es e (structure Z P) (Some r)). Qed.
+
+Theorem checked_initial_value_total Σ Γ d es e w r :
+  Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
+  value_entry e -> part_sources es e 0 = [of_value w r] ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) (val_total w) star).
+Proof.
+  intros premises shape sources.
+  destruct (value_entry_initial_base_for_value es e w r shape sources) as (Y & base).
+  set (A := part_ty es e 0) in *.
+  assert (based : of_maps A).
+  { clear -base. induction A; cbn [view base_of of_maps] in *; try discriminate; auto. }
+  rewrite map_type_base in base by exact based. injection base as base.
+  assert (positive : 0 < entry_size e).
+  {
+    clear -shape. destruct e as [|B|v s|A R|u|u q|t u bs q|k F G q bs|u q|t q|F G q bs];
+      cbn [value_entry entry_size] in *; try contradiction; try lia.
+    destruct k, bs; cbn; lia.
+  }
+  pose proof (initial_component_context Σ Γ es e positive (Forall_inv premises)) as formed.
+  pose proof (displayed_map_objects_typed Σ (sg_ctx es ++ Γ) A based formed) as objects.
+  rewrite base in objects. exact (Forall_inv (Forall_inv_tail objects)).
 Qed.
 
 Local Lemma placed_initial_structured_value bz es e Z P r :
@@ -113,17 +140,8 @@ Proof.
   assert (placed : entry_ok AnySignature [] [] bz es e) by now inversion entries_ok.
   destruct (placed_initial_structured_value bz es e Z P r shape placed sources) as [value record].
   assert (core : over_core Z (entries P)) by now inversion value.
-  destruct (value_entry_initial_base es e Z P r shape sources) as (Y & base).
-  set (A := part_ty es e 0) in *.
-  assert (based : of_maps A).
-  { induction A; cbn [view base_of of_maps] in *; try discriminate; auto. }
-  rewrite map_type_base in base by exact based. injection base as base.
-  assert (positive : 0 < entry_size e) by (destruct e; cbn in *; try contradiction; try lia;
-    match goal with k : kind, bs : list (tm * tm) |- _ => destruct k, bs; cbn; lia end).
-  pose proof (initial_component_context Σ Γ es e positive (Forall_inv premises)) as formed.
-  pose proof (displayed_map_objects_typed Σ (sg_ctx es ++ Γ) A based formed) as objects.
-  rewrite base in objects.
-  exact (conj record (conj core (Forall_inv (Forall_inv_tail objects)))).
+  split; [exact record|]. split; [exact core|].
+  exact (checked_initial_value_total Σ Γ d es e (structure Z P) (Some r) premises shape sources).
 Qed.
 
 Theorem checked_recorded_structure_at_cut Σ Γ es Z P r :

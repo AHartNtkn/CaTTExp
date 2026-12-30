@@ -4,7 +4,7 @@ From CaTTExp.Facts Require Import OperationFreeTyping SimultaneousWhiskArguments
   SimultaneousWhiskDiskResultShape SimultaneousWhiskDiskSyntax SimultaneousWhiskTemplate.
 Import ListNotations.
 
-Local Lemma operation_free_term_renaming f t : operation_free t -> operation_free (ren f t).
+Lemma operation_free_term_renaming f t : operation_free t -> operation_free (ren f t).
 Proof.
   revert t. fix rec 1. intros t free.
   destruct t as [x|Θ A args| | | | | | | |]; inversion free; subst.
@@ -16,7 +16,7 @@ Proof.
     constructor; [apply rec, (Forall_inv checked)|apply IH, (Forall_inv_tail checked)].
 Qed.
 
-Local Lemma operation_free_type_renaming f A : operation_free_ty A -> operation_free_ty (ren_ty f A).
+Lemma operation_free_type_renaming f A : operation_free_ty A -> operation_free_ty (ren_ty f A).
 Proof.
   induction A as [|Xs Z|k g A IH t u]; intros free; inversion free; subst.
   - constructor.

@@ -548,7 +548,7 @@ The general case is the same induction. It adds no new kind of step: pasting con
 
 ### 7.7 (nat) by contraction: evaluating p⟨h⟩ at a closed morphism
 
-*For points this is replaced by §8.3, which needs neither tmap nor θ_T nor the terms N. What follows is still the plan for cells.*
+*For points this is replaced by §8.3, and for cells of type ≡ between maps by §8.8, which need neither tmap nor θ_T. What follows is still the plan for the other cells.*
 
 *Added after the sheet adopted (nat) as a contraction rule (`spec/kernel-summary.md` §6, `notes/morphisms-by-contraction.md`). It writes in K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`. **Read** (`reviews/canonicity-tmap-check-2026-12-23.md`; T1–T6 written in and checked again in `reviews/canonicity-unit-evaluation-check-2026-12-23.md`).*
 
@@ -734,7 +734,7 @@ All with the witness checked:
 
 ### 8.5 Termination
 
-*Argued. Rewritten after the first reading, and the new text is unread. For signatures without entries over ⋆; §8.7 has the rest.* The claim is about one evaluation: it ends in a value. A closure is a value, and what it does under a leg is another evaluation.
+*Argued. Rewritten after two readings (`reviews/canon-termination-reading-2026-12-30.md`): it holds with the measure below (U-1). For signatures without entries over ⋆; §8.7 has the rest.* The claim is about one evaluation: it ends in a value. A closure is a value, and what it does under a leg is another evaluation.
 
 **Computable points.** Tait's method, as in §2.6. A point is computable when its evaluation ends and the value v is as follows:
 - *At a first structure or ⊗:* v = υ_e(x⃗) and each xᵢ is computable at its source. This is a *least* fixed point. The clause is monotone, because the carriers of a signature stand only in open places, and A in a source A\F is over Γ. So "below x" means below in the derivation that x is computable. It does not mean a smaller term: an argument can be a closure, and a point that an evaluation of this closure gives is below x.
@@ -745,7 +745,7 @@ A map is computable when it takes computable points to computable points.
 
 **Lemma (con).** Let p be computable at C[δ], and let e be the end of a case of (con). At (≡) let |c| and |c⁻¹| be computable. At (lift) and (mor) let each map h_X be computable at the points of X that are below p(v⃗), for the inputs v⃗ in question. Then p⦃e⦄ is computable at v⃗.
 
-*Proof.* The measure is lexicographic: first the number of inputs of C that mention the end, then the target T of C, then the value of p at v⃗ in the order "below" of the outermost first structure of T.
+*Proof.* The measure is lexicographic: first the number of inputs of C that mention the end, then the derivation that p(v⃗) is computable at the innermost first structure that the proof is inside of, and then the target T of C. The derivation comes before the target because of infinitary sources (U-1): from sup(f) in μ(X; sup : (ℕ\X) → X) the proof goes to f at ℕ\X and then to f(n) at X, so the target goes down and up again. The point f(n) has a derivation that is a proper part of the one for sup(f).
 - *An input mentions the end.* Clause 6 of §8.3 is used once. It fixes all inputs, so the first number becomes 0. The back maps bᵢ have a fixed input, so for them the number is 0 already, and their target is an input of the old C. (An induction on T alone fails here: in C = (F(y) ▸ y) the input F can be larger than the target.)
 - *T is a carrier or an end:* the value is h_X or |c^±1| after a point that is computable.
 - *T is a first structure or ⊗:* clause 4 goes to the arguments. They lie at sources of T, which are smaller expressions, or at T itself and are below.
@@ -808,9 +808,63 @@ So |i⁻¹|(e, s, g) ≡ z ; |i′| ; |e₁^±1| ; … ; |eₙ^±1| ; |i⁻¹|, 
 
 Then the same with a family of loops n ◃ l, for n in ℤ, that act trivially: the loop at 1 gives 0, ℓ · (1 ◃ l) · ℓ gives s(s(0)), and (1 ◃ l) · ℓ · (0 ◃ l)⁻¹ gives s(0). These use steps 2, 5 and 6. All witnesses are checked. The same file on the other side of ⊗ gives the same values, and there the Rocq table accepts all witnesses. (On the side `before` the export leaves out terms that use a letter, `checker/README.md`.)
 
-**What is refused.** Step 1 gives a word when g is built from the cells of Δ, cells between maps into S, W and E, coherences, and cells o of pullbacks at points. It gives none for a cell of X made by (con), by a map out of a first structure, or by (eqv). For these the cell itself has to be evaluated, which is §7. Also refused, without an obstruction that I know: transport along an arrow of X (its value is the map h of the arrow's value), cartesian families, recursion out of a structure over ⋆, a value over a map d that is not reached by step 6, and Δ over Core(Z).
+**What is refused.** Step 1 gives a word when g is built from the cells of Δ, cells between maps into S, W and E, coherences, cells o of pullbacks at points, and the cells of §8.8. It gives none for a cell of X that is refused there, for example by (eqv) from an arrow. Also refused, without an obstruction that I know: transport along an arrow of X (its value is the map h of the arrow's value), cartesian families, recursion out of a structure over ⋆, a value over a map d that is not reached by step 6, and Δ over Core(Z).
 
-**Termination** *(sketch, unread).* Order the letters of Δ by their place in the signature. The inverse data e₀ of a letter r is a term over the entries before r. So all letters of Δ in it come before r. In |i⁻¹|(e, s, g) let M(g) be the multiset of the letters r^±1 in the word of g. Step 4 takes the last letter r away, and evaluates |e₀^±1| at a point with the word g′ that is left. The evaluation can use |i⁻¹| again, at points whose words consist of g′ and letters before r. The number of these letters is finite, but it can depend on the values. So M goes down in the multiset order, which is well-founded. Steps 2, 3 and 5 take away an atom, or put in the word of a part of the term. If M is empty, the value is z. With this order, |e₀^±1| and |i^±1| are computable by the induction of §8.5, where W and S are computable as sources of Δ. What is missing for a proof is to define computability at E and at Pb(p, d) so that it includes "g has a word", and to show that every rule that makes a cell of X in the fragment keeps it.
+**Termination** *(conditional; the condition is not proved).* Order the letters of Δ by their place in the signature. In |i⁻¹|(e, s, g) let M(g) be the multiset of the letters r^±1 in the word of g. Step 4 takes the last letter r away, and evaluates |e₀^±1| at a point with the word g′ that is left. Steps 2, 3 and 5 take away an atom that is no letter, and step 6 makes a closure. If M is empty, the value is z.
+
+- *Letters of e₀.* The value of r may not mention r. The checker asks this for the whole value, and Rocq for w, c and every inverse datum: they are weakenings from the entries before r (U-2 of the review file, settled; tests in vignette 217 and `rocq/Tests/Refused.v`). So all letters of Δ in e₀[υ] are components υ_q with q before r. The entry r stands inside the term υ_q too, since the term contains Δ, but not as a letter.
+- *The condition (U-3).* Let g₁ be the word at a use of |i⁻¹| that the evaluation of |e₀^±1| at (e, s, g′) reaches. **The letters of g₁ that are not before r are letters of g′, each with at most the multiplicity it has there.** Then M(g₁) < M(g) in the multiset order, since r is gone and what is new is before r. This order is well-founded, so with the condition the evaluation ends, by the induction of §8.5.
+
+*Why the condition should hold.* e₀ is a term over the entries before r. There X, E and p are variables, and the point e of Pb(p, x) is one too. So e ; p is a point of X on which nothing is known but the one path g : e ; p ≡ s ; x. In the graph of points and paths, e ; p has one edge. A reduced word goes through such a point only at its ends, so it uses g at most once. *What is missing* is that every path which e₀ makes has a reduced word over that open context, that is, §8.8 for open terms with E as a variable, and that the evaluation at closed points follows it. The multiplicity can fail for a word that is not reduced, such as g⁻¹ · k · g with k : e ; p ≡ e ; p. So the cancelling in step 1 is needed for the proof and not only for speed.
+
+That some algorithm finds the value does not depend on this: canonicity gives a value with a witness, and a search finds it (§6.0).
+
+### 8.8 Closed cells as words
+
+*2026-12-30. Run (`cell.rs`, with the words of `word.rs` and `over.rs`; tests in vignette 260). The termination proof is argued, unread. This replaces the plan of §§7.2, 7.7 and 7.8 for cells of type ≡ between maps with one input.*
+
+**The result.** A closed cell c : u ≡ v between maps is a word: a composite of generators g^±1, each whiskered by maps, with associativity and units between them. `kcheck --canon` prints the word, and the checker types the witness c ≡ word. §7 has a clause for each former. Here three of its clauses, for (nat), (unit) and (≡), are the one principle of §8.3: to have l(e) ≡ r(e) at every end e, it is enough to have it at δ.
+
+**The clauses.** Coherences and cells of pullbacks are in §8.7, steps 1 and 2. For a map u(τ⃗) that ends in an operation τ_d, let N_u : u(σ⃗) ; h_X ≡ u(τ⃗) be made from h_d and the naturality cell σ_d⟨h⟩ ≡ σ_d ; h_X.
+1. *At the point:* p⦃δ⦄ ≡ p, by (con-β).
+2. *(mor), at a cell type u ≡ v of maps into a carrier X:* p⟨h⟩ ≡ N_u⁻¹ ; ((p ▹ h_X) ; N_v). A side can also be q⟨h⟩ itself or a composite that ends in h_X. So a naturality cell that the user writes becomes the program's own one, and that one is a generator.
+3. *A map out of a first structure after a cell of it:* υ_r ▹ [σ] ≡ N_u ; (σ_r ; N_v⁻¹). It follows from clause 2 at h = [σ] and the β entry υ_r⟨[σ]⟩ ≡ σ_r.
+4. *(≡), at a cell k : t ≡ y between maps:* p⦃y, k⦄ ≡ K_u⁻¹ ; (p ; K_v), where K_u : u(t) ≡ u(y) has k at every y in the composite u.
+5. *(lift), after a generator:* υ_d ▹ p⦃h⦄ ≡ M_u ; ((υ_d ▹ p) ; M_v⁻¹), where M : υ_d ; h_X ≡ υ_d ; [τ] is made from h_d and the β cell of [τ]. So a uniqueness cell is computed at the points of the structure, as [τ] is.
+
+nat_c(h) of §7.2 went by recursion on the term c. Clause 2 does not: at the identity morphism both sides are p, and the rest is (con).
+
+**Tests** (vignette 260).
+
+| Cell | Word |
+|---|---|
+| r⟨f⟩, for the map f of degree two from the circle to itself | r · r |
+| (r⟨f⟩)⟨f⟩ | r · r · r · r |
+| (r · r⁻¹)⟨f⟩ | 1 |
+| β⁻¹ · (r ▹ f) · β, with a naturality cell written by hand | r · r |
+| r · r moved along r | r · r |
+| υ_x ▹ U between β cells, for the uniqueness cell U : [x] ≡ [x] that has r at the point | r⁻¹ |
+
+The same loops in the circle with the family of §8.7 have the winding numbers 2, 4, 0, 2, 2 and −1. The Rocq table accepts every witness that can be exported. Those that use a letter of a family on the side `before` can not (`checker/README.md`).
+
+**Termination.** *Claim.* Without cells of pullbacks at points, every cell has a word, and the clauses find it in finitely many steps. Take the maps and cells for which there is no clause as generators.
+
+*Proof.* Call a cell good if it has a word. Call a map h good if c ▹ h is good for every good c, and also h ▹ c, so that whiskering by h changes a word into a word. By induction on terms, every cell and every map is good:
+- a generator, a variable, and a map without a clause are good, because the letter whiskered by the map is a letter. A composite of good maps is good. A coherence is a composite of whiskered parts, so it is good;
+- *[σ] from a first structure:* the letters of c are υ_r^±1, or have no clause with [σ]. Clause 3 replaces υ_r ▹ [σ] by σ_r and N. The parts σ_r and h_d of these are parts of the term [σ], so they are good;
+- *clause 2:* p, h_X and h_d are parts of the term. So p has a word, and p ▹ h_X has one because h_X is good. The naturality cell in N is a generator. For a side q⟨h⟩ there is one more generator, the β cell;
+- *clause 4:* p and k are parts of the term. *Clause 5:* p and h_d are, and υ_d ▹ p has a word since p does.
+
+A word is finite, and a clause is used once for each letter of a part. ∎
+
+With cells of pullbacks at points, the claim is relative to §§8.5 and 8.7, because step 2 evaluates the point.
+
+**What is left as a generator.** These cells have a value, but the program keeps them as letters, and §8.7 refuses a path that goes through one of them:
+- (eqv) from an arrow, where E1 of §7.2 gives the word of the arrow;
+- (mor) at a side in which an operation τ_d is not the last map of the composite;
+- (lift) after a point that is no generator, and at a side in which h_X is not the first map;
+- cells into a last structure, except pullbacks, and cells of (arrow);
+- cells between multimaps with several inputs or none, cells between cells, and directed cells. Clauses 2 and 4 use only (con), so they have the same form there.
 
 ## 5. Open
 
@@ -818,16 +872,17 @@ Then the same with a family of loops n ◃ l, for n in ℤ, that act trivially: 
 |---|---|
 | ~~Implement the clauses for points, with unfolding first (B4), and check the witnesses with the checker~~ | done 2026-12-30, §8 |
 | The refusals of §§8.6 and 8.7 | "Compute closed terms to canonical form" |
-| A reading of §8.5 | first reading: `reviews/canon-termination-reading-2026-12-30.md`. T-1 to T-3, S-1 and S-2 are written in. The new text needs a second reading, and so does §8.7: "Check kernel derivations and decidability" |
-| Termination for §8.7, from the sketch to a proof | "Compute closed terms to canonical form" |
+| A reading of §8.5 | first reading: `reviews/canon-termination-reading-2026-12-30.md`. done twice: T-1 to T-3, S-1, S-2 and U-1 are written in |
+| Termination for §8.7: prove condition U-3 | "Compute closed terms to canonical form" |
+| A reading of §8.8 | "Check kernel derivations and decidability" |
 | ~~B1–B5~~ | written in |
-| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7, read (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`), with E1–E5 written in; implementation: "Compute closed terms to canonical form", tests §7.5 |
+| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7, read (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`), with E1–E5 written in. **Cells of type ≡ between maps run** (§8.8). Left: the list at the end of §8.8, and the tests 2 and 4 of §7.5: "Compute closed terms to canonical form" |
 | Computing with descent | §6 (argued, unread). **The winding number runs** (§8.7). Left: §6.4 items 2–3, and item 1 as the row above: "Compute closed terms to canonical form" |
 | A reading of §§1 and 3 | done: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`, K1–K4 written in |
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |
-| Evaluate p⟨h⟩ of (nat) by contraction, with T(h) by the recursion tmap on T (K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`) | §7.7, read (`reviews/canonicity-tmap-check-2026-12-23.md`), T1–T6 written in; for points §8.3 replaces it, and it runs; for cells: "Compute closed terms to canonical form" |
-| Evaluate p⦃h⦄ of (unit) by contraction | §7.8, read (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`), V-1 to V-3 written in; for points §8.3 replaces it, and it runs; for cells: "Compute closed terms to canonical form" |
+| Evaluate p⟨h⟩ of (nat) by contraction, with T(h) by the recursion tmap on T (K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`) | §7.7, read (`reviews/canonicity-tmap-check-2026-12-23.md`), T1–T6 written in; for points §8.3 replaces it and for cells of type ≡ between maps §8.8, and both run |
+| Evaluate p⦃h⦄ of (unit) by contraction | §7.8, read (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`), V-1 to V-3 written in; for points §8.3 replaces it and for cells of type ≡ between maps §8.8, and both run |
 | Bring the algorithm to S122–S124 | done: §6.00 (descent as (effective)), §7.6 ((arrow), derived (tensor)), §7.7 (one table of places, X.N, carriers over an object), §3 and E4 (Core as a last structure); argued, unread |
 | The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | (D¹, D¹) run by hand to the end in §7.6.1; done for the three cases that exercise every kind of step: (1,1) in §7.6.1, (2,1) in §7.6.2, (1,2) in §7.6.3; argued, unread |
 | Transport along c in the glued G_→(h) is h, the cocartesian step (§6.00) | done: it is (glue-tr), sheet §11 (`reviews/canonicity-algorithm-6-00-check-2026-12-23.md`) |

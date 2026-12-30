@@ -1,4 +1,4 @@
--- Vignette 250: closed loops as words, as a test for the canonicity evaluator
+-- Vignette 260: closed loops as words, as a test for the canonicity evaluator
 -- at cells (notes/canonicity-algorithm.md §8.8). Run it with --canon. The loops
 -- of the circle of vignette 217 are made here by a map out of another circle,
 -- by naturality, by moving a loop along a cell, and by uniqueness. A `check` of

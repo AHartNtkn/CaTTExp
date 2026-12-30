@@ -72,7 +72,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [`without-fibration-types.md`](without-fibration-types.md): which derived rules survive the removal of the fibration types, which are open, and a model that shows which need a test at points (E28; unchecked).
 - [`core-and-points-operations.md`](core-and-points-operations.md): two finite operations, (susp) and (eq), that give back the core as a groupoid, (EQ-pt), (INV-pt) and most of (T-hom-pt) without fibrations (E28; proposals, unchecked).
 - [`pushout-homs-operation.md`](pushout-homs-operation.md): the operation (coll) for homs of a pushout along a cosieve, and why (susp), (J-hom) and (arr-loc) are not rules (unchecked).
-- [`groupoid-on-the-left.md`](groupoid-on-the-left.md): K ⊗ W ≃ K × W for a groupoid K on the left, from the groupoid datum, conj and (C1′) alone (unchecked).
+- [`groupoid-on-the-left.md`](groupoid-on-the-left.md): K ⊗ W ≃ K × W for a groupoid K on the left, from the groupoid datum, conj and (C1′) alone ([read](reviews/groupoid-on-the-left-check-2026-12-23.md)).
 - [`gen-from-cells.md`](gen-from-cells.md): (gen) holds at every cellular object, with no descent; not derived for a variable or a limit; no countermodel (unchecked).
 - [`wanted-rows-derivations.md`](wanted-rows-derivations.md): the remaining wanted results, each with a derivation or a named obstruction: recursion on ℕ, adjoints from universal arrows, n-categories by homs, finite sets, BAut(F), the (∞,k)-core (E28, unchecked).
 - [`recursive-families-and-sequential-colimits.md`](recursive-families-and-sequential-colimits.md): families by recursion over any inductive index, rose trees, and sequential colimits with their families and homs (S108, read).

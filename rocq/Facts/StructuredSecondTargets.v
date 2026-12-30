@@ -1,0 +1,114 @@
+(* The actual base of the second component of a full value row. *)
+From Stdlib Require Import List Lia.
+From CaTTExp.Kernel Require Import Places.
+From CaTTExp.Facts Require Import MorphismAtomScope PartSourceArity PlacesAmbientSyntax RelativePlacementTransport SignatureScope RenamingSyntax
+  SourceSubstitution StructureSourceSubstitution StructuredValueInputs Substitution.
+Import ListNotations.
+
+Local Lemma end_comparison_keeps_base T S_ W Y a b c d :
+  base_type S_ = ([wk 1 W], wk 1 Y) -> of_maps S_ ->
+  of_maps (eq_snd_over (Pair T S_ a b) (Pair T S_ c d)) /\
+  base_type (eq_snd_over (Pair T S_ a b) (Pair T S_ c d)) = ([wk 1 W], wk 1 Y).
+Proof.
+  intros base maps.
+  assert (interchange : forall t x, sub (at_ [t]) (ren (wk_in 1 1) (wk 1 x)) = wk 1 x).
+  {
+    intros t x. unfold wk_in. rewrite ren_tm_as_sub.
+    rewrite <- (SourceSubstitution.sub_agree (wk 1 x) _ _ (up_sub_ren_as_sub 1 (Nat.add 1))).
+    rewrite sub_wk_ambient, <- wk_as_sub.
+    change (sub (at_ [t]) (wk (length [t]) (wk 1 x)) = wk 1 x).
+    apply SourceSubstitution.subst_args_cancel_wk.
+  }
+  set (B := eq_snd_over (Pair T S_ a b) (Pair T S_ c d)).
+  assert (shape : base_of (view B) = Some ([wk 1 W], wk 1 Y)).
+  {
+    unfold B, eq_snd_over, eq_snd. rewrite eqT_base, substituted_hom_base.
+    cbn [wk_pair pS]. rewrite renamed_hom_base, map_type_base, base by exact maps.
+    cbn [map option_map fst snd sub_args]. now rewrite !interchange.
+  }
+  assert (based : of_maps B).
+  { clear -shape. induction B; cbn [view base_of of_maps] in *; try discriminate; auto. }
+  split; [exact based|]. rewrite map_type_base in shape by exact based. now injection shape.
+
+Qed.
+
+Local Lemma second_boundary_keeps_base bs T S_ W Y :
+  of_maps S_ -> base_type S_ = ([wk 1 W], wk 1 Y) ->
+  let B := snd (star_boundary_types T S_ bs) in
+  of_maps B /\ base_type B = ([wk 1 W], wk 1 Y).
+Proof.
+  revert bs T S_. fix IH 1.
+  intros [|[t u] [|[t' u'] bs]] T S_ maps base; try now split.
+  cbn [star_boundary_types]. apply IH.
+  - exact (Logic.proj1 (end_comparison_keeps_base T S_ W Y t u t' u' base maps)).
+  - exact (Logic.proj2 (end_comparison_keeps_base T S_ W Y t u t' u' base maps)).
+Qed.
+
+Local Lemma el_lookup_carrier_is_place es i F :
+  el_of es i = Some F -> is_place es i.
+Proof.
+  unfold el_of, is_place, comp_index.
+  destruct (locate es i) as [[[[latest e] older] j]|] eqn:at_i; [|discriminate].
+  destruct latest as [|entry latest]; [discriminate|].
+  destruct entry; try discriminate.
+  - destruct latest as [|entry latest]; [discriminate|].
+    destruct entry; try discriminate. destruct e; discriminate.
+  - destruct e; discriminate.
+Qed.
+
+Theorem full_structured_second_base es e Z P r :
+  entry_ok AnySignature [] [] None es e ->
+  value_entry e -> mor_size e = 2 ->
+  part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
+  let A := part_ty es e 1 in
+  of_maps A /\ fst (base_type A) = [wk 1 (gen P 0)] /\ cov (cut e 1 es) [] None (snd (base_type A)).
+Proof.
+  intros placement row full sources A.
+  inversion placement; subst; cbn [value_entry mor_size] in *; try contradiction; try discriminate.
+  - cbn [part_sources] in sources. rewrite wk_value_zero in sources. injection sources as value rec. subst r0.
+    subst w. rewrite app_nil_r in *.
+    unfold A. cbn [part_ty]. destruct (declared es) as [[B R] j] eqn:syntax.
+    match goal with declaration : B = _ /\ _ |- _ => destruct declaration as [-> lookup] end.
+    cbn [target_of view output]. split; [exact I|].
+    split; [reflexivity|].
+    change (cov (over_value_first (structure Z P) (Some r) :: es) [] None (var (X + 1))).
+    replace (X + 1) with (1 + X) by lia.
+    apply (covariance_after_detached_prefix [over_value_first (structure Z P) (Some r)] es (var X)).
+    + exact I.
+    + apply cov_carrier. exact (el_lookup_carrier_is_place _ _ _ lookup).
+  - cbn [part_sources] in sources. rewrite wk_value_zero in sources. injection sources as value rec. subst r0.
+    rewrite app_nil_r in *.
+    assert (source_cov : cov es [] None (val_source (fst (star_ends F G)))).
+    { unfold star_ends. destruct (star_sign F G); cbn [fst snd];
+      [|match goal with same : val_source F = val_source G |- _ => rewrite <- same end];
+        match goal with guard : AnySignature <> LastOnly -> _ |- _ => apply guard; discriminate end. }
+    assert (core : over_core Z (entries P)).
+    {
+      assert (value_placed : star_term es [] None (fst (star_ends F G)))
+        by (unfold star_ends; now destruct (star_sign F G)).
+      rewrite value in value_placed. now inversion value_placed.
+    }
+    rewrite value in source_cov.
+    unfold A. cbn [part_ty]. unfold star_types.
+    destruct (star_ends F G) as [start finish]. cbn [fst] in value. subst start.
+    assert (base_source : val_source (wk_value 1 (structure Z P)) = wk 1 (val_source (structure Z P))).
+    { unfold wk_value. rewrite ren_value_as_sub, structure_source_substitution by exact core.
+      symmetry. apply wk_as_sub. }
+    assert (base_total : val_total (wk_value 1 (structure Z P)) = wk 1 (gen P 0))
+      by reflexivity.
+    change (let B := snd (star_boundary_types (maps [gen P 0] (val_total finish))
+        (eqT (maps [val_total (wk_value 1 (structure Z P))] (val_source (wk_value 1 (structure Z P))))
+           (thenm (val_total (wk_value 1 (structure Z P))) (val_total (wk_value 1 finish))
+             (val_source (wk_value 1 (structure Z P))) (var 0) (val_map (wk_value 1 finish)))
+           (val_map (wk_value 1 (structure Z P)))) bs) in of_maps B /\ fst (base_type B) = [wk 1 (gen P 0)] /\
+      cov (cut (star_cell k F G (Some r) bs) 1 es) [] None (snd (base_type B))).
+    rewrite base_source, base_total. cbv zeta.
+    match goal with
+    | |- of_maps (snd (star_boundary_types ?T ?S ?bs)) /\ _ =>
+      destruct (second_boundary_keeps_base bs T S (gen P 0) (val_source (structure Z P)) I eq_refl)
+        as [maps base]
+    end.
+    rewrite base. split; [exact maps|]. split; [reflexivity|].
+    apply (covariance_after_detached_prefix [first_part (star_cell k F G (Some r) bs)] es
+      (val_source (structure Z P))); [exact I|exact source_cov].
+Qed.

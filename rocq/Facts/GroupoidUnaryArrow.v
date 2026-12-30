@@ -117,12 +117,15 @@ Proof.
   - exact (move_unary_arrow_typed Σ Γ g W X a b A B l e r gap W_typed X_typed a_typed b_typed A_typed B_typed l_typed e_typed r_typed).
 Qed.
 
+Definition unary_cell_lift_supplied_comparison :=
+  unary_arrow_two g false W X A B restricted carried_arrow moved
+    (lft P σ 3) (natural_cone_moved_arrow g X W a b r C t s k h1 h2).
+
 Theorem unary_cell_lift_matches_supplied_arrow Σ Γ :
   definitions_ok Σ -> g <= 1 -> derivable Σ (j_tm Γ X star) -> derivable Σ (j_tm Γ W star) ->
   derivable Σ (j_tm Γ a (mapT W X)) -> derivable Σ (j_tm Γ b (mapT W X)) ->
   derivable Σ (j_tm Γ r (unary_arrow g W X a b)) ->
-  derivable Σ (j_tm Γ (unary_arrow_two g false W X A B restricted carried_arrow moved
-    (lft P σ 3) (natural_cone_moved_arrow g X W a b r C t s k h1 h2))
+  derivable Σ (j_tm Γ unary_cell_lift_supplied_comparison
     (unary_arrow_eq g W X A B restricted moved)).
 Proof.
   intros checked gap X_typed W_typed a_typed b_typed r_typed.
@@ -150,15 +153,28 @@ Proof.
   exact (unary_arrow_two_typed Σ Γ g false W X A B restricted carried_arrow moved (lft P σ 3) _
     gap W_typed X_typed A_typed B_typed restricted_typed carried_typed moved_typed lift_typed nat).
 Qed.
+
+Definition groupoid_unary_arrow_inverse c :=
+  original_unary_inverse g W X a b A B l e
+    (GroupoidArrowRestriction.under Eq g W C X k t s c).
+
+Definition groupoid_unary_arrow_inverse_comparison c c' :=
+  let u := GroupoidArrowRestriction.under Eq g W C X k t s c in
+  let ar := arrow_of (Hom (Some ([W], X)) g []) A B u in
+  let transported_comparison := unary_arrow_two g true W X A B ar restricted moved
+    (restrict_unary_inverse g W C X k t s c ev c') unary_cell_lift_supplied_comparison in
+  original_unary_inverse_comparison g W X a b A B l e u r transported_comparison.
 End Universal.
 
-Theorem every_groupoid_unary_arrow_invertible Σ Γ g X W a b r c c' :
+Theorem groupoid_unary_arrow_invertible_typed Σ Γ g X W a b r c c' :
   definitions_ok Σ -> g <= 1 -> derivable Σ (j_tm Γ X star) -> derivable Σ (j_tm Γ W star) ->
   derivable Σ (j_tm Γ a (mapT W X)) -> derivable Σ (j_tm Γ b (mapT W X)) ->
   derivable Σ (j_tm Γ r (unary_arrow g W X a b)) ->
   derivable Σ (j_tm Γ c (fst (grpd g 1 X))) -> derivable Σ (j_tm Γ c' (snd (grpd g 1 X) c)) ->
-  exists e h, derivable Σ (j_tm Γ e (eqm W X a b)) /\
-    derivable Σ (j_tm Γ h (unary_arrow_eq g W X a b (arrow_from_last_gap g W X a b e) r)).
+  let e := groupoid_unary_arrow_inverse g X W a b r c in
+  derivable Σ (j_tm Γ e (eqm W X a b)) /\
+  derivable Σ (j_tm Γ (groupoid_unary_arrow_inverse_comparison g X W a b r c c')
+    (unary_arrow_eq g W X a b (arrow_from_last_gap g W X a b e) r)).
 Proof.
   intros checked gap X_typed W_typed a_typed b_typed r_typed c_typed c'_typed.
   set (P := cell_sg g 1 X). set (σ := [r; b; a; W]).
@@ -181,14 +197,68 @@ Proof.
   pose proof (unary_cell_lift_matches_supplied_arrow g X W a b r Σ Γ checked gap X_typed W_typed a_typed b_typed r_typed) as comparison.
   pose proof (unary_arrow_two_typed Σ Γ g true W X A B arr restricted moved_input _ _
     gap W_typed X_typed A_typed B_typed arr_typed restricted_typed moved_typed restricted_inverse comparison) as moved_inverse.
-  exists (original_unary_inverse g W X a b A B e1 e2 u).
-  eexists. split.
+  split.
   - exact (original_unary_inverse_typed Σ Γ g W X a b A B e1 e2 u gap W_typed X_typed a_typed b_typed A_typed B_typed e1_typed e2_typed u_typed).
   - exact (original_unary_inverse_comparison_typed Σ Γ g W X a b A B e1 e2 u r _ gap W_typed X_typed a_typed b_typed A_typed B_typed
       e1_typed e2_typed u_typed r_typed moved_inverse).
 Qed.
 
-Theorem groupoid_lax_comma_arrow_invertible Σ Γ sign side E X p c c' :
+Corollary every_groupoid_unary_arrow_invertible Σ Γ g X W a b r c c' :
+  definitions_ok Σ -> g <= 1 -> derivable Σ (j_tm Γ X star) -> derivable Σ (j_tm Γ W star) ->
+  derivable Σ (j_tm Γ a (mapT W X)) -> derivable Σ (j_tm Γ b (mapT W X)) ->
+  derivable Σ (j_tm Γ r (unary_arrow g W X a b)) ->
+  derivable Σ (j_tm Γ c (fst (grpd g 1 X))) -> derivable Σ (j_tm Γ c' (snd (grpd g 1 X) c)) ->
+  exists e h, derivable Σ (j_tm Γ e (eqm W X a b)) /\
+    derivable Σ (j_tm Γ h (unary_arrow_eq g W X a b (arrow_from_last_gap g W X a b e) r)).
+Proof.
+  intros checked gap X_typed W_typed a_typed b_typed r_typed c_typed c'_typed.
+  exists (groupoid_unary_arrow_inverse g X W a b r c),
+    (groupoid_unary_arrow_inverse_comparison g X W a b r c c').
+  exact (groupoid_unary_arrow_invertible_typed Σ Γ g X W a b r c c' checked gap X_typed W_typed
+    a_typed b_typed r_typed c_typed c'_typed).
+Qed.
+
+Section CommaArrow.
+Context (sign : sign) (side : side) (E X p : tm).
+Let g := gap_at side.
+Let T := comma sign side E X p.
+Let W := T 0.
+Let x := thenm W E X (T 1) p.
+Let y := T 2.
+Let a := match sign with Cocart => x | Cart => y end.
+Let b := match sign with Cocart => y | Cart => x end.
+
+Definition groupoid_lax_comma_inverse c := groupoid_unary_arrow_inverse g X W a b (T 3) c.
+Definition groupoid_lax_comma_inverse_comparison c c' :=
+  groupoid_unary_arrow_inverse_comparison g X W a b (T 3) c c'.
+End CommaArrow.
+
+Theorem groupoid_lax_comma_arrow_invertible_typed Σ Γ sign side E X p c c' :
+  definitions_ok Σ -> derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) ->
+  let g := gap_at side in let T := comma sign side E X p in let W := T 0 in
+  let x := thenm W E X (T 1) p in let y := T 2 in
+  let a := match sign with Cocart => x | Cart => y end in
+  let b := match sign with Cocart => y | Cart => x end in
+  derivable Σ (j_tm Γ c (fst (grpd g 1 X))) -> derivable Σ (j_tm Γ c' (snd (grpd g 1 X) c)) ->
+  let e := groupoid_lax_comma_inverse sign side E X p c in
+  derivable Σ (j_tm Γ e (eqm W X a b)) /\
+  derivable Σ (j_tm Γ (groupoid_lax_comma_inverse_comparison sign side E X p c c')
+    (unary_arrow_eq g W X a b (arrow_from_last_gap g W X a b e) (T 3))).
+Proof.
+  intros checked E_typed X_typed p_typed g T W x y a b c_typed c'_typed.
+  assert (gap : g <= 1) by (unfold g; destruct side; cbn; lia).
+  destruct (lax_comma_generators_typed Σ Γ sign side E X p checked E_typed X_typed p_typed)
+    as (W_typed & projection & y_typed & phi_typed).
+  pose proof (thenm_typed _ _ _ _ _ _ _ W_typed E_typed X_typed projection p_typed) as x_typed.
+  destruct sign.
+  - exact (groupoid_unary_arrow_invertible_typed Σ Γ g X W x y (T 3) c c' checked gap X_typed W_typed
+      x_typed y_typed phi_typed c_typed c'_typed).
+  - exact (groupoid_unary_arrow_invertible_typed Σ Γ g X W y x (T 3) c c' checked gap X_typed W_typed
+      y_typed x_typed phi_typed c_typed c'_typed).
+Qed.
+
+Corollary groupoid_lax_comma_arrow_invertible Σ Γ sign side E X p c c' :
   definitions_ok Σ -> derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ p (mapT E X)) ->
   let g := gap_at side in let T := comma sign side E X p in let W := T 0 in
@@ -200,9 +270,8 @@ Theorem groupoid_lax_comma_arrow_invertible Σ Γ sign side E X p c c' :
     derivable Σ (j_tm Γ h (unary_arrow_eq g W X a b (arrow_from_last_gap g W X a b e) (T 3))).
 Proof.
   intros checked E_typed X_typed p_typed g T W x y a b c_typed c'_typed.
-  assert (gap : g <= 1) by (unfold g; destruct side; cbn; lia).
-  destruct (lax_comma_generators_typed Σ Γ sign side E X p checked E_typed X_typed p_typed)
-    as (W_typed & projection & y_typed & phi_typed).
-  pose proof (thenm_typed _ _ _ _ _ _ _ W_typed E_typed X_typed projection p_typed) as x_typed.
-  destruct sign; apply every_groupoid_unary_arrow_invertible with (c := c) (c' := c'); assumption.
+  exists (groupoid_lax_comma_inverse sign side E X p c),
+    (groupoid_lax_comma_inverse_comparison sign side E X p c c').
+  exact (groupoid_lax_comma_arrow_invertible_typed Σ Γ sign side E X p c c' checked E_typed X_typed
+    p_typed c_typed c'_typed).
 Qed.

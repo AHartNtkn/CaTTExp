@@ -474,6 +474,7 @@ impl Checker {
     /// (coh) over a mixed context: contract, then the side condition on
     /// (Θ₀, A₀); for a type ≡ only the coherence case.
     pub fn check_mixed_head(&mut self, h: HeadId) -> R<HeadInfo> {
+        self.op_free_head(h)?;
         let hd = self.st.heads.get(h).clone();
         let gens = self.head_gens_pub(h);
         let ty = self.st.inst_ty(hd.ty, &gens);

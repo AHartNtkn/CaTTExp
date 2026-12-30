@@ -1703,6 +1703,41 @@ impl Checker {
         }
     }
 
+    /// Operation-free (sheet §2) at a head over a mixed context: its context
+    /// and type are built from variables, coherences and planar substitution
+    /// only, at every depth. Asked of the head as it is written, since the
+    /// contraction and the value drop parts of it: what is below a cell of
+    /// type ≡, and the types of contracted entries. The heads of the
+    /// coherences in it were checked where these were typed.
+    pub(crate) fn op_free_head(&self, h: HeadId) -> R<()> {
+        let hd = self.st.heads.get(h);
+        let mut tys: Vec<TyId> = self.st.ctxs.get(hd.ctx).iter().map(|e| e.ty).collect();
+        tys.push(hd.ty);
+        let mut todo: Vec<TmId> = vec![];
+        while let Some(a) = tys.pop() {
+            match self.st.tyd(a) {
+                Ty::Star => {}
+                Ty::Multi(ins, out) => todo.extend(ins.iter().chain(std::iter::once(out))),
+                Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) | Ty::Gap(_, b, s, t) => {
+                    tys.push(*b);
+                    todo.extend([*s, *t]);
+                }
+            }
+        }
+        let mut seen: crate::fxmap::HashSet<TmId> = Default::default();
+        while let Some(t) = todo.pop() {
+            if !seen.insert(t) {
+                continue;
+            }
+            match self.st.tmd(t) {
+                Tm::Lvl(_) => {}
+                Tm::Coh(_, a) | Tm::MM(Mm::Comp | Mm::Lst | Mm::Slot, a) => todo.extend(a.iter()),
+                _ => return Err("only variables and coherences may occur in a coherence's context and type (sheet §2, operation-free)".into()),
+            }
+        }
+        Ok(())
+    }
+
     fn pure_head_in(&self, h: HeadId, seen: &mut crate::fxmap::HashSet<TmId>) -> bool {
         let hd = self.st.heads.get(h).clone();
         self.st.ctxs.get(hd.ctx).clone().iter().all(|e| self.pure_ty(e.ty, seen)) && self.pure_ty(hd.ty, seen)

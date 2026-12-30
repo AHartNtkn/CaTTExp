@@ -114,7 +114,10 @@ legs in another order than on the sheet.
   exactly one cell from ⟦t⟧ to ⟦u⟧, a set w of generators one dimension
   up with ∂w = ⟦u⟧ − ⟦t⟧ (§1.5: w = ∅ when ⟦t⟧ = ⟦u⟧, otherwise a bounded
   0/1 search that stops at two). That cell is the coherence's value, and
-  (OP-inv)/(OP-ps) read it. `src/gray.rs`. The old two-case test (`sideG`
+  (OP-inv)/(OP-ps) read it. `src/gray.rs`. The type may contain only
+  variables and coherences, at every depth. Over a context with cells of type ≡
+  `op_free_head` asks this of the context and the type before the contraction,
+  which drops parts of them (since 2026-12-30). The old two-case test (`sideG`
   of `Gray/SupportG ∅ ccV`) was compared with it over the corpus before it
   was removed on 2026-12-28: they agree wherever the old one accepts, and 11
   heads are accepted only by (coh!) (unused variables, whiskers beside an
@@ -165,7 +168,8 @@ legs in another order than on the sheet.
   dimension above 3 with an interchanger among its cells, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
   gaps, a datum for an initial model other than ℕ, lists and the truncations of vignette 186, or
   for these in a file that does not import vignettes 184 to 186,
-  T-lim at n ≥ 1, (T-init), (T-hom-pt) and the datum of ‖A‖_n at n ≥ 1. A
+  T-lim at n ≥ 1, (T-init), (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2 (at n = 1 vignette 187 writes it out as
+  terms, but `Trunc(C, 1)` is not read). A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,

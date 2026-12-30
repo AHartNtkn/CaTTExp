@@ -162,3 +162,35 @@ U-3 then holds with g′ replaced by nothing, and M(g₁) < M(g) is immediate. T
 | V-1 | §8.8: add the invariant that the letters of the word of t are built from proper parts of t, and do the left whiskering by υ_d by induction on letters |
 | V-2 | §8.8: list the (eqv) data l, r and the Inv-given cells among the generators, or name their clause |
 | U-3 | no counterexample. Suggested: apply e₀ to the value \|i\|(z′) instead of to (e, s, g′), which gives U-3 by construction |
+
+## Fourth reading: the termination proof of §8.7, and the new clauses of §8.8
+
+*2026-12-30, after PR 4714.*
+
+**Verdict.** The structure of the proof is right, and it is better than the multiset order. A point whose word has the largest letter r is ≡ to a point t whose path has only letters before r. So the induction is on that largest letter, and U-3 is no longer needed. Two points remain, one of them substantial (X-2).
+
+**X-1. Say "largest", not "last".** ρ(g) has to be the letter of g that comes latest *in the order of the signature*, not the last letter in the word. The step for |e_j^±1| uses "r_j is r or before it" for *every* letter r_j of g, and that holds only for the maximum. With that reading, the three steps check:
+- z ; |i′| is in 𝒞, since c′ is an atom;
+- each |e_j^±1| keeps 𝒞, since its letters come before r by U-2 and its paths have words in the letters of e_j and of v, by V-1 of §8.8;
+- the final |i⁻¹| at t is the induction hypothesis.
+
+(Place 1 of the request holds, given V-1. A cell of X that §8.8 keeps as a generator gives no word, and then step 1 refuses.)
+
+**X-2. "S and W are over Γ" is not given by the sheet.** Place 2 of the request rests on it. A value over a first entry d : S⃗ → X is a term of ⋆ over S⃗, of the form t ; G (sheet §8), and the source S⃗ is any covariant expression. It can contain carriers of Δ, as the codes of a universe do (a source X, or a Σ over El). The object W of the value can be the total object of the El of a carrier.
+
+Then base change moves s by a cell κ of S, and κ ▹ d can be a cell of X whose word contains letters, possibly r itself, since κ is read off "s ; d and a ; x are the same word". The same holds for paths inside points of W. Then 𝒞 (letters before r) is not kept.
+
+**Repair:** either refuse values over an entry whose source, or whose W, is not over Γ, and add that to the refusals of §8.7, or say where `over.rs` already refuses it ("the base point of", "an object that is no pullback" and "a value of another family" may cover some of it). The other option is to extend the measure to the letters inside s and W, which needs a separate argument.
+
+**X-3. The other ways to stop.** "A value, or a refusal" leaves out the step limit of §8.6 item 8, and internal errors. Neither of these is a gap in the argument, but the claim should say "apart from the step limit".
+
+**§8.8, the new clauses.**
+- **Clause 6** holds. |eqv(t, …)| ≡ t ≡ |c|, and cells of type ≡ with equal arrows are equal (vignette 218). It makes no recursive call except the search for c.
+- **Clause 2 for composites.** Moving h_X left past each operation turns the source of that operation into S(h). That is h_Y only if the source is a carrier Y. At a compound source it is 1⟨h⟩, and the next step is no longer of the form "h_X before an operation". So N_u is defined when every operation after the first has a carrier as the source that the next one meets. Otherwise the side stays a generator. Please say so in the clause, or in the list of generators.
+
+| Item | Status |
+|---|---|
+| X-1 | write "the letter of g that comes latest in the order of Δ" |
+| X-2 | sources and W over Γ: enforce and list it as a refusal, or extend the measure |
+| X-3 | add the step limit to the claim |
+| clause 2 | say when N_u exists for composites |

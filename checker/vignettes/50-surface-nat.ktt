@@ -5,7 +5,7 @@
 import "prelude.ktt"
 
 let top := Lim{ | }
-let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
 
 -- the generic model (step 1): its operations are Λ-terms
 let zero : top -> N := Lam(N; top; z)

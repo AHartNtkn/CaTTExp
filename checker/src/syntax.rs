@@ -8,7 +8,7 @@
 //! * `Var(v)`: a free variable with a globally unique id and a fixed type;
 //! * `Lvl(i)`: entry i of a closed context (a coherence head's pasting
 //!   context, a limit's diagram context), de Bruijn level;
-//! * `BVar(d, j)`: entry j of the BREP binder d levels out (locally nameless,
+//! * `BVar(d, j)`: entry j of the signature binder d levels out (locally nameless,
 //!   spec §1.1 "Binders").
 
 use crate::fxmap::{HashMap, New};
@@ -31,8 +31,7 @@ pub enum Ty {
     /// is an ordinary map X → Z; `Store::multi` normalizes). A cell over it
     /// (`Arr` with this base) has its time slot in the rightmost gap.
     Multi(Vec<TmId>, TmId),
-    /// S101 (experimental, `--eqv`): t ≡_B u, the type of invertible cells
-    /// (notes/kernel-without-marks.md §1.1). B is any type.
+    /// t ≡_B u, the type of invertible cells (sheet §4). B is any type.
     Eqv(TyId, TmId, TmId),
     /// An arrow s →_g t between multimaps s, t of the type B = (X₁, …, Xₙ ▸ Z)
     /// standing in the inner gap g < n: after the first g inputs (sheet §5,
@@ -101,7 +100,7 @@ pub enum DesKind {
     R,
     Lam,
     Rho,
-    /// the two entries of Inv(t) for a former whose rebuild is pending:
+    /// the two entries of Inv(t):
     /// c⟨t⟩ : u ≡ v and d⟨t⟩ : |c⟨t⟩| ≡ t, for a cell whose Inv is given
     /// by its rule (a comparison cell or a lift of type ≡)
     GivC,
@@ -222,7 +221,7 @@ pub struct Disp {
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub enum Brep {
-    /// A signature of sheet §6 (rebuild item 4): carriers (⋆), operations
+    /// A signature of sheet §6: carriers (⋆), operations
     /// and cells; entry types use BVar(0, j) for earlier entries. Whether
     /// the flag says which structure is meant (μΔ: false, ∀Δ: true), and
     /// the table of places (sig.rs) must allow it.

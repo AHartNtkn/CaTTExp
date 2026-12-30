@@ -1,7 +1,5 @@
--- Vignette 9. The clause (LAM-inv) (spec §3.3, ledger S67(a),
--- notes/kernel-checker.md K4): Λ on cells is inv when every body cell is.
--- Without the clause the two checks below were rejected, which was the
--- finding that led to it.
+-- Vignette 9. (LAM-inv): Λ on cells is inv when every body cell is
+-- (src/laminv.rs builds the inverse).
 import "prelude.ktt"
 
 let top := Lim{ | }
@@ -24,10 +22,9 @@ let swap2 (A B : *) : comp(swap(A, B), swap(B, A)) -> id(prod(A, B))
 check "swap ; swap ⇒ id is invertible" (A B : *) : id(prod(A, B)) -> comp(swap(A, B), swap(B, A))
   := inv_l(swap2(A, B))
 
--- ℕ's gen ⇒ id is inv by (LAM-inv) too ((T-init) used to give it by (OBJ-k)
--- before it became a derived rule, K33). Over an initial model that is not a set, e.g. A + 1 := μ(X, z : ⊤ → X, i : A → X)
--- for an unmarked A, the leg at the generic model needs (LAM-inv) to invert.
-let P (A : *) := Mu{ (X : *) (z : top -> X) (i : A -> X) }
+-- ℕ's gen ⇒ id is inv by (LAM-inv) too. Over a first structure that is not a set,
+-- e.g. A + 1 := First{ X, z : ⊤ → X, i : A → X } for any A, the leg at the generic model needs (LAM-inv) to invert.
+let P (A : *) := First{ (X : *) (z : top -> X) (i : A -> X) }
 let genP (A : *) : P(A) -> P(A) := rec(P(A); P(A), Lam(P(A); top; z), Lam(P(A); A; i))
 let gid (A : *) : genP(A) -> id(P(A))
   := vcomp(vcomp(eta'(P(A); genP(A)),
@@ -39,22 +36,19 @@ let gid (A : *) : genP(A) -> id(P(A))
                  eta(P(A); id(P(A)))))
 check "A + 1: id ⇒ gen by (DES)" (A : *) : id(P(A)) -> genP(A) := inv_l(gid(A))
 
-let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
--- (the negative control that stood here was rejected for an ill-typed Λ
--- body, not for the mark; the well-typed control is below)
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
 
--- both directions of (LAM-inv) as exported claims (the cross-check claims
--- every inv verdict, false ones included): Λ on cells over a body cell
--- that is an inv-marked entry of Δ is inv, over an unmarked one it is not
-let Mc := Mu{ (X : *) (f g : top -> X) (c : f -> g) }
-let Mci := Mu{ (X : *) (f g : top -> X) (c : f -> g) {inv_c : Inv(c)} }
+-- both directions: Λ on cells over a body cell that is an entry of Δ with
+-- the entries of Inv is inv, and over a directed entry it is not
+let Mc := First{ (X : *) (f g : top -> X) (c : f -> g) }
+let Mci := First{ (X : *) (f g : top -> X) (c : f -> g) {inv_c : Inv(c)} }
 check "Λ on an inv body is inv (LAM-inv)" : Lam(Mci; top; g) -> Lam(Mci; top; f)
   := inv_l(LamC(Mci; top; c))
 check "Λ on a lax body, typed (its verdict: not inv)" : Lam(Mc; top; f) -> Lam(Mc; top; g)
   := LamC(Mc; top; c)
--- (LAM-inv) proper: the body vcomp(c, d) is inv only by derivation, not an
--- inv-marked entry, so BREP's own entry marks do not already give this verdict
-let Mcd := Mu{ (X : *) (f g h : top -> X) (c : f -> g) {inv_c : Inv(c)} (d : g -> h) {inv_d : Inv(d)} }
+-- (LAM-inv) proper: the body vcomp(c, d) is inv only by derivation, not by
+-- entries of its own
+let Mcd := First{ (X : *) (f g h : top -> X) (c : f -> g) {inv_c : Inv(c)} (d : g -> h) {inv_d : Inv(d)} }
 check "Λ on a derived-inv body is inv (LAM-inv)" : Lam(Mcd; top; h) -> Lam(Mcd; top; f)
   := inv_l(LamC(Mcd; top; vcomp(c, d)))
 fail "Λ on a lax body is not inv (well-typed control)" : Lam(Mc; top; g) -> Lam(Mc; top; f)

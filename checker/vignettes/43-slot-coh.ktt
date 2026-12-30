@@ -37,7 +37,7 @@ coh nestinv (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |
   : vcomp(nest(f, g, k), nest'(f, g, k)) -> id2(mcomp(mcomp(f; g, _); k, _, _))
 coh nestfill (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
   : nest(f, g, k) -> vcomp(nest(f, g, k), vcomp(nest'(f, g, k), nest(f, g, k)))
--- instances at a context, and the (COH)-style mark
+-- instances at a context, and Inv of an instance
 check "nest at a context" (X Y Z U V : *) (f : (X, X |> Y)) (g : (U, V |> X)) (k : (Z, Z |> U))
   : mcomp(mcomp(f; g, _); k, _, _) -> mcomp(f; mcomp(g; k, _), _) := nest(f, g, k)
 check "a (SLOT-coh) head is invertible" (A B C D E P Q : *) (f : (A, B |> C)) (g : (D, E |> A)) (k : (P, Q |> D))
@@ -47,7 +47,7 @@ fail coh reorder (A C : *) (f : (A, A |> C)) (a b : ( |> A)) : mcomp(f; a, b) ->
 fail coh unused (A B C D : *) (f : (A, B |> C)) (k : (D, D |> B)) : mcomp(f; id(A), _) -> f
 fail coh twoNodes (A B C : *) (f g : (A, B |> C)) : f -> g
 -- refused by the shape and head checks
-fail coh marked (A B C : *) (f : (A, B |> C)) {inv_f : Inv(f)} : mcomp(f; id(A), _) -> f
+fail coh withInv (A B C : *) (f : (A, B |> C)) {inv_f : Inv(f)} : mcomp(f; id(A), _) -> f
 -- (coh!): an unused cell does not stop the unit coherence (its one cell is empty)
 coh withCell (A B C : *) (f g : (A, B |> C)) (a : f -> g) : mcomp(f; id(A), _) -> f
 fail coh foreignHead (A C : *) : mcomp(evl(A, C); id(A), _) -> evl(A, C)

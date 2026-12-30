@@ -62,8 +62,8 @@ check "the component at comp(comp(f, g), h) is inv" (c x y z w : *) (f : x -> y)
   : vcomp(kw, P(c, x, z, w, comp(f, g), h, px, pz, pw, P(c, x, y, z, f, g, px, py, pz, pf, pg), ph)) -> vcomp(P(c, x, z, w, comp(f, g), h, px, pz, pw, P(c, x, y, z, f, g, px, py, pz, pf, pg), ph), whiskR(kx, comp(comp(f, g), h)))
   := inv_l(K(c, x, z, w, comp(f, g), h, px, pz, pw, P(c, x, y, z, f, g, px, py, pz, pf, pg), ph, kx, kz, kw,
        K(c, x, y, z, f, g, px, py, pz, pf, pg, kx, ky, kz, kf, kg), kh))
--- Control: with kf unmarked the inverse is refused.
-fail "kf unmarked: refused" (c x y z : *) (f : x -> y) (g : y -> z)
+-- Control: with no Inv of kf the inverse is refused.
+fail "no Inv of kf: refused" (c x y z : *) (f : x -> y) (g : y -> z)
   (px : c -> x) (py : c -> y) (pz : c -> z) (pf : py -> comp(px, f)) (pg : pz -> comp(py, g))
   (kx : px -> px) {inv_kx : Inv(kx)} (ky : py -> py) {inv_ky : Inv(ky)} (kz : pz -> pz) {inv_kz : Inv(kz)}
   (kf : vcomp(pf, whiskR(kx, f)) -> vcomp(ky, pf))

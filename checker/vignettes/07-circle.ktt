@@ -5,7 +5,7 @@
 import "prelude.ktt"
 
 let top := Lim{ | }
-let S := Mu{ (X : *) (b : top -> X) (l : b -> b) }
+let S := First{ (X : *) (b : top -> X) (l : b -> b) }
 let base : top -> S := Lam(S; top; b)
 let loop : base -> base := LamC(S; top; l)
 
@@ -21,7 +21,7 @@ check "β at the loop: a 3-cell" (A : *) (a : top -> A) (p : a -> a)
 fail "the directed loop has no inverse" : base -> base := inv_l(loop)
 
 -- the circle: its generic loop has the Inv that the signature gives
-let S1 := Mu{ (X : *) (b : top -> X) (l : b -> b) {inv_l : Inv(l)} }
+let S1 := First{ (X : *) (b : top -> X) (l : b -> b) {inv_l : Inv(l)} }
 let base1 : top -> S1 := Lam(S1; top; b)
 let loop1 : base1 -> base1 := LamC(S1; top; l)
 check "loop⁻¹" : base1 -> base1 := inv_l(loop1)

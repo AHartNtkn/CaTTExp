@@ -1,6 +1,5 @@
-//! Rebuild item 4, slice 5: the old initial-model formers (`Mu{…}`, BREP's
-//! ∀Δ.X) on a first structure N := First{ Δ } of sheet §6
-//! (notes/checker-lim-mu-retirement.md, "Slice 5 in detail").
+//! `rec`, `Lam`, `beta`, `eta`, `cone` and `LamC` on a first structure
+//! N := First{ Δ } of sheet §6.
 //!
 //! A body under the binder is a term over generic variables for Δ's
 //! entries; the bound model's projection rec(N; X, …) is the lift [X, …]_X
@@ -17,7 +16,7 @@
 //! G at the projection, refl at a term that does not mention the binder,
 //! and associators and whiskering at a composite or an identity. A body
 //! whose maps have a source or target other than X or a fixed object is
-//! refused (the reviewer's N-1); such bodies stay on the old former.
+//! refused (the reviewer's N-1).
 
 use crate::check::{Checker, R};
 use crate::syntax::*;

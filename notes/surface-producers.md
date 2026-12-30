@@ -105,7 +105,7 @@ check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := 
 - *Different cells.* A congruence is only put in between two cells with one normal form (`approx.rs`). So nothing that the user would have to choose is filled this way.
 - *Interchange where two answers fit.* At cells whose ends are identities, α ; β and β ; α are joined by two different cells, the braiding and its inverse. One coherence exists for each, and which one is found depends on the search. The filler refuses these (`gap_one_choice`). Other interchanges are filled when the user writes a hole, and in the strict-surface mode they are not.
 
-**Objects whose index is rebracketed** (`checker/src/indexnf.rs`, vignette 237, added 2026-12-30). Pb(p, f ; (g ; q)) and Pb(p, (f ; g) ; q) are one object of the surface, because ≈ is a congruence for every former (`spec/10-surface.md` §10.2). The elaborator does this in two ways.
+**Objects whose index is rebracketed** (`checker/src/indexnf.rs`, vignette 244, added 2026-12-30). Pb(p, f ; (g ; q)) and Pb(p, (f ; g) ; q) are one object of the surface, because ≈ is a congruence for every former (`spec/10-surface.md` §10.2). The elaborator does this in two ways.
 
 1. *One kernel object.* Each entry of a signature gets its boundary in normal form when the signature is written.
    - A map becomes a word bracketed to the left, without identities. Letters that are not entries of the signature are composed first, if they stand next to each other. So Pb(p, f) with p and f in this form has the form too.

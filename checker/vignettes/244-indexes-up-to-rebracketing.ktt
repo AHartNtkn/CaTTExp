@@ -1,5 +1,5 @@
 -- kcheck: surface
--- Vignette 237 (S73, S66, S190, spec/10-surface.md §10.2, notes/surface-producers.md
+-- Vignette 244 (S73, S66, S190, spec/10-surface.md §10.2, notes/surface-producers.md
 -- §6). Two objects whose signatures differ by associativity, units and whisker
 -- distribution are one object of the surface. No map between them is written here.
 -- The elaborator gives each entry its boundary in normal form (src/indexnf.rs), and

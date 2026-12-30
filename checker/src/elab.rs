@@ -51,7 +51,6 @@ pub struct Elab {
     /// item 2: give objects with a `Grpd(C, 1)` binder their datum entries (check
     /// contexts only, for now)
     datum_here: bool,
-    pub no_grpd_datum: bool,
     pub defs: HashMap<String, Def>,
     scopes: Vec<HashMap<String, TmId>>,
     pub results: Vec<stats::ItemResult>,
@@ -110,13 +109,11 @@ pub struct Elab {
     pub sweep_out: Vec<(String, String, String)>,
     /// open sections (Q3.3 D): name and assumptions
     sections: Vec<(String, Vec<Binder>)>,
-    /// give every item of a section all of its assumptions (default: only
-    /// those its statement and proof use, and what they depend on)
     /// --goals: a goal display for every hole and a calc trace for every rw
     pub goals: bool,
     /// --rw-sweep: (item, content cells, verdicts)
     pub rw_sweep: bool,
-    /// --rw-auto-inverse: rw uses a cell backwards on its own when its Inv is built
+    /// --rw-sweep's results
     pub rw_sweep_out: Vec<(String, usize, Vec<String>)>,
     /// open opaque blocks: name, line, and the lets defined in the block (in order)
     opaques: Vec<(String, usize, Vec<(String, Item)>)>,
@@ -253,7 +250,6 @@ impl Elab {
             fams: HashMap::new(),
             star_cells: HashMap::new(),
             datum_here: false,
-            no_grpd_datum: false,
             defs: HashMap::new(),
             scopes: vec![],
             results: vec![],
@@ -1175,9 +1171,9 @@ impl Elab {
                 Def::Let { names, .. } => names.clone(),
                 _ => None,
             },
-            Expr::Sig(..) | Expr::Mu(_) | Expr::Glue(..) if now => Some(EntryNames::List(self.last_sig_names.clone())),
+            Expr::Sig(..) | Expr::Glue(..) if now => Some(EntryNames::List(self.last_sig_names.clone())),
             // only a first signature has entries that are expanded
-            Expr::Sig(Some(false), _) | Expr::Mu(_) | Expr::Glue(..) => None,
+            Expr::Sig(Some(false), _) | Expr::Glue(..) => None,
             Expr::Sig(_, ctx) => Some(EntryNames::List(flat(ctx))),
             Expr::Lim(ctx, _) => {
                 let mut ns = vec!["W".to_string()];
@@ -1510,7 +1506,7 @@ impl Elab {
         let t = self.expr(e)?;
         match self.ck.st.tmd(t) {
              Tm::Sg(_, b, _) => Ok(*b),
-            _ => Err(format!("expected a BREP object (Lim{{…}} or Mu{{…}}), got {}", self.ck.pp(t))),
+            _ => Err(format!("expected a first or last structure (First{{…}}, Last{{…}} or Lim{{…}}), got {}", self.ck.pp(t))),
         }
     }
 
@@ -1748,8 +1744,6 @@ impl Elab {
                 r.map_err(|e| if e.starts_with("line ") { e } else { format!("line {}: {}", line, e) })
             }
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
-            // `Mu{ Δ }` is another way to write `First{ Δ }`
-            Expr::Mu(ctx) => self.expr(&Expr::Sig(Some(false), ctx.clone())),
             Expr::Sub(n, args, line) => {
                 if let Some(m) = self.notation.get(n) {
                     return Err(format!("line {}: {}", line, m));
@@ -1898,7 +1892,7 @@ impl Elab {
                 self.ck.infer(t)?;
                 return Ok(t);
             }
-            // slice 2, step 2: tcut(s) : [T; Z, b] → [T; Z, c] for s : b → c
+            // tcut(s) : [T; Z, b] → [T; Z, c] for s : b → c
             // between multimaps (W⃗ ▸ Z), T := First{ (X : *) (m : (W⃗ ▸ X)) },
             // derived through the residual (curry, lift, evaluate)
             "tcut" => {
@@ -2018,7 +2012,7 @@ impl Elab {
                 let bi = self.ck.interval()?;
                 return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), bi, vec![])));
             }
-            // rebuild item 4, slice 0 (cone.rs): β and η of a cone as the
+            // β and η of a cone as the
             // sheet's terms. betaSE/etaSE are the cells of type ≡, betaS,
             // betaS' and etaS the cells → they give
             "betaS" | "betaS'" | "betaSE" | "etaS" | "etaSE" => {
@@ -2234,7 +2228,7 @@ impl Elab {
                     one(g, 6)?;
                     let w = self.expr(&g[1][0])?;
                     if self.is_acone(b) {
-                        // item 4, slice 2: at a leg of a cone with arrows
+                        // at a leg of a cone with arrows
                         let c = self.lim_cone(b, w, &g[2])?;
                         let c2 = self.lim_cone(b, w, &g[3])?;
                         let m = self.exprs(&g[4])?;
@@ -2343,12 +2337,12 @@ impl Elab {
                     one(g, 5)?;
                     let w = self.expr(&g[1][0])?;
                     if self.is_acone(b) {
-                        // item 4, slice 2: Λ on cells into a cone with arrows
+                        // Λ on cells into a cone with arrows
                         let c = self.lim_cone(b, w, &g[2])?;
                         let c2 = self.lim_cone(b, w, &g[3])?;
                         // each component is elaborated against its type (legs
                         // first), so a hole in it has a known type and a gap
-                        // to that type is closed, as for the old former
+                        // to that type is closed
                         let k = g[4].len();
                         if k != c.len() || k != c2.len() {
                             return Err(format!("Λ on cells into a cone: {} components each", c.len()));
@@ -2369,7 +2363,7 @@ impl Elab {
                         return self.ck.ac_lamc(b, w, &c, &c2, &m);
                     }
                     if self.is_cone(b) {
-                        // item 4, slices 0 and 3: (lift→) through (lift) in (V, I ▸ –)
+                        // (lift→) through (lift) in (V, I ▸ –)
                         let c = self.lim_cone(b, w, &g[2])?;
                         let c2 = self.lim_cone(b, w, &g[3])?;
                         let m = self.cone_legs_want(&g[4], &c, &c2)?;
@@ -2990,7 +2984,7 @@ impl Elab {
         let bb = match self.ck.st.tmd(bt) {
 
             Tm::Sg(SgK::Car(0), x, a) if a.is_empty() && self.is_first(*x) => *x,
-            _ => return Err(format!("match is over an initial model Mu{{…}}; {} is not one", self.ck.pp(bt))),
+            _ => return Err(format!("match is over a first structure First{{…}}; {} is not one", self.ck.pp(bt))),
         };
         let (src, carrier) = match self.ck.st.tyv(want) {
             Ty::Arr(base, s, a) if base == self.ck.st.star => (s, a),
@@ -3231,12 +3225,12 @@ impl Elab {
         }
     }
 
-    /// a limit read as a cone (slice 1): its signature
+    /// a limit read as a cone: its signature
     fn is_cone(&self, b: BrepId) -> bool {
         self.ck.cone_legs(b).is_some()
     }
 
-    /// a limit with arrows read as a cone (slice 2)
+    /// a limit with arrows read as a cone
     fn is_acone(&mut self, b: BrepId) -> bool {
         self.ck.is_arrow_cone(b)
     }
@@ -3276,7 +3270,7 @@ impl Elab {
         Ok(out)
     }
 
-    /// slice 5: a first structure takes the initial-model formers
+    /// a first structure takes the initial-model formers
     fn is_first(&self, b: BrepId) -> bool {
         matches!(self.ck.st.breps.get(b), Brep::Sig(false, _, _, st) if st.is_empty())
     }
@@ -3943,7 +3937,7 @@ impl Elab {
             }
         }
         // the data of an included assumption come with it: its `Inv(x)`,
-        // `Grpd(C, k)` and `Trunc(C, n)` entries (what a mark on it said)
+        // `Grpd(C, k)` and `Trunc(C, n)` entries
         for i in 0..sec.len() {
             if let Type::Datum(d, _, _) = &sec[i].ty {
                 let x = match d {
@@ -4168,14 +4162,14 @@ impl Elab {
                 Ok((Some(ht), Some(lty)))
             }
             Item::Let { name, ctx, ty, body, .. } => {
-                // item 2 (review D-1): a let's `(C : *)^{grpd 1}` carries the
-                // datum too, as implicit parameters filled at each use by the
+                // item 2 (review D-1): a let's `{g : Grpd(C, 1)}` is
+                // the datum, as implicit parameters filled at each use by the
                 // datum of the argument
                 if !self.ck.grpd_datum.is_empty() {
                     self.ck.grpd_datum.clear();
                     self.ck.clear_inv_memos();
                 }
-                self.datum_here = !self.no_grpd_datum;
+                self.datum_here = true;
                 let r = self.open_ctx(ctx);
                 self.datum_here = false;
                 if !self.ck.grpd_datum.is_empty() {
@@ -4229,7 +4223,7 @@ impl Elab {
                     self.ck.grpd_datum.clear();
                     self.ck.clear_inv_memos();
                 }
-                self.datum_here = !self.no_grpd_datum;
+                self.datum_here = true;
                 let r = self.open_ctx(ctx);
                 self.datum_here = false;
                 if !self.ck.grpd_datum.is_empty() {
@@ -4281,8 +4275,8 @@ impl Elab {
     /// (no pattern). Both are primitive heads with no body (Store::opqs
     /// with `prim`).
     fn con(&mut self, name: &str, ctx: &[Binder], ty: &Type, body: &Expr) -> R<(Option<TmId>, Option<TyId>)> {
-        // review C-1: y and c are plain entries (a mark's data entries
-        // would come after them, so E would not be last)
+        // review C-1: y and c are plain entries (data entries would
+        // come after them, so E would not be last)
         let mut tail: Vec<&Binder> = vec![];
         let mut cnt = 0;
         for b in ctx.iter().rev() {

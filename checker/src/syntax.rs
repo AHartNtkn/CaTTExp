@@ -548,8 +548,6 @@ pub struct Store {
     /// by any of them: prod's (a b) and P_1's (x y) are one context)
     pub ctx_alias: HashMap<CtxId, Vec<Vec<String>>>,
     pub brep_names: HashMap<BrepId, Vec<String>>,
-    /// item 4, slice 1: the vertex namings of a limit read as a cone
-    pub sig_alias: HashMap<BrepId, Vec<Vec<String>>>,
     /// every list of entry names under which a signature was written. Two
     /// signatures that differ in names only are one node
     pub sig_names: HashMap<BrepId, Vec<Vec<String>>>,
@@ -615,7 +613,6 @@ impl Store {
             ctx_names: HashMap::new(),
             ctx_alias: HashMap::new(),
             brep_names: HashMap::new(),
-            sig_alias: HashMap::new(),
             sig_names: HashMap::new(),
             head_names: HashMap::new(),
             gen_names: HashMap::new(),
@@ -1126,13 +1123,11 @@ impl Store {
                 self.brep_names.insert(nb, n);
             }
         }
-        for m in [&mut self.sig_names, &mut self.sig_alias] {
-            let Some(al) = m.get(&b) else { continue };
-            let have = m.get(&nb);
-            let more: Vec<Vec<String>> = al.iter().filter(|a| !have.is_some_and(|e| e.contains(a))).cloned().collect();
-            if !more.is_empty() {
-                m.entry(nb).or_default().extend(more);
-            }
+        let Some(al) = self.sig_names.get(&b) else { return };
+        let have = self.sig_names.get(&nb);
+        let more: Vec<Vec<String>> = al.iter().filter(|a| !have.is_some_and(|e| e.contains(a))).cloned().collect();
+        if !more.is_empty() {
+            self.sig_names.entry(nb).or_default().extend(more);
         }
     }
 

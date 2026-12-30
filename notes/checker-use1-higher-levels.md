@@ -106,6 +106,15 @@ T := I ⊗ U with ends i₀, i₁ : U → T and projections p : T → I and pr :
 - Let X be the object of an r : R with a d : D, cells λ : d ≡ c(t) for every arrow of R from r to a point of J₀, cells ν : d ≡ f(pr t) for every arrow from r to a point of J₁, and the equation λ φ = ν. An arrow r → r′ restricts λ and ν and keeps d. So X → R has the lifts of (S2), and so has its diagonal.
 - Over r = (t, i₀ pr t, a) the point is determined by λ at the identity, since the identity is the first arrow from r to J₀. Over (i₁u, i₁u, a) there are no arrows to J₀, by vignette 237, and ν at the identity determines it. By (S3) every point of Core(R) is of one of these two kinds: if t₂ is i₁u, then a : 1 → p t₁ moves the point of E, so t₁ is i₁u′. So X ≃ R by (S2).
 
+*(S4′) The same as a lemma on any object over I.* This is the form to write as terms. It is at argument level and unread too. It has no T and no U in it.
+> Let q : R → I be a map and D a groupoid. Let R₀ be the object of an r : R with an arrow g : q r → a₀, and R₁ that of an r with an arrow h : a₁ → q r. Let e₀ : R₀ → D and e₁ : R₁ → D be maps, and let φ be a cell e₀(r, g) ≡ e₁(r′, h) over the object K of an arrow r → r′ of R with such g and h. Then there is e : R → D with e ≡ e₀ on R₀ and e ≡ e₁ on R₁.
+
+- X is the object of an r : R, a d : D, cells λ : d ≡ e₀(r, g) for every g : q r → a₀, cells ν : d ≡ e₁(r′, h) for every arrow r → r′ and h : a₁ → q r′, and the equation λ φ = ν over K. An arrow r → r′ keeps d and restricts the rest. For λ it gives e₀(r, –) ≡ e₀(r′, –), since D is a groupoid.
+- If q r ≡ a₀, there is one g, so λ determines d, and φ gives ν. If q r ≡ a₁, there is no g by vignette 237, and the identity is the first arrow from r to R₁, so ν determines d.
+- By (S1) every point of Core(R) is of one of the two kinds. So X ≃ R by (S2).
+- What it needs of I is that ⊤ is the object of an x : I with an arrow x → a₀, and also that with an arrow a₁ → x. `at0` and `at1` say so for the points x. They do not yet say it for the arrows, and this is the first thing to write.
+- For the R of (S4) take q r := p t₂. Then e₀ is c(t₁), and e₁ is f(pr t₁). For φ let k₁ : t₁ → t₁′ and k₂ : t₂ → t₂′ be the parts of the arrow. By `at1`, t₁′ and t₂′ are both the end 1 of the same point. So c(t₁) ≡ c(t₁′) ≡ c(t₂′) ≡ c(t₂), and t₂ ≡ i₀ pr t₂ by `at0`.
+
 *(S5) The right inverse.* Let y : i₀ → i₁ be the arrow of T in the first gap. In R, (y, 1) followed by (1, y) is (y, y), with the arrows a from the connections of I. After e the first is c and the third is constant at f. So the second is a right inverse of c.
 
 What does not work: to define f ≡ g directly, or the reversed arrow by transport, needs an arrow i₀u → i₁u for a general u. That is (cen), and it cannot be had without (C1′).

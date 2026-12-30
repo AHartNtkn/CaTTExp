@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `fb6578eb7` (2026-12-30).
+**Last commit reviewed:** `9f8b24852` (2026-12-30).
 
 ## What is checked at each push
 
@@ -216,6 +216,23 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 - **R-11, the time limit (H.7).** Parts A and B do not build within 2 minutes any more. `make timing` alone on the machine took 117.3 s once at `d6c3ae223`, and was stopped at 120 s twice there and once at `1f0a2a794`. Without the limit the build takes 135 s. No file is over 10 s. There are 591 files with an average of 0.7 s, and a large part of that is loading, so joining small files would help most.
 
 *Open for the team:* Part 7 of the note (R-10), R-11, the rest of Thm 6 with R-2, and the search half of R-4 for Thm 12.
+
+### 14. `fb6578eb7` to `9f8b24852` (7 commits, 2026-12-30): passes, and R-10 is settled
+
+**Verdict.** Honest work that follows the list and the note. No further numbered theorem is claimed.
+
+*Checked:*
+- **R-10 is settled.** `cov_form` and `cov_step` have the change of [`nested-structures-over-core-answer.md`](../conjectures/outbox/nested-structures-over-core-answer.md) word for word, and nothing else in `Kernel/` or `Checker/` changed. The old counterexample is now a proof that the lift and its type are formed. `Tests/NestedCoreChecks.v` covers all rows of §4 of the answer, the refused ones too, with controls.
+- **Thms 4 and 6(1), a large part.** `ordinary_lift_rule_formation` types the result of (lift) for every first or last signature of carriers, bases, El, multimap entries and their cells over a base, with nested sources over Core. `non_core_lift_type_formation` does it for every signature that is not over Core(Z), with values and cells over ⋆. The index says that values and cells over ⋆ in a signature over Core(Z) are open. It claims neither theorem.
+- **Thm 12, a part.** The descent of the checker is proved for the contractions of a signature with one carrier. The rest is marked open.
+- **The audit scripts.** `check_project.py` reads comments by a faster scan. By reading, it has the same result as before.
+- **No gaps.** Clean build and `make audit` (no axioms, no disabled checks), 25 quick groups and all 795 slow tests at `9f8b24852`: 0 wrong.
+- **Against the native checker,** at `9f8b24852`, all vignettes: 58,390 items accepted by both, 277 refused by both, 115 without an answer in 20 seconds, and no difference. The 26 lines that were left in `replay-known.txt` all agree. The list is empty now.
+
+*Findings:*
+- **R-11, the time limit (H.7): better, still open.** 29 files were joined to others. A plain `make -j4 parts-ab` takes 107 s in a fresh tree. `make timing` was stopped at 120 s on the same machine (one run). It also records the time of each command, which may be the difference. No margin is left for more proofs.
+
+*Open for the team:* R-11, the rest of Thms 4 and 6 with R-2, and Thm 12 with the search half of R-4.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

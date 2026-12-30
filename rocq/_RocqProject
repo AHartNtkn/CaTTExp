@@ -427,6 +427,7 @@ Facts/OrderedStateDescent.v
 Facts/OrderedDecision.v
 Facts/OrderedFastPath.v
 Facts/KernelDecidable.v
+Facts/StandaloneJudgmentDecision.v
 Facts/ArrowBoundaryRank.v
 Facts/ArrowCompositionRank.v
 Facts/ArrowEndpointRank.v
@@ -660,6 +661,9 @@ Facts/SemanticTemplateBoundary.v
 Facts/RepresentedValueRowAgreement.v
 Facts/NestedGeometricSCDefinitions.v
 Facts/NestedGeometricSC.v
+Facts/ContractedNestedGeometricSC.v
+Facts/ArrowIdentitySemantics.v
+Facts/OrderedTensorSources.v
 Facts/TypedTemplateBoundaryAssignment.v
 Facts/TypedCoherenceBoundary.v
 Facts/RepresentedSubstitution.v

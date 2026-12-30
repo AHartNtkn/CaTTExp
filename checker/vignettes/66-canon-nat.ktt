@@ -4,7 +4,7 @@
 -- υ_z ; υ_s ; … ; υ_s (or the image of one under a lift) and a witness
 -- t ≡ value that the kernel checks. The β step at an entry e is the
 -- sheet's cell [σ]_e after the determination cell p⟨h⟩ ≡ p ; h_X, itself
--- an instance of (nat) (canon/first.rs).
+-- an instance of (nat) (canon/point.rs).
 import "prelude.ktt"
 
 let top := Lim{ | }

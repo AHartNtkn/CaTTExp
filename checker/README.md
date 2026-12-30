@@ -407,8 +407,17 @@ following, which the kernel does not have (ledger E32; each is owned there):
   and `betaC` at a leg, built from 2-cells out of a free object on a
   multimap (vignette 81). `Lim{ … }` with lax arrows is such a cone.
   `betaC` at an arrow entry (a 4-cell path_B ⇛ path_A) is the construction
-  of `src/acbca.rs` (gap (a) of the plan), checked against that type; where
-  it does not close, which at present is every arrow entry, it is refused.
+  of `src/acbca.rs` (gap (a) of the plan), checked against that type. It
+  runs once on a generic instance of the cone's shape (each vertex image
+  D_v and arrow θ_f of the diagram, and each component of c⃗, c⃗′ and m⃗, a
+  variable) and the result is instantiated, so an instance with equal
+  components (c⃗ = c⃗′, an identity θ) uses the generic heads. Heads are
+  recognised by every name the checker's constructions and its own files
+  gave them (`Store::gen_names`), not by a user's name for the same head.
+  Parts of the term that belong to another arrow entry (they mention its
+  generic components or its θ) are left out of the heads built for this
+  one. It closes for one arrow (vignette 38's arrL(F)) and at both arrows
+  of P₂(C) (vignettes 18, 38's `bcP2`, 39).
 - **2-cells out of a free object on a multimap** (`tcut(s)`, vignette 80):
   derived through the residual (curry, lift, evaluate), for Λ on cells
   into cones with arrows.

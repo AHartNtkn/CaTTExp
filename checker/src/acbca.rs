@@ -578,7 +578,7 @@ impl Checker {
                 let (mkp, _) = self.etr_parts(r)?;
                 let Tm::Coh(_, mka) = self.st.tmd(mkp).clone() else { return Err("KF′: MVK".into()) };
                 let pp = mka[mka.len() - 7];
-                let bf0 = lp.ends[0].2.iter().flatten().next().copied().ok_or("KF′: no B_f")?;
+                let bf0 = lp.ends[0].2.get(g - 1).copied().flatten().ok_or("KF′: no B_f")?;
                 let (_, xsb) = self.etr_parts(bf0)?;
                 let (x12b, _) = self.etr_parts(xsb)?;
                 let (x1b, _) = self.etr_parts(x12b)?;
@@ -1075,7 +1075,7 @@ impl Checker {
                                         let (pp, qq) = (mka[mka.len() - 7], mka[mka.len() - 2]);
                                         let lc = self.etr_parts(kcr)?.1;
                                         // B_f at end 1: hq = mk⁻¹ ; hp, and mk's moves
-                                        let bf1 = lp.ends[1].2.iter().flatten().next().copied().ok_or("Kα′: no B_f(1)")?;
+                                        let bf1 = lp.ends[1].2.get(g - 1).copied().flatten().ok_or("Kα′: no B_f(1)")?;
                                         let mut f = vec![]; self.abc_etr_factors(bf1, &mut f);
                                         let Tm::Coh(_, x1a) = self.st.tmd(f[2]).clone() else { return Err("Kα′: x1".into()) };
                                         let hq = self.esym_arg_pub(x1a[6])?;
@@ -1095,7 +1095,7 @@ impl Checker {
                                         }
                                         let (_, kgb) = self.etr_parts(kgid)?;
                                         let Tm::Coh(_, ga) = self.st.tmd(kgb).clone() else { return Err("Kα′: KGB".into()) };
-                                        let ltk = self.abc_hname(kgb).map(|h| h.starts_with("abc_kgb_lt")).unwrap_or(false);
+                                        let ltk = self.abc_hname_is(kgb, &|h| h.starts_with("abc_kgb_lt"));
                                         let ng = ga.len() - if ltk { 30 } else { 26 };
                                         let (lkx, th_) = (ga[ng + if ltk { 23 } else { 19 }], ga[ng + 8]);
                                         let kmx = self.rt_kmx(qq, cxm, lkx, th_).map_err(|e| format!("[KG″] {}", e.chars().take(800).collect::<String>()))?;
@@ -1273,7 +1273,7 @@ impl Checker {
                         let mut fs = vec![]; self.abc_etr_factors(km, &mut fs);
                         for f in &fs {
                             let f0 = if let Ok(a) = self.esym_arg_pub(*f) { a } else { *f };
-                            if self.abc_hname(f0).map(|h| h.starts_with("acs_wz")).unwrap_or(false) {
+                            if self.abc_hname_is(f0, &|h| h.starts_with("acs_wz")) {
                                 let Tm::Coh(_, _) = self.st.tmd(f0).clone() else { continue };
                                 ();
                             }
@@ -1414,7 +1414,7 @@ impl Checker {
                                                             let node: Option<(TmId, TmId)> = (|| -> Option<(TmId, TmId)> {
                                                                 let (ab, kk2) = self.etr_parts(k).ok()?;
                                                                 let (a0, mc) = self.etr_parts(ab).ok()?;
-                                                                if !self.abc_hname(a0).unwrap_or_default().contains("mvmv") && !self.ppr(a0).starts_with("esym") { return None; }
+                                                                if !self.abc_hname_is(a0, &|n| n.contains("mvmv")) && !self.abc_hname_is(a0, &|n| n.starts_with("esym")) { return None; }
                                                                 let Tm::Coh(_, ca) = self.st.tmd(mc).clone() else { return None };
                                                                 if ca.len() < 5 { return None; }
                                                                 let kk1 = ca[ca.len() - 5];
@@ -1488,6 +1488,8 @@ impl Checker {
                                                     }
                                                     let mut k = 0;
                                                     for tu in tus.clone() {
+                                                        // a unit at another arrow entry is not this arrow's
+                                                        if self.abc_mentions_other(tu) { continue; }
                                                         let Tm::Sg(_, tb, _) = self.st.tmd(tu).clone() else { continue };
                                                         let r: R<(TmId, TmId, TmId)> = (|| { let tk = self.ac_tlk(tb, tu)?; Ok((tk, self.rt_lkr(tk)?, self.rt_lkrt(tk)?)) })();
                                                         match r {
@@ -1564,7 +1566,7 @@ impl Checker {
                                                     let yr = ka[6];
                                                     let exj: Vec<(&str, TmId)> = ex.iter().filter(|x| x.0.starts_with('K') && x.0.len() == 3).cloned().collect();
                                                     let Tm::Coh(_, ia) = self.st.tmd(ikf).clone() else { return Err("IKM".into()) };
-                                                    let lta = self.abc_hname(ikf).map(|h| h.starts_with("abc_ika")).unwrap_or(false);
+                                                    let lta = self.abc_hname_is(ikf, &|h| h.starts_with("abc_ika"));
                                                     let n = ia.len() - if lta { 16 } else { 20 };
                                                     let w = ia[..n].to_vec();
                                                     let g = |i: usize| ia[n + i];
@@ -1789,7 +1791,7 @@ impl Checker {
                 if let Err(e) = r { self.abc_why.push(format!("L1836: {}", e.chars().take(3000).collect::<String>())); }
             }
             {
-                let bf0 = lp.ends[0].2.iter().flatten().next().copied().ok_or("KA: no B_f")?;
+                let bf0 = lp.ends[0].2.get(g - 1).copied().flatten().ok_or("KA: no B_f")?;
                 let mut f = vec![]; self.abc_etr_factors(bf0, &mut f);
                 ();
                 for _ in &f { (); }
@@ -2040,7 +2042,7 @@ impl Checker {
                                                     let cxm = mka[mka.len() - 2];
                                                     let (_, kgb) = self.etr_parts(kmid_out)?;
                                                     let Tm::Coh(_, ga) = self.st.tmd(kgb).clone() else { return Err("x".into()) };
-                                                    let ltk = self.abc_hname(kgb).map(|h| h.starts_with("abc_kgb_lt")).unwrap_or(false);
+                                                    let ltk = self.abc_hname_is(kgb, &|h| h.starts_with("abc_kgb_lt"));
                                                     let ng = ga.len() - if ltk { 30 } else { 26 };
                                                     let lkx = ga[ng + if ltk { 23 } else { 19 }];
                                                     let th = ga[ng + 8];
@@ -2689,7 +2691,7 @@ impl Checker {
 impl Checker {
     /// the factors of a right- or left-nested etr chain
     pub(crate) fn abc_etr_factors(&mut self, k: TmId, out: &mut Vec<TmId>) {
-        let is_etr = self.ppr(k).starts_with("etr");
+        let is_etr = self.abc_hname_is(k, &|n| n.starts_with("etr"));
         if !is_etr { out.push(k); return; }
         if let Ok((a, b)) = self.etr_parts(k) {
             self.abc_etr_factors(a, out);
@@ -2751,11 +2753,11 @@ impl Checker {
         let s = self.ppr(k);
         let head: String = s.chars().take_while(|c| *c != '[' && *c != '(').collect();
         if d == 0 { return head; }
-        if head.starts_with("etr") { if let Ok((a, b)) = self.etr_parts(k) { return format!("({} ; {})", self.abc_dtree(a, d), self.abc_dtree(b, d)); } }
-        if head.starts_with("esym") { if let Ok(a) = self.esym_arg_pub(k) { return format!("{}⁻¹", self.abc_dtree(a, d)); } }
+        if self.abc_hname_is(k, &|n| n.starts_with("etr")) { if let Ok((a, b)) = self.etr_parts(k) { return format!("({} ; {})", self.abc_dtree(a, d), self.abc_dtree(b, d)); } }
+        if self.abc_hname_is(k, &|n| n.starts_with("esym")) { if let Ok(a) = self.esym_arg_pub(k) { return format!("{}⁻¹", self.abc_dtree(a, d)); } }
         let Tm::Coh(_, fa) = self.st.tmd(k).clone() else { return head };
-        if head == "evcr" { let w = fa[fa.len() - 5]; let ws: String = self.ppr(w).chars().take(40).collect(); return format!("[{} ◃ {}]", ws, self.abc_dtree(fa[fa.len() - 1], d - 1)); }
-        if head == "evcl" { let w = fa[fa.len() - 1]; let ws: String = self.ppr(w).chars().take(40).collect(); return format!("[{} ▹ {}]", self.abc_dtree(fa[fa.len() - 3], d - 1), ws); }
+        if self.abc_hname_is(k, &|n| n == "evcr") { let w = fa[fa.len() - 5]; let ws: String = self.ppr(w).chars().take(40).collect(); return format!("[{} ◃ {}]", ws, self.abc_dtree(fa[fa.len() - 1], d - 1)); }
+        if self.abc_hname_is(k, &|n| n == "evcl") { let w = fa[fa.len() - 1]; let ws: String = self.ppr(w).chars().take(40).collect(); return format!("[{} ▹ {}]", self.abc_dtree(fa[fa.len() - 3], d - 1), ws); }
         // other heads: show ≡-typed args
         let mut parts = vec![];
         for x in fa.iter() { if matches!(self.infer(*x).map(|t| self.st.tyd(t).clone()), Ok(Ty::Eqv(..))) { parts.push(self.abc_dtree(*x, d - 1)); } }
@@ -2765,12 +2767,12 @@ impl Checker {
     pub(crate) fn abc_tree(&mut self, k: TmId, depth: usize) -> String {
         let s = self.ppr(k);
         let head: String = s.chars().take_while(|c| *c != '[' && *c != '(').collect();
-        if head.starts_with("etr") {
+        if self.abc_hname_is(k, &|n| n.starts_with("etr")) {
             if let Ok((a, b)) = self.etr_parts(k) {
                 return format!("({} ; {})", self.abc_tree(a, depth + 1), self.abc_tree(b, depth + 1));
             }
         }
-        if head.starts_with("esym") {
+        if self.abc_hname_is(k, &|n| n.starts_with("esym")) {
             if let Ok(a) = self.esym_arg_pub(k) {
                 return format!("{}⁻¹", self.abc_tree(a, depth + 1));
             }
@@ -5466,14 +5468,41 @@ impl Checker {
     /// pp without the fold table (names from lets and rewrite lemmas), for tests on a term's shape
     pub(crate) fn ppr(&mut self, t: TmId) -> String {
         let f = std::mem::take(&mut self.fold);
+        let c = std::mem::replace(&mut self.canon_print, true);
         let s = self.pp(t);
+        self.canon_print = c;
         self.fold = f;
         s
     }
 
     pub(crate) fn abc_hname(&self, k: TmId) -> Option<String> {
         let Tm::Coh(h, _) = self.st.tmd(k) else { return None };
-        self.st.head_names.get(h).cloned()
+        self.st.canon_name(*h).cloned()
+    }
+
+    /// whether t mentions a component of the cones at another arrow entry
+    pub(crate) fn abc_mentions_other(&mut self, t: TmId) -> bool {
+        if self.abc_others.is_empty() { return false; }
+        let mut vs = vec![];
+        self.st.vars_in(t, &mut vs);
+        let others = self.abc_others.clone();
+        others.iter().any(|o| matches!(self.st.tmd(*o), Tm::Var(v) if vs.contains(v)))
+    }
+
+    /// the name of k's head that f picks out, among all its names (else its
+    /// canonical name): for a test that compares the name with several
+    pub(crate) fn abc_hname_pick(&self, k: TmId, f: &dyn Fn(&str) -> bool) -> String {
+        let Tm::Coh(h, _) = self.st.tmd(k) else { return String::new() };
+        let mut ns: Vec<String> = self.st.gen_names.get(h).cloned().unwrap_or_default();
+        ns.extend(self.st.head_names.get(h).cloned());
+        ns.iter().find(|n| f(n)).cloned().or_else(|| self.st.canon_name(*h).cloned()).unwrap_or_default()
+    }
+
+    /// whether some name of k's head satisfies f (a head made by several
+    /// constructions has all their names)
+    pub(crate) fn abc_hname_is(&self, k: TmId, f: &dyn Fn(&str) -> bool) -> bool {
+        let Tm::Coh(h, _) = self.st.tmd(k) else { return false };
+        self.st.head_named(*h, f)
     }
 
     /// split a forward ks (a KCOMP nest of step moves) as (A, B, ks ≡ VCMV(A, B))
@@ -5498,7 +5527,7 @@ impl Checker {
                 if let Tm::Coh(_, ca) = self.st.tmd(cong).clone() {
                     // the congruence is acs_mvcong, or the cone's C7 where
                     // acs_mvcong builds that (C7's r is at len − 5 too)
-                    if self.abc_hname(cong).is_some_and(|s| s.starts_with("acs_mvcong") || s.starts_with("C7_")) {
+                    if self.abc_hname_is(cong, &|s| s.starts_with("acs_mvcong")) {
                         let ks1 = ca[ca.len() - 5];
                         if self.abc_kcomp(ks1, ks2)? == k {
                             let (a1, b1, s1) = self.abc_split_rec(ks1)?;
@@ -5516,21 +5545,31 @@ impl Checker {
         }
         // MVR(a ; g) ; vwl(a, e)⁻¹ (an mvh step collapsed)
         if let Ok((m, inv)) = self.etr_parts(k) {
-            if self.abc_hname(m).is_some_and(|s| s.starts_with("abc_mvr")) {
+            if self.abc_hname_is(m, &|s| s.starts_with("abc_mvr")) {
                 if let Ok(v) = self.esym_arg_pub(inv) {
-                    if self.abc_hname(v).as_deref() == Some("mf_vwl") && self.mf_esym(v)? == inv {
+                    if self.abc_hname_is(v, &|n| n == "mf_vwl") && self.mf_esym(v)? == inv {
                         return self.abc_mvrvwl(v);
                     }
-                    if self.abc_hname(v).as_deref() == Some("ac_vwr") && self.mf_esym(v)? == inv {
+                    if self.abc_hname_is(v, &|n| n == "ac_vwr") && self.mf_esym(v)? == inv {
                         return self.abc_mvrvwr(v);
                     }
-                    if (self.abc_hname(v).as_deref() == Some("evcr") || self.abc_hname(v).as_deref() == Some("evcl")) && self.mf_esym(v)? == inv {
+                    if (self.abc_hname_is(v, &|n| n == "evcr") || self.abc_hname_is(v, &|n| n == "evcl")) && self.mf_esym(v)? == inv {
                         return self.abc_mvrevc(v);
                     }
                 }
             }
         }
-        let nm = self.abc_hname(k).ok_or_else(|| format!("split: not a step: {}", self.ppr(k).chars().take(200).collect::<String>()))?;
+        // the step's name among the head's names (one head can be made by
+        // several constructions)
+        let step = |n: &str| n.starts_with("abc_mvinv") || n.starts_with("abc_l1k") || n.starts_with("abc_pa") || n.starts_with("abc_sqe_k") || ["rvs", "rvt", "Kc1", "Kc2", "Ks", "Kt"].contains(&n);
+        let nm = match self.st.tmd(k).clone() {
+            Tm::Coh(h, _) => {
+                let mut ns: Vec<String> = self.st.gen_names.get(&h).cloned().unwrap_or_default();
+                ns.extend(self.st.head_names.get(&h).cloned());
+                ns.iter().find(|n| step(n)).cloned().or_else(|| ns.first().cloned())
+            }
+            _ => None,
+        }.ok_or_else(|| format!("split: not a step: {}", self.ppr(k).chars().take(200).collect::<String>()))?;
         if nm.starts_with("abc_mvinv") {
             let Tm::Coh(_, a) = self.st.tmd(k).clone() else { unreachable!() };
             let inner = *a.last().unwrap();
@@ -5683,7 +5722,7 @@ impl Checker {
                 if let Tm::Coh(_, ca) = self.st.tmd(cong).clone() {
                     // the congruence is acs_mvcong, or the cone's C7 where
                     // acs_mvcong builds that (C7's r is at len − 5 too)
-                    if self.abc_hname(cong).is_some_and(|s| s.starts_with("acs_mvcong") || s.starts_with("C7_")) {
+                    if self.abc_hname_is(cong, &|s| s.starts_with("acs_mvcong")) {
                         let ks1 = ca[ca.len() - 5];
                         if self.abc_kcomp(ks1, ks2)? == k {
                             self.abc_leaves(ks1, out)?;
@@ -6085,7 +6124,7 @@ impl Checker {
     /// for V = evcr(a, k) : a ; b ≡ a ; b₂ (or evcl(k, b) : a ; b ≡ a₂ ; b), over n inputs:
     /// the halves of MVR(V's right end) ; V⁻¹ and its ≡ to their VCMV
     pub(crate) fn abc_mvrevc(&mut self, v: TmId) -> R<(TmId, TmId, TmId)> {
-        let right = self.abc_hname(v).as_deref() == Some("evcr");
+        let right = self.abc_hname_is(v, &|n| n == "evcr");
         let Tm::Coh(_, va) = self.st.tmd(v).clone() else { return Err("MVREVC".into()) };
         let n = va.len() - 8;
         let hd = self.mf_head(&format!("abc_mvrevc{}{}", n, if right { "r" } else { "l" }), &mut |ck, gn| {
@@ -6821,7 +6860,7 @@ impl Checker {
     /// a 2-cell's leaves under vcomp/vcomp3, stopping at the given cells
     fn abc_leaves_stop(&mut self, t: TmId, stop: &[TmId], out: &mut Vec<TmId>) {
         if !stop.contains(&t) {
-            let h = self.abc_hname(t).unwrap_or_default();
+            let h = self.abc_hname_pick(t, &|n| n == "vcomp" || n == "vcomp3");
             if h == "vcomp" || h == "vcomp3" {
                 if let Tm::Coh(_, xs) = self.st.tmd(t).clone() {
                     let n = if h == "vcomp" { 2 } else { 3 };
@@ -6838,7 +6877,7 @@ impl Checker {
     /// a 2-cell's vcomp/vcomp3 tree, the given cells kept as leaves
     fn abc_vtree_stop(&mut self, t: TmId, stop: &[TmId], out: &mut Vec<TmId>) -> crate::acrt::VT {
         use crate::acrt::VT;
-        let h = self.abc_hname(t).unwrap_or_default();
+        let h = self.abc_hname_pick(t, &|n| n == "vcomp" || n == "vcomp3");
         if !stop.contains(&t) && (h == "vcomp" || h == "vcomp3") {
             if let Tm::Coh(_, xs) = self.st.tmd(t).clone() {
                 let n = if h == "vcomp" { 2 } else { 3 };
@@ -6907,7 +6946,7 @@ impl Checker {
                 for (j, &e) in eqs.iter().enumerate() {
                     if done.contains(&e) { continue; }
                     let (_, a, b) = self.eq_ends(e)?;
-                    let cmp = tc && self.abc_hname(b).map(|h| h == "vcomp" || h == "vcomp3").unwrap_or(false);
+                    let cmp = tc && self.abc_hname_is(b, &|h| h == "vcomp" || h == "vcomp3");
                     let bready = !cmp || { let mut bl = vec![]; self.abc_leaves_stop(b, &[], &mut bl); bl.iter().all(|x| done.contains(x)) };
                     if done.contains(&a) && bready {
                         if !done.contains(&b) { if !cmp { ex.push((format!("!t{}", j), b)); } done.push(b); }
@@ -7096,7 +7135,7 @@ impl Checker {
         let mut out = vec![];
         let mut bad = vec![];
         for i in 0..fs.len() {
-            let ev2 = if self.abc_hname(fs[i]).map(|h| h == "evcr").unwrap_or(false) {
+            let ev2 = if self.abc_hname_is(fs[i], &|h| h == "evcr") {
                 let Tm::Coh(_, a) = self.st.tmd(fs[i]).clone() else { unreachable!() };
                 let (pp, x) = (a[a.len() - 5], a[a.len() - 1]);
                 let mut lp = vec![]; let _ = self.rt_vtree(pp, &mut lp);
@@ -7225,7 +7264,7 @@ impl Checker {
         let mut common: Vec<TmId> = vec![];
         { let mut st = vec![restl]; let mut sn = std::collections::HashSet::new();
           while let Some(t) = st.pop() { if !sn.insert(t) { continue; }
-            if t != restl && s0.contains(&t) { if let Ok(ty) = self.infer(t) { if matches!(self.st.tyd(ty), Ty::Eqv(..)) && !self.ppr(t).starts_with("etr") { if !common.contains(&t) { common.push(t); } continue; } } }
+            if t != restl && s0.contains(&t) { if let Ok(ty) = self.infer(t) { if matches!(self.st.tyd(ty), Ty::Eqv(..)) && !self.abc_hname_is(t, &|n| n.starts_with("etr")) { if !common.contains(&t) { common.push(t); } continue; } } }
             match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} } } }
         ();
         let _: Vec<String> = (0..common.len()).map(|i| format!("!C{}", i)).collect();
@@ -7346,7 +7385,7 @@ impl Checker {
                 let mut ex2h = ex1.clone();
                 {
                     let Tm::Coh(_, ga) = self.st.tmd(kgbl).clone() else { return Err("KGB".into()) };
-                    let islt = self.abc_hname(kgbl).map(|h| h.starts_with("abc_kgb_lt")).unwrap_or(false);
+                    let islt = self.abc_hname_is(kgbl, &|h| h.starts_with("abc_kgb_lt"));
                     let nk = if islt { 30 } else { 26 };
                     let ng = ga.len() - nk;
                     for jj in 0..nk {
@@ -7364,7 +7403,7 @@ impl Checker {
                 let h2 = run(self, "H2", h2l, h2r, ex2h.clone());
                 {
                     // with KGB at L_θ, k's ends stay as they are (AK contracts k)
-                    let ltk_ends: Vec<TmId> = match self.st.tmd(kgbl).clone() { Tm::Coh(_, ga) if self.abc_hname(kgbl).map(|h| h.starts_with("abc_kgb_lt")).unwrap_or(false) && true => { let kk = ga[ga.len() - 30 + 18]; let (_, x, y) = self.eq_ends(kk)?; vec![x, y] } _ => vec![] };
+                    let ltk_ends: Vec<TmId> = match self.st.tmd(kgbl).clone() { Tm::Coh(_, ga) if self.abc_hname_is(kgbl, &|h| h.starts_with("abc_kgb_lt")) && true => { let kk = ga[ga.len() - 30 + 18]; let (_, x, y) = self.eq_ends(kk)?; vec![x, y] } _ => vec![] };
                     let he = match self.st.tmd(km0) { Tm::Coh(h, _) => *h, _ => return Err("km0".into()) };
                     let mut kf0 = vec![]; { let mut st = vec![km0]; while let Some(t) = st.pop() { let ise = matches!(self.st.tmd(t), Tm::Coh(h, _) if *h == he); if ise { let (a, b) = self.etr_parts(t)?; st.push(b); st.push(a); } else { kf0.push(t) } } }
                     ();
@@ -7503,9 +7542,9 @@ impl Checker {
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
                 if let Tm::Coh(_, xs_) = self.st.tmd(t).clone() {
-                    if self.abc_hname(t).map(|h| h.starts_with("rt_ac")).unwrap_or(false) {
+                    if self.abc_hname_is(t, &|h| h.starts_with("rt_ac")) {
                         let q = *xs_.last().unwrap();
-                        let hq = self.abc_hname(q).unwrap_or_default();
+                        let hq = self.abc_hname_pick(q, &|n| n == "refl" || n.starts_with("abc_ess"));
                         if hq == "refl" || hq.starts_with("abc_ess") { st.extend(xs_); continue; }
                         if !ex.iter().any(|e| e.1 == q) { let (_, g0, _) = self.eq_ends(q)?; match String::from("").as_str() { "plus" => ex.push((format!("+Q{}", k), q)), "q" => ex.push((format!("!Q{}", k), q)), "none" => {}, _ => { ex.push((format!("!g{}", k), g0)); ex.push((format!("!Q{}", k), q)); } } k += 1; (); }
                         continue;
@@ -7520,7 +7559,7 @@ impl Checker {
                 while let Some(t) = st.pop() {
                     if !seen.insert(t) { continue; }
                     if let Tm::Coh(_, xs_) = self.st.tmd(t).clone() {
-                        let h = self.abc_hname(t).unwrap_or_default();
+                        let h = self.abc_hname_pick(t, &|n| n == "abc_rk" || n == "abc_absk");
                         if h == "abc_rk" || h == "abc_absk" { let e = *xs_.last().unwrap(); if !ex.iter().any(|x| x.1 == e) { ex.push((format!("{}E{}", pfx, ex.len()), e)); } }
                         st.extend(xs_);
                     }
@@ -7595,8 +7634,8 @@ impl Checker {
             let mut k = 0;
             for mut x in lv {
                 {
-                    let h = self.abc_hname(x).unwrap_or_default();
-                    if h == "abs" { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { x = *xa.last().unwrap(); while self.abc_hname(x).map(|h| h == "esym").unwrap_or(false) { let Tm::Coh(_, ea) = self.st.tmd(x).clone() else { break }; x = *ea.last().unwrap(); } } }
+                    let h = self.abc_hname_pick(x, &|n| ["abs", "esym", "whiskL", "whiskR"].contains(&n));
+                    if h == "abs" { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { x = *xa.last().unwrap(); while self.abc_hname_is(x, &|h| h == "esym") { let Tm::Coh(_, ea) = self.st.tmd(x).clone() else { break }; x = *ea.last().unwrap(); } } }
                     else if h == "whiskR" || h == "whiskL" { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { let d = { let t = self.infer(x)?; self.st.ty_dim(t) }; if let Some(c) = xa.iter().copied().find(|c| self.infer(*c).map(|t| self.st.ty_dim(t) == d).unwrap_or(false)) { x = c; } } }
                 }
                 { let sk = String::from("17"); if sk.split(',').any(|q| q.parse::<usize>().ok().map(|i| gl.get(i) == Some(&x)).unwrap_or(false)) { continue; } }
@@ -7611,7 +7650,7 @@ impl Checker {
             // the two move identities for L5 ≡ L3⁻¹: Z7.2's (Q1) against W9's (Q0)
             let acq = |ck: &mut Checker, r: TmId| -> Option<TmId> {
                 let mut seen = std::collections::HashSet::new(); let mut st = vec![r];
-                while let Some(t) = st.pop() { if !seen.insert(t) { continue; } if let Tm::Coh(_, xs_) = ck.st.tmd(t).clone() { if ck.abc_hname(t).map(|h| h.starts_with("rt_ac")).unwrap_or(false) { return xs_.last().copied(); } st.extend(xs_); } }
+                while let Some(t) = st.pop() { if !seen.insert(t) { continue; } if let Tm::Coh(_, xs_) = ck.st.tmd(t).clone() { if ck.abc_hname_is(t, &|h| h.starts_with("rt_ac")) { return xs_.last().copied(); } st.extend(xs_); } }
                 None
             };
             let (q1, q0) = (acq(self, zf[2]).ok_or("Q1")?, acq(self, ws[0]).ok_or("Q0")?);
@@ -7638,9 +7677,9 @@ impl Checker {
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
                 if let Tm::Coh(_, xs_) = self.st.tmd(t).clone() {
-                    if self.abc_hname(t).map(|h| h.starts_with("rt_ac")).unwrap_or(false) {
+                    if self.abc_hname_is(t, &|h| h.starts_with("rt_ac")) {
                         let q = *xs_.last().unwrap();
-                        let hq = self.abc_hname(q).unwrap_or_default();
+                        let hq = self.abc_hname_pick(q, &|n| n == "refl" || n.starts_with("abc_ess"));
                         if hq == "refl" || hq.starts_with("abc_ess") { st.extend(xs_); continue; }
                         if !ex.iter().any(|e| e.1 == q) { (); ex.push((format!("{}Q{}", pf, k), q)); k += 1; }
                         continue;
@@ -7804,9 +7843,9 @@ impl Checker {
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
                 if let Tm::Coh(_, a) = self.st.tmd(t).clone() {
-                    if self.abc_hname(t).map(|h| h.starts_with("rt_ac")).unwrap_or(false) {
+                    if self.abc_hname_is(t, &|h| h.starts_with("rt_ac")) {
                         let qq = *a.last().unwrap();
-                        let hq = self.abc_hname(qq).unwrap_or_default();
+                        let hq = self.abc_hname_pick(qq, &|n| n == "refl" || n.starts_with("abc_ess"));
                         if hq != "refl" && !hq.starts_with("abc_ess") && !bx.iter().any(|e| e.1 == qq) { let (_, g0, _) = self.eq_ends(qq)?; bx.push(("!gF".into(), g0)); bx.push(("!QF".into(), qq)); }
                     }
                     st.extend(a);
@@ -7840,9 +7879,9 @@ impl Checker {
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
                 if let Tm::Coh(_, xs) = self.st.tmd(t).clone() {
-                    if self.abc_hname(t).map(|h| h.starts_with("rt_ac")).unwrap_or(false) {
+                    if self.abc_hname_is(t, &|h| h.starts_with("rt_ac")) {
                         let q = *xs.last().unwrap();
-                        let hq = self.abc_hname(q).unwrap_or_default();
+                        let hq = self.abc_hname_pick(q, &|n| n == "refl" || n.starts_with("abc_ess"));
                         if hq == "refl" || hq.starts_with("abc_ess") { st.extend(xs); continue; }
                         {
                             if !ex.iter().any(|e| e.1 == q) {
@@ -7910,7 +7949,7 @@ impl Checker {
     /// an ≡ chain's etr tree, leaves collected
     fn abc_etree(&mut self, t: TmId, out: &mut Vec<TmId>) -> crate::acrt::VT {
         use crate::acrt::VT;
-        if self.ppr(t).starts_with("etr") { if let Ok((a, b)) = self.etr_parts(t) { let x = self.abc_etree(a, out); let y = self.abc_etree(b, out); return VT::c2(x, y); } }
+        if self.abc_hname_is(t, &|n| n.starts_with("etr")) { if let Ok((a, b)) = self.etr_parts(t) { let x = self.abc_etree(a, out); let y = self.abc_etree(b, out); return VT::c2(x, y); } }
         out.push(t);
         VT::L(out.len() - 1)
     }
@@ -8051,7 +8090,7 @@ impl Checker {
         loop {
             let isk = match ck.etr_parts(t) {
                 Ok((ab, _)) => match ck.etr_parts(ab) {
-                    Ok((_, cg)) => ck.abc_hname(cg).map(|n| n.starts_with("acs_mvcong")).unwrap_or(false),
+                    Ok((_, cg)) => ck.abc_hname_is(cg, &|n| n.starts_with("acs_mvcong")),
                     Err(_) => false,
                 },
                 Err(_) => false,
@@ -8291,7 +8330,7 @@ impl Checker {
                                                             let node: Option<(TmId, TmId)> = (|| -> Option<(TmId, TmId)> {
                                                                 let (ab, kk2) = self.etr_parts(k).ok()?;
                                                                 let (a0, mc) = self.etr_parts(ab).ok()?;
-                                                                if !self.abc_hname(a0).unwrap_or_default().contains("mvmv") && !self.ppr(a0).starts_with("esym") { return None; }
+                                                                if !self.abc_hname_is(a0, &|n| n.contains("mvmv")) && !self.abc_hname_is(a0, &|n| n.starts_with("esym")) { return None; }
                                                                 let Tm::Coh(_, ca) = self.st.tmd(mc).clone() else { return None };
                                                                 if ca.len() < 5 { return None; }
                                                                 let kk1 = ca[ca.len() - 5];
@@ -8365,6 +8404,8 @@ impl Checker {
                                                     }
                                                     let mut k = 0;
                                                     for tu in tus.clone() {
+                                                        // a unit at another arrow entry is not this arrow's
+                                                        if self.abc_mentions_other(tu) { continue; }
                                                         let Tm::Sg(_, tb, _) = self.st.tmd(tu).clone() else { continue };
                                                         let r: R<(TmId, TmId, TmId)> = (|| { let tk = self.ac_tlk(tb, tu)?; Ok((tk, self.rt_lkr(tk)?, self.rt_lkrt(tk)?)) })();
                                                         match r {
@@ -8586,6 +8627,8 @@ impl Checker {
                     let Ok((ws_, k_)) = self.etr_parts(l_) else { continue };
                     if self.esym_arg_pub(ws_).is_err() || !exw.iter().any(|e| e.1 == k_ && e.0.starts_with('!')) { continue; }
                     let Ok((sx, stt)) = self.rt_aks(t) else { (); continue };
+                    // a unit at another arrow entry is not this arrow's
+                    if self.abc_mentions_other(t) { continue; }
                     if let Some(e) = exw.iter_mut().find(|e| e.1 == t) { e.0 = format!("!wX{}", ix); } else { exw.push((format!("!wX{}", ix), t)); }
                     exw.push((format!("!wS{}", ix), sx)); exw.push((format!("!wT{}", ix), stt));
                     ();
@@ -8875,7 +8918,7 @@ impl Checker {
     /// an ≡ chain's etr tree, the given cells kept whole
     fn abc_etree_stop(&mut self, t: TmId, stop: &[TmId], out: &mut Vec<TmId>) -> crate::acrt::VT {
         use crate::acrt::VT;
-        if !stop.contains(&t) && self.ppr(t).starts_with("etr") { if let Ok((a, b)) = self.etr_parts(t) { let x = self.abc_etree_stop(a, stop, out); let y = self.abc_etree_stop(b, stop, out); return VT::c2(x, y); } }
+        if !stop.contains(&t) && self.abc_hname_is(t, &|n| n.starts_with("etr")) { if let Ok((a, b)) = self.etr_parts(t) { let x = self.abc_etree_stop(a, stop, out); let y = self.abc_etree_stop(b, stop, out); return VT::c2(x, y); } }
         out.push(t);
         VT::L(out.len() - 1)
     }
@@ -8973,7 +9016,7 @@ impl Checker {
             let (_, x, y) = self.cell_of(l)?;
             for e in [x, y] { if !nodes.contains(&e) { nodes.push(e); ex.push((format!("!n{}", nodes.len() - 1), e)); } }
             let mut x = l;
-            if abs_in && self.abc_hname(x).map(|h| h == "abs").unwrap_or(false) { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { x = *xa.last().unwrap(); while self.abc_hname(x).map(|h| h == "esym").unwrap_or(false) { let Tm::Coh(_, ea) = self.st.tmd(x).clone() else { break }; x = *ea.last().unwrap(); } } }
+            if abs_in && self.abc_hname_is(x, &|h| h == "abs") { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { x = *xa.last().unwrap(); while self.abc_hname_is(x, &|h| h == "esym") { let Tm::Coh(_, ea) = self.st.tmd(x).clone() else { break }; x = *ea.last().unwrap(); } } }
             let pf = if matches!(self.st.tmd(x), Tm::Var(_)) { "%" } else { "!" };
             if !ex.iter().any(|e| e.1 == x) { ex.push((format!("{}L{}", pf, i), x)); }
         }
@@ -9149,7 +9192,7 @@ impl Checker {
                 let (_, x, y) = self.cell_of(l)?;
                 for e in [x, y] { if !nodes.contains(&e) { nodes.push(e); exl.push((format!("!n{}", nodes.len() - 1), e)); } }
                 let mut x = l;
-                if self.abc_hname(x).map(|h| h == "abs").unwrap_or(false) { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { x = *xa.last().unwrap(); while self.abc_hname(x).map(|h| h == "esym").unwrap_or(false) { let Tm::Coh(_, ea) = self.st.tmd(x).clone() else { break }; x = *ea.last().unwrap(); } } }
+                if self.abc_hname_is(x, &|h| h == "abs") { if let Tm::Coh(_, xa) = self.st.tmd(x).clone() { x = *xa.last().unwrap(); while self.abc_hname_is(x, &|h| h == "esym") { let Tm::Coh(_, ea) = self.st.tmd(x).clone() else { break }; x = *ea.last().unwrap(); } } }
                 let x0 = x; let x = self.st.strip_ev(x);
                 let pf = if matches!(self.st.tmd(x), Tm::Var(_)) { "%" } else { "!" };
                 if !exl.iter().any(|e| e.1 == x) { exl.push((format!("{}L{}", pf, i), x)); }
@@ -9176,7 +9219,7 @@ impl Checker {
             let mut cur = pre;
             let mut steps = vec![];
             for k in 0..j {
-                let h = self.abc_hname(le[k]).unwrap_or_default();
+                let h = self.abc_hname_pick(le[k], &|n| n.starts_with("rt_x2d"));
                 if !h.starts_with("rt_x2d") { continue; }
                 let (g, r) = self.abc_rebr_norm(le[k]).map_err(|e| format!("[rebr norm {}] {}", k, e.chars().take(500).collect::<String>()))?;
                 ();
@@ -9218,7 +9261,7 @@ impl Checker {
             let _ = (x1, x2);
             for (n, t) in [("!y50", y50), ("!y51", y51)] { exi.push((n.into(), t)); }
             ();
-            for k in 0..j { if let Tm::Coh(_, a) = self.st.tmd(le[k]).clone() { let h = self.abc_hname(le[k]).unwrap_or_default(); if h.starts_with("rt_x2d") { for x in a.iter() { let ty = self.infer(*x)?; if self.st.ty_dim(ty) >= 2 { (); } } } } }
+            for k in 0..j { if let Tm::Coh(_, a) = self.st.tmd(le[k]).clone() { let h = self.abc_hname_pick(le[k], &|n| n.starts_with("rt_x2d")); if h.starts_with("rt_x2d") { for x in a.iter() { let ty = self.infer(*x)?; if self.st.ty_dim(ty) >= 2 { (); } } } } }
         }
         let exir: Vec<(&str, TmId)> = exi.iter().map(|(n, t)| (n.as_str(), *t)).collect();
         let gp = self.rt_gen_auto(pre, xe[0], &exir).map_err(|e| format!("[prefix GEN] {}", e.chars().take(600).collect::<String>()))?;

@@ -132,7 +132,7 @@ impl Checker {
     }
 
     /// g_j : P ; π_j ≡ [c_j, c′_j, m_j], for P := [l, l, |refl_l|] with its cells
-    fn li_g(&mut self, xs: [TmId; 3], p: TmId, kp: [TmId; 3], l: TmId, pi: TmId, be: TmId, inv: (TmId, TmId)) -> R<TmId> {
+    pub(crate) fn li_g(&mut self, xs: [TmId; 3], p: TmId, kp: [TmId; 3], l: TmId, pi: TmId, be: TmId, inv: (TmId, TmId)) -> R<TmId> {
         let (e, d) = inv;
         let (_, c, c2) = self.eq_ends(e)?;
         let (_, _, m) = self.eq_ends(d)?;

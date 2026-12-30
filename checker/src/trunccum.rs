@@ -58,7 +58,7 @@ impl Checker {
     }
 
     /// refl ≡ e⁻¹ ; e for e : u ≡ v
-    fn tc_canc(&mut self, e: TmId) -> R<TmId> {
+    pub(crate) fn tc_canc(&mut self, e: TmId) -> R<TmId> {
         let (mt, u, v) = self.eq_ends(e)?;
         let (ins, out) = self.io(mt)?;
         let n = ins.len();
@@ -77,7 +77,7 @@ impl Checker {
     }
 
     /// mv(|refl_b|; a₀, a₁) ≡ |a₀⁻¹ ; a₁|
-    fn tc_refl(&mut self, a0: TmId, a1: TmId) -> R<TmId> {
+    pub(crate) fn tc_refl(&mut self, a0: TmId, a1: TmId) -> R<TmId> {
         let (mt, b, a) = self.eq_ends(a0)?;
         let (_, _, a2) = self.eq_ends(a1)?;
         let (ins, out) = self.io(mt)?;

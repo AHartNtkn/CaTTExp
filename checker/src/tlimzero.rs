@@ -39,7 +39,7 @@ impl Checker {
         }
     }
 
-    fn tz_p(&mut self, c: TmId) -> R<(BrepId, TmId)> {
+    pub(crate) fn tz_p(&mut self, c: TmId) -> R<(BrepId, TmId)> {
         let (p, _, _) = self.pn(c, 2)?;
         match self.st.tmd(p) {
             Tm::Sg(SgK::Car(0), b, _) => Ok((*b, p)),
@@ -73,7 +73,7 @@ impl Checker {
     }
 
     /// comp3(k ◃ f, assoc(k, x, θ), |e_x| ▹ θ), the left side of a β at an arrow
-    fn tz_bl(&mut self, k: TmId, x: TmId, f: TmId, th: TmId, ex: TmId) -> R<TmId> {
+    pub(crate) fn tz_bl(&mut self, k: TmId, x: TmId, f: TmId, th: TmId, ex: TmId) -> R<TmId> {
         let w = self.whisk_l(k, f)?;
         let a = self.assoc_r(k, x, th)?;
         let e = self.coh_abs(ex)?;
@@ -148,11 +148,18 @@ impl Checker {
 
     /// f₀ := mv(f; refl, ru) and ρ : f ≡ up(f₀)
     fn tz_f0(&mut self, e: &Ent) -> R<(TmId, TmId)> {
-        let rf = self.refl_any(e.y)?;
         let r = self.mf_ru(e.x)?;
-        let f0 = self.mv(e.f, rf, r)?;
-        let (p, c) = self.ends3(e.x)?;
-        let (_, z, _) = self.eq_ends(r)?;
+        self.tz_rt(e.f, r)
+    }
+
+    /// f₀ := mv(f; refl, r) and f ≡ mv(f₀; refl, r⁻¹), for f : y → z, r : z ≡ x
+    pub(crate) fn tz_rt(&mut self, f: TmId, r: TmId) -> R<(TmId, TmId)> {
+        let tf = self.infer(f)?;
+        let (_, y, z) = self.cell_parts(tf, "a cell")?;
+        let (_, _, x) = self.eq_ends(r)?;
+        let rf = self.refl_any(y)?;
+        let f0 = self.mv(f, rf, r)?;
+        let (p, c) = self.ends3(y)?;
         let h = self.mf_head("tz_f0", &mut |ck, g| {
             let st = ck.st.star;
             let p = g.v(ck, "P", st);
@@ -170,12 +177,12 @@ impl Checker {
             let u = ck.mv(f0, rf, rs)?;
             ck.eqv_of(f, u)
         })?;
-        let rr = self.coh_at(h, vec![p, c, e.y, z, e.f, e.x, r])?;
+        let rr = self.coh_at(h, vec![p, c, y, z, f, x, r])?;
         Ok((f0, rr))
     }
 
     /// σ ≡ |e⁻¹| ; X from a β-shaped m : X ≡ |e| ; σ
-    fn tz_bare(&mut self, m: TmId, e: TmId, sg: TmId) -> R<TmId> {
+    pub(crate) fn tz_bare(&mut self, m: TmId, e: TmId, sg: TmId) -> R<TmId> {
         let (_, xx, _) = self.eq_ends(m)?;
         let (_, a, b) = self.eq_ends(e)?;
         let (p, q) = self.ends3(a)?;
@@ -203,7 +210,7 @@ impl Checker {
         self.coh_at(h, vec![p, q, a, b, e, c, sg, xx, m])
     }
 
-    fn tz_unb(&mut self, e: TmId, xx: TmId) -> R<TmId> {
+    pub(crate) fn tz_unb(&mut self, e: TmId, xx: TmId) -> R<TmId> {
         let es = self.esym1(e)?;
         let ae = self.coh_abs(es)?;
         self.comp(ae, xx)
@@ -336,7 +343,7 @@ impl Checker {
     }
 
     /// (a_x, a_y, f ≡ |E(a_x, a_y)|) at the arrow j of P₂(C), from the datum
-    fn tz_flat(&mut self, c: TmId, s: TmId, eps: TmId, j: usize) -> R<(TmId, TmId, TmId)> {
+    pub(crate) fn tz_flat(&mut self, c: TmId, s: TmId, eps: TmId, j: usize) -> R<(TmId, TmId, TmId)> {
         let (b, _) = self.tz_p(c)?;
         let (d, dsg) = self.tz_delta(c)?;
         let (e, ix, iy) = self.tz_ent(b, j)?;
@@ -356,7 +363,7 @@ impl Checker {
     }
 
     /// a^j : x′ ≡ q ; S from β : q ; x ≡ x′ and a : x ≡ S
-    fn tz_aj(&mut self, q: TmId, be: TmId, a: TmId) -> R<TmId> {
+    pub(crate) fn tz_aj(&mut self, q: TmId, be: TmId, a: TmId) -> R<TmId> {
         let bs = self.esym1(be)?;
         let w = self.mf_wl(q, a)?;
         self.etr_any(bs, w)
@@ -424,6 +431,12 @@ impl Checker {
         let rf = self.refl_any(yp)?;
         let sw = self.tz_sw(e.x, pi)?;
         self.mv(w, rf, sw)
+    }
+
+    /// φ at the arrow j of P₂(L) in b, for a leg π
+    pub(crate) fn tz_leg(&mut self, b: BrepId, j: usize, pi: TmId) -> R<TmId> {
+        let (e, _, _) = self.tz_ent(b, j)?;
+        self.tz_phi(&e, pi)
     }
 
     /// the way back: y ; π → (x ; 1) ; π

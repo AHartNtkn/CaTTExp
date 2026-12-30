@@ -39,7 +39,7 @@ impl Checker {
     /// ⟦Dᵏ⟧, the first X with a k-cell: k, if d is one
     fn disk(&mut self, d: TmId) -> Option<usize> {
         let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(d).clone() else { return None };
-        let Brep::Sig(false, es, _, _) = self.st.breps.get(b).clone() else { return None };
+        let Structure::Sig(false, es, _, _) = self.st.structures.get(b).clone() else { return None };
         if !a.is_empty() || es.len() % 2 != 0 {
             return None;
         }
@@ -68,7 +68,7 @@ impl Checker {
     }
     /// (z, Core(z)), if b has a carrier over ⋆ with a map to its base Core(z).
     /// Only a signature over Core(z) has one, since Core(z) stands for ⊤ there
-    pub(crate) fn two_bases(&mut self, b: BrepId, es: &[Entry]) -> Option<(TmId, TmId)> {
+    pub(crate) fn two_bases(&mut self, b: StructureId, es: &[Entry]) -> Option<(TmId, TmId)> {
         let star = self.st.star;
         if !self.sig_stars(b).iter().any(|s| matches!(s.k, StarK::El(_)) && s.at > 0 && es[s.at as usize - 1].ty != star) {
             return None;
@@ -78,8 +78,8 @@ impl Checker {
     }
     /// B, if the signature b starts with X : ⋆, p : X → B for an object B that
     /// is not over X
-    fn second_entry(&mut self, b: BrepId) -> Option<TmId> {
-        let Brep::Sig(_, es, _, _) = self.st.breps.get(b).clone() else { return None };
+    fn second_entry(&mut self, b: StructureId) -> Option<TmId> {
+        let Structure::Sig(_, es, _, _) = self.st.structures.get(b).clone() else { return None };
         if es.len() < 2 || es[0].ty != self.st.star {
             return None;
         }
@@ -89,7 +89,7 @@ impl Checker {
         }
     }
     /// U(Ψ) for the signature b, if it is one over some Core(z)
-    pub(crate) fn struct_of(&mut self, b: BrepId) -> Option<Val> {
+    pub(crate) fn struct_of(&mut self, b: StructureId) -> Option<Val> {
         let s = self.second_entry(b)?;
         Some(Val::Struct { z: self.core_arg(s)?, s, b })
     }
@@ -100,12 +100,12 @@ impl Checker {
         }
     }
 
-    pub(crate) fn struct_starts(&mut self, b: BrepId, s: TmId) -> R<()> {
+    pub(crate) fn struct_starts(&mut self, b: StructureId, s: TmId) -> R<()> {
         if self.second_entry(b) == Some(s) { Ok(()) } else { Err(format!("the first entries of a signature over Core(Z) are a carrier W : * and its map W -> {}", self.pp(s))) }
     }
 
     /// U(Ψ) : Core(z) → ⋆ is a term of ⋆ under the variables `pl`
-    pub(crate) fn check_struct(&mut self, z: TmId, s: TmId, b: BrepId, pl: &Places) -> R<()> {
+    pub(crate) fn check_struct(&mut self, z: TmId, s: TmId, b: StructureId, pl: &Places) -> R<()> {
         if self.core_of(z)? != s {
             return Err(format!("a term U(Ψ) of ⋆ is over Core(Z), and {} is not Core({})", self.pp(s), self.pp(z)));
         }
@@ -122,18 +122,18 @@ impl Checker {
 
     /// Ψ under `pl`, which has Z and Core(Z): the table of places, and then
     /// the condition that everything in it lies over Core(Z)
-    pub(crate) fn check_over_core(&mut self, b: BrepId, pl: &Places) -> R<()> {
-        let Brep::Sig(last, es, ..) = self.st.breps.get(b).clone() else { return Err("internal: not a signature".into()) };
+    pub(crate) fn check_over_core(&mut self, b: StructureId, pl: &Places) -> R<()> {
+        let Structure::Sig(last, es, ..) = self.st.structures.get(b).clone() else { return Err("internal: not a signature".into()) };
         self.check_sig_at(b, last, &es, Some(pl))?;
         self.sliced(b, last, &es, pl)
     }
 
     /// Every carrier has its map to Core(Z), and every map and cell in the
     /// signature is one over Core(Z)
-    fn sliced(&mut self, b: BrepId, last: bool, es: &[Entry], pl: &Places) -> R<()> {
+    fn sliced(&mut self, b: StructureId, last: bool, es: &[Entry], pl: &Places) -> R<()> {
         let star = self.st.star;
         let (z, c) = pl.core.ok_or("internal: no Core(Z)")?;
-        let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
+        let names = self.st.structure_names.get(&b).cloned().unwrap_or_default();
         let nm = |j: usize| names.get(j).cloned().unwrap_or(format!("#{}", j + 1));
         let st = self.sig_stars(b);
         let mut pl = pl.clone();
@@ -370,8 +370,8 @@ impl Checker {
     }
 
     /// A and B, if x is A ⊗ B, with the signature b
-    fn tensor_args(&mut self, x: TmId, b: BrepId) -> R<Option<(TmId, TmId)>> {
-        let Brep::Sig(false, es, _, _) = self.st.breps.get(b).clone() else { return Ok(None) };
+    fn tensor_args(&mut self, x: TmId, b: StructureId) -> R<Option<(TmId, TmId)>> {
+        let Structure::Sig(false, es, _, _) = self.st.structures.get(b).clone() else { return Ok(None) };
         if es.len() != 2 {
             return Ok(None);
         }
@@ -386,8 +386,8 @@ impl Checker {
     /// The ways to read the last signature b as N ↓ X or X ↓ N: W, maps to N
     /// and to X, and a cell between the two maps W → P in either gap, or a
     /// cell between two families if P is ⋆
-    pub(crate) fn commas(&mut self, b: BrepId) -> Vec<Comma> {
-        let Brep::Sig(true, es, _, st) = self.st.breps.get(b).clone() else { return vec![] };
+    pub(crate) fn commas(&mut self, b: StructureId) -> Vec<Comma> {
+        let Structure::Sig(true, es, _, st) = self.st.structures.get(b).clone() else { return vec![] };
         let star = self.st.star;
         let cell = match &st[..] {
             [] if es.len() == 4 => None,

@@ -374,7 +374,7 @@ impl Checker {
     /// e_v := mf_chain(as(u, l, π_v), u ◃ e^L_v, G_v). With `df` None,
     /// returns the chain up to D_f (for probes).
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn acb_bf(&mut self, b: BrepId, u: TmId, sgt: &[TmId], j: usize, gx: TmId, gy: TmId, df: Option<TmId>) -> R<TmId> {
+    pub(crate) fn acb_bf(&mut self, b: StructureId, u: TmId, sgt: &[TmId], j: usize, gx: TmId, gy: TmId, df: Option<TmId>) -> R<TmId> {
         let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
         let ups = self.sig_upsilon(b)?;
         let (px, py, pf) = (ups[ix], ups[iy], ups[j]);

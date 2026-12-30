@@ -118,7 +118,7 @@ impl<'a> Pts<'a> {
     }
 
     /// |c⁻¹|(v) ≡ x, from e : v ≡ |c|(x)
-    fn cancel(&mut self, c: TmId, e: W, x: &V) -> R<W> {
+    pub(super) fn cancel(&mut self, c: TmId, e: W, x: &V) -> R<W> {
         let (a, b) = self.sides(c)?;
         let ac = self.ck.coh_abs(c)?;
         let ci = self.ck.eqv_sym(c)?;
@@ -151,12 +151,12 @@ impl<'a> Pts<'a> {
     }
 
     /// ⟦D⁰⟧ and its point
-    pub(super) fn free_point(&mut self) -> R<(BrepId, TmId)> {
+    pub(super) fn free_point(&mut self) -> R<(StructureId, TmId)> {
         let star = self.ck.st.star;
         let x0 = self.ck.st.tm(Tm::BVar(0, 0));
         let pt = self.ck.st.multi(vec![], x0);
         let p = self.ck.sig_mk(false, vec![Entry { ty: star }, Entry { ty: pt }]);
-        self.ck.check_brep(p)?;
+        self.ck.check_structure(p)?;
         Ok((p, self.ck.st.tm(Tm::Sg(SgK::Up(1), p, vec![]))))
     }
 

@@ -1,5 +1,6 @@
 -- Vignette 217: the winding number, as a test for the canonicity evaluator at
--- structures over ⋆ (notes/canonicity-algorithm.md §6.2). In progress.
+-- structures over ⋆ (notes/canonicity-algorithm.md §8.7). Run it with --canon:
+-- each `check` at the end of the two parts is a closed point of the integers Z.
 import "105-family-over-an-arrow.ktt"
 
 -- the integers: a point and an equivalence
@@ -40,4 +41,29 @@ check "winding number 1" : T0 -> Z := wind(rr)
 check "winding number 3" : T0 -> Z := wind(tr(rr, tr(rr, rr)))
 check "winding number 1, of r . r^-1 . r" : T0 -> Z := wind(tr(rr, tr(sy(rr), rr)))
 check "winding number -1" : T0 -> Z := wind(sy(rr))
+check "the base point of the point 0" : T0 -> S1 := comp(z0, ups(CIRC; F.p))
 
+-- A family with loops that depend on a parameter in Z and act trivially. The
+-- loop at n is n ◃ l. Its value lives over Pb(p, !;x), and the point is read over
+-- x, so the evaluator changes the base there and back.
+coh rfo (A : *) : A == A
+coh rfa (A E : *) (m : A -> E) : comp(abs(rfo(A)), m) == m
+let xZ {X : *} (x : T0 -> X) : Z -> X := comp(bang(Z), x)
+let trC (X : *) (F : Fib(X; before)) (x : T0 -> X) : comp(pe(F.E, Z, X, F.p, xZ(x)), F.p) == comp(pb(F.E, Z, X, F.p, xZ(x)), xZ(x)) := pfw(rfa(pe(F.E, Z, X, F.p, xZ(x))), rfa(pb(F.E, Z, X, F.p, xZ(x))), po(F.E, Z, X, F.p, xZ(x)))
+let trJ (X : *) (F : Fib(X; before)) (x : T0 -> X) : abs(rfo(PB(F.E, Z, X, F.p, xZ(x)))) == pk(F.E, Z, X, F.p, xZ(x), PB(F.E, Z, X, F.p, xZ(x)), pe(F.E, Z, X, F.p, xZ(x)), pb(F.E, Z, X, F.p, xZ(x)), trC(X, F, x))
+  := sy(pku(F.E, Z, X, F.p, xZ(x), PB(F.E, Z, X, F.p, xZ(x)), pe(F.E, Z, X, F.p, xZ(x)), pb(F.E, Z, X, F.p, xZ(x)), trC(X, F, x), abs(rfo(PB(F.E, Z, X, F.p, xZ(x)))), rfa(pe(F.E, Z, X, F.p, xZ(x))), rfa(pb(F.E, Z, X, F.p, xZ(x))), rf3(trC(X, F, x))))
+let LOOPS := First{ (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z); before)) (r : x == x) (o : r over (sucE(X, F, x, w), sucC(X, F, x, w), fibE(X, F, x, w), sucJ(X, F, x, w)))
+  (l : xZ(x) == xZ(x)) (o2 : l over (pe(F.E, Z, X, F.p, xZ(x)), trC(X, F, x), rfo(PB(F.E, Z, X, F.p, xZ(x))), trJ(X, F, x))) }
+let LX := car(LOOPS; X)
+let LE := car(LOOPS; F.E)
+let lx := ups(LOOPS; x)
+let y0 : T0 -> LE := comp(ups(ZZ; z), ups(LOOPS; w.m))
+let y0b : comp(y0, ups(LOOPS; F.p)) == lx := tr(asE(ups(ZZ; z), ups(LOOPS; w.m), ups(LOOPS; F.p)), tr(wl(ups(ZZ; z), ups(LOOPS; w.c)), tr(sy(asE(ups(ZZ; z), bang(Z), lx)), tr(wr(eqT(T0, comp(ups(ZZ; z), bang(Z)), id(T0)), lx), luE(lx)))))
+let wind2 (c : lx == lx) : T0 -> Z := comp(pk(LE, T0, LX, ups(LOOPS; F.p), lx, T0, y0, id(T0), tr(y0b, tr(c, sy(luE(lx))))), backE(ups(LOOPS; w.i)))
+let atZ (n : T0 -> Z) : comp(n, xZ(lx)) == lx := tr(sy(asE(n, bang(Z), lx)), tr(wr(eqT(T0, comp(n, bang(Z)), id(T0)), lx), luE(lx)))
+let lp (n : T0 -> Z) : lx == lx := tr(sy(atZ(n)), tr(wl(n, ups(LOOPS; l)), atZ(n)))
+let one : T0 -> Z := comp(ups(ZZ; z), sucZ)
+let rs := ups(LOOPS; r)
+check "the loop at 1 acts trivially" : T0 -> Z := wind2(lp(one))
+check "r, the loop at 1, r" : T0 -> Z := wind2(tr(rs, tr(lp(one), rs)))
+check "the loop at 1, r, the inverse of the loop at 0" : T0 -> Z := wind2(tr(lp(one), tr(rs, sy(lp(ups(ZZ; z))))))

@@ -16,7 +16,7 @@ pub(crate) struct AcBcaTy {
 impl Checker {
     /// (path_B, path_A) at the arrow entry g (1-based entry index) of the
     /// cone b, for cones c, c′ and components m (apex entry left out)
-    pub(crate) fn ac_bca_type(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize) -> R<AcBcaTy> {
+    pub(crate) fn ac_bca_type(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize) -> R<AcBcaTy> {
         self.betacl_lib()?;
         let (xi, yi, theta) = self.ac_arrow_ends(b, g)?;
         let bu = self.sig_upsilon(b)?;
@@ -298,7 +298,7 @@ impl Checker {
 
 impl Checker {
     /// the forward chain at the arrow entry g: ich(Φ, π_g) ≡ … (in progress)
-    pub(crate) fn abc_fwd(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize) -> R<String> {
+    pub(crate) fn abc_fwd(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize) -> R<String> {
         let lp = self.ac_lamc_parts(b, w, c, c2, m)?;
         let bi = self.interval()?;
         let icar = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
@@ -1469,7 +1469,7 @@ impl Checker {
                                                 {
                                                     let mut st = vec![x5, r5]; st.extend(ex.iter().map(|x| x.1)); st.extend(lkn.iter().map(|x| x.1));
                                                     let mut seen = crate::fxmap::HashSet::new();
-                                                    let mut taus: Vec<(BrepId, Vec<TmId>)> = vec![];
+                                                    let mut taus: Vec<(StructureId, Vec<TmId>)> = vec![];
                                                     let mut lktaus: Vec<Vec<TmId>> = vec![];
                                                     let mut tus: Vec<TmId> = vec![];
                                                     while let Some(t) = st.pop() {
@@ -3613,14 +3613,14 @@ impl Checker {
         let mut seen = crate::fxmap::HashSet::new();
         let mut st: Vec<TmId> = roots.to_vec();
         let mut us: Vec<Vec<TmId>> = vec![];
-        let mut tus: Vec<(BrepId, TmId)> = vec![];
+        let mut tus: Vec<(StructureId, TmId)> = vec![];
         let mut kgbs: Vec<(String, TmId)> = vec![];
         while let Some(t) = st.pop() {
             if !seen.insert(t) { continue; }
             if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); st.extend(ws); }
             match self.st.tmd(t).clone() {
                 Tm::Sg(SgK::ArrU(_), _, a) if a.len() >= 7 => { if !us.contains(&a[..7].to_vec()) { us.push(a[..7].to_vec()); } st.extend(a); }
-                Tm::Sg(SgK::Unit(_), tb, a) if a.len() > 1 && matches!(self.st.tmd(a[1]), Tm::Sg(SgK::ArrL, _, _)) && only.map(|o| o == a[1]).unwrap_or(true) => { if !tus.iter().any(|x: &(BrepId, TmId)| x.1 == t) { tus.push((tb, t)); } st.extend(a); }
+                Tm::Sg(SgK::Unit(_), tb, a) if a.len() > 1 && matches!(self.st.tmd(a[1]), Tm::Sg(SgK::ArrL, _, _)) && only.map(|o| o == a[1]).unwrap_or(true) => { if !tus.iter().any(|x: &(StructureId, TmId)| x.1 == t) { tus.push((tb, t)); } st.extend(a); }
                 Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a),
                 _ => {}
             }
@@ -3877,7 +3877,7 @@ impl Checker {
 impl Checker {
     /// RW(h⃗) : |e_y(h⃗)⁻¹| ; comp3(h₀ ◃ υ_g, assoc, |e_x(h⃗)| ▹ θ) ≡ the same at the
     /// lifts, from U(h⃗) and the legs' Lk J-terms at h⃗ (h⃗ terms or variables)
-    pub(crate) fn abc_rw(&mut self, b: BrepId, sg: &[TmId], ht: &[TmId], g: usize) -> R<TmId> {
+    pub(crate) fn abc_rw(&mut self, b: StructureId, sg: &[TmId], ht: &[TmId], g: usize) -> R<TmId> {
         let (ix, iy, th) = self.ac_arrow_ends(b, g)?;
         let ups = self.sig_upsilon(b)?;
         let n = ups.len();
@@ -4461,7 +4461,7 @@ impl Checker {
 impl Checker {
     /// Ξ_Q : Z ≡ β_c(y) ; (c_g ; (m_x ▹ θ)) (right-nested ≡ chain) and |Ξ_Q| ≡ Q,
     /// Q := q₁ ; (q₂ ; … ; q₇), path_A without its last factor
-    pub(crate) fn abc_xiq(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize) -> R<(TmId, TmId, TmId)> {
+    pub(crate) fn abc_xiq(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize) -> R<(TmId, TmId, TmId)> {
         self.betacl_lib()?;
         let (xi, yi, theta) = self.ac_arrow_ends(b, g)?;
         let bu = self.sig_upsilon(b)?;
@@ -4857,7 +4857,7 @@ impl Checker {
     }
 
     /// Ξ_P : T₂ ; rest ≡ β_c(y) ; (m_y ; c′_g) and |Ξ_P| ≡ P := p₂ ; (… ; p₆)
-    pub(crate) fn abc_xip(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize) -> R<(TmId, TmId, TmId)> {
+    pub(crate) fn abc_xip(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize) -> R<(TmId, TmId, TmId)> {
         self.betacl_lib()?;
         let (xi, yi, theta) = self.ac_arrow_ends(b, g)?;
         let bu = self.sig_upsilon(b)?;
@@ -4913,7 +4913,7 @@ impl Checker {
     /// where the two goals are OS : VS ≡ Ξ_Q and OT : VT′ ≡ refl, and, given
     /// them, the ≡ path_B ≡ path_A.
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn abc_goals(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize, xp: TmId) -> R<AbcGoals> {
+    pub(crate) fn abc_goals(&mut self, b: StructureId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize, xp: TmId) -> R<AbcGoals> {
         self.betacl_lib()?;
         let (xi, yi, theta) = self.ac_arrow_ends(b, g)?;
         let bu = self.sig_upsilon(b)?;
@@ -5839,7 +5839,7 @@ pub(crate) struct Fwd0 {
 
 impl Checker {
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn abc_fwd0(&mut self, b: BrepId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize, sgtp: &[TmId], l2p: TmId, ump: TmId, ws: &[TmId]) -> R<Fwd0> {
+    pub(crate) fn abc_fwd0(&mut self, b: StructureId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize, sgtp: &[TmId], l2p: TmId, ump: TmId, ws: &[TmId]) -> R<Fwd0> {
         let bi = self.interval()?;
         let icar = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
         let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
@@ -5957,13 +5957,13 @@ impl Checker {
 
 /// the T-level data B_f's rebuild needs (W2)
 pub(crate) struct W2Ctx {
-    pub b: BrepId,
+    pub b: StructureId,
     pub sgt: Vec<TmId>,
     pub l2: TmId,
     pub um: TmId,
     pub ws: Vec<TmId>,
     pub tl: Vec<Option<(TmId, TmId)>>,
-    pub tb: BrepId,
+    pub tb: StructureId,
     pub g: usize,
 }
 
@@ -6540,7 +6540,7 @@ impl Checker {
 
 impl Checker {
     /// RT at the end-0 morphism: (βB(h⃗₀), RT : βB(h⃗₀) ≡ T_left ; B_f ; T_right⁻¹)
-    pub(crate) fn abc_rt_at(&mut self, b: BrepId, sg1: &[TmId], k0: TmId, e0: &[Option<TmId>], bf0: &[Option<TmId>], g: usize) -> R<(TmId, TmId)> {
+    pub(crate) fn abc_rt_at(&mut self, b: StructureId, sg1: &[TmId], k0: TmId, e0: &[Option<TmId>], bf0: &[Option<TmId>], g: usize) -> R<(TmId, TmId)> {
         let (_, _, hm) = self.ac_uniq_parts(b, sg1, k0, e0, bf0)?;
         let bbh = self.ac_beta_arrow_at(b, sg1, &hm, g)?;
         let ups = self.sig_upsilon(b)?;
@@ -6584,7 +6584,7 @@ impl Checker {
 
     /// the pieces of LKF′'s family at h⃗: (SY′(h⃗), RW′(h⃗)), RW′ a GEN over U(h⃗),
     /// J_y(h⃗) and XRELJ(h⃗)
-    pub(crate) fn abc_sidek(&mut self, b: BrepId, sg: &[TmId], h: &[TmId], g: usize, key: Option<&str>) -> R<(TmId, TmId)> {
+    pub(crate) fn abc_sidek(&mut self, b: StructureId, sg: &[TmId], h: &[TmId], g: usize, key: Option<&str>) -> R<(TmId, TmId)> {
         let (ix, iy, th) = self.ac_arrow_ends(b, g)?;
         let ups = self.sig_upsilon(b)?;
         let n = ups.len();
@@ -6636,7 +6636,7 @@ impl Checker {
     }
 
     /// LKF′ : SY′(lifts) ; RW′(lifts) ≡ SY′(h⃗) ; RW′(h⃗) at the given h⃗, by (unit)
-    pub(crate) fn abc_lkf_k(&mut self, b: BrepId, sg: &[TmId], hm: &[TmId], g: usize) -> R<TmId> {
+    pub(crate) fn abc_lkf_k(&mut self, b: StructureId, sg: &[TmId], hm: &[TmId], g: usize) -> R<TmId> {
         let ups = self.sig_upsilon(b)?;
         let n = ups.len();
         let lifts: Vec<TmId> = (0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg.to_vec()))).collect();
@@ -6667,7 +6667,7 @@ impl Checker {
 
 impl Checker {
     /// RWB′ : RW′(lifts) ≡ refl, from (unit-β) of U and of the legs' Lk
-    pub(crate) fn abc_rwb_k(&mut self, b: BrepId, sg: &[TmId], g: usize) -> R<TmId> {
+    pub(crate) fn abc_rwb_k(&mut self, b: StructureId, sg: &[TmId], g: usize) -> R<TmId> {
         let (ix, iy, th) = self.ac_arrow_ends(b, g)?;
         let ups = self.sig_upsilon(b)?;
         let n = ups.len();
@@ -7216,7 +7216,7 @@ impl Checker {
 
     /// KM″ ≡ KM (end 0) or KG″ ≡ IKG ; KGB (end 1): the KMN split for k := rt_kmx(qq, cxm, lk, θ) against kmid
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn abc_kmn_at(&mut self, k: TmId, kmid_out: TmId, qq: TmId, cxm: TmId, lkx: TmId, th: TmId, b: BrepId, g: usize, m: &[TmId], c: &[TmId], c2: &[TmId], slot: &'static str) -> R<()> {
+    pub(crate) fn abc_kmn_at(&mut self, k: TmId, kmid_out: TmId, qq: TmId, cxm: TmId, lkx: TmId, th: TmId, b: StructureId, g: usize, m: &[TmId], c: &[TmId], c2: &[TmId], slot: &'static str) -> R<()> {
         let (x1, _) = self.etr_parts(kmid_out)?;
         let Tm::Coh(_, ka) = self.st.tmd(k).clone() else { return Err("x".into()) };
         let (y1, _) = self.etr_parts(ka[12])?;
@@ -8103,7 +8103,7 @@ impl Checker {
         }
     }
 
-    pub(crate) fn abc_kalpha(&mut self, b: BrepId, sg1: &[TmId], g: usize, k0: TmId, e0: &[Option<TmId>], bfs0: &[Option<TmId>], an: TmId, k1: TmId, pa: TmId, qa: TmId, hp: TmId, lc: TmId, kcr: TmId, cym: TmId, cxm: TmId, kfp: TmId, kmx: TmId, lkxs: TmId) -> R<TmId> {
+    pub(crate) fn abc_kalpha(&mut self, b: StructureId, sg1: &[TmId], g: usize, k0: TmId, e0: &[Option<TmId>], bfs0: &[Option<TmId>], an: TmId, k1: TmId, pa: TmId, qa: TmId, hp: TmId, lc: TmId, kcr: TmId, cym: TmId, cxm: TmId, kfp: TmId, kmx: TmId, lkxs: TmId) -> R<TmId> {
         let dbg = false;
         let (xi, yi, th) = self.ac_arrow_ends(b, g)?;
         let ups = self.sig_upsilon(b)?;
@@ -8381,7 +8381,7 @@ impl Checker {
                                                 {
                                                     let mut st = vec![x5, r5]; st.extend(ex.iter().map(|x| x.1)); st.extend(lkn.iter().map(|x| x.1));
                                                     let mut seen = crate::fxmap::HashSet::new();
-                                                    let mut taus: Vec<(BrepId, Vec<TmId>)> = vec![];
+                                                    let mut taus: Vec<(StructureId, Vec<TmId>)> = vec![];
                                                     let mut lktaus: Vec<Vec<TmId>> = vec![];
                                                     let mut tus: Vec<TmId> = vec![];
                                                     while let Some(t) = st.pop() {

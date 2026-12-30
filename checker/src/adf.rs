@@ -624,7 +624,7 @@ impl Checker {
 
     /// D_f for the arrow component â_f, and G_x, G_y
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn adf_df(&mut self, tb: BrepId, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId, eps: usize) -> R<(TmId, TmId, TmId)> {
+    pub(crate) fn adf_df(&mut self, tb: StructureId, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId, eps: usize) -> R<(TmId, TmId, TmId)> {
         let bi = self.interval()?;
         let x0 = self.st.tm(Tm::Sg(SgK::Up(1 + eps as u32), bi, vec![]));
         let ke = if eps == 0 { SgK::ArrK0 } else { SgK::ArrK1 };

@@ -481,7 +481,7 @@ impl Checker {
     }
 
     /// Cut-β : υ_m ◃ Cut(s) ≡ mv(s, β_b⁻¹, β_c⁻¹)
-    pub(crate) fn acc_cutbeta(&mut self, tb: BrepId, s: TmId) -> R<TmId> {
+    pub(crate) fn acc_cutbeta(&mut self, tb: StructureId, s: TmId) -> R<TmId> {
         let (cut, m, k0, k1) = self.ac_cut(tb, s)?;
         let (_, b, c) = self.cell_of(s)?;
         let bi = self.interval()?;

@@ -107,7 +107,7 @@ pub struct RExport {
     memo: HashMap<(usize, usize, TmId), Line>,
     /// displayed types and signatures, which bind variables of their own
     bound: HashMap<(usize, usize, TyId, usize), Line>,
-    sigs: HashMap<(usize, usize, BrepId), Line>,
+    sigs: HashMap<(usize, usize, StructureId), Line>,
     /// The variables of a type, for the places of a scope that have it. They are
     /// the same in all items, so a term under two binders is one term
     binders: HashMap<TyId, Vec<VarId>>,
@@ -438,8 +438,8 @@ impl RExport {
         true
     }
 
-    fn sig(&mut self, ck: &mut Checker, sc: &Scope, b: BrepId) -> R<usize> {
-        let Brep::Sig(last, es, rec, stars) = ck.st.breps.get(b).clone() else { return Err("a limit or initial model of the old formers".into()) };
+    fn sig(&mut self, ck: &mut Checker, sc: &Scope, b: StructureId) -> R<usize> {
+        let Structure::Sig(last, es, rec, stars) = ck.st.structures.get(b).clone() else { return Err("a limit or initial model of the old formers".into()) };
         let key = (sc.id, sc.size, b);
         if let Some(&l) = self.sigs.get(&key) {
             return self.again(l);
@@ -513,11 +513,15 @@ impl RExport {
                 let r: Vec<String> = rec.get(j).cloned().unwrap_or_default().iter().map(part).collect();
                 // the checker's u ≡ v between maps has no gap. Over ⋆ the entry
                 // stands in the gap of the side of the family
-                let mut at = sc.clone();
-                if first_gap(ck, &es, &stars, j) {
-                    at = self.with_gap(at, Some(0));
-                }
-                write!(s, " F/{}/{}", self.ty(ck, &at, a)?, r.join(",")).unwrap();
+                let t = match ck.st.tyd(a).clone() {
+                    // only this cell: a structure inside its ends keeps its gaps
+                    Ty::Eqv(b, x, y) if first_gap(ck, &es, &stars, j) => {
+                        let l = format!("e 0 {} {} {}", self.ty(ck, &sc, b)?, self.tm(ck, &sc, x)?, self.tm(ck, &sc, y)?);
+                        self.line(l)
+                    }
+                    _ => self.ty(ck, &sc, a)?,
+                };
+                write!(s, " F/{}/{}", t, r.join(",")).unwrap();
                 over = based.contains(&end_of(ck, a).ok_or("a signature entry between objects")?);
             }
             gens.push(self.bind(ck, &mut sc, a));
@@ -1007,12 +1011,12 @@ impl RExport {
         }, 7, with(&[xi, yi, ae, ai, q, t, i1])))
     }
 
-    fn sg(&mut self, ck: &mut Checker, sc: &Scope, k: SgK, b: BrepId, a: &[TmId]) -> R<usize> {
+    fn sg(&mut self, ck: &mut Checker, sc: &Scope, k: SgK, b: StructureId, a: &[TmId]) -> R<usize> {
         match k {
             SgK::ArrL | SgK::ArrK0 | SgK::ArrK1 | SgK::ArrKi | SgK::ArrU(_) | SgK::ArrUB(_) => return self.arrow(ck, sc, k, a),
             _ => {}
         }
-        if let Brep::Sig(_, es, _, stars) = ck.st.breps.get(b).clone() {
+        if let Structure::Sig(_, es, _, stars) = ck.st.structures.get(b).clone() {
             if !matches!(k, SgK::Car(_)) && (0..es.len()).any(|j| first_gap(ck, &es, &stars, j)) {
                 return Err("a cell u ≡ v between maps in the first gap, which the checker writes without a gap".into());
             }
@@ -1050,7 +1054,7 @@ impl RExport {
     }
 
     /// generic h : υ → σ (h : σ → υ for a last signature)
-    fn lift_generic(ck: &mut Checker, b: BrepId, s: &[TmId]) -> R<Vec<VarId>> {
+    fn lift_generic(ck: &mut Checker, b: StructureId, s: &[TmId]) -> R<Vec<VarId>> {
         let (last, _) = ck.sig_entries(b)?;
         let up = ck.sig_upsilon(b)?;
         let (from, to) = if last { (s, &up[..]) } else { (&up[..], s) };

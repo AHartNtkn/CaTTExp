@@ -21,7 +21,7 @@ cargo build --release
 ./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
 ./target/release/kcheck --draw FILE                      # 2-cells and the ends of 3-cells as string diagrams (S198)
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
-./target/release/kcheck --canon FILE                     # evaluate the file's points to canonical form, each with a checked cell point ≡ value
+./target/release/kcheck --canon FILE                     # evaluate the file's points to canonical form and its closed cells to words, each with a checked cell to the value
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
 ./check-readme.sh                                     # check the examples in the main README
 ./cross-check.sh                                      # check the exported items with the rules of rocq/Kernel (about 5 min)
@@ -58,6 +58,7 @@ is taken by main or by an open PR renames its file before merging.
 | 250 | 2-cells written as string diagrams | thread "Write 2-cells as string diagrams" |
 | 251–259 | inner gaps, continued: the triangle, the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
 | 260 | the grpd_k datum of a cone of legs, k ≥ 2 | thread "Build higher groupoid conditions" |
+| 261 | closed loops as words, for `--canon` | "Compute closed terms to canonical form" |
 
 ## The second check
 

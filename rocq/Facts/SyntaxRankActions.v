@@ -110,7 +110,7 @@ Proof.
   all: cbn [tr_ty tr_tm tr_tel tr_entry tr_value tr_fam tr_motive tr_motive_value
     type_rank term_rank telescope_rank signature_rank entry_rank value_rank
     family_rank motive_rank motive_value_rank] in |- *.
-  all: rewrite ?length_map.
+  all: rewrite ?length_map, ?(checker_telescope_scale_tr V v up).
   all: cbn [sum_sizes fold_right map fst snd] in |- *.
   all: try solve [solve_scale].
   all: try solve [rewrite Nat.mul_1_l; apply H].

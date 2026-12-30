@@ -48,5 +48,4 @@ It contains the LaTeX sources, a tool that draws the dependency graph of a LaTeX
 
 | Item | Owner |
 |---|---|
-| Second reading of `strict-equals-weak-steiner.md` | ledger S191 |
-| Campion 2311.00205, Theorem 3.14 and Corollary 3.15, reported false as printed | thread "Learn from paper's Gray product" |
+| Second reading of `strict-equals-weak-steiner.md` (S191) | thread "Verify repaired coherence soundness proof" |

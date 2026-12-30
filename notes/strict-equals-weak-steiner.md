@@ -143,7 +143,7 @@ This is the tensor that Campion defines, and the statement is his Corollary 3.5(
 
 *Example.* D¹ ⊗ D¹ is the free (∞,2)-category on the lax square: four objects, four arrows, and one 2-cell between the two composites. No higher identification between the composites has to be added by hand.
 
-**What is not covered.** The passage from flagged to complete categories, and Cat_n as an exponential ideal, are Campion's Theorem 3.14 and Corollary 3.15. They belong to another thread (ledger S191).
+**What is not covered.** The passage from flagged to complete categories, and Cat_n as an exponential ideal, are Campion's Corollary 3.15. See [`gray-tensor-and-localisations.md`](gray-tensor-and-localisations.md), which proves it, and shows that his Theorem 3.14 is false as stated.
 
 ## 5. Frame-acyclic molecules
 

@@ -4623,7 +4623,7 @@ impl Elab {
         // to be free, also if the same `con` is written again
         for n in [name.to_string(), format!("{}_beta", name)] {
             if self.defs.contains_key(&n) {
-                return Err(self.taken(&n));
+                return Err(format!("{} (each `con` is a new operation symbol, so the same one again is refused too)", self.taken(&n)));
             }
         }
         let g = self.register_prim(name, vs, ex, a)?;

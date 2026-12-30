@@ -38,4 +38,19 @@ It is `Pi` of vignette 104, for the arrows in the last gap. A map W → Π(p, Z)
 
 **In the checker.** The directive `-- kcheck: trunc-datum sN eN` registers the pair as the datum of `trunc 0` at ℕ. Then a use of `Trunc(ℕ, 0)`, also at a limit of ℕ's, finds it.
 
-**What is open.** The same for the other initial models (T-init): the owner is this thread (S94). The proof for ℕ uses that ℕ has a predecessor and that its two operations are told apart by families. For a general signature the families over the operations are given by (lift) in the same way, and the predecessors have to be replaced by the inverse images of the operations.
+## Other signatures, at every n [argued, not checked]
+
+*2026-12-30. By hand. No independent check yet, and no terms.*
+
+Let X be the initial model with operations c_j : S_j(X) → X, where S_j(Y) = A_j × Y^{k_j} and each A_j is `trunc n`, n ≥ 0. The claim is that X is `trunc n`. The proof is the one above, with one recursion on parallel pairs in place of the two on arrows and on loops. It uses no (U-⊔), no order and no height, which the proof in `truncation-of-initial-models.md` §§2–3 needs.
+
+1. *Families.* F_j has fibre ⊤ over c_j and ∅ over the other operations, by (lift). Its projection is p_j.
+2. *Inverse images.* There is d : F_j | 1 → S_j(X) with d ≡ b ; pr on F_j | c_j, where pr is the identity of S_j(X). It is given by recursion into Π(p_j, A_j) and Π(p_j, X): at c_j take the projections, at the other operations emptiness. A loop of the base point changes only the arrow f, and the projections do not depend on f, so this holds without a loop.
+3. *Lemma 1.* (1, b) and (1, d ; c_j) are both the map X → Π(p_j, X) for the structure with b at c_j and emptiness elsewhere. So b ≡ d′ ; c_j, where d′ is d after moving f along a loop of the base point. d′ agrees with d on F_j | c_j, by the same remark.
+4. *Lemma 2.* Let P(C) be the object of parallel pairs (u, v) of (n+1)-cells of C, q : P(X) → X the 0-source, and k a point of P(X) with a point t of F_j and an arrow p_j t → q k. Let E be the free parallel pair. Then k is a map k̂ : E → X (with parameters), and there is an arrow from the constant map at q k to k̂. So (t, k̂) is a map to F_j | 1, and k ≡ (c_j)_*(d′_* k), where d′_* k lies in P(S_j(X)) = P(A_j) × P(X)^{k_j}.
+5. *Recursion.* Let h : P(C) → P(C) be (u, v) ↦ (u, u). It is natural in C, and h ≡ 1 at A_j since A_j is `trunc n`. Compare (1, k) and (1, h k), two maps X → Π′(q, P(X)). Put on Π′(q, P(X)) the structure that takes (a, (y_i, v_i)) to c_j(a, y) with the value (c_j)_*((d′_* k)_A, v_i((d′_* k)_i)) at k. The first map is a morphism by step 4. The second is one by step 4, naturality of h and h ≡ 1 at A_j. So h ≡ 1 on P(X).
+6. *The filler.* It follows from h ≡ 1 as in `truncation-of-initial-models.md` §3, step 4. At n = 0: the cell gives loops α and β with s ; β ≡ α ; r and r ; β ≡ α ; r, so r ≡ s.
+
+*What to check first:* the arrow in step 4 for n ≥ 1 (at n = 0 it is the connection of Lemma 2), and that v_i in step 5 may be used at (d′_* k)_i: its arrow y_i → q((d′_* k)_i) is d′ applied to f, and it starts at y_i by step 2. Several sorts, nested sources and `inv` operations reduce to this as in `truncation-of-initial-models.md` §4.
+
+**What is open.** An independent check of this section, and its terms, first for lists. The owner is this thread (S94).

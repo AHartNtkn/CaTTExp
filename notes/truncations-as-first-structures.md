@@ -43,7 +43,7 @@ So ‖A‖₁ has the datum, and a map from A into an object with the datum exte
 *A step that the rules forbid.* The first version of `gpar2` used a coherence whose type mentions a cell given by (con). The sheet's rule (§2, operation-free) excludes that at every depth. Rocq refused it and the native checker did not: it skipped the arguments of a coherence of type ≡, which have no part in the value. The step is rewritten without (con). The review found two more places where the native checker missed an operation: a type ≡ between objects, and the type of a contracted entry. It now looks at the whole context and type before it contracts them (`op_free_head` in `check.rs`), and no other item of the vignettes changes verdict.
 
 **What is open.**
-- Limits of 1-truncated objects other than products (next section), uniqueness of maps out of ‖A‖₁, and n ≥ 2.
+- The induction over a whole diagram for limits at n = 1 (next section), uniqueness of maps out of ‖A‖₁, and n ≥ 2.
 - The checker does not read `Trunc(C, 1)`: its P₃ is a `Lim` with 2-cells, which it does not have (`checker-lim-mu-retirement.md`, slice 4). So the datum at n = 1 is written out as terms, and `trunc-datum` cannot register it.
 
 The owner is this thread (S94).
@@ -77,7 +77,22 @@ The owner is this thread (S94).
 3. This cylinder is the cube of M, up to moving its ends (`cub`, one coherence).
 4. By the cells `dlifti` of the four uses of (arrow), r is the cube of M with its ends moved (`g1` to `g7`). Moving or whiskering a 3-cell that comes from a cell ≡ gives another such 3-cell. So r comes from a cell a ≡ b, and r ≡ gp. ∎
 
-*Left.* The limit with one more entry r : u → v, points 1 and 2 below. Point 3 is settled by the proof above.
+*One more arrow* (*vignettes `192-the-object-of-arrows.ktt`, steps 1 and 2, and `193-one-more-arrow-in-a-limit.ktt`; the Rocq checker accepts all items of 192. Of 193 it accepts all but the last, `dLim`, which runs out of memory at 9 GB. `dLim` is the accepted `dLI` with the accepted `mR` for `mr`. No independent review yet*). For u, v : L → B let L′ be the last object with a map h : L′ → L and an arrow h ; u → h ; v. If L and B have c and m, so has L′ (`cLI`, `mLI`), and with them the datum of `trunc 1` (`dLim`). The lemmas take the cell m of the object of arrows as an entry `mr`, which `dLim` fills with `mR`: with the term of `mR` in their types they are too large for the Rocq checker.
+
+*Proof.* Let R := B/I be the object of arrows of B, and B₂(V) the free pair of parallel 2-cells, with its two ends b₀, b₁ : V → B₂(V).
+1. *Cells of type ≡ over B₂(V).* A cell S ≡ T between maps B₂(V) → A is given by its values at b₀ and b₁, if A has c and m (`KB`). By (con) it is a composite of two cells of the kind `bu`, and these depend on the values at the ends only, by m and by `hdu`. The values of `bu` at the ends are the given ones (`bu0`, `bu1`).
+2. *R has c and m.* An arrow into R is given by its value, an arrow before I (`vri1`, which is `ri1` of vignette 128 with the arrow in the other gap). So c is `sqE`. For m, a 2-cell x of R is read as an arrow h₂(x) over (V, I) into R (`h2` of vignette 191). Its value is an arrow over (V, I, I), given by its ends and a 2-cell before I, which is unique by `gpar2M`. So h₂(x) ≡ h₂(y) for parallel x and y, and x is read off h₂(x) (`mRr`).
+3. *Arrows over B₂(V).* Two arrows F, G : S → T between maps B₂(V) → B that agree at b₀ and b₁ are equal (`uPB`). F is a map B₂(V) → R. By m of R two such maps are equal if their two arrows are, and those are equal by `sqE`. The cell S ≡ S that this leaves at each end of I is trivial, by 1.
+4. *m for L′.* By `eq2` it is enough that be ; k ≡ k for k : B₂(V) → L′. A map into L′ is given by its map into L and its arrow (`LIu`). For the first this is be ; h ≡ h in L (`bn`). For the second it is an equation between two arrows over B₂(V), and they agree at b₀ and b₁, since the cell be ; h ≡ h is the canonical one there (`bnv0`, `bnv1`). So 3 applies.
+5. *c for L′.* The same with be₂, which sends y and z to y and both 2-cells to its identity. be₂ ; h ≡ h holds in L by c and m, and be₂ ; k ≡ k gives that the two arrows that k names are equal (`eq1`). ∎
+
+This settles points 1 and 2 below, and point 3 is settled by the proof for 3-cells. The object R is not needed as an assumption: step 2 shows that maps from I into a 1-truncated object form a 1-truncated object.
+
+*An equation* (*vignette `194-an-equation-in-a-limit.ktt`; the Rocq checker accepts all its items. No independent review yet*). The same holds for the object of points h of L with a cell h ; u ≡ h ; v (`ecLI`, `emLI`, `edLI`). The proof is that of points 4 and 5, with point 1 (`KB`) in place of point 3.
+
+So each entry that a diagram adds to a limit, a leg, an arrow or an equation, keeps the datum of `trunc 1`.
+
+*Left.* The statement for a whole diagram, by induction on its entries. It is a statement about signatures and not one term, so it belongs in the checker (`Trunc(C, 1)`, slice 4 of `checker-lim-mu-retirement.md`).
 
 *What the terms have to cover* (from the review):
 1. With one more entry r : u → v the limit is a pullback of L and [⟦D¹⟧, B] over B × B. For c the cells over B × B have to agree too, which is m at B.

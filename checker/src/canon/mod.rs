@@ -23,8 +23,10 @@
 //! the clauses of §§2–3 and §6, which wait for those formers).
 
 pub mod adapter;
+pub mod con;
 pub mod desc;
 pub mod first;
+pub mod point;
 
 use crate::check::Checker;
 use crate::elab::{Def, Elab};
@@ -411,7 +413,11 @@ pub fn run(el: &mut Elab) -> bool {
     let checks = el.checks.clone();
     let mut cn = Canon::new(el);
     let mut ok = true;
-    for (label, _vs, ty, t) in checks {
+    for (label, vs, ty, t) in checks {
+        if vs.is_empty() && point::is_point_type(cn.ck(), ty) {
+            ok &= run_point(cn.ck(), &label, t);
+            continue;
+        }
         cn.beta_steps = 0;
         cn.cong_steps = 0;
         cn.stuck.clear();
@@ -447,4 +453,37 @@ pub fn run(el: &mut Elab) -> bool {
         }
     }
     ok
+}
+
+/// A closed point: its canonical value (point.rs), with the witness checked.
+/// Opaque definitions are unfolded first, which the report says (B4).
+fn run_point(ck: &mut Checker, label: &str, t: TmId) -> bool {
+    let u = ck.st.unfold_tm(t);
+    let mut note = if u == t { String::new() } else { "; opaque definitions unfolded".to_string() };
+    let mut e = point::Pts::new(ck);
+    let r = e.point(u);
+    if matches!(&r, Ok(r) if r.of != u) {
+        note.push_str("; at tt, since the input ⊤ is not used exactly once");
+    }
+    let steps: Vec<String> = e.steps.iter().map(|(k, n)| format!("{} {}", n, k)).collect();
+    match r {
+        Err(m) => {
+            println!("canon {:<40} no value: {}", label, m);
+            !m.contains("internal")
+        }
+        Ok(point::Point { of, value: v, wit: None }) => {
+            println!("canon {:<40} a value already: {}{}", label, ck.pp(v), note);
+            v == of
+        }
+        Ok(point::Point { of: u, value: v, wit: Some(w) }) => {
+            let got = ck.infer(w);
+            let ty = ck.infer(u);
+            let good = match (got, ty) {
+                (Ok(g), Ok(ty)) => g == ck.st.ty(Ty::Eqv(ty, u, v)),
+                _ => false,
+            };
+            println!("canon {:<40} value {}  ({}; witness {}){}", label, ck.pp(v), steps.join(", "), if good { "checked by the kernel" } else { "REFUSED by the kernel" }, note);
+            good
+        }
+    }
 }

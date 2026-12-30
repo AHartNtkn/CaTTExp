@@ -1,0 +1,110 @@
+-- Vignette 204: the canonicity evaluator on closed points of any type
+-- (notes/canonicity-algorithm.md §2; checker/src/canon/point.rs). Run with
+-- `kcheck --canon`: each closed point gets its canonical value and a cell
+-- point ≡ value that the checker verifies.
+import "core"
+import "94-constant-family-before.ktt"
+
+let top := Lim{ | }
+let N := First{ (X : *) (z : ( |> X)) (s : X -> X) }
+let zero := ups(N; z)
+let succ := ups(N; s)
+let one : ( |> N) := mcomp(succ; zero)
+let two : ( |> N) := mcomp(succ; one)
+let three : ( |> N) := mcomp(succ; two)
+let dbl : N -> N := liftS(N; N, zero, comp(succ, succ); X)
+check "double of 3" : ( |> N) := mcomp(dbl; three)
+check "double of double of 2" : ( |> N) := mcomp(comp(dbl, dbl); two)
+
+-- function objects: a value is a closure, and it is applied
+let addc : N -> lres(N, N) := liftS(N; lres(N, N), cutc(l; id(N)), cutc(l; mcomp(succ; evl(N, N))); X)
+let add : (N, N |> N) := mcomp(evl(N, N); _, addc)
+check "2 + 3, by recursion into a function object" : ( |> N) := mcomp(add; two, three)
+check "2 + 3 as a function applied" : ( |> N) := mcomp(evl(N, N); two, mcomp(addc; three))
+let addr : N -> rres(N, N) := liftS(N; rres(N, N), cutc(r; id(N)), cutc(r; mcomp(succ; evr(N, N))); X)
+check "3 + 2, with the other function object" : ( |> N) := mcomp(evr(N, N); mcomp(addr; three), two)
+let mulc : N -> lres(N, N) := liftS(N; lres(N, N), cutc(l; dbl), cutc(l; mcomp(dbl; evl(N, N))); X)
+check "3 doubled 1 + 2 times" : ( |> N) := mcomp(evl(N, N); three, mcomp(mulc; two))
+
+-- the tensor: a value is a pair
+let NN := First{ (X : *) (m : (N, N |> X)) }
+let plus : NN -> N := liftS(NN; N, add; X)
+let swp : NN -> NN := liftS(NN; NN, mcomp(ups(NN; m); succ, dbl); X)
+check "a function on pairs" : ( |> N) := mcomp(plus; mcomp(ups(NN; m); one, two))
+check "a pair of values" : ( |> NN) := mcomp(swp; mcomp(ups(NN; m); mcomp(dbl; one), two))
+
+-- last structures: a value is a closure, and its legs are evaluated
+let Str := Last{ (X : *) (hd : X -> N) (tl : X -> X) }
+let from : N -> Str := liftS(Str; N, id(N), succ; X)
+check "the third element of the stream 1, 2, 3, …" : ( |> N) := mcomp(ups(Str; hd); mcomp(ups(Str; tl); mcomp(ups(Str; tl); mcomp(from; one))))
+let P (A B : *) := Last{ (W : *) (a : W -> A) (b : W -> B) }
+let pr (A B W : *) (a : W -> A) (b : W -> B) : W -> P(A, B) := liftS(P(A, B); W, a, b; W)
+check "a leg of a pair" : ( |> N) := mcomp(ups(P(N, N); b); mcomp(pr(N, N, N, succ, dbl); three))
+check "both parts of a pair used" : ( |> N) := mcomp(plus; mcomp(ups(NN; m); mcomp(ups(P(N, N); a); mcomp(pr(N, N, N, succ, dbl); two)), mcomp(ups(P(N, N); b); mcomp(pr(N, N, N, succ, dbl); two))))
+
+-- (≡): along a cell between objects
+let L := Last{ (W : *) (a : W -> N) }
+let up1 : N -> L := liftS(L; N, id(N); W)
+let dn1 : L -> N := ups(L; a)
+let bt1 : comp(up1, dn1) == id(N) := mt'(N, L, N, up1, id(N), dn1, liftS(L; N, id(N); a))
+let uL (h : L -> L) (c : comp(h, dn1) == dn1) : liftS(L; L, dn1; W) == h := Unit{ L | L, dn1 | [k k1 => liftS(L; L, dn1; W) == k] | h, mt(L, L, N, h, dn1, dn1, c) | refl(liftS(L; L, dn1; W)) }
+coh asq (A B : *) (m : A -> B) (C : *) (f : B -> C) (D : *) (g : C -> D) (k : B -> D) (u : comp(f, g) == k) : comp(comp(m, f), g) == comp(m, k)
+let bt2 : comp(dn1, up1) == id(L) := tr(sy(uL(comp(dn1, up1), tr(asq(dn1, bt1), ruE(dn1)))), uL(id(L), luE(dn1)))
+let e1 : N == L := eqv(up1, dn1, bt2, dn1, bt1)
+coh esym (x y : *) (c : x == y) : y == x
+coh ecat (x y : *) (c : x == y) (z : *) (d : y == z) : x == z
+check "along |c|, then its inverse" : ( |> N) := mcomp(comp(abs(e1), abs(esym(e1))); two)
+check "along the composite of c and its inverse" : ( |> N) := mcomp(abs(ecat(e1, esym(e1))); two)
+check "a point carried along c by (con)" : ( |> N) := mcomp(ups(L; a); Con{ N | [y c => ( |> y)] | L, e1 | two })
+check "a map carried along c by (con), at the carried point" : ( |> N) := mcomp(ups(L; a); mcomp(Con{ N | [y c => y -> y] | L, e1 | succ }; mcomp(up1; two)))
+check "a multimap carried along c, and a function object at the end" : ( |> N) := mcomp(ups(L; a); mcomp(evl(L, L); mcomp(up1; two), mcomp(Con{ N | [y c => N -> lres(y, y)] | L, e1 | addc }; one)))
+check "a pair carried along c" : ( |> N) := mcomp(liftS(First{ (X : *) (m : (N, L |> X)) }; N, mcomp(add; _, dn1); X); Con{ N | [y c => ( |> First{ (X : *) (m : (N, y |> X)) })] | L, e1 | mcomp(ups(NN; m); one, three) })
+
+-- (nat) and (unit) at types of maps
+let cmpE (A B C : *) (f : A -> B) (g : B -> C) : cmp(A, B, C, f, g) == comp(f, g) := Nat{ O | B | [t ; k => cmp(A, B, t, f, k) == comp(f, k)] | C | g | tr(run(A, B, f), sy(ruE(f))) }
+let OZ := First{ (X : *) (z : ( |> X)) }
+let ss := comp(succ, succ)
+let cmz (Q : *) (q : ( |> Q)) (h hq : Mor{ OZ | N, zero | Q, q }) := Nat{ OZ | N, zero | [t tz ; k kz => N -> t] | Q, q | h, hq | comp(id(N), succ) }
+let cmzE (Q : *) (q : ( |> Q)) (h hq : Mor{ OZ | N, zero | Q, q }) : cmz(Q, q, h, hq) == comp(comp(id(N), succ), h)
+  := Nat{ OZ | N, zero | [t tz ; k kz => cmz(t, tz, k, kz) == comp(comp(id(N), succ), k)] | Q, q | h, hq | tr(NatB{ OZ | N, zero | [t tz ; k kz => N -> t] | comp(id(N), succ) }, sy(ruE(comp(id(N), succ)))) }
+let dz := liftS(N; N, zero, ss; z)
+let ds := liftS(N; N, zero, ss; s)
+let DBLS := tr(tr(cmpE(N, N, N, comp(id(N), succ), dbl), sy(cmzE(N, zero, dbl, dz))), ds)
+check "(nat): doubling as a morphism, inside a function object" : ( |> N)
+  := mcomp(evl(N, N); two, mcomp(Nat{ First{ (X : *) (s : X -> X) } | N, succ | [t ts ; k ks => N -> lres(N, t)] | N, comp(succ, succ) | dbl, DBLS | addc }; one))
+check "(nat): doubling as a morphism, inside a pair" : ( |> N)
+  := mcomp(liftS(NN; N, add; X); mcomp(Nat{ First{ (X : *) (s : X -> X) } | N, succ | [t ts ; k ks => N -> First{ (Y : *) (m : (N, t |> Y)) }] | N, comp(succ, succ) | dbl, DBLS | mcomp(ups(NN; m); one, _) }; two))
+check "(unit) at a type without its morphism" : ( |> N) := mcomp(Unit{ L | N, id(N) | [k k1 => N -> N] | up1, liftS(L; N, id(N); a) | dbl }; two)
+
+let Up := Last{ (X : *) (hd : X -> N) (tl : X -> X) }
+let D2 := Last{ (X : *) (tl : X -> X) }
+check "(nat): a stream carried along a morphism into streams" : ( |> N)
+  := mcomp(ups(Up; hd); mcomp(ups(Up; tl); mcomp(Nat{ First{ (X : *) } | N | [t ; k => N -> t] | Up | liftS(Up; N, id(N), succ; X) | succ }; one)))
+check "(nat): inside a last structure" : ( |> N)
+  := mcomp(ups(P(N, N); a); mcomp(Nat{ First{ (X : *) } | N | [t ; k => N -> Last{ (W : *) (a : W -> t) (b : W -> N) }] | N | dbl | pr(N, N, N, succ, succ) }; two))
+-- an input that is discarded
+-- let zf : T0 -> N := liftS(First{ (X : *) (x : ( |> X)) }; N, zero; X)
+check "a constant map, with the point of the terminal object" : ( |> N) := mcomp(liftS(N; N, one, id(N); X); three)
+let K := First{ (X : *) (z : T0 -> X) (s : X -> X) }
+let kc : K -> K := comp(liftS(T0; K; W), ups(K; z))
+check "a constant map from T0" : T0 -> K := comp(comp(comp(ups(K; z), ups(K; s)), kc), ups(K; s))
+
+-- a pullback over N with a loop that is not a unit
+let PBK := Last{ (W : *) (a : W -> N) (b : W -> N) (r : comp(a, dbl) == comp(b, dbl)) }
+let loop : id(N) == id(N) := tr(rf(id(N)), tr(rf(id(N)), sy(rf(id(N)))))
+let pbk : N -> PBK := liftS(PBK; N, succ, comp(id(N), succ), wr(tr(sy(luE(succ)), rf(comp(id(N), succ))), dbl); W)
+check "a leg of a pullback" : ( |> N) := mcomp(comp(ups(PBK; b), succ); mcomp(pbk; two))
+
+-- (arrow)
+let IA := Interval()
+check "the free arrow at its first end" : ( |> IA) := mcomp(liftS(First{ (X : *) (x0 : ( |> X)) (x1 : ( |> X)) }; IA, ups(IA; x1), ups(IA; x0); X); ups(First{ (X : *) (x0 : ( |> X)) (x1 : ( |> X)) }; x0))
+let U3 := First{ (X : *) (z : ( |> X)) (w : ( |> X)) (i : z ->[0] w) }
+check "a lift out of the free arrow, at 1" : ( |> U3) := mcomp(dlift(ups(U3; z), ups(U3; w), ups(U3; i)); ups(IA; x1))
+
+-- (prod) without factors: a point of ⊤ carried back to the free point
+check "discard an input" : ( |> N) := mcomp(proj1(N, N); two, three)
+check "discard the other input" : ( |> N) := mcomp(proj2(N, N); two, three)
+check "a constant map, through the free point" : T0 -> N := comp(back(prod0), liftS(Point; N, two; X))
+-- (prod) with two factors: a pair of ⟦×⟧ carried back to the mixed tensor
+check "the first part of a pair in the product" : ( |> N) := mcomp(ups(Times(N, N); a); mcomp(pairing(N, N, N, succ, dbl); two))
+check "a pair carried to the mixed tensor" : ( |> Mix(N, N)) := mcomp(back(prod2(N, N)); mcomp(pairing(N, N, N, succ, dbl); two))

@@ -1,0 +1,45 @@
+-- Vignette 237 (S94, notes/checker-use1-higher-levels.md, inner gaps, step 1). The
+-- free arrow has no arrow from its end back to its start: noback gives a map
+-- V -> 0 from an arrow const a1 -> const a0 of maps V -> Ar, where Ar is the free
+-- arrow a0 -> a1 between points, with its arrow in the last gap, and 0 is the
+-- first object. No hypotheses. This is one of the homs that (Ends), that the
+-- core of the free arrow is two points, needs (notes/collage-equivalence-new-kernel.md §6).
+--
+-- NS is the family over one arrow z0 -> z1 with the fibres 0 and ⊤. An arrow
+-- from z1 to z0 moves the point over z1 to a point over z0, so into 0.
+import "102-transport-base-change.ktt"
+let Em := First{ (X : *) }
+coh back (A B : *) (c : A == B) : B -> A
+coh turn (A P T : *) (i : A == P) (f : A -> P) (j : abs(i) == f) (q : P -> T) (pA : A -> T) (b : comp(f, q) == pA) : comp(back(i), pA) == q
+-- the base with one arrow, and the family over it with the fibres 0 and top
+let NS := First{ (X : *) (F : Fib(X)) (z0 : T0 -> X) (w0 : z0 over family(T0; Em, bang(Em), kal(Em), ko(Em), kl(Em), kc(Em), kj(Em), kk(Em)))
+  (z1 : T0 -> X) (w1 : z1 over family(T0; T0, bang(T0), kal(T0), ko(T0), kl(T0), kc(T0), kj(T0), kk(T0)))
+  (a : z0 -> z1) (oa : a over (comp(comp(back(w0.i), bang(Em)), w1.m), tr(tr(asE(comp(back(w0.i), bang(Em)), w1.m, F.p), wl(comp(back(w0.i), bang(Em)), w1.c)), tr(sy(asE(comp(back(w0.i), bang(Em)), bang(T0), z1)), wr(tr(tr(asE(back(w0.i), bang(Em), bang(T0)), wl(back(w0.i), eqT(Em, comp(bang(Em), bang(T0)), bang(Em)))), turn(w0.j, betaSE(Pb(F.p, z0); Em, w0.m, bang(Em), w0.c; s))), z1))))) }
+-- the end of an arrow whose start has a point over it has a point over it
+let mvE (X : *) (F : Fib(X)) (V : *) (u w : V -> X) (r : u -> w) (e : V -> F.E) (o : comp(e, F.p) == u) : V -> F.E
+  := comp(pbl(F.E, V, X, F.p, u, V, e, id(V), tr(o, sy(luE(u)))), carry(r; F))
+let mvEo (X : *) (F : Fib(X)) (V : *) (u w : V -> X) (r : u -> w) (e : V -> F.E) (o : comp(e, F.p) == u) : comp(mvE(X, F, V, u, w, r, e, o), F.p) == w
+  := tr(asE(pbl(F.E, V, X, F.p, u, V, e, id(V), tr(o, sy(luE(u)))), carry(r; F), F.p),
+     tr(wl(pbl(F.E, V, X, F.p, u, V, e, id(V), tr(o, sy(luE(u)))), carryc(r; F)),
+     tr(sy(asE(pbl(F.E, V, X, F.p, u, V, e, id(V), tr(o, sy(luE(u)))), ups(Pb(F.p, u); s), w)),
+     tr(wr(pbs(F.E, V, X, F.p, u, V, e, id(V), tr(o, sy(luE(u)))), w), luE(w)))))
+-- so there is no arrow from a point with a point over it to one with the fibre K, unless K has a point
+let noA (X : *) (F : Fib(X)) (K : *) (z0 z1 : T0 -> X) (i0 : K == Pb(F.p, z0)) (e1 : T0 -> F.E) (o1 : comp(e1, F.p) == z1) (V : *) (t : comp(bang(V), z1) -> comp(bang(V), z0)) : V -> K
+  := comp(pbl(F.E, T0, X, F.p, z0, V, mvE(X, F, V, comp(bang(V), z1), comp(bang(V), z0), t, comp(bang(V), e1), tr(asE(bang(V), e1, F.p), wl(bang(V), o1))), bang(V),
+        mvEo(X, F, V, comp(bang(V), z1), comp(bang(V), z0), t, comp(bang(V), e1), tr(asE(bang(V), e1, F.p), wl(bang(V), o1)))), back(i0))
+let nX := car(NS; X)
+let no1 (V : *) (t : comp(bang(V), ups(NS; z1)) -> comp(bang(V), ups(NS; z0))) : V -> Em
+  := noA(nX, car(NS; F.E), ups(NS; F.p), ups(NS; F.al), ups(NS; F.o), ups(NS; F.l), ups(NS; F.c), ups(NS; F.j), ups(NS; F.k), Em, ups(NS; z0), ups(NS; z1), ups(NS; w0.i), ups(NS; w1.m), tr(ups(NS; w1.c), tr(wr(eqT(T0, bang(T0), id(T0)), ups(NS; z1)), luE(ups(NS; z1)))), V, t)
+-- the free arrow between points, with its arrow in the last gap
+let Ar := First{ (X : *) (y0 y1 : T0 -> X) (y : y0 -> y1) }
+let a0 := ups(Ar; y0)
+let a1 := ups(Ar; y1)
+let toN : Ar -> nX := liftS(Ar; nX, ups(NS; z0), ups(NS; z1), ups(NS; a); X)
+let toN0 : comp(a0, toN) == ups(NS; z0) := tr(sy(agree(T0, Ar, nX, a0, toN)), liftS(Ar; nX, ups(NS; z0), ups(NS; z1), ups(NS; a); y0))
+let toN1 : comp(a1, toN) == ups(NS; z1) := tr(sy(agreeb(T0, Ar, nX, a0, ups(NS; z0), a1, toN, liftS(Ar; nX, ups(NS; z0), ups(NS; z1), ups(NS; a); y0))), liftS(Ar; nX, ups(NS; z0), ups(NS; z1), ups(NS; a); y1))
+let noback (V : *) (t : comp(bang(V), a1) -> comp(bang(V), a0)) : V -> Em
+  := no1(V, cj(tr(asE(bang(V), a1, toN), wl(bang(V), toN1)), tr(asE(bang(V), a0, toN), wl(bang(V), toN0)), whiskR(t, toN)))
+let noback1 (t : a1 -> a0) : T0 -> Em := noback(T0, cj(tr(sy(luE(a1)), wr(eqT(T0, id(T0), bang(T0)), a1)), tr(sy(luE(a0)), wr(eqT(T0, id(T0), bang(T0)), a0)), t))
+-- the same proof does not run for the arrow that there is
+fail "an arrow from the start to the end is no contradiction" (V : *) (t : comp(bang(V), a0) -> comp(bang(V), a1)) : V -> Em := noback(V, t)
+fail "the fibre over the start has no point given" : T0 -> car(NS; F.E) := ups(NS; w0.m)

@@ -14,7 +14,7 @@ check "a carrier over B" (B : *) (b0 : top -> B) (f : B -> B) : * := NB(B, b0, f
 check "its lift" (B A : *) (b0 : top -> B) (f : B -> B) (q : A -> B) (a : top -> A) (oa : comp(a, q) == b0) (g : A -> A) (og : comp(g, q) == comp(q, f))
   : NB(B, b0, f) -> A := liftS(NB(B, b0, f); A, q, a, oa, g, og; X)
 check "a cell over ω between entries" (B : *) (b0 : top -> B) (w : b0 -> b0) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (l : z -> z) (ol : whiskR(l, p) == mv(w, esy(oz), esy(oz))) }
-fail "o_r with the moved form (the old sheet)" (B : *) (b0 : top -> B) (w : b0 -> b0) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (l : z -> z) (ol : mv(whiskR(l, p), oz, oz) == w) }
+fail "o_r with the left side moved" (B : *) (b0 : top -> B) (w : b0 -> b0) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (l : z -> z) (ol : mv(whiskR(l, p), oz, oz) == w) }
 fail "o_d is required" (B : *) (b0 : top -> B) : * := First{ (X : *) (p : X -> B) (z : top -> X) (s : X -> X) }
 fail "o_d of the wrong side" (B : *) (b0 : top -> B) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : b0 == comp(z, p)) }
 fail "p must come right after its carrier" (B : *) (b0 : top -> B) : * := First{ (X : *) (z : top -> X) (p : X -> B) }

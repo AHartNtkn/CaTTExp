@@ -34,7 +34,7 @@ check "J' at refl is d" (x z : *) (h : x -> z) (d : Fo(h) -> Fo(h)) : J'(d, refl
 con tr (x z : *) (h : x -> z) (y : *) (c : x == y) : y -> z := h
 check "tr at refl" (x z : *) (h : x -> z) : tr(h, refl(x)) == h := tr_beta(h)
 con trF (x z : *) (h : x -> z) (y : *) (c : x == y) : y -> z := Fo(h)
--- example 4 of the old note in one step: d : P(u) ≡ Q(u) moved along c
+-- in one step: d : P(u) ≡ Q(u) moved along c
 con mv (x z : *) (h : x -> z) (d : Fo(h) == comp(h, id(z))) (k : x -> z) (c : h == k)
   : Fo(k) == comp(k, id(z)) := d
 
@@ -55,5 +55,5 @@ fail con star (x : *) (y : *) (c : x == y) : * := x
 fail coh adv4f (y z : *) (f : y -> z) (x : *) (c : x == y) : f -> f contract [c f]
 -- every ≡-entry of a pattern is contracted
 fail coh adv4none (y z : *) (f : y -> z) (x : *) (c : x == y) : f -> f contract []
--- y and c carry no marks (review C-1)
-fail con marked (x : *) (y : *) {inv_y : Inv(y)} (c : x == y) : x == y := rfl(x)
+-- y and c have no data of their own (review C-1)
+fail con withInv (x : *) (y : *) {inv_y : Inv(y)} (c : x == y) : x == y := rfl(x)

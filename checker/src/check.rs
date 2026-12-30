@@ -1,5 +1,5 @@
 //! The kernel's judgments: typing (with memoisation on the hash-consed DAG),
-//! the side condition of `coh`, Inv built by the rules with (DES), and the BREP
+//! the side condition of `coh`, Inv built by the rules with (DES), and the first and last structures
 //! formers in the slice described in `checker/README.md`.
 
 pub static PP_FULL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -95,7 +95,7 @@ pub struct Checker {
     /// (`acrt.rs`, `gen_linearize`); never set while the kernel checks
     pub(crate) lin: Option<LinUf>,
     pub inv_memo: HashMap<TmId, bool>,
-    /// experimental (cohinv.rs): contracted mixed heads, values in 𝔉
+    /// (cohinv.rs): contracted mixed heads, values in 𝔉
     pub contracted: HashMap<HeadId, crate::cohinv::Contracted>,
     pub plain_heads: crate::fxmap::HashSet<HeadId>,
     /// > 0 while the checker checks a head that it built itself (a
@@ -107,7 +107,7 @@ pub struct Checker {
     pub inv_bound: crate::fxmap::HashSet<VarId>,
     pub inv_param_of: HashMap<VarId, (VarId, bool)>,
 
-    /// Inv built from an object's grpd₁ datum (item 2)
+    /// Inv built from an object's grpd₁ datum
     pub cohinv_datum: usize,
 
     pub cohinv_given: u64,
@@ -161,10 +161,10 @@ pub struct Checker {
     pub fib_checked: crate::fxmap::HashSet<(Vs, TmId, Vec<TmId>)>,
     pub cone_lueq_head: Option<HeadId>,
     pub cone_heads: HashMap<String, HeadId>,
-    /// slice 5: the generic variables of a first signature, and G : [υ] ≡ 1
+    /// the generic variables of a first signature, and G : [υ] ≡ 1
     pub mf_gen_vars: HashMap<BrepId, Vec<VarId>>,
     pub mf_g_memo: HashMap<BrepId, TmId>,
-    /// Λ on cells into a cone (item 4) is a built term; its components, so
+    /// Λ on cells into a cone is a built term; its components, so
     /// that a coercion can close a gap leg by leg
     pub cone_lamc_of: HashMap<TmId, (BrepId, TmId, Vec<TmId>, Vec<TmId>, Vec<TmId>)>,
     /// Λ on cells into a cone with arrows, mv(σ(1⃗, i), κ₀, κ₁), with its components
@@ -190,10 +190,8 @@ pub struct Checker {
     pub head_entry_names: HashMap<HeadId, Vec<Vec<String>>>,
     /// explicit (locally maximal) argument positions of each named head
     pub head_explicit: HashMap<HeadId, Vec<u32>>,
-    /// print elaborated terms in full (no folding), as before K6
+    /// print elaborated terms in full (no folding)
     pub raw_print: bool,
-    /// rw uses a cell backwards only when written rev(c) (S75(b); off with
-    /// `-- kcheck: rw-auto-inverse`)
     /// heads made by coherence insertion (producer bookkeeping: which
     /// inserted heads survive in a producer's final term)
     pub inserted_heads: crate::fxmap::HashSet<HeadId>,
@@ -229,7 +227,7 @@ pub struct Checker {
     /// the one cell of a (planar) head's type, over its chain of shapes: its
     /// generators, each one entry of the head for each shape
     pub slot_w: HashMap<HeadId, std::rc::Rc<Vec<Vec<usize>>>>,
-    /// rebuild item 2: an object variable's grpd_k datum (k, c_C, d_C), Inv(ev_k)
+    /// an object variable's grpd_k datum (k, c_C, d_C), Inv(ev_k)
     pub grpd_datum: HashMap<VarId, (u32, TmId, TmId)>,
     /// the cones Δ_k(C) of grpdk.rs
     pub globe_cones: HashMap<(TmId, usize), BrepId>,
@@ -357,7 +355,7 @@ impl Checker {
     }
 
     // ---------------------------------------------------------------
-    // Canonical coherence heads used in the types of DES and BREP.
+    // Canonical coherence heads used in the types of the inverse laws and of structures.
 
     pub(crate) fn kcell_ty(&mut self, k: u32) -> TyId {
         if k == 0 {
@@ -855,7 +853,7 @@ impl Checker {
     // objects ⊗, \, /; corollas m, e^ℓ, e^r, tt; planar substitution; the
     // n = 0 goals c and ε of the left, right, pair and unit rows. Cells over
     // a multimap type have their time slot in the rightmost gap; cells in
-    // inner gaps, the probe pair row, gap marks and n ≥ 1 cuts are not here.
+    // inner gaps, the probe pair row, pseudo gaps and n ≥ 1 cuts are not here.
 
     /// (inputs, output) of an operation type; None for a cell type or ⋆.
     pub fn op_parts(&self, t: TyId) -> Option<(Vec<TmId>, TmId)> {
@@ -889,7 +887,7 @@ impl Checker {
     }
 
     pub fn top_obj(&mut self) -> TmId {
-        // item 4, slice 1: ⊤ is the cone Last{ (W : *) }
+        // ⊤ is the cone Last{ (W : *) }
         let star = self.st.star;
         let b = self.st.breps.intern(Brep::Sig(true, vec![Entry { ty: star }], vec![vec![]], vec![]));
         self.st.brep_names.entry(b).or_insert(vec!["W".into()]);
@@ -1404,7 +1402,7 @@ impl Checker {
 
     /// The bare (SLOT-coh) side condition: Π is a bare planar pasting
     /// context (objects, and nodes (x₁, …, xₙ ▸ y) between earlier objects),
-    /// unmarked; the type is a cell type of dimension ≥ 2 built from Π's
+    /// without data; the type is a cell type of dimension ≥ 2 built from Π's
     /// variables, list objects, planar substitution, CaTT coherences and
     /// accepted (SLOT-coh) heads; and the two lowest maps have the same
     /// image in the free strict monoidal category on Π (a planar forest).
@@ -1861,7 +1859,7 @@ impl Checker {
     }
 
     // ---------------------------------------------------------------
-    // S101 (kernel-without-marks.md §1.1): the ≡ layer.
+    // S101: the ≡ layer (sheet §4).
 
     /// Is `t` a comparison cell (β, η, ε, cone, …)?
     pub fn eqv_cmp_cell_pub(&self, t: TmId) -> bool {
@@ -2150,12 +2148,6 @@ impl Checker {
         }
     }
 
-    pub(crate) fn lvl_idx(&self, t: TmId) -> R<u32> {
-        match self.st.tmd(t) {
-            Tm::Lvl(i) => Ok(*i),
-            _ => Err("diagram boundary must be a variable".into()),
-        }
-    }
 
 
 
@@ -2170,7 +2162,7 @@ impl Checker {
     /// η_f, or (inv) its (DES) inverse.
     pub fn eta_s(&mut self, b: BrepId, inv: bool, f: TmId) -> R<TmId> {
         if let Brep::Sig(false, _, ..) = self.st.breps.get(b) {
-            // item 4, slice 5: η over a first structure, by (unit)
+            // η over a first structure, by (unit)
             return self.mf_eta(b, f, inv);
         }
         if let Brep::Sig(true, _, ..) = self.st.breps.get(b) {
@@ -2186,7 +2178,7 @@ impl Checker {
 
 
     // ---------------------------------------------------------------
-    // BREP objects and models.
+    // First and last structures.
 
     pub fn check_brep(&mut self, b: BrepId) -> R<()> {
         if self.brep_ok.contains_key(&b) {
@@ -2226,7 +2218,7 @@ impl Checker {
         }
         if let Tm::Sg(SgK::Car(0), cb, a0) = self.st.tmd(s).clone() {
             if let (true, true, Some(legs)) = (a0.is_empty(), true, self.cone_legs(cb)) {
-                // item 4, slice 1: at a discrete cone, [π_j ; θ_j(h)]
+                // at a discrete cone, [π_j ; θ_j(h)]
                 let (mut ma, mut mb) = (HashMap::new(), HashMap::new());
                 ma.insert(xv, a);
                 mb.insert(xv, bb);
@@ -2248,7 +2240,7 @@ impl Checker {
                 return Ok(lam);
             }
             if a0.is_empty() && self.is_arrow_cone(cb) {
-                // slice 2: a cone with arrows, as the Lim{…} it stands for:
+                // a cone with arrows, as the Lim{…} it stands for:
                 // [π_v ; S_v(h) at the legs, π_f at a fixed arrow, and at an
                 // identity arrow of X ((π_f ▹ h) ; (ru(π_x) ▹ h)) ; ru′(π_x ; h)]
                 let (mut ma, mut mb) = (HashMap::new(), HashMap::new());
@@ -2293,7 +2285,7 @@ impl Checker {
                 return Ok(lam);
             }
             if a0.is_empty() && matches!(self.st.breps.get(cb), Brep::Sig(false, _, ..)) {
-                // slice 5: a colimit source that is a first structure
+                // a colimit source that is a first structure
                 return self.src_action_first(s, xv, a, bb, h);
             }
         }
@@ -2350,7 +2342,7 @@ impl Checker {
 
 
     /// src_action_mu for a colimit source that is a first structure M(X)
-    /// (slice 5): [M(B), m₁, …]_Y over M(A), mⱼ := S_j(h, M(B)) ; oⱼ with
+    /// [M(B), m₁, …]_Y over M(A), mⱼ := S_j(h, M(B)) ; oⱼ with
     /// oⱼ := (S_j(B, [υ]) ; υⱼ), M(B)'s operation j at υ
     fn src_action_first(&mut self, s: TmId, xv: VarId, a: TmId, bb: TmId, h: TmId) -> R<TmId> {
         let sub = |ck: &mut Checker, t: TmId, v: TmId| -> TmId {
@@ -2403,8 +2395,8 @@ impl Checker {
 
 
     // ---------------------------------------------------------------
-    // S74: truncation is defined. `C : ⋆^{≤n}` is C with the sheet's datum
-    // (s_C, ε_C) of §9, written `(t : Trunc(C, n))`. The filler and the
+    // S74: truncation is defined. An n-truncated C is C with the
+    // sheet's datum (s_C, ε_C) of §9, written `(t : Trunc(C, n))`. The filler and the
     // centre are derived from it (`fill_from_datum`); every use is a
     // witness term (`trunc_witness`), whose type is re-checked.
 
@@ -2451,7 +2443,7 @@ impl Checker {
         Ok((p, u, v))
     }
 
-    /// The type of fill_C for `C : ⋆^{≤n}`: u₀ → v₀ over P_{max(n+2,1)}(C).
+    /// The type of fill_C for an n-truncated C: u₀ → v₀ over P_{max(n+2,1)}(C).
     pub fn fill_ty(&mut self, c: TmId, n: i32) -> R<TyId> {
         let m = if n <= -2 { 1 } else { (n + 2) as u32 };
         let (_, u, v) = self.pn(c, m)?;

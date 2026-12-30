@@ -1,4 +1,4 @@
-//! Λ on cells into a cone with arrows (slice 2, step 2e). For cones c, c′
+//! Λ on cells into a cone with arrows. For cones c, c′
 //! over the diagram of b and m (m_v : c_v → c′_v at the legs, m_f :
 //! c_f ; (m_x ▹ θ) → m_y ; c′_f at the arrows), with T := First{X; m :
 //! (W⃗, I ▸ X)}:

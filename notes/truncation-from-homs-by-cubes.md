@@ -29,7 +29,7 @@ For L = ⊤ this is step 1 of §1 at n = 1, for points ⊤ → C (`homR`).
 
 ## 3. The step over any base
 
-*Checked terms, vignettes 204 to 207. The Rocq checker accepts all items of 204 to 206RQS207. No independent review yet.*
+*Checked terms, vignettes 204 to 207. The Rocq checker accepts all of their items. No independent review yet.*
 
 (T-hom-pt) is over the core, so a point is a map G → C from a groupoid G, and the hypothesis says that the homs are truncated *over* Core(C) × Core(C). Lemmas 1 and 2 ask that the base is a set, which Core(C) is not. So the hypothesis is stated in C, for arrows over one point of the base.
 
@@ -72,7 +72,7 @@ No fibration, no transport, no descent, no core of a product and no (img). It us
 
 ## 5. What is left
 
-1. *The family of the cubes.* The induction over k is the last theorem of §3. It needs the family T_k = C_k with its shift, as one object over ℕ. The object [Q, C] := ∀(q : W → ℕ, Q ↓ W → C) of the sheet's §8 has the right points at groupoids W, but not the right arrows: an arrow of it over k is a map out of I × Q_k, and T needs maps out of I ⊗ Q_k. A candidate is the last object X over ℕ with a map X₀ → C on its part over 0 and a multimap (X₊, I ▸ X) that lowers the level. Its shift would follow from its universal property, and its points at groupoids have to be compared with the cubes of C. Neither is written out.
+1. *The family of the cubes.* The induction over k is the last theorem of §3. It needs the family T_k = C_k with its shift, as one object over ℕ. The object [Q, C] := ∀(q : W → ℕ, Q ↓ W → C) of the sheet's §8 has the right points at groupoids W, but not the right arrows: an arrow of it over k is a map out of I × Q_k, and T needs maps out of I ⊗ Q_k. A candidate is ∀(q : W → ℕ, W ⊗_ℕ Q → C), where W ⊗_ℕ Q is the part of W ⊗ Q whose two maps to ℕ agree. For a groupoid W it is Q ↓ W, so the points are the cubes of C. Its shift would come from Q ↓ suc ≃ I ⊗ Q, which is descent for the initial object Q, as for the lists after cons (vignette 185). This is not written out, and the native checker does not take this last structure yet: it refuses a source in which the carrier W stands in a tensor under a further entry.
 2. *(fill) in the native checker.* It has no rule (fill) or (cubes), nor the objects Q, S and Im of the sheet's §8 in its form. The Rocq kernel has (fill). So step 2 of §1 has no native term yet.
 3. *The side of the cubes.* In Lemma 2 the new arrow stands before I, in (V, I′, I ▸ C). So step 2 gives the statement for cells in the gap before the cube. The definition of `trunc n` puts them after it. The two agree, because both say that C has unique fillers for the boundaries of disks of dimension above n + 1. This has to be written out.
 4. *n ≥ 2,* which needs (T-lim) at n − 1 ≥ 1 for this one diagram.

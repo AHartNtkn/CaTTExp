@@ -44,6 +44,9 @@ pub struct Elab {
     pub results: Vec<stats::ItemResult>,
     /// accepted checks: (label, context variables, type, term), for export
     pub checks: Vec<(String, Vec<VarId>, TyId, TmId)>,
+    /// the grpd₁ data of the items that have them, for the export (S176)
+    pub item_datum: HashMap<String, HashMap<VarId, (TmId, TmId)>>,
+    datum_snap: HashMap<VarId, (TmId, TmId)>,
     /// the entries of `checks` that are lets (S174)
     pub let_labels: std::collections::HashSet<String>,
     pending_check: Option<(Vec<VarId>, TyId, TmId)>,
@@ -254,6 +257,8 @@ impl Elab {
             canon: HashMap::new(),
             let_labels: Default::default(),
             checks: vec![],
+            item_datum: HashMap::new(),
+            datum_snap: HashMap::new(),
             pending_check: None,
             pending_reject: None,
             item_vars: vec![],
@@ -3428,6 +3433,7 @@ self.ck.check_sub(c, &th, false)?;
     }
 
     fn item(&mut self, it: &Item) {
+        self.datum_snap.clear();
         let t0 = Instant::now();
         let c0 = self.ck.cnt.clone();
         let (name, line, expect_fail) = match it {
@@ -3449,6 +3455,10 @@ self.ck.check_sub(c, &th, false)?;
         let res = self.item_inner(it);
         if let (Err(_), Some(pr), true) = (&res, self.pending_reject.take(), expect_fail) {
             self.rejected.push((format!("{}:{}", self.file, line), pr.0, pr.1, pr.2));
+            let d = if self.ck.grpd_datum.is_empty() { self.datum_snap.clone() } else { self.ck.grpd_datum.clone() };
+            if !d.is_empty() {
+                self.item_datum.insert(format!("{}:{}", self.file, line), d);
+            }
         }
         if let (Err(_), Some(h), true) = (&res, self.pending_head.take(), expect_fail) {
             self.rejected_heads.push((format!("{}:{}", self.file, line), h));
@@ -3458,6 +3468,10 @@ self.ck.check_sub(c, &th, false)?;
                 self.let_labels.insert(format!("{}:{}", self.file, line));
             }
             self.checks.push((format!("{}:{}", self.file, line), pc.0, pc.1, pc.2));
+            let d = if self.ck.grpd_datum.is_empty() { self.datum_snap.clone() } else { self.ck.grpd_datum.clone() };
+            if !d.is_empty() {
+                self.item_datum.insert(format!("{}:{}", self.file, line), d);
+            }
         }
         if self.lint && res.is_ok() && !expect_fail {
             self.lint_item(it, &name, line);
@@ -4004,7 +4018,7 @@ self.ck.check_sub(c, &th, false)?;
                 })();
                 self.scopes.pop();
                 if !self.ck.grpd_datum.is_empty() {
-                    self.ck.grpd_datum.clear();
+                    self.datum_snap = std::mem::take(&mut self.ck.grpd_datum);
                     self.ck.clear_inv_memos();
                 }
                 let (t, tt) = res?;
@@ -4047,7 +4061,7 @@ self.ck.check_sub(c, &th, false)?;
                 })();
                 self.scopes.pop();
                 if !self.ck.grpd_datum.is_empty() {
-                    self.ck.grpd_datum.clear();
+                    self.datum_snap = std::mem::take(&mut self.ck.grpd_datum);
                     self.ck.clear_inv_memos();
                 }
                 let (t, tt) = res?;

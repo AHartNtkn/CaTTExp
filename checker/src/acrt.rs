@@ -3387,11 +3387,8 @@ impl Checker {
         let (_, _, ti) = self.arrow_cells_ty(bi, d, g, p, q, rr, tp, tr, d0, d1)?;
         let div = self.st.fresh_var("di", ti, m0);
         let di = self.st.var(div);
-        let frozen: Vec<TmId> = String::from("").split(',').filter_map(|x| x.parse::<TmId>().ok()).collect();
-        {}
         let sub = |ck: &mut Checker, t: TmId, to: &[TmId]| -> TmId {
             let mut memo: HashMap<(TmId, u32), TmId> = HashMap::new();
-            for &x in frozen.iter() { for k in 0..8 { memo.insert((x, k), x); } }
             for (a, b) in orig.iter().zip(to.iter()) { for k in 0..8 { memo.insert((*a, k), *b); } }
             ck.st.map_tm(t, 0, &mut |_, _, _| None, &mut memo)
         };
@@ -3422,8 +3419,7 @@ impl Checker {
             let rb = self.jarr_auto(r, &orig, &bv, &mut mm, &mut me, &mut has, &mut kept_b);
             (lb, rb)
         } else { (sub(self, l, &[lift, kl0, kl1, kli]), sub(self, r, &[lift, kl0, kl1, kli])) };
-        let mut frozen = frozen;
-        if auto { frozen = kept_b.clone(); }
+        let frozen: Vec<TmId> = if auto { kept_b.clone() } else { vec![] };
         {}
         let fnames: Vec<String> = (0..frozen.len()).map(|i| format!("!FZ{}", i)).collect();
         let mut ex2: Vec<(&str, TmId)> = extra.to_vec();
@@ -3592,7 +3588,7 @@ impl Checker {
                     let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws);
                     let mut sub = vec![]; let mut st2 = ws.clone(); let mut sn2 = std::collections::HashSet::new();
                     while let Some(x) = st2.pop() { if !sn2.insert(x) { continue; } sub.push(x); match self.st.tmd(x).clone() { Tm::Coh(_, a) | Tm::Sg(_, _, a) | Tm::MM(_, a) => st2.extend(a), _ => {} } }
-                    let skip = Ok::<String, std::env::VarError>(String::from("mf")).map(|x| x.split(',').any(|y| y == self.st.vars[v as usize].name)).unwrap_or(false);
+                    let skip = self.st.vars[v as usize].name == "mf";
                     if !skip && sub.iter().any(|x| *x == p || *x == q || *x == rr) && !vatoms.contains(&t) {
                         vnames.push(format!("%{}", self.st.vars[v as usize].name)); vatoms.push(t);
                     }

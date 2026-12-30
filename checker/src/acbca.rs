@@ -1501,9 +1501,8 @@ impl Checker {
                                                     for (bb, tau) in taus {
                                                         if lktaus.contains(&tau) { continue; }
                                                         let n = self.cone_check(bb)?;
-                                                        let jsel: Option<usize> = Some(String::from("1")).and_then(|x| x.parse().ok());
-                                                        for j in 1..n {
-                                                            if jsel.map_or(false, |q| q != j) { continue; }
+                                                                                                                for j in 1..n {
+                                                            if j != 1 { continue; }
                                                             let r: R<(TmId, TmId)> = (|| {
                                                                 let beta = self.cone_beta_eq(bb, &tau, j)?;
                                                                 let (ls, d) = self.etr_parts(beta)?;
@@ -1596,9 +1595,7 @@ impl Checker {
                                                                 let mut exw = ex.clone();
                                                                 {
                                                                     let Tm::Coh(_, ia) = self.st.tmd(ikf).clone() else { return Err("IKM".into()) };
-                                                                    let skip: Vec<usize> = String::from("x").split(',').filter_map(|x| x.parse().ok()).collect();
-                                                                    let nocoh = String::from("x").contains("coh");
-                                                                    for (ix, t) in ia.iter().enumerate() { if skip.contains(&ix) { continue; } if nocoh && matches!(self.st.tmd(*t), Tm::Coh(..)) { (); continue; } if !exw.iter().any(|e| e.1 == *t) { exw.push((Box::leak(format!("!G{}", ix).into_boxed_str()), *t)); } }
+                                                                                                                                                                                                            for (ix, t) in ia.iter().enumerate() { if !exw.iter().any(|e| e.1 == *t) { exw.push((Box::leak(format!("!G{}", ix).into_boxed_str()), *t)); } }
                                                                 }
                                                                 {
                                                                     let mut occ = std::collections::HashSet::new();
@@ -7347,12 +7344,11 @@ impl Checker {
                 let h2l = { let t = self.mf_etr(hk, r0)?; self.mf_etr(epn, t)? };
                 let h2r = self.mf_etr(bb, kgbl)?;
                 let mut ex2h = ex1.clone();
-                { let spec = String::from("99");
+                {
                     let Tm::Coh(_, ga) = self.st.tmd(kgbl).clone() else { return Err("KGB".into()) };
                     let islt = self.abc_hname(kgbl).map(|h| h.starts_with("abc_kgb_lt")).unwrap_or(false);
                     let nk = if islt { 30 } else { 26 };
                     let ng = ga.len() - nk;
-                    let skip: Vec<usize> = spec.split(',').filter_map(|x| x.parse::<usize>().ok()).collect();
                     for jj in 0..nk {
                         let x = ga[ng + jj];
                         if ex2h.iter().any(|e| e.1 == x) { continue; }
@@ -7362,8 +7358,7 @@ impl Checker {
                         if islt && jj == 19 { let (_, _, rr) = self.eq_ends(x)?; if let Ok((w_, t_)) = self.etr_parts(rr) { ex2h.push(("!AKW".into(), w_)); ex2h.push(("!AKT".into(), t_)); } }
                          if islt && (16..20).contains(&jj) { ex2h.push((format!("!g{}", jj + 100), x)); continue; }
                         let j = if islt && jj >= 20 { jj - 4 } else { jj };
-                        let gf: Vec<usize> = String::from("18,19").split(',').filter_map(|x| x.parse::<usize>().ok()).collect();
-                        if ((16..=19).contains(&j) && !gf.contains(&j)) || skip.contains(&j) { ex2h.push((format!("V{}", j), x)); } else { ex2h.push((format!("!g{}", j), x)); }
+                        if (16..=17).contains(&j) { ex2h.push((format!("V{}", j), x)); } else { ex2h.push((format!("!g{}", j), x)); }
                     }
                 }
                 let h2 = run(self, "H2", h2l, h2r, ex2h.clone());
@@ -7867,13 +7862,13 @@ impl Checker {
             let mut st: Vec<TmId> = vec![gl_, gr_];
             for e in &ex { st.push(e.1); if let Ok(t) = self.infer(e.1) { let mut ws = vec![]; self.tms_in_ty_c(t, &mut ws); st.extend(ws); } }
             let mut seen = std::collections::HashSet::new();
-            let skip: Vec<String> = String::from("lst(,(B/").split(',').map(|x| x.to_string()).collect();
             while let Some(t) = st.pop() {
                 if !seen.insert(t) { continue; }
                 if let Ok(ty) = self.infer(t) {
                     if matches!(self.st.tyd(ty), Ty::Star) && !matches!(self.st.tmd(t), Tm::Var(_)) && !found.contains(&t) {
                         let p_ = self.ppr(t);
-                        if !skip.iter().any(|x| !x.is_empty() && p_.starts_with(x.as_str())) { found.push(t); }
+                        // lists and residuals by B stay inside the atoms around them
+                        if !p_.starts_with("lst(") && !p_.starts_with("(B/") { found.push(t); }
                     }
                 }
                 match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
@@ -8383,9 +8378,9 @@ impl Checker {
                                                     for (bb, tau) in taus {
                                                         if lktaus.contains(&tau) { continue; }
                                                         let n = self.cone_check(bb)?;
-                                                        let jsel: Option<usize> = Some(if y { 2 } else { 1 });
+                                                        let jsel = if y { 2 } else { 1 };
                                                         for j in 1..n {
-                                                            if jsel.map_or(false, |q| q != j) { continue; }
+                                                            if j != jsel { continue; }
                                                             let r: R<(TmId, TmId)> = (|| {
                                                                 let beta = self.cone_beta_eq(bb, &tau, j)?;
                                                                 let (ls, d) = self.etr_parts(beta)?;
@@ -8526,10 +8521,8 @@ impl Checker {
         if qa1 != qb1 || qa2 != qb2 { return Err(format!("Kθy: Q and IKYA are not parallel: {} {}", qa1 == qb1, qa2 == qb2)); }
         {}
         let mut ex: Vec<(String, TmId)> = base.to_vec();
-        let keep: Vec<usize> = String::from("all").split(',').filter_map(|x| x.parse().ok()).collect();
-        let all = true;
         {
-        for (ix, t) in ia.iter().enumerate() { if (all || keep.contains(&ix)) && ix != n + 15 && ix != n + 14 && !ex.iter().any(|e| e.1 == *t) { ex.push((format!("i{}", ix), *t)); } }
+        for (ix, t) in ia.iter().enumerate() { if ix != n + 15 && ix != n + 14 && !ex.iter().any(|e| e.1 == *t) { ex.push((format!("i{}", ix), *t)); } }
         }
         let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
         let z = match self.rt_gen_auto(yr, yi, &exr) {
@@ -8823,13 +8816,13 @@ impl Checker {
                                                             let (_, fx, fy) = self.eq_ends(*f)?;
                                                             if !(i + 1 < kf0.len() && fx != fy && !ex2h.iter().any(|e| e.1 == *f)) { continue; }
                                                             let nlast = kf0.len() - 2;
-                                                            for (k_, e) in [("s", fx), ("t", fy)] { if i == nlast && k_ == "t" { continue; } if String::from("").split(',').any(|x| x == format!("{}{}", i, k_)) { continue; } if !matches!(self.st.tmd(e), Tm::Var(_)) && !ex2h.iter().any(|q| q.1 == e) { ex2h.push((format!("!kf{}{}", i, k_), e)); } }
+                                                            for (k_, e) in [("s", fx), ("t", fy)] { if i == nlast && k_ == "t" { continue; } if !matches!(self.st.tmd(e), Tm::Var(_)) && !ex2h.iter().any(|q| q.1 == e) { ex2h.push((format!("!kf{}{}", i, k_), e)); } }
                                                             ();
                                                             ex2h.push((format!("!kf{}", i), *f));
                                                         }
                                                     }
                                                 }
-                                                let h1 = if h1.is_err() { run(self, "H1b", pp, h1r, { let unf: Vec<String> = String::from("").split(',').map(|x| format!("!g{}", x)).collect(); let dropg: Vec<String> = String::from("!g18").split(',').map(|x| x.to_string()).collect(); let mut v: Vec<(String, TmId)> = ex2h.iter().filter(|x| !dropg.contains(&x.0)).map(|x| if unf.contains(&x.0) { (format!("V{}", &x.0[2..]), x.1) } else { x.clone() }).collect(); v.extend(h1f.iter().cloned()); v.extend(h1bf.iter().cloned()); v }) } else { h1 };
+                                                let h1 = if h1.is_err() { run(self, "H1b", pp, h1r, { let unf: Vec<String> = vec!["!g".to_string()]; let dropg: Vec<String> = vec!["!g18".to_string()]; let mut v: Vec<(String, TmId)> = ex2h.iter().filter(|x| !dropg.contains(&x.0)).map(|x| if unf.contains(&x.0) { (format!("V{}", &x.0[2..]), x.1) } else { x.clone() }).collect(); v.extend(h1f.iter().cloned()); v.extend(h1bf.iter().cloned()); v }) } else { h1 };
                                                 {}
                                                 let hx = hcw(self, y1, ee)?;
                                                 let dl = self.mf_etr(epm, hx)?;

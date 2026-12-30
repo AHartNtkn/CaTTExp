@@ -66,9 +66,12 @@ fn real_main() -> i32 {
     let quiet = args.iter().any(|a| a == "--quiet");
     let md = args.iter().any(|a| a == "--md");
     let rocq_out = args.iter().position(|a| a == "--rocq").and_then(|i| args.get(i + 1).cloned());
+    // files that do not stand alone (they need their importer's definitions):
+    // their lets are exported by each file that imports them (S176)
+    let rocq_imp: Vec<String> = args.iter().position(|a| a == "--rocq-imported-lets").and_then(|i| args.get(i + 1)).map(|x| x.split(',').map(|y| format!("{}:", y)).collect()).unwrap_or_default();
     let mut rexport = rexport::RExport::default();
     let mut all_ok = true;
-    for f in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && args[*i - 1] == "--rocq")).map(|(_, a)| a) {
+    for f in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--rocq" || args[*i - 1] == "--rocq-imported-lets"))).map(|(_, a)| a) {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new();
         el.lint = args.iter().any(|a| a == "--lint-marks");
@@ -104,13 +107,15 @@ fn real_main() -> i32 {
         if rocq_out.is_some() {
             rexport.begin_file();
             // a let is exported by its own file only (S174): an importing file
-            // would check its body again
+            // would check its body again. The lets of a file named by
+            // --rocq-imported-lets are exported by each importer instead
             let own = format!("{}:", std::path::Path::new(f).file_name().map_or(String::new(), |x| x.to_string_lossy().into_owned()));
             for (label, vs, a, w) in el.checks.clone() {
-                if el.let_labels.contains(&label) && !label.starts_with(&own) {
+                if el.let_labels.contains(&label) && !label.starts_with(&own) && !rocq_imp.iter().any(|p| label.starts_with(p)) {
                     continue;
                 }
                 let n0 = rexport.accepted;
+                set_datum(&mut el, &label);
                 rexport.check(&mut el.ck, &label, &vs, a, w);
                 if el.let_labels.contains(&label) {
                     rexport.lets += 1;
@@ -118,8 +123,10 @@ fn real_main() -> i32 {
                 }
             }
             for (label, vs, a, w) in el.rejected.clone() {
+                set_datum(&mut el, &label);
                 rexport.reject(&mut el.ck, &label, &vs, a, w);
             }
+            set_datum(&mut el, "");
             let mut hs: Vec<_> = el.ck.heads.keys().copied().collect();
             hs.sort();
             // a refused user coherence whose context and type equal an
@@ -319,4 +326,13 @@ fn serve() -> i32 {
         let _ = out.flush();
     }
     0
+}
+
+/// the grpd₁ data that the item had when it was checked, for its export (S176)
+fn set_datum(el: &mut elab::Elab, label: &str) {
+    let d = el.item_datum.get(label).cloned().unwrap_or_default();
+    if d != el.ck.grpd_datum {
+        el.ck.grpd_datum = d;
+        el.ck.clear_inv_memos();
+    }
 }

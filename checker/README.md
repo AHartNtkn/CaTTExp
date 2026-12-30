@@ -156,8 +156,8 @@ legs in another order than on the sheet.
   registers, whose types have to be those of the datum (ℕ: vignette 184). Every use of a
   filler is a term derived from the datum, above level 0 by registered T-cum
   lemmas (K24), and the kernel checks its type. Not built, so refused (S94):
-  Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t with an
-  interchanger among its cells, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
+  Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
+  dimension above 3 with an interchanger among its cells, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
   gaps, a datum for an initial model other than ℕ, or for ℕ in a file that does not
   import vignette 184,
   T-lim at n ≥ 1, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A

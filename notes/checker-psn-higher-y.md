@@ -25,8 +25,11 @@ Let t be a composite of dimension k ≥ 3 whose k-cells x₁, …, x_r are pseud
 
 Doing the k-cells one at a time matters. For two cells side by side, step 2 on the whole of t would leave two choices at the other cell, and the coherence rule refuses such a type.
 
+**Interchangers in t** (`rows3`, `interchanger_inv`). For 2-cells b, c, y ⊗ (b ⊗ c) is (y ⊗ b) ⊗ c, and y ⊗ b is invertible when b is pseudo. When b ⊗ c is one of several 3-cells of t, each part is a coherence between the 2-cells that it changes, whiskered by the 2-cells before and after them.
+
+**A coherence written over y and the separate cells of t** (`shape_of`). With y and its ends put to identities, the part f ◃ t in the boundary of the coherence is t itself. So t is read off the coherence, for y of dimension 2 or 3, between maps with one input.
+
 ## What is left
 
 - **y of dimension 4 and up.** Steps 2 to 4 of the construction for dimension 3 are the same. Step 1 needs the names of a cell one level up, and M := [P, Q, R] has no form for R of dimension above 2. This is the cube of [checker-use1-higher-levels.md](checker-use1-higher-levels.md), section "Level 3 and up", which use₁ at level 3 needs too.
-- **An interchanger in t.** For t = b ⊗ c with 2-cells b, c, y ⊗ (b ⊗ c) is (y ⊗ b) ⊗ c, and it is built when b or c is pseudo (`interchanger_inv`). It is refused when b ⊗ c is one of several cells of t, or b or c has higher dimension, unless t is invertible already.
-- **A coherence written over y of dimension 3 and several cells of t.** For an arrow y between maps with one input it is built (`several_inv`): with y := 1 the part f ◃ t of its source gives the ends of t. For y of dimension 3 it is refused when t is not one variable of its context, while the same cell written with t as one argument is accepted.
+- **Interchangers of dimension 4 and up.** For b ⊗ c with b, c of higher dimension, where only b is pseudo, y ⊗ (b ⊗ c) is (y ⊗ b) ⊗ c, and that needs the Gray cell of a cell y ⊗ b of dimension 4 or more with c as a term. It is the same missing piece as for y of dimension 4 and up. With c pseudo, b ⊗ c is invertible for b of dimension 2 or 3, and nothing more is needed.

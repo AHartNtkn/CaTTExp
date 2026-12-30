@@ -8,21 +8,58 @@ Definition drop_var (y n : nat) : nat := if n <=? y then n else n - 1.
 Definition misses_b (y : nat) (u : tm) : bool := eqtm (ren (skip y) (ren (drop_var y) u)) u &&
   (* u = var y would survive the round trip only if skip fixed y, which it does not *) true.
 Definition mem (x : nat) := existsb (Nat.eqb x).
-Definition try_step (D : list ty) (st : state) : option state :=
-  let T := map (fun x => (x, now D st x)) (rest st) in
-  let eqs := filter (fun p => match snd p with cell Eq _ _ _ _ => true | _ => false end) T in
+Definition contraction_equations D st :=
+  filter (fun p => match snd p with cell Eq _ _ _ _ => true | _ => false end)
+    (map (fun x => (x, now D st x)) (rest st)).
+Definition maximal_contraction_equations D st :=
+  let eqs := contraction_equations D st in
   let top := fold_right (fun p n => Nat.max (contraction_dimension (snd p)) n) 0 eqs in
-  let good y u := mem y (rest st) && misses_b y u && match u with var z => y <? z | _ => true end in
-  let go c y u g B := State (fun x => sub (fun n => if n =? y then u else if n =? c then refl_at g B u else var n) (kappa st x)) (without c y (rest st)) in
-  fold_right (fun p r => match p with
-    | (c, cell Eq g B l r') => if contraction_dimension (snd p) =? top then
-        match r' with var y => if good y l then Some (go c y l g B) else match l with var y => if good y r' then Some (go c y r' g B) else r | _ => r end
-        | _ => match l with var y => if good y r' then Some (go c y r' g B) else r | _ => r end end else r
-    | _ => r end) None eqs.
+  filter (fun p => contraction_dimension (snd p) =? top) eqs.
+Definition contract_endpoint st c g B endpoint u : option state :=
+  match endpoint with
+  | var y =>
+      if mem y (rest st) && misses_b y u && match u with var z => y <? z | _ => true end then
+        Some (State (fun x => sub (fun n => if n =? y then u else
+          if n =? c then refl_at g B u else var n) (kappa st x)) (without c y (rest st)))
+      else None
+  | _ => None
+  end.
+Definition try_step D st : option state :=
+  fold_right (fun p fallback =>
+    match p with
+    | (c, cell Eq g B l r) =>
+        match contract_endpoint st c g B r l with
+        | Some out => Some out
+        | None =>
+            match contract_endpoint st c g B l r with
+            | Some out => Some out
+            | None => fallback
+            end
+        end
+    | _ => fallback
+    end) None (maximal_contraction_equations D st).
+Definition contraction_steps D st : list state :=
+  let as_list o := match o with Some out => [out] | None => [] end in
+  flat_map (fun p => match p with
+    | (c, cell Eq g B l r) =>
+        as_list (contract_endpoint st c g B r l) ++ as_list (contract_endpoint st c g B l r)
+    | _ => []
+    end) (maximal_contraction_equations D st).
+Definition no_equalities_b D st :=
+  forallb (fun x => match now D st x with cell Eq _ _ _ _ => false | _ => true end) (rest st).
 Fixpoint run_ct (n : nat) (D : list ty) (st : state) : option state := match n with 0 => None | S n =>
   match try_step D st with Some st' => run_ct n D st'
-  | None => if forallb (fun x => match now D st x with cell Eq _ _ _ _ => false | _ => true end) (rest st) then Some st else None end end.
+  | None => if no_equalities_b D st then Some st else None end end.
 Definition contract (D : list ty) : option state := run_ct (S (length D)) D (State var (seq 0 (length D))).
+
+Fixpoint run_ct_all fuel D st : list state :=
+  match fuel with
+  | 0 => []
+  | S fuel =>
+      if no_equalities_b D st then [st]
+      else flat_map (run_ct_all fuel D) (contraction_steps D st)
+  end.
+Definition contract_all D := run_ct_all (S (length D)) D (State var (seq 0 (length D))).
 
 (* ** Pasting contexts: the tree is found from its root *)
 Section Tree.
@@ -65,6 +102,9 @@ End Tree.
 
 Definition pasting_b (D : look) (xs : list nat) : bool :=
   is_pasting (map (fun x => (x, D x)) xs).
+
+Definition ct_all (D : list ty) : list state :=
+  filter (fun st => pasting_b (now D st) (rest st)) (contract_all D).
 
 (* All inputs must be variables, in their given order. *)
 Fixpoint names (Xs : list tm) : option (list nat) := match Xs with

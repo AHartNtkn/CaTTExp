@@ -24,24 +24,24 @@ type R<T> = Result<T, String>;
 /// the pieces of Λ on cells into a cone, for its β
 pub(crate) struct LamcParts {
     pub(crate) phi: TmId,
-    c: Vec<TmId>,
-    c2: Vec<TmId>,
-    ci: TmId,
+    pub(crate) c: Vec<TmId>,
+    pub(crate) c2: Vec<TmId>,
+    pub(crate) ci: TmId,
     pub(crate) kap: Vec<TmId>,
-    us: Vec<(TmId, TmId)>,
-    steps: Vec<Vec<[TmId; 5]>>,
+    pub(crate) us: Vec<(TmId, TmId)>,
+    pub(crate) steps: Vec<Vec<[TmId; 5]>>,
     #[allow(dead_code)]
-    es: Vec<Vec<TmId>>,
-    icar: TmId,
-    tcar: TmId,
+    pub(crate) es: Vec<Vec<TmId>>,
+    pub(crate) icar: TmId,
+    pub(crate) tcar: TmId,
     pub(crate) um: TmId,
-    ii: TmId,
-    iws: Vec<TmId>,
+    pub(crate) ii: TmId,
+    pub(crate) iws: Vec<TmId>,
     pub(crate) ws: Vec<TmId>,
-    l2: TmId,
+    pub(crate) l2: TmId,
     pub(crate) lt: Vec<TmId>,
     pub(crate) p: Vec<TmId>,
-    bi: BrepId,
+    pub(crate) bi: BrepId,
 }
 
 impl Checker {
@@ -406,7 +406,7 @@ impl Checker {
     }
 
     /// A1 : ((L ∘ u)[z]) ; pa ≡ u[z] ; (L ; pa)
-    fn cone_a1(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z: TmId, l: TmId, pa: TmId) -> R<TmId> {
+    pub(crate) fn cone_a1(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z: TmId, l: TmId, pa: TmId) -> R<TmId> {
         let n = vs.len();
         let h = self.cone_gen_head(&format!("A1_{}", n), &mut |ck, g| {
             let (v, _, t0, u, z) = Checker::cone_vjz(ck, g, n);
@@ -433,7 +433,7 @@ impl Checker {
     }
 
     /// A2 : u[z] ; g ≡ (g ∘ u)[z]
-    fn cone_a2(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z: TmId, gm: TmId) -> R<TmId> {
+    pub(crate) fn cone_a2(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z: TmId, gm: TmId) -> R<TmId> {
         let n = vs.len();
         let h = self.cone_gen_head(&format!("A2_{}", n), &mut |ck, g| {
             let (v, _, t0, u, z) = Checker::cone_vjz(ck, g, n);
@@ -454,7 +454,7 @@ impl Checker {
     }
 
     /// apm : u[z] ≡ u′[z] from w : u ≡ u′, u, u′ : (V, J ▸ A)
-    fn cone_apm(&mut self, vs: &[TmId], jj: TmId, z: TmId, w: TmId) -> R<TmId> {
+    pub(crate) fn cone_apm(&mut self, vs: &[TmId], jj: TmId, z: TmId, w: TmId) -> R<TmId> {
         let n = vs.len();
         let h = self.cone_gen_head(&format!("apm_{}", n), &mut |ck, g| {
             let star = ck.st.star;
@@ -797,7 +797,7 @@ impl Checker {
     }
 
     /// C6 : mv(y, a, b) ≡ mv(y, a₂, b₂) from p : a ≡ a₂, q : b ≡ b₂
-    fn cone_c6(&mut self, y: TmId, p: TmId, q: TmId) -> R<TmId> {
+    pub(crate) fn cone_c6(&mut self, y: TmId, p: TmId, q: TmId) -> R<TmId> {
         let (v, aa, f, gg) = self.cone_cell_ends(y)?;
         let pt = self.infer(p)?;
         let Ty::Eqv(_, a, a2) = self.st.tyd(pt).clone() else { return Err("internal: cone_c6".into()) };
@@ -903,7 +903,7 @@ impl Checker {
     }
 
     /// C8 : apl(k⁻¹, pa) ≡ apl(k, pa)⁻¹
-    fn cone_c8(&mut self, k: TmId, pa: TmId) -> R<TmId> {
+    pub(crate) fn cone_c8(&mut self, k: TmId, pa: TmId) -> R<TmId> {
         let kt = self.infer(k)?;
         let Ty::Eqv(mt, f, f2) = self.st.tyd(kt).clone() else { return Err("internal: cone_c8".into()) };
         let (_, v, l) = self.arr_parts(mt, "cone")?;
@@ -933,7 +933,7 @@ impl Checker {
     }
 
     /// C9 : from L : c⁻¹ ; e ≡ E, c⁻¹ ≡ E ; e⁻¹
-    fn cone_c9(&mut self, c: TmId, e: TmId, ee: TmId, lk: TmId) -> R<TmId> {
+    pub(crate) fn cone_c9(&mut self, c: TmId, e: TmId, ee: TmId, lk: TmId) -> R<TmId> {
         let ct = self.infer(c)?;
         let Ty::Eqv(mt, n, p) = self.st.tyd(ct).clone() else { return Err("internal: cone_c9".into()) };
         let (_, x, y) = self.arr_parts(mt, "cone")?;
@@ -968,7 +968,7 @@ impl Checker {
     }
 
     /// C11 : E ; refl ≡ E
-    fn cone_c11(&mut self, ee: TmId) -> R<TmId> {
+    pub(crate) fn cone_c11(&mut self, ee: TmId) -> R<TmId> {
         let et = self.infer(ee)?;
         let Ty::Eqv(mt, p, q) = self.st.tyd(et).clone() else { return Err("internal: cone_c11".into()) };
         let (_, x, y) = self.arr_parts(mt, "cone")?;
@@ -1404,55 +1404,6 @@ impl Checker {
         Ok(gg)
     }
 
-    /// (T-lim) built at a cone, n = −2, −1 (K24): the filler u → v over
-    /// P₁(L) is η⁻¹ ; Λ(β′ ; ([u ; π_j, v ; π_j] ◃ f_j) ; β) ; η, and at n = −2
-    /// the centre is [ctr_j]
-    pub(crate) fn cone_lim_built(&mut self, b: BrepId, c: TmId, n: i32) -> R<(TmId, Option<TmId>)> {
-        let legs = self.cone_legs(b).ok_or("internal")?;
-        let (p1, u, v) = self.pn(c, 1)?;
-        let (mut cu, mut cv, mut ms, mut ctrs) = (vec![], vec![], vec![], vec![]);
-        for (j, &th) in legs.iter().enumerate() {
-            let (fj, ctj) = self.trunc_witness(th, n)?;
-            if n == -2 {
-                ctrs.push(ctj.ok_or("internal: no centre")?);
-            }
-            let pj = self.st.tm(Tm::Sg(SgK::Up(j as u32 + 1), b, vec![]));
-            let uj = self.comp(u, pj)?;
-            let vj = self.comp(v, pj)?;
-            let (pj1, _, _) = self.pn(th, 1)?;
-            let bj = match self.st.tmd(pj1) {
-                Tm::Sg(SgK::Car(0), bj, _) => *bj,
-                _ => return Err("internal: P₁ of a leg".into()),
-            };
-            let sg = vec![p1, uj, vj];
-            let lamj = self.st.tm(Tm::Sg(SgK::Lift(0), bj, sg.clone()));
-            let ex = self.cone_beta_eq(bj, &sg, 1)?;
-            let exs = self.esym1(ex)?;
-            let bx = self.coh_abs(exs)?;
-            let ey = self.cone_beta_eq(bj, &sg, 2)?;
-            let by = self.coh_abs(ey)?;
-            let wf = self.whisk_l(lamj, fj)?;
-            let m1 = self.comp(wf, by)?;
-            ms.push(self.comp(bx, m1)?);
-            cu.push(uj);
-            cv.push(vj);
-        }
-        let lc = self.cone_lamc(b, p1, &cu, &cv, &ms)?;
-        let e0 = self.eta_s(b, true, u)?;
-        let e1 = self.eta_s(b, false, v)?;
-        let t1 = self.comp(lc, e1)?;
-        let f = self.comp(e0, t1)?;
-        let ct = if n == -2 {
-            let t = self.top_obj();
-            let mut sg = vec![t];
-            sg.extend(ctrs);
-            Some(self.st.tm(Tm::Sg(SgK::Lift(0), b, sg)))
-        } else {
-            None
-        };
-        Ok((f, ct))
-    }
-
     // ---------------------------------------------------------------
     // LamCU, betaCU and etaTri at a cone: Λ on cells between any maps
 
@@ -1489,7 +1440,7 @@ impl Checker {
     }
 
     /// C17 : apl(a ; b, pa) ≡ apl(a, pa) ; apl(b, pa)
-    fn cone_c17(&mut self, a: TmId, b: TmId, pa: TmId) -> R<TmId> {
+    pub(crate) fn cone_c17(&mut self, a: TmId, b: TmId, pa: TmId) -> R<TmId> {
         let at = self.infer(a)?;
         let Ty::Eqv(mt, f, f1) = self.st.tyd(at).clone() else { return Err("internal: cone_c17".into()) };
         let f2 = self.eq_rhs(b)?;
@@ -1525,7 +1476,7 @@ impl Checker {
 
     /// from L : c⁻¹ ; e ≡ refl, c ≡ e (c, e : n ≡ p):
     /// c ≡ c ; refl ≡ c ; (c⁻¹ ; e) ≡ e   (C11, C21 at L⁻¹, C22)
-    fn cone_c16(&mut self, c: TmId, e: TmId, lk: TmId) -> R<TmId> {
+    pub(crate) fn cone_c16(&mut self, c: TmId, e: TmId, lk: TmId) -> R<TmId> {
         let c11 = self.cone_c11(c)?;
         let a = self.cone_esym(c11)?;
         let ls = self.cone_esym(lk)?;
@@ -1597,7 +1548,7 @@ impl Checker {
     }
 
     /// C19 : a ; b ≡ E from P : a ≡ E ; e⁻¹ and R : b ≡ e
-    fn cone_c19(&mut self, pp: TmId, rr: TmId) -> R<TmId> {
+    pub(crate) fn cone_c19(&mut self, pp: TmId, rr: TmId) -> R<TmId> {
         let pt = self.infer(pp)?;
         let Ty::Eqv(at, a, ee_es) = self.st.tyd(pt).clone() else { return Err("internal: cone_c19".into()) };
         let Ty::Eqv(mt, p, n) = self.st.tyd(at).clone() else { return Err("internal: cone_c19".into()) };
@@ -1642,7 +1593,7 @@ impl Checker {
     }
 
     /// apl(η_u, π_j) ≡ e_j(u ; π⃗), from Lk at e⃗ := refl
-    fn cone_eta_leg(&mut self, b: BrepId, u: TmId, j: usize) -> R<(TmId, TmId)> {
+    pub(crate) fn cone_eta_leg(&mut self, b: BrepId, u: TmId, j: usize) -> R<(TmId, TmId)> {
         let n = self.cone_check(b)?;
         let (_, ups) = self.cone_lifts(b, &[], n);
         let (_, w, _) = { let t = self.infer(u)?; self.arr_parts(t, "cone")? };
@@ -1663,7 +1614,7 @@ impl Checker {
 
     /// Λ on cells between u, v : V → L, from m_j : u ; π_j → v ; π_j, and
     /// the parts for its β
-    fn cone_lamcu_parts(&mut self, b: BrepId, u: TmId, v: TmId, m: &[TmId]) -> R<(TmId, LamcParts, TmId, TmId)> {
+    pub(crate) fn cone_lamcu_parts(&mut self, b: BrepId, u: TmId, v: TmId, m: &[TmId]) -> R<(TmId, LamcParts, TmId, TmId)> {
         let n = self.cone_check(b)?;
         let (_, ups) = self.cone_lifts(b, &[], n);
         let (_, w, _) = { let t = self.infer(u)?; self.arr_parts(t, "Λ on cells")? };
@@ -1726,7 +1677,7 @@ impl Checker {
     }
 
     /// the chain Q : mv(σ[i] ▹ π_j, E₀, E₁) ≡ m_j, with σ[i] ▹ π_j and E₀, E₁
-    fn cone_q(&mut self, b: BrepId, lp: &LamcParts, m: &[TmId], j: usize) -> R<(TmId, TmId, TmId, TmId)> {
+    pub(crate) fn cone_q(&mut self, b: BrepId, lp: &LamcParts, m: &[TmId], j: usize) -> R<(TmId, TmId, TmId, TmId)> {
         let jj = j - 1;
         let pij = self.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![]));
         let x0 = self.st.tm(Tm::Sg(SgK::Up(1), lp.bi, vec![]));
@@ -1815,7 +1766,7 @@ impl Checker {
     }
 
     /// C15 : |x| ≡ |y| from r : x ≡ y
-    fn cone_c15(&mut self, r: TmId) -> R<TmId> {
+    pub(crate) fn cone_c15(&mut self, r: TmId) -> R<TmId> {
         let rt = self.infer(r)?;
         let Ty::Eqv(et, x, y) = self.st.tyd(rt).clone() else { return Err("internal: cone_c15".into()) };
         let Ty::Eqv(mt, f, f2) = self.st.tyd(et).clone() else { return Err("internal: cone_c15".into()) };

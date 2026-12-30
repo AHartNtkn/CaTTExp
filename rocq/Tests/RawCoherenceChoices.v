@@ -1,6 +1,6 @@
 (* Raw coherence annotations can have distinct values after contraction. *)
-From CaTTExp.Checker Require Import Decide.
-From CaTTExp.Facts Require Import CoherenceSound.
+From CaTTExp.Checker Require Import Check CoherenceChoices.
+From CaTTExp.Facts Require Import CoherenceDecision CoherenceSound.
 From CaTTExp.Kernel Require Import Rules Scope.
 From Stdlib Require Import Lia.
 Import ListNotations.
@@ -32,6 +32,9 @@ Local Definition names := rest after_zero.
 Local Definition map_type := maps [var 3] (var 4).
 Local Definition term := coh raw_context map_type (map var [0; 1; 2; 3; 4]).
 Local Definition equality := cell Eq 0 star term (var 4).
+
+Example raw_ct_lists_both : ct_all raw_context = [after_zero; after_one_then_zero].
+Proof. reflexivity. Qed.
 
 Local Lemma alternative_contraction : ct raw_context after_one_then_zero.
 Proof.
@@ -95,7 +98,7 @@ Proof.
     intro same. apply Permutation_length_1_inv in same. discriminate.
 Qed.
 
-Example raw_sc_holds_but_checker_refuses :
+Example raw_sc_holds_but_deterministic_search_refuses :
   NoDup names /\ pasting ambient names /\ scoped_ctx 0 raw_context /\
   operation_free_ty equality /\ SC ambient names equality /\
   forall fuel, one fuel ambient names equality = None.
@@ -114,6 +117,26 @@ Proof.
   - intros [|[|[|fuel]]]; reflexivity.
 Qed.
 
+Example raw_sc_all_choices_accepts : raw_sc_b ambient names equality = true.
+Proof. reflexivity. Qed.
+
+Example raw_sc_all_choices_certifies : SC ambient names equality.
+Proof.
+  destruct ambient_pasting as [distinct pasted].
+  now apply (raw_sc_b_spec ambient names equality distinct pasted).
+Qed.
+
+Example raw_sc_all_choices_refuses :
+  raw_sc_b ambient names (cell Eq 0 star term (var 3)) = false.
+Proof. reflexivity. Qed.
+
+Definition live_raw_coherence_judgment := j_side (s_coherent raw_context equality).
+
+Example live_coherence_uses_the_alternative :
+  coherent_b 60 raw_context equality = false /\
+  side_b_at 60 (s_coherent raw_context equality) = true.
+Proof. split; reflexivity. Qed.
+
 Example raw_annotation_is_unformed Σ : ~ derivable Σ (j_ctx raw_context).
 Proof.
   unfold raw_context. intros formed.
@@ -128,5 +151,5 @@ Proof.
 Qed.
 
 Print Assumptions raw_values_need_not_agree.
-Print Assumptions raw_sc_holds_but_checker_refuses.
+Print Assumptions raw_sc_holds_but_deterministic_search_refuses.
 Print Assumptions raw_annotation_is_unformed.

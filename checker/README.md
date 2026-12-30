@@ -136,8 +136,8 @@ legs in another order than on the sheet.
   are notation for the filler u₀ → v₀ over P_{max(n+2,1)}(C) and the centre
   derived from them (`fill_from_datum` in `src/check.rs`): at n = −1 and −2
   the filler is the underlying cell of a chain of cells of type ≡, so it is
-  invertible; at n = 0 it goes through β of P₂(C) at its arrow entries,
-  which the cones do not have yet, and is refused (S94);
+  invertible; at n = 0 too, since both arrows f, g of P₂(C) are ≡ to one
+  underlying cell (`tz_flat` in `src/tlimzero.rs`);
   `(e : Ps(t))` for the two entries of Inv(□_t), the sheet's `ps`, t : F → G
   between maps B → C; `(e : Mix(m))` for the two entries of Inv(□_m), the
   sheet's `mix(A|B)`, m : (A, B ▸ Z). They may stand in the context of a check, a
@@ -149,18 +149,19 @@ legs in another order than on the sheet.
   and η by their constructions, Λ on cells into a cone of legs from its
   legs (`src/laminv.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
-  map m is composed of (`src/ps.rs`, vignette 182), a multimap composite
+  map m is composed of (`src/ps.rs`, vignette 183), a multimap composite
   around one cell from that cell, and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
-  use from the argument: its Inv, its grpd₁ datum, its Inv(□) or its `Trunc` entries
-  (only from a variable's own entries at the same n so far). Every use of a
-  filler is a term: the one derived from the entries, or one built from it
-  (T-lim at n = −2, −1 for cones of objects; T-cum from registered lemmas,
-  K24), and the kernel checks its type. Not built, so refused (S94):
+  use from the argument: its Inv, its grpd₁ datum, its Inv(□) or its `Trunc` datum. For
+  n ≤ 0 that is a variable's own entries, raised to n by T-cum
+  (`src/trunccum.rs`), or at a cone of legs the datum built from the legs'
+  (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, vignette 182). Every use of a
+  filler is a term derived from the datum, above level 0 by registered T-cum
+  lemmas (K24), and the kernel checks its type. Not built, so refused (S94):
   Inv(□_t) for t, and Inv of y ⊗ t for y, of dimension above 2, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
   gaps, a datum for an object that is a former (ℕ, a limit with arrows),
-  T-lim at n ≥ 0, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
+  T-lim at n ≥ 1 and at limits with arrows, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,

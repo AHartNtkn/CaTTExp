@@ -314,6 +314,16 @@ Definition Thm7 : Prop :=
         st = State var (seq 0 (length D)) /\ Permutation (seq 0 (length D)) names /\
         contraction_presentation_order D st names /\ pasting (tyat D) names)).
 
+(* Thm 11. Decide kernel SC for every raw type over a pasting context.
+   The ambient list enumerates the distinct declaration names of the
+   context. A full context has domain seq 0 (length D), and contraction
+   only removes declarations from that domain. The comparison with
+   the free-structure interpretation of Def 8 remains open. *)
+Definition Thm11_kernel : Type :=
+  { decide : look -> list nat -> ty -> bool |
+    forall D xs A, NoDup xs -> pasting D xs ->
+      decide D xs A = true <-> SC D xs A }.
+
 (* Thm 13. In a checked registry, unfolding preserves every judgment.
    A bound of symbol_count means that only primitive operation identifiers
    occur anywhere in the raw judgment. *)

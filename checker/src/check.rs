@@ -2556,9 +2556,10 @@ impl Checker {
                 Ok((f, None))
             }
             _ => {
-                // n = 0 goes through β of P₂(C) at its arrow entries, which
-                // the cones do not have yet (item 4)
-                Err(format!("the filler of trunc {} is not derived from (s_C, ε_C) yet: it needs β of P_{}(C) at its arrow entries (S94, item 4)", n, n + 2))
+                if n > 0 {
+                    return Err(format!("the filler of trunc {} is not derived from (s_C, ε_C) yet (S94)", n));
+                }
+                Ok((self.tz_fill(c, s, e)?, None))
             }
         }
     }
@@ -2650,17 +2651,23 @@ impl Checker {
                 let _ = m;
                 (f, if n == -2 { ct } else { None })
             }
-            Some(TrK::Lim) if n <= -1 && self.lim_built(c, n).is_some() => self.lim_built(c, n).unwrap(),
-            Some(k) if n >= 0 && self.cum_built(c, n).is_some() => (self.cum_built(c, n).unwrap(), None),
-            // S94 item 3: no witness atom. A derived trunc whose filler the
-            // producer cannot build is refused; take the filler as a visible
-            // assumption (a declared `trunc n` variable) instead
-            Some(k) => {
-                return Err(format!(
-                    "{} is {}-truncated only by a derived rule ({}) whose filler is not built; take the filler as an entry (t : Trunc(C, {})) instead",
-                    self.pp(c), n, match k { TrK::Cum => "T-cum without a registered lemma", TrK::Lim => "T-lim above level −1" }, n
-                ));
+            // derived: from the datum (s, ε) that (T-lim) and (T-cum) build,
+            // and above level 0 by the registered cumulativity lemmas. S94
+            // item 3: no witness atom. What cannot be built is refused; take
+            // it as a visible assumption (a `Trunc(C, n)` entry) instead
+            Some(_) if n <= 0 => {
+                let (s, e) = self.trunc_datum_of(c, n)?;
+                self.fill_from_datum(c, n, s, e)?
             }
+            Some(k) => match self.cum_built(c, n) {
+                Some(f) => (f, None),
+                None => {
+                    return Err(format!(
+                        "{} is {}-truncated only by a derived rule ({}) whose filler is not built; take the datum as an entry (t : Trunc(C, {})) instead",
+                        self.pp(c), n, match k { TrK::Cum => "T-cum without a registered lemma", TrK::Lim => "T-lim above level 0" }, n
+                    ));
+                }
+            },
         };
         let exp = self.fill_ty(c, n)?;
         let got = self.infer(r.0)?;
@@ -2676,42 +2683,52 @@ impl Checker {
         Ok(r)
     }
 
-    /// The datum (s_C, ε_C) of `trunc n` at C: the entries of a variable
-    /// with a `Trunc(C, n)` datum. Nothing else builds one yet (S94)
+    /// The datum (s_C, ε_C) of `trunc n` at C: a variable's own `Trunc` entry,
+    /// raised by (T-cum) up to level 0, or (T-lim) at a cone of legs, n ≤ 0
     pub fn trunc_datum_of(&mut self, c: TmId, n: i32) -> R<(TmId, TmId)> {
         if let Tm::Var(v) = self.st.tmd(c).clone() {
             if let Some((m, s, e)) = self.trunc_datum.get(&v).copied() {
-                if m == n {
+                if m <= n {
+                    // (T-cum), one level at a time
+                    let (mut s, mut e) = (s, e);
+                    for l in m..n {
+                        (s, e) = self.tc_up(c, l, s, e)?;
+                    }
                     return Ok((s, e));
                 }
             }
         }
-        Err(format!("the datum of trunc {} at {} is not built: only a `Trunc({}, {})` entry gives it so far (S94)", n, self.pp(c), self.pp(c), n))
+        // (T-lim), from the data of the legs
+        if let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(c).clone() {
+            if a.is_empty() {
+                if let Some(legs) = self.cone_legs(b) {
+                    let parts = legs.iter().map(|&l| self.trunc_datum_of(l, n)).collect::<R<Vec<_>>>()?;
+                    return self.tl_datum(c, n, &parts);
+                }
+            }
+        }
+        Err(format!("the datum of trunc {} at {} is not built: it comes from a `Trunc` entry of level ≤ {}, or at a limit without arrows from its legs (S94)", n, self.pp(c), n))
     }
 
-    /// (T-cum) built: the declared filler of a variable C at level d < n,
-    /// carried up level by level by the registered cumulativity lemmas
-    /// (the checked J-replacement, `trunc-definable.md` §3). None when C has
-    /// no declared filler or a level has no lemma (the witness atom stays).
+    /// (T-cum) above level 0: the filler of C at level 0 (or C's own at a
+    /// higher level), carried up level by level by the registered cumulativity
+    /// lemmas (the checked J-replacement, `trunc-definable.md` §3). None when a
+    /// level has no lemma or C has no datum at 0
     fn cum_built(&mut self, c: TmId, n: i32) -> Option<TmId> {
-        let declared = match self.st.tmd(c) {
-            Tm::Var(v) => {
-                let v = *v;
-                if !self.trunc_fill.contains_key(&v) {
-                    let (m, s, e) = self.trunc_datum.get(&v).copied()?;
-                    let (f, ct) = self.fill_from_datum(c, m, s, e).ok()?;
-                    self.trunc_fill.insert(v, (m, f, ct));
-                }
-                self.trunc_fill.get(&v).copied()
-            }
+        let own = match self.st.tmd(c) {
+            Tm::Var(v) => self.trunc_datum.get(v).copied().filter(|x| x.0 > 0),
             _ => None,
         };
-        let (d, f) = match declared {
-            Some((d, f, _)) => (d, f),
-            None => return None,
+        let (d, s, e) = match own {
+            Some(x) => x,
+            None => {
+                let (s, e) = self.trunc_datum_of(c, 0).ok()?;
+                (0, s, e)
+            }
         };
+        let f = self.fill_from_datum(c, d, s, e).ok()?.0;
         let mut w = f;
-        for l in std::cmp::max(d, -1)..n {
+        for l in d..n {
             let (cv, fv, body, dat) = self.trunc_cum.get(&l).copied()?;
             let mut s = HashMap::new();
             s.insert(cv, c);
@@ -2726,21 +2743,6 @@ impl Checker {
             w = self.st.subst_tm(body, &s, &mut memo);
         }
         Some(w)
-    }
-
-    /// (T-lim) built at n = −2, −1 for a limit L of a diagram with object
-    /// entries only (a product, ⊤): fill_L : π_x ⇒ π_y over P₁(L) is
-    /// η⁻¹ ; Λ on cells (m_j) ; η with m_j := β⁻¹ ; (Λ_j ◃ fill_{L_j}) ; β,
-    /// Λ_j := Λ(P₁(L_j); P₁(L); π_x ; π_j, π_y ; π_j), and ctr_L := Λ(ctr_{L_j})
-    /// at n = −2. None (the witness atom stays) for a diagram with arrows,
-    /// whose 3-cell components need fill-uniqueness one level up.
-    fn lim_built(&mut self, c: TmId, n: i32) -> Option<(TmId, Option<TmId>)> {
-        if let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(c).clone() {
-            if a.is_empty() && self.cone_legs(b).is_some() {
-                return self.cone_lim_built(b, c, n).ok();
-            }
-        }
-        None
     }
 
     /// Inv(t) is built: variables carry their entries (an `Inv(x)` datum),

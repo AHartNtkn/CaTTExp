@@ -858,6 +858,43 @@ impl Checker {
         self.inv_coh_rule(t)
     }
 
+    /// The pairs (j, k) for which the entries k, k + 1 of Δ are the two
+    /// entries of Inv of the entry j: c : u ≡ v and d : |c| ≡ x, for x : u → v
+    pub(crate) fn sig_inv_entries(&mut self, b: BrepId) -> R<Vec<(usize, usize)>> {
+        let (_, es) = self.sig_entries(b)?;
+        let mut out = vec![];
+        for k in 1..es.len().saturating_sub(1) {
+            let (Ty::Eqv(_, u, v), Ty::Eqv(_, ac, x)) = (self.st.tyd(es[k].ty).clone(), self.st.tyd(es[k + 1].ty).clone()) else { continue };
+            let Tm::BVar(0, j) = *self.st.tmd(x) else { continue };
+            let Ty::Arr(_, u2, v2) = self.st.tyd(es[j as usize].ty).clone() else { continue };
+            let is_c = match self.st.tmd(ac).clone() {
+                Tm::Coh(h, a) => self.st.head_named(h, &|n| n == "abs") && a.last().is_some_and(|&c| *self.st.tmd(c) == Tm::BVar(0, k as u32)),
+                _ => false,
+            };
+            if is_c && u == u2 && v == v2 {
+                out.push((j as usize, k));
+            }
+        }
+        Ok(out)
+    }
+
+    /// The data in Δ: `sig_inv_entries`, and (j, k) for a carrier j whose grpd₁
+    /// datum the entries k, k + 1 are
+    pub(crate) fn sig_data(&mut self, b: BrepId) -> R<Vec<(usize, usize)>> {
+        let mut out = self.sig_inv_entries(b)?;
+        let (_, es) = self.sig_entries(b)?;
+        let ups = self.sig_upsilon(b)?;
+        for j in (0..es.len()).filter(|&j| es[j].ty == self.st.star).collect::<Vec<_>>() {
+            let want = self.grpd1_datum_tys(ups[j], None)?;
+            for k in j + 1..es.len().saturating_sub(1) {
+                if self.st.open_ty(es[k].ty, &ups) == want && self.st.open_ty(es[k + 1].ty, &ups) == self.grpd1_datum_tys(ups[j], Some(ups[k]))? {
+                    out.push((j, k));
+                }
+            }
+        }
+        Ok(out)
+    }
+
     pub(crate) fn inv_coh_rule(&mut self, t: TmId) -> R<(TmId, TmId)> {
         match self.st.tmd(t).clone() {
             Tm::Var(v) => {
@@ -945,6 +982,15 @@ impl Checker {
                 None => Err("an opaque head whose body has no Inv".into()),
             },
             Tm::Des(..) => Err("an inverse projection (gone)".into()),
+            // a universal cell whose signature has the two entries of its Inv
+            Tm::Sg(SgK::Up(j), b, a) => match self.sig_inv_entries(b)?.iter().find(|x| x.0 == j as usize) {
+                Some(&(_, k)) => {
+                    let c = self.st.tm(Tm::Sg(SgK::Up(k as u32), b, a.clone()));
+                    let d = self.st.tm(Tm::Sg(SgK::Up(k as u32 + 1), b, a));
+                    Ok((c, d))
+                }
+                None => Err("a universal cell without Inv entries in its signature".into()),
+            },
             // planar substitution of maps around a cell x
             Tm::MM(Mm::Comp, a) => self.mcomp_inv(t, &a),
             _ => Err(format!("no rule builds Inv of {} (not a variable with Inv entries, a coherence, or a cell into an object with a grpd₁ datum)", self.pp(t))),

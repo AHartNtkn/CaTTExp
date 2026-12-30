@@ -465,7 +465,7 @@ mod tests {
             parts.push(None);
         }
         let names: Vec<String> = (0..th.len()).map(|i| format!("a{}", i)).collect();
-        let b = ck.cone_brep_arrows(&es, &th, &names)?;
+        let b = ck.cone_brep_of(&es, &th, &names)?;
         let l = ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
         let (s, e) = ck.tl_arrows(l, n, &parts)?;
         let t = ck.trunc_s_ty(l, n)?;

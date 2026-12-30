@@ -35,7 +35,7 @@ impl Checker {
         }
         let star = self.st.star;
         if es.is_empty() || es[0].ty != star || es[1..].iter().any(|e| e.ty == star) {
-            return Err("the initial-model formers (slice 5): one carrier, first".into());
+            return Err("the initial-model formers: one carrier, first".into());
         }
         let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
         let mut vs: Vec<VarId> = vec![];
@@ -466,7 +466,7 @@ impl Checker {
         let ty = self.infer(t)?;
         let (base, s, tg) = self.arr_parts(ty, "a body of Λ")?;
         if base != self.st.star {
-            return Err("nat: a body of Λ is a map (cells are slice 5's later part)".into());
+            return Err("nat: a body of Λ is a map (β on a cell is betaC)".into());
         }
         if !self.st.mentions_var(t, &gens) {
             return self.refl_any(t);
@@ -514,7 +514,16 @@ impl Checker {
                     return self.etr_any(l, rs);
                 }
             }
-            Err(format!("nat: the body {} is outside slice 5's grammar (entries, the projection, composites, identities, pairings into a cone)", self.pp(t)))
+            if let Tm::MM(Mm::Comp, a) = self.st.tmd(t).clone() {
+                if let Tm::Var(v) = self.st.tmd(a[0]).clone() {
+                    if let Some(j) = gens.iter().position(|&g| g == v) {
+                        if j > 0 && sa.is_none() && ta.is_some() {
+                            return self.mf_nat_mcomp(b, sg, j, &a[1..], lift);
+                        }
+                    }
+                }
+            }
+            Err(format!("nat: the body {} is outside the grammar (entries, the projection, composites, identities, pairings into a cone, substitutions into a multimap entry)", self.pp(t)))
         })()?;
         self.mf_expect("nat", r, lhs, rhs)?;
         Ok(r)
@@ -555,6 +564,234 @@ impl Checker {
         let u = self.cone_uniq(cbs, &asg, lhs, &es)?; // [c⃗[σ]] ≡ lhs
         let _ = ts;
         self.esym1(u)
+    }
+
+    /// nat at a substitution e(f⃗) into a multimap entry e : (S⃗ ▸ X), for an
+    /// apex that does not mention X: with s_i := [σ] at a source X (none at a
+    /// fixed one), L := [σ]_X and an empty slot left alone,
+    /// L(υ_e(f⃗[υ])) ≡ (L ∘ υ_e(1⃗))(f⃗[υ]) by a coherence, L ∘ υ_e(1⃗) ≡ σ_e(s⃗)
+    /// by β at e, and σ_e(s⃗)(f⃗[υ]) ≡ σ_e(f⃗[σ]) by nat of each f_i
+    pub(crate) fn mf_nat_mcomp(&mut self, b: BrepId, sg: &[TmId], j: usize, fs: &[TmId], lift: TmId) -> R<TmId> {
+        let ups = self.sig_upsilon(b)?;
+        let gens = self.mf_gens(b)?;
+        let x = self.st.var(gens[0]);
+        let (srcs, _) = {
+            let v = self.st.var(gens[j]);
+            let vt = self.infer(v)?;
+            self.op_parts(vt).ok_or("nat: an entry with inputs")?
+        };
+        if srcs.len() != fs.len() {
+            return Err("nat: a substitution fills each input of the entry".into());
+        }
+        // e0 : L ∘ p_e ≡ σ_e(s⃗), p_e = υ_e(1⃗)
+        let e0 = self.mf_beta_p(b, sg, j)?;
+        // per input: (moves with X, an argument stands there)
+        let mut kind = vec![];
+        for (&s, &f) in srcs.iter().zip(fs) {
+            if s != x && self.st.mentions_var(s, &gens) {
+                return Err("nat: an input of a multimap entry that is neither X nor fixed".into());
+            }
+            if s == x && self.is_slot(f) {
+                return Err("nat: the apex mentions X".into());
+            }
+            kind.push((s == x, !self.is_slot(f)));
+        }
+        let n = srcs.len();
+        let (n0, a) = (ups[0], sg[0]);
+        let (mut fu, mut fsg, mut nf, mut ins) = (vec![], vec![], vec![], vec![]);
+        for (i, &f) in fs.iter().enumerate() {
+            fu.push(self.mf_inst(b, f, &ups)?);
+            fsg.push(self.mf_inst(b, f, sg)?);
+            if !kind[i].1 {
+                nf.push(None);
+                ins.push(vec![]);
+                continue;
+            }
+            let ft = self.infer(fu[i])?;
+            ins.push(self.op_parts(ft).ok_or("nat: an argument is a map")?.0);
+            nf.push(if kind[i].0 { Some(self.mf_nat(b, sg, f)?) } else { None });
+        }
+        let key = format!("mf_nm{:?}_{:?}", kind, ins.iter().map(|v| v.len()).collect::<Vec<_>>());
+        let star = self.st.star;
+        // step 1, a coherence: the objects, f⃗, u and L are free
+        let kd = kind.clone();
+        let il: Vec<usize> = ins.iter().map(|v| v.len()).collect();
+        let h1 = self.mf_head(&(key.clone() + "a"), &mut |ck, g| {
+            let (mut ys, mut args, mut ones) = (vec![], vec![], vec![]);
+            for i in 0..n {
+                let vs = if kd[i].1 { ck.objs_n(g, il[i], "V") } else { vec![] };
+                let y = g.v(ck, "Y", star);
+                args.push(if kd[i].1 {
+                    let ft = ck.st.multi(vs, y);
+                    g.v(ck, "f", ft)
+                } else {
+                    ck.slot(y)?
+                });
+                ones.push(if kd[i].0 { ck.id(y)? } else { ck.slot(y)? });
+                ys.push(y);
+            }
+            let nn = g.v(ck, "N", star);
+            let ut = ck.st.multi(ys, nn);
+            let u = g.v(ck, "u", ut);
+            let a = g.v(ck, "A", star);
+            let lt = ck.st.arr(star, nn, a);
+            let l = g.v(ck, "L", lt);
+            let uf = ck.mcomp_canon([vec![u], args.clone()].concat())?;
+            let lhs = ck.mcomp_canon(vec![l, uf])?;
+            let p = ck.mcomp_canon([vec![u], ones].concat())?;
+            let lp = ck.mcomp_canon(vec![l, p])?;
+            let rhs = ck.mcomp_canon([vec![lp], args].concat())?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        let mut a1 = vec![];
+        for i in 0..n {
+            if kind[i].1 {
+                a1.extend(ins[i].iter().copied());
+            }
+            a1.push(if kind[i].0 { n0 } else { srcs[i] });
+            if kind[i].1 {
+                a1.push(fu[i]);
+            }
+        }
+        a1.extend([n0, ups[j], a, lift]);
+        let s1 = self.coh_at(h1, a1)?;
+        // step 2: e0 with f⃗[υ] put in
+        let e0t = self.infer(e0)?;
+        let Ty::Eqv(_, el, er) = self.st.tyd(e0t).clone() else { return Err("internal: nat at a multimap entry".into()) };
+        let h2 = self.mf_head(&(key.clone() + "b"), &mut |ck, g| {
+            let (mut ys, mut args) = (vec![], vec![]);
+            for i in 0..n {
+                let vs = if kd[i].1 { ck.objs_n(g, il[i], "V") } else { vec![] };
+                let y = g.v(ck, "Y", star);
+                args.push(if kd[i].1 {
+                    let ft = ck.st.multi(vs, y);
+                    g.v(ck, "f", ft)
+                } else {
+                    ck.slot(y)?
+                });
+                ys.push(y);
+            }
+            let a = g.v(ck, "A", star);
+            let mt = ck.st.multi(ys, a);
+            let k = g.v(ck, "k", mt);
+            let k2 = g.v(ck, "l", mt);
+            let et = ck.st.ty(Ty::Eqv(mt, k, k2));
+            g.v(ck, "e", et);
+            let lhs = ck.mcomp_canon([vec![k], args.clone()].concat())?;
+            let rhs = ck.mcomp_canon([vec![k2], args].concat())?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        let mut a2 = vec![];
+        for i in 0..n {
+            if kind[i].1 {
+                a2.extend(ins[i].iter().copied());
+            }
+            a2.push(if kind[i].0 { n0 } else { srcs[i] });
+            if kind[i].1 {
+                a2.push(fu[i]);
+            }
+        }
+        a2.extend([a, el, er, e0]);
+        let s2 = self.coh_at(h2, a2)?;
+        // step 3: w(s⃗)(f⃗) ≡ w(g⃗), from f_i ; s_i ≡ g_i where s_i stands
+        let h3 = self.mf_head(&(key + "c"), &mut |ck, g| {
+            let (mut zs, mut args, mut ss, mut gs) = (vec![], vec![], vec![], vec![]);
+            for i in 0..n {
+                let vs = if kd[i].1 { ck.objs_n(g, il[i], "V") } else { vec![] };
+                let y = g.v(ck, "Y", star);
+                let f = if kd[i].1 {
+                    let ft = ck.st.multi(vs.clone(), y);
+                    g.v(ck, "f", ft)
+                } else {
+                    ck.slot(y)?
+                };
+                args.push(f);
+                if kd[i].0 {
+                    let z = g.v(ck, "Z", star);
+                    let st = ck.st.arr(star, y, z);
+                    let s = g.v(ck, "s", st);
+                    let gt = ck.st.multi(vs, z);
+                    let gi = g.v(ck, "g", gt);
+                    let c = ck.mcomp_canon(vec![s, f])?;
+                    let nt = ck.st.ty(Ty::Eqv(gt, c, gi));
+                    g.v(ck, "n", nt);
+                    ss.push(s);
+                    gs.push(gi);
+                    zs.push(z);
+                } else {
+                    ss.push(ck.slot(y)?);
+                    gs.push(f);
+                    zs.push(y);
+                }
+            }
+            let a = g.v(ck, "A", star);
+            let wt = ck.st.multi(zs, a);
+            let w = g.v(ck, "w", wt);
+            let ws = ck.mcomp_canon([vec![w], ss].concat())?;
+            let lhs = ck.mcomp_canon([vec![ws], args].concat())?;
+            let rhs = ck.mcomp_canon([vec![w], gs].concat())?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        let mut a3 = vec![];
+        for i in 0..n {
+            if kind[i].1 {
+                a3.extend(ins[i].iter().copied());
+            }
+            a3.push(if kind[i].0 { n0 } else { srcs[i] });
+            if kind[i].1 {
+                a3.push(fu[i]);
+            }
+            if let Some(e) = nf[i] {
+                a3.extend([a, lift, fsg[i], e]);
+            }
+        }
+        a3.extend([a, sg[j]]);
+        let s3 = self.coh_at(h3, a3)?;
+        self.mf_chain(vec![s1, s2, s3])
+    }
+
+    /// β on the identity cell of a body c: (1_{Λc} ▹ [σ]) ; β → β ; 1_{c[σ]},
+    /// one coherence over e : m ; L ≡ m′ (e = nat_c(σ))
+    pub(crate) fn mf_betac_id(&mut self, b: BrepId, sg: &[TmId], c: TmId, inv: bool) -> R<TmId> {
+        self.sig_structure(b, sg, "betaC")?;
+        let e = self.mf_nat(b, sg, c)?;
+        let ups = self.sig_upsilon(b)?;
+        let m = self.mf_inst(b, c, &ups)?;
+        let m2 = self.mf_inst(b, c, sg)?;
+        let lift = self.mf_lift(b, sg);
+        let mt = self.infer(m)?;
+        let (ins, y) = self.op_parts(mt).ok_or("betaC: a cell between maps")?;
+        let n = ins.len();
+        let hd = self.mf_head(&format!("mf_bcid{}", n), &mut |ck, g| {
+            let vs = ck.objs_n(g, n, "V");
+            let y = g.v(ck, "Y", ck.st.star);
+            let mt = ck.st.multi(vs.clone(), y);
+            let m = g.v(ck, "m", mt);
+            let z = g.v(ck, "Z", ck.st.star);
+            let lt = ck.st.arr(ck.st.star, y, z);
+            let l = g.v(ck, "L", lt);
+            let m2t = ck.st.multi(vs, z);
+            let m2 = g.v(ck, "k", m2t);
+            let ml = ck.comp(m, l)?;
+            let et = ck.st.ty(Ty::Eqv(m2t, ml, m2));
+            let e = g.v(ck, "e", et);
+            let i = ck.id(m)?;
+            let w = ck.whisk_r(i, l)?;
+            let ab = ck.coh_abs(e)?;
+            let lhs = ck.comp(w, ab)?;
+            let i2 = ck.id(m2)?;
+            let rhs = ck.comp(ab, i2)?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        let mut a = ins;
+        a.extend([y, m, sg[0], lift, m2, e]);
+        let r = self.coh_at(hd, a)?;
+        let r = if inv { self.mf_esym(r)? } else { r };
+        self.coh_abs(r)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -880,12 +1117,12 @@ impl Checker {
         let (base, u, v) = self.arr_parts(ty, "a cell entry")?;
         let (bb, src, _) = self.arr_parts(base, "a cell entry")?;
         if bb != self.st.star || self.st.mentions_var(src, &gens) {
-            return Err("a cell entry over maps with a fixed source only (slice 5)".into());
+            return Err("a cell entry over maps with a fixed source only".into());
         }
         let idx = |x: TmId| gt.iter().position(|&g| g == x);
         match (idx(u), idx(v)) {
             (Some(a), Some(c)) if a > 0 && c > 0 && a < j && c < j => Ok((a, c)),
-            _ => Err("a cell entry between two point entries only (slice 5)".into()),
+            _ => Err("a cell entry between two point entries only".into()),
         }
     }
 

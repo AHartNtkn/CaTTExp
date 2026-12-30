@@ -44,7 +44,7 @@ So ‖A‖₁ has the datum, and a map from A into an object with the datum exte
 
 **What is open.**
 - The induction over a whole diagram for limits at n = 1 (next section), uniqueness of maps out of ‖A‖₁, and n ≥ 2.
-- The checker does not read `Trunc(C, 1)`: its P₃ is a `Lim` with 2-cells, which it does not have (`checker-lim-mu-retirement.md`, slice 4). So the datum at n = 1 is written out as terms, and `trunc-datum` cannot register it.
+- The checker reads `Trunc(C, 1)` since 2026-12-30, with the P₃, C₁C and δ₁ of vignette 187 (`checker-lim-mu-retirement.md`, "Status (slice 4, and the end of `Mu`)"). The data of ‖A‖₁ (187) and of lists (201) and the step from `trunc 0` to `trunc 1` (199) are registered with `trunc-datum`, so the checker finds `Trunc(C, 1)` for these and for limits of sets (vignette 41).
 
 The owner is this thread (S94).
 
@@ -96,7 +96,7 @@ This settles points 1 and 2 below, and point 3 is settled by the proof for 3-cel
 
 So each entry of a diagram up to dimension 3 keeps the datum of `trunc 1`: a leg, an arrow, a 2-cell or 3-cell, and equations between arrows (of dimension 1 or 2) and between 2-cells. The entries above that are unique for the same reason, if parallel k-cells of B are equal for every k ≥ 4. That should follow from the case k = 3 at the object of arrows of B, which has c and m, again and again. This last step is argued and not written out. An entry of L′ may also stand in an inner gap or have several inputs (`reviews/pr4618-limits-arrow-equation-2026-12-30.md` §3). For those nothing is written yet.
 
-*Left.* Entries in an inner gap or with several inputs. The statement for a whole diagram, by induction on its entries. It is a statement about signatures and not one term, so it belongs in the checker (`Trunc(C, 1)`, slice 4 of `checker-lim-mu-retirement.md`).
+*Left.* Entries in an inner gap or with several inputs. The statement for a whole diagram, by induction on its entries. It is a statement about signatures and not one term, so it belongs in the checker, which reads `Trunc(C, 1)` now (S74, thread "Add limits with 2-cells to checker").
 
 *What the terms have to cover* (from the review):
 1. With one more entry r : u → v the limit is a pullback of L and [⟦D¹⟧, B] over B × B. For c the cells over B × B have to agree too, which is m at B.

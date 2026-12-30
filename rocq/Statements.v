@@ -334,6 +334,33 @@ Definition Thm7 : Prop :=
         st = State var (seq 0 (length D)) /\ Permutation (seq 0 (length D)) names /\
         contraction_presentation_order D st names /\ pasting (tyat D) names)).
 
+(* Thm 10.2. Two composable unary arrows in the same gap have no
+   operation-free inhabitant in the reverse interchanger direction.
+   The declarations may appear in any valid order. *)
+Definition Thm10_2 : Prop :=
+  forall Σ, definitions_ok Σ ->
+  forall Γ (first : bool) X Y Z f alpha f' q beta q' t,
+    let gap := if first then 0 else 1 in
+    let D := tyat Γ in
+    let left := maps [var X] (var Y) in
+    let right := maps [var Y] (var Z) in
+    let alpha_cell := Cel (Hom (Some ([var X], var Y)) gap [(To, var f, var f')]) (var alpha) in
+    let beta_cell := Cel (Hom (Some ([var Y], var Z)) gap [(To, var q, var q')]) (var beta) in
+    let first_path := term (seqc (postc alpha_cell (var Z) (var q)) (pre (var X) (var f') beta_cell)) in
+    let second_path := term (seqc (pre (var X) (var f) beta_cell) (postc alpha_cell (var Z) (var q'))) in
+    let source := if first then first_path else second_path in
+    let target := if first then second_path else first_path in
+    let initial_map := thenm (var X) (var Y) (var Z) (var f) (var q) in
+    let final_map := thenm (var X) (var Y) (var Z) (var f') (var q') in
+    let reverse := cell To gap (cell To gap (maps [var X] (var Z)) initial_map final_map) target source in
+    Permutation [Z; q; beta; q'; Y; f; alpha; f'; X] (seq 0 (length Γ)) ->
+    D X = star -> D Y = star -> D Z = star ->
+    D f = left -> D f' = left -> D q = right -> D q' = right ->
+    D alpha = cell To gap left (var f) (var f') ->
+    D beta = cell To gap right (var q) (var q') ->
+    operation_free t ->
+    ~ derivable Σ (j_tm Γ t reverse).
+
 (* Thm 11. Decide kernel SC for every raw type over a pasting context.
    The ambient list enumerates the distinct declaration names of the
    context. A full context has domain seq 0 (length D), and contraction

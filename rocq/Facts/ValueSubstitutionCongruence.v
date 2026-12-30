@@ -10,6 +10,59 @@ Definition transfers_kernel_values D xs t u :=
   forall z, value_of D xs t z ->
   exists w, value_of D xs u w /\ Permutation z w.
 
+Theorem kernel_value_substitution_congruence D xs t f h :
+  (forall x, transfers_kernel_values D xs (f x) (h x)) ->
+  transfers_kernel_values D xs (sub f t) (sub h t).
+Proof.
+  assert (substitution_preserves_values :
+    (forall D xs u z, value_of D xs u z ->
+      forall t f h, sub f t = u ->
+      (forall x, transfers_kernel_values D xs (f x) (h x)) ->
+      exists w, value_of D xs (sub h t) w /\ Permutation z w) /\
+    (forall D xs A z, the_cell D xs A z -> True)).
+  { apply value_the_cell_ind.
+    - intros E ys X present object t' f' h' original agrees.
+      destruct t'; try discriminate original.
+      apply agrees. change (value_of E ys (f' n) [GE X]).
+      change (f' n = var X) in original. rewrite original. now constructor.
+    - intros E ys c ins out declared inputs output base directed t' f' h' original agrees.
+      destruct t'; try discriminate original.
+      apply agrees. change (value_of E ys (f' n) [GN c (map GE ins)]).
+      change (f' n = var c) in original. rewrite original. now apply value_var with (Y := out).
+    - intros E ys Θ A s st z v contracted witness _ arguments IH t' f' h' original agrees.
+      destruct t' as [x|Θ' A' args| | | | | | | |]; try discriminate original.
+      + apply (agrees x). change (f' x = coh Θ A s) in original. rewrite original.
+        exact (value_coh E ys Θ A s st z v contracted witness arguments).
+      + change (coh Θ' A' (sub_args f' args) = coh Θ A s) in original.
+        injection original as -> -> <-.
+        change (exists w, value_of E ys (coh Θ A (sub_args h' args)) w /\
+          Permutation (flat_map (image v) z) w).
+        assert (each : forall x, In x (rest st) ->
+          exists w, value_of E ys (nth x (sub_args h' args) (var 0)) w /\ Permutation (v x) w).
+        { intros x present. destruct (Nat.lt_ge_cases x (length args)) as [in_args|fallback].
+          - assert (term_image : forall k, nth x (sub_args k args) (var 0) = sub k (nth x args (var 0))).
+            { intros k. unfold sub_args.
+              rewrite (nth_indep _ (var 0) (sub k (var 0))) by now rewrite length_map.
+              apply map_nth. }
+            rewrite term_image.
+            exact (IH x present (nth x args (var 0)) f' h' (eq_sym (term_image f')) agrees).
+          - specialize (arguments x present). unfold sub_args in arguments |- *.
+            rewrite nth_overflow in arguments by now rewrite length_map.
+            rewrite nth_overflow by now rewrite length_map.
+            now exists (v x). }
+        destruct (choose_on_names [] _ _ each) as (w & compatible).
+        exists (flat_map (image w) z). split.
+        * eapply value_coh; [exact contracted|exact witness|].
+          intros x present. exact (Logic.proj1 (compatible x present)).
+        * eapply image_chain_permutation; [exact (contracted_cells_supported Θ st A z witness)|reflexivity|].
+          intros x present. exact (Logic.proj2 (compatible x present)).
+    - intros. exact I.
+    - intros. exact I.
+    - intros. exact I. }
+  intros agrees z evaluated.
+  exact (Logic.proj1 substitution_preserves_values D xs (sub f t) z evaluated t f h eq_refl agrees).
+Qed.
+
 Theorem typed_operation_free_value_substitution_congruence Σ Γ t A D xs f h :
   derivable Σ (j_tm Γ t A) -> operation_free t ->
   (forall x, x < length Γ -> transfers_kernel_values D xs (f x) (h x)) ->

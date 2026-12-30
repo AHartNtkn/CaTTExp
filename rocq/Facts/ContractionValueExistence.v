@@ -86,6 +86,34 @@ Proof.
   exact (preserves _ _ run (fun x => free_var x)).
 Qed.
 
+Theorem typed_contracted_term_in_presentation Σ D st T t A :
+  definitions_ok Σ -> contracts D st ->
+  planar (now D st) T -> Permutation (tree_vars T) (rest st) ->
+  derivable Σ (j_tm D t A) ->
+  let names := rev (tree_declarations T) in
+  derivable Σ (j_tm (compact_context D st names)
+    (sub (compact_name names) (sub (kappa st) t))
+    (sub_ty (compact_name names) (sub_ty (kappa st) A))).
+Proof.
+  intros checked contracted tree used typed names.
+  pose proof (term_context Σ D t A typed) as formed.
+  pose proof (contraction_pasting_substitution_from_ambient_transport Σ D st T
+    checked formed contracted tree used) as typed_sub.
+  fold names in typed_sub.
+  pose proof (substitute_complete_term Σ checked _ _ _ _ _ typed_sub typed) as typed_image.
+  destruct (checked_term_scope Σ checked D t A typed) as [_ [term_scope type_scope]].
+  assert (agree : agree_below (length D) (at_ (compact_arguments D st names))
+      (compose_sub (kappa st) (compact_name names))).
+  { intros i inside. now apply ContractionCompactTyping.compact_arguments_at. }
+  rewrite (sub_tm_comp t _ _ (compose_sub (kappa st) (compact_name names)))
+    by reflexivity.
+  rewrite (sub_ty_comp A _ _ (compose_sub (kappa st) (compact_name names)))
+    by reflexivity.
+  rewrite <- (sub_tm_agree t _ _ _ term_scope agree).
+  rewrite <- (sub_ty_agree A _ _ _ type_scope agree).
+  exact typed_image.
+Qed.
+
 Theorem typed_contracted_term_presentation Σ D st t A :
   definitions_ok Σ -> ct D st -> derivable Σ (j_tm D t A) ->
   exists names B, Permutation (rest st) names /\
@@ -97,19 +125,11 @@ Proof.
   destruct (Logic.proj2 contracted) as (T & tree & used).
   destruct (contraction_pasting_compact_order D st T tree used) as [reorder order].
   set (names := rev (tree_declarations T)) in *.
-  pose proof (contraction_pasting_substitution_from_ambient_transport Σ D st T
-    checked formed (Logic.proj1 contracted) tree used) as typed_sub.
-  fold names in typed_sub.
-  pose proof (substitute_complete_term Σ checked _ _ _ _ _ typed_sub typed) as typed_image.
+  exists names, (sub_ty (compact_name names) (sub_ty (kappa st) A)).
+  split; [exact reorder|]. split.
+  { exact (typed_contracted_term_in_presentation Σ D st T t A checked
+      (Logic.proj1 contracted) tree used typed). }
   destruct (checked_term_scope Σ checked D t A typed) as [_ [scope _]].
-  assert (compact_image : sub (at_ (compact_arguments D st names)) t =
-    sub (compact_name names) (sub (kappa st) t)).
-  { rewrite (sub_tm_comp t _ _ (fun x => sub (compact_name names) (kappa st x))) by reflexivity.
-    eapply sub_tm_agree; [exact scope|].
-    intros x within. now apply ContractionCompactTyping.compact_arguments_at. }
-  rewrite compact_image in typed_image.
-  exists names, (A[^ compact_arguments D st names]). split; [exact reorder|].
-  split; [exact typed_image|].
   destruct (formed_contraction_compact_scope Σ D st names checked formed contracted reorder order)
     as [_ recovered_images].
   rewrite (sub_tm_comp t _ _ (fun x => sub (compact_name names) (kappa st x))) by reflexivity.

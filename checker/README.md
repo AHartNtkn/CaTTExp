@@ -181,7 +181,8 @@ legs in another order than on the sheet.
   `trunc n`, n ≤ 0, whether entries or registered: at n = −2, −1 by
   uniqueness of maps and cells into C, at n = 0 through P₂(C), vignettes
   189 and 184) (`src/grpd.rs`, `src/grpd2.rs`, `src/grpd3.rs`, vignettes 72, 74, 210), a cell of level ℓ ≥ k ≥ 2
-  in the last gap into an object with a `Grpd(C, k)` entry by use_k (`src/grpdk.rs`, vignettes 212 and 236), the cone cells β
+  in the last gap into an object with a `Grpd(C, k)` entry by use_k (`src/grpdk.rs`, vignettes 212 and 236),
+  or into a cone of legs with such data (`src/grpdlim.rs`, vignette 260), the cone cells β
   and η by their constructions, Λ on cells into a cone, with or without
   arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
@@ -217,8 +218,8 @@ legs in another order than on the sheet.
   T-lim at n ≥ 2, and at n = 1 for a cone with an entry of dimension 4 or more, an equation between
   cells of type ≡, an entry in an inner gap or with several inputs, or a cell between maps
   other than a leg followed by maps, bracketed to the left, (T-init),
-  (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2, the grpd_k datum of a limit except of a cone of legs at
-  k = 1, and Inv of cells above dimension 2 of the hom into an object from its `Trunc(C, 1)`. A
+  (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2, the grpd_k datum of a limit
+  that is not a cone of legs, and Inv of cells above dimension 2 of the hom into an object from its `Trunc(C, 1)`. A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,

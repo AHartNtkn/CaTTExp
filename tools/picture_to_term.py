@@ -6,12 +6,13 @@ and output wires, none empty. Its layouts are written as terms for kcheck, the
 canonical one (rightmost ready vertex first) among them.
 
   picture_to_term.py                    the example of section 3 as a .ktt file
-  picture_to_term.py --test KCHECK [N]  for every positive picture with at most N
+  picture_to_term.py --test KCHECK [N [FILE]]  for every positive picture with at most N
       vertices (arities at most 2, source width at most 2) and several layouts:
       kcheck types every layout, and refuses to insert a cell for a reversed drag;
       how many drags it takes as a whiskered interchanger with insertion is counted
       (the others need rebracketing inside an argument, which it does not insert).
       Also one drag with 0 to 2 wires at each place, as one coherence, both ways.
+      FILE receives the items that were checked.
 """
 import subprocess
 import sys
@@ -201,6 +202,9 @@ def test(kcheck, nmax):
     with tempfile.NamedTemporaryFile('w', suffix='.ktt', dir=path) as f:
         f.write('\n'.join(body) + '\n')
         f.flush()
+        if len(sys.argv) > 4:                          # keep the file as well
+            with open(sys.argv[4], 'w') as g:
+                g.write('\n'.join(body) + '\n')
         r = subprocess.run([kcheck, f.name], capture_output=True, text=True)
     lines = r.stdout.splitlines()
     count, why = {}, {}

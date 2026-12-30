@@ -324,27 +324,20 @@ Fixpoint plain_based_entries (es : list entry) : Prop :=
   | _ => False
   end.
 
+Local Lemma plain_based_entries_are_ordinary es :
+  plain_based_entries es -> Forall ordinary_based_entry es.
+Proof.
+  induction es as [|e es IH]; [now constructor|].
+  destruct e; cbn [plain_based_entries]; intro plain; try contradiction.
+  all: constructor; [exact I|apply IH; tauto].
+Qed.
+
 Lemma ordinary_based_entries_from_plain bz es :
   all_entries AnySignature [] [] bz es -> plain_based_entries es -> ordinary_based_entries es.
 Proof.
-  induction es as [|e es IH]; intros placed plain; [constructor|].
-  inversion placed as [|? ? ? ? ? ? prior entry]; subst.
-  destruct e as [|B|v s|A R|w| | | | | |]; cbn [plain_based_entries] in plain; try contradiction.
-  - now apply ordinary_based_carrier, IH.
-  - now apply ordinary_based_projection, IH.
-  - now apply ordinary_based_el, IH.
-  - destruct plain as (earlier & source_shapes & target_shape).
-    destruct (plain_field_placement_guards bz es A R placed source_shapes target_shape) as [records _].
-    assert (multimap : of_maps A) by now inversion entry.
-    assert (between_shapes : between AnySignature [] [] bz es (fst (base_type A)) (snd (base_type A)))
-      by now inversion entry.
-    apply ordinary_based_field; [now apply IH|exact multimap|exact records|].
-    apply (plain_operation_covariance es bz); [exact target_shape|].
-    inversion between_shapes; try discriminate. now rewrite app_nil_r in *.
-  - assert (declared : exists A R older, es = field A R :: older) by (inversion entry; now do 3 eexists).
-    destruct declared as (A & R & older & ->). now apply ordinary_based_over, IH.
+  intros placed plain. apply (ordinary_based_entries_from_placement bz);
+    [exact placed|now apply plain_based_entries_are_ordinary].
 Qed.
-
 
 Theorem ordinary_based_morphism_contraction_formation Σ Γ d es σ T δ :
   definitions_ok Σ -> ordinary_based_entries es ->
@@ -356,16 +349,25 @@ Proof.
   now apply ordinary_based_entries_weaken.
 Qed.
 
+Theorem ordinary_morphism_contraction_formation Σ Γ d es σ T δ :
+  definitions_ok Σ -> Forall ordinary_based_entry es ->
+  telescope_contracts Σ Γ (eMor (Sg d es) σ) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked ordinary. apply morphism_contraction_formation_from_checked_prefixes; [exact checked|].
+  intros any. destruct (any_signature_entries _ any) as [bz placed].
+  pose proof (ordinary_based_entries_from_placement bz es placed ordinary) as supported.
+  split; apply ordinary_based_signature_morphism_formation; try assumption.
+  now apply ordinary_based_entries_weaken.
+Qed.
+
 Theorem plain_based_morphism_contraction_formation Σ Γ d es σ T δ :
   definitions_ok Σ -> plain_based_entries es ->
   telescope_contracts Σ Γ (eMor (Sg d es) σ) T δ ->
   derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
 Proof.
-  intros checked plain. apply morphism_contraction_formation_from_checked_prefixes; [exact checked|].
-  intros any. destruct (any_signature_entries _ any) as [bz placed].
-  pose proof (ordinary_based_entries_from_plain bz es placed plain) as shape.
-  split; apply ordinary_based_signature_morphism_formation; try assumption.
-  now apply ordinary_based_entries_weaken.
+  intros checked plain. apply ordinary_morphism_contraction_formation;
+    [exact checked|now apply plain_based_entries_are_ordinary].
 Qed.
 
 Definition based_carrier_entry e : Prop :=

@@ -351,3 +351,18 @@ Proof.
   destruct (ordinary_lift_morphism_premises Σ Γ d es checked shape signature) as [formed placement].
   exact (lift_contraction_from_formed_morphisms Σ Γ d es s T δ checked formed placement contract).
 Qed.
+
+(* The computed projection shape rules out the Core branch. The lift
+   derivation supplies the placement for signatures with value and star rows. *)
+Theorem non_core_lift_type_formation Σ Γ d es s i A :
+  definitions_ok Σ -> (forall Z, ~ over_core Z es) ->
+  derivable Σ (j_tm Γ (lft (Sg d es) s i) A) -> derivable Σ (j_ty Γ A).
+Proof.
+  intros checked no_core typed.
+  apply term_derivation_iff in typed as (ps & row & premises).
+  destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & signature & _).
+  destruct (formed_signature_placement_in_any Σ Γ d es signature) as [placement _].
+  destruct placement as [ordinary|[Z [_ projection]]].
+  - exact (baseless_placed_lift_rule_formation Σ Γ d es s i A ps checked ordinary row premises).
+  - now apply (no_core Z) in projection.
+Qed.

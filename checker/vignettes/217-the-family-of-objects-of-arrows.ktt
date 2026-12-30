@@ -1,10 +1,10 @@
--- Vignette 208 (S94, S74, sheet §§8, 9, (T-hom-pt)). The family C, [I, C], [I, [I, C]], ... as one
+-- Vignette 217 (S94, S74, sheet §§8, 9, (T-hom-pt)). The family C, [I, C], [I, [I, C]], ... as one
 -- object TQ(C) with a map qQ(C) to N. ZF is one signature: a base X with a point z over C and a
 -- map d : Core(X) -> X, whose value at x is the object of arrows of the fibre over x. TQ is the
 -- pullback of its total object along N -> X. That map comes from recursion into Core(X):
 --   d lifts to Core(X), because Core(X) carries its own inverse k of can (dC);
 --   z lifts, because the terminal object has such a k (kT0, kc, ck), by (prod) with no factors.
--- Vignette 207 uses such a family. Its data of the shift are not built here.
+-- Vignette 207 uses such a family. Its data of the shift are built in vignettes 218 to 221.
 import "186-truncations-of-an-object.ktt"
 import "core"
 let I := Interval()
@@ -93,7 +93,8 @@ let z0C (C : *) : T0 -> Core(zX(C)) := liftS(Core(zX(C)); T0, zz0(C), kT0, kT0, 
 -- recursion from N to Core(X), and the family over N
 let gC (C : *) : N -> Core(zX(C)) := nto(Core(zX(C)), z0C(C), dC(C))
 let gX (C : *) : N -> zX(C) := comp(gC(C), incl(zX(C)))
-let TQ (C : *) := Pb(cbP(C), gX(C))
+let TQ (C : *) := Pb(zEs(C), gC(C))
 let qQ (C : *) : TQ(C) -> N := ups(TQ(C); s)
 check "the value at d: arrows of the fibre over x are the fibre over d(x)" (C : *) : zA(C) == Pb(cbP(C), zd(C)) := zoi(C)
+let nSP : comp(nS, nP) == id(N) := tr(sy(asE(nS, prr, P2b)), tr(wr(nts(C2(N, N), mk2(n0, n0), mk2(comp(P2a, nS), P2a)), P2b), tr(asE(prr, mk2(comp(P2a, nS), P2a), P2b), tr(wl(prr, m2e(comp(P2a, nS), P2a)), pra))))
 fail "the value at z is C, not its object of arrows" (C : *) : rres(C, I) == Pb(cbP(C), zz0(C)) := ups(ZF(C); oz.i)

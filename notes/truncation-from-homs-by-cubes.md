@@ -1,6 +1,6 @@
 # Truncation from homs at points, by cubes
 
-*2026-12-30, ledger S94, thread "Build truncation and groupoid closure constructions". The step in §§2 and 3 is a checked term at n = 1, also for all levels of a family at once (vignettes 202 to 207). The rest is argued, unread. What is left is in §5.*
+*2026-12-30, ledger S94, thread "Build truncation and groupoid closure constructions". The step in §§2 and 3 is a checked term at n = 1, and so is the induction over all cubes (vignettes 202 to 207 and 217 to 222, §3). The rest is argued, unread. What is left is in §5.*
 
 (T-hom-pt): let n ≥ 1 and let Hom_C(x, y) be `trunc (n − 1)` for all points x, y of C. Then C is `trunc n`. The proofs so far (`wanted-rows-derivations.md` §4, `rule-replacements.md` Part B, `equivalences-without-directed-descent.md` §2) treat the homs as a family over C × C and use fibrations and transport, some also descent. Here is one that uses only (cubes), which follows from (fill), and (T-lim) at n − 1. "Point" means a map from a groupoid, as in (T-hom-pt) over the core.
 
@@ -56,15 +56,35 @@ Here K, W, P and S are any objects. For W = S = ⊤, K = Core(C) and P = Core([I
 ### All levels at once
 
 Let q : T → ℕ be a family of objects T_n, and e : K → T a map, the points. Write K₊ for the object of points of K over a successor (`KS`). The data of the *shift* say that T_{n+1} is [I, T_n]:
-- ρ : K₊ → [I, T], whose ends are k₀ ; e and k₁ ; e, with k₀ and k₁ one level down in K;
-- λ : [I, T] → T with ρ ; λ ≡ e on K₊;
+- an object Z with maps ψ : Z → [I, T] and φ back, with ψ ; φ ≡ 1_Z. It stands for [I, T];
+- ρ : K₊ → Z, where the ends of ρ ; ψ are k₀ ; e and k₁ ; e, with k₀ and k₁ one level down in K;
+- λ : Z → T with ρ ; λ ≡ e on K₊;
 - λ is full and faithful on arrows and 2-cells (given once, for the last pair of parallel 2-cells between images of λ).
 
 > **Theorem** (`cAll`, `mAll`, vignette 207). If (c) and (m) hold for the pairs of points of K over 0, they hold for the pairs over one n, for all n. So e has truncated homs over ℕ.
 
-*Proof.* Let N′ be the last object with a map n to ℕ such that (c) and (m) hold for the pairs over n (`QI`). It is enough to give a point of N′ over 0 and a map N′ → N′ over the successor (`indC`, `indM`, by recursion on ℕ and its uniqueness). The first is the hypothesis. For the second, let x, y be values of e over n + 1, and F, G : x → y. By ρ and λ they are the images of arrows of [I, T] between points with ends in K over n. There the theorem above applies, with W = N′ (`stC`, `stM`). ∎
+*Proof.* Let N′ be the last object with a map n to ℕ such that (c) and (m) hold for the pairs over n (`QI`). It is enough to give a point of N′ over 0 and a map N′ → N′ over the successor (`indC`, `indM`, by recursion on ℕ and its uniqueness). The first is the hypothesis. For the second, let x, y be values of e over n + 1, and F, G : x → y. By ρ and λ they are the images of arrows of Z between points with ends in K over n. After ψ the theorem above applies, with W = N′, and φ brings the result back (`stC`, `stM`). ∎
 
 That ℕ is a set (vignette 184) is used once, to read an arrow of ℕ as a cell of type ≡.
+
+### The family of the cubes
+
+*Checked terms, vignettes 217 to 222; ROCQSTATUS No independent review yet.*
+
+The object [Q, C] := ∀(q : W → ℕ, Q ↓ W → C) of the sheet's §8 has the right points at groupoids W, but not the right arrows: an arrow of it over k is a map out of I × Q_k, and T needs maps out of I ⊗ Q_k. So the family is given by its values:
+
+μ(X;  F : X → ⋆;  z : ⊤ → X over C;  d : Core(X) → X over x ↦ [I, F(x)]).
+
+The value of d is a term U(X; Ψ) over Core(X) (sheet §8), and T (`TQ`, vignette 217) is the pullback along a map g : ℕ → X. That map comes from recursion into Core(X), since z and d lift to Core(X). So T₀ = C and T_{n+1} = [I, T_n].
+
+> **Theorem** (`cCb`, `mCb`, vignette 222). If Core(C) → C has truncated homs over ⊤, then Core(T) → T has truncated homs over ℕ.
+
+*Proof.* The data of the shift, for K = Core(T):
+1. *Z.* The object of arrows of F(x) is the fibre over d(x), by (lift) at d. So the pullback Z of the object of arrows along g is T pulled back along the successor (`ZP`, vignette 221). This is two uses of the pasting of pullbacks (`paste`, vignette 218).
+2. *ψ and φ.* An arrow of T is constant in ℕ, as ℕ is a set. So it is a point of ℕ with an arrow of the fibre over it, which is a point of Z (`RZ`, `ZR`, `ZZ`, vignette 219). Only ψ ; φ ≡ 1_Z is proved, which is what the theorem above asks for.
+3. *λ.* The leg of a pullback along a map s of sets with a retraction is full and faithful: a pair of parallel 2-cells is one map out of a free such pair, and that map lifts (`laf`, `laE`, vignette 218). The successor has the predecessor as retraction.
+4. *k₀ and k₁.* A map to T lifts to Core(T) if it starts at a groupoid, so K₊ has to be one. A retract of a groupoid is a groupoid (`coL`, vignette 220). K₊ is a retract of Core(T): send a point over a successor to itself, and a point over 0 to the constant arrow at it. This map by cases on ℕ is a value of a map from ℕ to a Π-object (`cases`).
+5. *Level 0.* T₀ is C, so the homs of T over 0 are those of C by 3 (`zeta`). The points over 0 come from points of C because every point of T has a first corner, by recursion on ℕ (`crn`, `crz`). ∎
 
 ## 4. What the proof does not use
 
@@ -72,13 +92,7 @@ No fibration, no transport, no descent, no core of a product and no (img). It us
 
 ## 5. What is left
 
-1. *The family of the cubes.* The induction over k is the last theorem of §3. It needs the family T_k = C_k with its shift, as one object over ℕ. The object [Q, C] := ∀(q : W → ℕ, Q ↓ W → C) of the sheet's §8 has the right points at groupoids W, but not the right arrows: an arrow of it over k is a map out of I × Q_k, and T needs maps out of I ⊗ Q_k. The family can be given by its values instead:
-
-   μ(X;  F : X → ⋆;  z : ⊤ → X over C;  d : Core(X) → X over x ↦ [I, F(x)]).
-
-   This is vignette 208 (the Rocq checker accepts it; unread). The value of d is a term U(X; Ψ) over Core(X) (sheet §8), and T (`TQ`) is the pullback along a map ℕ → X. That map comes from recursion into Core(X), since z and d lift to Core(X). Two parts are left.
-   - *The shift.* ρ and λ come from (lift) at d: the object of arrows of F(x) is the fibre over d(x). λ is full because ℕ is a set.
-   - *The points.* For K = Core(T), the ends of a point over n + 1 are to be points over n. For this the part of Core(T) over the successors has to be a groupoid. It is one, as a summand of a groupoid, but the checker has no term for that yet.
-2. *(fill) in the native checker.* It has no rule (fill) or (cubes), nor the objects Q, S and Im of the sheet's §8 in its form. The Rocq kernel has (fill). So step 2 of §1 has no native term yet.
+1. *From the cubes to C.* Step 2 of §1 takes the theorem of §3 to `trunc 1` of C. It needs (cubes) at d, with Core([Q, −]) of the sheet, or with Core(T) in its place: the two should agree, since they have the same points at groupoids. This is not written out.
+2. *(cubes) in the native checker.* (img), (fill) and (cubes) are in PR 4629, not merged yet ("Add full images to the checker").
 3. *The side of the cubes.* In Lemma 2 the new arrow stands before I, in (V, I′, I ▸ C). So step 2 gives the statement for cells in the gap before the cube. The definition of `trunc n` puts them after it. The two agree, because both say that C has unique fillers for the boundaries of disks of dimension above n + 1. This has to be written out.
 4. *n ≥ 2,* which needs (T-lim) at n − 1 ≥ 1 for this one diagram.

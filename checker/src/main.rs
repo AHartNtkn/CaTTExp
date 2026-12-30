@@ -33,6 +33,7 @@ mod trunccum;
 mod cellunique;
 mod tcells;
 mod arrequal;
+mod arrnat;
 mod acbca;
 mod acrt;
 mod grpd;

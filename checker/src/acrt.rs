@@ -19,7 +19,7 @@ impl Checker {
             return Ok(h);
         }
         let mut g = crate::grpd::Gen { vs: vec![] };
-        let ty = build(self, &mut g)?;
+        let ty = build(self, &mut g).map_err(|e| format!("head {}: {}", key, e))?;
         let map: HashMap<VarId, TmId> = g.vs.iter().enumerate().map(|(i, &v)| (v, self.st.lvl(i as u32))).collect();
         let mut memo = HashMap::new();
         let mut es = vec![];
@@ -89,7 +89,7 @@ impl Checker {
                     if !self.rt_mty(pt, at, &vids, &mut sol) {
                         {}
                         {}
-                        return Err(format!("rt_inst: entry {} does not match", names.get(i).cloned().unwrap_or_default()));
+                        return Err(format!("rt_inst: entry {} of {:?} does not match", names.get(i).cloned().unwrap_or_default(), self.st.head_names.get(&h)));
                     }
                 }
             }

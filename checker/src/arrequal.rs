@@ -439,6 +439,25 @@ impl Checker {
         Ok((self.st.close_ty(body, &vs), self.refl_any(s)?))
     }
 
+    /// k⁻¹ for k : s ≡ c between cells P → Q of maps (W⃗, K ▸ C), before K
+    pub(crate) fn uq1_esym(&mut self, k: TmId) -> R<TmId> {
+        let (ct, _, _) = self.eq_ends(k)?;
+        let (mt, _, _) = self.cell_parts(ct, "uq1")?;
+        let n = self.io(mt)?.0.len() - 1;
+        let h = self.rt_head(&format!("uq1_s{}", n), &mut |ck, g| {
+            let (_, _, _, _, mk, _) = ck.uq_objs(g, n, 0);
+            let p = g.v(ck, "P", mk);
+            let q = g.v(ck, "Q", mk);
+            let ty = ck.st.ty(Ty::Gap(n as u32, mk, p, q));
+            let s = g.v(ck, "s", ty);
+            let c = g.v(ck, "c", ty);
+            let ty = ck.eqv_of(s, c)?;
+            g.v(ck, "k", ty);
+            ck.eqv_of(c, s)
+        })?;
+        self.rt_inst(h, &[("k", k)])
+    }
+
     /// X[z] for X : s ≡ c between cells P → Q of maps (W⃗, K ▸ C), before K
     pub(crate) fn uq1_wz(&mut self, x: TmId, n: usize, z: TmId) -> R<TmId> {
         let h = self.rt_head(&format!("uq1_wz{}", n), &mut |ck, g| {

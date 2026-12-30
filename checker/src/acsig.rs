@@ -124,7 +124,7 @@ impl Checker {
 
     /// the κ₀ (e = a₀) or κ₁ (e = a₁) of c := M[–, z]:
     /// c[e] ≡ M[e, –][z] ≡ P[z] ≡ f₀
-    fn acs_kend(&mut self, ws: &[TmId], m: TmId, e: TmId, z: TmId, km: TmId, kp: TmId) -> R<TmId> {
+    pub(crate) fn acs_kend(&mut self, ws: &[TmId], m: TmId, e: TmId, z: TmId, km: TmId, kp: TmId) -> R<TmId> {
         let x = self.acs_xc(ws, m, e, z)?;
         let w = self.acs_wz(km, ws, z)?;
         let r = self.etr_any(w, kp)?;
@@ -135,7 +135,7 @@ impl Checker {
     /// K_ε := acs_kend, over (W⃗, J, K, C, M, a₀, a₁, ae, z, P, Q, kM₀, kM₁,
     /// R, kMᵢ, f₀, k₀P, g₀, k₀Q); ≡ variables contract n₀ … into M's ends
     #[allow(clippy::too_many_arguments)]
-    fn acs_ki(&mut self, ws: &[TmId], m: TmId, ae: TmId, z: TmId, p: TmId, q: TmId, km0: TmId, km1: TmId, r: TmId, kmi: TmId, kp: TmId, kq: TmId) -> R<TmId> {
+    pub(crate) fn acs_ki(&mut self, ws: &[TmId], m: TmId, ae: TmId, z: TmId, p: TmId, q: TmId, km0: TmId, km1: TmId, r: TmId, kmi: TmId, kp: TmId, kq: TmId) -> R<TmId> {
         let n = ws.len();
         let h = self.mf_head(&format!("acs_ki{}", n), &mut |ck, g| {
             let s = ck.st.star;

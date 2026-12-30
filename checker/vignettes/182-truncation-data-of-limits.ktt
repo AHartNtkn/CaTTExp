@@ -1,5 +1,5 @@
 -- Vignette 182. (T-lim) and (T-cum) as data (sheet §9, ledger S94): a limit
--- without arrows whose legs have data (s, ε) of level n ≤ 0 has one, and a
+-- whose legs have data (s, ε) of level n ≤ 0 has one, and a
 -- datum at level −2 or −1 gives one at the next level.
 --
 --   T-lim, n = −2   s := [s_j]                       n = −1, 0   s := [q_j ; s_j], q_j := P_{n+2}(π_j)
@@ -7,7 +7,9 @@
 --
 -- ε : s ; δ ≡ 1 comes from uniqueness into the limit. At n = 0 it also needs
 -- that an arrow into a limit is determined by its legs (src/cellunique.rs),
--- and at −1 → 0 that every arrow into a proposition is ≡ to an ≡.
+-- and at −1 → 0 that every arrow into a proposition is ≡ to an ≡. At a limit
+-- with arrows the equations at the arrows hold because the legs are
+-- 0-truncated (src/tlimarr.rs).
 import "prelude.ktt"
 
 let top := Lim{ | }
@@ -37,6 +39,20 @@ check "a proposition is a set" (C : *) {t : Trunc(C, -1)} : pi(P2(C); f) -> pi(P
 check "a contractible object is a set, in two steps" (C : *) {t : Trunc(C, -2)} : pi(P2(C); f) -> pi(P2(C); g) := fill0(C)
 check "legs of different levels" (A B : *) {tA : Trunc(A, -1)} {tB : Trunc(B, 0)}
   : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := fill0(prod(A, B))
+
+-- limits of diagrams with lax arrows
+let comma {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a b c : *) (f : a -> c) (g : b -> c) | A, B, C, F, G }
+let arrows (C : *) := Lim{ (x y : *) (f : x -> y) | C, C, id(C) }
+check "a limit of a cospan of contractibles is contractible" {A B C : *} {tA : Trunc(A, -2)} {tB : Trunc(B, -2)} {tC : Trunc(C, -2)} (F : A -> C) (G : B -> C)
+  : top -> comma(F, G) := s2(comma(F, G))
+check "a limit of a cospan of propositions is a proposition" {A B C : *} {tA : Trunc(A, -1)} {tB : Trunc(B, -1)} {tC : Trunc(C, -1)} (F : A -> C) (G : B -> C)
+  : P1(comma(F, G)) -> comma(F, G) := s1(comma(F, G))
+check "a limit of a cospan of sets is a set" {A B C : *} {tA : Trunc(A, 0)} {tB : Trunc(B, 0)} {tC : Trunc(C, 0)} (F : A -> C) (G : B -> C)
+  : pi(P2(comma(F, G)); f) -> pi(P2(comma(F, G)); g) := fill0(comma(F, G))
+check "the arrows of a set are a set" (C : *) {t : Trunc(C, 0)} : pi(P2(arrows(C)); f) -> pi(P2(arrows(C)); g) := fill0(arrows(C))
+check "the parallel pairs of a set are a set" (C : *) {t : Trunc(C, 0)} : pi(P2(P2(C)); f) -> pi(P2(P2(C)); g) := fill0(P2(C))
+fail "a limit with an end that has no datum" {A B C : *} {tA : Trunc(A, 0)} {tB : Trunc(B, 0)} (F : A -> C) (G : B -> C)
+  : pi(P2(comma(F, G)); f) -> pi(P2(comma(F, G)); g) := fill0(comma(F, G))
 
 fail "no step down: a set is not a proposition" (C : *) {t : Trunc(C, 0)} : P1(C) -> C := s1(C)
 fail "a product with a leg that has no datum" (A B : *) {tA : Trunc(A, 0)}

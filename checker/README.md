@@ -155,13 +155,13 @@ legs in another order than on the sheet.
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
   use from the argument: its Inv, its grpd₁ datum, its Inv(□) or its `Trunc` datum. For
   n ≤ 0 that is a variable's own entries, raised to n by T-cum
-  (`src/trunccum.rs`), or at a cone of legs the datum built from the legs'
-  (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, vignette 182). Every use of a
+  (`src/trunccum.rs`), or at a limit, with or without arrows, the datum built from the
+  legs' (T-lim, `src/tlim.rs`, `src/tlimzero.rs`, `src/tlimarr.rs`, vignette 182). Every use of a
   filler is a term derived from the datum, above level 0 by registered T-cum
   lemmas (K24), and the kernel checks its type. Not built, so refused (S94):
   Inv(□_t) for t, and Inv of y ⊗ t for y, of dimension above 2, `grpd k` for k ≥ 2, use₁ at level 3 and in inner
   gaps, a datum for an object that is a former (ℕ, a limit with arrows),
-  T-lim at n ≥ 1 and at limits with arrows, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
+  T-lim at n ≥ 1, (T-init), (T-hom-pt) and the squash filler of ‖A‖_n. A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,

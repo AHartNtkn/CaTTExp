@@ -49,6 +49,18 @@ impl Checker {
         self.st.tm(Tm::Sg(SgK::Up(j as u32 + 1), b, vec![]))
     }
 
+    /// ! ; s_j ≡ (π ; !) ; s_j ≡ π ; (! ; s_j) ≡ π ; 1 ≡ π for π : C → A
+    pub(crate) fn tl_bang_leg(&mut self, bt: BrepId, c: TmId, pi: TmId, a: TmId, s: TmId, e: TmId) -> R<TmId> {
+        let bangj = self.bang(a)?;
+        let pb = self.comp(pi, bangj)?;
+        let un = self.cone_uniq(bt, &[c], pb, &[])?;
+        let a3 = self.mf_wr(un, s)?;
+        let a4 = self.mf_as(pi, bangj, s)?;
+        let a5 = self.mf_wl(pi, e)?;
+        let a6 = self.mf_ru(pi)?;
+        self.mf_chain(vec![a3, a4, a5, a6])
+    }
+
     fn tl_contr(&mut self, b: BrepId, c: TmId, parts: &[(TmId, TmId)]) -> R<(TmId, TmId)> {
         let top = self.top_obj();
         let bt = self.tl_brep(top)?;
@@ -64,18 +76,12 @@ impl Checker {
         for (j, &(sj, ej)) in parts.iter().enumerate() {
             let pj = self.tl_pi(b, j);
             let (_, aj) = self.ends3(pj)?;
-            // (! ; s) ; π_j ≡ ! ; s_j ≡ (π_j ; !) ; s_j ≡ π_j ; (! ; s_j) ≡ π_j
+            // (! ; s) ; π_j ≡ ! ; s_j ≡ π_j
             let a1 = self.mf_as(bang, s, pj)?;
             let bj = self.cone_beta_eq(b, &sg, j + 1)?;
             let a2 = self.mf_wl(bang, bj)?;
-            let bangj = self.bang(aj)?;
-            let pb = self.comp(pj, bangj)?;
-            let un = self.cone_uniq(bt, &[c], pb, &[])?;
-            let a3 = self.mf_wr(un, sj)?;
-            let a4 = self.mf_as(pj, bangj, sj)?;
-            let a5 = self.mf_wl(pj, ej)?;
-            let a6 = self.mf_ru(pj)?;
-            e1.push(self.mf_chain(vec![a1, a2, a3, a4, a5, a6])?);
+            let a3 = self.tl_bang_leg(bt, c, pj, aj, sj, ej)?;
+            e1.push(self.mf_chain(vec![a1, a2, a3])?);
             e2.push(self.cone_lueq(pj)?);
             pis.push(pj);
         }
@@ -107,7 +113,6 @@ impl Checker {
 
     fn tl_prop(&mut self, b: BrepId, c: TmId, legs: &[TmId], parts: &[(TmId, TmId)]) -> R<(TmId, TmId)> {
         let (p, u, v) = self.pn(c, 1)?;
-        let bp = self.tl_brep(p)?;
         let mut sg = vec![p];
         // e[0], e[1] : u ; π_j, v ; π_j ≡ q_j ; s_j
         let mut es: [Vec<TmId>; 2] = [vec![], vec![]];
@@ -131,6 +136,15 @@ impl Checker {
             }
         }
         let s = self.tl_lift(b, &sg)?;
+        let us = [self.cone_uniq(b, &sg, u, &es[0])?, self.cone_uniq(b, &sg, v, &es[1])?];
+        let e = self.tl_eps(c, s, us)?;
+        Ok((s, e))
+    }
+
+    /// ε : s ; δ ≡ 1 at n = −1 from s ≡ u and s ≡ v, the legs of P₁(C)
+    pub(crate) fn tl_eps(&mut self, c: TmId, s: TmId, us: [TmId; 2]) -> R<TmId> {
+        let (p, u, v) = self.pn(c, 1)?;
+        let bp = self.tl_brep(p)?;
         let dl = self.delta(c, -1)?;
         let k = self.comp(s, dl)?;
         let ic = self.id(c)?;
@@ -141,16 +155,14 @@ impl Checker {
             let bd = self.cone_beta_eq(bp, &[c, ic, ic], i + 1)?;
             let bd = self.mf_wl(s, bd)?;
             let r = self.mf_ru(s)?;
-            let un = self.cone_uniq(b, &sg, w, &es[i])?;
-            e1.push(self.mf_chain(vec![a, bd, r, un])?);
+            e1.push(self.mf_chain(vec![a, bd, r, us[i]])?);
             e2.push(self.cone_lueq(w)?);
         }
         let ip = self.id(p)?;
         let u1 = self.cone_uniq(bp, &[p, u, v], k, &e1)?;
         let u2 = self.cone_uniq(bp, &[p, u, v], ip, &e2)?;
         let u1s = self.mf_esym(u1)?;
-        let e = self.mf_etr(u1s, u2)?;
-        Ok((s, e))
+        self.mf_etr(u1s, u2)
     }
 }
 

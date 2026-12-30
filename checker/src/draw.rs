@@ -990,8 +990,11 @@ impl Checker {
 
     /// `rewrite(R)`: the 3-cell r between two drawings, inside the drawing at
     /// the source of the goal. The vertices of the source of r have to stand
-    /// at consecutive heights. The others keep their heights.
-    pub fn rewrite_cell(&mut self, want: TyId, r: TmId) -> R<TmId> {
+    /// at consecutive heights. The others keep their heights. `row` is the row
+    /// (from 1) of the first vertex that is rewritten: `rewrite(at(row; R))`.
+    /// It is needed if r at two places gives the goal, since the two cells
+    /// need not be equal.
+    pub fn rewrite_cell(&mut self, want: TyId, r: TmId, row: Option<usize>) -> R<TmId> {
         let (hom, u, v) = match self.st.tyv(want) {
             Ty::Arr(h, u, v) if self.is_two_cell(h) => (h, u, v),
             _ => return Err(format!("rewrite gives a cell between two 2-cells, and the goal is {}", self.pp_ty(want))),
@@ -1011,7 +1014,11 @@ impl Checker {
         }
         let words = p.words();
         let mut seen: Vec<Layout> = vec![];
+        let mut fit = vec![];
         for n in 0..(p.layers.len() + 1).saturating_sub(m) {
+            if row.is_some_and(|k| k != n + 1) {
+                continue;
+            }
             let Some(d) = p.layers[n].pos.checked_sub(a.layers[0].pos) else { continue };
             let there = words[n].get(d..d + a.src.len()).map(|w| w.to_vec());
             let Some(w) = there else { continue };
@@ -1024,18 +1031,29 @@ impl Checker {
                 seen.push(p2);
                 continue;
             }
+            fit.push((n, d));
+        }
+        if let [(n, d)] = fit[..] {
             return self.draw_rewrite(hom, (u, v), (from, to), &p, n, d, (&a, &b), (r, rh, ru, rv), (rfrom, rto));
         }
+        if fit.len() > 1 {
+            let rows = fit.iter().map(|x| (x.0 + 1).to_string()).collect::<Vec<_>>().join(", ");
+            let n = self.pp(r);
+            return Err(format!("{} gives the goal at more than one place (rows {}), and these cells need not be equal. Write at({}; {}) for the one at row {}", n, rows, fit[0].0 + 1, n, fit[0].0 + 1));
+        }
         let Some(p2) = seen.first() else {
-            return Err(format!("the source of {} is {}, and it does not stand at consecutive heights in {}", self.pp(r), self.layout_text(&a), self.layout_text(&p)));
+            return Err(format!("the source of {} is {}, and it does not stand at consecutive heights in {}{}", self.pp(r), self.layout_text(&a), self.layout_text(&p), row.map(|k| format!(" from row {}", k)).unwrap_or_default()));
         };
         let p2 = p2.clone();
-        let more = match self.same_picture(&p2, &q) {
-            Ok(m) => match self.drag_blocked(&p2, &m) {
-                None => ". From there `drag` goes to the goal".to_string(),
-                Some(why) => format!(". That is another layout of the goal's picture, and there is no drag: {}", why),
-            },
-            Err(_) => String::new(),
+        let more = if p2.loose().is_some() || q.loose().is_some() {
+            self.drag_search(&p2, &q).map(|_| None).map_err(|_| ())
+        } else {
+            self.same_picture(&p2, &q).map(|m| self.drag_blocked(&p2, &m)).map_err(|_| ())
+        };
+        let more = match more {
+            Ok(None) => ". From there `drag` goes to the goal".to_string(),
+            Ok(Some(why)) => format!(". That is another layout of the goal's picture, and there is no drag: {}", why),
+            Err(()) => String::new(),
         };
         Err(format!("{} gives {}, and the goal is {}{}", self.pp(r), self.layout_text(&p2), self.layout_text(&q), more))
     }
@@ -1208,6 +1226,13 @@ impl Checker {
         for (i, l) in p.layers.iter().enumerate() {
             for (j, k) in q.layers.iter().enumerate() {
                 same[i][j] = self.ax_eq(l.cell, k.cell)?;
+            }
+        }
+        let mut free = vec![true; n];
+        for i in 0..n {
+            match (0..n).find(|&j| free[j] && same[i][j]) {
+                Some(j) => free[j] = false,
+                None => return Err(format!("the two ends are layouts of different pictures: they do not have {} equally often", self.pp(p.layers[i].cell))),
             }
         }
         // a layout: the vertices of p in order, with their places

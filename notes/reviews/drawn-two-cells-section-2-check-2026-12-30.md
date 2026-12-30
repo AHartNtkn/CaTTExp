@@ -25,7 +25,7 @@
 *Proof.*
 
 1. By Proposition 2 there is an unrelated pair a, b, with a left of b, where a comes first in P and b comes first in Q.
-2. Take a path p through a and a path q through b, from the bottom to the top. Replace them by the leftmost and the rightmost of the two at each height. By Lemma 1 the first still passes a and the second still passes b. Now p is never right of q.
+2. Take a path p through a and a path q through b, from the bottom to the top. Replace them by the leftmost and the rightmost of the two at each height. By Lemma 1 the first still passes a and the second still passes b. Now p is never right of q. This order is the same in every layout, by the third part of Lemma 1, so P and Q are sent to G by one substitution.
 3. Let G be the context of one interchange: α : f → f′ from x to y and β : g → g′ from y to z. Define a substitution from the picture to G.
    - A region left of p goes to x, a region between p and q to y, and a region right of q to z.
    - A wire on p only goes to f below a and to f′ above. A wire on q only goes to g below b and to g′ above. A wire on both goes to the composite. Any other wire goes to an identity.
@@ -38,4 +38,4 @@ With Proposition 2 (2): over the variables of the picture, there is a kernel ter
 
 ## 3. The cube
 
-The drags around three unrelated vertices do not agree on the nose, as the note says. The checker's `drag` always moves the leftmost pair that can move. For three vertices this is the path at the source of the cube cell of vignette 3. This is an observation about that vignette, not a theorem about every picture.
+The drags around three unrelated vertices do not agree on the nose, as the note says. The checker's `drag` always moves the earliest pair in height that is in the wrong order for the goal. For three vertices side by side this is the path at the source of the cube cell of vignette 3. This is an observation about that vignette, not a theorem about every picture.

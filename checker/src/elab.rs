@@ -2907,8 +2907,15 @@ impl Elab {
                 Ok(t)
             }
             (Expr::App(n, g, line), Some(w)) if n == "rewrite" && g.len() == 1 && g[0].len() == 1 && !self.defs.contains_key(n) => {
-                let r = self.expr(&g[0][0])?;
-                self.ck.rewrite_cell(w, r).map_err(|x| format!("line {}: {}", line, x))
+                let (r, row) = match &g[0][0] {
+                    Expr::App(a, h, _) if a == "at" && h.len() == 2 && h[0].len() == 1 && h[1].len() == 1 && self.lookup("at").is_none() && !self.defs.contains_key("at") => match &h[0][0] {
+                        Expr::Id(k, _) if k.parse::<usize>().is_ok_and(|k| k > 0) => (&h[1][0], k.parse().ok()),
+                        _ => return Err(format!("line {}: at(row; R) takes a number ≥ 1 and a cell", line)),
+                    },
+                    r => (r, None),
+                };
+                let r = self.expr(r)?;
+                self.ck.rewrite_cell(w, r, row).map_err(|x| format!("line {}: {}", line, x))
             }
             (Expr::App(n, g, line), Some(w)) if n == "rw" => self.rw_expr(g, *line, w),
             (Expr::Match(b, cl, line), Some(w)) => self.match_lift(b, cl, w).map_err(|x| {

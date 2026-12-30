@@ -130,8 +130,8 @@ All of this is in the surface part of `kcheck` (`checker/src/draw.rs`, `checker/
 |---|---|
 | `layers{ row ; row ; … }` | A picture with heights. A row lists its wires and vertices from left to right, and the first row happens first. In a row with several vertices the right one is first. |
 | `draw{ row ; row ; … }` | A picture without heights. It is the layout ∂⁻ of §2, however the rows are written. It is refused if a vertex has no inputs or no outputs. |
-| `drag` | At a goal P → Q between two layouts of one picture: the composite of drags. If there is none, the message names two vertices in the wrong order. If a vertex has no inputs or no outputs, the criterion of §2 does not apply, and all sequences of drags are tried, up to 20,000 layouts. |
-| `rewrite(R)` | R : A → B is a 3-cell between two pictures. At a goal P → Q, the vertices of A stand at consecutive heights in P, and Q is P with B in their place. **All other vertices keep their heights.** |
+| `drag` | At a goal P → Q between two layouts of one picture: the composite of drags. If there is none, the message names two vertices in the wrong order. If a vertex has no inputs or no outputs, the criterion of §2 does not apply, and all sequences of drags are tried, up to 20,000 layouts. `drag` takes one sequence, and others with the same ends need not be equal to it (§2). |
+| `rewrite(R)` | R : A → B is a 3-cell between two pictures. At a goal P → Q, the vertices of A stand at consecutive heights in P, and Q is P with B in their place. **All other vertices keep their heights.** If two places in P give Q, it is refused, since the two cells need not be equal, and `rewrite(at(k; R))` takes the place whose first vertex is in row k. |
 | `kcheck --draw FILE` | Prints each 2-cell, and both ends of each 3-cell, as a picture, and says if it is the layout that `draw{ … }` means. |
 
 `_` is a wire that passes. Wires may be left out where the vertices fit in one place only, and the first row names the wires unless the expected type gives them.

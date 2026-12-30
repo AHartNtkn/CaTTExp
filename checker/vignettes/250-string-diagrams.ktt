@@ -4,6 +4,7 @@
 --   draw{ row ; row ; … }     the same without heights: the canonical layout
 --   drag                      the cell from one layout of a picture to another
 --   rewrite(R)                the cell R between two pictures, inside a larger one
+--   rewrite(at(k; R))         the same at row k, if R fits at several places
 -- A row lists the maps (wires) and the 2-cells (vertices) from left to right.
 -- `_` is a wire that passes. Wires may be left out if the 2-cells fit in one place only.
 -- Each item is an ordinary kernel term, with every rebracketing and interchange in it.
@@ -89,3 +90,7 @@ section box (x y z : *) (c a a' : x -> y) (b b' : y -> z) (s : c -> a)
   check "the canonical layout goes to it" : draw{ s b ; p q } -> layers{ s b ; p q } := drag
   fail "so R gives no cell to the picture without heights" : layers{ s b ; p q } -> draw{ s b ; p q } := drag
 end box
+section twice (x y : *) (f : x -> y) (c : f -> f) (E : c -> c)
+  fail "E fits at two heights, and the two cells differ" : layers{ c ; c } -> layers{ c ; c } := rewrite(E)
+  check "E at the second" : layers{ c ; c } -> layers{ c ; c } := rewrite(at(2; E))
+end twice

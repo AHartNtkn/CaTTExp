@@ -659,6 +659,8 @@ The interval test uses the same kind of grid to show that 0 ↓ J is a family. H
 
        *The last step (`checker/vignettes/171-the-walking-arrow-has-one-arrow.ktt`):* **checked.** Every arrow t : 0 → 1 of T is ≡ i, with no hypotheses. It is the grid of Lemma Z. For the row with κ on both parts of the string, κ has to keep the arrow 0 → 2, which is vignette 120. Loops at κ between the rows do not matter, since M followed by κ absorbs them, and so does N followed by κ. (eqv) is used once, for maps from ⊤ to the object of arrows of T.
 
+       *The free arrow (`checker/vignettes/173-the-free-arrow-has-one-arrow.ktt`):* **checked.** Any two arrows j₀ → j₁ of D = VI(⊤) are equal, with no hypotheses. D is a retract of T, and T has one such arrow. The two images have their ends read in the same way, so no loops have to be compared.
+
        *What these vignettes use of (coh)* *(2026-12-30).* They keep to the operation case, identities, unit laws, and equations with at most two arrows in one factor. There is one exception in form, `sc_SQn` of vignette 172 (next paragraph), which reduces to these by hand. An earlier form of vignette 166 used two equations between forms of the interchange cell (`xi3`, `gm3`) for `csh`: the square of a constant arrow bang ▹ v is trivial. They are gone.
 
        *The square of a constant arrow (`checker/vignettes/172-the-square-of-a-constant-arrow.ktt`):* **checked.** The input I is discarded, so w = bang ▹ v is w₀ ∘ k with k : I → ⊤ and w₀ an arrow of maps out of (⊤, ⊤).

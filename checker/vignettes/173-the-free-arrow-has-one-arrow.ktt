@@ -1,0 +1,24 @@
+-- Vignette 173 (S162, notes/associativity-from-connection.md §6). The walking arrow D = VI(T0) has one arrow from j0
+-- to j1: ONE(u, u') : u == u' for any two arrows u, u' : j0 -> j1, with no hypotheses.
+-- Vignette 171 (THIN) has this for T = I (x) T0. D is a retract of T: ps names the generic arrow of T, ph the one of D,
+-- and rti : ps ; ph == 1. Both u and u' go to the generic arrow of T, so they are equal after ps, and so equal.
+-- The ends of the two images are read in the same way, so no loops have to be compared.
+--
+-- What is used of the coherence rule: as in vignettes 92 and 172.
+import "171-the-walking-arrow-has-one-arrow.ktt"
+let ps : VI(T0) -> TT := Vm(T0, TT, p0, p1, pp)
+let y00 : j0 ->[0] j1 := ups(VI(T0); y)
+let rt0 : comp(j0, comp(ps, ph)) == j0 := tr(sy(asE(j0, ps, ph)), tr(wr(v0(T0, TT, p0, p1, pp), ph), am0(VI(T0), j0, j1, y00)))
+let rt1 : comp(j1, comp(ps, ph)) == j1 := tr(sy(asE(j1, ps, ph)), tr(wr(Vw(T0, TT, p0, p1, pp), ph), am1(VI(T0), j0, j1, y00)))
+coh rc0 (V D : *) (f g : V -> D) (u : f ->[0] g) : cj(ruE(f), ruE(g), whiskR(u, id(D))) == u
+let rti : comp(ps, ph) == id(VI(T0)) := VIu2(T0, VI(T0), j0, j1, y00, comp(ps, ph), id(VI(T0)), rt0, rt1, ccv(vy(T0, TT, p0, p1, pp), ami(VI(T0), j0, j1, y00)), ruE(j0), ruE(j1), rc0(y00))
+coh rc1 (V D : *) (f g : V -> D) (u : f ->[0] g) (E : *) (s : D -> E) (Y : *) (r : E -> Y) (h : D -> Y) (e : comp(s, r) == h) : cj(tr(asE(f, s, r), wl(f, e)), tr(asE(g, s, r), wl(g, e)), whiskR(whiskR(u, s), r)) == whiskR(u, h)
+con rc2 (V E : *) (f g : V -> E) (w : f ->[0] g) (Y : *) (r : E -> Y) (a b : V -> Y) (A : comp(f, r) == a) (B : comp(g, r) == b) (w' : f ->[0] g) (z : w == w') : cj(A, B, whiskR(w, r)) == cj(A, B, whiskR(w', r)) := rf2(cj(A, B, whiskR(w, r)))
+con rc3 (V E : *) (f g : V -> E) (u : f ->[0] g) (a b : V -> E) (A : f == a) (B : g == b) (u' : f ->[0] g) (z : u == u') : cj(A, B, u) == cj(A, B, u') := rf2(cj(A, B, u))
+coh rc4 (V E : *) (f g : V -> E) (u : f ->[0] g) (a b : V -> E) (A : f == a) (B : g == b) : cj(sy(A), sy(B), cj(A, B, u)) == u
+let rcan (u u' : j0 ->[0] j1) (z : whiskR(u, ps) == whiskR(u', ps)) : whiskR(u, id(VI(T0))) == whiskR(u', id(VI(T0))) := tr2(sy2(rc1(u, rti)), tr2(rc2(tr(asE(j0, ps, ph), wl(j0, rti)), tr(asE(j1, ps, ph), wl(j1, rti)), z), rc1(u', rti)))
+coh rc5 (V D : *) (f g : V -> D) (u : f ->[0] g) : u == cj(ruE(f), ruE(g), whiskR(u, id(D)))
+let tps (u : j0 ->[0] j1) : p0 ->[0] p1 := cj(v0(T0, TT, p0, p1, pp), Vw(T0, TT, p0, p1, pp), whiskR(u, ps))
+let tpe (u u' : j0 ->[0] j1) : whiskR(u, ps) == whiskR(u', ps) := tr2(sy2(rc4(whiskR(u, ps), v0(T0, TT, p0, p1, pp), Vw(T0, TT, p0, p1, pp))), tr2(rc3(sy(v0(T0, TT, p0, p1, pp)), sy(Vw(T0, TT, p0, p1, pp)), tr2(THIN(tps(u)), sy2(THIN(tps(u'))))), rc4(whiskR(u', ps), v0(T0, TT, p0, p1, pp), Vw(T0, TT, p0, p1, pp))))
+let ONE (u u' : j0 ->[0] j1) : u == u' := tr2(rc5(u), tr2(rc3(ruE(j0), ruE(j1), rcan(u, u', tpe(u, u'))), sy2(rc5(u'))))
+check "the walking arrow has one arrow 0 -> 1" (u : j0 ->[0] j1) : u == ups(VI(T0); y) := ONE(u, ups(VI(T0); y))

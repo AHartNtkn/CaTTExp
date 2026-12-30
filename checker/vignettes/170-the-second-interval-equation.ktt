@@ -10,7 +10,7 @@
 --   DD, DE   : QQ along the arrow 0 -> 2 (cc) is an arrow DD : id -> id with N1 absorbed, value 1 at 0 and 1, and
 --              DD ; DD == DD. So DD == 1, by vignette 168.
 --
--- What is used of the coherence rule: as in vignette 92, and xi3 and gm3 of vignette 166, which this imports.
+-- What is used of the coherence rule: as in vignettes 92 and 172.
 import "161-the-factor-is-an-arrow-from-the-identity.ktt"
 import "162-the-reading-is-one-arrow-after.ktt"
 import "164-a-factor-of-a-lift-through-itself-is-invertible.ktt"

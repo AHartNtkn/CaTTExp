@@ -33,8 +33,8 @@ Proof.
     split; [now apply (Logic.proj1 (piece_domain D xs ys incl))|now split].
 Qed.
 
-Local Lemma SC_domain D xs ys A :
-  Permutation xs ys -> SC D xs A -> SC D ys A.
+Theorem the_cell_domain D xs ys A top :
+  Permutation xs ys -> the_cell D xs A top -> the_cell D ys A top.
 Proof.
   assert (both :
     (forall D xs t z, value_of D xs t z -> forall ys, Permutation xs ys -> value_of D ys t z) /\
@@ -59,7 +59,13 @@ Proof.
         intros x inside. exact (Permutation_in x (Permutation_sym perm) inside).
     - intros E ns g B l r a b left IH_l right IH_r equal ms perm.
       eapply Coherence.one_eq; [now apply IH_l|now apply IH_r|exact equal]. }
-  intros perm [z witness]. exists z. now apply (Logic.proj2 both D xs A z).
+  intros perm witness. now apply (Logic.proj2 both D xs A top).
+Qed.
+
+Local Lemma SC_domain D xs ys A :
+  Permutation xs ys -> SC D xs A -> SC D ys A.
+Proof.
+  intros perm [z witness]. exists z. now apply (the_cell_domain D xs ys A z).
 Qed.
 
 Local Lemma complete_name_order names n :
@@ -163,13 +169,17 @@ Proof.
     eexists. exact compact.
 Qed.
 
-Theorem formed_contracted_SC_compact Σ D st A :
+Theorem formed_contracted_SC_coordinates Σ D st A :
   definitions_ok Σ -> ct D st -> derivable Σ (j_ty D A) ->
   Forall operation_free_ty D -> operation_free_ty A ->
-  exists Γ B ρ,
+  exists Γ B ρ undo,
     pasting (tyat Γ) (seq 0 (length Γ)) /\
     derivable Σ (j_ty Γ B) /\ operation_free_ty B /\
     sub_ty (kappa st) A = ren_ty ρ B /\
+    (forall i, undo (ρ i) = i) /\
+    (forall x, ρ (undo x) = x) /\
+    (forall i, In i (seq 0 (length Γ)) -> now D st (ρ i) = ren_ty ρ (tyat Γ i)) /\
+    Permutation (map ρ (seq 0 (length Γ))) (rest st) /\
     (SC (now D st) (rest st) (sub_ty (kappa st) A) <->
       SC (tyat Γ) (seq 0 (length Γ)) B).
 Proof.
@@ -216,10 +226,27 @@ Proof.
       exact (Logic.proj1 (formed_contraction_compact_presentation Σ D st names
         checked formed contracted reorder order) i inside).
     - apply tyat_scoped. exact (checked_context_scope Σ checked Γ (type_context Σ Γ B typed_B)). }
-  exists Γ, B, ρ.
+  exists Γ, B, ρ, undo.
   split; [exact (formed_contraction_compact_pasting Σ D st names checked formed contracted reorder order)|].
   split; [exact typed_B|]. split; [exact free_B|]. split; [exact raw|].
+  split; [exact inverse|]. split; [exact restore|]. split; [exact lookup|]. split; [exact domain|].
   rewrite raw. symmetry.
   exact (SC_rename_equiv _ _ _ _ ρ undo B inverse restore lookup domain
     (typed_free_cell_complete Σ Γ B typed_B free_B)).
+Qed.
+
+Theorem formed_contracted_SC_compact Σ D st A :
+  definitions_ok Σ -> ct D st -> derivable Σ (j_ty D A) ->
+  Forall operation_free_ty D -> operation_free_ty A ->
+  exists Γ B ρ,
+    pasting (tyat Γ) (seq 0 (length Γ)) /\
+    derivable Σ (j_ty Γ B) /\ operation_free_ty B /\
+    sub_ty (kappa st) A = ren_ty ρ B /\
+    (SC (now D st) (rest st) (sub_ty (kappa st) A) <->
+      SC (tyat Γ) (seq 0 (length Γ)) B).
+Proof.
+  intros checked contracted typed free_D free_A.
+  destruct (formed_contracted_SC_coordinates Σ D st A checked contracted typed free_D free_A)
+    as (Γ & B & ρ & undo & pasted & typed_B & free_B & raw & _ & _ & _ & _ & same).
+  now exists Γ, B, ρ.
 Qed.

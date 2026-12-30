@@ -1,0 +1,35 @@
+-- Vignette 199 (S94, S74, sheet §9). (T-cum) from level 0 to level 1: if A has a datum of
+-- Trunc(A, 0), then A has the datum of trunc 1 (dT).
+--   uhE : parallel 2-cells u, v : f -> g over V are equal, if the arrows uh(u) and uh(v) of
+--         vignette 196 over VI(V) are equal by a cell == that fits at y0 and y1;
+--   hS  : in a 0-truncated A two parallel cells == between arrows are equal (Hedberg), so
+--         every cell uh(u) == uh(v) fits;
+--   mS2 : in a 0-truncated A parallel 2-cells are equal; cT, mT, dT : c, m and the datum.
+import "196-2-cells-lift-along-the-family.ktt"
+-- Part 1: u == v from uh(u) == uh(v)
+coh tAr (V D : *) (b : V -> D) (X : *) (S T : D -> X) (al al' : S -> T) (E : al == al') (a0 : V -> X) (S0 : comp(b, S) == a0) (b0 : V -> X) (T0 : comp(b, T) == b0) (k0 : a0 -> b0) (A0 : mv(whiskL(b, al), S0, T0) == k0) : mv(whiskL(b, al'), S0, T0) == k0
+coh RBE (V D : *) (y0 y1 : V -> D) (y : y0 -> y1) (X : *) (S T : D -> X) (al al' : S -> T) (E : al == al') (a0 : V -> X) (S0 : comp(y0, S) == a0) (b0 : V -> X) (T0 : comp(y0, T) == b0) (k0 : a0 -> b0) (A0 : mv(whiskL(y0, al), S0, T0) == k0)
+  (a1 : V -> X) (S1 : comp(y1, S) == a1) (b1 : V -> X) (T1 : comp(y1, T) == b1) (k1 : a1 -> b1) (A1 : mv(whiskL(y1, al), S1, T1) == k1) (g : a0 -> a1) (gy : cj(S0, S1, whiskR(y, S)) == g) (f : b0 -> b1) (fy : cj(T0, T1, whiskR(y, T)) == f)
+  : RB(A0, A1, gy, fy) == RB(tAr(E, A0), tAr(E, A1), gy, fy)
+con RB0 (V D : *) (y0 y1 : V -> D) (y : y0 -> y1) (X : *) (S T : D -> X) (al : S -> T) (a0 : V -> X) (S0 : comp(y0, S) == a0) (b0 : V -> X) (T0 : comp(y0, T) == b0) (k0 : a0 -> b0) (a1 : V -> X) (S1 : comp(y1, S) == a1) (b1 : V -> X) (T1 : comp(y1, T) == b1) (k1 : a1 -> b1) (A1 : mv(whiskL(y1, al), S1, T1) == k1) (g : a0 -> a1) (gy : cj(S0, S1, whiskR(y, S)) == g) (f : b0 -> b1) (fy : cj(T0, T1, whiskR(y, T)) == f)
+  (A0 A0' : mv(whiskL(y0, al), S0, T0) == k0) (e : A0 == A0') : RB(A0, A1, gy, fy) == RB(A0', A1, gy, fy) := wrf(RB(A0, A1, gy, fy))
+con RB1 (V D : *) (y0 y1 : V -> D) (y : y0 -> y1) (X : *) (S T : D -> X) (al : S -> T) (a0 : V -> X) (S0 : comp(y0, S) == a0) (b0 : V -> X) (T0 : comp(y0, T) == b0) (k0 : a0 -> b0) (a1 : V -> X) (S1 : comp(y1, S) == a1) (b1 : V -> X) (T1 : comp(y1, T) == b1) (k1 : a1 -> b1) (A0 : mv(whiskL(y0, al), S0, T0) == k0) (g : a0 -> a1) (gy : cj(S0, S1, whiskR(y, S)) == g) (f : b0 -> b1) (fy : cj(T0, T1, whiskR(y, T)) == f)
+  (A1 A1' : mv(whiskL(y1, al), S1, T1) == k1) (e : A1 == A1') : RB(A0, A1, gy, fy) == RB(A0, A1', gy, fy) := wrf(RB(A0, A1, gy, fy))
+coh lq (x y : *) (a b : x -> y) (f : a -> b) : vcomp(i1c(a), f) == f
+coh rq (x y : *) (a b : x -> y) (g : a -> b) : vcomp(g, i1c(b)) == g
+coh ucr (x y : *) (a b : x -> y) (f g : a -> b) (u : f -> g) : cj2(lq(f), rq(g), uc(u)) == u
+con ucc (x y : *) (a b : x -> y) (f g : a -> b) (r s : vcomp(i1c(a), f) -> vcomp(g, i1c(b))) (e : r == s) : cj2(lq(f), rq(g), r) == cj2(lq(f), rq(g), s) := rf4(cj2(lq(f), rq(g), r))
+let uhE (V X : *) (a b : V -> X) (f g : a -> b) (u v : f -> g) (E : uh(V, X, a, b, f, g, u) == uh(V, X, a, b, f, g, v)) (K0 : tAr(E, uh0(V, X, a, b, f, g, u)) == uh0(V, X, a, b, f, g, v)) (K1 : tAr(E, uh1(V, X, a, b, f, g, u)) == uh1(V, X, a, b, f, g, v)) : u == v
+  := wtr(wsy(ucr(u)), wtr(ucc(wtr(wsy(uhR(V, X, a, b, f, g, u)), wtr(RBE(E, uh0(V, X, a, b, f, g, u), uh1(V, X, a, b, f, g, u), vy(V, X, a, b, g), vy(V, X, a, b, f)), wtr(RB0(tAr(E, uh1(V, X, a, b, f, g, u)), vy(V, X, a, b, g), vy(V, X, a, b, f), K0), wtr(RB1(uh0(V, X, a, b, f, g, v), vy(V, X, a, b, g), vy(V, X, a, b, f), K1), uhR(V, X, a, b, f, g, v)))))), ucr(v)))
+-- Part 2: the datum of trunc 1 from a datum of trunc 0
+con hS0 (A V : *) (zz : A -> A) {tA : Trunc(A, 0)} (x y : V -> A) (r r2 : x -> y) (d : r == r2) : d == tr2(sy2(parA(A, V, x, y, r, r)), parA(A, V, x, y, r, r2)) := hd0(parA(A, V, x, y, r, r))
+let hS (A V : *) {tA : Trunc(A, 0)} (x y : V -> A) (r r2 : x -> y) (d d' : r == r2) : d == d' := trH(hS0(id(A), tA.e, d), syH(hS0(id(A), tA.e, d')))
+let mS2 (A V : *) {tA : Trunc(A, 0)} (x y : V -> A) (f g : x -> y) (u v : f -> g) : u == v
+  := uhE(V, A, x, y, f, g, u, v, parA(A, VI(V), Vm(V, A, x, y, g), Vm(V, A, x, y, f), uh(V, A, x, y, f, g, u), uh(V, A, x, y, f, g, v)),
+       hS(A, V, x, x, mv(whiskL(ups(VI(V); y0), uh(V, A, x, y, f, g, v)), v0(V, A, x, y, g), v0(V, A, x, y, f)), i1c(x), tAr(parA(A, VI(V), Vm(V, A, x, y, g), Vm(V, A, x, y, f), uh(V, A, x, y, f, g, u), uh(V, A, x, y, f, g, v)), uh0(V, A, x, y, f, g, u)), uh0(V, A, x, y, f, g, v)),
+       hS(A, V, y, y, mv(whiskL(ups(VI(V); y1), uh(V, A, x, y, f, g, v)), v1(V, A, x, y, g), v1(V, A, x, y, f)), i1c(y), tAr(parA(A, VI(V), Vm(V, A, x, y, g), Vm(V, A, x, y, f), uh(V, A, x, y, f, g, u), uh(V, A, x, y, f, g, v)), uh1(V, A, x, y, f, g, u)), uh1(V, A, x, y, f, g, v)))
+let cT (A : *) {t : Trunc(A, 0)} : p3f(A) == p3g(A) := parA(A, P3(A), p3x(A), p3y(A), p3f(A), p3g(A))
+let mT (A : *) {t : Trunc(A, 0)} : p3a(A) == p3b(A) := mS2(A, P3(A), p3x(A), p3y(A), p3f(A), p3g(A), p3a(A), p3b(A))
+let dT (A : *) {t : Trunc(A, 0)} : comp(sP(A), d1(A)) == id(P3(A)) := gdP(A, cT(A), mT(A))
+fail "without a datum of trunc 0" (A : *) : p3a(A) == p3b(A) := mS2(A, P3(A), p3x(A), p3y(A), p3f(A), p3g(A), p3a(A), p3b(A))
+fail "uh(u) == uh(v) has to fit at y0" (V X : *) (a b : V -> X) (f g : a -> b) (u v : f -> g) (E : uh(V, X, a, b, f, g, u) == uh(V, X, a, b, f, g, v)) (K1 : tAr(E, uh1(V, X, a, b, f, g, u)) == uh1(V, X, a, b, f, g, v)) : u == v := uhE(V, X, a, b, f, g, u, v, E, K1, K1)

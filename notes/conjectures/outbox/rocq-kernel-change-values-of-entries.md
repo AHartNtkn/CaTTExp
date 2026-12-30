@@ -10,7 +10,7 @@
 | 4 | (form), (lift) and (mor) take a first signature whose carrier lies over Core(Z) and over ⋆ | **Done** by you in `b4b36dbc5` and `a398290c8`. Reviewed, right |
 | 5 | A map over Γ into Core(Z) is a projection of its source, and no family is made up for it | **Done** by you in `3c11fe816`. Reviewed, right |
 | 6 | At (arrow), the move mv of a cell of dimension j ≥ 1 is one coherence, not (con) twice | **Done** by you in `aa92f30e3`. Reviewed, right |
-| 7 | A nested signature may be over Core(Z′) whatever the signature around it is over. It settles `Tests/CoreSliceLiftCounterexample.v` | **Open**, yours. The text is in [`nested-structures-over-core-answer.md`](nested-structures-over-core-answer.md) |
+| 7 | A nested signature may be over Core(Z′) whatever the signature around it is over. It settles `Tests/CoreSliceLiftCounterexample.v` | **Done** in `a16e6d388`. The general proof for ordinary lifts is in `09687fe62`. See [`nested-structures-over-core-answer.md`](nested-structures-over-core-answer.md) |
 
 The list, `complete-rocq-formalization.md`, already has all seven, in Defs 11, 13, 14, 15 and 16.
 

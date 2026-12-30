@@ -26,7 +26,7 @@ So the entries c and m are a property of X, like s and ε, and each pair gives t
 
 ## Level 1
 
-*Vignette `187-the-first-truncation.ktt`. Every step is a checked term. The Rocq checker accepts 459 of the 461 items that have to be accepted, and gave no answer in 60 seconds on the other two, which are about lists of sets. The reviewer got an answer on all with a limit of 300 seconds.*
+*Vignette `187-the-first-truncation.ktt`. Every step is a checked term. The Rocq checker accepts 459 of the 461 items that have to be accepted, and gave no answer in 60 seconds on the other two, which are about lists of sets. The reviewer got an answer on all with a limit of 300 seconds. Independently reviewed (`reviews/pr4607-op-free-level1-2026-12-30.md`).*
 
 At n = 1 the lemma is the same one level up. Let P₃(L) be the last object of parallel pairs a, b : f → g of 2-cells between arrows f, g : x → y. The entries are
 ```

@@ -407,8 +407,7 @@ By the thread "Add limits with 2-cells to checker".
 |---|---|
 | β on cells over a first structure at bodies other than a cell entry or an identity; β at a multimap entry with an input built from X | none now |
 | β at cell entries, η and Λ on cells over a cone with 2-cells or entries ≡ (uniqueness is `Unit{ … }`) | 04 (β at the arrow of the pseudo pullback is now β at a leg) |
-| X × X → X in a source with both inverses, and recursion out of it | 27 (now the formation, with a left inverse only) |
-| rewriting in a comma object with one invertible arrow | 21 (now both arrows are lax) |
+| Λ on cells, and so `rw`, in a comma object written as `Last{ (W : *) (a : W -> A) (b : W -> B) (f : comp(b, G) -> comp(a, F)) }`: Λ on cells reads only cones whose arrows start at a leg | 21 (now both arrows of the cospan are lax) |
 | the action S(h) at ⊗, cotensor and colimit sources written out and compared with (nat)'s | 13, 22, 24, 25, 26 (now stated by `Mor`) |
 | T-lim at n = 1 with entries of dimension ≥ 4, equations between cells of type ≡, entries in an inner gap or with several inputs, or ends that are not a leg followed by maps (whole diagrams up to dimension 3 are built, vignettes 225 and 226) | none now |
 | Inv of the cube α ⊗ β ⊗ γ from Inv(α ⊗ β), found by the checker | 08 (now a term, `cubeY`, with a coherence `cubeYe` to the cube) |

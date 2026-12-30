@@ -1,6 +1,6 @@
 # Retiring `Lim{…}` and `Mu{…}` in the native checker: a plan
 
-*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23. This is a plan for rebuild item 4's last part (ledger S94). Slices 0, 1 and 3 are built and on by default (see "Status"). Slice 0 was added after a probe of `liftS`. Read in `reviews/checker-lim-mu-retirement-plan-check-2026-12-23.md`: sound, and E-1 to E-3 are applied.*
+*Thread "Build a runnable kernel checker and dogfood proofs", 2026-12-23. This is a plan for rebuild item 4's last part (ledger S94). Slices 0, 1 and 3 are built and on by default (see "Status"). Slice 0 was added after a probe of `liftS`. Read in `reviews/checker-lim-mu-retirement-plan-check-2026-12-23.md`: sound, and E-1 to E-3 are applied. **Finished 2026-12-30 except for the gaps in "Status (slice 4, and the end of `Mu`)".***
 
 ## Why this is next
 
@@ -392,7 +392,30 @@ Most of the square machinery exists in `grpd2.rs` (use₁ at level 2): `sqa`, th
 
 Progress on point 2 (local, not merged yet): `acsig.rs` builds σ_f : [c_y, c′_y, m_y] → θ ∘ [c_x, c′_x, m_x] from the old arrow component (the same derivation shape as `grpd2.rs`: P, Q, p′, q′, r′ := mv2(Ks, Kt; m_f), R by (arrow) at j = 1, M := [P, Q, R], σ_f := M[–, i], and its ends identified by (arrow)'s (unit) at j = 0 through the heads acs_ki, acs_mvcong, acs_mvcancel, acs_thz, acs_thi), and â_f : â_y → â_x ; θ as Cut(σ_f) moved along T's (unit) (`ac_tuniq`, `acs_tas`). All heads pass the rule.
 
+## Status (slice 4, and the end of `Mu`), 2026-12-30
+
+By the thread "Add limits with 2-cells to checker".
+
+- **Slice 4 is built.** A `Lim{ … }` whose diagram has 2-cells is a `Last{ … }` cone: a leg W → A_v at each object, r_f : a_y → a_x ; θ_f at each arrow f : x → y, and r_α : P(v) → P(u) ; (a_x ◃ θ_α) at each 2-cell α : u → v, where P(u) is the pasting of the r's along u (`cone_brep_of` in `src/cone.rs`). `pi`, `Lam` and β at a leg are read on every last signature with one carrier W and legs W → A. This includes entries of type ≡, so a pseudo pullback is written as `Last{ … }` with `==`, and not as a `Lim{ … }` with marks.
+- **`Trunc(C, 1)` is read.** Its datum is the sheet's (s_C, ε_C) at n = 1, with the P₃(C), C₁C and δ₁ of vignette 187 (C₁C is the limit of one arrow of C). The terms are in `src/trunc1.ktt`, which the checker reads and checks like a user's file. m : a ≡ b is read back from (s, ε), since δ₁ sends a and b to the same identity; with m any two parallel 2-cells are ≡, and `t.fill` is this at the two 2-cells of the cone `Lim{ … }` for P₃(C). No rule is added. Data of level 1 are registered like those of level 0 (`trunc-datum`), and a pair of terms at a variable C, from C's datum one level below, is a step of T-cum: the one from 0 to 1 is vignette 199's. This replaces the directive `trunc-cum`, which worked on fillers.
+- **`Mu{ Δ }` is `First{ Δ }`** for every Δ, with no code of its own. Its entries may be data, `(e : Inv(x))` and `(g : Grpd(X, 1))`, and `rec`, `beta` and `cone` fill these from the given terms when the terms have them.
+- **Back:** the items of the table under "Refused after the removal" in vignettes 04, 06, 07, 10, 13, 14, 21, 24, 25, 26 and 27, and all but two of 22 (‖A‖₁ in the hub form). Some of them are weaker than they were, and the table below lists these: one of 04, some of 21 and 27, and the items on S(h) in 13, 22, 24, 25 and 26. β at a substitution e(f⃗) into a multimap entry is built from β at e and nat of each f_i (`mf_nat_mcomp` in `src/mufirst.rs`, vignette 25), and β on the identity cell of a body from β at the body (`mf_betac_id`). Items about the old cone rule (`cone` with cells `c⃗`) at sources that `cone` does not read are stated as uniqueness, `Unit{ … }` at a morphism `Mor{ … }`. That is the same statement with the action S(h) that (nat) gives, and not with the action written out. The `fail` items that can be written with the present formers are back too. One of them is now a check: the sheet allows a source that uses an earlier operation (13-trees, "a source limit over an arrow of Δ").
+
+**What is left** (S155 (b), S94, S74; owner: the same thread, unless another is named):
+
+| Left | Vignettes |
+|---|---|
+| β on cells over a first structure at bodies other than a cell entry or an identity; β at a multimap entry with an input built from X | none now |
+| β at cell entries, η and Λ on cells over a cone with 2-cells or entries ≡ (uniqueness is `Unit{ … }`) | 04 (β at the arrow of the pseudo pullback is now β at a leg) |
+| X × X → X in a source with both inverses, and recursion out of it | 27 (now the formation, with a left inverse only) |
+| rewriting in a comma object with one invertible arrow | 21 (now both arrows are lax) |
+| the action S(h) at ⊗, cotensor and colimit sources written out and compared with (nat)'s | 13, 22, 24, 25, 26 (now stated by `Mor`) |
+| T-lim at n = 1 for legs that are not 0-truncated: over a whole diagram, dimension ≥ 4, entries in an inner gap or with several inputs | none now |
+| ‖A‖₁ in the hub form of vignette 22 needs grpd₂ entries (`grpd k`, k ≥ 2, owner "Build a runnable kernel checker and dogfood proofs") | 22 (removed there; 187 has ‖A‖₁) |
+
 ## Refused after the removal (2026-12-29)
+
+*The state on 2026-12-29. What of it is still refused is in the section above.*
 
 Anthony ruled out any fallback to old code. So the elaborator no longer builds the old formers, and the fallback to the betaC read at arrow entries is gone. What the sheet does not cover yet is refused, with the slice it waits on:
 

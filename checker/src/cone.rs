@@ -83,13 +83,58 @@ impl Checker {
     /// the cone Last{ (W : *) (a_v : W -> A_v) … } of a discrete diagram,
     /// with its vertex names
     pub(crate) fn cone_brep(&mut self, th: &[TmId], names: &[String]) -> R<BrepId> {
+        let es = vec![Entry { ty: self.st.star }; th.len()];
+        self.cone_brep_of(&es, th, names)
+    }
+
+    /// the cone of a diagram of dimension ≤ 2 with lax cells (sheet §6):
+    /// Last{ (W : *) (a_v : W -> A_v) … (r_f : a_y -> comp(a_x, θ_f)) …
+    /// (r_α : P(v) -> vcomp(P(u), whiskL(a_x, θ_α))) … }, for the arrows
+    /// f : x → y and the 2-cells α : u → v of the diagram, u and v paths from
+    /// x to y (`cone_path`). The diagram's entries are in level form and θ
+    /// is its image, one term per entry
+    pub(crate) fn cone_brep_of(&mut self, es: &[Entry], th: &[TmId], names: &[String]) -> R<BrepId> {
         let star = self.st.star;
         let wv = self.st.fresh_var("W", star);
         let wt = self.st.var(wv);
+        let mut vs = vec![wv];
         let mut ses = vec![Entry { ty: star }];
-        for &t in th {
-            let ty = self.st.arr(star, wt, t);
-            ses.push(Entry { ty: self.st.close_ty(ty, &[wv]) });
+        // the diagram over fresh variables, and the cone's entry at each
+        let mut dv: Vec<TmId> = vec![];
+        let mut leg: Vec<TmId> = vec![];
+        for (i, e) in es.iter().enumerate() {
+            let dty = self.st.inst_ty(e.ty, &dv);
+            let ty = if dty == star {
+                self.st.arr(star, wt, th[i])
+            } else {
+                let Ty::Arr(a0, u, v) = self.st.tyd(dty).clone() else {
+                    return Err("Lim{ Θ | θ }: a diagram has objects, arrows and 2-cells in the last gap; a cell of type ≡ in the cone is written as an entry of Last{…}".into());
+                };
+                if a0 == star {
+                    let (ax, ay) = (self.cone_at(&dv, &leg, u)?, self.cone_at(&dv, &leg, v)?);
+                    let r = self.comp(ax, th[i])?;
+                    let base = self.infer(r)?;
+                    self.st.arr(base, ay, r)
+                } else {
+                    let (a00, x, _) = self.arr_parts(a0, "Lim{ Θ | θ }: a 2-cell of the diagram")?;
+                    if a00 != star {
+                        return Err("Lim{ Θ | θ }: a diagram of dimension 3 or more; write its cone as Last{…}".into());
+                    }
+                    let ax = self.cone_at(&dv, &leg, x)?;
+                    let (pu, _) = self.cone_path(&dv, &leg, th, u)?;
+                    let (pv, _) = self.cone_path(&dv, &leg, th, v)?;
+                    let w = self.whisk_l(ax, th[i])?;
+                    let r = self.comp(pu, w)?;
+                    let base = self.infer(r)?;
+                    self.st.arr(base, pv, r)
+                }
+            };
+            let v = self.st.fresh_var(&names[i], ty);
+            ses.push(Entry { ty: self.st.close_ty(ty, &vs) });
+            vs.push(v);
+            leg.push(self.st.var(v));
+            let d = self.st.fresh_var(&names[i], dty);
+            dv.push(self.st.var(d));
         }
         let b = self.sig_mk(true, ses);
         let mut nm = vec!["W".to_string()];
@@ -104,46 +149,38 @@ impl Checker {
         Ok(b)
     }
 
-    /// the cone of a diagram with objects and lax arrows (slice 2):
-    /// Last{ (W : *) (a_v : W -> A_v) … (r_f : a_y -> comp(a_x, θ_f)) … },
-    /// an arrow f : x → y of the diagram giving the cell entry r_f, in the
-    /// direction of the old former's components and legs
-    pub(crate) fn cone_brep_arrows(&mut self, es: &[Entry], th: &[TmId], names: &[String]) -> R<BrepId> {
-        let star = self.st.star;
-        let wv = self.st.fresh_var("W", star);
-        let wt = self.st.var(wv);
-        let mut vs = vec![wv];
-        let mut ses = vec![Entry { ty: star }];
-        for (i, e) in es.iter().enumerate() {
-            let ty = if e.ty == star {
-                self.st.arr(star, wt, th[i])
-            } else {
-                let Ty::Arr(a0, x, y) = self.st.tyd(e.ty).clone() else { return Err("cone: an entry of the diagram that is neither an object nor an arrow".into()) };
-                if a0 != star {
-                    return Err("cone: 2-cells of the diagram are slice 4".into());
-                }
-                let (xi, yi) = (self.lvl_idx(x)? as usize, self.lvl_idx(y)? as usize);
-                let ax = self.st.var(vs[xi + 1]);
-                let ay = self.st.var(vs[yi + 1]);
-                let r = self.comp(ax, th[i])?;
-                let base = self.st.arr(star, wt, th[yi]);
-                self.st.arr(base, ay, r)
-            };
-            let v = self.st.fresh_var(&names[i], ty);
-            ses.push(Entry { ty: self.st.close_ty(ty, &vs) });
-            vs.push(v);
+    /// the cone's entry at a variable of the diagram
+    fn cone_at(&self, dv: &[TmId], leg: &[TmId], x: TmId) -> R<TmId> {
+        dv.iter().position(|&d| d == x).map(|i| leg[i]).ok_or("Lim{ Θ | θ }: the ends of an arrow of the diagram are its objects".into())
+    }
+
+    /// The cone at a path u : x → y of the diagram, P(u) : a_y → a_x ; θ(u),
+    /// and θ(u) (spec §5.4.2): the entry r_f at an arrow f, ru′ at an
+    /// identity, and at u ; v the paste P(v) ; (P(u) ▹ θ(v)) ; assoc
+    fn cone_path(&mut self, dv: &[TmId], leg: &[TmId], th: &[TmId], u: TmId) -> R<(TmId, TmId)> {
+        if let Some(i) = dv.iter().position(|&d| d == u) {
+            return Ok((leg[i], th[i]));
         }
-        let b = self.sig_mk(true, ses);
-        let mut nm = vec!["W".to_string()];
-        nm.extend(names.iter().cloned());
-        let al = self.st.sig_names.entry(b).or_default();
-        if !al.contains(&nm) {
-            al.push(nm.clone());
+        let ty = self.infer(u)?;
+        let (_, x, y) = self.arr_parts(ty, "Lim{ Θ | θ }: a path of the diagram")?;
+        let ax = self.cone_at(dv, leg, x)?;
+        if x == y && self.id(x)? == u {
+            let i = dv.iter().position(|&d| d == x).ok_or("internal: cone_path")?;
+            let t = self.id(th[i])?;
+            return Ok((self.ru_inv(ax)?, t));
         }
-        self.st.brep_names.entry(b).or_insert(nm);
-        self.check_brep(b)?;
-        self.sig_table(b)?;
-        Ok(b)
+        if let Tm::Coh(_, a) = self.st.tmd(u).clone() {
+            // comp's arguments x, y, f, z, g
+            if a.len() == 5 && self.comp(a[2], a[4]).ok() == Some(u) {
+                let (pf, tf) = self.cone_path(dv, leg, th, a[2])?;
+                let (pg, tg) = self.cone_path(dv, leg, th, a[4])?;
+                let w = self.whisk_r(pf, tg)?;
+                let pw = self.comp(pg, w)?;
+                let k = self.assoc_fwd(ax, tf, tg)?;
+                return Ok((self.comp(pw, k)?, self.comp(tf, tg)?));
+            }
+        }
+        Err(format!("Lim{{ Θ | θ }}: the path {} of the diagram is not built from its arrows by comp and id", self.pp(u)))
     }
 
     /// λ : comp(id(x), f) ≡ f, for f : x → y
@@ -169,6 +206,38 @@ impl Checker {
             }
         };
         self.coh_at(h, vec![x, y, f])
+    }
+
+    /// a limit, or any last structure of one carrier W whose other entries
+    /// are legs W → A, A fixed, and cells between maps out of W: the number
+    /// of its entries. Formation, legs, (lift) and β at a leg need no more
+    pub(crate) fn lim_check(&mut self, b: BrepId) -> R<usize> {
+        if !self.is_lim(b) {
+            return Err("a limit: a last signature with one carrier W, legs W → A and cells between maps out of W".into());
+        }
+        Ok(self.sig_entries(b)?.1.len())
+    }
+
+    pub(crate) fn is_lim(&mut self, b: BrepId) -> bool {
+        let Brep::Sig(true, es, _, st) = self.st.breps.get(b).clone() else { return false };
+        let star = self.st.star;
+        if !st.is_empty() || es.first().map_or(true, |e| e.ty != star) {
+            return false;
+        }
+        es[1..].iter().all(|e| {
+            // down to the maps that the cells of the entry run between
+            let mut t = e.ty;
+            while let Ty::Arr(a, ..) | Ty::Eqv(a, ..) = self.st.tyd(t) {
+                if *a == star {
+                    break;
+                }
+                t = *a;
+            }
+            match self.st.tyd(t).clone() {
+                Ty::Arr(_, x, y) => matches!(self.st.tmd(x), Tm::BVar(0, 0)) && !self.st.has_dangling_bvar(y),
+                _ => false,
+            }
+        })
     }
 
     /// a discrete cone: a last signature W, a_1 : W → A_1, …, a_n : W → A_n
@@ -267,8 +336,8 @@ impl Checker {
 
     /// e_j : [σ]_W ; υ_j ≡ σ_j
     pub(crate) fn cone_beta_eq(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
-        let n = self.cone_check(b)?;
-        if j == 0 || j >= n {
+        let n = self.lim_check(b)?;
+        if j >= n || self.cone_legs_at(b, j).is_none() {
             return Err("β of a cone: at a leg".into());
         }
         self.sig_structure(b, sg, "β of a cone")?;

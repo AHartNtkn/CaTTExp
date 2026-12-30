@@ -1071,3 +1071,7 @@ let fill0 (C : *) {t : Trunc(C, 0)} : pi(Lim{ (x y : *) (f g : x -> y) | C, C, i
 check "ℕ is a set" : P2f -> P2g := fill0(N)
 check "ℕ × ℕ is a set" : pi(Lim{ (x y : *) (f g : x -> y) | C2(N, N), C2(N, N), id(C2(N, N)), id(C2(N, N)) }; f) -> pi(Lim{ (x y : *) (f g : x -> y) | C2(N, N), C2(N, N), id(C2(N, N)), id(C2(N, N)) }; g) := fill0(C2(N, N))
 fail "a first signature with no registered datum" : * := fill0(First{ (X : *) (z : T0 -> X) (s : X -> X) (t : X -> X) })
+-- the grpd₁ datum of ℕ, derived from its registered datum of trunc 0 (sheet
+-- §9; review m1 of PR 4595, src/grpd.rs grpd1_any): use₁ at levels 1 and 2
+check "ℕ is grpd 1: use₁" (X : *) (f g : X -> N) (a : f -> g) : g -> f := inv_l(a)
+check "ℕ is grpd 1: use₁ at level 2" (X : *) (f g : X -> N) (a b : f -> g) (m : a -> b) : b -> a := inv_l(m)

@@ -207,7 +207,7 @@ pub struct Checker {
     /// the entries (n, s_C, ε_C) of a `Trunc(C, n)` datum
     pub trunc_datum: HashMap<VarId, (i32, TmId, TmId)>,
     /// the grpd₁ datum derived from a variable's `Trunc` entries
-    pub trunc_grpd1_memo: HashMap<VarId, Option<(TmId, TmId)>>,
+    pub trunc_grpd1_memo: HashMap<TmId, Option<(TmId, TmId)>>,
     /// S94: registered data (`-- kcheck: trunc-datum S E`): a closed object C
     /// ↦ (n, s_C, ε_C), two checked lets whose types are those of the datum
     pub trunc_reg: HashMap<TmId, (i32, TmId, TmId)>,

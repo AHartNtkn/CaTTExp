@@ -445,18 +445,8 @@ impl Checker {
     /// datum"); otherwise Inv(ev₁) by whatever route builds it (at n = 0 and
     /// for a former none does yet, and the use is refused: S94)
     pub(crate) fn grpd1_datum_of(&mut self, c: TmId) -> R<(TmId, TmId)> {
-        if let Tm::Var(v) = self.st.tmd(c).clone() {
-            if let Some(x) = self.grpd_datum.get(&v).copied() {
-                return Ok(x);
-            }
-            if let Some((n, s, e)) = self.trunc_datum.get(&v).copied() {
-                if n <= -1 {
-                    if let Some(x) = self.trunc_grpd1(v) {
-                        return Ok(x);
-                    }
-                    return self.grpd1_from_trunc(c, n, s, e);
-                }
-            }
+        if let Some(x) = self.grpd1_any(c) {
+            return Ok(x);
         }
         let (_, _, ev, _) = self.grpd1_parts(c)?;
         self.inv_coh(ev).map_err(|e| format!("{} has no grpd₁ datum here, and Inv(ev₁) is not reached: {}", self.pp(c), e))
@@ -466,6 +456,9 @@ impl Checker {
     /// src ≡ tgt and d_C : |c_C| ≡ ev₁ by uniqueness at n = −1 (`tc_eq`,
     /// `tc_cell`), after raising the datum to n = −1 at n = −2 (`tc_up`)
     pub(crate) fn grpd1_from_trunc(&mut self, c: TmId, n: i32, s: TmId, e: TmId) -> R<(TmId, TmId)> {
+        if n == 0 {
+            return self.grpd1_from_trunc0(c, s, e);
+        }
         let (s, e) = if n == -2 { self.tc_up(c, -2, s, e)? } else { (s, e) };
         let (src, tgt, ev, _) = self.grpd1_parts(c)?;
         let cc = self.tc_eq(c, s, e, src, tgt)?;
@@ -479,26 +472,88 @@ impl Checker {
         Ok((cc, dc))
     }
 
-    /// the grpd₁ datum of a variable from its `Trunc` entries, if it has
-    /// them at n ≤ −1 (cached)
-    pub(crate) fn trunc_grpd1(&mut self, cv: VarId) -> Option<(TmId, TmId)> {
-        let (n, s, e) = self.trunc_datum.get(&cv).copied().filter(|x| x.0 <= -1)?;
-        if let Some(x) = self.trunc_grpd1_memo.get(&cv) {
+    /// the grpd₁ datum from the datum (s, ε) of `trunc 0`: with R := ru(tgt) :
+    /// tgt ; 1 ≡ tgt and φ := ev₁ ; |R⁻¹| : src → tgt ; 1, P₂(C) gives E :
+    /// src ≡ tgt ; 1 and φ ≡ |E| (`tz_arrow_eq`), so Inv(φ) = (E, (φ ≡ |E|)⁻¹),
+    /// Inv(φ ; |R|) by (coh), and Inv(ev₁) by moving along φ ; |R| ≡ ev₁, a
+    /// coherence (`sandwich`)
+    pub(crate) fn grpd1_from_trunc0(&mut self, c: TmId, s: TmId, e: TmId) -> R<(TmId, TmId)> {
+        let (src, tgt, ev, _) = self.grpd1_parts(c)?;
+        let (ci, _) = self.ends3(src)?;
+        let r = self.mf_ru(tgt)?;
+        let ri = self.mf_esym(r)?;
+        let (ar, ari) = (self.coh_abs(r)?, self.coh_abs(ri)?);
+        let phi = self.comp(ev, ari)?;
+        let (big, h6) = self.tz_arrow_eq(c, s, e, ci, tgt, src, phi)?;
+        let iphi = (big, self.mf_esym(h6)?);
+        let x = self.comp(phi, ar)?;
+        let ix = self.inv_with(x, phi, iphi)?;
+        // the move φ ; |R| ≡ ev₁, over a generic context
+        let mut g = Gen { vs: vec![] };
+        let st = self.st.star;
+        let wv = g.v(self, "W", st);
+        let cv = g.v(self, "C", st);
+        let mt = self.st.arr(st, wv, cv);
+        let sv = g.v(self, "s", mt);
+        let tv = g.v(self, "t", mt);
+        let et = self.st.arr(mt, sv, tv);
+        let evv = g.v(self, "e", et);
+        let rg = self.mf_ru(tv)?;
+        let rgi = self.mf_esym(rg)?;
+        let (arg, argi) = (self.coh_abs(rg)?, self.coh_abs(rgi)?);
+        let pg = self.comp(evv, argi)?;
+        let xg = self.comp(pg, arg)?;
+        let mv = self.sandwich(&g, xg, evv)?;
+        let r = self.inv_sandwich(&mv, &[ci, c, src, tgt, ev], x, ix)?;
+        let want = self.grpd1_datum_tys(c, None)?;
+        if self.infer(r.0)? != want {
+            return Err("internal: the grpd₁ datum from trunc 0 has the wrong type".into());
+        }
+        let want2 = self.grpd1_datum_tys(c, Some(r.0))?;
+        if self.infer(r.1)? != want2 {
+            return Err("internal: the grpd₁ datum from trunc 0 has the wrong type".into());
+        }
+        Ok(r)
+    }
+
+    /// the grpd₁ datum of an object, if it is built: a `Grpd(C, 1)` entry, or
+    /// derived from a datum of `trunc n`, n ≤ 0 (entries, registered, or
+    /// raised by T-cum: `trunc_datum_of`), at the lowest n that has one
+    /// (cached; a derivation that comes back here fails instead of looping)
+    pub(crate) fn grpd1_any(&mut self, c: TmId) -> Option<(TmId, TmId)> {
+        if let Tm::Var(v) = self.st.tmd(c).clone() {
+            if let Some(x) = self.grpd_datum.get(&v).copied() {
+                return Some(x);
+            }
+        }
+        if self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
+            return None;
+        }
+        if let Some(x) = self.trunc_grpd1_memo.get(&c) {
             return *x;
         }
-        let c = self.st.var(cv);
-        // a derivation that came back here fails instead of looping
-        self.trunc_grpd1_memo.insert(cv, None);
-        let r = match self.grpd1_from_trunc(c, n, s, e) {
-            Ok(x) => Some(x),
-            Err(m) => {
-                if std::env::var("KC_INVDBG").is_ok() {
-                    eprintln!("grpd₁ from Trunc: {}", m);
+        self.trunc_grpd1_memo.insert(c, None);
+        let mut r = None;
+        for n in -2..=0 {
+            let Ok((s, e)) = self.trunc_datum_of(c, n) else { continue };
+            match self.grpd1_from_trunc(c, n, s, e) {
+                Ok(x) => {
+                    r = Some(x);
+                    break;
                 }
-                None
+                Err(m) => {
+                    if std::env::var("KC_INVDBG").is_ok() {
+                        eprintln!("grpd₁ from a datum of trunc {}: {}", n, m);
+                    }
+                }
             }
-        };
-        self.trunc_grpd1_memo.insert(cv, r);
+        }
+        // a failure is not kept: a datum registered later may build it
+        if r.is_some() {
+            self.trunc_grpd1_memo.insert(c, r);
+        } else {
+            self.trunc_grpd1_memo.remove(&c);
+        }
         r
     }
 

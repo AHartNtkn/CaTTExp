@@ -703,7 +703,7 @@ impl Checker {
 
 
     fn grpd1_try(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
-        if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() {
+        if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
             return Ok(None);
         }
         let tt = self.infer(t)?;
@@ -712,8 +712,7 @@ impl Checker {
             return Ok(None);
         }
         let Some((ins, c)) = self.op_parts(b) else { return Ok(None) };
-        let Tm::Var(cv) = self.st.tmd(c).clone() else { return Ok(None) };
-        let Some((cc, dc)) = self.grpd_datum.get(&cv).copied().or_else(|| self.trunc_grpd1(cv)) else { return Ok(None) };
+        let Some((cc, dc)) = self.grpd1_any(c) else { return Ok(None) };
         if ins.is_empty() {
             return Ok(None);
         }
@@ -723,7 +722,7 @@ impl Checker {
     }
 
     fn grpd2_try(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
-        if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() {
+        if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
             return Ok(None);
         }
         let tt = self.infer(t)?;
@@ -739,8 +738,7 @@ impl Checker {
         if ins.is_empty() {
             return Ok(None);
         }
-        let Tm::Var(cv) = self.st.tmd(c).clone() else { return Ok(None) };
-        if !self.grpd_datum.contains_key(&cv) && self.trunc_grpd1(cv).is_none() {
+        if self.grpd1_any(c).is_none() {
             return Ok(None);
         }
         let r = self.grpd2_inv(t).map_err(|e| {
@@ -756,7 +754,7 @@ impl Checker {
     /// Inv(t) from the datum, built and not kept as names: what the export
     /// writes for the names c⟨t⟩, d⟨t⟩ of a variable (S176)
     pub(crate) fn datum_inv_built(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
-        if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() {
+        if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
             return Ok(None);
         }
         let tt = self.infer(t)?;
@@ -765,8 +763,7 @@ impl Checker {
             return Ok(None);
         }
         if let Some((ins, c)) = self.op_parts(b) {
-            let Tm::Var(cv) = self.st.tmd(c).clone() else { return Ok(None) };
-            let Some((cc, dc)) = self.grpd_datum.get(&cv).copied().or_else(|| self.trunc_grpd1(cv)) else { return Ok(None) };
+            let Some((cc, dc)) = self.grpd1_any(c) else { return Ok(None) };
             if ins.is_empty() {
                 return Ok(None);
             }
@@ -794,7 +791,7 @@ impl Checker {
     /// t is a cell that the datum route covers: of level 1 or 2 in the last
     /// gap into a variable with the datum in scope
     pub(crate) fn datum_target(&mut self, t: TmId) -> R<bool> {
-        if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() {
+        if self.grpd_datum.is_empty() && self.trunc_datum.is_empty() && self.trunc_reg.is_empty() && self.trunc_schemes.is_empty() {
             return Ok(false);
         }
         let mut ty = self.infer(t)?;
@@ -804,10 +801,7 @@ impl Checker {
                 return Ok(false);
             }
             if let Some((ins, c)) = self.op_parts(b) {
-                return Ok(!ins.is_empty() && matches!(self.st.tmd(c), Tm::Var(v) if self.grpd_datum.contains_key(v) || self.trunc_datum.get(v).map_or(false, |x| x.0 <= -1)) && {
-                    let Tm::Var(v) = self.st.tmd(c).clone() else { unreachable!() };
-                    self.grpd_datum.contains_key(&v) || self.trunc_grpd1(v).is_some()
-                });
+                return Ok(!ins.is_empty() && self.grpd1_any(c).is_some());
             }
             ty = b;
         }

@@ -172,6 +172,9 @@ pub struct Checker {
     /// K6: the definition each node came from, with its explicit arguments,
     /// so that error messages print what the author wrote
     pub fold: HashMap<TmId, (String, Vec<TmId>)>,
+    /// print heads by their canonical names (`Store::gen_names`), for the
+    /// constructions that read printed terms (`ppr`)
+    pub canon_print: bool,
     /// entry names of local heads (per head: two heads may share a context)
     pub head_entry_names: HashMap<HeadId, Vec<Vec<String>>>,
     /// explicit (locally maximal) argument positions of each named head
@@ -278,6 +281,7 @@ impl Checker {
             cnt: Counters::default(),
             reports: vec![],
             fold: HashMap::new(),
+            canon_print: false,
             head_entry_names: HashMap::new(),
             head_explicit: HashMap::new(),
             raw_print: false,
@@ -330,7 +334,10 @@ impl Checker {
         let c = self.st.ctxs.intern(es);
         let h = self.st.heads.intern(Head { ctx: c, ty, disp: 0 });
         self.st.head_names.entry(h).or_insert(name.to_string());
-        self.displayed(h)
+        self.st.add_gen_name(h, name, false);
+        let h2 = self.displayed(h);
+        self.st.add_gen_name(h2, name, false);
+        h2
     }
     /// The binary composite of (k+1)-cells along a k-cell, any k.
     pub fn comp_head(&mut self, k: u32) -> HeadId {
@@ -722,7 +729,8 @@ impl Checker {
                 out.push(')');
             }
             Tm::Coh(h, s) => {
-                out.push_str(self.st.head_names.get(h).map(|x| x.as_str()).unwrap_or("coh"));
+                let nm = if self.canon_print { self.st.canon_name(*h) } else { self.st.head_names.get(h) };
+                out.push_str(nm.map(|x| x.as_str()).unwrap_or("coh"));
                 out.push('[');
                 join(self, s, out);
                 out.push(']');

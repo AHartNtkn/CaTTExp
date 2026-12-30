@@ -335,11 +335,7 @@ impl RExport {
     /// (`arrow_head`). They have names in the Rocq kernel, and there the
     /// second one is (con) along κ₀ and κ₁, as on the sheet
     fn at_arrow(&mut self, ck: &mut Checker, sc: &Scope, h: HeadId, a: &[TmId]) -> R<Option<usize>> {
-        let moved = match ck.st.head_names.get(&h).map(|n| n.as_str()) {
-            Some("ci") => false,
-            Some("mvi") => true,
-            _ => return Ok(None),
-        };
+        let moved = if ck.st.head_named(h, &|n| n == "mvi") { true } else if ck.st.head_named(h, &|n| n == "ci") { false } else { return Ok(None) };
         let n = a.len() - if moved { 8 } else { 4 };
         let tc = ck.infer(a[n])?;
         let (c, e) = (a[n], &a[n + 1..n + 4]);

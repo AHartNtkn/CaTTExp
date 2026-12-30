@@ -534,6 +534,12 @@ pub struct Store {
     /// item 4, slice 1: the vertex namings of a limit read as a cone
     pub sig_alias: HashMap<BrepId, Vec<Vec<String>>>,
     pub head_names: HashMap<HeadId, String>,
+    /// The names that the checker's constructions (`mk_head`) and its own
+    /// files (the prelude, core.ktt) gave a head, the files' first. One head
+    /// can be made by several constructions. A user's coherence with the same
+    /// context and type keeps its own name in `head_names` only, so a
+    /// construction that recognises its heads reads these
+    pub gen_names: HashMap<HeadId, Vec<String>>,
     /// opaque definitions, in order (an entry mentions only earlier ones)
     pub opqs: Vec<OpqDef>,
     /// --unfold-opaque: a primitive head whose context or type mentions an
@@ -548,6 +554,26 @@ pub struct Store {
 }
 
 impl Store {
+    /// record a name of a head made by the checker (`gen_names`); `first`
+    /// for the checker's own files
+    pub fn add_gen_name(&mut self, h: HeadId, name: &str, first: bool) {
+        let v = self.gen_names.entry(h).or_default();
+        if let Some(i) = v.iter().position(|x| x == name) {
+            v.remove(i);
+        } else if !first {
+            v.push(name.to_string());
+            return;
+        }
+        if first { v.insert(0, name.to_string()); } else { v.push(name.to_string()); }
+    }
+    /// the canonical name of a head: its first checker name, else the user's
+    pub fn canon_name(&self, h: HeadId) -> Option<&String> {
+        self.gen_names.get(&h).and_then(|v| v.first()).or_else(|| self.head_names.get(&h))
+    }
+    /// whether some name of the head (a checker name or the user's) satisfies f
+    pub fn head_named(&self, h: HeadId, f: &dyn Fn(&str) -> bool) -> bool {
+        self.gen_names.get(&h).is_some_and(|v| v.iter().any(|n| f(n))) || self.head_names.get(&h).is_some_and(|n| f(n))
+    }
     pub fn new() -> Store {
         let mut tys = Interner::new();
         let star = tys.intern(Ty::Star);
@@ -569,6 +595,7 @@ impl Store {
             brep_names: HashMap::new(),
             sig_alias: HashMap::new(),
             head_names: HashMap::new(),
+            gen_names: HashMap::new(),
             opqs: vec![],
             unfold_prim: HashMap::new(),
             strip_ev: false,

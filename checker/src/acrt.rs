@@ -821,7 +821,7 @@ impl Checker {
 
     /// the vertical-composite tree of a cell (vcomp / vcomp3 nodes) and its leaves
     pub(crate) fn rt_vtree(&mut self, t: TmId, out: &mut Vec<TmId>) -> VT {
-        let h = self.abc_hname(t).unwrap_or_default();
+        let h = self.abc_hname_pick(t, &|n| n == "vcomp" || n == "vcomp3");
         if h == "vcomp" || h == "vcomp3" {
             if let Tm::Coh(_, xs) = self.st.tmd(t).clone() {
                 let n = if h == "vcomp" { 2 } else { 3 };
@@ -1302,7 +1302,7 @@ impl Checker {
     /// IKAC : H(REST) ≡ LC(S) ; H(REST2) ; (X⁻¹ ◃ S)⁻¹, for H = IKA or IKG, whose
     /// left end is p₁ ; (… ; (p₅ ; REST)) and right end X⁻¹ ; REST
     pub(crate) fn rt_ikac(&mut self, ika: TmId, s: TmId) -> R<TmId> {
-        let kind: u8 = if self.abc_hname(ika).map(|x| x.starts_with("abc_ikg")).unwrap_or(false) { 1 } else { 0 };
+        let kind: u8 = if self.abc_hname_is(ika, &|x| x.starts_with("abc_ikg")) { 1 } else { 0 };
         let Tm::Coh(_, a) = self.st.tmd(ika).clone() else { return Err("IKAC: not IKA".into()) };
         let nws = a.len() - if kind == 0 { 16 } else { 20 };
         let hd = self.rt_head(&format!("rt_ikac{}_{}", kind, nws), &mut |ck, gn| {
@@ -1330,7 +1330,7 @@ impl Checker {
 
     /// IKAN : H(REST ; Y) ≡ A1 ; (H(REST) ; Y) ; A2 (A's: regroupings)
     pub(crate) fn rt_ikan(&mut self, ika: TmId, y: TmId) -> R<TmId> {
-        let kind: u8 = if self.abc_hname(ika).map(|x| x.starts_with("abc_ikg")).unwrap_or(false) { 1 } else { 0 };
+        let kind: u8 = if self.abc_hname_is(ika, &|x| x.starts_with("abc_ikg")) { 1 } else { 0 };
         let Tm::Coh(_, a) = self.st.tmd(ika).clone() else { return Err("IKAN: not IKA".into()) };
         let nws = a.len() - if kind == 0 { 16 } else { 20 };
         let hd = self.rt_head(&format!("rt_ikan{}_{}", kind, nws), &mut |ck, gn| {
@@ -1580,7 +1580,7 @@ impl Checker {
         let mut plus = |ck: &mut Checker, ext: &mut Vec<(String, TmId)>, rest: &str, a: TmId| -> R<()> {
             let (_, x, y) = ck.eq_ends(a)?;
             for (k, e) in [("s", x), ("t", y)] {
-                if matches!(ck.st.tmd(e), Tm::Coh(..)) && !ck.abc_hname(e).map(|h| h == "comp").unwrap_or(false) { ext.push((format!("!{}_{}", rest, k), e)); }
+                if matches!(ck.st.tmd(e), Tm::Coh(..)) && !ck.abc_hname_is(e, &|h| h == "comp") { ext.push((format!("!{}_{}", rest, k), e)); }
             }
             ext.push((format!("!{}", rest), a));
             Ok(())
@@ -2564,7 +2564,7 @@ impl Checker {
         for &(nm, a) in extra {
             if nm.starts_with('+') {
                 if let Ok((_, x, y)) = self.eq_ends(a) {
-                    for e in [x, y] { if matches!(self.st.tmd(e), Tm::Coh(..)) && !self.abc_hname(e).map(|h| h == "comp").unwrap_or(false) && !ex.contains(&e) { ex.push(e); } }
+                    for e in [x, y] { if matches!(self.st.tmd(e), Tm::Coh(..)) && !self.abc_hname_is(e, &|h| h == "comp") && !ex.contains(&e) { ex.push(e); } }
                 }
             }
         }
@@ -3545,7 +3545,7 @@ impl Checker {
                     if !seen.insert(t) { continue; }
                     if matches!(self.st.tmd(t), Tm::Sg(..)) {
                         if let Ok((_, l, r)) = self.eq_ends(t) {
-                            let hn = |ck: &Checker, t: TmId| match ck.st.tmd(t) { Tm::Coh(h, _) => ck.st.head_names.get(h).cloned(), _ => None };
+                            let hn = |ck: &Checker, t: TmId| match ck.st.tmd(t) { Tm::Coh(h, _) => ck.st.canon_name(*h).cloned(), _ => None };
                             let rn = hn(self, r);
                             let ln = hn(self, l);
                             let mlast = match self.st.tmd(r) { Tm::Coh(_, a) => a.last().copied(), _ => None };
@@ -3588,7 +3588,7 @@ impl Checker {
                     let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws);
                     let mut sub = vec![]; let mut st2 = ws.clone(); let mut sn2 = std::collections::HashSet::new();
                     while let Some(x) = st2.pop() { if !sn2.insert(x) { continue; } sub.push(x); match self.st.tmd(x).clone() { Tm::Coh(_, a) | Tm::Sg(_, _, a) | Tm::MM(_, a) => st2.extend(a), _ => {} } }
-                    let skip = self.st.vars[v as usize].name == "mf";
+                    let skip = self.slots.get("MF") == Some(&t);
                     if !skip && sub.iter().any(|x| *x == p || *x == q || *x == rr) && !vatoms.contains(&t) {
                         vnames.push(format!("%{}", self.st.vars[v as usize].name)); vatoms.push(t);
                     }

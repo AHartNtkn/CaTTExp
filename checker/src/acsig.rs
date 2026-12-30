@@ -1,9 +1,7 @@
-//! Rebuild item 4, slice 2, step 2b: the arrow components of Λ on cells
-//! into a cone with arrows (`notes/checker-lim-mu-retirement.md`, "Plan
-//! for step 2", point 2).
+//! The arrow components of Λ on cells into a cone with arrows.
 //!
 //! For an arrow f : x → y of the diagram with θ := θ_f, cells m_x : c_x →
-//! c′_x, m_y : c_y → c′_y between maps W → A_v and the old former's arrow
+//! c′_x, m_y : c_y → c′_y between maps W → A_v and the arrow
 //! component m_f : c_f ; (m_x ▹ θ) → m_y ; c′_f:
 //!
 //! ```text
@@ -18,7 +16,7 @@
 //! with M[–, x₀] ≡ [c_y, c′_y, m_y] and M[–, x₁] ≡ [θ c_x, θ c′_x, m_x ▹ θ]
 //! by (arrow)'s (unit) at j = 0; their κᵢ come from κᵢ(M), κ₀(R), κ₁(R)
 //! through one head (acs_ki) and two small ones (mv congruence, mv
-//! cancellation). Nothing reads a label. Same derivation shape as
+//! cancellation). Same derivation shape as
 //! `grpd2.rs`.
 
 use crate::check::Checker;

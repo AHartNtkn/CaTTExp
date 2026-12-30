@@ -183,7 +183,7 @@ impl Elab {
         let inv = self.ck.has_inv(pt).unwrap_or(false);
         out.push(format!(
             "  inv:       {}",
-            if inv { "every cell of this type is inv (OBJ-k), so any fill can be reversed by inv_l" } else { "a cell of this type is inv only by its own form (no OBJ-k at this dimension)" }
+            if inv { "every cell of this type is inv (use_k), so any fill can be reversed by inv_l" } else { "a cell of this type is inv only by its own form (no OBJ-k at this dimension)" }
         ));
         // normal forms
         match (self.ck.nf(u), self.ck.nf(v)) {
@@ -274,7 +274,7 @@ impl Elab {
         }
         out.push(format!("  rw with:   {}", if rw.is_empty() { "nothing in scope rewrites either end".to_string() } else { rw.join(", ") }));
         // restore what the item reports as its own output (inserted heads,
-        // holes, rewrites); work counters (heads checked, infer and mark
+        // holes, rewrites); work counters (heads checked, infer and Inv
         // calls) keep the display's work, which the item column then shows
         let work = (self.ck.cnt.heads_checked, self.ck.cnt.infer_calls, self.ck.cnt.infer_hits, self.ck.cnt.inv_calls);
         self.ck.cnt = saved_cnt;

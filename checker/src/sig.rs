@@ -1,4 +1,4 @@
-//! Signatures of sheet §6 (rebuild item 4): a context of carriers X : ⋆,
+//! Signatures of sheet §6: a context of carriers X : ⋆,
 //! operations d : (S₁, …, Sₙ ▸ T) and cells r : u → v or r : u ≡ v between
 //! multimaps. Whether a signature has a first or a last structure is
 //! decided by one table of places:
@@ -13,7 +13,7 @@
 //! last as the multimap type it lies over is; its ends are any terms.
 //! There is no entry S ≡ T between objects.
 //!
-//! This slice has (form): U at each carrier (`car(Δ; X)`) and υ at each
+//! Here are (form): U at each carrier (`car(Δ; X)`) and υ at each
 //! other entry (`ups(Δ; e)`), with (lift), (unit), (nat) and morphisms
 //! ((unit) and (nat) are the contraction rule (con) at (lift) and at (mor),
 //! spec/kernel-summary.md §6, and the messages use those names). An

@@ -1,12 +1,11 @@
 -- Vignette 78. Cones over diagrams with lax arrows (item 4, slice 2, step 1)
 -- The cone of a diagram with an arrow f : x → y over θ_f is the last
 -- signature with a leg a_v : W → A_v per vertex and a cell entry
--- r_f : a_y → a_x ; θ_f per arrow (the direction of the old former's legs).
+-- r_f : a_y → a_x ; θ_f per arrow.
 -- pi, Lam, beta and eta are notation for (form), (lift), the (lift) and
 -- (nat) cells, and (unit): β at an arrow is read off (lift)'s cell at r_f,
--- and η's cell at r_f is built from (nat) and coherences. No label is read.
--- Writing `Lim{ … }` with arrows for this cone waits for Λ on cells and β
--- on cells over it (KLIM_ARROWS=1 turns the translation on meanwhile).
+-- and η's cell at r_f is built from (nat) and coherences.
+-- `Lim{ … }` with arrows is this cone; vignette 81 has Λ on cells and β on cells.
 import "prelude.ktt"
 
 let arr {A B : *} (F : A -> B) := Last{ (W : *) (x : W -> A) (y : W -> B) (f : y -> comp(x, F)) }

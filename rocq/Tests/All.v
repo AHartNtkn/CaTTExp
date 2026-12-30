@@ -1,4 +1,4 @@
-(* Extract the legacy test runner and its diagnostics. *)
+(* Extract the kernel's table and side conditions to OCaml. They run the whole corpus fast, print what fails, and serve the comparison with the native checker (replay.ml). *)
 From CaTTExp.Tests Require Import TestCorpus.
 From CaTTExp.Tests Require Import Common.
 From Stdlib Require Extraction.

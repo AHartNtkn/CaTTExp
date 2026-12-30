@@ -1,4 +1,4 @@
--- Vignette 75 (rebuild item 4, slices 0, 1 and 3). The old cone formers as
+-- Vignette 75 (rebuild item 4, slices 0, 1 and 3). `pi`, `Lam`, `beta`, `eta` and `LamC` as
 -- the sheet's terms, at a last signature whose entries after the carrier
 -- are legs a_v : W → A_v (`notes/checker-lim-mu-retirement.md`).
 --
@@ -9,8 +9,7 @@
 --   LamC(L; V; c⃗; c⃗′; m⃗)   (lift→): the arrow c[i] of (lift) in (V, I ▸ –),
 --                     moved along κ_z : c[z] ≡ [c⃗] (z = x₀), [c⃗′] (z = x₁)
 --
--- A discrete Lim{…}, ⊤ and P₁ are such cones. Every Inv below is built; none reads a
--- label. The
+-- A discrete Lim{…}, ⊤ and P₁ are such cones. Every Inv below is built. The
 -- probes in project-files/scratch-checker write the same terms in the
 -- surface (lim-beta-eta-probe.ktt, lim-arrow-into-product-probe.ktt).
 import "prelude.ktt"
@@ -19,14 +18,14 @@ let Pr (A B : *) := Last{ (W : *) (a : W -> A) (b : W -> B) }
 let P3 (A B C : *) := Last{ (W : *) (a : W -> A) (b : W -> B) (c : W -> C) }
 let T0 := Last{ (W : *) }
 
--- β and η by the new formers, and as the old names
+-- β and η as `betaS`, `etaS`, and as `beta`, `eta`
 check "β at a" (A B V : *) (f : V -> A) (g : V -> B)
   : comp(liftS(Pr(A, B); V, f, g; W), ups(Pr(A, B); a)) -> f := betaS(Pr(A, B); V, f, g; a)
 check "β' at b" (A B V : *) (f : V -> A) (g : V -> B)
   : g -> comp(liftS(Pr(A, B); V, f, g; W), ups(Pr(A, B); b)) := betaS'(Pr(A, B); V, f, g; b)
 check "β at the third leg" (A B C V : *) (f : V -> A) (g : V -> B) (h : V -> C)
   : comp(liftS(P3(A, B, C); V, f, g, h; W), ups(P3(A, B, C); c)) -> h := betaS(P3(A, B, C); V, f, g, h; c)
-check "β under its old name" (A B V : *) (f : V -> A) (g : V -> B)
+check "β as `beta`" (A B V : *) (f : V -> A) (g : V -> B)
   : comp(Lam(Pr(A, B); V; f, g), pi(Pr(A, B); a)) -> f := beta(Pr(A, B); V; f, g; a)
 check "η" (A B V : *) (h : V -> Pr(A, B))
   : Lam(Pr(A, B); V; comp(h, pi(Pr(A, B); a)), comp(h, pi(Pr(A, B); b))) -> h := eta(Pr(A, B); h)

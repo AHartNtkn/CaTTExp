@@ -30,7 +30,7 @@ Everything else is a definition or is derived (sheet §11), descent included. Th
 
 **Facts about C that are used throughout.**
 - C is presentable (with Goldthorpe, arXiv:2307.00442) and cartesian closed.
-- C is Gray-biclosed, with the strict tensor on Steiner shapes (Campion, arXiv:2311.00205), and its unit is the point. That the tensor passes from flagged categories to C, and from C to D and to Cat_n, is his Corollary 3.15. His proof goes through Theorem 3.14, which is false as stated; the corollary is proved in `gray-tensor-and-localisations.md`.
+- C is Gray-biclosed, with the strict tensor on Steiner shapes (Campion, arXiv:2311.00205), and its unit is the point. That the tensor passes from flagged categories to C, and from C to D and to Cat_n, is his Corollary 3.15. His proof goes through Theorem 3.14, which is false as stated; the corollary is proved in `gray-tensor-and-localisations.md` §4, and the case of D as Ozornova–Rovelli–Walde define it in its §5 (both read).
 - C is complete, and invertibility is decided at a finite level.
 - Straightening holds (Loubaton arXiv:2406.05425 Thm 4.1.4.2; Gepner–Heine arXiv:2608.02592).
 - The total dual D is a monoidal automorphism (S.3).
@@ -1930,7 +1930,7 @@ So U₀ ≃ μ_C, and it is `trunc n` by step 2. ∎
 - *G2, parameters of G(μΔ).* G(μΔ) has parameters GA, not S_A. For `inv` sources this is harmless, because their parameters are contractible (unbased X). Over a base, use G(μΔ) ×_{GB} S_B.
 - *G3, nested sources.* A nested source μΔ′(X) is a displayed initial algebra, not a right factor. So step 3 goes by induction on nesting depth, with X as a parameter valued at μ_C. The Proposition at depth d − 1 gives S′(μ_C) = S(μ_C) for that source.
 
-**(O-pd)'s semantic input is proved** (review §1). Dʲ ⊗ (∂Dᵐ → Dᵐ) is built from attachments of cells of dimension ≥ m, so [X, C] is `trunc n` when C is, relative to the pasting theorem for Dʲ ⊗ Dᵐ. Case 1 of `t-init-inv-operations.md` §2 has also been read and holds.
+**(O-pd)'s semantic input is proved** (review §1). Dʲ ⊗ (∂Dᵐ → Dᵐ) is built from attachments of cells of dimension ≥ m, so [X, C] is `trunc n` when C is, relative to the pasting theorem for Dʲ ⊗ Dᵐ (`strict-equals-weak-steiner.md`, Theorem A and its Remark). Case 1 of `t-init-inv-operations.md` §2 has also been read and holds.
 
 **Status: checked 2026-12-22, correct with additions G1–G3, which are applied.** The §39.4 gap at (T-init) and (O-pd) is closed, relative to (T-init)'s soundness in C for the rule as finally fixed. Status of that input:
 - Cases 2 and 3 of `t-init-inv-operations.md` §2 are checked, in Cat_ω too (`archive/reviews/t-init-inv-operations-check-2026-12-22.md`).

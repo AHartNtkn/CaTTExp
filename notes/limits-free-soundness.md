@@ -46,7 +46,7 @@ Connecting terms are found by search: the set of candidate (n+1)-terms is enumer
 
 1. **Loop-free Steiner complexes.** Campion, *An (∞,n)-categorical pasting theorem*, [arXiv 2311.00200](https://arxiv.org/abs/2311.00200), Thms B and C, for torsion-free complexes; Remark 1.5: torsion-free complexes "include all loop-free Steiner complexes", citing Forest's thesis Thm 3.4.4.22. His printed proof uses a false lemma. For finite loop-free Steiner complexes the statement is proved in `strict-equals-weak-steiner.md`, Theorem A. This is wider than strong Steiner (strongly loop-free).
 2. **Directed complexes with frame-acyclic molecules.** Chanavat, *A strengthened (∞,n)-categorical pasting theorem*, [arXiv 2603.22242](https://arxiv.org/abs/2603.22242), Thm 3.17. A lemma in the printed proof is false; repaired in `strict-equals-weak-steiner.md`, Theorem 8. This includes every molecule of dimension ≤ 3 and every acyclic molecule (Hadzihasanovic, *Combinatorics of higher-categorical diagrams*, [2404.07273](https://arxiv.org/abs/2404.07273), Prop. 8.3.15).
-3. **Regular 3-polygraphs** (Chanavat Cor. 3.38), **polygraphs of semi-simplicial sets** (Thm 3.35), **positive 2-polygraphs** (Cor. 3.39, already used in `limits-metatheory.md` §9.3).
+3. **Regular 3-polygraphs** (Chanavat Cor. 3.38), **polygraphs of semi-simplicial sets** (Thm 3.35), **positive 2-polygraphs** (Cor. 3.39, already used in `limits-metatheory.md` §9.3). They follow from Thm 3.17, so Theorem 8 covers them.
 
 So Theorem H gives RC in every dimension on every finite context in classes 1–3. Class 1 is the one the open rows needed. Earlier notes said RC was open for loop-free contexts that are not strong Steiner (`relative-coherence.md` §0, last rows). For loop-free Steiner ones it is not open: it is Theorem H with Campion's Remark 1.5.
 
@@ -507,7 +507,7 @@ All of these say what §11.9 claims. **Attribution fix.** BCM do not prove that 
 
 ### 11.10 B21-g and B23-n: progress (LSF, 2026-12-14)
 
-**B21-g, graphs at level 1: closed [argued].** Let Γ be a graph, loops and cycles allowed. Then D¹ ⊗ Γ is a positive 2-polygraph: every 2-generator i ⊗ f runs between composites of two non-identity edges. So D¹ ⊗ Γ is homotopical (Chanavat 2603.22242, Cor. 3.39), and so are its initial segments and its suspension F₁ = Σ(D¹ ⊗ Γ).
+**B21-g, graphs at level 1: closed [argued].** Let Γ be a graph, loops and cycles allowed. Then D¹ ⊗ Γ is a positive 2-polygraph: every 2-generator i ⊗ f runs between composites of two non-identity edges. So D¹ ⊗ Γ is homotopical (Chanavat 2603.22242, Cor. 3.39, with the repair in `strict-equals-weak-steiner.md`, Theorem 8), and so are its initial segments and its suspension F₁ = Σ(D¹ ⊗ Γ).
 
 For non-Steiner Γ, the strict comparison S21 cannot go through λ, since a loop has ∂f = 0. It goes through Ara–Lucas instead. F(C₁) and F(F₁) are both the strict Gray cylinder relative to the fixed part:
 - F(C₁) on F(𝒦(Γ));

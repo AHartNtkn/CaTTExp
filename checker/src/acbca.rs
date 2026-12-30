@@ -1,6 +1,5 @@
-//! betaC at an arrow entry of a cone with arrows (slice 2, gap (a); plan in
-//! `notes/checker-lim-mu-retirement.md`). The type is `betacl.rs`'s
-//! path_B ⇛ path_A with the cone formers in place of the old ones.
+//! betaC at an arrow entry of a cone with arrows. The type is `betacl.rs`'s
+//! path_B ⇛ path_A in the notation for cones.
 
 use crate::fxmap::{HashMap, New};
 use crate::check::Checker;

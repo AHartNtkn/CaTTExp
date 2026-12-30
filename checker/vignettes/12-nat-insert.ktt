@@ -4,14 +4,14 @@
 -- out here and inserted; the kernel re-checks the result. The unitor under
 -- LamC stays (insertion under a binder is not supported).
 --
--- Vignette 5. The natural numbers as an initial model, ℕ := ∀(X, z, s).X,
--- addition by recursion, and associativity of addition by the BREP form of
+-- Vignette 5. The natural numbers as a first structure, ℕ := First{ X, z, s },
+-- addition by recursion, and associativity of addition by the form for structures of
 -- Freyd's argument (notes/binder-representability.md, Proposition B.1,
 -- steps 1–4). Everything is a kernel term; nothing is postulated.
 import "prelude.ktt"
 
 let top := Lim{ | }
-let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
 
 -- the generic model (step 1): its operations are Λ-terms
 let zero : top -> N := Lam(N; top; z)
@@ -42,8 +42,7 @@ let gen_id : gen -> id(N)
            vcomp(LamC(N; N; lu'(rec(N; X, z, s))),
                  eta(N; id(N))))
 -- gen_id is inv by (LAM-inv): Λ on cells of inv components (β and the cone
--- cell, comparison cells), so the reverse is (DES). (ℕ is no longer a set by a
--- clause: (T-init) is derived and its filler is not built, K33.)
+-- cell, comparison cells), so the reverse is (DES).
 let gen_id' : id(N) -> gen := inv_l(gen_id)
 -- the mirrored construction, for comparison: the same cell type
 check "id ⇒ gen built by hand" : id(N) -> gen
@@ -80,18 +79,15 @@ let one : top -> N := comp(zero, succ)
 check "1 + (1 + 1) ⇒ (1 + 1) + 1" : plus(one, plus(one, one)) -> plus(plus(one, one), one)
   := plus_assoc(one, one, one)
 
--- ℕ is a set by (T-init), a derived rule: ℕ-valued cells would satisfy
--- lemmas stated over sets once the elaborator builds trinit (E32 (1))
+-- ℕ is a set by a term, not by a clause: vignette 184 has the datum of `trunc 0`.
+-- This file does not import it, so a use at ℕ is refused
 let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)
--- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
--- is not built, so the checker refuses it; a development takes the filler as a
--- hypothesis
 fail "ℕ is a set" (m : top -> N) : m -> m := setid(m)
 
 -- negative controls
 fail "a model needs the right types" (m : top -> N) : N -> N := rec(N; N, succ, m)
 -- the cone rule needs a strong model morphism. The negative control uses an
--- unmarked carrier A, so that no mark makes its structure cells inv.
+-- carrier A with no datum, so that nothing makes its structure cells inv.
 check "cone into an arbitrary model" (A : *) (a : top -> A) (t : A -> A) (h : N -> A)
     (cz : comp(zero, h) -> a) {inv_cz : Inv(cz)} (cs : comp(succ, h) -> comp(h, t)) {inv_cs : Inv(cs)}
   : comp(gen, h) -> rec(N; A, a, t)

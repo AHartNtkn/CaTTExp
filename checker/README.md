@@ -43,9 +43,9 @@ is taken by main or by an open PR renames its file before merging.
 | 211 | entries of a pasting context in any order | PR 4628 |
 | 212 | the grpd_k datum | PR 4630 |
 | 214–216 | elaborator fills and families (were 208–210) | PR 4633 |
-| 217–223 | (E′) from (cubes): full maps with lifts on cores are equivalences | thread "Add full images to the checker" |
 | 217 | the winding number, for `--canon` | "Compute closed terms to canonical form" |
-| 224, 225 | (T-lim) at n ≤ 1 for whole diagrams | thread "Add limits with 2-cells to checker" |
+| 218–224 | (E′) from (cubes): full maps with lifts on cores are equivalences | thread "Add full images to the checker" |
+| 225, 226 | (T-lim) at n ≤ 1 for whole diagrams | thread "Add limits with 2-cells to checker" |
 
 ## The second check
 
@@ -105,10 +105,8 @@ legs in another order than on the sheet.
 - The export is not proved either. A wrong translation of an accepted item is
   refused by the table, but an item that both refuse can be refused for two
   different reasons.
-- Two of the checker's coherences are translated to other terms of the table,
-  c[i] and mv(c[i]; κ₀, κ₁). For j ≥ 1 the table still writes mv with (con), while the
-  sheet and `kcheck` have one coherence (S178(a)). The export translates it only
-  at the arrow of I, so items that instantiate e there differ (`replay-known.txt`).
+- The checker's coherence c[i] is translated to another term of the table. mv(c[i]; κ₀, κ₁)
+  is one coherence in both at every j, as on the sheet, and is exported as it is (S178(a)).
 - (eqv) for t : x →[g] y between maps, with g before the last gap, gives x ≡ y in the
   gap g in the table, as on the sheet. `kcheck` writes ≡ between maps in the last gap
   only, so its rule is that one followed by (con) along c : x ≡ y in the gap g, with
@@ -292,7 +290,7 @@ legs in another order than on the sheet.
   `First{Δ}` (vignettes 61–62).
   `Con{ u | [y c => C] | y′, c′ | p }` and `ConB{ u | [y c => C] | p }` are
   (con) and (con-β) at (≡), with C displayed over y and c : u ≡ y.
-- **(arrow), case j = 0 (`src/arrow.rs`).** `Interval()` is U of I = ⟦D¹⟧
+- **(arrow), every j ≥ 0 (`src/arrow.rs`).** At j = 0: `Interval()` is U of I = ⟦D¹⟧
   (entries X, x0, x1, i). For p, q : (X⃗, Y⃗ ▸ A) and r : p → q in the gap
   after X⃗, `dlift(p, q, r)` : (X⃗, I, Y⃗ ▸ A) is [p, q, r], with
   `dlift0` : c[0] ≡ p, `dlift1` : c[1] ≡ q and `dlifti` : mv(c[i]; κ₀, κ₁)
@@ -410,7 +408,9 @@ legs in another order than on the sheet.
   the word after the subwords of its first g_v inputs, and the tree pastes
   to a cell in the gap with that many objects before the shapes. The ends of
   a cell of the context are variables: a composite that only reads as one,
-  like id₀(f) ; b, is refused (S178(b), vignette 124). A tree
+  like id₀(f) ; b, is refused (S178(b), vignette 124). The entries of a
+  pasting context, globular or planar, may be listed in any order in which
+  each follows the variables of its type (`pasting.rs`, vignette 211). A tree
   with no shape is a cell in every gap. mcomp shifts a whiskered cell's
   gap by the inputs before it. A globular coherence (vcomp, id, …) whose
   arguments are cells in gap g is an instance in gap g; cells of two gaps

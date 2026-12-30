@@ -230,6 +230,7 @@ Facts/TensorFormation.v
 Facts/ProductProjectionTyping.v
 Facts/ProductComparisonTyping.v
 Facts/BinaryPostcompositionTyping.v
+Facts/PlanarPostcompositionTyping.v
 Facts/SymbolApplicationFormation.v
 Facts/BinaryProductFormation.v
 Facts/UnaryMapEquations.v
@@ -638,6 +639,7 @@ Facts/IntrinsicPositiveMaps.v
 Facts/CertifiedStructureSlotLaws.v
 Facts/PlanarStructureMapExistence.v
 Facts/PlanarStructureUniqueness.v
+Facts/PlanarDiagramMorphisms.v
 Facts/PlanarStructureCorollaSeeds.v
 Facts/PlanarDiagramExtension.v
 Facts/AssignmentSemanticDiagram.v
@@ -647,6 +649,7 @@ Facts/SemanticValueSubstitution.v
 Facts/SemanticEqualitySubstitution.v
 Facts/TypedSemanticSubstitution.v
 Facts/PlanarRenamingAssignment.v
+Facts/SemanticTemplateDefinitions.v
 Facts/SemanticTemplateValues.v
 Facts/SemanticTemplateTransport.v
 Facts/TypedSemanticCoherenceValue.v
@@ -664,6 +667,7 @@ Facts/NestedGeometricSC.v
 Facts/ContractedNestedGeometricSC.v
 Facts/ArrowIdentitySemantics.v
 Facts/OrderedTensorSources.v
+Facts/OrderedTensorBeta.v
 Facts/TypedTemplateBoundaryAssignment.v
 Facts/TypedCoherenceBoundary.v
 Facts/RepresentedSubstitution.v

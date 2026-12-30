@@ -4,6 +4,7 @@ From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import DirectedComplex BasisAtoms PlanarPieces PlanarMaps NuStrictMaps.
 From CaTTExp.Facts Require Import PlanarImageFunctor PlanarMapValues PlanarSemanticAction PlanarSemanticDiagram
   PlanarDeclarationRows PlanarStructureMaps PlanarStructureCorollaSeeds PlanarStructureMapExistence PlanarStructureUniqueness.
+From CaTTExp.Facts Require Export PlanarDiagramMorphisms.
 Import ListNotations.
 
 Section Diagram.
@@ -50,23 +51,10 @@ Theorem planar_diagram_extension_exists :
     extends_planar_diagram D E T U ambient target en rho rows F.
 Proof. exists diagram_structure_map. exact diagram_structure_map_extends. Qed.
 
-(* Pointwise equality of the ordered maps and the aligned piece actions. *)
-Definition diagram_structure_maps_equal
-    (F G : planar_structure_map D E T U ambient target en rho) : Prop :=
-  (forall ins out f h k,
-    structure_map_maps D E T U ambient target en rho F ins out f h ->
-    structure_map_maps D E T U ambient target en rho G ins out f k ->
-    planar_map_equal E U (map rho ins) (rho out) h k) /\
-  (forall S V cut cut' g bound bound' n x y z,
-    tree_inputs V = map rho (tree_inputs S) -> root V = rho (root S) ->
-    structure_map_pieces D E T U ambient target en rho F S V cut cut' g bound bound' n x y ->
-    structure_map_pieces D E T U ambient target en rho G S V cut cut' g bound bound' n x z ->
-    component_equal y z).
-
 Theorem planar_diagram_extension_unique (F G : planar_structure_map D E T U ambient target en rho) :
   extends_planar_diagram D E T U ambient target en rho rows F ->
   extends_planar_diagram D E T U ambient target en rho rows G ->
-  diagram_structure_maps_equal F G.
+  diagram_structure_maps_equal D E T U ambient target ys names' distinct' rho F G.
 Proof.
   intros extends_F extends_G.
   pose (dn := Permutation_NoDup (Permutation_sym names) distinct).
@@ -101,7 +89,7 @@ Theorem planar_diagram_extension_exists_unique :
   exists F : planar_structure_map D E T U ambient target en rho,
     extends_planar_diagram D E T U ambient target en rho rows F /\
     forall G, extends_planar_diagram D E T U ambient target en rho rows G ->
-      diagram_structure_maps_equal F G.
+      diagram_structure_maps_equal D E T U ambient target ys names' distinct' rho F G.
 Proof.
   exists diagram_structure_map. split; [exact diagram_structure_map_extends|].
   intros G extends_G. exact (planar_diagram_extension_unique diagram_structure_map G

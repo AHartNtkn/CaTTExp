@@ -273,6 +273,28 @@ Proof.
     destruct (IH q tail rest) as (-> & -> & ->). now subst b.
 Qed.
 
+Theorem slot_context_mapped_split rho insert old new insert' old' new'
+    (source : slot_context insert old new) (target : slot_context insert' old' new') :
+  tree_inputs old' = map rho (tree_inputs old) ->
+  root insert' = rho (root insert) ->
+  NoDup (tree_inputs old') ->
+  slot_input_index target = slot_input_index source /\
+  slot_inputs (slot_context_left target) = map rho (slot_inputs (slot_context_left source)) /\
+  slot_inputs (slot_context_right target) = map rho (slot_inputs (slot_context_right source)).
+Proof.
+  intros outer_inputs inner_root distinct.
+  pose proof (slot_context_same_input_index rho insert old new insert' old' new'
+    source target outer_inputs inner_root distinct) as index.
+  split; [exact index|].
+  destruct (slot_context_boundary_inputs insert old new source) as [lhs_before _].
+  destruct (slot_context_boundary_inputs insert' old' new' target) as [rhs_before _].
+  rewrite lhs_before, map_app in outer_inputs. cbn [map] in outer_inputs.
+  rewrite rhs_before in outer_inputs.
+  unfold slot_input_index in index. rewrite <- (length_map rho (slot_inputs (slot_context_left source))) in index.
+  destruct (split_same_length _ _ _ _ _ _ index outer_inputs) as (left & _ & right).
+  now split.
+Qed.
+
 Theorem slot_context_mapped_boundary rho insert old new insert' old' new'
     (source : slot_context insert old new) (target : slot_context insert' old' new') :
   tree_inputs old' = map rho (tree_inputs old) ->
@@ -284,15 +306,11 @@ Theorem slot_context_mapped_boundary rho insert old new insert' old' new'
   tree_inputs new' = map rho (tree_inputs new) /\ root new' = rho (root new).
 Proof.
   intros outer_inputs inner_inputs inner_root outer_root distinct.
-  pose proof (slot_context_same_input_index rho insert old new insert' old' new'
-    source target outer_inputs inner_root distinct) as index.
+  destruct (slot_context_mapped_split rho insert old new insert' old' new'
+    source target outer_inputs inner_root distinct) as (index & left & right).
   split; [exact index|].
-  destruct (slot_context_boundary_inputs insert old new source) as [lhs_before lhs_after].
-  destruct (slot_context_boundary_inputs insert' old' new' target) as [rhs_before rhs_after].
-  rewrite lhs_before, map_app in outer_inputs. cbn [map] in outer_inputs.
-  rewrite rhs_before in outer_inputs.
-  unfold slot_input_index in index. rewrite <- (length_map rho (slot_inputs (slot_context_left source))) in index.
-  destruct (split_same_length _ _ _ _ _ _ index outer_inputs) as (left & _ & right).
+  destruct (slot_context_boundary_inputs insert old new source) as [_ lhs_after].
+  destruct (slot_context_boundary_inputs insert' old' new' target) as [_ rhs_after].
   split.
   - now rewrite rhs_after, lhs_after, left, right, inner_inputs, !map_app.
   - rewrite (slot_plug_root insert' old' new' (slot_context_plug target)).

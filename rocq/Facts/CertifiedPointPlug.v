@@ -5,7 +5,7 @@ From CaTTExp.Facts Require Import CoherenceDomain GeneratorWord PlanarCellImage 
   PlanarImageFunctor PlanarSemanticAction PlanarUniformAction ConnectedSlotImages PlanarPlugImage PlanarPlugRows.
 Import ListNotations.
 
-Local Lemma planar_leaf_objects D T :
+Lemma planar_leaf_objects D T :
   planar D T -> forall X, In X (tree_inputs T) -> D X = star.
 Proof.
   induction T as [A|P g Y Ts IH] using nested_tree_ind.
@@ -24,7 +24,7 @@ Proof.
   apply (Permutation_in _ (Permutation_sym proof)), in_or_app. now left.
 Qed.
 
-Local Lemma generator_input_length D xs :
+Lemma generator_input_length D xs :
   (forall G ins out, piece D xs G ins out -> leaves G = length ins) /\
   (forall Gs ins outs, pieces D xs Gs ins outs -> sum leaves Gs = length ins).
 Proof.
@@ -198,16 +198,6 @@ Proof.
 Qed.
 End ConnectedPlug.
 
-Local Lemma split_profiles {A} (left left' : list A) X X' right right' :
-  length left = length left' -> left ++ X :: right = left' ++ X' :: right' ->
-  left = left' /\ right = right'.
-Proof.
-  revert left'. induction left as [|x left IH]; intros [|y left'] count same; try discriminate.
-  - now inversion same.
-  - cbn [app] in same. injection same as -> rest.
-    destruct (IH left' (Nat.succ_inj _ _ count) rest) as [-> ->]. now split.
-Qed.
-
 Theorem certified_connected_map_plug D E T U insert old new insert' old' new'
     (ambient : planar D T) (oc : connected_subtree old T) (oc' : connected_subtree old' U)
     xs ys (names : Permutation (tree_vars T) xs) (target_names : NoDup (tree_vars U))
@@ -236,16 +226,11 @@ Proof.
   set (left' := slot_inputs (slot_context_left destination)). set (right' := slot_inputs (slot_context_right destination)).
   pose proof (proj1 (slot_context_boundary_inputs insert old new source)) as source_split.
   change (tree_inputs old = left ++ root insert :: right) in source_split.
-  pose proof (proj1 (slot_context_boundary_inputs insert' old' new' destination)) as target_split.
-  change (tree_inputs old' = left' ++ root insert' :: right') in target_split.
-  pose proof (slot_context_same_input_index rho insert old new insert' old' new' source destination
-    old_inputs inner_root (tree_inputs_nodup old' (connected_subtree_nodup _ _ oc' target_names))) as at_index.
-  change (length left' = length left) in at_index.
-  assert (target_parts : left' = map rho left /\ right' = map rho right).
-  { apply (split_profiles _ _ (root insert') (rho (root insert))).
-    - now rewrite length_map.
-    - rewrite <- target_split, old_inputs, source_split, map_app. reflexivity. }
-  destruct target_parts as [target_left target_right].
+  destruct (slot_context_mapped_split rho insert old new insert' old' new' source destination
+    old_inputs inner_root (SlotConnected.tree_inputs_nodup old' (connected_subtree_nodup _ _ oc' target_names)))
+    as (_ & target_left & target_right).
+  change (left' = map rho left) in target_left.
+  change (right' = map rho right) in target_right.
   pose proof (map_preserving_generators D xs E ys rho v (planar_assignment_maps D E xs ys rho v certified))
     as generators.
   assert (arity : Forall (fun H => image_arity v H /\ leaves H = length left + S (length right))

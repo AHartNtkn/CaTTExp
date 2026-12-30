@@ -512,7 +512,11 @@ Each represented map or directed endpoint has a kernel value for its top row and
 
 `FreeStructure/SlotConnected.v` and `Facts/ConnectedSlotImages.v` show that compatible connected cuts plug to a connected cut. Cuts with the corresponding image profiles plug at the same input index. `Facts/PlanarPlugRows.v` identifies the kernel chain of two plugged points by grafting at that input. `Facts/CertifiedPointPlug.v` proves that the certified action commutes with plugging points and maps. `FreeStructure/SlotPointUnits.v` and `Facts/CertifiedEdgePoint.v` give the single-edge unit laws.
 
-`Facts/PlanarPlugImage.v` proves that chain images commute with the two ordered graft sums. The remaining proof must recover arbitrary atoms with their fixed labels along the schedule and prove that the action commutes with the geometric operations on higher cells, including the whole tensor source.
+`Facts/PlanarPlugImage.v` proves that chain images commute with the two ordered graft sums. `Facts/PlanarPlugBasis.v` and `Facts/PlanarPositivePlugImage.v` compute the rows and their images when one factor is a point and for pure tensors in both neighbouring orders. `Facts/CertifiedPositivePlug.v` proves that a certified assignment preserves those four operations on connected cuts.
+
+`Facts/PlanarGrayPlugRows.v` computes the rows of the geometric operation on arbitrary cells of either tensor complex. Its image comparison assumes an expansion of the paired image. It remains to derive this expansion for the semantic action.
+
+`FreeStructure/SlotCoordinateFrontier.v` tracks active and fixed labels through partial trees. `SlotScheduledAtoms.v` constructs the labelled atom at each stage when all positive coordinates lie in one gap. To prove generation by plugging, the proof still has to connect the stages by the four geometric operations and supply the starting atoms.
 
 ## Total maps and tables
 

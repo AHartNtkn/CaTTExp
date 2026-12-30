@@ -600,11 +600,17 @@ FreeStructure/SlotGrayAction.v
 FreeStructure/SlotAtoms.v
 FreeStructure/SlotAssemblyOrder.v
 FreeStructure/SlotAtomLabels.v
+FreeStructure/SlotCoordinateFrontier.v
+FreeStructure/SlotScheduledAtoms.v
 Facts/ConnectedSlotImages.v
 Facts/PlanarPlugImage.v
 Facts/PlanarPlugRows.v
+Facts/PlanarPlugBasis.v
+Facts/PlanarPositivePlugImage.v
+Facts/PlanarGrayPlugRows.v
 FreeStructure/SlotPointUnits.v
 Facts/CertifiedPointPlug.v
+Facts/CertifiedPositivePlug.v
 Facts/CertifiedEdgePoint.v
 Facts/UniqueTypes.v
 Facts/UnfoldingTraversal.v

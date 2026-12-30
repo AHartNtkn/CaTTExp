@@ -1,7 +1,7 @@
 (* Comparing geometric slot plugging and the kernel graft on labelled trees. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.FreeStructure Require Import DirectedComplex Nu BasisTransport TensorTables PlanarPieces SlotGeometry SlotLabels SlotAtomLabels PlanarMaps.
+From CaTTExp.FreeStructure Require Import DirectedComplex Nu BasisTransport TensorTables PlanarPieces SlotGeometry SlotConnected SlotLabels SlotAtomLabels PlanarMaps.
 From CaTTExp.Facts Require Import GraftBoundary GeneratorWord GeneratorGapUniqueness PieceGapLabels
   PlanarMapValues PlanarPlugImage.
 Import ListNotations.
@@ -218,35 +218,6 @@ Proof.
   rewrite <- host, <- argument.
   cbn [graft_slot_rows flat_map map]. unfold graft_one_slot.
   specialize (graft labels []). rewrite app_nil_r in graft. now rewrite graft.
-Qed.
-
-Local Lemma tree_inputs_permutation T :
-  exists rest, Permutation (tree_vars T) (tree_inputs T ++ rest).
-Proof.
-  induction T as [X|P g Y Ts IH] using nested_tree_ind.
-  - exists []. reflexivity.
-  - assert (children : exists rest, Permutation (flat_map tree_vars Ts)
-      (flat_map tree_inputs Ts ++ rest)).
-    { induction IH as [|R Rs (rest & same) _ (tail & tail_same)].
-      - exists []. reflexivity.
-      - exists (rest ++ tail). cbn [flat_map].
-        etransitivity; [apply Permutation_app; eassumption|].
-        rewrite <- !app_assoc. apply Permutation_app_head.
-        symmetry. apply Permutation_app_swap_app. }
-    destruct children as (rest & same).
-    exists (Y :: globe_vars P ++ rest). cbn [tree_vars tree_inputs].
-    change (Permutation ((Y :: globe_vars P) ++ flat_map tree_vars Ts)
-      (flat_map tree_inputs Ts ++ (Y :: globe_vars P) ++ rest)).
-    transitivity ((Y :: globe_vars P) ++ (flat_map tree_inputs Ts ++ rest)).
-    + apply Permutation_app_head. exact same.
-    + apply Permutation_app_swap_app.
-Qed.
-
-Theorem tree_inputs_nodup T :
-  NoDup (tree_vars T) -> NoDup (tree_inputs T).
-Proof.
-  intros distinct. destruct (tree_inputs_permutation T) as (rest & order).
-  apply (NoDup_app_remove_r _ rest), (Permutation_NoDup order distinct).
 Qed.
 
 Lemma unique_named_slot_split (X : nat) left right left' right' :

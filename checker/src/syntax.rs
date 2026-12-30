@@ -533,6 +533,9 @@ pub struct Store {
     pub brep_names: HashMap<BrepId, Vec<String>>,
     /// item 4, slice 1: the vertex namings of a limit read as a cone
     pub sig_alias: HashMap<BrepId, Vec<Vec<String>>>,
+    /// every list of entry names under which a signature was written. Two
+    /// signatures that differ in names only are one node
+    pub sig_names: HashMap<BrepId, Vec<Vec<String>>>,
     pub head_names: HashMap<HeadId, String>,
     /// opaque definitions, in order (an entry mentions only earlier ones)
     pub opqs: Vec<OpqDef>,
@@ -568,6 +571,7 @@ impl Store {
             ctx_alias: HashMap::new(),
             brep_names: HashMap::new(),
             sig_alias: HashMap::new(),
+            sig_names: HashMap::new(),
             head_names: HashMap::new(),
             opqs: vec![],
             unfold_prim: HashMap::new(),
@@ -689,7 +693,7 @@ impl Store {
     /// The variables of t, sorted, and the number of binders around t that it
     /// may refer to: t is closed at a depth of at least this. Kept for each
     /// term. (The arguments of heads are not entered: heads are closed.)
-    fn facts(&mut self, t: TmId) -> (Rc<[VarId]>, u32) {
+    pub fn facts(&mut self, t: TmId) -> (Rc<[VarId]>, u32) {
         if let Some(Some(x)) = self.facts.get(t as usize) {
             return x.clone();
         }
@@ -698,11 +702,7 @@ impl Store {
             Tm::BVar(k, _) => (Rc::from([]), k + 1),
             _ => {
                 // one step of the traversal, which rebuilds the node as it is
-                let keep = std::mem::replace(&mut self.keep, Keep::List(vec![], true));
-                let strip = std::mem::replace(&mut self.strip_ev, false);
-                self.map_tm(t, 0, &mut |_, _, _| None, &mut HashMap::new());
-                self.strip_ev = strip;
-                let Keep::List(l, _) = std::mem::replace(&mut self.keep, keep) else { unreachable!() };
+                let l = self.parts(true, |st| { st.map_tm(t, 0, &mut |_, _, _| None, &mut HashMap::new()); });
                 let (mut vs, mut n): (Rc<[VarId]>, u32) = (Rc::from([]), 0);
                 for (x, d) in l {
                     let (ws, m) = self.facts(x);
@@ -724,6 +724,27 @@ impl Store {
         }
         self.facts[t as usize] = Some(r.clone());
         r
+    }
+    /// The variables of a type, sorted, from what is kept for its terms
+    pub fn facts_ty(&mut self, t: TyId) -> Vec<VarId> {
+        let l = self.parts(false, |st| { st.map_ty(t, 0, &mut |_, _, _| None, &mut HashMap::new()); });
+        let mut vs = vec![];
+        for (x, _) in l {
+            vs.extend(self.facts(x).0.iter());
+        }
+        vs.sort_unstable();
+        vs.dedup();
+        vs
+    }
+    /// the terms that a traversal meets first, with their depths; `top` if it
+    /// starts at a term, which is entered
+    fn parts(&mut self, top: bool, g: impl FnOnce(&mut Store)) -> Vec<(TmId, u32)> {
+        let keep = std::mem::replace(&mut self.keep, Keep::List(vec![], top));
+        let strip = std::mem::replace(&mut self.strip_ev, false);
+        g(self);
+        self.strip_ev = strip;
+        let Keep::List(l, _) = std::mem::replace(&mut self.keep, keep) else { unreachable!() };
+        l
     }
     /// run a traversal that leaves the terms of `k` as they are
     fn keeping<A>(&mut self, k: Keep, g: impl FnOnce(&mut Store) -> A) -> A {
@@ -1009,6 +1030,14 @@ impl Store {
         if nb != b {
             if let Some(n) = self.brep_names.get(&b).cloned() {
                 self.brep_names.entry(nb).or_insert(n);
+            }
+            if let Some(al) = self.sig_names.get(&b).cloned() {
+                let e = self.sig_names.entry(nb).or_default();
+                for a in al {
+                    if !e.contains(&a) {
+                        e.push(a);
+                    }
+                }
             }
             if let Some(al) = self.sig_alias.get(&b).cloned() {
                 let e = self.sig_alias.entry(nb).or_default();

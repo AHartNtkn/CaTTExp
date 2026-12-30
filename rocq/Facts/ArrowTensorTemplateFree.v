@@ -181,7 +181,7 @@ Local Lemma free_tensor_set_gap g H :
   operation_free_ty (ty_of H) -> operation_free_ty (ty_of (set_gap g H)).
 Proof. now rewrite !free_tensor_type. Qed.
 
-Local Lemma free_tensor_nullary_hom left X right Z fs f :
+Lemma free_tensor_nullary_hom left X right Z fs f :
   let H := Hom (Some (left ++ X :: right,Z)) (length left) fs in
   operation_free_ty (ty_of H) -> operation_free f ->
   operation_free_ty (ty_of (nullary_end_hom left X right Z fs f)).
@@ -216,7 +216,7 @@ Proof.
   now apply free_tensor_set_gap, free_tensor_nullary_hom.
 Qed.
 
-Local Lemma free_tensor_end_term I left X right Z fs (b : bool) t :
+Lemma free_tensor_end_term I left X right Z fs (b : bool) t :
   let H := Hom (Some (left ++ X :: right,Z)) (length left) fs in
   I_at I = length left ->
   operation_free_ty (ty_of H) -> operation_free t ->
@@ -394,4 +394,29 @@ Theorem arrow_tensor_template_result_free left X right Z fs :
   operation_free_ty (arrow_tensor_template_result (Hom (Some (left ++ X :: right,Z)) (length left) fs)).
 Proof.
   intros _. exact (Logic.proj2 (free_tensor_in_dimension (length fs)) left X right Z fs eq_refl).
+Qed.
+
+Lemma arrow_tensor_display_free left X right Z fs I p q :
+  let H := Hom (Some (left ++ X :: right, Z)) (length left) fs in
+  I_at I = length left -> operation_free_ty (ty_of H) ->
+  operation_free (I_0 I) -> operation_free (I_1 I) -> operation_free (I_i I) ->
+  operation_free p -> operation_free q -> operation_free_ty (ty_of (tens I H p q)).
+Proof.
+  intros H placed form start finish edge src tgt.
+  exact (Logic.proj1 (free_tensor_in_dimension (dim H)) left X right Z fs I p q
+    placed eq_refl form start finish edge src tgt).
+Qed.
+
+Lemma arrow_tensor_local_hom_free left X right Z fs :
+  let H := Hom (Some (left ++ X :: right, Z)) (length left) fs in
+  operation_free_ty (ty_of (arrow_tensor_template_local_hom H)).
+Proof.
+  intros H. set (K := arrow_tensor_template_local_hom H).
+  apply free_tensor_type. split.
+  - destruct (arrow_tensor_template_local_hom_shape left X right Z fs) as [base _].
+    fold H K in base. rewrite base. cbn [base_ty].
+    apply free_maps; [apply Forall_map, Forall_forall; intros; constructor|constructor].
+  - unfold K, arrow_tensor_template_local_hom, sub_hom, generic. cbn [faces].
+    apply Forall_map, Forall_map, Forall_forall.
+    intros [i [[k s] t]] _. split; constructor.
 Qed.

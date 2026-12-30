@@ -1,6 +1,5 @@
 (* Substitution under a relative prefix and by complete argument lists. *)
 From Stdlib Require Import List.
-From CaTTExp Require Import Statements.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import NaturalityPremiseActions PlacesAmbientPlacement RenamingSound
   RenamingSyntax SignatureContextSubstitution SignatureInversePremises
@@ -176,16 +175,3 @@ Theorem substitute_complete_multimap Γ Δ s t Xs Z :
 Proof. exact (substitute_complete_term Γ Δ s t (maps Xs Z)). Qed.
 
 End Complete.
-
-Theorem complete_substitution : Statements.Thm3.
-Proof.
-  intros Σ checked Γ Δ σ typed.
-  split; [intros A; exact (substitute_complete_type Σ checked Γ Δ σ A typed)|].
-  split; [intros t A; exact (substitute_complete_term Σ checked Γ Δ σ t A typed)|].
-  split; [intros t Xs Z; exact (substitute_complete_multimap Σ checked Γ Δ σ t Xs Z typed)|].
-  split; [intros τ Θ; exact (substitute_complete_substitution Σ checked Γ Δ σ τ Θ typed)|].
-  split; [intros E T δ; exact (substitute_complete_telescope Σ checked Γ Δ σ E T δ typed)|].
-  split.
-  - intros es. exact (substitute_complete_signature Σ checked Γ Δ σ First es typed).
-  - intros es. exact (substitute_complete_signature Σ checked Γ Δ σ Last es typed).
-Qed.

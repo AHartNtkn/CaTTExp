@@ -54,6 +54,9 @@ Proof.
   cbn [signature_prefix_rank]. now rewrite (head e_below), (IH es_below).
 Qed.
 
+(* Compare the symbolic coefficient before reducing the fixed reserve. *)
+Local Opaque full_value_entry_limit.
+
 Local Ltac equal_rank_fields :=
   first [reflexivity
     | match goal with
@@ -92,6 +95,12 @@ Proof.
   all: repeat match goal with
        | bounded : Nat.max _ _ <= _ |- _ => apply Nat.max_lub_iff in bounded as [? ?]
        end.
+  all: try solve [lazymatch goal with
+    | |- full_value_entry_limit * (1 + value_rank old _) =
+           full_value_entry_limit * (1 + value_rank new _) =>
+        apply (f_equal (fun n => full_value_entry_limit * (1 + n)));
+        equal_rank_fields
+    end].
   all: equal_rank_fields.
 Qed.
 

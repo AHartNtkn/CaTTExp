@@ -44,7 +44,7 @@ Local Lemma initial_structured_component_from_generic_plug Σ Γ d es e Z P r σ
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  Forall no_base_entry (source_later es r) ->
+  detached_without_el (source_later es r) ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
   let A := part_ty es e 0 in
@@ -153,7 +153,7 @@ Theorem checked_initial_structured_component Σ Γ d es e Z P r σ τ h :
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  Forall no_base_entry (source_later es r) ->
+  detached_without_el (source_later es r) ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
   let s := skipn (entry_size e) σ in let t := skipn (entry_size e) τ in

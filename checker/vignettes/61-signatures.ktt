@@ -39,3 +39,14 @@ fail "no entry S ≡ T between objects" : * := First{ (X : *) (e : X == X) }
 check "a carrier inside a tensor" : * := First{ (X : *) (m : tensor(X, X) -> X) }
 -- marks are not entries
 fail "no marks on entries" : * := First{ (X : *) (s : X -> X)^inv }
+-- signatures that differ in the names of their entries only are one term. The
+-- names of an entry are those of the let that is used
+let named_p (A : *) := Last{ (W : *) (p : W -> A) }
+let named_q (A : *) := Last{ (W : *) (q : W -> A) }
+check "the entry p" (A : *) : named_p(A) -> A := ups(named_p(A); p)
+check "the entry q" (A : *) : named_q(A) -> A := ups(named_q(A); q)
+check "the lift at q" (A W : *) (f : W -> A) : _ := liftS(named_q(A); W, f; q)
+let order_uv (A : *) := Last{ (W : *) (u : W -> A) (v : W -> A) }
+let order_vu (A : *) := Last{ (W : *) (v : W -> A) (u : W -> A) }
+check "v of order_vu is the first entry" (A : *) : ups(order_vu(A); v) == ups(order_uv(A); u) := refl(ups(order_uv(A); u))
+fail "u of order_vu is the second entry" (A : *) : ups(order_vu(A); u) == ups(order_uv(A); u) := refl(ups(order_uv(A); u))

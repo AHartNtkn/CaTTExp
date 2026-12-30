@@ -133,13 +133,14 @@ Proof.
     apply StructureSourceSubstitution.sub_value_comp. apply replace_variables_at_suffix.
 Qed.
 
-Lemma replacement_preserves_el before removed pad after i F :
-  detached_prefix before -> Forall no_base_entry removed -> detached_prefix pad ->
+Lemma replacement_preserves_el_at_retained_index before removed pad after i F :
+  detached_prefix before -> detached_prefix removed -> detached_prefix pad ->
+  (i < total entry_size before \/ total entry_size before + total entry_size removed <= i) ->
   el_of (before ++ removed ++ after) i = Some F ->
   exists j, replacement_sub before removed pad i = var j /\
     el_of (replaced_view before removed pad after) j = Some (sub_fam (replacement_sub before removed pad) F).
 Proof.
-  intros safe no_base pad_safe found. unfold replaced_view.
+  intros safe band_detached pad_safe retained found. unfold replaced_view.
   set (newer := substitute_entries (replace_variables removed pad) before).
   assert (width : total entry_size newer = total entry_size before) by apply substitute_entries_size.
   destruct (Nat.lt_ge_cases i (total entry_size before)) as [within|past].
@@ -150,10 +151,7 @@ Proof.
     destruct (protected_el_substitution (replace_variables removed pad) before i F found)
       as [_ kept]. unfold replacement_sub. now rewrite kept.
   - destruct (Nat.lt_ge_cases i (total entry_size before + total entry_size removed)) as [inside|outside].
-    + replace i with (total entry_size before + (i - total entry_size before)) in found by lia.
-      rewrite el_of_at_detached_suffix in found by exact safe.
-      rewrite el_of_before_suffix in found by lia.
-      now rewrite (Logic.proj2 (no_base_lookups _ _ no_base)) in found.
+    + lia.
     + set (j := i - (total entry_size before + total entry_size removed)).
       replace i with (total entry_size before + total entry_size removed + j) in found |- * by (unfold j; lia).
       rewrite replacement_sub_at_suffix. eexists. split; [reflexivity|].
@@ -161,7 +159,7 @@ Proof.
       replace (total entry_size before + total entry_size removed + j)
         with (total entry_size (before ++ removed) + j) in found by now rewrite total_entry_size_app.
       rewrite el_of_at_detached_suffix in found
-        by (apply detached_prefix_append; [exact safe|now apply no_base_entries_detached]).
+        by (apply detached_prefix_append; [exact safe|exact band_detached]).
       destruct (el_of after j) as [G|] eqn:family; [|discriminate].
       injection found as <-.
       replace (total entry_size before + total entry_size pad + j)
@@ -171,4 +169,29 @@ Proof.
       rewrite family. cbn [option_map]. f_equal.
       rewrite !total_entry_size_app, width, <- (wk_fam_add (total entry_size before) (total entry_size removed)).
       unfold replacement_sub. now rewrite sub_wk_family, sub_weakened_family_at_suffix, wk_fam_add.
+Qed.
+
+
+Lemma replacement_preserves_el before removed pad after i F :
+  detached_prefix before -> detached_without_el removed -> detached_prefix pad ->
+  el_of (before ++ removed ++ after) i = Some F ->
+  exists j, replacement_sub before removed pad i = var j /\
+    el_of (replaced_view before removed pad after) j = Some (sub_fam (replacement_sub before removed pad) F).
+Proof.
+  intros safe [band_detached no_family] pad_safe found.
+  apply replacement_preserves_el_at_retained_index; [exact safe|exact band_detached|exact pad_safe| |exact found].
+  destruct (Nat.lt_ge_cases i (total entry_size before)) as [inside|past]; [now left|right].
+  destruct (Nat.lt_ge_cases i (total entry_size before + total entry_size removed)) as [inside|outside]; [|exact outside].
+  replace i with (total entry_size before + (i - total entry_size before)) in found by lia.
+  rewrite el_of_at_detached_suffix in found by exact safe.
+  rewrite el_of_before_suffix in found by lia.
+  now rewrite no_family in found.
+Qed.
+
+Lemma detached_without_el_substituted f es :
+  detached_without_el es -> detached_without_el (substitute_entries f es).
+Proof.
+  intros [detached no_family]. split.
+  - now apply detached_prefix_substituted.
+  - intro i. now rewrite el_of_substituted_entries.
 Qed.

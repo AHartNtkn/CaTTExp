@@ -1,4 +1,4 @@
-(* Higher arrow moves use two contractions along equality. *)
+(* Transport of arbitrary higher fillers and formation of the (arrow) comparisons. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFuel ArrowRuleSubstitution ArrowRuleZero
   ArrowTelescopeContext CompositionSubstitution ConeSubstitution ContractionReflexivityTyping
@@ -274,52 +274,49 @@ Proof.
   - exact moved.
 Qed.
 
-Theorem arrow_higher_comparison_formation Σ bs :
-  bs <> [] ->
+Definition arrow_moves_typed Σ :=
+  forall Γ Xs Ys Z bs c p k0 q k1,
+    let n := length Xs in
+    let H := arr_hom Xs Ys Z bs in
+    let I := the_I n in
+    let C := Cel H c in
+    let A := ty_of (arr_end n H false) in
+    let B := ty_of (arr_end n H true) in
+    definitions_ok Σ ->
+    derivable Σ (j_ty Γ (ty_of H)) ->
+    derivable Σ (j_tm Γ c (ty_of H)) ->
+    derivable Σ (j_tm Γ p A) ->
+    derivable Σ (j_tm Γ q B) ->
+    derivable Σ (j_tm Γ k0 (eqT A (term (at_end I false C)) p)) ->
+    derivable Σ (j_tm Γ k1 (eqT B (term (at_end I true C)) q)) ->
+    derivable Σ (j_tm Γ (arrow_move I C p k0 q k1) (ty_of (tens I H p q))).
+
+Theorem arrow_comparison_formation_from_tensor Σ bs :
   arrow_tensor_types_formed Σ ->
-  arrow_at_arrow_types_typed Σ ->
+  arrow_moves_typed Σ ->
   arrow_comparison_types_formed Σ bs.
 Proof.
-  intros nonempty tensor at_arrow_typed Γ Xs Ys Z p q r c k0 k1 n H checked
+  intros tensor move Γ Xs Ys Z p q r c k0 k1 n H checked
     formed typed start finish eq_start eq_finish target.
-  set (I := the_I n).
-  set (a := term (at_end I false (Cel H c))).
-  set (b := term (at_end I true (Cel H c))).
-  set (m := term (at_arrow I (Cel H c))).
-  set (T := tens I H p q).
-  destruct (arrow_at_end_typed Σ Γ Xs Ys Z bs c false checked formed typed) as [A a_typed].
-  destruct (arrow_at_end_typed Σ Γ Xs Ys Z bs c true checked formed typed) as [B b_typed].
-  pose proof (at_arrow_typed Γ Xs Ys Z bs c checked formed typed) as m_typed.
-  rewrite at_arrow_hom in m_typed. cbn [hom_of] in m_typed. fold H I a b m in m_typed.
-  pose proof (arrow_move_higher_typed Σ Γ Xs Ys Z bs a b p q m k0 k1
-    checked tensor nonempty formed A B a_typed b_typed start finish eq_start eq_finish m_typed) as moved.
+  set (T := tens (the_I n) H p q).
+  pose proof (move Γ Xs Ys Z bs c p k0 q k1 checked formed typed start finish eq_start eq_finish) as moved.
   assert (T_formed : derivable Σ (j_ty Γ (ty_of T))) by
     exact (tensor Γ Xs Ys Z bs p q checked formed start finish).
   assert (T_positive : 0 < dim T) by (unfold T; rewrite tens_dimension; lia).
   destruct (arrow_positive_hom_side T T_positive) as [_ gap].
-  change (derivable Σ (j_ty Γ (eq_ T (mv n H a b p q m k0 k1) r))).
+  change (derivable Σ (j_ty Γ (eq_ T (arrow_move (the_I n) (Cel H c) p k0 q k1) r))).
   unfold eq_. now apply reflexivity_cell_formation.
-Qed.
-
-Theorem arrow_comparison_formation_from_tensor Σ bs :
-  arrow_tensor_types_formed Σ ->
-  arrow_at_arrow_types_typed Σ ->
-  arrow_comparison_types_formed Σ bs.
-Proof.
-  destruct bs as [|face bs]; intros tensor at_arrow_typed.
-  - exact (arrow_map_comparison_formation Σ).
-  - apply arrow_higher_comparison_formation; [discriminate|exact tensor|exact at_arrow_typed].
 Qed.
 
 Theorem arrow_rule_formation_from_tensor Σ Γ Xs Ys Z bs p q r i A ps :
   definitions_ok Σ ->
   arrow_tensor_types_formed Σ ->
-  arrow_at_arrow_types_typed Σ ->
+  arrow_moves_typed Σ ->
   rule_tm Σ Γ (arr Xs Ys Z bs p q r i) = Some (ps, A) ->
   Forall (derivable Σ) ps ->
   derivable Σ (j_ty Γ A).
 Proof.
-  intros checked tensor at_arrow_typed row premises.
+  intros checked tensor move row premises.
   destruct (Nat.lt_ge_cases i 3) as [before|after].
   - exact (arrow_rule_formation_first_three Σ Γ Xs Ys Z bs p q r i A ps checked before row premises).
   - assert (i = 3) as ->.
@@ -344,18 +341,18 @@ Proof.
     { refine (derive Σ _ _ _ premises). apply r_tm. reflexivity. }
     assert (eq_finish : derivable Σ (j_tm Γ k1 (arr_part Xs Ys Z bs p q r 2 c k0 k1))).
     { refine (derive Σ _ _ _ premises). apply r_tm. reflexivity. }
-    exact (arrow_comparison_formation_from_tensor Σ bs tensor at_arrow_typed Γ Xs Ys Z p q r c k0 k1
+    exact (arrow_comparison_formation_from_tensor Σ bs tensor move Γ Xs Ys Z p q r c k0 k1
       checked formed typed start finish eq_start eq_finish target).
 Qed.
 
 Theorem arrow_telescope_formation_from_tensor Σ Γ Xs Ys Z bs p q r T δ :
   definitions_ok Σ ->
   arrow_tensor_types_formed Σ ->
-  arrow_at_arrow_types_typed Σ ->
+  arrow_moves_typed Σ ->
   telescope_contracts Σ Γ (eArr Xs Ys Z bs p q r) T δ ->
   derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
 Proof.
-  intros checked tensor at_arrow_typed.
+  intros checked tensor move.
   apply arrow_telescope_formation_from_comparison; [exact checked|].
   now apply arrow_comparison_formation_from_tensor.
 Qed.

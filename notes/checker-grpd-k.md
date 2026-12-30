@@ -1,6 +1,6 @@
 # The datum of `grpd_k` in the native checker, for every k ≥ 2
 
-*Thread "Build higher groupoid conditions", 2026-12-30 (S94). Built in `checker/src/grpdk.rs`; checked terms in vignettes 212, 236 and 29.*
+*Thread "Build higher groupoid conditions", 2026-12-30 (S94). Built in `checker/src/grpdk.rs`; checked terms in vignettes 212, 236 and 29. For cones of legs: `checker/src/grpdlim.rs`, vignette 260.*
 
 `Grpd(C, k)` stands for the two entries of Inv(ev_k), for the universal k-cell ev_k of C (sheet §4, "Object data"). Before, the checker built them only at k = 1.
 
@@ -41,22 +41,31 @@ The steps above need a structure of Δ_k(C), so a cell between maps with one inp
 
 So use_k at every level ℓ ≥ k follows from use_k at level k and one input, and (T-cum) holds as data: ev_{k+1} is a cell of level k + 1 into C, so `Grpd(C, k)` fills a `Grpd(C, k + 1)` parameter. An object with data at two levels uses the lower one, which gives every inverse that the higher one gives (vignette 236, part 4).
 
+## A cone of legs
+
+Let L be the limit of a cone with legs π_j : L → A_j, for example C × D. If every A_j has a `Grpd` entry at k or below, then every cell θ of level ℓ ≥ max(k, 2) in the last gap of (W⃗ ▸ L) is invertible (`checker/src/grpdlim.rs`, vignette 260). At θ := ev_k this is the grpd_k datum of L. (At k = 1 and ℓ = 1 it is built by Λ on cells, vignette 75.)
+
+It is not enough to combine the cells that the legs give, e_j : a ▹ π_j ≡ b ▹ π_j for θ : a → b. For that, a cell a ≡ b into L would have to be built from its legs with the boundary of a and b held fixed, and (unit) of L does not say this for cells. It does say it for maps. So θ is first turned into a map, out of the free ℓ-cell.
+
+**The free ℓ-cell.** Let F be the first structure of
+
+```
+Σ := (C : ⋆,  s₀, t₀ : W⃗ → C,  …,  s, t : s_{ℓ−2} → t_{ℓ−2},  m : s → t)
+```
+
+with entries υ_e. θ with its ends is a structure of Σ on L, so (lift) gives f : F → L with υ_m ▹ f ≡ θ, up to moves. Let y_e := υ_e ▹ f, and let f° : F → L be the lift of (L, y_{s₀}, …, y_s, y_s, |refl|): the same cells, with an identity for the last one.
+
+1. **At a leg.** The cell y_m ▹ π_j goes into A_j, so its Inv e : y_s ▹ π_j ≡ y_t ▹ π_j, d : |e| ≡ y_m ▹ π_j comes from the datum of A_j. Let τ° be the structure (A_j, y_{s₀} ▹ π_j, …, y_s ▹ π_j, y_s ▹ π_j, |refl| ▹ π_j) of Σ. Then f ▹ π_j is a morphism υ → τ°, by coherences over e and d. f° ▹ π_j is one too, by coherences alone.
+2. By (unit) of F both are ≡ [τ°]. So f° ▹ π_j ≡ f ▹ π_j for every j.
+3. By (unit) of L, K : f° ≡ f.
+4. υ_m ▹ f° is |refl| up to moves, so it has Inv by (coh). Along K, υ_m ▹ f has it, and so does θ.
+
+The cells of a morphism υ → τ are over the terms υ_e⟨h⟩ of (nat). To write them as coherences, each υ_e⟨h⟩ is compared with the explicit whiskering υ_e ▹ h_C, moved along the entries below it. That comparison is one (nat), whose value at 1_υ is a coherence by (nat-β), as for N_e above.
+
+The construction is the same at every ℓ and for any number of inputs, and it uses only (lift), (unit), (nat) and coherences. The legs may themselves be cones of legs.
+
 ## What is left
 
 - Inner gaps, as for use₁ (same note).
-- The datum of a product, or of another cone of legs, at k ≥ 2 (next section). At k = 1 it is in PR 4678.
+- A limit whose diagram has arrows or cells, at k ≥ 2. The steps under "A cone of legs" apply, but step 3 needs (unit) of that limit, with cells for the arrows of the diagram.
 - The relative datum of a map, and `Grpd` entries at a carrier of a signature.
-
-## The datum of a cone of legs at k ≥ 2: a plan
-
-*Not built and not read. Found in the review of PR 4673.*
-
-Let L be the limit of a cone with legs π_j : L → A_j, for example C × D, and let every A_j have the grpd_k datum. Wanted: Inv(θ) for θ : a → b of level k in the last gap of (W⃗ ▸ L). At θ := ev_k this is the datum of L.
-
-It is not enough to combine the cells e_j : a ▹ π_j ≡ b ▹ π_j that the legs give. For that, a cell a ≡ b into L would have to be built from its legs, with the boundary of a and b held fixed, and (unit) of L does not say this for cells. (unit) does say it for maps, so the cells are first turned into maps, by the cube.
-
-1. Let M := L^k(θ) : (W⃗, I, …, I ▸ L), and let N be M with i in the last I. N is a cell of level 1 in the last gap. As in "Several inputs, and levels above k", Inv(N) gives Inv(θ), without any datum on L.
-2. N is a cell of level 1 into a cone of legs, so Inv(N) follows from Inv(N ▹ π_j) for every j. This is the case k = 1 of PR 4678.
-3. M ▹ π_j ≡ L^k(θ ▹ π_j), by (nat) for the first signature (C : ⋆, s₀, t₀ : W → C, …, m) at the morphism π_j. At the identity it is a coherence, as for N_e above. So N ▹ π_j has Inv if the same cell N(θ ▹ π_j) of the cube of θ ▹ π_j has it.
-4. θ ▹ π_j is a cell of level k into A_j, so it has Inv: e_j, and d_j : |e_j| ≡ θ ▹ π_j. By (con) at (≡) over e_j and d_j, it is enough to have Inv(N(|refl_a|)) for a cell a of level k − 1.
-5. **What is left, the lemma:** Inv(N(|refl_a|)). It says that the cube of |refl_a| does not depend on its last I. At k = 1 the cube is [a, a, |refl_a|], and N is |refl_a| up to moves. At k ≥ 2 it needs the (unit) of (arrow) for cells at j = 1, …, k − 1, by induction on the copies of I.

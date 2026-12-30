@@ -38,7 +38,7 @@ type R<T> = Result<T, String>;
 type Pair = (TmId, TmId);
 
 impl Checker {
-    fn head_kept(&mut self, key: String, f: impl FnOnce(&mut Checker) -> R<HeadId>) -> R<HeadId> {
+    pub(crate) fn head_kept(&mut self, key: String, f: impl FnOnce(&mut Checker) -> R<HeadId>) -> R<HeadId> {
         if let Some(&h) = self.cone_heads.get(&key) {
             return Ok(h);
         }
@@ -136,7 +136,7 @@ impl Checker {
         }
     }
 
-    fn last_gap(&self, mut ty: TyId, mt: TyId) -> bool {
+    pub(crate) fn last_gap(&self, mut ty: TyId, mt: TyId) -> bool {
         while ty != mt {
             match self.st.tyd(ty) {
                 Ty::Arr(b, _, _) => ty = *b,
@@ -159,7 +159,7 @@ impl Checker {
     }
 
     /// m moved along the levels lv (grpd3.rs), or m itself if there are none
-    fn kmv(&mut self, lv: &[Pair], m: TmId) -> R<TmId> {
+    pub(crate) fn kmv(&mut self, lv: &[Pair], m: TmId) -> R<TmId> {
         if lv.is_empty() { Ok(m) } else { self.mvd(lv, m) }
     }
 
@@ -167,7 +167,7 @@ impl Checker {
     // N_e. Entries: 0 is W, 2j + 1 and 2j + 2 are s_j and t_j, 2k + 1 is m
 
     /// the levels below entry i, from the N of the entries before it
-    fn below(ns: &[TmId], i: usize) -> Vec<Pair> {
+    pub(crate) fn below(ns: &[TmId], i: usize) -> Vec<Pair> {
         (0..(i - 1) / 2).map(|j| (ns[2 * j], ns[2 * j + 1])).collect()
     }
 

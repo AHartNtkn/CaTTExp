@@ -76,6 +76,9 @@ pub struct Elab {
     pub imported: Vec<String>,
     /// reading core.ktt
     in_core: bool,
+    /// reading the checker's own files (the prelude, core.ktt): their
+    /// coherences give the canonical names (`Store::gen_names`)
+    own_src: bool,
     pub file: String,
     /// The variable of a closed telescope is canonical in its prefix: two
     /// definitions with the same parameter telescope share their variables,
@@ -265,6 +268,7 @@ impl Elab {
             results: vec![],
             imported: vec![],
             in_core: false,
+            own_src: false,
             file: String::new(),
             canon: HashMap::new(),
             let_labels: Default::default(),
@@ -3442,6 +3446,8 @@ self.ck.check_sub(c, &th, false)?;
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
         let saved_insert = self.insert;
         let saved_surface = self.ck.surface;
+        let saved_own = self.own_src;
+        self.own_src = fname == "prelude.ktt" || self.in_core;
         self.ck.surface = src.lines().any(|l| l.trim() == "-- kcheck: surface");
         self.insert = self.ck.surface || src.lines().any(|l| l.trim() == "-- kcheck: insert");
         let cum_names: Vec<String> = src.lines().filter_map(|l| l.trim().strip_prefix("-- kcheck: trunc-cum ").map(|x| x.trim().to_string())).collect();
@@ -3508,6 +3514,7 @@ self.ck.check_sub(c, &th, false)?;
             return Err(format!("opaque {} is not closed", n));
         }
         self.insert = saved_insert;
+        self.own_src = saved_own;
         self.ck.surface = saved_surface;
         if let Some((n, _)) = self.sections.last() {
             return Err(format!("section {} is not closed", n));
@@ -4033,6 +4040,9 @@ self.ck.check_sub(c, &th, false)?;
                 self.ck.st.ctx_names.entry(c).or_insert(names.clone());
                 let h = self.ck.st.heads.intern(Head { ctx: c, ty: lty, disp: 0 });
                 self.ck.st.head_names.insert(h, name.clone());
+                if self.own_src {
+                    self.ck.st.add_gen_name(h, &name, true);
+                }
                 // a contraction that the user writes can be refused where the
                 // coherence is not; the Rocq kernel finds its own
                 self.pending_head = Some(h).filter(|_| disp.is_none());
@@ -4053,6 +4063,9 @@ self.ck.check_sub(c, &th, false)?;
                         let di = self.ck.st.disps.intern(Disp { steps: st, order: od });
                         let h2 = self.ck.st.heads.intern(Head { ctx: c, ty: lty, disp: di });
                         self.ck.st.head_names.insert(h2, name.clone());
+                        if self.own_src {
+                            self.ck.st.add_gen_name(h2, &name, true);
+                        }
                         h2
                     }
                 };

@@ -3497,29 +3497,73 @@ impl Elab {
         Ok(())
     }
 
-    /// S94: register two checked lets without parameters as the datum (s_C,
-    /// ε_C) of `trunc n` at the closed object C in which s_C ends, n ≤ 0.
-    /// Nothing is assumed: the types are compared with those of the datum,
-    /// and what is built from the datum is checked where it is used.
+    /// S94: register two checked lets as the datum (s_C, ε_C) of `trunc n` at
+    /// the object C in which s_C ends, n ≤ 0. Nothing is assumed: the types are
+    /// compared with those of the datum, and what is built from the datum is
+    /// checked where it is used. The lets may have parameters, the same for
+    /// both: objects, and `Trunc` data of these at levels ≤ 0.
     fn register_datum(&mut self, sn: &str, en: &str) -> R<()> {
         let mut ts = vec![];
         for n in [sn, en] {
             match self.defs.get(n) {
-                Some(Def::Let { params, body, .. }) if params.is_empty() => ts.push(*body),
-                Some(Def::Let { .. }) => return Err(format!("{} has parameters (only closed objects: not yet)", n)),
+                Some(Def::Let { params, body, .. }) => ts.push((params.clone(), *body)),
                 _ => return Err(format!("{} is not a let", n)),
             }
         }
-        let (s, e) = (ts[0], ts[1]);
+        let ((sp, s), (ps, e)) = (ts[0].clone(), ts[1].clone());
+        if sp.len() != ps.len() {
+            return Err(format!("{} and {} have different parameters", sn, en));
+        }
+        // s over the parameters of e
+        let mut m = HashMap::new();
+        for (&a, &b) in sp.iter().zip(&ps) {
+            let t = self.ck.st.vars[a as usize].ty;
+            if self.ck.st.subst_ty(t, &m, &mut HashMap::new()) != self.ck.st.vars[b as usize].ty {
+                return Err(format!("{} and {} have different parameters", sn, en));
+            }
+            let v = self.ck.st.var(b);
+            m.insert(a, v);
+        }
+        let s = self.ck.st.subst_tm(s, &m, &mut HashMap::new());
+        let mut objs = vec![];
+        let mut rest: Vec<VarId> = vec![];
+        for &p in &ps {
+            if self.ck.st.vars[p as usize].ty == self.ck.st.star {
+                objs.push((p, None));
+            } else {
+                rest.push(p);
+            }
+        }
+        for o in objs.iter_mut() {
+            if let Some((l, sv, ev)) = self.ck.trunc_datum.get(&o.0).copied() {
+                if let (Tm::Var(sv), Tm::Var(ev)) = (self.ck.st.tmd(sv).clone(), self.ck.st.tmd(ev).clone()) {
+                    if l <= 0 && rest.contains(&sv) && rest.contains(&ev) {
+                        rest.retain(|&r| r != sv && r != ev);
+                        o.1 = Some((l, sv, ev));
+                    }
+                }
+            }
+        }
+        if !rest.is_empty() {
+            return Err(format!("a parameter of {} is neither an object nor part of a Trunc datum of level ≤ 0", en));
+        }
         let (st, et) = (self.ck.infer(s)?, self.ck.infer(e)?);
         let Ty::Arr(_, _, c) = self.ck.st.tyd(st).clone() else { return Err(format!("{} is not a map", sn)) };
+        if matches!(self.ck.st.tmd(c), Tm::Var(_)) {
+            return Err(format!("{} is a datum of a variable", sn));
+        }
         for n in -2..=0 {
             if self.ck.trunc_s_ty(c, n)? == st {
                 let want = self.ck.trunc_e_ty(c, n, s)?;
                 if want != et {
                     return Err(format!("{} has type {}, and the datum of trunc {} needs {}", en, self.ck.pp_ty(et), n, self.ck.pp_ty(want)));
                 }
-                self.ck.trunc_reg.insert(c, (n, s, e));
+                if objs.is_empty() {
+                    self.ck.trunc_reg.insert(c, (n, s, e));
+                } else {
+                    self.ck.trunc_schemes.push(crate::check::TrScheme { n, c, s, e, objs });
+                    self.ck.trunc_match.clear();
+                }
                 return Ok(());
             }
         }

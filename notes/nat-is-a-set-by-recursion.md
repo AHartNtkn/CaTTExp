@@ -60,8 +60,8 @@ Let X be the initial model with operations c_j : S_j(X) → X, where S_j(Y) = A_
 - R is a model over List(A). At the empty list use the family F of the empty list: its projection goes through ⊤, where parallel arrows are equal. At cons(a, y) lift u and v to F by step 4 and compare their images under e in A × List(A). The parts in A agree since A is a set, and the parts in List(A) agree by the property at y.
 - So recursion gives H : List(A) → R. H followed by the projection is an endomorphism of the model List(A), so it is 1. Hence every list has the property, and parallel arrows are equal (`parL`).
 - The same recursion with x ≡ x′ for every arrow x → x′ in place of u ≡ v gives a cell of type ≡ for each arrow (`eqL`), and by `parL` the arrow is its underlying cell.
-- s and ε follow as for ℕ (`sL`, `eL`).
+- s and ε follow as for ℕ (`sL`, `eL`). The checker registers them with their parameter A, so it finds the datum of List(A) from that of A.
 
 This form should replace step 5 at every n: the property is u ≡ v for parallel (n+1)-cells, and no height, pair object h or lid lemma is needed for it.
 
-**What is open.** An independent check of this section. A datum with parameters in the checker's registry, so that uses of `trunc 0` at List(A) find it. Terms for signatures in general and for n ≥ 1. The owner is this thread (S94).
+**What is open.** An independent check of this section. Terms for signatures in general and for n ≥ 1. The owner is this thread (S94).

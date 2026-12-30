@@ -2,6 +2,7 @@
 -- of A, from recursion and families. If A has the datum of trunc 0, then List(A) has
 -- it: two parallel arrows of List(A) are equal (`parL`), every arrow is an equality
 -- (`eqL`), and `sL`, `eL` are the datum of the sheet's §9.
+-- kcheck: trunc-datum sL eL
 import "184-nat-from-two-families.ktt"
 -- Part 1: lists. The action of S(X) = A × X on a map, and recursion
 let LL (A : *) := First{ (X : *) (z : T0 -> X) (s : Last{ (W : *) (t : W -> A) (e : W -> X) } -> X) }
@@ -558,5 +559,9 @@ let sL (A : *) {tA : Trunc(A, 0)} : PL(A) -> LX(A) := qx(LX(A))
 let eL (A : *) {tA : Trunc(A, 0)} : comp(sL(A), dlt(LX(A))) == id(PL(A))
   := PLe(A, PL(A), comp(sL(A), dlt(LX(A))), id(PL(A)), tr(cpt(sL(A), dlt(LX(A)), qkx(LX(A), LX(A), id(LX(A)), id(LX(A)), i11c(LX(A)), i11c(LX(A))), ruE(qx(LX(A)))), sy(luE(qx(LX(A))))),
        tr(cpt(sL(A), dlt(LX(A)), qky(LX(A), LX(A), id(LX(A)), id(LX(A)), i11c(LX(A)), i11c(LX(A))), ruE(qx(LX(A)))), tr(sy(tr(eqL(A, PL(A), qy(LX(A)), comp(qx(LX(A)), id(LX(A))), qf(LX(A))), ruE(qx(LX(A))))), sy(luE(qy(LX(A)))))))
-check "the datum of trunc 0 at List(A)" (A : *) {tA : Trunc(A, 0)} : comp(sL(A), dlt(LX(A))) == id(PL(A)) := eL(A)
-fail "for an A with no datum" (A : *) : comp(sL(A), dlt(LX(A))) == id(PL(A)) := eL(A)
+-- the directive registers the datum, and then the checker finds it
+check "List(A) is a set if A is" (A : *) {tA : Trunc(A, 0)} : qf(LX(A)) -> qg(LX(A)) := fill0(LX(A))
+check "List(ℕ) is a set" : qf(LX(N)) -> qg(LX(N)) := fill0(LX(N))
+check "List(List(ℕ) × ℕ) is a set" : qf(LX(C2(LX(N), N))) -> qg(LX(C2(LX(N), N))) := fill0(LX(C2(LX(N), N)))
+fail "List(A) for an A with no datum" (A : *) : qf(LX(A)) -> qg(LX(A)) := fill0(LX(A))
+fail "a list signature with one more operation" : * := fill0(First{ (X : *) (z : T0 -> X) (s : Last{ (W : *) (t : W -> N) (e : W -> X) } -> X) (u : X -> X) })

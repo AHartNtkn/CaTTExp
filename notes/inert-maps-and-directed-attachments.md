@@ -11,7 +11,8 @@
 | 1 | **Inert (discrete Conduché) maps are defined by two Inv entries**, with lax homs, for all dimensions at once. The paper uses a family over all pairs i < k | (∞,ω)-categories | Theorem 1, proved here from cited facts |
 | 2 | **The homs of B with arrows attached are given by a formula**, for any object B: chains of new arrows with arrows of B between them | kernel | Theorem 2, argued |
 | 3 | **Attaching directed arrows adds no invertible cell between objects:** Core(B) → Core(B[P]) is an equivalence | kernel | Theorem 3, argued |
-| 4 | The same for directed k-cells, every k ≥ 1: the cells that use no new cell are exactly those of B | (∞,ω)-categories | Theorem 4, from Loubaton's theorem. A kernel derivation for k ≥ 2 is open (S196) |
+| 4 | The same for directed k-cells, every k ≥ 1: the cells that use no new cell are exactly those of B | (∞,ω)-categories | Theorem 4, from Loubaton's theorem |
+| 4′ | The same for directed 2-cells | kernel | Theorem 7, argued. k ≥ 3 is open (S196) |
 | 5 | **Generation:** a class of cells of a free object that contains the generators and is closed under composition is everything | kernel | Theorem 5, a corollary of Theorem A_k of `objects-from-homs.md` |
 
 Everything else in those chapters either confirms a choice we have made or concerns presheaf models (§6).
@@ -52,7 +53,7 @@ of the composite cell with D¹ ⊗ s picks the composite cell of D¹ ⊗ S, for 
 
 **What it is good for.** The definition is a finite list of data in the kernel's style, so "f is inert" can be a hypothesis of a definition or a lemma. Base change along an inert map preserves colimits (Loubaton, Thm 2.2.2.10). So a free object pulled back along an inert map is glued from the pulled-back pieces. *Example:* pull the free category on a graph back along f. If f is inert the result is the free category on the pulled-back graph. If f is {0 < 2} → [2], which is not inert, the generators pull back to nothing but the arrow 0 → 2 remains.
 
-**In the kernel.** For (∞,1)-categories base change along an inert map has a right adjoint by `extension-by-comma.md` §3: the family Fact there is ⊤, so its condition holds. For directed 2-cells this is the open part of B30, and inert maps are the first case to try.
+**In the kernel.** For (∞,1)-categories base change along an inert map has a right adjoint by `extension-by-comma.md` §3: the family Fact there is ⊤, so its condition holds. Proposition 6 below does ⊤ → 𝔹Bool for targets that are any ω-categories. For bases with directed 2-cells this is the open part of B30, and inert maps are the first case to try.
 
 **Judgment by standard 14.** A definition, not a rule. No clause for base change along inert maps should be added: for (∞,1)-categories it is derived, and no wanted result needs the rest.
 
@@ -114,10 +115,38 @@ Let C be B with k-cells attached along P ⊗ ∂Dᵏ → B, for k ≥ 1 and any 
 
 The paper states these as Corollary 2.3.24 and Propositions 2.4.14 to 2.4.16, for finite n, by a computation with n-fold Segal spaces. The proof above does not use it.
 
-**In the kernel, k ≥ 2 is open** (S196). What there is:
-- Theorem 2 for k-cells would give i x ↓ C as the initial fibration over B with a point at x and a (k − 1)-cell f_! t → g_! t over each new cell, natural in t.
-- *One half for k = 2.* Let D be the object of pointed families, whose maps are the maps that keep the point. It has a zero object. The families y ↦ Hom_B(z, y) ⊔ ⊤ in it have homs Hom_B ⊔ ⊤. The unique arrows through zero are natural, so they are a model of the new cells. Initiality then gives a retraction from the degree 0 part of the homs of C to the homs of B. So Hom_B(x, y) is a retract of that part. This does not yet make the inclusion monic.
-- *Missing:* that the retraction is also inverse on the other side, and for k ≥ 3 the object of partial maps, whose maps W → Z_j(A) are a degree W → 𝔹ʲℕ with a map to A from the part of degree 0. This object is the right adjoint to base change along ⊤ → 𝔹ʲℕ, so the question is a case of B30.
+**In the kernel:** k = 1 is Theorem 3 and k = 2 is Theorem 7 below. For k ≥ 3 one object is missing (S196, end of §4.2).
+
+### 4.1 The object of partial maps, for degrees on arrows
+
+*§§4.1 and 4.2 were added later on 2026-12-30.* Let Bool have the operation "or", and let 𝔹Bool be the category with one object and these arrows. ⊤ → 𝔹Bool is inert, since "a or b" is 0 only if both are. For d : W → 𝔹Bool write W⁰ for the part of degree 0. (Degrees in ℕ are used through n ↦ (n > 0), which has the same part of degree 0.)
+
+> **Proposition 6.** For every object A there is Z(A) → 𝔹Bool such that maps W → Z(A) over 𝔹Bool are maps W⁰ → A. So base change along ⊤ → 𝔹Bool has a right adjoint, for targets that are any ω-categories.
+
+*Construction.* Let 𝒟 be the object of families over Aᵒᵖ with a chosen point, and maps that keep it. Z(A) is the full image in 𝒟 of x ↦ Hom_A(–, x) ⊔ ⊤, for x in Core(A). By the Yoneda lemma and disjoint coproducts its homs are Hom_A(x, x′) ⊔ ⊤. The degree is 0 on the first summand and 1 on the second. So Z(A)⁰ is A. A map u : A → A′ gives Z(u) by pushforward of families.
+
+*Proof.*
+1. *A map κ_W : W → Z(W⁰).* In the two-sided family Hom_W(w, y) the part of degree 1 is a summand and is closed under both actions. Collapse it to ⊤, and restrict w to W⁰. At y this is Hom_{W⁰}(–, y) ⊔ ⊤.
+2. *From u to a map.* Send u : W⁰ → A to κ_W ; Z(u). Its part of degree 0 is u.
+3. *From g and back.* Let g : W → Z(A) be over 𝔹Bool, with part g⁰ : W⁰ → A. The comparison κ_W ; Z(g⁰) → g ; κ_{Z(A)} is natural, and at each point it is the identity of Hom_A(–, g y) ⊔ ⊤, so it is invertible. And κ_{Z(A)} is the identity, because the family Hom_{Z(A)}(–, y) restricted to A is y itself. So g ≡ κ_W ; Z(g⁰). ∎
+
+*Over a base.* Let T → B be a fibration. Put Z_B(T) := Z(T) ×_{Z(B)} (B × 𝔹Bool), where B × 𝔹Bool → Z(B) is the map with part 1_B. Maps W → Z_B(T) are a degree d, a map b : W → B, and a map W⁰ → T over b. It is a fibration over B: lifts are those of T, in degree 0, and over each arrow of B there is one arrow of degree 1 between any two points.
+
+### 4.2 Directed 2-cells
+
+> **Theorem 7.** Let C be B with 2-cells φ_p : f_p ⇒ g_p attached over a groupoid P, for f_p, g_p : a p → b p in B. Then Hom_B(x, y) → Hom_C(i x, i y) is the part of degree 0. So every invertible arrow and every invertible 2-cell of C comes from B, and Core(B) → Core(C) is an equivalence.
+
+*Proof.* Let T be the free fibration on x over B.
+1. By (DESC) for the attached cells and encode–decode, i x ↓ C restricted to B is the initial fibration E over B with a point e over x and a map of maps α_p : f_! → g_! from E(a p) to E(b p). Let E → 𝔹Bool be 0 on e and on transport and 1 on α, by initiality. Then E⁰ → B is a fibration.
+2. For any fibration F over B, a model on Z_B(F) needs only a point of F over x. Indeed α_p is a map out of Z_B(F)(a p) × ⟦D¹⟧ whose part of degree 0 is the two ends, where it is f_! and g_!.
+3. The point 1_x of T gives, by initiality, E → Z_B(T), that is, r : E⁰ → T. The point e gives s : T → E⁰.
+4. s ; r ≡ 1, because T is free on 1_x.
+5. r ; s ≡ 1: the maps E → Z_B(E⁰) with parts 1 and r ; s are both maps of models by step 2, and both send e to e. By initiality they are equal, and so are their parts.
+6. So E⁰ ≃ T. The arrows of C between objects of B are the points of E, and these are the points of E⁰, since only arrows of E have a degree. An invertible arrow of E has degree 0. The rest is as in Theorem 3. ∎
+
+*Example.* Take B = ⟦f, g : 0 → 1⟧ and attach one 2-cell f ⇒ g. No new invertible 2-cell appears, so f and g stay different. If the entry has type ≡ instead, they become equal.
+
+*k ≥ 3.* The proof is the same with 𝔹ᵏ⁻¹Bool for 𝔹Bool, once Proposition 6 holds for ⊤ → 𝔹ʲBool with j ≥ 2. This is the only missing step (S196). The homs of Z_j(A) should be Z_{j−1}(Hom_A(x, x′)). For j ≥ 2 I have no target like 𝒟 in which these are a monic family of homs, so neither Theorem A′ of `objects-from-homs.md` nor the full image applies directly.
 
 ## 5. Generation
 
@@ -143,5 +172,5 @@ This is Proposition 2.3.26 of the paper with a proof from our rules. *Example:* 
 
 ## 7. Open
 
-- **S196:** Theorem 3 for directed k-cells with k ≥ 2, from the kernel's rules (§4). It is true in (∞,ω)-categories.
-- **S197:** a second reading of Theorems 1 to 5.
+- **S196:** Theorem 7 for directed k-cells with k ≥ 3, from the kernel's rules (§4.2). It is true in (∞,ω)-categories. What is missing is Proposition 6 for ⊤ → 𝔹ʲBool, j ≥ 2.
+- **S197:** a second reading, now also of Proposition 6 and Theorem 7.

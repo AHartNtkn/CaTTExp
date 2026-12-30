@@ -34,7 +34,7 @@ Read in this order. The first five are the present rules and what follows from t
 9. [equivalences-without-directed-descent.md](equivalences-without-directed-descent.md): full faithfulness and maps of fibrations tested on objects, and which wanted rows still need directed descent (S115, S109; read).
 
 - [iterated-spans-and-morita.md](iterated-spans-and-morita.md): iterated spans Span_n(C) and higher Morita categories Mor_n(S) by iterating Theorem C through Theorem F, with homs Span_{n−1}(C/x×y) and Mor_{n−1}(BMod); duals at the first level (S125, D32, D33; unread).
-- [inert-maps-and-directed-attachments.md](inert-maps-and-directed-attachments.md): inert (discrete Conduché) maps by two Inv entries; the homs of any object with arrows attached; **directed attachments add no invertible cells**; generation; what chapters 2, 8, 9, 10 of arXiv:2612.47110 give us (S196, S197; unread).
+- [inert-maps-and-directed-attachments.md](inert-maps-and-directed-attachments.md): inert (discrete Conduché) maps by two Inv entries; the homs of any object with arrows attached; **directed attachments add no invertible cells** (kernel for arrows and 2-cells); generation; what chapters 2, 8, 9, 10 of arXiv:2612.47110 give us (S196, S197; unread).
 - [objects-from-homs.md](objects-from-homs.md): a sub-object with chosen arrows, or with any monic family of homs, is derived (Theorems A, A′, A_k); relations, spans for every (∞,1)-category with pullbacks, bimodules; the realisation of a Segal family of groupoids has the right homs (Theorem B); homs that are ω-categories are open (S125 D; read).
 - [segal-families-by-modules.md](segal-families-by-modules.md): a Segal family X of ω-categories with a groupoid of objects gives an object with homs X₁(x, y) (Theorem C), by the Yoneda lemma for its modules and Theorem A; X is its nerve (Theorem D); the nerve is fully faithful, so the object is the realisation, and stabilisation holds on maps (§4a); no realisation is used; three points on the Gray coend of objects-from-homs.md §4.5. Read twice, except §4a.
 
@@ -373,6 +373,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [r222-full-kernel.md](r222-full-kernel.md): conservativity under heads and binders.
 - [raw-homotopy-variable-form.md](raw-homotopy-variable-form.md): the homotopy theory those proofs use, for variable-form L.
 - [raw-inner-interchange-gray.md](raw-inner-interchange-gray.md): raw-parallel inner interchange is conservative over L.
+- [drawn-two-cells.md](drawn-two-cells.md): 2-cells drawn as string diagrams: the one layout that a picture stands for, which layouts have cells between them, and why one cannot rewrite in a box and forget the heights; with what arXiv 2612.47110, introduction and Parts II and III, suggests for us (unread).
 - [surface-producers.md](surface-producers.md): the surface's producers in the native checker.
 - [directed-rewriting.md](directed-rewriting.md): directed rewriting and the goal display.
 - [higher-whisker-distribution.md](higher-whisker-distribution.md): Pure conservativity for higher whisker distribution (D_j).

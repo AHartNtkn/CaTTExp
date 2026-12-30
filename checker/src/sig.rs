@@ -391,11 +391,16 @@ impl Checker {
         if ins.len() != args.len() {
             return Err("internal: eqv_whisk arity".into());
         }
+        // None at an empty slot: this input of u and v is left alone
         let mut srcs = vec![];
         for &a in args {
+            if matches!(self.st.tmd(a), Tm::MM(Mm::Slot, _)) {
+                srcs.push(None);
+                continue;
+            }
             let ta = self.infer(a)?;
             let (_, x, _) = self.arr_parts(ta, "whisker")?;
-            srcs.push(x);
+            srcs.push(Some(x));
         }
         let mut vs: Vec<VarId> = vec![];
         let nv = |ck: &mut Checker, nm: &str, ty: TyId, vs: &mut Vec<VarId>| -> TmId {
@@ -405,8 +410,15 @@ impl Checker {
         };
         let n = ins.len();
         // a pasting order: S_i, O_i, f_i for each slot, then Z, u, v, t
+        // (O_i alone at an empty slot)
         let (mut os, mut fs) = (vec![], vec![]);
         for i in 0..n {
+            if srcs[i].is_none() {
+                let oi = nv(self, &format!("O{}", i), star, &mut vs);
+                fs.push(self.slot(oi)?);
+                os.push(oi);
+                continue;
+            }
             let si = nv(self, &format!("S{}", i), star, &mut vs);
             let oi = nv(self, &format!("O{}", i), star, &mut vs);
             let fty = self.st.arr(star, si, oi);
@@ -439,7 +451,10 @@ impl Checker {
         self.check_head(h)?;
         let mut sig = vec![];
         for i in 0..n {
-            sig.extend([srcs[i], ins[i], args[i]]);
+            match srcs[i] {
+                Some(s) => sig.extend([s, ins[i], args[i]]),
+                None => sig.push(ins[i]),
+            }
         }
         sig.extend([out, u, v, t]);
         let r = self.st.tm(Tm::Coh(h, sig));

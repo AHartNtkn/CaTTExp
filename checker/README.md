@@ -267,7 +267,9 @@ legs in another order than on the sheet.
   the coherence case counts. `con J (Γ) (y : B) (c : u == y) : C := p`
   is the contraction rule (con) at (≡) (spec/kernel-summary.md §4), with
   its (con-β) `J_beta : J[Γ, u, refl u] ≡ p`; it replaced `coh … via`. `eqv(t, s, l, s', r)` and `eqvo(…)` are (eqv)
-  with two inverses, for t in the last gap, or in the first gap between maps V → W. Planar contexts with ≡-entries and with cells are read
+  with two inverses, for t in the last gap, in the first gap between maps V → W, or between
+  arrows in an inner gap (vignette 218); no other definition can take a cell from an inner
+  gap to the last one. Planar contexts with ≡-entries and with cells are read
   by the input word (vignettes 51–55).
 - **Signatures (rebuild item 4, sheet §6, `src/sig.rs`).** `First{ Δ }` and
   `Last{ Δ }` are a signature of carriers, operations and cells, checked by
@@ -371,8 +373,11 @@ legs in another order than on the sheet.
   cell (`prod0_over`, …). It also has the objects that (img) and (fill) speak
   about: `Img(G, L, g)`, `Cube(X)`, `Lifts(G, H, g)`, `Im(G, H, a)`, `gap` and
   `Filled(X, Y, f)`, the source of the premise of (fill) (vignette 208). (cubes), a map is invertible
-  if it is on cubes, is derived from (fill): `cubes`, `cubes_over` in vignette 209. `symbol` declares an operation symbol,
-  and is allowed in `core.ktt` only. That file is read after the checker's own
+  if it is on cubes, is derived from (fill): `cubes`, `cubes_over` in vignette 209. (E′), a full
+  map with a section on the core is invertible, is derived from (cubes): `full_eq`,
+  `full_eq_over` in vignette 224, the last of seven files. `symbol` declares an operation symbol,
+  and is allowed in `core.ktt` only. A name that the user has defined before the import
+  keeps the user's meaning. That file is read after the checker's own
   prelude, with no definition of the user in scope (`vignettes/own-prelude/`). `U(Z; Ψ)` is the family z ↦ U(Ψ_z) over
   Core(Z), for a signature Ψ = `First{…}` or `Last{…}` in the objects over
   Core(Z). Its first entries are W : ⋆ and p : W → Core(Z). Every source must be

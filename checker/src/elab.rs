@@ -3507,7 +3507,6 @@ impl Elab {
         let mine = std::mem::take(&mut self.defs);
         let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
         let mut r = self.run_source(include_str!("../vignettes/prelude.ktt"), &dir.join("prelude.ktt"));
-        let prelude: Vec<String> = self.defs.keys().cloned().collect();
         if r.is_ok() {
             self.in_core = true;
             r = self.run_source(include_str!("core.ktt"), &dir.join("core"));
@@ -3526,16 +3525,11 @@ impl Elab {
         }
         // names that a user's file may want for itself
         for n in ["I", "join_at", "back", "at_arrows", "mixed", "src_mixed", "tgt_mixed", "asr", "bk", "mv_in", "mv_out",
-            "om1", "om2", "om3", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
+            "om1", "om2", "om2_beta", "om3", "om3_beta", "om4", "chain4", "weq", "zigzag", "flip2", "diag"] {
             self.defs.remove(n);
         }
-        // the names of core.ktt are new, and for the others the user's
-        // definitions stay
-        for (n, d) in mine {
-            if prelude.contains(&n) || !self.defs.contains_key(&n) {
-                self.defs.insert(n, d);
-            }
-        }
+        // a name that the user has defined before the import keeps its meaning
+        self.defs.extend(mine);
         Ok(())
     }
 

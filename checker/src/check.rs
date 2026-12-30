@@ -2108,7 +2108,15 @@ impl Checker {
                 let d = self.st.opqs[o as usize].clone();
                 self.check_sub(d.ctx, &sig)?;
                 let ss: Vec<TmId> = sig.iter().map(|&x| x).collect();
-                let ty = self.st.inst_ty(d.ty, &ss);
+                let mut ty = self.st.inst_ty(d.ty, &ss);
+                // cells in an inner gap: (eqv) holds there too (the rule is
+                // for t in any gap), so its type stands in that gap
+                if let Some(g) = self.sub_gap(d.ctx, &sig)? {
+                    if !self.eqv_prims.values().any(|&e| e == o) {
+                        return Err(format!("{}: a cell in an inner gap for a cell in the last gap", d.name));
+                    }
+                    ty = self.regap(ty, g);
+                }
                 // the body was checked at objects: at a list of sources it is
                 // checked again, since not every rule has lists
                 if sig.iter().any(|&x| self.is_list(x)) {

@@ -143,8 +143,10 @@ coh mUU (x y : *) (p q : x -> y) (X Y : p -> q) (A : X -> Y) (X' : p -> q) (a : 
 coh Xl (V G : *) (a b : V -> G) (f : a -> b) (X : *) (p : G -> X) : tr2(Xw(iW(a, p), rf2(whiskR(f, p))), wR2(lu(f), p)) == lu(whiskR(f, p))
 coh Yl (V G : *) (a b : V -> G) (g : a -> b) (X : *) (p : G -> X) : tr2(Yw(rf2(whiskR(g, p)), iW(b, p)), wR2(ru(g), p)) == ru(whiskR(g, p))
 coh ucl (x y : *) (a b : x -> y) (f g : a -> b) (u : f -> g) : mvU(uc(u), lu(f), ru(g)) == u
+opaque o_L2v
 let L2v (A V : *) (a b : V -> G1(A)) (f g : a -> b) (u : whiskR(f, r1(A)) -> whiskR(g, r1(A))) : wrA(L2(A, V, a, b, f, g, u), r1(A)) == u
   := wtr(wm0(R2(A, V, a, b, f, g, u), lu(f), ru(g), r1(A)),
      wtr(mUc(wR2(lu(f), r1(A)), wR2(ru(g), r1(A)), wtr(RBp(hJ0(A, V, a, b, f, g, u), hJ1(A, V, a, b, f, g, u), Gy'(A, V, a, b, g), Gy'(A, V, a, b, f)), mUc(Xw(iW(a, r1(A)), rf2(whiskR(f, r1(A)))), Yw(rf2(whiskR(g, r1(A))), iW(b, r1(A))), uhR(V, LX(A), comp(a, r1(A)), comp(b, r1(A)), whiskR(f, r1(A)), whiskR(g, r1(A)), u)))),
      wtr(mUU(uc(u), Xw(iW(a, r1(A)), rf2(whiskR(f, r1(A)))), Yw(rf2(whiskR(g, r1(A))), iW(b, r1(A))), wR2(lu(f), r1(A)), wR2(ru(g), r1(A))),
      wtr(mUa(uc(u), tr2(Yw(rf2(whiskR(g, r1(A))), iW(b, r1(A))), wR2(ru(g), r1(A))), Xl(f, r1(A))), wtr(mUb(uc(u), lu(whiskR(f, r1(A))), Yl(g, r1(A))), ucl(u))))))
+end o_L2v

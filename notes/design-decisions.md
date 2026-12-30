@@ -71,7 +71,7 @@ The weighted-limit line concluded that "the right hypothesis of the weighted-lim
 - Bubble-free is necessary in every dimension (Theorem N). In dimension 2 it is also sufficient, but **bubble-freeness is itself undecidable for 2-polygraphs** (`answered/homotopy-polygraphs-2026-11-19.md` item 3). So "bubble-free 2-skeleton" is an exact criterion but not a decidable one.
 - In dimension 3 bubble-freeness is not sufficient: the positive 3-polygraph A : α₀g ⇛ α₁g, B : gβ₀ ⇛ gβ₁ has a circle fibre.
 - Homotopicality is co-r.e.-complete on positive 3-polygraphs (HPOL r4). So **no sound and complete r.e. certificate system for homotopicality exists**. Any witness system certifies a strictly smaller r.e. class, and no extension of it can close the gap.
-- Decidable sufficient classes are known: pasting contexts and their Gray tensors; graphs (all 1-polygraphs, loops allowed); positive 2-polygraphs (Chanavat Cor. 3.39); the partition test; positive-to-one polygraphs and their duals; positive 3-polygraphs without matching idle overlaps (RC r6 Response 5); orientals of finite semisimplicial sets (Chanavat Thm 3.35); typing into a fixed finite catalogue of certified templates. All of these except the catalogue are closed under suspension.
+- Decidable sufficient classes are known: pasting contexts and their Gray tensors; graphs (all 1-polygraphs, loops allowed); positive 2-polygraphs (Chanavat Cor. 3.39, with the repair in `strict-equals-weak-steiner.md`, Theorem 8, which also covers Thm 3.35 below); the partition test; positive-to-one polygraphs and their duals; positive 3-polygraphs without matching idle overlaps (RC r6 Response 5); orientals of finite semisimplicial sets (Chanavat Thm 3.35); typing into a fixed finite catalogue of certified templates. All of these except the catalogue are closed under suspension.
 
 ### 2.3 The options
 
@@ -395,7 +395,7 @@ Reasons: C2 removes two head families (compare P5 and P6 of `stated-preferences.
 
 - **X0. No contraction.** Function sets stay the primitive F8 (exp, exp-λ, exp-uni). [A, B] and A\B are then unrelated objects even for sets (Theorem 6.4 (b)), and the diagonal of g : ℕ → ℕ\ℕ is not expressible through A\B.
 - **X1. L-set only** (contraction at `trunc 0` targets). Sound outright (Proposition 6.6 (i)). Derives F8 for sets only.
-- **X2. L-× at `grpd_2` targets.** The row H = (A × W, S ▸ B) → (A, W, S ▸ B), r(x) = x ∘₀ κ, for `B grpd_2`. Sound at every `grpd_2` target relative to cited theorems (Campion Thm 3.14, Cor. 3.15; Goldthorpe Lemma 3.0.3), maximal (Proposition 6.6 (ii): any target with contraction is `grpd_2`), and it derives F8 for every `grpd_2` B (Proposition 6.5).
+- **X2. L-× at `grpd_2` targets.** The row H = (A × W, S ▸ B) → (A, W, S ▸ B), r(x) = x ∘₀ κ, for `B grpd_2`. Sound at every `grpd_2` target relative to cited theorems (Campion Cor. 3.15; Goldthorpe Lemma 3.0.3), maximal (Proposition 6.6 (ii): any target with contraction is `grpd_2`), and it derives F8 for every `grpd_2` B (Proposition 6.5).
 - **X3. Contraction at every target.** Unsound: by maximality it would force every target to be `grpd_2`.
 
 ### 8.2 Worked examples

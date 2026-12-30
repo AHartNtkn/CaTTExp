@@ -529,7 +529,13 @@ impl Checker {
             // the carrier of Δ′, not the total object of a family over it
             Tm::Sg(SgK::Car(j), b, a) if a.is_empty() && star_at(&self.sig_stars(b), j as usize).is_none() => {
                 let Brep::Sig(last, es, ..) = self.st.breps.get(b).clone() else { return false };
-                self.check_sig_at(b, last, &es, Some(pl)).is_ok()
+                // S185: Δ′ is first or last by itself. It may be over Core(Z′)
+                // for any Z′ over Γ, unless a Core is given from around (in U(Ψ))
+                let mut pl = pl.clone();
+                if pl.core.is_none() {
+                    pl.core = self.two_bases(b, &es);
+                }
+                self.check_sig_at(b, last, &es, Some(&pl)).is_ok()
             }
             _ => false,
         }

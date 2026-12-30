@@ -124,3 +124,46 @@ diff -ru a/rocq/Kernel/Places.v b/rocq/Kernel/Places.v
  (* an object over Γ; inside a term of ⋆ over Core(Z) also Core(Z), and the total object of a term of ⋆ that is built from the
     entries around it. "Constantly X", for a carrier X around it, is refused *)
  with fixed : list entry -> list entry -> option tm -> tm -> Prop :=
+diff -ruN a/rocq/Tests/All.v b/rocq/Tests/All.v
+--- a/rocq/Tests/All.v	2026-12-30 07:06:12.279810183 +0000
++++ b/rocq/Tests/All.v	2026-12-30 07:06:12.283225068 +0000
+@@ -1,7 +1,7 @@
+ (* The groups of tests, as an OCaml program. main.ml has the names of the groups *)
+ From CaTTExp.Tests Require Import Terms Structures OverStar NotionCases Refused.
+ From CaTTExp.Tests Require Import ContractionDomain Naturality Pasting CoherenceChecks.
+-From CaTTExp.Tests Require Import CutScopeProbe TwoBases CoreSliceMorphisms FamilyCellTargets.
++From CaTTExp.Tests Require Import CutScopeProbe TwoBases NestedCoreSignatures CoreSliceMorphisms FamilyCellTargets.
+ From CaTTExp.Tests Require Import PlacesAmbientTypedProjection.
+ From Stdlib Require Extraction.
+ From Stdlib Require Import ExtrOcamlBasic ExtrOcamlNatInt.
+diff -ruN a/rocq/Tests/NestedCoreSignatures.v b/rocq/Tests/NestedCoreSignatures.v
+--- a/rocq/Tests/NestedCoreSignatures.v	1970-01-01 00:00:00.000000000 +0000
++++ b/rocq/Tests/NestedCoreSignatures.v	2026-12-30 07:06:12.285321737 +0000
+@@ -0,0 +1,27 @@
++(* A nested signature is first or last by itself. Its place in the signature
++   around it is read by [cov_form], and its own clauses (one base, or a Core and
++   ⋆, with [sliced]) by (form) at the nested signature. *)
++From Stdlib Require Import List.
++From CaTTExp.Kernel Require Import Judgments Places.
++From CaTTExp.Checker Require Import Check.
++Import ListNotations.
++
++(* Γ = (Z : ⋆). T over Z, with a : S → T, where
++   S = μ(U over Z, and over ⋆ if [star]; V over Z; f : T → V over the map of T). Z is no Core *)
++Local Definition family (star : bool) := if star then [el Cocart After] else [].
++Local Definition width star := total entry_size (family star ++ [proj (var 0); carrier]).
++Local Definition inner star := Sg First
++  (over (wk 1 (var (width star + 2))) :: field (maps [var (width star + 3)] (var 1)) [None] ::
++   proj (var (width star + 3)) :: carrier :: family star ++ [proj (var 3); carrier]).
++Local Definition outer star := Sg First
++  [over (wk 1 (gen (inner star) 1)); field (maps [gen (inner star) 0] (var 1)) [Some 2]; proj (var 1); carrier].
++
++Example nested_over_an_object : check [] [Syntax.star] (gen (outer false) 0) Syntax.star = fine.
++Proof. vm_compute. reflexivity. Qed.
++
++(* With ⋆ the place is still fine, and the nested signature itself is refused. *)
++Example place_of_two_bases : side_b_at 60 (s_signature (outer true)) = true.
++Proof. vm_compute. reflexivity. Qed.
++Example nested_two_bases_refused :
++  check [] [Syntax.star] (gen (outer true) 0) Syntax.star = side_fails (j_side (s_signature (inner true))).
++Proof. vm_compute. reflexivity. Qed.

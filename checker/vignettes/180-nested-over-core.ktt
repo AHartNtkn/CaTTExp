@@ -1,0 +1,54 @@
+import "core"
+-- A nested signature is first or last by itself (sheet §6, S185). It may be over
+-- Core(Z) for any Z over Γ, whatever the signature around it is over: the same
+-- Core, no Core, or another one. The type of the lift at an entry needs the
+-- nested structure also as the target of a (nat) motive.
+
+-- The inner signature: U over Core(Z) and over ⋆, V over Core(Z), and f : T -> V
+-- over a map t from T, which is a fixed object here.
+let In (Z : *) (T : *) (t : T -> Core(Z)) := First{ (U : *) (pu : U -> Core(Z)) (G : Fib(U)) (V : *) (pv : V -> Core(Z)) (f : T -> V) (of : comp(f, pv) == t) }
+check "inner" (Z : *) (T : *) (t : T -> Core(Z)) : * := car(In(Z, T, t); U)
+
+-- 1. The signature around it is over the same Core(Z). This is the
+-- counterexample of the Rocq team (rocq/Tests/CoreSliceLiftCounterexample.v).
+let Out (Z : *) := First{ (T : *) (t : T -> Core(Z)) (a : car(In(Z, T, t); U) -> T) (oa : comp(a, t) == ups(In(Z, T, t); pu)) }
+check "same Core" (Z : *) : * := car(Out(Z); T)
+let l1 (Z : *) := liftS(Out(Z); car(Out(Z); T), ups(Out(Z); t), ups(Out(Z); a), ups(Out(Z); oa); a)
+check "same Core, type of the lift" (Z : *) : l1(Z) == l1(Z) := refl(l1(Z))
+let l2 (Z : *) := liftS(Out(Z); car(Out(Z); T), ups(Out(Z); t), ups(Out(Z); a), ups(Out(Z); oa); oa)
+check "same Core, type of the lift at o" (Z : *) : l2(Z) == l2(Z) := refl(l2(Z))
+
+-- 2. It is over no Core, and Core(Z) has a point t0 over Γ.
+let Oo (Z : *) (t0 : Top -> Core(Z)) := First{ (T : *) (a : car(In(Z, T, comp(bang(T), t0)); U) -> T) }
+check "no Core around" (Z : *) (t0 : Top -> Core(Z)) : * := car(Oo(Z, t0); T)
+let l3 (Z : *) (t0 : Top -> Core(Z)) := liftS(Oo(Z, t0); car(Oo(Z, t0); T), ups(Oo(Z, t0); a); a)
+check "no Core around, type of the lift" (Z : *) (t0 : Top -> Core(Z)) : l3(Z, t0) == l3(Z, t0) := refl(l3(Z, t0))
+
+-- 3. It is over another Core.
+let O4 (Z : *) (Y : *) (y : Top -> Core(Y)) (t0 : Top -> Core(Z)) := First{ (T : *) (t : T -> Core(Y)) (a : car(In(Z, T, comp(bang(T), t0)); U) -> T) (oa : comp(a, t) == comp(bang(car(In(Z, T, comp(bang(T), t0)); U)), y)) }
+check "another Core" (Z : *) (Y : *) (y : Top -> Core(Y)) (t0 : Top -> Core(Z)) : * := car(O4(Z, Y, y, t0); T)
+let l4 (Z : *) (Y : *) (y : Top -> Core(Y)) (t0 : Top -> Core(Z)) := liftS(O4(Z, Y, y, t0); car(O4(Z, Y, y, t0); T), ups(O4(Z, Y, y, t0); t), ups(O4(Z, Y, y, t0); a), ups(O4(Z, Y, y, t0); oa); a)
+check "another Core, type of the lift" (Z : *) (Y : *) (y : Top -> Core(Y)) (t0 : Top -> Core(Z)) : l4(Z, Y, y, t0) == l4(Z, Y, y, t0) := refl(l4(Z, Y, y, t0))
+
+-- 4. Refused: Core(T) is not over Γ if T is a carrier around it.
+let In2 (Z : *) (T : *) := First{ (U : *) (pu : U -> Core(T)) (G : Fib(U)) (V : *) (pv : V -> Core(T)) (f : Core(T) -> V) (of : comp(f, pv) == id(Core(T))) }
+check "over the Core of T" (Z : *) (T : *) : * := car(In2(Z, T); U)
+fail "nested over the Core of a carrier" (Z : *) : * := car(First{ (T : *) (a : car(In2(Z, T); U) -> T) }; T)
+
+-- 5. Refused: the carrier T stands in a closed place.
+let L3 (Z : *) (T : *) := Last{ (W : *) (g : (T, W |> Z)) }
+fail "a carrier in a closed place" (Z : *) : * := car(First{ (T : *) (a : car(L3(Z, T); W) -> T) }; T)
+
+-- 6. Refused: U is over Z and over ⋆, and Z is no Core, so the nested
+-- signature itself is not first. It is refused by itself and as a source of an
+-- entry of an ordinary signature.
+fail "a base that is no Core, and a family" (Z : *) (T : *) (t : T -> Z) : * := car(First{ (U : *) (pu : U -> Z) (G : Fib(U)) (V : *) (pv : V -> Z) (f : T -> V) (of : comp(f, pv) == t) }; U)
+fail "the same, nested" (Z : *) (z : Top -> Z) : * := car(First{ (T : *) (a : car(First{ (U : *) (pu : U -> Z) (G : Fib(U)) (V : *) (pv : V -> Z) (f : T -> V) (of : comp(f, pv) == comp(bang(T), z)) }; U) -> T) }; T)
+-- The same without the family is an ordinary signature over the base Z.
+check "nested over an object, no family" (Z : *) (z : Top -> Z) : * := car(First{ (T : *) (a : car(First{ (U : *) (pu : U -> Z) (V : *) (pv : V -> Z) (f : T -> V) (of : comp(f, pv) == comp(bang(T), z)) }; U) -> T) }; T)
+
+-- 7. In 3, Core(Y) is an ordinary base of T, so a may lie over any map into it.
+-- If T is over ⋆ too, the signature is one over Core(Y) in the sense of §8. Then
+-- every source needs its projection to Core(Y), and the inner structure has none.
+fail "another Core, over ⋆ too" (Z : *) (Y : *) (E : Fib(Core(Y))) (y : Top -> Core(Y)) (t0 : Top -> Core(Z)) : * := car(First{ (T : *) (t : T -> Core(Y)) (H : Fib(T)) (a : car(In(Z, T, comp(bang(T), t0)); U) -> T) (oa : comp(a, t) == comp(bang(car(In(Z, T, comp(bang(T), t0)); U)), y)) (va : a over pull(comp(bang(car(In(Z, T, comp(bang(T), t0)); U)), y); E)) }; T)
+check "the same Core, over ⋆ too" (Z : *) (E : Fib(Core(Z))) : * := car(First{ (T : *) (t : T -> Core(Z)) (H : Fib(T)) (a : car(In(Z, T, t); U) -> T) (oa : comp(a, t) == ups(In(Z, T, t); pu)) (va : a over pull(ups(In(Z, T, t); pu); E)) }; T)

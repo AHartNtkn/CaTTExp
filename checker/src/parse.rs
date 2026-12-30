@@ -227,13 +227,15 @@ pub enum Item {
 pub struct Parser {
     toks: Vec<(Tok, usize)>,
     pos: usize,
+    /// a `Trunc(C, 1)` was read: the file needs the checker's trunc1.ktt
+    pub trunc1: bool,
 }
 
 type PR<T> = Result<T, String>;
 
 impl Parser {
     pub fn new(toks: Vec<(Tok, usize)>) -> Parser {
-        Parser { toks, pos: 0 }
+        Parser { toks, pos: 0, trunc1: false }
     }
     fn peek(&self) -> Option<&Tok> {
         self.toks.get(self.pos).map(|x| &x.0)
@@ -588,6 +590,7 @@ impl Parser {
                     if n < -2 {
                         return Err(format!("line {}: Trunc(C, n) needs n ≥ −2", line));
                     }
+                    self.trunc1 |= n == 1;
                     Datum::Trunc(x, n as i32)
                 }
             }

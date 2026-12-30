@@ -754,7 +754,7 @@ The program says "no value" and why. The reasons that a closed point can meet:
 |---|---|
 | ~~Implement the clauses for points, with unfolding first (B4), and check the witnesses with the checker~~ | done 2026-12-30, §8 |
 | The refusals of §8.6 | "Compute closed terms to canonical form" |
-| A reading of §8.5 | "Compute closed terms to canonical form" asks for it |
+| A reading of §8.5 | read (`reviews/canon-termination-reading-2026-12-30.md`): the program terminates on what it accepts, but the argument needs T-1 to T-3, and §§8.3 and 8.6 need S-1 and S-2. Repairs: "Compute closed terms to canonical form" |
 | ~~B1–B5~~ | written in |
 | An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7, read (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`), with E1–E5 written in; implementation: "Compute closed terms to canonical form", tests §7.5 |
 | Computing with descent | §6 (argued, unread). Left: §6.4 items 2–3, and item 1 as the row above: "Compute closed terms to canonical form" |

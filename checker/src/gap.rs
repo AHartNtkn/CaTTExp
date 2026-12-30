@@ -1467,6 +1467,139 @@ impl Checker {
         }
     }
 
+    /// For t = p⟨h⟩, (nat) at a type of multimaps with target T: the term
+    /// p ; T(h) and the cell p⟨h⟩ ≡ p ; T(h) (determination, sheet §11). It is
+    /// (nat) at the type of that cell, which at 1_σ is given by (nat-β). T is a
+    /// carrier or fixed, and then p⟨h⟩ ≡ p.
+    fn nat_plain(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        let no = || Err("not (nat) at a multimap into a carrier or a fixed object".to_string());
+        let Tm::Sg(SgK::Nat(c), b, a) = self.st.tmd(t).clone() else { return no() };
+        let n = self.sig_entries(b)?.1.len();
+        let m = a.len() - 2 * n - 1;
+        let (sg, p) = (a[..n].to_vec(), a[2 * n + m]);
+        // t at the generic τ and h, and the cell's type there
+        let (blk, tt) = self.generic_for(b, &sg, n, c, None)?;
+        let bt: Vec<TmId> = blk.iter().map(|&v| self.st.var(v)).collect();
+        let cg = self.st.open_ty(c, &bt);
+        let Some((_, out)) = self.op_parts(cg) else { return no() };
+        let map = if self.st.mentions_var(out, &blk) {
+            let Some(k) = tt.iter().position(|&x| x == out) else { return no() };
+            Some(k)
+        } else { None };
+        // the kernel's p is S(1) ; r. For several inputs that is a composite in
+        // the slots, and r is what the user writes
+        let r0 = match self.st.tmd(p).clone() {
+            Tm::MM(Mm::Comp, xs) if xs.len() > 1 => {
+                let mut units = true;
+                for &x in &xs[1..] {
+                    units &= matches!(self.st.tmd(x), Tm::MM(Mm::Slot, _)) || matches!(self.ax_nf(x)?, crate::approx::Val::Unit(_));
+                }
+                if units { xs[0] } else { p }
+            }
+            _ => p,
+        };
+        let plain = |me: &mut Self, h: &[TmId]| -> R<TmId> {
+            match map {
+                None => Ok(r0),
+                Some(k) => {
+                    let f = me.sig_maps(b, h)[k].ok_or("no map at a carrier")?;
+                    me.comp(r0, f)
+                }
+            }
+        };
+        let mut ag = sg.clone();
+        ag.extend(bt.iter().copied());
+        ag.push(p);
+        let l = self.st.tm(Tm::Sg(SgK::Nat(c), b, ag));
+        let r = plain(self, &bt[n..])?;
+        let ty = self.st.ty(Ty::Eqv(cg, l, r));
+        let (kn, _) = self.nat_heads(b, n, ty, &blk);
+        // at 1_σ: p⟨1⟩ ≡ p ≡ p ; 1
+        let mut ab = sg.clone();
+        ab.push(p);
+        let mut at = self.st.tm(Tm::Sg(SgK::NatB(c), b, ab));
+        let one = self.sig_id(b, &sg)?;
+        let p1 = plain(self, &one)?;
+        if p1 != p {
+            let tp = self.infer(p)?;
+            let u = self.eqv_gap(tp, p, p1)?;
+            at = self.eqv_then(at, u)?;
+        }
+        let mut d = a[..2 * n + m].to_vec();
+        d.push(at);
+        let d = self.st.tm(Tm::Sg(kn, b, d));
+        self.infer(d)?;
+        let to = plain(self, &a[2 * n..2 * n + m])?;
+        Ok((to, d))
+    }
+
+    /// t with p ; T(h) for each p⟨h⟩ that stands in it as a map, and the cell
+    fn nat_all(&mut self, t: TmId) -> R<(TmId, Option<TmId>)> {
+        let (mut t, mut c) = (t, None);
+        // p can have the same form again. Each step takes one such node off
+        for _ in 0..16 {
+            let mut ls = vec![];
+            self.gap_leaves(t, &mut ls);
+            let mut reps: HashMap<TmId, Option<(TmId, TmId)>> = HashMap::new();
+            for l in ls {
+                if let Ok(r) = self.nat_plain(l) {
+                    reps.insert(l, Some(r));
+                }
+            }
+            if reps.is_empty() {
+                break;
+            }
+            let (t2, e) = self.eqv_replace(t, &reps)?;
+            let Some(e) = e else { break };
+            c = Some(match c {
+                None => e,
+                Some(c) => self.eqv_then(c, e)?,
+            });
+            t = t2;
+        }
+        Ok((t, c))
+    }
+
+    /// Are x and y the same up to ≈ and p⟨h⟩ ≡ p ; T(h)?
+    pub(crate) fn nat_same(&mut self, x: TmId, y: TmId) -> bool {
+        match (self.nat_all(x), self.nat_all(y)) {
+            (Ok((x, cx)), Ok((y, cy))) => (cx.is_some() || cy.is_some()) && self.ax_eq(x, y).unwrap_or(false),
+            _ => false,
+        }
+    }
+
+    /// A cell between maps moved to a type whose ends differ by p⟨h⟩ ≡ p ; T(h).
+    /// The user who proves that h preserves an entry writes r ; h ≡ h ; r′, and
+    /// the type of the component of h there has r⟨h⟩.
+    fn move_nat(&mut self, t: TmId, have: TyId, want: TyId) -> R<TmId> {
+        let no = || Err("not the same cell".to_string());
+        let (Ty::Eqv(a, s, u), Ty::Eqv(b, s2, u2)) = (self.st.tyd(have).clone(), self.st.tyd(want).clone()) else { return no() };
+        if a != b || self.op_parts(a).is_none() {
+            return no();
+        }
+        let mut r = t;
+        for (x, y, left) in [(s, s2, true), (u, u2, false)] {
+            if x == y {
+                continue;
+            }
+            // y ≡ y₁ ≡ x₁ ≡ x
+            let ((x1, cx), (y1, cy)) = (self.nat_all(x)?, self.nat_all(y)?);
+            if !self.ax_eq(x1, y1)? {
+                return no();
+            }
+            let mut e = self.eqv_gap(a, y1, x1)?;
+            if let Some(c) = cy {
+                e = self.eqv_then(c, e)?;
+            }
+            if let Some(c) = cx {
+                let c = self.eqv_back(c)?;
+                e = self.eqv_then(e, c)?;
+            }
+            r = if left { self.eqv_then(e, r)? } else { let e = self.eqv_back(e)?; self.eqv_then(r, e)? };
+        }
+        if self.infer(r)? == want { Ok(r) } else { no() }
+    }
+
     /// A cell t moved to a type that is the same up to ≈: one coherence over
     /// t and the gap, or for a cell of type ≡ a coherence at each end
     pub(crate) fn move_cell(&mut self, t: TmId, want: TyId) -> R<TmId> {
@@ -1475,6 +1608,9 @@ impl Checker {
             return Ok(t);
         }
         if !self.ty_approx(have, want)? {
+            if let Ok(r) = self.move_nat(t, have, want) {
+                return Ok(r);
+            }
             return Err(format!("{} and {} are not the same up to associativity, units and whisker distribution", self.pp_ty(have), self.pp_ty(want)));
         }
         // the two-step form first: approx.rs reads it as the word p ; t ; q

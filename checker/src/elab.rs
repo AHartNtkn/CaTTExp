@@ -3561,7 +3561,7 @@ impl Elab {
                 let p2 = self.ck.st.subst_tm(p, sol, &mut self.matched.subst);
                 // two signatures that are equal up to ≈, one of them not in
                 // normal form: the argument is moved later (coerce_args)
-                let open = |me: &mut Self| me.ck.surface && !me.ck.st.mentions_var(p2, metas) && me.ck.obj_map(a, p2).is_some();
+                let open = |me: &mut Self| me.ck.surface && !me.ck.st.mentions_var(p2, metas) && (me.ck.obj_map(a, p2).is_some() || me.ck.nat_same(a, p2));
                 if p2 == a || (self.ck.surface && self.ck.ax_eq(p2, a).unwrap_or(false)) || open(self) {
                     Ok(())
                 } else {

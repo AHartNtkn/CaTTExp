@@ -49,7 +49,8 @@ Theorem typed_coherence_maps_selected_template_with_arguments :
     Permutation (map ρ (seq 0 (length Δ))) (rest st) /\
     (forall i, In i (seq 0 (length Δ)) -> now Θ st (ρ i) = ren_ty ρ (tyat Δ i)) /\
     planar_assignment (now Θ st) (tyat Γ) (rest st) target_names rho v /\
-    forall c, In c (rest st) -> assigned_value_of (tyat Γ) target_names (at_ s c) (v c).
+    (forall c, In c (rest st) -> assigned_value_of (tyat Γ) target_names (at_ s c) (v c)) /\
+    exists undo, forall i, undo (ρ i) = i.
 Proof.
   intros checked typed free_context free_type free_args.
   destruct (TypedAssignedValues.coherence_annotation Σ Γ Θ A s _ typed)
@@ -101,7 +102,8 @@ Proof.
       (map_preserving_generators _ _ _ _ _ _ maps) evaluated).
   - split; [etransitivity; [exact image_row|now symmetry]|].
     split; [exact typed_B|]. split; [exact free_B|].
-    split; [exact extends_F|]. split; [exact domain|]. split; [exact lookup|]. now split.
+    split; [exact extends_F|]. split; [exact domain|]. split; [exact lookup|].
+    split; [exact substitution_assignment|]. split; [exact evaluated|now exists undo].
 Qed.
 
 Theorem typed_coherence_maps_selected_template :

@@ -44,4 +44,19 @@ So use_k at every level ℓ ≥ k follows from use_k at level k and one input, a
 ## What is left
 
 - Inner gaps, as for use₁ (same note).
+- The datum of a product, or of another cone of legs, at k ≥ 2 (next section). At k = 1 it is in PR 4678.
 - The relative datum of a map, and `Grpd` entries at a carrier of a signature.
+
+## The datum of a cone of legs at k ≥ 2: a plan
+
+*Not built and not read. Found in the review of PR 4673.*
+
+Let L be the limit of a cone with legs π_j : L → A_j, for example C × D, and let every A_j have the grpd_k datum. Wanted: Inv(θ) for θ : a → b of level k in the last gap of (W⃗ ▸ L). At θ := ev_k this is the datum of L.
+
+It is not enough to combine the cells e_j : a ▹ π_j ≡ b ▹ π_j that the legs give. For that, a cell a ≡ b into L would have to be built from its legs, with the boundary of a and b held fixed, and (unit) of L does not say this for cells. (unit) does say it for maps, so the cells are first turned into maps, by the cube.
+
+1. Let M := L^k(θ) : (W⃗, I, …, I ▸ L), and let N be M with i in the last I. N is a cell of level 1 in the last gap. As in "Several inputs, and levels above k", Inv(N) gives Inv(θ), without any datum on L.
+2. N is a cell of level 1 into a cone of legs, so Inv(N) follows from Inv(N ▹ π_j) for every j. This is the case k = 1 of PR 4678.
+3. M ▹ π_j ≡ L^k(θ ▹ π_j), by (nat) for the first signature (C : ⋆, s₀, t₀ : W → C, …, m) at the morphism π_j. At the identity it is a coherence, as for N_e above. So N ▹ π_j has Inv if the same cell N(θ ▹ π_j) of the cube of θ ▹ π_j has it.
+4. θ ▹ π_j is a cell of level k into A_j, so it has Inv: e_j, and d_j : |e_j| ≡ θ ▹ π_j. By (con) at (≡) over e_j and d_j, it is enough to have Inv(N(|refl_a|)) for a cell a of level k − 1.
+5. **What is left, the lemma:** Inv(N(|refl_a|)). It says that the cube of |refl_a| does not depend on its last I. At k = 1 the cube is [a, a, |refl_a|], and N is |refl_a| up to moves. At k ≥ 2 it needs the (unit) of (arrow) for cells at j = 1, …, k − 1, by induction on the copies of I.

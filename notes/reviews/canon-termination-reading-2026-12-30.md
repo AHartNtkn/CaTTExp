@@ -105,3 +105,15 @@ The rest of the sketch is consistent with the code as described. Step 6 builds a
 | U-1 | put the value before the target in the measure of §8.5, or use induction on the derivation of computability |
 | U-2 | §8.7: show that r occurs in its own over-data only through its ends, and check it in Rocq or argue that `over_ctx` excludes it |
 | U-3 | §8.7: state the invariant with multiplicities for the letters ≥ r |
+
+### Answer to U-2: Rocq excludes it
+
+*2026-12-30, "Review the Rocq port".* There is no gap. `over_ctx k t` says that t is the weakening of a term by k variables, so t mentions none of the last k. In `from_declaration es` = S (index of the declaration) the declared entry is the last of these k. So w, c and the inverse data of r are terms over the entries strictly before r. The condition was added for S166, and the comment above `from_declaration` gives the reason.
+
+- **Rocq:** `ok_over_value`, `ok_over_cell` and the two rules for first parts in `Places.v` ask it, for w, c and every inverse datum.
+- **Native:** `check_star` in `starsig.rs` asks it for the whole value (`star_mentions`).
+- **Sheet:** §6 said it for the value w of an operation, but not in words for the value ω of a cell. It does now.
+- **Test:** r : z ≡ z where only the second inverse datum mentions r. That datum is moved along r in a constant type, so it has the right type. Both checkers accept it as a term, and both refuse the signature, native with the message that the value mentions r (vignette 217, and `own_letter` in `rocq/Tests/Refused.v`).
+- **If it were allowed,** an entry over its own value would have no condition, and (lift) with (β) would make any two values equal (vignette 90 has the example F.E ≡ G.E).
+
+*For the proof in §8.7.* The letters of e₀ and its inverse data are variables of Δ before r, and their types mention r's ends, which are terms over the entries before r too. In e₀[υ] each such variable becomes υ_q, with q before r. The terms υ_q contain Δ, and with it the entry r under its binders. So the letters have to be counted as components υ_q, and not inside Δ.

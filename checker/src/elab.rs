@@ -1481,11 +1481,30 @@ impl Elab {
             _ if self.is_first(b) => self.ck.sig_entries(b)?.1.iter().map(|e| e.ty).collect(),
             _ => return self.exprs(es_in),
         };
-        if es_in.len() != es.len() {
+        // the entries of an Inv or a grpd₁ datum in Δ may be left out: they
+        // are filled from the datum of the term they are about, as a let's
+        // implicit data are
+        let data = self.ck.sig_data(b)?;
+        let filled = es_in.len() != es.len() && es_in.len() + 2 * data.len() == es.len();
+        if es_in.len() != es.len() && !filled {
             return self.exprs(es_in);
         }
         let mut m: Vec<TmId> = vec![];
-        for (j, e) in es_in.iter().enumerate() {
+        let mut given = es_in.iter();
+        for j in 0..es.len() {
+            if filled {
+                if data.iter().any(|x| x.1 + 1 == j) {
+                    continue;
+                }
+                if let Some(&(i, _)) = data.iter().find(|x| x.1 == j) {
+                    let t = m[i];
+                    let (c, d) = if es[i] == self.ck.st.star { self.ck.grpd1_datum_of(t) } else { self.ck.inv_coh(t) }
+                        .map_err(|e| format!("a structure of this signature needs the datum of {}: {}", self.ck.pp(t), e))?;
+                    m.extend([c, d]);
+                    continue;
+                }
+            }
+            let e = given.next().ok_or("internal: model_exprs")?;
             if j == 0 {
                 m.push(self.expr(e)?);
                 continue;
@@ -1565,6 +1584,8 @@ impl Elab {
             Expr::Sig(last, ctx) => {
                 self.scopes.push(HashMap::new());
                 let saved_notation = self.notation.clone();
+                // `(g : Grpd(X, 1))` at a carrier X stands for its two entries
+                let saved_here = std::mem::replace(&mut self.datum_here, true);
                 let res = (|| -> R<(Vec<Entry>, Vec<String>, Vec<Star>)> {
                     let mut es = vec![];
                     let mut stars = vec![];
@@ -1607,6 +1628,7 @@ impl Elab {
                     Ok((es, names, stars))
                 })();
                 self.notation = saved_notation;
+                self.datum_here = saved_here;
                 self.scopes.pop();
                 let (es, names, stars) = res?;
                 let star = self.ck.st.star;
@@ -1628,8 +1650,8 @@ impl Elab {
                 Ok(t)
             }
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
-            Expr::Mu(ctx) if self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(Some(false), ctx.clone())),
-            Expr::Mu(_) => Err("Mu{ Δ }: this Δ is not a first structure of the sheet yet (data, cell entries, sources that are limits or cotensors of X, multimap entries: slice 5 of checker-lim-mu-retirement.md); write it as a signature".into()),
+            // `Mu{ Δ }` is another way to write `First{ Δ }`
+            Expr::Mu(ctx) => self.expr(&Expr::Sig(Some(false), ctx.clone())),
             Expr::Sub(n, args, line) => {
                 if let Some(m) = self.notation.get(n) {
                     return Err(format!("line {}: {}", line, m));
@@ -2995,77 +3017,6 @@ impl Elab {
             out.push(x);
         }
         Ok(out)
-    }
-
-    /// slice 5: whether a `Mu{…}` is in the class built on the sheet: one
-    /// carrier X, then operations S → X with S X or a fixed object.
-    /// Any other Δ is refused (data, cell entries, sources that
-    /// are limits or cotensors of X, multimap entries).
-    fn mu_on_sheet(&mut self, ctx: &[Binder]) -> R<bool> {
-        self.scopes.push(HashMap::new());
-        let res = (|| -> R<bool> {
-            let mut first = true;
-            let mut xv: Option<TmId> = None;
-            let mut fixed_pts: Vec<TmId> = Vec::new();
-            for b in ctx {
-                if matches!(b.ty, Type::Datum(..)) {
-                    return Ok(false);
-                }
-                for n in &b.names {
-                    let ty = self.ty(&b.ty)?;
-                    if first {
-                        if ty != self.ck.st.star {
-                            return Ok(false);
-                        }
-                        first = false;
-                    } else {
-                        let Ty::Arr(base, s, t) = self.ck.st.tyd(ty).clone() else { return Ok(false) };
-                        let x = xv.ok_or("internal")?;
-                        let Tm::Var(xvv) = self.ck.st.tmd(x).clone() else { return Ok(false) };
-                        if base != self.ck.st.star && fixed_pts.contains(&s) && fixed_pts.contains(&t) {
-                            // a cell entry between points with fixed sources
-                            let v = self.ck.st.fresh_var(n, ty);
-                            let tv = self.ck.st.var(v);
-                            self.bind(n, tv)?;
-                            continue;
-                        }
-                        if base != self.ck.st.star || t != x {
-                            return Ok(false);
-                        }
-                        if s != x && self.ck.st.mentions_var(s, &[xvv]) {
-                            // a discrete cone of X and fixed objects (review N-1)
-                            let legs = match self.ck.st.tmd(s).clone() {
-                                Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() => self.ck.cone_legs(cb),
-                                _ => None,
-                            };
-                            let Some(legs) = legs else { return Ok(false) };
-                            if !legs.iter().all(|&l| l == x || !self.ck.st.mentions_var(l, &[xvv])) {
-                                return Ok(false);
-                            }
-                        }
-                    }
-                    let fixed_src = match (self.ck.st.tyd(ty).clone(), xv) {
-                        (Ty::Arr(bs, s, _), Some(x)) if bs == self.ck.st.star => match self.ck.st.tmd(x).clone() {
-                            Tm::Var(xvv) => !self.ck.st.mentions_var(s, &[xvv]),
-                            _ => false,
-                        },
-                        _ => false,
-                    };
-                    let v = self.ck.st.fresh_var(n, ty);
-                    let t = self.ck.st.var(v);
-                    self.bind(n, t)?;
-                    if fixed_src {
-                        fixed_pts.push(t);
-                    }
-                    if xv.is_none() {
-                        xv = Some(t);
-                    }
-                }
-            }
-            Ok(!first)
-        })();
-        self.scopes.pop();
-        Ok(res.unwrap_or(false))
     }
 
     /// slice 5: a first structure takes the initial-model formers

@@ -96,19 +96,11 @@ fail "a head at the directed circle" (m : top -> S) : m -> m := setid(m)
 let sqA (A : *) := Mu{ (X : *) {grpd_X : Grpd(X, 1)} (i : A -> X) (sq : pi(prod(X, X); a) -> pi(prod(X, X); b)) }
 check "recursion into a proposition: the model's sq is its filler" (A : *) (C : *) {trunc_C : Trunc(C, -1)} (g : A -> C)
   : sqA(A) -> C := rec(sqA(A); C, g, propfill(C))
--- the cone rule at sq (K5 at projection ends): the structure cell at an end
--- π_k is β⁻¹ of the source action S(h) = h × h at k
-let Sh {C D : *} (h : C -> D) : prod(C, C) -> prod(D, D)
-  := Lam(prod(D, D); prod(C, C); comp(pi(prod(C, C); a), h), comp(pi(prod(C, C); b), h))
-let ba {C D : *} (h : C -> D) : comp(pi(prod(C, C); a), h) -> comp(Sh(h), pi(prod(D, D); a))
-  := beta'(prod(D, D); prod(C, C); comp(pi(prod(C, C); a), h), comp(pi(prod(C, C); b), h); a)
-let bb {C D : *} (h : C -> D) : comp(pi(prod(C, C); b), h) -> comp(Sh(h), pi(prod(D, D); b))
-  := beta'(prod(D, D); prod(C, C); comp(pi(prod(C, C); a), h), comp(pi(prod(C, C); b), h); b)
-check "a strong morphism of squash models gives a cone" (A : *) (C D : *) {trunc_C : Trunc(C, -1)} {trunc_D : Trunc(D, -1)} (g : A -> C) (k : A -> D) (h : C -> D)
-    (ci : comp(g, h) -> k) {inv_ci : Inv(ci)}
-    (d : vcomp(whiskR(propfill(C), h), bb(h)) -> vcomp(ba(h), whiskL(Sh(h), propfill(D)))) {inv_d : Inv(d)}
-  : comp(rec(sqA(A); C, g, propfill(C)), h) -> rec(sqA(A); D, k, propfill(D))
-  := cone(sqA(A); C, g, propfill(C); D, k, propfill(D); h; ci, d)
+-- a map out of the squash is determined by the structure it goes to
+check "maps out of the squash are unique" (A D : *) {grpd_D : Grpd(D, 1)} (g : A -> D) (q : pi(prod(D, D); a) -> pi(prod(D, D); b))
+  (h h_c h_d h_i h_sq : Mor{ sqA(A) | sqA(A), ups(sqA(A); grpd_X.c), ups(sqA(A); grpd_X.d), ups(sqA(A); i), ups(sqA(A); sq) | D, grpd_D.c, grpd_D.d, g, q })
+  : rec(sqA(A); D, g, q) == h
+  := Unit{ sqA(A) | D, grpd_D.c, grpd_D.d, g, q | [k k1 k2 k3 k4 => rec(sqA(A); D, g, q) == k] | h, h_c, h_d, h_i, h_sq | refl(rec(sqA(A); D, g, q)) }
 -- the squash is a proposition: its witness is its own sq (the generic
 -- model's constructor; its transport to a closed term is not built)
 -- S94 (kernel-align): the squash filler is derived (spec sheet §9, §11) and its
@@ -140,15 +132,14 @@ check "the same leg after a head with swapped names" {A B : *} (F : A -> B) : ar
 check "a witness after instantiation" (A B : *) {trunc_A : Trunc(A, -1)} {trunc_B : Trunc(B, -1)}
   : pi(P2(prod(A, B)); f) -> pi(P2(prod(A, B)); g) := setfill(prod(A, B))
 
--- ‖A‖₀ and ‖A‖₁: the hub-and-spoke constructor one and two levels up, a
--- recursive 3-cell (4-cell) constructor between the two top projections of
--- P₂(X) (P₃(X)), whose diagram arrows are identities of X
+-- ‖A‖₀ with the hub-and-spoke constructor one level up, a recursive 3-cell
+-- constructor between the two top projections of P₂(X), whose diagram arrows
+-- are identities of X. (‖A‖₁ in this form needs grpd₂ entries (S94); vignette
+-- 187 has it with entries of type ≡.) The filler of `trunc 1` is over P₃
 let P3 (C : *) := Lim{ (x y : *) (f g : x -> y) (a b : f -> g) | C, C, id(C), id(C), id2(id(C)), id2(id(C)) }
 let tr0 (A : *) := Mu{ (X : *) {grpd_X : Grpd(X, 1)} (i : A -> X) (sq : pi(P2(X); f) -> pi(P2(X); g)) }
-let tr1 (A : *) := Mu{ (X : *) {grpd_X : Grpd(X, 2)} (i : A -> X) (sq : pi(P3(X); a) -> pi(P3(X); b)) }
 let gpdfill (C : *) {trunc_C : Trunc(C, 1)} : pi(P3(C); a) -> pi(P3(C); b) := trunc_C.fill
 check "recursion from ‖A‖₀ into a set" (A : *) (C : *) {trunc_C : Trunc(C, 0)} (g : A -> C) : tr0(A) -> C := rec(tr0(A); C, g, setfill(C))
-check "recursion from ‖A‖₁ into a 1-type" (A : *) (C : *) {trunc_C : Trunc(C, 1)} (g : A -> C) : tr1(A) -> C := rec(tr1(A); C, g, gpdfill(C))
 -- S94 (kernel-align): the trunc of ‖A‖₀ from its sq is derived (spec sheet §9,
 -- §11) and its filler is not built, so the checker refuses it; a development
 -- takes the filler as a hypothesis
@@ -168,8 +159,6 @@ let Ar (X : *) := Lim{ (x y : *) (f : x -> y) | X, X, id(X) }
 let aact {C D : *} (h : C -> D) : Ar(C) -> Ar(D)
   := Lam(Ar(D); Ar(C); comp(pi(Ar(C); x), h), comp(pi(Ar(C); y), h),
          vcomp(vcomp(whiskR(pi(Ar(C); f), h), whiskR(ru(pi(Ar(C); x)), h)), ru'(comp(pi(Ar(C); x), h))))
-check "the cone rule at an X-dependent arrow in a source" (A C D : *) (g : A -> C) (k : A -> D) (h : C -> D)
-    (oc : Ar(C) -> C) (od : Ar(D) -> D)
-    (ci : comp(g, h) -> k) {inv_ci : Inv(ci)} (co : comp(oc, h) -> comp(aact(h), od)) {inv_co : Inv(co)}
-  : comp(rec(arM(A); C, g, oc), h) -> rec(arM(A); D, k, od)
-  := cone(arM(A); C, g, oc; D, k, od; h; ci, co)
+check "uniqueness at an X-dependent arrow in a source" (A D : *) (g : A -> D) (od : Ar(D) -> D)
+  (h h_i h_o : Mor{ arM(A) | arM(A), ups(arM(A); i), ups(arM(A); o) | D, g, od }) : rec(arM(A); D, g, od) == h
+  := Unit{ arM(A) | D, g, od | [k k1 k2 => rec(arM(A); D, g, od) == k] | h, h_i, h_o | refl(rec(arM(A); D, g, od)) }

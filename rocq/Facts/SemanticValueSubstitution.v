@@ -2,7 +2,8 @@
 From Stdlib Require Import Lists.List Sorting.Permutation Arith.PeanoNat Lia.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import DirectedComplex Nu PlanarPieces PlanarMaps
-  PlanarComplexOrder TensorComposition.
+  PlanarComplexOrder.
+From CaTTExp.FreeStructure Require Export PieceReindex.
 From CaTTExp.Facts Require Import CoherenceEvalRank CompleteSubstitution ContractionValueAlignment
   ContractionValueExistence PlanarCellImage MapPreservingImageAssignment PieceFillers PlanarImageFunctor
   PlanarImageRows PlanarMapValues PlanarSemanticAction
@@ -50,11 +51,8 @@ Proof.
   destruct side; now split.
 Qed.
 
-Definition reindex_piece n m (same : n = m) (x : cells n) : cells m :=
-  (fst x, reindex_nu K n m same (snd x)).
-
 Lemma semantic_piece_row_reindex n m same (x : cells n) i side :
-  read m (reindex_piece n m same x) i side = read n x i side.
+  read m (reindex_piece D T S ambient cut g bound n m same x) i side = read n x i side.
 Proof. destruct same. reflexivity. Qed.
 End Rows.
 

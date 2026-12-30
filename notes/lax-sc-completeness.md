@@ -19,7 +19,7 @@ Soundness of the lax side condition is established: a yes from SC is a yes in st
 
 Fix a kernel 𝕂 ∈ {P, two-tier L, uniform L in setting S} and its free objects F(Δ) (ν(λΔ), 𝔉(Δ), F_{V+S}(Δ)), with the strict interpretation ⟦−⟧ of `spec/02` §2.1.
 
-**The semantic link.** For a pasting context Δ, the free oriented (∞,ω)-category on Δ has discrete mapping spaces and is 𝔉(Δ). This is hypothesis (D)–(F) of `pseudo-vs-gray.md` Theorem 2, discharged there from Campion (arXiv 2311.00205, Ex. 3.2, Cor. 3.5), Chanavat (arXiv 2603.22242, Thm 3.29) and Gepner–Haugseng (arXiv 1312.3178, §2.5). For P the analogue is that the free (∞,ω)-category on a globular pasting diagram is ν(λΔ). So "a coherence that exists canonically in the weak model" over Δ is a cell of F(Δ), and since the space is discrete every such cell is canonical.
+**The semantic link.** For a pasting context Δ, the free oriented (∞,ω)-category on Δ has discrete mapping spaces and is 𝔉(Δ). This is hypothesis (D)–(F) of `pseudo-vs-gray.md` Theorem 2, proved in `strict-equals-weak-steiner.md` for (D) and (E), with Gepner–Haugseng (arXiv 1312.3178, §2.5) for (F). For P the analogue is that the free (∞,ω)-category on a globular pasting diagram is ν(λΔ). So "a coherence that exists canonically in the weak model" over Δ is a cell of F(Δ), and since the space is discrete every such cell is canonical.
 
 **Definition (single-head completeness, SH).** If 𝔉(Δ) has exactly one cell ⟦t⟧ → ⟦u⟧ and it uses every variable of Δ, then SC(Δ, t →_A u) holds.
 

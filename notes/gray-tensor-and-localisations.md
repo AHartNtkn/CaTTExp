@@ -10,7 +10,7 @@
 
 *Sources.* That the theorem fails was reported in an audit that comes with arXiv:2612.47110. That paper and its audits were written by AI and, as its author says, not checked line by line by a person. So nothing here relies on them. The counterexample in §2 is another one, with a complete proof. The argument in §4 for coinductive completion follows Lemma 25.6.26 of that paper, and is written out here.
 
-*What is assumed.* The biclosed ⊗ on flagged (∞,ω)-categories, and that it is the strict one on finite strongly loop-free Steiner complexes (Campion, Theorem 3.4 and Corollary 3.5); that the cubes are dense (Campion, arXiv:2209.09376). The proof of the first uses a pasting theorem whose printed proof has a gap. The thread "Learn from paper's pasting shapes" owns that.
+*What is assumed.* The biclosed ⊗ on flagged (∞,ω)-categories, and that it is the strict one on finite strongly loop-free Steiner complexes (Campion, Theorem 3.4 and Corollary 3.5); that the cubes are dense (Campion, arXiv:2209.09376). The first two are proved in [`strict-equals-weak-steiner.md`](strict-equals-weak-steiner.md), Corollary 7, and so are the pushouts that attach cells (Theorem A there), because the printed proofs use a pasting theorem whose proof has a false lemma. That note awaits a second reading (S191).
 
 ## 1. The two cylinders
 

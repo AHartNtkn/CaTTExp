@@ -428,15 +428,15 @@ Proof.
   - pose proof (move_result_local left X right Z fs) as result.
     cbn zeta in result. fold H in result. rewrite result.
     intro impossible. apply (f_equal levels) in impossible.
-    rewrite ArrowTensorTemplateCell.tensor_hom_levels, tens_dimension in impossible. discriminate.
+    rewrite ArrowTensorTemplateCoherence.tensor_hom_levels, tens_dimension in impossible. discriminate.
   - split; [exact (arrow_move_template_free_context left X right Z fs)|].
     split; [exact (arrow_move_template_free_result left X right Z fs)|].
     exists st. split; [now apply move_final_contracts|].
     pose proof (move_result_contracted left X right Z fs) as result.
     cbn zeta in result. fold H st A in result. rewrite result.
     apply shift.
-    pose proof (ArrowTensorTemplateCell.arrow_tensor_template_the_cell left X right Z fs directed) as evaluated.
-    unfold ArrowTensorTemplateCell.arrow_tensor_template_cell_claim in evaluated.
+    pose proof (ArrowTensorTemplateCoherence.arrow_tensor_template_the_cell left X right Z fs directed) as evaluated.
+    unfold ArrowTensorTemplateCoherence.arrow_tensor_template_cell_claim in evaluated.
     cbn zeta in evaluated. fold H C A in evaluated.
     unfold SC.
     eexists. eapply SimultaneousWhiskLookup.the_cell_equal_lookup; [|exact evaluated].

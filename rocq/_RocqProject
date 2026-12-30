@@ -39,7 +39,7 @@ Checker/Registry.v
 # Start the longest dependency chains first in parallel builds.
 Facts/SignatureSourceSubstitution.v
 Facts/ContractionTypedSupport.v
-Facts/ContractionEndpointTyping.v
+Facts/StructuralStatementProofs.v
 Facts/CompleteSubstitution.v
 
 Facts/NaturalityPremises.v
@@ -109,7 +109,6 @@ Facts/SelfPullDataSubstitution.v
 Facts/SelfPullCellSubstitution.v
 Facts/SelfPullSubstitution.v
 Facts/RecordedStructureSubstitution.v
-Facts/ContractionPointScope.v
 Facts/WhiskScope.v
 Facts/CompositeScope.v
 Facts/ArrowTensorScope.v
@@ -118,8 +117,6 @@ Facts/ArrowMapShape.v
 Facts/CompositionSubstitution.v
 Facts/InverseResidualSubstitution.v
 Facts/WhiskSubstitution.v
-Facts/ArrowResultScope.v
-Facts/ResidualResultScope.v
 Facts/MorphismWhiskScope.v
 Facts/ArrowFuel.v
 Facts/ArrowRuleSubstitution.v
@@ -156,13 +153,10 @@ Facts/SimultaneousWhiskDiskEndpointValue.v
 Facts/SimultaneousWhiskDiskResultShape.v
 Facts/SimultaneousWhiskGeneratorZero.v
 Facts/SimultaneousWhiskDiskLabels.v
-Facts/SimultaneousWhiskDiskRelabel.v
-Facts/SimultaneousWhiskDiskGap.v
 Facts/SimultaneousWhiskLookup.v
 Facts/SimultaneousWhiskDiskFree.v
 Facts/SimultaneousWhiskDiskDirectedCell.v
 Facts/SimultaneousWhiskDiskResultTyping.v
-Facts/SimultaneousWhiskDirectedTyping.v
 Facts/SimultaneousWhiskEquality.v
 Facts/SimultaneousWhiskTyping.v
 Facts/NullaryWhiskCoherence.v
@@ -176,7 +170,6 @@ Facts/ReflexivityEquality.v
 Facts/ContractionReflexivity.v
 Facts/EqualityTelescopeFormation.v
 Facts/ResidualTelescopeFormation.v
-Facts/ArrowTelescopeFormation.v
 Facts/ArrowEndpointFormation.v
 Facts/ArrowEndpointTyping.v
 Facts/ArrowEndpointResultFormation.v
@@ -214,17 +207,13 @@ Facts/ArrowTensorLabels.v
 Facts/ArrowTensorArgumentsValue.v
 Facts/ArrowTensorRecursiveValue.v
 Facts/ArrowTensorAmbient.v
-Facts/ArrowTensorTemplateCell.v
 Facts/ArrowTensorTemplateCoherence.v
 Facts/ArrowMoveTemplate.v
 Facts/ArrowMoveTemplateCoherence.v
 Facts/ArrowMoveTemplateTyping.v
 Facts/ArrowFormation.v
-Facts/DoubleWhiskFormation.v
-Facts/ProductSquareFormation.v
 Facts/ProductSquareTyping.v
 Facts/ProductMixGeometry.v
-Facts/ProductMixCells.v
 Facts/ProductMixFormation.v
 Facts/CommaObjectFormation.v
 Facts/CommaGeneratorsTyping.v
@@ -254,7 +243,6 @@ Facts/SelfPullNestedComparisons.v
 Facts/SelfPullWhiskComparisons.v
 Facts/SelfPullLiftComparisons.v
 Facts/SelfPullCellComparison.v
-Facts/ElIdentityTyping.v
 Facts/ElMorphismPrefixFormation.v
 Facts/BasedProjectionFormation.v
 Facts/CheckedSignaturePrefixes.v
@@ -263,7 +251,6 @@ Facts/BasedOrdinaryFormation.v
 Facts/BasedOverFormation.v
 Facts/BasedSignatureFormation.v
 Facts/FamilyValueSourceActions.v
-Facts/FamilyValueMotive.v
 Facts/FamilyValueComponents.v
 Facts/ArrowsOverFormation.v
 Facts/FillersOverFormation.v
@@ -284,17 +271,12 @@ Facts/ImageSymbolFormation.v
 Facts/NaturalNumberFormation.v
 Facts/CubeTowerFormation.v
 Facts/CubesFormation.v
-Facts/CubeOperationSubstitution.v
 Facts/SphereBridgeTyping.v
 Facts/SphereTowerFormation.v
 Facts/SphereOverFormation.v
 Facts/LiftsFormation.v
-Facts/LiftsStructureTyping.v
-Facts/GapMapTyping.v
 Facts/MerelyImageFormation.v
-Facts/GapMapSubstitution.v
 Facts/FillPremiseSubstitution.v
-Facts/FillPremiseFormation.v
 Facts/FillSymbolFormation.v
 Facts/KernelSymbolFormation.v
 Facts/SubstitutionFixedConstructors.v
@@ -439,13 +421,11 @@ Facts/RelativeElFamily.v
 Facts/RelativePlacementTransport.v
 Facts/TypedLastStarCovariance.v
 Facts/TypedLastRecordedSources.v
-Facts/TypedFirstRecordedSources.v
 Facts/RecordedSignatureActions.v
 Facts/OperationFramePlugs.v
 Facts/RecordedSignatureFormation.v
 Facts/AmbientSignatureFormation.v
 Facts/AmbientLiftFormation.v
-Facts/TypedLastOperationFormation.v
 Facts/OrdinaryLastLiftFormation.v
 Facts/TypedFirstOperationFormation.v
 Facts/TypedSignaturePremises.v
@@ -467,17 +447,13 @@ Facts/PastingOrder.v
 Facts/PastingDeclarationScope.v
 Facts/GlobularPastingOrder.v
 Facts/GlobularPastingRules.v
-Facts/ContractionGlobularOrder.v
 Facts/ContractionSurvivorSupport.v
 Facts/ContractionCompactContext.v
 Facts/ContractionPastingOrder.v
 Facts/PastingRenaming.v
 Facts/ContractionReindex.v
-Facts/CompleteRenaming.v
-Facts/ContractionPastingReindex.v
 Facts/ContractionCompactTyping.v
 Facts/ContractionImageTyping.v
-Facts/StructuralStatementProofs.v
 Facts/TreeChecks.v
 Facts/KernelPieces.v
 Facts/PieceGapLabels.v
@@ -520,10 +496,8 @@ Facts/UnfoldingPlacementData.v
 Facts/UnfoldingPlacement.v
 Facts/UnfoldingTransport.v
 Facts/UnfoldingSignature.v
-Facts/UnfoldingSignatureMorphisms.v
 Facts/UnfoldingLiftRows.v
 Facts/UnfoldingHom.v
-Facts/UnfoldingContraction.v
 Facts/UnfoldingPasting.v
 Facts/OperationHeadBounds.v
 Facts/OperationHeadTraversal.v
@@ -587,14 +561,11 @@ Facts/UnfoldingValues.v
 Facts/UnfoldingNaturalData.v
 Facts/UnfoldingFibration.v
 Facts/UnfoldingResidual.v
-Facts/UnfoldingInverse.v
 Facts/UnfoldingContractionRows.v
 Facts/UnfoldingDerivation.v
 Facts/UnfoldingRegistry.v
 Facts/OpaqueConservativity.v
-Facts/UnfoldingSelfPull.v
 Facts/UnfoldingSourceMaps.v
-Facts/UnfoldingJudgmentBounds.v
 Soundness/Shapes.v
 Soundness/ShapeReedy.v
 Soundness/ShapeEZ.v

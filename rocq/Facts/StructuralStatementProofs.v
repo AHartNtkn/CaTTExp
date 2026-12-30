@@ -1,10 +1,249 @@
-(* Package the reusable structural proofs against the advertised statements. *)
+(* The structural theorems for typed substitution and context contraction. *)
 From CaTTExp Require Import Statements.
-From CaTTExp.Kernel Require Import CompactContext PastingDeclarations PastingRules Rules Scope.
-From CaTTExp.Facts Require Import CompleteRenaming CompleteSubstitution ContractionChecks ContractionEndpointTyping
-  ContractionGlobularOrder ContractionIdentity ContractionImageTyping ContractionNameSupport ContractionPastingOrder
-  ContractionPastingReindex ContractionRank ContractionReindex ContractionTypedAgreement ContractionTypedSupport
-  FiniteSubstitution GlobularPastingRules RenamingSound Substitution SupportedSignatureContractions TypingScope.
+From CaTTExp.Kernel Require Import CompactContext Judgments PastingDeclarations PastingRules
+  Renaming Rules Scope.
+From CaTTExp.Facts Require Import CompleteSubstitution ContractionChecks ContractionCompactContext
+  ContractionIdentity ContractionImageTyping ContractionJoining ContractionNameSupport
+  ContractionPastingOrder ContractionRank ContractionReflexivityTyping ContractionReindex
+  ContractionSurvivorSupport ContractionTypedAgreement ContractionTypedSupport FiniteSubstitution
+  GlobularPastingOrder GlobularPastingRules LocalTypingActions PastingRenaming Presupposition
+  RenamingInduction RenamingSound RenamingSyntax Substitution SubstitutionInduction
+  SupportedSignatureContractions SupportedSubstitution SupportedSubstitutionRows TypingScope.
+Import ListNotations.
+
+(* Thm 7. Two contractions of a formed context have the same ordered
+   surviving declarations when the results are globular. *)
+
+Local Lemma globular_order_pasting D xs order :
+  globular_pasting_order D xs order -> pasting D xs.
+Proof. intros (T & _ & typed & names & _). now exists T. Qed.
+
+Theorem well_formed_globular_contractions_agree Σ D s t order order' :
+  definitions_ok Σ -> derivable Σ (j_ctx D) ->
+  contracts D s -> contracts D t ->
+  globular_pasting_order (now D s) (rest s) order ->
+  globular_pasting_order (now D t) (rest t) order' ->
+  order = order' /\
+  (forall i, In i order -> now D s i = now D t i) /\
+  (forall i, i < length D -> kappa s i = kappa t i).
+Proof.
+  intros checked formed contracts_s contracts_t first second.
+  assert (ct_s : ct D s) by (split; [exact contracts_s|exact (globular_order_pasting _ _ _ first)]).
+  assert (ct_t : ct D t) by (split; [exact contracts_t|exact (globular_order_pasting _ _ _ second)]).
+  destruct (well_formed_contraction_entries_agree Σ D s t checked formed ct_s ct_t)
+    as (names & types & images).
+  split.
+  - rewrite <- names in second. eapply globular_pasting_order_unique.
+    + exact (contracts_rest_nodup D s contracts_s).
+    + exact types.
+    + exact first.
+    + exact second.
+  - split; [|exact images].
+    intros i inside. apply types. exact (Permutation_in i (globular_pasting_order_permutation _ _ _ first) inside).
+Qed.
+
+(* Thm 1 for the current kernel judgments. *)
+
+Theorem pasting_reindex Σ D E ρ :
+  typed_renaming Σ D E ρ ->
+  Permutation (map ρ (seq 0 (length D))) (seq 0 (length E)) ->
+  pasting (tyat D) (seq 0 (length D)) ->
+  pasting (tyat E) (seq 0 (length E)).
+Proof.
+  intros typed domains pasted.
+  assert (lookup : forall x, In x (seq 0 (length D)) -> tyat E (ρ x) = ren_ty ρ (tyat D x)).
+  { intros x inside. apply in_seq in inside as [_ bound].
+    exact (typed_renaming_tyat Σ D E ρ typed x bound). }
+  destruct (pasting_rename_on (tyat D) (tyat E) (seq 0 (length D)) ρ pasted lookup)
+    as (T & tree & labels).
+  exists T. split; [exact tree|exact (Permutation_trans labels domains)].
+Qed.
+
+(* A compact contraction target is a pasting context on de Bruijn indices. *)
+
+Local Definition compact_index names x :=
+  match surviving_name_index x names with
+  | Some i => i
+  | None => length names
+  end.
+
+Local Lemma compact_index_enumerates names : NoDup names -> map (compact_index names) names = seq 0 (length names).
+Proof.
+  induction names as [|x names IH]; [reflexivity|].
+  intros distinct. apply NoDup_cons_iff in distinct as [fresh distinct].
+  change (compact_index (x :: names) x :: map (compact_index (x :: names)) names =
+    0 :: seq 1 (length names)).
+  assert (at_head : compact_index (x :: names) x = 0).
+  { unfold compact_index. cbn [surviving_name_index]. now rewrite Nat.eqb_refl. }
+  rewrite at_head, <- (seq_shift (length names) 0), <- (IH distinct), map_map. f_equal.
+  apply map_ext_in. intros y inside. unfold compact_index. cbn [surviving_name_index].
+  assert (different : (y =? x) = false) by (apply Nat.eqb_neq; intros ->; contradiction).
+  destruct (surviving_name_index_exists names y inside) as [i found].
+  now rewrite different, found.
+Qed.
+
+Local Lemma compact_type_rename names A : sub_ty (compact_name names) A = ren_ty (compact_index names) A.
+Proof.
+  rewrite ren_ty_as_sub. apply sub_ty_ext. intros x.
+  unfold compact_name, compact_index. now destruct (surviving_name_index x names).
+Qed.
+
+Theorem formed_contraction_compact_pasting Σ D st names :
+  definitions_ok Σ -> derivable Σ (j_ctx D) -> ct D st ->
+  Permutation (rest st) names -> compact_dependency_order (current_dependencies D st) names ->
+  pasting (tyat (compact_context D st names)) (seq 0 (length (compact_context D st names))).
+Proof.
+  intros checked formed [(run & finished) pasted] reorder order.
+  pose proof (checked_context_scope Σ checked D formed) as ctx.
+  destruct (ranked_prefixes_from_endpoint_closure Σ D st formed ctx
+    (formed_contraction_endpoint_closure Σ D checked formed) run) as [scoped _].
+  pose proof (Permutation_NoDup reorder (contracts_rest_nodup D st (conj run finished))) as distinct.
+  rewrite compact_context_length, <- (compact_index_enumerates names distinct).
+  eapply (pasting_rename_on (now D st)).
+  - destruct pasted as (T & typed & used). exists T. split; [exact typed|].
+    exact (Permutation_trans used reorder).
+  - intros x inside. destruct (surviving_name_index_exists names x inside) as [i found].
+    unfold compact_index at 1. rewrite found, (compact_type_lookup D st names x i ctx scoped distinct order found).
+    apply compact_type_rename.
+Qed.
+
+Corollary contraction_pasting_target Σ D st T :
+  definitions_ok Σ -> derivable Σ (j_ctx D) -> contracts D st ->
+  planar (now D st) T -> Permutation (tree_vars T) (rest st) ->
+  let target := compact_context D st (rev (tree_declarations T)) in
+  pasting (tyat target) (seq 0 (length target)).
+Proof.
+  intros checked formed contracted typed used target. unfold target.
+  destruct (contraction_pasting_compact_order D st T typed used) as [names order].
+  apply (formed_contraction_compact_pasting Σ D st); try assumption.
+  split; [exact contracted|]. now exists T.
+Qed.
+
+(* Extract an endpoint from its declaration and transport it in the
+   original declaration's suffix. *)
+
+Local Lemma sub_tm_shift f k t :
+  sub f (wk k t) = sub (fun i => f (k + i)) t.
+Proof.
+  unfold wk. rewrite ren_tm_as_sub. apply sub_tm_comp. reflexivity.
+Qed.
+
+Theorem declaration_endpoint_action_from_supported_substitution Σ D :
+  definitions_ok Σ ->
+  (forall Δ B, derivable Σ (j_ty Δ B) -> supported_substitution_preserves_at Σ (j_ty Δ B)) ->
+  (forall Δ t B, derivable Σ (j_tm Δ t B) -> supported_substitution_preserves_at Σ (j_tm Δ t B)) ->
+  declaration_endpoint_action Σ D.
+Proof.
+  intros checked transport_type transport_term Γ f c g A l r t formed target declaration ends assignment.
+  unfold tyat in declaration.
+  destruct (nth_error D c) as [[|Xs Z|[|] h B a b]|] eqn:found; try discriminate.
+  change (cell Eq h (wk_ty (S c) B) (wk (S c) a) (wk (S c) b) =
+    cell Eq g A l r) in declaration.
+  injection declaration as <- <- <- <-.
+  set (Δ := skipn (S c) D).
+  pose proof (typed_declaration_suffix Σ D c _ formed found) as typed.
+  change (derivable Σ (j_ty Δ (cell Eq h B a b))) in typed.
+  destruct (ContractionReflexivityTyping.reflexivity_cell_premises _ _ _ _ _ _ _ typed)
+    as (base & left & right & gap).
+  pose proof (type_context Σ Δ B base) as suffix.
+  pose proof (Logic.proj2 (checked_type_scope Σ checked Δ B base)) as base_scope.
+  assert (bound : S c <= length D) by (apply Nat.le_succ_l, nth_error_Some; congruence).
+  assert (endpoint : forall v,
+    derivable Σ (j_tm Δ v B) ->
+    (forall i, In i (endpoint_support D (wk_ty (S c) B) (wk (S c) v)) ->
+      derivable Σ (j_tm Γ (f i) (sub_ty f (tyat D i)))) ->
+    derivable Σ (j_ty Γ (cell Eq h (sub_ty f (wk_ty (S c) B))
+      (sub f (wk (S c) v)) (sub f (wk (S c) v))))).
+  { intros v term images.
+    destruct (checked_term_scope Σ checked Δ v B term) as [_ [term_scope _]].
+    set (W := endpoint_support Δ B v).
+    set (f' := fun i => f (S c + i)).
+    assert (typed_images : supported_substitution Σ Δ Γ W f').
+    { constructor; try assumption.
+      - intros i used. apply in_app_or in used as [used|used].
+        + exact (ty_name_bound _ _ _ used).
+        + exact (tm_name_bound _ _ _ used).
+      - exact (formed_derivation_support Σ (j_tm Δ v B) checked term).
+      - intros i used. unfold f'.
+        assert (lifted : In (S c + i) (endpoint_support D (wk_ty (S c) B) (wk (S c) v))).
+        { apply (Logic.proj2 (ContractionTypedSupport.endpoint_support_weakening
+            D (S c) B v (S c + i) bound base_scope term_scope)).
+          now apply in_map. }
+        pose proof (images _ lifted) as image.
+        rewrite type_at_suffix, SubstitutionInduction.sub_ty_shift in image.
+        exact image. }
+    rewrite SubstitutionInduction.sub_ty_shift, !sub_tm_shift. fold f'.
+    pose proof (transport_type _ _ base Γ W f' typed_images) as mapped_base.
+    pose proof (transport_term _ _ _ term Γ W f' typed_images (fun i used => used)) as mapped_term.
+    apply (substitute_cell_row Σ Γ f' Eq h B v v); try assumption.
+    apply mapped_base. intros i used. apply in_or_app. now left. }
+  destruct ends as [-> | ->]; now apply endpoint.
+Qed.
+
+Local Lemma original_equality_gap Σ D c g A l r :
+  derivable Σ (j_ctx D) ->
+  tyat D c = cell Eq g A l r ->
+  side_holds (s_gap Eq g A).
+Proof.
+  intros formed declaration. unfold tyat in declaration.
+  destruct (nth_error D c) as [[|Xs Z|[|] h B a b]|] eqn:found; try discriminate.
+  change (cell Eq h (wk_ty (S c) B) (wk (S c) a) (wk (S c) b) =
+    cell Eq g A l r) in declaration.
+  injection declaration as <- <- <- <-.
+  pose proof (typed_declaration_suffix Σ D c _ formed found) as typed.
+  destruct (reflexivity_cell_premises _ _ _ _ _ _ _ typed) as (_ & _ & _ & gap).
+  unfold wk_ty. now apply rename_gap.
+Qed.
+
+Lemma declaration_endpoint_action_for_object_variables Σ D :
+  (forall c g A l r t, tyat D c = cell Eq g A l r -> (t = l \/ t = r) ->
+    A = star /\ exists i, t = var i) ->
+  declaration_endpoint_action Σ D.
+Proof.
+  intros objects Γ f c g A l r t formed target declaration ends images.
+  destruct (objects c g A l r t declaration ends) as [-> [i ->]].
+  destruct (original_equality_variable_endpoints Σ D c g star l r formed declaration)
+    as [left right].
+  assert (at_i : i < length D /\ tyat D i = star).
+  { destruct ends as [same|same]; symmetry in same; [exact (left i same)|exact (right i same)]. }
+  destruct at_i as [bound type_i].
+  assert (used : In i (endpoint_support D star (var i))).
+  { apply in_or_app. right. now apply endpoint_variable_name. }
+  pose proof (images i used) as image.
+  rewrite type_i in image.
+  apply (substitute_cell_row Σ Γ f Eq g star (var i) (var i)); try exact image.
+  - eapply derive; [apply r_star|now constructor].
+  - exact (original_equality_gap Σ D c g star l r formed declaration).
+Qed.
+
+Corollary contraction_pasting_substitution_for_object_variables Σ D st T :
+  definitions_ok Σ -> derivable Σ (j_ctx D) ->
+  (forall c g A l r t, tyat D c = cell Eq g A l r -> (t = l \/ t = r) ->
+    A = star /\ exists i, t = var i) ->
+  contracts D st -> planar (now D st) T -> Permutation (tree_vars T) (rest st) ->
+  let names := rev (tree_declarations T) in
+  derivable Σ (j_sub (compact_context D st names) (compact_arguments D st names) D).
+Proof.
+  intros checked formed objects.
+  apply (contraction_pasting_substitution_from_endpoint_action Σ D st T checked formed).
+  now apply declaration_endpoint_action_for_object_variables.
+Qed.
+
+Corollary contraction_pasting_substitution_from_ambient_transport Σ D st T :
+  definitions_ok Σ ->
+  derivable Σ (j_ctx D) ->
+  contracts D st -> planar (now D st) T -> Permutation (tree_vars T) (rest st) ->
+  let names := rev (tree_declarations T) in
+  derivable Σ (j_sub (compact_context D st names) (compact_arguments D st names) D).
+Proof.
+  intros checked formed.
+  destruct (supported_type_and_term_substitution Σ checked)
+    as [transport_type transport_term].
+  apply (contraction_pasting_substitution_from_endpoint_action Σ D st T checked formed).
+  exact (declaration_endpoint_action_from_supported_substitution Σ D checked transport_type transport_term).
+Qed.
+
+(* Package the reusable structural proofs against the advertised statements. *)
 
 Theorem renaming_and_weakening : Statements.Thm1.
 Proof.

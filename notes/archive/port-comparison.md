@@ -2,7 +2,7 @@
 
 **Archived 2026-12-22.** The comparison is done and Rocq was chosen. The port's scope is in `port-scope.md`.
 
-*Thread "Compare Agda, Rocq and Lean ports" (PORT), 2026-12-22. Ledger row S80. Code: `tools/port-trial/`. Contents of a port: `port-scope.md`.*
+*Thread "Compare Agda, Rocq and Lean ports" (PORT), 2026-12-22. Ledger row S80. Code: `archive/port-trial/`. Contents of a port: `port-scope.md`.*
 
 ## Answer
 
@@ -89,7 +89,7 @@ The Rust checker keeps its job in every option. It is the everyday tool, covers 
 3. **Part 5**, operation heads, can go alongside. Part 6, soundness in the strict model, comes last.
 4. **Do not port** the binding formers or chapter 8 before S79 and S40 settle.
 
-The team needs Rocq 9.3 with the standard library and native compilation, `port-scope.md`, `spec/`, the certificates listed in `tools/port-trial/README.md`, and one reviewer who compares every statement with the specification.
+The team needs Rocq 9.3 with the standard library and native compilation, `port-scope.md`, `spec/`, the certificates listed in `archive/port-trial/README.md`, and one reviewer who compares every statement with the specification.
 
 ## Not tested
 

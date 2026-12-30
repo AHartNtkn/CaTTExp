@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- S52(b2′), notes/brep-compound-faces.md §3: the smallest nontrivial
+-- S52(b2′), notes/archive/brep-compound-faces.md §3: the smallest nontrivial
 -- comparison ν, at the composite face s = f ∗ g.
 --
 -- Q = (f : x → y, g : y → z). J(Q) is the cone on Q with apex c,

@@ -1,4 +1,4 @@
-//! Rewriting inside a vertical composite of 2-cells (slice 2, step 2):
+//! Rewriting inside a vertical composite of 2-cells:
 //! composites are spelled left-nested, lnest(a₁, …, aₙ) := ((a₁ ; a₂) ; …) ; aₙ,
 //! and a segment is replaced by another along an ≡ through three families
 //! of generic heads over a chain of 2-cells with variable ends (pure

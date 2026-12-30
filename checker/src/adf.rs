@@ -1,4 +1,4 @@
-//! D_f, the evaluation lemma (slice 2, step 2d): for the arrow component
+//! D_f, the evaluation lemma: for the arrow component
 //! â_f of the cone over T := First{X; m : (W⃗, I ▸ X)} and u := υ_m(1⃗, x₀),
 //!
 //! ```text

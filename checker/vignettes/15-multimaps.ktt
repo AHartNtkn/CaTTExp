@@ -7,7 +7,7 @@ import "prelude.ktt"
 
 let top := Lim{ | }
 -- ⟦D¹⟧, the free object on the walking arrow (chapter 7)
-let D1 := Mu{ (X : *) (s t : top -> X) (a : s -> t) }
+let D1 := First{ (X : *) (s t : top -> X) (a : s -> t) }
 
 -- the corollas
 check "evaluation, argument first (Q8.2: A\\C)" (A C : *) : (A, lres(A, C) |> C) := evl(A, C)

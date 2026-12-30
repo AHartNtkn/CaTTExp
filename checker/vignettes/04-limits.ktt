@@ -1,4 +1,4 @@
--- Vignette 4. Limits as BREP with an empty bound part: the terminal object,
+-- Vignette 4. Limits as last structures: the terminal object,
 -- products and their symmetry, pullbacks and commas.
 import "prelude.ktt"
 
@@ -66,7 +66,7 @@ fail "the comma square has no inverse" (A B C : *) (F : A -> C) (G : B -> C)
   : comp(pi(comma(F, G); a), F) -> comp(pi(comma(F, G); b), G)
   := vcomp(inv_l(pi(comma(F, G); f)), abs(pi(comma(F, G); g)))
 
--- η over a diagram with arrows: a lax pullback (no marks). The cone of h has
+-- η over a diagram with arrows: a lax pullback. The cone of h has
 -- the components h ; π_x at the objects and, at an arrow f : a → c,
 -- (h ◃ π_f) ∗₁ assoc′(h, π_a, F) : h ; π_c ⇒ (h ; π_a) ; F.
 let lpb {A B C : *} (F : A -> C) (G : B -> C) := Lim{ (a c b : *) (f : a -> c) (g : b -> c) | A, C, B, F, G }
@@ -167,12 +167,8 @@ fail "β on cells over a lax pullback points to β_c ∗ m" (W A B C : *) (F : A
     -> vcomp(whiskR(LamC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg), pi(lpb(F, G); c)), beta(lpb(F, G); W; u2, w2, v2, p2, q2; c))
   := betaC(lpb(F, G); W; u, w, v, p, q; u2, w2, v2, p2, q2; ma, mc, mb, mf, mg; c)
 
--- marks of limits (T-lim): a pullback of sets is a set
+-- (T-lim): a limit of sets is a set, and the data of its legs are needed
 let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)
 fail "a pullback of arbitrary objects is not known to be a set" (A B C : *) (F : A -> C) (G : B -> C)
   : id(pb(F, G)) -> id(pb(F, G)) := setid(id(pb(F, G)))
--- S94 (kernel-align): (T-lim) above level −1 is derived (spec sheet §9, §11)
--- and its filler is not built, so the checker refuses it; a development takes
--- the filler as a hypothesis
 
--- linv_p had no entries on the sheet and is gone with the marks (S94)

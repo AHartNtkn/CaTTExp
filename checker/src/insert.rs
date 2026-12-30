@@ -7,7 +7,7 @@
 //! The one-head step closes a gap u ⇝ u′ (parallel terms of type A) with a
 //! single coherence head coh_Δ(ũ → ũ′)[σ]: Δ is the generalisation of
 //! (A, u, u′) whose variables are the maximal non-coherence subterms
-//! (variables, destructors, BREP terms, …), listed in Finster–Mimram order;
+//! (variables, inverses, terms of structures, …), listed in Finster–Mimram order;
 //! σ sends them back. This is the generator gen_Var of Proposition 5.2,
 //! extended to opaque subterms (anti-unification over atoms). The kernel's
 //! own side condition decides the head, in either case: coherence case

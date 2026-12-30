@@ -1,4 +1,4 @@
-//! Cut-β (slice 2, step 2, the evaluation lemma's first part): for
+//! Cut-β: for
 //! s : b → c in the last gap of (W⃗ ▸ Z) and T := First{X; m : (W⃗ ▸ X)},
 //!
 //! ```text

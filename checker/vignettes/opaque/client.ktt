@@ -38,7 +38,7 @@ check "1 + (1 + 1) ⇒ (1 + 1) + 1" : plus(one, plus(one, one)) -> plus(plus(one
 check "a boundary that names a opaque proof" (m n : top -> N)
   : assoc_maps(m, n) -> assoc_maps(m, n) := id3(assoc_maps(m, n))
 
--- the opaque heads keep the marks their bodies had: add_z(m) is a 2-cell
+-- Inv of an opaque head comes from its body: add_z(m) is a 2-cell
 -- into the set ℕ, so it is inv and has an inverse
-check "opaque cells keep their marks" (m : top -> N) : m -> comp(zero, add(m))
+check "opaque cells keep Inv of their bodies" (m : top -> N) : m -> comp(zero, add(m))
   := inv_l(add_z(m))

@@ -1,4 +1,4 @@
-//! Signatures of sheet §6 (rebuild item 4): a context of carriers X : ⋆,
+//! Signatures of sheet §6: a context of carriers X : ⋆,
 //! operations d : (S₁, …, Sₙ ▸ T) and cells r : u → v or r : u ≡ v between
 //! multimaps. Whether a signature has a first or a last structure is
 //! decided by one table of places:
@@ -13,7 +13,7 @@
 //! last as the multimap type it lies over is; its ends are any terms.
 //! There is no entry S ≡ T between objects.
 //!
-//! This slice has (form): U at each carrier (`car(Δ; X)`) and υ at each
+//! Here are (form): U at each carrier (`car(Δ; X)`) and υ at each
 //! other entry (`ups(Δ; e)`), with (lift), (unit), (nat) and morphisms
 //! ((unit) and (nat) are the contraction rule (con) at (lift) and at (mor),
 //! spec/kernel-summary.md §6, and the messages use those names). An
@@ -391,11 +391,16 @@ impl Checker {
         if ins.len() != args.len() {
             return Err("internal: eqv_whisk arity".into());
         }
+        // an empty slot has no map: this input of t is left alone
         let mut srcs = vec![];
         for &a in args {
+            if self.is_slot(a) {
+                srcs.push(None);
+                continue;
+            }
             let ta = self.infer(a)?;
             let (_, x, _) = self.arr_parts(ta, "whisker")?;
-            srcs.push(x);
+            srcs.push(Some(x));
         }
         let mut vs: Vec<VarId> = vec![];
         let nv = |ck: &mut Checker, nm: &str, ty: TyId, vs: &mut Vec<VarId>| -> TmId {
@@ -407,6 +412,12 @@ impl Checker {
         // a pasting order: S_i, O_i, f_i for each slot, then Z, u, v, t
         let (mut os, mut fs) = (vec![], vec![]);
         for i in 0..n {
+            if srcs[i].is_none() {
+                let oi = nv(self, &format!("O{}", i), star, &mut vs);
+                fs.push(self.slot(oi)?);
+                os.push(oi);
+                continue;
+            }
             let si = nv(self, &format!("S{}", i), star, &mut vs);
             let oi = nv(self, &format!("O{}", i), star, &mut vs);
             let fty = self.st.arr(star, si, oi);
@@ -439,7 +450,10 @@ impl Checker {
         self.check_head(h)?;
         let mut sig = vec![];
         for i in 0..n {
-            sig.extend([srcs[i], ins[i], args[i]]);
+            match srcs[i] {
+                Some(x) => sig.extend([x, ins[i], args[i]]),
+                None => sig.push(ins[i]),
+            }
         }
         sig.extend([out, u, v, t]);
         let r = self.st.tm(Tm::Coh(h, sig));

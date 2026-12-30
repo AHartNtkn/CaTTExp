@@ -754,7 +754,7 @@ A map is computable when it takes computable points to computable points.
 
 **Every map of the kernel is computable.** By induction on the term. The cases that need more than their parts:
 - *[σ] from a first structure, at x.* By induction on the derivation that x is computable. The β entry gives σ_e at S([σ])(x⃗), which is 1⟨h⟩ with h = [σ]. So the lemma is used at the very morphism that is being proved computable. It asks for [σ] only at points below x, and there the induction hypothesis gives it.
-- *[σ] into a last structure, at w.* By coinduction. A leg gives σ_d at w, followed by F([σ]), which is again (con) at (mor) with h = [σ]. The points [σ](w) with w computable, together with the computable points, are closed under legs, by the argument of the lemma in the case of a last structure.
+- *[σ] into a last structure, at w.* By coinduction. A leg gives σ_d at w, followed by F([σ]), which is again (con) at (mor) with h = [σ]. The points [σ] ∘ w with w computable, together with the computable points, are closed under legs, by the argument of the lemma in the case of a last structure.
 - *(eqv), (arrow), (prod), and coherences:* the value is given by parts that are computable by induction. (coh) gives a composite of the maps in it and of |c^±1| for its cells between objects.
 
 **(eqv) and |c|.** |c| is evaluated by the form of c: (eqv) gives one of its two maps, a coherence gives a composite of the |cᵢ^±1|, and (con) gives |p|⦃e⦄. Each goes to a part of c.

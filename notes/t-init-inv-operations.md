@@ -85,7 +85,7 @@ So L(A) = colim_k (W × A)^{r^k}. This is a sequential colimit of finite powers 
 
 ## 3. Encodings
 
-- **kcheck** accepted the false case. It now applies the restriction. `checker/vignettes/30-t-init-inv-operations.ktt` has four accepted cases and two rejected ones; the two rejected ones were accepted before the change.
+- **kcheck** has no (T-init) clause. An initial model has a datum of `trunc n` only if a file gives it as terms (vignettes 184 to 187).
 - **Agda, `Kernel.agda`** (`tinitE`, `tinitA`) ignores the entries' marks, so it has the same fault. Owner: "Build one integrated Agda kernel".
 - **`Uniform/ObjectMarks`** takes the shape condition as an input flag, so only its comment needs the restriction. `Descent/TInitInv` treats n = 0 with sources X, which is covered.
 
@@ -110,4 +110,4 @@ So L(A) = colim_k (W × A)^{r^k}. This is a sequential colimit of finite powers 
 
 At n = 0 nothing changes, since sets satisfy every mark. If X itself carries `trunc m`, (O-init) still gives `trunc m`.
 
-*Encodings.* kcheck accepted both bad cases and now rejects them (`checker/vignettes/30-t-init-inv-operations.ktt`, four more cases; all vignettes pass). `Kernel.agda`'s `tinitE` ignores the marks on X, so it has this fault too.
+*Encodings.* kcheck has no (T-init) clause (§3). `Kernel.agda`'s `tinitE` ignores the marks on X, so it has this fault too.

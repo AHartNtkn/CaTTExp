@@ -3,7 +3,7 @@
 import "../prelude.ktt"
 
 let top := Lim{ | }
-let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
 let zero : top -> N := Lam(N; top; z)
 let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))
 

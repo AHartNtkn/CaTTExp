@@ -222,7 +222,7 @@ impl Checker {
         }
         match self.st.tmd(t) {
 
-            // a lift of a first structure (slice 5) at a structure other than υ
+            // a lift of a first structure at a structure other than υ
             Tm::Sg(SgK::Lift(0), b, m) if !m.is_empty() && matches!(self.st.structures.get(*b), Structure::Sig(false, _, ..)) && !m[1..].iter().all(|x| matches!(self.st.tmd(*x), Tm::Sg(SgK::Up(_), _, _))) => out.push(t),
             Tm::Coh(_, a) => {
                 for x in a.clone() {
@@ -409,7 +409,7 @@ impl Checker {
         self.comp(unit, cone)
     }
 
-    /// Δ's entry types and generic variables, for Mu and for first structures
+    /// Δ's entry types and generic variables, for a first structure
     fn rs_delta(&mut self, b: StructureId) -> R<(bool, Vec<TyId>, Vec<TmId>)> {
         let (_, es) = self.sig_entries(b)?;
         let gens = self.mf_gens(b)?;
@@ -721,7 +721,7 @@ impl Checker {
                 if let Tm::Sg(SgK::Lift(0), bb, sg) = self.st.tmd(lam).clone() {
                     let (w, body) = (sg[0], sg[1..].to_vec());
                     if self.is_arrow_cone(bb) {
-                        // a cone with arrows (item 4, slice 2): as over a
+                        // a cone with arrows: as over a
                         // limit, the arrow components at the changed leg move
                         let mut ends = vec![];
                         let mut th = vec![];
@@ -778,7 +778,7 @@ impl Checker {
                         }
                         continue;
                     }
-                    // a cone (item 4): an occurrence in one leg, by Λ on cells
+                    // a cone: an occurrence in one leg, by Λ on cells
                     // with identities on the other legs
                     for k in 0..body.len() {
                         let Ok(lt) = self.infer(body[k]) else { continue };
@@ -1568,7 +1568,7 @@ impl Checker {
                 if i1 <= p0 || p1 >= o0 {
                     let left_first = p1 >= o0;
                     tr.push(format!(
-                        "   note: the next step rewrites factors disjoint from this one, so the order of the two chose a layering ({}). The interchanger goes from the right-first layering to the left-first one and not back unless a factor is marked inv or ps{}",
+                        "   note: the next step rewrites factors disjoint from this one, so the order of the two chose a layering ({}). The interchanger goes from the right-first layering to the left-first one and not back unless a factor has the entries of Inv or Ps{}",
                         if left_first { "left factor first" } else { "right factor first" },
                         if left_first { ": the other order maps to this one, this one does not map back" } else { ": this order maps to the left-first one by the interchanger" }
                     ));

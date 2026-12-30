@@ -1,6 +1,5 @@
-//! Slice 2, step 2: the β-shaped arrow data at an evaluated Λ, k₀ := u ; L
-//! for u : V → T and L := [T; â⃗] (`notes/checker-lim-mu-retirement.md`,
-//! "Plan for step 2", point 3). Step 1's β at the arrow for L, whiskered
+//! The β-shaped arrow data at an evaluated Λ, k₀ := u ; L
+//! for u : V → T and L := [T; â⃗]. The β at the arrow for L, whiskered
 //! by u, is moved to k₀ by generic heads over 1-cells and 2-cells with
 //! variable ends (whisker associativity, a pentagon, an interchange, and
 //! whiskering and |–| distributing over composites), chained with

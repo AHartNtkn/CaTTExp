@@ -7,22 +7,22 @@ let top := Lim{ | }
 let prod (A B : *) := Lim{ (a b : *) | A, B }
 
 -- a composite end over a Δ-free source: c : z ; f ⇒ z
-let Bc := Mu{ (X : *) (z : top -> X) (f : X -> X) (c : comp(z, f) -> z) }
+let Bc := First{ (X : *) (z : top -> X) (f : X -> X) (c : comp(z, f) -> z) }
 check "uniqueness at a composite end over a fixed source" (D : *) (z3 : top -> D) (f3 : D -> D) (c3 : comp(z3, f3) -> z3)
   (h h_z h_f h_c : Mor{ Bc | Bc, ups(Bc; z), ups(Bc; f), ups(Bc; c) | D, z3, f3, c3 }) : rec(Bc; D, z3, f3, c3) == h
   := Unit{ Bc | D, z3, f3, c3 | [k k1 k2 k3 => rec(Bc; D, z3, f3, c3) == k] | h, h_z, h_f, h_c | refl(rec(Bc; D, z3, f3, c3)) }
 
 -- a composite end over X: c : f ; f ⇒ f
-let Bf := Mu{ (X : *) (f : X -> X) (c : comp(f, f) -> f) }
+let Bf := First{ (X : *) (f : X -> X) (c : comp(f, f) -> f) }
 check "uniqueness at a composite end over X" (D : *) (f3 : D -> D) (c3 : comp(f3, f3) -> f3)
   (h h_f h_c : Mor{ Bf | Bf, ups(Bf; f), ups(Bf; c) | D, f3, c3 }) : rec(Bf; D, f3, c3) == h
   := Unit{ Bf | D, f3, c3 | [k k1 k2 => rec(Bf; D, f3, c3) == k] | h, h_f, h_c | refl(rec(Bf; D, f3, c3)) }
 
 -- both ends composite: c : f ; g ⇒ g ; f
-let Bfg := Mu{ (X : *) (f g : X -> X) (c : comp(f, g) -> comp(g, f)) }
+let Bfg := First{ (X : *) (f g : X -> X) (c : comp(f, g) -> comp(g, f)) }
 check "uniqueness with both ends composite" (D : *) (f3 g3 : D -> D) (c3 : comp(f3, g3) -> comp(g3, f3))
   (h h_f h_g h_c : Mor{ Bfg | Bfg, ups(Bfg; f), ups(Bfg; g), ups(Bfg; c) | D, f3, g3, c3 }) : rec(Bfg; D, f3, g3, c3) == h
   := Unit{ Bfg | D, f3, g3, c3 | [k k1 k2 k3 => rec(Bfg; D, f3, g3, c3) == k] | h, h_f, h_g, h_c | refl(rec(Bfg; D, f3, g3, c3)) }
 -- a composite end over a source mentioning X other than X itself has no
 -- cylinder (Agda's Cyl has none for a limit term), so the cone is refused
-let Bp := Mu{ (X : *) (f : X -> X) (sq : pi(prod(X, X); a) -> comp(pi(prod(X, X); a), f)) }
+let Bp := First{ (X : *) (f : X -> X) (sq : pi(prod(X, X); a) -> comp(pi(prod(X, X); a), f)) }

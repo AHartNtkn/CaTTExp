@@ -7,7 +7,7 @@
 --   eh : ι ∘ ⟨h⟩ ⇒ h,  bh : p ∘ h ⇒ ι ∘ p^S (β^h_p),
 --   bo : p^S ∘ o ⇒ s_p ∘ p (β^o_p),  ep : ι ∘ s_p ⇒ 1_A.
 -- Side (a) is p ▹ ε_R after β on the cell body, side (b) is the strong-morphism
--- composite after ε^C and SUB's inverse law (D.3 states both). Both run from
+-- composite after ε^C and the inverse law of the core (D.3 states both). Both run from
 -- S := p ∘ ι ∘ s_R, bracketed ((o H) iR) p, to p, and share the tail from
 -- o (hh p): bh, bo, ep with associators and the unitor. They differ only in the
 -- head, which moves eh past the associators:
@@ -20,7 +20,7 @@
 -- parts are coherence-case or operations on inv cells, so the 3-cell is inv
 -- (shown by forming inv_l).
 -- Not checked here: the β-on-cell-body step and ε^C/the inverse law, which are
--- former cells of BREP and SUB (no former in this slice); they enter D.3 as
+-- cells of the structures involved; they enter D.3 as
 -- the rewriting steps before this coherence.
 import "prelude.ktt"
 
@@ -89,12 +89,12 @@ fail "K with a different cell in (b) is not a coherence"
      vcomp2(va2'(whiskR(assoc(o, H, iR), p), assoc(o, comp(H, iR), p), whiskL(o, whiskR(eh, p))),
             whiskR3(pent(o, H, iR, p), whiskL(o, whiskR(eh, p))))))
 
--- The whole D.3 cell, with the former steps as marked variables.
+-- The whole D.3 cell, with those steps as variables with Inv.
 -- (a) := (p ▹ ε_R) ; λ_p (λ_p : 1 ∘ p ≅ p closes the end, as the cylinder's boundary), ε_R := (assoc ; o ◃ eh) ; eg, eg : o h ⇒ 1 standing for ε_gen.
--- bc : (eg ▹ p) ; λ_p ⇛ assoc(o,hh,p) ; tail is β on the cell body (inv, BREP's β),
+-- bc : (eg ▹ p) ; λ_p ⇛ assoc(o,hh,p) ; tail is β on the cell body (inv),
 -- composed with the body's final unitor p ≅ p ∘ 1 and its cancellation (COH-inv).
 -- (b) := assoc ; ((s_R ◃ epi') ; (s_R ◃ epi)) ; rest, with epi := ε_{p∘ι} and
--- epi' its inverse, law : epi' ; epi ⇛ 1 SUB's inverse law (inv), and rest the
+-- epi' its inverse, law : epi' ; epi ⇛ 1 the core's inverse law (inv), and rest the
 -- (b) head after the first associator, then the tail. After ε^C, (b) has this form.
 coh distR (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (z : *) (p : y -> z)
   : whiskR(vcomp(a, b), p) -> vcomp(whiskR(a, p), whiskR(b, p))
@@ -112,7 +112,7 @@ coh rb22 (x y : *) (f1 f2 : x -> y) (a1 : f1 -> f2) (f3 : x -> y) (a2 : f2 -> f3
 coh rbB (x y : *) (f1 f2 : x -> y) (a1 : f1 -> f2) (f3 : x -> y) (a2 : f2 -> f3) (f4 : x -> y) (a3 : f3 -> f4) (f5 : x -> y) (a4 : f4 -> f5) (f6 : x -> y) (a5 : f5 -> f6)
   : vcomp(a1, vcomp(vcomp(a2, a3), vcomp(a4, a5))) -> vcomp(vcomp(vcomp3(a1, a2, a3), a4), a5)
 
-check "D.3 whole cell (a) ⇛ (b), inv, from β on the body and SUB's inverse law"
+check "D.3 whole cell (a) ⇛ (b), inv, from β on the body and the core's inverse law"
   (R RS SR A SA : *) (o : R -> RS) (H : RS -> SR) (iR : SR -> R) (hh : RS -> R) (p : R -> A)
   (pS : RS -> SA) (iA : SA -> A) (sp : A -> SA) (Sp : SR -> SA)
   (eh : comp(H, iR) -> hh) (bh : comp(hh, p) -> comp(pS, iA)) (bo : comp(o, pS) -> comp(p, sp)) (ep : comp(sp, iA) -> id(A))
@@ -142,7 +142,7 @@ check "D.3 whole cell (a) ⇛ (b), inv, from β on the body and SUB's inverse la
                 lun2(vcomp(vcomp(assoc(o, H, comp(iR, p)), whiskL(o, assoc'(H, iR, p))), vcomp(whiskL(o, whiskR(eh, p)), tailD3(bh, bo, ep)))))),
        rbB(assoc(comp(o, H), iR, p), assoc(o, H, comp(iR, p)), whiskL(o, assoc'(H, iR, p)), whiskL(o, whiskR(eh, p)), tailD3(bh, bo, ep))))))))))
 
-fail "the whole cell without the inverse law marked inv is not inv"
+fail "the whole cell without Inv of the inverse law is not inv"
   (R RS SR A SA : *) (o : R -> RS) (H : RS -> SR) (iR : SR -> R) (hh : RS -> R) (p : R -> A)
   (Sp : SR -> SA) (iA : SA -> A)
   (epi : comp(Sp, iA) -> comp(iR, p)) (epi' : comp(iR, p) -> comp(Sp, iA))

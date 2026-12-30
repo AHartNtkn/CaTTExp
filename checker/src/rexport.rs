@@ -439,7 +439,7 @@ impl RExport {
     }
 
     fn sig(&mut self, ck: &mut Checker, sc: &Scope, b: StructureId) -> R<usize> {
-        let Structure::Sig(last, es, rec, stars) = ck.st.structures.get(b).clone() else { return Err("a limit or initial model of the old formers".into()) };
+        let Structure::Sig(last, es, rec, stars) = ck.st.structures.get(b).clone();
         let key = (sc.id, sc.size, b);
         if let Some(&l) = self.sigs.get(&key) {
             return self.again(l);

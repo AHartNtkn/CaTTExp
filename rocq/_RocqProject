@@ -632,6 +632,13 @@ Facts/PlanarStructureMapExistence.v
 Facts/PlanarStructureUniqueness.v
 Facts/PlanarStructureCorollaSeeds.v
 Facts/PlanarDiagramExtension.v
+Facts/AssignmentSemanticDiagram.v
+Facts/TypedPlanarAssignment.v
+Facts/TypedPlanarStructureMap.v
+Facts/SemanticValueSubstitution.v
+Facts/SemanticEqualitySubstitution.v
+Facts/TypedSemanticSubstitution.v
+Facts/PlanarRenamingAssignment.v
 FreeStructure/SlotPointUnits.v
 Facts/CertifiedPointPlug.v
 Facts/CertifiedPositivePlug.v

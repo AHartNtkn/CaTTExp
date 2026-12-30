@@ -528,7 +528,13 @@ Each represented map or directed endpoint has a kernel value for its top row and
 
 `FreeStructure/SlotSubcuts.v` places both operands of each graft inside the ambient tree. `Facts/PlanarTypingProofs.v` proves uniqueness of the planar formation witnesses used to compare the intermediate cells. `Facts/PlanarStructureCorollaSeeds.v` derives agreement on single edges and one-vertex atoms from agreement on the diagram. At dimension zero the declaration is a map, so point compatibility gives agreement in every gap. `Facts/PlanarStructureUniqueness.v` propagates these equalities through the grafts and strict composition.
 
-`Facts/PlanarDiagramExtension.v` · `planar_diagram_extension_exists_unique` takes two planar presentations with distinct names, an object assignment and a semantic diagram. It constructs an extension and compares it with every extension of that diagram. Equality means agreement on ordered maps and on all cells at matching source and target profiles. The proof uses only the map laws and agreement on declarations for the competing extension. Identifying the image of each interpreted term with the value of its substitution still requires the interpretation of Definition 7.
+`Facts/PlanarDiagramExtension.v` · `planar_diagram_extension_exists_unique` takes two planar presentations with distinct names, an object assignment and a semantic diagram. It constructs an extension and compares it with every extension of that diagram. Equality means agreement on ordered maps and on all cells at matching source and target profiles. The proof uses only the map laws and agreement on declarations for the competing extension. The interpretation of nested coherences in Definition 7 remains open.
+
+### Substitution on represented values
+
+`Facts/TypedPlanarAssignment.v` obtains a certified assignment from a typed operation-free substitution between pastings in a checked registry. `Facts/AssignmentSemanticDiagram.v` reconstructs a semantic diagram with the given values on every declaration, checking the prescribed gap and both faces of each positive declaration. `Facts/TypedPlanarStructureMap.v` · `typed_substitution_induces_unique_planar_map` identifies the actions of the resulting extension on maps and cells. `Facts/PlanarRenamingAssignment.v` supplies the assignment for a renaming of a presentation.
+
+`Facts/TypedSemanticSubstitution.v` · `typed_substitution_preserves_represented_values` compares the induced map with substitution on objects, ordered maps, directed cells and equality towers. `Facts/SemanticValueSubstitution.v` proves existence of the ordered map image and compares all rows for represented cells. `Facts/SemanticEqualitySubstitution.v` uses identity preservation at each level of an equality tower. The cell comparisons take source and target value certificates. They do not construct those certificates for arbitrary terms after contraction.
 
 ## Total maps and tables
 

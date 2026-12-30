@@ -107,7 +107,23 @@ check "the fibre over true is P" (P Q : *) : P -> pb(famp(Code(P, Q)), true) := 
 - *Different cells.* A congruence is only put in between two cells with one normal form (`approx.rs`). So nothing that the user would have to choose is filled this way.
 - *Interchange where two answers fit.* At cells whose ends are identities, α ; β and β ; α are joined by two different cells, the braiding and its inverse. One coherence exists for each, and which one is found depends on the search. The filler refuses these (`gap_one_choice`). Other interchanges are filled when the user writes a hole, and in the strict-surface mode they are not.
 
-**What is not done.** An object whose index is only rebracketed, such as Pb(p, f ; (g ; q)) and Pb(p, (f ; g) ; q), is two objects of the kernel. The two are equivalent by (lift), but the checker does not put that map in (vignette 215, LIMIT). What should happen there depended on Q0.3 (S87). **Q0.3 is settled by this evidence (2026-12-30): the surface is strict** (`spec/10-surface.md` §10.2). So the two are one object of the surface, because ≈ is a congruence for every former. Their index is the cospan both times, and the diagram is rebracketed, so this is not the normal form of indexes. The kernel term contains the map e between the two kernel objects. Inserting e is left (S73, and D-1 of `reviews/pr4638-strict-surface-2026-12-30.md`). e can already be written: `liftS` with the two legs and the rebracketed cell. The comparison was:
+**Objects whose index is rebracketed** (`checker/src/indexnf.rs`, vignette 244, added 2026-12-30). Pb(p, f ; (g ; q)) and Pb(p, (f ; g) ; q) are one object of the surface, because ≈ is a congruence for every former (`spec/10-surface.md` §10.2). The elaborator does this in two ways.
+
+1. *One kernel object.* Each entry of a signature gets its boundary in normal form when the signature is written.
+   - A map becomes a word bracketed to the left, without identities. Letters that are not entries of the signature are composed first, if they stand next to each other. So Pb(p, f) with p and f in this form has the form too.
+   - A cell of dimension 2 or more is moved to the normal form of its own boundary. Then the first cell that was met with the same value stands for all of them.
+   - Substitution can lead out of the form: Pb(p, q) at q := f ; (g ; h). A `let` is then elaborated again at its arguments.
+2. *An inserted map.* Two kernel objects can stay different: the type of an opaque name is fixed, so at a composite argument its index is not normal, and the moving in step 1 can fail. Where one object is used for the other, the elaborator puts in the lift of the universal structure of the one, with each entry moved to the type it has in the other. This is the map e of `reviews/pr4638-strict-surface-2026-12-30.md`.
+
+If step 1 fails, the index stays as it was written. So a failure costs an inserted map and not a refusal, unless the entries cannot be moved in step 2 either.
+
+*What is not done.*
+- An equality that goes through e and back, such as x ; e ; e⁻¹ ≡ x, is not closed by the elaborator. It holds by uniqueness of the lift.
+- Step 2 does not cover signatures with entries over ⋆.
+- For cells of dimension 2 or more, step 1 chooses the first cell it meets and does not build one from the value (K-2). The result depends on the value only, once one member of the class has been moved. If the first ones cannot be moved, whether two writings give one kernel object can depend on their order (D-5 of the same review).
+- A signature that mentions the variables of a displayed type is not looked at.
+
+**Q0.3 is settled by the evidence of this section (2026-12-30): the surface is strict.** The comparison was:
 
 | | the surface is strict | the elaborator inserts |
 |---|---|---|

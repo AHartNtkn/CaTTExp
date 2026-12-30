@@ -124,16 +124,16 @@ pub struct Checker {
     pub cohinv_audit: Option<(u64, u64, HashMap<String, u64>, usize, u64)>,
     /// the audit's node budget per term (`--cohinv-audit`)
     pub eqv_budget: usize,
-    pub brep_gens: HashMap<BrepId, Vec<VarId>>,
+    pub structure_gens: HashMap<StructureId, Vec<VarId>>,
     /// sheet §6: the displayed C of each morphism cell, and the signatures whose table holds
     /// the generic morphism out of the first parts of a structure
-    pub sig_generic_memo: HashMap<(BrepId, u32, Vec<TmId>), (Vec<VarId>, Vec<TmId>)>,
-    pub sig_cty_memo: HashMap<(BrepId, u32, Vec<TmId>), (SgK, SgK)>,
+    pub sig_generic_memo: HashMap<(StructureId, u32, Vec<TmId>), (Vec<VarId>, Vec<TmId>)>,
+    pub sig_cty_memo: HashMap<(StructureId, u32, Vec<TmId>), (SgK, SgK)>,
     /// star.rs: the coherences written there by shape, with the order of
     /// their entries; the signatures of §7 by name and arguments; the types C
     /// of (con) at (≡) that are checked; and 1_σ at El by p : E → X
     pub star_heads: HashMap<String, (HeadId, Vec<usize>)>,
-    pub star_sigs: HashMap<(&'static str, Option<Vs>, Vec<TmId>), BrepId>,
+    pub star_sigs: HashMap<(&'static str, Option<Vs>, Vec<TmId>), StructureId>,
     pub pt_ok: crate::fxmap::HashSet<(bool, TyId, TmId)>,
     pub self_pull_memo: HashMap<TmId, (TmId, TmId)>,
     /// starsig.rs: the family El of a carrier variable; families by their
@@ -156,26 +156,26 @@ pub struct Checker {
     pub trunc1: HashMap<&'static str, (Vec<VarId>, TmId)>,
     /// sig.rs: the types C at (mor) and at (lift) that are checked over
     /// their generic telescope
-    pub nat_ok: crate::fxmap::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
-    pub unit_ok: crate::fxmap::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
+    pub nat_ok: crate::fxmap::HashSet<(StructureId, Vec<TmId>, TyId, Option<WitId>)>,
+    pub unit_ok: crate::fxmap::HashSet<(StructureId, Vec<TmId>, TyId, Option<WitId>)>,
     pub fib_checked: crate::fxmap::HashSet<(Vs, TmId, Vec<TmId>)>,
     pub cone_lueq_head: Option<HeadId>,
     pub cone_heads: HashMap<String, HeadId>,
     /// the generic variables of a first signature, and G : [υ] ≡ 1
-    pub mf_gen_vars: HashMap<BrepId, Vec<VarId>>,
-    pub mf_g_memo: HashMap<BrepId, TmId>,
+    pub mf_gen_vars: HashMap<StructureId, Vec<VarId>>,
+    pub mf_g_memo: HashMap<StructureId, TmId>,
     /// Λ on cells into a cone is a built term; its components, so
     /// that a coercion can close a gap leg by leg
-    pub cone_lamc_of: HashMap<TmId, (BrepId, TmId, Vec<TmId>, Vec<TmId>, Vec<TmId>)>,
+    pub cone_lamc_of: HashMap<TmId, (StructureId, TmId, Vec<TmId>, Vec<TmId>, Vec<TmId>)>,
     /// Λ on cells into a cone with arrows, mv(σ(1⃗, i), κ₀, κ₁), with its components
     /// (for the (LAM-inv) read, as cone_lamc_cyl for cones)
-    pub sig_table_ok: crate::fxmap::HashSet<BrepId>,
+    pub sig_table_ok: crate::fxmap::HashSet<StructureId>,
     /// signatures that (mor) takes
-    pub sig_any_ok: crate::fxmap::HashSet<BrepId>,
+    pub sig_any_ok: crate::fxmap::HashSet<StructureId>,
     /// S127: the 1-dual of a globular head, for its instances in gap 0
     pub op_head_memo: HashMap<HeadId, R<(HeadId, Vec<usize>)>>,
     /// the proposed clause (LAM-inv), ledger S67(a)
-    pub brep_ok: HashMap<BrepId, ()>,
+    pub structure_ok: HashMap<StructureId, ()>,
     pub canon: HashMap<&'static str, HeadId>,
     pub cnt: Counters,
     /// untrusted reports shown beside an item (Q4.1 C: the ⊢hpol report)
@@ -195,6 +195,8 @@ pub struct Checker {
     /// heads made by coherence insertion (producer bookkeeping: which
     /// inserted heads survive in a producer's final term)
     pub inserted_heads: crate::fxmap::HashSet<HeadId>,
+    /// indexes in normal form (indexnf.rs), an untrusted producer's tables
+    pub(crate) idx: crate::indexnf::IndexState,
     /// inside a congruence of gap.rs, whose ends have been compared
     pub(crate) gap_inner: bool,
     /// strict normal forms (fill.rs)
@@ -230,9 +232,9 @@ pub struct Checker {
     /// an object variable's grpd_k datum (k, c_C, d_C), Inv(ev_k)
     pub grpd_datum: HashMap<VarId, (u32, TmId, TmId)>,
     /// the cones Δ_k(C) of grpdk.rs
-    pub globe_cones: HashMap<(TmId, usize), BrepId>,
+    pub globe_cones: HashMap<(TmId, usize), StructureId>,
     /// the cells N_e of grpdk.rs at a structure σ: C and p
-    pub grpdk_names: HashMap<(BrepId, Vec<TmId>), (TyId, TmId)>,
+    pub grpdk_names: HashMap<(StructureId, Vec<TmId>), (TyId, TmId)>,
     /// a cell variable's entries of Inv(□_t), the datum `Ps(t)` (ps.rs)
     pub ps_hyp: HashMap<VarId, (TmId, TmId)>,
     pub ps_param_of: HashMap<VarId, (VarId, bool)>,
@@ -287,7 +289,7 @@ impl Checker {
             datum_named: Default::default(),
             cohinv_audit: None,
             eqv_budget: usize::MAX,
-            brep_gens: HashMap::new(),
+            structure_gens: HashMap::new(),
             sig_generic_memo: HashMap::new(),
             sig_cty_memo: HashMap::new(),
             star_heads: HashMap::new(),
@@ -312,7 +314,7 @@ impl Checker {
             sig_table_ok: crate::fxmap::HashSet::new(),
             sig_any_ok: crate::fxmap::HashSet::new(),
             op_head_memo: HashMap::new(),
-            brep_ok: HashMap::new(),
+            structure_ok: HashMap::new(),
             canon: HashMap::new(),
             cnt: Counters::default(),
             reports: vec![],
@@ -323,6 +325,7 @@ impl Checker {
             raw_print: false,
             inserted_heads: Default::default(),
             gap_inner: false,
+            idx: Default::default(),
             nf_memo: HashMap::new(),
             ax: Default::default(),
             surface: false,
@@ -889,8 +892,8 @@ impl Checker {
     pub fn top_obj(&mut self) -> TmId {
         // ⊤ is the cone Last{ (W : *) }
         let star = self.st.star;
-        let b = self.st.breps.intern(Brep::Sig(true, vec![Entry { ty: star }], vec![vec![]], vec![]));
-        self.st.brep_names.entry(b).or_insert(vec!["W".into()]);
+        let b = self.st.structures.intern(Structure::Sig(true, vec![Entry { ty: star }], vec![vec![]], vec![]));
+        self.st.structure_names.entry(b).or_insert(vec!["W".into()]);
         self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]))
     }
 
@@ -942,7 +945,7 @@ impl Checker {
             Mm::Comp => self.infer_mcomp(a),
             Mm::Slot => Err("an empty slot `_` stands only among the arguments of mcomp".into()),
             // S1′: the list object ⟪W₁, …, W_k⟫ (k ≠ 1) is an object, and a
-            // multimap (W₁, …, W_k ▸ Z) is a map out of it (BrepGB's ⟪–⟫)
+            // multimap (W₁, …, W_k ▸ Z) is a map out of it (the multimap form's ⟪–⟫)
             Mm::Lst => {
                 if a.len() == 1 {
                     return Err("lst(W) of one item is W itself; write W".into());
@@ -2160,12 +2163,12 @@ impl Checker {
 
 
     /// η_f, or (inv) its (DES) inverse.
-    pub fn eta_s(&mut self, b: BrepId, inv: bool, f: TmId) -> R<TmId> {
-        if let Brep::Sig(false, _, ..) = self.st.breps.get(b) {
+    pub fn eta_s(&mut self, b: StructureId, inv: bool, f: TmId) -> R<TmId> {
+        if let Structure::Sig(false, _, ..) = self.st.structures.get(b) {
             // η over a first structure, by (unit)
             return self.mf_eta(b, f, inv);
         }
-        if let Brep::Sig(true, _, ..) = self.st.breps.get(b) {
+        if let Structure::Sig(true, _, ..) = self.st.structures.get(b) {
             // item 4: η of a cone, by (unit)
             let e = self.cone_eta_eq(b, f)?;
             let e = if inv { self.esym1(e)? } else { e };
@@ -2180,16 +2183,16 @@ impl Checker {
     // ---------------------------------------------------------------
     // First and last structures.
 
-    pub fn check_brep(&mut self, b: BrepId) -> R<()> {
-        if self.brep_ok.contains_key(&b) {
+    pub fn check_structure(&mut self, b: StructureId) -> R<()> {
+        if self.structure_ok.contains_key(&b) {
             return Ok(());
         }
-        match self.st.breps.get(b).clone() {
-            Brep::Sig(last, es, ..) => self.check_sig(b, last, &es)?,
+        match self.st.structures.get(b).clone() {
+            Structure::Sig(last, es, ..) => self.check_sig(b, last, &es)?,
 
 
         }
-        self.brep_ok.insert(b, ());
+        self.structure_ok.insert(b, ());
         Ok(())
     }
 
@@ -2199,9 +2202,9 @@ impl Checker {
 
 
 
-    pub fn gens_tm(&mut self, b: BrepId) -> R<Vec<TmId>> {
-        self.check_brep(b)?;
-        let g = self.brep_gens.get(&b).cloned().ok_or("this former is for initial models (μ), not limits")?;
+    pub fn gens_tm(&mut self, b: StructureId) -> R<Vec<TmId>> {
+        self.check_structure(b)?;
+        let g = self.structure_gens.get(&b).cloned().ok_or("this former is for initial models (μ), not limits")?;
         Ok(g.into_iter().map(|v| self.st.var(v)).collect())
     }
 
@@ -2249,7 +2252,7 @@ impl Checker {
                 let sa = self.st.subst_tm(s, &ma, &mut HashMap::new());
                 let sb = self.st.subst_tm(s, &mb, &mut HashMap::new());
                 let (Tm::Sg(_, ba, _), Tm::Sg(_, bbr, _)) = (self.st.tmd(sa).clone(), self.st.tmd(sb).clone()) else { unreachable!() };
-                let n = match self.st.breps.get(cb) { Brep::Sig(_, es, ..) => es.len(), _ => 0 };
+                let n = match self.st.structures.get(cb) { Structure::Sig(_, es, ..) => es.len(), _ => 0 };
                 let xt = self.st.var(xv);
                 let idx = self.id(xt)?;
                 let mut sg = vec![sa];
@@ -2284,7 +2287,7 @@ impl Checker {
                 self.infer(lam)?;
                 return Ok(lam);
             }
-            if a0.is_empty() && matches!(self.st.breps.get(cb), Brep::Sig(false, _, ..)) {
+            if a0.is_empty() && matches!(self.st.structures.get(cb), Structure::Sig(false, _, ..)) {
                 // a colimit source that is a first structure
                 return self.src_action_first(s, xv, a, bb, h);
             }
@@ -2435,7 +2438,7 @@ impl Checker {
         }
         // the cone of the diagram, as the surface's Lim{…} is; the pair is its
         // last two entries
-        let b = self.cone_brep_of(&es, &th, &names)?;
+        let b = self.cone_structure_of(&es, &th, &names)?;
         let k = th.len() as u32;
         let p = self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
         let u = self.st.tm(Tm::Sg(SgK::Up(k - 1), b, vec![]));

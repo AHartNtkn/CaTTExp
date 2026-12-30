@@ -18,7 +18,7 @@ pub type TmId = u32;
 pub type TyId = u32;
 pub type HeadId = u32;
 pub type CtxId = u32;
-pub type BrepId = u32;
+pub type StructureId = u32;
 pub type VarId = u32;
 pub type OpqId = u32;
 
@@ -121,8 +121,8 @@ pub enum Tm {
     /// rule is (opq): Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. It is not identical
     /// to its body (notes/opaque-definitions.md).
     Opq(OpqId, Vec<TmId>),
-    /// The rules of sheet §6 on a signature `Brep::Sig` (sig.rs).
-    Sg(SgK, BrepId, Vec<TmId>),
+    /// The rules of sheet §6 on a signature `Structure::Sig` (sig.rs).
+    Sg(SgK, StructureId, Vec<TmId>),
     /// The residual case of sheet §6 "Inputs beside the carrier" (arrow.rs);
     /// its (lift) [σ] is `MM(CutC(row), [σ])`.
     Res(ResK, Vec<TmId>),
@@ -220,7 +220,7 @@ pub struct Disp {
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
-pub enum Brep {
+pub enum Structure {
     /// A signature of sheet §6: carriers (⋆), operations
     /// and cells; entry types use BVar(0, j) for earlier entries. Whether
     /// the flag says which structure is meant (μΔ: false, ∀Δ: true), and
@@ -257,7 +257,7 @@ pub enum Val {
     /// F over N = S
     Itself { n: TmId, f: Fam },
     /// U(Ψ) over S = Core(z), for a signature Ψ over Core(z)
-    Struct { z: TmId, s: TmId, b: BrepId },
+    Struct { z: TmId, s: TmId, b: StructureId },
 }
 
 /// An entry over ⋆ (sheet §6, "Carriers over a base"). `BVar(0, j)` in it is
@@ -391,7 +391,7 @@ impl<T: std::hash::Hash + Eq + Clone> Interner<T> {
 /// signatures it went through are in the same table, with these bits set in the
 /// place of the depth (a depth is the number of binders around a subterm, far
 /// below them).
-const MEMO_TY: u32 = 1 << 30;
+pub(crate) const MEMO_TY: u32 = 1 << 30;
 const MEMO_SIG: u32 = 1 << 31;
 
 /// The terms that a traversal does not change, so that it need not enter them
@@ -416,7 +416,7 @@ pub struct Store {
     pub ctxs: Interner<Vec<Entry>>,
     pub heads: Interner<Head>,
     pub disps: Interner<Disp>,
-    pub breps: Interner<Brep>,
+    pub structures: Interner<Structure>,
     pub wits: Interner<Wit>,
     pub vars: Vec<VarInfo>,
     pub star: TyId,
@@ -429,18 +429,18 @@ pub struct Store {
     facts: Vec<Option<(Rc<[VarId]>, u32, bool)>>,
     /// the substitutions of `subst_tm_kept`: a term and what replaces its
     /// variables, sorted; the result, and the signatures that were changed
-    substs: HashMap<(TmId, Vec<(VarId, TmId)>), (TmId, Rc<[(BrepId, BrepId)]>)>,
+    substs: HashMap<(TmId, Vec<(VarId, TmId)>), (TmId, Rc<[(StructureId, StructureId)]>)>,
     /// while set: the signatures that traversals change, with what they become
-    sig_log: Option<Vec<(BrepId, BrepId)>>,
+    sig_log: Option<Vec<(StructureId, StructureId)>>,
     /// display names for closed contexts and binders (first seen)
     pub ctx_names: HashMap<CtxId, Vec<String>>,
     /// every naming a closed context was given (diagram entries are found
     /// by any of them: prod's (a b) and P_1's (x y) are one context)
     pub ctx_alias: HashMap<CtxId, Vec<Vec<String>>>,
-    pub brep_names: HashMap<BrepId, Vec<String>>,
+    pub structure_names: HashMap<StructureId, Vec<String>>,
     /// every list of entry names under which a signature was written. Two
     /// signatures that differ in names only are one node
-    pub sig_names: HashMap<BrepId, Vec<Vec<String>>>,
+    pub sig_names: HashMap<StructureId, Vec<Vec<String>>>,
     pub head_names: HashMap<HeadId, String>,
     /// The names that the checker's constructions (`mk_head`) and its own
     /// files (the prelude, core.ktt) gave a head, the files' first. One head
@@ -487,7 +487,7 @@ impl Store {
             ctxs: Interner::new(),
             heads: Interner::new(),
             disps: { let mut d = Interner::new(); d.intern(Disp::default()); d },
-            breps: Interner::new(),
+            structures: Interner::new(),
             wits: Interner::new(),
             vars: vec![],
             star,
@@ -498,7 +498,7 @@ impl Store {
             sig_log: None,
             ctx_names: HashMap::new(),
             ctx_alias: HashMap::new(),
-            brep_names: HashMap::new(),
+            structure_names: HashMap::new(),
             sig_names: HashMap::new(),
             head_names: HashMap::new(),
             gen_names: HashMap::new(),
@@ -553,7 +553,7 @@ impl Store {
         }
     }
     /// (X₁, …, Xₙ ▸ Z), an ordinary map type when n = 1.
-    /// S1′ (spec §8, BrepGB): a multimap type (W₁, …, W_k ▸ Z) is the
+    /// S1′ (spec §8, the multimap form): a multimap type (W₁, …, W_k ▸ Z) is the
     /// arrow type ⟪W₁, …, W_k⟫ → Z out of the list object lst(W₁, …, W_k)
     /// (k ≠ 1; for k = 1 it is W₁ → Z). There is one representation, so
     /// coherence heads apply to multimaps and their cells as to maps; `tyv`
@@ -735,7 +735,7 @@ impl Store {
 
 
             Tm::Sg(k, b, a) => {
-                let b2 = self.map_brep(*b, depth, f, memo);
+                let b2 = self.map_structure(*b, depth, f, memo);
                 let a2 = self.map_vec(a, depth, f, memo);
                 // a displayed type C sits under its own binder (τ⃗, h⃗)
                 let k2 = match *k {
@@ -856,7 +856,7 @@ impl Store {
                 let x = fam(self, x, memo);
                 Val::Itself { n: self.map_tm(*n, depth, f, memo), f: x }
             }
-            Val::Struct { z, s, b } => Val::Struct { z: self.map_tm(*z, depth, f, memo), s: self.map_tm(*s, depth, f, memo), b: self.map_brep(*b, depth, f, memo) },
+            Val::Struct { z, s, b } => Val::Struct { z: self.map_tm(*z, depth, f, memo), s: self.map_tm(*s, depth, f, memo), b: self.map_structure(*b, depth, f, memo) },
         }
     }
 
@@ -905,29 +905,29 @@ impl Store {
         found
     }
 
-    fn map_brep(
+    fn map_structure(
         &mut self,
-        b: BrepId,
+        b: StructureId,
         depth: u32,
         f: &mut dyn FnMut(&mut Store, &Tm, u32) -> Option<TmId>,
         memo: &mut HashMap<(TmId, u32), TmId>,
-    ) -> BrepId {
+    ) -> StructureId {
         if let Some(&r) = memo.get(&(b, depth | MEMO_SIG)) {
             return r;
         }
-        let r = match self.breps.get(b).clone() {
+        let r = match self.structures.get(b).clone() {
 
 
-            Brep::Sig(last, es, rec, st) => {
+            Structure::Sig(last, es, rec, st) => {
                 let es2 = es
                     .iter()
                     .map(|e| Entry { ty: self.map_ty(e.ty, depth + 1, f, memo) })
                     .collect();
                 let st2 = st.iter().map(|x| Star { at: x.at, k: self.map_star(&x.k, depth + 1, f, memo) }).collect();
-                Brep::Sig(last, es2, rec, st2)
+                Structure::Sig(last, es2, rec, st2)
             }
         };
-        let nb = self.breps.intern(r);
+        let nb = self.structures.intern(r);
         if nb != b {
             self.copy_names(b, nb);
             if let Some(l) = &mut self.sig_log {
@@ -939,10 +939,10 @@ impl Store {
     }
 
     /// a signature that a traversal made from b goes by the names of b too
-    fn copy_names(&mut self, b: BrepId, nb: BrepId) {
-        if !self.brep_names.contains_key(&nb) {
-            if let Some(n) = self.brep_names.get(&b).cloned() {
-                self.brep_names.insert(nb, n);
+    fn copy_names(&mut self, b: StructureId, nb: StructureId) {
+        if !self.structure_names.contains_key(&nb) {
+            if let Some(n) = self.structure_names.get(&b).cloned() {
+                self.structure_names.insert(nb, n);
             }
         }
         let Some(al) = self.sig_names.get(&b) else { return };

@@ -34,7 +34,7 @@ type R<T> = Result<T, String>;
 
 /// the morphism a whiskering is over: σ⃗, and τ⃗ and h⃗ (None: h = 1_σ)
 struct Mc {
-    b: BrepId,
+    b: StructureId,
     sg: Vec<TmId>,
     mor: Option<(Vec<TmId>, Vec<TmId>)>,
 }
@@ -53,7 +53,7 @@ enum Place {
 
 impl Checker {
     /// the table of places, for (form), (lift) and (unit)
-    pub(crate) fn sig_table(&mut self, b: BrepId) -> R<()> {
+    pub(crate) fn sig_table(&mut self, b: StructureId) -> R<()> {
         if self.sig_table_ok.contains(&b) {
             return Ok(());
         }
@@ -72,14 +72,14 @@ impl Checker {
     /// the total object of a carrier over ⋆. An entry into such a carrier is
     /// followed by its value, unless it is the last entry of an initial part.
     /// For the entries over ⋆ see `check_star`
-    pub(crate) fn sig_any(&mut self, b: BrepId) -> R<()> {
+    pub(crate) fn sig_any(&mut self, b: StructureId) -> R<()> {
         if self.sig_table_ok.contains(&b) || self.sig_any_ok.contains(&b) {
             return Ok(());
         }
         let (_, es) = self.sig_entries(b)?;
         let gens = self.gens_tm(b)?;
         let st = self.sig_stars(b);
-        let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
+        let names = self.st.structure_names.get(&b).cloned().unwrap_or_default();
         let mut pl = Places::default();
         let mut totals = vec![];
         // the carriers over ⋆, with the part before El, and the entry that
@@ -133,7 +133,7 @@ impl Checker {
         Ok(())
     }
 
-    pub(crate) fn check_sig(&mut self, b: BrepId, _last: bool, es: &[Entry]) -> R<()> {
+    pub(crate) fn check_sig(&mut self, b: StructureId, _last: bool, es: &[Entry]) -> R<()> {
         self.check_sig_at(b, _last, es, None)?;
         self.check_sig_rec(b, es)
     }
@@ -174,18 +174,18 @@ impl Checker {
     }
 
     /// A signature as the elaborator writes it, with the shortest records
-    pub(crate) fn sig_mk(&mut self, last: bool, es: Vec<Entry>) -> BrepId {
+    pub(crate) fn sig_mk(&mut self, last: bool, es: Vec<Entry>) -> StructureId {
         self.sig_mk_star(last, es, vec![])
     }
-    pub(crate) fn sig_mk_star(&mut self, last: bool, es: Vec<Entry>, st: Vec<Star>) -> BrepId {
+    pub(crate) fn sig_mk_star(&mut self, last: bool, es: Vec<Entry>, st: Vec<Star>) -> StructureId {
         let rec = self.sig_rec(&es, &st);
-        self.st.breps.intern(Brep::Sig(last, es, rec, st))
+        self.st.structures.intern(Structure::Sig(last, es, rec, st))
     }
 
     /// The record of a signature: one per source, each at least the part
     /// that the source mentions (an unfolded definition may mention less)
-    fn check_sig_rec(&mut self, b: BrepId, es: &[Entry]) -> R<()> {
-        let Brep::Sig(_, _, rec, st) = self.st.breps.get(b).clone() else { return Ok(()) };
+    fn check_sig_rec(&mut self, b: StructureId, es: &[Entry]) -> R<()> {
+        let Structure::Sig(_, _, rec, st) = self.st.structures.get(b).clone() else { return Ok(()) };
         let short = self.sig_rec(es, &st);
         if rec.len() != short.len() {
             return Err(format!("a signature of {} entries records the sources of {}", es.len(), rec.len()));
@@ -205,12 +205,12 @@ impl Checker {
 
     /// The entries of a signature. With `around` also the table of places,
     /// for a signature that stands under these variables
-    pub(crate) fn check_sig_at(&mut self, b: BrepId, last: bool, es: &[Entry], around: Option<&Places>) -> R<()> {
+    pub(crate) fn check_sig_at(&mut self, b: StructureId, last: bool, es: &[Entry], around: Option<&Places>) -> R<()> {
         let star = self.st.star;
         let table = around.is_some();
         // the variables of this signature and of those around it
         let mut pl = around.cloned().unwrap_or_default();
-        let names = self.st.brep_names.get(&b).cloned().unwrap_or_default();
+        let names = self.st.structure_names.get(&b).cloned().unwrap_or_default();
         let nm = |j: usize| names.get(j).cloned().unwrap_or(format!("#{}", j + 1));
         if table && !es.iter().any(|e| e.ty == star) {
             return Err("a signature needs a carrier X : *".into());
@@ -372,7 +372,7 @@ impl Checker {
             return Err(format!("signature entry {} ends in a carrier over an object, so the next entry is o : {} ≡ w", nm(d), self.pp(lhs)));
         }
         if !table {
-            self.brep_gens.insert(b, gens);
+            self.structure_gens.insert(b, gens);
         }
         Ok(())
     }
@@ -391,11 +391,16 @@ impl Checker {
         if ins.len() != args.len() {
             return Err("internal: eqv_whisk arity".into());
         }
+        // an empty slot has no map: this input of t is left alone
         let mut srcs = vec![];
         for &a in args {
+            if self.is_slot(a) {
+                srcs.push(None);
+                continue;
+            }
             let ta = self.infer(a)?;
             let (_, x, _) = self.arr_parts(ta, "whisker")?;
-            srcs.push(x);
+            srcs.push(Some(x));
         }
         let mut vs: Vec<VarId> = vec![];
         let nv = |ck: &mut Checker, nm: &str, ty: TyId, vs: &mut Vec<VarId>| -> TmId {
@@ -407,6 +412,12 @@ impl Checker {
         // a pasting order: S_i, O_i, f_i for each slot, then Z, u, v, t
         let (mut os, mut fs) = (vec![], vec![]);
         for i in 0..n {
+            if srcs[i].is_none() {
+                let oi = nv(self, &format!("O{}", i), star, &mut vs);
+                fs.push(self.slot(oi)?);
+                os.push(oi);
+                continue;
+            }
             let si = nv(self, &format!("S{}", i), star, &mut vs);
             let oi = nv(self, &format!("O{}", i), star, &mut vs);
             let fty = self.st.arr(star, si, oi);
@@ -439,7 +450,10 @@ impl Checker {
         self.check_head(h)?;
         let mut sig = vec![];
         for i in 0..n {
-            sig.extend([srcs[i], ins[i], args[i]]);
+            match srcs[i] {
+                Some(x) => sig.extend([x, ins[i], args[i]]),
+                None => sig.push(ins[i]),
+            }
         }
         sig.extend([out, u, v, t]);
         let r = self.st.tm(Tm::Coh(h, sig));
@@ -521,7 +535,7 @@ impl Checker {
             Tm::MM(Mm::Tensor, v) => self.covariant(v[0], pl) && self.covariant(v[1], pl),
             // the carrier of Δ′, not the total object of a family over it
             Tm::Sg(SgK::Car(j), b, a) if a.is_empty() && star_at(&self.sig_stars(b), j as usize).is_none() => {
-                let Brep::Sig(last, es, ..) = self.st.breps.get(b).clone() else { return false };
+                let Structure::Sig(last, es, ..) = self.st.structures.get(b).clone() else { return false };
                 // S185: Δ′ is first or last by itself. It may be over Core(Z′)
                 // for any Z′ over Γ, unless a Core is given from around (in U(Ψ))
                 let mut pl = pl.clone();
@@ -623,7 +637,7 @@ impl Checker {
     /// before that, no term that mentions them from an outer call may stand in
     /// C. The callers here build C from b and σ opened with their own τ, and an
     /// inner call with the same key has closed its C before it is embedded
-    pub(crate) fn sig_generic(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<(Vec<VarId>, Vec<TmId>)> {
+    pub(crate) fn sig_generic(&mut self, b: StructureId, sg: &[TmId], j: usize) -> R<(Vec<VarId>, Vec<TmId>)> {
         let key = (b, j as u32, sg.to_vec());
         if let Some((tv, tt)) = self.sig_generic_memo.get(&key).cloned() {
             let stars = self.sig_stars(b);
@@ -638,7 +652,7 @@ impl Checker {
     /// The same, for a type c (and terms of ⋆) that will be opened with these
     /// variables: new ones if c mentions one of them. That happens if a (nat)
     /// for b and σ stands inside the C of another one and mentions its τ or h
-    pub(crate) fn generic_for(&mut self, b: BrepId, sg: &[TmId], j: usize, c: TyId, wit: Option<WitId>) -> R<(Vec<VarId>, Vec<TmId>)> {
+    pub(crate) fn generic_for(&mut self, b: StructureId, sg: &[TmId], j: usize, c: TyId, wit: Option<WitId>) -> R<(Vec<VarId>, Vec<TmId>)> {
         let g = self.sig_generic(b, sg, j)?;
         let mut used = self.st.mentions_var_ty(c, &g.0);
         if let Some(w) = wit {
@@ -648,7 +662,7 @@ impl Checker {
         }
         if used { self.sig_generic_new(b, sg, j) } else { Ok(g) }
     }
-    fn sig_generic_new(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<(Vec<VarId>, Vec<TmId>)> {
+    fn sig_generic_new(&mut self, b: StructureId, sg: &[TmId], j: usize) -> R<(Vec<VarId>, Vec<TmId>)> {
         let (_, es) = self.sig_entries(b)?;
         let star = self.st.star;
         let mut tv: Vec<VarId> = vec![];
@@ -675,7 +689,7 @@ impl Checker {
     /// (nat) and (nat-β) at the type c over the generic τ⃗ and h⃗ of the first
     /// j parts (`blk`): at a type of multimaps as it is, and at a type between
     /// terms of ⋆ with these terms
-    fn nat_heads(&mut self, b: BrepId, j: usize, c: TyId, blk: &[VarId]) -> (SgK, SgK) {
+    fn nat_heads(&mut self, b: StructureId, j: usize, c: TyId, blk: &[VarId]) -> (SgK, SgK) {
         let cc = self.st.close_ty(c, blk);
         if let Some(w) = self.nat_wit(b, j, c, blk) {
             let w = w.iter().map(|(v, f)| (self.st.close_val(v, blk), f.map(|f| self.st.close_tm(f, blk)))).collect();
@@ -685,13 +699,13 @@ impl Checker {
         (SgK::Nat(cc), SgK::NatB(cc))
     }
     /// the same for the whole signature, with the elaborator's names
-    pub(crate) fn nat_heads_of(&mut self, b: BrepId, c: TyId, tau: &[TmId], sg: &[TmId], blk: &[VarId]) -> (SgK, SgK) {
+    pub(crate) fn nat_heads_of(&mut self, b: StructureId, c: TyId, tau: &[TmId], sg: &[TmId], blk: &[VarId]) -> (SgK, SgK) {
         let stars = self.sig_stars(b);
         self.note_els(&stars, tau, true);
         self.note_els(&stars, sg, false);
         self.nat_heads(b, tau.len(), c, blk)
     }
-    fn nat_wit(&mut self, b: BrepId, j: usize, c: TyId, blk: &[VarId]) -> Option<crate::syntax::Wit> {
+    fn nat_wit(&mut self, b: StructureId, j: usize, c: TyId, blk: &[VarId]) -> Option<crate::syntax::Wit> {
         let (_, es) = self.sig_entries(b).ok()?;
         if self.nat_maps(c, &es[..j], blk).is_ok() {
             return None;
@@ -703,27 +717,27 @@ impl Checker {
 
     /// The value of entry j of the universal structure υ: U at a carrier,
     /// υ_j at another entry.
-    fn sig_univ(&mut self, b: BrepId, es: &[Entry], j: usize) -> TmId {
+    fn sig_univ(&mut self, b: StructureId, es: &[Entry], j: usize) -> TmId {
         let k = if es[j].ty == self.st.star { SgK::Car(j as u32) } else { SgK::Up(j as u32) };
         self.st.tm(Tm::Sg(k, b, vec![]))
     }
 
-    pub(crate) fn sig_entries(&mut self, b: BrepId) -> R<(bool, Vec<Entry>)> {
-        self.check_brep(b)?;
-        match self.st.breps.get(b).clone() {
-            Brep::Sig(last, es, ..) => Ok((last, es)),
+    pub(crate) fn sig_entries(&mut self, b: StructureId) -> R<(bool, Vec<Entry>)> {
+        self.check_structure(b)?;
+        match self.st.structures.get(b).clone() {
+            Structure::Sig(last, es, ..) => Ok((last, es)),
             _ => Err("a former of sheet §6 on something that is not a signature".into()),
         }
     }
 
     /// Δ restricted to its first k entries (any signature: (nat) needs no
     /// first or last condition)
-    pub(crate) fn sig_prefix(&mut self, b: BrepId, k: usize) -> R<BrepId> {
+    pub(crate) fn sig_prefix(&mut self, b: StructureId, k: usize) -> R<StructureId> {
         let (last, es) = self.sig_entries(b)?;
         if k == es.len() {
             return Ok(b);
         }
-        let Brep::Sig(_, _, rec, st) = self.st.breps.get(b).clone() else { return Err("internal: not a signature".into()) };
+        let Structure::Sig(_, _, rec, st) = self.st.structures.get(b).clone() else { return Err("internal: not a signature".into()) };
         let mut st2: Vec<Star> = vec![];
         for s in st.iter().filter(|s| (s.at as usize) < k) {
             if s.at as usize + s.size() <= k {
@@ -735,15 +749,15 @@ impl Checker {
                 return Err("internal: a signature ends inside an entry over ⋆".into());
             }
         }
-        let p = self.st.breps.intern(Brep::Sig(last, es[..k].to_vec(), rec[..k].to_vec(), st2));
-        if let Some(ns) = self.st.brep_names.get(&b).cloned() {
-            self.st.brep_names.entry(p).or_insert(ns[..k.min(ns.len())].to_vec());
+        let p = self.st.structures.intern(Structure::Sig(last, es[..k].to_vec(), rec[..k].to_vec(), st2));
+        if let Some(ns) = self.st.structure_names.get(&b).cloned() {
+            self.st.structure_names.entry(p).or_insert(ns[..k.min(ns.len())].to_vec());
         }
         Ok(p)
     }
 
     /// σ : Δ[A]: one term per entry, each of its entry's type over the earlier ones
-    pub(crate) fn sig_structure(&mut self, b: BrepId, sg: &[TmId], what: &str) -> R<()> {
+    pub(crate) fn sig_structure(&mut self, b: StructureId, sg: &[TmId], what: &str) -> R<()> {
         let (_, es) = self.sig_entries(b)?;
         if sg.len() != es.len() {
             return Err(format!("{}: a structure has {} terms, the signature {} entries", what, sg.len(), es.len()));
@@ -766,8 +780,8 @@ impl Checker {
     /// out (an empty slot of a multimap with other inputs).
     fn sig_whisk(&mut self, es: &[Entry], j: usize, t: TmId, cm: &[Option<TmId>], vals: &[TmId], mc: Mc) -> R<TmId> {
         let (ins, _) = self.sig_entry_parts(es[j].ty)?;
-        let rec = match self.st.breps.get(mc.b).clone() {
-            Brep::Sig(_, es2, r, _) if es2.len() == es.len() && r.get(j).map_or(false, |x| x.len() == ins.len()) => r[j].clone(),
+        let rec = match self.st.structures.get(mc.b).clone() {
+            Structure::Sig(_, es2, r, _) if es2.len() == es.len() && r.get(j).map_or(false, |x| x.len() == ins.len()) => r[j].clone(),
             _ => return Err("internal: a whiskering over a signature without records".into()),
         };
         // a source that is the total object of a term U(Ψ), not covariant
@@ -836,7 +850,7 @@ impl Checker {
     /// (nat) and (nat-β) at the C of the part j for σ: C is the type of
     /// S⃗(h) ; τ_j, closed over (τ⃗, h⃗) of the parts before it; at an operation (S⃗(A) ▸ T(B)), at a cell
     /// S⃗(h) ; u[τ] → S⃗(h) ; v[τ]
-    pub(crate) fn sig_cty(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<(SgK, SgK)> {
+    pub(crate) fn sig_cty(&mut self, b: StructureId, sg: &[TmId], j: usize) -> R<(SgK, SgK)> {
         let key = (b, j as u32, sg[..j].to_vec());
         if let Some(&c) = self.sig_cty_memo.get(&key) {
             return Ok(c);
@@ -859,7 +873,7 @@ impl Checker {
     /// the type of the component i of h : σ → τ (h given at the components
     /// before it): h_X : A → B at a carrier, at El the square of families
     /// (starsig.rs), and h_e : (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e at another part
-    pub(crate) fn sig_mor_ty(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], i: usize) -> R<TyId> {
+    pub(crate) fn sig_mor_ty(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: &[TmId], i: usize) -> R<TyId> {
         let (_, es) = self.sig_entries(b)?;
         let star = self.st.star;
         let j = match self.sig_comps(b)[i] {
@@ -884,13 +898,13 @@ impl Checker {
     }
 
     /// S⃗(1) ; σ_j at the part j
-    fn sig_one_whisk(&mut self, b: BrepId, es: &[Entry], sg: &[TmId], j: usize, one: Option<Vec<TmId>>) -> R<TmId> {
+    fn sig_one_whisk(&mut self, b: StructureId, es: &[Entry], sg: &[TmId], j: usize, one: Option<Vec<TmId>>) -> R<TmId> {
         let star = self.st.star;
         let ones: Vec<Option<TmId>> = (0..j).map(|k| if es[k].ty == star { self.id(sg[k]).ok() } else { None }).collect();
         self.sig_whisk(es, j, sg[j], &ones, sg, Mc { b, sg: sg.to_vec(), mor: one.map(|o| (sg.to_vec(), o)) })
     }
 
-    pub(crate) fn sig_morphism(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: &[TmId], what: &str) -> R<()> {
+    pub(crate) fn sig_morphism(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], h: &[TmId], what: &str) -> R<()> {
         self.sig_entries(b)?;
         let n = self.sig_comps(b).len();
         if h.len() != n {
@@ -908,13 +922,13 @@ impl Checker {
 
     /// 1_σ: 1_A at the carriers, the identity square at El, and the cell of
     /// (nat-β) at the other parts
-    pub(crate) fn sig_id(&mut self, b: BrepId, sg: &[TmId]) -> R<Vec<TmId>> {
+    pub(crate) fn sig_id(&mut self, b: StructureId, sg: &[TmId]) -> R<Vec<TmId>> {
         let n = self.sig_entries(b)?.1.len();
         self.sig_id_upto(b, sg, n)
     }
 
     /// 1_σ at the first m parts
-    pub(crate) fn sig_id_upto(&mut self, b: BrepId, sg: &[TmId], m: usize) -> R<Vec<TmId>> {
+    pub(crate) fn sig_id_upto(&mut self, b: StructureId, sg: &[TmId], m: usize) -> R<Vec<TmId>> {
         let (_, es) = self.sig_entries(b)?;
         let star = self.st.star;
         let mut out: Vec<TmId> = vec![];
@@ -942,7 +956,7 @@ impl Checker {
     }
 
     /// υ as a structure
-    pub(crate) fn sig_upsilon(&mut self, b: BrepId) -> R<Vec<TmId>> {
+    pub(crate) fn sig_upsilon(&mut self, b: StructureId) -> R<Vec<TmId>> {
         let (_, es) = self.sig_entries(b)?;
         Ok((0..es.len()).map(|j| self.sig_univ(b, &es, j)).collect())
     }
@@ -971,7 +985,7 @@ impl Checker {
 
     /// C is a type over σ's generic τ⃗ and h⃗, and it has one of the forms at
     /// which (mor) has naturality. The second form comes with terms of ⋆
-    fn nat_condition(&mut self, b: BrepId, sg: &[TmId], c: TyId, wit: Option<WitId>) -> R<()> {
+    fn nat_condition(&mut self, b: StructureId, sg: &[TmId], c: TyId, wit: Option<WitId>) -> R<()> {
         let key = (b, sg.to_vec(), c, wit);
         if self.nat_ok.contains(&key) {
             return Ok(());
@@ -996,7 +1010,7 @@ impl Checker {
     }
 
     /// C at (lift) is a type over the generic h : υ → τ, or τ → υ
-    fn unit_condition(&mut self, b: BrepId, last: bool, tau: &[TmId], c: TyId) -> R<()> {
+    fn unit_condition(&mut self, b: StructureId, last: bool, tau: &[TmId], c: TyId) -> R<()> {
         let key = (b, tau.to_vec(), c, None);
         if self.unit_ok.contains(&key) {
             return Ok(());
@@ -1015,7 +1029,7 @@ impl Checker {
         Ok(())
     }
 
-    pub(crate) fn infer_sg(&mut self, k: SgK, b: BrepId, a: &[TmId]) -> R<TyId> {
+    pub(crate) fn infer_sg(&mut self, k: SgK, b: StructureId, a: &[TmId]) -> R<TyId> {
         if matches!(k, SgK::ArrL | SgK::ArrK0 | SgK::ArrK1 | SgK::ArrKi | SgK::ArrU(_) | SgK::ArrUB(_)) {
             return self.infer_arrow(k, b, a);
         }

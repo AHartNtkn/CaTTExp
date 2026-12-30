@@ -1,4 +1,4 @@
--- Vignette 244. 2-cells written as string diagrams (S198, notes/drawn-two-cells.md §8).
+-- Vignette 245. 2-cells written as string diagrams (S198, notes/drawn-two-cells.md §8).
 --   layers{ row ; row ; … }   each row is a height, the first row happens first.
 --                             In a row with several 2-cells the right one is first
 --   draw{ row ; row ; … }     the same without heights: the canonical layout
@@ -7,7 +7,7 @@
 -- A row lists the maps (wires) and the 2-cells (vertices) from left to right.
 -- `_` is a wire that passes. Wires may be left out if the 2-cells fit in one place only.
 -- Each item is an ordinary kernel term, with every rebracketing and interchange in it.
---   kcheck --draw vignettes/244-string-diagrams.ktt    prints the pictures
+--   kcheck --draw vignettes/245-string-diagrams.ktt    prints the pictures
 import "prelude.ktt"
 
 -- ---------------------------------------------------------------------------

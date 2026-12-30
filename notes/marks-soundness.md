@@ -1,5 +1,7 @@
 # Soundness of the mark judgment in the weak model (C′(b); E11 marks row; S35)
 
+> **This note is about an earlier kernel**, which had a judgment for marks. In the present kernel invertibility is data, given by cells of type t ≡ u (`spec/03-invertible-cells.md`). The results here are kept for the proofs that cite them.
+
 *Thread "Settle the uniform-L mark judgment" (T1M), 2026-12-22. Ledger: S35 (which absorbs S21 and S39), E11's marks row, proviso C′(b) of `limits-free-soundness.md` §10.1 (used by C3-IK §11.9, B4-g/B4-inv §12.10, C5⁺ of spec §8.5).*
 
 Proposition C′ (`limits-free-soundness.md` §10.1, checked §12.3) interprets the whole kernel in a strict-substitution model X by choosing fillers head by head. Its condition (b) asks that every clause of the mark judgment be sound in X. The intended X is S_L(𝒱) for the reference oriented category 𝒱 of (∞,ω)-categories. Until now the clause list was proved sound in the strict model, while the weak reading carried a **[conj, G1 check]** (`invertibility-markings.md` §2) and a list of per-former proofs scattered over several notes. This note fixes the model and the readings, closes the G1 conjecture from the verified lax-functor-invertibility answer, and goes through the kernel's clauses as they stand on 2026-12-22, one by one.

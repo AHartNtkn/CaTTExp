@@ -1,9 +1,8 @@
 -- Elaboration without global conversion: holes next to a generator with a
 -- composite or identity boundary (notes/reviews/conservativity-ways-out-check-2026-12-22.md).
 -- The whisker distribution d : whiskR(vcomp(a, b), t) -> vcomp(whiskR(a, t), whiskR(b, t))
--- is filled on its own. Whiskered by mu, delta or eta it is d whiskered. These
--- holes were refused until 2026-12-30, unless the user wrote the whiskering; now
--- the filler writes the congruence itself (gap.rs, notes/surface-producers.md §6).
+-- is filled on its own. Whiskered by mu, delta or eta it is d whiskered. In these
+-- holes the filler writes the congruence itself (gap.rs, notes/surface-producers.md §6).
 -- None of these contexts has a scalar.
 import "prelude.ktt"
 check "distribution alone" (x : *) (t : x -> x) (a b : t -> t)

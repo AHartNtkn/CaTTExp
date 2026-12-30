@@ -1,9 +1,8 @@
 import "prelude.ktt"
 -- Slice 2 of item 4 (notes/checker-lim-mu-retirement.md): Λ on cells and
--- betaC at a leg for limits whose diagrams have lax arrows. Under
--- KLIM_ARROWS=1 these Lim{…} are read as cones and both formers are built
--- from (unit), tcut and coherence heads (aclamc.rs); by default the old Lim former checks
--- the same items, so both readings must give these types.
+-- betaC at a leg for limits whose diagrams have lax arrows. These
+-- Lim{…} are cones, and both are built from (unit), tcut and coherence heads
+-- (aclamc.rs).
 let arr {A B : *} (F : A -> B) := Lim{ (x y : *) (f : x -> y) | A, B, F }
 check "lamc arrow" (W A B : *) (F : A -> B) (cx cx2 : W -> A) (cy cy2 : W -> B) (cf : cy -> comp(cx, F)) (cf2 : cy2 -> comp(cx2, F))
   (my : cy -> cy2) (mx : cx -> cx2)

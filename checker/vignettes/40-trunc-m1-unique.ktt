@@ -1,5 +1,5 @@
 -- Vignette 40. Truncation at m = 1 decoded (ledger S74(a′); notes/kernel-checker.md K23).
--- C trunc 0 is (C : *)^{grpd 1} with fill_C = fl : π_f ⇛ π_g over P₂(C) (vignette 18,
+-- C trunc 0 is C with a grpd₁ datum and fill_C = fl : π_f ⇛ π_g over P₂(C) (vignette 18,
 -- Part 2). This vignette derives from fl that any two parallel 3-cells P, Q : b ⇛ b′
 -- of W → C are joined by a 4-cell (`uniq`): §3's J-replacement one dimension up.
 -- Route: vignette 28's `core` says fill's whiskering at L(A, B), read through the
@@ -14,7 +14,7 @@
 -- leaves P ⇛ Q (uniq1 at cone legs, uniq in general). Every gap between explicit
 -- steps is closed by the hole filler; pure-coherence segments that the filler
 -- cannot reach as a top-level hole are typed lemma lets with a hole body.
--- Controls: the decoding needs the grpd mark (FL1 must be inverted), and core alone
+-- Controls: the decoding needs the grpd₁ datum (FL1 must be inverted), and core alone
 -- does not join P and Q (its right-hand side still depends on P).
 import "39-trunc-m1.ktt"
 coh l3 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(id2(f), a) -> a

@@ -11,7 +11,7 @@
 | Did it miss a rule? | **Yes, one: descent data**, with the same gap as F6, and here it is unsound (§4) |
 | Does no checker have the lost conditions? | **No.** `rocq/Kernel/Gap.v` had the unsound (source) clause, in a draft that nothing uses. Fixed (§5) |
 
-The certificate format had one more unsound part, a former applied to an instance. It was found in the check of `fixed-marks-kernel.md`, and is taken out here (§3).
+The certificate format had one more unsound part, a former applied to an instance. It was found in the check of `archive/fixed-marks-kernel.md`, and is taken out here (§3).
 
 ## 2. The counterexamples
 

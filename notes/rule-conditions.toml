@@ -123,7 +123,7 @@ proof = "notes/object-marks-as-data.md"
 proves = "- **Without (GLB) it is derived.** Substitute X := V, α := u_V"
 conditions = [
   { proof = "Its premise gives inverse data for u_V", rule = "α a generic level-k cell of 𝒦(X, S), β : fp ≅ gp, γ : α ▹ p ≅ β" },
-  { proof = "S, T not mentioning X, α;", rule = "(S, T, p not mentioning X, α, β, γ)", in = "spec/03-invertibility-markings.md" },
+  { proof = "S, T not mentioning X, α;", rule = "(S, T, p not mentioning X, α, β, γ)", in = "spec/03-invertible-cells.md" },
 ]
 
 # ---- Signatures, and their first and last structures (chapter 9 §9.3) ----

@@ -1,5 +1,5 @@
 -- Vignette 39. Truncation as data at m = 1 (ledger S74(a′); notes/trunc-definable.md §3,
--- notes/kernel-checker.md K22). C trunc 0 is (C : *)^{grpd 1} with fill_C : π_f ⇛ π_g
+-- notes/kernel-checker.md K22). C trunc 0 is C with a grpd₁ datum and fill_C : π_f ⇛ π_g
 -- over P₂(C), the limit of the constant diagram over ∂D² (18-trunc-defined, Part 2).
 -- For a cone (u₀, u₁, A, B) of P₂(C) over W and a 3-cell P : B ⇛ B′, the 2-cell
 -- w_P : L(A, B) ⇒ L(A, B′) is Λ on cells with identity object components and the
@@ -13,8 +13,8 @@
 --     (the naturality coherences N1–N5 of the bracketing heads);
 --   core: XS, Kg′, ich2, Kf′ and inverse pairs; every gap closed by the hole
 --     filler between explicit steps.
--- `core` needs no mark on C: every cell it inverts is a β, a β-cylinder or a
--- coherence. The mark enters when it is reversed (ich2 is directed).
+-- `core` needs no datum on C: every cell it inverts is a β, a β-cylinder or a
+-- coherence. The datum enters when it is reversed (ich2 is directed).
 -- Not here (S74(a′), remaining): the decoding of `core` into N̄ and canon, which
 -- needs the y-leg β-cylinder removed from the right-hand side; see K22.
 import "prelude.ktt"
@@ -166,12 +166,12 @@ let core {W C : *} {u0 u1 : W -> C} (A : u1 -> comp(u0, id(C))) {B B' : u1 -> co
   : vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P))) -> vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P)))
   := vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4r(inv_l(inv_lam(Sf(A, P))), vcomp2(FL1(A, P, fl), Tg(A, P)))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4r(XS(A, P, fl), Tg(A, P)))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4l(FLZ(A, P, fl), inv_l(Kg'(A, P))))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4r(wr3d'(whiskR3(whL2(L(u0, u1, A, B), fl), whiskR(ww(A, P), comp(pi(P2(C); x), id(C)))), ich(ww(A, P), pi(P2(C); g)), tl2(A, P)), Ug(A, P)))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4r(wr4(ich2(ww(A, P), fl), tl2(A, P)), Ug(A, P)))), vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4r(wr3d(ich(ww(A, P), pi(P2(C); f)), whiskL3(whiskR(ww(A, P), pi(P2(C); y)), whL2(L(u0, u1, A, B'), fl)), tl2(A, P)), Ug(A, P)))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4l(If(A, P), insR(Uf(A, P), vcomp2(FL2(A, P, fl), Ug(A, P)))))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4l(inv_l(Sf(A, P)), w4r(Kf'(A, P), vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P)))))), vc4(?, vc4(w4l(inv_l(Tf(A, P)), w4r(inv_lam(Sf(A, P)), vcomp2(Tf(A, P), vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P)))))), vc4(?, vc4(w4r(inv_lam(Tf(A, P)), vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P)))), ?)))))))))))))))))))
 
-check "core at m = 1, with no mark on C" (W C : *) (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P : B -> B')
+check "core at m = 1, with no datum on C" (W C : *) (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P : B -> B')
   : vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P))) -> vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P)))
   := core(A, P, fl)
-check "… and its reverse with the grpd mark" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P : B -> B')
+check "… and its reverse with the grpd₁ datum" (W : *) (C : *) {grpd_C : Grpd(C, 1)} (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P : B -> B')
   : vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P))) -> vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P)))
   := inv_l(core(A, P, fl))
-fail "the reverse needs the mark: ich2 is directed" (W C : *) (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P : B -> B')
+fail "the reverse needs the datum: ich2 is directed" (W C : *) (fl : pi(P2(C); f) -> pi(P2(C); g)) (u0 u1 : W -> C) (A B B' : u1 -> comp(u0, id(C))) (P : B -> B')
   : vcomp2(inv_r(Uf(A, P)), vcomp2(FL2(A, P, fl), Ug(A, P))) -> vcomp2(inv_l(Tf(A, P)), vcomp2(FL1(A, P, fl), Tg(A, P)))
   := inv_l(core(A, P, fl))

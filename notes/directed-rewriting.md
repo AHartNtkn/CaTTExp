@@ -1,5 +1,7 @@
 # Directed rewriting and the goal display in `checker/` (ledger S75)
 
+> **The checker reads no marks now.** Invertibility is written as entries `Inv`, `Ps`, `Mix`, `Grpd(C, k)`, `Trunc(C, n)` (`checker/README.md`). The tables below were measured with an earlier form of the vignettes, and the option `--rw-auto-inverse` does not exist now.
+
 *Thread "Build directed rewriting and a hole inspector", 2026-12-16. Takes blind spots 2 and 3 of the external "blind spot" review (Anthony, 2026-12-16): a directed `rw`/`calc` producer that applies a non-coherence cell deep inside a composite and builds the whiskerings, functoriality cells and boundary corrections around it, and a goal display for holes. Both are untrusted producers in the sense of `trust-policy.md`, beside T₁ (`insert.rs`) and the hole filler (`fill.rs`, `surface-producers.md`): what they return is an ordinary kernel term that the kernel re-checks with `infer` and the item's type comparison. No kernel rule changed; `check.rs` gained one counter.*
 
 ## 1. What was built

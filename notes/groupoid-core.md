@@ -1,5 +1,7 @@
 # The groupoid core by comprehension on cells (ledger S64(c⁗)(ii))
 
+> **This note is about an earlier kernel**, which had a judgment for marks. In the present kernel invertibility is data, given by cells of type t ≡ u (`spec/03-invertible-cells.md`). The results here are kept for the proofs that cite them.
+
 *Thread "Get the groupoid core by comprehension", 2026-12-16. Follows `full-any-mark.md` §5, which recorded that comprehension on k-cells is a different former from FULL (wide, not full, and needing closure of the mark under composition), and that its `inv` case is the groupoid core Y^≃ that `universe-free-principles.md` §6a (T-init-grpd) and ledger S43(b) (A^lax over (∞,1)-categories) lack. Task: first decide whether the core is derivable from the existing formers; then settle the former's rules and soundness. Kernel: two-tier L. No universe (standard 5).*
 
 *Markers as in the other notes. **[proved here]** a proof written out here. **[sketch]** steps given, not all checked. **[conj]** unproved. **[agda]** machine-checked in `archive/agda/src/`. **[paper]** checked against the cited source this session.*
@@ -519,7 +521,7 @@ The theory degenerates: the one-object structure satisfies items 1–7, so the c
 
 The spec states both.
 
-**The kernel's rule had it too.** DESC₀'s Desc^μ is the Gray cylinder, and spec §9.2 left E_v unrestricted at unmarked variables. So DESC₀ is unsound in Cat_ω at unmarked index cells of dimension ≥ 2 whenever the fibres have non-invertible arrows. PR 1605 repaired only the marked cells. The correct constraint is on E_v's vertical part: its naturality cells at vertical cells of E_x must be invertible, and those at cocartesian lifts are unconstrained. In the constant-point case this reduces to A × I → Z, a cell of the cartesian Fun(A, Z) as in Gepner–Heine's straightening. The same fix is needed in the sufficiency paragraph of §9.2 and in `desc-marked-higher-cells.md` §§3 and 5. The repair belongs to "Settle the kernel mark judgment", and "Verify the repaired inner interchange proof" checks the derivation.
+**The kernel's rule had it too.** DESC₀'s Desc^μ is the Gray cylinder, and spec §9.2 left E_v unrestricted at unmarked variables. So DESC₀ is unsound in Cat_ω at unmarked index cells of dimension ≥ 2 whenever the fibres have non-invertible arrows. PR 1605 repaired only the marked cells. The correct constraint is on E_v's vertical part: its naturality cells at vertical cells of E_x must be invertible, and those at cocartesian lifts are unconstrained. In the constant-point case this reduces to A × I → Z, a cell of the cartesian Fun(A, Z) as in Gepner–Heine's straightening. The same fix is needed in the sufficiency paragraph of §9.2 and in `archive/desc-marked-higher-cells.md` §§3 and 5. The repair belongs to "Settle the kernel mark judgment", and "Verify the repaired inner interchange proof" checks the derivation.
 
 **For this line.**
 - Round 3's results do not use the clause. Its item 7 had no data at index 2-cells. So §1.14 stands, and so does the in-house reduction of the low cut to uniform boundary lifting.

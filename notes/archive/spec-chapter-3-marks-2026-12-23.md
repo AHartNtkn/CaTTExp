@@ -1,6 +1,6 @@
 # The former chapter 3, invertibility markings (superseded 2026-12-23)
 
-> The kernel had this mark judgment until 2026-12-23. The text is kept because notes cite its rules by name. The kernel now has a type of invertible cells: `spec/03-invertibility-markings.md` (ledger S101; `notes/kernel-without-marks.md`).
+> The kernel had this mark judgment until 2026-12-23. The text is kept because notes cite its rules by name. The kernel now has a type of invertible cells: `spec/03-invertible-cells.md` (ledger S101; `notes/kernel-without-marks.md`).
 
 The lax core makes every interchanger across objects directed. Pseudo transformations and groupoids are recovered by **marks**. Objects are ordinary ω-categories already (chapter 2), so no object mark is needed for that. Marks are proof-irrelevant judgments on terms and object variables.
 

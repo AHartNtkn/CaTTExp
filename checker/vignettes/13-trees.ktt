@@ -6,7 +6,7 @@ import "prelude.ktt"
 
 let top := Lim{ | }
 let prod (A B : *) := Lim{ (a b : *) | A, B }
-let T := Mu{ (X : *) (leaf : top -> X) (node : prod(X, X) -> X) }
+let T := First{ (X : *) (leaf : top -> X) (node : prod(X, X) -> X) }
 
 -- the generic model: node is Λ of node ∘ (π × π), π the leg at the variable model
 let leafT : top -> T := Lam(T; top; leaf)
@@ -51,8 +51,7 @@ let gen_id : gen -> id(T)
            vcomp(LamC(T; T; lu'(rec(T; X, leaf, node))),
                  eta(T; id(T))))
 
--- gen_id is inv by (LAM-inv): its components are comparison cells. (T is a
--- set by (T-init), a derived rule whose filler is not built yet, K33.)
+-- gen_id is inv by (LAM-inv): its components are comparison cells.
 check "gen_id is inv by (LAM-inv)" : id(T) -> gen := inv_l(gen_id)
 
 -- uniqueness: any strong morphism h out of the generic model into a model
@@ -70,14 +69,13 @@ fail "the node component must go through h × h, not twisted" (A : *) (l : top -
 
 -- a source may use an earlier operation: the sheet (§6) asks that the carrier
 -- stands in open places, and the terms at the ends of a cell are any terms.
--- The old former `Mu` refused this
 check "a source limit over an arrow of Δ" : *
-  := Mu{ (X : *) (e : X -> X) (node : Lim{ (a c : *) (f : a -> c) | X, X, e } -> X) }
+  := First{ (X : *) (e : X -> X) (node : Lim{ (a c : *) (f : a -> c) | X, X, e } -> X) }
 
 -- the cone rule at a nested limit source (PR 1077 review, nit N1): the
 -- action of X × (X × X) on h is h × (h × h), the inner component again
 -- a Λ over the inner product
-let T3 := Mu{ (X : *) (leaf3 : top -> X) (node3 : prod(X, prod(X, X)) -> X) }
+let T3 := First{ (X : *) (leaf3 : top -> X) (node3 : prod(X, prod(X, X)) -> X) }
 let leaf3T : top -> T3 := Lam(T3; top; leaf3)
 let node3T : prod(T3, prod(T3, T3)) -> T3
   := Lam(T3; prod(T3, prod(T3, T3));

@@ -29,44 +29,44 @@
 - `spec/01-core-syntax.md:214` [1.6 Signatures] The last kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds variable
 - `spec/01-core-syntax.md:222` [1.6 Signatures] Its rule is (op), Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. **Several entries.** An opaque definition may be a telescop
 
-## spec/03-invertibility-markings.md (36)
+## spec/03-invertible-cells.md (36)
 
-- `spec/03-invertibility-markings.md:25` [Rules] (ind)    Γ, b : B, q : Q(b), c : a ≡_B b ⊢ A,   q₁ : Q(a),   d : A[a, q₁, refl_a],
-- `spec/03-invertibility-markings.md:45` [Rules] | `cmp` | a comparison cell of a former, that is, a cell by which the former states that its universal propert
-- `spec/03-invertibility-markings.md:57` [Conditions] - **The motive A** is a cell type (→ or ≡), a multimap type, or a fibration type (§3.9). It is not ⋆. Nothing 
-- `spec/03-invertibility-markings.md:59` [Conditions] - **Entries with a fibration structure.** Q(b) is a list of fibration types about b (§3.9). It is usually empt
-- `spec/03-invertibility-markings.md:63` [Conditions] - **No coinduction.** No rule concludes a cell of type ≡ from a certificate, and no rule presents the walking 
-- `spec/03-invertibility-markings.md:78` [Objects with data] - **Property.** The `grpd_k` and `linv_p` data exist exactly when C ∈ Cat_{k−1}, resp. when C's cells of dimen
-- `spec/03-invertibility-markings.md:139` [3.3 What is derived] - **How it is derived** (`notes/eq-pt-derivation.md`). (i) A product family B × I → Y that is `inv` at a gener
-- `spec/03-invertibility-markings.md:173` [3.4 Pseudo] **Pseudo is a hypothesis, never the conclusion of data about t alone.** Freely attaching a generic cell y befo
-- `spec/03-invertibility-markings.md:204` [3.7 Why this form] **Provable invertibility is incomplete.** Invertibility in free L-models is not recursively enumerable, and a 
-- `spec/03-invertibility-markings.md:247` [The five types] Cocart_T(p)   Cart_T(p)       p : E → X over a base T (T = ⊤ is the absolute case)
-- `spec/03-invertibility-markings.md:248` [The five types] Dist_{p,e}(χ)                 χ a cell of E, or a family of cells; e : Cocart¹_T(p) or its hom clause at the l
-- `spec/03-invertibility-markings.md:249` [The five types] DistPres_{e,e′}(h)            h a map between the total spaces of e and e′
-- `spec/03-invertibility-markings.md:250` [The five types] CC_{e,e′}(θ)                  θ a cell between such maps
-- `spec/03-invertibility-markings.md:252` [The five types] Their clauses are in chapter 9, §9.2: (CF-1), (CF-hom) and (CF-wh) for `Cocart`, and those of `dist`, `dist-pr
-- `spec/03-invertibility-markings.md:254` [The five types] Cocart_T(p):   ℓ : (p ↓ X)^♮ → [⟦D¹⟧, E]^♮,   η : 1 ≡ r^♮ ∘ ℓ,
-- `spec/03-invertibility-markings.md:256` [The five types] h : Cart(Hom_E(x, y) → Hom_X(px, py))              at the generic pair
-- `spec/03-invertibility-markings.md:257` [The five types] w : DistPres(whiskering)                           at the generic triple
-- `spec/03-invertibility-markings.md:259` [The five types] DistPres(h):   for every χ with Dist(χ):  Dist(h ∘ χ)
-- `spec/03-invertibility-markings.md:262` [The five types] `Cart` is the D-image. The invertible entries are cells of type ≡, so the only cell of (CF-1) that stays direc
-- `spec/03-invertibility-markings.md:264` [The five types] - **Projections and instances.** πᵢ(e) is the i-th clause cell of e. For a clause "for every δ : Π", inst(e; δ
-- `spec/03-invertibility-markings.md:265` [The five types] - **No ≡ between elements.** B in t ≡_B u is never a fibration type. Two elements are compared through their p
-- `spec/03-invertibility-markings.md:266` [The five types] - **Where the types may occur.** An entry of a context, bound contexts included, that has a fibration type is 
-- `spec/03-invertibility-markings.md:267` [The five types] - **Stages.** Cocart¹ and Cart¹, which are Cocart and Cart without (CF-wh) at every level, come first, then Di
-- `spec/03-invertibility-markings.md:268` [The five types] - **They are about a map.** The clause types of Cocart and Cart apply the kernel's formers to E and X (limits,
-- `spec/03-invertibility-markings.md:271` [The five types] **The five types are properties.** Any two elements of one of them are joined, uniformly in the pair. For Dist
-- `spec/03-invertibility-markings.md:275` [The introduction rule] > **(fib)** A certificate 𝒞 is a finite set of templates j, each with a context Θ_j, a fibration type Q_j over
-- `spec/03-invertibility-markings.md:277` [The introduction rule] > - for each clause that asks for a fibration type, a **member** of that type over Θ_j;
-- `spec/03-invertibility-markings.md:280` [The introduction rule] > A member is a term of the fibration type that is free of 𝒞, or fib_i(𝒞; σ) with σ free of 𝒞, or such a membe
-- `spec/03-invertibility-markings.md:282` [The introduction rule] - *The guard is needed at cell clauses too.* Without it a template for a generic map p could take ℓ := π_ℓ(fib
-- `spec/03-invertibility-markings.md:283` [The introduction rule] - *≡ is never a conclusion,* because it is not a fibration type. So no invertibility comes from an infinite to
-- `spec/03-invertibility-markings.md:284` [The introduction rule] - *Finished certificates* may occur anywhere. A certificate in an opaque definition can be used only after the
-- `spec/03-invertibility-markings.md:285` [The introduction rule] - *One template, with no recursion,* is the ordinary introduction rule: give every clause.
-- `spec/03-invertibility-markings.md:287` [The introduction rule] - *Other elements.* (DESC₀) and (tr-mark) of chapter 9 also give elements of these types, such as the one for 
-- `spec/03-invertibility-markings.md:288` [The introduction rule] - *What is derived with (fib):* base change, groupoids, commas, equivalences, composites, pullbacks, sections 
-- `spec/03-invertibility-markings.md:307` [Data tested at a generic cell] **A family tested at points and arrows** (formerly the primitive rule (GLB)). Let θ be an n-cell between maps 
-- `spec/03-invertibility-markings.md:313` [3.10 Soundness and canonicity] - **Fibration structures as types** rest on Theorem P (§3.9; ledger S97 (c)): the clause of (ind) for entries 
+- `spec/03-invertible-cells.md:25` [Rules] (ind)    Γ, b : B, q : Q(b), c : a ≡_B b ⊢ A,   q₁ : Q(a),   d : A[a, q₁, refl_a],
+- `spec/03-invertible-cells.md:45` [Rules] | `cmp` | a comparison cell of a former, that is, a cell by which the former states that its universal propert
+- `spec/03-invertible-cells.md:57` [Conditions] - **The motive A** is a cell type (→ or ≡), a multimap type, or a fibration type (§3.9). It is not ⋆. Nothing 
+- `spec/03-invertible-cells.md:59` [Conditions] - **Entries with a fibration structure.** Q(b) is a list of fibration types about b (§3.9). It is usually empt
+- `spec/03-invertible-cells.md:63` [Conditions] - **No coinduction.** No rule concludes a cell of type ≡ from a certificate, and no rule presents the walking 
+- `spec/03-invertible-cells.md:78` [Objects with data] - **Property.** The `grpd_k` and `linv_p` data exist exactly when C ∈ Cat_{k−1}, resp. when C's cells of dimen
+- `spec/03-invertible-cells.md:139` [3.3 What is derived] - **How it is derived** (`notes/eq-pt-derivation.md`). (i) A product family B × I → Y that is `inv` at a gener
+- `spec/03-invertible-cells.md:173` [3.4 Pseudo] **Pseudo is a hypothesis, never the conclusion of data about t alone.** Freely attaching a generic cell y befo
+- `spec/03-invertible-cells.md:204` [3.7 Why this form] **Provable invertibility is incomplete.** Invertibility in free L-models is not recursively enumerable, and a 
+- `spec/03-invertible-cells.md:247` [The five types] Cocart_T(p)   Cart_T(p)       p : E → X over a base T (T = ⊤ is the absolute case)
+- `spec/03-invertible-cells.md:248` [The five types] Dist_{p,e}(χ)                 χ a cell of E, or a family of cells; e : Cocart¹_T(p) or its hom clause at the l
+- `spec/03-invertible-cells.md:249` [The five types] DistPres_{e,e′}(h)            h a map between the total spaces of e and e′
+- `spec/03-invertible-cells.md:250` [The five types] CC_{e,e′}(θ)                  θ a cell between such maps
+- `spec/03-invertible-cells.md:252` [The five types] Their clauses are in chapter 9, §9.2: (CF-1), (CF-hom) and (CF-wh) for `Cocart`, and those of `dist`, `dist-pr
+- `spec/03-invertible-cells.md:254` [The five types] Cocart_T(p):   ℓ : (p ↓ X)^♮ → [⟦D¹⟧, E]^♮,   η : 1 ≡ r^♮ ∘ ℓ,
+- `spec/03-invertible-cells.md:256` [The five types] h : Cart(Hom_E(x, y) → Hom_X(px, py))              at the generic pair
+- `spec/03-invertible-cells.md:257` [The five types] w : DistPres(whiskering)                           at the generic triple
+- `spec/03-invertible-cells.md:259` [The five types] DistPres(h):   for every χ with Dist(χ):  Dist(h ∘ χ)
+- `spec/03-invertible-cells.md:262` [The five types] `Cart` is the D-image. The invertible entries are cells of type ≡, so the only cell of (CF-1) that stays direc
+- `spec/03-invertible-cells.md:264` [The five types] - **Projections and instances.** πᵢ(e) is the i-th clause cell of e. For a clause "for every δ : Π", inst(e; δ
+- `spec/03-invertible-cells.md:265` [The five types] - **No ≡ between elements.** B in t ≡_B u is never a fibration type. Two elements are compared through their p
+- `spec/03-invertible-cells.md:266` [The five types] - **Where the types may occur.** An entry of a context, bound contexts included, that has a fibration type is 
+- `spec/03-invertible-cells.md:267` [The five types] - **Stages.** Cocart¹ and Cart¹, which are Cocart and Cart without (CF-wh) at every level, come first, then Di
+- `spec/03-invertible-cells.md:268` [The five types] - **They are about a map.** The clause types of Cocart and Cart apply the kernel's formers to E and X (limits,
+- `spec/03-invertible-cells.md:271` [The five types] **The five types are properties.** Any two elements of one of them are joined, uniformly in the pair. For Dist
+- `spec/03-invertible-cells.md:275` [The introduction rule] > **(fib)** A certificate 𝒞 is a finite set of templates j, each with a context Θ_j, a fibration type Q_j over
+- `spec/03-invertible-cells.md:277` [The introduction rule] > - for each clause that asks for a fibration type, a **member** of that type over Θ_j;
+- `spec/03-invertible-cells.md:280` [The introduction rule] > A member is a term of the fibration type that is free of 𝒞, or fib_i(𝒞; σ) with σ free of 𝒞, or such a membe
+- `spec/03-invertible-cells.md:282` [The introduction rule] - *The guard is needed at cell clauses too.* Without it a template for a generic map p could take ℓ := π_ℓ(fib
+- `spec/03-invertible-cells.md:283` [The introduction rule] - *≡ is never a conclusion,* because it is not a fibration type. So no invertibility comes from an infinite to
+- `spec/03-invertible-cells.md:284` [The introduction rule] - *Finished certificates* may occur anywhere. A certificate in an opaque definition can be used only after the
+- `spec/03-invertible-cells.md:285` [The introduction rule] - *One template, with no recursion,* is the ordinary introduction rule: give every clause.
+- `spec/03-invertible-cells.md:287` [The introduction rule] - *Other elements.* (DESC₀) and (tr-mark) of chapter 9 also give elements of these types, such as the one for 
+- `spec/03-invertible-cells.md:288` [The introduction rule] - *What is derived with (fib):* base change, groupoids, commas, equivalences, composites, pullbacks, sections 
+- `spec/03-invertible-cells.md:307` [Data tested at a generic cell] **A family tested at points and arrows** (formerly the primitive rule (GLB)). Let θ be an n-cell between maps 
+- `spec/03-invertible-cells.md:313` [3.10 Soundness and canonicity] - **Fibration structures as types** rest on Theorem P (§3.9; ledger S97 (c)): the clause of (ind) for entries 
 
 ## spec/04-context-checking.md (2)
 

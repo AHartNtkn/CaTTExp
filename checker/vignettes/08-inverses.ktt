@@ -1,17 +1,18 @@
--- Vignette 8. The mark rules of spec §3.3 on pure terms, one rule at a time.
--- Each positive item takes inv_l of a pure term, so (DES) asks for `inv`;
--- each negative item removes the mark that the rule reads.
+-- Vignette 8. How Inv of a term is built (spec §3.3 and ch. 9), one way
+-- at a time. Each positive item takes inv_l of a term, so (DES) asks for Inv of
+-- it; each negative item leaves out the entries that the construction needs.
 import "02-lax-naturality.ktt"
 import "03-gray-cube-eh.ktt"
 
--- (OBJ-k), with grpd_k and with trunc n read as grpd_{n+1}
-check "OBJ-k: a 2-cell into a 1-groupoid" (X : *) (Y : *) {grpd_Y : Grpd(Y, 1)} (f g : X -> Y) (a : f -> g)
+-- use_k: cells into an object with a grpd_k datum, or with one that a datum of
+-- trunc n gives
+check "use_k: a 2-cell into a 1-groupoid" (X : *) (Y : *) {grpd_Y : Grpd(Y, 1)} (f g : X -> Y) (a : f -> g)
   : g -> f := inv_l(a)
-check "OBJ-k: trunc 0 entails grpd 1" (X : *) (Y : *) {trunc_Y : Trunc(Y, 0)} (f g : X -> Y) (a : f -> g)
+check "use_k: trunc 0 gives grpd 1" (X : *) (Y : *) {trunc_Y : Trunc(Y, 0)} (f g : X -> Y) (a : f -> g)
   : g -> f := inv_l(a)
-check "OBJ-k: trunc 1 makes 3-cells invertible" (X : *) (Y : *) {trunc_Y : Trunc(Y, 1)} (f g : X -> Y) (a b : f -> g) (m : a -> b)
+check "use_k: trunc 1 makes 3-cells invertible" (X : *) (Y : *) {trunc_Y : Trunc(Y, 1)} (f g : X -> Y) (a b : f -> g) (m : a -> b)
   : b -> a := inv_l(m)
-fail "OBJ-k reads the 0-target, not the source" (X : *) {grpd_X : Grpd(X, 1)} (Y : *) (f g : X -> Y) (a : f -> g)
+fail "use_k reads the 0-target, not the source" (X : *) {grpd_X : Grpd(X, 1)} (Y : *) (f g : X -> Y) (a : f -> g)
   : g -> f := inv_l(a)
 
 -- (INV-fac): a whiskering of an invertible cell
@@ -40,7 +41,7 @@ check "OP-ps: vertical composite of pseudo cells" (x y : *) (f f' : x -> y) (a :
 fail "OP-ps needs every top factor pseudo" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') {ps_b : Ps(b)} (g'' : y -> z) (b' : g' -> g'')
   : alpha_first(a, vcomp(b, b')) -> beta_first(a, vcomp(b, b')) := inv_l(ich(a, vcomp(b, b')))
 
--- (OBJ-seg): α ⊗ β ⊗ γ with the object between β and γ a 2-groupoid. The
+-- α ⊗ β ⊗ γ with the object between β and γ a 2-groupoid. The
 -- block α ⊗ β is a 3-cell between maps a0 → a2, so it has Inv by the datum (use₂).
 -- The cube is `gr`, Y ⊗ γ for a 3-cell Y, at Y := α ⊗ β, up to the brackets of its
 -- boundary (`cubeY`, `cubeYe`), and `gr` has Inv if Y has
@@ -63,12 +64,12 @@ let cubeY (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2
   : hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
   := cjn(cbE(al, be, ga), cbF(al, be, ga), gr(ich(al, be), ga))
 coh cubeYe (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h') : cubeY(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) == cube(al, be, ga)
-check "OBJ-seg: the cube over a 2-groupoid middle object" (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) {grpd_a2 : Grpd(a2, 2)} (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+check "a block into a groupoid: the cube over a 2-groupoid middle object" (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) {grpd_a2 : Grpd(a2, 2)} (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
   : hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
   := inv_l(cubeY(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga))
-fail "OBJ-seg needs the block's dimension to reach k" (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) {grpd_a2 : Grpd(a2, 3)} (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+fail "a block into a groupoid needs the block's dimension to reach k" (a0 a1 : *) (f f' : a0 -> a1) (al : f -> f') (a2 : *) {grpd_a2 : Grpd(a2, 3)} (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
   : hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
   := inv_l(cubeY(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga))
-check "OBJ-seg with a one-factor block (also INV-fac)" (a0 : *) (a1 : *) {grpd_a1 : Grpd(a1, 1)} (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
+check "a block into a groupoid, with one factor (also INV-fac)" (a0 : *) (a1 : *) {grpd_a1 : Grpd(a1, 1)} (f f' : a0 -> a1) (al : f -> f') (a2 : *) (g g' : a1 -> a2) (be : g -> g') (a3 : *) (h h' : a2 -> a3) (ga : h -> h')
   : hexp(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga) -> hexm(a0, a1, f, f', al, a2, g, g', be, a3, h, h', ga)
   := inv_l(cube(al, be, ga))

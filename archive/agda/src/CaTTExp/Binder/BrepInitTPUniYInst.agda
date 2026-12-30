@@ -1,6 +1,6 @@
 ------------------------------------------------------------------------
 -- S52(b4), uni_y: the instantiation half of uni_y's type-preservation
--- case (notes/brep-type-preservation.md).
+-- case (notes/archive/brep-type-preservation.md).
 --
 -- BrepUniYTr translates uni_y at telescope Δ and arguments ts to G[ts],
 -- for a generic cell G built once in the argument telescope Tel opened

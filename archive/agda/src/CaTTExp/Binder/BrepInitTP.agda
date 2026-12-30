@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- S52(b4) step 2 (notes/brep-type-preservation.md): the binder rule of
+-- S52(b4) step 2 (notes/archive/brep-type-preservation.md): the binder rule of
 -- type preservation, one lemma per INIT former, as typing derivations
 -- of CaTTExp.Binder.TypingWith over BREP with BrepCoh (`cohSig`), for
 -- any base, cone shape, coh side condition and mark judgment.

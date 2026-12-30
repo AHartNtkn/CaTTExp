@@ -1,4 +1,4 @@
-//! Rebuild item 2, first slice: `grpd_1` as its datum (sheet §4, "Object
+//! `grpd_1` as its datum (sheet §4, "Object
 //! data"). For C : ⋆ the datum is Inv(ev₁): two entries
 //!
 //! ```text
@@ -6,7 +6,7 @@
 //! src := υ[x₀], tgt := υ[x₁], ev₁ := υ[i] : src → tgt   (υ : (C/I, I ▸ C) the evaluation)
 //! ```
 //!
-//! and use₁ at level 1 is derived from it, not read from a label. For θ : f
+//! and use₁ at level 1 is derived from it. For θ : f
 //! → g in the last gap of (W⃗ ▸ C), let L := [f, g, θ] (arrow, j = 0), θ̂ :=
 //! cutc(r; L) : (W⃗ ▸ C/I) and ρ := rescell(r; L) : θ̂ ; υ ≡ L. Then
 //!
@@ -442,8 +442,7 @@ impl Checker {
     /// the grpd₁ datum (c_C, d_C) of an object at a use: its entries when C
     /// is a variable of the context that carries them; from its `Trunc(C, n)`
     /// entries at n = −2, −1 (sheet §9, "C also has the grpd_{max(n+1,1)}
-    /// datum"); otherwise Inv(ev₁) by whatever route builds it (at n = 0 and
-    /// for a former none does yet, and the use is refused: S94)
+    /// datum"); otherwise Inv(ev₁) by whatever route builds it
     pub(crate) fn grpd1_datum_of(&mut self, c: TmId) -> R<(TmId, TmId)> {
         if let Some(x) = self.grpd1_any(c) {
             return Ok(x);

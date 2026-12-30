@@ -195,7 +195,7 @@ Let Π be a planar pasting context with labelled cells, and Π₀ the context wi
 
 A plain statement reads the same in (P) and in (M). **Conservative** means: a plain A over Γ has a term in one kernel iff it has a term in the other. The term may use everything.
 
-Let **(M_e)** be (M) with evidence displayed in every term that depends on it (t⁻ˡ(e) and not t⁻ˡ), one evidence form per clause, and projections that do not compute. This is the merged judgment of `gap-marks-and-one-judgment.md` §2 with the separate projections of S92. (M_e) and (M) differ in the terms and prove the same marks.
+Let **(M_e)** be (M) with evidence displayed in every term that depends on it (t⁻ˡ(e) and not t⁻ˡ), one evidence form per clause, and projections that do not compute. This is the merged judgment of `archive/gap-marks-and-one-judgment.md` §2 with the separate projections of S92. (M_e) and (M) differ in the terms and prove the same marks.
 
 ### 5.2 Between (P) and (M_e)
 

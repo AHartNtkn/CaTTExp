@@ -1,6 +1,5 @@
-//! Rebuild item 4, slice 2: limits whose diagram has lax arrows, as the
+//! Limits whose diagram has lax arrows, as the
 //! sheet's cone L := Last{ (W : *) (a_v : W -> A_v) … (r_f : a_y -> comp(a_x, θ_f)) … }
-//! (notes/checker-lim-mu-retirement.md, "Slice 2").
 //!
 //! pi, Lam and β at a vertex are those of a discrete cone (cone.rs). β at
 //! an arrow f : x → y,
@@ -18,7 +17,7 @@ use crate::syntax::*;
 impl Checker {
     /// a last signature W, legs a_v : W → A_v, and at least one cell entry
     /// a_y → a_x ; θ between earlier legs (the cone of a diagram with lax
-    /// arrows, slice 2)
+    /// arrows)
     pub(crate) fn is_arrow_cone(&mut self, b: BrepId) -> bool {
         let Brep::Sig(true, es, _, st) = self.st.breps.get(b).clone() else { return false };
         let mut thetas = vec![];
@@ -529,7 +528,7 @@ impl Checker {
     }
 
     /// from Z : w ; |K(k′_x)⁻¹| ≡ |k′_y⁻¹| ; (1 ◃ c_j) and L_v : k′_v ≡ λ ; e_v⁻¹,
-    /// the old β at the arrow: comp3(w, assoc(k, υ_x, θ), |e_x| ▹ θ) ≡ |e_y| ; c_j,
+    /// β at the arrow: comp3(w, assoc(k, υ_x, θ), |e_x| ▹ θ) ≡ |e_y| ; c_j,
     /// by generic steps (associativity and whiskering of ≡ for 2-cells) and
     /// two heads E1, E2 whose contexts contract to pasting contexts
     #[allow(clippy::too_many_arguments)]
@@ -745,7 +744,7 @@ impl Checker {
         self.coh_at(hd, vec![v, a, f, c, e, ky, ly, s, cj])
     }
 
-    // ---- uniqueness into a cone with arrows (slice 2, step 2, point 3)
+    // ---- uniqueness into a cone with arrows
 
     /// hom data for the generic 2-cell heads: P, Q and the map type
     fn acu_hom(ck: &mut Checker, gn: &mut crate::grpd::Gen) -> TyId {
@@ -1311,7 +1310,7 @@ impl Checker {
         self.coh_at(hd, vec![p, q, x, y, w])
     }
 
-    // ---- slice 2, step 2: 2-cells out of T := First{ (X : *) (m : (W⃗ ▸ X)) }
+    // ---- 2-cells out of T := First{ (X : *) (m : (W⃗ ▸ X)) }
 
     /// T := First{ (X : *) (m : (W⃗ ▸ X)) }, its carrier and υ_m
     pub(crate) fn ac_tsig(&mut self, ws: &[TmId]) -> R<(BrepId, TmId, TmId)> {
@@ -1478,7 +1477,7 @@ impl Checker {
         Ok(u)
     }
 
-    /// Tk, T's analogue of slice 0's Lk: for tu := ac_tuniq(tb, τ, h₀, H),
+    /// Tk, T's analogue of cone.rs's Lk: for tu := ac_tuniq(tb, τ, h₀, H),
     /// etr((tu ▹ υ_m)⁻¹, β_τ) ≡ H with β_τ : [τ] ∘ υ_m ≡ e T's β at m;
     /// by (unit) at the type of that ≡, with (unit-β) and L1t at the lift
     pub(crate) fn ac_tlk(&mut self, tb: BrepId, tu: TmId) -> R<TmId> {

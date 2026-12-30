@@ -1,8 +1,7 @@
-//! Rebuild item 4, slice 0 (`notes/checker-lim-mu-retirement.md`): the
-//! old cone formers as the sheet's terms, for a last signature whose
+//! `pi`, `Lam`, `beta` and `eta` as the sheet's terms, for a last signature whose
 //! entries after the carrier W are operations a_j : W → A_j (a discrete
 //! cone). Every cell here is (lift), (unit), (nat), (nat-β) or a
-//! coherence; no label is read.
+//! coherence.
 //!
 //! ```text
 //! det_j(σ, τ, h)   : (1 ; σ_j)⟨h⟩ ≡ 1 ; σ_j        (nat) at C′ := (p⟨k⟩ ≡ p), from (nat-β)
@@ -48,7 +47,7 @@ impl Checker {
     /// the targets A_j of a discrete cone, or None
     pub(crate) fn cone_legs(&self, b: BrepId) -> Option<Vec<TmId>> {
         let legs = self.cone_legs_raw(b)?;
-        // review A-2 (slice 2): a leg's target is over Γ
+        // review A-2: a leg's target is over Γ
         if legs.iter().any(|&a| self.bvar_free_ro(a)) {
             return None;
         }
@@ -417,7 +416,7 @@ impl Checker {
     }
 
     // ---------------------------------------------------------------
-    // (lift→) for a cone (slice 0): an arrow [c⃗] → [c⃗′] from legs
+    // (lift→) for a cone: an arrow [c⃗] → [c⃗′] from legs
     // m_j : c_j → c′_j, through (lift) in the multimaps (V, I ▸ –)
     //
     //   p_j := [c_j, c′_j, m_j] : (V, I ▸ A_j)                (arrow), j = 0

@@ -107,8 +107,12 @@ pub struct RExport {
     /// lift has the types of its arguments
     met: HashMap<TmId, Rc<[VarId]>>,
     /// The line of a term, by the places of the variables in `met`, counted
-    /// from the innermost one, and the gap of the scope. It is kept for all items
-    placed: HashMap<(TmId, Option<usize>, Vec<usize>), Line>,
+    /// from the innermost one, the gap of the scope, and the grpd₁ data of the
+    /// item, from which Inv of a variable is written. It is kept for all items
+    placed: HashMap<(TmId, Option<usize>, Vec<usize>, usize), Line>,
+    /// the number of the grpd₁ data that an item has, and that of this item
+    data: HashMap<Vec<(VarId, TmId, TmId)>, usize>,
+    datum: usize,
     /// The number of a scope: the scope before its last variable, that variable
     /// and its number of objects, or the gap that is set. Equal numbers are
     /// equal scopes
@@ -150,6 +154,7 @@ impl RExport {
         self.sigs.clear();
         self.binders.clear();
         self.placed.clear();
+        self.data.clear();
         self.met.clear();
         self.chain.clear();
         self.heads.clear();
@@ -168,7 +173,8 @@ impl RExport {
         i
     }
 
-    /// the empty scope, or `sc` with another gap
+    /// `sc` with another gap. The empty scope has the number 0, so all contexts
+    /// with one gap start with one number, and `push` tells them apart
     fn with_gap(&mut self, sc: Scope, gap: Option<usize>) -> Scope {
         let id = self.step(sc.id, VarId::MAX, gap.map_or(0, |g| g + 1));
         Scope { id, gap, ..sc }
@@ -677,7 +683,7 @@ impl RExport {
                 }
             }
         }
-        let key = at.map(|at| (t, sc.gap, at));
+        let key = at.map(|at| (t, sc.gap, at, self.datum));
         if let Some(&l) = key.as_ref().and_then(|k| self.placed.get(k)) {
             self.memo.insert((sc.id, sc.size, t), l);
             return self.again(l);
@@ -1086,6 +1092,10 @@ impl RExport {
         self.memo.clear();
         self.bound.clear();
         self.sigs.clear();
+        let mut data: Vec<_> = ck.grpd_datum.iter().map(|(&v, &(c, d))| (v, c, d)).collect();
+        data.sort_unstable();
+        let k = self.data.len();
+        self.datum = *self.data.entry(data).or_insert(k);
         let mut sc = self.with_gap(Scope::default(), None);
         let mut tys = vec![];
         self.labels = false;

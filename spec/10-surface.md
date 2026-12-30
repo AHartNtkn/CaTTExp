@@ -38,7 +38,7 @@ Take functors F₁ : C → D, F₂ : D → E and F₃ : E → F, and a lemma abo
 **What strictness does not cover, and is the same under either option.**
 - Interchange, also with an invertible factor, is never ≈. Where it is needed, the report names the gap, and the user writes the cell or a hole `?`. Interchange across objects cannot be strict (`notes/surface-conservativity.md`, Proposition 4.6).
 - Inverse laws such as c · c⁻¹ ≡ refl are not ≈. The cell is inserted as one coherence.
-- An index with variables of dimension 5 or more may have no literal member. Then it is refused, and the user writes the comparison cell (`notes/surface-faithfulness.md` §1.1). Below dimension 5 this cannot happen.
+- An index with variables of dimension 5 or more may have no literal member, that is, no kernel index with the same values (`notes/surface-faithfulness.md` §1.1). Then the elaborator does what insertion would do. By Theorem F≡ it inserts comparison cells of type ≡ into the boundaries, and the index is accepted. It is not merged with the indexes that are ≈ to it, so two such limits are two objects, and the elaborator inserts the map between them where one is used for the other. The user writes nothing, and sees that map. Below dimension 5 this cannot happen.
 
 **Holes, fills and matching.**
 - A gap between ≈ ends is not a hole, and no fill is involved. So Q9.4's automatic fill at holes whose ends have one normal form is this rule.
@@ -49,7 +49,7 @@ Take functors F₁ : C → D, F₂ : D → E and F₃ : E → F, and a lemma abo
 
 | | strictness, always on | insertion only |
 |---|---|---|
-| x : V → Pb(p, f ; (g ; q)) used at V → Pb(p, (f ; g) ; q) | accepted. One object | accepted. The term shown is x ; e, with a map e between two objects |
+| x : V → Pb(p, f ; (g ; q)) used at V → Pb(p, (f ; g) ; q) | accepted. One object (through dimension 4. From dimension 5, possibly two objects with an inserted map, as under insertion) | accepted. The term shown is x ; e, with a map e between two objects |
 | two proofs that meet at those two objects | compose. Nothing is shown | compose through e, which later goals mention |
 | twice((f ; g) ; h) ≡ twice(f ; (g ; h)) as a goal | `refl` | needs a cell, and `?` fills it |
 | goals after such a step | printed in one bracketing | contain the inserted associators |

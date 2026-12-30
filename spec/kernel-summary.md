@@ -426,7 +426,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §7: Fib(X), and descent | yes, as (lift) into a carrier over ⋆ |
 | §8: carriers over ⋆, terms U(Ψ) of ⋆, Core, universes | yes |
 | §8: "full" as two entries | yes, over an object and over ⋆ |
-| §8: Img; (img) and (fill) | Img is defined; for the two symbols it has a rule for full subobjects |
+| §8: Img; (img) and (fill) | yes |
 | §9: `trunc n` | n ≤ 1: the datum (s, ε), a declared one or one it builds (T-cum, T-lim) or finds among registered terms |
 | §10: opaque definitions | yes |
 

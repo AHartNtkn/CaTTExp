@@ -18,6 +18,9 @@ let configured_side_fuel () = match Sys.getenv_opt "SIDE_FUEL" with
 let same : (ty -> ty -> bool) ref = ref (fun a b -> fst (shared a) = fst (shared b))
 let known : (int, unit) Hashtbl.t = Hashtbl.create 100000
 let known_budget = ref None
+(* the opaque definitions (§10), the earliest one first. replay.ml adds one when it has been checked over those before it. What holds over
+   some definitions holds over more of them, so the memory stays *)
+let definitions : opaque list ref = ref []
 (* Weakening. If t and A do not use the last m entries of Γ, then Γ ⊢ t : A is checked in the shorter context, and Γ itself is checked
    as a context. So a term is checked once and not again in every context where it is used. That a judgment holds in a longer context
    is taken for granted here *)
@@ -44,7 +47,7 @@ let run ~side_fuel (j : judgment) : unit =
       | J_ty (g, Star) -> run (J_ctx g)
       | J_ty (g, Maps (xs, z)) -> run (J_ctx g); List.iter (fun x -> run (J_tm (g, x, Star))) (z :: xs)
       | J_ty (g, Cell (k, n, b, t, u)) -> List.iter run [J_ty (g, b); J_tm (g, t, b); J_tm (g, u, b); J_side (S_gap (k, n, b))]
-      | J_tm (g, t, a) -> (match rule_tm [] g t with None -> raise (Bad (No_rule j))
+      | J_tm (g, t, a) -> (match rule_tm !definitions g t with None -> raise (Bad (No_rule j))
          | Some (ps, b) -> if not (!same a b) then raise (Bad (Other_type (t, b, a))); List.iter run ps)
       | J_args (g, s, d) -> (match subst_ok g s d with None -> raise (Bad (No_rule j))
           | Some ps -> List.iter run ps)

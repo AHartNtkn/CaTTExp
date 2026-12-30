@@ -1,7 +1,7 @@
 (* Ordinary declarations over any prefix covered by the shared invariant. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import BasedSignatureFormation CheckedSignaturePrefixes ElMorphismPrefixFormation
+From CaTTExp.Facts Require Import BasedOrdinaryFormation BasedSignatureFormation CheckedSignaturePrefixes ElMorphismPrefixFormation
   LiftComponentSubstitution MorphismTelescopeFormation OrdinaryCutEntryFormation RecordedMotivePlacement RecordedSignatureSyntax RuleWidths
   StructuredCutPredecessors SubstitutionJudgment.
 Import ListNotations.
@@ -62,33 +62,33 @@ Proof.
     + unfold D. now apply checked_suffix_morphisms_weaken.
 Qed.
 
-Theorem ordinary_field_head_from_placement es A R :
-  all_entries AnySignature [] [] None (field A R :: es) ->
+Theorem ordinary_field_head_from_placement es A R {bz} :
+  all_entries AnySignature [] [] bz (field A R :: es) ->
   ordinary_based_head es (field A R).
 Proof.
   intro placed.
-  assert (field_ok : entry_ok AnySignature [] [] None es (field A R)) by now inversion placed.
+  assert (field_ok : entry_ok AnySignature [] [] bz es (field A R)) by now inversion placed.
   assert (maps : of_maps A) by now inversion field_ok.
   assert (records : Forall2 (recorded es) (fst (base_type A)) R) by now inversion field_ok.
-  assert (endpoints : between AnySignature [] [] None es (fst (base_type A)) (snd (base_type A))).
+  assert (endpoints : between AnySignature [] [] bz es (fst (base_type A)) (snd (base_type A))).
   { now inversion field_ok. }
-  assert (covariance : Forall (cov es [] None) (fst (base_type A)) /\ cov es [] None (snd (base_type A))).
+  assert (covariance : Forall (cov es [] bz) (fst (base_type A)) /\ cov es [] bz (snd (base_type A))).
   { inversion endpoints; subst; try discriminate. now rewrite app_nil_r in *. }
-  destruct covariance as [inputs target]. apply ordinary_head_field; [exact maps| |exact target].
+  destruct covariance as [inputs target]. apply ordinary_head_field; [exact maps| |exact (covariance_without_base es bz _ target)].
   clear -records inputs.
   revert inputs. induction records as [|X r Xs Rs record rest IH]; intro inputs.
   - constructor.
   - constructor.
-    + exact (operation_source_from_covariance es X r (Forall_inv inputs) record).
+    + exact (operation_source_from_covariance es X r (covariance_without_base es bz X (Forall_inv inputs)) record).
     + exact (IH (Forall_inv_tail inputs)).
 Qed.
 
-Lemma ordinary_over_head_from_placement es A R w :
-  all_entries AnySignature [] [] None (over w :: field A R :: es) ->
+Lemma ordinary_over_head_from_placement es A R w {bz} :
+  all_entries AnySignature [] [] bz (over w :: field A R :: es) ->
   ordinary_based_head (field A R :: es) (over w).
 Proof.
   intro placed.
-  assert (field_placed : all_entries AnySignature [] [] None (field A R :: es)) by now inversion placed.
+  assert (field_placed : all_entries AnySignature [] [] bz (field A R :: es)) by now inversion placed.
   pose proof (ordinary_field_head_from_placement es A R field_placed) as head.
   inversion head; subst. now apply ordinary_head_over.
 Qed.

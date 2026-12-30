@@ -6,6 +6,7 @@ From CaTTExp.Derived Require Import GroupoidFibration GroupoidFibrationData.
 From CaTTExp.Facts Require Import StructuralStatementProofs UniqueTypes.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeContext.
 From CaTTExp.Facts Require Import BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation OpaqueConservativity.
+From CaTTExp.Facts Require Import OrdinaryLastLiftFormation ResultTypeFormation TermFormation.
 
 Definition proof_Thm1 : Statements.Thm1 := StructuralStatementProofs.renaming_and_weakening.
 Print Assumptions proof_Thm1.
@@ -18,6 +19,27 @@ Print Assumptions proof_Thm3.
 
 Definition proof_Thm5 : Statements.Thm5 := UniqueTypes.unique_types.
 Print Assumptions proof_Thm5.
+
+Definition proof_Thm6_1 : Statements.Thm6_1 :=
+  conj TermFormation.generator_rule_formation ResultTypeFormation.lift_rule_formation.
+Print Assumptions proof_Thm6_1.
+
+Definition proof_Thm6_2 : Statements.Thm6_2 :=
+  OrdinaryLastLiftFormation.morphism_component_type_formation.
+Print Assumptions proof_Thm6_2.
+
+Definition proof_Thm6_3 : Statements.Thm6_3 :=
+  conj ResultTypeFormation.morphism_identity_formation OrdinaryLastLiftFormation.lift_points_formation.
+Print Assumptions proof_Thm6_3.
+
+Definition proof_Thm6_4 : Statements.Thm6_4 := ResultTypeFormation.telescope_formation.
+Print Assumptions proof_Thm6_4.
+
+Definition proof_Thm6_result_types : Statements.Thm6_result_types := ResultTypeFormation.term_rule_formation.
+Print Assumptions proof_Thm6_result_types.
+
+Definition proof_Thm4_term : Statements.Thm4_term := ResultTypeFormation.term_presupposition.
+Print Assumptions proof_Thm4_term.
 
 Definition proof_Thm6_arrow : Statements.Thm6_arrow :=
   conj ArrowFormation.arrow_tensor_formation
@@ -49,6 +71,15 @@ Print Assumptions proof_Thm6_fill.
 
 Definition proof_Thm6_6 : Statements.Thm6_6 := KernelSymbolFormation.kernel_symbols_formation.
 Print Assumptions proof_Thm6_6.
+
+Definition proof_Thm6 : Statements.Thm6 :=
+  conj proof_Thm6_result_types
+  (conj proof_Thm6_1
+  (conj proof_Thm6_2
+  (conj proof_Thm6_3
+  (conj proof_Thm6_4
+  (conj proof_Thm6_arrow proof_Thm6_6))))).
+Print Assumptions proof_Thm6.
 
 Definition proof_Thm7 : Statements.Thm7 := StructuralStatementProofs.contraction_no_choices.
 Print Assumptions proof_Thm7.

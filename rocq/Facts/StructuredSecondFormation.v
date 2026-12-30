@@ -52,10 +52,10 @@ Proof.
   now apply arguments_ext_iff in tail.
 Qed.
 
-Theorem checked_full_structured_second_component Σ Γ d es e Z P r σ τ h :
+Theorem checked_full_structured_second_component Σ Γ d es e Z P r σ τ h {bz} :
   definitions_ok Σ -> any_signature (Sg d (e :: es)) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
-  all_entries AnySignature [] [] None (e :: es) ->
+  all_entries AnySignature [] [] bz (e :: es) ->
   value_entry e -> mor_size e = 2 -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
@@ -75,8 +75,8 @@ Proof.
     frame morphism identity actual generic.
   set (A := part_ty es e 1). set (Z1 := wk 1 Z). set (P1 := wk_sg 1 P).
   set (w := structure Z1 P1).
-  assert (row : entry_ok AnySignature [] [] None es e) by now inversion placed.
-  assert (cut_placed : all_entries AnySignature [] [] None D).
+  assert (row : entry_ok AnySignature [] [] bz es e) by now inversion placed.
+  assert (cut_placed : all_entries AnySignature [] [] bz D).
   { unfold D. cbn [cut]. inversion placed; subst. constructor; [assumption|now apply first_part_entry_ok]. }
   assert (bound : mor_size e <= 2) by lia.
   assert (inside : 1 < mor_size e) by lia.
@@ -111,17 +111,17 @@ Proof.
   }
   assert (noncarrier : e <> carrier) by (intro impossible; subst e; contradiction).
   pose proof (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d _ checked any premises) as [scope ctx].
-  destruct (ordinary_component_sources_scoped (length Γ) AnySignature d es e 1 None
+  destruct (ordinary_component_sources_scoped (length Γ) AnySignature d es e 1 bz
     noncarrier bound inside placed scope ctx) as (_ & _ & _ & _ & scoped).
   rewrite second_sources in scoped. fold D in scoped.
   pose proof (Forall_inv scoped) as w_scope.
   assert (record : recorded D (gen P1 0) (Some r)).
   { destruct w_scope as (_ & observed & _). exact observed. }
-  destruct (StructuredValueInputs.placed_initial_structured_value None es e Z P r shape row sources)
+  destruct (StructuredValueInputs.placed_initial_structured_value bz es e Z P r shape row sources)
     as [value _].
   assert (valueD : star_term D [] None w).
   {
-    pose proof (star_term_after_prefix [first_part e] es _ value) as shift.
+    pose proof (star_term_after_prefix [first_part e] es _ (structured_value_without_outer_base es bz Z P value)) as shift.
     assert (head_width : entry_size (first_part e) = 1)
       by (destruct e; cbn [value_entry mor_size] in shape, full; try contradiction; try discriminate; reflexivity).
     cbn [total app] in shift. rewrite head_width in shift. exact shift.

@@ -1,7 +1,7 @@
 (* The first component of a value-bearing row has a covariant target. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import BasedSourceActions PartSourceArity PlacesAmbientFamilies PlacesAmbientSyntax SignaturePrefixes
+From CaTTExp.Facts Require Import BasedOrdinaryFormation BasedSourceActions PartSourceArity PlacesAmbientFamilies PlacesAmbientSyntax SignaturePrefixes
   SourceMap SourceSubstitution StructuredValueInputs.
 Import ListNotations.
 
@@ -88,8 +88,8 @@ Proof.
   cbn [fold_left]. apply IH. now rewrite eqT_base.
 Qed.
 
-Theorem initial_value_row_target_covariant es e :
-  entry_ok AnySignature [] [] None es e -> value_entry e ->
+Theorem initial_value_row_target_covariant es e {bz} :
+  entry_ok AnySignature [] [] bz es e -> value_entry e ->
   cov es [] None (snd (base_type (part_ty es e 0))).
 Proof.
   intros placed value.
@@ -100,11 +100,11 @@ Proof.
     change (cov es [] None (fam_total (wk_fam 0 (match el_of es X with Some F => F | None => no_fam end)))).
     rewrite lookup. now apply el_target_covariant with X.
   - rewrite <- first_part_type. cbn [first_part part_ty].
-    now rewrite star_first_value_target.
+    rewrite star_first_value_target. now apply (covariance_without_base es bz).
   - cbn [part_ty]. destruct (declared es) as [[A R] o] eqn:syntax.
     match goal with declaration : A = _ /\ _ |- _ => destruct declaration as [-> lookup] end.
     unfold target_fam. cbn [base_type snd target_of view output].
     change (cov es [] None (fam_total (wk_fam 0 (match el_of es X with Some F => F | None => no_fam end)))).
     rewrite lookup. now apply el_target_covariant with X.
-  - cbn [part_ty]. now rewrite star_first_value_target.
+  - cbn [part_ty]. rewrite star_first_value_target. now apply (covariance_without_base es bz).
 Qed.

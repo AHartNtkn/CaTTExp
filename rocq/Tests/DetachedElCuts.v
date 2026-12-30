@@ -2,10 +2,10 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Places.
 From CaTTExp.Facts Require Import BasedSignatureFormation BasedSignatureInterleaving LastCommaCovariance
-  MorphismTelescopeFormation PasteSubstitution PlacesAmbientOrdinaryComma RecordedMotivePlacement
+  MorphismTelescopeFormation OrdinaryLastLiftFormation PasteSubstitution PlacesAmbientOrdinaryComma RecordedMotivePlacement
   RecordedSignatureSyntax RelativePlaceLookup RelativePlacementFrame RelativePlacementTransport
   RelativePlacementViews SignatureContextSubstitution SliceProjectionSteps SourceSubstitution
-  StructuredLiftFormation StructuredSignatureFormation.
+  StructuredCutPredecessors StructuredSignatureFormation.
 Import ListNotations.
 
 Local Definition earlier := [el Cocart After; carrier].
@@ -68,7 +68,8 @@ Example checked_morphism_across_an_el_cut Σ :
   definitions_ok Σ -> checked_signature_morphism_formation Σ First (declaration :: whole).
 Proof.
   intro checked.
-  exact (baseless_placed_signature_morphism_formation Σ First _ checked declaration_placed).
+  apply checked_suffix_morphisms_at_signature.
+  exact (placed_signature_checked_suffixes Σ First _ checked declaration_placed).
 Qed.
 
 (* Raw replacement cannot drop a companion while keeping its carrier. *)
@@ -161,8 +162,7 @@ Example checked_morphism_at_split_projection Σ Γ s T δ :
   derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
 Proof.
   intros checked contraction.
-  exact (baseless_placed_mor_contraction_formation Σ Γ First whole s T δ
-    checked (whole_placed AnySignature (or_intror eq_refl)) contraction).
+  exact (placed_signature_mor_contraction_formation Σ Γ First whole s T δ checked contraction).
 Qed.
 
 Example checked_lift_at_split_projection Σ Γ s T δ :
@@ -170,8 +170,7 @@ Example checked_lift_at_split_projection Σ Γ s T δ :
   derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
 Proof.
   intros checked contraction.
-  exact (baseless_first_lift_contraction_formation Σ Γ whole s T δ
-    checked (whole_placed FirstOnly (or_introl eq_refl)) contraction).
+  exact (lift_contraction_formation Σ Γ First whole s T δ checked contraction).
 Qed.
 End SplitProjectionCuts.
 
@@ -248,6 +247,7 @@ Example split_el_field_morphism Σ :
   definitions_ok Σ -> checked_signature_morphism_formation Σ First (declaration :: prefix).
 Proof.
   intro checked.
-  exact (baseless_placed_signature_morphism_formation Σ First _ checked split_el_field_placed).
+  apply checked_suffix_morphisms_at_signature.
+  exact (placed_signature_checked_suffixes Σ First _ checked split_el_field_placed).
 Qed.
 End SplitElRetainedPull.

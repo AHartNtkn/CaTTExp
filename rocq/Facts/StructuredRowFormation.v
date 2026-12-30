@@ -44,7 +44,6 @@ Local Lemma initial_structured_component_from_generic_plug Σ Γ d es e Z P r σ
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  detached_without_el (source_later es r) ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
   let A := part_ty es e 0 in
@@ -67,7 +66,7 @@ Local Lemma initial_structured_component_from_generic_plug Σ Γ d es e Z P r σ
   derivable Σ (j_ty Γ (comp_ty d es e 0 σ τ h ones)) /\
   derivable Σ (j_tm Γ (one_comp d es e 0 σ ones) (comp_ty d es e 0 σ σ ones ones)).
 Proof.
-  intros checked any premises placed rows source_exact cut_allowed σ_typed τ_typed
+  intros checked any premises placed rows source_exact σ_typed τ_typed
     A s t U ones Δ m n V earlier a s0 Q F frame morphism identity cut_frame cut_frames cut_identity generic.
   assert (positive : 0 < entry_size e).
   { clear -rows.
@@ -104,9 +103,9 @@ Proof.
   assert (row : entry_ok AnySignature [] [] None es e) by now inversion placed.
   pose proof (covariance_after_morphism_dummies es _ (initial_value_row_target_covariant es e row rows)) as covariance.
   destruct (checked_initial_structured_action_at_record Σ Γ d es e Z P r s t h checked any premises
-    placed rows source_exact cut_allowed ss tt morphism cut_frame cut_frames cut_identity) as (f & action & f_typed).
+    placed rows source_exact ss tt morphism cut_frame cut_frames cut_identity) as (f & action & f_typed).
   destruct (checked_initial_structured_action_at_record Σ Γ d es e Z P r s s ones checked any premises
-    placed rows source_exact cut_allowed ss ss identity cut_frame cut_frames cut_identity) as (g & act_one & g_typed).
+    placed rows source_exact ss ss identity cut_frame cut_frames cut_identity) as (g & act_one & g_typed).
   fold U ones in action, act_one.
   pose proof (substitute_relative_term Σ Γ (sg_ctx es) s (gen P 0) star checked ss total) as total_s.
   assert (actual_action : typed_input_plugs Σ Γ (inputs (view (sub_ty (at_ t) A)))
@@ -153,7 +152,6 @@ Theorem checked_initial_structured_component Σ Γ d es e Z P r σ τ h :
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  detached_without_el (source_later es r) ->
   derivable Σ (j_args Γ σ (sg_ctx (e :: es))) ->
   derivable Σ (j_args Γ τ (sg_ctx (e :: es))) ->
   let s := skipn (entry_size e) σ in let t := skipn (entry_size e) τ in
@@ -167,7 +165,7 @@ Theorem checked_initial_structured_component Σ Γ d es e Z P r σ τ h :
   derivable Σ (j_ty Γ (comp_ty d es e 0 σ τ h ones)) /\
   derivable Σ (j_tm Γ (one_comp d es e 0 σ ones) (comp_ty d es e 0 σ σ ones ones)).
 Proof.
-  intros checked any premises placed shape source_exact cut_allowed σ_typed τ_typed
+  intros checked any premises placed shape source_exact σ_typed τ_typed
     s t U ones Δ k frame morphism identity actual generic.
   destruct actual as [cut_frame [cut_frames cut_identity]].
   destruct generic as [weak_frame [weak_frames weak_identity]].
@@ -179,8 +177,8 @@ Proof.
     cbn [total app] in suffix. rewrite Nat.add_0_r in suffix. now rewrite suffix in tail.
   }
   pose proof (checked_initial_structured_frame_plugs Σ Γ d es e Z P r s checked any premises
-    placed shape source_exact cut_allowed s_typed frame weak_frame weak_frames weak_identity) as plugs.
+    placed shape source_exact s_typed frame weak_frame weak_frames weak_identity) as plugs.
   exact (initial_structured_component_from_generic_plug Σ Γ d es e Z P r σ τ h
-    checked any premises placed shape source_exact cut_allowed σ_typed τ_typed
+    checked any premises placed shape source_exact σ_typed τ_typed
     frame morphism identity cut_frame cut_frames cut_identity plugs).
 Qed.

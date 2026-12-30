@@ -134,6 +134,7 @@ Facts/MorphismCheckedAtomScope.v
 Facts/MorphismComponentScope.v
 Facts/PartSourceArity.v
 Facts/PartSourceScope.v
+Facts/RecordedMorphismSources.v
 Facts/TypingScope.v
 Facts/TypedSubstitutionLaws.v
 Facts/ContractionIdentity.v
@@ -392,7 +393,6 @@ Facts/StructuredRowFramePlugs.v
 Facts/StructuredRowFormation.v
 Facts/StructuredSecondTargets.v
 Facts/OverCellFormation.v
-Facts/RecordedAmbientMotive.v
 Facts/ResidualContractionRuleRank.v
 Facts/OverCellTransportBase.v
 Facts/OverCellPlacement.v
@@ -401,6 +401,16 @@ Facts/PointContractionRuleRank.v
 Facts/BaselessValueSourceFormation.v
 Facts/BaselessValueRowFormation.v
 Facts/OrderedCheckerRank.v
+Facts/ArrowBoundaryRank.v
+Facts/ArrowCompositionRank.v
+Facts/ArrowEndpointRank.v
+Facts/ArrowMoveContextRank.v
+Facts/ArrowEndPartRank.v
+Facts/ArrowTensorRank.v
+Facts/ArrowMoveRank.v
+Facts/ArrowContractionRuleRank.v
+Facts/MorphismPrefixRank.v
+Facts/LiftContractionRuleRank.v
 Facts/FullStarRank.v
 Facts/BasedSignatureInterleaving.v
 Facts/FullValueRank.v
@@ -420,8 +430,12 @@ Facts/StructuredHiddenPlacement.v
 Facts/StructuredBaseGenericAction.v
 Facts/StructuredRecordedAction.v
 Facts/RelativePlaceLookup.v
+Facts/RelativeElAtCut.v
 Facts/RelativePlacementFrame.v
 Facts/RelativePlacementViews.v
+Facts/RelativePlacementSupport.v
+Facts/RelativeProjectionSupport.v
+Facts/RelativeElFamily.v
 Facts/RelativePlacementTransport.v
 Facts/TypedLastStarCovariance.v
 Facts/TypedLastRecordedSources.v
@@ -432,6 +446,7 @@ Facts/RecordedSignatureFormation.v
 Facts/AmbientSignatureFormation.v
 Facts/AmbientLiftFormation.v
 Facts/TypedLastOperationFormation.v
+Facts/OrdinaryLastLiftFormation.v
 Facts/TypedFirstOperationFormation.v
 Facts/TypedSignaturePremises.v
 Facts/MorphismContextSubstitution.v

@@ -3,7 +3,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import PlacesAmbientFamilies PlacesAmbientFrame PlacesAmbientSyntax
-  RelativePlaceLookup SourceMap SourceSubstitution StructureSourceSubstitution Substitution.
+  RelativeElAtCut RelativePlaceLookup SourceMap SourceSubstitution StructureSourceSubstitution Substitution.
 Import ListNotations.
 
 Definition replace_variables removed pad i :=
@@ -98,17 +98,6 @@ Proof.
       now apply is_place_at_suffix.
 Qed.
 
-Lemma detached_prefix_substituted f es :
-  detached_prefix es -> detached_prefix (substitute_entries f es).
-Proof.
-  induction es as [|e es IH]; intros safe; [exact I|].
-  rewrite substitute_entries_cons. destruct es as [|a es].
-  - destruct e; exact safe.
-  - apply (Logic.proj2 (detached_prefix_nonempty_suffix [_]
-      (substitute_entries f (a :: es)) ltac:(rewrite substitute_entries_cons; discriminate))).
-    apply IH. exact (Logic.proj1 (detached_prefix_nonempty_suffix [e] (a :: es) ltac:(discriminate)) safe).
-Qed.
-
 Local Lemma wk_fam_add a b F : wk_fam a (wk_fam b F) = wk_fam (a + b) F.
 Proof.
   destruct F as [v s G|w].
@@ -133,65 +122,75 @@ Proof.
     apply StructureSourceSubstitution.sub_value_comp. apply replace_variables_at_suffix.
 Qed.
 
-Lemma replacement_preserves_el_at_retained_index before removed pad after i F :
-  detached_prefix before -> detached_prefix removed -> detached_prefix pad ->
-  (i < total entry_size before \/ total entry_size before + total entry_size removed <= i) ->
-  el_of (before ++ removed ++ after) i = Some F ->
-  exists j, replacement_sub before removed pad i = var j /\
-    el_of (replaced_view before removed pad after) j = Some (sub_fam (replacement_sub before removed pad) F).
+Local Lemma replacement_el_in_earlier_suffix before removed pad after j G :
+  el_of after j = Some G ->
+  let i := total entry_size before + total entry_size removed + j in
+  let F := wk_fam (total entry_size before + total entry_size removed) G in
+  exists k, replacement_sub before removed pad i = var k /\
+    el_of (replaced_view before removed pad after) k = Some (sub_fam (replacement_sub before removed pad) F).
 Proof.
-  intros safe band_detached pad_safe retained found. unfold replaced_view.
+  intros found i F. unfold i, F, replaced_view.
   set (newer := substitute_entries (replace_variables removed pad) before).
   assert (width : total entry_size newer = total entry_size before) by apply substitute_entries_size.
-  destruct (Nat.lt_ge_cases i (total entry_size before)) as [within|past].
-  - rewrite el_of_before_suffix in found by exact within.
+  rewrite replacement_sub_at_suffix. eexists. split; [reflexivity|].
+  rewrite app_assoc.
+  replace (total entry_size before + total entry_size pad + j)
+    with (total entry_size (newer ++ pad) + j) by now rewrite total_entry_size_app, width.
+  rewrite (el_of_shifted_present (newer ++ pad) after j G found). f_equal.
+  rewrite total_entry_size_app, width,
+    <- (wk_fam_add (total entry_size before) (total entry_size removed)).
+  unfold replacement_sub.
+  now rewrite sub_wk_family, sub_weakened_family_at_suffix, wk_fam_add.
+Qed.
+
+Theorem replacement_el_at_a_surviving_total before removed pad after i F j :
+  detached_prefix before -> el_of (before ++ removed ++ after) i = Some F ->
+  fam_total F = var j ->
+  (exists a, replacement_sub before removed pad j = var a) ->
+  exists k, replacement_sub before removed pad i = var k /\
+    el_of (replaced_view before removed pad after) k = Some (sub_fam (replacement_sub before removed pad) F).
+Proof.
+  intros safe found total_eq [a kept].
+  set (b := total entry_size before) in *.
+  set (m := total entry_size removed) in *.
+  destruct (Nat.lt_ge_cases i b) as [newest|older].
+  - rewrite el_of_before_suffix in found by exact newest.
     exists i. split; [now apply replacement_sub_at_prefix|].
-    rewrite el_of_before_suffix by now rewrite width.
-    unfold newer. rewrite el_of_substituted_entries.
-    destruct (protected_el_substitution (replace_variables removed pad) before i F found)
-      as [_ kept]. unfold replacement_sub. now rewrite kept.
-  - destruct (Nat.lt_ge_cases i (total entry_size before + total entry_size removed)) as [inside|outside].
-    + lia.
-    + set (j := i - (total entry_size before + total entry_size removed)).
-      replace i with (total entry_size before + total entry_size removed + j) in found |- * by (unfold j; lia).
-      rewrite replacement_sub_at_suffix. eexists. split; [reflexivity|].
-      rewrite app_assoc in found |- *.
-      replace (total entry_size before + total entry_size removed + j)
-        with (total entry_size (before ++ removed) + j) in found by now rewrite total_entry_size_app.
-      rewrite el_of_at_detached_suffix in found
-        by (apply detached_prefix_append; [exact safe|exact band_detached]).
-      destruct (el_of after j) as [G|] eqn:family; [|discriminate].
-      injection found as <-.
-      replace (total entry_size before + total entry_size pad + j)
-        with (total entry_size (newer ++ pad) + j) by now rewrite total_entry_size_app, width.
-      rewrite el_of_at_detached_suffix
-        by (apply detached_prefix_append; [now apply detached_prefix_substituted|exact pad_safe]).
-      rewrite family. cbn [option_map]. f_equal.
-      rewrite !total_entry_size_app, width, <- (wk_fam_add (total entry_size before) (total entry_size removed)).
-      unfold replacement_sub. now rewrite sub_wk_family, sub_weakened_family_at_suffix, wk_fam_add.
-Qed.
-
-
-Lemma replacement_preserves_el before removed pad after i F :
-  detached_prefix before -> detached_without_el removed -> detached_prefix pad ->
-  el_of (before ++ removed ++ after) i = Some F ->
-  exists j, replacement_sub before removed pad i = var j /\
-    el_of (replaced_view before removed pad after) j = Some (sub_fam (replacement_sub before removed pad) F).
-Proof.
-  intros safe [band_detached no_family] pad_safe found.
-  apply replacement_preserves_el_at_retained_index; [exact safe|exact band_detached|exact pad_safe| |exact found].
-  destruct (Nat.lt_ge_cases i (total entry_size before)) as [inside|past]; [now left|right].
-  destruct (Nat.lt_ge_cases i (total entry_size before + total entry_size removed)) as [inside|outside]; [|exact outside].
-  replace i with (total entry_size before + (i - total entry_size before)) in found by lia.
-  rewrite el_of_at_detached_suffix in found by exact safe.
-  rewrite el_of_before_suffix in found by lia.
-  now rewrite no_family in found.
-Qed.
-
-Lemma detached_without_el_substituted f es :
-  detached_without_el es -> detached_without_el (substitute_entries f es).
-Proof.
-  intros [detached no_family]. split.
-  - now apply detached_prefix_substituted.
-  - intro i. now rewrite el_of_substituted_entries.
+    unfold replaced_view.
+    rewrite el_of_before_suffix by (now rewrite substitute_entries_size).
+    rewrite el_of_substituted_entries.
+    destruct (protected_el_substitution (replace_variables removed pad) before i F found) as [_ same].
+    unfold replacement_sub. now rewrite same.
+  - set (i0 := i - b).
+    assert (position : b + i0 = i) by (unfold i0; lia).
+    replace i with (total entry_size before + i0) in found by exact position.
+    rewrite el_of_at_detached_suffix in found by exact safe.
+    destruct (el_of (removed ++ after) i0) as [F0|] eqn:lower; [|discriminate].
+    cbn [option_map] in found. injection found as <-.
+    destruct (PlacesAmbientFamilies.protected_el_parts _ _ _ lower) as (v & s & q & exact_family & block & _).
+    assert (total_pos : j = b + (q + (fib_size - 1))).
+    {
+      rewrite exact_family, RelativePlaceLookup.wk_fam_variables, RelativeElAtCut.el_total_of_indexed_data in total_eq.
+      injection total_eq as total_index.
+      change (b + q + (fib_size - 1) = j) in total_index. lia.
+    }
+    assert (total_kept : m <= q + (fib_size - 1)).
+    {
+      destruct (Nat.lt_ge_cases (q + (fib_size - 1)) m) as [erased|retained]; [|exact retained].
+      rewrite total_pos, replacement_sub_in_band in kept by exact erased. discriminate.
+    }
+    assert (older_index : m <= i0) by (unfold fib_size in *; lia).
+    set (h := i0 - m).
+    replace i0 with (total entry_size removed + h) in lower by (unfold h; lia).
+    assert (old_scope : over_ctx m (fam_total F0)).
+    {
+      rewrite exact_family, RelativeElAtCut.el_total_of_indexed_data.
+      exists (var (q + (fib_size - 1) - m)).
+      change (var (m + (q + (fib_size - 1) - m)) = var (q + (fib_size - 1))).
+      f_equal. lia.
+    }
+    destruct (el_of_split_data_retained removed after h F0 lower old_scope) as (G & retained & ->).
+    rewrite wk_fam_add.
+    replace i with (b + m + h) by (unfold h; lia).
+    apply replacement_el_in_earlier_suffix. exact retained.
 Qed.

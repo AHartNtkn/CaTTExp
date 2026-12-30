@@ -91,30 +91,6 @@ Proof.
   now injection equation.
 Qed.
 
-Lemma placement_replacement_el removed pad f vis hid bz vis' hid' bz' i F :
-  detached_without_el removed -> detached_prefix pad ->
-  placement_replacement removed pad f vis hid bz vis' hid' bz' ->
-  el_of (vis ++ hid) i = Some F ->
-  exists j, f i = var j /\ el_of (vis' ++ hid') j = Some (sub_fam f F).
-Proof.
-  intros band_safe pad_safe. destruct 1 as [before after hid bz f safe eqf|before after vis bz f safe eqf].
-  - unfold replaced_view. rewrite <- !app_assoc.
-    intro found.
-    destruct (replacement_preserves_el before removed pad (after ++ hid) i F safe band_safe pad_safe found)
-      as (j & moved & family).
-    exists j. split; [now rewrite eqf|].
-    change (el_of (replaced_view before removed pad (after ++ hid)) j = Some (sub_fam f F)).
-    rewrite family. f_equal. symmetry. now apply sub_fam_agree.
-  - rewrite app_assoc, <- replaced_view_under.
-    assert (agree : forall j, f j = replacement_sub (vis ++ before) removed pad j).
-    { intro j. now rewrite replacement_sub_under. }
-    intro found.
-    destruct (replacement_preserves_el (vis ++ before) removed pad after i F safe band_safe pad_safe found)
-      as (j & moved & family).
-    exists j. split; [now rewrite agree|].
-    rewrite family. f_equal. symmetry. now apply sub_fam_agree.
-Qed.
-
 Local Lemma replacement_sub_wk before removed pad after t :
   sub (replacement_sub before removed pad)
     (wk (total entry_size before + total entry_size removed + after) t) =

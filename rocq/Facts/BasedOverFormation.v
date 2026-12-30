@@ -33,16 +33,6 @@ Proof.
   cbn [total entry_size] in *. lia.
 Qed.
 
-Local Lemma recorded_source_after_field es A R X r :
-  recorded es X r -> recorded (field A R :: es) (wk 1 X) r.
-Proof.
-  destruct r as [r|].
-  - intros [bound [Y <-]]. split; [cbn [length]; lia|].
-    exists Y. cbn [length]. replace (S (length es) - r) with (S (length es - r)) by lia.
-    cbn [firstn total entry_size]. now rewrite wk_add.
-  - intros [Y <-]. exists Y. cbn [total entry_size]. now rewrite wk_add.
-Qed.
-
 Theorem ordinary_over_part_data m bz es A R w :
   all_entries m [] [] bz (over w :: field A R :: es) ->
   let prefix := field A R :: es in let T := part_ty prefix (over w) 0 in
@@ -86,26 +76,11 @@ Proof.
     {
       intros source_list records compatible. induction compatible; cbn [map].
       - constructor.
-      - constructor; [|exact IHcompatible]. unfold prefix. now apply recorded_source_after_field.
+      - constructor; [|exact IHcompatible]. unfold prefix. now apply recorded_source_after_entry.
     }
     now apply shifted.
   - split; [exact ambient|].
     unfold prefix. cbn [part_sources declared]. now rewrite sources.
-Qed.
-
-Local Lemma operation_source_after_field es A R X r :
-  operation_source es X r -> operation_source (field A R :: es) (wk 1 X) r.
-Proof.
-  destruct 1 as [Y|Y r record covariance guard].
-  - rewrite wk_add. apply omitted_operation_source.
-  - apply recorded_operation_source.
-    + now apply recorded_source_after_field.
-    + apply (covariance_after_detached_prefix [field A R]); [exact I|exact covariance].
-    + destruct record as [within [T lowered]].
-      unfold recorded_motive_target, source_at_record, source_later, source_earlier in guard |- *.
-      change (wk (total entry_size (firstn (length es - r) es)) T = Y) in lowered. subst Y.
-      cbn [length]. replace (S (length es) - r) with (S (length es - r)) by lia.
-      cbn [firstn skipn total entry_size]. rewrite wk_add, !unwk_wk. now rewrite unwk_wk in guard.
 Qed.
 
 Theorem checked_over_component_and_identity Σ Γ d es A R w σ τ h x y :
@@ -142,7 +117,7 @@ Proof.
     {
       intros Xs rs relation. induction relation; cbn [map].
       - constructor.
-      - constructor; [now apply operation_source_after_field|exact IHrelation].
+      - constructor; [now apply operation_source_after_entry|exact IHrelation].
     }
     rewrite base_shape. now apply lifted.
   }

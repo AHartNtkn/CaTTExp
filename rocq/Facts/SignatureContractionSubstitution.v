@@ -7,19 +7,27 @@ From CaTTExp.Facts Require Import SignaturePlacedContextSubstitution SignatureSo
   SignatureContextSubstitution SourceSubstitution StructureSourceSubstitution.
 Import ListNotations.
 
+Lemma lift_mor_context_placed_substitution f m d es σ τ {bz} :
+  all_entries m [] [] bz es ->
+  length σ = total entry_size es -> length τ = total entry_size es ->
+  sub_ctx f (mor_ctx (Sg d es) σ τ (one_mor d es σ)) =
+  mor_ctx (sub_sg f (Sg d es)) (sub_args f σ) (sub_args f τ)
+    (one_mor d (substitute_entries f es) (sub_args f σ)).
+Proof.
+  intros placed widthσ widthτ.
+  rewrite (mor_ctx_placed_substitution f m d es σ τ (one_mor d es σ) (bz := bz)) by (try assumption; apply one_mor_length).
+  rewrite (one_mor_placed_substitution f m d es σ (bz := bz)) by
+    (try assumption; exact (placed_signature_cut_atoms_substitution f d m [] [] bz es placed)).
+  reflexivity.
+Qed.
+
 Local Lemma lift_mor_context_substitution n f m d es σ τ {bz} :
   all_entries m [] [] bz es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   length σ = total entry_size es -> length τ = total entry_size es ->
   sub_ctx f (mor_ctx (Sg d es) σ τ (one_mor d es σ)) =
   mor_ctx (sub_sg f (Sg d es)) (sub_args f σ) (sub_args f τ)
     (one_mor d (substitute_entries f es) (sub_args f σ)).
-Proof.
-  intros placed scope display widthσ widthτ.
-  rewrite (mor_ctx_checked_substitution n f m d es σ τ (one_mor d es σ) (bz := bz)) by (try assumption; apply one_mor_length).
-  rewrite (one_mor_checked_substitution n f m d es σ (bz := bz)) by
-    (try assumption; exact (placed_signature_cut_atoms_substitution f d m [] [] bz es placed)).
-  reflexivity.
-Qed.
+Proof. intros. eapply lift_mor_context_placed_substitution; eassumption. Qed.
 
 Lemma lift_contraction_data_substitution n f m d es s {bz} :
   all_entries m [] [] bz es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->

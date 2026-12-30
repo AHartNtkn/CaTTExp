@@ -48,7 +48,7 @@ Proof.
   subst Xs.
   exists (wk n S). split.
   - unfold inputs. now rewrite viewW.
-  - apply covariance_after_detached_prefix; [exact detached|].
+  - apply covariance_after_prefix.
     exact (Forall_inv sources).
 Qed.
 
@@ -83,9 +83,9 @@ Proof.
   destruct (faces H) as [|[[k u] v] rest]; [cbn [length] in positive; lia|].
   set (E := fam_total F). set (S := nth 0 (inputs H) (var 0)). set (X := output H).
   apply covariance_of_pull.
-  - exact (covariance_after_detached_prefix [carrier] es E I total).
-  - exact (covariance_after_detached_prefix [canonical_first E; carrier] es S I source).
-  - exact (covariance_after_detached_prefix [canonical_second S; canonical_first E; carrier] es X I target).
+  - exact (covariance_after_prefix [carrier] es E total).
+  - exact (covariance_after_prefix [canonical_first E; carrier] es S source).
+  - exact (covariance_after_prefix [canonical_second S; canonical_first E; carrier] es X target).
 Qed.
 
 Theorem placed_cell_transport_covariance es A R o k g B t u F :

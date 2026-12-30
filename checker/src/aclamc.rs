@@ -15,7 +15,7 @@
 
 use crate::check::Checker;
 use crate::syntax::*;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 
 type R<T> = Result<T, String>;
 

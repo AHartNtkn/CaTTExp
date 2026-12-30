@@ -48,7 +48,8 @@
 use crate::check::Checker;
 use crate::starsig::star_at;
 use crate::syntax::*;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use crate::fxmap::{HashMap, HashSet, New};
+use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::rc::Rc;
 

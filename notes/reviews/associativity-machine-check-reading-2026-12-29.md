@@ -55,6 +55,6 @@ The last check of 109 is associativity of `->[0]` arrows between points s, z, z�
 
 | Item | Owner |
 |---|---|
-| A-1: correct "no instance is associativity" in §6 (and the `LamC` reason); optionally machine-check the map-level coherences by (nat) | "Derive the coherence rule's equations" (S168) |
+| A-1: correct "no instance is associativity" in §6 (and the `LamC` reason); optionally machine-check the map-level coherences by (nat) | done 2026-12-30, except 40 equations about substitution in maps with several inputs (S184; `associativity-from-connection.md` §7) |
 | P-1: say "at points", or check the step to parameters | "Derive the coherence rule's equations" (S168) |
 | P-2: loops in step 3 of the second proof in Lemma Z | "Derive the coherence rule's equations" |

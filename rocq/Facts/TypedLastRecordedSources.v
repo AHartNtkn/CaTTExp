@@ -15,7 +15,7 @@ Proof.
   { pose proof (checked_covariance_of_from_carrier_after_prefix Σ Γ [] es None S
       (Forall_nil _) no_base source) as placed.
     cbn [total app] in placed. rewrite wk_zero in placed. now apply placed. }
-  now apply recorded_companion_free_source.
+  now apply operation_source_from_covariance.
 Qed.
 
 Local Lemma fixed_input_at_record es S r :

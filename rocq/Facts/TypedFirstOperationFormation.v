@@ -30,9 +30,7 @@ Proof.
       now apply (context_suffix Σ [A] _) in formed. }
     destruct (first_field_placement _ _ _ _ head) as (based & (i & target & carrier) & _).
     apply operation_field_at; [exact prefix|exact based|rewrite target; now apply operation_carrier_target|].
-    apply first_operation_sources; [|exact head].
-    eapply Forall_impl; [|exact (RecordedSignatureSyntax.operation_entry_shapes es prefix)].
-    intros e plain. now destruct e.
+    now apply first_operation_sources.
 Qed.
 
 Local Lemma first_plain_entries_not_over_core es bz Z :

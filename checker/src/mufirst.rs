@@ -21,7 +21,7 @@
 
 use crate::check::{Checker, R};
 use crate::syntax::*;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 
 impl Checker {
     /// generic variables for the entries of a first signature (X first)

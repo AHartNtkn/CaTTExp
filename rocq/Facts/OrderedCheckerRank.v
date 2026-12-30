@@ -3,7 +3,7 @@
 From Stdlib Require Import Arith.Wf_nat.
 From CaTTExp.Checker Require Import Check.
 From CaTTExp.Facts Require Import Equality SideChecks TypingRuleRank GeneratedSignatureRank
-  NaturalityRank PointContractionRuleRank ResidualContractionRuleRank.
+  NaturalityRank PointContractionRuleRank ResidualContractionRuleRank ArrowContractionRuleRank.
 
 Definition all_fine_reaches (f : judgment -> result_) (P : judgment) (ps : list judgment) : Prop :=
   exists before after, ps = before ++ P :: after /\ all_fine f before = fine.
@@ -125,7 +125,10 @@ Proof.
 Qed.
 
 Local Definition ranked_ordinary_telescope (E : tel) : Prop :=
-  match E with ePt _ _ _ _ | eRes _ _ _ _ _ => True | _ => False end.
+  match E with
+  | ePt _ _ _ _ | eArr _ _ _ _ _ _ _ | eRes _ _ _ _ _ => True
+  | _ => False
+  end.
 
 Definition ranked_checker_row (J : judgment) : Prop :=
   match J with
@@ -141,6 +144,7 @@ Local Lemma ranked_ordinary_contraction_decreases Σ cost E B p :
 Proof.
   destruct E; intros covered; try contradiction.
   - apply point_contraction_typing_rules_decrease.
+  - apply arrow_contraction_typing_rules_decrease.
   - apply residual_contraction_typing_rules_decrease.
 Qed.
 

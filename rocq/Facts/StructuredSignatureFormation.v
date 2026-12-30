@@ -3,15 +3,14 @@ From Stdlib Require Import List Lia Arith.Wf_nat.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import BaselessValueRowFormation BasedSignatureFormation BasedSignatureInterleaving FamilyValueSourceActions CheckedSignaturePrefixes FirstPartMorphismPrefix LiftComponentSubstitution
   MorphismPrefixFormation MorphismTelescopeFormation OrdinaryCutEntryFormation PlacesAmbientPlacement
-  OverCellFormation PlacesAmbientSyntax RecordedAmbientMotive RecordedSignatureSyntax RelativePlaceLookup RuleWidths SignaturePrefixes
-  SignatureSourceSubstitution StructuredCutPredecessors StructuredRowFormation StructuredRowFramePlugs
+  OverCellFormation PlacesAmbientSyntax RecordedSignatureSyntax RelativePlaceLookup RuleWidths SignaturePrefixes
+  SignatureScope SignatureSourceSubstitution StructuredCutPredecessors StructuredRowFormation StructuredRowFramePlugs
   StructuredSecondFormation StructuredValueInputs StructureSourceSubstitution SubstitutionJudgment.
 Import ListNotations.
 
 Definition recorded_structured_row es e :=
   all_entries AnySignature [] [] None (e :: es) /\ value_entry e /\
-  exists Z P r, part_sources es e 0 = [of_value (structure Z P) (Some r)] /\
-    detached_without_el (source_later es r).
+  exists Z P r, part_sources es e 0 = [of_value (structure Z P) (Some r)].
 
 Local Lemma value_row_morphism_width e :
   value_entry e -> 0 < mor_size e <= 2.
@@ -32,24 +31,22 @@ Local Lemma recorded_structured_row_substitution f es e :
   recorded_structured_row es e ->
   recorded_structured_row (substitute_entries f es) (sub_entry (up_sub (total entry_size es) f) e).
 Proof.
-  intros (placed & shape & Z & P & r & exact_source & plain).
+  intros (placed & shape & Z & P & r & exact_source).
   assert (row : entry_ok AnySignature [] [] None es e) by now inversion placed.
   unfold recorded_structured_row. split.
   - rewrite <- substitute_entries_cons. now apply baseless_any_entries_substitution.
   - split; [clear -shape; now destruct e|].
     set (g := up_sub (total entry_size es) f).
-    exists (sub g Z), (sub_sg g P), r. split.
-    + pose proof (placed_entry_sources_substitution f AnySignature [] [] None es e 0
+    exists (sub g Z), (sub_sg g P), r.
+    pose proof (placed_entry_sources_substitution f AnySignature [] [] None es e 0
         row (Logic.proj1 (value_row_morphism_width e shape))) as image.
-      now rewrite exact_source in image.
-    + unfold source_later. rewrite substitute_entries_length.
-      apply detached_without_el_in_substituted_prefix; [lia|exact plain].
+    now rewrite exact_source in image.
 Qed.
 
 Local Lemma recorded_structured_row_first_part es e :
   recorded_structured_row es e -> recorded_structured_row es (first_part e).
 Proof.
-  intros (placed & shape & Z & P & r & exact_source & plain).
+  intros (placed & shape & Z & P & r & exact_source).
   unfold recorded_structured_row. split.
   - inversion placed; subst. constructor; [assumption|now apply first_part_entry_ok].
   - split; [clear -shape; now destruct e|].
@@ -61,7 +58,7 @@ Local Lemma structured_ordinary_cut_components Σ d es e :
   (forall j, j < mor_size e -> checked_suffix_morphisms Σ d (cut e j es)) ->
   ordinary_cut_component_formation Σ d es e.
 Proof.
-  intros checked (placed & shape & Z & P & r & exact_source & plain) available Γ σ τ h j inside any premises σ_typed τ_typed D s t ones morphism.
+  intros checked (placed & shape & Z & P & r & exact_source) available Γ σ τ h j inside any premises σ_typed τ_typed D s t ones morphism.
   destruct (value_row_morphism_width e shape) as [_ bound].
   pose proof (cut_signature d es e j bound inside any) as any_cut.
   pose proof (cut_signature_premises Σ Γ d es e j bound inside premises) as data_cut.
@@ -72,25 +69,15 @@ Proof.
   destruct j as [|[|j]]; try lia.
   - unfold ones, s, t, D in *. rewrite Nat.sub_0_r in *.
     exact (checked_initial_structured_component Σ Γ d es e Z P r σ τ h checked any premises placed shape
-      exact_source plain σ_typed τ_typed frame morphism point actual generic).
+      exact_source σ_typed τ_typed frame morphism point actual generic).
   - exact (checked_full_structured_second_component Σ Γ d es e Z P r σ τ h checked any premises placed shape
-      ltac:(lia) exact_source plain σ_typed τ_typed frame morphism point actual generic).
-Qed.
-
-Local Lemma empty_or_detached_cut_substitution f es k :
-  empty_or_detached_recorded_cut es k ->
-  empty_or_detached_recorded_cut (substitute_entries f es) k.
-Proof.
-  intros [empty | detached]; [now left|right].
-  unfold source_later. rewrite substitute_entries_length.
-  now apply detached_without_el_in_substituted_prefix; [lia|].
+      ltac:(lia) exact_source σ_typed τ_typed frame morphism point actual generic).
 Qed.
 
 Definition recorded_baseless_value_row es e :=
   all_entries AnySignature [] [] None (e :: es) /\ value_entry e /\
   exists w r, part_sources es e 0 = [of_value w r] /\
-    (r <> None -> uses_object_source w) /\
-    (forall k, r = Some k -> empty_or_detached_recorded_cut es k).
+    (r <> None -> uses_object_source w).
 
 Definition supported_value_row es e :=
   recorded_structured_row es e \/ recorded_baseless_value_row es e.
@@ -99,7 +86,7 @@ Local Lemma supported_value_row_substitution f es e :
   supported_value_row es e ->
   supported_value_row (substitute_entries f es) (sub_entry (up_sub (total entry_size es) f) e).
 Proof.
-  intros [structure|(placed & shape & w & r & sources & ordinary & cuts)].
+  intros [structure|(placed & shape & w & r & sources & ordinary)].
   - left. now apply recorded_structured_row_substitution.
   - right. repeat split.
     + rewrite <- substitute_entries_cons. now apply baseless_any_entries_substitution.
@@ -110,15 +97,13 @@ Proof.
         pose proof (placed_entry_sources_substitution f AnySignature [] [] None es e 0
           entry (Logic.proj1 (value_row_morphism_width e shape))) as image.
         now rewrite sources in image.
-      * split.
-        -- intro present. specialize (ordinary present). now destruct w.
-        -- intros k selected. apply empty_or_detached_cut_substitution. now apply cuts.
+      * intro present. specialize (ordinary present). now destruct w.
 Qed.
 
 Local Lemma supported_value_row_first_part es e :
   supported_value_row es e -> supported_value_row es (first_part e).
 Proof.
-  intros [structure|(placed & shape & w & r & sources & ordinary & cuts)].
+  intros [structure|(placed & shape & w & r & sources & ordinary)].
   - left. now apply recorded_structured_row_first_part.
   - right. repeat split.
     + inversion placed; subst. constructor; [assumption|now apply first_part_entry_ok].
@@ -131,16 +116,16 @@ Local Lemma supported_value_cut_components Σ d es e :
   (forall j, j < mor_size e -> checked_suffix_morphisms Σ d (cut e j es)) ->
   ordinary_cut_component_formation Σ d es e.
 Proof.
-  intros checked [structure|(placed & shape & w & r & sources & ordinary & cuts)] available.
+  intros checked [structure|(placed & shape & w & r & sources & ordinary)] available.
   - exact (structured_ordinary_cut_components Σ d es e checked structure available).
   - intros Γ σ τ h j inside any premises σ_typed τ_typed D s t ones morphism.
     destruct (value_row_morphism_width e shape) as [_ bound].
     specialize (available j inside). destruct j as [|[|j]]; try lia.
     + unfold ones, s, t, D in morphism |- *. rewrite !Nat.sub_0_r in morphism |- *.
       exact (checked_initial_baseless_row_component Σ Γ d es e w r σ τ h checked any premises placed shape
-        sources ordinary cuts available σ_typed τ_typed morphism).
+        sources ordinary available σ_typed τ_typed morphism).
     + exact (checked_full_baseless_row_second_component Σ Γ d es e w r σ τ h checked any premises placed shape
-        ltac:(lia) sources ordinary cuts available σ_typed τ_typed morphism).
+        ltac:(lia) sources ordinary available σ_typed τ_typed morphism).
 Qed.
 
 Definition supported_cut_row es e :=
@@ -149,7 +134,7 @@ Definition supported_cut_row es e :=
 Local Lemma supported_cut_row_width es e :
   supported_cut_row es e -> 0 < mor_size e <= 2.
 Proof.
-  intros [[(_ & shape & _)|(_ & shape & _)]|(_ & r & selected & _)].
+  intros [[(_ & shape & _)|(_ & shape & _)]|(_ & X & r & selected & _)].
   - now apply value_row_morphism_width.
   - now apply value_row_morphism_width.
   - exact (OverCellFormation.over_cell_morphism_width e r selected).
@@ -159,10 +144,16 @@ Local Lemma recorded_over_cell_substitution f es e :
   recorded_over_cell es e ->
   recorded_over_cell (substitute_entries f es) (sub_entry (up_sub (total entry_size es) f) e).
 Proof.
-  intros (placed & r & selected & cuts). split.
+  intros (placed & X & r & selected & sources & action). split.
   - rewrite <- substitute_entries_cons. now apply baseless_any_entries_substitution.
-  - exists r. split; [now destruct e|].
-    intros k chosen. apply empty_or_detached_cut_substitution. now apply cuts.
+  - set (g := up_sub (total entry_size es) f).
+    exists (sub g X), r. split; [now destruct e|]. split.
+    + assert (head : entry_ok AnySignature [] [] None es e) by now inversion placed.
+      assert (inside : 0 < mor_size e).
+      { exact (Logic.proj1 (OverCellFormation.over_cell_morphism_width e r selected)). }
+      pose proof (placed_entry_sources_substitution f AnySignature [] [] None es e 0 head inside) as image.
+      now rewrite sources in image.
+    + now apply operation_source_substitution.
 Qed.
 
 Local Lemma supported_cut_row_substitution f es e :
@@ -177,11 +168,11 @@ Qed.
 Local Lemma supported_cut_row_first_part es e :
   supported_cut_row es e -> supported_cut_row es (first_part e).
 Proof.
-  intros [value|(placed & r & selected & cuts)].
+  intros [value|(placed & X & r & selected & sources & action)].
   - left. now apply supported_value_row_first_part.
   - right. split.
     + inversion placed; subst. constructor; [assumption|now apply first_part_entry_ok].
-    + exists r. split; [now destruct e|exact cuts].
+    + exists X, r. split; [now destruct e|]. now rewrite first_part_sources.
 Qed.
 
 Local Lemma supported_cut_components Σ d es e :
@@ -268,6 +259,53 @@ Inductive structured_signature_entries : list entry -> Prop :=
 | structured_signature_over_cell es e : structured_signature_entries es ->
   recorded_over_cell es e -> structured_signature_entries (e :: es).
 
+Local Lemma placed_value_row_supported es e :
+  all_entries AnySignature [] [] None (e :: es) -> value_entry e -> supported_value_row es e.
+Proof.
+  intros placed shape.
+  assert (source : exists w r, part_sources es e 0 = [of_value w r]).
+  {
+    destruct e; cbn [value_entry] in shape; try contradiction;
+      cbn [part_sources]; rewrite wk_value_zero; now do 2 eexists.
+  }
+  destruct source as (w & r & source).
+  destruct w as [S t N F | N F | Z P].
+  - right. split; [exact placed|]. split; [exact shape|].
+    exists (pulled S t N F), r. split; [exact source|intros _; exact I].
+  - right. split; [exact placed|]. split; [exact shape|].
+    exists (itself N F), r. split; [exact source|intros _; exact I].
+  - destruct r as [r|].
+    + left. split; [exact placed|]. split; [exact shape|]. now exists Z, P, r.
+    + right. split; [exact placed|]. split; [exact shape|].
+      exists (structure Z P), None. split; [exact source|intros absurd; exact (False_rect _ (absurd eq_refl))].
+Qed.
+
+Theorem baseless_placed_signature_supported es :
+  all_entries AnySignature [] [] None es -> structured_signature_entries es.
+Proof.
+  induction es as [|e es IH]; intro entries.
+  - apply structured_signature_base. constructor.
+  - assert (head : entry_ok AnySignature [] [] None es e) by now inversion entries.
+    assert (tail : all_entries AnySignature [] [] None es) by now inversion entries.
+    specialize (IH tail).
+    assert (value_case : value_entry e -> structured_signature_entries (e :: es)).
+    {
+      intro shape. destruct (placed_value_row_supported es e entries shape) as [structure|plain].
+      - now apply structured_signature_value.
+      - now apply structured_signature_baseless_value.
+    }
+    destruct e as [|B|v s|A R|w|w r|w c inverses r|k F G r bs|w r|w r|F G r bs];
+      try solve [apply structured_signature_ordinary; [exact IH|constructor]];
+      try solve [apply value_case; exact I].
+    + apply structured_signature_ordinary; [exact IH|now apply ordinary_field_head_from_placement].
+    + inversion head; subst. apply structured_signature_ordinary; [exact IH|].
+      now apply ordinary_over_head_from_placement.
+    + apply structured_signature_over_cell; [exact IH|].
+      exact (recorded_over_cell_from_placement _ _ r entries eq_refl).
+    + apply structured_signature_over_cell; [exact IH|].
+      exact (recorded_over_cell_from_placement _ _ r entries eq_refl).
+Qed.
+
 Theorem structured_signature_checked_suffixes Σ d es :
   definitions_ok Σ -> structured_signature_entries es -> checked_suffix_morphisms Σ d es.
 Proof.
@@ -299,4 +337,22 @@ Proof.
   intro any. split.
   - now apply structured_signature_morphism_formation.
   - exact (structured_signature_checked_suffixes Σ d es checked supported [] es (total entry_size es) eq_refl).
+Qed.
+
+Theorem baseless_placed_signature_morphism_formation Σ d es :
+  definitions_ok Σ -> all_entries AnySignature [] [] None es ->
+  checked_signature_morphism_formation Σ d es.
+Proof.
+  intros checked placed.
+  exact (structured_signature_morphism_formation Σ d es checked (baseless_placed_signature_supported es placed)).
+Qed.
+
+Theorem baseless_placed_mor_contraction_formation Σ Γ d es s T δ :
+  definitions_ok Σ -> all_entries AnySignature [] [] None es ->
+  telescope_contracts Σ Γ (eMor (Sg d es) s) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked placed.
+  exact (structured_signature_mor_contraction_formation Σ Γ d es s T δ checked
+    (baseless_placed_signature_supported es placed)).
 Qed.

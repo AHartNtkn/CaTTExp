@@ -74,9 +74,9 @@ impl Checker {
     /// built once for each.
     pub(crate) fn gen_coh(&mut self, name: &str, key: String, g: Gen, ty: TyId) -> R<TmId> {
         let n = g.vs.len();
-        let pos: std::collections::HashMap<VarId, usize> = g.vs.iter().enumerate().map(|(i, &v)| (v, i)).collect();
+        let pos: crate::fxmap::HashMap<VarId, usize> = g.vs.iter().enumerate().map(|(i, &v)| (v, i)).collect();
         let mut order: Vec<usize> = vec![];
-        fn place(ck: &mut Checker, i: usize, g: &Gen, pos: &std::collections::HashMap<VarId, usize>, order: &mut Vec<usize>, busy: &mut Vec<usize>) {
+        fn place(ck: &mut Checker, i: usize, g: &Gen, pos: &crate::fxmap::HashMap<VarId, usize>, order: &mut Vec<usize>, busy: &mut Vec<usize>) {
             if order.contains(&i) || busy.contains(&i) {
                 return;
             }
@@ -125,8 +125,8 @@ impl Checker {
                 order.push(i);
             }
         }
-        let map: std::collections::HashMap<VarId, TmId> = order.iter().enumerate().map(|(k, &i)| (g.vs[i], self.st.lvl(k as u32))).collect();
-        let mut memo = std::collections::HashMap::new();
+        let map: crate::fxmap::HashMap<VarId, TmId> = order.iter().enumerate().map(|(k, &i)| (g.vs[i], self.st.lvl(k as u32))).collect();
+        let mut memo = crate::fxmap::HashMap::default();
         let mut es = vec![];
         for &i in &order {
             let t = self.st.vars[g.vs[i] as usize].ty;

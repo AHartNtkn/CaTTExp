@@ -21,11 +21,11 @@ let Rs5 := First{ (Y : *) (y0 : T0 -> Y) (y1 : T0 -> Y) (y2 : T0 -> Y) (y3 : T0 
 let Rs6 := First{ (Y : *) (y0 : T0 -> Y) (y1 : T0 -> Y) (y2 : T0 -> Y) (y3 : T0 -> Y) (e0 : y0 ->[0] y1) (e1 : y1 ->[0] y2) }
 let Rs7 := First{ (Y : *) (y0 : T0 -> Y) (y1 : T0 -> Y) (y2 : T0 -> Y) (y3 : T0 -> Y) (e0 : y0 ->[0] y1) (e1 : y1 ->[0] y2) (e2 : y2 ->[0] y3) }
 let Rc0 (B : *) (C : *) (f : T0 -> B) (h : Mor{ Rs0 | B | C }) := Nat{ Rs0 | B | [t ; k => T0 -> t] | C | h | f }
-let Rr0 (B : *) (f : T0 -> B) : Rc0(B, B, f, oneS(Rs0; B; X)) == f := NatB{ Rs0 | B | [t ; k => T0 -> t] | f }
+let Rr0 (B : *) (f : T0 -> B) : Rc0(B, B, f, oneS(Rs0; B; Y)) == f := NatB{ Rs0 | B | [t ; k => T0 -> t] | f }
 let Ra0 (B : *) (C : *) (f : T0 -> B) (h : Mor{ Rs0 | B | C }) : Rc0(B, C, f, h) == comp(f, h) := Nat{ Rs0 | B | [t ; k => Rc0(B, t, f, k) == comp(f, k)] | C | h | tr(Rr0(B, f), sy(ruE(f))) }
-let RA0 (B : *) (f : T0 -> B) : Ra0(B, B, f, oneS(Rs0; B; X)) == tr(Rr0(B, f), sy(ruE(f))) := NatB{ Rs0 | B | [t ; k => Rc0(B, t, f, k) == comp(f, k)] | tr(Rr0(B, f), sy(ruE(f))) }
+let RA0 (B : *) (f : T0 -> B) : Ra0(B, B, f, oneS(Rs0; B; Y)) == tr(Rr0(B, f), sy(ruE(f))) := NatB{ Rs0 | B | [t ; k => Rc0(B, t, f, k) == comp(f, k)] | tr(Rr0(B, f), sy(ruE(f))) }
 let Rd0 (B : *) (C : *) (f : T0 -> B) (h : Mor{ Rs0 | B | C }) (l : T0 -> C) (q : Rc0(B, C, f, h) == l) : comp(f, h) == l := tr(sy(Ra0(B, C, f, h)), q)
-let RD0 (B : *) (f : T0 -> B) : Rd0(B, B, f, oneS(Rs0; B; X), f, Rr0(B, f)) == ruE(f) := te(cgt(Rr0(B, f), RA0(B, f)), trst(Rr0(B, f), ruE(f)))
+let RD0 (B : *) (f : T0 -> B) : Rd0(B, B, f, oneS(Rs0; B; Y), f, Rr0(B, f)) == ruE(f) := te(cgt(Rr0(B, f), RA0(B, f)), trst(Rr0(B, f), ruE(f)))
 let Rc1 (B : *) (b0 : T0 -> B) (C : *) (c0 : T0 -> C) (f : T0 -> B) (h h0 : Mor{ Rs1 | B, b0 | C, c0 }) := Nat{ Rs1 | B, b0 | [t t0 ; k k0 => T0 -> t] | C, c0 | h, h0 | f }
 let Rr1 (B : *) (b0 : T0 -> B) (f : T0 -> B) : Rc1(B, b0, B, b0, f, oneS(Rs1; B, b0; Y), oneS(Rs1; B, b0; y0)) == f := NatB{ Rs1 | B, b0 | [t t0 ; k k0 => T0 -> t] | f }
 let Ra1 (B : *) (b0 : T0 -> B) (C : *) (c0 : T0 -> C) (f : T0 -> B) (h h0 : Mor{ Rs1 | B, b0 | C, c0 }) : Rc1(B, b0, C, c0, f, h, h0) == comp(f, h) := Nat{ Rs1 | B, b0 | [t t0 ; k k0 => Rc1(B, b0, t, t0, f, k, k0) == comp(f, k)] | C, c0 | h, h0 | tr(Rr1(B, b0, f), sy(ruE(f))) }

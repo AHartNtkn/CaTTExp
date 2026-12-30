@@ -97,8 +97,7 @@ Proof.
       + rewrite mark. exact generic_base.
   }
   pose proof (structured_value_instance_placement _ _ _ _ (at_ σ) value) as instance.
-  pose proof (placed_entries_detached _ _ _ _ _ placed) as detached.
-  pose proof (fixed_structured_value_placement_in_frame es _ detached instance) as left.
+  pose proof (fixed_structured_value_placement_in_frame es _ instance) as left.
   fold w0 n m in left. fold k in left.
   pose proof (structured_generic_value_placement es _ value) as right.
   fold n m g w wg in right.
@@ -224,7 +223,6 @@ Theorem checked_structured_action_at_record Σ Γ d es Z P r σ τ h :
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
   star_term es [] None (structure Z P) -> recorded es (gen P 0) (Some r) ->
   derivable Σ (j_tm (sg_ctx es ++ Γ) (gen P 0) star) ->
-  detached_without_el (source_later es r) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
   let ones := one_mor d es σ in
   derivable Σ (j_args Γ h (mor_ctx (Sg d es) σ τ ones)) ->
@@ -238,7 +236,7 @@ Theorem checked_structured_action_at_record Σ Γ d es Z P r σ τ h :
     Some ([sub (at_ σ) (gen P 0)], f) /\
   derivable Σ (j_tm Γ f (maps [sub (at_ σ) (gen P 0)] (sub (at_ τ) (gen P 0)))).
 Proof.
-  intros checked any premises value record total_typed_here cut_ok src tgt ones morphism earlier a s t Q F Q' frame frames identity.
+  intros checked any premises value record total_typed_here src tgt ones morphism earlier a s t Q F Q' frame frames identity.
   set (later := source_later es r). set (b := total mor_size later).
   assert (layout : later ++ earlier = es) by apply firstn_skipn.
   destruct (checked_signature_suffix Σ Γ d later earlier ltac:(now rewrite layout) ltac:(now rewrite layout))
@@ -251,7 +249,7 @@ Proof.
     as (Z0 & P0 & lowered & inner & total_typed & _).
   fold earlier a in lowered, total_typed.
   rewrite lowered in value. rewrite <- layout in value at 1.
-  pose proof (star_term_after_detached_cut later earlier _ cut_ok value) as smaller.
+  pose proof (RelativePlacementTransport.star_term_after_arbitrary_cut later earlier _ value) as smaller.
   pose proof (structured_source_covariance earlier Z0 P0 smaller) as base_cov.
   pose proof (RelativePlacementTransport.covariance_after_morphism_dummies earlier _ base_cov) as guard.
   destruct (checked_structure_action_at_prefix Σ Γ d earlier s t (skipn b h) Z0 P0
@@ -281,7 +279,6 @@ Theorem checked_initial_structured_action_at_record Σ Γ d es e Z P r σ τ h :
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  detached_without_el (source_later es r) ->
   derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_args Γ τ (sg_ctx es)) ->
   let ones := one_mor d es σ in
   derivable Σ (j_args Γ h (mor_ctx (Sg d es) σ τ ones)) ->
@@ -295,14 +292,14 @@ Theorem checked_initial_structured_action_at_record Σ Γ d es e Z P r σ τ h :
     Some ([sub (at_ σ) (gen P 0)], f) /\
   derivable Σ (j_tm Γ f (maps [sub (at_ σ) (gen P 0)] (sub (at_ τ) (gen P 0)))).
 Proof.
-  intros checked any premises entries_ok shape sources cut_ok src tgt ones morphism earlier a s t Q F Q' frame frames identity.
+  intros checked any premises entries_ok shape sources src tgt ones morphism earlier a s t Q F Q' frame frames identity.
   assert (placed : entry_ok AnySignature [] [] None es e) by now inversion entries_ok.
   destruct (StructuredValueInputs.placed_initial_structured_value None es e Z P r shape placed sources)
     as [value record].
   destruct (checked_initial_structured_value Σ Γ d es e Z P r any premises shape sources) as (_ & _ & total).
   exact (checked_structured_action_at_record Σ Γ d es Z P r σ τ h checked
     (any_signature_tail _ _ _ any) (checked_signature_premises_tail _ _ _ _ _ premises)
-    value record total cut_ok src tgt morphism frame frames identity).
+    value record total src tgt morphism frame frames identity).
 Qed.
 
 (* The second field of either full row uses the first field's recorded map;

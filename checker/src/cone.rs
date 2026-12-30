@@ -94,11 +94,11 @@ impl Checker {
         let b = self.sig_mk(true, ses);
         let mut nm = vec!["W".to_string()];
         nm.extend(names.iter().cloned());
-        self.st.brep_names.entry(b).or_insert(nm);
-        let al = self.st.sig_alias.entry(b).or_default();
-        if !al.iter().any(|a| a == names) {
-            al.push(names.to_vec());
+        let al = self.st.sig_names.entry(b).or_default();
+        if !al.contains(&nm) {
+            al.push(nm.clone());
         }
+        self.st.brep_names.entry(b).or_insert(nm);
         self.check_brep(b)?;
         self.sig_table(b)?;
         Ok(b)
@@ -136,11 +136,11 @@ impl Checker {
         let b = self.sig_mk(true, ses);
         let mut nm = vec!["W".to_string()];
         nm.extend(names.iter().cloned());
-        self.st.brep_names.entry(b).or_insert(nm);
-        let al = self.st.sig_alias.entry(b).or_default();
-        if !al.iter().any(|a| a == names) {
-            al.push(names.to_vec());
+        let al = self.st.sig_names.entry(b).or_default();
+        if !al.contains(&nm) {
+            al.push(nm.clone());
         }
+        self.st.brep_names.entry(b).or_insert(nm);
         self.check_brep(b)?;
         self.sig_table(b)?;
         Ok(b)

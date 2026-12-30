@@ -4,13 +4,13 @@
 
 ## 0. Outcome
 
-**Yes, by a proof by hand.** Write K₀ for the sheet with (coh) only for the operation case, identities and unit laws. **K₀ proves every instance t ≡ u of (coh)** (§4h; each step is read). The native checker accepts Proposition V and steps 1 to 4 of Proposition W for strings of up to four arrows, with the triangle and the pentagon (§6). Step 5 of Proposition W and the transfer to K₀ are by hand. No unchecked citation is left in the chain: the last step is taken by the route at the end of §4h, which avoids (H) and the older notes behind it (read, review Update 26). Theorem E stays as a second proof, with the condition of §4b.
+**Yes, by a proof by hand.** Write K₀ for the sheet with (coh) only for the operation case, identities and unit laws. **K₀ with the equations over trees without cells proves every instance t ≡ u of (coh)** (§4h; each step is read). *Corrected 2026-12-30:* the condition on trees was missing. Those are the associativity laws of substitution f ∘ (…, g, …) for maps with several inputs (§7). For chains of maps with one input they follow from (nat), and the checker accepts that. For several inputs §8 has a proof by hand, which is unread (S184). The native checker accepts Proposition V and steps 1 to 4 of Proposition W for strings of up to four arrows, with the triangle and the pentagon (§6). Step 5 of Proposition W and the transfer to K₀ are by hand. No unchecked citation is left in the chain: the last step is taken by the route at the end of §4h, which avoids (H) and the older notes behind it (read, review Update 26). Theorem E stays as a second proof, with the condition of §4b.
 
 The proof in one line each:
 1. Associativity of arrows, from (lift) into ⋆ and (nat) (Proposition V, or §4f with the clause on lifts).
 2. The walking arrow I has one arrow 0 → 1 (Proposition W). This is the researchers' argument with Lemma N in place of naturality of families.
 3. Hence the pasting law (P), by the rectangle argument, and then (P⁺) (Theorem F).
-4. Hence all equations, in every context (*The last step without the audit of (H)*, §4h; or Theorem E).
+4. Hence all equations, in every context (*The last step without the audit of (H)*, §4h; or Theorem E; for trees with several vertices also Proposition 1 of `one-pasting-rule.md`). This uses the equations over trees without cells (§7).
 
 The clause of the sheet that lifts are no data is a theorem on the way (Proposition W, 5). So nothing is traded for the equations.
 
@@ -433,7 +433,7 @@ The strict structure on cells is made outside the kernel, by induction on the di
 
 ## 5. What this says about the sheet
 
-No rule changes. The equations of (coh) are no extra strength over its other instances. The text of (coh) should stay for its uniformity, and the sentence on lifts in §6 of the sheet is an abbreviation justified by a theorem (`which-rule-carries-associativity.md`).
+No rule changes. The equations of (coh) are no extra strength over its other instances, except possibly those over trees without cells (§7). The text of (coh) should stay for its uniformity, and the sentence on lifts in §6 of the sheet is an abbreviation justified by a theorem (`which-rule-carries-associativity.md`).
 
 ## 6. Items
 
@@ -683,7 +683,7 @@ The interval test uses the same kind of grid to show that 0 ↓ J is a family. H
   - *The triangle and the pentagon* *(2026-12-30, `178-equations-from-a-string.ktt`, `179-the-pentagon.ktt`)*: **checked, with no hypotheses.** The string of four arrows also has one arrow from the first point to the last. So in the strings all cells ≡ between composites of the whole string are equal, and with them the triangle (associativity with an identity in the middle is given by the unit laws) and the pentagon hold there. For arrows q₁, …, qₙ between points s₀, …, sₙ of any object Z there is a map from the string to Z that takes the arrows of the string to them. A map takes the associativity cell to the associativity cell (vignette 122) and keeps composites of cells ≡, so both equations hold in Z. The associativity cell here is the derived one, `asW` of vignette 122. The points are maps ⊤ → Z; for maps V → Z the currying of vignette 114 would have to be repeated, which is not done. This is the kind of equation that step 5 of Proposition W uses.
 - Then the grids of Lemma Z, as maps out of the string 0 → 1 → 2.
 
-*What the whole proof uses of (coh).* I listed the coherences of vignettes 94 to 96 and 104 to 109 by a script, 162 of them. In each, after the entries of type ≡ are contracted, there are at most two arrows between maps in a string, and all arrows are in one factor. `LamC` does not occur. So no instance is an associativity of *arrows*, or an interchange. *Associativity of maps between objects is used* (S168): the coherence `asE` for three maps about 200 times, `as1` and `as2` for four maps in 95, and about 45 coherences whose types mention such associators, among them whisker associativity. They follow from (nat) by `cayley-and-contraction.md` §2. That argument is read, and only `asE` and the pentagon are derived in the checker (vignette 83). The statement of 109 is *at points* ⊤ → Z. The step to maps V → Z, which Lemma Z and Theorem D need, is checked in vignette 114 (next paragraph). The independent reading is `reviews/associativity-machine-check-reading-2026-12-29.md`. It also found that vignettes 107 to 109 prove what items 3 and 4 say.
+*What the whole proof uses of (coh).* I listed the coherences of vignettes 94 to 96 and 104 to 109 by a script, 162 of them. In each, after the entries of type ≡ are contracted, there are at most two arrows between maps in a string, and all arrows are in one factor. `LamC` does not occur. So no instance is an associativity of *arrows*, or an interchange. *Associativity of maps between objects is used* (S168): the coherence `asE` for three maps about 200 times, `as1` and `as2` for four maps in 95, and about 45 coherences whose types mention such associators, among them whisker associativity. They follow from (nat) by `cayley-and-contraction.md` §2, and the checker accepts this for every equation in the files that vignette 179 imports (§7). The statement of 109 is *at points* ⊤ → Z. The step to maps V → Z, which Lemma Z and Theorem D need, is checked in vignette 114 (next paragraph). The independent reading is `reviews/associativity-machine-check-reading-2026-12-29.md`. It also found that vignettes 107 to 109 prove what items 3 and 4 say.
 
 *From points to maps* (`checker/vignettes/114-associativity-between-maps.ktt`, S168, unread except by the checker). Let f, g : V → Z be maps and a : f → g an arrow.
 1. The input ⊤ can be discarded: there is π : (⊤, V ▸ V) with π(t₀, 1) ≡ 1 at the point t₀ : ( ▸ ⊤). This is (prod) without factors, that the free object on a point is ⊤.
@@ -695,3 +695,75 @@ Here (coh) is used for operations with several inputs too. There are again at mo
 *A rule beyond the sheet, found later and removed.* Vignettes 96 and 108 applied (lift) of a last structure at a list (I, ⊤), and the sheet has it at an object only. The checker accepted this. Now it refuses it, and the two vignettes use a derivation from the tensor (vignette 112, S169). All of 94 to 109 pass with it, with the same final statement. The type of χ in the checker uses that whiskering preserves a composite, as said above.
 
 *The second check* (`checker/cross-check.sh`, vignettes 104 to 109, 20 seconds an item): the Rocq table accepts every coherence and check that the export can write, except a few for which it gave no answer in time. It refuses none. The last check of 109, associativity itself, is not among them: its term uses arrows between multimaps (I, ⊤ ▹ X), which the export does not have. So for the whole term there is only the native checker.
+
+## 7. Equations between maps of objects
+
+*Added 2026-12-30 (S168, S184). The counts are from the checker. The rest is unread.*
+
+**What is checked.** `tools/map_coherences.py` takes the 1719 equations t ≡ u of (coh) in the files that vignette 179 imports. After the entries of type ≡ are contracted, 516 of them have maps in three or more homs of objects. For each of the 516 it writes a term of the same type, made by (nat) and (con) from one coherence with fewer such homs. The native checker accepts all 516 (6360 items, 0 failed, about 4 seconds).
+- *The last map of a string:* (nat) at the signature (X : ⋆), as in `cayley-and-contraction.md` §2.2.
+- *A map k before a last factor u,* where u is a map, or a multimap with a second input, or two of these with an arrow between them: (nat) at (X : ⋆; u : X → Y), or at (X; u, v; c : u → v). The structure at the source is k ; u, and k is a morphism from it. So the middle factors of `cayley-and-contraction.md` §2.3 are now checked too, in these cases.
+- *The entries of type ≡:* (con), one at a time.
+
+476 of the 516 come down to at most two homs. The terms use lower coherences, such as the associator `asE`, in their types as they are. Three more equations (`turn` of 95, `ufA` and `ufAt` of 121) have an entry A ≡ B between objects, which the tool does not contract. By hand, they have at most two homs after that. Only the native checker has seen these terms.
+
+**What is left: 40 equations, about substitution.** The tool prints them. A typical one is `asc` of vignette 114: for h : (J, T ▸ R), e : (R, V ▸ Z) and a point p of J,
+```
+e ∘ (h ∘ p)  ≡  (e ∘ h) ∘ p        as multimaps (T, V ▸ Z)
+```
+Here no map with one input is left to contract. The hand proof does not derive these equations:
+- §§4 to 4h treat cells between multimaps with the same inputs, that is, one vertex or a chain. The researchers' notes start from a monoidal ∞-category, so composition of maps and ⊗ are coherent there by assumption (axiom 1 of `conjectures/outbox/associativity-from-units.md`). The transfer to K₀ did not name this assumption.
+- For trees with several vertices, Proposition 1 of `one-pasting-rule.md` curries the cells into one chain. It uses "the instances over trees without cells" as an input.
+
+So the result of §§0 to 4h is relative to those instances. Let (tree) be the statement that two composites of the same tree without cells are ≡, with the higher equations between such cells. The sheet is not affected, since it has (coh) for trees.
+
+## 8. Associativity of substitution (S184)
+
+*Added 2026-12-30. By hand, **unread**.* **Claim: K₀ proves (tree).** So the condition in §0 can go, if this holds. There are two parts. §8.1 proves (tree) from a property of cubes. §8.2 shows that the proof of that property does not need (tree), only a choice of associator with good units.
+
+### 8.1 (tree) from a property of cubes
+
+Call an object Z *antisymmetric* if, for all parallel cells s, t of Z of any dimension (points included) and all cells a : s → t and b : t → s, a is invertible.
+
+> **Theorem T.** In K₀, assume that W × Q_k is antisymmetric for every groupoid W and every cube Q_k, uniformly in k. Then (tree) holds.
+
+*Proof.* Let L and R be two composites of a tree with inputs X₁, …, Xₙ and output Z.
+1. *Arrows both ways.* Put an arrow w : e → e′ at one vertex e. The operation case of (coh) gives a cell from L, with e, to R, with e′, since one end uses the source of w and the other its target. At w = 1 this is α : L → R. In the same way there is β : R → L. Both are natural in every Xⱼ, by (nat) at the last signature with the carrier Xⱼ and the vertex that Xⱼ enters. They are natural in Z and in the inner edges by (nat) as in §7.
+2. *Invertibility is a property.* Curry the inputs other than Xⱼ away. Then α is a map Xⱼ → [I, Y], for an object Y made from Z by residuals. The map Y → [I, Y] that names identities is monic, by (eqv). Let P → Xⱼ be its pullback along α. So P → Xⱼ is monic, and α is invertible iff this map is an equivalence.
+3. *Detection.* By (cubes) it is enough that every cube of Xⱼ lifts to P, with a groupoid W of parameters. The spheres of lifts are filled since P → Xⱼ is monic. A lift of q : W × Q_k → Xⱼ says that α is invertible after q, and by 1 that is α for the tree with W × Q_k in place of Xⱼ. Do this for one input after the other. So all inputs may be taken of the form W × Q_k.
+4. *Universal vertices.* Every vertex is ≡ to a universal multimap followed by a map with one input. By 1 it is enough to treat the tree of universal multimaps, with a vertex without inputs replaced by t₀ : ( ▸ ⊤). Then Z is a tensor of objects W × Q_k and ⊤. For a groupoid W, W ⊗ X ≃ W × X ≃ X ⊗ W, and Q_k ⊗ Q_l ≃ Q_{k+l}. So Z ≃ W′ × Q_m.
+5. *Maps into an antisymmetric object.* Let f, g : X → Z be maps, and a : f → g and b : g → f arrows. Then a is invertible: by 2 and detection on disks it is enough to take X = Dʲ (again with W). Now use induction on j, for all homs of Z at once. For j = 0 it is the assumption. For j + 1, a and b have components at the two ends of Dʲ⁺¹. These are invertible, by the assumption, and can be contracted. What is left of a and b are arrows both ways between maps Dʲ → Hom_Z(x, y), and Hom_Z(x, y) is antisymmetric.
+6. So α is invertible, and L ≡ R.
+
+*Higher equations.* Let θ, θ′ : L ≡ R be parallel cells made from such cells. |θ| and |θ′| are arrows, and step 1 one dimension higher gives cells both ways between them. Steps 2 to 5 apply, so |θ| ≡ |θ′|, and θ ≡ θ′ since ≡ is monic in →, by (eqv). The same in every dimension. ∎
+
+This does not use a bound on the dimension, and no equation of (coh) over trees. The idea that was missing in the first attempts is step 2: L ≡ R is data, but "α is invertible" is a property, so it can be tested on cubes.
+
+### 8.2 Why this is no circle
+
+Cubes are antisymmetric if all of (coh) is there. By induction on k: the homs of A ⊗ I are ∅, homs of A, or the limits of Lemma H, made from A and [I, A], and limits and [I, –] keep the property, as for *gaunt* in §4c. This uses §§4c to 4h, and these use some instances of (tree). So one has to see which.
+
+**Which instances are used.** In the checked part they are the 40 equations of §7. I went through all 40. *Each has a point, or an arrow between points, put into a tree of two vertices.* They say
+```
+(g ∘₁ h) ∘₁ p  ≡  g ∘₁ (h ∘₁ p)          (g ∘₂ h) ∘₁ p  ≡  (g ∘₁ p) ∘ h          (u ∘₁ p) ∘ q  ≡  (u ∘₂ q) ∘ p
+```
+with the mirror images, or that these cells are natural in an arrow. None compares two composites of multimaps with two or more inputs without a point. In the part by hand (§4h, *The last step without the audit of (H)*) I find the same: families over quotients of A ⊗ I, the grids and the boundaries of the generators of A ⊗ I ⊗ Dⁿ put points and cells into the slots of one multimap. The equivalences (A ⊗ B) ⊗ C ≃ A ⊗ (B ⊗ C) are used, with their values at points, but no equation between two composites of them.
+
+**These instances can be had by a choice.** Use ⊗ with two factors, its functoriality in each factor, which is about maps with one input, and the unit maps λ_T : ⊤ ⊗ T → T and ρ_T : T ⊗ ⊤ → T. They are natural, and λ_⊤ ≡ ρ_⊤ since ⊤ is terminal. Let a_{A,T,V} : (A ⊗ T) ⊗ V → A ⊗ (T ⊗ V) be the natural equivalence that multimaps with three inputs give.
+
+> **Lemma N.** a can be changed by natural automorphisms so that the three unit triangles hold:
+> λ_{T⊗V} ∘ a ≡ λ_T ⊗ V at A = ⊤,   (A ⊗ λ_V) ∘ a ≡ ρ_A ⊗ V at T = ⊤,   (A ⊗ ρ_T) ∘ a ≡ ρ_{A⊗T} at V = ⊤.
+
+*Proof.*
+1. The first triangle holds up to an automorphism r_{T,V} of T ⊗ V, natural in T and V, with r ∘ λ ∘ a ≡ λ_T ⊗ V. Replace a by (A ⊗ r_{T,V}) ∘ a. At A = ⊤ naturality of λ gives λ ∘ (⊤ ⊗ r) ∘ a ≡ r ∘ λ ∘ a, so the first triangle holds.
+2. The second holds up to s_{A,V}, an automorphism of A ⊗ V with s ∘ (A ⊗ λ_V) ∘ a ≡ ρ_A ⊗ V. At A = ⊤ the first triangle with T = ⊤, λ_⊤ ≡ ρ_⊤ and λ_{⊤⊗V} ≡ ⊤ ⊗ λ_V give s_{⊤,V} ≡ 1. Replace a by s_{A,T⊗V} ∘ a. The second triangle holds by naturality of s at λ_V, and the first is unchanged.
+3. The third holds up to t_{A,T}, an automorphism of A ⊗ T with (A ⊗ ρ_T) ∘ a ≡ t ∘ ρ_{A⊗T}. The first triangle at V = ⊤ gives t_{⊤,T} ≡ 1, and the second at V = ⊤ gives t_{A,⊤} ≡ 1, by naturality of ρ. Replace a by a ∘ (t⁻¹_{A,T} ⊗ V). The third triangle holds by naturality of ρ, and the other two are unchanged. ∎
+
+Now read a multimap with several inputs as a map out of a nested ⊗, and define substitution by the new a. Putting a point into a slot is λ or ρ, and the three laws above are the triangles. (arrow) and the other rules on lists hold for the new operations, since these differ from the old ones by automorphisms of the other inputs, which are natural and can be moved into the data. The words "arrow", "invertible", "groupoid" and "family over B" do not change, as they are about maps with one input. So the proof of §§4 to 4h runs with the new substitution, and it gives that cubes are antisymmetric. That statement does not mention substitution. So Theorem T applies to the old one, the substitution of (coh). ∎
+
+### 8.3 What to check in a reading
+
+1. The list of instances in the part by hand (§8.2). An equation between composites of associators, such as the pentagon for ⊗, would not be covered by Lemma N.
+2. That the property of cubes is proved uniformly in k, since (cubes) asks for all k at once, and with the groupoid W.
+3. Step 1 of Theorem T: that the type L → R, with w at e, is an operation case of the sheet's (coh) for trees.
+4. That (arrow) and the residuals transfer to the new substitution, for cells of every dimension.

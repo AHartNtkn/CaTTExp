@@ -20,12 +20,6 @@ Local Lemma placed_tail m e es {bz} :
   all_entries m [] [] bz (e :: es) -> all_entries m [] [] bz es.
 Proof. intros checked. now inversion checked. Qed.
 
-Local Lemma context_tail n e es :
-  scoped_ctx n (sg_ctx (e :: es)) -> scoped_ctx n (sg_ctx es).
-Proof.
-  cbn [sg_ctx]. rewrite scoped_ctx_app. now intros [_ tail].
-Qed.
-
 Local Lemma substitute_entries_mor_size f es :
   total mor_size (substitute_entries f es) = total mor_size es.
 Proof. exact (substituted_signature_mor_size f (Sg First es)). Qed.
@@ -49,29 +43,67 @@ Proof.
     apply IH; [lia|]. cbn [length]. lia.
 Qed.
 
+Theorem one_mor_placed_substitution f m d es σ {bz} :
+  all_entries m [] [] bz es ->
+  signature_cut_atoms_substitution f es -> length σ = total entry_size es ->
+  sub_args f (one_mor d es σ) =
+  one_mor d (substitute_entries f es) (sub_args f σ).
+Proof.
+  revert σ. induction es as [|e es IH]; intros σ checked atoms σ_width.
+  - reflexivity.
+  - pose proof (placed_tail m e es checked) as tail.
+    pose proof (tail_cut_atoms_substitution f e es atoms) as tail_atoms.
+    assert (tail_width : length (skipn (entry_size e) σ) = total entry_size es).
+    { rewrite length_skipn, σ_width. cbn [total]. lia. }
+    pose proof (IH _ tail tail_atoms tail_width) as renamed_tail.
+    rewrite substitute_entries_cons. cbn [one_mor].
+    rewrite sub_entry_size, sub_entry_mor_size, skipn_sub_args, <- renamed_tail.
+    apply one_fold_substitution.
+    + intros j ones index width. apply (placed_one_component_substitution f m d es e j σ ones (bz := bz));
+        try assumption.
+      intros noncarrier ordinary. exact (atoms [] e es j eq_refl noncarrier ordinary index).
+    + lia.
+    + rewrite one_mor_length. lia.
+Qed.
+
+Theorem mor_ty_placed_substitution f m d es i σ τ h ones {bz} :
+  all_entries m [] [] bz es ->
+  signature_cut_atoms_substitution f es -> i < total mor_size es ->
+  length σ = total entry_size es -> length τ = total entry_size es ->
+  length h = i -> length ones = total mor_size es ->
+  sub_ty f (mor_ty d es i σ τ h ones) =
+  mor_ty d (substitute_entries f es) i (sub_args f σ) (sub_args f τ) (sub_args f h) (sub_args f ones).
+Proof.
+  revert i σ τ h ones.
+  induction es as [|e es IH]; intros i σ τ h ones checked atoms
+    index σ_width τ_width h_width ones_width.
+  - reflexivity.
+  - rewrite substitute_entries_cons. cbn [mor_ty].
+    rewrite substitute_entries_mor_size. destruct (total mor_size es <=? i) eqn:position.
+    + apply Nat.leb_le in position. rewrite sub_entry_mor_size, skipn_sub_args.
+      apply (placed_component_substitution f m d es e _ σ τ h _ (bz := bz)); try assumption.
+      * cbn [total] in index. lia.
+      * intros noncarrier ordinary. apply (atoms [] e es _ eq_refl noncarrier ordinary). cbn [total] in index. lia.
+      * lia.
+      * rewrite length_skipn, ones_width. cbn [total] in index |- *. lia.
+    + apply Nat.leb_gt in position. rewrite sub_entry_size, sub_entry_mor_size, !skipn_sub_args.
+      apply IH.
+      * exact (placed_tail m e es checked).
+      * exact (tail_cut_atoms_substitution f e es atoms).
+      * exact position.
+      * rewrite length_skipn, σ_width. cbn [total]. lia.
+      * rewrite length_skipn, τ_width. cbn [total]. lia.
+      * exact h_width.
+      * rewrite length_skipn, ones_width. cbn [total]. lia.
+Qed.
+
 Theorem one_mor_checked_substitution n f m d es σ {bz} :
   all_entries m [] [] bz es -> scoped_sg n (Sg d es) -> scoped_ctx n (sg_ctx es) ->
   signature_cut_atoms_substitution f es -> length σ = total entry_size es ->
   sub_args f (one_mor d es σ) =
   one_mor d (substitute_entries f es) (sub_args f σ).
 Proof.
-  revert σ. induction es as [|e es IH]; intros σ checked signature context atoms σ_width.
-  - reflexivity.
-  - pose proof (placed_tail m e es checked) as tail.
-    pose proof (context_tail n e es context) as tail_context.
-    assert (tail_signature : scoped_sg n (Sg d es)) by exact (Logic.proj2 signature).
-    pose proof (tail_cut_atoms_substitution f e es atoms) as tail_atoms.
-    assert (tail_width : length (skipn (entry_size e) σ) = total entry_size es).
-    { rewrite length_skipn, σ_width. cbn [total]. lia. }
-    pose proof (IH _ tail tail_signature tail_context tail_atoms tail_width) as renamed_tail.
-    rewrite substitute_entries_cons. cbn [one_mor].
-    rewrite sub_entry_size, sub_entry_mor_size, skipn_sub_args, <- renamed_tail.
-    apply one_fold_substitution.
-    + intros j ones index width. apply (checked_one_component_substitution n f m d es e j σ ones (bz := bz));
-        try assumption.
-      intros noncarrier ordinary. exact (atoms [] e es j eq_refl noncarrier ordinary index).
-    + lia.
-    + rewrite one_mor_length. lia.
+  intros. eapply one_mor_placed_substitution; eassumption.
 Qed.
 
 Theorem mor_ty_checked_substitution n f m d es i σ τ h ones {bz} :
@@ -82,27 +114,5 @@ Theorem mor_ty_checked_substitution n f m d es i σ τ h ones {bz} :
   sub_ty f (mor_ty d es i σ τ h ones) =
   mor_ty d (substitute_entries f es) i (sub_args f σ) (sub_args f τ) (sub_args f h) (sub_args f ones).
 Proof.
-  revert i σ τ h ones.
-  induction es as [|e es IH]; intros i σ τ h ones checked signature context atoms
-    index σ_width τ_width h_width ones_width.
-  - reflexivity.
-  - rewrite substitute_entries_cons. cbn [mor_ty].
-    rewrite substitute_entries_mor_size. destruct (total mor_size es <=? i) eqn:position.
-    + apply Nat.leb_le in position. rewrite sub_entry_mor_size, skipn_sub_args.
-      apply (checked_component_substitution n f m d es e _ σ τ h _ (bz := bz)); try assumption.
-      * cbn [total] in index. lia.
-      * intros noncarrier ordinary. apply (atoms [] e es _ eq_refl noncarrier ordinary). cbn [total] in index. lia.
-      * lia.
-      * rewrite length_skipn, ones_width. cbn [total] in index |- *. lia.
-    + apply Nat.leb_gt in position. rewrite sub_entry_size, sub_entry_mor_size, !skipn_sub_args.
-      apply IH.
-      * exact (placed_tail m e es checked).
-      * exact (Logic.proj2 signature).
-      * exact (context_tail n e es context).
-      * exact (tail_cut_atoms_substitution f e es atoms).
-      * exact position.
-      * rewrite length_skipn, σ_width. cbn [total]. lia.
-      * rewrite length_skipn, τ_width. cbn [total]. lia.
-      * exact h_width.
-      * rewrite length_skipn, ones_width. cbn [total]. lia.
+  intros. eapply mor_ty_placed_substitution; eassumption.
 Qed.

@@ -1,7 +1,7 @@
 (* The checked lift rule and contraction for signatures ending in a structured row. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import AmbientLiftFormation BasedSignatureFormation CheckedSignaturePrefixes JudgmentPresentations
+From CaTTExp.Facts Require Import AmbientOperationFormation AmbientLiftFormation BasedSignatureFormation CheckedSignaturePrefixes JudgmentPresentations
   LiftCarrierFormation LiftRenaming MorphismTelescopeFormation MorphismPrefixFormation Presupposition RuleWidths StructuredSignatureFormation
   RecordedSignatureSyntax SubstitutionJudgment TermFormation.
 Import ListNotations.
@@ -234,4 +234,75 @@ Proof.
   exact (structured_lift_rule_from_any Σ Γ d (e :: es) s i A ps checked
     (structured_signature_baseless_value es e base row)
     (lift_any_from_checked_entries _ _ _ _ (Logic.proj1 row) signature) rule data).
+Qed.
+
+Theorem baseless_placed_lift_contraction_formation Σ Γ d es s T δ :
+  definitions_ok Σ -> all_entries AnySignature [] [] None es ->
+  telescope_contracts Σ Γ (eLift (Sg d es) s) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked placed contract.
+  assert (signature : signature_over Σ Γ d es).
+  { destruct d; exact (Logic.proj1 (lift_contraction_inputs _ _ _ _ _ _ _ contract)). }
+  exact (structured_lift_contraction_from_any Σ Γ d es s T δ checked
+    (baseless_placed_signature_supported es placed) (lift_any_from_checked_entries _ _ _ _ placed signature) contract).
+Qed.
+
+Theorem baseless_placed_lift_rule_formation Σ Γ d es s i A ps :
+  definitions_ok Σ -> all_entries AnySignature [] [] None es ->
+  rule_tm Σ Γ (lft (Sg d es) s i) = Some (ps, A) ->
+  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
+Proof.
+  intros checked placed rule data.
+  destruct (lift_rule_inputs Σ Γ _ s i A ps rule data) as (_ & _ & signature & _).
+  exact (structured_lift_rule_from_any Σ Γ d es s i A ps checked
+    (baseless_placed_signature_supported es placed) (lift_any_from_checked_entries _ _ _ _ placed signature) rule data).
+Qed.
+
+Local Lemma baseless_first_head_in_any es e :
+  entry_ok FirstOnly [] [] None es e -> entry_ok AnySignature [] [] None es e.
+Proof.
+  intro placed. inversion placed; subst; try contradiction.
+  - now apply ok_carrier.
+  - apply ok_proj; [discriminate|assumption].
+  - apply ok_el; [discriminate|assumption].
+  - apply ok_field; try assumption.
+    match goal with boundaries : between FirstOnly [] [] None _ _ _ |- _ =>
+      inversion boundaries; subst; try discriminate
+    end.
+    apply between_any; [reflexivity|assumption| |].
+    + apply cov_carrier. rewrite app_nil_r. now apply AmbientOperationFormation.carrier_is_place.
+    + cbn [not_total]. now intros _.
+  - apply ok_over; [discriminate|assumption|assumption].
+  - eapply ok_over_value; [discriminate|eassumption|eassumption|eassumption|eassumption|eassumption|eassumption].
+  - eapply ok_over_cell; [discriminate|eassumption|eassumption|eassumption|eassumption|reflexivity|eassumption|eassumption].
+Qed.
+
+Lemma baseless_first_placement_in_any es :
+  all_entries FirstOnly [] [] None es -> all_entries AnySignature [] [] None es.
+Proof.
+  induction es as [|e es IH]; intro entries; [constructor|].
+  inversion entries; subst. constructor.
+  - now apply IH.
+  - now apply baseless_first_head_in_any.
+Qed.
+
+Theorem baseless_first_lift_contraction_formation Σ Γ es s T δ :
+  definitions_ok Σ -> all_entries FirstOnly [] [] None es ->
+  telescope_contracts Σ Γ (eLift (Sg First es) s) T δ ->
+  derivable Σ (j_ctx (T ++ Γ)) /\ derivable Σ (j_args Γ δ T).
+Proof.
+  intros checked placed.
+  exact (baseless_placed_lift_contraction_formation Σ Γ First es s T δ
+    checked (baseless_first_placement_in_any es placed)).
+Qed.
+
+Theorem baseless_first_lift_rule_formation Σ Γ es s i A ps :
+  definitions_ok Σ -> all_entries FirstOnly [] [] None es ->
+  rule_tm Σ Γ (lft (Sg First es) s i) = Some (ps, A) ->
+  Forall (derivable Σ) ps -> derivable Σ (j_ty Γ A).
+Proof.
+  intros checked placed.
+  exact (baseless_placed_lift_rule_formation Σ Γ First es s i A ps checked
+    (baseless_first_placement_in_any es placed)).
 Qed.

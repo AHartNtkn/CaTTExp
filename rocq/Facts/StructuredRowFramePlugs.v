@@ -7,20 +7,6 @@ From CaTTExp.Facts Require Import BasedSourceActions CheckedSignaturePrefixes Co
   SimultaneousWhiskArguments SourceSubstitution StructuredRecordedAction StructuredValueInputs Substitution SubstitutionJudgment TypedRenaming.
 Import ListNotations.
 
-Lemma detached_without_el_in_substituted_prefix f k es :
-  k <= length es -> detached_without_el (firstn k es) ->
-  detached_without_el (firstn k (substitute_entries f es)).
-Proof.
-  intros within plain.
-  set (recent := firstn k es). set (old := skipn k es).
-  assert (layout : recent ++ old = es) by apply firstn_skipn.
-  assert (width : length (substitute_entries (up_sub (total entry_size old) f) recent) = k).
-  { rewrite substitute_entries_length. unfold recent. now rewrite length_firstn, Nat.min_l. }
-  rewrite <- layout at 1. rewrite substitute_entries_app, firstn_app, width, Nat.sub_diag.
-  rewrite firstn_all2 by now rewrite width.
-  cbn [firstn]. rewrite app_nil_r. now apply detached_without_el_substituted.
-Qed.
-
 Theorem checked_structured_frame_plugs Σ Γ d es A Z P r s :
   definitions_ok Σ -> any_signature (Sg d es) ->
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
@@ -28,7 +14,6 @@ Theorem checked_structured_frame_plugs Σ Γ d es A Z P r s :
   star_term es [] None (structure Z P) -> recorded es (gen P 0) (Some r) ->
   derivable Σ (j_tm (sg_ctx es ++ Γ) (gen P 0) star) ->
   of_maps A -> fst (base_type A) = [gen P 0] ->
-  detached_without_el (source_later es r) ->
   derivable Σ (j_args Γ s (sg_ctx es)) ->
   let U := Sg d es in
   let F := morphism_frame U s in let Δ := F ++ Γ in
@@ -44,7 +29,7 @@ Theorem checked_structured_frame_plugs Σ Γ d es A Z P r s :
     (map (source_map self_pull d E ss (vs m n) (vs 0 m) (map (wk k) (one_mor d es s)))
       (sources (wk_atom n k (family_value_atom A (structure Z P) (Some r))))).
 Proof.
-  intros checked any premises placed value record total based base cut_allowed s_typed
+  intros checked any premises placed value record total based base s_typed
     U F Δ m n k E ss earlier a s0 Q G frame cut_frame cut_frames cut_identity.
   set (f := shift_variables k). set (g := up_sub n f).
   set (Z' := sub g Z). set (P' := sub_sg g P).
@@ -65,11 +50,6 @@ Proof.
   rewrite PlacesAmbientPlacement.substitute_entries_zero_lift, <- entriesE in valueW. fold g Z' P' in valueW.
   assert (recordW : recorded E (gen P' 0) (Some r)).
   { rewrite entriesE. exact (recorded_substituted_entries f es _ _ record). }
-  assert (cutW : detached_without_el (source_later E r)).
-  {
-    unfold source_later. rewrite entriesE, substitute_entries_length.
-    apply detached_without_el_in_substituted_prefix; [lia|exact cut_allowed].
-  }
   pose proof (CheckedSignaturePrefixes.checked_signature_scopes Σ Γ d es checked any premises) as [scope context].
   destruct (frame_generic_arguments_at_placement Σ Γ d es s AnySignature None
     checked placed scope context s_typed frame) as (_ & src & tgt & morphism).
@@ -106,7 +86,7 @@ Proof.
     rewrite (SourceSubstitution.sub_agree (gen P 0) _ _ sub_image). exact image.
   }
   destruct (checked_structured_action_at_record Σ Δ d E Z' P' r ss (vs m n) (vs 0 m)
-    checked anyW premisesW valueW recordW totalW cutW src tgt morphism cut_frame cut_frames cut_identity)
+    checked anyW premisesW valueW recordW totalW src tgt morphism cut_frame cut_frames cut_identity)
     as (h & action & h_typed).
   assert (domain : inputs (view (wk_ty m A)) = [wk m (gen P 0)]).
   {
@@ -133,7 +113,6 @@ Theorem checked_initial_structured_frame_plugs Σ Γ d es e Z P r s :
   Forall (derivable Σ) (sg_ok Γ (Sg d (e :: es))) ->
   all_entries AnySignature [] [] None (e :: es) ->
   value_entry e -> part_sources es e 0 = [of_value (structure Z P) (Some r)] ->
-  detached_without_el (source_later es r) ->
   derivable Σ (j_args Γ s (sg_ctx es)) ->
   let A := part_ty es e 0 in let U := Sg d es in
   let F := morphism_frame U s in let Δ := F ++ Γ in
@@ -149,7 +128,7 @@ Theorem checked_initial_structured_frame_plugs Σ Γ d es e Z P r s :
     (map (source_map self_pull d E ss (vs m n) (vs 0 m) (map (wk k) (one_mor d es s)))
       (sources (wk_atom n k (family_value_atom A (structure Z P) (Some r))))).
 Proof.
-  intros checked any premises placed shape source_exact cut_allowed s_typed
+  intros checked any premises placed shape source_exact s_typed
     A U F Δ m n k E ss earlier a s0 Q G frame cut_frame cut_frames cut_identity.
   assert (row : entry_ok AnySignature [] [] None es e) by now inversion placed.
   assert (tail : all_entries AnySignature [] [] None es) by now inversion placed.
@@ -164,5 +143,5 @@ Proof.
   rewrite map_type_base in base by exact based. injection base as base.
   exact (checked_structured_frame_plugs Σ Γ d es A Z P r s checked
     (any_signature_tail _ _ _ any) (checked_signature_premises_tail _ _ _ _ _ premises)
-    tail value record total based (f_equal fst base) cut_allowed s_typed frame cut_frame cut_frames cut_identity).
+    tail value record total based (f_equal fst base) s_typed frame cut_frame cut_frames cut_identity).
 Qed.

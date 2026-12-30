@@ -55,7 +55,7 @@ Proof.
 Qed.
 
 (* Compare the symbolic coefficient before reducing the fixed reserve. *)
-Local Opaque full_value_entry_limit natural_family_reserve.
+Local Opaque full_value_entry_limit natural_family_reserve arrow_telescope_multiplier.
 
 Local Ltac equal_rank_fields :=
   first [reflexivity

@@ -6,7 +6,7 @@ pub static PP_FULL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBoo
 use crate::gray::Gray;
 use crate::pasting;
 use crate::syntax::*;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 
 /// A planar tree of the free planar multicategory on a bare context: a
 /// node variable over its children, or an input object.
@@ -94,14 +94,14 @@ pub struct Checker {
     pub cm_used: bool,
     /// experimental (cohinv.rs): contracted mixed heads, values in 𝔉
     pub contracted: HashMap<HeadId, crate::cohinv::Contracted>,
-    pub plain_heads: std::collections::HashSet<HeadId>,
+    pub plain_heads: crate::fxmap::HashSet<HeadId>,
     /// > 0 while the checker checks a head that it built itself (a
     /// contracted head h0, a chain head); user heads get the (v) check
     pub internal_depth: u32,
     pub inv_hyp2: HashMap<VarId, (TmId, TmId)>,
-    pub invrule_fail: std::collections::HashSet<TmId>,
+    pub invrule_fail: crate::fxmap::HashSet<TmId>,
     pub renorm_memo: HashMap<TmId, TmId>,
-    pub inv_bound: std::collections::HashSet<VarId>,
+    pub inv_bound: crate::fxmap::HashSet<VarId>,
     pub inv_param_of: HashMap<VarId, (VarId, bool)>,
     pub inv_unbound: Vec<VarId>,
 
@@ -114,7 +114,7 @@ pub struct Checker {
     pub invcoh_memo: HashMap<TmId, (TmId, TmId)>,
     /// variables whose Inv was derived from the datum and is kept as the
     /// names c⟨t⟩, d⟨t⟩ (review H-1: only these are typed without a label)
-    pub datum_named: std::collections::HashSet<TmId>,
+    pub datum_named: crate::fxmap::HashSet<TmId>,
     /// (built, not built, reasons, largest dag, total dag)
     pub cohinv_audit: Option<(u64, u64, HashMap<String, u64>, usize, u64)>,
     /// the audit's node budget per mark (`--cohinv-audit`)
@@ -130,7 +130,7 @@ pub struct Checker {
     /// of (con) at (≡) that are checked; and 1_σ at El by p : E → X
     pub star_heads: HashMap<String, (HeadId, Vec<usize>)>,
     pub star_sigs: HashMap<(&'static str, Option<Vs>, Vec<TmId>), BrepId>,
-    pub pt_ok: std::collections::HashSet<(bool, TyId, TmId)>,
+    pub pt_ok: crate::fxmap::HashSet<(bool, TyId, TmId)>,
     pub self_pull_memo: HashMap<TmId, (TmId, TmId)>,
     /// starsig.rs: the family El of a carrier variable; families by their
     /// total object, as candidates for (nat); and those that are checked
@@ -148,9 +148,9 @@ pub struct Checker {
     pub fixed_slots: HashMap<TmId, Vec<usize>>,
     /// sig.rs: the types C at (mor) and at (lift) that are checked over
     /// their generic telescope
-    pub nat_ok: std::collections::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
-    pub unit_ok: std::collections::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
-    pub fib_checked: std::collections::HashSet<(Vs, TmId, Vec<TmId>)>,
+    pub nat_ok: crate::fxmap::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
+    pub unit_ok: crate::fxmap::HashSet<(BrepId, Vec<TmId>, TyId, Option<WitId>)>,
+    pub fib_checked: crate::fxmap::HashSet<(Vs, TmId, Vec<TmId>)>,
     pub cone_lueq_head: Option<HeadId>,
     pub cone_heads: HashMap<String, HeadId>,
     /// slice 5: the generic variables of a first signature, and G : [υ] ≡ 1
@@ -162,9 +162,9 @@ pub struct Checker {
     /// Λ on cells into a cone with arrows, mv(σ(1⃗, i), κ₀, κ₁), with its components
     /// (for the (LAM-inv) read, as cone_lamc_cyl for cones)
     pub ac_lamc_cyl: HashMap<TmId, Vec<TmId>>,
-    pub sig_table_ok: std::collections::HashSet<BrepId>,
+    pub sig_table_ok: crate::fxmap::HashSet<BrepId>,
     /// signatures that (mor) takes
-    pub sig_any_ok: std::collections::HashSet<BrepId>,
+    pub sig_any_ok: crate::fxmap::HashSet<BrepId>,
     /// S127: the 1-dual of a globular head, for its instances in gap 0
     pub op_head_memo: HashMap<HeadId, R<(HeadId, Vec<usize>)>>,
     /// the proposed clause (LAM-inv), ledger S67(a)
@@ -189,7 +189,7 @@ pub struct Checker {
     /// `-- kcheck: rw-auto-inverse`)
     /// heads made by coherence insertion (producer bookkeeping: which
     /// inserted heads survive in a producer's final term)
-    pub inserted_heads: std::collections::HashSet<HeadId>,
+    pub inserted_heads: crate::fxmap::HashSet<HeadId>,
     /// strict normal forms (fill.rs)
     pub nf_memo: HashMap<TmId, crate::fill::Pt>,
     /// the surface relation ≈ (approx.rs) and its gate on insertion
@@ -207,7 +207,7 @@ pub struct Checker {
     pub trunc_cum: HashMap<i32, (VarId, VarId, TmId, Option<(VarId, VarId)>)>,
     /// (SLOT-coh) heads accepted so far (`notes/slot-coherence.md`): they may
     /// occur in the types of further (SLOT-coh) heads
-    pub slot_heads: std::collections::HashSet<HeadId>,
+    pub slot_heads: crate::fxmap::HashSet<HeadId>,
     /// a (planar) head's reading over its chain of shapes, and for each
     /// entry of that reading the entry of the head it is (None: a point)
     pub slot_l: HashMap<HeadId, (HeadId, Vec<Option<usize>>)>,
@@ -220,6 +220,9 @@ pub struct Checker {
     /// the truncation witnesses in the last checked item's term, by
     /// provenance (declared filler, Hyp, Cum, Lim, Init, Sq)
     pub last_trw: [u64; 6],
+    /// terms and types that `trunc_provenance` went through and that contain
+    /// nothing it counts, for this number of declared fillers
+    trw_none: (crate::fxmap::HashSet<TmId>, crate::fxmap::HashSet<TyId>, usize),
 }
 
 pub(crate) type R<T> = Result<T, String>;
@@ -278,8 +281,8 @@ impl Checker {
             mf_g_memo: HashMap::new(),
             cone_lamc_of: HashMap::new(),
             ac_lamc_cyl: HashMap::new(),
-            sig_table_ok: std::collections::HashSet::new(),
-            sig_any_ok: std::collections::HashSet::new(),
+            sig_table_ok: crate::fxmap::HashSet::new(),
+            sig_any_ok: crate::fxmap::HashSet::new(),
             op_head_memo: HashMap::new(),
             brep_ok: HashMap::new(),
             canon: HashMap::new(),
@@ -297,12 +300,13 @@ impl Checker {
             fill_stats: Default::default(),
             trunc_fill: HashMap::new(),
             trunc_cum: HashMap::new(),
-            slot_heads: std::collections::HashSet::new(),
+            slot_heads: crate::fxmap::HashSet::new(),
             slot_l: HashMap::new(),
             grpd_datum: HashMap::new(),
             grpd_param_of: HashMap::new(),
             fill_of: HashMap::new(),
             last_trw: [0; 6],
+            trw_none: Default::default(),
         };
         c.build_canonical();
         c
@@ -1322,7 +1326,7 @@ impl Checker {
         if es.iter().any(|e| self.ty_has_gap(e.ty)) || self.ty_has_gap(hd.ty) {
             return true;
         }
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fxmap::HashSet::new();
         self.ty_mentions_mm(hd.ty, &mut seen)
     }
 
@@ -1334,7 +1338,7 @@ impl Checker {
         }
     }
 
-    fn ty_mentions_mm(&self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+    fn ty_mentions_mm(&self, a: TyId, seen: &mut crate::fxmap::HashSet<TmId>) -> bool {
         match self.st.tyd(a).clone() {
             Ty::Star => false,
             Ty::Multi(..) => true,
@@ -1342,7 +1346,7 @@ impl Checker {
         }
     }
 
-    fn tm_mentions_mm(&self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+    fn tm_mentions_mm(&self, t: TmId, seen: &mut crate::fxmap::HashSet<TmId>) -> bool {
         if !seen.insert(t) {
             return false;
         }
@@ -1442,7 +1446,7 @@ impl Checker {
         let ty = self.st.inst_ty(hd.ty, &gens);
         self.check_ty(ty)?;
         // allowed heads only
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fxmap::HashSet::new();
         self.slot_allowed_ty(ty, &mut seen)?;
         // dimension 1 (S160 (vi)): the type is a type of multimaps, and the
         // one cell is the composite of the tree, from its input word to its
@@ -1494,7 +1498,7 @@ impl Checker {
         Ok(info)
     }
 
-    pub(crate) fn slot_allowed_ty(&mut self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
+    pub(crate) fn slot_allowed_ty(&mut self, a: TyId, seen: &mut crate::fxmap::HashSet<TmId>) -> R<()> {
         match self.st.tyd(a).clone() {
             Ty::Star | Ty::Multi(..) => Ok(()),
             Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) | Ty::Gap(_, b, s, t) => {
@@ -1505,7 +1509,7 @@ impl Checker {
         }
     }
 
-    fn slot_allowed_tm(&mut self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
+    fn slot_allowed_tm(&mut self, t: TmId, seen: &mut crate::fxmap::HashSet<TmId>) -> R<()> {
         if !seen.insert(t) {
             return Ok(());
         }
@@ -1522,7 +1526,7 @@ impl Checker {
         }
     }
 
-    pub(crate) fn forest_vars(f: &[STree], out: &mut std::collections::HashSet<TmId>) {
+    pub(crate) fn forest_vars(f: &[STree], out: &mut crate::fxmap::HashSet<TmId>) {
         for t in f {
             match t {
                 STree::Leaf(x) => {
@@ -1648,7 +1652,7 @@ impl Checker {
         Ok(out)
     }
 
-    fn pure_tm(&self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+    fn pure_tm(&self, t: TmId, seen: &mut crate::fxmap::HashSet<TmId>) -> bool {
         if !seen.insert(t) {
             return true;
         }
@@ -1663,7 +1667,7 @@ impl Checker {
         }
     }
 
-    fn pure_ty(&self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+    fn pure_ty(&self, a: TyId, seen: &mut crate::fxmap::HashSet<TmId>) -> bool {
         match self.st.tyd(a) {
             Ty::Multi(..) => false,
             Ty::Star => true,
@@ -1674,13 +1678,13 @@ impl Checker {
         }
     }
 
-    fn pure_head_in(&self, h: HeadId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+    fn pure_head_in(&self, h: HeadId, seen: &mut crate::fxmap::HashSet<TmId>) -> bool {
         let hd = self.st.heads.get(h).clone();
         self.st.ctxs.get(hd.ctx).clone().iter().all(|e| self.pure_ty(e.ty, seen)) && self.pure_ty(hd.ty, seen)
     }
 
     pub fn pure_head(&self, h: HeadId) -> bool {
-        self.pure_head_in(h, &mut std::collections::HashSet::new())
+        self.pure_head_in(h, &mut crate::fxmap::HashSet::new())
     }
 
     pub fn head_gens_pub(&mut self, h: HeadId) -> Vec<TmId> {
@@ -1895,8 +1899,9 @@ impl Checker {
         let names = self.st.ctx_names.get(&c).cloned().unwrap_or_default();
         let ssig: Vec<TmId> = sig.iter().map(|&x| self.st.strip_ev(x)).collect();
         let gap = self.sub_gap(c, sig)?;
+        let mut memo = HashMap::new();
         for (i, e) in es.iter().enumerate() {
-            let exp = self.st.inst_ty(e.ty, &ssig);
+            let exp = self.st.inst_ty_in(e.ty, &ssig, &mut memo);
             let exp = match gap { Some(g) => self.regap(exp, g), None => exp };
             let got = self.infer(sig[i])?;
             let nm = names.get(i).cloned().unwrap_or(format!("#{}", i));
@@ -2685,12 +2690,12 @@ impl Checker {
     /// ι_F (any bracketing). Returns F's marks.
     fn full_mark(&mut self, t: TmId) -> R<Option<Marks>> {
         let mut subs = vec![];
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fxmap::HashSet::new();
         let mut stack = vec![t];
         // through the entry types of signatures too: a cone's legs carry the
         // diagram's objects there (slice 2: a Lim{…} with arrows is a cone)
         let mut tstack: Vec<TyId> = vec![];
-        let mut tseen = std::collections::HashSet::new();
+        let mut tseen = crate::fxmap::HashSet::new();
         while !stack.is_empty() || !tstack.is_empty() {
             if let Some(x) = stack.pop() {
                 if !seen.insert(x) {
@@ -2929,16 +2934,25 @@ impl Checker {
     /// `trunc_kind` of their object.
     pub fn trunc_provenance(&mut self, t: TmId) -> [u64; 6] {
         let mut out = [0u64; 6];
-        let mut seen_t = std::collections::HashSet::new();
-        let mut seen_y = std::collections::HashSet::new();
+        let mut seen_t = crate::fxmap::HashSet::new();
+        let mut seen_y = crate::fxmap::HashSet::new();
         let mut stack = vec![t];
         let mut ystack: Vec<TyId> = vec![];
+        if self.trw_none.2 != self.fill_of.len() {
+            self.trw_none = (Default::default(), Default::default(), self.fill_of.len());
+        }
+        let mut any = false;
         let idx = |k: Option<TrK>| match k { None => 0, Some(TrK::Hyp) => 1, Some(TrK::Cum) => 2, Some(TrK::Lim) => 3 };
         loop {
             if let Some(x) = stack.pop() {
-                if !seen_t.insert(x) {
+                if self.trw_none.0.contains(&x) || !seen_t.insert(x) {
                     continue;
                 }
+                any |= match self.st.tmd(x) {
+                    Tm::Var(v) => self.fill_of.contains_key(v),
+                    Tm::Coh(h, _) => self.st.ctxs.get(self.st.heads.get(*h).ctx).iter().any(|e| e.marks.trunc.is_some()),
+                    _ => false,
+                };
                 match self.st.tmd(x).clone() {
                     Tm::Var(v) if self.fill_of.get(&v).map_or(false, |f| !f.2) => out[0] += 1,
                     Tm::Coh(h, sig) => {
@@ -2961,7 +2975,7 @@ impl Checker {
                 stack.extend(cs);
                 ystack.extend(ys);
             } else if let Some(y) = ystack.pop() {
-                if !seen_y.insert(y) {
+                if self.trw_none.1.contains(&y) || !seen_y.insert(y) {
                     continue;
                 }
                 let (mut cs, mut ys) = (vec![], vec![]);
@@ -2971,6 +2985,10 @@ impl Checker {
             } else {
                 break;
             }
+        }
+        if !any {
+            self.trw_none.0.extend(seen_t);
+            self.trw_none.1.extend(seen_y);
         }
         out
     }

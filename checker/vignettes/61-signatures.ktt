@@ -50,3 +50,75 @@ let order_uv (A : *) := Last{ (W : *) (u : W -> A) (v : W -> A) }
 let order_vu (A : *) := Last{ (W : *) (v : W -> A) (u : W -> A) }
 check "v of order_vu is the first entry" (A : *) : ups(order_vu(A); v) == ups(order_uv(A); u) := refl(ups(order_uv(A); u))
 fail "u of order_vu is the second entry" (A : *) : ups(order_vu(A); u) == ups(order_uv(A); u) := refl(ups(order_uv(A); u))
+-- The names are those of the expression as it is written, in every rule that
+-- takes the name of an entry. First a let that is another let
+let alias_vu (A : *) := order_vu(A)
+check "v of a let of a let" (A : *) : ups(alias_vu(A); v) == ups(order_uv(A); u) := refl(ups(order_uv(A); u))
+fail "u of a let of a let" (A : *) : ups(alias_vu(A); u) == ups(order_uv(A); u) := refl(ups(order_uv(A); u))
+-- a let that is its parameter has the names of the argument
+let second (P Q : *) := Q
+check "v through a parameter" (A : *) : ups(second(order_uv(A), order_vu(A)); v) == ups(order_uv(A); u) := refl(ups(order_uv(A); u))
+fail "u through a parameter" (A : *) : ups(second(order_uv(A), order_vu(A)); u) == ups(order_uv(A); u) := refl(ups(order_uv(A); u))
+-- a signature that no let names
+check "v of a literal" (A : *) : ups(Last{ (W : *) (v : W -> A) (u : W -> A) }; v) == ups(order_uv(A); u) := refl(ups(order_uv(A); u))
+fail "u of a literal" (A : *) : ups(Last{ (W : *) (v : W -> A) (u : W -> A) }; u) == ups(order_uv(A); u) := refl(ups(order_uv(A); u))
+fail "u of a literal through a parameter" (A : *) : ups(second(A, Last{ (W : *) (v : W -> A) (u : W -> A) }); u) == ups(order_uv(A); u) := refl(ups(order_uv(A); u))
+-- a name that only another way of writing the signature has
+fail "p of a signature with the entry q" (A : *) : named_q(A) -> A := ups(named_q(A); p)
+-- the parts of a lift, its cells, and the components of the identity
+fail "liftS at u" (A W : *) (f g : W -> A) : comp(liftS(alias_vu(A); W, f, g; W), ups(order_uv(A); u)) == f := betaSE(alias_vu(A); W, f, g; u)
+check "betaSE at v" (A W : *) (f g : W -> A) : comp(liftS(alias_vu(A); W, f, g; W), ups(order_uv(A); u)) == f := betaSE(alias_vu(A); W, f, g; v)
+-- first signatures: Λ and β
+let first_ab := First{ (X : *) (a : top -> X) (b : top -> X) }
+let first_ba := First{ (X : *) (b : top -> X) (a : top -> X) }
+check "Λ at b of first_ba" : top -> first_ab := Lam(first_ba; top; b)
+check "Λ at b is Λ at a of first_ab" : Lam(first_ba; top; b) == Lam(first_ab; top; a) := refl(Lam(first_ab; top; a))
+fail "Λ at a is not" : Lam(first_ba; top; a) == Lam(first_ab; top; a) := refl(Lam(first_ab; top; a))
+check "β at b of first_ba" (C : *) (c d : top -> C) : comp(Lam(first_ab; top; a), rec(first_ab; C, c, d)) -> c := beta(first_ba; C, c, d; top; b)
+fail "β at a of first_ba" (C : *) (c d : top -> C) : comp(Lam(first_ab; top; a), rec(first_ab; C, c, d)) -> c := beta(first_ba; C, c, d; top; a)
+-- match
+let match_ab (C : *) (c d : top -> C) : first_ab -> C := match first_ab { a => c | b => d }
+let match_ba (C : *) (c d : top -> C) : first_ab -> C := match first_ba { b => c | a => d }
+let match_swap (C : *) (c d : top -> C) : first_ab -> C := match first_ba { a => c | b => d }
+check "match over first_ba, c at b" (C : *) (c d : top -> C) : match_ba(C, c, d) == match_ab(C, c, d) := refl(match_ab(C, c, d))
+fail "match over first_ba, c at a" (C : *) (c d : top -> C) : match_swap(C, c, d) == match_ab(C, c, d) := refl(match_ab(C, c, d))
+-- limits: the names of the vertices
+let lim_uv (A : *) := Lim{ (u v : *) | A, A }
+let lim_vu (A : *) := Lim{ (v u : *) | A, A }
+check "the projection at v of lim_vu" (A : *) : pi(lim_vu(A); v) == pi(lim_uv(A); u) := refl(pi(lim_uv(A); u))
+fail "the projection at u of lim_vu" (A : *) : pi(lim_vu(A); u) == pi(lim_uv(A); u) := refl(pi(lim_uv(A); u))
+check "the projection at v of a literal" (A : *) : pi(Lim{ (v u : *) | A, A }; v) == pi(lim_uv(A); u) := refl(pi(lim_uv(A); u))
+fail "the projection at u of a literal" (A : *) : pi(Lim{ (v u : *) | A, A }; u) == pi(lim_uv(A); u) := refl(pi(lim_uv(A); u))
+fail "the apex is not a vertex" (A : *) : lim_uv(A) -> A := pi(lim_uv(A); W)
+-- Mu
+let mu_ab := Mu{ (X : *) (a : top -> X) (b : top -> X) }
+let mu_ba := Mu{ (X : *) (b : top -> X) (a : top -> X) }
+check "Λ at b of mu_ba" : Lam(mu_ba; top; b) == Lam(mu_ab; top; a) := refl(Lam(mu_ab; top; a))
+fail "Λ at a of mu_ba" : Lam(mu_ba; top; a) == Lam(mu_ab; top; a) := refl(Lam(mu_ab; top; a))
+-- an entry of a first signature with a limit as target stands for an entry for
+-- each projection, with the names of that limit
+let into_two (A : *) := First{ (X : *) (f : A -> order_uv(X)) (g : A -> order_vu(X)) }
+let into_same (A : *) := First{ (X : *) (f : A -> order_uv(X)) (g : A -> order_uv(X)) }
+check "g_v of into_two" (A : *) : ups(into_two(A); g_v) == ups(into_same(A); g_u) := refl(ups(into_same(A); g_u))
+fail "g_u of into_two" (A : *) : ups(into_two(A); g_u) == ups(into_same(A); g_u) := refl(ups(into_same(A); g_u))
+let only_p (A : *) := Last{ (W : *) (p : W -> tensor(A, A)) }
+-- an expression that gives no names is refused if the signature was written with
+-- its names in two orders: here the signature is an implicit argument
+let domain {P Q : *} (f : P -> Q) := P
+fail "u of a signature that is not written" (A : *) : _ := ups(domain(id(order_vu(A))); u)
+check "p of a signature that is not written" (A : *) : _ := ups(domain(ups(only_p(A); p)); p)
+-- the rules for cells
+let loops_lr := First{ (X : *) (b : top -> X) (l : b -> b) (r : b -> b) }
+let loops_rl := First{ (X : *) (b : top -> X) (r : b -> b) (l : b -> b) }
+check "βC at r of loops_rl" (A : *) (a : top -> A) (p q : a -> a) : vcomp(whiskR(ups(loops_lr; l), rec(loops_lr; A, a, p, q)), beta(loops_lr; A, a, p, q; top; b)) -> vcomp(beta(loops_lr; A, a, p, q; top; b), p) := betaC(loops_rl; A, a, p, q; top; r)
+fail "βC at l of loops_rl" (A : *) (a : top -> A) (p q : a -> a) : vcomp(whiskR(ups(loops_lr; l), rec(loops_lr; A, a, p, q)), beta(loops_lr; A, a, p, q; top; b)) -> vcomp(beta(loops_lr; A, a, p, q; top; b), p) := betaC(loops_rl; A, a, p, q; top; l)
+check "ΛC at r of loops_rl" : LamC(loops_rl; top; r) == LamC(loops_lr; top; l) := refl(LamC(loops_lr; top; l))
+fail "ΛC at l of loops_rl" : LamC(loops_rl; top; l) == LamC(loops_lr; top; l) := refl(LamC(loops_lr; top; l))
+let triangle_uv (A W : *) (f : W -> lim_uv(A)) := etaTri(lim_uv(A); f; u)
+let triangle_vu (A W : *) (f : W -> lim_uv(A)) := etaTri(lim_vu(A); f; v)
+check "the triangle at v of lim_vu" (A W : *) (f : W -> lim_uv(A)) : triangle_vu(A, W, f) == triangle_uv(A, W, f) := refl(etaTri(lim_uv(A); f; u))
+-- families: the first one is named F here and G there
+let families_FG := First{ (X : *) (F : Fib(X)) (Y : *) (G : Fib(Y; before)) }
+let families_GF := First{ (X : *) (G : Fib(X)) (Y : *) (F : Fib(Y; before)) }
+check "El at G of families_GF" : _ := liftS(families_FG; car(families_FG; X), El(families_GF; G), car(families_FG; Y), El(families_GF; F); X)
+fail "El at F of families_GF" : _ := liftS(families_FG; car(families_FG; X), El(families_GF; F), car(families_FG; Y), El(families_GF; G); X)

@@ -3,7 +3,7 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Places.
 From CaTTExp.Facts Require Import BaselessValueRowFormation BasedOrdinaryFormation CheckedSignaturePrefixes
   MorphismPrefixFormation MorphismTelescopeFormation OperationFramePlugs OrdinaryCutEntryFormation OverCellPlacement
-  OverCellTransportBase PartSourceArity PartSourceScope Presupposition RecordedAmbientMotive
+  OverCellTransportBase PartSourceArity PartSourceScope PlacesAmbientSyntax Presupposition RecordedMotivePlacement
   RecordedSignatureSyntax RelativePlaceLookup RelativePlacementTransport RuleWidths SignaturePrefixes
   SourceSubstitution StructuredCutPredecessors SubstitutionJudgment.
 Import ListNotations.
@@ -13,23 +13,73 @@ Definition over_cell_record e : option (option nat) :=
 
 Definition recorded_over_cell es e :=
   all_entries AnySignature [] [] None (e :: es) /\
-  exists r, over_cell_record e = Some r /\
-    forall k, r = Some k -> empty_or_detached_recorded_cut es k.
+  exists X r, over_cell_record e = Some r /\
+    part_sources es e 0 = [of_ty X r] /\ operation_source es X r.
+
+Local Lemma over_cell_declaration es e r :
+  entry_ok AnySignature [] [] None es e -> over_cell_record e = Some r ->
+  exists A R o k g B t u F, declared es = (A,R,o) /\
+    A = cell k g B t u /\ el_of es (target_of A) = Some F /\
+    Forall (fun S => recorded es S r) (inputs (view (pT (cell_transport es)))).
+Proof.
+  intros head selected. destruct (declared es) as [[A R] o] eqn:declared.
+  exists A, R, o. destruct e; try discriminate;
+    cbn [over_cell_record] in selected; inversion selected; subst;
+    inversion head; subst; rewrite declared in *; cbn [fst] in *.
+  all: do 6 eexists; split; [reflexivity|].
+  all: split; [eassumption|split; [|eassumption]].
+  all: first [eassumption | match goal with
+    shape : ?T = cell _ _ _ _ _ |- el_of _ (target_of ?T) = _ => rewrite shape; eassumption
+  end].
+Qed.
+
+Local Lemma over_cell_transport_source es A R o k g B t u F :
+  declared es = (A,R,o) -> A = cell k g B t u -> el_of es (target_of A) = Some F ->
+  inputs (view (pT (cell_transport es))) = [transport_low_source F (view A)].
+Proof.
+  intros declared shape found.
+  assert (transported : cell_transport es = transport (dim (view A)) F (view A) (var o)).
+  { unfold cell_transport. rewrite declared. unfold target_fam. now rewrite found. }
+  assert (depth : 0 < dim (view A)).
+  { rewrite shape. unfold dim. cbn [view faces]. rewrite length_app. cbn [length]. lia. }
+  destruct (transport_exact_bases _ F (view A) (var o) eq_refl depth) as [base _].
+  rewrite <- transported in base. unfold inputs. now rewrite base.
+Qed.
+
+Theorem recorded_over_cell_from_placement es e r :
+  all_entries AnySignature [] [] None (e :: es) -> over_cell_record e = Some r -> recorded_over_cell es e.
+Proof.
+  intros placed selected.
+  assert (head : entry_ok AnySignature [] [] None es e) by now inversion placed.
+  assert (tail : all_entries AnySignature [] [] None es) by now inversion placed.
+  destruct (over_cell_declaration es e r head selected)
+    as (A & R & o & k & g & B & t & u & F & declared & shape & found & records).
+  pose proof (over_cell_transport_source es A R o k g B t u F declared shape found) as inputs_eq.
+  rewrite inputs_eq in records.
+  destruct (placed_cell_transport_covariance es A R o k g B t u F tail declared shape found)
+    as (source & _).
+  split; [exact placed|].
+  exists (transport_low_source F (view A)), r. split; [exact selected|]. split.
+  - destruct e; try discriminate;
+      cbn [over_cell_record] in selected; injection selected as <-;
+      cbn [part_sources]; rewrite inputs_eq;
+      cbn [with_records map combine fst snd]; now rewrite wk_zero.
+  - exact (operation_source_from_covariance _ _ _ source (Forall_inv records)).
+Qed.
 
 Local Lemma covariant_recorded_field_data D A sources X Y r :
   base_of (view A) = Some ([X], Y) -> sources = [of_ty X r] ->
-  cov D [] None X -> cov D [] None Y -> recorded D X r ->
-  (forall k, r = Some k -> empty_or_detached_recorded_cut D k) ->
+  operation_source D X r -> cov D [] None Y ->
   of_maps A /\ sources = with_records (fst (base_type A)) [r] /\
   Forall2 (operation_source D) (fst (base_type A)) [r] /\
   cov (dummies (total mor_size D) ++ D) [] None (wk (total mor_size D) (snd (base_type A))).
 Proof.
-  intros base -> source target record cuts.
+  intros base -> source target.
   assert (based : of_maps A).
   { clear -base. induction A; cbn [view base_of of_maps] in *; try discriminate; auto. }
   rewrite map_type_base in base by exact based. injection base as exact_base.
   rewrite exact_base. repeat split; [exact based| |].
-  - constructor; [now apply operation_source_at_empty_or_detached_cut|constructor].
+  - now constructor.
   - now apply covariance_after_morphism_dummies.
 Qed.
 
@@ -37,45 +87,35 @@ Local Lemma over_cell_cut_data_from_declaration es A R o k g B t u F w c invs r 
   all_entries AnySignature [] [] None es ->
   declared es = (A,R,o) -> A = cell k g B t u ->
   el_of es (target_of A) = Some F ->
-  Forall (fun S => recorded es S r) (inputs (view (pT (cell_transport es)))) ->
-  (forall k, r = Some k -> empty_or_detached_recorded_cut es k) ->
-  forall (e : entry) j,
+  forall (e : entry) j X,
     (e = over_cell w c invs r \/ e = over_cell_first w r) -> j < mor_size e ->
+    part_sources es e 0 = [of_ty X r] -> operation_source es X r ->
     let D := cut e j es in let C := part_ty es e j in
     of_maps C /\ part_sources es e j = with_records (fst (base_type C)) [r] /\
     Forall2 (operation_source D) (fst (base_type C)) [r] /\
     cov (dummies (total mor_size D) ++ D) [] None (wk (total mor_size D) (snd (base_type C))).
 Proof.
-  intros tail declared shape found records cuts e j row inside D C.
+  intros tail declared shape found e j X row inside exact_source source D C.
   set (W := transport_low_source F (view A)).
   destruct (over_cell_exact_bases es A R o k g B t u F w c invs r declared shape found)
     as (full_0 & full_1 & short_0 & sources & short_sources).
   fold W in full_0, full_1, short_0, sources, short_sources.
-  assert (record : recorded es W r).
-  {
-    assert (base : base_of (view (pT (cell_transport es))) = Some ([W], fam_total F)).
-    {
-      cbn [part_ty cell_over] in full_0. unfold eq_fst in full_0. now rewrite eqT_base in full_0.
-    }
-    unfold inputs in records. rewrite base in records. exact (Forall_inv records).
-  }
+  assert (raw_sources : part_sources es e 0 = [of_ty (wk 0 W) r]).
+  { destruct row as [-> | ->]; [exact (sources 0)|exact short_sources]. }
+  rewrite raw_sources, wk_zero in exact_source. injection exact_source as <-.
   destruct (placed_cell_transport_covariance es A R o k g B t u F tail declared shape found)
-    as (source & total & output_cov).
-  fold W in source.
+    as (_ & total & output_cov).
   destruct row as [-> | ->]; cbn [mor_size] in inside.
   - destruct j as [|[|j]]; try lia.
     + unfold D, C. cbn [cut].
-      eapply covariant_recorded_field_data; [exact full_0|rewrite sources; now rewrite SourceSubstitution.wk_zero|assumption..].
+      eapply covariant_recorded_field_data; [exact full_0|now rewrite sources, wk_zero|exact source|exact total].
     + unfold D, C. cbn [cut first_part].
-      eapply covariant_recorded_field_data; [exact full_1|apply sources| | | |].
-      * exact (covariance_after_detached_prefix [over_cell_first w r] es W I source).
-      * exact (covariance_after_detached_prefix [over_cell_first w r] es _ I output_cov).
-      * now apply BaselessValueRowFormation.record_after_unit_head.
-      * intros q selected. subst r. destruct record as [bound _].
-        apply empty_or_detached_recorded_cut_cons; [exact bound|exact I|now apply cuts].
+      eapply covariant_recorded_field_data; [exact full_1|apply sources| |].
+      * exact (operation_source_after_entry es (over_cell_first w r) W r source).
+      * exact (covariance_after_prefix [over_cell_first w r] es _ output_cov).
   - assert (zero : j = 0) by lia. subst j.
     unfold D, C. cbn [cut].
-    eapply covariant_recorded_field_data; [exact short_0|rewrite short_sources; now rewrite SourceSubstitution.wk_zero|assumption..].
+    eapply covariant_recorded_field_data; [exact short_0|now rewrite short_sources, wk_zero|exact source|exact total].
 Qed.
 
 Theorem recorded_over_cell_component_placement es e j :
@@ -85,30 +125,18 @@ Theorem recorded_over_cell_component_placement es e j :
   Forall2 (operation_source D) (fst (base_type C)) [r] /\
   cov (dummies (total mor_size D) ++ D) [] None (wk (total mor_size D) (snd (base_type C))).
 Proof.
-  intros [placed (r & selected & cuts)] inside D C.
+  intros [placed (X & r & selected & sources & action)] inside D C.
   assert (head : entry_ok AnySignature [] [] None es e) by now inversion placed.
   assert (tail : all_entries AnySignature [] [] None es) by now inversion placed.
-  destruct (declared es) as [[A R] o] eqn:declared.
-  assert (data : exists k g B t u F,
-    A = cell k g B t u /\ el_of es (target_of A) = Some F /\
-    Forall (fun S => recorded es S r) (inputs (view (pT (cell_transport es))))).
-  {
-    destruct e; try discriminate;
-      cbn [over_cell_record] in selected; inversion selected; subst;
-      inversion head; subst; rewrite declared in *; cbn [fst] in *.
-    all: do 6 eexists; split; [eassumption|split; [|eassumption]].
-    all: first [eassumption | match goal with
-      shape : ?T = cell _ _ _ _ _ |- el_of _ (target_of ?T) = _ => rewrite shape; eassumption
-    end].
-  }
-  destruct data as (k & g & B & t & u & F & shape & found & records).
+  destruct (over_cell_declaration es e r head selected)
+    as (A & R & o & k & g & B & t & u & F & declared & shape & found & _).
   exists r. unfold D, C.
   destruct e as [|proj|v side|T records'|x|w q|w c invs q|kind F0 G0 q faces|w q|w q|F0 G0 q faces];
     try discriminate; cbn [over_cell_record] in selected; injection selected as equal; subst r.
   - exact (over_cell_cut_data_from_declaration es A R o k g B t u F w c invs q
-      tail declared shape found records cuts _ j (or_introl eq_refl) inside).
+      tail declared shape found _ j X (or_introl eq_refl) inside sources action).
   - exact (over_cell_cut_data_from_declaration es A R o k g B t u F w (var 0) [] q
-      tail declared shape found records cuts _ j (or_intror eq_refl) inside).
+      tail declared shape found _ j X (or_intror eq_refl) inside sources action).
 Qed.
 
 Local Lemma ordinary_cut_component_context es e j :
@@ -159,14 +187,14 @@ Theorem checked_over_cell_cut_components Σ d es e :
   ordinary_cut_component_formation Σ d es e.
 Proof.
   intros checked supported available Γ σ τ h j inside any premises σ_typed τ_typed D s t ones morphism.
-  destruct supported as [placed (r & selected & cuts)].
+  destruct supported as [placed (X & r & selected & first_sources & first_action)].
   destruct (over_cell_morphism_width e r selected) as [_ bound].
   assert (noncarrier : e <> carrier) by (intros ->; discriminate).
   assert (nonfamily : forall v side, e <> el v side) by (intros v side ->; discriminate).
   pose proof (cut_signature d es e j bound inside any) as any_cut.
   pose proof (cut_signature_premises Σ Γ d es e j bound inside premises) as data_cut.
   destruct (recorded_over_cell_component_placement es e j
-    ltac:(split; [exact placed|now exists r]) inside) as (q & maps & sources & records & guard).
+    ltac:(split; [exact placed|now exists X, r]) inside) as (q & maps & sources & records & guard).
   fold D in any_cut, data_cut, records, guard.
   set (A := part_ty es e j) in *.
   set (x := nth (entry_size e - j - 1) σ (var 0)) in *.

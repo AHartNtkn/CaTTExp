@@ -25,7 +25,7 @@
 
 use crate::check::Checker;
 use crate::syntax::*;
-use std::collections::HashMap;
+use crate::fxmap::{HashMap, New};
 
 type R<T> = Result<T, String>;
 
@@ -183,7 +183,7 @@ impl Checker {
 
     /// Subterms of t (through coherence arguments, preorder, each node
     /// once) matching the pattern, with their solutions.
-    fn find_subs(&mut self, t: TmId, p: TmId, dim: u32, metas: &[VarId], out: &mut Vec<(TmId, HashMap<VarId, TmId>)>, seen: &mut std::collections::HashSet<TmId>) {
+    fn find_subs(&mut self, t: TmId, p: TmId, dim: u32, metas: &[VarId], out: &mut Vec<(TmId, HashMap<VarId, TmId>)>, seen: &mut crate::fxmap::HashSet<TmId>) {
         if !seen.insert(t) {
             return;
         }
@@ -203,7 +203,7 @@ impl Checker {
     }
 
     /// The Λ nodes reachable through coherence arguments.
-    fn lam_nodes(&self, t: TmId, out: &mut Vec<TmId>, seen: &mut std::collections::HashSet<TmId>) {
+    fn lam_nodes(&self, t: TmId, out: &mut Vec<TmId>, seen: &mut crate::fxmap::HashSet<TmId>) {
         if !seen.insert(t) {
             return;
         }
@@ -221,7 +221,7 @@ impl Checker {
 
     /// The models rec(B; σ) of initial models with a nonempty model σ, as
     /// subterms of t reached through coherence arguments.
-    fn rec_nodes(&self, t: TmId, out: &mut Vec<TmId>, seen: &mut std::collections::HashSet<TmId>) {
+    fn rec_nodes(&self, t: TmId, out: &mut Vec<TmId>, seen: &mut crate::fxmap::HashSet<TmId>) {
         if !seen.insert(t) {
             return;
         }
@@ -577,7 +577,7 @@ impl Checker {
             let cell = match self.cong_head(tty, ux, uy, xt, yt, pa, pb, ic) {
                 Ok(cell) => cell,
                 Err(e1) => {
-                    let coarse: std::collections::HashSet<TmId> = args.iter().copied().enumerate().filter(|(i, _)| *i != j).map(|(_, a)| a).collect();
+                    let coarse: crate::fxmap::HashSet<TmId> = args.iter().copied().enumerate().filter(|(i, _)| *i != j).map(|(_, a)| a).collect();
                     self.cong_head_in(tty, ux, uy, xt, yt, pa, pb, ic, Some(coarse)).map_err(|e2| format!("at {}: {}; with its factors kept whole: {}", self.pp(t), e1, e2))?
                 }
             };
@@ -943,7 +943,7 @@ impl Checker {
                             py.extend(suf.iter().copied());
                             let ux = self.path_term(&px)?;
                             let uy = self.path_term(&py)?;
-                            let mut coarse: std::collections::HashSet<TmId> = Default::default();
+                            let mut coarse: crate::fxmap::HashSet<TmId> = Default::default();
                             for &f in pre.iter().chain(suf.iter()).chain([cf, ctt].iter()) {
                                 coarse.insert(f);
                                 if let Ok(ft) = self.infer(f) {
@@ -1266,7 +1266,7 @@ impl Checker {
         }
         let mut fs = self.vpath(left, dim).ok()?;
         fs.extend(self.vpath(right, dim).ok()?);
-        let mut coarse: std::collections::HashSet<TmId> = Default::default();
+        let mut coarse: crate::fxmap::HashSet<TmId> = Default::default();
         for f in fs {
             coarse.insert(f);
             if let Ok(ft) = self.infer(f) {
@@ -1425,7 +1425,7 @@ impl Checker {
                         Ok(t) => t,
                         Err(e) => {
                             // the legs, the step and their boundaries kept whole
-                            let mut coarse: std::collections::HashSet<TmId> = Default::default();
+                            let mut coarse: crate::fxmap::HashSet<TmId> = Default::default();
                             for &f in c.iter().chain([st.cell, c1[j], c2[j]].iter()) {
                                 coarse.insert(f);
                                 if let Ok(ft) = self.infer(f) {
@@ -1468,9 +1468,9 @@ impl Checker {
 
     /// The distinct heads made by insertion that occur in t and are not in
     /// `before` (the heads inserted before this producer call).
-    pub fn inserted_in(&self, t: TmId, before: &std::collections::HashSet<HeadId>) -> u64 {
-        let mut seen = std::collections::HashSet::new();
-        let mut hs = std::collections::HashSet::new();
+    pub fn inserted_in(&self, t: TmId, before: &crate::fxmap::HashSet<HeadId>) -> u64 {
+        let mut seen = crate::fxmap::HashSet::new();
+        let mut hs = crate::fxmap::HashSet::new();
         let mut st = vec![t];
         while let Some(x) = st.pop() {
             if !seen.insert(x) {

@@ -67,7 +67,7 @@ In vignettes 195 to 203, 8 items of their own have no answer within 60 seconds: 
 than 12 GB.
 `ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
 seconds and 9 GB for each. MEM is counted above what the file needs once it is read.
-Exports of more than 200 MB (vignettes 192 to 203) run one at a time.
+Exports of more than 200 MB (vignettes 192 to 205) run one at a time.
 
 **What it shows.** `kcheck` and the Rocq table were written separately from the
 sheet, and on these terms they agree. A slip in one of them that these terms

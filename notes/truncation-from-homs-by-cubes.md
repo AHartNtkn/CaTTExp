@@ -1,21 +1,21 @@
 # Truncation from homs at points, by cubes
 
-*2026-12-30, ledger S94, thread "Build truncation and groupoid closure constructions". The step in §2 is a checked term at n = 1 (vignettes 202 and 203; the Rocq checker accepts all their items). The rest is argued, unread. What is left is in §4.*
+*2026-12-30, ledger S94, thread "Build truncation and groupoid closure constructions". The step in §§2 and 3 is a checked term at n = 1, also for all levels of a family at once (vignettes 202 to 207). The rest is argued, unread. What is left is in §5.*
 
 (T-hom-pt): let n ≥ 1 and let Hom_C(x, y) be `trunc (n − 1)` for all points x, y of C. Then C is `trunc n`. The proofs so far (`wanted-rows-derivations.md` §4, `rule-replacements.md` Part B, `equivalences-without-directed-descent.md` §2) treat the homs as a family over C × C and use fibrations and transport, some also descent. Here is one that uses only (cubes), which follows from (fill), and (T-lim) at n − 1. "Point" means a map from a groupoid, as in (T-hom-pt) over the core.
 
 ## 1. The proof
 
-Write I := ⟦D¹⟧, Q₀ := ⊤ and Q_{k+1} := Q_k ⊗ I. Let C_k be the object of maps Q_k → C, so C₀ = C and C_{k+1} = [I, C_k].
+Write I := ⟦D¹⟧, Q₀ := ⊤ and Q_{k+1} := Q_k ⊗ I. Let C_k be the object of maps Q_k → C, so C₀ = C and C_{k+1} = [I, C]_k.
 
-1. *Homs of C_k.* If the homs of C between points are `trunc (n − 1)`, so are those of [I, C] (§2). By induction on k this holds for every C_k.
-2. *Cubes of parallel pairs.* C is `trunc n` if d : [⟦Dⁿ⟧, C] → [⟦∂Dⁿ⁺²⟧, C], f ↦ (1_f, 1_f), is an equivalence. By (cubes) it is enough that d is one on k-cubes for every k. A k-cube of [⟦∂Dⁿ⁺²⟧, C] is a point of [⟦∂Dⁿ⁺²⟧, C_k], so a parallel pair of (n + 1)-cells of C_k between points x, y : ⊤ → C_k. As n ≥ 1, this is a parallel pair of n-cells of Hom_{C_k}(x, y), an object that is `trunc (n − 1)` by 1. So d is an equivalence on k-cubes. ∎
+1. *Homs of C_k.* If the homs of C between points are `trunc (n − 1)`, so are those of [I, C] (§2). By induction on k, for all C at once, this holds for every C_k: the hypothesis for [I, C] at k is the one for C at k + 1.
+2. *Cubes of parallel pairs.* C is `trunc n` if d : [⟦Dⁿ⟧, C] → [⟦∂Dⁿ⁺²⟧, C], f ↦ (1_f, 1_f), is an equivalence. By (cubes) it is enough that d is one on k-cubes for every k. A k-cube of [⟦∂Dⁿ⁺²⟧, C] is a point of [⟦∂Dⁿ⁺²⟧, C_k], so a parallel pair of (n + 1)-cells of C_k between points x and y. The rule (cubes) asks that Core([Q, d]) is invertible, so it reads these at every groupoid G, and x and y are maps G → C_k, not only ⊤ → C_k. As n ≥ 1, this is a parallel pair of n-cells of Hom_{C_k}(x, y), an object over G that is `trunc (n − 1)` over G by 1. So 1 is needed over a groupoid as base, which is §3. So d is an equivalence on k-cubes. ∎
 
 ## 2. The homs of an object of arrows
 
 Let r : r₀ → r₁ and s : s₀ → s₁ be points of [I, C]. An arrow r → s is given by arrows a₀ : r₀ → s₀ and a₁ : r₁ → s₁ and a 2-cell between r ; a₁ and a₀ ; s ((arrow) at j = 1). So Hom(r, s) is a limit: two legs, Hom_C(r₀, s₀) and Hom_C(r₁, s₁), and one arrow between their two maps to Hom_C(r₀, s₁). By (T-lim) at n − 1 it is `trunc (n − 1)`.
 
-*At n = 1, as terms.* For u, v : L → B let S(u, v) be the object of points h of L with an arrow h ; u → h ; v (`LI` of vignette 193). For L = ⊤ this is Hom_B(u, v).
+*At n = 1, as terms, over a set* (the Rocq checker accepts all items of both vignettes). For u, v : L → B let S(u, v) be the object of points h of L with an arrow h ; u → h ; v (`LI` of vignette 193). For L = ⊤ this is Hom_B(u, v).
 
 > **Lemma 1** (`T1`, vignette 202). Let L and S(u, v) be `trunc 0`. Then parallel 2-cells α, β : F → G between arrows h ; u → h ; v are equal, for every h : V → L.
 
@@ -27,14 +27,52 @@ Let r : r₀ → r₁ and s : s₀ → s₁ be points of [I, C]. An arrow r → 
 
 For L = ⊤ this is step 1 of §1 at n = 1, for points ⊤ → C (`homR`).
 
-## 3. What the proof does not use
+## 3. The step over any base
 
-No fibration, no transport, no descent, no core of a product and no (img). It uses (cubes), (arrow), and limits at n − 1. The statement for all k at once is an induction over ℕ, with the cubes as one family Q → ℕ.
+*Checked terms, vignettes 204 to 207. The Rocq checker accepts all items of 204 to 206RQS207. No independent review yet.*
 
-## 4. What is left
+(T-hom-pt) is over the core, so a point is a map G → C from a groupoid G, and the hypothesis says that the homs are truncated *over* Core(C) × Core(C). Lemmas 1 and 2 ask that the base is a set, which Core(C) is not. So the hypothesis is stated in C, for arrows over one point of the base.
 
-1. *Points with a parameter.* (T-hom-pt) is over the core, so a point is a map G → C from a groupoid G, and the hypothesis says that S(u, v) is truncated *over* L, for L = Core(C) × Core(C). Lemmas 1 and 2 ask that L is a set. The plan for any L: state the two cells of `trunc 0` in C, over one h. (c) Two arrows h ; u → h ; v with a 2-cell between them are equal. (m) Two parallel 2-cells between such arrows are equal. Then (c) for r, s follows as in `fE`: the ends are equal by (c), and the squares by (m) at (r₀, s₁). For (m), a 2-cell α of [I, C] is given by its two ends and a 3-cell of C between arrows h ; r₀ → h ; s₁. The ends of α and β are equal by (m). The 3-cells are parallel, and parallel 3-cells over h are equal by the proof of vignette 191, which uses (c) and (m) only at arrows over one h. This needs neither that L is a set nor maps into S(u, v). It is not written as a term yet.
-2. *The induction over k,* for all k at once.
-3. *(fill) in the native checker.* It has no rule (fill) or (cubes), nor the objects Q, S and Im of the sheet's §8 in its form. The Rocq kernel has (fill). So step 2 of §1 has no native term yet.
-4. *The side of the cubes.* In Lemma 2 the new arrow stands before I, in (V, I′, I ▸ C). So step 2 gives the statement for cells in the gap before the cube. The definition of `trunc n` puts them after it. The two agree, because both say that C has unique fillers for the boundaries of disks of dimension above n + 1. This has to be written out.
-5. *n ≥ 2,* which needs (T-lim) at n − 1 ≥ 1 for this one diagram.
+> **Definition.** Let u, v : L → B. The hom from u to v is `trunc 0` over L if for every h : V → L and all arrows f, g : h ; u → h ; v
+> (c) f ≡ g if there is a 2-cell f → g, and
+> (m) parallel 2-cells f → g are equal.
+
+There is a last diagram of this kind, so (c) and (m) are one cell each (`W3`, `kk`, vignette 204). For L = ⊤ they say that Hom_B(u, v) is `trunc 0`.
+
+> **Lemma 3** (`g3p`, vignette 204). If the hom from u to v is `trunc 0` over L, parallel 3-cells between arrows h ; u → h ; v are equal.
+
+*Proof.* The proof of vignette 191. It uses (c) and (m) of B at V and at V ⊗ I, only at arrows over one point of L. The point over V ⊗ I is h, constant along I. ∎
+
+Now let q : K → W be a map, and let L be the object of pairs of points of K over one point of W (`LW`). For W = ⊤ this is K × K. A map e : K → C has *truncated homs over W* if the hom from pr₁ ; e to pr₂ ; e is `trunc 0` over L.
+
+> **Theorem** (`cS1`, `mS1`, vignette 205). Let e : K → C have truncated homs over W. Let E : P → [I, C], s : P → S and n : S → W be maps, such that the two ends of E are k₀ ; e and k₁ ; e, with k₀ and k₁ both over s ; n. Then E has truncated homs over S.
+
+*Proof.* Let x, y : V → [I, C] be two values of E over one point of S. Then their four ends are values of e over one point of W.
+1. (c): an arrow x → y is given by its two ends and a 2-cell. A 2-cell f → g gives 2-cells between the ends, so f and g have equal ends by (c), and equal squares by (m) (`cRk`).
+2. (m): a 2-cell of [I, C] is given by its two ends and a 3-cell of C. The ends of α and β are equal by (m), and the 3-cells by Lemma 3 (`mRk`). ∎
+
+Here K, W, P and S are any objects. For W = S = ⊤, K = Core(C) and P = Core([I, C]) this is step 1 of §1 at n = 1: the ends of a point of [I, C] are points of C, by the universal property of the core. For W = ℕ it is a step for a family of objects C over ℕ. The conclusion for E has the form of the hypothesis for e, so the step can be repeated (vignette 206 does it twice).
+
+### All levels at once
+
+Let q : T → ℕ be a family of objects T_n, and e : K → T a map, the points. Write K₊ for the object of points of K over a successor (`KS`). The data of the *shift* say that T_{n+1} is [I, T_n]:
+- ρ : K₊ → [I, T], whose ends are k₀ ; e and k₁ ; e, with k₀ and k₁ one level down in K;
+- λ : [I, T] → T with ρ ; λ ≡ e on K₊;
+- λ is full and faithful on arrows and 2-cells (given once, for the last pair of parallel 2-cells between images of λ).
+
+> **Theorem** (`cAll`, `mAll`, vignette 207). If (c) and (m) hold for the pairs of points of K over 0, they hold for the pairs over one n, for all n. So e has truncated homs over ℕ.
+
+*Proof.* Let N′ be the last object with a map n to ℕ such that (c) and (m) hold for the pairs over n (`QI`). It is enough to give a point of N′ over 0 and a map N′ → N′ over the successor (`indC`, `indM`, by recursion on ℕ and its uniqueness). The first is the hypothesis. For the second, let x, y be values of e over n + 1, and F, G : x → y. By ρ and λ they are the images of arrows of [I, T] between points with ends in K over n. There the theorem above applies, with W = N′ (`stC`, `stM`). ∎
+
+That ℕ is a set (vignette 184) is used once, to read an arrow of ℕ as a cell of type ≡.
+
+## 4. What the proof does not use
+
+No fibration, no transport, no descent, no core of a product and no (img). It uses (cubes), (arrow), and limits at n − 1. The statement for all k at once is an induction over ℕ (§3).
+
+## 5. What is left
+
+1. *The family of the cubes.* The induction over k is the last theorem of §3. It needs the family T_k = C_k with its shift, as one object over ℕ. The object [Q, C] := ∀(q : W → ℕ, Q ↓ W → C) of the sheet's §8 has the right points at groupoids W, but not the right arrows: an arrow of it over k is a map out of I × Q_k, and T needs maps out of I ⊗ Q_k. A candidate is the last object X over ℕ with a map X₀ → C on its part over 0 and a multimap (X₊, I ▸ X) that lowers the level. Its shift would follow from its universal property, and its points at groupoids have to be compared with the cubes of C. Neither is written out.
+2. *(fill) in the native checker.* It has no rule (fill) or (cubes), nor the objects Q, S and Im of the sheet's §8 in its form. The Rocq kernel has (fill). So step 2 of §1 has no native term yet.
+3. *The side of the cubes.* In Lemma 2 the new arrow stands before I, in (V, I′, I ▸ C). So step 2 gives the statement for cells in the gap before the cube. The definition of `trunc n` puts them after it. The two agree, because both say that C has unique fillers for the boundaries of disks of dimension above n + 1. This has to be written out.
+4. *n ≥ 2,* which needs (T-lim) at n − 1 ≥ 1 for this one diagram.

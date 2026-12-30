@@ -26,6 +26,12 @@ check "a set and a 2-groupoid" (W A B : *) {g : Trunc(A, 0)} {h : Grpd(B, 2)} (p
 check "a leg with Grpd at 3 and Trunc at 0" (W A B : *) {g : Grpd(A, 3)} {t : Trunc(A, 0)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
 check "a cell out of a product" (A B C : *) {g : Grpd(C, 2)} (p q : Pr(A, B) -> C) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
 
+-- Cells between points
+check "points, k = 1" (A B : *) {g : Grpd(A, 1)} {h : Grpd(B, 1)} (p q : ( |> Pr(A, B))) (m : p -> q) : q -> p := inv_l(m)
+check "points, k = 2" (A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} (p q : ( |> Pr(A, B))) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+check "points, legs at 2 and 3, level 3" (A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 3)} (p q : ( |> Pr(A, B))) (a b : p -> q) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
+fail "points, one leg has no datum" (A B : *) {g : Grpd(A, 2)} (p q : ( |> Pr(A, B))) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+
 -- 3. The datum itself
 let need2 (C : *) {g : Grpd(C, 2)} := g.d
 check "the datum of A × B at 2" (A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 2)} : _ := need2(Pr(A, B))

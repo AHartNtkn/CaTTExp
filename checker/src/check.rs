@@ -195,6 +195,8 @@ pub struct Checker {
     /// heads made by coherence insertion (producer bookkeeping: which
     /// inserted heads survive in a producer's final term)
     pub inserted_heads: crate::fxmap::HashSet<HeadId>,
+    /// indexes in normal form (indexnf.rs), an untrusted producer's tables
+    pub(crate) idx: crate::indexnf::IndexState,
     /// inside a congruence of gap.rs, whose ends have been compared
     pub(crate) gap_inner: bool,
     /// strict normal forms (fill.rs)
@@ -320,6 +322,7 @@ impl Checker {
             raw_print: false,
             inserted_heads: Default::default(),
             gap_inner: false,
+            idx: Default::default(),
             nf_memo: HashMap::new(),
             ax: Default::default(),
             surface: false,

@@ -394,7 +394,7 @@ impl<T: std::hash::Hash + Eq + Clone> Interner<T> {
 /// signatures it went through are in the same table, with these bits set in the
 /// place of the depth (a depth is the number of binders around a subterm, far
 /// below them).
-const MEMO_TY: u32 = 1 << 30;
+pub(crate) const MEMO_TY: u32 = 1 << 30;
 const MEMO_SIG: u32 = 1 << 31;
 
 /// The terms that a traversal does not change, so that it need not enter them

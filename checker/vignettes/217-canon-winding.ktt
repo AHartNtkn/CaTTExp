@@ -1,27 +1,43 @@
 -- Vignette 217: the winding number, as a test for the canonicity evaluator at
--- structures over ⋆ (notes/canonicity-algorithm.md §6.2). In progress: the
--- fibre and its equivalence are here, the loop and its transport are not.
-import "92-constant-family.ktt"
+-- structures over ⋆ (notes/canonicity-algorithm.md §6.2). In progress.
+import "105-family-over-an-arrow.ktt"
 
 -- the integers: a point and an equivalence
 let ZZ := First{ (X : *) (z : T0 -> X) (s : X -> X) (p : X -> X) (l : comp(p, s) == id(X)) (q : X -> X) (r : comp(s, q) == id(X)) }
 let Z := car(ZZ; X)
 let sucZ : Z -> Z := ups(ZZ; s)
-coh back (A B : *) (c : A == B) : B -> A
-let sE : Z == Z := eqv(ups(ZZ; s), ups(ZZ; p), ups(ZZ; l), ups(ZZ; q), ups(ZZ; r))
--- the circle with its point and the constant family on Z over the point
-let SP := First{ (X : *) (F : Fib(X)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z))) }
--- from the fibre at x to Z, the successor, and back into the total object
-let sucE (X : *) (F : Fib(X)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z)) in F) : Pb(F.p, x) -> F.E := comp(comp(back(w.i), sucZ), w.m)
--- the same map as an equivalence of the fibre at x with itself
+coh backE (A B : *) (c : A == B) : B -> A
 coh etr (A B : *) (c : A == B) (C : *) (d : B == C) : A == C
 coh esym (A B : *) (c : A == B) : B == A
-let fibE (X : *) (F : Fib(X)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z)) in F) : Pb(F.p, x) == Pb(F.p, x) := etr(esym(w.i), etr(sE, w.i))
-coh asT (A B : *) (k : A -> B) (C : *) (h : B -> C) (D : *) (m : C -> D) : comp(comp(k, h), m) == comp(k, comp(h, m))
-let sucC (X : *) (F : Fib(X)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z)) in F) : comp(sucE(X, F, x, w), F.p) == comp(ups(Pb(F.p, x); s), x)
-  := tr(asT(comp(back(w.i), sucZ), w.m, F.p), tr(wl(comp(back(w.i), sucZ), w.c), tr(sy(asT(comp(back(w.i), sucZ), bang(Z), x)), wr(eqT(Pb(F.p, x), comp(comp(back(w.i), sucZ), bang(Z)), ups(Pb(F.p, x); s)), x))))
--- Next: the circle's family, with the loop entry
---   (r : x == x) (o : r over (sucE, sucC, fibE, J))
--- The checker accepts all of it but J, which has to join abs(fibE) to the lift
--- of sucE, the projection and sucC into Pb(F.p, x). That is uniqueness of maps
--- into the pullback; `inv2` in vignette 86 is its case for the identity.
+let sE : Z == Z := eqv(ups(ZZ; s), ups(ZZ; p), ups(ZZ; l), ups(ZZ; q), ups(ZZ; r))
+let sEo : abs(sE) == sucZ := eqvo(ups(ZZ; s), ups(ZZ; p), ups(ZZ; l), ups(ZZ; q), ups(ZZ; r))
+
+-- the fibre at x of a family with the value Z there, and the successor on it
+let fibE (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z); before) in F) : PB(F.E, T0, X, F.p, x) == PB(F.E, T0, X, F.p, x) := etr(esym(w.i), etr(sE, w.i))
+let sucE (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z); before) in F) : PB(F.E, T0, X, F.p, x) -> F.E := comp(comp(backE(w.i), sucZ), w.m)
+coh fq0 (A B : *) (i : A == B) (A2 : *) (e : A == A2) (s : A -> A2) (o : abs(e) == s) (B2 : *) (i2 : A2 == B2) (C : *) (g : B2 -> C) (m : A2 -> C) (b : comp(abs(i2), g) == m) : comp(abs(etr(esym(i), etr(e, i2))), g) == comp(comp(backE(i), s), m)
+let wm (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z); before) in F) : comp(abs(w.i), pe(F.E, T0, X, F.p, x)) == w.m := tr(wr(w.j, pe(F.E, T0, X, F.p, x)), pke(F.E, T0, X, F.p, x, Z, w.m, bang(Z), w.c))
+let fq (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z); before) in F) : comp(abs(fibE(X, F, x, w)), pe(F.E, T0, X, F.p, x)) == sucE(X, F, x, w) := fq0(w.i, sEo, wm(X, F, x, w))
+let fr (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z); before) in F) : comp(abs(fibE(X, F, x, w)), pb(F.E, T0, X, F.p, x)) == pb(F.E, T0, X, F.p, x) := eqT(PB(F.E, T0, X, F.p, x), comp(abs(fibE(X, F, x, w)), pb(F.E, T0, X, F.p, x)), pb(F.E, T0, X, F.p, x))
+let sucC (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z); before) in F) : comp(sucE(X, F, x, w), F.p) == comp(pb(F.E, T0, X, F.p, x), x) := pfw(fq(X, F, x, w), fr(X, F, x, w), po(F.E, T0, X, F.p, x))
+let sucJ (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z); before) in F) : abs(fibE(X, F, x, w)) == pk(F.E, T0, X, F.p, x, PB(F.E, T0, X, F.p, x), sucE(X, F, x, w), pb(F.E, T0, X, F.p, x), sucC(X, F, x, w))
+  := sy(pku(F.E, T0, X, F.p, x, PB(F.E, T0, X, F.p, x), sucE(X, F, x, w), pb(F.E, T0, X, F.p, x), sucC(X, F, x, w), abs(fibE(X, F, x, w)), fq(X, F, x, w), fr(X, F, x, w), rf3(sucC(X, F, x, w))))
+let CIRC := First{ (X : *) (F : Fib(X; before)) (x : T0 -> X) (w : x over family(T0; Z, bang(Z), kal(Z), ko(Z), kl(Z), kc(Z), kj(Z), kk(Z); before)) (r : x == x) (o : r over (sucE(X, F, x, w), sucC(X, F, x, w), fibE(X, F, x, w), sucJ(X, F, x, w))) }
+
+-- the point 0 over the point of the circle, and its transport along a loop c
+let S1 := car(CIRC; X)
+let SE := car(CIRC; F.E)
+let z0 : T0 -> SE := comp(ups(ZZ; z), ups(CIRC; w.m))
+coh e2a (A B : *) (f g : A -> B) (c : f == g) : f ->[0] g
+let z0b : comp(z0, ups(CIRC; F.p)) == ups(CIRC; x) := tr(asE(ups(ZZ; z), ups(CIRC; w.m), ups(CIRC; F.p)), tr(wl(ups(ZZ; z), ups(CIRC; w.c)), tr(sy(asE(ups(ZZ; z), bang(Z), ups(CIRC; x))), tr(wr(eqT(T0, comp(ups(ZZ; z), bang(Z)), id(T0)), ups(CIRC; x)), luE(ups(CIRC; x))))))
+let rr := ups(CIRC; r)
+let along (c : ups(CIRC; x) == ups(CIRC; x)) : T0 -> SE := comp(liftS(CM(SE, S1, ups(CIRC; F.p)); T0, z0, ups(CIRC; x), e2a(tr(z0b, c)); W), ups(CIRC; F.al))
+-- the winding number of c: the point 0 with the loop c, read in the fibre Z
+let wind (c : ups(CIRC; x) == ups(CIRC; x)) : T0 -> Z
+  := comp(pk(SE, T0, S1, ups(CIRC; F.p), ups(CIRC; x), T0, z0, id(T0), tr(z0b, tr(c, sy(luE(ups(CIRC; x)))))), backE(ups(CIRC; w.i)))
+check "winding number 0" : T0 -> Z := wind(rf(ups(CIRC; x)))
+check "winding number 1" : T0 -> Z := wind(rr)
+check "winding number 3" : T0 -> Z := wind(tr(rr, tr(rr, rr)))
+check "winding number 1, of r . r^-1 . r" : T0 -> Z := wind(tr(rr, tr(sy(rr), rr)))
+check "winding number -1" : T0 -> Z := wind(sy(rr))
+

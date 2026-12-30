@@ -62,6 +62,9 @@ pub(crate) struct Move {
     pub(crate) x: TmId,
     pub(crate) y: TmId,
     pub(crate) args: Vec<TmId>,
+    /// for the first move: N, and the arrows at which X is its value, the
+    /// first one first
+    pub(crate) from: Option<(TmId, Vec<TmId>)>,
 }
 
 /// the inputs, the output, the gap and the boundary pairs of a cell
@@ -670,7 +673,7 @@ impl Checker {
 
     /// M at the arrows es of its inputs after ws, the last one first: the arrow
     /// N := M[–, …, –, e], and N's value at the others
-    fn cube_z(&mut self, m: TmId, ws: &[TmId], js: &[TmId], es: &[TmId]) -> R<Vec<TmId>> {
+    pub(crate) fn cube_z(&mut self, m: TmId, ws: &[TmId], js: &[TmId], es: &[TmId]) -> R<Vec<TmId>> {
         let k = js.len();
         let mut at = vec![];
         for &j in &js[..k - 1] {
@@ -726,9 +729,12 @@ impl Checker {
             let r = g.v(self, "r", t);
             let t = self.eqv_ty(t, mi, r);
             g.v(self, "kr", t);
+            let mut from = None;
             let x = if k == l {
                 let ev: Vec<TmId> = es.iter().map(|e| e.2).collect();
-                *self.cube_z(m, &ws[..n], &ws[n..], &ev)?.last().unwrap()
+                let zs = self.cube_z(m, &ws[..n], &ws[n..], &ev)?;
+                from = Some((zs[0], ev[..k - 1].iter().rev().copied().collect()));
+                *zs.last().unwrap()
             } else {
                 self.cyls(m, n, &es)?
             };
@@ -741,7 +747,7 @@ impl Checker {
                 args.extend([x0, x1, i]);
             }
             args.extend([low.p, low.k[0], low.q, low.k[1], low.r, low.k[2]]);
-            out.push(Move { g, x, y, args });
+            out.push(Move { g, x, y, args, from });
             if low.levels.is_empty() {
                 continue;
             }
@@ -760,7 +766,7 @@ impl Checker {
             for _ in 0..k - 1 {
                 args.extend([x0, x1, i]);
             }
-            out.push(Move { g, x, y, args });
+            out.push(Move { g, x, y, args, from: None });
         }
         Ok(out)
     }

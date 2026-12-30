@@ -177,8 +177,8 @@ legs in another order than on the sheet.
   and η by their constructions, Λ on cells into a cone, with or without
   arrows, from its components (`src/laminv.rs`, `src/laminvarr.rs`, vignette 181), an interchanger y ⊗ t or a square
   of m from the `Ps` or `Mix` entries of the cells t is composed of, or of the
-  map m is composed of (`src/ps.rs`, vignette 183; for t of dimension
-  above 2, or y of dimension 3, `src/psn.rs`), a multimap composite
+  map m is composed of (`src/ps.rs`, vignette 183; for y or t of dimension
+  above 2 `src/psn.rs` and `src/cellterm.rs`), a multimap composite
   around one cell from that cell, and an opaque head from the two further
   opaque heads `L.c`, `L.d` that its block exports when the body has Inv
   (sheet §10). A let's implicit datum parameters `{…}` are filled at each
@@ -197,8 +197,7 @@ legs in another order than on the sheet.
   lists: vignette 185, also nested, such as List(List(ℕ) × ℕ); ‖A‖₀, ‖A‖₋₁ and ‖A‖₋₂:
   vignette 186). Every use of a
   filler is a term derived from the datum, and the kernel checks its type. Not built, so refused (S94):
-  Inv of y ⊗ t for a cell y of dimension above 3, or for a composite t of
-  dimension above 3 with an interchanger among its cells, use_k for k ≥ 2 at maps with several inputs and at levels above k, use₁ in inner
+  use_k for k ≥ 2 at maps with several inputs and at levels above k, use₁ in inner
   gaps, a datum for an initial model other than ℕ, lists and the truncations of vignette 186, or
   for these in a file that does not import vignettes 184 to 186,
   T-lim at n ≥ 1 for legs that are not 0-truncated (at n = 1 vignettes 188, for products,

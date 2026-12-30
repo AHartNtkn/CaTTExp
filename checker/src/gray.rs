@@ -442,8 +442,13 @@ impl Gray {
         }
         let x = self.top_s(st, t)?;
         let y = self.top_s(st, u)?;
+        self.cell_between(ci, i, j, st.ty_dim(a), &x, &y)
+    }
+
+    /// The cells of 𝔉 from x to y, in the homs i..j and of hom-dimension n
+    pub(crate) fn cell_between(&mut self, ci: &CtxInfo, i: usize, j: usize, n: u32, x: &TSet, y: &TSet) -> Result<One, String> {
         // 1. d = 0: the empty set is the only cell (the basis is loop-free)
-        if *x == *y {
+        if x == y {
             return Ok(One::One(vec![]));
         }
         let mut d = std::collections::BTreeMap::new();
@@ -457,7 +462,6 @@ impl Gray {
         // 2./3. the 0/1 solutions of ∂w = d over the generators of
         // dimension n, by a search with bounds on each row (at most one
         // exists when nothing lies above; the search finds it)
-        let n = st.ty_dim(a);
         let vars = Self::gens(ci, i, j, n);
         let mut rows: std::collections::BTreeMap<Tuple, usize> = std::collections::BTreeMap::new();
         let mut cols: Vec<Vec<(usize, i64)>> = vec![];
@@ -500,7 +504,7 @@ impl Gray {
 
     // ---------- diagnosis (Q2.3 option B) ----------
 
-    fn show(s: &TSet, names: &[String]) -> String {
+    pub(crate) fn show(s: &TSet, names: &[String]) -> String {
         let mut parts: Vec<String> = s
             .iter()
             .map(|t| {

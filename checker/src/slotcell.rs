@@ -18,22 +18,22 @@
 //! with as many objects before it as stand before the shapes.
 
 use crate::check::{Checker, HeadInfo, STree};
+use crate::gray::{Gray, One, TSet};
 use crate::syntax::*;
 use crate::fxmap::{HashMap, New};
+use std::rc::Rc;
 
 type R<T> = Result<T, String>;
 
 struct Dev {
-    /// node or cell generic → its value over the chain
-    val: HashMap<TmId, TmId>,
+    /// node or cell generic → its place in the chain context
+    lvl: HashMap<TmId, u32>,
     /// node generic → its vertex (representative node)
     rep: HashMap<TmId, TmId>,
     /// spine vertex (representative) → position in execution order
     pos: HashMap<TmId, usize>,
-    /// chain objects p₀ … p_m
-    pts: Vec<TmId>,
-    /// spine object generics → chain position
-    obj_pos: HashMap<TmId, usize>,
+    /// term → its value
+    val: HashMap<TmId, Rc<TSet>>,
 }
 
 impl Checker {
@@ -284,22 +284,18 @@ impl Checker {
         let spine: Vec<TmId> = w.iter().filter_map(|x| if let W::Shape(v) = x { Some(*v) } else { None }).collect();
         // the chain context: p₀ … p_m, and each spine vertex's nodes and
         // cells in its hom, in the order of the context
-        let m = spine.len();
         let star = self.st.star;
-        let mut pv = vec![];
-        for j in 0..=m {
-            let v = self.st.fresh_var(&format!("p{}", j), star);
-            pv.push(v);
-        }
-        let pts: Vec<TmId> = pv.iter().map(|&v| self.st.var(v)).collect();
-        let obj_pos = HashMap::new();
         let pos: HashMap<TmId, usize> = spine.iter().enumerate().map(|(j, v)| (*v, j)).collect();
-        let mut dev = Dev { val: HashMap::new(), rep: reps.clone(), pos, pts: pts.clone(), obj_pos };
-        let mut lvars: Vec<VarId> = vec![pv[0]];
+        let mut dev = Dev { lvl: HashMap::new(), rep: reps.clone(), pos, val: HashMap::new() };
+        let mut es0 = vec![Entry { ty: star }];
         let mut lmap: Vec<Option<usize>> = vec![None];
-        for (j, v) in spine.iter().enumerate() {
-            lvars.push(pv[j + 1]);
+        let mut p = self.st.lvl(0);
+        for v in &spine {
+            let q = self.st.lvl(es0.len() as u32);
+            es0.push(Entry { ty: star });
             lmap.push(None);
+            let hom = self.st.arr(star, p, q);
+            p = q;
             for i in 0..n {
                 let belongs = match kind[i] {
                     1 => reps[&gens[i]] == *v,
@@ -309,13 +305,10 @@ impl Checker {
                 if !belongs {
                     continue;
                 }
-                let lty = if kind[i] == 1 { self.st.arr(star, pts[j], pts[j + 1]) } else { self.dev_ty(&mut dev, tys[i])? };
-                let nm = self.st.vars[match self.st.tmd(gens[i]) { Tm::Var(x) => *x as usize, _ => unreachable!() }].name.clone();
-                let lv = self.st.fresh_var(&nm, lty);
-                lvars.push(lv);
+                let ty = if kind[i] == 1 { hom } else { self.dev_ty(&dev, tys[i], hom)? };
+                dev.lvl.insert(gens[i], es0.len() as u32);
+                es0.push(Entry { ty });
                 lmap.push(Some(i));
-                let lt = self.st.var(lv);
-                dev.val.insert(gens[i], lt);
             }
         }
         if let Some(wg) = word_gap {
@@ -352,44 +345,40 @@ impl Checker {
                 return Err(format!("(planar) side condition fails: the composite does not use the object {}", self.pp(gens[i])));
             }
         }
-        // the type read in the chain, and L's side condition there
-        let lty = self.dev_ty(&mut dev, ty)?;
-        let mut lv: HashMap<VarId, TmId> = HashMap::new();
-        let mut es0 = vec![];
-        for (k, &v) in lvars.iter().enumerate() {
-            let t = self.st.vars[v as usize].ty;
-            let mut memo = HashMap::new();
-            let t = self.st.subst_ty(t, &lv, &mut memo);
-            es0.push(Entry { ty: t });
-            let l = self.st.lvl(k as u32);
-            lv.insert(v, l);
-        }
-        let mut memo = HashMap::new();
-        let ty0 = self.st.subst_ty(lty, &lv, &mut memo);
-        let c0 = self.st.ctxs.intern(es0);
-        let names: Vec<String> = lvars.iter().map(|v| self.st.vars[*v as usize].name.clone()).collect();
-        self.st.ctx_names.entry(c0).or_insert(names);
-        let h0 = self.st.heads.intern(Head { ctx: c0, ty: ty0, disp: 0 });
-        if let Some(nm) = self.st.head_names.get(&h).cloned() {
-            self.st.head_names.entry(h0).or_insert(format!("{}ᴸ", nm));
-        }
-        self.plain_heads.insert(h0);
-        let info = match self.check_head_internal(h0) {
-            Ok(i) => i,
-            Err(e) => {
-                if std::env::var("KSLOT_DBG").is_ok() {
-                    let es = self.st.ctxs.get(c0).clone();
-                    let g = self.head_gens_pub(h0);
-                    for (i, en) in es.iter().enumerate() { let ty = self.st.inst_ty(en.ty, &g[..i]); eprintln!("  chain {} {} : {}", i, self.pp(g[i]), self.pp_ty(ty).chars().take(160).collect::<String>()); }
-                    let t0 = self.st.inst_ty(ty0, &g); eprintln!("  chain ⊢ {}", self.pp_ty(t0).chars().take(400).collect::<String>());
-                }
-                return Err(format!("(planar), read over the chain of shapes: {}", e));
-            }
+        // (coh!) over the chain: exactly one cell of 𝔉 between the values of
+        // the ends, in the dimension of the type
+        let (s1, u1) = match self.st.tyv(ty) {
+            Ty::Arr(_, s, u) | Ty::Gap(_, _, s, u) | Ty::Eqv(_, s, u) => (s, u),
+            _ => return Err("internal: (planar) reads cell types only".into()),
         };
+        let x = self.dev_tm(&mut dev, s1)?;
+        let y = self.dev_tm(&mut dev, u1)?;
+        let dim = self.st.ty_dim(ty) - self.st.ty_dim(low) + 1;
+        let c0 = self.st.ctxs.intern(es0);
+        crate::pasting::is_pasting(&self.st, c0).map_err(|e| format!("(planar), read over the chain of shapes: not a pasting context: {}", e))?;
+        let names: Vec<String> = {
+            let nm = self.st.ctx_names.get(&hd.ctx).cloned().unwrap_or_default();
+            lmap.iter().enumerate().map(|(k, m)| m.and_then(|i| nm.get(i).cloned()).unwrap_or(format!("p{}", k))).collect()
+        };
+        let ci = self.gray.info(&self.st, c0);
+        let tys = self.pp_ty(ty).chars().take(160).collect::<String>();
+        let bad = |why: String| Err(format!("(planar), read over the chain of shapes: side condition fails for the coherence of type {}: {}", tys, why));
+        let w = match self.gray.cell_between(&ci, 0, ci.homs.len(), dim, &x, &y)? {
+            One::One(w) => w,
+            One::None => {
+                let back = matches!(self.gray.cell_between(&ci, 0, ci.homs.len(), dim, &y, &x), Ok(One::One(_)));
+                return bad(format!("𝔉(Δ) has no cell of this type.{}", if back { " The reversed type is accepted." } else { "" }));
+            }
+            One::Two(a, b) => return bad(format!("𝔉(Δ) has more than one cell of this type, e.g. {} and {}", Gray::show(&a, &names), Gray::show(&b, &names))),
+            One::TooLarge => return Err("(coh!): the search for cells of this type is too large".into()),
+        };
+        let info = HeadInfo { coh_case: w.is_empty() };
         self.cnt.heads_checked += 1;
         self.heads.insert(h, info);
         self.slot_heads.insert(h);
-        self.slot_l.insert(h, (h0, lmap));
+        // the value of h: each place of the chain as the entry of h there
+        let w = w.iter().map(|t| t.iter().map(|&l| lmap[l as usize].unwrap()).collect()).collect();
+        self.slot_w.insert(h, Rc::new(w));
         Ok(info)
     }
 
@@ -446,101 +435,38 @@ impl Checker {
         Ok(false)
     }
 
-    fn dev_ty(&mut self, d: &mut Dev, a: TyId) -> R<TyId> {
-        match self.st.tyv(a) {
-            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) | Ty::Gap(_, b, s, u) => {
-                if self.op_parts(b).is_some() && b != self.st.star {
-                    // a cell between maps: over the chain's hom
-                    let vs = self.dev_tm(d, s)?;
-                    let vu = self.dev_tm(d, u)?;
-                    let tvs = self.infer(vs)?;
-                    return Ok(self.st.arr(tvs, vs, vu));
-                }
-                if self.op_parts(a).is_some() {
-                    return Err("internal: (planar) reads cell types only".into());
-                }
-                let b2 = self.dev_ty(d, b)?;
-                let vs = self.dev_tm(d, s)?;
-                let vu = self.dev_tm(d, u)?;
-                Ok(self.st.arr(b2, vs, vu))
-            }
-            _ => Err("internal: (planar) reads cell types only".into()),
-        }
-    }
-
-    /// a (planar) head's reading h0 over its own chain, at the values of
-    /// the head's arguments in this chain; its points from the boundaries
-    fn dev_slot_l(&mut self, d: &mut Dev, h0: HeadId, lmap: &[Option<usize>], args: &[TmId]) -> R<TmId> {
-        let hd = self.st.heads.get(h0).clone();
-        let es = self.st.ctxs.get(hd.ctx).clone();
-        let mut out: Vec<Option<TmId>> = vec![None; es.len()];
-        for (k, m) in lmap.iter().enumerate() {
-            if let Some(i) = m {
-                out[k] = Some(self.dev_tm(d, args[*i])?);
-            }
-        }
-        loop {
-            let mut ch = false;
-            for (i, e) in es.iter().enumerate() {
-                if let Ty::Arr(b, x, y) = self.st.tyd(e.ty).clone() {
-                    if b != self.st.star {
-                        continue;
-                    }
-                    let (Tm::Lvl(xj), Tm::Lvl(yj)) = (self.st.tmd(x).clone(), self.st.tmd(y).clone()) else { continue };
-                    if let Some(v) = out[i] {
-                        let ti = self.infer(v)?;
-                        let (_, px, py) = self.cell_parts(ti, "(planar)")?;
-                        for (j, p) in [(xj as usize, px), (yj as usize, py)] {
-                            if out[j].is_none() {
-                                out[j] = Some(p);
-                                ch = true;
-                            }
-                        }
-                    }
-                }
-            }
-            if !ch {
-                break;
-            }
-        }
-        let a2: Vec<TmId> = out.into_iter().map(|x| x.ok_or_else(|| "(planar): a nested shape with a point not on the chain".to_string())).collect::<R<_>>()?;
-        let r = self.st.tm(Tm::Coh(h0, a2));
-        self.infer(r).map_err(|e| format!("(planar): the value of a nested shape is not well typed: {}", e))?;
-        Ok(r)
-    }
-
-    /// A (planar) coherence e : x ≡ y whose ends have different composites as
-    /// values (vcomp(m(u ; u′, g), …) and the threefold composite, say): its
-    /// own reading over the chain, from the one to the other, as for a
-    /// coherence x → y. None if the values agree (e is then an identity) or e
-    /// is no such coherence
-    fn dev_eqv_l(&mut self, d: &mut Dev, e: TmId) -> R<Option<TmId>> {
-        let te = self.infer(e)?;
-        let (Tm::Coh(h, args), Ty::Eqv(b, x, y)) = (self.st.tmd(e).clone(), self.st.tyd(te).clone()) else { return Ok(None) };
-        // a head of type ≡ is read as its contraction
-        let (h, args) = if self.is_mixed_head(h) && !self.slot_l.contains_key(&h) {
-            let c = self.contract_head(h)?;
-            (c.h0, c.keep.iter().map(|&i| args[i]).collect::<Vec<TmId>>())
-        } else {
-            (h, args.to_vec())
+    /// the type of an entry over the chain; its ends are entries
+    fn dev_ty(&mut self, d: &Dev, a: TyId, hom: TyId) -> R<TyId> {
+        let (b, s, u) = match self.st.tyv(a) {
+            Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) => (b, s, u),
+            _ => return Err("(planar): an entry is not a cell between nodes".into()),
         };
-        let Some((h0, lmap)) = self.slot_l.get(&h).cloned() else { return Ok(None) };
-        if b == self.st.star || self.op_parts(b).is_some() || self.dev_tm(d, x)? == self.dev_tm(d, y)? {
-            return Ok(None);
-        }
-        self.dev_slot_l(d, h0, &lmap, &args).map(Some)
+        let b = if self.op_parts(b).is_some() { hom } else { self.dev_ty(d, b, hom)? };
+        let (Some(&s), Some(&u)) = (d.lvl.get(&s), d.lvl.get(&u)) else { return Err("(planar): the ends of a cell are not entries of its vertex".into()) };
+        let (s, u) = (self.st.lvl(s), self.st.lvl(u));
+        Ok(self.st.arr(b, s, u))
     }
 
-    /// The value of a term in the chain: a map is the composite of its
-    /// spine nodes in execution order; a cell is whiskered by the spine
-    /// nodes around it; (SLOT-coh) heads and cells of type ≡ are identities.
-    fn dev_tm(&mut self, d: &mut Dev, t: TmId) -> R<TmId> {
-        if let Some(&v) = d.val.get(&t) {
-            return Ok(v);
+    /// The value of a term: a cell of the free structure 𝔉 on the chain (the
+    /// Gray tensor of the shapes in the order of the word), given by its top
+    /// generators as in gray.rs. A generator is one entry for each shape that
+    /// the term runs over. An identity has none. Units and composition are
+    /// strict in 𝔉, so no bracketing and no unit shows in a value.
+    /// - a map is its spine nodes, in the order of the word
+    /// - a cell whiskered by maps gets the spine nodes around it
+    /// - a coherence is the one cell of its type, carried along its arguments
+    fn dev_tm(&mut self, d: &mut Dev, t: TmId) -> R<Rc<TSet>> {
+        if let Some(v) = d.val.get(&t) {
+            return Ok(v.clone());
         }
         let tt = self.infer(t)?;
-        let r = if self.op_parts(tt).is_some() && tt != self.st.star {
-            self.dev_map(d, t)?
+        let r = if let Some(&l) = d.lvl.get(&t) {
+            Rc::new(vec![vec![l]])
+        } else if self.op_parts(tt).is_some() && tt != self.st.star {
+            Rc::new(vec![self.dev_map(d, t)?])
+        } else if let Ty::Eqv(..) = self.st.tyv(tt) {
+            // a cell of type ≡ is an identity in 𝔉
+            Rc::new(vec![])
         } else {
             // the argument that is a cell, when t whiskers a cell by maps
             let whiskered = match self.st.tmd(t).clone() {
@@ -563,88 +489,30 @@ impl Checker {
                 }
                 _ => None,
             };
-            match self.st.tmd(t).clone() {
-                // a map whiskered with a coherence of type x → x (the
-                // identity on x in the free structure) is the identity on
-                // the whiskered map
-                _ if whiskered.is_some() && self.same_end_coh(whiskered.unwrap()) => {
-                    let (_, s0, _) = self.cell_parts(tt, "(planar)")?;
-                    let vs = self.dev_tm(d, s0)?;
-                    self.id(vs)?
-                }
-                _ if whiskered.is_some() => {
-                    let cell = whiskered.unwrap();
+            match (whiskered, self.st.tmd(t).clone()) {
+                (Some(cell), _) => {
                     let inner = self.dev_tm(d, cell)?;
                     // the spine nodes of the whole and of the cell, at its source
                     let whole = self.low_src(t)?;
                     let part = self.low_src(cell)?;
                     let wn = self.spine_nodes(d, whole)?;
                     let pn = self.spine_nodes(d, part)?;
-                    let (lo, hi) = match (pn.first(), pn.last()) {
-                        (Some(f), Some(l)) => (d.pos[&d.rep[f]], d.pos[&d.rep[l]] + 1),
-                        _ => return Err("(planar): a cell whose source has no spine node".into()),
+                    let at = |x: &TmId| d.pos[&d.rep[x]];
+                    let (Some(lo), Some(hi)) = (pn.first().map(at), pn.last().map(at)) else {
+                        return if inner.is_empty() { Ok(inner) } else { Err("(planar): a cell whose source has no spine node".into()) };
                     };
-                    let pre: Vec<TmId> = wn.iter().copied().filter(|x| d.pos[&d.rep[x]] < lo).collect();
-                    let suf: Vec<TmId> = wn.iter().copied().filter(|x| d.pos[&d.rep[x]] >= hi).collect();
-                    let mut c = inner;
-                    if !suf.is_empty() {
-                        let s = self.chain(d, &suf, None)?;
-                        c = self.whisk_low(self.st.star, s, c, false)?;
-                    }
-                    if !pre.is_empty() {
-                        let p = self.chain(d, &pre, None)?;
-                        c = self.whisk_low(self.st.star, p, c, true)?;
-                    }
-                    c
+                    let pre: Vec<u32> = wn.iter().filter(|x| at(x) < lo).map(|x| d.lvl[x]).collect();
+                    let suf: Vec<u32> = wn.iter().filter(|x| at(x) > hi).map(|x| d.lvl[x]).collect();
+                    Rc::new(inner.iter().map(|c| [&pre[..], &c[..], &suf[..]].concat()).collect())
                 }
-                Tm::Coh(h, args) => {
-                    // |e| for a coherence e : x ≡ y whose ends have different
-                    // composites as values: as for e itself, below
-                    let of_abs = (0..4).any(|k| self.canon.get(["abs0", "abs1", "abs2", "abs3"][k]) == Some(&h));
-                    let e = if of_abs { args.last().copied() } else { None };
-                    let e_val = match e {
-                        Some(e) => self.dev_eqv_l(d, e)?,
-                        None => None,
-                    };
-                    if let Some(r) = e_val {
-                        r
-                    } else if let Ty::Eqv(_, x, _) = self.st.tyd(tt).clone() {
-                        match self.dev_eqv_l(d, t)? {
-                            Some(r) => r,
-                            None => {
-                                let vx = self.dev_tm(d, x)?;
-                                self.id(vx)?
-                            }
-                        }
-                    } else if self.slot_heads.contains(&h) && !(self.is_mixed_head(h) && !self.slot_l.contains_key(&h)) {
-                        // its two sides have the same image: an identity;
-                        // when they are different composites of it (an
-                        // interchanger of nested shapes, as in (arrow) at
-                        // j ≥ 2), its own reading over the chain at the
-                        // values of its arguments
-                        let (_, s, u) = self.cell_parts(tt, "(planar)")?;
-                        let vs = self.dev_tm(d, s)?;
-                        let vu = self.dev_tm(d, u)?;
-                        match self.slot_l.get(&h).cloned() {
-                            Some((h0, lmap)) if vs != vu => self.dev_slot_l(d, h0, &lmap, &args)?,
-                            _ => self.id(vs)?,
-                        }
-                    } else if let Some(x) = {
-                        // a coherence of type x → x (the same end) is the
-                        // identity on x in the free structure
-                        if self.same_end_head(h) {
-                            let hd = self.st.heads.get(h).clone();
-                            match self.st.tyd(hd.ty).clone() {
-                                Ty::Arr(_, x, _) => Some(self.st.inst_tm1(x, &args)),
-                                _ => None,
-                            }
-                        } else {
-                            None
-                        }
-                    } {
-                        let vx = self.dev_tm(d, x)?;
-                        self.id(vx)?
-                    } else if self.is_mixed_head(h) && self.contract_head(h)?.h0 != h {
+                (_, Tm::Coh(h, args)) => {
+                    let mixed = self.is_mixed_head(h);
+                    if let Some(w) = self.slot_w.get(&h).cloned() {
+                        self.dev_along(d, &w, &args)?
+                    } else if self.slot_heads.contains(&h) && !mixed {
+                        // no cell in its context: an identity
+                        Rc::new(vec![])
+                    } else if mixed && self.contract_head(h)?.h0 != h {
                         // (a head with no ≡ entry left, whose type only
                         // mentions mixed heads, is its own contraction: it is
                         // read as a pure head below)
@@ -661,137 +529,11 @@ impl Checker {
                             let (o, perm) = self.op_head(h)?;
                             (o, perm.iter().map(|&k| args[k]).collect::<Vec<TmId>>())
                         } else {
-                            (h, args)
+                            (h, args.to_vec())
                         };
-                        let hd = self.st.heads.get(h).clone();
-                        let es = self.st.ctxs.get(hd.ctx).clone();
-                        let mut out: Vec<Option<TmId>> = vec![None; es.len()];
-                        // a map with no node at a vertex with cells is an
-                        // identity on the chain, at the object next to it
-                        let mut idmap = vec![false; es.len()];
-                        for (i, e) in es.iter().enumerate() {
-                            if e.ty == self.st.star {
-                                continue;
-                            }
-                            let ai = self.infer(args[i])?;
-                            if self.op_parts(ai).is_some() && ai != self.st.star && self.spine_nodes(d, args[i])?.is_empty() {
-                                idmap[i] = true;
-                                continue;
-                            }
-                            out[i] = Some(self.dev_tm(d, args[i])?);
-                        }
-                        // whiskering or composing by such a map is the other
-                        // argument (strict units in the free structure)
-                        if idmap.iter().any(|x| *x) {
-                            let cn = |k: &str| self.canon.get(k).copied();
-                            let other = if Some(h) == cn("whiskR") && idmap[6] { Some(4) }
-                                else if Some(h) == cn("whiskL") && idmap[2] { Some(6) }
-                                else if Some(h) == cn("comp0") && idmap[2] { Some(4) }
-                                else if Some(h) == cn("comp0") && idmap[4] { Some(2) }
-                                else { None };
-                            if let Some(o) = other {
-                                let r = self.dev_tm(d, args[o])?;
-                                d.val.insert(t, r);
-                                return Ok(r);
-                            }
-                        }
-                        loop {
-                            let mut ch = false;
-                            for (i, e) in es.iter().enumerate() {
-                                if let Ty::Arr(b, x, y) = self.st.tyd(e.ty).clone() {
-                                    if b != self.st.star {
-                                        continue;
-                                    }
-                                    let (Tm::Lvl(xj), Tm::Lvl(yj)) = (self.st.tmd(x).clone(), self.st.tmd(y).clone()) else { continue };
-                                    let (xj, yj) = (xj as usize, yj as usize);
-                                    if let Some(v) = out[i] {
-                                        let ti = self.infer(v)?;
-                                        let (_, px, py) = self.cell_parts(ti, "(planar)")?;
-                                        for (j, p) in [(xj, px), (yj, py)] {
-                                            if out[j].is_none() {
-                                                out[j] = Some(p);
-                                                ch = true;
-                                            }
-                                        }
-                                    } else if idmap[i] {
-                                        let known = out[xj].or(out[yj]);
-                                        if let Some(p) = known {
-                                            for j in [xj, yj] {
-                                                if out[j].is_none() {
-                                                    out[j] = Some(p);
-                                                }
-                                            }
-                                            out[i] = Some(self.id(p)?);
-                                            ch = true;
-                                        }
-                                    }
-                                }
-                            }
-                            if !ch {
-                                break;
-                            }
-                        }
-                        let a2: Vec<TmId> = out.into_iter().map(|x| x.ok_or_else(|| "(planar): a coherence with an object not on the chain".to_string())).collect::<R<_>>()?;
-                        // a contracted head whose type still mentions mixed
-                        // heads at refl (mv(m, refl, refl)): in the free
-                        // structure that is m, so its value is the head with
-                        // those instances read through their contraction
-                        let h = if self.is_mixed_head(h) {
-                            let hd = self.st.heads.get(h).clone();
-                            let t2 = self.simp_refl_ty(hd.ty, &mut HashMap::new())?;
-                            if t2 != hd.ty { self.st.heads.intern(Head { ctx: hd.ctx, ty: t2, disp: 0 }) } else { h }
-                        } else {
-                            h
-                        };
-                        // strict units in the free structure: a binary
-                        // composite with an identity is the other factor
-                        for k in 0..4u32 {
-                            let ck = ["comp0", "comp1", "comp2", "comp3"][k as usize];
-                            if self.canon.get(ck) == Some(&h) && a2.len() == 2 * k as usize + 5 {
-                                let (f, g) = (a2[2 * k as usize + 2], a2[2 * k as usize + 4]);
-                                if self.is_id_val(f) {
-                                    d.val.insert(t, g);
-                                    return Ok(g);
-                                }
-                                if self.is_id_val(g) {
-                                    d.val.insert(t, f);
-                                    return Ok(f);
-                                }
-                            }
-                        }
-                        // the same for a whiskering of a cell by a lower cell or
-                        // a map (psn.rs) that is an identity
-                        if let Some(&(z, w)) = self.wh_heads.get(&h) {
-                            if self.is_id_val(a2[z]) {
-                                d.val.insert(t, a2[w]);
-                                return Ok(a2[w]);
-                            }
-                        }
-                        // a coherence (context of lower dimension) at identity
-                        // values whose two ends agree once composites with
-                        // identities are read as the other factor (the strict
-                        // units used above) is the identity on that end.
-                        // Justification (reviews/checker-unit-nf-check-2026-12-28.md):
-                        // ends equal in the free strict model on the chain (a
-                        // loop-free Steiner complex) ⇒ the value is the identity.
-                        // Judge any widening of this clause against that.
-                        if a2.iter().any(|x| self.is_id_val(*x)) {
-                            let hd = self.st.heads.get(h).clone();
-                            let dt = self.st.ty_dim(hd.ty);
-                            let low = self.st.ctxs.get(hd.ctx).iter().all(|e| self.st.ty_dim(e.ty) < dt);
-                            if let (true, Ty::Arr(_, x, y)) = (low, self.st.tyd(hd.ty).clone()) {
-                                let (xv, yv) = (self.st.inst_tm1(x, &a2), self.st.inst_tm1(y, &a2));
-                                let (xn, yn) = (self.unit_nf(xv)?, self.unit_nf(yv)?);
-                                if xn == yn {
-                                    let r = self.id(xn)?;
-                                    d.val.insert(t, r);
-                                    return Ok(r);
-                                }
-                            }
-                        }
-                        let r = self.st.tm(Tm::Coh(h, a2));
-                        self.infer(r).map_err(|e| format!("(planar): the value of {} is not well typed: {}", self.pp(t), e))?;
-                        r
+                        let w = self.gray.side_one(&self.st, h)?.ok_or("a coherence inside a coherence's type is refused by the side condition")?;
+                        let w = w.iter().map(|t| t.iter().map(|&l| l as usize).collect()).collect();
+                        self.dev_along(d, &w, &args)?
                     } else {
                         return Err(format!("(planar): {} is not a term the planar case reads", self.pp(t)));
                     }
@@ -799,85 +541,25 @@ impl Checker {
                 _ => return Err(format!("(planar): {} is not a term the planar case reads", self.pp(t))),
             }
         };
-        d.val.insert(t, r);
+        d.val.insert(t, r.clone());
         Ok(r)
     }
 
-    /// c is a coherence of type x → x, possibly once its mixed-head
-    /// instances at refl are read through their contraction (|refl_x|)
-    fn same_end_coh(&mut self, c: TmId) -> bool {
-        // mv(m, k₀, k₁) contracted is m, as in dev_tm
-        if let Tm::Coh(h, args) = self.st.tmd(c).clone() {
-            if self.is_mixed_head(h) {
-                if let Ok(ch) = self.contract_head(h) {
-                    if ch.h0 != h {
-                        let s0: Vec<TmId> = ch.keep.iter().map(|&i| args[i]).collect();
-                        if let Ok(t0) = self.unary_or(ch.h0, s0) {
-                            if t0 != c {
-                                return self.same_end_coh(t0);
-                            }
-                        }
-                    }
-                }
+    /// a cell w of 𝔉 on a context, carried along the arguments: the
+    /// generator ⊗ᵢ vᵢ goes to ⊗ᵢ ⟦args(vᵢ)⟧
+    fn dev_along(&mut self, d: &mut Dev, w: &Vec<Vec<usize>>, args: &[TmId]) -> R<Rc<TSet>> {
+        let mut out: TSet = vec![];
+        for g in w {
+            let mut acc: TSet = vec![vec![]];
+            for &v in g {
+                let x = self.dev_tm(d, args[v])?;
+                acc = acc.iter().flat_map(|a| x.iter().map(move |b| [&a[..], &b[..]].concat())).collect();
             }
+            out.extend(acc);
         }
-        // the same for a head over arrows between maps, whose type has the
-        // gap in it (id0 of a map x): S162, vignette 166. The ends compared
-        // are the head's own, not the instance's: an accepted head s → s has
-        // only the identity as value (SC), hence so has every instance
-        if let Tm::Coh(h, _) = self.st.tmd(c).clone() {
-            let hd = self.st.heads.get(h).clone();
-            let dt = self.st.ty_dim(hd.ty);
-            if self.slot_heads.contains(&h) && self.st.ctxs.get(hd.ctx).iter().all(|e| self.st.ty_dim(e.ty) < dt) {
-                if let Ok((_, s, u)) = self.cell_parts(hd.ty, "(planar)") {
-                    if s == u {
-                        return true;
-                    }
-                }
-            }
-        }
-        let c = self.simp_refl_tm(c, &mut HashMap::new()).unwrap_or(c);
-        match self.st.tmd(c).clone() {
-            Tm::Coh(h, _) => self.same_end_head(h),
-            _ => false,
-        }
-    }
-
-    /// a head of type x → x over a context of lower dimension (the
-    /// coherence case, so its value is the identity on x)
-    fn same_end_head(&self, h: HeadId) -> bool {
-        let hd = self.st.heads.get(h).clone();
-        let Ty::Arr(_, x, y) = self.st.tyd(hd.ty).clone() else { return false };
-        if x != y {
-            return false;
-        }
-        let dt = self.st.ty_dim(hd.ty);
-        self.st.ctxs.get(hd.ctx).iter().all(|e| self.st.ty_dim(e.ty) < dt)
-    }
-
-    /// a value with its binary composites with identities read as the other
-    /// factor (strict units), innermost first
-    fn unit_nf(&mut self, t: TmId) -> R<TmId> {
-        let Tm::Coh(h, args) = self.st.tmd(t).clone() else { return Ok(t) };
-        for k in 0..4usize {
-            let ck = ["comp0", "comp1", "comp2", "comp3"][k];
-            if self.canon.get(ck) == Some(&h) && args.len() == 2 * k + 5 {
-                let (f, g) = (args[2 * k + 2], args[2 * k + 4]);
-                let (f2, g2) = (self.unit_nf(f)?, self.unit_nf(g)?);
-                if self.is_id_val(f2) { return Ok(g2); }
-                if self.is_id_val(g2) { return Ok(f2); }
-                if f2 == f && g2 == g { return Ok(t); }
-                return self.comp(f2, g2);
-            }
-        }
-        Ok(t)
-    }
-
-    fn is_id_val(&self, v: TmId) -> bool {
-        match self.st.tmd(v) {
-            Tm::Coh(h, _) => ["id0", "id1", "id2", "id3"].iter().any(|k| self.canon.get(*k) == Some(h)),
-            _ => false,
-        }
+        out.sort();
+        out.dedup();
+        Ok(Rc::new(out))
     }
 
     fn low_src(&mut self, t: TmId) -> R<TmId> {
@@ -917,42 +599,15 @@ impl Checker {
         Ok(out)
     }
 
-    fn chain(&mut self, d: &mut Dev, nodes: &[TmId], at: Option<TmId>) -> R<TmId> {
-        if nodes.is_empty() {
-            let o = at.ok_or("(planar): an empty chain")?;
-            let j = *d.obj_pos.get(&o).ok_or("(planar): an identity off the spine")?;
-            let p = d.pts[j];
-            return self.id(p);
-        }
-        let mut acc: Option<TmId> = None;
-        for x in nodes {
-            let v = *d.val.get(x).ok_or("(planar): a node off the spine in a chain")?;
-            acc = Some(match acc {
-                None => v,
-                Some(a) => self.comp(a, v)?,
-            });
-        }
-        Ok(acc.unwrap())
-    }
-
-    fn dev_map(&mut self, d: &mut Dev, t: TmId) -> R<TmId> {
+    /// the value of a map: its spine nodes
+    fn dev_map(&mut self, d: &Dev, t: TmId) -> R<Vec<u32>> {
         let ns = self.spine_nodes(d, t)?;
-        if ns.is_empty() {
-            let f = self.slot_img(t)?;
-            let o = match &f[..] {
-                [STree::Leaf(o)] => *o,
-                _ => {
-                    return Err(format!("(planar): a map with no node at a vertex with cells: {}", self.pp(t)));
-                }
-            };
-            return self.chain(d, &[], Some(o));
-        }
         // consecutive positions
         for w in ns.windows(2) {
             if d.pos[&d.rep[&w[1]]] != d.pos[&d.rep[&w[0]]] + 1 {
                 return Err("(planar): a map whose spine nodes are not consecutive".into());
             }
         }
-        self.chain(d, &ns, None)
+        Ok(ns.iter().map(|x| d.lvl[x]).collect())
     }
 }

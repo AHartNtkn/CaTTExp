@@ -76,7 +76,9 @@ No fibration, no transport, no descent, no core of a product and no (img). It us
 
    μ(X;  F : X → ⋆;  z : ⊤ → X over C;  d : Core(X) → X over x ↦ [I, F(x)]).
 
-   The native checker accepts this signature, with the value of d as a term U(X; Ψ) over Core(X) (sheet §8, and vignette 97 for the form). Its shift is (lift) at d: the arrows of F(x) are the fibre over d(x). What is left is the map ℕ → Core(X) along which F is pulled back to ℕ. It is given by recursion, once the map z and the map d are lifted to Core(X), and needs that ⊤ and Core(X) are groupoids. The points of this family over n then have to be compared with the n-cubes of C. None of this is written out.
+   This is vignette 208 (first checker only, unread). The value of d is a term U(X; Ψ) over Core(X) (sheet §8), and T (`TQ`) is the pullback along a map ℕ → X. That map comes from recursion into Core(X), since z and d lift to Core(X). Two parts are left.
+   - *The shift.* ρ and λ come from (lift) at d: the object of arrows of F(x) is the fibre over d(x). λ is full because ℕ is a set.
+   - *The points.* For K = Core(T), the ends of a point over n + 1 are to be points over n. For this the part of Core(T) over the successors has to be a groupoid. It is one, as a summand of a groupoid, but the checker has no term for that yet.
 2. *(fill) in the native checker.* It has no rule (fill) or (cubes), nor the objects Q, S and Im of the sheet's §8 in its form. The Rocq kernel has (fill). So step 2 of §1 has no native term yet.
 3. *The side of the cubes.* In Lemma 2 the new arrow stands before I, in (V, I′, I ▸ C). So step 2 gives the statement for cells in the gap before the cube. The definition of `trunc n` puts them after it. The two agree, because both say that C has unique fillers for the boundaries of disks of dimension above n + 1. This has to be written out.
 4. *n ≥ 2,* which needs (T-lim) at n − 1 ≥ 1 for this one diagram.

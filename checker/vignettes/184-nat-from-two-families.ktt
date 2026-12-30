@@ -1037,3 +1037,28 @@ let eqe {V : *} {x y : V -> N} (r : x -> y) : ab(eqc(r)) == r
   := tr2(sy2(ec3(tr(eq0(r), sy(eq1(r))), bkx(r), bky(r))), tr2(cjc3(bkx(r), bky(r), tr2(ec4(eq0(r), eq1(r)), cjiv2(eqck(r)))), bkr(r)))
 -- two parallel arrows are equal
 let parN {V : *} {x y : V -> N} (r r' : x -> y) : r == r' := tr2(sy2(eqe(r)), tr2(abq(uip(eqc(r), eqc(r'))), eqe(r')))
+-- Part 21: the datum of trunc 0 at ℕ (sheet §9): s : P₂(ℕ) -> ℕ, and s ; δ == 1
+let P2 := Lim{ (x y : *) (f g : x -> y) | N, N, id(N), id(N) }
+let P2x : P2 -> N := ups(P2; x)
+let P2y : P2 -> N := ups(P2; y)
+let P2f : P2y -> comp(P2x, id(N)) := ups(P2; f)
+let P2g : P2y -> comp(P2x, id(N)) := ups(P2; g)
+let S3 := Last{ (W : *) (t : W -> N) (e : W -> N) (f : e -> comp(t, id(N))) }
+let cF (V V' : *) (x : V -> N) (x' : V' -> N) (y : V -> N) (y' : V' -> N) (f : y -> comp(x, id(N))) (h h1 h2 : Mor{ C2(N, N) | V, x, y | V', x', y' })
+  := Nat{ C2(N, N) | V, x, y | [z z1 z2 ; k k1 k2 => comp(k, z2) -> comp(k, comp(z1, id(N)))] | V', x', y' | h, h1, h2 | whiskL(id(V), f) }
+let cG (V V' : *) (x : V -> N) (x' : V' -> N) (y : V -> N) (y' : V' -> N) (f g : y -> comp(x, id(N))) (f' : y' -> comp(x', id(N))) (h h1 h2 h3 : Mor{ S3 | V, x, y, f | V', x', y', f' })
+  := Nat{ S3 | V, x, y, f | [z z1 z2 z3 ; k k1 k2 k3 => comp(k, z2) -> comp(k, comp(z1, id(N)))] | V', x', y', f' | h, h1, h2, h3 | whiskL(id(V), g) }
+-- a map into P2 is given by its two legs, since parallel arrows of ℕ are equal
+let P2u (V : *) (x y : V -> N) (f g : y -> comp(x, id(N))) (h : V -> P2) (p : comp(h, P2x) == x) (q : comp(h, P2y) == y) : liftS(P2; V, x, y, f, g; W) == h
+  := Unit{ P2 | V, x, y, f, g | [k k1 k2 k3 k4 => liftS(P2; V, x, y, f, g; W) == k] | h, mt(V, P2, N, h, x, P2x, p), nt(N, V, P2, N, x, P2x, h, mt(V, P2, N, h, x, P2x, p), y, P2y, q),
+       parN(cF(V, P2, x, P2x, y, P2y, f, h, mt(V, P2, N, h, x, P2x, p), nt(N, V, P2, N, x, P2x, h, mt(V, P2, N, h, x, P2x, p), y, P2y, q)), whiskL(h, P2f)),
+       parN(cG(V, P2, x, P2x, y, P2y, f, g, P2f, h, mt(V, P2, N, h, x, P2x, p), nt(N, V, P2, N, x, P2x, h, mt(V, P2, N, h, x, P2x, p), y, P2y, q),
+              parN(cF(V, P2, x, P2x, y, P2y, f, h, mt(V, P2, N, h, x, P2x, p), nt(N, V, P2, N, x, P2x, h, mt(V, P2, N, h, x, P2x, p), y, P2y, q)), whiskL(h, P2f))), whiskL(h, P2g)) | refl(liftS(P2; V, x, y, f, g; W)) }
+let P2e (V : *) (h h' : V -> P2) (p : comp(h, P2x) == comp(h', P2x)) (q : comp(h, P2y) == comp(h', P2y)) : h == h'
+  := tr(sy(P2u(V, comp(h', P2x), comp(h', P2y), cj(refl(comp(h', P2y)), sy(asE(h', P2x, id(N))), whiskL(h', P2f)) , cj(refl(comp(h', P2y)), sy(asE(h', P2x, id(N))), whiskL(h', P2f)), h, p, q)),
+        P2u(V, comp(h', P2x), comp(h', P2y), cj(refl(comp(h', P2y)), sy(asE(h', P2x, id(N))), whiskL(h', P2f)), cj(refl(comp(h', P2y)), sy(asE(h', P2x, id(N))), whiskL(h', P2f)), h', refl(comp(h', P2x)), refl(comp(h', P2y))))
+let dlN : N -> P2 := liftS(P2; N, id(N), id(N), ab(sy(ruE(id(N)))), ab(sy(ruE(id(N)))); W)
+let dlx : comp(dlN, P2x) == id(N) := mt'(N, P2, N, dlN, id(N), P2x, liftS(P2; N, id(N), id(N), ab(sy(ruE(id(N)))), ab(sy(ruE(id(N)))); x))
+let dly : comp(dlN, P2y) == id(N) := nt'(N, N, P2, N, id(N), P2x, dlN, liftS(P2; N, id(N), id(N), ab(sy(ruE(id(N)))), ab(sy(ruE(id(N)))); x), id(N), P2y, liftS(P2; N, id(N), id(N), ab(sy(ruE(id(N)))), ab(sy(ruE(id(N)))); y))
+let sN : P2 -> N := P2x
+let eN : comp(sN, dlN) == id(P2) := P2e(P2, comp(sN, dlN), id(P2), tr(cpt(sN, dlN, dlx, ruE(P2x)), sy(luE(P2x))), tr(cpt(sN, dlN, dly, ruE(P2x)), tr(sy(tr(eqc(P2f), ruE(P2x))), sy(luE(P2y)))))

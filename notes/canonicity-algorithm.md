@@ -675,7 +675,7 @@ The induction hypothesis gives step 2. For each closed x, this is a finite compo
 
 *2026-12-30, "Compute closed terms to canonical form". Run. The termination argument of §8.5 is argued and unread.*
 
-`kcheck --canon FILE` evaluates every closed point of the file: every checked term of type (⊤, …, ⊤ ▸ A) or ( ▸ A). It prints the value and hands the checker a cell w : t ≡ value, whose type must be exactly that. The program is `checker/src/canon/` (`point.rs`, `con.rs`, `prod.rs`) and its tests are vignettes 66 and 204. It adds no rule and is untrusted: a mistake in it can only give a refused witness or no answer. `CANON=1 checker/cross-check.sh` also gives the witnesses to the Rocq table of rules.
+`kcheck --canon FILE` evaluates every closed point of the file: every checked term of type (⊤, …, ⊤ ▸ A) or ( ▸ A). It prints the value and hands the checker a cell w : t ≡ value, whose type must be exactly that. The program is `checker/src/canon/` (`point.rs`, `con.rs`, `prod.rs`) and its tests are vignettes 66 and 204. It adds no rule and is untrusted: a mistake in it can only give a refused witness or no answer. `CANON=1 checker/cross-check.sh` also gives the witnesses to the Rocq table of rules, which accepts all those of vignettes 66, 125 and 204.
 
 ### 8.1 Values
 

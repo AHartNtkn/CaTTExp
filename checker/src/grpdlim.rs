@@ -693,6 +693,10 @@ impl Checker {
     /// the least k for which a grpd_k datum of c is in scope: its own, or those
     /// of the legs of a cone
     fn grpdk_of(&mut self, c: TmId) -> Option<u32> {
+        // also from `Trunc(c, n)`, n ≤ 0, beside an entry at a higher k
+        if self.grpd1_any(c).is_some() {
+            return Some(1);
+        }
         match self.st.tmd(c).clone() {
             Tm::Var(v) if self.grpd_datum.contains_key(&v) => Some(self.grpd_datum[&v].0),
             Tm::Sg(SgK::Car(0), b, a) if a.is_empty() => {
@@ -703,7 +707,7 @@ impl Checker {
                 }
                 Some(k)
             }
-            _ => self.grpd1_any(c).map(|_| 1),
+            _ => None,
         }
     }
 

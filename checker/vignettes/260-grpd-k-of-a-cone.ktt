@@ -23,6 +23,7 @@ check "the same leg twice" (W A : *) {g : Grpd(A, 2)} (p q : W -> Pr(A, A)) (a b
 check "legs at 1 and 2" (W A B : *) {g : Grpd(A, 1)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
 check "legs at 2 and 3, a cell of level 3" (W A B : *) {g : Grpd(A, 2)} {h : Grpd(B, 3)} (p q : W -> Pr(A, B)) (a b : p -> q) (s t : a -> b) (m : s -> t) : t -> s := inv_l(m)
 check "a set and a 2-groupoid" (W A B : *) {g : Trunc(A, 0)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
+check "a leg with Grpd at 3 and Trunc at 0" (W A B : *) {g : Grpd(A, 3)} {t : Trunc(A, 0)} {h : Grpd(B, 2)} (p q : W -> Pr(A, B)) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
 check "a cell out of a product" (A B C : *) {g : Grpd(C, 2)} (p q : Pr(A, B) -> C) (a b : p -> q) (m : a -> b) : b -> a := inv_l(m)
 
 -- 3. The datum itself

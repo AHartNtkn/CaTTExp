@@ -3,20 +3,21 @@
 From CaTTExp Require Import Statements.
 From CaTTExp.Kernel Require Import Limits.
 From CaTTExp.Checker Require Import CoherenceChoices.
-From CaTTExp.Facts Require Import CoherenceDecision InterchangerTypedRefusal KernelDecidable.
+From CaTTExp.Facts Require Import CoherenceDecision InterchangerTypedRefusal KernelDecidable NestedGeometricSC.
 From CaTTExp.Derived Require Import GroupoidFibration GroupoidFibrationData.
-From CaTTExp.Facts Require Import StructuralStatementProofs UniqueTypes.
+From CaTTExp.Facts Require Import FreenessStatementProofs StructuralStatementAudit UniqueTypes.
+From CaTTExp.Facts Require Import NamedCoherenceProofs.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeContext.
 From CaTTExp.Facts Require Import BinaryProductEquations BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation OpaqueConservativity.
 From CaTTExp.Facts Require Import DisplayedPresupposition LiteralPresupposition OrdinaryLastLiftFormation ResultTypeFormation TermFormation.
 
-Definition proof_Thm1 : Statements.Thm1 := StructuralStatementProofs.renaming_and_weakening.
+Definition proof_Thm1 : Statements.Thm1 := StructuralStatementAudit.renaming_and_weakening.
 Print Assumptions proof_Thm1.
 
-Definition proof_Thm2 : Statements.Thm2 := StructuralStatementProofs.finite_substitution_laws.
+Definition proof_Thm2 : Statements.Thm2 := StructuralStatementAudit.finite_substitution_laws.
 Print Assumptions proof_Thm2.
 
-Definition proof_Thm3 : Statements.Thm3 := StructuralStatementProofs.complete_substitution.
+Definition proof_Thm3 : Statements.Thm3 := StructuralStatementAudit.complete_substitution.
 Print Assumptions proof_Thm3.
 
 Definition proof_Thm5 : Statements.Thm5 := UniqueTypes.unique_types.
@@ -91,8 +92,20 @@ Definition proof_Thm6 : Statements.Thm6 :=
   (conj proof_Thm6_arrow proof_Thm6_6))))).
 Print Assumptions proof_Thm6.
 
-Definition proof_Thm7 : Statements.Thm7 := StructuralStatementProofs.contraction_no_choices.
+Definition proof_Thm7 : Statements.Thm7 := StructuralStatementAudit.contraction_no_choices.
 Print Assumptions proof_Thm7.
+
+Definition proof_Thm8_represented : Statements.Thm8_represented :=
+  conj FreenessStatementProofs.planar_diagram_extension FreenessStatementProofs.represented_substitution.
+Print Assumptions proof_Thm8_represented.
+
+Definition proof_Thm9 : Statements.Thm9 := FreenessStatementProofs.contracted_nested_value.
+Print Assumptions proof_Thm9.
+
+Definition proof_Thm10_1_geometric : Statements.Thm10_1_geometric :=
+  conj named_object_identity (conj named_piece_identity (conj named_shapeless_total_map
+    (conj named_positive_total_cell named_total_cell_gap_classification))).
+Print Assumptions proof_Thm10_1_geometric.
 
 Definition proof_Thm10_2 : Statements.Thm10_2 := reverse_interchanger_underivable.
 Print Assumptions proof_Thm10_2.
@@ -100,6 +113,10 @@ Print Assumptions proof_Thm10_2.
 Definition proof_Thm11_kernel : Statements.Thm11_kernel :=
   exist _ CoherenceChoices.raw_sc_b CoherenceDecision.raw_sc_b_spec.
 Print Assumptions proof_Thm11_kernel.
+
+Definition proof_Thm11_geometric : Statements.Thm11_geometric :=
+  exist _ proof_Thm11_kernel NestedGeometricSC.nested_geometric_sc_b_spec.
+Print Assumptions proof_Thm11_geometric.
 
 Definition proof_Thm12 : Statements.Thm12 :=
   existT _ KernelDecidable.check_kernel_b

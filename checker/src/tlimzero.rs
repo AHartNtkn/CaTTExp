@@ -362,6 +362,27 @@ impl Checker {
         Ok((self.tz_ru(ax, s)?, self.tz_ru(ay, s)?, r))
     }
 
+    /// for maps x, y : W → C and φ : y → x ; 1 (the shape of P₂(C)'s
+    /// arrows): E := E(a_x, a_y) : y ≡ x ; 1 and H6 : φ ≡ |E|, from the datum
+    /// (s, ε) of C at n = 0, pulled back along q := [x, y, φ, φ] : W → P₂(C)
+    pub(crate) fn tz_arrow_eq(&mut self, c: TmId, s: TmId, eps: TmId, w: TmId, x: TmId, y: TmId, phi: TmId) -> R<(TmId, TmId)> {
+        let (bq, _) = self.tz_p(c)?;
+        let qsg = vec![w, x, y, phi, phi];
+        let q = self.st.tm(Tm::Sg(SgK::Lift(0), bq, qsg.clone()));
+        self.infer(q).map_err(|e| format!("[q] {}", e))?;
+        let a = 3;
+        let (e, ix, iy) = self.tz_ent(bq, a)?;
+        let (ax, ay, fl) = self.tz_flat(c, s, eps, a)?;
+        let bx = self.cone_beta_eq(bq, &qsg, ix)?;
+        let by = self.cone_beta_eq(bq, &qsg, iy)?;
+        let m = self.ac_beta_arrow(bq, &qsg, a)?;
+        let h6 = self.tz_h6(q, &e, ax, ay, fl, bx, by, qsg[a], m).map_err(|e| format!("[H6] {}", e))?;
+        let ajx = self.tz_aj(q, bx, ax)?;
+        let ajy = self.tz_aj(q, by, ay)?;
+        let big = self.tz_e(ajx, ajy)?;
+        Ok((big, h6))
+    }
+
     /// a^j : x′ ≡ q ; S from β : q ; x ≡ x′ and a : x ≡ S
     pub(crate) fn tz_aj(&mut self, q: TmId, be: TmId, a: TmId) -> R<TmId> {
         let bs = self.esym1(be)?;

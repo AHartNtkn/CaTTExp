@@ -1,7 +1,7 @@
 (* A positive full tensor determines a valid total gap. *)
 From Stdlib Require Import Lists.List Sorting.Permutation Arith.PeanoNat Lia.
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.FreeStructure Require Import Nu PlanarPieces.
+From CaTTExp.FreeStructure Require Import DirectedComplex Nu PlanarPieces PlanarComplexOrder.
 From CaTTExp.Facts Require Import GeneratorGapUniqueness TopDegreeFillers TotalPieceTables
   PieceTopIncidence SimultaneousWhiskCoherence TotalCellCoherence.
 Import ListNotations.
@@ -162,6 +162,15 @@ Theorem positive_total_cell_the_cell D T (ambient : planar D T) xs
     let chain_of := piece_basis_chain D T typed g (fst w) in
     let source := nu_face K (S n) n false (snd w) in
     let target := nu_face K (S n) n true (snd w) in
+    let left : connected_piece_cells D T ambient T connected g valid_gap n := (fst w, source) in
+    let right : connected_piece_cells D T ambient T connected g valid_gap n := (fst w, target) in
+    (forall side i s, map (piece_basis_names D T typed g)
+      (face K n side (proj1_sig (snd w)) i s) =
+      (if i <? n then total_label_rows (gap_factors T g) i s
+       else if i =? n then total_label_rows (gap_factors T g) n side else [])) /\
+    piece_cell_filler D T typed g valid_gap n left right w /\
+    (forall other, piece_cell_filler D T typed g valid_gap n left right other ->
+      piece_cell_equal D T typed g valid_gap (S n) other w) /\
     forall A t u,
       base_of (view A) = Some (map var (tree_inputs T), var (root T)) ->
       levels A = n ->
@@ -189,13 +198,31 @@ Proof.
   set (w := ((component, exist _ (proj1_sig value) valid) :
     connected_piece_cells D T ambient T connected g valid_gap (S n))).
   exists data. split; [exact canonical|]. exists degree, w. split; [reflexivity|].
-  split.
+  assert (rows : forall i side, map (piece_basis_names D T typed g) (proj1_sig (snd w) i side) =
+      total_label_rows (gap_factors T g) i side).
   { intros i side. unfold w; cbn [snd proj1_sig]. unfold value, piece_basis_names.
     now apply canonical_tensor_label_rows. }
-  apply (separated_piece_faces_the_cell D T T ambient connected xs names distinct g valid_gap n w).
+  split; [exact rows|].
+  split.
+  { intros side i s. destruct (i <? n) eqn:below.
+    - rewrite face_below by now apply Nat.ltb_lt. apply rows.
+    - destruct (i =? n) eqn:at_top.
+      + apply Nat.eqb_eq in at_top. subst i. rewrite face_at. apply rows.
+      + rewrite face_above; [reflexivity|].
+        apply Nat.ltb_ge in below. apply Nat.eqb_neq in at_top. lia. }
+  assert (fills : piece_cell_filler D T typed g valid_gap n
+    (fst w, nu_face _ (S n) n false (snd w))
+    (fst w, nu_face _ (S n) n true (snd w)) w).
+  { split; [reflexivity|]. split; [reflexivity|]. split; apply table_eq_refl. }
+  split; [exact fills|].
   assert (positive : 0 < vertices_height (gap_factors T g)) by lia.
   pose proof (piece_complex_top_degree_primitive D T typed g tree_distinct positive) as primitive.
   rewrite dimension in primitive.
+  split.
+  { intros other [component_eq [_ other_fills]]. split; [exact component_eq|].
+    eapply primitive_degree_fillers_unique; [apply piece_basis_eq_dec|exact primitive|exact other_fills|].
+    exact (proj2 (proj2 fills)). }
+  apply (separated_piece_faces_the_cell D T T ambient connected xs names distinct g valid_gap n w).
   destruct primitive as [choose correct].
   intro f. exists (choose f). apply correct.
 Qed.

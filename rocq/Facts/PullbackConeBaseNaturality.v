@@ -58,6 +58,24 @@ Proof. eapply derive; [apply r_empty|constructor]. Qed.
 Local Lemma frame_typed : derivable [] (j_ctx frame).
 Proof. apply (run_sound [] 85 [] _ empty_context). vm_compute. reflexivity. Qed.
 
+Local Lemma base_point_context_typed : derivable [] (j_ctx (tel_ctx parameters)).
+Proof. apply (run_sound [] 75 [] _ empty_context). vm_compute. reflexivity. Qed.
+
+Local Lemma pullback_parameters_typed :
+  derivable [] (j_tm (tel_ctx parameters) E star) /\
+  derivable [] (j_tm (tel_ctx parameters) S0 star) /\
+  derivable [] (j_tm (tel_ctx parameters) X star) /\
+  derivable [] (j_tm (tel_ctx parameters) p (mapT E X)) /\
+  derivable [] (j_tm (tel_ctx parameters) t (mapT S0 X)) /\
+  derivable [] (j_tm (tel_ctx parameters) W star) /\
+  derivable [] (j_tm (tel_ctx parameters) e (mapT W E)) /\
+  derivable [] (j_tm (tel_ctx parameters) x (mapT W S0)) /\
+  derivable [] (j_tm (tel_ctx parameters) z (eqm W X (thenm W E X e p) (thenm W S0 X x t))).
+Proof.
+  repeat split.
+  all: apply (run_sound [] 80 _ _ base_point_context_typed); vm_compute; reflexivity.
+Qed.
+
 Local Definition center := into_pull E S0 X p t W e x z.
 Local Definition U := gen P 0.
 Local Definition q first := gen P (projection_index first).
@@ -68,6 +86,22 @@ Local Definition data_point := lifts P args 4.
 Local Definition point_path first :=
   term (postc (Cel (Hm W U center center) (pullback_cone_to_center E S0 X p t W e x z data_point)) (Z first) (q first)).
 Local Definition beta first := cone_beta P args (projection_index first).
+Local Lemma base_center_typed :
+  derivable [] (j_tm (tel_ctx parameters) center (mapT W U)).
+Proof.
+  destruct pullback_parameters_typed as (E_type & S_type & X_type & p_type & t_type & W_type & e_type & x_type & z_type).
+  exact (into_pull_typed [] (tel_ctx parameters) E S0 X p t W e x z
+    ltac:(constructor) E_type S_type X_type p_type t_type W_type e_type x_type z_type).
+Qed.
+
+Local Lemma base_beta_typed first :
+  derivable [] (j_tm (tel_ctx parameters) (beta first) (eqm W (Z first) (center_image first) (endpoint first))).
+Proof.
+  destruct pullback_parameters_typed as (E_type & S_type & X_type & p_type & t_type & W_type & e_type & x_type & z_type).
+  exact (pull_projection_beta_typed [] (tel_ctx parameters) E S0 X p t W e x z first
+    ltac:(constructor) E_type S_type X_type p_type t_type W_type e_type x_type z_type).
+Qed.
+
 Local Definition chain_unit_parameters :=
   [star; star; mapT (v 0) (v 1); mapT (v 0) (v 1); eqm (v 0) (v 1) (v 2) (v 2);
    eqm (v 0) (v 1) (v 2) (v 3);
@@ -97,7 +131,11 @@ Local Definition lifted_telescope :=
 
 Local Lemma generic_lift_typed :
   derivable [] (j_tm frame (lft lifted_signature lifted_args 0) (mapT (wk 4 W) (gen lifted_signature 0))).
-Proof. apply (run_sound [] 90 _ _ frame_typed). vm_compute. reflexivity. Qed.
+Proof.
+  pose proof (weaken_typed_term_aligned [] (tel_ctx parameters) T center (mapT W U)
+    ltac:(constructor) frame_typed base_center_typed) as shifted.
+  exact shifted.
+Qed.
 
 Local Definition base_motive first :=
   let w := wk 4 in
@@ -124,6 +162,11 @@ Local Definition motive_path_type first := eqm (wk 4 W) (motive_carrier first) (
 Local Lemma generic_arguments_typed : derivable [] (j_args frame actual_args lifted_telescope).
 Proof. apply (run_sound [] 100 _ _ frame_typed). vm_compute. reflexivity. Qed.
 
+Local Lemma lifted_telescope_shape :
+  let R := pull_sg (wk 4 E) (wk 4 S0) (wk 4 X) (wk 4 p) (wk 4 t) in
+  mor_ctx R lifted_args (gens R) (one_mor Last (entries R) lifted_args) = lifted_telescope.
+Proof. vm_compute. reflexivity. Qed.
+
 Local Lemma motive_cone_path_typed :
   derivable [] (j_tm frame motive_cone_path (eqm (wk 4 W) (wk 4 U) (wk 4 center) (v 3))).
 Proof.
@@ -139,7 +182,10 @@ Proof.
   - apply (run_sound [] 85 _ _ frame_typed). vm_compute. reflexivity.
   - apply (run_sound [] 85 _ _ frame_typed). vm_compute. reflexivity.
   - apply (run_sound [] 85 _ _ frame_typed). vm_compute. reflexivity.
-  - exact generic_arguments_typed.
+  - change (derivable [] (j_args frame actual_args
+      (let R := pull_sg (wk 4 E) (wk 4 S0) (wk 4 X) (wk 4 p) (wk 4 t) in
+       mor_ctx R lifted_args (gens R) (one_mor Last (entries R) lifted_args)))).
+    cbv zeta. rewrite lifted_telescope_shape. exact generic_arguments_typed.
 Qed.
 
 Local Lemma motive_projection_path_typed first :
@@ -185,12 +231,12 @@ Proof.
   - apply (coherent_b_sound 24). vm_compute. reflexivity.
 Qed.
 
-Local Lemma motive_cone_beta_typed first :
-  derivable [] (j_tm frame (motive_cone_beta first) (motive_path_type first)).
+Local Lemma motive_cone_beta_typed first : derivable [] (j_tm frame (motive_cone_beta first) (motive_path_type first)).
 Proof.
-  destruct first.
-  - apply (run_sound [] 94 _ _ frame_typed). vm_compute. reflexivity.
-  - apply (run_sound [] 94 _ _ frame_typed). vm_compute. reflexivity.
+  pose proof (weaken_typed_term_aligned [] (tel_ctx parameters) T (beta first)
+    (eqm W (Z first) (center_image first) (endpoint first))
+    ltac:(constructor) frame_typed (base_beta_typed first)) as shifted.
+  destruct first; exact shifted.
 Qed.
 
 Local Lemma base_motive_typed first : derivable [] (j_ty frame (base_motive first)).
@@ -216,9 +262,6 @@ Proof.
     by (destruct first; vm_compute; reflexivity).
   exact renamed.
 Qed.
-
-Local Lemma base_point_context_typed : derivable [] (j_ctx (tel_ctx parameters)).
-Proof. apply (run_sound [] 75 [] _ empty_context). vm_compute. reflexivity. Qed.
 
 Local Definition point_type first :=
   chain_unit_type W (Z first) (center_image first) (endpoint first) (point_path first) (beta first).
@@ -251,24 +294,7 @@ Local Lemma base_point_typed first :
 Proof.
   set (Gamma := tel_ctx parameters).
   assert (registry : definitions_ok []) by constructor.
-  assert (E_type : derivable [] (j_tm Gamma E star)) by
-    (apply (run_sound [] 80 _ _ base_point_context_typed); vm_compute; reflexivity).
-  assert (S_type : derivable [] (j_tm Gamma S0 star)) by
-    (apply (run_sound [] 80 _ _ base_point_context_typed); vm_compute; reflexivity).
-  assert (X_type : derivable [] (j_tm Gamma X star)) by
-    (apply (run_sound [] 80 _ _ base_point_context_typed); vm_compute; reflexivity).
-  assert (p_type : derivable [] (j_tm Gamma p (mapT E X))) by
-    (apply (run_sound [] 80 _ _ base_point_context_typed); vm_compute; reflexivity).
-  assert (t_type : derivable [] (j_tm Gamma t (mapT S0 X))) by
-    (apply (run_sound [] 80 _ _ base_point_context_typed); vm_compute; reflexivity).
-  assert (W_type : derivable [] (j_tm Gamma W star)) by
-    (apply (run_sound [] 80 _ _ base_point_context_typed); vm_compute; reflexivity).
-  assert (e_type : derivable [] (j_tm Gamma e (mapT W E))) by
-    (apply (run_sound [] 80 _ _ base_point_context_typed); vm_compute; reflexivity).
-  assert (x_type : derivable [] (j_tm Gamma x (mapT W S0))) by
-    (apply (run_sound [] 80 _ _ base_point_context_typed); vm_compute; reflexivity).
-  assert (z_type : derivable [] (j_tm Gamma z (eqm W X (thenm W E X e p) (thenm W S0 X x t)))) by
-    (apply (run_sound [] 80 _ _ base_point_context_typed); vm_compute; reflexivity).
+  destruct pullback_parameters_typed as (E_type & S_type & X_type & p_type & t_type & W_type & e_type & x_type & z_type).
   assert (Z_type : derivable [] (j_tm Gamma (Z first) star)).
   { unfold Z, projection_target. destruct first; assumption. }
   assert (q_type : derivable [] (j_tm Gamma (q first) (mapT U (Z first)))).
@@ -277,8 +303,7 @@ Proof.
     registry E_type S_type X_type p_type t_type W_type e_type x_type z_type Z_type q_type) as computed.
   destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ registry computed)))
     as [path_type _].
-  pose proof (pull_projection_beta_typed [] Gamma E S0 X p t W e x z first
-    registry E_type S_type X_type p_type t_type W_type e_type x_type z_type) as beta_type.
+  pose proof (base_beta_typed first) as beta_type.
   destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ registry beta_type)))
     as [center_type endpoint_type].
   pose proof (chain_unit_arguments Gamma W (Z first) (center_image first) (endpoint first) (point_path first) (beta first)
@@ -336,9 +361,7 @@ Proof. destruct first; vm_compute; reflexivity. Qed.
 Local Lemma generic_contraction :
   telescope_contracts [] (tel_ctx parameters) (eLift P args) T data_point.
 Proof.
-  assert (center_typed : derivable [] (j_tm (tel_ctx parameters) center (mapT W U))).
-  { apply (run_sound [] 80 _ _ base_point_context_typed). vm_compute. reflexivity. }
-  destruct (pullback_cone_lift_inputs_typed E S0 X p t W e x z [] (tel_ctx parameters) center_typed)
+  destruct (pullback_cone_lift_inputs_typed E S0 X p t W e x z [] (tel_ctx parameters) base_center_typed)
     as [signature actual].
   pose proof (Logic.proj1 (signature_over_iff [] (tel_ctx parameters) Last (entries P)) signature)
     as signature_premises.

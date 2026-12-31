@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeProjectionFormation DirectedArrowEquality LaxCommaCellComponent FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
   FibrationUnaryWhiskering LiftArrowTransformEquations LiftBaseEquation LiftBasePrecomposition LiftBaseRecovery
-  LiftEndpointNormalization Presupposition ProductProjectionTyping PullbackCommaArrowPaths PullbackCommaProjectionTransport PullbackCommaSourcePathTyping PullbackFormation
+  LiftEndpointNormalization Presupposition ProductProjectionTyping PullbackCommaArrowPaths PullbackCommaProjectionTransport PullbackFormation
   PullbackLiftTargetPathComparison PullbackLiftTotalArrow PullbackLiftTransportTower ResultTypeFormation
   SelfPullCellCoherences SelfPullPasteFormation SelfPullSupportingCoherences SphereBridgeTyping UnaryArrowTransport UnaryMapEquations
   UnaryWhiskeringEquations.
@@ -269,7 +269,7 @@ Proof.
     registry E_type S_type X_type p_type t_type) as l_eq_type.
   rewrite source_path_type_shape in l_eq_type.
   rewrite target_path_type_shape in r_eq_type.
-  pose proof (pullback_comma_source_path_typed Σ Γ variance side E S X p t registry E_type S_type X_type p_type t_type)
+  pose proof (pullback_comma_source_path_typed variance side E S X p t Σ Γ registry E_type S_type X_type p_type t_type)
     as l2_type.
   pose proof (FamilyPullbackCommaTyping.pullback_comma_cell_typed Σ Γ variance side W B E S X g e q p t
     (gen P 3) f (gen Q 3) registry W_type B_type E_type S_type X_type g_type e_type q_type p_type t_type square_type f_type phi_type)

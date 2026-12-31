@@ -42,42 +42,6 @@ Proof.
   now rewrite H.
 Qed.
 
-Local Definition comma_source_cancellation_type variance side E X p W e x z :=
-  let R := comma_sg variance side E X p in let args := [z; x; e; W] in
-  let T := gen R 0 in let h := lft R args 0 in let h1 := lft R args 1 in
-  let D := part_at R args 1 in let f := [h; T] in
-  pullback_source_path_cancellation_type W T E X h (gen R 1) p (carried_ D f) e h1 (drop_ D f).
-
-Local Definition comma_source_cancellation variance side E X p W e x z :=
-  let R := comma_sg variance side E X p in let args := [z; x; e; W] in
-  let T := gen R 0 in let h := lft R args 0 in let h1 := lft R args 1 in
-  let D := part_at R args 1 in let f := [h; T] in
-  pullback_source_path_cancellation W T E X h (gen R 1) p (carried_ D f) e h1 (drop_ D f).
-
-Local Lemma comma_source_cancellation_typed Σ Γ variance side E X p W e x z :
-  definitions_ok Σ ->
-  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) -> derivable Σ (j_tm Γ p (mapT E X)) ->
-  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ e (mapT W E)) ->
-  derivable Σ (j_tm Γ (lft (comma_sg variance side E X p) [z; x; e; W] 0)
-    (mapT W (gen (comma_sg variance side E X p) 0))) ->
-  derivable Σ (j_tm Γ (comma_source_cancellation variance side E X p W e x z)
-    (comma_source_cancellation_type variance side E X p W e x z)).
-Proof.
-  intros registry E_type X_type p_type W_type e_type h_type.
-  destruct (fibration_comma_typed Σ Γ variance side E X p registry E_type X_type p_type)
-    as (T_type & a_type & _).
-  set (R := comma_sg variance side E X p).
-  set (args := [z; x; e; W]).
-  set (T := gen R 0).
-  set (h := lft R args 0).
-  destruct (lax_comma_map_components_typed variance side E X p W e x z Σ Γ h_type) as [h1_type _].
-  destruct (pull_first_part_drop_typed Σ Γ E X (var 0) W e x (var 0) T h
-    registry E_type W_type e_type T_type h_type) as [carried_type drop_type].
-  exact (pullback_source_path_cancellation_typed Σ Γ W T E X h (gen R 1) p
-    (carried_ (part_at R args 1) [h; T]) e (lft R args 1) (drop_ (part_at R args 1) [h; T])
-    W_type T_type E_type X_type h_type a_type p_type carried_type e_type h1_type drop_type).
-Qed.
-
 Section CommaPaths.
 Context (variance : sign) (side : side) (E S X p t : tm).
 Local Definition P := pull_sg E S X p t.
@@ -159,7 +123,7 @@ Proof.
 Qed.
 
 Definition pullback_comma_source_cancellation_type :=
-  comma_source_cancellation_type variance side E X p W g_E f_X phi.
+  pullback_source_path_cancellation_type W T E X h a p (carried_ d1 hargs1) g_E h1 (drop_ d1 hargs1).
 
 Lemma pullback_comma_source_cancellation_shape :
   pullback_comma_source_cancellation_type =
@@ -171,18 +135,19 @@ Lemma pullback_comma_source_cancellation_shape :
     (reflT (mapT W X) source).
 Proof.
   cbv zeta. rewrite beta1_shape.
-  cbv [pullback_comma_source_cancellation_type comma_source_cancellation_type pullback_source_path_cancellation_type pullback_source_path
+  cbv [pullback_comma_source_cancellation_type pullback_source_path_cancellation_type pullback_source_path
     pullback_comma_source_path source prefixed first].
   reflexivity.
 Qed.
 
 Definition pullback_comma_source_cancellation :=
-  comma_source_cancellation variance side E X p W g_E f_X phi.
+  pullback_source_path_cancellation W T E X h a p (carried_ d1 hargs1) g_E h1 (drop_ d1 hargs1).
 
-Theorem pullback_comma_source_cancellation_typed Σ Γ :
+Local Lemma comma_source_path_and_cancellation_typed Σ Γ :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
+  derivable Σ (j_tm Γ pullback_comma_source_path (eqm W X prefixed source)) /\
   derivable Σ (j_tm Γ pullback_comma_source_cancellation pullback_comma_source_cancellation_type).
 Proof.
   intros registry E_type S_type X_type p_type t_type.
@@ -196,8 +161,35 @@ Proof.
     as (T_type & a_type & _).
   destruct (family_pullback_comma_typed Σ Γ variance side E S X p t registry E_type S_type X_type p_type t_type)
     as (_ & _ & _ & _ & h_type & _).
+  change (derivable Σ (j_tm Γ h (mapT W T))) in h_type.
   pose proof (thenm_typed Σ Γ W B E g e W_type B_type E_type g_type e_type) as g_E_type.
-  exact (comma_source_cancellation_typed Σ Γ variance side E X p W g_E f_X phi registry
-    E_type X_type p_type W_type g_E_type h_type).
+  destruct (lax_comma_map_components_typed variance side E X p W g_E f_X phi Σ Γ h_type) as [h1_type _].
+  destruct (pull_first_part_drop_typed Σ Γ E X (var 0) W g_E f_X (var 0) T h
+    registry E_type W_type g_E_type T_type h_type) as [carried_type drop_type].
+  split.
+  - exact (Lc_typed Σ Γ W T E X h a p (carried_ d1 hargs1) g_E h1 (drop_ d1 hargs1)
+      W_type T_type E_type X_type h_type a_type p_type carried_type g_E_type h1_type drop_type).
+  - exact (pullback_source_path_cancellation_typed Σ Γ W T E X h a p (carried_ d1 hargs1) g_E h1 (drop_ d1 hargs1)
+      W_type T_type E_type X_type h_type a_type p_type carried_type g_E_type h1_type drop_type).
+Qed.
+
+Theorem pullback_comma_source_path_typed Σ Γ :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
+  derivable Σ (j_tm Γ pullback_comma_source_path (eqm W X prefixed source)).
+Proof.
+  intros registry E_type S_type X_type p_type t_type.
+  exact (Logic.proj1 (comma_source_path_and_cancellation_typed Σ Γ registry E_type S_type X_type p_type t_type)).
+Qed.
+
+Theorem pullback_comma_source_cancellation_typed Σ Γ :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
+  derivable Σ (j_tm Γ pullback_comma_source_cancellation pullback_comma_source_cancellation_type).
+Proof.
+  intros registry E_type S_type X_type p_type t_type.
+  exact (Logic.proj2 (comma_source_path_and_cancellation_typed Σ Γ registry E_type S_type X_type p_type t_type)).
 Qed.
 End CommaPaths.

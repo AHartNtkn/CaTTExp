@@ -759,7 +759,6 @@ Facts/PullbackLiftTargetPathComparison.v
 Facts/LiftBasePostcomposition.v
 Facts/UnaryWhiskeringEquations.v
 Facts/PullbackCommaArrowPaths.v
-Facts/PullbackCommaSourcePathTyping.v
 Facts/LiftArrowTransformEquations.v
 Facts/PullbackSquareProjectionRestriction.v
 Facts/PullbackLiftBaseNormalization.v

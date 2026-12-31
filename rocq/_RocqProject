@@ -990,6 +990,9 @@ Derived/ChiCommaEndomorphism.v
 Derived/ChiCommaMorphismEndpoints.v
 Derived/ChiCommaReturn.v
 Derived/FamilyChiFirstTriangle.v
+Derived/ChiLeftRestrictionNaturality.v
+Derived/ChiReverseLeftArrow.v
+Derived/FamilyChiReverseSecondProjection.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopBody.v
 Derived/LastLiftTopChange.v

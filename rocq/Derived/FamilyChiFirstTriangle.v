@@ -27,7 +27,8 @@ Local Lemma directed_type_shape :
   eqT (arrv variance side W E source (gen J 2))
     (family_chi_first_triangle_transported_arrow variance side S X t G) (gen J 3).
 Proof.
-  unfold ChiCommaReturn.directed_type, ChiCommaReturn.restricted_arrow, ChiCommaReturn.start, ChiCommaReturn.finish,
+  unfold ChiCommaReturn.directed_type, ChiCommaReturn.directed_cone_type, ChiCommaReturn.source_of_generator,
+    ChiCommaReturn.restricted_arrow, ChiCommaReturn.start, ChiCommaReturn.finish,
     ChiCommaReturn.old_source, ChiCommaReturn.new_source, ChiCommaReturn.new_target, chi_comma_source_back,
     family_chi_first_triangle_transported_arrow,
     FamilyChiTriangleCoordinates.start_path, FamilyChiTriangleCoordinates.finish_path,

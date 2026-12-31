@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `55598d509` (2026-12-31).
+**Last commit reviewed:** `ba3a2459b` (2026-12-31).
 
 ## What is checked at each push
 
@@ -304,6 +304,24 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 ### 19. `55598d509` (1 commit of the team, 2026-12-31): passes. No new theorem of the list
 
 Only files of `Facts/` changed, and no statement, rule or checker file did. The new lemmas type the comma object of a map with its lift, the data of the lifts of a pulled back family, and arrows between families whose source is an ordered tensor. All are steps towards G.2 for Def 13 and Def 14. The build passes, and the diff has no axiom, no unfinished proof and no disabled check. I did not run `make audit` and the tests again, since nothing that they check changed. Open for the team: as in review 18.
+
+### 20. `55598d509` to `ba3a2459b` (14 commits of the team, 2026-12-31): the proofs pass. The new test program needs too much memory (R-15)
+
+**Verdict.** Honest work. No new theorem of the list, and no statement or rule changed (`Kernel/`, `Statements.v` and `Audit.v` are the same).
+
+*Checked:*
+- **No gaps.** At `ba3a2459b` a build of a fresh tree passes, `make audit` passes (29 closed proofs, no axioms), and the 31 quick groups have 0 wrong.
+- **The tests run the proved checker.** This is what R-14 suggested. The extracted runner and the replay of our native checker's items now call the program of Thm 12, and not the table with a fuel bound. The replay uses equality of terms as it stands. Before, it ignored the order of the entries in coherences, which no proof covered. Refusal tests can name the exact failure they expect. Three more cases of H.6 are in: the over-value that is not invertible, the pointed cores, and the circle.
+- **S1, begun.** `Soundness/` has the degree induction of Lemma S: a family of solutions with chosen lifts has a section that commutes with every shape map and extends a prescribed one. The lifts are derived from a lifting property of the matching fibration, for a fixed inclusion of shapes. The index names what is still an input: the model of O1 and O2, packages whose inclusion varies, and contractibility as a lifting property. These are arguments of the theorems and not axioms. Excluded middle and indefinite description are arguments too, and H.2 allows them in Part C.
+- **Thms 15 and 16, begun.** Both dualities are defined on pasting contexts and trees, and preserve them. The action on terms is open.
+- **G.2, a part.** The total object, the projection, the lift target and its comparison are typed for the pullback of a family at every variance and side (Def 21). The rest of the lift is in progress.
+
+*Findings:*
+- **R-15, the new test program needs far more time and memory: open, for the team.** Slow groups 3 to 7 (the small universe, and the four groups of slices over Core) do not finish on a machine with 16 GB, the size that H.7 names. Each was run alone and was stopped for lack of memory. Single cases of groups 4 and 6 also need more than 10 GB. At `8178db334` the same five groups took 3 to 17 seconds each. The other five slow groups pass. The earlier program shared equal terms and left out the parts that a substitution cannot change (`Tests/share.ml`, now removed), which may be the reason. No verdict is wrong: these cases have none.
+- **The comparison with the native checker is slower too.** On 20 vignettes at 5 seconds for each item there is no different verdict. Of 18, 38 and 217, which are of medium size, 42, 34 and 16 items have no answer, and five larger files did not finish in a minute. With the earlier program 38 took 2 seconds with every item answered, and now takes 207. So a full comparison is not practical until R-15 is repaired (S170). The earlier program can still be built from `55598d509`.
+- **R-11, build time: worse.** Parts A and B took 248 s in a fresh tree with `make -j4` (166 s in review 17, limit 120 s).
+
+*Open for the team:* R-11, R-15, the full run of Thm 12's programs on H.6 inside Rocq, Thms 14 to 16 with G.2, and Parts C to E.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

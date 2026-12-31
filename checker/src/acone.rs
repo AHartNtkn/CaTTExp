@@ -14,6 +14,15 @@
 use crate::check::{Checker, R};
 use crate::syntax::*;
 
+/// the ends of an arrow entry a_y ; θ′ → a_x ; θ of a cone
+#[derive(Clone, Copy)]
+pub(crate) struct CellEnds {
+    pub y: usize,
+    pub thy: Option<TmId>,
+    pub x: usize,
+    pub thx: Option<TmId>,
+}
+
 impl Checker {
     /// a last signature W, legs a_v : W → A_v, and at least one cell entry
     /// a_y → a_x ; θ between earlier legs (the cone of a diagram with lax
@@ -54,6 +63,80 @@ impl Checker {
             }
         }
         cells > 0 && thetas.into_iter().all(|t| !self.st.has_dangling_bvar(t))
+    }
+
+    /// a last signature W, legs a_v : W → A_v, and cell entries between
+    /// earlier legs, each end alone or followed by a map: a_y ; θ′ → a_x ; θ
+    /// (the cone of a diagram of maps and 2-cells between them, such as a
+    /// comma object). `is_arrow_cone` is the case with a θ at x only.
+    pub(crate) fn is_cell_cone(&mut self, b: StructureId) -> bool {
+        let Structure::Sig(true, es, _, st) = self.st.structures.get(b).clone() else { return false };
+        let star = self.st.star;
+        if !st.is_empty() || es.is_empty() || es[0].ty != star {
+            return false;
+        }
+        let mut cells = 0;
+        for (j, e) in es.iter().enumerate().skip(1) {
+            let Ty::Arr(base, x, a) = self.st.tyd(e.ty).clone() else { return false };
+            if base == star {
+                if !matches!(self.st.tmd(x), Tm::BVar(0, 0)) || self.st.has_dangling_bvar(a) {
+                    return false;
+                }
+                continue;
+            }
+            if !matches!(self.st.tyd(base), Ty::Arr(s0, ..) if *s0 == star) || self.ac_ends(b, j).is_err() {
+                return false;
+            }
+            cells += 1;
+        }
+        cells > 0
+    }
+
+    /// the ends of an arrow entry j : a_y ; θ′ → a_x ; θ
+    pub(crate) fn ac_ends(&mut self, b: StructureId, j: usize) -> R<CellEnds> {
+        let (_, es) = self.sig_entries(b)?;
+        let ups = self.sig_upsilon(b)?;
+        let ty = self.st.open_ty(es[j].ty, &ups);
+        let (_, uy, ux) = self.arr_parts(ty, "an arrow entry")?;
+        let (y, thy) = self.ac_end(b, &ups[..j], uy)?;
+        let (x, thx) = self.ac_end(b, &ups[..j], ux)?;
+        Ok(CellEnds { y, thy, x, thx })
+    }
+
+    /// t read as a leg υ_v, or as υ_v ; θ with no υ in θ
+    fn ac_end(&mut self, b: StructureId, ups: &[TmId], t: TmId) -> R<(usize, Option<TmId>)> {
+        let bad = "an end of an arrow entry is a leg, or a leg followed by a map";
+        let leg = |ck: &Checker, t: TmId| (1..ups.len()).find(|&v| ups[v] == t && ck.cone_legs_at(b, v).is_some());
+        if let Some(v) = leg(self, t) {
+            return Ok((v, None));
+        }
+        let Tm::Coh(_, a) = self.st.tmd(t).clone() else { return Err(bad.into()) };
+        if a.len() < 3 {
+            return Err(bad.into());
+        }
+        let (u, th) = (a[a.len() - 3], a[a.len() - 1]);
+        let v = leg(self, u).ok_or(bad)?;
+        if self.comp(u, th).ok() != Some(t) || self.mentions_sig(th, b) {
+            return Err(bad.into());
+        }
+        Ok((v, Some(th)))
+    }
+
+    /// whether t contains a term of the signature b itself
+    fn mentions_sig(&self, t: TmId, b: StructureId) -> bool {
+        let mut seen = crate::fxmap::HashSet::default();
+        let mut todo = vec![t];
+        while let Some(x) = todo.pop() {
+            if !seen.insert(x) {
+                continue;
+            }
+            match self.st.tmd(x) {
+                Tm::Sg(_, b2, _) if *b2 == b => return true,
+                Tm::Coh(_, xs) | Tm::MM(_, xs) | Tm::Sg(_, _, xs) => todo.extend(xs.iter().copied()),
+                _ => {}
+            }
+        }
+        false
     }
 
     /// Some(A_v) when entry j of a cone is a leg W → A_v
@@ -103,12 +186,17 @@ impl Checker {
         self.etr_any(aw, a2)
     }
 
+    /// K(e) at an end: e itself when no map follows the leg
+    pub(crate) fn ac_k_end(&mut self, e: TmId, th: Option<TmId>) -> R<TmId> {
+        match th { Some(th) => self.ac_k(e, th), None => Ok(e) }
+    }
+
     /// det at an arrow entry j for a morphism k : σ → τ:
-    /// Nat⟨k⟩(p) ≡ conj(k′_y, p, K(k′_x)), p := 1 ◃ σ_j, by (nat) over the
+    /// Nat⟨k⟩(p) ≡ conj(K(k′_y), p, K(k′_x)), p := 1 ◃ σ_j, by (nat) over the
     /// entries before j; its value at 1_σ is (nat-β) and coherences
     pub(crate) fn ac_det_cell(&mut self, b: StructureId, sg: &[TmId], tau: &[TmId], k: &[TmId], j: usize) -> R<TmId> {
         let (_, es) = self.sig_entries(b)?;
-        let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
+        let CellEnds { y: iy, thy, x: ix, thx } = self.ac_ends(b, j)?;
         let star = self.st.star;
         let lhs_ty = self.sig_mor_ty(b, sg, tau, k, j)?;
         let Ty::Eqv(_, lhs, _) = self.st.tyd(lhs_ty).clone() else { return Err("internal: ac_det_cell".into()) };
@@ -138,9 +226,10 @@ impl Checker {
         a.push(pj);
         let inner = self.st.tm(Tm::Sg(SgK::Nat(c), bj, a));
         let ky = self.ac_kprime(b, sg, &tt, &ht, iy)?;
+        let kky = self.ac_k_end(ky, thy)?;
         let kx = self.ac_kprime(b, sg, &tt, &ht, ix)?;
-        let kk = self.ac_k(kx, th)?;
-        let rhs = self.mf_conj(ky, pj, kk)?;
+        let kk = self.ac_k_end(kx, thx)?;
+        let rhs = self.mf_conj(kky, pj, kk)?;
         let it = self.infer(rhs)?;
         let body = self.st.ty(Ty::Eqv(it, inner, rhs));
         let mut blk = tv;
@@ -150,9 +239,12 @@ impl Checker {
         let one = self.sig_id(b, sg)?;
         let nb = self.st.tm(Tm::Sg(SgK::NatB(c), bj, [sg[..j].to_vec(), vec![pj]].concat()));
         let hr = self.ac_hr(pj)?;
-        let gy = self.ac_g1(b, sg, &one, iy)?; // refl ≡ k′_y(1)
-        let gx0 = self.ac_g1(b, sg, &one, ix)?; // refl ≡ k′_x(1)
-        let gx = self.ac_gk(gx0, th)?; // refl ≡ K(k′_x(1))
+        let mut g = vec![];
+        for (v, th) in [(iy, thy), (ix, thx)] {
+            let g0 = self.ac_g1(b, sg, &one, v)?; // refl ≡ k′_v(1)
+            g.push(match th { Some(th) => self.ac_gk(g0, th)?, None => g0 }); // refl ≡ K(k′_v(1))
+        }
+        let (gy, gx) = (g[0], g[1]);
         let h3 = self.mf_h3(gy, pj, gx)?;
         let base = self.mf_chain(vec![nb, hr, h3])?;
         let mut a = sg[..j].to_vec();
@@ -334,7 +426,7 @@ impl Checker {
     }
 
     /// L1 : k′_v ≡ λ ; e_v⁻¹, for k′_v = d⁻¹ ; l and e_v = l⁻¹ ; (d ; λ)
-    fn ac_l1(&mut self, d: TmId, l: TmId, lam: TmId) -> R<TmId> {
+    pub(crate) fn ac_l1(&mut self, d: TmId, l: TmId, lam: TmId) -> R<TmId> {
         let hd = self.mf_head("ac_l1", &mut |ck, gn| {
             let s = ck.st.star;
             let p = gn.v(ck, "P", s);
@@ -871,6 +963,9 @@ impl Checker {
     /// step 1's chain for β run backwards, Nat⟨k⟩(1 ◃ σ_f) ≡ k ◃ υ_f
     #[allow(clippy::too_many_arguments)]
     fn acu_cell(&mut self, b: StructureId, sg: &[TmId], ups: &[TmId], hm: &[TmId], e: &[Option<TmId>], j: usize, bf: TmId) -> R<TmId> {
+        if !self.is_arrow_cone(b) {
+            return self.ace_cell(b, sg, ups, hm, e, j, bf);
+        }
         let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
         let k = hm[0];
         let ex = e[ix - 1].ok_or("internal: uniq, e_x")?;

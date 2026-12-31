@@ -40,6 +40,10 @@ pub(crate) struct AcSigma {
     pub aks: Vec<Vec<TmId>>,
     /// [R, κ₀(R), κ₁(R), κᵢ(R), p′, q′, κᵢ(M), r′]
     pub rparts: Vec<TmId>,
+    /// at the ends y and x, when the entry's end is a leg followed by a map θ:
+    /// U_θ : [θ c, θ c′, m ▹ θ] ≡ θ ∘ [c, c′, m] and the arguments of
+    /// arr_uniq0 for it
+    pub uth: [Option<(TmId, Vec<TmId>)>; 2],
 }
 
 impl Checker {
@@ -463,6 +467,12 @@ impl Checker {
     /// σ_f and its ends' identifications (module comment)
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn ac_sigma(&mut self, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId) -> R<AcSigma> {
+        self.ac_sigma_at([None, Some(th)], mx, my, cf, cf2, mf)
+    }
+
+    /// as `ac_sigma`, for an arrow entry with any ends: `ths` are the maps
+    /// that follow the legs y and x
+    pub(crate) fn ac_sigma_at(&mut self, ths: [Option<TmId>; 2], mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId) -> R<AcSigma> {
         let bi = self.interval()?;
         let iu = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
         let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
@@ -471,7 +481,9 @@ impl Checker {
         let (_, cy2, tcx2) = self.cell_of(cf2)?;
         let (ws, c) = self.io(mt)?;
         let n = ws.len();
-        let mxt = self.whisk_r(mx, th)?;
+        let legs = [my, mx];
+        let mxt = match ths[1] { Some(th) => self.whisk_r(mx, th)?, None => mx };
+        let my = match ths[0] { Some(th) => self.whisk_r(my, th)?, None => my };
         let src = self.comp(cf, mxt)?;
         let tgt = self.comp(my, cf2)?;
         let (_, s0, t0) = self.cell_of(mf)?;
@@ -534,28 +546,37 @@ impl Checker {
             ends.push(self.arr_uniq0(f, g, mm, cz, kz0, kz1, kzi)?);
             aks.push(vec![f, g, mm, cz, kz0, kz1, kzi]);
         }
-        // [θ c_x, θ c′_x, m_x ▹ θ] ≡ θ ∘ [c_x, c′_x, m_x]
-        let (_, cx, cx2) = self.cell_of(mx)?;
-        let fx = vec![cx, cx2, mx];
-        let px = self.acs_sg(SgK::ArrL, fx.clone())?;
-        let k0x = self.acs_sg(SgK::ArrK0, fx.clone())?;
-        let k1x = self.acs_sg(SgK::ArrK1, fx.clone())?;
-        let kix = self.acs_sg(SgK::ArrKi, fx)?;
-        let tpx = self.mcomp_canon(vec![th, px])?;
-        self.infer(tpx)?;
-        let t0 = self.acs_thz(th, px, x0, k0x)?;
-        let t1 = self.acs_thz(th, px, x1, k1x)?;
-        let ti = self.acs_thi_pub(th, px, i, k0x, k1x, kix)?;
-        let uth = self.arr_uniq0(tcx, tcx2, mxt, tpx, t0, t1, ti)?;
-        aks.push(vec![tcx, tcx2, mxt, tpx, t0, t1, ti]);
-        let ekx = self.esym1(ends[1])?;
-        // with KAC_LT, σ_f ends at the lift L_θ and U_θ enters only T's (unit) witness
-        let kx = { self.etr_any(ekx, uth)? };
-        let eky = self.esym1(ends[0])?;
-        let cell = self.mv(sigma, eky, kx)?;
-        let ev = vec![m, k0m, pf, k0p, k1p, kip, ends[1], uth, k1m, pg, k0q, k1q, kiq];
+        // [θ c, θ c′, m ▹ θ] ≡ θ ∘ [c, c′, m] at each end followed by a θ
+        let mut uth = [None, None];
+        for q in 0..2 {
+            let Some(th) = ths[q] else { continue };
+            let (f, g, mm) = if q == 0 { (cy, cy2, my) } else { (tcx, tcx2, mxt) };
+            let (_, cx, cx2) = self.cell_of(legs[q])?;
+            let fx = vec![cx, cx2, legs[q]];
+            let px = self.acs_sg(SgK::ArrL, fx.clone())?;
+            let k0x = self.acs_sg(SgK::ArrK0, fx.clone())?;
+            let k1x = self.acs_sg(SgK::ArrK1, fx.clone())?;
+            let kix = self.acs_sg(SgK::ArrKi, fx)?;
+            let tpx = self.mcomp_canon(vec![th, px])?;
+            self.infer(tpx)?;
+            let t0 = self.acs_thz(th, px, x0, k0x)?;
+            let t1 = self.acs_thz(th, px, x1, k1x)?;
+            let ti = self.acs_thi_pub(th, px, i, k0x, k1x, kix)?;
+            let u = self.arr_uniq0(f, g, mm, tpx, t0, t1, ti)?;
+            uth[q] = Some((u, vec![f, g, mm, tpx, t0, t1, ti]));
+        }
+        let mut mvs = vec![];
+        for q in 0..2 {
+            let e = self.esym1(ends[q])?;
+            mvs.push(match &uth[q] { Some((u, _)) => self.etr_any(e, *u)?, None => e });
+        }
+        let cell = self.mv(sigma, mvs[0], mvs[1])?;
+        // U_θ at x, or refl's place taken by U₁ when no θ follows a_x
+        let ux = uth[1].as_ref().map_or(ends[1], |u| u.0);
+        aks.extend(uth[1].iter().map(|u| u.1.clone()));
+        let ev = vec![m, k0m, pf, k0p, k1p, kip, ends[1], ux, k1m, pg, k0q, k1q, kiq];
         let rparts = vec![r, k0r, k1r, self.acs_sg(SgK::ArrKi, vec![pf, pg, pp, qq, rr])?, pp, qq, kim, rr];
-        Ok(AcSigma { sigma, ky: ends[0], kx: ends[1], cell, ev, aks, rparts })
+        Ok(AcSigma { sigma, ky: ends[0], kx: ends[1], cell, ev, aks, rparts, uth })
     }
 
     /// (a ; θ) ∘ u ≡ θ ∘ p from k : a ∘ u ≡ p, u : (V⃗ ▸ T₀), a : T₀ → A, θ : A → B
@@ -610,48 +631,48 @@ impl Checker {
 
     /// The type of component j (0-based, the apex entry left out) of Λ on
     /// cells into a cone with arrows, given the components at j's ends: a leg's
-    /// is c_j → c′_j, an arrow's c_f ; (m_x ▹ θ) → m_y ; c′_f. None while an
+    /// is c_j → c′_j, an arrow's c_f ; (m_x ▹ θ) → (m_y ▹ θ′) ; c′_f. None while an
     /// end is not set.
     pub(crate) fn ac_lamc_entry_ty(&mut self, b: StructureId, c: &[TmId], c2: &[TmId], m: &[Option<TmId>], j: usize) -> R<Option<TyId>> {
         if self.cone_legs_at(b, j + 1).is_some() {
             let t = self.infer(c[j])?;
             return Ok(Some(self.st.arr(t, c[j], c2[j])));
         }
-        let (ix, iy, th) = self.ac_arrow_ends(b, j + 1)?;
-        let (Some(mx), Some(my)) = (m[ix - 1], m[iy - 1]) else { return Ok(None) };
-        let mxt = self.whisk_r(mx, th)?;
+        let ends = self.ac_ends(b, j + 1)?;
+        let (Some(mx), Some(my)) = (m[ends.x - 1], m[ends.y - 1]) else { return Ok(None) };
+        let mxt = match ends.thx { Some(th) => self.whisk_r(mx, th)?, None => mx };
+        let my = match ends.thy { Some(th) => self.whisk_r(my, th)?, None => my };
         let src = self.comp(c[j], mxt)?;
         let tgt = self.comp(my, c2[j])?;
         let t = self.infer(src)?;
         Ok(Some(self.st.arr(t, src, tgt)))
     }
 
-    /// the arrow component of the cone over T: â_f : â_y → â_x ; θ, as
-    /// Cut(σ_f) moved along T's (unit) at [T; A_y, θ ∘ p_x] ≡ â_x ; θ
-    #[allow(clippy::too_many_arguments)]
-    pub(crate) fn ac_arrow_comp(&mut self, tb: StructureId, th: TmId, mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId) -> R<TmId> {
-        let sg = self.ac_sigma(th, mx, my, cf, cf2, mf)?;
-        let lt = false;
-        // with KAC_LT: σ_f ends at the lift L_θ of θ's arrow, and U_θ enters only T's (unit) witness
+    /// the arrow component of the cone over T: â_f : â_y ; θ′ → â_x ; θ, as
+    /// Cut(σ_f) moved along T's (unit) at [T; A, θ ∘ p] ≡ â ; θ, at each end
+    /// that is a leg followed by a map
+    pub(crate) fn ac_arrow_comp(&mut self, tb: StructureId, ths: [Option<TmId>; 2], mx: TmId, my: TmId, cf: TmId, cf2: TmId, mf: TmId) -> R<TmId> {
+        let sg = self.ac_sigma_at(ths, mx, my, cf, cf2, mf)?;
         let (cut, _, _, _) = self.ac_cut(tb, sg.cell)?;
-        let (_, cx, cx2) = self.cell_of(mx)?;
-        let px = self.acs_sg(SgK::ArrL, vec![cx, cx2, mx])?;
-        let (ax, bx) = self.acs_tlift(tb, px)?;
+        let (_, src, tgt) = self.cell_of(cut)?;
+        let ky = self.ac_tends(tb, ths[0], my, src)?;
+        let kx = self.ac_tends(tb, ths[1], mx, tgt)?;
+        self.mv(cut, ky, kx)
+    }
+
+    /// [T; A, θ ∘ p] ≡ â ; θ for p := [c, c′, m] (T's (unit)); refl(e) when no
+    /// map follows
+    pub(crate) fn ac_tends(&mut self, tb: StructureId, th: Option<TmId>, m: TmId, e: TmId) -> R<TmId> {
+        let Some(th) = th else { return self.refl_any(e) };
+        let (_, c, c2) = self.cell_of(m)?;
+        let p = self.acs_sg(SgK::ArrL, vec![c, c2, m])?;
+        let (a, be) = self.acs_tlift(tb, p)?;
         let ups = self.sig_upsilon(tb)?;
-        let h0 = self.comp(ax, th)?;
-        let hh = self.acs_tas(ups[1], ax, th, bx)?;
-        let (hh, tpx) = if lt {
-            let a2 = &sg.aks[2];
-            let uth = self.arr_uniq0(a2[0], a2[1], a2[2], a2[3], a2[4], a2[5], a2[6])?;
-            let us = self.esym1(uth)?;
-            let lth = self.acs_sg(SgK::ArrL, vec![a2[0], a2[1], a2[2]])?;
-            (self.etr_any(hh, us)?, lth)
-        } else { (hh, self.mcomp_canon(vec![th, px])?) };
-        let tpt = self.infer(tpx)?;
-        let (_, ay) = self.io(tpt)?;
-        let u = self.ac_tuniq(tb, &[ay, tpx], h0, hh)?;
-        let (_, src, _) = self.cell_of(cut)?;
-        let rf = self.refl_any(src)?;
-        self.mv(cut, rf, u)
+        let h0 = self.comp(a, th)?;
+        let hh = self.acs_tas(ups[1], a, th, be)?;
+        let tp = self.mcomp_canon(vec![th, p])?;
+        let tpt = self.infer(tp)?;
+        let (_, out) = self.io(tpt)?;
+        self.ac_tuniq(tb, &[out, tp], h0, hh)
     }
 }

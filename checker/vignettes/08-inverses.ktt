@@ -12,6 +12,10 @@ check "use_k: trunc 0 gives grpd 1" (X : *) (Y : *) {trunc_Y : Trunc(Y, 0)} (f g
   : g -> f := inv_l(a)
 check "use_k: trunc 1 makes 3-cells invertible" (X : *) (Y : *) {trunc_Y : Trunc(Y, 1)} (f g : X -> Y) (a b : f -> g) (m : a -> b)
   : b -> a := inv_l(m)
+check "use_k: trunc 1 makes 4-cells invertible" (X : *) (Y : *) {t : Trunc(Y, 1)} (f g : X -> Y) (a b : f -> g) (m n : a -> b) (r : m -> n) : n -> m := inv_l(r)
+check "use_k: trunc 1 makes 5-cells invertible" (X : *) (Y : *) {t : Trunc(Y, 1)} (f g : X -> Y) (a b : f -> g) (m n : a -> b) (r s : m -> n) (q : r -> s) : s -> r := inv_l(q)
+check "use_k: trunc 1, 3-cells between maps with two inputs" (V X : *) (Y : *) {t : Trunc(Y, 1)} (f g : (V, X |> Y)) (a b : f -> g) (m : a -> b) : b -> a := inv_l(m)
+fail "use_k: trunc 1 does not make 2-cells invertible" (X : *) (Y : *) {t : Trunc(Y, 1)} (f g : X -> Y) (a : f -> g) : g -> f := inv_l(a)
 fail "use_k reads the 0-target, not the source" (X : *) {grpd_X : Grpd(X, 1)} (Y : *) (f g : X -> Y) (a : f -> g)
   : g -> f := inv_l(a)
 

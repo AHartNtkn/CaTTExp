@@ -574,7 +574,7 @@ impl Checker {
         let (x0, x1, i) = (ups[0], ups[1], ups[2]);
         let z = ups[eps];
         let ev = sg.ev.clone();
-        let (m, e1, uth) = (ev[0], ev[6], ev[7]);
+        let (m, e1) = (ev[0], ev[6]);
         // κ_ε(M), and κ₀, κ₁, κᵢ of P (ε = 0) or Q (ε = 1)
         let (kem, kz0, kz1, kzi) = if eps == 0 { (ev[1], ev[3], ev[4], ev[5]) } else { (ev[8], ev[10], ev[11], ev[12]) };
         // the cell is mv(σ, ky⁻¹, kx)
@@ -595,23 +595,25 @@ impl Checker {
         let (c3, d3) = self.adf_mvk(r2)?;
         let st3 = self.adf_sub(e_p, c3, d3)?;
         let chain = self.mf_chain(vec![s0, st1, st2, st3])?;
-        // the ≡'s, by Ak at ε for ky, U₁ and U_θ
-        let mut aks = vec![];
-        for q in 0..3 {
-            let a = sg.aks[q].clone();
-            aks.push(self.arr_ak_at(a[0], a[1], a[2], a[3], a[4], a[5], a[6], eps)?);
+        // the ≡'s at the ends y and x, by Ak at ε for ky, U₁ and the U_θ's
+        let mut ks = vec![];
+        for (q, zq, kzq) in [(0, x0, kz0), (1, x1, kz1)] {
+            let ak = self.adf_ak(&sg.aks[q], eps)?;
+            let ak = self.adf_sl(ak)?;
+            let xc = self.acs_xc(ws, m, z, zq)?;
+            let wq = self.acs_wz(kem, ws, zq)?;
+            let (_, k, _) = self.eq_ends(ak)?;
+            let e = if q == 0 { sg.ky } else { e1 };
+            ks.push(match &sg.uth[q] {
+                None => self.adf_ysrc(ws, z, e, xc, wq, kzq, k, ak)?,
+                Some((uth, aa)) => {
+                    let akt = self.adf_ak(aa, eps)?;
+                    let (_, _, t0) = self.eq_ends(akt)?;
+                    self.adf_ytgt(ws, z, e, xc, wq, kzq, k, ak, *uth, t0, akt)?
+                }
+            });
         }
-        let ak0 = self.adf_sl(aks[0])?;
-        let ak1 = self.adf_sl(aks[1])?;
-        let xc0 = self.acs_xc(ws, m, z, x0)?;
-        let xc1 = self.acs_xc(ws, m, z, x1)?;
-        let w0 = self.acs_wz(kem, ws, x0)?;
-        let w1 = self.acs_wz(kem, ws, x1)?;
-        let (_, k, _) = self.eq_ends(ak0)?;
-        let ys = self.adf_ysrc(ws, z, sg.ky, xc0, w0, kz0, k, ak0)?;
-        let (_, kk, _) = self.eq_ends(ak1)?;
-        let (_, _, t0) = self.eq_ends(aks[2])?;
-        let yt = self.adf_ytgt(ws, z, e1, xc1, w1, kz1, kk, ak1, uth, t0, aks[2])?;
+        let (ys, yt) = (ks[0], ks[1]);
         let (_, _, cr) = self.eq_ends(chain)?;
         let ra = match self.st.tmd(cr).clone() {
             Tm::Coh(_, v) => v,
@@ -620,6 +622,11 @@ impl Checker {
         let cf = ra[ra.len() - 1];
         let fin = self.acc_mvc2(cf, ys, yt)?;
         self.mf_chain(vec![chain, fin])
+    }
+
+    /// Ak at the end ε, from the arguments of arr_uniq0
+    fn adf_ak(&mut self, a: &[TmId], eps: usize) -> R<TmId> {
+        self.arr_ak_at(a[0], a[1], a[2], a[3], a[4], a[5], a[6], eps)
     }
 
     /// D_f for the arrow component â_f, and G_x, G_y

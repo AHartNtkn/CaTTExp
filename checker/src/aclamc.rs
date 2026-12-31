@@ -60,20 +60,17 @@ impl Checker {
         // the cone over T
         let mut sgt = vec![tcar];
         let mut tl: Vec<Option<(TmId, TmId)>> = vec![None];
-        let mut arrows: Vec<Option<(usize, usize, TmId)>> = vec![None];
         for j in 1..n {
             if self.cone_legs_at(b, j).is_some() {
                 let p = self.acs_sg_pub(SgK::ArrL, vec![c[j - 1], c2[j - 1], m[j - 1]])?;
                 let (a, be) = self.acs_tlift(tb, p)?;
                 sgt.push(a);
                 tl.push(Some((a, be)));
-                arrows.push(None);
             } else {
-                let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
-                let af = self.ac_arrow_comp(tb, th, m[ix - 1], m[iy - 1], c[j - 1], c2[j - 1], m[j - 1])?;
+                let e = self.ac_ends(b, j)?;
+                let af = self.ac_arrow_comp(tb, [e.thy, e.thx], m[e.x - 1], m[e.y - 1], c[j - 1], c2[j - 1], m[j - 1])?;
                 sgt.push(af);
                 tl.push(None);
-                arrows.push(Some((ix, iy, th)));
             }
         }
         let l2 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sgt.clone()));
@@ -100,7 +97,15 @@ impl Checker {
                     e.push(Some(self.mf_chain(vec![s1, s2, g]).map_err(|x| format!("[e_v {}] {}", j, x))?));
                     bf.push(None);
                 } else {
-                    let (ix, iy, th) = arrows[j].ok_or("internal: Λ on cells, arrows")?;
+                    if !self.is_arrow_cone(b) {
+                        let en = self.ac_ends(b, j)?;
+                        let (mx, my) = (m[en.x - 1], m[en.y - 1]);
+                        let df = self.ace_df(tb, [en.thy, en.thx], mx, my, c[j - 1], c2[j - 1], m[j - 1], eps).map_err(|x| format!("[D_f {}] {}", j, x))?;
+                        e.push(None);
+                        bf.push(Some(self.ace_bf(b, u, &sgt, j, &df).map_err(|x| format!("[B_f {}] {}", j, x))?));
+                        continue;
+                    }
+                    let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
                     // W2 is not yet at a list apex: the β equations are
                     // whiskerings at lst(W⃗) and the forward chain's are
                     // apl at W⃗; the bridge between them is open
@@ -112,7 +117,6 @@ impl Checker {
                         bf.push(Some(bfw));
                         continue;
                     }
-                    let _ = (ix, iy, th);
                     let (df, gx, gy) = self.adf_df(tb, th, m[ix - 1], m[iy - 1], c[j - 1], c2[j - 1], m[j - 1], eps).map_err(|x| format!("[D_f {}] {}", j, x))?;
                     e.push(None);
                     bf.push(Some(self.acb_bf(b, u, &sgt, j, gx, gy, Some(df)).map_err(|x| format!("[B_f {}] {}", j, x))?));

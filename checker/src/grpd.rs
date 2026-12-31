@@ -58,6 +58,18 @@ impl Gen {
     }
 }
 
+/// The data entries of a context, by the variable they are for: `Inv(x)`,
+/// `Ps(x)` and `Mix(x)` with their two entries, `Trunc(C, n)` with n, t.s and
+/// t.e, `Grpd(C, k)` with k and its two
+#[derive(Clone, Default, PartialEq)]
+pub struct ItemData {
+    inv: HashMap<VarId, (TmId, TmId)>,
+    ps: HashMap<VarId, (TmId, TmId)>,
+    mix: HashMap<VarId, (TmId, TmId)>,
+    trunc: HashMap<VarId, (i32, TmId, TmId)>,
+    grpd: HashMap<VarId, (u32, TmId, TmId)>,
+}
+
 impl Checker {
     /// close a generic context and its type into a head, checked by the rule
     pub(crate) fn gen_head(&mut self, g: &Gen, ty: TyId, name: &str) -> R<HeadId> {
@@ -417,12 +429,53 @@ impl Checker {
         self.gen_head(&g, ty, "d5")
     }
 
-    /// Inv memos may hold terms that use an item's datum entries: forget
-    /// them, and the datum, when an item with a datum begins or ends
+    /// the data entries of the item that is read now
+    pub(crate) fn item_data(&self) -> ItemData {
+        ItemData {
+            inv: self.inv_hyp2.clone(),
+            ps: self.ps_hyp.clone(),
+            mix: self.mix_hyp.clone(),
+            trunc: self.trunc_datum.clone(),
+            grpd: self.grpd_datum.clone(),
+        }
+    }
+
+    /// Items share variables, so no data entry of one item may be left when
+    /// the next is read, nor anything built from it: set the entries, and if
+    /// they are others than before, forget what was built
+    pub(crate) fn set_item_data(&mut self, d: ItemData) {
+        if d == self.item_data() {
+            return;
+        }
+        self.inv_hyp2 = d.inv;
+        self.ps_hyp = d.ps;
+        self.mix_hyp = d.mix;
+        self.trunc_datum = d.trunc;
+        self.grpd_datum = d.grpd;
+        self.trunc_fill.clear();
+        self.datum_named.clear();
+        self.clear_inv_memos();
+        // what is kept as checked may contain inv_l(m), c⟨m⟩, …, which are
+        // well typed by a data entry. The memos of closed things (heads) are
+        // kept, and those of built terms, which `infer` checks where they are
+        // used
+        self.ty_memo.clear();
+        self.pt_ok.clear();
+        self.nat_ok.clear();
+        self.unit_ok.clear();
+        self.fib_checked.clear();
+        self.structure_ok.clear();
+        self.sig_table_ok.clear();
+        self.sig_any_ok.clear();
+    }
+
+    /// Inv memos may hold terms that use an item's data entries
     pub(crate) fn clear_inv_memos(&mut self) {
+        self.inv_memo.clear();
         self.invcoh_memo.clear();
         self.invrule_fail.clear();
         self.renorm_memo.clear();
+        self.trunc_grpd1_memo.clear();
     }
 
     /// src, tgt and ev₁ of C : ⋆, and the evaluation υ : (C/I, I ▸ C)

@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `507df4c83` (2026-12-31).
+**Last commit reviewed:** `f9be44cf3` (2026-12-31).
 
 ## What is checked at each push
 
@@ -338,6 +338,21 @@ Only files of `Facts/` changed, and no statement, rule or checker file did. The 
 - **R-11, build time: better, still open.** Parts A and B took 179 s (248 s in review 20, limit 120 s).
 
 *Open for the team:* R-11, R-15, the full run of Thm 12's programs on H.6 inside Rocq, Thm 14 with G.2, the rest of Thms 15 and 16, and Parts C to E.
+
+### 22. `507df4c83` to `f9be44cf3` (21 commits of the team, 2026-12-31): passes. Three more partial statements
+
+**Verdict.** Honest work. No rule changed and no theorem of the list is completed. The three new statements say in their names and comments that they are partial.
+
+*Checked:*
+- **No gaps.** At `f9be44cf3` a build of a fresh tree passes, `make audit` passes (34 closed proofs, no axioms), and the 31 quick groups have 0 wrong.
+- **`Thm15_opaque`, `Thm16_opaque`.** They extend the statements of review 21 to terms with opaque symbols. A checked list of definitions built from variables, coherences and opaque symbols goes to a checked list, and judgments over it go to judgments over the image. That is what the list asks for definitions under Thms 15 and 16. The built-in symbols (prod), (img) and (fill), and all other formers, are open.
+- **`Thm25_ordinary_chi_pullback`.** For a checked family, the pullback of its χ along any map has an invertible first projection, at every variance and side. It is a step towards the base change of families in Thm 25. What is left of that step is to identify this projection with the χ of the pulled back lift, and the commits after the statement work on it.
+
+*Findings:*
+- **R-15, as in review 21.** I tried again the cases of slow groups 3 to 7 that had no answer, and the 33 of group 7 not tried before. Of all 463 cases, 419 are accepted and 44 have no answer in 25 seconds and 4.5 GB: 3: 8 to 10; 4 and 5: 86 to 91; 6 and 7: 41, 52, 54, 55 and 124 to 133, and 6: 97.
+- **R-11, build time: 252 s** (179 s in review 21, limit 120 s). The processor time went from 534 to 773 seconds, so it is not only the load of the machine.
+
+*Open for the team:* as in review 21.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

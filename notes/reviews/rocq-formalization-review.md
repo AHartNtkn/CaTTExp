@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `151db681b` (2026-12-30).
+**Last commit reviewed:** `55598d509` (2026-12-31).
 
 ## What is checked at each push
 
@@ -300,6 +300,10 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 - **R-13, settled.** What `Statements.v` imports from `Facts/` is now definitions only, also indirectly. The lemmas that are left below it are in `FreeStructure/`, where the operations on cells carry proofs. The moved definitions are the same as before.
 
 *Open for the team:* **R-11** (`make timing` was again stopped at the limit of 120 s), the full run of Thm 12's programs on H.6 inside Rocq, Thms 14 to 16 with G.2, and Parts C to E.
+
+### 19. `55598d509` (1 commit of the team, 2026-12-31): passes. No new theorem of the list
+
+Only files of `Facts/` changed, and no statement, rule or checker file did. The new lemmas type the comma object of a map with its lift, the data of the lifts of a pulled back family, and arrows between families whose source is an ordered tensor. All are steps towards G.2 for Def 13 and Def 14. The build passes, and the diff has no axiom, no unfinished proof and no disabled check. I did not run `make audit` and the tests again, since nothing that they check changed. Open for the team: as in review 18.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

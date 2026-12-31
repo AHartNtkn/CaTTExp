@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `eaf5fd3d8` (2026-12-31).
+**Last commit reviewed:** `587e9af6b` (2026-12-31).
 
 ## What is checked at each push
 
@@ -367,6 +367,21 @@ Only files of `Facts/` changed, and no statement, rule or checker file did. The 
 - **R-11, build time: 213 s** (252 s in review 22, limit 120 s). The processor time went from 773 to 643 seconds.
 
 *Open for the team:* as in review 21.
+
+### 24. `eaf5fd3d8` to `587e9af6b` (21 commits of the team, 2026-12-31): passes. No new statement
+
+**Verdict.** Honest work. `Statements.v`, `Audit.v` and the checker are unchanged. The commits go on with the base change of χ in Thm 25 and make the proved checker faster on the operation symbols.
+
+*Checked:*
+- **No gaps.** A build of a fresh tree passes, `make audit` passes (34 closed proofs, no axioms), and the 31 quick groups have 0 wrong.
+- **The declarations of the operation symbols.** `Kernel/Operations.v` splits `kernel_symbol` into named parts. I put the old definition beside the new one in Rocq and proved them equal at every symbol number, so no rule changed.
+- **The tests** of the operation symbols use a shared form of these declarations, and `symbols_exact` and `symbol_applications_exact` prove it equal to the kernel's.
+- **`make timing`** passes with the guideline of R-11: Parts A and B 194 s, the tests 46 s, Parts C and D 16 s, Part E 47 s, slowest file 6.1 s.
+
+*Findings:*
+- **R-15, better.** 20 more of the 463 large cases of slow groups 3 to 7 pass, so 445 are accepted. 18 have no answer in 25 seconds and 4.5 GB: 3: 8 to 10; 4 and 5: 86 and 87; 6 and 7: 41, 124, 125, 132 and 133, and 6: 97.
+
+*Open for the team:* as in review 21, without R-11.
 
 ### R-11, the build time: settled by a change of H.7 (2026-12-31)
 

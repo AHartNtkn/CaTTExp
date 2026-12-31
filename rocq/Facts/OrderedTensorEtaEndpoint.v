@@ -156,7 +156,11 @@ Proof. destruct s; apply (run_sound [] 130 [] _ empty_context); vm_compute; refl
 Local Lemma template_typed s which : derivable [] (j_tm (frame s) (template s which) (template_type s which)).
 Proof.
   pose proof (frame_typed s) as context.
-  destruct s, which; apply (run_sound [] 195 _ _ context); vm_compute; reflexivity.
+  destruct s, which; apply (run_sound [] 195 _ _ context).
+  - abstract (vm_compute; reflexivity).
+  - abstract (vm_compute; reflexivity).
+  - abstract (vm_compute; reflexivity).
+  - abstract (vm_compute; reflexivity).
 Qed.
 
 Local Lemma shifted_sources_substitution f n ss :

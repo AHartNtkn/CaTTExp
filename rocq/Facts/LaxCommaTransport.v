@@ -124,7 +124,11 @@ Local Lemma natural_arrow_template variance side :
       (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))).
 Proof.
   apply (run_sound [] 74 _ _ (parameters_formed variance side)).
-  destruct variance, side; vm_compute; reflexivity.
+  destruct variance, side.
+  - abstract (vm_compute; reflexivity).
+  - abstract (vm_compute; reflexivity).
+  - abstract (vm_compute; reflexivity).
+  - abstract (vm_compute; reflexivity).
 Qed.
 
 Local Lemma part_substitution f variance side E X p W e x z n : 0 < n < 4 ->

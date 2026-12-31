@@ -59,3 +59,15 @@ They are now §7 of that note: the two spaces of morphisms are fibres of equival
 | A reader for `contraction-unit-metatheory.md` §7 (S117 rows at the inputs beside the carrier) | done: `unit-inputs-and-late-duals-reading-2026-12-31.md`, holds |
 | A reader for the S.3 bullet of Z-3 (the dual on the late rules) | done, the same reading: holds, with U(Ψ) added |
 | The algorithm pointers: closed cells with an input I evaluate to cylinders, closed multimaps into A\C to lifts, the derived (tensor) to m-words | the author of `canonicity-algorithm.md` ("Compute closed terms to canonical form") |
+
+## Addendum, 2026-12-31: the U(Ψ) case of S.3, and the two lines of (higher)
+
+*After the second reading by "Review the Rocq port" (`unit-inputs-and-late-duals-reading-2026-12-31.md`, PR 4756), which held Z-3 and §7 and added the case U(Ψ) (V-6) to S.3. The coordinator asked me to read that case, and to take over the two lines of (higher).*
+
+**V-6, U(Ψ), holds.** Checked step by step:
+- Core(Z)° ≅ Core(Z°) (A3 of `self-duality-new-rules-check-2026-12-23.md`). A groupoid is also equivalent to its own dual, by inverses, so nothing depends on which form is used.
+- D keeps maps, products and fibre products, so an object over Core(Z) goes to one over Core(DZ), and the condition of S157, that Ψ is a signature in the objects over Core(Z), goes to the same condition for DΨ. The maps over Γ into Core(Z) that S177 allows go to maps over Γ into Core(DZ).
+- D keeps first structures first, so the fibre of El at Dz is D of the fibre at z. So U(DΨ) is the image of U(Ψ) as a family, not only as a term.
+- The sign: U(Ψ) is a family over ⋆⁺ and its image is over ⋆⁻. Over a groupoid every arrow is invertible, so a cocartesian family is a cartesian one, and U(DΨ) is a value at either sign. ✓
+
+**The two lines of (higher), taken over from "Encode BREP β on cells and telescopes".** H-1 and H-2 of `invertible-lift-check-2026-12-23.md` were already in `higher-from-lemma-u.md` §2.1. H-2 (ending with Inv through (eqv)) is right as it stands. H-1 named the sources A × X and N ×_P X, which the sheet no longer has: since S122 a last entry starts from (K⃗, X, K⃗′) or (K⃗, X.N, K⃗′). It is restated for those: curry into K⃗\T/K⃗′ by the residual case of (lift), and through X.N ≃ (N ↓ P) ×_P X into the function object over P (R-cot⁺), both last structures; (shape) at Θ₂ is now derived from (arrow). Asked of "Review the Rocq port" as second reader. H-3, the shorter route, needs neither.

@@ -28,6 +28,13 @@ Local Definition returned_r :=
     (ChiRightUnrestriction.original_m variance side E X p T u u' ell V h)
     (ChiRightUnrestriction.original_k variance side E X p T u u' ell V h)
     (ChiRightUnrestriction.original_r variance side E X p T u u' ell V h).
+Local Lemma return_carrier_shape : returned = lft H [returned_r; returned_k; returned_m; z; t; W] 0.
+Proof.
+  unfold right_restriction_return, right_unrestriction_at_cone, right_unrestriction_at_prefix,
+    returned_r, ChiRightReturnFields.restored_m, ChiRightReturnFields.restored_k, ChiRightUnrestriction.r_at_t.
+  reflexivity.
+Qed.
+
 Definition right_return_rebased_last :=
   right_cone_rebase variance side E X p V restricted_u restricted_u' restricted_lift W t z
     returned_m m returned_k k returned_r directed_m directed_k.
@@ -57,7 +64,8 @@ Proof.
     as (W_type & t_type & z_type & m_type).
   pose proof (right_restriction_return_typed variance side E X p T u u' ell V h
     Sigma Gamma registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type) as carrier.
-  change (derivable Sigma (j_tm Gamma (lft H [returned_r; returned_k; returned_m; z; t; W] 0) (mapT W W))) in carrier.
+  change (derivable Sigma (j_tm Gamma returned (mapT W W))) in carrier.
+  rewrite return_carrier_shape in carrier.
   apply term_derivation_iff in carrier as (premises & rule & checked).
   destruct (lift_rule_inputs _ _ _ _ _ _ _ rule checked) as (_ & _ & _ & return_fields).
   destruct (read_right_cone Sigma Gamma variance side E X p V restricted_u restricted_u' restricted_lift
@@ -66,9 +74,11 @@ Proof.
     as (_ & _ & _ & returned_m_type).
   destruct (right_return_generators_typed variance side E X p T u u' ell V h Sigma Gamma registry E_type X_type p_type T_type u_type u'_type
     ell_type V_type h_type) as (m_path & k_path).
-  exact (right_cone_rebase_lift_typed Sigma Gamma variance side E X p V restricted_u restricted_u' restricted_lift
+  pose proof (right_cone_rebase_lift_typed Sigma Gamma variance side E X p V restricted_u restricted_u' restricted_lift
     W t z returned_m returned_k returned_r m k directed_m directed_k registry
     E_type X_type p_type V_type restricted_u_type restricted_u'_type restricted_lift_type W_type t_type z_type
-    returned_m_type returned_k_type returned_r_type m_type k_type m_path k_path).
+    returned_m_type returned_k_type returned_r_type m_type k_type m_path k_path) as rebased.
+  unfold right_return_carrier_rebase. rewrite return_carrier_shape.
+  exact rebased.
 Qed.
 End Rebase.

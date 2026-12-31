@@ -306,14 +306,14 @@ Proof.
     registry V_type T_type E_type h_type u_type u'_type ell_type) as restrict_ell_type.
   destruct (chi_right_structure Sigma Gamma variance side E X p V (restricted V T E h u) (restricted V T E h u') _
     registry E_type X_type p_type V_type restrict_u_type restrict_u'_type restrict_ell_type) as (signed & _).
-  pose proof (generated_structure_typed Sigma Gamma Last _ signed) as generated.
+  change (signature_over Sigma Gamma Last (entries H)) in signed.
+  pose proof (generated_structure_typed Sigma Gamma Last (entries H) signed) as generated.
   change (derivable Sigma (j_args Gamma (gens H) (sg_ctx (entries H)))) in generated.
   destruct (ChiRightRestrictionNaturality.right_cone_widths variance side E X p V (restricted V T E h u)
     (restricted V T E h u') (restricted_arrow variance side V T E h u u' ell)) as (width & _).
   change (sg_size H = 6) in width.
-  unfold gens in generated. rewrite width in generated.
-  change (derivable Sigma (j_args Gamma [r; k; m; z; t; W] (sg_ctx (entries H)))) in generated.
-  exact generated.
+  assert (generators : gens H = [r; k; m; z; t; W]) by (unfold gens; now rewrite width).
+  now rewrite generators in generated.
 Qed.
 
 Theorem right_restriction_return_typed Sigma Gamma :

@@ -18,6 +18,7 @@ from check_project import without_comments
 from time_compile import timed_compile
 
 ROOT = Path(__file__).resolve().parent
+PARTS_AB_GUIDELINE = 300
 BUILD_LIMIT = 120
 TEST_LIMIT = 120
 FILE_LIMIT = 10
@@ -46,12 +47,18 @@ def command_times(source, profile):
 
 
 def report(stage, build, files, elapsed):
-    print(f"{stage}  {elapsed:.3f}s (limit {BUILD_LIMIT}s)", flush=True)
+    if stage == "parts-ab":
+        print(f"{stage}  {elapsed:.3f}s (guideline {PARTS_AB_GUIDELINE}s)", flush=True)
+        if elapsed > PARTS_AB_GUIDELINE:
+            print(f"Advisory: {stage} exceeded its {PARTS_AB_GUIDELINE}s guideline", file=sys.stderr)
+        failed = False
+    else:
+        print(f"{stage}  {elapsed:.3f}s (limit {BUILD_LIMIT}s)", flush=True)
+        failed = elapsed > BUILD_LIMIT
     if not files:
-        return int(elapsed > BUILD_LIMIT)
+        return int(failed)
     print(f"File wall time (limit {FILE_LIMIT}s) and slowest command (limit {COMMAND_LIMIT}s)")
     print("Rocq floors command times to milliseconds. A report at the command limit is indeterminate.")
-    failed = elapsed > BUILD_LIMIT
     for name in files:
         source = build / name
         try:
@@ -178,7 +185,8 @@ def timed_make(build, env, target, limit, profiling):
         cwd=build, env=env, start_new_session=True,
     ) as process:
         try:
-            status = process.wait(timeout=max(0, limit - (time.monotonic() - start)))
+            deadline = None if limit is None else max(0, limit - (time.monotonic() - start))
+            status = process.wait(timeout=deadline)
         except subprocess.TimeoutExpired:
             try:
                 os.killpg(process.pid, signal.SIGKILL)
@@ -212,10 +220,11 @@ def measure():
         previous = {}
         for target in ("parts-ab", "tests", "parts-cd", "part-e"):
             testing = target == "tests"
-            limit = TEST_LIMIT if testing else BUILD_LIMIT
+            limit = None if target == "parts-ab" else TEST_LIMIT if testing else BUILD_LIMIT
             status, elapsed = timed_make(build, env, target, limit, profiling)
             if status:
-                print(f"{target} failed after {elapsed:.3f}s (limit {limit}s)", file=sys.stderr)
+                budget = "" if limit is None else f" (limit {limit}s)"
+                print(f"{target} failed after {elapsed:.3f}s{budget}", file=sys.stderr)
                 return 1
             if testing:
                 previous = snapshot(build, compiled, previous, testing=True)

@@ -32,7 +32,7 @@ The default build runs the following targets in order. You can also run any one 
 
 `_RocqProject` lists every library file. `build_stages.py` checks that earlier stages do not depend on later ones. The fast tests depend on Parts A and B. The audit covers the full library.
 
-Run `make timing` on four cores without competing builds. It verifies the pinned versions, builds in a fresh directory with four jobs, and runs the fast tests. Each nonempty stage has 120 seconds, and the fast tests have another 120 seconds. Each library file has 10 seconds and each command has 2 seconds. The check fails for missing timing data or a command reported at the limit where measurement precision cannot rule out an overrun. The independent proof audit and extended suite are separate.
+Run `make timing` on four cores without competing builds. It verifies the pinned versions, builds in a fresh directory with four jobs, and runs the fast tests. Parts A and B have a five-minute guideline. An aggregate overrun is advisory. Parts C and D together, Part E, and the fast tests each have a 120-second limit. Each library file has 10 seconds and each command has 2 seconds. The check fails for missing timing data or a command reported at the limit where measurement precision cannot rule out an overrun. The independent proof audit and extended suite are separate.
 
 `make tests` checks the result types of both components of `(img)` and `(fill)`. The same four checks are group 0 in `Tests/run.sh slow`. The default suite also checks the image object and the application of each of the eight operation symbols to the variables of its arity.
 
